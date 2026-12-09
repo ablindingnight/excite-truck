@@ -709,9 +709,6 @@ void InitializeArtWidget(UIWidget* self,int kind,const char* name,int style,int 
 extern "C" {
 }
 
-extern "C" {
-static inline float AddScroll358(float a,float b){return b+a;}
-}
 
 
 extern "C" {
@@ -1749,13 +1746,13 @@ void ScrollBar::Slot3C(int x, int y) {
  int start=view->start;int low=top+(int)(ratio*(float)start)+5;int high=top+(int)(ratio*(float)(start+view->page))-5;
  if(y>=low&&y<=high){grabY=(int)(ratio*(float)start)-y;}
  else {if(y<low){int position=(int)((float)start-((1.0f)/ratio)*(float)(high-low+5));SetListViewportValue(position,view);}
- else {int position=(int)(AddScroll358((float)start,((1.0f)/ratio)*(float)(high-low+5)));SetListViewportValue(position,view);}dragging=0;}
+ else {float page=((1.0f)/ratio)*(float)(high-low+5);int position=(int)(page+(float)start);SetListViewportValue(position,view);}dragging=0;}
  }else{
  int total=this->view->total;int width=Slot78();ObservedListViewport* view=this->view;
  ratio=(float)width/(float)total;int start=view->start;int left=this->left;int low=left+(int)(ratio*(float)start)+5;int high=left+(int)(ratio*(float)(start+view->page))-5;
  if(x>=low&&x<=high){grabX=(int)(ratio*(float)start)-x;}
  else {if(x<low){int position=(int)((float)start-((1.0f)/ratio)*(float)(high-low+5));SetListViewportValue(position,view);}
- else {int position=(int)(AddScroll358((float)start,((1.0f)/ratio)*(float)(high-low+5)));SetListViewportValue(position,view);}dragging=0;}
+ else {float page=((1.0f)/ratio)*(float)(high-low+5);int position=(int)(page+(float)start);SetListViewportValue(position,view);}dragging=0;}
  }
 }
 void ScrollBar::Slot4C(int x, int y) {
