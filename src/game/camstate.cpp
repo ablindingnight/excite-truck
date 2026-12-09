@@ -15,10 +15,6 @@
 #include <string.h>
 #include "game/mathutil.h"
 #include "game/rotvec.h"
-// Helpers unproven (names and existence): the forms that keep retail's operand order and unfolded identities where a
-// plain literal does not.
-static inline void CsAddScaled(f32* o, const f32* a, const f32* d, f32 s) { o[0] = a[0] + d[0] * s; o[1] = a[1] + d[1] * s; o[2] = a[2] + d[2] * s; }
-
 
 
 extern "C" {
@@ -133,7 +129,7 @@ void CalculateCameraPoseFromCar(CamRec* c) {
     if (!c->reset) {
         ScV(&c->v34.x, &c->v34.x, 0.96f);
         bounce.Set(fn_8018AE3C(c->car), fn_8018AE44(c->car), fn_8018AE4C(c->car));
-        CsAddScaled(&c->v34.x, &c->v34.x, &bounce.x, 1.0f - 0.96f);
+        AddSV(&c->v34.x, &bounce.x, 1.0f - 0.96f);
         f32 f = 5.0f * (-0.005f * fn_8018AE4C(c->car));
         c->pose.origin.x = c->pose.origin.x + c->carFrame.basis.z.x * f;
         c->pose.origin.y = c->pose.origin.y + c->carFrame.basis.z.y * f;
