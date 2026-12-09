@@ -200,7 +200,7 @@ public:
 };
 }  // namespace
 
-static inline void Vertex(const u32& c, int idx, const Spot& p, f32 u, f32 v) { f32 x = p.x; f32 y = p.y; f32 z = p.z; AddStripDrawVertex(x, y, z, u, v, c, idx); }
+static inline void Vertex(u32 c, int idx, const Spot& p, f32 u, f32 v) { AddStripDrawVertex(p.x, p.y, p.z, u, v, c, idx); }
 
 inline void BoostVtx::Draw(int idx) {
     Vertex(color, idx, pos, u, v);
@@ -545,10 +545,10 @@ void BoostMan::a2(void) {
     }
 }
 
-static inline int Boosting(u8* rec) {
+static inline int Boosting(const CarBody* rec) {
     int r = 0;
-    bool fast = ((CarBody*)rec)->boostTime > 0.001f;
-    if (fast && rec[0x259D]) {
+    bool fast = rec->boostTime > 0.001f;
+    if (fast && rec->f259D) {
         r = 1;
     }
     return r;
@@ -564,7 +564,7 @@ void BoostMan::a3(void) {
         }
         if (players[i].car != -1) {
             u8* rec = GetRaceCarRec(players[i].car);
-            int b = Boosting(rec);
+            int b = Boosting((CarBody*)rec);
             f32 speed = ((CarBody*)rec)->boostTime;
             if (b && speed > players[i].last) {
                 players[i].timer = 1.0f;
