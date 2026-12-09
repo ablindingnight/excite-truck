@@ -1114,7 +1114,7 @@ StreamPlayer *BinkOpen(void *name, u32 flags) {
     for (track = 0; track < p->numTracks;) {
         StreamTrack *t;
         BinkAudioFlags8011 af;
-        /* MATCHING-AID: at the two places that copy a whole flags word, the track id is written through a cast of
+        /* MATCHING-AID: at the first place that copies a whole flags word, the track id is written through a cast of
            its own address. That emits no code but makes the id a real value numbered below the audioFlags
            load, as in retail (trackIds in r4, audioFlags in r3). The original form is unproven. */
         s32 idx;
@@ -1154,7 +1154,7 @@ StreamPlayer *BinkOpen(void *name, u32 flags) {
                     {
                         BinkAudioFlags8011 f;
                         int dct = 0;
-                        *(s32 *)&idx = p->trackIds[track];
+                        idx = p->trackIds[track];
                         f = p->audioFlags[idx];
                         if (!f.valid && f.dct) {
                             dct = 1;
