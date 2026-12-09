@@ -743,10 +743,10 @@ static inline void MulM(Mtx33* out, const Mtx33* a, const Mtx33* b) {
 
 extern "C" {
 
-void GetFramePosition(Vec* out, s32 model, const char* name) {
+Vec GetFramePosition(s32 model, const char* name) {
     const CarUIFrame* f = 0;
     FindJointMatrixByName(model, name, &f);
-    *(WV3*)out = *(const WV3*)&f->pos;
+    return f->pos;
 }
 
 }
@@ -773,12 +773,9 @@ void InitializeCarSlotView(CarUISlotView* p, s32 model, CarUIModel* m) {
         }
     }
     if (model != -1) {
-        Vec r;
-        Vec l;
-        Vec c;
-        GetFramePosition(&r, model, "front_r");
-        GetFramePosition(&l, model, "front_l");
-        GetFramePosition(&c, model, "rear_c");
+        const Vec& r = GetFramePosition(model, "front_r");
+        const Vec& l = GetFramePosition(model, "front_l");
+        const Vec& c = GetFramePosition(model, "rear_c");
         // PROVISIONAL: the original midpoint vector type and construction are unproven.
         ValV3 mid(Lerp(l.x, r.x, 0.5f), Lerp(l.y, r.y, 0.5f), Lerp(l.z, r.z, 0.5f));
         p->frame.b.v[2].x = mid.x - c.x;

@@ -24,9 +24,5 @@ struct ValV3 : ValVec3 {
     }
 };
 
-// Three floats as an array (copies as words).
-struct WV3 {
-    f32 v[3];
-};
 
 #endif
