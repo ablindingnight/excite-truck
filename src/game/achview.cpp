@@ -921,10 +921,7 @@ inline void AchievementTrophyModel::Draw(void) {
         return;
     }
     Place();
-    ValVec3 dir;
-    dir.x = 0.2f;
-    dir.y = -0.7f;
-    dir.z = 0.7f;
+    RVec3 dir(0.2f, -0.7f, 0.7f);
     u32 oldAmb = SetRenderAmbientColor(0xFF646464);
     u32 oldDiff = SetRenderLightColor(0xFFB4B4B4);
     f32 oldSpec = SetRenderLightScale(1.0f);
