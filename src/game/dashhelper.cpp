@@ -743,8 +743,6 @@ void FreeNiceBoxArt(void) {
 }
 
 
-static inline u32 WithAlpha(u32 color, s32 alpha) { return (color & 0xFFFFFF) | (alpha << 24); }
-
 void DrawGoText(void) {
     Viewport vp(0, 0, gScreenWidth, gScreenHeight);
     f32 t;

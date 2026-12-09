@@ -142,14 +142,6 @@ static inline void MulVec(ValVec3* out, const ValVec3* in, const PlainValMatrix*
     }
 }
 
-static inline ValVec3 Mid(const ValVec3& a, const ValVec3& b) {
-    ValVec3 r;
-    r.x = a.x + 0.5f * (b.x - a.x);
-    r.y = a.y + (b.y - a.y) / 2.0f;
-    r.z = a.z + 0.5f * (b.z - a.z);
-    return r;
-}
-
 extern "C" {
 
 // Builds the driver model on skeleton skel: finds the wheel/hand helpers, poses the model and turns its hips,

@@ -427,14 +427,6 @@ void GetRecordString(u32 kind, char* buf, int size) {
     }
 }
 
-static inline f32 ScreenLeft(void) {
-    return -0.5f * gScreenWidth;
-}
-
-static inline f32 ScreenTop(void) {
-    return 0.5f * gScreenHeight;
-}
-
 void DrawLoadingScreen(int alpha, f32 t) {
     f32 offset;
     f32 x0;

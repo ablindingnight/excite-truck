@@ -145,13 +145,6 @@ static inline void Iota(s32* a, u32 n) {
     }
 }
 
-template <class T>
-inline void Swap(T& a, T& b) {
-    T t = a;
-    a = b;
-    b = t;
-}
-
 // Helper name unproven (invented): swaps two elements by unsigned index. The unsigned index keeps IRO from turning
 // a[i] into a pointer walker (FACTS IRO-SR-POINTER-VS-OFFSET), which gives retail's offset loop in Shuffle.
 template <class T>

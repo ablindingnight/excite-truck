@@ -230,13 +230,6 @@ struct GBatch {
 
 }  // namespace
 
-template <class T>
-inline void ClearRange(T* p, T* end) {
-    for (; p < end; p++) {
-        p->head = 0;
-    }
-}
-
 struct GMat {
     GMat(ValueNode* node, ValueNode* tune);
     void LoadMaps(ValueNode* node);

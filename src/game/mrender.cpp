@@ -86,8 +86,6 @@ struct DrawListWrapper {
 };
 
 
-static inline BOOL Equal(f32 a, f32 b) { return FAbs(a - b) <= __float_epsilon[0]; }
-
 
 s32 gRenderDepthMode;  // depth mode
 u8 lbl_8055FC34;

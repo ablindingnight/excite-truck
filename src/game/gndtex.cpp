@@ -106,15 +106,6 @@ struct Batch {
 }  // namespace
 
 
-static inline GXColor Rgba(u8 r, u8 g, u8 b, u8 a) {
-    GXColor c;
-    c.r = r;
-    c.g = g;
-    c.b = b;
-    c.a = a;
-    return c;
-}
-
 
 u8 gGroundTevDirty;   // tev setup dirty
 s32 gLastGroundTevAlpha;  // last tev alpha

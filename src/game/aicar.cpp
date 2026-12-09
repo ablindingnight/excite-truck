@@ -1338,41 +1338,6 @@ static inline V2C LerpV2(const V2& a, const V2& b, f32 t) {
     return V2C(Lerp(a.x, b.x, t), Lerp(a.y, b.y, t));
 }
 
-// Where the AI's line is `ahead` metres on: while it is switching lines (old 0x168, new 0x19C) the two
-// are blended over the switch length.
-static inline void LineAhead(AIDriver* d, f32 ahead, V2* pos, f32* speed, f32* height) {
-    f32 at = d->now.time;
-    int blend = at - d->lines.switchTime < 1.5f;
-    if (blend) {
-        ILPos a;
-        ILPos b;
-        V2 pa;
-        V2 pb;
-        V2 da;
-        V2 db;
-        f32 sa;
-        f32 sb;
-        SampleIdealLineAhead(&d->lines.prev, ahead, &pa, &da, &sa, &a);
-        SampleIdealLineAhead(&d->lines.cur, ahead, &pb, &db, &sb, &b);
-        if (speed) {
-            *speed = sa + ((at - d->lines.switchTime) / 1.5f) * (sb - sa);
-        }
-        if (pos) {
-            *pos = LerpV2(pa, pb, (at - d->lines.switchTime) / 1.5f);
-        }
-        if (height) {
-            f32 ha = Lerp(a.seg->height, a.seg->next->height, a.t);
-            f32 hb = Lerp(b.seg->height, b.seg->next->height, b.t);
-            *height = ha + ((at - d->lines.switchTime) / 1.5f) * (hb - ha);
-        }
-    } else if (height) {
-        ILPos b;
-        SampleIdealLineAhead(&d->lines.cur, ahead, pos, 0, speed, &b);
-        *height = Lerp(b.seg->height, b.seg->next->height, b.t);
-    } else {
-        SampleIdealLineAhead(&d->lines.cur, ahead, pos, 0, speed, 0);
-    }
-}
 
 static inline f32 Clamp01F(f32 v) {
     f32 t = 1.0f < v ? 1.0f : v;

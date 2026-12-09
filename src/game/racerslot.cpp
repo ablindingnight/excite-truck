@@ -86,13 +86,6 @@ static inline void Turn(Mat3* m, f32 x, f32 y, f32 z) {
 }
 
 // name unproven
-static inline ValVec3 Rotated(const Mat3& m, const ValVec3& v) {
-    ValVec3 o;
-    MulVec(m, v, &o);
-    return o;
-}
-
-// name unproven
 static inline void AddRotated(ValVec3* o, const Mat3& m, const ValVec3& v) {
     ValVec3 off;
     MulVec(m, v, &off);

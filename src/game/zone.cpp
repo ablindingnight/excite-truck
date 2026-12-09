@@ -1010,8 +1010,6 @@ const f32 gRingHitPitches[5] = {0.7932f, 0.8904f, 0.9433f, 0.9994f, 1.0f};
 
 int GetCarLap(int i) { return GetDeityCarByIndex(i)->State()->lap; }
 
-static inline f32 SignF(f32 x) { return x > 0.0f ? 1.0f : -1.0f; }
-
 
 // Compare two floats: 0 when (nearly) equal, else the sign of a - b.
 int CompareFloats(f32 a, f32 b) {

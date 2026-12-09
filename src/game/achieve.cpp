@@ -444,18 +444,6 @@ s32 AchGetLevelCount(int category) {
     return 0;
 }
 
-static inline s32 AchSumModel(AchStats* stats, int category, const char* name) {
-    s32 total = 0;
-    u32 i;
-
-    for (i = 0; i < NUM_MODELS; i++) {
-        if (strcasecmp(stats->models[i].name, name) == 0) {
-            total += stats->models[i].values[category];
-        }
-    }
-    return total;
-}
-
 s32 AchGetModelStat(int category, const char* model) {
     const char* name = GetBaseChassisName(model);
     s32 total = 0;

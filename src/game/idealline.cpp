@@ -23,8 +23,6 @@ void* operator new[](size_t size, const char* tag);
 
 extern f32 gPhysicsTime;  // current race time
 
-static inline V2 Sub(const V2& a, const V2& b) { return V2C(a.x - b.x, a.y - b.y); }
-
 
 extern "C" PathSet* GetRacingLines(void);
 

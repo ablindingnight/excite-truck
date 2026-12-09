@@ -1535,21 +1535,6 @@ void LoadVerticalTexMatrix(void) {
     GXLoadTexMtxImm((const f32 (*)[4])(m), (u32)0x21, (GXMtxType)1);
 }
 
-static inline void MulVec(V3* out, const V3* in, const Mat3* m) {
-    if (out == in) {
-        f32 x = in->x * m->x.x + in->y * m->y.x + in->z * m->z.x;
-        f32 y = in->x * m->x.y + in->y * m->y.y + in->z * m->z.y;
-        f32 z = in->x * m->x.z + in->y * m->y.z + in->z * m->z.z;
-        out->x = x;
-        out->y = y;
-        out->z = z;
-    } else {
-        out->x = in->x * m->x.x + in->y * m->y.x + in->z * m->z.x;
-        out->y = in->x * m->x.y + in->y * m->y.y + in->z * m->z.y;
-        out->z = in->x * m->x.z + in->y * m->y.z + in->z * m->z.z;
-    }
-}
-
 
 static inline void MulVecT(V3* out, const V3* in, const Mat3* const& m) {
     if (out == in) {

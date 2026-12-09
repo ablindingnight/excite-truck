@@ -149,20 +149,6 @@ static inline u16 DecodeUTF8(const char* s, const char** next) {
     return r;
 }
 
-static inline const char* ReadUTF8(const char* s, u16* c) {
-    u8 b = s[0];
-    if ((b & 0xF0) == 0xE0) {
-        *c = ((b & 0xF) << 12) | ((s[1] & 0x3F) << 6) | (s[2] & 0x3F);
-        return s + 3;
-    }
-    if ((b & 0xE0) == 0xC0) {
-        *c = ((b & 0x1F) << 6) | ((u8)s[1] & ~0xC0);
-        return s + 2;
-    }
-    *c = b & 0x7F;
-    return s + 1;
-}
-
 
 static inline void SwapUV(Glyph* g) {
 #if !defined(__MWERKS__) && !defined(GAME_FILE_DATA_NEEDS_SWAP)

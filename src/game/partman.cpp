@@ -528,16 +528,6 @@ static inline bool ContainsTexture(PartSys* const* items, int n, s32 tex) {
     return found;
 }
 
-static inline void AppendTexturePeers(SysList* l, int k, PartSys** m, int& nMid, s32 t) {
-    for (; k < l->count; ++k) {
-        PartSys* peer = l->items[k];
-        if (peer->tex == t) {
-            *m++ = peer;
-            nMid++;
-        }
-    }
-}
-
 void SortPartSysByTexture(SysList* l, s32 first, s32 last) {
     s32 t;
     PartSys** o;

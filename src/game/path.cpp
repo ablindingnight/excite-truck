@@ -90,8 +90,6 @@ PathFollower::PathFollower(void) {
 
 PathFollower::~PathFollower(void) {}
 
-static inline RecPath* GetPath(PathFile* f, int i) { return &f->paths[i]; }
-static inline int Match(RecPath* p, const char* name) { return strcmp(p->name, name) == 0; }
 static inline PathKey* Last(RecPath* p) { return &p->keys[p->count - 1]; }
 // Quaternion-to-matrix conversion; helper name/API unproven.
 static inline void ToMatrix(PlainValMatrix* m, const Quat& q) {

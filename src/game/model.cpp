@@ -194,12 +194,6 @@ void Relocate(T*& p, u32 base) {
     }
 }
 
-static inline void SwapVec(ValVec3* v) {
-    SwapWord(&v->x);
-    SwapWord(&v->y);
-    SwapWord(&v->z);
-}
-
 
 // Surface types drawn through texture nodes.
 static inline int IsQueued(u32 type) {

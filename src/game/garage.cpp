@@ -1047,11 +1047,6 @@ static inline u32 PaintColor(CarEntry* e, s32 i) {
     return ok ? e->vehicle->colors[i] : (u32)-1;
 }
 
-static inline f32 Clamp01(f32 v) {
-    f32 t = 1.0f < v ? 1.0f : v;
-    return t > 0.0f ? t : 0.0f;
-}
-
 /* Helper name unproven */
 static inline int RoundF(f32 v) { return (int)(v < 0.0f ? v - 0.5f : v + 0.5f); }
 

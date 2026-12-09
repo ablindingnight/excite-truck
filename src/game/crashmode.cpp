@@ -177,13 +177,6 @@ f32 gCrashSpinDamage = 100.0f;
 f32 gMinCrashScoreTime = 0.1f;   // minimum time before a crash is scored
 f32 gCrashRecoveryWindow = 1.5f;   // crash recovery window
 
-static inline f32 Max2(f32 a, f32 b) {
-    f32 r = a;
-    if (!(r > b)) {
-        r = b;
-    }
-    return r;
-}
 static inline int IsTutorialCrash(void) { return GetPhysicsRaceOpts()->type == 0x180201; }
 
 inline RaceCarRec* Car(int i);

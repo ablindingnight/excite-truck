@@ -973,12 +973,6 @@ void RainSystem::Spawn(void) {
     }
 }
 
-static inline int ClampA(f32 v, int a) {
-    int b = (int)v;
-    b = b > 0 ? b : 0;
-    return b < a ? b : a;
-}
-
 
 static inline u32 MistColorV(const ValVec3& c) { return ARGB(0xFF, Alpha(c.x), Alpha(c.y), Alpha(c.z)); }  /* Helper name unproven */
 

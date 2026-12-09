@@ -425,12 +425,6 @@ static inline void MulVec(ValVec3* out, const ValVec3* in, const ValVec3* m) {
 }
 
 
-static inline void AddVec(ValVec3* v, const ValVec3* a) {
-    v->x += a->x;
-    v->y += a->y;
-    v->z += a->z;
-}
-
 // Poses wheel 'w' from its state 's' in the car frame 'm', scaled by 'scale'.
 void PoseWheelFromState(WheelMod* w, const CarDrawWheel* s, const ValMatrix* m, f32 scale) {
     if (s->flags & 8) {

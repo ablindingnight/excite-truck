@@ -410,8 +410,6 @@ static inline RaceInfo* GetRaceInfo(void) { return &gRaceInfoData; }
 RaceInfo* gRaceInfo = GetRaceInfo();
 void* gDashboardVolumeHandle;
 
-static inline f32 Dot4_hm(f32 ax, f32 ay, f32 bx, f32 by) { return ax * bx + ay * by; }  /* Helper name unproven */
-
 // Keep the Y-square accumulator identity through the X-first sum.
 // Helper name and original operation boundary unproven.
 #pragma push

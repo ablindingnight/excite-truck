@@ -93,22 +93,6 @@ struct Video {
     s32 busy[2];        // offset 0x1D0
 };
 
-static inline int AlphaByte(f32 alpha) {
-    if (alpha >= 0.99f) {
-        return 0xFF;
-    } else if (alpha <= 0.01f) {
-        return 0;
-    }
-    return (int)(0.5f + 255.0f * alpha);
-}
-
-static inline bool VidHasAlpha(Video* v) {
-    if (v->info.frames[0].a.buf) {
-        return true;
-    }
-    return false;
-}
-
 struct KDate {
     u16 year;   // offset 0x0
     u16 month;  // offset 0x2

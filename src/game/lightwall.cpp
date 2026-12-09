@@ -43,20 +43,6 @@ struct LSeg {
 };
 
 
-static inline void LAddScaled2(ValVec3* v, const ValVec3* d, f32 k) {
-    v->x = v->x + k * d->x;
-    v->y = v->y + k * d->y;
-    v->z = v->z + k * d->z;
-}
-static inline void LAddScaled3(ValVec3* v, const ValVec3* d, f32 a, f32 b) {
-    f32 k = a * b;
-    v->x += d->x * k;
-    v->y += d->y * k;
-    v->z += d->z * k;
-}
-
-static inline f32 LScaleH(int n, f32 k) { return n * k / 72.0f; }
-
 
 extern "C" {
 

@@ -110,13 +110,6 @@ char* BuildGhostCarResourcePath(char* buf, int size, const char* name, int ghost
 
 }  // extern "C"
 
-static inline int RightSide(DeityCar* r) {
-    if (r->State()->grid.lane > 0.0f) {
-        return 1;
-    }
-    return 0;
-}
-
 // One source of lines (centre line, one racing line or a set of them).
 class LineSource {
 public:

@@ -152,16 +152,6 @@ void operator delete[](void* p);
 
 typedef char CarIconNameSize32[(sizeof(IconName<32>) == 32) ? 1 : -1];
 
-static inline void AppendName(const char* s, int n, char* d) {
-    while (*d) {
-        n--;
-        d++;
-    }
-    if (n > 0) {
-        SafeStrCopy(d, s, n);
-    }
-}
-
 void* operator new(size_t n, const char* tag);
 void* operator new[](size_t n, const char* tag);
 extern "C" ValueTable* LoadValueTable(const char* name);

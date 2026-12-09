@@ -3607,11 +3607,6 @@ void ApplyPackets__7CarBodyFfP7RPacketPC7RPacketPlPl(CarBody* p, f32 t, const Cb
 
 }  // extern "C"
 
-static inline f32 PackClamp01(f32 x) {
-    x = 1.0f < x ? 1.0f : x;
-    return x > 0.0f ? x : 0.0f;
-}
-
 
 // Quantises x from [lo, hi] to 0..range (rounded).
 static inline int Pack(f32 x, f32 lo, f32 hi, f32 range) {

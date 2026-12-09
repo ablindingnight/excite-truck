@@ -332,14 +332,6 @@ static inline void AddCornerV(RigidBody* body, const ValVec3& v, f32 spring) {
     body->contacts = c;
 }
 
-static inline ValVec3 MakeVec(f32 x, f32 y, f32 z) {
-    ValVec3 v;
-    v.z = z;
-    v.x = x;
-    v.y = y;
-    return v;
-}
-
 static inline f32 ObAbsDiff(f32 a, f32 b) { return (f32)__fabs(a - b); }
 
 // The frame (pose matrix) a body's collision shapes hang off.

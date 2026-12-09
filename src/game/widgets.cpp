@@ -341,7 +341,6 @@ extern const float lbl_805634D8,lbl_80563528;extern const char lbl_8055B8A8[3];
 
 extern "C" {u32 GetSelectionColor(BottomBar*,int);extern int gLayoutWidth,gLayoutHeight;}
 extern "C" {extern const float lbl_805634EC,lbl_805634F4,lbl_80563534;}
-static inline float SelectionDrawTopNew(const UIWidget* self){return (240.0f)-(float)self->top;}
 extern "C" {
 // Selection half widths use ordinary load-before-product locals.
 }

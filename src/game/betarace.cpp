@@ -3594,14 +3594,6 @@ inline void DrawMorph(const VPos& pos, int tex, int realClock) {
     }
 }
 
-static inline V3 MakeV3(f32 x, f32 y, f32 z) {
-    V3 v;
-    v.x = x;
-    v.y = y;
-    v.z = z;
-    return v;
-}
-
 static inline void ScaleRot(Mat3* m, f32 s) {
     m->x.x *= s;
     m->x.y *= s;

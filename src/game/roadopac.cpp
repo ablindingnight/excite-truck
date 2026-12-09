@@ -25,8 +25,6 @@ void FreeSimpleTGA(OpacImage* img);
 void save_simple_tga(const char* name, OpacImage* img);
 }
 
-static inline void Plot(OpacImage* im, int x, int y, u32 c) { im->data[x + (im->h - 1 - y) * im->w] = c; }
-
 s32 gRoadOpacityTexture;
 OpacImage* gRoadOpacityImage;
 

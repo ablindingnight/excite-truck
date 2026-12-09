@@ -82,8 +82,6 @@ namespace {
 
 static inline bool Retry(int& t, int n) { return t++ < n; }
 
-static inline int Twice(int v) { return v * 2 - v; }
-
 // Number of points in a root bag.
 static inline int RootCount(ValueNode* node) {
     int lo = node->GetIntValue("min_elems");
