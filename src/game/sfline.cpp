@@ -76,9 +76,7 @@ extern "C" {
 
 void DrawSFLineSquare(s16* h, V2* o, V2* a, V2* __restrict b, f32 size, f32 alpha, int white) {
     if (white && !((f32)__fabs(alpha) <= __float_epsilon[0])) {
-        int al = Round(255.0f * alpha);
-        al = MAX(al, 0);
-        al = MIN(al, 255);
+        int al = ClampByte(Round(255.0f * alpha));
         u32 c = (u8)-white;
         for (int i = 0; i < 4; i++) {
             V2 q;
