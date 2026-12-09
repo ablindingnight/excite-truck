@@ -12,7 +12,7 @@
 // body; the list classes implement the rest.
 #include "game/sessionscreen.h"
 typedef SessionScreen GarageList;
-// Weak strings come out in reverse definition order of their inline owners: StatBar, RollStrings, then IconPool.
+// Weak strings come out in reverse definition order of their inline owners: StatBar, GetColorName, then IconPool.
 #include "game/statbar.h"
 #include "game/roll_strings.h"
 #include "game/caricontable.h"
@@ -520,9 +520,7 @@ static inline void SaveColor(ColorPick* cp, s32 c) {
 static inline void DisplaySelectedColor(ColorPick* cp, VehicleInfo* v) {
     *cp->out = v->colors[cp->sel];
     ShowCarColor((u8*)cp);
-    SafeSprintf(cp->colorText, 0x100, RollStrings::ColorKey(), cp->sel + 1);
-    const char* str = GetLocalizedString(cp->colorText);
-    SafeStrCopy(cp->colorText, str, 0x100);
+    GetColorName(cp->colorText, sizeof(cp->colorText), cp->sel);
 }
 
 static inline void ShowSelColor(u8* p) {

@@ -240,9 +240,7 @@ public:
             u32 rgb = vehicle->colors[color];
             *rgbOut = rgb;
             screen->SetAnim(rgb);
-            SafeSprintf(label, 0x40, RollStrings::ColorKey(), color + 1);
-            const char* text = GetLocalizedString(label);
-            SafeStrCopy(label, text, 0x40);
+            GetColorName(label, sizeof(label), color);
         }
         *colorOut = color;
     }
