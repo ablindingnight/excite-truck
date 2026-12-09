@@ -129,9 +129,8 @@ void AddStripDrawVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int row);
 void EndStripDraw(void);
 }
 
-template <bool HasFirstByte>
-static inline u16 DecodeUTF8Impl(const char* s, const char** next, const u8* first) {
-    const u8& b = HasFirstByte ? *first : reinterpret_cast<const u8*>(s)[0];
+static inline u16 DecodeUTF8(const char* s, const char** next) {
+    const u8& b = reinterpret_cast<const u8*>(s)[0];
     const char* n;
     u16 r;
     if ((b & 0xF0) == 0xE0) {
@@ -146,14 +145,6 @@ static inline u16 DecodeUTF8Impl(const char* s, const char** next, const u8* fir
     }
     *next = n;
     return r;
-}
-
-static inline u16 DecodeUTF8(const char* s, const char** next, const u8& b) {
-    return DecodeUTF8Impl<true>(s, next, &b);
-}
-
-static inline u16 DecodeUTF8(const char* s, const char** next) {
-    return DecodeUTF8Impl<false>(s, next, NULL);
 }
 
 static inline const char* ReadUTF8(const char* s, u16* c) {
@@ -415,8 +406,7 @@ static inline int EscAdv(const char* const& s, f32 h, double& adv, EscSeq*& e) {
     if (*s == '\\') {
         int i;
         for (i = 0; i < gTextEscapeSequences.count; i++) {
-            const char* const& name = gTextEscapeSequences.data[i].name;
-            if (strncasecmp(s + 1, name, strlen(name)) == 0) {
+            if (strncasecmp(s + 1, gTextEscapeSequences.data[i].name, strlen(gTextEscapeSequences.data[i].name)) == 0) {
                 e = GetEscapeEntry(i);
                 if (e->art) {
                     f32 k = h / GetArtHeight(e->art, e->artIdx);
@@ -447,7 +437,7 @@ void DrawFormattedTextWithEscapes(const char* s, GTextFont* f, f32 x, f32 y, f32
             continue;
         }
         const char* next;
-        u16 c = DecodeUTF8(p, &next, *reinterpret_cast<const u8*>(p));
+        u16 c = DecodeUTF8(p, &next);
         Glyph* g = &f->glyphs[c];
         x += xs * (scale * g->pre);
         p += next - p;
@@ -477,7 +467,7 @@ void RenderTextWithFormatting(const char* s, GTextFont* f, f32 x, f32 y, f32 z, 
             continue;
         }
         const char* next;
-        u16 c = DecodeUTF8(p, &next, *reinterpret_cast<const u8*>(p));
+        u16 c = DecodeUTF8(p, &next);
         Glyph* g = &f->glyphs[c];
         x += xs * (scale * g->pre);
         p += next - p;
@@ -793,7 +783,7 @@ void DrawTextWithOutline(const char* text, GTextFont* f, u32 color, int align, f
                 const char* next;
                 Glyph* g;
                 next = text + i;
-                ch = DecodeUTF8(next, &next, *reinterpret_cast<const u8*>(next));
+                ch = DecodeUTF8(next, &next);
                 g = &ff->glyphs[ch];
                 px += (scale * g->pre) * xs;
                 DrawGlyphCharacter(ff, ch, px, py - lh, px + scale * ff->glyphs[ch].width, py, z);
@@ -900,7 +890,7 @@ void DrawTextWithOutlineAndAlignment(const char* text, GTextFont* f, u32 color, 
             while (text[i]) {
                 const char* nx;
                 const char* p = text + i;
-                u16 ch = DecodeUTF8(p, &nx, *reinterpret_cast<const u8*>(p));
+                u16 ch = DecodeUTF8(p, &nx);
                 Glyph* g = &ff->glyphs[ch];
                 y -= scale * g->pre;
                 DrawGlyphQuad(ff, ch, x, y, z, x + lh, y - scale * g->width, z);
@@ -975,7 +965,7 @@ void DrawGlyphCharacter(GTextFont* f, u16 c, f32 x0, f32 y0, f32 x1, f32 y1, f32
 void CalculateTextAlignmentOffset(const char* s, GTextFont* f, f32* x, f32* y, int align, f32 scale, f32 xs) {
     if (align & 1) {
         const char* next;
-        u16 c = DecodeUTF8(s, &next, *reinterpret_cast<const u8*>(s));
+        u16 c = DecodeUTF8(s, &next);
         *x -= f->glyphs[c].pre;
     } else if (align & 2) {
         *x -= scale * CalculateTextWidth(f, s, xs);
@@ -1059,7 +1049,7 @@ void AdjustTextAlignment(int idx, int align) {
     if (align & 1) {
         const char* next;
         const char* p = gIngameTextBuffer[idx].text;
-        u16 c = DecodeUTF8(p, &next, *reinterpret_cast<const u8*>(p));
+        u16 c = DecodeUTF8(p, &next);
         gIngameTextBuffer[idx].x -= xs * f->glyphs[c].pre;
     } else if (align & 2) {
         gIngameTextBuffer[idx].x -= CalculateTextRenderWidth(idx);
