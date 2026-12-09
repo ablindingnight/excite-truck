@@ -2356,11 +2356,9 @@ static inline V2 BlendAvoidanceSnapshot(f32 k, f32 xv, f32 yv, const V2& b, f32 
 // Original private helper/API ownership unproven; no compiler option is added.
 static inline void NarrowPushBand(AIDriver* d, f32 push) {
         if (push > 0.0f) {
-            f32 lo = d->now.lateral + push;
-            d->avoid.lo = d->avoid.lo > lo ? d->avoid.lo : lo;
+            d->avoid.lo = MaxF(d->avoid.lo, d->now.lateral + push);
         } else if (push < 0.0f) {
-            f32 hi = d->now.lateral + push;
-            d->avoid.hi = d->avoid.hi < hi ? d->avoid.hi : hi;
+            d->avoid.hi = MinF(d->avoid.hi, d->now.lateral + push);
         }
 }
 void fn_8019743C(AIDriver* d, AITarget* out) {
