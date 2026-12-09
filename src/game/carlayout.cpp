@@ -24,9 +24,7 @@ ModuleTag lbl_8055F5E8;
 CarLayout* gCarLayouts;  // loaded layouts
 
 static inline void SetInches(ValVec3* dst, const ValVec3& v) {
-    dst->x = v.x;
-    dst->y = v.y;
-    dst->z = v.z;
+    *dst = v;
     dst->x *= 0.0254f;
     dst->y *= 0.0254f;
     dst->z *= 0.0254f;
