@@ -48,24 +48,9 @@ static inline f32 UnlerpClamped(f32 a, f32 b, f32 x) {
 }
 
 
-static inline void Identity(RMtx* m) {
-    m->rot.x.x = 1.0f;
-    m->rot.x.y = 0.0f;
-    m->rot.x.z = 0.0f;
-    m->rot.y.x = 0.0f;
-    m->rot.y.y = 1.0f;
-    m->rot.y.z = 0.0f;
-    m->rot.z.x = 0.0f;
-    m->rot.z.y = 0.0f;
-    m->rot.z.z = 1.0f;
-    m->pos.x = 0.0f;
-    m->pos.y = 0.0f;
-    m->pos.z = 0.0f;
-}
-
 CollVolume::CollVolume(void) {
     desc = 0;
-    Identity(&mtx);
+    mtx.Identity();
     Transform();
     ResetGroundHint(hint);
 }
@@ -82,7 +67,7 @@ void CollVolume::Init(BodyDesc* d) {
     radius = 0.0f;
     type = d->kind;
     a4 = 0;
-    Identity(&mtx);
+    mtx.Identity();
     ResetGroundHint(hint);
 }
 

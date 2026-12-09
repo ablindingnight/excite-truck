@@ -2944,8 +2944,7 @@ inline Pickup::Pickup(ValueNode* n) {
         f32 hz;
         f32 hy;
         GetModelBox(gPickupBubbleModel, box);
-        m.rot.Identity();
-        m.pos.Set(0.0f, 0.0f, 0.0f);
+        m.Identity();
         m.pos.x = pos[0];
         m.pos.y = pos[1];
         m.pos.z = pos[2];
@@ -3086,8 +3085,7 @@ static inline void UpdateBump(Token* b) {
         f32 a;
         f32 c;
         f32 s;
-        m.rot.Identity();
-        m.pos.Set(0.0f, 0.0f, 0.0f);
+        m.Identity();
         m.pos.x = b->pos[0];
         m.pos.y = b->pos[1];
         m.pos.z = b->pos[2];

@@ -161,18 +161,7 @@ void NetCar::Init(BodyDesc* desc) {
     waiting = 0;
     first = 1;
     Clear();
-    home.rot.x.x = 1.0f;
-    home.rot.x.y = 0.0f;
-    home.rot.x.z = 0.0f;
-    home.rot.y.x = 0.0f;
-    home.rot.y.y = 1.0f;
-    home.rot.y.z = 0.0f;
-    home.rot.z.x = 0.0f;
-    home.rot.z.y = 0.0f;
-    home.rot.z.z = 1.0f;
-    home.pos.x = 0.0f;
-    home.pos.y = 0.0f;
-    home.pos.z = 0.0f;
+    home.Identity();
     fn_80265D40(this, index);
     f267C = 1;
 }

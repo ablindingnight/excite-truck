@@ -529,18 +529,7 @@ void Ball::Launch(const RMtx* in, const RVec3* v, s16 h, f32 k) {
 f32 Ball::DropHeight(void) { return 60.0f; }
 
 extern "C" void SetRMtxIdentity(RMtx* m) {
-    m->rot.x.x = 1.0f;
-    m->rot.x.y = 0.0f;
-    m->rot.x.z = 0.0f;
-    m->rot.y.x = 0.0f;
-    m->rot.y.y = 1.0f;
-    m->rot.y.z = 0.0f;
-    m->rot.z.x = 0.0f;
-    m->rot.z.y = 0.0f;
-    m->rot.z.z = 1.0f;
-    m->pos.x = 0.0f;
-    m->pos.y = 0.0f;
-    m->pos.z = 0.0f;
+    m->Identity();
 }
 
 /* Helper name unproven: position k seconds ahead along the body velocity. */

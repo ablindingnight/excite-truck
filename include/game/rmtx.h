@@ -12,6 +12,21 @@ typedef Mat3 RMat33;
 struct RMtx {
     RMat33 rot;  // offset 0x0
     RVec3 pos;   // offset 0x24
+    // No rotation, at the origin.
+    void Identity(void) {
+        rot.x.x = 1.0f;
+        rot.x.y = 0.0f;
+        rot.x.z = 0.0f;
+        rot.y.x = 0.0f;
+        rot.y.y = 1.0f;
+        rot.y.z = 0.0f;
+        rot.z.x = 0.0f;
+        rot.z.y = 0.0f;
+        rot.z.z = 1.0f;
+        pos.x = 0.0f;
+        pos.y = 0.0f;
+        pos.z = 0.0f;
+    }
 };
 
 #endif
