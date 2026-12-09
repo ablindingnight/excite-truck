@@ -1,87 +1,113 @@
 ## Excite Truck (Wii) Decompilation Project
-This is a work-in-progress matching decompilation of the Nintendo Wii game Excite Truck (USA, `REXE01`).
+A matching decompilation of the Nintendo Wii game Excite Truck (USA, `REXE01`): C and C++ source that compiles back
+to the game's exact `main.dol`.
 
-This project is for educational and research purposes only. It contains no game assets, executables or
-disc images; you need your own legally obtained copy of the game to build it.
+This project is for educational and research purposes only. It contains no game assets, executables or disc images;
+you need your own legally obtained copy of the game to build it.
 
-### About this fork
+### Status
 
-This is an independent fork of [orangedude27/excite-truck](https://github.com/orangedude27/excite-truck),
-shared in case the work here is useful to the original project. It is not affiliated with, or endorsed by,
-the original author.
+As of 2026-12-08 (objdiff `report.json`, exact matches only):
 
-- The `runtime-decomp` branch started from orangedude27's project setup (the dtk-template configuration,
-  his first commits up to June 2025) and was developed separately from there. Its history is **not** based
-  on the original repository's current `main`, which has continued independently since; nothing here
-  replaces or rewrites his work, and his commits keep their original authorship.
-- Timeline: when this work began on 2026-10-15, the newest commit in our copy of the original repository was
-  from 2025-06-10, so the project appeared inactive and this branch was started from that state. On
-  2026-10-23 we noticed the original repository had resumed active development (its newer commits are dated
-  from August 2026 on) and have credited everything taken from it since.
-- Some units and symbol names were later imported from the original repository's newer `main` (CC0). Those
-  commits say "imported from upstream (orangedude27/excite-truck, CC0)" or "via upstream" / "with upstream".
-- Progress is measured with objdiff (`build/REXE01/report.json`, exact matches only). Every commit on this
-  branch rebuilds the game and verifies the DOL's SHA-1 against the original before it is accepted.
-- Contact: Discord `ablindingnight`.
+| | Code | Functions | Data |
+| :--- | :--- | :--- | :--- |
+| **Whole game** | **100%** (3,050,236 / 3,050,236 bytes) | 13,780 / 13,780 | **100%** |
+| Excite Truck's own code | 100% (2,045,232 bytes) | 10,145 / 10,145 | |
+| Nintendo SDK libraries | 100% (1,005,004 bytes) | 3,635 / 3,635 | |
 
-### Progress
+Every function and every data object matches, and every unit (754 files) is built from source and linked; the
+result is byte-identical to the retail DOL. Every commit on this branch rebuilds the game and checks the DOL's SHA-1
+before it is accepted.
 
-Exact matches only (objdiff `report.json`), as of 2026-12-07:
+**Matching is done; clean-up is not.** A function can match byte for byte and still not look like code a person
+wrote. We call such a spot a *trick*: something the original developers would not have typed, there only to make
+this compiler produce the right bytes. Examples are a temporary that exists only to change register use, a
+`volatile` or `register` that the data doesn't need, a cast, a helper function or a `const&` parameter that only
+steers code generation, statements in an unnatural order, or an optimisation `#pragma` switched around a single
+function. Ordinary code that the original could have had (an unused function, a real helper, a project-wide
+compiler setting) is not a trick.
 
-| | Exactly matched code | Functions |
-| :--- | :--- | :--- |
-| **Whole game** | 100% (3,050,236 / 3,050,236 bytes) | 13,780 / 13,780 (100%) |
-| Excite Truck's own code | **100%** (2,045,232 / 2,045,232 bytes) | 10,145 / 10,145 |
-| Nintendo SDK libraries | **100%** (1,005,004 / 1,005,004 bytes) | 3,635 / 3,635 |
+**750** such sites have been found so far: 656 in the first audits and 94 more since. As of 2026-12-09, **456 are
+fixed, 292 are open** and 2 wait on a decision: 141 helpers, 34 scalars passed by const reference, 33 types,
+24 single-function pragmas, 18 byte loops, 16 string or number orderings and 26 others. Seven more are approved for
+now but still artificial. There are likely a few more not yet listed. These numbers were
+corrected after an outside audit: our first count said 179 open, because the tool took a trick as fixed when its
+line changed, even if the trick was still there. The audit list is not published yet.
+Fixing these, without changing a single byte of the built game, is the remaining work.
 
-Every function matches. The last one, `fn_801BA088` (the car's rigid-body and suspension step, a 13.7 KB floating-point routine), compiles to retail's exact bytes as of 2026-12-07, and its unit is linked from source. The SDK is complete: every SDK function is matched and built from source. The RAD Bink video library linked into the game is complete too: all five Bink units match and are built from source. Data matches 100% too, and all 757 units are fully matched.
+Names: about 1,460 functions that only had address names (`fn_XXXXXXXX`) were given descriptive names, proposed by
+a local model from each function's code and callers and then reviewed. Most names in the game code are our guesses,
+not the developers' names (Excite Truck shipped without symbols); comments say "name unproven" where it matters.
 
-Names: about 1,460 fully matched game functions that only had address names (`fn_XXXXXXXX`) now have descriptive names
-(proposed by a local model from each function's code, comments and callers, reviewed, confidence 4-5 of 5). Names are
-labels only: code and the built game are byte-identical. The old-to-new map is kept with the project notes.
+### Building
+
+1. Install Python 3 and ninja (see [docs/dependencies.md](docs/dependencies.md); on macOS or non-x86 Linux also wine).
+2. Put your own copy of the game's `main.dol` at `orig/REXE01/sys/main.dol`. Only this one file from the disc is
+   needed. Its SHA-1 must be `e51685814152f377e5c76a50067d8132e25f672b`.
+3. Run `python configure.py`, then `ninja`.
+
+The first build downloads its tools: decomp-toolkit (dtk), the Metrowerks CodeWarrior compilers (GC 3.0a5, from
+files.decomp.dev), sjiswrap and objdiff-cli, and on x86 Linux wibo. Success ends with:
+
+    build/REXE01/main.dol: OK
+
+Some data tables (and the MP3 decoder's tables) are not in the repository: the build generates them from your
+`main.dol` (`tools/datagen.py`, `tools/mp3/gentables.py`), which keeps game data out of the source. A few compiler
+`# Warning:` lines and four linker warnings about `FORCEACTIVE` symbols are expected.
+
+To compare functions, open the project folder in [objdiff](https://github.com/encounter/objdiff); the build writes
+`objdiff.json`.
 
 ### What's in here
 
-- **The game's own code** (`src/game/`): about 10,000 functions of Excite Truck itself in C and C++, organised by
-  the original source units, with real structures and names where they are known: physics, AI drivers, terrain,
-  menus, tracks and challenges.
-- **A complete Nintendo Revolution SDK build** (`src/revolution/`): every SDK function matched and built from
-  source, including libraries other Wii decompilations cover only partly, such as the 2006 Home Button Menu.
-- **An MP3 decoder** (`src/sdk_mp3/`): Excite Truck can play your own MP3s from an SD card. Its MPEG-1 Layer III
-  decoder (with a fast DCT) is fully matched, and it also compiles and runs on PC as standalone C.
+- **The game's own code** (`src/game/`, `include/game/`): about 10,000 functions of Excite Truck itself in C and
+  C++, in the original source units: physics, AI drivers, terrain, menus, tracks and challenges.
+- **A complete Nintendo Revolution SDK build** (`src/revolution/`, `libs/`): every SDK function matched and built from
+  source, including the 2006 Home Button Menu.
+- **An MP3 decoder** (`src/sdk_mp3/`): Excite Truck plays your own MP3s from an SD card. Its MPEG-1 Layer III decoder
+  is matched, and also compiles and runs on PC as standalone C.
 - **RAD Bink video playback**: all five Bink units matched and built from source.
-- **Documentation** (`docs/`): how this compiler (MWCC GC 3.0a5) behaves (`compiler.md`), the code-generation
-  rules found while matching, such as register numbering, constant pools, template and vtable placement
-  (`mwcc_rules.md`, useful for other GameCube/Wii decompilations), porting notes (`porting.md`), and every
-  remaining matching trick with its status (`matching_aids.md`).
+- **Build configuration** (`config/REXE01/`): the splits and symbols decomp-toolkit uses.
+- **Documentation** (`docs/`): how this compiler (MWCC GC 3.0a5) behaves ([compiler.md](docs/compiler.md)), the
+  code-generation rules found while matching, such as register numbering, constant pools, template and vtable
+  placement ([mwcc_rules.md](docs/mwcc_rules.md), useful for other GameCube/Wii decompilations), and porting notes
+  ([porting.md](docs/porting.md)).
+- **Tools** (`tools/`): the build's own scripts (`project.py`, `datagen.py`, `mp3/gentables.py`). `tools/refmatch/`
+  holds one-off scripts used to import matching units from other decompilations; they are kept for the record.
 
-### Goals
+### About this fork
 
-- A 100% matching decompilation: every function compiles back to the original bytes (reached 2026-12-07).
-- Code that reads like the original source: real structures and names, natural control flow, and no matching
-  "tricks" (no register pinning, no `volatile` or fake temporaries added only to steer the compiler). `volatile`
-  is used only where the data really is shared with callbacks or interrupts. Compiler `#pragma`s such as
-  `dont_inline` or `opt_loop_invariants` are ordinary source controls and are not counted as tricks.
-- That second goal is not reached yet. The scanner reports **15 game entries** on 2026-12-07: 13 retained entries and 2 OPEN tags (the 12 NoCaption sites, two collision-sound lifecycle sites, panelvol constructor, Pickup angle holder and chalpath path-record assignment and Cardmg linked-point position and the engine falloff-ramp update and G10 snapshot publication and the carbody comparison flag got natural forms). Two additional untagged OPEN name/form records are documented separately, making four existing open records in all (skagbag's At accessor and Dot2 helper were reclassified as natural helpers with unproven names, 2026-12-02) (the heightfield local reference now uses a real cell-size query). This is a scanner count, not a complete census: it counts the header's BuildMode example while missing aidriver's enum selector. See [docs/matching_aids.md](docs/matching_aids.md) for the exact scope, site list and naming debt. The SDK/MSL libraries retain 1 further linker-strip stand-in; 49 tagged sites now have ordinary reference-cross-checked definitions that the linker strips normally. Eight sites rated ordinary source carry a `// NOTE (form unproven, verdict: legitimate source)` comment; the 13 linker-stripped pool-string reconstructions and six novtable sites are rated legitimate under recorded user decisions.
-- Logic bugs found while matching are fixed rather than worked around: a function only counts once it does
-  what the original does.
+This is an independent fork of [orangedude27/excite-truck](https://github.com/orangedude27/excite-truck), shared in
+case the work here is useful to the original project. It is not affiliated with, or endorsed by, the original author.
+
+- The `runtime-decomp` branch started from orangedude27's project setup (the dtk-template configuration, his first
+  commits up to June 2025) and was developed separately from there. Its history is **not** based on the original
+  repository's current `main`, which has continued independently since; nothing here replaces or rewrites his work,
+  and his commits keep their original authorship.
+- Timeline: when this work began on 2026-10-15, the newest commit in our copy of the original repository was from
+  2025-06-10, so the project appeared inactive and this branch was started from that state. On 2026-10-23 we noticed
+  the original repository had resumed active development (its newer commits are dated from August 2026 on) and have
+  credited everything taken from it since.
+- Some units and symbol names were later imported from the original repository's newer `main` (CC0). Those commits
+  say "imported from upstream (orangedude27/excite-truck, CC0)" or "via upstream" / "with upstream".
+- Contact: Discord `ablindingnight`.
 
 ### Credits
 
 Code adapted from other projects (all released under CC0):
 
-- [orangedude27/excite-truck](https://github.com/orangedude27/excite-truck): the original project and
-  setup this fork builds on, plus units and symbol names imported from its newer work (see above).
+- [orangedude27/excite-truck](https://github.com/orangedude27/excite-truck): the original project and setup this
+  fork builds on, plus units and symbol names imported from its newer work (see above).
 - [ogws](https://github.com/kiwi515/ogws), the Wii Sports decompilation: Revolution SDK sources and headers
-  (`include/revolution`, `include/MSL`, `include/decomp`, `src/revolution`). Excite Truck ships SDK builds
-  from the same 2006 release.
+  (`include/revolution`, `include/MSL`, `include/decomp`, `src/revolution`). Excite Truck ships SDK builds from the
+  same 2006 release.
 - [zeldaret/tp](https://github.com/zeldaret/tp), the Twilight Princess decompilation: sources under `libs/`
-  (Revolution SDK, MSL and runtime headers). Twilight Princess for Wii (RZDE01 rev 0) ships the identical
-  September 2006 SDK build.
-- [mscharged-decomp](https://github.com/yannicksuter/mscharged-decomp), the Mario Strikers Charged
-  decompilation: the MSL C library and Home Button Menu (nw4hbm) sources and headers under `libs/msc/`.
-- [wii-ipl](https://github.com/koopthekoopa/wii-ipl), the Wii System Menu decompilation: OSSemaphore and parts
-  of the VF / PrFILE2 file-system layer, adapted to Excite Truck's older versions.
+  (Revolution SDK, MSL and runtime headers). Twilight Princess for Wii (RZDE01 rev 0) ships the identical September
+  2006 SDK build.
+- [mscharged-decomp](https://github.com/yannicksuter/mscharged-decomp), the Mario Strikers Charged decompilation: the
+  MSL C library and Home Button Menu (nw4hbm) sources and headers under `libs/msc/`.
+- [wii-ipl](https://github.com/koopthekoopa/wii-ipl), the Wii System Menu decompilation: OSSemaphore and parts of
+  the VF / PrFILE2 file-system layer, adapted to Excite Truck's older versions.
 
 Consulted for comparison only (no code copied): [Garigari](https://github.com/SMGCommunity/Garigari),
 [Rhae](https://github.com/akiramusic000/Rhae), [bba-wd](https://github.com/vabold/bba-wd),
@@ -90,12 +116,26 @@ Consulted for comparison only (no code copied): [Garigari](https://github.com/SM
 [ForecastChannel](https://github.com/WiiLink24/ForecastChannel) and
 [muscle-march-recomp](https://github.com/tmcleroy/muscle-march-recomp).
 
-Tools: [dtk-template](https://github.com/encounter/dtk-template),
-[decomp-toolkit](https://github.com/encounter/decomp-toolkit) and [objdiff](https://github.com/encounter/objdiff)
-(build and diffing), [m2c](https://github.com/matt-kempster/m2c) and
-[decomp-permuter](https://github.com/simonlindholm/decomp-permuter) (drafting and permuting functions; their
-output was used as a starting point, their code is not included), and Ghidra.
+Tools: [dtk-template](https://github.com/encounter/dtk-template) and
+[decomp-toolkit](https://github.com/encounter/decomp-toolkit) (project setup and build),
+[objdiff](https://github.com/encounter/objdiff) (diffing and progress), the CodeWarrior compilers via
+[decomp.dev](https://decomp.dev), [sjiswrap](https://github.com/encounter/sjiswrap),
+[wibo](https://github.com/decompals/wibo), [ninja](https://ninja-build.org),
+[m2c](https://github.com/matt-kempster/m2c) and [decomp-permuter](https://github.com/simonlindholm/decomp-permuter)
+(drafting and permuting functions; their output was used as a starting point, their code is not included), and
+Ghidra.
 
-Much of this fork's code was written with AI assistance (Anthropic's Claude, with contributions from
-OpenAI's Codex); commits co-authored that way say so. Every change was verified against the original game
-binary before being committed.
+Much of this fork's code was written with AI assistance (Anthropic's Claude, with contributions from OpenAI's
+Codex); commits co-authored that way say so. Every change was verified against the original game binary before
+being committed.
+
+### Licence
+
+This project's own work is released under [CC0 1.0](LICENSE), like the projects it builds on. Two third-party
+parts keep their own licences:
+
+- `include/revolution/BTE/`: Broadcom's Bluetooth stack headers, Apache License 2.0 (see its `NOTICE`).
+- `libs/msc/src/RVL_SDK/gamespy/`: the GameSpy SDK, under IGN's BSD-style licence (see its `license.txt`).
+
+Excite Truck, Wii and the Revolution SDK are trademarks or property of Nintendo; Bink is a trademark of RAD Game
+Tools. This project is not affiliated with or endorsed by them.
