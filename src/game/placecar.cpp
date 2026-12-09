@@ -14,14 +14,10 @@
 #include "game/respawn.h"
 #include <revolution/MTX/vec.h>
 #include "game/mathutil.h"
+#include <math.h>
 // Lane offset of the grid columns: retail's first .sdata2 entry. A whole number, so MWCC keeps the load.
 const f32 lbl_80562700 = 5;
 
-extern "C" {
-double sqrt(double x);
-double cos(double x);
-double sin(double x);
-}
 
 typedef ValVec3 V3;
 

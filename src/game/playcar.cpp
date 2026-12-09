@@ -19,6 +19,7 @@
 #include <revolution/MTX/vec.h>
 #include "game/mathutil.h"
 #include "game/units.h"
+#include <math.h>
 
 
 
@@ -1131,9 +1132,6 @@ void SetCarRollInput(CarBody* car, f32 v);
 f32 fn_8018AE54(CarBody* car);
 int fn_801796B4(void);
 Rumble* FindAssocEntry(s32 car, int a);
-double fmod(double x, double y);
-double sin(double x);
-double cos(double x);
 
 static inline f32 VDot(const void* a, const void* b) { return PSVECDotProduct((const Vec*)a, (const Vec*)b); }
 static inline f32 VMag(const void* v) { return PSVECMag((const Vec*)v); }

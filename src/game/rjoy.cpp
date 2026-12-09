@@ -8,10 +8,10 @@
 #include <revolution/KPAD/KPAD.h>
 #include <revolution/WPAD/WPAD.h>
 #include "game/mathutil.h"
+#include <math.h>
 
 extern "C" {
 void* memset(void* dst, int c, size_t n);
-double atan2(double y, double x);
 void DebugPrint(const char* fmt, ...);
 s32 GetMilliseconds(void);  // milliseconds
 int IsDiscErrorActive(void);

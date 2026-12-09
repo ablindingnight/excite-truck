@@ -8,6 +8,7 @@
 #include "game/moduletag.h"
 #include "game/phobconfig.h"
 #include <revolution/MTX/vec.h>
+#include <math.h>
 // MutPhob builds its shape through the inline constructors, so this unit emits the root shape table (weak, 0xC).
 // The linker keeps its bytes without the relocation: the 12 zero bytes behind __vt__7MutPhob (they are not three
 // pure slots; MutPhob is a concrete class with 19 slots). FACTS 2026-11-17 "zero blocks".
@@ -23,7 +24,6 @@
 
 extern "C" {
 int strcasecmp(const char* a, const char* b);
-double sqrt(double x);
 ValueTable* TryLoadValueTable(const char* name);
 void FreeValueTable(ValueTable* table);
 void AppendPhysMsg(u8 type, const void* data, u32 n);

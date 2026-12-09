@@ -16,6 +16,7 @@
 #include "game/springcar.h"
 #include "game/plainvec.h"
 #include "game/mathutil.h"
+#include <math.h>
 
 
 BOOL OptProfile(void);  // cmdline.cpp
@@ -23,7 +24,6 @@ BOOL OptProfile(void);  // cmdline.cpp
 extern "C" {
 void* memset(void* dst, int c, u32 n);
 void* memcpy(void* dst, const void* src, u32 n);
-double sin(double x);
 void DebugPrint(const char* fmt, ...);  // debug print
 void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 s32 GetMilliseconds(void);

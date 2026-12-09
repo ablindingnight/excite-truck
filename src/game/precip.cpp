@@ -13,6 +13,7 @@
 #include "game/mathutil.h"
 #include "game/tadds.h"
 #include "game/tscale.h"
+#include <math.h>
 
 void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
@@ -20,10 +21,6 @@ void* operator new[](size_t size, const char* tag);
 extern "C" {
 int sprintf(char* s, const char* fmt, ...);
 int strncmp(const char* a, const char* b, u32 n);
-double sqrt(double x);
-double cos(double x);
-double sin(double x);
-double tan(double x);
 }
 
 // A point in a particle array (constructed by new[]).

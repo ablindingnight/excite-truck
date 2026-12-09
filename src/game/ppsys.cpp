@@ -9,6 +9,7 @@
 #include <revolution/MTX/vec.h>
 #include "game/rvec.h"
 #include "game/vpos.h"
+#include <math.h>
 
 // The vector with retail's out-of-line empty default constructor (game/vec3_init.h's Vec3Storage), declared here on
 // the particle system's RVec3.
@@ -122,7 +123,6 @@ void operator delete(void* p);
 void operator delete[](void* p);
 
 extern "C" {
-double sqrt(double x);
 void IntegratePSys(PSys* s);
 void RelaxPhysicsConstraints(PSys* s);
 void ResetPSysAccel(PSys* s);

@@ -14,6 +14,7 @@
 #include "game/math_types.h"
 #include "game/rotvec.h"
 #include <string.h>
+#include <math.h>
 
 
 // A position on a camera path: the segment and how far along it.
@@ -915,7 +916,6 @@ int IsBetweenInclusive(f32 x, f32 a, f32 b) {
 // V2, ILPos and LineFollower: game/idealline.h.
 
 extern "C" {
-double sqrt(double x);
 int IsBetweenInclusive(f32 x, f32 a, f32 b);
 void GetLinePointAt(LineFollower* src, f32* out, f32 at);
 void LogCamLongitude(const char* name, LineFollower* src, f32 x);
@@ -1309,8 +1309,6 @@ void fn_802735F4(int a, u8 b) {
     }
 }
 
-double sin(double x);
-double cos(double x);
 void TransformPointByMtx(u8* out, const f32* v, const u8* frame);
 void CalculateCameraPoseFromCar(CamRec* p);
 void UpdateCameraFrame(CamRec* p);

@@ -7,9 +7,9 @@
 #include "game/raceopts.h"
 #include <revolution/MTX/vec.h>
 #include "game/mathutil.h"
+#include <math.h>
 
 extern "C" {
-double sqrt(double x);
 void DebugPrint(const char* fmt, ...);  // debug print
 int fn_802C9C8C(u32 color);
 void CopyScreenTexture(void);

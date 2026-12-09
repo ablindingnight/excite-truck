@@ -1,4 +1,5 @@
 #include <stddef.h>
+#include <math.h>
 // Ring challenge master (0x8016B964-0x80171698): the "ringchalmaster" game mode. It loads the Freestyle
 // arena's object sets ("object_file_%d", dynos and teleports), counts the ring sets in the ring file, runs the
 // timed ring challenge with its pre-race and results overlays ("ResultsOverlay:*", "PreRaceOverlay:*") and
@@ -131,7 +132,6 @@ void PrintLayoutText(ILayout* l, const char* name, const char* fmt, ...);
 
 // Respawn, CarPlace: game/respawn.h.
 extern "C" {
-double sqrt(double x);
 void DrawWholeModel(s32 model, const ValMatrix* m);
 void SetDrawAlpha(f32 alpha);
 void ResetTevAlpha(void);

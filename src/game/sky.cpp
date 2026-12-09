@@ -6,12 +6,9 @@
 #include <revolution/MTX/vec.h>
 #include "game/mathutil.h"
 #include "game/tscale.h"
+#include <math.h>
 
 extern "C" {
-double sqrt(double x);
-double atan(double x);
-double sin(double x);
-double cos(double x);
 void DebugPrint(const char* fmt, ...);  // debug print
 int ResourceExists(const char* name);
 void* LoadModelInfo(const char* name);

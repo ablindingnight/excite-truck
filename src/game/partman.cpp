@@ -9,13 +9,13 @@
 #include <revolution/MTX/vec.h>
 #include <string.h>
 #include "game/mathutil.h"
+#include <math.h>
 
 extern "C" {
 void GamePanic(const char* fmt, ...);  // fatal
 void DebugPrint(const char* fmt, ...);  // warning print
 int strcasecmp(const char* a, const char* b);
 int strncasecmp(const char* a, const char* b, size_t n);
-double fmod(double x, double y);
 ValueNode* FindTrackEffectNode(const char* name);
 f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);  // random float
 f32 EfxRandomFloat(f32 lo, f32 hi);            // random float

@@ -16,12 +16,12 @@
 #include "game/gamedb.h"
 #include "game/mathutil.h"
 #include "game/ease.h"
+#include <math.h>
 
 extern "C" {
 int strcmp(const char* a, const char* b);
 char* strchr(const char* s, int c);
 double atof(const char* s);
-double fmod(double x, double y);
 void* memset(void* dst, int c, u32 n);
 void DebugPrint(const char* fmt, ...);  // debug print
 ValueTable* LoadValueTable(const char* name);

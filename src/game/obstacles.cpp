@@ -19,6 +19,7 @@
 #include "game/mathutil.h"
 #include "game/psys.h"
 #include "game/tscale.h"
+#include <math.h>
 
 
 class VO {
@@ -303,9 +304,6 @@ void FreeValueTable(ValueTable* t);
 ObMesh* LoadModelInfo(const char* name);
 void ReleaseModelInfo(ObMesh* m);
 void RegisterPathClient(Obstacle* ob, const char* id, const char* path);
-double cos(double x);
-double sin(double x);
-double sqrt(double x);
 }
 
 static inline void AddCornerV(RigidBody* body, const RVec3& v, f32 spring) {
@@ -1240,7 +1238,6 @@ void AttachHitch(Hitch* p, const RVec3* a, CollVolume* other, const RVec3* b, f3
     p->stretch = len;
 }
 
-double sqrt(double x);
 
 // The joint threshold occupies the final eight bytes of the small-data pool.
 static const struct { f32 value; u32 reserved; } MinJointLength = { 0.001f, 0 };

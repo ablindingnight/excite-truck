@@ -10,14 +10,11 @@
 #include <revolution/MTX/vec.h>
 #include "game/plainvec.h"
 #include "game/mathutil.h"
+#include <math.h>
 
 BOOL OptWidescreen(void);
 
 extern "C" {
-double tan(double x);
-double atan(double x);
-double sin(double x);
-double cos(double x);
 void DebugPrint(const char* fmt, ...);  // debug print
 int GetSystemAspectRatio(void);                   // console widescreen setting
 int AreOptionsLoaded(void);                   // prefs loaded

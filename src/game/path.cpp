@@ -9,11 +9,9 @@
 #include "game/plainvec.h"
 #include "game/byteswap.h"
 #include "game/mathutil.h"
+#include <math.h>
 
 extern "C" {
-double sqrt(double x);
-double acos(double x);
-double sin(double x);
 int strcmp(const char* a, const char* b);
 void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 void* ResourceGet(const char* name, u32 magic, s32* version, int a, int b, u8* swapped);  // load resource

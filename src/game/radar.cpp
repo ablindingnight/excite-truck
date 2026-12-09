@@ -16,9 +16,9 @@
 #include "game/mathutil.h"
 #include "game/clamp01.h"
 #include "game/nearzero.h"
+#include <math.h>
 
 extern "C" {
-double sqrt(double x);
 void LayoutToScreenPos(f32* ox, f32* oy, f32 x, f32 y, int mode);  // layout -> screen
 void BeginTexturedDrawWorld(s32 tex);
 void EndTexturedDraw(void);

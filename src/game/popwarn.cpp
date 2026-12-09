@@ -13,6 +13,7 @@
 #include "macros.h"
 #include "game/logomover.h"
 #include <string.h>
+#include <math.h>
 
 #define S32(p, o) (*(s32*)((u8*)(p) + (o)))
 #define U8(p, o) (*(u8*)((u8*)(p) + (o)))
@@ -971,7 +972,6 @@ int ShowMainMenu(void) {
 }
 
 
-double sin(double x);
 
 }  // extern "C"
 

@@ -3,6 +3,7 @@
 // Names are guesses.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include <math.h>
 
 struct Ranmar {
     u8 ready;    // offset 0x0
@@ -15,7 +16,6 @@ struct Ranmar {
 };
 
 extern "C" {
-double fmod(double x, double y);
 void DebugPrint(const char* fmt, ...);  // debug print
 }
 

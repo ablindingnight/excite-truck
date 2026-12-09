@@ -27,9 +27,6 @@
 class TrackMap;
 
 extern "C" {
-double cos(double x);
-double sin(double x);
-double fmod(double x, double y);
 char* strcpy(char* dst, const char* src);
 void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 void DrawTextElemDefault(TextElem* item);

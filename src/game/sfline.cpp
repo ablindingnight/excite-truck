@@ -7,6 +7,7 @@
 #include "game/centerline.h"
 #include "game/mathutil.h"
 #include "game/round.h"
+#include <math.h>
 
 struct SFPath {
     u8 pad0[0x18];
@@ -41,7 +42,6 @@ SFPathSet* GetRacingLines(void);
 int SnapToGroundWithHint(s16* h, ValVec3* pos);
 void ResetGroundHint(s16* h);
 double log2(double x);
-double sqrt(double x);
 DrawList* CreateMrDrawList(int n);
 void DeleteMrDrawList(DrawList* d);
 void AddMrDrawListVertex(DrawList* d, u32 color, int flag, f32 x, f32 y, f32 z, f32 u, f32 v);

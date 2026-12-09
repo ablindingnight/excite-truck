@@ -7,14 +7,12 @@
 #include "game/moduletag.h"
 #include "game/arrayref.h"
 #include "game/mathutil.h"
+#include <math.h>
 
 extern "C" {
 void* memset(void* dst, int c, size_t n);
 void* memcpy(void* dst, const void* src, size_t n);
 int strcasecmp(const char* a, const char* b);
-double cos(double x);
-double sin(double x);
-double fmod(double x, double y);
 int SafeSprintf(char* dst, int n, const char* fmt, ...);
 void DebugPrint(const char* fmt, ...);
 void GamePanic(const char* fmt, ...);  // fatal

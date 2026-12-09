@@ -15,15 +15,13 @@
 #include "game/gamedb.h"
 #include "game/carbody.h"
 #include "game/mathutil.h"
+#include <math.h>
 
 extern "C" {
 int strcasecmp(const char* a, const char* b);
 int strncasecmp(const char* a, const char* b, u32 n);
 u32 strlen(const char* s);
 int sscanf(const char* s, const char* fmt, ...);
-double sqrt(double x);
-double cos(double x);
-double sin(double x);
 void* memset(void* dst, int c, u32 n);
 void DebugPrint(const char* fmt, ...);  // debug print
 void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)

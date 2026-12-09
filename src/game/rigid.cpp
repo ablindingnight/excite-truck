@@ -15,6 +15,7 @@
 #include "game/mathutil.h"
 #include "game/rotvec.h"
 #include "game/units.h"
+#include <math.h>
 
 extern "C" {
 void* memset(void* dst, int c, u32 n);
@@ -24,8 +25,6 @@ extern "C" {
 void* GetPhobCell(const void* pos, f32 r);                            // grid cell at
 void RemovePhobFromCell(void* cell, void* body);                             // cell remove
 void AddPhobNodeToCell(void* cell, void* body);                             // cell add
-double sin(double x);
-double cos(double x);
 }
 
 void* operator new[](size_t size, const char* tag);

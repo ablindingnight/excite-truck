@@ -15,6 +15,7 @@
 #include "game/rotvec.h"
 #include "game/clamp01.h"
 #include "game/ease.h"
+#include <math.h>
 
 
 
@@ -90,7 +91,6 @@ extern "C" void fn_8026A49C(int slot, int type, CamPose* pose, f32* fov);
 extern "C" void QuatSlerp(f32* out, const f32* a, const f32* b, f32 t);  // slerp
 extern "C" void DebugPrint(const char* fmt, ...);  // debug print
 extern "C" f32 GetCamTransitionProgress(int i);
-extern "C" double sqrt(double x);
 
 static inline int Near(f32 x) { return FAbs(x) <= __float_epsilon[0]; }
 
@@ -322,11 +322,6 @@ void ResetGroundHint(s16* h);
 void TransposeMat3(Mat3* m);  // transpose
 void TransformPointByMtx(CamVec3* out, const CamVec3* v, const CamPose* m);
 void InverseTransformPoint(CamVec3* out, const CamVec3* p, const CamPose* m);
-double atan2(double y, double x);
-double atan(double x);
-double tan(double x);
-double cos(double x);
-double sin(double x);
 
 f32 gNamedCamPitch[4];  // smoothed pitch per slot
 

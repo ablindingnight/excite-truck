@@ -11,6 +11,7 @@
 #include "game/collvol.h"
 #include "game/rigid.h"
 #include "game/carbody.h"
+#include <math.h>
 
 void* operator new[](size_t size, const char* tag);
 
@@ -86,7 +87,6 @@ struct BodyDesc;
 
 extern "C" {
 void* memset(void* p, int c, u32 n);
-double sqrt(double x);
 void QuatSlerp(TQuat* out, const TQuat* a, const TQuat* b, f32 t);  // slerp
 void SetCarSteering(CarBody* b, f32 v);
 void SetCarThrottle(CarBody* b, f32 v);
