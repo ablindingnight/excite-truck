@@ -280,8 +280,7 @@ struct BoostEntry {
 
 class BoostFireMan {
 public:
-    BoostEntry* Entry(int i);
-public:
+    BoostEntry* Entry(int i) { return &entries[i]; }  /* Helper name unproven */
     BoostFireMan(void);
     ~BoostFireMan(void);
     void SetT(int i);
@@ -1187,9 +1186,9 @@ BoostFireMan::~BoostFireMan(void) {
     DestroyParticleSystem(emitter);
 }
 
-void BoostFireMan::SetT(int i) { entries[i].t = 1.0f; }
+void BoostFireMan::SetT(int i) { Entry(i)->t = 1.0f; }
 
-void BoostFireMan::SetActive(int i) { entries[i].active = 1; }
+void BoostFireMan::SetActive(int i) { Entry(i)->active = 1; }
 
 void BoostFireMan::Reset(void) {
     for (int i = 0; i < 8; i++) {
@@ -1198,11 +1197,6 @@ void BoostFireMan::Reset(void) {
     }
 }
 
-
-/* Helper name unproven: the i-th boost entry. */
-inline BoostEntry* BoostFireMan::Entry(int i) {
-    return &entries[i];
-}
 
 // Helper names unproven.
 static inline void AddV(Vec* o, const Vec* a, const Vec* b) {
@@ -1241,7 +1235,7 @@ void BoostFireMan::Update(int i, const FireCar* car, f32 dt, f32 dist) {
 }
 
 void BoostFireMan::Calc(int i, const FireCar* car) {
-    BoostEntry* e = &entries[i];
+    BoostEntry* e = Entry(i);
     GetEffectInfo(i);
     MulVec(&e->pts[0], &car->wheels[2].pos, car->axes);
     e->pts[0].x = e->pts[0].x + car->pos.x;
