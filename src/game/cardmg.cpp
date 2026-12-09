@@ -737,9 +737,10 @@ static inline void BreakAtBox(CarBody* p, DamagePart* t) {
     ShedPanel((u8*)p, 1 << t->bit, &c, &b->min, &b->max, t->x34, (u8*)t + 0x38);
 }
 
+/* Helper name unproven */
+static inline f32 AbsDot(const Vec* a, const Vec* b) { return (f32)AbsD(PSVECDotProduct(a, b)); }
+
 // Pushes every dent goal near c0 back along nd by up to `moved` (helper name unproven).
-/* Helper name unproven: passes the push distance as an inline value (late-numbered temporary, like physcam CameraEffectValueOf). */
-static inline f32 MovedValueOf(const f32& v) { return v; }
 static inline void PushGoals(u8* p, DentVec& nd, DentVec& c0, f32 moved) {
     DentVec r;
     DentVec w;
@@ -894,12 +895,12 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
         dg.x = g0.v[0] - gb->x;
         dg.y = g0.v[1] - gb->y;
         dg.z = g0.v[2] - gb->z;
-        f32 moved = (f32)AbsD(PSVECDotProduct(&nd, &dg));
+        f32 moved = AbsDot(&nd, &dg);
         gb = (DentVec*)(p + 0x5FC) + best->goal;
         c0.x = best->pos.x + gb->x;
         c0.y = best->pos.y + gb->y;
         c0.z = best->pos.z + gb->z;
-        PushGoals(p, nd, c0, MovedValueOf(moved));
+        PushGoals(p, nd, c0, moved);
         sl = ((CarBody*)p)->joints;
         t = gDamageParts;
         for (int i = 0; i < 17; i++) {
