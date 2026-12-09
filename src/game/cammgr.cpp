@@ -636,8 +636,6 @@ void fn_80268B94(s32 v);
 extern f32 gCrashCameraStartTime;
 
 // Resets the four players' camera records, the shake table, the split-screen rects and the shake levels.
-#pragma push
-#pragma opt_lifetimes off
 void ResetCameraManager(void) {
     ResetTvCamera();
     CamRec* c = gCameraRecords;
@@ -667,33 +665,13 @@ void ResetCameraManager(void) {
         c->w150 = -1;
         if (!fn_801796B4()) {
             CamPose id;
-            id.basis.x.x = 1.0f;
-            id.basis.x.y = 0.0f;
-            id.basis.x.z = 0.0f;
-            id.basis.y.x = 0.0f;
-            id.basis.y.y = 1.0f;
-            id.basis.y.z = 0.0f;
-            id.basis.z.x = 0.0f;
-            id.basis.z.y = 0.0f;
-            id.basis.z.z = 1.0f;
-            id.origin.x = 0.0f;
-            id.origin.y = 0.0f;
-            id.origin.z = 0.0f;
+            id.basis.Identity();
+            id.origin.Set(0.0f, 0.0f, 0.0f);
             GetCurrentNamedCamPose(&c->saved, &c->f1D4);
         }
         ResetGroundHint((u8*)&c->camGroundHint);
-        c->prev.pose.basis.x.x = 1.0f;
-        c->prev.pose.basis.x.y = 0.0f;
-        c->prev.pose.basis.x.z = 0.0f;
-        c->prev.pose.basis.y.x = 0.0f;
-        c->prev.pose.basis.y.y = 1.0f;
-        c->prev.pose.basis.y.z = 0.0f;
-        c->prev.pose.basis.z.x = 0.0f;
-        c->prev.pose.basis.z.y = 0.0f;
-        c->prev.pose.basis.z.z = 1.0f;
-        c->prev.pose.origin.x = 0.0f;
-        c->prev.pose.origin.y = 0.0f;
-        c->prev.pose.origin.z = 0.0f;
+        c->prev.pose.basis.Identity();
+        c->prev.pose.origin.Set(0.0f, 0.0f, 0.0f);
         c->prev.fov = 1.5707964f;
         c->prev.start = -1000.0f;
         c++;
@@ -709,7 +687,6 @@ void ResetCameraManager(void) {
         *q++ = 0.0f;
     }
 }
-#pragma pop
 
 void CleanupCameraManager(void) {
     EventUnInstallHandler((void*)fn_8026A554);
