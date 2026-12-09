@@ -268,8 +268,7 @@ static inline void EaseGroundHeight(f32 t, bool onGround, f32 h, CamRect* r) {
 
 // Per-frame camera height tracking: averages the ground around the car into the player's rect
 // (lbl_8049A218), eases the rect's lift/zoom terms, then lifts pos/target and applies fn_8026ED64.
-void UpdateCameraHeightTracking(s32* cam, f32* pos, f32* target) {
-    const CamRec* cr = (const CamRec*)cam;
+void UpdateCameraHeightTracking(CamRec* cr, f32* pos, f32* target) {
     f32 avg;
     f32 v;
     f32 h;
@@ -285,7 +284,7 @@ void UpdateCameraHeightTracking(s32* cam, f32* pos, f32* target) {
     f32 rv;
     CamRect* r;
     car = cr->car;
-    r = &lbl_8049A218[*cam];
+    r = &lbl_8049A218[cr->w0];
     if (!IsPhysicsPaused()) {
         hint = car->hint;
         onGround = car->airborne > 0;
@@ -322,7 +321,7 @@ void UpdateCameraHeightTracking(s32* cam, f32* pos, f32* target) {
     k = Lerp(0.0f, 1.0f, k);
     pos[1] = pos[1] + lbl_8049A208[0] * k;
     target[1] = target[1] + lbl_8049A208[1] * k;
-    fn_8026ED64(cam, MinF(1.0f, 5.0f * k), pos, target);
+    fn_8026ED64(&cr->w0, MinF(1.0f, 5.0f * k), pos, target);
 }
 
 int fn_8026F408(int n) { return n <= 8; }
@@ -490,7 +489,7 @@ void UpdateChaseCameraMode(int mode, int prev, CamRec* c) {
     v = v > 0.0f ? v : 0.0f;
     c->eyeLift = v;
     c->pose.origin.y = c->pose.origin.y + c->eyeLift;
-    UpdateCameraHeightTracking((s32*)c, &c->pose.origin.x, &tgt.x);
+    UpdateCameraHeightTracking(c, &c->pose.origin.x, &tgt.x);
     SetupCameraLookAt(c->pose.origin, tgt, c, RVec3(0.0f, 1.0f, 0.0f));
     if (!IsPhysicsPaused()) {
         f32 b2 = 0.016683351f + c->blendTime;
@@ -736,7 +735,7 @@ void UpdateChaseCameraView(CamRec* c) {
         eye.y = c->pose.origin.y;
         eye.z = c->pose.origin.z;
     }
-    UpdateCameraHeightTracking((s32*)c, &eye.x, &target.x);
+    UpdateCameraHeightTracking(c, &eye.x, &target.x);
     SetupCameraLookAt(eye, target, c, RVec3(0.0f, 1.0f, 0.0f));
     c->f19C = on;
 }
