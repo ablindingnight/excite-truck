@@ -38,7 +38,6 @@ static inline void QuatAdd(Quat* d, const Quat* a, const Quat* b) {
     d->w = a->w + b->w;
 }
 
-static inline f32 fabsf(f32 x) { return __fabs(x); }
 static inline f32 sqrtf(f32 x) { return sqrt(x); }
 static inline f32 sinf(f32 x) { return sin(x); }
 static inline f32 atan2f(f32 y, f32 x) { return atan2(y, x); }
@@ -66,7 +65,7 @@ extern "C" void QuatSlerp(Quat* out, const Quat* a, const Quat* b, f32 t) {
         QuatScale(&t1, b, s1);
         QuatAdd(out, &t0, &t1);
         f32 len = out->w * out->w + out->z * out->z + out->y * out->y + out->x * out->x;
-        if (!(fabsf(len) <= __float_epsilon[0])) {
+        if (!(FAbs(len) <= __float_epsilon[0])) {
             f32 s = 1.0f / sqrtf(len);
             out->x *= s;
             out->y *= s;

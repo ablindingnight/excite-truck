@@ -88,9 +88,8 @@ struct DrawListWrapper {
     s32 count;   // offset 0x14
 };
 
-static inline f32 fabsf(f32 x) { return __fabs(x); }
 
-static inline BOOL Equal(f32 a, f32 b) { return fabsf(a - b) <= __float_epsilon[0]; }
+static inline BOOL Equal(f32 a, f32 b) { return FAbs(a - b) <= __float_epsilon[0]; }
 
 
 s32 gRenderDepthMode;  // depth mode
@@ -539,13 +538,13 @@ int TestPointVisibility(const VecP* p, u8* visible, f32* depth, f32 r) {
     if (z - r > gCameraFar - 0.15f * gCameraFar) {
         return 0;
     }
-    f32 x = fabsf(PSVECDotProduct((const Vec*)&d, (const Vec*)&c->basis.x));
+    f32 x = FAbs(PSVECDotProduct((const Vec*)&d, (const Vec*)&c->basis.x));
     f32 lim = z * gCameraTanHalfFov;
     f32 m = MaxF(0.0f, lim);
     if (x > m + r * gCameraSecHalfFov) {
         return 0;
     }
-    f32 y = fabsf(PSVECDotProduct((const Vec*)&d, (const Vec*)&gRenderCamera.basis.y));
+    f32 y = FAbs(PSVECDotProduct((const Vec*)&d, (const Vec*)&gRenderCamera.basis.y));
     lim = z * gCameraTanHalfFovY;
     m = MaxF(0.0f, lim);
     if (y > m + r * gCameraSecHalfFovY) {

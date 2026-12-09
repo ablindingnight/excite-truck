@@ -23,7 +23,6 @@ extern "C" {
 void QuatSlerp(Quat* out, Quat* a, Quat* b, f32 t);  // slerp
 }
 
-static inline f32 fabsf(f32 x) { return __fabs(x); }
 
 static inline void MtxToQuatAxis(f32 (*m)[3], Quat* q) {
     f32* v = &q->x;
@@ -122,7 +121,7 @@ void CalculateCameraMatrix(RMtx* out, const ValVec3& eye, const ValVec3& target,
     if (PSVECDotProduct((const Vec*)&d, (const Vec*)&d) < 1.0f) {
         return;
     }
-    if (fabsf(d.x) < 0.01f && fabsf(d.z) < 0.01f) {
+    if (FAbs(d.x) < 0.01f && FAbs(d.z) < 0.01f) {
         return;
     }
     out->rot.z = d;
