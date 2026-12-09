@@ -670,7 +670,7 @@ void FreeUIStuntEmitters(void) {
 static inline RVec3 MtxEllipsePoint(const PlainValMatrix* m, f32 ang, f32 rx, f32 rz) {
     ValVec3 x = m->basis.x;
     ValVec3 z = m->basis.z;
-    RVec3 pos = *(const RVec3*)&m->origin;
+    RVec3 pos = m->origin;
     TAddS(&pos, &pos, &x, rx * (f32)cos(ang));
     TAddS(&pos, &pos, &z, rz * (f32)sin(ang));
     return pos;
