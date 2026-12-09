@@ -458,7 +458,7 @@ struct RadCbNode {
     RadCbNode *doneNext;  // 0x04 the finished list (add_sorted)
     s32 result;           // 0x08 the tick's result; finished requests sort by it, highest first
     s32 state;            // 0x0C 1 = active, 2 = suspended
-    s32 suspends;         // 0x10 suspend count (shared with interrupt-time code)
+    volatile s32 suspends;         // 0x10 suspend count (shared with interrupt-time code)
     RadCbTick tick;       // 0x14
     RadCbDone done;       // 0x18
 };
@@ -695,8 +695,8 @@ void RADCB_resume_callback(void *arg0, void *arg1) {
         n->tick != 0) {
         s32 level = OSDisableInterrupts();
         // pending-request count, shared with interrupt-time code
-        *(volatile s32 *)&n->suspends -= 1;
-        if (*(volatile s32 *)&n->suspends == 0)
+        n->suspends -= 1;
+        if (n->suspends == 0)
             n->state = 1;
         OSRestoreInterrupts(level);
     }
