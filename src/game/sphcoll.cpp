@@ -3460,12 +3460,6 @@ f32 PolyShape::Radius(void) {
 
 // Sphere (and flat sphere 'FLSR') against the world: each point attached to the owner body
 // (lifted 0.25), then the sphere itself; contacts go to DispatchSphereContact.
-// The owner body as seen here: its frame at 0x3C and its attached points.
-struct OwnerBody {
-    u8 pad0[0x3C];
-    RMtx frame;  // offset 0x3C
-};
-
 /* Helper name unproven: the radius a flat sphere shows to what is below it. */
 static inline void SetFlatRadiusDown(FlatSphereShape* s) {
     RVec3 down(0.0f, -1.0f, 0.0f);
@@ -3484,16 +3478,16 @@ void PolyShape::vf10(u8* p) {
         return;
     }
     {
-        OwnerBody* owner = (OwnerBody*)((FlatSphereShape*)p)->owner;
+        RigidBody* owner = (RigidBody*)((FlatSphereShape*)p)->owner;
         if (owner) {
-            Corner* e = ((RigidBody*)owner)->contacts;
+            Corner* e = owner->contacts;
             if (e) {
                 for (; e; e = e->next) {
                     RVec3* lp = &e->pos;
-                    MulVec(&pt, lp, &owner->frame);
-                    pt.x = pt.x + owner->frame.pos.x;
-                    pt.y = pt.y + owner->frame.pos.y;
-                    pt.z = pt.z + owner->frame.pos.z;
+                    MulVec(&pt, lp, &owner->mtx);
+                    pt.x = pt.x + owner->mtx.pos.x;
+                    pt.y = pt.y + owner->mtx.pos.y;
+                    pt.z = pt.z + owner->mtx.pos.z;
                     pt.y += 0.25f;
                     RVec3 n1;
                     RVec3 hit1;
