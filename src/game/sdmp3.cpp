@@ -554,20 +554,19 @@ static inline int Mp3RingFreeSpace(s32 readPosition) {
 
 /* Helper name unproven */ // complete decode loop with caller-owned scratch and carried progress.
 static inline bool PumpMp3Frames(bool decoded, int n, s32 pcm, MP3Info& info, s32& used,
-                              int& off, int& pos, int& errs, int& done, s32 rp, const int& need,
-                              int& space, int& skip, int& i, s32& idx, const u8*& buffer, const u8*& b, s32& rc) {
+                              int& off, int& pos, int& errs, int& done, s32 rp, int need, int& skip, int& i) {
     while (off + 1 <= n) {
-        space = Mp3RingFreeSpace(rp);
+        int space = Mp3RingFreeSpace(rp);
         if (space < need) {
             break;
         }
         skip = -1;
         for (i = 0; i < Min(0x400, n); i++) {
-            idx = off + i;
+            s32 idx = off + i;
             if (gMp3Buffer[idx] == 0xFF && (gMp3Buffer[idx + 1] & 0xE0) == 0xE0) {
                 if (i) {
-                    buffer = gMp3Buffer;
-                    b = (const u8*)(off + (u32)buffer);
+                    const u8* buffer = gMp3Buffer;
+                    const u8* b = (const u8*)(off + (u32)buffer);
                     DebugPrint("mp3: found inner frame sync at %d (%x,%x,%x,%x)", i, buffer[off], b[1], b[2],
                                 b[3]);
                 }
@@ -583,7 +582,7 @@ static inline bool PumpMp3Frames(bool decoded, int n, s32 pcm, MP3Info& info, s3
         if (skip > 0) {
             continue;
         }
-        rc = TMCCMP3Decode(gMp3Decoder, (s16*)(gPcmBuffer + gMp3WritePosition), gMp3Buffer + off,
+        s32 rc = TMCCMP3Decode(gMp3Decoder, (s16*)(gPcmBuffer + gMp3WritePosition), gMp3Buffer + off,
                                0x780, info.pcmBytes, &used, 0);
         if (rc == 0) {
             const s32 consumed = used;
@@ -648,7 +647,10 @@ static inline void CopyBoundedMp3Album(const char* text, int input) {
 }
 
 /* Helper name unproven */ // complete ID3v2.2 frame reader.
-static inline void ReadMp3V22Frames(int n, int& p, char*& f, char*& txt, int& fsz) {
+static inline void ReadMp3V22Frames(int n, int& p) {
+    char* f;
+    char* txt;
+    int fsz;
     while (p + 6 < n) {
         if (!gMp3Buffer[p]) {
             break;
@@ -791,10 +793,7 @@ void* Mp3ThreadMain(void* arg) {
                     if (tagSize < n) {
                         p = 10;
                         if (ver >= 0x200 && ver <= 0x2FF) {
-                            char* f;
-                            int fsz;
-                            char* legacyPayload;
-                            ReadMp3V22Frames(n, p, f, legacyPayload, fsz);
+                            ReadMp3V22Frames(n, p);
                         } else if (ver >= 0x300 && ver <= 0x3FF) {
                             while (p + 10 < n) {
                                 if (!gMp3Buffer[p]) {
@@ -925,15 +924,10 @@ rateWaitTest:
                     used = 0;
                     need = pcm * 2;
                     s32 rp = gMp3ReadPositions[0];
-                    int space;
                     int skip;
                     int i;
-                    s32 idx;
-                    const u8* buffer;
-                    const u8* b;
-                    s32 rc;
                     decoded = PumpMp3Frames(decoded, n, pcm, info, used, off, pos, errs, done, rp,
-                                            need, space, skip, i, idx, buffer, b, rc);
+                                            need, skip, i);
                     if (gMp3WritePosition <= rp) {
                         gMp3BytesBuffered = gPcmBufferSize - (rp - gMp3WritePosition);
                     } else {
