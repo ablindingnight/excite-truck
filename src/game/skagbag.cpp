@@ -57,7 +57,7 @@ struct SkagVec {
     void Push(T v) { data[count++] = v; }
     // NOTE (verdict: legitimate source, user-approved via TC 2026-12-02; name unproven): an ordinary address-returning
     // accessor, as TP/TWW m_Do_ext.h `return &mOldFrameTransInfo[i]`; its inline return is a real force-load boundary
-    // (CInline_ReturnCheck), handoff/codex_tasks_2026-12-02/REPORT_opendebts.md section 2.
+    // (CInline_ReturnCheck).
     T* At(int i) { return &data[i]; }
     int Size(void) const { return count; }
     T* data;    // offset 0x0
@@ -182,8 +182,7 @@ SkagGrid* gSkagGrids[128];      // by radius
 
 // Moves a point of a size x size square into the frame of its quadrant.
 // NOTE (verdict: legitimate source, user-approved via TC 2026-12-02; helper name unproven): an ordinary 2D dot helper,
-// as TP JGeometry.h / TWW 2D dot; its inline return is a real force-load boundary (CInline_ReturnCheck),
-// handoff/codex_tasks_2026-12-02/REPORT_opendebts.md section 3.
+// as TP JGeometry.h / TWW 2D dot; its inline return is a real force-load boundary (CInline_ReturnCheck).
 static inline f32 Dot2(f32 ax, f32 bx, f32 ay, f32 by) { return ax * bx + ay * by; }
 inline void SkagPoint::Place(const f32* pt, f32 size, f32 mid) {
     f32 s[2];

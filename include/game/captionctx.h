@@ -17,7 +17,7 @@ struct CaptionContext {
 // MWCC loads an enum object as an int wherever an int is wanted, and its optimizer only forwards a value between
 // identical types. So the style stays in the temporary (a store, then a load) and the kind stays in the register it
 // was loaded into when the item was entered: retail's 12 instructions per text item at instruction selection, load
-// first (the plain default costs 14, a literal 0 costs 10). handoff/dossier/fable_nocaption_2026-12-02.
+// first (the plain default costs 14, a literal 0 costs 10).
 /* Names unproven. */
 enum CaptionStyle { kCaptionPlain };
 struct NoCaption {

@@ -2,9 +2,8 @@
 // 0x805627A8-0x80562838) and module tag (.sbss 0x8055E778). Unit name is provisional.
 // fn_801BA088 (0x3598 bytes, 8 KB frame): 12 sub-steps of rigid-body integration (rows a+0..a+10) with a 4-contact
 // suspension/tyre pass (rows b/c, per-wheel parameters in rotating Vec4 lanes), then the force/torque accumulators
-// are rescaled. Written by KC (main loop) and Claude/TC (contact loop) from the target, stage 22 of
-// handoff/TC_to_KC_fn_801BA088_stage22_2026-11-03.md: every value the loop body stores is checked symbolically
-// against the target (tools/preserved/ba088_semcheck2.py). Exact and linked 2026-12-07 (3430/3430 instructions).
+// are rescaled. Written by KC (main loop) and Claude/TC (contact loop) from the target, in stages: every value the
+// loop body stores was checked symbolically against the target. Exact and linked 2026-12-07 (3430/3430 instructions).
 // CLEANUP: local names are inferred from the maths, not recovered; unused m2c temporaries (sp/temp) and real row types
 // remain for the PC port.
 
@@ -67,7 +66,7 @@ static inline void StoreBasisRows(MVec4& d0, MVec4& d1, MVec4& d2, const SolverV
     d2.y = s2.y;
     d2.z = s2.z;
 }  // whole 3x3 basis publication; provisional API name; w untouched
-// Setup shape (2026-11-30, measured against the target's block cuts and stack slots; handoff/TC_G10d_HANDOFF_fn_801BA088):
+// Setup shape (2026-11-30, measured against the target's block cuts and stack slots):
 // the row indices are s16 parameters copied into ints (the MR/EXTSH copies put the first 100-PCode block cut where the target
 // has it); every row pointer is declared at its first use inside the loop and hoisted by the compiler (target slot order =
 // first-use order); the contact-loop walkers and c10 start from the parameters themselves. masslist.cpp still declares

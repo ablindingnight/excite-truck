@@ -1,7 +1,7 @@
 // Bink, second unit: code 0x8011C3A8-0x80127398 (bundle and plane decoder, allocators, FFT, IDCT, residue readers).
 // Split from game/unk_80116BD4.c on 2026-11-16: retail addresses ExpandPlane's mask tables from gBinkHuffLookup0, and that
-// base is always the first .rodata byte of the object, so the tables start a new object (see
-// handoff/BINK_SPLIT_PLAN_2026-11-16.md). Unit name is provisional.
+// base is always the first .rodata byte of the object, so the tables start a new object.
+// Unit name is provisional.
 // CLEANUP: automated-decompiler source with raw offsets and placeholder types; rewrite with real types
 // before the PC port. Tricks are tagged MATCHING-AID.
 #include "game/bink_internal.h"

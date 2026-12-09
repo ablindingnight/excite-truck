@@ -532,7 +532,7 @@ void fn_800C1A80(s32* a, s32* b, s32* out) {
 /* 9-point IMDCT core. Formulas derived from a symbolic trace of the original and checked against a PPC
  * simulation of it on random inputs (200/200 identical). Products are 64 x 64-bit: the constants are
  * long long.
- * The sums are spelled so that the compiler builds the original's expression trees (tools/scan/treecmp.py: all
+ * The sums are spelled so that the compiler builds the original's expression trees (compared tree by tree: all
  * nine outputs equal), u comes after d35 (the statement order reproduces the original's instruction order in a
  * replay of both scheduling passes), and the declaration order is the one an exact replay of the register
  * allocator needs. The partial sum t is built up on its own (t = s26; t += s08) because the original numbers it

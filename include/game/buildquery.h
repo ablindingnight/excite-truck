@@ -1,7 +1,7 @@
 #ifndef GAME_BUILDQUERY_H
 #define GAME_BUILDQUERY_H
 
-// Which build this is. Name unproven; PROVISIONAL (handoff/dossier/trick_families_2026-12-02/NOTES.md).
+// Which build this is. Name unproven; PROVISIONAL.
 //
 // At a few places retail is scheduled as if a conditional branch stood between two statements, but no instruction of
 // that test is left. MWCC does this for an equality test of a constant that its IRO does not fold: it reaches the

@@ -3,7 +3,7 @@
 
 // Self-contained (built-in types only): widgets.cpp has its own u32 typedef, so u32 would mangle differently per unit.
 
-// The menu widget framework shared by uiapi.cpp and widgets.cpp (see handoff/FRAMEWORK_PLAN_2026-11-15.md).
+// The menu widget framework shared by uiapi.cpp and widgets.cpp.
 // Class and slot names are unproven; the slot names follow widgets.cpp's WidgetDispatch view. Every widget
 // vtable in the two units (uiapi lbl_8033D480/D590, widgets lbl_8033DD20..lbl_8033F90C) derives from UIWidget,
 // whose own vtable (lbl_8033FB38) is emitted by widgets.cpp (its destructor, the key function, is defined there).

@@ -1162,12 +1162,12 @@ static inline void SpinXform(f32* out, const f32* in, const f32* m) {
    statement of the nose-down push retail had a test that only the back end folds, after its first scheduling pass:
    the lean read is scheduled in a block of its own, air is still live there, and air takes f28 instead of sharing
    lean's f30 (every saved FPR after it follows). 1100/1100, same opcodes as retail. What the original tested is
-   unknown. Native proof: handoff/dossier/native_lane/playcar_vf48.md. */
+   unknown (checked with a native compiler replay). */
 /* Helper name unproven: the nose-down push while boosting, as its own inline. Retail colours `lean` second of all
    saved FPRs (f30, before dir): an inline's objects number above the caller's locals, and lean is the first one
    declared here. The -3000 * air factor is written in each product: retail's factor is a code-generation temporary
-   (f2), not a named value. Open: retail also keeps `air` alive up to the lean load (native replay, see
-   handoff/dossier/native_lane/playcar_vf48.md). */
+   (f2), not a named value. Open: retail also keeps `air` alive up to the lean load (native
+   compiler replay). */
 static inline void NoseDown(PlayerDriver* p, f32 air, f32 fwd, RVec3& f, RVec3& at2) {
     // Coefficient name unproven: this named scale preserves retail's first-pass load order.
     f32 forceScale = -3000.0f;
