@@ -31,8 +31,7 @@ extern "C" {
 
 // Places the camera at `pos` looking at `target` with `up` as the up hint; nothing changes the frame
 // when the target is too close or straight above/below.
-void SetupCameraLookAt(const CVec3& pos, const CVec3& target, u8* cam, const RVec3& up) {
-    CamRec* cr = (CamRec*)cam;
+void SetupCameraLookAt(const CVec3& pos, const CVec3& target, CamRec* cr, const RVec3& up) {
     cr->pose.origin.x = pos.x;
     cr->pose.origin.y = pos.y;
     cr->pose.origin.z = pos.z;
@@ -151,8 +150,7 @@ static inline int Above(f32 v, f32 k) { return v > k; }
 
 // The view angle for the camera: blended from the last one (0x194) toward the speed-based angle, or
 // toward the boost angle while boosting (not while an AI driver is in mode 1).
-f32 CalculateCameraFieldOfView(const u8* p) {
-    const CamRec* cr = (const CamRec*)p;
+f32 CalculateCameraFieldOfView(const CamRec* cr) {
     f32 fov;
     f32 r = ScaleFovForSplitScreen(!Boosting(cr->car) ? gNormalFov : gBoostFov);
     f32 lo = lbl_8055F528;
@@ -178,7 +176,7 @@ f32 CalculateCameraFieldOfView(const u8* p) {
 double cos(double x);
 
 // Returns the view angle; scales *scale so that wider views keep the reference framing.
-f32 CalculateViewAngleScale(u8* p, f32* scale) {
+f32 CalculateViewAngleScale(const CamRec* p, f32* scale) {
     f32 ref;
     f32 fov = CalculateCameraFieldOfView(p);
     if (fov > gReferenceFov) {
@@ -349,8 +347,7 @@ static inline f32 BackOffset(int mode, int wide) {
 // moves sideways, keeps it above the ground and aims it.
 static inline f32 CarHeight(CarBody* car) { return car->f5B8; }  /* Helper name unproven */
 static inline f32 CarScale(CarBody* car) { return car->f5E4; }  /* Helper name unproven */
-void UpdateChaseCameraMode(int mode, int prev, u8* p) {
-    CamRec* c = (CamRec*)p;
+void UpdateChaseCameraMode(int mode, int prev, CamRec* c) {
     int wide = GetPhysViewCount() > 1;
     f32 off = BackOffset(mode, wide);
     int seven = mode == 7;
@@ -395,12 +392,12 @@ void UpdateChaseCameraMode(int mode, int prev, u8* p) {
     tgt.x = c->carFrame.origin.x;
     tgt.y = c->carFrame.origin.y;
     tgt.z = c->carFrame.origin.z;
-    c->fov = CalculateViewAngleScale(p, &dist);
+    c->fov = CalculateViewAngleScale(c, &dist);
     f32 a = fn_8026EA44(mode);
     f32 b = fn_8026EA44(c->blendFromMode);
     tgt.y = tgt.y + CarScale(c->car) * (lift + Lerp(b, a, ease));
     c->pose = c->trailPose;
-    SetupCameraLookAt(c->pose.origin, tgt, p, RVec3(0.0f, 1.0f, 0.0f));
+    SetupCameraLookAt(c->pose.origin, tgt, c, RVec3(0.0f, 1.0f, 0.0f));
     d.Set(0.0f, 0.0f, 0.0f);
     int still = 0;
     if (PSVECDotProduct(&c->vel, &c->vel) < 1.0f) {
@@ -428,7 +425,7 @@ void UpdateChaseCameraMode(int mode, int prev, u8* p) {
             c->pose.origin.z = c->pose.origin.z + c->pose.basis.x.z * k;
         }
     }
-    SetupCameraLookAt(c->pose.origin, tgt, p, RVec3(0.0f, 1.0f, 0.0f));
+    SetupCameraLookAt(c->pose.origin, tgt, c, RVec3(0.0f, 1.0f, 0.0f));
     f32 k;
     f32 sf = c->speedFrac;
     switch (mode) {
@@ -468,7 +465,7 @@ void UpdateChaseCameraMode(int mode, int prev, u8* p) {
         }
         c->pose.origin.y = c->pose.origin.y + (h + 2.0f * lift) * CarScale(c->car);
         c->pose.origin.y = c->pose.origin.y > (1.0f + c->carFrame.origin.y) ? c->pose.origin.y : (1.0f + c->carFrame.origin.y);
-        SetupCameraLookAt(c->pose.origin, tgt, p, RVec3(0.0f, 1.0f, 0.0f));
+        SetupCameraLookAt(c->pose.origin, tgt, c, RVec3(0.0f, 1.0f, 0.0f));
     }
     f32 gap;
     if (seven) {
@@ -493,8 +490,8 @@ void UpdateChaseCameraMode(int mode, int prev, u8* p) {
     v = v > 0.0f ? v : 0.0f;
     c->eyeLift = v;
     c->pose.origin.y = c->pose.origin.y + c->eyeLift;
-    UpdateCameraHeightTracking((s32*)p, &c->pose.origin.x, &tgt.x);
-    SetupCameraLookAt(c->pose.origin, tgt, p, RVec3(0.0f, 1.0f, 0.0f));
+    UpdateCameraHeightTracking((s32*)c, &c->pose.origin.x, &tgt.x);
+    SetupCameraLookAt(c->pose.origin, tgt, c, RVec3(0.0f, 1.0f, 0.0f));
     if (!IsPhysicsPaused()) {
         f32 b2 = 0.016683351f + c->blendTime;
         c->blendTime = b2 < 100.0f ? b2 : 100.0f;
@@ -511,11 +508,10 @@ void DebugPrint(const char* fmt, ...);
 // The physics camera (mode 4 on a split screen or the TV output): trails the car like the chase camera
 // but swings the trailing frame round when the car drives backwards; other modes use UpdateChaseCameraMode.
 
-void UpdateChaseCameraFOV(int mode, int prev, u8* p) {
-    CamRec* c = (CamRec*)p;
+void UpdateChaseCameraFOV(int mode, int prev, CamRec* c) {
     int tv = (GetPhysicsRaceOpts()->type >> 17) & 1;
     if ((GetPhysViewCount() <= 4 && !tv) || mode != 4) {
-        UpdateChaseCameraMode(mode, prev, p);
+        UpdateChaseCameraMode(mode, prev, c);
     } else {
         f32 k = c->speedFrac;
         switch (mode) {
@@ -529,7 +525,7 @@ void UpdateChaseCameraFOV(int mode, int prev, u8* p) {
         f32 radius = c->car->f5B4;
         f32 dist = 7.0f + radius * k;
         f32 lift = CarHeight(c->car) + 2.7f;
-        c->fov = CalculateViewAngleScale(p, &dist);
+        c->fov = CalculateViewAngleScale(c, &dist);
         CVec3 target = c->carFrame.origin;
         target.y += 1.5f;
         if (prev != mode && prev <= 11) {
@@ -631,7 +627,7 @@ void UpdateChaseCameraFOV(int mode, int prev, u8* p) {
             eye.y = c->pose.origin.y;
             eye.z = c->pose.origin.z;
         }
-        SetupCameraLookAt(eye, target, p, RVec3(0.0f, 1.0f, 0.0f));
+        SetupCameraLookAt(eye, target, c, RVec3(0.0f, 1.0f, 0.0f));
     }
 }
 
@@ -654,16 +650,15 @@ void fn_80270484(void) {
     }
 }
 
-void CopyCameraData(int to, int from, u8* cam) { UpdateChaseCameraFOV(to, from, cam); }
+void CopyCameraData(int to, int from, CamRec* cam) { UpdateChaseCameraFOV(to, from, cam); }
 
-void fn_802704D4(int to, u8* cam) { CopyCameraData(to, ((CamRec*)cam)->prevMode, cam); }
+void fn_802704D4(int to, CamRec* cam) { CopyCameraData(to, cam->prevMode, cam); }
 
 f32 fn_802704E0(int mode, f32 t) { return CalculateCameraPitchOffset(mode, t); }
 
 // Chase camera: keeps a trailing frame behind the car's frame, eases the view direction toward the
 // car's heading, places the eye behind the target above the ground and aims it.
-void UpdateChaseCameraView(u8* p) {
-    CamRec* c = (CamRec*)p;
+void UpdateChaseCameraView(CamRec* c) {
     f32 on;
     f32 s;
     f32 lift;
@@ -675,7 +670,7 @@ void UpdateChaseCameraView(u8* p) {
         AddScaled(&c->trailPose.origin.x, &c->trailPose.origin.x, &c->carFrame.basis.z.x, -10.0f);
     }
     on = c->car->f260C ? 1.0f : 0.0f;
-    c->fov = CalculateViewAngleScale(p, &dist);
+    c->fov = CalculateViewAngleScale(c, &dist);
     CVec3 target = c->carFrame.origin;
     target.y += Mul(wide ? 2.5f : 2.0f, c->car->f5E4);
     if ((f32)__fabs(on - c->f19C) <= __float_epsilon[0]) {
@@ -741,8 +736,8 @@ void UpdateChaseCameraView(u8* p) {
         eye.y = c->pose.origin.y;
         eye.z = c->pose.origin.z;
     }
-    UpdateCameraHeightTracking((s32*)p, &eye.x, &target.x);
-    SetupCameraLookAt(eye, target, p, RVec3(0.0f, 1.0f, 0.0f));
+    UpdateCameraHeightTracking((s32*)c, &eye.x, &target.x);
+    SetupCameraLookAt(eye, target, c, RVec3(0.0f, 1.0f, 0.0f));
     c->f19C = on;
 }
 
