@@ -36,7 +36,6 @@ static inline f32 MagSq(const V2& v) { return v.x * v.x + v.y * v.y; }
 extern "C" {
 
 static inline f32 Dot4(f32 ax, f32 ay, f32 bx, f32 by) { return ax * bx + ay * by; }
-static inline f32 Sum(f32 a, f32 b) { return a + b; }
 f32 DotFromOrigin2D(const V2* dir, const V2* p, const V2* origin) {
     V2 d;
     d.x = p->x - origin->x;
@@ -412,7 +411,8 @@ void IdealFollower::Start(V2* p, V2* d, int resetTimes, IdealPoint* start) {
     SetPosition(p, d, start);
     UpdatePerp();
     if (resetTimes && times.data) {
-        f32 v = Sum(1000000.0f, gPhysicsTime);
+        f32 now = gPhysicsTime;
+        f32 v = 1000000.0f + now;
         for (int i = 0; i < times.n; i++) {
             times.data[i] = v;
         }
