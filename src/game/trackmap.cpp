@@ -17,6 +17,7 @@
 #include "game/gamedb.h"
 #include <revolution/MTX/vec.h>
 #include "game/math_types.h"
+#include "game/ease.h"
 
 template <class T>
 static inline void SetXYZ(T* v, f32 x, f32 y, f32 z) { /* Helper name unproven */
@@ -355,18 +356,6 @@ static inline void MulVecT(Vec3* out, const Vec3* in, const Basis* m) {
     }
 }
 
-
-static inline f32 Ease(f32 t) {
-    if (t < -1.0f) {
-        return -1.0f;
-    } else if (t > 1.0f) {
-        return 1.0f;
-    } else if (t > 0.0f) {
-        return t * (-2.0f * t * t) + 3.0f * t * t;
-    } else {
-        return t * (-2.0f * t * t) - 3.0f * t * t;
-    }
-}
 
 
 

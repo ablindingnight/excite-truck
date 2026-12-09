@@ -2687,8 +2687,6 @@ static inline int AdmissionWindow(f32 x, f32 limit, int forward) {
     return result;
 }
 
-static inline f32 PredictedComponent(f32 position, f32 velocity, f32 time) { return position + time * velocity; }
-
 int ConsiderPassTarget(AIDriver* d, const NearCar* p) {
     int r = 0;
     if (!(d->flags & 4)) {
@@ -2701,9 +2699,9 @@ int ConsiderPassTarget(AIDriver* d, const NearCar* p) {
         }
         f32 k = b ? 0.5f : 1.0f;
         f32 lateralVelocity = p->vel.x;
-        f32 z = PredictedComponent(p->rel.x, lateralVelocity, k);
+        f32 z = AddScaledF(p->rel.x, lateralVelocity, k);
         d->pass.f134 = k;
-        f32 x = PredictedComponent(p->rel.y, p->vel.y, k);
+        f32 x = AddScaledF(p->rel.y, p->vel.y, k);
         int c1 = p->rel.y > 0.5f * gAiCarLength;
         int c2 = AdmissionWindow(x, lim, c1);
         bool c4 = (f32)__fabs(z) < hi;

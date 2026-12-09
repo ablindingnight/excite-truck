@@ -14,6 +14,7 @@
 #include "game/mathutil.h"
 #include "game/sqrtf.h"
 #include "game/vecmul.h"
+#include "game/round.h"
 
 struct WaterCar {
     Vec axes[3];  // offset 0x0
@@ -801,11 +802,6 @@ int IsPointInWaterPool(WaterPool* p, const Vec* at) {
 
 static inline f32 AbsF(f32 v) { double a = __fabs(v); return a; }
 
-// Helper name unproven.
-static inline int NearestCell(f32 v) {
-    return (int)(v < 0.0f ? v - 0.5f : 0.5f + v);
-}
-
 /* Helper name unproven: o = a + b * k. */
 static inline void MadPt(ValPoint* o, const ValPoint& a, const ValPoint& b, f32 k) {
     o->x = a.x + b.x * k;
@@ -834,8 +830,8 @@ void SplashBodyInPool(WaterPool* p, const Vec* at, const Vec* vel, f32 r) {
     f32 speed = Mag2(v.x, v.y);
     f32 inv = 1.0f / speed;
     MadPt(&q, d, v, depth * inv);
-    int gx = NearestCell(Dot2(q.x, q.y, p->dxx, p->dxz));
-    int gy = NearestCell(Dot2(q.x, q.y, p->dyx, p->dyz));
+    int gx = Round(Dot2(q.x, q.y, p->dxx, p->dxz));
+    int gy = Round(Dot2(q.x, q.y, p->dyx, p->dyz));
     if (gx < 1 || gx >= p->nx - 1 || gy < 1 || gy >= p->ny - 1) {
         return;
     }

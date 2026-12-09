@@ -15,6 +15,7 @@
 #include "game/rotvec.h"
 #include <string.h>
 #include <math.h>
+#include "game/mathutil.h"
 
 
 // A position on a camera path: the segment and how far along it.
@@ -127,7 +128,6 @@ struct CamCycle {
 };
 
 
-static inline f32 PcSq(f32 v) { return v * v; }  /* Helper name unproven */
 f32 gTvCameraMinFov = DegToRad(18.75f);
 f32 gTvCameraMaxFov = DegToRad(112.5f);
 s32 gTvCameraCount;  // TV camera count
@@ -481,7 +481,6 @@ static inline int PitMode(LineFollower* track) {
 // Per-frame TV (replay) camera: picks the best region's camera on a region change, eases moving cameras
 // along the car's progress through the region, applies shake/funky fov/rumble/focus, then runs the
 // camera's type. Without TV cameras it uses a grid-snapped default; with no region, an overhead view.
-static inline f32 TvLerp(f32 a, f32 b, f32 k) { return a + k * (b - a); }
 
 static inline void UpdateFixedTvCamera(CamRec* p, f32 fov, TvCamera* tv) {
     RVec3 w = GetTvCameraAngles(tv);
@@ -491,7 +490,7 @@ static inline void UpdateFixedTvCamera(CamRec* p, f32 fov, TvCamera* tv) {
 // Helper name unproven: out = a + e * (b - a) per component. Retail keeps the blended position and aim each in a stack
 // vector of this helper (written, never read back) before storing them in the camera.
 static inline void TvLerp3(ValVec3* out, const ValVec3& a, const ValVec3& b, f32 e) {
-    RVec3 v(TvLerp(a.x, b.x, e), TvLerp(a.y, b.y, e), TvLerp(a.z, b.z, e));
+    RVec3 v(Lerp(a.x, b.x, e), Lerp(a.y, b.y, e), Lerp(a.z, b.z, e));
     out->x = v.x;
     out->y = v.y;
     out->z = v.z;
@@ -576,7 +575,7 @@ void UpdateTvCamera(int mode, CamRec* r) {
                     f32 e = Ease(f);
                     TvLerp3(&tv->pos, tv->from, tv->to, e);
                     TvLerp3(&tv->ex, tv->exFrom, tv->exTo, e);
-                    tv->fov = TvLerp(tv->fovFrom, tv->fovTo, e);
+                    tv->fov = Lerp(tv->fovFrom, tv->fovTo, e);
                 } else {
                     tv->pos.x = tv->from.x;
                     tv->pos.y = tv->from.y;
@@ -606,7 +605,7 @@ void UpdateTvCamera(int mode, CamRec* r) {
             }
             if (tv->flags & 1) {
                 UpdateFunkyFov((u8*)&r->funkyFov, GetMilliseconds(), IsPhysicsPaused(), fresh, r->fov);
-                r->fov = r->lastFov = TvLerp(r->funkyFov.x, r->fov, r->funkyFov.y);
+                r->fov = r->lastFov = Lerp(r->funkyFov.x, r->fov, r->funkyFov.y);
             }
             switch (tv->type) {
             case 1:
@@ -712,7 +711,7 @@ void UpdateTvCamera(int mode, CamRec* r) {
 
 // Defined here, below the functions that own the warned* flags: retail's .sbss has those four static locals between
 // gCameraCycleRequested and these three.
-extern const f32 lbl_8055F560 = PcSq(0.01f);
+extern const f32 lbl_8055F560 = Sq(0.01f);
 u8 gCamRegionsUseLongitude;
 f32 gCamRegionLongitude;
 
@@ -838,12 +837,10 @@ struct TrackPt {
     f32 x, y;
 };
 
-static inline f32 AbsF(f32 v) { return (f32)__fabs(v); }
 
 
 // Finds where the looping path `track` crosses the circle of squared radius `r2` around `c`, between
 // path positions a and b (b may have wrapped past the loop end), by bisection.
-static inline f32 LerpT(f32 t, f32 a, f32 b) { return a + t * (b - a); }
 
 f32 FindTrackCircleIntersection(LineFollower* track, const f32* c, f32 a, f32 b, f32 r2) {
     TrackPt qa;
@@ -863,8 +860,8 @@ f32 FindTrackCircleIntersection(LineFollower* track, const f32* c, f32 a, f32 b,
         }
     }
     const ILPos& pa = ConvertMetersToIdealLinePos(track, a);
-    qa.x = LerpT(pa.t, pa.seg->pos.x, pa.seg->next->pos.x);
-    qa.y = LerpT(pa.t, pa.seg->pos.y, pa.seg->next->pos.y);
+    qa.x = ILerpT(pa.t, pa.seg->pos.x, pa.seg->next->pos.x);
+    qa.y = ILerpT(pa.t, pa.seg->pos.y, pa.seg->next->pos.y);
     da.y = qa.y - c[1];
     da.x = qa.x - c[0];
     f32 ea = (f32)AbsD(r2 - (da.x * da.x + da.y * da.y));
@@ -872,8 +869,8 @@ f32 FindTrackCircleIntersection(LineFollower* track, const f32* c, f32 a, f32 b,
         return a;
     }
     const ILPos& pb = ConvertMetersToIdealLinePos(track, b);
-    qb.x = LerpT(pb.t, pb.seg->pos.x, pb.seg->next->pos.x);
-    qb.y = LerpT(pb.t, pb.seg->pos.y, pb.seg->next->pos.y);
+    qb.x = ILerpT(pb.t, pb.seg->pos.x, pb.seg->next->pos.x);
+    qb.y = ILerpT(pb.t, pb.seg->pos.y, pb.seg->next->pos.y);
     db.y = qb.y - c[1];
     db.x = qb.x - c[0];
     f32 eb = (f32)AbsD(r2 - (db.x * db.x + db.y * db.y));
@@ -961,11 +958,11 @@ void CamRegion::Prepare(LineFollower* line) {
         e.y = ILerpT(1.0f, seg->pos.y, seg->next->pos.y);
         dir.x = e.x - s.x;
         dir.y = e.y - s.y;
-        f32 a = PcSq(dir.x) + PcSq(dir.y);
+        f32 a = Sq(dir.x) + Sq(dir.y);
         rel.x = s.x - center.x;
         rel.y = s.y - center.y;
         f32 b = 2.0f * (rel.x * dir.x + rel.y * dir.y);
-        f32 c = PcSq(rel.x) + PcSq(rel.y) - r2;
+        f32 c = Sq(rel.x) + Sq(rel.y) - r2;
         f32 disc = b * b - 4.0f * a * c;
         d = __fabs(a);
         m = (f32)d;
