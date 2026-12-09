@@ -46,11 +46,6 @@ static inline void AddTri(int n) {
     }
 }
 
-static inline int AlphaByte(const f32& a) {
-    int v = (int)(255.0f * a);
-    return MinI(MaxI(v, 0), 0xFF);
-}
-
 extern "C" {
 
 void FlushTriStrip(void) {
@@ -181,7 +176,7 @@ void AddSkidRibbonSegment(const ValVec3* p, const ValVec3* tan, const ValVec3* s
         if (gTriStripVertexCount + 2 + n * 2 > 60 || gTriStripIndexCount + n * 6 > 174) {
             FlushTriStrip();
         }
-        u32 c0 = (AlphaByte(gSkidTriStrip.alpha) << 24) | 0xFFFFFF;
+        u32 c0 = (ClampByte(255.0f * gSkidTriStrip.alpha) << 24) | 0xFFFFFF;
         TVtx* v = &gTriStripVertices[gTriStripVertexCount];
         v->pos.x = gSkidTriStrip.p0.x;
         v->pos.y = gSkidTriStrip.p0.y;
@@ -202,7 +197,7 @@ void AddSkidRibbonSegment(const ValVec3* p, const ValVec3* tan, const ValVec3* s
             f32 t = (f32)i * step;
             f32 t2 = t * t;
             f32 t3 = t2 * t;
-            u32 c = (AlphaByte(Lerp(gSkidTriStrip.alpha, alpha, t)) << 24) | 0xFFFFFF;
+            u32 c = (ClampByte(255.0f * Lerp(gSkidTriStrip.alpha, alpha, t)) << 24) | 0xFFFFFF;
             ValVec3 tp;
             tp.x = gSkidTriStrip.tan.x * (t3 - 2.0f * t2 + t);
             tp.y = gSkidTriStrip.tan.y * (t3 - 2.0f * t2 + t);
