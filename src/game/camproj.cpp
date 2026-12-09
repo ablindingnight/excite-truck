@@ -39,7 +39,7 @@ ProjState gRaceCameraProjection;
 extern "C" {
 
 void SetDefaultProjectionFov(void) {
-    const f32& degrees = kDefaultFovDegrees;
+    f32 degrees = kDefaultFovDegrees;
     gProjectionFov = DegToRad(degrees);
 }
 
