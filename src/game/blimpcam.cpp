@@ -13,6 +13,7 @@
 #include "game/mathutil.h"
 #include "game/camblend.h"
 #include <math.h>
+#include "game/clamp01.h"
 
 // The unit's module tag, registered by its static initializer (the 8-byte function after the code, formerly the
 // separate split unk_8026E224).
@@ -139,7 +140,6 @@ static inline void ReadFlyPad(FreePad& pad, f32 dt, f32 turn, f32 speed, CamVec&
 // The constants this unit reads are its own literals (its .sdata2 is created in retail order by the forms below).
 // Helpers unproven (names and existence): each is the form that reproduces retail where a plain literal does not.
 // CamUnit: v mapped from lo..hi to 0..1; retail creates 1.0 before lo and 1/(hi-lo).
-static inline f32 CamUnit(f32 v, f32 lo, f32 hi) { return MaxF(MinF(1.0f, (v - lo) / (hi - lo)), 0.0f); }
 // CamMulF: a product whose constant arrives as an inline parameter. A literal written in the multiply is always
 // emitted as the first operand; retail has the variable first at these sites.
 // CamSpeed: retail keeps the multiply by a scale of 1.0 (a literal 1.0f * x is folded away).
@@ -180,7 +180,7 @@ void UpdateFlyCam(void) {
     fwd.y = 0.0f;
     if (ReadJoyStatus(&pad, 0)) {
         turn = 3.1415927f;
-        f32 t = CamUnit(pad.y3, -1.0f, 1.0f);
+        f32 t = Ramp(pad.y3, -1.0f, 1.0f);
         speed = CamSpeed(t, 1.0f);
         ReadFlyPad(pad, dt, turn, speed, in, move);
     }
@@ -680,7 +680,7 @@ void UpdateDebugCamera(int player) {
         fovRate = dt * DegToRad(2.0f);
         lo = DegToRad(15.0f);
         hi = DegToRad(140.0f);
-        t = CamUnit(pad.y3, -1.0f, 1.0f);
+        t = Ramp(pad.y3, -1.0f, 1.0f);
         t = Lerp(1.0f, 6.0f, t);
         boost = 1.0f;
         if (pad.keys[6]) {

@@ -12,6 +12,7 @@
 #include "game/menustate.h"
 #include <math.h>
 #include "game/nearzero.h"
+#include "game/round.h"
 // The car list interface the garage is handed (gamedo.cpp calls it SessionScreen). Only its destructor has a
 // body; the list classes implement the rest.
 #include "game/sessionscreen.h"
@@ -1047,9 +1048,6 @@ static inline u32 PaintColor(CarEntry* e, s32 i) {
     return ok ? e->vehicle->colors[i] : (u32)-1;
 }
 
-/* Helper name unproven */
-static inline int RoundF(f32 v) { return (int)(v < 0.0f ? v - 0.5f : v + 0.5f); }
-
 // Scales `c` by the tint `t`, per channel.
 static inline u32 TintColor(u32 c, u32 t) {
     int a = t >> 24;
@@ -1097,7 +1095,7 @@ void CarSlotList::DrawSlot(int i, s32 shown, f32 x, f32 y, f32 w, f32 h, f32 alp
             f32 s2 = 0.5f + UnlerpClamp01(0.0f, 1.0f, alpha) / 2.0f;
             f32 ph = GetArtHeight(art, part);
             ph *= s2;
-            int a = RoundF(255.0f * fade);
+            int a = Round(255.0f * fade);
             a = a > 0x13F ? 0x13F : a;
             u32 c = (a << 24) | 0xFFFFFF;
             DrawArtPictureRect(art, (x + 0.5f * w) - 0.5f * pw, k == 0 ? y + ph : y - h, 0.0f, pw, ph, part, c);

@@ -16,6 +16,7 @@
 #include "game/clamp01.h"
 #include "game/ease.h"
 #include <math.h>
+#include "game/nearzero.h"
 
 
 
@@ -92,18 +93,16 @@ extern "C" void QuatSlerp(f32* out, const f32* a, const f32* b, f32 t);  // sler
 extern "C" void DebugPrint(const char* fmt, ...);  // debug print
 extern "C" f32 GetCamTransitionProgress(int i);
 
-static inline int Near(f32 x) { return FAbs(x) <= __float_epsilon[0]; }
-
 static inline int SamePose(const CamPose* a, const CamPose* b) {
-    int same = Near(PSVECSquareDistance((const Vec*)&a->origin, (const Vec*)&b->origin));
+    int same = NearZero(PSVECSquareDistance((const Vec*)&a->origin, (const Vec*)&b->origin));
     if (same) {
-        same = Near(PSVECSquareDistance(&a->basis.x, &b->basis.x));
+        same = NearZero(PSVECSquareDistance(&a->basis.x, &b->basis.x));
     }
     if (same) {
-        same = Near(PSVECSquareDistance(&a->basis.y, &b->basis.y));
+        same = NearZero(PSVECSquareDistance(&a->basis.y, &b->basis.y));
     }
     if (same) {
-        same = Near(PSVECSquareDistance(&a->basis.z, &b->basis.z));
+        same = NearZero(PSVECSquareDistance(&a->basis.z, &b->basis.z));
     }
     return same;
 }

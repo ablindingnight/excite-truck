@@ -16,6 +16,7 @@
 #include "game/rvec.h"
 #include <string.h>
 #include <math.h>
+#include "game/clamp01.h"
 
 
 extern "C" {
@@ -191,17 +192,11 @@ f32 CalculateViewAngleScale(const CamRec* p, f32* scale) {
 // the viewport's height, then pulls it toward the target by its vertical placement.
 
 // Unit01: v mapped from lo..hi and clamped to 0..1 (retail keeps the subtraction of a zero lo).
-static inline f32 Unit01(f32 v, f32 lo, f32 hi) {
-    f32 t = (v - lo) / (hi - lo);
-    t = 1.0f < t ? 1.0f : t;
-    t = t > 0.0f ? t : 0.0f;
-    return t;
-}
 void fn_8026ED64(s32* cam, f32 lift, f32* pos, f32* target) {
     CamRect* r = lbl_8049A218;  // the base stays in r3 and the scaled index is added to it (retail); &lbl[*cam] swaps the two
     r += *cam;
     f32 e = Ease(r->v[3]);
-    f32 t = Unit01(r->v[1], 0.0f, 20.0f);
+    f32 t = Ramp(r->v[1], 0.0f, 20.0f);
     f32 k = Lerp(0.0f, 1.0f, t);
     pos[1] = pos[1] + lift * (-4.0f * (k * e));
     CsVec d;
@@ -295,7 +290,7 @@ void UpdateCameraHeightTracking(CamRec* cr, f32* pos, f32* target) {
         }
         h = r->v[0] + (c.y - avg);
         rv = r->v[2];
-        t = Unit01(rv, 0.0f, 1.0f);
+        t = Ramp(rv, 0.0f, 1.0f);
         EaseGroundHeight(t, onGround, h, r);
         zoom = GetCamZoomTimer(car->index) > 0.0f;
         if (zoom) {

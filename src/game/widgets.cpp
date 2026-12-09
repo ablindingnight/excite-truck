@@ -19,6 +19,8 @@
 #include "game/fonttext.h"
 #include "game/uidraw.h"
 #include <math.h>
+#include "game/clamp01.h"
+#include "game/round.h"
 typedef Vec3 RotationVec;typedef Mat3 RotationMatrix;
 void* GetBlinkerArt(long i);  // uiapi.cpp
 // Saves the viewport and sets a new one; the destructor restores it (mrender.cpp).
@@ -27,13 +29,9 @@ static inline void SetMat3Row(Mat3* m,int row,float x,float y,float z){(&m->x)[r
 static inline void SetUIVec3(UIVec3* v,float x,float y,float z){v->v[0]=x;v->v[1]=y;v->v[2]=z;}
 
 struct RotatingChoiceDescriptorNew;
-static inline float MapMinBranchNew(float a,float b){if(a<b)return a;return b;}
-static inline float MapMaxBranchNew(float a,float b){if(a>b)return a;return b;}
 extern "C" {extern const float lbl_805634A4,lbl_805634A8;}
-static inline float PaletteNaturalLerp(float first,float last,float amount){return first+amount*(last-first);}
-static inline float PaletteNaturalRemap(float value,float lower,float upper){float fraction=(value-lower)/(upper-lower);fraction=MapMinBranchNew(1.0f,fraction);return MapMaxBranchNew(fraction,0.0f);}
 static inline float MapSpanRatioNew(float value,float origin,float extent){return(value-origin)/extent;}
-static inline float MapScopeNew(float screen,float value,float span){float fraction=MapSpanRatioNew(value,0.0f,span);fraction=MapMinBranchNew(1.0f,fraction);fraction=MapMaxBranchNew(fraction,0.0f);return PaletteNaturalLerp(0.0f,screen,fraction);}
+static inline float MapScopeNew(float screen,float value,float span){float fraction=MapSpanRatioNew(value,0.0f,span);fraction=MinF(1.0f,fraction);fraction=MaxF(fraction,0.0f);return Lerp(0.0f,screen,fraction);}
 // Anonymous widget-class fragment; no recovered TU or data ownership claim.
 #include "game/binding.h"
 typedef char BindingSize16[sizeof(Binding)==16?1:-1];
@@ -319,8 +317,8 @@ extern "C" {
 extern "C" {
 extern float __float_epsilon[];extern const float lbl_80563508,lbl_8056350C,lbl_805634C8;
 }
-static inline float ObservedArrowOffset(const float* stamp){float now=GetElapsedSeconds();float fraction=PaletteNaturalRemap(0.3f+*stamp-now,0.0f,0.3f);return PaletteNaturalLerp(0.0f,10.0f,fraction);}
-static inline u32 ObservedArrowColor(const float* stamp){float now=GetElapsedSeconds();float fraction=PaletteNaturalRemap(now-*stamp,0.0f,0.15f);int alpha=(int)PaletteNaturalLerp(255.0f,0.0f,fraction);return((u32)alpha<<24)|0x00ffffffu;}
+static inline float ObservedArrowOffset(const float* stamp){float now=GetElapsedSeconds();float fraction=Ramp(0.3f+*stamp-now,0.0f,0.3f);return Lerp(0.0f,10.0f,fraction);}
+static inline u32 ObservedArrowColor(const float* stamp){float now=GetElapsedSeconds();float fraction=Ramp(now-*stamp,0.0f,0.15f);int alpha=(int)Lerp(255.0f,0.0f,fraction);return((u32)alpha<<24)|0x00ffffffu;}
 extern "C" {
 
 struct DragViewportPrefix {char base[0x244];ObservedListViewport* state;void* first;void* second;bool dragging;char gap251[3];int direction,grabX,grabY;};
@@ -347,7 +345,6 @@ void fn_8022375C(UIWidget*);
 struct LargeImage355 {char base[0x244];float x,y,width,height;int frame;const char* name;bool flag;char pad25d[3];void* image;int resource;};
 extern int gScreenWidth,gScreenHeight;extern const float lbl_80563538;
 int IsWidescreen();
-inline int Round355(float value){return (int)(value<(0.0f)?value-(0.5f):(0.5f)+value);}
 struct RollingRow;
 #include "game/uilists.h"
 #include "game/math_types.h"
@@ -425,7 +422,6 @@ extern "C" {
 extern ProviderDrawMetrics* gCurrentUnits;extern float __float_epsilon[];extern const float lbl_80563508,lbl_8056350C,lbl_805634C8;
 int GetStyleMargin(int,int,int);float GetStyledTextWidth(int,const char*);int GetUIStyleFlags(int);
 }
-static inline float ObservedAbsDecision(float value){return (float)__fabs(value);}
 extern "C" {
 }
 
@@ -1193,14 +1189,14 @@ void SpinCtl::Slot14(void) {if(fn_80129BC4(this)){focus=UpdateMenuEntries(window
 void SpinCtl::Slot28(void) {UILabel::Slot28();if(this->left!=this->right){int selected=0;if(focus&&token==*focus)selected=1;void* left=fn_8021165C(0,2);void* right=fn_8021165C(1,2);float zero=(0.0f);float x=zero,y=zero;CalculateScreenPosition(&x,&y,this->left,lineY);if(target->CanPrevious())DrawImageFrame(left,selected,x,y,zero);CalculateScreenPosition(&x,&y,this->right,lineY);if(target->CanNext())DrawImageFrame(right,selected,x,y,zero);}}
 void SpinCtl::Slot74(int, void*) {RefreshSpinCtlText(this);}
 void RefreshSpinCtlText(SpinCtl* self){self->target->Format(self->text,80);UpdateWidgetBounds(self);WidgetMarkDirty(self);}
-int SpinCtl::Slot64(int key) {if(!focus)return 0;if(token!=*focus)return 0;float old=target->Value();switch(key){case 0x127:target->Increase();if(ObservedAbsDecision(old-target->Value())<=__float_epsilon[0])SuppressKeySound();return 1;case 0x125:target->Decrease();if(ObservedAbsDecision(old-target->Value())<=__float_epsilon[0])SuppressKeySound();return 1;case 0x126:if(window->menuCount>1){UpdateWindowMenuSelection(window);return 1;}break;case 0x128:if(window->menuCount>1){UpdateMenuSelection(window);return 1;}break;}return 0;}
+int SpinCtl::Slot64(int key) {if(!focus)return 0;if(token!=*focus)return 0;float old=target->Value();switch(key){case 0x127:target->Increase();if(FAbs(old-target->Value())<=__float_epsilon[0])SuppressKeySound();return 1;case 0x125:target->Decrease();if(FAbs(old-target->Value())<=__float_epsilon[0])SuppressKeySound();return 1;case 0x126:if(window->menuCount>1){UpdateWindowMenuSelection(window);return 1;}break;case 0x128:if(window->menuCount>1){UpdateMenuSelection(window);return 1;}break;}return 0;}
 int SpinCtl::Slot84(void) {return !focus?0:*focus==token;}
 SpinText::SpinText(int x,int y,FullFormatDispatch* target,int height,int left,int right,int lineY,const char* label,int alignment) : UILabel(x,y,0,height,0,0), target(target) {this->left=left;this->right=right;this->lineY=lineY;this->label=label;if(alignment==1)side=0;else side=1;labelLeft=left;font=8;int labelEnd=right+GetImageWidth(fn_8021165C(1,2));labelRight=labelEnd-CalculateStyleTextWidth(font,label);showArrows=0;void* buffer;int size;target->Bind(&buffer,&size);if(size>0)AddWidgetNotify(this,0,buffer,size);UpdateFormatWidgetText(this);focus=0;token=MakeWidgetToken(x,y);}
 void SpinText::Slot14(void) {if(fn_80129BC4(this)){focus=UpdateMenuEntries(window,token,this);AddWidgetNotify(this,1,focus,4);}}
 void SpinText::Slot28(void) {UILabel::Slot28();int selected=0;if(focus&&*focus==token)selected=1;unsigned int flags=selected!=0;if(side==0&&label)DrawStyledText(font,labelLeft,lineY-3,0,0,0,label,flags,1,(0.0f));else if(side==1&&label)DrawStyledText(font,labelRight,lineY-3,0,0,0,label,flags,1,(0.0f));if(this->left!=this->right&&showArrows){selected=0;if(focus&&token==*focus)selected=1;void* left=fn_8021165C(0,2);void* right=fn_8021165C(1,2);float x=(0.0f),y=(0.0f);CalculateScreenPosition(&x,&y,this->left,lineY);if(target->CanPrevious())DrawImageFrame(left,selected,x,y,(0.0f));CalculateScreenPosition(&x,&y,this->right,lineY);if(target->CanNext())DrawImageFrame(right,selected,x,y,(0.0f));}}
 void SpinText::Slot74(int, void*) {UpdateFormatWidgetText(this);}
 void UpdateFormatWidgetText(SpinText* self){self->target->Format(self->text,80);UpdateWidgetBounds(self);WidgetMarkDirty(self);}
-int SpinText::Slot64(int key) {if(!focus)return 0;if(token!=*focus)return 0;float old=target->Value();switch(key){case 0x127:if(showArrows){target->Increase();if(ObservedAbsDecision(old-target->Value())<=__float_epsilon[0])SuppressKeySound();return 1;}else if(window->menuCount>1){MoveMenuHorizontalBack(window);return 1;}break;case 0x125:if(showArrows){target->Decrease();if(ObservedAbsDecision(old-target->Value())<=__float_epsilon[0])SuppressKeySound();return 1;}else if(window->menuCount>1){MoveMenuHorizontal(window);return 1;}break;case 0x126:if(!showArrows&&window->menuCount>1){MoveMenuVertical(window);return 1;}break;case 0x128:if(!showArrows&&window->menuCount>1){MoveMenuVerticalBack(window);return 1;}break;case 13:showArrows=!showArrows;return 1;case 27:if(showArrows){showArrows=0;return 1;}return 0;}return 0;}
+int SpinText::Slot64(int key) {if(!focus)return 0;if(token!=*focus)return 0;float old=target->Value();switch(key){case 0x127:if(showArrows){target->Increase();if(FAbs(old-target->Value())<=__float_epsilon[0])SuppressKeySound();return 1;}else if(window->menuCount>1){MoveMenuHorizontalBack(window);return 1;}break;case 0x125:if(showArrows){target->Decrease();if(FAbs(old-target->Value())<=__float_epsilon[0])SuppressKeySound();return 1;}else if(window->menuCount>1){MoveMenuHorizontal(window);return 1;}break;case 0x126:if(!showArrows&&window->menuCount>1){MoveMenuVertical(window);return 1;}break;case 0x128:if(!showArrows&&window->menuCount>1){MoveMenuVerticalBack(window);return 1;}break;case 13:showArrows=!showArrows;return 1;case 27:if(showArrows){showArrows=0;return 1;}return 0;}return 0;}
 int SpinText::Slot84(void) {return 0;}
 SpinArrow::SpinArrow(int x,int y,void* handle,int direction,FormatTarget* target) : UIArrowButton(x,y,handle), direction(direction) {this->target=target;}
 void SpinArrow::Slot84(void) {if(direction>0)target->Increase();else target->Decrease();}
@@ -1393,11 +1389,11 @@ void MutableMulti::Slot28(void) {
  u32 previousColor=0xffffffffu,nextColor=0xffffffffu;
  if(!provider||!provider->HasPrevious())previousColor=ObservedArrowColor(&previousTime);
  if(!provider||!provider->HasNext())nextColor=ObservedArrowColor(&nextTime);
- if((!provider||provider->HasPrevious())||ObservedAbsDecision(previousOffset)>__float_epsilon[0]){
+ if((!provider||provider->HasPrevious())||FAbs(previousOffset)>__float_epsilon[0]){
   if(previousArrow){float width=GetPictureWidth(previousArrow,previousFrame);float height=GetArtHeight(previousArrow,previousFrame);
    DrawArtPictureRect(previousArrow, previousX, y+height/2.0f, (0.0f), width, height, previousFrame, previousColor);}
  }
- if((!provider||provider->HasNext())||ObservedAbsDecision(nextOffset)>__float_epsilon[0]){
+ if((!provider||provider->HasNext())||FAbs(nextOffset)>__float_epsilon[0]){
   if(nextArrow){float width=GetPictureWidth(nextArrow,nextFrame);float height=GetArtHeight(nextArrow,nextFrame);
    DrawArtPictureRect(nextArrow, nextX, y+height/2.0f, (0.0f), width, height, nextFrame, nextColor);}
  }
@@ -1661,7 +1657,7 @@ Slider::Slider(int x,int y,int width,int height,float* value,float minimum,int r
 void Slider::Slot14(void) {
     UIWidget* self=this;if(fn_80129BC4(self)){Bound274* f=(Bound274*)self;f->focus=UpdateMenuEntries(self->window,f->token,self);AddWidgetNotify(self,1,f->focus,4);}}
 int Slider::Slot64(int key) {
-if(!focus)return 0;if(token!=*focus)return 0;float old=*this->value;switch(key){case 0x127:{int index=(int)((0.005f)+(float)(rate-1)*(old-minimum)/(maximum-minimum));float value=minimum+(float)(index+1)*(maximum-minimum)/(float)(rate-1);if(value<minimum)value=minimum;if(value>maximum)value=maximum;*this->value=value;if(ObservedAbsDecision(*this->value-old)<=__float_epsilon[0])SuppressKeySound();return 1;}case 0x125:{int index=(int)((0.005f)+(float)(rate-1)*(old-minimum)/(maximum-minimum));float value=minimum+(float)(index-1)*(maximum-minimum)/(float)(rate-1);if(value<minimum)value=minimum;if(value>maximum)value=maximum;*this->value=value;if(ObservedAbsDecision(*this->value-old)<=__float_epsilon[0])SuppressKeySound();return 1;}case 0x126:if(window->menuCount>1){UpdateWindowMenuSelection(window);return 1;}break;case 0x128:if(window->menuCount>1){UpdateMenuSelection(window);return 1;}break;}return 0;}
+if(!focus)return 0;if(token!=*focus)return 0;float old=*this->value;switch(key){case 0x127:{int index=(int)((0.005f)+(float)(rate-1)*(old-minimum)/(maximum-minimum));float value=minimum+(float)(index+1)*(maximum-minimum)/(float)(rate-1);if(value<minimum)value=minimum;if(value>maximum)value=maximum;*this->value=value;if(FAbs(*this->value-old)<=__float_epsilon[0])SuppressKeySound();return 1;}case 0x125:{int index=(int)((0.005f)+(float)(rate-1)*(old-minimum)/(maximum-minimum));float value=minimum+(float)(index-1)*(maximum-minimum)/(float)(rate-1);if(value<minimum)value=minimum;if(value>maximum)value=maximum;*this->value=value;if(FAbs(*this->value-old)<=__float_epsilon[0])SuppressKeySound();return 1;}case 0x126:if(window->menuCount>1){UpdateWindowMenuSelection(window);return 1;}break;case 0x128:if(window->menuCount>1){UpdateMenuSelection(window);return 1;}break;}return 0;}
 void Slider::Slot4C(int x, int y) {
   if (dragging && CheckHitAreaBounds(this, x, y))
   {
@@ -1736,7 +1732,7 @@ if(previousArrow){float arrowWidth=GetPictureWidth(previousArrow,previousFrame);
  float arrowHeight=GetArtHeight(nextArrow,nextFrame);
  DrawArtPictureRect(nextArrow, nextX, y+(arrowHeight-height)/2.0f, (0.0f), arrowWidth, arrowHeight, nextFrame, nextColor);
  }}
-int SimpleSlider::Slot64(int key) {if(!focus||*focus!=token)return 0;switch(key){case 0x127:if(value&&*value!=maximum){nextTime=GetElapsedSeconds();*value=MapMinBranchNew(*value+step,maximum);}break;case 0x125:if(value&&*value!=minimum){previousTime=GetElapsedSeconds();*value=MapMaxBranchNew(*value-step,minimum);}break;case 0x126:if(window->menuCount>1){UpdateWindowMenuSelection(window);UpdateUIPulse(0);}else return 0;break;case 0x128:if(window->menuCount>1){UpdateMenuSelection(window);UpdateUIPulse(0);}else return 0;break;default:return 0;}return 1;}
+int SimpleSlider::Slot64(int key) {if(!focus||*focus!=token)return 0;switch(key){case 0x127:if(value&&*value!=maximum){nextTime=GetElapsedSeconds();*value=MinF(*value+step,maximum);}break;case 0x125:if(value&&*value!=minimum){previousTime=GetElapsedSeconds();*value=MaxF(*value-step,minimum);}break;case 0x126:if(window->menuCount>1){UpdateWindowMenuSelection(window);UpdateUIPulse(0);}else return 0;break;case 0x128:if(window->menuCount>1){UpdateMenuSelection(window);UpdateUIPulse(0);}else return 0;break;default:return 0;}return 1;}
 void SimpleSlider::Slot14(void) {if(fn_80129BC4(this)){focus=UpdateMenuEntries(window,token,this);AddWidgetNotify(this,1,focus,4);}}
 IntSlider::IntSlider(int x,int y,int width,int height,int* value,int minimum,int maximum) : UIWidget(x,y,x+width,y+height,0), value(value) {this->minimum=minimum;this->maximum=maximum;AddWidgetNotify(this,0,value,4);background=gxGetImage("slider1.img");marker=gxGetImage("slider2.img");if(background){int height=GetImageHeight(background);int width=Slot78();SetWidgetSize(this,width,height);}dragging=0;focus=0;token=MakeWidgetToken(x,y);}
 IntSlider::~IntSlider(void) {ReleaseImage(background);ReleaseImage(marker);}
@@ -2225,10 +2221,10 @@ void MenuImage::Slot7C(void) {
  if(selected==list->cur)alpha=(0.0f);else alpha=(1.0f);UIWidget::Slot7C();}
 MovieWidget::MovieWidget(WidgetDesc* desc,const char* name) : UIWidget(desc) {LargeImage355* f=(LargeImage355*)this;f->name=0;f->flag=0;f->resource=-2;f->image=0;
  if(!IsWidescreen()&&Slot78()>600&&bottom-this->top>460){
- int left=gScreenWidth/2+Round355(1.3333333f*(float)(this->left-gScreenWidth/2));
- int top=gScreenHeight/2+Round355((float)(this->top-gScreenHeight/2));
- int width=Round355(1.3333333f*(float)Slot78());
- int height=Round355((float)(bottom-this->top));
+ int left=gScreenWidth/2+Round(1.3333333f*(float)(this->left-gScreenWidth/2));
+ int top=gScreenHeight/2+Round((float)(this->top-gScreenHeight/2));
+ int width=Round(1.3333333f*(float)Slot78());
+ int height=Round((float)(bottom-this->top));
  this->left=left;this->top=top;right=left+width;bottom=top+height;
  }
  CalculateScreenPosition(&f->x,&f->y,this->left,this->top);f->width=(float)Slot78();f->height=(float)(bottom-this->top);
@@ -2246,7 +2242,7 @@ FadeButton::~FadeButton(void) {if(image)ReleaseImage(image);image=0;DeleteUICont
 void FadeButton::Slot14(void) {
  focus=UpdateMenuEntries(window,token,this);AddWidgetNotify(this,0,focus,4);Slot74(0,0);}
 void FadeButton::Slot7C(void) {
- if(GetElapsedSeconds()<elapsed)elapsed=GetElapsedSeconds();switch(mode){case 0:if(active){float wave=(0.5f)+(0.5f)*(float)sin((float)(speed+1)*(GetElapsedSeconds()-elapsed));alpha=MapMinBranchNew((float)(speed+1)*(GetElapsedSeconds()-elapsed),wave);}else if(pressed){if(alpha<(0.005f)){pressed=0;alpha=(0.0f);}else alpha=MapMaxBranchNew(blend-(float)(speed+1)*(GetElapsedSeconds()-elapsed),(0.0f));}break;case 1:if(active){float wave=0.45f+((0.1f)+0.45f*(float)sin((float)-speed*(GetElapsedSeconds()-elapsed)));alpha=MapMinBranchNew((0.1f)+(float)speed*(GetElapsedSeconds()-elapsed),wave);}else if(pressed){if(alpha<0.105000004f){pressed=0;alpha=(0.1f);}else alpha=MapMaxBranchNew(blend-(float)speed*(GetElapsedSeconds()-elapsed),(0.1f));}break;}UIWidget::Slot7C();}
+ if(GetElapsedSeconds()<elapsed)elapsed=GetElapsedSeconds();switch(mode){case 0:if(active){float wave=(0.5f)+(0.5f)*(float)sin((float)(speed+1)*(GetElapsedSeconds()-elapsed));alpha=MinF((float)(speed+1)*(GetElapsedSeconds()-elapsed),wave);}else if(pressed){if(alpha<(0.005f)){pressed=0;alpha=(0.0f);}else alpha=MaxF(blend-(float)(speed+1)*(GetElapsedSeconds()-elapsed),(0.0f));}break;case 1:if(active){float wave=0.45f+((0.1f)+0.45f*(float)sin((float)-speed*(GetElapsedSeconds()-elapsed)));alpha=MinF((0.1f)+(float)speed*(GetElapsedSeconds()-elapsed),wave);}else if(pressed){if(alpha<0.105000004f){pressed=0;alpha=(0.1f);}else alpha=MaxF(blend-(float)speed*(GetElapsedSeconds()-elapsed),(0.1f));}break;}UIWidget::Slot7C();}
 void FadeButton::Slot74(int, void*) {
  if(!active&&token==*focus){pressed=0;active=1;}else if(active&&token!=*focus){active=0;pressed=1;}elapsed=GetElapsedSeconds();blend=alpha;}
 void FadeButton::Slot28(void) {
@@ -2255,7 +2251,7 @@ int FadeButton::Slot64(int key) {
  if(!focus)return 0;if(token!=*focus)return 0;switch(key){case 13:if(callback&&!callback(context))return 1;SetWidgetWindowResult(reinterpret_cast<int>(context));return 1;case 0x126:UpdateWindowMenuSelection(window);return 1;case 0x128:UpdateMenuSelection(window);return 1;}return 0;}
 int FadeButton::Slot6C(int key) {
  int* focus=(int*)this->focus;if(focus&&(int)token!=*focus)return 0;return key==13||(unsigned int)key==0x126||(unsigned int)key==0x128;}
-TextBox::TextBox(int context, WidgetDesc* desc) : UIWidget(desc) {strcpy(text,"");localized=0;switch(desc->fielda0){case 0:localized=1;strcpy(text,"");break;case 1:{int second=RandomIntInRange(1,1,8);int first=RandomIntInRange(1,0x42,0x45);sprintf(text,"Continued on %c%d",first,second);break;}}if(context)this->context=context;else this->context=(int)GetLocalizedString((const char*)desc+0x20);font=gTextGetFont((const char*)desc+0x40);style=desc->style90;flags=desc->flags;scale=desc->scale/(float)GetGTextFontHeight(font);owned=0;asset=0;float x,y,z;memcpy(&x,(const char*)desc+0xa4,4);memcpy(&y,(const char*)desc+0xa8,4);memcpy(&z,(const char*)desc+0xac,4);if(!(ObservedAbsDecision(x)<=__float_epsilon[0]&&ObservedAbsDecision(y)<=__float_epsilon[0]&&ObservedAbsDecision(z)<=__float_epsilon[0]))InitTextBoxRotation(this,x,y,z);}
+TextBox::TextBox(int context, WidgetDesc* desc) : UIWidget(desc) {strcpy(text,"");localized=0;switch(desc->fielda0){case 0:localized=1;strcpy(text,"");break;case 1:{int second=RandomIntInRange(1,1,8);int first=RandomIntInRange(1,0x42,0x45);sprintf(text,"Continued on %c%d",first,second);break;}}if(context)this->context=context;else this->context=(int)GetLocalizedString((const char*)desc+0x20);font=gTextGetFont((const char*)desc+0x40);style=desc->style90;flags=desc->flags;scale=desc->scale/(float)GetGTextFontHeight(font);owned=0;asset=0;float x,y,z;memcpy(&x,(const char*)desc+0xa4,4);memcpy(&y,(const char*)desc+0xa8,4);memcpy(&z,(const char*)desc+0xac,4);if(!(FAbs(x)<=__float_epsilon[0]&&FAbs(y)<=__float_epsilon[0]&&FAbs(z)<=__float_epsilon[0]))InitTextBoxRotation(this,x,y,z);}
 TextBox::~TextBox(void) {if(owned)DeleteUIContext(asset);ReleaseGTextFont(font);font=0;context=0;strcpy(text,"");}
 void InitTextBoxRotation(TextBox* self,float x,float y,float z){self->owned=1;self->asset=CreateIdentityUIContext();Vec rotation={DegToRad(x),DegToRad(y),DegToRad(z)};RotationMatrix matrix;RotationMatrix* target=&self->asset->xf.basis;Mat3FromEuler(&matrix,*(const RotationVec*)&rotation);Mat3Mul(target,&matrix,target);}
 extern "C" void DrawTextJustified(const char*,GTextFont*,unsigned int,int,float,float,float,float,float,float);
@@ -2341,8 +2337,8 @@ void ButtonList::Slot28(void) {
         }
         temp_f0 = this->elapsed + ((4.0f) * (GetElapsedSeconds() - this->nextStamp));
         var_f3 = (1.0f);
-        var_f3=MapMinBranchNew(var_f3,temp_f0);
-        var_f3=MapMaxBranchNew(var_f3,(0.001f));
+        var_f3=MinF(var_f3,temp_f0);
+        var_f3=MaxF(var_f3,(0.001f));
         this->elapsed = var_f3;
         this->nextStamp = GetElapsedSeconds();
     } else {
@@ -2351,8 +2347,8 @@ void ButtonList::Slot28(void) {
         }
         temp_f0_2 = this->elapsed - ((4.0f) * (GetElapsedSeconds() - this->nextStamp));
         var_f3_2 = (0.999f);
-        var_f3_2=MapMinBranchNew(var_f3_2,temp_f0_2);
-        var_f3_2=MapMaxBranchNew(var_f3_2,(0.0f));
+        var_f3_2=MinF(var_f3_2,temp_f0_2);
+        var_f3_2=MaxF(var_f3_2,(0.0f));
         this->elapsed = var_f3_2;
         this->nextStamp = GetElapsedSeconds();
     }
@@ -2362,14 +2358,14 @@ void ButtonList::Slot28(void) {
 
 
     float normal[9]={0.0f,0.0f,0.0f,0.0f,1.0f,0.0f,0.0f,0.0f,0.0f};
-    normal[0]=PaletteNaturalLerp(0.0f,0.15f,PaletteNaturalRemap((float)this->count,3.0f,4.0f));
-    normal[1]=PaletteNaturalLerp(0.0f,0.15f,PaletteNaturalRemap((float)this->count,2.0f,3.0f));
-    normal[2]=PaletteNaturalLerp(0.0f,0.35f,PaletteNaturalRemap((float)this->count,1.0f,3.0f));
-    normal[3]=PaletteNaturalLerp(0.0f,0.75f,PaletteNaturalRemap((float)this->count,0.0f,3.0f));
-    normal[5]=PaletteNaturalLerp(0.0f,0.75f,PaletteNaturalRemap((float)this->count,0.0f,3.0f));
-    normal[6]=PaletteNaturalLerp(0.0f,0.35f,PaletteNaturalRemap((float)this->count,1.0f,3.0f));
-    normal[7]=PaletteNaturalLerp(0.0f,0.15f,PaletteNaturalRemap((float)this->count,2.0f,3.0f));
-    normal[8]=PaletteNaturalLerp(0.0f,0.15f,PaletteNaturalRemap((float)this->count,3.0f,4.0f));
+    normal[0]=Lerp(0.0f,0.15f,Ramp((float)this->count,3.0f,4.0f));
+    normal[1]=Lerp(0.0f,0.15f,Ramp((float)this->count,2.0f,3.0f));
+    normal[2]=Lerp(0.0f,0.35f,Ramp((float)this->count,1.0f,3.0f));
+    normal[3]=Lerp(0.0f,0.75f,Ramp((float)this->count,0.0f,3.0f));
+    normal[5]=Lerp(0.0f,0.75f,Ramp((float)this->count,0.0f,3.0f));
+    normal[6]=Lerp(0.0f,0.35f,Ramp((float)this->count,1.0f,3.0f));
+    normal[7]=Lerp(0.0f,0.15f,Ramp((float)this->count,2.0f,3.0f));
+    normal[8]=Lerp(0.0f,0.15f,Ramp((float)this->count,3.0f,4.0f));
     var_r23=0;
     unsigned char colorsA[9]={255,255,255,255,255,255,255,255,255};
 
@@ -2442,7 +2438,7 @@ ControlButton::ControlButton(WidgetDesc* desc) : UIWidget(desc) {
  const char* name="controlwii.art";image=gArtGet(name);if(!image)DebugPrint("ControlButtonImg: Can't find image file %s!!!",name);
  if(image&&CountArtSetPictures(image)!=15){DebugPrint("ControlButtonImg: Should be 16 images in %s, but I found %d!",name,CountArtSetPictures(image));gArtForget(image);image=0;}
  owned=0;matrix=0;float x,y,z;memcpy(&x,(const char*)desc+0xa4,4);memcpy(&y,(const char*)desc+0xa8,4);memcpy(&z,(const char*)desc+0xac,4);
- if(!(ObservedAbsDecision(x)<=__float_epsilon[0]&&ObservedAbsDecision(y)<=__float_epsilon[0]&&ObservedAbsDecision(z)<=__float_epsilon[0]))SetAssetRotation(this,x,y,z);
+ if(!(FAbs(x)<=__float_epsilon[0]&&FAbs(y)<=__float_epsilon[0]&&FAbs(z)<=__float_epsilon[0]))SetAssetRotation(this,x,y,z);
  }
 ControlButton::~ControlButton(void) {if(owned)DeleteUIContext(matrix);if(image)gArtForget(image);image=0;}
 void ControlButton::Slot28(void) {

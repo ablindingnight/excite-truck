@@ -516,8 +516,6 @@ void DrawCarRider(CarModel* m) {
     }
 }
 
-static inline f32 Abs(f32 x) { return __fabs(x); }
-
 void DrawCarBoneSurfs(CarModel* m) {
     VecMatrix f;
     if (m->car->x22C < 0.01f) {
@@ -532,7 +530,7 @@ void DrawCarBoneSurfs(CarModel* m) {
         BoneArg arg;
         arg.a = m->color;
         arg.b = lbl_8055EBC0;
-        if (Abs(m->car->x28C) <= __float_epsilon[0]) {
+        if (FAbs(m->car->x28C) <= __float_epsilon[0]) {
             MarkBoneMgrDirty();
         }
         s32 h = fn_802C7A40(1, &m->car->bones[bs->first + 1], bs->last - bs->first, 1, &arg, 2);
@@ -761,7 +759,7 @@ void CarModel::Set(const AnimSlot* s) {
     AnimObj::Set((const AnimSlot*)car);
     k = ((const CarDrawView*)s)->scale;
     scale = k;
-    if (Abs(k - 1.0f) <= __float_epsilon[0]) {
+    if (FAbs(k - 1.0f) <= __float_epsilon[0]) {
         scaled = frame;
     } else {
 
