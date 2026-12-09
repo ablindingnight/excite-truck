@@ -385,10 +385,10 @@ void UpdateStuntTrail(StuntPart* p, const StuntCar* car, f32 dt) {
                 if (!(stepTime <= __float_epsilon[0]) && EfxRandomFloat(0.0f, 1.0f) < p->alpha * p->facing &&
                     EfxRandomFloat(0.0f, 1.0f) > t) {
                     f32 r = EfxRandomFloat(0.25f, 0.75f);
-                    Vec q;
+                    ValVec3 q;
                     SetXYZ(&q, Lerp(p->pts[i * 2].x, p->pts[i * 2 + 1].x, r), Lerp(p->pts[i * 2].y, p->pts[i * 2 + 1].y, r), Lerp(p->pts[i * 2].z, p->pts[i * 2 + 1].z, r));
                     TAddS(&q, &q, &car->axes[1], -1.0f);
-                    EmitCopy(gStuntEmittersPtr->e1, *(ValVec3*)&q, car->vel);
+                    EmitCopy(gStuntEmittersPtr->e1, q, car->vel);
                 }
             }
         } else {
