@@ -379,6 +379,7 @@ public:
     void ActivateRingSet(void);
     void ActivateObjSet(void);
     void ClearGems(void);
+    void Reset(void);
     void Deactivate(int i);
     ArenaTimer timer;              // offset 0x8
     s32 f10;                       // offset 0x10
@@ -518,7 +519,6 @@ public:
     RingChalMaster(Race* race);
     virtual ~RingChalMaster(void);
     virtual void vf10(void);
-    void ResetGame(void);
     virtual int vf20(int car) const;
     virtual int vf3C(int view);
     virtual f32 vf38(void);
@@ -1264,78 +1264,74 @@ inline void Arena::Tally(void) {
 }
 
 /* Helper name unproven */
-inline void RingChalMaster::ResetGame(void) {
-    int i;
-    u32 playerOffset;
-    i = 0;
-    playerOffset = 0;
-    for (; i < players.count; i++, playerOffset += sizeof(PlayerData*)) {
-        PlayerData* pd = *reinterpret_cast<PlayerData**>(reinterpret_cast<u8*>(players.data) + playerOffset);
+inline void Arena::Reset(void) {
+    if (f40 == 0) {
+        difficulty = 0;
+    } else {
+        difficulty = 2;
+    }
+    curSet = 0;
+    f34 = 0;
+    f30 = 0;
+    b48 = 0;
+    b49 = 0;
+    b4A = 1;
+    f28 = 0.0f;
+    if (nFiles < nSets) {
+        DebugPrint("WARNING: There are less Freestyle object sets than Freestyle ring sets");
+    }
+    timer.Reset();
+    for (int i = 0; i < nSets; i++) {
+        Deactivate(i);
+    }
+    for (int i = 0; i < nFiles; i++) {
+        sets->At(i)->Reset();
+    }
+    ClearGems();
+    if (curSet >= 0 && curSet < nSets) {
+        ActivateObjSet();
+        ActivateRingSet();
+        ShowSetGems();
+    }
+    for (int i = 0; i < stats->Count(); i++) {
+        stats->At(i)->done = 0;
+        stats->At(i)->best = -1;
+        stats->At(i)->time = -100.0f;
+        stats->At(i)->score = -100.0f;
+    }
+    stats->At(curSet)->best = PointValue();
+    if (sRingHit) {
+        StopGameSound(sRingHit);
+    }
+    if (sLongCheer) {
+        StopGameSound(sLongCheer);
+    }
+    if (sTally) {
+        StopGameSound(sTally);
+    }
+    if (sCheerHit) {
+        StopGameSound(sCheerHit);
+    }
+    if (sMissFlag) {
+        StopGameSound(sMissFlag);
+    }
+    if (sLevelUp) {
+        StopGameSound(sLevelUp);
+    }
+    if (sFail) {
+        StopGameSound(sFail);
+    }
+}
+
+inline void RingChalMaster::vf10(void) {
+    for (int i = 0; i < players.count; i++) {
+        PlayerData* pd = players.data[i];
         pd->score = 0;
         pd->b8 = 0;
         pd->fC = 0.0f;
     }
     ResetRingSystem();
-    if (arena.f40 == 0) {
-        arena.difficulty = 0;
-    } else {
-        arena.difficulty = 2;
-    }
-    arena.curSet = 0;
-    arena.f34 = 0;
-    arena.f30 = 0;
-    arena.b48 = 0;
-    arena.b49 = 0;
-    arena.b4A = 1;
-    arena.f28 = 0.0f;
-    if (arena.nFiles < arena.nSets) {
-        DebugPrint("WARNING: There are less Freestyle object sets than Freestyle ring sets");
-    }
-    arena.timer.Reset();
-    for (i = 0; i < arena.nSets; i++) {
-        arena.Deactivate(i);
-    }
-    for (i = 0; i < arena.nFiles; i++) {
-        arena.sets->At(i)->Reset();
-    }
-    arena.ClearGems();
-    if (arena.curSet >= 0 && arena.curSet < arena.nSets) {
-        arena.ActivateObjSet();
-        arena.ActivateRingSet();
-        arena.ShowSetGems();
-    }
-    for (i = 0; i < arena.stats->Count(); i++) {
-        arena.stats->At(i)->done = 0;
-        arena.stats->At(i)->best = -1;
-        arena.stats->At(i)->time = -100.0f;
-        arena.stats->At(i)->score = -100.0f;
-    }
-    arena.stats->At(arena.curSet)->best = arena.PointValue();
-    if (arena.sRingHit) {
-        StopGameSound(arena.sRingHit);
-    }
-    if (arena.sLongCheer) {
-        StopGameSound(arena.sLongCheer);
-    }
-    if (arena.sTally) {
-        StopGameSound(arena.sTally);
-    }
-    if (arena.sCheerHit) {
-        StopGameSound(arena.sCheerHit);
-    }
-    if (arena.sMissFlag) {
-        StopGameSound(arena.sMissFlag);
-    }
-    if (arena.sLevelUp) {
-        StopGameSound(arena.sLevelUp);
-    }
-    if (arena.sFail) {
-        StopGameSound(arena.sFail);
-    }
-}
-
-inline void RingChalMaster::vf10(void) {
-    ResetGame();
+    arena.Reset();
     b9C = 1;
     fA0 = -100.0f;
     results.Reset();
