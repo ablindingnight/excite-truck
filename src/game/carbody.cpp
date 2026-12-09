@@ -3,6 +3,7 @@
 // per-car tuning accessors. Written against raw field offsets; the large routines are still stubs.
 // Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/carsound.h"
 #include "game/plainvec.h"
 #include "game/floatval.h"
 #include "game/rvec.h"
@@ -34,23 +35,6 @@ static inline void CbScaleTo(f32* o, const f32* v, f32 k) { o[0] = v[0] * k; o[1
 
 #define F32(p, o) (*(f32*)((u8*)(p) + (o)))
 #define U32(p, o) (*(u32*)((u8*)(p) + (o)))
-
-class VR {
-public:
-    virtual ~VR(void);  // 0x08 (the 0x2584 effects object; ~CarBody deletes it through slot 0)
-    virtual void v0C(void);
-    virtual void v10(void);
-    virtual void v14(void);
-    virtual void v18(void);
-    virtual void v1C(void);
-    virtual void v20(void);
-    virtual void v24(void);
-    virtual void v28(void);
-    virtual void v2C(void);
-    virtual void v30(void);
-    virtual void v34(void);
-    virtual void v38(void);
-};
 
 // The game mode (GetGameMode, GameMode family: destructor at 0x08), reached through slot 0xCC.
 class VBig {
@@ -827,27 +811,11 @@ public:
     virtual void Update(int impaired);  // 0x0C
 };
 
-// Body effects at 0x2580/0x2584, updated every frame.
+// The tyre sound at 0x2580, updated every frame.
 class CbFx {
 public:
     virtual ~CbFx(void);
     virtual void Update(void);  // 0x0C
-    virtual void Reset(void);   // 0x10
-    virtual void v14(void);
-    virtual void v18(void);
-    virtual void v1C(void);
-    virtual void v20(void);
-    virtual void v24(void);
-    virtual void v28(void);
-    virtual void Land(f32 sink);  // 0x2C
-    virtual void v30(void);
-};
-
-// The sound set at 0x2584 (carsnd.cpp), declared as far as its deletion needs: its destructor is inline, so the
-// virtual delete in ~CarBody emits the weak copy right after it, as in retail.
-class CarSoundBase {
-public:
-    virtual ~CarSoundBase() {}
 };
 
 extern "C" void fn_801D1100(s32 car);
@@ -1059,7 +1027,7 @@ void ResetCarBody(CarBody* p) {
     p->f26D8 = -1000.0f;
     p->f26DC = -1000.0f;
     p->f2684 = 9.81f;
-    ((CbFx*)p->f2584)->Reset();
+    ((CarSoundBase*)p->f2584)->Reset();
 }
 
 }  // extern "C"
@@ -1401,7 +1369,7 @@ void fn_80183E7C(CarBody* p) {
     if (p->f2608 - p->throttleInput > 0.2f) {
         p->f2608 = 0.0f;
         if (RandomInt(4, 10) < 3) {
-            ((CbFx*)p->f2584)->v1C();
+            ((CarSoundBase*)p->f2584)->vf1C();
             CbEvent ev;
             ev.id = p->index;
             ev.a = 1.0f;
@@ -1566,7 +1534,7 @@ void fn_80183E7C(CarBody* p) {
             if (ramp) {
                 if (tilt < 0.9f && p->airTime > 0.5f) {
                     if (!((f32)__fabs(gBadLandingBounceTime) <= __float_epsilon[0])) {
-                        ((CbFx*)p->f2584)->v24();
+                        ((CarSoundBase*)p->f2584)->vf24();
                     }
                     p->f2590 = gBadLandingBounceTime;
                     AwardBetaCar(p->index, 2, 0.9f - tilt);
@@ -1582,9 +1550,9 @@ void fn_80183E7C(CarBody* p) {
                     p->boostTime = p->setupA.f74 * boost;
                     AwardBetaCar(p->index, 1, sink);
                     TutorialEvent(2, p->index, 0);
-                    ((CbFx*)p->f2584)->v20();
+                    ((CarSoundBase*)p->f2584)->vf20();
                 } else {
-                    ((CbFx*)p->f2584)->Land(sink);
+                    ((CarSoundBase*)p->f2584)->Land(sink);
                 }
             }
             if (jump && fn_8018A100(p) && IsCarInBoostArea(p->index)) {
@@ -1697,7 +1665,7 @@ void fn_80183E7C(CarBody* p) {
             p->f2625 = 1;
             s32 id = p->index;
             AppendPhysEvent(13, &id, 4);
-            ((CbFx*)p->f2584)->v28();
+            ((CarSoundBase*)p->f2584)->vf28();
             AwardBetaCar(p->index, 6, 0.0f);
             TutorialEvent(1, p->index, 0);
             KickUp(p, p->mass);
@@ -1836,7 +1804,7 @@ void fn_80183E7C(CarBody* p) {
     }
     if (p->timeInWater > 0.01f || (p->airborne > 0 && IsOverWater(p->mtx.pos) && deep)) {
         if ((f32)__fabs(p->timeInWater) <= __float_epsilon[0]) {
-            ((CbFx*)p->f2584)->v30();
+            ((CarSoundBase*)p->f2584)->vf30();
             if (NearZero(p->f2690)) {
                 CrashCar(p);
             }
@@ -1919,7 +1887,7 @@ void fn_80183E7C(CarBody* p) {
             p->engineHeat = heatTune.v[6];
             p->overheatTime = heatTune.v[8];
             TryShowPopup(6, 1);
-            ((CbFx*)p->f2584)->v14();
+            ((CarSoundBase*)p->f2584)->vf14();
         }
     }
     f32 vol = fn_801B8950(p->index);
@@ -2644,8 +2612,8 @@ void CarBody::vf20(void) {
     if ((CbFx*)tireSound) {
         ((CbFx*)tireSound)->Update();
     }
-    if ((CbFx*)f2584) {
-        ((CbFx*)f2584)->Update();
+    if (f2584) {
+        ((CarSoundBase*)f2584)->Update();
     }
     if (f269C < 0.5f) {
         f269C += 0.016683351f;
@@ -3130,7 +3098,7 @@ int fn_8018A100(CarBody* p) { return p->airTime > driveTune.v[1]; }
 void fn_8018A120(CarBody* p) {
     if (!IsCarFinished(p->index)) {
         p->turboTimeLeft = lbl_8055E4E0.a;
-        ((VR*)p->f2584)->v38();
+        ((CarSoundBase*)p->f2584)->vf38();
     }
 }
 

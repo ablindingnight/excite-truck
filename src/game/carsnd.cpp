@@ -8,6 +8,7 @@
 #include <revolution/MTX/vec.h>
 #include "game/carbody.h"
 #include "game/sound.h"
+#include "game/carsound.h"
 #include "game/gamedb.h"
 #include "game/mathutil.h"
 
@@ -34,27 +35,7 @@ extern "C" void SafeSprintf(char *, int, const char *, ...);
 extern "C" GameSound *Create3DSound(const char *name, int cls, void *vel, void *pos);
 extern "C" GameSound *CreateSoundDash(const char *name, int cls, s32 player, int on);
 
-// The vehicle's sound set (the heap tag is "carsnd"): CarBody owns it at 0x2584 and drives it through the 13
-// virtual slots below. Class and method names are unproven (/* Helper name unproven */), except where carbody.cpp's
-// CbFx view already names a slot (Update 0x0C, Reset 0x10, Land 0x2C).
-class CarSoundBase {  /* Helper name unproven */
-public:
-    virtual ~CarSoundBase() {}  // fn_801837DC (its weak copy sits after ~CarBody)
-    virtual void Update() = 0;  // the interface CarBody drives (pure slots are 0 in its table)
-    virtual void Reset() = 0;
-    virtual void vf14() = 0;
-    virtual void vf18() = 0;
-    virtual void vf1C() = 0;
-    virtual void vf20() = 0;
-    virtual void vf24() = 0;
-    virtual void vf28() = 0;
-    virtual void Land(float sink) = 0;
-    virtual void vf30() = 0;
-    virtual void vf34() = 0;
-    virtual void vf38() = 0;
-};
-
-namespace {  // private to this file: CarBody reaches it only through CreateCarSound and its own view
+namespace {  // private to this file: CarBody reaches it only through CreateCarSound and CarSoundBase
 class CarSound : public CarSoundBase {  /* Helper name unproven */
 public:
     CarSound(CarBody *vehicle);
