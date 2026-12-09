@@ -74,7 +74,6 @@ extern "C" const f32 kBetaNegativeOne;
 extern "C" void PrintTextElem(TextElem* e, const char* fmt, ...);
 
 
-
 template <typename T>
 static inline void SafeDelete(T*& p) {
     if (p) {
@@ -510,7 +509,6 @@ public:
 }
 
 #define LOG_STATE(a, msg)                                                                                      DebugPrint("FinishAnimation: %s (tick %d, signal %d/%d/%d)", msg, gPhysicsFrame, (a)->signal[0],                         (a)->signal[1], (a)->signal[2])
-
 
 
 // ---------------------------------------------------------------------------------------------------
@@ -1886,7 +1884,6 @@ extern "C" {
 f32 GetWorldTime(void);
 }
 int GetNumPlayers(void);
-
 
 
 struct StarSteps {
@@ -3532,13 +3529,6 @@ static inline void MtxMul(Mat3* pd, const Mat3* pa, const Mat3* pb) {
     }
 }
 
-static inline void DrawPart(int tex, const s32& model, const Xform* m) {
-    if (tex) {
-        DrawModelWithTexture(model, m, gPickupZDrawTexture);
-    } else {
-        DrawWholeModel(model, m);
-    }
-}
 
 // The morph gadget: two rings turning against each other, each step 0.75 times smaller.
 static inline void SetRingRotation(Mat3* out, double radians) {
@@ -3580,9 +3570,17 @@ inline void DrawMorph(const VPos& pos, int tex, int realClock) {
     b.SetRotY(a1);
     pa = &a;
     pa->SetRotY(a2);
-    DrawPart(tex, *ring, pa);
+    if (tex) {
+        DrawModelWithTexture(*ring, pa, gPickupZDrawTexture);
+    } else {
+        DrawWholeModel(*ring, pa);
+    }
     MtxMul(&b.r, &b.r, &sc);
-    DrawPart(tex, *ring, &b);
+    if (tex) {
+        DrawModelWithTexture(*ring, &b, gPickupZDrawTexture);
+    } else {
+        DrawWholeModel(*ring, &b);
+    }
     b.SetRotX(a1);
     pa = &a;
     pa->SetRotX(a2);
@@ -3592,8 +3590,16 @@ inline void DrawMorph(const VPos& pos, int tex, int realClock) {
     s *= 0.75f;
     sc.SetScale(s);
     MtxMul(&b.r, &b.r, &sc);
-    DrawPart(tex, *ring, &a);
-    DrawPart(tex, *ring, &b);
+    if (tex) {
+        DrawModelWithTexture(*ring, &a, gPickupZDrawTexture);
+    } else {
+        DrawWholeModel(*ring, &a);
+    }
+    if (tex) {
+        DrawModelWithTexture(*ring, &b, gPickupZDrawTexture);
+    } else {
+        DrawWholeModel(*ring, &b);
+    }
     pq = &q;
     SetRingRotation(pq, 1.5707964f);
     MtxMul(&b.r, &b.r, pq);
@@ -3604,8 +3610,16 @@ inline void DrawMorph(const VPos& pos, int tex, int realClock) {
     s *= 0.75f;
     sc.SetScale(s);
     MtxMul(&b.r, &b.r, &sc);
-    DrawPart(tex, *ring, &a);
-    DrawPart(tex, *ring, &b);
+    if (tex) {
+        DrawModelWithTexture(*ring, &a, gPickupZDrawTexture);
+    } else {
+        DrawWholeModel(*ring, &a);
+    }
+    if (tex) {
+        DrawModelWithTexture(*ring, &b, gPickupZDrawTexture);
+    } else {
+        DrawWholeModel(*ring, &b);
+    }
 }
 
 static inline V3 MakeV3(f32 x, f32 y, f32 z) {
@@ -3951,8 +3965,6 @@ inline void BetaMaster::DrawModels(void) {
 }
 
 
-
-
 inline void BetaMaster::a4(void) {}
 
 inline void BetaMaster::a0(void) {}
@@ -3968,7 +3980,6 @@ inline void BetaMaster::c3(void) {}
 inline void BetaMaster::a3(void) {}
 
 extern "C" int IsTutorialDone(void);
-
 
 
 extern "C" {
