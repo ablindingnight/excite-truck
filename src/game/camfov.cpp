@@ -666,7 +666,7 @@ void UpdateChaseCameraView(CamRec* c) {
     on = c->car->f260C ? 1.0f : 0.0f;
     c->fov = CalculateViewAngleScale(c, &dist);
     CVec3 target = c->carFrame.origin;
-    target.y += Mul(wide ? 2.5f : 2.0f, c->car->f5E4);
+    target.y += (wide ? 2.5f : 2.0f) * CarScale(c->car);
     if ((f32)__fabs(on - c->f19C) <= __float_epsilon[0]) {
         f32 altitude = c->car->forwardSpeed;
         int below = altitude < -0.1f;
@@ -713,18 +713,18 @@ void UpdateChaseCameraView(CamRec* c) {
         c->trailPose.basis.z.y *= -1.0f;
         c->trailPose.basis.z.z *= -1.0f;
     }
-    f32 back = Mul(-13.0f, c->car->f5E4);
+    f32 back = -13.0f * CarScale(c->car);
     c->trailPose.origin.x = target.x + c->trailPose.basis.z.x * back;
     c->trailPose.origin.y = target.y + c->trailPose.basis.z.y * back;
     c->trailPose.origin.z = target.z + c->trailPose.basis.z.z * back;
-    f32 out = Mul(-dist, c->car->f5E4);
+    f32 out = -dist * CarScale(c->car);
     c->pose.origin.x = c->carFrame.origin.x + c->trailPose.basis.z.x * out;
     c->pose.origin.y = c->carFrame.origin.y + c->trailPose.basis.z.y * out;
     c->pose.origin.z = c->carFrame.origin.z + c->trailPose.basis.z.z * out;
     c->pose.origin.y = c->pose.origin.y + lift * c->car->f5E4;
     CVec3 eye = c->pose.origin;
     if (SnapToGroundKeepHint(c->car->hint, &eye.x)) {
-        f32 g = Mul(0.5f + eye.y, c->car->f5E4);
+        f32 g = (0.5f + eye.y) * CarScale(c->car);
         eye.y = c->pose.origin.y > g ? c->pose.origin.y : g;
     } else {
         eye = c->pose.origin;
