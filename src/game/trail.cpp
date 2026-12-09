@@ -239,9 +239,7 @@ static inline void MulMtx(Mtx33* out, const Mtx33* a, const Mtx33* b) {
     }
 }
 
-struct TBasis {
-    RVec3 x, y, z;
-};
+typedef Mat3 TBasis;
 
 // out = a * b
 static inline void MulBasis(TBasis* out, const TBasis* a, const TBasis* b) {

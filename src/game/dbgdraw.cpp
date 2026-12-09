@@ -9,11 +9,7 @@
 #include "game/tscale.h"
 
 // DVec3: valvec3.h's ValVec3.
-struct DBasis {
-    ValVec3 x;  // offset 0x0
-    ValVec3 y;  // offset 0xC
-    ValVec3 z;  // offset 0x18
-};
+typedef Mat3 DBasis;
 
 // Three axes and a position.
 struct DbgFrame : DBasis {
