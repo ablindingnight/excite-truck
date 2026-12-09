@@ -388,8 +388,7 @@ int ResetDisplayAndFlush(int reset);
 void OnGxDrawDone(void);
 void OnGxDrawSync(u16 token);
 static inline int DarkenPixel(int pixel) {
-    int chroma = pixel & 0xFF;
-    return chroma > (pixel - 0x400) ? chroma : (pixel - 0x400);
+    return MaxI(pixel & 0xFF, pixel - 0x400);
 }
 
 void OnGxPreRetrace(u32 count);
