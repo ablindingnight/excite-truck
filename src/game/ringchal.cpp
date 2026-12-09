@@ -501,6 +501,7 @@ public:
 }  // namespace
 
 #include "game/zoneresults.h"
+#include "game/tscale.h"
 
 namespace {
 class RingChalMaster : public GameMode {
@@ -1666,12 +1667,6 @@ inline int RingChalMaster::IsPlayerDriving(int car) { return !arena.b49; }
 
 inline void RingChalMaster::RespawnCarNearPlace(int car, int b) { TeleportCarToTrack(car); }
 
-static inline void ScaleV(ValVec3* o, const ValVec3* a, f32 k) {
-    o->x = a->x * k;
-    o->y = a->y * k;
-    o->z = a->z * k;
-}
-
 inline int RingChalMaster::GetRespawn(int car, Respawn* r, int c) {
     PlayerData* p = players.data[car];
     p->b8 = 0;
@@ -1681,7 +1676,7 @@ inline int RingChalMaster::GetRespawn(int car, Respawn* r, int c) {
         if (s->teles && s->teles->count > 0 && s->teles->data[s->f10].b30) {
             ObjTeleport* t = s->Next();
             PlaceCarAtTeleport(r, t);
-            ScaleV(&r->vel, &t->mtx.basis.z, Mph(60.0f));
+            TScale(&r->vel, &t->mtx.basis.z, Mph(60.0f));
             r->place.origin.y += Ft(25.0f);
             return 1;
         }
@@ -1891,7 +1886,7 @@ inline int RingChalMaster::GetStartPosition(Respawn* out, int idx, int c) {
             PlaceCarOnGround(out, &mid, &dir);
             {
                 f32 s = (4.0f / 9.0f) * sp->GetFloat("speed", 0.0f);
-                ScaleV(&out->vel, &out->place.basis.z, s);
+                TScale(&out->vel, &out->place.basis.z, s);
             }
             return 1;
         }
