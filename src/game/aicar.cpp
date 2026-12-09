@@ -2367,7 +2367,8 @@ void fn_8019743C(AIDriver* d, AITarget* out) {
         if (d->avoid.left.valid) {
             // PROVISIONAL: names for real neighbor-center and previous-bound values.
             f32 c0 = d->avoid.left.hit.rel.x;
-            f32 relativeCenter = (c0 + Mul(0.5f, d->avoid.left.hit.vel.x));
+            f32 v0 = d->avoid.left.hit.vel.x;
+            f32 relativeCenter = c0 + 0.5f * v0;
             f32 priorLimit = d->avoid.lo;
             f32 lo = (Ft(2.0f) + gAiCarWidth) + (d->now.lateral + relativeCenter);
             d->avoid.lo = priorLimit > lo ? priorLimit : lo;
@@ -2375,7 +2376,8 @@ void fn_8019743C(AIDriver* d, AITarget* out) {
         if (d->avoid.right.valid) {
             // PROVISIONAL: names for real neighbor-center and previous-bound values.
             f32 c0 = d->avoid.right.hit.rel.x;
-            f32 relativeCenter = (c0 + Mul(0.5f, d->avoid.right.hit.vel.x));
+            f32 v0 = d->avoid.right.hit.vel.x;
+            f32 relativeCenter = c0 + 0.5f * v0;
             f32 priorLimit = d->avoid.hi;
             f32 hi = (d->now.lateral + relativeCenter) - (Ft(2.0f) + gAiCarWidth);
             d->avoid.hi = priorLimit < hi ? priorLimit : hi;
