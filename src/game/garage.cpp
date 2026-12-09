@@ -319,9 +319,9 @@ public:
     s32* color;         // offset 0x30
     s32* car;           // offset 0x34
     StatPanel* panel;   // offset 0x38
-    u8 pad3C[0x10];
+    char racesText[0x10];  // offset 0x3C
     CarUIScreen* ui;    // offset 0x4C
-    u8 pad50[0x10];
+    char aaaText[0x10]; // offset 0x50
     char chassis[0x20]; // offset 0x60
     char name[0x40];    // offset 0x80
     s32 fC0;            // offset 0xC0
@@ -502,8 +502,8 @@ static inline void ShowCarColor(u8* p) {
     ColorPick* cp = (ColorPick*)p;
     VehicleInfo* v2 = FindVehicleNamed(cp->chassis, 0);
     u32 col = GetSelColor(p);
-    u32 anim = *(u32*)(((u8*)cp->entries) + cp->sel * 0x14 + 0x10);
-    cp->ui->SetAnim(anim ? anim : ((u32*)((u8*)v2 + 0x64))[col]);
+    u32 anim = cp->entries[cp->sel].value;
+    cp->ui->SetAnim(anim ? anim : v2->colors[col]);
 }
 
 // Remembers colour c as the car's body (alt) or trim colour.
@@ -520,7 +520,7 @@ static inline void SaveColor(u8* p, s32 c) {
 // Saves the selected colour for the car and shows it (tint and "UICar:COLOR%d" label).
 static inline void DisplaySelectedColor(u8* p, VehicleInfo* v) {
     ColorPick* cp = (ColorPick*)p;
-    *cp->out = ((u32*)((u8*)v + 0x64))[cp->sel];
+    *cp->out = v->colors[cp->sel];
     ShowCarColor(p);
     SafeSprintf(cp->colorText, 0x100, RollStrings::ColorKey(), cp->sel + 1);
     const char* str = GetLocalizedString(cp->colorText);
@@ -607,11 +607,11 @@ static inline void ShowCar(u8* g, s32 sel) {
         races = -1;
     }
     if (!((CarSlotList*)g)->list->IsExtreme(sel) && races >= 0 && aaas >= 0) {
-        SafeSprintf((char*)(g + 0x3C), 0x10, "%d/%d", AchievementsGetModelStat(0, ((CarSlotList*)g)->chassis), races);
-        SafeSprintf((char*)(g + 0x50), 0x10, "%d/%d", AchievementsGetModelStat(1, (char*)(g + 0x60)), aaas);
+        SafeSprintf(((CarSlotList*)g)->racesText, 0x10, "%d/%d", AchievementsGetModelStat(0, ((CarSlotList*)g)->chassis), races);
+        SafeSprintf(((CarSlotList*)g)->aaaText, 0x10, "%d/%d", AchievementsGetModelStat(1, (char*)(g + 0x60)), aaas);
     } else {
-        FormatIntWithPrefix((char*)(g + 0x3C), 0x10, AchievementsGetModelStat(0, ((CarSlotList*)g)->chassis));
-        FormatIntWithPrefix((char*)(g + 0x50), 0x10, AchievementsGetModelStat(1, (char*)(g + 0x60)));
+        FormatIntWithPrefix(((CarSlotList*)g)->racesText, 0x10, AchievementsGetModelStat(0, ((CarSlotList*)g)->chassis));
+        FormatIntWithPrefix(((CarSlotList*)g)->aaaText, 0x10, AchievementsGetModelStat(1, (char*)(g + 0x60)));
     }
     ShowCarColor(g);
 }
@@ -936,7 +936,7 @@ static inline void UpdateSlotAnims(u8* p) {
     dt = GetUIFrameTime();
     cp->pos = cp->pos + 0.2f * ((f32)cp->sel - cp->pos);
     for (i = 0; i < cp->count; i++) {
-        e = &((SlotAnim*)((u8*)cp->slots))[i];
+        e = &cp->slots[i];
         if (e->sel != e->shown) {
             e->t = e->t + 6.0f * dt;
             if (e->t >= 1.0f) {
