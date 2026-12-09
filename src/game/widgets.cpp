@@ -757,7 +757,6 @@ typedef struct MenuHitTableNew {MenuHitEntryNew entries[8];int count;} MenuHitTa
 
 extern "C" {
 typedef char MenuHitTablePrefixSizeCheckNew[(sizeof(MenuHitTableNew)==292)?1:-1];
-static inline int MenuBoundAddNew(int a,int b){return a+b;}
 
 }
 
@@ -2009,7 +2008,7 @@ void MenuGrid::Slot4C(int x, int y) {
             row = this->row;
             if (row >= 0) {
                 left = this->left;
-                if ((x >= MenuBoundAddNew(row*50,left)) && (x <= MenuBoundAddNew((row+1)*50,left))) {
+                int lo=row*50;lo+=left;if ((x >= lo) && (x <= row*50+50+left)) {
                     MenuHitTableNew* table=this->table;MenuHitListNew* list=table->entries[row].list;column = ((y - top) - 0xA) / 10;
                     if ((column >= 0) && ((int) column < (int) list->count)) {
                         this->column = (int) column;
