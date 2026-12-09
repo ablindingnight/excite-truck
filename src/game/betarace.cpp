@@ -399,29 +399,13 @@ struct CarResult {
 class StuntLine;
 class StuntList;
 
+#include "game/rmtx.h"
 #include "game/body.h"
 
 // A point or invincibility token placed by the pickup system; spins once it is live.
 // A row of the 3x4 body matrix (three rotation rows, then the position).
 typedef ValVec3 MtxRow;
 
-/* Helper name unproven: identity body matrix, written through its rows. Retail keeps the matrix address in a saved
-   register at three of the call sites, which only happens when the matrix is filled through a row-typed pointer. */
-static inline void IdentityRows(f32* m) {
-    MtxRow* r = (MtxRow*)m;
-    r[0].x = 1.0f;
-    r[0].y = 0.0f;
-    r[0].z = 0.0f;
-    r[1].x = 0.0f;
-    r[1].y = 1.0f;
-    r[1].z = 0.0f;
-    r[2].x = 0.0f;
-    r[2].y = 0.0f;
-    r[2].z = 1.0f;
-    r[3].x = 0.0f;
-    r[3].y = 0.0f;
-    r[3].z = 0.0f;
-}
 class Token {
 public:
     Token(Body* b) {
@@ -437,32 +421,22 @@ public:
     f32 pos[3];      // offset 0x8
     f32 start;       // offset 0x14
     void Hide(void) {
-        f32 m[12];
-        IdentityRows(m);
-        m[10] = -9999.0f;
-        body->SetState(m, RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));
+        RMtx m;
+        m.rot.Identity();
+        m.pos.Set(0.0f, 0.0f, 0.0f);
+        m.pos.y = -9999.0f;
+        body->SetState(&m, RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));
         body->SetActive(0);
         start = gPhysicsTime + 10.0f;
     }
     void Show(void) {
-        f32 m[12];
-        m[0] = 1.0f;
-        m[1] = 0.0f;
-        m[2] = 0.0f;
-        m[3] = 0.0f;
-        m[4] = 1.0f;
-        m[5] = 0.0f;
-        m[6] = 0.0f;
-        m[7] = 0.0f;
-        m[8] = 1.0f;
-        m[9] = 0.0f;
-        m[10] = 0.0f;
-        m[11] = 0.0f;
-        f32* origin = &m[9];
-        origin[0] = pos[0];
-        origin[1] = pos[1];
-        origin[2] = pos[2];
-        body->SetState(m, RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));
+        RMtx m;
+        m.rot.Identity();
+        m.pos.Set(0.0f, 0.0f, 0.0f);
+        m.pos.x = pos[0];
+        m.pos.y = pos[1];
+        m.pos.z = pos[2];
+        body->SetState(&m, RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));
     }
     virtual int Ready(void) { return 0; }  // vptr at 0x18
 };
@@ -2826,7 +2800,7 @@ s32 GetUtilCenterline(void);
 void GetModelBox(s32 model, f32* box);
 TrackSample LocateOnRacingLine(s32 track, const V2* xz);  // idealline: returns the ILPos by value
 s32 AllocObjectHandles(int a);
-s32 AddSolObj(BoxShape* v, const f32* m, s32 h);
+s32 AddSolObj(BoxShape* v, const RMtx* m, s32 h);
 }
 
 static inline void SatModel(const char* name, const char* tex) {
@@ -2967,16 +2941,17 @@ inline Pickup::Pickup(ValueNode* n) {
     trk = GetUtilCenterline();
     if (kind == 3) {
         f32 box[6];
-        f32 m[12];
+        RMtx m;
         f32 cr[3];
         f32 hx;
         f32 hz;
         f32 hy;
         GetModelBox(gPickupBubbleModel, box);
-        IdentityRows(m);
-        m[9] = pos[0];
-        m[10] = pos[1];
-        m[11] = pos[2];
+        m.rot.Identity();
+        m.pos.Set(0.0f, 0.0f, 0.0f);
+        m.pos.x = pos[0];
+        m.pos.y = pos[1];
+        m.pos.z = pos[2];
         V2C xz(pos[0], pos[2]);
         const TrackSample& ts = LocateOnRacingLine(trk, &xz);
         {
@@ -2987,8 +2962,8 @@ inline Pickup::Pickup(ValueNode* n) {
             len = sqrt(dir[0] * dir[0] + dir[1] * dir[1]);
             dir[0] *= 1.0f / len;
             dir[1] *= 1.0f / len;
-            fwd[0] = m[6];
-            fwd[1] = m[8];
+            fwd[0] = m.rot.z.x;
+            fwd[1] = m.rot.z.z;
         }
         f32 b[3];
         f32 a[3];
@@ -3028,7 +3003,7 @@ inline Pickup::Pickup(ValueNode* n) {
         vol = new ("spinvol") BoxShape(0, 0, 0.0f, 0.0f, hx, hy, hx);
         vol->SetSurface(1000);
         hC0 = AllocObjectHandles(1);
-        hB8 = AddSolObj(vol, m, hC0);
+        hB8 = AddSolObj(vol, &m, hC0);
         BoxShape* shape = vol;
         shape->half.x = hx;
         shape->half.y = hy;
@@ -3087,18 +3062,19 @@ void CheckTurtleEnabled(f32 left);
 extern s32 gCarBodyCount;  // cars in the race
 extern f32 gSpinTriggerWobbleSpeed;  // spin trigger wobble speed
 
-static inline void Rest(Token* b, const f32* m) {
+static inline void Rest(Token* b, const RMtx* m) {
     b->body->SetState(m, RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));
 }
 
 static inline void LaunchBump(Token* b) {
-    f32 m[12];
+    RMtx m;
     b->active = 1;
-    IdentityRows(m);
-    m[9] = b->pos[0];
-    m[10] = b->pos[1];
-    m[11] = b->pos[2];
-    Rest(b, m);
+    m.rot.Identity();
+    m.pos.Set(0.0f, 0.0f, 0.0f);
+    m.pos.x = b->pos[0];
+    m.pos.y = b->pos[1];
+    m.pos.z = b->pos[2];
+    Rest(b, &m);
 }
 
 /* Helper name unproven */
@@ -3109,32 +3085,33 @@ static inline f32 BumpAngle(f32 radiansPerSecond, f32 time) { return fmod(radian
 // (aids audit 2, 2026-11-17: replaces a list helper whose counter was the caller's local passed by reference).
 static inline void UpdateBump(Token* b) {
     if (b->active) {
-        f32 m[12];
+        RMtx m;
         f32 a;
         f32 c;
         f32 s;
-        IdentityRows(m);
-        m[9] = b->pos[0];
-        m[10] = b->pos[1];
-        m[11] = b->pos[2];
+        m.rot.Identity();
+        m.pos.Set(0.0f, 0.0f, 0.0f);
+        m.pos.x = b->pos[0];
+        m.pos.y = b->pos[1];
+        m.pos.z = b->pos[2];
         a = BumpAngle(3.1415927f, gPhysicsTime);
         c = cosf(a);
         s = sin(a);
-        m[0] = c;
-        m[1] = 0.0f;
-        m[2] = -s;
-        m[3] = 0.0f;
-        m[4] = 1.0f;
-        m[5] = 0.0f;
-        m[6] = s;
-        m[7] = 0.0f;
-        m[8] = c;
+        m.rot.x.x = c;
+        m.rot.x.y = 0.0f;
+        m.rot.x.z = -s;
+        m.rot.y.x = 0.0f;
+        m.rot.y.y = 1.0f;
+        m.rot.y.z = 0.0f;
+        m.rot.z.x = s;
+        m.rot.z.y = 0.0f;
+        m.rot.z.z = c;
         if (GetWorldRaceOpts()->flags & 2) {
-            m[0] = -m[0];
-            m[1] = -m[1];
-            m[2] = -m[2];
+            m.rot.x.x = -m.rot.x.x;
+            m.rot.x.y = -m.rot.x.y;
+            m.rot.x.z = -m.rot.x.z;
         }
-        b->body->SetState(m, RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));
+        b->body->SetState(&m, RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));
     } else if (b->Ready() && gPhysicsTime > b->start) {
         LaunchBump(b);
     }
