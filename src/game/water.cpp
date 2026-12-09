@@ -656,9 +656,6 @@ WaterBase* CreateWaterSystem(void) {
 /* Helper names and scoped auto-inline setting unproven. */
 #pragma push
 #pragma auto_inline on
-// Helper name unproven.
-static inline f32 WaterDepthScale(f32 height) { return MaxF(0.25f * height, 1.0f); }
-
 static double WaterScrollOffset(f32 ticks) { return fmod(0.39999998f * ticks, 1.0); }
 static f32 WaterCoordinate(int index) { return (f32)index; }
 #pragma pop
@@ -838,7 +835,8 @@ void WaterSystem::Draw(void) {
     TexMtx m = {{{0.04f, 0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.04f, 0.0f}}};
     m.m[0][3] = WaterScrollOffset(GetWorldTime());
     LoadTextureMatrix(2, &m);
-    f32 sh = WaterDepthScale(cam.origin.y);
+    f32 sh = cam.origin.y;
+    sh = MaxF(0.25f * sh, 1.0f);
     u32 deepCol = LerpPackedColor(0, deepWaterSubColor, 1.0f / sh);
     BeginTexturedDrawWorld(env->Target());
     fn_802DCFCC(env->Target(), deep, lbl_8055CF74, 1.0f / (1024.0f * lbl_80564D78), mask, deepCol);
