@@ -118,6 +118,12 @@ public:
     u8 b78;                  // offset 0x78
 };
 
+// One sphere of a SphereGroup, unscaled. Name unproven.
+struct SpherePart {
+    f32 x, y, z;  // offset 0x0
+    f32 radius;   // offset 0xC
+};
+
 // A group of collision volumes ('GRUP', 0x184 bytes; vtable 0x803339B8): parts at 0x178 (count 0x174) and a
 // child set at 0x17C. Built by fn_8019FFD8, which carbody and obstacles call. Class name unproven.
 class SphereGroup : public CollShape {
@@ -135,7 +141,8 @@ public:
     virtual void vf44(u32 v);
     virtual void vf48(void);
     virtual void vf4C(void);
-    u8 pad24[0x164 - 0x24];
+    CollShape* vols[16];  // offset 0x24: the spheres
+    SpherePart parts[16];  // offset 0x64: each sphere, unscaled
     f32 f164;   // offset 0x164
     f32 f168;   // offset 0x168
     f32 f16C;   // offset 0x16C

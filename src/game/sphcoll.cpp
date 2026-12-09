@@ -95,33 +95,12 @@ extern "C" void fn_801A4A10(u8* p, const RVec3* c, void* f, const RVec3* b);
 
 class VEx;
 
-#include "game/vdel.h"
-
-struct SphGroupDel {
-    u8 pad0[0x24];    // offset 0x0
-    VDel* vols[20];   // offset 0x24
-};
-
 // A bounding plane: unit normal plus distance.
 
 extern "C" {
 void FindSphereMeshContacts(u8* mesh, const RVec3* c, RVec3* hits, int* n, u32 mask, f32 r);
 void DropAttachedVolumeToGround(StaticCollObject* p);
 }
-
-class VSet;
-
-// A sphere group's full layout as far as it is used here.
-struct SphGroupAll {
-    u8 pad0[0x20];      // offset 0x0
-    u32 setA;           // offset 0x20
-    VSet* vols[16];     // offset 0x24
-    f32 sph[16][4];     // offset 0x64
-    u8 pad164[0xC];     // offset 0x164
-    f32 radius;         // offset 0x170
-    s32 count;          // offset 0x174
-    f32 radius2;        // offset 0x178
-};
 
 extern "C" {
 void HandleCarHitSObj(u8*, const RVec3*, void*);  // (SObj*, const Vec*, Car*) in soevent.cpp
@@ -134,37 +113,6 @@ struct SphCache {
     f32 v[24];      // offset 0x64
 };
 
-// The volume interface viewed through its two setters.
-class VSet {
-public:
-    virtual ~VSet(void);  // CollShape family: destructor at 0x08, SetSurface (SetA) at 0x40
-    virtual void s0C(void);
-    virtual void s10(void);
-    virtual void s14(void);
-    virtual void s18(void);
-    virtual void s1C(void);
-    virtual void s20(void);
-    virtual void s24(void);
-    virtual void s28(void);
-    virtual void s2C(void);
-    virtual void s30(void);
-    virtual void s34(void);
-    virtual void s38(void);
-    virtual void s3C(void);
-    virtual void SetA(u32 v);
-    virtual void SetB(u32 v);
-};
-
-struct SphGroupSet {
-    u8 pad0[0x24];    // offset 0x0
-    VSet* vols[20];   // offset 0x24
-};
-
-// A sphere group: its member volumes start at +0x24.
-struct SphGroup {
-    u8 pad0[0x24];   // offset 0x0
-    VEx* vols[20];   // offset 0x24
-};
 extern s32 gPhysicsFrame;
 extern "C" void SetRagdollShapeParams(RagdollShape* p, f32 r, u32 a, u32 b);
 
@@ -708,12 +656,12 @@ void fn_80199894(CollShape* p, CollShape* q, const RVec3* pt, const RVec3* n, u3
                 }
             }
             if ((fast || qk == 0x74) && PSVECDotProduct(&J, &J) >= 10000.0f &&
-                ((CarBody*)pb)->speed > Mph(15.0f) && VE(q)->v30()) {
+                ((CarBody*)pb)->speed > Mph(15.0f) && q->vf30()) {
                 f32 sc = fn_8018AE7C((u8*)pb);
                 J.x *= sc;
                 J.y *= sc;
                 J.z *= sc;
-                PlayerCtx* ctx = (PlayerCtx*)VE(q)->v30();
+                PlayerCtx* ctx = (PlayerCtx*)q->vf30();
                 int was = ctx->Get();
                 DestroyTree(ctx, ((CarBody*)pb)->index);
                 int now = ctx->Get();
@@ -1032,7 +980,7 @@ static inline void ClampToBox(RVec3* l, const RVec3* ext) {
 // box point gives the compression; a sphere centre already inside the box ("delta_length" ~ 0) is treated as
 // tunneling and pushed back along the box body's velocity when it moves fast enough.
 int CollideExplicitSphereBox(CollShape* p, BoxShape* q, const RVec3* c, u32 debug, f32 r) {
-    RMtx f = *(RMtx*)VE(q)->v50();
+    RMtx f = *(RMtx*)q->vf50();
     const RVec3* ext = (const RVec3*)&q->half;
     RVec3 l;
     RVec3 cp;
@@ -1204,10 +1152,10 @@ int CollideSphereWithBox(SphereShape* p, BoxShape* q, const RVec3* off, const RV
     f32 fp;
     f32 fq;
     if (!off) {
-        const Vec* qpos = (const Vec*)(VE(q)->v50() + 0x24);
+        const Vec* qpos = (const Vec*)(q->vf50() + 0x24);
         d2 = PSVECSquareDistance(&p->f34, qpos);
     } else {
-        RMtx* m = (RMtx*)VE(q)->v50();
+        RMtx* m = (RMtx*)q->vf50();
         MulVec(&w, off, m);
         w.x = w.x + m->pos.x;
         w.y = w.y + m->pos.y;
@@ -1218,7 +1166,7 @@ int CollideSphereWithBox(SphereShape* p, BoxShape* q, const RVec3* off, const RV
     if (d2 > rr * rr) {
         return 0;
     }
-    f = *(RMtx*)VE(q)->v50();
+    f = *(RMtx*)q->vf50();
     if (off) {
         MulVec(&o, off, &f);
         f.pos.x = f.pos.x + o.x;
@@ -1724,8 +1672,8 @@ int CollideCapsuleCapsule(TubeShape* p, TubeShape* q) {
     d.x = fp->pos.x - fq->pos.x;
     d.y = fp->pos.y - fq->pos.y;
     d.z = fp->pos.z - fq->pos.z;
-    f32 rq = VE(q)->v3C();
-    f32 rp = VE(p)->v3C();
+    f32 rq = q->Radius();
+    f32 rp = p->Radius();
     f32 r = rp + rq;
     f32 r2 = r * r;
     if (PSVECDotProduct(&d, &d) < r2) {
@@ -1905,7 +1853,7 @@ static inline BoxAxis& BoxHalfAxisAt(BoxAxis* axes, u32 index) { return axes[ind
 
 int CollideTubeBoxEdges(TubeShape* p, BoxShape* q) {
     TubeShape* t;
-    RMtx fr = *(RMtx*)VE(q)->v50();
+    RMtx fr = *(RMtx*)q->vf50();
     const f32 halfX = q->half.x;
     const f32 halfY = q->half.y;
     const f32 halfZ = q->half.z;
@@ -1961,7 +1909,7 @@ int CollideTubeWithBox(TubeShape* p, BoxShape* q) {
     RMtx fp;
     RVec3 c;
     RVec3 d;
-    oq = *(RMtx*)VE(q)->v50();
+    oq = *(RMtx*)q->vf50();
     fp = *p->frame;
     c = fp.pos;
     d.x = c.x - oq.pos.x;
@@ -1981,7 +1929,7 @@ int CollideTubeWithBox(TubeShape* p, BoxShape* q) {
 
 // Capsule p against q, with the centre offset kept for a debug view that is compiled out.
 int fn_8019EA7C(TubeShape* p, BoxShape* q) {
-    RMtx* fq = (RMtx*)VE(q)->v50();
+    RMtx* fq = (RMtx*)q->vf50();
     RMtx* fp = p->frame;
     f32 x = fp->pos.x - fq->pos.x;
     f32 y = fp->pos.y - fq->pos.y;
@@ -2034,7 +1982,7 @@ void CollShape::vf24(const RVec3* v, const RVec3* at, int kind, void* c, void* b
 void CollShape::vf2C(u8* q) {
     u8* p = (u8*)this;
     this->data = q;
-    VE(p)->v34(q + 4);
+    ((CollShape*)p)->vf34((RMtx*)(q + 4));
 }
 
 void CollShape::vf34(RMtx* p_v) {
@@ -2479,22 +2427,22 @@ SphereGroup::SphereGroup(const RMtx* a, CollVolume* b) : CollShape(a, b, 'GRUP',
 
 SphereGroup::~SphereGroup(void) {
     for (int i = 0; i < this->count; i++) {
-        delete ((SphGroupDel*)this)->vols[i];
+        delete this->vols[i];
     }
-    delete (VDel*)this->child;
+    delete (CollShape*)this->child;
 }
 
 // Provisional original ownership: out-of-line destructors in retail function order.
 OrientedBoxShape::~OrientedBoxShape(void) {}
 
 void SphereGroup::vf0C(void) {
-    VE(this->child)->v0C(); }
+    ((CollShape*)this->child)->vf0C(); }
 
 void UpdateSphereGroup(SphereGroup* p) {
     if (gPhysicsFrame != p->f180) {
         p->f180 = gPhysicsFrame;
         for (int i = 0; i < p->count; i++) {
-            ((SphGroup*)p)->vols[i]->v0C();
+            p->vols[i]->vf0C();
         }
     }
 }
@@ -2523,19 +2471,19 @@ void AddSpherePart(CollShape* grp, const RVec3& c, const RVec3&, f32 r, f32 s0, 
 }
 
 void AddSphereToGroup(CollShape* p, SphereShape* s) {
-    SphGroupAll* g = (SphGroupAll*)p;
-    g->vols[g->count] = (VSet*)s;
-    f32* e = g->sph[g->count];
-    e[0] = s->center.x;
-    e[1] = s->center.y;
-    e[2] = s->center.z;
-    e[3] = s->radius;
-    g->vols[g->count]->SetA(g->setA);
+    SphereGroup* g = (SphereGroup*)p;
+    g->vols[g->count] = s;
+    SpherePart* e = &g->parts[g->count];
+    e->x = s->center.x;
+    e->y = s->center.y;
+    e->z = s->center.z;
+    e->radius = s->radius;
+    g->vols[g->count]->SetSurface(g->surface);
     f32 m = PSVECMag(&s->center);
     f32 r = 0.5f + (m + s->radius);
-    if (r > g->radius2) {
-        g->radius2 = r;
-        g->radius = r;
+    if (r > g->f178) {
+        g->f178 = r;
+        g->f170 = r;
     }
     g->count++;
 }
@@ -2586,7 +2534,7 @@ static inline void HitGroup(SphereGroup* p, SphereGroup* q) {
     if (dd < r * r) {
         UpdateSphereGroup(q);
         for (int i = 0; i < q->count; i++) {
-            CollideSphereWithBox((SphereShape*)((SphGroup*)q)->vols[i], (BoxShape*)p->child, 0, 0);
+            CollideSphereWithBox((SphereShape*)q->vols[i], (BoxShape*)p->child, 0, 0);
         }
     }
 }
@@ -2625,7 +2573,7 @@ void SphereGroup::vf10(u8* q) {
             l.z = z;
             UpdateSphereGroup((SphereGroup*)p);
             for (int i = 0; i < this->count; i++) {
-                CollideSphereWithBox((SphereShape*)((SphGroup*)p)->vols[i], (BoxShape*)q, 0, &l);
+                CollideSphereWithBox((SphereShape*)((SphereGroup*)p)->vols[i], (BoxShape*)q, 0, &l);
             }
             u8* car;
             if (((BoxShape*)q)->surface < 8 && IsCarObj(car = ((u8*&)this->owner))) {
@@ -2689,7 +2637,7 @@ void SphereGroup::vf10(u8* q) {
     } else if (type == 'RING') {
         UpdateSphereGroup((SphereGroup*)p);
         for (int i = 0; i < this->count; i++) {
-            CollideSphereRing((SphereShape*)((SphGroup*)p)->vols[i], (RingVol*)q);
+            CollideSphereRing((SphereShape*)((SphereGroup*)p)->vols[i], (RingVol*)q);
         }
     } else if (type == 'RAGD') {
         ((CollShape*)q)->vf10(p);
@@ -2698,7 +2646,7 @@ void SphereGroup::vf10(u8* q) {
         u8* car;
         UpdateSphereGroup((SphereGroup*)p);
         for (int i = 0; i < this->count; i++) {
-            ((CollShape*)q)->vf10((u8*)((SphGroup*)p)->vols[i]);
+            ((CollShape*)q)->vf10((u8*)((SphereGroup*)p)->vols[i]);
         }
         car = ((u8*&)this->owner);
         if (IsCarObj(car)) {
@@ -2720,7 +2668,7 @@ void SphereGroup::vf10(u8* q) {
         u8* car;
         UpdateSphereGroup((SphereGroup*)p);
         for (int i = 0; i < this->count; i++) {
-            ((CollShape*)q)->vf10((u8*)((SphGroup*)p)->vols[i]);
+            ((CollShape*)q)->vf10((u8*)((SphereGroup*)p)->vols[i]);
         }
         car = ((u8*&)this->owner);
         if (IsCarObj(car)) {
@@ -2766,7 +2714,7 @@ void SphereGroup::vf14(void) {
     u8* car;
     UpdateSphereGroup(this);
     for (int i = 0; i < this->count; i++) {
-        ((SphGroup*)((u8*)this))->vols[i]->v14();
+        this->vols[i]->vf14();
     }
     if (gTrackCollisionMesh) {
         car = ((u8*&)this->owner);
@@ -2810,8 +2758,8 @@ int SphereGroup::vf18(const RVec3* from, const RVec3* dir, f32* t, RVec3* out) {
         UpdateSphereGroup(this);
         int hit = 0;
         for (int i = 0; i < this->count; i++) {
-            u8* s = (u8*)((SphGroupDel*)((u8*)this))->vols[i];
-            if (IntersectRaySphere((f32*)((const f32*)from), (f32*)((const f32*)dir), t, ((f32*)out), &((SphereShape*)s)->f34.x, ((SphereShape*)s)->radius)) {
+            SphereShape* s = (SphereShape*)this->vols[i];
+            if (IntersectRaySphere((f32*)((const f32*)from), (f32*)((const f32*)dir), t, ((f32*)out), &s->f34.x, s->radius)) {
                 hit = 1;
             }
         }
@@ -2822,16 +2770,16 @@ int SphereGroup::vf18(const RVec3* from, const RVec3* dir, f32* t, RVec3* out) {
 
 void SphereGroup::vf28(void) {
     for (int i = 0; i < this->count; i++) {
-        ((SphGroup*)this)->vols[i]->v28();
+        this->vols[i]->vf28();
     }
     this->f180 = -1;
 }
 
 void SphereGroup::vf44(u32 v) {
     this->x1C = v;
-    ((VSet*)this->child)->SetB(v);
+    ((CollShape*)this->child)->vf44(v);
     for (int i = 0; i < this->count; i++) {
-        ((SphGroupSet*)((u8*)this))->vols[i]->SetB(v);
+        this->vols[i]->vf44(v);
     }
 }
 
@@ -2840,52 +2788,35 @@ void CollShape::vf44(u32 v) {
 
 void SphereGroup::SetSurface(int v) {
     this->surface = v;
-    ((VSet*)this->child)->SetA(((u32)v));
+    ((CollShape*)this->child)->SetSurface(v);
     for (int i = 0; i < this->count; i++) {
-        ((SphGroupSet*)((u8*)this))->vols[i]->SetA(((u32)v));
+        this->vols[i]->SetSurface(v);
     }
 }
 
 void SphereGroup::vf4C(void) {
-    ((VEx*)this->child)->v4C();
+    ((CollShape*)this->child)->vf4C();
     for (int i = 0; i < this->count; i++) {
-        ((SphGroup*)((u8*)this))->vols[i]->v4C();
+        this->vols[i]->vf4C();
     }
 }
 
-// Sphere group layout (partial).
-struct SphPart {
-    f32 x, y, z;  // offset 0x0, local centre
-    f32 r;        // offset 0xC
-};
-
-struct SphGroupData {
-    u8 pad0[0x24];
-    u8* vols[16];       // offset 0x24
-    SphPart parts[16];  // offset 0x64
-    f32 c[3];           // offset 0x164
-    f32 rad;            // offset 0x170
-    s32 count;          // offset 0x174
-    f32 srad;           // offset 0x178
-    u8* bound;          // offset 0x17C
-};
-
 // Scales the group and its members by s.
-void ScaleSphereGroup(SphGroupData* g, f32 s) {
-    g->srad = g->rad * s;
+void ScaleSphereGroup(SphereGroup* g, f32 s) {
+    g->f178 = g->f170 * s;
     for (int i = 0; i < g->count; i++) {
-        SphPart* e = &g->parts[i];
+        SpherePart* e = &g->parts[i];
         RVec3 t;
         t.x = e->x * s;
         t.y = e->y * s;
         t.z = e->z * s;
         ((SphereShape*)g->vols[i])->center = t;
-        ((SphereShape*)g->vols[i])->radius = e->r * s;
+        ((SphereShape*)g->vols[i])->radius = e->radius * s;
     }
-    f32 x = g->c[0] * s;
-    f32 y = g->c[1] * s;
-    f32 z = g->c[2] * s;
-    u8* b = g->bound;
+    f32 x = g->f164 * s;
+    f32 y = g->f168 * s;
+    f32 z = g->f16C * s;
+    u8* b = g->child;
     ((BoxShape*)b)->half.x = x;
     ((BoxShape*)b)->half.y = y;
     ((BoxShape*)b)->half.z = z;
@@ -3068,7 +2999,7 @@ int BoxShape::vf18(const RVec3* a, const RVec3* b, f32* c, RVec3* out) {
     f32 z = this->half.z;
     f32 y = this->half.y;
     f32 x = this->half.x;
-    if (IntersectRayBox((RVec3*)((u8*)a), (RVec3*)((u8*)b), (f32*)((u8*)c), (RMtx*)((VEx*)p)->v50(), x, y, z)) {
+    if (IntersectRayBox((RVec3*)((u8*)a), (RVec3*)((u8*)b), (f32*)((u8*)c), (RMtx*)((BoxShape*)p)->vf50(), x, y, z)) {
         out->x = 0.0f;
         out->y = 1.0f;
         out->z = 0.0f;
@@ -3078,7 +3009,7 @@ int BoxShape::vf18(const RVec3* a, const RVec3* b, f32* c, RVec3* out) {
 }
 
 RVec3 GetShapePosition(BoxShape* q) {
-    RMtx* o = (RMtx*)VE(q)->v50();
+    RMtx* o = (RMtx*)q->vf50();
     return o->pos;
 }
 
@@ -3123,7 +3054,7 @@ void BoxShape::vf38(RVec3* lo, RVec3* hi) const {
 
 void BoxShape::vf4C(void) {
     u8* p = (u8*)this;
-    PlainValMatrix* src = (PlainValMatrix*)((VEx*)p)->v50();
+    PlainValMatrix* src = (PlainValMatrix*)((BoxShape*)p)->vf50();
     PlainValMatrix x;
     x = *src;
     const RVec3* c = (const RVec3*)&this->half;
@@ -3210,7 +3141,7 @@ static inline f32 BoxRad(BoxShape* o) { return o->radius; }
 void RagdollShape::vf10(u8* o) {
     if (((CollShape*)o)->type == 'GRUP') {
         f32 dd = DistSq(&this->frame->pos, &((CollShape*)o)->frame->pos);
-        f32 r = this->radius + VE(o)->v3C();
+        f32 r = this->radius + ((CollShape*)o)->Radius();
         if (dd < r * r) {
             u8* box = ((SphereGroup*)o)->child;
             RVec3 c = *(RVec3*)&((OrientedBoxShape*)box)->centre;
@@ -3231,7 +3162,7 @@ void RagdollShape::vf10(u8* o) {
                 c.y += ((RigidBody*)body)->offset.y;
                 c.z += ((RigidBody*)body)->offset.z;
             }
-            x = *(PlainValMatrix*)VE(box)->v54();
+            x = *(PlainValMatrix*)((OrientedBoxShape*)box)->vf54();
             Shift(&x, &c);
             RVec3 at;
             RVec3 push;
@@ -3241,7 +3172,7 @@ void RagdollShape::vf10(u8* o) {
             }
         }
     } else if (((CollShape*)o)->type == 'BOX ') {
-        f32 dd = DistSq(&this->frame->pos, &((RMtx*)VE(o)->v50())->pos);
+        f32 dd = DistSq(&this->frame->pos, &((RMtx*)((BoxShape*)o)->vf50())->pos);
         f32 r = this->radius + BoxRad((BoxShape*)o);
         if (dd < r * r) {
             RVec3 vel;
@@ -3257,7 +3188,7 @@ void RagdollShape::vf10(u8* o) {
                 vel = ((RigidBody*)body)->vel;
                 spin = ((RigidBody*)body)->avel;
             }
-            fn_801C28A8((PSys*)this->f30, (const RMtx*)VE(o)->v50(), HalfExtents((BoxShape*)o), vel, spin, 0, -1, 0, 0);
+            fn_801C28A8((PSys*)this->f30, (const RMtx*)((BoxShape*)o)->vf50(), HalfExtents((BoxShape*)o), vel, spin, 0, -1, 0, 0);
         }
     } else if (((CollShape*)o)->type == 'POLY') {
         s32 n = 0;
@@ -3302,7 +3233,7 @@ void RingVol::vf10(u8* o) {
         break;
     case 'GRUP':
         for (int i = 0; i < ((SphereGroup*)o)->count; i++) {
-            CollideSphereRing((SphereShape*)((SphGroupDel*)o)->vols[i], this);
+            CollideSphereRing((SphereShape*)((SphereGroup*)o)->vols[i], this);
         }
         break;
     case 'BOX ':
@@ -3889,7 +3820,7 @@ void StaticCollObject::vf18(u32 v) {
 void StaticCollObject::vf1C(int surface) {
     u8* o = ((u8*&)this->shape);
     if (o) {
-        VE(o)->v40(surface);
+        ((CollShape*)o)->SetSurface(surface);
     }
 }
 
