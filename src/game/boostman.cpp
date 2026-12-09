@@ -53,8 +53,7 @@ struct BoostArea {
     void Build(Bound* b);
     int Index(int x, int y) const { return x * ny + y; }  /* Helper name unproven */
     BoostVtx* Vtx(int x, int y) {
-        int k = x * ny + y;
-        return &verts[k];
+        return &verts[Index(x, y)];
     }
     void Free(void) {
         if (bound) {
