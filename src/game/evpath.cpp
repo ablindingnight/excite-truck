@@ -242,10 +242,10 @@ static inline int EventSlot(u8* e) { return ((EvCupBar*)e)->still ? 5 : gCupBars
 static inline void SelectEvent(int i) {
     gEvPathCupHelp[0] = 0;
     if (i >= 0 && i < gCupBars.count) {
-        u8* e = (u8*)gCupBars.data[i];
+        EvCupBar* e = (EvCupBar*)gCupBars.data[i];
         gSelectedCupBar = (PtrInt)e;
-        if (e && ((EvCupBar*)e)->Cup()) {
-            SafeStrCopy(gEvPathCupHelp, ((EvCupBar*)e)->cup->Text(), 100);
+        if (e && e->Cup()) {
+            SafeStrCopy(gEvPathCupHelp, e->cup->Text(), 100);
         }
     } else {
         gSelectedCupBar = 0;
@@ -776,20 +776,20 @@ static inline void SelectBar(int i, bool select = true) {
             gSelectedEventBar = 0;
         }
     }
-    u8* e;
-    if (i >= 0 && i < gEventBars.Count() && ((EvEventBar*)(e = (u8*)gEventBars.data[i]))->contest) {
+    EvEventBar* e;
+    if (i >= 0 && i < gEventBars.Count() && (e = (EvEventBar*)gEventBars.data[i])->contest) {
         if (e) {
-            SafeStrCopy(sBrowseTitle, ((EvEventBar*)e)->contest->TrackName(), 32);
-            SafeStrCopy(sBrowseDesc, ((EvEventBar*)e)->contest->FriendlyName(), 32);
-            int difficulty = ((EvEventBar*)e)->contest->Difficulty();
-            s32 event = ((EvEventBar*)e)->contest->EventId();
+            SafeStrCopy(sBrowseTitle, e->contest->TrackName(), 32);
+            SafeStrCopy(sBrowseDesc, e->contest->FriendlyName(), 32);
+            int difficulty = e->contest->Difficulty();
+            s32 event = e->contest->EventId();
             RealStatistic best(IdentGetCurrentSlot(), 0x20507, event, difficulty);
             if (best.HasValue()) {
                 FormatTime(sBrowseBest, 20, 3, best.GetValue());
             } else {
                 SafeStrCopy(sBrowseBest, GetLocalizedString("EventPath:NO_BEST_TIME"), 20);
             }
-            gEvPathTrackMapEvent = ((EvEventBar*)e)->contest->EventId();
+            gEvPathTrackMapEvent = e->contest->EventId();
         } else {
             sBrowseDesc[0] = 0;
             sBrowseTitle[0] = 0;
@@ -813,20 +813,20 @@ static inline void ReselectBar(int i) {
     }
     int difficulty;
     s32 event;
-    u8* e;
-    if (i >= 0 && i < gEventBars.Count() && ((EvEventBar*)(e = (u8*)gEventBars.data[i]))->contest) {
+    EvEventBar* e;
+    if (i >= 0 && i < gEventBars.Count() && (e = (EvEventBar*)gEventBars.data[i])->contest) {
         if (e) {
-            SafeStrCopy(sBrowseTitle, ((EvEventBar*)e)->contest->TrackName(), 32);
-            SafeStrCopy(sBrowseDesc, ((EvEventBar*)e)->contest->FriendlyName(), 32);
-            difficulty = ((EvEventBar*)e)->contest->Difficulty();
-            event = ((EvEventBar*)e)->contest->EventId();
+            SafeStrCopy(sBrowseTitle, e->contest->TrackName(), 32);
+            SafeStrCopy(sBrowseDesc, e->contest->FriendlyName(), 32);
+            difficulty = e->contest->Difficulty();
+            event = e->contest->EventId();
             RealStatistic best(IdentGetCurrentSlot(), 0x20507, event, difficulty);
             if (best.HasValue()) {
                 FormatTime(sBrowseBest, 20, 3, best.GetValue());
             } else {
                 SafeStrCopy(sBrowseBest, GetLocalizedString("EventPath:NO_BEST_TIME"), 20);
             }
-            gEvPathTrackMapEvent = ((EvEventBar*)e)->contest->EventId();
+            gEvPathTrackMapEvent = e->contest->EventId();
         } else {
             sBrowseDesc[0] = 0;
             sBrowseTitle[0] = 0;
