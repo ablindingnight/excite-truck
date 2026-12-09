@@ -554,7 +554,7 @@ void StepPSysWithForce(PSys* s, const RVec3& org, const RVec3& up, const RVec3& 
 // particles (center) and their accumulated push (push).
 // The body of PushPSysFromBox (inline, name unproven): its vectors are declared where they are constructed; as an
 // inline body their stack slots ascend in construction order (sum, force, was, p, q, prev, v, d), as in retail.
-static inline void BoxPush(PSys* s, const RMtx* m, const RVec3& half, const RVec3& vel, const RVec3& spin, int first, int last,
+static inline void BoxPush(PSys* s, const RMtx* m, const RVec3& half, const RVec3& vel, int first, int last,
                  RVec3* center, RVec3* push) {
     if (last < 0) {
         last = s->nPart;
@@ -617,7 +617,7 @@ static inline void BoxPush(PSys* s, const RMtx* m, const RVec3& half, const RVec
 
 void PushPSysFromBox(PSys* s, const RMtx* m, const RVec3& half, const RVec3& vel, const RVec3& spin, int first, int last,
                  RVec3* center, RVec3* push) {
-    BoxPush(s, m, half, vel, spin, first, last, center, push);
+    BoxPush(s, m, half, vel, first, last, center, push);
 }
 
 void AddScaledVec3(RVec3* out, const RVec3* a, const RVec3* d, f32 k) {
