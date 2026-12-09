@@ -983,8 +983,7 @@ extern "C" void PlayUISound(int s);
 
 
 // Moves the shown level by d within [1, unlocked]; a bump sound when it can't move.
-static inline void StepLevel(u8* p, int d) {
-    TrophyController* tc = (TrophyController*)p;
+static inline void StepLevel(TrophyController* tc, int d) {
     int old = tc->shownLevel;
     tc->shownLevel = old + d;
     tc->shownLevel = MinI(MaxI(tc->shownLevel, 1), tc->level);
@@ -1000,10 +999,10 @@ static inline void StepLevel(u8* p, int d) {
 inline int TrophyController::Key(int key) {
     switch (key) {
     case 0x128:
-        StepLevel((u8*)this, -1);
+        StepLevel(this, -1);
         return 1;
     case 0x126:
-        StepLevel((u8*)this, 1);
+        StepLevel(this, 1);
         return 1;
     }
     return 0;
