@@ -1290,9 +1290,7 @@ void Paint::Draw(void) {
                 f32 age = invLife * (now - m->born);
                 int a;
                 u32 color;
-                a = 255.0f * (m->alpha * alphaCurve.At(age));
-                a = a > 0 ? a : 0;
-                a = a < 255 ? a : 255;
+                a = ClampByte(255.0f * (m->alpha * alphaCurve.At(age)));
                 color = (a << 24) | 0xFFFFFF;
                 DrawBillboardQuad(color, 0, sizeCurve.At(age), m->pos.x, m->pos.y, m->pos.z);
             }
