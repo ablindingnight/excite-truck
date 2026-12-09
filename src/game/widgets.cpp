@@ -2278,9 +2278,8 @@ TextBox::~TextBox(void) {if(owned)DeleteUIContext(asset);ReleaseGTextFont(font);
 void InitTextBoxRotation(TextBox* self,float x,float y,float z){self->owned=1;self->asset=CreateIdentityUIContext();Vec rotation={DegToRad(x),DegToRad(y),DegToRad(z)};RotationMatrix matrix;RotationMatrix* target=&self->asset->xf.basis;Mat3FromEuler(&matrix,*(const RotationVec*)&rotation);Mat3Mul(target,&matrix,target);}
 extern "C" void DrawTextJustified(const char*,GTextFont*,unsigned int,int,float,float,float,float,float,float);
 static inline const char* NextResourceTextGlyphNew(const char* p){const unsigned char* u=(const unsigned char*)p;if((*u&0xf0)==0xe0)return p+3;if((*u&0xe0)==0xc0)return p+2;return p+1;}
-// NonMatching: text origin uses F24 instead of the original F25 (four instruction words).
 /* Helper name unproven */
-struct ResourceOrigin{double y;};
+struct ResourceOrigin{float y;};
 void TextBox::Slot28(void) {
 
 
@@ -2292,7 +2291,7 @@ void TextBox::Slot28(void) {
   do{const char* next=NextResourceTextGlyphNew(text);int n=next-text;for(int i=0;i<n;i++)*destination++=*text++;}while(scale*CalculateTextWidth(font,firstPass,(1.0f))<width&&*text&&*text!='\n');
   const char* end=text;if(*text){while(*text!=' '&&*text!='\n'&&text>begin)--text;}if(text<=begin)text=end;if(*text==' '||*text=='\n')++text;
  }
- origin.y=(float)origin.y+(0.5f)*(float)(bottom-this->top);int lineHeight=GetGTextFontHeight(font);float fontHeight=(float)lineHeight;float scaledLineCount=((0.5f)*(float)(lines-1))*scale;origin.y=(float)origin.y-scaledLineCount*fontHeight;
+ origin.y=origin.y+(0.5f)*(float)(bottom-this->top);int lineHeight=GetGTextFontHeight(font);float fontHeight=(float)lineHeight;float scaledLineCount=((0.5f)*(float)(lines-1))*scale;origin.y=origin.y-scaledLineCount*fontHeight;
  }
  int line=0;text=(const char*)context;
  while(*text){const char* begin=text;memset(output,0,512);int size=0;
@@ -2301,7 +2300,7 @@ void TextBox::Slot28(void) {
   }
   const char* end=text;int originalSize=size;if(*text){while(*text!=' '&&text!=begin&&*text!='\n'){--text;--size;}}if(text==begin){text=end;size=originalSize;}output[size]=0;if(*text==' '||*text=='\n')++text;
   for(int i=0;i<size;i++){if(output[i]=='^')output[i]=' ';}
-  int screenHeight=gLayoutHeight;float projectedX=(float)gLayoutWidth/(-2.0f);float x=projectedX+left;int h=GetGTextFontHeight(font);float metric=scale*(float)h;float y=(float)line++*metric;y=(float)origin.y+y;y=(((float)screenHeight/2.0f))-y;
+  int screenHeight=gLayoutHeight;float projectedX=(float)gLayoutWidth/(-2.0f);float x=projectedX+left;int h=GetGTextFontHeight(font);float metric=scale*(float)h;float y=(float)line++*metric;y=origin.y+y;y=(((float)screenHeight/2.0f))-y;
   if(!localized&&y<((float)screenHeight/2.0f)-(height+(float)this->top)){DrawColoredText(this->text,font,x+width,y,style,10,scale-(0.1f),(0.0f),(1.0f));goto finish;}
   int flags=this->flags;if(flags&4)x+=(width/2.0f);
   if(flags&2)DrawTextJustified(output,font,style,9,x,y,scale,width,(0.0f),(1.0f));
