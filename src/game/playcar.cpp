@@ -4,7 +4,6 @@
 // against field offsets at first; the large routines are still stubs. Names are guesses apart from the
 // strings.
 #include "game/common.h"
-#include "game/axisrow.h"
 #include "game/buildquery.h"
 #include "game/proxer.h"
 #include "game/raceopts.h"
@@ -1212,7 +1211,7 @@ void PlayerDriver::vf48(void) {
     f32 c;
     RVec3 at2;
     f32 grip;
-    f32 spin[9];
+    MatRows spin;
     f32 side;
     f32 st;
     f32 air;
@@ -1461,34 +1460,32 @@ void PlayerDriver::vf48(void) {
             sn = sin(mag);
             cs = cos(mag);
             /* The axis-angle rows in rigid's exact form (0fccfbd8b): squares named, t*ax and t*ay written in each
-               entry, the y and z diagonals computed into named locals ahead of their rows. The rows still go
-               through AxisRow: binding spin's elements by reference is what makes spin a referenced object, so
-               SpinXform's matrix reads become parameter objects (loaded before the vector reads, as in retail). */
+               entry, the y and z diagonals computed into named locals ahead of their rows. */
             xx = ax * ax;
             yy = ay * ay;
             zz = az * az;
             t = 1.0f - cs;
-            AxisRow(spin[0], spin[1], spin[2], cs + t * xx, ay * (t * ax) + sn * az, az * (t * ax) - sn * ay);
+            spin.x.Set(cs + t * xx, ay * (t * ax) + sn * az, az * (t * ax) - sn * ay);
             yDiag = cs + t * yy;
-            AxisRow(spin[3], spin[4], spin[5], ay * (t * ax) - sn * az, yDiag, az * (t * ay) + sn * ax);
+            spin.y.Set(ay * (t * ax) - sn * az, yDiag, az * (t * ay) + sn * ax);
             zDiag = cs + t * zz;
-            AxisRow(spin[6], spin[7], spin[8], az * (t * ax) + sn * ay, az * (t * ay) - sn * ax, zDiag);
+            spin.z.Set(az * (t * ax) + sn * ay, az * (t * ay) - sn * ax, zDiag);
         } else {
-            spin[0] = 1.0f;
-            spin[1] = 0.0f;
-            spin[2] = 0.0f;
-            spin[3] = 0.0f;
-            spin[4] = 1.0f;
-            spin[5] = 0.0f;
-            spin[6] = 0.0f;
-            spin[7] = 0.0f;
-            spin[8] = 1.0f;
+            spin.x.x = 1.0f;
+            spin.x.y = 0.0f;
+            spin.x.z = 0.0f;
+            spin.y.x = 0.0f;
+            spin.y.y = 1.0f;
+            spin.y.z = 0.0f;
+            spin.z.x = 0.0f;
+            spin.z.y = 0.0f;
+            spin.z.z = 1.0f;
         }
         f32 sl;
         f32 ref;
         v = &body->mtx.rot.x.x;
         CarBody* c6;
-        SpinXform(&u.x, v, spin);
+        SpinXform(&u.x, v, &spin.x.x);
         f32 sr2 = c5->wheels[1].comp;
         f32 sl2 = c5->wheels[0].comp;
         slip = MaxF(0.0f, 1.0f - 0.5f * (sl2 + sr2));
