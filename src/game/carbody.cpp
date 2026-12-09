@@ -1541,10 +1541,7 @@ void PreStepCarBody(CarBody* p) {
                     p->f259D = 0;
                     f32 b2;
                     f32 boost = landingTune.v[0];
-                    b2 = p->airTime * fn_80181A94();
-                    // PROVISIONAL: named landing-gain value ownership is unproven.
-                    f32 landingGain = p->f2CC * GetLandingBoostTime();
-                    b2 = landingGain + b2;
+                    b2 = p->f2CC * GetLandingBoostTime() + p->airTime * fn_80181A94();
                     boost = MinF(b2, boost);
                     p->boostTime = p->setupA.f74 * boost;
                     AwardBetaCar(p->index, 1, sink);
