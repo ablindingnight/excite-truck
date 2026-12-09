@@ -27,9 +27,9 @@ steers code generation, statements in an unnatural order, or an optimisation `#p
 function. Ordinary code that the original could have had (an unused function, a real helper, a project-wide
 compiler setting) is not a trick.
 
-**750** such sites have been found so far: 656 in the first audits and 94 more since. As of 2026-12-09, **456 are
-fixed, 292 are open** and 2 wait on a decision: 141 helpers, 34 scalars passed by const reference, 33 types,
-24 single-function pragmas, 18 byte loops, 16 string or number orderings and 26 others. Seven more are approved for
+**745** such sites have been found so far: 653 in the first audits and 92 more since. As of 2026-12-09, **496 are
+fixed, 247 are open** and 2 wait on a decision: 131 helpers, 32 types, 21 single-function pragmas,
+15 string or number orderings, 13 scalars passed by const reference, 13 byte loops and 22 others. Seven more are approved for
 now but still artificial. There are likely a few more not yet listed. These numbers were
 corrected after an outside audit: our first count said 179 open, because the tool took a trick as fixed when its
 line changed, even if the trick was still there. The audit list is not published yet.
