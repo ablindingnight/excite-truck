@@ -213,10 +213,10 @@ void ComputeJointWorldMatrix(ValMatrix* out, const Joint* j, const ValMatrix* ro
     }
     ValMatrix b;
     TransformPointByMtx(&b.origin, &j->base.origin, &m);
-    Mat3Mul((Mat3*)&b, (const Mat3*)&j->base, (const Mat3*)&m);
+    Mat3Mul(&b.basis, &j->base.basis, &m.basis);
     ValMatrix d;
     TransformPointByMtx(&d.origin, &j->local.origin, &b);
-    Mat3Mul((Mat3*)&d, (const Mat3*)&j->local, (const Mat3*)&b);
+    Mat3Mul(&d.basis, &j->local.basis, &b.basis);
     *out = d;
 }
 

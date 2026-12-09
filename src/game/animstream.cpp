@@ -360,7 +360,7 @@ void DrawAnimInst(AnimInst* a, const ValMatrix* m) {
     ValMatrix out;
     s32 r = ComputeBoneTransforms(a->skel, a->pose, a->numBones, &mat);
     TransformPointByMtx(&out.origin, &mat.origin, m);
-    Mat3Mul((Mat3*)&out, (const Mat3*)&mat, (const Mat3*)m);
+    Mat3Mul(&out.basis, &mat.basis, &m->basis);
     DrawModelMasked(a->model, &out, r, -1);
 }
 

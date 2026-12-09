@@ -196,7 +196,7 @@ void DrawXraySuspensionSide(XraySide* s, const ValMatrix* root, const ValMatrix*
     hub = w;
     if (s->side > 0.0f) {
         Mat3FromEuler(&r, RVec3(0.0f, 3.1415927f, 0.0f));
-        Mat3Mul((Mat3*)&hub, &r, (Mat3*)&hub);
+        Mat3Mul(&hub.basis, &r, &hub.basis);
     }
     DrawWholeModel(s->hub, &hub);
     f32 quarter = DegToRad(45.0f);

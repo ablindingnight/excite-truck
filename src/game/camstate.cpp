@@ -513,7 +513,7 @@ void CalculateCameraPoseFromCarFrame(CamRec* cr) {
     g.pos.Set(c.off.x, c.off.y, c.off.z);
     SetRotVec(&g.rot, RVec3(DegToRad(c.rot.x), DegToRad(c.rot.y), DegToRad(c.rot.z)));
     TransformPointByMtx((u8*)&cr->pose.origin, &g.pos, (u8*)&f);
-    Mat3Mul(&cr->pose.basis, &g.rot, (Mat3*)&f);
+    Mat3Mul(&cr->pose.basis, &g.rot, &f.basis);
     f32 fovv = c.fov;
     cr->fov = 0.017453292f * fovv;
 }
