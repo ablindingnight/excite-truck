@@ -34,7 +34,6 @@
 
 // o = c + d * k
 // Helpers unproven (names and existence): one constant load for three products, variable-first operands.
-static inline f32 SphAdd(f32 a, f32 b) { return a + b; }
 static inline void SphScale(f32* o, const f32* v, f32 k) { o[0] = v[0] * k; o[1] = v[1] * k; o[2] = v[2] * k; }
 static inline void SphAddScaled(f32* o, const f32* a, const f32* d, f32 k) { o[0] = a[0] + d[0] * k; o[1] = a[1] + d[1] * k; o[2] = a[2] + d[2] * k; }
 // A float field read through a pointer (a getter in the original; found by the permuter).
@@ -2267,7 +2266,7 @@ void BoxSphereShape::CollideGround(void) {
     at.x = this->f34.x;
     at.y = this->f34.y;
     at.z = this->f34.z;
-    if (ProjectPointToGround((u8*)rb->hint, &at.x, &pos, &nrm, &surf, SphAdd(1.5f, this->radius))) {
+    if (ProjectPointToGround((u8*)rb->hint, &at.x, &pos, &nrm, &surf, RadiusOf(this) + 1.5f)) {
         if (surf == 7) {
             if (!this->b4C) {
                 rb->VelAt(&v, &pos);
