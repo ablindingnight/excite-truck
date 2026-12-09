@@ -3,6 +3,7 @@
 // (offset, alpha, scale over time) and named "special" one-shot animations, and applies them to the UI
 // objects by anim_index as the screen transitions in or out. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/strcopy.h"
 #include "game/mathutil.h"
@@ -238,7 +239,6 @@ inline UiSpecialList::UiSpecialList(ValueTable* t) {
     }
 }
 
-ModuleTag lbl_8055F0A8;
 
 MenuItem lbl_80498650;
 char gUiAnimFileName[100];  // anim file for the next push

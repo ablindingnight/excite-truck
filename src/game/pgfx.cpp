@@ -1,6 +1,7 @@
 // Primitive-graphics event handler (0x801B64B4-0x801B664C): replays queued debug-draw events (lines, boxes,
 // text at a projected point, ...) and returns each event's size. Names are guesses apart from the message.
 #include "game/common.h"
+#include "game/moduletag.h"
 
 extern "C" u32 strlen(const char* s);
 
@@ -24,7 +25,6 @@ struct PGfxEvent {
     f32 f34;  // offset 0x34
 };
 
-ModuleTag lbl_8055E718;
 u32 lbl_8055E720 = ARGB(0xFF, 0xFF, 0, 0);
 
 extern "C" {

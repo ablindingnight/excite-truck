@@ -4,6 +4,7 @@
 // water, fuel, volt needles and the speedo slider). Car 0 draws every car each pass, the player's own
 // car last. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/xraysusp.h"
 #include "game/cardrawwheel.h"
 #include "game/modelinfo.h"
@@ -169,7 +170,6 @@ extern u8 lbl_8055E614;
 CarModel* gCarModels[8];
 CarTint gCarLighting;
 
-ModuleTag lbl_8055EBA8;
 extern const u32 lbl_8055EBB0 = ARGB(0xFF, 0xFF, 0, 0);
 extern const f32 lbl_8055EBB4 = DegToRad(45.0f);
 extern const u32 lbl_8055EBB8 = ARGB(0x7F, 0, 0, 0);

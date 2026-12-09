@@ -1,5 +1,6 @@
 // Track B1 partial draft. Offsets are observed fields, not asserted class names.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/gart.h"
 #include "game/menu.h"
 #include "game/menustate.h"
@@ -82,7 +83,6 @@ void FadeInCredits(void);
 void FadeOutCredits(void);
 
 // The actual startup stores identify a 20-byte sentinel, rather than 24.
-static ModuleTag creditsModuleTag;
 static const u32 creditsStatic7F = ARGB(0x7F, 0, 0, 0);
 MenuItem creditsStatic123;
 CreditStateListFields gCreditStates;

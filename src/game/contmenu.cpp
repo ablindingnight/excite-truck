@@ -2,6 +2,7 @@
 // for each of two controllers, saved to the "force_feedback" / "controller_speaker" options, and a
 // "decide" button. The items are menu states. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/menustate.h"
 
@@ -71,7 +72,6 @@ int CountActiveControllers(void);
 void GamePanic(const char* fmt, ...);
 }
 
-ModuleTag lbl_8055F428;
 static MenuItem lbl_80498F40;
 u32 lbl_8055F430 = ARGB(0x7F, 0, 0, 0);
 int gControllerRow;      // the selected row

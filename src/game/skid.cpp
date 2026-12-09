@@ -2,6 +2,7 @@
 // tables, a strip of quad points per wheel and type, appended while a wheel slides and
 // compacted as the marks fade. Names are guesses apart from the value keys and tags.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "macros.h"
 #include <revolution/MTX.h>
 #include "game/tscale.h"
@@ -117,7 +118,6 @@ void* operator new[](size_t size, const char* name);
 
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
-ModuleTag lbl_8055F708;
 extern const f32 lbl_8055F710 = log2(2.2222223f);
 u8 gSkidMarksReady;
 SkidPt* gSkidPointPool;     // point pool

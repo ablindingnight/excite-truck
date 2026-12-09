@@ -1,6 +1,7 @@
 // Sky (0x802C0D70-0x802C110C): the sky model and the sun direction, taken from the track's "sun"
 // object and clamped to a minimum elevation. Names are guesses apart from the messages and keys.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include <revolution/MTX/vec.h>
 #include "game/mathutil.h"
 #include "game/tscale.h"
@@ -58,7 +59,6 @@ struct SkyMtx {
     ValVec3 origin;
 };
 
-ModuleTag lbl_8055FB08;
 extern const f32 kMinSunElevation = DegToRad(45.0f);  // minimum sun elevation
 s32 gCurrentSkyModel;                    // current sky instance
 s32 gLoadedSkyModel;                    // loaded sky instance

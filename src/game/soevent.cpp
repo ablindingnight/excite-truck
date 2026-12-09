@@ -4,6 +4,7 @@
 // mutable physics objects ("chunk%d", see mutphob) thrown off the object. Names are guesses apart
 // from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/carbody.h"
 #include "game/phobconfig.h"
 #include <revolution/MTX/vec.h>
@@ -193,7 +194,6 @@ struct SoEvent {
     SoSpawn spawn;     // offset 0x30
 };
 
-ModuleTag lbl_8055E928;
 s32 gSoEventCount;  // event count
 HeldEffect gHeldEffects[8];
 SoEvent gSoEvents[32];

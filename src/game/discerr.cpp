@@ -2,6 +2,7 @@
 // power buttons from the retrace callback, and shows the disc error screens until the problem is
 // gone. Names are guesses apart from the messages.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include <revolution/GX/GXTypes.h>
 #include <revolution/GX/GXFifo.h>
 #include <revolution/DVD/dvd.h>
@@ -39,7 +40,6 @@ static const char* lbl_8034C80C[] = {
     "The Game Disc could not be read.  Please\nread the Wii Operations Manual\nfor more information.",
 };
 
-ModuleTag lbl_8055FE30;
 u8 gResetRequested;   // reset pending
 volatile u8 gGxFrameInProgress;
 int gDiscState;  // disc state

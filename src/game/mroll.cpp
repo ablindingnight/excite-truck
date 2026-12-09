@@ -3,6 +3,7 @@
 // and the list selection state. Written against raw field offsets; the large routines are still
 // stubs. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/gart.h"
 #include "game/gamedb.h"
 
@@ -54,7 +55,6 @@ struct JoinSlot {
 extern JoinSlot gJoinSlots[2];
 extern s32 gColorPickCount;
 
-ModuleTag lbl_8055F1E8;
 MenuItem lbl_80498810;
 JoinSlot gJoinSlots[2];
 u32 lbl_8055F1F0 = ARGB(0x7F, 0, 0, 0);

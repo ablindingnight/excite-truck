@@ -3,6 +3,7 @@
 // to the current lap of the viewed car, with a short hold after each lap change. Names are guesses apart
 // from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/rvec.h"
 #include "game/raceprog.h"
 #include "game/raceopts.h"
@@ -57,7 +58,6 @@ extern "C" {
 CarLap* GetCarInfo(int car);
 }
 
-ModuleTag lbl_8055F8E0;
 u32 lbl_8055F8E8 = ARGB(0xFF, 0xFF, 0, 0);
 u32 lbl_8055F8EC = ARGB(0xFF, 0xFF, 0, 0);
 u8 gLapBannerOn;

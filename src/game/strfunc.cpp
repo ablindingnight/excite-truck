@@ -1,6 +1,7 @@
 // String helpers (0x801345D8-0x8013471C, "strfunc:" in its message): a bounded sprintf that warns on
 // overflow, and a bounded copy that turns spaces into underscores. Names are guesses.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include <stdarg.h>
 
 extern "C" {
@@ -8,7 +9,6 @@ int vsprintf(char* s, const char* fmt, va_list args);
 void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 }
 
-ModuleTag lbl_8055E090;
 
 extern "C" {
 

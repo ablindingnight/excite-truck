@@ -4,6 +4,7 @@
 // a driver projects the obstacles ahead into 64 lateral bins and picks the nearest free gap. Names are
 // guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/units.h"
 #include "game/solgroup.h"
 #include "game/idealline.h"
@@ -124,7 +125,6 @@ struct Obst {
     f32 rad;   // offset 0xC
 };
 
-ModuleTag lbl_8055E290;
 u32 lbl_8055E298 = ARGB(0xFF, 0xFF, 0, 0);
 DynArray<Obst>* gAiObstacles;   // all obstacles, by segment
 DynArray<Obst*>* gAiObstacleIndex;  // per segment: the first obstacle at or after it

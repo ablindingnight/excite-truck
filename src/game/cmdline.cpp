@@ -4,6 +4,7 @@
 #include <string.h>
 #include <ctype.h>
 #include "game/common.h"
+#include "game/moduletag.h"
 
 typedef void (*OptionHandler)(const char* arg);
 
@@ -25,7 +26,6 @@ void fn_802BC328(const char* arg);
 void SetLanguageFromString(const char* arg);
 }
 
-ModuleTag lbl_8055D598;
 u32 gCommandLineFlags;
 
 Option gCommandLineOptions[] = {

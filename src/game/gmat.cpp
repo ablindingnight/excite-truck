@@ -4,6 +4,7 @@
 // triangle batches into 65 lists keyed by layer mask; drawing walks the layers and their lists, then draws
 // the world map tint and the ocean quad. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/plainvec.h"
 
 extern "C" {
@@ -255,7 +256,6 @@ struct GMat {
 };
 
 
-ModuleTag lbl_8055F990;
 s32 gGmatTriangleCount;  // gmat triangles
 s32 gWorldMapTriangleCount;  // world map triangles
 GAllocator* gGmatAllocator;

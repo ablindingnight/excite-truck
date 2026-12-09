@@ -4,6 +4,7 @@
 // garage.val layout, fading out a few seconds after the last input. Names are guesses apart from the
 // strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/carbody.h"
 #include "game/ilayout.h"
@@ -72,7 +73,6 @@ extern RaceCarRec* gCarBodies[8];
 void RegisterTweakVariable(const char* name, f32* value, const char* unit, f32 min, f32 max, f32 step);
 }
 
-ModuleTag lbl_8055E9B0;
 MenuItem lbl_80486F18;
 u32 lbl_8055E9B8 = ARGB(0x7F, 0, 0, 0);
 s32 gGarageTweakSelection;      // selected row (-1: restore defaults)

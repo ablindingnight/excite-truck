@@ -4,6 +4,7 @@
 // line/arrow textures in a per-player colour (yellow while boosting). Names are guesses apart from
 // the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/spot.h"
 #include "game/v2.h"
 #include "game/arrayref.h"
@@ -210,7 +211,6 @@ inline void BoostVtx::Emit(u32 c, int idx) {
     Vertex(color, idx, pos, u, v);
 }
 
-ModuleTag lbl_8055EA08;
 BoostMan* gBoostManager;
 
 inline f32 Dist(const V2* a, const V2* b);

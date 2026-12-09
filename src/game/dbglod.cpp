@@ -1,6 +1,7 @@
 // Debug LOD page (0x801E45CC-0x801E4A2C): a debug-menu page showing the LOD factor, the selected car
 // and wheel, the wireframe and cache flags, with key handlers for them. Names are guesses.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/blendpair.h"
 
 extern "C" {
@@ -38,7 +39,6 @@ const char* gLodCarName = "";
 const char* gLodWheelName = "";
 bool lbl_8055AEDC = true;
 
-ModuleTag lbl_8055EA70;
 extern const u32 lbl_8055EA78 = ARGB(0xFF, 0xFF, 0, 0);
 static const u16 lbl_8055EA7C = BlendPair(GX_BL_ONE, GX_BL_ZERO);
 static const u16 lbl_8055EA7E = BlendPair(GX_BL_SRCALPHA, GX_BL_INVSRCALPHA);

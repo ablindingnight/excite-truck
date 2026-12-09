@@ -2,6 +2,7 @@
 // the ground with spring/friction impulses, allocated from a pooled free store. Names are
 // guesses apart from the messages.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/rvec.h"
 #include "game/corner.h"
 #include "game/collvol.h"
@@ -75,7 +76,6 @@ struct CornerPool {
 
 void* operator new(size_t size, const char* name);
 
-ModuleTag lbl_8055E5F8;
 u32 lbl_8055E600 = ARGB(0xFF, 0xFF, 0, 0);
 CornerPool* gCornerAllocator;
 

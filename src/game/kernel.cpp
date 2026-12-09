@@ -3,6 +3,7 @@
 // draws a planar YUV(A) video frame through indirect texturing (two colour-ramp lookup textures turn the
 // chroma planes into RGB). Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include <revolution/GX/GXTypes.h>
 #include <revolution/GX/GXVert.h>
 #include <revolution/GX/GXAttr.h>
@@ -144,7 +145,6 @@ extern const f32 gVideoIndTexMtx[2][3];
 extern const f32 gVideoIdentityTexMtx[2][4];
 }
 
-ModuleTag lbl_8055FEF0;
 s64 gStartTime;  // clock start
 s32 gResetCallbackCount;  // reset callbacks
 static f32 gVideoLumaTexMtx[2][4];

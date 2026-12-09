@@ -3,6 +3,7 @@
 // one player) and their state machine against the device sound, plus defaults of the Mixer and Sound
 // interfaces. Names are guesses apart from the class names, pool and messages.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/soundmgr.h"
 #include "game/mixer.h"
 #include "game/sound.h"
@@ -44,7 +45,6 @@ public:
     bool heard;  // offset 0x6E
 };
 
-ModuleTag lbl_8055ED78;
 SoundManager* gSoundManagerPtr;  // sound manager
 u8 gNoSoundDevices;
 s32 gSoundPlayerCount;            // players

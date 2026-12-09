@@ -2,6 +2,7 @@
 // read from a .val table. Names are guesses.
 #include <string.h>
 #include "game/common.h"
+#include "game/moduletag.h"
 
 extern "C" int strcasecmp(const char* a, const char* b);
 
@@ -12,7 +13,6 @@ const char* const gGradeIcons[NUM_GRADES] = {"\\GRADE_S", "A", "B", "C", "D"};
 
 #include "game/grades.h"
 
-ModuleTag lbl_8055D5E0;
 
 const char* GetGradeDisplayName(int grade) {
     return gGradeIcons[grade];

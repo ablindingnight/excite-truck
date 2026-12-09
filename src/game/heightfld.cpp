@@ -4,6 +4,7 @@
 // procedural fake heightfield used when there is no track, and deformation records that track how the
 // layer weights move a point. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include <revolution/MTX/vec.h>
 #include "game/byteswap.h"
 #include "game/mathutil.h"
@@ -100,7 +101,6 @@ u16 gHeightTileMap[96][96];      // tile index (0xFFFF: none)
 FakeField gFakeHeightfield;
 Deform gHeightDeforms[0x2000];
 
-ModuleTag lbl_8055E988;
 GroundHeader* gTrackGround;
 void (*gReleaseHeightHeader)(void*);   // releases the header
 s32 lbl_8055E998;

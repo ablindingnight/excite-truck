@@ -2,6 +2,7 @@
 // speed_factor, compare_car_pct), blends it by AI strength, and every eighth frame measures the gap
 // between the leader and the compared car to scale the AI's speed. Names are guesses apart from the keys.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/deity.h"
 #include "game/raceopts.h"
 #include "game/mathutil.h"
@@ -37,7 +38,6 @@ struct CatchupState {
 
 static inline f32 Round(f32 f) { return f < 0.0f ? f - 0.5f : 0.5f + f; }
 
-ModuleTag lbl_8055E168;
 s32 gCatchupPlaceFromLast;
 s32 gCatchupFrameCounter;  // frame counter
 CatchupState gCatchupState;

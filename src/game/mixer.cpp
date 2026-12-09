@@ -2,6 +2,7 @@
 // the volume handles that scale it, plus the null mixer and its null sounds used when there is no
 // sound device. Names are guesses apart from the keys and messages.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/mixer.h"
 #include "game/locstring.h"
 #include "macros.h"
@@ -93,7 +94,6 @@ public:
     s32 state;  // offset 0x8
 };
 
-ModuleTag lbl_8055EDA0;
 extern LocString gNoSoundName;
 
 // The mixer used when there is no sound device.

@@ -2,6 +2,7 @@
 // unlockable cars and tracks, three at a time, each with its points and a lock icon. Names are
 // guesses apart from the layout and element names and the messages.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/menustate.h"
 #include "game/gamedb.h"
 #include "game/menu.h"
@@ -121,7 +122,6 @@ public:
 
 }  // namespace
 
-ModuleTag lbl_8055F228;
 static MenuItem lbl_80498878;
 u32 lbl_8055F230 = ARGB(0x7F, 0, 0, 0);
 

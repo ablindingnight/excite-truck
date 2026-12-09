@@ -2,6 +2,7 @@
 // menu on request (stopping rumble), runs and draws it each frame, acts on its result (return to menu or
 // reset) and blocks the game loop while it is up. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include <revolution/GX/GXAttr.h>
 #include <revolution/GX/GXLight.h>
 #include <revolution/GX/GXPixel.h>
@@ -88,7 +89,6 @@ struct RenderMode {
     u16 efbHeight;   // offset 0x6
 };
 
-ModuleTag lbl_805600D8;
 static u8* gHomeMenuSoundHeap;    // sound heap
 static void* gHomeMenuSoundArchive;  // sound archive
 static u8 gHomeMenuShowing;     // menu showing

@@ -2,6 +2,7 @@
 // neutral, a timer and a flag block, looked up by vehicle id. Names are guesses apart from the
 // allocation tag and message.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/carstate.h"
 #include "macros.h"
 #include "game/mathutil.h"
@@ -21,7 +22,6 @@ struct CarStateBlock {
 
 #define ROUND(x) ((x) < 0.0f ? (x) - 0.5f : (x) + 0.5f)
 
-ModuleTag lbl_8055F610;
 CarStateBlock* gCarStateBlocks;
 s32 gCarStateBlockCount;
 

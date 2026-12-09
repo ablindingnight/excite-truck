@@ -4,6 +4,7 @@
 // RLE-encoded "STMP" stamps drawn through a 256-entry palette. Colours are passed as a pair of 16-bit
 // values (565 in the high half, 555 in the low half). Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/blendpair.h"
 #include "game/gxcanvas.h"
 #include "game/byteswap.h"
@@ -54,7 +55,6 @@ static inline int gxBpp(s8 fmt) { return fmt == 5 ? 4 : 2; }
 static inline u16 gxPack555(int r, int g, int b) { return ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3); }
 static inline u16 gxPack565(int r, int g, int b) { return ((r & 0xF8) << 8) | ((g & 0xFC) << 3) | ((b & 0xF8) >> 3); }
 static inline u32 gxColor(u32 r, u32 g, u32 b) { return (gxPack565(r, g, b) << 16) | gxPack555(r, g, b); }
-ModuleTag lbl_8055FBB0;
 static const u16 lbl_8055FBB8 = BlendPair(GX_BL_ONE, GX_BL_ZERO);
 static const u16 lbl_8055FBBA = BlendPair(GX_BL_SRCALPHA, GX_BL_INVSRCALPHA);
 static const u16 lbl_8055FBBC = BlendPair(GX_BL_SRCALPHA, GX_BL_ONE);

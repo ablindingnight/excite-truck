@@ -1,6 +1,7 @@
 // Small 2D vector helpers and stubs (0x80160B14-0x80160CE4), next to a 20-entry pointer list that nothing
 // here uses any more. Names are guesses.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/gamemode.h"
 #include "game/v2.h"
 #include "game/arrayref.h"
@@ -10,7 +11,6 @@ double sqrt(double x);
 void MemFreeType1(void* p);  // MemFree
 }
 
-ModuleTag lbl_8055E2C0;
 u32 lbl_8055E2C8 = ARGB(0xFF, 0xFF, 0, 0);
 struct PtrList : ArrayRef<void*> {
     PtrList(void) : ArrayRef<void*>(storage, 20) {}

@@ -2,6 +2,7 @@
 // cells), with a separate list for large objects, built from a fixed node pool. Names are guesses
 // apart from the messages and allocation tags.
 #include "game/common.h"
+#include "game/moduletag.h"
 
 extern "C" void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 
@@ -25,7 +26,6 @@ static inline int CellIndex(f32 v) {
 
 s32 gPhobNodePoolSize = 512;  // node count
 
-ModuleTag lbl_8055E6F8;
 u32 lbl_8055E700 = ARGB(0xFF, 0xFF, 0, 0);
 u32 lbl_8055E704 = ARGB(0xFF, 0xFF, 0, 0);
 PhobNode* gPhobNodePool;  // node pool

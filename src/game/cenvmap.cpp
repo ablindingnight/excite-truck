@@ -3,6 +3,7 @@
 // "cenvmap.tex"/"shwenv.tex" texture, and, in mode 2, the surrounding terrain silhouette and objects
 // projected onto the same hemisphere map. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/blendpair.h"
 #include <revolution/MTX/vec.h>
 #include "game/mathutil.h"
@@ -80,7 +81,6 @@ void LoadEnvironmentMapTexture(void* tex);
 void BlendTextures(void* dst, void* a, void* b, f32 t);
 }
 
-ModuleTag lbl_8055ECE8;
 static const u16 lbl_8055ECF0 = BlendPair(GX_BL_ONE, GX_BL_ZERO);
 static const u16 lbl_8055ECF2 = BlendPair(GX_BL_SRCALPHA, GX_BL_INVSRCALPHA);
 static const u16 lbl_8055ECF4 = BlendPair(GX_BL_SRCALPHA, GX_BL_ONE);

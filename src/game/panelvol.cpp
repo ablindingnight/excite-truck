@@ -3,6 +3,7 @@
 // simulation (CreatePSysObj handle) and is re-fitted to the simulated corners every update. A body
 // is reused when free, else the oldest one is taken. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/lerpmtx.h"
 #include "game/units.h"
 #include <revolution/MTX/vec.h>
@@ -90,7 +91,6 @@ struct Vec3C {
     RVec3 v;
 };
 
-ModuleTag lbl_8055E7B0;
 u32 lbl_8055E7B8 = ARGB(0xFF, 0xFF, 0, 0);
 s32 gPanelVolCount;  // bodies in the pool
 PanelVol* gPanelVols[16];

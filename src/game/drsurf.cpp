@@ -5,6 +5,7 @@
 // surfaces and builds and caches the per-format vertex descriptor display lists. Names are guesses apart
 // from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/surf.h"
 #include "game/texstate.h"
 #include <revolution/GX/GXAttr.h>
@@ -172,7 +173,6 @@ static DeformQueue gBoneDeltaQueue;     // bone delta
 static DeformQueue gYMorphQueue;     // y-morph
 static DeformQueue gBoneDeltaYMorphQueue;     // bone delta + y-morph
 
-ModuleTag lbl_8055FDD8;
 f32 gShadowExtrusion;   // shadow extrusion
 u8 gDrawMirrored;    // mirrored
 u32 gBoundVertexFormat;   // bound vertex format

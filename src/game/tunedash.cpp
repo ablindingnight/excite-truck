@@ -2,6 +2,7 @@
 // tunedash.val, edited with the arrow keys and faded out after a few seconds without input. Names
 // are guesses apart from the file names, element names and messages.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/clamp01.h"
 #include "game/ilayout.h"
@@ -36,7 +37,6 @@ struct TuneItem {
     f32 step;          // offset 0x14
 };
 
-ModuleTag lbl_8055ED30;
 static MenuItem lbl_80488BB8;
 u32 lbl_8055ED38 = ARGB(0x7F, 0, 0, 0);
 int gTuneDashItemCount;            // item count

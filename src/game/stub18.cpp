@@ -1,11 +1,11 @@
 // A stripped unit (0x802789A8-0x80278A1C): 3 empty functions and its statics. Names are guesses.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/blendpair.h"
 
 #include "game/unkstatics16.h"
 
-ModuleTag lbl_8055F5D0;
 static MenuItem lbl_804A16D0;
 static const u16 lbl_8055F5D8 = BlendPair(GX_BL_ONE, GX_BL_ZERO);
 static const u16 lbl_8055F5DA = BlendPair(GX_BL_SRCALPHA, GX_BL_INVSRCALPHA);

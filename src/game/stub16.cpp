@@ -1,7 +1,7 @@
 // A stripped unit (0x80265D38-0x80265DCC): 21 empty virtual stubs and its statics. Names are guesses.
 #include "game/common.h"
+#include "game/moduletag.h"
 
-ModuleTag lbl_8055F458;
 u32 lbl_8055F460 = ARGB(0x7F, 0, 0, 0);
 
 // The StackAlloc overflow message (bonemgr's inline StackAlloc::Alloc prints it). Retail places it in this unit's

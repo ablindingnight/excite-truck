@@ -1,5 +1,6 @@
 #include <stddef.h>
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/strcopy.h"
 #include "game/mathutil.h"
@@ -2927,7 +2928,6 @@ inline int CDetect::Slot84(void) {int result=0;if(flag18)result=2;return result;
 // Allocation/offset guards for observed storage views, not recovered class declarations.
 
 // Unit-owned globals (only declared extern above), in address order.
-ModuleTag lbl_8055EFB0;
 MenuItem lbl_80490920;
 u32 lbl_8055EFB8 = ARGB(0x7F, 0, 0, 0);
 KeyDetect gKeyDetect;

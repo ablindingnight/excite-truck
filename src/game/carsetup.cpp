@@ -3,6 +3,7 @@
 // metric), plus a table of named tweak multipliers applied on top. Names are guesses apart from
 // the keys and messages.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/units.h"
 #include "game/wheelsetup.h"
 #include "game/strcopy.h"
@@ -57,7 +58,6 @@ struct Tweak {
 }  // namespace
 
 Tweak gCarTweaks[32];
-ModuleTag lbl_8055F620;
 
 extern "C" {
 

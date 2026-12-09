@@ -4,6 +4,7 @@
 // command: "<object> <path>" or "<path>"). Every frame the active clients step along their path and
 // their pose, velocity and spin are pushed to the object. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/recpath.h"
 #include "game/rigid.h"
 #include "game/plainvec.h"
@@ -126,7 +127,6 @@ public:
 
 }  // namespace
 
-ModuleTag lbl_8055E978;
 u8 gPathMemoryWarned;
 PathMan* gPathMan;
 

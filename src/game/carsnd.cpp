@@ -4,6 +4,7 @@
 // before the PC port. Tricks are tagged MATCHING-AID.
 #include "types.h"
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/units.h"
 #include <revolution/MTX/vec.h>
 #include "game/carbody.h"
@@ -14,7 +15,6 @@
 
 // Compiled as C++ (2026-11-03): the unit owns a ModuleTag, registered by its static initializer (the 8-byte
 // function after the code, formerly the separate split unk_8020F3AC). The functions keep C linkage.
-ModuleTag lbl_8055EEA8;
 
 extern "C" {
 // Code of main that had no source file yet: decomp.wtf gave it this one.

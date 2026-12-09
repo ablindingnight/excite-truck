@@ -2,6 +2,7 @@
 // exhaust parts, fire smoke and radiator steam, plus the shared small/large fire smoke
 // emitters. Names are guesses apart from the allocation tags, emitter names and value keys.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/partparams.h"
 #include "game/plainvec.h"
 #include "game/vecmatrix.h"
@@ -179,7 +180,6 @@ public:
     void* emitter;      // offset 0x4
 };
 
-ModuleTag lbl_8055F6D0;
 EngineSmokeMan* gEngineSmokeManager;
 ExhaustSmokeMan* gExhaustSmokeManager;
 MiscSmokeMan* gMiscSmokeManager;

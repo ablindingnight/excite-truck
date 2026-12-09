@@ -2,6 +2,7 @@
 // three sounds, which one plays depending on loading and race state, the goal-line sting after a race,
 // and the master volume fade. Names are guesses apart from the file names.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/sound.h"
 #include "game/mathutil.h"
 
@@ -45,7 +46,6 @@ struct MusicTrack {
 }  // namespace
 
 
-ModuleTag lbl_8055EE30;
 Sound2D* gGoalLineSound;  // goal line sting
 s32 gRaceMusicEndTime;       // race end time
 u8 gRaceMusicPaused;        // paused

@@ -4,6 +4,7 @@
 // sound effect sliders, the track music choice, the icon set and the erase-data button. Names are
 // guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/menu.h"
 #include <stdarg.h>
 #include "game/menuwidget.h"
@@ -257,7 +258,6 @@ public:
     u8 armed;  // offset 0x20
 };
 
-ModuleTag lbl_8055F100;
 static MenuItem lbl_804986F8;
 static OptValues sCur;    // lbl_8049870C
 static OptValues sSaved;  // lbl_80498730

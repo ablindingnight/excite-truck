@@ -2,6 +2,7 @@
 // re-entry puffs, the invincible-car sparks and the stunt fog colour, plus the menu copies of
 // the emitter setup. Names are guesses apart from the allocation tags and file names.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/partparams.h"
 #include "game/raceopts.h"
 #include "game/plainvec.h"
@@ -211,7 +212,6 @@ struct StuntSparkEv {
     u8 flip;    // offset 0x4
 };
 
-ModuleTag lbl_8055F918;
 u32 lbl_8055F920 = ARGB(0xFF, 0xFF, 0, 0);
 StuntEmitters* gStuntEmittersPtr;
 StuntPart* gStuntParts;

@@ -5,6 +5,8 @@
 // (github.com/orangedude27/excite-truck, CC0), where its functions match exactly.
 // CLEANUP: raw offsets and placeholder classes from an automated decompiler; replace with real types
 // (Window, Widget, MenuState) before the PC port. Tricks are tagged MATCHING-AID.
+#include "game/common.h"
+#include "game/moduletag.h"
 
 #include <types.h>
 #include "game/stringlist.h"
@@ -681,7 +683,6 @@ public:
     u32 pad[5];
 };
 
-ModuleTag lbl_8055EEF8;
 u32 lbl_8055EF00 = ARGB(0xFF, 0xFF, 0, 0);
 MenuItem lbl_80490510;
 u32 lbl_8055EF04 = ARGB(0x7F, 0, 0, 0);

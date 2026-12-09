@@ -1,6 +1,7 @@
 // Load pool (0x8013420C-0x801345D8): fixed-size buffer slots filled by asynchronous resource streams
 // (at most three in flight), with a completion callback per slot. Names are guesses.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/asyncres.h"
 
 
@@ -26,7 +27,6 @@ struct LoadSlot {
 
 #include "game/loadpool.h"
 
-ModuleTag lbl_8055E088;
 
 extern "C" {
 

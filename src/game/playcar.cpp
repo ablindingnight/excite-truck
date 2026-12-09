@@ -4,6 +4,7 @@
 // against field offsets at first; the large routines are still stubs. Names are guesses apart from the
 // strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/buildquery.h"
 #include "game/proxer.h"
 #include "game/raceopts.h"
@@ -99,7 +100,6 @@ extern s32 gPhysicsFrame;
 HybridDriver* gHybridDrivers[4];
 u8* gReplayPacketBuffers[4];
 
-ModuleTag lbl_8055E508;
 u32 lbl_8055E510 = ARGB(0xFF, 0xFF, 0, 0);
 u32 lbl_8055E514 = ARGB(0xFF, 0xFF, 0, 0);
 s32 gHybridDriverCount;

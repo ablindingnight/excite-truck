@@ -4,6 +4,7 @@
 // quads in batches of eight (plain, animated flipbook, and rotating/shaded variants). Names are guesses
 // apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/partparams.h"
 #include <revolution/MTX/vec.h>
 #include <string.h>
@@ -155,7 +156,6 @@ struct TypeTable {
 
 typedef void (PartSys::*DrawFn)(Particle*, int);
 
-ModuleTag lbl_8055F730;
 f32 gParticleTime;  // particle clock
 u8 allow_particle_add;   // between pre- and post-update
 u8 lbl_8055F73D;

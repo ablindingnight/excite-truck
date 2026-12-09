@@ -2,6 +2,7 @@
 // height field drawn as an environment-mapped strip mesh) and flat shallows, with wheel and body
 // splashes from the cars. Names are guesses apart from the file names, value keys and messages.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/modelinfo.h"
 #include "game/partparams.h"
 #include "game/plainvec.h"
@@ -217,7 +218,6 @@ static inline int InRange(f32 v, f32 lo, f32 hi) {
     return in;
 }
 
-ModuleTag lbl_8055F7E8;
 s32 gFlatWaterModel = -1;      // flat water model
 WaterPool* gWaterPools[8];
 WaterShallow* gWaterShallows[16];

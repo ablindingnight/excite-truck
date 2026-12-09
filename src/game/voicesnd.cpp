@@ -3,6 +3,7 @@
 // CC0; file src/auto/text_8020A6AC_.c) as C and rewritten as the classes its vtables prove.
 // Class names follow the unit's own strings ("VoiceSoundMixer::End", "VoiceSound::pool"); the rest are guesses.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/mixer.h"
 #include "game/sound.h"
 #include "game/pool.h"
@@ -596,7 +597,6 @@ MixerCaps gVoiceMixerCaps;        // Caps() result
 }
 
 /* Module statics (.sbss 0x8055EDF0-0x8055EE18, in address order); their constructors are this unit's __sinit. */
-ModuleTag lbl_8055EDF0;
 int gVoiceUpdateCount;
 int gVoicePauseCount;
 unsigned int gVoiceDeltaTime;

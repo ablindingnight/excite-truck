@@ -1,6 +1,7 @@
 // Fixed-size object pool (0x8012A13C-0x8012A388): a free list carved from one MemAlloc block (or a
 // caller-supplied buffer). Names are guesses.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/pool.h"
 
 extern "C" {
@@ -9,7 +10,6 @@ void MemFreeType1(void* p);                      // MemFree
 void GamePanic(const char* fmt, ...);         // fatal: print, then exit() -> PPCHalt (never returns)
 }
 
-ModuleTag lbl_8055DFE8;
 
 Pool::Pool(const char* name, s32 count, s32 size) { Init(name, count, size, 0); }
 

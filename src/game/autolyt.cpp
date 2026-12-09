@@ -2,6 +2,7 @@
 // builds a plain fallback layout from a menu description. Names are guesses apart from the
 // messages.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/strcopy.h"
 #include "game/menu.h"
 #include "game/byteswap.h"
@@ -56,7 +57,6 @@ struct LytFile {
 
 static inline LytElem* NextElem(LytFile* f, int& n) { return &f->elems[n++]; }
 
-ModuleTag lbl_8055EFE0;
 static MenuItem lbl_80497E10;
 
 extern "C" {

@@ -3,6 +3,7 @@
 // "ring"s (radius + frame64). Sets are switched on and off by name; a car passes a ring by getting within its
 // radius, and rings fade in, flash and fade out. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/event.h"
 #include "game/v2.h"
 #include "game/arrayref.h"
@@ -150,7 +151,6 @@ struct RingMaster {
     static void CheckOrder(RingSet* s);
 };
 
-ModuleTag lbl_8055E358;
 u32 lbl_8055E360 = ARGB(0xFF, 0xFF, 0, 0);
 u8 radiusScoreMode;  // radius_score_mode
 

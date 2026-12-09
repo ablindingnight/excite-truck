@@ -4,6 +4,7 @@
 // unpacks the velocity into the state packet and keeps the body in its collision-grid cell. Names are guesses
 // apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include <revolution/MTX/vec.h>
 #include "game/rvec.h"
 #include "game/corner.h"
@@ -80,7 +81,6 @@ struct ImpRec {
     void* c;     // offset 0x24
 };
 
-ModuleTag lbl_8055E480;
 s32 gExternalImpulseCount;
 s32 gMaxExternalImpulses;
 ImpRec* gExternalImpulses;

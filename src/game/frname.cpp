@@ -2,6 +2,7 @@
 // icons ("caricona.art", "caricons0.tex", ...). Written against raw field offsets; the large screen
 // routines are still stubs. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/gart.h"
 #include "game/caricontable.h"
 #include "game/gamedb.h"
@@ -18,7 +19,6 @@ void operator delete(void* p);
 
 // Copies at most n - 1 characters and always terminates.
 #include "game/strcopy.h"
-ModuleTag lbl_8055F3B8;
 MenuItem lbl_80498ED0;
 u32 lbl_8055F3C0 = ARGB(0x7F, 0, 0, 0);
 s32 gFriendlyNames;

@@ -4,6 +4,7 @@
 // object lists with their collision volumes, animated and sound objects, and drawing. Names are
 // guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/modelinfo.h"
 #include "game/sound.h"
 #include "game/raceopts.h"
@@ -424,7 +425,6 @@ inline StaticCollObject* NewSolObj(s32 id, s32 event, CollShape* s, const PlainV
 
 extern f32 __float_epsilon[];
 
-ModuleTag lbl_8055EC28;
 static inline f32 QuarterPi(void) { return 0.7853982f; }
 
 static const u32 lbl_8055EC30 = ARGB(0x7F, 0, 0, 0);

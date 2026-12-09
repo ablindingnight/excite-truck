@@ -3,6 +3,7 @@
 // Bink code is built for gekko scheduling. fn_801274C0 imported verbatim from the upstream project
 // (github.com/orangedude27/excite-truck, CC0; file src/auto/text_801274C0_.c). Unit name is provisional.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include <revolution/OS/OSAlarm.h>
 
 extern "C" {
@@ -71,6 +72,5 @@ CallbackList gCallbackLists[5];
 }  // extern "C"
 
 /* .sbss owned by this unit (0x8055DF00-0x8055DF09). */
-ModuleTag lbl_8055DF00;  // the unit's module tag: its constructor is the static initializer (0x801274C0)
 extern "C" char lbl_8055DF08;
 char lbl_8055DF08;

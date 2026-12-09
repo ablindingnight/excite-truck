@@ -2,6 +2,7 @@
 // track where the racing line crosses its first node, faded out towards the edges. Names are
 // guesses apart from the config key and texture.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/idealline.h"
 #include "game/centerline.h"
 #include "game/mathutil.h"
@@ -64,7 +65,6 @@ static inline void SFCorner(V2* q, V2* o, V2* a, V2* b, f32 s, f32 t) {
     q->y += b->y * t;
 }
 
-ModuleTag lbl_8055F838;
 DrawList* gSFLineDrawList;
 s32 gSFLineSquareTexture;
 f32 lbl_8055F848;

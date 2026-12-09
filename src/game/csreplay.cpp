@@ -1,6 +1,7 @@
 // Replay playback flags (0x801CEFAC-0x801CF080): whether replays are enabled and whether one is playing.
 // Names are guesses apart from the debug messages.
 #include "game/common.h"
+#include "game/moduletag.h"
 
 extern "C" {
 void DebugPrint(const char* fmt, ...);  // debug print
@@ -9,7 +10,6 @@ void LockRaceResults(void);
 }
 
 u8 gReplayRecording = 1;
-ModuleTag lbl_8055E898;
 u8 gReplayPlaying;
 u8 lbl_8055E8A1;
 

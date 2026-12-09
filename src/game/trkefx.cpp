@@ -1,6 +1,7 @@
 // Track effect tables (0x802AE2E0-0x802AE5E0): loads trkefx.val, sh_trkefx.val and race.res/efx.val
 // on first use and looks entries up across them. Names are guesses.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/arrayref.h"
 
 extern "C" {
@@ -13,7 +14,6 @@ struct TableList : ArrayRef<ValueTable*> {
     ValueTable* storage[4];
 };
 
-ModuleTag lbl_8055F950;
 u8 gTrackEffectsLoaded;  // tables loaded
 u8 gTrackEffectsInitialized;
 TableList gTrackEffectTables;

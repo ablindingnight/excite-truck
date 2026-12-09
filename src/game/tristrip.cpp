@@ -3,6 +3,7 @@
 // with alpha along the curve). Names are guesses apart from the string.
 #include "game/mathutil.h"
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/tvtx.h"
 
 struct SkidQuad {
@@ -28,7 +29,6 @@ f32 GetDistanceToCamera(const SkidSpline* s);
 void GamePanic(const char* fmt, ...);
 }
 
-ModuleTag lbl_8055EAA0;
 s32 gTriStripVertexCount;  // vertices
 s32 gTriStripIndexCount;  // indices
 s32 gTriStripMode;  // mode

@@ -2,6 +2,7 @@
 // "exception" ranges (on_lon..off_lon) that override it; ranges that wrap past the lap end are split in
 // two. Names are guesses apart from the value keys.
 #include "game/common.h"
+#include "game/moduletag.h"
 
 extern "C" {
 int strcasecmp(const char* a, const char* b);
@@ -15,7 +16,6 @@ void* operator new(size_t size, const char* tag);
 
 static inline const char* Plural(int n) { return n != 1 ? "s" : ""; }
 
-ModuleTag lbl_8055E150;
 
 AIExceptions::AIExceptions(void) {
     tune.passout = GetAiTunable("pushpass_factor", 1.0f);

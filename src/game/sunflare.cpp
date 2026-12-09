@@ -1,6 +1,7 @@
 // Sun and lens flare (0x80291784-0x802924E8, "flare.val", "burst.tex"): a sun sprite and up to 8 flare
 // sprites strung along a rod through the screen centre, shown only on clear days. Names are guesses.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/weather.h"
 #include "game/tadds.h"
 #include "game/mathutil.h"
@@ -60,7 +61,6 @@ void DrawVisTestQuad(void* obj, f32 radius, const RVec3* p, const RVec3* u, cons
 extern s32 gScreenWidth;  // screen width
 }
 
-ModuleTag lbl_8055F750;
 u32 lbl_8055F758 = ARGB(0xFF, 0xFF, 0, 0);
 static u8 gSunFlareEnabled;
 u8 lbl_8055C920 = 1;

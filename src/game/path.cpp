@@ -3,6 +3,7 @@
 // evaluates the pose, velocity and angular velocity between two keys. Names are guesses apart from
 // the messages.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/rvec.h"
 #include "game/recpath.h"
 #include "game/plainvec.h"
@@ -40,7 +41,6 @@ struct PathKey {
 #define SWAPBYTES4(b) {}  // PC: the little-endian file data is already native (see byteswap.h)
 #endif
 
-ModuleTag lbl_8055E970;
 
 extern "C" {
 

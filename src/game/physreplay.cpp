@@ -3,6 +3,7 @@
 // of every physics object's packets and of the event packets (up to 16 installed handlers, by type).
 // Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/mathutil.h"
 
 extern "C" {
@@ -113,7 +114,6 @@ struct ReplayEvents {
 };
 
 ReplayEvents gReplayEvents;
-ModuleTag lbl_8055E6C8;
 u8 lbl_8055E6D0;
 s32 lbl_8055E6D4;
 Replay* gPhysicsReplay;

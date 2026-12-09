@@ -2,6 +2,7 @@
 // plain function or an object with an Update method, run once a frame (or when 16 ticks have passed);
 // removals during a run are deferred. Names are guesses.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/bgobject.h"
 
 typedef void (*BgFunc)(void);
@@ -70,7 +71,6 @@ void DebugPrint(const char* fmt, ...);  // debug print
 u32 GetMilliseconds(void);
 }
 
-ModuleTag lbl_8055DF68;
 BgTasks gBackgroundTasks;
 s32 gBgLastRunTime;  // last run time
 

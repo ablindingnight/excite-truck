@@ -1,6 +1,7 @@
 // Car element manager (0x801D1184-0x801D14EC): a Drawable that owns one engine-curve record per car and
 // refreshes it from the car every frame. Names are guesses apart from the "carelmgr"/"carelem" tags.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/carbody.h"
 #include "game/mathutil.h"
 
@@ -35,7 +36,6 @@ public:
     virtual void OnCarDestroyed(s32 a);
 };
 
-ModuleTag lbl_8055E900;
 CarElem* gCarElems;
 
 extern "C" void CreateCarElemMgr(void) { new ("carelmgr") CarElemMgr; }

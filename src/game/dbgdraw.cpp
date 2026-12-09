@@ -2,6 +2,7 @@
 // heads, camera-facing triangles, axis tripods and a scaled "sphere.mod" drawn at a point, all with the
 // "white_zr.tex" texture. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include <revolution/MTX/vec.h>
 #include "game/mathutil.h"
 #include "game/tscale.h"
@@ -82,7 +83,6 @@ static inline void AddScaled(DVtx* o, const ValVec3* a, const ValVec3* b, f32 k)
 }
 
 
-ModuleTag lbl_8055EA58;
 u32 lbl_8055EA60 = ARGB(0xFF, 0xFF, 0, 0);
 s32 gDebugSphereModel;
 f32 gDebugSphereRadius;

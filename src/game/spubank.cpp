@@ -1,5 +1,6 @@
 // Sound bank queue (0x801292CC-0x801293A4): loads/unloads the race's .bnk sound bank. Names are guesses.
 #include "game/common.h"
+#include "game/moduletag.h"
 
 extern "C" {
 int sprintf(char* buf, const char* fmt, ...);
@@ -15,7 +16,6 @@ void fn_802E7684(s32 a);  // strmbank.cpp's definition: an int
 #endif
 }
 
-ModuleTag lbl_8055DFA0;
 s32 gSpuBank;
 
 extern "C" {

@@ -5,6 +5,7 @@
 // decals over it, which then draw them with their own texture matrix. Names are guesses apart from the
 // strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/mathutil.h"
 #include "game/faninfo.h"
 #include "game/idealline.h"
@@ -452,7 +453,6 @@ struct TexEntry {
 };
 
 
-ModuleTag lbl_8055FA60;
 u32 lbl_8055FA68 = ARGB(0xFF, 0xFF, 0, 0);
 s32 gXlObjTriangleCount;  // triangles drawn
 s32 gXlObjFanCount;  // fans queued

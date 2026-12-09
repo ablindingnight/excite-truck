@@ -1,6 +1,7 @@
 // Alarm events (0x801B8B84-0x801B8CC0): a queue of up to 64 timed callbacks, sorted by due time, fired from
 // the game loop. Names are guesses apart from the "alarm_event" allocation tag.
 #include "game/common.h"
+#include "game/moduletag.h"
 
 void* operator new[](size_t size, const char* tag);
 
@@ -14,7 +15,6 @@ struct AlarmEvent {
 
 extern s32 gPhysicsFrame;  // current tick
 
-ModuleTag lbl_8055E758;
 AlarmEvent* gAlarmEvents;
 s32 gAlarmEventCount;
 

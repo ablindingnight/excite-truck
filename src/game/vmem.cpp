@@ -1,6 +1,7 @@
 // Virtual memory buffer (0x802E4C14-0x802E4D84): a heap block handed out by offset, plus a bounded string
 // copy. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/strcopy.h"
 
 extern "C" void DebugPrint(const char* fmt, ...);  // debug print
@@ -25,7 +26,6 @@ public:
     s32 size;  // offset 0x8
 };
 
-ModuleTag lbl_8055FF68;
 
 extern "C" {
 

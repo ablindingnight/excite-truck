@@ -3,6 +3,7 @@
 // timeouts. Written against raw field offsets; the large screen routines are still stubs. Names are
 // guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/mathutil.h"
 #include "game/locstring.h"
 #include "game/gamedb.h"
@@ -79,7 +80,6 @@ extern f32 __float_epsilon[];  // FLT_EPSILON
 extern "C" s32 gChallengeMenuMode;
 extern "C" s32 gMainMenuLastSlot;
 
-ModuleTag lbl_8055F250;
 MenuItem lbl_804988F0;  // this unit's end-of-menu tag
 u32 lbl_8055F258 = ARGB(0x7F, 0, 0, 0);
 s32 gKioskMenuStartTime;

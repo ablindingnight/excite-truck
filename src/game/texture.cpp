@@ -4,6 +4,7 @@
 // on-screen size, discarding the least useful ones a couple of frames later. Names are guesses apart
 // from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/blendpair.h"
 #include "game/asyncres.h"
 #include "game/byteswap.h"
@@ -269,7 +270,6 @@ struct TexCache {
 }  // namespace
 
 
-ModuleTag lbl_8055FCA0;
 static const u16 lbl_8055FCA8 = BlendPair(GX_BL_ONE, GX_BL_ZERO);
 static const u16 lbl_8055FCAA = BlendPair(GX_BL_SRCALPHA, GX_BL_INVSRCALPHA);
 static const u16 lbl_8055FCAC = BlendPair(GX_BL_SRCALPHA, GX_BL_ONE);

@@ -3,6 +3,7 @@
 // against raw field offsets; the large routines are still stubs. Names are guesses apart from the
 // strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/carbody.h"
 #include "game/units.h"
 #include <revolution/MTX/vec.h>
@@ -38,7 +39,6 @@ struct ZeroPos : ValVec3 {
 
 extern const char* gDriverModelName;
 
-ModuleTag lbl_8055ECA0;
 const char* gDriverModelName;
 ZeroPos gMissingHelperPos;
 

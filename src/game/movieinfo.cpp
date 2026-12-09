@@ -1,6 +1,7 @@
 // Movie info (0x802ECCE4-0x802ED050): a stack of opened movies (the current one on top) with a "missing"
 // fallback, plus standalone movie handles. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 
 extern "C" {
 void* memset(void* dst, int c, u32 n);
@@ -27,7 +28,6 @@ struct MovieStackEntry : MovieInfo {
 };
 
 const char* gSingleMovieName = "uisingle";
-ModuleTag lbl_805600F0;
 MovieStackEntry* gMovieStack;
 
 extern "C" {

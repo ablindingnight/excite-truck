@@ -1,6 +1,7 @@
 // Tire list (0x801AFAC8-0x801AFC28): a pool of 32 tire records allocated at startup and freed at shutdown.
 // Names are guesses apart from the "tire_list" allocation tag.
 #include "game/common.h"
+#include "game/moduletag.h"
 
 void* operator new[](size_t size, const char* tag);
 
@@ -11,7 +12,6 @@ struct Tire {
     u8 pad54[0x64 - 0x54];
 };
 
-ModuleTag lbl_8055E638;
 Tire* gTireArray;
 
 extern "C" {

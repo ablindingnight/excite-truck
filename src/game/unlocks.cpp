@@ -3,6 +3,7 @@
 // paths that explain an unlock. Names are guesses except where the messages give them.
 #include <string.h>
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/arrayref.h"
 #include "game/gamedb.h"
 
@@ -46,7 +47,6 @@ struct ChassisUnlock {
     UnlockReq req;     // offset 0x4
 };
 
-ModuleTag lbl_8055D580;
 u8 gAllUnlocked;
 ValueTable* gUnlockTable;
 // The chassis list lives in a wrapper object (its registered dtor is the wrapper's implicit one);

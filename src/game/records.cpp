@@ -2,13 +2,13 @@
 // reports whether a slot holds the level's best. The table pointer and flag are never set by any other
 // unit. Names are guesses.
 #include "game/common.h"
+#include "game/moduletag.h"
 
 struct Records {
     u8 pad0[0x1514];
     s32 score[1][8];  // offset 0x1514
 };
 
-ModuleTag lbl_8055E1E0;
 u8 lbl_8055E1E8;
 Records* gRecords;
 

@@ -1,6 +1,7 @@
 // A registry of up to 12 objects looked up by id (0x8027ABF8-0x8027AD4C), plus small accessors on
 // the registered objects. Names are guesses.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/carreg.h"
 
 // RegEntry: game/carreg.h.
@@ -8,7 +9,6 @@
 // RegMap: game/carreg.h.
 // RegUser: game/carreg.h.
 // RegTable: game/carreg.h.
-ModuleTag lbl_8055F640;
 RegTable gCarRegTable;
 
 extern "C" {

@@ -4,6 +4,7 @@
 // state, LOD/shadow drawing, and an animation object that draws an attached car wheel. Names are
 // guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include <new>
 #include "game/rvec.h"
 #include "game/cardrawwheel.h"
@@ -147,7 +148,6 @@ static inline void Identity(ValMatrix* m) {
     m->origin.z = 0.0f;
 }
 
-ModuleTag lbl_8055EBE0;
 extern const f32 lbl_8055EBE8 = DegToRad(45.0f);
 WheelClass* gWheelClasses;  // class table
 s32 gWheelClassCount;          // classes loaded

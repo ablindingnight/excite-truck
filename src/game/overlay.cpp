@@ -10,6 +10,7 @@
 #include <string.h>
 #include <math.h>
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/joy.h"
 #include "game/raceinfo.h"
 #include "game/gamemode.h"
@@ -393,7 +394,6 @@ const char* gResetButtonName = "the  A  Button";
 static const char* GetClassicButtonName(void) { return "the  Square  button"; }
 f32 gOverlayEffectsVolume = 1.0f;
 
-ModuleTag lbl_8055D330;
 
 extern const u32 lbl_8055D338 = ARGB(0xFF, 0xFF, 0, 0);
 extern const u32 lbl_8055D33C = ARGB(0x7F, 0, 0, 0);

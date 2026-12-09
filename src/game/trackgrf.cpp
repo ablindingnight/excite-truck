@@ -1,6 +1,7 @@
 // Track graph hooks (0x801FC8A8-0x801FC914): loads "track.grf" and forwards the graph's lifecycle calls.
 // Names are guesses apart from the file name.
 #include "game/common.h"
+#include "game/moduletag.h"
 
 extern "C" {
 void fn_801EBEF4(f32 scale);
@@ -10,7 +11,6 @@ void PrepareGroundForView(void);
 void DrawTrackGraf(void);
 }
 
-ModuleTag lbl_8055EC80;
 
 extern "C" {
 

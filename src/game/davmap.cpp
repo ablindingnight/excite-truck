@@ -5,6 +5,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/strcopy.h"
 #include "game/davmap.h"
 #include "game/gamedb.h"
@@ -84,7 +85,6 @@ typedef FixedArray<u32, MAX_LIST> ColorList;
 void ShuffleIds(IdList* list);
 void ShuffleColors(ColorList* list);
 
-ModuleTag lbl_8055D558;
 s32 gForcedRacers;           // forced racer count
 u8 gUseDefaultColors;            // -default_colors
 char gForceChassis[0x40];    // forced chassis

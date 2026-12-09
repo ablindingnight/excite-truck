@@ -4,6 +4,7 @@
 // from the layout names and labels.
 #include <stdarg.h>
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/menuwidget_inl.h"
 
@@ -58,7 +59,6 @@ int GetSoundMode(void);                     // sound mode
 void MixerSetSoundMode(int mode);
 }
 
-ModuleTag lbl_8055F138;
 static MenuItem lbl_80498788;
 u32 lbl_8055F140 = ARGB(0x7F, 0, 0, 0);
 int gMenuSoundMode;  // sound mode

@@ -2,6 +2,7 @@
 // constructor and the distance-along-axis helper. The large update routine is still a stub. Names
 // are guesses.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/camblend.h"
 #include "game/raceopts.h"
 #include <revolution/MTX/vec.h>
@@ -52,7 +53,6 @@ static inline void MulVec(const Mat3& m, const ValVec3& src, ValVec3* dst) {
 }
 
 
-ModuleTag lbl_8055F4B0;
 CameraRacerSlot gCameraRacerSlots[4];
 
 extern "C" {

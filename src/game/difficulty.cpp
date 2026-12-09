@@ -2,6 +2,7 @@
 // difficulty.val, with per-event overrides (the event's own node, then "<mode>_<key>" keys).
 // Names are guesses apart from the file names, level names and messages.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/raceopts.h"
 #include "game/gamedb.h"
 #include "game/haschild.h"
@@ -94,7 +95,6 @@ public:
 
 }  // namespace
 
-ModuleTag lbl_8055ED50;
 u8 gDifficultyInitialized;
 Difficulty* gCurrentDifficulty;      // current difficulty
 

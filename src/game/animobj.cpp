@@ -2,6 +2,7 @@
 // data block, which copies the slot's frame (and flags) into the object every update. A model
 // object draws a loaded model at the frame; a point object draws a sprite. Names are guesses.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/vecmatrix.h"
 #include <revolution/MTX/vec.h>
 #include <revolution/MTX/mtxtypes.h>  // Vec
@@ -167,7 +168,6 @@ f32 AnimObj::Depth(void) {
     return PSVECDotProduct((const Vec*)&d, (const Vec*)&c->basis[2]);
 }
 
-ModuleTag lbl_8055EB80;
 
 // (WObj::Update/PostDraw are defined in world.cpp; AnimObj only inherits them.)
 

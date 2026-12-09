@@ -1,6 +1,7 @@
 // Video modes (0x802CE344-0x802CE3A4): the table of supported display modes and its lookup. Names are
 // guesses apart from the message.
 #include "game/common.h"
+#include "game/moduletag.h"
 
 extern "C" void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 
@@ -18,7 +19,6 @@ VideoModeInfo gVideoModes[7] = {
 #include "dumpdata/gVideoModes.inc"
 };
 
-ModuleTag lbl_8055FCE8;
 
 extern "C" VideoModeInfo* VidGetVideoModeInfo(int mode) {
     if (mode >= 0 && mode < 7) {

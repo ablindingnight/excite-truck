@@ -1,6 +1,7 @@
 // Sound dashboard (0x8020BCE4-0x8020C140): a debug overlay listing sample volumes, with keys to pick
 // and adjust them and write sounds.txt. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 
 #include "game/soundsample.h"
 #include "game/strcopy.h"
@@ -23,7 +24,6 @@ void DrawUIRect(int x0, int y0, int x1, int y1, u32 color);
 
 static inline int Half(int x) { return x / 2; }
 
-ModuleTag lbl_8055EE18;
 u32 lbl_8055EE20 = ARGB(0x7F, 0, 0, 0);
 s32 gSoundDashPage;  // page
 s32 gSoundDashSelection;  // selection

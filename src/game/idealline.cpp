@@ -3,6 +3,7 @@
 // across segments, look ahead, and keep per-segment pass times to compute gaps between cars. Names are
 // guesses apart from CenterLine::convert_meters_to_ilpos (from its message).
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/pathset.h"
 #include "game/plainvec.h"
 #include "game/idealline.h"
@@ -30,7 +31,6 @@ extern "C" PathSet* GetRacingLines(void);
 // against the caller's other float work.
 static inline f32 MagSq(const V2& v) { return v.x * v.x + v.y * v.y; }
 
-ModuleTag lbl_8055E0B8;
 
 extern "C" {
 

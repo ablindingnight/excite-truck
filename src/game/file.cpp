@@ -3,6 +3,7 @@
 // Names are guesses apart from the file name and messages.
 #include <stdarg.h>
 #include "game/common.h"
+#include "game/moduletag.h"
 
 extern "C" {
 size_t strlen(const char* s);
@@ -64,7 +65,6 @@ struct FileEntry {
     File* f;          // offset 0x24
 };
 
-ModuleTag lbl_8055FF10;
 FileSystem* gDiscFileSystem;  // disc
 FileSystem* gWritableFileSystem;  // writable
 FileSystem* gNandFileSystem;  // nand

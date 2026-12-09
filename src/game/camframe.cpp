@@ -1,6 +1,7 @@
 // Camera frames (0x8026E22C-0x8026E870): blending two frames (orientation through quaternion slerp,
 // position linearly) and building a frame looking from one point at another. Names are guesses.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/rvec.h"
 #include "game/rmtx.h"
 #include "game/camblend.h"
@@ -84,7 +85,6 @@ static inline void QuatToMtx(RMtx* f, const Quat* q) {
     m[2][2] = 1.0f - (xx + yy);
 }
 
-ModuleTag lbl_8055F518;
 
 extern "C" {
 

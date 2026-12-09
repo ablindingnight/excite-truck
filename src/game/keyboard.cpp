@@ -2,6 +2,7 @@
 // 5x16 table of labels; two-letter labels hold the lower and upper case. The edited string ends in a
 // '_' cursor while the keyboard is open. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/mathutil.h"
 #include "game/menustate.h"
@@ -46,7 +47,6 @@ int gKeyboardMovedColumn = -1;  // the column it was moved to
 #include "game/namechooser.h"
 #include "game/strcat.h"
 
-ModuleTag lbl_8055F208;
 
 static MenuItem lbl_80498848;
 extern const u32 lbl_8055F210 = ARGB(0x7F, 0, 0, 0);

@@ -3,6 +3,7 @@
 // checks and the angle/range helpers. Written against raw field offsets; the large routines and the
 // static-array initialiser are still stubs. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/carbody.h"
 #include "game/raceopts.h"
 #include <revolution/MTX/vec.h>
@@ -125,7 +126,6 @@ struct CamCycle {
 };
 
 
-ModuleTag lbl_8055F538;
 static inline f32 PcSq(f32 v) { return v * v; }  /* Helper name unproven */
 f32 gTvCameraMinFov = DegToRad(18.75f);
 f32 gTvCameraMaxFov = DegToRad(112.5f);

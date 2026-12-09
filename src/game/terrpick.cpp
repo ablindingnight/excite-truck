@@ -1,6 +1,7 @@
 // Terrain picking (0x80203FE0-0x80204330): a set of stub hooks, plus the screen-to-terrain pick that
 // walks a ray from the camera until it lands on the ground. Names are guesses apart from the message.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/units.h"
 #include "game/mathutil.h"
 #include <revolution/MTX/vec.h>
@@ -18,7 +19,6 @@ extern f32 gProjectionScale;  // projection scale
 #include "game/objdesc.h"
 
 // PickCam: common.h's PlainValMatrix.
-ModuleTag lbl_8055ED20;
 
 
 extern const u32 lbl_8055ED28 = ARGB(0xFF, 0xFF, 0, 0);

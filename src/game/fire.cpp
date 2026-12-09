@@ -3,6 +3,7 @@
 // textured cross quads, and event-driven torch fires. Names are guesses apart from the
 // allocation tags, value keys, file names and messages.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/tadds.h"
 #include "game/partparams.h"
 #include "game/vecmatrix.h"
@@ -380,7 +381,6 @@ public:
     s32 count;              // offset 0xA4
 };
 
-ModuleTag lbl_8055F7B8;
 RingFireMan* gRingFireMan;
 RingSlots* gRingSlots;
 EngineFireMan* gEngineFireManager;

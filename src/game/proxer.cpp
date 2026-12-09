@@ -3,6 +3,7 @@
 // one car reaches the other along the track, plus per-car sorted pair lists. Names are guesses apart
 // from "Proxer" (its allocation tag).
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/deity.h"
 #include "game/carbody.h"
 #include "game/modelinfo.h"
@@ -78,7 +79,6 @@ inline void Pair::SetPos(const CarRec* a, const CarRec* b) {
 }
 
 
-ModuleTag lbl_8055E0C8;
 Proxer* gProxerPtr;
 Proxer* gProxer;
 

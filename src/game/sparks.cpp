@@ -3,6 +3,7 @@
 // paint splats and the explosion sequences. Names are guesses apart from the allocation tags,
 // file names and value keys.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/partparams.h"
 #include "game/plainvec.h"
 #include "game/vecmatrix.h"
@@ -249,7 +250,6 @@ struct TerChunk {
     s32 rnd;        // offset 0xC
 };
 
-ModuleTag lbl_8055F6E8;
 SparkSys* gShortSparks;    // short sparks
 SparkSys* gLongSparks;    // long sparks
 ShardSys* gGlassShards;    // glass shards

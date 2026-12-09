@@ -4,6 +4,7 @@
 // texture-environment presets, region screenshots, visibility (z peek) tests and a couple of debug
 // helpers. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/blendpair.h"
 #include "game/texstate.h"
 #include <revolution/GX/GXTypes.h>
@@ -298,7 +299,6 @@ GPMetric gGPMetrics[6] = {
 extern s32 __float_epsilon[];  // FLT_EPSILON
 #define FEPS (*(f32*)__float_epsilon)
 
-ModuleTag lbl_8055FD00;
 static const u16 lbl_8055FD08 = BlendPair(GX_BL_ONE, GX_BL_ZERO);
 static const u16 lbl_8055FD0A = BlendPair(GX_BL_SRCALPHA, GX_BL_INVSRCALPHA);
 static const u16 lbl_8055FD0C = BlendPair(GX_BL_SRCALPHA, GX_BL_ONE);

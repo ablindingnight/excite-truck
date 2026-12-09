@@ -1,12 +1,12 @@
 // Preloaders (0x802C2914-0x802C2A48): objects that link themselves into a list; a pass totals their sizes,
 // reserves the memory and has each one load. Names are guesses.
 #include "game/common.h"
+#include "game/moduletag.h"
 
 extern "C" void AllocTreeShadowList(int size);
 
 #include "game/preload.h"
 
-ModuleTag lbl_8055FB78;
 ListNode* gPreloadList;
 u8 gPreloadersLoaded;
 

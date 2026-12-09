@@ -2,6 +2,7 @@
 // camera, and the registered shadow casters drawn each frame. Names are guesses apart from the
 // messages.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/raceopts.h"
 #include <revolution/MTX/vec.h>
 #include "game/mathutil.h"
@@ -55,7 +56,6 @@ namespace {
 extern const f32 kFadeLower;
 extern const f32 kFadeRange;
 }
-ModuleTag lbl_8055F798;
 extern const f32 lbl_8055F7A0 = DegToRad(45.0f);
 int gShadowCasterCount;            // caster count
 StaticShadow* gStaticShadows;  // static shadows

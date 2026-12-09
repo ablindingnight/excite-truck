@@ -4,6 +4,7 @@
 // mounts are aimed at the wheel, the shock and shaft follow, and the spring is stretched between its
 // ends. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/mathutil.h"
 #include "game/rvec.h"
 #include "game/xraysusp.h"
@@ -99,7 +100,6 @@ struct XrayCar {
     f32 wheelbase;  // offset 0xF0
 };
 
-ModuleTag lbl_8055EBD8;
 
 extern "C" {
 

@@ -4,6 +4,7 @@
 // reference counted. Drawing picks the frame at time t, eases towards the next one and draws a camera-facing
 // quad, cross-fading the two textures when "tex" blends. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/plainvec.h"
 #include "game/mathutil.h"
 #include "game/ease.h"
@@ -89,7 +90,6 @@ struct BlendFlag {
     const char* name;
 };
 
-ModuleTag lbl_8055F780;
 FlipBook* gFlipBooks;
 
 extern "C" {

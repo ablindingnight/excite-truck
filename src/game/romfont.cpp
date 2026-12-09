@@ -1,6 +1,7 @@
 // ROM font text (0x802DACD4-0x802DB2A0): loads the console's ROM font and draws boot-screen
 // messages with it straight onto a cleared screen. Names are guesses apart from the messages.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/blendpair.h"
 #include <revolution/OS/OSFont.h>
 #include "game/gxcanvas.h"
@@ -59,7 +60,6 @@ void gxPoint(int x, int y, u32 color);
 void StartGxBlink(int x, int y, int w, int h);
 }
 
-ModuleTag lbl_8055FE68;
 static const u16 lbl_8055FE70 = BlendPair(GX_BL_ONE, GX_BL_ZERO);
 static const u16 lbl_8055FE72 = BlendPair(GX_BL_SRCALPHA, GX_BL_INVSRCALPHA);
 static const u16 lbl_8055FE74 = BlendPair(GX_BL_SRCALPHA, GX_BL_ONE);

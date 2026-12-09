@@ -1,7 +1,7 @@
 // A stripped unit (0x802DB2A0-0x802DB2D4): 10 empty functions and its statics. Names are guesses.
 #include "game/common.h"
+#include "game/moduletag.h"
 
-ModuleTag lbl_8055FE88;
 
 extern "C" {
 

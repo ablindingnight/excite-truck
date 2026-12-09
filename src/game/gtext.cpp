@@ -4,6 +4,7 @@
 // gArt pictures inline ("esc_seq.val"), outlined text, word-wrapped and vertical text, and a buffer of
 // text drawn later in-game. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/blendpair.h"
 #include "game/gtext.h"
 #include <stdarg.h>
@@ -194,7 +195,6 @@ static inline void SwapUV(Glyph* g) {
     b[14] = t;
 }
 
-ModuleTag lbl_8055F038;
 
 static const u16 lbl_8055F040 = BlendPair(GX_BL_ONE, GX_BL_ZERO);
 static const u16 lbl_8055F042 = BlendPair(GX_BL_SRCALPHA, GX_BL_INVSRCALPHA);

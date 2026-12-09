@@ -1,6 +1,7 @@
 // Track B2 full-body draft from original assembly; data qualification incomplete. External declarations identify
 // unresolved code and storage; this TU is not registered or linked into the game.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/menuwidget_inl.h"
 
@@ -200,7 +201,6 @@ void FillControlsTable(ControlsTable* self);
 // Definitions are deliberately ordered by the original section layout.
 // Zero-storage offsets are recovered; string/descriptor placement still needs
 // whole-unit qualification. The choice method table remains external.
-static ModuleTag controlsModuleTag;       // .sbss +0, original 8055F180
 static MenuItem controlsStatic123;    // .bss +0, original 804987B8
 static const u32 controlsStatic7F = ARGB(0x7F, 0, 0, 0);      // .sbss +8, original 8055F188
 int gSavedPlayerControllers[4];                     // .bss +0x18

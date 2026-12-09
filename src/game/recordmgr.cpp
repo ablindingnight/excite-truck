@@ -5,6 +5,7 @@
 // to the podium and award bonus points. The record manager hooks ("RecordMgr") are stubs in this build.
 // Names are guesses apart from the allocation tags.
 #include "game/common.h"
+#include "game/moduletag.h"
 
 extern "C" {
 void* memset(void* p, int c, u32 n);
@@ -172,7 +173,6 @@ public:
     s32 x0;
 };
 
-ModuleTag lbl_8055E618;
 CarLapTable* gCarLapTable;
 RaceResultTable* gRaceResults;
 RecordMgr* gRecordManager;

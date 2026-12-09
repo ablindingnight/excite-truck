@@ -2,6 +2,7 @@
 // announcer, tyre and video volumes, the sound quality and race music choices and the speaker mixer,
 // saved to option section 4. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/mixer.h"
 #include "game/menu.h"
 #include "game/sound.h"
@@ -110,7 +111,6 @@ public:
 
 s32 gSoundMenuOpenMode = 2;  // how the menu was opened
 
-ModuleTag lbl_8055F158;
 bool gOptionsMusicEnabled;  // music_enabled
 f32 gOptionsMusicVolume;   // music_volume
 f32 gOptionsSpotterVolume;   // spotter_volume

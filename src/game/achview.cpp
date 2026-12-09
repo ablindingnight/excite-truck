@@ -3,6 +3,7 @@
 // Written against raw field offsets; the large routines and the initialiser are still stubs. Names
 // are guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/mathutil.h"
 #include "macros.h"
 #include "game/menustate.h"
@@ -851,7 +852,6 @@ inline f32 fn_8025ADF4(f32 x) { return (f32)sqrt(x); }
 #include "game/viewport.h"
 
 // LightDir: valvec3.h's ValVec3.
-ModuleTag lbl_8055F388;
 MenuItem lbl_80498E98;
 u32 lbl_8055F390 = ARGB(0x7F, 0, 0, 0);
 UIObjects* gAchievementViewObjects;

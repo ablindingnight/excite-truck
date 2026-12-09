@@ -4,12 +4,12 @@
 // resource names. The classes are file-local: their inline methods come out after the static initializer, and their
 // strings share the file's pool.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/gart.h"
 #include "game/mathutil.h"
 #include "game/menu.h"
 #include "game/menustate.h"
 
-ModuleTag lbl_8055F238;
 MenuItem lbl_80498890;  // menu end tag
 u32 lbl_8055F240 = ARGB(0x7F, 0, 0, 0);
 

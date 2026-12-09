@@ -2,6 +2,7 @@
 // with a local and a base transform, and their world matrices. Names are guesses apart from the
 // messages.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/pool.h"
 #include "game/math_types.h"
 
@@ -61,7 +62,6 @@ struct Joint {
     ValMatrix base;    // offset 0x38
 };
 
-ModuleTag lbl_8055EA48;
 JointPool* gJointPoolPtr;  // joint pool
 
 static inline void Identity(ValMatrix* m) {

@@ -2,6 +2,7 @@
 // matching key sequences, a screenshot hotkey, and the raw input state. The device reads were
 // compiled out, leaving only the bookkeeping. Names are guesses apart from the file name pattern.
 #include "game/common.h"
+#include "game/moduletag.h"
 
 extern "C" {
 void* memset(void* dst, int c, size_t n);
@@ -22,7 +23,6 @@ struct KeyState {
     u8 valid;        // offset 0x60
 };
 
-ModuleTag lbl_8055FF48;
 u16 gKeyQueue[4];   // queued keys
 u8 gKeyStateValid;
 u16 gLastKeyRead;      // last key read

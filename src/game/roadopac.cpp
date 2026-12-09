@@ -2,6 +2,7 @@
 // and, when an editable copy exists, writing grey values into it at world positions (mapped to texels around
 // the centre) and saving it as "roadopac.tga". Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/mathutil.h"
 
 extern "C" {
@@ -26,7 +27,6 @@ void save_simple_tga(const char* name, OpacImage* img);
 
 static inline void Plot(OpacImage* im, int x, int y, u32 c) { im->data[x + (im->h - 1 - y) * im->w] = c; }
 
-ModuleTag lbl_8055FB48;
 s32 gRoadOpacityTexture;
 OpacImage* gRoadOpacityImage;
 

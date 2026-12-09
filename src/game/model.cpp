@@ -3,6 +3,7 @@
 // with per-instance texture nodes, and the render queue: surfaces are bucketed per texture node, sorted by
 // priority band and drawn texture by texture. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/remap.h"
 #include "game/modelinfo.h"
 #include "game/byteswap.h"
@@ -172,7 +173,6 @@ f32 PSVECSquareDistance(const ValVec3* a, const ValVec3* b);
 f32 PSVECDistance(const ValVec3* a, const ValVec3* b);
 }
 
-ModuleTag lbl_8055FC18;
 ItemPool<RNode> gSurfaceNodes;
 Bin gTexPriorityBins[9];
 ItemPool<TexNode*> gSortedTextureNodes;    // sorted texture nodes

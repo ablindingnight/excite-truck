@@ -3,6 +3,7 @@
 // popup, the "%s/%s" progress counters and the list descriptors behind it. Written against raw field
 // offsets; the large screen routines are still stubs. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/gart.h"
 #include "game/sound.h"
 #include "game/gamedb.h"
@@ -355,7 +356,6 @@ public:
 extern "C" int ResetPathFlags(int*);
 extern "C" const char* GetLocalizedString(const char* key);
 extern "C" int SafeSprintf(char* buf, int n, const char* fmt, ...);
-ModuleTag lbl_8055F3D8;
 MenuItem lbl_80498F00;
 u32 lbl_8055F3E0 = ARGB(0x7F, 0, 0, 0);
 ChalPath* gChallengePath;  // the challenge path

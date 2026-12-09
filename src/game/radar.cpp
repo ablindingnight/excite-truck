@@ -2,6 +2,7 @@
 // car, positioned by its offset from the camera rotated into the camera's heading, scaled and faded by
 // distance. Names are guesses apart from the art names.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/carbody.h"
 #include "game/textelem.h"
@@ -34,7 +35,6 @@ extern "C" void DrawArtElem(const ArtElem* art, u32 color, s32 tex);
 extern "C" PlainValMatrix* GetViewCamera(int);
 
 // Frame: common.h's PlainValMatrix.
-ModuleTag lbl_8055E118;
 
 extern const u32 lbl_8055E120 = ARGB(0xFF, 0xFF, 0, 0);
 static MenuItem lbl_8042F7A8;

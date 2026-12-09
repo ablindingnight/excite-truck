@@ -3,6 +3,7 @@
 // speeds across that range in a shuffled order, with per-driver overrides. Names are guesses apart from
 // the value keys and messages.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/deity.h"
 #include "game/idealline.h"
 #include "game/v2.h"
@@ -63,7 +64,6 @@ extern "C" DeityCar* GetDeityCar(int i);
 extern "C" ResExt* FindIdealLineExtType0(void* res);
 
 
-ModuleTag lbl_8055E158;
 u8 gAiSkillActive;  // active
 u8 gAiAttractMode;
 f32 gDroneSpeed = 1.0f;  // drone speed

@@ -2,6 +2,7 @@
 // 177/169/178/53 seeding and a 97-entry lagged table), with integer and float range helpers.
 // Names are guesses.
 #include "game/common.h"
+#include "game/moduletag.h"
 
 struct Ranmar {
     u8 ready;    // offset 0x0
@@ -20,7 +21,6 @@ void DebugPrint(const char* fmt, ...);  // debug print
 
 int OptDirectToTrack(void);
 
-ModuleTag lbl_8055DFE0;
 Ranmar gRandomGenerators[7];
 
 extern "C" {

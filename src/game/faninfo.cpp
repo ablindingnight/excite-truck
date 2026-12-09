@@ -2,6 +2,7 @@
 // dominant material, the materials present and a height), loaded from faninfo.fnf or computed from the
 // layer weights and terrain heights. Names are guesses apart from the file name and messages.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/faninfo.h"
 #include "game/ptrint.h"
 
@@ -21,7 +22,6 @@ f32 GetHeightfieldHeight(int a, f32 x, f32 z);         // terrain height
 
 void* operator new[](size_t size, const char* tag);
 
-ModuleTag lbl_8055FAC0;
 u32 gEmptyFanItems;
 
 u8 gFanInfoLoaded;            // loaded from faninfo.fnf

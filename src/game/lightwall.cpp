@@ -2,6 +2,7 @@
 // fading out with distance from the camera, plus a single fading textured gate between two points. Names
 // are guesses.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include <revolution/MTX/vec.h>
 #include "game/mathutil.h"
 #include "game/tscale.h"
@@ -56,7 +57,6 @@ static inline void LAddScaled3(ValVec3* v, const ValVec3* d, f32 a, f32 b) {
 
 static inline f32 LScaleH(int n, f32 k) { return n * k / 72.0f; }
 
-ModuleTag lbl_8055F910;
 
 extern "C" {
 

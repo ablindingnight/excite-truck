@@ -1,6 +1,7 @@
 // Chainlink fences (0x802A0940-0x802A0D60): fence posts arrive as world events and are drawn as
 // textured strips between the posts. Names are guesses apart from the allocation tag and texture.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/rvec.h"
 
 void* operator new[](size_t size, const char* tag);
@@ -38,7 +39,6 @@ void EventUnInstallHandler(EventHandler h);
 
 s32 gFencePoleTexture = -2;  // fence texture
 
-ModuleTag lbl_8055F828;
 u32 lbl_8055F830 = ARGB(0xFF, 0xFF, 0, 0);
 Fence* gChainLinkFences;
 

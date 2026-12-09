@@ -2,6 +2,7 @@
 // input (dead spots, overshoot, smoothing) into steering/throttle/brake for the physics, plus rumble and
 // the button event messages. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/joy.h"
 #include "game/mathutil.h"
 
@@ -218,7 +219,6 @@ public:
     u8 rumble;      // offset 0x350
 };
 
-ModuleTag lbl_8055E4B0;
 bool gDriverInputInitialized;
 bool gDriverSmoothing;
 bool gPhysDriversReady;

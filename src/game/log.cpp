@@ -1,6 +1,7 @@
 // Debug log (0x802E3028-0x802E321C): the log file, the debug print (compiled out in this build), and the
 // fatal paths (ABEND / PANIC). Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include <stdarg.h>
 
 extern "C" {
@@ -12,7 +13,6 @@ void exit(int code);
 const char* GetBuildString(void);
 
 s32 gLogFile = -1;
-ModuleTag lbl_8055FF08;
 
 extern "C" {
 

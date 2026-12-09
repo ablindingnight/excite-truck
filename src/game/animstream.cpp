@@ -3,6 +3,7 @@
 // eight 16K buffers, played on a model's bone set by blending each bone between its last two keys.
 // Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/clamp01.h"
 #include "game/math_types.h"
 #include "game/mathutil.h"
@@ -88,7 +89,6 @@ void GamePanic(const char* fmt, ...);
 
 #define AMIN(a, b) ((a) < (b) ? (a) : (b))
 
-ModuleTag lbl_8055EAC0;
 u8 gAnimStreamBufferUsed[8];  // buffer in use
 s32 gAnimLoadErrorCount;    // load error throttle
 void* gAnimStreamBuffers[8];

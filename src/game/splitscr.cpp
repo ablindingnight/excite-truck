@@ -3,6 +3,7 @@
 // icon), and the START/FINISH labels at the ends of the bars. Names are guesses apart from the
 // keys and the texture name.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/rvec.h"
 #include "game/locstring.h"
 #include "game/raceprog.h"
@@ -37,7 +38,6 @@ f32 GetCenterLineLength(void);      // lap length
 
 static inline f32 Ramp(f32 x, f32 lo, f32 hi) { return Clamp01((x - lo) / (hi - lo)); }
 
-ModuleTag lbl_8055ED60;
 u32 lbl_8055ED68 = ARGB(0xFF, 0xFF, 0, 0);
 s32 gSplitScreenCarTexture;  // car icon texture
 

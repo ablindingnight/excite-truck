@@ -5,6 +5,7 @@
 // a hinged chunk instead swings back to its rest pose and is parked once it is upright again and no
 // car is touching it. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/phobconfig.h"
 #include <revolution/MTX/vec.h>
 // MutPhob builds its shape through the inline constructors, so this unit emits the root shape table (weak, 0xC).
@@ -100,7 +101,6 @@ public:
     u8 shapeBuf[0x54];  // offset 0x248
 };
 
-ModuleTag lbl_8055E938;
 s32 gMutPhobCount;  // chunks in the pool
 MutPhob* gMutPhobs[64];
 

@@ -2,6 +2,7 @@
 // as up to four soft-edged quads (one per screen quadrant or half) at growing scales over five passes
 // to make the bloom/glare streaks. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/mathutil.h"
 #include <revolution/GX/GXTypes.h>
 #include <revolution/GX/GXAttr.h>
@@ -74,7 +75,6 @@ struct GVtx {
     u32 color;    // offset 0x14
 };
 
-ModuleTag lbl_8055FEC8;
 s32 gBlurWidth;  // frame width
 s32 gBlurHeight;  // frame height
 BlurTex* gBlurTexture;

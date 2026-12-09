@@ -1,6 +1,7 @@
 // Global game time (0x80236550-0x80236728): tick bookkeeping with pause/resume, a seconds accessor and an
 // auto-reset before the float conversion loses precision. Names are guesses apart from the message.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/menu.h"
 
 extern "C" {
@@ -10,7 +11,6 @@ int IsHomeButtonActive(void);
 }
 
 u8 lbl_8055BA00 = 1;
-ModuleTag lbl_8055F088;
 static MenuItem lbl_80498638;
 u32 lbl_8055F090 = ARGB(0x7F, 0, 0, 0);
 s32 gTimeBase;  // base tick

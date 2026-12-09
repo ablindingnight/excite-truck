@@ -7,6 +7,7 @@
 // This is the game's Spu sound layer. It was C++ (it uses delete[], and bool results are stored unmasked), so it is
 // compiled as C++ with C names until the unit is renamed.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/byteswap.h"
 #include "game/strcopy.h"
 #include "game/mathutil.h"
@@ -16,7 +17,6 @@
 // definition order = address order). The functions keep C linkage.
 extern "C" {
 struct SpuSample;
-ModuleTag lbl_8055FF70;
 int gSpuPackageCount;
 void* lbl_8055FF7C;
 void* gSpuAramBase;

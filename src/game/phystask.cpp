@@ -4,6 +4,7 @@
 // sent to the renderer, the view->car map and the event message buffers. Names are guesses apart from the
 // strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/statepacket.h"
 #include "game/phob.h"
 #include "game/wheel.h"
@@ -298,7 +299,6 @@ public:
     u8 pad1EC[0x29C - 0x1EC];  // MutPhob's own fields (mutphob.cpp)
 };
 
-ModuleTag lbl_8055E408;
 u32 lbl_8055E410 = ARGB(0xFF, 0xFF, 0, 0);
 IdealFollower* gUtilCenterLine;
 s32 gRandomSeeds4[2];

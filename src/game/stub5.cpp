@@ -1,7 +1,7 @@
 // A stripped unit (0x80167834-0x80167874): five empty functions and its module tag. Names are guesses.
 #include "game/common.h"
+#include "game/moduletag.h"
 
-ModuleTag lbl_8055E338;
 u32 lbl_8055E340 = ARGB(0xFF, 0xFF, 0, 0);
 
 extern "C" {

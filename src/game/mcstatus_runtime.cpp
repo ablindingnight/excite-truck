@@ -1,6 +1,7 @@
 // Wireless privacy warning shown by name entry, and memory card status registration.
 // Unit boundary reconstructed (warning + startup). Retail source boundary unverified. User-approved 2026-11-17.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/joy.h"
 
@@ -10,7 +11,6 @@ int ReadJoyStatus(JoyStatus* info, int ch);
 void ShowOkDialog(const char* title, const char* msg);
 }
 
-ModuleTag lbl_8055F248;
 MenuItem lbl_804988D8;
 
 extern "C" void ShowWirelessWarning(void) {

@@ -2,6 +2,7 @@
 // three-line status/error box and the yes/no prompts shown around memory card access. Names are guesses
 // apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/menu.h"
 #include <string.h>
 
@@ -28,7 +29,6 @@ void DebugPrint(const char* fmt, ...);  // debug print
 int ShowYesNoDialogWithPoll(const char* title, const char* msg, int a);
 }
 
-ModuleTag lbl_8055F1A0;
 u32 lbl_8055F1A8 = ARGB(0x7F, 0, 0, 0);
 static MenuItem lbl_804987E0;
 u8 gSaveSpinnerLit[3];       // which circles are lit

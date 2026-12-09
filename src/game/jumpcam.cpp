@@ -2,6 +2,7 @@
 // player launches off one, the camera switches to a jump view with heart/whoosh sounds. Names are
 // guesses apart from the messages and keys.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/sound.h"
 #include "game/v2.h"
@@ -68,7 +69,6 @@ extern f32 gPhysicsTime;  // race clock
 
 f32 gJumpCamEffectsVolume = 1.0f;  // effects volume
 
-ModuleTag lbl_8055F4B8;
 u32 lbl_8055F4C0 = ARGB(0xFF, 0xFF, 0, 0);
 static MenuItem lbl_8049A010;
 u32 lbl_8055F4C4 = ARGB(0x7F, 0, 0, 0);

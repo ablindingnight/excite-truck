@@ -4,6 +4,7 @@
 #include <stdarg.h>
 #include <math.h>
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/gart.h"
 #include "game/sound.h"
 #include "game/textelem.h"
@@ -258,7 +259,6 @@ DashRowType gDashRowTypes[11] = {
 }  // extern "C"
 
 extern "C" {
-ModuleTag lbl_8055D478;
 u32 lbl_8055D480 = ARGB(0x7F, 0, 0, 0);
 u32 gDashBevelLight = ARGB(100, 0xFF, 0xFF, 0xFF);
 u32 gDashBevelDark = ARGB(100, 0, 0, 0);

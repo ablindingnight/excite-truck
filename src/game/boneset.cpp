@@ -3,6 +3,7 @@
 // one quaternion per bone) and from given world frames, then handing the skin matrices to the model.
 // Names are guesses.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include <string.h>
 #include "game/vec3_init.h"
 #include "game/math_types.h"
@@ -149,7 +150,6 @@ static inline void Transpose(Mtx33* m) {
     m->zy = t;
 }
 
-ModuleTag lbl_8055EAB8;
 
 extern "C" {
 

@@ -2,6 +2,7 @@
 // acceleration (position, speed, acceleration each), solves the quadratic for when the second reaches
 // the first, with fallbacks for equal accelerations, and records which case applied. Names are guesses.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/mathutil.h"
 
 extern "C" {
@@ -29,7 +30,6 @@ struct Motion {
 };
 
 
-ModuleTag lbl_8055E0F8;
 s32 gCatchupCase;  // solver case
 
 extern "C" {

@@ -2,6 +2,7 @@
 // loading "<name>.val" for its car width/length, the current league selection, and the player-to-driver
 // table. Names are guesses.
 #include "game/common.h"
+#include "game/moduletag.h"
 
 extern "C" {
 int sprintf(char* s, const char* fmt, ...);
@@ -22,7 +23,6 @@ void ClearPlayer(int player);
 
 #include "game/league.h"
 
-ModuleTag lbl_8055E0D8;
 u8 gLeaguesInitialized;
 s32 gCurrentLeagueIndex = -1;
 League* gLeagues[4];

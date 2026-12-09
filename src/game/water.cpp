@@ -5,6 +5,7 @@
 // the mirrored world and a shared sky cube ("skybox") into a 256x256 target. A gen_surf model adds
 // animated surface rings. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/rvec.h"
 #include <revolution/MTX/vec.h>
 // World units per grid cell (name unproven): retail's first .sdata2 entry. A whole number, so MWCC keeps the load.
@@ -205,7 +206,6 @@ u8 gWaterDrawEnabled = 1;
 u8 gWaterReflectEnabled = 1;
 f32 lbl_8055CF74 = 4.0f;
 
-ModuleTag lbl_8055FAD0;
 
 static const u32 lbl_8055FAD8 = ARGB(0xFF, 0xFF, 0, 0);
 s32 gWaterSystemCount;

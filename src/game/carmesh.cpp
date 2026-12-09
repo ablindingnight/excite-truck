@@ -1,6 +1,7 @@
 // Car meshes (0x801D1C68-0x801D21C0): loads a 'CMsh' resource, checks its version, byte-swaps its tables and
 // turns their file offsets into pointers. Names are guesses apart from the messages.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/byteswap.h"
 
 extern "C" {
@@ -70,7 +71,6 @@ struct MeshPart {
     u32 w[7];
 };
 
-ModuleTag lbl_8055E920;
 
 extern "C" {
 

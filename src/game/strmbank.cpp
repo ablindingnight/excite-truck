@@ -1,6 +1,7 @@
 // Stream banks (0x802E7578-0x802E7770): the global stream-bank manager and its forwarders; this build only
 // ever creates the "null" manager. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include <revolution/OS/OS.h>
 
 extern "C" {
@@ -41,7 +42,6 @@ public:
     virtual void vf34(void);
 };
 
-ModuleTag lbl_8055FFE8;
 StrmBank* gStreamBank;
 
 extern "C" {

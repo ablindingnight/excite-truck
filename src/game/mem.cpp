@@ -2,6 +2,7 @@
 // "stackmem" heaps (MEM1/MEM2) with cookie-checked block headers, plus the light stack allocator.
 // Names are guesses.
 #include "game/common.h"
+#include "game/moduletag.h"
 
 #define STACK_COOKIE 0x53544B41  // 'STKA'
 #define FILL_BYTE 0xE3
@@ -120,7 +121,6 @@ public:
 
 }  // namespace
 
-ModuleTag lbl_8055DF78;
 StackHeap gMem1Heap;  // MEM1
 StackHeap gMem2Heap;  // MEM2
 u8 gMemEnabled;   // enabled

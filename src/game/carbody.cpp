@@ -3,6 +3,7 @@
 // per-car tuning accessors. Written against raw field offsets; the large routines are still stubs.
 // Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/carsound.h"
 #include "game/plainvec.h"
 #include "game/floatval.h"
@@ -237,7 +238,6 @@ static inline int NearZero(f32 x) {
     return FAbs(x) <= __float_epsilon[0];
 }
 
-ModuleTag lbl_8055E4C0;
 extern const u32 lbl_8055E4C8 = ARGB(0x7F, 0, 0, 0);
 u32 lbl_8055E4CC = ARGB(0xFF, 0xFF, 0, 0);
 s32 gCarBodyCount;

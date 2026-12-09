@@ -4,6 +4,7 @@
 // field offsets; the large collide routines are still stubs. Names are guesses apart from the
 // strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include <revolution/MTX/vec.h>
 // NOTE (legitimate source): this unit owns CollShapeIface's table, so it switches the novtable macro off (see game/collshape.h).
 #define COLLSHAPE_IFACE_DECL
@@ -173,7 +174,6 @@ void SetStaticCollEnabled(StaticCollObject* p, u32 v);
 void* operator new(size_t size, const char* tag);
 void operator delete(void* p);
 
-ModuleTag lbl_8055E590;
 u32 lbl_8055E598 = ARGB(0xFF, 0xFF, 0, 0);
 u32 lbl_8055E59C = ARGB(0xFF, 0xFF, 0, 0);
 u8* gTrackCollisionMesh;  // track collision mesh

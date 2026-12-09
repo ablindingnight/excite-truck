@@ -4,6 +4,7 @@
 // rate or channel count changes. Built-in tracks can also be played from 'MMP3' resources. Names are
 // guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include <revolution/OS/OSMutex.h>
 #include <revolution/OS/OSThread.h>
 #include <string.h>
@@ -138,7 +139,6 @@ static u8 gMp3Mutex[0x18];    // OSMutex
 static u8 gMp3Thread[0x328];   // OSThread
 static u8 gMp3Id3Tag[0x80];    // ID3v1 tag
 
-ModuleTag lbl_80560058;
 u8 gSdReaderInUse;  // reader in use
 volatile u8 gSdInserted;  // SD inserted
 volatile u8 gMp3ThreadRunning;  // thread running

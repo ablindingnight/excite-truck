@@ -1,6 +1,7 @@
 // Recent-damage records per car (0x801CEC80-0x801CEFAC): four slots per car that age out, copied
 // into the race's per-player display data. Names are guesses.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/carbody.h"
 
 void* operator new[](size_t size, const char* tag);
@@ -72,7 +73,6 @@ RaceCarRec* GetRaceCarRec(int id);
 void FillTrailerDamageEntries(DmgRace* r);
 }
 
-ModuleTag lbl_8055E888;
 DmgCar* gDamageCarInfo;
 
 extern "C" {

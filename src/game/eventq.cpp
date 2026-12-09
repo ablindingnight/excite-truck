@@ -1,6 +1,7 @@
 // Event queue (0x80127A24-0x80127B5C): a 16-entry ring of 0x14-byte events filled elsewhere (the
 // producers were stripped) and drained here. Names are guesses.
 #include "game/common.h"
+#include "game/moduletag.h"
 
 struct QueuedEvent {
     s32 type;
@@ -14,7 +15,6 @@ extern "C" {
 void fn_80127464(void);
 }
 
-ModuleTag lbl_8055DF48;
 QueuedEvent gEventQueue[16];
 s32 gEventQueueHead;  // head
 s32 gEventQueueTail;  // tail

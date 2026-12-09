@@ -1,6 +1,7 @@
 // Name entry (0x8023FA50-0x8023FE20): the on-screen keyboard menu that asks for a player name and
 // stores it as the identity's default name. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/menu.h"
 
 extern "C" {
@@ -32,7 +33,6 @@ int UIDoMappedDialog(MenuDesc* desc, int x, int y, int a);
 static inline MenuItem Text(const char* name, const char* text, const CaptionContext& context) {
     return MenuItem(context, name, text);
 }
-ModuleTag lbl_8055F1D0;
 
 static MenuItem lbl_804987F8;
 extern const u32 lbl_8055F1D8 = ARGB(0x7F, 0, 0, 0);

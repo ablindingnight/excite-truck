@@ -2,6 +2,7 @@
 // with a cookie, version and size), saved behind a checksummed 'MCSH' header and loaded back only
 // if every chunk's format still matches. Names are guesses apart from the messages.
 #include "game/common.h"
+#include "game/moduletag.h"
 
 extern "C" {
 void* memset(void* dst, int c, size_t n);
@@ -42,7 +43,6 @@ struct MemCardHeader {
     u8 data[1];              // offset 0x20D0
 };
 
-ModuleTag lbl_8055FFB8;
 s32 gMemCardChunkCount;  // chunks
 u8 lbl_8055FFC4;
 u8 lbl_8055FFC5;

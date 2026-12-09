@@ -4,6 +4,7 @@
 // the shake prompt and the white-out flash with crashlyt.val. Names are guesses apart from the
 // strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/units.h"
 #include "game/gamemode.h"
 #include "game/sound.h"
@@ -168,7 +169,6 @@ public:
 };
 }  // namespace
 
-ModuleTag lbl_8055E9F8;
 u32 lbl_8055EA00 = ARGB(0x7F, 0, 0, 0);
 CrashMode* gCrashMode;
 f32 gCrashStartDamage = 2.0f;

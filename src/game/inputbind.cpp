@@ -3,6 +3,7 @@
 // writing them as option strings and finding the control the player is pressing. Names are guesses
 // apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/mathutil.h"
 #include "game/binding.h"
 #include "game/locstring.h"
@@ -65,7 +66,6 @@ BindEntry gBindEntries[0x7A] = {
 };
 }
 
-ModuleTag lbl_8055E5C0;
 u8 gKeyboardBindingsDisabled;          // keyboard disabled
 BindEntry* gBindableControls;  // the bindable controls
 s32 gBindEntryCount;         // how many

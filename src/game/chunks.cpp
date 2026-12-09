@@ -4,6 +4,7 @@
 // tumble with one of six random spins, fall, bounce once on the ground and sink away. Car chunks are
 // tinted with a dimmed copy of each car's colour. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/modelinfo.h"
 #include "game/carmodel.h"
 #include <revolution/MTX/vec.h>
@@ -200,7 +201,6 @@ const char* lbl_8055C958 = "Andrew";
 const char* lbl_8055C964 = "chunk";
 
 
-ModuleTag lbl_8055F760;
 Spin gChunkSpins[6];
 Bucket gChunkSystems;
 

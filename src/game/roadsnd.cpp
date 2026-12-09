@@ -1,6 +1,7 @@
 // Road sounds (0x8020CA30-0x8020CF68): per-surface rolling sounds from roadsnd.val, blended by
 // speed with the surface under the car's wheels. Names are guesses apart from the keys and messages.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/carbody.h"
 #include "game/mathutil.h"
 #include "game/units.h"
@@ -97,7 +98,6 @@ inline RoadSound::RoadSound(char* car) {
     FreeValueTable(table);
 }
 
-ModuleTag lbl_8055EE60;
 
 extern "C" {
 

@@ -3,6 +3,7 @@
 // and scales, dumping the world model, and the stats columns other units register. Names are guesses
 // apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/strcopy.h"
 #include "game/menu.h"
 #include "game/buildquery.h"
@@ -195,7 +196,6 @@ extern s32 gScreenHeight;  // screen height
 inline f32 Cooldown::Now(void) { return (f32)GetMilliseconds() / 1000.0f; }
 
 
-ModuleTag lbl_8055F9F0;
 u32 lbl_8055F9F8 = ARGB(0xFF, 0xFF, 0, 0);
 MenuItem lbl_804BE7B8;
 u32 lbl_8055F9FC = ARGB(0x7F, 0, 0, 0);

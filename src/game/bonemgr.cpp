@@ -4,6 +4,7 @@
 // word tables. Applying no command applies the default pose (80 zero vectors). Names are guesses apart from
 // the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/vec3_init.h"
 #include "game/camframe34.h"
 
@@ -123,7 +124,6 @@ public:
     u8 dirty;            // offset 0x25
 };
 
-ModuleTag lbl_8055FE50;
 u8 gBoneWordsChanged;
 BoneMgr* gBoneManager;
 BoneCmd* gLastBoneCmd;

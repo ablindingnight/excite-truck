@@ -3,6 +3,7 @@
 // steering value and an analogue throttle, keeps a short history of the tilt angle, drives the rumble motor
 // with a PWM accumulator and watches the radio sensitivity. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/joy.h"
 #include <revolution/KPAD/KPAD.h>
 #include <revolution/WPAD/WPAD.h>
@@ -75,7 +76,6 @@ struct Remote {
     s32 lastInfo;   // offset 0x634
 };
 
-ModuleTag lbl_80560000;
 u8 gRumbleAllowed;   // motor allowed
 u8 gRumbleLastPause = 0;  // last pause state
 s32 gWpadAllocCount;  // allocations

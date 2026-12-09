@@ -3,6 +3,7 @@
 // next gear pulls harder, and shifts automatically with a short delay between shifts. Names are
 // guesses apart from the "carelmgr"/"carelem" tags.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/carbody.h"
 #include "game/mathutil.h"
 
@@ -48,7 +49,6 @@ public:
     virtual void OnCarDestroyed(s32 a);
 };
 
-ModuleTag lbl_8055E910;
 CarGear* gCarGears;
 
 extern "C" void CreateCarGearMgr(void) { new ("carelmgr") CarGearMgr; }

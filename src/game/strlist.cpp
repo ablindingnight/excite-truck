@@ -1,11 +1,11 @@
 // Double-null-terminated string lists (0x8022D0D8-0x8022D228): clear, append and count. Names are guesses.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/strcopy.h"
 
 extern "C" u32 strlen(const char* s);
 
-ModuleTag lbl_8055EFD0;
 static MenuItem lbl_80497DE0;
 
 

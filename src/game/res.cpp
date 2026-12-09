@@ -3,6 +3,7 @@
 // loaded synchronously or through a background queue, plus double-buffered streaming of single
 // resources. Little-endian headers are byte-swapped on load. Names are guesses.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/bgobject.h"
 #include "game/pool.h"
 #include "game/byteswap.h"
@@ -109,7 +110,6 @@ struct ResSetHeader {
 
 class ResourceSet;
 
-ModuleTag lbl_8055DFF0;
 u8 gResourcesInitialized;
 u8 gResourceReadFailed;           // a read failed
 class TocLib* gTocLibrary;

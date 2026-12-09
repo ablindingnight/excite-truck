@@ -5,6 +5,7 @@
 // contests are passed by a grade (career) or a passing grade (challenge). Names are guesses apart from the
 // strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/highscore.h"
 #include "game/pathcareer.h"
 
@@ -87,7 +88,6 @@ struct PathEventList {
     s32 n;            // offset 0x4
 };
 
-ModuleTag lbl_8055F648;
 SlotPaths gSlotPaths[4];
 u8 gSlotPathsLoaded;
 Oracle* gEventPathOracle;

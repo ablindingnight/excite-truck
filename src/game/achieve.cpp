@@ -4,6 +4,7 @@
 // other names are guesses.
 #include <string.h>
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/strcopy.h"
 
 extern "C" {
@@ -71,7 +72,6 @@ struct AchStats {
 
 #include "game/achquery.h"
 
-ModuleTag lbl_8055D608;
 ValueTable* gAchievementsTable;
 u8 gScoreLimiterOn;
 s32 gMaxExcitePoints;

@@ -3,6 +3,7 @@
 // heading - by sampling the ground under three points around the car to get its up vector and building
 // its basis from that. Names are guesses apart from the message.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/tadds.h"
 #include "game/objteleport.h"
 #include "game/pathset.h"
@@ -54,7 +55,6 @@ void PlaceCarOnGround(CarPlace* r, const V2* pos, const V2* dir);
 void PlaceCarOnLine(CarPlace* r, LineFollower* f, f32 side, f32 dist);
 }
 
-ModuleTag lbl_8055E730;
 
 extern "C" {
 

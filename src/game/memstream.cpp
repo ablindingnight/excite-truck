@@ -1,6 +1,7 @@
 // Memory streams (0x8012F31C-0x8012F57C): a heap byte buffer plus a cursor that reads and writes words,
 // blocks and in-place pointers. Names are guesses.
 #include "game/common.h"
+#include "game/moduletag.h"
 
 extern "C" void* memcpy(void* d, const void* s, size_t n);
 
@@ -37,7 +38,6 @@ public:
     s32 pos;         // offset 0x4
 };
 
-ModuleTag lbl_8055E020;
 
 extern "C" {
 

@@ -1,5 +1,6 @@
 // Simple uncompressed TGA loading and saving (0x802B4FB0-0x802B539C). Names are guesses.
 #include "game/common.h"
+#include "game/moduletag.h"
 
 extern "C" {
 void* memset(void* p, int c, size_t n);
@@ -32,7 +33,6 @@ struct SimpleTGA {
     u32* pixels;  // offset 0x8
 };
 
-ModuleTag lbl_8055F9D8;
 
 extern "C" {
 

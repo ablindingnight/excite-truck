@@ -2,6 +2,7 @@
 // static and dynamic obstacle rigid bodies, the extents/plane/polyvol/pmshvol readers and the
 // fence-pole binding ("fencepole: binding to %p"). Some names are descriptive.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/units.h"
 #include <revolution/MTX/vec.h>
 #include "game/collshape.h"
@@ -181,7 +182,6 @@ static inline int IsCar(const CollVolume* o) {
 }
 extern f32 gPhysicsTime;
 
-ModuleTag lbl_8055E5D8;
 u32 lbl_8055E5E0 = ARGB(0xFF, 0xFF, 0, 0);
 Obstacle* gLastChainedObstacle;
 s32 gLastObstacleChainGroup;

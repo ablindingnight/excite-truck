@@ -7,6 +7,7 @@
 // which is still unexplained.
 #include "types.h"
 #include "game/common.h"
+#include "game/moduletag.h"
 #include <revolution/MTX/vec.h>
 #include "game/math_types.h"
 #include "game/mathutil.h"
@@ -14,7 +15,6 @@
 
 // The unit's module tag, registered by its static initializer (the 8-byte function after the code, formerly the
 // separate split unk_8026E224).
-ModuleTag lbl_8055F4D8;
 
 extern "C" {
 

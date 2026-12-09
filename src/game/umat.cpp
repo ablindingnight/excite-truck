@@ -2,6 +2,7 @@
 // sets with road textures and a sky model, plus a global_parameters node. Names are guesses apart
 // from the keys and messages.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/arrayref.h"
 
 extern "C" {
@@ -66,7 +67,6 @@ struct UMatList : ArrayRef<UMat> {
     UMat storage[16];
 };
 
-ModuleTag lbl_8055F9E0;
 ValueNode* gUMatGlobalParams;  // global_parameters
 UMatTableList gUMatTables;
 UMatList gUMats;

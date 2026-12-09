@@ -1,6 +1,7 @@
 // Player tires (0x80279370-0x80279464): four tires for each of four players, reset to their defaults.
 // Names are guesses.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/units.h"
 
 struct TireState {
@@ -18,7 +19,6 @@ struct PlayerTires {
 };
 
 PlayerTires gPlayerTires[4];
-ModuleTag lbl_8055F5F8;
 
 extern "C" {
 

@@ -3,6 +3,7 @@
 // are freed when they stop, and creating device sounds through the mixer. Names are guesses apart
 // from the file name and messages.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/soundmgr.h"
 #include "game/bgobject.h"
 #include "game/mixer.h"
@@ -47,7 +48,6 @@ const VoiceBudget gVoiceBudgets[3] = {
 #include "dumpdata/gVoiceBudgets.inc"
 };
 
-ModuleTag lbl_8055ED98;
 ValMatrix gDefaultListenerMtx;
 ValVec3 gDefaultListenerVel;
 

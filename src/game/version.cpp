@@ -1,8 +1,8 @@
 // Build stamp and the ModuleTag list (0x8000D82C-0x8000D884).
 #include <string.h>
 #include "game/common.h"
+#include "game/moduletag.h"
 
-ModuleTag lbl_8055D448;
 ModuleTag* gModuleTags;
 
 char gBuildString[] = "Oct 10 2006 02:53:03 N-DBG RVL22-NTSC CW-0x4200 RLS dave_b ";

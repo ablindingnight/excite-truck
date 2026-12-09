@@ -4,6 +4,7 @@
 #include <string.h>
 #include <ctype.h>
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/mathutil.h"
 #include "game/gamedb.h"
 
@@ -90,7 +91,6 @@ VehicleInfo gPlayerVehicles[MAX_PLAYERS];
 PlayerUnk8 lbl_80357C00[MAX_PLAYERS];
 PlayerLookSlot gPlayerLooks[MAX_PLAYERS];
 
-ModuleTag lbl_8055D530;
 ValueTable* gDirtTable;
 ValueTable* gDriverTable;
 DriverInfo* gDriverInfoList;

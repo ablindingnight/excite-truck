@@ -1,6 +1,7 @@
 // GenericDrawList (0x801E76A8-0x801E78A0): a growable triangle-strip vertex/index buffer with a
 // C-style API. Names are guesses apart from the allocation tags.
 #include "game/common.h"
+#include "game/moduletag.h"
 
 void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
@@ -28,7 +29,6 @@ public:
     s32 maxIdx;      // offset 0x14
 };
 
-ModuleTag lbl_8055EAD8;
 
 GenericDrawList::GenericDrawList(s32 n) {
     verts = new ("DrawList verts") DrawVtx[n];

@@ -3,6 +3,7 @@
 // is reported (to a hook that is empty in the shipped game). The unit's other data is unreferenced
 // here (its users were stripped). Names are guesses.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/racesetup.h"
 #include "game/carreg.h"
@@ -30,7 +31,6 @@ struct RivalRace {
     u8 pad404[0x450 - 0x404];
 };
 
-ModuleTag lbl_8055F628;
 static MenuItem lbl_804A21E8;
 u32 lbl_8055F630 = ARGB(0x7F, 0, 0, 0);
 u8 lbl_804A2200[0x580];

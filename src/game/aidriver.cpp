@@ -2,6 +2,7 @@
 // flag distance, pit speed), creates per-car AI info, formats car numbers, and builds the driver object
 // behind each local car (AI, arena, park or null). Names are guesses.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/units.h"
 #include "game/buildquery.h"
 #include "game/racesetup.h"
@@ -117,7 +118,6 @@ extern const f32 lbl_8056010C;
 extern Proxer* gProxer;  // AI system
 extern u32 gPhysicsFrame;
 
-ModuleTag lbl_8055E098;
 f32 gGreenFlagLon;  // green flag distance
 f32 gAiRttGreenFlagLon;  // green flag distance (reverse)
 f32 gAiPitSpeed;  // pit speed

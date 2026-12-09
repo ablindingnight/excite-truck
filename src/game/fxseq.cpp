@@ -2,6 +2,7 @@
 // books so far), each placed at an offset and played over its time window. Names are guesses
 // apart from the keys and messages.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/plainvec.h"
 
 extern "C" int strcasecmp(const char* a, const char* b);
@@ -75,7 +76,6 @@ public:
 extern "C" FXElem* CreateFlipBookElem(ValueNode* node);
 
 
-ModuleTag lbl_8055F790;
 
 extern "C" FXElem* CreateFlipBookElem(ValueNode* node) {
     FXElem* elem = new ("FlipBookElem") FlipBookElem(node);

@@ -3,6 +3,7 @@
 // last freed background is kept so that one created again with the same texture carries on where it
 // left off. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include <revolution/MTX/vec.h>
 #include "game/math_types.h"
 #include "game/uivertex.h"
@@ -59,7 +60,6 @@ struct BackNode {
     BackNode* next;   // offset 0x8
 };
 
-ModuleTag lbl_8055F008;
 class GBackStatic20 {
 public:
     GBackStatic20(void) {

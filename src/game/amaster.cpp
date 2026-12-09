@@ -2,6 +2,7 @@
 // event type, and the global functions that forward to it; a few GameMode helpers; and the null
 // master used when the event has none. Names are guesses apart from the messages and keys.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/gamemode.h"
 #include "game/gamemodector.h"
 #include "game/racesetup.h"
@@ -71,7 +72,6 @@ GameMode* CreateBetaMaster(const RaceSetup* s);
 GameMode* CreateCrushMaster(const RaceSetup* s);
 }
 
-ModuleTag lbl_8055E738;
 u32 lbl_8055E740 = ARGB(0xFF, 0xFF, 0, 0);
 GameMode* gCurrentArenaMaster;     // current master
 u8 gGreenFlagStarted;            // race started

@@ -1,6 +1,7 @@
 // Tuning menu (0x80257C10-0x80257FB8): the garage screen's sliders for a car's handling scales.
 // Names are guesses apart from the layout and element names.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/menu.h"
 
 // Handling scales edited by the garage sliders.
@@ -30,7 +31,6 @@ extern "C" {
 TuneScales* FindOrAddTweakMultiplier(const char*);  // the current car's scales
 }
 
-ModuleTag lbl_8055F358;
 static MenuItem lbl_80498E50;
 
 extern "C" void ShowCarTuneMenu(const char* chassis) {

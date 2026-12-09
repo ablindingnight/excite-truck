@@ -2,6 +2,7 @@
 // terrain regions over its time window) and the water/lava overlay model lists that blend between
 // the groups' states. Names are guesses apart from the file names, keys and messages.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/arrayref.h"
 #include "game/mathutil.h"
 
@@ -146,7 +147,6 @@ struct OmlList {
     OmlList* next;     // offset 0x34
 };
 
-ModuleTag lbl_8055E958;
 s32 gWeightMapModel;            // wlmap model
 OmlList* gOverlayModelLists;       // overlay model lists
 u8 gMGroupsLocked;             // groups locked

@@ -4,6 +4,7 @@
 // a value table. FabricTMH is the track model handler that creates them from track objects. Names
 // are guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/rmtx.h"
 #include "game/vec3_init.h"
 #include "game/plainvec.h"
@@ -177,7 +178,6 @@ void* GetImageRefName(void* model);
 extern f32 __float_epsilon[];
 }
 
-ModuleTag lbl_8055EC08;
 UniformFabricMan* gUniformFabricManager;
 NonUniformFabricMan* gNonUniformFabricManager;
 ManualFabricMan* gManualFabricManager;

@@ -3,6 +3,7 @@
 // layout sets. Class and function names are guesses.
 #include <math.h>
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/sound.h"
 #include "game/ilayout.h"
@@ -143,7 +144,6 @@ public:
 
 }  // namespace
 
-ModuleTag lbl_8055D5E8;
 static MenuItem lbl_80358668;
 u32 lbl_8055D5F0 = ARGB(0x7F, 0, 0, 0);
 

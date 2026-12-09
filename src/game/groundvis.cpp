@@ -2,6 +2,7 @@
 // keeps the active ground set, and walks the terrain quadtree to build per-frame visibility masks.
 // Names are guesses apart from the value keys and messages.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/faninfo.h"
 #include "game/groundvis.h"
 #include "game/raceopts.h"
@@ -158,7 +159,6 @@ void* memset(void* dst, int c, size_t n);
 void* operator new[](size_t size, const char* name);
 
 
-ModuleTag lbl_8055F960;
 u32 lbl_8055F968 = ARGB(0xFF, 0xFF, 0, 0);
 extern const f32 lbl_8055F96C = DegToRad(45.0f);
 GroundSet* gActiveGroundSet;   // active ground set

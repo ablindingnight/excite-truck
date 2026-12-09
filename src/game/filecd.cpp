@@ -2,6 +2,7 @@
 // read through an aligned bounce buffer with retries while the drive reports a problem. Names are
 // guesses apart from the messages.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include <revolution/DVD/dvd.h>
 #include <revolution/DVD/dvdfs.h>
 #include <revolution/OS/OSError.h>
@@ -202,7 +203,6 @@ struct FileNode {
     u8 data[0x90];  // offset 0x1
 };
 
-ModuleTag lbl_8055FF30;
 u8 gFileDiskStorage[8];
 void* lbl_8055FF40;   // no node
 u8 gDiscReadBuffer[0x20000];  // read buffer

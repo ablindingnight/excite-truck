@@ -3,6 +3,7 @@
 // for each wheel in contact with the ground and by landing events, plus the "bilinear partsys"
 // ground marks used by the dust trail. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/rvec.h"
 #include "game/partparams.h"
 #include "game/plainvec.h"
@@ -407,7 +408,6 @@ struct TrailType {
     s32 type;
 };
 
-ModuleTag lbl_8055F868;
 s32 gPaintTrailParticles;           // paint trail particles
 TrailSys* gTerrainTrails[8];  // per terrain
 

@@ -1,6 +1,7 @@
 // String tables (0x8012F150-0x8012F31C): 'STAB' resources holding fixed-stride rows of strings with one
 // column per language, byte-swapped on first load. Names are guesses.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/byteswap.h"
 
 struct StringTable {
@@ -17,7 +18,6 @@ void* ResourceGet(const char* name, u32 type, u32* info, s32* size, bool* first,
 int ReleaseResource(void* p);
 }
 
-ModuleTag lbl_8055E018;
 
 extern "C" {
 

@@ -2,6 +2,7 @@
 // model's light nodes, drawn as camera-facing flares and car-aligned glow quads. Names are guesses
 // apart from the node names and value keys.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/plainvec.h"
 #include "game/vecmatrix.h"
 #include "game/carlights.h"
@@ -70,7 +71,6 @@ static const QuadIdx gCarLightQuadIndices = {{0, 1, 2, 1, 2, 3}};
 
 s32 gCarLightsTexture = -1;  // flare texture
 s32 gCarGlowTexture = -1;  // glow texture
-ModuleTag lbl_8055F768;
 LightSet gCarLightSets[8];
 
 extern "C" {

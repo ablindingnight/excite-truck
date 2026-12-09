@@ -2,6 +2,7 @@
 // restart, post-race), the race mode requests with their screen fader, the frame clock and the physics
 // state listeners. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/statepacket.h"
 #include "game/locstring.h"
 #include "game/raceopts.h"
@@ -98,7 +99,6 @@ public:
     virtual void End(void);      // 0x18
 };
 
-ModuleTag lbl_8055E3B0;
 u32 lbl_8055E3B8 = ARGB(0xFF, 0xFF, 0, 0);
 u8 gPhysicsActive;
 u8 gPhysicsPaused;

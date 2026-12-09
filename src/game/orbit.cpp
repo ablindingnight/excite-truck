@@ -6,6 +6,7 @@
 // and when the player cannot finish in time the "turtle" mode turns it all off. Names are guesses apart
 // from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/racesetup.h"
 #include "game/carbody.h"
 #include "game/pathset.h"
@@ -173,7 +174,6 @@ struct OrbitConfig {
 
 struct OrbitCarState;
 
-ModuleTag lbl_8055E310;
 f32 gOrbitTime;  // time
 f32 gOrbitSpeedFactor;  // player speed factor
 f32 gOrbitPlayerTotalLon;  // player total lon

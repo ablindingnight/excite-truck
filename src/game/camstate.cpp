@@ -2,6 +2,7 @@
 // update routines.
 // Written against raw field offsets; the large routines are still stubs. Names are guesses.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/carbody.h"
 #include "game/rvec.h"
 #include "game/units.h"
@@ -25,7 +26,6 @@ void GetCurrentNamedCamPose(u8* a, u8* b);
 void fn_802704D4(int a, u8* p);
 }
 
-ModuleTag lbl_8055F570;
 
 extern "C" {
 

@@ -2,6 +2,7 @@
 // on at least the given lap drives into them, fire their "act_seq" sequence at the midpoint of the bound's
 // longest edge. Registered as a race listener. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/glow.h"
 #include "game/v2.h"
 #include "game/arrayref.h"
@@ -89,7 +90,6 @@ public:
     Glow glow;                    // offset 0xA14
 };
 
-ModuleTag lbl_8055E380;
 u32 lbl_8055E388 = ARGB(0xFF, 0xFF, 0, 0);
 
 inline TechDemoMaster::TechDemoMaster(void) { AddPhysicsListener(this); }

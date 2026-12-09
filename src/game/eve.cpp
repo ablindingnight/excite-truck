@@ -4,6 +4,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/event.h"
 #include "game/strcopy.h"
@@ -101,7 +102,6 @@ ModeInfo gModeInfo[] = {
     {MODE_CHALLENGE, "challenge", "eves.val", 0, 0, 0},
 };
 
-ModuleTag lbl_8055D4F8;
 u8 gEvesLoaded;           // loaded
 s32 gTrackCount;          // tracks
 s32 gEventCount;          // events

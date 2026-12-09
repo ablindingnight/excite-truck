@@ -3,6 +3,7 @@
 // 4-float records. Names are guesses apart
 // from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/wheelsetup.h"
 #include "game/rvec.h"
 #include "game/units.h"
@@ -95,7 +96,6 @@ struct CxEntry {
     s32 surface[4];  // offset 0x4, per wheel
 };
 
-ModuleTag lbl_8055E780;
 u32 lbl_8055E788 = ARGB(0xFF, 0xFF, 0, 0);
 s32 gMassListUsed;
 s32 gMassListCarCount;           // cars

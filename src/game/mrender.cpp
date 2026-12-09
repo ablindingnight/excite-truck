@@ -4,6 +4,7 @@
 // fullscreen and screen-rectangle fills, the "mrDrawList" pooled draw lists and the light
 // direction. Names are guesses apart from the messages.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/rvec.h"
 #include "game/pool.h"
 #include <revolution/MTX/vec.h>
@@ -92,7 +93,6 @@ static inline f32 fabsf(f32 x) { return __fabs(x); }
 static inline BOOL Equal(f32 a, f32 b) { return fabsf(a - b) <= __float_epsilon[0]; }
 
 
-ModuleTag lbl_8055FC28;
 s32 gRenderDepthMode;  // depth mode
 u8 lbl_8055FC34;
 u8 gRenderCameraSaved;  // camera saved

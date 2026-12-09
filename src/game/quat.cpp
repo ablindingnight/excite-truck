@@ -1,5 +1,6 @@
 // Quaternion slerp (0x8012F57C-0x8012F7E0). Names are guesses.
 #include "game/common.h"
+#include "game/moduletag.h"
 
 extern "C" {
 double sqrt(double x);
@@ -42,7 +43,6 @@ static inline f32 sqrtf(f32 x) { return sqrt(x); }
 static inline f32 sinf(f32 x) { return sin(x); }
 static inline f32 atan2f(f32 y, f32 x) { return atan2(y, x); }
 
-ModuleTag lbl_8055E028;
 
 extern "C" void QuatSlerp(Quat* out, const Quat* a, const Quat* b, f32 t) {
     f32 cosom = a->w * b->w + a->x * b->x + a->y * b->y + a->z * b->z;

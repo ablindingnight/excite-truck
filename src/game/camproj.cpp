@@ -1,6 +1,7 @@
 // Camera projection setup (0x801EA1FC-0x801EA4B4): field of view, near/far planes and clear color
 // for the race, the menus and the intro. Names are guesses.
 #include "game/common.h"
+#include "game/moduletag.h"
 
 int GetEventSizeClass(int type);
 
@@ -31,7 +32,6 @@ f32 gProjectionFov = 61.5f;  // field of view (radians once set)
 
 inline f32 DegToRad(f32 d) { return 0.017453292f * d; }
 
-ModuleTag lbl_8055EB50;
 u8 lbl_8055EB58;
 u8 gRaceProjectionActive;
 ProjState gRaceCameraProjection;

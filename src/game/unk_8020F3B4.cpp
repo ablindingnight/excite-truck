@@ -1,3 +1,5 @@
+#include "game/common.h"
+#include "game/moduletag.h"
 // Code 0x8020F3B4-0x802114F4, imported verbatim from the upstream project (github.com/orangedude27/excite-truck,
 // CC0; file src/auto/text_8020F3B4_.c), where its functions match exactly. Unit name is provisional.
 // CLEANUP: automated-decompiler source with raw offsets and placeholder types; rewrite with real types
@@ -1029,7 +1031,6 @@ extern int fn_8002B1D8(const char *, const char *, int);
 // this unit and the two weak list dtors follow it (they sat at the head of uiapi's split).
 }  // extern "C"
 // ModuleTag comes from game/common.h (via game/ilayout.h).
-ModuleTag lbl_8055EEB0;
 MenuItem lbl_80489C88;
 u32 lbl_8055EEB8 = ARGB(0x7F, 0, 0, 0);
 char gTrackMusicSaveData[0x6400];

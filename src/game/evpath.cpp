@@ -4,6 +4,7 @@
 // against raw field offsets; the large screen routines are still stubs. Names are guesses apart from
 // the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/mathutil.h"
 #include "game/ptrint.h"
 #include "game/gamedb.h"
@@ -74,7 +75,6 @@ struct AnimName {
     char name[30];
 };
 
-ModuleTag lbl_8055F670;
 
 // The "cup unlocked" flash shown in the unlock message box (menu item type 5).
 class EventUnlockFx : public MenuState {

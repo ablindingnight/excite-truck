@@ -5,6 +5,7 @@
 // animation (awards_pr.val / awardsart.art). Single-player only (Off() = more than one player). The records
 // animation setup (SetupRecordAnimation) and the pop-up draw are decompiled. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/ilayout.h"
 #include "game/textelem.h"
 #include "game/raceopts.h"
@@ -306,7 +307,6 @@ struct StatsModule {
 
 }  // namespace
 
-ModuleTag lbl_8055E878;
 u8 gAwardsInitialized;
 StatsModule* gStatsModule;
 

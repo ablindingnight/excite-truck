@@ -4,6 +4,7 @@
 // parent bags around it, taking points quadrant by quadrant and rescaling them. Each point then looks up six
 // ids for the caller. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 
 extern "C" {
 void* memset(void* dst, int c, size_t n);
@@ -174,7 +175,6 @@ struct SkagGrid {
 
 }  // namespace
 
-ModuleTag lbl_8055F9C0;
 s32 gSkagOwnerFilter;                 // only grids built for this owner (-1: any)
 u16 gNextSkagPointId;                 // next point id
 SkagVec<SkagBag*>* gSkagBagTable;  // root bags

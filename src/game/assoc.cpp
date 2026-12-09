@@ -1,6 +1,7 @@
 // A small association table (0x801D0BE4-0x801D0CF0): up to 16 (key, key) -> pointer entries with lookup,
 // insert and remove-by-value. Names are guesses.
 #include "game/common.h"
+#include "game/moduletag.h"
 
 struct AssocEntry {
     s32 a;        // offset 0x0
@@ -9,7 +10,6 @@ struct AssocEntry {
 };
 
 static AssocEntry gAssocEntries[16];
-ModuleTag lbl_8055E8D0;
 s32 gAssocEntryCount;
 s32 lbl_8055E8DC;
 

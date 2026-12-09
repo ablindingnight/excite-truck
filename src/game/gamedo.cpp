@@ -1,6 +1,7 @@
 // Single events (0x8023B764-0x8023C2B4): sets up and runs one event, head-to-head sessions and
 // direct-to-track starts from the command line. Names are guesses apart from the messages.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/strcopy.h"
 #include "game/davmap.h"
@@ -104,7 +105,6 @@ static inline int Abs(int v) {
     return v < 0 ? -v : v;
 }
 
-ModuleTag lbl_8055F130;
 static MenuItem lbl_80498770;
 int gDirectToTrackPlayers = 1;  // players for direct-to-track starts
 

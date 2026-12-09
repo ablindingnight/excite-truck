@@ -4,6 +4,7 @@
 // blended towards that each frame and snapped when a packet asks for it. Names are guesses apart
 // from the allocation tag.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/proxer.h"
 #include "game/units.h"
 #include <revolution/MTX/vec.h>
@@ -107,7 +108,6 @@ void Transform__10CollVolumeFv(CarBody* b);
 extern s32 gPhysicsFrame;  // frame counter
 extern Proxer* gProxerPtr;
 
-ModuleTag lbl_8055E5B8;
 
 extern "C" {
 

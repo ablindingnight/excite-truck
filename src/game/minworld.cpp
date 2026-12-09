@@ -2,6 +2,7 @@
 // ring of radius 325 around the origin and kept circling at a set speed. The slot table mirrors each
 // body for the caller. Names are guesses apart from the timeout message.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/floatval.h"
 #include "game/sqrtf.h"
 #include "game/rvec.h"
@@ -157,7 +158,6 @@ extern f32 __float_epsilon[];  // FLT_EPSILON
 
 #define NearZero(x) ((f32)__fabs(x) <= __float_epsilon[0])
 
-ModuleTag lbl_8055F2F0;
 s32 gMinWorldBodyCount;      // body count
 MWSpeed gMinWorldTargetSpeed;  // target speed
 u8 lbl_8055F308;

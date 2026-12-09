@@ -4,6 +4,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/locstring.h"
 #include "game/gamedb.h"
@@ -50,7 +51,6 @@ struct Unk_8000822C {
     u32 flags;  // offset 0x10
 };
 
-ModuleTag lbl_8055D358;
 static MenuItem lbl_8034EF20;
 TrackList gTrackListData;
 

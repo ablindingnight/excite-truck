@@ -4,6 +4,7 @@
 // with a small torque, and is parked below the world (y -500) when idle or off the ground. Also packs its
 // pose into the render buffer and its state into replay packets. Names are guesses apart from the string.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/lerpmtx.h"
 #include "game/wheel.h"
 #include "game/carbody.h"
@@ -53,7 +54,6 @@ struct WheelPose {
 
 extern "C" CarBody* GetRaceCarRec(int car);
 
-ModuleTag lbl_8055E648;
 s32 gLooseWheelCount;  // wheels in the pool
 s32 gNextLooseWheel;  // next wheel to throw
 Wheel* gLooseWheels[16];

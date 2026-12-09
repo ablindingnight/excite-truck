@@ -2,6 +2,7 @@
 // times/distances and AI exceptions), shared through a small reference-counted cache keyed by the ideal
 // line resource name. Names are guesses apart from the keys and messages.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/strcopy.h"
 
 extern "C" {
@@ -37,7 +38,6 @@ struct LineCache {
 
 static inline bool StrEq(const char* a, const char* b) { return strcmp(a, b) == 0; }
 
-ModuleTag lbl_8055E178;
 LineCache gLineInfoCache;
 
 extern "C" {

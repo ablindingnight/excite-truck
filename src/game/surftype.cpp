@@ -1,6 +1,7 @@
 // Surface types (0x801D02B0-0x801D0590): per-surface grip/slip/drag/sound/effect, overridden from
 // trksurf.val or surftype.val, and the surface-name to id lookup. Names are guesses apart from keys.
 #include "game/common.h"
+#include "game/moduletag.h"
 
 extern "C" {
 int sprintf(char* s, const char* fmt, ...);
@@ -23,7 +24,6 @@ SurfType gSurfTypes[8] = {
 #include "dumpdata/gSurfTypes.inc"
 };
 
-ModuleTag lbl_8055E8B8;
 u8 gSurfaceTypesLoaded;  // loaded
 
 extern "C" {

@@ -1,7 +1,7 @@
 // Sound sample rate (0x801293A4-0x801293B4). Names are guesses.
 #include "game/common.h"
+#include "game/moduletag.h"
 
-ModuleTag lbl_8055DFB0;
 
 extern "C" {
 

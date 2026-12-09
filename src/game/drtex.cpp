@@ -4,6 +4,7 @@
 // textures to TEXMAP0/1 (base), 2/4 (envmap) and 3 (lightmap), render-target copies, and texel
 // peek/poke. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/blendpair.h"
 #include "game/gxtex.h"
 #include <revolution/GX/GXTypes.h>
@@ -79,7 +80,6 @@ extern u32 gLastFinishedFrame;  // frame
 extern u32 gGxFrame;
 extern TexBind gGxTexState;
 
-ModuleTag lbl_8055FE08;
 static const u16 lbl_8055FE10 = BlendPair(GX_BL_ONE, GX_BL_ZERO);
 static const u16 lbl_8055FE12 = BlendPair(GX_BL_SRCALPHA, GX_BL_INVSRCALPHA);
 static const u16 lbl_8055FE14 = BlendPair(GX_BL_SRCALPHA, GX_BL_ONE);

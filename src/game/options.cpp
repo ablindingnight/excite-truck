@@ -2,6 +2,7 @@
 // [PLAYER0-3]), read from text files ("version 2", "name value" lines) inside BOPT resources, kept in a
 // 'OPTs' save block, with change callbacks and per-identity clearing. Names are guesses.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include <ctype.h>
 
 extern "C" {
@@ -71,7 +72,6 @@ s32 ParseOptionInt(const char* s);
 f32 ParseOptionFloat(const char* s);
 }
 
-ModuleTag lbl_8055E070;
 
 // Stripped from ET; only its string remains.
 extern "C" void OptionsSave(void) { DebugPrint("options.dat"); }

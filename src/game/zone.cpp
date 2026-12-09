@@ -8,6 +8,7 @@
 // literals pooled behind them (the original .data layout; see betarace.cpp).
 #include <math.h>
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/pathset.h"
 #include "game/glow.h"
@@ -813,7 +814,6 @@ static inline void LoadSound(GameSound*& s, const char* name) {
     }
 }
 
-ModuleTag lbl_8055E1A8;
 
 u32 lbl_8055E1B0 = ARGB(0xFF, 0xFF, 0, 0);
 u32 lbl_8055E1B4 = ARGB(0xFF, 0xFF, 0, 0);

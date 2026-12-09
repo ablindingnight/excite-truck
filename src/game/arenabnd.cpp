@@ -2,6 +2,7 @@
 // ("x, y" pairs), point-in-polygon tests against one bound or a whole set, and the per-event external
 // table lookup. Names are guesses apart from the message prefixes.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/carbody.h"
 #include "game/v2.h"
 #include "game/gamedb.h"
@@ -82,7 +83,6 @@ struct BoundSet {
 #include "game/tableref.h"
 #include "game/mathutil.h"
 
-ModuleTag lbl_8055E130;
 ValueTable* gArenaBoundTable;  // external bound table
 ValueNode* gArenaEventNode;   // event values
 char gExternalBoundTablePath[0x80];   // external table path

@@ -3,6 +3,7 @@
 // camera), the "emitter" instances placed by "partemit.val" (optionally attached to moving objects and
 // always on), and the world events that fire them. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/plainvec.h"
 #include "game/rvec.h"
 #include <revolution/MTX/vec.h>
@@ -154,7 +155,6 @@ static inline void ScaleAdd(RVec3* v, f32 k, const RVec3* a) {
 
 
 
-ModuleTag lbl_8055F810;
 s32 gEmitterNameCount;  // effect names
 s32 gEmitterDefCount;  // emitter definitions
 u32* gFullScreenTints; // per-view fog overlay colour

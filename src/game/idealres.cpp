@@ -3,6 +3,7 @@
 // extensions, and assigns each point its monotonic ilpos by driving an IdealFollower around the line.
 // Names are guesses apart from IdealLineRes (from its messages).
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/centerline.h"
 #include "game/v2.h"
 #include "game/byteswap.h"
@@ -69,7 +70,6 @@ public:
     u8 pad5C[0xC];
 };
 
-ModuleTag lbl_8055E0E8;
 
 static inline f32 Dot4(f32 ax, f32 ay, f32 bx, f32 by) { return ax * bx + ay * by; }
 

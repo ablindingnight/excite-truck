@@ -9,6 +9,7 @@
 // their literals pooled behind them (the original .data layout; see betarace.cpp). LoadOverlays calls Reset/Load
 // instead of inlining them, so it is compiled without inlining.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/units.h"
 #include "game/deity.h"
@@ -480,7 +481,6 @@ public:
 };
 }
 
-ModuleTag lbl_8055E390;
 extern const u32 lbl_8055E398 = ARGB(0xFF, 0xFF, 0, 0);
 extern const u32 lbl_8055E39C = ARGB(0xFF, 0xFF, 0, 0);
 static MenuItem lbl_80430378;

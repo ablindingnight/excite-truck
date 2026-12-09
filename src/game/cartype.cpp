@@ -1,6 +1,7 @@
 // Car type helpers (0x80279464-0x8027953C): subsystem start/stop and CarTypeIsReal. Names are guesses apart
 // from the message.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/raceopts.h"
 
 extern "C" {
@@ -12,7 +13,6 @@ void fn_80279D3C(void);
 }
 
 
-ModuleTag lbl_8055F600;
 
 extern "C" {
 

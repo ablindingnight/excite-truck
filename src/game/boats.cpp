@@ -1,6 +1,7 @@
 // Background boats (0x802C2298-0x802C26F0): reads boat models and positions from _boat.val and
 // draws them bobbing and rolling. Names are guesses apart from the value keys.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/mtx33.h"
 #include "game/arrayref.h"
 #include "game/math_types.h"
@@ -31,7 +32,6 @@ struct BoatList : ArrayRef<Boat> {
 
 extern f32 gPhysicsTime;  // race clock
 
-ModuleTag lbl_8055FB58;
 BoatList gBoats;
 
 extern "C" {

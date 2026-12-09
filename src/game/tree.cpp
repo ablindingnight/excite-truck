@@ -6,6 +6,7 @@
 // out between 0.525 and 0.625) and the shadow pass, plus the preload job. Names are guesses apart from
 // the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/faninfo.h"
 #include <revolution/MTX/vec.h>
 // tree.cpp builds trunk TubeShapes through the inline constructors, so it emits the root shape table (weak, 0xC).
@@ -222,7 +223,6 @@ public:
     virtual ~TreePreloader(void);
 };
 
-ModuleTag lbl_8055FAA0;
 s32 gTreesDrawn;  // trees drawn
 s32 gTreeTriangleCount;  // triangles drawn
 bool gTreesCollide; // trees collide

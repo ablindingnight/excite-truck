@@ -4,6 +4,7 @@
 // queued per frame into blocks from a shared allocator and drawn with 16 random rotations per object,
 // swaying or facing the camera. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/arrayref.h"
 #include "game/mathutil.h"
 
@@ -311,7 +312,6 @@ bool HasChildNode(ValueNode* n, const char* name);
 void* fn_802B2C34(void* (*f)(const char*), const char* a);
 }
 
-ModuleTag lbl_8055F9A8;
 s32 gGroundObjectTriangleCount;  // triangles drawn
 s32 gGroundObjectsDrawn;  // objects drawn
 s32 gObjectsDropped;  // instances dropped

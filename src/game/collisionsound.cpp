@@ -1,4 +1,6 @@
 // Collision sounds and their replay messages (0x801B32C8-0x801B45E0).
+#include "game/common.h"
+#include "game/moduletag.h"
 #include "game/rvec.h"
 #include "game/mathutil.h"
 
@@ -83,7 +85,6 @@ void SetEventHandler(int,void*);
 void PhysReplayUninstallEventHandler(void*);
 void GamePanic(const char*,...);
 void __construct_array(void*,void*,void*,int,int);
-extern ModuleTag lbl_8055E6B8;
 
 void fn_801B3DBC(CollisionSoundManager*);
 void InitializeSoundPools(CollisionSoundManager*);
@@ -300,6 +301,5 @@ extern const KeyInfo gCollisionKeyInfo[43]={
 
 extern "C" {
 int gCollisionEffectFrames[8];
-ModuleTag lbl_8055E6B8;
 CollisionSoundManager* gCollisionSoundManagerPtr;
 }

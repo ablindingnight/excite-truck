@@ -3,6 +3,7 @@
 // warps, the ground layers - followed by the Bink movie player on its own SimpleHeap: open/close,
 // per-frame decode, and drawing the frame as a YUV quad. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include <revolution/GX/GXTypes.h>
 #include <revolution/GX/GXAttr.h>
 #include <revolution/GX/GXBump.h>
@@ -620,7 +621,6 @@ struct BinkMovie {
     u8 info[0xD8];    // offset 0x150
 };
 
-ModuleTag lbl_8055FEE0;
 SimpleHeap* gBinkHeap;
 u8* gBinkMemory;
 

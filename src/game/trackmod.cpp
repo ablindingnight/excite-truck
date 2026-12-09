@@ -6,6 +6,7 @@
 // textures, the facing test and its per-frame instances. Objects are created by name; their data is
 // byte-swapped on load. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/tvtx.h"
 #include <revolution/MTX/vec.h>
 #include "game/math_types.h"
@@ -360,7 +361,6 @@ public:
 // One scrolling-texture model (0x10).
 
 
-ModuleTag lbl_8055EBF8;
 u32 lbl_8055EC00 = ARGB(0xFF, 0xFF, 0, 0);
 extern const f32 kTrackMinSunElevation = DegToRad(45.0f);  // lowest sun elevation
 

@@ -2,6 +2,7 @@
 // with parent inheritance, typed getters (int/float/bool/enum/scale/vector/point/matrix/real), '@'
 // child links and checksums. Byte-swapped and pointer-relocated in place on load. Names are guesses.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/byteswap.h"
 
 extern "C" {
@@ -314,7 +315,6 @@ public:
     u8 data[4];             // offset 0x10
 };
 
-ModuleTag lbl_8055E058;
 
 extern "C" {
 

@@ -4,6 +4,7 @@
 // "mist" point clouds read from the track effect tables, a full-screen flash/tint and a lightning
 // model. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/partparams.h"
 #include <revolution/MTX/vec.h>
 #include "game/dropsource.h"
@@ -203,7 +204,6 @@ const char* gSnowQuadTexName = "snowquad.tex";
 const char* gSnowTexName = "snow.tex";
 const char* gRainTexName = "rain.tex";
 
-ModuleTag lbl_8055F878;
 f32 lbl_8055F880 = log2(10.0);
 f32 lbl_8055F884 = log2(2.0);
 SnowSystem* gSnowSystemPtr;

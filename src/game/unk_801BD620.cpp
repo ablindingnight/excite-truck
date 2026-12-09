@@ -9,6 +9,7 @@
 // remain for the PC port.
 
 #include "game/common.h"
+#include "game/moduletag.h"
 
 #include "game/mvec4.h"
 #include "game/mathutil.h"
@@ -41,7 +42,6 @@ struct SolverVector {
 #define ROTATE_WHEEL_LANES(r, v) SolverVector r; r.x = v.y; r.y = v.z; r.z = v.w; r.w = v.x; v.x = r.x; v.y = r.y; v.z = r.z; v.w = r.w
 #define BASIS_XY_PRODUCTS(a, b, v) vectorScratch.x = a.x * v.x + b.x * v.y; vectorScratch.y = a.y * v.x + b.y * v.y; vectorScratch.z = a.z * v.x + b.z * v.y
 
-ModuleTag lbl_8055E778;  // registered by this unit's __sinit (0x801BD620)
 
 // The unit's float constants are named objects defined after fn_801BA088 (in the target's .sdata2 order), so MWCC
 // does not fold them: the target adds 0 + 12 for real and keeps the zero first in every `zero + K`.

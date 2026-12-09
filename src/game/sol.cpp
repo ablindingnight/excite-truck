@@ -4,6 +4,7 @@
 // - that the collision code walks. Touching box ends are flagged first so joined boxes collide smoothly.
 // Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include <revolution/MTX/vec.h>
 #include "game/shapes.h"
 
@@ -28,7 +29,6 @@ struct SolEntry {
 
 extern "C" void fn_801B591C(void);
 extern "C" void fn_801B5984(void);
-ModuleTag lbl_8055E6E0;
 s32 gSolCellCount;  // cells made
 s32 gSolEntryCount;  // entries made
 

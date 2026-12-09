@@ -2,6 +2,7 @@
 // matmap2_b/g/r), editor painting into them, and saving them back as two .tga images. Names are
 // guesses apart from the file names and messages.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/mathutil.h"
 #include "game/strcat.h"
 #include "game/strcopy.h"
@@ -37,7 +38,6 @@ void FreeSimpleTGA(WeightImage* img);
 void save_simple_tga(const char* name, WeightImage* img);
 }
 
-ModuleTag lbl_8055FA88;
 u8 gLayerWeightsFixed;        // weights fixed (one layer everywhere)
 s32 gLayerWeightTextureHandles[6];    // weight texture handles
 void* gGroundWeightTextures[6];  // weight textures

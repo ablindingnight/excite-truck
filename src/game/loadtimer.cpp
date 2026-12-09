@@ -2,6 +2,7 @@
 // LoadTimerBegin("app_begin", ...) / LoadTimerProgress(). Names are guesses.
 #include <string.h>
 #include "game/common.h"
+#include "game/moduletag.h"
 
 extern "C" {
 void Begin2DUntexturedDraw(void);
@@ -22,7 +23,6 @@ struct LoadTimer {
     u32 elapsed;     // offset 0x90
 };
 
-ModuleTag lbl_8055D4E0;
 u32 lbl_8055D4E8 = ARGB(0x7F, 0, 0, 0);
 u8 gLoadTimerInitialized;
 u8 lbl_80558AD0 = 1;

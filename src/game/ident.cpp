@@ -3,6 +3,7 @@
 // get notified when the current slot changes. Names are guesses.
 #include <string.h>
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/strcopy.h"
 
 extern "C" {
@@ -42,7 +43,6 @@ struct IdentField {
     u32 offset;              // offset 0x14
 };
 
-ModuleTag lbl_8055D458;
 s32 gIdentCallbackCount;
 s32 gIdentFieldCount;
 void* gIdentInfoPtr;

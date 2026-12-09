@@ -1,11 +1,11 @@
 // Updatable registry (0x801D0CF0-0x801D0FA4): objects register themselves in a fixed list and get their
 // per-frame hooks called in registration order. Names are guesses.
 #include "game/common.h"
+#include "game/moduletag.h"
 
 #include "game/updatable.h"
 
 static Updatable* gUpdateList[16];
-ModuleTag lbl_8055E8E0;
 s32 gUpdateListCount;
 
 extern "C" {

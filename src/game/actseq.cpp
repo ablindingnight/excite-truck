@@ -5,6 +5,7 @@
 // done and then resets or stays finished; laps outside its active range park it. A rumble sound
 // and an on-screen text line are shared. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/deity.h"
 #include "game/sound.h"
@@ -186,7 +187,6 @@ struct ASText {
 
 extern f32 gPhysicsTime;  // race time
 
-ModuleTag lbl_8055E948;
 static MenuItem lbl_804422D8;
 u32 lbl_8055E950 = ARGB(0x7F, 0, 0, 0);
 Rumble gRumbleSound;

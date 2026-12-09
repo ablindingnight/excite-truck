@@ -1,9 +1,9 @@
 // AI hooks (0x8013A1E8-0x8013A264): empty per-race and per-car callbacks the AI driver calls into.
 // Names are guesses.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/menu.h"
 
-ModuleTag lbl_8055E140;
 extern const u32 lbl_8055E148 = ARGB(0xFF, 0xFF, 0, 0);
 static MenuItem lbl_8042F840;
 extern const u32 lbl_8055E14C = ARGB(0x7F, 0, 0, 0);

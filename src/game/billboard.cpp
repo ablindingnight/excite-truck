@@ -1,6 +1,7 @@
 // Camera-facing billboard quads (0x802CE860-0x802CE9FC): emits the four corners of a quad along the
 // camera's right/up axes, optionally mirrored. Names are guesses.
 #include "game/common.h"
+#include "game/moduletag.h"
 
 // Camera: common.h's PlainValMatrix.
 extern "C" {
@@ -10,7 +11,6 @@ void EndTriStrip(void);
 int AddStripVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int back);
 }
 
-ModuleTag lbl_8055FCF8;
 
 extern "C" {
 

@@ -5,6 +5,7 @@
 // events are posted; knocked-over trees are moved below the world and restored on reset. Names are guesses
 // apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/carbody.h"
 #include "game/rmtx.h"
 #include "game/math_types.h"
@@ -88,7 +89,6 @@ struct TreeEvent {
 };
 
 
-ModuleTag lbl_8055FB20;
 s32 gTreeClassCount;      // classes
 s32 gTreeCount;      // trees
 RMtx** gTreesById;   // trees by id

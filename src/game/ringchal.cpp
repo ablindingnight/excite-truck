@@ -4,6 +4,7 @@
 // timed ring challenge with its pre-race and results overlays ("ResultsOverlay:*", "PreRaceOverlay:*") and
 // scores rings by size and difficulty. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/mathutil.h"
 #include "game/units.h"
@@ -561,7 +562,6 @@ struct Race {
     s32 nCars;  // offset 0x3E0
 };
 
-ModuleTag lbl_8055E368;
 u32 lbl_8055E370 = ARGB(0xFF, 0xFF, 0, 0);
 static MenuItem lbl_80430358;
 extern RingChalMaster* gRingChalMaster;

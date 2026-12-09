@@ -1,13 +1,13 @@
 // Memory arenas (0x802E3DF8-0x802E3EB0): the usable MEM1/MEM2 range, start aligned to 128 bytes.
 // Names are guesses apart from the message.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include <revolution/OS/OSArena.h>
 
 extern "C" {
 void GamePanic(const char* fmt, ...);  // panic
 }
 
-ModuleTag lbl_8055FF28;
 
 extern "C" void GetMemoryArena(int id, u32* start, u32* size) {
     u32 hi = 0;

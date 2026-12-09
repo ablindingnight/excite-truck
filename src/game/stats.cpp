@@ -4,6 +4,7 @@
 // "RealStatistic" and "IntStatistic" messages give the names; the rest are guesses.
 #include <string.h>
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/gamedb.h"
 #include "game/highscore.h"
 #include "game/stattype.h"
@@ -201,7 +202,6 @@ void StatsSaveCallback(int event);
 void StatsIdentityCallback(int identity, int event);
 void StatsFirstLoad(void);
 
-ModuleTag lbl_8055D5C0;
 u8 gStatsInitialized;              // initialized
 StatsChunk* gStatsMemoryCard;     // memory card chunk
 StringPool* gStatsStrings;     // string pool

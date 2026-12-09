@@ -2,6 +2,7 @@
 // queued events are copied out and handed to every handler, which returns the event's payload size.
 // Names are guesses apart from the messages.
 #include "game/common.h"
+#include "game/moduletag.h"
 
 extern "C" {
 void* memset(void* dst, int c, u32 n);
@@ -17,7 +18,6 @@ struct EventQueue {
 };
 
 static EventHandler gEventHandlers[18][4];
-ModuleTag lbl_8055EBD0;
 
 extern "C" {
 

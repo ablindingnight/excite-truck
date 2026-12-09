@@ -1,6 +1,7 @@
 // Tutorial menu (0x80257FB8-0x80258354): picks a tutorial set, highlighting the sets already
 // passed, the current one and the locked ones. Names are guesses apart from the element names.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/menu.h"
 
 int IdentGetCurrentSlot(void);
@@ -32,7 +33,6 @@ void UISetMenuIndex(int index);
 int UIGetMenuIndex(void);
 }
 
-ModuleTag lbl_8055F360;
 static MenuItem lbl_80498E68;
 int gNextLessonSet;  // set holding the next lesson
 TutorialChoice gTutorialChoice;

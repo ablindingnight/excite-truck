@@ -1,6 +1,7 @@
 // Ground queries (0x801E9C80-0x801EA1FC): height, surface point and normal lookups on the track
 // collision mesh, with an optional cached triangle hint. Names are guesses.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include <revolution/MTX/vec.h>
 #include "game/plainvec.h"
 
@@ -14,7 +15,6 @@ void ApplyHeightDeforms(void);
 
 extern const s16 lbl_80562E28 = -2;  // shared "no hint" value
 
-ModuleTag lbl_8055EB48;
 
 extern "C" {
 

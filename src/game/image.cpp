@@ -1,6 +1,7 @@
 // Image helpers (0x802C5130-0x802C5390): null-safe wrappers around the gx image module.
 // Names are guesses.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/gart.h"
 #include "game/image.h"
 
@@ -14,7 +15,6 @@ void DrawCroppedPicture(gArtSet* img, int frame, f32 x, f32 y, f32 width, f32 he
 
 }  // extern "C"
 
-ModuleTag lbl_8055FC08;
 u32 lbl_8055FC10 = ARGB(0x7F, 0, 0, 0);
 u8 gImageNameWarned;
 

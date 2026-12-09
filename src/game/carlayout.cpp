@@ -2,6 +2,7 @@
 // bounds from its .car directory, shared by name and reference counted. Names are guesses apart
 // from the keys and messages.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/carlayout.h"
 #include "game/units.h"
 
@@ -20,7 +21,6 @@ void FreeValueTable(ValueTable* table);
 void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
 
-ModuleTag lbl_8055F5E8;
 CarLayout* gCarLayouts;  // loaded layouts
 
 static inline void SetInches(ValVec3* dst, const ValVec3& v) {

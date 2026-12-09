@@ -3,6 +3,7 @@
 // "tips:" messages give the subject; the names are guesses.
 #include <string.h>
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/gart.h"
 #include "game/camblend.h"
 #include "game/rmtx.h"
@@ -147,7 +148,6 @@ s32 gLoadingBarBackTopTexture = NO_TEXTURE;  // bar1bktop.tex
 s32 gLoadingBarBackBottomTexture = NO_TEXTURE;  // bar1bkbot.tex
 const char* gNoRecordText = "---";
 
-ModuleTag lbl_8055D620;
 u32 lbl_8055D628 = ARGB(0x7F, 0, 0, 0);
 TipCam gTipCams[MAX_TIP_CAMS];
 RaceGoals gLoadingRaceGoals;

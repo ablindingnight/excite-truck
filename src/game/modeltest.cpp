@@ -1,6 +1,7 @@
 // Model test screen (0x8024BE04-0x8024C070): the debug model viewer ("ModelTest!"). Names are guesses
 // apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 
 extern "C" {
 s32 LoadTextureByName(const char* name, int flags);  // load texture
@@ -74,7 +75,6 @@ static inline MTMtx* ViewAt(MTMtx* m, f32 dist) {
     return m;
 }
 
-ModuleTag lbl_8055F2A0;
 
 extern "C" {
 

@@ -4,6 +4,7 @@
 // re-timed and reordered, and export to "intrlude.txt"). Every function is written; the player state at
 // gInterludePlayer is still addressed by offsets in places. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/buildquery.h"
 #include "game/carbody.h"
 #include "game/camview.h"
@@ -3069,7 +3070,6 @@ int HandleInterludeKey(int key) {
 
 }  // extern "C"
 
-ModuleTag lbl_8055E7D0;
 extern const u32 lbl_8055E7D8 = ARGB(0xFF, 0xFF, 0, 0);
 u32 lbl_8055E7DC = ARGB(0x7F, 0, 0, 0);
 bool gInterludeEditorHidden;     // hidden

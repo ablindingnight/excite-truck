@@ -4,6 +4,7 @@
 // guesses.
 #include <math.h>
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/worldstate.h"
 #include "game/raceinfo.h"
 #include "game/gart.h"
@@ -108,7 +109,6 @@ struct HudColors {
     u32 c[15];
 };
 
-ModuleTag lbl_8055D520;
 extern const u32 lbl_8055D528 = ARGB(0xFF, 0xFF, 0, 0);
 extern const u32 lbl_8055D52C = ARGB(0x7F, 0, 0, 0);
 extern const HudColors gHudColors = {

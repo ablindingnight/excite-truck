@@ -3,6 +3,7 @@
 // drawing every window with the pointer on top, and the modal run loop that fades a window in,
 // runs it until it reports a result and fades it out again. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/gxcanvas.h"
 
@@ -110,7 +111,6 @@ extern u8 lbl_8055F024;
 
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
-ModuleTag lbl_8055EF60;
 extern const u32 lbl_8055EF68 = ARGB(0xFF, 0xFF, 0, 0);
 static MenuItem lbl_804908B0;
 extern const u32 lbl_8055EF6C = ARGB(0x7F, 0, 0, 0);

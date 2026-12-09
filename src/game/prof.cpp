@@ -2,6 +2,7 @@
 // build; what remains resets the per-frame counters, keeps the running time total and dumps the trace
 // list on shutdown. Names are guesses.
 #include "game/common.h"
+#include "game/moduletag.h"
 
 template <typename T, int N>
 class FixedArray {
@@ -57,7 +58,6 @@ void RegisterBackgroundTask(void (*fn)(void), const char* name);
 void RemoveBackgroundFunction(void (*fn)(void));
 }
 
-ModuleTag lbl_8055DF10;
 ProfSlot gProfSlots[16];
 // Two separate arrays (with the slots that makes three objects, so the reset function shares one base register).
 ProfCallback gProfCallbacks[4];

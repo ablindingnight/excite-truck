@@ -2,6 +2,7 @@
 // turns button presses and stick directions into key events through two key maps, with key repeat.
 // Names are guesses.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/joy.h"
 
 struct JoyPad {
@@ -34,7 +35,6 @@ void RegisterBackgroundTask(void (*fn)(void), const char* name);
 void RemoveBackgroundFunction(void (*fn)(void));
 }
 
-ModuleTag lbl_8055DFC8;
 JoyPad gJoyPads[4];
 KeyMap gGameKeyMap;  // game keys
 KeyMap gMenuKeyMap;  // menu keys

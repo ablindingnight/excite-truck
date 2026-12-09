@@ -2,6 +2,7 @@
 // progressive scan, Wii Remote rumble and speaker volume) once and caches them. Names are guesses apart from
 // the message.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include <revolution/SC/scapi.h>
 #include <revolution/SC/scsystem.h>
 
@@ -9,7 +10,6 @@ extern "C" {
 void GamePanic(const char* fmt, ...);  // panic
 }
 
-ModuleTag lbl_80560038;
 u8 gSysConfigRead;   // read
 s32 gSystemAspectRatio;  // widescreen
 s32 gConsoleSoundMode;  // sound mode

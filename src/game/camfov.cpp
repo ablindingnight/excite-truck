@@ -3,6 +3,7 @@
 // field offsets; the large routines and the initialiser are still stubs. Names are guesses apart from
 // the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/carbody.h"
 #include "game/mathutil.h"
 #include "game/units.h"
@@ -739,7 +740,6 @@ void UpdateChaseCameraView(CamRec* c) {
 }  // extern "C"
 
 
-ModuleTag lbl_8055F520;
 // The four view angles are set by the static initialiser in retail (not constant data): 75, 95, 125 and 110 degrees.
 f32 lbl_8055F528 = DegToRad(75.0f);
 f32 gReferenceFov = DegToRad(95.0f);  // reference field of view

@@ -5,6 +5,7 @@
 // C++ (it has a static initializer and calls through vtables); the fn_ functions keep C linkage.
 
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/strcopy.h"
 #include "game/mathutil.h"
@@ -449,7 +450,6 @@ char IsVolumeDashOpen(void) {
 // The module's statics, the same trio as achview and others: tag, list terminator, marker.
 }  // extern "C"
 
-ModuleTag lbl_8055EE68;
 MenuItem lbl_80489C70;
 u32 lbl_8055EE70 = ARGB(0x7F, 0, 0, 0);
 int gVolumeDashHandle;

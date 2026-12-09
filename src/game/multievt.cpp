@@ -4,6 +4,7 @@
 // The pickers and pages are real classes (names unproven): their vtables, the inline members emitted after
 // ChooseMultiplayerEvent and at the end of the unit, and the two this-adjust thunk pairs (0x8024BDDC..) are the compiler's.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/gamedb.h"
 #include "game/menu.h"
 #include "game/menuwidget_inl.h"
@@ -95,7 +96,6 @@ extern char* gMultiEventStatsText;
 
 // Copies at most n characters, always terminating.
 
-ModuleTag lbl_8055F280;
 MenuItem lbl_80498998;
 char gCareerEventTextureName[0x24];
 u32 lbl_8055F288 = ARGB(0x7F, 0, 0, 0);

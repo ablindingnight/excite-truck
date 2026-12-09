@@ -3,6 +3,7 @@
 // movie tool. Names come from the "Replay:" / "replay:" strings; function names are guesses.
 #include <stdio.h>
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/mathutil.h"
 #include "game/ilayout.h"
 #include "game/locstring.h"
@@ -167,7 +168,6 @@ struct ReplayClock {
     s32 time;  // offset 0x4
 };
 
-ModuleTag lbl_8055D360;
 static ReplayStatic lbl_8034F3B0;
 u32 lbl_8055D368 = ARGB(0x7F, 0, 0, 0);
 // The action list lives in a wrapper object; its implicit dtor is the one registered.

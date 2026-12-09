@@ -1,6 +1,7 @@
 // Car classes (0x8013C748-0x8013C9F4): the SUV/Truck/Featherweight/Heavyweight/Extreme classes, each
 // bound to its table in carclass.val, and the lookup of a chassis's class. Names are guesses.
 #include "game/common.h"
+#include "game/moduletag.h"
 
 extern "C" {
 int strcasecmp(const char* a, const char* b);
@@ -15,7 +16,6 @@ struct CarClass {
     ValueNode* node;   // offset 0x8
 };
 
-ModuleTag lbl_8055E180;
 ValueTable* gCarClassTable;  // carclass.val
 
 CarClass gCarClasses[] = {

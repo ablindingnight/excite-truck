@@ -2,6 +2,7 @@
 // "weather" table, the lightning flash state machine, and rain/thunder sounds. Names are guesses
 // apart from the value keys and sound names.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/sound.h"
 #include "game/weather.h"
 #include "game/mathutil.h"
@@ -59,7 +60,6 @@ static inline int ColorByte(const f32& f) {
     return v < 255 ? v : 255;
 }
 
-ModuleTag lbl_8055EA18;
 u8 gWeatherLoaded;  // loaded
 u8 gForceLightning;  // force a strike
 u8 gLightningEnabled;  // lightning enabled

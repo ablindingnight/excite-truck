@@ -2,6 +2,7 @@
 // in two lists, with the selected event's statistics beside them. Names are guesses apart from
 // the layout and element names.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/gamedb.h"
 
@@ -78,7 +79,6 @@ static const int gTrackRecordsWidths[2] = {32, 32};
 static const int gEventRecordsWidths[2] = {32, 20};
 static const int gStatsTableWidths[2] = {20, 20};
 
-ModuleTag lbl_8055F348;
 static MenuItem lbl_80498E38;
 u32 lbl_8055F350 = ARGB(0x7F, 0, 0, 0);
 

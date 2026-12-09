@@ -2,6 +2,7 @@
 // japanese.res), metric/imperial unit systems tunable from units.val, LocString (cached lookups
 // keyed by a global version), and number/time/ordinal formatting. Names are guesses.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/locstring.h"
 #include <ctype.h>
@@ -88,7 +89,6 @@ const char* GetLocalizedString(const char* key);
 void LoadLanguageFile(int lang);
 }
 
-ModuleTag lbl_8055E038;
 static MenuItem s_unk;
 u32 lbl_8055E040 = ARGB(0x7F, 0, 0, 0);
 u32 gLocaleVersion;  // localization version

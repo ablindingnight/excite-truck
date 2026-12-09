@@ -1,6 +1,7 @@
 // Loading screen state (0x802445FC-0x8024497C): the menu state shown while a race loads; it fades
 // the music and the screen over its duration. Names are guesses apart from the layout name.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/gamedb.h"
 #include "game/menu.h"
 
@@ -58,7 +59,6 @@ public:
 // MenuDesc: game/menu.h.
 extern "C" int UIDoMappedDialog(MenuDesc* desc, int x, int y, int a);
 
-ModuleTag lbl_8055F218;
 static MenuItem lbl_80498860;
 u32 lbl_8055F220 = ARGB(0x7F, 0, 0, 0);
 

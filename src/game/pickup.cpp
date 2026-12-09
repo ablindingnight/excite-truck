@@ -5,6 +5,7 @@
 // collects a pickup when it falls in the car's footprint. Names are guesses apart from the strings.
 #include "game/camframe34.h"
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/sqrtf.h"
 #include "game/shapes.h"
 #include "game/v2.h"
@@ -247,7 +248,6 @@ public:
 
 }  // namespace
 
-ModuleTag lbl_8055E348;
 u32 lbl_8055E350 = ARGB(0xFF, 0xFF, 0, 0);
 PickupObjMan* gPickupObjManager;
 

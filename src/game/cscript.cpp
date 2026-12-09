@@ -2,6 +2,7 @@
 // replays them by interpolation, and drives screenshot "movie" capture over a tick range. Names
 // are guesses apart from the messages and allocation tag.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/camblend.h"
 #include "macros.h"
 #include "game/strcopy.h"
@@ -43,7 +44,6 @@ ScriptPlayer* GetCameraRec(int player);
 
 extern s32 gPhysicsFrame;  // frame tick
 
-ModuleTag lbl_8055F5A8;
 ScriptNode* gScriptCamNodes;  // nodes
 s32 gScriptCamNodeCount;          // node count
 u8 gCamScriptRecording;           // recording

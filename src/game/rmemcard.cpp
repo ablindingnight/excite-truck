@@ -3,6 +3,7 @@
 // the save asynchronously (create, open, write, close) from a state machine polled by the frame callback,
 // blocking with a timeout where the caller needs a result. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include <revolution/NAND/NANDCheck.h>
 #include <revolution/NAND/NANDCore.h>
 #include <revolution/NAND/NANDOpenClose.h>
@@ -119,7 +120,6 @@ Dialog gMemcardDialogs[8] = {
     {"", "NAND:SAVEFILE_OK", "mc_savefile.lyt", 0, 0, 2, {{"NAND:YES", 1}, {"NAND:NO", 0}}},
 };
 
-ModuleTag lbl_80560018;
 u8* gMemcardAsyncBuffer;       // async buffer
 DialogHost* gNandDialogHost;
 u8 gNandDialogHostOpen;

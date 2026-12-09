@@ -1,6 +1,7 @@
 // Two listener registries (0x801D0590-0x801D0BE4): objects add themselves and get broadcast
 // callbacks; car events are only forwarded for car-type objects. Names are guesses.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/carbody.h"
 #include "game/arrayref.h"
 
@@ -87,7 +88,6 @@ struct RaceListenerList : ArrayRef<RaceListener*> {
     RaceListener* storage[16];
 };
 
-ModuleTag lbl_8055E8C8;
 CarListenerList gCarListeners;
 RaceListenerList gRaceListeners;
 

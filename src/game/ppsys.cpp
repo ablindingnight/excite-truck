@@ -3,6 +3,7 @@
 // free flag) are joined by distance sticks and pinned to moving frames by anchors; a step integrates,
 // relaxes the constraints and resets the accelerations to gravity. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/units.h"
 #include <revolution/MTX/vec.h>
 #include "game/rvec.h"
@@ -111,7 +112,6 @@ public:
     ~PSysObj(void) {}
 };
 
-ModuleTag lbl_8055E7C0;
 u32 lbl_8055E7C8 = ARGB(0xFF, 0xFF, 0, 0);
 
 extern f32 __float_epsilon[];  // FLT_EPSILON

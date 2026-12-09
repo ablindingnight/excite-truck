@@ -2,6 +2,7 @@
 // music volume setting, and the crossfade when the song changes. Names are guesses apart from the
 // file names, keys and messages.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/mathutil.h"
 
 class MusicVoice {
@@ -84,7 +85,6 @@ struct MusicTrack {
 };
 }  // namespace
 
-ModuleTag lbl_8055EDC8;
 int gMusicOptionCallback = -1;          // settings callback handle
 u8 gMusicPlayerActive;
 u8 gMusicSongLoaded[2];             // song loaded

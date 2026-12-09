@@ -3,6 +3,7 @@
 // Written partly against raw field offsets (the camera record layout is in game/camrec.h). Names are
 // guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/carbody.h"
 #include "game/camblend.h"
 #include <revolution/MTX/vec.h>
@@ -67,7 +68,6 @@ struct CamShot {
 };
 
 
-ModuleTag lbl_8055F590;
 static CamShot gNamedCamTransitions[4];
 static NamedCam lbl_8049FE98;
 static NamedCam gNamedCams[48];

@@ -6,6 +6,7 @@
 #include <string.h>
 #include <stdio.h>
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/strcopy.h"
 #include "game/gamedb.h"
@@ -139,7 +140,6 @@ struct GameTime {
     u8 unkC[0xC];
 };
 
-ModuleTag lbl_8055D320;
 u32 lbl_8055D328 = ARGB(0xFF, 0xFF, 0, 0);
 int gInitialVideoMode = 2;
 const char* gLanguageResPlaceholder = "winky";

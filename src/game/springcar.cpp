@@ -4,6 +4,7 @@
 // wheels. Also hands the car back to the course when it has been off the terrain for too long.
 // Names are guesses apart from the message.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include <revolution/MTX/vec.h>
 #include "game/collvol.h"
 #include "game/rigid.h"
@@ -89,7 +90,6 @@ extern u8 gSpringCarLiftEnabled;
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
 
-ModuleTag lbl_8055E5A8;
 u32 lbl_8055E5B0 = ARGB(0xFF, 0xFF, 0, 0);
 
 static f32 PlaneDist(const RVec3* n, const RVec3* p, const RVec3* o);

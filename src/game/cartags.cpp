@@ -1,6 +1,7 @@
 // Car name tags and map gems (0x802A7BE8-0x802A81EC): draws each opponent's place/name above the car,
 // nearest last, and a gem for registered rivals. Names are guesses apart from the asset names.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/gart.h"
 #include "game/raceopts.h"
 #include "game/mathutil.h"
@@ -62,7 +63,6 @@ int IsRegUserListed(TagReg* r);
 void qsort(void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));
 }
 
-ModuleTag lbl_8055F8B0;
 u32 lbl_8055F8B8 = ARGB(0x7F, 0, 0, 0);
 s32 gCarTagFont;    // font
 gArtSet* gCarTagGemArt;  // gem art

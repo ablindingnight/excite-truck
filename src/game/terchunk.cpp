@@ -2,6 +2,7 @@
 // terchunk.val, streamed in a window around the nearest chunk to the camera, plus the far
 // models. Names are guesses apart from the file names, keys and messages.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/mathutil.h"
 #include "game/carbody.h"
@@ -69,7 +70,6 @@ struct VisibleList {
     u32 count;        // offset 0x80
 };
 
-ModuleTag lbl_8055ECB0;
 extern const u32 lbl_8055ECB8 = ARGB(0xFF, 0xFF, 0, 0);
 static MenuItem lbl_804888B8;
 extern const u32 lbl_8055ECBC = ARGB(0x7F, 0, 0, 0);

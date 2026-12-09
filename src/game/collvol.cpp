@@ -2,6 +2,7 @@
 // transform (and last frame's), plus the box volume ("box-volume" shapes). Some CollVolume virtuals live in
 // the neighbouring physics object unit. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include <revolution/MTX/vec.h>
 #include "game/collshape.h"
 #include "game/rmtx.h"
@@ -36,7 +37,6 @@ struct RPacket;
 
 #include "game/phobstatic.h"
 
-ModuleTag lbl_8055E478;
 
 extern f32 __float_epsilon[];  // FLT_EPSILON
 

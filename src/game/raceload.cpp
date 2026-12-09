@@ -2,6 +2,7 @@
 // vehicles (plus "Trailer" slots), builds the track/resource/weather .trk names for the event and
 // loads/unloads the track, car and overlay resources. Names are guesses.
 #include "game/common.h"
+#include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/davmap.h"
 #include "game/racesetup.h"
@@ -34,7 +35,6 @@ int IsPlayerDriver(long id, int player);
 void LoadTimerBegin(const char* name, int a, int b, f32 total);
 void LoadTimerProgress(void);
 
-ModuleTag lbl_8055D3A0;
 extern const u32 lbl_8055D3A8 = ARGB(0xFF, 0xFF, 0, 0);
 static MenuItem lbl_8034F4C8;
 extern const u32 lbl_8055D3AC = ARGB(0x7F, 0, 0, 0);
