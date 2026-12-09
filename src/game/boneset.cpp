@@ -126,17 +126,6 @@ static inline void QuatToMtx(Mtx33* m, const BQuat* q) {
     m->z.z = 1.0f - (xx + yy);
 }
 
-// PROVISIONAL: word-copy helper name and spelling. Retail copies these nine words
-// before the transpose; ordinary float assignment permits a different copy/transpose fold.
-static inline void CopyMatrixWords(Mtx33* d, const Mtx33* s) {
-#if defined(__MWERKS__)
-    struct MatrixWords { u32 w[9]; };
-    *(MatrixWords*)d = *(const MatrixWords*)s;
-#else
-    memcpy(d, s, sizeof(*d));
-#endif
-}
-
 static inline void Transpose(Mtx33* m) {
     f32 t;
     t = m->x.y;
@@ -213,7 +202,7 @@ s32 ComputeBoneTransforms(const BoneSet* set, const BQuat* pose, int n, BFrame* 
                 parent = world[b->parent];
             }
             QuatToMtx(rotation, q + 1);
-            CopyMatrixWords(inverse, &local.r);
+            *inverse = local.r;
             Transpose(inverse);
             MtxMul(*product, *inverse, *rotation);
             MulVec(&t.t, &local.t, product);
