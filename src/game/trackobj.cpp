@@ -426,9 +426,7 @@ inline StaticCollObject* NewSolObj(s32 id, s32 event, CollShape* s, const PlainV
 
 extern f32 __float_epsilon[];
 
-static inline f32 QuarterPi(void) { return 0.7853982f; }
-
-static const f32 lbl_8055EC34 = QuarterPi();
+#include "game/sunelev.h"
 RVec3 gZeroSoundVelocity(0.0f, 0.0f, 0.0f);
 ObjDesc* gObjDescs;
 u8 gTrackObjectsLoading;
