@@ -523,14 +523,14 @@ extern "C" void ShutdownTrackMusic(void) {
 extern "C" {
 extern long IsReplayScreenActive__Fv(void);
 extern int IsArenaDone(void);
-extern unsigned char lbl_8055EEC0;
-extern unsigned char lbl_8055EEC8;
-extern long lbl_8055EECC;
+extern unsigned char gTrackMusicSongCountChanged;
+extern unsigned char gTrackMusicRequestSuppressionEnabled;
+extern long gTrackMusicRequestWindowStartTime;
 void ResetTrackMusic(void) {
     gTrackMusicMuted = 1;
-    lbl_8055EEC0 = 0;
-    lbl_8055EEC8 = 0;
-    lbl_8055EECC = 0;
+    gTrackMusicSongCountChanged = 0;
+    gTrackMusicRequestSuppressionEnabled = 0;
+    gTrackMusicRequestWindowStartTime = 0;
     if (IsReplayScreenActive__Fv() == 0 && IsArenaDone() == 0 &&
         gTrackMusicIndex == fn_8020F3B4(1)) {
         gTrackMusicIndex = fn_8020F3B4(0);
@@ -603,7 +603,7 @@ extern long GetRequestedMp3Track(void);
 extern void RequestMp3Track(long);
 extern void EnableMp3(void);
 extern void DisableMp3(void);
-extern long lbl_8055EECC;
+extern long gTrackMusicRequestWindowStartTime;
 
 }  // extern "C"
 extern "C" void UpdateTrackMusic(unsigned char arg0) {
@@ -622,9 +622,9 @@ extern "C" void UpdateTrackMusic(unsigned char arg0) {
         ClearMp3TrackRequest();
         LoadTrackMusicSongs();
         SelectEventTrackMusic();
-        lbl_8055EEC0 = 1;
+        gTrackMusicSongCountChanged = 1;
     } else {
-        lbl_8055EEC0 = 0;
+        gTrackMusicSongCountChanged = 0;
     }
     gTrackMusicSongCount = count;
 
@@ -655,9 +655,9 @@ extern "C" void UpdateTrackMusic(unsigned char arg0) {
     }
 
     inWindow = 0;
-    if (lbl_8055EEC8) {
+    if (gTrackMusicRequestSuppressionEnabled) {
         now = GetMilliseconds();
-        if (now >= lbl_8055EECC && now < lbl_8055EECC + 4000) {
+        if (now >= gTrackMusicRequestWindowStartTime && now < gTrackMusicRequestWindowStartTime + 4000) {
             inWindow = 1;
         }
     }
@@ -945,7 +945,7 @@ extern "C" void UpdateTrackMusicMenu(void) {
     long count;
     EventInfo *object;
 
-    if (lbl_8055EEC0) {
+    if (gTrackMusicSongCountChanged) {
         gTrackMusicSelection = -2;
         if (gTrackMusicSongCount > 0) {
             SelectEventTrackMusic();
@@ -1040,10 +1040,10 @@ extern "C" {
 
 // The unit's .sbss (0x8055EEBC-0x8055EEF7).
 long gTrackMusicSongCount;
-unsigned char lbl_8055EEC0;
+unsigned char gTrackMusicSongCountChanged;
 long gTrackMusicShuffleIndex;
-unsigned char lbl_8055EEC8;
-long lbl_8055EECC;
+unsigned char gTrackMusicRequestSuppressionEnabled;
+long gTrackMusicRequestWindowStartTime;
 long gTrackMusicGoalLineSound;
 long gTrackMusicLayout;
 void * gTrackMusicKeyCallback;

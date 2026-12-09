@@ -4,7 +4,7 @@
 #include "game/halfblack.h"
 #include "game/menu.h"
 
-u8 lbl_8055E614;
+u8 gSkipLeftoverMaskedDraw;
 
 extern "C" {
 

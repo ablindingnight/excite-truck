@@ -94,7 +94,7 @@ extern s32 gCamMountTo;
 extern u8 gCamGroundHint[8];
 extern CamRec gCameraRecords[4];
 extern s32 gPendingCameraOffsets[];
-extern f32 lbl_80499980[];
+extern f32 gCamZoomTimers[];
 extern u8 gCrashCameraActive;
 extern f32 gCameraFarPlane;
 
@@ -704,7 +704,7 @@ void ResetCameraManager(void) {
     InitializeShakeEntries();
     fn_80268B94(0);
     fn_80270484();
-    f32* q = lbl_80499980;
+    f32* q = gCamZoomTimers;
     for (int i = 0; i < 8; i++) {
         *q++ = 0.0f;
     }
@@ -848,8 +848,8 @@ void UpdateCameraTracking(CamView* view, int idx) {
     }
     if (!IsPhysicsPaused()) {
         for (int i = 0; i < 8; i++) {
-            f32 v = lbl_80499980[i] - 0.016683351f;
-            lbl_80499980[i] = (0.0f > v) ? 0.0f : v;
+            f32 v = gCamZoomTimers[i] - 0.016683351f;
+            gCamZoomTimers[i] = (0.0f > v) ? 0.0f : v;
         }
     }
     SetViewClipPlanes(view);
@@ -974,7 +974,7 @@ Mtx34 gFreeCamPose;
 CamRec gCameraRecords[4];
 CamPose gFixedCameraFrame;
 CamPose gTracksideCamFrame;
-f32 lbl_80499980[8];
+f32 gCamZoomTimers[8];
 ShakeEntry gCamShakeTable[100];
 s32 gPendingCameraOffsets[4];
 f32 gPassByRangeSq = Sq(30.0f);
@@ -1547,7 +1547,7 @@ void fn_8026A51C(CamRec* c, u8* own, int idx) { UpdateCameraMode(c, own, idx); }
 
 f32 fn_8026A520(int i) {
     if (i >= 0 && (u32)i < 8) {
-        return lbl_80499980[i];
+        return gCamZoomTimers[i];
     }
     return 0.0f;
 }
@@ -1557,7 +1557,7 @@ void SetCameraFarPlane(f32 v) { gCameraFarPlane = v; }
 int fn_8026A554(s32* p) {
     s32 i = *p;
     if (i >= 0 && (u32)i < 8) {
-        lbl_80499980[i] = 0.5f;
+        gCamZoomTimers[i] = 0.5f;
     }
     return 4;
 }

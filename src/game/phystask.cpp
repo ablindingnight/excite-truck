@@ -317,8 +317,8 @@ PhobMsg* gCurrentPhobMsg;
 s32 gFramesSincePause;
 u8 lbl_8055E45C;
 u8 lbl_8055E45D;
-u8 lbl_8055E45E;
-u8 lbl_8055E45F;
+u8 gChalListOpenRequest;
+u8 gChalListOpen;
 f32 gPhysicsTickAlpha;
 extern "C" {
 void MakeRandomSeeds(s32* out) {
@@ -351,7 +351,7 @@ struct MsgBuf2 {
 };
 
 MsgBuf gPhysEventBuffer;
-MsgBuf2 lbl_80432878;
+MsgBuf2 gPhysicsTickMessageBuffer;
 HistEntry gPhysMessageHistory[8];
 Phob* gActivePhobs[0x200];
 
@@ -492,7 +492,7 @@ void UpdatePhysicsTick(void) {
     gFramesSincePause = gPhysicsPaused ? 0 : gFramesSincePause + 1;
     UpdateDebugCamera(1);
     lbl_8055E45D = lbl_8055E45C;
-    lbl_8055E45F = lbl_8055E45E;
+    gChalListOpen = gChalListOpenRequest;
     ExpireOldestHistEntry(0);
     const u8 saved = gPhysicsPaused;
     busy = IsTakingScreenshot();
@@ -538,7 +538,7 @@ void UpdatePhysicsTick(void) {
             UpdateProxer();
         }
         NormalizeNextPhob();
-        lbl_80432878.len = 0;
+        gPhysicsTickMessageBuffer.len = 0;
         ApplyPendingCarSetups();
         UpdatePhysDrivers(0.016683351f);
         CollectActivePhobs();
@@ -976,12 +976,12 @@ void InitializeRacePhysics(s32 stream) {
     for (i = 0; i < 8; i++) {
         gRaceCarRecs[i] = 0;
     }
-    lbl_8055E45E = 0;
-    lbl_8055E45F = 0;
+    gChalListOpenRequest = 0;
+    gChalListOpen = 0;
     lbl_8055E45C = 0;
     lbl_8055E45D = 0;
     gPhobCount = 0;
-    lbl_80432878.len = 0;
+    gPhysicsTickMessageBuffer.len = 0;
     gPhysMsgBuffer.len = 0;
     gPhysEventBuffer.len = 0;
     s = CreateMemStream(stream);
@@ -1205,9 +1205,9 @@ s32 GetMessageSizeOfType(u32 type) {
 
 int fn_801796B4(void) { return lbl_8055E45D; }
 
-void fn_801796BC(u8 v) { lbl_8055E45E = v; }
+void fn_801796BC(u8 v) { gChalListOpenRequest = v; }
 
-int fn_801796C4(void) { return lbl_8055E45F; }
+int fn_801796C4(void) { return gChalListOpen; }
 
 void AppendPhysMsg(u8 type, const void* data, u32 n) { AppendMessageData(&gPhysMsgBuffer, type, data, n); }
 

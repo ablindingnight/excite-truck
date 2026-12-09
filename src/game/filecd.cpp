@@ -204,7 +204,7 @@ struct FileNode {
 };
 
 u8 gFileDiskStorage[8];
-void* lbl_8055FF40;   // no node
+void* gFileAllocFailReturn;
 u8 gDiscReadBuffer[0x20000];  // read buffer
 FileNode gFileNodes[0x10];
 
@@ -220,7 +220,7 @@ void* FileCD::operator new(size_t size, const char* tag) {
         }
     }
     GamePanic("filecd: out of nodes (%s)", tag);
-    return lbl_8055FF40;
+    return gFileAllocFailReturn;
 }
 
 void FileCD::operator delete(void* p) {

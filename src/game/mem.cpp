@@ -130,7 +130,7 @@ u8 gMemPanicIfDisabled;   // warn when disabled
 s32 gNextAllocAlign;  // next alloc alignment
 s32 gMemoryInitialized;
 void* gMem1HeapBase;
-void* lbl_8055DF98;
+void* gNewDisabledReturn;
 
 static inline u32 AlignUp(u32 x, u32 a);
 
@@ -233,7 +233,7 @@ void* operator new(size_t size) {
         return MemAllocTyped(gDefaultNewName ? gDefaultNewName : "<unknown>", size, 3);
     }
     GamePanic("new called with no name! (size == %d", size);
-    return lbl_8055DF98;
+    return gNewDisabledReturn;
 }
 
 extern "C" {

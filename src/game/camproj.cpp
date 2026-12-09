@@ -32,7 +32,7 @@ f32 gProjectionFov = 61.5f;  // field of view (radians once set)
 
 inline f32 DegToRad(f32 d) { return 0.017453292f * d; }
 
-u8 lbl_8055EB58;
+u8 gUseFixedNearFar;
 u8 gRaceProjectionActive;
 ProjState gRaceCameraProjection;
 
@@ -44,7 +44,7 @@ void SetDefaultProjectionFov(void) {
 }
 
 void SetupViewProjectionWithFov(int cam, f32 fov) {
-    if (!lbl_8055EB58) {
+    if (!gUseFixedNearFar) {
         f32 nearPlane = GetViewNearPlane(cam);
         SetupCameraProjection(nearPlane, GetViewFarPlane(cam), fov);
     } else {
@@ -69,7 +69,7 @@ void InitRaceCameraProjection(int* event) {
     SetCameraFarPlane(gRaceCameraProjection.farPlane);
     gRaceCameraProjection.large = GetEventSizeClass(*event) == 2;
     SetupCameraProjection(1.0f, gRaceCameraProjection.farPlane, DegToRad(37.5f));
-    lbl_8055EB58 = 0;
+    gUseFixedNearFar = 0;
     gRaceProjectionActive = 1;
 }
 
@@ -104,7 +104,7 @@ void DrawSkyAndTrack(int unused, int arg) {
     fn_801FC908(arg);
 }
 
-int fn_801EA470(void) { return lbl_8055EB58; }
+int fn_801EA470(void) { return gUseFixedNearFar; }
 
 void SetupViewProjection(int cam) { SetupViewProjectionWithFov(cam, GetViewFov(cam)); }
 

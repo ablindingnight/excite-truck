@@ -99,9 +99,9 @@ extern f32 gPhysicsTime;    // time
 extern f32 gPhysicsTickAlpha;    // tick alpha
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
-// DUMP_DATA lbl_802F98D0 {s32,s32,s32,s32}
-static const PanelEdge lbl_802F98D0[6] = {
-#include "dumpdata/lbl_802F98D0.inc"
+// DUMP_DATA kPanelEdges {s32,s32,s32,s32}
+static const PanelEdge kPanelEdges[6] = {
+#include "dumpdata/kPanelEdges.inc"
 };
 void* operator new(size_t size, const char* name);
 void operator delete(void* p);

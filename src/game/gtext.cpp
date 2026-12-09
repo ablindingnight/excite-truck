@@ -203,7 +203,7 @@ IngameText gIngameText;   // the in-game text font and count
 FixedArray<EscSeq, 48> gTextEscapeSequences;
 FixedArray<ArtItem, 16> gUiArtItems;
 u32 gOutlineColor = ARGB(0xFF, 0, 0, 0);  // the outline colour
-u8 lbl_8055F064;
+u8 gGTextDrawing;
 FontTracker* gFontTrackerPtr;  // the loaded fonts
 TextItem* gIngameTextBuffer;     // the in-game text buffer
 XformFn gText3DTransform;       // the screen transform for 3D text
@@ -1078,7 +1078,7 @@ void FreeTextBuffer(void) {
 
 int HasTextBuffer(void) { return gIngameTextBuffer != NULL; }
 
-void fn_802344C4(u8 v) { lbl_8055F064 = v; }
+void fn_802344C4(u8 v) { gGTextDrawing = v; }
 
 void QueueText(const char* s, u32 color, int align, int wide, f32 x, f32 y, f32 scale) {
     u32 c;

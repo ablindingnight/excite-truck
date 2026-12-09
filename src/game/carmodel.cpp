@@ -168,7 +168,7 @@ void GamePanic(const char* fmt, ...);
 }
 
 extern f32 __float_epsilon[];  // FLT_EPSILON
-extern u8 lbl_8055E614;
+extern u8 gSkipLeftoverMaskedDraw;
 
 CarModel* gCarModels[8];
 CarTint gCarLighting;
@@ -176,7 +176,7 @@ CarTint gCarLighting;
 extern const f32 WheelTurnAngle;
 extern const f32 gWheelTurnScale = WheelTurnAngle;
 extern const s32 lbl_8055EBC0 = ARGB(0xFF, 0xFF, 0xFF, 0);
-u8 lbl_8055EBC4;
+u8 gCarModelUpdateForced;
 CarModel* gPlayerCarModel;  // the player's own car
 
 u8 gAnimateCockpit = 1;      // draw the cockpit
@@ -551,7 +551,7 @@ void DrawCarBoneSurfs(CarModel* m) {
                 mask &= ~bf->mask;
             }
         }
-        if (!lbl_8055E614) {
+        if (!gSkipLeftoverMaskedDraw) {
             if (mirror) {
                 VecMatrix f;
                 f = m->scaled;
@@ -586,7 +586,7 @@ void fn_801ED354(CarModel* m) {
                 DrawSpinningWheel(m->wheels[i], m->car->wheels[i].spin, 1);
             }
         }
-    } else if (fn_801E897C(-1) || lbl_8055EBC4) {
+    } else if (fn_801E897C(-1) || gCarModelUpdateForced) {
         ApplyCarLightScale(m);
         for (int i = 0; i < 4; i++) {
             UpdateWheelSpin(m->wheels[i], m->car->wheels[i].spin);

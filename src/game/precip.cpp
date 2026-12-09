@@ -204,8 +204,8 @@ const char* gSnowQuadTexName = "snowquad.tex";
 const char* gSnowTexName = "snow.tex";
 const char* gRainTexName = "rain.tex";
 
-f32 lbl_8055F880 = log2(10.0);
-f32 lbl_8055F884 = log2(2.0);
+f32 gSnowTexLodBias = log2(10.0);
+f32 gRainTexLodBias = log2(2.0);
 SnowSystem* gSnowSystemPtr;
 RainSystem* gRainSystemPtr;
 s32 gMistCount;
@@ -670,7 +670,7 @@ void SnowSystem::Draw(void) {
     if (count < 1) {
         return;
     }
-    f32 old = fn_802C9A4C(lbl_8055F880);
+    f32 old = fn_802C9A4C(gSnowTexLodBias);
     BeginTexturedDrawWithMatrix(flakeTex, GetCameraMatrix());
     f32 a = 1.0f / (4.0f * PSVECMag((const Vec*)&vel));
     int i = 255.0f * a;
@@ -870,7 +870,7 @@ void RainSystem::Draw(void) {
     if (count < 1) {
         return;
     }
-    f32 old = fn_802C9A4C(lbl_8055F884);
+    f32 old = fn_802C9A4C(gRainTexLodBias);
     BeginTexturedDrawWithMatrix(tex, GetCameraMatrix());
     if (BeginPrecipStrip(count, &vel, 0.015f, 0xFF)) {
         for (int i = 0; i < count; i++) {

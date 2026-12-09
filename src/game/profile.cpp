@@ -94,8 +94,8 @@ int DisplayProfileMenu(void);
 int ShowProfileSelectionMenu(int* slot, int (*confirm)(int), int create);
 
 extern u8 gProfileSlotAvailable[8];
-extern u8 lbl_8055F2C8;
-extern u8 lbl_8055F2C9;
+extern u8 gDemoProfileMenuShown;
+extern u8 gProfileMenuTransitionInEnabled;
 extern s8 gProfileMenuShownInitialized;
 struct ProfileMenuShown { u8 shown; };  // names unproven
 extern ProfileMenuShown gProfileMenuShown;
@@ -156,8 +156,8 @@ int gProfileMenuIcons[4];
 char gProfileSelectSlotNames[4][18];
 char gProfileSelectInfo[4][100];
 char* gSelectedSlotName;
-u8 lbl_8055F2C8;
-u8 lbl_8055F2C9;
+u8 gDemoProfileMenuShown;
+u8 gProfileMenuTransitionInEnabled;
 s8 gProfileMenuShownInitialized;
 // An aggregate: small-data aggregates are 4-aligned, which leaves retail's byte gap at 0x8055F2CB (a plain unused u8
 // there is dead-stripped by the linker and the flag moves down; flipdiff, G9 2026-11-17). Shape PROVISIONAL.
@@ -293,7 +293,7 @@ int DisplayProfileMenu(void) {
     int done=0;
     int result=-1;
     while (!done) {
-        if (gProfileMenuShown.shown && lbl_8055F2C9) UIPlayTransitionIn(desc.layout);
+        if (gProfileMenuShown.shown && gProfileMenuTransitionInEnabled) UIPlayTransitionIn(desc.layout);
         result=UIDoMappedDialog(&desc,-999,-999,1);
         if (result==-1) {
             gProfileMenuShown.shown=1;
@@ -379,7 +379,7 @@ int SelectProfileToOverwrite(int* slot) { return ShowProfileSelectionMenu(slot, 
 int SelectProfileToLoad(int* slot) { return ShowProfileSelectionMenu(slot, 0, 0); }
 
 int fn_8024CF54(void) {
-    lbl_8055F2C8 = 1;
+    gDemoProfileMenuShown = 1;
     return DisplayProfileMenu();
 }
 

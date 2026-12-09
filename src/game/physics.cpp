@@ -107,11 +107,11 @@ s32 gPhysicsFrame;  // frame
 f32 gPhysicsTime;  // time
 s32 gPhysMessageSize;
 f32 gPhysicsWaitTime;
-u8 lbl_8055E3D4;
+u8 gRaceEndPending;
 s32 lbl_8055E3D8;
 s32 gPhysicsInitBuffer;
 s32 gPhysicsInitStream;
-u8 lbl_8055E3E4;
+u8 gPhysicsInitialized;
 s32 gPostRaceMode;
 u8 gPostRacePending;
 s32 gPhysicsVolumeHandle;
@@ -126,7 +126,7 @@ f32 gSlowMotionScale = 3.0f;
 RaceMode gPhysicsMode;
 RaceMode gNextPhysicsMode;
 EventDesc gPhysicsRaceOpts;
-char lbl_804303F8[0x20];
+char gPhysicsName[0x20];
 PendingCall gPendingControllerSwap;
 LocString gDnfText("High_Scores:DNF");
 u8 lbl_80430454[0x104];  // unreferenced bytes after the DNF string (symbols.txt had them inside gDnfText)
@@ -163,11 +163,11 @@ void BeginPhysicsInit(const RaceOpts* s, const char* name, const s32* seed) {
     gPhysicsActive = 1;
     gPhysicsSeed = *seed;
     (RaceOpts&)gPhysicsRaceOpts = *s;
-    strcpy(lbl_804303F8, name);
+    strcpy(gPhysicsName, name);
     gPhysicsState = 0;
     gPhysicsPaused = 1;
     gPhysicsPauseRequest = 0;
-    lbl_8055E3D4 = 0;
+    gRaceEndPending = 0;
     gPostRacePending = 0;
     gPostRaceMode = 0;
     lbl_8055E3D8 = 1;
@@ -183,7 +183,7 @@ void BeginPhysicsInit(const RaceOpts* s, const char* name, const s32* seed) {
     if (!(s->flags & 1)) {
         gPhysicsMode.flags |= 0x400;
     }
-    lbl_8055E3E4 = 1;
+    gPhysicsInitialized = 1;
     lbl_8055A3A0 = 1.0f;
     gPhysMessageSize = 0;
     gPhysicsInitBuffer = CreateMemBuffer(0x10000);
@@ -254,7 +254,7 @@ void fn_8017677C(int mode, u32 flags) {
 }
 
 void StartPhysicsMode(int mode, const u8* extra) {
-    u32 flags = (mode & 0x1FF00) & ~(lbl_8055E3E4 ? 0x100 : 0);
+    u32 flags = (mode & 0x1FF00) & ~(gPhysicsInitialized ? 0x100 : 0);
     mode &= 0xFF;
     fn_8017677C(mode, flags);
     if (IsPhysFaderActive()) {
@@ -450,9 +450,9 @@ void UpdatePhysicsState(void) {
         GamePanic("Unknown physics state: %d", gPhysicsState);
         break;
     }
-    if (lbl_8055E3D4) {
+    if (gRaceEndPending) {
         fn_801B235C();
-        lbl_8055E3D4 = 0;
+        gRaceEndPending = 0;
     }
     if (gPostRacePending) {
         PostRacePhobs();
@@ -460,7 +460,7 @@ void UpdatePhysicsState(void) {
     }
 }
 
-void fn_80176DD4(void) { lbl_8055E3D4 = 1; }
+void fn_80176DD4(void) { gRaceEndPending = 1; }
 
 static inline void FadeIn(void) {
     gPhysFader.state = 1;

@@ -300,7 +300,7 @@ extern u8 gInterludeFading;
 extern s8 lbl_8055E818;
 extern s8 lbl_8055E819;
 extern s32 gInterludeFadeFrame;  // fade frame
-extern u8 lbl_8055E7E9;
+extern u8 gInterludeSongNonOverlapping;
 extern s32 gInterludeEventCount;    // events
 extern s32 gInterludeEventIndex;
 extern InterludeEvent* gInterludeActionList; // the event list
@@ -321,8 +321,8 @@ extern f32 gInterludeCamTransitionTime;  // editor camera transition time
 extern f32 gInterludeCameraFov;
 extern u8 gInterludeTextInputOn;     // editing
 extern u8 gInterludeEventListOpen;     // listing
-extern u8 lbl_8055E83A;
-extern u8 lbl_8055E83B;
+extern u8 gInterludePicking;
+extern u8 gInterludeAwaitingFacePoint;
 extern u8 gInterludeShowValidEntries;
 extern u8 lbl_8055E83D;
 extern bool gInterludeSoundOverlap;
@@ -368,7 +368,7 @@ char gInterludeInputLine[0x100];      // input line
 IMtx gInterludeCameraStart;
 IMtx gInterludeCameraEnd;
 ValVec3 gInterludeSavedCursor;
-ValVec3 lbl_8043825C;
+ValVec3 gInterludeLastTeleportPoint;
 ValVec3 gInterludeCursor;            // cursor
 ValVec3 lbl_80438274;
 char gInterludeWaitWho[0x100];      // wait: who
@@ -864,7 +864,7 @@ void LoadInterlude(const char* name) {
 }
 
 void ClearInterludeState(void) {
-    lbl_8055E7E9 = 0;
+    gInterludeSongNonOverlapping = 0;
     gInterludeFading = 0;
     gInterludeActive = 0;
     gInterludeDone = 0;
@@ -933,10 +933,10 @@ void ResetInterlude(void) {
     if (gInterludeEventCount == 0) {
         gInterludeActive = 0;
     } else {
-        if (lbl_8055E7E9) {
+        if (gInterludeSongNonOverlapping) {
             fn_8020C8FC();
             fn_8020C8F8();
-            lbl_8055E7E9 = 0;
+            gInterludeSongNonOverlapping = 0;
         }
         if ((gInterludeActive = (GetPhysicsFlags() >> 14) & 1) != 0) {
             memset(gInterludeCarOrders, 0, 0xA0);
@@ -1172,9 +1172,9 @@ void debug_event(void) {
                     fn_8020C8F4(snd->sample);
                 }
                 if (!snd->overlap) {
-                    lbl_8055E7E9 = 1;
+                    gInterludeSongNonOverlapping = 1;
                 } else {
-                    lbl_8055E7E9 = 0;
+                    gInterludeSongNonOverlapping = 0;
                 }
                 break;
             }
@@ -1891,7 +1891,7 @@ void AddInterludeSoundEvent(void) {
 void StartInterludeCarPick(void) {
     gInterludeShowValidEntries = 1;
     SetInterludeTextInput(1);
-    lbl_8055E83A = 1;
+    gInterludePicking = 1;
     gInterludePickCallback = AppendPickedCarIndex;
 }
 
@@ -1901,7 +1901,7 @@ void SelectTeleportToStart(void) {
 }
 
 void SelectTeleportToPoint(void) {
-    lbl_8055E83A = 1;
+    gInterludePicking = 1;
     gInterludePickCallback = fn_801C6CB0;
     gInterludeTeleportWhere = 0;
 }
@@ -1910,21 +1910,21 @@ void SaveInterludeCursor(void) { gInterludeSavedCursor = gInterludeCursor; }
 
 void SetInterludeTeleportPoint(void) {
     gInterludeTeleportPoint = gInterludeCursor;
-    lbl_8055E83B = 1;
-    lbl_8043825C = gInterludeCursor;
+    gInterludeAwaitingFacePoint = 1;
+    gInterludeLastTeleportPoint = gInterludeCursor;
     gInterludePickCallback = SaveInterludeCursor;
 }
 
 void SetInterludeTeleportFacePoint(void) {
     gInterludeTeleportFacePoint = gInterludeCursor;
-    lbl_8055E83B = 0;
+    gInterludeAwaitingFacePoint = 0;
     gInterludePickCallback = fn_801C6CB0;
     lbl_8055E83D = 1;
 }
 
 void fn_801C7A28(void) {
     gInterludeTeleportOffset = gInterludeCursor;
-    lbl_8055E83A = 0;
+    gInterludePicking = 0;
     gInterludePickCallback = fn_801C6CB0;
     lbl_8055E83D = 0;
     StartInterludeCarPick();
@@ -1950,14 +1950,14 @@ void SetInterludeWaitExcept(void) {
         strcpy(gInterludeWaitExcept, "nobody");
     }
     gInterludePickCallback = fn_801C6CB0;
-    lbl_8055E83A = 0;
+    gInterludePicking = 0;
 }
 
 void ResetInterludeEntry(void) {
     lbl_8055E83D = 0;
     gInterludeShowValidEntries = 0;
-    lbl_8055E83B = 0;
-    lbl_8055E83A = 0;
+    gInterludeAwaitingFacePoint = 0;
+    gInterludePicking = 0;
     gInterludePickCallback = fn_801C6CB0;
     strcpy(gInterludeWaitWho, "");
     strcpy(gInterludeWaitExcept, "");
@@ -2048,11 +2048,11 @@ void SetWaitExcept(void) {
     }
     SetInterludeTextInput(0);
     gInterludePickCallback = fn_801C6CB0;
-    lbl_8055E83A = 1;
+    gInterludePicking = 1;
 }
 
 void AddInterludeWaitEvent(void) {
-    lbl_8055E83A = 0;
+    gInterludePicking = 0;
     WaitEvent* e = (WaitEvent*)AddInterludeEvent();
     e->type = 6;
     e->kind = gInterludeWaitKind;
@@ -2073,7 +2073,7 @@ void SelectThinkPark(void) {
 }
 
 void SetInterludeThinkMoveToPoint(void) {
-    lbl_8055E83A = 1;
+    gInterludePicking = 1;
     gInterludePickCallback = fn_801C6CB0;
     gInterludeThinkKind = 2;
 }
@@ -2082,7 +2082,7 @@ void SetInterludeThinkFollow(void) {
     gInterludeThinkKind = 3;
     gInterludeThinkZ = 5.0f;
     gInterludeThinkX = 0.0f;
-    lbl_8055E83A = 1;
+    gInterludePicking = 1;
     gInterludePickCallback = AppendPickedCarIndex;
     SetInterludeTextInput(1);
 }
@@ -2091,7 +2091,7 @@ void SelectThinkFollowLine(void) {
     gInterludeThinkKind = 4;
     gInterludeThinkZ = 5.0f;
     gInterludeThinkX = 0.0f;
-    lbl_8055E83A = 1;
+    gInterludePicking = 1;
     gInterludePickCallback = AppendPickedCarIndex;
     SetInterludeTextInput(1);
 }
@@ -2126,7 +2126,7 @@ void SetThinkExcept(void) {
     if (!gInterludeThinkExcept[0]) {
         strcpy(gInterludeThinkExcept, "nobody");
     }
-    lbl_8055E83A = 0;
+    gInterludePicking = 0;
     gInterludePickCallback = fn_801C6CB0;
     gInterludeShowValidEntries = 0;
 }
@@ -2968,7 +2968,7 @@ void DrawInterludeEditor(void) {
         DrawInterludeEventInfo();
     }
     EndUITextDraw();
-    if (lbl_8055E83A) {
+    if (gInterludePicking) {
         fn_801C9830();
     }
     if (gInterludeEventCount > 0 && gSelectedInterludeEvent < gInterludeEventCount) {
@@ -3077,7 +3077,7 @@ u8 gInterludeActive;     // active
 u8 gInterludeDone;
 f32 gInterludeTimeOffset;    // start offset
 u8 gInterludeFading;
-u8 lbl_8055E7E9;
+u8 gInterludeSongNonOverlapping;
 s32 gInterludeFadeFrame;  // fade frame
 s32 gInterludeEventCount;    // events
 s32 gInterludeEventIndex;
@@ -3101,8 +3101,8 @@ f32 gInterludeCamTransitionTime;  // editor camera transition time
 f32 gInterludeCameraFov;
 u8 gInterludeTextInputOn;     // editing
 u8 gInterludeEventListOpen;     // listing
-u8 lbl_8055E83A;
-u8 lbl_8055E83B;
+u8 gInterludePicking;
+u8 gInterludeAwaitingFacePoint;
 u8 gInterludeShowValidEntries;
 u8 lbl_8055E83D;
 bool gInterludeSoundOverlap;

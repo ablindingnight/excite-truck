@@ -18,7 +18,7 @@
 extern "C" {
 struct SpuSample;
 int gSpuPackageCount;
-void* lbl_8055FF7C;
+void* gSpuAramAllocation;
 void* gSpuAramBase;
 unsigned int gSpuAramBufferSize;
 int gSpuZeroAram;
@@ -444,7 +444,7 @@ void SpuResetRemoteVolumes(void) {
     }
 }
 
-extern void *lbl_8055FF7C;
+extern void *gSpuAramAllocation;
 extern void *gSpuAramBase;
 extern int gSpuZeroAram;  // ARAM address of the zero area
 extern void *MemAllocType1(const char *tag, unsigned int size);
@@ -479,7 +479,7 @@ void SpuBegin(void) {
     gSpuOutputMode = 1;
     gSpuAramBufferSize = 0x20000;
     UseMem2ForNextAlloc();
-    gSpuAramBase = lbl_8055FF7C = gSpuAramBuffer = MemAllocType1("aram_buf", gSpuAramBufferSize);
+    gSpuAramBase = gSpuAramAllocation = gSpuAramBuffer = MemAllocType1("aram_buf", gSpuAramBufferSize);
     DCInvalidateRange(gSpuAramBase, gSpuAramBufferSize);
     DebugPrint("spu: aram_base: %x -- %x (%dK)", gSpuAramBase, gSpuAramBufferSize, gSpuAramBufferSize >> 10);
     AIInit(0);
@@ -501,7 +501,7 @@ void SpuBegin(void) {
         SPU_VOICES[i].unk0 = i;
         SPU_VOICES[i].vpb = vpb;
     }
-    gSpuZeroAram = (int)lbl_8055FF7C + (gSpuAramBufferSize - 0x20000);
+    gSpuZeroAram = (int)gSpuAramAllocation + (gSpuAramBufferSize - 0x20000);
     SetMemAlignment(0x20);
     zero = new ("zero_buf") unsigned char[0x20000];
     memset(zero, 0, 0x20000);

@@ -322,7 +322,7 @@ s32 gGxRetracesSinceFlip;   // retraces since flip
 u8 gScanlineEffect;    // scanline effect
 void* gGxAmbientMap;
 void* lbl_8055FD58;
-void* lbl_8055FD5C;
+void* gBoundEnvMapTex;
 u8 gGxDestinationAlpha;    // dst alpha
 GXRenderModeObj* gRenderMode;
 void* gGxFifoBuffer;  // fifo buffer
@@ -1983,7 +1983,7 @@ void SetHalfIndTexMtx(void) {
     GXSetIndTexMtx((GXIndTexMtxID)1, m, (s8)1);
 }
 
-void fn_802D30DC(void* p) { lbl_8055FD5C = p; }
+void fn_802D30DC(void* p) { gBoundEnvMapTex = p; }
 
 void* GetAmbientMapTexObj(void) { return (u8*)gGxAmbientMap + 0x24; }
 
@@ -1995,7 +1995,7 @@ void* fn_802D3100(void) { return GetEnvMapTexObj(); }
 
 void* fn_802D3104(void) {
     SetHalfIndTexMtx();
-    return (u8*)lbl_8055FD5C + 0x24;
+    return (u8*)gBoundEnvMapTex + 0x24;
 }
 
 void* fn_802D312C(void) { return fn_802D3104(); }

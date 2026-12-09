@@ -18,7 +18,7 @@ typedef struct CallbackList {
 } CallbackList;
 extern CallbackList gCallbackLists[];
 
-extern char lbl_8055DF08;
+extern char gRaceAbortRequested;
 // Callback list `id` (-1..3), or 0.
 static inline CallbackList *GetCallbackList(s32 id) {
     if (id >= -1 && id < 4) {
@@ -38,11 +38,11 @@ void RunCallbackList(s32 arg0) {
 }
 
 char fn_8012742C(void) {
-    return lbl_8055DF08;
+    return gRaceAbortRequested;
 }
 
 void fn_80127434(void) {
-    lbl_8055DF08 = 0;
+    gRaceAbortRequested = 0;
 }
 
 // No parameters: the home-button poll and the background tick both take none (homebtn.cpp, bg.cpp).
@@ -72,5 +72,5 @@ CallbackList gCallbackLists[5];
 }  // extern "C"
 
 /* .sbss owned by this unit (0x8055DF00-0x8055DF09). */
-extern "C" char lbl_8055DF08;
-char lbl_8055DF08;
+extern "C" char gRaceAbortRequested;
+char gRaceAbortRequested;

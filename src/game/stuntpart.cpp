@@ -215,13 +215,13 @@ struct StuntSparkEv {
 
 StuntEmitters* gStuntEmittersPtr;
 StuntPart* gStuntParts;
-bool lbl_8055F92C;
+bool gStuntForceFogHeight;
 u8 gSavedStuntFogEnabled;
 SavedFog gSavedStuntFog;
 
 s32 gStuntAirstreamTexture = -2;  // trail texture
 s32 gStuntEntryPuffTexture = -2;  // spark texture
-f32 lbl_8055CC68 = 1.0f / 7.0f;
+f32 gStuntTrailStepScale = 1.0f / 7.0f;
 f32 gStuntTrailAlpha = 0.8f;
 s32 gStuntTrailRed = 150;
 s32 gStuntTrailBlue = 255;
@@ -373,7 +373,7 @@ void UpdateStuntTrail(StuntPart* p, const StuntCar* car, f32 dt) {
                 Vec b = n;
                 f32 m = -PSVECMag((const Vec*)&car->vel);
                 f32 unitWeight = 1.0f;
-                f32 k = m * lbl_8055CC68;
+                f32 k = m * gStuntTrailStepScale;
                 // the scale arrives as an inline parameter (mathutil Mul) to keep the retail single-precision multiply
                 TScale(&a, &a, Mul(unitWeight, t * k));
                 TScale(&b, &b, Mul(unitWeight, (1.0f - t) * k));
@@ -520,7 +520,7 @@ void InitializeStuntEffects(void) {
     RegisterEventHandler(HandleStuntPowerEvent, 15);
     RegisterEventHandler(StuntReentryHandler, 16);
     RegisterEventHandler(HandleStuntSparkEvent, 17);
-    lbl_8055F92C = GetWorldRaceOpts()->type == 0x180304;
+    gStuntForceFogHeight = GetWorldRaceOpts()->type == 0x180304;
 }
 
 }  // extern "C"
@@ -530,7 +530,7 @@ StuntPart::StuntPart(void) {}
 extern "C" {
 
 void FreeStuntParts(void) {
-    lbl_8055F92C = 0;
+    gStuntForceFogHeight = 0;
     EventUnInstallHandler(HandleStuntPowerEvent);
     EventUnInstallHandler(StuntReentryHandler);
     EventUnInstallHandler(HandleStuntSparkEvent);
@@ -612,7 +612,7 @@ void fn_802AB770(int idx) {
         p->fogColor = ARGB(0xFF, b, g, r);
     }
     h = car->height;
-    if (lbl_8055F92C) {
+    if (gStuntForceFogHeight) {
         h = 10.0f;
     }
     if (p->fogT > 0.5f) {
@@ -688,7 +688,7 @@ void fn_802ABE50(void) { DrawParticleSystems(0); }
 void fn_802ABE58(f32* t, f32* out, u32* color, f32 dt) {
     *color = FogColor();
     f32 h = 10.0f;
-    if (lbl_8055F92C) {
+    if (gStuntForceFogHeight) {
         h = 10.0f;
     }
     if (*t > 0.5f) {

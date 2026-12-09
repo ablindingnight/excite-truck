@@ -18,10 +18,10 @@ typedef intptr_t MenuArg;
 
 // The empty names of key and callback items. Probably "" in their constructors below: the linker keeps one copy of each
 // such string, the first unit's. Spelled as data here, since the copies elsewhere would cost their units' data scores.
-extern "C" char lbl_8055B860[8];
-extern char lbl_8055BAB8[4];
-extern char lbl_8055BABC[4];
-extern char lbl_8055BAC0[8];
+extern "C" char gEmptyKeyItemName[8];
+extern char gEmptyFadeCallbackName[4];
+extern char gEmptyWindowCallbackName[4];
+extern char gEmptyCallbackName[8];
 
 struct MenuItem {
     // Caption text with the context passed by reference.
@@ -85,7 +85,7 @@ struct MenuItem {
     // A key (type 6) and what it does or returns.
     MenuItem(int key, int result, int (*action)(int) = 0) {
         type = 6;
-        name = lbl_8055B860;
+        name = gEmptyKeyItemName;
         data = (const void*)action;
         arg0 = result;
         arg1 = key;
@@ -93,21 +93,21 @@ struct MenuItem {
     // Callbacks (type 8): while the menu fades, when it closes and when it opens.
     MenuItem(void (*f)(int, float*, float)) {
         type = 8;
-        name = lbl_8055BAB8;
+        name = gEmptyFadeCallbackName;
         data = (const void*)f;
         arg0 = 2;
         arg1 = 0;
     }
     MenuItem(void (*f)(struct Window*)) {
         type = 8;
-        name = lbl_8055BABC;
+        name = gEmptyWindowCallbackName;
         data = (const void*)f;
         arg0 = 1;
         arg1 = 0;
     }
     MenuItem(void (*f)(void)) {
         type = 8;
-        name = lbl_8055BAC0;
+        name = gEmptyCallbackName;
         data = (const void*)f;
         arg0 = 0;
         arg1 = 0;

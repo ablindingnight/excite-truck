@@ -9,7 +9,7 @@ struct Records {
     s32 score[1][8];  // offset 0x1514
 };
 
-u8 lbl_8055E1E8;
+u8 gShowScore;
 Records* gRecords;
 
 extern "C" {
@@ -35,7 +35,7 @@ s32 CheckIfScoreIsBest(int i, int level, u8* best) {
     return ScoreIsBest(best, level, i);
 }
 
-int fn_80144F2C(void) { return lbl_8055E1E8; }
+int fn_80144F2C(void) { return gShowScore; }
 
 s32 fn_80144F34(int i, int level, u8* best) { return CheckIfScoreIsBest(i, level, best); }
 

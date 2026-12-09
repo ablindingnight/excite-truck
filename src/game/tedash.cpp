@@ -217,7 +217,7 @@ s32 gTedashSelection;  // selected object
 ILayout* gTedashLayout;
 s16 gTedashDirtyRect[4];  // dirty rect
 u8 gTedashPainting;
-bool lbl_8055FA59;
+bool gDebugGroundLayerDraw;
 
 InlineVec<Brush, 16> gTedashBrushes;
 InlineVec<Stat, 32> gTedashStats;
@@ -1227,7 +1227,7 @@ int HandleTedashKey(u32 key) {
             l->Save();
             break;
         case 'n':
-            lbl_8055FA59 = !lbl_8055FA59;
+            gDebugGroundLayerDraw = !gDebugGroundLayerDraw;
             break;
         case 'w':
             gTedashShowWorldMap = !gTedashShowWorldMap;

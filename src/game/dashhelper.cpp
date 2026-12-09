@@ -271,7 +271,7 @@ const char* gCenterRowsArtName = "center_rows.art";
 const char* gMultiCenterRowsArtName = "centerrows2.art";
 
 QueuedRect gQueuedRectangles[256];
-ScreenBox lbl_80350EB0;
+ScreenBox gDashViewScreenBox;
 ScreenBox gDashScreenBox;
 ScreenBox gPlayerViewBoxes[4];
 ViewLayout gPlayerViewLayouts[4];
@@ -1367,12 +1367,12 @@ void SetScreenViewports(int n) {
     gDashScreenBox.left = -320.0f + l;
     gDashScreenBox.right = 320.0f - r;
     if (n < 3) {
-        lbl_80350EB0 = gDashScreenBox;
+        gDashViewScreenBox = gDashScreenBox;
     } else {
-        lbl_80350EB0.top = 120.0f - t;
-        lbl_80350EB0.bottom = -120.0f + b;
-        lbl_80350EB0.left = -160.0f + l;
-        lbl_80350EB0.right = 160.0f - r;
+        gDashViewScreenBox.top = 120.0f - t;
+        gDashViewScreenBox.bottom = -120.0f + b;
+        gDashViewScreenBox.left = -160.0f + l;
+        gDashViewScreenBox.right = 160.0f - r;
     }
     int cnt = gDashViewCount;
     rows = ((cnt > 1) + 1) * 2;

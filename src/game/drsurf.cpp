@@ -176,11 +176,11 @@ static DeformQueue gBoneDeltaYMorphQueue;     // bone delta + y-morph
 f32 gShadowExtrusion;   // shadow extrusion
 u8 gDrawMirrored;    // mirrored
 u32 gBoundVertexFormat;   // bound vertex format
-u8 lbl_8055FDEC;
+u8 gBoundVertexFormatB9;
 s32 gVertexFormatCount;   // cached formats
 u8* gVertexFormatDLBuffer;   // format DL buffer
 u8* gVertexFormatDLCursor;   // format DL cursor
-u8 lbl_8055FDFC;
+u8 gGxEnvMapActive;
 s32 gYMorphVertexCount;   // y-morph vertices
 
 
@@ -836,7 +836,7 @@ void ApplySurfVertexDesc(const Surf* s) {
     if (key != gBoundVertexFormat) {
         GXCallDisplayList((void*)s->fmtDL, (u32)(s->dlBlocks << 5));
         gBoundVertexFormat = key;
-        lbl_8055FDEC = b;
+        gBoundVertexFormatB9 = b;
     }
 }
 
@@ -940,7 +940,7 @@ void SetSurfRenderState(Surf* s) {
         if (s->flags & 1) {
             gGxTexState.mode = 3;
         } else if (s->flags & 2) {
-            if (lbl_8055FDFC) {
+            if (gGxEnvMapActive) {
                 gGxTexState.mode = 5;
             } else {
                 gGxTexState.mode = 4;
@@ -1272,7 +1272,7 @@ void SetMorphWeight(int i, f32 w) { gGxMorphWeights[i] = w; }
 
 void ResetVertexFormatState(void) {
     gBoundVertexFormat = 0;
-    lbl_8055FDEC = 0;
+    gBoundVertexFormatB9 = 0;
 }
 
 static inline void SetGQR6(void) {
@@ -1545,6 +1545,6 @@ void ProcessDeformQueues(void) {
 
 void SetDrawMirrored(u8 on) { gDrawMirrored = on; }
 
-void fn_802D7554(u8 on) { lbl_8055FDFC = on; }
+void fn_802D7554(u8 on) { gGxEnvMapActive = on; }
 
 }  // extern "C"

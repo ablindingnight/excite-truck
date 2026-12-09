@@ -33,7 +33,7 @@ static u8 lbl_80339930[] = {
 #include "dumpdata/lbl_80339930.inc"
 };
 
-int lbl_8055AEC0 = 0x41;
+int gDmaTest = 0x41;
 f32 gLodFactor = 1.0f;  // LOD factor
 int gDebugLodCar = -1;    // selected car
 int gDebugLodWheel = -1;    // selected wheel
@@ -92,10 +92,10 @@ int HandleDebugInput(int key) {
     switch (key) {
     case 't':
         if (IsPhysicsPaused()) {
-            if (lbl_8055AEC0 == 0x41) {
-                lbl_8055AEC0 = 0;
+            if (gDmaTest == 0x41) {
+                gDmaTest = 0;
             } else {
-                lbl_8055AEC0 = 0x41;
+                gDmaTest = 0x41;
             }
         } else {
             DebugPrint("physics must be paused to perform dma test.");

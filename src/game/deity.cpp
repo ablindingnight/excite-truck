@@ -135,7 +135,7 @@ struct TeleportInfo {
 
 void* gBadTeleportBounds;  // bad-teleport regions
 void* gBridgeTeleportBounds;  // bridge-teleport regions
-u8 lbl_8055E674;
+u8 gForcePlayerCrossing;
 s32 gDeityCarCount;    // cars
 s32 gDeityPlayerCount;    // player cars
 s32 gTotalLaps;    // laps
@@ -143,7 +143,7 @@ DeityCar* gDeityProxyList;
 s32 gCenterLineLength;    // centre-line points
 DAI* gDeityAI;
 u8 lbl_8055E690;
-u8 lbl_8055E691;
+u8 gAutoStartGreenFlag;
 u8 gUnlimitedLaps;
 s32 gLeaderLap;    // leader lap
 u8 gLeaderDone;
@@ -767,7 +767,7 @@ void DeityCar::Update(void) {
         SetRank(GetAbsoluteIlpos(f, &f->il));
     }
     int cross = r == 0;
-    if (lbl_8055E674 && car->type == 'PCAR' && !gWaitingForGreenFlag && !(gPhysicsFrame & 0x3F)) {
+    if (gForcePlayerCrossing && car->type == 'PCAR' && !gWaitingForGreenFlag && !(gPhysicsFrame & 0x3F)) {
         cross = 1;
     }
     if (cross) {
@@ -822,7 +822,7 @@ void InitDeity(EventDesc* r) {
     AddTuneSwitch("Unlimited Laps", &gUnlimitedLaps);
     u32 f = r->type;
     lbl_8055E690 = (f >> 8) & 1;
-    lbl_8055E691 = (f >> 9) & 1;
+    gAutoStartGreenFlag = (f >> 9) & 1;
     s32 n = *GetPhysicsSeed();
     gDeityCarCount = n;
     gDeityPlayerCount = 0;
@@ -832,7 +832,7 @@ void InitDeity(EventDesc* r) {
     if (!gDeityAI) {
         gDeityAI = CreateSubTaskManager(0);
     }
-    lbl_8055E674 = 0;
+    gForcePlayerCrossing = 0;
 }
 
 }  // extern "C"
@@ -930,7 +930,7 @@ void ProcessGreenFlagActivation(void) {
         for (int i = 0; i < gDeityCarCount; i++) {
             gDeityProxyList[i].state.mode = gWaitingForGreenFlag;
         }
-        if (lbl_8055E691) {
+        if (gAutoStartGreenFlag) {
             StartGreenFlag();
         }
     }
@@ -1157,7 +1157,7 @@ void FillDeityStatus(DeityStatus* s) {
     s->leaderLap = GetLeaderLap();
     s->first = GetCarIdByPlace(0);
     s32 m = gWaitingForGreenFlag;
-    if (lbl_8055E691) {
+    if (gAutoStartGreenFlag) {
         m = 0;
     }
     s->a574 = m;

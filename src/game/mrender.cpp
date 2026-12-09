@@ -112,11 +112,11 @@ s32 gViewportHeight;
 f32 gViewportAspect;  // viewport aspect
 s32 gRenderDrawState;  // draw state
 u8 gIgnoreScreenScale;   // 2D
-bool lbl_8055FC75;
+bool gRenderTextureWidescreenFov;
 u32 gRenderFogColor;  // fog colour
 u32 gRenderAmbientColor;
 u32 gRenderLightColor;
-s32 lbl_8055FC84;
+s32 gShadowAlphaColor;
 f32 gProjectionScale;
 u8 gWidescreenDisplay;  // widescreen
 u8 gLetterbox;  // letterbox
@@ -486,11 +486,11 @@ void DrawTexturedScreenRect(int x0, int y0, int x1, int y1, f32 u0, f32 v0, f32 
 
 void SetRenderToTexture(int a, int b) {
     if (a != -1 && a != -2) {
-        lbl_8055FC75 = b == 1;
+        gRenderTextureWidescreenFov = b == 1;
         gIgnoreScreenScale = 1;
     } else {
         gIgnoreScreenScale = 0;
-        lbl_8055FC75 = 0;
+        gRenderTextureWidescreenFov = 0;
     }
     SetRenderTexture(a);
 }
@@ -598,7 +598,7 @@ void SetupCameraProjection(f32 near, f32 far, f32 fov) {
     gCameraFar = far;
     gCameraFovAngle = fov;
     gCameraProjection.fov = fov;
-    if (!is2D || lbl_8055FC75) {
+    if (!is2D || gRenderTextureWidescreenFov) {
         if (!((f32)__fabs(gWidescreenScale - 1.0f) <= __float_epsilon[0])) {
             f32 q = (f32)tan(0.5f * fov) / gWidescreenScale;
             fov = 2.0f * (f32)atan(q);
@@ -738,7 +738,7 @@ s32 SwapCullMode(s32 mode) {
 int fn_802C9C8C(int a) {
     ClearBoundTexture();
     if (BeginShadowAlphaPass(1)) {
-        lbl_8055FC84 = a;
+        gShadowAlphaColor = a;
         gRenderDrawState = 4;
         return 1;
     }
@@ -746,7 +746,7 @@ int fn_802C9C8C(int a) {
 }
 
 void CopyScreenTexture(void) {
-    DrawShadowAlphaBuffer(lbl_8055FC84);
+    DrawShadowAlphaBuffer(gShadowAlphaColor);
     SetupRenderState();
     gRenderDrawState = 1;
 }

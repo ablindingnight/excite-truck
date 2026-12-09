@@ -248,7 +248,7 @@ AnimState* gFirstUiAnimeState;    // stack bottom
 AnimState* gCurrentUiAnimeState;    // current state
 u8 gUiAnimeStarted;            // started
 u8 gPendingUiAnimeReverse;
-u8 lbl_8055F0C6;            // no parent match
+u8 gPendingUiAnimeNoParentMatch;
 u8 lbl_8055F0C7;
 
 
@@ -358,12 +358,12 @@ void PushUiAnimeState(void) {
     }
     gCurrentUiAnimeState->flags[0x1F] = lbl_8055F0C7;
     gCurrentUiAnimeState->flags[0x20] = 0;
-    gCurrentUiAnimeState->reverse = gPendingUiAnimeReverse || !lbl_8055F0C6;
+    gCurrentUiAnimeState->reverse = gPendingUiAnimeReverse || !gPendingUiAnimeNoParentMatch;
     gCurrentUiAnimeState->present = gPendingPresentAnims;
     gCurrentUiAnimeState->unpresent = gPendingUnpresentAnims;
     gCurrentUiAnimeState->special = gPendingSpecialAnims;
     gPendingUiAnimeReverse = 0;
-    lbl_8055F0C6 = 0;
+    gPendingUiAnimeNoParentMatch = 0;
     lbl_8055F0C7 = 0;
     gPendingPresentAnims = 0;
     gPendingUnpresentAnims = 0;
@@ -451,7 +451,7 @@ void LoadPendingUiAnims(const char* name, const char* parent) {
             }
         }
         if (any) {
-            lbl_8055F0C6 = 1;
+            gPendingUiAnimeNoParentMatch = 1;
         }
         gPendingPresentAnims = new ("ui_anim_list") UiAnimList(t, "present");
         gPendingUnpresentAnims = new ("ui_anim_list") UiAnimList(t, "unpresent");

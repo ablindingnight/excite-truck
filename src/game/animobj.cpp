@@ -19,7 +19,7 @@ s32 fn_802C7A40(int a, void* buf, int size, int b, const void* src, int c);
 }
 
 extern const s16 lbl_80562E28;  // no flags
-extern u8 lbl_80488228[];
+extern u8 gAnimPointColorTexBuffer[];
 
 // Camera: vecmatrix.h's VecMatrix.
 extern "C" VecMatrix* GetCameraMatrix(void);
@@ -145,7 +145,7 @@ void AnimPoint::Draw(void) {
         u32 src[2];
         src[0] = point.color;
         src[1] = 0xFFFFFF00;
-        tex = fn_802C7A40(1, lbl_80488228, 0x50, 1, src, 2);
+        tex = fn_802C7A40(1, gAnimPointColorTexBuffer, 0x50, 1, src, 2);
     }
     DrawModelMasked(point.sprite, &frame, tex, point.size);
 }
@@ -172,4 +172,4 @@ f32 AnimObj::Depth(void) {
 // (WObj::Update/PostDraw are defined in world.cpp; AnimObj only inherits them.)
 
 // .bss owned by this unit (0x80488228-0x804885E8).
-u8 lbl_80488228[0x3C0];
+u8 gAnimPointColorTexBuffer[0x3C0];

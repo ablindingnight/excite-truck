@@ -129,7 +129,7 @@ BoneMgr* gBoneManager;
 BoneCmd* gLastBoneCmd;
 CamFrame34 gBoneMatrices[22];
 BVec gBoneVectors[81];
-Mtx33 lbl_804DB434;
+Mtx33 gBoneIdentityMatrix;
 u32 gBoneWords[4];
 
 extern "C" {
@@ -158,7 +158,7 @@ void InitializeBoneManager(void) {
     for (int i = 0; i < 22; i++) {
         gBoneMatrices[i].Identity();
     }
-    lbl_804DB434.Identity();
+    gBoneIdentityMatrix.Identity();
 }
 
 void FreeBoneMgr(void) {

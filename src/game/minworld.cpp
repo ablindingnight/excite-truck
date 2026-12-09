@@ -160,7 +160,7 @@ extern f32 __float_epsilon[];  // FLT_EPSILON
 
 s32 gMinWorldBodyCount;      // body count
 MWSpeed gMinWorldTargetSpeed;  // target speed
-u8 lbl_8055F308;
+u8 gMinWorldReleased;
 f32 gMinWorldStepTime;  // step accumulator
 u8 gMinWorldTimeoutWarned;
 MWSlot gMinWorldSlots[2];
@@ -321,7 +321,7 @@ void CreateMinWorldCar(void) {
 }
 
 void ReleaseMinWorld(void) {
-    lbl_8055F308 = 1;
+    gMinWorldReleased = 1;
     gMinWorldBodyCount--;
 }
 

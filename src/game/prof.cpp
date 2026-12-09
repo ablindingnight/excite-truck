@@ -72,8 +72,8 @@ u64 gProfTotalTime;  // total time
 u64 gProfLastTime;  // last time
 s32 lbl_8055DF28;
 s32 lbl_8055DF2C;
-s32 lbl_8055DF30;
-s32 lbl_8055DF34;
+s32 gPhysicsTickCounter;
+s32 gProfFrameCount;
 s32 lbl_8055DF38;
 s32 lbl_8055DF3C;
 u32 gProfFrameStart;  // frame start time
@@ -109,8 +109,8 @@ int InitializeProfileData(void) {
     ProfUpdate();
     RegisterBackgroundTask(ProfUpdate, "ProfUpdate");
     gProfTotalTime = 0;
-    lbl_8055DF30 = 0;
-    lbl_8055DF34 = 0;
+    gPhysicsTickCounter = 0;
+    gProfFrameCount = 0;
     return 1;
 }
 
@@ -150,8 +150,8 @@ void ResetProfileSlots(void) {
         s->counters[0] = 0;
     }
     gProfTotalTime = 0;
-    lbl_8055DF30 = 0;
-    lbl_8055DF34 = 0;
+    gPhysicsTickCounter = 0;
+    gProfFrameCount = 0;
     lbl_8055DF2C = 0;
     lbl_8055DF28 = 0;
     lbl_8055DF3C = 0;
@@ -189,12 +189,12 @@ void ProfUpdate(void) {
 }
 
 void fn_801279B8(void) {
-    if (++lbl_8055DF34 == 0) {
+    if (++gProfFrameCount == 0) {
         fn_80127954();
     }
 }
 
-s32 fn_801279D0(void) { return lbl_8055DF30++; }
+s32 fn_801279D0(void) { return gPhysicsTickCounter++; }
 
 }  // extern "C"
 

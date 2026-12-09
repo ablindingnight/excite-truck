@@ -63,7 +63,7 @@ extern s32 gScreenWidth;  // screen width
 }
 
 static u8 gSunFlareEnabled;
-u8 lbl_8055C920 = 1;
+u8 gSunFlareDrawEnabled = 1;
 FlareSet gSunFlareSet;
 Sprite gSunSprite;
 
@@ -281,7 +281,7 @@ void HideSunFlares(void) {
 }
 
 void DrawSunAndFlares(void) {
-    if (!gSunFlareEnabled || !lbl_8055C920) {
+    if (!gSunFlareEnabled || !gSunFlareDrawEnabled) {
         return;
     }
     {

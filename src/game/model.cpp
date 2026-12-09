@@ -179,7 +179,7 @@ ItemPool<TexNode*> gSortedTextureNodes;    // sorted texture nodes
 ItemPool<ModelNode> gModelNodes;   // model instances
 ItemPool<TexNode> gTextureNodes;     // texture nodes
 ItemPool<Remap> gTextureRemaps;       // texture remaps
-LightSrc lbl_804C13C0;
+LightSrc gModelLightSource;
 
 u8 gModelQueueing;   // queueing (draw later)
 u8 gTexNodesChanged;
@@ -527,7 +527,7 @@ void InitializeModelBuffers(void) {
     gTextureNodes.Init(1024, "model:texnode[]");
     gSortedTextureNodes.Init(1024, "model:sort[]");
     gTextureRemaps.Init(128, "model:remap[]");
-    lbl_804C13C0.mtx = 0xFFFFFFFF;
+    gModelLightSource.mtx = 0xFFFFFFFF;
     lbl_8055D00C = 1;
 }
 
@@ -892,18 +892,18 @@ void fn_802C729C(s32 i, f32 range) {
     MSphere* sp;
     int e;
     f32 radius;
-    if (lbl_804C13C0.mtx != 0xFFFFFFFF && i != -1) {
+    if (gModelLightSource.mtx != 0xFFFFFFFF && i != -1) {
         m = GetModelInfoByIndex(i);
         if (m->nElems > 0) {
             radius = 1000.0f;
             sp = GetModelSpheres(m);
             for (e = 0; e < m->nElems; e++) {
                 if (m->elems[e].bit == 2) {
-                    if (sp && !(PSVECSquareDistance(&lbl_804C13C0.pos, &sp[e].c) <
+                    if (sp && !(PSVECSquareDistance(&gModelLightSource.pos, &sp[e].c) <
                                 (range + sp[e].r) * (range + sp[e].r))) {
                         continue;
                     }
-                    DrawElemSurfs(&m->elems[e], 0, (void*)lbl_804C13C0.mtx, 0xFFFFFFFF, 0, radius);
+                    DrawElemSurfs(&m->elems[e], 0, (void*)gModelLightSource.mtx, 0xFFFFFFFF, 0, radius);
                 }
             }
         }

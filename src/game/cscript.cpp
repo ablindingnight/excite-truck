@@ -53,7 +53,7 @@ u8 lbl_8055F5BB;
 s32 gScriptMovieEndFrame;  // movie end tick
 s32 gScriptMovieStartFrame;  // movie start tick
 s32 gCamScriptLastTick;  // last captured tick
-u8 lbl_8055F5C8;
+u8 gFreezeRequested;
 u8 gCamScriptNodesWarned;          // out-of-nodes warned
 char gScriptMovieName[0x100];  // movie name
 
@@ -65,7 +65,7 @@ extern "C" {
 
 void InitializeScriptNodeVariables(void) {
     gScriptCamNodeCount = 0;
-    lbl_8055F5C8 = 0;
+    gFreezeRequested = 0;
     lbl_8055F5BB = 0;
     gCameraMovieRunning = 0;
     gScriptMovieArmed = 0;
@@ -203,10 +203,10 @@ int fn_80278820(void) {
     if (GetCameraRec(0)->mode == 25 && gScriptMovieArmed && gPhysicsFrame < gScriptMovieStartFrame) {
         return 1;
     }
-    return gCameraMovieRunning ? 0 : lbl_8055F5C8;
+    return gCameraMovieRunning ? 0 : gFreezeRequested;
 }
 
-void fn_8027888C(u8 v) { lbl_8055F5C8 = v; }
+void fn_8027888C(u8 v) { gFreezeRequested = v; }
 
 void fn_80278894(u8 v) { lbl_8055F5BB = v; }
 

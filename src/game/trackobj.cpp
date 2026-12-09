@@ -429,10 +429,10 @@ extern f32 __float_epsilon[];
 static inline f32 QuarterPi(void) { return 0.7853982f; }
 
 static const f32 lbl_8055EC34 = QuarterPi();
-RVec3 lbl_80488898(0.0f, 0.0f, 0.0f);
+RVec3 gZeroSoundVelocity(0.0f, 0.0f, 0.0f);
 ObjDesc* gObjDescs;
 u8 gTrackObjectsLoading;
-EWState lbl_8055EC40;
+EWState gTrackObjectViewTags;
 u8 gInvincibilityTokensDisabled;
 ClassFile* gClassFiles;
 StaticObject* gStaticObjectList;
@@ -448,7 +448,7 @@ EWSound* gEWSounds;
 ValueNode* gObstacleSoundProps;
 SolBuilder* gTrackSolBuilder;
 s32 gNextSolObjectId;
-u8 lbl_8055EC7C;
+u8 gPlacedObjectAlternate;
 
 static inline void Lift(PlainValMatrix* f, f32 h) {
     f->origin.x += f->basis.y.x * h;
@@ -966,8 +966,8 @@ void CreatePlacedObject(ObjDesc* d, const PlacedObj* parent, u32 flags) {
         u32 f;
         ObjDesc* c;
         f = d->sibling != 0;
-        bool odd = !lbl_8055EC7C;
-        lbl_8055EC7C = odd;
+        bool odd = !gPlacedObjectAlternate;
+        gPlacedObjectAlternate = odd;
         if (odd) {
             f |= 2;
         }
@@ -1244,7 +1244,7 @@ void UpdateTrackAnimsAndSounds(void) {
         int state = a->state;
         if (state != 2) {
             act = 0;
-            if (IsLive(a, near) && a->tag == lbl_8055EC40.view) {
+            if (IsLive(a, near) && a->tag == gTrackObjectViewTags.view) {
                 act = 1;
             }
             switch (state) {
@@ -1272,7 +1272,7 @@ void UpdateTrackAnimsAndSounds(void) {
     for (s = gEWSounds; s; s = s->next) {
         snd = s->snd;
         if (snd) {
-            if (s->tag == lbl_8055EC40.view) {
+            if (s->tag == gTrackObjectViewTags.view) {
                 snd->stop = 0;
                 snd->loop = 1;
                 snd->start = 1;
@@ -1294,7 +1294,7 @@ void DrawTrackObjects(void) {
         }
     }
     for (a = gTrackAnimObjects; a; a = a->next) {
-        if (fn_801F7A0C() && a->tag == lbl_8055EC40.view) {
+        if (fn_801F7A0C() && a->tag == gTrackObjectViewTags.view) {
             DrawAnimInst(a->anim, a);
         }
     }
@@ -1804,7 +1804,7 @@ static inline void AnimSetup(TrackAnimObj* a, AnimDesc* d, ValueNode* node) {
     a->f5A = 0;
     a->frame = d->place;
     a->next = 0;
-    a->tag = lbl_8055EC40.cur;
+    a->tag = gTrackObjectViewTags.cur;
 }
 }  // namespace
 inline void AnimDesc::Create(const PlacedObj* o) {
@@ -1830,12 +1830,12 @@ inline EWSound::EWSound(const PlacedObj* o) : pos(o->frame.origin) {
     ValueNode* node = o->node;
     name = node->GetString(ObstacleSoundKey(), gObstacleSoundProps->GetValue(ObstacleSoundKey()));
     vol = node->GetFloat(ObstacleVolumeKey(), gObstacleSoundProps->GetFloat(ObstacleVolumeKey()));
-    snd = Create3DSound(name, 8, &lbl_80488898, &pos);
+    snd = Create3DSound(name, 8, &gZeroSoundVelocity, &pos);
     if (snd) {
         snd->SetVolume(vol);
         snd->radius = ParseSoundRadius(node, snd->radius);
     }
-    tag = lbl_8055EC40.cur;
+    tag = gTrackObjectViewTags.cur;
 }
 
 static inline const char* EventSoundTag(const char* tag = "EWSound") { return tag; }

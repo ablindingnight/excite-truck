@@ -92,7 +92,7 @@ struct RenderMode {
 static u8* gHomeMenuSoundHeap;    // sound heap
 static void* gHomeMenuSoundArchive;  // sound archive
 static u8 gHomeMenuShowing;     // menu showing
-static u8 lbl_805600E9;     // kernel idle
+static u8 gUIActive;     // UI or world up; without it the home menu opens in kernel-idle mode
 static u8 gHomeMenuRequested;     // requested
 static u8 gHomeButtonKernelIdle;     // modal
 static u8 gHomeMenuReady;     // ready
@@ -173,7 +173,7 @@ static inline void InitFastCast(void) {
 }
 
 void InitializeHomeButtonMenu(void) {
-    lbl_805600E9 = 0;
+    gUIActive = 0;
     gHomeMenuRequested = 0;
     InitFastCast();
     for (int i = 0; i < 4; i++) {
@@ -235,7 +235,7 @@ void HandleHomeButtonActivation(void) {
     if (gHomeMenuRequested) {
         gHomeMenuRequested = 0;
         if (!IsDiscErrorActive()) {
-            bool modal = !lbl_805600E9;
+            bool modal = !gUIActive;
             gHomeButtonKernelIdle = modal;
             DebugPrint("homebtn: activating home button in %s mode", modal ? "kernel-idle" : "normal");
             gHomeMenuShowing = 1;
@@ -319,7 +319,7 @@ void RequestHomeMenu(void) {
 
 int IsHomeButtonActive(void) { return gHomeMenuShowing; }
 
-void fn_802ECC18(u8 idle) { lbl_805600E9 = idle; }
+void fn_802ECC18(u8 idle) { gUIActive = idle; }
 
 void DrawBlackFrame(void) {
     if (!LoadingFrame()) {

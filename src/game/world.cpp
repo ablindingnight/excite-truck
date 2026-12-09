@@ -325,7 +325,7 @@ RaceSetup gWorldRaceSetup;
 f32 gWind[4];  // wind direction and strength
 char gCreateCarTimerLabel[0x40];
 
-s32 lbl_8055AF08 = 4;
+s32 gRaceState = 4;
 s32 gDrawnViewIndex = -1;  // the view being drawn
 s32 gRaceWallModel = -1;
 
@@ -906,9 +906,9 @@ u32 fn_801E89C8(int view) {
     return (gWorld->views[view].flags >> 3) & 1;
 }
 
-s32 fn_801E89EC(void) { return lbl_8055AF08; }
+s32 fn_801E89EC(void) { return gRaceState; }
 
-void fn_801E89F4(s32 v) { lbl_8055AF08 = v; }
+void fn_801E89F4(s32 v) { gRaceState = v; }
 
 void InitRandomWind(void) {
     gWind[0] = GetRandomFloatInRange(0, -1.0f, 1.0f);

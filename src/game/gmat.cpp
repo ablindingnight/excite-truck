@@ -259,7 +259,7 @@ struct GMat {
 s32 gGmatTriangleCount;  // gmat triangles
 s32 gWorldMapTriangleCount;  // world map triangles
 GAllocator* gGmatAllocator;
-extern bool lbl_8055FA59;  // draw debug
+extern bool gDebugGroundLayerDraw;  // draw debug
 InlineVec<GMat*, 32> gGroundMaterials;
 static ValVec3 gOceanCorners[8];  // ocean corners
 const f32 kWorldScale = 2;
@@ -548,7 +548,7 @@ void DrawGMatLayers(GMat* g) {
     if (g->verts.Count() > 0) {
         LoadGroundTexScales(g);
         s32 old = SetFogEnabled(0);
-        if (lbl_8055FA59) {
+        if (gDebugGroundLayerDraw) {
             BeginTexturedDrawWorld(g->worldmap);
         } else {
             BeginTexturedDrawWorld(GetSwlMapTexture());
@@ -556,7 +556,7 @@ void DrawGMatLayers(GMat* g) {
         BeginGroundMaterial(IsCrystalMode());
         for (i = 0; i < g->layers.Count(); i++) {
             texs = &g->layers.At(i)->texs;
-            if (lbl_8055FA59) {
+            if (gDebugGroundLayerDraw) {
                 SetGroundLayerTexture(g->layers.At(i)->detail, 1);
                 SetGroundLayerTexture(GetWeightTexture(i), 2);
             } else {
@@ -580,7 +580,7 @@ void DrawGMatLayers(GMat* g) {
                     }
                 }
             }
-            if (lbl_8055FA59) {
+            if (gDebugGroundLayerDraw) {
                 SetGroundLayerTexture(-1, 1);
                 SetGroundLayerTexture(-1, 2);
             } else {

@@ -684,7 +684,7 @@ struct GlassMsg {
 };
 
 void ShedPanel(u8* car, u32 mask, ValVec3* center, ValVec3* lo, ValVec3* hi, s32 kind, u8* fx);
-f32 lbl_8055A460 = 4.0f;  // 4
+f32 gImpactDamageMultiplier = 4.0f;  // kind 0x73 hits only
 extern f32 __float_epsilon[];      // FLT_EPSILON
 int CanCarBeDamaged(u8* p);
 u8* GetRaceCarRec(s32 car);
@@ -840,7 +840,7 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
         h = di;
         h.v[1] = MinF(0.0f, h.v[1]);
         f32 hm = PSVECMag((const Vec*)h.v);
-        f32 boost = lbl_8055A460;
+        f32 boost = gImpactDamageMultiplier;
         if (other >= 0) {
             hm *= 0.3f;
             if (((CarBody*)p)->f1F0 != 0x50 && !Boosting(p)) {

@@ -78,7 +78,7 @@ u8 gGreenFlagStarted;            // race started
 u32 gArenaEventType;           // event type
 f32 gTimeSinceArenaDone;           // time since the master finished
 f32 damageFactor = 1.0f;    // damage factor
-f32 lbl_80436D08[8];
+f32 gCarRumbleLevels[8];
 
 extern "C" {
 
@@ -119,7 +119,7 @@ void ShutdownArenaMaster(void) {
     delete gCurrentArenaMaster;
     gCurrentArenaMaster = NULL;
     for (int i = 0; i < 8; i++) {
-        lbl_80436D08[i] = 0.0f;
+        gCarRumbleLevels[i] = 0.0f;
     }
 }
 
@@ -129,7 +129,7 @@ void ResetMasterState(void) {
     gCurrentArenaMaster->Reset();
     gGreenFlagStarted = 0;
     for (int i = 0; i < 8; i++) {
-        lbl_80436D08[i] = 0.0f;
+        gCarRumbleLevels[i] = 0.0f;
     }
     StartTutorialChallenge();
     gTimeSinceArenaDone = 0.0f;
@@ -248,9 +248,9 @@ int HasArenaPreRace(void) { return gCurrentArenaMaster->HasPreRace(); }
 
 int GetMasterRespawn(int a, int b, int c) { return gCurrentArenaMaster->GetRespawn(a, (Respawn*)b, c); }
 
-f32 fn_801B8950(int i) { return lbl_80436D08[i]; }
+f32 fn_801B8950(int i) { return gCarRumbleLevels[i]; }
 
-void fn_801B8964(int i, f32 v) { lbl_80436D08[i] = v; }
+void fn_801B8964(int i, f32 v) { gCarRumbleLevels[i] = v; }
 
 void DrawArenaPage(void) { gCurrentArenaMaster->DrawPage(); }
 

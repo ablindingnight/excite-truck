@@ -124,7 +124,7 @@ Window* gActiveWindow;  // the active window
 void (*gWindowDrawCallback)(void);
 void (*gWindowUpdateCallback)(void);
 f32 gWidgetWindowFade;  // fade
-u8 lbl_8055EF98;
+u8 gUiWindowOpened;
 u8 gSkipWindowCloseSound;
 
 // Projection helper names unproven.
@@ -147,11 +147,11 @@ static inline void XformVec(const UIXform* m, const VecP* in, VecP* out) {
     }
 }
 
-// The empty item name the menus give their hotkey rows (MenuItem(lbl_8055B860, 6, ...)). It is all zero yet sits
+// The empty item name the menus give their hotkey rows (MenuItem(gEmptyKeyItemName, 6, ...)). It is all zero yet sits
 // in .sdata, so it was explicitly initialised; it follows uiapi's __sinit strings, so it is not uiapi's. It is
 // this unit's whole .sdata (0x8055B860, 8-aligned unit start; window's .sdata begins at 0x8055B868).
 #pragma explicit_zero_data on
-extern "C" char lbl_8055B860[8] = "";
+extern "C" char gEmptyKeyItemName[8] = "";
 #pragma explicit_zero_data off
 
 /* Helper unproven: retail creates 0.0f and the int-to-float bias BEFORE the other constants of DrawWindowCursor, so an
@@ -305,7 +305,7 @@ void ProcessWidgetWindowUpdate(void) {
     FinishVideoFrame();
 }
 
-u8* fn_80216708(void) { return &lbl_8055EF98; }
+u8* fn_80216708(void) { return &gUiWindowOpened; }
 
 void InitWidgetWindows(void) {
     int i;
@@ -386,7 +386,7 @@ s32 RunWindow(Window* w) {
         ResumeGameTime();
     }
     SetScanlineEffect(0);
-    lbl_8055EF98 = 1;
+    gUiWindowOpened = 1;
     fn_80127A84(&gPointerX, &gPointerY, &b);
     fade.in = 0.0f;
     prev = gActiveWindow;
