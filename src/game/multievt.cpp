@@ -17,9 +17,6 @@
 const char* gLastMpEventCountKey = "last_mp_event_count";
 const char* gLastMpEveKey = "last_mp_eve";
 const char* gLastMpDifficultyKey = "last_mp_difficulty";
-char lbl_8055BF1C[] = "Easy";
-char lbl_8055BF24[] = "Medium";
-char lbl_8055BF2C[] = "Hard";
 
 // A set of named textures, one of which is drawn at a time (gart.cpp).
 #include "game/dynotex.h"
@@ -64,7 +61,7 @@ void UIDisableGroup(int i);
 void operator delete(void* p);
 
 // The difficulty names (Difficulty picker page and the replay movie path).
-extern const NameEntry gMultiDifficultyNames[3] = {{0, lbl_8055BF1C}, {1, lbl_8055BF24}, {2, lbl_8055BF2C}};
+extern const NameEntry gMultiDifficultyNames[3] = {{0, "Easy"}, {1, "Medium"}, {2, "Hard"}};
 extern char gCareerEventTextureName[0x24];  // defined after lbl_80498998 (.bss order)
 
 // Per-car multiplayer unlock flags.

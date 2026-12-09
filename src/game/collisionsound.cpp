@@ -66,7 +66,7 @@ public:
 extern "C" {
 extern const SoundInfo gCollisionSoundInfo[13];
 extern const KeyInfo gCollisionKeyInfo[43];
-extern char lbl_80335D50[],lbl_80335D74[];
+
 extern float gPhysicsTime;extern int gPhysicsFrame;
 extern "C++" void* operator new[](unsigned long size, const char* tag);
 extern "C++" void operator delete[](void* p);
@@ -74,7 +74,7 @@ extern "C++" void operator delete(void* p);
 void __destroy_arr(void*,void*,int,int);
 void* Create3DSound(const char*,int,void*,void*);
 void qsort(void*,unsigned long,unsigned long,int(*)(const void*,const void*));
-extern char lbl_80335D3C[],lbl_80335D80[];extern int gCollisionEffectFrames[8];
+extern int gCollisionEffectFrames[8];
 extern CollisionSoundManager* gCollisionSoundManagerPtr;
 
 void* memset(void*,int,size_t);
@@ -137,7 +137,11 @@ int fn_801B3390(){return 0x14;}
 
 int SendCollisionMessage(const Message* input){Message message=*input;AppendPhysMsg(1,&message,0x38);return 0x38;}
 
-void InitializeCollisionSoundManager(){CollisionSoundManager* p=new (lbl_80335D3C) CollisionSoundManager;gCollisionSoundManagerPtr=p;SetEventHandler(1,(void*)fn_801B3390);SetEventHandler(15,(void*)SendCollisionMessage);}
+// DUMP_DATA gCollisionSoundInfo {cstr,s32,f32}
+extern const SoundInfo gCollisionSoundInfo[13]={
+#include "dumpdata/gCollisionSoundInfo.inc"
+};
+void InitializeCollisionSoundManager(){CollisionSoundManager* p=new ("CollisionSoundMan") CollisionSoundManager;gCollisionSoundManagerPtr=p;SetEventHandler(1,(void*)fn_801B3390);SetEventHandler(15,(void*)SendCollisionMessage);}
 
 void fn_801B34A4(){fn_801B3DBC(gCollisionSoundManagerPtr);memset(gCollisionEffectFrames,0,0x20);}
 
@@ -266,7 +270,7 @@ int Sound::Rebind(void) { return 0; }
 
 extern "C" {
 
-void InitializeSoundPools(CollisionSoundManager* self){int pool=0;unsigned int at=0;for(;pool<6;pool++){int first=at;while(at<13&&gCollisionSoundInfo[at].pool==pool)at++;int count=at-first;if(count<1)GamePanic(lbl_80335D50,pool);self->pools[pool].items=operator new[](count*8,lbl_80335D74);self->pools[pool].count=count;self->pools[pool].index=0;for(int i=0;i<count;i++){SoundTuple* item=(SoundTuple*)self->pools[pool].items+i;item->name=gCollisionSoundInfo[first+i].name;item->gain=gCollisionSoundInfo[first+i].gain;}}}
+void InitializeSoundPools(CollisionSoundManager* self){int pool=0;unsigned int at=0;for(;pool<6;pool++){int first=at;while(at<13&&gCollisionSoundInfo[at].pool==pool)at++;int count=at-first;if(count<1)GamePanic("collide: sound pool %d is empty!",pool);self->pools[pool].items=operator new[](count*8,"sound pool");self->pools[pool].count=count;self->pools[pool].index=0;for(int i=0;i<count;i++){SoundTuple* item=(SoundTuple*)self->pools[pool].items+i;item->name=gCollisionSoundInfo[first+i].name;item->gain=gCollisionSoundInfo[first+i].gain;}}}
 
 inline u32 NodeKeyFromInfoNew(const KeyInfo* row){int second=row->second;int first=row->first;if(first<0||second<0)return (u32)-1;u32 key=(second<<16)|(first&0xffff);if(first<second)key=(first<<16)|(second&0xffff);return key;}
 
@@ -276,7 +280,7 @@ void InitializeCollisionSounds(CollisionSoundManager* self){const char* name=gCo
 
 void ClearCollisionEntries(CollisionSoundManager* self){for(int i=0;i<16;i++){self->entries[i].value.key1=0;self->entries[i].value.key2=0;self->entries[i].value.time=-5.0f;}}
 
-int CompareNodeKeys(const Node* a,const Node* b){if(a->key<b->key)return -1;if(a->key>b->key)return 1;GamePanic(lbl_80335D80);return 0;}
+int CompareNodeKeys(const Node* a,const Node* b){if(a->key<b->key)return -1;if(a->key>b->key)return 1;GamePanic("collide: tree nodes can't have the same key");return 0;}
 
 Node* BuildCollisionSoundSubtree(CollisionSoundManager* self,Node* nodes,int count){if(count==1)return nodes;int middle=count/2;if(middle>0)nodes[middle].left=BuildCollisionSoundSubtree(self,nodes,middle);int remaining=count-middle-1;if(remaining>0)nodes[middle].right=BuildCollisionSoundSubtree(self,nodes+middle+1,remaining);return nodes+middle;}
 
@@ -288,27 +292,6 @@ void* NextCollisionSound(CollisionSoundManager* self,u32 key){SndPool* pool=(Snd
 
 // Collision sound pools and the table of material pairs.
 extern "C" {
-char lbl_80335C80[]="crash1.sfx";
-char lbl_80335C8C[]="crash2.sfx";
-char lbl_80335C98[]="crash3.sfx";
-char lbl_80335CA4[]="crash4.sfx";
-char lbl_80335CB0[]="car_gnd1.sfx";
-char lbl_80335CC0[]="car_gnd2.sfx";
-char lbl_80335CD0[]="cone.sfx";
-char lbl_80335CDC[]="wdcrash1.sfx";
-char lbl_80335CEC[]="wdcrash2.sfx";
-char lbl_80335CFC[]="wdcrash3.sfx";
-char lbl_80335D0C[]="mtlcrsh1.sfx";
-char lbl_80335D1C[]="mtlcrsh2.sfx";
-char lbl_80335D2C[]="haycrash.sfx";
-char lbl_80335D3C[]="CollisionSoundMan";
-char lbl_80335D50[]="collide: sound pool %d is empty!";
-char lbl_80335D74[]="sound pool";
-char lbl_80335D80[]="collide: tree nodes can't have the same key";
-// DUMP_DATA gCollisionSoundInfo {cstrptr,s32,f32}
-extern const SoundInfo gCollisionSoundInfo[13]={
-#include "dumpdata/gCollisionSoundInfo.inc"
-};
 // DUMP_DATA gCollisionKeyInfo {s32,s32,s32}
 extern const KeyInfo gCollisionKeyInfo[43]={
 #include "dumpdata/gCollisionKeyInfo.inc"
