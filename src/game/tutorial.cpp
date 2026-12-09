@@ -168,7 +168,7 @@ void DrawTutorialPopup(const char* title, const char* msg);
 int GetTutorialLevelInEvent(void);
 int CountMandatoryChallenges(void);
 void RemoveStuntWatcher(class StuntWatcher* w);  // remove stunt watcher
-void fn_8016D294(int a, int b, int c);
+void StartRingChalSet(int a, int b, int c);
 GameMode* GetGameMode(void);
 
 void UpdateUIPulse(int a);
@@ -604,7 +604,7 @@ public:
         ended = 0;
         f574 = 0.0f;
         if (gTutorialChallengeIndex > 0) {
-            fn_8016D294(0, 0, gTutorialChallengeIndex - 1);
+            StartRingChalSet(0, 0, gTutorialChallengeIndex - 1);
         }
     }
     virtual int IsPassed(void) const { return passedScore; }
@@ -1120,7 +1120,7 @@ int CountEventChallenges(int event) {
     return count;
 }
 
-int fn_8016212C(int key) { return fn_801613E0(key); }
+int HandleTutorialMenuChoice(int key) { return fn_801613E0(key); }
 
 
 }  // extern "C"

@@ -156,7 +156,7 @@ void PlaceCarOnGround(CarPlace* r, V2* pos, V2* dir);
 extern "C" {
 f32 GetTimeToGreenFlag(void);
 }  // extern "C"
-int fn_80009C84(void);
+int IsReplayScreenActive(void);
 extern "C" {
 s32 CountPlayerRingEffects(void* rings);
 s32 CountRingsPassedByPlayer(const char* name, void* rings);
@@ -1074,7 +1074,7 @@ static inline void LoadGemArt(Arena* ar) {
     }
 }
 
-extern "C" void fn_8016D294(int a, int b, int set) {
+extern "C" void StartRingChalSet(int a, int b, int set) {
     RingChalMaster* m = gRingChalMaster;
     if (!m || b != 0) {
         return;
@@ -2189,7 +2189,7 @@ inline void RingChalMaster::Update(void) {
     f32 rt = GetTimeToGreenFlag();
     if (!bA8 && rt < 6.75f) {
         bA8 = 1;
-        if (sPreRace && !IsTutorialTaskActive() && GetPhysPlayerCount() == 1 && !fn_80009C84()) {
+        if (sPreRace && !IsTutorialTaskActive() && GetPhysPlayerCount() == 1 && !IsReplayScreenActive()) {
             GameSound* pre = sPreRace;
             pre->start = 1;
             pre->loop = 0;

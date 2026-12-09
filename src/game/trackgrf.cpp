@@ -6,7 +6,7 @@ extern "C" {
 void fn_801EBEF4(f32 scale);
 void LoadGrafResource(const char* name);
 void UnloadGrafResource(void);
-void fn_801EBD70(void);
+void PrepareGroundForView(void);
 void DrawTrackGraf(void);
 }
 
@@ -28,7 +28,7 @@ int fn_801FC8DC(void*) {
 
 void fn_801FC900(void) { fn_801FC8D8(); }
 
-void fn_801FC904(void) { fn_801EBD70(); }
+void fn_801FC904(void) { PrepareGroundForView(); }
 
 void fn_801FC908(int) { DrawTrackGraf(); }
 

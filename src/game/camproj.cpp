@@ -94,7 +94,7 @@ void ResetSkyAndFog(void) {
 
 void fn_801EA400(void) { UpdateModelHandlers(); }
 
-void fn_801EA404(int unused, int arg) {
+void DrawSkyAndTrack(int unused, int arg) {
     f32 fov = GetViewFov(-1);
     SetupViewProjectionWithFov(-1, fov);
     fn_801FC904();

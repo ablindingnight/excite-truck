@@ -79,7 +79,7 @@ PathFile* LoadPathFile(const char* name) {
     return f;
 }
 
-void fn_801D9F24(PathFile* f) { ReleaseResource(f); }
+void ReleasePathFile(PathFile* f) { ReleaseResource(f); }
 
 }  // extern "C"
 

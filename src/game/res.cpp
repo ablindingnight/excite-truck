@@ -1152,7 +1152,7 @@ ResourceSet::~ResourceSet(void) {
     }
 }
 
-extern "C" int fn_8012CC20(AsyncResourceSet* s, const char* name) { return s->Restart(name); }
+extern "C" int RestartAsyncResourceSet(AsyncResourceSet* s, const char* name) { return s->Restart(name); }
 
 int AsyncResourceSet::Restart(const char* name) {
     if (state == 2 && fn_802E7544(handle) && Ready()) {
@@ -1851,7 +1851,7 @@ extern "C" int OpenStreamBuf(StreamBuf* b, const char* name, u32 type, u32* info
     return 1;
 }
 
-extern "C" s32 fn_8012EE78(StreamBuf* b) { return b->pos; }
+extern "C" s32 GetStreamBufPosition(StreamBuf* b) { return b->pos; }
 
 extern "C" void UpdateStreamBuf(StreamBuf* b) {
     StreamSlot* s;

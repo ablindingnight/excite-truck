@@ -50,7 +50,7 @@ struct MatRows {
 
 // The game's 0x30 pose: three rotation rows, then the origin. Mat() is the rotation as math_types.h's Mat3 (same
 // 0x24 bytes) for the matrix helpers (Mat3Mul, Mat3FromEuler): retail hands one pointer to both (interlude
-// fn_801C3A3C -> placecar PlaceCarOnLine(CarPlace*) and Mat3Mul). This is the one documented cast of the vector
+// PlaceInterludeCar -> placecar PlaceCarOnLine(CarPlace*) and Mat3Mul). This is the one documented cast of the vector
 // unification (2026-11-16): a union changes the copy forms (rmtx.h test), and so does a constructor-less base class.
 struct ValMatrix {
     ValMatrix(void) {}

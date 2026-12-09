@@ -123,7 +123,7 @@ void FillScreen(u32 color);
 }
 int GetNumPlayers(void);
 void DrawFade2(f32 t);
-void fn_80007210(void);
+void ResetOverlaysForReplay(void);
 void DrawReplayResultsMenu(int selection);
 void DrawReplayOverlay(int unk);
 
@@ -226,7 +226,7 @@ void BuildReplayActions(void) {
     }
 }
 
-int fn_800085D8(s32 action) { return gReplayActionList.list.Has(action); }
+int IsReplayActionAllowed(s32 action) { return gReplayActionList.list.Has(action); }
 
 void fn_80008618(u32 bit) {
     u32 flags = fn_8026E20C();
@@ -683,7 +683,7 @@ void RunReplay(void) {
     if (!fn_801CB8FC()) {
         selection = 1;
     }
-    fn_80007210();
+    ResetOverlaysForReplay();
     fn_801E7E04(0, 0);
     GetMilliseconds();
     while (!exiting || frames < 60) {
@@ -776,7 +776,7 @@ void RunReplay(void) {
                         cmd = 0x11;
                     }
                 }
-                if (!fn_800085D8(cmd)) {
+                if (!IsReplayActionAllowed(cmd)) {
                     cmd = 0;
                 }
                 int handled = cmd != 0;
@@ -931,7 +931,7 @@ void RunReplay(void) {
 
 void fn_80009C80(void) { RunReplay(); }
 
-int fn_80009C84(void) { return gReplayScreenActive; }
+int IsReplayScreenActive(void) { return gReplayScreenActive; }
 
 int TakeRestartRequest(void) {
     int result = !gReplayScreenActive && gReplayRequests[0];

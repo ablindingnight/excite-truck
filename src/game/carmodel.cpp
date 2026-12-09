@@ -115,7 +115,7 @@ int fn_801E89C8(s32 a);
 int GetGroundAt(void* a, Vec* p, Vec* n, s32* c);
 void InitializeCarInfo(s32 index, int a, CarDef* d);
 void SetCarDrawState(int idx, CarDrawState* draw);  // carinfo.cpp
-void fn_801EFC90(XraySusp* p, CarDrawView* c, void** wheels);
+void DrawXraySusp(XraySusp* p, CarDrawView* c, void** wheels);
 void* CreateWheelMod(const char* cls, s32 index, int i);
 void DeleteWheelMod(void* w);
 void PoseWheelFromState(void* w, CarDrawWheel* s, const VecMatrix* f, f32 scale);
@@ -575,7 +575,7 @@ void DrawCarWheels(CarModel* m) {
     }
 }
 
-void fn_801EDD68(CarModel* m);
+void DrawCarXraySusp(CarModel* m);
 
 void fn_801ED354(CarModel* m) {
     if (fn_801E8954(-1)) {
@@ -591,7 +591,7 @@ void fn_801ED354(CarModel* m) {
         for (int i = 0; i < 4; i++) {
             UpdateWheelSpin(m->wheels[i], m->car->wheels[i].spin);
         }
-        fn_801EDD68(m);
+        DrawCarXraySusp(m);
     }
 }
 
@@ -750,7 +750,7 @@ void DrawDashboardOverlay(CarModel* m) {
     }
 }
 
-void fn_801EDD68(CarModel* m) { fn_801EFC90(m->xraySusp, m->car, m->wheels); }
+void DrawCarXraySusp(CarModel* m) { DrawXraySusp(m->xraySusp, m->car, m->wheels); }
 
 }  // extern "C"
 

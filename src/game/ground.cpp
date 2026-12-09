@@ -7,7 +7,7 @@
 extern "C" {
 int ProjectToGround(s16* hint, const V3* pos, V3* outPos, V3* outNormal, int flags);
 void ResetHeightDeforms(void);
-void fn_801DCF00(void);
+void ClearHeightDeforms(void);
 void AddHeightDeform(f32* out, int fixed, f32 x, f32 z);
 void ApplyHeightDeforms(void);
 }
@@ -143,7 +143,7 @@ int GetGroundPointAndNormal(V3* pos, V3* normal, int flags) {
 
 void fn_801EA1D8(void) { ResetHeightDeforms(); }
 
-void fn_801EA1DC(void) { fn_801DCF00(); }
+void fn_801EA1DC(void) { ClearHeightDeforms(); }
 
 void GetGroundHeightAt(f32 x, f32 z, f32* y, int a) { AddHeightDeform(y, a != 0, x, z); }
 

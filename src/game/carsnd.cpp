@@ -460,13 +460,13 @@ void CarSound::Update() {
 }
 
 
-extern "C++" long fn_80009C84(void);  /* replay.cpp (C++ linkage) */
+extern "C++" long IsReplayScreenActive(void);  /* replay.cpp (C++ linkage) */
 extern void RouteSoundToPlayer(void *, void *, long);
 
-// Applies the current mode (0 while fn_80009C84 is set, otherwise 2) to the three optional parts.
+// Applies the current mode (0 while IsReplayScreenActive is set, otherwise 2) to the three optional parts.
 void CarSound::Reset() {
     void *owner = (void *)vehicle->index;
-    long busy = fn_80009C84();
+    long busy = IsReplayScreenActive();
     long mode = 2;
     if (busy) mode = 0;
     if (heatBeep != 0)

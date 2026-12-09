@@ -144,7 +144,7 @@ int IsCarRacing(s32 car);
 f32 GetTimeToGreenFlag(void);
 void ResetLineFollowerPosition(s32 car);
 void SetCarThrottle(void* car, f32 v);
-void fn_8018ADAC(void* car, f32 v);
+void SetCarSteerInput(void* car, f32 v);
 void SetCarBrake(void* car, f32 v);
 void SetCarBoostHeld(void* car, int v);
 void RestoreCarDamage(void* car);
@@ -713,10 +713,10 @@ void AIDriver::OnHit(const RVec3* dir, RVec3* b, int kind, u8* other) {
     }
 }
 
-void fn_80193CE0(AIDriver* d);
+void WakeAiDriver(AIDriver* d);
 void TryPitAiCar(AIDriver* d, const char* why);
 
-void AiDriverWake(AIDriver* d) { fn_80193CE0(d); }
+void AiDriverWake(AIDriver* d) { WakeAiDriver(d); }
 
 inline void PitAiCarCommand(AIDriver* d) { TryPitAiCar(d, "console"); }
 
@@ -837,7 +837,7 @@ void AIDriver::Init(void* carp, void* q) {
 
 void AiDriverSleep(AIDriver* d) { d->asleep = 1; }
 
-void fn_80193CE0(AIDriver* d) {
+void WakeAiDriver(AIDriver* d) {
     d->Reset();
     d->asleep = 0;
 }
@@ -1008,7 +1008,7 @@ void ApplySmoothedAiSteering(AIDriver* d, f32 v) {
     f32 g = Clamp01(d->steerDamp);
     d->ctl.steer = d->ctl.steer * (1.0f - g);
     d->ctl.steer = ClampS(d->ctl.steer, -1.0f, 1.0f);
-    fn_8018ADAC(d->body, d->ctl.steer);
+    SetCarSteerInput(d->body, d->ctl.steer);
 }
 
 void SetAiBrakeInput(AIDriver* d, f32 v) {
@@ -1045,7 +1045,7 @@ static inline f32 RecoveryCrossBlend(f32 px, const f32& py, f32 cy, const f32& q
     f32 previousCross = PreviousRecoveryProjection(px,py,qx,qy);
     return Lerp(previousCross, currentCross, t);
 }
-void fn_80194324(AIDriver* d) {
+void UpdateAiLostTime(AIDriver* d) {
     if (IsLoadingActive()) {
         d->flags |= 0x10;
     }
@@ -1114,7 +1114,7 @@ void UpdateAiDisabledState(AIDriver* d) {
 }
 
 
-void fn_80194590(AIDriver* d) {
+void StartAiPit(AIDriver* d) {
     if (d->pitStep == 0) {
         s32 k = 1;
         d->pitStep = 1;
@@ -1128,10 +1128,10 @@ void fn_80194590(AIDriver* d) {
 void TryPitAiCar(AIDriver* d, const char* why) {
     if (d->body->f1F0 == 0x50) {
         if (d->now.state->mode == 3) {
-            fn_80194590(d);
+            StartAiPit(d);
         }
     } else {
-        fn_80194590(d);
+        StartAiPit(d);
     }
 }
 
@@ -1154,14 +1154,14 @@ void UpdateAIExceptionBlend(AIDriver* d) {
 }
 
 void UpdateAiDriverFlag(AIDriver* d);
-void fn_80195F6C(AIDriver* d);
+void UpdateAiLineState(AIDriver* d);
 
 void fn_80194844(AIDriver* d) {
     UpdateAiDriverFlag(d);
     d->f250 = 0;
     d->now.speed = d->body->speed;
     d->now.time = gPhysicsTime;
-    fn_80195F6C(d);
+    UpdateAiLineState(d);
     UpdateAIExceptionBlend(d);
     d->aim.valid = 0;
     d->aim.offset = 0.0f;
@@ -1264,7 +1264,7 @@ f32 fn_80194F70(const RVec3* n, const RVec3* a, const RVec3* b);
 
 
 // The speed bonus toward another car: n . (a - b). A template (name unproven): retail emits it right after
-// fn_80194C4C and BEFORE the DeityBlob::v2C copy that function queues; a plain or inline function comes after the copy.
+// ComputeAiGridTarget and BEFORE the DeityBlob::v2C copy that function queues; a plain or inline function comes after the copy.
 template <class V>
 f32 DotDiff(const V* n, const V* a, const V* b) {
     V v;
@@ -1274,7 +1274,7 @@ f32 DotDiff(const V* n, const V* a, const V* b) {
     return PSVECDotProduct(n, &v);
 }
 
-void fn_80194C4C(AIDriver* d, AITarget* out, f32 t) {
+void ComputeAiGridTarget(AIDriver* d, AITarget* out, f32 t) {
     ComputeAiTargetLine(d, out, t);
     DState* g = d->now.state;
     f32 w = g->grid.lane;
@@ -1324,14 +1324,14 @@ void fn_80194C4C(AIDriver* d, AITarget* out, f32 t) {
 }
 
 
-f32 fn_80194FC8(AIDriver* d) { return GetAiRaceSkill(d->index); }
+f32 GetAiDriverSkill(AIDriver* d) { return GetAiRaceSkill(d->index); }
 
 }  // extern "C"
 
 extern u32 gGameFlags;
 f32 fn_801931AC(f32 t, f32 a, f32 b, f32 len);
 f32 GetAiSideOffset(AIDriver* d, f32 t, int steer);
-f32 fn_80194FC8(AIDriver* d);
+f32 GetAiDriverSkill(AIDriver* d);
 CarBody* GetRaceCarRec(s32 car);
 extern "C" void GetPairRelativePos(Pair* p, int car, V2* out);
 
@@ -1511,7 +1511,7 @@ void ComputeAiTargetLine(AIDriver* d, AITarget* out, f32 t) {
     d->aim.pos.y = out->y;
     d->aim.valid = 1;
     TargetLineAhead(d, 0.65f * ahead, 0, &out->speed, 0);
-    out->speed = out->speed * fn_80194FC8(d);
+    out->speed = out->speed * GetAiDriverSkill(d);
     if (d->held) {
         f32 k = Clamp01F(InvLerp(d->times.held, d->times.held + 10.0f, d->now.time));
         out->speed = out->speed * Lerp(1.0f, 0.8f, Lerp(0.0f, 1.0f, k));
@@ -1573,7 +1573,7 @@ void ComputeAiDriveTarget(AIDriver* d, AITarget* out) {
         t = Lerp(a->unk24, a->next->unk24, d->lines.cur.il.t);
     }
     if (d->mode == 1) {
-        fn_80194C4C(d, out, t);
+        ComputeAiGridTarget(d, out, t);
     } else {
         ComputeAiTargetLine(d, out, t);
         if (d->now.time - d->times.start < d->startBlend) {
@@ -1729,7 +1729,7 @@ void PickAiSideOffset(AIDriver* d, f32 v) {
 
 void UpdateAiStuckState(AIDriver* d) {
     if (!(d->tick & 0x7F)) {
-        fn_80194324(d);
+        UpdateAiLostTime(d);
         UpdateAiDisabledState(d);
     }
     if (d->now.speed < Mph(15.0f) && d->stuck > 100.0f) {
@@ -1796,7 +1796,7 @@ void UpdateAiLinePosition(AIDriver* d, f32 t) {
 // against the caller's other float work.
 static inline f32 MagSq(const V2& v) { return v.x * v.x + v.y * v.y; }
 
-void fn_80195F6C(AIDriver* d) {
+void UpdateAiLineState(AIDriver* d) {
     if (d->asleep) {
         return;
     }
@@ -1877,7 +1877,7 @@ void CalculateThrottleBrakeSplit(f32* outA, f32* outB, s32* sign, f32 a, f32 b, 
 void IdleAiCar(AIDriver* d) {
     SetCarBrake(d->body, 1.0f);
     SetCarThrottle(d->body, 0.0f);
-    fn_8018ADAC(d->body, 0.0f);
+    SetCarSteerInput(d->body, 0.0f);
     SetCarBoostHeld(d->body, 0);
     gProxerPtr->SortCar(d->index);
     gProxerPtr->SetActive(d->index, 0);
@@ -2105,7 +2105,7 @@ void UpdateAiStuckRecovery(AIDriver* d) {
         f32 s = -(v.y * ax + -v.x * ay);
         s = MIN(1.0f, s);
         s = MAX(s, -1.0f);
-        fn_8018ADAC(d->body, s);
+        SetCarSteerInput(d->body, s);
         RequestCarGear(d->body, -1);
         SetCarBrake(d->body, 0.0f);
         fn_8018ADC4(d->body, 1.0f);

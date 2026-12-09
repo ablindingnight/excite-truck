@@ -98,7 +98,7 @@ extern u8 lbl_8055F291;
 void PreloadRace(RaceSetup* rs, DAVMap* dav);
 void UnloadRace(RaceSetup* rs);
 void RunRace(RaceSetup* rs, GameListener* listener);
-void fn_8000C0E8(RaceSetup* rs);
+void RunSoloRace(RaceSetup* rs);
 
 static inline int Abs(int v) {
     return v < 0 ? -v : v;
@@ -159,7 +159,7 @@ void RunRaceOrSolo(GameDoSetup* rs, RaceStandings* out, int skip) {
             *out = listener.result;
         }
     } else {
-        fn_8000C0E8(rs);
+        RunSoloRace(rs);
     }
 }
 

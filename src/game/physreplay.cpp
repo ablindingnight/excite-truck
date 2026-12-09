@@ -221,7 +221,7 @@ u32 GetReplayFrameCount(FramePool* p) {
     return p->tail + (p->count - p->head);
 }
 
-s32 fn_801B4818(Replay* r) { return 0x100000; }
+s32 GetMaxReplaySize(Replay* r) { return 0x100000; }
 
 void CalculateReplayBufferSize(Replay* r, s32* dataSize, s32* frames, u32 avail) {
     int n = avail / ((GetRacerCount() + 1) * 0x44 + 0xC);
@@ -236,7 +236,7 @@ void CalculateReplayBufferSize(Replay* r, s32* dataSize, s32* frames, u32 avail)
 Replay::Replay(void) {
     s32 dataSize;
     s32 frames;
-    CalculateReplayBufferSize(this, &dataSize, &frames, fn_801B4818(this));
+    CalculateReplayBufferSize(this, &dataSize, &frames, GetMaxReplaySize(this));
     InitializeFramePool(&pool, frames, dataSize);
     enabled = 0;
 }
@@ -393,7 +393,7 @@ void FreePhysReplay(void) {
     }
 }
 
-void fn_801B5354(void) { EnableReplay(gPhysicsReplay); }
+void EnablePhysicsReplay(void) { EnableReplay(gPhysicsReplay); }
 
 void fn_801B535C(void* list, int n) {}
 

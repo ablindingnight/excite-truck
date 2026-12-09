@@ -10,8 +10,8 @@
 #include "game/mathutil.h"
 #include "game/ilayout.h"
 
-// gameloop.cpp (C++ linkage in retail: fn_8000C69C__Fv etc., found by linkcheck).
-const char* fn_8000C69C(void);
+// gameloop.cpp (C++ linkage in retail: GetGameModeName__Fv etc., found by linkcheck).
+const char* GetGameModeName(void);
 void NextEditMode(void);
 void PrevEditMode(void);
 
@@ -240,7 +240,7 @@ void DrawVolumeDash(void) {
                 SafeSprintf(value, sizeof(value), "%s: %-3d", text, (int)(0.5f + 100.0f * gVolumeDashEffectsVolume));
                 break;
             case 4:
-                SafeSprintf(value, sizeof(value), "Edit: %s", fn_8000C69C());
+                SafeSprintf(value, sizeof(value), "Edit: %s", GetGameModeName());
                 break;
             default:
                 SafeStrCopy(value, text, sizeof(value));

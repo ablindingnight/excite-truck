@@ -97,13 +97,13 @@ void AddCarListener(CarListener* l) { *gCarListeners.Next() = l; }
 
 void RemoveCarListener(CarListener* l) { gCarListeners.Remove(l); }
 
-void fn_801D0650(int a) {
+void NotifyListenersObjectAdded(int a) {
     for (int i = 0; i < gCarListeners.count; i++) {
         gCarListeners.data[i]->OnA(a);
     }
 }
 
-void fn_801D06C4(int a) {
+void NotifyListenersObjectRemoved(int a) {
     for (int i = 0; i < gCarListeners.count; i++) {
         gCarListeners.data[i]->OnB(a);
     }
@@ -128,19 +128,19 @@ void NotifyAllListeners(int a) {
     }
 }
 
-void fn_801D0934(int a) {
+void NotifyObstacleRemoved(int a) {
     for (int i = 0; i < gRaceListeners.count; i++) {
         gRaceListeners.data[i]->OnB(a);
     }
 }
 
-void fn_801D09A8(int a, int b) {
+void NotifyObstacleHitByCar(int a, int b) {
     for (int i = 0; i < gRaceListeners.count; i++) {
         gRaceListeners.data[i]->OnC(a, b);
     }
 }
 
-void fn_801D0A24(int a, int b) {
+void NotifyObstacleImpulse(int a, int b) {
     for (int i = 0; i < gRaceListeners.count; i++) {
         gRaceListeners.data[i]->OnD(a, b);
     }

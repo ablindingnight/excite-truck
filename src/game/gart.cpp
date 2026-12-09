@@ -21,7 +21,7 @@ void DebugPrint(const char* fmt, ...);  // debug print
 void GamePanic(const char* fmt, ...);  // fatal
 int ResourceExists(const char* name);       // file exists
 StringTable* LoadStringTable(const char* name);
-int fn_8012F2E4(StringTable* t);
+int ReleaseStringTable(StringTable* t);
 int GetStringTableCount(StringTable* t);
 const char* GetStringTableEntry(StringTable* t, int row, int col);
 s32 LoadTextureByName(const char* name, s32 key);  // load texture
@@ -173,7 +173,7 @@ void LoadArtSetFromTable(gArtSet* s, const char* file) {
             }
             prev = p;
         }
-        fn_8012F2E4(t);
+        ReleaseStringTable(t);
         prev->next = NULL;
     } else {
         GamePanic("gArt: Failed to get (%s) that holds art info. Texture may be absent too.", file);

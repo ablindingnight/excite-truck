@@ -180,8 +180,8 @@ int TakePendingCameraOffset(int slot);
 int IsMovingBackward(IdealFollower* f, void* p, f32 k);
 void fn_8000D7F8(int car, f32 t);
 void RecordFinishPlace(int car, int place);
-void fn_801CB360(int car);
-void fn_801CB3AC(int car);
+void DisableAwardsForCar(int car);
+void EnableAwardsForCar(int car);
 void fn_801CB6B4(int car, int a, int b);
 void GetUtilCenterline(void);
 int fn_801E89EC(void);
@@ -613,7 +613,7 @@ void RecordLapCrossing(DeityCar* c, f32 t) {
                 fn_8018B0D0(c->car, 3);
                 GetGameMode()->Finished(c->car, c->state.place);
                 RecordFinishPlace(c->index, c->state.place);
-                fn_801CB360(c->index);
+                DisableAwardsForCar(c->index);
                 if (c->car->type == 'PCAR') {
                     if (++gPlayerCarsFinished == gDeityPlayerCount) {
                         DebugPrint("deity: locking current finish order");
@@ -898,7 +898,7 @@ void fn_801B235C(void) { fn_801E89F4(3); }
 // Hand a car back to the AI and its HUD slot.
 static inline void ReleaseCar(DeityCar* c) {
     fn_8018B0D0(c->car, 2);
-    fn_801CB3AC(c->index);
+    EnableAwardsForCar(c->index);
 }
 
 
@@ -1092,7 +1092,7 @@ void DeityCar::Reset(void) {
     ai = 0;
     stuck = 0;
     fn_8018B0D0(car, 0);
-    fn_801CB360(index);
+    DisableAwardsForCar(index);
     state.mode = 1;
 }
 

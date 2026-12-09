@@ -2829,7 +2829,7 @@ void ResetGroundHint(s16* h);
 void SnapToGroundWithHint(s16* h, const f32* pos);
 s32 GetUtilCenterline(void);
 void GetModelBox(s32 model, f32* box);
-TrackSample fn_80136594(s32 track, const V2* xz);  // idealline: returns the ILPos by value
+TrackSample LocateOnRacingLine(s32 track, const V2* xz);  // idealline: returns the ILPos by value
 double acos(double x);
 s32 AllocObjectHandles(int a);
 s32 AddSolObj(BoxShape* v, const f32* m, s32 h);
@@ -2984,7 +2984,7 @@ inline Pickup::Pickup(ValueNode* n) {
         m[10] = pos[1];
         m[11] = pos[2];
         V2C xz(pos[0], pos[2]);
-        const TrackSample& ts = fn_80136594(trk, &xz);
+        const TrackSample& ts = LocateOnRacingLine(trk, &xz);
         {
             Seg* s0 = ts.seg;
             f32 len;
@@ -3079,7 +3079,7 @@ int fn_801D4900(void* seq);
 f32 GetTimeToGreenFlag(void);
 int IsTutorialTaskActive(void);
 }  // extern "C"
-int fn_80009C84(void);
+int IsReplayScreenActive(void);
 extern "C" {
 void UpdatePickups(void);
 int IsCarFinished(int id);
@@ -3213,7 +3213,7 @@ inline void BetaMaster::Update(void) {
     lead = GetTimeToGreenFlag();
     if (!b450 && lead < 8.0f) {
         b450 = 1;
-        if (preraceSnd && !IsTutorialTaskActive() && GetPhysPlayerCount() == 1 && !fn_80009C84()) {
+        if (preraceSnd && !IsTutorialTaskActive() && GetPhysPlayerCount() == 1 && !IsReplayScreenActive()) {
             preraceSnd->Play();
         }
     }
@@ -3717,7 +3717,7 @@ inline f32 Dot(f32 a, f32 b, f32 c, f32 d, f32 e, f32 f) { return e * f + (a * b
 inline Palette* Pickup::GetPalette(void) { return &((Palette*)colors)[kind + which]; }
 
 extern "C" {
-void fn_801CB7BC(int a);
+void DrawAwardPopup(int a);
 }  // extern "C"
 void DrawContinueOverlay(void);
 extern "C" {
@@ -3733,7 +3733,7 @@ inline void BetaMaster::DrawOverlay(int view) const {
         const BetaCar* c = &cars[GetViewCar(view)];
         if (c) {
             c->DrawHud(GetViewCount() == 2 ? gBetaLayout2Player : gBetaLayout, view);
-            fn_801CB7BC(0);
+            DrawAwardPopup(0);
         }
     }
 }
@@ -4006,7 +4006,7 @@ extern "C" {
 // Where a car's sound plays: shared mix (0) or routed to that player's own output (2); sound.cpp tests it as a flag.
 enum SoundRoute { SOUND_ROUTE_MIX = 0, SOUND_ROUTE_PLAYER = 2 };
 void RouteSoundToPlayer(GameSound* s, int car, SoundRoute route);
-void fn_8018A120(RaceCarRec* rc);
+void StartCarTurbo(RaceCarRec* rc);
 }
 
 
@@ -4075,7 +4075,7 @@ inline void BetaCar::Reset(void) {
             h->free.PushBack(h->current);
             h->current = 0;
         }
-        pan = fn_80009C84() ? SOUND_ROUTE_MIX : SOUND_ROUTE_PLAYER;
+        pan = IsReplayScreenActive() ? SOUND_ROUTE_MIX : SOUND_ROUTE_PLAYER;
         if (h->bigSnd) {
             RouteSoundToPlayer(h->bigSnd, h->racer, pan);
         }
@@ -4084,7 +4084,7 @@ inline void BetaCar::Reset(void) {
     bA9 = 1;
     bAA = 0;
     {
-        SoundRoute pan = fn_80009C84() ? SOUND_ROUTE_MIX : SOUND_ROUTE_PLAYER;
+        SoundRoute pan = IsReplayScreenActive() ? SOUND_ROUTE_MIX : SOUND_ROUTE_PLAYER;
         if (starSnd) {
             RouteSoundToPlayer(starSnd, id, pan);
         }
@@ -4363,10 +4363,10 @@ inline void BetaMaster::c2(Body* b, int car) {
         for (j = 0; j < bumps2.a.count; j++) {
             if (TakeInv(bumps2.a.data[j], b, car)) {
                 if (starSnd) {
-                    RouteSoundToPlayer(starSnd, car, fn_80009C84() ? SOUND_ROUTE_MIX : SOUND_ROUTE_PLAYER);
+                    RouteSoundToPlayer(starSnd, car, IsReplayScreenActive() ? SOUND_ROUTE_MIX : SOUND_ROUTE_PLAYER);
                     starSnd->Play();
                 }
-                fn_8018A120(rc);
+                StartCarTurbo(rc);
                 TutorialEvent(3, car, 0);
             }
         }

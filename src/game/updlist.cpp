@@ -31,25 +31,25 @@ void RegisterUpdatable(Updatable* u) { gUpdateList[gUpdateListCount++] = u; }
 
 void DecrementUpdatableCount(void) { gUpdateListCount--; }
 
-void fn_801D0E0C(void) {
+void InitUpdatables(void) {
     for (int i = 0; i < gUpdateListCount; i++) {
         gUpdateList[i]->vf0C();
     }
 }
 
-void fn_801D0E70(void) {
+void EndUpdatables(void) {
     for (int i = 0; i < gUpdateListCount; i++) {
         gUpdateList[i]->vf18();
     }
 }
 
-void fn_801D0ED4(void) {
+void ResetUpdatables(void) {
     for (int i = 0; i < gUpdateListCount; i++) {
         gUpdateList[i]->vf10();
     }
 }
 
-void fn_801D0F38(void) {
+void UpdateUpdatables(void) {
     for (int i = 0; i < gUpdateListCount; i++) {
         gUpdateList[i]->vf14();
     }

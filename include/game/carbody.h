@@ -161,7 +161,7 @@ struct CarDrawState {
     u8 pad2DC[0xA78 - 0x2DC];
     s32 nPoints;              // offset 0xA78
     CarDrawPoint points[18];  // offset 0xA7C
-    RVec3 meshPoints[32];     // offset 0xE24: the flapping parts (carbody fn_8018A9F0)
+    RVec3 meshPoints[32];     // offset 0xE24: the flapping parts (carbody FillCarFlappingParts)
     s32 nMeshPoints;          // offset 0xFA4
 };
 typedef char CarDrawStateSize[sizeof(CarDrawState) == 0xFA8 ? 1 : -1];

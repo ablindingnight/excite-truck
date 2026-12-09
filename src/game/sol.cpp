@@ -17,7 +17,7 @@ void MemFreeType1(void* p);                             // MemFree
 void* operator new[](size_t size, const char* tag);
 void operator delete[](void* p);
 
-extern "C" void fn_801A49FC(StaticCollObject* p);
+extern "C" void NotifyStaticObjectRemoved(StaticCollObject* p);
 
 // An object in a quadtree cell (0xC).
 struct SolEntry {
@@ -246,7 +246,7 @@ void CopyStaticCollObjectList(StaticCollObject** out, int n, StaticCollObject* p
 
 void FreeSolTable(SolTable* t) {
     for (int i = 0; i < t->count; i++) {
-        fn_801A49FC(t->phobs[i]);
+        NotifyStaticObjectRemoved(t->phobs[i]);
         delete t->phobs[i]->shape;
         delete t->phobs[i];
     }

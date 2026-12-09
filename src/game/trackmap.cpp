@@ -682,7 +682,7 @@ void ResetTrackMapMarker(int index) { gTrackMapMarkers[index].Reset(); }
 
 
 // Point and heading on the path, t of the way from node n to the next (name unproven; retail has the same
-// block in aicar fn_80195F6C and LineFollower::Locate).
+// block in aicar UpdateAiLineState and LineFollower::Locate).
 // Squared length (name unproven): retail evaluates the squares inside an inline, which is what orders them
 // against the caller's other float work.
 static inline f32 MagSq(const Vec2& v) { return v.x * v.x + v.y * v.y; }

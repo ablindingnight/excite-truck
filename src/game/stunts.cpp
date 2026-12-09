@@ -1048,7 +1048,7 @@ f32 fn_801DDC8C(void* q, f32 x, f32 z);
 int FindGroundLayersAt(void* q, f32 x, f32 z, f32* out, f32 eps, int n);
 f32 GetWorldFrameTime(void);
 }  // extern "C"
-int fn_80009C84(void);
+int IsReplayScreenActive(void);
 extern "C" {
 void RouteSoundToPlayer(GameSound* s, int car, int pan);
 }
@@ -1415,7 +1415,7 @@ public:
         pending = 0;
         queued = 0;
         StopSound(snd);
-        mono = fn_80009C84();
+        mono = IsReplayScreenActive();
         pan = 2;
         if (mono) {
             pan = 0;

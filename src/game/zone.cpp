@@ -1590,9 +1590,9 @@ void ZoneMaster::DrawEffects(void) {
 // Stripped by the linker; keeps its constant in place.
 extern "C" f32 fn_zone_StubM2(f32 x) { return x * -2.0f; }
 
-extern "C" f32 fn_8013EFB0(f32 x) { return x - 320.0f; }
+extern "C" f32 ScreenToCenteredX(f32 x) { return x - 320.0f; }
 
-extern "C" f32 fn_8013EFBC(f32 y) { return 240.0f - y; }
+extern "C" f32 ScreenToCenteredY(f32 y) { return 240.0f - y; }
 
 int ZoneMaster::DrawClosure(int p) const {
     if ((f32)__fabs(f250) <= __float_epsilon[0]) {
@@ -1668,7 +1668,7 @@ void ZoneMaster::DrawBonus(int p, ZoneCar* c) const {
 
 void ZoneMaster::DrawNothing(int p, ZoneCar* c) const {}
 
-extern "C" int fn_8013F438(f32 t) { return LerpRange(0.2f, 0.8f, 200.0f, 0.0f, t); }
+extern "C" int GetMissedTextAlpha(f32 t) { return LerpRange(0.2f, 0.8f, 200.0f, 0.0f, t); }
 
 extern "C" void fn_8013F498(f32 t, V2* a, V2* b) {
     f32 s = LerpRange(0.0f, 1.0f, 150.0f, 50.0f, t);
@@ -1742,13 +1742,13 @@ extern const f32 lbl_80561568;
 void ZoneMaster::DrawMissed(int p, ZoneCar* c) const {
     if (c->tA8.Active()) {
         f32 t = c->tA8.Progress();
-        u32 col = (fn_8013F438(t) << 24) | 0xFF7F00;
+        u32 col = (GetMissedTextAlpha(t) << 24) | 0xFF7F00;
         V2 a;
         V2 b;
         f32 s;
         fn_8013F498(t, &a, &b);
         s = LerpRange(0.4f, 0.9f, 1.8f, 1.0f, t);
-        DrawFormattedString(col, 12, "TIME MISSED", s, 0.0f, fn_8013EFBC(a.y));
+        DrawFormattedString(col, 12, "TIME MISSED", s, 0.0f, ScreenToCenteredY(a.y));
     }
     if (c->timeLeft < gZoneTuning.lowTimeWarnT) {
         f32 f = 1.0f - c->timeLeft / gZoneTuning.lowTimeWarnT;
@@ -1832,8 +1832,8 @@ void ZoneMaster::DrawTimer(int p, ZoneCar* c) const {
         BeginTexturedDrawWorld(tex[0]);
         if (BeginStripDraw(0x10)) {
             ArtElem* bar = mainLyt->FindArt("timer_bar");
-            f32 x = fn_8013EFB0(bar->pos.x);
-            f32 y = fn_8013EFBC(bar->pos.y);
+            f32 x = ScreenToCenteredX(bar->pos.x);
+            f32 y = ScreenToCenteredY(bar->pos.y);
             f32 h = bar->h;
             f32 w = bar->w;
             u32 col;
@@ -2131,7 +2131,7 @@ int ZoneHud::Update(ZoneCar* c) {
 extern "C" {
 f32 GetTimeToGreenFlag(void);
 }  // extern "C"
-int fn_80009C84(void);
+int IsReplayScreenActive(void);
 extern "C" {
 int GetPlayerCarIndex(int i);
 void PushRaceScoreAndGrade(int car, int score, int grade);
@@ -2153,7 +2153,7 @@ void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void
 extern s32 gPhysicsFrame;
 }
 
-extern "C" ILPos fn_80136594(void* f, V2* p);
+extern "C" ILPos LocateOnRacingLine(void* f, V2* p);
 
 extern "C" void fn_80141454(void) {}
 
@@ -2318,7 +2318,7 @@ inline void ZoneMaster::Update(void) {
     f32 t = GetTimeToGreenFlag();
     if (!b258 && t < 6.75f) {
         b258 = 1;
-        if (prerace && !fn_80009C84()) {
+        if (prerace && !IsReplayScreenActive()) {
             prerace->Play();
         }
     }
@@ -2361,7 +2361,7 @@ inline void ZoneMaster::Reset(void) {
                 ZoneVec3 mid = g->Center();
                 tr = GetUtilCenterline();
                 V2C q(mid.x, mid.z);
-                g->t = fn_80136594(tr, &q).Dist();
+                g->t = LocateOnRacingLine(tr, &q).Dist();
             }
         }
         qsort(l->gates, l->n, sizeof(Gate), (int (*)(const void*, const void*))CompareGateTimes);

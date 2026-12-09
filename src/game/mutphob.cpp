@@ -113,7 +113,7 @@ void InitializePhobShape(MutPhob* p, const PhobConfig* c);
 void SwingMutPhobUpright(MutPhob* p, f32 now);
 int ParseMutPhobType(const char* name);
 
-void fn_801D32D0(void) { gMutPhobCount = 0; }
+void ClearMutPhobs(void) { gMutPhobCount = 0; }
 
 void fn_801D32DC(void) {}
 

@@ -137,7 +137,7 @@ int EvaluateBuildQueryCase(int i);
 s32 GetCarNumber(int i);
 IDriver* CreateAIDriver(void);
 IDriver* CreateNullDriver(void);
-IDriver* fn_801350C0(void);
+IDriver* NewParkDriver(void);
 
 void FindEventAINode(void) {
     RaceOpts* ev = GetWorldRaceOpts();
@@ -378,7 +378,7 @@ void* CreateAICar(void) {
         park = true;
     }
     if (park) {
-        d = fn_801350C0();
+        d = NewParkDriver();
     } else if (desc->type & 0x100) {
         d = CreateAIDriver();
     } else if (desc->type & 0x200) {
@@ -393,10 +393,10 @@ IDriver* CreateNullDriver(void) { return new ("NullDriver") NullDriver; }
 
 IDriver* CreateParkDriver(void) { return new ("ParkDriver") ParkDriver(false); }
 
-IDriver* fn_801350C0(void) { return new ("ParkDriver") ParkDriver(true); }
+IDriver* NewParkDriver(void) { return new ("ParkDriver") ParkDriver(true); }
 
 // Stripped by the linker.
-const char* fn_801350C0_rtt_pack_lon(void) { return GetEventAiString("rtt_pack_lon", 0); }
+const char* NewParkDriver_rtt_pack_lon(void) { return GetEventAiString("rtt_pack_lon", 0); }
 
 s32 GetRacingCarCount(void) { return gRacingCarCount; }
 

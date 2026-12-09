@@ -269,7 +269,7 @@ void PlaceCarOnGround(CarPlace* r, const V2* pos, const V2* dir) {
     r->vel.z = 0.0f;
 }
 
-void fn_801B7F4C(Respawn* r, int slot, int mode) {
+void PlaceCarInStartSlot(Respawn* r, int slot, int mode) {
     f32 spacing = 20.0f;
     if (GetUtilCenterline()->line->start) {
         IdealPoint* st = GetUtilCenterline()->line->start;
@@ -309,7 +309,7 @@ void InitCarStart(Respawn* r, int car, int mode) {
         case 0:
         case 3:
         case 4:
-            fn_801B7F4C(r, car, mode);
+            PlaceCarInStartSlot(r, car, mode);
             break;
         case 1:
         case 2:

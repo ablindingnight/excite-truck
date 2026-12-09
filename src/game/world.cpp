@@ -253,7 +253,7 @@ void DisableFog(void);
 void fn_80287978(void);
 void SetRenderCamera(ViewState* s);
 void fn_802C2C64(int view, f32 a);
-void fn_801EA404(ViewState* s, int a);
+void DrawSkyAndTrack(ViewState* s, int a);
 void fn_80203EC0(void);
 void BeginModelQueue(void);
 void DrawAllTexPriorities(void);
@@ -333,7 +333,7 @@ extern "C" {
 
 void WorldBeginCommon(RaceSetup* s);
 void WorldEndCommon(RaceSetup* s);
-void fn_801E83D4(void);
+void ReflectWaterForDrawnView(void);
 void DrawWorldView(void);
 int GetViewCar(int view);
 void RegisterAnimObj(AnimObj* o);
@@ -344,7 +344,7 @@ void CreateWheelAnim(void);
 void AddPanelAnimPoint(void);
 void CreateMutableWob(void);
 void CreateRaceCars(const RaceSetup* s);
-void fn_801E9564(RaceSetup* s);
+void CreateRaceObjects(RaceSetup* s);
 void DrawRaceWall(void);
 void LoadRaceWalls(RaceSetup* s);
 void UnloadRaceWallModel(void);
@@ -439,7 +439,7 @@ void WorldBeginCommon(RaceSetup* s) {
     fn_801FA298(s);
     LoadRaceWalls(s);
     fn_801EC11C();
-    fn_801E9564(s);
+    CreateRaceObjects(s);
     fn_80127464();
     LoadAllEffects(s);
     fn_80127464();
@@ -628,7 +628,7 @@ void DrawWorld(int unused, void (*cb)(void)) {
     SetTextureCacheEnabled(gViewCount <= 2);
     for (i = 0; i < gViewCount; i++) {
         gDrawnViewIndex = i;
-        fn_801E83D4();
+        ReflectWaterForDrawnView();
     }
     for (i = 0; i < gViewCount; i++) {
         gDrawnViewIndex = i;
@@ -666,7 +666,7 @@ void ApplyWorldMorphWeights(void) {
     }
 }
 
-void fn_801E83D4(void) {
+void ReflectWaterForDrawnView(void) {
     if (!IsArenaOver() || gDrawnViewIndex == 0) {
         ReflectWaterForView(gDrawnViewIndex);
     }
@@ -686,7 +686,7 @@ void DrawWorldView(void) {
         SetRenderViewport(x, y, w, h);
         SetRenderCamera(s);
         fn_802C2C64(gDrawnViewIndex, fn_801E8854(-1));
-        fn_801EA404(s, 0);
+        DrawSkyAndTrack(s, 0);
         fn_80203EC0();
         BeginModelQueue();
         DrawWorldObjects();
@@ -1076,7 +1076,7 @@ RaceSetup::RaceSetup(void) {
     memset(this, 0, sizeof(*this));
 }
 
-void fn_801E9564(RaceSetup* s) {
+void CreateRaceObjects(RaceSetup* s) {
     int i;
     for (i = 0; i < 5; i++) {
         CreateWheelAnim();

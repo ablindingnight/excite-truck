@@ -53,7 +53,7 @@ extern f32 __float_epsilon[];
 }
 
 // Out-of-line copies of shared inline helpers (defined in other units; called, not inlined, by retail).
-int fn_80009C84(void);
+int IsReplayScreenActive(void);
 int NearZero(f32 x);
 void DrawText(ILayout* l, const char* name);
 void SetV2(V2& d, const V2& s);
@@ -444,7 +444,7 @@ void CrashMode::vf14(void) {
         if (s->time < 0.0f && !s->boosted) {
             if (rc->f260E && since < window && GetPhysPlayerCount() == 1) {
                 s->pump += 0.1f;
-                if (pumpSnd[pumpIdx] && rc->f1F0 == 0x50 && !fn_80009C84()) {
+                if (pumpSnd[pumpIdx] && rc->f1F0 == 0x50 && !IsReplayScreenActive()) {
                     pumpSnd[pumpIdx]->Play();
                     pumpIdx = (pumpIdx + 1) % 3;
                 }
@@ -453,12 +453,12 @@ void CrashMode::vf14(void) {
                 s->pump = 1.0f;
                 s->boosted = 1;
                 s->time = now;
-                if (boostSnd && rc->f1F0 == 0x50 && !fn_80009C84()) {
+                if (boostSnd && rc->f1F0 == 0x50 && !IsReplayScreenActive()) {
                     boostSnd->Play();
                 }
             } else if (since >= window) {
                 s->time = now;
-                if (failSnd && rc->f1F0 == 0x50 && !fn_80009C84()) {
+                if (failSnd && rc->f1F0 == 0x50 && !IsReplayScreenActive()) {
                     failSnd->Play();
                 }
             } else {

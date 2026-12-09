@@ -307,17 +307,17 @@ struct CamXZ {
 };
 
 #ifdef __MWERKS__
-void fn_80136594(CamTrackPos* out, LineFollower* trk, const CamXZ* xz);  // PORT: idealline returns the ILPos by value (a by-value form here is not code-identical)
+void LocateOnRacingLine(CamTrackPos* out, LineFollower* trk, const CamXZ* xz);  // PORT: idealline returns the ILPos by value (a by-value form here is not code-identical)
 #else
-// PORT: idealline's fn_80136594 returns its 12-byte ILPos by value; the PPC passes the result slot as the first
+// PORT: idealline's LocateOnRacingLine returns its 12-byte ILPos by value; the PPC passes the result slot as the first
 // argument (the form above), the host ABI does not (i386: hidden result pointer the callee pops). Call the by-value
 // function under its C name and copy the result into the caller's slot.
 struct PortILPos12 {
     u32 w[3];
 };
-PortILPos12 port_ro_fn_80136594(LineFollower* trk, const CamXZ* xz) __asm__("_fn_80136594");
-static inline void fn_80136594(CamTrackPos* out, LineFollower* trk, const CamXZ* xz) {
-    PortILPos12 r = port_ro_fn_80136594(trk, xz);
+PortILPos12 port_ro_LocateOnRacingLine(LineFollower* trk, const CamXZ* xz) __asm__("_LocateOnRacingLine");
+static inline void LocateOnRacingLine(CamTrackPos* out, LineFollower* trk, const CamXZ* xz) {
+    PortILPos12 r = port_ro_LocateOnRacingLine(trk, xz);
     __builtin_memcpy(out, &r, sizeof(*out) < sizeof(r) ? sizeof(*out) : sizeof(r));
 }
 #endif
@@ -342,7 +342,7 @@ void UpdateCameraRumble(u8* self, int paused, CamPose* pose, const f32* eye, Car
     IdealFollower* trk = ((DeityCar*)car->src)->Ideal();  // CarBody::src (0x270): the car's DeityCar
     CamXZ xz(pose->origin.x, pose->origin.z);
     CamTrackPos at;
-    fn_80136594(&at, trk, &xz);
+    LocateOnRacingLine(&at, trk, &xz);
     f32 camDist = gCamTrackLookahead + (at.seg->dist + at.seg->len * at.t);
     int n = fn_8026A2C8();
     f32 best = gPassByRangeSq;
@@ -352,7 +352,7 @@ void UpdateCameraRumble(u8* self, int paused, CamPose* pose, const f32* eye, Car
         rp = (const f32*)&r->mtx.pos;
         CamXZ rxz(rp[0], rp[2]);
         CamTrackPos rat;
-        fn_80136594(&rat, trk, &rxz);
+        LocateOnRacingLine(&rat, trk, &rxz);
         f32 d = (rat.seg->dist + rat.seg->len * rat.t) - camDist;
         if (d < 0.0f) {
             u32 lap = trk->il.seg ? trk->il.seg->type : 3;
@@ -401,7 +401,7 @@ void UpdateTracksideCamera(CamRec* c, const f32* w, const f32* eye, f32 fov) {
     IdealFollower* trk = ((DeityCar*)c->car->src)->Ideal();
     CamXZ xz(c->pose.origin.x, c->pose.origin.z);
     CamTrackPos at;
-    fn_80136594(&at, trk, &xz);
+    LocateOnRacingLine(&at, trk, &xz);
     f32 camDist = gCamTrackLookahead + (at.seg->dist + at.seg->len * at.t);
     int n = fn_8026A2C8();
     f32 best = gPassByRangeSq;
@@ -411,7 +411,7 @@ void UpdateTracksideCamera(CamRec* c, const f32* w, const f32* eye, f32 fov) {
         rp = (const f32*)&r->mtx.pos;
         CamXZ rxz(rp[0], rp[2]);
         CamTrackPos rat;
-        fn_80136594(&rat, trk, &rxz);
+        LocateOnRacingLine(&rat, trk, &rxz);
         f32 d = (rat.seg->dist + rat.seg->len * rat.t) - camDist;
         if (d < 0.0f) {
             u32 lap = trk->il.seg ? trk->il.seg->type : 3;

@@ -149,14 +149,14 @@ double sqrt(double x);
 void DrawDebugSphere(u8* c, f32 r, u32 color);
 void ScaleAndDrawDebugFrame(u8* m, f32 a, f32 b, f32 c, u32 color);
 void SwapPMesh(u8* p);
-void fn_801CFF14(u8* p);
+void ReleasePMesh(u8* p);
 void DrawPMeshWireframe(u8* p, u32 a);
 u8* LoadPMesh(const char* name);
 int RaycastPMesh(u8* m, const RVec3* org, const RVec3* dir, f32* t, RVec3* nrm);  // pmesh.cpp (PMesh*, PVec3: same layouts)
 void ReleaseResourceWithCallback(void* a, void* fn, int b);
 void AppendPhysEvent(int kind, void* msg, int size);
-void fn_801D0650(u8* p);
-void fn_801D06C4(u8* p);
+void NotifyListenersObjectAdded(u8* p);
+void NotifyListenersObjectRemoved(u8* p);
 int CollideSphereWithPoint(CollShape* p, const f32* c, const RVec3* at, u32 a, u32 b, f32 r);
 int CollideSpheresAt(CollShape* p, const f32* cv, CollShape* q, const f32* dv, u32 a, u32 b, f32 r, f32 s);
 int CollideSphereCapsule(CollShape* p, u8* c, TubeShape* q, f32 r);
@@ -164,9 +164,9 @@ void ResolveSphereGroundCollision(CollShape* p, const f32* c, f32* d, f32 r);
 int IntersectRaySphere(const f32* from, const f32* dir, f32* t, f32* n, const f32* c, f32 r);
 // CollShape and its interface are declared in game/collshape.h.
 
-void fn_801A49FC(StaticCollObject* p);
-void fn_801A49E8(StaticCollObject* p);
-void fn_801A44D4(SolGroup* g);
+void NotifyStaticObjectRemoved(StaticCollObject* p);
+void NotifyStaticObjectAdded(StaticCollObject* p);
+void NotifySolGroupRemoved(SolGroup* g);
 void SetStaticCollEnabled(StaticCollObject* p, u32 v);
 }
 
@@ -1644,7 +1644,7 @@ int CollideTubes(TubeShape* p, TubeShape* q, int clamp, CollShape* who) {
 }
 
 // Tube p vs q: the cylinder first, then both end caps as spheres.
-int fn_8019DAB0(TubeShape* p, TubeShape* q) {
+int CollideTubeAndCaps(TubeShape* p, TubeShape* q) {
     bool hit = false;
     hit |= CollideTubes(p, q, 0, 0);
     if (hit) {
@@ -1678,7 +1678,7 @@ int CollideCapsuleCapsule(TubeShape* p, TubeShape* q) {
     f32 r2 = r * r;
     if (PSVECDotProduct(&d, &d) < r2) {
         bool hit = false;
-        hit |= fn_8019DAB0(p, q);
+        hit |= CollideTubeAndCaps(p, q);
         if (hit) {
             return 1;
         }
@@ -1928,7 +1928,7 @@ int CollideTubeWithBox(TubeShape* p, BoxShape* q) {
 }
 
 // Capsule p against q, with the centre offset kept for a debug view that is compiled out.
-int fn_8019EA7C(TubeShape* p, BoxShape* q) {
+int CollideTubeBox(TubeShape* p, BoxShape* q) {
     RMtx* fq = (RMtx*)q->vf50();
     RMtx* fp = p->frame;
     f32 x = fp->pos.x - fq->pos.x;
@@ -2633,7 +2633,7 @@ void SphereGroup::Collide(u8* q) {
             CollideFlatSphereBox((FlatSphereShape*)q, (BoxShape*)this->child, (RVec3*)&c, 0);
         }
     } else if (type == 'TUBE') {
-        fn_8019EA7C((TubeShape*)q, (BoxShape*)this->child);
+        CollideTubeBox((TubeShape*)q, (BoxShape*)this->child);
     } else if (type == 'RING') {
         UpdateSphereGroup((SphereGroup*)p);
         for (int i = 0; i < this->count; i++) {
@@ -2924,13 +2924,13 @@ void TubeShape::Collide(u8* o) {
         fn_8019CE3C(o, (u32)p);
         break;
     case 'BOX ':
-        fn_8019EA7C((TubeShape*)p, (BoxShape*)o);
+        CollideTubeBox((TubeShape*)p, (BoxShape*)o);
         break;
     case 'TUBE':
         CollideCapsuleCapsule((TubeShape*)p, (TubeShape*)o);
         break;
     case 'GRUP':
-        fn_8019EA7C((TubeShape*)p, (BoxShape*)((SphereGroup*)o)->child);
+        CollideTubeBox((TubeShape*)p, (BoxShape*)((SphereGroup*)o)->child);
         break;
     default:
         DebugPrint("Unsupported collision type: Tube-%x", ((CollShape*)o)->type);
@@ -2986,7 +2986,7 @@ void BoxShape::Collide(u8* obj) {
         CollideSphereWithBox((SphereShape*)obj, (BoxShape*)a, 0, 0);
         break;
     case 'TUBE':
-        fn_8019EA7C((TubeShape*)obj, (BoxShape*)a);
+        CollideTubeBox((TubeShape*)obj, (BoxShape*)a);
         break;
     case 'GRUP':
         ((CollShape*)obj)->Collide(a);
@@ -3166,7 +3166,7 @@ void RagdollShape::Collide(u8* o) {
             Shift(&x, &c);
             RVec3 at;
             RVec3 push;
-            fn_801C28A8((PSys*)this->f30, (const RMtx*)&x, HalfExtents((BoxShape*)box), vel, spin, this->f28, this->f2C, &at, &push);
+            PushPSysFromBox((PSys*)this->f30, (const RMtx*)&x, HalfExtents((BoxShape*)box), vel, spin, this->f28, this->f2C, &at, &push);
             if (PSVECDotProduct(&push, &push) > 10.0f) {
                 ProcessCollisionResponse(o, 0, at, push, RVec3(0.0f, 1.0f, 0.0f), this->surface);
             }
@@ -3188,7 +3188,7 @@ void RagdollShape::Collide(u8* o) {
                 vel = ((RigidBody*)body)->vel;
                 spin = ((RigidBody*)body)->avel;
             }
-            fn_801C28A8((PSys*)this->f30, (const RMtx*)((BoxShape*)o)->vf50(), HalfExtents((BoxShape*)o), vel, spin, 0, -1, 0, 0);
+            PushPSysFromBox((PSys*)this->f30, (const RMtx*)((BoxShape*)o)->vf50(), HalfExtents((BoxShape*)o), vel, spin, 0, -1, 0, 0);
         }
     } else if (((CollShape*)o)->type == 'POLY') {
         s32 n = 0;
@@ -3492,7 +3492,7 @@ MeshShape::MeshShape(u32 a, u32 b) : CollShape(a, b) {
 }
 
 MeshShape::~MeshShape(void) {
-    fn_801CFF14(this->mesh);
+    ReleasePMesh(this->mesh);
 }
 
 void MeshShape::Collide(u8* o) {
@@ -3551,13 +3551,13 @@ f32 MeshShape::Radius(void) {
 void MeshShape::DrawDebug(void) {
     DrawPMeshWireframe(this->mesh, (u32)this->frame); }
 
-void fn_801A44D4(SolGroup* g) {
+void NotifySolGroupRemoved(SolGroup* g) {
     for (int i = 0; i < g->count; i++) {
-        fn_801A49FC((StaticCollObject*)g->items[i]);
+        NotifyStaticObjectRemoved((StaticCollObject*)g->items[i]);
     }
 }
 
-void fn_801A4538(void* a) { ReleaseResourceWithCallback(a, (void*)fn_801A44D4, 0); }
+void fn_801A4538(void* a) { ReleaseResourceWithCallback(a, (void*)NotifySolGroupRemoved, 0); }
 
 void* ResourceGet(const char* name, u32 type, u32* info, s32* size, bool* first, bool* swapped);  // res.cpp
 void fn_801A4768(s32* p, s32 base);
@@ -3636,10 +3636,10 @@ void EnableAllStaticColl(SolGroup* g) {
     }
 }
 
-void fn_801A47FC(SolGroup* g) {
+void NotifySolGroupAdded(SolGroup* g) {
     if (g) {
         for (int i = 0; i < g->count; i++) {
-            fn_801A49E8((StaticCollObject*)g->items[i]);
+            NotifyStaticObjectAdded((StaticCollObject*)g->items[i]);
         }
     }
 }
@@ -3686,15 +3686,15 @@ void DropAttachedVolumeToGround(StaticCollObject* p) {
     }
 }
 
-void fn_801A49E8(StaticCollObject* p) {
+void NotifyStaticObjectAdded(StaticCollObject* p) {
     if (p->vol) {
-        fn_801D0650((u8*)p);
+        NotifyListenersObjectAdded((u8*)p);
     }
 }
 
-void fn_801A49FC(StaticCollObject* p) {
+void NotifyStaticObjectRemoved(StaticCollObject* p) {
     if (p->vol) {
-        fn_801D06C4((u8*)p);
+        NotifyListenersObjectRemoved((u8*)p);
     }
 }
 
@@ -3762,7 +3762,7 @@ void LoadTrackMesh(void) { gTrackCollisionMesh = LoadPMesh("track.msh"); }
 
 void UnloadTrackMesh(void) {
     if (gTrackCollisionMesh) {
-        fn_801CFF14(gTrackCollisionMesh);
+        ReleasePMesh(gTrackCollisionMesh);
         gTrackCollisionMesh = 0;
     }
 }

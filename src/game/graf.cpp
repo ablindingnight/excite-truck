@@ -551,7 +551,7 @@ void ReflectWaterForView(int view) {
     }
 }
 
-void fn_801EBD70(void) {
+void PrepareGroundForView(void) {
     if (!gGrafResource) {
         BuildGroundForCurrentView();
         if (GetViewCount() == 1) {

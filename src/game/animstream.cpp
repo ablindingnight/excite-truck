@@ -71,7 +71,7 @@ void ReleaseResource(void* res);
 void* CreateResourceStreamBuf(u32 size);
 void FreeResourceStreamBuf(void* b);
 int OpenStreamBuf(void* b, const char* name, u32 type, u32* version);
-s32 fn_8012EE78(void* b);
+s32 GetStreamBufPosition(void* b);
 void UpdateStreamBuf(void* b);
 int ReadStreamBuf(void* b, void* dst, u32 n);
 void* GetModelBoneSet(s32 model);
@@ -200,7 +200,7 @@ AnimRes* LoadAnimationResource(const char* name) {
     return r;
 }
 
-void fn_801E6CC4(AnimRes* r) { ReleaseResource(r); }
+void ReleaseAnimRes(AnimRes* r) { ReleaseResource(r); }
 
 void SetAnimationLoopMode(AnimInst* a, u8 loop) { a->loop = loop; }
 
@@ -260,7 +260,7 @@ void LoadAnimationFrameData(AnimInst* a, f32 dt) {
                     pk = r->frames[a->frame];
                 } else if (!ReadStreamBuf(a->buf, &pk, 8)) {
                     if (gAnimLoadErrorCount == 0) {
-                        DebugPrint("anim: failed loading frame %d @ 0x%x", a->frame, fn_8012EE78(a->buf));
+                        DebugPrint("anim: failed loading frame %d @ 0x%x", a->frame, GetStreamBufPosition(a->buf));
                     }
                     if (++gAnimLoadErrorCount > 200) {
                         gAnimLoadErrorCount = 0;

@@ -12,7 +12,7 @@ extern "C" {
 void StepPSysAndGetPoints(PSys* s, RVec3* out, s32* n, const RVec3& gravity, const RVec3& up, const RVec3& push, const RVec3& unused);
 void StepPSysWithForce(PSys* s, const RVec3& gravity, const RVec3& up, const RVec3& push, const RVec3& unused);
 // Pushes particles [first, last) out of a moving box.
-void fn_801C28A8(PSys* s, const RMtx* m, const RVec3& half, const RVec3& vel, const RVec3& spin, int first, int last,
+void PushPSysFromBox(PSys* s, const RMtx* m, const RVec3& half, const RVec3& vel, const RVec3& spin, int first, int last,
                  RVec3* center, RVec3* push);
 }
 

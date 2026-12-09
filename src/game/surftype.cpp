@@ -59,7 +59,7 @@ void LoadSurfaceTypes(void) {
     }
 }
 
-void fn_801D049C(void) { gSurfaceTypesLoaded = 0; }
+void ResetSurfaceTypes(void) { gSurfaceTypesLoaded = 0; }
 
 SurfType* GetSurfType(int i) {
     if (i < 0 || i >= 8) {

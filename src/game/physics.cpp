@@ -148,7 +148,7 @@ void FadeAndRestartPhysics(void);
 void SetPhysFaderOpaque(void);
 void FadeToPhysicsRestart(void);
 void FadeOutAndEndRace(void);
-void fn_80177138(void);
+void FadeOutAndResumePhysics(void);
 void UpdateFadeState(void);
 int UpdateFadeAlpha(void);
 void InitPhysListeners(void);
@@ -277,7 +277,7 @@ void StartPhysicsMode(int mode, const u8* extra) {
     }
 }
 
-void fn_80176858(void) { fn_80177138(); }
+void fn_80176858(void) { FadeOutAndResumePhysics(); }
 
 void StartPostRacePhysics(int arg) {
     int tries;
@@ -321,7 +321,7 @@ s32 GetPhysicsFlags(void) { return gPhysicsMode.flags; }
 
 s32 GetPhysicsMode(void) { return gPhysicsMode.mode; }
 
-s32 fn_801769C4(void) { return gPostRaceMode; }
+s32 GetPostRaceMode(void) { return gPostRaceMode; }
 
 EventDesc* GetPhysicsRaceOpts(void) { return &gPhysicsRaceOpts; }
 
@@ -534,7 +534,7 @@ void FadeOutAndEndRace(void) {
     ResumePhysics();
 }
 
-void fn_80177138(void) {
+void FadeOutAndResumePhysics(void) {
     FadeOut(ResumePhysicsAndFadeIn);
     ResumePhysics();
 }

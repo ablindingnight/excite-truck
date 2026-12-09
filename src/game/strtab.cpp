@@ -42,7 +42,7 @@ StringTable* LoadStringTable(const char* name) {
     return t;
 }
 
-int fn_8012F2E4(StringTable* t) { return ReleaseResource(t); }
+int ReleaseStringTable(StringTable* t) { return ReleaseResource(t); }
 
 u32 GetStringTableCount(StringTable* t) { return t->count; }
 

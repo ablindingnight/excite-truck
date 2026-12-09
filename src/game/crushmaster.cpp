@@ -969,7 +969,7 @@ f32 GetTimeToGreenFlag(void);  // race time
 int IsTutorialTaskActive(void);
 int GetPhysPlayerCount(void);
 }  // extern "C"
-int fn_80009C84(void);
+int IsReplayScreenActive(void);
 extern "C" {
 void PushRaceScoreAndGrade(int id, s32 total, s32 grade);
 void RecordAwardRaceTime(int id, int done, f32 t);
@@ -1001,7 +1001,7 @@ inline void CrushMaster::Update(void) {
     int i;
     if (!b2B8 && GetTimeToGreenFlag() < 6.75f) {
         b2B8 = 1;
-        if (sPreRace && !IsTutorialTaskActive() && GetPhysPlayerCount() == 1 && !fn_80009C84()) {
+        if (sPreRace && !IsTutorialTaskActive() && GetPhysPlayerCount() == 1 && !IsReplayScreenActive()) {
             sPreRace->Play();
         }
     }

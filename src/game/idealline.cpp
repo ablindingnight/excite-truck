@@ -542,7 +542,7 @@ ILPos ConvertMetersToIdealLinePos(LineFollower* f, f32 m) {
     return ILPos(s, t, mode);
 }
 
-ILPos fn_80136594(LineFollower* f, V2* p) {
+ILPos LocateOnRacingLine(LineFollower* f, V2* p) {
     ILPos r;
     f->Locate(p, 0, &r, 0);
     return r;

@@ -200,9 +200,9 @@ int IsHumanDriverType(s32 type) { return type == 0x50; }
 
 int fn_801AE610(void* p, int place) { return 0; }
 
-int fn_801AE618(u32 flags) { return flags & 1; }
+int HasFinishedFlag(u32 flags) { return flags & 1; }
 
-int fn_801AE620(RaceResult* r) { return fn_801AE618(r->flags); }
+int IsRaceResultFinished(RaceResult* r) { return HasFinishedFlag(r->flags); }
 
 void CalculateRaceBonuses(void* p) {
     Leaders l;
@@ -211,7 +211,7 @@ void CalculateRaceBonuses(void* p) {
     l.n = 0;
     for (i = 0; i < gRaceEntries.n; i++) {
         RaceResult* r = &gRaceResults->r[i];
-        if (fn_801AE620(r) && r->points >= l.best) {
+        if (IsRaceResultFinished(r) && r->points >= l.best) {
             if (r->points > l.best) {
                 l.n = 0;
             }
@@ -221,7 +221,7 @@ void CalculateRaceBonuses(void* p) {
     }
     for (i = 0; i < gRaceEntries.n; i++) {
         RaceResult* r = &gRaceResults->r[i];
-        if (fn_801AE620(r)) {
+        if (IsRaceResultFinished(r)) {
             r->x10 = fn_801AE610(p, r->place);
             r->bonus = 0;
             if (r->points != 0) {
@@ -259,7 +259,7 @@ void CheckAndApplyBonus(int mode) {
     }
 }
 
-void fn_801AE874(u16* flags, int b) {
+void MarkResultFinished(u16* flags, int b) {
     *flags |= 1;
     if (b) {
         *flags |= 4;
@@ -285,8 +285,8 @@ void FinishRemainingPlayers(void) {
     for (int i = 0; i < n; i++) {
         if (i < gRaceResults->n) {
             RaceResult* r = &gRaceResults->r[i];
-            if (!fn_801AE620(r)) {
-                fn_801AE874(&r->flags, 1);
+            if (!IsRaceResultFinished(r)) {
+                MarkResultFinished(&r->flags, 1);
                 r->flags |= 8;
                 r->time = -1.0f;
                 CalculateRaceRate(r);
@@ -300,7 +300,7 @@ f32 GetRaceBestLap(int i, f32* rate) {
         *rate = -1.0f;
     }
     RaceResult* r = &gRaceResults->r[i];
-    if (fn_801AE620(r)) {
+    if (IsRaceResultFinished(r)) {
         if (rate) {
             *rate = gRecordTimeScale / r->best;
         }
@@ -336,13 +336,13 @@ int CompareRaceResults(const void* pa, const void* pb) {
     return !a ? 1 : -1;
 }
 
-f32 fn_801AF9EC(int i, f32* b);
+f32 GetRaceEntryBestLap(int i, f32* b);
 
 int CompareBestLapOrder(const void* pa, const void* pb) {
     s32 ia = *(const s32*)pa;
     s32 ib = *(const s32*)pb;
-    f32 a = fn_801AF9EC(ia, 0);
-    f32 b = fn_801AF9EC(ib, 0);
+    f32 a = GetRaceEntryBestLap(ia, 0);
+    f32 b = GetRaceEntryBestLap(ib, 0);
     if (a < 1.0f) {
         a = 10000.0f;
     }
@@ -442,7 +442,7 @@ void EndRaceResults(void) {
 void fn_801AF65C(void) {
     for (int i = 0; i < gRaceEntries.n; i++) {
         RaceResult* r = &gRaceResults->r[i];
-        if (fn_801AE620(r) && *GetCarInfo(i)) {
+        if (IsRaceResultFinished(r) && *GetCarInfo(i)) {
             r->flags |= 2;
         }
     }
@@ -483,7 +483,7 @@ void FinalizeRaceResults(void) {
     if (mode == 1) {
         for (int i = 0; i < gRaceEntries.n; i++) {
             int idx = sRaceOrder[i];
-            UpdateQualifyInfo(idx, i, fn_801AF9EC(idx, 0));
+            UpdateQualifyInfo(idx, i, GetRaceEntryBestLap(idx, 0));
         }
     }
 }
@@ -492,7 +492,7 @@ RaceResult* GetFinishedRaceResult(int i) {
     RaceResult* r = 0;
     if (i < gRaceResults->n) {
         r = &gRaceResults->r[i];
-        if (!fn_801AE620(r)) {
+        if (!IsRaceResultFinished(r)) {
             r = 0;
         }
     }
@@ -540,7 +540,7 @@ void FillRaceStandings(Standings* s) {
     }
 }
 
-f32 fn_801AF9EC(int i, f32* b) {
+f32 GetRaceEntryBestLap(int i, f32* b) {
     if (b) {
         *b = gRaceBestLaps[i].b;
     }

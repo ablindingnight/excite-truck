@@ -22,7 +22,7 @@ int sscanf(const char* s, const char* fmt, ...);
 void DebugPrint(const char* fmt, ...);  // debug print
 void fn_8013B490(const char* fmt, ...);  // console print
 PathFile* LoadPathFile(const char* name);
-void fn_801D9F24(PathFile* f);
+void ReleasePathFile(PathFile* f);
 void InitializePathFollower(PathFollower* p, PathFile* f);
 int PathFileHasPath(PathFollower* p, const char* name);
 RecPath* GetFollowerPath(PathFollower* p, int i);
@@ -260,7 +260,7 @@ inline PathMan::~PathMan(void) {
     for (int i = 0; i < count; i++) {
         PathClient* c = &clients[i];
         delete c->follower;
-        fn_801D9F24(c->file);
+        ReleasePathFile(c->file);
     }
 }
 

@@ -380,7 +380,7 @@ PMesh* LoadPMesh(const char* name) {
     return m;
 }
 
-void fn_801CFF14(PMesh* m) { ReleaseResource(m); }
+void ReleasePMesh(PMesh* m) { ReleaseResource(m); }
 
 // Wireframe of the mesh's front faces.
 void DrawPMeshWireframe(PMesh* m, const PFrame* xf) {

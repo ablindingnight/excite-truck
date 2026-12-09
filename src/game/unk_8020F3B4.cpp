@@ -518,7 +518,7 @@ extern "C" void ShutdownTrackMusic(void) {
     gTrackMusicGoalLineSound = 0;
 }
 extern "C" {
-extern long fn_80009C84__Fv(void);
+extern long IsReplayScreenActive__Fv(void);
 extern int IsArenaDone(void);
 extern unsigned char lbl_8055EEC0;
 extern unsigned char lbl_8055EEC8;
@@ -528,7 +528,7 @@ void ResetTrackMusic(void) {
     lbl_8055EEC0 = 0;
     lbl_8055EEC8 = 0;
     lbl_8055EECC = 0;
-    if (fn_80009C84__Fv() == 0 && IsArenaDone() == 0 &&
+    if (IsReplayScreenActive__Fv() == 0 && IsArenaDone() == 0 &&
         gTrackMusicIndex == fn_8020F3B4(1)) {
         gTrackMusicIndex = fn_8020F3B4(0);
         ClearMp3TrackRequest();
@@ -626,11 +626,11 @@ extern "C" void UpdateTrackMusic(unsigned char arg0) {
     gTrackMusicSongCount = count;
 
     loading = 0;
-    if (IsLoadingActive__Fv() && !fn_80009C84__Fv()) {
+    if (IsLoadingActive__Fv() && !IsReplayScreenActive__Fv()) {
         loading = 1;
     }
     busy = 1;
-    if (!IsArenaDone() && !fn_80009C84__Fv()) {
+    if (!IsArenaDone() && !IsReplayScreenActive__Fv()) {
         busy = 0;
     }
 

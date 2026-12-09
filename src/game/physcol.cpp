@@ -28,7 +28,7 @@ extern "C" {
 void DebugPrint(const char* fmt, ...);  // debug print
 void FindCellNeighbors(PhobCell** out, int* n, const RVec3* pos);
 SolGroup* LoadSolFile(const char* name);
-void fn_801A47FC(SolGroup* g);
+void NotifySolGroupAdded(SolGroup* g);
 void EnableAllStaticColl(SolGroup* g);
 void InitAiObstacles(SolGroup** groups, int n);
 int RaycastTrackMesh(const RVec3* from, const RVec3* dir, f32* t, RVec3* normal, s32* surf);  // terrain
@@ -92,7 +92,7 @@ void StartTrackCollision(void) {
     g[0] = gTrackSolGroup;
     g[1] = gGameSolGroup;
     for (u32 i = 0; i < 2; i++) {
-        fn_801A47FC(g[i]);
+        NotifySolGroupAdded(g[i]);
     }
     InitAiObstacles(g, 2);
 }

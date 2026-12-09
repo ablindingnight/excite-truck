@@ -422,7 +422,7 @@ static inline void NegInto(PVec* o, const f32* v, f32 k) {
 }
 
 extern "C" {
-u8* fn_801F1CE8(TObj* o);
+u8* GetTObjData(TObj* o);
 int IsFaceFacingCamera(const PlainValMatrix* d);
 void DrawTrackModelTree(TNode* n);
 void CopyTrackVertex(void* dst, const void* src);
@@ -449,7 +449,7 @@ void CalculateBillboardFrame(TFrame* f) {
     PSVECCrossProduct((const Vec*)&f->z, (const Vec*)&f->x, (Vec*)&f->y);
 }
 
-u8* fn_801F1CE8(TObj* o) { return (u8*)&o->d2C; }
+u8* GetTObjData(TObj* o) { return (u8*)&o->d2C; }
 
 // Whether the data's normal faces away from the camera.
 int IsFaceFacingCamera(const PlainValMatrix* d) {
@@ -688,7 +688,7 @@ void SkyTMH::Draw(TObj* list) {
 }
 
 void SunTMH::Swap(TObj* o) {
-    u8* d = fn_801F1CE8(o);
+    u8* d = GetTObjData(o);
     SwapWord(d);
     SwapWord(d + 4);
     SwapWord(d + 8);
@@ -698,7 +698,7 @@ void SunTMH::Swap(TObj* o) {
 SunTMH::~SunTMH(void) { SetRenderLightColor(-1); }
 
 void SunTMH::Init(TObj* o) {
-    u8* d = fn_801F1CE8(o);
+    u8* d = GetTObjData(o);
     color = *(u32*)d;
     dir[0] = ((f32*)d)[1];
     dir[1] = ((f32*)d)[2];
@@ -753,7 +753,7 @@ inline void SunTMH::Draw(TObj* list) { SetSunFlareDirection(dir); }
 inline AmbientColorTMH::~AmbientColorTMH(void) {}
 
 inline void AmbientColorTMH::Init(TObj* o) {
-    u8* d = fn_801F1CE8(o);
+    u8* d = GetTObjData(o);
     color = *(u32*)d;
     set = 1;
 }
@@ -771,13 +771,13 @@ inline void AmbientColorTMH::Draw(TObj* list) { GamePanic("AmbientColorTMH: shou
 inline ShadowColorTMH::~ShadowColorTMH(void) {}
 
 inline void ShadowColorTMH::Init(TObj* o) {
-    u8* d = fn_801F1CE8(o);
+    u8* d = GetTObjData(o);
     color = *(u32*)d;
     set = 1;
 }
 
 inline void ShadowColorTMH::Swap(TObj* o) {
-    u8* d = fn_801F1CE8(o);
+    u8* d = GetTObjData(o);
     SwapWord(d);
     SwapWord(d + 4);
     SwapWord(d + 8);
@@ -797,7 +797,7 @@ inline void ShadowColorTMH::Draw(TObj* list) { GamePanic("ShadowColorTMH: should
 inline SunIntensityTMH::~SunIntensityTMH(void) {}
 
 inline void SunIntensityTMH::Swap(TObj* o) {
-    u8* d = fn_801F1CE8(o);
+    u8* d = GetTObjData(o);
     SwapWord(d);
     SwapWord(d + 4);
     SwapWord(d + 8);
@@ -805,7 +805,7 @@ inline void SunIntensityTMH::Swap(TObj* o) {
 }
 
 inline void SunIntensityTMH::Init(TObj* o) {
-    u8* d = fn_801F1CE8(o);
+    u8* d = GetTObjData(o);
     value = (u8)*(u32*)d / 255.0f;
     set = 1;
 }
@@ -823,13 +823,13 @@ inline void SunIntensityTMH::Draw(TObj* list) { GamePanic("SunIntensityTMH: shou
 inline FogColorTMH::~FogColorTMH(void) {}
 
 inline void FogColorTMH::Init(TObj* o) {
-    u8* d = fn_801F1CE8(o);
+    u8* d = GetTObjData(o);
     color = *(u32*)d;
     set = 1;
 }
 
 inline void FogColorTMH::Swap(TObj* o) {
-    u8* d = fn_801F1CE8(o);
+    u8* d = GetTObjData(o);
     SwapWord(d);
     SwapWord(d + 4);
     SwapWord(d + 8);

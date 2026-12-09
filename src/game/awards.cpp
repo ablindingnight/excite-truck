@@ -339,9 +339,9 @@ void PushFinishPlace(int car, long place);
 void PushScoreAndGrade(int car, long score, long grade);
 void PushCarRaceTime(int car, int valid, f32 t);
 void DrawLivePopup(int car);
-void fn_801CDDCC(void);
+void StartRecordAnimation(void);
 void DrawAwardResults(void);
-int fn_801CE75C(void);
+int IsRecordAnimationDone(void);
 void ClearAwardDisplayObjects(void);
 int IsAwardCarActive(int car);
 int IsMultiplayer(void);
@@ -367,14 +367,14 @@ void ResetAwardsForRace(void) {
     DisableHumanAwards();
 }
 
-void fn_801CB360(int car) {
+void DisableAwardsForCar(int car) {
     if (Disabled()) {
         return;
     }
     DisableCarAwards(car);
 }
 
-void fn_801CB3AC(int car) {
+void EnableAwardsForCar(int car) {
     if (Disabled()) {
         return;
     }
@@ -405,7 +405,7 @@ void ResumeAwards(void) {
     ResumeStatsModule();
 }
 
-void fn_801CB4DC(void) {
+void SubmitAwards(void) {
     if (Disabled()) {
         return;
     }
@@ -464,32 +464,32 @@ void RecordAwardStat(StatType type, int car, f32 v) {
     PushStatReal(type, car, v);
 }
 
-void fn_801CB7BC(int car) {
+void DrawAwardPopup(int car) {
     if (Disabled()) {
         return;
     }
     DrawLivePopup(car);
 }
 
-void fn_801CB808(void) {
+void StartAwardRecordAnimation(void) {
     if (Disabled()) {
         return;
     }
-    fn_801CDDCC();
+    StartRecordAnimation();
 }
 
-void fn_801CB844(void) {
+void DrawAwards(void) {
     if (Disabled()) {
         return;
     }
     DrawAwardResults();
 }
 
-int fn_801CB880(void) {
+int IsAwardRecordAnimationDone(void) {
     if (Disabled()) {
         return 1;
     }
-    return fn_801CE75C();
+    return IsRecordAnimationDone();
 }
 
 void ClearAwardDisplay(void) {
@@ -1255,7 +1255,7 @@ void DrawLivePopup(int car) {
     }
 }
 
-void fn_801CDDCC(void) {
+void StartRecordAnimation(void) {
     if (IsMultiplayer()) {
         return;
     }
@@ -1362,7 +1362,7 @@ void DrawAwardResults(void) {
     }
 }
 
-int fn_801CE75C(void) {
+int IsRecordAnimationDone(void) {
     if (IsMultiplayer()) {
         return 1;
     }

@@ -276,7 +276,7 @@ RVec3 Home(int car) {
 }
 
 
-extern "C" void fn_8017D404(f32 r, f32 force, const RVec3* c, RigidBody* self, int car) {
+extern "C" void PushNearbyBodies(f32 r, f32 force, const RVec3* c, RigidBody* self, int car) {
     RaceCarRec* by = GetRaceCarRec(car);
     PhobCell* cells[5];
     int n = 5;
@@ -393,7 +393,7 @@ void Ball::OnHit(const RVec3* force, const RVec3* at, int kind, void* contact) {
             ev.pos = mtx.pos;
             ev.vel = vel;
             AppendPhysEvent(8, &ev, sizeof(ev));
-            fn_8017D404(5.0f, 17500.0f, &mtx.pos, static_cast<RigidBody*>(contact), car);
+            PushNearbyBodies(5.0f, 17500.0f, &mtx.pos, static_cast<RigidBody*>(contact), car);
             if (sndRoll) {
                 sndRoll->Stop();
             }

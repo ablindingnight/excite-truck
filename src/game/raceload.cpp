@@ -93,7 +93,7 @@ void FillCarDefs(RaceSetup* rs) {
     }
 }
 
-void fn_8000A644(RaceSetup* rs, DAVMap* __restrict map) {
+void FillCarsFromDavMap(RaceSetup* rs, DAVMap* __restrict map) {
     CarDef* s;
     RaceCars* list = &rs->cars;
     s = list->defs;
@@ -222,7 +222,7 @@ void fn_8000AB44(RaceSetup* rs) { CheckWeatherResource(); }
 void PreloadRace(RaceSetup* rs, DAVMap* map) {
     PreloadTrack(rs);
     fn_8000AADC(rs);
-    fn_8000A644(rs, map);
+    FillCarsFromDavMap(rs, map);
     for (int i = 0; i < rs->cars.count; i++) {
         QueueCarResource(rs->cars.defs[i].vehicleName);
     }

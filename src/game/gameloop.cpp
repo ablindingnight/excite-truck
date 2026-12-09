@@ -54,7 +54,7 @@ void SetWorldCallback(void (*fn)(void), const char* name);
 void ClearWorldCallback(void (*fn)(void));
 void WaitForResourceSet(const char* name);
 void LoadUiFont(void);
-void fn_801CB808(void);
+void StartAwardRecordAnimation(void);
 void LoadTutorialAssets(void);
 void LoadCarTexture(void);
 void InitVolumeDash(void);
@@ -99,7 +99,7 @@ int GetViewCount(void);
 void fn_802D08C4(int unk);
 void FinishVideoFrame(void);
 void SetVolumeDashCallbacks(int (*fn)(int, int), void (*draw)(void));
-int fn_8016212C(int);
+int HandleTutorialMenuChoice(int);
 int fn_80265D64(void);
 void RestartPhysics(void);
 int fn_80265D6C(void);
@@ -141,7 +141,7 @@ int fn_8012742C(void);  // defined char in unk_80127398.cpp; MWCC callees extend
 char fn_8012742C(void);  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
 #endif
 void FadeOutAndEndRaceIfIdle(void);
-void fn_801CB4DC(void);
+void SubmitAwards(void);
 void ResetTransformMatrix(PlainValMatrix* cam);
 void SetRenderCamera(PlainValMatrix* cam);
 void SetupCameraProjection(f32 a, f32 b, f32 c);
@@ -229,7 +229,7 @@ void CloseTrackMusicMenu(void);
 }
 
 void DrawRaceOverlay(void);
-int fn_800074EC(int key);
+int HandleRaceOverlayKey(int key);
 void fn_80007498(void);
 void EnterEscapeMenu(void);
 void LeaveEscapeMenu(void);
@@ -257,7 +257,7 @@ int fn_8000AD24(int key);
 void DrawDemoText(void);
 
 GameModeEntry gGameModeTable[25] = {
-    {DrawRaceOverlay, fn_800074EC, NULL, NULL, NULL},
+    {DrawRaceOverlay, HandleRaceOverlayKey, NULL, NULL, NULL},
     {DrawEscapeMenu, HandleEscapeMenuKey, UpdateMissingController, EnterEscapeMenu, LeaveEscapeMenu},
     {fn_8013A1F4, fn_8013A1F8, NULL, NULL, NULL},
     {fn_801AE5A4, fn_801AE59C, NULL, NULL, NULL},
@@ -332,7 +332,7 @@ int HandleTuneModeKey(int key) {
     if (HandleTuneInput(key)) {
         return 1;
     }
-    return fn_800074EC(key);
+    return HandleRaceOverlayKey(key);
 }
 
 void fn_8000AD20(void) {}
@@ -409,7 +409,7 @@ void gameloop_begin(RaceSetup* rs) {
     WaitForResourceSet("overlays.res");
     ((void (*)(void))fn_8000AB44)();  // retail passes no argument (r3 is left over)
     LoadUiFont();
-    fn_801CB808();
+    StartAwardRecordAnimation();
     LoadTutorialAssets();
     LoadCarTexture();
     InitRaceOverlays();
@@ -543,7 +543,7 @@ void EnterVolumeDash(u8 replay) {
 
 int HandleEscapeMenuChoice(int choice) {
     int resume = 1;
-    if (!fn_8016212C(choice)) {
+    if (!HandleTutorialMenuChoice(choice)) {
         switch (choice) {
         case 0:
             break;
@@ -694,7 +694,7 @@ void fn_8000B838(void) {
     }
 }
 
-void fn_8000B950(void) {
+void UpdateGameInput(void) {
     u32 q = IsHomeButtonActive();
     if (q != gHomeButtonWasActive) {
         gHomeButtonWasActive = q;
@@ -782,7 +782,7 @@ void game_loop(void) {
     if (gCurrentGameMode->update) {
         gCurrentGameMode->update();
     }
-    fn_8000B950();
+    UpdateGameInput();
     if (fn_801E89EC() == 3) {
         DebugPrint("game_loop: The Race is over");
         gRaceRunning = 0;
@@ -894,7 +894,7 @@ void RunRace(RaceSetup* rs, GameListener* listener) {
                 listener->End(&result);
             }
             if (result.finished && !result.aborted) {
-                fn_801CB4DC();
+                SubmitAwards();
                 AchievementsCommitRace();
             } else {
                 AchievementsClearRace();
@@ -915,7 +915,7 @@ void RunRace(RaceSetup* rs, GameListener* listener) {
     gameloop_end(rs);
 }
 
-void fn_8000C0E8(RaceSetup* rs) {
+void RunSoloRace(RaceSetup* rs) {
     RaceSetupData copy;  // no RaceSetup constructor call in retail
     copy = *rs;
     copy.opts.flags = 0;
@@ -950,7 +950,7 @@ void SetRacingCamera(s32 cam, int player) {
     }
 }
 
-const char* fn_8000C69C(void) {
+const char* GetGameModeName(void) {
     switch (gGameModeIndex) {
     case 0:
         return "Off";

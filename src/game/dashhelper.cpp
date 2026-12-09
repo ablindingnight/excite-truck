@@ -1411,7 +1411,7 @@ f32 GetCenterX(void) { return (gDashScreenBox.left + gDashScreenBox.right) / 2; 
 
 f32 GetScreenCenterY(void) { return (gDashScreenBox.top + gDashScreenBox.bottom) / 2; }
 
-f32 fn_80011EB0(int player) { return gPlayerViewBoxes[player].right; }
+f32 GetPlayerViewBoxRight(int player) { return gPlayerViewBoxes[player].right; }
 
 f32 GetPlayerViewTopEdge(int player) { return gPlayerViewBoxes[player].top; }
 

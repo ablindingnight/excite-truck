@@ -19,7 +19,7 @@ u8 HasTrackMusic(void);
 void UpdateTrackMusic(int a);
 }  // extern "C"
 u8 IsEscapeMenuActive(void);
-int fn_80009C84(void);
+int IsReplayScreenActive(void);
 extern "C" {
 int IsArenaDone(void);   // race over
 int GetWorldFadeAlpha(void);
@@ -208,12 +208,12 @@ void UpdateMusicState(void) {
     MusicTrack* t;
     int pre;
     int loading = 0;
-    if (IsLoadingActive() && !fn_80009C84()) {
+    if (IsLoadingActive() && !IsReplayScreenActive()) {
         loading = 1;
     }
     pre = loading;
     int over = 1;
-    if (!IsArenaDone() && !fn_80009C84()) {
+    if (!IsArenaDone() && !IsReplayScreenActive()) {
         over = 0;
     }
     if (!gMusicLoadingSeen) {
@@ -234,7 +234,7 @@ void UpdateMusicState(void) {
     gPostRaceMusicDuck = 1.0f;
     if (over && !gMusicRaceOver) {
         gMusicRaceOver = 1;
-        if (!fn_80009C84()) {
+        if (!IsReplayScreenActive()) {
             gRaceMusicEndTime = GetMilliseconds();
             if (gGoalLineSound) {
                 gGoalLineSound->Play();
@@ -244,7 +244,7 @@ void UpdateMusicState(void) {
         if (gGoalLineSound) {
             gGoalLineSound->Stop();
         }
-    } else if (!fn_80009C84()) {
+    } else if (!IsReplayScreenActive()) {
         s32 now = GetMilliseconds();
         if (now >= gRaceMusicEndTime && now < gRaceMusicEndTime + 4000) {
             track = 0;
@@ -260,7 +260,7 @@ void UpdateMusicState(void) {
     for (int i = 0; i < 3; i++, t++) {
         if (i == track) {
             int sting = 0;
-            if (gMusicRaceOver && track == 2 && !fn_80009C84()) {
+            if (gMusicRaceOver && track == 2 && !IsReplayScreenActive()) {
                 s32 now = GetMilliseconds();
                 if (now >= gRaceMusicEndTime && now < gRaceMusicEndTime + 4000) {
                     sting = 1;

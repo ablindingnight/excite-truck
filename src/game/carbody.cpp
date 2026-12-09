@@ -185,7 +185,7 @@ void FreeMassList(void);
 void SetMassListFlag(s32 car, u8 a);
 int IsCarFinished(s32 car);
 void DeletePSysObj(u8* p);
-void fn_801D21B4(CarMesh* p);
+void ReleaseCarMesh(CarMesh* p);
 void DrawPSysSticks(u8* p, f32* m);
 f32 fn_80181AEC(void);
 void UpdateFlappingParts(CarBody* p);
@@ -193,7 +193,7 @@ void CreateCarElemMgr(void);
 f32 GetRandomFloatInRange(int stream, f32 lo, f32 hi);
 f32 GetCarStateTime(u8* p);
 void FadeCarStateColors(u8* p, f32 v);
-int fn_801769C4(void);
+int GetPostRaceMode(void);
 void AllocMassLists(int n);
 void ResetLooseWheels(void);
 void RegisterCarBodyTunables(void);
@@ -512,7 +512,7 @@ void LoadCarBodyMesh(CarBody* p, const CarDesc* cfg);
 u8* CreateEngineSound(CarBody* p);
 u8* CreateTireSound(CarBody* p);
 u8* CreateCarSound(CarBody* p);
-void fn_801D108C(s32 car);
+void NotifyCarInit(s32 car);
 int GetDifficultyTuningBool(const char* name);
 void DebugPrint(const char* fmt, ...);
 void BuildCarBodyCollision(CarBody* p, CarDesc* desc);
@@ -647,7 +647,7 @@ void CarBody::Init(BodyDesc* d) {
         tireSound = 0;
     }
     f2584 = CreateCarSound(this);
-    fn_801D108C(index);
+    NotifyCarInit(index);
     FreeValueTable(table);
     u8 trees = 0;
     if (player && GetDifficultyTuningBool("player_destroys_trees")) {
@@ -818,12 +818,12 @@ public:
     virtual void Update(void);  // 0x0C
 };
 
-extern "C" void fn_801D1100(s32 car);
+extern "C" void NotifyCarDestroyed(s32 car);
 extern "C" void DecrementLayoutReference(u8* p);
-extern "C" void fn_8018A6F4(CarBody* p);
+extern "C" void FreeCarFlappingParts(CarBody* p);
 
 CarBody::~CarBody(void) {
-    fn_801D1100(index);
+    NotifyCarDestroyed(index);
     if ((CbPart*)this->engineSound) {
         delete (CbPart*)this->engineSound;
     }
@@ -831,7 +831,7 @@ CarBody::~CarBody(void) {
         delete (CbPart*)this->tireSound;
     }
     delete (CarSoundBase*)this->f2584;
-    fn_8018A6F4(this);
+    FreeCarFlappingParts(this);
     DecrementLayoutReference(((u8*&)this->layout));
     gCarBodyCount--;
 }
@@ -1036,7 +1036,7 @@ void CarBody::PostRace(void) {
     if (f328) {
         SaveDamageState(this, &state);
         StoreCarState(f328, &state);
-        if (fn_801769C4() == 2 && type != 'PCAR' && !(ident.b6C & 4)) {
+        if (GetPostRaceMode() == 2 && type != 'PCAR' && !(ident.b6C & 4)) {
             fn_80181EAC(f328);
             CopyCarStateBlock(f328, &state);
         }
@@ -1318,7 +1318,7 @@ static inline f32 PhysicsTime() { return gPhysicsTime; }
 static inline f32 BodyRollInput(CarBody* cb) { return cb->rollInput; }
 // PROVISIONAL: caller pitch and returned desired-nose ownership are unproven.
 static inline f32 DesiredNose(f32 pitch, f32 nose) { return 0.25f * pitch - nose; }
-void fn_80183E7C(CarBody* p) {
+void PreStepCarBody(CarBody* p) {
     CbSolContact* sol;
     if (IsLoadingActive()) {
         p->steerInput = 0.0f;
@@ -2090,7 +2090,7 @@ void CarBody::PostStep(void) {
 
 extern "C" {
 
-// One physics step for every live car: run each body's pre-step (fn_80183E7C), feed contacts, accumulated forces
+// One physics step for every live car: run each body's pre-step (PreStepCarBody), feed contacts, accumulated forces
 // and the body state into the solver records, step the solver, then per car apply drag, boost, lift and
 // air-control forces, read the solved pose and velocities back, rebuild the four wheels' contact state, and work
 // out the throttle/brake/steer limits (water, offroad, airborne, boost) before the drive model update.
@@ -2156,7 +2156,7 @@ void StepCarBodies(void) {
         CarBody* car;
         car = gCarBodies[i];
         CbSolMass* m = &mass[i];
-        fn_80183E7C(car);
+        PreStepCarBody(car);
         car->b1E9 = 1;
         if (car->mtx.rot.y.y < 0.0f) {
             Corner* c;
@@ -2652,7 +2652,7 @@ extern f32 gPhysicsTickAlpha;  // render interpolation factor between the last t
 extern s32 gPhysicsFrame;  // frame counter
 void UpdateCarDamageModel(CarBody* p, u8* m);
 u32 GetCarGear(CarBody* p);
-void fn_8018A9F0(CarBody* p, CarDrawState* m);
+void FillCarFlappingParts(CarBody* p, CarDrawState* m);
 double sqrt(double);
 static inline void LerpSnapshotMatrix(RMtx* out, const RMtx* previous, const RMtx* current, f32 t) {
     f32* o = (f32*)out;
@@ -2799,7 +2799,7 @@ void CarBody::FillDrawState(u8* buf) {
         }
     }
     if (mesh) {
-        fn_8018A9F0(this, m);
+        FillCarFlappingParts(this, m);
     } else {
         m->nMeshPoints = 0;
     }
@@ -3095,7 +3095,7 @@ void fn_8018A098(CarBody* p, f32 t) {
 
 int fn_8018A100(CarBody* p) { return p->airTime > driveTune.v[1]; }
 
-void fn_8018A120(CarBody* p) {
+void StartCarTurbo(CarBody* p) {
     if (!IsCarFinished(p->index)) {
         p->turboTimeLeft = lbl_8055E4E0.a;
         ((CarSoundBase*)p->f2584)->vf38();
@@ -3204,7 +3204,7 @@ void LoadCarBodyMesh(CarBody* p, const CarDesc* cfg) {
     }
 }
 
-void fn_8018A6F4(CarBody* p) {
+void FreeCarFlappingParts(CarBody* p) {
     if (p->aerialSys) {
         DeletePSysObj(p->aerialSys);
     }
@@ -3212,7 +3212,7 @@ void fn_8018A6F4(CarBody* p) {
         DeletePSysObj(p->f26C4);
     }
     if (p->mesh) {
-        fn_801D21B4(p->mesh);
+        ReleaseCarMesh(p->mesh);
     }
 }
 
@@ -3326,7 +3326,7 @@ static inline void ToBody(const RMtx& frame, RVec3* o, const RVec3* v) {
 
 // Copies the flapping parts' simulated points (0x26C4 flag, 0x26C8 aerial) into the car model's point
 // list `m` (0xE24) in body space, then pins the four wheel points at the suspension heights.
-void fn_8018A9F0(CarBody* p, CarDrawState* m) {
+void FillCarFlappingParts(CarBody* p, CarDrawState* m) {
     if (p->f26C4) {
         RVec3* pos = 0;
         RVec3* old = 0;
@@ -3362,7 +3362,7 @@ void fn_8018A9F0(CarBody* p, CarDrawState* m) {
 
 void SetCarSteering(CarBody* p, f32 v) { p->steerInput = v; }
 
-void fn_8018ADAC(CarBody* p, f32 v) { p->steerInput = v; }
+void SetCarSteerInput(CarBody* p, f32 v) { p->steerInput = v; }
 
 void SetCarThrottle(CarBody* p, f32 v) { p->throttleInput = v; }
 

@@ -82,7 +82,7 @@ inline RMtx* RaceCarRec::Mtx(void) { return &mtx; }
 
 extern "C" {
 IdealFollower* GetUtilCenterline(void);
-ILPos fn_80136594(IdealFollower* trk, const Vec2* xz);  // idealline: returns the ILPos by value
+ILPos LocateOnRacingLine(IdealFollower* trk, const Vec2* xz);  // idealline: returns the ILPos by value
 int GetPhysPlayerCount(void);
 int GetPlayerCarIndex(int view);
 RaceCarRec* GetRaceCarRec(int id);
@@ -135,7 +135,7 @@ static inline const char* Plural(int n) { return n == 1 ? "" : "s"; }
 extern "C" {
 
 void AssignObstacleSegment(Obst* o, IdealFollower* trk) {
-    const ILPos& ts = fn_80136594(trk, &o->pos);
+    const ILPos& ts = LocateOnRacingLine(trk, &o->pos);
     o->seg = ts.seg - trk->line->points;
 }
 

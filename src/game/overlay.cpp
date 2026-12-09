@@ -97,13 +97,13 @@ void UpdateInterludeMessage(void);
 void SetScreenViewports(int numPlayers);
 void DrawArenaOverlay(int player);
 int HandleMasterKey(int player, u16 key);
-void fn_801CB844(void);
+void DrawAwards(void);
 int DrawArenaTimesPage(void);
 void PlayDashSounds(void);
 void AreRivalsEnabled(void);
 void UpdateUIPulse(int unk);
 void PlayNextSound(void);
-int fn_801CB880(void);
+int IsAwardRecordAnimationDone(void);
 f32 GetCenterX(void);
 f32 GetScreenCenterY(void);
 void DrawDashSolidRect(u32 color, f32 x, f32 y, f32 w, f32 h);
@@ -180,8 +180,8 @@ extern s32 gOverlayLastTime;
 
 static inline int IsFreeRun(void) { return GetPhysicsMode() == 0; }
 
-int fn_80009C84(void);
-static inline int GetTime(void) { return fn_80009C84() ? gOverlayLastTime : GetMilliseconds(); }
+int IsReplayScreenActive(void);
+static inline int GetTime(void) { return IsReplayScreenActive() ? gOverlayLastTime : GetMilliseconds(); }
 
 // The closure screen's base: adds the "done" query and the continue prompt. Neither is defined
 // anywhere, so the original link left their vtable slots null.
@@ -271,7 +271,7 @@ struct OverlayMenuRow {
 
 class ResultsOverlay : public GameOverlay {
 public:
-    // Which page is up: the times, the second page (fn_801CB844), the menu. Names are guesses.
+    // Which page is up: the times, the second page (DrawAwards), the menu. Names are guesses.
     enum Page { kPageNone, kPageTimes, kPageSecond, kPageMenu };
     ResultsOverlay(void);
     virtual ~ResultsOverlay(void);
@@ -467,7 +467,7 @@ void fn_800054E0(void) {
 
 int HasArenaOverlay(void) { return gOverlaySet.arena != 0; }
 
-int fn_80005580(int player) {
+int IsPlayerFinished(int player) {
     u32 flags = GetWorldRaceOpts()->type;
     int index = GetViewTargetCar(player);
     RacerState* r = GetCarInfoByIndex(index);
@@ -480,17 +480,17 @@ int fn_80005580(int player) {
     return 0;
 }
 
-int fn_8000561C(void) {
+int AreAllPlayersFinished(void) {
     int i;
     for (i = 0; i < gRaceInfo->numPlayers; i++) {
-        if (!fn_80005580(i)) {
+        if (!IsPlayerFinished(i)) {
             return 0;
         }
     }
     return 1;
 }
 
-int fn_80005678(void) { return gOverlaySet.closure->IsDone(); }
+int IsClosureOverlayDone(void) { return gOverlaySet.closure->IsDone(); }
 
 int fn_80005694(void) { return GetCarInfoByIndex(0)->state == 1; }
 
@@ -533,7 +533,7 @@ void ChooseOverlays(void) {
         SetNextOverlay(gOverlaySet.preRace);
     } else if (fn_80005694()) {
         SetNextOverlay(gOverlaySet.intro);
-    } else if (fn_80005678()) {
+    } else if (IsClosureOverlayDone()) {
         if (gOverlaySet.postRace && !gOverlaySet.postRace->IsDone()) {
             SetNextOverlay(gOverlaySet.postRace);
         } else {
@@ -542,7 +542,7 @@ void ChooseOverlays(void) {
     } else {
         n = gRaceInfo->numPlayers;
         for (i = 0; i < n; i++) {
-            if (fn_80005580(i)) {
+            if (IsPlayerFinished(i)) {
                 SetPlayerNextOverlay(i, gOverlaySet.closure);
             } else {
                 SetPlayerNextOverlay(i, gOverlaySet.players[i].active);
@@ -800,7 +800,7 @@ void ResultsOverlay::Draw(void) {
         DrawMenu();
         break;
     case kPageSecond:
-        fn_801CB844();
+        DrawAwards();
         break;
     case kPageTimes:
         if (!DrawArenaTimesPage()) {
@@ -843,7 +843,7 @@ int ResultsOverlay::HandleMenuKey(int player, u32 type, int key) {
             }
             break;
         case kPageSecond:
-            if (k == 'X' && fn_801CB880()) {
+            if (k == 'X' && IsAwardRecordAnimationDone()) {
                 state = kPageMenu;
                 handled = 1;
             }
@@ -1092,7 +1092,7 @@ void ResetRaceOverlays(void) {
     InitRaceInfo();
 }
 
-void fn_80007210(void) {
+void ResetOverlaysForReplay(void) {
     ResetRaceOverlays();
     gOverlayLastTime = GetMilliseconds();
 }
@@ -1171,7 +1171,7 @@ int IsRetryChosen(void) { return gResultsChoice.active && gResultsChoice.retry; 
 
 int SendOverlayKey(int player, u32 type, int key);
 
-int fn_800074EC(int key) {
+int HandleRaceOverlayKey(int key) {
     if (LoadingHandleKey(key)) {
         return 1;
     }
@@ -1196,7 +1196,7 @@ int fn_800075A0(int player) {
 
 inline void ClosureOverlay::Enter(void) {
     times[gRaceInfo->player] = gRaceInfo->time;
-    if (fn_8000561C()) {
+    if (AreAllPlayersFinished()) {
         endTime = gRaceInfo->time;
     }
     StartReturnToCarCam(gRaceInfo->player);

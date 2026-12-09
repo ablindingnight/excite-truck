@@ -87,7 +87,7 @@ void* ResourceGet(const char* name, u32 type, u32* version, u32* size, u8* first
 void ReleaseResource(void* res);
 void WaitForAsyncResourceSet(const char* name);
 void LoadSurfaceTypes(void);
-void fn_801D049C(void);
+void ResetSurfaceTypes(void);
 void DebugPrint(const char* fmt, ...);
 void GamePanic(const char* fmt, ...);
 }
@@ -453,7 +453,7 @@ GroundHeader* LoadGroundHeader(void) {
     return g;
 }
 
-void fn_801DCA5C(void* p) { ReleaseResource(p); }
+void ReleaseHeightHeader(void* p) { ReleaseResource(p); }
 
 
 GroundHeader* GenerateHeightField(void) {
@@ -498,17 +498,17 @@ GroundHeader* GenerateHeightField(void) {
     return g;
 }
 
-void fn_801DCD24(void* p) { operator delete(p); }
+void DeleteHeightHeader(void* p) { operator delete(p); }
 
 void load_ground(int fake) {
     lbl_8055E998 = 0;
     if (!fake) {
         gTrackGround = LoadGroundHeader();
         DebugPrint("load_ground: %p", gTrackGround);
-        gReleaseHeightHeader = fn_801DCA5C;
+        gReleaseHeightHeader = ReleaseHeightHeader;
     } else {
         gTrackGround = GenerateHeightField();
-        gReleaseHeightHeader = fn_801DCD24;
+        gReleaseHeightHeader = DeleteHeightHeader;
     }
     gHeightFieldLoaded = 1;
     LoadSurfaceTypes();
@@ -525,7 +525,7 @@ void FreeTrackHeightfield(void) {
     gReleaseHeightHeader = 0;
     gTrackGround = 0;
     gHeightFieldLoaded = 0;
-    fn_801D049C();
+    ResetSurfaceTypes();
 }
 
 void fn_801DCE0C(int fake) { load_ground(fake); }
@@ -560,7 +560,7 @@ void fn_801DCEF0(int) {}
 
 void ResetHeightDeforms(void) { gHeightDeformCount[0] = 0; }
 
-void fn_801DCF00(void) { gHeightDeformCount[0] = 0; }
+void ClearHeightDeforms(void) { gHeightDeformCount[0] = 0; }
 
 f32 GetTerrainHeightOrDefault(f32 x, f32 z) {
     f32 h = -1000.0f;

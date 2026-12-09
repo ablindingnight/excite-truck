@@ -160,13 +160,13 @@ public:
 extern "C" {
 s32 CreatePSysObj(int nPart, int nStick, int nAnchor);  // ppsys.cpp: new PSysObj
 void NotifyAllListeners(DynamicLink* p);
-void fn_801D0A24(DynamicLink* p, int a);
+void NotifyObstacleImpulse(DynamicLink* p, int a);
 void DeletePSysObj(u8* p);
 void DebugPrint(const char* fmt, ...);
 void InitializeObstacleData(Obstacle* ob);
 void VisitObstacleChain(Obstacle* ob, VVisit* f);
 void SampleFenceRopePoints(void);
-void fn_801D09A8(DynamicLink* p, s32 id);
+void NotifyObstacleHitByCar(DynamicLink* p, s32 id);
 }
 
 void operator delete(void* p);
@@ -823,7 +823,7 @@ struct HitVisit : HitVisitBase {
 
 }  // namespace
 
-extern "C" void fn_801D0934(DynamicLink* p);
+extern "C" void NotifyObstacleRemoved(DynamicLink* p);
 
 namespace {
 
@@ -832,7 +832,7 @@ namespace {
 class DynamicObstacle : public Obstacle, public DynamicLink {
 public:
     virtual ~DynamicObstacle(void) {
-        fn_801D0934(this);
+        NotifyObstacleRemoved(this);
         owner = 0;
     }
     virtual void Init(BodyDesc* d) {
@@ -842,7 +842,7 @@ public:
     }
     virtual void OnImpulse(const RVec3* v, const RVec3* at, int force, void* extra, void* by) {
         if (force < 8) {
-            fn_801D0A24(this, (int)at);
+            NotifyObstacleImpulse(this, (int)at);
         }
     }
     virtual void OnHit(const RVec3* v, const RVec3* at, int force, void* extra) {
@@ -850,7 +850,7 @@ public:
         Obstacle::OnHit(v, at, force, extra);
         if (car && IsCar(car)) {
             s32 id = ((CarBody*)car)->index;
-            fn_801D09A8(this, id);
+            NotifyObstacleHitByCar(this, id);
         }
     }
     // Declared in this order (the table's appended entries follow it); the slot order is DynamicLink's.

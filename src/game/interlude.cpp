@@ -507,7 +507,7 @@ int FloatsNearlyEqual(f32 a, f32 b) { return (f32)__fabs(a - b) <= __float_epsil
 
 f32 RadiansToDegrees(f32 x) { return 180.0f * x / 3.1415927f; }
 
-int fn_801C3508(u32 mask, int i) { return (mask & (1 << i)) != 0; }
+int IsInterludeCarInMask(u32 mask, int i) { return (mask & (1 << i)) != 0; }
 
 f32 gInterludeDuration = 30.0f;  // interlude duration
 
@@ -590,7 +590,7 @@ int GetSingleCarFromMask(u32 mask) {
     return -1;
 }
 
-void fn_801C3A3C(CarPlace* p, f32 h, f32 yaw) {
+void PlaceInterludeCar(CarPlace* p, f32 h, f32 yaw) {
     Track* t = GetUtilCenterline();
     TrackNode* n;
     for (n = t->list->first; n && n->skip; n = n->next) {
@@ -1006,7 +1006,7 @@ public:
 
 extern "C" {
 IRacer* GetDeityCar(int i);
-void fn_8018ADAC(ICar* car, f32 v);  // steer
+void SetCarSteerInput(ICar* car, f32 v);  // steer
 void SetCarThrottle(ICar* car, f32 v);  // gas
 void SetCarBrake(ICar* car, f32 v);  // brake
 void fn_8018ADC4(ICar* car, f32 v);
@@ -1093,7 +1093,7 @@ void debug_event(void) {
             case 0:
                 blocked = 1;
                 for (int i = 0; i < gInterludeCarCount; i++) {
-                    if (fn_801C3508(w->mask, i)) {
+                    if (IsInterludeCarInMask(w->mask, i)) {
                         ICar* car = (ICar*)GetRaceCarRec(i);
                         if (car) {
                             ValVec3 d;
@@ -1182,7 +1182,7 @@ void debug_event(void) {
             int k = 0;
             int i;
             for (i = 0; i < gInterludeCarCount; i++) {
-                if (!fn_801C3508(tp->mask, i) || !CarTypeIsReal(((ICar*)GetRaceCarRec(i))->player, 0)) {
+                if (!IsInterludeCarInMask(tp->mask, i) || !CarTypeIsReal(((ICar*)GetRaceCarRec(i))->player, 0)) {
                     continue;
                 }
                 ICar* car = (ICar*)GetRaceCarRec(i);
@@ -1192,7 +1192,7 @@ void debug_event(void) {
                 ResetPlace(&place);
                 switch (tp->where) {
                 case 1:
-                    fn_801C3A3C(pl, tp->pt.x + (f32)k * tp->pt.y, tp->yaw);
+                    PlaceInterludeCar(pl, tp->pt.x + (f32)k * tp->pt.y, tp->yaw);
                     break;
                 case 0: {
                     V2 pt;
@@ -1252,7 +1252,7 @@ void debug_event(void) {
             ThinkEvent* th = (ThinkEvent*)e;
             AIOrder* o = gInterludeCarOrders;
             for (int i = 0; i < gInterludeCarCount; o++, i++) {
-                if (fn_801C3508(th->mask, i)) {
+                if (IsInterludeCarInMask(th->mask, i)) {
                     o->kind = th->kind;
                     o->param = th->param;
                     o->speed = th->speed;
@@ -1295,7 +1295,7 @@ void UpdateInterludeAiOrders(void) {
             SetCarHandbrake(car, 0.0f);
             fn_8018ADC4(car, 1.0f);
             fn_8018ADEC(car);
-            fn_8018ADAC(car, 0.0f);
+            SetCarSteerInput(car, 0.0f);
             LineFollower* line = GetDeityCar(i)->Follower();
             V2 pos;
             pos.x = car->pos.x;
@@ -1336,7 +1336,7 @@ void UpdateInterludeAiOrders(void) {
                 to.y = 0.0f;
                 to.z = tgt.y;
                 f32 side = PSVECDotProduct((const Vec*)&to, (const Vec*)&car->side);
-                fn_8018ADAC(car, ClampSigned(0.1f * side + 0.9f * -car->yawRate));
+                SetCarSteerInput(car, ClampSigned(0.1f * side + 0.9f * -car->yawRate));
                 if (o->kind == 3 || o->kind == 4) {
                     ValVec3 rel;
                     rel.x = lead->pos.x - car->pos.x;
@@ -1369,7 +1369,7 @@ void UpdateInterludeAiOrders(void) {
             if (o->kind == 5) {
                 SetCarThrottle(car, 1.0f);
                 SetCarBrake(car, 0.0f);
-                fn_8018ADAC(car, ClampSigned(o->x));
+                SetCarSteerInput(car, ClampSigned(o->x));
             } else if (o->kind != 3 && o->kind != 4) {
                 f32 cur = car->speed;
                 if (!((f32)__fabs(speed) <= __float_epsilon[0])) {
@@ -1897,7 +1897,7 @@ void AddInterludeSoundEvent(void) {
     qsort(gInterludeActionList, gInterludeEventCount, sizeof(InterludeEvent), CompareInterludeEvents);
 }
 
-void fn_801C78D8(void) {
+void StartInterludeCarPick(void) {
     gInterludeShowValidEntries = 1;
     SetInterludeTextInput(1);
     lbl_8055E83A = 1;
@@ -1905,7 +1905,7 @@ void fn_801C78D8(void) {
 }
 
 void SelectTeleportToStart(void) {
-    fn_801C78D8();
+    StartInterludeCarPick();
     gInterludeTeleportWhere = 2;
 }
 
@@ -1917,14 +1917,14 @@ void SelectTeleportToPoint(void) {
 
 void SaveInterludeCursor(void) { lbl_80438250 = gInterludeCursor; }
 
-void fn_801C7990(void) {
+void SetInterludeTeleportPoint(void) {
     gInterludeTeleportPoint = gInterludeCursor;
     lbl_8055E83B = 1;
     lbl_8043825C = gInterludeCursor;
     gInterludePickCallback = SaveInterludeCursor;
 }
 
-void fn_801C79E0(void) {
+void SetInterludeTeleportFacePoint(void) {
     gInterludeTeleportFacePoint = gInterludeCursor;
     lbl_8055E83B = 0;
     gInterludePickCallback = fn_801C6CB0;
@@ -1936,7 +1936,7 @@ void fn_801C7A28(void) {
     lbl_8055E83A = 0;
     gInterludePickCallback = fn_801C6CB0;
     lbl_8055E83D = 0;
-    fn_801C78D8();
+    StartInterludeCarPick();
 }
 
 void SetTeleportOffset(void) {
@@ -2038,7 +2038,7 @@ void AddInterludeTeleportEvent(void) {
 
 void SelectWaitCrossPoint(void) {
     gInterludeWaitKind = 0;
-    fn_801C78D8();
+    StartInterludeCarPick();
 }
 
 void SetInterludeWaitWho(void) {
@@ -2078,7 +2078,7 @@ void AddInterludeWaitEvent(void) {
 
 void SelectThinkPark(void) {
     gInterludeThinkKind = 0;
-    fn_801C78D8();
+    StartInterludeCarPick();
 }
 
 void SetInterludeThinkMoveToPoint(void) {
@@ -2105,20 +2105,20 @@ void SelectThinkFollowLine(void) {
     SetInterludeTextInput(1);
 }
 
-void fn_801C8150(void) {
+void SetInterludeThinkParam(void) {
     gInterludeThinkParam = atoi(gInterludeInputLine);
     strcpy(gInterludeInputLine, "");
 }
 
 void SetInterludeThinkUseLine(void) {
     gInterludeThinkKind = 1;
-    fn_801C78D8();
+    StartInterludeCarPick();
 }
 
 void SetThinkMovePoint(void) {
     gInterludeThinkX = gInterludeCursor.x;
     gInterludeThinkZ = gInterludeCursor.z;
-    fn_801C78D8();
+    StartInterludeCarPick();
 }
 
 void SetInterludeThinkWho(void) {
@@ -2340,14 +2340,14 @@ void BuildInterludeEditorMenus(void) {
     m->count = 2;
     m->items = new ("mi") DebugMenuEntry[2];
     i = 0;
-    SetItem(&m->items[i++], "Continue", fn_801C7990, 17, 0);
+    SetItem(&m->items[i++], "Continue", SetInterludeTeleportPoint, 17, 0);
     SetItem(&m->items[i++], "Cancel", ResetInterludeEntry, 0, 0);
     m = &gInterludeMenus[17];
     m->title = "FACING WHERE?";
     m->count = 2;
     m->items = new ("mi") DebugMenuEntry[2];
     i = 0;
-    SetItem(&m->items[i++], "Continue", fn_801C79E0, 18, 0);
+    SetItem(&m->items[i++], "Continue", SetInterludeTeleportFacePoint, 18, 0);
     SetItem(&m->items[i++], "Cancel", ResetInterludeEntry, 0, 0);
     m = &gInterludeMenus[18];
     m->title = "WHERE IS 2ND CAR?";
@@ -2386,7 +2386,7 @@ void BuildInterludeEditorMenus(void) {
     m->count = 2;
     m->items = new ("mi") DebugMenuEntry[2];
     i = 0;
-    SetItem(&m->items[i++], "Continue", fn_801C8150, 24, 0);
+    SetItem(&m->items[i++], "Continue", SetInterludeThinkParam, 24, 0);
     SetItem(&m->items[i++], "Cancel", CancelInterludeThink, 0, 0);
     m = &gInterludeMenus[24];
     m->title = "WHO?";

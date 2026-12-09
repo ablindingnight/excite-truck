@@ -38,7 +38,7 @@ const char* GetOrdinalSuffix(s32 place);
 int SafeSprintf(char* buf, u32 size, const char* fmt, ...);
 f32 GetWorldFrameTime(void);
 int IsWidescreen(void);
-f32 fn_80011EB0(int player);
+f32 GetPlayerViewBoxRight(int player);
 s32 LoadTextureByName(const char* name, int flags);
 void gxForgetTexture(s32 tex);
 void SyncOptionBool(int type, const char* name, u8* out);
@@ -231,7 +231,7 @@ void RacingOverlay::DrawTimerBox(f32 fade, const char* title, int showLaps, cons
         box.color = -1;
     }
     fade = Ease(fade);
-    box.pos.x = Lerp(box.pos.x, 50.0f + (box.pos.x + box.w) + fn_80011EB0(gRaceInfo->player), fade);
+    box.pos.x = Lerp(box.pos.x, 50.0f + (box.pos.x + box.w) + GetPlayerViewBoxRight(gRaceInfo->player), fade);
     row = 0;
     if (gRaceInfo->active) {
         if (showLaps) {

@@ -52,7 +52,7 @@ int SafeSprintf(char* buf, int size, const char* fmt, ...);  // snprintf
 s32 LerpPackedColor(s32 a, s32 b, f32 t);
 void fn_8018BF44(u32* flags);
 void* LoadCarMesh(const char* name);
-void fn_801D21B4(void* p);
+void ReleaseCarMesh(void* p);
 void UnloadWheelMod(void* w);
 u32 GetWheelModSize(void);
 void* CreateWheelModIn(const char* cls, void* buf);
@@ -344,7 +344,7 @@ void CarUIModel::UnloadEfx(void) {
         efx = -1;
     }
     if (boneset) {
-        fn_801D21B4(boneset);
+        ReleaseCarMesh(boneset);
         boneset = 0;
     }
 }
@@ -474,7 +474,7 @@ double cos(double x);
 double sin(double x);
 double sqrt(double x);
 AsyncResourceSet* CreateAsyncResourceSet(s32 size, const char* name);
-int fn_8012CC20(AsyncResourceSet* s, const char* name);
+int RestartAsyncResourceSet(AsyncResourceSet* s, const char* name);
 void DeleteAsyncResourceSet(AsyncResourceSet* s);
 int ResourceExists(const char* name);
 void WaitForResourceSet(const char* name);
@@ -715,7 +715,7 @@ static inline int AcquireLoader(const char* name) {
     }
     l = gResourceLoaders[idle];
     SafeStrCopy(l->name, name, 0x20);
-    if (fn_8012CC20(l->set, l->name)) {
+    if (RestartAsyncResourceSet(l->set, l->name)) {
         l->refs = 1;
         return 1;
     }

@@ -78,14 +78,14 @@ s32 gMissingController;  // missing controller index
 
 static int fn_8000C7CC(void) { return OptE3Demo() == 0; }
 
-static int fn_8000C7F4(int item) {
+static int IsEscapeMenuItemShown(int item) {
     if (fn_8000C7CC()) {
         return 1;
     }
     return item != 2;
 }
 
-static int fn_8000C840(int item) { return 1; }
+static int IsEscapeMenuItemEnabled(int item) { return 1; }
 
 static int HandleEscapeConfirmKey(int key) {
     switch (key) {
@@ -107,7 +107,7 @@ static int HandleEscapeConfirmKey(int key) {
     case 'X':
     case '\r':
         if (gEscapeConfirmYes) {
-            if (fn_8000C840(gEscapeMenuItem)) {
+            if (IsEscapeMenuItemEnabled(gEscapeMenuItem)) {
                 gEscapeMenuActive = 0;
                 if (!gEscapeMenuCallback(gEscapeMenuItem)) {
                     gEscapeMenuActive = 1;
@@ -155,7 +155,7 @@ static void DrawEscapeConfirm(void) {
             }
             GartElem* art = gEscapeLayout->FindBox(name);
             if (art) {
-                if (!fn_8000C840(i)) {
+                if (!IsEscapeMenuItemEnabled(i)) {
                     art->color = (art->color & 0xFFFFFF) | 0x80000000;
                 }
                 DrawLayoutArtPart(gEscapeLayout, art, "menu_artset", selected ? 1 : 2);
@@ -321,7 +321,7 @@ void DrawEscapeMenu(void) {
     if (gEscapeLayout) {
         DrawLayoutTextF(gEscapeLayout, "title", "%s", GetLocalizedString("Pause:TITLE"));
         for (i = 0, text = lbl_802FC098; i < 4; i++, text++) {
-            if (fn_8000C7F4(i)) {
+            if (IsEscapeMenuItemShown(i)) {
                 SafeSprintf(name, sizeof(name), "item%d_button", i);
                 SafeSprintf(label, sizeof(label), "item%d", i);
                 bool selected = i == gEscapeMenuItem;
@@ -331,12 +331,12 @@ void DrawEscapeMenu(void) {
                 if (selected) {
                     GetUIPulseGlow(&alpha, &pulse, &item.color, 1);
                 }
-                if (!fn_8000C840(i)) {
+                if (!IsEscapeMenuItemEnabled(i)) {
                     item.color = (item.color & 0xFFFFFF) | 0x80000000;
                 }
                 GartElem* art = gEscapeLayout->FindBox(name);
                 if (art) {
-                    if (!fn_8000C840(i)) {
+                    if (!IsEscapeMenuItemEnabled(i)) {
                         art->color = (art->color & 0xFFFFFF) | 0x80000000;
                     }
                     DrawLayoutArtPart(gEscapeLayout, art, "menu_artset", selected ? 1 : 2);
@@ -376,14 +376,14 @@ int HandleEscapeMenuKey(int key) {
         break;
     case 0x126:
         gEscapeMenuItem = (gEscapeMenuItem + 3) % 4;
-        while (!fn_8000C7F4(gEscapeMenuItem) || !fn_8000C840(gEscapeMenuItem)) {
+        while (!IsEscapeMenuItemShown(gEscapeMenuItem) || !IsEscapeMenuItemEnabled(gEscapeMenuItem)) {
             gEscapeMenuItem = (gEscapeMenuItem + 3) % 4;
         }
         UpdateUIPulse(1);
         break;
     case 0x128:
         gEscapeMenuItem = (gEscapeMenuItem + 1) % 4;
-        while (!fn_8000C7F4(gEscapeMenuItem) || !fn_8000C840(gEscapeMenuItem)) {
+        while (!IsEscapeMenuItemShown(gEscapeMenuItem) || !IsEscapeMenuItemEnabled(gEscapeMenuItem)) {
             gEscapeMenuItem = (gEscapeMenuItem + 1) % 4;
         }
         UpdateUIPulse(1);
@@ -397,7 +397,7 @@ int HandleEscapeMenuKey(int key) {
             gEscapeConfirmYes = 0;
             break;
         }
-        if (fn_8000C840(gEscapeMenuItem)) {
+        if (IsEscapeMenuItemEnabled(gEscapeMenuItem)) {
             gEscapeMenuActive = 0;
             if (!gEscapeMenuCallback(gEscapeMenuItem)) {
                 gEscapeMenuActive = 1;

@@ -90,7 +90,7 @@ void FreeValueTable(ValueTable* t);
 void mrModelUnload(void* model);
 void* mrModelLoad(const char* model, int a, int b);
 void InitializeAnimationInstance(void* anim, void* stream, f32 t);
-void fn_801E6CC4(void* stream);
+void ReleaseAnimRes(void* stream);
 void FreeAnimationInstance(void* anim);
 }
 
@@ -128,7 +128,7 @@ struct TrackAnimObj {
     ~TrackAnimObj(void) {
         InitializeAnimationInstance(anim, 0, 0.0f);
         for (int i = 0; i < count; i++) {
-            fn_801E6CC4(streams[i]);
+            ReleaseAnimRes(streams[i]);
         }
         FreeAnimationInstance(anim);
     }

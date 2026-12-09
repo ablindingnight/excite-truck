@@ -127,6 +127,6 @@ void* LoadCarMesh(const char* name) {
     return mesh;
 }
 
-void fn_801D21B4(void* mesh) { ReleaseResource(mesh); }
+void ReleaseCarMesh(void* mesh) { ReleaseResource(mesh); }
 
 }  // extern "C"
