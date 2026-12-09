@@ -6,6 +6,7 @@
 #include "game/floatval.h"
 #include "game/sqrtf.h"
 #include "game/rvec.h"
+#include "game/gvec4.h"
 #include "game/v2.h"
 #include <revolution/MTX/vec.h>
 #include "game/mathutil.h"
@@ -60,37 +61,11 @@ struct MWWheel {
     u8 padC[0x10 - 0xC];
 };
 
-// The solver's 4-vector record (copied by value): mvec4.h's MVec4.
-typedef MVec4 MWSolVec;
-
-
 // MWV3: rvec.h's RVec3.
-
-// Game-side 4-vector, the same family as carbody's CbVec4. Names unproven.
-struct MWV4 {
-    MWV4(void) {}
-    MWV4(MWSolVec s) {
-        SetWP(s.W(), RVec3(s.x, s.y, s.z));
-    }
-    MWV4& operator=(MWSolVec s) {
-        SetWP(s.W(), RVec3(s.x, s.y, s.z));
-        return *this;
-    }
-    void SetWP(f32 w_, const RVec3& p) {
-        x = p.x;
-        y = p.y;
-        z = p.z;
-        w = w_;
-    }
-    MWSolVec Sol(void) const { return MWSolVec(x, y, z, w); }
-    f32& operator[](int i) { return (&x)[i]; }
-    f32 x, y, z, w;
-};
-
 // Per-body wheel state (0x1F0).
 struct MWWheels {
-    MWSolVec drop;  // offset 0x0
-    MWSolVec spin;  // offset 0x10
+    MVec4 drop;  // offset 0x0
+    MVec4 spin;  // offset 0x10
     u8 pad20[0x1F0 - 0x20];
 };
 
@@ -106,7 +81,7 @@ struct MWSlot {
     u8 valid;      // offset 0x30
     ValVec3 f34;    // offset 0x34
     f32 h[4];      // offset 0x40
-    MWV4 spin;     // offset 0x50
+    GVec4 spin;     // offset 0x50
     ValVec3 vel;    // offset 0x60
     ValVec3 avel;   // offset 0x6C
 };
@@ -337,7 +312,7 @@ void UpdateMinWorldSlots(void) {
         s->mtx.z.Set(b->z.x, b->z.y, b->z.z);
         s->vel.Set(b->vel.x, b->vel.y, b->vel.z);
         s->avel.Set(b->accel.x, b->accel.y, b->accel.z);
-        MWV4 drop(w->drop);
+        GVec4 drop(w->drop);
         s->spin = w->spin;
         for (j = 0; j < 4; j++) {
             s->spin[j] = fmod(6.2831855f + s->spin[j], 6.2831855f);

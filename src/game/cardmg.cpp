@@ -10,6 +10,7 @@
 #include "game/mtx33.h"
 #include "game/rvec.h"
 #include "game/mvec4.h"
+#include "game/gvec4.h"
 #include "game/raceopts.h"
 #include "game/gamedb.h"
 #include <revolution/MTX/vec.h>
@@ -1129,19 +1130,6 @@ void fn_8018F6F8(CarBody* p) {
 
 }  // extern "C"
 
-// The game-side vector built from a solver vector (masslist MLVec4, minworld MWV4). Name unproven.
-struct CDVec4 {
-    CDVec4(MVec4 s) { Set(RVec3(s.x, s.y, s.z), s.W()); }
-    void Set(const RVec3& p, f32 w_) {
-        x = p.x;
-        y = p.y;
-        z = p.z;
-        w = w_;
-    }
-    f32& operator[](int i) { return (&x)[i]; }
-    f32 x, y, z, w;
-};
-
 struct WVec3 : ValVec3 {
     WVec3(void) {}
     WVec3(const WVec3& o) {
@@ -1174,7 +1162,7 @@ void DetachWheelFromCar(CarBody* p, int i) {
     MVec4* x;  // the car's solver rows (masslist.cpp's CrossSet)
     WLaunch m;
     GetMassListCx(p->index, (u8**)&x);
-    CDVec4 c(x[7]);
+    GVec4 c(x[7]);
     c[i] *= 0.15f;
     x[7] = MVec4(c.x, c.y, c.z, c.w);
     m.rot = p->mtx.rot;
