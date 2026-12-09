@@ -2,13 +2,13 @@
 // constructor, 5 empty functions and its statics. Names are guesses.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/halfblack.h"
 
 // Constructor of the car light sets (game/carlights.h).
 #include "game/carlights.h"
 
 LightSet::LightSet(void) {}
 
-u32 lbl_8055F778 = ARGB(0x7F, 0, 0, 0);
 
 extern "C" {
 

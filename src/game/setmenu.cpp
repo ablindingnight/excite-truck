@@ -6,6 +6,7 @@
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
+#include "game/halfblack.h"
 #include "game/menuwidget_inl.h"
 
 void* operator new[](size_t size, const char* tag);
@@ -59,8 +60,6 @@ int GetSoundMode(void);                     // sound mode
 void MixerSetSoundMode(int mode);
 }
 
-static MenuItem lbl_80498788;
-u32 lbl_8055F140 = ARGB(0x7F, 0, 0, 0);
 int gMenuSoundMode;  // sound mode
 int gMenuDisplayType;  // widescreen mode
 int gAppliedSoundMode;  // sound mode applied
@@ -121,7 +120,7 @@ void ShowAdjustMenu(void) {
         MenuItem(0x127, 1, fn_8023C3CC),
         MenuItem(UiAnimeTick),
         MenuItem(HideRivalsOption),
-        lbl_80498788,
+        sMenuEnd,
     };
     MenuDesc desc = {"s_adjust.lyt", items, NULL, 0, 0};
     UIDoMappedDialog(&desc, -999, -999, 1);
@@ -140,7 +139,7 @@ void SetupDisplayAudioMenu(const char* layout) {
         MenuItem("adjust", 0, NULL, 3, 0),
         MenuItem(UiAnimeTick),
         MenuItem(HideRivalsOption),
-        lbl_80498788,
+        sMenuEnd,
     };
     MenuDesc desc = {layout, items, UpdateDisplayAudioMenu, 0, 0};
     for (;;) {

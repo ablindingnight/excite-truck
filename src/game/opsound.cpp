@@ -119,7 +119,6 @@ f32 gOptionsTireVolume;   // tire_volume
 f32 gOptionsVideoVolume;   // video_volume
 s32 gOptionsRaceMusicEnabled;   // race_music_enabled
 s32 gOptionsSoundQuality;   // quality
-static MenuItem lbl_804987A0;
 
 extern "C" {
 
@@ -170,7 +169,7 @@ void InitializeSoundMenu(void) {
     MenuItem items[] = {
         MenuItem(0x1B, -1),
         MenuItem(0xD, -2),
-        lbl_804987A0,
+        sMenuEnd,
     };
     MenuDesc desc = gImageTestMenu;
     desc.items = items;
@@ -219,7 +218,7 @@ void ShowSoundMenu(const char* layout) {
                 MenuItem(0x1B, -1, SoundMenuForward),
                 MenuItem(fn_8023CA50),
                 MenuItem(UiAnimeTick),
-                lbl_804987A0,
+                sMenuEnd,
             };
             MenuDesc desc = {layout, items, 0, 0, 0};
             if (UIDoMappedDialog(&desc, -999, -999, 1) == -2) {

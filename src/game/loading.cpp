@@ -4,6 +4,7 @@
 #include <string.h>
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/halfblack.h"
 #include "game/gart.h"
 #include "game/camblend.h"
 #include "game/rmtx.h"
@@ -148,7 +149,6 @@ s32 gLoadingBarBackTopTexture = NO_TEXTURE;  // bar1bktop.tex
 s32 gLoadingBarBackBottomTexture = NO_TEXTURE;  // bar1bkbot.tex
 const char* gNoRecordText = "---";
 
-u32 lbl_8055D628 = ARGB(0x7F, 0, 0, 0);
 TipCam gTipCams[MAX_TIP_CAMS];
 RaceGoals gLoadingRaceGoals;
 s32 gLoadingState;  // 1 while loading, 2 when done

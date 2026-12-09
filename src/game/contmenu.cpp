@@ -4,6 +4,7 @@
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
+#include "game/halfblack.h"
 #include "game/menustate.h"
 
 extern "C" {
@@ -72,8 +73,6 @@ int CountActiveControllers(void);
 void GamePanic(const char* fmt, ...);
 }
 
-static MenuItem lbl_80498F40;
-u32 lbl_8055F430 = ARGB(0x7F, 0, 0, 0);
 int gControllerRow;      // the selected row
 int gLastControllerRow = 4;  // the last row
 
@@ -311,7 +310,7 @@ void MenuDoControlUnified(void) {
         MenuItem(0x128, 0, SelectNextControllerRow),
         MenuItem(13, -2, IsLastControllerRow),
         MenuItem(27, -1),
-        lbl_80498F40,
+        sMenuEnd,
     };
     MenuDesc desc = {"contunified.lyt", items, NULL, 0, 0};
     switch (UIDoMappedDialog(&desc, -999, -999, 1)) {

@@ -4,6 +4,7 @@
 // radius, and rings fade in, flash and fade out. Names are guesses apart from the strings.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/red.h"
 #include "game/event.h"
 #include "game/v2.h"
 #include "game/arrayref.h"
@@ -151,7 +152,6 @@ struct RingMaster {
     static void CheckOrder(RingSet* s);
 };
 
-u32 lbl_8055E360 = ARGB(0xFF, 0xFF, 0, 0);
 u8 radiusScoreMode;  // radius_score_mode
 
 MechaSimpleArray<RingType> gRingTypes;

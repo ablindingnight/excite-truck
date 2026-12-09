@@ -5,11 +5,12 @@
 // the strings.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/menu.h"
+#include "game/halfblack.h"
 #include "game/mathutil.h"
 #include "game/ptrint.h"
 #include "game/gamedb.h"
 #include "game/gamedb.h"
-#include "game/menu.h"
 #include "game/logomover.h"
 // MWCC: retail evpath expands LogoMover's members inline. A PC build links popwarn's out-of-line definitions
 // instead, so the vtable and the members have one definition.
@@ -87,8 +88,6 @@ public:
     u8 done;    // offset 0x1C
 };
 
-static MenuItem lbl_804B2FF8;            // this unit's end-of-menu tag
-u32 lbl_8055F678 = ARGB(0x7F, 0, 0, 0);
 u8 gAchievementDemo;
 UIObjects* gEventPathObjects;
 bool gEvPathScreenShown;
@@ -308,7 +307,7 @@ void ShowEventUnlockedMessage(const char* title, const char* message) {
         MenuItem("#title", title),
         MenuItem("#message", message),
         MenuItem(13, -2),
-        lbl_804B2FF8,
+        sMenuEnd,
     };
     MenuDesc desc = {"ep_unlock.lyt", 0, 0, 0, 0};
     desc.items = items;
@@ -374,7 +373,7 @@ void ShowCareerDifficultyUnlocked(int level) {
         MenuItem("message", GetLocalizedString(buf)),
         MenuItem(13, -2),
         MenuItem(EvPathTick),
-        lbl_804B2FF8,
+        sMenuEnd,
     };
     // Template name unproven. Install the dynamic layout and items after copying the defaults.
     static const MenuDesc defaults = {0, 0, (int (*)(int*))CheckCareerUnlockSound, 0, 0};
@@ -405,7 +404,7 @@ void ShowCareerDifficultyUnlockMessage(int difficulty) {
         MenuItem("title", GetLocalizedString("EventPath:CHALLENGE")),
         MenuItem("message", GetLocalizedString(buf)),
         MenuItem(13, -2),
-        lbl_804B2FF8,
+        sMenuEnd,
     };
     MenuDesc desc = {"unlock_crr_chal.lyt", 0, 0, 0, 0};
     desc.items = items;
@@ -481,7 +480,7 @@ void ShowCupCompletionScreen(IBracket* cup, IBracket* next) {
         MenuItem("title", GetLocalizedString("EventPath:CONGRATULATIONS")),
         MenuItem("message", GetLocalizedString(msg)),
         MenuItem(13, -2),
-        lbl_804B2FF8,
+        sMenuEnd,
     };
     MenuDesc desc = {"ep_completecup.lyt", 0, 0, 0, 0};
     desc.items = items;
@@ -548,7 +547,7 @@ int ShowCupSelectionScreen(s32* sel, EvPath* path) {
         MenuItem(13, -2, ConfirmCup),
         MenuItem(0x1B, -1, CanLeaveCupScreen),
         MenuItem(EvPathTick),
-        lbl_804B2FF8,
+        sMenuEnd,
     };
     MenuDesc desc = {"ep_chcup.lyt", 0, (int (*)(int*))fn_8024739C, 0, 0};
     desc.items = items;
@@ -1178,7 +1177,7 @@ int ShowCupEventScreen(s32* event, IBracket* br, const EvResult* res, EvPath* pa
         MenuItem(0x1B, -1, CanLeaveEventScreen),
         MenuItem(0x121, 0, ShowSelectedEventRecords),
         MenuItem(EvPathTick),
-        lbl_804B2FF8,
+        sMenuEnd,
     };
     const char* layout = "ep_chevent.lyt";
     MenuDesc desc = {layout, items, (int (*)(int*))fn_8024739C, 0, 0};

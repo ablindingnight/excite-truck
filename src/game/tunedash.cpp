@@ -4,6 +4,7 @@
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
+#include "game/halfblack.h"
 #include "game/clamp01.h"
 #include "game/ilayout.h"
 #include "game/textelem.h"
@@ -37,8 +38,6 @@ struct TuneItem {
     f32 step;          // offset 0x14
 };
 
-static MenuItem lbl_80488BB8;
-u32 lbl_8055ED38 = ARGB(0x7F, 0, 0, 0);
 int gTuneDashItemCount;            // item count
 int gTuneDashSelection;            // selected item
 ILayout* gTuneDashLayout;       // layout

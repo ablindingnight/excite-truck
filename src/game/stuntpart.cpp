@@ -3,6 +3,7 @@
 // the emitter setup. Names are guesses apart from the allocation tags and file names.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/red.h"
 #include "game/partparams.h"
 #include "game/raceopts.h"
 #include "game/plainvec.h"
@@ -212,7 +213,6 @@ struct StuntSparkEv {
     u8 flip;    // offset 0x4
 };
 
-u32 lbl_8055F920 = ARGB(0xFF, 0xFF, 0, 0);
 StuntEmitters* gStuntEmittersPtr;
 StuntPart* gStuntParts;
 bool lbl_8055F92C;

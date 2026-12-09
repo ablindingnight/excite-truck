@@ -1,8 +1,9 @@
 // Track B1 partial draft. Offsets are observed fields, not asserted class names.
 #include "game/common.h"
 #include "game/moduletag.h"
-#include "game/gart.h"
+#include "game/halfblack.h"
 #include "game/menu.h"
+#include "game/gart.h"
 #include "game/menustate.h"
 #include "game/mathutil.h"
 void* operator new(unsigned long size, const char* tag);
@@ -78,13 +79,10 @@ void AddCreditsQuitHotkey(CreditItemFields* self);
 }
 extern "C" {
 
-extern MenuItem creditsStatic123;
 void FadeInCredits(void);
 void FadeOutCredits(void);
 
 // The actual startup stores identify a 20-byte sentinel, rather than 24.
-static const u32 creditsStatic7F = ARGB(0x7F, 0, 0, 0);
-MenuItem creditsStatic123;
 CreditStateListFields gCreditStates;
 CreditsFade* gCreditsFade;
 void* gCreditBackground;
@@ -599,7 +597,7 @@ extern "C" void FadeInCredits(void) {
     MenuItem items[]={
       MenuItem(StartCreditsFadeIn),
       MenuItem(CreditsFadeInTick),
-      creditsStatic123
+      sMenuEnd
     };
     MenuDesc desc={"credits_fade.lyt",0,0,0,0};desc.items=items;
     UIDoMappedDialog(&desc,-999,-999,1);
@@ -616,7 +614,7 @@ extern "C" void FadeOutCredits(void) {
     MenuItem items[]={
       MenuItem(StartCreditsFadeOut),
       MenuItem(CreditsFadeOutTick),
-      creditsStatic123
+      sMenuEnd
     };
     MenuDesc desc={"credits_fade.lyt",0,0,0,0};desc.items=items;
     UIDoMappedDialog(&desc,-999,-999,1);

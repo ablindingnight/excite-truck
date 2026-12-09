@@ -3,6 +3,7 @@
 #include <string.h>
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/halfblack.h"
 
 extern "C" {
 void Begin2DUntexturedDraw(void);
@@ -23,7 +24,6 @@ struct LoadTimer {
     u32 elapsed;     // offset 0x90
 };
 
-u32 lbl_8055D4E8 = ARGB(0x7F, 0, 0, 0);
 u8 gLoadTimerInitialized;
 u8 lbl_80558AD0 = 1;
 LoadTimer gLoadTimer;

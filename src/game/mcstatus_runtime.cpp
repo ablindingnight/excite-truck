@@ -11,7 +11,6 @@ int ReadJoyStatus(JoyStatus* info, int ch);
 void ShowOkDialog(const char* title, const char* msg);
 }
 
-MenuItem lbl_804988D8;
 
 extern "C" void ShowWirelessWarning(void) {
     JoyStatus all;

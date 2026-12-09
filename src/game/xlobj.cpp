@@ -6,6 +6,7 @@
 // strings.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/red.h"
 #include "game/mathutil.h"
 #include "game/faninfo.h"
 #include "game/idealline.h"
@@ -453,7 +454,6 @@ struct TexEntry {
 };
 
 
-u32 lbl_8055FA68 = ARGB(0xFF, 0xFF, 0, 0);
 s32 gXlObjTriangleCount;  // triangles drawn
 s32 gXlObjFanCount;  // fans queued
 BufPool<u16*>* gXlObjFanAllocator;

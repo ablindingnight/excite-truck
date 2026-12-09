@@ -5,6 +5,7 @@
 // lap-crossing scan and the qualify helper are placeholders. Names are guesses apart from the strings.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/halfblack.h"
 #include "game/idealline.h"
 #include "game/deity.h"
 #include "game/centerline.h"
@@ -132,7 +133,6 @@ struct TeleportInfo {
     s16 a40;       // offset 0x40
 };
 
-u32 lbl_8055E668 = ARGB(0x7F, 0, 0, 0);
 void* gBadTeleportBounds;  // bad-teleport regions
 void* gBridgeTeleportBounds;  // bridge-teleport regions
 u8 lbl_8055E674;

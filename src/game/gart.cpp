@@ -5,6 +5,7 @@
 // guesses apart from the strings.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/halfblack.h"
 #include "game/strcopy.h"
 #include "game/uicontext.h"
 #include <math.h>
@@ -95,7 +96,6 @@ static inline void DrawRect(u32 c, f32 x, f32 y, f32 z, f32 w, f32 h, f32 u0, f3
     EndTexturedDraw();
 }
 
-u32 lbl_8055F080 = ARGB(0x7F, 0, 0, 0);
 TrackNode* gArtSetTrackerList;  // the open art sets
 
 extern "C" {

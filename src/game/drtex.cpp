@@ -80,9 +80,6 @@ extern u32 gLastFinishedFrame;  // frame
 extern u32 gGxFrame;
 extern TexBind gGxTexState;
 
-static const u16 lbl_8055FE10 = BlendPair(GX_BL_ONE, GX_BL_ZERO);
-static const u16 lbl_8055FE12 = BlendPair(GX_BL_SRCALPHA, GX_BL_INVSRCALPHA);
-static const u16 lbl_8055FE14 = BlendPair(GX_BL_SRCALPHA, GX_BL_ONE);
 GXTex* gBoundBaseTex;  // bound base texture
 GXTex* gBoundEnvMap;  // bound envmap
 GXTex* gBoundLightmapTex;  // bound lightmap

@@ -2,6 +2,7 @@
 // drawn through the SWF text path when available, else with the uifnt bitmap font. Names are guesses.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/halfblack.h"
 #include "game/mathutil.h"
 #include <stdarg.h>
 
@@ -30,7 +31,6 @@ extern s32 gScreenWidth;  // screen width
 extern s32 gScreenHeight;  // screen height
 extern f32 gProjectionScale;
 
-u32 lbl_8055F0D0 = ARGB(0x7F, 0, 0, 0);
 s32 gUiFont;  // font
 u8 gUITextDrawing;
 u8 gUITextInitialized;

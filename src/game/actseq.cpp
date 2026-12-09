@@ -7,6 +7,7 @@
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
+#include "game/halfblack.h"
 #include "game/deity.h"
 #include "game/sound.h"
 #include "game/arrayref.h"
@@ -187,8 +188,6 @@ struct ASText {
 
 extern f32 gPhysicsTime;  // race time
 
-static MenuItem lbl_804422D8;
-u32 lbl_8055E950 = ARGB(0x7F, 0, 0, 0);
 Rumble gRumbleSound;
 ASText gActionText;
 FixedArr<ActionSequence*, 64> gActionSequences;

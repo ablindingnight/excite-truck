@@ -4,6 +4,8 @@
 // guesses apart from CenterLine::convert_meters_to_ilpos (from its message).
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/red.h"
+#include "game/halfblack.h"
 #include "game/pathset.h"
 #include "game/plainvec.h"
 #include "game/idealline.h"
@@ -603,5 +605,3 @@ void fn_80136768(void) { FreeRacingLines(); }
 }  // extern "C"
 
 
-extern const u32 lbl_8055E0C0 = ARGB(0xFF, 0xFF, 0, 0);
-u32 lbl_8055E0C4 = ARGB(0x7F, 0, 0, 0);

@@ -6,6 +6,7 @@
 #include "game/units.h"
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/halfblack.h"
 #include "game/worldstate.h"
 #include "game/pathset.h"
 #include "game/bound.h"
@@ -128,7 +129,6 @@ s32 gTutorialLevel = 1;  // tutorial level saved
 s32 gTutorialEvent = -1;
 s32 gTutorialFirstLevel = -1;
 
-u32 lbl_8055E2D8 = ARGB(0x7F, 0, 0, 0);
 u8 gTutorialPassedNewLevel;     // passed a new level
 u8 gTutorialSkipRequested;     // skip requested
 ILayout* gChallengeListLayout;  // challist.val

@@ -7,7 +7,9 @@
 #include <stdio.h>
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/red.h"
 #include "game/menu.h"
+#include "game/halfblack.h"
 #include "game/strcopy.h"
 #include "game/gamedb.h"
 
@@ -140,11 +142,8 @@ struct GameTime {
     u8 unkC[0xC];
 };
 
-u32 lbl_8055D328 = ARGB(0xFF, 0xFF, 0, 0);
 int gInitialVideoMode = 2;
 const char* gLanguageResPlaceholder = "winky";
-MenuItem lbl_8034EC40;
-u32 lbl_8055D32C = ARGB(0x7F, 0, 0, 0);
 char gDirectToTrackName[0x20];
 
 // Plays the logos, then one of the attract movies picked from the clock.

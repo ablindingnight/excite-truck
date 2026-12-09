@@ -2,6 +2,7 @@
 // the strings.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/red.h"
 
 extern "C" {
 void DebugPrint(const char* fmt, ...);  // debug print
@@ -10,7 +11,6 @@ void gxForgetTexture(s32 tex);
 }
 
 s32 gEfxLineTexture = -1;
-u32 lbl_8055F808 = ARGB(0xFF, 0xFF, 0, 0);
 
 extern "C" {
 

@@ -4,10 +4,11 @@
 // stubs. Names are guesses apart from the strings.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/menu.h"
+#include "game/halfblack.h"
 #include "game/gart.h"
 #include "game/locstring.h"
 #include "game/gamedb.h"
-#include "game/menu.h"
 #include "game/menustate.h"
 // The car list interface the garage is handed (gamedo.cpp calls it SessionScreen). Only its destructor has a
 // body; the list classes implement the rest.
@@ -107,8 +108,6 @@ void operator delete[](void* p);
 void* operator new(unsigned long n, const char* tag);
 void* operator new[](unsigned long n, const char* tag);
 
-static MenuItem lbl_80498C30;
-u32 lbl_8055F2E0 = ARGB(0x7F, 0, 0, 0);
 extern s32 gCarIconsRefCount;
 static GarageFlags gGarageSelections;
 static char gGarageUnlockPointsText[0x70];  // "#unlock_pts" text; its own object (third in .bss, so the menu shares one base)
@@ -449,7 +448,7 @@ int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, GarageList* screen
                     MenuItem(0x72, 0, PickRandomGarageCar),
                     MenuItem(0x1B, -1),
                     MenuItem(0xD, -2, ConfirmGarageCar),
-                    lbl_80498C30,
+                    sMenuEnd,
                 };
                 const char* lyt = gWidescreenDisplay ? "carchoose2a_w.lyt" : "carchoose2a.lyt";
                 MenuDesc desc = {lyt, items, (int (*)(int*))fn_8024DAD8, 0, 0};
@@ -474,7 +473,7 @@ int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, GarageList* screen
                     MenuItem("#aaa", (char*)(u8*)&cars + 0x50, NoCaption()),
                     MenuItem(0x1B, -1),
                     MenuItem(0xD, -2),
-                    lbl_80498C30,
+                    sMenuEnd,
                 };
                 MenuDesc desc = {"carchoose2b.lyt", items, (int (*)(int*))fn_8024DADC, 0, 0};
                 int r2 = UIDoMappedDialog(&desc, -999, -999, 1);
@@ -849,7 +848,7 @@ void DisplayCarUnlockScreen(GarageList* list, u32* color) {
         MenuItem("#stat_custom_4", 5, &panel.bars[3], 0, 0),
         MenuItem("#stat_text_5", panel.text[4], NoCaption()),
         MenuItem("#stat_art_5", 2, &panel.stats.stats[4].value, 0, 0),
-        lbl_80498C30,
+        sMenuEnd,
     };
     MenuDesc desc = {"carunlock.lyt", 0, 0, 0, 0};
     desc.items = items;

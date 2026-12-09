@@ -3,6 +3,7 @@
 // apart from the strings.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/halfblack.h"
 #include "game/menu.h"
 #include <string.h>
 
@@ -29,8 +30,6 @@ void DebugPrint(const char* fmt, ...);  // debug print
 int ShowYesNoDialogWithPoll(const char* title, const char* msg, int a);
 }
 
-u32 lbl_8055F1A8 = ARGB(0x7F, 0, 0, 0);
-static MenuItem lbl_804987E0;
 u8 gSaveSpinnerLit[3];       // which circles are lit
 CardTask* gSaveSpinnerTask;   // the task the saving spinner waits on
 s32 gSaveSpinnerCloseTime;         // when the spinner may close
@@ -75,7 +74,7 @@ void InitializeSaveMenu(CardTask* task) {
         MakeSavingTitle(task),
         MenuItem("circle_list", 10, strings.list, 0, 0),
         MenuItem(UiAnimeTick),
-        lbl_804987E0,
+        sMenuEnd,
     };
     MenuDesc desc = {"msaving.lyt", items, UpdateSavingDialog, 0, 0};
     UIDoMappedDialog(&desc, -999, -999, 1);
@@ -196,7 +195,7 @@ void ShowMemCardStatus(int status) {
         MenuItem("line5", 3, blank, 4, 0),
         MenuItem("lbutton", 3, blank, 4, 0),
         MenuItem("rbutton", 3, blank, 4, 0),
-        lbl_804987E0,
+        sMenuEnd,
     };
     MenuDesc desc = {"mem3line.lyt", items, IsMemCardMessageDone, 0, 0};
     int show;
@@ -245,7 +244,7 @@ void ShowSettingsCorruptDialog(void) {
         MenuItem(CaptionContext(4), "line5", b5),
         MenuItem(CaptionContext(4), "rbutton", tA),
         MenuItem("lbutton", b8, CaptionContext(4)),
-        lbl_804987E0,
+        sMenuEnd,
     };
     gMemCardRemoved = 0;
     MenuDesc desc = {NULL, NULL, PollMemCardReinserted, 0, 0};
@@ -274,7 +273,7 @@ int ShowOutOfRoomDialog(void) {
         MenuItem("line5", blank, CaptionContext(4)),
         BlankItem("rbutton", aContinue, CaptionContext(4)),
         MenuItem("lbutton", freeMore, CaptionContext(4)),
-        lbl_804987E0,
+        sMenuEnd,
     };
     gMemCardRemoved = 0;
     MenuDesc desc = {NULL, NULL, PollMemCardReinserted, 0, 0};
@@ -303,7 +302,7 @@ int ShowFormatMemCardDialog(void) {
         MenuItem(CaptionContext(4), "line5", b5),
         BlankItem("rbutton", tR, 4),
         MenuItem("lbutton", tL, CaptionContext(4)),
-        lbl_804987E0,
+        sMenuEnd,
     };
     MenuDesc desc = {NULL, NULL, NULL, 0, 0};
     desc.layout = GetMemoryLayoutFile();
@@ -331,7 +330,7 @@ int ShowMemoryCardNotFoundDialog(void) {
         MenuItem(CaptionContext(4), "line5", blank2),
         BlankItem("rbutton", retry, 4),
         MenuItem("lbutton", dontSave, CaptionContext(4)),
-        lbl_804987E0,
+        sMenuEnd,
     };
     MenuDesc desc = {NULL, NULL, PollMemCardInserted, 0, 0};
     desc.layout = GetMemoryLayoutFile();
@@ -359,7 +358,7 @@ int ShowSaveToCardPrompt(void) {
         MenuItem(CaptionContext(4), "line5", blank2),
         BlankItem("rbutton", yes, 4),
         MenuItem("lbutton", dontSave, CaptionContext(4)),
-        lbl_804987E0,
+        sMenuEnd,
     };
     MenuDesc desc = {NULL, NULL, NULL, 0, 0};
     desc.layout = GetMemoryLayoutFile();
@@ -387,7 +386,7 @@ int ShowOverwriteSaveDialog(void) {
         MenuItem(CaptionContext(4), "line5", blank2),
         BlankItem("rbutton", saveText, 4),
         MenuItem("lbutton", dontSave, CaptionContext(4)),
-        lbl_804987E0,
+        sMenuEnd,
     };
     MenuDesc desc = {NULL, NULL, NULL, 0, 0};
     desc.layout = GetMemoryLayoutFile();

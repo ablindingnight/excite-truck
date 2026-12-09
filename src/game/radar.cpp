@@ -3,7 +3,10 @@
 // distance. Names are guesses apart from the art names.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/red.h"
 #include "game/menu.h"
+#include "game/halfblack.h"
+#include "game/red2.h"
 #include "game/carbody.h"
 #include "game/textelem.h"
 #include "game/ilayout.h"
@@ -36,10 +39,6 @@ extern "C" PlainValMatrix* GetViewCamera(int);
 
 // Frame: common.h's PlainValMatrix.
 
-extern const u32 lbl_8055E120 = ARGB(0xFF, 0xFF, 0, 0);
-static MenuItem lbl_8042F7A8;
-u32 lbl_8055E124 = ARGB(0x7F, 0, 0, 0);
-extern const u32 lbl_8055E128 = ARGB(0xFF, 0xFF, 0, 0);
 
 
 

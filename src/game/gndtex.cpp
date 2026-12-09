@@ -117,9 +117,6 @@ static inline GXColor Rgba(u8 r, u8 g, u8 b, u8 a) {
 }
 
 
-static const u16 lbl_8055FE98 = BlendPair(GX_BL_ONE, GX_BL_ZERO);
-static const u16 lbl_8055FE9A = BlendPair(GX_BL_SRCALPHA, GX_BL_INVSRCALPHA);
-static const u16 lbl_8055FE9C = BlendPair(GX_BL_SRCALPHA, GX_BL_ONE);
 u8 gGroundTevDirty;   // tev setup dirty
 s32 gLastGroundTevAlpha;  // last tev alpha
 s32 gBoundGroundLayers;  // bound layers

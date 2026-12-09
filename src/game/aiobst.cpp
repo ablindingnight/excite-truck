@@ -5,6 +5,7 @@
 // guesses apart from the strings.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/red.h"
 #include "game/units.h"
 #include "game/solgroup.h"
 #include "game/idealline.h"
@@ -125,7 +126,6 @@ struct Obst {
     f32 rad;   // offset 0xC
 };
 
-u32 lbl_8055E298 = ARGB(0xFF, 0xFF, 0, 0);
 DynArray<Obst>* gAiObstacles;   // all obstacles, by segment
 DynArray<Obst*>* gAiObstacleIndex;  // per segment: the first obstacle at or after it
 

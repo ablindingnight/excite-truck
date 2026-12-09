@@ -4,10 +4,11 @@
 // offsets; the large screen routines are still stubs. Names are guesses apart from the strings.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/menu.h"
+#include "game/halfblack.h"
 #include "game/gart.h"
 #include "game/sound.h"
 #include "game/gamedb.h"
-#include "game/menu.h"
 #include "game/menustate.h"
 #include <string.h>
 #include "game/mathutil.h"
@@ -356,8 +357,6 @@ public:
 extern "C" int ResetPathFlags(int*);
 extern "C" const char* GetLocalizedString(const char* key);
 extern "C" int SafeSprintf(char* buf, int n, const char* fmt, ...);
-MenuItem lbl_80498F00;
-u32 lbl_8055F3E0 = ARGB(0x7F, 0, 0, 0);
 ChalPath* gChallengePath;  // the challenge path
 u8 gChallengeUnlockPending;
 bool gChallengeScreenShown;
@@ -583,7 +582,7 @@ struct PathScreenBuf {
             MenuItem("message", GetLocalizedString(buf)),
             MenuItem(13, -2),
             MenuItem(Fade),
-            lbl_80498F00,
+            sMenuEnd,
         };
         MenuDesc desc = {"newmode1.lyt", items, ResetPathFlags, 0, 0};
         UIDoMappedDialog(&desc, -999, -999, 1);
@@ -619,7 +618,7 @@ struct PathScreenBuf {
             MenuItem(0xD, -2, Accept),
             MenuItem(0x121, 0, ShowRecords),
             MenuItem(0x1B, -1, Back),
-            lbl_80498F00,
+            sMenuEnd,
         };
         MenuDesc desc = {"challengemode.lyt", items, 0, 0, 0};
         for (;;) {

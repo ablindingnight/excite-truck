@@ -3,7 +3,9 @@
 // loads/unloads the track, car and overlay resources. Names are guesses.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/red.h"
 #include "game/menu.h"
+#include "game/halfblack.h"
 #include "game/davmap.h"
 #include "game/racesetup.h"
 #include "game/gamedb.h"
@@ -35,9 +37,6 @@ int IsPlayerDriver(long id, int player);
 void LoadTimerBegin(const char* name, int a, int b, f32 total);
 void LoadTimerProgress(void);
 
-extern const u32 lbl_8055D3A8 = ARGB(0xFF, 0xFF, 0, 0);
-static MenuItem lbl_8034F4C8;
-extern const u32 lbl_8055D3AC = ARGB(0x7F, 0, 0, 0);
 
 static char gTrackFileName[64];  // track
 char gRaceTrackResource[64];         // track resource

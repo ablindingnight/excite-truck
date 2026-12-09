@@ -6,6 +6,7 @@
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
+#include "game/halfblack.h"
 #include <stdarg.h>
 #include "game/menuwidget.h"
 #include "game/menuwidget_inl.h"
@@ -258,7 +259,6 @@ public:
     u8 armed;  // offset 0x20
 };
 
-static MenuItem lbl_804986F8;
 static OptValues sCur;    // lbl_8049870C
 static OptValues sSaved;  // lbl_80498730
 #pragma explicit_zero_data on
@@ -267,7 +267,6 @@ char lbl_8055BABC[4] = "";
 char lbl_8055BAC0[8] = "";
 #pragma explicit_zero_data reset
 s32 gOptionsMenuIndex = -1;
-u32 lbl_8055F108 = ARGB(0x7F, 0, 0, 0);
 EraseButton* gEraseButton;
 
 // The music/sound/icon caption widgets share this base.
@@ -499,7 +498,7 @@ void RunOptionsScreen(void) {
             MenuItem("units", 0, 0, 12, 0),
             MenuItem("stats", 0, 0, 13, 0),
             MenuItem(UiAnimeTick),
-            lbl_804986F8,
+            sMenuEnd,
         };
         MenuDesc desc = {"options.lyt", 0, 0, 0, 0};
         desc.items = items;
@@ -639,7 +638,7 @@ extern "C" void ShowOptionsMenu(void) {
                             MenuItem("decide", 0, 0, -2, 0),
                             MenuItem(0x1B, -1, ConfirmTrackMusicChange),
                             MenuItem(0x121, 0x10, SoundCaption::Dolby),
-                            lbl_804986F8,
+                            sMenuEnd,
                         };
                         MenuDesc desc = gOptionsMenuDesc;
                         desc.items = items;

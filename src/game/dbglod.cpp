@@ -2,7 +2,9 @@
 // and wheel, the wireframe and cache flags, with key handlers for them. Names are guesses.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/red.h"
 #include "game/blendpair.h"
+#include "game/halfblack.h"
 
 extern "C" {
 int sprintf(char* buf, const char* fmt, ...);
@@ -39,11 +41,6 @@ const char* gLodCarName = "";
 const char* gLodWheelName = "";
 bool lbl_8055AEDC = true;
 
-extern const u32 lbl_8055EA78 = ARGB(0xFF, 0xFF, 0, 0);
-static const u16 lbl_8055EA7C = BlendPair(GX_BL_ONE, GX_BL_ZERO);
-static const u16 lbl_8055EA7E = BlendPair(GX_BL_SRCALPHA, GX_BL_INVSRCALPHA);
-static const u16 lbl_8055EA80 = BlendPair(GX_BL_SRCALPHA, GX_BL_ONE);
-u32 lbl_8055EA84 = ARGB(0x7F, 0, 0, 0);
 const char* gLodDebugText;
 bool lbl_8055EA8C;
 bool lbl_8055EA8D;

@@ -3,6 +3,7 @@
 // the endian swap/relocation on load and a back-face-culled wireframe debug draw. Names are guesses.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/red.h"
 #include <revolution/MTX/vec.h>
 #include "game/plainvec.h"
 #include "game/byteswap.h"
@@ -66,7 +67,6 @@ static inline void MulVec(PVec3* out, const PVec3* in, const PFrame* m) {
 }
 
 
-u32 lbl_8055E8B0 = ARGB(0xFF, 0xFF, 0, 0);
 
 extern "C" {
 

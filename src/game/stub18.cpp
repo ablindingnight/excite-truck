@@ -3,14 +3,10 @@
 #include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/blendpair.h"
+#include "game/halfblack.h"
 
 #include "game/unkstatics16.h"
 
-static MenuItem lbl_804A16D0;
-static const u16 lbl_8055F5D8 = BlendPair(GX_BL_ONE, GX_BL_ZERO);
-static const u16 lbl_8055F5DA = BlendPair(GX_BL_SRCALPHA, GX_BL_INVSRCALPHA);
-static const u16 lbl_8055F5DC = BlendPair(GX_BL_SRCALPHA, GX_BL_ONE);
-const u32 lbl_8055F5E0 = ARGB(0x7F, 0, 0, 0);
 
 extern "C" {
 

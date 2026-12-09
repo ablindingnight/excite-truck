@@ -4,6 +4,7 @@
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
+#include "game/halfblack.h"
 #include "game/gamedb.h"
 
 extern "C" int strcasecmp(const char* a, const char* b);
@@ -79,8 +80,6 @@ static const int gTrackRecordsWidths[2] = {32, 32};
 static const int gEventRecordsWidths[2] = {32, 20};
 static const int gStatsTableWidths[2] = {20, 20};
 
-static MenuItem lbl_80498E38;
-u32 lbl_8055F350 = ARGB(0x7F, 0, 0, 0);
 
 extern "C" void ShowStatsMenu(void) {
     if (IsCareerModeActive()) {
@@ -97,7 +96,7 @@ extern "C" void ShowStatsMenu(void) {
         MenuItem("#profile_name", IdentGetSlotName(IdentGetCurrentSlot())),
         MenuItem(27, -1),
         MenuItem(UiAnimeTick),
-        lbl_80498E38,
+        sMenuEnd,
     };
     MenuDesc desc = {"mstats.lyt", items, NULL, 0, 0};
     while (UIDoMappedDialog(&desc, -999, -999, 1) != -1) {

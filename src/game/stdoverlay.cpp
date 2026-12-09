@@ -5,6 +5,7 @@
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
+#include "game/halfblack.h"
 #include "game/sound.h"
 #include "game/ilayout.h"
 #include "game/textelem.h"
@@ -144,8 +145,6 @@ public:
 
 }  // namespace
 
-static MenuItem lbl_80358668;
-u32 lbl_8055D5F0 = ARGB(0x7F, 0, 0, 0);
 
 ILayout* gOverlayBetaLayout;
 ILayout* gOverlayBetaLayout2Player;

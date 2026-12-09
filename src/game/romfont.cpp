@@ -60,9 +60,6 @@ void gxPoint(int x, int y, u32 color);
 void StartGxBlink(int x, int y, int w, int h);
 }
 
-static const u16 lbl_8055FE70 = BlendPair(GX_BL_ONE, GX_BL_ZERO);
-static const u16 lbl_8055FE72 = BlendPair(GX_BL_SRCALPHA, GX_BL_INVSRCALPHA);
-static const u16 lbl_8055FE74 = BlendPair(GX_BL_SRCALPHA, GX_BL_ONE);
 void* gRomFontData;  // font data
 void* gRomFontSheet;  // font sheet
 void* gRomFontTexture;  // font texture

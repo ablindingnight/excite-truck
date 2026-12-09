@@ -2,6 +2,8 @@
 // walks a ray from the camera until it lands on the ground. Names are guesses apart from the message.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/red.h"
+#include "game/halfblack.h"
 #include "game/units.h"
 #include "game/mathutil.h"
 #include <revolution/MTX/vec.h>
@@ -21,8 +23,6 @@ extern f32 gProjectionScale;  // projection scale
 // PickCam: common.h's PlainValMatrix.
 
 
-extern const u32 lbl_8055ED28 = ARGB(0xFF, 0xFF, 0, 0);
-u32 lbl_8055ED2C = ARGB(0x7F, 0, 0, 0);
 
 extern "C" {
 

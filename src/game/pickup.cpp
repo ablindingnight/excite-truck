@@ -6,6 +6,7 @@
 #include "game/camframe34.h"
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/red.h"
 #include "game/sqrtf.h"
 #include "game/shapes.h"
 #include "game/v2.h"
@@ -248,7 +249,6 @@ public:
 
 }  // namespace
 
-u32 lbl_8055E350 = ARGB(0xFF, 0xFF, 0, 0);
 PickupObjMan* gPickupObjManager;
 
 CamFrame34 gPickupSpinFrames[16];

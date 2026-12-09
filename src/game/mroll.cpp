@@ -4,12 +4,13 @@
 // stubs. Names are guesses apart from the strings.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/menu.h"
+#include "game/halfblack.h"
 #include "game/gart.h"
 #include "game/gamedb.h"
 
 // Stat level thresholds (defined first: its .rodata precedes the unit's initialiser templates).
 extern "C" const s32 kStatLevelThresholds[3] = {0, 4, 7};  // stat level thresholds
-#include "game/menu.h"
 #include "game/menuwidget.h"
 #include "game/menuwidget_inl.h"
 #include "game/menustate.h"
@@ -55,9 +56,7 @@ struct JoinSlot {
 extern JoinSlot gJoinSlots[2];
 extern s32 gColorPickCount;
 
-MenuItem lbl_80498810;
 JoinSlot gJoinSlots[2];
-u32 lbl_8055F1F0 = ARGB(0x7F, 0, 0, 0);
 s32 gColorPickCount;
 s32 gJoinLeaveFrames;
 u8 gRollCallDone;
@@ -669,7 +668,7 @@ int MenuDoRollCall(u8 flag) {
         RollItem(5, &pp.p2.stats.bars[3], 0, 0, "#stat_custom_4_p2"),
         RollItem(text2[4], NoCaption(), "#stat_text_5_p2"),
         RollItem(2, sv2 + 2 * 4, 0, 0, "#stat_art_5_p2"),
-        RollItem(lbl_80498810),
+        RollItem(sMenuEnd),
     };
     const char* layout = gWidescreenDisplay ? "rollcall2_w.lyt" : "rollcall2.lyt";
     MenuDesc desc = {layout, (MenuItem*)items, PollRollCallDone, 0, 0};

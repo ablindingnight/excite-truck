@@ -4,6 +4,7 @@
 // from the strings.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/red.h"
 #include "game/rvec.h"
 #include <revolution/MTX/vec.h>
 #include "game/mathutil.h"
@@ -128,7 +129,6 @@ struct FlockList {
     Flock* buf[10]; // offset 0xC
 };
 
-u32 lbl_8055F8D0 = ARGB(0xFF, 0xFF, 0, 0);
 FlockList gBirdFlocks;
 f32 gBirdFrameTime;  // frame time
 f32 gBirdLastTime;  // last time

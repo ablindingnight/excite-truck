@@ -5,6 +5,7 @@
 // scores rings by size and difficulty. Names are guesses apart from the strings.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/red.h"
 #include "game/menu.h"
 #include "game/mathutil.h"
 #include "game/units.h"
@@ -562,8 +563,6 @@ struct Race {
     s32 nCars;  // offset 0x3E0
 };
 
-u32 lbl_8055E370 = ARGB(0xFF, 0xFF, 0, 0);
-static MenuItem lbl_80430358;
 extern RingChalMaster* gRingChalMaster;
 
 void RingResults::Update(int score, int rings, int bonus) {

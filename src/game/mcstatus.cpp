@@ -5,13 +5,12 @@
 // strings share the file's pool.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/menu.h"
+#include "game/halfblack.h"
 #include "game/gart.h"
 #include "game/mathutil.h"
-#include "game/menu.h"
 #include "game/menustate.h"
 
-MenuItem lbl_80498890;  // menu end tag
-u32 lbl_8055F240 = ARGB(0x7F, 0, 0, 0);
 
 extern "C" {
 size_t strlen(const char* s);
@@ -544,7 +543,7 @@ inline void MemCardDialogMgr::ShowMsg(const McMsg* m) {
         MenuItem("#title", m->title, CaptionContext(strlen(m->title))),
         MenuItem("#msg", m->text, CaptionContext(strlen(m->text))),
         MenuItem("progress", 5, &bar, 0, 0),
-        lbl_80498890,
+        sMenuEnd,
     };
     retries = 0;
     MenuDesc desc = {"mc_status.lyt", 0, (int (*)(int*))CheckMemCardRetries, 0, 0};
@@ -587,7 +586,7 @@ inline int MemCardDialogMgr::Setup(const McDialogCfg* cfg) {
         MenuItem("#option_3", choices[2].title),
         MenuItem("#option_4", 0, 0, (int)choices[3].text, 0),
         MenuItem("#option_4", choices[3].title),
-        lbl_80498890,
+        sMenuEnd,
     };
     MenuDesc desc = {0, 0, (int (*)(int*))RunMemCardMenuCheck, 0, 0};
     desc.layout = cfg->layout ? cfg->layout : "mc_dialog.lyt";

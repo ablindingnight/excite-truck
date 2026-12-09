@@ -4,8 +4,10 @@
 // apart from the strings.
 #include "game/common.h"
 #include "game/moduletag.h"
-#include "game/strcopy.h"
+#include "game/red.h"
 #include "game/menu.h"
+#include "game/halfblack.h"
+#include "game/strcopy.h"
 #include "game/buildquery.h"
 #include "game/ilayout.h"
 #include "game/textelem.h"
@@ -196,9 +198,6 @@ extern s32 gScreenHeight;  // screen height
 inline f32 Cooldown::Now(void) { return (f32)GetMilliseconds() / 1000.0f; }
 
 
-u32 lbl_8055F9F8 = ARGB(0xFF, 0xFF, 0, 0);
-MenuItem lbl_804BE7B8;
-u32 lbl_8055F9FC = ARGB(0x7F, 0, 0, 0);
 s32 gTedashSavedFlyCamGate;
 extern "C" const f32 lbl_80564C88;
 Cooldown gLayerListCooldown(lbl_80564C88);  // layer list

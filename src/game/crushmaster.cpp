@@ -10,7 +10,10 @@
 // instead of inlining them, so it is compiled without inlining.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/red.h"
+#include "game/red2.h"
 #include "game/menu.h"
+#include "game/halfblack.h"
 #include "game/units.h"
 #include "game/deity.h"
 #include "game/sound.h"
@@ -481,10 +484,6 @@ public:
 };
 }
 
-extern const u32 lbl_8055E398 = ARGB(0xFF, 0xFF, 0, 0);
-extern const u32 lbl_8055E39C = ARGB(0xFF, 0xFF, 0, 0);
-static MenuItem lbl_80430378;
-extern const u32 lbl_8055E3A0 = ARGB(0x7F, 0, 0, 0);
 static CrushTuning gCrushTuningValues;
 BoundSet* gCrushNoGoBounds;
 s32 gCrushWhiteTexture;

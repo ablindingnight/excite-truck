@@ -2,6 +2,7 @@
 // 512x512 render target to draw it into. Names are guesses.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/red.h"
 #include "game/mathutil.h"
 
 extern "C" {
@@ -25,7 +26,6 @@ void gxForgetTexture(s32 tex);
 
 const f32 lbl_80564EB0 = 2;
 
-const u32 lbl_8055FB68 = ARGB(0xFF, 0xFF, 0, 0);
 s32 gSwlMapTarget;  // render target
 s32 gSwlMapTexture;  // loaded texture
 // Computed at startup: MWCC does not fold a whole-number f32 constant.

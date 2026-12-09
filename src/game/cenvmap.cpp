@@ -5,6 +5,7 @@
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/blendpair.h"
+#include "game/red.h"
 #include <revolution/MTX/vec.h>
 #include "game/mathutil.h"
 
@@ -81,10 +82,6 @@ void LoadEnvironmentMapTexture(void* tex);
 void BlendTextures(void* dst, void* a, void* b, f32 t);
 }
 
-static const u16 lbl_8055ECF0 = BlendPair(GX_BL_ONE, GX_BL_ZERO);
-static const u16 lbl_8055ECF2 = BlendPair(GX_BL_SRCALPHA, GX_BL_INVSRCALPHA);
-static const u16 lbl_8055ECF4 = BlendPair(GX_BL_SRCALPHA, GX_BL_ONE);
-u32 lbl_8055ECF8 = ARGB(0xFF, 0xFF, 0, 0);
 s32 gEnvMapRenderTarget;  // render target
 s32 gCarEnvMapTexture;  // cenvmap.tex / shwenv.tex
 s32 gAmbientMapTexture;  // ambmap.tex
@@ -347,7 +344,7 @@ void DrawEnvMapTreeBatch(s32 tex, ValVec3* pts, u32 stride, int n, f32 w, f32 h)
         gEnvMapObjectTexture = tex;
         EndTexturedDraw();
         BeginTexturedDrawWorld(gEnvMapObjectTexture);
-        SetGxBlendMode(lbl_8055ECF0);
+        SetGxBlendMode(kBlendNone);
     }
     if (BeginStripDraw(n * 8)) {
         const EFrame* m = &gEnvMapFrame;

@@ -270,9 +270,6 @@ struct TexCache {
 }  // namespace
 
 
-static const u16 lbl_8055FCA8 = BlendPair(GX_BL_ONE, GX_BL_ZERO);
-static const u16 lbl_8055FCAA = BlendPair(GX_BL_SRCALPHA, GX_BL_INVSRCALPHA);
-static const u16 lbl_8055FCAC = BlendPair(GX_BL_SRCALPHA, GX_BL_ONE);
 TexListEntry* gTextureList;
 s32 gNullTexture;     // null texture
 s32 gBoundTexture;     // bound texture
@@ -676,7 +673,7 @@ int HasTextureZHint(s32 id) {
         return 0;
     }
     u16* z = &gTextureList[id].res->zhint;
-    return *z != lbl_8055FCA8;
+    return *z != kBlendNone;
 }
 
 int GetTexturePriority(s32 id) {
@@ -728,7 +725,7 @@ void TexCopy(void) { GamePanic("gxCopyTexture not supported"); }
 
 s32 CreateRenderTargetTexture(u16 w, u16 h, int unused, u32 flags) {
     const char* name = "rtarg";
-    int z = lbl_8055FCAA;
+    int z = kBlendAlpha;
     u8 wrap = 3;
     if (flags & 0x20) {
         wrap = 2;

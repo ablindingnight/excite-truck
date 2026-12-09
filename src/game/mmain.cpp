@@ -3,6 +3,7 @@
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
+#include "game/halfblack.h"
 
 extern "C" {
 void DebugPrint(const char* fmt, ...);  // debug print
@@ -32,8 +33,6 @@ void LoadDemoEves(void);
 void LoadArcadeEves(void);
 int OptE3Demo(void);
 
-static MenuItem lbl_80498758;
-u32 lbl_8055F128 = ARGB(0x7F, 0, 0, 0);
 
 extern "C" {
 

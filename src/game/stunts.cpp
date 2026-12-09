@@ -4,6 +4,7 @@
 // apart from the strings.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/halfblack.h"
 #include "game/mathutil.h"
 #include "game/units.h"
 #include "game/sound.h"
@@ -123,7 +124,6 @@ const char* gStuntFinalStatsLabels[15] = {
     "Stunt:FINAL_STATS_CAR_WRECK",  "Stunt:FINAL_STATS_CRASH",         "Stunt:FINAL_STATS_RING",
 };
 
-u32 lbl_8055E288 = ARGB(0x7F, 0, 0, 0);
 f32 gStuntScoreScale[8];  // per-car score scale
 static FixedList<StuntWatcher*, 8> gStuntWatchers;
 

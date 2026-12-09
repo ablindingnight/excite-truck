@@ -5,6 +5,7 @@
 // guesses apart from the strings.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/sunelev.h"
 #include <new>
 #include "game/rvec.h"
 #include "game/cardrawwheel.h"
@@ -148,7 +149,6 @@ static inline void Identity(ValMatrix* m) {
     m->origin.z = 0.0f;
 }
 
-extern const f32 lbl_8055EBE8 = DegToRad(45.0f);
 WheelClass* gWheelClasses;  // class table
 s32 gWheelClassCount;          // classes loaded
 WheelMod* gWheelMods[64];   // by car * 4 + wheel

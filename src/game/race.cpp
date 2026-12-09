@@ -51,7 +51,6 @@ struct Unk_8000822C {
     u32 flags;  // offset 0x10
 };
 
-static MenuItem lbl_8034EF20;
 TrackList gTrackListData;
 
 EventType gEventTypes[] = {

@@ -88,7 +88,6 @@ const char* gDefaultEngineSoundName = "Mus68.val";  // default engine sound file
 f32 gEngineVolume = 0.63f;               // engine volume
 f32 gEngineSoundFade;  // engine fade
 s32 gEngineSoundCount;  // engine sounds
-static MenuItem lbl_804892A8;
 
 class EngineSound {
 public:

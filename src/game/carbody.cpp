@@ -4,6 +4,8 @@
 // Names are guesses apart from the strings.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/halfblack.h"
+#include "game/red.h"
 #include "game/carsound.h"
 #include "game/plainvec.h"
 #include "game/floatval.h"
@@ -238,8 +240,6 @@ static inline int NearZero(f32 x) {
     return FAbs(x) <= __float_epsilon[0];
 }
 
-extern const u32 lbl_8055E4C8 = ARGB(0x7F, 0, 0, 0);
-u32 lbl_8055E4CC = ARGB(0xFF, 0xFF, 0, 0);
 s32 gCarBodyCount;
 s32 lbl_8055E4D4;
 f32 lbl_8055E4D8;

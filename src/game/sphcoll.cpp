@@ -5,6 +5,8 @@
 // strings.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/red.h"
+#include "game/red2.h"
 #include <revolution/MTX/vec.h>
 // NOTE (legitimate source): this unit owns CollShapeIface's table, so it switches the novtable macro off (see game/collshape.h).
 #define COLLSHAPE_IFACE_DECL
@@ -174,8 +176,6 @@ void SetStaticCollEnabled(StaticCollObject* p, u32 v);
 void* operator new(size_t size, const char* tag);
 void operator delete(void* p);
 
-u32 lbl_8055E598 = ARGB(0xFF, 0xFF, 0, 0);
-u32 lbl_8055E59C = ARGB(0xFF, 0xFF, 0, 0);
 u8* gTrackCollisionMesh;  // track collision mesh
 u8 gRingVsBoxWarned;
 u8 gRingVsRagdollWarned;
@@ -2109,7 +2109,7 @@ void SphereShape::GetBounds(RVec3* lo, RVec3* hi) const {
 void SphereShape::DrawDebug(void) {
     f32 r = this->radius;
     r = r > 0.2f ? r : 0.2f;
-    DrawDebugSphere((u8*)&this->f34.x, r, lbl_8055E598);
+    DrawDebugSphere((u8*)&this->f34.x, r, kRed);
 }
 
 void DebugPrint(const char* fmt, ...);
@@ -3200,7 +3200,7 @@ f32 SphereGroup::Radius(void) {
     return this->f178; }
 
 void RagdollShape::DrawDebug(void) {
-    DrawDebugSphere((u8*)&this->frame->pos, this->radius, lbl_8055E598); }
+    DrawDebugSphere((u8*)&this->frame->pos, this->radius, kRed); }
 
 RingVol::RingVol(u32 a, u32 swap) : CollShape(a, swap) {
     if (swap) {
@@ -3273,7 +3273,7 @@ void RingVol::GetBounds(RVec3* lo, RVec3* hi) const {
 }
 
 void RingVol::DrawDebug(void) {
-    DrawDebugSphere((u8*)&this->frame->pos, this->inner + this->ring, lbl_8055E598); }
+    DrawDebugSphere((u8*)&this->frame->pos, this->inner + this->ring, kRed); }
 
 PolyShape::PolyShape(const RMtx* a, const PolyPlane* planes, s32 n, const RVec3* lo, const RVec3* hi, f32 f1, f32 f2) : CollShape(a, (CollVolume*)0, 'POLY', f1, f2) {
     this->fDC = 0;
@@ -3427,7 +3427,7 @@ void PolyShape::Collide(u8* p) {
 // Debug draw: a line from the frame origin along each of the volume's rays (direction * length, frame space).
 void PolyShape::DrawDebug(void) {
     const f32* d = (const f32*)this->planes;
-    u32 color = lbl_8055E598;
+    u32 color = kRed;
     RVec3 o = this->frame->pos;
     RVec3 v;
     RVec3 w;

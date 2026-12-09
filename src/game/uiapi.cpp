@@ -9,11 +9,13 @@
 #include "game/moduletag.h"
 
 #include <types.h>
+#include "game/red.h"
+#include "game/menu.h"
+#include "game/halfblack.h"
 #include "game/stringlist.h"
 #include "game/gart.h"
 #include "game/menustate.h"
 #include "game/uilists.h"
-#include "game/menu.h"
 #include "game/menuwidget_inl.h"
 #include "game/gxcanvas.h"
 // This unit creates gText objects, so it sees gText's last virtual without the pure specifier (see uiwidget.h).
@@ -563,7 +565,6 @@ struct UIWidgetView {
     void* style;        // 0x240
 };
 
-extern "C" MenuItem lbl_80490510;  // this unit's 0x7B end-of-list item
 extern "C" f32 __float_epsilon[];  // FLT_EPSILON
 extern "C" StringList* gGenericList;
 extern "C" StringList* gGenericMenuList;
@@ -683,9 +684,6 @@ public:
     u32 pad[5];
 };
 
-u32 lbl_8055EF00 = ARGB(0xFF, 0xFF, 0, 0);
-MenuItem lbl_80490510;
-u32 lbl_8055EF04 = ARGB(0x7F, 0, 0, 0);
 void* gUIArrowImages[3][4];
 UISoundSlot gUISounds[8];
 LocString sOk("UI:Ok");
@@ -1381,7 +1379,6 @@ extern "C" int UIDoMappedDialog(MenuDesc* desc, int x, int y, int modal) {
 
 extern "C" s32 HasPushedMovie(void);
 extern "C" void DebugPrint(const char *, ...);
-extern "C" MenuItem lbl_80490510;  // this unit's 0x7B end-of-list item
 // Plays a movie inside the playvid layout (skipped while a movie cannot play).
 extern "C" void UIPlayVideo(const char* movie) {
     if (HasPushedMovie() == 0) {
@@ -1389,7 +1386,7 @@ extern "C" void UIPlayVideo(const char* movie) {
         MenuItem items[] = {
             MenuItem("#movie_file", 3, movie, 0, 0),
             MenuItem(13, -2),
-            lbl_80490510,
+            sMenuEnd,
         };
         MenuDesc desc = {"playvid.lyt", items, NULL, 0, 0};
         UIDoMappedDialog(&desc, -999, -999, 1);
@@ -1560,7 +1557,7 @@ extern "C" void ShowOkDialogWithPoll(const char* title, const char* message, int
         MenuItem("buttonok", caption, CaptionContext(4)),
         MenuItem("title", title, CaptionContext(0x20)),
         MenuItem("message", message, 4),
-        lbl_80490510,
+        sMenuEnd,
     };
     MenuDesc desc = {"ok.lyt", items, NULL, 0, 0};
     if (!poll) {
@@ -1601,7 +1598,7 @@ extern "C" int ShowYesNoDialog(const char* title, const char* message, int (*pol
         MenuItem("yes", 0, NULL, -2, 0),
         MenuItem("no", 0, NULL, -3, 0),
         MenuItem(27, -3),
-        lbl_80490510,
+        sMenuEnd,
     };
     MenuDesc desc = {"yesno.lyt", items, poll, 0, 0};
     int yes = UIDoMappedDialog(&desc, -999, -999, 1) == -2;

@@ -3,6 +3,7 @@
 // "white_zr.tex" texture. Names are guesses apart from the strings.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/red.h"
 #include <revolution/MTX/vec.h>
 #include "game/mathutil.h"
 #include "game/tscale.h"
@@ -83,7 +84,6 @@ static inline void AddScaled(DVtx* o, const ValVec3* a, const ValVec3* b, f32 k)
 }
 
 
-u32 lbl_8055EA60 = ARGB(0xFF, 0xFF, 0, 0);
 s32 gDebugSphereModel;
 f32 gDebugSphereRadius;
 s32 gDebugWhiteTexture;

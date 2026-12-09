@@ -3,6 +3,7 @@
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
+#include "game/halfblack.h"
 #include "game/menuwidget.h"
 
 // MenuItem: game/menu.h.
@@ -48,8 +49,6 @@ void SyncOptionBool(int section, const char* name, bool* v);
 void SetOptionBooleanValue(int section, const char* name, bool v);
 }
 
-static MenuItem lbl_804989D0;
-u32 lbl_8055F2B0 = ARGB(0x7F, 0, 0, 0);
 
 extern "C" void ShowUnitsMenu(void) {
     bool kph = false;
@@ -62,7 +61,7 @@ extern "C" void ShowUnitsMenu(void) {
         MenuItem("units", 16, NULL, (MenuArg)&multi, 0),
         MenuItem(UiAnimeTick),
         MenuItem(27, -2),
-        lbl_804989D0,
+        sMenuEnd,
     };
     MenuDesc desc = {"units.lyt", items, NULL, 0, 0};
     UIDoMappedDialog(&desc, -999, -999, 1);

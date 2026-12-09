@@ -3,6 +3,7 @@
 // messages.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/sunelev.h"
 #include "game/raceopts.h"
 #include <revolution/MTX/vec.h>
 #include "game/mathutil.h"
@@ -56,7 +57,6 @@ namespace {
 extern const f32 kFadeLower;
 extern const f32 kFadeRange;
 }
-extern const f32 lbl_8055F7A0 = DegToRad(45.0f);
 int gShadowCasterCount;            // caster count
 StaticShadow* gStaticShadows;  // static shadows
 int gStaticShadowCount;            // static shadow count

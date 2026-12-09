@@ -5,6 +5,9 @@
 // car last. Names are guesses apart from the strings.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/red.h"
+#include "game/sunelev.h"
+#include "game/halfblack.h"
 #include "game/xraysusp.h"
 #include "game/cardrawwheel.h"
 #include "game/modelinfo.h"
@@ -170,9 +173,6 @@ extern u8 lbl_8055E614;
 CarModel* gCarModels[8];
 CarTint gCarLighting;
 
-extern const u32 lbl_8055EBB0 = ARGB(0xFF, 0xFF, 0, 0);
-extern const f32 lbl_8055EBB4 = DegToRad(45.0f);
-extern const u32 lbl_8055EBB8 = ARGB(0x7F, 0, 0, 0);
 extern const f32 WheelTurnAngle;
 extern const f32 gWheelTurnScale = WheelTurnAngle;
 extern const s32 lbl_8055EBC0 = ARGB(0xFF, 0xFF, 0xFF, 0);

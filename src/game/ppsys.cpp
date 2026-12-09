@@ -4,6 +4,7 @@
 // relaxes the constraints and resets the accelerations to gravity. Names are guesses apart from the strings.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/red.h"
 #include "game/units.h"
 #include <revolution/MTX/vec.h>
 #include "game/rvec.h"
@@ -112,7 +113,6 @@ public:
     ~PSysObj(void) {}
 };
 
-u32 lbl_8055E7C8 = ARGB(0xFF, 0xFF, 0, 0);
 
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
@@ -638,7 +638,7 @@ void DrawPSysSticks(PSys* s, const RMtx* m) {
     int n = s->nStick;
     int i = 0;
     if (n > 0) {
-        col = lbl_8055E7C8;
+        col = kRed;
         for (; i < n; i++) {
             PStick* st = &s->sticks[i];
             int ia = st->a;

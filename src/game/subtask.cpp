@@ -2,7 +2,10 @@
 // whose virtual methods all do nothing. Names are guesses apart from the allocation tag.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/red.h"
 #include "game/menu.h"
+#include "game/halfblack.h"
+#include "game/red2.h"
 
 void* operator new(size_t size, const char* tag);
 
@@ -20,10 +23,6 @@ public:
 };
 
 
-extern const u32 lbl_8055E198 = ARGB(0xFF, 0xFF, 0, 0);
-static MenuItem lbl_8042FB10;
-u32 lbl_8055E19C = ARGB(0x7F, 0, 0, 0);
-extern const u32 lbl_8055E1A0 = ARGB(0xFF, 0xFF, 0, 0);
 
 extern "C" {
 

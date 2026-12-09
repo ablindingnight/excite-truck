@@ -2,8 +2,9 @@
 // the music and the screen over its duration. Names are guesses apart from the layout name.
 #include "game/common.h"
 #include "game/moduletag.h"
-#include "game/gamedb.h"
 #include "game/menu.h"
+#include "game/halfblack.h"
+#include "game/gamedb.h"
 
 
 void LoadingBegin(EventInfo* info, long difficulty);
@@ -59,14 +60,12 @@ public:
 // MenuDesc: game/menu.h.
 extern "C" int UIDoMappedDialog(MenuDesc* desc, int x, int y, int a);
 
-static MenuItem lbl_80498860;
-u32 lbl_8055F220 = ARGB(0x7F, 0, 0, 0);
 
 extern "C" void ShowKioskLoadScreen(int track, int eve, int difficulty) {
     LoadScreenState state(FindTrackEvent(track, eve), difficulty);
     MenuItem items[] = {
         MenuItem(NULL, 5, &state, 0, 0),
-        lbl_80498860,
+        sMenuEnd,
     };
     MenuDesc desc = {"loadksk_gc.lyt", items, NULL, 0, 0};
     UIDoMappedDialog(&desc, -999, -999, 1);

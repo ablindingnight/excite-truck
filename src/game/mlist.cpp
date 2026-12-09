@@ -4,6 +4,7 @@
 // bytes; Flush draws one texture-priority band. Names are guesses apart from the strings.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/red.h"
 #include <revolution/MTX/vec.h>
 #include "game/byteswap.h"
 
@@ -171,7 +172,6 @@ f32 gMListCullDistances[100];     // on-screen size per visibility slot
 PlainValMatrix gMListCamera;         // camera of the last calc
 u8 lbl_804C5640[0x10];
 
-u32 lbl_8055FCD0 = ARGB(0xFF, 0xFF, 0, 0);
 f32 gMListTanHalfFov = tan(DegToRad(37.5f));  // tan(fov / 2)
 MList* gDrawnMList;   // list being drawn
 u8 gLastCullResult;

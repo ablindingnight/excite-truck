@@ -4,11 +4,12 @@
 // apart from the strings.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/menu.h"
+#include "game/halfblack.h"
 #include "game/gart.h"
 #include "game/caricontable.h"
 #include "game/gamedb.h"
 #include "game/highscore.h"
-#include "game/menu.h"
 #include "game/menustate.h"
 #include "game/buildquery.h"
 
@@ -22,8 +23,6 @@ void operator delete(void* p);
 
 s32 gRecordsMenuIndex = -1;
 
-MenuItem lbl_80498EB8;
-u32 lbl_8055F3B0 = ARGB(0x7F, 0, 0, 0);
 
 extern "C" {
 
@@ -44,7 +43,7 @@ void HandleRecordsMenu(void) {
         MenuItem("tricks", 0, 0, 1, 0),
         MenuItem("times", 0, 0, 2, 0),
         MenuItem(27, -1),
-        lbl_80498EB8,
+        sMenuEnd,
     };
     MenuDesc desc = {"records.lyt", 0, 0, 0, 0};
     desc.items = items;
@@ -254,7 +253,7 @@ void ShowEventRecordsMenu(int event, int difficulty) {
         MenuItem("#time_5", rows[4].time, NoCaption()),
         MenuItem("car_icon_5", 5, &icons[4], 0, 0),
         MenuItem(27, -2),
-        lbl_80498EB8,
+        sMenuEnd,
     };
     MenuDesc desc = {"ep_records.lyt", items, NULL, 0, 0};
     s32 music = GetActiveWidgetWindow();

@@ -3,6 +3,8 @@
 // apart from the messages and allocation tags.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/red.h"
+#include "game/red2.h"
 
 extern "C" void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 
@@ -26,8 +28,6 @@ static inline int CellIndex(f32 v) {
 
 s32 gPhobNodePoolSize = 512;  // node count
 
-u32 lbl_8055E700 = ARGB(0xFF, 0xFF, 0, 0);
-u32 lbl_8055E704 = ARGB(0xFF, 0xFF, 0, 0);
 PhobNode* gPhobNodePool;  // node pool
 PhobCell* gPhobGrid;  // grid
 PhobNode* gFreePhobNodes;  // free nodes

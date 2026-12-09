@@ -5,6 +5,7 @@
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
+#include "game/halfblack.h"
 #include "game/racesetup.h"
 #include "game/carreg.h"
 
@@ -31,8 +32,6 @@ struct RivalRace {
     u8 pad404[0x450 - 0x404];
 };
 
-static MenuItem lbl_804A21E8;
-u32 lbl_8055F630 = ARGB(0x7F, 0, 0, 0);
 u8 lbl_804A2200[0x580];
 RegTable lbl_804A278C;
 RegTable lbl_804A27CC;

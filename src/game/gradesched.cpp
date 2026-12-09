@@ -2,6 +2,7 @@
 // event's own grade table, else grades.val, else built-in defaults. Names are guesses apart from the strings.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/red.h"
 #include "game/raceopts.h"
 #include "game/gamedb.h"
 
@@ -25,7 +26,6 @@ struct Schedule {
 
 const Schedule gDefaultGradeScores = {{8000000, 5000000, 2000000, 1000000, 500000}};
 
-u32 lbl_8055E2B8 = ARGB(0xFF, 0xFF, 0, 0);
 Grades* gGradeSchedule;
 Schedule gGradeScores;
 

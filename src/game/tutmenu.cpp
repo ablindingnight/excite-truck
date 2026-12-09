@@ -33,7 +33,6 @@ void UISetMenuIndex(int index);
 int UIGetMenuIndex(void);
 }
 
-static MenuItem lbl_80498E68;
 int gNextLessonSet;  // set holding the next lesson
 TutorialChoice gTutorialChoice;
 
@@ -95,7 +94,7 @@ void HandleTutorialMenu(void) {
         MenuItem("set4", 0, NULL, 3, 0),
         MenuItem(27, -1),
         MenuItem(UiAnimeTick),
-        lbl_80498E68,
+        sMenuEnd,
     };
     MenuDesc desc = {"tutorial.lyt", items, SaveTutorialMenuIndex, 0, 0};
     int result;

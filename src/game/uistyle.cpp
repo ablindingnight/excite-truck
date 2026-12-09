@@ -3,6 +3,7 @@
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
+#include "game/halfblack.h"
 #include "game/gart.h"
 #include "game/uistyle.h"
 #include "game/gtext.h"
@@ -82,8 +83,6 @@ void DrawStyledLabel(int,f32,f32,f32,f32,f32,f32,const char*,u32,u8);
 void CalculateScreenPosition(f32*,f32*,int,int);
 
 
-extern MenuItem lbl_80490950;
-extern u32 lbl_8055EFC8;
 
 
 
@@ -812,10 +811,8 @@ void ParseUIStyleColors(u32* out,ValueNode* node) {
 extern "C" {
 
 extern UIStyleNameFields gUIStyleNames[27];
-MenuItem lbl_80490950;
 UIStyleRecordFields gUIStyles[256];
 UIStyleRecordFields gDefaultUIStyle;
-u32 lbl_8055EFC8 = ARGB(0x7F, 0, 0, 0);
 
 
 

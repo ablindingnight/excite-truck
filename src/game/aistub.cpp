@@ -2,11 +2,10 @@
 // Names are guesses.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/red.h"
 #include "game/menu.h"
+#include "game/halfblack.h"
 
-extern const u32 lbl_8055E148 = ARGB(0xFF, 0xFF, 0, 0);
-static MenuItem lbl_8042F840;
-extern const u32 lbl_8055E14C = ARGB(0x7F, 0, 0, 0);
 
 extern "C" {
 

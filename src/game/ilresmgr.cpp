@@ -3,6 +3,7 @@
 // "legal_transition_regions", every min_change_t..max_change_t seconds. Names are guesses apart from the strings.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/red.h"
 #include "game/deity.h"
 #include "game/centerline.h"
 #include "game/pathset.h"
@@ -15,7 +16,6 @@
 
 #define ARRAY_COUNT(a) (sizeof(a) / sizeof((a)[0]))
 
-u32 lbl_8055E278 = ARGB(0xFF, 0xFF, 0, 0);
 
 struct IdealLineRes;
 struct Region;

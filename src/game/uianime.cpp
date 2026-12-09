@@ -31,7 +31,7 @@ void DebugPrint(const char* fmt, ...);
 void GamePanic(const char* fmt, ...);
 }
 
-extern char gUiAnimFileName[100];  // anim file for the next push (defined after lbl_80498650)
+extern char gUiAnimFileName[100];  // anim file for the next push (defined after sMenuEnd)
 
 // Its empty ctor makes UiAnimKey's implicit ctor non-trivial: the array new passes a real (weak) ctor, `def` inlines it.
 struct KeyBase {
@@ -240,7 +240,6 @@ inline UiSpecialList::UiSpecialList(ValueTable* t) {
 }
 
 
-MenuItem lbl_80498650;
 char gUiAnimFileName[100];  // anim file for the next push
 UiAnimList* gPendingPresentAnims;     // pending present anims
 UiAnimList* gPendingUnpresentAnims;     // pending unpresent anims

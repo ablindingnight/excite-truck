@@ -64,7 +64,6 @@ static inline int NearEq(f32 a, f32 b) {
     return 0;
 }
 
-MenuItem lbl_80497DF8;
 
 StringList::StringList(int n, int l) {
     count = n;

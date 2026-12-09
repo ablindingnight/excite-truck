@@ -4,6 +4,9 @@
 // the event's "wall_file". Names are guesses apart from the strings.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/red.h"
+#include "game/sunelev.h"
+#include "game/halfblack.h"
 // The track walls are built through the inline shape constructors, so this unit emits the root shape table (weak,
 // 0xC), as tree.cpp and mutphob.cpp do: the linker keeps its 12 zero bytes at the end of this unit's .data.
 #define COLLSHAPE_BASE_DECL
@@ -296,9 +299,6 @@ extern const Float4 kSplitAspectScale = {{1.0f, 1.0f, 2.0f, 2.0f}};  // aspect s
 
 static inline CarModel* GetPlayer(u32 i) { return i < 8 ? gCarModels[i] : 0; }
 
-u32 lbl_8055EAF8 = ARGB(0xFF, 0xFF, 0, 0);
-f32 lbl_8055EAFC = DegToRad(45.0f);
-u32 lbl_8055EB00 = ARGB(0x7F, 0, 0, 0);
 WorldState* gWorld;  // the world being run
 u8 lbl_8055EB08;
 s32 lbl_8055EB0C;

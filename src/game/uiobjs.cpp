@@ -4,6 +4,7 @@
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
+#include "game/halfblack.h"
 #include "game/gart.h"
 #include "game/sound.h"
 #include "game/arrayref.h"
@@ -121,8 +122,6 @@ public:
     FixedArr<UISound, 32> sounds;  // offset 0xD9C
 };
 
-static MenuItem lbl_80498E80;
-u32 lbl_8055F380 = ARGB(0x7F, 0, 0, 0);
 
 extern "C" UIObjectsImpl* CreateUIObjects(void) { return new ("UIObjects_impl") UIObjectsImpl; }
 

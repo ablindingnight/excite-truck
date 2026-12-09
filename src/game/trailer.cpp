@@ -5,6 +5,7 @@
 // the strings.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/red.h"
 #include "game/raceopts.h"
 #include <revolution/MTX/vec.h>
 #include "game/rvec.h"
@@ -71,7 +72,6 @@ public:
     u8 low;            // offset 0x275D: alternative (low) hitch
 };
 
-u32 lbl_8055E770 = ARGB(0xFF, 0xFF, 0, 0);
 s32 gTrailerCount;          // trailers
 Trailer* gTrailers[8];  // by slot
 

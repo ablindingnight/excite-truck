@@ -4,6 +4,8 @@
 // lightning flash overlay. Names are guesses apart from the strings.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/red.h"
+#include "game/sunelev.h"
 #include "game/worldstate.h"
 #include "game/byteswap.h"
 #include "game/mathutil.h"
@@ -201,8 +203,6 @@ const GrafFactory gTrackModifierFactories[25] = {
 s32 gSkyModel = -1;  // psky.mod
 s32 gLightningModel = -1;  // litening.mod
 
-u32 lbl_8055EB90 = ARGB(0xFF, 0xFF, 0, 0);
-extern const f32 lbl_8055EB94 = DegToRad(45.0f);
 f32 lbl_8055EB98[2];   // display list fog/lod parameters
 GrafRes* gGrafResource;
 f32 gParallaxScale;      // parallax scale

@@ -2,6 +2,7 @@
 // here uses any more. Names are guesses.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/red.h"
 #include "game/gamemode.h"
 #include "game/v2.h"
 #include "game/arrayref.h"
@@ -11,7 +12,6 @@ double sqrt(double x);
 void MemFreeType1(void* p);  // MemFree
 }
 
-u32 lbl_8055E2C8 = ARGB(0xFF, 0xFF, 0, 0);
 struct PtrList : ArrayRef<void*> {
     PtrList(void) : ArrayRef<void*>(storage, 20) {}
     void* storage[20];

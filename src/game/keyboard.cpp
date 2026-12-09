@@ -4,6 +4,8 @@
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
+#include "game/halfblack.h"
+#include "game/red.h"
 #include "game/mathutil.h"
 #include "game/menustate.h"
 #include <string.h>
@@ -48,9 +50,6 @@ int gKeyboardMovedColumn = -1;  // the column it was moved to
 #include "game/strcat.h"
 
 
-static MenuItem lbl_80498848;
-extern const u32 lbl_8055F210 = ARGB(0x7F, 0, 0, 0);
-extern const u32 lbl_8055F214 = ARGB(0xFF, 0xFF, 0, 0);
 
 
 

@@ -4,6 +4,7 @@
 // the large routines and the initialiser are still stubs. Names are guesses apart from the strings.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/red.h"
 #include "game/carbody.h"
 #include "game/rvec.h"
 #include <revolution/MTX/vec.h>
@@ -961,7 +962,6 @@ struct CamMount {
     u8 on;       // offset 0x1C
 };
 
-u32 lbl_8055F478 = ARGB(0xFF, 0xFF, 0, 0);
 f32 gCameraFov = DegToRad(82.5f);  // default field of view
 u8 lbl_8055F480;
 f32 gCameraFarPlane;

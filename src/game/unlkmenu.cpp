@@ -3,9 +3,10 @@
 // guesses apart from the layout and element names and the messages.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/menu.h"
+#include "game/halfblack.h"
 #include "game/menustate.h"
 #include "game/gamedb.h"
-#include "game/menu.h"
 
 
 // MenuItem: game/menu.h.
@@ -122,8 +123,6 @@ public:
 
 }  // namespace
 
-static MenuItem lbl_80498878;
-u32 lbl_8055F230 = ARGB(0x7F, 0, 0, 0);
 
 extern "C" int UnlockMenuForward(int) {
     SetUiAnimeForward();
@@ -145,7 +144,7 @@ extern "C" void ShowUnlockMenu(void) {
         MenuItem("unlockable_list", 5, &list, 0, 0),
         MenuItem(27, -1, UnlockMenuForward),
         MenuItem(UiAnimeTick),
-        lbl_80498878,
+        sMenuEnd,
     };
     MenuDesc desc = {"unlock.lyt", items, NULL, 0, 0};
     UIDoMappedDialog(&desc, -999, -999, 1);

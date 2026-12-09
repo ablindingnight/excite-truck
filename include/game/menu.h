@@ -145,4 +145,6 @@ struct MenuDesc {
 
 extern "C" int UIDoMappedDialog(MenuDesc* desc, int x, int y, int modal);
 
+static MenuItem sMenuEnd;  // the end row
+
 #endif

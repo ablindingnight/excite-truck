@@ -5,6 +5,7 @@
 // strings.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/halfblack.h"
 #include "game/sound.h"
 #include "game/ilayout.h"
 #include "game/textelem.h"
@@ -87,7 +88,6 @@ void DismissPopup(void);
 
 int IdentGetCurrentSlot(void);
 
-u32 lbl_8055E9D8 = ARGB(0x7F, 0, 0, 0);
 PopupDef gPopupDefs[9];
 FixedArr<PopupDef, 8> gQueuedPopups;  // queued popups
 u32 gPopupsSeen;          // seen bits

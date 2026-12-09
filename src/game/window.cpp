@@ -6,6 +6,7 @@
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
+#include "game/halfblack.h"
 
 extern "C" {
 char* strstr(const char* s, const char* t);
@@ -106,8 +107,6 @@ void FadeInWidget(Widget* w, f32 t);
 void PlayUISound(int sound);
 }
 
-static MenuItem lbl_80490908;
-u32 lbl_8055EFA8 = ARGB(0x7F, 0, 0, 0);
 u8 gKeySoundSuppressed;  // keys muted
 
 static inline BOOL Visible(const Widget* w) {

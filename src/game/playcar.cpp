@@ -5,6 +5,8 @@
 // strings.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/red.h"
+#include "game/red2.h"
 #include "game/buildquery.h"
 #include "game/proxer.h"
 #include "game/raceopts.h"
@@ -100,8 +102,6 @@ extern s32 gPhysicsFrame;
 HybridDriver* gHybridDrivers[4];
 u8* gReplayPacketBuffers[4];
 
-u32 lbl_8055E510 = ARGB(0xFF, 0xFF, 0, 0);
-u32 lbl_8055E514 = ARGB(0xFF, 0xFF, 0, 0);
 s32 gHybridDriverCount;
 f32 lbl_8055E51C;
 u8 lbl_8055E520;

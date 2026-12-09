@@ -4,12 +4,13 @@
 // guesses apart from the strings.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/menu.h"
+#include "game/halfblack.h"
 #include "game/mathutil.h"
 #include "game/locstring.h"
 #include "game/gamedb.h"
 #include "game/menuwidget_inl.h"
 #include "macros.h"
-#include "game/menu.h"
 #include "game/logomover.h"
 #include <string.h>
 
@@ -80,8 +81,6 @@ extern f32 __float_epsilon[];  // FLT_EPSILON
 extern "C" s32 gChallengeMenuMode;
 extern "C" s32 gMainMenuLastSlot;
 
-MenuItem lbl_804988F0;  // this unit's end-of-menu tag
-u32 lbl_8055F258 = ARGB(0x7F, 0, 0, 0);
 s32 gKioskMenuStartTime;
 u8 gCareerModeActive;  // career mode active
 f32 gMenuMusicBaseVolume;
@@ -134,7 +133,7 @@ int DisplayControllerTypeWarning(int) {
                 MenuItem(0, 5, &w, 0, 0),
                 MenuItem("title", GetLocalizedString("WARN:CAUTION_TITLE")),
                 MenuItem("message", GetLocalizedString("WARN:BAD_CONTROLLER_TYPE_MSG")),
-                lbl_804988F0,
+                sMenuEnd,
             };
             MenuDesc desc = {"pop_warn.lyt", 0, 0, 0, 0};
             desc.items = items;
@@ -196,7 +195,7 @@ static inline void ShowKioskMenu(MenuArt& logo) {
         MenuItem(logoName, 5, &logo, 0, 0),
         KioskVersionItem(),
         MenuItem(13, -2, DisplayControllerTypeWarning),
-        lbl_804988F0,
+        sMenuEnd,
     };
     MenuDesc desc = {"kiosk.lyt", 0, (int (*)(int*))BlinkKioskGroup, 0, 0};
     desc.items = items;
@@ -259,7 +258,7 @@ void ShowBootLogoLayout(const char* lyt) {
     MenuTimer t(2500, 1);
     MenuItem items[] = {
         MenuItem(0, 5, &t, 0, 0),
-        lbl_804988F0,
+        sMenuEnd,
     };
     MenuDesc desc = {lyt, 0, 0, 0, 0};
     desc.items = items;
@@ -284,7 +283,7 @@ void ShowWiiStrap(void) {
     StrapScreen s;
     MenuItem items[] = {
         MenuItem(0, 5, &s, 0, 0),
-        lbl_804988F0,
+        sMenuEnd,
     };
     MenuDesc desc;
     desc.layout = "WiiStrap.lyt";
@@ -395,7 +394,7 @@ int HandleE3TrackSelection(void) {
         MenuItem items[] = {
             MenuItem(0, 5, &t, 0, 0),
             MenuItem(0, 5, &w, 0, 0),
-            lbl_804988F0,
+            sMenuEnd,
         };
         MenuDesc desc = {"e3_track.lyt", 0, 0, 0, 0};
         desc.items = items;
@@ -672,7 +671,7 @@ int ShowTechDemo(void) {
     MenuItem items[] = {
         MenuItem("invalid1", 0, 0, 1, 0),
         MenuItem("invalid2", 0, 0, 2, 0),
-        lbl_804988F0,
+        sMenuEnd,
     };
     desc.items = items;
     desc.poll = 0;
@@ -692,7 +691,7 @@ int ShowMultiMenu(void) {
     }
     MenuItem items[] = {
         MenuItem("multi", 0, 0, 8, 0),
-        lbl_804988F0,
+        sMenuEnd,
     };
     MenuDesc desc;  // filled field by field: retail keeps no .rodata initializer for this stripped menu
     desc.layout = "main_2.lyt";
@@ -795,7 +794,7 @@ int ShowCareerDifficultyMenu(void) {
         MenuItem("career_1", 0, 0, 4, 0),
         MenuItem("career_2", 0, 0, 5, 0),
         MenuItem(27, -1),
-        lbl_804988F0,
+        sMenuEnd,
     };
     MenuDesc desc = {"excite_diff.lyt", 0, 0, 0, 0};
     desc.items = items;
@@ -840,7 +839,7 @@ int ShowChallengeDifficultyMenu(void) {
         MenuItem("challenge_0", 0, 0, 6, 0),
         MenuItem("challenge_1", 0, 0, 7, 0),
         MenuItem(27, -1),
-        lbl_804988F0,
+        sMenuEnd,
     };
     MenuDesc desc = {"chaldiff.lyt", 0, 0, 0, 0};
     desc.items = items;
@@ -941,7 +940,7 @@ int ShowMainMenu(void) {
         MenuItem("save", 0, 0, 10, 0),
         MenuItem("action", 0, 0, 11, 0),
         MenuItem("records", 0, 0, 16, 0),
-        lbl_804988F0,
+        sMenuEnd,
     };
     for (;;) {
         int r;
@@ -1061,7 +1060,7 @@ void DisplayThankYouScreen(void) {
         MenuItem(RestartThankYouLogo),
         MenuItem("logo_mover", 5, &logo, 0, 0),
         MenuItem(0, 5, &t, 0, 0),
-        lbl_804988F0,
+        sMenuEnd,
     };
     gThankYouStartTime = GetMilliseconds();
     gThankYouLogo = (u8*)&logo;
@@ -1098,7 +1097,7 @@ int ShowKioskMenuScreen(void) {
     MenuTimer t(30000, 1);
     MenuItem items[] = {
         MenuItem(0, 5, &t, 0, 0),
-        lbl_804988F0,
+        sMenuEnd,
     };
     MenuDesc desc = {"kiosk.lyt", 0, (int (*)(int*))CheckKioskKeys, 0, 0};
     desc.items = items;

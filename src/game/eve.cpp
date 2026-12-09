@@ -111,7 +111,6 @@ ValueNode* gVideotestVehicleMap;   // videotest_e3_vehicle_map
 s32 gMakeYourOwnTrackCount;          // make-your-own tracks
 s32 lbl_8055D51C;
 
-MenuItem lbl_80351828;
 ValFiles gEveTables;
 Track gTrackTable[MAX_TRACKS];
 Event gEventTable[MAX_EVENTS];

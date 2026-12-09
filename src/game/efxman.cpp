@@ -5,6 +5,7 @@
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/blendpair.h"
+#include "game/sunelev.h"
 #include "game/vecmatrix.h"
 #include "game/carinfo.h"
 #include "macros.h"
@@ -302,10 +303,6 @@ extern void* gCarModels[];  // car models
 extern f32 __float_epsilon[];    // FLT_EPSILON
 
 
-static const u16 lbl_8055F6B0 = BlendPair(GX_BL_ONE, GX_BL_ZERO);
-static const u16 lbl_8055F6B2 = BlendPair(GX_BL_SRCALPHA, GX_BL_INVSRCALPHA);
-static const u16 lbl_8055F6B4 = BlendPair(GX_BL_SRCALPHA, GX_BL_ONE);
-extern const f32 lbl_8055F6B8 = DegToRad(45.0f);
 u8 lbl_8055F6BC;
 s32 gEfxCallbackCount;      // callback count
 EfxInfo* gEfxCarTable;

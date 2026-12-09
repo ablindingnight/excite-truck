@@ -3,6 +3,8 @@
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
+#include "game/halfblack.h"
+#include "game/red.h"
 
 extern "C" {
 char* strcat(char* dst, const char* src);
@@ -34,9 +36,6 @@ static inline MenuItem Text(const char* name, const char* text, const CaptionCon
     return MenuItem(context, name, text);
 }
 
-static MenuItem lbl_804987F8;
-extern const u32 lbl_8055F1D8 = ARGB(0x7F, 0, 0, 0);
-extern const u32 lbl_8055F1DC = ARGB(0xFF, 0xFF, 0, 0);
 NameChooser* gNameChooserPtr;
 
 extern "C" {
@@ -70,7 +69,7 @@ int RunNameEntryMenu(char* name, int maxLen) {
         MenuItem("circle_list", 10, &list, 0, 0),
         MenuItem(UiAnimeTick),
         MenuItem(27, -1),
-        lbl_804987F8,
+        sMenuEnd,
     };
     MenuDesc desc = {"namenter.lyt", items, CheckIfDone, 0, 0};
     int ok = UIDoMappedDialog(&desc, -999, -999, 1) != -1;

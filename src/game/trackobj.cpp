@@ -5,6 +5,7 @@
 // guesses apart from the strings.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/halfblack.h"
 #include "game/modelinfo.h"
 #include "game/sound.h"
 #include "game/raceopts.h"
@@ -427,7 +428,6 @@ extern f32 __float_epsilon[];
 
 static inline f32 QuarterPi(void) { return 0.7853982f; }
 
-static const u32 lbl_8055EC30 = ARGB(0x7F, 0, 0, 0);
 static const f32 lbl_8055EC34 = QuarterPi();
 RVec3 lbl_80488898(0.0f, 0.0f, 0.0f);
 ObjDesc* gObjDescs;

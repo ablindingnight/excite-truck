@@ -2,6 +2,7 @@
 // sprites strung along a rod through the screen centre, shown only on clear days. Names are guesses.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/red.h"
 #include "game/weather.h"
 #include "game/tadds.h"
 #include "game/mathutil.h"
@@ -61,7 +62,6 @@ void DrawVisTestQuad(void* obj, f32 radius, const RVec3* p, const RVec3* u, cons
 extern s32 gScreenWidth;  // screen width
 }
 
-u32 lbl_8055F758 = ARGB(0xFF, 0xFF, 0, 0);
 static u8 gSunFlareEnabled;
 u8 lbl_8055C920 = 1;
 FlareSet gSunFlareSet;

@@ -2,6 +2,7 @@
 // text at a projected point, ...) and returns each event's size. Names are guesses apart from the message.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/red.h"
 
 extern "C" u32 strlen(const char* s);
 
@@ -25,7 +26,6 @@ struct PGfxEvent {
     f32 f34;  // offset 0x34
 };
 
-u32 lbl_8055E720 = ARGB(0xFF, 0xFF, 0, 0);
 
 extern "C" {
 void DrawDebugArrow(const ValVec3* p, const ValVec3* q, f32 size, s32 color);

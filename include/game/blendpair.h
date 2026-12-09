@@ -7,4 +7,8 @@
 /* Helper name unproven */
 static inline u16 BlendPair(int src, int dst) { return (src << 8) | dst; }
 
+static const u16 kBlendNone = BlendPair(GX_BL_ONE, GX_BL_ZERO);
+static const u16 kBlendAlpha = BlendPair(GX_BL_SRCALPHA, GX_BL_INVSRCALPHA);
+static const u16 kBlendAdd = BlendPair(GX_BL_SRCALPHA, GX_BL_ONE);
+
 #endif

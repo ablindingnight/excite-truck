@@ -5,7 +5,9 @@
 #include <string.h>
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/red.h"
 #include "game/menu.h"
+#include "game/halfblack.h"
 #include "game/racesetup.h"
 #include "game/carinfo.h"
 #include "game/joy.h"
@@ -292,9 +294,6 @@ static void DrawPressTwo(void) {
 }
 
 // Six-word static built by an inline constructor (first word stored first).
-extern const u32 lbl_8055D3C8 = ARGB(0xFF, 0xFF, 0, 0);
-static MenuItem lbl_8034F5A0;
-extern const u32 lbl_8055D3CC = ARGB(0x7F, 0, 0, 0);
 
 ViewCam gRacingCams[4];
 s32 racing_camera_tab[8];  // allowed racing cameras

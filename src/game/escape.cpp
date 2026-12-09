@@ -3,7 +3,9 @@
 // debug message suggests escape.cpp; function names are guesses.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/red.h"
 #include "game/menu.h"
+#include "game/halfblack.h"
 #include "game/mathutil.h"
 #include "game/sound.h"
 #include "game/ilayout.h"
@@ -59,9 +61,6 @@ static const char* lbl_802FC098[] = {
     "Pause:QUIT",
 };
 
-extern const u32 lbl_8055D3F8 = ARGB(0xFF, 0xFF, 0, 0);
-static MenuItem lbl_8034F610;
-extern const u32 lbl_8055D3FC = ARGB(0x7F, 0, 0, 0);
 
 s32 gEscapeMenuItem;                  // selected item
 u8 gEscapeMenuActive;                   // menu still active when left

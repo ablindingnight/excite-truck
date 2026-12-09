@@ -6,6 +6,7 @@
 // or restock at the end. Names are guesses apart from the strings.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/red.h"
 #include <revolution/MTX/vec.h>
 #include "game/plainvec.h"
 #include "game/byteswap.h"
@@ -276,7 +277,6 @@ f32 Dot(f32 a, f32 b, f32 c, f32 d, f32 e, f32 f);  // a*b + c*d + e*f: modeinl'
 extern f32 __float_epsilon[];
 
 
-static const u32 lbl_8055EC90 = ARGB(0xFF, 0xFF, 0, 0);
 template <> LinearPools* LinearPools::sInst = 0;
 template <> HermitePools* HermitePools::sInst = 0;
 

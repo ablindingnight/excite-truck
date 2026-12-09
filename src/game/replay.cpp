@@ -4,6 +4,8 @@
 #include <stdio.h>
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/menu.h"
+#include "game/halfblack.h"
 #include "game/mathutil.h"
 #include "game/ilayout.h"
 #include "game/locstring.h"
@@ -135,23 +137,6 @@ struct ActionPrompt {
 };
 
 
-// Five-word static built by an inline constructor (first word stored first).
-class ReplayStatic {
-public:
-    ReplayStatic(void) {
-        unk0 = 0;
-        unk4 = 123;
-        unk8 = 0;
-        unkC = 0;
-        unk10 = 0;
-    }
-    u32 unk0;
-    u32 unk4;
-    u32 unk8;
-    u32 unkC;
-    u32 unk10;
-};
-
 struct PromptTimes {
     u8 visible;  // offset 0x0
     s32 SinceShown(s32 now) const { return now - shown; }
@@ -168,8 +153,6 @@ struct ReplayClock {
     s32 time;  // offset 0x4
 };
 
-static ReplayStatic lbl_8034F3B0;
-u32 lbl_8055D368 = ARGB(0x7F, 0, 0, 0);
 // The action list lives in a wrapper object; its implicit dtor is the one registered.
 struct ActionList {
     FixedArray<s32, 28> list;

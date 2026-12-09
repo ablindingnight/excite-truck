@@ -4,6 +4,8 @@
 // Names are guesses apart from IdealLineRes (from its messages).
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/red.h"
+#include "game/halfblack.h"
 #include "game/centerline.h"
 #include "game/v2.h"
 #include "game/byteswap.h"
@@ -437,5 +439,3 @@ void fn_80138BA0(IdealLineRes* a, IdealLineRes* b) {
 }  // extern "C"
 
 
-extern const u32 lbl_8055E0F0 = ARGB(0xFF, 0xFF, 0, 0);
-u32 lbl_8055E0F4 = ARGB(0x7F, 0, 0, 0);

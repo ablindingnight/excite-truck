@@ -3,10 +3,11 @@
 // stubs. Names are guesses apart from the strings.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/menu.h"
+#include "game/halfblack.h"
 #include "game/gart.h"
 #include "game/caricontable.h"
 #include "game/gamedb.h"
-#include "game/menu.h"
 #include "game/menustate.h"
 
 
@@ -17,8 +18,6 @@ void UIHideGroup(s32 s);
 void operator delete(void* p);
 
 
-MenuItem lbl_80498EE8;
-u32 lbl_8055F3D0 = ARGB(0x7F, 0, 0, 0);
 
 // An event of a cup.
 class EventChoice {
@@ -276,7 +275,7 @@ void RunTimeRecordsScreen(void) {
         MenuItem(0x125, 0, SelectPreviousRecordsCup),
         MenuItem(0x127, 0, SelectNextRecordsCup),
         MenuItem(0x1B, -1),
-        lbl_80498EE8,
+        sMenuEnd,
     };
     MenuDesc desc = {"times.lyt", items, NULL, 0, 0};
     UIDoMappedDialog(&desc, -999, -999, 1);

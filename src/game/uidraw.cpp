@@ -3,6 +3,7 @@
 // timer, TV safe-area margins and number formatting with thousands separators. Names are guesses.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/halfblack.h"
 #include "game/menu.h"
 #include "game/gart.h"
 #include "game/gtext.h"
@@ -59,8 +60,6 @@ extern s32 gLayoutHeight;  // layout height
 extern f32 gWidescreenScale;  // aspect
 }
 
-u32 lbl_8055F020 = ARGB(0x7F, 0, 0, 0);
-static MenuItem lbl_80497EF0;
 s32 lbl_8055F024;
 UIContext* gRootUIContext;  // the root UI context
 f32 gUIPulsePhase;         // pulse phase offset

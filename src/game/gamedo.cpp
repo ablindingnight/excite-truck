@@ -105,7 +105,6 @@ static inline int Abs(int v) {
     return v < 0 ? -v : v;
 }
 
-static MenuItem lbl_80498770;
 int gDirectToTrackPlayers = 1;  // players for direct-to-track starts
 
 extern "C" {

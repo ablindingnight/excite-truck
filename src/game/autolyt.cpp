@@ -57,7 +57,6 @@ struct LytFile {
 
 static inline LytElem* NextElem(LytFile* f, int& n) { return &f->elems[n++]; }
 
-static MenuItem lbl_80497E10;
 
 extern "C" {
 

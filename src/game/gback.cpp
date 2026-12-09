@@ -4,6 +4,8 @@
 // left off. Names are guesses apart from the strings.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/menu.h"
+#include "game/halfblack.h"
 #include <revolution/MTX/vec.h>
 #include "game/math_types.h"
 #include "game/uivertex.h"
@@ -60,19 +62,6 @@ struct BackNode {
     BackNode* next;   // offset 0x8
 };
 
-class GBackStatic20 {
-public:
-    GBackStatic20(void) {
-        unk4 = 123;
-        unk0 = 0;
-        unk8 = 0;
-        unkC = 0;
-        unk10 = 0;
-    }
-    u32 unk0, unk4, unk8, unkC, unk10;
-};
-static GBackStatic20 lbl_80497E28;
-u32 lbl_8055F010 = ARGB(0x7F, 0, 0, 0);
 BackNode* gBackgroundTrackerList;     // the backgrounds
 Background gSavedBackground;    // the state of the last freed background
 

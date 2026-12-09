@@ -2,6 +2,7 @@
 // object and clamped to a minimum elevation. Names are guesses apart from the messages and keys.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/sunelev.h"
 #include <revolution/MTX/vec.h>
 #include "game/mathutil.h"
 #include "game/tscale.h"
@@ -59,7 +60,6 @@ struct SkyMtx {
     ValVec3 origin;
 };
 
-extern const f32 kMinSunElevation = DegToRad(45.0f);  // minimum sun elevation
 s32 gCurrentSkyModel;                    // current sky instance
 s32 gLoadedSkyModel;                    // loaded sky instance
 ValVec3 gSkySunPosition;                // sun position

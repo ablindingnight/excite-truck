@@ -7,6 +7,8 @@
 // byte-swapped on load. Names are guesses apart from the strings.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/red.h"
+#include "game/sunelev.h"
 #include "game/tvtx.h"
 #include <revolution/MTX/vec.h>
 #include "game/math_types.h"
@@ -361,8 +363,6 @@ public:
 // One scrolling-texture model (0x10).
 
 
-u32 lbl_8055EC00 = ARGB(0xFF, 0xFF, 0, 0);
-extern const f32 kTrackMinSunElevation = DegToRad(45.0f);  // lowest sun elevation
 
 void Mat3RotY(Mat3* m, f32 a);
 void Mat3Mul(Mat3* out, const Mat3* a, const Mat3* b);
@@ -724,12 +724,12 @@ inline void SunTMH::Apply(void) {
     h = sqrt(Sq(d.x) + Sq(d.z));
     f32 yy = d.y;
     ny = -yy;
-    if ((f32)atan(ny / h) < kTrackMinSunElevation) {
+    if ((f32)atan(ny / h) < kMinSunElevation) {
         DebugPrint("trackmod: bad sun direction (%.0f < %.0f degrees); adjusting", 180.0f * (f32)atan(ny / h) / 3.1415927f,
-                    180.0f * kTrackMinSunElevation / 3.1415927f);
-        d.x *= (f32)cos(kTrackMinSunElevation) / h;
-        d.y = -(f32)sin(kTrackMinSunElevation);
-        d.z *= (f32)cos(kTrackMinSunElevation) / h;
+                    180.0f * kMinSunElevation / 3.1415927f);
+        d.x *= (f32)cos(kMinSunElevation) / h;
+        d.y = -(f32)sin(kMinSunElevation);
+        d.z *= (f32)cos(kMinSunElevation) / h;
     }
     ny = -d.y;
     DebugPrint("suntmh: sun envmap coords are %.3f %.3f", 0.5f + (1.0f / 3.46f) * -d.x / (1.0f + ny),

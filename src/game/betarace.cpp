@@ -15,7 +15,9 @@
 #include <stdarg.h>
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/red.h"
 #include "game/menu.h"
+#include "game/halfblack.h"
 #include "game/deity.h"
 #include "game/gamemode.h"
 #include "game/gamemodector.h"
@@ -64,9 +66,6 @@ const char* GetGradeDisplayName(int grade);
 extern s32 gPhysicsFrame;  // frame counter
 extern f32 gPhysicsTime;  // race clock
 
-u32 lbl_8055E230 = ARGB(0xFF, 0xFF, 0, 0);
-static MenuItem lbl_8042FC70;
-extern const u32 lbl_8055E234 = ARGB(0x7F, 0, 0, 0);
 static inline s32 NoModel(void) { return -1; }
 
 struct TextElem;
@@ -3405,7 +3404,7 @@ inline void BetaMaster::DrawGround(void) {
         // Unused in retail too: only the tests leading to it are left (what it fed is unproven; as in DrawEffects).
         int on = c->mode == 0 ? 0 : c->mode == 1 ? 1 : (f32)__fabs(c->meter - 1.0f) <= __float_epsilon[0];
     }
-    u32 col = lbl_8055E230;
+    u32 col = kRed;
     for (int i = 0; i < puddles.a.count; i++) {
         Puddle* p = puddles.a.data[i];
         if (p->b10) {

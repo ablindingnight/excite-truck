@@ -5,6 +5,8 @@
 // message and the file name.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/red.h"
+#include "game/red2.h"
 #include "game/solgroup.h"
 #include <revolution/MTX/vec.h>
 #include "game/collshape.h"
@@ -36,8 +38,6 @@ int RaycastTrackMesh(const RVec3* from, const RVec3* dir, f32* t, RVec3* normal,
 extern s32 gPhysicsFrame;  // frame counter
 }
 
-u32 lbl_8055EA30 = ARGB(0xFF, 0xFF, 0, 0);
-u32 lbl_8055EA34 = ARGB(0xFF, 0xFF, 0, 0);
 u8 gTrackCollisionActive;      // collision active
 SolGroup* gTrackSolGroup;  // track.sol
 SolGroup* gGameSolGroup;  // game-supplied

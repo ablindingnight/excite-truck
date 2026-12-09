@@ -5,6 +5,8 @@
 // gInterludePlayer is still addressed by offsets in places. Names are guesses apart from the strings.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/red.h"
+#include "game/halfblack.h"
 #include "game/buildquery.h"
 #include "game/carbody.h"
 #include "game/camview.h"
@@ -289,7 +291,6 @@ extern f32 __float_epsilon[];  // FLT_EPSILON
 extern f32 gCameraFov;
 extern IMtx gFreeCamPose;   // current camera
 
-extern u32 lbl_8055E7DC;  // box colour
 extern bool gInterludeEditorHidden;     // hidden
 extern u8 gInterludePausePending;
 extern u8 gInterludeActive;     // active
@@ -2842,12 +2843,12 @@ void DrawInterludeEditor(void) {
     RotToAxisAngle((const Mat3*)&gFreeCamPose, &rot);
     BeginUIText();
     if (gInterludeEditorHidden) {
-        DrawUIRect(5, 5, 135, h + 15, lbl_8055E7DC);
+        DrawUIRect(5, 5, 135, h + 15, kHalfBlack);
         fn_80238A74(10, 10, "HIDDEN ('H')", -1);
         EndUITextDraw();
         return;
     }
-    u32 bg = lbl_8055E7DC;
+    u32 bg = kHalfBlack;
     DrawUIRect(5, 5, 265, 110, bg);
     fn_80238A74(10, 10, "INTERLUDE", 0xFFFFFF00);
     fn_80238A74(110, 10, IsInterludePlaying() ? "[ACTIVE]" : "[INACTIVE]", -1);
@@ -3070,8 +3071,6 @@ int HandleInterludeKey(int key) {
 
 }  // extern "C"
 
-extern const u32 lbl_8055E7D8 = ARGB(0xFF, 0xFF, 0, 0);
-u32 lbl_8055E7DC = ARGB(0x7F, 0, 0, 0);
 bool gInterludeEditorHidden;     // hidden
 u8 gInterludePausePending;
 u8 gInterludeActive;     // active

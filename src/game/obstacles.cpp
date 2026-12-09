@@ -3,6 +3,7 @@
 // fence-pole binding ("fencepole: binding to %p"). Some names are descriptive.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/red.h"
 #include "game/units.h"
 #include <revolution/MTX/vec.h>
 #include "game/collshape.h"
@@ -182,7 +183,6 @@ static inline int IsCar(const CollVolume* o) {
 }
 extern f32 gPhysicsTime;
 
-u32 lbl_8055E5E0 = ARGB(0xFF, 0xFF, 0, 0);
 Obstacle* gLastChainedObstacle;
 s32 gLastObstacleChainGroup;
 s32 gFencePoleCount;

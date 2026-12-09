@@ -3,6 +3,7 @@
 // are guesses apart from the messages.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/halfblack.h"
 #include "game/pool.h"
 
 void* operator new(size_t size, const char* tag);
@@ -31,7 +32,6 @@ struct UIContextTracker {
     cnode* top;   // offset 0x4
 };
 
-u32 lbl_8055EFF0 = ARGB(0x7F, 0, 0, 0);
 int gUIContextNodePoolUsers;             // cnode pool users
 Pool* gUIContextNodePool;        // cnode pool
 int gUIContextPoolUsers;             // UIContext pool users

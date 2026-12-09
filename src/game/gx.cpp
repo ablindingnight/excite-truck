@@ -299,9 +299,6 @@ GPMetric gGPMetrics[6] = {
 extern s32 __float_epsilon[];  // FLT_EPSILON
 #define FEPS (*(f32*)__float_epsilon)
 
-static const u16 lbl_8055FD08 = BlendPair(GX_BL_ONE, GX_BL_ZERO);
-static const u16 lbl_8055FD0A = BlendPair(GX_BL_SRCALPHA, GX_BL_INVSRCALPHA);
-static const u16 lbl_8055FD0C = BlendPair(GX_BL_SRCALPHA, GX_BL_ONE);
 PointLight gGxPointLights[7];
 GXLightObj gGxLightObjs[7];
 PlainValMatrix gGxInverseCamera;
@@ -703,7 +700,7 @@ void InitializeGraphicsSystem(void) {
     fn_80127468();
     InitializeBoneManager();
     SetGxRenderFlags(0x17);
-    SetBlendMode(lbl_8055FD0A);
+    SetBlendMode(kBlendAlpha);
     gGxDirtyBits = -1;
     u32 n = GXGetTexBufferSize((u16)0x280, (u16)0x1C0, (u32)1, (GXBool)0, (u8)0);
     SetMemAlignment(0x20);
@@ -821,7 +818,7 @@ void InitializeGraphicsContext(void) {
     gGxLightingDirty = 1;
     SetGxRenderFlags(0x17);
     DirtyAllGxState();
-    SetBlendMode(lbl_8055FD0A);
+    SetBlendMode(kBlendAlpha);
     if (gBoundEnvMap) {
         LoadEnvironmentMapTexture(gBoundEnvMap);
     }
@@ -1340,7 +1337,7 @@ int ConvertBlendMode(int f) {
 }
 
 static inline void ApplyBlend(void) {
-    if (gGxBlendMode == lbl_8055FD08) {
+    if (gGxBlendMode == kBlendNone) {
         GXSetBlendMode((GXBlendMode)0, (GXBlendFactor)0, (GXBlendFactor)0, (GXLogicOp)5);
     } else {
         int hi = gGxBlendMode >> 8;
@@ -1893,7 +1890,7 @@ void ApplyGxTexState(void) {
             gGxModelViewDirty = 1;
             break;
         case 3:
-            if (gGxBlendMode == lbl_8055FD0C) {
+            if (gGxBlendMode == kBlendAdd) {
                 SetupTextureEffectStages();
             } else {
                 if (gGxTexState.base2) {

@@ -5,6 +5,7 @@
 // strings.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/halfblack.h"
 #include "game/units.h"
 #include "game/gamemode.h"
 #include "game/sound.h"
@@ -169,7 +170,6 @@ public:
 };
 }  // namespace
 
-u32 lbl_8055EA00 = ARGB(0x7F, 0, 0, 0);
 CrashMode* gCrashMode;
 f32 gCrashStartDamage = 2.0f;
 f32 gCrashSpeedDamage = 1.0f;

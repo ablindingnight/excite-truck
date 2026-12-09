@@ -7,6 +7,7 @@
   
 #include "game/gart.h"
 #include "game/menu.h"
+#include "game/halfblack.h"
 #include "game/mathutil.h"
 #include "game/strcopy.h"
 // Fixed list with its storage inline: two instances, each its own class (their weak dtors are distinct).
@@ -1031,8 +1032,6 @@ extern int fn_8002B1D8(const char *, const char *, int);
 // this unit and the two weak list dtors follow it (they sat at the head of uiapi's split).
 }  // extern "C"
 // ModuleTag comes from game/common.h (via game/ilayout.h).
-MenuItem lbl_80489C88;
-u32 lbl_8055EEB8 = ARGB(0x7F, 0, 0, 0);
 char gTrackMusicSaveData[0x6400];
 Unk_804900AC gTrackMusicSongs;
 Unk_804902C4 gTrackMusicShuffle;

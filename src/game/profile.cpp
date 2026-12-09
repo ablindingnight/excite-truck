@@ -2,9 +2,10 @@
 // and full-source placement remain incomplete. Native component proofs are separate.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/menu.h"
+#include "game/halfblack.h"
 #include <string.h>  // strlen as the intrinsic: the cursor read before it is reused after it (Key's delete loop)
 #include "game/menustate.h"
-#include "game/menu.h"
 #include "game/mathutil.h"
 
 // Retail's first .sdata2 entry (name unproven). A whole number, so MWCC keeps the load.
@@ -150,8 +151,6 @@ extern "C" {
 
 
 // Original BSS is exactly the following physical spans, without dummy data.
-static MenuItem profileStatic123;
-static const u32 profileStatic7F = ARGB(0x7F, 0, 0, 0);
 char gProfileMenuSlotNames[4][18];
 int gProfileMenuIcons[4];
 char gProfileSelectSlotNames[4][18];
@@ -282,7 +281,7 @@ int DisplayProfileMenu(void) {
         MenuItem("load",0,0,4,0),
         MenuItem("save",0,0,5,0),
         MenuItem(27, -1),
-        profileStatic123
+        sMenuEnd
     };
     MenuDesc desc={"demoprofile.lyt",0,0,0,0};
     desc.items=items;
@@ -358,7 +357,7 @@ int ShowProfileSelectionMenu(int* slot, int (*confirm)(int), int create) {
         MenuItem("load",0,0,4,0),
         MenuItem("save",0,0,5,0),
         MenuItem(27, -1),
-        profileStatic123
+        sMenuEnd
     };
     MenuDesc desc={"demoprofile.lyt",0,0,0,0};
     desc.items=items;

@@ -3,7 +3,9 @@
 // guesses apart from the messages and keys.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/red.h"
 #include "game/menu.h"
+#include "game/halfblack.h"
 #include "game/sound.h"
 #include "game/v2.h"
 
@@ -69,9 +71,6 @@ extern f32 gPhysicsTime;  // race clock
 
 f32 gJumpCamEffectsVolume = 1.0f;  // effects volume
 
-u32 lbl_8055F4C0 = ARGB(0xFF, 0xFF, 0, 0);
-static MenuItem lbl_8049A010;
-u32 lbl_8055F4C4 = ARGB(0x7F, 0, 0, 0);
 s32 gJumpCamPointCount;       // jump count
 GameSound* gJumpCamWhooshSound;   // whoosh
 GameSound* gJumpCamHeartSound;   // heartbeat

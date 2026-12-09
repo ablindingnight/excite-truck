@@ -52,9 +52,6 @@ u32 gScreenWidth = 640;  // screen width
 u32 gScreenHeight = 480;  // screen height
 extern u8 gCanvasDefaultFormat;
 
-static const u16 lbl_8055FB90 = BlendPair(GX_BL_ONE, GX_BL_ZERO);
-static const u16 lbl_8055FB92 = BlendPair(GX_BL_SRCALPHA, GX_BL_INVSRCALPHA);
-static const u16 lbl_8055FB94 = BlendPair(GX_BL_SRCALPHA, GX_BL_ONE);
 u32 gScreenStride;
 s32 gLayoutWidth;
 s32 gLayoutHeight;

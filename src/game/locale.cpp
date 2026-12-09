@@ -4,6 +4,7 @@
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
+#include "game/halfblack.h"
 #include "game/locstring.h"
 #include <ctype.h>
 #include "game/byteswap.h"
@@ -89,8 +90,6 @@ const char* GetLocalizedString(const char* key);
 void LoadLanguageFile(int lang);
 }
 
-static MenuItem s_unk;
-u32 lbl_8055E040 = ARGB(0x7F, 0, 0, 0);
 u32 gLocaleVersion;  // localization version
 u8 gLocaleInitialized;    // initialised
 s32 gLanguageIndex;   // language index

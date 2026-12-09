@@ -9,7 +9,10 @@
 #include <math.h>
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/red.h"
+#include "game/red2.h"
 #include "game/menu.h"
+#include "game/halfblack.h"
 #include "game/pathset.h"
 #include "game/glow.h"
 #include "game/idealline.h"
@@ -815,10 +818,6 @@ static inline void LoadSound(GameSound*& s, const char* name) {
 }
 
 
-u32 lbl_8055E1B0 = ARGB(0xFF, 0xFF, 0, 0);
-u32 lbl_8055E1B4 = ARGB(0xFF, 0xFF, 0, 0);
-static MenuItem lbl_8042FB28;
-extern const u32 lbl_8055E1B8 = ARGB(0x7F, 0, 0, 0);
 u8 gZoneSuddenDeath;
 ZoneMaster* gZoneMaster;
 extern const u32 gZoneTimerColor = ARGB(0xFF, 0x2A, 0x85, 0xF0);

@@ -7,6 +7,7 @@
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
+#include "game/halfblack.h"
 #include "game/strcopy.h"
 #include "game/mathutil.h"
 #include "game/ilayout.h"
@@ -450,8 +451,6 @@ char IsVolumeDashOpen(void) {
 // The module's statics, the same trio as achview and others: tag, list terminator, marker.
 }  // extern "C"
 
-MenuItem lbl_80489C70;
-u32 lbl_8055EE70 = ARGB(0x7F, 0, 0, 0);
 int gVolumeDashHandle;
 int gVolumeDashSelection;
 void *gVolumeDashKeyCallback;

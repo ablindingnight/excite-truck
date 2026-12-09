@@ -6,6 +6,7 @@
 // animated surface rings. Names are guesses apart from the strings.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/red.h"
 #include "game/rvec.h"
 #include <revolution/MTX/vec.h>
 // World units per grid cell (name unproven): retail's first .sdata2 entry. A whole number, so MWCC keeps the load.
@@ -207,7 +208,6 @@ u8 gWaterReflectEnabled = 1;
 f32 lbl_8055CF74 = 4.0f;
 
 
-static const u32 lbl_8055FAD8 = ARGB(0xFF, 0xFF, 0, 0);
 s32 gWaterSystemCount;
 f32 waterHeight;
 u32 farWaterColor;  // far water color (the log line labels it N)

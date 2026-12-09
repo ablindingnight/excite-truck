@@ -5,8 +5,9 @@
 // ChooseMultiplayerEvent and at the end of the unit, and the two this-adjust thunk pairs (0x8024BDDC..) are the compiler's.
 #include "game/common.h"
 #include "game/moduletag.h"
-#include "game/gamedb.h"
 #include "game/menu.h"
+#include "game/halfblack.h"
+#include "game/gamedb.h"
 #include "game/menuwidget_inl.h"
 #include "game/menustate.h"
 #include "game/uitable.h"
@@ -63,7 +64,7 @@ void operator delete(void* p);
 
 // The difficulty names (Difficulty picker page and the replay movie path).
 extern const NameEntry gMultiDifficultyNames[3] = {{0, "Easy"}, {1, "Medium"}, {2, "Hard"}};
-extern char gCareerEventTextureName[0x24];  // defined after lbl_80498998 (.bss order)
+extern char gCareerEventTextureName[0x24];  // defined after sMenuEnd (.bss order)
 
 // Per-car multiplayer unlock flags.
 struct UnlockEntry {
@@ -96,9 +97,7 @@ extern char* gMultiEventStatsText;
 
 // Copies at most n characters, always terminating.
 
-MenuItem lbl_80498998;
 char gCareerEventTextureName[0x24];
-u32 lbl_8055F288 = ARGB(0x7F, 0, 0, 0);
 UnlockList* gEventUnlockList;
 u8 gMultiEventTesting;
 u8 lbl_8055F291;
@@ -636,7 +635,7 @@ int ChooseMultiplayerEvent(s32* track, s32* eve, s32* diff, int testing) {
         MenuItem("Value", 0xD, &stats, 1, 0),
         MenuItem(0, 5, (MenuState*)&stats, 0, 0),
         MenuItem(UiAnimeTick),
-        lbl_80498998,
+        sMenuEnd,
     };
     const char* lyt = testing ? "multi_evt.lyt" : "track1.lyt";
     MenuDesc desc = {lyt, (MenuItem*)items, (int (*)(int*))UpdateMultiplayerEventMenu, 0, 0};
@@ -812,7 +811,7 @@ int SelectLocationMenu(const char** sel, EvList* list) {
         MenuItem("#course_5", screen.Course(4)),
         MenuItem("#lock_5", 2, screen.Lock(4), 0, 0),
         MenuItem(27, -1),
-        lbl_80498998,
+        sMenuEnd,
     };
     MenuDesc desc = {"multi_country.lyt", 0, (int (*)(int*))ExitIfControllerMissing, 0, 0};
     desc.items = items;
@@ -848,7 +847,7 @@ int DisplayCourseSelectionMenu(s32* key, const char* sel, EvList* list) {
         MenuItem("#trackmap", 2, screen.IdPtr(), 0, 0),
         MenuItem("#course_name", screen.Name()),
         MenuItem(27, -1),
-        lbl_80498998,
+        sMenuEnd,
     };
     MenuDesc desc = {"multi_course.lyt", 0, (int (*)(int*))ExitIfControllerMissing, 0, 0};
     desc.items = items;

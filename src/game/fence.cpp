@@ -2,6 +2,7 @@
 // textured strips between the posts. Names are guesses apart from the allocation tag and texture.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/red.h"
 #include "game/rvec.h"
 
 void* operator new[](size_t size, const char* tag);
@@ -39,7 +40,6 @@ void EventUnInstallHandler(EventHandler h);
 
 s32 gFencePoleTexture = -2;  // fence texture
 
-u32 lbl_8055F830 = ARGB(0xFF, 0xFF, 0, 0);
 Fence* gChainLinkFences;
 
 extern "C" {

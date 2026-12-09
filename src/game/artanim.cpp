@@ -4,6 +4,7 @@
 // The element player (DrawArtAnim) is still a placeholder; the loader defines the element/key layouts.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/halfblack.h"
 #include "game/plainvec.h"
 #include "game/quat.h"
 #include <revolution/MTX/vec.h>
@@ -175,7 +176,6 @@ extern f32 gPhysicsTime;  // race clock
 
 // Copies at most n - 1 characters and always terminates.
 
-u32 lbl_8055F938 = ARGB(0x7F, 0, 0, 0);
 s32 gArtAnimCount;  // cached animation count
 s32 gArtTimingSelection;  // debug selection
 u32 gArtTimingStart;  // debug start time

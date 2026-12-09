@@ -6,7 +6,6 @@
 
 extern "C" u32 strlen(const char* s);
 
-static MenuItem lbl_80497DE0;
 
 
 extern "C" {

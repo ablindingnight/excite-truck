@@ -4,6 +4,7 @@
 #include <math.h>
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/halfblack.h"
 #include "game/mathutil.h"
 #include "game/pathset.h"
 #include "game/gart.h"
@@ -199,7 +200,6 @@ public:
     s32 player;           // offset 0x44
 };
 
-u32 lbl_8055D5B0 = ARGB(0x7F, 0, 0, 0);
 Vec3Storage gTrackMapCircle[21];
 MapMarker gTrackMapMarkers[16];
 TrackMap gTrackMaps[4];

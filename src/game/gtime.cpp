@@ -3,6 +3,7 @@
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
+#include "game/halfblack.h"
 
 extern "C" {
 void DebugPrint(const char* fmt, ...);  // debug print
@@ -11,8 +12,6 @@ int IsHomeButtonActive(void);
 }
 
 u8 lbl_8055BA00 = 1;
-static MenuItem lbl_80498638;
-u32 lbl_8055F090 = ARGB(0x7F, 0, 0, 0);
 s32 gTimeBase;  // base tick
 s32 gGameTimePrevTick;  // previous tick
 s32 gTimeNow;  // current tick

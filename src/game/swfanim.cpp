@@ -5,6 +5,7 @@
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
+#include "game/halfblack.h"
 #include "game/mathutil.h"
 #include "game/byteswap.h"
 
@@ -76,8 +77,6 @@ struct Sw2 {
 #include "game/swfanim.h"
 
 
-static MenuItem lbl_804986C8;
-u32 lbl_8055F0E8 = ARGB(0x7F, 0, 0, 0);
 
 static inline int SwfChannel(int c, const s8& mul, const s8& add) {
     int v = mul * c / 255 + add * 2;

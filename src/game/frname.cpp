@@ -3,10 +3,11 @@
 // routines are still stubs. Names are guesses apart from the strings.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/menu.h"
+#include "game/halfblack.h"
 #include "game/gart.h"
 #include "game/caricontable.h"
 #include "game/gamedb.h"
-#include "game/menu.h"
 #include "game/menustate.h"
 
 
@@ -19,8 +20,6 @@ void operator delete(void* p);
 
 // Copies at most n - 1 characters and always terminates.
 #include "game/strcopy.h"
-MenuItem lbl_80498ED0;
-u32 lbl_8055F3C0 = ARGB(0x7F, 0, 0, 0);
 s32 gFriendlyNames;
 
 
@@ -153,7 +152,7 @@ void RunStuntRecordsScreen(void) {
         MenuItem("stunt_location_7", lines[6].text, NoCaption()),
         MenuItem("car_icon_7", 5, &lines[6].widget, 0, 0),
         MenuItem(0x1B, -1),
-        lbl_80498ED0,
+        sMenuEnd,
     };
     MenuDesc desc = {"tricks.lyt", items, NULL, 0, 0};
     UIDoMappedDialog(&desc, -999, -999, 1);
