@@ -134,7 +134,6 @@ static inline int ClampI(int x, int lo, int hi) {
 inline f32 Max(f32 a, f32 b) { return a > b ? a : b; }
 inline f32 Min(f32 a, f32 b) { return a < b ? a : b; }
 inline f32 Floor(f32 x) { return floor(x); }
-static inline f32 Sum(f32 a, f32 b) { return a + b; }
 
 // One gate: two posts on the ground plane, an optional ring height.
 // The end points: retail copies them as one 24-byte block in Gate::operator=, so they form one struct.

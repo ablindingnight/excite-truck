@@ -1023,10 +1023,10 @@ void Mist::Update(void) {
         ValPoint back;
         ValVec3 dv;
         back.x = v.x;
-        dv.x = Mul(v.x, dt);
+        dv.x = v.x * dt;
         dv.y = v.y * dt;
         back.y = v.z;
-        dv.z = Mul(v.z, dt);
+        dv.z = v.z * dt;
         f32 k = -rad * (1.0f / (f32)sqrt(Len2(back.x, back.y)));
         back.x *= k;
         back.y *= k;

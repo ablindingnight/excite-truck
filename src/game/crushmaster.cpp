@@ -1388,10 +1388,6 @@ inline int CrushMaster::HandleKey(int p, int key) {
 }
 
 
-static inline void Blend(const TextElem* a, const TextElem* b, const char* text, f32 t) { DrawBlendedTextElement(a, b, text, t); }
-
-static inline f32 Width(TextElem* e, const char* text) { return GetTextElemWidth(e, text); }
-
 inline int CrushMaster::DrawIntro(int view) {
     f32 t = GetRaceProgress()->time;
     f32 end0 = 6.75f;
@@ -1413,12 +1409,12 @@ inline int CrushMaster::DrawIntro(int view) {
             DrawScoreOverlays(GetViewCar(view), 0);
             if (h0 && h1 && body && denom) {
                 char buf[0x14];
-                Blend(h0, h1, GetLocalizedString("PreRaceOverlay:STARS_NEEDED"), Ease(k));
+                DrawBlendedTextElement(h0, h1, GetLocalizedString("PreRaceOverlay:STARS_NEEDED"), Ease(k));
                 FormatIntegerBuffer(buf, sizeof(buf), GetGradeScoreThreshold(GetPassingGrade()));
                 {
                     TextElem e = *body;
-                    e.pos.x -= 0.5f * Width(&e, buf);
-                    Blend(&e, denom, buf, Ease(k));
+                    e.pos.x -= 0.5f * GetTextElemWidth(&e, buf);
+                    DrawBlendedTextElement(&e, denom, buf, Ease(k));
                 }
             }
         }
@@ -1432,7 +1428,7 @@ inline int CrushMaster::DrawIntro(int view) {
             timer = layout.p->Find("timer");
             if (h0 && h1 && body && timer) {
                 char buf[0x14];
-                Blend(h0, h1, GetLocalizedString("PreRaceOverlay:TIME_LIMIT"), Ease(k));
+                DrawBlendedTextElement(h0, h1, GetLocalizedString("PreRaceOverlay:TIME_LIMIT"), Ease(k));
                 {
                     f32 left = endTime - GetWorldTime();
                     left = 0.0f > left ? 0.0f : left;
@@ -1440,8 +1436,8 @@ inline int CrushMaster::DrawIntro(int view) {
                 }
                 {
                     TextElem e = *body;
-                    e.pos.x += 0.5f * Width(&e, buf);
-                    Blend(&e, timer, buf, Ease(k));
+                    e.pos.x += 0.5f * GetTextElemWidth(&e, buf);
+                    DrawBlendedTextElement(&e, timer, buf, Ease(k));
                 }
             }
         }

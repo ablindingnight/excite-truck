@@ -114,7 +114,6 @@ int GetImageHeight(u32);
 // .data (in retail order): defined before the functions so the per-string pieces can be static.
 extern "C" {
 }
-static inline int StyleAddPair(int a,int b) { return a+b; }
 
 
 
