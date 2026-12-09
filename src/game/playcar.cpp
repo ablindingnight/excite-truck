@@ -19,6 +19,7 @@
 #include <revolution/MTX/vec.h>
 #include "game/mathutil.h"
 #include "game/units.h"
+#include "game/vecmul.h"
 #include <math.h>
 
 
@@ -1141,21 +1142,6 @@ static inline BOOL OptRumble(void) { return (gGameFlags & 1) && (gGameFlags & 8)
 // arcade assists (in-air pitch and roll control, a nose-down push while boosting) and the replay/rumble hooks,
 // then works out the force-feedback wobble from the wheels and the car's spin.
 
-/* Helper name unproven */
-static inline void SpinXform(f32* out, const f32* in, const f32* m) {
-    if (out == in) {
-        f32 x = Dot3(in[0], m[0], in[1], m[3], in[2], m[6]);
-        f32 y = Dot3(in[0], m[1], in[1], m[4], in[2], m[7]);
-        f32 z = Dot3(in[0], m[2], in[1], m[5], in[2], m[8]);
-        out[0] = x;
-        out[1] = y;
-        out[2] = z;
-    } else {
-        out[0] = Dot3(in[0], m[0], in[1], m[3], in[2], m[6]);
-        out[1] = Dot3(in[0], m[1], in[1], m[4], in[2], m[7]);
-        out[2] = Dot3(in[0], m[2], in[1], m[5], in[2], m[8]);
-    }
-}
 /* PROVISIONAL (game/buildquery.h, FACTS 2026-11-17 02:20 and 13:40). Between the lean read and the first vector
    statement of the nose-down push retail had a test that only the back end folds, after its first scheduling pass:
    the lean read is scheduled in a block of its own, air is still live there, and air takes f28 instead of sharing
@@ -1425,7 +1411,7 @@ void PlayerDriver::vf48(void) {
     odd = (gPhysicsFrame >> 1) & 1;
     if (!fn_801796B4() && IsReplayRecording() && !IsChalListOpen() &&
         NearZero(body->f2690)) {
-        const f32* v;
+        const Vec* v;
         f32 buzz;
         f32 str;
         f32 airt;
@@ -1474,9 +1460,9 @@ void PlayerDriver::vf48(void) {
         }
         f32 sl;
         f32 ref;
-        v = &body->mtx.rot.x.x;
+        v = &body->mtx.rot.x;
         CarBody* c6;
-        SpinXform(&u.x, v, &spin.x.x);
+        MulVec(&u, v, &spin.x);
         f32 sr2 = c5->wheels[1].comp;
         f32 sl2 = c5->wheels[0].comp;
         slip = MaxF(0.0f, 1.0f - 0.5f * (sl2 + sr2));
