@@ -1274,17 +1274,15 @@ static inline void Rank(TexCache* c, MipSlot* s, f32 score) {
     }
 }
 
-static inline f32 TextureRankScore(f32 a, const f32& b) { return a * b; }
-
 static inline void RankVisibleTexture(int i) {
     TexListEntry* t = &gTextureList[i];
     int stream = t->mip0Bytes != 0;
     if (t->refs > 0 && stream) {
         if (t->uses > 0) {
-            s32 dim = GetTextureMaxDimension(i);
+            f32 dim = (f32)(GetTextureMaxDimension(i) * 2);
             TexCache* c = gTextureCache;
             MipSlot* s = &c->slots[i];
-            f32 score = TextureRankScore((f32)(dim * 2), t->size) - 1.0f;
+            f32 score = dim * t->size - 1.0f;
             s->score = score;
             if (s->state == 2) {
                 s->frame = c->frame;
