@@ -64,14 +64,6 @@ public:
     RVec3 dir;     // offset 0x26C
 };
 
-// The fields of a sphere collision shape this unit touches.
-struct SphereView {
-    void* vtbl;          // offset 0x0
-    CollVolume* owner;   // offset 0x4
-    u8 pad8[0x28 - 0x8];
-    RVec3 center;        // offset 0x28
-};
-
 // CVec: rvec.h's RVec3.
 struct PanelVert {
     PanelVert(void);
@@ -435,7 +427,7 @@ void MoveFrameLocal(RMtx* m, const RVec3* v) {
 }
 
 void UpdateSphereCenter(CollShape* s, const RVec3* c) {
-    SphereView* sp = (SphereView*)s;
+    SphereShape* sp = (SphereShape*)s;
     sp->center.x = c->x;
     sp->center.y = c->y;
     sp->center.z = c->z;
