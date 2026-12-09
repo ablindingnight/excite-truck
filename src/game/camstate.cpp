@@ -15,6 +15,7 @@
 #include <string.h>
 #include "game/mathutil.h"
 #include "game/rotvec.h"
+#include "game/tscale.h"
 #include <math.h>
 
 
@@ -64,17 +65,6 @@ f32 fn_8018AE4C(CarBody* car);
 
 // Chase camera: follows the car's camera mount (the second one when the car is flipped), levels the
 // up vector like AdjustCameraForGround, and adds the car's bounce unless snapping.
-// Helper names unproven: the frame row is a scale then an added scale, as in the target.
-static inline void ScV(f32* o, const f32* a, f32 s) {
-    o[0] = a[0] * s;
-    o[1] = a[1] * s;
-    o[2] = a[2] * s;
-}
-static inline void AddSV(f32* o, const f32* a, f32 s) {
-    o[0] += a[0] * s;
-    o[1] += a[1] * s;
-    o[2] += a[2] * s;
-}
 void CalculateCameraPoseFromCar(CamRec* c) {
     Mat3 rot;
     Mat3 flip;
@@ -121,15 +111,15 @@ void CalculateCameraPoseFromCar(CamRec* c) {
     c->v28.x = c->v28.x + n.x * (1.0f - k);
     c->v28.y = c->v28.y + n.y * (1.0f - k);
     c->v28.z = c->v28.z + n.z * (1.0f - k);
-    ScV(&c->pose.basis.y.x, &c->v28.x, 0.5f);
-    AddSV(&c->pose.basis.y.x, &c->carFrame.basis.y.x, 0.5f);
+    TScale(&c->pose.basis.y, &c->v28, 0.5f);
+    TAddSTo(&c->pose.basis.y, &c->carFrame.basis.y, 0.5f);
     PSVECCrossProduct(&c->pose.basis.y, &c->pose.basis.z, &c->pose.basis.x);
     PSVECCrossProduct(&c->pose.basis.x, &c->pose.basis.y, &c->pose.basis.z);
     Orthonormalize(&c->pose);
     if (!c->reset) {
-        ScV(&c->v34.x, &c->v34.x, 0.96f);
+        TScale(&c->v34, &c->v34, 0.96f);
         bounce.Set(fn_8018AE3C(c->car), fn_8018AE44(c->car), fn_8018AE4C(c->car));
-        AddSV(&c->v34.x, &bounce.x, 1.0f - 0.96f);
+        TAddSTo(&c->v34, &bounce, 1.0f - 0.96f);
         f32 f = 5.0f * (-0.005f * fn_8018AE4C(c->car));
         c->pose.origin.x = c->pose.origin.x + c->carFrame.basis.z.x * f;
         c->pose.origin.y = c->pose.origin.y + c->carFrame.basis.z.y * f;
@@ -319,8 +309,8 @@ void AdjustCameraForGround(CamRec* c, const CVec3* move) {
     c->v28.x = c->v28.x + n.x * (1.0f - k);
     c->v28.y = c->v28.y + n.y * (1.0f - k);
     c->v28.z = c->v28.z + n.z * (1.0f - k);
-    ScV(&c->pose.basis.y.x, &c->v28.x, 0.5f);
-    AddSV(&c->pose.basis.y.x, &c->carFrame.basis.y.x, 0.5f);
+    TScale(&c->pose.basis.y, &c->v28, 0.5f);
+    TAddSTo(&c->pose.basis.y, &c->carFrame.basis.y, 0.5f);
     PSVECCrossProduct(&c->pose.basis.y, &c->pose.basis.z, &c->pose.basis.x);
     PSVECCrossProduct(&c->pose.basis.x, &c->pose.basis.y, &c->pose.basis.z);
     Orthonormalize(&c->pose);
