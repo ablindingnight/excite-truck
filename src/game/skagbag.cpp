@@ -5,6 +5,7 @@
 // ids for the caller. Names are guesses apart from the strings.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/v2.h"
 
 extern "C" {
 void* memset(void* dst, int c, size_t n);
@@ -183,7 +184,7 @@ SkagGrid* gSkagGrids[128];      // by radius
 // as TP JGeometry.h / TWW 2D dot; its inline return is a real force-load boundary (CInline_ReturnCheck).
 static inline f32 Dot2(f32 ax, f32 bx, f32 ay, f32 by) { return ax * bx + ay * by; }
 inline void SkagPoint::Place(const f32* pt, f32 size, f32 mid) {
-    f32 s[2];
+    V2C s;
     f32 dx = pt[0] - size * mid;
     f32 dy = pt[1] - size * mid;
     u16 q = 0;
@@ -201,13 +202,11 @@ inline void SkagPoint::Place(const f32* pt, f32 size, f32 mid) {
     const f32* v;
     int k = map[q];  /* local quadrant (form unproven): no reload of quad after the store */
     quad = k;
-    f32 t = (pt[1] - size * mid) / size;  /* y ratio first, stored after s[0] (form unproven) */
-    s[0] = (pt[0] - size * mid) / size;
-    s[1] = t;
+    s.Set((pt[0] - size * mid) / size, (pt[1] - size * mid) / size);
     u = kAxes[k];
     v = kAxes[(k + 1) & 3];
-    x = Dot2(u[0], s[0], u[1], s[1]);
-    y = Dot2(v[0], s[0], v[1], s[1]);
+    x = Dot2(u[0], s.x, u[1], s.y);
+    y = Dot2(v[0], s.x, v[1], s.y);
 }
 
 // Inverse of Place: back into a size x size square.

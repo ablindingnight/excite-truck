@@ -16,6 +16,10 @@ struct V2C : V2 {
         x = ax;
         y = ay;
     }
+    void Set(f32 ax, f32 ay) {
+        x = ax;
+        y = ay;
+    }
 };
 
 #endif
