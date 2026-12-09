@@ -9,6 +9,7 @@
 #include "game/v2.h"
 #include <revolution/MTX/vec.h>
 #include "game/mathutil.h"
+#include "game/mvec4.h"
 #include <math.h>
 
 // Ring radius (name unproven). A whole number, so MWCC keeps the load.
@@ -59,22 +60,9 @@ struct MWWheel {
     u8 padC[0x10 - 0xC];
 };
 
-// The solver's 4-vector record (copied by value).
-struct MWSolVec {
-    MWSolVec(void) {}
-    FloatVal W(void) const { return FloatVal(w); }
-    f32 x, y, z, w;
-};
+// The solver's 4-vector record (copied by value): mvec4.h's MVec4.
+typedef MVec4 MWSolVec;
 
- /* Helper name unproven */
-static inline MWSolVec MWSolVec4(f32 x, f32 y, f32 z, f32 w) {
-    MWSolVec v;
-    v.y = y;
-    v.x = x;
-    v.z = z;
-    v.w = w;
-    return v;
-}
 
 // MWV3: rvec.h's RVec3.
 
@@ -94,10 +82,8 @@ struct MWV4 {
         z = p.z;
         w = w_;
     }
-    MWSolVec Sol(void) const { return MWSolVec4((*this)[0], (*this)[1], (*this)[2], (*this)[3]); }
+    MWSolVec Sol(void) const { return MWSolVec(x, y, z, w); }
     f32& operator[](int i) { return (&x)[i]; }
-    // PROVISIONAL const lane-query boundary: return the actual loaded field value.
-    f32 operator[](int i) const { f32 value = (&x)[i]; return value; }
     f32 x, y, z, w;
 };
 
