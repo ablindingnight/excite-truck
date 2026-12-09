@@ -995,8 +995,8 @@ void PartSys::DrawAnimated(Particle* p, int n) {
 
 
 // Name unproven.
-static inline f32 ParticleLightFraction(f32 y, const f32& originY, f32 inv, f32 shade) {
-    return 1.0f - shade * (1.0f - inv * (y - originY));
+static inline f32 ParticleLightFraction(const V3& v, const V3& origin, f32 inv, f32 shade) {
+    return 1.0f - shade * (1.0f - inv * (v.y - origin.y));
 }
 
 void PartSys::DrawRotating(Particle* p, int n) {
@@ -1049,7 +1049,7 @@ void PartSys::DrawRotating(Particle* p, int n) {
         q[2].v = q[3].v = 1.0f;
         PVtx* v = q;
         for (int k = 0; k < 4; k++, v++) {
-            f32 lit = 255.0f * ParticleLightFraction(v->pos.y, pos.y, inv, shade);
+            f32 lit = 255.0f * ParticleLightFraction(v->pos, pos, inv, shade);
             u8 al = MinI(MaxI((int)(p->size * (fade * (255.0f * (alphaConst + alphaRamp * t)))), 0), 0xFF);
             u8 r = Byte(lit * (redConst + redRamp * t));
             u8 g = Byte(lit * (greenConst + greenRamp * t));
