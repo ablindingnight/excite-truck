@@ -78,13 +78,6 @@ struct Sw2 {
 
 
 
-static inline int SwfChannel(int c, const s8& mul, const s8& add) {
-    int v = mul * c / 255 + add * 2;
-    v = v > 0 ? v : 0;
-    v = v < 255 ? v : 255;
-    return v;
-}
-
 // SwfPt: valvec3.h's ValVec3.
 void SwfAnim::DrawItem(const Sw2Item* it) {
     ValVec3 pts[4];
@@ -105,10 +98,10 @@ void SwfAnim::DrawItem(const Sw2Item* it) {
     int cr = (u8)(c >> 16);
     int cg = (u8)(c >> 8);
     int cb = (u8)c;
-    int a = SwfChannel(ca << 1, cx->mul[3], cx->add[3]);
-    int r = SwfChannel(cr << 1, cx->mul[0], cx->add[0]);
-    int g = SwfChannel(cg << 1, cx->mul[1], cx->add[1]);
-    int b = SwfChannel(cb << 1, cx->mul[2], cx->add[2]);
+    int a = ClampByte(cx->mul[3] * (ca << 1) / 255 + cx->add[3] * 2);
+    int r = ClampByte(cx->mul[0] * (cr << 1) / 255 + cx->add[0] * 2);
+    int g = ClampByte(cx->mul[1] * (cg << 1) / 255 + cx->add[1] * 2);
+    int b = ClampByte(cx->mul[2] * (cb << 1) / 255 + cx->add[2] * 2);
     u32 color = ARGB(a, r, g, b);
     s32 ctx = GetTopUIContext();
     SetUIVertex(&v[0], color, pts[0].x, pts[0].y, 0.0f, 0.0f, 0.0f);
