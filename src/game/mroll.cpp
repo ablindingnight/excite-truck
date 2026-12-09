@@ -768,8 +768,6 @@ extern "C" {
 // Car picker constructor: starts on the car whose id is *idOut (the first car if none matches).
 
 
-
-
 }  // extern "C"
 
 StatPanel::StatPanel(void) {
@@ -825,10 +823,6 @@ void StatBarRefresh(StatBar* b) {
     b->Update();
     b->Exit();
 }
-
-
-
-
 
 
 extern "C" {
@@ -909,8 +903,6 @@ extern const f32 lbl_80563794;  // 4.0 arrow gap
 
 // Colour chooser: a sliding strip of colour swatches (faded and clipped at the edges) with arrows that
 // flash when stepped; without a car (or hidden) it shows its label instead.
-// Helper name unproven: half of a size, the value stays the left operand.
-static inline f32 HalfF(f32 v) { return v * lbl_80563784; }
 
 void ColorPick::Draw(void) {
     if (this->vehicle && this->vf0C()) {
@@ -959,13 +951,15 @@ void ColorPick::Draw(void) {
             if (this->color > 0) {
                 gArtSet* art = GetBlinkerArt(0);
                 f32 ah = GetArtHeight(art, 1);
-                f32 ay = y - HalfF(h - ah);
+                f32 over = h - ah;
+                f32 ay = y - over * lbl_80563784;
                 f32 gap = lbl_80563794 + this->leftFlash;
                 DrawArtPictureAtPosition(art, 1, x - GetPictureWidth(art, 1) - gap, ay, lbl_80563758);
             }
             if (this->color < this->vehicle->num_colors - 1) {
                 gArtSet* art = GetBlinkerArt(1);
-                f32 ay = y - HalfF(h - GetArtHeight(art, 1));
+                f32 over = h - GetArtHeight(art, 1);
+                f32 ay = y - over * lbl_80563784;
                 DrawArtPictureAtPosition(art, 1, lbl_80563794 + this->rightFlash + (x + w), ay,
                             lbl_80563758);
             }
