@@ -774,7 +774,8 @@ extern "C" {
 
 StatPanel::StatPanel(void) {
     memset(this, 0, sizeof(CarStats));
-    for (int i = 0; i < sizeof(text) / sizeof(text[0]); i++) {
+    int i;
+    for (i = 0; i < 5; i++) {
         text[i][0] = 0;
     }
 }
