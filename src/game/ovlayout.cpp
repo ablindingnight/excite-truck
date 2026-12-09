@@ -159,9 +159,7 @@ char* FormatFlagNames(char* buf, int n, u32 flags, const FlagName* tbl) {
 
 u8 InterpolateAndClampValue(u32 a, u32 b, f32 t) {
     f32 f = (f32)a + t * ((f32)b - (f32)a);
-    int v = Round(f);
-    v = v > 0 ? v : 0;
-    return v < 0xFF ? v : 0xFF;
+    return ClampByte(Round(f));
 }
 
 int CountNamedChildren(ValueTable* t, const char* name) {
