@@ -29,6 +29,7 @@
 #include "game/groundvis.h"
 #include "game/psys.h"
 #include "game/units.h"
+#include <math.h>
 
 
 template <class O, class P, class V> static inline void CbProbe(O* a, O* b, const P* pos, const V* vel, f32 ka, f32 kb) { a->x = pos->x + vel->x * ka; a->y = pos->y + vel->y * ka; a->z = pos->z + vel->z * ka; b->x = pos->x + vel->x * kb; b->y = pos->y + vel->y * kb; b->z = pos->z + vel->z * kb; }
@@ -1181,8 +1182,6 @@ int HasWater(void);
 f32 GetWaterHeight(void);
 void UpdateHingedParts(CarBody* p);
 u32 GetCarGear(CarBody* p);
-double asin(double x);
-double fmod(double x, double y);
 extern CarElem* gCarElems;  // carelem.cpp: one per car
 }
 
@@ -1272,7 +1271,6 @@ f32 GetCarRumbleLevel(s32 id);
 void SetCarRumbleLevel(s32 id, f32 v);
 void CrashCar(CarBody* p);
 f32 fn_801DCEC0(s16 id, f32 x, f32 z);  // heightfld.cpp defines it with the same parameters (unused)
-double sqrt(double x);
 }
 
 extern "C" {
@@ -2646,7 +2644,6 @@ extern s32 gPhysicsFrame;  // frame counter
 void UpdateCarDamageModel(CarBody* p, u8* m);
 u32 GetCarGear(CarBody* p);
 void FillCarFlappingParts(CarBody* p, CarDrawState* m);
-double sqrt(double);
 static inline void LerpSnapshotMatrix(RMtx* out, const RMtx* previous, const RMtx* current, f32 t) {
     f32* o = (f32*)out;
     const f32* prev = (const f32*)previous;
@@ -3276,9 +3273,7 @@ void BuildSpringSystem(CarBody* p) {
 
 }  // extern "C"
 
-#include <math.h>
 extern "C" {
-double fmod(double x, double y);
 
 // Feeds the flapping parts (flags/aerials at 0x26C4/0x26C8) their wind and motion input.
 void UpdateFlappingParts(CarBody* p) {

@@ -15,6 +15,7 @@
 #include "game/vpos.h"
 #include "game/math_types.h"
 #include "game/mat3_inl.h"
+#include <math.h>
 
 #define F32(p, o) (*(f32*)((u8*)(p) + (o)))
 #define S32(p, o) (*(s32*)((u8*)(p) + (o)))
@@ -55,8 +56,6 @@ void gxForgetTexture(u8* p);
 void UIShowGroup(int s);
 void UIHideGroup(int s);
 f32 PSVECDotProduct(const f32* a, const f32* b);
-double sqrt(double x);
-double sin(double x);
 }
 
 const char* AchievementsGetLevelModel(int cat, int level);

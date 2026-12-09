@@ -14,10 +14,10 @@
 #include "game/carbody.h"
 #include "game/plainvec.h"
 #include "game/mathutil.h"
+#include <math.h>
 
 
 extern "C" {
-double sqrt(double x);
 void DebugPrint(const char* fmt, ...);  // debug print
 void* MemAllocType1(const char* tag, s32 size);  // MemAlloc
 void MemFreeType1(void* p);                     // MemFree

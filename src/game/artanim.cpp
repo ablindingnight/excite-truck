@@ -11,6 +11,7 @@
 #include "macros.h"
 #include "game/strcopy.h"
 #include "game/mathutil.h"
+#include <math.h>
 
 void* operator new(size_t size, const char* name);
 void* operator new[](size_t size, const char* name);
@@ -142,9 +143,6 @@ extern "C" void FreeValueTable(ValueTable* t);
 
 extern "C" {
 void* memset(void* p, int c, size_t n);
-double sqrt(double x);
-double sin(double x);
-double cos(double x);
 s32 SetFogEnabled(s32 mode);
 void QuatSlerp(Quat* out, const Quat* a, const Quat* b, f32 t);  // slerp
 void SetDrawAlpha(f32 alpha);

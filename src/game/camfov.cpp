@@ -15,12 +15,11 @@
 #include "game/plainvec.h"
 #include "game/rvec.h"
 #include <string.h>
+#include <math.h>
 
 
 extern "C" {
 int GetPhysViewCount(void);
-double tan(double x);
-double atan(double x);
 }
 
 extern f32 lbl_8049A208[];
@@ -172,7 +171,6 @@ f32 CalculateCameraFieldOfView(const CamRec* cr) {
     return r;
 }
 
-double cos(double x);
 
 // Returns the view angle; scales *scale so that wider views keep the reference framing.
 f32 CalculateViewAngleScale(const CamRec* p, f32* scale) {

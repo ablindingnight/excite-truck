@@ -6,9 +6,9 @@
 #include "game/gamemode.h"
 #include "game/v2.h"
 #include "game/arrayref.h"
+#include <math.h>
 
 extern "C" {
-double sqrt(double x);
 void MemFreeType1(void* p);  // MemFree
 }
 

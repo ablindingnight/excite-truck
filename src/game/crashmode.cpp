@@ -17,10 +17,10 @@
 #include <revolution/MTX/vec.h>
 #include "game/carbody.h"
 #include "game/plainvec.h"
+#include <math.h>
 
 extern "C" {
 int strcasecmp(const char* a, const char* b);
-double fmod(double x, double y);
 ValueTable* LoadValueTable(const char* name);  // load value file
 void FreeValueTable(ValueTable* t);
 const char* GetLocalizedString(const char* key);  // localize

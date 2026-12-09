@@ -7,6 +7,7 @@
 #include "game/clamp01.h"
 #include "game/math_types.h"
 #include "game/mathutil.h"
+#include <math.h>
 
 void* operator new(size_t size, const char* tag);
 
@@ -66,7 +67,6 @@ void* memset(void* p, int c, u32 n);
 char* strcpy(char* d, const char* s);
 char* strcat(char* d, const char* s);
 char* strrchr(const char* s, int c);
-double sqrt(double x);
 void* ResourceGet(const char* name, u32 type, u32* version, u32* size, u8* first, u8* swapped);
 void ReleaseResource(void* res);
 void* CreateResourceStreamBuf(u32 size);

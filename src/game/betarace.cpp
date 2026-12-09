@@ -1930,7 +1930,6 @@ void DrawLapTitleOverlay(int);
 extern "C" {
 int GetViewCount(void);
 int IsTutorialTaskActive(void);
-double fmod(double x, double y);
 void InterpolateTextElement(TextElem* out, const TextElem* a, const TextElem* b, f32 t);
 f32 GetCenterLineLength(void);
 s32 GetDifficultyLevel(void);  // difficulty
@@ -2230,7 +2229,6 @@ void BetaCar::DrawWinner(ILayout* l) const {
 
 extern "C" {
 u32 LerpPackedColor(u32 a, u32 b, f32 t);
-double fmod(double x, double y);
 void RecordAwardRaceTime(int id, int done, f32 t);
 void PushRaceScoreAndGrade(int id, s32 total, s32 grade);
 }
@@ -2432,7 +2430,6 @@ void WaitForResourceSet(const char* res);
 const char* GetDifficultyString(const char* key, int a, int event);
 int ResourceExists(const char* name);
 ValueTable* TryLoadValueTable(const char* name);
-double ceil(double x);
 
 // The retail data keeps this track name before the lap-limit strings.
 namespace {
@@ -2666,7 +2663,6 @@ extern f32 scoreFactor;  // score factor
 extern "C" {
 s32 GetDifficultyLevelIndex(const char* s);
 f32 GetGroundHeightNoHint(f32 x, f32 z);  // ground height
-double sqrt(double x);
 int sprintf(char* s, const char* fmt, ...);
 }
 
@@ -2829,7 +2825,6 @@ void SnapToGroundWithHint(s16* h, const f32* pos);
 s32 GetUtilCenterline(void);
 void GetModelBox(s32 model, f32* box);
 TrackSample LocateOnRacingLine(s32 track, const V2* xz);  // idealline: returns the ILPos by value
-double acos(double x);
 s32 AllocObjectHandles(int a);
 s32 AddSolObj(BoxShape* v, const f32* m, s32 h);
 }
@@ -3087,8 +3082,6 @@ void fn_80167840(RaceCarRec* rc);
 s32 CountPlayerRingEffects(int id);
 int GetPlayerCarIndex(int view);
 void CheckTurtleEnabled(f32 left);
-double floor(double x);
-double cos(double x);
 }
 
 extern s32 gCarBodyCount;  // cars in the race

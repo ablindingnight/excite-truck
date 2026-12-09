@@ -7,10 +7,8 @@
 #include "game/camblend.h"
 #include <revolution/MTX/vec.h>
 #include "game/mathutil.h"
+#include <math.h>
 
-extern "C" {
-double sqrt(double x);
-}
 
 // CfVec: rvec.h's RVec3.
 #include "game/quat.h"

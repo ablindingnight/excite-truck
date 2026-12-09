@@ -16,6 +16,7 @@
 #include "game/carbody.h"
 #include "game/shapes.h"
 #include "game/math_types.h"
+#include <math.h>
 
 extern "C" {
 int strcmp(const char* a, const char* b);
@@ -23,7 +24,6 @@ int strcasecmp(const char* a, const char* b);
 void DebugPrint(const char* fmt, ...);  // debug print
 ValueTable* TryLoadValueTable(const char* name);
 void FreeValueTable(ValueTable* t);
-double sqrt(double x);
 f32 PSVECDotProduct(const void* a, const void* b);
 void SortArray(void* base, int num, int size, int (*cmp)(const void*, const void*));  // qsort
 }

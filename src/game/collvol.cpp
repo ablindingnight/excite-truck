@@ -10,12 +10,9 @@
 #include "game/shapes.h"
 #include "game/mathutil.h"
 #include "game/rotvec.h"
+#include <math.h>
 
 extern "C" {
-double cos(double x);
-double sqrt(double x);
-double acos(double x);
-double sin(double x);
 void DebugPrint(const char* fmt, ...);  // debug print
 void ResetGroundHint(s16* h);
 }

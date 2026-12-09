@@ -5,6 +5,7 @@
 #include "game/mtx33.h"
 #include "game/arrayref.h"
 #include "game/math_types.h"
+#include <math.h>
 
 extern "C" {
 ValueTable* TryLoadValueTable(const char* name);  // load value file, quiet
@@ -14,7 +15,6 @@ s32 mrModelLoad(const char* name, int a, int b);
 void mrModelUnload(s32 model);
 f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);  // random float
 void DrawWholeModel(s32 model, const ValMatrix* m);
-double sin(double x);
 }
 
 // Mtx33: mtx33.h.

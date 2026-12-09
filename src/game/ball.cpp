@@ -25,9 +25,9 @@
 #include "game/units.h"
 #include "game/tscale.h"
 #include "game/phobnode.h"
+#include <math.h>
 
 extern "C" {
-double sqrt(double x);
 f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);  // random float
 void AppendPhysEvent(int type, const void* data, int size);  // post event
 void ResetGroundHint(s16* h);

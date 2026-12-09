@@ -19,6 +19,7 @@
 #include "game/units.h"
 #include <revolution/MTX.h>
 #include "game/strcopy.h"
+#include <math.h>
 /* Helper unproven: retail creates 2250.0f (the far clip passed in CarUIScreen::Draw) as the FIRST .sdata2 entry, so an
    unused static function with that literal was compiled before any other code (the linker drops it; the constant
    stays). A one-field const struct read in Draw gives the same pool. */
@@ -471,11 +472,6 @@ void* memmove(void* dst, const void* src, size_t n);
 }  // extern "C"
 f32 Dot(float, float, float, float, float, float);
 extern "C" {
-double atan(double x);
-double ceil(double x);
-double cos(double x);
-double sin(double x);
-double sqrt(double x);
 AsyncResourceSet* CreateAsyncResourceSet(s32 size, const char* name);
 int RestartAsyncResourceSet(AsyncResourceSet* s, const char* name);
 void DeleteAsyncResourceSet(AsyncResourceSet* s);

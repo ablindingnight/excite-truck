@@ -20,11 +20,11 @@
 #include "game/units.h"
 #include <revolution/MTX/mtxtypes.h>  // Vec
 #include "game/strcopy.h"
+#include <math.h>
 
 extern "C" {
 int sscanf(const char* s, const char* fmt, ...);
 char* strchr(const char* s, int c);
-double atan2(double y, double x);
 f32 PSVECDotProduct(const void* a, const void* b);
 f32 PSVECMag(const void* v);
 }

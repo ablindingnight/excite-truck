@@ -21,6 +21,7 @@
 #include "game/mathutil.h"
 #include "game/units.h"
 #include "game/deity.h"
+#include <math.h>
 
 #define F32(p, o) (*(f32*)((u8*)(p) + (o)))
 
@@ -128,8 +129,6 @@ void GamePanic(const char* fmt, ...);  // fatal
 void DebugPrint(const char* fmt, ...);  // warning print
 f32 PSVECDotProduct(const void* a, const void* b);
 f32 PSVECMag(const void* a);
-double sqrt(double x);
-double fmod(double x, double y);
 f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);  // random float
 int RandomInt(int seed, int n);           // random int
 void GetControllerConfigName(void* a);

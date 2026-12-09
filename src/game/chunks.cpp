@@ -13,6 +13,7 @@
 #include "game/strcopy.h"
 #include "game/mathutil.h"
 #include "game/rotvec.h"
+#include <math.h>
 
 void* operator new(size_t size, const char* tag);
 
@@ -20,9 +21,6 @@ extern "C" {
 void* memset(void* p, int c, u32 n);
 int strcmp(const char* a, const char* b);
 int strncasecmp(const char* a, const char* b, u32 n);
-double sqrt(double x);
-double sin(double x);
-double cos(double x);
 }
 
 

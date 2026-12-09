@@ -25,6 +25,7 @@
 #include "game/words12.h"
 #include "game/mathutil.h"
 #include "game/rotvec.h"
+#include <math.h>
 
 class CenterLine;
 
@@ -283,8 +284,6 @@ static inline void ShakeMul(Mat3* pd, const Mat3* pa, const Mat3* pb) {
 // ShakeVec: rvec.h's RVec3.
 extern "C" {
 int IsCameraRacerSlotActive(int view);
-double sin(double x);
-double cos(double x);
 
 struct CamTrackPos {
     IdealPoint* seg;  // offset 0x0
@@ -717,8 +716,6 @@ int GetJumpCamBlend(int target, f32* out);
 CarBody* GetRaceCarRec(int car);
 int IsPhysicsPaused(void);
 f32 GetCarRumbleLevel(int car);
-double tan(double x);
-double fabs(double x);
 void UpdateCameraMode(CamRec* c, u8* own, int idx);
 void UpdateChaseCameraShake(CamRec* c, int idx);
 extern s32 gPhysicsFrame;  // frame counter
@@ -1092,9 +1089,6 @@ int fn_80268BA4(int mode) {
     return r;
 }
 
-double sqrt(double x);
-double sin(double x);
-double cos(double x);
 void SnapToGround(f32* pos);  // drop onto the ground
 
 struct CamPt {

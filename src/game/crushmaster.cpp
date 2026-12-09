@@ -32,6 +32,7 @@
 #include "game/groundvis.h"
 #include "game/carbody.h"
 #include <stdarg.h>
+#include <math.h>
 
 // Art animation player (artanim.cpp).
 struct ArtXform;  // artanim.cpp
@@ -43,10 +44,6 @@ extern f32 gPhysicsTime;  // time
 extern "C" {
 void* memset(void* dst, int c, u32 n);
 u32 strlen(const char* s);
-double sqrt(double x);
-double cos(double x);
-double sin(double x);
-double fmod(double x, double y);
 void DebugPrint(const char* fmt, ...);  // debug print
 void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 void SafeSprintf(char* buf, int size, const char* fmt, ...);

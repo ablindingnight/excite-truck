@@ -12,6 +12,7 @@
 #include "game/math_types.h"
 #include "game/mathutil.h"
 #include "game/camblend.h"
+#include <math.h>
 
 // The unit's module tag, registered by its static initializer (the 8-byte function after the code, formerly the
 // separate split unk_8026E224).
@@ -270,7 +271,6 @@ CamFrame gBlimpCamFrame;
 CamVec gFreeCamVelocity;  // velocity
 CamVec gFreeCamSpin;  // spin
 
-double sqrt(double x);
 void DebugPrint(const char* fmt, ...);
 void ResetGroundHint(s16* hint);
 

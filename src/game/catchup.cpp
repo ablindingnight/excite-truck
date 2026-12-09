@@ -4,10 +4,8 @@
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/mathutil.h"
+#include <math.h>
 
-extern "C" {
-double sqrt(double x);
-}
 
 extern f32 __float_epsilon[];  // FLT_EPSILON (MSL)
 

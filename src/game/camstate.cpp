@@ -15,6 +15,7 @@
 #include <string.h>
 #include "game/mathutil.h"
 #include "game/rotvec.h"
+#include <math.h>
 
 
 extern "C" {
@@ -56,7 +57,6 @@ static inline void MulVec(CVec3* out, const CVec3* in, const PlainValMatrix* m) 
 
 int GetGroundAtXZ(const s16* hint, f32* pos, f32* normal, int* flags, f32 x, f32 z);
 
-double cos(double x);
 
 f32 fn_8018AE3C(CarBody* car);
 f32 fn_8018AE44(CarBody* car);
@@ -230,8 +230,6 @@ void UpdateOverheadCamera(u8* unused, CamRec* cr) {
     cr->vel.y = 0.0f;
 }
 
-double tan(double x);
-double atan(double x);
 extern f32 __float_epsilon[];  // epsilon
 
 // Aims the camera frame (0x58) from its position (0x7C) at the look point (0x4C), with world y as up
@@ -356,8 +354,6 @@ void fn_80274EA8(CamRec* cr) {
     UpdateCameraOrientation(cr, -1.0f, 25.0f, 6.0f, 0.15f);
 }
 
-double sin(double x);
-double cos(double x);
 
 // CamVec: rvec.h's RVec3.
 
@@ -457,9 +453,6 @@ void fn_80275938(CamRec* cr) {
     cr->fov = 0.017453292f * fovv;
 }
 
-double fmod(double x, double y);
-double sin(double x);
-double cos(double x);
 int SnapToGroundWithHint(u8* ground, f32* pos);
 extern f32 gPhysicsTime;         // game time
 f32 gOrbitCamGroundY;

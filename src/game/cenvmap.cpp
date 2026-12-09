@@ -8,6 +8,7 @@
 #include "game/red.h"
 #include <revolution/MTX/vec.h>
 #include "game/mathutil.h"
+#include <math.h>
 
 // EVec3: valvec3.h's ValVec3.
 struct EVec2 {
@@ -40,11 +41,6 @@ struct EnvTex {
 #include "game/tfixed.h"
 
 extern "C" {
-double asin(double x);
-double atan2(double y, double x);
-double cos(double x);
-double sin(double x);
-double sqrt(double x);
 int ResourceExists(const char* name);
 int SafeSprintf(char* buf, int size, const char* fmt, ...);  // snprintf
 f32 GetHeightfieldHeight(int a, f32 x, f32 z);                          // terrain height

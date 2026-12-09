@@ -6,6 +6,7 @@
 #include "game/gart.h"
 #include "game/menustate.h"
 #include "game/mathutil.h"
+#include <math.h>
 void* operator new(unsigned long size, const char* tag);
 void* operator new[](unsigned long,const char*);
 extern "C" {
@@ -314,7 +315,6 @@ void SpawnCreditsFire(f32,f32);
 void CalculateScreenPosition(f32*,f32*,int,int);
 f32 GetRandomFloatInRange(int,f32,f32);
 int RandomInt(int,int);
-f64 cos(f64);f64 sin(f64);
 
 }
 inline void CreditFontGroupFields::Spawn(const ValPoint& position) {CreditFontGroupFields* self=this;
