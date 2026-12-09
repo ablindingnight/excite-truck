@@ -8,6 +8,7 @@
 #include "game/moduletag.h"
 #include "game/highscore.h"
 #include "game/pathcareer.h"
+#include "game/haschild.h"
 
 extern "C" {
 int strcmp(const char* a, const char* b);
@@ -103,8 +104,6 @@ static inline int FindContestIdx(Oracle* o, const char* name) {
     }
     return -1;
 }
-
-static inline bool HasChild(ValueNode* n, const char* name) { return n->FindChild(name) != 0; }
 
 static inline bool StrEq(const char* a, const char* b) { return strcasecmp(a, b) == 0; }
 

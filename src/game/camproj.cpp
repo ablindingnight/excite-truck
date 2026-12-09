@@ -2,6 +2,7 @@
 // for the race, the menus and the intro. Names are guesses.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/mathutil.h"
 
 int GetEventSizeClass(int type);
 
@@ -29,8 +30,6 @@ struct ProjState {
 
 extern const f32 kDefaultFovDegrees = 61.5f;  // default field of view (degrees)
 f32 gProjectionFov = 61.5f;  // field of view (radians once set)
-
-inline f32 DegToRad(f32 d) { return 0.017453292f * d; }
 
 u8 gUseFixedNearFar;
 u8 gRaceProjectionActive;

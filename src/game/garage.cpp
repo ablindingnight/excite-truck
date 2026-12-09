@@ -11,6 +11,7 @@
 #include "game/gamedb.h"
 #include "game/menustate.h"
 #include <math.h>
+#include "game/nearzero.h"
 // The car list interface the garage is handed (gamedo.cpp calls it SessionScreen). Only its destructor has a
 // body; the list classes implement the rest.
 #include "game/sessionscreen.h"
@@ -238,8 +239,6 @@ static inline u32 GetSelColor(u8* p) {
 
 extern "C" int SafeSprintf(char* buf, int n, const char* fmt, ...);
 extern "C" const char* GetLocalizedString(const char* key);
-
-static inline int NearZero(f32 x) { return (f32)__fabs(x) <= __float_epsilon[0]; }
 
 extern "C" {
 

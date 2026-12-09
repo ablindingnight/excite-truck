@@ -12,6 +12,7 @@
 #include "game/raceopts.h"
 #include <revolution/MTX/vec.h>
 #include "game/carbody.h"
+#include "game/stopsound.h"
 
 inline f32 RaceCarRec::Speed(void) const { return speed; }
 
@@ -634,13 +635,6 @@ inline void TimedTracker::StopTimed(const RaceCarRec* rc, int achievement) {
 inline void AirTracker::Stop(const RaceCarRec* rc) { StopTimed(rc, 3); }
 
 // RaceCarVec: valvec3.h's ValVec3.
-
-inline void StopSound(GameSound* s) {
-    if (s) {
-        s->stop = 1;
-        s->restart = 0;
-    }
-}
 
 inline void PlaySound(GameSound* s) {
     s->start = 1;

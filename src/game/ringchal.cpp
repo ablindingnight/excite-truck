@@ -26,6 +26,8 @@
 #include <revolution/MTX/vec.h>
 #include "game/springcar.h"
 #include "game/sound.h"
+#include "game/clamp01.h"
+#include "game/haschild.h"
 
 // Art animation player (artanim.cpp).
 struct ArtXform;  // artanim.cpp
@@ -807,8 +809,6 @@ static inline int CountTeles(ValueNode* set) {
     return n;
 }
 
-static inline bool HasChild(ValueNode* n, const char* name) { return n->FindChild(name) != 0; }
-
 u8 ObjSet::Load(ValueNode* set, ValueTable** dynos) {
     ValueNode* c;
     infos = new ("ObjectInfo") IArray<ObjInfo>(CountInfos(set), "rc_object_info");
@@ -1474,11 +1474,6 @@ inline void RingResults::Reset(void) {
     Stop(s24);
     Stop(s28);
     Stop(s2C);
-}
-
-static inline f32 Clamp01(f32 x) {
-    f32 r = 1.0f < x ? 1.0f : x;
-    return r > 0.0f ? r : 0.0f;
 }
 
 static inline f32 Ease(f32 t) {

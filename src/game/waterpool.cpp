@@ -11,6 +11,9 @@
 #include "macros.h"
 #include <revolution/MTX.h>
 #include <math.h>
+#include "game/mathutil.h"
+#include "game/sqrtf.h"
+#include "game/vecmul.h"
 
 struct WaterCar {
     Vec axes[3];  // offset 0x0
@@ -183,32 +186,6 @@ void* operator new[](size_t size, const char* name);
 extern void* gCarModels[];  // car models
 extern f32 __float_epsilon[];    // FLT_EPSILON
 
-static inline f32 Dot3(f32 ax, f32 bx, f32 ay, f32 by, f32 az, f32 bz) { return ax * bx + ay * by + az * bz; }
-
-static inline void MulVec(Vec* out, const Vec* in, const Vec* m) {
-    if (out == in) {
-        f32 x = Dot3(in->x, m[0].x, in->y, m[1].x, in->z, m[2].x);
-        f32 y = Dot3(in->x, m[0].y, in->y, m[1].y, in->z, m[2].y);
-        f32 z = Dot3(in->x, m[0].z, in->y, m[1].z, in->z, m[2].z);
-        out->x = x;
-        out->y = y;
-        out->z = z;
-    } else {
-        out->x = Dot3(in->x, m[0].x, in->y, m[1].x, in->z, m[2].x);
-        out->y = Dot3(in->x, m[0].y, in->y, m[1].y, in->z, m[2].y);
-        out->z = Dot3(in->x, m[0].z, in->y, m[1].z, in->z, m[2].z);
-    }
-}
-
-static inline void SetVec(Vec* v, f32 x, f32 y, f32 z) {
-    v->x = x;
-    v->y = y;
-    v->z = z;
-}
-
-static inline f32 Sq(f32 x) { return x * x; }
-static inline f32 MinF(f32 a, f32 b) { return a < b ? a : b; }
-static inline f32 MaxF(f32 a, f32 b) { return a > b ? a : b; }
 
 static inline int InRange(f32 v, f32 lo, f32 hi) {
     int in = 0;
@@ -519,8 +496,6 @@ extern "C" void FreeWaterSplashParticles(void) {
         gSplashParticles = 0;
     }
 }
-
-static inline f32 SqrtF(f32 v) { return (f32)sqrt(v); }
 
 static inline void MadT(Vec* o, const Vec* a, const Vec* b, f32 s) {
     o->x = a->x + b->x * s;

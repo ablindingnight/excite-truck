@@ -32,6 +32,7 @@
 #include "game/gamedb.h"
 #include "game/gart.h"
 #include <revolution/MTX/vec.h>
+#include "game/nearzero.h"
 #define COLLSHAPE_BASE_DECL  // NOTE (legitimate source): betarace owns the root shape table (see game/collshape.h)
 #include "game/shapes.h"
 #include "game/math_types.h"
@@ -524,7 +525,6 @@ static inline f32 FrameDt(void) { return (SlowMotion() ? GetSlowMotionScale() : 
 
 inline f32 Floor(f32 x) { return floor(x); }
 extern f32 __float_epsilon[];  // FLT_EPSILON (MSL)
-inline int NearZero(f32 x) { return (f32)__fabs(x) <= __float_epsilon[0]; }
 
 class StuntEvent : public StuntDisplay {
 public:
