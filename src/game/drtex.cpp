@@ -34,7 +34,7 @@ void WaitGxFrame(void);
 void DirtyAllGxState(void);
 void SetGxRenderFlags(u32 flags);
 void SetBlendMode(u32 zhint);
-void fn_802D2614(void);
+void UpdateGxDrawState(void);
 void ResetVertexFormatState(void);
 void DebugPrint(const char* fmt, ...);
 void GamePanic(const char* fmt, ...);
@@ -624,12 +624,12 @@ void FlushTextureData(GXTex* t) {
 f32 fn_802D93E0(void) { return 0.0f; }
 
 void SetRenderTargetTexture(GXTex* t) {
-    fn_802D2614();
+    UpdateGxDrawState();
     gRenderTargetTex = t;
 }
 
 void CopyEfbToRenderTarget(void) {
-    fn_802D2614();
+    UpdateGxDrawState();
     GXTexObj* o = &gRenderTargetTex->obj;
     int w = GXGetTexObjWidth((const GXTexObj*)o);
     int h = GXGetTexObjHeight((const GXTexObj*)o);

@@ -82,7 +82,7 @@ void DebugPrint(const char* fmt, ...);
 const Style* CreateIdentityUIContext(void);
 void DeleteUIContext(const Style*);  // UIContext* (uictx.cpp); deletes what CreateIdentityUIContext made
 void FreeStamp(void* p);
-void fn_802C2FC4(void* p);
+void ReleaseCanvas(void* p);
 void ReleaseImage(void* p);
 void fn_802368B4(s32 style);
 int FindWidgetAtPosition(Window* w, s32 x, s32 y);
@@ -94,7 +94,7 @@ void UpdateWindowMenuSelection(Window* w);
 void MoveWindowMenuCursor(Window* w, int horizontal, int negative);
 void CalculateScreenPosition(f32* x, f32* y, int a, int b);
 void DrawImageFrame(void* p, int a, f32 x, f32 y, f32 z);
-int fn_80215228(void);
+int IsFirstLayout(void);
 void SetRenderClearColor(u32 color);
 void ClearRenderScreen(int a);
 void PopUIContext(void);
@@ -202,7 +202,7 @@ Window::~Window(void) {
         FreeStamp(f0);
     }
     if (f4) {
-        fn_802C2FC4(f4);
+        ReleaseCanvas(f4);
     }
     if (image) {
         ReleaseImage(image);
@@ -641,7 +641,7 @@ void DrawWindowContent(Window* win) {
         f32 y;
         CalculateScreenPosition(&x, &y, 0, 0);
         DrawImageFrame(win->image, 0, x, y, 0.0f);
-    } else if (fn_80215228() && !win->noSound) {
+    } else if (IsFirstLayout() && !win->noSound) {
         SetRenderClearColor(0xFF000000);
         ClearRenderScreen(3);
     }

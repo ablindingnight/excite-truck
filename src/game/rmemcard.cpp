@@ -185,7 +185,7 @@ int ShowNandDialog(int which) {
     return r;
 }
 
-int fn_802E88D8(void) {
+int ConfirmDisableSaving(void) {
     if (ShowNandDialog(0)) {
         gSavingDisabled = 1;
         return 1;
@@ -215,14 +215,14 @@ void ValidateMemoryCardSpace(s32 size) {
                 ReturnToWiiMenu();
                 return;
             }
-            if (!fn_802E88D8()) {
+            if (!ConfirmDisableSaving()) {
                 goto retry;
             }
         } else {
             if (ShowNandDialog(7)) {
                 return;
             }
-            if (!fn_802E88D8()) {
+            if (!ConfirmDisableSaving()) {
                 goto retry;
             }
         }
@@ -287,7 +287,7 @@ int PromptDeleteCorruptSave(void) {
             DeleteMemCardFiles();
             return 1;
         }
-        if (fn_802E88D8()) {
+        if (ConfirmDisableSaving()) {
             return 0;
         }
     }
@@ -299,7 +299,7 @@ void PromptNandWearCorrupt(void) {
             ReturnToWiiMenu();
             return;
         }
-        if (fn_802E88D8()) {
+        if (ConfirmDisableSaving()) {
             return;
         }
     }
@@ -335,7 +335,7 @@ void EndMemoryCardOperation(void) {
 
 void SetNandDialogHost(DialogHost* h) { gNandDialogHost = h; }
 
-int fn_802E8D84(void) { return 1; }
+int IsMemCardPresent(void) { return 1; }
 
 }  // extern "C"
 
@@ -408,7 +408,7 @@ int ReadMemoryCardFile(const char* name, void* dst, s32 size) {
 void HandleNANDWriteOperation(Writer* w);
 void StartNandWrite(Writer* w, const char* name, const void* buf, u32 len);
 int fn_802E91BC(Writer* w);
-int fn_802E91AC(Writer* w);
+int IsWriterIdle(Writer* w);
 void FinishSaveTask(SaveTask* t);
 void FailSaveTask(SaveTask* t);
 
@@ -422,7 +422,7 @@ inline void ProcessSaveTask(void) {
         break;
     case 3:
         if (fn_802E91BC(&t->w)) {
-            if (!fn_802E91AC(&t->w)) {
+            if (!IsWriterIdle(&t->w)) {
                 StartNandWrite(&t->w, t->name, t->data, t->size);
                 gMemcardSaveTask.state = 4;
             } else {
@@ -432,7 +432,7 @@ inline void ProcessSaveTask(void) {
         break;
     case 4:
         if (fn_802E91BC(&t->w)) {
-            if (!fn_802E91AC(&t->w)) {
+            if (!IsWriterIdle(&t->w)) {
                 FinishSaveTask(t);
             } else {
                 FailSaveTask(t);
@@ -460,7 +460,7 @@ inline void FailSaveTask(SaveTask* t) {
     t->state = 1;
 }
 
-inline int fn_802E91AC(Writer* w) { return w->state == 0; }
+inline int IsWriterIdle(Writer* w) { return w->state == 0; }
 
 inline int fn_802E91BC(Writer* w) { return w->state < 2; }
 

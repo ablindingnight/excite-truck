@@ -71,7 +71,7 @@ public:
 
 extern "C" {
 int UIDoMappedDialog(MenuDesc* desc, int x, int y, int a);
-void fn_80236914(int which, f32* out, f32 t);
+void UiAnimeTick(int which, f32* out, f32 t);
 }
 
 static const int lbl_80563AA8[2] = {32, 32};
@@ -96,7 +96,7 @@ extern "C" void ShowStatsMenu(void) {
         MenuItem("value", 13, &state.stats, 1, 0),
         MenuItem("#profile_name", IdentGetSlotName(IdentGetCurrentSlot())),
         MenuItem(27, -1),
-        MenuItem(fn_80236914),
+        MenuItem(UiAnimeTick),
         lbl_80498E38,
     };
     MenuDesc desc = {"mstats.lyt", items, NULL, 0, 0};

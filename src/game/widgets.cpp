@@ -72,7 +72,7 @@ void fn_802235B4(UIWidget*);void UpdateNavigationSelection(UIWidget*);
 
 extern const float lbl_805634A0,lbl_805634A4,lbl_805634A8,lbl_805634AC,lbl_805634B0,lbl_805634B4;
 float GetUIFrameTime();
-int fn_8021525C();extern "C++" void operator delete[](void* p);
+int GetUIWidgetGroup();extern "C++" void operator delete[](void* p);
 void InitializeWidgetFragment(UIWidget*,int,int,int,int,int);
 void UpdateWidgetBounds(UILabel*);
 extern "C++" void operator delete(void* p);
@@ -446,7 +446,7 @@ extern MenuItem lbl_80490920;
 struct ProviderDrawMetrics {char unknown[0x70];float margin;};
 extern "C" {
 extern ProviderDrawMetrics* gCurrentUnits;extern float __float_epsilon[];extern const float lbl_80563508,lbl_8056350C,lbl_805634C8;
-int GetStyleMargin(int,int,int);float GetStyledTextWidth(int,const char*);int fn_8022AA84(int);
+int GetStyleMargin(int,int,int);float GetStyledTextWidth(int,const char*);int GetUIStyleFlags(int);
 }
 static inline float ObservedAbsDecision(float value){return (float)__fabs(value);}
 extern "C" {
@@ -525,7 +525,7 @@ struct MenuRowPrefix {void* handle;char rest[32];};
 struct MenuSelectionPrefix {char base[0x244];MenuRowPrefix* rows;unsigned char active;char pad249[3];int row,column;};
 extern "C" {
 
-void gxForgetTexture(int);void mrModelUnload(int);int ResourceExists(const char*);int mrModelLoad(const char*,int,int);MenuRecord* fn_8022D97C(void*,int);
+void gxForgetTexture(int);void mrModelUnload(int);int ResourceExists(const char*);int mrModelLoad(const char*,int,int);MenuRecord* GetTableEntry(void*,int);
 }
 
 struct KeyDetect {char label[24];Binding* binding;};
@@ -852,11 +852,11 @@ void ClampBoundsToRegion(ObservedClipPrefix* self,int left,int top,int right,int
 }
 UIWidget::UIWidget(int l,int t,int r,int b,int k){
  InitializeWidgetFragment(this,l,t,r,b,k);
- style=fn_8021525C();stylePtr=0;
+ style=GetUIWidgetGroup();stylePtr=0;
 }
 UIWidget::UIWidget(WidgetDesc* desc){
  InitializeWidgetFragment(this,desc->x,desc->y,desc->x+desc->dx,desc->y+desc->dy,desc->kind);
- style=fn_8021525C();stylePtr=0;
+ style=GetUIWidgetGroup();stylePtr=0;
 }
 void InitializeWidgetFragment(UIWidget* self,int left,int top,int right,int bottom,int kind){
  self->flag1a=1;self->enabled=1;self->fadeIn=(-1.0f);self->fadeOut=(-1.0f);
@@ -1424,7 +1424,7 @@ void MutableMulti::Slot28(void) {
  y-=(float)GetStyleMargin(fontResource,1,3);
  float previousX=baseX-GetPictureWidth(previousArrow,previousFrame)-previousOffset;float nextX=baseX;
  nextX+=nextOffset;
- u32 align=fn_8022AA84(fontResource);
+ u32 align=GetUIStyleFlags(fontResource);
  if(align&4){float half=available/2.0f;previousX-=half;nextX+=half;}
  else{if(align&2)previousX-=available;if(!(align&2))nextX+=available;}
  u32 previousColor=0xffffffffu,nextColor=0xffffffffu;
@@ -2030,7 +2030,7 @@ void MenuGrid::Slot24(void* context) {
                     FillCanvasRect(x + 1, y + 11 + i * 10, x + 49, y + 9 + (i + 1) * 10, gColorBlack);
                 }
                 int c = i == column ? gColorYellow : gColorBlack;
-                DrawCanvasText(x + 2, y + 12 + i * 10, (const char*)fn_8022D97C(list, i), c);
+                DrawCanvasText(x + 2, y + 12 + i * 10, (const char*)GetTableEntry(list, i), c);
             }
         }
         x += 50;
@@ -2038,7 +2038,7 @@ void MenuGrid::Slot24(void* context) {
 }
 
 void MenuGrid::Slot3C(int x, int y) {active=1;Slot4C(x,y);WidgetMarkDirty(this);}
-void MenuGrid::Slot40(int x, int y) {Slot4C(x,y);MenuSelectionPrefix* f=(MenuSelectionPrefix*)this;f->active=0;if(f->row>=0&&f->column>=0){MenuRecord* record=fn_8022D97C(f->rows[f->row].handle,f->column);if(!record->callback||record->callback(record->context))SetWidgetWindowResult(reinterpret_cast<int>(record->context));}f->row=-1;f->column=-1;WidgetMarkDirty(this);}
+void MenuGrid::Slot40(int x, int y) {Slot4C(x,y);MenuSelectionPrefix* f=(MenuSelectionPrefix*)this;f->active=0;if(f->row>=0&&f->column>=0){MenuRecord* record=GetTableEntry(f->rows[f->row].handle,f->column);if(!record->callback||record->callback(record->context))SetWidgetWindowResult(reinterpret_cast<int>(record->context));}f->row=-1;f->column=-1;WidgetMarkDirty(this);}
 void MenuGrid::Slot4C(int x, int y) {
     int left;
     int row;

@@ -9,7 +9,7 @@ int ResourceExists(const char* name);
 s32 LoadTextureByName(const char* name, int flags);  // load texture
 int CreateRenderTargetTexture(int w, int h, int a, int b);
 void fn_802CB274(int rt);
-void fn_802C9294(int rt, int unk);
+void SetRenderToTexture(int rt, int unk);
 void SetRenderCamera(ValMatrix* cam);
 void SetRenderViewport(int x, int y, int w, int h);
 void SetupCameraProjection(f32 a, f32 b, f32 c);
@@ -51,7 +51,7 @@ void RenderSwlMap(void) {
     ValMatrix cam;
     if (gSwlMapTexture == -2) {
         fn_802CB274(gSwlMapTarget);
-        fn_802C9294(gSwlMapTarget, 0);
+        SetRenderToTexture(gSwlMapTarget, 0);
         cam.origin.x = 0.0f;
         cam.origin.y = 512.0f * (lbl_8055FB74 * MapTexelSize[0]) / 2;
         cam.origin.z = 0.0f;
@@ -72,7 +72,7 @@ void RenderSwlMap(void) {
         int old = SetFogEnabled(0);
         DrawMorphGroups();
         SetFogEnabled(old);
-        fn_802C9294(-1, 0);
+        SetRenderToTexture(-1, 0);
     }
 }
 

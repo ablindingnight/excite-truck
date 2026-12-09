@@ -21,9 +21,9 @@ extern "C++" void* operator new(unsigned long size, const char* tag);
 void StringListAdd(StringList* l, const char* s, int a);
 void UIHideGroup(int sound);
 void UIShowGroup(int sound);
-void fn_80236914(int which, f32* out, f32 t);
+void UiAnimeTick(int which, f32* out, f32 t);
 s32 GetMilliseconds(void);  // milliseconds
-int fn_802E8D84(void);
+int IsMemCardPresent(void);
 void DebugPrint(const char* fmt, ...);  // debug print
 int ShowYesNoDialogWithPoll(const char* title, const char* msg, int a);
 }
@@ -49,8 +49,8 @@ void fn_8023F874(void);
 int UpdateSavingDialog(int* result);
 void UpdateMemDialogLines(void);
 int IsMemCardMessageDone(int* result);
-int fn_8023F91C(int* result);
-int fn_8023F964(int* result);
+int PollMemCardInserted(int* result);
+int PollMemCardReinserted(int* result);
 int ConfirmDontEverSave(int);
 
 static inline MenuItem MakeSavingTitle(CardTask* task) {
@@ -74,7 +74,7 @@ void InitializeSaveMenu(CardTask* task) {
         MenuItem(fn_8023F870),
         MakeSavingTitle(task),
         MenuItem("circle_list", 10, strings.list, 0, 0),
-        MenuItem(fn_80236914),
+        MenuItem(UiAnimeTick),
         lbl_804987E0,
     };
     MenuDesc desc = {"msaving.lyt", items, UpdateSavingDialog, 0, 0};
@@ -248,7 +248,7 @@ void ShowSettingsCorruptDialog(void) {
         lbl_804987E0,
     };
     gMemCardRemoved = 0;
-    MenuDesc desc = {NULL, NULL, fn_8023F964, 0, 0};
+    MenuDesc desc = {NULL, NULL, PollMemCardReinserted, 0, 0};
     desc.layout = GetMemoryLayoutFile();
     desc.items = items;
     UIDoMappedDialog(&desc, -999, -999, 1);
@@ -277,7 +277,7 @@ int ShowOutOfRoomDialog(void) {
         lbl_804987E0,
     };
     gMemCardRemoved = 0;
-    MenuDesc desc = {NULL, NULL, fn_8023F964, 0, 0};
+    MenuDesc desc = {NULL, NULL, PollMemCardReinserted, 0, 0};
     desc.layout = GetMemoryLayoutFile();
     desc.items = items;
     return UIDoMappedDialog(&desc, -999, -999, 1) == -2;
@@ -333,7 +333,7 @@ int ShowMemoryCardNotFoundDialog(void) {
         MenuItem("lbutton", dontSave, CaptionContext(4)),
         lbl_804987E0,
     };
-    MenuDesc desc = {NULL, NULL, fn_8023F91C, 0, 0};
+    MenuDesc desc = {NULL, NULL, PollMemCardInserted, 0, 0};
     desc.layout = GetMemoryLayoutFile();
     desc.items = (MenuItem*)items;
     return UIDoMappedDialog(&desc, -999, -999, 1) == -2;
@@ -418,23 +418,23 @@ int UpdateSavingDialog(int* result) {
     return 0;
 }
 
-int fn_8023F91C(int* result) {
-    if (fn_802E8D84()) {
+int PollMemCardInserted(int* result) {
+    if (IsMemCardPresent()) {
         *result = -2;
         return 1;
     }
     return 0;
 }
 
-int fn_8023F964(int* result) {
+int PollMemCardReinserted(int* result) {
     if (gMemCardDialogPoll) {
         gMemCardDialogPoll();
     }
-    if (!fn_802E8D84()) {
+    if (!IsMemCardPresent()) {
         gMemCardRemoved = 1;
         return 0;
     }
-    if (gMemCardRemoved && fn_802E8D84()) {
+    if (gMemCardRemoved && IsMemCardPresent()) {
         *result = -2;
         return 1;
     }

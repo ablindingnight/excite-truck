@@ -36,7 +36,7 @@ extern "C" {
 void StringListAdd(StringList* l, const char* s, int a);
 void UIHideGroup(int sound);
 void SetUiAnimeForward(void);
-void fn_80236914(int which, f32* out, f32 t);
+void UiAnimeTick(int which, f32* out, f32 t);
 void OptionsDefault(int section);
 void GetOrSetOptionFloat(int section, const char* key, f32* v);
 void SetOptionFloatValue(int section, const char* key, f32 v);
@@ -159,7 +159,7 @@ int InitializeSoundOptions(void) {
     return 0;
 }
 
-int fn_8023CB80(int) {
+int SoundMenuForward(int) {
     SetUiAnimeForward();
     return 1;
 }
@@ -216,9 +216,9 @@ void ShowSoundMenu(const char* layout) {
                 MenuItem("mixer", 2, &mixer, 0, 0),
                 MenuItem("mixer_name", mixerName, CaptionContext(0x100)),
                 MenuItem("circle_list", 10, &list, 0, 0),
-                MenuItem(0x1B, -1, fn_8023CB80),
+                MenuItem(0x1B, -1, SoundMenuForward),
                 MenuItem(fn_8023CA50),
-                MenuItem(fn_80236914),
+                MenuItem(UiAnimeTick),
                 lbl_804987A0,
             };
             MenuDesc desc = {layout, items, 0, 0, 0};

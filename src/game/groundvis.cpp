@@ -110,7 +110,7 @@ GroundSet* GetUMat(int a);
 ValueNode* GetUMatGlobalParams(void);
 void InitXLObjects(void);
 void ShutdownXLObjects(void);
-void fn_802BA004(void);
+void ClearXLObjects(void);
 void XLAddRacingLines(void);
 void XLEndAddObjects(void);
 void SetDecalTextureName(u32 a, int i);
@@ -132,7 +132,7 @@ void FreeWaterSystems(void);
 void InitSky(void);
 void fn_802C10C4(void);
 void fn_802C10C8(void);
-void fn_802C10CC(u32 a);
+void SetSkyOrDefault(u32 a);
 void LoadRoadOpacityTexture(void);
 void FreeRoadOpacity(void);
 void LoadBoatData(void);
@@ -140,7 +140,7 @@ void UnloadBoatModels(void);
 void LoadSwlMapTexture(void);
 void FreeSwlMap(void);
 void LoadAllPreloaders(void);
-void fn_802C2A34(void);
+void ResetPreloaders(void);
 void BeginModelQueue(void);
 void DrawAllTexPriorities(void);
 void PushCameraDepthScale(f32 a);
@@ -200,7 +200,7 @@ void FreeU16Array(u16** p);
 void SetGroundCameraQuadrant(const GroundFrame* cam);
 f32 GetHorizontalDistance(const Vec* a, const Vec* b);
 void DrawGroundObjects(void);
-void fn_802AE774(void);
+void LoadXLObjects(void);
 void SetGroundLightColors(void);
 void InitGroundVis(void);
 void ShutdownGroundVis(void);
@@ -232,7 +232,7 @@ void InitGroundBuf(GroundBuf* b, u16 v);
 u16 AddGroundVertex(const ValVec3* p);
 void GroundCellToWorld(ValVec3* out, int a, s16 x, s16 y);
 void fn_802B0114(ValVec3* v);
-u32 fn_802B0118(const FanCell* c);
+u32 GetFanCellLod(const FanCell* c);
 u32 fn_802B0124(const FanCell* c);
 s16 GetGroundNodeHalfSize(const GroundNode* n);
 
@@ -246,7 +246,7 @@ f32 GetViewportAspect(void);
 f32 GetEffectiveFov(void);
 void GetProjectionParams(f32* fov, f32* znear, f32* zfar, f32* aspect);
 void ResetGMatGeometry(u32 t);
-void fn_802B2D24(u32 o);
+void ResetSetPlacer(u32 o);
 int BeginGroundBatch(u32 t, GroundBuf* out, FanCell* cell, s16 half);
 void EndGroundBatch(u32 t, FanCell* cell, GroundBuf* b, s16 half, f32 alpha);
 void GetGMatVertex(u32 t, ValVec3* out, int i);
@@ -322,7 +322,7 @@ static inline void DrawNode(GroundNode* n, FanCell* cell) {
     if (!fn_802B0124(cell)) {
         s16 bx = n->x - step;
                 s16 by = n->y - step;
-                bag = GetSkagBag(&used, bx, by, step * 2, fn_802B0118(cell));
+                bag = GetSkagBag(&used, bx, by, step * 2, GetFanCellLod(cell));
     }
     f32 alpha = Remap(0.0f, 0.6f, 0.0f, 1.0f, n->scale);
     ValVec3 corner[5];
@@ -452,7 +452,7 @@ static inline void DrawNode(GroundNode* n, FanCell* cell) {
     EndGroundBatch(gGroundMaterial, cell, &buf, GetGroundNodeHalfSize(n), alpha);
 
     if (bag && (GetGroundNodeHalfSize(n) < 8 || (GetGroundNodeHalfSize(n) == 8 && n->scale > 0.5f))) {
-        int lod = fn_802B0118(cell);
+        int lod = GetFanCellLod(cell);
         for (int j = 0; j < GetGroundListCount(bag); j++) {
             GroundItem* it = (GroundItem*)GetGroundListItem(bag, j);
             if (it->lists[lod]) {
@@ -516,8 +516,8 @@ void DrawGroundObjects(void) {
 
 int HasSwlmap(void);
 
-void fn_802AE774(void) {
-    fn_802BA004();
+void LoadXLObjects(void) {
+    ClearXLObjects();
     if (!HasSwlmap()) {
         XLAddRacingLines();
     }
@@ -587,7 +587,7 @@ void ShutdownGroundVis(void) {
     UnloadBoatModels();
     FreeTrees();
     ShutdownXLObjects();
-    fn_802C2A34();
+    ResetPreloaders();
     FreeUMats();
     FreeRoadOpacity();
     FreeObjectPlacerSets();
@@ -606,7 +606,7 @@ void fn_802AEA44(void) {
         ScopeTimer t("FanInfoSetVisibilityMasks");
         FanInfoSetVisibilityMasks();
     }
-    fn_802AE774();
+    LoadXLObjects();
 }
 
 void fn_802AEAA8(void) { LoadTrees(); }
@@ -622,7 +622,7 @@ void ApplyActiveGroundSet(void) {
     for (int i = 0; i < 4; i++) {
         SetDecalTextureName(gActiveGroundSet->layers[i].a, i);
     }
-    fn_802C10CC(gActiveGroundSet->sky);
+    SetSkyOrDefault(gActiveGroundSet->sky);
 }
 
 // The node split as an inline helper: its locals are inline objects (BuildVisibleGround register numbering). Name unproven.
@@ -701,7 +701,7 @@ static inline f32 GroundNodeCenterScale(GroundNode* n, FanCell* cell, int half, 
 void BuildVisibleGround(const GroundFrame* cam) {
     ApplyActiveGroundSet();
     ResetGMatGeometry(gGroundMaterial);
-    fn_802B2D24(gGroundSetPlacer);
+    ResetSetPlacer(gGroundSetPlacer);
     gGroundView.cam = *cam;
     SetGroundCameraQuadrant(&gGroundView.cam);
 
@@ -844,7 +844,7 @@ void GroundCellToWorld(ValVec3* out, int a, s16 x, s16 y) {
 
 void fn_802B0114(ValVec3* v) {}
 
-u32 fn_802B0118(const FanCell* c) { return (c->bits >> 6) & 7; }
+u32 GetFanCellLod(const FanCell* c) { return (c->bits >> 6) & 7; }
 
 u32 fn_802B0124(const FanCell* c) { return (c->bits >> 23) & 1; }
 
@@ -852,7 +852,7 @@ s16 GetGroundNodeHalfSize(const GroundNode* n) { return n->size / 2; }
 
 void BuildGroundForCurrentView(void) { BuildVisibleGround(GetViewCamera(-1)); }
 
-void fn_802B016C(void) {
+void DrawUIGround(void) {
     BeginGroundDraw();
     DrawGMatLayers(gGroundMaterial);
     fn_802BDD54();

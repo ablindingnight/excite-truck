@@ -118,7 +118,7 @@ void UnloadModelInstance(s32* inst) {
     }
 }
 
-void fn_802C1018(void) { UnloadModelInstance(&gLoadedSkyModel); }
+void UnloadSky(void) { UnloadModelInstance(&gLoadedSkyModel); }
 
 // Every function matches (2026-11-14 audit); not linked yet - run flipcheck.py before flipping it to Matching.
 void DrawSky(void) {
@@ -139,11 +139,11 @@ void InitSky(void) {
     LoadSkyModel();
 }
 
-void fn_802C10C4(void) { fn_802C1018(); }
+void fn_802C10C4(void) { UnloadSky(); }
 
 void fn_802C10C8(void) { DrawSky(); }
 
-void fn_802C10CC(s32 inst) {
+void SetSkyOrDefault(s32 inst) {
     if (inst == -1) {
         SetCurrentSky(gLoadedSkyModel);
     } else {

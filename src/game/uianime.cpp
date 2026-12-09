@@ -396,7 +396,7 @@ void fn_802368B4(int i) {
 
 void SetUiAnimeReverse(void) { gCurrentUiAnimeState->reverse = 1; }
 
-void fn_802368E0(void) { gPendingUiAnimeReverse = 1; }
+void SetPendingUiAnimeReverse(void) { gPendingUiAnimeReverse = 1; }
 
 int IsUiAnimeForward(void) { return gCurrentUiAnimeState->reverse == 0; }
 
@@ -404,7 +404,7 @@ void SetUiAnimeForward(void) { gCurrentUiAnimeState->reverse = 0; }
 
 void fn_80236910(const char* name) { SetUiAnimFileName(name); }
 
-void fn_80236914(int which, f32* out, f32 t) { UiAnimeWindowCallback(which, out, t); }
+void UiAnimeTick(int which, f32* out, f32 t) { UiAnimeWindowCallback(which, out, t); }
 
 void fn_80236918(const char* name) { LoadPendingUiAnims(name, GetLastLayoutName()); }
 

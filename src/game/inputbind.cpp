@@ -520,7 +520,7 @@ void GetBindingText(char* out, int len, Binding* b) {
     out[len - 1] = 0;
 }
 
-void fn_801A7F8C(void) { gKeyboardBindingsDisabled = 0; }
+void EnableKeyboardBindings(void) { gKeyboardBindingsDisabled = 0; }
 
 f32 GetJoystickAxisValue(const Binding* b) {
     if (!ControlExists(b)) {

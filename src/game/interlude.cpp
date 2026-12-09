@@ -273,7 +273,7 @@ void PlaceCarOnLine(CarPlace* p, Track* t, f32 a, f32 h);
 void fn_8020C8F8(void);
 void fn_8020C8FC(void);
 void BeginUIText(void);
-void fn_802389E4(void);
+void EndUITextDraw(void);
 int GetUITextHeight(void);
 void fn_80238A74(int x, int y, const char* s, int color);
 void DrawUIRect(int x0, int y0, int x1, int y1, u32 color);  // filled box
@@ -2494,7 +2494,7 @@ void DrawInterludeRect(int x0, int y0, int x1, int y1, u32 color) { DrawUIRect(x
 void DrawInterludeMessage(int x, int y) {
     BeginUIText();
     DrawInterludeText(x, y, gInterludeStatusLine, -1);
-    fn_802389E4();
+    EndUITextDraw();
 }
 
 void StepInterludeTenthSecond(void) {
@@ -2854,7 +2854,7 @@ void DrawInterludeEditor(void) {
     if (gInterludeEditorHidden) {
         DrawUIRect(5, 5, 135, h + 15, lbl_8055E7DC);
         fn_80238A74(10, 10, "HIDDEN ('H')", -1);
-        fn_802389E4();
+        EndUITextDraw();
         return;
     }
     u32 bg = lbl_8055E7DC;
@@ -2976,7 +2976,7 @@ void DrawInterludeEditor(void) {
         }
         DrawInterludeEventInfo();
     }
-    fn_802389E4();
+    EndUITextDraw();
     if (lbl_8055E83A) {
         fn_801C9830();
     }

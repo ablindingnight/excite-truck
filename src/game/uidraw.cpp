@@ -388,7 +388,7 @@ f32 GetUIPulseWave(f32 t, f32 period) {
     return m;
 }
 
-f32 fn_80230E54(f32 now, f32 period) {
+f32 GetUIPulseAt(f32 now, f32 period) {
     period = (period > 0.01f) ? period : 0.01f;
     f32 t = (now - gUIPulseStartTime) / period;
     if (t < 0.5f) {
@@ -410,9 +410,9 @@ f32 GetUIPulse(int real) {
         return 1.0f;
     }
     if (real == 1) {
-        return fn_80230E54(GetMilliseconds() / 1000.0f, 2.0f);
+        return GetUIPulseAt(GetMilliseconds() / 1000.0f, 2.0f);
     }
-    return fn_80230E54(GetElapsedSeconds(), 2.0f);
+    return GetUIPulseAt(GetElapsedSeconds(), 2.0f);
 }
 
 void fn_80230F6C(u32* color) { *color = 0xFFFFCA44; }

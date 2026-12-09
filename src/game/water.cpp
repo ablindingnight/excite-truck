@@ -64,7 +64,7 @@ int SetFogEnabled(int mode);
 s32 CreateRenderTargetTexture(int w, int h, int a, int b);
 void DestroyTextureEntry(s32 target);
 void fn_802CB274(s32 target);
-void fn_802C9294(s32 target, int a);
+void SetRenderToTexture(s32 target, int a);
 s32 LoadTextureByName(const char* name, int a);
 void gxForgetTexture(s32 tex);
 void GetRenderCamera(PlainValMatrix* cam);
@@ -563,7 +563,7 @@ inline void Skybox::RenderSides(void) {
     if (!drawn) {
         for (int i = 0; i < 6; i++) {
             fn_802CB274(faces[i]);
-            fn_802C9294(faces[i], 0);
+            SetRenderToTexture(faces[i], 0);
             Perspective p(1.0f, 2000.0f, 1.5707964f);
             Viewport vp(0, 0, 0x100, 0x100);
             PlainValMatrix save;
@@ -571,7 +571,7 @@ inline void Skybox::RenderSides(void) {
             SetRenderCamera(&frames[i]);
             ClearRenderScreen(3);
             fn_802C10C8();
-            fn_802C9294(-2, 0);
+            SetRenderToTexture(-2, 0);
             SetRenderCamera(&save);
         }
         drawn = 1;
@@ -582,7 +582,7 @@ void WaterEnvMap::Render(void* cam, f32 fov) {
     scale = (GetViewCount() == 2) ? 1.5f : 1.0f;
     sky->RenderSides();
     fn_802CB274(target);
-    fn_802C9294(target, 1);
+    SetRenderToTexture(target, 1);
     PlainValMatrix m;
     PlainValMatrix save;
     Mirror(&m, (const PlainValMatrix*)cam, ValV3(0.0f, 1.0f, 0.0f));
@@ -602,7 +602,7 @@ void WaterEnvMap::Render(void* cam, f32 fov) {
     if (envModel != -1) {
         mrModelDraw(envModel);
     }
-    fn_802C9294(-2, 0);
+    SetRenderToTexture(-2, 0);
     SetRenderCamera(&save);
 }
 

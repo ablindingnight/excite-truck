@@ -178,7 +178,7 @@ void ClearSysList(SysList* l);
 void AddToPartSysList(SysList* l, PartSys* s);
 int RemoveParticleSystem(SysList* l, PartSys* s);
 void ResetTypeTableCount(TypeTable* t);
-void fn_8028EE28(TypeTable* t);
+void ClearTypeTable(TypeTable* t);
 int FindPartTypeByName(TypeTable* t, const char* name, s32* idx);
 void SortPartSysByPriority(SysList* l);
 void fn_8028F5A0(const void* owner, PartSys* s);
@@ -232,7 +232,7 @@ void UpdateAllItems(void) {
 
 void InitParticleManager(void) {
     fn_8028F5A4();
-    fn_8028EE28(&gPartTypes);
+    ClearTypeTable(&gPartTypes);
     ClearSysList(&gParamPartSysList);
     ClearSysList(&gPartSysList);
 }
@@ -436,7 +436,7 @@ int RemoveParticleSystem(SysList* l, PartSys* s) {
 
 void ResetTypeTableCount(TypeTable* t) { t->count = 0; }
 
-void fn_8028EE28(TypeTable* t) { t->count = 0; }
+void ClearTypeTable(TypeTable* t) { t->count = 0; }
 
 int FindPartTypeByName(TypeTable* t, const char* name, s32* idx) {
     for (int i = 0; i < t->count; i++) {

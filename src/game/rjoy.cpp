@@ -215,7 +215,7 @@ void OnRemoteInfoDone(s32 chan, s32 result) {
     }
 }
 
-void fn_802E7C40(void) { gRumbleAllowed = IsRumbleEnabled(); }
+void UpdateRumbleAllowed(void) { gRumbleAllowed = IsRumbleEnabled(); }
 
 void InitializeWiiControllers(void) {
     WPADRegisterAllocator(AllocateWpadMemory, FreeWpadMemory);
@@ -227,7 +227,7 @@ void InitializeWiiControllers(void) {
         gOldWpadConnectCallbacks[i] = WPADSetConnectCallback(i, HandleWpadConnect);
     }
     RegisterResetCallback(HandleWPADShutdown, "Joy");
-    fn_802E7C40();
+    UpdateRumbleAllowed();
     gRumbleLastPause = 1;
 }
 

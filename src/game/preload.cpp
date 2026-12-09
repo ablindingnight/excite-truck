@@ -40,6 +40,6 @@ void LoadAllPreloaders(void) {
     gPreloadersLoaded = 1;
 }
 
-void fn_802C2A34(void) { gPreloadersLoaded = 0; }
+void ResetPreloaders(void) { gPreloadersLoaded = 0; }
 
 }  // extern "C"

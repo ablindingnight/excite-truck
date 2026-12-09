@@ -224,9 +224,9 @@ int CheckMemCardRetries(void) {
     return 0;
 }
 
-void fn_80245118(void) { SetNandDialogHost(&gMemCardDialogs); }
+void InstallMemCardDialogs(void) { SetNandDialogHost(&gMemCardDialogs); }
 
-void fn_80245124(void) { SetNandDialogHost(0); }
+void RemoveMemCardDialogs(void) { SetNandDialogHost(0); }
 
 }  // extern "C"
 
@@ -530,7 +530,7 @@ inline void MemCardDialogMgr::Close(void) {
     PlayUISound(4);
 }
 
-extern "C" void fn_80216CA8(void);
+extern "C" void SkipWindowCloseSound(void);
 extern "C" inline void SetupMemCardMenuItems(void);
 
 // Shows a memory card message with its progress bar (on the plain background without the layout).
@@ -549,7 +549,7 @@ inline void MemCardDialogMgr::ShowMsg(const McMsg* m) {
     retries = 0;
     MenuDesc desc = {"mc_status.lyt", 0, (int (*)(int*))CheckMemCardRetries, 0, 0};
     desc.items = items;
-    fn_80216CA8();
+    SkipWindowCloseSound();
     UIDoMappedDialog(&desc, -999, -999, 1);
 }
 
@@ -592,7 +592,7 @@ inline int MemCardDialogMgr::Setup(const McDialogCfg* cfg) {
     MenuDesc desc = {0, 0, (int (*)(int*))RunMemCardMenuCheck, 0, 0};
     desc.layout = cfg->layout ? cfg->layout : "mc_dialog.lyt";
     desc.items = items;
-    fn_80216CA8();
+    SkipWindowCloseSound();
     if (cfg->layout) {
         PlayUISound(5);
     }

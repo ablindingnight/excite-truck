@@ -153,9 +153,9 @@ void SetFogColor(u32 color);
 void StoreAndSetFogRange(f32 a, f32 b, f32 c);
 void ClearGxFogRange(void);
 
-void fn_802C90F0(s32 tex);
+void BeginWeatherDraw(s32 tex);
 void DrawTexturedScreenRect(int x0, int y0, int x1, int y1, f32 u0, f32 v0, f32 u1, f32 v1, u32 color);
-void fn_802C9118(void);
+void EndWeatherDraw(void);
 int GetCurrentViewIndex(void);
 const PlainValMatrix* GetCameraMatrix(void);
 void SetDrawAlpha(f32 a);
@@ -377,9 +377,9 @@ void DrawWeatherEffects(void) {
     f32 f = GetWorld()->views[0].flash;
     if (!((f32)__fabs(f) <= __float_epsilon[0])) {
         int a = Alpha(0.5f * (255.0f * f));
-        fn_802C90F0(gPrecipWhiteTexture);
+        BeginWeatherDraw(gPrecipWhiteTexture);
         DrawTexturedScreenRect(0, 0, gScreenWidth, gScreenHeight, 0.0f, 0.0f, 1.0f, 1.0f, a << 24 | 0xFFFFFF);
-        fn_802C9118();
+        EndWeatherDraw();
     }
 }
 
@@ -388,9 +388,9 @@ void DrawLightning(void) {
     WView* s = &GetWorld()->views[GetCurrentViewIndex()];
     if (!(FAbs(s->flash) <= __float_epsilon[0])) {
         int a = Alpha(255.0f * s->flash);
-        fn_802C90F0(gPrecipWhiteTexture);
+        BeginWeatherDraw(gPrecipWhiteTexture);
         DrawTexturedScreenRect(0, 0, gScreenWidth, gScreenHeight, 0.0f, 0.0f, 1.0f, 1.0f, a << 24 | 0xE6F0FF);
-        fn_802C9118();
+        EndWeatherDraw();
     }
     if (!((f32)__fabs(s->lightning) <= __float_epsilon[0]) && gPrecipModel != -1) {
         PlainValMatrix m;
@@ -683,7 +683,7 @@ void SnowSystem::Draw(void) {
     }
     EndTexturedDraw();
     fn_802C9A4C(old);
-    fn_802C90F0(quadTex);
+    BeginWeatherDraw(quadTex);
     for (int gx = 0; gx < gScreenWidth / 64 + 1; gx++) {
         for (int gy = 0; gy < gScreenHeight / 64 + 1; gy++) {
             int y1 = (gy + 1) * 64;
@@ -691,7 +691,7 @@ void SnowSystem::Draw(void) {
                         driftX + (f32)(gx * 7) / 3.0f, driftY + (f32)(gy * 7) / 5.0f, (1.0f + driftX) + (f32)(gx * 7) / 3.0f, (1.0f + driftY) + (f32)(gy * 7) / 5.0f, 0x6EFFFFFF);
         }
     }
-    fn_802C9118();
+    EndWeatherDraw();
 }
 
 void SnowSystem::Wobble(void) {

@@ -464,12 +464,12 @@ int IsScreenPointVisible(const VecP* p, f32 r) {
 
 int IsOutsideScene(void) { return gRenderDrawState == 0; }
 
-void fn_802C90F0(int a) {
+void BeginWeatherDraw(int a) {
     Begin2DDraw(a);
     gRenderDrawState = 3;
 }
 
-void fn_802C9118(void) {
+void EndWeatherDraw(void) {
     gRenderDrawState = 2;
     EndTexturedDraw();
 }
@@ -484,7 +484,7 @@ void DrawTexturedScreenRect(int x0, int y0, int x1, int y1, f32 u0, f32 v0, f32 
     }
 }
 
-void fn_802C9294(int a, int b) {
+void SetRenderToTexture(int a, int b) {
     if (a != -1 && a != -2) {
         lbl_8055FC75 = b == 1;
         gIgnoreScreenScale = 1;

@@ -159,7 +159,7 @@ int IsArtFileName(const char* s);
 u32 FixLowColorAlpha(u32 color);
 void SetUIStyle(int i,const UIStyleInputFields* input);
 int AllocUIStyle(const UIStyleInputFields* input);
-int fn_8022AA84(int i);
+int GetUIStyleFlags(int i);
 f32 GetStyledTextWidth(int i,const char* text);
 int GetStyleMargin(int i,int axis,int mode);
 int CountCharacterOccurrences(const signed char* text,signed char value);
@@ -228,7 +228,7 @@ void ReleaseUIStyleRecord(int i) {
     s->active=0;
 }
 
-int fn_8022AA84(int i) {return GetUIStyle(i)->field38;}
+int GetUIStyleFlags(int i) {return GetUIStyle(i)->field38;}
 
 f32 GetStyledTextWidth(int i,const char* text) {
     UIStyleRecordFields* s=GetUIStyle(i);

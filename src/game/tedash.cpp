@@ -314,7 +314,7 @@ void NextTedashMode(const char* s) {
     gTedashBrushes.count = 0;
 }
 
-void fn_802B5F24(int fd) {
+void SaveRacingLines(int fd) {
     MemAllowWhenDisabled();
     for (int i = 0; i < 10; i++) {
         void* obj = GetRacingLines()->Get(0);
@@ -356,7 +356,7 @@ void SaveWorldModelFile(const char* name) {
         }
     }
     FilePrintf(fd, "end\r\n");
-    fn_802B5F24(fd);
+    SaveRacingLines(fd);
     FilePrintf(fd, "end\r\n");
     FileClose(&fd);
 }

@@ -594,7 +594,7 @@ static inline void ClearPlacerLists(SetPlacer* set) {
     }
 }
 
-void fn_802B2D24(SetPlacer* set) {
+void ResetSetPlacer(SetPlacer* set) {
     ClearPlacerLists(set);
     gObjectsDropped = 0;
 }

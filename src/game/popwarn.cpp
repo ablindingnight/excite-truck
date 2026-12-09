@@ -252,7 +252,7 @@ public:
     u8 left;    // offset 0x1C
 };
 
-void fn_80216CA8(void);
+void SkipWindowCloseSound(void);
 
 // Shows one boot logo layout for 2.5 s.
 void ShowBootLogoLayout(const char* lyt) {
@@ -263,7 +263,7 @@ void ShowBootLogoLayout(const char* lyt) {
     };
     MenuDesc desc = {lyt, 0, 0, 0, 0};
     desc.items = items;
-    fn_80216CA8();
+    SkipWindowCloseSound();
     UIDoMappedDialog(&desc, -999, -999, 1);
 }
 
@@ -292,7 +292,7 @@ void ShowWiiStrap(void) {
     desc.poll = 0;
     desc.unkC = 0;
     desc.unk10 = 0;
-    fn_80216CA8();
+    SkipWindowCloseSound();
     UIDoMappedDialog(&desc, -999, -999, 1);
 }
 
@@ -553,7 +553,7 @@ void RunPlayerRace(void);
 void HandleTutorialMenu(void);
 void HandleRecordsMenu(void);
 void CompleteAllTutorials(void);
-void fn_8027DE6C(void);
+void AddSneakerScores(void);
 void ShowCredits(int a, int b, int c);
 int fn_8024CF54(void);
 
@@ -633,7 +633,7 @@ void MenuDoDemo(void) {
                     break;
                 case 14:
                     CompleteAllTutorials();
-                    fn_8027DE6C();
+                    AddSneakerScores();
                     break;
                 case 17:
                     ShowCredits(1, 1, 1);
@@ -746,7 +746,7 @@ int UpdateMultiplayerOption(void) {
 
 void SaveMainMenuIndex(struct Window*) { gMainMenuIndex = UIGetMenuIndex(); }
 
-void fn_8024778C(void) {
+void SetupCareerDifficultyMenu(void) {
     static s32 sLastMode = 6;
     if (sLastMode != gMainMenuMode) {
         sLastMode = gMainMenuMode;
@@ -788,7 +788,7 @@ void StoreCareerDifficultyChoice(struct Window*) { gCareerDifficultyIndex = UIGe
 // Career difficulty menu.
 int ShowCareerDifficultyMenu(void) {
     MenuItem items[] = {
-        MenuItem(fn_8024778C),
+        MenuItem(SetupCareerDifficultyMenu),
         MenuItem(StoreCareerDifficultyChoice),
         // Literal-pool offsets differ (0x10.. vs 0x2A0..) until the unit's earlier strings are literals too.
         MenuItem("career_0", 0, 0, 3, 0),
@@ -802,7 +802,7 @@ int ShowCareerDifficultyMenu(void) {
     return UIDoMappedDialog(&desc, -999, -999, 1);
 }
 
-void fn_80247A0C(void) {
+void SetupChallengeDifficultyMenu(void) {
     static s32 sLastMode = 4;
     if (sLastMode != gChallengeMenuMode) {
         sLastMode = gChallengeMenuMode;
@@ -828,15 +828,15 @@ void fn_80247A0C(void) {
     }
 }
 
-void fn_80247AAC(struct Window*) { gChallengeDifficultyIndex = UIGetMenuIndex(); }
+void SaveChallengeDifficulty(struct Window*) { gChallengeDifficultyIndex = UIGetMenuIndex(); }
 
 // Challenge difficulty menu.
 s32 gMainMenuLastSlot = -1;
 
 int ShowChallengeDifficultyMenu(void) {
     MenuItem items[] = {
-        MenuItem(fn_80247A0C),
-        MenuItem(fn_80247AAC),
+        MenuItem(SetupChallengeDifficultyMenu),
+        MenuItem(SaveChallengeDifficulty),
         MenuItem("challenge_0", 0, 0, 6, 0),
         MenuItem("challenge_1", 0, 0, 7, 0),
         MenuItem(27, -1),
@@ -1038,7 +1038,7 @@ static inline void RestartRamps(u8* o) {
 
 extern "C" {
 
-void fn_80248398(void) {
+void RestartThankYouLogo(void) {
     if (gThankYouLogo) {
         RestartRamps(gThankYouLogo);
     }
@@ -1058,7 +1058,7 @@ void DisplayThankYouScreen(void) {
     MenuTimer t(5000, 0);
     LogoMover logo(lbl_8055BEF4);
     MenuItem items[] = {
-        MenuItem(fn_80248398),
+        MenuItem(RestartThankYouLogo),
         MenuItem("logo_mover", 5, &logo, 0, 0),
         MenuItem(0, 5, &t, 0, 0),
         lbl_804988F0,

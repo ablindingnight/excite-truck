@@ -1224,7 +1224,7 @@ void InitCamCycles(void) {
     LoadCamera3Val();
 }
 
-void fn_802733C8(void) {
+void ResetTvCamera(void) {
     ReloadCameraStats();
     gLastTvCameraType = 0x12;
 }

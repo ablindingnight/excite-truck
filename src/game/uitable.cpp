@@ -190,7 +190,7 @@ void UITable::SetSel(int s) {
     SetPage(s / visible);
 }
 
-extern "C" TableEntry* fn_8022D97C(EntryList* l, int i) { return &l->entries[i]; }
+extern "C" TableEntry* GetTableEntry(EntryList* l, int i) { return &l->entries[i]; }
 
 FloatValue::FloatValue(f32* v, f32 l, f32 h, f32 s, f32 mn, f32 mx) {
     value = v;

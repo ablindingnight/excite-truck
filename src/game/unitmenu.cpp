@@ -42,7 +42,7 @@ public:
 
 extern "C" {
 int UIDoMappedDialog(MenuDesc* desc, int x, int y, int a);
-void fn_80236914(int which, f32* out, f32 t);
+void UiAnimeTick(int which, f32* out, f32 t);
 void SyncOptionBool(int section, const char* name, bool* v);
 void SetOptionBooleanValue(int section, const char* name, bool v);
 }
@@ -60,7 +60,7 @@ extern "C" void ShowUnitsMenu(void) {
     ValueMulti multi(&units, labels, values, 2);
     MenuItem items[] = {
         MenuItem("units", 16, NULL, (MenuArg)&multi, 0),
-        MenuItem(fn_80236914),
+        MenuItem(UiAnimeTick),
         MenuItem(27, -2),
         lbl_804989D0,
     };

@@ -371,7 +371,7 @@ void DrawRotatedPicture(gArtSet* s, int idx, u32 color, f32 x, f32 y, f32 z, f32
     EndTexturedDraw();
 }
 
-void fn_80235CBC(gArtSet* s, int idx, f32 x, f32 y, f32 z, f32 w, f32 h, int color) {
+void DrawGArtPictureAt(gArtSet* s, int idx, f32 x, f32 y, f32 z, f32 w, f32 h, int color) {
     if (idx >= 0) {
         Picture* p = GetPictureAtIndex(s, idx);
         if (p == NULL) {

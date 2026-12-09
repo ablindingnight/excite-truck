@@ -43,7 +43,7 @@ void LoadMemoryCardSystem(void) {
     MemCardSystemLoad();
 }
 
-void fn_8023B618(void) {
+void InitFrontEndOptions(void) {
     LoadMemoryCardSystem();
     ResetAllControls();
     InitDrivingOptions();
@@ -67,7 +67,7 @@ void RunFrontEnd(void) {
     SetInputChannel(0);
     ClearKeyQueue();
     ResetEventQueue();
-    fn_8023B618();
+    InitFrontEndOptions();
     LoadAllSlotPaths();
     if (fn_8012742C()) {
         fn_80127434();

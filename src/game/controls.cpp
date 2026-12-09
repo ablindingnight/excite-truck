@@ -118,13 +118,13 @@ void BindInputByIndex(ControlInputFields*, int);
 int GetControllerConfig(void);
 void SetControllerConfig(int value);
 
-void fn_8023DA2C(ControlValueTableHandle object, const char* key, int value, int write);
+void SetOrSyncOptionBool(ControlValueTableHandle object, const char* key, int value, int write);
 
 // Snapshot/restore controller assignments, bounded by the saved controller count.
 void SaveControllerAssignments(void);
 void RestoreControllerAssignments(void);
 void ResetControlsToDefault(void);
-int fn_8023DFB0(int);
+int HandleResetControls(int);
 
 int SelectPrevControl(int);
 int SelectNextControl(int);
@@ -286,7 +286,7 @@ extern "C" void ShowControlsMenu(int controller) {
         MenuItem(0x126, 0, SelectPrevControl),
         MenuItem(13, 0, ShowControlPopup),
         MenuItem(27, -1),
-        MenuItem(0x6F, 0, fn_8023DFB0),
+        MenuItem(0x6F, 0, HandleResetControls),
         MenuItem("#controller_name", GetControllerSocketName(controller)),
         MenuItem("#profile_name", IdentGetSlotName(IdentGetCurrentSlot())),
         controlsStatic123
@@ -369,7 +369,7 @@ extern "C" void ResetAllControls(void) {
 // Explicit retention scaffolding; no historical body identity asserted.
 void MenuDoAdvanceCareerControls(void) { DebugPrint("MenuDoAdvanceCareerControls: Shouldn't this function do something?"); }
 
-extern "C" void fn_8023DA2C(ControlValueTableHandle object, const char* key, int value, int write) {
+extern "C" void SetOrSyncOptionBool(ControlValueTableHandle object, const char* key, int value, int write) {
     u8 byteDefault = value;
     if (write) SetOptionBooleanValue(object, key, value);
     else SyncOptionBool(object, key, &byteDefault);
@@ -394,7 +394,7 @@ info=all_controls;
     }
     value = gDefaultControlOptions;
     for (int i = 0; i < 8; i++, value++) SetOptionString(table, value->key, value->value);
-    fn_8023DA2C(table, "force_feedback", 1, write);
+    SetOrSyncOptionBool(table, "force_feedback", 1, write);
 }
 
 extern "C" void SaveControllerAssignments(void) {
@@ -462,7 +462,7 @@ extern "C" int ShowControlPopup(int) {
     return 0;
 }
 
-extern "C" int fn_8023DFB0(int) { ResetControlsToDefault(); return 0; }
+extern "C" int HandleResetControls(int) { ResetControlsToDefault(); return 0; }
 
 extern "C" int SelectPrevControl(int) {
     UnhighlightControlsRow(gControlsTable, gSelectedControl);

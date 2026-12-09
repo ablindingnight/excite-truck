@@ -29,7 +29,7 @@ void RemoveBgObject(BgObject* obj);
 }
 
 extern "C" {
-void fn_802067C8(GameSound* s, void* listeners, s32 n);
+void UpdateSoundActive(GameSound* s, void* listeners, s32 n);
 void UpdateGameSound(GameSound* s, void* listeners, s32 n);
 }
 
@@ -84,7 +84,7 @@ extern "C" {
 
 void fn_80207960(void) {}
 
-int fn_80207964(int cls) {
+int IsMusicSoundClass(int cls) {
     switch (cls) {
     case 0:
         return 1;
@@ -152,7 +152,7 @@ void Mixer::StopAll(void) {}
 void SoundManager::Process(void) {
     int i;
     for (i = 0; i < all.count; i++) {
-        fn_802067C8(all.first[i], listeners, numListeners);
+        UpdateSoundActive(all.first[i], listeners, numListeners);
     }
     SortClasses();
     Allocate();
@@ -374,7 +374,7 @@ void SoundManager::Remove(GameSound* s) {
 
 Sound* SoundManager::Create(void* desc, int cls) {
     int mode = IsPositional(cls);
-    int loop = fn_80207964(cls);
+    int loop = IsMusicSoundClass(cls);
     MixerCaps* caps = mixer->Caps();
     Sound* d;
     if (!caps->noPositional || mode) {

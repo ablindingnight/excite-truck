@@ -87,7 +87,7 @@ void AddStripDrawVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int flag);
 void EndStripDraw(void);
 PathSet* GetRacingLines(void);
 void fn_802D3050(int pass);
-void fn_802C9294(int rt, int unk);
+void SetRenderToTexture(int rt, int unk);
 void fn_802C88CC(u32 color);
 int SetFogEnabled(int mode);
 void SetRenderCamera(PlainValMatrix* cam);
@@ -781,7 +781,7 @@ void RenderTrackMapTexture(TrackMap* map) {
     int old;
 
     fn_802CB274(map->target);
-    fn_802C9294(map->target, 0);
+    SetRenderToTexture(map->target, 0);
     fov = DegToRad(20.0f);
     f32 t = tan(fov / 2);
     dist = 0.5f * map->width / t;
@@ -811,7 +811,7 @@ void RenderTrackMapTexture(TrackMap* map) {
     EndTexturedDraw();
     fn_8001B7B8(1);
     SetFogEnabled(old);
-    fn_802C9294(-2, 0);
+    SetRenderToTexture(-2, 0);
 }
 
 }  // extern "C"

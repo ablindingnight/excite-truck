@@ -74,7 +74,7 @@ extern char* gSelectedSlotName;
 void MemCardSystemLoad(void);
 void MemCardSystemSave(void);
 void SaveMemCard(void);
-int fn_802E8D84(void);
+int IsMemCardPresent(void);
 const char* GetLocalizedString(const char* key);
 int ShowYesNoDialogWithPoll(const char* title, const char* message, int flags);
 void UIDisableGroup(int item);
@@ -390,7 +390,7 @@ void InitializeProfileSlot(void) {
         IdentSelectSlot(slot);
         IdentClearSlot();
         IdentSetSlotName(IdentGetDefaultName(slot));
-        if (fn_802E8D84()) {
+        if (IsMemCardPresent()) {
             SaveMemCard();
         }
     }

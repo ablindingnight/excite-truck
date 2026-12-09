@@ -110,7 +110,7 @@ LytFile* LoadLayoutFile(const char* name) {
     return f;
 }
 
-void fn_8022E4BC(LytFile* f) { ReleaseResource(f); }
+void ReleaseLytFile(LytFile* f) { ReleaseResource(f); }
 
 // From layout functions the linker stripped: only their messages survive in .data.
 static const char* CantWriteMsg(void) { return "Can't write %s"; }        /* Helper name unproven */

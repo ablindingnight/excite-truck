@@ -180,7 +180,7 @@ extern "C" void RouteSoundToPlayer(GameSound* s, s32 player, int on) {
     }
 }
 
-extern "C" void fn_802067C8(GameSound* s, Listener* l, int n) {
+extern "C" void UpdateSoundActive(GameSound* s, Listener* l, int n) {
     int music = s->cls == 0;
     int on = s->playing && (s->volume > 0.05f || music);
     s->active = on;

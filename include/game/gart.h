@@ -17,7 +17,7 @@ void DrawArtPictureRect(gArtSet* s, float x, float y, float z, float w, float h,
 void DrawRotatedPicture(gArtSet* s, int idx, unsigned long color, float x, float y, float z, float w, float h, float angle);  // rotated
 void DrawCroppedPicture(gArtSet* s, int idx, float x, float y, float w, float h, float left, float top, float right,
                  float bottom, int color);  // draw a sub-rectangle (u/v bounds)
-void fn_80235CBC(gArtSet* s, int idx, float x, float y, float z, float w, float h, int color);
+void DrawGArtPictureAt(gArtSet* s, int idx, float x, float y, float z, float w, float h, int color);
 float GetPictureWidth(gArtSet*, int);                  // image width
 float GetArtHeight(gArtSet*, int);                  // image height
 int CountArtSetPictures(gArtSet*);                         // image count

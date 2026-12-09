@@ -494,7 +494,7 @@ s32 RunWindow(Window* w) {
     return gWidgetWindowResult;
 }
 
-void fn_80216CA8(void) { gSkipWindowCloseSound = 1; }
+void SkipWindowCloseSound(void) { gSkipWindowCloseSound = 1; }
 
 f32 GetWidgetWindowFade(void) { return gWidgetWindowFade; }
 }

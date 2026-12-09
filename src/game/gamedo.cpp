@@ -112,7 +112,7 @@ extern "C" {
 
 int GetMirrorModeSetting(int track, int eve) { return GetDifficultyBool("mirror_mode", track, eve); }
 
-void fn_8023B77C(void) {
+void StartLoadingBlink(void) {
     int left = 297;
     int right = 397;
     if (!IsWidescreen()) {
@@ -127,7 +127,7 @@ void SetRaceTrackFromEvent(RaceSetup* rs, int track, int eve);
 void SetupGameDo(GameDoSetup* rs, int track, int eve, int difficulty) {
     fn_802ECC18(0);
     ShowKioskLoadScreen(track, eve, difficulty);
-    fn_8023B77C();
+    StartLoadingBlink();
     StopMusicTrack();
     UnloadAllSlotPaths();
     UIEnd();
@@ -139,11 +139,11 @@ void SetupGameDo(GameDoSetup* rs, int track, int eve, int difficulty) {
     PreloadRace(rs, &rev);
 }
 
-void fn_8023B8AC(GameDoSetup* rs) {
+void ReturnFromRace(GameDoSetup* rs) {
     UnloadRace(rs);
     fn_800126C0(rs, &rs->dav);
     FinishLoadingScreen();
-    fn_8023B77C();
+    StartLoadingBlink();
     UIBegin();
     if (!OptDirectToTrack()) {
         LoadAllSlotPaths();
@@ -182,7 +182,7 @@ void RunSinglePlayerEvent(int track, int eve, RaceStandings* out, int difficulty
             rs.opts.flags |= 2;
         }
         RunRaceOrSolo(&rs, out, skip);
-        fn_8023B8AC(&rs);
+        ReturnFromRace(&rs);
     } while (fn_80204024());
     SetInputChannel(0);
     if (paused) {

@@ -625,7 +625,7 @@ void InitializeCameraManager(int /* nViews */) {
     ResetCameraManager();
 }
 
-void fn_802733C8(void);
+void ResetTvCamera(void);
 int fn_801796B4(void);
 void GetCurrentNamedCamPose(CamPose* pose, f32* fov);
 void SetVolumeClamped(u32 handle, f32 vol);
@@ -637,7 +637,7 @@ extern f32 lbl_8055F48C;
 #pragma push
 #pragma opt_lifetimes off
 void ResetCameraManager(void) {
-    fn_802733C8();
+    ResetTvCamera();
     CamRec* c = gCameraRecords;
     for (int i = 0; i < 4; i++) {
         c->zoomTime = 0.0f;
@@ -1239,7 +1239,7 @@ void UpdateCameraFrameFromCar(CamRec* c);
 void InterpolateCameraAnimation(CamRec* c);
 void UpdateChaseCameraView(CamRec* c);
 void UpdateOverheadCamera(int type, CamRec* c);
-void fn_8026DAA8(CamRec* c);
+void UpdateBlimpCamera(CamRec* c);
 void RestoreSavedCameraPose(CamRec* c);
 void fn_80276044(CamRec* c);
 void fn_80276054(CamRec* c);
@@ -1338,7 +1338,7 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
             UpdateOverheadCamera(c->mode, c);
             break;
         case 0x11:
-            fn_8026DAA8(c);
+            UpdateBlimpCamera(c);
             *own = 1;
             break;
         case 0x12:

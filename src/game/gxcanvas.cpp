@@ -144,7 +144,7 @@ gxCanvas* gxCanvasGet(const char* name) {
     return c;
 }
 
-void fn_802C2FC4(gxCanvas* c) { ReleaseResource(c); }
+void ReleaseCanvas(gxCanvas* c) { ReleaseResource(c); }
 
 void SetCanvasClip(gxCanvas* c, int x0, int y0, int x1, int y1) {
     c->cx0 = x0 >= 0 ? x0 : 0;

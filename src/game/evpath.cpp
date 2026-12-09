@@ -54,7 +54,7 @@ public:
 const char* GetEventTypeName(u32 type);
 
 extern "C" {
-void fn_80236914(int, f32*, f32);
+void UiAnimeTick(int, f32*, f32);
 void SuppressKeySound(void);
 void DebugPrint(const char* fmt, ...);
 void ShowEventRecordsMenu(u8* p, s32 a);
@@ -315,9 +315,9 @@ void ShowEventUnlockedMessage(const char* title, const char* message) {
     UIDoMappedDialog(&desc, -999, -999, 1);
 }
 
-void fn_8027EE74(int x, f32* out, f32 t) {
+void EvPathTick(int x, f32* out, f32 t) {
     gEvPathScreenShown = x == 2;
-    fn_80236914(x, out, t);
+    UiAnimeTick(x, out, t);
 }
 
 int CheckCareerUnlockSound(void) {
@@ -373,7 +373,7 @@ void ShowCareerDifficultyUnlocked(int level) {
         MenuItem("title", GetLocalizedString("EventPath:CONGRATULATIONS")),
         MenuItem("message", GetLocalizedString(buf)),
         MenuItem(13, -2),
-        MenuItem(fn_8027EE74),
+        MenuItem(EvPathTick),
         lbl_804B2FF8,
     };
     // Template name unproven. Install the dynamic layout and items after copying the defaults.
@@ -547,7 +547,7 @@ int ShowCupSelectionScreen(s32* sel, EvPath* path) {
         MenuItem(0x126, 0, SelectUngatedCup),
         MenuItem(13, -2, ConfirmCup),
         MenuItem(0x1B, -1, CanLeaveCupScreen),
-        MenuItem(fn_8027EE74),
+        MenuItem(EvPathTick),
         lbl_804B2FF8,
     };
     MenuDesc desc = {"ep_chcup.lyt", 0, (int (*)(int*))fn_8024739C, 0, 0};
@@ -1177,7 +1177,7 @@ int ShowCupEventScreen(s32* event, IBracket* br, const EvResult* res, EvPath* pa
         MenuItem(13, -2, CheckContestEvent),
         MenuItem(0x1B, -1, CanLeaveEventScreen),
         MenuItem(0x121, 0, ShowSelectedEventRecords),
-        MenuItem(fn_8027EE74),
+        MenuItem(EvPathTick),
         lbl_804B2FF8,
     };
     const char* layout = "ep_chevent.lyt";

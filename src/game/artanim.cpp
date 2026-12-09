@@ -161,7 +161,7 @@ int strcmp(const char* a, const char* b);
 double atof(const char* s);
 void ReleaseGTextFont(s32 h);
 void BeginUIText(void);
-void fn_802389E4(void);
+void EndUITextDraw(void);
 void DrawUITextF(int x, int y, u32 color, const char* fmt, ...);
 void DrawUIRect(int x, int y, int w, int h, u32 color);
 void mrModelUnload(s32 model);
@@ -732,7 +732,7 @@ void DrawArtAnimViewer(void) {
     DrawUITextF(10, 10, 0xC0FFFFFF, "ANIM: %d      %s", gArtTimingSelection,
                 valid ? gArtAnims[gArtTimingSelection]->name : "");
     DrawUITextF(10, 30, 0xC0FFFFFF, "t: %1.1f", t);
-    fn_802389E4();
+    EndUITextDraw();
     if (gArtTimingSelection >= 0 && gArtTimingSelection < gArtAnimCount) {
         DrawArtAnim(gArtAnims[gArtTimingSelection], t, 0);
     }

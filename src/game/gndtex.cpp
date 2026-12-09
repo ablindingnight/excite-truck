@@ -39,12 +39,12 @@ void ResetTevSwapModes(void);
 void SetupOceanTev(void);
 void EndOceanTev(void);
 void InvertCameraMatrix(void);
-void fn_802E0218(void);
-void fn_802E009C(void);
-void fn_802E050C(void);
+void SetupGroundBatchAlphaTev(void);
+void SetupGroundBatchTev(void);
+void SetupGroundCpuLitAlphaTev(void);
 void SetupTextureStage(void);
-void fn_802DFE88(void);
-void fn_802DFD00(void);
+void SetupGroundAlphaTev(void);
+void SetupGroundTev(void);
 void LoadGxPositionMatrix(const void* xf, int i);
 void fn_802D2F70(const void* xf);
 void LoadTextureMatrix(int i, f32 m[2][4]);
@@ -559,23 +559,23 @@ void BeginGroundModelBatch(Surf* model, s32 tex) {
     }
     if (gGroundModelBatching) {
         if (hasAlpha) {
-            fn_802E0218();
+            SetupGroundBatchAlphaTev();
         } else {
-            fn_802E009C();
+            SetupGroundBatchTev();
         }
         gGroundTwoPass = 0;
     } else {
         if (gGroundCpuLighting) {
             if (hasAlpha) {
-                fn_802E050C();
+                SetupGroundCpuLitAlphaTev();
             } else {
                 SetupTextureStage();
             }
             SetCpuLightTexture();
         } else if (hasAlpha) {
-            fn_802DFE88();
+            SetupGroundAlphaTev();
         } else {
-            fn_802DFD00();
+            SetupGroundTev();
         }
         gGroundTwoPass = (t->flags >> 3) & 1;
     }

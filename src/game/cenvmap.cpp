@@ -59,7 +59,7 @@ void fn_802C8DB8(EVtx* v, int nv, const u16* idx, int ni);
 int BeginStripDraw(int n);
 void AddStripDrawVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int a);
 void EndStripDraw(void);
-void fn_802C9294(s32 rt, int a);
+void SetRenderToTexture(s32 rt, int a);
 void SetupCameraProjection(f32 a, f32 b, f32 c);
 ValVec3* GetLightDirection(void);
 void* GetGxTexture(s32 tex);
@@ -419,7 +419,7 @@ void DrawEnvironmentRingsAtPosition(const ValVec3* v, const EFrame* cam, EFrame*
 void RenderEnvMap(const EFrame* cam, const ValVec3* v, int objects) {
     fn_802CB274(gEnvMapRenderTarget);
     if (gDrawEnvMapThisFrame) {
-        fn_802C9294(gEnvMapRenderTarget, 0);
+        SetRenderToTexture(gEnvMapRenderTarget, 0);
         EFrame view;
         view.pos.x = 0.0f;
         view.pos.y = 128.0f;
@@ -443,7 +443,7 @@ void RenderEnvMap(const EFrame* cam, const ValVec3* v, int objects) {
         if (fn_80202BE4() == 0 && objects) {
             DrawEnvironmentRingsAtPosition(v, cam, &out);
         }
-        fn_802C9294(-1, 0);
+        SetRenderToTexture(-1, 0);
     }
     gDrawEnvMapThisFrame = gDrawEnvMapThisFrame == 0;
 }

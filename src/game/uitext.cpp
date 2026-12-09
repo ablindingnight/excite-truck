@@ -74,7 +74,7 @@ void BeginUIText(void) {
     fn_802344C4(1);
 }
 
-void fn_802389E4(void) {
+void EndUITextDraw(void) {
     if (HasTextBuffer()) {
         RenderTextWithOutline();
     }

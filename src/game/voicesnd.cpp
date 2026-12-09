@@ -25,7 +25,7 @@ void SetSpuOutputMode(int mode);
 void UpdateSpuVoices(void);
 void InitDtk(void);
 void fn_802E6B34(void);
-void fn_802E58B8(int a);
+void LoadSpuSampleSet(int a);
 void SpuCacheSample(int a, int b);
 void LoadSpuPackage(void* a);
 void ReleaseSpuSamplesAndPackages(void);
@@ -416,7 +416,7 @@ void VoiceSoundMixer::LoadSamples(int arg1) {
     } else {
         GamePanic("can't get sounds.val");
     }
-    fn_802E58B8(arg1);
+    LoadSpuSampleSet(arg1);
 }
 
 void VoiceSoundMixer::CacheSample(int a, int b) { SpuCacheSample(a, b); }

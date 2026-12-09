@@ -504,7 +504,7 @@ void SetStuntFog(f32 b, u32 a);
 void RestoreUIStuntFog(void);
 void ShutdownGroundVis(void);
 void BuildVisibleGround(const CarUIFrame* f);
-void fn_802B016C(void);
+void DrawUIGround(void);
 u8 SetFogEnabled(u8 a);
 void StoreAndSetFogRange(f32 a, f32 b, f32 c);
 void GetFogRange(f32* a, f32* b, f32* c);
@@ -1490,7 +1490,7 @@ void CarUIScreen::Draw(void) {
     }
     if (gCarUITrackScene) {
         BuildVisibleGround(&cam);
-        fn_802B016C();
+        DrawUIGround();
     }
     if (mode == 0 && fn_802C9C8C(0x50000000)) {
         if (model->loaded) {

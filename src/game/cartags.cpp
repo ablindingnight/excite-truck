@@ -103,7 +103,7 @@ void DrawCarGemIcon(int car, int gem, f32 t) {
     color = (int)(255.0f * LerpRange(1.0f, 0.0f, 1.0f, 0.0f, t)) << 24 | 0xFFFFFF;
     size = LerpRange(1.0f, 0.0f, 24.0f, 14.0f, t);
     if (IsScreenPointVisible(&scr, 0.0f)) {
-        fn_80235CBC(gCarTagGemArt, gem, scr.x - 0.5f * size, scr.y - 0.5f * size, 0.0f, size, size, color);
+        DrawGArtPictureAt(gCarTagGemArt, gem, scr.x - 0.5f * size, scr.y - 0.5f * size, 0.0f, size, size, color);
     }
 }
 

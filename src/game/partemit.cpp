@@ -125,7 +125,7 @@ void GetViewRect(s32* x, s32* y, s32* w, s32* h, int i);
 void ResetGroundHint(s16* h);
 void RegisterEventHandler(EventHandler h, u8 type);
 void EventUnInstallHandler(EventHandler h);
-void fn_802029FC(void);
+void DrawVisibleTerChunks(void);
 f32 EfxRandomFloat(f32 lo, f32 hi);  // random range
 s32 LoadParticleSystem(const char* name);
 void ProcessPartSystemRelease(s32 sys);
@@ -202,7 +202,7 @@ void CleanupParticleEffects(void) {
     ReleaseEmitterDefSystems();
 }
 
-void fn_8029F124(void) {
+void ResetEmittersAndTints(void) {
     UpdateEmitterSystems();
     for (int i = 0; i < GetViewCount(); i++) {
         gFullScreenTints[i] = 0;
@@ -240,7 +240,7 @@ void UpdateParticleEmitters(void) {
 }
 
 void DrawScreenTints(void) {
-    fn_802029FC();
+    DrawVisibleTerChunks();
     for (int i = 0; i < GetViewCount(); i++) {
         if (GetViewCount() == 1) {
             Begin2DUntexturedDraw();

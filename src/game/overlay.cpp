@@ -121,7 +121,7 @@ void DrawFormattedString(u32 color, int flags, const char* fmt, f32 scale, f32 x
 int SafeSprintf(char* buf, int size, const char* fmt, ...);
 const char* FormatIntegerWithSuffix(int place, char* buf);
 void DrawColoredTextWithShadow(u32 color, int flags, const char* fmt, f32 scale, f32 x, f32 y, ...);
-void fn_801A7F8C(void);
+void EnableKeyboardBindings(void);
 void LoadDashFonts(const char* name);
 void LoadDashboardAssets(void);
 void CreateDashSoundPlayer(void);
@@ -1009,7 +1009,7 @@ void ResetRaceOverlays(void);
 
 void InitRaceOverlays(void) {
     LoadTipsSequence();
-    fn_801A7F8C();
+    EnableKeyboardBindings();
     fn_800054E0();
     LoadDashFonts("uifnt_o.gtx");
     LoadDashboardAssets();
@@ -1064,7 +1064,7 @@ void ShutdownRaceOverlays(void) {
     FreeDashHelper();
     DeleteDashSoundPlayer();
     FreeDashText();
-    fn_801A7F8C();
+    EnableKeyboardBindings();
     LoadingStop2();
 }
 

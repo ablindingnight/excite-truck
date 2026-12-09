@@ -47,7 +47,7 @@ public:
 };
 
 extern "C" {
-void fn_80236914(int, f32*, f32);
+void UiAnimeTick(int, f32*, f32);
 void mrModelUnload(s32 h);
 void gxForgetTexture(u8* p);
 void UIShowGroup(int s);
@@ -385,9 +385,9 @@ const char* AchievementsGetCategoryName(int cat);
 
 
 extern "C" {
-void fn_802368E0(void);
-void fn_80216CA8(void);
-void fn_80259740(int x, f32* out, f32 v);
+void SetPendingUiAnimeReverse(void);
+void SkipWindowCloseSound(void);
+void AchViewTick(int x, f32* out, f32 v);
 
 // The trophy viewer for one achievement row: its model, level and the five level thresholds.
 int DrawAchievementTrophyView(AchView* av) {
@@ -418,7 +418,7 @@ int DrawAchievementTrophyView(AchView* av) {
         SafeSprintf(counts[i - 1], 0x20, "%d", AchievementsGetLevelThreshold(av->q.category, i));
     }
     MenuItem items[] = {
-        MenuItem(fn_80259740),
+        MenuItem(AchViewTick),
         MenuItem(0, 5, ctl, 0, 0),
         MenuItem("trophy", 0x13, &view, 0, 0),
         MenuItem("trophy", ctl->text),
@@ -434,15 +434,15 @@ int DrawAchievementTrophyView(AchView* av) {
     };
     MenuDesc desc = gTrophyPopupMenu;
     desc.items = items;
-    fn_802368E0();
-    fn_80216CA8();
+    SetPendingUiAnimeReverse();
+    SkipWindowCloseSound();
     int r = UIDoMappedDialog(&desc, -999, -999, 1);
     delete ctl;
     return r;
 }
 
-void fn_80259740(int x, f32* out, f32 v) {
-    fn_80236914(x, out, v);
+void AchViewTick(int x, f32* out, f32 v) {
+    UiAnimeTick(x, out, v);
     gAchViewFade = v;
     gAchViewShown = x == 2;
 }
@@ -525,7 +525,7 @@ int RenderAchievementViewer(AchView* av) {
         fn_80236910("a_ep_achieve_new.val");
     }
     MenuItem items[] = {
-        MenuItem(fn_80259740),
+        MenuItem(AchViewTick),
         MenuItem("achievement_custom", 5, av, 0, 0),
         MenuItem(0, 5, &frontFace, 0, 0),
         MenuItem(0, 5, &backFace, 0, 0),
@@ -576,9 +576,9 @@ int RenderAchievementViewer(AchView* av) {
         lbl_80498E98,
     };
     MenuDesc desc = {av->counting ? "ep_achieve.lyt" : "ach_viewer.lyt", items, 0, 0, 0};
-    fn_802368E0();
+    SetPendingUiAnimeReverse();
     if (av->counting) {
-        fn_80216CA8();
+        SkipWindowCloseSound();
     }
     int r = UIDoMappedDialog(&desc, -999, -999, 1);
     int wait = 1;
@@ -1086,7 +1086,7 @@ inline void AchView::Update(void) {
     }
 }
 
-extern "C" void fn_80216CA8(void);
+extern "C" void SkipWindowCloseSound(void);
 
 inline int AchView::Key(int key) {
     if (started || Flashing()) {
@@ -1121,7 +1121,7 @@ inline int AchView::Key(int key) {
         if (!counting) {
             closing = 1;
             result = 1;
-            fn_80216CA8();
+            SkipWindowCloseSound();
         } else {
             return 0;
         }
@@ -1130,7 +1130,7 @@ inline int AchView::Key(int key) {
         if (!counting) {
             closing = 1;
             result = 2;
-            fn_80216CA8();
+            SkipWindowCloseSound();
         } else {
             return 0;
         }

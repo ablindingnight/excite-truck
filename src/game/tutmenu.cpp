@@ -19,7 +19,7 @@ struct TutorialChoice {
 
 extern "C" {
 int UIDoMappedDialog(MenuDesc* desc, int x, int y, int a);
-void fn_80236914(int which, f32* out, f32 t);
+void UiAnimeTick(int which, f32* out, f32 t);
 int GetTutorialLevel(void);       // lessons passed
 int CountTutorialEvents(void);       // set count
 void* FindTutorialEvent(int set);
@@ -94,7 +94,7 @@ void HandleTutorialMenu(void) {
         MenuItem("set3", 0, NULL, 2, 0),
         MenuItem("set4", 0, NULL, 3, 0),
         MenuItem(27, -1),
-        MenuItem(fn_80236914),
+        MenuItem(UiAnimeTick),
         lbl_80498E68,
     };
     MenuDesc desc = {"tutorial.lyt", items, SaveTutorialMenuIndex, 0, 0};

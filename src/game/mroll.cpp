@@ -560,7 +560,7 @@ void AddCarSelectionItem(CarSel* p, CarSelItem* item);
 
 extern "C" {
 void fn_802409A4(StatPanel* p, u8 v);
-int fn_802411A4(int* out);
+int PollRollCallDone(int* out);
 }
 
 // One player's half of the roll-call screen: the car view, colour chooser, stat panel, car picker and the
@@ -684,7 +684,7 @@ int MenuDoRollCall(u8 flag) {
         RollItem(lbl_80498810),
     };
     const char* layout = gWidescreenDisplay ? "rollcall2_w.lyt" : "rollcall2.lyt";
-    MenuDesc desc = {layout, (MenuItem*)items, fn_802411A4, 0, 0};
+    MenuDesc desc = {layout, (MenuItem*)items, PollRollCallDone, 0, 0};
     // PROVISIONAL: result lifetime starts before dialog setup.
     int result = 1;
     SetInputChannel(-1);
@@ -811,7 +811,7 @@ ColorPick::ColorPick(u32* rgb, s32* sel, CarUIScreen* scr) : MenuWidgetBase(1) {
 
 extern "C" {
 
-int fn_802411A4(int* out) {
+int PollRollCallDone(int* out) {
     if (gRollCallDone) {
         *out = gRollCallResult;
         return 1;

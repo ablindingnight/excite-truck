@@ -29,7 +29,7 @@ public:
 };
 
 extern "C" {
-void fn_80236914(int, f32*, f32);
+void UiAnimeTick(int, f32*, f32);
 void UIHideGroup(int s);
 void UpdateUIPulse(int a);
 void ShowEventRecordsMenu(u8* p, s32 a);
@@ -310,7 +310,7 @@ void GamePanic(const char* fmt, ...);
 int GetLastKeyChannel(void);
 void SetPlayerController(int pad, int slot);
 void RunEventStart(CareerRun* r);
-int fn_802E8D84(void);
+int IsMemCardPresent(void);
 void SaveMemCard(void);
 extern u8 gChallengeUnlockPending;
 extern ChalPath* gChallengePath;
@@ -497,7 +497,7 @@ struct PathScreenBuf {
         RedrawNodes();
     }
     static void Fade(int x, f32* out, f32 t) {
-        fn_80236914(x, out, t);
+        UiAnimeTick(x, out, t);
         gChallengeScreenShown = x == 2;
     }
     static void HideLevels(void) {
@@ -762,7 +762,7 @@ void RunChallengeEvent(void) {
         gChallengePath = GetChallengePath(arg);
         gChallengeScreen->Init();
         bool nowComplete = gChallengeScreen->AllComplete();
-        if (fn_802E8D84()) {
+        if (IsMemCardPresent()) {
             SaveMemCard();
         }
         if (!wasComplete && nowComplete) {

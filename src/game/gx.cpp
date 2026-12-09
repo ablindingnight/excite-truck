@@ -1765,7 +1765,7 @@ void DrawGxClearQuad(void) {
     ResetVertexFormatState();
 }
 
-void fn_802D2614(void) {
+void UpdateGxDrawState(void) {
     UpdateGxProjection();
     UpdateViewportSettings();
     DrawGxClearQuad();

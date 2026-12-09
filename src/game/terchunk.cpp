@@ -304,7 +304,7 @@ void UpdateTerrainChunkStreaming(void) {
     }
 }
 
-void fn_802029FC(void) {
+void DrawVisibleTerChunks(void) {
     f32 frac = (f32)fmod(GetWorldTime(), 1.0);
     s32 color = fn_802C7A3C(1.0f - frac, 0.0f, 50.0f);
     ValMatrix m;

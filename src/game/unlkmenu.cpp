@@ -14,7 +14,7 @@ int sprintf(char* buf, const char* fmt, ...);
 char* strcpy(char* dst, const char* src);
 int strcasecmp(const char* a, const char* b);
 int UIDoMappedDialog(MenuDesc* desc, int x, int y, int a);
-void fn_80236914(int which, f32* out, f32 t);
+void UiAnimeTick(int which, f32* out, f32 t);
 void SetUiAnimeForward(void);
 void DebugPrint(const char* fmt, ...);  // debug print
 s32 GetMilliseconds(void);                   // milliseconds
@@ -125,7 +125,7 @@ ModuleTag lbl_8055F228;
 static MenuItem lbl_80498878;
 u32 lbl_8055F230 = ARGB(0x7F, 0, 0, 0);
 
-extern "C" int fn_8024497C(int) {
+extern "C" int UnlockMenuForward(int) {
     SetUiAnimeForward();
     return 1;
 }
@@ -143,8 +143,8 @@ extern "C" void ShowUnlockMenu(void) {
         MenuItem("downarrow", 2, &arrows, 0, 0),
         MakeRatingLabel(list),
         MenuItem("unlockable_list", 5, &list, 0, 0),
-        MenuItem(27, -1, fn_8024497C),
-        MenuItem(fn_80236914),
+        MenuItem(27, -1, UnlockMenuForward),
+        MenuItem(UiAnimeTick),
         lbl_80498878,
     };
     MenuDesc desc = {"unlock.lyt", items, NULL, 0, 0};

@@ -231,7 +231,7 @@ void InitChunkSpins(void) {
 
 void fn_80292618(void) {}
 
-void fn_8029261C(void) { gChunkSystems.Reset(); }
+void ResetChunkSystemList(void) { gChunkSystems.Reset(); }
 
 void ResetChunkSystems(void) {
     for (int i = 0; i < gChunkSystems.count; i++) {

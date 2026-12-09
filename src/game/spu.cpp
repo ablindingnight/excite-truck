@@ -598,7 +598,7 @@ int SpuResourceFilter(void *arg0, int arg1) {
     return 1;
 }
 
-void fn_802E58B8(char *name) {
+void LoadSpuSampleSet(char *name) {
     SafeStrCopy(gSpuPackageNames[gSpuPackageCount++], name, 0x20);
     LoadResourceSetNow(name);
     ForEachResourceInSet((void (*)())LoadSpuPackageSample, 0, name);

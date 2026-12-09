@@ -834,7 +834,7 @@ static __inline void CopyFrame(CamFrame* d, const CamFrame* s) {
     d->pos = s->pos;
 }
 
-void fn_8026DAA8(CamView* c) {
+void UpdateBlimpCamera(CamView* c) {
     if (c->track && !fn_8026BFF0((s32)gBlimpCamMode)) {
         CopyFrame(&gFreeCamPose, &c->frame);
         gCameraFov = c->trackFov;

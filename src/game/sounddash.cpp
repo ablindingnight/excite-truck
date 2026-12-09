@@ -15,7 +15,7 @@ int GetSoundSampleCount(void);
 SoundSample* GetSoundSample(int i);
 void fn_802E6B38(int i, char* buf);
 void BeginUIText(void);
-void fn_802389E4(void);
+void EndUITextDraw(void);
 void fn_80238A74(int x, int y, const char* text, u32 color);
 void DrawUIRect(int x0, int y0, int x1, int y1, u32 color);
 }
@@ -143,7 +143,7 @@ void DrawSoundDashMenu(void) {
             fn_80238A74(col ? 240 : 20, row * 14 + 26, buf, color);
         }
     }
-    fn_802389E4();
+    EndUITextDraw();
 }
 #pragma pop
 

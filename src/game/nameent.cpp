@@ -23,7 +23,7 @@ extern "C" {
 void UIHideGroup(int sound);
 void UIShowGroup(int sound);
 void ShowWirelessWarning(void);
-void fn_80236914(int which, f32* out, f32 t);
+void UiAnimeTick(int which, f32* out, f32 t);
 void StringListAdd(StringList* l, const char* s, int a);
 int UIDoMappedDialog(MenuDesc* desc, int x, int y, int a);
 }
@@ -68,7 +68,7 @@ int RunNameEntryMenu(char* name, int maxLen) {
         Text("player", "", CaptionContext(4)),
         MenuItem("namechooser", 5, gNameChooserPtr, 0, 0),
         MenuItem("circle_list", 10, &list, 0, 0),
-        MenuItem(fn_80236914),
+        MenuItem(UiAnimeTick),
         MenuItem(27, -1),
         lbl_804987F8,
     };

@@ -64,7 +64,7 @@ void SyncOptionBool(int section, const char* name, bool* v);
 void SetOptionBooleanValue(int section, const char* name, bool v);
 s32 GetMilliseconds(void);  // milliseconds
 void SetRemoteRumble(int ch, f32 a, f32 b);
-int fn_802E8D84(void);
+int IsMemCardPresent(void);
 int MemCardSystemSave(void);
 void StopRumble(int ch);
 int CountActiveControllers(void);
@@ -320,7 +320,7 @@ void MenuDoControlUnified(void) {
             rumble[i].Save();
             speaker[i].Save();
         }
-        if (fn_802E8D84()) {
+        if (IsMemCardPresent()) {
             MemCardSystemSave();
         }
         for (int i = 0; i < CountActiveControllers(); i++) {

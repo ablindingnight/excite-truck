@@ -44,7 +44,7 @@ public:
 
 extern "C" {
 int UIDoMappedDialog(MenuDesc* desc, int x, int y, int a);
-void fn_80236914(int which, f32* out, f32 t);
+void UiAnimeTick(int which, f32* out, f32 t);
 void SetUiAnimeForward(void);
 int AreRivalsEnabled(void);
 void UIHideGroup(int id);
@@ -75,7 +75,7 @@ void HideRivalsOption(void) {
     }
 }
 
-int fn_8023C2E4(int) {
+int AdjustMenuForward(int) {
     SetUiAnimeForward();
     return 1;
 }
@@ -114,12 +114,12 @@ int fn_8023C3CC(int) { return 0; }
 
 void ShowAdjustMenu(void) {
     MenuItem items[] = {
-        MenuItem(27, -1, fn_8023C2E4),
+        MenuItem(27, -1, AdjustMenuForward),
         MenuItem(0x126, -10, fn_8023C3CC),
         MenuItem(0x128, 10, fn_8023C3CC),
         MenuItem(0x125, -1, fn_8023C3CC),
         MenuItem(0x127, 1, fn_8023C3CC),
-        MenuItem(fn_80236914),
+        MenuItem(UiAnimeTick),
         MenuItem(HideRivalsOption),
         lbl_80498788,
     };
@@ -136,9 +136,9 @@ void SetupDisplayAudioMenu(const char* layout) {
     MenuItem items[] = {
         MenuItem("display", 16, NULL, (MenuArg)&display, 0),
         MenuItem("audio", 16, NULL, (MenuArg)&audio, 0),
-        MenuItem(27, -1, fn_8023C2E4),
+        MenuItem(27, -1, AdjustMenuForward),
         MenuItem("adjust", 0, NULL, 3, 0),
-        MenuItem(fn_80236914),
+        MenuItem(UiAnimeTick),
         MenuItem(HideRivalsOption),
         lbl_80498788,
     };

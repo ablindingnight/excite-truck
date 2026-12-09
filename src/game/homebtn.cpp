@@ -26,7 +26,7 @@ int IsDiscErrorActive(void);
 s32 GetMilliseconds(void);
 void* GetRemoteKpadStatus(int i);  // KPAD status
 void UpdateWpadSettings(void);
-void fn_802E7C40(void);
+void UpdateRumbleAllowed(void);
 void SpuResetRemoteVolumes(void);
 void ResetSystem(int mode);
 void WPADControlMotor(s32 chan, u32 cmd);
@@ -103,7 +103,7 @@ static void* gHomeButtonCallbacks[8];  // callbacks
 
 extern "C" {
 
-bool fn_802EC4BC(void) { return GetSystemAspectRatio() == 1; }
+bool IsSystemWidescreen(void) { return GetSystemAspectRatio() == 1; }
 
 void* LoadHomeButtonFile(const char* name) {
     char path[0x40];
@@ -244,7 +244,7 @@ void HandleHomeButtonActivation(void) {
             }
             HBMCreateSound((const char*)gHomeMenuSoundArchive, gHomeMenuSoundHeap, 0x19000);
             HBMInit();
-            HBMSetAdjustFlag(fn_802EC4BC());
+            HBMSetAdjustFlag(IsSystemWidescreen());
         }
     }
     GetMilliseconds();
@@ -254,7 +254,7 @@ void HandleHomeButtonActivation(void) {
         }
         if (HBMCalc(gHomeButtonControllers) >= 0) {
             UpdateWpadSettings();
-            fn_802E7C40();
+            UpdateRumbleAllowed();
             SpuResetRemoteVolumes();
             DebugPrint("homebtn: leaving home menu");
             DebugPrint("Select Btn:%d", HBMGetSelectBtnNum());
@@ -299,7 +299,7 @@ void DrawHomeMenu(void) {
     GXSetZMode((GXBool)1, (GXCompare)3, (GXBool)1);
     GXSetCurrentMtx(3);
     f32 m[4][4];
-    if (fn_802EC4BC()) {
+    if (IsSystemWidescreen()) {
         C_MTXOrtho(m, 228.0f, -228.0f, -416.0f, 416.0f, 0.0f, 500.0f);
     } else {
         C_MTXOrtho(m, 228.0f, -228.0f, -304.0f, 304.0f, 0.0f, 500.0f);

@@ -224,7 +224,7 @@ void HideSunFlares(void);
 void ClearChunkSystems(void);
 void InitChunkSpins(void);
 void fn_80292618(void);
-void fn_8029261C(void);
+void ResetChunkSystemList(void);
 void ResetChunkSystems(void);
 void UpdateSpinRotations(void);
 void DrawAllChunkSystems(void);
@@ -253,7 +253,7 @@ void LoadLineTexture(void);
 void ForgetLineTexture(void);
 void InitializeParticleEffects(void);
 void CleanupParticleEffects(void);
-void fn_8029F124(void);
+void ResetEmittersAndTints(void);
 void UpdateParticleEmitters(void);
 void DrawScreenTints(void);
 void InitializeFenceArray(void);
@@ -332,7 +332,7 @@ void InitEfxSystems(void* a) {
 void ShutdownEfxSystems(void) {
     ClearArtAnims();
     FreeShadowVolumes();
-    fn_8029261C();
+    ResetChunkSystemList();
     InitParticleManager();
     FreeTrackEffectTables();
 }
@@ -402,7 +402,7 @@ void ResetAllEfx(void) {
     HideSunFlares();
     fn_80294CC0();
     fn_80296060();
-    fn_8029F124();
+    ResetEmittersAndTints();
     ResetChunkSystems();
     ResetTerrainTrails();
     ResetRainEffects();

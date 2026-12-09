@@ -36,7 +36,7 @@ int UIGetMenuIndex(void);
 void UISetMenuIndex(int a);
 const char* GetLocalizedString(const char* key);  // localized string
 int ShowYesNoDialogSimple(const char* head, const char* body, int a);
-void fn_80236914(int which, f32* out, f32 t);
+void UiAnimeTick(int which, f32* out, f32 t);
 void EditDefaultPlayerName(int slot);
 void fn_8023D1C0(void);
 void LoadDisplayLayout(void);
@@ -64,7 +64,7 @@ void SetOptionFloatValue(int section, const char* key, f32 v);
 void SyncOptionInt(int section, const char* key, s32* v);
 void SetOptionInt(int section, const char* key, s32 v);
 u8 IsCareerPathFullyUnlocked(int a);
-int fn_802E8D84(void);
+int IsMemCardPresent(void);
 void MemCardSystemSave(void);
 void UnloadAllSlotPaths(void);
 void LoadAllSlotPaths(void);
@@ -498,7 +498,7 @@ void RunOptionsScreen(void) {
             MenuItem("erasedata", ConfirmEraseBody, 6),
             MenuItem("units", 0, 0, 12, 0),
             MenuItem("stats", 0, 0, 13, 0),
-            MenuItem(fn_80236914),
+            MenuItem(UiAnimeTick),
             lbl_804986F8,
         };
         MenuDesc desc = {"options.lyt", 0, 0, 0, 0};
@@ -655,7 +655,7 @@ extern "C" void ShowOptionsMenu(void) {
                                 if (HasMp3Tracks()) {
                                     SetTrackMusicMode(sCur.track);
                                 }
-                                if (fn_802E8D84()) {
+                                if (IsMemCardPresent()) {
                                     MemCardSystemSave();
                                 }
                                 run = 0;

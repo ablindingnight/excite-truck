@@ -7,7 +7,7 @@ extern "C" {
 int sprintf(char* buf, const char* fmt, ...);
 void DebugPrint(const char* fmt, ...);  // debug print
 void BeginUIText(void);
-void fn_802389E4(void);
+void EndUITextDraw(void);
 void fn_80238A74(int x, int y, const char* s, u32 color);
 void DrawUIRect(int x, int y, int w, int h, u32 color);
 int IsTextureCacheEnabled(void);
@@ -87,7 +87,7 @@ void DrawLodDebugInfo(void) {
             y -= 12;
         }
     }
-    fn_802389E4();
+    EndUITextDraw();
 }
 
 int HandleDebugInput(int key) {

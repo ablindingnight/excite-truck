@@ -732,7 +732,7 @@ void ShutdownXLObjects(void) {
     SafeDelete(gXlObjFanAllocator);
 }
 
-void fn_802BA004(void) { gXLObjectCount = 0; }
+void ClearXLObjects(void) { gXLObjectCount = 0; }
 
 
 void AddRacingLine(void* line, int idx) {

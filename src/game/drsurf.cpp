@@ -40,7 +40,7 @@ void* AllocDynData(u32 size);              // frame allocation
 void SetMemAlignment(int align);
 int fn_802DAC64(void);
 void SetAlphaPassState(int pass);
-void fn_802D2614(void);
+void UpdateGxDrawState(void);
 void ApplyGxTexState(void);
 const V3* GetGxLightDir(void);  // light direction
 void LCLoadData(void* dst, const void* src, u32 n);
@@ -956,7 +956,7 @@ void SetSurfRenderState(Surf* s) {
         }
         gGxTevColor2 = s->tex;
     }
-    fn_802D2614();
+    UpdateGxDrawState();
     ApplyGxTexState();
 }
 
@@ -1204,7 +1204,7 @@ void DrawColVtxTriangles(ColVtx* __restrict verts, int unused, u16* __restrict i
     gGxLightingOn = 0;
     gGxTexState.lmap = 0;
     gGxTexState.mode = 0;
-    fn_802D2614();
+    UpdateGxDrawState();
     ApplyGxTexState();
     GXClearVtxDesc();
     GXSetVtxDesc((GXAttr)9, (GXAttrType)1);

@@ -156,7 +156,7 @@ void fn_8027DDCC(int which) {
 
 int fn_8027DE68(int i) { return IsCareerPathDone(i); }
 
-void fn_8027DE6C(void) {
+void AddSneakerScores(void) {
     UnloadAllSlotPaths();
     AddSneakerHighScores();
     LoadAllSlotPaths();

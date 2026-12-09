@@ -325,7 +325,7 @@ void EndOceanTev(void) {
     ApplyGxBlendMode();
 }
 
-void fn_802DFD00(void) {
+void SetupGroundTev(void) {
     GXSetTexCoordGen2((GXTexCoordID)0, (GXTexGenType)1, (GXTexGenSrc)0, 30, (GXBool)0, 125);
     GXSetTexCoordGen2((GXTexCoordID)1, (GXTexGenType)1, (GXTexGenSrc)4, 60, (GXBool)0, 125);
     GXSetNumTexGens(2);
@@ -345,7 +345,7 @@ void fn_802DFD00(void) {
     GXSetNumTevStages(2);
 }
 
-void fn_802DFE88(void) {
+void SetupGroundAlphaTev(void) {
     GXSetTexCoordGen2((GXTexCoordID)0, (GXTexGenType)1, (GXTexGenSrc)0, 30, (GXBool)0, 125);
     GXSetTexCoordGen2((GXTexCoordID)1, (GXTexGenType)1, (GXTexGenSrc)4, 60, (GXBool)0, 125);
     GXSetNumTexGens(2);
@@ -371,7 +371,7 @@ void fn_802DFE88(void) {
     GXSetNumTevStages(3);
 }
 
-void fn_802E009C(void) {
+void SetupGroundBatchTev(void) {
     GXSetTexCoordGen2((GXTexCoordID)0, (GXTexGenType)1, (GXTexGenSrc)5, 60, (GXBool)0, 125);
     GXSetTexCoordGen2((GXTexCoordID)1, (GXTexGenType)1, (GXTexGenSrc)4, 60, (GXBool)0, 125);
     GXSetNumTexGens(2);
@@ -390,7 +390,7 @@ void fn_802E009C(void) {
     GXSetNumTevStages(2);
 }
 
-void fn_802E0218(void) {
+void SetupGroundBatchAlphaTev(void) {
     GXSetTexCoordGen2((GXTexCoordID)0, (GXTexGenType)1, (GXTexGenSrc)5, 60, (GXBool)0, 125);
     GXSetTexCoordGen2((GXTexCoordID)1, (GXTexGenType)1, (GXTexGenSrc)4, 60, (GXBool)0, 125);
     GXSetNumTexGens(2);
@@ -429,7 +429,7 @@ void SetupTextureStage(void) {
     GXSetNumTevStages(1);
 }
 
-void fn_802E050C(void) {
+void SetupGroundCpuLitAlphaTev(void) {
     GXSetTexCoordGen2((GXTexCoordID)0, (GXTexGenType)1, (GXTexGenSrc)4, 60, (GXBool)0, 125);
     GXSetNumTexGens(1);
     GXSetTevOrder((GXTevStageID)0, (GXTexCoordID)0, (GXTexMapID)1, (GXChannelID)255);

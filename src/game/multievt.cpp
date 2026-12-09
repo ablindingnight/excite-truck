@@ -504,7 +504,7 @@ void ShrinkStackBlock(void* p, s32 shrink);
 void SortArray(void* base, int n, int size, int (*cmp)(u8*, u8*));
 int UIDoMappedDialog(MenuDesc* desc, int x, int y, int modal);
 void GamePanic(const char* fmt, ...);
-void fn_80236914(int which, f32* out, f32 t);
+void UiAnimeTick(int which, f32* out, f32 t);
 int CompareStrings(const char** a, const char** b);
 }
 
@@ -638,7 +638,7 @@ int ChooseMultiplayerEvent(s32* track, s32* eve, s32* diff, int testing) {
         MenuItem("Stat", 0xD, &stats, 0, 0),
         MenuItem("Value", 0xD, &stats, 1, 0),
         MenuItem(0, 5, (MenuState*)&stats, 0, 0),
-        MenuItem(fn_80236914),
+        MenuItem(UiAnimeTick),
         lbl_80498998,
     };
     const char* lyt = testing ? "multi_evt.lyt" : "track1.lyt";
@@ -863,7 +863,7 @@ int DisplayCourseSelectionMenu(s32* key, const char* sel, EvList* list) {
     return 0;
 }
 
-int fn_80215228(void);
+int IsFirstLayout(void);
 
 static inline int FindById(const EvList* list, const s32* key) {
     for (int i = 0; i < list->count; i++) {
@@ -878,7 +878,7 @@ static inline int FindById(const EvList* list, const s32* key) {
 int ChooseMultiplayerCourse(s32* key, const EvList* list) {
     int i = FindById(list, key);
     const char* sel = i >= 0 ? list->items[i].group : 0;
-    if (fn_80215228()) {
+    if (IsFirstLayout()) {
         gMultiCourseChosen = 0;
     }
     while (gMultiCourseChosen || SelectLocationMenu(&sel, (EvList*)list)) {
