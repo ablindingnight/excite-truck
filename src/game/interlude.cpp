@@ -6,6 +6,7 @@
 #include "game/common.h"
 #include "game/buildquery.h"
 #include "game/carbody.h"
+#include "game/camview.h"
 #include "game/gamedb.h"
 #include <revolution/MTX/vec.h>
 #include "game/math_types.h"
@@ -1389,18 +1390,6 @@ void UpdateInterludeAiOrders(void) {
 
 int IsInterludePlaying(void) { return gInterludeActive; }
 
-// A camera view handed to the camera manager (0xE0 bytes).
-struct CamView : PlainValMatrix {  // rot at 0x0, pos at 0x24
-    f32 fov;         // offset 0x30
-    u8 pad34[0x58 - 0x34];
-    s32 modeB;       // offset 0x58
-    s32 modeA;       // offset 0x5C
-    s32 car;         // offset 0x60
-    s16 carId;       // offset 0x64
-    u8 pad66[2];
-    u32 flags;       // offset 0x68
-    u8 pad6C[0xE0 - 0x6C];
-};
 
 // What the listener hears from: the car and its saved view and heading.
 /* The listener only reads the pose and heading, so its pointers are const. That matters for the code: taking
@@ -1545,7 +1534,7 @@ int ApplyInterludeCamera(CamView* v, int idx) {
     SetRotVec(&r, turn);
     MulM(&v->Mat(), &r, &v->Mat());
     if (gInterludePlayer.play.target >= 0) {
-        PlainValMatrix rel;
+        ValMatrix rel;
         rel = *v;
         ValMatrix f;
         switch (gInterludePlayer.play.camType) {
@@ -1593,12 +1582,12 @@ int ApplyInterludeCamera(CamView* v, int idx) {
         BlendInterludeCameras((PlainValMatrix*)v, (PlainValMatrix*)&gInterludePlayer.prev, (PlainValMatrix*)v, u);
         gInterludePlayer.play.fov = gInterludePlayer.prevFov + u * (gInterludePlayer.play.fov - gInterludePlayer.prevFov);
     } else {
-        gInterludePlayer.prev = *v;
+        gInterludePlayer.prev = *(PlainValMatrix*)v;
         f32 fovv = gInterludePlayer.play.fov;
         gInterludePlayer.prevFov = fovv;
     }
     v->fov = gInterludePlayer.play.fov;
-    gInterludeLastCamPoses[idx] = *v;
+    gInterludeLastCamPoses[idx] = *(PlainValMatrix*)v;
     gInterludeCarHeadings[idx] = c->heading;
     v->car = car;
     v->modeA = 0xB;

@@ -4,7 +4,7 @@
 #include "game/camrec.h"
 
 // The view the camera manager fills for one player each frame (0xE0 bytes): pose, projection, viewport rect and
-// what the camera follows. interlude.cpp still declares its own copy (with its own CamPose): unify when that does.
+// what the camera follows.
 struct CamView : CamPose {  // basis at 0x0, origin at 0x24
     f32 fov;         // offset 0x30
     f32 tanHalf;     // offset 0x34, tan of half the view angle
