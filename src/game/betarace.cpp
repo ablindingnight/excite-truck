@@ -791,11 +791,7 @@ public:
 
 // Still in the race: not finished (state 3) and not knocked out.
 static inline bool StillRacing(DState* s) {
-    bool racing = false;
-    if (s->mode != 3 && !s->hold) {
-        racing = true;
-    }
-    return racing;
+    return s->mode != 3 && !s->hold;
 }
 
 
