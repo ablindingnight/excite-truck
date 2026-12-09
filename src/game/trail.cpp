@@ -710,14 +710,14 @@ void DustTrail::Emit(const TRacer* r, int wheel) {
     }
 }
 
-// Helper names unproven: vector steps as the target evaluates them.
-static inline void MadV3(void* o_, const void* a_, const void* b_, f32 s) {
-    f32* o = (f32*)o_;
-    const f32* a = (const f32*)a_;
-    const f32* b = (const f32*)b_;
-    o[0] = a[0] + b[0] * s;
-    o[1] = a[1] + b[1] * s;
-    o[2] = a[2] + b[2] * s;
+/* Helper name unproven */
+static inline void MadV3(ValVec3* o, const ValVec3* a, const ValVec3* b, f32 s) {
+    f32* d = &o->x;
+    const f32* p = &a->x;
+    const f32* q = &b->x;
+    d[0] = p[0] + q[0] * s;
+    d[1] = p[1] + q[1] * s;
+    d[2] = p[2] + q[2] * s;
 }
 void DustTrail::Impact(const TrailEvent* e) {
     f32 now = GetWorldTime();
@@ -765,15 +765,15 @@ void DustTrail::Impact(const TrailEvent* e) {
             RVec3 v1;
             RVec3 v2;
             RVec3 q;
-            MadV3(&v1.x, &v.x, &m.x.x, h);
-            MadV3(&v2.x, &v.x, &m.x.x, - h);
-            MadV3(&q.x, &c.x, &m.x.x, 0.15f);
+            MadV3(&v1, &v, &m.x, h);
+            MadV3(&v2, &v, &m.x, - h);
+            MadV3(&q, &c, &m.x, 0.15f);
             EmitParticles(event, &q, &v1);
-            MadV3(&q.x, &c.x, &m.x.x, 0.5f);
+            MadV3(&q, &c, &m.x, 0.5f);
             EmitParticles(event, &q, &v1);
-            MadV3(&q.x, &c.x, &m.x.x, -0.15f);
+            MadV3(&q, &c, &m.x, -0.15f);
             EmitParticles(event, &q, &v2);
-            MadV3(&q.x, &c.x, &m.x.x, - 0.5f);
+            MadV3(&q, &c, &m.x, - 0.5f);
             EmitParticles(event, &q, &v2);
             MulBasis(&m, pr, &m);
         }
