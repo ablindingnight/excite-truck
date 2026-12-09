@@ -1537,18 +1537,7 @@ int ApplyInterludeCamera(CamView* v, int idx) {
         ValMatrix f;
         switch (gInterludePlayer.play.camType) {
         case 0:
-            f.basis.x.x = 1.0f;
-            f.basis.x.y = 0.0f;
-            f.basis.x.z = 0.0f;
-            f.basis.y.x = 0.0f;
-            f.basis.y.y = 1.0f;
-            f.basis.y.z = 0.0f;
-            f.basis.z.x = 0.0f;
-            f.basis.z.y = 0.0f;
-            f.basis.z.z = 1.0f;
-            f.origin.x = 0.0f;
-            f.origin.y = 0.0f;
-            f.origin.z = 0.0f;
+            f.Identity();
             break;
         case 1:
             f = c->pose.place;

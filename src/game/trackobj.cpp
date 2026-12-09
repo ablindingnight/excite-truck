@@ -558,18 +558,7 @@ int InitializeFrameFromLocal(PlainValMatrix* f, ValueNode* vn, const PlainValMat
     if (lf) {
         ReadOFrameTransform(f, lf, "frame64");
     } else {
-        f->basis.x.x = 1.0f;
-        f->basis.x.y = 0.0f;
-        f->basis.x.z = 0.0f;
-        f->basis.y.x = 0.0f;
-        f->basis.y.y = 1.0f;
-        f->basis.y.z = 0.0f;
-        f->basis.z.x = 0.0f;
-        f->basis.z.y = 0.0f;
-        f->basis.z.z = 1.0f;
-        f->origin.x = 0.0f;
-        f->origin.y = 0.0f;
-        f->origin.z = 0.0f;
+        f->Identity();
     }
     if (parent) {
         TransformPointByMtx(&f->origin, &f->origin, parent);
