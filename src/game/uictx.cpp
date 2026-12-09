@@ -174,15 +174,7 @@ void DeleteUIContext(UIContext* c) { delete c; }
 
 UIContext* CreateIdentityUIContext(void) {
     UIXform xf;
-    xf.basis.x.x = 1.0f;
-    xf.basis.x.y = 0.0f;
-    xf.basis.x.z = 0.0f;
-    xf.basis.y.x = 0.0f;
-    xf.basis.y.y = 1.0f;
-    xf.basis.y.z = 0.0f;
-    xf.basis.z.x = 0.0f;
-    xf.basis.z.y = 0.0f;
-    xf.basis.z.z = 1.0f;
+    xf.basis.Identity();
     xf.translation.v[0] = 0.0f;
     xf.translation.v[1] = 0.0f;
     xf.translation.v[2] = 0.0f;

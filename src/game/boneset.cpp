@@ -205,15 +205,7 @@ s32 ComputeBoneTransforms(const BoneSet* set, const BQuat* pose, int n, BFrame* 
             const Bone* b = bone;
             local = b->rest;
             if (b->parent < 1) {
-                parent.r.x.x = 1.0f;
-                parent.r.x.y = 0.0f;
-                parent.r.x.z = 0.0f;
-                parent.r.y.x = 0.0f;
-                parent.r.y.y = 1.0f;
-                parent.r.y.z = 0.0f;
-                parent.r.z.x = 0.0f;
-                parent.r.z.y = 0.0f;
-                parent.r.z.z = 1.0f;
+                parent.r.Identity();
                 parent.t.x = 0.0f;
                 parent.t.y = 0.0f;
                 parent.t.z = 0.0f;

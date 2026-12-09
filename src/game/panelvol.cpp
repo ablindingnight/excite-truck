@@ -523,15 +523,7 @@ void PanelVol::Reset(void) {
     }
     RigidBody::Reset();
     RMtx m;
-    m.rot.x.x = 1.0f;
-    m.rot.x.y = 0.0f;
-    m.rot.x.z = 0.0f;
-    m.rot.y.x = 0.0f;
-    m.rot.y.y = 1.0f;
-    m.rot.y.z = 0.0f;
-    m.rot.z.x = 0.0f;
-    m.rot.z.y = 0.0f;
-    m.rot.z.z = 1.0f;
+    m.rot.Identity();
     m.pos.x = 0.0f;
     m.pos.z = 0.0f;
     m.pos.y = -500.0f;

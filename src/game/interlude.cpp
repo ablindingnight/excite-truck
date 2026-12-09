@@ -944,18 +944,7 @@ void ResetInterlude(void) {
 // one): the constructor interlude's local had, as a helper so crushmaster's plain CarPlace stays constructor-free.
 static inline void ResetPlace(CarPlace* p) { /* Helper name unproven */
     p->hint = -1;
-    p->place.basis.x.x = 1.0f;
-    p->place.basis.x.y = 0.0f;
-    p->place.basis.x.z = 0.0f;
-    p->place.basis.y.x = 0.0f;
-    p->place.basis.y.y = 1.0f;
-    p->place.basis.y.z = 0.0f;
-    p->place.basis.z.x = 0.0f;
-    p->place.basis.z.y = 0.0f;
-    p->place.basis.z.z = 1.0f;
-    p->place.origin.x = 0.0f;
-    p->place.origin.y = 0.0f;
-    p->place.origin.z = 0.0f;
+    p->place.Identity();
 }
 
 

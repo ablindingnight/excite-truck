@@ -167,15 +167,7 @@ public:
                                 pos.x += GetRandomFloatInRange(4, -2.0f, 2.0f);
                                 pos.z += GetRandomFloatInRange(4, -2.0f, 2.0f);
                                 pos.y = pos.y + c->dropHit;
-                                m.rot.x.x = 1.0f;
-                                m.rot.x.y = 0.0f;
-                                m.rot.x.z = 0.0f;
-                                m.rot.y.x = 0.0f;
-                                m.rot.y.y = 1.0f;
-                                m.rot.y.z = 0.0f;
-                                m.rot.z.x = 0.0f;
-                                m.rot.z.y = 0.0f;
-                                m.rot.z.z = 1.0f;
+                                m.rot.Identity();
                                 RVec3 vel(GetRandomFloatInRange(4, -2.0f, 2.0f), -3.0f + GetRandomFloatInRange(4, -2.0f, 2.0f),
                                          GetRandomFloatInRange(4, -2.0f, 2.0f));
                                 RVec3 spin(GetRandomFloatInRange(4, -7.0f, 7.0f), GetRandomFloatInRange(4, -7.0f, 7.0f),
@@ -333,15 +325,7 @@ void InitializeTreeObstacles(void) {
             SafeStrCopy(c->name, name, sizeof(c->name));
             for (int j = 0; j < n; j++) {
                 RMtx m;
-                m.rot.x.x = 1.0f;
-                m.rot.x.y = 0.0f;
-                m.rot.x.z = 0.0f;
-                m.rot.y.x = 0.0f;
-                m.rot.y.y = 1.0f;
-                m.rot.y.z = 0.0f;
-                m.rot.z.x = 0.0f;
-                m.rot.z.y = 0.0f;
-                m.rot.z.z = 1.0f;
+                m.rot.Identity();
                 RVec3& pos = m.pos;
                 pos.x = 0.0f;
                 pos.z = 0.0f;

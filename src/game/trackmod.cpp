@@ -172,15 +172,7 @@ class SkyTMH : public TrackMod {
 public:
     SkyTMH(void) {
         obj = 0;
-        mtx.r.x.x = 1.0f;
-        mtx.r.x.y = 0.0f;
-        mtx.r.x.z = 0.0f;
-        mtx.r.y.x = 0.0f;
-        mtx.r.y.y = 1.0f;
-        mtx.r.y.z = 0.0f;
-        mtx.r.z.x = 0.0f;
-        mtx.r.z.y = 0.0f;
-        mtx.r.z.z = 1.0f;
+        mtx.r.Identity();
         mtx.t[0] = 0.0f;
         mtx.t[1] = 0.0f;
         mtx.t[2] = 0.0f;

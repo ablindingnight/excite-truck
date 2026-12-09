@@ -405,17 +405,6 @@ static inline void LoadTex(s32* out, const char* name) { /* Helper name unproven
     }
 }
 
-static inline void Identity(PlainValMatrix* f) {
-    f->basis.x.x = 1.0f;
-    f->basis.x.y = 0.0f;
-    f->basis.x.z = 0.0f;
-    f->basis.y.x = 0.0f;
-    f->basis.y.y = 1.0f;
-    f->basis.y.z = 0.0f;
-    f->basis.z.x = 0.0f;
-    f->basis.z.y = 0.0f;
-    f->basis.z.z = 1.0f;
-}
 
 
 inline Skybox::Skybox(const char* sunTex) {
@@ -423,7 +412,7 @@ inline Skybox::Skybox(const char* sunTex) {
     for (int i = 0; i < 6; i++) {
         faces[i] = CreateRenderTargetTexture(0x100, 0x100, 0, 0x60);
         PlainValMatrix* f = &frames[i];
-        Identity(f);
+        f->basis.Identity();
         frames[i].origin.x = 0.0f;
         frames[i].origin.y = 0.0f;
         frames[i].origin.z = 0.0f;
@@ -622,15 +611,7 @@ void DrawEnvMapSun(Skybox* __restrict s, const PlainValMatrix* view, f32 scale) 
     PlainValMatrix m;
     mp = (Mat3*)&m;
     m.origin = view->origin;
-    m.basis.x.x = 1.0f;
-    m.basis.x.y = 0.0f;
-    m.basis.x.z = 0.0f;
-    m.basis.y.x = 0.0f;
-    m.basis.y.y = 1.0f;
-    m.basis.y.z = 0.0f;
-    m.basis.z.x = 0.0f;
-    m.basis.z.y = 0.0f;
-    m.basis.z.z = 1.0f;
+    m.basis.Identity();
     Mat3 r30;
     Mat3FromEuler(&r30, RVec3(-DegToRad(30.0f), 0.0f, 0.0f));
     Mat3Mul(mp, &r30, mp);

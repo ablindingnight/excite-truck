@@ -1470,15 +1470,7 @@ void PlayerDriver::vf48(void) {
             zDiag = cs + t * zz;
             spin.z.Set(az * (t * ax) + sn * ay, az * (t * ay) - sn * ax, zDiag);
         } else {
-            spin.x.x = 1.0f;
-            spin.x.y = 0.0f;
-            spin.x.z = 0.0f;
-            spin.y.x = 0.0f;
-            spin.y.y = 1.0f;
-            spin.y.z = 0.0f;
-            spin.z.x = 0.0f;
-            spin.z.y = 0.0f;
-            spin.z.z = 1.0f;
+            spin.Identity();
         }
         f32 sl;
         f32 ref;
