@@ -1019,8 +1019,7 @@ void fn_801942F0(AIDriver* d, int on) {
     }
 }
 
-// PROVISIONAL: named negative coordinate owns the real unary result; original scope unproven.
-static inline f32 Cross2(f32 ax, f32 ay, f32 bx, f32 by) { f32 negativeX=-ax; return ay*bx + negativeX*by; }
+static inline f32 Cross2(f32 ax, f32 ay, f32 bx, f32 by) { ax = -ax; return ay * bx + ax * by; }
 
 // PROVISIONAL: real previous/current geometry inputs and borrowed previous Y; original API unproven.
 // PROVISIONAL: original previous-projection borrow/local scope unproven.
@@ -2717,10 +2716,8 @@ static inline void EaseAndNudge(AITarget* t, f32 b, AIDriver* d, f32 lo, f32 hi,
             d->pass.nudgeTime = -1.0f;
             f32 side = d->turn == 1 ? -1.0f : 1.0f;
             f32 sgn = d->pass.side - Ft(2.0f * side) > 0.0f ? 1.0f : -1.0f;
-            // PROVISIONAL-AICAR-NUDGE-NEGATIVE-LOCAL: actual negative sign value.
-            // Original unary-result scope unproven; inherited helper/type/layout debt retained.
-            f32 negativeSign = -sgn;
-            f32 p = d->pass.nudge + 0.08f * r * negativeSign;
+            sgn = -sgn;
+            f32 p = d->pass.nudge + 0.08f * r * sgn;
             p = lim < p ? lim : p;
             p = p > -lim ? p : -lim;
             d->pass.nudge = p;
