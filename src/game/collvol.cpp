@@ -143,7 +143,7 @@ static inline f32 DeqBorrowed(const u16& u, f32 encodedLow, f32 encodedHigh) {
 
 
 // PROVISIONAL: separate rotation scalar scopes and borrowed magnitude API; both perform the actual rotation.
-static inline void AxisAngleFirst(RVec3* m, const RVec3* v, const f32& a) {
+static inline void AxisAngleFirst(RVec3* m, const RVec3* v, f32 a) {
     f32 c;
     f32 zz;
     f32 yy;
@@ -194,7 +194,7 @@ static inline void AxisAngleFirst(RVec3* m, const RVec3* v, const f32& a) {
     }
 }
 
-static inline void AxisAngle(RVec3* m, const RVec3* v, const f32& a) {
+static inline void AxisAngle(RVec3* m, const RVec3* v, f32 a) {
     f32 c;
     f32 zz;
     f32 yy;
