@@ -372,9 +372,10 @@ void UpdateStuntTrail(StuntPart* p, const StuntCar* car, f32 dt) {
                 f32 m = -PSVECMag((const Vec*)&car->vel);
                 f32 unitWeight = 1.0f;
                 f32 k = m * gStuntTrailStepScale;
-                // the scale arrives as an inline parameter (mathutil Mul) to keep the retail single-precision multiply
-                TScale(&a, &a, Mul(unitWeight, t * k));
-                TScale(&b, &b, Mul(unitWeight, (1.0f - t) * k));
+                f32 spinScale = t * k * unitWeight;
+                f32 normalScale = (1.0f - t) * k * unitWeight;
+                TScale(&a, &a, spinScale);
+                TScale(&b, &b, normalScale);
                 sum.x = b.x + a.x;
                 sum.y = b.y + a.y;
                 sum.z = b.z + a.z;
