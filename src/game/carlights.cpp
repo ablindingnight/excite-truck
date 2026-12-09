@@ -62,9 +62,6 @@ static inline void Rotate(Vec* out, const Vec* axes, f32 x, f32 y, f32 z) {
     MulVec(out, &v, axes);
 }
 
-static inline int ColorByte(int v) {
-    return MinI(MaxI(v, 0), 255);
-}
 
 
 static const QuadIdx gCarLightQuadIndices = {{0, 1, 2, 1, 2, 3}};
@@ -302,8 +299,8 @@ void DrawCarLights(void) {
                 Rotate(&a, axes, 0.0f, 0.0f, 1.0f);
                 Vec b;
                 Rotate(&b, axes, 1.0f, 0.0f, 0.0f);
-                int a1 = ColorByte(196.0f * (f32)__fabs(PSVECDotProduct(&d, &a)));
-                int a2 = ColorByte(196.0f * (f32)__fabs(PSVECDotProduct(&d, &b)));
+                int a1 = ClampByte(196.0f * (f32)__fabs(PSVECDotProduct(&d, &a)));
+                int a2 = ClampByte(196.0f * (f32)__fabs(PSVECDotProduct(&d, &b)));
                 u32 c1 = ARGB(a1, l->r, l->g, l->b);
                 u32 c2 = ARGB(a2, l->r, l->g, l->b);
                 Vec e;
@@ -386,7 +383,7 @@ void AddCarEfxLight(LightSet* s, s32 model, const char* name, ValVec3 color, int
         if (CheckEffectKeyExists(model, name)) {
             n = FindEffectNode(model, name);
             const ValVec3& v = n->GetVec3Or("color", def);
-            c = ARGB(0xFF, ColorByte(255.0f * v.x), ColorByte(255.0f * v.y), ColorByte(255.0f * v.z));
+            c = ARGB(0xFF, ClampByte(255.0f * v.x), ClampByte(255.0f * v.y), ClampByte(255.0f * v.z));
             r = n->GetFloat("rad", rad);
             w = n->GetFloat("width", -1.0f);
             h = n->GetFloat("height", -1.0f);
@@ -396,7 +393,7 @@ void AddCarEfxLight(LightSet* s, s32 model, const char* name, ValVec3 color, int
             }
             type = n->GetInt("light_type", 0);
         } else {
-            c = ARGB(0xFF, ColorByte(255.0f * def.x), ColorByte(255.0f * def.y), ColorByte(255.0f * def.z));
+            c = ARGB(0xFF, ClampByte(255.0f * def.x), ClampByte(255.0f * def.y), ClampByte(255.0f * def.z));
             h = rad;
             type = 0;
         }
