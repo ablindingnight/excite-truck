@@ -218,17 +218,17 @@ void FloatValue::SetFrac(f32 f) {
 
 void IntValue::Format(char* buf) { sprintf(buf, fmt, *value); }
 
-CycleList::CycleList(const char** n, const s32* v, int c, int a) {
+CycleList::CycleList(const char** n, const s32* v, int c, int (*f)(void*)) {
     names = n;
     values = v;
     count = c;
-    first = c;
-    while (first < 5) {
-        first += count;
+    rows = c;
+    while (rows < 5) {
+        rows += count;
     }
-    unk14 = a;
+    callback = f;
     cur = 0;
-    unk18 = 0;
+    vertical = 0;
 }
 
 CycleList::~CycleList(void) {}

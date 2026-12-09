@@ -794,6 +794,7 @@ public:
     int* watched;                // 0x420
 };
 
+class CycleList;
 class MenuImage : public UIWidget {  /* Class name unproven (allocation tag "MenuImage"); vtable lbl_8033E3D4 */
 public:
     MenuImage(WidgetDesc* desc, void* context);  // fn_80223AB4
@@ -805,7 +806,7 @@ public:
     void* image;                 // 0x250
     float width, height, alpha;  // 0x254
     UIContext* asset;            // 0x260
-    int* state;                  // 0x264
+    CycleList* list;             // 0x264
 };
 class MovieWidget : public UIWidget {  /* Class name unproven (allocation tag "MovieWidget"); vtable lbl_8033E350 */
 public:
@@ -870,17 +871,16 @@ public:
     UIContext* asset;            // 0x29C
 };
 
-struct RollingListData;
 class ButtonList : public UIWidget {  /* Class name unproven (allocation tag "ButtonList"); vtable lbl_8033E140 */
 public:
-    ButtonList(RollingListData* list, struct WidgetDesc* desc);  // fn_8022553C
+    ButtonList(CycleList* list, struct WidgetDesc* desc);  // fn_8022553C
     virtual ~ButtonList(void);     // fn_80225828
     virtual void Slot14(void);     // fn_802258C8
     virtual void Slot28(void);     // fn_80225B6C
     virtual int Slot64(int key);   // fn_802263CC
     virtual int Slot6C(int key);   // fn_80226528
     virtual void Slot7C(void);     // fn_80225918
-    RollingListData* list;       // 0x244
+    CycleList* list;       // 0x244
     GTextFont* font;             // 0x248
     int count;                   // 0x24C
     float stamp, x, y, lineHeight;  // 0x250

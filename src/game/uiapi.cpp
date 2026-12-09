@@ -1113,7 +1113,7 @@ extern "C" void CreateWidgetFromDesc(void* window, UIDesc* d, void* styles) {
     }
     case 44: {
         UIStyle* menu = FindStyle(styles, d->style, 0xe);
-        p = new ("ButtonList") ButtonList((RollingListData*)(menu ? menu->value : (void*)gGenericButtonList), (WidgetDesc*)d);
+        p = new ("ButtonList") ButtonList((CycleList*)(menu ? menu->value : (void*)gGenericButtonList), (WidgetDesc*)d);
         widgets[count++] = p;
         break;
     }

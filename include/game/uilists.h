@@ -3,7 +3,7 @@
 // Shared list models from the matched UITable producer. This does not establish new runtime bounds or allocation extents.
 class CycleList {
 public:
-    CycleList(const char** names, const signed long* values, int count, int a);
+    CycleList(const char** names, const signed long* values, int count, int (*callback)(void*));
     ~CycleList(void);
     const char* Name(void);
     signed long Value(void);
@@ -14,11 +14,11 @@ public:
 
     const char** names;  // offset 0x0
     const signed long* values;   // offset 0x4
-    signed long first;           // offset 0x8
+    signed long rows;            // offset 0x8: count, repeated until there are at least five
     signed long cur;             // offset 0xC
     signed long count;           // offset 0x10
-    signed long unk14;           // offset 0x14
-    unsigned char unk18;            // offset 0x18
+    int (*callback)(void*);      // offset 0x14
+    unsigned char vertical;         // offset 0x18
 };
 
 class NameList {

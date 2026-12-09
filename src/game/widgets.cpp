@@ -364,21 +364,20 @@ inline int Round355(float value){return (int)(value<(0.0f)?value-(0.5f):(0.5f)+v
 struct RollingRow;
 #include "game/uilists.h"
 #include "game/math_types.h"
-typedef CycleList PaletteListTypedNew;typedef char CycleListSize28_391[sizeof(CycleList)==28?1:-1];
+typedef char CycleListSize28_391[sizeof(CycleList)==28?1:-1];
 
-typedef struct PalettePaintNew {void* vtable;int left,top,right,bottom,kind;unsigned char flag18,flag19,shown,enabled;char gap1c[0x228];PaletteListTypedNew* list;GTextFont* resource;int count;float stamp,x,y,lineHeight,period,upper,lower,elapsed,nextStamp;int direction;RollingRow* rows;int* focus;int token;} PalettePaintNew;
 // Observed initialized foreign address view only; no storage or original container ownership.
 
 
 
 extern "C" {
 extern const float lbl_805634A4,lbl_805634A8,lbl_805634C4,lbl_805634EC,lbl_80563504,lbl_80563508,lbl_80563514,lbl_80563534,lbl_8056354C,lbl_80563550,lbl_80563554,lbl_80563558,lbl_8056355C;
-const char* fn_8022DC68(PaletteListTypedNew*,int);
+const char* fn_8022DC68(CycleList*,int);
 static inline unsigned int PaletteGrayColorObservedNew(int r,int g,int b,int a){return((unsigned int)(unsigned char)a<<24)|((unsigned int)(unsigned char)r<<16)|((unsigned int)(unsigned char)g<<8)|(unsigned char)b;}
 
 }
 
-extern "C" {void UpdateRollingRows(UIWidget*);
+extern "C" {void UpdateRollingRows(ButtonList*);
 static inline double PaletteAbs391(double value){return __fabs(value);}
 static inline float PaletteFractionObservedNew(float current,float low,float high){float extent=high-low;float offset=current-low;return(float)PaletteAbs391(offset)/(float)PaletteAbs391(extent);}
 }
@@ -540,8 +539,6 @@ void DrawTabBox(gArtSet* self,float x,float y,float width,float height);
 
 
 struct RollingRow {float current,previous,target;};
-struct RollingRowsCount {char base[8];int count;};
-struct RollingRowsPrefix {char base[0x244];RollingRowsCount* list;char gap248[20];float speed,period,upper,lower;char gap26c[12];RollingRow* rows;};
 extern "C" {
 
 struct SelectBooleanNavigationRelativeNew {char base[0x2c8];int count;int* selected;bool available[33];};
@@ -554,7 +551,7 @@ struct NavigationPreviousNew {char prefix[0x2c8];int count;int* selected;unsigne
 // A pointer-preserving counterpart differs by one commuted add and is saved for the later PC port.
 typedef char NavigationPreviousAddressWordCheckNew[(sizeof(void*)==sizeof(u32))?1:-1];
 void UpdateNavigationSelection(UIWidget* self);
-void ScrollRollingRows(UIWidget* self,int delta);
+void ScrollRollingRows(ButtonList* self,int delta);
 }
 
 
@@ -613,8 +610,6 @@ extern "C" {
 }
 
 struct MenuTablePrefix {MenuRowPrefix rows[8];int count;};
-struct RollingActionList {char base[0x14];int(*callback)(void*);unsigned char vertical;};
-struct RollingActionPrefix {char base[0x244];RollingActionList* list;char gap248[8];float stamp;char gap254[32];int direction;char gap278[4];int* focus;int token;};
 extern "C" {
 
 
@@ -624,11 +619,10 @@ extern "C" {
 extern "C" {
 }
 
-struct RollingInterpolationPrefix {char base[0x244];RollingRowsCount* list;char gap248[8];float stamp;char gap254[12];float period,upper,lower;char gap26c[8];int direction;RollingRow* rows;};
 static inline float InlineWidgetInterpolate(float first,float last,float position,float duration){return first+(position/duration)*(last-first);}
 extern "C" {
 extern const float lbl_80563548,lbl_8056353C,lbl_80563540;double sin(double);
-void UpdateRollingRows(UIWidget* self);
+void UpdateRollingRows(ButtonList* self);
 }
 
 struct ScrollbarPrefix {char base[0x244];void* view;void* track;void* marker;bool dragging;char gap251[3];int vertical;};
@@ -656,7 +650,6 @@ extern const float lbl_8056351C;
 extern "C" {
 }
 
-struct RollingListData {char base[8];int count,index;};
 static inline int InlineIntegerMinimum(int value,int bound){if(value<bound)return value;return bound;}
 static inline int InlineIntegerMaximum(int value,int bound){if(value>bound)return value;return bound;}
 extern "C" { extern const float lbl_80563544;
@@ -2267,12 +2260,12 @@ void BarTab::Slot74(int mode, void*) {void* window;for(int i=0;i<GetSelectionCou
 int BarTab::Slot64(int key) {if(*fn_80216708()){switch(key){case 0x127:fn_802235B4(this);return 1;case 0x125:UpdateNavigationSelection(this);return 1;}}return UIWidget::Slot64(key);}
 void BarTab::Slot28(void) {if(*fn_80216708())UnlockSelectionPrefix(this);else LockSelectionPrefix(this);BottomBar::Slot28();}
 int BarTab::Slot68(void) {return 1;}
-MenuImage::MenuImage(WidgetDesc* desc, void* context) : UIWidget(desc) {CalculateScreenPosition(&x,&y,desc->x,desc->y);selected=desc->field9c;const char* name=(const char*)desc+0x40;if(name)image=gxGetImage(name);else image=0;width=(float)desc->dx;height=(float)desc->dx;alpha=(1.0f);asset=CreateIdentityUIContext();state=(int*)context;}
+MenuImage::MenuImage(WidgetDesc* desc, void* context) : UIWidget(desc) {CalculateScreenPosition(&x,&y,desc->x,desc->y);selected=desc->field9c;const char* name=(const char*)desc+0x40;if(name)image=gxGetImage(name);else image=0;width=(float)desc->dx;height=(float)desc->dx;alpha=(1.0f);asset=CreateIdentityUIContext();list=(CycleList*)context;}
 MenuImage::~MenuImage(void) {if(image)ReleaseImage(image);image=0;DeleteUIContext(asset);}
 void MenuImage::Slot28(void) {
  asset->alpha=(1.0f)-alpha;float zero=(0.0f);if(asset->alpha>zero&&image){FullDrawStatePrefix scope;const UIContext* context=GetTopUIContext();CombineUIContexts(&scope,asset,context);AppendNodeToUIList(&scope);DrawImageWithParams(image,0,x,y,zero,width,height);PopUIContext();}}
 void MenuImage::Slot7C(void) {
- if(selected==state[3])alpha=(0.0f);else alpha=(1.0f);UIWidget::Slot7C();}
+ if(selected==list->cur)alpha=(0.0f);else alpha=(1.0f);UIWidget::Slot7C();}
 MovieWidget::MovieWidget(WidgetDesc* desc,const char* name) : UIWidget(desc) {LargeImage355* f=(LargeImage355*)this;f->name=0;f->flag=0;f->resource=-2;f->image=0;
  if(!IsWidescreen()&&Slot78()>600&&bottom-this->top>460){
  int left=gScreenWidth/2+Round355(1.3333333f*(float)(this->left-gScreenWidth/2));
@@ -2342,12 +2335,12 @@ void TextBox::Slot28(void) {
  }
  finish:if(owned)PopUIContext();
 }
-ButtonList::ButtonList(RollingListData* list,WidgetDesc* desc) : UIWidget(desc), list(list) {font=gTextGetFont("uifnt.gtx");count=InlineIntegerMinimum(InlineIntegerMaximum(desc->field9c,1),3);x=(float)gLayoutWidth/(-2.0f);x+=(float)left;y=(float)gLayoutHeight/2.0f-(float)top;lineHeight=(5.0f)+(float)GetGTextFontHeight(font);period=lineHeight*(float)this->list->count;upper=y+(0.5f)*period;lower=y-(0.5f)*period;int row=0;rows=(RollingRow*)operator new[](this->list->count*12,"button_info");for(int i=this->list->index;i<this->list->count;i++){rows[i].current=y-lineHeight*(float)row;if(rows[i].current<lower)rows[i].current+=period;float current=rows[i].current;rows[i].target=current;rows[i].previous=current;row++;}for(int i=0;i<this->list->index;i++){rows[i].current=y-lineHeight*(float)row;if(rows[i].current<lower)rows[i].current+=period;float current=rows[i].current;rows[i].target=current;rows[i].previous=current;row++;}direction=0;stamp=GetElapsedSeconds();elapsed=(0.0f);nextStamp=GetElapsedSeconds();focus=0;token=MakeWidgetToken(left,top);}
+ButtonList::ButtonList(CycleList* list,WidgetDesc* desc) : UIWidget(desc), list(list) {font=gTextGetFont("uifnt.gtx");count=InlineIntegerMinimum(InlineIntegerMaximum(desc->field9c,1),3);x=(float)gLayoutWidth/(-2.0f);x+=(float)left;y=(float)gLayoutHeight/2.0f-(float)top;lineHeight=(5.0f)+(float)GetGTextFontHeight(font);period=lineHeight*(float)this->list->rows;upper=y+(0.5f)*period;lower=y-(0.5f)*period;int row=0;rows=(RollingRow*)operator new[](this->list->rows*12,"button_info");for(int i=this->list->cur;i<this->list->rows;i++){rows[i].current=y-lineHeight*(float)row;if(rows[i].current<lower)rows[i].current+=period;float current=rows[i].current;rows[i].target=current;rows[i].previous=current;row++;}for(int i=0;i<this->list->cur;i++){rows[i].current=y-lineHeight*(float)row;if(rows[i].current<lower)rows[i].current+=period;float current=rows[i].current;rows[i].target=current;rows[i].previous=current;row++;}direction=0;stamp=GetElapsedSeconds();elapsed=(0.0f);nextStamp=GetElapsedSeconds();focus=0;token=MakeWidgetToken(left,top);}
 ButtonList::~ButtonList(void) {if(rows)operator delete[](rows);rows=0;if(font)ReleaseGTextFont(font);font=0;list=0;}
 void ButtonList::Slot14(void) {focus=UpdateMenuEntries(window,token,this);AddWidgetNotify(this,1,focus,4);}
 void ButtonList::Slot7C(void) {UIWidget::Slot7C();}
-void UpdateRollingRows(UIWidget* self){RollingInterpolationPrefix* f=(RollingInterpolationPrefix*)self;if(f->direction){float now=GetElapsedSeconds();if(f->stamp>now)f->stamp=now-0.2f;float elapsed=now-f->stamp;if(elapsed>0.2f){for(int i=0;i<f->list->count;i++){float target=f->rows[i].target;f->rows[i].current=target;f->rows[i].previous=target;}f->direction=0;}else{for(int i=0;i<f->list->count;i++){switch(f->direction){case 0:break;case 2:if(f->rows[i].target>f->rows[i].previous)f->rows[i].current=InlineWidgetInterpolate(f->rows[i].previous,f->rows[i].target,elapsed,0.2f);else if(f->rows[i].target<f->rows[i].previous){if(f->rows[i].current>f->rows[i].target)f->rows[i].current=InlineWidgetInterpolate(f->rows[i].previous,f->upper+(f->rows[i].target-f->lower),elapsed,0.2f);else if(f->rows[i].current<f->rows[i].target)f->rows[i].current=InlineWidgetInterpolate(f->lower-(f->upper-f->rows[i].previous),f->rows[i].target,elapsed,0.2f);}break;case 1:if(f->rows[i].target<f->rows[i].previous)f->rows[i].current=InlineWidgetInterpolate(f->rows[i].previous,f->rows[i].target,elapsed,0.2f);else if(f->rows[i].target>f->rows[i].previous){if(f->rows[i].current<f->rows[i].target)f->rows[i].current=InlineWidgetInterpolate(f->rows[i].previous,f->lower-(f->upper-f->rows[i].target),elapsed,0.2f);else if(f->rows[i].current>f->rows[i].target)f->rows[i].current=InlineWidgetInterpolate(f->upper+(f->rows[i].previous-f->lower),f->rows[i].target,elapsed,0.2f);}break;}if(f->rows[i].current>f->upper)f->rows[i].current-=f->period;else if(f->rows[i].current<f->lower)f->rows[i].current+=f->period;}}}}
-void ButtonList::Slot28(void) {PalettePaintNew* arg0=(PalettePaintNew*)this;
+void UpdateRollingRows(ButtonList* self){if(self->direction){float now=GetElapsedSeconds();if(self->stamp>now)self->stamp=now-0.2f;float elapsed=now-self->stamp;if(elapsed>0.2f){for(int i=0;i<self->list->rows;i++){float target=self->rows[i].target;self->rows[i].current=target;self->rows[i].previous=target;}self->direction=0;}else{for(int i=0;i<self->list->rows;i++){switch(self->direction){case 0:break;case 2:if(self->rows[i].target>self->rows[i].previous)self->rows[i].current=InlineWidgetInterpolate(self->rows[i].previous,self->rows[i].target,elapsed,0.2f);else if(self->rows[i].target<self->rows[i].previous){if(self->rows[i].current>self->rows[i].target)self->rows[i].current=InlineWidgetInterpolate(self->rows[i].previous,self->upper+(self->rows[i].target-self->lower),elapsed,0.2f);else if(self->rows[i].current<self->rows[i].target)self->rows[i].current=InlineWidgetInterpolate(self->lower-(self->upper-self->rows[i].previous),self->rows[i].target,elapsed,0.2f);}break;case 1:if(self->rows[i].target<self->rows[i].previous)self->rows[i].current=InlineWidgetInterpolate(self->rows[i].previous,self->rows[i].target,elapsed,0.2f);else if(self->rows[i].target>self->rows[i].previous){if(self->rows[i].current<self->rows[i].target)self->rows[i].current=InlineWidgetInterpolate(self->rows[i].previous,self->lower-(self->upper-self->rows[i].target),elapsed,0.2f);else if(self->rows[i].current>self->rows[i].target)self->rows[i].current=InlineWidgetInterpolate(self->upper+(self->rows[i].previous-self->lower),self->rows[i].target,elapsed,0.2f);}break;}if(self->rows[i].current>self->upper)self->rows[i].current-=self->period;else if(self->rows[i].current<self->lower)self->rows[i].current+=self->period;}}}}
+void ButtonList::Slot28(void) {
     int var_r23;
     int *temp_r4;
     int temp_r0;
@@ -2399,26 +2392,26 @@ void ButtonList::Slot28(void) {PalettePaintNew* arg0=(PalettePaintNew*)this;
 
 
     UpdateRollingRows(this);
-    if ((int) arg0->enabled == 0) {
-        if (((float) __fabs(arg0->elapsed) <= *__float_epsilon) || (GetElapsedSeconds() < arg0->nextStamp)) {
-            arg0->nextStamp = GetElapsedSeconds();
+    if ((int) this->enabled == 0) {
+        if (((float) __fabs(this->elapsed) <= *__float_epsilon) || (GetElapsedSeconds() < this->nextStamp)) {
+            this->nextStamp = GetElapsedSeconds();
         }
-        temp_f0 = arg0->elapsed + ((4.0f) * (GetElapsedSeconds() - arg0->nextStamp));
+        temp_f0 = this->elapsed + ((4.0f) * (GetElapsedSeconds() - this->nextStamp));
         var_f3 = (1.0f);
         var_f3=MapMinBranchNew(var_f3,temp_f0);
         var_f3=MapMaxBranchNew(var_f3,(0.001f));
-        arg0->elapsed = var_f3;
-        arg0->nextStamp = GetElapsedSeconds();
+        this->elapsed = var_f3;
+        this->nextStamp = GetElapsedSeconds();
     } else {
-        if (((float) __fabs(arg0->elapsed - (1.0f)) <= *__float_epsilon) || (GetElapsedSeconds() < arg0->nextStamp)) {
-            arg0->nextStamp = GetElapsedSeconds();
+        if (((float) __fabs(this->elapsed - (1.0f)) <= *__float_epsilon) || (GetElapsedSeconds() < this->nextStamp)) {
+            this->nextStamp = GetElapsedSeconds();
         }
-        temp_f0_2 = arg0->elapsed - ((4.0f) * (GetElapsedSeconds() - arg0->nextStamp));
+        temp_f0_2 = this->elapsed - ((4.0f) * (GetElapsedSeconds() - this->nextStamp));
         var_f3_2 = (0.999f);
         var_f3_2=MapMinBranchNew(var_f3_2,temp_f0_2);
         var_f3_2=MapMaxBranchNew(var_f3_2,(0.0f));
-        arg0->elapsed = var_f3_2;
-        arg0->nextStamp = GetElapsedSeconds();
+        this->elapsed = var_f3_2;
+        this->nextStamp = GetElapsedSeconds();
     }
 
 
@@ -2435,20 +2428,20 @@ void ButtonList::Slot28(void) {PalettePaintNew* arg0=(PalettePaintNew*)this;
     
     
     
-    float positions[9];PaletteFillCenters391(positions,arg0->y,arg0->lineHeight);
+    float positions[9];PaletteFillCenters391(positions,this->y,this->lineHeight);
     
     
     
     
     float normal[9]={0.0f,0.0f,0.0f,0.0f,1.0f,0.0f,0.0f,0.0f,0.0f};
-    normal[0]=PaletteNaturalLerp(0.0f,0.15f,PaletteNaturalRemap((float)arg0->count,3.0f,4.0f));
-    normal[1]=PaletteNaturalLerp(0.0f,0.15f,PaletteNaturalRemap((float)arg0->count,2.0f,3.0f));
-    normal[2]=PaletteNaturalLerp(0.0f,0.35f,PaletteNaturalRemap((float)arg0->count,1.0f,3.0f));
-    normal[3]=PaletteNaturalLerp(0.0f,0.75f,PaletteNaturalRemap((float)arg0->count,0.0f,3.0f));
-    normal[5]=PaletteNaturalLerp(0.0f,0.75f,PaletteNaturalRemap((float)arg0->count,0.0f,3.0f));
-    normal[6]=PaletteNaturalLerp(0.0f,0.35f,PaletteNaturalRemap((float)arg0->count,1.0f,3.0f));
-    normal[7]=PaletteNaturalLerp(0.0f,0.15f,PaletteNaturalRemap((float)arg0->count,2.0f,3.0f));
-    normal[8]=PaletteNaturalLerp(0.0f,0.15f,PaletteNaturalRemap((float)arg0->count,3.0f,4.0f));
+    normal[0]=PaletteNaturalLerp(0.0f,0.15f,PaletteNaturalRemap((float)this->count,3.0f,4.0f));
+    normal[1]=PaletteNaturalLerp(0.0f,0.15f,PaletteNaturalRemap((float)this->count,2.0f,3.0f));
+    normal[2]=PaletteNaturalLerp(0.0f,0.35f,PaletteNaturalRemap((float)this->count,1.0f,3.0f));
+    normal[3]=PaletteNaturalLerp(0.0f,0.75f,PaletteNaturalRemap((float)this->count,0.0f,3.0f));
+    normal[5]=PaletteNaturalLerp(0.0f,0.75f,PaletteNaturalRemap((float)this->count,0.0f,3.0f));
+    normal[6]=PaletteNaturalLerp(0.0f,0.35f,PaletteNaturalRemap((float)this->count,1.0f,3.0f));
+    normal[7]=PaletteNaturalLerp(0.0f,0.15f,PaletteNaturalRemap((float)this->count,2.0f,3.0f));
+    normal[8]=PaletteNaturalLerp(0.0f,0.15f,PaletteNaturalRemap((float)this->count,3.0f,4.0f));
     var_r23=0;
     unsigned char colorsA[9]={255,255,255,255,255,255,255,255,255};
     
@@ -2477,8 +2470,8 @@ void ButtonList::Slot28(void) {PalettePaintNew* arg0=(PalettePaintNew*)this;
     
     
     
-    temp_r4 = arg0->focus;
-    if ((temp_r4 != 0) && ((int) arg0->token != (int) *temp_r4)) {
+    temp_r4 = this->focus;
+    if ((temp_r4 != 0) && ((int) this->token != (int) *temp_r4)) {
         var_r23 = 1;
     }
     temp_r0 = var_r23 == 0;
@@ -2488,15 +2481,15 @@ void ButtonList::Slot28(void) {PalettePaintNew* arg0=(PalettePaintNew*)this;
     var_r14 = 0;
     var_f30 = (0.0f);
 
-    for(;var_r14<(int)arg0->list->first;var_r14++){
+    for(;var_r14<(int)this->list->rows;var_r14++){
     temp_f24 = (255.0f);
     temp_f25 = (1.5f);
     var_f27 = (3.0f);
     var_f28 = (0.5f);
-        temp_r16 = arg0->rows;
+        temp_r16 = this->rows;
         temp_f1 = temp_r16[var_r14].current;
-        float radiusHeight391=arg0->lineHeight;float radiusProduct391=var_f27*radiusHeight391;float bound=var_f28+radiusProduct391;
-        if (!((float)PaletteAbs391(temp_f1-arg0->y) > bound)) {
+        float radiusHeight391=this->lineHeight;float radiusProduct391=var_f27*radiusHeight391;float bound=var_f28+radiusProduct391;
+        if (!((float)PaletteAbs391(temp_f1-this->y) > bound)) {
             var_f4_8 = (0.0f);
             var_r4=&positions[0];var_f2=var_f4_8;var_r6=0;var_r5=0;var_r7=0;
             for(var_ctr=9;var_ctr!=0;--var_ctr){if((temp_f1<=var_r4[0])&&(temp_f1>var_r4[1])){var_f4_8=var_r18[var_r7];var_r6=var_r17[var_r7];var_f2=var_r18[var_r7+1];var_r5=var_r17[var_r7+1];break;}
@@ -2509,14 +2502,14 @@ var_r4++;var_r7++;}
 
             temp_r21 = (int) ((float) var_r6 + (var_f5 * ((float) var_r5 - (float) var_r6)));
             temp_r5 = 0xFF - (unsigned char) temp_r21;
-            {unsigned int shadowColorWord=PaletteGrayColorObservedNew(temp_r5,temp_r5,temp_r5,(int)(temp_f24*temp_f26));DrawTextScaled1(arg0->list->NameAt(var_r14), arg0->resource,shadowColorWord, 0xC, temp_f25 + arg0->x, temp_r16[var_r14].current - temp_f25, (0.0f));}
-            {unsigned int foregroundColorWord=PaletteGrayColorObservedNew(temp_r21,temp_r21,temp_r21,(int)(temp_f24*temp_f26));DrawTextScaled1(arg0->list->NameAt(var_r14), arg0->resource,foregroundColorWord, 0xC, arg0->x, arg0->rows[var_r14].current, (0.0f));}
+            {unsigned int shadowColorWord=PaletteGrayColorObservedNew(temp_r5,temp_r5,temp_r5,(int)(temp_f24*temp_f26));DrawTextScaled1(this->list->NameAt(var_r14), this->font,shadowColorWord, 0xC, temp_f25 + this->x, temp_r16[var_r14].current - temp_f25, (0.0f));}
+            {unsigned int foregroundColorWord=PaletteGrayColorObservedNew(temp_r21,temp_r21,temp_r21,(int)(temp_f24*temp_f26));DrawTextScaled1(this->list->NameAt(var_r14), this->font,foregroundColorWord, 0xC, this->x, this->rows[var_r14].current, (0.0f));}
         }
     }
 }
-int ButtonList::Slot64(int key) {RollingActionPrefix* f=(RollingActionPrefix*)this;if(f->focus&&f->token!=*f->focus)return 0;switch(key){case 0x127:if(f->list->vertical){UpdateMenuSelection(window);return 1;}break;case 0x125:if(f->list->vertical){UpdateWindowMenuSelection(window);return 1;}break;case 0x128:((CycleList*)f->list)->Next();ScrollRollingRows(this,-1);f->direction=2;f->stamp=GetElapsedSeconds();return 1;case 0x126:((CycleList*)f->list)->Prev();ScrollRollingRows(this,1);f->direction=1;f->stamp=GetElapsedSeconds();return 1;case 13:{void* context;int(*callback)(void*)=f->list->callback;context=(void*)((CycleList*)f->list)->Value();if(!callback||callback(context))SetWidgetWindowResult(reinterpret_cast<int>(context));return 1;}}return 0;}
+int ButtonList::Slot64(int key) {if(focus&&token!=*focus)return 0;switch(key){case 0x127:if(list->vertical){UpdateMenuSelection(window);return 1;}break;case 0x125:if(list->vertical){UpdateWindowMenuSelection(window);return 1;}break;case 0x128:list->Next();ScrollRollingRows(this,-1);direction=2;stamp=GetElapsedSeconds();return 1;case 0x126:list->Prev();ScrollRollingRows(this,1);direction=1;stamp=GetElapsedSeconds();return 1;case 13:{void* context;int(*callback)(void*)=list->callback;context=(void*)list->Value();if(!callback||callback(context))SetWidgetWindowResult(reinterpret_cast<int>(context));return 1;}}return 0;}
 int ButtonList::Slot6C(int key) {if(focus&&token!=*focus)return 0;return key==13||(unsigned int)key==0x126||(unsigned int)key==0x128;}
-void ScrollRollingRows(UIWidget* self,int delta){RollingRowsPrefix* f=(RollingRowsPrefix*)self;for(int i=0;i<f->list->count;i++){f->rows[i].previous=f->rows[i].current;f->rows[i].target-=f->speed*(float)delta;if(f->rows[i].target>f->upper)f->rows[i].target-=f->period;if(f->rows[i].target<f->lower)f->rows[i].target+=f->period;}}
+void ScrollRollingRows(ButtonList* self,int delta){for(int i=0;i<self->list->rows;i++){self->rows[i].previous=self->rows[i].current;self->rows[i].target-=self->lineHeight*(float)delta;if(self->rows[i].target>self->upper)self->rows[i].target-=self->period;if(self->rows[i].target<self->lower)self->rows[i].target+=self->period;}}
 MenuBtn::MenuBtn(void* context,int x,int y,int dx,int dy,UIImage* child,int (*callback)(void*)) : IButton(context,x,y,dx,dy,child,callback,1,0) {token=MakeWidgetToken(x,y);focus=0;}
 
 void MenuBtn::Slot14(void) {focus=UpdateMenuEntries(window,token,this);AddWidgetNotify(this,1,focus,4);}
