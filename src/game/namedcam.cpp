@@ -446,7 +446,7 @@ void StartReturnToCarCam(int slot) {
     Mat3Mul(&frame->rot, &rel.Mat(), &car.Mat());
     inv = look.Mat();
     TransposeMat3(&inv);
-    Mat3Mul((Mat3*)frame, (Mat3*)frame, &inv);
+    Mat3Mul(&frame->rot, &frame->rot, &inv);
     InverseTransformPoint(framePos, framePos, &look);
     StartNamedCamTransition(&src->pose, &rel, slot, 0x22, src->fov, DegToRad(o.fov), 2.0f);
 }

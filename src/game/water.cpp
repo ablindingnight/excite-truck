@@ -549,7 +549,7 @@ inline void WaterEnvMap::RenderFaces(f32 h, PlainValMatrix& m) {
     Perspective ps(0.1f, 2.0f, hf);
     for (i = 0; i < 6; i++) {
         CamFrame34 f;
-        fn_802C0054((Mat3*)&f, &k->frames[i].basis);
+        fn_802C0054(&f.rot, &k->frames[i].basis);
         CopyVec3((PVec*)&f.pos, &m.origin);
         BeginTexturedDrawWithMatrix(k->faces[i], (const PlainValMatrix*)&f);
         fn_802C8DB8(k->quad, 4, k->idx, 6);

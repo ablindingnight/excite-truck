@@ -368,7 +368,7 @@ void UpdateTreeShakeAnimations(f32 time) {
                 a.y = s->axis.y * k;
                 a.z = s->axis.z * k;
                 ApplyEulerAngles(&r, &a);
-                Mat3Mul((Mat3*)&m, (const Mat3*)&m, &r);
+                Mat3Mul(&m.rot, &m.rot, &r);
                 *s->tree = m;
             } else {
                 EndTreeShake(s);
