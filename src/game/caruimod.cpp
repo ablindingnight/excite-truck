@@ -143,8 +143,6 @@ static inline int IsLeft(int i) {
     return left;
 }
 
-static inline f32 Sum(f32 a, f32 b) { return a + b; }
-
 // Odd smoothstep: -2|x|^3 + 3x^2 with the sign of x, for x in [-1, 1].
 
 class CarUIModel {
@@ -945,7 +943,11 @@ void CarUIScreen::Camera(int x, int y, int w, int h, f32 yaw, f32 pitch) {
             f32 ny = -offY;
             MAdd(&cam.pos, &cam.pos, &cam.b.v[1], ny);
             clearance = 2.0f * aspect;
-            if (!gCarUITrackScene || Sum(GetHeightfieldHeight(0, cam.pos.x, cam.pos.z), clearance) < cam.pos.y) {
+            if (!gCarUITrackScene) {
+                break;
+            }
+            f32 ground = GetHeightfieldHeight(0, cam.pos.x, cam.pos.z);
+            if (ground + clearance < cam.pos.y) {
                 break;
             }
             pitch += 1.5707964f / 800.0f;
