@@ -107,7 +107,7 @@ static inline void MAdd(Vec* out, const Vec* a, const Vec* d, f32 s) {
     out->z = a->z + d->z * s;
 }
 
-static inline void Lift(Vec* v, const f32& y) {
+static inline void Lift(Vec* v, f32 y) {
     v->x = 0.0f;
     v->y = y;
     v->z = 0.0f;
