@@ -7,6 +7,7 @@
 #include "game/units.h"
 #include <revolution/MTX/vec.h>
 #include "game/carbody.h"
+#include "game/sound.h"
 #include "game/gamedb.h"
 #include "game/mathutil.h"
 
@@ -30,33 +31,8 @@ extern const float lbl_8056336C;
 extern "C++" void *operator new(unsigned long size, const char *tag);
 extern "C" void *memset(void *, int, unsigned long);
 extern "C" void SafeSprintf(char *, int, const char *, ...);
-extern "C" void *Create3DSound(const char *name, long kind, void *a, void *b);
-extern "C" void *CreateSoundDash(const char *name, long kind, void *owner, long mode);
-
-// A part created by Create3DSound: owner at 0x10, a level at 0x04 with a dirty flag at 0x4E.
-struct HudPart {
-    virtual ~HudPart();     /* 0x00: vptr (the parts are deleted through slot 0) */
-    float level;            /* 0x04 */
-    float alpha;            /* 0x08 */
-    long padC;
-    void *owner;            /* 0x10 */
-    unsigned char pad14[5];
-    unsigned char playing;  /* 0x19 */
-    unsigned char pad1A[0x2F];
-    unsigned char visible;  /* 0x49 */
-    unsigned char hidden;   /* 0x4A */
-    unsigned char shown;    /* 0x4B */
-    unsigned char b4C;      /* 0x4C */
-    unsigned char alphaDirty; /* 0x4D */
-    unsigned char dirty;    /* 0x4E */
-};
-
-static inline void HudPart_SetLevel(HudPart *part, float level) {
-    if (level != part->level) {
-        part->dirty = 1;
-        part->level = level;
-    }
-}
+extern "C" GameSound *Create3DSound(const char *name, int cls, void *vel, void *pos);
+extern "C" GameSound *CreateSoundDash(const char *name, int cls, s32 player, int on);
 
 // The vehicle's sound set (the heap tag is "carsnd"): CarBody owns it at 0x2584 and drives it through the 13
 // virtual slots below. Class and method names are unproven (/* Helper name unproven */), except where carbody.cpp's
@@ -97,23 +73,23 @@ public:
     virtual void vf38();
 
     CarBody *vehicle;  /* 0x04 */
-    HudPart *p08;
-    HudPart *flash;          /* 0x0C: the flash picked from flashes[] */
-    HudPart *flashes[2];     /* 0x10 */
-    HudPart *speedLines;     /* 0x18 */
-    HudPart *p1C, *p20, *p24, *p28, *p2C;
-    HudPart *air;            /* 0x30 */
-    HudPart *splash;         /* 0x34 */
-    HudPart *dive;           /* 0x38 */
-    HudPart *surface;        /* 0x3C */
-    HudPart *drift;          /* 0x40 */
-    HudPart *p44;
-    HudPart *boost;          /* 0x48 */
-    HudPart *tilt;           /* 0x4C */
-    HudPart *p50;
-    HudPart *start;          /* 0x54 */
+    GameSound *backfire;
+    GameSound *boostSound;          /* 0x0C: the one picked from boostSounds[] */
+    GameSound *boostSounds[2];     /* 0x10 */
+    GameSound *manualBoost;     /* 0x18 */
+    GameSound *land, *badLand, *niceLand, *waterBounce, *turboTap;
+    GameSound *airSound;            /* 0x30 */
+    GameSound *waterDrive;         /* 0x34 */
+    GameSound *waterIn;           /* 0x38 */
+    GameSound *waterOut;        /* 0x3C */
+    GameSound *dirtSkid;          /* 0x40 */
+    GameSound *waterSink;
+    GameSound *heatBeep;          /* 0x48 */
+    GameSound *overheat;           /* 0x4C */
+    GameSound *overheatStart;
+    GameSound *invulnerable;          /* 0x54 */
     unsigned char started;   /* 0x58 */
-    long flashCount;         /* 0x5C */
+    long boostSoundCount;         /* 0x5C */
     float driftTime;         /* 0x60 */
     float flashLevel;        /* 0x64 */
     float speedAlpha;        /* 0x68 */
@@ -126,85 +102,85 @@ public:
 
 // Builds the sound parts for a vehicle; the extra ones exist only for the 'PCAR' type.
 inline CarSound::CarSound(CarBody *vehicle) {
-    void *owner;
-    void *res;
+    s32 player;
+    void *vel;
     bool isCar;
     char buf[0x20];
     unsigned long i;
-    void *res2;
+    void *pos;
 
     this->vehicle = vehicle;
-    res = (unsigned char *)&vehicle->vel;
-    res2 = (unsigned char *)&vehicle->mtx.pos;
-    owner = (void *)vehicle->index;
+    vel = &vehicle->vel;
+    pos = &vehicle->mtx.pos;
+    player = vehicle->index;
     const long type = vehicle->type;
     isCar = type == 0x50434152;
     if (isCar) {
-        this->p28 = (HudPart *)Create3DSound("waterbounce.sfx", 5, res, res2);
-        this->air = (HudPart *)Create3DSound("airtime.sfx", 8, res, res2);
+        this->waterBounce = Create3DSound("waterbounce.sfx", 5, vel, pos);
+        this->airSound = Create3DSound("airtime.sfx", 8, vel, pos);
     } else {
-        this->p28 = 0;
-        this->air = 0;
+        this->waterBounce = 0;
+        this->airSound = 0;
     }
-    this->p08 = (HudPart *)Create3DSound("backfire.sfx", 5, res, res2);
-    this->flashCount = 0;
-    memset(this->flashes, 0, 8);
-    this->flash = 0;
+    this->backfire = Create3DSound("backfire.sfx", 5, vel, pos);
+    this->boostSoundCount = 0;
+    memset(this->boostSounds, 0, 8);
+    this->boostSound = 0;
     for (i = 0; i < 2; i++) {
         SafeSprintf(buf, 0x20, "boost%d.sfx", i + 1);
-        this->flashes[i] = (HudPart *)Create3DSound(buf, 5, res, res2);
-        if (this->flashes[i] == 0) break;
-        this->flashes[i]->owner = owner;
-        HudPart_SetLevel(this->flashes[i], lbl_80563368);
-        this->flash = this->flashes[i];
-        this->flashCount++;
+        this->boostSounds[i] = Create3DSound(buf, 5, vel, pos);
+        if (this->boostSounds[i] == 0) break;
+        this->boostSounds[i]->player = player;
+        this->boostSounds[i]->SetPitch(lbl_80563368);
+        this->boostSound = this->boostSounds[i];
+        this->boostSoundCount++;
     }
     if (isCar) {
-        this->speedLines = (HudPart *)Create3DSound("boost_manual.sfx", 5, res, res2);
+        this->manualBoost = Create3DSound("boost_manual.sfx", 5, vel, pos);
     } else {
-        this->speedLines = 0;
+        this->manualBoost = 0;
     }
-    if (this->p08 != 0) {
-        this->p08->owner = owner;
-        HudPart_SetLevel(this->p08, lbl_8056336C);
+    if (this->backfire != 0) {
+        this->backfire->player = player;
+        this->backfire->SetPitch(lbl_8056336C);
     }
-    if (this->p28 != 0) this->p28->owner = owner;
-    if (this->air != 0) this->air->owner = owner;
+    if (this->waterBounce != 0) this->waterBounce->player = player;
+    if (this->airSound != 0) this->airSound->player = player;
     if (isCar) {
-        this->p1C = (HudPart *)Create3DSound("car_gnd1.sfx", 5, res, res2);
+        this->land = Create3DSound("car_gnd1.sfx", 5, vel, pos);
     } else {
-        this->p1C = 0;
+        this->land = 0;
     }
-    this->p20 = (HudPart *)Create3DSound("badland.sfx", 5, res, res2);
-    this->splash = (HudPart *)Create3DSound("waterdrive.sfx", 5, res, res2);
+    this->badLand = Create3DSound("badland.sfx", 5, vel, pos);
+    this->waterDrive = Create3DSound("waterdrive.sfx", 5, vel, pos);
     if (isCar) {
-        this->dive = (HudPart *)Create3DSound("water_in.sfx", 5, res, res2);
-        this->surface = (HudPart *)Create3DSound("water_out.sfx", 5, res, res2);
+        this->waterIn = Create3DSound("water_in.sfx", 5, vel, pos);
+        this->waterOut = Create3DSound("water_out.sfx", 5, vel, pos);
     } else {
-        this->dive = 0;
-        this->surface = 0;
+        this->waterIn = 0;
+        this->waterOut = 0;
     }
-    if (this->splash != 0) this->splash->owner = owner;
-    if (this->dive != 0) this->dive->owner = owner;
-    if (this->surface != 0) this->surface->owner = owner;
-    this->drift = (HudPart *)Create3DSound("dirtskid.sfx", 5, res, res2);
-    if (this->drift != 0) this->drift->owner = owner;
+    if (this->waterDrive != 0) this->waterDrive->player = player;
+    if (this->waterIn != 0) this->waterIn->player = player;
+    if (this->waterOut != 0) this->waterOut->player = player;
+    this->dirtSkid = Create3DSound("dirtskid.sfx", 5, vel, pos);
+    if (this->dirtSkid != 0) this->dirtSkid->player = player;
     if (isCar) {
-        this->p24 = (HudPart *)Create3DSound("niceland.sfx", 5, res, res2);
-        this->p2C = (HudPart *)Create3DSound("boost_turbotap.sfx", 5, res, res2);
-        this->boost = (HudPart *)CreateSoundDash("heatbeep.sfx", 1, owner, 2);
-        this->tilt = (HudPart *)CreateSoundDash("overheat.sfx", 1, owner, 2);
-        this->p50 = (HudPart *)CreateSoundDash("overheat_start.sfx", 1, owner, 2);
-        this->p44 = (HudPart *)CreateSoundDash("watersink.sfx", 1, owner, 0);
-        this->start = (HudPart *)CreateSoundDash("invulnerable.sfx", 1, owner, 0);
+        this->niceLand = Create3DSound("niceland.sfx", 5, vel, pos);
+        this->turboTap = Create3DSound("boost_turbotap.sfx", 5, vel, pos);
+        this->heatBeep = CreateSoundDash("heatbeep.sfx", 1, player, 2);
+        this->overheat = CreateSoundDash("overheat.sfx", 1, player, 2);
+        this->overheatStart = CreateSoundDash("overheat_start.sfx", 1, player, 2);
+        this->waterSink = CreateSoundDash("watersink.sfx", 1, player, 0);
+        this->invulnerable = CreateSoundDash("invulnerable.sfx", 1, player, 0);
     } else {
-        this->p24 = 0;
-        this->p2C = 0;
-        this->boost = 0;
-        this->tilt = 0;
-        this->p50 = 0;
-        this->p44 = 0;
-        this->start = 0;
+        this->niceLand = 0;
+        this->turboTap = 0;
+        this->heatBeep = 0;
+        this->overheat = 0;
+        this->overheatStart = 0;
+        this->waterSink = 0;
+        this->invulnerable = 0;
     }
     this->driftTime = lbl_80563370;
     this->underwater = 0;
@@ -222,26 +198,26 @@ extern "C" void *CreateCarSound(CarBody *vehicle) {
 
 CarSound::~CarSound() {
     unsigned long i;
-    if (p08 != 0) delete p08;
+    if (backfire != 0) delete backfire;
     for (i = 0; i < 2; i++) {
-        if (flashes[i] != 0) delete flashes[i];
+        if (boostSounds[i] != 0) delete boostSounds[i];
     }
-    if (speedLines != 0) delete speedLines;
-    if (p28 != 0) delete p28;
-    if (air != 0) delete air;
-    if (p1C != 0) delete p1C;
-    if (p20 != 0) delete p20;
-    if (p24 != 0) delete p24;
-    if (p2C != 0) delete p2C;
-    if (boost != 0) delete boost;
-    if (tilt != 0) delete tilt;
-    if (p50 != 0) delete p50;
-    if (p44 != 0) delete p44;
-    if (splash != 0) delete splash;
-    if (dive != 0) delete dive;
-    if (surface != 0) delete surface;
-    if (drift != 0) delete drift;
-    if (start != 0) delete start;
+    if (manualBoost != 0) delete manualBoost;
+    if (waterBounce != 0) delete waterBounce;
+    if (airSound != 0) delete airSound;
+    if (land != 0) delete land;
+    if (badLand != 0) delete badLand;
+    if (niceLand != 0) delete niceLand;
+    if (turboTap != 0) delete turboTap;
+    if (heatBeep != 0) delete heatBeep;
+    if (overheat != 0) delete overheat;
+    if (overheatStart != 0) delete overheatStart;
+    if (waterSink != 0) delete waterSink;
+    if (waterDrive != 0) delete waterDrive;
+    if (waterIn != 0) delete waterIn;
+    if (waterOut != 0) delete waterOut;
+    if (dirtSkid != 0) delete dirtSkid;
+    if (invulnerable != 0) delete invulnerable;
 }
 
 
@@ -270,30 +246,6 @@ static inline float HudClamp01(float t) {
     return r > lbl_80563370 ? r : lbl_80563370;
 }
 
-static inline void HudPart_Show(HudPart *p) {
-    p->hidden = 0;
-    p->shown = 1;
-    p->visible = 1;
-}
-
-static inline void HudPart_Hide(HudPart *p) {
-    p->hidden = 1;
-    p->b4C = 0;
-}
-
-static inline void HudPart_Play(HudPart *p) {
-    p->visible = 1;
-    p->shown = 0;
-    p->hidden = 0;
-}
-
-static inline void HudPart_SetAlpha(HudPart *p, float alpha) {
-    if (alpha != p->alpha) {
-        p->alphaDirty = 1;
-        p->alpha = alpha;
-    }
-}
-
 static inline void HudXform(HudVec *out, const HudVec *in, const float *m) {
     if (out == in) {
         float x = Dot3(in->x, m[0], in->y, m[3], in->z, m[6]);
@@ -309,27 +261,27 @@ static inline void HudXform(HudVec *out, const HudVec *in, const float *m) {
     }
 }
 
-// Per-frame sound update (field names are from an earlier HUD reading; the parts are sounds, see the constructor).
+// Per-frame sound update.
 
 void CarSound::Update() {
-    bool boost;
+    bool boosting;
     CarBody *v;
     int underwater;
     CbWheel *wheel;
     bool single;
     int k;
 
-    if (start != 0) {
+    if (invulnerable != 0) {
         int begin = 0;
         if (!b71 && startPending) {
             begin = 1;
         }
         if (begin) {
             if (started) {
-                HudPart_Hide(start);
+                invulnerable->Stop();
                 started = 0;
             } else {
-                HudPart_Play(start);
+                invulnerable->Play();
                 started = 1;
                 startPending = 0;
             }
@@ -337,12 +289,12 @@ void CarSound::Update() {
             int moving = vehicle->turboTimeLeft > __float_epsilon[0];
             if (!moving) {
                 started = 0;
-                HudPart_Hide(start);
+                invulnerable->Stop();
             }
         }
     }
 
-    if (this->boost != 0) {
+    if (this->heatBeep != 0) {
         float base;
         float t;
         float step;
@@ -354,14 +306,14 @@ void CarSound::Update() {
         step = step > lbl_80563384 ? step : lbl_80563384;
         boostLevel += step;
         if (boostLevel > lbl_80563388) {
-            HudPart_SetAlpha(this->boost, boostLevel);
-            HudPart_Show(this->boost);
+            this->heatBeep->SetVolume(boostLevel);
+            this->heatBeep->PlayLoop();
         } else {
-            HudPart_Hide(this->boost);
+            this->heatBeep->Stop();
         }
     }
 
-    if (flash != 0) {
+    if (boostSound != 0) {
         int hit = vehicle->boostTime > lbl_8056338C;
         if (hit) {
             flashLevel = lbl_80563368;
@@ -370,38 +322,38 @@ void CarSound::Update() {
             flashLevel = lbl_80563370 > f ? lbl_80563370 : f;
         }
         if (hit || flashLevel > lbl_8056338C) {
-            if (!flash->playing) {
+            if (!boostSound->playing) {
                 int i;
-                for (i = 0; i < flashCount; i++) {
-                    HudPart_Hide(flashes[i]);
+                for (i = 0; i < boostSoundCount; i++) {
+                    boostSounds[i]->Stop();
                 }
-                flash = flashes[RandomInt(6, flashCount)];
+                boostSound = boostSounds[RandomInt(6, boostSoundCount)];
             }
-            HudPart_SetAlpha(flash, flashLevel);
-            HudPart_SetLevel(flash, lbl_80563368);
-            HudPart_Show(flash);
+            boostSound->SetVolume(flashLevel);
+            boostSound->SetPitch(lbl_80563368);
+            boostSound->PlayLoop();
         } else {
-            HudPart_Hide(flash);
+            boostSound->Stop();
         }
     }
 
-    if (speedLines != 0) {
+    if (manualBoost != 0) {
         v = vehicle;
         int enabled = v->usingBoost;
         speedAlpha = lbl_80563368;
         if (enabled) {
             float x = v->engineHeat;
             float level;
-            HudPart_Show(speedLines);
+            manualBoost->PlayLoop();
             level = lbl_80563374 + lbl_80563374 * (x * x);
-            HudPart_SetAlpha(speedLines, speedAlpha);
-            HudPart_SetLevel(speedLines, level);
+            manualBoost->SetVolume(speedAlpha);
+            manualBoost->SetPitch(level);
         } else {
-            HudPart_Hide(speedLines);
+            manualBoost->Stop();
         }
     }
 
-    if (air != 0) {
+    if (airSound != 0) {
         float speed;
         float ground;
         float mag;
@@ -414,10 +366,10 @@ void CarSound::Update() {
             float airSpeedGain = HudClamp01((speed - lbl_80563394) / lbl_805633A0);
             float airSpeedScale = lbl_80563368;
             float b = lbl_80563370 + airSpeedGain * airSpeedScale;
-            HudPart_SetAlpha(air, b * a);
-            HudPart_Show(air);
+            airSound->SetVolume(b * a);
+            airSound->PlayLoop();
         } else {
-            HudPart_Hide(air);
+            airSound->Stop();
         }
         ground = GetGroundHeightKeepHint((short *)&vehicle->hint, vehicle->mtx.pos.x, vehicle->mtx.pos.z);
         HudVec dir = *(HudVec *)&vehicle->vel;
@@ -428,12 +380,12 @@ void CarSound::Update() {
         dir.y *= inv;
         dir.z *= inv;
         single = GetPhysViewCount() == 1;
-        boost = 0;
+        boosting = 0;
         if (!fn_801796C4() && single && vehicle->mtx.pos.y - ground > lbl_805633A4 && speed > lbl_805633A8 &&
             dir.y > lbl_805633AC && (!HasTrackMusic() || HasNoTrackMusic())) {
-            boost = 1;
+            boosting = 1;
         }
-        if (boost) {
+        if (boosting) {
             float boostWeight = HudClamp01((speed - lbl_805633B0) / lbl_805633B4);
             float boostScale = lbl_805633B8;
             SetRaceMusicFadeTarget(lbl_80563368 + boostWeight * boostScale);
@@ -442,20 +394,20 @@ void CarSound::Update() {
         }
     }
 
-    if (tilt != 0) {
+    if (overheat != 0) {
         float x = vehicle->overheatTime;
         int on = x > lbl_80563370;
         if (on) {
             if (x > lbl_805633BC) {
-                HudPart_SetAlpha(tilt, lbl_80563368);
+                overheat->SetVolume(lbl_80563368);
             } else {
                 float tiltWeight = HudClamp01((x - lbl_805633BC) / lbl_805633C0);
                 float tiltScale = lbl_805633C4;
-                HudPart_SetAlpha(tilt, lbl_80563368 + tiltWeight * tiltScale);
+                overheat->SetVolume(lbl_80563368 + tiltWeight * tiltScale);
             }
-            HudPart_Show(tilt);
+            overheat->PlayLoop();
         } else {
-            HudPart_Hide(tilt);
+            overheat->Stop();
         }
     }
 
@@ -476,31 +428,31 @@ void CarSound::Update() {
         wheel++;
     }
 
-    if (splash != 0 && HasWater()) {
+    if (waterDrive != 0 && HasWater()) {
         if (underwater) {
             float splashSpeedScale = lbl_805633C8;
             float verticalSpeed = vehicle->speed;
             float s = splashSpeedScale * verticalSpeed;
             float splashAlphaWeight = HudClamp01((s - lbl_80563370) / lbl_805633CC);
             float splashAlphaScale = lbl_805633D0;
-            HudPart_SetAlpha(splash, lbl_80563370 + splashAlphaWeight * splashAlphaScale);
+            waterDrive->SetVolume(lbl_80563370 + splashAlphaWeight * splashAlphaScale);
             float splashLevelWeight = HudClamp01((s - lbl_80563370) / lbl_805633D4);
             float splashLevelScale = lbl_805633D8;
-            HudPart_SetLevel(splash, lbl_80563368 + splashLevelWeight * splashLevelScale);
-            HudPart_Show(splash);
+            waterDrive->SetPitch(lbl_80563368 + splashLevelWeight * splashLevelScale);
+            waterDrive->PlayLoop();
         } else {
-            HudPart_Hide(splash);
+            waterDrive->Stop();
         }
     }
-    if (dive != 0 && HasWater() && underwater && !this->underwater) {
-        HudPart_Play(dive);
+    if (waterIn != 0 && HasWater() && underwater && !this->underwater) {
+        waterIn->Play();
     }
-    if (surface != 0 && HasWater() && this->underwater && !underwater && gPhysicsTime > lbl_80563380) {
-        HudPart_Play(surface);
+    if (waterOut != 0 && HasWater() && this->underwater && !underwater && gPhysicsTime > lbl_80563380) {
+        waterOut->Play();
     }
     this->underwater = underwater;
 
-    if (drift != 0) {
+    if (dirtSkid != 0) {
         int shown = 0;
         float spd;
         v = vehicle;
@@ -514,13 +466,13 @@ void CarSound::Update() {
                 float t = HudClamp01(lbl_805633DC * (dot / lim - lbl_80563368));
                 float fade = lbl_805633E8 * driftTime;
                 fade = fade < lbl_80563368 ? fade : lbl_80563368;
-                HudPart_SetAlpha(drift, lbl_805633EC * (t * fade));
-                HudPart_Show(drift);
+                dirtSkid->SetVolume(lbl_805633EC * (t * fade));
+                dirtSkid->PlayLoop();
                 driftTime += lbl_805633F0;
             }
         }
         if (!shown) {
-            HudPart_Hide(drift);
+            dirtSkid->Stop();
             driftTime = lbl_80563370;
         }
     }
@@ -536,96 +488,63 @@ void CarSound::Reset() {
     long busy = fn_80009C84();
     long mode = 2;
     if (busy) mode = 0;
-    if (boost != 0)
-        RouteSoundToPlayer(boost, owner, mode);
-    if (tilt != 0)
-        RouteSoundToPlayer(tilt, owner, mode);
-    if (p50 != 0)
-        RouteSoundToPlayer(p50, owner, mode);
+    if (heatBeep != 0)
+        RouteSoundToPlayer(heatBeep, owner, mode);
+    if (overheat != 0)
+        RouteSoundToPlayer(overheat, owner, mode);
+    if (overheatStart != 0)
+        RouteSoundToPlayer(overheatStart, owner, mode);
 }
 
 void CarSound::vf14() {
-    HudPart *p = p50;
-    if (p != 0) {
-        p->visible = 1;
-        p->shown = 0;
-        p->hidden = 0;
+    if (overheatStart != 0) {
+        overheatStart->Play();
     }
 }
 
 void CarSound::vf18() {
-    HudPart *p = p28;
-    if (p != 0) {
-        p->visible = 1;
-        p->shown = 0;
-        p->hidden = 0;
+    if (waterBounce != 0) {
+        waterBounce->Play();
     }
 }
 
 void CarSound::vf1C() {
-    HudPart *p = p08;
-    if (p != 0) {
-        float value = lbl_80563368;
-        if (value != p->alpha) {
-            p->alphaDirty = 1;
-            p->alpha = value;
-        }
-        p = p08;
-        p->visible = 1;
-        p->shown = 0;
-        p->hidden = 0;
+    if (backfire != 0) {
+        backfire->SetVolume(lbl_80563368);
+        backfire->Play();
     }
 }
 void CarSound::Land(float farg0) {
-    HudPart *p = p1C;
-    if (p != 0) {
+    if (land != 0) {
         float t = lbl_80563368;
         float r = (farg0 - lbl_805633DC) / lbl_805633F4;
         t = t < r ? t : r;
         t = t > lbl_80563370 ? t : lbl_80563370;
         float alpha = lbl_805633F8 + (t * lbl_805633FC);
-        if (alpha != p->alpha) {
-            p->alphaDirty = 1;
-            p->alpha = alpha;
-        }
-        p = p1C;
-        p->visible = 1;
-        p->shown = 0;
-        p->hidden = 0;
+        land->SetVolume(alpha);
+        land->Play();
     }
 }
 
 void CarSound::vf20() {
-    HudPart *p = p24;
-    if (p != 0) {
-        p->visible = 1;
-        p->shown = 0;
-        p->hidden = 0;
+    if (niceLand != 0) {
+        niceLand->Play();
     }
 }
 
 void CarSound::vf24() {
-    HudPart *p = p20;
-    if (p != 0) {
-        p->visible = 1;
-        p->shown = 0;
-        p->hidden = 0;
+    if (badLand != 0) {
+        badLand->Play();
     }
 }
 void CarSound::vf28() {
-    HudPart *p = p2C;
-    if (p != 0) {
-        p->visible = 1;
-        p->shown = 0;
-        p->hidden = 0;
+    if (turboTap != 0) {
+        turboTap->Play();
     }
 }
 void CarSound::vf30() {
-    HudPart *p = p44;
-    if (p != 0) {
-        p->visible = 1;
-        p->shown = 0;
-        p->hidden = 0;
+    if (waterSink != 0) {
+        waterSink->Play();
     }
 }
 void CarSound::vf34() {
