@@ -739,18 +739,12 @@ extern "C" u32 ArgbToRgba(u32 c) {
 template <class O, class A, class D> static inline void AddScaledK(O* o, const A* a, const D* d, f32 s) { o->x = a->x + d->x * s; o->y = a->y + d->y * s; o->z = a->z + d->z * s; }  /* Helper name unproven */
 /* Helper name unproven */
 static inline void CrossUpR(PVec* out, const PVec* a) {
-    PVec up;
-    up.x = 0.0f;
-    up.y = 1.0f;
-    up.z = 0.0f;
+    RVec3 up(0.0f, 1.0f, 0.0f);
     PSVECCrossProduct((const Vec*)a, (const Vec*)&up, (Vec*)out);
 }
 /* Helper name unproven */
 static inline void CrossUpL(PVec* out, const PVec* a) {
-    PVec up;
-    up.x = 0.0f;
-    up.y = 1.0f;
-    up.z = 0.0f;
+    RVec3 up(0.0f, 1.0f, 0.0f);
     PSVECCrossProduct((const Vec*)&up, (const Vec*)a, (Vec*)out);
 }
 
