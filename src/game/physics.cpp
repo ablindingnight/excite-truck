@@ -2,6 +2,7 @@
 // restart, post-race), the race mode requests with their screen fader, the frame clock and the physics
 // state listeners. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/mathutil.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 #include "game/statepacket.h"
@@ -557,17 +558,13 @@ static inline void FadeStep(void) {
             frames = (int)(45.0f / speed);
             now = gPhysicsFrame;
             d = MIN(2, now - gPhysFader.frame);
-            a = gPhysFader.alpha + (d * 255) / frames;
-            a = a > 0 ? a : 0;
-            a = MIN(a, 255);
+            a = ClampByte(gPhysFader.alpha + (d * 255) / frames);
             gPhysFader.frame = now;
             gPhysFader.alpha = a;
         } else {
             s32 t = GetMilliseconds();
             int d = MIN(33, t - gPhysFader.time);
-            int a = gPhysFader.alpha + (d * 255) / 750;
-            a = a > 0 ? a : 0;
-            gPhysFader.alpha = MIN(a, 255);
+            gPhysFader.alpha = ClampByte(gPhysFader.alpha + (d * 255) / 750);
             gPhysFader.time = t;
         }
     }
