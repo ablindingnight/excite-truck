@@ -410,11 +410,8 @@ int IsPlaybackFinished(void) {
     return r;
 }
 
-/* Helper name unproven */
-#pragma push
-#pragma auto_inline on
+// Nothing calls this: it only keeps the int-to-float constant in its place in the data. Name unproven.
 static f32 TickCountAsFloat(s32 ticks) { return (f32)ticks; }
-#pragma pop
 
 }  // extern "C"
 
@@ -434,7 +431,7 @@ HybridDriver::HybridDriver(u32 a, u32 b) {
     if (!fn_801B6668()) {
         fn_801B664C();
     }
-    f32 t = 0.001f * TickCountAsFloat(fn_801293A4());
+    f32 t = 0.001f * (f32)fn_801293A4();
     f32 v = t - 5.0f;
     lbl_8055A46C = t;
     lbl_8055A468 = 0.5f > v ? 0.5f : v;
