@@ -235,7 +235,7 @@ void FreeBackground(Background* bg) {
 void TransformCameraSpaceMatrix(PlainValMatrix* out, const PlainValMatrix* m) {
     const Mat3* cam = GetTopUIContext();
     TransformPointByMtx(&out->origin, &m->origin, cam);
-    Mat3Mul(&out->Mat(), &m->Mat(), cam);
+    Mat3Mul(&out->basis, &m->basis, cam);
 }
 
 
@@ -328,7 +328,7 @@ void UpdateBackgroundMatrix(Background* bg, f32 dt) {
     if (bg->spins) {
         Mat3 r;
         ApplyEulerAngles(&r, &turn);
-        Mat3Mul(&bg->mtx.Mat(), &bg->mtx.Mat(), &r);
+        Mat3Mul(&bg->mtx.basis, &bg->mtx.basis, &r);
     }
     ValVec3 v;
     v.x = bg->vx * dt;
@@ -339,7 +339,7 @@ void UpdateBackgroundMatrix(Background* bg, f32 dt) {
         bg->mtx.origin.y += v.y;
         bg->mtx.origin.z += v.z;
     }
-    Orthonormalize(&bg->mtx.Mat());
+    Orthonormalize(&bg->mtx.basis);
 }
 
 void ApplyEulerAngles(Mat3* out, const ValVec3* a) {

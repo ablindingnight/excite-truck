@@ -601,11 +601,11 @@ void DrawMatrixSkinnedSurf(Surf* s) {
             mb = &gBoneMatrices[v->b1 >> 2];
             w0 = v->w0 * (1.0f / 255);
             w1 = v->w1 * (1.0f / 255);
-            MulVec(&a, v, &ma->Mat(), position);
+            MulVec(&a, v, &ma->basis, position);
             a.x += ma->origin.x;
             a.y = a.y + ma->origin.y;
             a.z = a.z + ma->origin.z;
-            MulVec(&b, v, &mb->Mat(), position);
+            MulVec(&b, v, &mb->basis, position);
             b.x = b.x + mb->origin.x;
             b.y = b.y + mb->origin.y;
             b.z += mb->origin.z;
@@ -656,7 +656,7 @@ void DrawShadowVolumeSurf(Surf* s) {
     if (out) {
         V3 l;
         const V3* dir = GetGxLightDir();
-        const Mat3* rot = &gGxModelMatrix.Mat();
+        const Mat3* rot = &gGxModelMatrix.basis;
         MulVecR(&l, dir, rot);
         o = out;
         for (int i = 0; i < n; i++) {

@@ -37,7 +37,7 @@ void fn_80273B4C(CamRec* cr) {
         f32 ang = zero * DegToRad(45.0f);
         Mat3 rot;
         Mat3FromEuler(&rot, RVec3(zero, ang * side, zero));
-        Mat3Mul(&cr->pose.Mat(), &rot, &cr->pose.Mat());
+        Mat3Mul(&cr->pose.basis, &rot, &cr->pose.basis);
     }
 }
 
@@ -148,13 +148,13 @@ void CalculateCameraPoseFromCar(CamRec* c) {
     euler.y = 0.0f;
     euler.z = 0.0f;
     Mat3FromEuler(&rot, euler);
-    Mat3Mul(&c->pose.Mat(), &rot, &c->pose.Mat());
+    Mat3Mul(&c->pose.basis, &rot, &c->pose.basis);
     if (c->car->f260C) {
         flipEuler.x = 0.0f;
         flipEuler.y = 3.1415927f;
         flipEuler.z = 0.0f;
         Mat3FromEuler(&flip, flipEuler);
-        Mat3Mul(&c->pose.Mat(), &flip, &c->pose.Mat());
+        Mat3Mul(&c->pose.basis, &flip, &c->pose.basis);
     }
 }
 
@@ -195,7 +195,7 @@ void UpdateCameraFrameFromCar(CamRec* cr) {
     euler[1] = 3.1415927f;
     euler[2] = 0.0f;
     Mat3FromEuler(&rot, *(const Vec3*)euler);
-    Mat3Mul(&cr->pose.Mat(), &rot, &cr->pose.Mat());
+    Mat3Mul(&cr->pose.basis, &rot, &cr->pose.basis);
     v.x = 0.0f;
     v.y = 0.8f;
     v.z = 0.0f;
@@ -220,7 +220,7 @@ void UpdateOverheadCamera(u8* unused, CamRec* cr) {
     cr->pose.origin.z = 0.0f;
     Mat3 rot;
     Mat3FromEuler(&rot, RVec3(1.5707964f, 0.0f, 0.0f));
-    Mat3Mul(&cr->pose.Mat(), &rot, &cr->pose.Mat());
+    Mat3Mul(&cr->pose.basis, &rot, &cr->pose.basis);
     cr->pose.origin.x = cr->carFrame.origin.x;
     cr->pose.origin.y = cr->carFrame.origin.y;
     cr->pose.origin.z = cr->carFrame.origin.z;
@@ -383,7 +383,7 @@ struct CamRotOff {
 // Rotation (0x58, 3x3) from the rotation vector w (axis * angle), Rodrigues' formula; identity for a
 // tiny angle. t goes to 0xBC.
 void UpdateCameraPose(CamRec* cr, const f32* w, f32 t) {
-    SetRotVec(&cr->pose.Mat(), *(const Vec*)w);
+    SetRotVec(&cr->pose.basis, *(const Vec*)w);
     cr->fov = t;
 }
 
@@ -411,7 +411,7 @@ void SetupFixedCameraPose(CamRec* cr) {
     f.pos.Set(c.off.x, c.off.y, c.off.z);
     SetRotVec(&f.rot, RVec3(DegToRad(c.rot.x), DegToRad(c.rot.y), DegToRad(c.rot.z)));
     TransformPointByMtx((u8*)&cr->pose.origin, &f.pos, (u8*)&cr->carFrame);
-    Mat3Mul(&cr->pose.Mat(), &f.rot, &cr->carFrame.Mat());
+    Mat3Mul(&cr->pose.basis, &f.rot, &cr->carFrame.basis);
     f32 fovv = c.fov;
     cr->fov = 0.017453292f * fovv;
 }
@@ -428,7 +428,7 @@ void fn_80275410(CamRec* cr) {
     f.pos += RVec3(0.8f, 0.65f, -1.75f);
     SetRotVec(&f.rot, RVec3(DegToRad(c.rot.x), DegToRad(c.rot.y), DegToRad(c.rot.z)));
     TransformPointByMtx((u8*)&cr->pose.origin, &f.pos, (u8*)&cr->carFrame);
-    Mat3Mul(&cr->pose.Mat(), &f.rot, &cr->carFrame.Mat());
+    Mat3Mul(&cr->pose.basis, &f.rot, &cr->carFrame.basis);
     f32 fovv = c.fov;
     cr->fov = 0.017453292f * fovv;
 }
@@ -444,7 +444,7 @@ void fn_802756A4(CamRec* cr) {
     f.pos += RVec3(0.85f, 0.9f, 2.0f);
     SetRotVec(&f.rot, RVec3(DegToRad(c.rot.x), DegToRad(c.rot.y), DegToRad(c.rot.z)));
     TransformPointByMtx((u8*)&cr->pose.origin, &f.pos, (u8*)&cr->carFrame);
-    Mat3Mul(&cr->pose.Mat(), &f.rot, &cr->carFrame.Mat());
+    Mat3Mul(&cr->pose.basis, &f.rot, &cr->carFrame.basis);
     f32 fovv = c.fov;
     cr->fov = 0.017453292f * fovv;
 }
@@ -456,7 +456,7 @@ void fn_80275938(CamRec* cr) {
     f.pos.Set(c.off.x, c.off.y, c.off.z);
     SetRotVec(&f.rot, RVec3(DegToRad(c.rot.x), DegToRad(c.rot.y), DegToRad(c.rot.z)));
     TransformPointByMtx((u8*)&cr->pose.origin, &f.pos, (u8*)&cr->carFrame);
-    Mat3Mul(&cr->pose.Mat(), &f.rot, &cr->carFrame.Mat());
+    Mat3Mul(&cr->pose.basis, &f.rot, &cr->carFrame.basis);
     f32 fovv = c.fov;
     cr->fov = 0.017453292f * fovv;
 }
@@ -513,7 +513,7 @@ void CalculateCameraPoseFromCarFrame(CamRec* cr) {
     g.pos.Set(c.off.x, c.off.y, c.off.z);
     SetRotVec(&g.rot, RVec3(DegToRad(c.rot.x), DegToRad(c.rot.y), DegToRad(c.rot.z)));
     TransformPointByMtx((u8*)&cr->pose.origin, &g.pos, (u8*)&f);
-    Mat3Mul(&cr->pose.Mat(), &g.rot, (Mat3*)&f);
+    Mat3Mul(&cr->pose.basis, &g.rot, (Mat3*)&f);
     f32 fovv = c.fov;
     cr->fov = 0.017453292f * fovv;
 }

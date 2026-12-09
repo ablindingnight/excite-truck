@@ -602,7 +602,7 @@ void PlaceInterludeCar(CarPlace* p, f32 h, f32 yaw) {
     PlaceCarOnLine(p, t, 0.0f, y + h);
     Mat3 r;
     Mat3FromEuler(&r, RVec3(0.0f, yaw, 0.0f));
-    Mat3Mul(&p->place.Mat(), &r, &p->place.Mat());
+    Mat3Mul(&p->place.basis, &r, &p->place.basis);
 }
 
 void PlaceCarWithYaw(void* a, void* b, f32 ang) {
@@ -1219,7 +1219,7 @@ void debug_event(void) {
                         f = car->pose.place;
                         Mat3 r;
                         Mat3FromEuler(&r, RVec3(0.0f, tp->yaw, 0.0f));
-                        Mat3Mul(&f.Mat(), &r, &f.Mat());
+                        Mat3Mul(&f.basis, &r, &f.basis);
                         f32 ox = off.x;
                         f.origin.x += f.basis.x.x * ox;
                         f.origin.y += f.basis.x.y * ox;
@@ -1527,14 +1527,14 @@ int ApplyInterludeCamera(CamView* v, int idx) {
     move.x = gInterludePlayer.play.v.x * dt;
     move.y = gInterludePlayer.play.v.y * dt;
     move.z = gInterludePlayer.play.v.z * dt;
-    AddRotated(&v->origin, &move, &v->Mat());
+    AddRotated(&v->origin, &move, &v->basis);
     ValVec3 turn;
     turn.x = gInterludePlayer.play.av.x * dt;
     turn.y = gInterludePlayer.play.av.y * dt;
     turn.z = gInterludePlayer.play.av.z * dt;
     Mat3 r;
     SetRotVec(&r, turn);
-    MulM(&v->Mat(), &r, &v->Mat());
+    MulM(&v->basis, &r, &v->basis);
     if (gInterludePlayer.play.target >= 0) {
         ValMatrix rel;
         rel = *v;
@@ -1566,14 +1566,14 @@ int ApplyInterludeCamera(CamView* v, int idx) {
         }
         if (gInterludePlayer.play.camType != 1) {
             TransformPointByMtx(&v->origin, &rel.origin, &f);
-            Mat3Mul(&v->Mat(), &rel.Mat(), &f.Mat());
+            Mat3Mul(&v->basis, &rel.basis, &f.basis);
         } else {
             v->origin = f.origin;
             // The frame's rotation is taken into a local first: retail forms its address before MulM's first
             // alias test branches (an address written in the call is only formed where the second test needs it).
-            const Mat3* fm = &f.Mat();
-            MulM(&v->Mat(), &rel.Mat(), fm);
-            AddRotated(&v->origin, &rel.origin, &v->Mat());
+            const Mat3* fm = &f.basis;
+            MulM(&v->basis, &rel.basis, fm);
+            AddRotated(&v->origin, &rel.origin, &v->basis);
         }
     }
     if (!(FAbs(gInterludePlayer.play.interpTime) <= __float_epsilon[0]) && dt < gInterludePlayer.play.interpTime) {
@@ -1694,11 +1694,11 @@ static inline void InitCameraEvent(CamEvent* e, PlainValMatrix* cur) {
     if (gInterludeCamTransitionTime > 0.01f) {
         Mat3 inv;
         PlainValMatrix rel;  // the destination pose in the current camera's frame (one 0x30 object in retail)
-        inv = cur->Mat();
+        inv = cur->basis;
         TransposeMat3(&inv);
-        Mat3Mul(&rel.Mat(), &((PlainValMatrix*)&gInterludeCameraEnd)->Mat(), &inv);
+        Mat3Mul(&rel.basis, &((PlainValMatrix*)&gInterludeCameraEnd)->basis, &inv);
         InverseTransformPoint(&rel.origin, &((PlainValMatrix*)&gInterludeCameraEnd)->origin, (const f32*)cur);
-        RotToAxisAngle(&rel.Mat(), &e->av);
+        RotToAxisAngle(&rel.basis, &e->av);
         f32 inv1 = 1.0f / gInterludeCamTransitionTime;
         e->av.x *= inv1;
         e->av.y *= inv1;

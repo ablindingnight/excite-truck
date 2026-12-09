@@ -385,7 +385,7 @@ void UpdateCameraRumble(u8* self, int paused, CamPose* pose, const f32* eye, Car
             RVec3 w(GetRandomFloatInRange(6, -turn, turn), GetRandomFloatInRange(6, -turn, turn), GetRandomFloatInRange(6, -turn, turn));
             Mat3 rot;
             SetRotVec(&rot, w);
-            ShakeMul(&pose->Mat(), &pose->Mat(), &rot);
+            ShakeMul(&pose->basis, &pose->basis, &rot);
         }
     }
 }
@@ -444,7 +444,7 @@ void UpdateTracksideCamera(CamRec* c, const f32* w, const f32* eye, f32 fov) {
             RVec3 w(GetRandomFloatInRange(6, -turn, turn), GetRandomFloatInRange(6, -turn, turn), GetRandomFloatInRange(6, -turn, turn));
             Mat3 rot;
             SetRotVec(&rot, w);
-            ShakeMul(&c->pose.Mat(), &c->pose.Mat(), &rot);
+            ShakeMul(&c->pose.basis, &c->pose.basis, &rot);
         }
     }
 }
@@ -924,7 +924,7 @@ void HandleCrashCameraEffect(CamRec* c) {
     euler[2] = 0.0f;
     Mat3 rot;
     ApplyEulerAngles(&rot, euler);
-    Mat3Mul(&f.Mat(), &f.Mat(), &rot);
+    Mat3Mul(&f.basis, &f.basis, &rot);
     f32 back = -dist;
     f.origin.x += f.basis.z.x * back;
     f.origin.y += f.basis.z.y * back;
@@ -1222,7 +1222,7 @@ void UpdateChaseCameraShake(CamRec* c, int idx) {
                                ShakeAxisOwned(sample, amp, 1.2f * (6.2831855f * t), twoPi));
                     Mat3 rot;
                     SetRotVec(&rot, w);
-                    ShakeMul(&c->pose.Mat(), &c->pose.Mat(), &rot);
+                    ShakeMul(&c->pose.basis, &c->pose.basis, &rot);
                 }
             }
         }

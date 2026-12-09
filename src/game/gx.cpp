@@ -1622,7 +1622,7 @@ void UpdateModelViewMatrix(void) {
     Invert(&inv, &gGxCamera);
     PlainValMatrix w;
     TransformPointByMtx(&w.origin, &gGxModelMatrix.origin, &inv);
-    Mat3Mul(&w.Mat(), &gGxModelMatrix.Mat(), &inv.Mat());
+    Mat3Mul(&w.basis, &gGxModelMatrix.basis, &inv.basis);
     ConvertMatrixToOpenGLFormat(gGxPositionMatrix, &w);
     GXLoadPosMtxImm((const f32 (*)[4])(gGxPositionMatrix), (u32)0);
     if (gGxResetCurrentMtx) {
@@ -1644,7 +1644,7 @@ void UpdateModelViewMatrix(void) {
         SetupCameraOrientation(&look, &gGxCamera.origin, &gGxModelMatrix.origin);
         Invert(&li, &look);
         TransformPointByMtx(&lw.origin, &gGxModelMatrix.origin, &li);
-        Mat3Mul(&lw.Mat(), &gGxModelMatrix.Mat(), &li.Mat());
+        Mat3Mul(&lw.basis, &gGxModelMatrix.basis, &li.basis);
         ConvertMatrixToOpenGLFormat(m, &lw);
         PSMTXInvXpose((const f32 (*)[4])(m), (f32 (*)[4])(b));
         PSMTXScale((f32 (*)[4])(s), 0.5f, -0.5f, 0.0f);
@@ -1656,7 +1656,7 @@ void UpdateModelViewMatrix(void) {
     }
     case 1:
     case 5: {
-        Mat3 rotv = gGxModelMatrix.Mat();
+        Mat3 rotv = gGxModelMatrix.basis;
         f32 xy, yz, xz;
         xy = rotv.x.y;
         rotv.x.y = rotv.y.x;
@@ -1920,7 +1920,7 @@ GXRenderModeObj* GetGxRenderMode(void) { return gRenderMode; }
 void InvertCameraMatrix(void) {
     const PlainValMatrix* m = &gGxCamera;
     PlainValMatrix* out = &gGxInverseCamera;
-    out->Mat() = m->Mat();
+    out->basis = m->basis;
     f32 xy, yz, xz;
     xy = out->basis.x.y;
     out->basis.x.y = out->basis.y.x;
@@ -1945,7 +1945,7 @@ void LoadGxPositionMatrix(const PlainValMatrix* m, int slot) {
     }
     PlainValMatrix t;
     TransformPointByMtx(&t.origin, &m->origin, &gGxInverseCamera);
-    Mat3Mul(&t.Mat(), &m->Mat(), &gGxInverseCamera.Mat());
+    Mat3Mul(&t.basis, &m->basis, &gGxInverseCamera.basis);
     ConvertMatrixToOpenGLFormat(gGxPositionMatrix, &t);
     GXLoadPosMtxImm((const f32 (*)[4])(gGxPositionMatrix), (u32)(slot * 3));
 }

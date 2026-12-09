@@ -262,7 +262,7 @@ void SetJointRotation(Joint* j, const Mat3* r) {
     j->local.origin.x = 0.0f;
     j->local.origin.y = 0.0f;
     j->local.origin.z = 0.0f;
-    j->local.Mat() = *r;
+    j->local.basis = *r;
 }
 
 ValVec3* GetJointBaseOrigin(Joint* j) { return &j->base.origin; }

@@ -1303,7 +1303,7 @@ void ExhaustTorchMan::Set(int i, const PlainValMatrix* part) {
     if (part) {
         c = GetEfxCar(i);
         TransformPointByMtx(&e->pos, &part->origin, c);
-        Mat3Mul((Mat3*)e->rot, &part->Mat(), (const Mat3*)c);
+        Mat3Mul((Mat3*)e->rot, &part->basis, (const Mat3*)c);
         e->len = 0.1625f * sizes[i] * (1.0f + EfxRandomFloat(-0.35f, 0.35f));
         e->frame = EfxRandomMod(16);
         if (!e->on) {
@@ -1383,7 +1383,7 @@ void ExhaustTorchMan::DrawFace(const TorchEntry* m, int frame, f32 len) {
 inline void ExhaustTorchMan::TransformTorchPart(int i, const PlainValMatrix* part) {
     const FireCar* c = GetEfxCar(i);
     TransformPointByMtx(&entries[i].pos, &part->origin, c);
-    Mat3Mul((Mat3*)entries[i].rot, &part->Mat(), (const Mat3*)c);
+    Mat3Mul((Mat3*)entries[i].rot, &part->basis, (const Mat3*)c);
 }
 
 void ExhaustTorchMan::DrawEdges(void) {
