@@ -131,23 +131,21 @@ extern const f32 kReplayXSpan;
 
 }  // namespace
 
-static inline f32 ReplayFraction(const u16& v) {
+static inline f32 ReplayFraction(u32 v) {
     f32 f = RP_MIN(kUnitMax, InvLerp(0.0f, 65535.0f, v));
     f = (f > 0.0f) ? f : 0.0f;
     return f;
 }
 
-static inline f32 Unpack(const u16& v, f32 lo, f32 hi) {
+static inline f32 Unpack(u32 v, f32 lo, f32 hi) {
     const f32 f = ReplayFraction(v);
     return lo + f * (hi - lo);
 }
 
-static inline f32 UnpackSpan(const u16& v, const f32& lo, f32 span) {
+static inline f32 UnpackX(u32 v) {
     const f32 f = ReplayFraction(v);
-    return lo + f * span;
+    return kReplayXMin + f * kReplayXSpan;
 }
-
-static inline f32 UnpackX(const u16& v) { return UnpackSpan(v, kReplayXMin, kReplayXSpan); }
 
 
 static inline f32 LerpScaleFirst(f32 a, f32 b, f32 t) {
