@@ -41,7 +41,6 @@ public:
 // One grid vertex of a boost area.
 struct BoostVtx {
     void Emit(u32 c, int idx);
-    void Draw(int idx);  /* Helper name unproven */
     Spot pos;   // offset 0x0
     u32 color;  // offset 0xC
     f32 u;      // offset 0x10
@@ -202,9 +201,6 @@ public:
 
 static inline void Vertex(u32 c, int idx, const Spot& p, f32 u, f32 v) { AddStripDrawVertex(p.x, p.y, p.z, u, v, c, idx); }
 
-inline void BoostVtx::Draw(int idx) {
-    Vertex(color, idx, pos, u, v);
-}
 
 inline void BoostVtx::Emit(u32 c, int idx) {
     color = c;
@@ -493,7 +489,7 @@ void RenderBoostArea(BoostArea* a, u32 color) {
                 int k = a->Index(x, j);
                 p->color = color;
                 p = &vs[k];
-                p->Draw(1);
+                Vertex(p->color, 1, p->pos, p->u, p->v);
                 a->Vtx(i, j)->Emit(color, 1);
             }
         }
