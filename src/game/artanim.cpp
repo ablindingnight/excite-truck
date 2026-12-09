@@ -702,9 +702,7 @@ void DrawArtAnim(const ArtAnim* a, f32 t, ArtXform* parent) {
                 } else if (e->type == 1) {
                     u32 c = e->text.color;
                     f32 av = alpha * (f32)(c >> 24);
-                    int al = Round(av);
-                    al = al > 0 ? al : 0;
-                    al = al < 255 ? al : 255;
+                    int al = ClampByte(Round(av));
                     PrintfGTextXform(e->handle, 0.0f, 0.0f, 0.0f,
                                 ARGB(al, c >> 16, c >> 8, c),
                                 e->text.justify, m, "%s", es * (ps * (scale.x * e->text.scale)), 1.0f,
