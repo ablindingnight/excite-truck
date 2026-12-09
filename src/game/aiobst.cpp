@@ -12,6 +12,7 @@
 #include "game/arrayref.h"
 #include "game/vec3_init.h"
 #include "game/carbody.h"
+#include "game/shapes.h"
 #include "game/math_types.h"
 
 extern "C" {
@@ -79,18 +80,6 @@ public:
 // The racer's frame accessor (carbody.h's RaceCarRec; retail keeps its weak copy here).
 inline RMtx* RaceCarRec::Mtx(void) { return &mtx; }
 
-// An object placed on the track (a group member's model instance).
-struct TrackObj {
-    u8 pad0[0xC];
-    Frame* mtx;  // offset 0xC
-    u8 pad10[0x18 - 0x10];
-    u32 tag;  // offset 0x18
-    u8 pad1C[0x20 - 0x1C];
-    s32 id;    // offset 0x20
-    f32 rad;   // offset 0x24
-    f32 half;  // offset 0x28
-};
-
 extern "C" {
 IdealFollower* GetUtilCenterline(void);
 ILPos fn_80136594(IdealFollower* trk, const Vec2* xz);  // idealline: returns the ILPos by value
@@ -150,12 +139,12 @@ void AssignObstacleSegment(Obst* o, IdealFollower* trk) {
     o->seg = ts.seg - trk->line->points;
 }
 
-static inline int IsTube(TrackObj* o) { return o->id < 1000 && o->tag == 'TUBE'; }
+static inline int IsTube(CollShape* o) { return o->surface < 1000 && o->type == 'TUBE'; }
 
 static inline f32 AbsF(f32 v) { return (f32)__fabs(v); }
 
-int IsVerticalTube(TrackObj* o) {
-    return IsTube(o) && AbsF(o->mtx->basis[2].y) > 0.9f;
+int IsVerticalTube(CollShape* o) {
+    return IsTube(o) && AbsF(o->frame->rot.z.y) > 0.9f;
 }
 
 int IsCircleNode(ValueNode* n) { return strcasecmp(n->GetName(), "circle") == 0; }
@@ -242,7 +231,7 @@ int CountTubeObstacles(SolGroup** groups, int n) {
         SolGroup* g = groups[i];
         if (g) {
             for (int j = 0; j < g->count; j++) {
-                if (IsVerticalTube((TrackObj*)g->items[j]->shape)) {
+                if (IsVerticalTube(g->items[j]->shape)) {
                     count++;
                 }
             }
@@ -253,24 +242,24 @@ int CountTubeObstacles(SolGroup** groups, int n) {
 
 extern const f32 kObstacleSpan = Ft(10.0f);
 
-void InitObstacleFromTube(Obst* o, const TrackObj* t) {
+void InitObstacleFromTube(Obst* o, const TubeShape* t) {
     const f32& span = kObstacleSpan;
     f32 r = t->rad;
     Delta axis;
     Vec3 c;
-    axis.x = t->mtx->basis[2].x;
-    axis.z = t->mtx->basis[2].z;
+    axis.x = t->frame->rot.z.x;
+    axis.z = t->frame->rot.z.z;
     o->rad = r + 0.5f * (span * (f32)sqrt(axis.x * axis.x + axis.z * axis.z));
-    if (t->mtx->basis[2].y < 0.0f) {
+    if (t->frame->rot.z.y < 0.0f) {
         f32 k = t->half - Ft(5.0f);
-        c.x = t->mtx->origin.x + t->mtx->basis[2].x * k;
-        c.y = t->mtx->origin.y + t->mtx->basis[2].y * k;
-        c.z = t->mtx->origin.z + t->mtx->basis[2].z * k;
+        c.x = t->frame->pos.x + t->frame->rot.z.x * k;
+        c.y = t->frame->pos.y + t->frame->rot.z.y * k;
+        c.z = t->frame->pos.z + t->frame->rot.z.z * k;
     } else {
         f32 k = -(t->half - Ft(5.0f));
-        c.x = t->mtx->origin.x + t->mtx->basis[2].x * k;
-        c.y = t->mtx->origin.y + t->mtx->basis[2].y * k;
-        c.z = t->mtx->origin.z + t->mtx->basis[2].z * k;
+        c.x = t->frame->pos.x + t->frame->rot.z.x * k;
+        c.y = t->frame->pos.y + t->frame->rot.z.y * k;
+        c.z = t->frame->pos.z + t->frame->rot.z.z * k;
     }
     o->pos.v.x = c.x;
     o->pos.v.y = c.z;
@@ -282,10 +271,10 @@ void AddTubeObstacles(SolGroup** groups, int n, IdealFollower* trk) {
         SolGroup* g = groups[i];
         if (g) {
             for (int j = 0; j < g->count; j++) {
-                TrackObj* t = (TrackObj*)g->items[j]->shape;
+                CollShape* t = g->items[j]->shape;
                 if (IsVerticalTube(t)) {
                     Obst* o = gAiObstacles->Add();
-                    InitObstacleFromTube(o, t);
+                    InitObstacleFromTube(o, (TubeShape*)t);
                     AssignObstacleSegment(o, trk);
                 }
             }
