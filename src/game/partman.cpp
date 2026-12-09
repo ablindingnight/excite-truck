@@ -10,6 +10,7 @@
 #include <string.h>
 #include "game/mathutil.h"
 #include <math.h>
+#include "game/clamp01.h"
 
 extern "C" {
 void GamePanic(const char* fmt, ...);  // fatal
@@ -764,11 +765,6 @@ void EmitSpinningParticle(PartSys* s, const V3* pos, const V3* dir, f32 angVel) 
 }
 
 }  // extern "C"
-
-static inline f32 Clamp01(f32 x) {
-    x = 1.0f < x ? 1.0f : x;
-    return x > 0.0f ? x : 0.0f;
-}
 
 void PartSys::SetParams(const PartParams* p) {
     *(PartParams*)this = *p;

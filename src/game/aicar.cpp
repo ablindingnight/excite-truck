@@ -22,6 +22,7 @@
 #include "game/units.h"
 #include "game/deity.h"
 #include <math.h>
+#include "game/clamp01.h"
 
 #define F32(p, o) (*(f32*)((u8*)(p) + (o)))
 
@@ -228,11 +229,6 @@ AIVec lbl_80434A10;
 // and operand order where a plain literal does not.
 static inline f32 AiRamp(f32 v, f32 lo, f32 range) { return (v - lo) / range; }
 static inline void AiScale(f32* o, const f32* v, f32 k) { o[0] = v[0] * k; o[1] = v[1] * k; o[2] = v[2] * k; }
-
-static inline f32 Clamp01(f32 x) {
-    x = 1.0f < x ? 1.0f : x;
-    return x > 0.0f ? x : 0.0f;
-}
 
 #include "game/idriver.h"
 
@@ -1339,11 +1335,6 @@ static inline V2C LerpV2(const V2& a, const V2& b, f32 t) {
 }
 
 
-static inline f32 Clamp01F(f32 v) {
-    f32 t = 1.0f < v ? 1.0f : v;
-    return t > 0.0f ? t : 0.0f;
-}
-
 extern "C" {
 
 // The AI's driving target: how far ahead to look (from the line's curvature speed), the line point and
@@ -1472,14 +1463,14 @@ void ComputeAiTargetLine(AIDriver* d, AITarget* out, f32 t) {
     TargetLineAhead(d, 0.65f * ahead, 0, &out->speed, 0);
     out->speed = out->speed * GetAiDriverSkill(d);
     if (d->held) {
-        f32 k = Clamp01F(InvLerp(d->times.held, d->times.held + 10.0f, d->now.time));
+        f32 k = Clamp01(InvLerp(d->times.held, d->times.held + 10.0f, d->now.time));
         out->speed = out->speed * Lerp(1.0f, 0.8f, Lerp(0.0f, 1.0f, k));
     }
     f32 side = GetAiSideOffset(d, t, 0);
     out->x += d->drive.lineSide.x * side;
     out->y = out->y + d->drive.lineSide.y * side;
     if (d->mode == 3) {
-        f32 k = Clamp01F(InvLerp(d->times.f1DC, d->times.f1DC + 12.0f, d->now.time));
+        f32 k = Clamp01(InvLerp(d->times.f1DC, d->times.f1DC + 12.0f, d->now.time));
         out->speed = out->speed * Lerp(1.0f, 0.7f, k);
     }
     int chase = (gGameFlags & 1) && (gGameFlags & 0x20);

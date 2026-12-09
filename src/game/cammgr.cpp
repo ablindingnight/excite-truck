@@ -16,6 +16,7 @@
 #include "game/deity.h"
 #include "game/centerline.h"
 #include "game/math_types.h"
+#include "game/clamp01.h"
 
 
 
@@ -196,11 +197,6 @@ extern f32 gFunkyFovScale;  // funky fov scale
 extern s32 gFunkyFovEaseStart;  // funky fov ease start time
 extern s32 gFunkyFovEaseEnd;  // funky fov ease end time
 
-static inline f32 ClampF(f32 x) {
-    x = 1.0f < x ? 1.0f : x;
-    return x > 0.0f ? x : 0.0f;
-}
-
 
 void UpdateFunkyFov(FunkyFov* f, s32 now, int paused, int fresh, f32 fov) {
     if (fresh) {
@@ -369,9 +365,9 @@ void UpdateCameraRumble(u8* self, int paused, CamPose* pose, const f32* eye, Car
     }
     if (near) {
         f32 a = InvLerp(gCamShakeMinSpeed, gCamShakeFullSpeed, near->f25CC);
-        f32 ka = Lerp(0.0f, 1.0f, ClampF(a));
+        f32 ka = Lerp(0.0f, 1.0f, Clamp01(a));
         f32 b = InvLerp(gPassByRangeSq, 0.0f, best);
-        f32 k = ka * Lerp(0.0f, 1.0f, ClampF(b));
+        f32 k = ka * Lerp(0.0f, 1.0f, Clamp01(b));
         f32 move = gCamShakePosScale * k;
         f32 turn = gCamShakeRotScale * k;
         if (gShakeCamPosition) {
@@ -428,9 +424,9 @@ void UpdateTracksideCamera(CamRec* c, const f32* w, const f32* eye, f32 fov) {
     }
     if (near) {
         f32 a = InvLerp(gCamShakeMinSpeed, gCamShakeFullSpeed, near->f25CC);
-        f32 ka = Lerp(0.0f, 1.0f, ClampF(a));
+        f32 ka = Lerp(0.0f, 1.0f, Clamp01(a));
         f32 b = InvLerp(gPassByRangeSq, 0.0f, best);
-        f32 k = ka * Lerp(0.0f, 1.0f, ClampF(b));
+        f32 k = ka * Lerp(0.0f, 1.0f, Clamp01(b));
         f32 move = gCamShakePosScale * k;
         f32 turn = gCamShakeRotScale * k;
         if (gShakeCamPosition) {

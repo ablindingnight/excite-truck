@@ -13,6 +13,7 @@
 #include "game/gamedb.h"
 #include "game/logomover.h"
 #include <math.h>
+#include "game/clamp01.h"
 // MWCC: retail evpath expands LogoMover's members inline. A PC build links popwarn's out-of-line definitions
 // instead, so the vtable and the members have one definition.
 #ifdef __MWERKS__
@@ -1468,11 +1469,6 @@ extern "C" {
 
 void StopSpecialUiAnime(const char* name);
 
-static inline f32 Clamp01F(f32 v) {
-    f32 t = 1.0f < v ? 1.0f : v;
-    return t > 0.0f ? t : 0.0f;
-}
-
 // Menu slot of a cup marker: the bonus slot (5) or its place in the registry.
 
 // Can the event be picked: it has a bracket that is open (or everything is unlocked).
@@ -1533,7 +1529,7 @@ inline void EvCupBar::Update(void) {
         f32 step = GetUIFrameTime() / 0.5f;
         for (int i = 0; i < cup->Count(); i++) {
             f32* f = &fill[i];
-            *f = Clamp01F(*f + (cup->Get(i)->Unlocked() ? step : -step));
+            *f = Clamp01(*f + (cup->Get(i)->Unlocked() ? step : -step));
         }
         f32 fade = GetUIFrameTime() / 0.1f;
         if ((u8*)this == (u8*)gSelectedCupBar) {
@@ -1697,7 +1693,7 @@ inline void EvEventBar::Update(void) {
         RefreshEvent(this);
         int was = (int)(-27.0f * slide);
         f32 d = GetUIFrameTime() / 0.1f;
-        slide = Clamp01F(slide + ((u8*)this == (u8*)gSelectedEventBar ? d : -d));
+        slide = Clamp01(slide + ((u8*)this == (u8*)gSelectedEventBar ? d : -d));
         int dx = (int)(-27.0f * slide);
         s32 y = this->y;
         s32 baseX = this->baseX;
