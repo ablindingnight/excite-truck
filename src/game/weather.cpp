@@ -54,12 +54,6 @@ extern f32 __float_epsilon[];   // FLT_EPSILON
 
 #define NearZero(x) (FAbs(x) <= __float_epsilon[0])
 
-static inline int ColorByte(const f32& f) {
-    int v = f * 255.0f;
-    v = v > 0 ? v : 0;
-    return v < 255 ? v : 255;
-}
-
 u8 gWeatherLoaded;  // loaded
 u8 gForceLightning;  // force a strike
 u8 gLightningEnabled;  // lightning enabled
@@ -90,9 +84,9 @@ void InitializeWeatherSettings(void) {
         gWeatherSettings.night = w->GetBool("is_night", 0);
         if (fog) {
             const ValVec3& c = fog->GetVec3("color");
-            int r = ColorByte(c.x);
-            int g = ColorByte(c.y);
-            int b = ColorByte(c.z);
+            int r = ClampByte(255.0f * c.x);
+            int g = ClampByte(255.0f * c.y);
+            int b = ClampByte(255.0f * c.z);
             gWeatherSettings.fogColor = ARGB(0xFF, r, g, b);
             gWeatherSettings.fogStart = fog->GetFloat("start");
             gWeatherSettings.fogStop = fog->GetFloat("stop");
