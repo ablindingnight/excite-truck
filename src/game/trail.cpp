@@ -314,8 +314,7 @@ public:
 };
 
 struct DustState {
-    f32 left;    // offset 0x0
-    f32 right;   // offset 0x4
+    f32 phase[2];  // offset 0x0 (left, right)
     f32 lastHit; // offset 0x8
     f32 touch;   // offset 0xC
 };
@@ -635,8 +634,8 @@ DustTrail::~DustTrail(void) {
 void DustTrail::Reset(void) {
     int i;
     for (i = 0; i < GetEfxCarCount(); i++) {
-        st[i].left = 0.0f;
-        st[i].right = 0.5f;
+        st[i].phase[0] = 0.0f;
+        st[i].phase[1] = 0.5f;
         st[i].lastHit = 0.0f;
         st[i].touch = 0.0f;
     }
@@ -670,8 +669,8 @@ void DustTrail::Update(void) {
         if (0.1f < r) {
             r = 0.1f;
         }
-        Wrap(st[i].left, r);
-        Wrap(st[i].right, r);
+        Wrap(st[i].phase[0], r);
+        Wrap(st[i].phase[1], r);
     }
     if (!NearZero(GetWorldFrameTime())) {
         paint->Update();
@@ -704,8 +703,7 @@ void DustTrail::Emit(const TRacer* r, int wheel) {
             }
         }
         if (rear && wh->speed * wh->speed > 900.0f) {
-            f32* side = &st[r->index].left;
-            if (Full(side[wheel - 2])) {
+            if (Full(st[r->index].phase[wheel - 2])) {
                 paint->Add(&p, &r->body->vel, a);
             }
         }
