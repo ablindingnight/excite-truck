@@ -1567,32 +1567,32 @@ void LoadVerticalTexMatrix(void) {
 
 static inline void MulVec(V3* out, const V3* in, const Mat3* m) {
     if (out == in) {
-        f32 x = in->x * m->m[0][0] + in->y * m->m[1][0] + in->z * m->m[2][0];
-        f32 y = in->x * m->m[0][1] + in->y * m->m[1][1] + in->z * m->m[2][1];
-        f32 z = in->x * m->m[0][2] + in->y * m->m[1][2] + in->z * m->m[2][2];
+        f32 x = in->x * m->x.x + in->y * m->y.x + in->z * m->z.x;
+        f32 y = in->x * m->x.y + in->y * m->y.y + in->z * m->z.y;
+        f32 z = in->x * m->x.z + in->y * m->y.z + in->z * m->z.z;
         out->x = x;
         out->y = y;
         out->z = z;
     } else {
-        out->x = in->x * m->m[0][0] + in->y * m->m[1][0] + in->z * m->m[2][0];
-        out->y = in->x * m->m[0][1] + in->y * m->m[1][1] + in->z * m->m[2][1];
-        out->z = in->x * m->m[0][2] + in->y * m->m[1][2] + in->z * m->m[2][2];
+        out->x = in->x * m->x.x + in->y * m->y.x + in->z * m->z.x;
+        out->y = in->x * m->x.y + in->y * m->y.y + in->z * m->z.y;
+        out->z = in->x * m->x.z + in->y * m->y.z + in->z * m->z.z;
     }
 }
 
 
 static inline void MulVecT(V3* out, const V3* in, const Mat3* const& m) {
     if (out == in) {
-        f32 x = Dot3(in->x, m->m[0][0], in->y, m->m[0][1], in->z, m->m[0][2]);
-        f32 y = Dot3(in->x, m->m[1][0], in->y, m->m[1][1], in->z, m->m[1][2]);
-        f32 z = Dot3(in->x, m->m[2][0], in->y, m->m[2][1], in->z, m->m[2][2]);
+        f32 x = Dot3(in->x, m->x.x, in->y, m->x.y, in->z, m->x.z);
+        f32 y = Dot3(in->x, m->y.x, in->y, m->y.y, in->z, m->y.z);
+        f32 z = Dot3(in->x, m->z.x, in->y, m->z.y, in->z, m->z.z);
         out->x = x;
         out->y = y;
         out->z = z;
     } else {
-        out->x = Dot3(in->x, m->m[0][0], in->y, m->m[0][1], in->z, m->m[0][2]);
-        out->y = Dot3(in->x, m->m[1][0], in->y, m->m[1][1], in->z, m->m[1][2]);
-        out->z = Dot3(in->x, m->m[2][0], in->y, m->m[2][1], in->z, m->m[2][2]);
+        out->x = Dot3(in->x, m->x.x, in->y, m->x.y, in->z, m->x.z);
+        out->y = Dot3(in->x, m->y.x, in->y, m->y.y, in->z, m->y.z);
+        out->z = Dot3(in->x, m->z.x, in->y, m->z.y, in->z, m->z.z);
     }
 }
 
@@ -1658,22 +1658,22 @@ void UpdateModelViewMatrix(void) {
     case 5: {
         Mat3 rotv = gGxModelMatrix.Mat();
         f32 xy, yz, xz;
-        xy = rotv.m[0][1];
-        rotv.m[0][1] = rotv.m[1][0];
-        rotv.m[1][0] = xy;
-        xz = rotv.m[0][2];
-        rotv.m[0][2] = rotv.m[2][0];
-        rotv.m[2][0] = xz;
-        yz = rotv.m[1][2];
-        rotv.m[1][2] = rotv.m[2][1];
-        rotv.m[2][1] = yz;
+        xy = rotv.x.y;
+        rotv.x.y = rotv.y.x;
+        rotv.y.x = xy;
+        xz = rotv.x.z;
+        rotv.x.z = rotv.z.x;
+        rotv.z.x = xz;
+        yz = rotv.y.z;
+        rotv.y.z = rotv.z.y;
+        rotv.z.y = yz;
         f32 m[2][4] = {{0.0f, 0.0f, 0.0f, 0.5f}, {0.0f, 0.0f, 0.0f, 0.5f}};
-        m[0][0] = 0.5f * rotv.m[0][0];
-        m[0][1] = 0.5f * rotv.m[0][1];
-        m[0][2] = 0.5f * rotv.m[0][2];
-        m[1][0] = 0.5f * rotv.m[1][0];
-        m[1][1] = 0.5f * rotv.m[1][1];
-        m[1][2] = 0.5f * rotv.m[1][2];
+        m[0][0] = 0.5f * rotv.x.x;
+        m[0][1] = 0.5f * rotv.x.y;
+        m[0][2] = 0.5f * rotv.x.z;
+        m[1][0] = 0.5f * rotv.y.x;
+        m[1][1] = 0.5f * rotv.y.y;
+        m[1][2] = 0.5f * rotv.y.z;
         GXLoadTexMtxImm((const f32 (*)[4])(m), (u32)0x2A, (GXMtxType)1);
         break;
     }

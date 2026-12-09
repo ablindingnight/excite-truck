@@ -177,34 +177,34 @@ static inline void MulVec(RVec3* out, const RVec3* in, const RVec3* m) {
 
 static inline void MulM(Mat3* out, const Mat3* a, const Mat3* b) {
     if (out == a || out == b) {
-        f32 m0 = Dot(b->m[0][0], a->m[0][0], b->m[1][0], a->m[0][1], b->m[2][0], a->m[0][2]);
-        f32 m3 = Dot(b->m[0][0], a->m[1][0], b->m[1][0], a->m[1][1], b->m[2][0], a->m[1][2]);
-        f32 m6 = Dot(b->m[0][0], a->m[2][0], b->m[1][0], a->m[2][1], b->m[2][0], a->m[2][2]);
-        f32 m1 = Dot(b->m[0][1], a->m[0][0], b->m[1][1], a->m[0][1], b->m[2][1], a->m[0][2]);
-        f32 m4 = Dot(b->m[0][1], a->m[1][0], b->m[1][1], a->m[1][1], b->m[2][1], a->m[1][2]);
-        f32 m7 = Dot(b->m[0][1], a->m[2][0], b->m[1][1], a->m[2][1], b->m[2][1], a->m[2][2]);
-        f32 m2 = Dot(b->m[0][2], a->m[0][0], b->m[1][2], a->m[0][1], b->m[2][2], a->m[0][2]);
-        f32 m5 = Dot(b->m[0][2], a->m[1][0], b->m[1][2], a->m[1][1], b->m[2][2], a->m[1][2]);
-        f32 m8 = Dot(b->m[0][2], a->m[2][0], b->m[1][2], a->m[2][1], b->m[2][2], a->m[2][2]);
-        out->m[0][0] = m0;
-        out->m[1][0] = m3;
-        out->m[2][0] = m6;
-        out->m[0][1] = m1;
-        out->m[1][1] = m4;
-        out->m[2][1] = m7;
-        out->m[0][2] = m2;
-        out->m[1][2] = m5;
-        out->m[2][2] = m8;
+        f32 m0 = Dot(b->x.x, a->x.x, b->y.x, a->x.y, b->z.x, a->x.z);
+        f32 m3 = Dot(b->x.x, a->y.x, b->y.x, a->y.y, b->z.x, a->y.z);
+        f32 m6 = Dot(b->x.x, a->z.x, b->y.x, a->z.y, b->z.x, a->z.z);
+        f32 m1 = Dot(b->x.y, a->x.x, b->y.y, a->x.y, b->z.y, a->x.z);
+        f32 m4 = Dot(b->x.y, a->y.x, b->y.y, a->y.y, b->z.y, a->y.z);
+        f32 m7 = Dot(b->x.y, a->z.x, b->y.y, a->z.y, b->z.y, a->z.z);
+        f32 m2 = Dot(b->x.z, a->x.x, b->y.z, a->x.y, b->z.z, a->x.z);
+        f32 m5 = Dot(b->x.z, a->y.x, b->y.z, a->y.y, b->z.z, a->y.z);
+        f32 m8 = Dot(b->x.z, a->z.x, b->y.z, a->z.y, b->z.z, a->z.z);
+        out->x.x = m0;
+        out->y.x = m3;
+        out->z.x = m6;
+        out->x.y = m1;
+        out->y.y = m4;
+        out->z.y = m7;
+        out->x.z = m2;
+        out->y.z = m5;
+        out->z.z = m8;
     } else {
-        out->m[0][0] = Dot(b->m[0][0], a->m[0][0], b->m[1][0], a->m[0][1], b->m[2][0], a->m[0][2]);
-        out->m[1][0] = Dot(b->m[0][0], a->m[1][0], b->m[1][0], a->m[1][1], b->m[2][0], a->m[1][2]);
-        out->m[2][0] = Dot(b->m[0][0], a->m[2][0], b->m[1][0], a->m[2][1], b->m[2][0], a->m[2][2]);
-        out->m[0][1] = Dot(b->m[0][1], a->m[0][0], b->m[1][1], a->m[0][1], b->m[2][1], a->m[0][2]);
-        out->m[1][1] = Dot(b->m[0][1], a->m[1][0], b->m[1][1], a->m[1][1], b->m[2][1], a->m[1][2]);
-        out->m[2][1] = Dot(b->m[0][1], a->m[2][0], b->m[1][1], a->m[2][1], b->m[2][1], a->m[2][2]);
-        out->m[0][2] = Dot(b->m[0][2], a->m[0][0], b->m[1][2], a->m[0][1], b->m[2][2], a->m[0][2]);
-        out->m[1][2] = Dot(b->m[0][2], a->m[1][0], b->m[1][2], a->m[1][1], b->m[2][2], a->m[1][2]);
-        out->m[2][2] = Dot(b->m[0][2], a->m[2][0], b->m[1][2], a->m[2][1], b->m[2][2], a->m[2][2]);
+        out->x.x = Dot(b->x.x, a->x.x, b->y.x, a->x.y, b->z.x, a->x.z);
+        out->y.x = Dot(b->x.x, a->y.x, b->y.x, a->y.y, b->z.x, a->y.z);
+        out->z.x = Dot(b->x.x, a->z.x, b->y.x, a->z.y, b->z.x, a->z.z);
+        out->x.y = Dot(b->x.y, a->x.x, b->y.y, a->x.y, b->z.y, a->x.z);
+        out->y.y = Dot(b->x.y, a->y.x, b->y.y, a->y.y, b->z.y, a->y.z);
+        out->z.y = Dot(b->x.y, a->z.x, b->y.y, a->z.y, b->z.y, a->z.z);
+        out->x.z = Dot(b->x.z, a->x.x, b->y.z, a->x.y, b->z.z, a->x.z);
+        out->y.z = Dot(b->x.z, a->y.x, b->y.z, a->y.y, b->z.z, a->y.z);
+        out->z.z = Dot(b->x.z, a->z.x, b->y.z, a->z.y, b->z.z, a->z.z);
     }
 }
 
@@ -215,22 +215,22 @@ static inline void Sub(RVec3* out, const RVec3* a, const RVec3* b) {
 }
 
 static inline void Orthonormalize(Mat3* m) {
-    RVec3 a(m->m[0][0], m->m[0][1], m->m[0][2]);
+    RVec3 a(m->x.x, m->x.y, m->x.z);
     RVec3 b;
-    RVec3 c(m->m[2][0], m->m[2][1], m->m[2][2]);
+    RVec3 c(m->z.x, m->z.y, m->z.z);
     PSVECCrossProduct((const Vec*)&c, (const Vec*)&a, (Vec*)&b);
     PSVECNormalize((const Vec*)&a, (Vec*)&a);
     PSVECNormalize((const Vec*)&b, (Vec*)&b);
     PSVECCrossProduct((const Vec*)&a, (const Vec*)&b, (Vec*)&c);
-    m->m[0][0] = a.x;
-    m->m[0][1] = a.y;
-    m->m[0][2] = a.z;
-    m->m[1][0] = b.x;
-    m->m[1][1] = b.y;
-    m->m[1][2] = b.z;
-    m->m[2][0] = c.x;
-    m->m[2][1] = c.y;
-    m->m[2][2] = c.z;
+    m->x.x = a.x;
+    m->x.y = a.y;
+    m->x.z = a.z;
+    m->y.x = b.x;
+    m->y.y = b.y;
+    m->y.z = b.z;
+    m->z.x = c.x;
+    m->z.y = c.y;
+    m->z.z = c.z;
 }
 
 

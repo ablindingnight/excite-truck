@@ -1414,50 +1414,50 @@ void SetSoundListener(CamListen* l, int a);
 
 static inline void MulM(Mat3* out, const Mat3* a, const Mat3* b) {
     if (out == a || out == b) {
-        f32 m0 = Dot(b->m[0][0], a->m[0][0], b->m[1][0], a->m[0][1], b->m[2][0], a->m[0][2]);
-        f32 m3 = Dot(b->m[0][0], a->m[1][0], b->m[1][0], a->m[1][1], b->m[2][0], a->m[1][2]);
-        f32 m6 = Dot(b->m[0][0], a->m[2][0], b->m[1][0], a->m[2][1], b->m[2][0], a->m[2][2]);
-        f32 m1 = Dot(b->m[0][1], a->m[0][0], b->m[1][1], a->m[0][1], b->m[2][1], a->m[0][2]);
-        f32 m4 = Dot(b->m[0][1], a->m[1][0], b->m[1][1], a->m[1][1], b->m[2][1], a->m[1][2]);
-        f32 m7 = Dot(b->m[0][1], a->m[2][0], b->m[1][1], a->m[2][1], b->m[2][1], a->m[2][2]);
-        f32 m2 = Dot(b->m[0][2], a->m[0][0], b->m[1][2], a->m[0][1], b->m[2][2], a->m[0][2]);
-        f32 m5 = Dot(b->m[0][2], a->m[1][0], b->m[1][2], a->m[1][1], b->m[2][2], a->m[1][2]);
-        f32 m8 = Dot(b->m[0][2], a->m[2][0], b->m[1][2], a->m[2][1], b->m[2][2], a->m[2][2]);
-        out->m[0][0] = m0;
-        out->m[1][0] = m3;
-        out->m[2][0] = m6;
-        out->m[0][1] = m1;
-        out->m[1][1] = m4;
-        out->m[2][1] = m7;
-        out->m[0][2] = m2;
-        out->m[1][2] = m5;
-        out->m[2][2] = m8;
+        f32 m0 = Dot(b->x.x, a->x.x, b->y.x, a->x.y, b->z.x, a->x.z);
+        f32 m3 = Dot(b->x.x, a->y.x, b->y.x, a->y.y, b->z.x, a->y.z);
+        f32 m6 = Dot(b->x.x, a->z.x, b->y.x, a->z.y, b->z.x, a->z.z);
+        f32 m1 = Dot(b->x.y, a->x.x, b->y.y, a->x.y, b->z.y, a->x.z);
+        f32 m4 = Dot(b->x.y, a->y.x, b->y.y, a->y.y, b->z.y, a->y.z);
+        f32 m7 = Dot(b->x.y, a->z.x, b->y.y, a->z.y, b->z.y, a->z.z);
+        f32 m2 = Dot(b->x.z, a->x.x, b->y.z, a->x.y, b->z.z, a->x.z);
+        f32 m5 = Dot(b->x.z, a->y.x, b->y.z, a->y.y, b->z.z, a->y.z);
+        f32 m8 = Dot(b->x.z, a->z.x, b->y.z, a->z.y, b->z.z, a->z.z);
+        out->x.x = m0;
+        out->y.x = m3;
+        out->z.x = m6;
+        out->x.y = m1;
+        out->y.y = m4;
+        out->z.y = m7;
+        out->x.z = m2;
+        out->y.z = m5;
+        out->z.z = m8;
     } else {
-        out->m[0][0] = Dot(b->m[0][0], a->m[0][0], b->m[1][0], a->m[0][1], b->m[2][0], a->m[0][2]);
-        out->m[1][0] = Dot(b->m[0][0], a->m[1][0], b->m[1][0], a->m[1][1], b->m[2][0], a->m[1][2]);
-        out->m[2][0] = Dot(b->m[0][0], a->m[2][0], b->m[1][0], a->m[2][1], b->m[2][0], a->m[2][2]);
-        out->m[0][1] = Dot(b->m[0][1], a->m[0][0], b->m[1][1], a->m[0][1], b->m[2][1], a->m[0][2]);
-        out->m[1][1] = Dot(b->m[0][1], a->m[1][0], b->m[1][1], a->m[1][1], b->m[2][1], a->m[1][2]);
-        out->m[2][1] = Dot(b->m[0][1], a->m[2][0], b->m[1][1], a->m[2][1], b->m[2][1], a->m[2][2]);
-        out->m[0][2] = Dot(b->m[0][2], a->m[0][0], b->m[1][2], a->m[0][1], b->m[2][2], a->m[0][2]);
-        out->m[1][2] = Dot(b->m[0][2], a->m[1][0], b->m[1][2], a->m[1][1], b->m[2][2], a->m[1][2]);
-        out->m[2][2] = Dot(b->m[0][2], a->m[2][0], b->m[1][2], a->m[2][1], b->m[2][2], a->m[2][2]);
+        out->x.x = Dot(b->x.x, a->x.x, b->y.x, a->x.y, b->z.x, a->x.z);
+        out->y.x = Dot(b->x.x, a->y.x, b->y.x, a->y.y, b->z.x, a->y.z);
+        out->z.x = Dot(b->x.x, a->z.x, b->y.x, a->z.y, b->z.x, a->z.z);
+        out->x.y = Dot(b->x.y, a->x.x, b->y.y, a->x.y, b->z.y, a->x.z);
+        out->y.y = Dot(b->x.y, a->y.x, b->y.y, a->y.y, b->z.y, a->y.z);
+        out->z.y = Dot(b->x.y, a->z.x, b->y.y, a->z.y, b->z.y, a->z.z);
+        out->x.z = Dot(b->x.z, a->x.x, b->y.z, a->x.y, b->z.z, a->x.z);
+        out->y.z = Dot(b->x.z, a->y.x, b->y.z, a->y.y, b->z.z, a->y.z);
+        out->z.z = Dot(b->x.z, a->z.x, b->y.z, a->z.y, b->z.z, a->z.z);
     }
 }
 
 
 static inline void MulVec(ValVec3* out, const ValVec3* in, Mat3* m) {
     if (out == in) {
-        f32 x = Dot3(in->x, m->m[0][0], in->y, m->m[1][0], in->z, m->m[2][0]);
-        f32 y = Dot3(in->x, m->m[0][1], in->y, m->m[1][1], in->z, m->m[2][1]);
-        f32 z = Dot3(in->x, m->m[0][2], in->y, m->m[1][2], in->z, m->m[2][2]);
+        f32 x = Dot3(in->x, m->x.x, in->y, m->y.x, in->z, m->z.x);
+        f32 y = Dot3(in->x, m->x.y, in->y, m->y.y, in->z, m->z.y);
+        f32 z = Dot3(in->x, m->x.z, in->y, m->y.z, in->z, m->z.z);
         out->x = x;
         out->y = y;
         out->z = z;
     } else {
-        out->x = Dot3(in->x, m->m[0][0], in->y, m->m[1][0], in->z, m->m[2][0]);
-        out->y = Dot3(in->x, m->m[0][1], in->y, m->m[1][1], in->z, m->m[2][1]);
-        out->z = Dot3(in->x, m->m[0][2], in->y, m->m[1][2], in->z, m->m[2][2]);
+        out->x = Dot3(in->x, m->x.x, in->y, m->y.x, in->z, m->z.x);
+        out->y = Dot3(in->x, m->x.y, in->y, m->y.y, in->z, m->z.y);
+        out->z = Dot3(in->x, m->x.z, in->y, m->y.z, in->z, m->z.z);
     }
 }
 
@@ -1731,15 +1731,15 @@ void AddInterludeCameraEvent(void) {
 
 void TransposeMat3(Mat3* m) {
     f32 s;
-    s = m->m[0][1];
-    m->m[0][1] = m->m[1][0];
-    m->m[1][0] = s;
-    s = m->m[0][2];
-    m->m[0][2] = m->m[2][0];
-    m->m[2][0] = s;
-    s = m->m[1][2];
-    m->m[1][2] = m->m[2][1];
-    m->m[2][1] = s;
+    s = m->x.y;
+    m->x.y = m->y.x;
+    m->y.x = s;
+    s = m->x.z;
+    m->x.z = m->z.x;
+    m->z.x = s;
+    s = m->y.z;
+    m->y.z = m->z.y;
+    m->z.y = s;
 }
 
 void CancelInterludeEditorMenu(void) { SetInterludeTextInput(0); }

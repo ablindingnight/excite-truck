@@ -287,16 +287,16 @@ GTextFont* LoadOutlineFont(const char* name) {
 
 static inline void XformVec(const UIXform* m, const VecP* in, VecP* out) {
     if (out == in) {
-        f32 x = Dot3(in->x, m->basis.m[0][0], in->y, m->basis.m[1][0], in->z, m->basis.m[2][0]);
-        f32 y = Dot3(in->x, m->basis.m[0][1], in->y, m->basis.m[1][1], in->z, m->basis.m[2][1]);
-        f32 z = Dot3(in->x, m->basis.m[0][2], in->y, m->basis.m[1][2], in->z, m->basis.m[2][2]);
+        f32 x = Dot3(in->x, m->basis.x.x, in->y, m->basis.y.x, in->z, m->basis.z.x);
+        f32 y = Dot3(in->x, m->basis.x.y, in->y, m->basis.y.y, in->z, m->basis.z.y);
+        f32 z = Dot3(in->x, m->basis.x.z, in->y, m->basis.y.z, in->z, m->basis.z.z);
         out->x = x;
         out->y = y;
         out->z = z;
     } else {
-        out->x = Dot3(in->x, m->basis.m[0][0], in->y, m->basis.m[1][0], in->z, m->basis.m[2][0]);
-        out->y = Dot3(in->x, m->basis.m[0][1], in->y, m->basis.m[1][1], in->z, m->basis.m[2][1]);
-        out->z = Dot3(in->x, m->basis.m[0][2], in->y, m->basis.m[1][2], in->z, m->basis.m[2][2]);
+        out->x = Dot3(in->x, m->basis.x.x, in->y, m->basis.y.x, in->z, m->basis.z.x);
+        out->y = Dot3(in->x, m->basis.x.y, in->y, m->basis.y.y, in->z, m->basis.z.y);
+        out->z = Dot3(in->x, m->basis.x.z, in->y, m->basis.y.z, in->z, m->basis.z.z);
     }
 }
 

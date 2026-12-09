@@ -60,15 +60,15 @@ ValVec3 gDefaultListenerVel;
 // documented ValMatrix::Mat() view instead of a cast of its own.
 static inline void Ident(ValMatrix* m) {
     Mat3& r = m->Mat();
-    r.m[0][0] = 1.0f;
-    r.m[0][1] = 0.0f;
-    r.m[0][2] = 0.0f;
-    r.m[1][0] = 0.0f;
-    r.m[1][1] = 1.0f;
-    r.m[1][2] = 0.0f;
-    r.m[2][0] = 0.0f;
-    r.m[2][1] = 0.0f;
-    r.m[2][2] = 1.0f;
+    r.x.x = 1.0f;
+    r.x.y = 0.0f;
+    r.x.z = 0.0f;
+    r.y.x = 0.0f;
+    r.y.y = 1.0f;
+    r.y.z = 0.0f;
+    r.z.x = 0.0f;
+    r.z.y = 0.0f;
+    r.z.z = 1.0f;
     m->origin.x = 0.0f;
     m->origin.y = 0.0f;
     m->origin.z = 0.0f;

@@ -287,7 +287,7 @@ static inline UIContext* MakeObj(ValPoint p, f32 s, f32 a) {
     pose.translation.v[1] = p.y;
     pose.translation.v[0] = p.x;
     pose.translation.v[2] = 0.0f;
-    IdentityRot(&pose.basis.m[0][0]);
+    IdentityRot(&pose.basis.x.x);
     UIContext* o = CreateUIContext(&pose, a);
     o->scale = s;
     return o;

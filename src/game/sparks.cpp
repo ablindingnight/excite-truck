@@ -128,34 +128,34 @@ extern u32 gGameFlags;
 // out = b * a, through a temporary when out aliases an input.
 static inline void MulMat(Mat3* out, const Mat3* a, const Mat3* b) {
     if (out == b || out == a) {
-        f32 m00 = Dot(a->m[0][0], b->m[0][0], a->m[1][0], b->m[0][1], a->m[2][0], b->m[0][2]);
-        f32 m10 = Dot(a->m[0][0], b->m[1][0], a->m[1][0], b->m[1][1], a->m[2][0], b->m[1][2]);
-        f32 m20 = Dot(a->m[0][0], b->m[2][0], a->m[1][0], b->m[2][1], a->m[2][0], b->m[2][2]);
-        f32 m01 = Dot(a->m[0][1], b->m[0][0], a->m[1][1], b->m[0][1], a->m[2][1], b->m[0][2]);
-        f32 m11 = Dot(a->m[0][1], b->m[1][0], a->m[1][1], b->m[1][1], a->m[2][1], b->m[1][2]);
-        f32 m21 = Dot(a->m[0][1], b->m[2][0], a->m[1][1], b->m[2][1], a->m[2][1], b->m[2][2]);
-        f32 m02 = Dot(a->m[0][2], b->m[0][0], a->m[1][2], b->m[0][1], a->m[2][2], b->m[0][2]);
-        f32 m12 = Dot(a->m[0][2], b->m[1][0], a->m[1][2], b->m[1][1], a->m[2][2], b->m[1][2]);
-        f32 m22 = Dot(a->m[0][2], b->m[2][0], a->m[1][2], b->m[2][1], a->m[2][2], b->m[2][2]);
-        out->m[0][0] = m00;
-        out->m[1][0] = m10;
-        out->m[2][0] = m20;
-        out->m[0][1] = m01;
-        out->m[1][1] = m11;
-        out->m[2][1] = m21;
-        out->m[0][2] = m02;
-        out->m[1][2] = m12;
-        out->m[2][2] = m22;
+        f32 m00 = Dot(a->x.x, b->x.x, a->y.x, b->x.y, a->z.x, b->x.z);
+        f32 m10 = Dot(a->x.x, b->y.x, a->y.x, b->y.y, a->z.x, b->y.z);
+        f32 m20 = Dot(a->x.x, b->z.x, a->y.x, b->z.y, a->z.x, b->z.z);
+        f32 m01 = Dot(a->x.y, b->x.x, a->y.y, b->x.y, a->z.y, b->x.z);
+        f32 m11 = Dot(a->x.y, b->y.x, a->y.y, b->y.y, a->z.y, b->y.z);
+        f32 m21 = Dot(a->x.y, b->z.x, a->y.y, b->z.y, a->z.y, b->z.z);
+        f32 m02 = Dot(a->x.z, b->x.x, a->y.z, b->x.y, a->z.z, b->x.z);
+        f32 m12 = Dot(a->x.z, b->y.x, a->y.z, b->y.y, a->z.z, b->y.z);
+        f32 m22 = Dot(a->x.z, b->z.x, a->y.z, b->z.y, a->z.z, b->z.z);
+        out->x.x = m00;
+        out->y.x = m10;
+        out->z.x = m20;
+        out->x.y = m01;
+        out->y.y = m11;
+        out->z.y = m21;
+        out->x.z = m02;
+        out->y.z = m12;
+        out->z.z = m22;
     } else {
-        out->m[0][0] = Dot(a->m[0][0], b->m[0][0], a->m[1][0], b->m[0][1], a->m[2][0], b->m[0][2]);
-        out->m[1][0] = Dot(a->m[0][0], b->m[1][0], a->m[1][0], b->m[1][1], a->m[2][0], b->m[1][2]);
-        out->m[2][0] = Dot(a->m[0][0], b->m[2][0], a->m[1][0], b->m[2][1], a->m[2][0], b->m[2][2]);
-        out->m[0][1] = Dot(a->m[0][1], b->m[0][0], a->m[1][1], b->m[0][1], a->m[2][1], b->m[0][2]);
-        out->m[1][1] = Dot(a->m[0][1], b->m[1][0], a->m[1][1], b->m[1][1], a->m[2][1], b->m[1][2]);
-        out->m[2][1] = Dot(a->m[0][1], b->m[2][0], a->m[1][1], b->m[2][1], a->m[2][1], b->m[2][2]);
-        out->m[0][2] = Dot(a->m[0][2], b->m[0][0], a->m[1][2], b->m[0][1], a->m[2][2], b->m[0][2]);
-        out->m[1][2] = Dot(a->m[0][2], b->m[1][0], a->m[1][2], b->m[1][1], a->m[2][2], b->m[1][2]);
-        out->m[2][2] = Dot(a->m[0][2], b->m[2][0], a->m[1][2], b->m[2][1], a->m[2][2], b->m[2][2]);
+        out->x.x = Dot(a->x.x, b->x.x, a->y.x, b->x.y, a->z.x, b->x.z);
+        out->y.x = Dot(a->x.x, b->y.x, a->y.x, b->y.y, a->z.x, b->y.z);
+        out->z.x = Dot(a->x.x, b->z.x, a->y.x, b->z.y, a->z.x, b->z.z);
+        out->x.y = Dot(a->x.y, b->x.x, a->y.y, b->x.y, a->z.y, b->x.z);
+        out->y.y = Dot(a->x.y, b->y.x, a->y.y, b->y.y, a->z.y, b->y.z);
+        out->z.y = Dot(a->x.y, b->z.x, a->y.y, b->z.y, a->z.y, b->z.z);
+        out->x.z = Dot(a->x.z, b->x.x, a->y.z, b->x.y, a->z.z, b->x.z);
+        out->y.z = Dot(a->x.z, b->y.x, a->y.z, b->y.y, a->z.z, b->y.z);
+        out->z.z = Dot(a->x.z, b->z.x, a->y.z, b->z.y, a->z.z, b->z.z);
     }
 }
 
@@ -727,15 +727,15 @@ void SparkSys::DrawAll(const VecMatrix* cam, const VecMatrix* prev) {
     f32 now = GetWorldTime();
     f32 dt = GetWorldFrameTime();
     Mat3 m = *(const Mat3*)prev;
-    f32 t = m.m[0][1];
-    m.m[0][1] = m.m[1][0];
-    m.m[1][0] = t;
-    t = m.m[0][2];
-    m.m[0][2] = m.m[2][0];
-    m.m[2][0] = t;
-    t = m.m[1][2];
-    m.m[1][2] = m.m[2][1];
-    m.m[2][1] = t;
+    f32 t = m.x.y;
+    m.x.y = m.y.x;
+    m.y.x = t;
+    t = m.x.z;
+    m.x.z = m.z.x;
+    m.z.x = t;
+    t = m.y.z;
+    m.y.z = m.z.y;
+    m.z.y = t;
     Mat3* pm = &m;  // one named address: retail forms it once, among the copy's words
     MulMat(pm, pm, (const Mat3*)cam);
     for (int i = 0; i < count; i++) {
@@ -826,7 +826,7 @@ void ShardSys::Step(void) {
 /* Helper name unproven: alpha from the light angle, white colour. */
 inline u32 ShardSys::ShadeColor(Mat3& r, Vec& light) {
     u32 color;
-    f32 d = PSVECDotProduct((const Vec*)r.m[1], &light);
+    f32 d = PSVECDotProduct(&r.y, &light);
     int al = (int)(192.0f * (d * d));
     al = MAX(al, 0);
     color = MIN(al, 0xFF) << 24 | 0xFFFFFF;
@@ -851,9 +851,9 @@ void ShardSys::Draw(void) {
             u32 color = ShadeColor(r, light);
             Vec p;
             AddStripDrawVertex(s->pos.x, s->pos.y, s->pos.z, 0.0f, 1.0f, color, 0);
-            TAddS(&p, &s->pos, (const Vec*)r.m[0], 0.1f);
+            TAddS(&p, &s->pos, &r.x, 0.1f);
             AddStripDrawVertex(p.x, p.y, p.z, 1.0f, 1.0f, color, 0);
-            TAddS(&p, &s->pos, (const Vec*)r.m[2], 0.1f);
+            TAddS(&p, &s->pos, &r.z, 0.1f);
             AddStripDrawVertex(p.x, p.y, p.z, 0.0f, 0.0f, color, 1);
         }
         EndStripDraw();

@@ -134,16 +134,16 @@ static inline f32 TransformCoordinate(const VecP& in, f32 x, f32 y, f32 z) {
 
 static inline void XformVec(const UIXform* m, const VecP* in, VecP* out) {
     if (out == in) {
-        f32 x = TransformCoordinate(*in, m->basis.m[0][0], m->basis.m[1][0], m->basis.m[2][0]);
-        f32 y = TransformCoordinate(*in, m->basis.m[0][1], m->basis.m[1][1], m->basis.m[2][1]);
-        f32 z = TransformCoordinate(*in, m->basis.m[0][2], m->basis.m[1][2], m->basis.m[2][2]);
+        f32 x = TransformCoordinate(*in, m->basis.x.x, m->basis.y.x, m->basis.z.x);
+        f32 y = TransformCoordinate(*in, m->basis.x.y, m->basis.y.y, m->basis.z.y);
+        f32 z = TransformCoordinate(*in, m->basis.x.z, m->basis.y.z, m->basis.z.z);
         out->x = x;
         out->y = y;
         out->z = z;
     } else {
-        out->x = TransformCoordinate(*in, m->basis.m[0][0], m->basis.m[1][0], m->basis.m[2][0]);
-        out->y = TransformCoordinate(*in, m->basis.m[0][1], m->basis.m[1][1], m->basis.m[2][1]);
-        out->z = TransformCoordinate(*in, m->basis.m[0][2], m->basis.m[1][2], m->basis.m[2][2]);
+        out->x = TransformCoordinate(*in, m->basis.x.x, m->basis.y.x, m->basis.z.x);
+        out->y = TransformCoordinate(*in, m->basis.x.y, m->basis.y.y, m->basis.z.y);
+        out->z = TransformCoordinate(*in, m->basis.x.z, m->basis.y.z, m->basis.z.z);
     }
 }
 

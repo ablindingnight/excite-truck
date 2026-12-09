@@ -39,16 +39,16 @@ int SnapToGroundKeepHint(u8* ground, ValVec3* p);
 // dst = m * src (column-major rotation), with the aliasing guard of the inline.
 static inline void MulVec(const Mat3& m, const ValVec3& src, ValVec3* dst) {
     if (dst == &src) {
-        f32 x = Dot3(src.x, m.m[0][0], src.y, m.m[1][0], src.z, m.m[2][0]);
-        f32 y = Dot3(src.x, m.m[0][1], src.y, m.m[1][1], src.z, m.m[2][1]);
-        f32 z = Dot3(src.x, m.m[0][2], src.y, m.m[1][2], src.z, m.m[2][2]);
+        f32 x = Dot3(src.x, m.x.x, src.y, m.y.x, src.z, m.z.x);
+        f32 y = Dot3(src.x, m.x.y, src.y, m.y.y, src.z, m.z.y);
+        f32 z = Dot3(src.x, m.x.z, src.y, m.y.z, src.z, m.z.z);
         dst->x = x;
         dst->y = y;
         dst->z = z;
     } else {
-        dst->x = Dot3(src.x, m.m[0][0], src.y, m.m[1][0], src.z, m.m[2][0]);
-        dst->y = Dot3(src.x, m.m[0][1], src.y, m.m[1][1], src.z, m.m[2][1]);
-        dst->z = Dot3(src.x, m.m[0][2], src.y, m.m[1][2], src.z, m.m[2][2]);
+        dst->x = Dot3(src.x, m.x.x, src.y, m.y.x, src.z, m.z.x);
+        dst->y = Dot3(src.x, m.x.y, src.y, m.y.y, src.z, m.z.y);
+        dst->z = Dot3(src.x, m.x.z, src.y, m.y.z, src.z, m.z.z);
     }
 }
 

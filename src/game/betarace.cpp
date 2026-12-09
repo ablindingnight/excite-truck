@@ -3442,16 +3442,16 @@ inline void DrawSpin(const VPos& pos, const Xform* m);
 
 static inline void MulVec(V3* out, const V3* in, const Mat3* m) {
     if (out == in) {
-        f32 x = Dot3(in->x, m->m[0][0], in->y, m->m[1][0], in->z, m->m[2][0]);
-        f32 y = Dot3(in->x, m->m[0][1], in->y, m->m[1][1], in->z, m->m[2][1]);
-        f32 z = Dot3(in->x, m->m[0][2], in->y, m->m[1][2], in->z, m->m[2][2]);
+        f32 x = Dot3(in->x, m->x.x, in->y, m->y.x, in->z, m->z.x);
+        f32 y = Dot3(in->x, m->x.y, in->y, m->y.y, in->z, m->z.y);
+        f32 z = Dot3(in->x, m->x.z, in->y, m->y.z, in->z, m->z.z);
         out->x = x;
         out->y = y;
         out->z = z;
     } else {
-        out->x = Dot3(in->x, m->m[0][0], in->y, m->m[1][0], in->z, m->m[2][0]);
-        out->y = Dot3(in->x, m->m[0][1], in->y, m->m[1][1], in->z, m->m[2][1]);
-        out->z = Dot3(in->x, m->m[0][2], in->y, m->m[1][2], in->z, m->m[2][2]);
+        out->x = Dot3(in->x, m->x.x, in->y, m->y.x, in->z, m->z.x);
+        out->y = Dot3(in->x, m->x.y, in->y, m->y.y, in->z, m->z.y);
+        out->z = Dot3(in->x, m->x.z, in->y, m->y.z, in->z, m->z.z);
     }
 }
 
@@ -3531,34 +3531,34 @@ static inline void MtxMul(Mat3* pd, const Mat3* pa, const Mat3* pb) {
     const Mat3& a = *pa;
     const Mat3& b = *pb;
     if (pd == pa || pd == pb) {
-        f32 t00 = Dot(b.m[0][0], a.m[0][0], b.m[1][0], a.m[0][1], b.m[2][0], a.m[0][2]);
-        f32 t10 = Dot(b.m[0][0], a.m[1][0], b.m[1][0], a.m[1][1], b.m[2][0], a.m[1][2]);
-        f32 t20 = Dot(b.m[0][0], a.m[2][0], b.m[1][0], a.m[2][1], b.m[2][0], a.m[2][2]);
-        f32 t01 = Dot(b.m[0][1], a.m[0][0], b.m[1][1], a.m[0][1], b.m[2][1], a.m[0][2]);
-        f32 t11 = Dot(b.m[0][1], a.m[1][0], b.m[1][1], a.m[1][1], b.m[2][1], a.m[1][2]);
-        f32 t21 = Dot(b.m[0][1], a.m[2][0], b.m[1][1], a.m[2][1], b.m[2][1], a.m[2][2]);
-        f32 t02 = Dot(b.m[0][2], a.m[0][0], b.m[1][2], a.m[0][1], b.m[2][2], a.m[0][2]);
-        f32 t12 = Dot(b.m[0][2], a.m[1][0], b.m[1][2], a.m[1][1], b.m[2][2], a.m[1][2]);
-        f32 t22 = Dot(b.m[0][2], a.m[2][0], b.m[1][2], a.m[2][1], b.m[2][2], a.m[2][2]);
-        d.m[0][0] = t00;
-        d.m[1][0] = t10;
-        d.m[2][0] = t20;
-        d.m[0][1] = t01;
-        d.m[1][1] = t11;
-        d.m[2][1] = t21;
-        d.m[0][2] = t02;
-        d.m[1][2] = t12;
-        d.m[2][2] = t22;
+        f32 t00 = Dot(b.x.x, a.x.x, b.y.x, a.x.y, b.z.x, a.x.z);
+        f32 t10 = Dot(b.x.x, a.y.x, b.y.x, a.y.y, b.z.x, a.y.z);
+        f32 t20 = Dot(b.x.x, a.z.x, b.y.x, a.z.y, b.z.x, a.z.z);
+        f32 t01 = Dot(b.x.y, a.x.x, b.y.y, a.x.y, b.z.y, a.x.z);
+        f32 t11 = Dot(b.x.y, a.y.x, b.y.y, a.y.y, b.z.y, a.y.z);
+        f32 t21 = Dot(b.x.y, a.z.x, b.y.y, a.z.y, b.z.y, a.z.z);
+        f32 t02 = Dot(b.x.z, a.x.x, b.y.z, a.x.y, b.z.z, a.x.z);
+        f32 t12 = Dot(b.x.z, a.y.x, b.y.z, a.y.y, b.z.z, a.y.z);
+        f32 t22 = Dot(b.x.z, a.z.x, b.y.z, a.z.y, b.z.z, a.z.z);
+        d.x.x = t00;
+        d.y.x = t10;
+        d.z.x = t20;
+        d.x.y = t01;
+        d.y.y = t11;
+        d.z.y = t21;
+        d.x.z = t02;
+        d.y.z = t12;
+        d.z.z = t22;
     } else {
-        d.m[0][0] = Dot(b.m[0][0], a.m[0][0], b.m[1][0], a.m[0][1], b.m[2][0], a.m[0][2]);
-        d.m[1][0] = Dot(b.m[0][0], a.m[1][0], b.m[1][0], a.m[1][1], b.m[2][0], a.m[1][2]);
-        d.m[2][0] = Dot(b.m[0][0], a.m[2][0], b.m[1][0], a.m[2][1], b.m[2][0], a.m[2][2]);
-        d.m[0][1] = Dot(b.m[0][1], a.m[0][0], b.m[1][1], a.m[0][1], b.m[2][1], a.m[0][2]);
-        d.m[1][1] = Dot(b.m[0][1], a.m[1][0], b.m[1][1], a.m[1][1], b.m[2][1], a.m[1][2]);
-        d.m[2][1] = Dot(b.m[0][1], a.m[2][0], b.m[1][1], a.m[2][1], b.m[2][1], a.m[2][2]);
-        d.m[0][2] = Dot(b.m[0][2], a.m[0][0], b.m[1][2], a.m[0][1], b.m[2][2], a.m[0][2]);
-        d.m[1][2] = Dot(b.m[0][2], a.m[1][0], b.m[1][2], a.m[1][1], b.m[2][2], a.m[1][2]);
-        d.m[2][2] = Dot(b.m[0][2], a.m[2][0], b.m[1][2], a.m[2][1], b.m[2][2], a.m[2][2]);
+        d.x.x = Dot(b.x.x, a.x.x, b.y.x, a.x.y, b.z.x, a.x.z);
+        d.y.x = Dot(b.x.x, a.y.x, b.y.x, a.y.y, b.z.x, a.y.z);
+        d.z.x = Dot(b.x.x, a.z.x, b.y.x, a.z.y, b.z.x, a.z.z);
+        d.x.y = Dot(b.x.y, a.x.x, b.y.y, a.x.y, b.z.y, a.x.z);
+        d.y.y = Dot(b.x.y, a.y.x, b.y.y, a.y.y, b.z.y, a.y.z);
+        d.z.y = Dot(b.x.y, a.z.x, b.y.y, a.z.y, b.z.y, a.z.z);
+        d.x.z = Dot(b.x.z, a.x.x, b.y.z, a.x.y, b.z.z, a.x.z);
+        d.y.z = Dot(b.x.z, a.y.x, b.y.z, a.y.y, b.z.z, a.y.z);
+        d.z.z = Dot(b.x.z, a.z.x, b.y.z, a.z.y, b.z.z, a.z.z);
     }
 }
 
@@ -3574,15 +3574,15 @@ static inline void DrawPart(int tex, const s32& model, const Xform* m) {
 static inline void SetRingRotation(Mat3* out, double radians) {
     const f32 c = cos(radians);
     const f32 s = sin(radians);
-    out->m[0][0] = c;
-    out->m[0][1] = 0.0f;
-    out->m[0][2] = -s;
-    out->m[1][0] = 0.0f;
-    out->m[1][1] = 1.0f;
-    out->m[1][2] = 0.0f;
-    out->m[2][0] = s;
-    out->m[2][1] = 0.0f;
-    out->m[2][2] = c;
+    out->x.x = c;
+    out->x.y = 0.0f;
+    out->x.z = -s;
+    out->y.x = 0.0f;
+    out->y.y = 1.0f;
+    out->y.z = 0.0f;
+    out->z.x = s;
+    out->z.y = 0.0f;
+    out->z.z = c;
 }
 
 inline void DrawMorph(const VPos& pos, int tex, int realClock) {
@@ -3647,15 +3647,15 @@ static inline V3 MakeV3(f32 x, f32 y, f32 z) {
 }
 
 static inline void ScaleRot(Mat3* m, f32 s) {
-    m->m[0][0] *= s;
-    m->m[0][1] *= s;
-    m->m[0][2] *= s;
-    m->m[1][0] *= s;
-    m->m[1][1] *= s;
-    m->m[1][2] *= s;
-    m->m[2][0] *= s;
-    m->m[2][1] *= s;
-    m->m[2][2] *= s;
+    m->x.x *= s;
+    m->x.y *= s;
+    m->x.z *= s;
+    m->y.x *= s;
+    m->y.y *= s;
+    m->y.z *= s;
+    m->z.x *= s;
+    m->z.y *= s;
+    m->z.z *= s;
 }
 
 static inline void Scale(V3* out, const V3* in, f32 s) { out->x = in->x * s; out->y = in->y * s; out->z = in->z * s; }  /* Helper name unproven */
@@ -3689,12 +3689,12 @@ inline void DrawSpin(const VPos& pos, const Xform* src) {
     ScaleRot(&b.r, rotationScale);
     ScaleRot(&a.r, rotationScale);
     if (GetWorldRaceOpts()->flags & 2) {
-        a.r.m[0][0] = -a.r.m[0][0];
-        a.r.m[0][1] = -a.r.m[0][1];
-        a.r.m[0][2] = -a.r.m[0][2];
-        b.r.m[0][0] = -b.r.m[0][0];
-        b.r.m[0][1] = -b.r.m[0][1];
-        b.r.m[0][2] = -b.r.m[0][2];
+        a.r.x.x = -a.r.x.x;
+        a.r.x.y = -a.r.x.y;
+        a.r.x.z = -a.r.x.z;
+        b.r.x.x = -b.r.x.x;
+        b.r.x.y = -b.r.x.y;
+        b.r.x.z = -b.r.x.z;
     }
     DrawWholeModel(gPickupQuestionModel, &b);
     DrawWholeModel(gPickupBubbleModel, &a);

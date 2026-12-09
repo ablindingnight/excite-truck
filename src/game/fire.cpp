@@ -129,34 +129,34 @@ extern f32 __float_epsilon[];    // FLT_EPSILON
 // out = b * a, through a temporary when out aliases an input.
 static inline void MulMat(Mat3* out, const Mat3* a, const Mat3* b) {
     if (out == b || out == a) {
-        f32 m00 = Dot(a->m[0][0], b->m[0][0], a->m[1][0], b->m[0][1], a->m[2][0], b->m[0][2]);
-        f32 m10 = Dot(a->m[0][0], b->m[1][0], a->m[1][0], b->m[1][1], a->m[2][0], b->m[1][2]);
-        f32 m20 = Dot(a->m[0][0], b->m[2][0], a->m[1][0], b->m[2][1], a->m[2][0], b->m[2][2]);
-        f32 m01 = Dot(a->m[0][1], b->m[0][0], a->m[1][1], b->m[0][1], a->m[2][1], b->m[0][2]);
-        f32 m11 = Dot(a->m[0][1], b->m[1][0], a->m[1][1], b->m[1][1], a->m[2][1], b->m[1][2]);
-        f32 m21 = Dot(a->m[0][1], b->m[2][0], a->m[1][1], b->m[2][1], a->m[2][1], b->m[2][2]);
-        f32 m02 = Dot(a->m[0][2], b->m[0][0], a->m[1][2], b->m[0][1], a->m[2][2], b->m[0][2]);
-        f32 m12 = Dot(a->m[0][2], b->m[1][0], a->m[1][2], b->m[1][1], a->m[2][2], b->m[1][2]);
-        f32 m22 = Dot(a->m[0][2], b->m[2][0], a->m[1][2], b->m[2][1], a->m[2][2], b->m[2][2]);
-        out->m[0][0] = m00;
-        out->m[1][0] = m10;
-        out->m[2][0] = m20;
-        out->m[0][1] = m01;
-        out->m[1][1] = m11;
-        out->m[2][1] = m21;
-        out->m[0][2] = m02;
-        out->m[1][2] = m12;
-        out->m[2][2] = m22;
+        f32 m00 = Dot(a->x.x, b->x.x, a->y.x, b->x.y, a->z.x, b->x.z);
+        f32 m10 = Dot(a->x.x, b->y.x, a->y.x, b->y.y, a->z.x, b->y.z);
+        f32 m20 = Dot(a->x.x, b->z.x, a->y.x, b->z.y, a->z.x, b->z.z);
+        f32 m01 = Dot(a->x.y, b->x.x, a->y.y, b->x.y, a->z.y, b->x.z);
+        f32 m11 = Dot(a->x.y, b->y.x, a->y.y, b->y.y, a->z.y, b->y.z);
+        f32 m21 = Dot(a->x.y, b->z.x, a->y.y, b->z.y, a->z.y, b->z.z);
+        f32 m02 = Dot(a->x.z, b->x.x, a->y.z, b->x.y, a->z.z, b->x.z);
+        f32 m12 = Dot(a->x.z, b->y.x, a->y.z, b->y.y, a->z.z, b->y.z);
+        f32 m22 = Dot(a->x.z, b->z.x, a->y.z, b->z.y, a->z.z, b->z.z);
+        out->x.x = m00;
+        out->y.x = m10;
+        out->z.x = m20;
+        out->x.y = m01;
+        out->y.y = m11;
+        out->z.y = m21;
+        out->x.z = m02;
+        out->y.z = m12;
+        out->z.z = m22;
     } else {
-        out->m[0][0] = Dot(a->m[0][0], b->m[0][0], a->m[1][0], b->m[0][1], a->m[2][0], b->m[0][2]);
-        out->m[1][0] = Dot(a->m[0][0], b->m[1][0], a->m[1][0], b->m[1][1], a->m[2][0], b->m[1][2]);
-        out->m[2][0] = Dot(a->m[0][0], b->m[2][0], a->m[1][0], b->m[2][1], a->m[2][0], b->m[2][2]);
-        out->m[0][1] = Dot(a->m[0][1], b->m[0][0], a->m[1][1], b->m[0][1], a->m[2][1], b->m[0][2]);
-        out->m[1][1] = Dot(a->m[0][1], b->m[1][0], a->m[1][1], b->m[1][1], a->m[2][1], b->m[1][2]);
-        out->m[2][1] = Dot(a->m[0][1], b->m[2][0], a->m[1][1], b->m[2][1], a->m[2][1], b->m[2][2]);
-        out->m[0][2] = Dot(a->m[0][2], b->m[0][0], a->m[1][2], b->m[0][1], a->m[2][2], b->m[0][2]);
-        out->m[1][2] = Dot(a->m[0][2], b->m[1][0], a->m[1][2], b->m[1][1], a->m[2][2], b->m[1][2]);
-        out->m[2][2] = Dot(a->m[0][2], b->m[2][0], a->m[1][2], b->m[2][1], a->m[2][2], b->m[2][2]);
+        out->x.x = Dot(a->x.x, b->x.x, a->y.x, b->x.y, a->z.x, b->x.z);
+        out->y.x = Dot(a->x.x, b->y.x, a->y.x, b->y.y, a->z.x, b->y.z);
+        out->z.x = Dot(a->x.x, b->z.x, a->y.x, b->z.y, a->z.x, b->z.z);
+        out->x.y = Dot(a->x.y, b->x.x, a->y.y, b->x.y, a->z.y, b->x.z);
+        out->y.y = Dot(a->x.y, b->y.x, a->y.y, b->y.y, a->z.y, b->y.z);
+        out->z.y = Dot(a->x.y, b->z.x, a->y.y, b->z.y, a->z.y, b->z.z);
+        out->x.z = Dot(a->x.z, b->x.x, a->y.z, b->x.y, a->z.z, b->x.z);
+        out->y.z = Dot(a->x.z, b->y.x, a->y.z, b->y.y, a->z.z, b->y.z);
+        out->z.z = Dot(a->x.z, b->z.x, a->y.z, b->z.y, a->z.z, b->z.z);
     }
 }
 
@@ -991,15 +991,15 @@ void BigRingMan::Make(BigRing* r, const FireCar* m, f32 radius) {
     Mat3* rp = &rot;
     f32 c = cos(6.2831855f / n);
     f32 s = sin(6.2831855f / n);
-    rot.m[0][0] = c;
-    rot.m[0][1] = s;
-    rot.m[0][2] = 0.0f;
-    rot.m[1][0] = -s;
-    rot.m[1][1] = c;
-    rot.m[1][2] = 0.0f;
-    rot.m[2][0] = 0.0f;
-    rot.m[2][1] = 0.0f;
-    rot.m[2][2] = 1.0f;
+    rot.x.x = c;
+    rot.x.y = s;
+    rot.x.z = 0.0f;
+    rot.y.x = -s;
+    rot.y.y = c;
+    rot.y.z = 0.0f;
+    rot.z.x = 0.0f;
+    rot.z.y = 0.0f;
+    rot.z.z = 1.0f;
     Mat3 basis = *(const Mat3*)m->axes;
     // MATCHING-AID: named byte walker over the ring points; the compiler walker ranks below rp.
     u8* q;
@@ -1007,9 +1007,9 @@ void BigRingMan::Make(BigRing* r, const FireCar* m, f32 radius) {
     if (n > 0) {
         q = (u8*)r;
         for (; i < n; q += 12, i++) {
-            *(f32*)(q + 4) = m->pos.x + basis.m[1][0] * radius;
-            *(f32*)(q + 8) = m->pos.y + basis.m[1][1] * radius;
-            *(f32*)(q + 12) = m->pos.z + basis.m[1][2] * radius;
+            *(f32*)(q + 4) = m->pos.x + basis.y.x * radius;
+            *(f32*)(q + 8) = m->pos.y + basis.y.y * radius;
+            *(f32*)(q + 12) = m->pos.z + basis.y.z * radius;
             MulMat(&basis, &basis, rp);
         }
     }

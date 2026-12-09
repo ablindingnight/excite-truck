@@ -23,34 +23,34 @@ inline f32 Dot(f32 a, f32 b, f32 c, f32 d, f32 e, f32 f) { return a * b + c * d 
 
 inline void Mat3Mul(Mat3* out, const Mat3* a, const Mat3* b) {
     if (out == a || out == b) {
-        f32 m00 = Dot(b->m[0][0], a->m[0][0], b->m[1][0], a->m[0][1], b->m[2][0], a->m[0][2]);
-        f32 m10 = Dot(b->m[0][0], a->m[1][0], b->m[1][0], a->m[1][1], b->m[2][0], a->m[1][2]);
-        f32 m20 = Dot(b->m[0][0], a->m[2][0], b->m[1][0], a->m[2][1], b->m[2][0], a->m[2][2]);
-        f32 m01 = Dot(b->m[0][1], a->m[0][0], b->m[1][1], a->m[0][1], b->m[2][1], a->m[0][2]);
-        f32 m11 = Dot(b->m[0][1], a->m[1][0], b->m[1][1], a->m[1][1], b->m[2][1], a->m[1][2]);
-        f32 m21 = Dot(b->m[0][1], a->m[2][0], b->m[1][1], a->m[2][1], b->m[2][1], a->m[2][2]);
-        f32 m02 = Dot(b->m[0][2], a->m[0][0], b->m[1][2], a->m[0][1], b->m[2][2], a->m[0][2]);
-        f32 m12 = Dot(b->m[0][2], a->m[1][0], b->m[1][2], a->m[1][1], b->m[2][2], a->m[1][2]);
-        f32 m22 = Dot(b->m[0][2], a->m[2][0], b->m[1][2], a->m[2][1], b->m[2][2], a->m[2][2]);
-        out->m[0][0] = m00;
-        out->m[1][0] = m10;
-        out->m[2][0] = m20;
-        out->m[0][1] = m01;
-        out->m[1][1] = m11;
-        out->m[2][1] = m21;
-        out->m[0][2] = m02;
-        out->m[1][2] = m12;
-        out->m[2][2] = m22;
+        f32 m00 = Dot(b->x.x, a->x.x, b->y.x, a->x.y, b->z.x, a->x.z);
+        f32 m10 = Dot(b->x.x, a->y.x, b->y.x, a->y.y, b->z.x, a->y.z);
+        f32 m20 = Dot(b->x.x, a->z.x, b->y.x, a->z.y, b->z.x, a->z.z);
+        f32 m01 = Dot(b->x.y, a->x.x, b->y.y, a->x.y, b->z.y, a->x.z);
+        f32 m11 = Dot(b->x.y, a->y.x, b->y.y, a->y.y, b->z.y, a->y.z);
+        f32 m21 = Dot(b->x.y, a->z.x, b->y.y, a->z.y, b->z.y, a->z.z);
+        f32 m02 = Dot(b->x.z, a->x.x, b->y.z, a->x.y, b->z.z, a->x.z);
+        f32 m12 = Dot(b->x.z, a->y.x, b->y.z, a->y.y, b->z.z, a->y.z);
+        f32 m22 = Dot(b->x.z, a->z.x, b->y.z, a->z.y, b->z.z, a->z.z);
+        out->x.x = m00;
+        out->y.x = m10;
+        out->z.x = m20;
+        out->x.y = m01;
+        out->y.y = m11;
+        out->z.y = m21;
+        out->x.z = m02;
+        out->y.z = m12;
+        out->z.z = m22;
     } else {
-        out->m[0][0] = Dot(b->m[0][0], a->m[0][0], b->m[1][0], a->m[0][1], b->m[2][0], a->m[0][2]);
-        out->m[1][0] = Dot(b->m[0][0], a->m[1][0], b->m[1][0], a->m[1][1], b->m[2][0], a->m[1][2]);
-        out->m[2][0] = Dot(b->m[0][0], a->m[2][0], b->m[1][0], a->m[2][1], b->m[2][0], a->m[2][2]);
-        out->m[0][1] = Dot(b->m[0][1], a->m[0][0], b->m[1][1], a->m[0][1], b->m[2][1], a->m[0][2]);
-        out->m[1][1] = Dot(b->m[0][1], a->m[1][0], b->m[1][1], a->m[1][1], b->m[2][1], a->m[1][2]);
-        out->m[2][1] = Dot(b->m[0][1], a->m[2][0], b->m[1][1], a->m[2][1], b->m[2][1], a->m[2][2]);
-        out->m[0][2] = Dot(b->m[0][2], a->m[0][0], b->m[1][2], a->m[0][1], b->m[2][2], a->m[0][2]);
-        out->m[1][2] = Dot(b->m[0][2], a->m[1][0], b->m[1][2], a->m[1][1], b->m[2][2], a->m[1][2]);
-        out->m[2][2] = Dot(b->m[0][2], a->m[2][0], b->m[1][2], a->m[2][1], b->m[2][2], a->m[2][2]);
+        out->x.x = Dot(b->x.x, a->x.x, b->y.x, a->x.y, b->z.x, a->x.z);
+        out->y.x = Dot(b->x.x, a->y.x, b->y.x, a->y.y, b->z.x, a->y.z);
+        out->z.x = Dot(b->x.x, a->z.x, b->y.x, a->z.y, b->z.x, a->z.z);
+        out->x.y = Dot(b->x.y, a->x.x, b->y.y, a->x.y, b->z.y, a->x.z);
+        out->y.y = Dot(b->x.y, a->y.x, b->y.y, a->y.y, b->z.y, a->y.z);
+        out->z.y = Dot(b->x.y, a->z.x, b->y.y, a->z.y, b->z.y, a->z.z);
+        out->x.z = Dot(b->x.z, a->x.x, b->y.z, a->x.y, b->z.z, a->x.z);
+        out->y.z = Dot(b->x.z, a->y.x, b->y.z, a->y.y, b->z.z, a->y.z);
+        out->z.z = Dot(b->x.z, a->z.x, b->y.z, a->z.y, b->z.z, a->z.z);
     }
 }
 #endif

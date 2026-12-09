@@ -18,4 +18,53 @@ struct ValVec3 : Vec {
     }
 };
 
+extern "C" {
+double cos(double x);
+double sin(double x);
+}
+
+// The 3x3 matrix: its x, y and z rows. The Set* helpers are betarace's (names unproven).
+struct Mat3 {
+    void SetRotX(float a) {
+        float c = cos(a);
+        float s = sin(a);
+        x.x = 1.0f;
+        x.y = 0.0f;
+        x.z = 0.0f;
+        y.x = 0.0f;
+        y.y = c;
+        y.z = s;
+        z.x = 0.0f;
+        z.y = -s;
+        z.z = c;
+    }
+    void SetScale(float s) {
+        x.x = s;
+        x.y = 0.0f;
+        x.z = 0.0f;
+        y.x = 0.0f;
+        y.y = s;
+        y.z = 0.0f;
+        z.x = 0.0f;
+        z.y = 0.0f;
+        z.z = s;
+    }
+    void SetRotY(float a) {
+        float c = cos(a);
+        float s = sin(a);
+        x.x = c;
+        x.y = 0.0f;
+        x.z = -s;
+        y.x = 0.0f;
+        y.y = 1.0f;
+        y.z = 0.0f;
+        z.x = s;
+        z.y = 0.0f;
+        z.z = c;
+    }
+    ValVec3 x;
+    ValVec3 y;
+    ValVec3 z;
+};
+
 #endif

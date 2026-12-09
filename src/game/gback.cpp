@@ -309,15 +309,15 @@ static inline void Orthonormalize(Mat3* m) {
     ValVec3 x;
     ValVec3 y;
     ValVec3 z;
-    x.Set(m->m[0][0], m->m[0][1], m->m[0][2]);
-    z.Set(m->m[2][0], m->m[2][1], m->m[2][2]);
+    x.Set(m->x.x, m->x.y, m->x.z);
+    z.Set(m->z.x, m->z.y, m->z.z);
     PSVECCrossProduct((const Vec*)&z, (const Vec*)&x, (Vec*)&y);
     PSVECNormalize((const Vec*)&x, (Vec*)&x);
     PSVECNormalize((const Vec*)&y, (Vec*)&y);
     PSVECCrossProduct((const Vec*)&x, (const Vec*)&y, (Vec*)&z);
-    *(ValVec3*)m->m[0] = x;
-    *(ValVec3*)m->m[1] = y;
-    *(ValVec3*)m->m[2] = z;
+    m->x = x;
+    m->y = y;
+    m->z = z;
 }
 
 void UpdateBackgroundMatrix(Background* bg, f32 dt) {

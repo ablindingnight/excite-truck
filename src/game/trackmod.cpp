@@ -171,15 +171,15 @@ class SkyTMH : public TrackMod {
 public:
     SkyTMH(void) {
         obj = 0;
-        mtx.r.m[0][0] = 1.0f;
-        mtx.r.m[0][1] = 0.0f;
-        mtx.r.m[0][2] = 0.0f;
-        mtx.r.m[1][0] = 0.0f;
-        mtx.r.m[1][1] = 1.0f;
-        mtx.r.m[1][2] = 0.0f;
-        mtx.r.m[2][0] = 0.0f;
-        mtx.r.m[2][1] = 0.0f;
-        mtx.r.m[2][2] = 1.0f;
+        mtx.r.x.x = 1.0f;
+        mtx.r.x.y = 0.0f;
+        mtx.r.x.z = 0.0f;
+        mtx.r.y.x = 0.0f;
+        mtx.r.y.y = 1.0f;
+        mtx.r.y.z = 0.0f;
+        mtx.r.z.x = 0.0f;
+        mtx.r.z.y = 0.0f;
+        mtx.r.z.z = 1.0f;
         mtx.t[0] = 0.0f;
         mtx.t[1] = 0.0f;
         mtx.t[2] = 0.0f;
@@ -1052,34 +1052,34 @@ inline RotList::~RotList(void) { delete[] rots; }
 
 static inline void Mat3MulD(Mat3* out, const Mat3* l, const Mat3* r) {
     if (out == l || out == r) {
-        f32 m00 = Dot(r->m[0][0], l->m[0][0], r->m[1][0], l->m[0][1], r->m[2][0], l->m[0][2]);
-        f32 m10 = Dot(r->m[0][0], l->m[1][0], r->m[1][0], l->m[1][1], r->m[2][0], l->m[1][2]);
-        f32 m20 = Dot(r->m[0][0], l->m[2][0], r->m[1][0], l->m[2][1], r->m[2][0], l->m[2][2]);
-        f32 m01 = Dot(r->m[0][1], l->m[0][0], r->m[1][1], l->m[0][1], r->m[2][1], l->m[0][2]);
-        f32 m11 = Dot(r->m[0][1], l->m[1][0], r->m[1][1], l->m[1][1], r->m[2][1], l->m[1][2]);
-        f32 m21 = Dot(r->m[0][1], l->m[2][0], r->m[1][1], l->m[2][1], r->m[2][1], l->m[2][2]);
-        f32 m02 = Dot(r->m[0][2], l->m[0][0], r->m[1][2], l->m[0][1], r->m[2][2], l->m[0][2]);
-        f32 m12 = Dot(r->m[0][2], l->m[1][0], r->m[1][2], l->m[1][1], r->m[2][2], l->m[1][2]);
-        f32 m22 = Dot(r->m[0][2], l->m[2][0], r->m[1][2], l->m[2][1], r->m[2][2], l->m[2][2]);
-        out->m[0][0] = m00;
-        out->m[1][0] = m10;
-        out->m[2][0] = m20;
-        out->m[0][1] = m01;
-        out->m[1][1] = m11;
-        out->m[2][1] = m21;
-        out->m[0][2] = m02;
-        out->m[1][2] = m12;
-        out->m[2][2] = m22;
+        f32 m00 = Dot(r->x.x, l->x.x, r->y.x, l->x.y, r->z.x, l->x.z);
+        f32 m10 = Dot(r->x.x, l->y.x, r->y.x, l->y.y, r->z.x, l->y.z);
+        f32 m20 = Dot(r->x.x, l->z.x, r->y.x, l->z.y, r->z.x, l->z.z);
+        f32 m01 = Dot(r->x.y, l->x.x, r->y.y, l->x.y, r->z.y, l->x.z);
+        f32 m11 = Dot(r->x.y, l->y.x, r->y.y, l->y.y, r->z.y, l->y.z);
+        f32 m21 = Dot(r->x.y, l->z.x, r->y.y, l->z.y, r->z.y, l->z.z);
+        f32 m02 = Dot(r->x.z, l->x.x, r->y.z, l->x.y, r->z.z, l->x.z);
+        f32 m12 = Dot(r->x.z, l->y.x, r->y.z, l->y.y, r->z.z, l->y.z);
+        f32 m22 = Dot(r->x.z, l->z.x, r->y.z, l->z.y, r->z.z, l->z.z);
+        out->x.x = m00;
+        out->y.x = m10;
+        out->z.x = m20;
+        out->x.y = m01;
+        out->y.y = m11;
+        out->z.y = m21;
+        out->x.z = m02;
+        out->y.z = m12;
+        out->z.z = m22;
     } else {
-        out->m[0][0] = Dot(r->m[0][0], l->m[0][0], r->m[1][0], l->m[0][1], r->m[2][0], l->m[0][2]);
-        out->m[1][0] = Dot(r->m[0][0], l->m[1][0], r->m[1][0], l->m[1][1], r->m[2][0], l->m[1][2]);
-        out->m[2][0] = Dot(r->m[0][0], l->m[2][0], r->m[1][0], l->m[2][1], r->m[2][0], l->m[2][2]);
-        out->m[0][1] = Dot(r->m[0][1], l->m[0][0], r->m[1][1], l->m[0][1], r->m[2][1], l->m[0][2]);
-        out->m[1][1] = Dot(r->m[0][1], l->m[1][0], r->m[1][1], l->m[1][1], r->m[2][1], l->m[1][2]);
-        out->m[2][1] = Dot(r->m[0][1], l->m[2][0], r->m[1][1], l->m[2][1], r->m[2][1], l->m[2][2]);
-        out->m[0][2] = Dot(r->m[0][2], l->m[0][0], r->m[1][2], l->m[0][1], r->m[2][2], l->m[0][2]);
-        out->m[1][2] = Dot(r->m[0][2], l->m[1][0], r->m[1][2], l->m[1][1], r->m[2][2], l->m[1][2]);
-        out->m[2][2] = Dot(r->m[0][2], l->m[2][0], r->m[1][2], l->m[2][1], r->m[2][2], l->m[2][2]);
+        out->x.x = Dot(r->x.x, l->x.x, r->y.x, l->x.y, r->z.x, l->x.z);
+        out->y.x = Dot(r->x.x, l->y.x, r->y.x, l->y.y, r->z.x, l->y.z);
+        out->z.x = Dot(r->x.x, l->z.x, r->y.x, l->z.y, r->z.x, l->z.z);
+        out->x.y = Dot(r->x.y, l->x.x, r->y.y, l->x.y, r->z.y, l->x.z);
+        out->y.y = Dot(r->x.y, l->y.x, r->y.y, l->y.y, r->z.y, l->y.z);
+        out->z.y = Dot(r->x.y, l->z.x, r->y.y, l->z.y, r->z.y, l->z.z);
+        out->x.z = Dot(r->x.z, l->x.x, r->y.z, l->x.y, r->z.z, l->x.z);
+        out->y.z = Dot(r->x.z, l->y.x, r->y.z, l->y.y, r->z.z, l->y.z);
+        out->z.z = Dot(r->x.z, l->z.x, r->y.z, l->z.y, r->z.z, l->z.z);
     }
 }
 
@@ -1092,15 +1092,15 @@ inline void RotList::Update(void* ctx) {
         f32 a = r->speed * GetWorldTime();
         c = cos(a);
         s = sin(a);
-        m.r.m[0][0] = c;
-        m.r.m[0][1] = 0.0f;
-        m.r.m[0][2] = -s;
-        m.r.m[1][0] = 0.0f;
-        m.r.m[1][1] = 1.0f;
-        m.r.m[1][2] = 0.0f;
-        m.r.m[2][0] = s;
-        m.r.m[2][1] = 0.0f;
-        m.r.m[2][2] = c;
+        m.r.x.x = c;
+        m.r.x.y = 0.0f;
+        m.r.x.z = -s;
+        m.r.y.x = 0.0f;
+        m.r.y.y = 1.0f;
+        m.r.y.z = 0.0f;
+        m.r.z.x = s;
+        m.r.z.y = 0.0f;
+        m.r.z.z = c;
         Mat3MulD(&m.r, &m.r, r->rot);
         f32* pos = m.t;
         pos[0] = r->pos.values[0];

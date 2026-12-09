@@ -22,7 +22,7 @@ typedef Vec3 RotationVec;typedef Mat3 RotationMatrix;
 void* GetBlinkerArt(long i);  // uiapi.cpp
 // Saves the viewport and sets a new one; the destructor restores it (mrender.cpp).
 #include "game/viewport.h"
-static inline void SetMat3Row(Mat3* m,int row,float x,float y,float z){m->m[row][0]=x;m->m[row][1]=y;m->m[row][2]=z;}
+static inline void SetMat3Row(Mat3* m,int row,float x,float y,float z){(&m->x)[row].Set(x,y,z);}
 static inline void SetUIVec3(UIVec3* v,float x,float y,float z){v->v[0]=x;v->v[1]=y;v->v[2]=z;}
 
 struct RotatingChoiceDescriptorNew;
@@ -321,7 +321,7 @@ typedef UIXform ChoicePoseNew;
 struct RotatingChoiceDescriptorNew {u32 first;int flags,x,y,width,height,kind;float scale;char name[0x64];u32 option84,gap88,gap8c,option90,option94,gap98,gap9c,gapa0;float rx,ry,rz;};
 extern "C" {extern const float lbl_805634F0,lbl_805634F4,lbl_805634F8;}
 static inline float ChoiceDotContractNew(float x,float y,float z,float a,float b,float c){return z*c+(x*a+y*b);}
-static inline void ChoiceTransformVectorNew(const RotationMatrix* matrix,const Vec* input,RotationVec* out){const float (*m)[3]=matrix->m;if(out==input){float first,second,third;first=ChoiceDotContractNew(input->x,input->y,input->z,m[0][0],m[1][0],m[2][0]);second=ChoiceDotContractNew(input->x,input->y,input->z,m[0][1],m[1][1],m[2][1]);third=ChoiceDotContractNew(input->x,input->y,input->z,m[0][2],m[1][2],m[2][2]);out->x=first;out->y=second;out->z=third;}else{out->x=ChoiceDotContractNew(input->x,input->y,input->z,m[0][0],m[1][0],m[2][0]);out->y=ChoiceDotContractNew(input->x,input->y,input->z,m[0][1],m[1][1],m[2][1]);out->z=ChoiceDotContractNew(input->x,input->y,input->z,m[0][2],m[1][2],m[2][2]);}}
+static inline void ChoiceTransformVectorNew(const RotationMatrix* matrix,const Vec* input,RotationVec* out){const float (*m)[3]=(const float (*)[3])matrix;if(out==input){float first,second,third;first=ChoiceDotContractNew(input->x,input->y,input->z,m[0][0],m[1][0],m[2][0]);second=ChoiceDotContractNew(input->x,input->y,input->z,m[0][1],m[1][1],m[2][1]);third=ChoiceDotContractNew(input->x,input->y,input->z,m[0][2],m[1][2],m[2][2]);out->x=first;out->y=second;out->z=third;}else{out->x=ChoiceDotContractNew(input->x,input->y,input->z,m[0][0],m[1][0],m[2][0]);out->y=ChoiceDotContractNew(input->x,input->y,input->z,m[0][1],m[1][1],m[2][1]);out->z=ChoiceDotContractNew(input->x,input->y,input->z,m[0][2],m[1][2],m[2][2]);}}
 
 extern "C" {
 static inline void ChoiceApplyOffsetNew(ChoicePoseNew* pose,const Vec* input){RotationVec translated;ChoiceTransformVectorNew(&pose->basis,input,&translated);pose->translation.v[0]+=translated.x;pose->translation.v[1]+=translated.y;pose->translation.v[2]+=translated.z;}
@@ -415,7 +415,7 @@ static inline float ModelFitCenterLerpNew(const float& minimum,const float& maxi
 }
 static inline float ModelDot3(float ax,float bx,float ay,float by,float az,float bz){return ax*bx+ay*by+az*bz;}
 static inline void ModelFitTransformNew(RotationVec* out,const ModelFitMatrixNew* mm,const RotationVec* v){
- const float (*mrow)[3]=mm->basis.m;
+ const float (*mrow)[3]=(const float (*)[3])&mm->basis;
  if(out==v){
   float x=ModelDot3(v->x,mrow[0][0],v->y,mrow[1][0],v->z,mrow[2][0]);
   float y=ModelDot3(v->x,mrow[0][1],v->y,mrow[1][1],v->z,mrow[2][1]);
@@ -1212,7 +1212,7 @@ CustomText::CustomText(int x, int y, const char* label, int* value, int width) :
 CustomText::CustomText(RotatingChoiceDescriptorNew* desc,const char* label,int* value) : StaticText(desc->x,desc->y,label,8,value,desc->width) {mode=(u32)desc->flags>>31;
 UIStyleInputFields spec={};spec.fontName=desc->name;spec.height=desc->scale;spec.field08=desc->flags;spec.words0C[0]=desc->option90;spec.words0C[1]=desc->option90;spec.words0C[4]=desc->option84;spec.words0C[7]=desc->option94;spec.words0C[8]=desc->option94;spec.field38=desc->option84;
 int resource=AllocUIStyle(&spec);this->resource=resource;textStyle=resource;UpdateWidgetBounds(this);
-ChoicePoseNew pose;pose.basis.m[0][0]=(1.0f);pose.basis.m[0][1]=(0.0f);pose.basis.m[0][2]=(0.0f);pose.basis.m[1][0]=(0.0f);pose.basis.m[1][1]=(1.0f);pose.basis.m[1][2]=(0.0f);pose.basis.m[2][0]=(0.0f);pose.basis.m[2][1]=(0.0f);pose.basis.m[2][2]=(1.0f);pose.translation.v[0]=(0.0f);pose.translation.v[1]=(0.0f);pose.translation.v[2]=(0.0f);
+ChoicePoseNew pose;pose.basis.x.x=(1.0f);pose.basis.x.y=(0.0f);pose.basis.x.z=(0.0f);pose.basis.y.x=(0.0f);pose.basis.y.y=(1.0f);pose.basis.y.z=(0.0f);pose.basis.z.x=(0.0f);pose.basis.z.y=(0.0f);pose.basis.z.z=(1.0f);pose.translation.v[0]=(0.0f);pose.translation.v[1]=(0.0f);pose.translation.v[2]=(0.0f);
 Vec input={(float)desc->x-(320.0f),(240.0f)-(float)desc->y,0.0f};ChoiceApplyOffsetNew(&pose,&input);
 float x,y,z;memcpy(&x,&desc->rx,4);memcpy(&y,&desc->ry,4);memcpy(&z,&desc->rz,4);
 if((0.0f)==x&&(0.0f)==y&&(0.0f)==z)this->pose=0;else{Vec rotation={(0.017453292f)*x,(0.017453292f)*y,(0.017453292f)*z};RotationMatrix matrix;Mat3FromEuler(&matrix,*(const RotationVec*)&rotation);Mat3Mul(&pose.basis,&matrix,&pose.basis);input.x=-input.x;input.y=-input.y;ChoiceApplyOffsetNew(&pose,&input);this->pose=CreateUIContext(&pose,(1.0f));}}
@@ -2173,8 +2173,7 @@ void CircleList::Slot28(void) {
             text = list->Get(i2, 0);
             for (j = 0; j < (int)strlen(text); j++) {
                 sprintf(one, "%c", (int)(signed char)text[j]);
-                dst->xf.basis = src->xf.basis;
-                dst->xf.translation = src->xf.translation;
+                dst->xf = src->xf;
                 Vec input = {x, y, 0.0f};
                 ChoiceApplyOffsetNew(&dst->xf, &input);
                 float angleProduct = scale * pos; Vec rotation = {0.0f, 0.0f, angleProduct + base};
@@ -2581,15 +2580,15 @@ void ColorBackground::Slot28(void) {
             }
         }
         resetPose = image->pose;
-        resetPose->xf.basis.m[0][0] = (1.0f);
-        resetPose->xf.basis.m[0][1] = (0.0f);
-        resetPose->xf.basis.m[0][2] = (0.0f);
-        resetPose->xf.basis.m[1][0] = (0.0f);
-        resetPose->xf.basis.m[1][1] = (1.0f);
-        resetPose->xf.basis.m[1][2] = (0.0f);
-        resetPose->xf.basis.m[2][0] = (0.0f);
-        resetPose->xf.basis.m[2][1] = (0.0f);
-        resetPose->xf.basis.m[2][2] = (1.0f);
+        resetPose->xf.basis.x.x = (1.0f);
+        resetPose->xf.basis.x.y = (0.0f);
+        resetPose->xf.basis.x.z = (0.0f);
+        resetPose->xf.basis.y.x = (0.0f);
+        resetPose->xf.basis.y.y = (1.0f);
+        resetPose->xf.basis.y.z = (0.0f);
+        resetPose->xf.basis.z.x = (0.0f);
+        resetPose->xf.basis.z.y = (0.0f);
+        resetPose->xf.basis.z.z = (1.0f);
         resetPose->xf.translation.v[0] = (0.0f);
         resetPose->xf.translation.v[1] = (0.0f);
         resetPose->xf.translation.v[2] = (0.0f);

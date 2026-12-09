@@ -38,15 +38,9 @@ static inline ValPoint CopyValPoint(ValPoint point) {
     return point;
 }
 
-struct Mat3;  // game/math_types.h
-
 // A rotation: its x, y and z rows (names unproven). Retail copies one a row at a time, which MWCC does for three members
 // but not for an array.
-struct MatRows {
-    ValVec3 x;
-    ValVec3 y;
-    ValVec3 z;
-};
+typedef Mat3 MatRows;
 
 // The game's 0x30 pose: three rotation rows, then the origin. Mat() is the rotation as math_types.h's Mat3 (same
 // 0x24 bytes) for the matrix helpers (Mat3Mul, Mat3FromEuler): retail hands one pointer to both (interlude

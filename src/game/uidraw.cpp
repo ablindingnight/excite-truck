@@ -76,15 +76,15 @@ void InitializeUIDrawingContext(void) {
     ResetRandomGenerator(2);
     UIContextBegin();
     UIXform xf;
-    xf.basis.m[0][0] = 1.0f;
-    xf.basis.m[0][1] = 0.0f;
-    xf.basis.m[0][2] = 0.0f;
-    xf.basis.m[1][0] = 0.0f;
-    xf.basis.m[1][1] = 1.0f;
-    xf.basis.m[1][2] = 0.0f;
-    xf.basis.m[2][0] = 0.0f;
-    xf.basis.m[2][1] = 0.0f;
-    xf.basis.m[2][2] = 1.0f;
+    xf.basis.x.x = 1.0f;
+    xf.basis.x.y = 0.0f;
+    xf.basis.x.z = 0.0f;
+    xf.basis.y.x = 0.0f;
+    xf.basis.y.y = 1.0f;
+    xf.basis.y.z = 0.0f;
+    xf.basis.z.x = 0.0f;
+    xf.basis.z.y = 0.0f;
+    xf.basis.z.z = 1.0f;
     xf.translation.v[0] = 0.0f;
     xf.translation.v[1] = 0.0f;
     xf.translation.v[2] = 0.0f;
@@ -313,15 +313,15 @@ void FinishUIFrame(void) {
 f32 UIDrawStrippedPeriod(void) { return 2.0f; }
 
 void ResetTransformMatrix(UIXform* m) {
-    m->basis.m[0][0] = 1.0f;
-    m->basis.m[1][0] = 0.0f;
-    m->basis.m[0][2] = 0.0f;
-    m->basis.m[0][1] = 0.0f;
-    m->basis.m[1][1] = 1.0f;
-    m->basis.m[2][1] = 0.0f;
-    m->basis.m[2][0] = 0.0f;
-    m->basis.m[1][2] = 0.0f;
-    m->basis.m[2][2] = 1.0f;
+    m->basis.x.x = 1.0f;
+    m->basis.y.x = 0.0f;
+    m->basis.x.z = 0.0f;
+    m->basis.x.y = 0.0f;
+    m->basis.y.y = 1.0f;
+    m->basis.z.y = 0.0f;
+    m->basis.z.x = 0.0f;
+    m->basis.y.z = 0.0f;
+    m->basis.z.z = 1.0f;
     m->translation.v[0] = 0.0f;
     m->translation.v[1] = 0.0f;
     m->translation.v[2] = -365.0f;
