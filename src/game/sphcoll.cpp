@@ -1957,7 +1957,7 @@ void SwapQuadtreeNodeBytes(u8* tree, int i) {
 }
 
 void CollShape::vf1C(void) {
-    u8* o = ((u8*&)this->owner);
+    u8* o = (u8*)this->owner;
     if (o) {
         VE(o)->v48();
     }
@@ -1980,18 +1980,15 @@ void CollShape::OnImpulse(const RVec3* v, const RVec3* at, int kind, void* c, vo
 }
 
 void CollShape::SetData(u8* q) {
-    u8* p = (u8*)this;
     this->data = q;
-    ((CollShape*)p)->SetFrame((RMtx*)(q + 4));
+    this->SetFrame((RMtx*)(q + 4));
 }
 
 void CollShape::SetFrame(RMtx* p_v) {
-    u8* p = (u8*)this;
     this->frame = p_v; }
 
 // Collision volume base constructor from file data (byte-swapped when `swap`).
 CollShape::CollShape(u32 a, u32 swap) {
-    u8* p = (u8*)this;
     if (swap) {
         SwapWord(&this->type);
         SwapWord(&this->stiff);
@@ -1999,9 +1996,9 @@ CollShape::CollShape(u32 a, u32 swap) {
         SwapWord(&this->surface);
         SwapWord(&this->x1C);
     }
-    ((CollShape*)p)->data = (u8*)a;
-    ((CollShape*)p)->owner = 0;
-    ((CollShape*)p)->frame = (RMtx*)(a + 4);
+    this->data = (u8*)a;
+    this->owner = 0;
+    this->frame = (RMtx*)(a + 4);
 }
 
 // Sphere volume constructor from file data (byte-swapped when `swap`).
@@ -2055,33 +2052,32 @@ void GamePanic(const char* fmt, ...);
 
 // Collides sphere `p` against volume `o` by its type tag.
 void SphereShape::Collide(u8* o) {
-    u8* p = (u8*)this;
     switch (((CollShape*)o)->type) {
     case 'RAGD':
         break;
     case 'FLSR':
-        CollideSphereFlatSphere((SphereShape*)p, (FlatSphereShape*)o);
+        CollideSphereFlatSphere(this, (FlatSphereShape*)o);
         break;
     case 'SPHR':
-        CollideSphereSphere((SphereShape*)p, (SphereShape*)o, 0, 0);
+        CollideSphereSphere(this, (SphereShape*)o, 0, 0);
         break;
     case 'TUBE':
-        fn_8019CE3C(p, (u32)o);
+        fn_8019CE3C((u8*)this, (u32)o);
         break;
     case 'BOX ':
-        CollideSphereWithBox((SphereShape*)p, (BoxShape*)o, 0, 0);
+        CollideSphereWithBox(this, (BoxShape*)o, 0, 0);
         break;
     case 'GRUP':
-        ((CollShape*)o)->Collide(p);
+        ((CollShape*)o)->Collide((u8*)this);
         break;
     case 'RING':
-        CollideSphereRing((SphereShape*)p, (RingVol*)o);
+        CollideSphereRing(this, (RingVol*)o);
         break;
     case 'POLY':
-        ((CollShape*)o)->Collide(p);
+        ((CollShape*)o)->Collide((u8*)this);
         break;
     case 'PMSH':
-        ((CollShape*)o)->Collide(p);
+        ((CollShape*)o)->Collide((u8*)this);
         break;
     default:
         GamePanic("Unsupported collision type: Sphere-%x", ((CollShape*)o)->type);
@@ -2120,28 +2116,27 @@ void DebugPrint(const char* fmt, ...);
 
 // Collides flat sphere `p` against volume `o` by its type tag.
 void FlatSphereShape::Collide(u8* o) {
-    u8* p = (u8*)this;
     switch (((CollShape*)o)->type) {
     case 'RAGD':
         break;
     case 'FLSR':
-        CollideFlatSpheres((FlatSphereShape*)p, (FlatSphereShape*)o);
+        CollideFlatSpheres(this, (FlatSphereShape*)o);
         break;
     case 'SPHR':
-        CollideSphereFlatSphere((SphereShape*)o, (FlatSphereShape*)p);
+        CollideSphereFlatSphere((SphereShape*)o, this);
         break;
     case 'TUBE':
-        CollideTubeFlatSphere((TubeShape*)o, (FlatSphereShape*)p);
+        CollideTubeFlatSphere((TubeShape*)o, this);
         break;
     case 'BOX ':
-        CollideFlatSphereBox((FlatSphereShape*)p, (BoxShape*)o, 0, 0);
+        CollideFlatSphereBox(this, (BoxShape*)o, 0, 0);
         break;
     case 'GRUP':
     case 'POLY':
-        ((CollShape*)o)->Collide(p);
+        ((CollShape*)o)->Collide((u8*)this);
         break;
     case 'RING':
-        CollideFlatSphereRing((FlatSphereShape*)p, (RingVol*)o);
+        CollideFlatSphereRing(this, (RingVol*)o);
         break;
     default: {
         char tag[5] = "fooo";
@@ -2194,7 +2189,7 @@ void AttachedSphereShape::OnImpulse(const RVec3* v, const RVec3* at, int kind, v
 }
 
 void AttachedSphereShape::CollideGround(void) {
-    u8* p = (u8*)this; ((SphereShape*)p)->SphereShape::CollideGround(); }
+    SphereShape::CollideGround(); }
 
 // Box volume (half sizes hx, hy, hz): a sphere bounding the largest half size, then the box fields.
 static inline f32 BoxBound(f32 hx, f32 hy, f32 hz) {  /* Helper name unproven */
@@ -2236,8 +2231,7 @@ BoxSphereShape::BoxSphereShape(const RMtx* m, const RVec3* c, CollVolume* o, f32
 }
 
 void BoxSphereShape::Reset(void) {
-    u8* p = (u8*)this;
-    ((SphereShape*)p)->SphereShape::Reset();
+    SphereShape::Reset();
     for (int i = 0; i < 24; i++) {
         slip[i] = 0.0f;
     }
@@ -2403,11 +2397,10 @@ void BoxSphereShape::CollideGround(void) {
 }
 
 void OffsetSphereShape::vf1C(void) {
-    u8* p = (u8*)this; ((CollShape*)p)->CollShape::vf1C(); }
+    CollShape::vf1C(); }
 
 void OffsetSphereShape::Reset(void) {
-    u8* p = (u8*)this;
-    ((SphereShape*)p)->SphereShape::Reset();
+    SphereShape::Reset();
     this->center.x = this->localOffset.x;
     this->center.y = this->localOffset.y;
     this->center.z = this->localOffset.z;
@@ -2420,8 +2413,8 @@ SphereGroup::SphereGroup(const RMtx* a, CollVolume* b) : CollShape(a, b, 'GRUP',
     this->f16C = 0.0f;
     this->f168 = 0.0f;
     this->f164 = 0.0f;
-    ((u32&)this->count) = 0;
-    ((u32&)this->child) = 0;
+    this->count = 0;
+    this->child = 0;
     this->f180 = -1;
 }
 
@@ -2451,7 +2444,7 @@ void SphereGroup::GetBounds(RVec3* lo, RVec3* hi) const {
     RVec3 c;
     RVec3 e;
     f32 r = this->f178;
-    u8* o = ((u8*&)this->frame);
+    u8* o = (u8*)this->frame;
     e.x = r;
     e.y = r;
     e.z = r;
@@ -2525,7 +2518,7 @@ static inline f32 GroupBodyMass(const u8* body) { return ((const RigidBody*)body
 static inline void HitGroup(SphereGroup* p, SphereGroup* q) {
     u8* pb;
     u8* qb = (u8*)q->owner;
-    if (qb && (pb = ((u8*&)p->owner)) != 0 && GroupBodyMass(pb) < GroupBodyMass(qb)) {
+    if (qb && (pb = (u8*)p->owner) != 0 && GroupBodyMass(pb) < GroupBodyMass(qb)) {
         ((CollShape*)q)->Collide((u8*)p);
         return;
     }
@@ -2540,14 +2533,13 @@ static inline void HitGroup(SphereGroup* p, SphereGroup* q) {
 }
 
 void SphereGroup::Collide(u8* q) {
-    u8* p = (u8*)this;
     RVec3* h;
     s32 type = ((CollShape*)q)->type;
     if (type == 'GRUP') {
-        HitGroup((SphereGroup*)p, (SphereGroup*)q);
+        HitGroup(this, (SphereGroup*)q);
     } else if (type == 'BOX ') {
         RVec3 d;
-        FromBoxCentre(&d, (SphereGroup*)p, (BoxShape*)q);
+        FromBoxCentre(&d, this, (BoxShape*)q);
         f32 xDistance = __fabs(PSVECDotProduct(&d, &((BoxShape*)q)->frame->rot.x));
         f32 xExtent = ((BoxShape*)q)->half.x;
         f32 xLimit = this->f178 + xExtent;
@@ -2560,7 +2552,7 @@ void SphereGroup::Collide(u8* q) {
         if (zDistance < zLimit) {
             u8* pb;
             RMtx* f = ((BoxShape*)q)->frame;
-            pb = ((u8*&)this->owner);
+            pb = (u8*)this->owner;
             RVec3 l;
             l.x = ((RigidBody*)pb)->mtx.pos.x - f->pos.x;
             l.y = ((RigidBody*)pb)->mtx.pos.y - f->pos.y;
@@ -2571,12 +2563,12 @@ void SphereGroup::Collide(u8* q) {
             l.x = x;
             l.y = y;
             l.z = z;
-            UpdateSphereGroup((SphereGroup*)p);
+            UpdateSphereGroup(this);
             for (int i = 0; i < this->count; i++) {
-                CollideSphereWithBox((SphereShape*)((SphereGroup*)p)->vols[i], (BoxShape*)q, 0, &l);
+                CollideSphereWithBox((SphereShape*)this->vols[i], (BoxShape*)q, 0, &l);
             }
             u8* car;
-            if (((BoxShape*)q)->surface < 8 && IsCarObj(car = ((u8*&)this->owner))) {
+            if (((BoxShape*)q)->surface < 8 && IsCarObj(car = (u8*)this->owner)) {
                 int id = ((CarBody*)car)->index;
                 for (int w = 0; w < 4; w++) {
                     PVec3A wp;
@@ -2621,7 +2613,7 @@ void SphereGroup::Collide(u8* q) {
         }
     } else if (type == 'SPHR' || type == 'FLSR') {
         PVec3A c = *(PVec3A*)&((OrientedBoxShape*)this->child)->centre;
-        u8* pb = ((u8*&)this->owner);
+        u8* pb = (u8*)this->owner;
         if (pb) {
             c.v[0] = c.v[0] + ((CollVolume*)pb)->offset.x;
             c.v[1] = c.v[1] + ((CollVolume*)pb)->offset.y;
@@ -2635,20 +2627,20 @@ void SphereGroup::Collide(u8* q) {
     } else if (type == 'TUBE') {
         CollideTubeBox((TubeShape*)q, (BoxShape*)this->child);
     } else if (type == 'RING') {
-        UpdateSphereGroup((SphereGroup*)p);
+        UpdateSphereGroup(this);
         for (int i = 0; i < this->count; i++) {
-            CollideSphereRing((SphereShape*)((SphereGroup*)p)->vols[i], (RingVol*)q);
+            CollideSphereRing((SphereShape*)this->vols[i], (RingVol*)q);
         }
     } else if (type == 'RAGD') {
-        ((CollShape*)q)->Collide(p);
+        ((CollShape*)q)->Collide((u8*)this);
     } else if (type == 'POLY') {
         int id;
         u8* car;
-        UpdateSphereGroup((SphereGroup*)p);
+        UpdateSphereGroup(this);
         for (int i = 0; i < this->count; i++) {
-            ((CollShape*)q)->Collide((u8*)((SphereGroup*)p)->vols[i]);
+            ((CollShape*)q)->Collide((u8*)this->vols[i]);
         }
-        car = ((u8*&)this->owner);
+        car = (u8*)this->owner;
         if (IsCarObj(car)) {
             id = ((CarBody*)car)->index;
             for (int w = 0; w < 4; w++) {
@@ -2666,11 +2658,11 @@ void SphereGroup::Collide(u8* q) {
         }
     } else if (type == 'PMSH') {
         u8* car;
-        UpdateSphereGroup((SphereGroup*)p);
+        UpdateSphereGroup(this);
         for (int i = 0; i < this->count; i++) {
-            ((CollShape*)q)->Collide((u8*)((SphereGroup*)p)->vols[i]);
+            ((CollShape*)q)->Collide((u8*)this->vols[i]);
         }
-        car = ((u8*&)this->owner);
+        car = (u8*)this->owner;
         if (IsCarObj(car)) {
             int id = ((CarBody*)car)->index;
             for (int w = 0; w < 4; w++) {
@@ -2717,7 +2709,7 @@ void SphereGroup::CollideGround(void) {
         this->vols[i]->CollideGround();
     }
     if (gTrackCollisionMesh) {
-        car = ((u8*&)this->owner);
+        car = (u8*)this->owner;
         if (IsCarObj(car)) {
             int id = ((CarBody*)car)->index;
             for (int w = 0; w < 4; w++) {
@@ -2911,26 +2903,25 @@ void DebugPrint(const char* fmt, ...);
 
 // Collides `p` against volume `o` by its type tag.
 void TubeShape::Collide(u8* o) {
-    u8* p = (u8*)this;
     switch (((CollShape*)o)->type) {
     case 'RAGD':
     case 'POLY':
     case 'RING':
         break;
     case 'FLSR':
-        CollideTubeFlatSphere((TubeShape*)p, (FlatSphereShape*)o);
+        CollideTubeFlatSphere(this, (FlatSphereShape*)o);
         break;
     case 'SPHR':
-        fn_8019CE3C(o, (u32)p);
+        fn_8019CE3C(o, (u32)this);
         break;
     case 'BOX ':
-        CollideTubeBox((TubeShape*)p, (BoxShape*)o);
+        CollideTubeBox(this, (BoxShape*)o);
         break;
     case 'TUBE':
-        CollideCapsuleCapsule((TubeShape*)p, (TubeShape*)o);
+        CollideCapsuleCapsule(this, (TubeShape*)o);
         break;
     case 'GRUP':
-        CollideTubeBox((TubeShape*)p, (BoxShape*)((SphereGroup*)o)->child);
+        CollideTubeBox(this, (BoxShape*)((SphereGroup*)o)->child);
         break;
     default:
         DebugPrint("Unsupported collision type: Tube-%x", ((CollShape*)o)->type);
@@ -2958,11 +2949,11 @@ void TubeShape::DrawDebug(void) {
     if (this->surface < 1000) {
         f32 x = this->rad;
         f32 z = this->half;
-        ScaleAndDrawDebugFrame(((u8*&)this->frame), x, x, z, 0x40FFFF00);
+        ScaleAndDrawDebugFrame((u8*)this->frame, x, x, z, 0x40FFFF00);
     } else {
         f32 x = this->rad;
         f32 z = this->half;
-        ScaleAndDrawDebugFrame(((u8*&)this->frame), x, x, z, 0x4000FF80);
+        ScaleAndDrawDebugFrame((u8*)this->frame, x, x, z, 0x4000FF80);
     }
 }
 
@@ -2977,29 +2968,27 @@ BoxShape::BoxShape(u32 a, u32 swap) : CollShape(a, swap) {
 }
 
 void BoxShape::Collide(u8* obj) {
-    u8* a = (u8*)this;
     switch (((CollShape*)obj)->type) {
     case 'FLSR':
-        CollideFlatSphereBox((FlatSphereShape*)obj, (BoxShape*)a, 0, 0);
+        CollideFlatSphereBox((FlatSphereShape*)obj, this, 0, 0);
         break;
     case 'SPHR':
-        CollideSphereWithBox((SphereShape*)obj, (BoxShape*)a, 0, 0);
+        CollideSphereWithBox((SphereShape*)obj, this, 0, 0);
         break;
     case 'TUBE':
-        CollideTubeBox((TubeShape*)obj, (BoxShape*)a);
+        CollideTubeBox((TubeShape*)obj, this);
         break;
     case 'GRUP':
-        ((CollShape*)obj)->Collide(a);
+        ((CollShape*)obj)->Collide((u8*)this);
         break;
     }
 }
 
 int BoxShape::IntersectRay(const RVec3* a, const RVec3* b, f32* c, RVec3* out) {
-    u8* p = (u8*)this;
     f32 z = this->half.z;
     f32 y = this->half.y;
     f32 x = this->half.x;
-    if (IntersectRayBox((RVec3*)a, (RVec3*)b, (f32*)c, (RMtx*)((BoxShape*)p)->vf50(), x, y, z)) {
+    if (IntersectRayBox((RVec3*)a, (RVec3*)b, (f32*)c, (RMtx*)this->vf50(), x, y, z)) {
         out->x = 0.0f;
         out->y = 1.0f;
         out->z = 0.0f;
@@ -3053,8 +3042,7 @@ void BoxShape::GetBounds(RVec3* lo, RVec3* hi) const {
 }
 
 void BoxShape::DrawDebug(void) {
-    u8* p = (u8*)this;
-    PlainValMatrix* src = (PlainValMatrix*)((BoxShape*)p)->vf50();
+    PlainValMatrix* src = (PlainValMatrix*)this->vf50();
     PlainValMatrix x;
     x = *src;
     const RVec3* c = (const RVec3*)&this->half;
@@ -3082,9 +3070,8 @@ void OrientedBoxShape::UpdatePosition(void) {
 }
 
 RagdollShape::RagdollShape(const RMtx* frame, void* strip, CollVolume* owner, f32 r) : CollShape(frame, owner, 'RAGD', 1.0f, 1.0f) {
-    u8* p = (u8*)this;
     ((void*&)this->f30) = strip;
-    SetRagdollShapeParams((RagdollShape*)p, r, 0, -1);
+    SetRagdollShapeParams(this, r, 0, -1);
 }
 
 void SetRagdollShapeParams(RagdollShape* p, f32 r, u32 a, u32 b) {
@@ -3154,7 +3141,7 @@ void RagdollShape::Collide(u8* o) {
             spin.y = 0.0f;
             spin.z = 0.0f;
             PlainValMatrix x;
-            u8* body = ((u8*&)((CollShape*)o)->owner);
+            u8* body = (u8*)((CollShape*)o)->owner;
             if (body) {
                 vel = ((RigidBody*)body)->vel;
                 spin = ((RigidBody*)body)->avel;
@@ -3183,7 +3170,7 @@ void RagdollShape::Collide(u8* o) {
             spin.x = 0.0f;
             spin.y = 0.0f;
             spin.z = 0.0f;
-            u8* body = ((u8*&)((CollShape*)o)->owner);
+            u8* body = (u8*)((CollShape*)o)->owner;
             if (body) {
                 vel = ((RigidBody*)body)->vel;
                 spin = ((RigidBody*)body)->avel;
@@ -3289,8 +3276,7 @@ void RingVol::DrawDebug(void) {
     DrawDebugSphere((u8*)&this->frame->pos, this->inner + this->ring, lbl_8055E598); }
 
 PolyShape::PolyShape(const RMtx* a, const PolyPlane* planes, s32 n, const RVec3* lo, const RVec3* hi, f32 f1, f32 f2) : CollShape(a, (CollVolume*)0, 'POLY', f1, f2) {
-    u8* p = (u8*)this;
-    ((u32&)this->fDC) = 0;
+    this->fDC = 0;
     this->n = n;
     for (int i = 0; i < this->n; i++) {
         this->planes[i] = planes[i];
@@ -3309,18 +3295,17 @@ void FreeValueTable(ValueTable* table);        // release it
 // Polyhedron volume ('POLY') from the named table: extents, then its "plane" (n, k) and
 // "curve" (center, axis, radius) entries.
 PolyShape::PolyShape(const RMtx* id, const char* name, f32 s0, f32 s1) : CollShape(id, 0, 'POLY', s0, s1) {
-    u8* p = (u8*)this;
     PolyPlane* pl;
     ValueNode* n;
     ValueTable* t;
     ValueNode* ext;
     int i;
     t = LoadValueTable(name);
-    ((PolyShape*)p)->n = 0;
-    ((PolyShape*)p)->fDC = 0;
+    this->n = 0;
+    this->fDC = 0;
     ext = t->FindChild("extents");
-    *(ValVec3*)&((PolyShape*)p)->lo = ext->GetVec3("min");
-    *(ValVec3*)&((PolyShape*)p)->hi = ext->GetVec3("max");
+    *(ValVec3*)&this->lo = ext->GetVec3("min");
+    *(ValVec3*)&this->hi = ext->GetVec3("max");
     for (i = 0; (n = (ValueNode*)t->GetChild(i)) != 0; i++) {
         if (strcmp(n->GetName(), "plane") == 0) {
             pl = &this->planes[this->n++];
@@ -3441,7 +3426,6 @@ void PolyShape::Collide(u8* p) {
 
 // Debug draw: a line from the frame origin along each of the volume's rays (direction * length, frame space).
 void PolyShape::DrawDebug(void) {
-    u8* p = (u8*)this;
     const f32* d = (const f32*)this->planes;
     u32 color = lbl_8055E598;
     RVec3 o = this->frame->pos;
@@ -3470,7 +3454,6 @@ struct MeshRes {
 
 // Mesh volume ('PMSH') from the named mesh: bounding box min (0x28) / max (0x34) over its vertices.
 MeshShape::MeshShape(const RMtx* id, const char* name, CollVolume* owner) : CollShape(id, owner, 'PMSH', 1.0f, 1.0f) {
-    u8* p = (u8*)this;
     MeshRes* m = (MeshRes*)LoadPMesh(name);
     this->mesh = (u8*)m;
     RVec3* mn = &this->min;
@@ -3484,7 +3467,6 @@ MeshShape::MeshShape(const RMtx* id, const char* name, CollVolume* owner) : Coll
 }
 
 MeshShape::MeshShape(u32 a, u32 b) : CollShape(a, b) {
-    u8* p = (u8*)this;
     if (b) {
         this->mesh = (u8*)(this + 1);
         SwapPMesh((u8*)(this + 1));
@@ -3542,7 +3524,6 @@ void MeshShape::GetBounds(RVec3* a, RVec3* b) const {
 }
 
 f32 MeshShape::Radius(void) {
-    u8* p = (u8*)this;
     f32 a = PSVECDotProduct(&this->max, &this->max);
     f32 b = PSVECDotProduct(&this->min, &this->min);
     return (f32)sqrt(b > a ? b : a);
@@ -3708,20 +3689,18 @@ void fn_801A4A10(u8* p, const RVec3* c, void* f, const RVec3* b) {
 }
 
 StaticCollObject::StaticCollObject(u32 a, u32 b, CollShape* s, const PlainValMatrix* f, ValueNode* c) {
-    u8* p = (u8*)this;
     f38 = a;
-    ((u32&)vol) = (u32)c;
+    vol = (u8*)c;
     f34 = b;
     shape = s;
     pose = *(const RMtx*)f;
-    s->SetData(p);
-    DropAttachedVolumeToGround((StaticCollObject*)p);
+    s->SetData((u8*)this);
+    DropAttachedVolumeToGround(this);
 }
 
 // Static object from file data (byte-swapped when `swap`); its collision volume is built in place at
 // vol according to the volume's tag.
 StaticCollObject::StaticCollObject(bool swap, u8* vol) {
-    u8* o = (u8*)this;
     if (swap) {
         SwapWord(&this->f34);
         SwapWord(&this->f38);
@@ -3737,25 +3716,25 @@ StaticCollObject::StaticCollObject(bool swap, u8* vol) {
     }
     switch (tag) {
     case 'BOX ':
-        this->shape = new (vol) BoxShape((u32)o, swap);
+        this->shape = new (vol) BoxShape((u32)this, swap);
         break;
     case 'SPHR':
-        this->shape = new (vol) SphereShape((u32)o, swap);
+        this->shape = new (vol) SphereShape((u32)this, swap);
         break;
     case 'TUBE':
-        this->shape = new (vol) TubeShape((u32)o, swap);
+        this->shape = new (vol) TubeShape((u32)this, swap);
         break;
     case 'RING':
-        this->shape = new (vol) RingVol((u32)o, swap);
+        this->shape = new (vol) RingVol((u32)this, swap);
         break;
     case 'PMSH':
-        this->shape = new (vol) MeshShape((u32)o, swap);
+        this->shape = new (vol) MeshShape((u32)this, swap);
         break;
     default:
         this->shape = 0;
         break;
     }
-    DropAttachedVolumeToGround((StaticCollObject*)o);
+    DropAttachedVolumeToGround(this);
 }
 
 void LoadTrackMesh(void) { gTrackCollisionMesh = LoadPMesh("track.msh"); }
@@ -3806,7 +3785,7 @@ int CollShape::IntersectRay(const RVec3*, const RVec3*, f32*, RVec3*) { return 0
 StaticCollObject::~StaticCollObject(void) {}
 
 u32 StaticCollObject::GetVolume(void) {
-    return ((u32&)this->vol); }
+    return (u32)this->vol; }
 
 u8* StaticCollObject::GetPosition(void) {
     return (u8*)&this->pose.pos; }
@@ -3815,19 +3794,17 @@ u8 StaticCollObject::IsEnabled(void) {
     return this->b40; }
 
 void StaticCollObject::SetEnabled(u32 v) {
-    u8* p = (u8*)this; SetStaticCollEnabled((StaticCollObject*)p, v); }
+    SetStaticCollEnabled(this, v); }
 
 void StaticCollObject::SetSurface(int surface) {
-    u8* o = ((u8*&)this->shape);
-    if (o) {
-        ((CollShape*)o)->SetSurface(surface);
+    if (shape) {
+        shape->SetSurface(surface);
     }
 }
 
 s32 StaticCollObject::GetSurface(void) {
-    u8* o = ((u8*&)this->shape);
-    if (o) {
-        return ((CollShape*)o)->surface;
+    if (shape) {
+        return shape->surface;
     }
     return -1;
 }
