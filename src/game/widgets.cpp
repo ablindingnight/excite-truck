@@ -799,10 +799,6 @@ float GetElapsedSeconds(void);double fmod(double,double);double sin(double);
 // Remaining opaque graphics imports are bounded views, not recovered original headers.
 }
 
-static inline int ClampToExclusiveMaximum(const int& maximum,int value){
- int limit=maximum-1;
- return value>=limit?limit:value;
-}
 extern "C" {
 }
 
@@ -1752,7 +1748,7 @@ IntSlider::IntSlider(int x,int y,int width,int height,int* value,int minimum,int
 IntSlider::~IntSlider(void) {ReleaseImage(background);ReleaseImage(marker);}
 void IntSlider::Slot14(void) {if(fn_80129BC4(this)){focus=UpdateMenuEntries(window,token,this);AddWidgetNotify(this,1,focus,4);}}
 int IntSlider::Slot64(int key) {if(!focus)return 0;if(token!=*focus)return 0;switch(key){case 0x127:if(*value<maximum-1)++*value;else SuppressKeySound();return 1;case 0x125:if(*value>minimum)--*value;else SuppressKeySound();return 1;case 0x126:if(window->menuCount>1){UpdateWindowMenuSelection(window);return 1;}break;case 0x128:if(window->menuCount>1){UpdateMenuSelection(window);return 1;}break;}return 0;}
-void IntSlider::Slot3C(int x, int unused) {dragging=1;int left=this->left;int minimum=this->minimum;int track=Slot78()-10;int value=minimum+(maximum-minimum)*(x-left-5)/track;if(value<minimum)value=minimum;value=ClampToExclusiveMaximum(maximum,value);*this->value=value;}
+void IntSlider::Slot3C(int x, int unused) {dragging=1;int left=this->left;int minimum=this->minimum;int track=Slot78()-10;int value=minimum+(maximum-minimum)*(x-left-5)/track;if(value<minimum)value=minimum;int limit=Limit();if(value>=limit)value=limit;*this->value=value;}
 void IntSlider::Slot40(int x, int y) {Slot4C(x,y);dragging=0;}
 void IntSlider::Slot4C(int x, int y) {if(dragging)Slot3C(x,y);}
 void IntSlider::Slot24(void* context) {int top,left;SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));int span=Slot78()-11;int fill=(span*(*value-minimum))/(maximum-minimum-1);int selected=0;if(focus&&*focus==token)selected=1;top=this->top;left=this->left;int width=Slot78();fn_80228DC4((ObservedClipPrefix*)context,background,left,top,width,selected);fn_80228DC4((ObservedClipPrefix*)context,marker,this->left+5,this->top+5,fill,selected);}

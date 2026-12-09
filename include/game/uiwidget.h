@@ -730,6 +730,7 @@ public:
     virtual void Slot40(int x, int y);           // fn_80220AFC
     virtual void Slot4C(int x, int y);           // fn_80220B3C
     virtual int Slot64(int key);                 // fn_80220948
+    int Limit(void) const { return maximum - 1; }  // the highest value the slider can take
     int* value;                  // 0x244
     void* background;            // 0x248
     void* marker;                // 0x24C
