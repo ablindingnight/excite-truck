@@ -534,7 +534,7 @@ void OffsetCameraTarget(int slot, int car) {
     } else {
         int k = 0;
         if (base >= 0 && base < gDeityCarCount) {
-            k = gDeityProxyList[base].State()->place - 1;
+            k = gDeityProxyList[base].State()->PlaceIndex();
         }
         SetCameraNextTarget(gCarsByPlace[(gDeityCarCount + (car + k)) % gDeityCarCount], slot);
     }
@@ -1043,12 +1043,6 @@ void SetGreenFlagTime(f32 t);
 // Puts the cars on the grid: reset, place order from the start positions, then two columns (one if racing
 // alone), each car following the one ahead in its column.
 
-// PROVISIONAL: actual normalized output value and borrowed result; original boundary unproven.
-static inline const u32& SetGridOrderSlot(s32 place, u32& index) {
-    index = (u32)(place - 1);
-    return index;
-}
-
 void ResetDeityRace(void) {
     gGreenFlagTimeSet = 0;
     fn_801E89F4(0);
@@ -1056,9 +1050,8 @@ void ResetDeityRace(void) {
     for (int i = 0; i < gDeityCarCount; i++) {
         gDeityProxyList[i].Reset();
     }
-    for (s32 gridIndex = 0; gridIndex < gDeityCarCount; gridIndex++) {
-        u32 slot;
-        gCarsByPlace[SetGridOrderSlot(gDeityProxyList[gridIndex].state.place, slot)] = gridIndex;
+    for (int i = 0; i < gDeityCarCount; i++) {
+        gCarsByPlace[gDeityProxyList[i].state.PlaceIndex()] = i;
     }
     if (gDeityAI) {
         gDeityAI->v24();

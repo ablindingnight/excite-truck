@@ -19,6 +19,7 @@ struct DGridSlot {
 
 // A car's race state (0x38), DeityCar's bytes 0x4-0x3B.
 struct DState {
+    int PlaceIndex(void) const { return place - 1; }  /* Helper name unproven: the place counted from 0 */
     u32 flags;   // offset 0x0
     s32 place;   // offset 0x4
     s32 wC;      // offset 0x8
