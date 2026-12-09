@@ -9,6 +9,7 @@
 #include "game/red.h"
 #include "game/rvec.h"
 #include <revolution/MTX/vec.h>
+#include <math.h>
 // World units per grid cell (name unproven): retail's first .sdata2 entry. A whole number, so MWCC keeps the load.
 const f32 lbl_80564D78 = 2;
 #include "game/math_types.h"
@@ -23,12 +24,6 @@ void* operator new(size_t size, const char* tag);
 
 extern "C" {
 int sscanf(const char* s, const char* fmt, ...);
-double fmod(double x, double y);
-double cos(double x);
-double tan(double x);
-double atan(double x);
-double atan2(double y, double x);
-double sqrt(double x);
 }
 
 // Frame: common.h's PlainValMatrix (x/y/z rows -> basis[0..2], pos -> origin).

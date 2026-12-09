@@ -9,6 +9,7 @@
 #include "game/plainvec.h"
 #include <revolution/MTX/vec.h>
 #include "game/mathutil.h"
+#include <math.h>
 
 void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
@@ -132,8 +133,6 @@ typedef void (*RacerHook)(const TRacer* r, int n);
 extern "C" {
 void* memset(void* p, int c, u32 n);
 int strcasecmp(const char* a, const char* b);
-double sin(double x);
-double cos(double x);
 double log2(double x);
 int SafeSprintf(char* buf, int size, const char* fmt, ...);  // snprintf
 f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);                    // random float

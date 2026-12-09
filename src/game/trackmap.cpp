@@ -56,9 +56,6 @@ struct Basis {
 // Ideal-line walker (idealline.cpp).
 struct CenterLine;
 extern "C" {
-double atan2(double y, double x);
-double tan(double x);
-double sqrt(double x);
 void* memset(void* p, int c, size_t n);
 void GetStartLine(Vec2* pos, Vec2* dir);
 int ResourceExists(const char* name);

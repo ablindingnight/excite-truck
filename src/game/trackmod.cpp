@@ -18,6 +18,7 @@
 #include "game/mathutil.h"
 #include "game/camframe34.h"
 #include "game/vpos.h"
+#include <math.h>
 
 void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
@@ -376,12 +377,6 @@ void TransformPointByMtx(void* vtx, const PlainRVec3& p, TMtx* m);
 void BeginTexturedDrawWorld(void* tex);
 void fn_802C8DB8(void* vtx, int n, u16* idx, int ni);
 void EndTexturedDraw(void);
-double atan2(double y, double x);
-double atan(double x);
-double cos(double x);
-double sin(double x);
-double sqrt(double x);
-double fmod(double x, double y);
 f32 GetViewFov(int view);
 void DrawModelMasked(void* model, void* mtx, s32 a, u32 mask);
 void SetRenderLightColor(u32 color);

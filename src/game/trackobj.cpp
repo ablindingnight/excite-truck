@@ -11,6 +11,7 @@
 #include "game/raceopts.h"
 #include "game/gamedb.h"
 #include <revolution/MTX/vec.h>
+#include <math.h>
 // This unit retains the weak root shape table after StaticObject's table.
 #define COLLSHAPE_BASE_DECL
 #include "game/collshape.h"
@@ -33,7 +34,6 @@ char* strrchr(const char* s, int c);
 int sprintf(char* s, const char* fmt, ...);
 int vsprintf(char* buf, const char* fmt, va_list args);
 void qsort(void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));
-double sqrt(double x);
 }
 
 #include "game/strcopy.h"

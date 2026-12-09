@@ -11,10 +11,10 @@
 #include "game/carinfo.h"
 #include "game/raceopts.h"
 #include <revolution/MTX/vec.h>
+#include <math.h>
 
 extern "C" {
 int sprintf(char* buf, const char* fmt, ...);
-double fmod(double x, double y);
 void DebugPrint(const char* fmt, ...);  // debug print
 int ResourceExists(const char* name);       // resource exists
 ValueTable* LoadValueTable(const char* name);

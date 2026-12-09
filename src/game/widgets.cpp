@@ -18,6 +18,7 @@
 #include "game/gtext.h"
 #include "game/fonttext.h"
 #include "game/uidraw.h"
+#include <math.h>
 typedef Vec3 RotationVec;typedef Mat3 RotationMatrix;
 void* GetBlinkerArt(long i);  // uiapi.cpp
 // Saves the viewport and sets a new one; the destructor restores it (mrender.cpp).
@@ -380,7 +381,6 @@ struct TimedImageInputVector:RotationVec{inline TimedImageInputVector(int screen
 void DrawTabFrame(gArtSet*,float,float,float,float);
 void UpdateViewportDimensions(UIWidget*,float);
 }
-extern "C" {double sin(double);}
 struct ModelFitMatrixNew {RotationMatrix basis;RotationVec translation;};
 struct ModelAxisRangeNew {
  float minimum, maximum;
@@ -391,7 +391,7 @@ struct ModelFitBoundsNew {
  ModelAxisRangeNew x, y, z;
  inline float RadiusNew() const;
 };
-extern "C" {ModelFitMatrixNew* GetCameraMatrix();void GetModelBox(int,ModelFitBoundsNew*);void GetProjectionParams(float*,float*,float*,float*);double sqrt(double);double atan(double);
+extern "C" {ModelFitMatrixNew* GetCameraMatrix();void GetModelBox(int,ModelFitBoundsNew*);void GetProjectionParams(float*,float*,float*,float*);
 }
 static inline float ModelDot3(float ax,float bx,float ay,float by,float az,float bz){return ax*bx+ay*by+az*bz;}
 static inline void ModelFitTransformNew(RotationVec* out,const ModelFitMatrixNew* mm,const RotationVec* v){
@@ -600,7 +600,7 @@ extern "C" {
 
 static inline float InlineWidgetInterpolate(float first,float last,float position,float duration){return first+(position/duration)*(last-first);}
 extern "C" {
-extern const float lbl_80563548,lbl_8056353C,lbl_80563540;double sin(double);
+extern const float lbl_80563548,lbl_8056353C,lbl_80563540;
 void UpdateRollingRows(ButtonList* self);
 }
 
@@ -794,7 +794,7 @@ typedef struct ImageFillGlobalNew {char gap0[0x70];float padding;} ImageFillGlob
 
 extern "C" {
 extern const float lbl_805634A8,lbl_805634C0,lbl_805634C4,lbl_805634C8,lbl_805634D8,lbl_805634DC,lbl_805634E0;extern const double lbl_805634D0;
-float GetElapsedSeconds(void);double fmod(double,double);double sin(double);
+float GetElapsedSeconds(void);
 // Shared UIDraw declarations use one consistent source contract.
 // Remaining opaque graphics imports are bounded views, not recovered original headers.
 }

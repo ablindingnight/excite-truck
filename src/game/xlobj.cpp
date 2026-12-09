@@ -13,6 +13,7 @@
 #include "game/v2.h"
 #include "game/vec3_init.h"
 #include "game/math_types.h"
+#include <math.h>
 // Shadow grid scale (name unproven). A whole number, so MWCC keeps the load.
 const f32 lbl_80564CB0 = 2;
 
@@ -20,11 +21,6 @@ const f32 lbl_80564CB0 = 2;
 extern "C" {
 void* memset(void* dst, int c, size_t n);
 int strcasecmp(const char* a, const char* b);
-double sqrt(double x);
-double fmod(double x, double y);
-double cos(double x);
-double sin(double x);
-double ceil(double x);
 int SafeSprintf(char* dst, int n, const char* fmt, ...);
 void GamePanic(const char* fmt, ...);  // fatal
 void DebugPrint(const char* fmt, ...);  // warning print

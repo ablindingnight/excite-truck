@@ -9,6 +9,7 @@
 #include "game/moduletag.h"
 #include "game/faninfo.h"
 #include <revolution/MTX/vec.h>
+#include <math.h>
 // tree.cpp builds trunk TubeShapes through the inline constructors, so it emits the root shape table (weak, 0xC).
 // Nothing refers to it after the dead vptr store is removed; the linker keeps its bytes (this .data is addressed
 // from the section start) without the relocation: the 12 zero bytes behind __vt__13TreePreloader. The header's
@@ -24,7 +25,6 @@
 const f32 kTreeCellScale = 2;
 
 extern "C" {
-double sqrt(double x);
 int strcmp(const char* a, const char* b);
 int strcasecmp(const char* a, const char* b);
 void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)

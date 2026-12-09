@@ -22,6 +22,7 @@
 #include <revolution/MTX/vec.h>
 #include "game/rigid.h"
 #include "game/gamemode.h"
+#include <math.h>
 
 extern "C" {
 int strcasecmp(const char* a, const char* b);
@@ -209,7 +210,6 @@ void GetModelBox(s32 model, f32* box);
 GameSound* CreateSound2D(const char* name, int flags);
 int sscanf(const char* s, const char* fmt, ...);
 TPath* ParseBoundPoints(ValueNode* n);
-double sqrt(double x);
 void MemFreeType1(void* p);  // MemFree
 void mrModelUnload(s32 model);
 }  // extern "C"

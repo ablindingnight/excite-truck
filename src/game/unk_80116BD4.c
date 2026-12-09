@@ -5,8 +5,7 @@
 // before the PC port. Tricks are tagged MATCHING-AID.
 #include <types.h>
 #include <revolution/AX/AXPB.h>
-extern f64 cos(f64);
-extern f64 sin(f64);
+#include <math.h>
 /* .data tables owned by this unit (0x80329B50-0x80329DE8), in address order; the switch jump tables of */
 /* ExpandPlane follow them. */
 extern const u8 gBinkHuffLookup0[];

@@ -12,6 +12,7 @@
 #include <revolution/MTX/vec.h>
 #include "game/math_types.h"
 #include "game/tadds.h"
+#include <math.h>
 
 void* operator new(size_t size, const char* tag);
 
@@ -35,11 +36,6 @@ void SetJointRotation(Joint* j, const Mat3* r);
 f32 GetTireRadius(void* w);
 }  // extern "C"
 f32 Dot(float, float, float, float, float, float);
-extern "C" {
-double atan2(double y, double x);
-double cos(double x);
-double sin(double x);
-}
 
 static inline void Mul(Mat3* out, const Mat3* l, const Mat3* r) {
     if (out == l || out == r) {

@@ -9,6 +9,7 @@
 #include "game/gtext.h"
 #include "game/fonttext.h"
 #include "game/mathutil.h"
+#include <math.h>
 struct UIStyleRecordFields {
     u8 active; // Three bytes of natural alignment, not semantic fields.
     BitmapFont* resource04; GTextFont* resource08; u32 colors0C[5]; u32 colors20[5]; // +8 is the font resource used by these helpers.
@@ -141,8 +142,6 @@ typedef char CheckStyleViewportStorage[sizeof(StyleViewportStorage)==8?1:-1];
 extern StyleViewportStorage gCurrentUnits;
 void GetUIPulseGlow(u8*,f32*,u32*,int);
 f32 GetElapsedSeconds(void);
-double fmod(double,double);
-double sin(double);
 void DrawImageFrame(u32,u32,f32,f32,f32);
 void DrawColoredQuad(u32,f32,f32,f32,f32,f32);
 

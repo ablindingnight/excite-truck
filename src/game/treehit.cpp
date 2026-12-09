@@ -10,11 +10,11 @@
 #include "game/rmtx.h"
 #include "game/math_types.h"
 #include "game/strcopy.h"
+#include <math.h>
 
 extern "C" {
 void* memset(void* p, int c, u32 n);
 int strcmp(const char* a, const char* b);
-double sin(double x);
 void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 int SafeSprintf(char* buf, int n, const char* fmt, ...);  // snprintf
 f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);                // random float

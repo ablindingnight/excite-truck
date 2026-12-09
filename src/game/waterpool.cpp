@@ -10,6 +10,7 @@
 #include <revolution/MTX/vec.h>
 #include "macros.h"
 #include <revolution/MTX.h>
+#include <math.h>
 
 struct WaterCar {
     Vec axes[3];  // offset 0x0
@@ -172,7 +173,6 @@ int IsSphereOnScreen(const Vec* c, f32 r);
 s32 LoadTextureByName(const char* name, int flags);
 void gxForgetTexture(s32 tex);
 void GamePanic(const char* fmt, ...);
-double sqrt(double x);
 void* memset(void* dst, int c, size_t n);
 }
 

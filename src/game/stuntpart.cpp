@@ -9,6 +9,7 @@
 #include "game/plainvec.h"
 #include "macros.h"
 #include <revolution/MTX.h>
+#include <math.h>
 
 struct StuntCar {
     Vec axes[3];  // offset 0x0
@@ -74,9 +75,6 @@ void EndStripDraw(void);
 u32 SetFogColor(u32 color);
 s32 LoadTextureByName(const char* name, int flags);
 void gxForgetTexture(s32 tex);
-double cos(double x);
-double sin(double x);
-double fmod(double x, double y);
 }
 
 void* operator new(size_t size, const char* name);

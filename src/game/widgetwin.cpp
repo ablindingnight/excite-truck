@@ -8,6 +8,7 @@
 #include "game/menu.h"
 #include "game/halfblack.h"
 #include "game/gxcanvas.h"
+#include <math.h>
 
 void* operator new(size_t size, const char* tag);
 void OptE3Demo(void);
@@ -105,7 +106,6 @@ void CloseWindowWidgets(Window* w);
 void fn_80217478(Window* w);
 void PopAnimState(void);
 void PauseGameTime(void);
-double fabs(double x);
 extern s32 gScreenWidth;
 extern s32 gScreenHeight;
 extern u8 lbl_8055F024;

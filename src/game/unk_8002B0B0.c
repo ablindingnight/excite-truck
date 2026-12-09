@@ -3,12 +3,12 @@
 // CLEANUP: automated-decompiler source with raw offsets and placeholder types; rewrite with real types
 // before the PC port. Tricks are tagged MATCHING-AID.
 #include "types.h"
+#include <math.h>
 // Built with the runtime flags and exceptions on (-Cpp_exceptions on): the original object has an exception table entry for the
 // function (extab 8 + extabindex 12 bytes), as the MSL objects built that way do.
 // Code of main that had no source file yet: decomp.wtf gave it this one.
 // split_file divides it into the game's real files (file_status shows its range).
 
-f64 sqrt(f64);
 f32 fn_8002B0B0(f64 farg0) {
     return (f32) sqrt((f32) farg0);
 }

@@ -11,6 +11,7 @@
 #include "game/strcopy.h"
 #include "game/mathutil.h"
 #include "game/ilayout.h"
+#include <math.h>
 
 // gameloop.cpp (C++ linkage in retail: GetGameModeName__Fv etc., found by linkcheck).
 const char* GetGameModeName(void);
@@ -28,7 +29,6 @@ extern float __float_epsilon[];
 extern int GetMilliseconds(void);
 extern void PlayNextSound(void);
 extern void IncreaseVolumeDashValue(int);
-extern double fabs(double);
 extern void SetVolumeClamped(int, float);
 extern void ClearSoundPrimaryOnly(void);
 extern void ResumePhysics(void);

@@ -5,6 +5,7 @@
 // CLEANUP: automated-decompiler source with raw offsets and placeholder types; rewrite with real types
 // before the PC port. Tricks are tagged MATCHING-AID.
 #include "game/bink_internal.h"
+#include <math.h>
 
 /* .data owned by this unit (0x80329DA8-0x80329E2C): the Huffman table pointers; the switch jump tables of
    ExpandPlane follow them. */
@@ -1879,10 +1880,7 @@ void ddct(int n, int isgn, f32 *a, int *ip, f32 *w)
     }
 }
 
-// MSL's inline float wrappers (math_double.h). The float build of the package calls these, and spells
-// Ooura's atan(1.0) as the float constant pi/4.
-inline float cosf(float x) { return cos(x); }
-inline float sinf(float x) { return sin(x); }
+// The float build of the package spells Ooura's atan(1.0) as the float constant pi/4.
 
 void makewt(int nw, int *ip, f32 *w)
 {
@@ -4804,7 +4802,6 @@ void ReadBPLossyWithMotion(u8 *dst, s32 dstStride, BitReader8011 *bits, u32 limi
     row[7] = block[63] + ref[7];
 }
 
-extern f64 pow(f64, f64);
 extern void clear(void *, u32, u32);
 
 /* .sdata owned by this unit (0x80559948-0x80559954), in address order. */

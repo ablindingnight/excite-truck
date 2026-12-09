@@ -21,8 +21,6 @@ void* operator new(size_t size, const char* tag);
 
 
 extern "C" {
-double sin(double x);
-double fabs(double x);
 void DebugPrint(const char* fmt, ...);  // debug print
 int SafeSprintf(char* buf, u32 size, const char* fmt, ...);  // snprintf
 const char* GetLocalizedString(const char* key);  // localize

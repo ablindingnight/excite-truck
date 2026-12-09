@@ -8,6 +8,7 @@
 #include "game/red.h"
 #include "game/red2.h"
 #include <revolution/MTX/vec.h>
+#include <math.h>
 // NOTE (legitimate source): this unit owns CollShapeIface's table, so it switches the novtable macro off (see game/collshape.h).
 #define COLLSHAPE_IFACE_DECL
 #include "game/collshape.h"
@@ -148,7 +149,6 @@ public:
 
 
 extern "C" {
-double sqrt(double x);
 void DrawDebugSphere(u8* c, f32 r, u32 color);
 void ScaleAndDrawDebugFrame(u8* m, f32 a, f32 b, f32 c, u32 color);
 void SwapPMesh(u8* p);
@@ -2240,8 +2240,6 @@ void BoxSphereShape::Reset(void) {
 extern f32 gPhysicsTime;  // race time
 extern "C" f32 GetGroundHeightWithHint(u8* hint, f32 x, f32 z);  // returns f32 as in ground.cpp (its stored result forwards through frsp)
 extern "C" void fn_801B3B24(u8* p, const RVec3* at, const RVec3* v);
-extern "C" double fmod(double x, double y);
-extern "C" double sin(double x);
 
 // A box volume's per-corner slip accumulators.
 struct BoxSlip {

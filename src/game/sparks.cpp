@@ -12,6 +12,7 @@
 #include <revolution/MTX.h>
 #include "game/mathutil.h"
 #include "game/rotvec.h"
+#include <math.h>
 
 // SparkMtx: vecmatrix.h's VecMatrix.
 struct SparkWheel {
@@ -115,8 +116,6 @@ const Vec* GetLightDirection(void);
 f32 fn_802C9A4C(f32 lod);
 s32 LoadTextureByName(const char* name, int flags);
 void gxForgetTexture(s32 tex);
-double sin(double x);
-double cos(double x);
 }
 
 void* operator new(size_t size, const char* name);

@@ -7,6 +7,7 @@
 #include "game/red.h"
 #include "game/sunelev.h"
 #include "game/halfblack.h"
+#include <math.h>
 // The track walls are built through the inline shape constructors, so this unit emits the root shape table (weak,
 // 0xC), as tree.cpp and mutphob.cpp do: the linker keeps its 12 zero bytes at the end of this unit's .data.
 #define COLLSHAPE_BASE_DECL
@@ -113,9 +114,6 @@ struct MutSlot {
     f32 f14;
 };
 
-extern "C" {
-double sqrt(double x);
-}
 
 // The track walls are shapes.h's BoxShape (wall form).
 
@@ -129,7 +127,6 @@ BOOL OptPaTest(void);
 
 extern "C" {
 void* memcpy(void* d, const void* s, u32 n);
-double fmod(double x, double y);
 int sprintf(char* s, const char* fmt, ...);
 int strcmp(const char* a, const char* b);
 int strncasecmp(const char* a, const char* b, u32 n);
