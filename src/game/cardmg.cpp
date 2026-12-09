@@ -106,10 +106,8 @@ static inline void MulM(DMat3* out, const DMat3* a, const DMat3* b) {
     }
 }
 
-// Helpers unproven (names and existence): the forms that keep retail's single constant load, operand order and
-// unfolded identities where a plain literal does not.
+// Helper unproven (name and existence): keeps retail's single constant load and operand order, which writing it out does not.
 template <class O> static inline void DmgScaleTo(O* o, const f32* v, f32 k) { o->x = v[0] * k; o->y = v[1] * k; o->z = v[2] * k; }
-
 
 static inline void MulVec(EVec* out, const EVec* in, const DMat3* m) {
     if (out == in) {
