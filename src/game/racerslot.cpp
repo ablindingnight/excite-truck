@@ -225,15 +225,7 @@ int fn_8026A698(u8* p, int i) {
     }
     PlainValMatrix f;
     f.origin = s->pos;
-    f.basis.x.x = 1.0f;
-    f.basis.x.y = 0.0f;
-    f.basis.x.z = 0.0f;
-    f.basis.y.x = 0.0f;
-    f.basis.y.y = 1.0f;
-    f.basis.y.z = 0.0f;
-    f.basis.z.x = 0.0f;
-    f.basis.z.y = 0.0f;
-    f.basis.z.z = 1.0f;
+    f.basis.Identity();
     MatRef fr = {&f.Mat()};
     Turn(fr.m, 0.0f, s->yaw + s->t * s->spin, 0.0f);
     Turn(fr.m, DegToRad(15.0f), 0.0f, 0.0f);

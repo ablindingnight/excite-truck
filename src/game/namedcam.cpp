@@ -477,18 +477,7 @@ extern "C" char* strcpy(char* d, const char* s);
 
 // Identity pose at the origin with the default fov.
 static inline void ResetCam(NamedCam* c) {
-    c->pose.basis.x.x = 1.0f;
-    c->pose.basis.x.y = 0.0f;
-    c->pose.basis.x.z = 0.0f;
-    c->pose.basis.y.x = 0.0f;
-    c->pose.basis.y.y = 1.0f;
-    c->pose.basis.y.z = 0.0f;
-    c->pose.basis.z.x = 0.0f;
-    c->pose.basis.z.y = 0.0f;
-    c->pose.basis.z.z = 1.0f;
-    c->pose.origin.x = 0.0f;
-    c->pose.origin.y = 0.0f;
-    c->pose.origin.z = 0.0f;
+    c->pose.Identity();
     c->fov = 1.5707964f;
     c->name[0] = 0;
 }

@@ -610,15 +610,7 @@ void DrawSkyAndLightning(void) {
             cam.origin.x *= s;
             cam.origin.y *= s;
             cam.origin.z *= s;
-            cam.basis.x.x = 1.0f;
-            cam.basis.x.y = 0.0f;
-            cam.basis.x.z = 0.0f;
-            cam.basis.y.x = 0.0f;
-            cam.basis.y.y = 1.0f;
-            cam.basis.y.z = 0.0f;
-            cam.basis.z.x = 0.0f;
-            cam.basis.z.y = 0.0f;
-            cam.basis.z.z = 1.0f;
+            cam.basis.Identity();
             DrawWholeModel(gSkyModel, &cam);
         }
         gModelHandlers[6]->Draw(0);

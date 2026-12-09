@@ -107,15 +107,7 @@ void CalculateCameraMatrix(RMtx* out, const ValVec3& eye, const ValVec3& target,
     d.x = target.x - eye.x;
     d.y = target.y - eye.y;
     d.z = target.z - eye.z;
-    out->rot.x.x = 1.0f;
-    out->rot.x.y = 0.0f;
-    out->rot.x.z = 0.0f;
-    out->rot.y.x = 0.0f;
-    out->rot.y.y = 1.0f;
-    out->rot.y.z = 0.0f;
-    out->rot.z.x = 0.0f;
-    out->rot.z.y = 0.0f;
-    out->rot.z.z = 1.0f;
+    out->rot.Identity();
     if (PSVECDotProduct((const Vec*)&d, (const Vec*)&d) < 1.0f) {
         return;
     }

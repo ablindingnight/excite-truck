@@ -158,18 +158,7 @@ void InterpolateCameraAnimation(ScriptCam* cam) {
             }
         }
     } else {
-        cam->frame.basis.x.x = 1.0f;
-        cam->frame.basis.x.y = 0.0f;
-        cam->frame.basis.x.z = 0.0f;
-        cam->frame.basis.y.x = 0.0f;
-        cam->frame.basis.y.y = 1.0f;
-        cam->frame.basis.y.z = 0.0f;
-        cam->frame.basis.z.x = 0.0f;
-        cam->frame.basis.z.y = 0.0f;
-        cam->frame.basis.z.z = 1.0f;
-        cam->frame.origin.x = 0.0f;
-        cam->frame.origin.y = 0.0f;
-        cam->frame.origin.z = 0.0f;
+        cam->frame.Identity();
         cam->fov = 1.5707964f;
     }
 }

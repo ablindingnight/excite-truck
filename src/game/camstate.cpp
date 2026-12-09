@@ -202,18 +202,7 @@ void UpdateCameraFrameFromCar(CamRec* cr) {
 }
 
 void UpdateOverheadCamera(u8* unused, CamRec* cr) {
-    cr->pose.basis.x.x = 1.0f;
-    cr->pose.basis.x.y = 0.0f;
-    cr->pose.basis.x.z = 0.0f;
-    cr->pose.basis.y.x = 0.0f;
-    cr->pose.basis.y.y = 1.0f;
-    cr->pose.basis.y.z = 0.0f;
-    cr->pose.basis.z.x = 0.0f;
-    cr->pose.basis.z.y = 0.0f;
-    cr->pose.basis.z.z = 1.0f;
-    cr->pose.origin.x = 0.0f;
-    cr->pose.origin.y = 0.0f;
-    cr->pose.origin.z = 0.0f;
+    cr->pose.Identity();
     Mat3 rot;
     Mat3FromEuler(&rot, RVec3(1.5707964f, 0.0f, 0.0f));
     Mat3Mul(&cr->pose.basis, &rot, &cr->pose.basis);

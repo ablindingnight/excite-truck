@@ -355,18 +355,7 @@ void ApplyEulerAngles(Mat3* out, const ValVec3* a) {
 }
 
 void InitializeBackgroundMatrix(Background* bg) {
-    bg->mtx.basis.x.x = 1.0f;
-    bg->mtx.basis.x.y = 0.0f;
-    bg->mtx.basis.x.z = 0.0f;
-    bg->mtx.basis.y.x = 0.0f;
-    bg->mtx.basis.y.y = 1.0f;
-    bg->mtx.basis.y.z = 0.0f;
-    bg->mtx.basis.z.x = 0.0f;
-    bg->mtx.basis.z.y = 0.0f;
-    bg->mtx.basis.z.z = 1.0f;
-    bg->mtx.origin.x = 0.0f;
-    bg->mtx.origin.y = 0.0f;
-    bg->mtx.origin.z = 0.0f;
+    bg->mtx.Identity();
     bg->color = 0xFF000000;
     bg->tint = -1;
     bg->spin = 0.0f;
