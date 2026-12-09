@@ -62,6 +62,46 @@ struct Mat3 {
         z.y = 0.0f;
         z.z = c;
     }
+    void SetRotZ(float a) {
+        float c = cos(a);
+        float s = sin(a);
+        x.x = c;
+        x.y = s;
+        x.z = 0.0f;
+        y.x = -s;
+        y.y = c;
+        y.z = 0.0f;
+        z.x = 0.0f;
+        z.y = 0.0f;
+        z.z = 1.0f;
+    }
+    static Mat3 RotX(float a) {
+        Mat3 m;
+        m.SetRotX(a);
+        return m;
+    }
+    static Mat3 RotZ(float a) {
+        Mat3 m;
+        m.SetRotZ(a);
+        return m;
+    }
+    void SetEuler(float y, float x, float z);
+    // Through row pointers, as bonemgr's code stores them (field stores schedule differently).
+    void Identity(void) {
+        struct Row {
+            float x, y, z;
+        };
+        Row* r = (Row*)this;
+        r[0].x = 1.0f;
+        r[0].y = 0.0f;
+        r[0].z = 0.0f;
+        r[1].x = 0.0f;
+        r[1].y = 1.0f;
+        r[1].z = 0.0f;
+        r[2].x = 0.0f;
+        r[2].y = 0.0f;
+        r[2].z = 1.0f;
+    }
     ValVec3 x;
     ValVec3 y;
     ValVec3 z;

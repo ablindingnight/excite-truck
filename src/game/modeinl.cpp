@@ -125,7 +125,7 @@ static inline void MtxMul(Mtx33* dp, const Mtx33* ap, const Mtx33* bp) {
     }
 }
 
-DECL_WEAK void Mtx33::SetEuler(f32 y, f32 x, f32 z) {
+DECL_WEAK void Mat3::SetEuler(f32 y, f32 x, f32 z) {
     f32 t[9];
     SetRotY(y);
     Mtx33* rx = (Mtx33*)t;
