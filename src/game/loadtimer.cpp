@@ -2,6 +2,7 @@
 // LoadTimerBegin("app_begin", ...) / LoadTimerProgress(). Names are guesses.
 #include <string.h>
 #include "game/common.h"
+#include "game/mathutil.h"
 #include "game/moduletag.h"
 #include "game/halfblack.h"
 
@@ -30,8 +31,7 @@ LoadTimer gLoadTimer;
 
 void DrawFade(f32 alpha) {
     Begin2DUntexturedDraw();
-    int a = (int)(255.0f * alpha) > 0 ? (int)(255.0f * alpha) : 0;
-    DrawFilledRect(-20, -20, gLayoutWidth + 20, gLayoutHeight + 20, (a < 255 ? a : 255) << 24);
+    DrawFilledRect(-20, -20, gLayoutWidth + 20, gLayoutHeight + 20, ClampByte(255.0f * alpha) << 24);
     End2DDraw();
 }
 
