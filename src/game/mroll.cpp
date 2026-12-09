@@ -271,6 +271,8 @@ public:
 };
 
 
+// File-local: the "" in SetSlot is one of the file's pooled strings.
+namespace {
 // A player's car choice list: a menu state over the rows (class name unproven).
 class CarSel : public MenuState {
 public:
@@ -326,19 +328,7 @@ inline void CarSel::SetSlot(s32 s) {
     }
     Refresh();
 }
-
-// Helper unproven: the controller-slot update the join widget expands (its "" pools with the unit's own empty
-// string, as retail's JoinLeaveWidget code does; CarSel::SetSlot's copy keeps its @STRING@ object).
-static inline void ShowSlot(CarSel* c, s32 s) {
-    *c->slot = s;
-    c->car->slot = *c->slot;
-    if (*c->slot < 0) {
-        SafeStrCopy(c->name, "", 0x20);
-    } else {
-        SafeStrCopy(c->name, GetControllerSocketName(*c->slot), 0x20);
-    }
-    c->Refresh();
-}
+}  // namespace
 
 // The stat panel of the car picker: the car's stats, one bar and caption per stat.
 struct StatPanel {
@@ -753,10 +743,6 @@ CarSel::CarSel(s32* slot, u8* car) {
     this->Refresh();
 }
 
-// Helper unproven (dead-stripped in retail): a CarSel::SetSlot caller. Retail keeps SetSlot's @STRING@ "" object
-// (unreferenced) in .sdata after the unit's own "", so SetSlot's body was compiled; the join widget used ShowSlot.
-void CarSelSetSlot(CarSel* c, s32 s) { c->SetSlot(s); }
-
 extern "C" {
 }  // extern "C"
 
@@ -1067,7 +1053,7 @@ extern "C" {
 void JoinLeaveWidget::Enter(void) {
     gRollCallDone = 0;
     for (int i = 0; i < 2; i++) {
-        ShowSlot(this->groups[i].sel, i);
+        this->groups[i].sel->SetSlot(i);
         this->groups[i].state = 2;
     }
     this->allReady = 0;
@@ -1086,7 +1072,7 @@ void JoinLeaveWidget::Update(void) {
         for (u32 i = 0; i < 2; i++) {
             if (this->groups[i].state > 1 && !GetControllerConnectionStatus(*this->groups[i].sel->slot)) {
                 FocusGroup* g = &this->groups[i];
-                ShowSlot(g->sel, -1);
+                g->sel->SetSlot(-1);
                 g->state = 1;
             }
         }
@@ -1157,7 +1143,7 @@ int JoinLeaveWidget::Key(int key) {
                 }
             }
         } else if (free >= 0) {
-            ShowSlot(this->groups[free].sel, ctrl);
+            this->groups[free].sel->SetSlot(ctrl);
             this->groups[free].state = 2;
         }
         break;
