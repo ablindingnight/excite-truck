@@ -382,6 +382,7 @@ public:
     void ClearGems(void);
     void Reset(void);
     void Deactivate(int i);
+    void DrawModels(void);
     ArenaTimer timer;              // offset 0x8
     s32 f10;                       // offset 0x10
     OwnedTable dynos;                // offset 0x14
@@ -1581,17 +1582,16 @@ inline void RingResults::Load(void) {
     s2C = CreateSound2D("timeout.sfx", 1);
 }
 
-inline void RingChalMaster::DrawModels(void) {
-    int i;
-    int j;
+inline void Arena::DrawModels(void) {
     ObjSet* s;
-    int wo;
-    int off;
-    for (i = 0, wo = 0; i < arena.nFiles; wo += sizeof(arena.sets->data[0]), i++) {
-        s = (ObjSet*)((u8*)arena.sets->data + wo);
+    int j;
+    int k;
+    int i;
+    for (i = 0; i < nFiles; i++) {
+        s = &sets->data[i];
         if (s->active) {
-            for (j = 0, off = 0; j < s->infos->count; off += sizeof(ObjInfo), j++) {
-                ObjInfo* o = (ObjInfo*)((u8*)s->infos->data + off);
+            for (j = 0; j < s->infos->count; j++) {
+                ObjInfo* o = &s->infos->data[j];
                 if (o->type == 1) {
                     DrawWholeModel(o->model, &o->mtx);
                 }
@@ -1601,11 +1601,9 @@ inline void RingChalMaster::DrawModels(void) {
             if (t < 0.25f) {
                 f32 a = Lerp(1.0f, 0.0f, UnlerpClamped(0.0f, 0.25f, t));
                 if (a > 0.01f) {
-                    int off;
-                    int j;
                     SetDrawAlpha(a);
-                    for (j = 0, off = 0; j < s->infos->count; off += sizeof(s->infos->data[0]), j++) {
-                        ObjInfo* o = (ObjInfo*)((u8*)s->infos->data + off);
+                    for (k = 0; k < s->infos->count; k++) {
+                        ObjInfo* o = &s->infos->data[k];
                         if (o->type == 1) {
                             DrawWholeModel(o->model, &o->mtx);
                         }
@@ -1615,6 +1613,10 @@ inline void RingChalMaster::DrawModels(void) {
             }
         }
     }
+}
+
+inline void RingChalMaster::DrawModels(void) {
+    arena.DrawModels();
 }
 
 inline void RingChalMaster::DrawEffects(void) {
