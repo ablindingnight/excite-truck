@@ -1501,11 +1501,10 @@ inline int CrushSubTaskMgr::GetDriveTarget(V2* pos, f32* speed, int car, int d, 
     return 1;
 }
 
-template <class O, class A, class D> static inline void CrushAhead(O* o, const A* a, const D* d, f32 k) { o->x = a->x + d->x * k; o->y = a->y + d->y * k; o->z = a->z + d->z * k; }  /* Helper name unproven */
 inline int CrushSubTaskMgr::vf10(V2* pos, f32* speed, int car, int d, u32* flags) {
     RaceCarRec* rec = GetRaceCarRec(car);
     ValVec3 p;
-    CrushAhead(&p, &rec->mtx.pos, &rec->mtx.rot.z, 50.0f);
+    TAddS(&p, &rec->mtx.pos, &rec->mtx.rot.z, 50.0f);
     pos->x = p.x;
     pos->y = p.z;
     *flags = 0x21F;
