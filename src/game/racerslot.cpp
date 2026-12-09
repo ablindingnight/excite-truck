@@ -142,7 +142,7 @@ int fn_8026A698(u8* p, int i) {
         if (s->active) {
             s->active = 0;
             if (!multi) {
-                ((CamRec*)p)->b138 = 1;
+                ((CamRec*)p)->reset = 1;
             }
             SetPhysicsSpeedMode(1);
         }
@@ -178,7 +178,7 @@ int fn_8026A698(u8* p, int i) {
                 room[k] = DistanceAlongAxis(&hit.x, &from.x, &dir.x);
             }
         }
-        ((CamRec*)p)->b138 = 1;
+        ((CamRec*)p)->reset = 1;
         s->active = 1;
         s->frame = *(const PlainValMatrix*)&((CamRec*)p)->lastPose;
         s->fov = ((CamRec*)p)->lastFov;
@@ -210,7 +210,7 @@ int fn_8026A698(u8* p, int i) {
         s->vel.z = 0.0f;
         s->frameNo = gPhysicsFrame;
     } else {
-        ((CamRec*)p)->b138 = 0;
+        ((CamRec*)p)->reset = 0;
     }
     s->t += 0.016683351f * (f32)(gPhysicsFrame - s->frameNo);
     if (gPhysicsFrame != s->frameNo) {

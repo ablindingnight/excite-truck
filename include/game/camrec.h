@@ -53,12 +53,12 @@ struct CamFovPulse {
 struct CamRec {
     CamRec(void);  // fn_8026A600 (inline definition below)
     s32 w0;             // offset 0x0
-    s32 w4;             // offset 0x4
-    f32 f8;             // offset 0x8
-    f32 fC;             // offset 0xC
+    s32 prevMode;       // offset 0x4, the mode last frame
+    f32 zoomTime;       // offset 0x8, how long mode 23 has been moving closer
+    f32 blendTime;      // offset 0xC, time since the mode changed
     s32 mode;           // offset 0x10
     s32 nextMode;       // offset 0x14
-    s32 w18;            // offset 0x18
+    s32 blendFromMode;  // offset 0x18, the mode being blended away from
     s32 w1C;            // offset 0x1C
     s32 target;         // offset 0x20
     s32 nextTarget;     // offset 0x24
@@ -71,12 +71,12 @@ struct CamRec {
     s32 lastFrame;      // offset 0xB8
     f32 fov;            // offset 0xBC
     CamPose carFrame;   // offset 0xC0
-    CamPose poseF0;     // offset 0xF0
+    CamPose trailPose;  // offset 0xF0, trails the car (chase cameras)
     CamVec3 vel;        // offset 0x120
     CamVec3 carVel;     // offset 0x12C
-    u8 b138;            // offset 0x138
-    u8 b139;            // offset 0x139
-    f32 f13C;           // offset 0x13C
+    u8 reset;           // offset 0x138, the camera jumps this frame: no easing
+    u8 carReset;        // offset 0x139, reset because the car is new or restarting
+    f32 speedFrac;      // offset 0x13C, eased speed, 0 to 1
     CarBody* car;       // offset 0x140
     CarBody* lastCar;   // offset 0x144
     s32 tvCameraIndex;           // offset 0x148
@@ -88,10 +88,10 @@ struct CamRec {
     CamShakeState shakeState; // offset 0x160
     CamFovPulse funkyFov;   // offset 0x178
     CamLink link;       // offset 0x188
-    f32 f18C;           // offset 0x18C
+    f32 eyeLift;        // offset 0x18C, extra eye height while there's no ground under the eye
     f32 f190;           // offset 0x190
     f32 lastFov;           // offset 0x194
-    f32 f198;           // offset 0x198
+    f32 headingEase;    // offset 0x198, eased weight for turning the trailing frame
     f32 f19C;           // offset 0x19C
     f32 f1A0;           // offset 0x1A0
     CamPose saved;      // offset 0x1A4, the saved pose (GetCurrentNamedCamPose)

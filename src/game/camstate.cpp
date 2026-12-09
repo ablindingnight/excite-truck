@@ -87,7 +87,7 @@ void CalculateCameraPoseFromCar(CamRec* c) {
     Vec3 euler;
     Vec3 flipEuler;
     CVec3 w;
-    if (c->b138) {
+    if (c->reset) {
         c->v28.x = 0.0f;
         c->v28.y = 1.0f;
         c->v28.z = 0.0f;
@@ -117,7 +117,7 @@ void CalculateCameraPoseFromCar(CamRec* c) {
         n.y = n.y + c->carFrame.basis.y.y * (1.0f - s);
         n.z = n.z + c->carFrame.basis.y.z * (1.0f - s);
     }
-    f32 k = c->b138 ? 0.0f : 0.95f;
+    f32 k = c->reset ? 0.0f : 0.95f;
     c->v28.x = c->v28.x * k;
     c->v28.y = c->v28.y * k;
     c->v28.z = c->v28.z * k;
@@ -129,7 +129,7 @@ void CalculateCameraPoseFromCar(CamRec* c) {
     PSVECCrossProduct(&c->pose.basis.y, &c->pose.basis.z, &c->pose.basis.x);
     PSVECCrossProduct(&c->pose.basis.x, &c->pose.basis.y, &c->pose.basis.z);
     Orthonormalize(&c->pose);
-    if (!c->b138) {
+    if (!c->reset) {
         ScV(&c->v34.x, &c->v34.x, 0.96f);
         bounce.Set(fn_8018AE3C(c->car), fn_8018AE44(c->car), fn_8018AE4C(c->car));
         CsAddScaled(&c->v34.x, &c->v34.x, &bounce.x, 1.0f - 0.96f);
@@ -296,7 +296,7 @@ void UpdateCameraOrientation(CamRec* cr, f32 fov, f32 dist, f32 zoom, f32 stiff)
 // Moves the camera by `move` in the car frame, then levels its up vector (0x28) toward the ground
 // normal below the target (or the car's up axis), and rebuilds the frame around it.
 void AdjustCameraForGround(CamRec* c, const CVec3* move) {
-    if (c->b138) {
+    if (c->reset) {
         c->v28.x = 0.0f;
         c->v28.y = 1.0f;
         c->v28.z = 0.0f;
@@ -328,7 +328,7 @@ void AdjustCameraForGround(CamRec* c, const CVec3* move) {
         n.y = n.y + c->carFrame.basis.y.y * (1.0f - s);
         n.z = n.z + c->carFrame.basis.y.z * (1.0f - s);
     }
-    f32 k = c->b138 ? 0.0f : 0.9f;
+    f32 k = c->reset ? 0.0f : 0.9f;
     c->v28.x = c->v28.x * k;
     c->v28.y = c->v28.y * k;
     c->v28.z = c->v28.z * k;

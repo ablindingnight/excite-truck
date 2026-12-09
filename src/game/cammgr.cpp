@@ -591,8 +591,8 @@ void InitializeCameraManager(int /* nViews */) {
     for (int i = 0; i < 4;) {
         memset(c, 0, 0x228);
         c->w0 = i++;
-        c->f8 = 0.0f;
-        c->fC = 0.0f;
+        c->zoomTime = 0.0f;
+        c->blendTime = 0.0f;
         c->nextTarget = 0;
         c->target = 0;
         c->nextMode = 10;
@@ -603,7 +603,7 @@ void InitializeCameraManager(int /* nViews */) {
         c->v34.x = 0.0f;
         c->v34.y = 0.0f;
         c->v34.z = 0.0f;
-        c->b138 = 1;
+        c->reset = 1;
         c->pose.basis.x.x = 1.0f;
         c->pose.basis.x.y = 0.0f;
         c->pose.basis.x.z = 0.0f;
@@ -623,18 +623,18 @@ void InitializeCameraManager(int /* nViews */) {
         c->carVel.x = 0.0f;
         c->carVel.y = 0.0f;
         c->carVel.z = 0.0f;
-        c->poseF0.basis.x.x = 1.0f;
-        c->poseF0.basis.x.y = 0.0f;
-        c->poseF0.basis.x.z = 0.0f;
-        c->poseF0.basis.y.x = 0.0f;
-        c->poseF0.basis.y.y = 1.0f;
-        c->poseF0.basis.y.z = 0.0f;
-        c->poseF0.basis.z.x = 0.0f;
-        c->poseF0.basis.z.y = 0.0f;
-        c->poseF0.basis.z.z = 1.0f;
-        c->poseF0.origin.x = 0.0f;
-        c->poseF0.origin.y = 0.0f;
-        c->poseF0.origin.z = 0.0f;
+        c->trailPose.basis.x.x = 1.0f;
+        c->trailPose.basis.x.y = 0.0f;
+        c->trailPose.basis.x.z = 0.0f;
+        c->trailPose.basis.y.x = 0.0f;
+        c->trailPose.basis.y.y = 1.0f;
+        c->trailPose.basis.y.z = 0.0f;
+        c->trailPose.basis.z.x = 0.0f;
+        c->trailPose.basis.z.y = 0.0f;
+        c->trailPose.basis.z.z = 1.0f;
+        c->trailPose.origin.x = 0.0f;
+        c->trailPose.origin.y = 0.0f;
+        c->trailPose.origin.z = 0.0f;
         c->carFrame.basis.x.x = 1.0f;
         c->carFrame.basis.x.y = 0.0f;
         c->carFrame.basis.x.z = 0.0f;
@@ -649,7 +649,7 @@ void InitializeCameraManager(int /* nViews */) {
         c->carFrame.origin.z = 0.0f;
         c->car = 0;
         c->lastCar = 0;
-        c->w4 = 10;
+        c->prevMode = 10;
         c->w1C = 10;
         c->saved.basis.x.x = 1.0f;
         c->saved.basis.x.y = 0.0f;
@@ -693,13 +693,13 @@ void ResetCameraManager(void) {
     fn_802733C8();
     CamRec* c = gCameraRecords;
     for (int i = 0; i < 4; i++) {
-        c->f8 = 0.0f;
-        c->fC = 0.0f;
+        c->zoomTime = 0.0f;
+        c->blendTime = 0.0f;
         c->lastCar = 0;
         c->lastFrame = -1;
-        c->b138 = 1;
-        c->b139 = 1;
-        c->f13C = 0.0f;
+        c->reset = 1;
+        c->carReset = 1;
+        c->speedFrac = 0.0f;
         c->eye.x = 0.0f;
         c->eye.y = 0.0f;
         c->eye.z = 0.0f;
@@ -712,7 +712,7 @@ void ResetCameraManager(void) {
         ResetFunkyFov((FunkyFov*)&c->funkyFov);
         c->shakeStartTime = -100.0f;
         c->orbitAngle = i;
-        c->f198 = 0.0f;
+        c->headingEase = 0.0f;
         c->f19C = 0.0f;
         c->w14C = -1;
         c->w150 = -1;
@@ -884,11 +884,11 @@ void UpdateCameraTracking(CamView* view, int idx) {
     view->tanHalf = tan(0.5f * c->fov);
     view->rumble = CameraRumble(c);
     view->f54 = c->f1A0;
-    if (c->b138) {
+    if (c->reset) {
         flags |= 0x10;
     }
-    c->b138 = 0;
-    c->b139 = 0;
+    c->reset = 0;
+    c->carReset = 0;
     view->modeB = c->mode;
     view->car = c->target;
     view->flags = flags;
@@ -984,7 +984,7 @@ void HandleCrashCameraEffect(CamRec* c) {
 }
 
 void ApplyFreeCamPose(CamRec* c) {
-    if (c->b138) {
+    if (c->reset) {
         // An int counter against the unsigned array size: IRO leaves the loop, the backend unrolls it and keeps the
         // stores in source order (FACTS BACKEND-UNROLL-KEEPS-WHOLE-OBJECT-ALIAS), as retail.
         for (int i = 0; i < sizeof(gFreeCamPose.m) / sizeof(gFreeCamPose.m[0]); i++) {
@@ -1332,16 +1332,16 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
     c->carFrame.origin.x += d.x;
     c->carFrame.origin.y += d.y;
     c->carFrame.origin.z += d.z;
-    if (c->mode != c->w4 && !(c->mode == 4 && c->w4 == 0x19) && !(c->w4 == 4 && c->mode == 0x19)) {
-        c->b138 = 1;
+    if (c->mode != c->prevMode && !(c->mode == 4 && c->prevMode == 0x19) && !(c->prevMode == 4 && c->mode == 0x19)) {
+        c->reset = 1;
     }
     AdvanceCameraCycle(c);
     if (c->lastCar != c->car) {
-        c->b139 = 1;
+        c->carReset = 1;
         c->lastCar = c->car;
-        c->b138 = 1;
+        c->reset = 1;
     }
-    if (c->b138) {
+    if (c->reset) {
         ResetGroundHint(&c->camGroundHint);
     }
     c->eye.x = c->carFrame.origin.x;
@@ -1349,10 +1349,10 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
     c->eye.z = c->carFrame.origin.z;
     if (!IsPhysicsPaused()) {
         f32 r = RumbleForSpeed(c->car->speed);
-        if (!c->b138 && !c->b139) {
-            c->f13C = c->f13C + 0.05f * (r - c->f13C);
+        if (!c->reset && !c->carReset) {
+            c->speedFrac = c->speedFrac + 0.05f * (r - c->speedFrac);
         } else {
-            c->f13C = r;
+            c->speedFrac = r;
         }
     }
     if (!fn_8026A698(c, idx)) {
@@ -1474,9 +1474,9 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
         }
     }
     PushScriptCamNode(c);
-    c->w4 = c->mode;
+    c->prevMode = c->mode;
     c->lastFov = c->fov;
-    if (fn_80268BA4(c->mode) && !c->b138 && !c->b139) {
+    if (fn_80268BA4(c->mode) && !c->reset && !c->carReset) {
         f32 w;
         f32 now = gPhysicsTime;
         f32 scale = 0.0014f * lbl_8055C4B0;
@@ -1512,9 +1512,9 @@ void DebugPrint(const char* fmt, ...);
 // returns the pose and fov, leaving the live camera alone.
 void CalculateCameraPose(int idx, int type, CamPose* pose, f32* fov) {
     CamRec c = gCameraRecords[idx];
-    c.w4 = 0x15;
+    c.prevMode = 0x15;
     c.mode = type;
-    c.b138 = 1;
+    c.reset = 1;
     switch (type) {
     case 1:
         fn_8027445C(&c);
@@ -1575,9 +1575,9 @@ void StartCameraTransition(CarBody* car) {
     for (int i = 0; i < 4; i++) {
         CamRec* c = GetCameraRecord(i);
         if (c->car == car) {
-            c->b139 = 1;
-            c->b138 = 1;
-            c->f13C = RumbleForSpeed(c->car->speed);
+            c->carReset = 1;
+            c->reset = 1;
+            c->speedFrac = RumbleForSpeed(c->car->speed);
             c->f154 = 0.0f;
             c->shakeStartTime = 0.0f;
             c->prev.pose = c->pose;

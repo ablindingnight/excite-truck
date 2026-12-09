@@ -1248,7 +1248,7 @@ void fn_802733F0(void) {}
 
 void AdvanceCameraCycle(u8* p) {
     CamRec* r = (CamRec*)p;
-    if (!r->b138 && lbl_8055F558) {
+    if (!r->reset && lbl_8055F558) {
         int t = CameraModeToCycleIndex(r->mode);
         if (t != 6) {
             CamCycle* c = &gCamCycles[t];
@@ -1256,7 +1256,7 @@ void AdvanceCameraCycle(u8* p) {
                 c->cur = 0;
             }
             if (c->count > 1) {
-                r->b138 = 1;
+                r->reset = 1;
             }
         }
     }
@@ -1419,7 +1419,7 @@ void camera_car(u8* p, int ci) {
     case 4:
     case 5:
     case 7: {
-        int t = CameraModeToCycleIndex(r->w4);
+        int t = CameraModeToCycleIndex(r->prevMode);
         if (!(t == 6 || t == 0 || t == ci)) {
             CamCycle* o = &gCamCycles[t];
             CopyCameraData(v->type, lbl_80346BA0[o->first + o->cur].type, p);
