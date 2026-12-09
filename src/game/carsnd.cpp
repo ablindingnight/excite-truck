@@ -214,7 +214,7 @@ extern const float lbl_805633D4, lbl_805633D8, lbl_805633DC, lbl_805633E0, lbl_8
 extern const float lbl_805633EC, lbl_805633F0;
 extern "C" int RandomInt(int a, int b);
 extern "C" int GetPhysViewCount(void);
-extern "C" int fn_801796C4(void);
+extern "C" int IsChalListOpen(void);
 extern "C" float GetGroundHeightKeepHint(short *cell, float x, float z);
 extern "C" void SetRaceMusicFadeTarget(float);
 extern "C" long HasTrackMusic(void);
@@ -362,7 +362,7 @@ void CarSound::Update() {
         dir.z *= inv;
         single = GetPhysViewCount() == 1;
         boosting = 0;
-        if (!fn_801796C4() && single && vehicle->mtx.pos.y - ground > lbl_805633A4 && speed > lbl_805633A8 &&
+        if (!IsChalListOpen() && single && vehicle->mtx.pos.y - ground > lbl_805633A4 && speed > lbl_805633A8 &&
             dir.y > lbl_805633AC && (!HasTrackMusic() || HasNoTrackMusic())) {
             boosting = 1;
         }

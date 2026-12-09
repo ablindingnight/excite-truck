@@ -172,7 +172,7 @@ void StartRingChalSet(int a, int b, int c);
 GameMode* GetGameMode(void);
 
 void UpdateUIPulse(int a);
-void fn_801796BC(int a);
+void SetChalListOpenRequest(int a);
 void SetNamedCamera(const char* name, int a);
 int GetWorldFadeAlpha(void);
 void DrawTextElementf(void* elem, const char* fmt, ...);
@@ -199,7 +199,7 @@ int IsCarInBound(TCar* car, TPath* path);
 void StartReturnToCarCam(int a);
 void SnapToGround(void* p);
 void fn_802A95A8(const void* a, const void* b);
-void fn_802A95AC(int a);
+void SetZoneLiteFreeLaps(int a);
 void DrawArtElem(void* art, s32 color, s32 tex);
 void FormatTime(char* buf, s32 size, int fields, f32 secs);  // format a time
 void PrintLayoutText(ILayout* l, const char* elem, const char* fmt, ...);
@@ -406,7 +406,7 @@ public:
             t->active = 1;
             if (t->path) {
                 fn_802A95A8(&t->mid, &t->dir);
-                fn_802A95AC(1);
+                SetZoneLiteFreeLaps(1);
             }
         }
     }
@@ -1520,7 +1520,7 @@ inline int ChalList::Key(int k) {
 inline void ChalList::Start(void) {
     TVec2 b;
     TVec2 a;
-    fn_801796BC(1);
+    SetChalListOpenRequest(1);
     {
         int n = GetTutorialLevelInEvent();
         if (gTutorialPassedNewLevel && n <= gTutorialChallenges.count) {
@@ -1563,7 +1563,7 @@ inline void ChalList::Update(void) {
         ((RigidBody*)car)->SetState(&m, RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));
     }
     if (pick) {
-        fn_801796BC(0);
+        SetChalListOpenRequest(0);
         pick = 0;
         done = 1;
         gTutorialChallengeIndex = sel;

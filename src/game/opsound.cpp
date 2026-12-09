@@ -236,7 +236,7 @@ void ShowSoundMenu(const char* layout) {
 }
 }
 
-extern "C" void fn_8023D1C0(void) {
+extern "C" void ShowSoundOptions(void) {
     gSoundMenuOpenMode = 0;
     ShowSoundMenu("sound.lyt");
     gSoundMenuOpenMode = 2;

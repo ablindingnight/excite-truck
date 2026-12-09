@@ -37,7 +37,7 @@ int PollQueuedEvent(QueuedEvent* out) {
     return PopQueuedEvent(out);
 }
 
-void fn_80127A84(s32* a, s32* b, s32* c) {
+void GetMouseState(s32* a, s32* b, s32* c) {
     *a = gMouseX;
     *b = gMouseY;
     *c = gMouseButtons;

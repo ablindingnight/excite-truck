@@ -624,7 +624,7 @@ void SetPhysicsFrame(s32 frame);
 int IsPlayerDrivingCar(s32 car);
 int IsPlayerActive(s32 car);
 int fn_802B02C8(RVec3* p);
-int fn_801796C4(void);
+int IsChalListOpen(void);
 void RespawnArenaCar(s32 car);
 
 
@@ -726,7 +726,7 @@ void HybridDriver::v48(void) {
             f30 = Mph(40.0f) + (dist - kSix * Mph(40.0f));
         }
     }
-    if (fn_801796C4() || !lbl_8055E522) {
+    if (IsChalListOpen() || !lbl_8055E522) {
         f2C = now;
         f34 = 1;
     }
@@ -1363,7 +1363,7 @@ void PlayerDriver::vf48(void) {
         lbl_8055E52C = 0;
     }
     hold = input->Horn();
-    if (fn_801796B4() || fn_801796C4()) {
+    if (fn_801796B4() || IsChalListOpen()) {
         SetCarBrake(body, 1.0f);
         SetCarThrottle(body, 0.0f);
         SetCarSteering(body, 0.0f);
@@ -1424,7 +1424,7 @@ void PlayerDriver::vf48(void) {
     gb = f40 + 0.2f * MaxF(MinF(1.0f, grip), 0.0f);
     fn_8018AE54(body);
     odd = (gPhysicsFrame >> 1) & 1;
-    if (!fn_801796B4() && IsReplayRecording() && !fn_801796C4() &&
+    if (!fn_801796B4() && IsReplayRecording() && !IsChalListOpen() &&
         NearZero(body->f2690)) {
         const f32* v;
         f32 buzz;

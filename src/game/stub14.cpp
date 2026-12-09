@@ -5,6 +5,6 @@
 
 extern "C" {
 
-void fn_802BC328(const char*) {}
+void SetWMapGen(const char*) {}
 
 }  // extern "C"

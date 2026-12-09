@@ -218,7 +218,7 @@ void fn_8026ED64(s32* cam, f32 lift, f32* pos, f32* target) {
 
 f32 GetGroundHeightKeepHint(const s16* hint, f32 x, f32 z);
 int GetGroundHeightAndNormal(f32* pos, f32* h, int a, int b, int (*filter)(int));
-f32 fn_8026A520(int i);
+f32 GetCamZoomTimer(int i);
 int fn_8026F408(int n);
 
 // The ground height at (x, z), raised to any obstacle top found there.
@@ -299,7 +299,7 @@ void UpdateCameraHeightTracking(CamRec* cr, f32* pos, f32* target) {
         rv = r->v[2];
         t = Unit01(rv, 0.0f, 1.0f);
         EaseGroundHeight(t, onGround, h, r);
-        zoom = fn_8026A520(car->index) > 0.0f;
+        zoom = GetCamZoomTimer(car->index) > 0.0f;
         if (zoom) {
             v = 2.5f * 0.016683351f + r->v[3];
             r->v[3] = v < 1.0f ? v : 1.0f;

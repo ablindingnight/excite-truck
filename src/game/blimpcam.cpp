@@ -89,7 +89,7 @@ extern f32 gFreeCamYaw;        // its yaw
 extern f32 gFreeCamPitch;        // its pitch
 extern s32 gScreenWidth;        // screen width
 extern s32 gScreenHeight;        // screen height
-void fn_80127A84(s32* x, s32* y, s32* buttons);
+void GetMouseState(s32* x, s32* y, s32* buttons);
 int ReadJoyStatus(FreePad* pad, int chan);
 u32 GetMilliseconds(void);
 int IsKeyDown(int key);
@@ -165,7 +165,7 @@ void UpdateFlyCam(void) {
     f32 h;
     CamGate gate;
 
-    fn_80127A84(&mx, &my, &buttons);
+    GetMouseState(&mx, &my, &buttons);
     gate = (CamGate)gFlyCamGate;
     free = 1;
     if (gate && !gate(mx, my)) {
@@ -960,16 +960,16 @@ void SetDebugCameraMode(s32 mode) {
     ResetGroundHint(&gBlimpCamState.hint);
 }
 
-void fn_8026E204(void* hi) {
+void SetBlimpCamFlags(void* hi) {
     gBlimpCamFlags = hi;
 }
 
 extern void *gBlimpCamFlags;
-void* fn_8026E20C(void) {
+void* GetBlimpCamFlags(void) {
     return gBlimpCamFlags;
 }
 
-void* fn_8026E214(void* value) {
+void* SetFlyCamGate(void* value) {
     void* old = gFlyCamGate;
     gFlyCamGate = value;
     return old;

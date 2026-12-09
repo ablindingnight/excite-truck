@@ -57,8 +57,8 @@ void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (
 int SafeSprintf(char* buf, u32 size, const char* fmt, ...);
 const char* GetLocalizedString(const char* key);
 void DrawLayoutTextF(ILayout* layout, const char* name, const char* fmt, ...);
-u32 fn_8026E20C(void);
-void fn_8026E204(u32 flags);
+u32 GetBlimpCamFlags(void);
+void SetBlimpCamFlags(u32 flags);
 int IsPhysicsPaused(void);
 void FlushDashDrawing(void);
 int IsHomeButtonActive(void);
@@ -95,7 +95,7 @@ void CancelScriptMovie(void);
 void EndRecordingOnTick(void);
 void StartMovieRecording(const char* name);
 void SetCameraNextMode(int cam, int a, int b);
-void fn_8027888C(int unk);
+void SetFreezeRequested(int unk);
 void QueueNextViewTarget(int unk);
 void QueuePrevViewTarget(int unk);
 void SetDebugCameraMode(int cam);
@@ -211,12 +211,12 @@ void BuildReplayActions(void) {
 
 int IsReplayActionAllowed(s32 action) { return gReplayActionList.list.Has(action); }
 
-void fn_80008618(u32 bit) {
-    u32 flags = fn_8026E20C();
-    fn_8026E204(flags & bit ? flags & ~bit : flags | bit);
+void ToggleBlimpCamFlag(u32 bit) {
+    u32 flags = GetBlimpCamFlags();
+    SetBlimpCamFlags(flags & bit ? flags & ~bit : flags | bit);
 }
 
-int fn_8000865C(void) { return (GetWorldRaceOpts()->flags >> 1) & 1; }
+int IsMirrorMode(void) { return (GetWorldRaceOpts()->flags >> 1) & 1; }
 
 
 ActionPrompt gReplayPrompts[7] = {
@@ -303,9 +303,9 @@ void DrawReplayPrompts(int camera) {
             DrawLayoutTextF(gReplayLayout, "title", "%s", s_playTitle.Get());
         }
         if (camera != 4) {
-            if (camera == 13 && fn_8000865C()) {
+            if (camera == 13 && IsMirrorMode()) {
                 camera = 12;
-            } else if (camera == 12 && fn_8000865C()) {
+            } else if (camera == 12 && IsMirrorMode()) {
                 camera = 13;
             }
             switch (camera) {
@@ -344,9 +344,9 @@ int GetReplayCameraInput(void) {
     if (!gReplayResultsUp && !IsHomeButtonActive() && ReadJoyStatus(&pad, 0)) {
         u32 dir = pad.dir;
         if (dir == 8) {
-            camMode = fn_8000865C() ? CAM_RIGHT : CAM_LEFT;
+            camMode = IsMirrorMode() ? CAM_RIGHT : CAM_LEFT;
         } else if (dir == 2) {
-            camMode = fn_8000865C() ? CAM_LEFT : CAM_RIGHT;
+            camMode = IsMirrorMode() ? CAM_LEFT : CAM_RIGHT;
         } else if (dir == 4) {
             camMode = 7;
         } else if (dir == 1) {
@@ -546,18 +546,18 @@ void RunDebugReplay(void) {
                 } else {
                     PausePhysics();
                 }
-                fn_8027888C(0);
+                SetFreezeRequested(0);
                 break;
             case 's':
                 resume = 1;
-                fn_8027888C(0);
+                SetFreezeRequested(0);
                 ResumePhysics();
                 break;
             case 'F':
-                fn_8027888C(1);
+                SetFreezeRequested(1);
                 break;
             case 'f':
-                fn_8027888C(0);
+                SetFreezeRequested(0);
                 break;
             case 't':
                 fn_80278894(0);
@@ -794,13 +794,13 @@ void RunReplay(void) {
                     SetDebugCameraMode(1);
                     break;
                 case 0xB:
-                    fn_80008618(1);
+                    ToggleBlimpCamFlag(1);
                     break;
                 case 0xC:
-                    fn_80008618(2);
+                    ToggleBlimpCamFlag(2);
                     break;
                 case 0xD:
-                    fn_80008618(4);
+                    ToggleBlimpCamFlag(4);
                     break;
                 case 0xE:
                     break;

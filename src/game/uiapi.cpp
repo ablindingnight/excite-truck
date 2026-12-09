@@ -151,7 +151,7 @@ extern "C" UITable* gGenericUITable;
 extern "C" CycleList* gGenericButtonList;
 extern "C" NameList* gGenericTabList;
 extern "C" int gUIStartMemory;
-extern "C" void fn_802ECC18(int);
+extern "C" void SetUIActive(int);
 extern "C" void fn_8021676C(void);
 extern "C" void fn_8022A7D0(void);
 extern "C" void ReleaseMusicPlayer(void);
@@ -304,7 +304,7 @@ extern "C" void UIBeginMode(int mode) {
     SafeStrCopy(gLastLayoutName, gFirstLayoutName, 100);
     const char* label = lite ? "UIBeginLite" : "UIBegin";
     DebugPrint("%s: overhead = %dK", label, (GetHeapUsedBytes(0) - gUIStartMemory) / 1024);
-    fn_802ECC18(1);
+    SetUIActive(1);
 }
 
 // UIEnd: tears down what UIBegin set up (mode 0 = lite: only the two lite arrows were loaded).
@@ -312,7 +312,7 @@ extern "C" void UIEndMode(int mode) {
     int j;
     bool lite;
     int i;
-    fn_802ECC18(0);
+    SetUIActive(0);
     lite = mode == 0;
     for (i = 0; i < 8; i++) {
         for (j = 0; j < 4; j++) {

@@ -82,14 +82,14 @@ void DisableWidgetGroup(Window* win, int g);
 void fn_80218B88(Window* win, int g, int a, int b);
 void AddWidgetToWindow(Window* w, Widget* widget, int group);
 #ifdef __MWERKS__
-int fn_8012742C(void);  // defined char in unk_80127398.cpp; MWCC callees extend r3, retail callers read it whole
+int IsRaceAbortRequested(void);  // defined char in unk_80127398.cpp; MWCC callees extend r3, retail callers read it whole
 #else
-char fn_8012742C(void);  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
+char IsRaceAbortRequested(void);  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
 #endif
 void PlayUISound(int sound);
 void ResumeGameTime(void);
 void SetScanlineEffect(int a);
-void fn_80127A84(s32* x, s32* y, s32* b);
+void GetMouseState(s32* x, s32* y, s32* b);
 void PushUiAnimeState(void);
 void OpenWindowWidgets(Window* w);
 void CallWindowFade(Window* w, int phase, WinFade* fade, f32 t);
@@ -377,7 +377,7 @@ s32 RunWindow(Window* w) {
     s32 b;
     WinFade fade;
     gWidgetWindowDepth++;
-    if (fn_8012742C()) {
+    if (IsRaceAbortRequested()) {
         return -1;
     }
     if (w->noSound) {
@@ -387,7 +387,7 @@ s32 RunWindow(Window* w) {
     }
     SetScanlineEffect(0);
     gUiWindowOpened = 1;
-    fn_80127A84(&gPointerX, &gPointerY, &b);
+    GetMouseState(&gPointerX, &gPointerY, &b);
     fade.in = 0.0f;
     prev = gActiveWindow;
     gActiveWindow = w;
@@ -431,12 +431,12 @@ s32 RunWindow(Window* w) {
         RunWidgetWindowFrame();
         t += rate * GetUIFrameTime();
         gWidgetWindowFade = MinF(t, 1.0f);
-        if (fn_8012742C()) {
+        if (IsRaceAbortRequested()) {
             gWidgetWindowResult = -1;
             break;
         }
     }
-    fn_8012742C();
+    IsRaceAbortRequested();
     if (gWidgetWindowResult == -1) {
         SetUiAnimeForward();
     } else {
@@ -458,7 +458,7 @@ s32 RunWindow(Window* w) {
     for (;;) {
         tOut = MaxF(zero, tOut);
         gWidgetWindowFade = tOut;
-        if (fn_8012742C()) {
+        if (IsRaceAbortRequested()) {
             gWidgetWindowResult = -1;
             break;
         }

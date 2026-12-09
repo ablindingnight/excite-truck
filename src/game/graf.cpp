@@ -185,7 +185,7 @@ GModelHandler* CreateHermiteDroneTMH(void);
 GModelHandler* CreateFabricTMH(void);
 GModelHandler* CreateFacingTestTrackModifier(void);
 GModelHandler* CreateScrollingTrackModifier(void);
-GModelHandler* fn_801EB0E8(void);
+GModelHandler* CreateSanityTMH(void);
 }
 
 const GrafFactory gTrackModifierFactories[25] = {
@@ -197,7 +197,7 @@ const GrafFactory gTrackModifierFactories[25] = {
     {"Linear Drone", CreateLinearDroneTMH},     {"Cross Fader", CreateXfaderTrackModifier},  {"Flare Source", CreateFlareSource},
     {"Water", CreateWaterTrackModifier},            {"Hermite path", CreateHermitePathTMH}, {"Hermite drone", CreateHermiteDroneTMH},
     {"Fabric", CreateFabricTMH},           {"Facing Test", CreateFacingTestTrackModifier},  {"Scrolling", CreateScrollingTrackModifier},
-    {"Sanity", fn_801EB0E8},
+    {"Sanity", CreateSanityTMH},
 };
 
 s32 gSkyModel = -1;  // psky.mod
@@ -258,7 +258,7 @@ void TraverseGrafTree(GNode* root, GrafVisitor* v) {
     }
 }
 
-GModelHandler* fn_801EB0E8(void) { return 0; }
+GModelHandler* CreateSanityTMH(void) { return 0; }
 
 int ValidateDisplayType(int type) { return type >= 0 && type < 24; }
 

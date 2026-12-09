@@ -1922,7 +1922,7 @@ void SetInterludeTeleportFacePoint(void) {
     lbl_8055E83D = 1;
 }
 
-void fn_801C7A28(void) {
+void StartInterludeSecondCarPick(void) {
     gInterludeTeleportOffset = gInterludeCursor;
     gInterludePicking = 0;
     gInterludePickCallback = fn_801C6CB0;
@@ -2345,7 +2345,7 @@ void BuildInterludeEditorMenus(void) {
     m->count = 2;
     m->items = new ("mi") DebugMenuEntry[2];
     i = 0;
-    SetItem(&m->items[i++], "Continue", fn_801C7A28, 14, 0);
+    SetItem(&m->items[i++], "Continue", StartInterludeSecondCarPick, 14, 0);
     SetItem(&m->items[i++], "Cancel", ResetInterludeEntry, 0, 0);
     m = &gInterludeMenus[19];
     m->title = "CAR SPEED?";

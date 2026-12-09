@@ -79,7 +79,7 @@ void ClearDashRows(void);
 extern s32 gScreenWidth;
 extern s32 gScreenHeight;
 void GetViewRect(int* x, int* y, int* w, int* h, int player);
-int fn_801E89EC(void);
+int GetRaceState(void);
 }  // extern "C"
 void IsEscapeMenuActive(void);
 extern "C" {
@@ -455,7 +455,7 @@ void InitRaceInfo(void) {
     }
 }
 
-void fn_800054E0(void) {
+void ResetFrameTimes(void) {
     int i;
     for (i = 0; i < sizeof(gFrameTimes.values) / sizeof(gFrameTimes.values[0]); i++) {
         gFrameTimes.values[i] = 0.0f;
@@ -583,7 +583,7 @@ void DrawOverlays(void) {
         }
         Viewport vp(x, y, w, h);
         overlay->ChooseCamera();
-        if (fn_801E89EC() != 3) {
+        if (GetRaceState() != 3) {
             IsEscapeMenuActive();
             if (!overlay->IsFullScreen() || i == 0) {
                 overlay->Draw();
@@ -598,7 +598,7 @@ void DrawOverlays(void) {
         ClearDashRows();
         Viewport vp2(0, 0, gScreenWidth, gScreenHeight);
         overlay2->ChooseCamera();
-        if (fn_801E89EC() != 3) {
+        if (GetRaceState() != 3) {
             IsEscapeMenuActive();
             overlay2->DrawPlayer(j);
         }
@@ -1010,7 +1010,7 @@ void ResetRaceOverlays(void);
 void InitRaceOverlays(void) {
     LoadTipsSequence();
     EnableKeyboardBindings();
-    fn_800054E0();
+    ResetFrameTimes();
     LoadDashFonts("uifnt_o.gtx");
     LoadDashboardAssets();
     CreateDashSoundPlayer();

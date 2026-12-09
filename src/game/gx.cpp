@@ -1976,7 +1976,7 @@ void SetHalfIndTexMtx(void) {
     GXSetIndTexMtx((GXIndTexMtxID)1, m, (s8)1);
 }
 
-void fn_802D30DC(void* p) { gBoundEnvMapTex = p; }
+void SetBoundEnvMapTex(void* p) { gBoundEnvMapTex = p; }
 
 void* GetAmbientMapTexObj(void) { return (u8*)gGxAmbientMap + 0x24; }
 

@@ -40,7 +40,7 @@ const char* GetLocalizedString(const char* key);  // localized string
 int ShowYesNoDialogSimple(const char* head, const char* body, int a);
 void UiAnimeTick(int which, f32* out, f32 t);
 void EditDefaultPlayerName(int slot);
-void fn_8023D1C0(void);
+void ShowSoundOptions(void);
 void LoadDisplayLayout(void);
 void LoadAudioLayout(void);
 void ShowControlsMenu(int);
@@ -507,7 +507,7 @@ void RunOptionsScreen(void) {
             EditDefaultPlayerName(IdentGetCurrentSlot());
             break;
         case 0:
-            fn_8023D1C0();
+            ShowSoundOptions();
             break;
         case 4:
             LoadDisplayLayout();

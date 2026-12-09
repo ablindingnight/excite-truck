@@ -383,7 +383,7 @@ extern void RunHomeMenu(void);
 extern void *radmalloc(s32);
 extern f32 gBinkFxpScales[];
 extern void CancelReadRequests(void *);
-void fn_8011FFB8(void *arg0, void *arg1);
+void RADSetMemory(void *arg0, void *arg1);
 extern void *gRadUserMalloc;
 extern void *gRadUserFree;
 extern void ***gPushedSlots;

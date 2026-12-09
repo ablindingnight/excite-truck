@@ -319,7 +319,7 @@ void RequestHomeMenu(void) {
 
 int IsHomeButtonActive(void) { return gHomeMenuShowing; }
 
-void fn_802ECC18(u8 idle) { gUIActive = idle; }
+void SetUIActive(u8 idle) { gUIActive = idle; }
 
 void DrawBlackFrame(void) {
     if (!LoadingFrame()) {

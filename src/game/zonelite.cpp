@@ -241,6 +241,6 @@ void ResetLapStates(void) {
 
 void fn_802A95A8(const ZV2* pos, const ZV2* dir) { SetZoneLine(pos, dir); }
 
-void fn_802A95AC(u8 on) { gZoneLiteFreeLaps = on; }
+void SetZoneLiteFreeLaps(u8 on) { gZoneLiteFreeLaps = on; }
 
 }  // extern "C"

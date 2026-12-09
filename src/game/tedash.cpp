@@ -180,7 +180,7 @@ void* GetCameraMatrix(void);
 void ComputeFanCellMaterial(s16 x, s16 z, s16 size);
 int PaintLayerWeight(s32 x, s32 z, s32 layer, s32 a, f32 t);
 void DrawLineSegment(V3* a, V3* b, u32 color, f32 w);
-s32 fn_8026E214(void* fn);
+s32 SetFlyCamGate(void* fn);
 void mrModelUnload(s32 h);
 void mrModelDraw(s32 h);
 void ResetTransformMatrix(void* m);
@@ -1143,12 +1143,12 @@ void LoadTedashValues(void) {
     gTedashLayout = LoadOverlayLayout("tedash.val");
     gTedashObjectLayer = 6;
     gTedashBrushes.count = 0;
-    gTedashSavedFlyCamGate = fn_8026E214((void*)fn_802B8728);
+    gTedashSavedFlyCamGate = SetFlyCamGate((void*)fn_802B8728);
     gTedashWorldMapModel = -1;
 }
 
 void FreeTedash(void) {
-    fn_8026E214((void*)gTedashSavedFlyCamGate);
+    SetFlyCamGate((void*)gTedashSavedFlyCamGate);
     SafeDelete(gTedashLayout);
     if (gTedashWorldMapModel != -1) {
         mrModelUnload(gTedashWorldMapModel);

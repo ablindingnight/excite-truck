@@ -83,7 +83,7 @@ void ForgetSplitScreenCarTexture(void);
 void UnloadTutorialAssets(void);
 void ClearAwardDisplay(void);
 void FreeUIText(void);
-void fn_801E7DEC(RaceSetup* rs);
+void EndWorld(RaceSetup* rs);
 void StartPostRacePhysics(int unk);
 void FinalizeRaceResults(void);
 void FillRaceStandings(RaceStandings* res);
@@ -137,11 +137,11 @@ int GetWorldNumPlayers(void);
 void SetCameraNextMode(int cam, int player, int unk);
 void UpdateWorld(void);
 void UpdatePhysicsDeltaTime(void);
-int fn_801E89EC(void);
+int GetRaceState(void);
 #ifdef __MWERKS__
-int fn_8012742C(void);  // defined char in unk_80127398.cpp; MWCC callees extend r3, retail callers read it whole
+int IsRaceAbortRequested(void);  // defined char in unk_80127398.cpp; MWCC callees extend r3, retail callers read it whole
 #else
-char fn_8012742C(void);  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
+char IsRaceAbortRequested(void);  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
 #endif
 void FadeOutAndEndRaceIfIdle(void);
 void SubmitAwards(void);
@@ -213,7 +213,7 @@ void fn_80204A50(void);
 void DrawGarageTweaks(void);
 int HandleGarageInput(int key);
 void ResetTweakFadeTimer(void);
-void fn_801DE150(void);
+void LeaveGarageTweaks(void);
 void DrawTedash(void);
 int HandleTedashKey(int key);
 void UpdateTedash(void);
@@ -280,7 +280,7 @@ GameModeEntry gGameModeTable[25] = {
     {fn_80265D94, NULL, NULL, NULL, NULL},
     {DrawVolumeDash, HandleVolumeDashKey, UpdateVolumeDash, OpenVolumeDash, CloseVolumeDash},
     {DrawTuneMode, HandleTuneModeKey, NULL, fn_80204A50, NULL},
-    {DrawGarageTweaks, HandleGarageInput, NULL, ResetTweakFadeTimer, fn_801DE150},
+    {DrawGarageTweaks, HandleGarageInput, NULL, ResetTweakFadeTimer, LeaveGarageTweaks},
     {DrawTedash, HandleTedashKey, UpdateTedash, EnterTedash, LeaveTedash},
     {fn_80148218, fn_8014821C, fn_80148224, fn_80148228, fn_8014822C},
     {fn_8000AC98, fn_8000AC9C, fn_8000ACA4, fn_8000ACA8, fn_8000ACAC},
@@ -462,7 +462,7 @@ void gameloop_end(RaceSetup* rs) {
     ClearAwardDisplay();
     FreeUIText();
     ClearWorldCallback(fn_8000AEC4);
-    fn_801E7DEC(rs);
+    EndWorld(rs);
 }
 
 void gameloop_postrace(RaceStandings* res) {
@@ -782,10 +782,10 @@ void game_loop(void) {
         gCurrentGameMode->update();
     }
     UpdateGameInput();
-    if (fn_801E89EC() == 3) {
+    if (GetRaceState() == 3) {
         DebugPrint("game_loop: The Race is over");
         gRaceRunning = 0;
-    } else if (fn_8012742C()) {
+    } else if (IsRaceAbortRequested()) {
         gRaceRunning = 0;
     }
     if (IsPlayerSnoozing()) {

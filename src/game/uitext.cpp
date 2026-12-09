@@ -12,7 +12,7 @@ size_t strlen(const char* s);
 int vsprintf(char* buf, const char* fmt, va_list args);
 int ResourceExists(const char* name);
 int HasTextBuffer(void);
-void fn_802344C4(int on);
+void SetGTextDrawing(int on);
 void QueueText(const char* text, u32 color, int flags, int unk, f32 x, f32 y, f32 scale);
 void RenderTextWithOutline(void);
 void DrawColoredText(const char* text, int font, f32 x, f32 y, u32 color, int flags, f32 scale, f32 z, f32 alpha);
@@ -71,7 +71,7 @@ void BeginUIText(void) {
     cam.origin.z = -(gScreenWidth / 2) / gProjectionScale;
     SetRenderCamera(&cam);
     gUITextDrawing = 1;
-    fn_802344C4(1);
+    SetGTextDrawing(1);
 }
 
 void EndUITextDraw(void) {
@@ -79,7 +79,7 @@ void EndUITextDraw(void) {
         RenderTextWithOutline();
     }
     gUITextDrawing = 0;
-    fn_802344C4(0);
+    SetGTextDrawing(0);
 }
 
 int GetUITextHeight(void) { return 0.4f * GetGTextFontHeight(gUiFont); }

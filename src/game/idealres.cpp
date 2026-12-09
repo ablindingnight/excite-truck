@@ -19,7 +19,7 @@ void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (
 void* ResourceGet(const char* name, u32 type, u32* info, s32* size, bool* first, bool* swap);
 int ReleaseResource(void* p);
 void* GetLineInfoByName(const char* name);
-void fn_8013C428(void* p);
+void FreeLineInfo(void* p);
 }
 
 // A V2 read from a big-endian file (was V2::Swap).
@@ -395,7 +395,7 @@ IdealLineRes* LoadIdealLineResource(const char* name) {
 }
 
 void FreeIdealLineResources(IdealLineRes** pr) {
-    fn_8013C428((*pr)->blips);
+    FreeLineInfo((*pr)->blips);
     ReleaseResource(*pr);
     *pr = 0;
 }

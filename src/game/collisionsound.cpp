@@ -144,7 +144,7 @@ extern const SoundInfo gCollisionSoundInfo[13]={
 };
 void InitializeCollisionSoundManager(){CollisionSoundManager* p=new ("CollisionSoundMan") CollisionSoundManager;gCollisionSoundManagerPtr=p;SetEventHandler(1,(void*)fn_801B3390);SetEventHandler(15,(void*)SendCollisionMessage);}
 
-void fn_801B34A4(){fn_801B3DBC(gCollisionSoundManagerPtr);memset(gCollisionEffectFrames,0,0x20);}
+void ResetCollisionSounds(){fn_801B3DBC(gCollisionSoundManagerPtr);memset(gCollisionEffectFrames,0,0x20);}
 
 void ProcessCollisionResponse(Contact* first,Contact* second,const RVec3& position,const RVec3& inputA,const RVec3& inputB,int kind){
  RVec3 vectorA=inputA;RVec3 vectorB=inputB;

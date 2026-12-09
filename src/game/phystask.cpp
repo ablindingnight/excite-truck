@@ -178,10 +178,10 @@ void ResetAllMorphGroups(void);
 void ClearAlarmEvents(void);
 void SavePopupSeenFlags(void);
 void ResetMasterState(void);
-void fn_801B34A4(void);
+void ResetCollisionSounds(void);
 void ClearJumpCamStates(void);
 void ResetTreeHits(void);
-void fn_80134998(void);
+void ResetRaceAi(void);
 void ResetDeity(void);
 void ResetRecordManagers(void);
 void EnableTrackCollision(void);
@@ -1110,10 +1110,10 @@ void ResetRacePhysics(void) {
     ClearAlarmEvents();
     SavePopupSeenFlags();
     ResetMasterState();
-    fn_801B34A4();
+    ResetCollisionSounds();
     ClearJumpCamStates();
     ResetTreeHits();
-    fn_80134998();
+    ResetRaceAi();
     ResetDeity();
     ResetRecordManagers();
     EnableTrackCollision();
@@ -1205,9 +1205,9 @@ s32 GetMessageSizeOfType(u32 type) {
 
 int fn_801796B4(void) { return lbl_8055E45D; }
 
-void fn_801796BC(u8 v) { gChalListOpenRequest = v; }
+void SetChalListOpenRequest(u8 v) { gChalListOpenRequest = v; }
 
-int fn_801796C4(void) { return gChalListOpen; }
+int IsChalListOpen(void) { return gChalListOpen; }
 
 void AppendPhysMsg(u8 type, const void* data, u32 n) { AppendMessageData(&gPhysMsgBuffer, type, data, n); }
 

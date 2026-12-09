@@ -19,11 +19,11 @@ void ClearKeyQueue(void);
 void ResetEventQueue(void);
 void LoadAllSlotPaths(void);
 #ifdef __MWERKS__
-int fn_8012742C(void);  // defined char in unk_80127398.cpp; MWCC callees extend r3, retail callers read it whole
+int IsRaceAbortRequested(void);  // defined char in unk_80127398.cpp; MWCC callees extend r3, retail callers read it whole
 #else
-char fn_8012742C(void);  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
+char IsRaceAbortRequested(void);  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
 #endif
-void fn_80127434(void);
+void ClearRaceAbortRequest(void);
 void UnloadAllSlotPaths(void);
 void fn_802ECEC0(void);
 }
@@ -68,8 +68,8 @@ void RunFrontEnd(void) {
     ResetEventQueue();
     InitFrontEndOptions();
     LoadAllSlotPaths();
-    if (fn_8012742C()) {
-        fn_80127434();
+    if (IsRaceAbortRequested()) {
+        ClearRaceAbortRequest();
     }
     if (OptE3Demo()) {
         InitDemoMode();

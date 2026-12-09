@@ -191,7 +191,7 @@ static inline void ReleaseLine(LineInfo* li) {
     }
 }
 
-void fn_8013C428(LineInfo* li) {
+void FreeLineInfo(LineInfo* li) {
     ReleaseLine(li);
 }
 

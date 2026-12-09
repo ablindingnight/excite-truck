@@ -1131,7 +1131,7 @@ extern "C" {
 int CountMatchingChildren(ValueTable* t, const char* name);
 int CountZoneChildren(ValueNode* t, const char* name);
 void ProjectGateOntoLine(Gate* g, Gate* prev, Gate* next);
-f32 fn_8013E300(const V2* v);
+f32 V2Length(const V2* v);
 
 }  // extern "C"
 
@@ -1142,7 +1142,7 @@ static inline void CopyLevel(ZoneLevel* l, ZoneLevel* prev, ValueNode* child) {
     l->gates = new ("zone[]") Gate[l->n];
     {
         ValPoint pt = child->FindChild("Zone")->GetPoint("tan");
-        f32 w = fn_8013E300((V2*)&pt) * 2.0f * GetDifficultyFloat("zone_gate_scale");
+        f32 w = V2Length((V2*)&pt) * 2.0f * GetDifficultyFloat("zone_gate_scale");
         for (j = 0; j < l->n; j++) {
             l->gates[j] = prev->gates[j];
             l->gates[j].Scale(w);
@@ -1363,7 +1363,7 @@ Gate& Gate::operator=(const Gate& o) {
     return *this;
 }
 
-extern "C" f32 fn_8013E300(const V2* v) { return sqrt(Len2(v->x, v->y)); }
+extern "C" f32 V2Length(const V2* v) { return sqrt(Len2(v->x, v->y)); }
 
 Gate::Gate(void) {}
 
@@ -2153,9 +2153,9 @@ extern s32 gPhysicsFrame;
 
 extern "C" ILPos LocateOnRacingLine(void* f, V2* p);
 
-extern "C" void fn_80141454(void) {}
+extern "C" void ZoneInit(void) {}
 
-extern "C" void fn_80141458(void) {}
+extern "C" void ZoneShutdown(void) {}
 
 extern "C" GameMode* CreateZoneMaster(RaceSetup* race) { return new ("ZoneMaster") ZoneMaster(race); }
 

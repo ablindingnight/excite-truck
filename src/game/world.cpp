@@ -196,7 +196,7 @@ void fn_8000D878(void);
 void fn_802C2C60(int a);
 void fn_802C8218(int a);
 void fn_80203FEC(void);
-void fn_802ECC18(int a);
+void SetUIActive(int a);
 void fn_80203FE8(void);
 void FreeTerChunks(void);
 void fn_802C2C6C(void);
@@ -463,7 +463,7 @@ void WorldBeginCommon(RaceSetup* s) {
     fn_80203FEC();
     fn_80127464();
     DebugPrint("WorldBeginCommon: %d msec", GetMilliseconds() - t0);
-    fn_802ECC18(1);
+    SetUIActive(1);
     fn_80127464();
 }
 
@@ -474,7 +474,7 @@ void BeginWorld(RaceSetup* s) {
 
 void WorldEndCommon(RaceSetup* s) {
     int i;
-    fn_802ECC18(0);
+    SetUIActive(0);
     fn_801E797C();
     fn_80203FE8();
     FreeTerChunks();
@@ -534,7 +534,7 @@ void WorldEndCommon(RaceSetup* s) {
     fn_8000D878();
 }
 
-void fn_801E7DEC(RaceSetup* s) { WorldEndCommon(s); }
+void EndWorld(RaceSetup* s) { WorldEndCommon(s); }
 
 s32 fn_801E7DF0(int i) { return lbl_80487CF0[i]; }
 
@@ -906,9 +906,9 @@ u32 fn_801E89C8(int view) {
     return (gWorld->views[view].flags >> 3) & 1;
 }
 
-s32 fn_801E89EC(void) { return gRaceState; }
+s32 GetRaceState(void) { return gRaceState; }
 
-void fn_801E89F4(s32 v) { gRaceState = v; }
+void SetRaceState(s32 v) { gRaceState = v; }
 
 void InitRandomWind(void) {
     gWind[0] = GetRandomFloatInRange(0, -1.0f, 1.0f);

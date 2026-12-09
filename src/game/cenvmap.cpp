@@ -76,7 +76,7 @@ void fn_802CB288(s32 rt);
 void SetGxAmbientMap(void* tex);
 void fn_802D3050(int a);
 void SetDestinationAlpha(int a);
-void fn_802D30DC(void* tex);
+void SetBoundEnvMapTex(void* tex);
 void SetGxBlendMode(u16 a);
 void LoadEnvironmentMapTexture(void* tex);
 void BlendTextures(void* dst, void* a, void* b, f32 t);
@@ -184,7 +184,7 @@ void SelectSkyTextureByElevation(ValVec3 dir) {
         int last = gEnvTextures.n - 1;
         result = GetGxTexture(gEnvTextures.data[last].tex);
     }
-    fn_802D30DC(result);
+    SetBoundEnvMapTex(result);
 }
 
 /* Helper name unproven */
@@ -491,7 +491,7 @@ void FreeEnvMaps(void) {
     ForgetEnvMapTexture(&gAmbientMapTexture);
     ForgetEnvMapTexture(&gImapTexture);
     SetGxAmbientMap(0);
-    fn_802D30DC(0);
+    SetBoundEnvMapTex(0);
     for (int i = 0; i < gEnvTextures.n; i++) {
         ForgetEnvMapTexture(&gEnvTextures.data[i].tex);
     }
@@ -518,6 +518,6 @@ void DrawEnvMapDebug(void) {
     }
 }
 
-void fn_80203F0C(const char*) {}
+void SetAutogenEnvMap(const char*) {}
 
 }  // extern "C"

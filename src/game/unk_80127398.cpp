@@ -37,11 +37,11 @@ void RunCallbackList(s32 arg0) {
     }
 }
 
-char fn_8012742C(void) {
+char IsRaceAbortRequested(void) {
     return gRaceAbortRequested;
 }
 
-void fn_80127434(void) {
+void ClearRaceAbortRequest(void) {
     gRaceAbortRequested = 0;
 }
 

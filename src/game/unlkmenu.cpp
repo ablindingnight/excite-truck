@@ -20,7 +20,7 @@ void UiAnimeTick(int which, f32* out, f32 t);
 void SetUiAnimeForward(void);
 void DebugPrint(const char* fmt, ...);  // debug print
 s32 GetMilliseconds(void);                   // milliseconds
-int fn_80019888(void);                   // reputation rating
+int RepGetRating(void);                   // reputation rating
 void LoadCarClassFile(void);
 void FreeCarClassFile(void);
 s32 FindCarClassByChassis(const char* chassis);
@@ -48,7 +48,7 @@ public:
         image = gxGetImage("chcklock.img");
         count = GetUnlockableCount();
         top = 0;
-        sprintf(title, "Game Reputation Rating: %d", fn_80019888());
+        sprintf(title, "Game Reputation Rating: %d", RepGetRating());
         downFlash = 0;
         upFlash = 0;
         DebugPrint("UnlockableList: list size is %d", count);
@@ -79,7 +79,7 @@ public:
         f32 textX = left + w / 2.8f;
         f32 nameScale = 22.0f / GetGTextFontHeight(font);
         f32 ptsScale = 20.0f / GetGTextFontHeight(font);
-        int rating = fn_80019888();
+        int rating = RepGetRating();
         f32 rowY = py;
         for (int i = 0; i < 3; i++) {
             if (top + i >= count) {

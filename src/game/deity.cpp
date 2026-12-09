@@ -184,8 +184,8 @@ void DisableAwardsForCar(int car);
 void EnableAwardsForCar(int car);
 void fn_801CB6B4(int car, int a, int b);
 void GetUtilCenterline(void);
-int fn_801E89EC(void);
-void fn_801E89F4(int a);
+int GetRaceState(void);
+void SetRaceState(int a);
 }  // extern "C"
 int IsLoadingActive(void);
 extern "C" {
@@ -893,7 +893,7 @@ void SetGreenFlagTime(f32 t) {
     gGreenFlagTimeSet = 1;
 }
 
-void fn_801B235C(void) { fn_801E89F4(3); }
+void fn_801B235C(void) { SetRaceState(3); }
 
 // Hand a car back to the AI and its HUD slot.
 static inline void ReleaseCar(DeityCar* c) {
@@ -907,7 +907,7 @@ void ProcessGreenFlagActivation(void) {
     if (IsPhysicsPaused()) {
         return;
     }
-    int r = fn_801E89EC();
+    int r = GetRaceState();
     f32 now = gPhysicsTime;
     if (!gGreenFlagTimeSet) {
         return;
@@ -916,7 +916,7 @@ void ProcessGreenFlagActivation(void) {
         return;
     }
     if (!r) {
-        fn_801E89F4(1);
+        SetRaceState(1);
         for (int i = 0; i < gDeityCarCount; i++) {
             ReleaseCar(&gDeityProxyList[i]);
         }
@@ -1045,7 +1045,7 @@ void SetGreenFlagTime(f32 t);
 
 void ResetDeityRace(void) {
     gGreenFlagTimeSet = 0;
-    fn_801E89F4(0);
+    SetRaceState(0);
     gCrossingQueue.n = 0;
     for (int i = 0; i < gDeityCarCount; i++) {
         gDeityProxyList[i].Reset();
@@ -1168,7 +1168,7 @@ void FillDeityStatus(DeityStatus* s) {
     for (int i = 0; i < gDeityCarCount; i++) {
         s->cars[i] = *gDeityProxyList[i].State();
     }
-    if (!fn_801E89EC()) {
+    if (!GetRaceState()) {
         if (gGreenFlagTimeSet) {
             f32 now = gPhysicsTime;
             s->countdown = (int)(gGreenFlagTime - now) + 1;

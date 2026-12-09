@@ -96,7 +96,7 @@ void SetCarHandbrake(CarBody* b, f32 v);
 void RequestCarGear(CarBody* b, s32 v);
 Link* GetDeityCarByIndex(int car);
 void SetMassListMotion(int car, RMtx* m, RVec3* vel, RVec3* avel);
-int fn_801E89EC(void);
+int GetRaceState(void);
 void ResetGroundHint(s16* h);
 void fn_80265D40(CarBody* b, s32 i);
 void fn_80265D44(CarBody* b);
@@ -189,7 +189,7 @@ int NetCar::Lost(void) const {
         r = FramesToSeconds(gPhysicsFrame, ptab[0].frame) > 2.0f;
     } else {
         r = 0;
-        if (fn_801E89EC() == 1 && GetMilliseconds() - time > 2000) {
+        if (GetRaceState() == 1 && GetMilliseconds() - time > 2000) {
             r = 1;
         }
     }

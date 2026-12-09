@@ -68,8 +68,8 @@ int AreRivalsEnabled(void);
 void AddDashboardTextRow(const char* text, int a, int b, int c, int flags, f32 scale);
 void AddDashboardRow(const char* text, int a, int b, int flags, f32 scale);
 
-int fn_801E89EC(void);
-int fn_80144F2C(void);
+int GetRaceState(void);
+int IsScoreShown(void);
 int fn_80144F34(int view, int team, u8* out);
 void LayoutToScreenPos(f32* ox, f32* oy, f32 x, f32 y, s32 unk);
 void DrawActionText(void);
@@ -577,14 +577,14 @@ void RacingOverlay::Draw(void) {
         if ((gRaceInfo->flags & 0x600) && DrawWarnings()) {
             warned = 1;
         }
-        if (fn_801E89EC() == 1 && !warned) {
+        if (GetRaceState() == 1 && !warned) {
             DrawTryAgain();
         }
     }
     if ((gRaceInfo->flags & 0x2000) && gRaceInfo->numViews == 1) {
         DrawStandings();
     }
-    if ((gRaceInfo->flags & 0x4000) && fn_80144F2C()) {
+    if ((gRaceInfo->flags & 0x4000) && IsScoreShown()) {
         DrawScore();
     }
     if (gRaceInfo->flags & 0x1000) {

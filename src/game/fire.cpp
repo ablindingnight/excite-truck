@@ -686,7 +686,7 @@ FireRing* RingFireMan::FindFree(void) {
     return 0;
 }
 
-extern "C" void fn_802991BC(EngineFireMan* m);
+extern "C" void CreateEngineFireEmitter(EngineFireMan* m);
 
 EngineFireMan::EngineFireMan(void) {
     int n = GetEfxCarCount();
@@ -703,7 +703,7 @@ EngineFireMan::EngineFireMan(void) {
         cars[i].on = 0;
         cars[i].t = -1.0f;
     }
-    fn_802991BC(this);
+    CreateEngineFireEmitter(this);
     seq = FXSequence::Load("expseq.val");
 }
 
@@ -778,7 +778,7 @@ void EngineFireMan::Emit(EngineEntry* e) {
     EmitParticles(emitter, &p, &c->vel);
 }
 
-/* Helper unproven: retail creates 0.1f and 0.05f BEFORE the literals of fn_802991BC, although their first users in
+/* Helper unproven: retail creates 0.1f and 0.05f BEFORE the literals of CreateEngineFireEmitter, although their first users in
    the code are BoostFireMan's constructor and BackfireMan::Event much later. An unused static function with those
    two literals was compiled here (the linker drops it; its constants stay in .sdata2). */
 static f32 SparkFade(f32 a) {
@@ -786,7 +786,7 @@ static f32 SparkFade(f32 a) {
     return d + 0.05f;
 }
 
-extern "C" void fn_802991BC(EngineFireMan* m) {
+extern "C" void CreateEngineFireEmitter(EngineFireMan* m) {
     PartParams e;
     e.maxParticles = 0x80;
     e.maxLife = 0.4f;

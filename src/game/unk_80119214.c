@@ -5,7 +5,7 @@
 #include "game/bink_internal.h"
 
 void fn_80119214(void *arg0, void *arg1) {
-    fn_8011FFB8(arg0, arg1);
+    RADSetMemory(arg0, arg1);
 }
 
 static void SetStreamVolumePan(void *arg0, s32 arg1, s32 arg2, s32 arg3) {

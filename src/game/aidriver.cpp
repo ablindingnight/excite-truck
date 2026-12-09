@@ -203,7 +203,7 @@ void FreeAIRaceData(void) {
 
 void fn_80134994(void) {}
 
-void fn_80134998(void) {
+void ResetRaceAi(void) {
     ResetCatchupState();
     ResetOrbit();
     BuildProxer();

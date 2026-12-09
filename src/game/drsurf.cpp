@@ -1545,6 +1545,6 @@ void ProcessDeformQueues(void) {
 
 void SetDrawMirrored(u8 on) { gDrawMirrored = on; }
 
-void fn_802D7554(u8 on) { gGxEnvMapActive = on; }
+void SetEnvMapActive(u8 on) { gGxEnvMapActive = on; }
 
 }  // extern "C"

@@ -35,7 +35,7 @@ s32 CheckIfScoreIsBest(int i, int level, u8* best) {
     return ScoreIsBest(best, level, i);
 }
 
-int fn_80144F2C(void) { return gShowScore; }
+int IsScoreShown(void) { return gShowScore; }
 
 s32 fn_80144F34(int i, int level, u8* best) { return CheckIfScoreIsBest(i, level, best); }
 

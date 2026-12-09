@@ -430,7 +430,7 @@ void UpdateMenuJoyPads(void);
 void ClearKeyQueue(void);
 void ResetAllControls(void);
 int ShowKioskMenuScreen(void);
-int fn_80278A1C(const char* movie);
+int PlayMovieFile(const char* movie);
 void fn_8020C91C(int song);
 void GameDoEve(int track, int eve);
 
@@ -460,7 +460,7 @@ void HandleKioskAttractLoop(void) {
             ShowDolbyLogo();
         }
         if (ShowKioskMenuScreen() == -234) {
-            if (!fn_80278A1C("attract.avi")) {
+            if (!PlayMovieFile("attract.avi")) {
                 skip = 1;
             }
             if (!skip) {

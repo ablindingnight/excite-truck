@@ -141,7 +141,7 @@ void FreeGarageTweak(void) {
 
 void ResetTweakFadeTimer(void) { gTweakInputTime = GetMilliseconds(); }
 
-void fn_801DE150(void) {}
+void LeaveGarageTweaks(void) {}
 
 void DrawGarageTweaks(void) {
     CollectCarTweaks();

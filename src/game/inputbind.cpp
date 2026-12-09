@@ -43,7 +43,7 @@ struct NamePair {
 extern "C" {
 u8 fn_802E47F8(int key);
 int IsKeyDown(int key);
-void fn_80127A84(s32* x, s32* y, s32* buttons);
+void GetMouseState(s32* x, s32* y, s32* buttons);
 int fn_80129AE8(JoyStatus* out, int chan);
 void LoadOptionString(int section, const char* key, char* out, int len);
 void SetOptionString(int section, const char* key, const char* s);
@@ -214,7 +214,7 @@ void InitializeJoyStatus(int reset) {
             fn_80129AE8(p, i);
         }
     }
-    fn_80127A84(&x, &y, &buttons);
+    GetMouseState(&x, &y, &buttons);
     s32 w = gScreenWidth / 2;
     gMouse.x = (f32)(x - w) / (f32)w;
     gMouse.y = (f32)(y - (gScreenHeight / 2)) / (f32)(gScreenHeight / 2);

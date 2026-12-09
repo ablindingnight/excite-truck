@@ -59,7 +59,7 @@ void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (
 int GetDifficultyBool(const char* key, int track, int eve);
 int IsWidescreen(void);
 void StartGxBlink(int x, int y, int w, int h);
-void fn_802ECC18(int a);
+void SetUIActive(int a);
 void ShowKioskLoadScreen(int track, int eve, int difficulty);
 void StopMusicTrack(void);
 void UnloadAllSlotPaths(void);
@@ -124,7 +124,7 @@ void StartLoadingBlink(void) {
 void SetRaceTrackFromEvent(RaceSetup* rs, int track, int eve);
 
 void SetupGameDo(GameDoSetup* rs, int track, int eve, int difficulty) {
-    fn_802ECC18(0);
+    SetUIActive(0);
     ShowKioskLoadScreen(track, eve, difficulty);
     StartLoadingBlink();
     StopMusicTrack();

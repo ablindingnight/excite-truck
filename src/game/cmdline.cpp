@@ -20,9 +20,9 @@ void SetForcedRacers(const char* arg);
 void SetDefaultColors(const char* arg);
 
 extern "C" {
-void fn_80203F0C(const char* arg);
+void SetAutogenEnvMap(const char* arg);
 void ValidatePlayerCount(const char* arg);
-void fn_802BC328(const char* arg);
+void SetWMapGen(const char* arg);
 void SetLanguageFromString(const char* arg);
 }
 
@@ -34,7 +34,7 @@ Option gCommandLineOptions[] = {
     {"-pa_test", 0x4, NULL},
     {"-no_sound", 0x8, NULL},
     {"-no_music", 0x10, NULL},
-    {"-autogen_envmap", 0x20, fn_80203F0C},
+    {"-autogen_envmap", 0x20, SetAutogenEnvMap},
     {"-gx_test", 0x40, NULL},
     {"-profile", 0x80, NULL},
     {"-car_image", 0x100, SetForceChassis},
@@ -44,7 +44,7 @@ Option gCommandLineOptions[] = {
     {"-e3_demo", 0x400, NULL},
     {"-players", 0, ValidatePlayerCount},
     {"-cars", 0, SetForcedRacers},
-    {"-wmapgen", 0x800, fn_802BC328},
+    {"-wmapgen", 0x800, SetWMapGen},
     {"-default_colors", 0, SetDefaultColors},
     {"-locale", 0, SetLanguageFromString},
     {"", 0, NULL},

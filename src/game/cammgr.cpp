@@ -716,7 +716,7 @@ void SelectJumpCam(int target, int idx);
 int GetJumpCamBlend(int target, f32* out);
 CarBody* GetRaceCarRec(int car);
 int IsPhysicsPaused(void);
-f32 fn_801B8950(int car);
+f32 GetCarRumbleLevel(int car);
 double tan(double x);
 double fabs(double x);
 void UpdateCameraMode(CamRec* c, u8* own, int idx);
@@ -747,7 +747,7 @@ static inline f32 CameraRumble(CamRec* c) {
         int m = c->mode;
         bool chase = (m >= 0 && m < 10) || m == 0xE;
         if (chase) {
-            r = fn_801B8950(c->target);
+            r = GetCarRumbleLevel(c->target);
             f32 k = InvLerp(0.97f, 0.87f, (f32)__fabs(PSVECDotProduct(&c->pose.basis.z, &c->carFrame.basis.z)));
             k = (1.0f < k) ? 1.0f : k;
             k = (k > 0.0f) ? k : 0.0f;
@@ -1522,7 +1522,7 @@ void GetCameraPoseAndFov(int i, CamPose* out, f32* fov) {
 
 void fn_8026A51C(CamRec* c, u8* own, int idx) { UpdateCameraMode(c, own, idx); }
 
-f32 fn_8026A520(int i) {
+f32 GetCamZoomTimer(int i) {
     if (i >= 0 && (u32)i < 8) {
         return gCamZoomTimers[i];
     }

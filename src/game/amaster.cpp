@@ -248,9 +248,9 @@ int HasArenaPreRace(void) { return gCurrentArenaMaster->HasPreRace(); }
 
 int GetMasterRespawn(int a, int b, int c) { return gCurrentArenaMaster->GetRespawn(a, (Respawn*)b, c); }
 
-f32 fn_801B8950(int i) { return gCarRumbleLevels[i]; }
+f32 GetCarRumbleLevel(int i) { return gCarRumbleLevels[i]; }
 
-void fn_801B8964(int i, f32 v) { gCarRumbleLevels[i] = v; }
+void SetCarRumbleLevel(int i, f32 v) { gCarRumbleLevels[i] = v; }
 
 void DrawArenaPage(void) { gCurrentArenaMaster->DrawPage(); }
 

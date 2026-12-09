@@ -49,7 +49,7 @@ void DebugPrint(const char* fmt, ...);  // debug print
 void GetCurrentDate(void* time);
 void SeedRandomGenerator(int id, u32 seed_hi, u32 seed_lo);
 int RandomInt(int id, int range);
-int fn_80278A1C(const char* movie);
+int PlayMovieFile(const char* movie);
 
 const char* GetLanguageResName(void);
 void QueueResourceSet(const char* res);
@@ -68,7 +68,7 @@ void fn_802E712C(void);
 void LoadEscapeSequenceData(void);
 void InitializeLeagueData(void);
 void LoadDebugGeometry(void);
-void fn_80141454(void);
+void ZoneInit(void);
 void RegisterCareerCallbacks(void);
 void RegisterTrackMusicSaveData(void);
 void fn_801AED54(void);
@@ -100,7 +100,7 @@ void UIEnd(void);
 void fn_8020CA34(void);
 void fn_802789B0(void);
 void HandleAppShutdown(void);
-void fn_80141458(void);
+void ZoneShutdown(void);
 void FreeDebugGeometry(void);
 void FreeLeagues(void);
 void FreeEscSequences(void);
@@ -121,7 +121,7 @@ void RunFrontEnd(void);
 void CleanUpResources(void);
 void fn_80265D4C(void);
 
-void fn_80127434(void);
+void ClearRaceAbortRequest(void);
 void ResetAllControls(void);
 void InitDrivingOptions(void);
 void PlayMusicTrack(void);
@@ -157,8 +157,8 @@ void PlayAttractMovie(void) {
     GetCurrentDate(&t);
     SeedRandomGenerator(6, (t.c << 8) & (t.d ^ t.b * 3600), (t.d << 8) & (t.c * 60 ^ t.a * 43200));
     int idx = RandomInt(6, 10);
-    if (fn_80278A1C("logos.pss")) {
-        fn_80278A1C(movies[idx]);
+    if (PlayMovieFile("logos.pss")) {
+        PlayMovieFile(movies[idx]);
     }
 }
 
@@ -216,7 +216,7 @@ void AppInit(void) {
     StatsInit();
     AchievementsInit();
     FlagsInit();
-    fn_80141454();
+    ZoneInit();
     RegisterCareerCallbacks();
     RegisterTrackMusicSaveData();
     fn_801AED54();
@@ -255,7 +255,7 @@ void AppShutdown(void) {
     UnlocksShutdown();
     RepShutdown();
     HandleAppShutdown();
-    fn_80141458();
+    ZoneShutdown();
     FlagsShutdown();
     AchievementsShutdown();
     StatsShutdown();
@@ -383,7 +383,7 @@ int FindEve(int* out_track, int* out_eve, const char* name) {
 int DirectToTrack(const char* name) {
     int found;
 
-    fn_80127434();
+    ClearRaceAbortRequest();
     ResetAllControls();
     InitDrivingOptions();
     {

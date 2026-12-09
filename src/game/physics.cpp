@@ -249,7 +249,7 @@ void RestartPhysics(void) {
     FadeToPhysicsRestart();
 }
 
-void fn_8017677C(int mode, u32 flags) {
+void PrintPhysicsMode(int mode, u32 flags) {
     const char* modes[] = {"Long Intro", "Player-drives", "Pack-off-track", "Immediate"};
     const char* flagNames[] = {"", "Restart Weekend", "Interlude", "No Pause", "Fade From Black", "PRACTICE"};
 }
@@ -257,7 +257,7 @@ void fn_8017677C(int mode, u32 flags) {
 void StartPhysicsMode(int mode, const u8* extra) {
     u32 flags = (mode & 0x1FF00) & ~(gPhysicsInitialized ? 0x100 : 0);
     mode &= 0xFF;
-    fn_8017677C(mode, flags);
+    PrintPhysicsMode(mode, flags);
     if (IsPhysFaderActive()) {
         DebugPrint("physics: hey, phys-fader was active! (new race mode)");
     }

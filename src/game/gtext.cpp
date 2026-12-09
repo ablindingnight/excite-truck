@@ -1078,7 +1078,7 @@ void FreeTextBuffer(void) {
 
 int HasTextBuffer(void) { return gIngameTextBuffer != NULL; }
 
-void fn_802344C4(u8 v) { gGTextDrawing = v; }
+void SetGTextDrawing(u8 v) { gGTextDrawing = v; }
 
 void QueueText(const char* s, u32 color, int align, int wide, f32 x, f32 y, f32 scale) {
     u32 c;

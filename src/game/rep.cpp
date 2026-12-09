@@ -13,6 +13,6 @@ void RepInit(void) {
 
 void RepShutdown(void) {}
 
-extern "C" int fn_80019888(void) {
+extern "C" int RepGetRating(void) {
     return 0;
 }

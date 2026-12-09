@@ -16,7 +16,7 @@ s32 gLogFile = -1;
 
 extern "C" {
 
-void fn_802E3028(const char* fmt, va_list args, const char* prefix) {}
+void DebugVPrint(const char* fmt, va_list args, const char* prefix) {}
 
 void DebugPrint(const char* fmt, ...);
 
@@ -38,7 +38,7 @@ void CloseLogFile(void) {
 void DebugPrint(const char* fmt, ...) {
     va_list args;
     va_start(args, fmt);
-    fn_802E3028(fmt, args, 0);
+    DebugVPrint(fmt, args, 0);
     va_end(args);
 }
 
@@ -52,7 +52,7 @@ void Abend(const char* msg) {
 void GamePanic(const char* fmt, ...) {
     va_list args;
     va_start(args, fmt);
-    fn_802E3028(fmt, args, "PANIC: ");
+    DebugVPrint(fmt, args, "PANIC: ");
     Abend("PANIC");
     exit(-1);
     va_end(args);

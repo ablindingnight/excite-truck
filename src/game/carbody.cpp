@@ -855,7 +855,7 @@ void SetCarBodyScale(CarBody* p, f32 s);
 void fn_8018B0D0(CarBody* p, u32 v);
 DeityCar* GetDeityCar(int id);
 void InitCarStart(CbDescBlock* pose, s32 car, s32 player);
-void fn_80189C64(CarBody* p);
+void ClearCarStuck(CarBody* p);
 void ApplyCarSetupToPhysics(s32 id, u8* mass);
 void RestoreDamageState(CarBody* p, CarState* q);
 int IsReplayPlaying(void);
@@ -876,7 +876,7 @@ void ResetCarBody(CarBody* p) {
     p->f26F0.y = 0.0f;
     p->f26F0.z = 0.0f;
     p->f26FC = 0.0f;
-    fn_80189C64(p);
+    ClearCarStuck(p);
     p->nAdded = p->nSub;
     fn_8018B0D0(p, 0);
     p->f25E8 = 0.0f;
@@ -1268,8 +1268,8 @@ void DebugPrint(const char* fmt, ...);
 extern s32 gPhysicsFrame;
 int GetBetaMeterTotal(s32 id);
 void TryShowPopup(int a, int b);
-f32 fn_801B8950(s32 id);
-void fn_801B8964(s32 id, f32 v);
+f32 GetCarRumbleLevel(s32 id);
+void SetCarRumbleLevel(s32 id, f32 v);
 void CrashCar(CarBody* p);
 f32 fn_801DCEC0(s16 id, f32 x, f32 z);  // heightfld.cpp defines it with the same parameters (unused)
 double sqrt(double x);
@@ -1886,11 +1886,11 @@ void PreStepCarBody(CarBody* p) {
             ((CarSoundBase*)p->f2584)->vf14();
         }
     }
-    f32 vol = fn_801B8950(p->index);
+    f32 vol = GetCarRumbleLevel(p->index);
     bool loud = CarOnGas(p) && CarHot(p);
     f32 want = loud ? 1.0f : 0.0f;
     f32 dvc = MaxF(MinF(2.0f * 0.016683351f, want - vol), -2.0f * 0.016683351f);
-    fn_801B8964(p->index, vol + dvc);
+    SetCarRumbleLevel(p->index, vol + dvc);
     int trick = 0;
     if (NearZero(p->f2690) && NearZero(p->f2650)) {
         f32 yaw = (1.0f / 3.0f) * (p->forwardSpeed * (p->steerAmount * p->f5B0));
@@ -2822,7 +2822,7 @@ void ApplyCarImpactDamage(CarBody* p, const HVec* imp, const HVec* at, int a, s3
 /* Real member body (2026-11-23): the descriptor parameter is used directly, `this` until the chassis node is found, the
    byte view p after it (numfit: p is numbered after table/chassis), and the name string as (char*)this + 0x234 at each use. */
 void OnImpulse__7CarBodyFPC5RVec3PC5RVec3iPvPv(CarBody* p, const HVec* imp, const HVec* at, int kind, u8* other, int c) {
-    fn_80189C64(p);
+    ClearCarStuck(p);
     f32 mag = PSVECMag(imp);
     int carHit = other && kind == 0x6D;
     f32 scale = 1.0f;
@@ -2940,7 +2940,7 @@ int CanCarBeDamaged(CarBody* p) {
 }
 
 
-void fn_80189C64(CarBody* p) {
+void ClearCarStuck(CarBody* p) {
     if (p->f26AC) {
         p->f26AC = 0;
         SetMassListFlag(p->index, 0);
@@ -3021,7 +3021,7 @@ void SetState__7CarBodyFPC9BodyState(CarBody* p, const BodyState* s) {
     p->torque.y = 0.0f;
     p->torque.z = 0.0f;
     p->ClearImpulses();
-    fn_80189C64(p);
+    ClearCarStuck(p);
     frame = s->mtx;
     Scale(&off, &p->offset, -1.0f);
     PlaceRotate(&rotated, &off, &frame);

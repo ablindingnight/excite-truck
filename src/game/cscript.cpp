@@ -206,7 +206,7 @@ int fn_80278820(void) {
     return gCameraMovieRunning ? 0 : gFreezeRequested;
 }
 
-void fn_8027888C(u8 v) { gFreezeRequested = v; }
+void SetFreezeRequested(u8 v) { gFreezeRequested = v; }
 
 void fn_80278894(u8 v) { lbl_8055F5BB = v; }
 

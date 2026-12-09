@@ -1733,7 +1733,7 @@ void *popmalloc(s32 arg0) {
     return block;
 }
 
-void fn_8011FFB8(void *arg0, void *arg1) {
+void RADSetMemory(void *arg0, void *arg1) {
     gRadUserMalloc = arg0;
     gRadUserFree = arg1;
 }

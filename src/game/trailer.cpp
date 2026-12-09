@@ -47,7 +47,7 @@ struct BodyDesc;
 extern "C" {
 CarBody* fn_80182010(CarBody* b);          // CarBody ctor
 void fn_801836E0(CarBody* b, int del);     // CarBody dtor
-void fn_80189C64(CarBody* b);
+void ClearCarStuck(CarBody* b);
 void fn_8018A08C(CarBody* b);
 void SetCarSteering(CarBody* b, f32 steer);
 CarBody* GetRaceCarRec(int index);
@@ -172,7 +172,7 @@ Trailer* CreateTrailer(void) { return new ("trlr_car") Trailer; }
 
 void ResetTrailer(int slot) {
     Trailer* t = gTrailers[slot];
-    fn_80189C64(t);
+    ClearCarStuck(t);
     t->Reglue();
     fn_8018A08C(t);
 }
@@ -354,7 +354,7 @@ inline void Trailer::Update(void) {
         m.from = a;
         m.to = b;
         AppendPhysMsg(6, &m, 0x54);
-        fn_80189C64(this);
-        fn_80189C64(car);
+        ClearCarStuck(this);
+        ClearCarStuck(car);
     }
 }
