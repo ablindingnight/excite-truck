@@ -18,10 +18,6 @@
 #include "game/psys.h"
 #include "game/tscale.h"
 
-#define F32(p, o) (*(f32*)((u8*)(p) + (o)))
-#define S32(p, o) (*(s32*)((u8*)(p) + (o)))
-#define U32(p, o) (*(u32*)((u8*)(p) + (o)))
-#define PTR(p, o) (*(u8**)((u8*)(p) + (o)))
 
 class VO {
 public:
@@ -44,11 +40,6 @@ public:
     virtual void v48(const f32* push, const f32* at, int force, int flags);
 };
 
-// A 12-word body pose.
-struct Pose12 {
-    u32 w[12];
-};
-
 extern s32 gPhysicsFrame;
 
 extern "C" {
@@ -56,7 +47,6 @@ extern "C" {
 
 // ObVec3: valvec3.h's ValVec3.
 // A visitor called for each obstacle in a linked chain.
-class ObstacleSink;
 
 namespace {
 class VVisit;
@@ -68,7 +58,10 @@ struct ObDesc;
 
 struct RPacket;
 
-extern "C" void InitializeObstacleData(u8* p);
+namespace {
+class Obstacle;
+}
+extern "C" void InitializeObstacleData(Obstacle* ob);
 
 namespace {
 
@@ -78,13 +71,13 @@ class DynamicLink {
 public:
     virtual u32 Owner(void) = 0;                                                        // 0x08
     virtual void Describe(void) = 0;                                                    // 0x0C
-    virtual u8* Position(void) = 0;                                                     // 0x10
-    virtual u8* Velocity(void) = 0;                                                     // 0x14
+    virtual RVec3* Position(void) = 0;                                                  // 0x10
+    virtual RVec3* Velocity(void) = 0;                                                  // 0x14
     virtual s32 PartId(void) = 0;                                                       // 0x18
     virtual u8 IsAsleep(void) = 0;                                                      // 0x1C
     virtual void SetAwake(int on) = 0;                                                  // 0x20
     virtual void Push(f32* v, f32* off) = 0;                                            // 0x24
-    virtual void SetState(const Pose12* pose, const RVec3& v, const RVec3& w) = 0;  // 0x28
+    virtual void SetState(const RMtx* pose, const RVec3& v, const RVec3& w) = 0;  // 0x28
     virtual void Rest(void) = 0;                                                        // 0x2C
     u32 owner;  // offset 0x4
 };
@@ -92,7 +85,7 @@ public:
 // A visitor called for each obstacle in a linked chain.
 class VVisit {
 public:
-    virtual void Visit(ObstacleSink* o) = 0;
+    virtual void Visit(Obstacle* o) = 0;
 };
 
 
@@ -128,7 +121,7 @@ public:
     u8 u222;            // offset 0x222
     u8 chainArmed;      // offset 0x223
     Obstacle* chain;    // offset 0x224
-    f32 hitOffset[3];   // offset 0x228
+    RVec3 hitOffset;    // offset 0x228
     u8 u234;            // offset 0x234
     u8 u235;            // offset 0x235
     f32 u238;           // offset 0x238
@@ -146,7 +139,7 @@ public:
     virtual void vf28(u8* buf);
     FencePole* prev;    // offset 0x23C
     u32 u240;           // offset 0x240
-    f32 anchor[3];      // offset 0x244
+    RVec3 anchor;       // offset 0x244
     s32 index;          // offset 0x250
     s32 ropeIndex;      // offset 0x254
 };
@@ -159,21 +152,21 @@ class HitVisitBase : public VVisit {};
 // Wakes each obstacle of a chain.
 class WakeVisit : public VVisit {
 public:
-    virtual void Visit(ObstacleSink* o) { InitializeObstacleData((u8*)o); }
+    virtual void Visit(Obstacle* o) { InitializeObstacleData(o); }
 };
 
 }  // namespace
 
 extern "C" {
 s32 CreatePSysObj(int nPart, int nStick, int nAnchor);  // ppsys.cpp: new PSysObj
-void NotifyAllListeners(u8* p);
-void fn_801D0A24(u8* p, int a);
+void NotifyAllListeners(DynamicLink* p);
+void fn_801D0A24(DynamicLink* p, int a);
 void DeletePSysObj(u8* p);
 void DebugPrint(const char* fmt, ...);
-void InitializeObstacleData(u8* p);
-void VisitObstacleChain(u8* p, VVisit* f);
+void InitializeObstacleData(Obstacle* ob);
+void VisitObstacleChain(Obstacle* ob, VVisit* f);
 void SampleFenceRopePoints(void);
-void fn_801D09A8(u8* p, s32 id);
+void fn_801D09A8(DynamicLink* p, s32 id);
 }
 
 void operator delete(void* p);
@@ -182,8 +175,8 @@ void* operator new(unsigned long n, const char* tag);
 FencePole* gFencePoles[64];
 
 // Cars, player cars, AI cars and network cars all carry a car tag.
-static inline int IsCar(u8* o) {
-    u32 t = ((CollVolume*)o)->type;
+static inline int IsCar(const CollVolume* o) {
+    u32 t = o->type;
     return t == 'CAR ' || t == 'PCAR' || t == 'ACAR' || t == 'NCAR';
 }
 extern f32 gPhysicsTime;
@@ -195,21 +188,13 @@ s32 lbl_8055E5E8;
 s32 gFencePoleCount;
 s32 lbl_8055E5F0;
 
-// A body rotation (3x3) and position, copied separately from a placement record.
-struct ObRot {
-    f32 m[9];
-};
-struct ObPos {
-    f32 v[3];
-};
 
 // An obstacle placement record (the ".obs" entry the factory is given).
 struct ObDesc {
     u8 pad0[0x8];
     f32 mass;          // offset 0x8
     u8 padC[0xC];
-    ObRot rot;         // offset 0x18
-    ObPos pos;         // offset 0x3C
+    RMtx mtx;          // offset 0x18
     s32 kind;          // offset 0x48, surface kind of the collision shape
     f32 skin;          // offset 0x4C
     s32 type;          // offset 0x50
@@ -224,14 +209,13 @@ extern "C" {
 
 ObDesc* GetCurrentPhobMsg(void);
 void GamePanic(const char* fmt, ...);
-u8* CreateDynamicObstacle(void);
+Obstacle* CreateDynamicObstacle(void);
 
 // Creates the obstacle object for the current track's obstacle type.
-u8* CreateTrackObstacle(void) {
-    u8* o;
+Obstacle* CreateTrackObstacle(void) {
     switch (GetCurrentPhobMsg()->type) {
     case 12:
-        return (u8*)new ("fencepst") FencePole;
+        return new ("fencepst") FencePole;
     case 17:
     case 18:
     case 21:
@@ -245,7 +229,7 @@ u8* CreateTrackObstacle(void) {
         GamePanic("obstacle: tried to create an Obstacle intended only for the SOL");
         return 0;
     default:
-        return (u8*)new ("obst") Obstacle;
+        return new ("obst") Obstacle;
     }
 }
 
@@ -257,7 +241,7 @@ Obstacle::Obstacle(void) {}
 // A contact corner (corners.cpp), kept in a body's list at 0xD0.
 extern "C" Corner* AllocateCornerFromPool(void);  // new corner
 
-static inline void AddCorner(u8* body, f32 x, f32 y, f32 z, f32 spring) {
+static inline void AddCorner(RigidBody* body, f32 x, f32 y, f32 z, f32 spring) {
     RVec3 pos;
     pos.x = x;
     pos.y = y;
@@ -270,14 +254,14 @@ static inline void AddCorner(u8* body, f32 x, f32 y, f32 z, f32 spring) {
     c->vel.y = 0.0f;
     c->vel.z = 0.0f;
     c->damping = 0.0f;
-    c->next = ((RigidBody*)body)->contacts;  // RigidBody::contacts (0xD0)
-    ((RigidBody*)body)->contacts = c;
+    c->next = body->contacts;
+    body->contacts = c;
 }
 
 extern "C" {
 
 // Puts a contact corner at each of the eight corners of a box with half extents (x, y, z).
-void CreateBoxCollisionCorners(u8* p, f32 x, f32 y, f32 z, f32 spring) {
+void CreateBoxCollisionCorners(RigidBody* p, f32 x, f32 y, f32 z, f32 spring) {
     AddCorner(p, -x, y, -z, spring);
     AddCorner(p, x, y, -z, spring);
     AddCorner(p, -x, y, z, spring);
@@ -318,13 +302,13 @@ ValueTable* LoadValueTable(const char* name);
 void FreeValueTable(ValueTable* t);
 ObMesh* LoadModelInfo(const char* name);
 void ReleaseModelInfo(ObMesh* m);
-void RegisterPathClient(u8* p, const char* id, const char* path);
+void RegisterPathClient(Obstacle* ob, const char* id, const char* path);
 double cos(double x);
 double sin(double x);
 double sqrt(double x);
 }
 
-static inline void AddCornerV(u8* body, const RVec3& v, f32 spring) {
+static inline void AddCornerV(RigidBody* body, const RVec3& v, f32 spring) {
     Corner* c = AllocateCornerFromPool();
     c->pos = v;
     c->spring = spring;
@@ -333,11 +317,11 @@ static inline void AddCornerV(u8* body, const RVec3& v, f32 spring) {
     c->vel.y = 0.0f;
     c->vel.z = 0.0f;
     c->damping = 0.0f;
-    c->next = ((RigidBody*)body)->contacts;  // RigidBody::contacts (0xD0)
-    ((RigidBody*)body)->contacts = c;
+    c->next = body->contacts;
+    body->contacts = c;
 }
 
-static inline void AddCornerV(u8* body, const ValVec3& v, f32 spring) {
+static inline void AddCornerV(RigidBody* body, const ValVec3& v, f32 spring) {
     Corner* c = AllocateCornerFromPool();
     c->pos = (const RVec3&)v;
     c->spring = spring;
@@ -346,8 +330,8 @@ static inline void AddCornerV(u8* body, const ValVec3& v, f32 spring) {
     c->vel.y = 0.0f;
     c->vel.z = 0.0f;
     c->damping = 0.0f;
-    c->next = ((RigidBody*)body)->contacts;  // RigidBody::contacts (0xD0)
-    ((RigidBody*)body)->contacts = c;
+    c->next = body->contacts;
+    body->contacts = c;
 }
 
 static inline ValVec3 MakeVec(f32 x, f32 y, f32 z) {
@@ -361,7 +345,7 @@ static inline ValVec3 MakeVec(f32 x, f32 y, f32 z) {
 static inline f32 ObAbsDiff(f32 a, f32 b) { return (f32)__fabs(a - b); }
 
 // The frame (pose matrix) a body's collision shapes hang off.
-static inline const RMtx* ObFrameOf(u8* p) { return &((CollVolume*)p)->mtx; }
+static inline const RMtx* ObFrameOf(const CollVolume* v) { return &v->mtx; }
 
 
 
@@ -410,15 +394,14 @@ void Obstacle::Init(BodyDesc* d) {
     this->sleepTime = 0.0f;
     this->chainArmed = 1;
     this->chain = 0;
-    this->hitOffset[0] = 0.0f;
-    this->hitOffset[1] = 0.0f;
-    this->hitOffset[2] = 0.0f;
+    this->hitOffset.x = 0.0f;
+    this->hitOffset.y = 0.0f;
+    this->hitOffset.z = 0.0f;
     this->u235 = 0;
     this->u234 = 0;
     this->u238 = 0.0f;
-    InitializeObstacleData((u8*)this);
-    *(ObRot*)&mtx = q->rot;
-    *(ObPos*)&mtx.pos = q->pos;
+    InitializeObstacleData(this);
+    mtx = q->mtx;
     CollVolume::Transform();
     offset = RVec3(0.0f, 0.0f, 0.0f);
     CollVolume::vf20();
@@ -434,7 +417,7 @@ void Obstacle::Init(BodyDesc* d) {
     switch (q->type) {
     case 0:
     case 17:
-        shape = new ("ball:ball-volume") SphereShape(this, ObFrameOf((u8*)this), k, skin, q->a, origin);
+        shape = new ("ball:ball-volume") SphereShape(this, ObFrameOf(this), k, skin, q->a, origin);
         corners = 1;
         break;
     case 1:
@@ -442,19 +425,19 @@ void Obstacle::Init(BodyDesc* d) {
         f32 x = q->a;
         f32 y = q->b;
         f32 z = q->c;
-        CreateBoxCollisionCorners((u8*)this, x / 2.0f, y / 2.0f, z / 2.0f, spring);
+        CreateBoxCollisionCorners(this, x / 2.0f, y / 2.0f, z / 2.0f, spring);
         if (q->type == 1) {
-            shape = new ("box1:box-volume") BoxShape(this, ObFrameOf((u8*)this), k, skin, x / 2.0f, y / 2.0f, z / 2.0f);
+            shape = new ("box1:box-volume") BoxShape(this, ObFrameOf(this), k, skin, x / 2.0f, y / 2.0f, z / 2.0f);
             corners = 0;
         } else {
             f32 r = (z + (y + x)) / 3.0f / 2.0f;
-            shape = new ("box2:ball-volume") SphereShape(this, ObFrameOf((u8*)this), k, skin, r, origin);
+            shape = new ("box2:ball-volume") SphereShape(this, ObFrameOf(this), k, skin, r, origin);
             corners = 0;
         }
         break;
     }
     case 7:
-        shape = new ("obstacle-post:tube") TubeShape(this, ObFrameOf((u8*)this), 437992.1f, 0.8f, q->a, q->b);
+        shape = new ("obstacle-post:tube") TubeShape(this, ObFrameOf(this), 437992.1f, 0.8f, q->a, q->b);
         this->u221 = 1;
         corners = 0;
         break;
@@ -468,21 +451,21 @@ void Obstacle::Init(BodyDesc* d) {
     case 8: {
         RVec3 c;
         c = RVec3(q->b / 2.0f, -q->a / 2.0f, q->c / 2.0f);
-        AddCornerV((u8*)this, c, spring);
+        AddCornerV(this, c, spring);
         c.z *= (-1.0f);
-        AddCornerV((u8*)this, c, spring);
+        AddCornerV(this, c, spring);
         c.x *= (-1.0f);
-        AddCornerV((u8*)this, c, spring);
+        AddCornerV(this, c, spring);
         c.z *= (-1.0f);
-        AddCornerV((u8*)this, c, spring);
+        AddCornerV(this, c, spring);
         c = RVec3(0.0762f, q->a / 2.0f, q->c / 2.0f);
-        AddCornerV((u8*)this, c, spring);
+        AddCornerV(this, c, spring);
         c.z *= (-1.0f);
-        AddCornerV((u8*)this, c, spring);
+        AddCornerV(this, c, spring);
         c.x *= (-1.0f);
-        AddCornerV((u8*)this, c, spring);
+        AddCornerV(this, c, spring);
         c.z *= (-1.0f);
-        AddCornerV((u8*)this, c, spring);
+        AddCornerV(this, c, spring);
         shape = (CollShape*)new ("horse-volume") SphereGroup(&mtx, this);
         f32 r = q->a / 2.0f;
         AddSpherePart(shape, RVec3(0.0f, 0.0f, -(q->c / 2.0f - r)),
@@ -503,7 +486,7 @@ void Obstacle::Init(BodyDesc* d) {
         start.z = q->a;
         start.y = -h / 2.0f;
         ValVec3 v = start;
-        AddCornerV((u8*)this, v, spring);
+        AddCornerV(this, v, spring);
         f32 m[9];
         cs = cos(1.5707964f);
         f32 sn = sin(1.5707964f);
@@ -517,22 +500,22 @@ void Obstacle::Init(BodyDesc* d) {
         m[7] = 0.0f;
         m[8] = cs;
         ObRotate(&v, &m[0], &v);
-        AddCornerV((u8*)this, v, spring);
+        AddCornerV(this, v, spring);
         ObRotate(&v, &m[0], &v);
-        AddCornerV((u8*)this, v, spring);
+        AddCornerV(this, v, spring);
         ObRotate(&v, &m[0], &v);
-        AddCornerV((u8*)this, v, spring);
-        AddCornerV((u8*)this, RVec3(-w, h / 2.0f, -w), spring);
-        AddCornerV((u8*)this, RVec3(w, h / 2.0f, -w), spring);
-        AddCornerV((u8*)this, RVec3(-w, h / 2.0f, w), spring);
-        AddCornerV((u8*)this, RVec3(w, h / 2.0f, w), spring);
-        shape = new ("cone:ball-volume") SphereShape(this, ObFrameOf((u8*)this), k, skin, r, origin);
+        AddCornerV(this, v, spring);
+        AddCornerV(this, RVec3(-w, h / 2.0f, -w), spring);
+        AddCornerV(this, RVec3(w, h / 2.0f, -w), spring);
+        AddCornerV(this, RVec3(-w, h / 2.0f, w), spring);
+        AddCornerV(this, RVec3(w, h / 2.0f, w), spring);
+        shape = new ("cone:ball-volume") SphereShape(this, ObFrameOf(this), k, skin, r, origin);
         corners = 0;
         break;
     }
     case 5:
-        CreateBoxCollisionCorners((u8*)this, q->a, q->b / 2.0f, q->a, spring);
-        shape = new ("barrel:flat-volume") FlatSphereShape(this, ObFrameOf((u8*)this), k, skin, q->a, q->b / 2.0f, origin);
+        CreateBoxCollisionCorners(this, q->a, q->b / 2.0f, q->a, spring);
+        shape = new ("barrel:flat-volume") FlatSphereShape(this, ObFrameOf(this), k, skin, q->a, q->b / 2.0f, origin);
         corners = 0;
         break;
     case 3: {
@@ -540,13 +523,13 @@ void Obstacle::Init(BodyDesc* d) {
         f32 y = q->b;
         f32 z = q->c;
         f32 r = y / 2.0f;
-        AddCornerV((u8*)this, RVec3(-x / 2.0f, -y / 2.0f, -z / 2.0f), spring);
-        AddCornerV((u8*)this, RVec3(x / 2.0f, -y / 2.0f, -z / 2.0f), spring);
-        AddCornerV((u8*)this, RVec3(-x / 2.0f, -y / 2.0f, z / 2.0f), spring);
-        AddCornerV((u8*)this, RVec3(x / 2.0f, -y / 2.0f, z / 2.0f), spring);
-        AddCornerV((u8*)this, RVec3(0.0f, y / 2.0f, -z / 2.0f), spring);
-        AddCornerV((u8*)this, RVec3(0.0f, y / 2.0f, z / 2.0f), spring);
-        shape = new ("wedge:ball-volume") SphereShape(this, ObFrameOf((u8*)this), k, skin, r, origin);
+        AddCornerV(this, RVec3(-x / 2.0f, -y / 2.0f, -z / 2.0f), spring);
+        AddCornerV(this, RVec3(x / 2.0f, -y / 2.0f, -z / 2.0f), spring);
+        AddCornerV(this, RVec3(-x / 2.0f, -y / 2.0f, z / 2.0f), spring);
+        AddCornerV(this, RVec3(x / 2.0f, -y / 2.0f, z / 2.0f), spring);
+        AddCornerV(this, RVec3(0.0f, y / 2.0f, -z / 2.0f), spring);
+        AddCornerV(this, RVec3(0.0f, y / 2.0f, z / 2.0f), spring);
+        shape = new ("wedge:ball-volume") SphereShape(this, ObFrameOf(this), k, skin, r, origin);
         corners = 0;
         break;
     }
@@ -577,15 +560,13 @@ void Obstacle::Init(BodyDesc* d) {
             }
         }
         FreeValueTable(t);
-        CollShape* s = (CollShape*)new ("polyvol") PolyShape(&mtx, (const PolyPlane*)pl, n, (const RVec3*)&lo, (const RVec3*)&hi, k, skin);
-        shape = s;
+        shape = (CollShape*)new ("polyvol") PolyShape(&mtx, (const PolyPlane*)pl, n, (const RVec3*)&lo, (const RVec3*)&hi, k, skin);
         this->u221 = 1;
         corners = 0;
         break;
     }
     case 20: {
-        CollShape* s = (CollShape*)new ("pmshvol") MeshShape(&mtx, (const char*)&q->a, this);
-        shape = s;
+        shape = (CollShape*)new ("pmshvol") MeshShape(&mtx, (const char*)&q->a, this);
         this->u221 = 1;
         corners = 0;
         break;
@@ -594,36 +575,35 @@ void Obstacle::Init(BodyDesc* d) {
         f32 hx = (q->b - q->a) / 2.0f;
         f32 hy = (q->d - q->c) / 2.0f;
         RVec3 c(origin.x, 0.305f + q->c, q->f - 0.305f);
-        CollShape* ball = new ("barrier-sphere") SphereShape(this, ObFrameOf((u8*)this), k, skin, 0.305f, c);
+        CollShape* ball = new ("barrier-sphere") SphereShape(this, ObFrameOf(this), k, skin, 0.305f, c);
         AddShape(ball);
-        CollShape* s = (CollShape*)new ("barrier-wall") OrientedBoxShape(&mtx, RVec3(hx - q->a, hy - q->c, q->f - 0.305f),
+        shape = (CollShape*)new ("barrier-wall") OrientedBoxShape(&mtx, RVec3(hx - q->a, hy - q->c, q->f - 0.305f),
                                                                         this, k, skin, hx, hy, 0.61f);
-        shape = s;
-        AddCornerV((u8*)this, RVec3(q->a, q->c - 0.0254f, q->e), spring);
-        AddCornerV((u8*)this, RVec3(q->b, q->c - 0.0254f, q->e), spring);
-        AddCornerV((u8*)this, RVec3(q->a, q->c - 0.0254f, q->f), spring);
-        AddCornerV((u8*)this, RVec3(q->b, q->c - 0.0254f, q->f), spring);
-        AddCornerV((u8*)this, RVec3(q->a, q->d - 0.0254f, q->f + q->g), spring);
-        AddCornerV((u8*)this, RVec3(q->b, q->d - 0.0254f, q->f + q->g), spring);
+        AddCornerV(this, RVec3(q->a, q->c - 0.0254f, q->e), spring);
+        AddCornerV(this, RVec3(q->b, q->c - 0.0254f, q->e), spring);
+        AddCornerV(this, RVec3(q->a, q->c - 0.0254f, q->f), spring);
+        AddCornerV(this, RVec3(q->b, q->c - 0.0254f, q->f), spring);
+        AddCornerV(this, RVec3(q->a, q->d - 0.0254f, q->f + q->g), spring);
+        AddCornerV(this, RVec3(q->b, q->d - 0.0254f, q->f + q->g), spring);
         corners = 0;
         break;
     }
     case 13:
     case 18:
-        shape = new ("obs-tubevolume") TubeShape(this, ObFrameOf((u8*)this), 0.9f * k, skin, q->a, q->b / 2.0f - q->a);
+        shape = new ("obs-tubevolume") TubeShape(this, ObFrameOf(this), 0.9f * k, skin, q->a, q->b / 2.0f - q->a);
         this->u238 = 0.016683351f * q->c / q->a;
-        AddCornerV((u8*)this, RVec3(q->a, q->a, 0.0f), spring / 2.0f);
+        AddCornerV(this, RVec3(q->a, q->a, 0.0f), spring / 2.0f);
         corners = 1;
         break;
     case 16: {
         f32 x = q->a;
         f32 y = q->b;
         f32 z = q->c;
-        CreateBoxCollisionCorners((u8*)this, x / 2.0f, y / 2.0f, z / 2.0f, spring);
-        shape = new ("box1:box-volume") BoxShape(this, ObFrameOf((u8*)this), k, skin, x / 2.0f, y / 2.0f, z / 2.0f);
-        this->hitOffset[0] = q->d;
-        this->hitOffset[1] = q->e;
-        this->hitOffset[2] = q->f;
+        CreateBoxCollisionCorners(this, x / 2.0f, y / 2.0f, z / 2.0f, spring);
+        shape = new ("box1:box-volume") BoxShape(this, ObFrameOf(this), k, skin, x / 2.0f, y / 2.0f, z / 2.0f);
+        this->hitOffset.x = q->d;
+        this->hitOffset.y = q->e;
+        this->hitOffset.z = q->f;
         this->u235 = 1;
         this->u234 = 1;
         corners = 0;
@@ -642,16 +622,16 @@ void Obstacle::Init(BodyDesc* d) {
             if (part->tag == 'MRJT') {
                 pt = (u8*)part;
                 for (j = 0; j < part->count; j++) {
-                    AddCornerV((u8*)this, *(ValVec3*)(pt + 0x50), spring);
+                    AddCornerV(this, *(ValVec3*)(pt + 0x50), spring);
                     pt += 0x50;
                 }
             }
         }
         ReleaseModelInfo(m);
         if (ObAbsDiff(q->b, q->a) <= __float_epsilon[0]) {
-            shape = new ("obstacle:cornerball") SphereShape(this, ObFrameOf((u8*)this), k, skin, q->a, *(const RVec3*)&q->c);
+            shape = new ("obstacle:cornerball") SphereShape(this, ObFrameOf(this), k, skin, q->a, *(const RVec3*)&q->c);
         } else {
-            shape = new ("obstacle:cornerball") FlatSphereShape(this, ObFrameOf((u8*)this), k, skin, q->a, q->b, *(const RVec3*)&q->c);
+            shape = new ("obstacle:cornerball") FlatSphereShape(this, ObFrameOf(this), k, skin, q->a, q->b, *(const RVec3*)&q->c);
         }
         break;
     }
@@ -696,7 +676,7 @@ void Obstacle::Init(BodyDesc* d) {
         int i;
         path = q->extra->GetValue("path");
         id = q->extra->GetString("path_id", q->extra->GetString("dyno", ""));
-        RegisterPathClient((u8*)this, id, path);
+        RegisterPathClient(this, id, path);
         this->u222 = 1;
         for (i = 0; i < nAdded; i++) {
             Shape(i)->SetSurface(0x72);
@@ -709,8 +689,7 @@ void Obstacle::Init(BodyDesc* d) {
 
 extern "C" {
 
-void ApplyObstacleSpinFriction(u8* p) {
-    Obstacle* ob = (Obstacle*)p;
+void ApplyObstacleSpinFriction(Obstacle* ob) {
     f32 d = PSVECDotProduct((const Vec*)&ob->avel, (const Vec*)&ob->mtx.rot.z);
     f32 imp = 0.0f;
     f32 ad = (f32)AbsD(d);
@@ -732,33 +711,33 @@ void ApplyObstacleSpinFriction(u8* p) {
 // Message sent when a solid obstacle wants its hit point reported.
 struct ObHitMsg {
     ValVec3 pos;  // offset 0x0
-    u8* obj;     // offset 0xC
+    Obstacle* obj;  // offset 0xC
     u8 flag;     // offset 0x10
 };
 
 extern "C" {
-void WakeObstacle(u8* p);
+void WakeObstacle(Obstacle* ob);
 void AppendPhysMsg(int kind, void* msg, int size);
 }  // extern "C"
 
 // One frame of a sleeping/settled obstacle (rest pose at 0x1EC, rest timer at 0x21C).
 void Obstacle::Update(void) {
     if (u222) {
-        ValVec3 lin;
-        ValVec3 ang;
+        RVec3 lin;
+        RVec3 ang;
         b1E9 = 0;
-        Flush((RVec3*)&lin, (RVec3*)&ang);
+        Flush(&lin, &ang);
         return;
     }
     if (PSVECDotProduct((const Vec*)&vel, (const Vec*)&vel) > 0.1f * 0.1f ||
         PSVECDotProduct((const Vec*)&avel, (const Vec*)&avel) > 0.1f * 0.1f) {
         if (mtx.pos.y > -500.0f) {
-            InitializeObstacleData((u8*)this);
+            InitializeObstacleData(this);
         }
     }
     if (asleep) {
         if (gPhysicsFrame == 1 || gPhysicsTime > 1.0f + sleepTime) {
-            WakeObstacle((u8*)this);
+            WakeObstacle(this);
             avel.x = 0.0f;
             avel.y = 0.0f;
             avel.z = 0.0f;
@@ -774,7 +753,7 @@ void Obstacle::Update(void) {
             avel.y *= 1.0f - 0.01f * 0.016683351f;
             avel.z *= 1.0f - 0.01f * 0.016683351f;
             if (u238 > 0.0f) {
-                ApplyObstacleSpinFriction((u8*)this);
+                ApplyObstacleSpinFriction(this);
             }
             int up = 0;
             if (u234 && mtx.rot.y.y > 0.5f) {
@@ -798,8 +777,8 @@ void Obstacle::Update(void) {
     }
     if (u235) {
         ObHitMsg m;
-        ToWorld(&m.pos, (RMtx*)&world, (ValVec3*)&hitOffset);
-        m.obj = (u8*)this;
+        ToWorld(&m.pos, &world, &hitOffset);
+        m.obj = this;
         m.flag = u234;
         AppendPhysMsg(9, &m, sizeof(ObHitMsg));
     }
@@ -810,18 +789,17 @@ void Obstacle::vf20(void) { CollVolume::vf20(); }
 
 extern "C" {
 
-void VisitObstacleChain(u8* p, VVisit* f) {
-    Obstacle* ob = (Obstacle*)p;
+void VisitObstacleChain(Obstacle* ob, VVisit* f) {
     Obstacle* o = ob->chain;
     if (o && ob->chainArmed && gPhysicsFrame > 1) {
-        while ((u8*)o != p) {
+        while (o != ob) {
             o->chainArmed = 0;
-            f->Visit((ObstacleSink*)o);
+            f->Visit(o);
             o = o->chain;
         }
         ob->chainArmed = 0;
     }
-    InitializeObstacleData(p);
+    InitializeObstacleData(ob);
 }
 
 }  // extern "C"
@@ -830,26 +808,22 @@ void VisitObstacleChain(u8* p, VVisit* f) {
 namespace {
 
 struct HitVisit : HitVisitBase {
-    HitVisit(const f32* velocity, const f32* at_, int force_, u8* extra_) {
-        v[0] = velocity[0];
-        v[1] = velocity[1];
-        v[2] = velocity[2];
-        at[0] = at_[0];
-        at[1] = at_[1];
-        at[2] = at_[2];
+    HitVisit(const RVec3* velocity, const RVec3* at_, int force_, void* extra_) {
+        v = *velocity;
+        at = *at_;
         force = force_;
         extra = extra_;
     }
-    virtual void Visit(ObstacleSink* o);
-    f32 v[3];
-    f32 at[3];
+    virtual void Visit(Obstacle* o);
+    RVec3 v;
+    RVec3 at;
     s32 force;
-    u8* extra;
+    void* extra;
 };
 
 }  // namespace
 
-extern "C" void fn_801D0934(u8* p);
+extern "C" void fn_801D0934(DynamicLink* p);
 
 namespace {
 
@@ -858,68 +832,64 @@ namespace {
 class DynamicObstacle : public Obstacle, public DynamicLink {
 public:
     virtual ~DynamicObstacle(void) {
-        fn_801D0934((u8*)(DynamicLink*)this);
+        fn_801D0934(this);
         owner = 0;
     }
     virtual void Init(BodyDesc* d) {
         Obstacle::Init(d);
         owner = (u32)((ObDesc*)d)->extra;
-        NotifyAllListeners((u8*)(DynamicLink*)this);
+        NotifyAllListeners(this);
     }
     virtual void OnImpulse(const RVec3* v, const RVec3* at, int force, void* extra, void* by) {
         if (force < 8) {
-            fn_801D0A24((u8*)(DynamicLink*)this, (int)at);
+            fn_801D0A24(this, (int)at);
         }
     }
     virtual void OnHit(const RVec3* v, const RVec3* at, int force, void* extra) {
-        u8* car = (u8*)extra;
+        CollVolume* car = (CollVolume*)extra;
         Obstacle::OnHit(v, at, force, extra);
         if (car && IsCar(car)) {
             s32 id = ((CarBody*)car)->index;
-            fn_801D09A8((u8*)(DynamicLink*)this, id);
+            fn_801D09A8(this, id);
         }
     }
     // Declared in this order (the table's appended entries follow it); the slot order is DynamicLink's.
     virtual u32 Owner(void) { return owner; }
     virtual void Describe(void) { ((VO*)owner)->v18("dyno", "unknown"); }
     virtual u8 IsAsleep(void) { return asleep; }
-    virtual u8* Position(void) { return (u8*)this + 0x60; }
-    virtual u8* Velocity(void) { return (u8*)this + 0x118; }
+    virtual RVec3* Position(void) { return &mtx.pos; }
+    virtual RVec3* Velocity(void) { return &vel; }
     virtual s32 PartId(void) { return hint[0]; }
     virtual void SetAwake(int on) {
         if (on) {
             WakeVisit wake;
-            VisitObstacleChain((u8*)this, &wake);
+            VisitObstacleChain(this, &wake);
         } else {
             asleep = 0;
         }
     }
     virtual void Push(f32* v, f32* off) {
-        f32 push[3];
-        f32 at[3];
+        RVec3 push;
+        RVec3 at;
         f32 s = mass / (1.0f / 59.94f);
-        push[0] = v[0] * s;
-        push[1] = v[1] * s;
-        push[2] = v[2] * s;
-        at[0] = mtx.pos.x + off[0];
-        at[1] = mtx.pos.y + off[1];
-        at[2] = mtx.pos.z + off[2];
-        OnHit((const RVec3*)push, (const RVec3*)at, 100, 0);
+        push.x = v[0] * s;
+        push.y = v[1] * s;
+        push.z = v[2] * s;
+        at.x = mtx.pos.x + off[0];
+        at.y = mtx.pos.y + off[1];
+        at.z = mtx.pos.z + off[2];
+        OnHit(&push, &at, 100, 0);
     }
-    virtual void SetState(const Pose12* pose, const RVec3& v, const RVec3& w) {
-        *(Pose12*)&mtx = *pose;
+    virtual void SetState(const RMtx* pose, const RVec3& v, const RVec3& w) {
+        mtx = *pose;
         CollVolume::Transform();
-        vel.x = v.x;
-        vel.y = v.y;
-        vel.z = v.z;
-        avel.x = w.x;
-        avel.y = w.y;
-        avel.z = w.z;
-        InitializeObstacleData((u8*)this);
+        vel = v;
+        avel = w;
+        InitializeObstacleData(this);
     }
     virtual void Rest(void) {
         Reset();
-        WakeObstacle((u8*)this);
+        WakeObstacle(this);
     }
 };
 
@@ -929,16 +899,16 @@ public:
 void Obstacle::OnHit(const RVec3* v_, const RVec3* at_, int force, void* extra_) {
     if (force >= 100 && !asleep) {
         f32 m = mass;
-        if (PSVECDotProduct((const Vec*)(((const f32*)v_)), (const Vec*)(((const f32*)v_))) > Sq(Mph(4.0f) * m)) {
-            HitVisit h(((const f32*)v_), ((const f32*)at_), force, ((u8*)extra_));
-            VisitObstacleChain((u8*)this, &h);
+        if (PSVECDotProduct((const Vec*)v_, (const Vec*)v_) > Sq(Mph(4.0f) * m)) {
+            HitVisit h(v_, at_, force, extra_);
+            VisitObstacleChain(this, &h);
         }
     }
-    RigidBody::OnHit((const RVec3*)((const f32*)v_), (const RVec3*)((const f32*)at_), force, 0);
+    RigidBody::OnHit(v_, at_, force, 0);
 }
 
 void Obstacle::Reset(void) {
-    InitializeObstacleData((u8*)this);
+    InitializeObstacleData(this);
     mtx = restPose;
     CollVolume::Transform();
     RigidBody::Reset();
@@ -948,14 +918,14 @@ void Obstacle::Reset(void) {
 
 extern "C" {
 
-void InitializeObstacleData(u8* p) {
-    ((Obstacle*)p)->asleep = 1;
-    ((Obstacle*)p)->sleepTime = gPhysicsTime;
+void InitializeObstacleData(Obstacle* ob) {
+    ob->asleep = 1;
+    ob->sleepTime = gPhysicsTime;
 }
 
-void WakeObstacle(u8* p) {
-    if (((Obstacle*)p)->asleep) {
-        ((Obstacle*)p)->asleep = 0;
+void WakeObstacle(Obstacle* ob) {
+    if (ob->asleep) {
+        ob->asleep = 0;
     }
 }
 
@@ -965,7 +935,7 @@ inline Obstacle::~Obstacle(void) { lbl_8055E5E4 = 0; }
 
 extern "C" {
 
-u8* CreateDynamicObstacle(void) { return (u8*)new ("DynamicObstacle") DynamicObstacle; }
+Obstacle* CreateDynamicObstacle(void) { return new ("DynamicObstacle") DynamicObstacle; }
 
 }  // extern "C"
 
@@ -990,9 +960,9 @@ void FencePole::Init(BodyDesc* d) {
     u240 = 0;
     Obstacle::Init(d);
     s32 idx = index;
-    anchor[1] = ((ObDesc*)d)->b;
-    anchor[0] = 0.0f;
-    anchor[2] = 0.0f;
+    anchor.y = ((ObDesc*)d)->b;
+    anchor.x = 0.0f;
+    anchor.z = 0.0f;
     this->prev = 0;
     if (idx > 0) {
         int last = idx - 1;
@@ -1033,7 +1003,7 @@ struct FenceEdge {
 
 struct FencePin {
     s32 idx;       // offset 0x0
-    u8* mtx;       // offset 0x4
+    RMtx* mtx;     // offset 0x4
     ValVec3* at;    // offset 0x8
 };
 
@@ -1058,14 +1028,14 @@ void FencePole::Reset(void) {
         for (int i = 0; i < gFencePoleCount; i++) {
             FencePole* o = gFencePoles[i];
             ValVec3 a;
-            ToWorld(&a, &o->restPose, (ValVec3*)o->anchor);
+            ToWorld(&a, &o->restPose, &o->anchor);
             if (o->prev) {
                 f32 r = 0.5f + 1.1f * PSVECDistance((const Vec*)&o->restPose.pos, (const Vec*)&o->prev->restPose.pos);
                 if (o->u240) {
                     SetRagdollShapeParams((u8*)o->u240, r, nv, nv + 5);
                 }
                 ValVec3 b;
-                ToWorld(&b, &o->prev->restPose, (ValVec3*)o->prev->anchor);
+                ToWorld(&b, &o->prev->restPose, &o->prev->anchor);
                 for (int j = 0; j < 5; j++) {
                     if (j > 0) {
                         FenceVert* v = &verts[nv++];
@@ -1088,7 +1058,7 @@ void FencePole::Reset(void) {
             }
             FencePin* pin = &pins[np++];
             pin->idx = nv;
-            pin->mtx = (u8*)&o->mtx;
+            pin->mtx = &o->mtx;
             pin->at = 0;
             o->ropeIndex = nv;
             FenceVert* v = &verts[nv++];
@@ -1127,16 +1097,10 @@ void FencePole::Update(void) {
 }
 
 
-// A pose as stored for drawing (rotation rows + position).
-struct ObPose {
-    ObRot rot;   // offset 0x0
-    ValVec3 pos;  // offset 0x24
-};
-
 extern f32 gPhysicsTickAlpha;    // draw interpolation factor (1 = current frame)
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
-static inline void BlendFencePose(ObPose* dest, const ObPose* previous, const ObPose* current, f32 f) {
+static inline void BlendFencePose(RMtx* dest, const RMtx* previous, const RMtx* current, f32 f) {
     f32* d = (f32*)dest;
     const f32* prev = (const f32*)previous;
     const f32* cur = (const f32*)current;
@@ -1147,7 +1111,7 @@ static inline void BlendFencePose(ObPose* dest, const ObPose* previous, const Ob
 
 // A fence pole's draw state in the frame buffer (FencePole::vf28 writes it). Name unproven.
 struct FencePose {
-    ObPose pose;  // offset 0x0
+    RMtx pose;  // offset 0x0
     s16 hint;     // offset 0x30
 };
 
@@ -1156,11 +1120,11 @@ static inline void WriteFencePose(u8* buf, FencePole* p) {
     f32 f = gPhysicsTickAlpha;
     u8* out = buf + p->a8;
     if ((f32)__fabs(f - 1.0f) <= __float_epsilon[0]) {
-        *(ObPose*)out = *(ObPose*)&p->world;
+        ((FencePose*)out)->pose = p->world;
     } else {
-        ObPose t;
-        BlendFencePose(&t, (const ObPose*)&p->CollVolume::prev, (const ObPose*)&p->world, f);
-        *(ObPose*)out = t;
+        RMtx t;
+        BlendFencePose(&t, &p->CollVolume::prev, &p->world, f);
+        ((FencePose*)out)->pose = t;
     }
     ((FencePose*)out)->hint = p->hint[0];
 }
@@ -1169,11 +1133,11 @@ static inline void WriteFencePose(u8* buf, FencePole* p) {
 // draw falls between physics steps) and part id; links also work out both anchor points.
 void FencePole::vf28(u8* buf) {
     WriteFencePose(buf, this);
-    if (((u8*)prev)) {
+    if (prev) {
         ValVec3 a;
-        ToWorld(&a, (RMtx*)&mtx, (ValVec3*)anchor);
+        ToWorld(&a, &mtx, &anchor);
         ValVec3 b;
-        ToWorld(&b, (RMtx*)&prev->mtx, (ValVec3*)prev->anchor);
+        ToWorld(&b, &prev->mtx, &prev->anchor);
     }
 }
 
@@ -1184,7 +1148,7 @@ struct FenceMsg {
     s32 kind;         // offset 0x0
     s32 post;         // offset 0x4
     s32 count;        // offset 0x8
-    f32 pts[6][3];    // offset 0xC
+    RVec3 pts[6];     // offset 0xC
 };
 
 void AppendPhysMsg(int kind, void* msg, int size);
@@ -1192,10 +1156,10 @@ void AppendPhysMsg(int kind, void* msg, int size);
 // Samples the fence rope and sends each linked post pair its span of points.
 void SampleFenceRopePoints(void) {
     if (lbl_8055E5F0) {
-        f32 out[0x13C][3];
+        RVec3 out[0x13C];
         FenceMsg m;
         s32 n = 0x13C;
-        StepPSysAndGetPoints((PSys*)lbl_8055E5F0, (RVec3*)out, &n, RVec3(0.0f, -10000.0f, 0.0f), RVec3(0.0f, 1.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));
+        StepPSysAndGetPoints((PSys*)lbl_8055E5F0, out, &n, RVec3(0.0f, -10000.0f, 0.0f), RVec3(0.0f, 1.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));
         for (int i = 0; i < gFencePoleCount; i++) {
             FencePole* next;
             FencePole* post;
@@ -1208,9 +1172,7 @@ void SampleFenceRopePoints(void) {
                 m.post = i;
                 m.count = last - first + 1;
                 for (int k = 0; k < m.count; k++) {
-                    m.pts[k][0] = out[first + k][0];
-                    m.pts[k][1] = out[first + k][1];
-                    m.pts[k][2] = out[first + k][2];
+                    m.pts[k] = out[first + k];
                 }
                 AppendPhysMsg(6, &m, 0x54);
             }
@@ -1218,18 +1180,18 @@ void SampleFenceRopePoints(void) {
     }
 }
 
-void InitHitch(Hitch* p, const f32* a, CollVolume* other, const f32* b, f32 x, f32 y) {
+void InitHitch(Hitch* p, const RVec3* a, CollVolume* other, const RVec3* b, f32 x, f32 y) {
     f32 t = 0.02f * x;
     p->other = 0;
     p->stretch = 0.0f;
     p->load = 0.0f;
-    p->at.x = a[0];
-    p->at.y = a[1];
-    p->at.z = a[2];
+    p->at.x = a->x;
+    p->at.y = a->y;
+    p->at.z = a->z;
     p->other = other;
-    p->local.x = b[0];
-    p->local.y = b[1];
-    p->local.z = b[2];
+    p->local.x = b->x;
+    p->local.y = b->y;
+    p->local.z = b->z;
     p->k = x;
     p->limit = y;
     p->damp = 0.1f * t;
@@ -1241,20 +1203,20 @@ void AttachHitchToBody(Hitch* p, const RVec3* a, CollVolume* body, f32 x, f32 y)
     RVec3 l;
     p->owner->Xform(&w, a);
     if (body) {
-        l.x = w.x - ((CollVolume*)body)->mtx.pos.x;
-        l.y = w.y - ((CollVolume*)body)->mtx.pos.y;
-        l.z = w.z - ((CollVolume*)body)->mtx.pos.z;
-        f32* m = (f32*)&((CollVolume*)body)->mtx;
-        f32 lx = Dot3(l.x, m[0], l.y, m[1], l.z, m[2]);
-        f32 ly = Dot3(l.x, m[3], l.y, m[4], l.z, m[5]);
-        f32 lz = Dot3(l.x, m[6], l.y, m[7], l.z, m[8]);
+        l.x = w.x - body->mtx.pos.x;
+        l.y = w.y - body->mtx.pos.y;
+        l.z = w.z - body->mtx.pos.z;
+        const RMat33& m = body->mtx.rot;
+        f32 lx = Dot3(l.x, m.x.x, l.y, m.x.y, l.z, m.x.z);
+        f32 ly = Dot3(l.x, m.y.x, l.y, m.y.y, l.z, m.y.z);
+        f32 lz = Dot3(l.x, m.z.x, l.y, m.z.y, l.z, m.z.z);
         l.x = lx;
         l.y = ly;
         l.z = lz;
     } else {
         l = w;
     }
-    InitHitch(p, (const f32*)&l, body, (const f32*)a, x, y);
+    InitHitch(p, &l, body, a, x, y);
 }
 
 
@@ -1274,7 +1236,7 @@ void AttachHitch(Hitch* p, const RVec3* a, CollVolume* other, const RVec3* b, f3
     d.z = wb.z - wa.z;
     p->stretch = PSVECMag((const Vec*)&d);
     f32 len = p->stretch;
-    InitHitch(p, (const f32*)b, other, (const f32*)a, x, y);
+    InitHitch(p, b, other, a, x, y);
     p->stretch = len;
 }
 
@@ -1315,9 +1277,9 @@ void ApplyJointSpringDamping(Hitch* p) {
         dir.x = d.x * inv;
         dir.y = d.y * inv;
         dir.z = d.z * inv;
-        ((RigidBody*)p->owner)->VelAt((RVec3*)&va, (const RVec3*)&wa);
+        ((RigidBody*)p->owner)->VelAt(&va, &wa);
         if (p->other) {
-            ((RigidBody*)p->other)->VelAt((RVec3*)&vb, (const RVec3*)&wb);
+            ((RigidBody*)p->other)->VelAt(&vb, &wb);
         } else {
             vb.x = 0.0f;
             vb.y = 0.0f;
@@ -1352,45 +1314,15 @@ void fn_801AD5F0(void) { SampleFenceRopePoints(); }
 
 }  // extern "C"
 
-class ObstacleSink {
-public:
-    virtual void v08(void);
-    virtual ~ObstacleSink(void) {}  // 0x0C: Obstacle's destructor (Init at 0x08); two slots on the PC Itanium ABI
-    virtual void v10(void);
-    virtual void v14(void);
-    virtual void v18(void);
-    virtual void v1C(void);
-    virtual void v20(void);
-    virtual void v24(void);
-    virtual void v28(void);
-    virtual void v2C(void);
-    virtual void v30(void);
-    virtual void v34(void);
-    virtual void v38(void);
-    virtual void v3C(void);
-    virtual void v40(void);
-    virtual void v44(void);
-    virtual void Hit(const f32* push, const f32* at, u32 force, void* extra);  // 0x48
-};
 
-extern "C" {
+void HitVisit::Visit(Obstacle* q) {
 
-static inline void Set3(f32* v, f32 x, f32 y, f32 z) {
-    v[0] = x;
-    v[1] = y;
-    v[2] = z;
-}
-}  // extern "C"
-
-void HitVisit::Visit(ObstacleSink* q) {
-
-    f32 push[3];
+    RVec3 push;
     f32 scale = 5.0f;
-    push[0] = v[0] * scale;
-    push[1] = v[1] * scale;
-    push[2] = v[2] * scale;
-    f32 adjusted[3];
-    Set3(adjusted, Lerp(at[0], ((CollVolume*)q)->mtx.pos.x, 0.8f), Lerp(at[1], ((CollVolume*)q)->mtx.pos.y, 0.8f), Lerp(at[2], ((CollVolume*)q)->mtx.pos.z, 0.8f));
+    push.x = v.x * scale;
+    push.y = v.y * scale;
+    push.z = v.z * scale;
+    RVec3 adjusted(Lerp(at.x, q->mtx.pos.x, 0.8f), Lerp(at.y, q->mtx.pos.y, 0.8f), Lerp(at.z, q->mtx.pos.z, 0.8f));
 
-    q->Hit(push, adjusted, force, extra);
+    q->OnHit(&push, &adjusted, force, extra);
 }
