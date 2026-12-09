@@ -236,7 +236,7 @@ public:
 
 // (The cup screen reads a bracket's slot 0x2C, Gated, as its done state; Text 0x30 is the help text.)
 // Menu slot of an event: the bonus slot (5) or its place in the registry.
-static inline int EventSlot(u8* e) { return ((EvCupBar*)e)->still ? 5 : gCupBars.Find(e); }
+static inline int EventSlot(EvCupBar* b) { return b->still ? 5 : gCupBars.Find(b); }
 
 // Makes event i current (none when out of range) and copies its caption.
 static inline void SelectEvent(int i) {
@@ -602,7 +602,7 @@ int ConfirmCup(int) {
             ok = 1;
         }
         if (ok) {
-            int idx = EventSlot((u8*)gSelectedCupBar);
+            int idx = EventSlot((EvCupBar*)gSelectedCupBar);
             char buf[0x1E];
             SafeSprintf(buf, 0x1E, "select_%d", idx + 1);
             StartSpecialUiAnime(buf);
@@ -737,10 +737,10 @@ int IsUiAnimeForward(void);
 void PlaySlotUnlockAnimation(void) {
     if (gCupBars.Find((u8*)gSelectedCupBar) >= 0 && IsUiAnimeForward()) {
         char buf[0x1E];
-        SafeSprintf(buf, 0x1E, "back_select_%d", EventSlot((u8*)gSelectedCupBar) + 1);
+        SafeSprintf(buf, 0x1E, "back_select_%d", EventSlot((EvCupBar*)gSelectedCupBar) + 1);
         StartSpecialUiAnime(buf);
     }
-    u8* next = (u8*)lbl_8055F694;
+    EvCupBar* next = (EvCupBar*)lbl_8055F694;
     if (next) {
         gSelectedCupBar = 0;
         char buf[0x1E];
