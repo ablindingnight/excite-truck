@@ -64,10 +64,6 @@ extern "C" int SafeSprintf(char* buf, int n, const char* fmt, ...);
 
 #include "game/strcopy.h"
 
-struct Words9 {
-    u32 w[9];
-};
-
 extern UIObjects* gAchievementViewObjects;
 extern "C" UIObjects* CreateUIObjects(void);
 extern bool gAchViewShown;
@@ -860,7 +856,7 @@ f32 gTrophyViewDir[3];
 
 extern "C" {
 inline u8* fn_8025B134(u8* p);
-inline void fn_8025B0E8(Words9* d, const Words9* s);
+inline void fn_8025B0E8(Mat3* d, const Mat3* s);
 inline f32 GetRangeMidpoint(f32* r);
 inline f32 fn_8025B0C4(f32 x);
 u8* GetTopUIContext(void);
@@ -889,7 +885,7 @@ void DrawWholeModel(s32 model, u8* m);
 inline void AchievementTrophyModel::Place(void) {
     Mat3 scale;
     f32 bounds[6];
-    fn_8025B0E8((Words9*)xform, (Words9*)fn_8025B134((u8*)rot));
+    fn_8025B0E8((Mat3*)xform, (Mat3*)fn_8025B134((u8*)rot));
     u8* cam = GetTopUIContext();
     SetScaleMtx33(&scale, F32(cam, 0x38), F32(cam, 0x38), F32(cam, 0x38));
     Mat3Mul((Mat3*)xform, (Mat3*)xform, &scale);
@@ -945,7 +941,7 @@ inline f32 GetRangeMidpoint(f32* r) {
 
 inline f32 fn_8025B0C4(f32 x) { return (f32)sin(x); }
 
-inline void fn_8025B0E8(Words9* d, const Words9* s) { *d = *s; }
+inline void fn_8025B0E8(Mat3* d, const Mat3* s) { *d = *s; }
 
 inline u8* fn_8025B134(u8* p) { return p; }
 
