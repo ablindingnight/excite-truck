@@ -142,8 +142,6 @@ static inline void ReadFlyPad(FreePad& pad, f32 dt, f32 turn, f32 speed, CamVec&
 // CamUnit: v mapped from lo..hi to 0..1; retail creates 1.0 before lo and 1/(hi-lo).
 // CamMulF: a product whose constant arrives as an inline parameter. A literal written in the multiply is always
 // emitted as the first operand; retail has the variable first at these sites.
-// CamSpeed: retail keeps the multiply by a scale of 1.0 (a literal 1.0f * x is folded away).
-static inline f32 CamSpeed(f32 t, f32 scale) { return scale * (100.0f * Lerp(1.0f, 6.0f, t)); }
 void UpdateFlyCam(void) {
     FreePad pad;
     Mat3 yawM;
@@ -180,8 +178,11 @@ void UpdateFlyCam(void) {
     fwd.y = 0.0f;
     if (ReadJoyStatus(&pad, 0)) {
         turn = 3.1415927f;
+        // As in UpdateDebugCamera, with no boost key here: the boost stays 1.
         f32 t = Ramp(pad.y3, -1.0f, 1.0f);
-        speed = CamSpeed(t, 1.0f);
+        t = Lerp(1.0f, 6.0f, t);
+        f32 boost = 1.0f;
+        speed = boost * (100.0f * t);
         ReadFlyPad(pad, dt, turn, speed, in, move);
     }
     {
