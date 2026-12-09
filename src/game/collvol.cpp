@@ -8,6 +8,7 @@
 #include "game/collvol.h"
 #include "game/shapes.h"
 #include "game/mathutil.h"
+#include "game/rotvec.h"
 
 extern "C" {
 double cos(double x);
@@ -142,113 +143,7 @@ static inline f32 DeqBorrowed(const u16& u, f32 encodedLow, f32 encodedHigh) {
 }
 
 
-// PROVISIONAL: separate rotation scalar scopes and borrowed magnitude API; both perform the actual rotation.
-static inline void AxisAngleFirst(RVec3* m, const RVec3* v, f32 a) {
-    f32 c;
-    f32 zz;
-    f32 yy;
-    f32 xx;
-    f32 zDiag;
-    f32 yDiag;
-    f32 inv;
-    f32 t;
-    f32 y;
-    f32 x;
-    f32 z;
-    f32 s;
 
-    if (a > 0.0001f) {
-        // Keep the named squares, repeated t*x/t*y terms and diagonal statement order.
-        // The two rotation scopes reproduce retail allocation; original scope/names are unproven.
-        inv = 1.0f / a;
-        x = inv * v->x;
-        y = inv * v->y;
-        z = inv * v->z;
-        s = sin(a);
-        c = cos(a);
-        xx = x * x;
-        yy = y * y;
-        zz = z * z;
-        t = 1.0f - c;
-        m[0].x = c + t * xx;
-        m[0].y = y * (t * x) + s * z;
-        m[0].z = z * (t * x) - s * y;
-        yDiag = c + t * yy;
-        m[1].x = y * (t * x) - s * z;
-        m[1].y = yDiag;
-        m[1].z = z * (t * y) + s * x;
-        zDiag = c + t * zz;
-        m[2].x = z * (t * x) + s * y;
-        m[2].y = z * (t * y) - s * x;
-        m[2].z = zDiag;
-    } else {
-        m[0].x = 1.0f;
-        m[0].y = 0.0f;
-        m[0].z = 0.0f;
-        m[1].x = 0.0f;
-        m[1].y = 1.0f;
-        m[1].z = 0.0f;
-        m[2].x = 0.0f;
-        m[2].y = 0.0f;
-        m[2].z = 1.0f;
-    }
-}
-
-static inline void AxisAngle(RVec3* m, const RVec3* v, f32 a) {
-    f32 c;
-    f32 zz;
-    f32 yy;
-    f32 xx;
-    f32 zDiag;
-    f32 yDiag;
-    f32 inv;
-    f32 t;
-    f32 s;
-    f32 x;
-    f32 y;
-    f32 z;
-
-    if (a > 0.0001f) {
-        // Keep the named squares, repeated t*x/t*y terms and diagonal statement order.
-        // The two rotation scopes reproduce retail allocation; original scope/names are unproven.
-        inv = 1.0f / a;
-        x = inv * v->x;
-        y = inv * v->y;
-        z = inv * v->z;
-        s = sin(a);
-        c = cos(a);
-        xx = x * x;
-        yy = y * y;
-        zz = z * z;
-        t = 1.0f - c;
-        m[0].x = c + t * xx;
-        m[0].y = y * (t * x) + s * z;
-        m[0].z = z * (t * x) - s * y;
-        yDiag = c + t * yy;
-        m[1].x = y * (t * x) - s * z;
-        m[1].y = yDiag;
-        m[1].z = z * (t * y) + s * x;
-        zDiag = c + t * zz;
-        m[2].x = z * (t * x) + s * y;
-        m[2].y = z * (t * y) - s * x;
-        m[2].z = zDiag;
-    } else {
-        m[0].x = 1.0f;
-        m[0].y = 0.0f;
-        m[0].z = 0.0f;
-        m[1].x = 0.0f;
-        m[1].y = 1.0f;
-        m[1].z = 0.0f;
-        m[2].x = 0.0f;
-        m[2].y = 0.0f;
-        m[2].z = 1.0f;
-    }
-}
-
-// PROVISIONAL name: typed vector-length operation using the SDK magnitude call.
-static inline f32 AxisMagnitude(const RVec3* axis) {
-    return PSVECMag((const Vec*)axis);
-}
 
 extern "C" void LerpRMtx(RMtx* out, const RMtx* a, const RMtx* b, f32 t);
 
@@ -261,8 +156,8 @@ void CollVolume::vf30(f32 t, RPacket* a, const RPacket* b, s32* na, s32* nb) {
     fn_8017A008((u8*)&mb.pos, (u8*)&b->pos, 12);
     va.Set(Deq(a->rot[0]), Deq(a->rot[1]), Deq(a->rot[2]));
     vb.Set(DeqBorrowed(b->rot[0], 0.0f, 65535.0f), DeqBorrowed(b->rot[1], 0.0f, 65535.0f), DeqBorrowed(b->rot[2], 0.0f, 65535.0f));
-    AxisAngleFirst(&ma.rot.x, &va, AxisMagnitude(&va));
-    AxisAngle(&mb.rot.x, &vb, AxisMagnitude(&vb));
+    SetRotVec(ma.rot, va);
+    SetRotVec(mb.rot, vb);
     LerpRMtx(&mtx, &ma, &mb, t);
     Transform();
     *nb = 0x14;

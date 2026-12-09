@@ -11,6 +11,7 @@
 #include "game/plainvec.h"
 #include "game/strcopy.h"
 #include "game/mathutil.h"
+#include "game/rotvec.h"
 
 void* operator new(size_t size, const char* tag);
 
@@ -238,53 +239,15 @@ void ResetChunkSystems(void) {
     }
 }
 
-/* Helper names unproven: one matrix row and a square, values by value (arguments right to left). */
-static inline void SetRow(RVec3& v, f32 x, f32 y, f32 z) {
-    v.x = x;
-    v.y = y;
-    v.z = z;
-}
-
 void UpdateSpinRotations(void) {
     f32 t = GetWorldTime();
     Spin* s = gChunkSpins;
     for (int i = 0; i < 6; i++, s++) {
         PVec v;
-        // NOTE (form unproven, verdict: legitimate source): the declaration order z, x, sn, y gives retail's saved float registers; the source form is
-        // unproven. The rows through by-value setters and the by-value square are the natural part (98.91).
-        f32 z;
-        f32 x;
-        f32 sn;
-        f32 y;
         v.x = s->axis.x * (t * s->speed);
         v.y = s->axis.y * (t * s->speed);
         v.z = s->axis.z * (t * s->speed);
-        f32 ang = PSVECMag((const Vec*)&v);
-        if (ang > 0.0001f) {
-            f32 inv = 1.0f / ang;
-            x = inv * v.x;
-            y = inv * v.y;
-            z = inv * v.z;
-            sn = (f32)sin(ang);
-            f32 k;
-            f32 c = cos(ang);
-            k = 1.0f - c;
-            SetRow(s->rot.x, c + k * Sq(x), y * (k * x) + sn * z, z * (k * x) - sn * y);
-            SetRow(s->rot.y, y * (k * x) - sn * z, c + k * Sq(y), z * (k * y) + sn * x);
-            const f32 zz = z * z;
-            const f32 diagonal = c + k * zz;
-            SetRow(s->rot.z, z * (k * x) + sn * y, z * (k * y) - sn * x, diagonal);
-        } else {
-            s->rot.x.x = 1.0f;
-            s->rot.x.y = 0.0f;
-            s->rot.x.z = 0.0f;
-            s->rot.y.x = 0.0f;
-            s->rot.y.y = 1.0f;
-            s->rot.y.z = 0.0f;
-            s->rot.z.x = 0.0f;
-            s->rot.z.y = 0.0f;
-            s->rot.z.z = 1.0f;
-        }
+        SetRotVec(s->rot, v);
     }
     for (int j = 0; j < gChunkSystems.count; j++) {
         gChunkSystems.entries[j].sys->Update();

@@ -11,6 +11,7 @@
 #include "game/math_types.h"
 #include "game/respawn.h"
 #include "game/mathutil.h"
+#include "game/rotvec.h"
 #include "game/plainvec.h"
 #include "game/units.h"
 #include "game/clamp01.h"
@@ -677,109 +678,6 @@ static inline void CopyP(V2* d, const ValPoint& s) {
     d->y = s.y;
 }
 
-// The rotation of angle |v| about v.
-static inline void AxisAngleToRot(Mat3* m, const ValVec3& v) {
-    f32 ang = PSVECMag((const Vec*)&v);
-    if (ang > 0.0001f) {
-        // The camera turn's rows in rigid's exact form (0fccfbd8b): squares named, t*x and t*y written in each
-        // entry, the y and z diagonals named ahead of their rows. Declaration order unproven: an inline's locals
-        // number upward in declaration order, and this order leaves x and s among the values coloured first
-        // (retail f31, f30, ahead of the caller's dt) while y and z fall under the 32-neighbour limit and are
-        // coloured late (f24, f23).
-        f32 c;
-        f32 zz;
-        f32 yy;
-        f32 xx;
-        f32 zDiag;
-        f32 yDiag;
-        f32 t;
-        f32 inv;
-        f32 s;
-        f32 y;
-        f32 z;
-        f32 x;
-        inv = 1.0f / ang;
-        x = inv * v.x;
-        y = inv * v.y;
-        z = inv * v.z;
-        s = sin(ang);
-        c = cos(ang);
-        xx = x * x;
-        yy = y * y;
-        zz = z * z;
-        t = 1.0f - c;
-        m->m[0][0] = c + t * xx;
-        m->m[0][1] = y * (t * x) + s * z;
-        m->m[0][2] = z * (t * x) - s * y;
-        yDiag = c + t * yy;
-        m->m[1][0] = y * (t * x) - s * z;
-        m->m[1][1] = yDiag;
-        m->m[1][2] = z * (t * y) + s * x;
-        zDiag = c + t * zz;
-        m->m[2][0] = z * (t * x) + s * y;
-        m->m[2][1] = z * (t * y) - s * x;
-        m->m[2][2] = zDiag;
-    } else {
-        m->m[0][0] = 1.0f;
-        m->m[0][1] = 0.0f;
-        m->m[0][2] = 0.0f;
-        m->m[1][0] = 0.0f;
-        m->m[1][1] = 1.0f;
-        m->m[1][2] = 0.0f;
-        m->m[2][0] = 0.0f;
-        m->m[2][1] = 0.0f;
-        m->m[2][2] = 1.0f;
-    }
-}
-
-// Helper name unproven: one matrix row through by-value arguments (chunks UpdateSpinRotations has the same rows).
-static inline void SetRow3(f32* row, f32 x, f32 y, f32 z) {
-    row[0] = x;
-    row[1] = y;
-    row[2] = z;
-}
-
-// The rotation of angle |v| about v, written row by row: the form that is exact for the event loader. The
-// camera turn in ApplyInterludeCamera still uses AxisAngleToRot above (this body gives it fewer differing rows, 234 -> 178,
-// but a lower objdiff score); the two are one function in the original.
-static inline void AxisAngleRows(Mat3* m, const ValVec3& v) {
-    f32 ang = PSVECMag((const Vec*)&v);
-    if (ang > 0.0001f) {
-        // Declaration order unproven: it gives retail's float registers (t, c, zz in f8, f9, f10, and y
-        // coloured after the caller's `last` because zz, c, t and inv are numbered below it).
-        f32 zz;
-        f32 c;
-        f32 t;
-        f32 inv;
-        f32 y;
-        f32 s;
-        f32 x;
-        f32 z;
-        f32 diagonal;
-        inv = 1.0f / ang;
-        x = inv * v.x;
-        y = inv * v.y;
-        z = inv * v.z;
-        s = sin(ang);
-        c = cos(ang);
-        t = 1.0f - c;
-        SetRow3(m->m[0], c + t * Sq(x), y * (t * x) + s * z, z * (t * x) - s * y);
-        SetRow3(m->m[1], y * (t * x) - s * z, c + t * Sq(y), z * (t * y) + s * x);
-        zz = z * z;
-        diagonal = c + t * zz;
-        SetRow3(m->m[2], z * (t * x) + s * y, z * (t * y) - s * x, diagonal);
-    } else {
-        m->m[0][0] = 1.0f;
-        m->m[0][1] = 0.0f;
-        m->m[0][2] = 0.0f;
-        m->m[1][0] = 0.0f;
-        m->m[1][1] = 1.0f;
-        m->m[1][2] = 0.0f;
-        m->m[2][0] = 0.0f;
-        m->m[2][1] = 0.0f;
-        m->m[2][2] = 1.0f;
-    }
-}
 
 // Loads the interlude for this event (or the override name) from the .val file: its duration and its
 // "action" tables.
@@ -857,7 +755,7 @@ void LoadInterlude(const char* name) {
             c->origin.z = o.z;
             // Bound here, not in a helper: retail keeps this result right below o's on the stack.
             const ValVec3& dir = n->GetVec3("dir");
-            AxisAngleRows((Mat3*)&c->rot, dir);
+            SetRotVec((Mat3*)&c->rot, dir);
             c->v = n->GetVec3Or("v", XV3(0.0f, 0.0f, 0.0f));
             c->av = n->GetVec3Or("av", XV3(0.0f, 0.0f, 0.0f));
             c->end = TruncateToHundredths(c->time + n->GetFloat("duration", 9999.0f));
@@ -1644,7 +1542,7 @@ int ApplyInterludeCamera(CamView* v, int idx) {
     turn.y = gInterludePlayer.play.av.y * dt;
     turn.z = gInterludePlayer.play.av.z * dt;
     Mat3 r;
-    AxisAngleToRot(&r, turn);
+    SetRotVec(&r, turn);
     MulM(&v->Mat(), &r, &v->Mat());
     if (gInterludePlayer.play.target >= 0) {
         PlainValMatrix rel;

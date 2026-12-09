@@ -12,6 +12,7 @@
 #include "game/collvol.h"
 #include "game/rigid.h"
 #include "game/mathutil.h"
+#include "game/rotvec.h"
 #include "game/units.h"
 
 extern "C" {
@@ -314,25 +315,13 @@ inline void RigidBody::NotifyAll(void) {
 void RigidBody::Update(void) {
     int i;
     ImpRec* p;
-    f32 az;
-    f32 ax;
     RMat33* wi;
     f32 k;
-    f32 ay;
-    f32 ang;
     RMat33* ii;
-    f32 t;
-    f32 yDiag;
-    f32 zDiag;
-    f32 xx;
-    f32 yy;
-    f32 zz;
-    f32 co;
     Corner* c;
     int j;
     RMat33* rr;
     f32 inv;
-    f32 s;
     ImpRec* q;
     RVec3 g;
     RVec3 dr;
@@ -406,42 +395,7 @@ void RigidBody::Update(void) {
         RMtx r;
 
         TScale(&dr, &avel, 0.0166833512f);
-        ang = PSVECMag((const Vec*)&dr);
-        if (ang > 0.0001f) {
-            inv = 1.0f / ang;
-            ax = inv * dr.x;
-            ay = inv * dr.y;
-            az = inv * dr.z;
-
-            s = sin(ang);
-
-            co = cos(ang);
-            xx = ax * ax;
-            yy = ay * ay;
-            zz = az * az;
-            t = 1.0f - co;
-            r.rot.x.x = co + t * xx;
-            r.rot.x.y = ay * (t * ax) + s * az;
-            r.rot.x.z = az * (t * ax) - s * ay;
-            yDiag = co + t * yy;
-            r.rot.y.x = ay * (t * ax) - s * az;
-            r.rot.y.y = yDiag;
-            r.rot.y.z = az * (t * ay) + s * ax;
-            zDiag = co + t * zz;
-            r.rot.z.x = az * (t * ax) + s * ay;
-            r.rot.z.y = az * (t * ay) - s * ax;
-            r.rot.z.z = zDiag;
-        } else {
-            r.rot.x.x = 1.0f;
-            r.rot.x.y = 0.0f;
-            r.rot.x.z = 0.0f;
-            r.rot.y.x = 0.0f;
-            r.rot.y.y = 1.0f;
-            r.rot.y.z = 0.0f;
-            r.rot.z.x = 0.0f;
-            r.rot.z.y = 0.0f;
-            r.rot.z.z = 1.0f;
-        }
+        SetRotVec(r.rot, dr);
         {
             rr = Rot();
             RMat33* rotation = &r.rot;

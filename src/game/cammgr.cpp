@@ -22,6 +22,7 @@
 
 #include "game/words12.h"
 #include "game/mathutil.h"
+#include "game/rotvec.h"
 
 class CenterLine;
 
@@ -238,17 +239,13 @@ void CalculateEasedPosition(FunkyFov* f, f32* out, const f32* from, const f32* d
 
 }  // extern "C"
 
-struct ShakeMat {
-    f32 m[3][3];
-};
-
 inline f32 Dot(f32 a, f32 b, f32 c, f32 d, f32 e, f32 f);
 
 // d = a * b
-static inline void ShakeMul(ShakeMat* pd, const ShakeMat* pa, const ShakeMat* pb) {
-    ShakeMat& d = *pd;
-    const ShakeMat& a = *pa;
-    const ShakeMat& b = *pb;
+static inline void ShakeMul(Mat3* pd, const Mat3* pa, const Mat3* pb) {
+    Mat3& d = *pd;
+    const Mat3& a = *pa;
+    const Mat3& b = *pb;
     if (pd == pa || pd == pb) {
         f32 t00 = Dot(b.m[0][0], a.m[0][0], b.m[1][0], a.m[0][1], b.m[2][0], a.m[0][2]);
         f32 t10 = Dot(b.m[0][0], a.m[1][0], b.m[1][0], a.m[1][1], b.m[2][0], a.m[1][2]);
@@ -286,56 +283,6 @@ extern "C" {
 int IsCameraRacerSlotActive(int view);
 double sin(double x);
 double cos(double x);
-
-// Rotation from the rotation vector w (axis * angle), Rodrigues' formula; identity for a tiny angle.
-static inline void ShakeRot(ShakeMat* r, const RVec3& w) {
-    f32 a = PSVECMag(&w);
-    if (a > 0.0001f) {
-        f32 c;
-        f32 zz;
-        f32 yy;
-        f32 xx;
-        f32 zDiag;
-        f32 yDiag;
-        f32 inv;
-        f32 s;
-        f32 k;
-        f32 y;
-        f32 x;
-        f32 z;
-        inv = 1.0f / a;
-        x = inv * w.x;
-        y = inv * w.y;
-        z = inv * w.z;
-        s = (f32)sin(a);
-        c = (f32)cos(a);
-        xx = x * x;
-        yy = y * y;
-        zz = z * z;
-        k = 1.0f - c;
-        r->m[0][0] = c + k * xx;
-        r->m[0][1] = y * (k * x) + s * z;
-        r->m[0][2] = z * (k * x) - s * y;
-        yDiag = c + k * yy;
-        r->m[1][0] = y * (k * x) - s * z;
-        r->m[1][1] = yDiag;
-        r->m[1][2] = z * (k * y) + s * x;
-        zDiag = c + k * zz;
-        r->m[2][0] = z * (k * x) + s * y;
-        r->m[2][1] = z * (k * y) - s * x;
-        r->m[2][2] = zDiag;
-    } else {
-        r->m[0][0] = 1.0f;
-        r->m[0][1] = 0.0f;
-        r->m[0][2] = 0.0f;
-        r->m[1][0] = 0.0f;
-        r->m[1][1] = 1.0f;
-        r->m[1][2] = 0.0f;
-        r->m[2][0] = 0.0f;
-        r->m[2][1] = 0.0f;
-        r->m[2][2] = 1.0f;
-    }
-}
 
 struct CamTrackPos {
     IdealPoint* seg;  // offset 0x0
@@ -434,9 +381,9 @@ void UpdateCameraRumble(u8* self, int paused, CamPose* pose, const f32* eye, Car
         }
         if (gShakeCamRotation) {
             RVec3 w(GetRandomFloatInRange(6, -turn, turn), GetRandomFloatInRange(6, -turn, turn), GetRandomFloatInRange(6, -turn, turn));
-            ShakeMat rot;
-            ShakeRot(&rot, w);
-            ShakeMul((ShakeMat*)&pose->Mat(), (ShakeMat*)&pose->Mat(), &rot);
+            Mat3 rot;
+            SetRotVec(&rot, w);
+            ShakeMul(&pose->Mat(), &pose->Mat(), &rot);
         }
     }
 }
@@ -493,9 +440,9 @@ void UpdateTracksideCamera(CamRec* c, const f32* w, const f32* eye, f32 fov) {
         }
         if (gShakeCamRotation) {
             RVec3 w(GetRandomFloatInRange(6, -turn, turn), GetRandomFloatInRange(6, -turn, turn), GetRandomFloatInRange(6, -turn, turn));
-            ShakeMat rot;
-            ShakeRot(&rot, w);
-            ShakeMul((ShakeMat*)&c->pose.Mat(), (ShakeMat*)&c->pose.Mat(), &rot);
+            Mat3 rot;
+            SetRotVec(&rot, w);
+            ShakeMul(&c->pose.Mat(), &c->pose.Mat(), &rot);
         }
     }
 }
@@ -1273,9 +1220,9 @@ void UpdateChaseCameraShake(CamRec* c, int idx) {
                     twoPi = 9.0f;
                     RVec3 w(ShakeAxisOwned(sample, amp, 6.2831855f * t, twoPi), ShakeAxis(amp, 0.8f * (6.2831855f * t), twoPi),
                                ShakeAxisOwned(sample, amp, 1.2f * (6.2831855f * t), twoPi));
-                    ShakeMat rot;
-                    ShakeRot(&rot, w);
-                    ShakeMul((ShakeMat*)&c->pose.Mat(), (ShakeMat*)&c->pose.Mat(), &rot);
+                    Mat3 rot;
+                    SetRotVec(&rot, w);
+                    ShakeMul(&c->pose.Mat(), &c->pose.Mat(), &rot);
                 }
             }
         }

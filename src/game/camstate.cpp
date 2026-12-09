@@ -13,6 +13,7 @@
 #include "game/plainvec.h"
 #include <string.h>
 #include "game/mathutil.h"
+#include "game/rotvec.h"
 // Helpers unproven (names and existence): the forms that keep retail's operand order and unfolded identities where a
 // plain literal does not.
 static inline void CsAddScaled(f32* o, const f32* a, const f32* d, f32 s) { o[0] = a[0] + d[0] * s; o[1] = a[1] + d[1] * s; o[2] = a[2] + d[2] * s; }
@@ -378,65 +379,11 @@ struct CamRotOff {
     RVec3 pos;  // offset 0x24
 };
 
-// Rotation from the rotation vector w (axis * angle), Rodrigues' formula; identity for a tiny angle.
-static inline void RotFromVec(Mat3* r, const RVec3& w) {
-    f32 a = PSVECMag(&w);
-    if (a > 0.0001f) {
-        // The squares are named, k*x and k*y are written in each entry, and the y and z diagonal entries are
-        // computed ahead of their rows (rigid RigidBody::Update, FACTS 2026-11-17 13:25).
-        // Declaration order unproven: it is what the allocator needs. c..yDiag and inv are numbered below s, and k
-        // between s and y, so that in every caller y and z leave the interference graph in the first simplify scan
-        // (under 32 neighbours) while s and x stay: retail's x, s, [caller value], z, y in f31 down.
-        f32 c;
-        f32 zz;
-        f32 yy;
-        f32 xx;
-        f32 zDiag;
-        f32 yDiag;
-        f32 inv;
-        f32 s;
-        f32 k;
-        f32 y;
-        f32 x;
-        f32 z;
-        inv = 1.0f / a;
-        x = inv * w.x;
-        y = inv * w.y;
-        z = inv * w.z;
-        s = (f32)sin(a);
-        c = (f32)cos(a);
-        xx = x * x;
-        yy = y * y;
-        zz = z * z;
-        k = 1.0f - c;
-        r->m[0][0] = c + k * xx;
-        r->m[0][1] = y * (k * x) + s * z;
-        r->m[0][2] = z * (k * x) - s * y;
-        yDiag = c + k * yy;
-        r->m[1][0] = y * (k * x) - s * z;
-        r->m[1][1] = yDiag;
-        r->m[1][2] = z * (k * y) + s * x;
-        zDiag = c + k * zz;
-        r->m[2][0] = z * (k * x) + s * y;
-        r->m[2][1] = z * (k * y) - s * x;
-        r->m[2][2] = zDiag;
-    } else {
-        r->m[0][0] = 1.0f;
-        r->m[0][1] = 0.0f;
-        r->m[0][2] = 0.0f;
-        r->m[1][0] = 0.0f;
-        r->m[1][1] = 1.0f;
-        r->m[1][2] = 0.0f;
-        r->m[2][0] = 0.0f;
-        r->m[2][1] = 0.0f;
-        r->m[2][2] = 1.0f;
-    }
-}
 
 // Rotation (0x58, 3x3) from the rotation vector w (axis * angle), Rodrigues' formula; identity for a
 // tiny angle. t goes to 0xBC.
 void UpdateCameraPose(CamRec* cr, const f32* w, f32 t) {
-    RotFromVec(&cr->pose.Mat(), *(const RVec3*)w);
+    SetRotVec(&cr->pose.Mat(), *(const Vec*)w);
     cr->fov = t;
 }
 
@@ -462,7 +409,7 @@ void SetupFixedCameraPose(CamRec* cr) {
     cr->pose = cr->carFrame;
     CamRotOff f;
     f.pos.Set(c.off.x, c.off.y, c.off.z);
-    RotFromVec(&f.rot, RVec3(DegToRad(c.rot.x), DegToRad(c.rot.y), DegToRad(c.rot.z)));
+    SetRotVec(&f.rot, RVec3(DegToRad(c.rot.x), DegToRad(c.rot.y), DegToRad(c.rot.z)));
     TransformPointByMtx((u8*)&cr->pose.origin, &f.pos, (u8*)&cr->carFrame);
     Mat3Mul(&cr->pose.Mat(), &f.rot, &cr->carFrame.Mat());
     f32 fovv = c.fov;
@@ -479,7 +426,7 @@ void fn_80275410(CamRec* cr) {
     cr->pose = cr->carFrame;
     f.pos = point;
     f.pos += RVec3(0.8f, 0.65f, -1.75f);
-    RotFromVec(&f.rot, RVec3(DegToRad(c.rot.x), DegToRad(c.rot.y), DegToRad(c.rot.z)));
+    SetRotVec(&f.rot, RVec3(DegToRad(c.rot.x), DegToRad(c.rot.y), DegToRad(c.rot.z)));
     TransformPointByMtx((u8*)&cr->pose.origin, &f.pos, (u8*)&cr->carFrame);
     Mat3Mul(&cr->pose.Mat(), &f.rot, &cr->carFrame.Mat());
     f32 fovv = c.fov;
@@ -495,7 +442,7 @@ void fn_802756A4(CamRec* cr) {
     cr->pose = cr->carFrame;
     f.pos = point;
     f.pos += RVec3(0.85f, 0.9f, 2.0f);
-    RotFromVec(&f.rot, RVec3(DegToRad(c.rot.x), DegToRad(c.rot.y), DegToRad(c.rot.z)));
+    SetRotVec(&f.rot, RVec3(DegToRad(c.rot.x), DegToRad(c.rot.y), DegToRad(c.rot.z)));
     TransformPointByMtx((u8*)&cr->pose.origin, &f.pos, (u8*)&cr->carFrame);
     Mat3Mul(&cr->pose.Mat(), &f.rot, &cr->carFrame.Mat());
     f32 fovv = c.fov;
@@ -507,7 +454,7 @@ void fn_80275938(CamRec* cr) {
     cr->pose = cr->carFrame;
     CamRotOff f;
     f.pos.Set(c.off.x, c.off.y, c.off.z);
-    RotFromVec(&f.rot, RVec3(DegToRad(c.rot.x), DegToRad(c.rot.y), DegToRad(c.rot.z)));
+    SetRotVec(&f.rot, RVec3(DegToRad(c.rot.x), DegToRad(c.rot.y), DegToRad(c.rot.z)));
     TransformPointByMtx((u8*)&cr->pose.origin, &f.pos, (u8*)&cr->carFrame);
     Mat3Mul(&cr->pose.Mat(), &f.rot, &cr->carFrame.Mat());
     f32 fovv = c.fov;
@@ -564,7 +511,7 @@ void CalculateCameraPoseFromCarFrame(CamRec* cr) {
     PSVECCrossProduct(&f.basis.y, &f.basis.z, &f.basis.x);
     PSVECCrossProduct(&f.basis.z, &f.basis.x, &f.basis.y);
     g.pos.Set(c.off.x, c.off.y, c.off.z);
-    RotFromVec(&g.rot, RVec3(DegToRad(c.rot.x), DegToRad(c.rot.y), DegToRad(c.rot.z)));
+    SetRotVec(&g.rot, RVec3(DegToRad(c.rot.x), DegToRad(c.rot.y), DegToRad(c.rot.z)));
     TransformPointByMtx((u8*)&cr->pose.origin, &g.pos, (u8*)&f);
     Mat3Mul(&cr->pose.Mat(), &g.rot, (Mat3*)&f);
     f32 fovv = c.fov;

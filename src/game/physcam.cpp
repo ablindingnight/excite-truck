@@ -11,6 +11,7 @@
 #include "game/idealline.h"
 #include "game/deity.h"
 #include "game/math_types.h"
+#include "game/rotvec.h"
 #include <string.h>
 
 
@@ -125,7 +126,6 @@ struct CamCycle {
 
 
 ModuleTag lbl_8055F538;
-static inline f32 DegToRad(f32 d) { return 0.017453292f * d; }
 static inline f32 PcSq(f32 v) { return v * v; }  /* Helper name unproven */
 f32 lbl_8055F540 = DegToRad(18.75f);
 f32 lbl_8055F544 = DegToRad(112.5f);
@@ -838,7 +838,7 @@ struct TrackPt {
 };
 
 static inline f32 AbsF(f32 v) { return (f32)__fabs(v); }
-static inline double AbsD(double v) { return __fabs(v); }
+
 
 // Finds where the looping path `track` crosses the circle of squared radius `r2` around `c`, between
 // path positions a and b (b may have wrapped past the loop end), by bisection.
@@ -1317,62 +1317,6 @@ void UpdateCameraFrame(CamRec* p);
 void CopyCameraData(int to, int from, CamRec* cam);
 void fn_802704D4(int to, CamRec* cam);
 
-// Rotation from the rotation vector w (axis * angle), Rodrigues' formula (as camstate's).
-static inline void CamRotFromVec(Mat3* r, const f32* w) {
-    f32 a = PSVECMag((const Vec*)w);
-    if (a > 0.0001f) {
-        f32 c;
-        f32 zz;
-        f32 yy;
-        f32 xx;
-        f32 zDiag;
-        f32 yDiag;
-        f32 inv;
-        f32 s;
-        f32 k;
-        f32 y;
-        f32 x;
-        f32 z;
-        inv = 1.0f / a;
-        x = inv * w[0];
-        y = inv * w[1];
-        z = inv * w[2];
-        s = (f32)sin(a);
-        c = (f32)cos(a);
-        xx = x * x;
-        yy = y * y;
-        zz = z * z;
-        k = 1.0f - c;
-        r->m[0][0] = c + k * xx;
-        r->m[0][1] = y * (k * x) + s * z;
-        r->m[0][2] = z * (k * x) - s * y;
-        yDiag = c + k * yy;
-        r->m[1][0] = y * (k * x) - s * z;
-        r->m[1][1] = yDiag;
-        r->m[1][2] = z * (k * y) + s * x;
-        zDiag = c + k * zz;
-        r->m[2][0] = z * (k * x) + s * y;
-        r->m[2][1] = z * (k * y) - s * x;
-        r->m[2][2] = zDiag;
-    } else {
-        r->m[0][0] = 1.0f;
-        r->m[0][1] = 0.0f;
-        r->m[0][2] = 0.0f;
-        r->m[1][0] = 0.0f;
-        r->m[1][1] = 1.0f;
-        r->m[1][2] = 0.0f;
-        r->m[2][0] = 0.0f;
-        r->m[2][1] = 0.0f;
-        r->m[2][2] = 1.0f;
-    }
-}
-
-/* Helper name unproven */
-static inline void Set3f(f32* o, f32 x, f32 y, f32 z) {
-    o[0] = x;
-    o[1] = y;
-    o[2] = z;
-}
 
 // Applies the current view of camera cycle `ci` to camera `p`.
 void camera_car(CamRec* r, int ci) {
@@ -1382,12 +1326,10 @@ void camera_car(CamRec* r, int ci) {
     case 34: {
         r->pose = r->carFrame;
         PlainValMatrix f;
-        f32 w[3];
         f.origin.x = v->off[0];
         f.origin.y = v->off[1];
         f.origin.z = v->off[2];
-        Set3f(w, DegToRad(v->rot[0]), DegToRad(v->rot[1]), DegToRad(v->rot[2]));
-        CamRotFromVec(&f.Mat(), w);
+        SetRotVec(&f.Mat(), RVec3(DegToRad(v->rot[0]), DegToRad(v->rot[1]), DegToRad(v->rot[2])));
         TransformPointByMtx((u8*)&r->pose.origin, (f32*)&f.origin, (u8*)&r->carFrame);
         Mat3Mul((Mat3*)&r->pose, &f.Mat(), (Mat3*)&r->carFrame);
         r->fov = DegToRad(v->fov);

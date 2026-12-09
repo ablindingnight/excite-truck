@@ -10,6 +10,7 @@
 #include "macros.h"
 #include <revolution/MTX.h>
 #include "game/mathutil.h"
+#include "game/rotvec.h"
 
 // SparkMtx: vecmatrix.h's VecMatrix.
 struct SparkWheel {
@@ -833,11 +834,6 @@ inline u32 ShardSys::ShadeColor(Mat3& r, Vec& light) {
 }
 
 void ShardSys::Draw(void) {
-    // The rotation axis and the sine, declared ahead of everything else: they then take retail's saved registers.
-    f32 z;
-    f32 y;
-    f32 x;
-    f32 sn;
     if (count < 1) {
         return;
     }
@@ -851,46 +847,7 @@ void ShardSys::Draw(void) {
             Vec a;
             Mat3 r;
             TScale(&a, &s->axis, now - s->t);
-            f32 ang = PSVECMag(&a);
-            if (ang > 0.0001f) {
-                f32 inv = 1.0f / ang;
-                x = inv * a.x;
-                y = inv * a.y;
-                z = inv * a.z;
-                sn = sin(ang);
-                // The squares are named, t*x and t*y are written in each entry, and the y and z diagonal entries are
-                // computed ahead of their rows (rigid RigidBody::Update, FACTS 2026-11-17 13:25).
-                f32 t;
-                f32 xx;
-                f32 yy;
-                f32 zz;
-                f32 cs = cos(ang);
-                xx = x * x;
-                yy = y * y;
-                zz = z * z;
-                t = 1.0f - cs;
-                r.m[0][0] = cs + t * xx;
-                r.m[0][1] = y * (t * x) + sn * z;
-                r.m[0][2] = z * (t * x) - sn * y;
-                f32 yDiag = cs + t * yy;
-                r.m[1][0] = y * (t * x) - sn * z;
-                r.m[1][1] = yDiag;
-                r.m[1][2] = z * (t * y) + sn * x;
-                f32 zDiag = cs + t * zz;
-                r.m[2][0] = z * (t * x) + sn * y;
-                r.m[2][1] = z * (t * y) - sn * x;
-                r.m[2][2] = zDiag;
-            } else {
-                r.m[0][0] = 1.0f;
-                r.m[0][1] = 0.0f;
-                r.m[0][2] = 0.0f;
-                r.m[1][0] = 0.0f;
-                r.m[1][1] = 1.0f;
-                r.m[1][2] = 0.0f;
-                r.m[2][0] = 0.0f;
-                r.m[2][1] = 0.0f;
-                r.m[2][2] = 1.0f;
-            }
+            SetRotVec(&r, a);
             u32 color = ShadeColor(r, light);
             Vec p;
             AddStripDrawVertex(s->pos.x, s->pos.y, s->pos.z, 0.0f, 1.0f, color, 0);

@@ -4,7 +4,6 @@
 // guesses apart from the strings.
 #include "game/common.h"
 #include "game/carbody.h"
-#include "game/axisrow.h"
 #include "game/camblend.h"
 #include <revolution/MTX/vec.h>
 #include "game/camframe34.h"
@@ -12,6 +11,7 @@
 #include "game/camrec.h"
 #include "game/math_types.h"
 #include "game/mathutil.h"
+#include "game/rotvec.h"
 #include "game/clamp01.h"
 #include "game/ease.h"
 
@@ -331,8 +331,6 @@ double sin(double x);
 f32 gNamedCamPitch[4];  // smoothed pitch per slot
 
 static inline f32 Atan2F(f32 y, f32 x) { return atan2(y, x); }
-static inline f32 CosF(f32 x) { return cos(x); }
-static inline f32 SinF(f32 x) { return sin(x); }
 
 
 static inline void MulVec(CamVec3* out, const CamVec3* in, const CamPose* m) {
@@ -363,32 +361,6 @@ struct CamOffset {
 
 extern const CamOffset lbl_802FA818;
 
-// Rotation by |axis| radians about axis.
-static inline void AxisAngle(Mat3* m, const CamVec3* axis) {
-    f32 angle = PSVECMag((const Vec*)axis);
-    if (angle > 0.0001f) {
-        f32 inv = 1.0f / angle;
-        f32 x = inv * axis->x;
-        f32 y = inv * axis->y;
-        f32 z = inv * axis->z;
-        f32 s = SinF(angle);
-        f32 c = CosF(angle);
-        f32 t = 1.0f - c;
-        AxisRow(m->m[0][0], m->m[0][1], m->m[0][2], c + t * Sq(x), y * (t * x) + s * z, z * (t * x) - s * y);
-        AxisRow(m->m[1][0], m->m[1][1], m->m[1][2], y * (t * x) - s * z, c + t * Sq(y), z * (t * y) + s * x);
-        AxisRow(m->m[2][0], m->m[2][1], m->m[2][2], z * (t * x) + s * y, z * (t * y) - s * x, c + t * Sq(z));
-    } else {
-        m->m[0][0] = 1.0f;
-        m->m[0][1] = 0.0f;
-        m->m[0][2] = 0.0f;
-        m->m[1][0] = 0.0f;
-        m->m[1][1] = 1.0f;
-        m->m[1][2] = 0.0f;
-        m->m[2][0] = 0.0f;
-        m->m[2][1] = 0.0f;
-        m->m[2][2] = 1.0f;
-    }
-}
 
 // Takes over player `slot`'s camera and starts a transition from it to the fixed camera beside the car
 // (lbl_802FA818), keeping the car-relative frame in lbl_804A1500.
@@ -467,7 +439,7 @@ void StartReturnToCarCam(int slot) {
     const Vec& position = o.pos;
     BuildCameraOffset(rel, axis, src, position.x, position.y, position.z,
                       o.rot.x, o.rot.y, o.rot.z);
-    AxisAngle(&rel.Mat(), &axis);
+    SetRotVec(&rel.Mat(), axis);
     RMtx* frame = &lbl_804A1500[slot];
     CamVec3* framePos = (CamVec3*)&frame->pos;
     TransformPointByMtx(framePos, &rel.origin, &car);
