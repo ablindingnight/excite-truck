@@ -622,9 +622,7 @@ void UpdateChaseCameraFOV(int mode, int prev, CamRec* c) {
             f32 g = 0.5f + eye.y;
             eye.y = c->pose.origin.y > g ? c->pose.origin.y : g;
         } else {
-            eye.x = c->pose.origin.x;
-            eye.y = c->pose.origin.y;
-            eye.z = c->pose.origin.z;
+            eye = c->pose.origin;
         }
         SetupCameraLookAt(eye, target, c, RVec3(0.0f, 1.0f, 0.0f));
     }
@@ -731,9 +729,7 @@ void UpdateChaseCameraView(CamRec* c) {
         f32 g = Mul(0.5f + eye.y, c->car->f5E4);
         eye.y = c->pose.origin.y > g ? c->pose.origin.y : g;
     } else {
-        eye.x = c->pose.origin.x;
-        eye.y = c->pose.origin.y;
-        eye.z = c->pose.origin.z;
+        eye = c->pose.origin;
     }
     UpdateCameraHeightTracking(c, &eye.x, &target.x);
     SetupCameraLookAt(eye, target, c, RVec3(0.0f, 1.0f, 0.0f));
