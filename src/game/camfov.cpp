@@ -479,7 +479,7 @@ void UpdateChaseCameraMode(int mode, int prev, CamRec* c) {
         if (c->pose.origin.y < y) {
             c->pose.origin.y = y;
         }
-        c->eyeLift = Mul(c->eyeLift, 0.97f);
+        c->eyeLift *= 0.97f;
     }
     f32 bumpv = c->eyeLift;
     f32 v = Ft(30.0f) < bumpv ? Ft(30.0f) : bumpv;
