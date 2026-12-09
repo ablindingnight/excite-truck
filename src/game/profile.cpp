@@ -99,8 +99,6 @@ struct ProfileMenuShown { u8 shown; };  // names unproven
 extern ProfileMenuShown lbl_8055F2CC;
 
 
-
-
 // The name entry screen's setup (dead in the shipped build; only its strings remain).
 /* Helper names unproven */
 void* LoadNameLayout(const char* name);
@@ -109,96 +107,17 @@ void* FindNameWidget(void* lyt, const char* name);
 void SetNameText(void* w, const char* fmt, ...);
 
 
-
-
-
-
-
-
-
-struct ProfileTextFields {
-    u8 pad0[0x10];
-    s32 height;        // +0x10, direct lwz at 8024D004
-    u8 pad14[0x20];
-    s32 font;          // +0x34, direct lwz at 8024CFFC
-    u8 pad38[8];
-    f32 scale;         // +0x40, direct stfs at 8024D03C
-};
-
 }
 
-extern "C" {
-
-
-
-
-// Only observed fields are named; this does not assert a recovered class hierarchy.
-struct ProfileCursorFields {
-    u8 pad0[0x2C];
-    char* text;
-    int cursor;
-    u8 pad34[0x14];
-    u8 dirty;
-};
-}
-
-extern "C" {
-
-
-struct ProfileKeyboardFitFields {
-    u8 pad0[0xC];
-    int width;                    // +0x0C
-    int height;                   // +0x10
-    u8 pad14[0x58];
-    bool upper;                     // +0x6C
-    char shiftLabel[10];          // +0x6D
-    u8 pad77;
-    int font;                     // +0x78
-    u8 pad7C[8];
-    f32 scale;                    // +0x84
-    f32 widthScale;               // +0x88
-};
-}
-
-extern "C" {
-
-
-struct ProfileTextDrawFields {
-    u8 pad0[4];
-    int x, y, width, height;       // +0x04..+0x10
-    u8 pad14[4];
-    u8 stringObject[0x14];         // +0x18, opaque; draw takes object address
-    char* text;                   // +0x2C
-    int cursor;                   // +0x30
-    int font;                     // +0x34
-    u32 color;                    // +0x38
-    int alignment;                // +0x3C
-    f32 scale, widthScale;        // +0x40,+0x44
-    u8 active;                    // +0x48
-};
-}
 
 inline void ProfileFontState::DrawCoordinatesNew(const void* text,f32 x,f32 y)const{DrawColoredText(text, font, x, y, color, alignment, scale, lbl_80563930, widthScale);}
 
 extern "C" {
 
 
-// Physical cleanup views only. The original retains null checks for embedded
-// member addresses; these are represented explicitly, not claimed idiomatic C++.
 void ReleaseGTextFont(int);
 extern "C++" void operator delete(void* p);
-struct ProfileTextCleanupFields { u8 pad0[0x34]; int font; };
-struct ProfileKeyboardCleanupFields {
-    u8 pad0[0x18];
-    ProfileTextCleanupFields text;
-    u8 pad50[0x28];
-    int font;
-};
 }
-
-extern "C" {
-}
-
 
 
 extern "C" {
@@ -213,13 +132,6 @@ void FormatIntegerBuffer(char*, int, u32);
 static inline void ProfileCopyLabelNew(const char* src,int n,char* dst){while((*dst++=*src++)!=0){if(--n<=0){dst[-1]=0;break;}}}
 
 
-struct ProfileKeyboardDrawFields {
-    u8 pad0[4]; int x, y, width, height;
-    u8 pad14[0x50];
-    int selectedColumn, selectedRow; // +0x64,+0x68
-    bool upper; char shiftLabel[10]; u8 pad77;
-    int font; u32 color; int alignment; f32 scale, widthScale;
-};
 extern const char lbl_80344120[40];
 extern const char lbl_80344148[40];
 // The callee's va_list starts after two GPR and two FP fixed arguments.
@@ -260,18 +172,8 @@ void UIPlayTransitionIn(const char*);
 void UIPlayTransitionOut(const char*);
 
 
-
-struct ProfileKeyboardInputFields {
-    u8 pad0[0x44]; char* text; int cursor;
-    u8 pad4C[0x14]; u8 dirty; u8 pad61[3];
-    int selectedColumn,selectedRow;
-    bool upper; char shiftLabel[10]; u8 pad77;
-};
 }
 
-extern "C" {
-
-}
 
 // Definitions in address order.
 extern "C" {
@@ -504,25 +406,23 @@ void SelectAndLoadProfile(void) {
 }
 
 void ProfileTextState::Enter(void) {
-    ProfileTextFields* self=(ProfileTextFields*)this;
-    int fontHeight = GetGTextFontHeight(self->font);
-    self->scale = (f32)self->height / (f32)fontHeight;
+    int fontHeight = GetGTextFontHeight(font.font);
+    font.scale = (f32)h / (f32)fontHeight;
 }
 
 int ProfileTextState::Key(int key) {
-    ProfileCursorFields* self=(ProfileCursorFields*)this;
     switch (key) {
     case 0x6F: {
-        int length = strlen(self->text);
-        int next = self->cursor + 1;
-        if(length < next) next=length; self->cursor=next;
-        self->dirty = 1;
+        int length = strlen(text);
+        int next = cursor + 1;
+        if(length < next) next=length; cursor=next;
+        active = 1;
         break;
     }
     case 0x20: {
-        self->dirty = 1;
-        int next = self->cursor - 1;
-        self->cursor = next < 0 ? 0 : next;
+        active = 1;
+        int next = cursor - 1;
+        cursor = next < 0 ? 0 : next;
         break;
     }
     default: return 0;
@@ -531,89 +431,86 @@ int ProfileTextState::Key(int key) {
 }
 
 void ProfileTextState::Draw(void) {
-    ProfileTextDrawFields* self=(ProfileTextDrawFields*)this;
     f32 x, y;
-    CalculateScreenPosition(&x, &y, self->x, self->y);
-    if (self->active) self->color = 0xFFFFFFFF;
+    CalculateScreenPosition(&x, &y, this->x, this->y);
+    if (active) font.color = 0xFFFFFFFF;
     else {
-        self->color = 0xFF000000;
-        int height = self->height;
-        f32 width = CalculateTextWidth(self->font, self->text, self->widthScale);
-        width=self->scale*width;DrawColoredQuad(0xFFFFFFFF, x, y, x+width, y - (f32)height, 0.0f);
+        font.color = 0xFF000000;
+        int height = h;
+        f32 width = CalculateTextWidth(font.font, text, font.widthScale);
+        width=font.scale*width;DrawColoredQuad(0xFFFFFFFF, x, y, x+width, y - (f32)height, 0.0f);
     }
     // Use the observed font payload through a typed inline call.
     // The original method name and inline boundary remain unknown.
-    f32 callY=y;f32 callX=x;this->font.DrawCoordinatesNew(self->stringObject,callX,callY);
+    f32 callY=y;f32 callX=x;font.DrawCoordinatesNew(displayed,callX,callY);
     // Original prefix starts at sp+0x10; capacity 18 is inferred from slot names,
     // not independently recoverable from the non-bounds-checked sprintf call.
     char prefix[18];
-    sprintf(prefix, "%*.*s", self->cursor, self->cursor, self->text);
-    f32 width = CalculateTextWidth(self->font, prefix, self->widthScale) * self->scale;
+    sprintf(prefix, "%*.*s", cursor, cursor, text);
+    f32 width = CalculateTextWidth(font.font, prefix, font.widthScale) * font.scale;
     f32 cursorX = x + width;
     DrawColoredQuad(0xFFFFD03F, cursorX - lbl_80563930, y, lbl_80563930 + cursorX,
-               y - (f32)self->height, 0.0f);
+               y - (f32)h, 0.0f);
 }
 
 void ProfileKeyboardState::Enter(void) {
-    ProfileKeyboardFitFields* self=(ProfileKeyboardFitFields*)this;
-    f32 cellWidth;f32 width=(f32)self->width;f32 cellHeight=(f32)self->height/4.0f;cellWidth=width/10.0f;
-    f32 textWidth = CalculateTextWidth(self->font, "BS", self->widthScale);
-    textWidth=self->scale*textWidth;f32 fitWidth=(cellWidth-5.5f)/textWidth;
-    int fontHeight=GetGTextFontHeight(self->font);f32 heightGap=cellHeight-5.5f;f32 fitHeight=heightGap/(f32)fontHeight;
-    self->scale = fitHeight < fitWidth ? fitHeight : fitWidth;
-    self->upper=0;self->upper=!self->upper;
-    const char* key = self->upper ? "UIKeyboard:SHIFT_UPPER" : "UIKeyboard:SHIFT_LOWER";
-const char* src;int n;char* dst;src=GetLocalizedString(key);dst=self->shiftLabel;n=10;
+    f32 cellWidth;f32 width=(f32)w;f32 cellHeight=(f32)h/4.0f;cellWidth=width/10.0f;
+    f32 textWidth = CalculateTextWidth(font.font, "BS", font.widthScale);
+    textWidth=font.scale*textWidth;f32 fitWidth=(cellWidth-5.5f)/textWidth;
+    int fontHeight=GetGTextFontHeight(font.font);f32 heightGap=cellHeight-5.5f;f32 fitHeight=heightGap/(f32)fontHeight;
+    font.scale = fitHeight < fitWidth ? fitHeight : fitWidth;
+    upper=0;upper=!upper;
+    const char* key = upper ? "UIKeyboard:SHIFT_UPPER" : "UIKeyboard:SHIFT_LOWER";
+const char* src;int n;char* dst;src=GetLocalizedString(key);dst=shiftLabel;n=10;
     while ((*dst++ = *src++) != 0) {
         if (--n <= 0) { dst[-1] = 0; break; }
     }
 }
 
 inline int ProfileKeyboardState::Key(int key) {
-    ProfileKeyboardInputFields* self=(ProfileKeyboardInputFields*)this;
     switch (key) {
     case 0x113: {
-        self->upper=!self->upper;
-        const char* src=GetLocalizedString(self->upper ? "UIKeyboard:SHIFT_UPPER" : "UIKeyboard:SHIFT_LOWER");
+        upper=!upper;
+        const char* src=GetLocalizedString(upper ? "UIKeyboard:SHIFT_UPPER" : "UIKeyboard:SHIFT_LOWER");
         int n=10;
-        char* dst=self->shiftLabel;
+        char* dst=shiftLabel;
         while ((*dst++=*src++)!=0) {
             if (--n<=0) {dst[-1]=0;break;}
         }
         break;
     }
-    case 0x126: self->selectedRow=(self->selectedRow+3)%4; break;
-    case 0x128: self->selectedRow=(self->selectedRow+1)%4; break;
-    case 0x125: self->selectedColumn=(self->selectedColumn+9)%10; break;
-    case 0x127: self->selectedColumn=(self->selectedColumn+1)%10; break;
+    case 0x126: this->row=(this->row+3)%4; break;
+    case 0x128: this->row=(this->row+1)%4; break;
+    case 0x125: this->column=(this->column+9)%10; break;
+    case 0x127: this->column=(this->column+1)%10; break;
     case 13: {
         // row is declared before column: retail colours the column read after the row read (native colour fit).
         int row;
-        int column=self->selectedColumn;
-        if (column==9 && self->selectedRow==3) return 0;
-        if (column==8 && self->selectedRow==3) {
-            int i=self->cursor;
+        int column=this->column;
+        if (column==9 && this->row==3) return 0;
+        if (column==8 && this->row==3) {
+            int i=textItem.cursor;
             if (i==0) break;
-            int length=strlen(self->text);
+            int length=strlen(textItem.text);
             if (length==0) break;
-            for (;i<=length;i++) self->text[i-1]=self->text[i];
-            self->cursor=self->cursor-1;
-            self->text[length-1]=0;
-            self->dirty=1;
+            for (;i<=length;i++) textItem.text[i-1]=textItem.text[i];
+            textItem.cursor=textItem.cursor-1;
+            textItem.text[length-1]=0;
+            textItem.active=1;
         } else {
-            row=self->selectedRow;
-            const char* keys=self->upper ? "!@#$%^&*()ABCDEFGHIJKLMNOPQRSTUVWXYZ. " : "1234567890abcdefghijklmnopqrstuvwxyz. ";
+            row=this->row;
+            const char* keys=upper ? "!@#$%^&*()ABCDEFGHIJKLMNOPQRSTUVWXYZ. " : "1234567890abcdefghijklmnopqrstuvwxyz. ";
             char ch=keys[row*10+column];
-            if (!self->dirty) {
-                memset(self->text,0,17);
-                self->cursor=0;
+            if (!textItem.active) {
+                memset(textItem.text,0,17);
+                textItem.cursor=0;
             }
-            int length=strlen(self->text);
+            int length=strlen(textItem.text);
             if (length==16) break;
-            for (int i=length;i>self->cursor;i--) self->text[i]=self->text[i-1];
-            self->text[self->cursor]=ch;
-            self->dirty=1;
-            self->cursor=self->cursor+1;
+            for (int i=length;i>textItem.cursor;i--) textItem.text[i]=textItem.text[i-1];
+            textItem.text[textItem.cursor]=ch;
+            textItem.active=1;
+            textItem.cursor=textItem.cursor+1;
         }
         break;
     }
@@ -623,20 +520,19 @@ inline int ProfileKeyboardState::Key(int key) {
 }
 
 inline void ProfileKeyboardState::Draw(void) {
-    ProfileKeyboardDrawFields* self=(ProfileKeyboardDrawFields*)this;
     f32 x, y;
-    CalculateScreenPosition(&x, &y, self->x, self->y);
+    CalculateScreenPosition(&x, &y, this->x, this->y);
     f32 cellHeight;
-    f32 cellWidth = (f32)self->width / 10.0f;
-    cellHeight = Mul((f32)self->height, 0.25f);
+    f32 cellWidth = (f32)w / 10.0f;
+    cellHeight = Mul((f32)h, 0.25f);
     f32 border;
     f32 left;
     f32 top;
-    left = x + cellWidth * (f32)self->selectedColumn;
-    top = y - cellHeight * (f32)self->selectedRow;
+    left = x + cellWidth * (f32)this->column;
+    top = y - cellHeight * (f32)this->row;
     // right/bottom are unused: the target still converts column+1 and row+1 (xoris/stw) but drops the float math.
-    f32 right = x + cellWidth * (f32)(self->selectedColumn + 1);
-    f32 bottom = y - cellHeight * (f32)(self->selectedRow + 1);
+    f32 right = x + cellWidth * (f32)(this->column + 1);
+    f32 bottom = y - cellHeight * (f32)(this->row + 1);
     border = 4.0f;
     DrawColoredQuad(0xFFAF7F00, left, top, left + cellWidth, top - border, 0.0f);
     DrawColoredQuad(0xFFAF7F00, left, top - cellHeight, left + cellWidth, border + (top - cellHeight), 0.0f);
@@ -648,11 +544,11 @@ inline void ProfileKeyboardState::Draw(void) {
     for (int row = 0; row < 4; row++) {
         x = startX;
         for (int column = 0; column < 10; column++) {
-            if (row == 3 && column == 9) DrawTextFormatted(&self->font, x, y, "%cOK", 1);
-            else if (row == 3 && column == 8) DrawTextFormatted(&self->font, x, y, "%cBS", 1);
+            if (row == 3 && column == 9) DrawTextFormatted(&font, x, y, "%cOK", 1);
+            else if (row == 3 && column == 8) DrawTextFormatted(&font, x, y, "%cBS", 1);
             else {
-                const char* keys = self->upper ? "!@#$%^&*()ABCDEFGHIJKLMNOPQRSTUVWXYZ. " : "1234567890abcdefghijklmnopqrstuvwxyz. ";
-                DrawTextFormatted(&self->font, x, y, "%c%c", 1, keys[row * 10 + column]);
+                const char* keys = upper ? "!@#$%^&*()ABCDEFGHIJKLMNOPQRSTUVWXYZ. " : "1234567890abcdefghijklmnopqrstuvwxyz. ";
+                DrawTextFormatted(&font, x, y, "%c%c", 1, keys[row * 10 + column]);
             }
             x = x + cellWidth;
         }
