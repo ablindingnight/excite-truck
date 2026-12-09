@@ -443,7 +443,7 @@ void StartReturnToCarCam(int slot) {
     RMtx* frame = &lbl_804A1500[slot];
     CamVec3* framePos = (CamVec3*)&frame->pos;
     TransformPointByMtx(framePos, &rel.origin, &car);
-    Mat3Mul((Mat3*)&frame->rot, &rel.Mat(), &car.Mat());
+    Mat3Mul(&frame->rot, &rel.Mat(), &car.Mat());
     inv = look.Mat();
     TransposeMat3(&inv);
     Mat3Mul((Mat3*)frame, (Mat3*)frame, &inv);

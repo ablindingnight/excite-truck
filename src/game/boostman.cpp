@@ -398,7 +398,7 @@ static inline int InArea(BoostMan* m, CarBody* rec) {
     for (i = 0; i < m->areas.count; i++) {
         for (j = 0; j < 4; j++) {
             V3 p = *(const V3*)ws[j].local;
-            MulVec(&p, &p, (const Mat3*)&rec->mtx.rot);
+            MulVec(&p, &p, &rec->mtx.rot);
             p.x += rec->mtx.pos.x;
             p.y += rec->mtx.pos.y;
             p.z += rec->mtx.pos.z;

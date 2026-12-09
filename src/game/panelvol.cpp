@@ -360,8 +360,8 @@ const RVec3* fn_801BF754(RigidBody* car) { return &car->avel; }
 void CalculateRelativeTransform(RMtx* out, const RMtx* a, const RMtx* b) {
     RMat33 t = b->rot;
     t.Transpose();
-    const Mat3* tp = (const Mat3*)&t;
-    MulM((Mat3*)&out->rot, (const Mat3*)&a->rot, tp);
+    const Mat3* tp = &t;
+    MulM(&out->rot, &a->rot, tp);
     RVec3* op = &out->pos;
     op->x = a->pos.x - b->pos.x;
     op->y = a->pos.y - b->pos.y;
@@ -382,12 +382,12 @@ void CalculatePanelMatrix(PanelVol* p, RMtx* out, const RVec3* pts) {
     Sub(&m.rot.y, &pts[p->e1b], &pts[p->e1a]);
     PSVECCrossProduct((const Vec*)&m.rot.x, (const Vec*)&m.rot.y, (Vec*)&m.rot.z);
     if (PSVECDotProduct((const Vec*)&m.rot.z, (const Vec*)&m.rot.z) > kAxisTolerance) {
-        Orthonormalize((Mat3*)&m.rot);
+        Orthonormalize(&m.rot);
     } else {
-        ((Mat3*)&m.rot)->SetScale(1.0f);
+        m.rot.SetScale(1.0f);
     }
     TransformPointByMtx(&out->pos, &p->rest.pos, &m);
-    Mat3Mul((Mat3*)&out->rot, (const Mat3*)&p->rest.rot, (const Mat3*)&m.rot);
+    Mat3Mul(&out->rot, &p->rest.rot, &m.rot);
 }
 
 void TransformPointByMtx(RVec3* out, const RVec3* v, const RMtx* m) {
@@ -603,9 +603,9 @@ void PanelVol::Update(void) {
     CalculateVectorCrossProduct(&m.Mtx()->rot.z, &m.Mtx()->rot.x, &m.Mtx()->rot.y);
     f32 eps = SquareFloat(0.01f);
     if (GetVec3SquaredLength(&m.Mtx()->rot.z) > eps) {
-        OrthonormalizeMatrix((Mat3*)&m.Mtx()->rot);
+        OrthonormalizeMatrix(&m.Mtx()->rot);
     } else {
-        ResetMat3Scale((Mat3*)&m.Mtx()->rot);
+        ResetMat3Scale(&m.Mtx()->rot);
     }
     MulRigidMtx(&w, &rest, m.Mtx());
     mtx = w;
@@ -619,7 +619,7 @@ void MulRigidMtx(RMtx* out, const RMtx* a, const RMtx* b) {
     out->pos.x += b->pos.x;
     out->pos.y += b->pos.y;
     out->pos.z += b->pos.z;
-    MulM((Mat3*)&out->rot, (const Mat3*)&a->rot, (const Mat3*)&b->rot);
+    MulM(&out->rot, &a->rot, &b->rot);
 }
 
 void ResetMat3Scale(Mat3* m) { m->SetScale(1.0f); }

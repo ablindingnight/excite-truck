@@ -861,8 +861,8 @@ inline void RotatorTMH::Draw(TObj* list) {
     for (; list; list = list->next) {
         f32 a = list->d30 * GetWorldTime();
         CamFrame34 m;
-        Mat3RotY((Mat3*)&m.rot, a);
-        Mat3Mul((Mat3*)&m.rot, (Mat3*)&m.rot, &list->rot);
+        Mat3RotY(&m.rot, a);
+        Mat3Mul(&m.rot, &m.rot, &list->rot);
         CopyVec3(&m.pos.x, list->pos);
         DrawWholeModel(list->model, (TMtx*)&m);
     }
