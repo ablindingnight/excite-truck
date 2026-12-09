@@ -236,7 +236,7 @@ public:
 
 // (The cup screen reads a bracket's slot 0x2C, Gated, as its done state; Text 0x30 is the help text.)
 // Menu slot of an event: the bonus slot (5) or its place in the registry.
-static inline int EventSlot(EvCupBar* b) { return b->still ? 5 : gCupBars.Find(b); }
+static inline int CupSlot(EvCupBar* b) { return b->still ? 5 : gCupBars.Find(b); }
 
 // Makes event i current (none when out of range) and copies its caption.
 static inline void SelectEvent(int i) {
@@ -602,7 +602,7 @@ int ConfirmCup(int) {
             ok = 1;
         }
         if (ok) {
-            int idx = EventSlot((EvCupBar*)gSelectedCupBar);
+            int idx = CupSlot((EvCupBar*)gSelectedCupBar);
             char buf[0x1E];
             SafeSprintf(buf, 0x1E, "select_%d", idx + 1);
             StartSpecialUiAnime(buf);
@@ -737,14 +737,14 @@ int IsUiAnimeForward(void);
 void PlaySlotUnlockAnimation(void) {
     if (gCupBars.Find((u8*)gSelectedCupBar) >= 0 && IsUiAnimeForward()) {
         char buf[0x1E];
-        SafeSprintf(buf, 0x1E, "back_select_%d", EventSlot((EvCupBar*)gSelectedCupBar) + 1);
+        SafeSprintf(buf, 0x1E, "back_select_%d", CupSlot((EvCupBar*)gSelectedCupBar) + 1);
         StartSpecialUiAnime(buf);
     }
     EvCupBar* next = (EvCupBar*)gNextCupBar;
     if (next) {
         gSelectedCupBar = 0;
         char buf[0x1E];
-        SafeSprintf(buf, 0x1E, "unlock_%d", EventSlot(next) + 1);
+        SafeSprintf(buf, 0x1E, "unlock_%d", CupSlot(next) + 1);
         StartSpecialUiAnime(buf);
     }
 }
@@ -1474,7 +1474,6 @@ static inline f32 Clamp01F(f32 v) {
 }
 
 // Menu slot of a cup marker: the bonus slot (5) or its place in the registry.
-static inline int CupSlot(EvCupBar* b) { return b->still ? 5 : gCupBars.Find(b); }
 
 // Can the event be picked: it has a bracket that is open (or everything is unlocked).
 static inline int Selectable(EvCupBar* e) { return e->Cup() && (IsUnlockAll() || e->cup->Open()); }

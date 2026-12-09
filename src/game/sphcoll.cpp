@@ -35,7 +35,6 @@
 // o = c + d * k
 // Helpers unproven (names and existence): one constant load for three products, variable-first operands.
 static inline void SphScale(f32* o, const f32* v, f32 k) { o[0] = v[0] * k; o[1] = v[1] * k; o[2] = v[2] * k; }
-static inline void SphAddScaled(f32* o, const f32* a, const f32* d, f32 k) { o[0] = a[0] + d[0] * k; o[1] = a[1] + d[1] * k; o[2] = a[2] + d[2] * k; }
 // A float field read through a pointer (a getter in the original; found by the permuter).
 static inline f32 LoadF(const f32* f) { return *f; }
 static inline void MulAdd(f32* o, const f32* c, const f32* d, f32 k) {
@@ -840,7 +839,7 @@ void ResolveSphereGroundCollision(CollShape* p, const f32* c, f32* d, f32 r) {
         vt.x = v.x + nx * vn;
         vt.y = v.y + ny * vn;
         vt.z = v.z + nrm.z * vn;
-        SphAddScaled(d, d, &vt.x, 0.016683351f);
+        MulAdd(d, d, &vt.x, 0.016683351f);
         f32 dm = PSVECMag((const Vec*)d);
         if (dm > 0.02f) {
             f32 s = 0.02f / dm;
@@ -2310,7 +2309,7 @@ void BoxSphereShape::CollideGround(void) {
                     vt.x = vel.x + nrm.x * -vn;
                     vt.y = vel.y + nrm.y * -vn;
                     vt.z = vel.z + nrm.z * -vn;
-                    SphAddScaled(acc, acc, &vt.x, 0.016683351f);
+                    MulAdd(acc, acc, &vt.x, 0.016683351f);
                     f32 am = PSVECMag((const Vec*)acc);
                     if (am > 0.02f) {
                         f32 s = 0.02f / am;
@@ -2670,7 +2669,7 @@ void SphereGroup::Collide(u8* q) {
                 int n;
                 GetMassListWheelPos(id, w, &wp);
                 c = wp;
-                SphAddScaled(c.v, c.v, &((CarBody*)car)->mtx.rot.y.x, 1.1f);
+                MulAdd(c.v, c.v, &((CarBody*)car)->mtx.rot.y.x, 1.1f);
                 n = 64;
                 FindSphereMeshContacts(((MeshShape*)q)->mesh, (RVec3*)c.v, hits, &n, (u32)((MeshShape*)q)->frame, 2.0f);
                 for (int k = 0; k < n; k++) {
@@ -2712,7 +2711,7 @@ void SphereGroup::CollideGround(void) {
             for (int w = 0; w < 4; w++) {
                 GetMassListWheelPos(id, w, &wp);
                 c = wp;
-                SphAddScaled(c.v, c.v, &((CarBody*)car)->mtx.rot.y.x, 1.0f);
+                MulAdd(c.v, c.v, &((CarBody*)car)->mtx.rot.y.x, 1.0f);
                 n = 64;
                 FindSphereMeshContacts(gTrackCollisionMesh, (RVec3*)c.v, hits, &n, 0, 2.0f);
                 for (int k = 0; k < n; k++) {

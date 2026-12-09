@@ -34,7 +34,6 @@ static inline float PaletteNaturalLerp(float first,float last,float amount){retu
 static inline float PaletteNaturalRemap(float value,float lower,float upper){float fraction=(value-lower)/(upper-lower);fraction=MapMinBranchNew(1.0f,fraction);return MapMaxBranchNew(fraction,0.0f);}
 static inline float MapSpanRatioNew(float value,float origin,float extent){return(value-origin)/extent;}
 static inline float MapScopeNew(float screen,float value,float span){float fraction=MapSpanRatioNew(value,0.0f,span);fraction=MapMinBranchNew(1.0f,fraction);fraction=MapMaxBranchNew(fraction,0.0f);return PaletteNaturalLerp(0.0f,screen,fraction);}
-static inline int MapIntegerMinNew(int a,int b){if(a<b)return a;return b;}
 // Anonymous widget-class fragment; no recovered TU or data ownership claim.
 #include "game/binding.h"
 typedef char BindingSize16[sizeof(Binding)==16?1:-1];
@@ -149,8 +148,6 @@ unsigned char* fn_80216708();
 
 extern "C" {
 void ResetMenuCursor(void*);
-static inline float InlineWidgetMinimum(float value,float bound){if(value<bound)return value;return bound;}
-static inline float InlineWidgetMaximum(float value,float bound){if(value>bound)return value;return bound;}
 static inline void InlineOffsetSet(UIDragArea* f,int x,int y){f->offsetX=x;f->enabled=1;f->offsetY=y;}
 }
 
@@ -628,8 +625,6 @@ extern const float lbl_8056351C;
 extern "C" {
 }
 
-static inline int InlineIntegerMinimum(int value,int bound){if(value<bound)return value;return bound;}
-static inline int InlineIntegerMaximum(int value,int bound){if(value>bound)return value;return bound;}
 extern "C" { extern const float lbl_80563544;
 }
 
@@ -1741,7 +1736,7 @@ if(previousArrow){float arrowWidth=GetPictureWidth(previousArrow,previousFrame);
  float arrowHeight=GetArtHeight(nextArrow,nextFrame);
  DrawArtPictureRect(nextArrow, nextX, y+(arrowHeight-height)/2.0f, (0.0f), arrowWidth, arrowHeight, nextFrame, nextColor);
  }}
-int SimpleSlider::Slot64(int key) {if(!focus||*focus!=token)return 0;switch(key){case 0x127:if(value&&*value!=maximum){nextTime=GetElapsedSeconds();*value=InlineWidgetMinimum(*value+step,maximum);}break;case 0x125:if(value&&*value!=minimum){previousTime=GetElapsedSeconds();*value=InlineWidgetMaximum(*value-step,minimum);}break;case 0x126:if(window->menuCount>1){UpdateWindowMenuSelection(window);UpdateUIPulse(0);}else return 0;break;case 0x128:if(window->menuCount>1){UpdateMenuSelection(window);UpdateUIPulse(0);}else return 0;break;default:return 0;}return 1;}
+int SimpleSlider::Slot64(int key) {if(!focus||*focus!=token)return 0;switch(key){case 0x127:if(value&&*value!=maximum){nextTime=GetElapsedSeconds();*value=MapMinBranchNew(*value+step,maximum);}break;case 0x125:if(value&&*value!=minimum){previousTime=GetElapsedSeconds();*value=MapMaxBranchNew(*value-step,minimum);}break;case 0x126:if(window->menuCount>1){UpdateWindowMenuSelection(window);UpdateUIPulse(0);}else return 0;break;case 0x128:if(window->menuCount>1){UpdateMenuSelection(window);UpdateUIPulse(0);}else return 0;break;default:return 0;}return 1;}
 void SimpleSlider::Slot14(void) {if(fn_80129BC4(this)){focus=UpdateMenuEntries(window,token,this);AddWidgetNotify(this,1,focus,4);}}
 IntSlider::IntSlider(int x,int y,int width,int height,int* value,int minimum,int maximum) : UIWidget(x,y,x+width,y+height,0), value(value) {this->minimum=minimum;this->maximum=maximum;AddWidgetNotify(this,0,value,4);background=gxGetImage("slider1.img");marker=gxGetImage("slider2.img");if(background){int height=GetImageHeight(background);int width=Slot78();SetWidgetSize(this,width,height);}dragging=0;focus=0;token=MakeWidgetToken(x,y);}
 IntSlider::~IntSlider(void) {ReleaseImage(background);ReleaseImage(marker);}
@@ -2251,7 +2246,7 @@ FadeButton::~FadeButton(void) {if(image)ReleaseImage(image);image=0;DeleteUICont
 void FadeButton::Slot14(void) {
  focus=UpdateMenuEntries(window,token,this);AddWidgetNotify(this,0,focus,4);Slot74(0,0);}
 void FadeButton::Slot7C(void) {
- if(GetElapsedSeconds()<elapsed)elapsed=GetElapsedSeconds();switch(mode){case 0:if(active){float wave=(0.5f)+(0.5f)*(float)sin((float)(speed+1)*(GetElapsedSeconds()-elapsed));alpha=InlineWidgetMinimum((float)(speed+1)*(GetElapsedSeconds()-elapsed),wave);}else if(pressed){if(alpha<(0.005f)){pressed=0;alpha=(0.0f);}else alpha=InlineWidgetMaximum(blend-(float)(speed+1)*(GetElapsedSeconds()-elapsed),(0.0f));}break;case 1:if(active){float wave=0.45f+((0.1f)+0.45f*(float)sin((float)-speed*(GetElapsedSeconds()-elapsed)));alpha=InlineWidgetMinimum((0.1f)+(float)speed*(GetElapsedSeconds()-elapsed),wave);}else if(pressed){if(alpha<0.105000004f){pressed=0;alpha=(0.1f);}else alpha=InlineWidgetMaximum(blend-(float)speed*(GetElapsedSeconds()-elapsed),(0.1f));}break;}UIWidget::Slot7C();}
+ if(GetElapsedSeconds()<elapsed)elapsed=GetElapsedSeconds();switch(mode){case 0:if(active){float wave=(0.5f)+(0.5f)*(float)sin((float)(speed+1)*(GetElapsedSeconds()-elapsed));alpha=MapMinBranchNew((float)(speed+1)*(GetElapsedSeconds()-elapsed),wave);}else if(pressed){if(alpha<(0.005f)){pressed=0;alpha=(0.0f);}else alpha=MapMaxBranchNew(blend-(float)(speed+1)*(GetElapsedSeconds()-elapsed),(0.0f));}break;case 1:if(active){float wave=0.45f+((0.1f)+0.45f*(float)sin((float)-speed*(GetElapsedSeconds()-elapsed)));alpha=MapMinBranchNew((0.1f)+(float)speed*(GetElapsedSeconds()-elapsed),wave);}else if(pressed){if(alpha<0.105000004f){pressed=0;alpha=(0.1f);}else alpha=MapMaxBranchNew(blend-(float)speed*(GetElapsedSeconds()-elapsed),(0.1f));}break;}UIWidget::Slot7C();}
 void FadeButton::Slot74(int, void*) {
  if(!active&&token==*focus){pressed=0;active=1;}else if(active&&token!=*focus){active=0;pressed=1;}elapsed=GetElapsedSeconds();blend=alpha;}
 void FadeButton::Slot28(void) {
@@ -2296,7 +2291,7 @@ void TextBox::Slot28(void) {
  }
  finish:if(owned)PopUIContext();
 }
-ButtonList::ButtonList(CycleList* list,WidgetDesc* desc) : UIWidget(desc), list(list) {font=gTextGetFont("uifnt.gtx");count=InlineIntegerMinimum(InlineIntegerMaximum(desc->field9c,1),3);x=(float)gLayoutWidth/(-2.0f);x+=(float)left;y=(float)gLayoutHeight/2.0f-(float)top;lineHeight=(5.0f)+(float)GetGTextFontHeight(font);period=lineHeight*(float)this->list->rows;upper=y+(0.5f)*period;lower=y-(0.5f)*period;int row=0;rows=(RollingRow*)operator new[](this->list->rows*12,"button_info");for(int i=this->list->cur;i<this->list->rows;i++){rows[i].current=y-lineHeight*(float)row;if(rows[i].current<lower)rows[i].current+=period;float current=rows[i].current;rows[i].target=current;rows[i].previous=current;row++;}for(int i=0;i<this->list->cur;i++){rows[i].current=y-lineHeight*(float)row;if(rows[i].current<lower)rows[i].current+=period;float current=rows[i].current;rows[i].target=current;rows[i].previous=current;row++;}direction=0;stamp=GetElapsedSeconds();elapsed=(0.0f);nextStamp=GetElapsedSeconds();focus=0;token=MakeWidgetToken(left,top);}
+ButtonList::ButtonList(CycleList* list,WidgetDesc* desc) : UIWidget(desc), list(list) {font=gTextGetFont("uifnt.gtx");count=WidgetMinInt(WidgetMaxInt(desc->field9c,1),3);x=(float)gLayoutWidth/(-2.0f);x+=(float)left;y=(float)gLayoutHeight/2.0f-(float)top;lineHeight=(5.0f)+(float)GetGTextFontHeight(font);period=lineHeight*(float)this->list->rows;upper=y+(0.5f)*period;lower=y-(0.5f)*period;int row=0;rows=(RollingRow*)operator new[](this->list->rows*12,"button_info");for(int i=this->list->cur;i<this->list->rows;i++){rows[i].current=y-lineHeight*(float)row;if(rows[i].current<lower)rows[i].current+=period;float current=rows[i].current;rows[i].target=current;rows[i].previous=current;row++;}for(int i=0;i<this->list->cur;i++){rows[i].current=y-lineHeight*(float)row;if(rows[i].current<lower)rows[i].current+=period;float current=rows[i].current;rows[i].target=current;rows[i].previous=current;row++;}direction=0;stamp=GetElapsedSeconds();elapsed=(0.0f);nextStamp=GetElapsedSeconds();focus=0;token=MakeWidgetToken(left,top);}
 ButtonList::~ButtonList(void) {if(rows)operator delete[](rows);rows=0;if(font)ReleaseGTextFont(font);font=0;list=0;}
 void ButtonList::Slot14(void) {focus=UpdateMenuEntries(window,token,this);AddWidgetNotify(this,1,focus,4);}
 void ButtonList::Slot7C(void) {UIWidget::Slot7C();}
@@ -2700,8 +2695,8 @@ void UpdateViewportDimensions(UIWidget* source, float opacity) {MapViewportRecei
     int displayWidth;
     int clippedHeight;
 
-    int mapped_x=(int)MapScopeNew((float)gScreenWidth,(float)viewport->left,640.0f);viewport->x=MapIntegerMinNew(mapped_x,gScreenWidth-2);
-    int mapped_y=(int)MapScopeNew((float)gScreenHeight,(float)viewport->top,480.0f);viewport->y=MapIntegerMinNew(mapped_y,gScreenHeight-2);
+    int mapped_x=(int)MapScopeNew((float)gScreenWidth,(float)viewport->left,640.0f);viewport->x=WidgetMinInt(mapped_x,gScreenWidth-2);
+    int mapped_y=(int)MapScopeNew((float)gScreenHeight,(float)viewport->top,480.0f);viewport->y=WidgetMinInt(mapped_y,gScreenHeight-2);
     displayWidth = gScreenWidth;
     scaledWidth = ((float) displayWidth * (float) ((WidgetDispatch*)source)->Slot78()) / 640.0f;
     if (scaledWidth < (0.0f)) {
