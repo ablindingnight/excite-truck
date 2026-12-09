@@ -18,6 +18,7 @@ struct UIWidgetProperty {
     void* buffer;  // 0xC
 };
 
+class Window;
 class UIWidget {  /* Class name unproven */
 public:
     UIWidget(int left, int top, int right, int bottom, int kind);  // widgets fn_80218F34
@@ -77,7 +78,7 @@ public:
     int left, top, right, bottom, kind;           // 0x04
     unsigned char flag18, flag19, flag1a, enabled;           // 0x18
     float fadeIn, fadeOut, speedIn, speedOut;       // 0x1C
-    void* window;                                 // 0x2C
+    Window* window;                               // 0x2C
     UIWidgetProperty properties[32];              // 0x30
     int propertyCount;                            // 0x230
     unsigned char dirty, pad235[3];                          // 0x234

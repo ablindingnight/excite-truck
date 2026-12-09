@@ -5,6 +5,7 @@
 #include "game/mathutil.h"
 #include "game/rvec.h"
 #include "game/menucustomview.h"
+#include "game/window.h"
 #include "game/uiwidget.h"
 #include "game/stringlist.h"
 #include "game/uitable.h"
@@ -154,7 +155,6 @@ unsigned char* fn_80216708();
 }
 
 
-struct WindowOffsetPrefix {char prefix[0x454];int x,y;};
 extern "C" {
 void ResetMenuCursor(void*);
 static inline float InlineWidgetMinimum(float value,float bound){if(value<bound)return value;return bound;}
@@ -229,7 +229,6 @@ int fn_80129BC4(UIWidget*);int* UpdateMenuEntries(void*,int,UIWidget*);
 }
 
 
-struct ChoiceWindowPrefix {char unknown[0x494];int depth;};
 extern "C" {
 void UpdateWindowMenuSelection(void*);void UpdateMenuSelection(void*);
 }
@@ -925,7 +924,7 @@ void UIDragArea::Slot3C(int x, int y) {
 }
 void UIDragArea::Slot4C(int x, int y) {
 
- WindowOffsetPrefix* window=(WindowOffsetPrefix*)this->window;
+ Window* window=this->window;
  if(enabled){int dx=(int)((unsigned int)offsetX+(unsigned int)x);int dy=(int)((unsigned int)offsetY+(unsigned int)y);int wx=window->x;int wy=window->y;window->x=(int)((unsigned int)dx+(unsigned int)wx);window->y=(int)((unsigned int)wy+(unsigned int)dy);}
 }
 UILabel::UILabel(int x,int y,int width,int height,int dx,int dy) : UIWidget(x,y,x+dx,y+dy,width) {
@@ -1238,14 +1237,14 @@ void SpinCtl::Slot14(void) {if(fn_80129BC4(this)){focus=UpdateMenuEntries(window
 void SpinCtl::Slot28(void) {UILabel::Slot28();if(this->left!=this->right){int selected=0;if(focus&&token==*focus)selected=1;void* left=fn_8021165C(0,2);void* right=fn_8021165C(1,2);float zero=(0.0f);float x=zero,y=zero;CalculateScreenPosition(&x,&y,this->left,lineY);if(target->CanPrevious())DrawImageFrame(left,selected,x,y,zero);CalculateScreenPosition(&x,&y,this->right,lineY);if(target->CanNext())DrawImageFrame(right,selected,x,y,zero);}}
 void SpinCtl::Slot74(int, void*) {RefreshSpinCtlText(this);}
 void RefreshSpinCtlText(SpinCtl* self){self->target->Format(self->text,80);UpdateWidgetBounds(self);WidgetMarkDirty(self);}
-int SpinCtl::Slot64(int key) {if(!focus)return 0;if(token!=*focus)return 0;float old=target->Value();switch(key){case 0x127:target->Increase();if(ObservedAbsDecision(old-target->Value())<=__float_epsilon[0])SuppressKeySound();return 1;case 0x125:target->Decrease();if(ObservedAbsDecision(old-target->Value())<=__float_epsilon[0])SuppressKeySound();return 1;case 0x126:if(((ChoiceWindowPrefix*)window)->depth>1){UpdateWindowMenuSelection(window);return 1;}break;case 0x128:if(((ChoiceWindowPrefix*)window)->depth>1){UpdateMenuSelection(window);return 1;}break;}return 0;}
+int SpinCtl::Slot64(int key) {if(!focus)return 0;if(token!=*focus)return 0;float old=target->Value();switch(key){case 0x127:target->Increase();if(ObservedAbsDecision(old-target->Value())<=__float_epsilon[0])SuppressKeySound();return 1;case 0x125:target->Decrease();if(ObservedAbsDecision(old-target->Value())<=__float_epsilon[0])SuppressKeySound();return 1;case 0x126:if(window->menuCount>1){UpdateWindowMenuSelection(window);return 1;}break;case 0x128:if(window->menuCount>1){UpdateMenuSelection(window);return 1;}break;}return 0;}
 int SpinCtl::Slot84(void) {return !focus?0:*focus==token;}
 SpinText::SpinText(int x,int y,FullFormatDispatch* target,int height,int left,int right,int lineY,const char* label,int alignment) : UILabel(x,y,0,height,0,0), target(target) {this->left=left;this->right=right;this->lineY=lineY;this->label=label;if(alignment==1)side=0;else side=1;labelLeft=left;font=8;int labelEnd=right+GetImageWidth(fn_8021165C(1,2));labelRight=labelEnd-CalculateStyleTextWidth(font,label);showArrows=0;void* buffer;int size;target->Bind(&buffer,&size);if(size>0)AddWidgetNotify(this,0,buffer,size);UpdateFormatWidgetText(this);focus=0;token=MakeWidgetToken(x,y);}
 void SpinText::Slot14(void) {if(fn_80129BC4(this)){focus=UpdateMenuEntries(window,token,this);AddWidgetNotify(this,1,focus,4);}}
 void SpinText::Slot28(void) {UILabel::Slot28();int selected=0;if(focus&&*focus==token)selected=1;unsigned int flags=selected!=0;if(side==0&&label)DrawStyledText(font,labelLeft,lineY-3,0,0,0,label,flags,1,(0.0f));else if(side==1&&label)DrawStyledText(font,labelRight,lineY-3,0,0,0,label,flags,1,(0.0f));if(this->left!=this->right&&showArrows){selected=0;if(focus&&token==*focus)selected=1;void* left=fn_8021165C(0,2);void* right=fn_8021165C(1,2);float x=(0.0f),y=(0.0f);CalculateScreenPosition(&x,&y,this->left,lineY);if(target->CanPrevious())DrawImageFrame(left,selected,x,y,(0.0f));CalculateScreenPosition(&x,&y,this->right,lineY);if(target->CanNext())DrawImageFrame(right,selected,x,y,(0.0f));}}
 void SpinText::Slot74(int, void*) {UpdateFormatWidgetText(this);}
 void UpdateFormatWidgetText(SpinText* self){self->target->Format(self->text,80);UpdateWidgetBounds(self);WidgetMarkDirty(self);}
-int SpinText::Slot64(int key) {if(!focus)return 0;if(token!=*focus)return 0;float old=target->Value();switch(key){case 0x127:if(showArrows){target->Increase();if(ObservedAbsDecision(old-target->Value())<=__float_epsilon[0])SuppressKeySound();return 1;}else if(((ChoiceWindowPrefix*)window)->depth>1){MoveMenuHorizontalBack(window);return 1;}break;case 0x125:if(showArrows){target->Decrease();if(ObservedAbsDecision(old-target->Value())<=__float_epsilon[0])SuppressKeySound();return 1;}else if(((ChoiceWindowPrefix*)window)->depth>1){MoveMenuHorizontal(window);return 1;}break;case 0x126:if(!showArrows&&((ChoiceWindowPrefix*)window)->depth>1){MoveMenuVertical(window);return 1;}break;case 0x128:if(!showArrows&&((ChoiceWindowPrefix*)window)->depth>1){MoveMenuVerticalBack(window);return 1;}break;case 13:showArrows=!showArrows;return 1;case 27:if(showArrows){showArrows=0;return 1;}return 0;}return 0;}
+int SpinText::Slot64(int key) {if(!focus)return 0;if(token!=*focus)return 0;float old=target->Value();switch(key){case 0x127:if(showArrows){target->Increase();if(ObservedAbsDecision(old-target->Value())<=__float_epsilon[0])SuppressKeySound();return 1;}else if(window->menuCount>1){MoveMenuHorizontalBack(window);return 1;}break;case 0x125:if(showArrows){target->Decrease();if(ObservedAbsDecision(old-target->Value())<=__float_epsilon[0])SuppressKeySound();return 1;}else if(window->menuCount>1){MoveMenuHorizontal(window);return 1;}break;case 0x126:if(!showArrows&&window->menuCount>1){MoveMenuVertical(window);return 1;}break;case 0x128:if(!showArrows&&window->menuCount>1){MoveMenuVerticalBack(window);return 1;}break;case 13:showArrows=!showArrows;return 1;case 27:if(showArrows){showArrows=0;return 1;}return 0;}return 0;}
 int SpinText::Slot84(void) {return 0;}
 SpinArrow::SpinArrow(int x,int y,void* handle,int direction,FormatTarget* target) : UIArrowButton(x,y,handle), direction(direction) {this->target=target;}
 void SpinArrow::Slot84(void) {if(direction>0)target->Increase();else target->Decrease();}
@@ -1315,10 +1314,10 @@ int Multi::Slot64(int key) {
   if(*value>0)--*value;else *value=count-1;
   return 1;
  case 0x126:
-  if(((ChoiceWindowPrefix*)window)->depth>1){UpdateWindowMenuSelection(window);return 1;}
+  if(window->menuCount>1){UpdateWindowMenuSelection(window);return 1;}
   break;
  case 0x128:
-  if(((ChoiceWindowPrefix*)window)->depth>1){UpdateMenuSelection(window);return 1;}
+  if(window->menuCount>1){UpdateMenuSelection(window);return 1;}
   break;
  }return 0;
 }
@@ -1408,9 +1407,9 @@ int MutableMulti::Slot64(int key) {
  case 0x125:
   if(provider->HasPrevious()){provider->Previous();previousTime=GetElapsedSeconds();}else SuppressKeySound();return 1;
  case 0x126:
-  if(!provider->Modal()&&((ChoiceWindowPrefix*)window)->depth>1){UpdateWindowMenuSelection(window);UpdateUIPulse(0);return 1;}break;
+  if(!provider->Modal()&&window->menuCount>1){UpdateWindowMenuSelection(window);UpdateUIPulse(0);return 1;}break;
  case 0x128:
-  if(!provider->Modal()&&((ChoiceWindowPrefix*)window)->depth>1){UpdateMenuSelection(window);UpdateUIPulse(0);return 1;}break;
+  if(!provider->Modal()&&window->menuCount>1){UpdateMenuSelection(window);UpdateUIPulse(0);return 1;}break;
  }return 0;
 }
 void MutableMulti::Slot28(void) {
@@ -1709,7 +1708,7 @@ Slider::Slider(int x,int y,int width,int height,float* value,float minimum,int r
 void Slider::Slot14(void) {
     UIWidget* self=this;if(fn_80129BC4(self)){Bound274* f=(Bound274*)self;f->focus=UpdateMenuEntries(self->window,f->token,self);AddWidgetNotify(self,1,f->focus,4);}}
 int Slider::Slot64(int key) {
-if(!focus)return 0;if(token!=*focus)return 0;float old=*this->value;switch(key){case 0x127:{int index=(int)((0.005f)+(float)(rate-1)*(old-minimum)/(maximum-minimum));float value=minimum+(float)(index+1)*(maximum-minimum)/(float)(rate-1);if(value<minimum)value=minimum;if(value>maximum)value=maximum;*this->value=value;if(ObservedAbsDecision(*this->value-old)<=__float_epsilon[0])SuppressKeySound();return 1;}case 0x125:{int index=(int)((0.005f)+(float)(rate-1)*(old-minimum)/(maximum-minimum));float value=minimum+(float)(index-1)*(maximum-minimum)/(float)(rate-1);if(value<minimum)value=minimum;if(value>maximum)value=maximum;*this->value=value;if(ObservedAbsDecision(*this->value-old)<=__float_epsilon[0])SuppressKeySound();return 1;}case 0x126:if(((ChoiceWindowPrefix*)window)->depth>1){UpdateWindowMenuSelection(window);return 1;}break;case 0x128:if(((ChoiceWindowPrefix*)window)->depth>1){UpdateMenuSelection(window);return 1;}break;}return 0;}
+if(!focus)return 0;if(token!=*focus)return 0;float old=*this->value;switch(key){case 0x127:{int index=(int)((0.005f)+(float)(rate-1)*(old-minimum)/(maximum-minimum));float value=minimum+(float)(index+1)*(maximum-minimum)/(float)(rate-1);if(value<minimum)value=minimum;if(value>maximum)value=maximum;*this->value=value;if(ObservedAbsDecision(*this->value-old)<=__float_epsilon[0])SuppressKeySound();return 1;}case 0x125:{int index=(int)((0.005f)+(float)(rate-1)*(old-minimum)/(maximum-minimum));float value=minimum+(float)(index-1)*(maximum-minimum)/(float)(rate-1);if(value<minimum)value=minimum;if(value>maximum)value=maximum;*this->value=value;if(ObservedAbsDecision(*this->value-old)<=__float_epsilon[0])SuppressKeySound();return 1;}case 0x126:if(window->menuCount>1){UpdateWindowMenuSelection(window);return 1;}break;case 0x128:if(window->menuCount>1){UpdateMenuSelection(window);return 1;}break;}return 0;}
 void Slider::Slot4C(int x, int y) {
   if (dragging && CheckHitAreaBounds(this, x, y))
   {
@@ -1784,12 +1783,12 @@ if(previousArrow){float arrowWidth=GetPictureWidth(previousArrow,previousFrame);
  float arrowHeight=GetArtHeight(nextArrow,nextFrame);
  DrawArtPictureRect(nextArrow, nextX, y+(arrowHeight-height)/2.0f, (0.0f), arrowWidth, arrowHeight, nextFrame, nextColor);
  }}
-int SimpleSlider::Slot64(int key) {if(!focus||*focus!=token)return 0;switch(key){case 0x127:if(value&&*value!=maximum){nextTime=GetElapsedSeconds();*value=InlineWidgetMinimum(*value+step,maximum);}break;case 0x125:if(value&&*value!=minimum){previousTime=GetElapsedSeconds();*value=InlineWidgetMaximum(*value-step,minimum);}break;case 0x126:if(((ChoiceWindowPrefix*)window)->depth>1){UpdateWindowMenuSelection(window);UpdateUIPulse(0);}else return 0;break;case 0x128:if(((ChoiceWindowPrefix*)window)->depth>1){UpdateMenuSelection(window);UpdateUIPulse(0);}else return 0;break;default:return 0;}return 1;}
+int SimpleSlider::Slot64(int key) {if(!focus||*focus!=token)return 0;switch(key){case 0x127:if(value&&*value!=maximum){nextTime=GetElapsedSeconds();*value=InlineWidgetMinimum(*value+step,maximum);}break;case 0x125:if(value&&*value!=minimum){previousTime=GetElapsedSeconds();*value=InlineWidgetMaximum(*value-step,minimum);}break;case 0x126:if(window->menuCount>1){UpdateWindowMenuSelection(window);UpdateUIPulse(0);}else return 0;break;case 0x128:if(window->menuCount>1){UpdateMenuSelection(window);UpdateUIPulse(0);}else return 0;break;default:return 0;}return 1;}
 void SimpleSlider::Slot14(void) {if(fn_80129BC4(this)){focus=UpdateMenuEntries(window,token,this);AddWidgetNotify(this,1,focus,4);}}
 IntSlider::IntSlider(int x,int y,int width,int height,int* value,int minimum,int maximum) : UIWidget(x,y,x+width,y+height,0), value(value) {this->minimum=minimum;this->maximum=maximum;AddWidgetNotify(this,0,value,4);background=gxGetImage("slider1.img");marker=gxGetImage("slider2.img");if(background){int height=GetImageHeight(background);int width=Slot78();SetWidgetSize(this,width,height);}dragging=0;focus=0;token=MakeWidgetToken(x,y);}
 IntSlider::~IntSlider(void) {ReleaseImage(background);ReleaseImage(marker);}
 void IntSlider::Slot14(void) {if(fn_80129BC4(this)){focus=UpdateMenuEntries(window,token,this);AddWidgetNotify(this,1,focus,4);}}
-int IntSlider::Slot64(int key) {if(!focus)return 0;if(token!=*focus)return 0;switch(key){case 0x127:if(*value<maximum-1)++*value;else SuppressKeySound();return 1;case 0x125:if(*value>minimum)--*value;else SuppressKeySound();return 1;case 0x126:if(((ChoiceWindowPrefix*)window)->depth>1){UpdateWindowMenuSelection(window);return 1;}break;case 0x128:if(((ChoiceWindowPrefix*)window)->depth>1){UpdateMenuSelection(window);return 1;}break;}return 0;}
+int IntSlider::Slot64(int key) {if(!focus)return 0;if(token!=*focus)return 0;switch(key){case 0x127:if(*value<maximum-1)++*value;else SuppressKeySound();return 1;case 0x125:if(*value>minimum)--*value;else SuppressKeySound();return 1;case 0x126:if(window->menuCount>1){UpdateWindowMenuSelection(window);return 1;}break;case 0x128:if(window->menuCount>1){UpdateMenuSelection(window);return 1;}break;}return 0;}
 void IntSlider::Slot3C(int x, int unused) {dragging=1;int left=this->left;int minimum=this->minimum;int track=Slot78()-10;int value=minimum+(maximum-minimum)*(x-left-5)/track;if(value<minimum)value=minimum;value=ClampToExclusiveMaximum(maximum,value);*this->value=value;}
 void IntSlider::Slot40(int x, int y) {Slot4C(x,y);dragging=0;}
 void IntSlider::Slot4C(int x, int y) {if(dragging)Slot3C(x,y);}
