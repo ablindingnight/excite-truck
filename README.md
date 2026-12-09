@@ -35,6 +35,10 @@ corrected after an outside audit: our first count said 179 open, because the too
 line changed, even if the trick was still there. The audit list is not published yet.
 Fixing these, without changing a single byte of the built game, is the remaining work.
 
+PC port: [Nice Crash](https://github.com/ablindingnight/nice-crash) builds this source as a native Windows game
+(you supply your own disc). Its [v0.3 preview](https://github.com/ablindingnight/nice-crash/releases/tag/v0.3-preview)
+is the latest release.
+
 Names: about 1,460 functions that only had address names (`fn_XXXXXXXX`) were given descriptive names, proposed by
 a local model from each function's code and callers and then reviewed. Most names in the game code are our guesses,
 not the developers' names (Excite Truck shipped without symbols); comments say "name unproven" where it matters.
