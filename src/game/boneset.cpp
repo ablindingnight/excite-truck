@@ -55,50 +55,50 @@ f32 Dot(f32 a, f32 b, f32 c, f32 d, f32 e, f32 f);  // a*b + c*d + e*f (weak, 0x
 // d = a * b
 static inline void MtxMul(Mtx33& d, const Mtx33& a, const Mtx33& b) {
     if (&d == &a || &d == &b) {
-        f32 t00 = Dot(b.xx, a.xx, b.yx, a.xy, b.zx, a.xz);
-        f32 t10 = Dot(b.xx, a.yx, b.yx, a.yy, b.zx, a.yz);
-        f32 t20 = Dot(b.xx, a.zx, b.yx, a.zy, b.zx, a.zz);
-        f32 t01 = Dot(b.xy, a.xx, b.yy, a.xy, b.zy, a.xz);
-        f32 t11 = Dot(b.xy, a.yx, b.yy, a.yy, b.zy, a.yz);
-        f32 t21 = Dot(b.xy, a.zx, b.yy, a.zy, b.zy, a.zz);
-        f32 t02 = Dot(b.xz, a.xx, b.yz, a.xy, b.zz, a.xz);
-        f32 t12 = Dot(b.xz, a.yx, b.yz, a.yy, b.zz, a.yz);
-        f32 t22 = Dot(b.xz, a.zx, b.yz, a.zy, b.zz, a.zz);
-        d.xx = t00;
-        d.yx = t10;
-        d.zx = t20;
-        d.xy = t01;
-        d.yy = t11;
-        d.zy = t21;
-        d.xz = t02;
-        d.yz = t12;
-        d.zz = t22;
+        f32 t00 = Dot(b.x.x, a.x.x, b.y.x, a.x.y, b.z.x, a.x.z);
+        f32 t10 = Dot(b.x.x, a.y.x, b.y.x, a.y.y, b.z.x, a.y.z);
+        f32 t20 = Dot(b.x.x, a.z.x, b.y.x, a.z.y, b.z.x, a.z.z);
+        f32 t01 = Dot(b.x.y, a.x.x, b.y.y, a.x.y, b.z.y, a.x.z);
+        f32 t11 = Dot(b.x.y, a.y.x, b.y.y, a.y.y, b.z.y, a.y.z);
+        f32 t21 = Dot(b.x.y, a.z.x, b.y.y, a.z.y, b.z.y, a.z.z);
+        f32 t02 = Dot(b.x.z, a.x.x, b.y.z, a.x.y, b.z.z, a.x.z);
+        f32 t12 = Dot(b.x.z, a.y.x, b.y.z, a.y.y, b.z.z, a.y.z);
+        f32 t22 = Dot(b.x.z, a.z.x, b.y.z, a.z.y, b.z.z, a.z.z);
+        d.x.x = t00;
+        d.y.x = t10;
+        d.z.x = t20;
+        d.x.y = t01;
+        d.y.y = t11;
+        d.z.y = t21;
+        d.x.z = t02;
+        d.y.z = t12;
+        d.z.z = t22;
     } else {
-        d.xx = Dot(b.xx, a.xx, b.yx, a.xy, b.zx, a.xz);
-        d.yx = Dot(b.xx, a.yx, b.yx, a.yy, b.zx, a.yz);
-        d.zx = Dot(b.xx, a.zx, b.yx, a.zy, b.zx, a.zz);
-        d.xy = Dot(b.xy, a.xx, b.yy, a.xy, b.zy, a.xz);
-        d.yy = Dot(b.xy, a.yx, b.yy, a.yy, b.zy, a.yz);
-        d.zy = Dot(b.xy, a.zx, b.yy, a.zy, b.zy, a.zz);
-        d.xz = Dot(b.xz, a.xx, b.yz, a.xy, b.zz, a.xz);
-        d.yz = Dot(b.xz, a.yx, b.yz, a.yy, b.zz, a.yz);
-        d.zz = Dot(b.xz, a.zx, b.yz, a.zy, b.zz, a.zz);
+        d.x.x = Dot(b.x.x, a.x.x, b.y.x, a.x.y, b.z.x, a.x.z);
+        d.y.x = Dot(b.x.x, a.y.x, b.y.x, a.y.y, b.z.x, a.y.z);
+        d.z.x = Dot(b.x.x, a.z.x, b.y.x, a.z.y, b.z.x, a.z.z);
+        d.x.y = Dot(b.x.y, a.x.x, b.y.y, a.x.y, b.z.y, a.x.z);
+        d.y.y = Dot(b.x.y, a.y.x, b.y.y, a.y.y, b.z.y, a.y.z);
+        d.z.y = Dot(b.x.y, a.z.x, b.y.y, a.z.y, b.z.y, a.z.z);
+        d.x.z = Dot(b.x.z, a.x.x, b.y.z, a.x.y, b.z.z, a.x.z);
+        d.y.z = Dot(b.x.z, a.y.x, b.y.z, a.y.y, b.z.z, a.y.z);
+        d.z.z = Dot(b.x.z, a.z.x, b.y.z, a.z.y, b.z.z, a.z.z);
     }
 }
 
 
 static inline void MulVec(BVec* out, const BVec* in, const Mtx33* m) {
     if (out == in) {
-        f32 x = Dot3(in->x, m->xx, in->y, m->yx, in->z, m->zx);
-        f32 y = Dot3(in->x, m->xy, in->y, m->yy, in->z, m->zy);
-        f32 z = Dot3(in->x, m->xz, in->y, m->yz, in->z, m->zz);
+        f32 x = Dot3(in->x, m->x.x, in->y, m->y.x, in->z, m->z.x);
+        f32 y = Dot3(in->x, m->x.y, in->y, m->y.y, in->z, m->z.y);
+        f32 z = Dot3(in->x, m->x.z, in->y, m->y.z, in->z, m->z.z);
         out->x = x;
         out->y = y;
         out->z = z;
     } else {
-        out->x = Dot3(in->x, m->xx, in->y, m->yx, in->z, m->zx);
-        out->y = Dot3(in->x, m->xy, in->y, m->yy, in->z, m->zy);
-        out->z = Dot3(in->x, m->xz, in->y, m->yz, in->z, m->zz);
+        out->x = Dot3(in->x, m->x.x, in->y, m->y.x, in->z, m->z.x);
+        out->y = Dot3(in->x, m->x.y, in->y, m->y.y, in->z, m->z.y);
+        out->z = Dot3(in->x, m->x.z, in->y, m->y.z, in->z, m->z.z);
     }
 }
 
@@ -115,15 +115,15 @@ static inline void QuatToMtx(Mtx33* m, const BQuat* q) {
     f32 yz = q->y * z2;
     f32 wz = q->w * z2;
     f32 xy = q->x * y2;
-    m->xx = 1.0f - (yy + zz);
-    m->yx = xy - wz;
-    m->zx = xz + wy;
-    m->xy = xy + wz;
-    m->yy = 1.0f - (xx + zz);
-    m->zy = yz - wx;
-    m->xz = xz - wy;
-    m->yz = yz + wx;
-    m->zz = 1.0f - (xx + yy);
+    m->x.x = 1.0f - (yy + zz);
+    m->y.x = xy - wz;
+    m->z.x = xz + wy;
+    m->x.y = xy + wz;
+    m->y.y = 1.0f - (xx + zz);
+    m->z.y = yz - wx;
+    m->x.z = xz - wy;
+    m->y.z = yz + wx;
+    m->z.z = 1.0f - (xx + yy);
 }
 
 // PROVISIONAL: word-copy helper name and spelling. Retail copies these nine words
@@ -139,15 +139,15 @@ static inline void CopyMatrixWords(Mtx33* d, const Mtx33* s) {
 
 static inline void Transpose(Mtx33* m) {
     f32 t;
-    t = m->xy;
-    m->xy = m->yx;
-    m->yx = t;
-    t = m->xz;
-    m->xz = m->zx;
-    m->zx = t;
-    t = m->yz;
-    m->yz = m->zy;
-    m->zy = t;
+    t = m->x.y;
+    m->x.y = m->y.x;
+    m->y.x = t;
+    t = m->x.z;
+    m->x.z = m->z.x;
+    m->z.x = t;
+    t = m->y.z;
+    m->y.z = m->z.y;
+    m->z.y = t;
 }
 
 
@@ -205,15 +205,15 @@ s32 ComputeBoneTransforms(const BoneSet* set, const BQuat* pose, int n, BFrame* 
             const Bone* b = bone;
             local = b->rest;
             if (b->parent < 1) {
-                parent.r.xx = 1.0f;
-                parent.r.xy = 0.0f;
-                parent.r.xz = 0.0f;
-                parent.r.yx = 0.0f;
-                parent.r.yy = 1.0f;
-                parent.r.yz = 0.0f;
-                parent.r.zx = 0.0f;
-                parent.r.zy = 0.0f;
-                parent.r.zz = 1.0f;
+                parent.r.x.x = 1.0f;
+                parent.r.x.y = 0.0f;
+                parent.r.x.z = 0.0f;
+                parent.r.y.x = 0.0f;
+                parent.r.y.y = 1.0f;
+                parent.r.y.z = 0.0f;
+                parent.r.z.x = 0.0f;
+                parent.r.z.y = 0.0f;
+                parent.r.z.z = 1.0f;
                 parent.t.x = 0.0f;
                 parent.t.y = 0.0f;
                 parent.t.z = 0.0f;
@@ -280,16 +280,16 @@ s32 UpdateBoneTransforms(const BoneSet* set, const BFrame* world, int n, BFrame*
 
 void RotateBoneVector(BVec* out, const BVec* in, const BFrame* m) {
     if (out == in) {
-        f32 x = Dot3(in->x, m->r.xx, in->y, m->r.yx, in->z, m->r.zx);
-        f32 y = Dot3(in->x, m->r.xy, in->y, m->r.yy, in->z, m->r.zy);
-        f32 z = Dot3(in->x, m->r.xz, in->y, m->r.yz, in->z, m->r.zz);
+        f32 x = Dot3(in->x, m->r.x.x, in->y, m->r.y.x, in->z, m->r.z.x);
+        f32 y = Dot3(in->x, m->r.x.y, in->y, m->r.y.y, in->z, m->r.z.y);
+        f32 z = Dot3(in->x, m->r.x.z, in->y, m->r.y.z, in->z, m->r.z.z);
         out->x = x;
         out->y = y;
         out->z = z;
     } else {
-        out->x = Dot3(in->x, m->r.xx, in->y, m->r.yx, in->z, m->r.zx);
-        out->y = Dot3(in->x, m->r.xy, in->y, m->r.yy, in->z, m->r.zy);
-        out->z = Dot3(in->x, m->r.xz, in->y, m->r.yz, in->z, m->r.zz);
+        out->x = Dot3(in->x, m->r.x.x, in->y, m->r.y.x, in->z, m->r.z.x);
+        out->y = Dot3(in->x, m->r.x.y, in->y, m->r.y.y, in->z, m->r.z.y);
+        out->z = Dot3(in->x, m->r.x.z, in->y, m->r.y.z, in->z, m->r.z.z);
     }
 }
 

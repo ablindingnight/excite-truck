@@ -228,16 +228,16 @@ static inline int IsQueued(u32 type) {
 
 static inline void MulVec(ValVec3* out, const ValVec3* in, const Mtx33* m) {
     if (out == in) {
-        f32 x = Dot3(in->x, m->xx, in->y, m->yx, in->z, m->zx);
-        f32 y = Dot3(in->x, m->xy, in->y, m->yy, in->z, m->zy);
-        f32 z = Dot3(in->x, m->xz, in->y, m->yz, in->z, m->zz);
+        f32 x = Dot3(in->x, m->x.x, in->y, m->y.x, in->z, m->z.x);
+        f32 y = Dot3(in->x, m->x.y, in->y, m->y.y, in->z, m->z.y);
+        f32 z = Dot3(in->x, m->x.z, in->y, m->y.z, in->z, m->z.z);
         out->x = x;
         out->y = y;
         out->z = z;
     } else {
-        out->x = Dot3(in->x, m->xx, in->y, m->yx, in->z, m->zx);
-        out->y = Dot3(in->x, m->xy, in->y, m->yy, in->z, m->zy);
-        out->z = Dot3(in->x, m->xz, in->y, m->yz, in->z, m->zz);
+        out->x = Dot3(in->x, m->x.x, in->y, m->y.x, in->z, m->z.x);
+        out->y = Dot3(in->x, m->x.y, in->y, m->y.y, in->z, m->z.y);
+        out->z = Dot3(in->x, m->x.z, in->y, m->y.z, in->z, m->z.z);
     }
 }
 

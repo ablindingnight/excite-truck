@@ -736,34 +736,34 @@ static inline int LoaderReady(const char* name) {
 
 static inline void MulM(Mtx33* out, const Mtx33* a, const Mtx33* b) {
     if (out == a || out == b) {
-        f32 m0 = Dot(b->xx, a->xx, b->yx, a->xy, b->zx, a->xz);
-        f32 m3 = Dot(b->xx, a->yx, b->yx, a->yy, b->zx, a->yz);
-        f32 m6 = Dot(b->xx, a->zx, b->yx, a->zy, b->zx, a->zz);
-        f32 m1 = Dot(b->xy, a->xx, b->yy, a->xy, b->zy, a->xz);
-        f32 m4 = Dot(b->xy, a->yx, b->yy, a->yy, b->zy, a->yz);
-        f32 m7 = Dot(b->xy, a->zx, b->yy, a->zy, b->zy, a->zz);
-        f32 m2 = Dot(b->xz, a->xx, b->yz, a->xy, b->zz, a->xz);
-        f32 m5 = Dot(b->xz, a->yx, b->yz, a->yy, b->zz, a->yz);
-        f32 m8 = Dot(b->xz, a->zx, b->yz, a->zy, b->zz, a->zz);
-        out->xx = m0;
-        out->yx = m3;
-        out->zx = m6;
-        out->xy = m1;
-        out->yy = m4;
-        out->zy = m7;
-        out->xz = m2;
-        out->yz = m5;
-        out->zz = m8;
+        f32 m0 = Dot(b->x.x, a->x.x, b->y.x, a->x.y, b->z.x, a->x.z);
+        f32 m3 = Dot(b->x.x, a->y.x, b->y.x, a->y.y, b->z.x, a->y.z);
+        f32 m6 = Dot(b->x.x, a->z.x, b->y.x, a->z.y, b->z.x, a->z.z);
+        f32 m1 = Dot(b->x.y, a->x.x, b->y.y, a->x.y, b->z.y, a->x.z);
+        f32 m4 = Dot(b->x.y, a->y.x, b->y.y, a->y.y, b->z.y, a->y.z);
+        f32 m7 = Dot(b->x.y, a->z.x, b->y.y, a->z.y, b->z.y, a->z.z);
+        f32 m2 = Dot(b->x.z, a->x.x, b->y.z, a->x.y, b->z.z, a->x.z);
+        f32 m5 = Dot(b->x.z, a->y.x, b->y.z, a->y.y, b->z.z, a->y.z);
+        f32 m8 = Dot(b->x.z, a->z.x, b->y.z, a->z.y, b->z.z, a->z.z);
+        out->x.x = m0;
+        out->y.x = m3;
+        out->z.x = m6;
+        out->x.y = m1;
+        out->y.y = m4;
+        out->z.y = m7;
+        out->x.z = m2;
+        out->y.z = m5;
+        out->z.z = m8;
     } else {
-        out->xx = Dot(b->xx, a->xx, b->yx, a->xy, b->zx, a->xz);
-        out->yx = Dot(b->xx, a->yx, b->yx, a->yy, b->zx, a->yz);
-        out->zx = Dot(b->xx, a->zx, b->yx, a->zy, b->zx, a->zz);
-        out->xy = Dot(b->xy, a->xx, b->yy, a->xy, b->zy, a->xz);
-        out->yy = Dot(b->xy, a->yx, b->yy, a->yy, b->zy, a->yz);
-        out->zy = Dot(b->xy, a->zx, b->yy, a->zy, b->zy, a->zz);
-        out->xz = Dot(b->xz, a->xx, b->yz, a->xy, b->zz, a->xz);
-        out->yz = Dot(b->xz, a->yx, b->yz, a->yy, b->zz, a->yz);
-        out->zz = Dot(b->xz, a->zx, b->yz, a->zy, b->zz, a->zz);
+        out->x.x = Dot(b->x.x, a->x.x, b->y.x, a->x.y, b->z.x, a->x.z);
+        out->y.x = Dot(b->x.x, a->y.x, b->y.x, a->y.y, b->z.x, a->y.z);
+        out->z.x = Dot(b->x.x, a->z.x, b->y.x, a->z.y, b->z.x, a->z.z);
+        out->x.y = Dot(b->x.y, a->x.x, b->y.y, a->x.y, b->z.y, a->x.z);
+        out->y.y = Dot(b->x.y, a->y.x, b->y.y, a->y.y, b->z.y, a->y.z);
+        out->z.y = Dot(b->x.y, a->z.x, b->y.y, a->z.y, b->z.y, a->z.z);
+        out->x.z = Dot(b->x.z, a->x.x, b->y.z, a->x.y, b->z.z, a->x.z);
+        out->y.z = Dot(b->x.z, a->y.x, b->y.z, a->y.y, b->z.z, a->y.z);
+        out->z.z = Dot(b->x.z, a->z.x, b->y.z, a->z.y, b->z.z, a->z.z);
     }
 }
 
@@ -921,15 +921,15 @@ void CarUIScreen::Camera(int x, int y, int w, int h, f32 yaw, f32 pitch) {
             f32 c = cos(pitch);
             f32 s = sin(pitch);
 
-            rx.xx = 1.0f;
-            rx.xy = 0.0f;
-            rx.xz = 0.0f;
-            rx.yx = 0.0f;
-            rx.yy = c;
-            rx.yz = s;
-            rx.zx = 0.0f;
-            rx.zy = -s;
-            rx.zz = c;
+            rx.x.x = 1.0f;
+            rx.x.y = 0.0f;
+            rx.x.z = 0.0f;
+            rx.y.x = 0.0f;
+            rx.y.y = c;
+            rx.y.z = s;
+            rx.z.x = 0.0f;
+            rx.z.y = -s;
+            rx.z.z = c;
             f32 c2 = cos(yaw);
             f32 s2 = sin(yaw);
             cam.b.v[0].x = c2;

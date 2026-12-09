@@ -3,6 +3,7 @@
 
 #include "types.h"
 #include <math.h>
+#include "game/valvec3.h"
 
 // A 3x3 rotation matrix, rows xx..xz, yx..yz, zx..zz. One declaration for every unit that names
 // the elements (math_types.h's Mat3 is the indexed view). Name unproven.
@@ -10,41 +11,41 @@ struct Mtx33 {
     void SetRotX(f32 a) {
         f32 c = cos(a);
         f32 s = sin(a);
-        xx = 1.0f;
-        xy = 0.0f;
-        xz = 0.0f;
-        yx = 0.0f;
-        yy = c;
-        yz = s;
-        zx = 0.0f;
-        zy = -s;
-        zz = c;
+        x.x = 1.0f;
+        x.y = 0.0f;
+        x.z = 0.0f;
+        y.x = 0.0f;
+        y.y = c;
+        y.z = s;
+        z.x = 0.0f;
+        z.y = -s;
+        z.z = c;
     }
     void SetRotY(f32 a) {
         f32 c = cos(a);
         f32 s = sin(a);
-        xx = c;
-        xy = 0.0f;
-        xz = -s;
-        yx = 0.0f;
-        yy = 1.0f;
-        yz = 0.0f;
-        zx = s;
-        zy = 0.0f;
-        zz = c;
+        x.x = c;
+        x.y = 0.0f;
+        x.z = -s;
+        y.x = 0.0f;
+        y.y = 1.0f;
+        y.z = 0.0f;
+        z.x = s;
+        z.y = 0.0f;
+        z.z = c;
     }
     void SetRotZ(f32 a) {
         f32 c = cos(a);
         f32 s = sin(a);
-        xx = c;
-        xy = s;
-        xz = 0.0f;
-        yx = -s;
-        yy = c;
-        yz = 0.0f;
-        zx = 0.0f;
-        zy = 0.0f;
-        zz = 1.0f;
+        x.x = c;
+        x.y = s;
+        x.z = 0.0f;
+        y.x = -s;
+        y.y = c;
+        y.z = 0.0f;
+        z.x = 0.0f;
+        z.y = 0.0f;
+        z.z = 1.0f;
     }
     static Mtx33 RotX(f32 a) {
         Mtx33 m;
@@ -73,9 +74,7 @@ struct Mtx33 {
         r[2].y = 0.0f;
         r[2].z = 1.0f;
     }
-    f32 xx, xy, xz;
-    f32 yx, yy, yz;
-    f32 zx, zy, zz;
+    ValVec3 x, y, z;
 };
 
 #endif

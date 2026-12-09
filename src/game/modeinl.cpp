@@ -94,34 +94,34 @@ static inline void MtxMul(Mtx33* dp, const Mtx33* ap, const Mtx33* bp) {
     const Mtx33& a = *ap;
     const Mtx33& b = *bp;
     if (dp == ap || dp == bp) {
-        f32 t00 = Dot(b.xx, a.xx, b.yx, a.xy, b.zx, a.xz);
-        f32 t10 = Dot(b.xx, a.yx, b.yx, a.yy, b.zx, a.yz);
-        f32 t20 = Dot(b.xx, a.zx, b.yx, a.zy, b.zx, a.zz);
-        f32 t01 = Dot(b.xy, a.xx, b.yy, a.xy, b.zy, a.xz);
-        f32 t11 = Dot(b.xy, a.yx, b.yy, a.yy, b.zy, a.yz);
-        f32 t21 = Dot(b.xy, a.zx, b.yy, a.zy, b.zy, a.zz);
-        f32 t02 = Dot(b.xz, a.xx, b.yz, a.xy, b.zz, a.xz);
-        f32 t12 = Dot(b.xz, a.yx, b.yz, a.yy, b.zz, a.yz);
-        f32 t22 = Dot(b.xz, a.zx, b.yz, a.zy, b.zz, a.zz);
-        d.xx = t00;
-        d.yx = t10;
-        d.zx = t20;
-        d.xy = t01;
-        d.yy = t11;
-        d.zy = t21;
-        d.xz = t02;
-        d.yz = t12;
-        d.zz = t22;
+        f32 t00 = Dot(b.x.x, a.x.x, b.y.x, a.x.y, b.z.x, a.x.z);
+        f32 t10 = Dot(b.x.x, a.y.x, b.y.x, a.y.y, b.z.x, a.y.z);
+        f32 t20 = Dot(b.x.x, a.z.x, b.y.x, a.z.y, b.z.x, a.z.z);
+        f32 t01 = Dot(b.x.y, a.x.x, b.y.y, a.x.y, b.z.y, a.x.z);
+        f32 t11 = Dot(b.x.y, a.y.x, b.y.y, a.y.y, b.z.y, a.y.z);
+        f32 t21 = Dot(b.x.y, a.z.x, b.y.y, a.z.y, b.z.y, a.z.z);
+        f32 t02 = Dot(b.x.z, a.x.x, b.y.z, a.x.y, b.z.z, a.x.z);
+        f32 t12 = Dot(b.x.z, a.y.x, b.y.z, a.y.y, b.z.z, a.y.z);
+        f32 t22 = Dot(b.x.z, a.z.x, b.y.z, a.z.y, b.z.z, a.z.z);
+        d.x.x = t00;
+        d.y.x = t10;
+        d.z.x = t20;
+        d.x.y = t01;
+        d.y.y = t11;
+        d.z.y = t21;
+        d.x.z = t02;
+        d.y.z = t12;
+        d.z.z = t22;
     } else {
-        d.xx = Dot(b.xx, a.xx, b.yx, a.xy, b.zx, a.xz);
-        d.yx = Dot(b.xx, a.yx, b.yx, a.yy, b.zx, a.yz);
-        d.zx = Dot(b.xx, a.zx, b.yx, a.zy, b.zx, a.zz);
-        d.xy = Dot(b.xy, a.xx, b.yy, a.xy, b.zy, a.xz);
-        d.yy = Dot(b.xy, a.yx, b.yy, a.yy, b.zy, a.yz);
-        d.zy = Dot(b.xy, a.zx, b.yy, a.zy, b.zy, a.zz);
-        d.xz = Dot(b.xz, a.xx, b.yz, a.xy, b.zz, a.xz);
-        d.yz = Dot(b.xz, a.yx, b.yz, a.yy, b.zz, a.yz);
-        d.zz = Dot(b.xz, a.zx, b.yz, a.zy, b.zz, a.zz);
+        d.x.x = Dot(b.x.x, a.x.x, b.y.x, a.x.y, b.z.x, a.x.z);
+        d.y.x = Dot(b.x.x, a.y.x, b.y.x, a.y.y, b.z.x, a.y.z);
+        d.z.x = Dot(b.x.x, a.z.x, b.y.x, a.z.y, b.z.x, a.z.z);
+        d.x.y = Dot(b.x.y, a.x.x, b.y.y, a.x.y, b.z.y, a.x.z);
+        d.y.y = Dot(b.x.y, a.y.x, b.y.y, a.y.y, b.z.y, a.y.z);
+        d.z.y = Dot(b.x.y, a.z.x, b.y.y, a.z.y, b.z.y, a.z.z);
+        d.x.z = Dot(b.x.z, a.x.x, b.y.z, a.x.y, b.z.z, a.x.z);
+        d.y.z = Dot(b.x.z, a.y.x, b.y.z, a.y.y, b.z.z, a.y.z);
+        d.z.z = Dot(b.x.z, a.z.x, b.y.z, a.z.y, b.z.z, a.z.z);
     }
 }
 
@@ -192,15 +192,15 @@ void InverseTransformPoint(Vec3* out, const Vec3* p, const RMtx* m) {
 void fn_80144D64(W3* d, const W3* s) { *d = *s; }
 
 void SetScaleMtx33(Mtx33* m, f32 x, f32 y, f32 z) {
-    m->xx = x;
-    m->xy = 0.0f;
-    m->xz = 0.0f;
-    m->yx = 0.0f;
-    m->yy = y;
-    m->yz = 0.0f;
-    m->zx = 0.0f;
-    m->zy = 0.0f;
-    m->zz = z;
+    m->x.x = x;
+    m->x.y = 0.0f;
+    m->x.z = 0.0f;
+    m->y.x = 0.0f;
+    m->y.y = y;
+    m->y.z = 0.0f;
+    m->z.x = 0.0f;
+    m->z.y = 0.0f;
+    m->z.z = z;
 }
 
 void CopyVec3(Vec3* d, const Vec3* s) {

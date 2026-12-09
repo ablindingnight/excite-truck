@@ -372,16 +372,16 @@ void SetMListPieceVisible(MList* m, int i, int on) {
 
 static inline void MulVecT(ValVec3* out, const ValVec3* in, const Mtx33* m) {
     if (out == in) {
-        f32 x = Dot3(in->x, m->xx, in->y, m->xy, in->z, m->xz);
-        f32 y = Dot3(in->x, m->yx, in->y, m->yy, in->z, m->yz);
-        f32 z = Dot3(in->x, m->zx, in->y, m->zy, in->z, m->zz);
+        f32 x = Dot3(in->x, m->x.x, in->y, m->x.y, in->z, m->x.z);
+        f32 y = Dot3(in->x, m->y.x, in->y, m->y.y, in->z, m->y.z);
+        f32 z = Dot3(in->x, m->z.x, in->y, m->z.y, in->z, m->z.z);
         out->x = x;
         out->y = y;
         out->z = z;
     } else {
-        out->x = Dot3(in->x, m->xx, in->y, m->xy, in->z, m->xz);
-        out->y = Dot3(in->x, m->yx, in->y, m->yy, in->z, m->yz);
-        out->z = Dot3(in->x, m->zx, in->y, m->zy, in->z, m->zz);
+        out->x = Dot3(in->x, m->x.x, in->y, m->x.y, in->z, m->x.z);
+        out->y = Dot3(in->x, m->y.x, in->y, m->y.y, in->z, m->y.z);
+        out->z = Dot3(in->x, m->z.x, in->y, m->z.y, in->z, m->z.z);
     }
 }
 

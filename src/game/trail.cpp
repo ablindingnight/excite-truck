@@ -192,50 +192,50 @@ static inline void Wrap(f32& v, f32 step) {
 
 static inline void MulVec(RVec3* out, const RVec3* in, const Mtx33* m) {
     if (out == in) {
-        f32 x = Dot3(in->x, m->xx, in->y, m->yx, in->z, m->zx);
-        f32 y = Dot3(in->x, m->xy, in->y, m->yy, in->z, m->zy);
-        f32 z = Dot3(in->x, m->xz, in->y, m->yz, in->z, m->zz);
+        f32 x = Dot3(in->x, m->x.x, in->y, m->y.x, in->z, m->z.x);
+        f32 y = Dot3(in->x, m->x.y, in->y, m->y.y, in->z, m->z.y);
+        f32 z = Dot3(in->x, m->x.z, in->y, m->y.z, in->z, m->z.z);
         out->x = x;
         out->y = y;
         out->z = z;
     } else {
-        out->x = Dot3(in->x, m->xx, in->y, m->yx, in->z, m->zx);
-        out->y = Dot3(in->x, m->xy, in->y, m->yy, in->z, m->zy);
-        out->z = Dot3(in->x, m->xz, in->y, m->yz, in->z, m->zz);
+        out->x = Dot3(in->x, m->x.x, in->y, m->y.x, in->z, m->z.x);
+        out->y = Dot3(in->x, m->x.y, in->y, m->y.y, in->z, m->z.y);
+        out->z = Dot3(in->x, m->x.z, in->y, m->y.z, in->z, m->z.z);
     }
 }
 
 // out = a * b
 static inline void MulMtx(Mtx33* out, const Mtx33* a, const Mtx33* b) {
     if (out == a || out == b) {
-        f32 xx = Dot(b->xx, a->xx, b->yx, a->xy, b->zx, a->xz);
-        f32 yx = Dot(b->xx, a->yx, b->yx, a->yy, b->zx, a->yz);
-        f32 zx = Dot(b->xx, a->zx, b->yx, a->zy, b->zx, a->zz);
-        f32 xy = Dot(b->xy, a->xx, b->yy, a->xy, b->zy, a->xz);
-        f32 yy = Dot(b->xy, a->yx, b->yy, a->yy, b->zy, a->yz);
-        f32 zy = Dot(b->xy, a->zx, b->yy, a->zy, b->zy, a->zz);
-        f32 xz = Dot(b->xz, a->xx, b->yz, a->xy, b->zz, a->xz);
-        f32 yz = Dot(b->xz, a->yx, b->yz, a->yy, b->zz, a->yz);
-        f32 zz = Dot(b->xz, a->zx, b->yz, a->zy, b->zz, a->zz);
-        out->xx = xx;
-        out->xy = xy;
-        out->xz = xz;
-        out->yx = yx;
-        out->yy = yy;
-        out->yz = yz;
-        out->zx = zx;
-        out->zy = zy;
-        out->zz = zz;
+        f32 xx = Dot(b->x.x, a->x.x, b->y.x, a->x.y, b->z.x, a->x.z);
+        f32 yx = Dot(b->x.x, a->y.x, b->y.x, a->y.y, b->z.x, a->y.z);
+        f32 zx = Dot(b->x.x, a->z.x, b->y.x, a->z.y, b->z.x, a->z.z);
+        f32 xy = Dot(b->x.y, a->x.x, b->y.y, a->x.y, b->z.y, a->x.z);
+        f32 yy = Dot(b->x.y, a->y.x, b->y.y, a->y.y, b->z.y, a->y.z);
+        f32 zy = Dot(b->x.y, a->z.x, b->y.y, a->z.y, b->z.y, a->z.z);
+        f32 xz = Dot(b->x.z, a->x.x, b->y.z, a->x.y, b->z.z, a->x.z);
+        f32 yz = Dot(b->x.z, a->y.x, b->y.z, a->y.y, b->z.z, a->y.z);
+        f32 zz = Dot(b->x.z, a->z.x, b->y.z, a->z.y, b->z.z, a->z.z);
+        out->x.x = xx;
+        out->x.y = xy;
+        out->x.z = xz;
+        out->y.x = yx;
+        out->y.y = yy;
+        out->y.z = yz;
+        out->z.x = zx;
+        out->z.y = zy;
+        out->z.z = zz;
     } else {
-        out->xx = Dot(b->xx, a->xx, b->yx, a->xy, b->zx, a->xz);
-        out->yx = Dot(b->xx, a->yx, b->yx, a->yy, b->zx, a->yz);
-        out->zx = Dot(b->xx, a->zx, b->yx, a->zy, b->zx, a->zz);
-        out->xy = Dot(b->xy, a->xx, b->yy, a->xy, b->zy, a->xz);
-        out->yy = Dot(b->xy, a->yx, b->yy, a->yy, b->zy, a->yz);
-        out->zy = Dot(b->xy, a->zx, b->yy, a->zy, b->zy, a->zz);
-        out->xz = Dot(b->xz, a->xx, b->yz, a->xy, b->zz, a->xz);
-        out->yz = Dot(b->xz, a->yx, b->yz, a->yy, b->zz, a->yz);
-        out->zz = Dot(b->xz, a->zx, b->yz, a->zy, b->zz, a->zz);
+        out->x.x = Dot(b->x.x, a->x.x, b->y.x, a->x.y, b->z.x, a->x.z);
+        out->y.x = Dot(b->x.x, a->y.x, b->y.x, a->y.y, b->z.x, a->y.z);
+        out->z.x = Dot(b->x.x, a->z.x, b->y.x, a->z.y, b->z.x, a->z.z);
+        out->x.y = Dot(b->x.y, a->x.x, b->y.y, a->x.y, b->z.y, a->x.z);
+        out->y.y = Dot(b->x.y, a->y.x, b->y.y, a->y.y, b->z.y, a->y.z);
+        out->z.y = Dot(b->x.y, a->z.x, b->y.y, a->z.y, b->z.y, a->z.z);
+        out->x.z = Dot(b->x.z, a->x.x, b->y.z, a->x.y, b->z.z, a->x.z);
+        out->y.z = Dot(b->x.z, a->y.x, b->y.z, a->y.y, b->z.z, a->y.z);
+        out->z.z = Dot(b->x.z, a->z.x, b->y.z, a->z.y, b->z.z, a->z.z);
     }
 }
 
@@ -994,7 +994,7 @@ void GrassTrail::Emit(const TRacer* r, int wheel) {
         ValVec3 p = wh->world;
         RVec3 v;
         f32 k;
-        Scale(&v, &b->m.yx, 5.5f);
+        Scale(&v, &b->m.y.x, 5.5f);
         TAddSTo(&v, &b->vel, 0.8f);
         k = 0.1f * b->speed;
         v.x = v.x + GetRandomFloatInRange(0, -k, k);
@@ -1044,9 +1044,9 @@ void SandTrail::Emit(const TRacer* r, int wheel) {
         f32 k;
         Scale(&v, &r->body->vel.x, 0.8f);
         k = 0.05f * (side * r->body->speed);
-        v.x = v.x + r->body->m.xx * k;
-        v.y = v.y + r->body->m.xy * k;
-        v.z = v.z + r->body->m.xz * k;
+        v.x = v.x + r->body->m.x.x * k;
+        v.y = v.y + r->body->m.x.y * k;
+        v.z = v.z + r->body->m.x.z * k;
         EmitParticleTrail(sys, (RVec3*)&wh->world, &v, 5.0f);
     }
 }
@@ -1097,14 +1097,14 @@ void WaterTrail::Emit(const TRacer* r, int wheel) {
         Xform(&p, r->body);
         b = r->body;
         k = 0.2f + 0.05f * (side * b->speed);
-        v.x = b->vel.x + b->m.xx * k;
-        v.y = b->vel.y + b->m.xy * k;
-        v.z = b->vel.z + b->m.xz * k;
+        v.x = b->vel.x + b->m.x.x * k;
+        v.y = b->vel.y + b->m.x.y * k;
+        v.z = b->vel.z + b->m.x.z * k;
         up = 0.2f + 0.09f * b->speed;
         up = 2.5f < up ? 2.5f : up;
-        v.x = v.x + b->m.yx * up;
-        v.y = v.y + b->m.yy * up;
-        v.z = v.z + b->m.yz * up;
+        v.x = v.x + b->m.y.x * up;
+        v.y = v.y + b->m.y.y * up;
+        v.z = v.z + b->m.y.z * up;
         EmitParticleTrail(sys, &p, &v, -side * EfxRandomFloat(0.0f, 3.1415927f));
     }
 }
@@ -1159,14 +1159,14 @@ void MudTrail::Emit(const TRacer* r, int wheel) {
         Xform(&p, r->body);
         b = r->body;
         k = 0.2f + 0.05f * (side * b->speed);
-        v.x = b->vel.x + b->m.xx * k;
-        v.y = b->vel.y + b->m.xy * k;
-        v.z = b->vel.z + b->m.xz * k;
+        v.x = b->vel.x + b->m.x.x * k;
+        v.y = b->vel.y + b->m.x.y * k;
+        v.z = b->vel.z + b->m.x.z * k;
         up = 0.2f + 0.09f * b->speed;
         up = 2.5f < up ? 2.5f : up;
-        v.x = v.x + b->m.yx * up;
-        v.y = v.y + b->m.yy * up;
-        v.z = v.z + b->m.yz * up;
+        v.x = v.x + b->m.y.x * up;
+        v.y = v.y + b->m.y.y * up;
+        v.z = v.z + b->m.y.z * up;
         EmitParticleTrail(sys, &p, &v, -side * EfxRandomFloat(0.0f, 3.1415927f));
     }
 }
