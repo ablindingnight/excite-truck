@@ -9,6 +9,7 @@
 #include "game/idealline.h"
 #include "game/centerline.h"
 #include "game/carbody.h"
+#include "game/camrec.h"
 #include "game/carinfo.h"
 #include "game/raceopts.h"
 #include "game/gamedb.h"
@@ -50,23 +51,6 @@ struct Basis {
 
 // Saves the projection and sets a new one; the destructor restores it (mrender.cpp).
 
-struct PlayerCtrl {
-    u8 pad0[0x260C];
-    u8 reversed;  // offset 0x260C
-};
-
-// Unit-local (port ODR: other units define a different PlayerObj).
-namespace {
-struct PlayerObj {
-    u8 pad0[0x70];
-    f32 dirX;  // offset 0x70
-    u8 pad74[0x4];
-    f32 dirY;  // offset 0x78
-    u8 pad7C[0x140 - 0x7C];
-    PlayerCtrl* ctrl;  // offset 0x140
-};
-}  // namespace
-
 // Ideal-line walker (idealline.cpp).
 struct CenterLine;
 extern "C" {
@@ -90,7 +74,7 @@ Mtx34* GetViewCamera(int player);
 CarInfo* GetCarInfo(int index);
 int GetHumanPlayerCount(void);
 RaceCarRec* GetRaceCarRec(int index);
-PlayerObj* GetCameraRec(int player);
+CamRec* GetCameraRec(int player);
 int GetUtilCenterline(void);
 Vec3 ConvertMetersToIdealLinePos(int path, f32 dist);  // idealline: returns the ILPos by value
 u32 ApplyTopUIAlpha(int unk);
@@ -539,10 +523,10 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
     const Vec3& path = ConvertMetersToIdealLinePos(GetUtilCenterline(), dist);  // unused
     {
         RaceCarRec* tr = GetRaceCarRec(view);
-        PlayerObj* obj = GetCameraRec(map->player);
-        dir.x = obj->dirX;
-        dir.y = obj->dirY;
-        if (obj->ctrl->reversed) {
+        CamRec* cam = GetCameraRec(map->player);
+        dir.x = cam->pose.basis.z.x;
+        dir.y = cam->pose.basis.z.z;
+        if (cam->car->f260C) {
             dir.x *= -1.0f;
             dir.y *= -1.0f;
         }
