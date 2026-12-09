@@ -507,8 +507,7 @@ WaterEnvMap::WaterEnvMap(void) {
         LoadModel(&envModel, name);
     }
     if (lbl_8055FAFC == 0) {
-        Skybox* sb = new ("skybox") Skybox("env_sun.tex");
-        gWaterSkybox = sb;
+        gWaterSkybox = new ("skybox") Skybox("env_sun.tex");
     }
     lbl_8055FAFC++;
     sky = gWaterSkybox;
@@ -755,14 +754,6 @@ static inline void CrossUpL(PVec* out, const PVec* a) {
     PSVECCrossProduct((const Vec*)&up, (const Vec*)a, (Vec*)out);
 }
 
-/* Helper name unproven */
-struct WaterPt : ValVec3 {
-    WaterPt(f32 a, f32 b, f32 c) {
-        x = a;
-        y = b;
-        z = c;
-    }
-};
 /* Helper name unproven: Dot3 returning a named local, so the result is a frontend local and no IRO force-load temp is
    made for it (that temp numbered after the WaterCoordinate conversions and took the wrong callee-saved FPR). */
 static inline f32 WaterDot3(f32 a, f32 b, f32 c, f32 d, f32 e, f32 f) { f32 r = a * b + c * d + e * f; return r; }
@@ -853,7 +844,7 @@ void WaterSystem::Draw(void) {
         }
     }
     // Built and never read: retail keeps the three constructor stores (sp+0xA4..). Name unproven.
-    WaterPt anchor(cam.origin.x, 0.0f, cam.origin.z);
+    RVec3 anchor(cam.origin.x, 0.0f, cam.origin.z);
     BeginGroundDraw();
     TexMtx m = {{{0.04f, 0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.04f, 0.0f}}};
     m.m[0][3] = WaterScrollOffset(GetWorldTime());
