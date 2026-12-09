@@ -547,9 +547,6 @@ static inline void StrAppend(char* dst, int size, const char* src) {
     }
 }
 
-// PROVISIONAL: channel-maximum helper boundary and value-input ownership are inferred.
-static inline u32 IncludeBrushChannel(const u32& maximum, u32 next) { if (maximum > next) next = maximum; return next; }
-
 // PROVISIONAL: image-pixel getter boundary, inputs, row local, and returned-value ownership are inferred.
 static inline u32 ReadBrushImagePixel(const Image* image, u32 x, u32 y) { u32 row = image->h - 1 - y; return image->pixels[row * image->w + x]; }
 
@@ -558,9 +555,18 @@ static inline void CopyBrushColumn(Brush* b, Image* img, u32 x, u32& y) {
     for (y = 0; y < b->h; y++) {
         u32 px = ReadBrushImagePixel(img, x, y);
         u32 m = (px >> 8) & 0xFF;
-        m = IncludeBrushChannel(px & 0xFF, m);
-        m = IncludeBrushChannel((px >> 16) & 0xFF, m);
-        m = IncludeBrushChannel(px >> 24, m);
+        u32 c0 = px & 0xFF;
+        if (c0 > m) {
+            m = c0;
+        }
+        u32 c2 = (px >> 16) & 0xFF;
+        if (c2 > m) {
+            m = c2;
+        }
+        u32 c3 = px >> 24;
+        if (c3 > m) {
+            m = c3;
+        }
         b->data[y * b->w + x] = m;
     }
 }
