@@ -103,6 +103,18 @@ struct Mat3 {
         r[2].y = 0.0f;
         r[2].z = 1.0f;
     }
+    void Transpose(void) {
+        float t;
+        t = x.y;
+        x.y = y.x;
+        y.x = t;
+        t = x.z;
+        x.z = z.x;
+        z.x = t;
+        t = y.z;
+        y.z = z.y;
+        z.y = t;
+    }
     ValVec3 x;
     ValVec3 y;
     ValVec3 z;

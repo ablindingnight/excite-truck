@@ -292,8 +292,8 @@ f32 ScaledHorizontalLength(const RVec3* v, f32 k) {
 
 }  // extern "C"
 
-static inline void MulVec(RVec3* out, const RMtx* mtx, const RVec3* v) {
-    const RVec3* m = &mtx->rot.x;
+static inline void MulVec(ValVec3* out, const RMtx* mtx, const RVec3* v) {
+    const ValVec3* m = &mtx->rot.x;
     if (out == v) {
         f32 x = Dot3(v->x, m[0].x, v->y, m[1].x, v->z, m[2].x);
         f32 y = Dot3(v->x, m[0].y, v->y, m[1].y, v->z, m[2].y);

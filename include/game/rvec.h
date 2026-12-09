@@ -17,6 +17,13 @@ typedef ValVec3 PlainRVec3;
 
 struct RVec3 : PlainRVec3 {
     RVec3(void) {}
+    RVec3(const PlainRVec3& v) : PlainRVec3(v) {}
+    RVec3& operator=(const PlainRVec3& v) {
+        x = v.x;
+        y = v.y;
+        z = v.z;
+        return *this;
+    }
     RVec3(f32 a, f32 b, f32 c) {
         x = a;
         y = b;

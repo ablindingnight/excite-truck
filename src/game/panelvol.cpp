@@ -154,13 +154,13 @@ const RVec3* fn_801BF754(RigidBody* car);
 void MulRigidMtx(RMtx* out, const RMtx* a, const RMtx* b);
 void ResetMat3Scale(Mat3* m);
 void OrthonormalizeMatrix(Mat3* m);
-f32 GetVec3SquaredLength(const RVec3* v);
-void CalculateVectorCrossProduct(RVec3* out, const RVec3* a, const RVec3* b);
-void SubtractVec3(RVec3* out, const RVec3* a, const RVec3* b);
+f32 GetVec3SquaredLength(const ValVec3* v);
+void CalculateVectorCrossProduct(ValVec3* out, const ValVec3* a, const ValVec3* b);
+void SubtractVec3(ValVec3* out, const RVec3* a, const RVec3* b);
 }
 
 
-static inline void MulVec(RVec3* out, const RVec3* in, const RVec3* m) {
+static inline void MulVec(RVec3* out, const RVec3* in, const ValVec3* m) {
     if (out == in) {
         f32 x = Dot3(in->x, m[0].x, in->y, m[1].x, in->z, m[2].x);
         f32 y = Dot3(in->x, m[0].y, in->y, m[1].y, in->z, m[2].y);
@@ -208,7 +208,7 @@ static inline void MulM(Mat3* out, const Mat3* a, const Mat3* b) {
     }
 }
 
-static inline void Sub(RVec3* out, const RVec3* a, const RVec3* b) {
+static inline void Sub(ValVec3* out, const RVec3* a, const RVec3* b) {
     out->x = a->x - b->x;
     out->y = a->y - b->y;
     out->z = a->z - b->z;
@@ -366,7 +366,7 @@ void CalculateRelativeTransform(RMtx* out, const RMtx* a, const RMtx* b) {
     op->x = a->pos.x - b->pos.x;
     op->y = a->pos.y - b->pos.y;
     op->z = a->pos.z - b->pos.z;
-    const RVec3* r = &b->rot.x;
+    const ValVec3* r = &b->rot.x;
     f32 x = Dot3(op->x, r[0].x, op->y, r[0].y, op->z, r[0].z);
     f32 y = Dot3(op->x, r[1].x, op->y, r[1].y, op->z, r[1].z);
     f32 z = Dot3(op->x, r[2].x, op->y, r[2].y, op->z, r[2].z);
@@ -626,11 +626,11 @@ void ResetMat3Scale(Mat3* m) { m->SetScale(1.0f); }
 
 void OrthonormalizeMatrix(Mat3* m) { Orthonormalize(m); }
 
-f32 GetVec3SquaredLength(const RVec3* v) { return PSVECDotProduct((const Vec*)v, (const Vec*)v); }
+f32 GetVec3SquaredLength(const ValVec3* v) { return PSVECDotProduct((const Vec*)v, (const Vec*)v); }
 
-void CalculateVectorCrossProduct(RVec3* out, const RVec3* a, const RVec3* b) { PSVECCrossProduct((const Vec*)a, (const Vec*)b, (Vec*)out); }
+void CalculateVectorCrossProduct(ValVec3* out, const ValVec3* a, const ValVec3* b) { PSVECCrossProduct((const Vec*)a, (const Vec*)b, (Vec*)out); }
 
-void SubtractVec3(RVec3* out, const RVec3* a, const RVec3* b) { Sub(out, a, b); }
+void SubtractVec3(ValVec3* out, const RVec3* a, const RVec3* b) { Sub(out, a, b); }
 
 }  // extern "C"
 

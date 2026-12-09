@@ -1193,7 +1193,7 @@ static inline f32 Clamp01(f32 x) {
 }
 static inline f32 Ramp(f32 x, f32 lo, f32 hi) { return Clamp01((x - lo) / (hi - lo)); } /* Helper name unproven */
 
-static inline void AddScaled(f32* f, const RVec3* dir, f32 k) {
+static inline void AddScaled(f32* f, const ValVec3* dir, f32 k) {
     f[0] = f[0] + dir->x * k;
     f[1] = f[1] + dir->y * k;
     f[2] = f[2] + dir->z * k;

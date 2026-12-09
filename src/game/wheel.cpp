@@ -176,7 +176,7 @@ void Wheel::Reset(void) {
 }
 
 /* Helper name unproven. */
-static inline RVec3 Cross(const RVec3& a, const RVec3& b) {
+static inline RVec3 Cross(const ValVec3& a, const ValVec3& b) {
     RVec3 r;
     PSVECCrossProduct(&a, &b, &r);
     return r;

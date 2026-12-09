@@ -404,7 +404,8 @@ void RigidBody::Update(void) {
     }
     {
         RMat33 tmp;
-        RMat33 rt = mtx.rot;
+        RMat33 rt;
+        rt = mtx.rot;
         rt.Transpose();
         {
             ii = InvInertia();
@@ -473,7 +474,8 @@ void RigidBody::Flush(RVec3* f, RVec3* t) {
     torque.z = 0.0f;
     {
         RMat33 tmp;
-        RMat33 rt = mtx.rot;
+        RMat33 rt;
+        rt = mtx.rot;
         rt.Transpose();
         {
             ii = InvInertia();
