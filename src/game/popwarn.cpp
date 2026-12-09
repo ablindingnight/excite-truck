@@ -147,7 +147,6 @@ int DisplayControllerTypeWarning(int) {
 }  // extern "C"
 
 
-
 char gKioskVersionText[0x40];  // version text buffer
 
 
@@ -187,9 +186,12 @@ static inline MenuItem KioskVersionItem(void) {
     return MenuItem(context, "version", gKioskVersionText);
 }
 
-// Kiosk title screen: logo art and version text.
-/* Helper name unproven. */
-static inline void ShowKioskMenu(MenuArt& logo) {
+
+int RunKioskMenu(void) {
+    gKioskMenuStartTime = GetMilliseconds();
+    MenuArt logo;
+    gKioskVersionText[0] = 0;
+
     const char* logoName = "excite_truck";
     MenuItem items[] = {
         MenuItem(logoName, 5, &logo, 0, 0),
@@ -200,13 +202,7 @@ static inline void ShowKioskMenu(MenuArt& logo) {
     MenuDesc desc = {"kiosk.lyt", 0, (int (*)(int*))BlinkKioskGroup, 0, 0};
     desc.items = items;
     UIDoMappedDialog(&desc, -999, -999, 1);
-}
 
-int RunKioskMenu(void) {
-    gKioskMenuStartTime = GetMilliseconds();
-    MenuArt logo;
-    gKioskVersionText[0] = 0;
-    ShowKioskMenu(logo);
     return 1;
 }
 
@@ -1085,7 +1081,6 @@ int CheckKioskKeys(void) {
 }  // extern "C"
 
 
-
 extern "C" {
 int IsMusicTrackPlaying(void);
 void PlayMusicTrack(void);
@@ -1108,7 +1103,6 @@ int ShowKioskMenuScreen(void) {
 
 #define LOGOMOVER_DEFINE
 #include "game/logomover_inl.h"
-
 
 
 void MenuArt::Enter(void) { scroll = 0.0f; }
