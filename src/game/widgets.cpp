@@ -510,7 +510,7 @@ extern "C" {
 
 void SetCanvasClip(void*,int,int,int,int);void fn_80228DC4(ObservedClipPrefix*,void*,int,int,int,int);
 void CalculateTextCursorPosition(int,const char*,int,int*,int*);void DrawCanvasLine(int,int,int,int,int);void ResetCanvasClip(void*);
-int FindNearestCharacterIndex(int,const char*,int,int);extern const u32 lbl_8055FBF8;
+int FindNearestCharacterIndex(int,const char*,int,int);extern const u32 gColorYellow;
 }
 
 struct PointerEventDispatch {virtual ~PointerEventDispatch();virtual void Slot0c();virtual void Slot10();virtual void Slot14();virtual void Slot18();virtual void Slot1c(int,int);virtual void Slot20();virtual void Slot24();virtual void Slot28();virtual void Slot2c();virtual void Slot30();virtual void Slot34();virtual void Slot38();virtual void Slot3c(int,int);virtual void Slot40();virtual void Slot44();virtual void Slot48();virtual void Slot4c();virtual void Slot50();virtual void Slot54();virtual void Slot58();virtual void Slot5c();virtual void Slot60();virtual void Slot64();virtual void Slot68();virtual void Slot6c();virtual void Slot70();virtual void Slot74(int,void*);virtual int Slot78();virtual void Slot7c();virtual void Slot80();virtual int Slot84();virtual const char* Slot88();};
@@ -1774,7 +1774,7 @@ void Input::Slot24(void* context) {
         CalculateTextCursorPosition(font, buffer, cursor, &cursorX, &cursorY);
         caretY = cursorY + top;
         caretX = cursorX + left;
-        DrawCanvasLine(caretX, caretY + 2, caretX, caretY + 0xC, lbl_8055FBF8);
+        DrawCanvasLine(caretX, caretY + 2, caretX, caretY + 0xC, gColorYellow);
     }
     ResetCanvasClip(context);
 }
@@ -2166,7 +2166,7 @@ public:
 void MenuState::Finish(int r) { SetWidgetWindowResult(r); }
 
 extern "C" {
-extern const u32 lbl_8055FBE4;
+extern const u32 gColorBlue;
 // PROVISIONAL: helper/scratch names and form, caller ownership and row walker are unproven.
 // Every scratch value feeds existing geometry, selection, count or text work.
 void MenuGrid::Slot24(void* context) {
@@ -2174,7 +2174,7 @@ void MenuGrid::Slot24(void* context) {
     SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));
     int l = left;
     int t = this->top;
-    FillCanvasRect(l, t, l + Slot78(), t + 10, lbl_8055FBE4);
+    FillCanvasRect(l, t, l + Slot78(), t + 10, gColorBlue);
     int x = left;
     int y = this->top;
     for (int col = 0; col < ((MenuTablePrefix*)f->rows)->count; col++) {
@@ -2188,7 +2188,7 @@ void MenuGrid::Slot24(void* context) {
                 if (i == f->column) {
                     FillCanvasRect(x + 1, y + 11 + i * 10, x + 49, y + 9 + (i + 1) * 10, gColorBlack);
                 }
-                int c = i == f->column ? lbl_8055FBF8 : gColorBlack;
+                int c = i == f->column ? gColorYellow : gColorBlack;
                 DrawCanvasText(x + 2, y + 12 + i * 10, (const char*)fn_8022D97C(list, i), c);
             }
         }

@@ -15,7 +15,7 @@ struct TableList : ArrayRef<ValueTable*> {
 
 ModuleTag lbl_8055F950;
 u8 gTrackEffectsLoaded;  // tables loaded
-u8 lbl_8055F959;
+u8 gTrackEffectsInitialized;
 TableList gTrackEffectTables;
 
 extern "C" {
@@ -36,7 +36,7 @@ void LoadEffectFiles(void) {
 
 void InitTrackEffectTables(void) {
     gTrackEffectsLoaded = 0;
-    lbl_8055F959 = 1;
+    gTrackEffectsInitialized = 1;
     gTrackEffectTables.count = 0;
 }
 
@@ -46,7 +46,7 @@ void FreeTrackEffectTables(void) {
     }
     gTrackEffectTables.count = 0;
     gTrackEffectsLoaded = 0;
-    lbl_8055F959 = 0;
+    gTrackEffectsInitialized = 0;
 }
 
 ValueNode* FindTrackEffectNode(const char* name) {

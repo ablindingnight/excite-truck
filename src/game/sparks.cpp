@@ -121,7 +121,7 @@ void* operator new(size_t size, const char* name);
 void* operator new[](size_t size, const char* name);
 
 extern f32 __float_epsilon[];  // FLT_EPSILON
-extern u32 lbl_8055D430;    // debug flags
+extern u32 gGameFlags;
 
 // out = b * a, through a temporary when out aliases an input.
 static inline void MulMat(Mat3* out, const Mat3* a, const Mat3* b) {
@@ -255,7 +255,7 @@ ShardSys* gGlassShards;    // glass shards
 Chunks* gDebrisChunks;      // debris
 FXSequence* gExplosionSequencePtr;  // explosion sequence
 void* gPaintSplatParticles;        // paint splat emitter
-TerChunk lbl_804B3238[8];
+TerChunk gTerChunkSystems[8];
 ExplosionSet gExplosions;
 
 extern "C" {
@@ -315,8 +315,8 @@ void ResetSparkSystems(void) {
     gGlassShards->Reset();
     gDebrisChunks->Reset();
     for (int i = 0; i < 8; i++) {
-        if (lbl_804B3238[i].sys) {
-            lbl_804B3238[i].sys->Reset();
+        if (gTerChunkSystems[i].sys) {
+            gTerChunkSystems[i].sys->Reset();
         }
     }
 }
@@ -327,8 +327,8 @@ void UpdateSparkSystems(void) {
     gGlassShards->Step();
     gDebrisChunks->Update();
     for (int i = 0; i < 8; i++) {
-        if (lbl_804B3238[i].sys) {
-            lbl_804B3238[i].sys->Update();
+        if (gTerChunkSystems[i].sys) {
+            gTerChunkSystems[i].sys->Update();
         }
     }
 }
@@ -343,8 +343,8 @@ void DrawSparkEffects(int) {
 void DrawAllSystems(void) {
     gDebrisChunks->Draw();
     for (int i = 0; i < 8; i++) {
-        if (lbl_804B3238[i].sys) {
-            lbl_804B3238[i].sys->Draw();
+        if (gTerChunkSystems[i].sys) {
+            gTerChunkSystems[i].sys->Draw();
         }
     }
 }
@@ -375,7 +375,7 @@ void EmitTerrainChunks(const SparkEntry* e, int n);
 void LoadTerrainChunkData(void) {
     int n = 0;
     for (int i = 0; i < 8; i++) {
-        TerChunk* tc = &lbl_804B3238[i];
+        TerChunk* tc = &gTerChunkSystems[i];
         char buf[32];
         SafeSprintf(buf, sizeof(buf), "terrain_%d", i);
         SparkNode* node = FindTrackEffectNode(buf);
@@ -401,7 +401,7 @@ void LoadTerrainChunkData(void) {
 
 void FreeTerChunkSystems(void) {
     for (int i = 0; i < 8; i++) {
-        TerChunk* tc = &lbl_804B3238[i];
+        TerChunk* tc = &gTerChunkSystems[i];
         if (tc->sys) {
             delete tc->sys;
             tc->sys = 0;
@@ -425,7 +425,7 @@ void EmitTerrainChunks(const SparkEntry* e, int n) {
             if (!w->ground || w->terrain < 0 || w->terrain >= 8) {
                 continue;
             }
-            TerChunk* tc = &lbl_804B3238[w->terrain];
+            TerChunk* tc = &gTerChunkSystems[w->terrain];
             if (!tc->sys || (w->flags & 8)) {
                 continue;
             }
@@ -474,7 +474,7 @@ void EmitTerrainChunks(const SparkEntry* e, int n) {
 
 static inline int PaintOn(void) {
     int on = 0;
-    if ((lbl_8055D430 & 1) && (lbl_8055D430 & 8)) {
+    if ((gGameFlags & 1) && (gGameFlags & 8)) {
         on = 1;
     }
     return on;
@@ -559,7 +559,7 @@ int ProcessImpactEffects(const void* evp) {
     }
     int chunkCount;
     Chunks* sys;
-    if (ev->terrain >= 0 && ev->terrain < 8 && (sys = lbl_804B3238[ev->terrain].sys) != 0) {
+    if (ev->terrain >= 0 && ev->terrain < 8 && (sys = gTerChunkSystems[ev->terrain].sys) != 0) {
         chunkCount = n / 3;
         f32 spread = MIN(0.0003f * mag, 6.0f);
         for (int i = 0; i < chunkCount; i++) {

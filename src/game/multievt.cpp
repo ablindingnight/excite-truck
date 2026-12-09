@@ -64,7 +64,7 @@ void UIDisableGroup(int i);
 void operator delete(void* p);
 
 // The difficulty names (Difficulty picker page and the replay movie path).
-extern const NameEntry lbl_802FA4B0[3] = {{0, lbl_8055BF1C}, {1, lbl_8055BF24}, {2, lbl_8055BF2C}};
+extern const NameEntry gMultiDifficultyNames[3] = {{0, lbl_8055BF1C}, {1, lbl_8055BF24}, {2, lbl_8055BF2C}};
 extern char gCareerEventTextureName[0x24];  // defined after lbl_80498998 (.bss order)
 
 // Per-car multiplayer unlock flags.
@@ -94,7 +94,7 @@ static inline int FindUnlock(EventInfo* ev, const UnlockList* list) {
 }
 
 extern u8 lbl_8055F290;
-extern char* lbl_8055F294;
+extern char* gMultiEventStatsText;
 
 // Copies at most n characters, always terminating.
 
@@ -105,8 +105,8 @@ u32 lbl_8055F288 = ARGB(0x7F, 0, 0, 0);
 UnlockList* gEventUnlockList;
 u8 lbl_8055F290;
 u8 lbl_8055F291;
-char* lbl_8055F294;
-u8 lbl_8055F298;
+char* gMultiEventStatsText;
+u8 gMultiCourseChosen;
 s32 gMultiEventMenuIndex = -1;
 
 extern "C" {
@@ -325,7 +325,7 @@ public:
     DiffPicker(s32 d) {
         cur = 0;
         for (int i = 0; i < 3; i++) {
-            if (d == lbl_802FA4B0[i].id) {
+            if (d == gMultiDifficultyNames[i].id) {
                 cur = i;
                 break;
             }
@@ -340,7 +340,7 @@ public:
         s32 v = cur + 1;
         cur = v > 2 ? 2 : v;
     }
-    virtual const char* Current(void) { return lbl_802FA4B0[cur].name; }
+    virtual const char* Current(void) { return gMultiDifficultyNames[cur].name; }
 
     s32 cur;  // offset 0x10
 };
@@ -542,7 +542,7 @@ extern "C" {
 int UpdateMultiplayerEventMenu(s32* out) {
     const char* names[3] = {"Select Location", "Select Event", "Select Difficulty"};
     const char* src = names[UIGetMenuIndex()];
-    SafeStrCopy(lbl_8055F294, src, 0x100);
+    SafeStrCopy(gMultiEventStatsText, src, 0x100);
     if (lbl_8055F290 && !AreFirstTwoControllersConnected()) {
         *out = -1;
         return 1;
@@ -620,7 +620,7 @@ int ChooseMultiplayerEvent(s32* track, s32* eve, s32* diff, int testing) {
     StatsPage stats(&events);
     char statsText[0x100];
     statsText[0] = 0;
-    lbl_8055F294 = statsText;
+    gMultiEventStatsText = statsText;
     MenuItem items[] = {
         MenuItem(RestoreMultiEventMenuIndex),
         MenuItem(SaveMultiEventMenuIndex),
@@ -646,11 +646,11 @@ int ChooseMultiplayerEvent(s32* track, s32* eve, s32* diff, int testing) {
     int r = UIDoMappedDialog(&desc, -999, -999, 3);
     *track = events.ents[events.cur].track;
     *eve = events.ents[events.cur].eve;
-    *diff = lbl_802FA4B0[level.cur].id;
+    *diff = gMultiDifficultyNames[level.cur].id;
     SetOptionInt(0, gLastMpEveKey, *track);
     SetOptionInt(0, gLastMpEventCountKey, *eve);
     SetOptionInt(0, gLastMpDifficultyKey, *diff);
-    lbl_8055F294 = 0;
+    gMultiEventStatsText = 0;
     delete (EvListBuf*)gEventUnlockList;
     gEventUnlockList = 0;
     if (r == -1) {
@@ -879,16 +879,16 @@ int ChooseMultiplayerCourse(s32* key, const EvList* list) {
     int i = FindById(list, key);
     const char* sel = i >= 0 ? list->items[i].group : 0;
     if (fn_80215228()) {
-        lbl_8055F298 = 0;
+        gMultiCourseChosen = 0;
     }
-    while (lbl_8055F298 || SelectLocationMenu(&sel, (EvList*)list)) {
-        lbl_8055F298 = 0;
+    while (gMultiCourseChosen || SelectLocationMenu(&sel, (EvList*)list)) {
+        gMultiCourseChosen = 0;
         if (DisplayCourseSelectionMenu(key, sel, (EvList*)list)) {
-            lbl_8055F298 = 1;
+            gMultiCourseChosen = 1;
             break;
         }
     }
-    return lbl_8055F298;
+    return gMultiCourseChosen;
 }
 
 const char* LoadCareerEventTexture(int ev) {

@@ -12,7 +12,7 @@ ModuleTag lbl_8055F660;
 MenuItem lbl_804B2FC0;
 static CareerSave gCareerSaves[4];
 u32 lbl_8055F668 = ARGB(0x7F, 0, 0, 0);
-u8 lbl_8055F66C;  // running
+u8 gCareerPathRunning;
 s32 gCareerPassingGrade = -1;
 
 extern "C" {
@@ -133,7 +133,7 @@ VehicleList* FilterAvailableCars(u32 flags) {
 void RunCareerPath(Path* (*getPath)(int), int which);
 
 void fn_8027DDCC(int which) {
-    lbl_8055F66C = 1;
+    gCareerPathRunning = 1;
     int mode = GetEveMode();
     if (mode != 0x130) {
         if (mode != 0x134) {
@@ -142,7 +142,7 @@ void fn_8027DDCC(int which) {
         LoadModeEves(0x130);
     }
     RunCareerPath(GetCareerPath, which);
-    lbl_8055F66C = 0;
+    gCareerPathRunning = 0;
     int cur = GetEveMode();
     if (mode != cur) {
         if (cur != 0x134) {

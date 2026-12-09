@@ -54,7 +54,7 @@ u8 gPreRaceSongLoaded;        // pre-race song loaded
 u8 gPostRaceSongLoaded;        // post-race song loaded
 u8 gMusicRaceOver;        // race over
 u8 gMusicLoadingSeen;        // loading seen
-u8 lbl_8055EE46;
+u8 gMusicFollowsWorldFade;
 f32 gRaceMusicVolume;  // music volume
 f32 gRaceMusicFade;  // fade
 f32 gRaceMusicFadeTarget;  // fade target
@@ -83,7 +83,7 @@ void UpdateMusicVolume(void) {
         }
     } else {
         f32 music = v * gPostRaceMusicDuck;
-        if (lbl_8055EE46) {
+        if (gMusicFollowsWorldFade) {
             music *= (255 - GetWorldFadeAlpha()) / 255.0f;
         }
         SetTrackMusicVolume(0.0f);
@@ -160,7 +160,7 @@ void LoadGoalLineSound(void) {
     InitTrackMusic();
     gGoalLineSound = CreateSound2D("goalline.sfx", 1);
     gMusicLoadingSeen = 0;
-    lbl_8055EE46 = 0;
+    gMusicFollowsWorldFade = 0;
 }
 
 void FreeRaceMusic(void) {
@@ -196,7 +196,7 @@ void ResetRaceMusic(void) {
     gMusicRaceOver = 0;
     gRaceMusicEndTime = 0;
     gMusicLoadingSeen = 0;
-    lbl_8055EE46 = 0;
+    gMusicFollowsWorldFade = 0;
 }
 
 void UpdateMusicState(void) {
@@ -219,7 +219,7 @@ void UpdateMusicState(void) {
     if (!gMusicLoadingSeen) {
         gMusicLoadingSeen = loading;
     } else {
-        lbl_8055EE46 = 1;
+        gMusicFollowsWorldFade = 1;
         pre = gMusicLoadingSeen;
     }
     int track = 0;

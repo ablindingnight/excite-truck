@@ -251,7 +251,7 @@ ModuleTag lbl_8055E348;
 u32 lbl_8055E350 = ARGB(0xFF, 0xFF, 0, 0);
 PickupObjMan* gPickupObjManager;
 
-CamFrame34 lbl_8042FF60[16];
+CamFrame34 gPickupSpinFrames[16];
 PickupTrack gPickupTracks[8];
 
 extern s32 gPhysicsFrame;  // frame
@@ -467,7 +467,7 @@ extern "C" {
 
 void UpdatePickupSpinFrames(void) {
     f32 c;
-    CamFrame34* m = lbl_8042FF60;
+    CamFrame34* m = gPickupSpinFrames;
     int i;
     f32 sub = gPhysicsTickAlpha;
     f32 t = 0.016683351f * ((f32)gPhysicsFrame + sub);
@@ -591,7 +591,7 @@ static inline void DrawPickup(int k) {
                              (((col >> 8) & 0xFF) >> 1) << 8 | ((col & 0xFF) >> 1));
         CamFrame34* x;
         SetDrawAlpha((f32)(col >> 24) / 255.0f);
-        x = &lbl_8042FF60[((s32)p->type / 12) & 15];
+        x = &gPickupSpinFrames[((s32)p->type / 12) & 15];
         x->pos.x = p->pos[0];
         x->pos.y = p->pos[1];
         x->pos.z = p->pos[2];

@@ -45,14 +45,14 @@ extern "C" void SetRMtxIdentity(RMtx* m);
 
 void* operator new(size_t size, const char* tag);
 
-extern u32 lbl_8055D430;
+extern u32 gGameFlags;
 extern f32 gPhysicsTime;    // time
 extern f32 gPhysicsTickAlpha;    // tick alpha
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
 inline bool DbgFlag(u32 m) {
     int r = 0;
-    if ((lbl_8055D430 & 1) && (lbl_8055D430 & m)) {
+    if ((gGameFlags & 1) && (gGameFlags & m)) {
         r = 1;
     }
     return r;

@@ -5,15 +5,15 @@
 #include "game/common.h"
 
 // Self-contained for the PC build (port ODR check, 2026-11-17).
-extern u32 lbl_8055D430;  // debug flags (the units that include this declare it the same way)
+extern u32 gGameFlags;  // the units that include this declare it the same way
 
 class FlagGuard {
 public:
     FlagGuard(void) {
-        saved = lbl_8055D430 & 1;
-        lbl_8055D430 |= 1;
+        saved = gGameFlags & 1;
+        gGameFlags |= 1;
     }
-    ~FlagGuard(void) { lbl_8055D430 = (lbl_8055D430 & ~1) | saved; }
+    ~FlagGuard(void) { gGameFlags = (gGameFlags & ~1) | saved; }
     u32 saved;
 };
 

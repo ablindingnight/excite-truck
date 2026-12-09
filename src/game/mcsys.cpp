@@ -46,7 +46,7 @@ ModuleTag lbl_8055FFB8;
 s32 gMemCardChunkCount;  // chunks
 u8 lbl_8055FFC4;
 u8 lbl_8055FFC5;
-char lbl_8055FFC8[8];  // cookie as text
+char gCookieText[8];  // cookie as text
 const char* gSaveFileName[2] = {"foo.bar", NULL};  // save file
 MemCardChunk gMemCardChunks[10];
 
@@ -62,9 +62,9 @@ void ResetMemCardChunks(void) {
 void fn_802E6B94(void) {}
 
 const char* MemCardCookieToString(u32 cookie) {
-    lbl_8055FFC8[4] = 0;
-    memcpy(lbl_8055FFC8, &cookie, 4);
-    return lbl_8055FFC8;
+    gCookieText[4] = 0;
+    memcpy(gCookieText, &cookie, 4);
+    return gCookieText;
 }
 
 void AddMemCardChunk(u32 cookie, u32 version, void* data, s32 size, void (*cb)(int)) {

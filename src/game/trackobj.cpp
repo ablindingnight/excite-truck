@@ -441,9 +441,9 @@ static const u32 lbl_8055EC30 = ARGB(0x7F, 0, 0, 0);
 static const f32 lbl_8055EC34 = QuarterPi();
 RVec3 lbl_80488898(0.0f, 0.0f, 0.0f);
 ObjDesc* gObjDescs;
-u8 lbl_8055EC3C;
+u8 gTrackObjectsLoading;
 EWState lbl_8055EC40;
-u8 lbl_8055EC42;
+u8 gInvincibilityTokensDisabled;
 ClassFile* gClassFiles;
 StaticObject* gStaticObjectList;
 StaticOb* gStaticObList;
@@ -457,7 +457,7 @@ ValueNode* gAnimObjectProperties;
 EWSound* gEWSounds;
 ValueNode* gObstacleSoundProps;
 SolBuilder* gTrackSolBuilder;
-s32 lbl_8055EC78;
+s32 gNextSolObjectId;
 u8 lbl_8055EC7C;
 
 static inline void Lift(PlainValMatrix* f, f32 h) {
@@ -1006,7 +1006,7 @@ void CreateDynamicObject(ValueNode* vn, u32 flags) {
     }
     if (p.level != GetDifficultyLevel()) {
         DebugPrint("eventwob: rejecting a \"%s\" based on difficulty level", name);
-    } else if (lbl_8055EC42 && strcmp(name, "Star") == 0) {
+    } else if (gInvincibilityTokensDisabled && strcmp(name, "Star") == 0) {
         DebugPrint("eventwob: rejecting \"%s\" because invincibility tokens are disabled", name);
     } else {
         CreatePlacedObject(d, &p, flags);
@@ -1141,14 +1141,14 @@ void InitTrackObjects(RaceDesc* r) {
     LoadClassFile("trackwob.val");
     LoadClassFile("treeclass.val");
     gStaticObList = 0;
-    lbl_8055EC3C = 1;
+    gTrackObjectsLoading = 1;
     gStaticObjects = 0;
     gSortedStaticObjects = 0;
     gStaticObjectCount = 0;
-    lbl_8055EC42 = AllPlayerVehiclesFlagged(r);
+    gInvincibilityTokensDisabled = AllPlayerVehiclesFlagged(r);
     gNextObjectHandle = -20000;
     gTrackSolBuilder = new ("SolBuilder") SolBuilder;
-    lbl_8055EC78 = 10000;
+    gNextSolObjectId = 10000;
     gStreamedAnimCount = 0;
     gAnimObjectProperties = FindObjectPropertiesNode("anim");
     gObstacleSoundProps = FindObjectPropertiesNode(ObstacleSoundKey());
@@ -1367,7 +1367,7 @@ void PlaceObjectWithLift(const char* name, const PlainValMatrix* f, ValueNode* n
 }
 
 PlainValMatrix* AddSolObj(CollShape* s, const PlainValMatrix* f, s32 event) {
-    s32 id = lbl_8055EC78++;
+    s32 id = gNextSolObjectId++;
     SolBuilder* b;
     ValueNode* node = GetEmptyValueNode();
     b = gTrackSolBuilder;
@@ -1380,7 +1380,7 @@ PlainValMatrix* AddSolObj(CollShape* s, const PlainValMatrix* f, s32 event) {
 void FinishTrackObjects(void) {
     CountAndSortStaticObjects();
     fn_801792F4(BuildStaticCollisionTable(gTrackSolBuilder));
-    lbl_8055EC3C = 0;
+    gTrackObjectsLoading = 0;
 }
 
 void LoadTrackObjectVolumes(void) {
@@ -1680,7 +1680,7 @@ inline void ObstacleObjDesc::Create(const PlacedObj* o) {
         }
         if (vol) {
             PlainValMatrix* sx;
-            s32 id = lbl_8055EC78++;
+            s32 id = gNextSolObjectId++;
             sx = MakeVolume(this, o, id);
             StaticOb* so = CreateWallGob(this, &o->frame, sx, id);
             if (flags & 0x80) {

@@ -217,7 +217,7 @@ s32 gTedashObjectLayer;  // object layer
 s32 gTedashSelection;  // selected object
 ILayout* gTedashLayout;
 s16 gTedashDirtyRect[4];  // dirty rect
-u8 lbl_8055FA58;
+u8 gTedashPainting;
 bool lbl_8055FA59;
 
 InlineVec<Brush, 16> gTedashBrushes;
@@ -386,7 +386,7 @@ int AreTedashObjectsOn(void) { return gTedashObjectLayer == 7; }
 
 void ToggleTedashObjects(const char* name) { gTedashObjectLayer = gTedashObjectLayer == 7 ? 6 : 7; }
 
-static DashCmd lbl_8034A670[4] = {
+static DashCmd gTedashHoverCommands[4] = {
     {"layer_dropdown", 0, OpenLayerDropdown},
     {0, IsOtherLayerItemName, OpenLayerDropdown},
     {"brush_dropdown", 0, OpenBrushDropdown},
@@ -394,10 +394,10 @@ static DashCmd lbl_8034A670[4] = {
 };
 
 void RunTedashCommand(TextElem* e) {
-    const DashCmd* c = lbl_8034A670;
+    const DashCmd* c = gTedashHoverCommands;
     for (u32 i = 0; i < 4; i++, c++) {
         if ((c->name && strcmp(c->name, e->name) == 0) || (c->pred && c->pred(e->name))) {
-            lbl_8034A670[i].fn(e->name);
+            gTedashHoverCommands[i].fn(e->name);
             break;
         }
     }
@@ -807,13 +807,13 @@ int TryStartPaint(const V3* hit) {
 }
 
 void UpdateTerrainPainting(void) {
-    u8 was = lbl_8055FA58;
-    lbl_8055FA58 = 0;
+    u8 was = gTedashPainting;
+    gTedashPainting = 0;
     if (gTedashCursor.hover[0] == 0 && gTedashBrush >= 0 && gTedashBrush < gTedashBrushes.count) {
         V3 hit;
         if (PickTerrainAtScreen(&hit, 0, 0, GetCameraMatrix(), gTedashCursor.s.x, gTedashCursor.s.y)) {
             if ((gTedashCursor.s.flags & 1) && (gTedashCursor.s.op == 0 || was)) {
-                lbl_8055FA58 = 1;
+                gTedashPainting = 1;
                 if (TryStartPaint(&hit)) {
                     gTedashDirtyRect[0] = 0x400;
                     gTedashDirtyRect[2] = 0x400;
@@ -1026,7 +1026,7 @@ int AdjustObjScaleMax(int d, const char* s) {
     return changed;
 }
 
-static Cmd2 lbl_8034A95C[3] = {
+static Cmd2 gTedashDragCommands[3] = {
     {0, IsObjectItemName, AdjustItemDensity},
     {"obj_scale_min", 0, AdjustObjScaleMin},
     {"obj_scale_max", 0, AdjustObjScaleMax},
@@ -1040,10 +1040,10 @@ void HandleTedashDrag(void) {
     if (!d) {
         return;
     }
-    const Cmd2* m = lbl_8034A95C;
+    const Cmd2* m = gTedashDragCommands;
     for (u32 i = 0; i < 3; i++, m++) {
         if ((m->name && strcmp(m->name, gTedashCursor.clicked) == 0) || (m->pred && m->pred(gTedashCursor.clicked))) {
-            if (lbl_8034A95C[i].fn(d, gTedashCursor.clicked)) {
+            if (gTedashDragCommands[i].fn(d, gTedashCursor.clicked)) {
                 gTedashCursor.prev = gTedashCursor.s;
             }
             break;

@@ -124,8 +124,8 @@ struct TaskList : ArrayRef<Task*> {
 const char* gTutorialLevelKey = "tutorial_level";
 s32 gTutorialLevelReached = 1;  // tutorial level reached
 s32 gTutorialLevel = 1;  // tutorial level saved
-s32 lbl_8055A0BC = -1;
-s32 lbl_8055A0C0 = -1;
+s32 gTutorialEvent = -1;
+s32 gTutorialFirstLevel = -1;
 
 ModuleTag lbl_8055E2D0;
 u32 lbl_8055E2D8 = ARGB(0x7F, 0, 0, 0);
@@ -762,7 +762,7 @@ static inline void SetupFreestyle(FreestyleChallenge* c, ValueNode* n) {
 
 extern "C" {
 
-int GetTutorialLevelInEvent(void) { return gTutorialLevel - lbl_8055A0C0; }
+int GetTutorialLevelInEvent(void) { return gTutorialLevel - gTutorialFirstLevel; }
 
 void CreateTutorialChallenges(void) {
     int i;
@@ -1092,11 +1092,11 @@ void RunTutorialEvent(int n) {
         SetPlayerName(IdentGetSlotName(IdentGetCurrentSlot()), player);
         SetPlayer(player, driver, vehicle, color);
     }
-    lbl_8055A0BC = n;
-    lbl_8055A0C0 = CountChallengesBeforeSet(n);
+    gTutorialEvent = n;
+    gTutorialFirstLevel = CountChallengesBeforeSet(n);
     RunEventByIndex(ev, buf);
-    lbl_8055A0BC = -1;
-    lbl_8055A0C0 = -1;
+    gTutorialEvent = -1;
+    gTutorialFirstLevel = -1;
     fn_80137C80(0);
     AchievementsClearSession();
     GetTutorialLevel();

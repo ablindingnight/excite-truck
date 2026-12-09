@@ -103,7 +103,7 @@ const LangInfo gLanguages[] = {
     {"japanese.res", "Japanese", "flag_jp.art"},
 };
 
-UnitSystem lbl_8032B0C8 = {
+UnitSystem gMetricUnits = {
     {"Meters", "m", 1.0f, 2},
     {"Kilometers", "km", 0.001f, 1},
     {"Kilometers/Hr", "km/h", 3.6f, 0},
@@ -114,7 +114,7 @@ UnitSystem lbl_8032B0C8 = {
     true,
 };
 
-UnitSystem lbl_8032B14C = {
+UnitSystem gImperialUnits = {
     {"Feet", "'", 1.0f / 0.305f, 2},
     {"Miles", "mi", 1.0f / 1600.0f, 1},
     {"MPH", "MPH", 2.25f, 0},
@@ -138,7 +138,7 @@ static LocString s_gallonsAbbr("Units:GallonsAbbreviation");
 static LocString s_ciAbbr("Units:CubicInchesAbbreviation");
 static LocString s_lbsAbbr("Units:PoundsAbbreviation");
 
-static UnitSystem s_custom = lbl_8032B14C;
+static UnitSystem s_custom = gImperialUnits;
 
 
 
@@ -152,18 +152,18 @@ static inline void ReadUnit(ValueNode* n, Unit* u) {
 extern "C" {
 
 void LoadUnitAbbreviations(const char* valName) {
-    lbl_8032B0C8.s_dist.name = s_metersAbbr.Get();
-    lbl_8032B0C8.l_dist.name = s_kmAbbr.Get();
-    lbl_8032B0C8.speed.name = s_kmhAbbr.Get();
-    lbl_8032B0C8.liquid.name = s_litersAbbr.Get();
-    lbl_8032B0C8.eng.name = s_ccAbbr.Get();
-    lbl_8032B0C8.mass.name = s_kgAbbr.Get();
-    lbl_8032B14C.s_dist.name = s_feetAbbr.Get();
-    lbl_8032B14C.l_dist.name = s_milesAbbr.Get();
-    lbl_8032B14C.speed.name = s_mphAbbr.Get();
-    lbl_8032B14C.liquid.name = s_gallonsAbbr.Get();
-    lbl_8032B14C.eng.name = s_ciAbbr.Get();
-    lbl_8032B14C.mass.name = s_lbsAbbr.Get();
+    gMetricUnits.s_dist.name = s_metersAbbr.Get();
+    gMetricUnits.l_dist.name = s_kmAbbr.Get();
+    gMetricUnits.speed.name = s_kmhAbbr.Get();
+    gMetricUnits.liquid.name = s_litersAbbr.Get();
+    gMetricUnits.eng.name = s_ccAbbr.Get();
+    gMetricUnits.mass.name = s_kgAbbr.Get();
+    gImperialUnits.s_dist.name = s_feetAbbr.Get();
+    gImperialUnits.l_dist.name = s_milesAbbr.Get();
+    gImperialUnits.speed.name = s_mphAbbr.Get();
+    gImperialUnits.liquid.name = s_gallonsAbbr.Get();
+    gImperialUnits.eng.name = s_ciAbbr.Get();
+    gImperialUnits.mass.name = s_lbsAbbr.Get();
     if (valName) {
         ValueTable* t = LoadValueTable(valName);
         if (t) {

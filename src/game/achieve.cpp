@@ -73,7 +73,7 @@ struct AchStats {
 
 ModuleTag lbl_8055D608;
 ValueTable* gAchievementsTable;
-u8 lbl_8055D614;
+u8 gScoreLimiterOn;
 s32 gMaxExcitePoints;
 static AchStats s_profiles[NUM_PROFILES];
 static AchStats s_session;
@@ -372,7 +372,7 @@ BOOL AchIsRecording(void);
 
 void AchAddValue(int category, s32 value) {
     if (AchIsRecording()) {
-        if (category == 0 && lbl_8055D614) {
+        if (category == 0 && gScoreLimiterOn) {
             s32 total = AchGetValue(category, IdentGetCurrentSlot());
             s32 limited = MIN(gMaxExcitePoints - total, value);
             DebugPrint("Achievements: limiting value %d to %d due to scoring limiter", value, limited);
@@ -510,6 +510,6 @@ BOOL AchIsRecording(void) {
 }
 
 void AchSetScoreLimiter(u8 enable) {
-    lbl_8055D614 = enable;
+    gScoreLimiterOn = enable;
     gMaxExcitePoints = GetMaxExcitePoints();
 }

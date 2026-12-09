@@ -37,12 +37,12 @@ static inline int IsDriven(int car, s32 type) {
 
 ModuleTag lbl_8055EB70;
 CarMgr* gCarManager;
-s32 lbl_8055EB7C;
+s32 gCarManagerInitialized;
 
 extern "C" {
 
 void InitializeCarManager(void) {
-    lbl_8055EB7C = 1;
+    gCarManagerInitialized = 1;
     gCarManager = new ("CarMgr::info") CarMgr;
     memset(gCarManager, 0, sizeof(CarMgr));
     for (int i = 0; i < 8; i++) {
@@ -53,7 +53,7 @@ void InitializeCarManager(void) {
 void FreeCarInfo(void) {
     delete gCarManager;
     gCarManager = 0;
-    lbl_8055EB7C = 0;
+    gCarManagerInitialized = 0;
 }
 
 void InitializeCarInfo(int idx, CarDrawState* draw, const CarSetup* setup) {

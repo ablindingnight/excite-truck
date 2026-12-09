@@ -25,16 +25,16 @@ int gSpuZeroAram;
 int gSpuOutputMode;
 struct SpuSample* gSpuSamples;
 struct SpuVoice* gSpuVoices;  // holds the voice table pointer
-int lbl_8055FF98;
+int gSpuActiveVoiceCount;
 struct SpuSample** gSpuCache;
 int gSpuCacheCount;
-volatile unsigned char lbl_8055FFA4;
-unsigned char lbl_8055FFA5;
-volatile unsigned char lbl_8055FFA6;
-volatile int lbl_8055FFA8;
+volatile unsigned char gSpuUpdatePending;
+unsigned char gSpuRunning;
+volatile unsigned char gSpuUpdating;
+volatile int gSpuPlayingRemotes;
 int gSpuRemotesUsedIndex;
 void* gSpuAramBuffer;
-volatile unsigned char lbl_8055FFB4;
+volatile unsigned char gSpuRefilling;
 char lbl_8055FFB5;
 
 extern "C" {
@@ -171,7 +171,7 @@ extern void WPADControlSpeaker(int, int, void (*)());
 extern void DebugPrint(const char *fmt, ...);  // Spu report
 extern void SpuRemotePlayCallback(int, int);
 void MarkRemoteSpeakerReady(int chan, int result);
-extern unsigned char lbl_804FC800[];
+extern unsigned char gSpuRemotes[];
 // Per-remote speaker state (4 remotes).
 typedef struct SpuRemote {
     unsigned char ready;
@@ -180,7 +180,7 @@ typedef struct SpuRemote {
     int restart;               // 0x24 restart the encoder with the next block
     int unk28;
 } SpuRemote;
-#define SPU_REMOTES ((SpuRemote *)lbl_804FC800)
+#define SPU_REMOTES ((SpuRemote *)gSpuRemotes)
 extern char gSpuPackageNames[][0x20];  // names of the loaded sound packages
 extern int gSpuPackageCount;
 extern int gSpuCacheCount;
@@ -192,7 +192,7 @@ extern void LoadSpuPackageSample(char *name);
 extern int LoadSpuSampleToCache(char *name);
 extern int sprintf(char *, const char *, ...);
 extern void GamePanic(const char *fmt, ...);  // Spu warning
-extern int lbl_8055FF98;
+extern int gSpuActiveVoiceCount;
 extern void fn_80128670(int);
 extern void ReleaseResource(void *res);
 void ReleaseSpuSample(void *arg0);
@@ -215,7 +215,7 @@ void CopyToAram(void *dst, void *src, int size, int dir) {
     DCFlushRange(d, size);
 }
 
-extern unsigned char lbl_8055FFA5;
+extern unsigned char gSpuRunning;
 extern int OSEnableInterrupts(void);
 extern int OSRestoreInterrupts(int);
 extern void *memset(void *, int, unsigned int);
@@ -278,9 +278,9 @@ typedef struct SpuAdpcmLoop {
     unsigned short yn2;
 } SpuAdpcmLoop;
 
-extern volatile unsigned char lbl_8055FFA4;
-extern volatile unsigned char lbl_8055FFA6;
-extern volatile unsigned char lbl_8055FFB4;
+extern volatile unsigned char gSpuUpdatePending;
+extern volatile unsigned char gSpuUpdating;
+extern volatile unsigned char gSpuRefilling;
 extern int IsDiscErrorActive(void);
 extern void AXSetVoiceAdpcmLoop(void *vpb, SpuAdpcmLoop *loop);
 
@@ -310,10 +310,10 @@ void RefillStreamingVoiceBuffers(void) {
     SpuSample *s;
     SpuAdpcmLoop loop;
 
-    if (lbl_8055FFA5 && !lbl_8055FFA6) {
+    if (gSpuRunning && !gSpuUpdating) {
         level = OSEnableInterrupts();
         int muted = IsDiscErrorActive();
-        lbl_8055FFB4 = 1;
+        gSpuRefilling = 1;
         for (i = 0; i < 0x20; i++) {
             v = &SPU_VOICES[i];
             s = v->sample;
@@ -351,8 +351,8 @@ void RefillStreamingVoiceBuffers(void) {
                 v->lastPos = pos;
             }
         }
-        lbl_8055FFA4 = 1;
-        lbl_8055FFB4 = 0;
+        gSpuUpdatePending = 1;
+        gSpuRefilling = 0;
         OSRestoreInterrupts(level);
     }
 }
@@ -386,7 +386,7 @@ void SpuRemotePlayCallback(int arg0, int arg1) {
 void SpuHandleWpadConnect(int arg0, int arg1) {
     DebugPrint("spu: WPAD connect callback(%d) : %s", arg0,
                  arg1 < 0 ? "disconnect" : "connect");
-    lbl_804FC800[arg0 * 0x2C] = 0;
+    gSpuRemotes[arg0 * 0x2C] = 0;
     if (arg1 >= 0) WPADControlSpeaker(arg0, 1, (void (*)())SpuRemotePlayCallback);
 }
 
@@ -397,13 +397,13 @@ extern int AXRmtGetSamples(int, short *, int);
 extern void WENCGetEncodeData(void *, int, short *, int, void *);
 extern int WPADSendStreamData(int chan, void *data, int len);
 extern void AXRmtAdvancePtr(int);
-extern unsigned char lbl_804FC6C0[];
-extern volatile int lbl_8055FFA8;
+extern unsigned char gSpuRemoteSamples[];
+extern volatile int gSpuPlayingRemotes;
 // Wii Remote speaker alarm: for each remote that can take data, pulls 40 samples from AX and, if the remote is ready
 // and any of its voices played recently, encodes them (restarting the encoder after a gap) and sends the packet.
 void SendRemoteSpeakerAudio(void) {
     SpuRemote *r = SPU_REMOTES;
-    short *samples = (short *)lbl_804FC6C0;
+    short *samples = (short *)gSpuRemoteSamples;
     int i;
     int any = 0;
     for (i = 0; i < 4; i++) {
@@ -411,7 +411,7 @@ void SendRemoteSpeakerAudio(void) {
         int level = OSDisableInterrupts();
         if (WPADCanSendStreamData(i) && GetRemoteSensitivity(i) > 0x55 && AXRmtGetSamples(i, samples, 0x28) == 0x28) {
             any = 1;
-            if (r->ready && (lbl_8055FFA8 & (1 << i))) {
+            if (r->ready && (gSpuPlayingRemotes & (1 << i))) {
                 int flag = r->restart == 0;
                 if (r->restart) {
                     r->restart = 0;
@@ -516,11 +516,11 @@ void SpuBegin(void) {
         *vol++ = 1.0f;
     }
     RegisterResetCallback(QuitSpu, "Spu");
-    lbl_8055FFA5 = 1;
+    gSpuRunning = 1;
     SpuResetRemoteVolumes();
 }
 
-extern unsigned char lbl_8055FFA5;
+extern unsigned char gSpuRunning;
 extern void OSCancelAlarm(void *);
 extern void AXFreeVoice(void *);
 extern void AXQuit(void);
@@ -532,7 +532,7 @@ extern void MemFreeType1(void *);
 void SpuShutdown(void) {
     int i;
     OSCancelAlarm(gSpuAlarm);
-    lbl_8055FFA5 = 0;
+    gSpuRunning = 0;
     fn_802E6B34();
     for (i = 0; i < 0x20; i++) {
         if (SPU_VOICES[i].active != 0) {
@@ -805,7 +805,7 @@ SpuVoice *SpuAllocVoice(SpuSample *s) {
             v->startAck = 0;
             v->lastPos = 0;
             OSEnableInterrupts();
-            lbl_8055FF98++;
+            gSpuActiveVoiceCount++;
             return v;
         }
     }
@@ -819,7 +819,7 @@ void FreeSpuVoice(void *arg0) {
     }
     v->sample->users -= 1;
     v->active = 0;
-    lbl_8055FF98 -= 1;
+    gSpuActiveVoiceCount -= 1;
 }
 
 void PlaySpuVoice(void *arg0) {
@@ -907,9 +907,9 @@ void UpdateSpuVoices(void) {
     unsigned int loop;
     unsigned int end;
 
-    if (lbl_8055FFA4) {
-        lbl_8055FFA4 = 0;
-        lbl_8055FFA6 = 1;
+    if (gSpuUpdatePending) {
+        gSpuUpdatePending = 0;
+        gSpuUpdating = 1;
         used = 0;
         if (gSpuOutputMode != gSpuAppliedOutputMode) {
             gSpuAppliedOutputMode = gSpuOutputMode;
@@ -1122,8 +1122,8 @@ void UpdateSpuVoices(void) {
         for (i = 0; i < 10; i++) {
             used |= gSpuRemotesUsed[i];
         }
-        lbl_8055FFA8 = used;
-        lbl_8055FFA6 = 0;
+        gSpuPlayingRemotes = used;
+        gSpuUpdating = 0;
     }
 }
 
@@ -1173,5 +1173,5 @@ char gSpuPackageNames[8][0x20];
 unsigned int gSpuRemotesUsed[10];
 float gRemoteSpeakerVolumes[4];
 char gSpuAlarm[0x30];
-unsigned char lbl_804FC6C0[0x140];
-unsigned char lbl_804FC800[0xB0];
+unsigned char gSpuRemoteSamples[0x140];
+unsigned char gSpuRemotes[0xB0];

@@ -368,9 +368,9 @@ int GetLateralVelocityBin(int n, const Vec3* vel, const Vec3* right) {
 
 const f32 kWidth = 18;  // the lane width the bins cover; a whole number, so MWCC computes the next two at startup
 extern const f32 kBin;
-const f32 lbl_8055E2A4 = kWidth * kBin;  // bin width
+const f32 gObstBinWidth = kWidth * kBin;
 const f32 kGap = 3.2889998f;  // the gap a car fits through
-s32 lbl_8055E2A8 = (s32)(64.0f * (kGap / kWidth)) + 1;  // bins a car needs
+s32 gObstBinsPerCar = (s32)(64.0f * (kGap / kWidth)) + 1;  // bins a car needs
 extern const f32 kBin = 0.015625f;
 
 
@@ -391,7 +391,7 @@ int FillNarrowObstacleGaps(ObstBin* bins, f32 range) {
         if (d < range) {
             if (last > 0) {
                 f32 half = range / 2.0f;
-                if (AbsF(bins[last].dist - d) < half && lbl_8055E2A4 * (f32)(i - last) < kGap) {
+                if (AbsF(bins[last].dist - d) < half && gObstBinWidth * (f32)(i - last) < kGap) {
                     ObstBin* a = &bins[last];
                     ObstBin* b = &bins[i];
                     for (; last <= i; last++) {
@@ -406,7 +406,7 @@ int FillNarrowObstacleGaps(ObstBin* bins, f32 range) {
 }
 
 f32 fn_8015F92C(ObstBin* bins, f32 x) {
-    const int n = lbl_8055E2A8 / 2 + 1;
+    const int n = gObstBinsPerCar / 2 + 1;
     f32 m = x;
     for (int i = 0; i < n; i++) {
         m = MIN(m, bins[32 + i].dist);
@@ -538,11 +538,11 @@ struct Bins {
                 case 0: {
                     f32 t = (s - o->rad - -kWidth / 2.0f) / (kWidth / 2.0f - -kWidth / 2.0f);
                     CLAMP01(t);
-                    FinishCircleBins(t, lbl_8055E2A4 + (s + o->rad), lo, hi);
+                    FinishCircleBins(t, gObstBinWidth + (s + o->rad), lo, hi);
                     break;
                 }
                 case 2: {
-                    f32 t = (s + lbl_8055E2A4 - -kWidth / 2.0f) / (kWidth / 2.0f - -kWidth / 2.0f);
+                    f32 t = (s + gObstBinWidth - -kWidth / 2.0f) / (kWidth / 2.0f - -kWidth / 2.0f);
                     lo = 0;
                     CLAMP01(t);
                     hi = BinLerpA(0.0f, 64.0f, t);
@@ -648,28 +648,28 @@ static inline void FindGap(RaceCarRec* rc, void* steer, u8 side, int flatten, in
                 int r = fn_8015FA44(bins.bins, c, range);
                 int l = FindOpenBinLeft(bins.bins, c, range);
                 if (r >= 0 && (l < 0 || Abs(r - c) < Abs(l - c))) {
-                    target.Set(1.875f + (lbl_8055E2A4 * (f32)r - kWidth / 2.0f), bins.bins[r - 1].dist);
+                    target.Set(1.875f + (gObstBinWidth * (f32)r - kWidth / 2.0f), bins.bins[r - 1].dist);
                     dir.Set(1.875f, 0.0f);
                     found = 1;
                 } else if (l >= 0 && (r < 0 || Abs(r - c) > Abs(l - c))) {
-                    target.Set(lbl_8055E2A4 * (f32)l - kWidth / 2.0f - 1.875f, bins.bins[l + 1].dist);
+                    target.Set(gObstBinWidth * (f32)l - kWidth / 2.0f - 1.875f, bins.bins[l + 1].dist);
                     dir.Set(-1.875f, 0.0f);
                     found = 1;
                 }
             } else {
                 int left = 32 - Abs(mid);
-                int n = MinI(left, lbl_8055E2A8 / 2 + Abs(mid) + 1);
+                int n = MinI(left, gObstBinsPerCar / 2 + Abs(mid) + 1);
                 int k;
                 for (k = 1; k < n; k++) {
                     if (bins.bins[c + k].dist < range) {
-                        target.Set(lbl_8055E2A4 * (f32)(c + k - 1) - kWidth / 2.0f - 1.875f,
+                        target.Set(gObstBinWidth * (f32)(c + k - 1) - kWidth / 2.0f - 1.875f,
                                    bins.bins[c + k].dist);
                         dir.Set(-1.875f, 0.0f);
                         found = 1;
                         break;
                     }
                     if (bins.bins[c - k].dist < range) {
-                        target.Set(1.875f + (lbl_8055E2A4 * (f32)(c - k + 1) - kWidth / 2.0f),
+                        target.Set(1.875f + (gObstBinWidth * (f32)(c - k + 1) - kWidth / 2.0f),
                                    bins.bins[c - k].dist);
                         dir.Set(1.875f, 0.0f);
                         found = 1;

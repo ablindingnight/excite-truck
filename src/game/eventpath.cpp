@@ -89,9 +89,9 @@ struct PathEventList {
 
 ModuleTag lbl_8055F648;
 SlotPaths gSlotPaths[4];
-u8 lbl_8055F650;
+u8 gSlotPathsLoaded;
 Oracle* gEventPathOracle;
-s32 lbl_8055F658;
+s32 gEventPathOracleRefs;
 
 static inline bool StrEq(const char* a, const char* b);
 
@@ -293,12 +293,12 @@ void LoadAllSlotPaths(void) {
             LoadChallengeEventPath(&sp->chal[i], s, i);
         }
     }
-    lbl_8055F650 = 1;
+    gSlotPathsLoaded = 1;
     LeaveEves(mode);
 }
 
 void UnloadAllSlotPaths(void) {
-    if (OptDirectToTrack() && !lbl_8055F650) {
+    if (OptDirectToTrack() && !gSlotPathsLoaded) {
         return;
     }
     for (u32 s = 0; s < 4; s++) {
@@ -310,7 +310,7 @@ void UnloadAllSlotPaths(void) {
             UnloadPath(&sp->chal[i]);
         }
     }
-    lbl_8055F650 = 0;
+    gSlotPathsLoaded = 0;
 }
 
 Path* GetCareerPath(int i) { return &gSlotPaths[IdentGetCurrentSlot()].career[i]; }
@@ -532,14 +532,14 @@ extern "C" {
 void AcquireEventPathOracle(s32 difficulty) {
     if (!gEventPathOracle) {
         gEventPathOracle = new ("EventPathOracle") Oracle(difficulty);
-        lbl_8055F658 = 1;
+        gEventPathOracleRefs = 1;
     } else {
-        lbl_8055F658++;
+        gEventPathOracleRefs++;
     }
 }
 
 void ReleaseEventPathOracle(void) {
-    if (--lbl_8055F658 == 0) {
+    if (--gEventPathOracleRefs == 0) {
         delete gEventPathOracle;
         gEventPathOracle = 0;
     }

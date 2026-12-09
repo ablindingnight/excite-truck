@@ -166,14 +166,14 @@ void DrawBillboardQuad(u32 color, u32 flags, f32 size, f32 x, f32 y, f32 z);
 void GamePanic(const char* fmt, ...);  // fatal
 }
 
-extern u32 lbl_8055D430;
+extern u32 gGameFlags;
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
 #define NearZero(x) ((f32)__fabs(x) <= __float_epsilon[0])
 
 inline bool DbgFlag(u32 m) {
     int r = 0;
-    if ((lbl_8055D430 & 1) && (lbl_8055D430 & m)) {
+    if ((gGameFlags & 1) && (gGameFlags & m)) {
         r = 1;
     }
     return r;

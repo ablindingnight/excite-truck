@@ -179,7 +179,7 @@ PromptTimes gReplayPromptTimes;
 
 u8 lbl_8055D36C;
 u8 gReplayScreenActive;  // replay running
-s32 lbl_8055D370;
+s32 gReplayAdvancedActions;
 ILayout* gReplayLayout;
 bool gReplayRequests[2];  // restart / replay requested
 u8 gReplayResultsUp;     // results menu up
@@ -207,7 +207,7 @@ void BuildReplayActions(void) {
             gReplayActionList.list.Add(multi[i]);
         }
     }
-    if (!lbl_8055D370) {
+    if (!gReplayAdvancedActions) {
         for (s32 i = 0; i < sizeof(basic) / sizeof(basic[0]); i++) {
             gReplayActionList.list.Add(basic[i]);
         }
@@ -348,7 +348,7 @@ void DrawReplayPrompts(int camera) {
 }
 
 // The localized prompt guards precede these counters in the small-data section.
-f32 lbl_8055D388;
+f32 gReplayCameraModeTime;
 s32 gReplayMovieCount;
 
 enum { CAM_LEFT = 12, CAM_RIGHT = 13 };
@@ -373,15 +373,15 @@ int GetReplayCameraInput(void) {
         if (pad.dir - 1 <= 7 && ((1 << (pad.dir - 1)) & 0x8B)) {
             any = 1;
         }
-        if (!any && lbl_8055D388 > 1.0f && camMode != 4) {
+        if (!any && gReplayCameraModeTime > 1.0f && camMode != 4) {
             camMode = 4;
         }
-        if (camMode != prev && (lbl_8055D388 > 1.0f || prev == 4)) {
-            lbl_8055D388 = 0.0f;
+        if (camMode != prev && (gReplayCameraModeTime > 1.0f || prev == 4)) {
+            gReplayCameraModeTime = 0.0f;
         } else {
             camMode = prev;
         }
-        lbl_8055D388 += 0.016683351f;
+        gReplayCameraModeTime += 0.016683351f;
     }
     return camMode;
 }
@@ -667,7 +667,7 @@ void RunReplay(void) {
     gReplayPromptTimes.shown = -600;
     gReplayPromptTimes.touched = gReplayClock.time;
     gReplayPromptTimes.visible = 1;
-    lbl_8055D370 = 0;
+    gReplayAdvancedActions = 0;
     SetPhysicsSpeedMode(1);
     StartReplayAndPauseAwards();
     RestartPhysics();
@@ -772,7 +772,7 @@ void RunReplay(void) {
                 }
                 if (cmd == 0x12) {
                     cmd = 0x10;
-                    if (!lbl_8055D370) {
+                    if (!gReplayAdvancedActions) {
                         cmd = 0x11;
                     }
                 }
@@ -847,10 +847,10 @@ void RunReplay(void) {
                     gReplayAdvancedOverlay = !gReplayAdvancedOverlay;
                     break;
                 case 0x10:
-                    lbl_8055D370 = 0;
+                    gReplayAdvancedActions = 0;
                     break;
                 case 0x11:
-                    lbl_8055D370 = 1;
+                    gReplayAdvancedActions = 1;
                     break;
                 case 0x16:
                 case 0x17:

@@ -22,7 +22,7 @@ f32 GetHeightfieldHeight(int a, f32 x, f32 z);         // terrain height
 void* operator new[](size_t size, const char* tag);
 
 ModuleTag lbl_8055FAC0;
-u32 lbl_8055FAC8;
+u32 gEmptyFanItems;
 
 u8 gFanInfoLoaded;            // loaded from faninfo.fnf
 FanCell* gFanInfoGrids[0x41];  // grids by cell size
@@ -138,7 +138,7 @@ void fn_802BE7F4(void) {}
 
 void InitFanGround(void) {
     InitFanInfo();
-    gDefaultFanCell.items = (Item**)&lbl_8055FAC8;
+    gDefaultFanCell.items = (Item**)&gEmptyFanItems;
     gDefaultFanCell.head = 0;
     gDefaultFanCell.ground.bits = 0x200;
     // Materials present: bit 2; dominant material: 2.

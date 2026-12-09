@@ -165,7 +165,7 @@ s32 lbl_8055F748;
 u8 lbl_8055F74C;  // warned about adds outside the update
 
 SysList gPartSysList;    // every system, in draw order
-SysList lbl_804B35B4;    // systems made from explicit params
+SysList gParamPartSysList;    // systems made from explicit params
 TypeTable gPartTypes;  // systems shared by table name
 // A buffer whose user was stripped (type unproven); the linker keeps it because this unit addresses its .bss from
 // the section start.
@@ -190,7 +190,7 @@ void LoadParticleParams(PartParams* p, ValueNode* vn);
 
 void ResetParticleGlobals(void) {
     ClearPartSysList(&gPartSysList);
-    ClearPartSysList(&lbl_804B35B4);
+    ClearPartSysList(&gParamPartSysList);
     ResetTypeTableCount(&gPartTypes);
     gFirstPartSys = 0;
     gPartSysNeedsSort = 1;
@@ -233,7 +233,7 @@ void UpdateAllItems(void) {
 void InitParticleManager(void) {
     fn_8028F5A4();
     fn_8028EE28(&gPartTypes);
-    ClearSysList(&lbl_804B35B4);
+    ClearSysList(&gParamPartSysList);
     ClearSysList(&gPartSysList);
 }
 
@@ -281,14 +281,14 @@ static const char* gParticleTypeNames[3] = {"Simple", "Animated", "Rotating"};
 
 PartSys* CreateParticleSystem(const PartParams* p, const void* owner, const char* tex) {
     PartSys* s = new ("partman") PartSys(p, tex);
-    AddToPartSysList(&lbl_804B35B4, s);
+    AddToPartSysList(&gParamPartSysList, s);
     AddToPartSysList(&gPartSysList, s);
     fn_8028F5A0(owner, s);
     return s;
 }
 
 void DestroyParticleSystem(PartSys* s) {
-    if (RemoveParticleSystem(&lbl_804B35B4, s)) {
+    if (RemoveParticleSystem(&gParamPartSysList, s)) {
         RemoveParticleSystem(&gPartSysList, s);
         delete s;
     }

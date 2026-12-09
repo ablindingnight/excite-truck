@@ -33,7 +33,7 @@ struct ArtMap {
 };
 
 // The shared end entry of a name -> value table (id 0); the game modes copy it as their tables' last row.
-extern const ArtMap lbl_802FAA40 = {0, 0, 0};
+extern const ArtMap gBindingEnd = {0, 0, 0};
 
 struct ArtJustify {
     const char* name;  // offset 0x0
@@ -179,7 +179,7 @@ u32 lbl_8055F938 = ARGB(0x7F, 0, 0, 0);
 s32 gArtAnimCount;  // cached animation count
 s32 gArtTimingSelection;  // debug selection
 u32 gArtTimingStart;  // debug start time
-u32 lbl_8055F948;  // debug pause offset
+u32 gArtTimingElapsed;
 bool gArtTimingRunning;  // debug clock running
 ArtAnim* gArtAnims[64];
 
@@ -264,7 +264,7 @@ f32 fn_802AC454(ArtNode* n, ArtNode* named, const f32* base) { return GetArtNode
 void ResetArtTiming(void) {
     gArtAnimCount = 0;
     gArtTimingStart = GetMilliseconds();
-    lbl_8055F948 = 0;
+    gArtTimingElapsed = 0;
     gArtTimingSelection = 0;
     gArtTimingRunning = 1;
 }
@@ -720,7 +720,7 @@ void DrawArtAnim(const ArtAnim* a, f32 t, ArtXform* parent) {
 void DrawArtAnimViewer(void) {
     u32 now = GetMilliseconds();
     if (gArtTimingRunning) {
-        gArtTimingStart = now - lbl_8055F948;
+        gArtTimingStart = now - gArtTimingElapsed;
     }
     f32 t = 0.001f * (s32)(now - gArtTimingStart);
     BeginUIText();
@@ -752,12 +752,12 @@ int HandleArtTimingKey(int key) {
     }
     case '"':
         gArtTimingStart = GetMilliseconds();
-        lbl_8055F948 = 0;
+        gArtTimingElapsed = 0;
         return 1;
     case '\'':
         gArtTimingRunning = !gArtTimingRunning;
         if (gArtTimingRunning) {
-            lbl_8055F948 = GetMilliseconds() - gArtTimingStart;
+            gArtTimingElapsed = GetMilliseconds() - gArtTimingStart;
         }
         return 1;
     }

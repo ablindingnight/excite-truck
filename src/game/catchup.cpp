@@ -30,7 +30,7 @@ struct Motion {
 
 
 ModuleTag lbl_8055E0F8;
-s32 lbl_8055E100;  // solver case
+s32 gCatchupCase;  // solver case
 
 extern "C" {
 
@@ -85,9 +85,9 @@ f32 ComputeCatchupAcceleration(const Motion* m) {
                 f32 a2 = m->a2;
                 f32 n = m->v2 + t * a2 - m->v1;
                 r = n / MaxF(t, 0.01f);
-                lbl_8055E100 = CU_HIT;
+                gCatchupCase = CU_HIT;
             } else {
-                lbl_8055E100 = CU_MISS;
+                gCatchupCase = CU_MISS;
                 r = miss;
             }
         } else {
@@ -97,10 +97,10 @@ f32 ComputeCatchupAcceleration(const Motion* m) {
             if (HasOppositeSigns(m->Dv(), m->Dp())) {
                 r = -r;
             }
-            lbl_8055E100 = HasOppositeSigns(m->Dv(), m->Dp()) ? CU_BRAKE : CU_DECEL;
+            gCatchupCase = HasOppositeSigns(m->Dv(), m->Dp()) ? CU_BRAKE : CU_DECEL;
         }
     } else {
-        lbl_8055E100 = CU_NONE;
+        gCatchupCase = CU_NONE;
         r = 0.0f;
     }
     return r;
@@ -121,7 +121,7 @@ f32 GetCatchupTimeWithStop(const Motion* m) {
             l.a2 = 0.0f;
             l.v2 = 0.0f;
             f32 r = ComputeCatchupAcceleration(&l);
-            lbl_8055E100 += 6;
+            gCatchupCase += 6;
             return r;
         }
     }
@@ -129,7 +129,7 @@ f32 GetCatchupTimeWithStop(const Motion* m) {
 }
 
 f32 fn_80139030(Motion* m) {
-    lbl_8055E100 = -6;
+    gCatchupCase = -6;
     return GetCatchupTimeWithStop(m);
 }
 

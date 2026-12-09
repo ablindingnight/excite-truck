@@ -122,11 +122,11 @@ Window* lbl_8055EF7C;
 s32 gPointerX;  // pointer x
 s32 gPointerY;  // pointer y
 Window* gActiveWindow;  // the active window
-void (*lbl_8055EF8C)(void);
-void (*lbl_8055EF90)(void);
+void (*gWindowDrawCallback)(void);
+void (*gWindowUpdateCallback)(void);
 f32 gWidgetWindowFade;  // fade
 u8 lbl_8055EF98;
-u8 lbl_8055EF99;
+u8 gSkipWindowCloseSound;
 
 // Projection helper names unproven.
 static inline f32 TransformCoordinate(const VecP& in, f32 x, f32 y, f32 z) {
@@ -203,8 +203,8 @@ void RenderWidgetWindows(void) {
             DrawVisibleWidgets(gOpenWindows[i]);
         }
     }
-    if (lbl_8055EF8C) {
-        lbl_8055EF8C();
+    if (gWindowDrawCallback) {
+        gWindowDrawCallback();
     }
     SetRenderClearColor(0xFF0000FF);
     SetRenderViewport(0, 0, gScreenWidth, gScreenHeight);
@@ -273,8 +273,8 @@ void PollWindowInput(void) {
 void RunWidgetWindowFrame(void) {
     s32 depth = gWidgetWindowDepth;
     UpdateUIFrameTime();
-    if (lbl_8055EF90) {
-        lbl_8055EF90();
+    if (gWindowUpdateCallback) {
+        gWindowUpdateCallback();
     }
     PollWindowInput();
     if (gActiveWindow) {
@@ -315,8 +315,8 @@ void InitWidgetWindows(void) {
         gOpenWindows[i] = 0;
     }
     lbl_8055EF7C = 0;
-    lbl_8055EF8C = 0;
-    lbl_8055EF90 = 0;
+    gWindowDrawCallback = 0;
+    gWindowUpdateCallback = 0;
 }
 
 void fn_8021676C(void) {}
@@ -450,10 +450,10 @@ s32 RunWindow(Window* w) {
         tOut = 0.0f;
     }
     gWidgetWindowFade = tOut;
-    if (!lbl_8055EF99) {
+    if (!gSkipWindowCloseSound) {
         PlayUISound(4);
     } else {
-        lbl_8055EF99 = 0;
+        gSkipWindowCloseSound = 0;
     }
     zero = 0.0f;
     for (;;) {
@@ -494,7 +494,7 @@ s32 RunWindow(Window* w) {
     return gWidgetWindowResult;
 }
 
-void fn_80216CA8(void) { lbl_8055EF99 = 1; }
+void fn_80216CA8(void) { gSkipWindowCloseSound = 1; }
 
 f32 GetWidgetWindowFade(void) { return gWidgetWindowFade; }
 }

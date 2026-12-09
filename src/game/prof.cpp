@@ -62,7 +62,7 @@ ProfSlot gProfSlots[16];
 // Two separate arrays (with the slots that makes three objects, so the reset function shares one base register).
 ProfCallback gProfCallbacks[4];
 ProfWatch gProfWatches[16];
-FixedArray<s32, 16> lbl_8041DEE0;
+FixedArray<s32, 16> gProfTraceSlots;
 struct ProfTraceBuffer {
     ProfTrace entries[3];
 } __attribute__((aligned(8)));
@@ -85,7 +85,7 @@ void ProfUpdate(void);
 
 void ActivateProfTraces(void) {
     s32* p;
-    for (int i = 0; (p = lbl_8041DEE0.GetFromEnd(i)) != 0; i++) {
+    for (int i = 0; (p = gProfTraceSlots.GetFromEnd(i)) != 0; i++) {
         gProfSlots[*p].active = 1;
     }
 }

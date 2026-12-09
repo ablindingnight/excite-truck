@@ -100,24 +100,24 @@ public:
 
 ModuleTag lbl_8055E3B0;
 u32 lbl_8055E3B8 = ARGB(0xFF, 0xFF, 0, 0);
-u8 lbl_8055E3BC;  // active
+u8 gPhysicsActive;
 u8 gPhysicsPaused;
 s32 gPhysicsPauseRequest;
 s32 gPhysicsFrame;  // frame
 f32 gPhysicsTime;  // time
 s32 gPhysMessageSize;
-f32 lbl_8055E3D0;
+f32 gPhysicsWaitTime;
 u8 lbl_8055E3D4;
 s32 lbl_8055E3D8;
 s32 gPhysicsInitBuffer;
 s32 gPhysicsInitStream;
 u8 lbl_8055E3E4;
-s32 lbl_8055E3E8;
-u8 lbl_8055E3EC;
+s32 gPostRaceMode;
+u8 gPostRacePending;
 s32 gPhysicsVolumeHandle;
 volatile s32 gPhysicsState;  // state
 s32 gPhysicsSeed;
-f32 lbl_8055E3FC;
+f32 gLastDriverUpdateTime;
 s32 gPhysicsListenerCount;
 
 volatile s32 gPhysicsSpeedMode = 1;
@@ -160,7 +160,7 @@ s32 GetPhysicsSpeedMode(void);
 f32 GetSlowMotionScale(void);
 
 void BeginPhysicsInit(const RaceOpts* s, const char* name, const s32* seed) {
-    lbl_8055E3BC = 1;
+    gPhysicsActive = 1;
     gPhysicsSeed = *seed;
     (RaceOpts&)gPhysicsRaceOpts = *s;
     strcpy(lbl_804303F8, name);
@@ -168,8 +168,8 @@ void BeginPhysicsInit(const RaceOpts* s, const char* name, const s32* seed) {
     gPhysicsPaused = 1;
     gPhysicsPauseRequest = 0;
     lbl_8055E3D4 = 0;
-    lbl_8055E3EC = 0;
-    lbl_8055E3E8 = 0;
+    gPostRacePending = 0;
+    gPostRaceMode = 0;
     lbl_8055E3D8 = 1;
     gPhysicsSpeedMode = 1;
     gSlowMotionScale = 3.0f;
@@ -206,7 +206,7 @@ void ShutdownPhysics(void) {
     DeleteMemStream(gPhysicsInitStream);
     DeleteMemoryBuffer(gPhysicsInitBuffer);
     InvalidateWeatherSettings();
-    lbl_8055E3BC = 0;
+    gPhysicsActive = 0;
 }
 
 void fn_80176610(void) { UpdatePhysicsState(); }
@@ -292,10 +292,10 @@ void StartPostRacePhysics(int arg) {
             }
         }
     }
-    lbl_8055E3E8 = arg;
-    lbl_8055E3EC = 1;
+    gPostRaceMode = arg;
+    gPostRacePending = 1;
     tries = 0;
-    while (lbl_8055E3EC) {
+    while (gPostRacePending) {
         UpdatePhysicsState();
         if (++tries >= 10) {
             GamePanic("can't get physics to postrace phobs");
@@ -321,7 +321,7 @@ s32 GetPhysicsFlags(void) { return gPhysicsMode.flags; }
 
 s32 GetPhysicsMode(void) { return gPhysicsMode.mode; }
 
-s32 fn_801769C4(void) { return lbl_8055E3E8; }
+s32 fn_801769C4(void) { return gPostRaceMode; }
 
 EventDesc* GetPhysicsRaceOpts(void) { return &gPhysicsRaceOpts; }
 
@@ -378,7 +378,7 @@ StatePacket* PhysicsGetStatePacked(void) {
         now = GetMicroseconds();
     }
     f32 dt = 0.001f * (f32)(now - start);
-    lbl_8055E3D0 = dt + 0.95f * (lbl_8055E3D0 - dt);
+    gPhysicsWaitTime = dt + 0.95f * (gPhysicsWaitTime - dt);
     StatePacket* pkt = PackPhysicsState();
     pkt->fade = UpdateFadeAlpha();
     ApplyInterludeFade(&pkt->fade);
@@ -391,11 +391,11 @@ void fn_80176BA8(void) {
 
 void UpdatePhysicsDeltaTime(void) {
     f32 t = gPhysicsTime;
-    f32 dt = t - lbl_8055E3FC;
+    f32 dt = t - gLastDriverUpdateTime;
     dt = MIN(0.25f, dt);
     dt = MAX(0.01f, dt);
     PhysDriverUpdate(dt);
-    lbl_8055E3FC = t;
+    gLastDriverUpdateTime = t;
 }
 
 s32* CopySizedBuffer(s32* dst, const s32* src) {
@@ -454,9 +454,9 @@ void UpdatePhysicsState(void) {
         fn_801B235C();
         lbl_8055E3D4 = 0;
     }
-    if (lbl_8055E3EC) {
+    if (gPostRacePending) {
         fn_80179140();
-        lbl_8055E3EC = 0;
+        gPostRacePending = 0;
     }
 }
 

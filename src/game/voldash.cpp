@@ -18,9 +18,10 @@ void PrevEditMode(void);
 extern "C" {
 
 extern int gVolumeDashHandle, gVolumeDashSelection, gVolumeDashLayout;
-extern void *lbl_8055EE7C, *lbl_8055EE80;
+extern void *gVolumeDashKeyCallback, *gVolumeDashDrawCallback;
 extern char gVolumeDashOpen;
-extern float lbl_8055EE84, lbl_8055EE88, gVolumeDashMusicVolume, gVolumeDashEffectsVolume, lbl_8055EE98, lbl_8055EE9C;
+extern float lbl_8055EE84, lbl_8055EE88, gVolumeDashMusicVolume, gVolumeDashEffectsVolume,
+    gVolumeDashLeftTime, gVolumeDashRightTime;
 extern float __float_epsilon[];
 extern int GetMilliseconds(void);
 extern void PlayNextSound(void);
@@ -51,7 +52,8 @@ extern void SetOptionFloatValue(int, char *, float);
 extern void UpdateDashSoundVolume(void);
 extern void MoveVolumeDashSelection(int);
 extern int gVolumeDashSelection;
-extern float gVolumeDashMusicVolume, gVolumeDashEffectsVolume, lbl_8055EE98, lbl_8055EE9C;
+extern float gVolumeDashMusicVolume, gVolumeDashEffectsVolume,
+    gVolumeDashLeftTime, gVolumeDashRightTime;
 
 // Raises the selected sound-menu value one step (the counterpart of DecreaseVolumeDashValue).
 void IncreaseVolumeDashValue(int arg0) {
@@ -99,15 +101,15 @@ void MoveVolumeDashSelection(int arg0) {
     if (value == 2 && fn_8020CF68() == 0)
         gVolumeDashSelection = (gVolumeDashSelection + arg0 + 3) % 3;
     UpdateUIPulse(1);
-    lbl_8055EE9C = 0.0f;
-    lbl_8055EE98 = 0.0f;
+    gVolumeDashRightTime = 0.0f;
+    gVolumeDashLeftTime = 0.0f;
 }
 
 void InitVolumeDash(void) {
     gVolumeDashHandle = (int)AllocateVolumeHandle("volume-dash");
     SetVolumeClamped(gVolumeDashHandle, 1.0f);
-    lbl_8055EE7C = 0;
-    lbl_8055EE80 = 0;
+    gVolumeDashKeyCallback = 0;
+    gVolumeDashDrawCallback = 0;
     gVolumeDashLayout = (int)LoadOverlayLayout("vollyt.val");
 }
 
@@ -118,8 +120,8 @@ void FreeVolumeDash(void) {
         gVolumeDashLayout = 0;
     }
     FreeVolumeHandle(&gVolumeDashHandle);
-    lbl_8055EE7C = 0;
-    lbl_8055EE80 = 0;
+    gVolumeDashKeyCallback = 0;
+    gVolumeDashDrawCallback = 0;
 }
 void OpenVolumeDash(void) {
     gVolumeDashOpen = 1;
@@ -130,8 +132,8 @@ void OpenVolumeDash(void) {
     SetPrimaryOnlyFlag();
     SetVolumeClamped(gVolumeDashHandle, 0.0f);
     gVolumeDashSelection = 0;
-    lbl_8055EE9C = 0.0f;
-    lbl_8055EE98 = 0.0f;
+    gVolumeDashRightTime = 0.0f;
+    gVolumeDashLeftTime = 0.0f;
     UpdateUIPulse(1);
 }
 
@@ -209,8 +211,8 @@ static inline float Ramp(float now, float start, float delay, float len) {
 void DrawVolumeDash(void) {
     float camera[12];
 
-    if (lbl_8055EE80 != 0) {
-        ((void (*)(void))lbl_8055EE80)();
+    if (gVolumeDashDrawCallback != 0) {
+        ((void (*)(void))gVolumeDashDrawCallback)();
     }
     ResetTransformMatrix(camera);
     SetRenderCamera(camera);
@@ -296,11 +298,11 @@ void DrawVolumeDash(void) {
                 unsigned long leftColor = 0xFFFFFFFF;
                 unsigned long rightColor = 0xFFFFFFFF;
                 if (!canDec) {
-                    t = Ramp(now, lbl_8055EE98, 0.0f, 0.2f);
+                    t = Ramp(now, gVolumeDashLeftTime, 0.0f, 0.2f);
                     leftColor = ((unsigned long)(int)Lerp(255.0f, 0.0f, t) << 24) | 0x00FFFFFF;
                 }
                 if (!canInc) {
-                    t = Ramp(now, lbl_8055EE9C, 0.0f, 0.2f);
+                    t = Ramp(now, gVolumeDashRightTime, 0.0f, 0.2f);
                     rightColor = ((unsigned long)(int)Lerp(255.0f, 0.0f, t) << 24) | 0x00FFFFFF;
                 }
                 SafeSprintf(arrowName, sizeof(arrowName), "%s_left_arrow", textName);
@@ -308,7 +310,7 @@ void DrawVolumeDash(void) {
                 if (arrow != 0) {
                     LayoutPane a;
                     a = *arrow;
-                    t = Ramp(now, lbl_8055EE98, 0.4f, -0.4f);
+                    t = Ramp(now, gVolumeDashLeftTime, 0.4f, -0.4f);
                     a.color = leftColor;
                     a.pos.v[0] = a.pos.v[0] - Lerp(0.0f, 10.0f, t);
                     DrawLayoutArtPart(gVolumeDashLayout, &a, "left_arrow_art", 1);
@@ -318,7 +320,7 @@ void DrawVolumeDash(void) {
                 if (arrow != 0) {
                     LayoutPane a;
                     a = *arrow;
-                    t = Ramp(now, lbl_8055EE9C, 0.4f, -0.4f);
+                    t = Ramp(now, gVolumeDashRightTime, 0.4f, -0.4f);
                     a.color = rightColor;
                     a.pos.v[0] += Lerp(0.0f, 10.0f, t);
                     DrawLayoutArtPart(gVolumeDashLayout, &a, "right_arrow_art", 1);
@@ -360,20 +362,20 @@ int HandleVolumeDashKey(int arg0) {
         switch (gVolumeDashSelection) {
         case 0:
             if (!((float)__fabs(gVolumeDashMusicVolume) <= __float_epsilon[0])) {
-                lbl_8055EE98 = 0.001f * (float)GetMilliseconds();
+                gVolumeDashLeftTime = 0.001f * (float)GetMilliseconds();
             } else {
                 var_r31 = 0;
             }
             break;
         case 1:
             if (!((float)__fabs(gVolumeDashEffectsVolume) <= __float_epsilon[0])) {
-                lbl_8055EE98 = 0.001f * (float)GetMilliseconds();
+                gVolumeDashLeftTime = 0.001f * (float)GetMilliseconds();
             } else {
                 var_r31 = 0;
             }
             break;
         case 4:
-            lbl_8055EE98 = 0.001f * (float)GetMilliseconds();
+            gVolumeDashLeftTime = 0.001f * (float)GetMilliseconds();
             break;
         default:
             var_r31 = 0;
@@ -385,20 +387,20 @@ int HandleVolumeDashKey(int arg0) {
         switch (gVolumeDashSelection) {
         case 0:
             if (gVolumeDashMusicVolume < 1.0f) {
-                lbl_8055EE9C = 0.001f * (float)GetMilliseconds();
+                gVolumeDashRightTime = 0.001f * (float)GetMilliseconds();
             } else {
                 var_r31 = 0;
             }
             break;
         case 1:
             if (gVolumeDashEffectsVolume < 1.0f) {
-                lbl_8055EE9C = 0.001f * (float)GetMilliseconds();
+                gVolumeDashRightTime = 0.001f * (float)GetMilliseconds();
             } else {
                 var_r31 = 0;
             }
             break;
         case 4:
-            lbl_8055EE9C = 0.001f * (float)GetMilliseconds();
+            gVolumeDashRightTime = 0.001f * (float)GetMilliseconds();
             break;
         default:
             var_r31 = 0;
@@ -408,15 +410,15 @@ int HandleVolumeDashKey(int arg0) {
         break;
     case 0x58:
     case 0xD:
-        if (lbl_8055EE7C != 0 && gVolumeDashSelection == 2) {
-            ((void (*)(int, int))lbl_8055EE7C)(gVolumeDashSelection, arg0);
+        if (gVolumeDashKeyCallback != 0 && gVolumeDashSelection == 2) {
+            ((void (*)(int, int))gVolumeDashKeyCallback)(gVolumeDashSelection, arg0);
             SaveVolumeDashVolumes();
             break;
         }
         return 0;
     case 0x53:
-        if (lbl_8055EE7C != 0) {
-            ((void (*)(int, int))lbl_8055EE7C)(gVolumeDashSelection, arg0);
+        if (gVolumeDashKeyCallback != 0) {
+            ((void (*)(int, int))gVolumeDashKeyCallback)(gVolumeDashSelection, arg0);
             SaveVolumeDashVolumes();
         }
         break;
@@ -432,11 +434,11 @@ int HandleVolumeDashKey(int arg0) {
     }
     return 1;
 }
-extern void *lbl_8055EE7C;
-extern void *lbl_8055EE80;
+extern void *gVolumeDashKeyCallback;
+extern void *gVolumeDashDrawCallback;
 void SetVolumeDashCallbacks(void *arg0, void *arg1) {
-    lbl_8055EE7C = arg0;
-    lbl_8055EE80 = arg1;
+    gVolumeDashKeyCallback = arg0;
+    gVolumeDashDrawCallback = arg1;
 }
 
 extern char gVolumeDashOpen;
@@ -452,13 +454,13 @@ MenuItem lbl_80489C70;
 u32 lbl_8055EE70 = ARGB(0x7F, 0, 0, 0);
 int gVolumeDashHandle;
 int gVolumeDashSelection;
-void *lbl_8055EE7C;
-void *lbl_8055EE80;
+void *gVolumeDashKeyCallback;
+void *gVolumeDashDrawCallback;
 float lbl_8055EE84;
 float lbl_8055EE88;
 float gVolumeDashMusicVolume;
 float gVolumeDashEffectsVolume;
 char gVolumeDashOpen;
-float lbl_8055EE98;
-float lbl_8055EE9C;
+float gVolumeDashLeftTime;
+float gVolumeDashRightTime;
 int gVolumeDashLayout;

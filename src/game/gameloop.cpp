@@ -303,14 +303,14 @@ Vec3 lbl_8034F604;
 
 GameModeEntry* gCurrentGameMode;  // current mode
 u8 gRaceRunning;         // race running
-u8 lbl_8055D3D5;
+u8 gRaceAborted;
 s32 gLastInputTime;        // last input time
 s32 gGameModeIndex;        // last mode
 s32 gRacingCameraCount;        // camera count
 s32 gModeOwnerPad;        // mode owner pad
 s32 gConsecutiveRaces;        // consecutive races
 u8 gVolumeDashFromEscape;
-u8 lbl_8055D3ED;
+u8 gHomeButtonWasActive;
 
 void fn_8000AC98(void) {}
 
@@ -434,7 +434,7 @@ void gameloop_begin(RaceSetup* rs) {
         c->cam = cam;
         c->next = 0x22;
     }
-    lbl_8055D3D5 = 0;
+    gRaceAborted = 0;
     gRaceRunning = 1;
     gCurrentGameMode = NULL;
     SetGameMode(intro ? MODE_INTRO : MODE_RACE);
@@ -473,8 +473,8 @@ void gameloop_postrace(RaceStandings* res) {
     FinalizeRaceResults();
     if (res) {
         FillRaceStandings(res);
-        res->aborted = lbl_8055D3D5;
-        if (!lbl_8055D3D5) {
+        res->aborted = gRaceAborted;
+        if (!gRaceAborted) {
             gConsecutiveRaces++;
         }
         res->races = gConsecutiveRaces;
@@ -561,7 +561,7 @@ int HandleEscapeMenuChoice(int choice) {
         case 3:
             if (!fn_80265D64()) {
                 gRaceRunning = 0;
-                lbl_8055D3D5 = 1;
+                gRaceAborted = 1;
             } else if (fn_80265D6C()) {
                 gRaceRunning = 0;
             } else {
@@ -696,8 +696,8 @@ void fn_8000B838(void) {
 
 void fn_8000B950(void) {
     u32 q = IsHomeButtonActive();
-    if (q != lbl_8055D3ED) {
-        lbl_8055D3ED = q;
+    if (q != gHomeButtonWasActive) {
+        gHomeButtonWasActive = q;
         if (!IsEscapeMenuActive() && !IsPopupActive() && gCurrentGameMode == gGameModeTable) {
             if (!q) {
                 ResumePhysics();

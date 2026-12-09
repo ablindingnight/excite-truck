@@ -60,19 +60,19 @@ static const u16 lbl_8055FBBA = BlendPair(GX_BL_SRCALPHA, GX_BL_INVSRCALPHA);
 static const u16 lbl_8055FBBC = BlendPair(GX_BL_SRCALPHA, GX_BL_ONE);
 extern const u32 gColorBlack = gxColor(0, 0, 0);
 extern const u32 lbl_8055FBC4 = gxColor(0, 0, 0xFF);
-extern const u32 lbl_8055FBC8 = gxColor(0, 0x7F, 0);
-extern const u32 lbl_8055FBCC = gxColor(0, 0x7F, 0x7F);
-extern const u32 lbl_8055FBD0 = gxColor(0x7F, 0, 0);
-extern const u32 lbl_8055FBD4 = gxColor(0x7F, 0, 0x7F);
-extern const u32 lbl_8055FBD8 = gxColor(0x7F, 0x7F, 0);
+extern const u32 gColorDarkGreen = gxColor(0, 0x7F, 0);
+extern const u32 gColorDarkCyan = gxColor(0, 0x7F, 0x7F);
+extern const u32 gColorDarkRed = gxColor(0x7F, 0, 0);
+extern const u32 gColorDarkMagenta = gxColor(0x7F, 0, 0x7F);
+extern const u32 gColorDarkYellow = gxColor(0x7F, 0x7F, 0);
 extern const u32 gColorGray = gxColor(0x7F, 0x7F, 0x7F);
 extern const u32 gColorDarkGray = gxColor(0x40, 0x40, 0x40);
-extern const u32 lbl_8055FBE4 = gxColor(0, 0, 0xFF);
-extern const u32 lbl_8055FBE8 = gxColor(0, 0xFF, 0);
-extern const u32 lbl_8055FBEC = gxColor(0, 0xFF, 0xFF);
-extern const u32 lbl_8055FBF0 = gxColor(0xFF, 0, 0);
-extern const u32 lbl_8055FBF4 = gxColor(0xFF, 0, 0xFF);
-extern const u32 lbl_8055FBF8 = gxColor(0xFF, 0xFF, 0);
+extern const u32 gColorBlue = gxColor(0, 0, 0xFF);
+extern const u32 gColorGreen = gxColor(0, 0xFF, 0);
+extern const u32 gColorCyan = gxColor(0, 0xFF, 0xFF);
+extern const u32 gColorRed = gxColor(0xFF, 0, 0);
+extern const u32 gColorMagenta = gxColor(0xFF, 0, 0xFF);
+extern const u32 gColorYellow = gxColor(0xFF, 0xFF, 0);
 extern const u32 gColorWhite = gxColor(0xFF, 0xFF, 0xFF);
 gxCanvas* gCurrentCanvas;
 
@@ -81,7 +81,7 @@ gxCanvas* gCurrentCanvas;
 struct CanvasDefault {
     s8 fmt;
 } __attribute__((aligned(8)));
-CanvasDefault lbl_8055CFF8 = {3};
+CanvasDefault gCanvasDefault = {3};
 
 extern "C" {
 
@@ -93,7 +93,7 @@ u32 ConvertRgb5ToRgba8(u16 c) { return 0xFF000000 | ((c & 0x7C00) << 9) | ((c & 
 
 u32 ConvertRgb565ToArgb8888(u16 c) { return 0xFF000000 | ((c & 0xF800) << 8) | ((c & 0x7E0) << 5) | ((c & 0x1F) << 3); }
 
-void SetCanvasSize(gxCanvas* c, int w, int h) { InitializeCanvasBuffer(c, w, h, lbl_8055CFF8.fmt); }
+void SetCanvasSize(gxCanvas* c, int w, int h) { InitializeCanvasBuffer(c, w, h, gCanvasDefault.fmt); }
 
 void InitializeCanvasBuffer(gxCanvas* c, int w, int h, s8 fmt) {
     c->fmt = fmt;

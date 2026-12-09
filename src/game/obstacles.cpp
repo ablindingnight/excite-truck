@@ -183,10 +183,10 @@ extern f32 gPhysicsTime;
 
 ModuleTag lbl_8055E5D8;
 u32 lbl_8055E5E0 = ARGB(0xFF, 0xFF, 0, 0);
-Obstacle* lbl_8055E5E4;
-s32 lbl_8055E5E8;
+Obstacle* gLastChainedObstacle;
+s32 gLastObstacleChainGroup;
 s32 gFencePoleCount;
-s32 lbl_8055E5F0;
+s32 gFenceRopeSystem;
 
 
 // An obstacle placement record (the ".obs" entry the factory is given).
@@ -657,20 +657,20 @@ void Obstacle::Init(BodyDesc* d) {
     this->chain = 0;
     if (q->flags & 1) {
         u32 group = q->flags & 2;
-        if (lbl_8055E5E4 && group == (u32)lbl_8055E5E8) {
-            chain = lbl_8055E5E4;
-            Obstacle* o = lbl_8055E5E4;
-            while (o->chain != lbl_8055E5E4) {
+        if (gLastChainedObstacle && group == (u32)gLastObstacleChainGroup) {
+            chain = gLastChainedObstacle;
+            Obstacle* o = gLastChainedObstacle;
+            while (o->chain != gLastChainedObstacle) {
                 o = o->chain;
             }
             o->chain = this;
         } else {
             chain = this;
         }
-        lbl_8055E5E8 = group;
-        lbl_8055E5E4 = this;
+        gLastObstacleChainGroup = group;
+        gLastChainedObstacle = this;
     } else {
-        lbl_8055E5E4 = 0;
+        gLastChainedObstacle = 0;
     }
     if (q->extra && q->extra->Has("path")) {
         int i;
@@ -931,7 +931,7 @@ void WakeObstacle(Obstacle* ob) {
 
 }  // extern "C"
 
-inline Obstacle::~Obstacle(void) { lbl_8055E5E4 = 0; }
+inline Obstacle::~Obstacle(void) { gLastChainedObstacle = 0; }
 
 extern "C" {
 
@@ -941,7 +941,7 @@ Obstacle* CreateDynamicObstacle(void) { return new ("DynamicObstacle") DynamicOb
 
 FencePole::FencePole(void) {
     if (!gFencePoleCount) {
-        lbl_8055E5F0 = 0;
+        gFenceRopeSystem = 0;
     }
     index = gFencePoleCount++;
     gFencePoles[index] = this;
@@ -949,9 +949,9 @@ FencePole::FencePole(void) {
 }
 
 FencePole::~FencePole(void) {
-    if (--gFencePoleCount == 0 && lbl_8055E5F0) {
-        DeletePSysObj((u8*)lbl_8055E5F0);
-        lbl_8055E5F0 = 0;
+    if (--gFencePoleCount == 0 && gFenceRopeSystem) {
+        DeletePSysObj((u8*)gFenceRopeSystem);
+        gFenceRopeSystem = 0;
     }
 }
 
@@ -980,7 +980,7 @@ void CreateObstacleParticles(void) {
     s32 n = gFencePoleCount;
     if (n > 0) {
         s32 t = n * 5;
-        lbl_8055E5F0 = CreatePSysObj(t, t - 1, n);
+        gFenceRopeSystem = CreatePSysObj(t, t - 1, n);
     }
 }
 
@@ -1018,7 +1018,7 @@ void InitPSys(s32 sys, int nv, FenceVert* v, int ne, FenceEdge* e, int np, Fence
 
 void FencePole::Reset(void) {
     Obstacle::Reset();
-    if (index == gFencePoleCount - 1 && lbl_8055E5F0) {
+    if (index == gFencePoleCount - 1 && gFenceRopeSystem) {
         FenceVert verts[320];
         FenceEdge edges[320];
         FencePin pins[64];
@@ -1072,7 +1072,7 @@ void FencePole::Reset(void) {
             PSVECDistance((const Vec*)&verts[edges[i].a], (const Vec*)&verts[edges[i].b]);
             edges[i].extra = 0.0f;
         }
-        InitPSys(lbl_8055E5F0, nv, verts, ne, edges, np, pins);
+        InitPSys(gFenceRopeSystem, nv, verts, ne, edges, np, pins);
     }
 }
 
@@ -1155,11 +1155,11 @@ void AppendPhysMsg(int kind, void* msg, int size);
 
 // Samples the fence rope and sends each linked post pair its span of points.
 void SampleFenceRopePoints(void) {
-    if (lbl_8055E5F0) {
+    if (gFenceRopeSystem) {
         RVec3 out[0x13C];
         FenceMsg m;
         s32 n = 0x13C;
-        StepPSysAndGetPoints((PSys*)lbl_8055E5F0, out, &n, RVec3(0.0f, -10000.0f, 0.0f), RVec3(0.0f, 1.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));
+        StepPSysAndGetPoints((PSys*)gFenceRopeSystem, out, &n, RVec3(0.0f, -10000.0f, 0.0f), RVec3(0.0f, 1.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));
         for (int i = 0; i < gFencePoleCount; i++) {
             FencePole* next;
             FencePole* post;

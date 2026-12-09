@@ -165,7 +165,7 @@ int GetOrbitPark(s32 car);
 }
 
 extern Proxer* gProxerPtr;
-extern u32 lbl_8055D430;
+extern u32 gGameFlags;
 extern s32 gPhysicsFrame;
 extern f32 gPhysicsTime;
 extern f32 __float_epsilon[];
@@ -619,7 +619,7 @@ void AIDriver::vf3C(const RVec3* pt, RVec3* imp, int a, u8* other) {
     if (isCar) {
         times.bumped = now.time;
         int on = 0;
-        if ((lbl_8055D430 & 1) && (lbl_8055D430 & 0x20)) {
+        if ((gGameFlags & 1) && (gGameFlags & 0x20)) {
             on = 1;
         }
         if (on) {
@@ -1328,7 +1328,7 @@ f32 fn_80194FC8(AIDriver* d) { return GetAiRaceSkill(d->index); }
 
 }  // extern "C"
 
-extern u32 lbl_8055D430;  // debug flags
+extern u32 gGameFlags;
 f32 fn_801931AC(f32 t, f32 a, f32 b, f32 len);
 f32 GetAiSideOffset(AIDriver* d, f32 t, int steer);
 f32 fn_80194FC8(AIDriver* d);
@@ -1523,7 +1523,7 @@ void ComputeAiTargetLine(AIDriver* d, AITarget* out, f32 t) {
         f32 k = Clamp01F(InvLerp(d->times.f1DC, d->times.f1DC + 12.0f, d->now.time));
         out->speed = out->speed * Lerp(1.0f, 0.7f, k);
     }
-    int chase = (lbl_8055D430 & 1) && (lbl_8055D430 & 0x20);
+    int chase = (gGameFlags & 1) && (gGameFlags & 0x20);
     if (chase) {
         ChaseLineTargets(d, out);
     }

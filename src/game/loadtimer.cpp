@@ -24,7 +24,7 @@ struct LoadTimer {
 
 ModuleTag lbl_8055D4E0;
 u32 lbl_8055D4E8 = ARGB(0x7F, 0, 0, 0);
-u8 lbl_8055D4EC;
+u8 gLoadTimerInitialized;
 u8 lbl_80558AD0 = 1;
 LoadTimer gLoadTimer;
 
@@ -41,7 +41,7 @@ void LoadTimerInit(void) {
     gLoadTimer.start = 0;
     gLoadTimer.duration = 0.0f;
     gLoadTimer.progress = 0.0f;
-    lbl_8055D4EC = 1;
+    gLoadTimerInitialized = 1;
 }
 
 void LoadTimerBegin(const char* name, int, int, f32 duration) {
@@ -83,5 +83,5 @@ void LoadTimerShutdown(void) {
     gLoadTimer.start = 0;
     gLoadTimer.duration = 0.0f;
     gLoadTimer.progress = 0.0f;
-    lbl_8055D4EC = 0;
+    gLoadTimerInitialized = 0;
 }

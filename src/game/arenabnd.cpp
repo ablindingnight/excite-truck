@@ -84,7 +84,7 @@ struct BoundSet {
 
 ModuleTag lbl_8055E130;
 ValueTable* gArenaBoundTable;  // external bound table
-ValueNode* lbl_8055E13C;   // event values
+ValueNode* gArenaEventNode;   // event values
 char gExternalBoundTablePath[0x80];   // external table path
 
 static inline s32 BoundBytes(s32 n) { return n * sizeof(BoundPt) + 8; }
@@ -249,14 +249,14 @@ void LoadEventTable(EventInfo* ev) {
         gArenaBoundTable = TryLoadValueTable(path + 1);
     }
     strcpy(gExternalBoundTablePath, path);
-    lbl_8055E13C = ev->node;
+    gArenaEventNode = ev->node;
 }
 
 void FreeArenaBounds(void) {
     if (gArenaBoundTable) {
         FreeValueTable(gArenaBoundTable);
     }
-    lbl_8055E13C = 0;
+    gArenaEventNode = 0;
     gExternalBoundTablePath[0] = 0;
 }
 
@@ -272,7 +272,7 @@ TableRef::TableRef(const char* what, const char* name) {
         }
     }
     if (!node) {
-        node = lbl_8055E13C->FindChild(name);
+        node = gArenaEventNode->FindChild(name);
     }
 }
 

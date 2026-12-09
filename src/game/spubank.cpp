@@ -16,7 +16,7 @@ void fn_802E7684(s32 a);  // strmbank.cpp's definition: an int
 }
 
 ModuleTag lbl_8055DFA0;
-s32 lbl_8055DFA8;
+s32 gSpuBank;
 
 extern "C" {
 
@@ -24,16 +24,16 @@ void SpuQueueLoadBank(const char* name) {
     char buf[32];
     DebugPrint("SpuQueueLoadBank!");
     sprintf(buf, "%s.bnk", name);
-    lbl_8055DFA8 = LoadStreamBank(buf);
+    gSpuBank = LoadStreamBank(buf);
 }
 
 void UnloadAudioBankQueue(void*) {
     DebugPrint("SpuQueueUnloadBank!");
-    UnloadAudioBank(lbl_8055DFA8);
-    lbl_8055DFA8 = 0;
+    UnloadAudioBank(gSpuBank);
+    gSpuBank = 0;
 }
 
-void fn_80129360(s32 a, s32 b) { fn_802E765C(lbl_8055DFA8, a, b); }
+void fn_80129360(s32 a, s32 b) { fn_802E765C(gSpuBank, a, b); }
 
 void fn_80129374(int mode, int on) {
     f32 v = mode == 1 ? 1.0f : 0.5f;

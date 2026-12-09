@@ -19,7 +19,7 @@ void* operator new[](size_t size, const char* tag);
 #include "game/carstat.h"
 
 ModuleTag lbl_8055D568;
-u8 lbl_8055D570;
+u8 gCarStatsInitialized;
 ValueTable* gCarStatsTable;
 CarStats* gCarStatsArray;
 s32 gCarStatsCount;
@@ -29,7 +29,7 @@ void CarStatsInit(void) {
     ValueNode* entry;
     CarStats* cs;
 
-    lbl_8055D570 = 1;
+    gCarStatsInitialized = 1;
     gCarStatsTable = LoadValueTable("car_stats.val");
     gCarStatsCount = 0;
     for (i = 0; (entry = gCarStatsTable->GetChild(i)) != NULL; i++) {
@@ -80,7 +80,7 @@ CarStats* CarStatsLookup(const char* chassis) {
 }
 
 void CarStatsShutdown(void) {
-    lbl_8055D570 = 0;
+    gCarStatsInitialized = 0;
     delete[] gCarStatsArray;
     gCarStatsArray = NULL;
     gCarStatsCount = 0;

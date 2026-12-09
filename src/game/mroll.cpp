@@ -52,16 +52,16 @@ struct JoinSlot {
 };
 
 extern JoinSlot gJoinSlots[2];
-extern s32 lbl_8055F1F4;
+extern s32 gColorPickCount;
 
 ModuleTag lbl_8055F1E8;
 MenuItem lbl_80498810;
 JoinSlot gJoinSlots[2];
 u32 lbl_8055F1F0 = ARGB(0x7F, 0, 0, 0);
-s32 lbl_8055F1F4;
-s32 lbl_8055F1F8;
-u8 lbl_8055F1FC;
-u32 lbl_8055F200;
+s32 gColorPickCount;
+s32 gJoinLeaveFrames;
+u8 gRollCallDone;
+u32 gRollCallResult;
 
 extern "C" {
 
@@ -205,7 +205,7 @@ class ColorPick : public MenuWidgetBase, public MenuState {  /* Class name unpro
 public:
     ColorPick(u32* rgb, s32* sel, CarUIScreen* scr);
     virtual ~ColorPick(void) {
-        lbl_8055F1F4--;
+        gColorPickCount--;
         gArtForget(art);
     }
     virtual int Key(int key);
@@ -421,7 +421,7 @@ struct FocusGroup {
     s32 state;    // offset 0x1C
 };
 
-extern s32 lbl_8055F1F8;
+extern s32 gJoinLeaveFrames;
 
 extern "C" {
 void UIShowGroup(int s);
@@ -802,7 +802,7 @@ ColorPick::ColorPick(u32* rgb, s32* sel, CarUIScreen* scr) : MenuWidgetBase(1) {
     colorOut = sel;
     rgbOut = rgb;
     screen = scr;
-    slot = lbl_8055F1F4++;
+    slot = gColorPickCount++;
     art = gArtGet("caricona.art");
     rightFlash = lbl_80563758;
     leftFlash = lbl_80563758;
@@ -812,8 +812,8 @@ ColorPick::ColorPick(u32* rgb, s32* sel, CarUIScreen* scr) : MenuWidgetBase(1) {
 extern "C" {
 
 int fn_802411A4(int* out) {
-    if (lbl_8055F1FC) {
-        *out = lbl_8055F200;
+    if (gRollCallDone) {
+        *out = gRollCallResult;
         return 1;
     }
     return 0;
@@ -1065,7 +1065,7 @@ extern "C" {
 }  // extern "C"
 
 void JoinLeaveWidget::Enter(void) {
-    lbl_8055F1FC = 0;
+    gRollCallDone = 0;
     for (int i = 0; i < 2; i++) {
         ShowSlot(this->groups[i].sel, i);
         this->groups[i].state = 2;
@@ -1082,7 +1082,7 @@ extern "C" {
 }  // extern "C"
 
 void JoinLeaveWidget::Update(void) {
-    if (++lbl_8055F1F8 % 10 == 0) {
+    if (++gJoinLeaveFrames % 10 == 0) {
         for (u32 i = 0; i < 2; i++) {
             if (this->groups[i].state > 1 && !GetControllerConnectionStatus(*this->groups[i].sel->slot)) {
                 FocusGroup* g = &this->groups[i];
@@ -1093,8 +1093,8 @@ void JoinLeaveWidget::Update(void) {
     }
     this->UpdateFocus();
     if (!AreFirstTwoControllersConnected()) {
-        lbl_8055F1FC = 1;
-        lbl_8055F200 = 0;
+        gRollCallDone = 1;
+        gRollCallResult = 0;
     }
 }
 
@@ -1125,8 +1125,8 @@ int JoinLeaveWidget::Key(int key) {
             FocusGroup* g = &this->groups[mine];
             if (--g->state == 1) {
                 if (mine == 0) {
-                    lbl_8055F1FC = 1;
-                    lbl_8055F200 = 0;
+                    gRollCallDone = 1;
+                    gRollCallResult = 0;
                 } else {
                     SuppressKeySound();
                     PlayUISound(1);
@@ -1135,15 +1135,15 @@ int JoinLeaveWidget::Key(int key) {
             }
             g->sel->SetCur(g->state != 2);
         } else {
-            lbl_8055F1FC = 1;
-            lbl_8055F200 = 0;
+            gRollCallDone = 1;
+            gRollCallResult = 0;
         }
         break;
     case 0x0D:
         if (this->AllReady()) {
             if (ctrl == 0) {
-                lbl_8055F1FC = 1;
-                lbl_8055F200 = 2;
+                gRollCallDone = 1;
+                gRollCallResult = 2;
             } else {
                 SuppressKeySound();
                 PlayUISound(1);

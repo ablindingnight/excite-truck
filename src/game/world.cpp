@@ -304,13 +304,13 @@ u8 lbl_8055EB08;
 s32 lbl_8055EB0C;
 u8 lbl_8055EB10;
 u8 lbl_8055EB11;
-u8 lbl_8055EB12;
+u8 gWorldActive;
 f32 gWorldFrameTime;  // frame time
 f32 gLastWorldTime;  // last world time
 s32 gWorldFrameNumber;  // frame number
-u8 lbl_8055EB20;
+u8 gWorldUpdated;
 void (*gWorldCallback)(void);
-f32 lbl_8055EB28;
+f32 gWorldUpdateTime;
 s32 gViewCount;  // views
 s32 gWorldPlayerCount;  // players
 s32 gWorldObjectCount;  // world objects
@@ -381,7 +381,7 @@ void WorldBeginCommon(RaceSetup* s) {
     t0 = GetMilliseconds();
     WaitForResourceSet("race.res");
     memcpy(&gWorldRaceSetup, s, sizeof(RaceSetup));
-    lbl_8055EB12 = 1;
+    gWorldActive = 1;
     gWorldPlayerCount = GetNumPlayers();
     gViewCount = -1;
     LoadTimerMark("foo", 500.0f);
@@ -390,7 +390,7 @@ void WorldBeginCommon(RaceSetup* s) {
     lbl_8055EB0C = -1;
     gWorld = 0;
     gWorldFrameNumber = 0;
-    lbl_8055EB20 = 0;
+    gWorldUpdated = 0;
     memset(lbl_80487CE0, 0, sizeof(lbl_80487CE0));
     for (int i = 0; i < 4; i++) {
         lbl_80487CF0[i] = 0;
@@ -502,9 +502,9 @@ void WorldEndCommon(RaceSetup* s) {
     fn_801DCE10();
     gAnimObjectCount = 0;
     gWorldObjectCount = 0;
-    lbl_8055EB20 = 0;
+    gWorldUpdated = 0;
     gWorld = 0;
-    lbl_8055EB12 = 0;
+    gWorldActive = 0;
     gWorldPlayerCount = 0;
     LoadTimerMark("ghost save", 100.0f);
     EndRaceResults();
@@ -563,7 +563,7 @@ void UpdateWorld(void) {
         fn_802C2C60(w->numViews);
         gViewCount = w->numViews;
     }
-    lbl_8055EB20 = 1;
+    gWorldUpdated = 1;
     for (i = 0; i < gViewCount; i++) {
         WView& v = gWorld->views[i];
         if (GetWorldRaceOpts()->flags & 2) {
@@ -603,7 +603,7 @@ void UpdateWorld(void) {
     UpdateTerrainChunkStreaming();
     fn_80134994();
     fn_8000D7FC();
-    lbl_8055EB28 = (s32)(GetMicroseconds() - start) / 1000.0f;
+    gWorldUpdateTime = (s32)(GetMicroseconds() - start) / 1000.0f;
 }
 
 void DrawWorldObjects(void) {
@@ -1005,7 +1005,7 @@ void CreateMutableWob(void) {
     RegisterAnimObj(new ("MutableWob") AnimPoint((const char*)&m));
 }
 
-CarTypeMap lbl_80339CC0[] = {
+CarTypeMap gCarTypeMaps[] = {
     {'PCAR', 0x50, 0x11C},
     {'ACAR', 0x51, 0x11C},
     {'NCAR', 0x52, 0x11C},
@@ -1014,7 +1014,7 @@ CarTypeMap lbl_80339CC0[] = {
 };
 
 CarTypeMap* FindCarTypeMap(int type) {
-    CarTypeMap* m = lbl_80339CC0;
+    CarTypeMap* m = gCarTypeMaps;
     while (m->tag) {
         if (m->type == type) {
             break;

@@ -164,7 +164,7 @@ extern const f32 lbl_8055F96C = DegToRad(45.0f);
 GroundSet* gActiveGroundSet;   // active ground set
 u32 gGroundMaterial;          // terrain
 u32 gGroundSetPlacer;          // objects
-s32 lbl_8055F97C;          // water cell value
+s32 gWaterLayerThreshold;
 u8 gHasSwellMap;           // has a swell map
 u8 crystalMode;           // crystal mode
 s32 waterLayer = -1;     // water layer
@@ -575,7 +575,7 @@ void InitGroundVis(void) {
         next++;
     }
     FillDefaultFanCells();
-    lbl_8055F97C = 0xFA;
+    gWaterLayerThreshold = 0xFA;
 }
 
 void ShutdownGroundVis(void) {
@@ -948,7 +948,7 @@ int IsOverWater(const ValVec3& p) {
         if (InWorld(&p)) {
             int x = p.x / gGroundCellSize;
             int z = p.z / gGroundCellSize;
-            return GetLayerWeight(x, z, waterLayer) > (u8)lbl_8055F97C;
+            return GetLayerWeight(x, z, waterLayer) > (u8)gWaterLayerThreshold;
         }
         return 1;
     }

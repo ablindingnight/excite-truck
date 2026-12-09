@@ -86,7 +86,7 @@ struct MusicTrack {
 
 ModuleTag lbl_8055EDC8;
 int gMusicOptionCallback = -1;          // settings callback handle
-u8 lbl_8055EDD0;                // active
+u8 gMusicPlayerActive;
 u8 gMusicSongLoaded[2];             // song loaded
 f32 gMenuMusicVolume;               // volume
 u8 gMusicPlaying;                // playing
@@ -129,7 +129,7 @@ void SyncProfileMusicVolume(int ident, int event) {
 
 const char* gMusicPlayerSongNames[2] = {"mus_ui", "mus_credits"};
 void UpdateMusicFadeAndLoad(void) {
-    if (lbl_8055EDD0) {
+    if (gMusicPlayerActive) {
         f32 fade = 1.0f;
         s32 dt = GetMilliseconds() - gSongRequestTime;
         if (gCurrentSong != gRequestedSong) {
@@ -197,7 +197,7 @@ void ShutdownMusicPlayer(void) {
 void InitializeMusicPlayer(void) {
     DebugPrint("music: begin UI!");
     gCurrentSong = 0;
-    lbl_8055EDD0 = 1;
+    gMusicPlayerActive = 1;
     gRequestedSong = 0;
     gSongRequestTime = 0;
     for (int i = 0; i < 2; i++) {
@@ -215,7 +215,7 @@ void InitializeMusicPlayer(void) {
 
 void ReleaseMusicPlayer(void) {
     RemoveBackgroundFunction(UpdateMusicFadeAndLoad);
-    lbl_8055EDD0 = 0;
+    gMusicPlayerActive = 0;
     for (int i = 0; i < 2; i++) {
         if (gMusicPlayerTracks[i].voice) {
             DestroyGameSound(gMusicPlayerTracks[i].voice);

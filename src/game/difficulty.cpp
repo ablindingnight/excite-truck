@@ -95,7 +95,7 @@ public:
 }  // namespace
 
 ModuleTag lbl_8055ED50;
-u8 lbl_8055ED58;               // initialized
+u8 gDifficultyInitialized;
 Difficulty* gCurrentDifficulty;      // current difficulty
 
 
@@ -138,7 +138,7 @@ int FindDifficultyLevelIndex(const char* name) {
 int GetDifficultyLevelIndex(const char* name) { return FindDifficultyLevelIndex(name); }
 
 void InitializeDifficulty(void) {
-    lbl_8055ED58 = 1;
+    gDifficultyInitialized = 1;
     gCurrentDifficulty = NULL;
     RaceOpts* f = GetWorldRaceOpts();
     gCurrentDifficulty = new ("difficulty") Difficulty(f->difficulty, f->event);
@@ -156,7 +156,7 @@ int GetDifficultyTuningBool(const char* key) {
 }
 
 void FreeDifficulty(void) {
-    lbl_8055ED58 = 0;
+    gDifficultyInitialized = 0;
     delete gCurrentDifficulty;
 }
 

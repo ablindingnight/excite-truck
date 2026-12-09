@@ -459,10 +459,10 @@ s32 gXlObjFanCount;  // fans queued
 BufPool<u16*>* gXlObjFanAllocator;
 Arr<Obj>* gRoadObjects;
 Arr<Shadow>* gTreeShadowList;
-Arr<Item*>* lbl_8055FA80;
-s32 lbl_8055FA84;
+Arr<Item*>* gFanCellItems;
+s32 gXLObjectCount;
 InlineVec<TexEntry*, 16> gXLTexEntries;
-InlineVec<XScale, 4> lbl_804C004C;
+InlineVec<XScale, 4> gRoadScales;
 TexEntry* gRacingLineTexEntries[4];
 
 static inline TexEntry* FindTex(const char* name, int prio) {
@@ -514,7 +514,7 @@ TexEntry* GetRacingLineTexEntry(int slot, const XScale* sc) {
 f32 ShadowCellSize(int n) { return (f32)n; }
 
 XScale* AddRoadScale(int i) {
-    XScale* e = &lbl_804C004C.data[lbl_804C004C.count++];
+    XScale* e = &gRoadScales.data[gRoadScales.count++];
     e->prio = 0;
     e->v = 0.04857316f;
     ValueNode* root = GetUMatGlobalParams();
@@ -617,7 +617,7 @@ void FillFanCellItems(s16 size) {
     for (int x = size - 0x200; x < 0x200; x += d) {
         for (int y = size - 0x200; y < 0x200; y += d) {
             FanCell* cell = GetFanCell(x, y, size);
-            int start = lbl_8055FA80->Size();
+            int start = gFanCellItems->Size();
             int dd;
             int s = g.size;
             dd = s * 2;
@@ -630,7 +630,7 @@ void FillFanCellItems(s16 size) {
                     if (it->type == 2 && fn_802B9100(cell)) {
                         continue;
                     }
-                    lbl_8055FA80->Next() = it;
+                    gFanCellItems->Next() = it;
                     int inhibit = 0;
                     if (it->type == 2 && it->InhibitsSkags()) {
                         inhibit = 1;
@@ -643,23 +643,23 @@ void FillFanCellItems(s16 size) {
                     }
                 }
             }
-            lbl_8055FA80->Next() = 0;
-            cell->items = &lbl_8055FA80->data[start];
+            gFanCellItems->Next() = 0;
+            cell->items = &gFanCellItems->data[start];
         }
     }
 }
 
 inline s16 Obj::Y(void) { return y; }
 
-// DUMP_DATA lbl_802FAB60 s16
-static const s16 lbl_802FAB60[32] = {
-#include "dumpdata/lbl_802FAB60.inc"
+// DUMP_DATA gLowBitTable s16
+static const s16 gLowBitTable[32] = {
+#include "dumpdata/gLowBitTable.inc"
 };
 
 inline s16 LowBit(s16 v) {
     v += 0x200;
     v %= 32;
-    return lbl_802FAB60[v];
+    return gLowBitTable[v];
 }
 
 inline s16 Obj::X(void) { return x; }
@@ -726,13 +726,13 @@ void ShutdownXLObjects(void) {
         FreeTexEntry(gXLTexEntries.data[i]);
     }
     gXLTexEntries.count = 0;
-    lbl_804C004C.count = 0;
-    SafeDelete(lbl_8055FA80);
+    gRoadScales.count = 0;
+    SafeDelete(gFanCellItems);
     memset(gRacingLineTexEntries, 0, sizeof(gRacingLineTexEntries));
     SafeDelete(gXlObjFanAllocator);
 }
 
-void fn_802BA004(void) { lbl_8055FA84 = 0; }
+void fn_802BA004(void) { gXLObjectCount = 0; }
 
 
 void AddRacingLine(void* line, int idx) {
@@ -767,7 +767,7 @@ void AddRacingLine(void* line, int idx) {
                     o->SetMtx(o->pos, o->dir);
                     o->next = te->head;
                     te->head = o;
-                    lbl_8055FA84++;
+                    gXLObjectCount++;
                 }
             }
             s = FindNextIdealLineExtType2(line, s);
@@ -820,7 +820,7 @@ Shadow* AddTreeShadow(ValueNode* node, const V2* pos, f32 scale) {
     TexEntry* te = FindTex(tex, 999);
     s->next = te->head;
     te->head = s;
-    lbl_8055FA84++;
+    gXLObjectCount++;
     return s;
 }
 
@@ -880,7 +880,7 @@ Shadow* CreateShadowEntry(ValueNode* node, const ValMatrix* m) {
     TexEntry* te = FindTex(tex, node->GetInt("prio", 888));
     s->next = te->head;
     te->head = s;
-    lbl_8055FA84++;
+    gXLObjectCount++;
     return s;
 }
 
@@ -905,11 +905,11 @@ void XLEndAddObjects(void) {
         int k = 0x400 / (sz * 2);
         total += k * k * 5;
     }
-    lbl_8055FA80 = new ("gpobject") Arr<Item*>(total);
+    gFanCellItems = new ("gpobject") Arr<Item*>(total);
     for (s16 sz = 4; sz <= 0x40; sz *= 2) {
         FillFanCellItems(sz);
     }
-    lbl_8055FA80->Shrink();
+    gFanCellItems->Shrink();
     SortArray(gXLTexEntries.data, gXLTexEntries.count, 4, CompareTexEntryPrio);
 }
 

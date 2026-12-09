@@ -13,16 +13,16 @@ struct VideoModeInfo {
     u32 magic;   // offset 0x14
 };
 
-// DUMP_DATA lbl_8034BC00 {s32,s32,s32,u32,s32,u32}
-VideoModeInfo lbl_8034BC00[7] = {
-#include "dumpdata/lbl_8034BC00.inc"
+// DUMP_DATA gVideoModes {s32,s32,s32,u32,s32,u32}
+VideoModeInfo gVideoModes[7] = {
+#include "dumpdata/gVideoModes.inc"
 };
 
 ModuleTag lbl_8055FCE8;
 
 extern "C" VideoModeInfo* VidGetVideoModeInfo(int mode) {
     if (mode >= 0 && mode < 7) {
-        return &lbl_8034BC00[mode];
+        return &gVideoModes[mode];
     }
     GamePanic("VidGetVideoModeInfo(%d): Unknown video mode", mode);
     return 0;

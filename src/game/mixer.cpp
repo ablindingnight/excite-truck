@@ -94,14 +94,14 @@ public:
 };
 
 ModuleTag lbl_8055EDA0;
-extern LocString lbl_8048929C;
+extern LocString gNoSoundName;
 
 // The mixer used when there is no sound device.
 class NullMixer : public Mixer {
 public:
     NullMixer(void) { memset(data, 0, sizeof(data)); }
     virtual ~NullMixer(void);
-    virtual const char* Name(void) { return lbl_8048929C.Get(); }
+    virtual const char* Name(void) { return gNoSoundName.Get(); }
     virtual MixerCaps* Caps(void) { return (MixerCaps*)data; }
     virtual int vf14(void) { return 1; }
     virtual int Begin(void) { return 1; }
@@ -135,7 +135,7 @@ int gMixerOptionCallback = -1;    // settings callback handle
 s32 gMixerSoundQuality;         // quality
 MixerList gMixerListData;
 VolumeHandles gMixerVolumeHandles;
-LocString lbl_8048929C("Sound:NoSound");
+LocString gNoSoundName("Sound:NoSound");
 
 extern "C" {
 

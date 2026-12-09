@@ -145,7 +145,7 @@ s32 gLoadingBarTopTexture = NO_TEXTURE;  // bar1_top.tex
 s32 gLoadingBarBottomTexture = NO_TEXTURE;  // bar1_bot.tex
 s32 gLoadingBarBackTopTexture = NO_TEXTURE;  // bar1bktop.tex
 s32 gLoadingBarBackBottomTexture = NO_TEXTURE;  // bar1bkbot.tex
-const char* lbl_80558D8C = "---";
+const char* gNoRecordText = "---";
 
 ModuleTag lbl_8055D620;
 u32 lbl_8055D628 = ARGB(0x7F, 0, 0, 0);
@@ -423,7 +423,7 @@ void GetRecordString(u32 kind, char* buf, int size) {
     if (value != 0xFFFFFFFF) {
         StatsFormatValue(kind, value, buf, size);
     } else {
-        COPY_STRING(buf, lbl_80558D8C, size);
+        COPY_STRING(buf, gNoRecordText, size);
     }
 }
 
@@ -553,7 +553,7 @@ void DrawLoadingScreen(int alpha, f32 t) {
                 if (rec != NULL && rec->grade >= 0) {
                     COPY_STRING(value, GetGradeDisplayName(rec->grade), sizeof(value));
                 } else {
-                    COPY_STRING(value, lbl_80558D8C, sizeof(value));
+                    COPY_STRING(value, gNoRecordText, sizeof(value));
                 }
                 label = GetLocalizedString("Records:LOAD_GRADE");
                 break;
@@ -563,7 +563,7 @@ void DrawLoadingScreen(int alpha, f32 t) {
                 if (rec != NULL && rec->score >= 0) {
                     FormatIntWithPrefix(value, sizeof(value), rec->score);
                 } else {
-                    COPY_STRING(value, lbl_80558D8C, sizeof(value));
+                    COPY_STRING(value, gNoRecordText, sizeof(value));
                 }
                 label = GetLocalizedString("Records:LOAD_SCORE");
                 break;

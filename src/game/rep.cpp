@@ -5,10 +5,10 @@
 extern "C" void AddMemCardChunk(u32 code, int, void* buf, int size, int);
 
 ModuleTag lbl_8055D590;
-u8 lbl_803582B0[0xC];
+u8 gRepChunkData[0xC];
 
 void RepInit(void) {
-    AddMemCardChunk('Rep0', 0, lbl_803582B0, sizeof(lbl_803582B0), 0);
+    AddMemCardChunk('Rep0', 0, gRepChunkData, sizeof(gRepChunkData), 0);
 }
 
 void RepShutdown(void) {}

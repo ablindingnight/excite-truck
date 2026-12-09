@@ -23,7 +23,7 @@ void ClearPlayer(int player);
 #include "game/league.h"
 
 ModuleTag lbl_8055E0D8;
-u8 lbl_8055E0E0;
+u8 gLeaguesInitialized;
 s32 gCurrentLeagueIndex = -1;
 League* gLeagues[4];
 s32 gPlayerControllers[4];
@@ -77,7 +77,7 @@ void SetCurrentLeagueIndex(s32 i) { gCurrentLeagueIndex = i; }
 void ResetLeagueIndex(void) { gCurrentLeagueIndex = -1; }
 
 void InitializeLeagueData(void) {
-    lbl_8055E0E0 = 1;
+    gLeaguesInitialized = 1;
     gCurrentLeagueIndex = -1;
     for (int i = 0; i < 4; i++) {
         gLeagues[i] = (League*)operator new(sizeof(League), "league");
@@ -99,7 +99,7 @@ void FreeLeagues(void) {
         delete gLeagues[i];
         gLeagues[i] = 0;
     }
-    lbl_8055E0E0 = 0;
+    gLeaguesInitialized = 0;
 }
 
 s32 GetLeagueIndex(void) { return gCurrentLeagueIndex; }

@@ -66,8 +66,8 @@ extern long ClearMp3TrackRequest();
 const char *gPostRaceMusicName = "mus_postrace";
 const char *gPreRaceMusicName = "mus_prerace";
 long gTrackMusicIndex = -1;
-long lbl_8055B65C = -1;
-unsigned char lbl_8055B660 = 1;
+long gTrackMusicPrevIndex = -1;
+unsigned char gTrackMusicMuted = 1;
 
 long fn_8020F3B4(long slot) { return -1; }
  
@@ -524,7 +524,7 @@ extern unsigned char lbl_8055EEC0;
 extern unsigned char lbl_8055EEC8;
 extern long lbl_8055EECC;
 void ResetTrackMusic(void) {
-    lbl_8055B660 = 1;
+    gTrackMusicMuted = 1;
     lbl_8055EEC0 = 0;
     lbl_8055EEC8 = 0;
     lbl_8055EECC = 0;
@@ -668,14 +668,14 @@ extern "C" void UpdateTrackMusic(unsigned char arg0) {
         }
     }
 
-    if (lbl_8055B660 != arg0) {
+    if (gTrackMusicMuted != arg0) {
         if (arg0) {
             DisableMp3();
         } else {
             EnableMp3();
         }
     }
-    lbl_8055B660 = arg0;
+    gTrackMusicMuted = arg0;
 }
 extern "C" {
 
@@ -693,11 +693,11 @@ extern "C" void FreeTrackMusicDash(void) {
     gTrackMusicLayout = 0;
 }
 extern "C" {
-extern void *lbl_8055EED8;
-extern void *lbl_8055EEDC;
+extern void *gTrackMusicKeyCallback;
+extern void *gTrackMusicDrawCallback;
 void SetTrackMusicCallbacks(void *arg0, void *arg1) {
-    lbl_8055EED8 = arg0;
-    lbl_8055EEDC = arg1;
+    gTrackMusicKeyCallback = arg0;
+    gTrackMusicDrawCallback = arg1;
 }
 
 struct CourseVec2 {
@@ -731,8 +731,8 @@ static inline long CourseHilite(float a) { return ((long)(255.0f * a) << 24) | 0
 extern "C" void DrawTrackMusicMenu(void) {
     char camera[0x30];
 
-    if (lbl_8055EEDC != 0) {
-        ((void (*)(void))lbl_8055EEDC)();
+    if (gTrackMusicDrawCallback != 0) {
+        ((void (*)(void))gTrackMusicDrawCallback)();
     }
     ResetTransformMatrix(camera);
     SetRenderCamera(camera);
@@ -913,7 +913,7 @@ long HandleTrackMusicKey(long arg0) {
         ChangeTrackMusicPage(-1);
         break;
     case 0x53: {
-        long (*hook)(long) = (long (*)(long))lbl_8055EED8;
+        long (*hook)(long) = (long (*)(long))gTrackMusicKeyCallback;
         hook(arg0 == 0x58);
         SaveTrackMusicChoice();
         break;
@@ -985,7 +985,7 @@ extern "C" void OpenTrackMusicMenu(void) {
     SetVolumeClamped(gTrackMusicVolumeHandle, 0.0f);
     gTrackMusicSelection = -2;
     gTrackMusicPage = 0;
-    lbl_8055B65C = gTrackMusicIndex;
+    gTrackMusicPrevIndex = gTrackMusicIndex;
     gTrackMusicDefaultAll = 0;
     gTrackMusicRandomAll = 0;
     object = *(EventInfo **)((long *)GetEvent__Fi(*(long *)GetPhysicsRaceOpts()) + 8);
@@ -1046,8 +1046,8 @@ unsigned char lbl_8055EEC8;
 long lbl_8055EECC;
 long gTrackMusicGoalLineSound;
 long gTrackMusicLayout;
-void * lbl_8055EED8;
-void * lbl_8055EEDC;
+void * gTrackMusicKeyCallback;
+void * gTrackMusicDrawCallback;
 long gTrackMusicSelection;
 long gTrackMusicPage;
 long gTrackMusicPageCount;

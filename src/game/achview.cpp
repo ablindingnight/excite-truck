@@ -69,8 +69,8 @@ struct Words9 {
 
 extern UIObjects* gAchievementViewObjects;
 extern "C" UIObjects* CreateUIObjects(void);
-extern bool lbl_8055F3A0;
-extern f32 lbl_8055F3A4;
+extern bool gAchViewShown;
+extern f32 gAchViewFade;
 
 extern "C" {
 
@@ -443,8 +443,8 @@ int DrawAchievementTrophyView(AchView* av) {
 
 void fn_80259740(int x, f32* out, f32 v) {
     fn_80236914(x, out, v);
-    lbl_8055F3A4 = v;
-    lbl_8055F3A0 = x == 2;
+    gAchViewFade = v;
+    gAchViewShown = x == 2;
 }
 
 }  // extern "C"
@@ -483,7 +483,7 @@ const char* GetLocalizedString(const char* key);
 // back, the progress towards the next level and every category's level bar.
 int RenderAchievementViewer(AchView* av) {
     s32 cat;
-    lbl_8055F3A0 = 0;
+    gAchViewShown = 0;
     AchievementTrophyModel front;
     front.shown = false;
     AchievementTrophyModel back;
@@ -857,8 +857,8 @@ u32 lbl_8055F390 = ARGB(0x7F, 0, 0, 0);
 UIObjects* gAchievementViewObjects;
 f32 gTrophyAngle;
 extern const f32 kTrophyViewFov = DegToRad(15.0f);  // trophy view field of view
-bool lbl_8055F3A0;
-f32 lbl_8055F3A4;
+bool gAchViewShown;
+f32 gAchViewFade;
 f32 gTrophyViewDir[3];
 
 extern "C" {
@@ -1032,7 +1032,7 @@ inline void AchView::Update(void) {
         StartSpecialUiAnime("trophy_present");
         previousModelName.CopyFrom(modelName);
     }
-    if (lbl_8055F3A0 && tally >= 0.8f) {
+    if (gAchViewShown && tally >= 0.8f) {
         f32 next = shown + tallyRate * GetUIFrameTime();
         f32 best = q.best;
         shown = best < next ? best : next;
@@ -1041,7 +1041,7 @@ inline void AchView::Update(void) {
     started = (s32)(shown + __float_epsilon[0]) < q.best;
     tally += GetUIFrameTime();
     if (started) {
-        f32 x = lbl_8055F3A4;
+        f32 x = gAchViewFade;
         f32 vol = 1.0f < x ? 1.0f : x;
         gAchievementViewObjects->SetSoundVolume("achieve_tally", vol);
     } else if (wasStarted) {

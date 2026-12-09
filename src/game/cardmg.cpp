@@ -41,9 +41,9 @@ struct DamagePart {
 };
 
 // The damageable parts: name, model visibility bit, hinge axis (set up by the initialiser), pivot and anchor.
-// DUMP_DATA lbl_80332840 {s32,cstr,s32,f32[3],f32[3],f32[3],f32,s32,s32,s32}
-DamagePart lbl_80332840[17] = {
-#include "dumpdata/lbl_80332840.inc"
+// DUMP_DATA gDamageParts {s32,cstr,s32,f32[3],f32[3],f32[3],f32,s32,s32,s32}
+DamagePart gDamageParts[17] = {
+#include "dumpdata/gDamageParts.inc"
 };
 
 // The breakable lights and windows (and the wheel and hood-latch helpers): name, part index, hit radius, body
@@ -189,7 +189,7 @@ extern "C" {
 // the paint state, and the body point each light, window and helper sits nearest to.
 void InitializeCarDamage(CarBody* p, CarDesc* desc) {
     memset(p->joints, 0, sizeof(p->joints));
-    DamagePart* d = lbl_80332840;
+    DamagePart* d = gDamageParts;
     CbJoint* s = p->joints;
     for (int i = 0; i < 17; i++, d++, s++) {
         if (FindJointMatrixByName(p->model, d->name, &s->on)) {
@@ -280,7 +280,7 @@ static inline void TurnEuler(DMat3* m, const EVec* e) {
 // part (4) swings freely between its stops. Both rebuild the part frame on the car each tick.
 void UpdateHingedParts(CarBody* p) {
     CbJoint* s = p->joints;
-    const DamagePart* d = lbl_80332840;
+    const DamagePart* d = gDamageParts;
     for (int i = 0; i < 17; i++, s++, d++) {
         if (s->on && s->state == 2) {
             DFrame f = *s->on;
@@ -440,7 +440,7 @@ static inline void EaseV(EVec* e, const EVec* g, f32 a, f32 b) {
 static inline void ListDamageParts(CarBody* p, CarDrawState* m) {
     int i;
     CbJoint* s = p->joints;
-    DamagePart* tp = lbl_80332840;
+    DamagePart* tp = gDamageParts;
     f32 t = gPhysicsTickAlpha;
     m->nPoints = 0;
     for (i = 0; i < 17; i++) {
@@ -901,7 +901,7 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
         c0.z = best->pos.z + gb->z;
         PushGoals(p, nd, c0, MovedValueOf(moved));
         sl = ((CarBody*)p)->joints;
-        t = lbl_80332840;
+        t = gDamageParts;
         for (int i = 0; i < 17; i++) {
             if ((sl->on && sl->point > 0 && !sl->state) || sl->state == 2) {
                 DentVec* g = (DentVec*)(p + 0x5FC) + sl->point;
@@ -1119,7 +1119,7 @@ void SaveDamageState(CarBody* p, CarState* q) {
 }
 
 void fn_8018F6F8(CarBody* p) {
-    DamagePart* t = lbl_80332840;
+    DamagePart* t = gDamageParts;
     CbJoint* w = p->joints;
     for (int i = 0; i < 17; i++) {
         if (w->on && !w->state && (u32)(t->kind - 14) <= 2) {
@@ -1220,7 +1220,7 @@ struct PartState {
 // Breaks off every part that is detached (or flagged to break) at its bone box centre.
 void BreakOffDetachedParts(CarBody* p) {
     PartState* w = (PartState*)p->joints;
-    DamagePart* t = lbl_80332840;
+    DamagePart* t = gDamageParts;
     for (int i = 0; i < 17; i++) {
         if ((w->attached && w->hp > 0 && !w->state) || w->state == 2) {
             s32 bone = t->bit;
@@ -1258,10 +1258,10 @@ public:
         const f32* rightHinge = &lbl_8056205C;
         const f32* leftDoor = &lbl_80562060;
         const f32* rightDoor = &lbl_80562064;
-        lbl_80332840[0].axis.x = *leftHinge;
-        lbl_80332840[1].axis.x = *rightHinge;
-        lbl_80332840[8].axis.y = *leftDoor;
-        lbl_80332840[9].axis.y = *rightDoor;
+        gDamageParts[0].axis.x = *leftHinge;
+        gDamageParts[1].axis.x = *rightHinge;
+        gDamageParts[8].axis.y = *leftDoor;
+        gDamageParts[9].axis.y = *rightDoor;
     }
 };
 CarDamageModuleTag lbl_8055E500;

@@ -56,7 +56,7 @@ struct Tweak {
 };
 }  // namespace
 
-Tweak lbl_804A1968[32];
+Tweak gCarTweaks[32];
 ModuleTag lbl_8055F620;
 
 extern "C" {
@@ -65,7 +65,7 @@ void ResetTweakMultipliers(TweakMul* m);
 
 void ClearCarTweaks(void) {
     for (int i = 0; i < 32; i++) {
-        memset(&lbl_804A1968[i], 0, sizeof(Tweak));
+        memset(&gCarTweaks[i], 0, sizeof(Tweak));
     }
 }
 
@@ -202,13 +202,13 @@ void LoadCarPhysicsValues(CarSetup* s, const char* name) {
 
 TweakMul* FindOrAddTweakMultiplier(const char* name) {
     for (int i = 0; i < 32; i++) {
-        Tweak* t = &lbl_804A1968[i];
+        Tweak* t = &gCarTweaks[i];
         if (strcmp(t->name, name) == 0) {
             return &t->mul;
         }
     }
     for (int i = 0; i < 32; i++) {
-        Tweak* t = &lbl_804A1968[i];
+        Tweak* t = &gCarTweaks[i];
         if (!t->name[0]) {
             SafeStrCopy(t->name, name, sizeof(t->name));
             ResetTweakMultipliers(&t->mul);

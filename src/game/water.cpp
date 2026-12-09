@@ -197,26 +197,26 @@ public:
     u8 valid;            // offset 0x2C5C
 };
 
-const char* lbl_8055CF68 = "gen_surf.mod";
+const char* gSurfWaveModelName = "gen_surf.mod";
 // Unused in ET: only its texture name survives in .data.
 static const char* SurfTex(void) { return "gen_surf.tex"; }  /* Helper name unproven */
-s32 lbl_8055CF6C = -1;
-u8 lbl_8055CF70 = 1;
-u8 lbl_8055CF71 = 1;
+s32 gSurfWaveModel = -1;
+u8 gWaterDrawEnabled = 1;
+u8 gWaterReflectEnabled = 1;
 f32 lbl_8055CF74 = 4.0f;
 
 ModuleTag lbl_8055FAD0;
 
 static const u32 lbl_8055FAD8 = ARGB(0xFF, 0xFF, 0, 0);
-s32 lbl_8055FADC;
+s32 gWaterSystemCount;
 f32 waterHeight;
 u32 farWaterColor;  // far water color (the log line labels it N)
 u32 nearWaterColor;  // near water color
 u32 deepWaterSubColor;
 u32 shimWaterColor;
 f32 gWaterHeight;
-f32 lbl_8055FAF8;
-s32 lbl_8055FAFC;
+f32 gSurfWavePhase;
+s32 gWaterSkyboxUsers;
 Skybox* gWaterSkybox;
 f32 lbl_8055FB04;
 WaterBase* gWaterSystems[4];
@@ -290,18 +290,18 @@ f32 fn_802BF02C(f32 x) {
 
 
 void DrawSurfWaves(void) {
-    if (lbl_8055CF6C == -1) {
+    if (gSurfWaveModel == -1) {
         return;
     }
     f32 k = fn_802BEFB4();
-    lbl_8055FAF8 += k * GetWorldFrameTime();
+    gSurfWavePhase += k * GetWorldFrameTime();
     RingTable rings = {{
         {0.65f, 0.0f, 0.0f}, {0.65f, 0.25f, 0.66f * 3.1415927f}, {0.65f, 0.5f, 1.33f * 3.1415927f},
     }};
     PushCameraDepthScale(1.01f);
     EnableTextureMatrix();
     for (u32 i = 0; i < 3; i++) {
-        f32 a = fmod(lbl_8055FAF8 + rings.r[i].phase, 6.2831855f);
+        f32 a = fmod(gSurfWavePhase + rings.r[i].phase, 6.2831855f);
         f32 h = LerpRange(-1.0f, 1.0f, 0.0f, 1.0f - rings.r[i].scale, cos(a));
         TexMtx m = {{{1.0f, 0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f, 0.0f}}};
         f32 top = h + rings.r[i].scale;
@@ -312,7 +312,7 @@ void DrawSurfWaves(void) {
         m.m[1][3] = off;
         SetDrawAlpha(fn_802BF02C(a));
         LoadTextureMatrix(0, &m);
-        mrModelDraw(lbl_8055CF6C);
+        mrModelDraw(gSurfWaveModel);
     }
     ResetTevAlpha();
     DisableTextureMatrix();
@@ -323,27 +323,27 @@ WaterBase* CreateWaterSystem(void);
 
 void InitWater(void) {
     LoadWaterGraphicsSettings();
-    lbl_8055FADC = GetWorldNumPlayers();
-    for (int i = 0; i < lbl_8055FADC; i++) {
+    gWaterSystemCount = GetWorldNumPlayers();
+    for (int i = 0; i < gWaterSystemCount; i++) {
         gWaterSystems[i] = CreateWaterSystem();
         if (i == 0 && gWaterSystems[i]) {
             DebugPrint("water: system is active");
         }
     }
-    lbl_8055CF6C = ResourceExists(lbl_8055CF68) ? mrModelLoad(lbl_8055CF68, 0, 0) : -1;
+    gSurfWaveModel = ResourceExists(gSurfWaveModelName) ? mrModelLoad(gSurfWaveModelName, 0, 0) : -1;
 }
 
 void FreeWaterSystems(void) {
-    for (int i = 0; i < lbl_8055FADC; i++) {
+    for (int i = 0; i < gWaterSystemCount; i++) {
         if (gWaterSystems[i]) {
             delete gWaterSystems[i];
             gWaterSystems[i] = 0;
         }
     }
-    lbl_8055FADC = 0;
-    if (lbl_8055CF6C != -1) {
-        mrModelUnload(lbl_8055CF6C);
-        lbl_8055CF6C = -1;
+    gWaterSystemCount = 0;
+    if (gSurfWaveModel != -1) {
+        mrModelUnload(gSurfWaveModel);
+        gSurfWaveModel = -1;
     }
 }
 }
@@ -356,7 +356,7 @@ int HasWater(void) { return gWaterSystems != 0; }
 
 void DrawWater(void) {
     int v = GetCurrentViewIndex();
-    if (gWaterSystems[v] && lbl_8055CF70) {
+    if (gWaterSystems[v] && gWaterDrawEnabled) {
         int old = SetFogEnabled(0);
         gWaterSystems[v]->Draw();
         SetFogEnabled(old);
@@ -506,10 +506,10 @@ WaterEnvMap::WaterEnvMap(void) {
         const char* name = "wenv_mod.mod";
         LoadModel(&envModel, name);
     }
-    if (lbl_8055FAFC == 0) {
+    if (gWaterSkyboxUsers == 0) {
         gWaterSkybox = new ("skybox") Skybox("env_sun.tex");
     }
-    lbl_8055FAFC++;
+    gWaterSkyboxUsers++;
     sky = gWaterSkybox;
     scale = 1.0f;
 }
@@ -528,7 +528,7 @@ WaterEnvMap::~WaterEnvMap(void) {
         envModel = -1;
     }
     if (sky) {
-        if (--lbl_8055FAFC == 0) {
+        if (--gWaterSkyboxUsers == 0) {
             delete gWaterSkybox;
             gWaterSkybox = 0;
         }
@@ -723,7 +723,7 @@ WaterSystem::~WaterSystem(void) {
 }
 
 void WaterSystem::Reflect(void* cam, f32 fov) {
-    if (env && lbl_8055CF71) {
+    if (env && gWaterReflectEnabled) {
         env->Render(cam, fov);
     }
 }

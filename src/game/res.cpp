@@ -110,7 +110,7 @@ struct ResSetHeader {
 class ResourceSet;
 
 ModuleTag lbl_8055DFF0;
-u8 lbl_8055DFF8;           // initialised
+u8 gResourcesInitialized;
 u8 gResourceReadFailed;           // a read failed
 class TocLib* gTocLibrary;
 ResourceSet* gLoadedResourceSets;  // loaded sets
@@ -860,7 +860,7 @@ void CreateAsyncSetQueue(void);
 
 int InitializeTocLib(void) {
     CreateResourcePool();
-    lbl_8055DFF8 = 1;
+    gResourcesInitialized = 1;
     gTocLibrary = new ("toclib") TocLib;
     CreateAsyncSetQueue();
     return 1;
@@ -931,7 +931,7 @@ void ResourceEnd(void) {
     FreeAsyncResourcePool();
     delete gTocLibrary;
     gTocLibrary = 0;
-    lbl_8055DFF8 = 0;
+    gResourcesInitialized = 0;
     if ((s = gLoadedResourceSets) != 0) {
         for (; s; s = s->next) {
             DebugPrint("res: set never unloaded: %s with %d refs", s, s->refs);

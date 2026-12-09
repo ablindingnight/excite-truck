@@ -91,14 +91,14 @@ static MenuItem lbl_804B2FF8;            // this unit's end-of-menu tag
 u32 lbl_8055F678 = ARGB(0x7F, 0, 0, 0);
 u8 lbl_8055F67C;
 UIObjects* gEventPathObjects;
-bool lbl_8055F684;
-u8 lbl_8055F685;
+bool gEvPathScreenShown;
+u8 gCareerUnlockSoundPlayed;
 PtrInt gSelectedCupBar;
 PtrInt gLastUngatedCupBar;
 PtrInt gLastGatedCupBar;
-PtrInt lbl_8055F694;
+PtrInt gNextCupBar;
 u32 gSelectedEventBar;
-s32 lbl_8055F69C;
+s32 gScoreAccumulator;
 u8 gAdvanceToNextCup;  // first showing of the cup screen: advance to the next cup
 static EventUnlockFx gEventUnlockFx;            // unlock flash widget
 static FixedArray<u32, 5> gCupBars;       // events of the current path
@@ -316,13 +316,13 @@ void ShowEventUnlockedMessage(const char* title, const char* message) {
 }
 
 void fn_8027EE74(int x, f32* out, f32 t) {
-    lbl_8055F684 = x == 2;
+    gEvPathScreenShown = x == 2;
     fn_80236914(x, out, t);
 }
 
 int CheckCareerUnlockSound(void) {
-    if (!lbl_8055F685 && lbl_8055F684) {
-        lbl_8055F685 = 1;
+    if (!gCareerUnlockSoundPlayed && gEvPathScreenShown) {
+        gCareerUnlockSoundPlayed = 1;
         GetUIObjects()->PlaySound("unlocked_career");
     }
     return 0;
@@ -381,8 +381,8 @@ void ShowCareerDifficultyUnlocked(int level) {
     MenuDesc desc = defaults;
     desc.layout = NewModeLayout(index);
     desc.items = items;
-    lbl_8055F684 = 0;
-    lbl_8055F685 = 0;
+    gEvPathScreenShown = 0;
+    gCareerUnlockSoundPlayed = 0;
     UIDoMappedDialog(&desc, -999, -999, 1);
 }
 
@@ -429,7 +429,7 @@ static inline int TapLeftLeftRightRight(void) {
 }
 
 void add_anim_to_wait_for(const char* name) {
-    u8* l = (u8*)lbl_8055F69C;
+    u8* l = (u8*)gScoreAccumulator;
     if (!l) {
         return;
     }
@@ -557,7 +557,7 @@ int ShowCupSelectionScreen(s32* sel, EvPath* path) {
         SelectEvent(*sel);
         if (*sel < path->Count() - 1) {
             (*sel)++;
-            lbl_8055F694 = (PtrInt)&bars[*sel];
+            gNextCupBar = (PtrInt)&bars[*sel];
         }
     } else {
         SelectEvent(*sel);
@@ -571,7 +571,7 @@ int ShowCupSelectionScreen(s32* sel, EvPath* path) {
     gLastUngatedCupBar = 0;
     gLastGatedCupBar = 0;
     gEvPathCupHelp[0] = 0;
-    lbl_8055F694 = 0;
+    gNextCupBar = 0;
     return picked;
 }
 
@@ -740,7 +740,7 @@ void PlaySlotUnlockAnimation(void) {
         SafeSprintf(buf, 0x1E, "back_select_%d", EventSlot((EvCupBar*)gSelectedCupBar) + 1);
         StartSpecialUiAnime(buf);
     }
-    EvCupBar* next = (EvCupBar*)lbl_8055F694;
+    EvCupBar* next = (EvCupBar*)gNextCupBar;
     if (next) {
         gSelectedCupBar = 0;
         char buf[0x1E];
@@ -889,7 +889,7 @@ namespace {
 class ScoreAccumulator : public IContest, public MenuState {
 public:
     ScoreAccumulator(void) {
-        lbl_8055F69C = (s32)this;
+        gScoreAccumulator = (s32)this;
         inner = 0;
         tally = 0;
         sel = -1;
@@ -902,7 +902,7 @@ public:
         quit = 0;
     }
     virtual ~ScoreAccumulator(void) {
-        lbl_8055F69C = 0;
+        gScoreAccumulator = 0;
         delete tally;
     }
 
@@ -1199,7 +1199,7 @@ int ShowCupEventScreen(s32* event, IBracket* br, const EvResult* res, EvPath* pa
 }
 
 int ShowSelectedEventRecords(int) {
-    if (lbl_8055F684 && gSelectedEventBar) {
+    if (gEvPathScreenShown && gSelectedEventBar) {
         s32 a = ((EvEventBar*)gSelectedEventBar)->contest->Difficulty();
         ShowEventRecordsMenu((u8*)((EvEventBar*)gSelectedEventBar)->contest->EventId(), a);
     } else {
@@ -1544,12 +1544,12 @@ inline void EvCupBar::Update(void) {
             f32 t = timer - fade;
             timer = 0.0f > t ? 0.0f : t;
         }
-        if ((u8*)this == (u8*)lbl_8055F694) {
+        if ((u8*)this == (u8*)gNextCupBar) {
             char buf[30];
             SafeSprintf(buf, 30, "unlock_%d", CupSlot(this) + 1);
             if (GetSpecialUiAnimeState(buf) == 2) {
                 StopSpecialUiAnime(buf);
-                lbl_8055F694 = 0;
+                gNextCupBar = 0;
                 SelectEvent(gCupBars.Find(this));
             }
         }
@@ -1835,7 +1835,7 @@ inline void ScoreAccumulator::Update(void) {
     } else {
         ShowResultsWhenIdle(this);
     }
-    if (lbl_8055F684) {
+    if (gEvPathScreenShown) {
         f32 dt = GetUIFrameTime();
         t = tally;
         s32 lo = t->Value();

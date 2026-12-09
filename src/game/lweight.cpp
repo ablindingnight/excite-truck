@@ -38,7 +38,7 @@ void save_simple_tga(const char* name, WeightImage* img);
 }
 
 ModuleTag lbl_8055FA88;
-u8 lbl_8055FA90;        // weights fixed (one layer everywhere)
+u8 gLayerWeightsFixed;        // weights fixed (one layer everywhere)
 s32 gLayerWeightTextureHandles[6];    // weight texture handles
 void* gGroundWeightTextures[6];  // weight textures
 
@@ -120,7 +120,7 @@ void LoadLayerWeightMaps(void) {
         }
         gGroundWeightTextures[i] = (gLayerWeightTextureHandles[i] == -2) ? NULL : GetGxTexture(gLayerWeightTextureHandles[i]);
     }
-    lbl_8055FA90 = HasSwlmap();
+    gLayerWeightsFixed = HasSwlmap();
 }
 
 void ReleaseLayerWeightTextures(void) {
@@ -131,7 +131,7 @@ void ReleaseLayerWeightTextures(void) {
 }
 
 int GetLayerWeight(short x, short z, int layer) {
-    if (lbl_8055FA90) {
+    if (gLayerWeightsFixed) {
         return layer == 1 ? 0xFF : 0;
     }
     u8 w = 0;

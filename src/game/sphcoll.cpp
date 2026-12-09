@@ -1893,7 +1893,7 @@ struct EdgeFrame {
     RVec3 pos;
 };
 
-u8 lbl_80435020[0x30];  // scratch tube volume for box edges
+u8 gBoxEdgeTube[0x30];  // scratch tube volume for box edges
 
 // p against box q's edges: the four edges along each of q's x and z axes are tested as tubes of
 // radius 0.75 inset by that radius.
@@ -1940,7 +1940,7 @@ int CollideTubeBoxEdges(TubeShape* p, BoxShape* q) {
             e.pos.x += ab->dir.x * k;
             e.pos.y += ab->dir.y * k;
             e.pos.z += ab->dir.z * k;
-            t = new (lbl_80435020) TubeShape(q->owner, (const RMtx*)&e, LoadF(&q->stiff),
+            t = new (gBoxEdgeTube) TubeShape(q->owner, (const RMtx*)&e, LoadF(&q->stiff),
                                              LoadF(&q->skin), 0.75f, LoadF(&ai.ext));
             hit |= CollideTubes(t, p, 1, q);
         }

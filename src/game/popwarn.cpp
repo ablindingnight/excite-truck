@@ -76,8 +76,8 @@ extern "C" const ModeEntry gMainMenuModes[5];  // defined inside the extern "C" 
 extern s32 lbl_8055BEF0;
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
-extern "C" s32 lbl_8055BEA8;
-extern "C" s32 lbl_8055BEC0;
+extern "C" s32 gChallengeMenuMode;
+extern "C" s32 gMainMenuLastSlot;
 
 ModuleTag lbl_8055F250;
 MenuItem lbl_804988F0;  // this unit's end-of-menu tag
@@ -85,7 +85,7 @@ u32 lbl_8055F258 = ARGB(0x7F, 0, 0, 0);
 s32 lbl_8055F25C;
 u8 gCareerModeActive;  // career mode active
 f32 gMenuMusicBaseVolume;
-u8 lbl_8055F268;
+u8 gMenuMusicVolumeSaved;
 
 extern "C" void GamePanic(const char* fmt, ...);
 
@@ -446,9 +446,9 @@ extern "C" {
 // Kiosk attract loop: logos, idle menu (or the attract movie), then the E3 track picker; loads the
 // chosen demo track with its song.
 void HandleKioskAttractLoop(void) {
-    if (!lbl_8055F268) {
+    if (!gMenuMusicVolumeSaved) {
         gMenuMusicBaseVolume = GetMenuMusicVolume();
-        lbl_8055F268 = 1;
+        gMenuMusicVolumeSaved = 1;
     }
     gCareerModeActive = 1;
     SetControllerConfig(0);
@@ -522,7 +522,7 @@ class LocString;
 extern "C" {
 }
 
-extern u32 lbl_8055D430;
+extern u32 gGameFlags;
 
 #include "game/flagguard.h"
 
@@ -656,10 +656,10 @@ void MenuDoDemo(void) {
 }  // extern "C"
 
 s32 gMainMenuMode;
-u8 lbl_8055F270;
-u8 lbl_8055F271;
-s32 lbl_8055F274;
-u8* lbl_8055F278;
+u8 gInCareerDifficultyMenu;
+u8 gInChallengeDifficultyMenu;
+s32 gThankYouStartTime;
+u8* gThankYouLogo;
 
 extern "C" {
 
@@ -723,10 +723,10 @@ int BlinkKioskGroup(void) {
     return 0;
 }
 
-s32 lbl_8055BEA8 = 4;
+s32 gChallengeMenuMode = 4;
 s32 gMainMenuIndex = -1;
-s32 lbl_8055BEB0 = -1;
-s32 lbl_8055BEB4 = -1;
+s32 gCareerDifficultyIndex = -1;
+s32 gChallengeDifficultyIndex = -1;
 void SetUpMainMenu(void) {
     UISetMenuIndex(gMainMenuIndex);
     for (int i = 1; i < gMainMenuModes[gMainMenuMode].count; i++) {
@@ -752,17 +752,17 @@ void fn_8024778C(void) {
         sLastMode = gMainMenuMode;
         switch (gMainMenuMode) {
         case 2:
-            lbl_8055BEB0 = 1;
+            gCareerDifficultyIndex = 1;
             break;
         case 3:
-            lbl_8055BEB0 = 2;
+            gCareerDifficultyIndex = 2;
             break;
         default:
-            lbl_8055BEB0 = 0;
+            gCareerDifficultyIndex = 0;
             break;
         }
     }
-    UISetMenuIndex(lbl_8055BEB0);
+    UISetMenuIndex(gCareerDifficultyIndex);
     switch (gMainMenuMode) {
     case 1:
         UIDisableGroup(2);
@@ -783,7 +783,7 @@ void fn_8024778C(void) {
     }
 }
 
-void StoreCareerDifficultyChoice(struct Window*) { lbl_8055BEB0 = UIGetMenuIndex(); }
+void StoreCareerDifficultyChoice(struct Window*) { gCareerDifficultyIndex = UIGetMenuIndex(); }
 
 // Career difficulty menu.
 int ShowCareerDifficultyMenu(void) {
@@ -804,18 +804,18 @@ int ShowCareerDifficultyMenu(void) {
 
 void fn_80247A0C(void) {
     static s32 sLastMode = 4;
-    if (sLastMode != lbl_8055BEA8) {
-        sLastMode = lbl_8055BEA8;
-        switch (lbl_8055BEA8) {
+    if (sLastMode != gChallengeMenuMode) {
+        sLastMode = gChallengeMenuMode;
+        switch (gChallengeMenuMode) {
         case 5:
-            lbl_8055BEB4 = 1;
+            gChallengeDifficultyIndex = 1;
             break;
         default:
-            lbl_8055BEB4 = 0;
+            gChallengeDifficultyIndex = 0;
             break;
         }
     }
-    UISetMenuIndex(lbl_8055BEB4);
+    UISetMenuIndex(gChallengeDifficultyIndex);
     switch (sLastMode) {
     case 4:
         UIDisableGroup(2);
@@ -828,10 +828,10 @@ void fn_80247A0C(void) {
     }
 }
 
-void fn_80247AAC(struct Window*) { lbl_8055BEB4 = UIGetMenuIndex(); }
+void fn_80247AAC(struct Window*) { gChallengeDifficultyIndex = UIGetMenuIndex(); }
 
 // Challenge difficulty menu.
-s32 lbl_8055BEC0 = -1;
+s32 gMainMenuLastSlot = -1;
 
 int ShowChallengeDifficultyMenu(void) {
     MenuItem items[] = {
@@ -903,13 +903,13 @@ int ShowMainMenu(void) {
             }
         }
     }
-    lbl_8055BEA8 = 4;
+    gChallengeMenuMode = 4;
     if (IsChallengePathDone(0)) {
-        lbl_8055BEA8 = 5;
+        gChallengeMenuMode = 5;
     }
     if (IsUnlockAll()) {
         gMainMenuMode = 3;
-        lbl_8055BEA8 = 5;
+        gChallengeMenuMode = 5;
     }
     const ModeEntry* mode = &gMainMenuModes[gMainMenuMode];
     ModeList list;
@@ -918,14 +918,14 @@ int ShowMainMenu(void) {
     list.Add(12, !x && gMainMenuMode >= 3);
     list.Add(13, x);
     int y = IsChallengePathDone(1);
-    list.Add(14, !y && lbl_8055BEA8 >= 5);
+    list.Add(14, !y && gChallengeMenuMode >= 5);
     list.Add(15, y);
     list.Add(16, 0);
     int slot = IdentGetCurrentSlot();
-    if (lbl_8055BEC0 < 0 || lbl_8055BEC0 != slot) {
+    if (gMainMenuLastSlot < 0 || gMainMenuLastSlot != slot) {
         gMainMenuIndex = mode->a;
     }
-    lbl_8055BEC0 = slot;
+    gMainMenuLastSlot = slot;
     MenuItem items[] = {
         MenuItem(0, 5, &list, 0, 0),
         MenuItem(SetUpMainMenu),
@@ -945,9 +945,9 @@ int ShowMainMenu(void) {
     };
     for (;;) {
         int r;
-        if (lbl_8055F270) {
+        if (gInCareerDifficultyMenu) {
             r = 3;
-        } else if (lbl_8055F271) {
+        } else if (gInChallengeDifficultyMenu) {
             r = 6;
         } else {
             MenuDesc desc = {0, 0, (int (*)(int*))UpdateMultiplayerOption, 0, 0};
@@ -958,17 +958,17 @@ int ShowMainMenu(void) {
         if (r == 3) {
             int d = ShowCareerDifficultyMenu();
             if (d != -1) {
-                lbl_8055F270 = 1;
+                gInCareerDifficultyMenu = 1;
                 return d;
             }
-            lbl_8055F270 = 0;
+            gInCareerDifficultyMenu = 0;
         } else if (r == 6) {
             int d = ShowChallengeDifficultyMenu();
             if (d != -1) {
-                lbl_8055F271 = 1;
+                gInChallengeDifficultyMenu = 1;
                 return d;
             }
-            lbl_8055F271 = 0;
+            gInChallengeDifficultyMenu = 0;
         } else {
             return r;
         }
@@ -1002,9 +1002,9 @@ static inline f32 BobCurve(f32 x, f32 y, f32 u) {
 
 extern "C" {
 
-// Attract-mode cursor drift: x eases in with a sway 1.5 s after lbl_8055F274; y follows a fixed curve over x.
+// Attract-mode cursor drift: x eases in with a sway 1.5 s after gThankYouStartTime; y follows a fixed curve over x.
 void CalculateAttractModeCursorDrift(f32 x, f32 y, f32* outX, f32* outY) {
-    int ms = GetMilliseconds() - lbl_8055F274 - 1500;
+    int ms = GetMilliseconds() - gThankYouStartTime - 1500;
     f32 t = MIN(1.0f, (f32)ms / 1000.0f);
     t = MAX(t, 0.0f);
     f32 u = 1.0f - t;
@@ -1031,7 +1031,7 @@ static inline void RestartRamps(u8* o) {
     a = S32(o, 0x4);
     b = S32(o, 0x8);
     SetRamp(o + 0x48, lbl_8055BEF0 + a, b);
-    u8* q = lbl_8055F278;
+    u8* q = gThankYouLogo;
     SetRamp(q + 0x54, a, b);
     U8(q, 0x44) = 0;
 }
@@ -1039,8 +1039,8 @@ static inline void RestartRamps(u8* o) {
 extern "C" {
 
 void fn_80248398(void) {
-    if (lbl_8055F278) {
-        RestartRamps(lbl_8055F278);
+    if (gThankYouLogo) {
+        RestartRamps(gThankYouLogo);
     }
 }
 
@@ -1063,14 +1063,14 @@ void DisplayThankYouScreen(void) {
         MenuItem(0, 5, &t, 0, 0),
         lbl_804988F0,
     };
-    lbl_8055F274 = GetMilliseconds();
-    lbl_8055F278 = (u8*)&logo;
+    gThankYouStartTime = GetMilliseconds();
+    gThankYouLogo = (u8*)&logo;
     MenuDesc desc = {"thankyou.lyt", 0, 0, 0, 0};
     desc.items = items;
     SetTextTransform(CalculateAttractModeCursorDrift);
     UIDoMappedDialog(&desc, -999, -999, 1);
     SetTextTransform(0);
-    lbl_8055F278 = 0;
+    gThankYouLogo = 0;
 }
 
 

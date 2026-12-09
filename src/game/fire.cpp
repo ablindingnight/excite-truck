@@ -401,7 +401,7 @@ const char* gBigFireEdgeTexture = "bfedge.tex";
 static const char* FireBaseTex(void) { return "firebase.tex"; }  /* Helper name unproven */
 const char* gBoostFireTextureName = "fireboost.tex";
 
-static const int lbl_802FA9F0[8] = {0, 7, 3, 2, 5, 4, 6, 1};
+static const int gBackfireFrameOrder[8] = {0, 7, 3, 2, 5, 4, 6, 1};
 
 extern "C" {
 int HandleBackfireEvent(const void* ev);
@@ -1485,7 +1485,7 @@ inline void BackfireMan::Fire(const BackfireEvt* ev) {
         e->a = ev->x;
         e->b = EfxRandomFloat(0.5f, 1.0f);
         e->c = EfxRandomMod(n);
-        e->d = fn_80288060(model, lbl_802FA9F0[e->c] % n);
+        e->d = fn_80288060(model, gBackfireFrameOrder[e->c] % n);
     } else {
         e->state = 0x12;
         e->a = ev->x;
@@ -1518,7 +1518,7 @@ void BackfireMan::Tick(int i, int on) {
             FireModel* model = GetEffectInfo(i);
             int n = model->nParts;
             e->c = (e->c + 1) % 8;
-            e->d = fn_80288060(model, lbl_802FA9F0[e->c] % n);
+            e->d = fn_80288060(model, gBackfireFrameOrder[e->c] % n);
         }
     }
     torch->Set(i, e->d);

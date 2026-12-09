@@ -64,8 +64,8 @@ public:
 
 
 extern "C" {
-extern const SoundInfo lbl_802F9630[13];
-extern const KeyInfo lbl_802F96CC[43];
+extern const SoundInfo gCollisionSoundInfo[13];
+extern const KeyInfo gCollisionKeyInfo[43];
 extern char lbl_80335D50[],lbl_80335D74[];
 extern float gPhysicsTime;extern int gPhysicsFrame;
 extern "C++" void* operator new[](unsigned long size, const char* tag);
@@ -74,7 +74,7 @@ extern "C++" void operator delete(void* p);
 void __destroy_arr(void*,void*,int,int);
 void* Create3DSound(const char*,int,void*,void*);
 void qsort(void*,unsigned long,unsigned long,int(*)(const void*,const void*));
-extern char lbl_80335D3C[],lbl_80335D80[];extern int lbl_80435C50[8];
+extern char lbl_80335D3C[],lbl_80335D80[];extern int gCollisionEffectFrames[8];
 extern CollisionSoundManager* gCollisionSoundManagerPtr;
 
 void* memset(void*,int,size_t);
@@ -139,7 +139,7 @@ int SendCollisionMessage(const Message* input){Message message=*input;AppendPhys
 
 void InitializeCollisionSoundManager(){CollisionSoundManager* p=new (lbl_80335D3C) CollisionSoundManager;gCollisionSoundManagerPtr=p;SetEventHandler(1,(void*)fn_801B3390);SetEventHandler(15,(void*)SendCollisionMessage);}
 
-void fn_801B34A4(){fn_801B3DBC(gCollisionSoundManagerPtr);memset(lbl_80435C50,0,0x20);}
+void fn_801B34A4(){fn_801B3DBC(gCollisionSoundManagerPtr);memset(gCollisionEffectFrames,0,0x20);}
 
 void ProcessCollisionResponse(Contact* first,Contact* second,const RVec3& position,const RVec3& inputA,const RVec3& inputB,int kind){
  RVec3 vectorA=inputA;RVec3 vectorB=inputB;
@@ -186,8 +186,8 @@ void ProcessCollisionResponse(Contact* first,Contact* second,const RVec3& positi
  if(PSVECDotProduct(&firstVelocity,&firstVelocity)>25.0f&&IsCarAgainstWorld(first,kind)){
   SurfaceMessage surface;surface.position=position;surface.velocity=firstVelocity;surface.material=first->body->material;surface.car=firstCar?firstCar->id:-1;AppendPhysMsg(0,(const Message*)&surface,0x20);
  }
- if(firstCar&&kind<8&&lbl_80435C50[firstCar->id]<gPhysicsFrame){
-  EffectMessage effect;effect.position=position;effect.velocity=firstVelocity;effect.vector=vectorB;effect.impact=impact;effect.car=firstCar->id;effect.kind=kind;AppendPhysMsg(5,(const Message*)&effect,0x30);lbl_80435C50[firstCar->id]=gPhysicsFrame;
+ if(firstCar&&kind<8&&gCollisionEffectFrames[firstCar->id]<gPhysicsFrame){
+  EffectMessage effect;effect.position=position;effect.velocity=firstVelocity;effect.vector=vectorB;effect.impact=impact;effect.car=firstCar->id;effect.kind=kind;AppendPhysMsg(5,(const Message*)&effect,0x30);gCollisionEffectFrames[firstCar->id]=gPhysicsFrame;
  }
  if(firstCar&&kind==109){Body* other=GetCarBodyFromContact(second);HandleCarContact(firstCar,other,&position,&vectorA);fn_801B3084(firstCar,other,&position,&vectorA);}
  RVec3 magnitudeVector;if(kind==110)ScaleVInto(vectorA,0.65f,magnitudeVector);else magnitudeVector=vectorA;
@@ -266,13 +266,13 @@ int Sound::vf14(void) { return 0; }
 
 extern "C" {
 
-void InitializeSoundPools(CollisionSoundManager* self){int pool=0;unsigned int at=0;for(;pool<6;pool++){int first=at;while(at<13&&lbl_802F9630[at].pool==pool)at++;int count=at-first;if(count<1)GamePanic(lbl_80335D50,pool);self->pools[pool].items=operator new[](count*8,lbl_80335D74);self->pools[pool].count=count;self->pools[pool].index=0;for(int i=0;i<count;i++){SoundTuple* item=(SoundTuple*)self->pools[pool].items+i;item->name=lbl_802F9630[first+i].name;item->gain=lbl_802F9630[first+i].gain;}}}
+void InitializeSoundPools(CollisionSoundManager* self){int pool=0;unsigned int at=0;for(;pool<6;pool++){int first=at;while(at<13&&gCollisionSoundInfo[at].pool==pool)at++;int count=at-first;if(count<1)GamePanic(lbl_80335D50,pool);self->pools[pool].items=operator new[](count*8,lbl_80335D74);self->pools[pool].count=count;self->pools[pool].index=0;for(int i=0;i<count;i++){SoundTuple* item=(SoundTuple*)self->pools[pool].items+i;item->name=gCollisionSoundInfo[first+i].name;item->gain=gCollisionSoundInfo[first+i].gain;}}}
 
 inline u32 NodeKeyFromInfoNew(const KeyInfo* row){int second=row->second;int first=row->first;if(first<0||second<0)return (u32)-1;u32 key=(second<<16)|(first&0xffff);if(first<second)key=(first<<16)|(second&0xffff);return key;}
 
-void BuildCollisionSoundTree(CollisionSoundManager* self){for(int i=0;i<43;i++){self->nodes[i].key=NodeKeyFromInfoNew(lbl_802F96CC+i);self->nodes[i].pool=self->pools+lbl_802F96CC[i].pool;self->nodes[i].left=0;self->nodes[i].right=0;}qsort(self->nodes,43,16,(int(*)(const void*,const void*))CompareNodeKeys);self->root=BuildCollisionSoundSubtree(self,self->nodes,43);}
+void BuildCollisionSoundTree(CollisionSoundManager* self){for(int i=0;i<43;i++){self->nodes[i].key=NodeKeyFromInfoNew(gCollisionKeyInfo+i);self->nodes[i].pool=self->pools+gCollisionKeyInfo[i].pool;self->nodes[i].left=0;self->nodes[i].right=0;}qsort(self->nodes,43,16,(int(*)(const void*,const void*))CompareNodeKeys);self->root=BuildCollisionSoundSubtree(self,self->nodes,43);}
 
-void InitializeCollisionSounds(CollisionSoundManager* self){const char* name=lbl_802F9630[0].name;for(int i=0;i<16;i++){Entry* entry=&self->entries[i].value;entry->sound=Create3DSound(name,5,&entry->d,&entry->a);entry->key1=0;entry->key2=0;entry->time=-5.0f;}self->next=0;}
+void InitializeCollisionSounds(CollisionSoundManager* self){const char* name=gCollisionSoundInfo[0].name;for(int i=0;i<16;i++){Entry* entry=&self->entries[i].value;entry->sound=Create3DSound(name,5,&entry->d,&entry->a);entry->key1=0;entry->key2=0;entry->time=-5.0f;}self->next=0;}
 
 void ClearCollisionEntries(CollisionSoundManager* self){for(int i=0;i<16;i++){self->entries[i].value.key1=0;self->entries[i].value.key2=0;self->entries[i].value.time=-5.0f;}}
 
@@ -305,18 +305,18 @@ char lbl_80335D3C[]="CollisionSoundMan";
 char lbl_80335D50[]="collide: sound pool %d is empty!";
 char lbl_80335D74[]="sound pool";
 char lbl_80335D80[]="collide: tree nodes can't have the same key";
-// DUMP_DATA lbl_802F9630 {cstrptr,s32,f32}
-extern const SoundInfo lbl_802F9630[13]={
-#include "dumpdata/lbl_802F9630.inc"
+// DUMP_DATA gCollisionSoundInfo {cstrptr,s32,f32}
+extern const SoundInfo gCollisionSoundInfo[13]={
+#include "dumpdata/gCollisionSoundInfo.inc"
 };
-// DUMP_DATA lbl_802F96CC {s32,s32,s32}
-extern const KeyInfo lbl_802F96CC[43]={
-#include "dumpdata/lbl_802F96CC.inc"
+// DUMP_DATA gCollisionKeyInfo {s32,s32,s32}
+extern const KeyInfo gCollisionKeyInfo[43]={
+#include "dumpdata/gCollisionKeyInfo.inc"
 };
 }
 
 extern "C" {
-int lbl_80435C50[8];
+int gCollisionEffectFrames[8];
 ModuleTag lbl_8055E6B8;
 CollisionSoundManager* gCollisionSoundManagerPtr;
 }

@@ -48,8 +48,8 @@ struct PathScreenBuf;
 }  // namespace
 extern PathScreenBuf* gChallengeScreen;
 
-extern bool lbl_8055F3E9;
-extern u8 lbl_8055F3EC;
+extern bool gChallengeScreenShown;
+extern u8 gChallengeUnlockSoundPlayed;
 extern u8 gShowingChallengeRecords;
 extern u8 gChallengePickingEvent;
 
@@ -312,7 +312,7 @@ void SetPlayerController(int pad, int slot);
 void RunEventStart(CareerRun* r);
 int fn_802E8D84(void);
 void SaveMemCard(void);
-extern u8 lbl_8055F3E8;
+extern u8 gChallengeUnlockPending;
 extern ChalPath* gChallengePath;
 }
 
@@ -359,15 +359,15 @@ ModuleTag lbl_8055F3D8;
 MenuItem lbl_80498F00;
 u32 lbl_8055F3E0 = ARGB(0x7F, 0, 0, 0);
 ChalPath* gChallengePath;  // the challenge path
-u8 lbl_8055F3E8;
-bool lbl_8055F3E9;
+u8 gChallengeUnlockPending;
+bool gChallengeScreenShown;
 u8 gShowingChallengeRecords;
 u8 gChallengePickingEvent;  // event picking (not difficulty picking)
-u8 lbl_8055F3EC;
+u8 gChallengeUnlockSoundPlayed;
 static UnlockAnim sUnlockAnim;  // lbl_80498F20
 
 // Per-difficulty values (10, 6, 8), indexed by fn_802625D4.
-int lbl_80345B40[3] = {10, 6, 8};
+int gLevelNodePictures[3] = {10, 6, 8};
 
 namespace {
 
@@ -408,7 +408,7 @@ struct PathScreenBuf {
             delete sound;
             sound = 0;
         }
-        lbl_8055F3EC = 0;
+        gChallengeUnlockSoundPlayed = 0;
         for (int i = 0; i < numEvents; i++) {
             delete events.data[i];
         }
@@ -498,7 +498,7 @@ struct PathScreenBuf {
     }
     static void Fade(int x, f32* out, f32 t) {
         fn_80236914(x, out, t);
-        lbl_8055F3E9 = x == 2;
+        gChallengeScreenShown = x == 2;
     }
     static void HideLevels(void) {
         for (int i = 0; i < gChallengeScreen->numLevels; i++) {
@@ -591,9 +591,9 @@ struct PathScreenBuf {
 
     // Shows the map's menu; returns -1 when backed out, -2 when an event was picked.
     int Run(void) {
-        if (lbl_8055F3E8) {
+        if (gChallengeUnlockPending) {
             ShowUnlockMessage(arg + 1);
-            lbl_8055F3E8 = 0;
+            gChallengeUnlockPending = 0;
             if (arg == 0) {
                 gChallengePickingEvent = 0;
                 return -1;
@@ -675,9 +675,9 @@ public:
 extern "C" {
 
 int ResetPathFlags(int*) {
-    if (lbl_8055F3E9 && !lbl_8055F3EC) {
+    if (gChallengeScreenShown && !gChallengeUnlockSoundPlayed) {
         gChallengeScreen->sound->Play();
-        lbl_8055F3EC = 1;
+        gChallengeUnlockSoundPlayed = 1;
     }
     return 0;
 }
@@ -766,7 +766,7 @@ void RunChallengeEvent(void) {
             SaveMemCard();
         }
         if (!wasComplete && nowComplete) {
-            lbl_8055F3E8 = 1;
+            gChallengeUnlockPending = 1;
         }
     }
 }
@@ -807,7 +807,7 @@ void EventNode::Exit(void) {}
 int EventNode::Key(int key) { return 0; }
 
 void EventNode::Update(void) {
-    if (f1E && lbl_8055F3E9 && !gShowingChallengeRecords) {
+    if (f1E && gChallengeScreenShown && !gShowingChallengeRecords) {
         UpdateUIPulse(0);
         f1E = 0;
     }
@@ -893,7 +893,7 @@ void LevelNode::Exit(void) {}
 int LevelNode::Key(int key) { return 0; }
 
 void LevelNode::Update(void) {
-    if (f1F && lbl_8055F3E9) {
+    if (f1F && gChallengeScreenShown) {
         UpdateUIPulse(0);
         f1F = 0;
     }
@@ -921,10 +921,10 @@ void LevelNode::Draw(void) {
     u32 tile;
     CalculateScreenPosition(&x, &y, this->x, this->y);
     tile = 0xFFFFFFFF;
-    part = lbl_80345B40[index] + 1;
+    part = gLevelNodePictures[index] + 1;
     color = 0xFFFFFFFF;
     if (sel) {
-        part = lbl_80345B40[index];
+        part = gLevelNodePictures[index];
         color = 0xFFFFFFFF;
         tile = 0xFFFFFFFF;
     } else if (open) {
@@ -935,7 +935,7 @@ void LevelNode::Draw(void) {
     static f32 sSmallH = kSmall * (f32)h;
     static f32 sBigW = kBig * (f32)w;
     static f32 sBigH = kBig * (f32)h;
-    if (f1E && lbl_8055F3E9) {
+    if (f1E && gChallengeScreenShown) {
         UIShowGroup(index + 10);
     } else {
         UIHideGroup(index + 10);

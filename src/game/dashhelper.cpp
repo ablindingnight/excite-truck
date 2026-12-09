@@ -262,23 +262,23 @@ ModuleTag lbl_8055D478;
 u32 lbl_8055D480 = ARGB(0x7F, 0, 0, 0);
 u32 gDashBevelLight = ARGB(100, 0xFF, 0xFF, 0xFF);
 u32 gDashBevelDark = ARGB(100, 0, 0, 0);
-u32 lbl_8055D48C = ARGB(0xFF, 0xA6, 0xB3, 0xB3);
+u32 gDashBarColor = ARGB(0xFF, 0xA6, 0xB3, 0xB3);
 
 s32 gDashTextHeight = -1;  // text line height
 s32 gHelpArrowModel = -1;  // help arrow model
 s32 gLastCountdownNumber = -1;  // last countdown number
-const char* lbl_80558A9C = "center_rows.art";
-const char* lbl_80558AA0 = "centerrows2.art";
+const char* gCenterRowsArtName = "center_rows.art";
+const char* gMultiCenterRowsArtName = "centerrows2.art";
 
 QueuedRect gQueuedRectangles[256];
 ScreenBox lbl_80350EB0;
 ScreenBox gDashScreenBox;
-ScreenBox lbl_80350ED8[4];
+ScreenBox gPlayerViewBoxes[4];
 ViewLayout gPlayerViewLayouts[4];
 DashRowList gDashLeftRows;  // left rows
 DashRowList gDashRightRows;  // right rows
 DashRowList gDashCenterRows;  // centre rows
-BoxInfo lbl_80351738;
+BoxInfo gDashCenterBox;
 
 int gDashTextFont;  // font
 int gDashDigitFont;  // digit font
@@ -291,7 +291,7 @@ DashSoundPlayer* gDashSoundPlayerPtr;
 ILayout* gDashLapTitleLayout;
 GameSound* gDashCountdownLowSound;
 GameSound* gDashCountdownHighSound;
-gArtSet* lbl_8055D4BC;
+gArtSet* gStartArt;
 gArtSet* gDashFontArt;
 int gDashFont;
 int gDashFont2;
@@ -375,7 +375,7 @@ void DrawDashRows(int player) {
     }
     f32 pad = gDashLeftRows.wide ? 56.0f : 0.0f;
     f32 maxSlide = 0.0f;
-    barColor = lbl_8055D48C;
+    barColor = gDashBarColor;
     for (i = 0; i < gDashLeftRows.count; i++) {
         row = &gDashLeftRows.rows[i];
         char buf[16];
@@ -470,7 +470,7 @@ void DrawDashBarRows(int player) {
     y += top;
     f32 pad = gDashRightRows.wide ? 56.0f : 0.0f;
     f32 maxSlide = 0.0f;
-    barColor = lbl_8055D48C;
+    barColor = gDashBarColor;
     for (i = 0; i < gDashRightRows.count; i++) {
         row = &gDashRightRows.rows[i];
         char buf[16];
@@ -666,16 +666,16 @@ void UnloadHelpArrow(void) {
 }
 
 void LoadStartSounds(const char* name) {
-    lbl_8055D4BC = gArtGet(name);
+    gStartArt = gArtGet(name);
     gDashCountdownLowSound = CreateSound2D("321low.sfx", 1);
     gDashCountdownHighSound = CreateSound2D("321high.sfx", 1);
 }
 
 void ClearDashboardResources(void) {
-    if (lbl_8055D4BC) {
-        gArtForget(lbl_8055D4BC);
+    if (gStartArt) {
+        gArtForget(gStartArt);
     }
-    lbl_8055D4BC = 0;
+    gStartArt = 0;
     if (gDashCountdownLowSound) {
         delete gDashCountdownLowSound;
     }
@@ -822,9 +822,9 @@ void LoadDashboardAssets(void) {
     gDashLapTitleLayout = LoadOverlayLayout("laptitle.val");
     int n = GetNumPlayers();
     if (n > 1) {
-        lbl_80351738.Init(lbl_80558AA0, 13.0f);
+        gDashCenterBox.Init(gMultiCenterRowsArtName, 13.0f);
     } else {
-        lbl_80351738.Init(lbl_80558A9C, 23.0f);
+        gDashCenterBox.Init(gCenterRowsArtName, 23.0f);
     }
     gDashCenterWrapWidth = n > 2 ? 128.0f : 240.0f;
     if (n == 1) {
@@ -838,10 +838,10 @@ void LoadDashboardAssets(void) {
 }
 
 void FreeDashHelper(void) {
-    if (lbl_80351738.art) {
-        gArtForget(lbl_80351738.art);
+    if (gDashCenterBox.art) {
+        gArtForget(gDashCenterBox.art);
     }
-    lbl_80351738.art = 0;
+    gDashCenterBox.art = 0;
     ReleaseGTextFont(gDashDigitFont);
     gDashDigitFont = 0;
     if (gDashLapTitleLayout) {
@@ -1384,7 +1384,7 @@ void SetScreenViewports(int n) {
         gPlayerViewLayouts[i].right = 640.0f / cols - views[i].right;
         gPlayerViewLayouts[i].centerX = (gPlayerViewLayouts[i].left + gPlayerViewLayouts[i].right) / 2;
         gPlayerViewLayouts[i].centerY = (gPlayerViewLayouts[i].top + gPlayerViewLayouts[i].bottom) / 2;
-        lbl_80350ED8[i] = views[i];
+        gPlayerViewBoxes[i] = views[i];
     }
     lbl_8055D4A4 = 1;
 }
@@ -1411,9 +1411,9 @@ f32 GetCenterX(void) { return (gDashScreenBox.left + gDashScreenBox.right) / 2; 
 
 f32 GetScreenCenterY(void) { return (gDashScreenBox.top + gDashScreenBox.bottom) / 2; }
 
-f32 fn_80011EB0(int player) { return lbl_80350ED8[player].right; }
+f32 fn_80011EB0(int player) { return gPlayerViewBoxes[player].right; }
 
-f32 GetPlayerViewTopEdge(int player) { return lbl_80350ED8[player].top; }
+f32 GetPlayerViewTopEdge(int player) { return gPlayerViewBoxes[player].top; }
 
 f32 GetMaxDigitWidth(void) {
     f32 max = 0.0f;

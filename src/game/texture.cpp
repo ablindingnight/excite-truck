@@ -751,7 +751,7 @@ s32 CreateRenderTargetTexture(u16 w, u16 h, int unused, u32 flags) {
     return t - gTextureList;
 }
 
-s32 lbl_8055D06C = -2;
+s32 gCurrentRenderTexture = -2;
 
 void DestroyTextureEntry(s32 id) {
     TexListEntry* t = &gTextureList[id];
@@ -768,10 +768,10 @@ void fn_802CB288(s32 id) { fn_802DB2C4(gTextureList[id].gx); }
 void SetRenderTexture(s32 id) {
     if (id != -1 && id != -2) {
         SetRenderTargetTexture(gTextureList[id].gx);
-        lbl_8055D06C = id;
+        gCurrentRenderTexture = id;
     } else {
         CopyEfbToRenderTarget();
-        lbl_8055D06C = -2;
+        gCurrentRenderTexture = -2;
     }
 }
 

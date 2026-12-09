@@ -30,7 +30,7 @@ extern f32 __float_epsilon[];
 extern CreditsFade* gCreditsFade;
 extern void* gCreditBackground;
 extern CreditsKeyEnabler* gCreditsKeyEnabler;
-extern u8 lbl_8055F450;
+extern u8 gCreditsSkippable;
 
 void fn_80236914(int, f32*, f32);
 void StartSpecialUiAnime(const char*);
@@ -89,7 +89,7 @@ CreditStateListFields gCreditStates;
 CreditsFade* gCreditsFade;
 void* gCreditBackground;
 CreditsKeyEnabler* gCreditsKeyEnabler;
-u8 lbl_8055F450;
+u8 gCreditsSkippable;
 
 
 void* __construct_new_array(void*,void*,void*,unsigned long,unsigned long);
@@ -347,7 +347,7 @@ f32 gCreditsHoldTime=1.5f;
 
 // Definitions ordered by validated original identity, not pair position.
 extern "C" void ShowCredits(int before,u8 allowSkip,int after) {
-    lbl_8055F450=allowSkip;
+    gCreditsSkippable=allowSkip;
     int previous=GetCurrentSong();UpdateMusicTrackIndex(1);
     if(before)FadeOutCredits();
     ValueTable* table=TryLoadValueTable("credits.val");
@@ -623,7 +623,7 @@ extern "C" void FadeOutCredits(void) {
 }
 
 static inline bool CreditTimerDone(void){return gCreditsKeyEnabler && gCreditsKeyEnabler->done;}
-extern "C" int fn_80265B5C(void){return CreditTimerDone() || lbl_8055F450;}
+extern "C" int fn_80265B5C(void){return CreditTimerDone() || gCreditsSkippable;}
 
 CreditsQuitHotkey::~CreditsQuitHotkey(void) {}
 

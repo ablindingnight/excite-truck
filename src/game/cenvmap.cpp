@@ -91,8 +91,8 @@ s32 gAmbientMapTexture;  // ambmap.tex
 bool gDrawEnvMapThisFrame;  // draw this frame
 s32 gImapTexture;  // imap.tex (blend target)
 u8 gShowEnvMapPreview;
-s32 lbl_8055ED14;  // mode
-u8 lbl_8055ED18;
+s32 gEnvMapMode;
+u8 gEnvMapsLoaded;
 s32 gEnvMapObjectTexture;  // current object texture
 
 TFixed<EnvTex, 64> gEnvTextures;
@@ -116,7 +116,7 @@ static inline void Rotate(EVec2* p, f32 a) {
 
 extern "C" {
 
-int fn_80202BE4(void) { return lbl_8055ED14 != 2; }
+int fn_80202BE4(void) { return gEnvMapMode != 2; }
 
 void DrawEnvMapPreview(s32 rt) {
     s32 tex[2] = {-1, rt};
@@ -450,8 +450,8 @@ void RenderEnvMap(const EFrame* cam, const ValVec3* v, int objects) {
 
 void LoadEnvironmentMaps(int mode) {
     char buf[32];
-    lbl_8055ED14 = mode;
-    lbl_8055ED18 = 1;
+    gEnvMapMode = mode;
+    gEnvMapsLoaded = 1;
     const char* name = "cenvmap.tex";
     const char* tn = name;
     if (mode == 1) {
@@ -485,7 +485,7 @@ void ForgetEnvMapTexture(s32* tex) {
 }
 
 void FreeEnvMaps(void) {
-    lbl_8055ED18 = 0;
+    gEnvMapsLoaded = 0;
     if (gEnvMapRenderTarget != -2) {
         DestroyTextureEntry(gEnvMapRenderTarget);
         gEnvMapRenderTarget = -2;

@@ -15,13 +15,13 @@ typedef struct CallbackList {
     s32 count;
     void (*fns[4])(void);
 } CallbackList;
-extern CallbackList lbl_8041D728[];
+extern CallbackList gCallbackLists[];
 
 extern char lbl_8055DF08;
 // Callback list `id` (-1..3), or 0.
 static inline CallbackList *GetCallbackList(s32 id) {
     if (id >= -1 && id < 4) {
-        return lbl_8041D728 + id + 1;
+        return gCallbackLists + id + 1;
     }
     return 0;
 }
@@ -66,7 +66,7 @@ void ExitWithCallbacks(s32 arg0) {
 
 
 /* .bss owned by this unit (0x8041D728-0x8041D78C): callback lists -1..3. */
-CallbackList lbl_8041D728[5];
+CallbackList gCallbackLists[5];
 
 }  // extern "C"
 

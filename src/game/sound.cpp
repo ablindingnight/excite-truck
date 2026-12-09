@@ -12,7 +12,7 @@
 extern "C" {
 char* strncpy(char* dst, const char* src, size_t n);
 void DebugPrint(const char* fmt, ...);  // debug print
-extern u32 lbl_8055D430;  // debug flags
+extern u32 gGameFlags;
 void InitializeMusicBuffer(void);   // music init
 void ShutdownMusicPlayer(void);   // music shutdown
 }
@@ -46,7 +46,7 @@ public:
 
 ModuleTag lbl_8055ED78;
 SoundManager* gSoundManagerPtr;  // sound manager
-u8 lbl_8055ED84;             // no sound devices
+u8 gNoSoundDevices;
 s32 gSoundPlayerCount;            // players
 s32 gSoundPlayerIds[4];         // player ids
 s32 gSound3DPoolUsers;            // live 3D sounds
@@ -56,7 +56,7 @@ s32 gSoundGrabFailures;            // failed grabs
 extern "C" {
 
 int InitializeSoundManager(void) {
-    InitializeAudioMixer(lbl_8055ED84 == 0);
+    InitializeAudioMixer(gNoSoundDevices == 0);
     DebugPrint("using sound mixer %s", GetMixerByIndex(GetCurrentMixerIndex())->Name());
     gSoundManagerPtr = new ("SoundManager") SoundManager(GetMixerByIndex(GetCurrentMixerIndex()));
     if (gSoundManagerPtr) {
@@ -67,7 +67,7 @@ int InitializeSoundManager(void) {
         delete gSoundManagerPtr;
         gSoundManagerPtr = NULL;
     }
-    ShutdownMixer(lbl_8055ED84 == 0);
+    ShutdownMixer(gNoSoundDevices == 0);
     return 0;
 }
 
@@ -75,7 +75,7 @@ void ShutdownSound(void) {
     ShutdownMusicPlayer();
     delete gSoundManagerPtr;
     gSoundManagerPtr = NULL;
-    ShutdownMixer(lbl_8055ED84 == 0);
+    ShutdownMixer(gNoSoundDevices == 0);
 }
 
 int IsSoundActive(void) { return gSoundManagerPtr != NULL; }
@@ -192,7 +192,7 @@ extern "C" void fn_802067C8(GameSound* s, Listener* l, int n) {
 void GameSound::PreUpdate(Listener* l, int n) {}
 
 /* Helper name unproven */
-static inline int SoundMuted(void) { return (lbl_8055D430 & 1) && (lbl_8055D430 & 0x200); }
+static inline int SoundMuted(void) { return (gGameFlags & 1) && (gGameFlags & 0x200); }
 
 extern "C" void UpdateGameSound(GameSound* s, Listener* l, int n) {
     int state = s->dev->State();

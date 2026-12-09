@@ -174,7 +174,7 @@ extern const u32 lbl_8055EBB0 = ARGB(0xFF, 0xFF, 0, 0);
 extern const f32 lbl_8055EBB4 = DegToRad(45.0f);
 extern const u32 lbl_8055EBB8 = ARGB(0x7F, 0, 0, 0);
 extern const f32 WheelTurnAngle;
-extern const f32 lbl_8055EBBC = WheelTurnAngle;  // wheel turn scale
+extern const f32 gWheelTurnScale = WheelTurnAngle;
 extern const s32 lbl_8055EBC0 = ARGB(0xFF, 0xFF, 0xFF, 0);
 u8 lbl_8055EBC4;
 CarModel* gPlayerCarModel;  // the player's own car
@@ -745,7 +745,7 @@ void DrawDashboardOverlay(CarModel* m) {
         DrawJointModel(m->shiftLight, &m->frame);
     }
     if (m->drawWheel) {
-        SetJointRotationZ(m->wheelBone, -lbl_8055EBBC * m->car->wheelTurn);
+        SetJointRotationZ(m->wheelBone, -gWheelTurnScale * m->car->wheelTurn);
         DrawJointModel(m->wheelBone, &m->frame);
     }
 }

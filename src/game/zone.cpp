@@ -63,7 +63,7 @@ extern "C" {
 void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
 extern "C" f32 fn_8013CB3C(void);
-extern u8 lbl_8055E1BC;  // timed-out-of-zone mode
+extern u8 gZoneSuddenDeath;
 
 extern f32 gPhysicsTime;     // current race time
 extern f32 __float_epsilon[];  // FLT_EPSILON (MSL)
@@ -278,7 +278,7 @@ struct ZoneCar {
     }
     int AddTime(f32 dt) {
         int r = 1;
-        if (lbl_8055E1BC) {
+        if (gZoneSuddenDeath) {
             f32 old = timeLeft;
             timeLeft = Clamp01(old + dt / lbl_8056149C);
             if (old < timeLeft) {
@@ -287,7 +287,7 @@ struct ZoneCar {
                 EndCombo();
                 EndStreak();
                 tA8.Start();
-                if (!lbl_8055E1BC) {
+                if (!gZoneSuddenDeath) {
                     refill = 1;
                 }
                 r = 0;
@@ -316,7 +316,7 @@ struct ZoneCar {
         tA0.Start();
         EndCombo();
         EndStreak();
-        if (!lbl_8055E1BC) {
+        if (!gZoneSuddenDeath) {
             AddTime(lbl_8056149C);
         }
     }
@@ -819,7 +819,7 @@ u32 lbl_8055E1B0 = ARGB(0xFF, 0xFF, 0, 0);
 u32 lbl_8055E1B4 = ARGB(0xFF, 0xFF, 0, 0);
 static MenuItem lbl_8042FB28;
 extern const u32 lbl_8055E1B8 = ARGB(0x7F, 0, 0, 0);
-u8 lbl_8055E1BC;
+u8 gZoneSuddenDeath;
 ZoneMaster* gZoneMaster;
 extern const u32 lbl_8055E1C4 = ARGB(0xFF, 0x2A, 0x85, 0xF0);
 Tune gZoneTuning;
@@ -1008,7 +1008,7 @@ u32 GetZoneLevelColor(u32 i) {
 extern "C" DeityCar* GetDeityCarByIndex(int i);
 
 // Ring-hit pitch per ring in the current chain.
-const f32 lbl_802F93B0[5] = {0.7932f, 0.8904f, 0.9433f, 0.9994f, 1.0f};
+const f32 gRingHitPitches[5] = {0.7932f, 0.8904f, 0.9433f, 0.9994f, 1.0f};
 
 int GetCarLap(int i) { return GetDeityCarByIndex(i)->State()->lap; }
 
@@ -1828,7 +1828,7 @@ static inline void DrawClock(const ZoneMaster* z, f32 t) {
 
 void ZoneMaster::DrawTimer(int p, ZoneCar* c) const {
     f32 age;
-    if (lbl_8055E1BC) {
+    if (gZoneSuddenDeath) {
         BeginTexturedDrawWorld(tex[0]);
         if (BeginStripDraw(0x10)) {
             ArtElem* bar = mainLyt->FindArt("timer_bar");
@@ -1961,7 +1961,7 @@ void ZoneMaster::DrawHud(int p) const {
         DrawScore(p, c);
         DrawGateBonus(p, c);
         DrawMissedFlag(p, c);
-        if (lbl_8055E1BC) {
+        if (gZoneSuddenDeath) {
             ArtElem* a = mainLyt->FindArt("sudden_death");
             if (a) {
                 DrawArtElem(a, -1, tex[0]);
@@ -2207,7 +2207,7 @@ inline void ZoneMaster::UpdateCars(void) {
                         c->score++;
                         c->gate = NextGate(c->gate);
                         int k = ClampI(events.a.Count() - 1, 0, 4);
-                        ringhit->SetPitch(lbl_802F93B0[k]);
+                        ringhit->SetPitch(gRingHitPitches[k]);
                         ringhit->Play();
                         break;
                     }
@@ -2275,7 +2275,7 @@ inline void ZoneMaster::UpdateCars(void) {
                 if (!c->AddTime(-0.016683351f) && !missflag->Playing()) {
                     missflag->Play();
                 }
-                if (!lbl_8055E1BC && NearZero(c->clock)) {
+                if (!gZoneSuddenDeath && NearZero(c->clock)) {
                     c->timeLeft = 0.0f;
                 }
                 if (events.a.Get(0)) {
@@ -2344,7 +2344,7 @@ inline void ZoneMaster::vf10(void) {
     int j;
     int loff;
     Gate* g;
-    lbl_8055E1BC = 0;
+    gZoneSuddenDeath = 0;
     b294 = 0;
     nextGate = 0;
     for (lv = 0, loff = 0; lv < levels->n; loff += sizeof(ZoneLevel), lv++) {
@@ -2622,7 +2622,7 @@ static inline HudBinding Bind(s32 type, const char* name, void* ptr) {
     b.ptr = ptr;
     return b;
 }
-extern const HudBinding lbl_802FAA40;  // list terminator
+extern const HudBinding gBindingEnd;  // list terminator
 
 inline void ZoneHud::Init(void) {
     HudBinding b[] = {
@@ -2642,7 +2642,7 @@ inline void ZoneHud::Init(void) {
         Bind(1, "challenge_complete_2", textDA),
         Bind(1, "out_of_time_message", failText),
         Bind(2, "difficulty_level", &level),
-        lbl_802FAA40,
+        gBindingEnd,
     };
     SafeStrCopy(noBonusText, "100", 0x14);
     SafeStrCopy(bonus, "50", 0x14);

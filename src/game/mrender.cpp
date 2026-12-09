@@ -103,8 +103,8 @@ f32 gCameraTanHalfFov;  // tan(fov / 2)
 f32 gCameraSinHalfFov;  // sin(fov / 2)
 f32 gEffectiveFov;  // effective fov
 f32 gCameraTanHalfFovY;
-f32 lbl_8055FC54;
-f32 lbl_8055FC58;
+f32 gCameraSecHalfFov;
+f32 gCameraSecHalfFovY;
 s32 gViewportX;  // viewport
 s32 gViewportY;
 s32 gViewportWidth;
@@ -114,14 +114,14 @@ s32 gRenderDrawState;  // draw state
 u8 gIgnoreScreenScale;   // 2D
 bool lbl_8055FC75;
 u32 gRenderFogColor;  // fog colour
-u32 lbl_8055FC7C;
-u32 lbl_8055FC80;
+u32 gRenderAmbientColor;
+u32 gRenderLightColor;
 s32 lbl_8055FC84;
 f32 gProjectionScale;
 u8 gWidescreenDisplay;  // widescreen
 u8 gLetterbox;  // letterbox
 u8 lbl_8055FC8E;
-u8 lbl_8055FC8F;  // fullscreen fill open
+u8 gStripDrawOpen;
 s32 gDisplayType;  // display type
 u8 lbl_8055FC94;   // warned
 s32 gDrawListWrapperPoolUsers;  // draw lists alive
@@ -142,7 +142,7 @@ struct FovState {
     f32 pad[10];  // offset 0xC
 };
 
-FovState lbl_804C144C;
+FovState gCameraProjection;
 
 extern "C" {
 void SetRenderViewport(int x, int y, int w, int h);
@@ -394,7 +394,7 @@ void fn_802C8DB8(void* v, int nv, u16* idx, int ni) { DrawColVtxTriangles((ColVt
 
 int BeginStripDraw(int prim) {
     if (BeginTriStrip(prim)) {
-        lbl_8055FC8F = 1;
+        gStripDrawOpen = 1;
         gRenderDrawState = 6;
         return 1;
     }
@@ -407,10 +407,10 @@ extern "C" {
 
 void AddStripDrawVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int strip) {
     u8 open = 0;
-    if (lbl_8055FC8F && !AddStripVertex(x, y, z, u, v, color, strip)) {
+    if (gStripDrawOpen && !AddStripVertex(x, y, z, u, v, color, strip)) {
         open = 1;
     }
-    lbl_8055FC8F = open;
+    gStripDrawOpen = open;
 }
 
 void EndStripDraw(void) {
@@ -542,13 +542,13 @@ int TestPointVisibility(const VecP* p, u8* visible, f32* depth, f32 r) {
     f32 x = fabsf(PSVECDotProduct((const Vec*)&d, (const Vec*)&c->basis.x));
     f32 lim = z * gCameraTanHalfFov;
     f32 m = MaxF(0.0f, lim);
-    if (x > m + r * lbl_8055FC54) {
+    if (x > m + r * gCameraSecHalfFov) {
         return 0;
     }
     f32 y = fabsf(PSVECDotProduct((const Vec*)&d, (const Vec*)&gRenderCamera.basis.y));
     lim = z * gCameraTanHalfFovY;
     m = MaxF(0.0f, lim);
-    if (y > m + r * lbl_8055FC58) {
+    if (y > m + r * gCameraSecHalfFovY) {
         return 0;
     }
     if (depth) {
@@ -564,14 +564,16 @@ int IsSphereOnScreen(const VecP* p, f32 r) { return TestSphereVisibility(p, NULL
 void PushCameraDepthScale(f32 scale) {
     f32 near = gCameraNear;
     f32 far = gCameraFar;
-    lbl_804C144C.near = near;
-    lbl_804C144C.far = far;
+    gCameraProjection.near = near;
+    gCameraProjection.far = far;
     gCameraNear = near * scale;
     gCameraFar = far * scale;
-    SetupCameraProjection(near * scale, far * scale, lbl_804C144C.fov);
+    SetupCameraProjection(near * scale, far * scale, gCameraProjection.fov);
 }
 
-void RestoreCameraProjection(void) { SetupCameraProjection(lbl_804C144C.near, lbl_804C144C.far, lbl_804C144C.fov); }
+void RestoreCameraProjection(void) {
+    SetupCameraProjection(gCameraProjection.near, gCameraProjection.far, gCameraProjection.fov);
+}
 
 }  // extern "C"
 
@@ -595,7 +597,7 @@ void SetupCameraProjection(f32 near, f32 far, f32 fov) {
     gCameraNear = near;
     gCameraFar = far;
     gCameraFovAngle = fov;
-    lbl_804C144C.fov = fov;
+    gCameraProjection.fov = fov;
     if (!is2D || lbl_8055FC75) {
         if (!((f32)__fabs(gWidescreenScale - 1.0f) <= __float_epsilon[0])) {
             f32 q = (f32)tan(0.5f * fov) / gWidescreenScale;
@@ -611,10 +613,10 @@ void SetupCameraProjection(f32 near, f32 far, f32 fov) {
     gCameraTanHalfFov = t;
     gProjectionScale = t;
     f32 a = sin(1.5707964f - fov / 2);
-    lbl_8055FC54 = 1.0f / a;
+    gCameraSecHalfFov = 1.0f / a;
     gCameraTanHalfFovY = gCameraTanHalfFov / gViewportAspect;
     f32 v = atan(gCameraTanHalfFovY);
-    lbl_8055FC58 = 1.0f / (f32)sin(1.5707964f - 2.0f * v / 2.0f);
+    gCameraSecHalfFovY = 1.0f / (f32)sin(1.5707964f - 2.0f * v / 2.0f);
     f32 aspect = is2D ? 1.0f : gWidescreenScale / gLetterboxScale;
     SetGxProjection(gCameraNear, gCameraFar, fov, aspect);
     SetTextureSizeScale(gViewportWidth, gCameraTanHalfFov);
@@ -639,15 +641,15 @@ u32 SetFogColor(u32 color) {
 }
 
 u32 SetRenderAmbientColor(u32 color) {
-    u32 old = lbl_8055FC7C;
-    lbl_8055FC7C = color;
+    u32 old = gRenderAmbientColor;
+    gRenderAmbientColor = color;
     SetGxAmbientColor((color >> 16) & 0xFF, (color >> 8) & 0xFF, color & 0xFF);
     return old;
 }
 
 u32 SetRenderLightColor(u32 color) {
-    u32 old = lbl_8055FC80;
-    lbl_8055FC80 = color;
+    u32 old = gRenderLightColor;
+    gRenderLightColor = color;
     SetGxLightColor((color >> 16) & 0xFF, (color >> 8) & 0xFF, color & 0xFF);
     return old;
 }

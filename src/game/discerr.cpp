@@ -24,7 +24,7 @@ void InitVideo(int mode);
 void ShutdownVideo(void);
 void SetScanlineEffect(int a);
 void DisplayMessageCentered(const char* msg);  // shows a message on the ROM-font screen
-extern u8 lbl_8055FFB4;
+extern u8 gSpuRefilling;
 }
 
 // Screen text for each disc state.
@@ -97,7 +97,7 @@ void HandleDVDStatus(u32 count) {
 }
 
 void drIdle(void) {
-    if (lbl_8055FFB4) {
+    if (gSpuRefilling) {
         return;
     }
     if (gResetRequested) {

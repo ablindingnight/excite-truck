@@ -147,10 +147,10 @@ extern const f32 lbl_802FAE60[2][4];
 ModuleTag lbl_8055FEF0;
 s64 gStartTime;  // clock start
 s32 gResetCallbackCount;  // reset callbacks
-static f32 lbl_804DB740[2][4];
-static f32 lbl_804DB760[2][4];
+static f32 gVideoLumaTexMtx[2][4];
+static f32 gVideoChromaTexMtx[2][4];
 static KStack gStackCheckState;
-static int (*lbl_804DB790[16])(int, int);
+static int (*gResetCallbacks[16])(int, int);
 static const char* gResetCallbackNames[16];
 
 extern "C" {
@@ -445,17 +445,17 @@ void DrawVideoFrame(Video* v, u32 w, u32 h, f32 x, f32 y, f32 sx, f32 sy, f32 al
     f32 yt = (f32)v->info.height / (f32)v->rampW[1];
     f32 cs = (f32)(v->info.cwidth >> 3) / (f32)v->rampW2[0];
     f32 ct = (f32)v->info.cheight / (f32)v->rampW2[1];
-    lbl_804DB740[0][0] = ys;
-    lbl_804DB740[1][1] = yt;
-    lbl_804DB760[0][0] = cs;
-    lbl_804DB760[1][1] = ct;
+    gVideoLumaTexMtx[0][0] = ys;
+    gVideoLumaTexMtx[1][1] = yt;
+    gVideoChromaTexMtx[0][0] = cs;
+    gVideoChromaTexMtx[1][1] = ct;
     GXSetTexCoordGen2((GXTexCoordID)0, (GXTexGenType)1, (GXTexGenSrc)4, (u32)0x1E, (GXBool)0, (u32)0x7D);
     GXSetTexCoordGen2((GXTexCoordID)1, (GXTexGenType)1, (GXTexGenSrc)4, (u32)0x21, (GXBool)0, (u32)0x7D);
     GXSetTexCoordGen2((GXTexCoordID)2, (GXTexGenType)1, (GXTexGenSrc)4, (u32)0x24, (GXBool)0, (u32)0x7D);
     GXSetTexCoordGen2((GXTexCoordID)3, (GXTexGenType)1, (GXTexGenSrc)5, (u32)0x27, (GXBool)0, (u32)0x7D);
     GXLoadTexMtxImm((const f32 (*)[4])(lbl_802FAE60), (u32)0x1E, (GXMtxType)1);
-    GXLoadTexMtxImm((const f32 (*)[4])(lbl_804DB740), (u32)0x21, (GXMtxType)1);
-    GXLoadTexMtxImm((const f32 (*)[4])(lbl_804DB760), (u32)0x24, (GXMtxType)1);
+    GXLoadTexMtxImm((const f32 (*)[4])(gVideoLumaTexMtx), (u32)0x21, (GXMtxType)1);
+    GXLoadTexMtxImm((const f32 (*)[4])(gVideoChromaTexMtx), (u32)0x24, (GXMtxType)1);
     GXLoadTexMtxImm((const f32 (*)[4])(lbl_802FAE60), (u32)0x27, (GXMtxType)1);
     GXBegin((GXPrimitive)0x80, (GXVtxFmt)0, (u16)4);
     int x1;
@@ -676,21 +676,21 @@ void BusyWaitMilliseconds(int ms) {
 
 void RegisterResetCallback(int (*cb)(int, int), const char* name) {
     int i = gResetCallbackCount++;
-    lbl_804DB790[i] = cb;
+    gResetCallbacks[i] = cb;
     gResetCallbackNames[i] = name;
 }
 
 void ResetSystem(int mode) {
     DebugPrint("resetting system...");
     for (int i = 0; i < gResetCallbackCount; i++) {
-        if (lbl_804DB790[i](0, mode) == 1) {
+        if (gResetCallbacks[i](0, mode) == 1) {
             DebugPrint(" reset cancelled by %s", gResetCallbackNames[i]);
             return;
         }
     }
     DebugPrint("kernel: reset is okay");
     for (int i = gResetCallbackCount - 1; i >= 0; i--) {
-        lbl_804DB790[i](1, mode);
+        gResetCallbacks[i](1, mode);
     }
     DebugPrint("kernel: cancelling DVD...");
     if (DVDCancelAll()) {

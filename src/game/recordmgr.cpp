@@ -179,7 +179,7 @@ RecordMgr* gRecordManager;
 s32 gRecordTotalLaps;  // total laps
 f32 gRecordTimeScale;  // time scale
 u8 lbl_8055E634;
-u8 lbl_8055E635;
+u8 gRaceResultsActive;
 Lap2 gRaceBestLaps[8];
 RaceEntries gRaceEntries;
 // Sorted entry indices; separate owner inferred from actual pooled address operation.
@@ -397,7 +397,7 @@ RecordMgr* CreateRecordManager(RecordSetup* s);
 
 void BeginRaceResults(const RecordSetup* s) {
     int i;
-    lbl_8055E635 = 1;
+    gRaceResultsActive = 1;
     gCarLapTable = new ("CarLapTable") CarLapTable;
     gRaceResults = new ("RaceResultTable") RaceResultTable;
     gRecordManager = CreateRecordManager((RecordSetup*)s);
@@ -430,7 +430,7 @@ void BeginRaceResults(const RecordSetup* s) {
 void DeleteRecordManager(RecordMgr* m);
 
 void EndRaceResults(void) {
-    lbl_8055E635 = 0;
+    gRaceResultsActive = 0;
     DeleteRecordManager(gRecordManager);
     gRecordManager = 0;
     delete gCarLapTable;

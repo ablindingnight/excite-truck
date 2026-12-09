@@ -140,7 +140,7 @@ s32 gDeityCarCount;    // cars
 s32 gDeityPlayerCount;    // player cars
 s32 gTotalLaps;    // laps
 DeityCar* gDeityProxyList;
-s32 lbl_8055E688;    // centre-line points
+s32 gCenterLineLength;    // centre-line points
 DAI* gDeityAI;
 u8 lbl_8055E690;
 u8 lbl_8055E691;
@@ -772,7 +772,7 @@ void DeityCar::Update(void) {
     }
     if (cross) {
         RecordCrossing(index, now - back);
-        SetRank(lbl_8055E688);
+        SetRank(gCenterLineLength);
     }
     if (r == 1) {
         s32 l = state.lap - 1;
@@ -885,7 +885,7 @@ void StoreCenterLineLength(void) {
         CenterLine* line;
     };
     T* t = (T*)((void* (*)(void))GetUtilCenterline)();
-    lbl_8055E688 = t->line->total;
+    gCenterLineLength = t->line->total;
 }
 
 void SetGreenFlagTime(f32 t) {
@@ -943,7 +943,7 @@ void ProcessLapCrossings(void) {
     Crossing* p = gCrossingQueue.e;
     CrossQueue* q = &gCrossingQueue;
     for (int i = 0; i < q->n; p++, i++) {
-        int rank = lbl_8055E688 - i + 9;
+        int rank = gCenterLineLength - i + 9;
         if (!gDeityProxyList[p->car].locked) {
             gDeityProxyList[p->car].rank = rank;
         }

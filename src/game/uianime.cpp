@@ -248,7 +248,7 @@ UiSpecialList* gPendingSpecialAnims;  // pending special anims
 AnimState* gFirstUiAnimeState;    // stack bottom
 AnimState* gCurrentUiAnimeState;    // current state
 u8 gUiAnimeStarted;            // started
-u8 lbl_8055F0C5;
+u8 gPendingUiAnimeReverse;
 u8 lbl_8055F0C6;            // no parent match
 u8 lbl_8055F0C7;
 
@@ -359,11 +359,11 @@ void PushUiAnimeState(void) {
     }
     gCurrentUiAnimeState->flags[0x1F] = lbl_8055F0C7;
     gCurrentUiAnimeState->flags[0x20] = 0;
-    gCurrentUiAnimeState->reverse = lbl_8055F0C5 || !lbl_8055F0C6;
+    gCurrentUiAnimeState->reverse = gPendingUiAnimeReverse || !lbl_8055F0C6;
     gCurrentUiAnimeState->present = gPendingPresentAnims;
     gCurrentUiAnimeState->unpresent = gPendingUnpresentAnims;
     gCurrentUiAnimeState->special = gPendingSpecialAnims;
-    lbl_8055F0C5 = 0;
+    gPendingUiAnimeReverse = 0;
     lbl_8055F0C6 = 0;
     lbl_8055F0C7 = 0;
     gPendingPresentAnims = 0;
@@ -396,7 +396,7 @@ void fn_802368B4(int i) {
 
 void SetUiAnimeReverse(void) { gCurrentUiAnimeState->reverse = 1; }
 
-void fn_802368E0(void) { lbl_8055F0C5 = 1; }
+void fn_802368E0(void) { gPendingUiAnimeReverse = 1; }
 
 int IsUiAnimeForward(void) { return gCurrentUiAnimeState->reverse == 0; }
 

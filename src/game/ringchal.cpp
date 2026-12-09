@@ -96,7 +96,7 @@ static inline ValueBinding Bind(s32 t, const char* n, void* p) {
     return b;
 }
 
-extern const ValueBinding lbl_802FAA40;
+extern const ValueBinding gBindingEnd;
 
 extern "C" {
 void UpdateDashHelper(void);
@@ -1582,7 +1582,7 @@ inline void RingResults::Load(void) {
         Bind(1, "challenge_complete_2", bC6),
         Bind(1, "out_of_time_message", complete),
         Bind(2, "difficulty_level", &fF0),
-        lbl_802FAA40,
+        gBindingEnd,
     };
     StrCopyN(noBonusScore, "100", 0x14);
     StrCopyN(timeLeft, "50", 0x14);

@@ -82,19 +82,19 @@ extern "C" void *memcpy(void *, const void *, unsigned long);
 extern "C" char gLastLayoutName[100];
 char gLastLayoutName[100] = "__OOPS_NO_LAST_LAYOUT__";
 // Layout names CopyName/strcasecmp compare against: the first layout and the "no layout" name.
-extern "C" char* lbl_8055B6B0;
-char* lbl_8055B6B0 = "__first";
-extern "C" const char* lbl_8055B6BC;
-const char* lbl_8055B6BC = "__null";
+extern "C" char* gFirstLayoutName;
+char* gFirstLayoutName = "__first";
+extern "C" const char* gNullLayoutName;
+const char* gNullLayoutName = "__null";
 extern "C" void ShowOkDialogWithPoll(const char* title, const char* message, int (*poll)(int*));
 extern "C" int ShowYesNoDialog(const char* title, const char* message, int (*poll)(int*), int defaultNo);
 extern "C" s32 IsSoundActive(void);
 extern "C" void DrawStyledText(s32 style, s32 x, s32 y, s32 z, s32 w, s32 h, const char* text, s32 color, s32 extra, f32 scale);
 extern "C" s32 ConvertTextRect(s32, s32, s32, s32, s32, s32, s32, s32);
 extern "C" float GetEffectsVolume(void);
-extern "C" int lbl_8055EF5C;
+extern "C" int gUISoundVoiceIndex;
 
-extern "C" s32 (*lbl_8055EF0C)(s32 *);
+extern "C" s32 (*gUIDialogPoll)(s32 *);
 extern "C" s32 SetWidgetWindowResult(s32);
 extern "C" void* fn_8021165C(int dir, int set) {
     return GetUIArrowImage(dir, set);
@@ -171,7 +171,7 @@ extern "C" int lbl_8055EF08;
 extern "C" int lbl_8055EF3C;
 extern "C" StringList* gGenericList;
 extern "C" StringList* gGenericMenuList;
-extern "C" void *lbl_8055EF38;
+extern "C" void *gUIWidgetGroup;
 void LoadTimerProgress(void);
 extern "C" void LoadTimerEnd__FPCc(const char* name, int);
 void* operator new(unsigned long size, const char* tag);
@@ -293,11 +293,11 @@ extern "C" void UIBeginMode(int mode) {
         }
     }
     lbl_8055EF3C = -1;
-    lbl_8055EF38 = (void*)-1;
+    gUIWidgetGroup = (void*)-1;
     if (timer) {
         LoadTimerEnd__FPCc("-UIBegin", 0);
     }
-    SafeStrCopy(gLastLayoutName, lbl_8055B6B0, 100);
+    SafeStrCopy(gLastLayoutName, gFirstLayoutName, 100);
     const char* label = lite ? "UIBeginLite" : "UIBegin";
     DebugPrint("%s: overhead = %dK", label, (GetHeapUsedBytes(0) - gUIStartMemory) / 1024);
     fn_802ECC18(1);
@@ -392,7 +392,7 @@ extern "C" void UpdateUIFrameTime(void) {
 extern "C" void PollMappedDialog(void) {
     s32 sp8;
     s32 (*cb)(s32 *);
-    cb = lbl_8055EF0C;
+    cb = gUIDialogPoll;
     sp8 = -2;
     if (cb != 0) {
         if (cb(&sp8) != 0) {
@@ -478,7 +478,7 @@ extern "C" UIImage* make_image(char *arg0, s32 arg1, s32 arg2, s32 arg3) {
 
 
 
-extern s32 (*lbl_8055EF0C)(s32 *);
+extern s32 (*gUIDialogPoll)(s32 *);
 extern "C" s32 fn_80212214(s32 arg0) {
     s32 value;
     memcpy(&value, &arg0, 4);
@@ -565,15 +565,15 @@ extern "C" MenuItem lbl_80490510;  // this unit's 0x7B end-of-list item
 extern "C" f32 __float_epsilon[];  // FLT_EPSILON
 extern "C" StringList* gGenericList;
 extern "C" StringList* gGenericMenuList;
-extern "C" void *lbl_8055EF38;
-extern "C" int lbl_8055EF48;
-extern "C" int lbl_8055EF4C;
-extern "C" int lbl_8055EF50;
-extern "C" int lbl_8055EF54;
-extern "C" int lbl_8055EF58;
+extern "C" void *gUIWidgetGroup;
+extern "C" int gUIDefaultCheckValue;
+extern "C" int gUIDefaultIntValue;
+extern "C" int gUIDefaultFloatValue;
+extern "C" int gUIDefaultTabValue;
+extern "C" int gUICustomHandlerIndex;
 // Default option list (NUL-separated) for Multi widgets without a style.
-extern "C" const char* lbl_8055B754;
-const char* lbl_8055B754 = "MIN\0LOW\0MEDIUM\0HIGH\0MAX\0";
+extern "C" const char* gUIDefaultChoices;
+const char* gUIDefaultChoices = "MIN\0LOW\0MEDIUM\0HIGH\0MAX\0";
 
 void* operator new(unsigned long size, const char* tag);
 extern "C" char* strstr(const char*, const char*);
@@ -693,11 +693,11 @@ LocString sYes("UI:Yes");
 LocString sNo("UI:No");
 LocString sDrat("UI:Drat");
 LocString sReturn("UI:Return");
-static FloatValue sDefaultSpin((f32*)&lbl_8055EF50, 0.0f, 100.0f, 1.0f, 0.0f, 1.0f);
+static FloatValue sDefaultSpin((f32*)&gUIDefaultFloatValue, 0.0f, 100.0f, 1.0f, 0.0f, 1.0f);
 static OptionPair sDefaultMulti;
 static char sDefaultInput[0x40];
 static UIBox sDefaultControl;
-UICustomHandler lbl_80490710[16];
+UICustomHandler gUICustomHandlers[16];
 static UITriple sDefaultView;
 
 static inline UIStyle* FindStyle(void* styles, const char* name, s32 kind) {
@@ -709,7 +709,7 @@ extern "C" void CreateWidgetFromDesc(void* window, UIDesc* d, void* styles) {
     int count = 0;
     UIWidget* widgets[4] = {0, 0, 0, 0};
     UIWidget* p;
-    lbl_8055EF38 = (void*)d->group;
+    gUIWidgetGroup = (void*)d->group;
     switch (d->type) {
     case 5: {
         UIStyle* text = FindStyle(styles, d->style, 3);
@@ -818,20 +818,20 @@ extern "C" void CreateWidgetFromDesc(void* window, UIDesc* d, void* styles) {
     }
     case 13: {
         UIStyle* flag = FindStyle(styles, d->style, 1);
-        p = new ("CheckBox") CheckBox(d->x, d->y, d->name, (unsigned char*)(flag ? flag->value : &lbl_8055EF48), d->flags);
+        p = new ("CheckBox") CheckBox(d->x, d->y, d->name, (unsigned char*)(flag ? flag->value : &gUIDefaultCheckValue), d->flags);
         widgets[count++] = p;
         break;
     }
     case 14: {
         UIStyle* style = FindStyle(styles, d->style, 2);
-        p = new ("RadioButton") RadioButton(d->x, d->y, d->field9c, style ? style->value : &lbl_8055EF4C,
+        p = new ("RadioButton") RadioButton(d->x, d->y, d->field9c, style ? style->value : &gUIDefaultIntValue,
                                             new ("rimg") UIImageRef(d->name, d->flags));
         widgets[count++] = p;
         break;
     }
     case 15: {
         UIStyle* style = FindStyle(styles, d->style, 2);
-        p = new ("BRadioButton") RadioButton(d->x, d->y, d->field9c, style ? style->value : &lbl_8055EF4C,
+        p = new ("BRadioButton") RadioButton(d->x, d->y, d->field9c, style ? style->value : &gUIDefaultIntValue,
                                                              make_image(d->name, 2, -1, -1));
         widgets[count++] = p;
         break;
@@ -852,7 +852,7 @@ extern "C" void CreateWidgetFromDesc(void* window, UIDesc* d, void* styles) {
                 low = 0;
                 high = (void*)CountNullTerminatedStrings((const char*)list->arg1);
             } else {
-                value = &lbl_8055EF4C;
+                value = &gUIDefaultIntValue;
                 low = 0;
                 high = (void*)5;
             }
@@ -883,26 +883,26 @@ extern "C" void CreateWidgetFromDesc(void* window, UIDesc* d, void* styles) {
         }
         if (d->dx - 37 > 10) {
             p = new ("Slider") Slider(d->x + 21, d->y, d->dx - 37, d->dy,
-                                   (float*)(range ? range->value : &lbl_8055EF50), low, d->field9c, high);
+                                   (float*)(range ? range->value : &gUIDefaultFloatValue), low, d->field9c, high);
             widgets[count++] = p;
         }
-        p = new ("ArrowBtn") ArrowBtn(d->x, d->y + 1, range ? range->value : &lbl_8055EF50,
+        p = new ("ArrowBtn") ArrowBtn(d->x, d->y + 1, range ? range->value : &gUIDefaultFloatValue,
                                                        abs((int)d->field9c), -1, GetUIArrowImage(0, 1), low, high);
         widgets[count++] = p;
-        p = new ("ArrowBtn") ArrowBtn(d->x + d->dx - 14, d->y + 1, range ? range->value : &lbl_8055EF50,
+        p = new ("ArrowBtn") ArrowBtn(d->x + d->dx - 14, d->y + 1, range ? range->value : &gUIDefaultFloatValue,
                                                        abs((int)d->field9c), 1, GetUIArrowImage(1, 1), low, high);
         widgets[count++] = p;
         break;
     }
     case 6: {
         value = FindStyle(styles, d->style, 9);
-        p = new ("Numeric") Numeric(d->x, d->y, (float*)(value ? value->value : &lbl_8055EF50), 100.0f, d->name, 0.0f, d->flags);
+        p = new ("Numeric") Numeric(d->x, d->y, (float*)(value ? value->value : &gUIDefaultFloatValue), 100.0f, d->name, 0.0f, d->flags);
         widgets[count++] = p;
         break;
     }
     case 7: {
         value = FindStyle(styles, d->style, 2);
-        p = new ("IntNumeric") IntNumeric(d->x, d->y, (int*)(value ? value->value : &lbl_8055EF4C), 1.0f, d->name, 0.0f, d->flags);
+        p = new ("IntNumeric") IntNumeric(d->x, d->y, (int*)(value ? value->value : &gUIDefaultIntValue), 1.0f, d->name, 0.0f, d->flags);
         widgets[count++] = p;
         break;
     }
@@ -949,8 +949,8 @@ extern "C" void CreateWidgetFromDesc(void* window, UIDesc* d, void* styles) {
     }
     case 10: {
         UIStyle* multi = FindStyle(styles, d->style, 7);
-        void* value = &lbl_8055EF4C;
-        const char* list = lbl_8055B754;
+        void* value = &gUIDefaultIntValue;
+        const char* list = gUIDefaultChoices;
         if (multi) {
             value = multi->value;
             list = (const char*)multi->arg1;
@@ -972,14 +972,16 @@ extern "C" void CreateWidgetFromDesc(void* window, UIDesc* d, void* styles) {
     }
     case 16: {
         UIStyle* style = FindStyle(styles, d->style, 2);
-        p = new ("TabButton") TabButton(d->x, d->y, d->field9c, style ? style->value : &lbl_8055EF54,
+        p = new ("TabButton") TabButton(d->x, d->y, d->field9c, style ? style->value :
+                                           &gUIDefaultTabValue,
                                             new ("timg") UIImageRef(d->name, d->flags));
         widgets[count++] = p;
         break;
     }
     case 27: {
         UIStyle* style = FindStyle(styles, d->style, 2);
-        p = new ("BTabButton") TabButton(d->x, d->y, d->field9c, style ? style->value : &lbl_8055EF54,
+        p = new ("BTabButton") TabButton(d->x, d->y, d->field9c, style ? style->value :
+                                           &gUIDefaultTabValue,
                                                          make_image(d->name, 1, -1, -1));
         widgets[count++] = p;
         break;
@@ -1002,10 +1004,10 @@ extern "C" void CreateWidgetFromDesc(void* window, UIDesc* d, void* styles) {
             widgets[count++] = new ("Custom")
                 UICustom(d->x, d->y, d->dx, d->dy, d->kind, (UICustomHandler*)custom->value);
         } else {
-            lbl_8055EF58 = (lbl_8055EF58 + 1) & 0xF;
+            gUICustomHandlerIndex = (gUICustomHandlerIndex + 1) & 0xF;
             widgets[count++] = new ("Custom")
                 UICustom(d->x, d->y, d->dx, d->dy, d->kind,
-                         &lbl_80490710[lbl_8055EF58]);
+                         &gUICustomHandlers[gUICustomHandlerIndex]);
         }
         break;
     }
@@ -1020,7 +1022,7 @@ extern "C" void CreateWidgetFromDesc(void* window, UIDesc* d, void* styles) {
         UIStyle* list = FindStyle(styles, d->style, 0xa);
         UIStyle* view = FindStyle(styles, d->style, 0xb);
         p = new ("ListBox") ListBox(d->x, d->y, d->dx, d->dy, list ? (StringList*)list->value : gGenericList,
-                               (int*)(selected ? selected->value : &lbl_8055EF4C),
+                               (int*)(selected ? selected->value : &gUIDefaultIntValue),
                                (ObservedListViewport*)(view ? view->value : (void*)&sDefaultView));
         widgets[count++] = p;
         break;
@@ -1058,7 +1060,7 @@ extern "C" void CreateWidgetFromDesc(void* window, UIDesc* d, void* styles) {
         UIStyle* selected = FindStyle(styles, d->style, 2);
         UIStyle* list = FindStyle(styles, d->style, 0xa);
         p = new ("BottomBar") BottomBar(d->x, d->y, list ? (StringList*)list->value : gGenericMenuList,
-                               (int*)(selected ? selected->value : &lbl_8055EF4C));
+                               (int*)(selected ? selected->value : &gUIDefaultIntValue));
         widgets[count++] = p;
         break;
     }
@@ -1066,7 +1068,7 @@ extern "C" void CreateWidgetFromDesc(void* window, UIDesc* d, void* styles) {
         UIStyle* selected = FindStyle(styles, d->style, 2);
         UIStyle* list = FindStyle(styles, d->style, 0xa);
         p = new ("BarTab") BarTab(d->x, d->y, list ? (StringList*)list->value : gGenericMenuList,
-                               (int*)(selected ? selected->value : &lbl_8055EF54));
+                               (int*)(selected ? selected->value : &gUIDefaultTabValue));
         widgets[count++] = p;
         break;
     }
@@ -1175,7 +1177,7 @@ extern "C" void CreateWidgetFromDesc(void* window, UIDesc* d, void* styles) {
         }
         fn_802168EC(window, widgets[i], d->window);
     }
-    lbl_8055EF38 = (void*)-1;
+    gUIWidgetGroup = (void*)-1;
 }
 
 // Layout + mapping a window is built from (UIDoMappedDialog and friends).
@@ -1270,10 +1272,10 @@ extern "C" void OpenMappedWindow(Window** out, const UIMapping* map, int x, int 
         switch (s->kind) {
         case 5:
             if (s->name && !strcmp(s->name, "__first")) {
-                lbl_8055EF38 = 0;
+                gUIWidgetGroup = 0;
                 UICustom* custom = new ("Custom") UICustom(0, 0, 0, 0, 0, (UICustomHandler*)s->value);
                 fn_802168EC(win, custom, -1);
-                lbl_8055EF38 = (void*)-1;
+                gUIWidgetGroup = (void*)-1;
             }
             break;
         }
@@ -1291,10 +1293,10 @@ extern "C" void OpenMappedWindow(Window** out, const UIMapping* map, int x, int 
         UIStyle* s = &styles[i];
         switch (s->kind) {
         case 6: {
-            lbl_8055EF38 = 0;
+            gUIWidgetGroup = 0;
             UIHotKey* key = new ("HotKey") UIHotKey(s->arg1, (u16)(u32)s->arg2, s->value);
             fn_802168EC(win, key, -1);
-            lbl_8055EF38 = (void*)-1;
+            gUIWidgetGroup = (void*)-1;
             break;
         }
         case 8:
@@ -1319,10 +1321,10 @@ extern "C" void OpenMappedWindow(Window** out, const UIMapping* map, int x, int 
             break;
         case 5:
             if (!s->name) {
-                lbl_8055EF38 = 0;
+                gUIWidgetGroup = 0;
                 UICustom* custom = new ("Custom") UICustom(0, 0, 0, 0, 0, (UICustomHandler*)s->value);
                 fn_802168EC(win, custom, -1);
-                lbl_8055EF38 = (void*)-1;
+                gUIWidgetGroup = (void*)-1;
             }
             break;
         case 7:
@@ -1353,9 +1355,9 @@ extern "C" int UIDoMappedDialog(MenuDesc* desc, int x, int y, int modal) {
     OpenMappedWindow(&win, (const UIMapping*)desc, x, y, modal, 0);
     ResetEventQueue();
     ClearKeyQueue();
-    s32 (*poll)(s32*) = lbl_8055EF0C;
+    s32 (*poll)(s32*) = gUIDialogPoll;
     FocusWindowWidgetById(win, 0);
-    lbl_8055EF0C = (s32 (*)(s32*))desc->poll;
+    gUIDialogPoll = (s32 (*)(s32*))desc->poll;
     const char* layout = desc->layout;
     win->update = (void (*)(Window*))PollMappedDialog;
     fn_80236918(layout);
@@ -1365,14 +1367,14 @@ extern "C" int UIDoMappedDialog(MenuDesc* desc, int x, int y, int modal) {
     }
     fn_80236950();
     DeleteUnmanagedWindow(win);
-    lbl_8055EF0C = poll;
+    gUIDialogPoll = poll;
     FreeMappedLayouts(desc);
     int now = GetHeapUsedBytes(0);
     if (now != mem) {
         DebugPrint("UIDoMappedDialog overlap %s, %d != %d", desc->layout, now, mem);
     }
     fn_802D08C4(0);
-    SafeStrCopy(gLastLayoutName, desc->layout ? desc->layout : lbl_8055B6BC, 100);
+    SafeStrCopy(gLastLayoutName, desc->layout ? desc->layout : gNullLayoutName, 100);
     return result;
 }
 
@@ -1521,9 +1523,9 @@ extern "C" void PlayUISound(s32 arg0) {
     void *obj;
     float value;
     if (IsSoundActive() == 0) return;
-    index = lbl_8055EF5C + 1;
-    lbl_8055EF5C = index;
-    if (index >= 4) { index = 0; lbl_8055EF5C = 0; }
+    index = gUISoundVoiceIndex + 1;
+    gUISoundVoiceIndex = index;
+    if (index >= 4) { index = 0; gUISoundVoiceIndex = 0; }
     obj = gUISounds[arg0].voices[index];
     if (obj != 0) {
         value = gUISounds[arg0].volume * GetEffectsVolume();
@@ -1619,11 +1621,11 @@ extern "C" void ShowYesNoDialogSimple(const char* title, const char* message, in
 }
 
 // Was the last layout UIBegin/UIDoMappedDialog saw the given one?
-extern "C" int fn_80215228(void) { return strcasecmp(gLastLayoutName, lbl_8055B6B0) == 0; }
+extern "C" int fn_80215228(void) { return strcasecmp(gLastLayoutName, gFirstLayoutName) == 0; }
 
-extern "C" void *lbl_8055EF38;
+extern "C" void *gUIWidgetGroup;
 extern "C" void* fn_8021525C(void) {
-    return lbl_8055EF38;
+    return gUIWidgetGroup;
 }
 
 extern "C" void *GetLastLayoutName(void) {
@@ -1879,7 +1881,7 @@ inline int UIYesNoHandler::Key(int arg1) {
 /* .sbss owned by this unit (0x8055EEF8-0x8055EF60), in address order. */
 extern "C" {
 int lbl_8055EF08;
-s32 (*lbl_8055EF0C)(s32 *);
+s32 (*gUIDialogPoll)(s32 *);
 float gUIFrameTime;
 int gUILastFrameTime;
 int gUIStartMemory;
@@ -1890,16 +1892,16 @@ StringList* gGenericMenuList;
 UITable* gGenericUITable;
 CycleList* gGenericButtonList;
 NameList* gGenericTabList;
-void * lbl_8055EF38;
+void * gUIWidgetGroup;
 int lbl_8055EF3C;
 int gUIMode;
 const char* lbl_8055EF44;
-int lbl_8055EF48;
-int lbl_8055EF4C;
-int lbl_8055EF50;
-int lbl_8055EF54;
-int lbl_8055EF58;
-int lbl_8055EF5C;
+int gUIDefaultCheckValue;
+int gUIDefaultIntValue;
+int gUIDefaultFloatValue;
+int gUIDefaultTabValue;
+int gUICustomHandlerIndex;
+int gUISoundVoiceIndex;
 }
 
 // MenuState slots the hand-built tables reuse (referenced by their linker names).

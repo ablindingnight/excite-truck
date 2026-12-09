@@ -18,9 +18,9 @@ struct SurfName {
     s32 id;
 };
 
-// DUMP_DATA lbl_80338098 {f32,f32,f32,s8,u8,s32}
-SurfType lbl_80338098[8] = {
-#include "dumpdata/lbl_80338098.inc"
+// DUMP_DATA gSurfTypes {f32,f32,f32,s8,u8,s32}
+SurfType gSurfTypes[8] = {
+#include "dumpdata/gSurfTypes.inc"
 };
 
 ModuleTag lbl_8055E8B8;
@@ -35,7 +35,7 @@ void LoadSurfaceTypes(void) {
     def = LoadValueTable("surftype.val");
     trk = TryLoadValueTable("trksurf.val");
     for (int i = 0; i < 8; i++) {
-        SurfType* s = &lbl_80338098[i];
+        SurfType* s = &gSurfTypes[i];
         char key[64];
         sprintf(key, "surface_%d", i);
         ValueNode* n = 0;
@@ -65,7 +65,7 @@ SurfType* GetSurfType(int i) {
     if (i < 0 || i >= 8) {
         i = 0;
     }
-    return &lbl_80338098[i];
+    return &gSurfTypes[i];
 }
 
 s32 GetSurfaceTypeId(const char* name) {

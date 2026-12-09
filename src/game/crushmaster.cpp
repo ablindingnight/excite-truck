@@ -81,7 +81,7 @@ static inline ValueBinding Bind(s32 t, const char* n, void* p) {
     return b;
 }
 
-extern const ValueBinding lbl_802FAA40;
+extern const ValueBinding gBindingEnd;
 
 
 const char* GetGradeDisplayName(int grade);
@@ -902,7 +902,7 @@ inline void CrushResults::Load(void) {
         Bind(1, "challenge_complete_2", bC6),
         Bind(1, "out_of_time_message", complete),
         Bind(2, "difficulty_level", &fF0),
-        lbl_802FAA40,
+        gBindingEnd,
     };
     SafeStrCopy(noBonusScore, "100", 0x14);
     SafeStrCopy(timeLeft, "50", 0x14);

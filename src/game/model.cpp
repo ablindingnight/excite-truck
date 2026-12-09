@@ -174,7 +174,7 @@ f32 PSVECDistance(const ValVec3* a, const ValVec3* b);
 
 ModuleTag lbl_8055FC18;
 ItemPool<RNode> gSurfaceNodes;
-Bin lbl_804C1348[9];
+Bin gTexPriorityBins[9];
 ItemPool<TexNode*> gSortedTextureNodes;    // sorted texture nodes
 ItemPool<ModelNode> gModelNodes;   // model instances
 ItemPool<TexNode> gTextureNodes;     // texture nodes
@@ -182,7 +182,7 @@ ItemPool<Remap> gTextureRemaps;       // texture remaps
 LightSrc lbl_804C13C0;
 
 u8 gModelQueueing;   // queueing (draw later)
-u8 lbl_8055FC21;   // texture nodes changed
+u8 gTexNodesChanged;
 
 u32 gModelElementMask = 0xFFFFFFFF;  // element mask
 s32 lbl_8055D00C = 1;
@@ -281,12 +281,12 @@ int CompareTextureNodes(const void* pa, const void* pb) {
     return strcasecmp(GetTextureName(a->tex), GetTextureName(b->tex));
 }
 
-Bin* GetTexPriorityBin(int pri) { return &lbl_804C1348[pri - 1]; }
+Bin* GetTexPriorityBin(int pri) { return &gTexPriorityBins[pri - 1]; }
 
 int GetTexPriorityBand(s16 prio) { return (u8)(prio >> 8); }
 
 void BuildTexturePriorityBins(void) {
-    if (lbl_8055FC21) {
+    if (gTexNodesChanged) {
         TexNode* t;
         gSortedTextureNodes.count = 0;
         for (int i = 0; i < gTextureNodes.count; i++) {
@@ -314,7 +314,7 @@ void BuildTexturePriorityBins(void) {
         while (++pri <= 9) {
             GetTexPriorityBin(pri)->count = 0;
         }
-        lbl_8055FC21 = 0;
+        gTexNodesChanged = 0;
     }
 }
 
@@ -437,7 +437,7 @@ TexNode* FindOrCreateTexNode(s32 tex, s32 key, u16 prio) {
         empty->prio = prio;
         empty->list = 0;
         empty->key = key;
-        lbl_8055FC21 = 1;
+        gTexNodesChanged = 1;
     }
     found->refs++;
     return found;
@@ -446,7 +446,7 @@ TexNode* FindOrCreateTexNode(s32 tex, s32 key, u16 prio) {
 void ReleaseTexNode(TexNode* t) {
     gxForgetTexture(t->tex);
     if (--t->refs == 0) {
-        lbl_8055FC21 = 1;
+        gTexNodesChanged = 1;
     }
 }
 

@@ -410,7 +410,7 @@ typedef struct CallbackList {
     s32 count;
     void (*fns[4])(void);
 } CallbackList;
-extern CallbackList lbl_8041D728[];
+extern CallbackList gCallbackLists[];
 extern const s32 lbl_802F6A40[];
 extern u8 lbl_8041D508[];
 extern u32 lbl_80559950;

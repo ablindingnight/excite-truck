@@ -110,7 +110,7 @@ ModuleTag lbl_8055F2D8;
 static MenuItem lbl_80498C30;
 u32 lbl_8055F2E0 = ARGB(0x7F, 0, 0, 0);
 extern s32 gCarIconsRefCount;
-static GarageFlags lbl_80498C48;
+static GarageFlags gGarageSelections;
 static char gGarageUnlockPointsText[0x70];  // "#unlock_pts" text; its own object (third in .bss, so the menu shares one base)
 extern u8* gGarageCarPick;
 
@@ -230,7 +230,7 @@ struct GarageSel {
 // Selected paint index of the current vehicle.
 static inline u32 GetSelColor(u8* p) {
     VehicleInfo* v = FindVehicleNamed((const char*)(p + 0x60), 0);
-    if (lbl_80498C48.alt) {
+    if (gGarageSelections.alt) {
         return GetVehicleColor(v, 0)[0];
     }
     return GetVehicleColor(v, 0)[1];
@@ -406,13 +406,13 @@ inline ColorPick::ColorPick(GarageList* list, s32* color, s32* car, StatPanel* p
 
 int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, GarageList* screen, int bar) {
     int cur = IdentGetCurrentSlot();
-    if (lbl_80498C48.unk0 != cur) {
-        lbl_80498C48.unk0 = cur;
-        for (int i = 0; i < ARRAY_SIZE(lbl_80498C48.pairs);) {
-            lbl_80498C48.pairs[i++].Clear();
+    if (gGarageSelections.unk0 != cur) {
+        gGarageSelections.unk0 = cur;
+        for (int i = 0; i < ARRAY_SIZE(gGarageSelections.pairs);) {
+            gGarageSelections.pairs[i++].Clear();
         }
     }
-    lbl_80498C48.alt = screen->Count() == 1;
+    gGarageSelections.alt = screen->Count() == 1;
     LoadCarClassFile();
     CarStatsInit();
     int r = -1;
@@ -421,10 +421,10 @@ int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, GarageList* screen
         ui.channel = GetLastKeyChannel();
         StatPanel panel;
         panel.Clear();
-        s32* sel = lbl_80498C48.alt ? &lbl_80498C48.pairs[slot].d : &lbl_80498C48.pairs[slot].b;
-        CarPick cars(screen, sel, lbl_80498C48.alt ? &lbl_80498C48.pairs[slot].c : &lbl_80498C48.pairs[slot].a, &panel, &ui);
+        s32* sel = gGarageSelections.alt ? &gGarageSelections.pairs[slot].d : &gGarageSelections.pairs[slot].b;
+        CarPick cars(screen, sel, gGarageSelections.alt ? &gGarageSelections.pairs[slot].c : &gGarageSelections.pairs[slot].a, &panel, &ui);
         for (;;) {
-            if (!lbl_80498C48.alt) {
+            if (!gGarageSelections.alt) {
                 MenuItem items[] = {
                     MenuItem("#car_model", 0x13, &ui, 0, 0),
                     MenuItem("#car_model", 3, cars.Chassis(), 0, 0),
@@ -456,11 +456,11 @@ int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, GarageList* screen
                 HeapMark mark("choosevehicle1");
                 r = UIDoMappedDialog(&desc, -999, -999, 1);
             }
-            if (lbl_80498C48.alt || r == -2) {
+            if (gGarageSelections.alt || r == -2) {
                 HeapMark mark("choosevehicle2");
                 GarageList* colors = MakeColorList(cars);
-                s32* csel = lbl_80498C48.alt ? &lbl_80498C48.pairs[slot].d : &lbl_80498C48.pairs[slot].b;
-                ColorPick paint(colors, csel, lbl_80498C48.alt ? &lbl_80498C48.pairs[slot].c : &lbl_80498C48.pairs[slot].a, &panel, &ui, color);
+                s32* csel = gGarageSelections.alt ? &gGarageSelections.pairs[slot].d : &gGarageSelections.pairs[slot].b;
+                ColorPick paint(colors, csel, gGarageSelections.alt ? &gGarageSelections.pairs[slot].c : &gGarageSelections.pairs[slot].a, &panel, &ui, color);
                 MenuItem items[] = {
                     MenuItem(0, 5, (u8*)&paint, 0, 0),
                     MenuItem("#car_model", 0x13, &ui, 0, 0),
@@ -478,9 +478,9 @@ int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, GarageList* screen
                 };
                 MenuDesc desc = {"carchoose2b.lyt", items, (int (*)(int*))fn_8024DADC, 0, 0};
                 int r2 = UIDoMappedDialog(&desc, -999, -999, 1);
-                if (r2 == -2 && lbl_80498C48.alt) {
+                if (r2 == -2 && gGarageSelections.alt) {
                     r = r2;
-                } else if (r2 == -1 && !lbl_80498C48.alt) {
+                } else if (r2 == -1 && !gGarageSelections.alt) {
                     continue;
                 }
             }
@@ -492,7 +492,7 @@ int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, GarageList* screen
     }
     CarStatsShutdown();
     FreeCarClassFile();
-    s32* pv = lbl_80498C48.alt ? &lbl_80498C48.pairs[slot].c : &lbl_80498C48.pairs[slot].a;
+    s32* pv = gGarageSelections.alt ? &gGarageSelections.pairs[slot].c : &gGarageSelections.pairs[slot].a;
     *vehicle = *pv;
     return r != -1;
 }
@@ -509,7 +509,7 @@ static inline void ShowCarColor(u8* p) {
 // Remembers colour c as the car's body (alt) or trim colour.
 static inline void SaveColor(ColorPick* cp, s32 c) {
     VehicleInfo* v = FindVehicleNamed(cp->chassis, 0);
-    if (lbl_80498C48.alt) {
+    if (gGarageSelections.alt) {
         GetVehicleColor(v, 0)[0] = c;
     } else {
         GetVehicleColor(v, 0)[1] = c;
@@ -528,7 +528,7 @@ static inline void DisplaySelectedColor(ColorPick* cp, VehicleInfo* v) {
 static inline void ShowSelColor(u8* p) {
     ColorPick* cp = (ColorPick*)p;
     VehicleInfo* v = FindVehicleNamed(cp->chassis, 0);
-    if (lbl_80498C48.alt) {
+    if (gGarageSelections.alt) {
         GetVehicleColor(v, 0)[0] = cp->sel;
     } else {
         GetVehicleColor(v, 0)[1] = cp->sel;
@@ -1085,7 +1085,7 @@ void CarSlotList::DrawSlot(int i, s32 shown, f32 x, f32 y, f32 w, f32 h, f32 alp
     f32 v2, u2, v1, u1;  // the icon's texture rectangle
     CarEntry* e = &entries[i];
     u32* sel = GetVehicleColor(e->vehicle, 0);
-    u32 color = PaintColor(e, lbl_80498C48.alt ? sel[0] : sel[1]);
+    u32 color = PaintColor(e, gGarageSelections.alt ? sel[0] : sel[1]);
     if (e->value) {
         color = e->value;
     }
@@ -1138,7 +1138,7 @@ extern "C" {
 // Colour list input: left/right pick the previous/next colour; bumping an end plays the error cue.
 static inline void ShowChangedColor(ColorPick* cp) {
     VehicleInfo* v = FindVehicleNamed(cp->chassis, 0);
-    if (lbl_80498C48.alt) {
+    if (gGarageSelections.alt) {
         const struct { s32 selected; } paint = {cp->sel};
         GetVehicleColor(v, 0)[0] = paint.selected;
     } else {

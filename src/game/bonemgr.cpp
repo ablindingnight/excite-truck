@@ -124,13 +124,13 @@ public:
 };
 
 ModuleTag lbl_8055FE50;
-u8 lbl_8055FE58;
+u8 gBoneWordsChanged;
 BoneMgr* gBoneManager;
-BoneCmd* lbl_8055FE60;
+BoneCmd* gLastBoneCmd;
 CamFrame34 gBoneMatrices[22];
 BVec gBoneVectors[81];
 Mtx33 lbl_804DB434;
-u32 lbl_804DB458[4];
+u32 gBoneWords[4];
 
 extern "C" {
 
@@ -148,9 +148,9 @@ void CopyBoneMatrices(int start, const CamFrame34* src, int n) {
 
 void CopyBoneWords(int start, const u32* src, int n) {
     for (int i = 0; i < n; i++) {
-        lbl_804DB458[start + i] = src[i];
+        gBoneWords[start + i] = src[i];
     }
-    lbl_8055FE58 = 1;
+    gBoneWordsChanged = 1;
 }
 
 void InitializeBoneManager(void) {
@@ -223,7 +223,7 @@ static inline BoneCmd* CmdOrRest(BoneCmd* c, BoneMgr* m) {
 }
 
 void ApplyBoneCmd(BoneCmd* c) {
-    lbl_8055FE60 = c;
+    gLastBoneCmd = c;
     BoneMgr* m = gBoneManager;
     c = CmdOrRest(c, m);
     if (c->mtx == 0) {

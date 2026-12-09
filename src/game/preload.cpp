@@ -8,7 +8,7 @@ extern "C" void AllocTreeShadowList(int size);
 
 ModuleTag lbl_8055FB78;
 ListNode* gPreloadList;
-u8 lbl_8055FB84;
+u8 gPreloadersLoaded;
 
 Preloader::Preloader(void) {
     next = gPreloadList;
@@ -37,9 +37,9 @@ void LoadAllPreloaders(void) {
     for (ListNode* q = gPreloadList; q; q = q->next) {
         ((Preloader*)q)->Load();
     }
-    lbl_8055FB84 = 1;
+    gPreloadersLoaded = 1;
 }
 
-void fn_802C2A34(void) { lbl_8055FB84 = 0; }
+void fn_802C2A34(void) { gPreloadersLoaded = 0; }
 
 }  // extern "C"

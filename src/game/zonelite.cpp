@@ -60,7 +60,7 @@ CarLap* GetCarInfo(int car);
 ModuleTag lbl_8055F8E0;
 u32 lbl_8055F8E8 = ARGB(0xFF, 0xFF, 0, 0);
 u32 lbl_8055F8EC = ARGB(0xFF, 0xFF, 0, 0);
-u8 lbl_8055F8F0;  // on
+u8 gLapBannerOn;
 u8 lbl_8055F8F1;  // free laps
 ZV2 gZoneLinePos;  // line position
 ZV2 gZoneLineNormal;  // line normal
@@ -149,7 +149,7 @@ void SetZoneLine(const ZV2* pos, const ZV2* dir) {
 }
 
 void InitLapBanner(void) {
-    if ((lbl_8055F8F0 = fn_802A9048()) != 0) {
+    if ((gLapBannerOn = fn_802A9048()) != 0) {
         GetStartLine(&gZoneLinePos, &gZoneLineDir);
         gZoneLineNormal = gZoneLineDir;
         Perp(&gZoneLineNormal);
@@ -167,7 +167,7 @@ void InitLapBanner(void) {
 }
 
 void UnloadLapModels(void) {
-    if (lbl_8055F8F0) {
+    if (gLapBannerOn) {
         for (u32 i = 0; i < 4; i++) {
             if (gLapModels[i].model != -1) {
                 mrModelUnload(gLapModels[i].model);
@@ -190,7 +190,7 @@ static inline s32 LapShown(int view) {
 }
 
 void UpdateLapDisplay(void) {
-    if (!lbl_8055F8F0) {
+    if (!gLapBannerOn) {
         return;
     }
     s32 shown;

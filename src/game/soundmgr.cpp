@@ -42,14 +42,14 @@ struct VoiceBudget {
     s32 unk28;     // offset 0x28
 };
 
-// DUMP_DATA lbl_802F9DC8 {s32,s32[9],s32}
-const VoiceBudget lbl_802F9DC8[3] = {
-#include "dumpdata/lbl_802F9DC8.inc"
+// DUMP_DATA gVoiceBudgets {s32,s32[9],s32}
+const VoiceBudget gVoiceBudgets[3] = {
+#include "dumpdata/gVoiceBudgets.inc"
 };
 
 ModuleTag lbl_8055ED98;
-ValMatrix lbl_804891F8;
-ValVec3 lbl_80489228;
+ValMatrix gDefaultListenerMtx;
+ValVec3 gDefaultListenerVel;
 
 // Identity pose (retail-proven cast, user 2026-11-16: genuine, spelling unproven). Retail keeps one resolved base register for
 // all twelve stores; a plain m->basis.x.x store takes a split @ha/@l address for offset 0. Aids audit 2026-11-16:
@@ -106,10 +106,10 @@ SoundManager::SoundManager(Mixer* mixer) {
     this->mixer = mixer;
     memset(listeners, 0, sizeof(listeners));
     primaryOnly = 0;
-    Ident(&lbl_804891F8);
-    Zero(&lbl_80489228);
+    Ident(&gDefaultListenerMtx);
+    Zero(&gDefaultListenerVel);
     numListeners = 1;
-    Listener l = {-100, &lbl_804891F8, &lbl_80489228};
+    Listener l = {-100, &gDefaultListenerMtx, &gDefaultListenerVel};
     for (int i = 0; i < 4; i++) {
         SetListener(l, i);
     }
@@ -201,7 +201,7 @@ void SoundManager::ReapOneShots(void) {
 
 void SoundManager::Allocate(void) {
     int q = GetSoundQuality();
-    int avail = lbl_802F9DC8[q].total;
+    int avail = gVoiceBudgets[q].total;
     int want[9];
     int got[9];
     int done;
@@ -224,7 +224,7 @@ void SoundManager::Allocate(void) {
         done = 1;
         for (int c = 0; avail > 0 && c < 9; c++) {
             if (want[c]) {
-                int lim = MIN(lbl_802F9DC8[q].cls[c], avail);
+                int lim = MIN(gVoiceBudgets[q].cls[c], avail);
                 if (want[c] > lim) {
                     avail -= lim;
                     done = 0;
@@ -258,7 +258,7 @@ void SoundManager::Allocate(void) {
 }
 
 void SoundManager::CheckPlaying(void) {
-    int max = lbl_802F9DC8[GetSoundQuality()].total;
+    int max = gVoiceBudgets[GetSoundQuality()].total;
     int playing = 0;
     for (int i = 0; i < all.count; i++) {
         if (all.first[i]->dev->State() == 1) {

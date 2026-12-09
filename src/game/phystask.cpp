@@ -219,7 +219,7 @@ extern f32 gPhysicsTime;  // time
 extern s32 gPhysMessageSize;
 extern u8 gPhysicsPaused;
 extern s32 gExternalImpulseCount;
-extern u32 lbl_8055D430;
+extern u32 gGameFlags;
 extern s32 gCarElemCount;
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
@@ -334,7 +334,7 @@ void MakeRandomSeeds(s32* out) {
 
 s32 gActivePhobCount;
 
-s32 lbl_8055A300 = -1;
+s32 gWorldMorphTestIndex = -1;
 
 s32 gPlayerCarIndices[4];  // view -> car
 ViewMsg gPlayerButtonEvents[4];
@@ -517,7 +517,7 @@ void UpdatePhysicsTick(void) {
             SetHeightMorphSpeed(i, 59.94f * (gWorldMorphWeights[i] - gPrevWorldMorphWeights[i]));
             gPrevWorldMorphWeights[i] = gWorldMorphWeights[i];
         }
-        s32 k = lbl_8055A300;
+        s32 k = gWorldMorphTestIndex;
         if (k >= 0 && k < 75) {
             f32 now = gPhysicsTime;
             f32 sn = sin(6.2831855f * (0.25f * now));
@@ -606,7 +606,7 @@ Phob* CreateBall(void);
 Phob* CreateTrackObstacle(void);
 Phob* CreatePanelVolume(void);
 
-PhobType lbl_80331950[] = {
+PhobType gPhobTypes[] = {
     {'CAR ', 0xFA8, 0},
     {'PCAR', 0xFA8, BuildLocalPlayerCar},
     {'ACAR', 0xFA8, CreateAICar},
@@ -624,7 +624,7 @@ PhobType lbl_80331950[] = {
 
 PhobType* FindPhobType(u32 type) {
     PhobType* t;
-    for (t = lbl_80331950; t->type; t++) {
+    for (t = gPhobTypes; t->type; t++) {
         if (t->type == type) {
             return t;
         }
@@ -779,7 +779,7 @@ int GetPhysicsTicksToRun(PhysClock* c) {
     }
     gPhysicsTickAlpha = 1.0f;
     {
-        int skip = (lbl_8055D430 & 1) && (lbl_8055D430 & 0x600);
+        int skip = (gGameFlags & 1) && (gGameFlags & 0x600);
         if (skip) {
             c->resync = 1;
             return 3;

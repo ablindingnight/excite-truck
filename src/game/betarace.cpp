@@ -234,7 +234,7 @@ struct Coins {
 extern "C" {
 
 // .sdata in address order (tuning values before the first function's strings).
-f32 lbl_80559EB0 = 1.5f;
+f32 gBetaTimeLimitScale = 1.5f;
 f32 scoreFactor = 1.0f;  // score factor
 f32 lbl_80559EB8 = 0.3f;
 f32 gAcarStartMeter = 0.3f;  // starting meter of the ACAR
@@ -813,8 +813,8 @@ struct TexRef {
 
 extern s32 gPickupsAlive;  // pickups alive
 f32 gSpinTriggerWobbleSpeed = 1.0f;  // spin trigger wobble speed
-s32 lbl_80559ECC = -1;
-s32 lbl_80559ED0 = -1;
+s32 gMorphQstModel = -1;
+s32 gMorphBarModel = -1;
 s32 gPickupBubbleModel = -1;
 s32 gPickupQuestionModel = -1;
 s32 gPickupZDrawTexture = -1;
@@ -839,11 +839,11 @@ struct Pickup {
             gPickupZDrawTexture = -1;
             mrModelUnload(gPickupBubbleModel);
             mrModelUnload(gPickupQuestionModel);
-            mrModelUnload(lbl_80559ECC);
-            mrModelUnload(lbl_80559ED0);
+            mrModelUnload(gMorphQstModel);
+            mrModelUnload(gMorphBarModel);
             mrModelUnload(gSpinTriggerModel);
-            lbl_80559ED0 = -1;
-            lbl_80559ECC = -1;
+            gMorphBarModel = -1;
+            gMorphQstModel = -1;
             gSpinTriggerModel = -1;
         }
     }
@@ -2426,7 +2426,7 @@ void fn_8014E7D8(int, int, int) {}
 
 }  // extern "C"
 
-extern f32 lbl_80559EB0;
+extern f32 gBetaTimeLimitScale;
 
 extern "C" {
 void WaitForResourceSet(const char* res);
@@ -2462,7 +2462,7 @@ f32 CalculateTimeLimit(int event, int a) {
         if (vt) {
             f32 lap = vt->FindChild("info")->GetFloat("lap_time");
             FreeValueTable(vt);
-            lim = 15.0f * (f32)ceil(lbl_80559EB0 * (lap * e->laps) / 15.0f);
+            lim = 15.0f * (f32)ceil(gBetaTimeLimitScale * (lap * e->laps) / 15.0f);
         } else {
             DebugPrint("betarace: can't open %s", buf);
         }
@@ -2546,7 +2546,7 @@ struct AnimBinding {
     const void* ptr;   // offset 0x8
 };
 
-extern const AnimBinding lbl_802FAA40;  // end of a binding table
+extern const AnimBinding gBindingEnd;  // end of a binding table
 
 static inline const char* OptNot(int off, const char* str) { return off ? "" : str; }
 static inline const char* Opt(int on, const char* str) { return on ? str : ""; }
@@ -2622,7 +2622,7 @@ inline void FinishAnimation::Setup(void) {
         Bind(1, "finish_bonus_label", title.s),
         Bind(4, "background_box", multi ? "pr_box1_mp.mod" : "pr_box1.mod"),
         Bind(2, "difficulty_level", &x23C),
-        lbl_802FAA40,
+        gBindingEnd,
     };
     place.Set("1");
     suffix.Set("st");
@@ -2907,8 +2907,8 @@ inline Pickup::Pickup(ValueNode* n) {
         SatModel(ring, "sat.tex");
         SatModel(qst, "sat.tex");
         gSpinTriggerModel = mrModelLoad(ring, 1, 0);
-        lbl_80559ED0 = mrModelLoad(bar, 0, 0);
-        lbl_80559ECC = mrModelLoad(qst, 0, 0);
+        gMorphBarModel = mrModelLoad(bar, 0, 0);
+        gMorphQstModel = mrModelLoad(qst, 0, 0);
         gPickupBubbleModel = mrModelLoad("morph_bubble.mod", 0, 0);
         gPickupQuestionModel = mrModelLoad("morph_qmark.mod", 0, 0);
         gPickupZDrawTexture = LoadTextureByName("zdraw.tex", 0);
@@ -3511,7 +3511,7 @@ inline void Pickup::Draw(Color col) {
         m.t.x = at.x;
         m.t.z = at.z;
         mr->SetRotY(angle);
-        DrawWholeModel(lbl_80559ECC, &m);
+        DrawWholeModel(gMorphQstModel, &m);
         SetRenderLightColor(ot);
         SetRenderAmbientColor(oc);
     } else {

@@ -32,8 +32,8 @@ extern f32 gProjectionScale;
 ModuleTag lbl_8055F0C8;
 u32 lbl_8055F0D0 = ARGB(0x7F, 0, 0, 0);
 s32 gUiFont;  // font
-u8 lbl_8055F0D8;
-u8 lbl_8055F0D9;
+u8 gUITextDrawing;
+u8 gUITextInitialized;
 
 extern "C" {
 
@@ -46,7 +46,7 @@ void DrawUIOverlayText(int x, int y, const char* text, u32 color, int flags) {
 }
 
 void LoadUiFont(void) {
-    lbl_8055F0D9 = 1;
+    gUITextInitialized = 1;
     const char* names[2] = {"uifnt.gtx", "uifnt_o.gtx"};
     for (u32 i = 0; i < 2; i++) {
         if (ResourceExists(names[i])) {
@@ -57,7 +57,7 @@ void LoadUiFont(void) {
 }
 
 void FreeUIText(void) {
-    lbl_8055F0D9 = 0;
+    gUITextInitialized = 0;
     if (gUiFont) {
         ReleaseGTextFont(gUiFont);
     }
@@ -70,7 +70,7 @@ void BeginUIText(void) {
     ResetTransformMatrix(&cam);
     cam.origin.z = -(gScreenWidth / 2) / gProjectionScale;
     SetRenderCamera(&cam);
-    lbl_8055F0D8 = 1;
+    gUITextDrawing = 1;
     fn_802344C4(1);
 }
 
@@ -78,7 +78,7 @@ void fn_802389E4(void) {
     if (HasTextBuffer()) {
         RenderTextWithOutline();
     }
-    lbl_8055F0D8 = 0;
+    gUITextDrawing = 0;
     fn_802344C4(0);
 }
 

@@ -122,11 +122,11 @@ Dialog gMemcardDialogs[8] = {
 ModuleTag lbl_80560018;
 u8* gMemcardAsyncBuffer;       // async buffer
 DialogHost* gNandDialogHost;
-u8 lbl_80560028;
+u8 gNandDialogHostOpen;
 s32 gNandDialogDepth;       // dialog nesting
 const char* g_filename;  // file name
 u8 gSavingDisabled;        // saving disabled
-u8 lbl_80560035;
+u8 gHandlingMemcardError;
 SaveTask gMemcardSaveTask;
 
 // Keeps the file name for the delete dialog while a read is in progress.
@@ -144,12 +144,12 @@ int BlockOnSaveTask(const char* what, void (*poll)(void));
 
 void OpenNandDialogHost(void) {
     gNandDialogHost->Open();
-    lbl_80560028 = 1;
+    gNandDialogHostOpen = 1;
 }
 
 void CloseNandDialogHost(void) {
     gNandDialogHost->Close();
-    lbl_80560028 = 0;
+    gNandDialogHostOpen = 0;
 }
 
 int RunTranslatedNandDialog(const Dialog* d) {
@@ -339,7 +339,7 @@ int fn_802E8D84(void) { return 1; }
 
 }  // extern "C"
 
-bool lbl_8055D255 = true;  // first read
+bool gFirstMemcardRead = true;
 
 extern "C" {
 
@@ -349,8 +349,8 @@ int ReadMemoryCardFile(const char* name, void* dst, s32 size) {
     if (!BlockOnSaveTask("MemCardReadFile", MemCardEndCallback)) {
         return 0;
     }
-    const bool first = lbl_8055D255;
-    lbl_8055D255 = false;
+    const bool first = gFirstMemcardRead;
+    gFirstMemcardRead = false;
     int banner = test_banner_ok();
     int have = ValidateNANDFile(name);
     if (!banner && !have) {
@@ -596,11 +596,11 @@ int SaveGameFile(const char* name, const void* data, s32 size) {
 }
 
 void HandleMemcardAsyncError(void) {
-    if (lbl_80560035 || IsHomeButtonActive()) {
+    if (gHandlingMemcardError || IsHomeButtonActive()) {
         return;
     }
     s32 state = gMemcardSaveTask.state;
-    lbl_80560035 = 1;
+    gHandlingMemcardError = 1;
     if (state == 1) {
         switch (gMemcardSaveTask.w.err) {
         case 0:
@@ -616,7 +616,7 @@ void HandleMemcardAsyncError(void) {
             break;
         }
     }
-    lbl_80560035 = 0;
+    gHandlingMemcardError = 0;
     gMemcardSaveTask.w.err = 0;
 }
 

@@ -165,7 +165,7 @@ void GamePanic(const char* fmt, ...);
 
 extern RenderCtx* gScratchBuffer;
 
-u8 lbl_804C1480[0x4000];   // profile buffer
+u8 gMListScratch[0x4000];
 f32 gMListCullDistances[100];     // on-screen size per visibility slot
 PlainValMatrix gMListCamera;         // camera of the last calc
 u8 lbl_804C5640[0x10];
@@ -174,7 +174,7 @@ ModuleTag lbl_8055FCC8;
 u32 lbl_8055FCD0 = ARGB(0xFF, 0xFF, 0, 0);
 f32 gMListTanHalfFov = tan(DegToRad(37.5f));  // tan(fov / 2)
 MList* gDrawnMList;   // list being drawn
-u8 lbl_8055FCDC;       // last cull result
+u8 gLastCullResult;
 f32 gLastCullDistance;      // last cull distance
 
 f32 gMListNearZ = 0.1f;
@@ -213,11 +213,11 @@ static inline u8 CullPoint(const ValVec3& p, f32 r) {  // name unproven
     c.y = p.y;
     c.z = p.z;
     if (TestPointVisibility(&c, &clip, &gLastCullDistance, r)) {
-        lbl_8055FCDC = clip ? 0x81 : 1;
+        gLastCullResult = clip ? 0x81 : 1;
     } else {
-        lbl_8055FCDC = 0;
+        gLastCullResult = 0;
     }
-    return lbl_8055FCDC;
+    return gLastCullResult;
 }
 static inline u8 Cull(const MLSphere* sp) {
     MLSphere s = *sp;
@@ -490,7 +490,7 @@ void CalcMList(MList* m, int unused, const MMtx* mats, int n, f32 a, f32 b) {
     for (int i = 0; i < m->numObjs; i++) {
         m->objs[i]->Calc(m);
     }
-    CopyFromScratchBuffer(lbl_804C1480);
+    CopyFromScratchBuffer(gMListScratch);
     ClearScratchOwner();
 }
 
@@ -529,7 +529,7 @@ void FlushRenderQueue(int pri) {
     s32 cnt;
     void* id;
     SetScratchOwner("mlist: flush");
-    CopyToScratchBuffer(lbl_804C1480);
+    CopyToScratchBuffer(gMListScratch);
     m = gDrawnMList;
     MLArray<MLStrip> da = m->d;
     MLRange r = m->ranges[pri];

@@ -222,10 +222,10 @@ SavedFog gSavedStuntFog;
 s32 gStuntAirstreamTexture = -2;  // trail texture
 s32 gStuntEntryPuffTexture = -2;  // spark texture
 f32 lbl_8055CC68 = 1.0f / 7.0f;
-f32 lbl_8055CC6C = 0.8f;
-s32 lbl_8055CC70 = 150;
-s32 lbl_8055CC74 = 255;
-s32 lbl_8055CC78 = 150;
+f32 gStuntTrailAlpha = 0.8f;
+s32 gStuntTrailRed = 150;
+s32 gStuntTrailBlue = 255;
+s32 gStuntTrailGreen = 150;
 
 extern "C" {
 
@@ -462,10 +462,10 @@ void DrawStuntTrail(void* cam, StuntPart* p, const StuntCar* car) {
                 k = (16 - (i + 1)) / 2;
             }
             f32 f = k / 8.0f;
-            u8 r = lbl_8055CC70;
-            u8 g = lbl_8055CC78;
-            u8 b = lbl_8055CC74;
-            u32 color = ARGB(Round(lbl_8055CC6C * (f * (255.0f * (p->alpha * p->facing)))), r, g, b);
+            u8 r = gStuntTrailRed;
+            u8 g = gStuntTrailGreen;
+            u8 b = gStuntTrailBlue;
+            u32 color = ARGB(Round(gStuntTrailAlpha * (f * (255.0f * (p->alpha * p->facing)))), r, g, b);
             AddStripDrawVertex(v.x, v.y, v.z, (i % 2) ? 0.0f : 1.0f, phase - f, color, 1);
         }
         EndStripDraw();

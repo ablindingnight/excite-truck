@@ -205,7 +205,7 @@ void SetUiAnimeForward(void);
 void SetNandDialogHost(MemCardDialogMgr* dialog);  // sets the active memory card dialog
 }
 
-static MemCardDialogMgr lbl_804988B0;
+static MemCardDialogMgr gMemCardDialogs;
 
 extern "C" {
 
@@ -224,7 +224,7 @@ int CheckMemCardRetries(void) {
     return 0;
 }
 
-void fn_80245118(void) { SetNandDialogHost(&lbl_804988B0); }
+void fn_80245118(void) { SetNandDialogHost(&gMemCardDialogs); }
 
 void fn_80245124(void) { SetNandDialogHost(0); }
 

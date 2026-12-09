@@ -65,7 +65,7 @@ int gMenuSoundMode;  // sound mode
 int gMenuDisplayType;  // widescreen mode
 int gAppliedSoundMode;  // sound mode applied
 int gAppliedDisplayType;  // widescreen mode applied
-int lbl_8055F154;  // screen adjust
+int gDisplayMenuSlide;
 
 extern "C" {
 
@@ -83,7 +83,7 @@ int fn_8023C2E4(int) {
 int UpdateDisplayAudioMenu(int* result) {
     if (result) {
         int left = UIGetMenuIndex() == 2;
-        int adjust = lbl_8055F154;
+        int adjust = gDisplayMenuSlide;
         int v;
         if (left) {
             v = adjust - 5;
@@ -93,7 +93,7 @@ int UpdateDisplayAudioMenu(int* result) {
             v = v > 70 ? 70 : v;
         }
         int d = v - adjust;
-        lbl_8055F154 += d;
+        gDisplayMenuSlide += d;
         if (d) {
             UIMoveGroup(7, 0, d);
         }
@@ -144,7 +144,7 @@ void SetupDisplayAudioMenu(const char* layout) {
     };
     MenuDesc desc = {layout, items, UpdateDisplayAudioMenu, 0, 0};
     for (;;) {
-        lbl_8055F154 = 0;
+        gDisplayMenuSlide = 0;
         if (UIDoMappedDialog(&desc, -999, -999, 1) != 3) {
             break;
         }

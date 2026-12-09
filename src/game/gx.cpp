@@ -250,13 +250,13 @@ struct PointLight {
 
 extern s32 gScreenWidth;  // screen width
 extern s32 gScreenHeight;  // screen height
-extern u8 lbl_8055FE58;
+extern u8 gBoneWordsChanged;
 extern void* gBoundEnvMap;
 extern void* gBoundLightmapTex;
 struct GXTex;
 extern GXTex* gRenderTargetTex;  // drtex.cpp's render target (null when drawing to the frame buffer)
 extern volatile u8 lbl_8055FE39;
-extern u32 lbl_804DB458[4];
+extern u32 gBoneWords[4];
 
 f32 gGxPositionMatrix[4][4];      // loaded position matrix
 PlainValMatrix gGxModelMatrix;           // view
@@ -282,7 +282,7 @@ struct GPMetric {
     s32 kind;
 };
 
-f32 lbl_8055D0B0 = 99.0f;
+f32 gDMALastDrawTime = 99.0f;
 f32 gDMADrawTime = 99.0f;
 s32 gScreenshotTile = -1;  // screenshot tile
 s32 gScreenshotTilesX = 7;
@@ -302,12 +302,12 @@ ModuleTag lbl_8055FD00;
 static const u16 lbl_8055FD08 = BlendPair(GX_BL_ONE, GX_BL_ZERO);
 static const u16 lbl_8055FD0A = BlendPair(GX_BL_SRCALPHA, GX_BL_INVSRCALPHA);
 static const u16 lbl_8055FD0C = BlendPair(GX_BL_SRCALPHA, GX_BL_ONE);
-PointLight lbl_804CA088[7];
+PointLight gGxPointLights[7];
 GXLightObj gGxLightObjs[7];
-PlainValMatrix lbl_804CA2D8;
+PlainValMatrix gGxInverseCamera;
 s64 gDrawSyncTime;   // draw sync time
-u8 lbl_8055FD18;
-u8 lbl_8055FD19;
+u8 gScreenshotRaw;
+u8 gGxResetCurrentMtx;
 u32 gGxRenderFlags;   // render flags
 u32 gGxDirtyBits;   // dirty flags
 u8 gGxAlphaRef;    // alpha ref
@@ -346,17 +346,17 @@ s32 gDynDataUsed;   // dynamic data used
 s32 gDynDataMaxUsed;   // max dynamic data
 s32 lbl_8055FD9C;
 u8* gDynData;   // dynamic data
-s32 lbl_8055FDA4;
-s32 lbl_8055FDA8;
+s32 gDynDataFlushStart;
+s32 gDynDataFlushEnd;
 s32 gGxLightSetCount;   // light sets
 GXLightSet* gGxLightSets;
 u8 gShadowAlphaPass;    // shadow alpha pass
 u32 gGxHangCount;   // hang count
-u32 lbl_8055FDBC;
-s32 lbl_8055FDC0;
+u32 gGxLastOverflowCount;
+s32 gScreenshotFrameWait;
 s32 gScreenshotStartTime;   // screenshot start
 s32 gGxPointLightCount;   // point lights
-s32 lbl_8055FDCC;
+s32 gGxLightCount;
 
 
 extern "C" {
@@ -469,7 +469,7 @@ void HandleDrawSyncToken(u16 token) {
         break;
     case 2: {
         f32 ms = 0.001f * __cvt_sll_flt(GetMicroseconds() - gDrawSyncTime);
-        lbl_8055D0B0 = ms;
+        gDMALastDrawTime = ms;
         f32 avg = gDMADrawTime;
         gDMADrawTime = ms + 0.95f * (avg - ms);
         ResolveVisTests();
@@ -534,14 +534,14 @@ void CheckGraphicsHang(void) {
     }
     GXGetGPStatus((GXBool*)&overhi, (GXBool*)&dummy, (GXBool*)&dummy, (GXBool*)&dummy, (GXBool*)&dummy);
     u32 n = GXGetOverflowCount();
-    if (overhi && n == lbl_8055FDBC) {
+    if (overhi && n == gGxLastOverflowCount) {
         if (++gGxHangCount >= 10) {
             OSReport("---------WARNING : HANG AT HIGH WATERMARK----------\n");
             CheckGpHangState();
             OSPanic("gx.cpp", 0x201, "Halting program");
         }
     } else {
-        lbl_8055FDBC = n;
+        gGxLastOverflowCount = n;
         gGxHangCount = 0;
     }
 }
@@ -637,11 +637,11 @@ void OnGxPreRetrace(u32 count) {
     DCFlushRange((const void*)gExternalFrameBuffer.cur, (u32)(gExternalFrameBuffer.bpp * (gExternalFrameBuffer.w * gExternalFrameBuffer.h)));
 }
 
-u8 lbl_8055D0FF = 1;
+u8 gGxRegisterReset = 1;
 
 void RegisterGxResetOnce(void) {
-    if (lbl_8055D0FF) {
-        lbl_8055D0FF = 0;
+    if (gGxRegisterReset) {
+        gGxRegisterReset = 0;
         RegisterResetCallback(ResetDisplayAndFlush, "GX");
     }
 }
@@ -869,7 +869,7 @@ void BeginGxFrame(void) {
     void* wr;
     ResetVertexFormatState();
     lbl_8055FE39 = 1;
-    lbl_8055FDA4 = gDynDataUsed;
+    gDynDataFlushStart = gDynDataUsed;
     lbl_8055FD9C = 0;
     gGxTexState.dirty = 1;
     gGxLightSet = -1;
@@ -907,12 +907,12 @@ void FinishGxFrame(void) {
     ProcessDeformQueues();
     GXFlush();
     GXSetDrawSync((u16)2);
-    lbl_8055FDA8 = gDynDataUsed;
-    if (lbl_8055FDA4 < gDynDataUsed) {
-        DCFlushRange((const void*)(gDynData + lbl_8055FDA4), (u32)(gDynDataUsed - lbl_8055FDA4));
+    gDynDataFlushEnd = gDynDataUsed;
+    if (gDynDataFlushStart < gDynDataUsed) {
+        DCFlushRange((const void*)(gDynData + gDynDataFlushStart), (u32)(gDynDataUsed - gDynDataFlushStart));
     } else {
-        DCFlushRange((const void*)(gDynData + lbl_8055FDA4), (u32)(0x177000 - lbl_8055FDA4));
-        DCFlushRange((const void*)gDynData, (u32)lbl_8055FDA8);
+        DCFlushRange((const void*)(gDynData + gDynDataFlushStart), (u32)(0x177000 - gDynDataFlushStart));
+        DCFlushRange((const void*)gDynData, (u32)gDynDataFlushEnd);
     }
     gRetracesWaited = 0;
     gWaitingForDrawDone = 1;
@@ -1165,7 +1165,7 @@ void GXScreenshotNumbered(int n) {
 }
 
 void SetScreenshotTiles(s32 tx, s32 ty, u8 raw) {
-    lbl_8055FD18 = raw;
+    gScreenshotRaw = raw;
     gScreenshotTilesX = tx;
     gScreenshotTilesY = ty;
 }
@@ -1226,10 +1226,10 @@ void TakeGxScreenshot(void) {
         fn_802D09E4();
         return;
     }
-    if (++lbl_8055FDC0 <= 2) {
+    if (++gScreenshotFrameWait <= 2) {
         return;
     }
-    lbl_8055FDC0 = 0;
+    gScreenshotFrameWait = 0;
     if (gScreenshotTile == 0) {
         gScreenshotFile = CreateFileFromName(gScreenshotName);
         if (gScreenshotFile == -1) {
@@ -1240,7 +1240,7 @@ void TakeGxScreenshot(void) {
         }
         gScreenshotStartTime = GetMilliseconds();
         DebugPrint("gx: starting screenshot %s", gScreenshotName);
-        if (!lbl_8055FD18) {
+        if (!gScreenshotRaw) {
             WriteTgaHeader(gScreenshotFile, gExternalFrameBuffer.w * gScreenshotTilesX, gExternalFrameBuffer.h * gScreenshotTilesY);
         }
     }
@@ -1418,9 +1418,9 @@ void UpdateRenderState(void) {
         gGxAppliedBlendMode = gGxBlendMode;
         gGxTexState.dirty = 1;
     }
-    if (lbl_8055FE58) {
-        GXSetTevColor((GXTevRegID)3, (GXColor)(ConvertArgbToGxColor(lbl_804DB458[1])));
-        lbl_8055FE58 = 0;
+    if (gBoneWordsChanged) {
+        GXSetTevColor((GXTevRegID)3, (GXColor)(ConvertArgbToGxColor(gBoneWords[1])));
+        gBoneWordsChanged = 0;
     }
     if (gGxFog.dirty) {
         gGxFog.dirty = 0;
@@ -1529,27 +1529,27 @@ void SetupGxLights(void) {
     f32 mag = PSVECMag((const Vec*)&d);
     mag = mag > 0.001f ? mag : 0.001f;
     f32 inv = 1.0f / mag;
-    lbl_8055FDCC = 0;
+    gGxLightCount = 0;
     d.x *= inv;
     d.y *= inv;
     d.z *= inv;
     if (gGxPointLightCount > 0) {
-        PointLight* p = lbl_804CA088;
+        PointLight* p = gGxPointLights;
         GXLightObj* o = gGxLightObjs;
         for (int i = 0; i < gGxPointLightCount; i++) {
             SetupLightWithDirection(o, &d, &p->pos, p->color, p->radius);
             p++;
             o++;
         }
-        lbl_8055FDCC = gGxPointLightCount;
+        gGxLightCount = gGxPointLightCount;
     } else {
         SetupLightWithDirection(gGxLightObjs, &d, &gGxLight.dir, ScaleColor(gGxLight.color, gGxLight.scale), 64.0f);
-        lbl_8055FDCC++;
+        gGxLightCount++;
     }
     u32 mask = 0;
     int i;
     GXLightObj* o = gGxLightObjs;
-    for (i = 0; i < lbl_8055FDCC; i++) {
+    for (i = 0; i < gGxLightCount; i++) {
         u32 bit = 2 << i;
         GXLoadLightObjImm((const GXLightObj*)o, (GXLightID)bit);
         mask |= bit;
@@ -1628,8 +1628,8 @@ void UpdateModelViewMatrix(void) {
     Mat3Mul(&w.Mat(), &gGxModelMatrix.Mat(), &inv.Mat());
     ConvertMatrixToOpenGLFormat(gGxPositionMatrix, &w);
     GXLoadPosMtxImm((const f32 (*)[4])(gGxPositionMatrix), (u32)0);
-    if (lbl_8055FD19) {
-        lbl_8055FD19 = 0;
+    if (gGxResetCurrentMtx) {
+        gGxResetCurrentMtx = 0;
         GXSetCurrentMtx((u32)0);
     }
     switch (gGxTexState.mode) {
@@ -1922,7 +1922,7 @@ GXRenderModeObj* GetGxRenderMode(void) { return gRenderMode; }
 
 void InvertCameraMatrix(void) {
     const PlainValMatrix* m = &gGxCamera;
-    PlainValMatrix* out = &lbl_804CA2D8;
+    PlainValMatrix* out = &gGxInverseCamera;
     out->Mat() = m->Mat();
     f32 xy, yz, xz;
     xy = out->basis.x.y;
@@ -1947,8 +1947,8 @@ void LoadGxPositionMatrix(const PlainValMatrix* m, int slot) {
         gGxLightSet = -1;
     }
     PlainValMatrix t;
-    TransformPointByMtx(&t.origin, &m->origin, &lbl_804CA2D8);
-    Mat3Mul(&t.Mat(), &m->Mat(), &lbl_804CA2D8.Mat());
+    TransformPointByMtx(&t.origin, &m->origin, &gGxInverseCamera);
+    Mat3Mul(&t.Mat(), &m->Mat(), &gGxInverseCamera.Mat());
     ConvertMatrixToOpenGLFormat(gGxPositionMatrix, &t);
     GXLoadPosMtxImm((const f32 (*)[4])(gGxPositionMatrix), (u32)(slot * 3));
 }

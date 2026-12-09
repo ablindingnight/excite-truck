@@ -15,7 +15,7 @@ struct ControlActionInfoFields { const char* displayName; const char* key; };
 struct ControlActionDescriptorFields { const char* key; const char* defaultValue; };
 struct ControlKeyDefaultFields { const char* key; const char* value; };
 
-const char* lbl_8055BBA0 = "(nothing)";
+const char* gNothingText = "(nothing)";
 
 extern const ControlActionInfoFields all_controls[29] = {
     {"Airlift", "airlift"},
@@ -94,7 +94,7 @@ public:
 };
 struct ControlInputFields { int id, controller; u32 modifiers; u8 flag; };
 extern const int lbl_80563748[2];
-extern const char* lbl_8055BBA0;
+extern const char* gNothingText;
 int FindDriverIndex(int);
 void* GetOrCreatePhysDriver(int);
 void GetBindingText(char*, int, const ControlInputFields*);
@@ -520,7 +520,7 @@ extern "C" void FillControlsTable(ControlsTable* self) {
         SaveInputBinding(&input, action->key, map);
         char text[20];
         if (input.id == 0) {
-            const char* src = lbl_8055BBA0;
+            const char* src = gNothingText;
             int n = 20;
             char* dst = text;
             while ((*dst++ = *src++) != 0) {
@@ -535,7 +535,7 @@ extern "C" void FillControlsTable(ControlsTable* self) {
 extern "C" void UpdateControlChoiceLabel(void* pointer) {
     ControlsChoiceFields* self = (ControlsChoiceFields*)pointer;
     if (self->selected == -1) {
-        const char* src = lbl_8055BBA0;
+        const char* src = gNothingText;
             int n = 20;
             char* dst = self->label;
         while ((*dst++ = *src++) != 0) {

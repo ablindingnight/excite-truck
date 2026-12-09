@@ -16,7 +16,7 @@ struct FanData {
         bits = 0;
     }
 
-    Item** items;  // offset 0x0 (the default cell points it at lbl_8055FAC8)
+    Item** items;  // offset 0x0 (the default cell points it at gEmptyFanItems)
     TCell* head;   // offset 0x4
     u32 bits;      // offset 0x8
 };

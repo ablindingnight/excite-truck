@@ -592,7 +592,7 @@ int UpdateOptionsScreen(int* result) {
 
 int EraseButton::Armed(void) { return armed; }
 
-static const MenuDesc lbl_802FA054 = {"options_uni.lyt", 0, UpdateOptionsScreen, 0, 0};
+static const MenuDesc gOptionsMenuDesc = {"options_uni.lyt", 0, UpdateOptionsScreen, 0, 0};
 
 extern "C" void ShowOptionsMenu(void) {
     int run;
@@ -641,7 +641,7 @@ extern "C" void ShowOptionsMenu(void) {
                             MenuItem(0x121, 0x10, SoundCaption::Dolby),
                             lbl_804986F8,
                         };
-                        MenuDesc desc = lbl_802FA054;
+                        MenuDesc desc = gOptionsMenuDesc;
                         desc.items = items;
                         sSaved = sCur;
                         run = 1;

@@ -125,9 +125,9 @@ s32 gLastGroundTevAlpha;  // last tev alpha
 s32 gBoundGroundLayers;  // bound layers
 void* gBoundGroundVerts;  // bound vertex array
 s32 gBoundGroundVertCount;
-u8 lbl_8055FEB0;      // two-pass models
+u8 gGroundTwoPass;      // two-pass models
 Surf* gLastGroundModel;  // last model
-u8 lbl_8055FEB8;
+u8 gGroundDrawing;
 u8 gGroundCpuLighting;  // cpu lighting
 u8 gGroundDepthPrepass;  // depth prepass
 u8 gGroundModelBatching;  // batched models
@@ -147,7 +147,7 @@ Batch gGroundModelBatch;
 extern "C" {
 
 void SetupTextureAlphaTest(void) {
-    lbl_8055FEB0 = 0;
+    gGroundTwoPass = 0;
     GXTex* t = gGroundTextures[0];
     gGxAlphaRef = t->alphaRef;
     GXSetAlphaCompare((GXCompare)4, (u8)t->alphaRef, (GXAlphaOp)1, (GXCompare)0, (u8)0);
@@ -398,13 +398,13 @@ void BeginGroundDraw(void) {
     GXSetZMode((GXBool)1, (GXCompare)3, (GXBool)1);
     GXSetNumChans((u8)1);
     GXSetChanCtrl((GXChannelID)4, (GXBool)0, (GXColorSrc)1, (GXColorSrc)1, (GXLightID)0, (GXDiffuseFn)0, (GXAttnFn)2);
-    lbl_8055FEB8 = 1;
+    gGroundDrawing = 1;
 }
 
 void EndGroundDraw(void) {
     ResetGxState();
     GXSetTevKAlphaSel((GXTevStageID)0, (GXTevKAlphaSel)0);
-    lbl_8055FEB8 = 0;
+    gGroundDrawing = 0;
 }
 
 void BeginGroundMaterial(u8 prepass) {
@@ -563,7 +563,7 @@ void BeginGroundModelBatch(Surf* model, s32 tex) {
         } else {
             fn_802E009C();
         }
-        lbl_8055FEB0 = 0;
+        gGroundTwoPass = 0;
     } else {
         if (gGroundCpuLighting) {
             if (hasAlpha) {
@@ -577,7 +577,7 @@ void BeginGroundModelBatch(Surf* model, s32 tex) {
         } else {
             fn_802DFD00();
         }
-        lbl_8055FEB0 = (t->flags >> 3) & 1;
+        gGroundTwoPass = (t->flags >> 3) & 1;
     }
     GXSetAlphaCompare((GXCompare)4, (u8)t->alphaRef, (GXAlphaOp)1, (GXCompare)0, (u8)0);
     gGxAlphaRef = t->alphaRef;
@@ -679,12 +679,12 @@ void DrawGroundModel(Surf* model, const GXf* xf, f32 alpha) {
     fn_802D2F70(xf);
     if (gLastGroundModel != model) {
         gLastGroundModel = model;
-        if (lbl_8055FEB0) {
+        if (gGroundTwoPass) {
             fn_802D6B7C(model);
         } else {
             fn_802D6B78(model);
         }
-    } else if (lbl_8055FEB0) {
+    } else if (gGroundTwoPass) {
         SetAlphaPassState(0);
         GXCallDisplayList((void*)model->dl, (u32)model->dlSize);
         SetAlphaPassState(1);

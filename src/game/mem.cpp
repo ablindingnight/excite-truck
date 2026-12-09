@@ -128,8 +128,8 @@ u8 gNextAllocFromMem2;   // next alloc from MEM2
 const char* gDefaultNewName;  // default new name
 u8 gMemPanicIfDisabled;   // warn when disabled
 s32 gNextAllocAlign;  // next alloc alignment
-s32 lbl_8055DF90;
-void* lbl_8055DF94;
+s32 gMemoryInitialized;
+void* gMem1HeapBase;
 void* lbl_8055DF98;
 
 static inline u32 AlignUp(u32 x, u32 a);
@@ -154,7 +154,7 @@ int InitializeMemorySystem(u32) {
     u32 size0;
     u32 size1;
     fn_80128208("MemBegin");
-    lbl_8055DF90 = 1;
+    gMemoryInitialized = 1;
     gNextAllocAlign = 0;
     base1 = 0;
     size1 = 0;
@@ -162,7 +162,7 @@ int InitializeMemorySystem(u32) {
     GetMemoryArena(1, &base1, &size1);
     gMem1Heap.Init(base0, size0);
     gMem2Heap.Init(base1, size1);
-    lbl_8055DF94 = base0;
+    gMem1HeapBase = base0;
     return 1;
 }
 
@@ -171,9 +171,9 @@ void fn_80128710(void* p);
 void ShutdownMemorySystems(void) {
     gMem1Heap.Shutdown();
     gMem2Heap.Shutdown();
-    fn_80128710(lbl_8055DF94);
-    lbl_8055DF94 = 0;
-    lbl_8055DF90 = 0;
+    fn_80128710(gMem1HeapBase);
+    gMem1HeapBase = 0;
+    gMemoryInitialized = 0;
 }
 
 // Stripped from ET; only its string remains.

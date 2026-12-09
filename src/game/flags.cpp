@@ -3,10 +3,10 @@
 #include "game/common.h"
 
 ModuleTag lbl_8055D428;
-u32 lbl_8055D430;
+u32 gGameFlags;
 
 void FlagsInit(void) {
-    lbl_8055D430 = 0;
+    gGameFlags = 0;
 }
 
 void FlagsShutdown(void) {}

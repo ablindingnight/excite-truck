@@ -85,7 +85,7 @@ static inline void AddScaled(DVtx* o, const ValVec3* a, const ValVec3* b, f32 k)
 ModuleTag lbl_8055EA58;
 u32 lbl_8055EA60 = ARGB(0xFF, 0xFF, 0, 0);
 s32 gDebugSphereModel;
-f32 lbl_8055EA68;
+f32 gDebugSphereRadius;
 s32 gDebugWhiteTexture;
 
 extern "C" {
@@ -162,7 +162,7 @@ void LoadDebugGeometry(void) {
     gDebugWhiteTexture = LoadTextureByName("white_zr.tex", 0);
     gDebugSphereModel = mrModelLoad("sphere.mod", 0, 0);
     GetModelBounds(gDebugSphereModel, &x0, &y0, &z0, &x1, &y1, &z1);
-    lbl_8055EA68 = (f32)__fabs(y1 - y0) / 2;
+    gDebugSphereRadius = (f32)__fabs(y1 - y0) / 2;
 }
 
 void FreeDebugGeometry(void) {
@@ -224,7 +224,7 @@ static inline void ScaleFrame(DbgFrame* m, f32 s) {
 
 void DrawDebugSphere(const ValVec3* pos, f32 radius, u32) {
     DbgFrame m;
-    ScaleFrame(&m, radius / lbl_8055EA68);
+    ScaleFrame(&m, radius / gDebugSphereRadius);
     m.pos.x = pos->x;
     m.pos.y = pos->y;
     m.pos.z = pos->z;

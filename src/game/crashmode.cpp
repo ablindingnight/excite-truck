@@ -87,9 +87,9 @@ namespace {
 class CrashMode;
 }
 extern CrashMode* gCrashMode;
-extern f32 lbl_8055AE30;
-extern f32 lbl_8055AE34;
-extern f32 lbl_8055AE38;
+extern f32 gCrashStartDamage;
+extern f32 gCrashSpeedDamage;
+extern f32 gCrashSpinDamage;
 extern f32 gMinCrashScoreTime;
 extern f32 gCrashRecoveryWindow;
 
@@ -171,9 +171,9 @@ public:
 ModuleTag lbl_8055E9F8;
 u32 lbl_8055EA00 = ARGB(0x7F, 0, 0, 0);
 CrashMode* gCrashMode;
-f32 lbl_8055AE30 = 2.0f;
-f32 lbl_8055AE34 = 1.0f;
-f32 lbl_8055AE38 = 100.0f;
+f32 gCrashStartDamage = 2.0f;
+f32 gCrashSpeedDamage = 1.0f;
+f32 gCrashSpinDamage = 100.0f;
 f32 gMinCrashScoreTime = 0.1f;   // minimum time before a crash is scored
 f32 gCrashRecoveryWindow = 1.5f;   // crash recovery window
 
@@ -333,7 +333,7 @@ void InitCrashState(int car) {
     s->elapsed = 0.0f;
     s->time = -100.0f;
     s->boosted = 0;
-    s->damage = 20.0f * (lbl_8055AE30 * PSVECMag((const Vec*)((V3*)&rc->vel))) / Mph(120.0f);
+    s->damage = 20.0f * (gCrashStartDamage * PSVECMag((const Vec*)((V3*)&rc->vel))) / Mph(120.0f);
     s->scored = 0;
     s->score = -1;
 }
@@ -419,7 +419,7 @@ void CrashMode::vf14(void) {
         if (!s->scored) {
             f32 spin = PSVECMag((const Vec*)((V3*)&rc->avel));
             f32 speed = PSVECMag((const Vec*)((V3*)&rc->vel));
-            s->damage += 0.016683352f * (lbl_8055AE34 * speed + lbl_8055AE38 * spin);
+            s->damage += 0.016683352f * (gCrashSpeedDamage * speed + gCrashSpinDamage * spin);
             if (!IsTutorialCrash() && s->elapsed > gMinCrashScoreTime) {
                 s->score = -1;
                 for (int j = 0; j < count; j++) {

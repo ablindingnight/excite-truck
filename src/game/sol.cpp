@@ -78,7 +78,7 @@ struct SolFlatten {
     u16* entries;    // offset 0x18
 };
 
-s32 lbl_8055E6F0;
+s32 gSolEntriesUsed;
 SolEntry* gSolEntries;
 SolRect gSolObjectBounds;  // bounds of the object being added
 SolFlatten gSolFlatten;
@@ -171,7 +171,7 @@ void add_object(StaticCollObject* phob, s32 index, QuadTree* t, int depth, f32 x
         f32 dx = x1 - x0;
         f32 dz = z1 - z0;
         if ((dx > dz ? dx : dz) < 50.0f) {
-            SolEntry* e = &gSolEntries[lbl_8055E6F0++];
+            SolEntry* e = &gSolEntries[gSolEntriesUsed++];
             e->phob = phob;
             e->index = index;
             e->next = t->head;
@@ -270,7 +270,7 @@ SolTable* BuildStaticCollisionTable(StaticCollObject** head) {
     CopyStaticCollObjectList(list, n, *head);
     {
         QuadTree root;
-        lbl_8055E6F0 = 0;
+        gSolEntriesUsed = 0;
         gSolEntries = (SolEntry*)new ("sobjlnode") u8[0x8000 * sizeof(SolEntry)];
         InsertSolObjects(&root, list, n);
         delete[] list;
@@ -288,7 +288,7 @@ SolTable* BuildStaticCollisionTable(StaticCollObject** head) {
     CopyStaticCollObjectList(t->phobs, n, *head);
     {
         QuadTree root;
-        lbl_8055E6F0 = 0;
+        gSolEntriesUsed = 0;
         gSolEntries = (SolEntry*)new ("sobjlnode") u8[0x8000 * sizeof(SolEntry)];
         InsertSolObjects(&root, t->phobs, t->count);
         memset(&gSolFlatten, 0, sizeof(gSolFlatten));

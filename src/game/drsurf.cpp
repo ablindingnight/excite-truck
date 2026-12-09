@@ -159,7 +159,7 @@ extern V3 gGxCameraSide;
 extern TexState gGxTexState;
 extern BVec gBoneVectors[81];
 extern PlainValMatrix gBoneMatrices[22];
-extern u8 lbl_8055FD19;
+extern u8 gGxResetCurrentMtx;
 extern u32 gGxRenderFlags;
 extern u32 gGxDirtyBits;
 extern u8 gGxLightingOn;
@@ -694,7 +694,7 @@ void fn_802D5ACC(Surf* s) {
     PSMTXTransApply((const f32 (*)[4])(gGxPositionMatrix), (f32 (*)[4])(m), s->off1, 0.0f, 0.0f);
     GXLoadPosMtxImm((const f32 (*)[4])(m), (u32)6);
     GXCallDisplayList((void*)s->dl, (u32)s->dlSize);
-    lbl_8055FD19 = 1;
+    gGxResetCurrentMtx = 1;
 }
 
 

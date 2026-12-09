@@ -97,7 +97,7 @@ struct CxEntry {
 
 ModuleTag lbl_8055E780;
 u32 lbl_8055E788 = ARGB(0xFF, 0xFF, 0, 0);
-s32 lbl_8055E78C;
+s32 gMassListUsed;
 s32 gMassListCarCount;           // cars
 MassSet* gMassLists;      // per car
 ContactSet* gContactSetLists;   // per car
@@ -105,7 +105,7 @@ CrossSet* gCrossContactLists;     // per car
 u8* gMassListFlags;           // per-car flags
 CxEntry* gCxLists;      // per car
 u8 lbl_8055E7A8;
-MVec4 lbl_80436D48[0x100];
+MVec4 gMassListWork[0x100];
 
 #include "game/carsetup.h"
 #include "game/mathutil.h"
@@ -123,7 +123,7 @@ void InitializeVehiclePhysicsParams(CarSetup* out);
 void* memcpy(void* dst, const void* src, size_t n);
 void DebugPrint(const char* fmt, ...);  // debug print
 void fn_801BA088(void* t, s16 a, s16 b, s16 c);
-s32 lbl_8055A920 = -1;
+s32 gMassListUpdatingCar = -1;
 }
 
 void* operator new[](size_t size, const char* name);
@@ -144,7 +144,7 @@ int IsPositionSane(const ValVec3* v) {
 
 void AllocMassLists(int n) {
     gMassListCarCount = n;
-    lbl_8055E78C = 0;
+    gMassListUsed = 0;
     gMassLists = new ("masslist") MassSet[n];
     gContactSetLists = new ("cslist") ContactSet[gMassListCarCount];
     gCrossContactLists = new ("cclist") CrossSet[gMassListCarCount];
@@ -170,14 +170,14 @@ void FreeMassList(void) {
     delete[] gCxLists;
     delete[] gMassListFlags;
     gMassLists = 0;
-    lbl_8055E78C = 0;
+    gMassListUsed = 0;
     gMassListCarCount = 0;
 }
 
 // Adds a car: clears its records and starts it at rest, upright, 2 units up.
 void AddMassListCar(void) {
     CarSetup out;
-    int car = lbl_8055E78C++;
+    int car = gMassListUsed++;
     MassSet* m = &gMassLists[car];
     ContactSet* c = &gContactSetLists[car];
     CrossSet* x = &gCrossContactLists[car];
@@ -456,7 +456,7 @@ void GetMassListArrays(MassSet** m, ContactSet** cs, CrossSet** cc, CxEntry** cx
     *cs = gContactSetLists;
     *cc = gCrossContactLists;
     *cx = gCxLists;
-    *n = lbl_8055E78C;
+    *n = gMassListUsed;
 }
 
 static inline void GetGroundPointOrDefault(ValVec3* p, ValVec3* n, void* h, s32* surface) {
@@ -476,15 +476,15 @@ static inline void fn_801BF198(ValVec3* out, const ValVec3* in) { out->Set(in->x
 static inline void PostUpdateCar(int car) {
     int i;
     s32 surface;
-    memcpy(&lbl_80436D48[0], &gMassLists[car], sizeof(MassSet));
-    memcpy(&lbl_80436D48[0xB], &gContactSetLists[car], sizeof(ContactSet));
-    memcpy(&lbl_80436D48[0x2A], &gCrossContactLists[car], sizeof(CrossSet));
-    lbl_8055A920 = car;
-    fn_801BA088(lbl_80436D48, 0, 0xB, 0x2A);
-    lbl_8055A920 = -1;
+    memcpy(&gMassListWork[0], &gMassLists[car], sizeof(MassSet));
+    memcpy(&gMassListWork[0xB], &gContactSetLists[car], sizeof(ContactSet));
+    memcpy(&gMassListWork[0x2A], &gCrossContactLists[car], sizeof(CrossSet));
+    gMassListUpdatingCar = car;
+    fn_801BA088(gMassListWork, 0, 0xB, 0x2A);
+    gMassListUpdatingCar = -1;
     if (!gMassListFlags[car]) {
-        memcpy(&gMassLists[car], &lbl_80436D48[0], sizeof(MassSet));
-        memcpy(&gContactSetLists[car], &lbl_80436D48[0xB], sizeof(ContactSet));
+        memcpy(&gMassLists[car], &gMassListWork[0], sizeof(MassSet));
+        memcpy(&gContactSetLists[car], &gMassListWork[0xB], sizeof(ContactSet));
     }
     CxEntry* cx = &gCxLists[car];
     ContactSet* cs = &gContactSetLists[car];
@@ -514,7 +514,7 @@ static inline void PostUpdateCar(int car) {
 }
 
 void PostUpdateAllCars(void) {
-    for (int car = 0; car < lbl_8055E78C; car++) {
+    for (int car = 0; car < gMassListUsed; car++) {
         PostUpdateCar(car);
     }
 }

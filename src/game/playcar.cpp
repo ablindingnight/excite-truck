@@ -1006,11 +1006,11 @@ public:
     virtual void v78(int on);
 };
 
-extern u32 lbl_8055D430;
+extern u32 gGameFlags;
 int SyncOptionBool(int section, const char* name, bool* v);
 int GetCarGear(CarBody* body);
 
-static inline BOOL OptHardcore(void) { return (lbl_8055D430 & 1) && (lbl_8055D430 & 4); }
+static inline BOOL OptHardcore(void) { return (gGameFlags & 1) && (gGameFlags & 4); }
 
 void PlayerDriver::Connect(void) {
     Gearbox* gb = input;
@@ -1248,7 +1248,7 @@ double cos(double x);
 
 static inline f32 VDot(const void* a, const void* b) { return PSVECDotProduct((const Vec*)a, (const Vec*)b); }
 static inline f32 VMag(const void* v) { return PSVECMag((const Vec*)v); }
-static inline BOOL OptRumble(void) { return (lbl_8055D430 & 1) && (lbl_8055D430 & 8); }
+static inline BOOL OptRumble(void) { return (gGameFlags & 1) && (gGameFlags & 8); }
 
 // The player driver's frame: reads the controller into steering, throttle, brake and clutch, applies the
 // arcade assists (in-air pitch and roll control, a nose-down push while boosting) and the replay/rumble hooks,

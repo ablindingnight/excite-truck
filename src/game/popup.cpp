@@ -96,7 +96,7 @@ ValueTable* gPopupTable;  // popups.val
 s32 gCurrentPopup;          // current popup
 s32 gPopupVolumeHandle;          // music volume handle
 Sound2D* gLevelUpSound;     // levelup.sfx
-s32 lbl_8055E9F4;          // next instruction sound
+s32 gNextInstructionSound;
 Sound2D* gTutorialInstructionSounds[4];  // tut_instr.sfx
 s64 gPopupStartTime = -1;     // when the current popup came up
 
@@ -216,7 +216,7 @@ void LoadPopupDefinitions(void) {
             gTutorialInstructionSounds[j]->SetVolume(vol);
         }
     }
-    lbl_8055E9F4 = 0;
+    gNextInstructionSound = 0;
     gCurrentPopup = 0;
     gPopupStartTime = -1;
     for (u32 k = 0; k < 9; k++) {
@@ -319,15 +319,16 @@ int HandlePopupInput(int key) {
                 } else {
                     DismissPopup();
                 }
-                if (gTutorialInstructionSounds[lbl_8055E9F4] && !gTutorialInstructionSounds[lbl_8055E9F4]->playing) {
+                if (gTutorialInstructionSounds[gNextInstructionSound] &&
+                    !gTutorialInstructionSounds[gNextInstructionSound]->playing) {
                     f32 vol = 1.0f;
                     GetOrSetOptionFloat(4, "effects_volume", &vol);
-                    gTutorialInstructionSounds[lbl_8055E9F4]->SetVolume(vol);
-                    gTutorialInstructionSounds[lbl_8055E9F4]->Play();
+                    gTutorialInstructionSounds[gNextInstructionSound]->SetVolume(vol);
+                    gTutorialInstructionSounds[gNextInstructionSound]->Play();
                 } else {
                     PlayDashSounds();
                 }
-                lbl_8055E9F4 = (lbl_8055E9F4 + 1) % 4u;
+                gNextInstructionSound = (gNextInstructionSound + 1) % 4u;
                 break;
             }
         }

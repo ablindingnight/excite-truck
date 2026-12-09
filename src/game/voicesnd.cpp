@@ -60,7 +60,7 @@ void* operator new[](size_t size, const char* tag);
 #include "game/soundsample.h"
 
 extern "C" {
-extern MixerCaps lbl_80489BD0;
+extern MixerCaps gVoiceMixerCaps;
 extern int lbl_8055EDF8;
 extern int lbl_8055EDFC;
 extern unsigned int gVoiceDeltaTime;
@@ -81,7 +81,7 @@ public:
     virtual ~VoiceSoundMixer(void) {}
     virtual const char* Name(void) { return "Voice Mixer"; }
     virtual MixerCaps* Caps(void) {
-        MixerCaps* caps = &lbl_80489BD0;
+        MixerCaps* caps = &gVoiceMixerCaps;
         caps->noPositional = 0;
         caps->has3D = 0;
         caps->hasPan = 0x20;
@@ -108,7 +108,7 @@ extern "C" {
 extern VoiceSoundMixer* gVoiceSoundMixer;
 extern f32 gEffectsVolume;
 extern f32 lbl_8055B594;
-extern f32 lbl_8055B598;
+extern f32 gVoiceVolumeScale;
 SoundSample* FindSoundSample(const char* name);
 }
 
@@ -227,7 +227,7 @@ public:
         if (paused) {
             gain = 0.0f;
         } else {
-            gain = lbl_8055B598 * (unscaled ? v : v * gEffectsVolume);
+            gain = gVoiceVolumeScale * (unscaled ? v : v * gEffectsVolume);
         }
         if (handle1 != 0) {
             side = 1.0f + -pan;
@@ -301,10 +301,10 @@ public:
 extern "C" {
 f32 gEffectsVolume = 1.0f;
 f32 lbl_8055B594 = 1.0f;
-f32 lbl_8055B598 = 1.0f;
+f32 gVoiceVolumeScale = 1.0f;
 
 // The sample used for names missing from the table.
-SoundSample lbl_8033C338 = {{0}, 1.0f};
+SoundSample gDefaultSoundSample = {{0}, 1.0f};
 
 // Looks a sample up by name in the loaded sample table; unknown names get the default entry.
 SoundSample* FindSoundSample(const char* name) {
@@ -316,7 +316,7 @@ SoundSample* FindSoundSample(const char* name) {
         }
         entry++;
     }
-    return &lbl_8033C338;
+    return &gDefaultSoundSample;
 }
 
 void AddSoundMixer(Mixer* m, int dontCare);
@@ -358,7 +358,7 @@ VoiceSoundMixer::VoiceSoundMixer(void) {
 }
 
 int VoiceSoundMixer::Begin(void) {
-    lbl_8055B598 = OptNoSound() ? 0.0f : 1.0f;
+    gVoiceVolumeScale = OptNoSound() ? 0.0f : 1.0f;
     gVoiceSoundMixer = this;
     voices = new ("snd_table") VoiceSound*[0x200];
     memset(voices, 0, 0x200 * sizeof(VoiceSound*));
@@ -461,7 +461,7 @@ void VoiceSoundMixer::SetListeners(void* listeners) {
                 if (p->paused) {
                     volume = 0.0f;
                 } else {
-                    volume = lbl_8055B598 * (p->unscaled ? v : v * gEffectsVolume);
+                    volume = gVoiceVolumeScale * (p->unscaled ? v : v * gEffectsVolume);
                 }
                 if (p->handle1) {
                     x = 1.0f + -p->pan;
@@ -592,7 +592,7 @@ void VoiceSoundMixer::FreeSlot(Sound* s, int slot) { voices[slot] = 0; }
 extern "C" {
 /* .bss owned by this unit (0x804892D0-0x80489BE0). */
 SoundSample gSoundSamples[64];  // the sample table
-MixerCaps lbl_80489BD0;        // Caps() result
+MixerCaps gVoiceMixerCaps;        // Caps() result
 }
 
 /* Module statics (.sbss 0x8055EDF0-0x8055EE18, in address order); their constructors are this unit's __sinit. */

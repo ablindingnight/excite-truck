@@ -117,7 +117,7 @@ ModuleTag lbl_8055E6C8;
 u8 lbl_8055E6D0;
 s32 lbl_8055E6D4;
 Replay* gPhysicsReplay;
-u8* lbl_8055E6DC;
+u8* gLastReplayData;
 
 extern s32 gPhysicsFrame;  // game time
 
@@ -348,7 +348,7 @@ void ProcessReplayData(ReplayObj** list, int n) {
                 b += sizeB;
             }
         }
-        if (lbl_8055E6DC != start) {
+        if (gLastReplayData != start) {
             for (;;) {
                 if (*a >= 16) {
                     break;
@@ -360,7 +360,7 @@ void ProcessReplayData(ReplayObj** list, int n) {
                 a += h(a + 1, lbl_8055E6D4) + 1;
             }
         }
-        lbl_8055E6DC = start;
+        gLastReplayData = start;
         UnlockReplayHandles(gPhysicsReplay, gPhysicsFrame);
     }
     if (IsReplayAtEnd(gPhysicsReplay, gPhysicsFrame)) {

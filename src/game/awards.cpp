@@ -307,7 +307,7 @@ struct StatsModule {
 }  // namespace
 
 ModuleTag lbl_8055E878;
-u8 lbl_8055E880;
+u8 gAwardsInitialized;
 StatsModule* gStatsModule;
 
 
@@ -354,7 +354,7 @@ void InitAwards(void) {
     if (Disabled()) {
         return;
     }
-    lbl_8055E880 = 1;
+    gAwardsInitialized = 1;
     CreateStatsModule();
     DisableHumanAwards();
 }
@@ -416,7 +416,7 @@ void ShutdownAwards(void) {
     if (Disabled()) {
         return;
     }
-    lbl_8055E880 = 0;
+    gAwardsInitialized = 0;
     FreeStatsModule();
 }
 
@@ -636,7 +636,7 @@ const char* fn_801CE6A0(FixedStr<100>* s);
 Cmd CreateCommandWithText(const char* name, const char* text);
 const char* fn_801CE6CC(FixedStr<20>* s);
 Cmd MakeIntCmd(const char* name, s32* v);
-extern const Cmd lbl_802FAA40;  // list terminator
+extern const Cmd gBindingEnd;  // list terminator
 
 
 // Records animation update: fills the texts once, then plays the bar in, pauses it at the new place and
@@ -1300,7 +1300,7 @@ static inline int BindRecords(Results* r, int diff) {
         MakeVec4Cmd("3", &r->scales[6]),
         MakeVec4Cmd("4", &r->scales[7]),
         MakeVec4Cmd("5", &r->scales[8]),
-        lbl_802FAA40,
+        gBindingEnd,
     };
     return r->anim->Add("a_records.val", (int)b);
 }

@@ -70,7 +70,7 @@ int IsChallengePathDoneInSlot(int, int);
 void UIHideGroup(int);
 extern char gProfileMenuSlotNames[4][18];
 extern int gProfileMenuIcons[4];
-extern char* lbl_8055F2C4;
+extern char* gSelectedSlotName;
 void MemCardSystemLoad(void);
 void MemCardSystemSave(void);
 void SaveMemCard(void);
@@ -91,7 +91,7 @@ void UpdateSlotLabels(void);
 int DisplayProfileMenu(void);
 int ShowProfileSelectionMenu(int* slot, int (*confirm)(int), int create);
 
-extern u8 lbl_8055F2D0[8];
+extern u8 gProfileSlotAvailable[8];
 extern u8 lbl_8055F2C8;
 extern u8 lbl_8055F2C9;
 extern s8 lbl_8055F2CA;
@@ -244,14 +244,14 @@ char gProfileMenuSlotNames[4][18];
 int gProfileMenuIcons[4];
 char gProfileSelectSlotNames[4][18];
 char gProfileSelectInfo[4][100];
-char* lbl_8055F2C4;
+char* gSelectedSlotName;
 u8 lbl_8055F2C8;
 u8 lbl_8055F2C9;
 s8 lbl_8055F2CA;
 // An aggregate: small-data aggregates are 4-aligned, which leaves retail's byte gap at 0x8055F2CB (a plain unused u8
 // there is dead-stripped by the linker and the flag moves down; flipdiff, G9 2026-11-17). Shape PROVISIONAL.
 ProfileMenuShown lbl_8055F2CC;
-u8 lbl_8055F2D0[8];
+u8 gProfileSlotAvailable[8];
 
 
 // Menu records preserve five-word physical layout; callback source types remain
@@ -334,7 +334,7 @@ int SelectOrCreateProfileSlot(int slot) {
         }
         return 0;
     }
-    lbl_8055F2C4 = gProfileMenuSlotNames[slot];
+    gSelectedSlotName = gProfileMenuSlotNames[slot];
     IdentSelectSlot(slot);
     UpdateSlotLabels();
     return 1;
@@ -416,20 +416,20 @@ void InitializePlayerProfiles(int emptyAvailable) {
             const char* src = GetLocalizedString("PlayerName:EMPTY");
             ProfileCopyLabelNew(src,18,name);
             memset(description, 0, 100);
-            lbl_8055F2D0[slot] = emptyAvailable;
+            gProfileSlotAvailable[slot] = emptyAvailable;
         } else {
             char key[100];
             SafeSprintf(key, 100, "PlayerName:%d", slot + 1);
             const char* src = GetLocalizedString(key);
             ProfileCopyLabelNew(src,18,name);
             FormatIntegerBuffer(description, 100, AchievementsGetForSlot(0, slot));
-            lbl_8055F2D0[slot] = 1;
+            gProfileSlotAvailable[slot] = 1;
         }
     }
 }
 
 void InitProfileSlotMenu(void) {
-    u8* available = lbl_8055F2D0;
+    u8* available = gProfileSlotAvailable;
     for (int i = 0; i < 4; i++, available++) {
         if (!*available) {
             UIDisableGroup(i + 1);

@@ -127,7 +127,7 @@ void GameDoEve(int eve, int track);
 
 int GetNumTracks(void);
 
-extern u32 lbl_8055D430;
+extern u32 gGameFlags;
 extern u8 lbl_8055F63C;
 
 struct GameTime {
@@ -141,8 +141,8 @@ struct GameTime {
 
 ModuleTag lbl_8055D320;
 u32 lbl_8055D328 = ARGB(0xFF, 0xFF, 0, 0);
-int lbl_80558900 = 2;
-const char* lbl_8055890C = "winky";
+int gInitialVideoMode = 2;
+const char* gLanguageResPlaceholder = "winky";
 MenuItem lbl_8034EC40;
 u32 lbl_8055D32C = ARGB(0x7F, 0, 0, 0);
 char gDirectToTrackName[0x20];
@@ -164,14 +164,14 @@ void PlayAttractMovie(void) {
 }
 
 const char* ResolveResName(const char* name) {
-    if (name == lbl_8055890C) {
+    if (name == gLanguageResPlaceholder) {
         return GetLanguageResName();
     }
     return name;
 }
 
 const char* gAppResources[] = {
-    "genesis.res", lbl_8055890C, "common.res", "race.res", "uibig.res",
+    "genesis.res", gLanguageResPlaceholder, "common.res", "race.res", "uibig.res",
     "ghostcar.res", "hobbyset.res", "part.res", "mcbanner.res", NULL,
 };
 
@@ -192,7 +192,7 @@ void AppInit(void) {
     LoadResidentRes();
     WaitForResourceSet("genesis.res");
     LoadOptionsFile();
-    InitVideo(lbl_80558900);
+    InitVideo(gInitialVideoMode);
     fn_80127464();
     fn_80127464();
     InitializeSoundManager();

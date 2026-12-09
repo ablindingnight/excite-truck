@@ -49,16 +49,16 @@ void ClearGlareStreaks(void);
 
 u32 gScreenWidth = 640;  // screen width
 u32 gScreenHeight = 480;  // screen height
-extern u8 lbl_8055CFF8;
+extern u8 gCanvasDefault;
 
 ModuleTag lbl_8055FB88;
 static const u16 lbl_8055FB90 = BlendPair(GX_BL_ONE, GX_BL_ZERO);
 static const u16 lbl_8055FB92 = BlendPair(GX_BL_SRCALPHA, GX_BL_INVSRCALPHA);
 static const u16 lbl_8055FB94 = BlendPair(GX_BL_SRCALPHA, GX_BL_ONE);
-u32 lbl_8055FB98;
+u32 gScreenStride;
 s32 gLayoutWidth;
 s32 gLayoutHeight;
-s32 lbl_8055FBA4;
+s32 gVideoMode;
 u8 lbl_8055FBA8;
 ClearColor gFogSettings;
 
@@ -68,15 +68,15 @@ void StoreAndSetFogRange(f32 r, f32 g, f32 b);
 int SetFogEnabled(u8 on);
 
 void SetVideoMode(s32 mode) {
-    lbl_8055FBA4 = mode;
+    gVideoMode = mode;
     VidModeInfo* info = VidGetVideoModeInfo(mode);
     gScreenWidth = info->width;
     gScreenHeight = info->height;
-    lbl_8055CFF8 = info->field;
+    gCanvasDefault = info->field;
     u32 stride = (info->bpp >> 3) * info->width;
     gLayoutWidth = 640;
     gLayoutHeight = 480;
-    lbl_8055FB98 = stride;
+    gScreenStride = stride;
 }
 
 void InitVideo(int) {
