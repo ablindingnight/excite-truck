@@ -103,14 +103,12 @@ f32 CalculateCameraPitchOffset(int mode, f32 t) {
     }
 }
 
-// The constants this unit reads are its own literals; the forms below give retail's .sdata2 creation order and
-// operand order where a plain literal does not. Helpers unproven (names and existence).
-// TanHalf / AtanTwice: retail creates 0.5 before 0.4 and 2.0.
-static inline f32 TanHalf(f32 a) { return (f32)tan(a / 2.0f); }
+// AtanTwice: helper unproven (name and existence); it gives retail's operand order where a plain literal does not.
 static inline f32 AtanTwice(f32 t) { return 2.0f * (f32)atan(t); }
 f32 ScaleFovForSplitScreen(f32 fov) {
     if (GetPhysViewCount() > 1) {
-        fov = AtanTwice(0.4f * TanHalf(fov));
+        f32 half = fov / 2.0f;
+        fov = AtanTwice(0.4f * (f32)tan(half));
     }
     return fov;
 }
