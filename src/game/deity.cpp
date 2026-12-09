@@ -1202,7 +1202,6 @@ u32 GetDeityCarLap(int i) { return gDeityProxyList[i].State()->lap; }
 
 
 /* Helper name unproven */
-static inline s32 LapDiff(s32 hi, s32 lo) { return hi - lo; }
 #pragma push
 #pragma opt_dead_assignments off  /* Proven by the pragma gate (aids audit 2026-11-16): CalculateRankDifference exact with it, 98.44 without */
 f32 CalculateRankDifference(int a, int b) {
@@ -1217,9 +1216,10 @@ f32 CalculateRankDifference(int a, int b) {
         hi = cb;
         lo = ca;
     }
-    const bool penalty = (u32)hi->rank < (u32)lo->rank;
-    const s32& delta = LapDiff(hi->state.lap, lo->state.lap);
-    s32 d = delta - penalty;
+    s32 loLap = lo->state.lap;
+    s32 hiLap = hi->state.lap;
+    bool penalty = (u32)lo->rank > (u32)hi->rank;
+    s32 d = hiLap - loLap - penalty;
     if (d != 0) {
         return 500.0f * (f32)d;
     }
