@@ -1859,9 +1859,8 @@ void ScrollBar::Slot24(void* context) {
  trackWidth = ((WidgetDispatch*)((WidgetFragment*)this))->Slot78();
  int rightEdge = x + trackWidth;
  right = rightEdge - 1;
- const int& start=f->state->start;
- top=(((WidgetFragment*)this)->top + ((int) (ratio * ((float) start))))+5;
-bottom=(((WidgetFragment*)this)->top + ((int) (ratio * ((float) (start + f->state->page)))))-5;
+ top=(((WidgetFragment*)this)->top + ((int) (ratio * ((float) f->state->start))))+5;
+bottom=(((WidgetFragment*)this)->top + ((int) (ratio * ((float) (f->state->start + f->state->page)))))-5;
  if (((bottom - 1) > (top + 1)) && ((right - 1) > (left + 1))) { if (f->second) { void *image = f->second;
  imageExtent = GetImageWidth(f->first);
  int tw = GetImageWidth(image);
@@ -1927,9 +1926,8 @@ void ScrollBar::Slot28(void) {
       trackWidth = ((WidgetDispatch*)((WidgetFragment*)this))->Slot78();
       int rightEdge = originX + trackWidth;
       right = rightEdge - 1;
-      const int& start=f->state->start;
-      top=(((WidgetFragment*)this)->top + ((int) (ratio * ((float) start))))+5;
-      bottom=(((WidgetFragment*)this)->top + ((int) (ratio * ((float) (start + f->state->page)))))-5;
+      top=(((WidgetFragment*)this)->top + ((int) (ratio * ((float) f->state->start))))+5;
+      bottom=(((WidgetFragment*)this)->top + ((int) (ratio * ((float) (f->state->start + f->state->page)))))-5;
       if (((bottom - 1) > (top + 1)) && ((right - 1) > (left + 1))) {
         if (f->second) {
           void *image = f->second;
