@@ -266,28 +266,12 @@ static inline ValPoint Lerp2(const ValPoint& a, const ValPoint& b, f32 f) {
     return Vec2(Lerp(a.x, b.x, f), Lerp(a.y, b.y, f));
 }
 
-/* Helper name unproven: identity rotation written through its rows. Retail keeps the pose address in a saved
-   register outside the track loop, which only happens when the matrix is filled through a row-typed pointer
-   (same fact as betarace IdentityRows). */
-static inline void IdentityRot(f32* m) {
-    ValVec3* r = (ValVec3*)m;
-    r[0].x = 1.0f;
-    r[0].y = 0.0f;
-    r[0].z = 0.0f;
-    r[1].x = 0.0f;
-    r[1].y = 1.0f;
-    r[1].z = 0.0f;
-    r[2].x = 0.0f;
-    r[2].y = 0.0f;
-    r[2].z = 1.0f;
-}
-
 static inline UIContext* MakeObj(ValPoint p, f32 s, f32 a) {
     UIXform pose;
     pose.translation.v[1] = p.y;
     pose.translation.v[0] = p.x;
     pose.translation.v[2] = 0.0f;
-    IdentityRot(&pose.basis.x.x);
+    pose.basis.Identity();
     UIContext* o = CreateUIContext(&pose, a);
     o->scale = s;
     return o;
