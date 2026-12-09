@@ -9,6 +9,7 @@
 #include "game/mathutil.h"
 #include "game/strcat.h"
 #include "game/uicontext.h"
+#include "game/haschild.h"
 
 
 extern "C" {
@@ -154,8 +155,6 @@ inline void LoadTrack(UiAnimTrack* tr, ValueNode* sub) {
     }
 }
 
-static inline int HasNode(ValueNode* n, const char* key) { return n->FindChild(key) != 0; }
-
 static inline f32 LastTime(const UiAnimTrack* tr) { return tr->n > 0 ? tr->keys[tr->n - 1].t : 0.0f; }
 
 inline UiAnimList::UiAnimList(ValueTable* t, const char* key) {
@@ -175,7 +174,7 @@ inline UiAnimList::UiAnimList(ValueTable* t, const char* key) {
             tracks = new ("ui_anim") UiAnimTrack[n];
             n = 0;
             for (int i = 0; (c = t->GetChild(i)) != 0; i++) {
-                if (!strcasecmp(c->GetName(), "anim") && HasNode(c, key)) {
+                if (!strcasecmp(c->GetName(), "anim") && HasChild(c, key)) {
                     sub = c->FindChild(key);
                     int id = c->GetIntValue("anim_index");
                     tr = &tracks[n];

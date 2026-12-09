@@ -23,6 +23,7 @@
 #include "game/rigid.h"
 #include "game/gamemode.h"
 #include <math.h>
+#include "game/haschild.h"
 
 extern "C" {
 int strcasecmp(const char* a, const char* b);
@@ -1000,13 +1001,11 @@ int TutorialAllowsPause(void) {
 
 }  // extern "C"
 
-static inline int HasNode(ValueNode* n, const char* name) { return n->FindChild(name) != 0; }
-
 extern "C" {
 
 CSubTaskMgr* CreateChallengeSubTaskMgr(void) {
     ValueNode* v = GetEvent(GetPhysicsRaceOpts()->event)->node;
-    if (HasNode(v, "challenge")) {
+    if (HasChild(v, "challenge")) {
         return new ("chalsubtaskmgr") ChalSubTaskMgr;
     }
     return 0;
@@ -1286,7 +1285,7 @@ inline void Challenge::Init(void) {
     {
         n = node;
         tokens.count = 0;
-        if (n && HasNode(n, "end")) {
+        if (n && HasChild(n, "end")) {
             TutorialToken* t = &tokens.data[tokens.count++];
             TPath* p;
             int i;

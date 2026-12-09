@@ -5,6 +5,7 @@
 #include "game/red.h"
 #include "game/raceopts.h"
 #include "game/gamedb.h"
+#include "game/haschild.h"
 
 extern "C" {
 void DebugPrint(const char* fmt, ...);  // debug print
@@ -28,8 +29,6 @@ const Schedule gDefaultGradeScores = {{8000000, 5000000, 2000000, 1000000, 50000
 
 Grades* gGradeSchedule;
 Schedule gGradeScores;
-
-static inline int HasNode(ValueNode* n, const char* name) { return n->FindChild(name) != 0; }
 
 extern "C" {
 
@@ -65,7 +64,7 @@ void LoadGradeSchedule(void) {
     const char* key = "grades";
     ValueNode* ev = GetEvent(GetPhysicsRaceOpts()->event)->node;
     const char* name = GetDifficultyTuningString("grade_table");
-    if (HasNode(ev, name)) {
+    if (HasChild(ev, name)) {
         LoadGradeScheduleScores(ev->FindChild(name));
         ok = 1;
     } else {
