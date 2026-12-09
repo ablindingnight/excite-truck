@@ -27,6 +27,8 @@ inline f32 MaxF(f32 a, f32 b) { return a > b ? a : b; }
 inline f32 MinF(f32 a, f32 b) { return a < b ? a : b; }
 inline int MaxI(int a, int b) { return a > b ? a : b; }
 inline int MinI(int a, int b) { return a < b ? a : b; }
+// an int limited to 0..255 (a colour channel)
+inline int ClampByte(int v) { return MinI(MaxI(v, 0), 0xFF); }
 
 // the blend with t clamped to 0..1, and with t worked out from x in lo..hi (names unproven)
 inline f32 LerpClamped(f32 a, f32 b, f32 t) { return Lerp(a, b, MaxF(MinF(1.0f, t), 0.0f)); }
