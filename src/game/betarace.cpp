@@ -1494,7 +1494,7 @@ int FinishAnimation::Update(const CarResult* r, const StuntList* s, s32 coins) {
     }
     {
         s32 p = r->place;
-        SafeSprintf(place.s, 0x14, "%d", p);
+        SafeSprintf(place.s, sizeof(place.s), "%d", p);
         suffix.Set(GetOrdinalSuffix(p));
     }
     if (GetPhysPlayerCount() == 1) {
@@ -1511,13 +1511,13 @@ int FinishAnimation::Update(const CarResult* r, const StuntList* s, s32 coins) {
         f32 t = Ramp(clockNow - bonusStart, 0.0f, 1.0f);
         shown = Lerp(0.0f, 0.5f + b, t);
     }
-    FormatIntegerBuffer(bonus.s, 0x14, shown);
+    FormatIntegerBuffer(bonus.s, sizeof(bonus.s), shown);
     {
         s32 tot = r->total;
         s32 basePts = tot - b;
-        FormatIntegerBuffer(base.s, 0x14, basePts);
-        FormatOutOfBoundsScore(total.s, 0x14, tot);
-        SafeSprintf(count.s, 0x14, r->timeLeft ? "%d" : "-", r->timeLeft);
+        FormatIntegerBuffer(base.s, sizeof(base.s), basePts);
+        FormatOutOfBoundsScore(total.s, sizeof(total.s), tot);
+        SafeSprintf(count.s, sizeof(count.s), r->timeLeft ? "%d" : "-", r->timeLeft);
         int g = FindGradeForScore(basePts);
         if (g != -1) {
             grade.Set(GetGradeDisplayName(g));
