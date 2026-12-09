@@ -174,13 +174,26 @@ f32 gGroundDistanceBias;
 
 static GroundStack gGroundNodeStack;
 static s32 gGroundMaskOffsets[40];  // per-level mask offsets
+// One side of the view cone: the tangent and secant of its half angle.
+struct ViewCone {
+    f32 tanHalf;  // offset 0x0
+    f32 secHalf;  // offset 0x4
+    // Is the distance a of a node from the view plane through this axis inside the cone?
+    int Holds(f32 a, f32 depth, f32 pad, f32 radius, f32 k) const {
+        f32 t = depth * tanHalf;
+        if (0.0f > t) {
+            t = 0.0f;
+        }
+        f32 m = pad + radius * k;
+        return a <= t + m * secHalf;
+    }
+};
+
 // The camera as the quadtree walk sees it.
 struct GroundView {
     GroundFrame cam;  // offset 0x0
-    f32 tanV;         // offset 0x30
-    f32 secV;         // offset 0x34
-    f32 tanH;         // offset 0x38
-    f32 secH;         // offset 0x3C
+    ViewCone coneV;   // offset 0x30
+    ViewCone coneH;   // offset 0x38
     f32 znear;        // offset 0x40
     f32 zfar;         // offset 0x44
 };
@@ -261,15 +274,6 @@ extern "C" {
 
 
 
-// Is the distance of a node from the view plane through this axis inside the view cone?
-static inline int InCone(f32 a, f32 depth, f32 tanA, const f32& secA, f32 pad, f32 radius, f32 k) {
-    f32 t = depth * tanA;
-    if (0.0f > t) {
-        t = 0.0f;
-    }
-    f32 m = pad + radius * k;
-    return a <= t + m * secA;
-}
 
 static inline int NodeVisible(const Vec* c, f32 radius, f32 k, f32* dist) {
     // Cone margins as locals, horizontal first: retail creates 40.0f before 18.0f although the vertical test comes first.
@@ -285,9 +289,9 @@ static inline int NodeVisible(const Vec* c, f32 radius, f32 k, f32* dist) {
         return 0;
     }
     f32 ax = AbsD(PSVECDotProduct(&d, &gGroundView.cam.axes[0]));
-    if (InCone(ax, depth, gGroundView.tanV, gGroundView.secV, padV, radius, k)) {
+    if (gGroundView.coneV.Holds(ax, depth, padV, radius, k)) {
         f32 ay = AbsD(PSVECDotProduct(&d, &gGroundView.cam.axes[1]));
-        if (InCone(ay, depth, gGroundView.tanH, gGroundView.secH, padH, radius, k)) {
+        if (gGroundView.coneH.Holds(ay, depth, padH, radius, k)) {
             *dist = GetHorizontalDistance(c, &gGroundView.cam.pos);
             return 1;
         }
@@ -707,12 +711,12 @@ void BuildVisibleGround(const GroundFrame* cam) {
     f32 aspect = GetViewportAspect();
     f32 fov = GetEffectiveFov();
     f32 hfov = 2.0f * (f32)atan((f32)tan(fov / 2.0f) / aspect);
-    gGroundView.tanV = tan(fov / 2.0f);
+    gGroundView.coneV.tanHalf = tan(fov / 2.0f);
     f32 cosV = (f32)sin(1.5707964f - fov / 2.0f);
-    gGroundView.secV = 1.0f / cosV;
-    gGroundView.tanH = tan(hfov / 2.0f);
+    gGroundView.coneV.secHalf = 1.0f / cosV;
+    gGroundView.coneH.tanHalf = tan(hfov / 2.0f);
     f32 cosH = (f32)sin(1.5707964f - hfov / 2.0f);
-    gGroundView.secH = 1.0f / cosH;
+    gGroundView.coneH.secHalf = 1.0f / cosH;
     f32 tmp;
     GetProjectionParams(&tmp, &gGroundView.znear, &gGroundView.zfar, &tmp);
 
