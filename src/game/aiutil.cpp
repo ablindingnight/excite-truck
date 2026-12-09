@@ -57,10 +57,10 @@ f32 CalculateDistanceSquared(const V2* a, const V2* b) {
     return d.x * d.x + d.y * d.y;
 }
 
-int GameMode::vf24(void) const { return 0; }
+int GameMode::IsDone(void) const { return 0; }
 
-f32 GameMode::vf38(void) { return 5.0f; }
+f32 GameMode::GetIntroTime(void) { return 5.0f; }
 
-void GameMode::vf44(void) {}
+void GameMode::DrawEffects(void) {}
 
 }  // extern "C"

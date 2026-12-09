@@ -313,7 +313,7 @@ void GetTipsCamera(RMtx* out, f32* fov);
 extern "C" {
 CarBody* GetRaceCarRec(int car);
 void fn_8026A51C(CamRec* c, u8* own, int idx);
-int fn_801B89F8(void);
+int IsArenaOver(void);
 f32 GetGroundHeightNoHint(f32 x, f32 z);  // ground height
 int GetPhysViewCount(void);
 u8* GetCameraRec(int slot);
@@ -563,7 +563,7 @@ static inline void BlendNamedCam(
     gReturnCamRecords[slot].car = GetRaceCarRec(gReturnCamRecords[slot].target);
     own = 0;
     fn_8026A51C(&gReturnCamRecords[slot], &own, slot);
-    if (fn_801B89F8()) {
+    if (IsArenaOver()) {
         GetTipsCamera((RMtx*)&c->pose, &c->fov);
         return;
     }

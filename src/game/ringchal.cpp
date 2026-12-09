@@ -518,29 +518,29 @@ class RingChalMaster : public GameMode {
 public:
     RingChalMaster(Race* race);
     virtual ~RingChalMaster(void);
-    virtual void vf10(void);
-    virtual int vf20(int car) const;
-    virtual int vf3C(int view);
-    virtual f32 vf38(void);
-    virtual void vfB8(ZoneResults* r);
-    virtual void vfF8(void);
-    virtual void vfFC(void);
-    virtual void vf4C(int p) const;
-    virtual void vf50(int p);
-    virtual void vf40(void);
-    virtual void vf44(void);
-    virtual int vf54(int p);
-    virtual int vfA0(struct Respawn* out, int idx, int c);
-    virtual void vf0C(void);
-    virtual int vf24(void) const;
-    virtual int vf68(void) const;
-    virtual int vf64(void);
-    virtual int vf5C(int p) const;
-    virtual int vf8C(int p, int key);
-    virtual int Started1C(int car);
-    virtual void vfA8(int car, int b);
-    virtual int vfB0(int car, struct Respawn* r, int c);
-    virtual int vfE0(int car, u8* out);
+    virtual void Reset(void);
+    virtual int IsCarActive(int car) const;
+    virtual int DrawIntro(int view);
+    virtual f32 GetIntroTime(void);
+    virtual void FillResults(ZoneResults* r);
+    virtual void LoadOverlays(void);
+    virtual void UnloadOverlays(void);
+    virtual void DrawOverlay(int p) const;
+    virtual void DrawReplayOverlay(int p);
+    virtual void DrawModels(void);
+    virtual void DrawEffects(void);
+    virtual int GetOverlayFlags(int p);
+    virtual int GetStartPosition(struct Respawn* out, int idx, int c);
+    virtual void Update(void);
+    virtual int IsDone(void) const;
+    virtual int CanContinue(void) const;
+    virtual int HasClosure(void);
+    virtual int DrawClosure(int p) const;
+    virtual int HandleKey(int p, int key);
+    virtual int IsPlayerDriving(int car);
+    virtual void RespawnCarNearPlace(int car, int b);
+    virtual int GetRespawn(int car, struct Respawn* r, int c);
+    virtual int CheckCarStuck(int car, u8* out);
     void DrawRings(void) const;
     PlayerList players;       // offset 0x4
     Arena arena;              // offset 0x30
@@ -1113,7 +1113,7 @@ inline RingChalMaster::~RingChalMaster(void) {
 
 
 // Helper name unproven: one player's ring-set logic for a frame. An inlined body, so the Arena methods defined
-// after it stay calls while vf0C itself inlines StrCopyN (no dont_inline pragma needed).
+// after it stay calls while Update itself inlines StrCopyN (no dont_inline pragma needed).
 inline void Arena::Step(PlayerData* pd) {
     char name[0x1E];
     SetName(name, 0x1E);
@@ -1323,7 +1323,7 @@ inline void Arena::Reset(void) {
     }
 }
 
-inline void RingChalMaster::vf10(void) {
+inline void RingChalMaster::Reset(void) {
     for (int i = 0; i < players.count; i++) {
         PlayerData* pd = players.data[i];
         pd->score = 0;
@@ -1435,9 +1435,9 @@ inline void Arena::Deactivate(int i) {
 
 inline void ArenaTimer::Reset(void) { t = limit; }
 
-inline int RingChalMaster::vf20(int car) const { return b9C; }
+inline int RingChalMaster::IsCarActive(int car) const { return b9C; }
 
-inline void RingChalMaster::vfB8(ZoneResults* r) {
+inline void RingChalMaster::FillResults(ZoneResults* r) {
     int i;
     r->nCars = players.count;
     r->nHumans = GetPhysPlayerCount();
@@ -1461,7 +1461,7 @@ inline void RingResults::Open(void) {
     Reset();
 }
 
-inline void RingChalMaster::vfF8(void) {
+inline void RingChalMaster::LoadOverlays(void) {
     layout = (ILayout*)LoadOverlayLayout("freestyle.val");
     results.Open();
 }
@@ -1505,7 +1505,7 @@ static inline f32 Ease(f32 t) {
     }
 }
 
-inline int RingChalMaster::vf3C(int view) {
+inline int RingChalMaster::DrawIntro(int view) {
     f32 t = GetRaceProgress()->time;
     f32 end0 = 6.75f;
     f32 in0 = end0 - 0.8f;
@@ -1559,7 +1559,7 @@ inline int RingChalMaster::vf3C(int view) {
     return 1;
 }
 
-inline f32 RingChalMaster::vf38(void) { return 7.75f; }
+inline f32 RingChalMaster::GetIntroTime(void) { return 7.75f; }
 
 inline void RingResults::Load(void) {
     ValueBinding b[16] = {
@@ -1594,7 +1594,7 @@ inline void RingResults::Load(void) {
     s2C = CreateSound2D("timeout.sfx", 1);
 }
 
-inline void RingChalMaster::vf40(void) {
+inline void RingChalMaster::DrawModels(void) {
     int i;
     int j;
     ObjSet* s;
@@ -1630,7 +1630,7 @@ inline void RingChalMaster::vf40(void) {
     }
 }
 
-inline void RingChalMaster::vf44(void) {
+inline void RingChalMaster::DrawEffects(void) {
     int any = 0;
     int i;
     for (i = 0; i < players.count; i++) {
@@ -1644,43 +1644,43 @@ inline void RingChalMaster::vf44(void) {
     }
 }
 
-inline void RingChalMaster::vf50(int p) { vf4C(p); }
+inline void RingChalMaster::DrawReplayOverlay(int p) { DrawOverlay(p); }
 
-inline int RingChalMaster::vf54(int p) { return 0x1408; }
+inline int RingChalMaster::GetOverlayFlags(int p) { return 0x1408; }
 
 
-inline int RingChalMaster::vf24(void) const {
+inline int RingChalMaster::IsDone(void) const {
     return HasGreenFlagStarted() && arena.b49 && !b9C;
 }
 
-inline int RingChalMaster::vf68(void) const {
-    if (vf24()) {
+inline int RingChalMaster::CanContinue(void) const {
+    if (IsDone()) {
         return results.state == 2;
     }
     return 0;
 }
 
-inline int RingChalMaster::vf64(void) { return 1; }
+inline int RingChalMaster::HasClosure(void) { return 1; }
 
-inline int RingChalMaster::vf5C(int p) const {
+inline int RingChalMaster::DrawClosure(int p) const {
     if (gPhysicsTime - fA0 < 2.25f) {
-        vf4C(p);
+        DrawOverlay(p);
     } else {
         if (results.b8) {
-            vf4C(p);
+            DrawOverlay(p);
         }
         if (results.layout) {
             results.layout->Draw(0);
         }
     }
-    if (vf68()) {
+    if (CanContinue()) {
         DrawContinueOverlay();
     }
     return results.state != 4;
 }
 
-inline int RingChalMaster::vf8C(int p, int key) {
-    if (vf68() && key == 'X') {
+inline int RingChalMaster::HandleKey(int p, int key) {
+    if (CanContinue() && key == 'X') {
         if (results.state == 2) {
             results.b9 = 1;
         }
@@ -1705,9 +1705,9 @@ inline int RingChalMaster::vf8C(int p, int key) {
     return 0;
 }
 
-inline int RingChalMaster::Started1C(int car) { return !arena.b49; }
+inline int RingChalMaster::IsPlayerDriving(int car) { return !arena.b49; }
 
-inline void RingChalMaster::vfA8(int car, int b) { TeleportCarToTrack(car); }
+inline void RingChalMaster::RespawnCarNearPlace(int car, int b) { TeleportCarToTrack(car); }
 
 static inline void ScaleV(ValVec3* o, const ValVec3* a, f32 k) {
     o->x = a->x * k;
@@ -1715,7 +1715,7 @@ static inline void ScaleV(ValVec3* o, const ValVec3* a, f32 k) {
     o->z = a->z * k;
 }
 
-inline int RingChalMaster::vfB0(int car, Respawn* r, int c) {
+inline int RingChalMaster::GetRespawn(int car, Respawn* r, int c) {
     PlayerData* p = players.data[car];
     p->b8 = 0;
     p->fC = 0.0f;
@@ -1733,7 +1733,7 @@ inline int RingChalMaster::vfB0(int car, Respawn* r, int c) {
     return 0;
 }
 
-inline void RingChalMaster::vfFC(void) {
+inline void RingChalMaster::UnloadOverlays(void) {
     results.Unload();
     delete layout;
 }
@@ -1821,10 +1821,10 @@ static inline void UpdatePlayerHoldFromRead(u8* source, int bits, PlayerList& pl
                     }
 }
 
-inline int RingChalMaster::vfE0(int car, u8* out) {
+inline int RingChalMaster::CheckCarStuck(int car, u8* out) {
     int r = 0;
     f32 now = gPhysicsTime;
-    if (now > vf38() && !arena.b48) {
+    if (now > GetIntroTime() && !arena.b48) {
         if (Stopped(GetRaceCarRec(players.data[car]->index)->f2690)) {
             r = TeleCheck(arena, players.data[car], out);
             if (!r) {
@@ -1895,7 +1895,7 @@ static inline int RespawnLongestSide(const V2* points) {
     return k;
 }
 
-inline int RingChalMaster::vfA0(Respawn* out, int idx, int c) {
+inline int RingChalMaster::GetStartPosition(Respawn* out, int idx, int c) {
     int i;
     int k;
     V2* w;
@@ -2168,7 +2168,7 @@ inline void RingChalMaster::DrawRings(void) const {
     }
 }
 
-inline void RingChalMaster::vf4C(int view) const {
+inline void RingChalMaster::DrawOverlay(int view) const {
     {
         PlayerData* p = players.data[GetViewCar(view)];
         if (p) {
@@ -2185,7 +2185,7 @@ inline void ArenaTimer::Draw(ILayout* l) const {
     PrintLayoutText(l, "timer", "%s", buf);
 }
 
-inline void RingChalMaster::vf0C(void) {
+inline void RingChalMaster::Update(void) {
     f32 rt = GetTimeToGreenFlag();
     if (!bA8 && rt < 6.75f) {
         bA8 = 1;
@@ -2197,10 +2197,10 @@ inline void RingChalMaster::vf0C(void) {
         }
     }
     f32 now = gPhysicsTime;
-    if (now > vf38() && arena.nSets > 0) {
+    if (now > GetIntroTime() && arena.nSets > 0) {
         int i;
         for (i = 0; i < players.count; i++) {
-            if (!vf24()) {
+            if (!IsDone()) {
                 if (players.data[i]->b8) {
                     players.data[i]->fC += 0.0166833512f;
                 }
@@ -2237,7 +2237,7 @@ inline void RingChalMaster::vf0C(void) {
         }
         arena.Tally();
     }
-    if (vf24() && !(gPhysicsTime - fA0 < 2.25f)) {
+    if (IsDone() && !(gPhysicsTime - fA0 < 2.25f)) {
         int secs = (int)arena.timer.t;
         results.Update(arena.f30 + secs, arena.f30, secs);
     }

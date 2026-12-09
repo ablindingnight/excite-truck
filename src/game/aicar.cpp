@@ -152,7 +152,7 @@ void fn_8018A174(void* car);
 void* GetGameMode(void);
 f32 GetAiRaceSkill(s32 car);
 f32 GetOrbitSpeedFactor(s32 car);
-int fn_801B89F8(void);
+int IsArenaOver(void);
 s32 GetRacerCount(void);
 s32 GetCarIdByPlace(s32 i);
 struct NearCar;
@@ -1850,7 +1850,7 @@ void fn_801961F8(AIDriver* d, const char* why) {}
 
 void fn_801961FC(AIDriver* d) {
     d->drive.target.speed = d->drive.target.speed * GetOrbitSpeedFactor(d->index);
-    if (fn_801B89F8()) {
+    if (IsArenaOver()) {
         d->flags |= 0x1150;
     }
 }

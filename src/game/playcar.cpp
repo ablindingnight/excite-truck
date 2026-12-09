@@ -621,11 +621,11 @@ int QuantizeTo4Bits(f32 x, f32 lo, f32 hi);
 int IsReplayPlaying(void);
 void PausePhysics(void);
 void SetPhysicsFrame(s32 frame);
-int fn_801B851C(s32 car);
+int IsPlayerDrivingCar(s32 car);
 int IsPlayerActive(s32 car);
 int fn_802B02C8(RVec3* p);
 int fn_801796C4(void);
-void fn_801B86A4(s32 car);
+void RespawnArenaCar(s32 car);
 
 
 void HybridDriver::v48(void) {
@@ -676,7 +676,7 @@ void HybridDriver::v48(void) {
             }
         } else if (info->mode == 1) {
             SwitchActiveDriver(this, ai);
-        } else if (!fn_801B851C(index) || IsPlayerActive(index)) {
+        } else if (!IsPlayerDrivingCar(index) || IsPlayerActive(index)) {
             SwitchActiveDriver(this, ai);
         } else {
             SwitchActiveDriver(this, player);
@@ -733,7 +733,7 @@ void HybridDriver::v48(void) {
     if (!f34 && landed) {
         f34 = 1;
         f2C = CMAX(f2C, now);
-        fn_801B86A4(index);
+        RespawnArenaCar(index);
     }
     if (!f26) {
         IdealPoint* seg = ideal->il.seg;
@@ -1356,7 +1356,7 @@ void PlayerDriver::vf48(void) {
         int calm;
         calm = (f32)__fabs(body->f2690) <= __float_epsilon[0];
         if (!lbl_8055E52C && (lbl_8055E52B || calm)) {
-            fn_801B86A4(index);
+            RespawnArenaCar(index);
         }
         lbl_8055E52C = 1;
     } else {

@@ -353,7 +353,7 @@ f32 fn_80134E34(f32 d) {
 IDriver* CreateAIDriver(void) { return new ("AIDriver") AIDriver; }
 
 IDriver* GetArenaDriverByType(u32 type) {
-    IDriver* d = GetGameMode()->vfEC();
+    IDriver* d = GetGameMode()->CreateDriver();
     if (!d) {
         switch (type) {
         case 0x180201:
@@ -368,7 +368,7 @@ IDriver* GetArenaDriverByType(u32 type) {
     return d;
 }
 
-IDriver* GameMode::vfEC(void) { return 0; }
+IDriver* GameMode::CreateDriver(void) { return 0; }
 
 void* CreateAICar(void) {
     EventDesc* desc = GetPhysicsRaceOpts();

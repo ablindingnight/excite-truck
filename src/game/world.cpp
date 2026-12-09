@@ -142,7 +142,7 @@ void WaitForResourceSet(const char* name);
 void DrawEfxSystems(int a);
 void DrawTrackObjects(void);
 void SetMorphWeight(int i, f32 v);
-BOOL fn_801B89F8(void);
+BOOL IsArenaOver(void);
 void ReflectWaterForView(int view);
 void QueuePrevCameraTarget(int view);
 void QueueNextCameraTarget(int view);
@@ -636,7 +636,7 @@ void DrawWorld(int unused, void (*cb)(void)) {
     }
     SetTextureCacheEnabled(1);
     gDrawnViewIndex = -1;
-    if (!fn_801B89F8() && gViewCount > 1) {
+    if (!IsArenaOver() && gViewCount > 1) {
         s32 x, y, w, h;
         SetRenderViewport(0, 0, gScreenWidth, gScreenHeight);
         GetViewRect(&x, &y, &w, &h, 1);
@@ -667,20 +667,20 @@ void ApplyWorldMorphWeights(void) {
 }
 
 void fn_801E83D4(void) {
-    if (!fn_801B89F8() || gDrawnViewIndex == 0) {
+    if (!IsArenaOver() || gDrawnViewIndex == 0) {
         ReflectWaterForView(gDrawnViewIndex);
     }
 }
 
 void DrawWorldView(void) {
     ApplyWorldMorphWeights();
-    if (!fn_801B89F8() || gDrawnViewIndex == 0) {
+    if (!IsArenaOver() || gDrawnViewIndex == 0) {
         ViewState* s = &gViewCameras[gDrawnViewIndex];
         s32 x = 0;
         s32 y = 0;
         s32 w = gScreenWidth;
         s32 h = gScreenHeight;
-        if (!fn_801B89F8()) {
+        if (!IsArenaOver()) {
             GetViewRect(&x, &y, &w, &h, gDrawnViewIndex);
         }
         SetRenderViewport(x, y, w, h);

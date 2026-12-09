@@ -2936,7 +2936,7 @@ void OnImpulse__7CarBodyFPC5RVec3PC5RVec3iPvPv(CarBody* p, const HVec* imp, cons
     }
 }
 
-int fn_80189BDC(CarBody* p) {
+int CanCarBeDamaged(CarBody* p) {
     if (p->type != 'TRLR') {
         DState* o = p->src->State();
         if (o && (o->mode == 1 || o->mode == 3)) {

@@ -8,7 +8,7 @@
 // destructor on are inline: CodeWarrior emits them at the end of the unit, after BetaMaster's vtable
 // and its listener bases' vtables, with their literals pooled behind those vtables (the original
 // .data layout). Inline callees defined after their caller are called, not inlined, in the original
-// (vfF8 -> Setup, vfF4 -> Pickup ctor, vf44 -> Draw); those callers are compiled without inlining.
+// (LoadOverlays -> Setup, Load -> Pickup ctor, DrawEffects -> Draw); those callers are compiled without inlining.
 #include "game/strcopy.h"
 #include "game/units.h"
 #include <math.h>
@@ -1093,37 +1093,37 @@ class BetaMaster : public GameMode, public IRaceListener, public IStuntListener,
 public:
     BetaMaster(void);
     virtual ~BetaMaster(void);
-    virtual void vfF8(void);
-    virtual void vfFC(void);
+    virtual void LoadOverlays(void);
+    virtual void UnloadOverlays(void);
     void LoadLevel(void);
-    virtual void vfF4(void);
-    virtual void vf10(void);
-    virtual void vf0C(void);
-    virtual int vf54(int p);
-    virtual void vf9C(RaceCarRec* rc, int type, void* other);
-    virtual void vfA4(RaceCarRec* rc);
-    virtual void vf90(RaceCarRec* a, RaceCarRec* b, void* p, const f32* hit);
-    virtual void vf94(RaceCarRec* rc, int i);
-    virtual int vf8C(int p, int key);
-    virtual void vf48(void);
+    virtual void Load(void);
+    virtual void Reset(void);
+    virtual void Update(void);
+    virtual int GetOverlayFlags(int p);
+    virtual void OnCarHitVolume(RaceCarRec* rc, int type, void* other);
+    virtual void OnCarCrash(RaceCarRec* rc);
+    virtual void OnCarContact(RaceCarRec* a, RaceCarRec* b, void* p, const f32* hit);
+    virtual void OnCarFinish(RaceCarRec* rc, int i);
+    virtual int HandleKey(int p, int key);
+    virtual void DrawGround(void);
     void DrawBig(Pickup* p, int on);
-    virtual void vf44(void);
-    virtual void vf4C(int p) const;
-    virtual void vf50(int p);
-    virtual int vf58(void);
-    virtual int vf68(void) const;
-    virtual int vf64(void);
-    virtual int vf5C(int p) const;
-    virtual void vf60(int view);
-    virtual int vf88(void) const;
-    virtual int vf3C(int p);
-    virtual f32 vf38(void);
-    virtual void vfB8(ZoneResults* r);
-    virtual int vf24(void) const;
-    virtual void* vfE8(void);
-    virtual int vfDC(void);
-    virtual void vfA8(int a, int b);
-    virtual void vf40(void);
+    virtual void DrawEffects(void);
+    virtual void DrawOverlay(int p) const;
+    virtual void DrawReplayOverlay(int p);
+    virtual int ShowsBoostGauge(void);
+    virtual int CanContinue(void) const;
+    virtual int HasClosure(void);
+    virtual int DrawClosure(int p) const;
+    virtual void DrawPlayerClosure(int view);
+    virtual int DrawTimesPage(void) const;
+    virtual int DrawIntro(int p);
+    virtual f32 GetIntroTime(void);
+    virtual void FillResults(ZoneResults* r);
+    virtual int IsDone(void) const;
+    virtual void* CreateDeityTaskMgr(void);
+    virtual int UsesStuckTimer(void);
+    virtual void RespawnCarNearPlace(int a, int b);
+    virtual void DrawModels(void);
     virtual void a0(void);
     virtual void a4(void);
     virtual void a1(void);
@@ -1148,7 +1148,7 @@ public:
         }
         return 1;
     }
-    virtual int vf20(int car) const {
+    virtual int IsCarActive(int car) const {
         DState* s = GetDeityCar(car)->State();
         int r = 0;
         if (StillRacing(s) && !(timer.now > timer.limit)) {
@@ -1756,7 +1756,7 @@ void BetaCar::Update(PickupList* stars, PuddleList* puddles) {
         }
     }
     rc = GetRaceCarRec(id);
-    if (HasGreenFlagStarted() && !master->vf20(id)) {
+    if (HasGreenFlagStarted() && !master->IsCarActive(id)) {
         shown = score;
         result.Compute(this);
         return;
@@ -2155,7 +2155,7 @@ void BetaCar::DrawHud(ILayout* l, int view) const {
 void BetaCar::DrawResults(ILayout* l, int view) {
     s32 pts = Round(shown);
     DrawStunts(this, l, view);
-    if (master->vf20(id)) {
+    if (master->IsCarActive(id)) {
         DrawScoreOverlays(id, pts);
     } else {
         DrawScoreOverlays(id, result.total);
@@ -2570,7 +2570,7 @@ inline void FinishAnimation::Create(void) {
     Setup();
 }
 
-inline void BetaMaster::vfF8(void) {
+inline void BetaMaster::LoadOverlays(void) {
     int i;
     for (i = 0; i < ARRAY_COUNT(anims); i++) {
         anims[i].Create();
@@ -2671,7 +2671,7 @@ double sqrt(double x);
 int sprintf(char* s, const char* fmt, ...);
 }
 
-inline void BetaMaster::vfFC(void) {
+inline void BetaMaster::UnloadOverlays(void) {
     int i;
     SafeDelete(coins.obj);
     for (i = 1; i >= 0; i--) {
@@ -2781,7 +2781,7 @@ inline void BetaMaster::LoadLevel(void) {
     }
 }
 
-inline void BetaMaster::vfF4(void) { LoadLevel(); }
+inline void BetaMaster::Load(void) { LoadLevel(); }
 template <> inline Pickup** FixedList<Pickup*, 0x80>::Add(Pickup* const& v) {
     Pickup** p = &a.data[a.count++];
     *p = v;
@@ -3049,7 +3049,7 @@ void ResetPickups(void);
 void ResetRingSystem(void);
 }
 
-inline void BetaMaster::vf10(void) {
+inline void BetaMaster::Reset(void) {
     fn_8016783C();
     if (coins.enabled) {
         memset(coins.cars, 0, sizeof(coins.cars));
@@ -3070,7 +3070,7 @@ public:
 
 extern "C" {
 #ifdef __MWERKS__
-int fn_801D48F8(void* seq);  // defined u8 in actseq.cpp (its tail call needs the clrlwi); narrowing this caller drops BetaMaster::vf0C
+int fn_801D48F8(void* seq);  // defined u8 in actseq.cpp (its tail call needs the clrlwi); narrowing this caller drops BetaMaster::Update
 #else
 u8 fn_801D48F8(void* seq);  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
 #endif
@@ -3113,7 +3113,7 @@ static inline void LaunchBump(Token* b) {
 static inline f32 BumpAngle(f32 radiansPerSecond, f32 time) { return fmod(radiansPerSecond * time, 6.2831855f); }
 
 /* Helper name unproven */
-// One bump token per call; the two loops over the bump lists are in BetaMaster::vf0C with their own counters
+// One bump token per call; the two loops over the bump lists are in BetaMaster::Update with their own counters
 // (aids audit 2, 2026-11-17: replaces a list helper whose counter was the caller's local passed by reference).
 static inline void UpdateBump(Token* b) {
     if (b->active) {
@@ -3203,7 +3203,7 @@ inline void Pickup::Update(void) {  /* Helper name unproven */
     }
 }
 
-inline void BetaMaster::vf0C(void) {
+inline void BetaMaster::Update(void) {
     int found;
     f32 lead;
     for (int i = 0; i < stars.a.count; i++) {
@@ -3314,7 +3314,7 @@ void fn_80167844(void);
 void UpdateRingSet(void);
 }
 
-inline int BetaMaster::vf54(int p) {
+inline int BetaMaster::GetOverlayFlags(int p) {
     int f;
     if (IsTutorialTaskActive()) {
         return 0x5608;
@@ -3324,7 +3324,7 @@ inline int BetaMaster::vf54(int p) {
     return f;
 }
 
-inline void BetaMaster::vf9C(RaceCarRec* rc, int type, void* other) {
+inline void BetaMaster::OnCarHitVolume(RaceCarRec* rc, int type, void* other) {
     if (type == 1003) {
         BetaCar* c = CarFor(rc);
         if (c) {
@@ -3333,14 +3333,14 @@ inline void BetaMaster::vf9C(RaceCarRec* rc, int type, void* other) {
     }
 }
 
-inline void BetaMaster::vfA4(RaceCarRec* rc) {
+inline void BetaMaster::OnCarCrash(RaceCarRec* rc) {
     BetaCar* c = CarFor(rc);
     if (c) {
         c->Wipe();
     }
 }
 
-inline void BetaMaster::vf90(RaceCarRec* a, RaceCarRec* b, void* p, const f32* hit) {
+inline void BetaMaster::OnCarContact(RaceCarRec* a, RaceCarRec* b, void* p, const f32* hit) {
     f32 mag = PSVECMag((const Vec*)hit);
     int fa = 1;
     int fb = 1;
@@ -3364,7 +3364,7 @@ inline void BetaMaster::vf90(RaceCarRec* a, RaceCarRec* b, void* p, const f32* h
     }
 }
 
-inline void BetaMaster::vf94(RaceCarRec* rc, int idx) {
+inline void BetaMaster::OnCarFinish(RaceCarRec* rc, int idx) {
     BetaCar* c = CarFor(rc);
     if (c) {
         c->Finish(rc);
@@ -3375,8 +3375,8 @@ inline void BetaMaster::vf94(RaceCarRec* rc, int idx) {
     }
 }
 
-inline int BetaMaster::vf8C(int p, int key) {
-    if (key == 'X' && vf68()) {
+inline int BetaMaster::HandleKey(int p, int key) {
+    if (key == 'X' && CanContinue()) {
         int n = GetViewCount();
         int i;
         for (i = 0; i < n; i++) {
@@ -3398,11 +3398,11 @@ static inline void DrawPuddleMarker(const Puddle* p, u32 col) {
     b.y += 0.75f;
     DrawLineSegment(&a, &b, col, p->r);
 }
-inline void BetaMaster::vf48(void) {
+inline void BetaMaster::DrawGround(void) {
     int car = GetViewCar(GetCurrentViewIndex());
     BetaCar* c = &cars[car];
     if (c) {
-        // Unused in retail too: only the tests leading to it are left (what it fed is unproven; as in vf44).
+        // Unused in retail too: only the tests leading to it are left (what it fed is unproven; as in DrawEffects).
         int on = c->mode == 0 ? 0 : c->mode == 1 ? 1 : (f32)__fabs(c->meter - 1.0f) <= __float_epsilon[0];
     }
     u32 col = lbl_8055E230;
@@ -3464,9 +3464,9 @@ inline void BetaMaster::DrawBig(Pickup* p, int on) {
     }
 }
 
-inline void BetaMaster::vf44(void) {
+inline void BetaMaster::DrawEffects(void) {
     int car = GetViewCar(GetCurrentViewIndex());
-    if (vf20(car)) {
+    if (IsCarActive(car)) {
         BetaCar* c = &cars[car];
         if (c) {
             int on = c->mode == 0 ? 0 : c->mode == 1 ? 1 : (f32)__fabs(c->meter - 1.0f) <= __float_epsilon[0];
@@ -3723,9 +3723,9 @@ void DrawContinueOverlay(void);
 extern "C" {
 }
 
-inline void BetaMaster::vf4C(int view) const {
+inline void BetaMaster::DrawOverlay(int view) const {
     if (b9E0) {
-        vf88();
+        DrawTimesPage();
         return;
     }
     (GetViewCount() == 2 ? gBetaLayout2Player : gBetaLayout)->Edit();
@@ -3738,16 +3738,16 @@ inline void BetaMaster::vf4C(int view) const {
     }
 }
 
-inline void BetaMaster::vf50(int view) {
+inline void BetaMaster::DrawReplayOverlay(int view) {
     BetaCar* c = &cars[GetViewCar(view)];
     if (c) {
         c->DrawResults(GetViewCount() == 2 ? gBetaLayout2Player : gBetaLayout, view);
     }
 }
 
-inline int BetaMaster::vf58(void) { return 0; }
+inline int BetaMaster::ShowsBoostGauge(void) { return 0; }
 
-inline int BetaMaster::vf68(void) const {
+inline int BetaMaster::CanContinue(void) const {
     int i;
     GetPhysPlayerCount();
     for (i = 0; i < GetViewCount(); i++) {
@@ -3758,9 +3758,9 @@ inline int BetaMaster::vf68(void) const {
     return 1;
 }
 
-inline int BetaMaster::vf64(void) { return 1; }
+inline int BetaMaster::HasClosure(void) { return 1; }
 
-inline int BetaMaster::vf5C(int view) const {
+inline int BetaMaster::DrawClosure(int view) const {
     // The slot is const in retail (the ring and zone masters only match as const methods), but this override
     // updates the cars and the finish animations, so it works through a non-const view of itself.
     BetaMaster* self = (BetaMaster*)this;
@@ -3774,7 +3774,7 @@ inline int BetaMaster::vf5C(int view) const {
     } else {
         mine->DrawOutOfTime();
     }
-    if (vf68() && n > 1) {
+    if (CanContinue() && n > 1) {
         int any = 0;
         BetaCar* c = self->cars;
         for (int i = 0; i < nCars; i++) {
@@ -3786,19 +3786,19 @@ inline int BetaMaster::vf5C(int view) const {
             mine->DrawWinner(gBetaResultsLayout2Player);
         }
     }
-    if (vf68() && view == 0) {
+    if (CanContinue() && view == 0) {
         DrawContinueOverlay();
     }
     return !AllDone(n);
 }
 
-inline void BetaMaster::vf60(int view) {
+inline void BetaMaster::DrawPlayerClosure(int view) {
     int n = GetViewCount();
     if (n > 1) {
         int any = 0;
         int i;
         for (i = 0; i < n; i++) {
-            any = (any | vf20(GetViewCar(i))) != 0;
+            any = (any | IsCarActive(GetViewCar(i))) != 0;
         }
         if (any) {
             cars[GetViewTargetCar(view)].DrawBonusStar(gBetaMultiLayout, view);
@@ -3806,7 +3806,7 @@ inline void BetaMaster::vf60(int view) {
     }
 }
 
-inline int BetaMaster::vf88(void) const { return 1; }
+inline int BetaMaster::DrawTimesPage(void) const { return 1; }
 
 extern "C" {
 void UpdateDashHelper(void);
@@ -3847,7 +3847,7 @@ static inline f32 Ease(f32 t) {
 }
 
 // The pre-race intro: "stars needed", the time limit and the lap count slide in one after the other.
-inline int BetaMaster::vf3C(int view) {
+inline int BetaMaster::DrawIntro(int view) {
     f32 t = GetRaceProgress()->time;
     f32 end0 = 8.0f;
     f32 in0 = end0 - 0.8f;
@@ -3920,13 +3920,13 @@ inline int BetaMaster::vf3C(int view) {
     return 1;
 }
 
-inline f32 BetaMaster::vf38(void) { return GetNumPlayers() == 2 ? 5.0f : 9.0f; }
+inline f32 BetaMaster::GetIntroTime(void) { return GetNumPlayers() == 2 ? 5.0f : 9.0f; }
 
-inline void BetaMaster::vfB8(ZoneResults* r) {
+inline void BetaMaster::FillResults(ZoneResults* r) {
     RaceResults* res = (RaceResults*)r;
     BetaCar* c;
     int i;
-    GameMode::FillResults(r);
+    GameMode::FillDefaultResults(r);
     DebugPrint("BetaRace: FillResults");
     c = cars;
     for (i = 0; i < gCarBodyCount; i++) {
@@ -3946,12 +3946,12 @@ void TeleportCarNearPlace(int a, int b);
 void DrawPickups(void);
 }
 
-inline int BetaMaster::vf24(void) const {
+inline int BetaMaster::IsDone(void) const {
     RaceCarRec** it = gCarBodies;
     int r;
     int any = 0;
     for (int i = 0; i < GetRacerCount(); i++) {
-        if ((*it)->f1F0 == 0x50 && vf20(i)) {
+        if ((*it)->f1F0 == 0x50 && IsCarActive(i)) {
             any = 1;
         }
         it++;
@@ -3963,7 +3963,7 @@ inline int BetaMaster::vf24(void) const {
     return r;
 }
 
-inline void* BetaMaster::vfE8(void) {
+inline void* BetaMaster::CreateDeityTaskMgr(void) {
     void* p = CreateChallengeSubTaskMgr();
     if (p) {
         return p;
@@ -3971,11 +3971,11 @@ inline void* BetaMaster::vfE8(void) {
     return (void*)GameMode::CreateSubTaskMgr();
 }
 
-inline int BetaMaster::vfDC(void) { return 1; }
+inline int BetaMaster::UsesStuckTimer(void) { return 1; }
 
-inline void BetaMaster::vfA8(int a, int b) { TeleportCarNearPlace(a, b); }
+inline void BetaMaster::RespawnCarNearPlace(int a, int b) { TeleportCarNearPlace(a, b); }
 
-inline void BetaMaster::vf40(void) {
+inline void BetaMaster::DrawModels(void) {
     if (coins.enabled) {
         DrawPickups();
     }
@@ -4348,7 +4348,7 @@ static inline int TakeInv(Token* t, Body* b, int car) {
 inline void BetaMaster::c2(Body* b, int car) {
     int i;
     RaceCarRec* rc = GetRaceCarRec(car);
-    if (rc && (f32)__fabs(rc->f2690) <= __float_epsilon[0] && vf20(car) && !IsTutorialDone() && rc->f1F0 == 0x50) {
+    if (rc && (f32)__fabs(rc->f2690) <= __float_epsilon[0] && IsCarActive(car) && !IsTutorialDone() && rc->f1F0 == 0x50) {
         for (i = 0; i < bumps.a.count; i++) {
             f32 pts = TakePoints(bumps.a.data[i], b);
             if (pts > 0.5f) {

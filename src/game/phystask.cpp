@@ -118,7 +118,7 @@ void InitializeRumbleSound(void);
 void InitAwards(void);
 void LoadPopupDefinitions(void);
 void CreateBoostManager(void);
-void fn_801B8318(void);
+void LoadArenaMaster(void);
 void FinishTrackObjects(void);
 void LoadTrackSolution(void);
 void InitializeCornerPool(void);
@@ -196,16 +196,16 @@ void ResetLightning(void);
 void fn_801D0ED4(void);
 void fn_802E4C18(int a);
 void StartReplayPlayback(void);
-void fn_801AED5C(void);
+void LockRaceResults(void);
 void PauseAwardsIfEnabled(void);
 void EndReplayPlayback(void);
 void ResumeAwards(void);
-void fn_801AED68(void);
+void UnlockRaceResults(void);
 s32 GetCameraMode(int a);
 void UpdateCameraTracking(void* car, int i);
 void FillDeityStatus(void* p);
 void FillDamageInfo(void* p);
-void fn_801B848C(void* p);
+void FillArenaStatus(void* p);
 void SetPlayerLightning(void* p);
 void* CopySizedBuffer(void* dst, const void* src);
 }
@@ -969,7 +969,7 @@ void InitializeRacePhysics(s32 stream) {
     LoadPopupDefinitions();
     fn_80127464();
     CreateBoostManager();
-    fn_801B8318();
+    LoadArenaMaster();
     FinishTrackObjects();
     gPhobArray = new ("phob_list") Phob*[0x200];
     LoadTrackSolution();
@@ -1161,14 +1161,14 @@ void RunPhysicsTicks(void) {
 
 void StartReplayAndPauseAwards(void) {
     StartReplayPlayback();
-    fn_801AED5C();
+    LockRaceResults();
     PauseAwardsIfEnabled();
 }
 
 void EndReplayAndResumeAwards(void) {
     EndReplayPlayback();
     ResumeAwards();
-    fn_801AED68();
+    UnlockRaceResults();
 }
 
 void RegisterRaceCar(RaceCarRec* r, int i) {
@@ -1256,7 +1256,7 @@ StatePacket* PackPhysicsState(void) {
     }
     FillDeityStatus(p);
     FillDamageInfo(p);
-    fn_801B848C(p);
+    FillArenaStatus(p);
     p->stats = gPhysStats;
     SetPlayerLightning(p);
     for (i = 0; i < 75; i++) {

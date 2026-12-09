@@ -509,7 +509,7 @@ void RacingOverlay::Draw(void) {
     }
     view = gRaceInfo->view;
     if (IsCameraRacerSlotActive(gRaceInfo->player)) {
-        if (GetGameMode()->vf58()) {
+        if (GetGameMode()->ShowsBoostGauge()) {
             DrawBoostGauge(gRaceInfo->player);
         }
         return;

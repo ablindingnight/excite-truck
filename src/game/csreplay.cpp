@@ -4,8 +4,8 @@
 
 extern "C" {
 void DebugPrint(const char* fmt, ...);  // debug print
-void fn_801AED68(void);
-void fn_801AED5C(void);
+void UnlockRaceResults(void);
+void LockRaceResults(void);
 }
 
 u8 gReplayRecording = 1;
@@ -29,9 +29,9 @@ void ClearReplayFlags(void) {
 void SetReplayRecording(u8 on) {
     gReplayRecording = on;
     if (on) {
-        fn_801AED68();
+        UnlockRaceResults();
     } else {
-        fn_801AED5C();
+        LockRaceResults();
     }
 }
 

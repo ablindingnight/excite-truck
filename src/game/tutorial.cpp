@@ -67,14 +67,14 @@ extern "C" ILayout* LoadOverlayLayout(const char* name);
 class ISubTaskMgr {
 public:
     virtual ~ISubTaskMgr(void) = 0;
-    virtual int vf0C(int a, int b, int c, int d, u32* flags) = 0;
+    virtual int GetDriveTarget(int a, int b, int c, int d, u32* flags) = 0;
     virtual int vf10(int a, f32* out, int car) = 0;
     virtual int vf14(void) = 0;
     virtual void vf18(void) = 0;
     virtual int vf1C(void) = 0;
-    virtual void vf20(void) = 0;
-    virtual void vf24(void) = 0;
-    virtual int vf28(void) = 0;
+    virtual void Update(void) = 0;
+    virtual void Reset(void) = 0;
+    virtual int GetRespawn(void) = 0;
 };
 
 inline ISubTaskMgr::~ISubTaskMgr(void) {}
@@ -256,14 +256,14 @@ struct StuntReq {
 class CSubTaskMgr : public ISubTaskMgr {
 public:
     virtual ~CSubTaskMgr(void) {}
-    virtual int vf0C(int a, int b, int c, int d, u32* flags);
+    virtual int GetDriveTarget(int a, int b, int c, int d, u32* flags);
     virtual int vf10(int a, f32* out, int car);
     virtual int vf14(void);
     virtual void vf18(void);
     virtual int vf1C(void);
-    virtual void vf20(void);
-    virtual void vf24(void);
-    virtual int vf28(void);
+    virtual void Update(void);
+    virtual void Reset(void);
+    virtual int GetRespawn(void);
 };
 
 extern "C" int IsTutorialDone(void);
@@ -688,7 +688,7 @@ public:
 
 class ChalSubTaskMgr : public CSubTaskMgr {
 public:
-    virtual int vf0C(int a, int b, int c, int d, u32* flags) {
+    virtual int GetDriveTarget(int a, int b, int c, int d, u32* flags) {
         if (IsTutorialDone()) {
             *flags |= 0x1150;
             return 1;
@@ -1194,7 +1194,7 @@ inline void Challenge::Collect(int& i) {
         if ((f32)__fabs(endTime) <= __float_epsilon[0]) {
             StartReturnToCarCam(0);
             for (i = 0; i < GetRacerCount(); i++) {
-                GetGameMode()->vf94((RaceCarRec*)gCarBodies[i], i);
+                GetGameMode()->OnCarFinish((RaceCarRec*)gCarBodies[i], i);
             }
         }
         endTime += 0.016683351f;

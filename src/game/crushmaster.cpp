@@ -6,7 +6,7 @@
 //
 // CrushResults, CrushMaster and CrushSubTaskMgr live in an anonymous namespace and their methods from
 // ~CrushMaster on are inline, so CodeWarrior emits them at the end of the unit after the two vtables, with
-// their literals pooled behind them (the original .data layout; see betarace.cpp). vfF8 calls Reset/Load
+// their literals pooled behind them (the original .data layout; see betarace.cpp). LoadOverlays calls Reset/Load
 // instead of inlining them, so it is compiled without inlining.
 #include "game/common.h"
 #include "game/menu.h"
@@ -341,14 +341,14 @@ extern "C" int IsPlayerCar(int id);
 class ISubTaskMgr {
 public:
     virtual ~ISubTaskMgr(void) = 0;
-    virtual int vf0C(V2* pos, f32* speed, int car, int d, u32* flags) = 0;
+    virtual int GetDriveTarget(V2* pos, f32* speed, int car, int d, u32* flags) = 0;
     virtual int vf10(V2* pos, f32* speed, int car, int d, u32* flags) = 0;
     virtual int vf14(void) = 0;
     virtual void vf18(int a, int b) = 0;
     virtual int vf1C(void) = 0;
-    virtual void vf20(void) = 0;
-    virtual void vf24(void) = 0;
-    virtual int vf28(void) = 0;
+    virtual void Update(void) = 0;
+    virtual void Reset(void) = 0;
+    virtual int GetRespawn(void) = 0;
 };
 
 inline ISubTaskMgr::~ISubTaskMgr(void) {}
@@ -356,14 +356,14 @@ inline ISubTaskMgr::~ISubTaskMgr(void) {}
 class CSubTaskMgr : public ISubTaskMgr {
 public:
     virtual ~CSubTaskMgr(void) {}
-    virtual int vf0C(V2* pos, f32* speed, int car, int d, u32* flags);
+    virtual int GetDriveTarget(V2* pos, f32* speed, int car, int d, u32* flags);
     virtual int vf10(V2* pos, f32* speed, int car, int d, u32* flags);
     virtual int vf14(void);
     virtual void vf18(int a, int b);
     virtual int vf1C(void);
-    virtual void vf20(void);
-    virtual void vf24(void);
-    virtual int vf28(void);
+    virtual void Update(void);
+    virtual void Reset(void);
+    virtual int GetRespawn(void);
 };
 
 namespace {
@@ -406,27 +406,27 @@ class CrushMaster : public GameMode {
 public:
     CrushMaster(void);
     virtual ~CrushMaster(void);
-    virtual void vfF8(void);
-    virtual void vfFC(void);
-    virtual int Started1C(int car);
-    virtual void vf0C(void);
-    virtual void vf10(void);
-    virtual int vf20(int car) const;
-    virtual int vf24(void) const;
-    virtual int vf54(int p);
-    virtual void vfA8(int car, int b);
-    virtual void vfB8(ZoneResults* r);
-    virtual void vf44(void);
-    virtual int vfA0(Respawn* out, int idx, int c);
-    virtual void vf4C(int p) const;
-    virtual void vf50(int p);
-    virtual int vf3C(int view);
-    virtual f32 vf38(void);
-    virtual int vf64(void);
-    virtual int vf5C(int p) const;
-    virtual int vf68(void) const;
-    virtual int vf8C(int p, int key);
-    virtual void* vfE8(void);
+    virtual void LoadOverlays(void);
+    virtual void UnloadOverlays(void);
+    virtual int IsPlayerDriving(int car);
+    virtual void Update(void);
+    virtual void Reset(void);
+    virtual int IsCarActive(int car) const;
+    virtual int IsDone(void) const;
+    virtual int GetOverlayFlags(int p);
+    virtual void RespawnCarNearPlace(int car, int b);
+    virtual void FillResults(ZoneResults* r);
+    virtual void DrawEffects(void);
+    virtual int GetStartPosition(Respawn* out, int idx, int c);
+    virtual void DrawOverlay(int p) const;
+    virtual void DrawReplayOverlay(int p);
+    virtual int DrawIntro(int view);
+    virtual f32 GetIntroTime(void);
+    virtual int HasClosure(void);
+    virtual int DrawClosure(int p) const;
+    virtual int CanContinue(void) const;
+    virtual int HandleKey(int p, int key);
+    virtual void* CreateDeityTaskMgr(void);
     void DrawKills(int car) const;
     void LoadTuning(ValueNode* t);
     int AliveAI(void) const {
@@ -467,10 +467,10 @@ public:
         master = m;
     }
     // implicit dtor
-    virtual int vf0C(V2* pos, f32* speed, int car, int d, u32* flags);
+    virtual int GetDriveTarget(V2* pos, f32* speed, int car, int d, u32* flags);
     virtual int vf10(V2* pos, f32* speed, int car, int d, u32* flags);
-    virtual void vf24(void);
-    virtual void vf20(void);
+    virtual void Reset(void);
+    virtual void Update(void);
     virtual int vf14(void);
     virtual int vf1C(void);
     virtual void vf18(int a, int b);
@@ -677,7 +677,7 @@ int CalculateKillRating(int killer, int victim) {
 
 }  // extern "C"
 
-void* CrushMaster::vfE8(void) {
+void* CrushMaster::CreateDeityTaskMgr(void) {
     return new ("subtaskmgr") CrushSubTaskMgr(this);
 }
 
@@ -824,7 +824,7 @@ inline void CrushResults::Init(void) {
     Reset();
 }
 
-inline void CrushMaster::vfF8(void) {
+inline void CrushMaster::LoadOverlays(void) {
     int i;
     layout.p = (ILayout*)LoadOverlayLayout("crushlyt.val");
     nCars = GetHumanPlayerCount();
@@ -925,13 +925,13 @@ template <class T> void FreeRef(T& r) {
     }
 }
 
-inline void CrushMaster::vfFC(void) {
+inline void CrushMaster::UnloadOverlays(void) {
     results.Unload();
     FreeRef(layout);
 }
 
 
-inline int CrushMaster::Started1C(int car) { return AliveAI() != 0; }
+inline int CrushMaster::IsPlayerDriving(int car) { return AliveAI() != 0; }
 
 int IsLoadingActive(void);
 
@@ -996,7 +996,7 @@ inline void CrushMaster::Finish(f32 now) {
     finishTime = now;
 }
 
-inline void CrushMaster::vf0C(void) {
+inline void CrushMaster::Update(void) {
     f32 now = gPhysicsTime;
     int i;
     if (!b2B8 && GetTimeToGreenFlag() < 6.75f) {
@@ -1016,7 +1016,7 @@ inline void CrushMaster::vf0C(void) {
             GetRaceCarRec(i)->engineHeat = 0.9f;
         }
     }
-    if (!vf24()) {
+    if (!IsDone()) {
         if (AliveAI() == 0 && !t174.Running()) {
             if (b194) {
                 Finish(now);
@@ -1046,7 +1046,7 @@ inline void CrushMaster::vf0C(void) {
     }
 }
 
-inline void CrushMaster::vf10(void) {
+inline void CrushMaster::Reset(void) {
     int i;
     b194 = 0;
     endTime = timeout;
@@ -1068,7 +1068,7 @@ inline void CrushMaster::vf10(void) {
     b2B8 = 0;
 }
 
-inline int CrushMaster::vf20(int car) const {
+inline int CrushMaster::IsCarActive(int car) const {
     const CrushCar* c = &cars[car];
     int r = c->active;
     if (r) {
@@ -1077,9 +1077,9 @@ inline int CrushMaster::vf20(int car) const {
     return r;
 }
 
-inline int CrushMaster::vf24(void) const { return finishTime > 0.0f; }
+inline int CrushMaster::IsDone(void) const { return finishTime > 0.0f; }
 
-inline int CrushMaster::vf54(int p) { return 8; }
+inline int CrushMaster::GetOverlayFlags(int p) { return 8; }
 
 // Helper name unproven: a free spot near p, dropped onto the ground. The spot is copied out of the call's
 // temporary (the target keeps the returned pair above both locals and block-copies it).
@@ -1103,7 +1103,7 @@ static inline void NormV2(V2* d) {
 
 
 
-inline void CrushMaster::vfA8(int car, int b) {
+inline void CrushMaster::RespawnCarNearPlace(int car, int b) {
     f32 t;
     int jump;
     RaceCarRec* rec;
@@ -1175,12 +1175,12 @@ inline void CrushMaster::vfA8(int car, int b) {
     }
 }
 
-inline void CrushMaster::vfB8(ZoneResults* r) {
+inline void CrushMaster::FillResults(ZoneResults* r) {
     ZoneResults::Entry* e;
     int i;
     r->nCars = nCars;
     r->nHumans = 1;
-    r->done = vf24();
+    r->done = IsDone();
     r->bC = 0;
     for (i = 0, e = r->entries; i < r->nCars; e++, i++) {
         e->b10 = IsPlayerCar(i) == 0;
@@ -1189,19 +1189,19 @@ inline void CrushMaster::vfB8(ZoneResults* r) {
     }
 }
 
-inline void CrushMaster::vf44(void) {
+inline void CrushMaster::DrawEffects(void) {
     if (GetTimeToGreenFlag() < 0.0f && !IsLoadingActive()) {
         int n = GetHumanPlayerCount();
         int i;
         for (i = 0; i < n; i++) {
-            if (i != GetViewCar(-1) && vf20(i)) {
+            if (i != GetViewCar(-1) && IsCarActive(i)) {
                 DrawCarArrowMarker(i);
             }
         }
     }
 }
 
-inline int CrushMaster::vfA0(Respawn* out, int idx, int c) {
+inline int CrushMaster::GetStartPosition(Respawn* out, int idx, int c) {
     if (idx < spawns.count) {
         V2* p = &spawns.data[idx];
         V2 d;
@@ -1268,7 +1268,7 @@ inline void CrushMaster::DrawKills(int car) const {
     }
 }
 
-inline void CrushMaster::vf4C(int view) const {
+inline void CrushMaster::DrawOverlay(int view) const {
     int car = GetViewCar(view);
     int radar = 1;
     if (!gCrushTuningValues.alwaysRadar && !IsTurboButtonPressed(view)) {
@@ -1276,7 +1276,7 @@ inline void CrushMaster::vf4C(int view) const {
     }
     if (layout.p) {
         char buf[0x20];
-        if (radar && vf20(car)) {
+        if (radar && IsCarActive(car)) {
             f32 range = 140.0f;
             DrawRadar(layout.p, radarTex, car, range);
         }
@@ -1336,35 +1336,35 @@ static inline void UpdateTextElementFormat(ILayout* l, const char* from, const c
     }
 }
 
-inline void CrushMaster::vf50(int p) { vf4C(p); }
+inline void CrushMaster::DrawReplayOverlay(int p) { DrawOverlay(p); }
 
-inline f32 CrushMaster::vf38(void) { return 7.75f; }
+inline f32 CrushMaster::GetIntroTime(void) { return 7.75f; }
 
-inline int CrushMaster::vf64(void) { return 1; }
+inline int CrushMaster::HasClosure(void) { return 1; }
 
-inline int CrushMaster::vf5C(int p) const {
+inline int CrushMaster::DrawClosure(int p) const {
     GetViewCar(p);
     if (t17C.Running()) {
-        vf4C(p);
+        DrawOverlay(p);
     } else {
         if (results.b8) {
-            vf4C(p);
+            DrawOverlay(p);
         }
         if (results.layout) {
             results.layout->Draw(0);
         }
     }
-    if (vf68()) {
+    if (CanContinue()) {
         DrawContinueOverlay();
     }
     return results.state != 4;
 }
 
-inline int CrushMaster::vf68(void) const { return results.state == 2; }
+inline int CrushMaster::CanContinue(void) const { return results.state == 2; }
 
-inline int CrushMaster::vf8C(int p, int key) {
+inline int CrushMaster::HandleKey(int p, int key) {
     int r = 0;
-    if (vf68() && key == 'X') {
+    if (CanContinue() && key == 'X') {
         if (results.state == 2) {
             results.b9 = 1;
         }
@@ -1393,7 +1393,7 @@ static inline void Blend(const TextElem* a, const TextElem* b, const char* text,
 
 static inline f32 Width(TextElem* e, const char* text) { return GetTextElemWidth(e, text); }
 
-inline int CrushMaster::vf3C(int view) {
+inline int CrushMaster::DrawIntro(int view) {
     f32 t = GetRaceProgress()->time;
     f32 end0 = 6.75f;
     f32 in0 = end0 - 0.8f;
@@ -1505,7 +1505,7 @@ static inline void PickTarget(CrushTarget* t, int car, f32 base, f32 a1, f32 a0)
     t->until = dur + gPhysicsTime;
 }
 
-inline int CrushSubTaskMgr::vf0C(V2* pos, f32* speed, int car, int d, u32* flags) {
+inline int CrushSubTaskMgr::GetDriveTarget(V2* pos, f32* speed, int car, int d, u32* flags) {
     CrushTarget* t = &targets[car];
     *flags = 0x21F;
     pos->x = t->x;
@@ -1540,7 +1540,7 @@ static inline void PickSide(CrushTarget* t, int i) {
     PickTarget(t, i, CalculateSpeedInterpolation(gPhysicsTime), a1, a0);
 }
 
-inline void CrushSubTaskMgr::vf24(void) {
+inline void CrushSubTaskMgr::Reset(void) {
     int i;
     for (i = 0; i < nCars; i++) {
         PickSide(&targets[i], i);
@@ -1572,11 +1572,11 @@ static inline void Retarget(CrushTarget* t, int i) {
     }
 }
 
-inline void CrushSubTaskMgr::vf20(void) {
+inline void CrushSubTaskMgr::Update(void) {
     int i;
     for (i = 0; i < nCars; i++) {
         CrushTarget* t = &targets[i];
-        if (master->vf20(i)) {
+        if (master->IsCarActive(i)) {
             RaceCarRec* rec = GetRaceCarRec(i);
             V2 pos;
             pos.x = rec->mtx.pos.x;
@@ -1634,7 +1634,7 @@ static inline void Punt(int a, int victim) {
 }
 
 inline void CrushSubTaskMgr::vf18(int a, int b) {
-    if (master->vf20(a) && master->vf20(b)) {
+    if (master->IsCarActive(a) && master->IsCarActive(b)) {
         CrushMaster* m;
         int victim = -1;
         if (IsPlayerCar(a)) {

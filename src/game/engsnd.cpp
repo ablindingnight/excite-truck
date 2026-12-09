@@ -15,7 +15,7 @@ ValueTable* LoadValueTable(const char* name);
 void FreeValueTable(ValueTable* table);
 void RegisterBackgroundTask(void (*fn)(void), const char* name);
 void RemoveBackgroundFunction(void (*fn)(void));
-int fn_801B89F8(void);   // race over
+int IsArenaOver(void);   // race over
 int GetPhysViewCount(void);   // local players
 int GetCameraTarget(int i);  // local player's car
 int fn_80137C74(void);   // sound output mode
@@ -174,7 +174,7 @@ EngineSound* CreateEngineSound(Car* car) { return new ("eng_snd") EngineSound(ca
 
 void UpdateEngineSoundFade(void) {
     int quiet = 0;
-    if (IsLoadingActive() || fn_801B89F8()) {
+    if (IsLoadingActive() || IsArenaOver()) {
         quiet = 1;
     }
     if (quiet) {

@@ -193,11 +193,11 @@ void fn_80203FFC(void);
 void fn_80204000(void);
 void DrawInterludeEditor(void);
 int HandleInterludeKey(int key);
-void MasterModuleInit(void);
-int MasterModuleKey(int key);
-void fn_801B89B4(void);
-void fn_801B898C(void);
-void fn_801B89A0(void);
+void DrawArenaPage(void);
+int HandleArenaPageKey(int key);
+void UpdateArenaPage(void);
+void EnterArenaPage(void);
+void LeaveArenaPage(void);
 void DrawArtAnimViewer(void);
 int HandleArtTimingKey(int key);
 void fn_80265D94(void);
@@ -272,7 +272,7 @@ GameModeEntry gGameModeTable[25] = {
     {DrawDemoText, NULL, NULL, NULL, NULL},
     {fn_80204008, fn_8020400C, fn_80204004, fn_80203FFC, fn_80204000},
     {DrawInterludeEditor, HandleInterludeKey, NULL, NULL, NULL},
-    {MasterModuleInit, MasterModuleKey, fn_801B89B4, fn_801B898C, fn_801B89A0},
+    {DrawArenaPage, HandleArenaPageKey, UpdateArenaPage, EnterArenaPage, LeaveArenaPage},
     {DrawArtAnimViewer, HandleArtTimingKey, NULL, NULL, NULL},
     {fn_80265D94, NULL, NULL, NULL, NULL},
     {DrawVolumeDash, HandleVolumeDashKey, UpdateVolumeDash, OpenVolumeDash, CloseVolumeDash},

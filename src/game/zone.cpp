@@ -3,7 +3,7 @@
 // time bonuses, the HUD layouts and the pre-race and results overlays. Names are guesses apart from
 // the allocation tags, keys and messages.
 //
-// ZoneHud and ZoneMaster live in an anonymous namespace and ZoneMaster's virtuals from vf0C on are inline:
+// ZoneHud and ZoneMaster live in an anonymous namespace and ZoneMaster's virtuals from Update on are inline:
 // CodeWarrior emits them at the end of the unit after the ZoneSubTask/ZoneMaster vtables, with their
 // literals pooled behind them (the original .data layout; see betarace.cpp).
 #include <math.h>
@@ -374,14 +374,14 @@ struct ZoneCar {
 class ISubTaskMgr {
 public:
     virtual ~ISubTaskMgr(void) = 0;
-    virtual int vf0C(void) = 0;
+    virtual int GetDriveTarget(void) = 0;
     virtual int vf10(void) = 0;
     virtual int vf14(int car) = 0;
     virtual void vf18(void) = 0;
     virtual int vf1C(int x) = 0;
-    virtual void vf20(void) = 0;
-    virtual void vf24(void) = 0;
-    virtual int vf28(void) = 0;
+    virtual void Update(void) = 0;
+    virtual void Reset(void) = 0;
+    virtual int GetRespawn(void) = 0;
 };
 
 inline ISubTaskMgr::~ISubTaskMgr(void) {}
@@ -389,14 +389,14 @@ inline ISubTaskMgr::~ISubTaskMgr(void) {}
 class CSubTaskMgr : public ISubTaskMgr {
 public:
     virtual ~CSubTaskMgr(void) {}
-    virtual int vf0C(void);
+    virtual int GetDriveTarget(void);
     virtual int vf10(void);
     virtual int vf14(int car);
     virtual void vf18(void);
     virtual int vf1C(int x);
-    virtual void vf20(void);
-    virtual void vf24(void);
-    virtual int vf28(void);
+    virtual void Update(void);
+    virtual void Reset(void);
+    virtual int GetRespawn(void);
 };
 
 class Deletable {
@@ -649,29 +649,29 @@ public:
 public:
     ZoneMaster(RaceSetup* race);
     virtual ~ZoneMaster(void);
-    virtual int vf20(int car) const;
-    virtual int vf24(void) const;
-    virtual void vf44(void);
-    virtual void vf4C(int p) const;
-    virtual int vf5C(int p) const;
-    virtual int vf68(void) const;
-    virtual void vf0C(void);
-    virtual void vf10(void);
-    virtual void vf50(int p);
-    virtual void vfB8(ZoneResults* r);
-    virtual void vfC0(void);
-    virtual void vfC4(void);
-    virtual int vf54(int p);
-    virtual void* vfE8(void);
-    virtual int vfA0(Respawn* r, int idx, int c);
-    virtual void vfAC(int car);
-    virtual void vfA8(int car, int b);
-    virtual int vf8C(int p, int key);
-    virtual int vf3C(int p);
-    virtual f32 vf38(void);
-    virtual int vf64(void);
-    virtual void vfF8(void);
-    virtual void vfFC(void);
+    virtual int IsCarActive(int car) const;
+    virtual int IsDone(void) const;
+    virtual void DrawEffects(void);
+    virtual void DrawOverlay(int p) const;
+    virtual int DrawClosure(int p) const;
+    virtual int CanContinue(void) const;
+    virtual void Update(void);
+    virtual void Reset(void);
+    virtual void DrawReplayOverlay(int p);
+    virtual void FillResults(ZoneResults* r);
+    virtual void LockResults(void);
+    virtual void UnlockResults(void);
+    virtual int GetOverlayFlags(int p);
+    virtual void* CreateDeityTaskMgr(void);
+    virtual int GetStartPosition(Respawn* r, int idx, int c);
+    virtual void RespawnCar(int car);
+    virtual void RespawnCarNearPlace(int car, int b);
+    virtual int HandleKey(int p, int key);
+    virtual int DrawIntro(int p);
+    virtual f32 GetIntroTime(void);
+    virtual int HasClosure(void);
+    virtual void LoadOverlays(void);
+    virtual void UnloadOverlays(void);
 
     Gate* NextGate(Gate* g) const {
         Gate* first = CurLevel()->gates;
@@ -1032,7 +1032,7 @@ int CompareGateTimes(Gate* a, Gate* b) { return CompareFloats(a->t, b->t); }
 class ZoneSubTask : public CSubTaskMgr {
 public:
     virtual ~ZoneSubTask(void) {}
-    virtual int vf0C(void) { return 0; }
+    virtual int GetDriveTarget(void) { return 0; }
     virtual int vf10(void) { return 0; }
     virtual int vf14(int car) { return GetCarLap(car) < 10; }
     virtual int vf1C(int x) { return x; }
@@ -1528,7 +1528,7 @@ inline void ZoneMaster::MarkHitGates(FixedArray<GateHit, 8>& hits) {
     DrawHits(&hits);
 }
 
-void ZoneMaster::vf44(void) {
+void ZoneMaster::DrawEffects(void) {
     ZoneCar* c;
     struct { u32 k; int ok; } sp_;  /* Struct unproven: fields of a small local (MWCC numbers struct fields as temps; structpair.py) */
     int i;
@@ -1594,26 +1594,26 @@ extern "C" f32 fn_8013EFB0(f32 x) { return x - 320.0f; }
 
 extern "C" f32 fn_8013EFBC(f32 y) { return 240.0f - y; }
 
-int ZoneMaster::vf5C(int p) const {
+int ZoneMaster::DrawClosure(int p) const {
     if ((f32)__fabs(f250) <= __float_epsilon[0]) {
         if (hud.b8) {
-            vf4C(p);
+            DrawOverlay(p);
         }
         if (hud.anim) {
             ((ArtAnimManager*)(hud.anim))->Draw(0);
         }
     } else {
-        vf4C(p);
+        DrawOverlay(p);
     }
-    if (vf68()) {
+    if (CanContinue()) {
         DrawContinueOverlay();
     }
     return hud.state != 4;
 }
 
-int ZoneMaster::vf68(void) const { return hud.state == 2; }
+int ZoneMaster::CanContinue(void) const { return hud.state == 2; }
 
-void ZoneMaster::vf4C(int p) const { DrawHud(p); }
+void ZoneMaster::DrawOverlay(int p) const { DrawHud(p); }
 
 extern "C" void PrintLayoutText(ILayout* l, const char* name, const char* fmt, ...);
 
@@ -1761,7 +1761,7 @@ void ZoneMaster::DrawMissed(int p, ZoneCar* c) const {
 const f32 lbl_80561568 = 100.0f;
 
 void ZoneMaster::DrawGateStar(int p, ZoneCar* c) const {
-    if (c->gate && !vf24()) {
+    if (c->gate && !IsDone()) {
         f32 k = c->BonusScale();
         ArtElem* a = mainLyt->FindArt("gate_star_art");
         if (a) {
@@ -1775,11 +1775,11 @@ void ZoneMaster::DrawGateStar(int p, ZoneCar* c) const {
     }
 }
 
-int ZoneMaster::vf24(void) const {
+int ZoneMaster::IsDone(void) const {
     int n = 0;
     int i;
     for (i = 0; i < nCars; i++) {
-        if (cars[i].human && !vf20(i)) {
+        if (cars[i].human && !IsCarActive(i)) {
             if (++n >= nHumans) {
                 return 1;
             }
@@ -1788,7 +1788,7 @@ int ZoneMaster::vf24(void) const {
     return 0;
 }
 
-int ZoneMaster::vf20(int car) const {
+int ZoneMaster::IsCarActive(int car) const {
     ZoneCar* c = &cars[car];
     int r = 1;
     if (c->done) {
@@ -2175,8 +2175,8 @@ void Glow::Draw(ZoneVec3* pts, int n, int c) { DrawLightWall(pts, n, c, lite, gl
 
 
 // The per-car part of the update. Its body is over MWCC's 512-unit nested-inline budget (FACTS 2026-11-17 11:16),
-// so none of its helpers is expanded: each is a call to a weak copy emitted after vf0C in reverse first-use order.
-// The helpers vf0C itself uses (Play, Max) are expanded. Helper name unproven.
+// so none of its helpers is expanded: each is a call to a weak copy emitted after Update in reverse first-use order.
+// The helpers Update itself uses (Play, Max) are expanded. Helper name unproven.
 inline void ZoneMaster::UpdateCars(void) {
     for (int i = 0; i < nCars; i++) {
         ZoneCar* c = GetCar(i);
@@ -2314,7 +2314,7 @@ inline void ZoneMaster::UpdateCars(void) {
     }
 }
 
-inline void ZoneMaster::vf0C(void) {
+inline void ZoneMaster::Update(void) {
     f32 t = GetTimeToGreenFlag();
     if (!b258 && t < 6.75f) {
         b258 = 1;
@@ -2322,7 +2322,7 @@ inline void ZoneMaster::vf0C(void) {
             prerace->Play();
         }
     }
-    if (!vf24()) {
+    if (!IsDone()) {
         UpdateCars();
     } else {
         f250 = Max(0.0f, f250 - 0.016683351f);
@@ -2334,7 +2334,7 @@ inline void ZoneMaster::vf0C(void) {
 }
 
 
-inline void ZoneMaster::vf10(void) {
+inline void ZoneMaster::Reset(void) {
     ZoneCar* c;
     void* tr;
     u32 k;
@@ -2424,13 +2424,13 @@ inline void ZoneMaster::vf10(void) {
     b258 = 0;
 }
 
-inline void ZoneMaster::vf50(int p) { vf4C(p); }
+inline void ZoneMaster::DrawReplayOverlay(int p) { DrawOverlay(p); }
 
-inline void ZoneMaster::vfB8(ZoneResults* r) {
+inline void ZoneMaster::FillResults(ZoneResults* r) {
     int i;
     r->nCars = nCars;
     r->nHumans = nHumans;
-    r->done = vf24();
+    r->done = IsDone();
     r->bC = 0;
     for (i = 0; i < nCars; i++) {
         ZoneResults::Entry* e = &r->entries[i];
@@ -2440,15 +2440,15 @@ inline void ZoneMaster::vfB8(ZoneResults* r) {
     }
 }
 
-inline void ZoneMaster::vfC0(void) { b26C = 1; }
+inline void ZoneMaster::LockResults(void) { b26C = 1; }
 
-inline void ZoneMaster::vfC4(void) { b26C = 0; }
+inline void ZoneMaster::UnlockResults(void) { b26C = 0; }
 
-inline int ZoneMaster::vf54(int p) { return 0x1008; }
+inline int ZoneMaster::GetOverlayFlags(int p) { return 0x1008; }
 
-inline void* ZoneMaster::vfE8(void) { return CreateZoneSubTask(); }
+inline void* ZoneMaster::CreateDeityTaskMgr(void) { return CreateZoneSubTask(); }
 
-inline int ZoneMaster::vfA0(Respawn* r, int idx, int c) {
+inline int ZoneMaster::GetStartPosition(Respawn* r, int idx, int c) {
     LineFollower it;
     CenterLine* path;
     it.SetLine((CenterLine*)GetRacingLines()->GetRacingLine(0));
@@ -2459,17 +2459,17 @@ inline int ZoneMaster::vfA0(Respawn* r, int idx, int c) {
     return 1;
 }
 
-inline void ZoneMaster::vfAC(int car) {
+inline void ZoneMaster::RespawnCar(int car) {
     ZoneCar* c = &cars[car];
-    if (c->human && vf20(car)) {
+    if (c->human && IsCarActive(car)) {
         c->gate = 0;
         c->EndCombo();
         c->EndStreak();
     }
-    GameMode::vfAC(car);
+    GameMode::RespawnCar(car);
 }
 
-inline void ZoneMaster::vfA8(int car, int b) { vfAC(car); }
+inline void ZoneMaster::RespawnCarNearPlace(int car, int b) { RespawnCar(car); }
 
 inline void ZoneMaster::SaveLayouts(void) {
     for (int i = 0; i < layouts.a.a.count; i++) {
@@ -2483,7 +2483,7 @@ inline void ZoneMaster::ToggleLayoutEdit(void) {
     }
 }
 
-inline int ZoneMaster::vf8C(int p, int key) {
+inline int ZoneMaster::HandleKey(int p, int key) {
     if (key == 's') {
         SaveLayouts();
     } else if (key == 'e') {
@@ -2491,7 +2491,7 @@ inline int ZoneMaster::vf8C(int p, int key) {
     } else if (key == 9) {
         unk4 = (unk4 + 1) % 2;
     }
-    if (vf68() && key == 'X') {
+    if (CanContinue() && key == 'X') {
         b294 = 1;
     }
     if (key == 'r') {
@@ -2516,7 +2516,7 @@ inline int ZoneMaster::vf8C(int p, int key) {
         DebugPrint("end");
     }
     if (key == 'X') {
-        if (vf68()) {
+        if (CanContinue()) {
             if (hud.State() == 2) {
                 hud.b9 = 1;
             }
@@ -2539,7 +2539,7 @@ inline int ZoneMaster::vf8C(int p, int key) {
     return 0;
 }
 
-inline int ZoneMaster::vf3C(int p) {
+inline int ZoneMaster::DrawIntro(int p) {
     f32 t = GetRaceProgress()->time;
     f32 t0 = 6.75f;
     f32 t1 = t0 - 0.8f;
@@ -2591,9 +2591,9 @@ inline int ZoneMaster::vf3C(int p) {
     return 1;
 }
 
-inline f32 ZoneMaster::vf38(void) { return 7.75f; }
+inline f32 ZoneMaster::GetIntroTime(void) { return 7.75f; }
 
-inline int ZoneMaster::vf64(void) { return 1; }
+inline int ZoneMaster::HasClosure(void) { return 1; }
 
 // Helper name unproven. One inline body: with the ArtAnimManager constructor, the loader and Reset inside it, it is over
 // MWCC's nested-inline budget (512 units, FACTS 2026-11-17 11:16), so those three stay calls with no pragma. The
@@ -2604,7 +2604,7 @@ inline void ZoneHud::Open(void) {
     Reset();
 }
 
-inline void ZoneMaster::vfF8(void) { hud.Open(); }
+inline void ZoneMaster::LoadOverlays(void) { hud.Open(); }
 
 inline void ZoneHud::Reset(void) { ResetState(); }
 
@@ -2658,4 +2658,4 @@ inline void ZoneHud::Init(void) {
     complete2 = CreateSound2D("timeout.sfx", 1);
 }
 
-inline void ZoneMaster::vfFC(void) { hud.Clear(); }
+inline void ZoneMaster::UnloadOverlays(void) { hud.Clear(); }

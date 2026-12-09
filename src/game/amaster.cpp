@@ -41,26 +41,26 @@ struct Damage {
 class NullArenaMaster : public GameMode {
 public:
     virtual ~NullArenaMaster(void) {}
-    virtual int vfE4(void) { return 1; }
-    virtual void vf10(void) {}
-    virtual void vf0C(void) {}
-    virtual int vf20(int car) const { return 1; }
-    virtual int vf24(void) const { return 0; }
-    virtual void vf4C(int p) const {}
-    virtual void vfB8(ZoneResults* r) {}
-    virtual void vfC0(void) {}
-    virtual void vfC4(void) {}
+    virtual int UsesDefaultResults(void) { return 1; }
+    virtual void Reset(void) {}
+    virtual void Update(void) {}
+    virtual int IsCarActive(int car) const { return 1; }
+    virtual int IsDone(void) const { return 0; }
+    virtual void DrawOverlay(int p) const {}
+    virtual void FillResults(ZoneResults* r) {}
+    virtual void LockResults(void) {}
+    virtual void UnlockResults(void) {}
     virtual int Collide(int a, int b) {
 #ifndef __MWERKS__
         // PORT: retail's body is a bare blr, so the (unused) result is r3 = this; give the PC the same value.
         return (int)(size_t)this;
 #endif
     }
-    virtual f32 vf38(void) { return 4.0f; }
-    virtual int vf54(int p) { return (GetNumPlayers() > 1) ? 0x160B : 0x564B; }
+    virtual f32 GetIntroTime(void) { return 4.0f; }
+    virtual int GetOverlayFlags(int p) { return (GetNumPlayers() > 1) ? 0x160B : 0x564B; }
     virtual int vf100(void) { return 1; }
-    virtual int Started1C(int car) { return 1; }
-    virtual int Started20(int car) { return 1; }
+    virtual int IsPlayerDriving(int car) { return 1; }
+    virtual int IsCarRacing(int car) { return 1; }
     virtual int vfD4(int car) { return 0; }
 };
 
@@ -112,7 +112,7 @@ void InitializeArenaMaster(const RaceSetup* s) {
     gTimeSinceArenaDone = 0.0f;
 }
 
-void fn_801B8318(void) { gCurrentArenaMaster->vfF4(); }
+void LoadArenaMaster(void) { gCurrentArenaMaster->Load(); }
 
 void ShutdownArenaMaster(void) {
     ShutdownTutorialChallenges();
@@ -126,7 +126,7 @@ void ShutdownArenaMaster(void) {
 GameMode* GetGameMode(void) { return gCurrentArenaMaster; }
 
 void ResetMasterState(void) {
-    gCurrentArenaMaster->vf10();
+    gCurrentArenaMaster->Reset();
     gGreenFlagStarted = 0;
     for (int i = 0; i < 8; i++) {
         lbl_80436D08[i] = 0.0f;
@@ -135,51 +135,51 @@ void ResetMasterState(void) {
     gTimeSinceArenaDone = 0.0f;
 }
 
-void GameMode::vf10(void) {}
+void GameMode::Reset(void) {}
 
 void UpdateArenaMaster(void) {
-    gCurrentArenaMaster->vf0C();
+    gCurrentArenaMaster->Update();
     UpdateTutorial();
-    if (gCurrentArenaMaster->vf24()) {
+    if (gCurrentArenaMaster->IsDone()) {
         gTimeSinceArenaDone += 0.016683351f;
     } else {
         gTimeSinceArenaDone = 0.0f;
     }
 }
 
-void GameMode::vf0C(void) {}
+void GameMode::Update(void) {}
 
-void fn_801B848C(int p) { gCurrentArenaMaster->vf14(p); }
+void FillArenaStatus(int p) { gCurrentArenaMaster->FillStatus(p); }
 
-void fn_801B84A4(int p) { gCurrentArenaMaster->vf4C(p); }
+void DrawArenaOverlay(int p) { gCurrentArenaMaster->DrawOverlay(p); }
 
-void GameMode::vf4C(int p) const {}
+void GameMode::DrawOverlay(int p) const {}
 
-void fn_801B84C0(int p) { gCurrentArenaMaster->vf50(p); }
+void DrawArenaReplayOverlay(int p) { gCurrentArenaMaster->DrawReplayOverlay(p); }
 
-int fn_801B84D8(int p) { return gCurrentArenaMaster->vf54(p); }
+int GetArenaOverlayFlags(int p) { return gCurrentArenaMaster->GetOverlayFlags(p); }
 
-int GameMode::vf54(int p) { return 0; }
+int GameMode::GetOverlayFlags(int p) { return 0; }
 
 void StartGreenFlag(void) {
     gGreenFlagStarted = 1;
-    gCurrentArenaMaster->vf18();
+    gCurrentArenaMaster->OnGreenFlag();
 }
 
 int HasGreenFlagStarted(void) { return gGreenFlagStarted; }
 
-int fn_801B851C(int car) {
+int IsPlayerDrivingCar(int car) {
     if (IsTutorialDone(car)) {
         return 0;
     }
-    return gCurrentArenaMaster->Started1C(car);
+    return gCurrentArenaMaster->IsPlayerDriving(car);
 }
 
-int IsCarRacing(int car) { return gCurrentArenaMaster->Started20(car) && !GetTutorialTaskState(); }
+int IsCarRacing(int car) { return gCurrentArenaMaster->IsCarRacing(car) && !GetTutorialTaskState(); }
 
-int fn_801B85CC(void) { return gCurrentArenaMaster->vf24(); }
+int IsArenaDone(void) { return gCurrentArenaMaster->IsDone(); }
 
-void HandleCarContact(int a, int b, int c, int d) { gCurrentArenaMaster->vf90((RaceCarRec*)a, (RaceCarRec*)b, (void*)c, (const f32*)d); }
+void HandleCarContact(int a, int b, int c, int d) { gCurrentArenaMaster->OnCarContact((RaceCarRec*)a, (RaceCarRec*)b, (void*)c, (const f32*)d); }
 
 void NotifyCarsCollided(int a, int b) { gCurrentArenaMaster->Collide(a, b); }
 
@@ -187,107 +187,107 @@ int HandleCarRespawn(int a, int b, int c) {
     if (QueryTutorialTask(a, b, c)) {
         return 1;
     }
-    return gCurrentArenaMaster->vfA0((Respawn*)a, b, c);
+    return gCurrentArenaMaster->GetStartPosition((Respawn*)a, b, c);
 }
 
-void fn_801B86A4(int car) { gCurrentArenaMaster->vfAC(car); }
+void RespawnArenaCar(int car) { gCurrentArenaMaster->RespawnCar(car); }
 
 void ApplyDamageFactor(int car, Damage* d) {
-    gCurrentArenaMaster->vfB4(car, d);
+    gCurrentArenaMaster->AdjustDamage(car, d);
     d->amount *= damageFactor;
     fn_8027DED8(car, d);
 }
 
-int fn_801B8728(int p) {
-    gCurrentArenaMaster->vfB8((ZoneResults*)p);
-    return gCurrentArenaMaster->vfE4() == 0;
+int FillArenaResults(int p) {
+    gCurrentArenaMaster->FillResults((ZoneResults*)p);
+    return gCurrentArenaMaster->UsesDefaultResults() == 0;
 }
 
-void fn_801B8778(void) { gCurrentArenaMaster->vfC0(); }
+void LockArenaResults(void) { gCurrentArenaMaster->LockResults(); }
 
-void fn_801B878C(void) { gCurrentArenaMaster->vfC4(); }
+void UnlockArenaResults(void) { gCurrentArenaMaster->UnlockResults(); }
 
 int HandleMasterKey(int p, int key) {
     if (HandleTutorialKey(p, key)) {
         return 1;
     }
-    return gCurrentArenaMaster->vf8C(p, key);
+    return gCurrentArenaMaster->HandleKey(p, key);
 }
 
-int GameMode::vf8C(int p, int key) { return 0; }
+int GameMode::HandleKey(int p, int key) { return 0; }
 
-int fn_801B880C(void) { return gCurrentArenaMaster->vf84(); }
+int DrawArenaPostRace(void) { return gCurrentArenaMaster->DrawPostRace(); }
 
-void fn_801B8820(void) { gCurrentArenaMaster->vf40(); }
+void DrawArenaModels(void) { gCurrentArenaMaster->DrawModels(); }
 
-void fn_801B8834(void) { gCurrentArenaMaster->vf44(); }
+void DrawArenaEffects(void) { gCurrentArenaMaster->DrawEffects(); }
 
-int fn_801B8848(void) { return gCurrentArenaMaster->vf34(); }
+int DrawArenaPreRace(void) { return gCurrentArenaMaster->DrawPreRace(); }
 
-int fn_801B885C(int p) { return gCurrentArenaMaster->vf3C(p); }
+int DrawArenaIntro(int p) { return gCurrentArenaMaster->DrawIntro(p); }
 
-int fn_801B8874(void) {
+int DrawArenaTimesPage(void) {
     if (IsTutorialTaskActive()) {
         DrawTutorial();
         return 1;
     }
-    return gCurrentArenaMaster->vf88();
+    return gCurrentArenaMaster->DrawTimesPage();
 }
 
-f32 fn_801B88BC(void) {
+f32 GetArenaIntroTime(void) {
     if (IsTutorialTaskActive()) {
         return GetTutorialTime();
     } else {
-        return gCurrentArenaMaster->vf38();
+        return gCurrentArenaMaster->GetIntroTime();
     }
 }
 
-int fn_801B8900(void) { return gCurrentArenaMaster->vf80(); }
+int HasArenaPostRace(void) { return gCurrentArenaMaster->HasPostRace(); }
 
-int fn_801B8914(void) { return gCurrentArenaMaster->vf30(); }
+int HasArenaPreRace(void) { return gCurrentArenaMaster->HasPreRace(); }
 
-int GetMasterRespawn(int a, int b, int c) { return gCurrentArenaMaster->vfB0(a, (Respawn*)b, c); }
+int GetMasterRespawn(int a, int b, int c) { return gCurrentArenaMaster->GetRespawn(a, (Respawn*)b, c); }
 
 f32 fn_801B8950(int i) { return lbl_80436D08[i]; }
 
 void fn_801B8964(int i, f32 v) { lbl_80436D08[i] = v; }
 
-void MasterModuleInit(void) { gCurrentArenaMaster->vf6C(); }
+void DrawArenaPage(void) { gCurrentArenaMaster->DrawPage(); }
 
-void fn_801B898C(void) { gCurrentArenaMaster->vf70(); }
+void EnterArenaPage(void) { gCurrentArenaMaster->EnterPage(); }
 
-void fn_801B89A0(void) { gCurrentArenaMaster->vf74(); }
+void LeaveArenaPage(void) { gCurrentArenaMaster->LeavePage(); }
 
-void fn_801B89B4(void) { gCurrentArenaMaster->vf78(); }
+void UpdateArenaPage(void) { gCurrentArenaMaster->UpdatePage(); }
 
-int MasterModuleKey(int p) { return gCurrentArenaMaster->vf7C(p); }
+int HandleArenaPageKey(int p) { return gCurrentArenaMaster->HandlePageKey(p); }
 
 int fn_801B89E0(void) { return gTimeSinceArenaDone > 4.0f; }
 
-int fn_801B89F8(void) { return gTimeSinceArenaDone > 4.0f; }
+int IsArenaOver(void) { return gTimeSinceArenaDone > 4.0f; }
 
 }  // extern "C"
 
 int GameMode::Collide(int a, int b) { return fn_801CB6B4(a, b, 2); }
 
-int GameMode::Started1C(int car) {
+int GameMode::IsPlayerDriving(int car) {
     if (gGreenFlagStarted) {
-        return vf1C(car);
+        return CanDriveCar(car);
     }
     return 0;
 }
 
-int GameMode::Started20(int car) {
+int GameMode::IsCarRacing(int car) {
     if (gGreenFlagStarted) {
-        return vf20(car);
+        return IsCarActive(car);
     }
     return 0;
 }
 
-void GameMode::vfAC(int car) { TeleportCarToTrack(car); }
+void GameMode::RespawnCar(int car) { TeleportCarToTrack(car); }
 
-void GameMode::vfA8(int a, int b) { TeleportCarNearPlace(a, b); }
+void GameMode::RespawnCarNearPlace(int a, int b) { TeleportCarNearPlace(a, b); }
 
-void GameMode::FillResults(void* r) { InitializeDeitySnapshot(r); }
+void GameMode::FillDefaultResults(void* r) { InitializeDeitySnapshot(r); }
 
 int GameMode::CreateSubTaskMgr(void) { return CreateSubTaskManager(0); }

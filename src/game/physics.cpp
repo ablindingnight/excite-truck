@@ -55,8 +55,8 @@ void CleanupRaceSession(void);
 void fn_801B235C(void);
 void fn_80179140(void);
 void BumpPhysMessageSerial(void);
-void fn_801AED68(void);
-void fn_801AED5C(void);
+void UnlockRaceResults(void);
+void LockRaceResults(void);
 int IsReplayRecording(void);
 int IsHomeButtonActive(void);
 f32 __cvt_sll_flt(s64 v);
@@ -481,9 +481,9 @@ void ResumePhysicsAndFadeIn(void) {
 
 void ResetPhysicsForMode(void) {
     if (gNextPhysicsMode.mode != 4) {
-        fn_801AED68();
+        UnlockRaceResults();
         if (gNextPhysicsMode.flags & 0x200) {
-            fn_801AED5C();
+            LockRaceResults();
         }
     }
     if (!IsReplayRecording()) {

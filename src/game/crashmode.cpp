@@ -477,7 +477,7 @@ void CrashMode::vf14(void) {
             }
         }
         if (done) {
-            GetGameMode()->vfA8(i, rc->f26A4);
+            GetGameMode()->RespawnCarNearPlace(i, rc->f26A4);
         }
     }
 }

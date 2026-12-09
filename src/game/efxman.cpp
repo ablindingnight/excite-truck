@@ -169,8 +169,8 @@ public:
 
 extern "C" {
 Viewer* GetGameMode(void);
-void fn_801B8820(void);
-void fn_801B8834(void);
+void DrawArenaModels(void);
+void DrawArenaEffects(void);
 void DrawTutorial3D(void);
 int ResourceExists(const char* name);
 EfxTable* LoadValueTable(const char* name);
@@ -450,7 +450,7 @@ void fn_802879E4(int mode) {
     } else {
         DrawSkidMarks();
         DrawFences();
-        fn_801B8820();
+        DrawArenaModels();
         DrawTutorial3D();
         DrawBirds();
         fn_802AB6D0();
@@ -466,7 +466,7 @@ void fn_80287A34(int) {
 void DrawAllEfx(int mode) {
     if (mode != 1 || lbl_8055F6BC) {
         fn_80294CC8(mode);
-        fn_801B8834();
+        DrawArenaEffects();
         fn_802A1584();
         DrawWaterPools();
         DrawSparkEffects(mode);

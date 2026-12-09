@@ -8,14 +8,14 @@ void* operator new(size_t size, const char* tag);
 class CSubTaskMgr {
 public:
     virtual ~CSubTaskMgr(void);
-    virtual int vf0C(void);
+    virtual int GetDriveTarget(void);
     virtual int vf10(void);
     virtual int vf14(void);
     virtual void vf18(void);
     virtual int vf1C(void);
-    virtual void vf20(void);
-    virtual void vf24(void);
-    virtual int vf28(void);
+    virtual void Update(void);
+    virtual void Reset(void);
+    virtual int GetRespawn(void);
 };
 
 ModuleTag lbl_8055E190;
@@ -43,11 +43,11 @@ void fn_8013CA3C(int, int) {}
 }  // extern "C"
 
 CSubTaskMgr::~CSubTaskMgr(void) {}
-int CSubTaskMgr::vf0C(void) { return 0; }
+int CSubTaskMgr::GetDriveTarget(void) { return 0; }
 int CSubTaskMgr::vf14(void) { return 1; }
 int CSubTaskMgr::vf1C(void) { return 0; }
 int CSubTaskMgr::vf10(void) { return 0; }
 void CSubTaskMgr::vf18(void) {}
-void CSubTaskMgr::vf20(void) {}
-void CSubTaskMgr::vf24(void) {}
-int CSubTaskMgr::vf28(void) { return 0; }
+void CSubTaskMgr::Update(void) {}
+void CSubTaskMgr::Reset(void) {}
+int CSubTaskMgr::GetRespawn(void) { return 0; }

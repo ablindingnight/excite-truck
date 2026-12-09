@@ -920,7 +920,7 @@ public:
                     inside = IsCarInBound(GetRaceCarRec(car), killBound);
                     if (inside) {
                         cp = GetDeityCarByIndex(car)->State()->place;
-                        GetGameMode()->vfA8(car, cp);  // respawn the car at checkpoint cp
+                        GetGameMode()->RespawnCarNearPlace(car, cp);  // respawn the car at checkpoint cp
                     }
                     DebugPrint("Car %d was %s the kill bound.", car, inside ? "inside" : "outside");
                 }

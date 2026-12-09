@@ -18,10 +18,10 @@ u8* GetCarInfo(int i);          // car info (first byte: still racing)
 int GetPhysicsMode(void);           // game mode
 void* GetLeagueIndex(void);
 int CarTypeIsReal(s32 type, void* car);
-int fn_801B8728(void* s);
+int FillArenaResults(void* s);
 int InitializeDeitySnapshot(void* s);
-void fn_801B8778(void);
-void fn_801B878C(void);
+void LockArenaResults(void);
+void UnlockArenaResults(void);
 }
 
 void* operator new(size_t size, const char* tag);
@@ -375,14 +375,14 @@ void fn_801AED54(void) {}
 
 void HandleAppShutdown(void) {}
 
-void fn_801AED5C(void) {
+void LockRaceResults(void) {
     lbl_8055E634 = 1;
-    fn_801B8778();
+    LockArenaResults();
 }
 
-void fn_801AED68(void) {
+void UnlockRaceResults(void) {
     lbl_8055E634 = 0;
-    fn_801B878C();
+    UnlockArenaResults();
 }
 
 void ResetRecordManagers(void) {
@@ -518,7 +518,7 @@ struct Standings {
 };
 
 void FillRaceStandings(Standings* s) {
-    if (fn_801B8728(s) == 0 && InitializeDeitySnapshot(s) == 0) {
+    if (FillArenaResults(s) == 0 && InitializeDeitySnapshot(s) == 0) {
         int n = gRaceEntries.n;
         s->n = n;
         s->x4 = 0;

@@ -67,7 +67,7 @@ RacerState* GetCarInfoByIndex(int index);
 int IsCarRacing(int index);
 int GetViewCar(int player);
 CarInfo* GetCarInfo(int index);
-u32 fn_801B84D8(int player);
+u32 GetArenaOverlayFlags(int player);
 extern u8 lbl_8055F024;
 void fn_80230DA0(void);
 int GetPhysicsFlags(void);
@@ -83,22 +83,22 @@ extern "C" {
 void DrawPlayerDashRows(int player);
 void FlushDashDrawing(void);
 void DrawPlayerNameBox(const char* text, int unk);
-int fn_801B8914(void);
+int HasArenaPreRace(void);
 void StartPhysicsMode(int a, int b);
-int fn_801B8900(void);
+int HasArenaPostRace(void);
 ILayout* LoadOverlayLayout(const char* name);
 void PausePhysics(void);
 void FadeOutAndEndRaceIfIdle(void);
 GameUI* GetGameMode(void);
 void ShowMessageText(const char* text, int player);
-int fn_801B885C(int player);
+int DrawArenaIntro(int player);
 void UpdateDashHelper(void);
 void UpdateInterludeMessage(void);
 void SetScreenViewports(int numPlayers);
-void fn_801B84A4(int player);
+void DrawArenaOverlay(int player);
 int HandleMasterKey(int player, u16 key);
 void fn_801CB844(void);
-int fn_801B8874(void);
+int DrawArenaTimesPage(void);
 void PlayDashSounds(void);
 void AreRivalsEnabled(void);
 void UpdateUIPulse(int unk);
@@ -162,9 +162,9 @@ extern "C" {
 f32 GetDashScreenRight(void);
 f32 GetScreenBottom(void);
 void DrawContinueBackground(f32 x, f32 y, f32 scale);
-void fn_801B84C0(int player);
-int fn_801B8848(void);
-int fn_801B880C(void);
+void DrawArenaReplayOverlay(int player);
+int DrawArenaPreRace(void);
+int DrawArenaPostRace(void);
 int fn_801CB8FC(void);
 }
 int OptPaTest(void);
@@ -512,7 +512,7 @@ void SetRaceInfoPlayer(int player) {
     gRaceInfoData.racer = racer;
     gRaceInfoData.truck = racer->draw;
     gRaceInfoData.stats = &racer->params;
-    gRaceInfoData.flags = fn_801B84D8(player);
+    gRaceInfoData.flags = GetArenaOverlayFlags(player);
     if (HasArenaOverlay()) {
         IsCarRacing(gRaceInfoData.view);
     }
@@ -650,7 +650,7 @@ inline const char* ClosureOverlay::GetName(void) { return "ClosureOverlay"; }
 inline void ClosureOverlay::DrawContinue(void) {
     f32 x;
     f32 y;
-    if (GetGameMode()->vf64() && GetGameMode()->vf68() && !IsDone()) {
+    if (GetGameMode()->HasClosure() && GetGameMode()->CanContinue() && !IsDone()) {
         x = GetDashScreenRight() - 132.0f;
         y = 95.0f + GetScreenBottom();
         DrawContinueBackground(x - 35.0f, y, kOverlayFullScale.value);
@@ -694,7 +694,7 @@ void CreateOverlays(void) {
         gOverlaySet.intro = new ("IntroOverlay") IntroOverlay;
     }
     gOverlaySet.interlude = new ("InterludeOverlay") InterludeOverlay;
-    if (fn_801B8914()) {
+    if (HasArenaPreRace()) {
         gOverlaySet.preRace = new ("PreRaceOverlay") ArenaPreRaceOverlay;
     } else {
         gOverlaySet.preRace = 0;
@@ -713,7 +713,7 @@ void CreateOverlays(void) {
         gOverlaySet.players[i].active = arena ? gOverlaySet.arena : gOverlaySet.players[i].racing;
     }
     gOverlaySet.closure = new ("ClosureOverlay") ClosureOverlay;
-    if (fn_801B8900()) {
+    if (HasArenaPostRace()) {
         gOverlaySet.postRace = (WaitOverlay*)new ("PostRaceOverlay") ArenaPostRaceOverlay;
     } else {
         gOverlaySet.postRace = 0;
@@ -740,8 +740,8 @@ void ClosureOverlay::Draw(void) {
         if (!HasArenaOverlay()) {
             gOverlaySet.players[gRaceInfo->player].active->Draw();
         }
-    } else if (HasArenaOverlay() && GetGameMode()->vf64()) {
-        done = GetGameMode()->vf5C(gRaceInfo->player) == 0;
+    } else if (HasArenaOverlay() && GetGameMode()->HasClosure()) {
+        done = GetGameMode()->DrawClosure(gRaceInfo->player) == 0;
     } else {
         done = 1;
         ShowMessage(gRaceInfo->player);
@@ -750,12 +750,12 @@ void ClosureOverlay::Draw(void) {
 
 void ClosureOverlay::DrawPlayer(int player) {
     if (Finished() && HasArenaOverlay()) {
-        GetGameMode()->vf60(player);
+        GetGameMode()->DrawPlayerClosure(player);
     }
 }
 
 void ArenaIntroOverlay::Draw(void) {
-    if (!fn_801B885C(gRaceInfo->player) && gRaceInfo->numViews == gRaceInfo->numPlayers) {
+    if (!DrawArenaIntro(gRaceInfo->player) && gRaceInfo->numViews == gRaceInfo->numPlayers) {
         UpdateDashHelper();
     }
 }
@@ -776,7 +776,7 @@ void ArenaOverlay::Draw(void) {
     int player = gRaceInfo->player;
     SetScreenViewports(gRaceInfo->numPlayers);
     gOverlaySet.players[player].racing->Draw();
-    fn_801B84A4(player);
+    DrawArenaOverlay(player);
 }
 
 int ArenaOverlay::HandleKey(int player, u32 type, int key) {
@@ -803,7 +803,7 @@ void ResultsOverlay::Draw(void) {
         fn_801CB844();
         break;
     case kPageTimes:
-        if (!fn_801B8874()) {
+        if (!DrawArenaTimesPage()) {
             DrawTimes();
         }
         break;
@@ -1022,13 +1022,13 @@ void InitRaceOverlays(void) {
     CreateOverlays();
     SetScreenViewports(gRaceInfo->numPlayers);
     InitOverlays();
-    GetGameMode()->vfF8();
+    GetGameMode()->LoadOverlays();
     ResetRaceOverlays();
 }
 
 void ShutdownRaceOverlays(void) {
     int i;
-    GetGameMode()->vfFC();
+    GetGameMode()->UnloadOverlays();
     ShutdownOverlays();
     for (i = 0; i < gRaceInfo->numPlayers; i++) {
         delete gOverlaySet.players[i].racing;
@@ -1262,7 +1262,7 @@ inline int ResultsOverlay::HandleKey(int player, u32 type, int key) {
 
 inline void ReplayOverlay::Draw(void) {
     if (gRaceInfo->event->type & 0x200) {
-        fn_801B84C0(gRaceInfo->player);
+        DrawArenaReplayOverlay(gRaceInfo->player);
     }
 }
 
@@ -1284,7 +1284,7 @@ inline void ArenaPreRaceOverlay::ChooseCamera(void) { SetRacingCamera(0xB, -1); 
 inline int ArenaPreRaceOverlay::IsDone(void) { return unk4; }
 
 inline void ArenaPreRaceOverlay::Draw(void) {
-    if (!fn_801B8848()) {
+    if (!DrawArenaPreRace()) {
         unk5 = 1;
     }
 }
@@ -1305,7 +1305,7 @@ inline int ArenaPostRaceOverlay::IsDone(void) { return unk4; }
 inline void ArenaPostRaceOverlay::ChooseCamera(void) { SetRacingCamera(0xB, -1); }
 
 inline void ArenaPostRaceOverlay::Draw(void) {
-    if (!fn_801B880C()) {
+    if (!DrawArenaPostRace()) {
         unk4 = 1;
     }
 }

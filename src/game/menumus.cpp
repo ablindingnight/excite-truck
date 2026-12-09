@@ -21,7 +21,7 @@ void UpdateTrackMusic(int a);
 u8 IsEscapeMenuActive(void);
 int fn_80009C84(void);
 extern "C" {
-int fn_801B85CC(void);   // race over
+int IsArenaDone(void);   // race over
 int GetWorldFadeAlpha(void);
 int IsResourceSetLoaded(const char* name);  // resource ready
 void WaitForResourceSet(const char* name);
@@ -213,7 +213,7 @@ void UpdateMusicState(void) {
     }
     pre = loading;
     int over = 1;
-    if (!fn_801B85CC() && !fn_80009C84()) {
+    if (!IsArenaDone() && !fn_80009C84()) {
         over = 0;
     }
     if (!gMusicLoadingSeen) {

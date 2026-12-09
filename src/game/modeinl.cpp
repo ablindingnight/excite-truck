@@ -77,9 +77,9 @@ extern "C" int fn_modeinl_Consts(f32 x) {
 
 class GameMode {
 public:
-    int vf3C(int p);
-    void vf50(int p);
-    void* vfE8(void);
+    int DrawIntro(int p);
+    void DrawReplayOverlay(int p);
+    void* CreateDeityTaskMgr(void);
     GameMode(void);
     virtual ~GameMode(void);
 };
@@ -212,11 +212,11 @@ void CopyVec3(Vec3* d, const Vec3* s) {
 
 CamFrame34::CamFrame34(void) {}
 
-int GameMode::vf3C(int p) { return 0; }
+int GameMode::DrawIntro(int p) { return 0; }
 
-void GameMode::vf50(int p) {}
+void GameMode::DrawReplayOverlay(int p) {}
 
-void* GameMode::vfE8(void) { return 0; }
+void* GameMode::CreateDeityTaskMgr(void) { return 0; }
 
 }  // extern "C"
 

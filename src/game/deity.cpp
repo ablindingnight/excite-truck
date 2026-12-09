@@ -981,7 +981,7 @@ int CompareCarQualities(const s32* pa, const s32* pb) {
 int OptDirectToTrack(void);
 
 extern "C" {
-f32 fn_801B88BC(void);
+f32 GetArenaIntroTime(void);
 f32 GetAiQualifyValue(s32 car);  // AI qualifying time
 int CompareCarQualities(const s32* pa, const s32* pb);
 
@@ -1014,7 +1014,7 @@ void ResetDeity(void) {
         gGreenFlagMessageTime = now + 0.5f;
     } else {
         f32 now = gPhysicsTime;
-        gGreenFlagMessageTime = now + fn_801B88BC();
+        gGreenFlagMessageTime = now + GetArenaIntroTime();
     }
     gLeaderDone = 0;
     gLeaderLap = 0;

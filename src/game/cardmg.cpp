@@ -636,7 +636,7 @@ void InitCrashState(u8* car);
 extern f32 gPhysicsTime;
 
 void CrashCar(CarBody* p) {
-    static_cast<GameUI*>(GetGameMode())->vfA4((RaceCarRec*)p);  // reset the car, through the mode interface (retail emits no GameMode inline here)
+    static_cast<GameUI*>(GetGameMode())->OnCarCrash((RaceCarRec*)p);  // reset the car, through the mode interface (retail emits no GameMode inline here)
     TutorialEvent(0, ((u8*&)p->index), 0);
     InitCrashState(((u8*&)p->index));
     f32 zero = 0.0f;
@@ -686,7 +686,7 @@ struct GlassMsg {
 void ShedPanel(u8* car, u32 mask, ValVec3* center, ValVec3* lo, ValVec3* hi, s32 kind, u8* fx);
 f32 lbl_8055A460 = 4.0f;  // 4
 extern f32 __float_epsilon[];      // FLT_EPSILON
-int fn_80189BDC(u8* p);
+int CanCarBeDamaged(u8* p);
 u8* GetRaceCarRec(s32 car);
 void fn_8018A174(u8* p);
 void AppendPhysMsg(int kind, void* msg, int size);
@@ -796,7 +796,7 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
     ((CarBody*)p)->f26F0.x += imp->v[0] * inv;
     ((CarBody*)p)->f26F0.y += imp->v[1] * inv;
     ((CarBody*)p)->f26F0.z += imp->v[2] * inv;
-    if (!fn_80189BDC(p)) {
+    if (!CanCarBeDamaged(p)) {
         return;
     }
     if (NearZero(((CarBody*)p)->f2690)) {
