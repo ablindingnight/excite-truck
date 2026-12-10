@@ -429,9 +429,9 @@ void DrawGroundLayer(void* verts, int nverts, const u16* idx, int n, int first, 
     }
 }
 
-void fn_802DC130(void) { BeginGroundTextureState(); }
+void BeginXLObjectFans(void) { BeginGroundTextureState(); }
 
-void fn_802DC134(void) { ClearGroundVertexArray(); }
+void EndXLObjectFans(void) { ClearGroundVertexArray(); }
 
 void DrawXLObjectFans(void* verts, int nverts, const u16* idx, int n) {
     SetupGroundTextureRendering(0);
@@ -448,9 +448,9 @@ void DrawXLObjectFans(void* verts, int nverts, const u16* idx, int n) {
     }
 }
 
-void fn_802DC278(void) { BeginGroundTextureState(); }
+void BeginVertexStrips(void) { BeginGroundTextureState(); }
 
-void fn_802DC27C(void) { ClearGroundVertexArray(); }
+void EndVertexStrips(void) { ClearGroundVertexArray(); }
 
 void DrawVertexStrip(void* verts, int nverts, const u16* idx, int n) {
     SetupGroundTextureRendering(1);

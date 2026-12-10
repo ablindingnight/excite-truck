@@ -64,10 +64,10 @@ s32 GetSwlMapTexture(void);
 s32 GetRoadOpacityTexture(void);
 void SetGroundLayerTexture(s32 tex, int stage);
 void LoadTextureMatrix(int i, const f32 m[2][4]);
-void fn_802DC130(void);
-void fn_802DC134(void);
-void fn_802DC278(void);
-void fn_802DC27C(void);
+void BeginXLObjectFans(void);
+void EndXLObjectFans(void);
+void BeginVertexStrips(void);
+void EndVertexStrips(void);
 void DrawXLObjectFans(void* verts, int nverts, const u16* idx, int n);
 void DrawVertexStrip(void* verts, int nverts, const u16* idx, int n);
 }
@@ -963,7 +963,7 @@ void DrawPrio999Decals(void* verts, int nverts) {
             case 0:
             case 1:
                 BeginTexturedDrawWorld(te->tex);
-                fn_802DC130();
+                BeginXLObjectFans();
                 for (Item* it = te->head; it; it = it->next) {
 
                     if (!it->head) {
@@ -984,20 +984,20 @@ void DrawPrio999Decals(void* verts, int nverts) {
                     }
                     it->Clear();
                 }
-                fn_802DC134();
+                EndXLObjectFans();
                 EndTexturedDraw();
                 break;
             case 2: {
 
                 BeginTexturedDrawWorld(GetSwlMapTexture());
-                fn_802DC278();
+                BeginVertexStrips();
                 SetGroundLayerTexture(te->tex, 1);
                 SetGroundLayerTexture(GetRoadOpacityTexture(), 2);
                 LoadRoadTexMtx();
                 DrawEntryStrips(te->head, verts, nverts);
                 SetGroundLayerTexture(-1, 1);
                 SetGroundLayerTexture(-1, 2);
-                fn_802DC27C();
+                EndVertexStrips();
                 EndTexturedDraw();
                 break;
             }
@@ -1034,7 +1034,7 @@ void DrawTransparentObjects(void* verts, int nverts) {
             case 0:
             case 1:
                 BeginTexturedDrawWorld(te->tex);
-                fn_802DC130();
+                BeginXLObjectFans();
                 for (it = te->head; it; it = it->next) {
                     if (!it->head) {
                         continue;
@@ -1054,20 +1054,20 @@ void DrawTransparentObjects(void* verts, int nverts) {
                     }
                     it->Clear();
                 }
-                fn_802DC134();
+                EndXLObjectFans();
                 EndTexturedDraw();
                 break;
             case 2: {
 
                 BeginTexturedDrawWorld(GetSwlMapTexture());
-                fn_802DC278();
+                BeginVertexStrips();
                 SetGroundLayerTexture(te->tex, 1);
                 SetGroundLayerTexture(GetRoadOpacityTexture(), 2);
                 LoadRoadTexMtx();
                 DrawEntryStrips(te->head, verts, nverts);
                 SetGroundLayerTexture(-1, 1);
                 SetGroundLayerTexture(-1, 2);
-                fn_802DC27C();
+                EndVertexStrips();
                 EndTexturedDraw();
                 break;
             }
