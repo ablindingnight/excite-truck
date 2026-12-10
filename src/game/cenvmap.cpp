@@ -145,13 +145,14 @@ void DrawEnvMapPreview(s32 rt) {
 
 // Picks (and blends) the sky band for a view direction.
 }
-template <class O> static inline void TMulEq(O* o, f32 k) { o->x *= k; o->y *= k; o->z *= k; }  /* Helper name unproven */
 extern "C" {
 void SelectSkyTextureByElevation(ValVec3 dir) {
     f32 m = PSVECMag(&dir);
     m = m > 0.001f ? m : 0.001f;
     f32 s = 1.0f / m;
-    TMulEq(&dir, s);
+    dir.x *= s;
+    dir.y *= s;
+    dir.z *= s;
     f32 y = -dir.y;
     f32 elev = 180.0f * (f32)asin(0.0f > y ? 0.0f : y) / 3.1415927f;
     void* result = 0;
