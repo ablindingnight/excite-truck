@@ -4,6 +4,7 @@
 // sine for two seconds), the class's dropped models are thrown out with random velocity and spin, and the
 // events are posted; knocked-over trees are moved below the world and restored on reset. Names are guesses
 // apart from the strings.
+// Talks to: tree, trackobj, phystask, actseq, random.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/carbody.h"

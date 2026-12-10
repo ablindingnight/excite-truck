@@ -1,4 +1,5 @@
 // Build stamp and the ModuleTag list (0x8000D82C-0x8000D884).
+// GetBuildString is called from log; RegisterModuleTag is how each unit adds itself to the list.
 #include <string.h>
 #include "game/common.h"
 #include "game/moduletag.h"

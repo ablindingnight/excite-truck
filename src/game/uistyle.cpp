@@ -1,5 +1,8 @@
 // Unified research draft. Four bodies remain provisional; no Matching promotion.
 // Partial UIStyle research source. No unit registration or promotion claim.
+// What it holds: UI styles ("styles.val") - text and box styles for menus, their margins and text width
+// measuring, including multi-line text ("UIStyle: too many styles").
+// Talks to: gtext, fonttext, gart, image, gxcanvas, uidraw.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/menu.h"

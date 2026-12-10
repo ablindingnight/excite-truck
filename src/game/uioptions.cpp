@@ -3,6 +3,7 @@
 // stats) and the universal options page with its widgets: aspect ratio and audio mode lists, music and
 // sound effect sliders, the track music choice, the icon set and the erase-data button. Names are
 // guesses apart from the strings.
+// Talks to: options, opsound, ident, unk_8020F3B4 (track music), eventpath, locale, gtext.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/menu.h"

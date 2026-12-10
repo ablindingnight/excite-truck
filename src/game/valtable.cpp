@@ -1,6 +1,7 @@
 // Value tables (0x80131588-0x80132E7C): 'VALT' resources of named nodes holding key/value string pairs,
 // with parent inheritance, typed getters (int/float/bool/enum/scale/vector/point/matrix/real), '@'
 // child links and checksums. Byte-swapped and pointer-relocated in place on load. Names are guesses.
+// Nearly every tunable in the game is one of these .val files. Talks to: res, locale, base64.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/byteswap.h"

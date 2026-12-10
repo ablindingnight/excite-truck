@@ -2,6 +2,7 @@
 // fixed-width columns, "UITB"), cycling name/value lists, a list of 16-character names and the option
 // values the menus edit (a float slider shown with "%1.*f" and an integer value), all with clamped
 // stepping and 0..1 fractions for sliders. Names are guesses apart from the allocation tags.
+// Talks to: stats; used by uiapi and many menu screens.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/menu.h"

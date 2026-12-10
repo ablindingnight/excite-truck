@@ -1,5 +1,6 @@
 // Speed units menu (0x8024C070-0x8024C370, "units.lyt"): one option cycler between MPH and KPH, kept
 // in the "units" option. Names are guesses apart from the layout, option and labels.
+// ShowUnitsMenu uses a ValueMulti cycler. Talks to: options, opsound; called from uioptions.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/menu.h"

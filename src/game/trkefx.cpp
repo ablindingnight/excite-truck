@@ -1,5 +1,6 @@
 // Track effect tables (0x802AE2E0-0x802AE5E0): loads trkefx.val, sh_trkefx.val and race.res/efx.val
 // on first use and looks entries up across them. Names are guesses.
+// Talks to: valtable and res; read by every effect subsystem.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/arrayref.h"

@@ -1,6 +1,7 @@
 // UI contexts (0x8022E9E0-0x8022F248): the stack of UI drawing contexts (a 2D transform plus fade
 // values) pushed while menus draw, with pooled allocation for the contexts and stack nodes. Names
 // are guesses apart from the messages.
+// Pool "UIContext::pool". Talks to: uidraw, gtext, gart, uianime.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/halfblack.h"

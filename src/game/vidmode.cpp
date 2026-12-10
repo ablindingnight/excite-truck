@@ -1,5 +1,6 @@
 // Video modes (0x802CE344-0x802CE3A4): the table of supported display modes and its lookup. Names are
 // guesses apart from the message.
+// VidGetVideoModeInfo is the lookup. Called from: vidsetup.
 #include "game/common.h"
 #include "game/moduletag.h"
 

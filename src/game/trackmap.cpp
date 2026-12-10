@@ -1,6 +1,7 @@
 // Track map (0x80019BBC-0x8001BA68): renders the track lines into a render texture once per player
 // (trackmap.val settings), then draws it as a speed-zoomed, heading-up disc with the other trucks,
 // placed markers, the player's truck and the start/finish marker on top. Names are guesses.
+// Talks to: idealline, sfline, mrender, texture, gart, world; drawn by racing.
 #include <math.h>
 #include "game/common.h"
 #include "game/rotvec.h"

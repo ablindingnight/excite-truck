@@ -6,6 +6,7 @@
 // loop body stores was checked symbolically against the target. Exact and linked 2026-12-07 (3430/3430 instructions).
 // CLEANUP: local names are inferred from the maths, not recovered; unused m2c temporaries (sp/temp) and real row types
 // remain for the PC port.
+// Called from masslist.cpp during StepCarBodies. Talks to: masslist, carbody.
 
 #include "game/common.h"
 #include "game/moduletag.h"

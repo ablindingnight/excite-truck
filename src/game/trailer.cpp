@@ -3,6 +3,7 @@
 // alternative low hitch). The trailer's yaw is damped towards the car's; if the hitch stays stretched
 // for 5 seconds while the car is moving it is reglued behind the car. Names are guesses apart from
 // the strings.
+// Talks to: carbody (base), joint, rigid, phystask, obstacles.
 #include "game/common.h"
 #include "game/vecmul.h"
 #include "game/moduletag.h"

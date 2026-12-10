@@ -2,6 +2,7 @@
 // Each pushed state loads "a_<screen>.val": keyframed "present"/"unpresent" tracks per UI object
 // (offset, alpha, scale over time) and named "special" one-shot animations, and applies them to the UI
 // objects by anim_index as the screen transitions in or out. Names are guesses apart from the strings.
+// Talks to: uictx, widgetwin, window.
 #include "game/common.h"
 #include "game/vec2.h"
 #include "game/moduletag.h"

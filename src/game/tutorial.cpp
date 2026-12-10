@@ -2,6 +2,7 @@
 // stunt challenges with a list of required stunts, freestyle challenges with a score threshold), their HUD
 // pop-ups and results screen, and the save-slot progress through the tutorial events. Names are guesses
 // apart from the strings. FIRST DRAFT: the challenge classes' methods are not written yet.
+// Talks to: amaster (race rules), stunts, physics, ovlayout, dashhelper, eve, ident.
 #include "game/mathutil.h"
 #include "game/lerpv2.h"
 #include "game/units.h"
