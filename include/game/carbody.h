@@ -7,8 +7,8 @@
 #include "game/carstate.h"
 
 // The car body (0x2700 bytes; vtable emitted by carbody.cpp): the rigid body every car, net car and trailer is.
-// One declaration for carbody, netcar, springcar and trailer (port ODR work, 2026-11-16). Most of carbody.cpp still
-// reaches the body through byte offsets; the fields from 0x1EC are the census of carbody's own accesses
+// One declaration for carbody, netcar, springcar and trailer (port ODR work, 2026-11-16). carbody.cpp reaches
+// the body through these fields (a few raw offsets remain); the fields from 0x1EC are the census of carbody's own accesses
 // (fXXXX = offset, typed by the accessor; 2026-11-16 offset census) plus the names the other units use. Names unproven.
 
 struct DeityBlob;  // deity.h: the car's AI/race controller interface (CarBody::src; DeityCar implements it)

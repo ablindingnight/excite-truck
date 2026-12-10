@@ -251,9 +251,6 @@ u8 lbl_8055E4F6;
 u8 gZoneLimiterShown;  // the zone-mode limiter message was shown
 
 
-// TODO(unpool): pool labels still read by name. As literals these sites drop (x - 0.0f, x / 1.0f and
-// literal * literal fold away; creation order moves), so they need the original helper forms first.
-
 
 extern "C" {
 

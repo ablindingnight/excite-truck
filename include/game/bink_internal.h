@@ -176,7 +176,6 @@ typedef struct StreamTrack {
 } StreamTrack;
 #define STREAM_TRACKS(p) (*(StreamTrack **)((u8 *)(p) + 0x2F0))
 
-// A streamed music/voice player (0x388 bytes). Only the fields named here are understood.
 // Per-track audio description in the Bink header.
 typedef struct BinkAudioFlags8011 {
     u32 valid : 1;
@@ -187,6 +186,7 @@ typedef struct BinkAudioFlags8011 {
     u32 rate : 16;
 } BinkAudioFlags8011;
 
+// A streamed music/voice player (0x388 bytes). Only the fields named here are understood.
 typedef struct StreamPlayer {
     u32 width;                          // 0x00
     u32 height;                         // 0x04

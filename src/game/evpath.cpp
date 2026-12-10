@@ -1264,7 +1264,7 @@ void FreeEvPathAssets(void) { FreeEvPathUIObjects(); }
 // Extra vehicles an event offers on top of the unlockables.
 class ExtraVehicles {
 public:
-    virtual ~ExtraVehicles(void);  // 0x08 (the VehicleList (lbl_80344384): slot 0 fn_802522A8 is its destructor)
+    virtual ~ExtraVehicles(void);  // 0x08 (ChassisList's vtable, 0x80344384: slot 0 is ~ChassisList, 0x802522A8)
     virtual void v0C(void);
     virtual void v10(void);
     virtual int Count(void);            // 0x14

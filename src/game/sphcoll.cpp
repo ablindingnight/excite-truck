@@ -2082,7 +2082,7 @@ void SphereShape::DrawDebug(void) {
 
 void DebugPrint(const char* fmt, ...);
 
-// Collides flat sphere `p` against volume `o` by its type tag.
+// Collides this flat sphere against volume `o` by its type tag.
 void FlatSphereShape::Collide(u8* o) {
     switch (((CollShape*)o)->type) {
     case 'RAGD':
@@ -2867,7 +2867,7 @@ void TubeShape::GetBounds(RVec3* lo, RVec3* hi) const {
 
 void DebugPrint(const char* fmt, ...);
 
-// Collides `p` against volume `o` by its type tag.
+// Collides this tube against volume `o` by its type tag.
 void TubeShape::Collide(u8* o) {
     switch (((CollShape*)o)->type) {
     case 'RAGD':
@@ -3176,7 +3176,7 @@ RingVol::RingVol(u32 a, u32 swap) : CollShape(a, swap) {
 }
 
 
-// Collides ring `p` against volume `o` by its type tag.
+// Collides this ring against volume `o` by its type tag.
 void RingVol::Collide(u8* o) {
     switch (((CollShape*)o)->type) {
     case 'POLY':

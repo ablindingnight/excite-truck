@@ -360,8 +360,8 @@ int QueryGroundAtWorldPos(f32* out, s32* mat, u16* unused, ValVec3* normal, f32 
     return SampleHeightPatch((int)ix, (int)iz, out, mat, unused, normal, fx - ix, fz - iz);
 }
 
-/* The target keeps the 32x32 height swaps as plain loops (no unrolled copies): opt_unroll_loops off
-   makes the structure exact; only the row pointer / address registers differ in the two inner loops. */
+/* The 32x32 height swaps stay plain loops (no unrolled copies): counted with sizeof, MWCC does not
+   unroll them. */
 void FixupGround(GroundHeader* g) {
     u32* w = (u32*)g;
     for (int k = 0; k < sizeof(GroundHeader) / sizeof(u32); k++) {

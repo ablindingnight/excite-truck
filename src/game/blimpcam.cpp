@@ -138,10 +138,7 @@ static inline void ReadFlyPad(FreePad& pad, f32 dt, f32 turn, f32 speed, CamVec&
 }
 
 // The constants this unit reads are its own literals (its .sdata2 is created in retail order by the forms below).
-// Helpers unproven (names and existence): each is the form that reproduces retail where a plain literal does not.
-// CamUnit: v mapped from lo..hi to 0..1; retail creates 1.0 before lo and 1/(hi-lo).
-// CamMulF: a product whose constant arrives as an inline parameter. A literal written in the multiply is always
-// emitted as the first operand; retail has the variable first at these sites.
+// Helpers: the shared Lerp / InvLerp (mathutil.h) give retail's constant creation order where a plain literal does not.
 void UpdateFlyCam(void) {
     FreePad pad;
     Mat3 yawM;

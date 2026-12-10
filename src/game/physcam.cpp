@@ -250,7 +250,7 @@ void MeetAdjacentAngleWindows(AngleRef* a, AngleRef* b, f32 wrap) {
 
 void qsort(void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));
 
-// Collects the usable regions for `car`, then (when id bit 8 is set) makes each camera group's
+// Collects the usable regions for `line` (PrepareCameraRegions), then (when id bit 8 is set) makes each camera group's
 // heading windows tile the full circle: sorted by start, neighbours meet halfway.
 void TileCamRegionLongitudes(LineFollower* line, u32 id) {
     AngleRef refs[64];

@@ -1,7 +1,8 @@
 #ifndef GAME_UIWIDGET_H
 #define GAME_UIWIDGET_H
 
-// Self-contained (built-in types only): widgets.cpp has its own u32 typedef, so u32 would mangle differently per unit.
+// Self-contained (built-in types only): retail's mangled names use unsigned int (Ui), and types.h's u32 is
+// unsigned long (Ul).
 
 // The menu widget framework shared by uiapi.cpp and widgets.cpp.
 // Class and slot names are unproven; the slot names follow widgets.cpp's WidgetDispatch view. Every widget

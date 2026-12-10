@@ -26,7 +26,7 @@ extern "C" const s32 kStatLevelThresholds[3] = {0, 4, 7};  // stat level thresho
 
 class VU {
 public:
-    virtual ~VU(void);  // 0x08 (the VehicleList (lbl_80344384): slot 0 fn_802522A8 is its destructor)
+    virtual ~VU(void);  // 0x08 (ChassisList's vtable, 0x80344384: slot 0 is ~ChassisList, 0x802522A8)
     virtual void v0C(void);
     virtual void v10(void);
     virtual int v14(void);

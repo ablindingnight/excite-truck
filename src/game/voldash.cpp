@@ -165,11 +165,12 @@ extern void DrawTextElemDefault(void *);
 extern void FlushDashDrawing(void);
 extern void ResetTevAlpha(void);
 
-// A text box from the layout (0x20 bytes); color at 0x18.
+// A layout position (x, y, z).
 typedef struct LayoutVec {
     float v[3];
 } LayoutVec;
 
+// A text box from the layout (0x20 bytes); color at 0x18.
 typedef struct LayoutText {
     long unk00;
     LayoutVec pos;

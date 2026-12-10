@@ -668,11 +668,6 @@ static inline int HitCorner(const AVec* at) {
     return corner;
 }
 
-// A collision impulse `imp` at body point `at` (negated when `flip`) from car `other` (-1: the world) of
-// surface kind `kind`: accumulates the impulse, decides whether the hit is hard enough to crash the car, dents
-// the nearest body point and spreads the dent, breaks off parts and lights pushed past their limits, and
-// raises the car's impairment.
-
 // Breaks part t off at the centre of its bone box (helper name unproven).
 static inline void BreakAtBox(CarBody* p, DamagePart* t) {
     LayoutBounds* b = &p->layout->bounds[t->bit];
@@ -721,6 +716,10 @@ static inline void PushGoal(u8* p, DentPoint* q, DentVec& nd, DentVec& c0, f32 m
     }
 }
 
+// A collision impulse `imp` at body point `at` (negated when `flip`) from car `other` (-1: the world) of
+// surface kind `kind`: accumulates the impulse, decides whether the hit is hard enough to crash the car, dents
+// the nearest body point and spreads the dent, breaks off parts and lights pushed past their limits, and
+// raises the car's impairment.
 void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 other, int kind, u8*, int) {
     AVec di;
     AVec da;

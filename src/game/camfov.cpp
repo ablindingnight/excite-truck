@@ -132,9 +132,8 @@ extern f32 gBoostFov;  // boost fov
 extern f32 gNormalFov;  // normal fov
 
 static inline int Boosting(CarBody* car) { return car->boostTime > 0.001f; }
-// MulF: a product whose constant arrives as an inline parameter (a literal written in a multiply is always the
-// first operand; retail has the variable first at these sites).
-// AddScaled / Scaled: o = a + d * s and o = a * s; retail loads the scale once for the three components.
+// Mul: a product whose constant arrives as an inline parameter (a literal written in a multiply is always the
+// first operand; retail has the variable first at these sites). AddScaledF: o = a + d * s; retail loads the scale once.
 static inline int Above(f32 v, f32 k) { return v > k; }
 
 // The view angle for the camera: blended from the last one (0x194) toward the speed-based angle, or
