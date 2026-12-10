@@ -62,12 +62,12 @@ void SetTextureName(s32 tex, const char* name);
 void SetTexturePriorities(s32 tex, int a, int b);
 s32 CreateRenderTargetTexture(int w, int h, int a, int b);
 void fn_802CB288(s32 rt);
-void SetGxAmbientMap(void* tex);
+void SetGxAmbientMap(struct GXTex* tex);
 void fn_802D3050(int a);
 void SetDestinationAlpha(int a);
-void SetBoundEnvMapTex(void* tex);
+void SetBoundEnvMapTex(struct GXTex* tex);
 void SetGxBlendMode(u16 a);
-void LoadEnvironmentMapTexture(void* tex);
+void LoadEnvironmentMapTexture(struct GXTex* tex);
 void BlendTextures(void* dst, void* a, void* b, f32 t);
 }
 
@@ -153,7 +153,7 @@ void SelectSkyTextureByElevation(ValVec3 dir) {
     dir.z *= s;
     f32 y = -dir.y;
     f32 elev = 180.0f * (f32)asin(0.0f > y ? 0.0f : y) / 3.1415927f;
-    void* result = 0;
+    GXTex* result = 0;
     EnvTex* e = gEnvTextures.data + 1;
     for (int i = 1; i < gEnvTextures.n; e++, i++) {
         if (e->idx > elev) {

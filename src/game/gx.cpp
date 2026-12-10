@@ -81,7 +81,7 @@ void RenderLoadingScreen(void);
 void InitializeBlurTexture(void);
 void ClearBlurTexture(void);
 void DrawHomeMenu(void);
-void LoadEnvironmentMapTexture(void* tex);
+void LoadEnvironmentMapTexture(struct GXTex* tex);
 void BindLightmapTexture(void* tex);
 void drReloadEnvMap(void);
 void SetupTevSwapModes(void);
@@ -244,7 +244,7 @@ struct PointLight {
 extern s32 gScreenWidth;  // screen width
 extern s32 gScreenHeight;  // screen height
 extern u8 gBoneWordsChanged;
-extern void* gBoundEnvMap;
+extern GXTex* gBoundEnvMap;
 extern void* gBoundLightmapTex;
 #include "game/gxtex.h"
 extern GXTex* gRenderTargetTex;  // drtex.cpp's render target (null when drawing to the frame buffer)
@@ -312,9 +312,9 @@ s32 gGxRetraceCount;   // retraces
 s32 gBlackFrameCount;   // black frames
 s32 gGxRetracesSinceFlip;   // retraces since flip
 u8 gScanlineEffect;    // scanline effect
-void* gGxAmbientMap;
-void* lbl_8055FD58;
-void* gBoundEnvMapTex;
+GXTex* gGxAmbientMap;
+GXTex* lbl_8055FD58;
+GXTex* gBoundEnvMapTex;
 u8 gGxDestinationAlpha;    // dst alpha
 GXRenderModeObj* gRenderMode;
 void* gGxFifoBuffer;  // fifo buffer
@@ -1051,7 +1051,7 @@ void SetGxCamera(const PlainValMatrix* cam) {
     gGxCameraSide.z *= inv;
 }
 
-void SetGxAmbientMap(void* p) { gGxAmbientMap = p; }
+void SetGxAmbientMap(GXTex* p) { gGxAmbientMap = p; }
 
 s32 AddLightSet(const PlainValMatrix* view) {
     s32 n = gGxLightSetCount;
@@ -1918,11 +1918,11 @@ void SetHalfIndTexMtx(void) {
     GXSetIndTexMtx((GXIndTexMtxID)1, m, (s8)1);
 }
 
-void SetBoundEnvMapTex(void* p) { gBoundEnvMapTex = p; }
+void SetBoundEnvMapTex(GXTex* p) { gBoundEnvMapTex = p; }
 
-void* GetAmbientMapTexObj(void) { return &((GXTex*)gGxAmbientMap)->obj; }
+void* GetAmbientMapTexObj(void) { return &gGxAmbientMap->obj; }
 
-void* GetEnvMapTexObj(void) { return &((GXTex*)gBoundEnvMap)->obj; }
+void* GetEnvMapTexObj(void) { return &gBoundEnvMap->obj; }
 
 void* fn_802D30FC(void) { return GetEnvMapTexObj(); }
 
@@ -1930,7 +1930,7 @@ void* fn_802D3100(void) { return GetEnvMapTexObj(); }
 
 void* fn_802D3104(void) {
     SetHalfIndTexMtx();
-    return &((GXTex*)gBoundEnvMapTex)->obj;
+    return &gBoundEnvMapTex->obj;
 }
 
 void* fn_802D312C(void) { return fn_802D3104(); }
@@ -1939,7 +1939,7 @@ void* fn_802D3130(void) { return fn_802D3104(); }
 
 void* fn_802D3134(void) { return fn_802D3104(); }
 
-void* fn_802D3138(void) { return &((GXTex*)lbl_8055FD58)->obj; }
+void* fn_802D3138(void) { return &lbl_8055FD58->obj; }
 
 void ApplyGxBlendMode(void) {
     ApplyBlend();
