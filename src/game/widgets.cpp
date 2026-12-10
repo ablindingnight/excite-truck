@@ -29,7 +29,6 @@ static inline void SetMat3Row(Mat3* m,int row,float x,float y,float z){(&m->x)[r
 static inline void SetUIVec3(UIVec3* v,float x,float y,float z){v->v[0]=x;v->v[1]=y;v->v[2]=z;}
 
 struct RotatingChoiceDescriptorNew;
-extern "C" {extern const float lbl_805634A4,lbl_805634A8;}
 static inline float MapSpanRatioNew(float value,float origin,float extent){return(value-origin)/extent;}
 static inline float MapScopeNew(float screen,float value,float span){float fraction=MapSpanRatioNew(value,0.0f,span);fraction=MinF(1.0f,fraction);fraction=MaxF(fraction,0.0f);return Lerp(0.0f,screen,fraction);}
 // Anonymous widget-class fragment; no recovered TU or data ownership claim.
@@ -69,7 +68,6 @@ extern "C" {
 void DrawTabBoxBackground(float,float,float,float);
 void fn_802235B4(UIWidget*);void UpdateNavigationSelection(UIWidget*);
 
-extern const float lbl_805634A0,lbl_805634A4,lbl_805634A8,lbl_805634AC,lbl_805634B0,lbl_805634B4;
 float GetUIFrameTime();
 int GetUIWidgetGroup();extern "C++" void operator delete[](void* p);
 void InitializeWidgetFragment(UIWidget*,int,int,int,int,int);
@@ -112,7 +110,6 @@ void InitializeArtWidget(UIWidget*,int,const char*,int,int,int,bool);
 void SetWidgetWindowResult(int result);
 
 
-extern const char lbl_8055B8A4[3];
 
 
 }
@@ -148,14 +145,12 @@ static inline void InlineOffsetSet(UIDragArea* f,int x,int y){f->offsetX=x;f->en
 
 
 extern "C" {
-extern const float lbl_805634E4,lbl_805634E8;
 Background* CreateBackgroundWithTexture(const char*,unsigned char,unsigned char,int,float);
 void ShowWindowGroup(void*,int,float);void HideWindowGroup(void*,int,float);
 }
 
 
 extern "C" {
-extern const float lbl_805634EC;
 }
 
 
@@ -167,7 +162,6 @@ extern int gLayoutWidth,gLayoutHeight;
 
 struct ObservedScrollState {int size,visible,offset;};
 extern "C" {
-extern const float lbl_805634C4;
 }
 
 
@@ -226,7 +220,6 @@ unsigned int strlen(const char*);int MakeWidgetToken(int,int);void UpdateChoiceW
 
 
 extern "C" {
-extern const char lbl_8055B87C[4];
 void UpdateChoiceWidgetText(Multi* self);
 }
 
@@ -266,8 +259,6 @@ static inline void SetListViewport(ObservedListViewport* view,int position){
 }
 static inline void SetListViewportValue(int position,ObservedListViewport* view){SetListViewport(view,position);}
 extern "C" {
-extern const char lbl_8055B880[2];
-extern const float lbl_80563504,lbl_80563510;
 int CalculateStyleTextHeight(int,const char*);void UpdateListSelection(ListBox*);
 typedef struct RowInputListNew {int unknown0,unknown4,count,version;} RowInputListNew;
 typedef struct RowInputViewNew {int total,page,start;} RowInputViewNew;
@@ -300,7 +291,6 @@ void InitializeArtWidget(UIWidget*,int,const char*,int,int,int,bool);
 
 typedef UIXform ChoicePoseNew;
 struct RotatingChoiceDescriptorNew {u32 first;int flags,x,y,width,height,kind;float scale;char name[0x64];u32 option84,gap88,gap8c,option90,option94,gap98,gap9c,gapa0;float rx,ry,rz;};
-extern "C" {extern const float lbl_805634F0,lbl_805634F4,lbl_805634F8;}
 static inline float ChoiceDotContractNew(float x,float y,float z,float a,float b,float c){return z*c+(x*a+y*b);}
 static inline void ChoiceTransformVectorNew(const RotationMatrix* matrix,const Vec* input,RotationVec* out){const float (*m)[3]=(const float (*)[3])matrix;if(out==input){float first,second,third;first=ChoiceDotContractNew(input->x,input->y,input->z,m[0][0],m[1][0],m[2][0]);second=ChoiceDotContractNew(input->x,input->y,input->z,m[0][1],m[1][1],m[2][1]);third=ChoiceDotContractNew(input->x,input->y,input->z,m[0][2],m[1][2],m[2][2]);out->x=first;out->y=second;out->z=third;}else{out->x=ChoiceDotContractNew(input->x,input->y,input->z,m[0][0],m[1][0],m[2][0]);out->y=ChoiceDotContractNew(input->x,input->y,input->z,m[0][1],m[1][1],m[2][1]);out->z=ChoiceDotContractNew(input->x,input->y,input->z,m[0][2],m[1][2],m[2][2]);}}
 
@@ -312,7 +302,7 @@ extern "C" {
 
 }
 extern "C" {
-extern float __float_epsilon[];extern const float lbl_80563508,lbl_8056350C,lbl_805634C8;
+extern float __float_epsilon[];
 }
 static inline float ObservedArrowOffset(const float* stamp){float now=GetElapsedSeconds();float fraction=Ramp(0.3f+*stamp-now,0.0f,0.3f);return Lerp(0.0f,10.0f,fraction);}
 static inline u32 ObservedArrowColor(const float* stamp){float now=GetElapsedSeconds();float fraction=Ramp(now-*stamp,0.0f,0.15f);int alpha=(int)Lerp(255.0f,0.0f,fraction);return((u32)alpha<<24)|0x00ffffffu;}
@@ -327,12 +317,10 @@ typedef UIContext CircularPoseTypedNew;
 
 
 extern "C" {
-extern const float lbl_805634D8,lbl_80563528;extern const char lbl_8055B8A8[3];
 
 }
 
 extern "C" {u32 GetSelectionColor(BottomBar*,int);extern int gLayoutWidth,gLayoutHeight;}
-extern "C" {extern const float lbl_805634EC,lbl_805634F4,lbl_80563534;}
 extern "C" {
 // Selection half widths use ordinary load-before-product locals.
 }
@@ -340,7 +328,7 @@ extern "C" {
 void fn_8022375C(UIWidget*);
 
 struct LargeImage355 {char base[0x244];float x,y,width,height;int frame;const char* name;bool flag;char pad25d[3];void* image;int resource;};
-extern int gScreenWidth,gScreenHeight;extern const float lbl_80563538;
+extern int gScreenWidth,gScreenHeight;
 int IsWidescreen();
 struct RollingRow;
 #include "game/uilists.h"
@@ -351,7 +339,6 @@ typedef char CycleListSize28_391[sizeof(CycleList)==28?1:-1];
 
 
 extern "C" {
-extern const float lbl_805634A4,lbl_805634A8,lbl_805634C4,lbl_805634EC,lbl_80563504,lbl_80563508,lbl_80563514,lbl_80563534,lbl_8056354C,lbl_80563550,lbl_80563554,lbl_80563558,lbl_8056355C;
 static inline unsigned int PaletteGrayColorObservedNew(int r,int g,int b,int a){return((unsigned int)(unsigned char)a<<24)|((unsigned int)(unsigned char)r<<16)|((unsigned int)(unsigned char)g<<8)|(unsigned char)b;}
 
 }
@@ -364,7 +351,6 @@ static inline void PaletteFillCenters391(float* out,float origin,float height){o
 
 typedef struct TimedImageFields {char base[0x244];float x,y,width,height;int textureHandle;float blendDuration,lastUpdateTime;UIContext* pose;unsigned char blendIncreasing;char unknown265[3];float blend,rotationAngle;unsigned char rotateBackward;} TimedImageFields;
 static inline void TransformTimedImageVector(const UIContext* pose,const RotationVec* transformInput,RotationVec* out){ChoiceTransformVectorNew(&pose->xf.basis,transformInput,out);}
-extern const float lbl_805634FC,lbl_80563560;
 struct TimedImageInputVector:RotationVec{inline TimedImageInputVector(int screenWidth,int screenHeight){z=(0.0f);x=(float)-screenWidth/2.0f;y=(float)-screenHeight/2.0f;} inline void SetZYX(float zValue,float yValue,float xValue){z=zValue;x=xValue;y=yValue;}};typedef char TimedImageInputVectorSize12[sizeof(TimedImageInputVector)==12?1:-1];
 
 void DrawTabFrame(gArtSet*,float,float,float,float);
@@ -414,7 +400,7 @@ extern "C" {
 
 struct ProviderDrawMetrics {char unknown[0x70];float margin;};
 extern "C" {
-extern ProviderDrawMetrics* gCurrentUnits;extern float __float_epsilon[];extern const float lbl_80563508,lbl_8056350C,lbl_805634C8;
+extern ProviderDrawMetrics* gCurrentUnits;extern float __float_epsilon[];
 int GetStyleMargin(int,int,int);float GetStyledTextWidth(int,const char*);int GetUIStyleFlags(int);
 }
 extern "C" {
@@ -523,7 +509,6 @@ void ScrollRollingRows(ButtonList* self,int delta);
 
 
 extern "C" {
-extern const float lbl_805634F8;extern const char lbl_8055B88C[4];
 void GamePanic(const char*,...);
 void InitTextBoxRotation(TextBox*,float,float,float);
 void SetAssetRotation(ControlButton*,float,float,float);
@@ -544,7 +529,7 @@ int CalculateStyleTextWidth(int,const char*);
 }
 
 extern "C" {
-void MoveMenuHorizontalBack(void*);void MoveMenuHorizontal(void*);void MoveMenuVertical(void*);void MoveMenuVerticalBack(void*);extern const float lbl_80563500;
+void MoveMenuHorizontalBack(void*);void MoveMenuHorizontal(void*);void MoveMenuVertical(void*);void MoveMenuVerticalBack(void*);
 }
 
 extern "C" {
@@ -558,7 +543,6 @@ void fn_80228E80(ObservedClipPrefix* context,void* image,int x,int y,int height,
 }
 
 extern "C" {
-extern const float lbl_805634E0;
 void fn_80228DC4(ObservedClipPrefix* context,void* image,int x,int y,int width,int);
 }
 
@@ -568,7 +552,7 @@ extern "C" {
 
 
 extern "C" {
-void DrawCanvasText(int,int,const char*,int);extern const char lbl_8055B878[4],lbl_8055B884[7];extern const float lbl_805634FC;
+void DrawCanvasText(int,int,const char*,int);
 void InitColumnWidget(Column*,int,int,UITable*,int,const char*,int,int,int,int,int,int,int);
 static inline int InlineWidgetAbsolute(int value){return value<0?-value:value;}
 }
@@ -587,7 +571,6 @@ extern "C" {
 
 static inline float InlineWidgetInterpolate(float first,float last,float position,float duration){return first+(position/duration)*(last-first);}
 extern "C" {
-extern const float lbl_80563548,lbl_8056353C,lbl_80563540;
 void UpdateRollingRows(ButtonList* self);
 }
 
@@ -608,7 +591,6 @@ int RandomIntInRange(int,int,int);const char* GetLocalizedString(const char*);
 }
 
 extern "C" {
-extern const float lbl_8056351C;
 
 }
 
@@ -616,7 +598,7 @@ extern const float lbl_8056351C;
 extern "C" {
 }
 
-extern "C" { extern const float lbl_80563544;
+extern "C" {
 }
 
 // The default "def_ui_model" view a ModelWidget builds when its style names no model (class name unproven): spins a
@@ -675,26 +657,22 @@ public:
     float angle, speed;         // 0x38
 };
 extern "C" {
-extern const float lbl_805634D8;
 }
 
 // Observed timed-image prefix: byte 0x264 is the fade direction, and 0x270 reverses angular motion.
 extern "C" {
-extern const float lbl_805634C8;
 int LoadTextureByName(const char*,int);
 
 }
 
 extern "C" {
-extern unsigned char gControlButtonHackWarned;extern const char lbl_8055B8A4[3];
+extern unsigned char gControlButtonHackWarned;
 }
 
 extern "C" {
-extern const float lbl_80563514;
 }
 
 extern "C" {
-extern const float lbl_805634EC;
 void DrawTabFrame(gArtSet* image,float x,float y,float width,float height);
 }
 
@@ -717,7 +695,7 @@ extern "C" {
 void InitTextBoxRotation(TextBox* self,float x,float y,float z);
 }
 
-extern "C" {extern const float lbl_805634E8;
+extern "C" {
 
 }
 
@@ -774,7 +752,6 @@ struct ImageFillPaintNew {ImageFillPaintTableNew* vtable;int left,top,right,bott
 typedef struct ImageFillGlobalNew {char gap0[0x70];float padding;} ImageFillGlobalNew;
 
 extern "C" {
-extern const float lbl_805634A8,lbl_805634C0,lbl_805634C4,lbl_805634C8,lbl_805634D8,lbl_805634DC,lbl_805634E0;extern const double lbl_805634D0;
 float GetElapsedSeconds(void);
 // Shared UIDraw declarations use one consistent source contract.
 // Remaining opaque graphics imports are bounded views, not recovered original headers.
@@ -2133,7 +2110,7 @@ void CircleList::Slot28(void) {
         DeleteUIContext(dst);
     }
 }
-void fn_8022375C(UIWidget*);extern const float lbl_8056352C,lbl_80563530;
+void fn_8022375C(UIWidget*);
 BottomBar::BottomBar(int x,int y,const StringList* list,int* selectedInput) : UIWidget(x,y,0,0,0), selected(selectedInput) {
   count = list->used;
   font = gTextGetFont("uifnt.gtx");
