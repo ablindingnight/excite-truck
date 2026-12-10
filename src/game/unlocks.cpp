@@ -12,7 +12,7 @@ int strcasecmp(const char* a, const char* b);
 void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 ValueTable* LoadValueTable(const char* name);
 void FreeValueTable(ValueTable* table);
-void GetLocalizedString(const char* event_path);
+const char* GetLocalizedString(const char* event_path);
 void SortArray(void* base, int num, int size, int (*cmp)(const void*, const void*));
 s32 GetCurrentSlotPoints(void);
 int fn_8027DE68(int);
@@ -246,22 +246,20 @@ BOOL GetUnlockReq(const char* name, s32* races_run, s32* aaas) {
     return FALSE;
 }
 
-void ShowUnlockReason(const char* name) {
+const char* ShowUnlockReason(const char* name) {
     UnlockReq* req = FindUnlockReq(name);
 
     if (req != NULL) {
         bool races = AchievementsGetModelStat(0, name) >= req->races_run;
         bool grades = AchievementsGetModelStat(1, name) >= req->aaas;
         if (grades) {
-            GetLocalizedString("EventPath:CAR_UNLOCK_REASON_S_GRADES");
-            return;
+            return GetLocalizedString("EventPath:CAR_UNLOCK_REASON_S_GRADES");
         }
         if (races) {
-            GetLocalizedString("EventPath:CAR_UNLOCK_REASON_RACES_RUN");
-            return;
+            return GetLocalizedString("EventPath:CAR_UNLOCK_REASON_RACES_RUN");
         }
     }
-    GetLocalizedString("EventPath:CONGRATULATIONS");
+    return GetLocalizedString("EventPath:CONGRATULATIONS");
 }
 
 extern "C" BOOL fn_80019430(void) {
@@ -302,11 +300,11 @@ const char* GetAllExtremesChassis(void) {
     return NULL;
 }
 
-void ShowExtremeUnlockReason(void) {
+const char* ShowExtremeUnlockReason(void) {
     if (AllExtremeCarsUnlocked()) {
-        GetLocalizedString("EventPath:CAR_UNLOCK_REASON_ALL_EXTREME_CARS_UNLOCKED");
+        return GetLocalizedString("EventPath:CAR_UNLOCK_REASON_ALL_EXTREME_CARS_UNLOCKED");
     } else {
-        GetLocalizedString("EventPath:CAR_UNLOCK_REASON_CAREER_COMPLETED");
+        return GetLocalizedString("EventPath:CAR_UNLOCK_REASON_CAREER_COMPLETED");
     }
 }
 
@@ -328,8 +326,8 @@ const char* GetCareerCompletedChassis(void) {
     return NULL;
 }
 
-void ShowCareerCompletedReason(void) {
-    GetLocalizedString("EventPath:CAR_UNLOCK_REASON_CAREER_COMPLETED");
+const char* ShowCareerCompletedReason(void) {
+    return GetLocalizedString("EventPath:CAR_UNLOCK_REASON_CAREER_COMPLETED");
 }
 
 void UnlockAll(void) {
