@@ -51,7 +51,6 @@ void SafeSprintf(char* buf, int size, const char* fmt, ...);
 void FormatIntegerBuffer(char* buf, int size, int value);         // number with separators
 void FormatTime(char* buf, int size, int digits, f32 v);  // fixed-point number
 int FindGradeForScore(int score);                                // grade for a score
-void fn_802ADDD8(void* p, int a);
 s32 LoadOverlayLayout(const char* name);
 s32 GetDifficultyLevel(void);
 s32 GetDifficultyTuningString(const char* key);

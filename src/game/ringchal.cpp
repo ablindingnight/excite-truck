@@ -70,7 +70,6 @@ s32 SetXLItemOn(void* obj, int on);
 void StopGameSound(GameSound* s);
 s32 GetPhysPlayerCount(void);
 s32 LoadOverlayLayout(const char* name);
-void fn_802ADDD8(void* p, int a);
 }
 
 struct Box {
