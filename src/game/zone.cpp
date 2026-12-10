@@ -1136,7 +1136,7 @@ static inline void CopyLevel(ZoneLevel* l, ZoneLevel* prev, ValueNode* child) {
     l->gates = new ("zone[]") Gate[l->n];
     {
         ValPoint pt = child->FindChild("Zone")->GetPoint("tan");
-        f32 w = V2Length((V2*)&pt) * 2.0f * GetDifficultyFloat("zone_gate_scale");
+        f32 w = V2Length(&pt) * 2.0f * GetDifficultyFloat("zone_gate_scale");
         for (j = 0; j < l->n; j++) {
             l->gates[j] = prev->gates[j];
             l->gates[j].Scale(w);

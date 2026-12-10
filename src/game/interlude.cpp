@@ -25,24 +25,28 @@
 
 
 // A ground-plane (x, z) vector.
-struct V2 {
-    V2(void) {}
-    V2(f32 x_, f32 y_) : x(x_), y(y_) {}
-    V2(const V2& o) : x(o.x), y(o.y) {}
-    f32 x;
-    f32 y;
+struct IV2 : V2 {
+    IV2(void) {}
+    IV2(f32 x_, f32 y_) {
+        x = x_;
+        y = y_;
+    }
+    IV2(const IV2& o) {
+        x = o.x;
+        y = o.y;
+    }
 };
 
-static inline V2 XZ(const ValVec3& v) { return V2(v.x, v.z); }
+static inline IV2 XZ(const ValVec3& v) { return IV2(v.x, v.z); }
 
-static inline V2 operator-(const V2& a, const V2& b) {
-    V2 r;
+static inline IV2 operator-(const IV2& a, const IV2& b) {
+    IV2 r;
     r.x = a.x - b.x;
     r.y = a.y - b.y;
     return r;
 }
 
-static inline V2& operator-=(V2& a, const V2& b) {
+static inline IV2& operator-=(IV2& a, const IV2& b) {
     a.x -= b.x;
     a.y -= b.y;
     return a;
@@ -110,9 +114,9 @@ struct TeleportEvent {
     char except[0x100]; // offset 0x110
     s32 where;          // offset 0x210
     f32 speed;          // offset 0x214
-    V2 pt;           // offset 0x218: world point (x, z)
+    IV2 pt;           // offset 0x218: world point (x, z)
     f32 yaw;            // offset 0x220
-    V2 offset;       // offset 0x224: second car, from pt
+    IV2 offset;       // offset 0x224: second car, from pt
 };
 
 struct DebugEvent {
@@ -665,7 +669,7 @@ struct XP : ValPoint {
 };
 
 // Helper name unproven: copies a point read from the table (the result stays a plain temporary).
-static inline void CopyP(V2* d, const ValPoint& s) {
+static inline void CopyP(IV2* d, const ValPoint& s) {
     d->x = s.x;
     d->y = s.y;
 }
@@ -1176,15 +1180,15 @@ void debug_event(void) {
                     PlaceInterludeCar(pl, tp->pt.x + (f32)k * tp->pt.y, tp->yaw);
                     break;
                 case 0: {
-                    V2 pt;
+                    IV2 pt;
                     pt.x = tp->pt.x + tp->offset.x * (f32)k;
                     pt.y = tp->pt.y + tp->offset.y * (f32)k;
                     PlaceCarWithYaw(pl, &pt, tp->yaw);
                     break;
                 }
                 case 2: {
-                    // Retail copies the point as two words: a constructor-less copy (V2's copy constructor moves floats).
-                    ValPoint off = *(const ValPoint*)&tp->pt;
+                    // Retail copies the point as two words: a constructor-less copy (IV2's copy constructor moves floats).
+                    ValPoint off = tp->pt;
                     if (GetPhysicsRaceOpts()->type & 0x100) {
                         Respawn pose = car->pose;
                         InitCarStart(&pose, i, car->player);
@@ -1209,7 +1213,7 @@ void debug_event(void) {
                         // Retail reads the two entries again for atan2: a const view is not merged with the reads above.
                         const ValMatrix& cf = f;
                         f32 yaw = InterludeYaw(cf.basis.z.x, cf.basis.z.z);
-                        V2 pt = XZ(f.origin);
+                        IV2 pt = XZ(f.origin);
                         PlaceCarWithYaw(pl, &pt, yaw);
                     }
                     break;
@@ -1279,13 +1283,13 @@ void UpdateInterludeAiOrders(void) {
             fn_8018ADEC(car);
             SetCarSteerInput(car, 0.0f);
             LineFollower* line = GetDeityCar(i)->Follower();
-            V2 pos;
+            IV2 pos;
             pos.x = car->pos.x;
             pos.y = car->pos.z;
             line->Update(&pos);
             if (o->kind != 5 && o->kind != 0) {
                 int ahead = 1;
-                V2 tgt(0.0f, 0.0f);
+                IV2 tgt(0.0f, 0.0f);
                 if (o->param > 1) {
                     ahead = o->param;
                 }
@@ -1298,7 +1302,7 @@ void UpdateInterludeAiOrders(void) {
                     if (5.0f > d) {
                         d = 5.0f;
                     }
-                    V2 dir;
+                    IV2 dir;
                     SampleIdealLineAhead(line, d, &tgt, &dir, 0, 0);
                     f32 k = o->x;
                     tgt.x += dir.x * k;
@@ -1306,7 +1310,7 @@ void UpdateInterludeAiOrders(void) {
                 } else {
                     tgt.x = lead->pos.x;
                     tgt.y = lead->pos.z;
-                    V2 side(car->side.x, car->side.z);
+                    IV2 side(car->side.x, car->side.z);
                     f32 k = o->x;
                     tgt.x += side.x * k;
                     tgt.y += side.y * k;
@@ -1930,11 +1934,11 @@ void ResetInterludeEntry(void) {
 }
 
 // The signed angle from a to b (both normalised first unless already unit length).
-static inline f32 Angle(const V2& b, const V2& a) {
-    const V2* pa = &a;
-    const V2* pb = &b;
-    V2 na;
-    V2 nb;
+static inline f32 Angle(const IV2& b, const IV2& a) {
+    const IV2* pa = &a;
+    const IV2* pb = &b;
+    IV2 na;
+    IV2 nb;
     f32 la = a.x * a.x + a.y * a.y;
     if (!((f32)__fabs(la - 1.0f) <= __float_epsilon[0])) {
         na = a;
@@ -1978,8 +1982,8 @@ void AddInterludeTeleportEvent(void) {
         e->pt = XZ(gInterludeTeleportPoint);
         e->offset = XZ(gInterludeTeleportOffset);
         e->offset -= e->pt;
-        V2 dir = XZ(gInterludeTeleportFacePoint) - XZ(gInterludeTeleportPoint);
-        e->yaw = Angle(V2(0.0f, 1.0f), dir);
+        IV2 dir = XZ(gInterludeTeleportFacePoint) - XZ(gInterludeTeleportPoint);
+        e->yaw = Angle(IV2(0.0f, 1.0f), dir);
         break;
     }
     case 1:

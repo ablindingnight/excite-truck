@@ -324,7 +324,6 @@ static inline s32 LoadTex(const char* name) { return *name ? fn_802B110C(LoadXLO
 extern "C" {
 void SetXLShadowFrame(Shadow* s, const V2* c, const V2* b, const V2* a);
 void RotateV2By90(V2* v);
-static inline const V2& PtV2(const ValPoint& p) { return *(const V2*)&p; }
 
 void RotateVector2D(V2* v, f32 a);
 f32 ConvertDegreesToRadians(f32 deg);
@@ -337,7 +336,7 @@ inline void FillA(Shadow* s, ValueNode* node, const ValMatrix* m) {
     side.SetXZ(m->basis.x);
     NormalizeVector(&side);
     org.SetXZ(m->origin);
-    Vec2 size = PtV2(node->GetPoint("size"));
+    Vec2 size = node->GetPoint("size");
     ScaleVector2f(&along, &along, size.y);
     ScaleVector2f(&side, &side, size.y);
     f32 k = -1.0f;
@@ -355,7 +354,7 @@ inline void FillB(Shadow* s, ValueNode* node, const V2* pos, f32 scale) {
     Vec2 along;
     Vec2 side;
     Vec2 size;
-    ScaleVector2f(&size, &PtV2(node->GetPoint("size")), scale);
+    ScaleVector2f(&size, &(const V2&)node->GetPoint("size"), scale);
     Vec3 sun;
     fn_80144D64(&sun, GetLightDirection());
     Vec2 dir;

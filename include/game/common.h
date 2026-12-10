@@ -30,9 +30,12 @@ public:
 
 // ValVec3: game/valvec3.h.
 
-struct ValPoint {
-    f32 x, y;
+// A 2D point or vector (game/v2.h adds the constructors). ValPoint is its older name.
+struct V2 {
+    f32 x;  // offset 0x0
+    f32 y;  // offset 0x4
 };
+typedef V2 ValPoint;
 
 static inline ValPoint CopyValPoint(ValPoint point) {
     return point;

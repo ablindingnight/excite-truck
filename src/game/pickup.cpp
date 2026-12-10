@@ -922,7 +922,7 @@ inline int PoopPickupMaker::Make(ValueNode* n, PickupObjMan* m, const f32* param
     for (i = 0; (c = n->GetChildAt(i)) != 0; i++) {
         f32 hit = c->GetFloat("hit");
         ValPoint loc = c->GetPoint("loc");
-        m->Add(1, *(V2*)&loc, hit);
+        m->Add(1, loc, hit);
     }
     m->grouping = 0;
     return 1;
