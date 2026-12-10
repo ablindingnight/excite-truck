@@ -2,9 +2,9 @@
 #include <revolution/OS.h>
 #include <revolution/VI.h>
 
-#define ROM_FONT_SJIS_START ((void*)0x001AFF00)
+#define ROM_FONT_SJIS_START 0x001AFF00
 #define ROM_FONT_SJIS_SIZE 0x0004D000
-#define ROM_FONT_ANSI_START ((void*)0x001FCF00)
+#define ROM_FONT_ANSI_START 0x001FCF00
 #define ROM_FONT_ANSI_SIZE 0x00003000
 
 typedef const u8* (*ParseStringFunc)(u16 encode, const u8* str,
@@ -190,18 +190,18 @@ u16 OSSetFontEncode(u16 encode) {
     return old;
 }
 
-static void ReadROM(void* dst, s32 size, const void* src) {
+static void ReadROM(void* dst, s32 size, s32 offset) {
     s32 blockSize;
 
     while (size > 0) {
         blockSize = (size <= 256) ? size : 256;
         size -= blockSize;
 
-        while (!__OSReadROM(dst, blockSize, src)) {
+        while (!__OSReadROM(dst, blockSize, offset)) {
             ;
         }
 
-        src = (u8*)src + blockSize;
+        offset += blockSize;
         dst = (u8*)dst + blockSize;
     }
 }

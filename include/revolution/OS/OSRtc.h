@@ -29,7 +29,7 @@ void __OSInitSram(void);
 OSSramEx* __OSLockSramEx(void);
 BOOL __OSUnlockSramEx(BOOL save);
 BOOL __OSSyncSram(void);
-BOOL __OSReadROM(void* dst, s32 size, const void* src);
+BOOL __OSReadROM(void* buffer, s32 length, s32 offset);
 u16 OSGetWirelessID(s32 pad);
 void OSSetWirelessID(s32 pad, u16 id);
 u16 OSGetGbsMode(void);
