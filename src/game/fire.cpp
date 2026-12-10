@@ -357,6 +357,8 @@ BackfireMan* gBackfireManager;
 TorchFireMan* gTorchFireManager;
 void* gTorchFireParticles;  // torch emitter
 
+// Passed with the system name to fn_801E9DD4, an empty stub in this build (ground.cpp), so
+// "owner" is read from the string itself (a developer's name), not from any use.
 const char* gFireOwnerName = "Andrew";
 const char* lbl_8055CA7C = "fire";
 const char* gFireTextureName = "firefull.tex";

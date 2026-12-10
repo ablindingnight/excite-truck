@@ -195,6 +195,8 @@ int GetGroundAt(s16* slot, PVec* hit, PVec* n, s32* id);
 extern f32 __float_epsilon[];
 extern CarModel* gCarModels[8];
 
+// Passed with the system name to fn_801E9DD4, an empty stub in this build (ground.cpp), so
+// "owner" is read from the string itself (a developer's name), not from any use.
 const char* gChunkOwnerName = "Andrew";
 const char* lbl_8055C964 = "chunk";
 
