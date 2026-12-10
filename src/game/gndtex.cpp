@@ -168,7 +168,7 @@ int GetGroundTevChannel(int mode, int i) {
     return r;
 }
 
-void fn_802DB394(void) {
+void SetupGroundTevPassthrough(void) {
     GXSetTevOp((GXTevStageID)0, (GXTevMode)3);
     GXSetTevOp((GXTevStageID)1, (GXTevMode)3);
     GXSetTevAlphaOp((GXTevStageID)1, (GXTevOp)0, (GXTevBias)0, (GXTevScale)0, (GXBool)1, (GXTevRegID)0);
@@ -245,7 +245,7 @@ void SetupGroundTextureRendering(int mode) {
         int stages = SetupGroundLayerStages(layers, mode);
         switch (mode) {
         case 0:
-            fn_802DB394();
+            SetupGroundTevPassthrough();
             break;
         case 1:
             SetupTextureEnvironment();

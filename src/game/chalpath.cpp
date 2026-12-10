@@ -687,7 +687,7 @@ int ResetPathFlags(int*) {
 
 }  // extern "C"
 
-s32 lbl_8055C400 = -1;
+s32 gChallengeVehicleOverride = -1;
 // The difficulty node's highlight frame (used by fn_802625D4).
 static f32 sStart = -100.0f;
 static f32 kSmall = 0.05f;
@@ -702,7 +702,7 @@ int SelectVehicleAndColor(u8* a, u8* b, int c, GarageChassisList* list, u32 d);
 
 // Challenge mode: picks the vehicle through the garage, limited to the track's default vehicle.
 int ChooseChallengeVehicle(u8* a, u8* b, int track, u32 d) {
-    if (lbl_8055C400 >= 0) {
+    if (gChallengeVehicleOverride >= 0) {
         return 1;
     }
     SetNumPlayers(1);

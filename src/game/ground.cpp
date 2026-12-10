@@ -51,9 +51,9 @@ f32 GetGroundHeightWithHint(s16* hint, f32 x, f32 z);
 
 f32 fn_801E9DD0(s16* hint, f32 x, f32 z) { return GetGroundHeightWithHint(hint, x, z); }
 
-void fn_801E9DD4(const char*, const char*) {}
+void BeginProfileZone(const char*, const char*) {}
 
-void fn_801E9DD8(void) {}
+void EndProfileZone(void) {}
 
 f32 GetGroundHeightWithHint(s16* hint, f32 x, f32 z) {
     ValV3 p(x, 0.0f, z);

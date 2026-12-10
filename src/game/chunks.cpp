@@ -189,15 +189,15 @@ u32 SetRenderAmbientColor(u32 color);
 u32 SetRenderLightColor(u32 color);
 void DrawWholeModel(s32 model, const Chunk* c);
 int EfxRandomMod(int n);
-void fn_801E9DD4(const char* a, const char* b);
-void fn_801E9DD8(void);
+void BeginProfileZone(const char* a, const char* b);
+void EndProfileZone(void);
 int GetGroundAt(s16* slot, PVec* hit, PVec* n, s32* id);
 }
 
 extern f32 __float_epsilon[];
 extern CarModel* gCarModels[8];
 
-// Passed with the system name to fn_801E9DD4, an empty stub in this build (ground.cpp), so
+// Passed with the system name to BeginProfileZone, an empty stub in this build (ground.cpp), so
 // "owner" is read from the string itself (a developer's name), not from any use.
 const char* gChunkOwnerName = "Andrew";
 const char* lbl_8055C964 = "chunk";
@@ -478,7 +478,7 @@ void CarChunks::InitColors(void) {
 void CarChunks::Step(void) {
     f32 dt = GetWorldFrameTime();
     f32 drag = 1.0f - 0.2f * dt;
-    fn_801E9DD4(gChunkOwnerName, lbl_8055C964);
+    BeginProfileZone(gChunkOwnerName, lbl_8055C964);
     Chunk* in = chunks;
     Chunk* out = chunks;
     int n = 0;
@@ -548,7 +548,7 @@ void CarChunks::Step(void) {
         n++;
     }
     count = n;
-    fn_801E9DD8();
+    EndProfileZone();
 }
 
 extern "C" void RemapModelTexture(const char* model, int id, const char* tex);
@@ -624,7 +624,7 @@ void TerrainChunks::FreeModels(void) {
 void TerrainChunks::Step(void) {
     f32 dt = GetWorldFrameTime();
     f32 drag = 1.0f - 0.2f * dt;
-    fn_801E9DD4(gChunkOwnerName, lbl_8055C964);
+    BeginProfileZone(gChunkOwnerName, lbl_8055C964);
     Chunk* in = chunks;
     Chunk* out = chunks;
     int n = 0;
@@ -693,7 +693,7 @@ void TerrainChunks::Step(void) {
         n++;
     }
     count = n;
-    fn_801E9DD8();
+    EndProfileZone();
 }
 
 WoodChunks::WoodChunks(ValueNode* vn, const char* base, int inst, const char* remap) {

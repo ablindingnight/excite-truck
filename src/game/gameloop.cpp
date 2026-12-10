@@ -365,7 +365,7 @@ void fn_8000AD20(void) {}
 
 int fn_8000AD24(int key) { return 0; }
 
-int fn_8000AD2C(void) {
+int ShouldSaveTextStateForDraw(void) {
     switch (gCurrentGameMode - gGameModeTable) {
     case kModeRace:
     case kModeEscapeMenu:
@@ -398,7 +398,7 @@ void SetGameMode(int mode) {
     gModeOwnerPad = GetLastKeyChannel();
 }
 
-void fn_8000AE78(int x) {
+void SetBankVolumesForPause(int x) {
     for (int i = 0; i < 2; i++) {
         fn_80129374(i, x);
     }
@@ -514,7 +514,7 @@ static const char* InterludeKey(void) { return "interlude_disabled"; }
 
 void DrawActiveGameMode(void) {
     if (gCurrentGameMode->draw) {
-        if (fn_8000AD2C()) {
+        if (ShouldSaveTextStateForDraw()) {
             int saved = fn_80231504(0);
             gCurrentGameMode->draw();
             fn_80231504(saved);
@@ -802,7 +802,7 @@ void game_loop(void) {
     LoadingUpdate();
     UpdateWorld();
     UpdatePhysicsDeltaTime();
-    fn_8000AE78(!IsEscapeMenuActive());
+    SetBankVolumesForPause(!IsEscapeMenuActive());
     if (gCurrentGameMode->update) {
         gCurrentGameMode->update();
     }

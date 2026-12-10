@@ -255,7 +255,7 @@ int ForgetFontEntry(GTextFont* f) {
     return 0;
 }
 
-void fn_80231714(u32* color) {}
+void ApplyTextColorOverride(u32* color) {}
 
 u32 ApplyOutlineColor(u32 c) {
     u32 m = gOutlineColor;
@@ -711,7 +711,7 @@ void SetTextTransform(XformFn fn) {
 
 void DrawColoredText(const char* text, GTextFont* f, f32 x, f32 y, u32 color, int align, f32 scale, f32 z, f32 xs) {
     u32 c = color;
-    fn_80231714(&c);
+    ApplyTextColorOverride(&c);
     if (*text) {
         DrawOutlinedText(text, f, c, align, NULL, x, y, scale, z, xs, 0.0f);
     }
@@ -722,7 +722,7 @@ void DrawTextJustified(const char* text, GTextFont* f, u32 color, int align, f32
     u32 c = color;
     f32 spacing = width - scale * CalculateTextWidth(f, text, xs);
     spacing /= strlen(text);
-    fn_80231714(&c);
+    ApplyTextColorOverride(&c);
     if (*text) {
         DrawOutlinedText(text, f, c, align, NULL, x, y, scale, z, xs, spacing);
     }
@@ -731,7 +731,7 @@ void DrawTextJustified(const char* text, GTextFont* f, u32 color, int align, f32
 void DrawGTextXform(const char* text, GTextFont* f, u32 color, int align, const UIXform* m, f32 x, f32 y, f32 scale,
                  f32 z, f32 xs) {
     u32 c = color;
-    fn_80231714(&c);
+    ApplyTextColorOverride(&c);
     if (*text) {
         DrawOutlinedText(text, f, c, align, m, x, y, scale, z, xs, 0.0f);
     }
@@ -744,7 +744,7 @@ void DrawTextWithOutline(const char* text, GTextFont* f, u32 color, int align, f
     f32 px = x;
     py = y;
     c = color;
-    fn_80231714(&c);
+    ApplyTextColorOverride(&c);
     if (*text) {
         f32 lh;
         int passes;
@@ -838,7 +838,7 @@ void DrawWrappedText(const char* text, GTextFont* f, u32 color, int align, int i
 #pragma push
 #pragma opt_dead_assignments off  // Retain the initial UTF-8 scan for the alignment pass, as in retail.
 void DrawTextWithOutlineAndAlignment(const char* text, GTextFont* f, u32 color, int align, f32 x, f32 y, f32 scale, f32 z) {
-    fn_80231714(&color);
+    ApplyTextColorOverride(&color);
     f32 y0 = y;
     strlen(text);
     if (*text) {
@@ -893,7 +893,7 @@ void fn_802335F0(const char* text, GTextFont* f, f32 x, f32 y) { DrawTextScaled1
 
 void DrawTextScaled1(const char* text, GTextFont* f, u32 color, int align, f32 x, f32 y, f32 z) {
     u32 c = color;
-    fn_80231714(&c);
+    ApplyTextColorOverride(&c);
     if (*text) {
         DrawOutlinedText(text, f, c, align, NULL, x, y, 1.0f, z, 1.0f, 0.0f);
     }

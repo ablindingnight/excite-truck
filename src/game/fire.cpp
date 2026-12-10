@@ -79,8 +79,8 @@ void TransformPointByMtx(Vec* out, const ValVec3* v, const void* m);
 f32 GetWorldTime(void);
 f32 GetWorldFrameTime(void);
 FireOpts* GetWorldRaceOpts(void);
-void fn_801E9DD4(const char* a, const char* b);
-void fn_801E9DD8(void);
+void BeginProfileZone(const char* a, const char* b);
+void EndProfileZone(void);
 int SnapToGroundWithHint(s16* h, Vec* pos);
 s32 GetCarSecondLodModel(void* model);
 void RegisterEventHandler(int (*h)(const void* ev), u8 type);
@@ -359,7 +359,7 @@ BackfireMan* gBackfireManager;
 TorchFireMan* gTorchFireManager;
 void* gTorchFireParticles;  // torch emitter
 
-// Passed with the system name to fn_801E9DD4, an empty stub in this build (ground.cpp), so
+// Passed with the system name to BeginProfileZone, an empty stub in this build (ground.cpp), so
 // "owner" is read from the string itself (a developer's name), not from any use.
 const char* gFireOwnerName = "Andrew";
 const char* lbl_8055CA7C = "fire";
@@ -599,12 +599,12 @@ int RingFireMan::Snap(FireRing* r, const Vec* pos, const Vec* d1, const Vec* d2,
     b.x = p.x + d2->x;
     b.y = p.y + d2->y;
     b.z = p.z + d2->z;
-    fn_801E9DD4(gFireOwnerName, lbl_8055CA7C);
+    BeginProfileZone(gFireOwnerName, lbl_8055CA7C);
     if (!SnapToGroundWithHint(hint, &p) || !SnapToGroundWithHint(hint, &a) || !SnapToGroundWithHint(hint, &b)) {
-        fn_801E9DD8();
+        EndProfileZone();
         return 0;
     }
-    fn_801E9DD8();
+    EndProfileZone();
     e1.x = a.x - p.x;
     e1.y = a.y - p.y;
     e1.z = a.z - p.z;
@@ -811,13 +811,13 @@ void RingSlots::Add(int id, const Vec* p, const Vec* e1, const Vec* e2, s16 hint
         TAddS(&c[1], &c[0], e1, -2.0f);
         TAddS(&c[2], &c[0], e2, -2.0f);
         TAddS(&c[3], &c[2], e1, -2.0f);
-        fn_801E9DD4(gFireOwnerName, lbl_8055CA7C);
+        BeginProfileZone(gFireOwnerName, lbl_8055CA7C);
         for (int i = 0; i < 4; i++) {
             SnapToGroundWithHint(&hint, &c[i]);
             c[i].y += 0.03f;
             s->pts[i] = c[i];
         }
-        fn_801E9DD8();
+        EndProfileZone();
     }
 }
 

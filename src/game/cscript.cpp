@@ -50,7 +50,7 @@ s32 gScriptCamNodeCount;          // node count
 u8 gCamScriptRecording;           // recording
 u8 gScriptMovieArmed;           // movie armed
 u8 gCameraMovieRunning;           // movie running
-u8 lbl_8055F5BB;
+u8 gForceCameraMovie;
 s32 gScriptMovieEndFrame;  // movie end tick
 s32 gScriptMovieStartFrame;  // movie start tick
 s32 gCamScriptLastTick;  // last captured tick
@@ -67,7 +67,7 @@ extern "C" {
 void InitializeScriptNodeVariables(void) {
     gScriptCamNodeCount = 0;
     gFreezeRequested = 0;
-    lbl_8055F5BB = 0;
+    gForceCameraMovie = 0;
     gCameraMovieRunning = 0;
     gScriptMovieArmed = 0;
     gScriptMovieEndFrame = -1;
@@ -183,7 +183,7 @@ int IsScriptMovieRunning(void) { return gCameraMovieRunning; }
 
 int fn_802787FC(void) {
     int r = 0;
-    if (gCameraMovieRunning || lbl_8055F5BB) {
+    if (gCameraMovieRunning || gForceCameraMovie) {
         r = 1;
     }
     return r;
@@ -198,7 +198,7 @@ int fn_80278820(void) {
 
 void SetFreezeRequested(u8 v) { gFreezeRequested = v; }
 
-void fn_80278894(u8 v) { lbl_8055F5BB = v; }
+void SetForceCameraMovie(u8 v) { gForceCameraMovie = v; }
 
 void SetScriptMovieStart(f32 sec) {
     f32 t = sec / 0.016683351f;

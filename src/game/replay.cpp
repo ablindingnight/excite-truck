@@ -68,7 +68,7 @@ void FlushDashDrawing(void);
 int IsHomeButtonActive(void);
 int ReadJoyStatus(JoyStatus* pad, int unk);
 void SetPhysicsSpeedMode(int unk);
-void fn_80278894(int unk);
+void SetForceCameraMovie(int unk);
 void PausePhysics(void);
 void ResumePhysics(void);
 void RestartPhysics(void);
@@ -448,7 +448,7 @@ void RunDebugReplay(void) {
 
     DebugPrint("debug replay!");
     SetPhysicsSpeedMode(1);
-    fn_80278894(1);
+    SetForceCameraMovie(1);
     int done = 0;
     PausePhysics();
     RestartPhysics();
@@ -564,10 +564,10 @@ void RunDebugReplay(void) {
                 SetFreezeRequested(0);
                 break;
             case 't':
-                fn_80278894(0);
+                SetForceCameraMovie(0);
                 break;
             case 'T':
-                fn_80278894(1);
+                SetForceCameraMovie(1);
                 break;
             case kKeyPageUp:
                 QueueNextViewTarget(0);
@@ -601,7 +601,7 @@ void RunDebugReplay(void) {
             }
         }
     }
-    fn_80278894(0);
+    SetForceCameraMovie(0);
 }
 
 static inline void TouchPrompts(void) {
