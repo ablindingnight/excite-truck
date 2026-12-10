@@ -120,7 +120,7 @@ u32 GetLayerWeight(short x, short z, int layer);  // layer weight (lweight.cpp; 
 void InitTrees(void);
 void LoadTrees(void);
 void FreeTrees(void);
-void fn_802BDD54(void);
+void DrawTrees(void);
 void UpdateAndDrawTrees(void);
 void InitFanGround(void);
 void fn_802BE840(void);
@@ -851,7 +851,7 @@ void BuildGroundForCurrentView(void) { BuildVisibleGround(GetViewCamera(-1)); }
 void DrawUIGround(void) {
     BeginGroundDraw();
     DrawGMatLayers(gGroundMaterial);
-    fn_802BDD54();
+    DrawTrees();
     DrawSetPlacer(gGroundSetPlacer);
     ClearSkagOwnerFilter();
     EndGroundDraw();

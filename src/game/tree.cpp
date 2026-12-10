@@ -245,7 +245,7 @@ s32 CheckResourceExists(const char* name) {
 
 int IsTreeDynoNode(ValueNode* n) { return strcasecmp("dyno", n->GetName()) == 0; }
 
-int fn_802BC3DC(ValueNode* n) { return IsTreeDynoNode(n); }
+int IsTreeDyno(ValueNode* n) { return IsTreeDynoNode(n); }
 
 void AddTreeCellToFanCell(s16 x, s16 z, s16 size, TCell* c) {
     FanCell* f = GetFanCell(x, z, size);
@@ -404,7 +404,7 @@ void LoadTreeClassData(void) {
     if (gTreeClassTable) {
         ValueNode* n;
         for (int i = 0; (n = gTreeClassTable->GetChild(i)) != 0; i++) {
-            if (fn_802BC3DC(n)) {
+            if (IsTreeDyno(n)) {
                 t = &gTreeTypes.data[gTreeTypes.n++];
                 t->name = n->GetValue("name");
                 t->shadow = n->FindChild("tree_shadow");
@@ -767,7 +767,7 @@ TreePreloader::~TreePreloader(void) {}
 
 extern "C" {
 
-void fn_802BDD54(void) { DrawAllTrees(); }
+void DrawTrees(void) { DrawAllTrees(); }
 
 void UpdateAndDrawTrees(void) {
     UpdateTreeShakeAnimations(GetWorldTime());
