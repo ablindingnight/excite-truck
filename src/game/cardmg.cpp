@@ -75,54 +75,54 @@ LightPart lbl_80332D08[13] = {
 
 f32 Dot(f32 ax, f32 bx, f32 ay, f32 by, f32 az, f32 bz);
 
-static inline void MulM(DMat3* out, const DMat3* a, const DMat3* b) {
+static inline void MulM(Mat3* out, const Mat3* a, const Mat3* b) {
     if (out == b || out == a) {
-        f32 m0 = Dot(a->m[0], b->m[0], a->m[3], b->m[1], a->m[6], b->m[2]);
-        f32 m3 = Dot(a->m[0], b->m[3], a->m[3], b->m[4], a->m[6], b->m[5]);
-        f32 m6 = Dot(a->m[0], b->m[6], a->m[3], b->m[7], a->m[6], b->m[8]);
-        f32 m1 = Dot(a->m[1], b->m[0], a->m[4], b->m[1], a->m[7], b->m[2]);
-        f32 m4 = Dot(a->m[1], b->m[3], a->m[4], b->m[4], a->m[7], b->m[5]);
-        f32 m7 = Dot(a->m[1], b->m[6], a->m[4], b->m[7], a->m[7], b->m[8]);
-        f32 m2 = Dot(a->m[2], b->m[0], a->m[5], b->m[1], a->m[8], b->m[2]);
-        f32 m5 = Dot(a->m[2], b->m[3], a->m[5], b->m[4], a->m[8], b->m[5]);
-        f32 m8 = Dot(a->m[2], b->m[6], a->m[5], b->m[7], a->m[8], b->m[8]);
-        out->m[0] = m0;
-        out->m[3] = m3;
-        out->m[6] = m6;
-        out->m[1] = m1;
-        out->m[4] = m4;
-        out->m[7] = m7;
-        out->m[2] = m2;
-        out->m[5] = m5;
-        out->m[8] = m8;
+        f32 m0 = Dot(a->x.x, b->x.x, a->y.x, b->x.y, a->z.x, b->x.z);
+        f32 m3 = Dot(a->x.x, b->y.x, a->y.x, b->y.y, a->z.x, b->y.z);
+        f32 m6 = Dot(a->x.x, b->z.x, a->y.x, b->z.y, a->z.x, b->z.z);
+        f32 m1 = Dot(a->x.y, b->x.x, a->y.y, b->x.y, a->z.y, b->x.z);
+        f32 m4 = Dot(a->x.y, b->y.x, a->y.y, b->y.y, a->z.y, b->y.z);
+        f32 m7 = Dot(a->x.y, b->z.x, a->y.y, b->z.y, a->z.y, b->z.z);
+        f32 m2 = Dot(a->x.z, b->x.x, a->y.z, b->x.y, a->z.z, b->x.z);
+        f32 m5 = Dot(a->x.z, b->y.x, a->y.z, b->y.y, a->z.z, b->y.z);
+        f32 m8 = Dot(a->x.z, b->z.x, a->y.z, b->z.y, a->z.z, b->z.z);
+        out->x.x = m0;
+        out->y.x = m3;
+        out->z.x = m6;
+        out->x.y = m1;
+        out->y.y = m4;
+        out->z.y = m7;
+        out->x.z = m2;
+        out->y.z = m5;
+        out->z.z = m8;
     } else {
-        out->m[0] = Dot(a->m[0], b->m[0], a->m[3], b->m[1], a->m[6], b->m[2]);
-        out->m[3] = Dot(a->m[0], b->m[3], a->m[3], b->m[4], a->m[6], b->m[5]);
-        out->m[6] = Dot(a->m[0], b->m[6], a->m[3], b->m[7], a->m[6], b->m[8]);
-        out->m[1] = Dot(a->m[1], b->m[0], a->m[4], b->m[1], a->m[7], b->m[2]);
-        out->m[4] = Dot(a->m[1], b->m[3], a->m[4], b->m[4], a->m[7], b->m[5]);
-        out->m[7] = Dot(a->m[1], b->m[6], a->m[4], b->m[7], a->m[7], b->m[8]);
-        out->m[2] = Dot(a->m[2], b->m[0], a->m[5], b->m[1], a->m[8], b->m[2]);
-        out->m[5] = Dot(a->m[2], b->m[3], a->m[5], b->m[4], a->m[8], b->m[5]);
-        out->m[8] = Dot(a->m[2], b->m[6], a->m[5], b->m[7], a->m[8], b->m[8]);
+        out->x.x = Dot(a->x.x, b->x.x, a->y.x, b->x.y, a->z.x, b->x.z);
+        out->y.x = Dot(a->x.x, b->y.x, a->y.x, b->y.y, a->z.x, b->y.z);
+        out->z.x = Dot(a->x.x, b->z.x, a->y.x, b->z.y, a->z.x, b->z.z);
+        out->x.y = Dot(a->x.y, b->x.x, a->y.y, b->x.y, a->z.y, b->x.z);
+        out->y.y = Dot(a->x.y, b->y.x, a->y.y, b->y.y, a->z.y, b->y.z);
+        out->z.y = Dot(a->x.y, b->z.x, a->y.y, b->z.y, a->z.y, b->z.z);
+        out->x.z = Dot(a->x.z, b->x.x, a->y.z, b->x.y, a->z.z, b->x.z);
+        out->y.z = Dot(a->x.z, b->y.x, a->y.z, b->y.y, a->z.z, b->y.z);
+        out->z.z = Dot(a->x.z, b->z.x, a->y.z, b->z.y, a->z.z, b->z.z);
     }
 }
 
 // Helper unproven (name and existence): keeps retail's single constant load and operand order, which writing it out does not.
 template <class O> static inline void DmgScaleTo(O* o, const f32* v, f32 k) { o->x = v[0] * k; o->y = v[1] * k; o->z = v[2] * k; }
 
-static inline void MulVec(EVec* out, const EVec* in, const DMat3* m) {
+static inline void MulVec(EVec* out, const EVec* in, const Mat3* m) {
     if (out == in) {
-        f32 x = Dot3(in->x, m->m[0], in->y, m->m[3], in->z, m->m[6]);
-        f32 y = Dot3(in->x, m->m[1], in->y, m->m[4], in->z, m->m[7]);
-        f32 z = Dot3(in->x, m->m[2], in->y, m->m[5], in->z, m->m[8]);
+        f32 x = Dot3(in->x, m->x.x, in->y, m->y.x, in->z, m->z.x);
+        f32 y = Dot3(in->x, m->x.y, in->y, m->y.y, in->z, m->z.y);
+        f32 z = Dot3(in->x, m->x.z, in->y, m->y.z, in->z, m->z.z);
         out->x = x;
         out->y = y;
         out->z = z;
     } else {
-        out->x = Dot3(in->x, m->m[0], in->y, m->m[3], in->z, m->m[6]);
-        out->y = Dot3(in->x, m->m[1], in->y, m->m[4], in->z, m->m[7]);
-        out->z = Dot3(in->x, m->m[2], in->y, m->m[5], in->z, m->m[8]);
+        out->x = Dot3(in->x, m->x.x, in->y, m->y.x, in->z, m->z.x);
+        out->y = Dot3(in->x, m->x.y, in->y, m->y.y, in->z, m->z.y);
+        out->z = Dot3(in->x, m->x.z, in->y, m->y.z, in->z, m->z.z);
     }
 }
 
@@ -263,10 +263,10 @@ static inline f32 ClampF(f32 v, f32 lo, f32 hi) { return MaxF(MinF(hi, v), lo); 
 
 
 // Turns m by the euler angles e (applied first).
-static inline void TurnEuler(DMat3* m, const EVec* e) {
-    DMat3 r;
-    Mat3FromEuler((Mat3*)&r, *(const Vec3*)e);
-    Mat3Mul((Mat3*)m, (Mat3*)&r, (Mat3*)m);
+static inline void TurnEuler(Mat3* m, const EVec* e) {
+    Mat3 r;
+    Mat3FromEuler(&r, *(const Vec3*)e);
+    Mat3Mul(m, &r, m);
 }
 
 // Swings the hinged parts (hood, decklid, ...). A hanging part (2) is driven by the torque of the
@@ -287,12 +287,12 @@ void UpdateHingedParts(CarBody* p) {
             hinge.y += f.pos.y;
             hinge.z += f.pos.z;
             EVec at;
-            MulVec(&at, &s->on->pos, (DMat3*)&p->mtx.rot);
+            MulVec(&at, &s->on->pos, &p->mtx.rot);
             at.x += p->mtx.pos.x;
             at.y += p->mtx.pos.y;
             at.z += p->mtx.pos.z;
             EVec h;
-            MulVec(&h, &hinge, (DMat3*)&p->mtx.rot);
+            MulVec(&h, &hinge, &p->mtx.rot);
             h.x += p->mtx.pos.x;
             h.y += p->mtx.pos.y;
             h.z += p->mtx.pos.z;
@@ -314,7 +314,7 @@ void UpdateHingedParts(CarBody* p) {
             EVec ax;
             MulVec(&ax, &d->axis, &s->on->rot);
             EVec axw;
-            MulVec(&axw, &ax, (DMat3*)&p->mtx.rot);
+            MulVec(&axw, &ax, &p->mtx.rot);
             f32 t = -PSVECDotProduct(&torque, &axw);
             t = ClampF(t, -5.0f, 5.0f);
             f32 w = s->spin + t;
@@ -372,13 +372,13 @@ void UpdateHingedParts(CarBody* p) {
             s->prev = s->cur;
             if (GetPhysicsRaceOpts()->flags & 2) {
                 DFrame cf = *(DFrame*)&p->world;
-                cf.rot.m[0] *= -1.0f;
-                cf.rot.m[1] *= -1.0f;
-                cf.rot.m[2] *= -1.0f;
+                cf.rot.x.x *= -1.0f;
+                cf.rot.x.y *= -1.0f;
+                cf.rot.x.z *= -1.0f;
                 ComposeFrameTransform(&s->cur, &cf, (DFrame*)&m);
-                s->cur.rot.m[0] *= -1.0f;
-                s->cur.rot.m[1] *= -1.0f;
-                s->cur.rot.m[2] *= -1.0f;
+                s->cur.rot.x.x *= -1.0f;
+                s->cur.rot.x.y *= -1.0f;
+                s->cur.rot.x.z *= -1.0f;
             } else {
                 ComposeFrameTransform(&s->cur, (DFrame*)&p->world, (DFrame*)&m);
             }

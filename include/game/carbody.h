@@ -84,14 +84,10 @@ struct DentVec : ValVec3 {
 
 typedef Vec EVec;
 
-struct DMat3 {
-    DMat3(void) {}
-    f32 m[9];
-};
-
 // A part's transform (rotation + position).
 struct DFrame {
-    DMat3 rot;  // offset 0x0
+    DFrame(void) {}
+    Mat3 rot;   // offset 0x0
     EVec pos;   // offset 0x24
 };
 
