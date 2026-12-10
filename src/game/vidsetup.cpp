@@ -130,12 +130,12 @@ int SetFogEnabled(u8 on) {
     return old;
 }
 
-void fn_802C2C60(int n) { InitGlareStreaks(n); }
+void VidInitGlare(int n) { InitGlareStreaks(n); }
 
-void fn_802C2C64(int i, f32 power) { SetGlarePower(i, power); }
+void VidSetGlarePower(int i, f32 power) { SetGlarePower(i, power); }
 
 void fn_802C2C68(int, int) { fn_802DD750(); }
 
-void fn_802C2C6C(void) { ClearGlareStreaks(); }
+void VidClearGlare(void) { ClearGlareStreaks(); }
 
 }  // extern "C"

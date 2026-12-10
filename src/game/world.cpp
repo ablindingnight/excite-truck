@@ -190,13 +190,13 @@ void fn_802C6C30(void);
 void fn_801EA38C(void);
 void InitTerrainChunks(void);
 void fn_8000D878(void);
-void fn_802C2C60(int a);
+void VidInitGlare(int a);
 void fn_802C8218(int a);
 void fn_80203FEC(void);
 void SetUIActive(int a);
 void fn_80203FE8(void);
 void FreeTerChunks(void);
-void fn_802C2C6C(void);
+void VidClearGlare(void);
 void ReleaseTrackGrafLists(void);
 void EndPhysics(void);
 void FreeAllEfx(void);
@@ -253,7 +253,7 @@ void DrawGlare(void);
 void DisableFog(void);
 void fn_80287978(void);
 void SetRenderCamera(ViewState* s);
-void fn_802C2C64(int view, f32 a);
+void VidSetGlarePower(int view, f32 a);
 void DrawSkyAndTrack(ViewState* s, int a);
 void fn_80203EC0(void);
 void BeginModelQueue(void);
@@ -455,7 +455,7 @@ void WorldBeginCommon(RaceSetup* s) {
     fn_80127464();
     ((void (*)(const char*, int))LoadTimerEnd)("-WorldBeginCommon", 1);  // retail passes a second argument (1)
     fn_8000D878();
-    fn_802C2C60(1);
+    VidInitGlare(1);
     fn_802C8218(0);
     fn_80203FEC();
     fn_80127464();
@@ -475,7 +475,7 @@ void WorldEndCommon(RaceSetup* s) {
     fn_801E797C();
     fn_80203FE8();
     FreeTerChunks();
-    fn_802C2C6C();
+    VidClearGlare();
     LoadTimerBegin("WorldEndCommon", 1, 1, 8500.0f);
     ReleaseTrackGrafLists();
     LoadTimerMark("PhysicsStop", 100.0f);
@@ -557,7 +557,7 @@ void UpdateWorld(void) {
     gLastWorldTime = w->time;
     gWorld = w;
     if (gViewCount != w->numViews) {
-        fn_802C2C60(w->numViews);
+        VidInitGlare(w->numViews);
         gViewCount = w->numViews;
     }
     gWorldUpdated = 1;
@@ -682,7 +682,7 @@ void DrawWorldView(void) {
         }
         SetRenderViewport(x, y, w, h);
         SetRenderCamera(s);
-        fn_802C2C64(gDrawnViewIndex, fn_801E8854(-1));
+        VidSetGlarePower(gDrawnViewIndex, fn_801E8854(-1));
         DrawSkyAndTrack(s, 0);
         fn_80203EC0();
         BeginModelQueue();
