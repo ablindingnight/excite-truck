@@ -7,6 +7,9 @@
 // (type tag PCAR) gets its own steering response and speed limiting.
 // Talks to: rigid, masslist, unk_801BD620 (integrator), aicar, cardmg, sphcoll, carsnd, playcar.
 #include "game/common.h"
+#include "game/csreplay.h"
+#include "game/interlude.h"
+#include "game/tutorial.h"
 #include "game/carrival.h"
 #include "game/phystask.h"
 #include "game/random.h"
@@ -861,7 +864,6 @@ void InitCarStart(CbDescBlock* pose, s32 car, s32 player);
 void ClearCarStuck(CarBody* p);
 void ApplyCarSetupToPhysics(s32 id, u8* mass);
 void RestoreDamageState(CarBody* p, CarState* q);
-int IsReplayPlaying(void);
 s32* GetWeatherDef(void);
 void StartCarWipers(CarBody* p);
 
@@ -1171,7 +1173,6 @@ struct CbVec4 {
 
 extern "C" {
 void fn_80190E6C(void);
-int IsInterludePlaying(void);
 void UpdateAiDriversHook(void);  // aicar.cpp defines it with an unused u8* parameter; retail's call here passes nothing
 void UpdateInterludeAiOrders(void);
 void GetMassListArrays(CbSolMass** m, CbSolContact** c, CbSolCross** x, CbSolCx** cx, s32* n);
@@ -1230,7 +1231,6 @@ void GetCarContactSet(s32 id, CbSolContact** c);
 f32 fn_80181A94(void);
 f32 GetLandingBoostTime(void);
 void AwardBetaCar(s32 id, int kind, f32 v);
-void TutorialEvent(int a, s32 id, int c);
 int fn_8018A100(CarBody* p);
 int IsCarInBoostArea(s32 id);
 f32 fn_801DDC8C(void* q, f32 x, f32 z);  // heightfld; retail passes p + 0x6C first
@@ -3356,7 +3356,6 @@ static inline void SetVec4(CbSolVec* o, CVec4 v) {
 }
 
 extern "C" {
-int IsReplayPlaying(void);
 s32* GetWeatherDef(void);
 void GetMassListCx(s32 car, u8** out);
 void StartCarWipers(CarBody* p);

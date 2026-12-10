@@ -4,6 +4,8 @@
 // (the real main menu, in popwarn.cpp) or the E3 kiosk loop ("mmain: e3 demo mode!").
 // Talks to: popwarn, mcsys, eventpath, eve.
 #include "game/common.h"
+#include "game/eventpath.h"
+#include "game/eve.h"
 #include "game/mcsys.h"
 #include "game/joy.h"
 #include "game/keybd.h"
@@ -22,19 +24,15 @@ void InitDrivingOptions(void);
 void MenuDoDemo(void);
 void HandleKioskAttractLoop(void);
 void ResetEventQueue(void);
-void LoadAllSlotPaths(void);
 #ifdef __MWERKS__
 int IsRaceAbortRequested(void);  // defined char in unk_80127398.cpp; MWCC callees extend r3, retail callers read it whole
 #else
 char IsRaceAbortRequested(void);  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
 #endif
 void ClearRaceAbortRequest(void);
-void UnloadAllSlotPaths(void);
 }
 
-void UnloadEves(void);
 void LoadDemoEves(void);
-void LoadArcadeEves(void);
 
 
 extern "C" {

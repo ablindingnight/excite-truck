@@ -4,6 +4,10 @@
 // apart from the strings.
 // Talks to: amaster and betarace (scoring), awards, tutorial, sound, locale.
 #include "game/common.h"
+#include "game/replay.h"
+#include "game/csreplay.h"
+#include "game/tutorial.h"
+#include "game/difficulty.h"
 #include "game/phystask.h"
 #include "game/world.h"
 #include "game/valtable.h"
@@ -43,7 +47,6 @@ extern "C" {
 void* memset(void* d, int c, size_t n);
 int strcasecmp(const char* a, const char* b);
 GameSound* CreateSoundDash(const char* name, int flags, int car, int pan);
-f32 GetDifficultyFloat(const char* name);  // tuning value
 char* FormatNumberWithCommas(char* buf, int size, u32 value);  // format a score
 void AddAwardIntStat(u32 type, int car, long v);  // stop a rumble effect (awards.cpp)
 void RecordAwardStat(u32 type, int car, f32 v);  // awards.cpp
@@ -51,10 +54,8 @@ void RecordAwardStat(u32 type, int car, f32 v);  // awards.cpp
 // below), as (NearZero)(x) so the macro does not expand: an inline NearZero function expands at every call
 // (asmcmp: 11 functions change).
 extern "C++" int NearZero(f32 x);
-int IsReplayPlaying(void);
 int IsCarFinished(int id);
 int IsCarRacing(int id);
-int IsTutorialDone(void);
 int TutorialAllowsStunts(void);
 }
 
@@ -1044,7 +1045,6 @@ void ResetGroundHint(void* q);
 f32 fn_801DDC8C(void* q, f32 x, f32 z);
 int FindGroundLayersAt(void* q, f32 x, f32 z, f32* out, f32 eps, int n);
 }  // extern "C"
-int IsReplayScreenActive(void);
 extern "C" {
 void RouteSoundToPlayer(GameSound* s, int car, int pan);
 }

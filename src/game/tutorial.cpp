@@ -7,6 +7,10 @@
 #include "game/lerpv2.h"
 #include "game/units.h"
 #include "game/common.h"
+#include "game/interlude.h"
+#include "game/tutorial.h"
+#include "game/achieve.h"
+#include "game/eve.h"
 #include "game/driver.h"
 #include "game/physics.h"
 #include "game/ident.h"
@@ -63,8 +67,6 @@ void DrawTextElemDefault(TextElem* elem);
 }
 
 void* operator new(size_t size, const char* tag);
-void AchievementsClearSession(void);
-int GetNumEvents(void);
 
 
 VehicleInfo* GetDriverVehicle(long driver);
@@ -190,7 +192,6 @@ void SetCarThrottle(TCar* car, f32 v);
 void SetCarSteering(TCar* car, f32 v);
 void PlaceCarOnGround(TCar* car, TVec2* pos, TVec2* dir);
 }
-const char* GetEventDisplayName(int id);
 extern s32 gCarBodyCount;  // car count
 
 extern TCar* gCarBodies[];  // race cars
@@ -198,7 +199,6 @@ extern f32 gPhysicsTime;      // race clock
 extern f32 __float_epsilon[];    // FLT_EPSILON
 
 extern "C" {
-int IsInterludePlaying(void);
 void QueuePopup(const char* title, const char* msg, void (*cb)(const char*, const char*), void* arg);
 int GetRacerCount(void);
 int IsCarInBound(TCar* car, TPath* path);
@@ -260,7 +260,6 @@ public:
     virtual int GetRespawn(void);
 };
 
-extern "C" int IsTutorialDone(void);
 namespace {
 
 class Challenge;
@@ -777,7 +776,6 @@ void CreateTutorialChallenges(void) {
     }
 }
 
-int IsTutorialTaskActive(void);
 
 int fn_801613E0(int key) {
     if (IsTutorialTaskActive()) {

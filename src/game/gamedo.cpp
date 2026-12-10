@@ -4,6 +4,11 @@
 // vehicle map, PreloadRace, RunRace and unload. Also mirror mode ("Enabling Mirror Mode!!").
 // Talks to: raceload, gameloop, davmap, eve, driver, ident, eventpath.
 #include "game/common.h"
+#include "game/achieve.h"
+#include "game/eventpath.h"
+#include "game/eve.h"
+#include "game/league.h"
+#include "game/race.h"
 #include "game/driver.h"
 #include "game/ident.h"
 #include "game/musicplr.h"
@@ -54,23 +59,16 @@ public:
 
 void BuildDAVMap(DAVMap* out, s32 track);
 void BuildReversedMap(DAVMap* out, s32 event, const DAVMap* src);
-void AchievementsClearSession(void);
-void UnloadEves(void);
-void LoadModeEves(int mode);
-void LoadArcadeEves(void);
-const char* GetEventTypeDisplayName(u32 type);
 
 extern "C" {
 int GetDifficultyBool(const char* key, int track, int eve);
 void StartGxBlink(int x, int y, int w, int h);
 void ShowKioskLoadScreen(int track, int eve, int difficulty);
-void UnloadAllSlotPaths(void);
 void UIEnd(void);
 void fn_800126B4(RaceSetup* rs, DAVMap* dav, int a, int b);
 void fn_800126C0(RaceSetup* rs, DAVMap* dav);
 void FinishLoadingScreen(void);
 void UIBegin(void);
-void LoadAllSlotPaths(void);
 int HasPushedMovie(void);
 void ReplaceWithSingleMovie(void);
 int fn_80204024(void);
@@ -78,15 +76,12 @@ void ReloadTocLibrary(void);
 int GetRollCallPlayerCount(void);
 void ResetRollCall(void);
 void GetRollCallPlayer(int i, s32* vehicle, u32* color, int* pad);
-void SetPlayerController(int pad, int slot);
 int MenuDoRollCall(int a);
 int ProcessMultiplayerEventChoice(int* track, int* eve, int* difficulty);
 int fn_8024A4C4(int* track, int* eve, int* difficulty);
 SessionScreen* FilterAvailableCars(int a);
 int SelectVehicleAndColor(s32* vehicle, u32* color, int a, SessionScreen* screen, int b);
-void LeagueSetPlayerCount(int n);
 void LeagueClearPlayer(int slot);
-int LeagueGetPlayerCount(void);
 void AssignPlayerDriver(s32 id, int slot);
 void fn_8023B5E0(void);
 void SetEventRefFromId(s32* event, s32 index);

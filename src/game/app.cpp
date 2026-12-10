@@ -9,6 +9,7 @@
 #include <string.h>
 #include <stdio.h>
 #include "game/common.h"
+#include "game/eve.h"
 #include "game/mcsys.h"
 #include "game/musicplr.h"
 #include "game/keybd.h"
@@ -126,7 +127,6 @@ void InitDrivingOptions(void);
 void GameDoEve(int eve, int track);
 }
 
-int GetNumTracks(void);
 
 extern u32 gGameFlags;
 extern u8 gInterludeOption;

@@ -4,6 +4,7 @@
 // Race modes and boost pads use it to tell whether a truck is inside an area (users include
 // crushmaster, boostman, deity and orbit).
 #include "game/common.h"
+#include "game/race.h"
 #include "game/mem.h"
 #include "game/valtable.h"
 #include "game/log.h"
@@ -23,7 +24,6 @@ char* strrchr(const char* s, int c);
 
 const char* GetTrackResourceFileName(void);
 
-const char* GetEventTypeName(u32 type);
 void* operator new(size_t size, const char* tag);
 
 template <typename T, int N>

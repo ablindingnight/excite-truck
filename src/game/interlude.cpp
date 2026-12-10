@@ -5,6 +5,8 @@
 // gInterludePlayer is still addressed by offsets in places. Names are guesses apart from the strings.
 // Talks to: phystask (car placement), cammgr (camera takeover), world, dashhelper, file.
 #include "game/common.h"
+#include "game/interlude.h"
+#include "game/race.h"
 #include "game/aiwidth.h"
 #include "game/phystask.h"
 #include "game/physics.h"
@@ -219,7 +221,6 @@ public:
     virtual const char* GetValue(const char* key);
 };
 
-const char* GetEventTypeName(u32 type);
 void* operator new[](size_t size, const char* name);
 void operator delete[](void* p);
 

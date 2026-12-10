@@ -13,4 +13,19 @@ struct League {
 
 extern "C" League* GetLeague(s32 i);  // league i
 
+// league.cpp's functions, as it defines them.
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+int LeagueGetPlayerCount(void);
+s32 GetPlayerController(int player);
+void SetPlayerController(int player, int driver);
+int FindDriverIndex(int driver);
+void LeagueSetPlayerCount(int n);
+
+#ifdef __cplusplus
+}
+#endif
+
 #endif

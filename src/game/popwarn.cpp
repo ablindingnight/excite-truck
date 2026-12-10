@@ -5,6 +5,8 @@
 // (HandleKioskAttractLoop).
 // Talks to: mmain (caller), eve, unlocks, ident, profile, tutorial, gart, gtext.
 #include "game/common.h"
+#include "game/eve.h"
+#include "game/league.h"
 #include "game/driver.h"
 #include "game/ident.h"
 #include "game/mcsys.h"
@@ -424,7 +426,6 @@ void FadeOutMenuMusic(void) {
 
 }  // extern "C"
 
-int GetNumTracks(void);
 
 extern "C" {
 void SetControllerConfig(int a);
@@ -535,8 +536,6 @@ void MenuDoChallengeMode(int a);
 void StartHeadToHeadMode(void);
 void ShowOkDialog(const char* title, const char* text);
 void ShowOptionsMenu(void);
-void LeagueSetPlayerCount(int n);
-void SetPlayerController(int pad, int slot);
 void RunPlayerRace(void);
 void HandleTutorialMenu(void);
 void HandleRecordsMenu(void);

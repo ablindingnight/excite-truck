@@ -5,6 +5,9 @@
 // strings.
 // Talks to: betarace and amaster (race rules), tutorial, sound, ovlayout, locale.
 #include "game/common.h"
+#include "game/replay.h"
+#include "game/modeinl.h"
+#include "game/tutorial.h"
 #include "game/phystask.h"
 #include "game/physics.h"
 #include "game/ovlayout.h"
@@ -33,12 +36,9 @@ int strcasecmp(const char* a, const char* b);
 ILayout* LoadOverlayLayout(const char* name);    // load layout
 Sound2D* CreateSound2D(const char* name, int flags);
 void DrawArtElem(const ArtElem* a, u32 color, s32 tex);
-u32 PackRgba(u8 r, u8 g, u8 b, u8 a);
-f32 SmoothStepSigned(f32 x);  // ease in/out
 void DrawBlendedTextElement(const TextElem* a, const TextElem* b, const char* fmt, f32 t, ...);  // t is named in ovlayout's definition
 void DrawGartElemSolid(GartElem* e);
 void AwardBetaCar(int id, int kind, f32 v);
-int IsTutorialDone(void);
 int IsCarRacing(int car);
 GameUI* GetGameMode(void);
 void RegisterUpdatable(class Updatable* u);  // register
@@ -51,7 +51,6 @@ extern f32 __float_epsilon[];
 }
 
 // Out-of-line copies of shared inline helpers (defined in other units; called, not inlined, by retail).
-int IsReplayScreenActive(void);
 int NearZero(f32 x);
 void DrawText(ILayout* l, const char* name);
 void SetV2(V2& d, const V2& s);

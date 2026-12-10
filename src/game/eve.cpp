@@ -5,6 +5,8 @@
 #include <string.h>
 #include <stdlib.h>
 #include "game/common.h"
+#include "game/eve.h"
+#include "game/race.h"
 #include "game/carclass.h"
 #include "game/cmdline.h"
 #include "game/res.h"
@@ -33,8 +35,6 @@ void AppendStringToList(char* buf, int size, const char* s);
 
 int FindTrack(const char* name);
 u32 FindEventType(const char* name);
-const char* GetEventTypeName(u32 type);
-const char* GetEventTypeDisplayName(u32 type);
 
 #define MAX_TRACKS 35
 #define MAX_EVENTS 250

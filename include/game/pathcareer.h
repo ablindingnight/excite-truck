@@ -2,6 +2,10 @@
 #define GAME_PATHCAREER_H
 // Shared by pathcareer.cpp and eventpath.cpp, which emits the classes' inlines after its static initializer.
 #include "game/common.h"
+#include "game/eventpath.h"
+#include "game/eve.h"
+#include "game/league.h"
+#include "game/race.h"
 #include "game/driver.h"
 #include "game/ident.h"
 #include "game/mcsys.h"
@@ -15,7 +19,6 @@ void AddMemCardChunk(u32 tag, u32 version, void* data, s32 size, void (*reset)(i
 void LoadEvPathAssets(void);
 void FreeEvPathAssets(void);
 int GetLastKeyChannel(void);
-void SetPlayerController(int a, int b);
 void ShowUnlockedCarsBetweenPoints(s32 a, s32 b, void* list, s32* x);
 void TallyRunAchievements(void);
 }
@@ -26,9 +29,6 @@ void TallyRunAchievements(void);
 
 #include "game/achquery.h"
 
-const char* GetTrackFriendlyName(const char* name);
-const char* GetEventTypeName(u32 type);
-const char* GetEventTypeDisplayName(u32 type);
 void IdentRegisterCallback(void (*cb)(int, int));
 int IsUnlockAll(void);
 int GetMaxExcitePoints(void);
@@ -43,9 +43,6 @@ const char* GetCareerCompletedChassis(void);
 const char* GetSpecialChassis(const char* name);
 const char* GetUnlockReason(const char* name);
 const char* GetExtremeUnlockReason(void);
-int GetEveMode(void);
-void UnloadEves(void);
-void LoadModeEves(int mode);
 void AchSetScoreLimiter(unsigned char on);
 void AchievementsQuery(AchQuery* q);
 void AchievementsCommitSession(void);
@@ -265,8 +262,6 @@ extern "C" {
 void InvalidateContest(Contest* c);
 void ClearBracket(Bracket* b);
 void UnloadPath(Path* p);
-void LoadAllSlotPaths(void);
-void UnloadAllSlotPaths(void);
 Path* GetCareerPath(int i);
 int IsCareerPathDone(int i);
 int IsEventPathDone(IPath* p);

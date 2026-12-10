@@ -1,6 +1,7 @@
 // Car pick screen (0x8025E034-0x8025FE8C): the car icon grid ("caricona.art", "caricons0.tex", ...)
 // with the chassis/uv fields. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/eve.h"
 #include "game/ident.h"
 #include "game/valtable.h"
 #include "game/locale.h"
@@ -180,9 +181,6 @@ static inline int FindIcon(IconTable* icons, const char* name) {
     return -1;
 }
 
-int GetEveMode(void);
-void UnloadEves(void);
-void LoadModeEves(int mode);
 extern "C" CupChoiceList* GetCareerPath(int i);
 extern "C" CarIconTable* LoadCarIconTable(void);
 extern "C" int SelectNextRecordsCup(int);

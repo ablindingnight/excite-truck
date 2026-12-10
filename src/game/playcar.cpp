@@ -7,6 +7,8 @@
 // mirror mode; its input always goes through a Recorder that stores each tick's input for replays.
 // Talks to: carbody, physdriver, aidriver, physics, amaster, options.
 #include "game/common.h"
+#include "game/csreplay.h"
+#include "game/league.h"
 #include "game/phystask.h"
 #include "game/physics.h"
 #include "game/options.h"
@@ -75,7 +77,6 @@ class RecorderIface;
 struct Recorder;
 
 extern "C" {
-s32 LeagueGetPlayerCount(void);
 int fn_801B89E0(void);
 void fn_801B665C(void);
 void fn_801B6664(HybridDriver* p);
@@ -88,7 +89,6 @@ void ResetPlayerTires(s32 pad);
 void fn_801797A8(s32 pad, const char* fmt, ...);
 IDriver* GetHybridPlayerDriver(HybridDriver* p);
 void fn_801B6660(void);
-int IsReplayRecording(void);
 void fn_801B6658(void);
 int fn_801B6668(void);
 void fn_801B6654(void);
@@ -616,7 +616,6 @@ u32 GetRecorderPacket(u8* p);
 int QuantizeTo16Bits(f32 x, f32 lo, f32 hi);
 int ConvertRangeToByte(f32 x, f32 lo, f32 hi);
 int QuantizeTo4Bits(f32 x, f32 lo, f32 hi);
-int IsReplayPlaying(void);
 void SetPhysicsFrame(s32 frame);
 int IsPlayerDrivingCar(s32 car);
 int IsPlayerActive(s32 car);

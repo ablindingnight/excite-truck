@@ -3,13 +3,11 @@
 // CSReplayStartReplayPlayback / CSReplayEndReplayPlayback are named from its messages.
 // Talks to: recordmgr.
 #include "game/common.h"
+#include "game/csreplay.h"
+#include "game/recordmgr.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 
-extern "C" {
-void UnlockRaceResults(void);
-void LockRaceResults(void);
-}
 
 u8 gReplayRecording = 1;
 u8 gReplayPlaying;

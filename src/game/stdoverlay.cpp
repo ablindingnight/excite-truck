@@ -4,6 +4,9 @@
 // Talks to: ovlayout, gradesched, locale, sound, phystask; used by the race modes.
 #include <math.h>
 #include "game/common.h"
+#include "game/grades.h"
+#include "game/gradesched.h"
+#include "game/difficulty.h"
 #include "game/driver.h"
 #include "game/stdoverlay.h"
 #include "game/gtext.h"
@@ -32,10 +35,8 @@ void* operator new(size_t size, const char* tag);
 extern "C" {
 ILayout* LoadOverlayLayout(const char* name);
 GameSound* CreateSound2D(const char* name, int flags);
-int GetDifficultyLevel(void);
 void DrawLayoutArtByName(ILayout* layout, const char* name, const char* set, int index);
 void DrawArtElem(ArtElem* art, u32 color, s32 tex);
-int FindGradeForScore(int score);
 void DrawTextElemDefault(TextElem* item);
 int GetCurrentGradeThreshold(void);
 void DrawLayoutTextF(ILayout* layout, const char* name, const char* fmt, ...);
@@ -46,7 +47,6 @@ void SetOutlineColor(u32 color);
 void DrawBlendedColoredTextElement(TextElem* a, TextElem* b, const char* fmt, f32 t, ...);
 }
 
-const char* GetGradeDisplayName(int grade);
 
 extern s32 gPhysicsFrame;  // frame counter
 extern f32 gPhysicsTime;  // current time

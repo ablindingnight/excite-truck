@@ -25,4 +25,15 @@ struct FanCell : FanData {
     void Clear(void);
 };
 
+// faninfo.cpp's functions, as it defines them.
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+FanCell*GetFanCell(short x, short z, int size);
+
+#ifdef __cplusplus
+}
+#endif
+
 #endif

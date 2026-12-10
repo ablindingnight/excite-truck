@@ -5,6 +5,7 @@
 // Main functions: ShowControlsMenu, InitDrivingOptions, ResetControls.
 // Talks to: options, inputbind, ident, uiapi, widgets, physdriver.
 #include "game/common.h"
+#include "game/league.h"
 #include "game/ident.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -102,16 +103,11 @@ public:
 struct ControlInputFields { int id, controller; u32 modifiers; u8 flag; };
 extern const int gControlsTableWidths[2];
 extern const char* gNothingText;
-int FindDriverIndex(int);
 void* GetOrCreatePhysDriver(int);
 void GetBindingText(char*, int, const ControlInputFields*);
 extern ControlsTable* gControlsTable;
 extern const char* gControllerConfigNames[];
 
-int LeagueGetPlayerCount(void);
-void LeagueSetPlayerCount(int);
-int GetPlayerController(int);
-void SetPlayerController(int, int);
 void SetOptionBooleanValue(ControlValueTableHandle, const char*, int);
 void SyncOptionBool(ControlValueTableHandle, const char*, u8*);
 void ResetControls(int, int, int);

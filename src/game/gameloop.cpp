@@ -8,6 +8,7 @@
 // Talks to: world, physics, overlay, escape, awards, cammgr, voldash, tedash and the other debug dashes.
 #include <string.h>
 #include "game/common.h"
+#include "game/league.h"
 #include "game/cammgr.h"
 #include "game/physics.h"
 #include "game/options.h"
@@ -108,7 +109,6 @@ void fn_80265D54(int unk);
 void fn_80265D50(void);
 void DisableHumanAwards(void);
 void SetTrackMusicCallbacks(int (*fn)(int), int unk);
-int FindDriverIndex(int pad);
 int HandlePopupInput(int key);
 void SetViewTargetCar(int index, int player);
 int fn_801E868C(int player, s32* type, s32* arg);

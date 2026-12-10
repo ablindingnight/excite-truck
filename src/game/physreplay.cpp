@@ -4,6 +4,7 @@
 // Names are guesses apart from the strings.
 // Talks to: phystask, collisionsound (handlers), replay.
 #include "game/common.h"
+#include "game/physreplay.h"
 #include "game/physics.h"
 #include "game/log.h"
 #include "game/moduletag.h"

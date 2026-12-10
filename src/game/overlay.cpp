@@ -12,6 +12,8 @@
 #include <string.h>
 #include <math.h>
 #include "game/common.h"
+#include "game/replay.h"
+#include "game/league.h"
 #include "game/carrival.h"
 #include "game/physics.h"
 #include "game/options.h"
@@ -130,7 +132,6 @@ void EnableKeyboardBindings(void);
 void LoadDashFonts(const char* name);
 void LoadDashboardAssets(void);
 void CreateDashSoundPlayer(void);
-int LeagueGetPlayerCount(void);
 void* AllocateVolumeHandle(const char* name);
 }  // extern "C"
 void InitOverlays(void);
@@ -152,7 +153,6 @@ int DrawPopup(void);
 int DrawTutorial(void);
 int GetControllerConfig(void);
 int HandlePopupInput(int key);
-int FindDriverIndex(int unk);
 void StartReturnToCarCam(int player);
 }  // extern "C"
 extern "C" {
@@ -176,7 +176,6 @@ extern s32 gOverlayLastTime;
 
 static inline int IsLongIntroMode(void) { return GetPhysicsMode() == kPhysModeLongIntro; }
 
-int IsReplayScreenActive(void);
 static inline int GetTime(void) { return IsReplayScreenActive() ? gOverlayLastTime : GetMilliseconds(); }
 
 // The closure screen's base: adds the "done" query and the continue prompt. Neither is defined

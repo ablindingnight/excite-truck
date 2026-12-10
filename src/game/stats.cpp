@@ -5,6 +5,7 @@
 // Talks to: ident, mcsys, driver, locale; read by the records screens, awards and loading.
 #include <string.h>
 #include "game/common.h"
+#include "game/stats.h"
 #include "game/ident.h"
 #include "game/valtable.h"
 #include "game/log.h"

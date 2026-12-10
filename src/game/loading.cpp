@@ -5,6 +5,10 @@
 // Talks to: gtext, gart, uidraw, stats, grades, gameloop, locale.
 #include <string.h>
 #include "game/common.h"
+#include "game/stats.h"
+#include "game/eve.h"
+#include "game/difficulty.h"
+#include "game/race.h"
 #include "game/driver.h"
 #include "game/physics.h"
 #include "game/ident.h"
@@ -107,19 +111,14 @@ char IsVolumeDashOpen(void);  /* PORT: the definition's width (x86 leaves the up
 void ResetTransformMatrix(DrawContext* ctx);
 void DrawLoadingScreenElements(DrawContext* ctx);
 void FinishUIFrame(void);
-const char* GetDifficultyString(const char* fmt, s32 difficulty, s32 event);
 int GetCareerPassingGrade(void);
 f32 CalculateTimeLimit(s32 event, s32 difficulty);
 }
-const char* GetEventDisplayName(int event);
 
 u32 StatsGetValue(int identity, u32 type, s32 event, int slot, u32 def);
 char* StatsFormatValue(u32 type, u32 value, char* buf, int size);
-const char* StatsGetLabel(u32 type);
 RecordEntry* StatsGetHighScore(int identity, s32 event, s32 key, int index);
 const char* GetGradeDisplayName(int grade);
-const char* GetTrackFriendlyName(const char* name);
-const char* GetTrackEnviron(const char* name);
 BOOL OptCarImage(void);
 BOOL OptCarIcon(void);
 

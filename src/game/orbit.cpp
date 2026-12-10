@@ -7,6 +7,7 @@
 // from the strings.
 // Talks to: aicar, phystask, amaster, arenabnd, random.
 #include "game/common.h"
+#include "game/difficulty.h"
 #include "game/phystask.h"
 #include "game/random.h"
 #include "game/valtable.h"
@@ -30,8 +31,6 @@ int strcmp(const char* a, const char* b);
 char* strchr(const char* s, int c);
 double atof(const char* s);
 void* memset(void* dst, int c, u32 n);
-f32 GetDifficultyFloat(const char* name);          // tuning value
-const char* GetDifficultyTuningString(const char* name);  // tuning string
 s32 GetEventLaps(const void* race);                // laps
 }  // extern "C"
 f32 Max(float, float);

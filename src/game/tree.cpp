@@ -96,7 +96,6 @@ struct TCell {
     void Swap();
 };
 
-extern "C" FanCell* GetFanCell(s16 x, s16 z, s16 size);
 
 class CollShape;
 class TreeVol {

@@ -3,6 +3,7 @@
 // guesses apart from the config key and texture.
 // Texture sfsquare.tex, switch "show_ground_sfline". Talks to: idealline, ground, mrender, texture.
 #include "game/common.h"
+#include "game/tutorial.h"
 #include "game/sfline.h"
 #include "game/ground.h"
 #include "game/mrender.h"
@@ -41,7 +42,6 @@ struct DrawList;
 
 SFConfig* GetRaceEventInfo(void);
 extern "C" {
-int IsTutorialTaskActive(void);
 SFPathSet* GetRacingLines(void);
 int SnapToGroundWithHint(s16* h, ValVec3* pos);
 double log2(double x);

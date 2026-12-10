@@ -6,6 +6,7 @@
 // Talks to: ident (profiles), mcsys (save chunk), locale (category names), driver and unlocks.
 #include <string.h>
 #include "game/common.h"
+#include "game/achieve.h"
 #include "game/ident.h"
 #include "game/world.h"
 #include "game/valtable.h"

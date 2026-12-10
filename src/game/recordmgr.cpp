@@ -6,6 +6,7 @@
 // Names are guesses apart from the allocation tags.
 // Talks to: deity, amaster, betarace, world, physics.
 #include "game/common.h"
+#include "game/recordmgr.h"
 #include "game/physics.h"
 #include "game/moduletag.h"
 #include "game/cartypes.h"

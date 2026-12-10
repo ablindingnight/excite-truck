@@ -5,6 +5,7 @@
 // guesses apart from the strings.
 // Talks to: world, animobj, animstream, model, sphcoll, event, carmodel, base64.
 #include "game/common.h"
+#include "game/difficulty.h"
 #include "game/random.h"
 #include "game/surftype.h"
 #include "game/ground.h"
@@ -375,8 +376,6 @@ struct EWState {
 
 extern "C" {
 int DecodeBase64String(void* out, int size, const char* text);
-s32 GetDifficultyLevelIndex(const char* level);
-s32 GetDifficultyLevel(void);
 void* LoadModelInfo(const char* model);
 void ReleaseModelInfo(void* model);
 void DrawModelMasked(void* model, const PlainValMatrix* f, int a, int mode);

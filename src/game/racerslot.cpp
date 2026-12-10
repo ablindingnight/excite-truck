@@ -1,6 +1,7 @@
 // Racer slots (0x8026A63C-0x8026B118): the four per-racer records built at start-up, the slot
 // constructor and the distance-along-axis helper. Names are guesses.
 #include "game/common.h"
+#include "game/csreplay.h"
 #include "game/racerslot.h"
 #include "game/phystask.h"
 #include "game/physics.h"
@@ -27,7 +28,6 @@ extern s32 gPhysicsFrame;  // frame counter
 extern f32 __float_epsilon[];
 
 extern "C" {
-int IsReplayPlaying(void);
 void SetSlowMotionScale(f32 t);
 int IsCarRacing(int car);
 int IsCrashCameraActive(void);

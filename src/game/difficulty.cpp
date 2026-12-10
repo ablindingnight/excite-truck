@@ -3,6 +3,8 @@
 // Names are guesses apart from the file names, level names and messages.
 // Talks to: eve (event values); read by the AI and race code.
 #include "game/common.h"
+#include "game/eve.h"
+#include "game/difficulty.h"
 #include "game/valtable.h"
 #include "game/log.h"
 #include "game/strfunc.h"
@@ -17,7 +19,6 @@ int strcasecmp(const char* a, const char* b);
 double atof(const char* s);
 }
 
-int GetNumEvents(void);
 
 
 void* operator new(size_t size, const char* tag);

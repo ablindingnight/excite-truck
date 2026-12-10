@@ -5,6 +5,10 @@
 // Main function: MenuDoChallengeMode (map, unlock messages, vehicle choice, launching the event).
 // Talks to: eve, driver, ident, recscreen, gtext, gart, uidraw.
 #include "game/common.h"
+#include "game/achieve.h"
+#include "game/grades.h"
+#include "game/eve.h"
+#include "game/league.h"
 #include "game/driver.h"
 #include "game/ident.h"
 #include "game/rmemcard.h"
@@ -236,9 +240,6 @@ public:
 
 }  // namespace
 
-int GetEveMode(void);
-void UnloadEves(void);
-void LoadModeEves(int mode);
 
 // A node pointer list with inline storage (initialised by fn_8026213C / fn_80262120).
 struct NodeVec {
@@ -308,13 +309,11 @@ struct CareerRun {
 };
 
 int IsSpecialChassisUnlocked(const char* name);
-void AchievementsClearSession(void);
 
 void* operator new(size_t size, const char* tag);
 
 extern "C" {
 ChalPath* GetChallengePath(int a);
-void SetPlayerController(int pad, int slot);
 void RunEventStart(CareerRun* r);
 extern u8 gChallengeUnlockPending;
 extern ChalPath* gChallengePath;
@@ -816,7 +815,6 @@ void EventNode::Update(void) {
     }
 }
 
-const char* GetGradeDisplayName(int grade);
 
 extern "C" {
 void CalculateScreenPosition(f32* x, f32* y, s32 lx, s32 ly);

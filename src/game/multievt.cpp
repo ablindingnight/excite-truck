@@ -5,6 +5,8 @@
 // ChooseMultiplayerEvent and at the end of the unit, and the two this-adjust thunk pairs (0x8024BDDC..) are the compiler's.
 // Talks to: eve, race, options, eventpath, mroll, gart.
 #include "game/common.h"
+#include "game/eve.h"
+#include "game/race.h"
 #include "game/options.h"
 #include "game/mem.h"
 #include "game/uianime.h"
@@ -132,8 +134,6 @@ int AllowAnyTrack(EventInfo* ev, const char* track) { return 1; }
 
 }  // extern "C"
 
-const char* GetTrackEnviron(const char* track);
-const char* GetEventDisplayName(int ev);
 
 struct EvPair {
     const char* track;  // offset 0x0
@@ -232,9 +232,6 @@ public:
     EvPick ents[64];   // offset 0x20
 };
 
-int GetNumTracks(void);
-int GetNumEvents(void);
-const char* GetTrackFriendlyName(const char* name);
 
 struct EvEntryBuf {
     s32 id;         // offset 0x0
@@ -713,7 +710,6 @@ int fn_8024A4C4(s32* track, s32* eve, s32* diff) { return ChooseMultiplayerEvent
 
 }  // extern "C"
 
-int GetNumTracks(void);
 
 
 

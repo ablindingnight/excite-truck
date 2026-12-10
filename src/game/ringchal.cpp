@@ -6,6 +6,13 @@
 // scores rings by size and difficulty. Names are guesses apart from the strings.
 // The Freestyle GameMode. Talks to: amaster, ring, gradesched, ovlayout, artanim, locale, model.
 #include "game/common.h"
+#include "game/replay.h"
+#include "game/modeinl.h"
+#include "game/tutorial.h"
+#include "game/awards.h"
+#include "game/grades.h"
+#include "game/gradesched.h"
+#include "game/difficulty.h"
 #include "game/phystask.h"
 #include "game/ident.h"
 #include "game/stdoverlay.h"
@@ -57,9 +64,6 @@ int strcmp(const char* a, const char* b);
 int strcasecmp(const char* a, const char* b);
 char* strstr(const char* s, const char* t);
 u32 strlen(const char* s);
-int FindGradeForScore(int score);                                // grade for a score
-s32 GetDifficultyLevel(void);
-s32 GetDifficultyTuningString(const char* key);
 void* CreateShadowEntry(void* xlo, const ValMatrix* m);
 void InitRings(void);
 void ActivateRingSetByName(const char* name);  // activate ring set
@@ -85,19 +89,14 @@ extern const ValueBinding gBindingEnd;
 
 extern "C" {
 void UpdateDashHelper(void);
-int IsTutorialTaskActive(void);
 }  // extern "C"
 extern "C" {
 void DrawBlendedTextElement(const TextElem* a, const TextElem* b, const char* fmt, f32 t, ...);
 f32 GetTextElemWidth(TextElem* e, const char* text);
-s32 GetGradeScoreThreshold(s32 a);
-s32 GetPassingGrade(void);
 void DrawLayoutArtByName(ILayout* l, const char* box, const char* set, int part);
 }  // extern "C"
 f32 Remap(float, float, float, float, float);
 extern "C" {
-f32 LerpFloat(f32 a, f32 b, f32 t);
-f32 SmoothStepSigned(f32 t);
 void DrawLayoutArtPart(ILayout* l, Box* b, const char* art, int part);
 void DrawTextElementf(TextElem* e, const char* fmt, ...);
 void DrawTextElemDefault(TextElem* e);
@@ -132,7 +131,6 @@ void PlaceCarOnGround(CarPlace* r, V2* pos, V2* dir);
 extern "C" {
 f32 GetTimeToGreenFlag(void);
 }  // extern "C"
-int IsReplayScreenActive(void);
 extern "C" {
 s32 CountPlayerRingEffects(void* rings);
 s32 CountRingsPassedByPlayer(const char* name, void* rings);
@@ -145,8 +143,6 @@ void Play__9GameSoundFv(GameSound* s);
 static inline int Playing__9GameSoundFv(GameSound* s) { return s->Playing(); }
 static inline void Play__9GameSoundFv(GameSound* s) { s->Play(); }
 #endif
-void PushRaceScoreAndGrade(int car, s32 score, s32 grade);
-void RecordAwardRaceTime(int car, int a, f32 t);
 }
 
 static inline f32 Time(void);
@@ -160,7 +156,6 @@ extern "C" GemRef FindRingPosition(const char* name, int n);
 extern "C" s32 AddTrackMapIcon(GemRef* g, void* art, int a);
 extern "C" void PlaceCarAtTeleport(CarPlace* r, struct ObjTeleport* t);
 
-const char* GetGradeDisplayName(int grade);
 void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
 

@@ -9,6 +9,12 @@
 // literals pooled behind them (the original .data layout; see betarace.cpp).
 #include <math.h>
 #include "game/common.h"
+#include "game/replay.h"
+#include "game/tutorial.h"
+#include "game/awards.h"
+#include "game/grades.h"
+#include "game/gradesched.h"
+#include "game/difficulty.h"
 #include "game/phystask.h"
 #include "game/physics.h"
 #include "game/options.h"
@@ -60,7 +66,6 @@ void* memset(void* d, int c, size_t n);
 }  // extern "C"
 const char* GetTrackResourceFileName(void);
 extern "C" {
-f32 GetDifficultyFloat(const char* name);  // tuning value
 void* CreateTriggerMaster(void);
 }
 
@@ -2000,9 +2005,7 @@ void ZoneMaster::DrawHits(FixedArray<GateHit, 8>* __restrict hits) {
 
 extern "C" {
 size_t strlen(const char* s);
-int FindGradeForScore(int score);
 }
-const char* GetGradeDisplayName(int grade);
 
 class LocString;
 
@@ -2106,19 +2109,12 @@ int ZoneHud::Update(ZoneCar* c) {
 extern "C" {
 f32 GetTimeToGreenFlag(void);
 }  // extern "C"
-int IsReplayScreenActive(void);
 extern "C" {
-void PushRaceScoreAndGrade(int car, int score, int grade);
-void RecordAwardRaceTime(int car, int a, f32 t);
 void* GetModelInfo(int id);
-int GetDifficultyLevel(void);
 void fn_801352B8(void* it);
 int fn_80135D60(void* it, int index);
 void fn_8013530C(void* it, int unk);
 void UpdateDashHelper(void);
-int IsTutorialTaskActive(void);
-int GetPassingGrade(void);
-int GetGradeScoreThreshold(int x);
 f32 GetTextElemWidth(TextElem* item, const char* text);
 void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
 extern s32 gPhysicsFrame;

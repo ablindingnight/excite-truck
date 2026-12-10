@@ -3,6 +3,9 @@
 // the layout and element names.
 // Main type: RecordsState. Talks to: stats, eve, race, ident, uitable, opsound.
 #include "game/common.h"
+#include "game/stats.h"
+#include "game/eve.h"
+#include "game/race.h"
 #include "game/ident.h"
 #include "game/uianime.h"
 #include "game/moduletag.h"
@@ -14,17 +17,8 @@ extern "C" int strcasecmp(const char* a, const char* b);
 
 #include "game/statistic.h"
 
-void UnloadEves(void);
 void LoadCareerEves(void);
-void LoadArcadeEves(void);
-int GetNumTracks(void);
-int GetNumEvents(void);
-const char* GetTrackEnviron(const char* name);
-const char* GetTrackFriendlyName(const char* name);
-const char* GetEventTypeDisplayName(u32 type);
-const char* GetEventTypeName(u32 type);
 u32 StatsGetTypeFromIndex(u32 index);
-const char* StatsGetLabel(u32 type);
 
 extern "C" int IsCareerModeActive(void);  // career mode active
 

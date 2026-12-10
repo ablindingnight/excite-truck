@@ -5,6 +5,8 @@
 // Talks to: gameloop (caller), physics, playcar, world, cscript, blimpcam.
 #include <stdio.h>
 #include "game/common.h"
+#include "game/replay.h"
+#include "game/league.h"
 #include "game/cammgr.h"
 #include "game/driver.h"
 #include "game/physics.h"
@@ -96,8 +98,6 @@ void QueuePrevViewTarget(int unk);
 void SetDebugCameraMode(int cam);
 int GetBlimpCamMode(void);
 void SetReplayRecording(int unk);
-int LeagueGetPlayerCount(void);
-int GetPlayerController(int player);
 void SetViewTargetCar(int index, int unk);
 ILayout* LoadOverlayLayout(const char* name);
 void StartReplayAndPauseAwards(void);
@@ -105,7 +105,6 @@ void EndReplayAndResumeAwards(void);
 int HasEarnedGrade(void);
 void fn_801E7E04(int a, int b);
 int IsPlaybackFinished(void);
-int FindDriverIndex(int unk);
 void SelectNextViewCar(int unk);
 void fn_801E882C(void);
 void PlayNextSound(void);

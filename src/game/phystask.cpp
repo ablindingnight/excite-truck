@@ -7,6 +7,11 @@
 // builds the state packet each frame; AppendPhysEvent queues events for the world.
 // Talks to: physics, carbody, deity, physcol, cammgr, physreplay, weather, interlude, amaster.
 #include "game/common.h"
+#include "game/physreplay.h"
+#include "game/csreplay.h"
+#include "game/interlude.h"
+#include "game/recordmgr.h"
+#include "game/league.h"
 #include "game/cammgr.h"
 #include "game/phystask.h"
 #include "game/physics.h"
@@ -42,9 +47,7 @@ void* memset(void* dst, int c, u32 n);
 void* memcpy(void* dst, const void* src, u32 n);
 void SetHeightMorphWeight(int i, f32 v);
 void SetHeightMorphSpeed(int i, f32 v);
-int IsReplayPlaying(void);
 int IsPlaybackFinished(void);
-int fn_801B526C(void);
 void SampleFenceRopes(void);
 void StepCarBodies(void);
 void UpdateUpdatables(void);
@@ -63,7 +66,6 @@ void UpdatePopupPause(void);
 void UpdateHeightDeforms(void);
 void SetWorldMorphWeight(int i, f32 v);
 void ProcessAlarmEvents(void);
-int IsInterludePlaying(void);
 void UpdateArenaMaster(void);
 void debug_event(void);
 void UpdateActionSequencesAndRumble(void);
@@ -101,7 +103,6 @@ void InitializePathManager(void);
 void InitUpdatables(void);
 void InitReplayFlags(void);
 void SeedRandomGenerator(int a, s32 b, s32 c);
-int LeagueGetPlayerCount(void);
 void ResetPhysReplay(void);
 void InitPhobList(void);
 void InitializeCollisionSoundManager(void);
@@ -175,7 +176,6 @@ void SetSoundListenerCount(int a);
 void EndUpdatables(void);
 void DeleteAllUpdatables(void);
 void SetGameSolGroup(void*);  // Group* (physcol.cpp)
-int IsReplayRecording(void);
 void ResetAllMorphGroups(void);
 void ClearAlarmEvents(void);
 void SavePopupSeenFlags(void);
@@ -200,11 +200,9 @@ void ResetLightning(void);
 void ResetUpdatables(void);
 void fn_802E4C18(int a);
 void StartReplayPlayback(void);
-void LockRaceResults(void);
 void PauseAwardsIfEnabled(void);
 void EndReplayPlayback(void);
 void ResumeAwards(void);
-void UnlockRaceResults(void);
 s32 GetCameraMode(int a);
 void UpdateCameraTracking(void* car, int i);
 void FillDeityStatus(void* p);

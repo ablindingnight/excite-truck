@@ -6,6 +6,8 @@
 #include <string.h>
 #include <stdlib.h>
 #include "game/common.h"
+#include "game/eve.h"
+#include "game/race.h"
 #include "game/valtable.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -20,8 +22,6 @@ void qsort(void* base, size_t num, size_t size, int (*cmp)(const void*, const vo
 void ResetTiresAndTweaks(void);
 void fn_80279488(void);
 }
-void LoadArcadeEves(void);
-void UnloadEves(void);
 
 struct EventType {
     u32 id;

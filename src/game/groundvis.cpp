@@ -127,7 +127,6 @@ void DrawTrees(void);
 void UpdateAndDrawTrees(void);
 void InitFanGround(void);
 void fn_802BE840(void);
-FanCell* GetFanCell(s16 x, s16 y, int lvl);
 void FillDefaultFanCells(void);
 void FanInfoSetVisibilityMasks(void);
 void InitWater(void);

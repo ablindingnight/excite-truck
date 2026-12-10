@@ -5,6 +5,7 @@
 #include <stdarg.h>
 #include <math.h>
 #include "game/common.h"
+#include "game/league.h"
 #include "game/driver.h"
 #include "game/options.h"
 #include "game/world.h"
@@ -108,7 +109,6 @@ ILayout* LoadOverlayLayout(const char* name);
 void SetOutlineColor(u32 color);
 void SetDefaultOutlineColor(void);
 void DrawBlendedColoredTextElement(TextElem* a, TextElem* b, const char* fmt, f32 t, ...);
-int LeagueGetPlayerCount(void);
 void SetUIVertex(Vertex* v, u32 color, f32 x, f32 y, f32 z, f32 u, f32 w);
 int GetTopUIContext(void);
 void RenderTextWithOutline(void);

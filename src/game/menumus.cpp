@@ -4,6 +4,7 @@
 // The pre-race song is "mus_prerace.sng".
 // Talks to: sound, unk_8020F3B4 (track music choices), loading, world.
 #include "game/common.h"
+#include "game/replay.h"
 #include "game/musicplr.h"
 #include "game/kernel.h"
 #include "game/mem.h"
@@ -25,7 +26,6 @@ void ResetTrackMusic(void);
 u8 HasTrackMusic(void);
 void UpdateTrackMusic(int a);
 }  // extern "C"
-int IsReplayScreenActive(void);
 extern "C" {
 int IsArenaDone(void);   // race over
 int IsResourceSetLoaded(const char* name);  // resource ready

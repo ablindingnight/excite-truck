@@ -20,4 +20,7 @@ public:
     s32 passing;        // offset 0x14
 };
 
+// grades.cpp's functions, as it defines them.
+const char*GetGradeDisplayName(int grade);
+
 #endif

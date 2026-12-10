@@ -3,6 +3,10 @@
 // the button event messages. Names are guesses apart from the strings.
 // Talks to: rjoy, joy, inputbind, options, playcar, phystask.
 #include "game/common.h"
+#include "game/physreplay.h"
+#include "game/interlude.h"
+#include "game/modeinl.h"
+#include "game/league.h"
 #include "game/carrival.h"
 #include "game/physics.h"
 #include "game/rjoy.h"
@@ -21,8 +25,6 @@ void SetRemoteRumble(int ch, f32 a, f32 b);
 void fn_802E85A8(int ch, f32 a, f32 b, f32 c);
 void fn_802E85AC(int ch, f32 a, f32 b);
 void PushRemoteTiltHistory(int ch);
-int fn_801B526C(void);
-int IsInterludePlaying(void);
 int IsDigitalBinding(void* b);  // button held
 int IsBindingJustPressed(void* b);  // button pressed
 void PostPlayerButtonEvent(int car, u32 kind, u32 idx);
@@ -30,7 +32,6 @@ s32 GetCameraMode(int car);
 void InitDriverInput(void);
 int SyncOptionBool(void* t, const char* name, u8* out);
 int GetOrSetOptionFloat(void* t, const char* name, f32* out);
-s32 GetPlayerController(s32 car);
 void BindInputKey(const char* a, const char* b, void* t);
 void SaveInputBinding(DButton* b, const char* name, void* t);
 void BindInputToDevice(DButton* b, const char* name);
@@ -39,7 +40,6 @@ void InitializeJoyStatus(int a);
 int IsBindingPressed(void* b);  // button down
 int ControlExists(void* b);  // button bound
 f32 GetJoystickAxisValue(void* b);  // button analog value
-f32 LerpFloat(f32 a, f32 b, f32 t);
 int fn_802E85B0(s32 ch);
 int GetFramesSincePause(void);
 }

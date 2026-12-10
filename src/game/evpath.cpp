@@ -4,6 +4,8 @@
 // guesses apart from the strings.
 // Talks to: eventpath, unlocks, recscreen, uiobjs, locale, difficulty.
 #include "game/common.h"
+#include "game/grades.h"
+#include "game/race.h"
 #include "game/ident.h"
 #include "game/gtime.h"
 #include "game/window.h"
@@ -66,7 +68,6 @@ public:
     T buf[N];  // offset 0xC
 };
 
-const char* GetEventTypeName(u32 type);
 
 extern "C" {
 void ShowEventRecordsMenu(u8* p, s32 a);
@@ -839,7 +840,6 @@ static inline void ReselectBar(int i) {
     }
 }
 
-const char* GetGradeDisplayName(int grade);
 
 
 // Copies s to d, at most n bytes in all, always terminating.

@@ -18,6 +18,13 @@
 #include <math.h>
 #include <stdarg.h>
 #include "game/common.h"
+#include "game/replay.h"
+#include "game/modeinl.h"
+#include "game/tutorial.h"
+#include "game/awards.h"
+#include "game/grades.h"
+#include "game/gradesched.h"
+#include "game/difficulty.h"
 #include "game/racerslot.h"
 #include "game/driver.h"
 #include "game/phystask.h"
@@ -69,7 +76,6 @@
 extern "C" {
 void* memset(void* d, int c, size_t n);
 int vsprintf(char* buf, const char* fmt, va_list args);
-int FindGradeForScore(s32 score);  // grade for a score
 }
 
 // The results-screen art animation player.
@@ -77,7 +83,6 @@ struct ArtXform;  // artanim.cpp
 #include "game/artplayer.h"
 #include "game/stopsound.h"
 
-const char* GetGradeDisplayName(int grade);
 
 extern s32 gPhysicsFrame;  // frame counter
 extern f32 gPhysicsTime;  // race clock
@@ -888,7 +893,6 @@ int HasGreenFlagStarted(void);
 DeityCar* GetDeityCarByIndex(int id);
 DeityCar* GetDeityCar(int id);
 f32 ActSeqGetResetTime(void* obj);
-void TutorialEvent(int a, int id, int b);
 void StartActionSequenceWithRumble(void* obj, int a, int b, V3* pos);
 void AwardBetaCar(int id, int kind, f32 v);
 void SetPlayerBoostFlag(int id, int n);
@@ -983,7 +987,6 @@ public:
 #include "game/tscale.h"
 
 extern "C" {
-f32 GetDifficultyFloat(const char* name);  // tuning value
 GameSound* CreateSound2D(const char* name, int flags);
 }  // extern "C"
 Settings* GetRaceEventInfo(void);
@@ -1233,8 +1236,6 @@ inline void SetV2(V2& d, const V2& s) {
 extern "C" {
 void SetOutlineColor(u32 color);
 void SetDefaultOutlineColor(void);
-u32 PackRgba(u8 r, u8 g, u8 b, u8 a);
-f32 LerpFloat(f32 a, f32 b, f32 t);
 int RoundToNearestInt(f32 x);
 void ScaleArtElemAroundCenter(ArtElem* e, f32 s);
 }  // extern "C"
@@ -1883,16 +1884,12 @@ struct StarSteps {
 
 
 extern "C" {
-f32 SmoothStepSigned(f32 x);  // ease in/out
-int GetPassingGrade(void);   // places that get a high score entry
 int GetTotalLaps(void);
 void DrawBoostGauge(int view);
 }  // extern "C"
 void DrawLapTitleOverlay(int);
 extern "C" {
-int IsTutorialTaskActive(void);
 void InterpolateTextElement(TextElem* out, const TextElem* a, const TextElem* b, f32 t);
-s32 GetDifficultyLevel(void);  // difficulty
 }
 extern ILayout* gBetaLayout;
 extern ILayout* gBetaLayout2Player;
@@ -2187,10 +2184,6 @@ void BetaCar::DrawWinner(ILayout* l) const {
     }
 }
 
-extern "C" {
-void RecordAwardRaceTime(int id, int done, f32 t);
-void PushRaceScoreAndGrade(int id, s32 total, s32 grade);
-}
 
 
 void BetaCar::DrawBonusStar(ILayout* l, int n) {
@@ -2385,7 +2378,6 @@ extern f32 gBetaTimeLimitScale;
 
 extern "C" {
 void WaitForResourceSet(const char* res);
-const char* GetDifficultyString(const char* key, int a, int event);
 
 // The retail data keeps this track name before the lap-limit strings.
 namespace {
@@ -2511,9 +2503,6 @@ static inline AnimBinding Bind(s32 t, const char* n, const void* p) {
     return b;
 }
 
-extern "C" {
-s32 GetDifficultyLevel(void);  // difficulty
-}
 
 // Helper name unproven: creates one finish animation. Setup stays a call because this inlined body, with Setup
 // expanded, is over the inline size limit.
@@ -2617,7 +2606,6 @@ extern f32 hispeedThresh;  // high-speed threshold
 extern f32 scoreFactor;  // score factor
 
 extern "C" {
-s32 GetDifficultyLevelIndex(const char* s);
 int sprintf(char* s, const char* fmt, ...);
 }
 
@@ -3006,9 +2994,7 @@ u8 ActSeqTriggerResets(void* seq);  /* PORT: the definition's width (x86 leaves 
 int fn_801D4904(void* seq);
 int fn_801D4900(void* seq);
 f32 GetTimeToGreenFlag(void);
-int IsTutorialTaskActive(void);
 }  // extern "C"
-int IsReplayScreenActive(void);
 extern "C" {
 void UpdatePickups(void);
 int IsCarFinished(int id);
@@ -3872,7 +3858,6 @@ inline void BetaMaster::c3(void) {}
 
 inline void BetaMaster::a3(void) {}
 
-extern "C" int IsTutorialDone(void);
 
 
 extern "C" {

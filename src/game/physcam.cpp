@@ -3,6 +3,7 @@
 // pit-mode checks and the angle/range helpers. Names are guesses apart from the strings.
 // Also the TV camera views. Talks to: cammgr, camstate, namedcam, idealline, ground, res.
 #include "game/common.h"
+#include "game/physreplay.h"
 #include "game/physics.h"
 #include "game/random.h"
 #include "game/kernel.h"
@@ -332,7 +333,6 @@ void TileCamRegionLongitudes(LineFollower* line, u32 id) {
     }
 }
 
-int fn_801B526C(void);
 ILPos fn_80136414(const LineFollower* f, u32 x);  // idealline: returns the ILPos by value
 u32 GetAbsoluteIlpos(LineFollower* f, const ILPos* p);
 

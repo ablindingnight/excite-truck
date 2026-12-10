@@ -10,6 +10,12 @@
 // their literals pooled behind them (the original .data layout; see betarace.cpp). LoadOverlays calls Reset/Load
 // instead of inlining them, so it is compiled without inlining.
 #include "game/common.h"
+#include "game/replay.h"
+#include "game/tutorial.h"
+#include "game/awards.h"
+#include "game/grades.h"
+#include "game/gradesched.h"
+#include "game/difficulty.h"
 #include "game/carinfo.h"
 #include "game/phystask.h"
 #include "game/random.h"
@@ -59,10 +65,7 @@ extern f32 gPhysicsTime;  // time
 extern "C" {
 void* memset(void* dst, int c, u32 n);
 u32 strlen(const char* s);
-int FindGradeForScore(int score);                                // grade for a score
 s32 LoadOverlayLayout(const char* name);
-s32 GetDifficultyLevel(void);
-s32 GetDifficultyTuningString(const char* key);
 }
 
 // JoyStatus: game/joy.h.
@@ -81,7 +84,6 @@ int IsPointInBoundSet(BoundSet* s, f32 x, f32 y);
 extern const ValueBinding gBindingEnd;
 
 
-const char* GetGradeDisplayName(int grade);
 void* operator new(size_t size, const char* tag);
 
 #include "game/configroot.h"
@@ -884,8 +886,6 @@ extern "C" {
 void UpdateDashHelper(void);
 void DrawBlendedTextElement(const TextElem* a, const TextElem* b, const char* fmt, f32 t, ...);
 f32 GetTextElemWidth(TextElem* e, const char* text);
-s32 GetGradeScoreThreshold(s32 a);
-s32 GetPassingGrade(void);
 }  // extern "C"
 extern "C" {
 void DrawRadar(ILayout* l, s32 tex, int car, f32 size);  // radar
@@ -904,13 +904,7 @@ extern "C" {
 void RestoreCarDamage(RaceCarRec* car);
 void PlaceCarOnGround(CarPlace* r, V2* pos, V2* dir);
 f32 GetTimeToGreenFlag(void);  // race time
-int IsTutorialTaskActive(void);
 }  // extern "C"
-int IsReplayScreenActive(void);
-extern "C" {
-void PushRaceScoreAndGrade(int id, s32 total, s32 grade);
-void RecordAwardRaceTime(int id, int done, f32 t);
-}
 
 inline s32 CrushCar::Score(void) { return bonus + gCrushTuningValues.pointsPerKill * (fC + f8); }
 

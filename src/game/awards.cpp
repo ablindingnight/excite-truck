@@ -7,6 +7,12 @@
 // Handlers: IntStatHandler / RealStatHandler.
 // Talks to: stats, achieve, betarace, ovlayout and artanim (pop-ups), ident.
 #include "game/common.h"
+#include "game/tutorial.h"
+#include "game/awards.h"
+#include "game/stats.h"
+#include "game/grades.h"
+#include "game/eve.h"
+#include "game/difficulty.h"
 #include "game/racerslot.h"
 #include "game/driver.h"
 #include "game/ident.h"
@@ -35,13 +41,11 @@ void* memset(void* dst, int c, size_t n);
 extern "C" {
 void* LoadOverlayLayout(const char* name);  // layout
 int GetNeededGrade(void);
-int IsTutorialTaskActive(void);
 void* CreateSound2D(const char* name, int a);
 extern f32 __float_max[];  // FLT_MAX (MSL)
 extern f32 __float_epsilon[];  // FLT_EPSILON
 }
 
-int GetNumEvents(void);
 u32 StatsGetTypeFromIndex(u32 i);
 void AchievementsAdd(int category, long value);
 void AchievementsAddModelStat(int category, const char* model, long value);
@@ -51,7 +55,6 @@ void* operator new(size_t size, const char* name);
 void operator delete(void* p);
 
 int StatsGetHighScoreCount(int slot, long event, long difficulty);
-const char* GetGradeDisplayName(int grade);
 
 HighScore* StatsGetHighScore(int slot, long event, long difficulty, int a);
 
@@ -596,10 +599,8 @@ StatHandler* StatHandler_Create(u32 type, const StatDesc* d) {
 }  // extern "C"
 
 
-const char* StatsGetLabel(u32 type);
 
 extern "C" {
-int GetDifficultyLevel(void);
 void DrawOverlayBox(GartElem* box, u32 color, gArtSet* art);
 void DrawTextElementf(TextElem* e, const char* fmt, ...);
 void DrawTextElemDefault(TextElem* e);

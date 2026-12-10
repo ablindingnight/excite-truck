@@ -6,6 +6,9 @@
 // strings.
 // Talks to: eve, ident, stats, grades, driver; pathcareer adds the concrete classes.
 #include "game/common.h"
+#include "game/eventpath.h"
+#include "game/eve.h"
+#include "game/difficulty.h"
 #include "game/driver.h"
 #include "game/ident.h"
 #include "game/cmdline.h"
@@ -22,18 +25,12 @@
 extern "C" {
 int strcmp(const char* a, const char* b);
 int strcasecmp(const char* a, const char* b);
-int GetDifficultyLevelIndex(const char* difficulty);
-const char* GetDifficultyString(const char* key, int difficulty, int event);
 }
 
 // HighScore: game/highscore.h.
-int GetNumEvents(void);
 int FindGrade(const char* name);
 HighScore* StatsGetHighScore(int slot, long event, long difficulty, int a);
 void StatsAddHighScore(int slot, long event, long difficulty, const char* name, long score, long grade, f32 time);
-int GetEveMode(void);
-void UnloadEves(void);
-void LoadModeEves(int mode);
 void SetPlayerDriver(long a, int b);
 void* operator new(size_t size, const char* name);
 void operator delete(void* p);
