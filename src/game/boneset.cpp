@@ -14,13 +14,9 @@
 #include "game/mtx33.h"
 #include "game/quat.h"
 
-struct BFrame {
-    Mtx33 r;  // offset 0x0
-    BVec t;    // offset 0x24
-};
 
 struct Bone {
-    BFrame rest;  // offset 0x0
+    ValMatrix rest;  // offset 0x0
     s32 parent;   // offset 0x30
     s32 dest;     // offset 0x34
 };
@@ -41,8 +37,8 @@ struct ModelChunks {
 
 extern "C" {
 ModelChunks* GetModelInfo(s32 model);
-s32 fn_802C7A38(int a, const BFrame* m, s32 n);
-void TransformPointByMtx(BVec* out, const BVec* v, const BFrame* m);
+s32 fn_802C7A38(int a, const ValMatrix* m, s32 n);
+void TransformPointByMtx(BVec* out, const BVec* v, const ValMatrix* m);
 void TransposeMat3(Mtx33* m);
 void AddVec3(BVec* out, const BVec* a, const BVec* b);
 void SubtractVec3(BVec* out, const BVec* a, const BVec* b);
@@ -126,7 +122,7 @@ static inline void Transpose(Mtx33* m) {
 
 extern "C" {
 
-void RotateBoneVector(BVec* out, const BVec* in, const BFrame* m);
+void RotateBoneVector(BVec* out, const BVec* in, const ValMatrix* m);
 
 BoneSet* GetModelBoneSet(s32 model) {
     ModelChunks* d = GetModelInfo(model);
@@ -153,55 +149,55 @@ void CopyBoneSet(const BoneSet* set, Bone* out, s32* n) {
 
 // PROVISIONAL: scratch storage/address ownership and names. The loop and all
 // emitted bytes match retail; original author declarations remain unknown.
-s32 ComputeBoneTransforms(const BoneSet* set, const Quat* pose, int n, BFrame* root) {
-    BFrame world[32];
-    BFrame skin[32];
+s32 ComputeBoneTransforms(const BoneSet* set, const Quat* pose, int n, ValMatrix* root) {
+    ValMatrix world[32];
+    ValMatrix skin[32];
     Mtx33* rotation;
     Mtx33* inverse;
     Mtx33* product;
     const Bone* bone;
     const Quat* q;
-    BFrame* wa;
-    BFrame local;
-    BFrame parent;
+    ValMatrix* wa;
+    ValMatrix local;
+    ValMatrix parent;
     Mtx33 rot;
-    BFrame t;
+    ValMatrix t;
     Mtx33 m;
-    BFrame a;
+    ValMatrix a;
     int i = 0;
     if (n > 0) {
         q = pose;
         rotation = &rot;
         inverse = &m;
-        product = &t.r;
+        product = &t.basis;
         for (bone = set->bones, wa = world; i < n; bone++, q++, wa++, i++) {
             const Bone* b = bone;
             local = b->rest;
             if (b->parent < 1) {
-                parent.r.Identity();
-                parent.t.x = 0.0f;
-                parent.t.y = 0.0f;
-                parent.t.z = 0.0f;
+                parent.basis.Identity();
+                parent.origin.x = 0.0f;
+                parent.origin.y = 0.0f;
+                parent.origin.z = 0.0f;
             } else {
                 parent = world[b->parent];
             }
             QuatToMtx(rotation, q + 1);
-            *inverse = local.r;
+            *inverse = local.basis;
             Transpose(inverse);
             MtxMul(*product, *inverse, *rotation);
-            MulVecM(&t.t, &local.t, product);
-            t.t.x *= -1.0f;
-            t.t.y *= -1.0f;
-            t.t.z *= -1.0f;
-            TransformPointByMtx(&a.t, &t.t, &local);
-            Mat3Mul(&a.r, &t.r, &local.r);
-            TransformPointByMtx(&wa->t, &a.t, &parent);
-            Mat3Mul(&wa->r, &a.r, &parent.r);
+            MulVecM(&t.origin, &local.origin, product);
+            t.origin.x *= -1.0f;
+            t.origin.y *= -1.0f;
+            t.origin.z *= -1.0f;
+            TransformPointByMtx(&a.origin, &t.origin, &local);
+            Mat3Mul(&a.basis, &t.basis, &local.basis);
+            TransformPointByMtx(&wa->origin, &a.origin, &parent);
+            Mat3Mul(&wa->basis, &a.basis, &parent.basis);
         }
     }
-    world[0].t.x = pose[0].x;
-    world[0].t.y = pose[0].y;
-    world[0].t.z = pose[0].z;
+    world[0].origin.x = pose[0].x;
+    world[0].origin.y = pose[0].y;
+    world[0].origin.z = pose[0].z;
     if (root) {
         *root = world[0];
     }
@@ -215,46 +211,46 @@ s32 ComputeBoneTransforms(const BoneSet* set, const Quat* pose, int n, BFrame* r
     return fn_802C7A38(0, skin, nd);
 }
 
-s32 UpdateBoneTransforms(const BoneSet* set, const BFrame* world, int n, BFrame* root) {
-    BFrame skin[32];
+s32 UpdateBoneTransforms(const BoneSet* set, const ValMatrix* world, int n, ValMatrix* root) {
+    ValMatrix skin[32];
     if (root) {
         *root = world[0];
     }
     const Bone* b = set->bones;
-    const BFrame* p = world;
+    const ValMatrix* p = world;
     s32 nd = set->numDest;
     for (int i = 0; i < n; b++, p++, i++) {
         s32 d = b->dest;
         if (d >= 0) {
-            BFrame w = *p;
-            Mtx33 l = b->rest.r;
+            ValMatrix w = *p;
+            Mtx33 l = b->rest.basis;
             TransposeMat3(&l);
-            BFrame* s = &skin[d];
-            Mat3Mul(&s->r, &w.r, &l);
+            ValMatrix* s = &skin[d];
+            Mat3Mul(&s->basis, &w.basis, &l);
             Vec3Storage tmp;
-            RotateBoneVector(&tmp, &b->rest.t, s);
-            BVec* t = &s->t;
-            SubtractVec3(t, &b->rest.t, &tmp);
-            const BVec* t2 = &s->t;
-            AddVec3(t, t2, &w.t);
-            SubtractVec3(t, t2, &b->rest.t);
+            RotateBoneVector(&tmp, &b->rest.origin, s);
+            BVec* t = &s->origin;
+            SubtractVec3(t, &b->rest.origin, &tmp);
+            const BVec* t2 = &s->origin;
+            AddVec3(t, t2, &w.origin);
+            SubtractVec3(t, t2, &b->rest.origin);
         }
     }
     return fn_802C7A38(0, skin, nd);
 }
 
-void RotateBoneVector(BVec* out, const BVec* in, const BFrame* m) {
+void RotateBoneVector(BVec* out, const BVec* in, const ValMatrix* m) {
     if (out == in) {
-        f32 x = Dot3(in->x, m->r.x.x, in->y, m->r.y.x, in->z, m->r.z.x);
-        f32 y = Dot3(in->x, m->r.x.y, in->y, m->r.y.y, in->z, m->r.z.y);
-        f32 z = Dot3(in->x, m->r.x.z, in->y, m->r.y.z, in->z, m->r.z.z);
+        f32 x = Dot3(in->x, m->basis.x.x, in->y, m->basis.y.x, in->z, m->basis.z.x);
+        f32 y = Dot3(in->x, m->basis.x.y, in->y, m->basis.y.y, in->z, m->basis.z.y);
+        f32 z = Dot3(in->x, m->basis.x.z, in->y, m->basis.y.z, in->z, m->basis.z.z);
         out->x = x;
         out->y = y;
         out->z = z;
     } else {
-        out->x = Dot3(in->x, m->r.x.x, in->y, m->r.y.x, in->z, m->r.z.x);
-        out->y = Dot3(in->x, m->r.x.y, in->y, m->r.y.y, in->z, m->r.z.y);
-        out->z = Dot3(in->x, m->r.x.z, in->y, m->r.y.z, in->z, m->r.z.z);
+        out->x = Dot3(in->x, m->basis.x.x, in->y, m->basis.y.x, in->z, m->basis.z.x);
+        out->y = Dot3(in->x, m->basis.x.y, in->y, m->basis.y.y, in->z, m->basis.z.y);
+        out->z = Dot3(in->x, m->basis.x.z, in->y, m->basis.y.z, in->z, m->basis.z.z);
     }
 }
 
