@@ -3,6 +3,7 @@
 // against raw field offsets; the large routines are still stubs. Names are guesses apart from the
 // strings.
 #include "game/common.h"
+#include "game/tadds.h"
 #include "game/moduletag.h"
 #include "game/carbody.h"
 #include "game/units.h"
@@ -492,7 +493,6 @@ void ComputeRiderBonePoses(BonePose* out, const BVec* pts, const BoneLink* links
 struct RiderLinks {
     BoneLink l[6];
 };
-template <class O, class D> static inline void DmPush(O* o, const D* d, f32 k) { o->x = o->x + d->x * k; o->y = o->y + d->y * k; o->z = o->z + d->z * k; }  /* Helper name unproven: three inches along an axis */
 
 extern "C" {
 extern const RiderLinks gRiderLinks;
@@ -630,8 +630,8 @@ void DrawDriverModel(DriverModel* d, const CarDrawState* car, int show) {
     Mat3Mul(&pose[3].rot, &tilt, &pose[3].rot);
     links = gRiderLinks;
     ComputeRiderBonePoses(pose, pts, links.l, 6, (u8*)bones, (BonePose*)&m);
-    DmPush(&pose[9].pos, &pose[8].rot.x, In(3.0f));
-    DmPush(&pose[6].pos, &pose[5].rot.x, In(3.0f));
+    TAddS(&pose[9].pos, &pose[9].pos, &pose[8].rot.x, In(3.0f));
+    TAddS(&pose[6].pos, &pose[6].pos, &pose[5].rot.x, In(3.0f));
     Mat3FromEuler(&turn, RVec3(d->yaw, 0.0f, 0.0f));
     Mat3Mul(&pose[0].rot, &turn, &pose[0].rot);
     BVec root = pose[0].pos;
