@@ -206,9 +206,9 @@ void ReleaseCarResource(const char* car) {
     }
 }
 
-void fn_8000AADC(RaceSetup* rs) { QueueTrackResources(); }
+void QueueRaceTrackRes(RaceSetup* rs) { QueueTrackResources(); }
 
-void fn_8000AAE0(RaceSetup* rs) { ReleaseTrackResources(); }
+void ReleaseRaceTrackRes(RaceSetup* rs) { ReleaseTrackResources(); }
 
 void ReleaseCarResources(RaceSetup* rs) {
     for (int i = 0; i < rs->cars.count; i++) {
@@ -216,11 +216,11 @@ void ReleaseCarResources(RaceSetup* rs) {
     }
 }
 
-void fn_8000AB44(RaceSetup* rs) { CheckWeatherResource(); }
+void CheckRaceWeather(RaceSetup* rs) { CheckWeatherResource(); }
 
 void PreloadRace(RaceSetup* rs, DAVMap* map) {
     PreloadTrack(rs);
-    fn_8000AADC(rs);
+    QueueRaceTrackRes(rs);
     FillCarsFromDavMap(rs, map);
     for (int i = 0; i < rs->cars.count; i++) {
         QueueCarResource(rs->cars.defs[i].vehicleName);
@@ -233,7 +233,7 @@ void PreloadRace(RaceSetup* rs, DAVMap* map) {
 void UnloadRace(RaceSetup* rs) {
     ReleaseResourceSet("overlays.res");
     ReleaseCarResources(rs);
-    fn_8000AAE0(rs);
+    ReleaseRaceTrackRes(rs);
     UnloadTrackData(rs);
 }
 

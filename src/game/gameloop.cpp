@@ -148,7 +148,7 @@ void ResetTevAlpha(void);
 
 // overlay.cpp / escape.cpp / replay.cpp / raceload.cpp (C++ linkage; this part of the file sits in an extern "C" block)
 extern "C++" {
-void fn_8000AB44(RaceSetup* rs);
+void CheckRaceWeather(RaceSetup* rs);
 void ResetRaceOverlays(void);
 int fn_800075A0(int player);
 int SendOverlayKey(int player, u32 type, int key);
@@ -400,7 +400,7 @@ void gameloop_begin(RaceSetup* rs) {
     BeginWorld(rs);
     SetWorldCallback(fn_8000AEC4, "gameloop");
     WaitForResourceSet("overlays.res");
-    ((void (*)(void))fn_8000AB44)();  // retail passes no argument (r3 is left over)
+    ((void (*)(void))CheckRaceWeather)();  // retail passes no argument (r3 is left over)
     LoadUiFont();
     StartAwardRecordAnimation();
     LoadTutorialAssets();
