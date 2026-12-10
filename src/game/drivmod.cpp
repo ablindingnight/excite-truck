@@ -349,10 +349,6 @@ void FreeDriverModel(DriverModel* p) {
 typedef Mat3 BRot;
 
 // A posed bone: rotation and position in the model's frame.
-struct BonePose {
-    BRot rot;  // offset 0x0
-    BVec pos;  // offset 0x24
-};
 
 // One bone of the rider: which pose slot, the skeleton point it sits on and the child point it aims at.
 struct BoneLink {
@@ -416,32 +412,32 @@ extern "C" {
 template <class O, class A, class B> static inline void TSub(O* o, const A* a, const B* b) { o->x = a->x - b->x; o->y = a->y - b->y; o->z = a->z - b->z; }  /* Helper name unproven */
 extern "C" {
 
-void ComputeRiderBonePoses(BonePose* out, const BVec* pts, const BoneLink* links, int n, const u8* bind, const BonePose* f) {
+void ComputeRiderBonePoses(PlainValMatrix* out, const BVec* pts, const BoneLink* links, int n, const u8* bind, const PlainValMatrix* f) {
     for (int i = 0; i < n; i++) {
         const BoneLink* p = &links[i];
-        BonePose* o = &out[p->index];
+        PlainValMatrix* o = &out[p->index];
         const BRot* b = (const BRot*)(bind + p->index * 0x38);
         BVec v;
-        const ValVec3* origin = &f->pos;
+        const ValVec3* origin = &f->origin;
         TSub(&v, &pts[p->point], origin);
         {
-            f32 x = Dot3(v.x, f->rot.x.x, v.y, f->rot.x.y, v.z, f->rot.x.z);
-            f32 y = Dot3(v.x, f->rot.y.x, v.y, f->rot.y.y, v.z, f->rot.y.z);
-            f32 z = Dot3(v.x, f->rot.z.x, v.y, f->rot.z.y, v.z, f->rot.z.z);
+            f32 x = Dot3(v.x, f->basis.x.x, v.y, f->basis.x.y, v.z, f->basis.x.z);
+            f32 y = Dot3(v.x, f->basis.y.x, v.y, f->basis.y.y, v.z, f->basis.y.z);
+            f32 z = Dot3(v.x, f->basis.z.x, v.y, f->basis.z.y, v.z, f->basis.z.z);
             v.x = x;
             v.y = y;
             v.z = z;
         }
-        o->pos = v;
+        o->origin = v;
         if (p->child >= 0) {
             BVec c;
-            c.x = pts[p->child].x - f->pos.x;
-            c.y = pts[p->child].y - f->pos.y;
-            c.z = pts[p->child].z - f->pos.z;
+            c.x = pts[p->child].x - f->origin.x;
+            c.y = pts[p->child].y - f->origin.y;
+            c.z = pts[p->child].z - f->origin.z;
             {
-                f32 x = Dot3(c.x, f->rot.x.x, c.y, f->rot.x.y, c.z, f->rot.x.z);
-                f32 y = Dot3(c.x, f->rot.y.x, c.y, f->rot.y.y, c.z, f->rot.y.z);
-                f32 z = Dot3(c.x, f->rot.z.x, c.y, f->rot.z.y, c.z, f->rot.z.z);
+                f32 x = Dot3(c.x, f->basis.x.x, c.y, f->basis.x.y, c.z, f->basis.x.z);
+                f32 y = Dot3(c.x, f->basis.y.x, c.y, f->basis.y.y, c.z, f->basis.y.z);
+                f32 z = Dot3(c.x, f->basis.z.x, c.y, f->basis.z.y, c.z, f->basis.z.z);
                 c.x = x;
                 c.y = y;
                 c.z = z;
@@ -466,9 +462,9 @@ void ComputeRiderBonePoses(BonePose* out, const BVec* pts, const BoneLink* links
             } else {
                 SetIdentity(&m.x.x);
             }
-            o->rot = m;
+            o->basis = m;
         } else {
-            o->rot = *b;
+            o->basis = *b;
         }
     }
 }
@@ -486,7 +482,7 @@ extern const RiderLinks gRiderLinks;
 void SetJointRotationZ(u8* helper, f32 angle);
 void DrawJointModel(u8* helper, PlainValMatrix* m);
 void ComputeJointWorldMatrix(PlainValMatrix* out, u8* helper, const PlainValMatrix* frame);
-s32 UpdateBoneTransforms(u8* skel, BonePose* bones, int n, int x);
+s32 UpdateBoneTransforms(u8* skel, PlainValMatrix* bones, int n, int x);
 void DrawModelMasked(s32 model, const PlainValMatrix* m, s32 a, int b);
 
 // Per-frame rider update for car state `car`: steering lean, seat frame, the body twist from yaw and roll,
@@ -502,14 +498,14 @@ static inline void OffsetOrigin(PlainValMatrix* m, const ValVec3* p) {
     m->origin.z = m->origin.z + off.z;
 }
 void DrawDriverModel(DriverModel* d, const CarDrawState* car, int show) {
-    BonePose pose[32];
+    PlainValMatrix pose[32];
     DBone bones[32];
     BVec pts[32];
     RiderLinks links;
     PlainValMatrix m;
     BRot rot;
     PlainValMatrix m2;
-    BonePose rm;
+    PlainValMatrix rm;
     BRot tilt;
     BRot turn;
     s32 cnt;
@@ -589,43 +585,43 @@ void DrawDriverModel(DriverModel* d, const CarDrawState* car, int show) {
     CopyBoneSet(d->skel, bones, &n);
     // Retail builds this pose and never reads it (its user was stripped): the compiler splits it into one home
     // per member (IRO_ScalarizeClassDataMembers), the six dead stores in 240 extra frame bytes. The loop reads rot.
-    rm.rot = rot;
-    rm.pos.x = 0.0f;
-    rm.pos.y = 0.0f;
-    rm.pos.z = 0.0f;
-    BonePose* pp = pose;
+    rm.basis = rot;
+    rm.origin.x = 0.0f;
+    rm.origin.y = 0.0f;
+    rm.origin.z = 0.0f;
+    PlainValMatrix* pp = pose;
     DBone* bone = bones;
     for (int k = 0; k < n; bone++, pp++, k++) {
         if (k) {
-            MulM(&pp->rot.x.x, &bone->m.basis.x.x, &rot.x.x);
-            MulVecM(&pp->pos, &bone->m.origin, &rot);
+            MulM(&pp->basis.x.x, &bone->m.basis.x.x, &rot.x.x);
+            MulVecM(&pp->origin, &bone->m.origin, &rot);
         } else {
-            *pp = *(BonePose*)bone;
+            *pp = bone->m;
         }
-        f32 xv = pp->pos.x;
-        pp->pos.x = xv + d->butt.x;
-        f32 yv = pp->pos.y;
-        pp->pos.y = yv + d->butt.y;
-        f32 zv = pp->pos.z;
-        pp->pos.z = zv + d->butt.z;
+        f32 xv = pp->origin.x;
+        pp->origin.x = xv + d->butt.x;
+        f32 yv = pp->origin.y;
+        pp->origin.y = yv + d->butt.y;
+        f32 zv = pp->origin.z;
+        pp->origin.z = zv + d->butt.z;
     }
     f32 z = 2.5f * -car->f238;
     z += car->f3C * DegToRad(-10.0f);
     f32 y = car->f3C * DegToRad(15.0f);
     f32 lean = MaxF(MinF(DegToRad(15.0f), 8.0f * car->f23C), -DegToRad(15.0f));
     Mat3FromEuler(&tilt, RVec3(1.5f * car->f240 - lean, y, z));
-    Mat3Mul(&pose[3].rot, &tilt, &pose[3].rot);
+    Mat3Mul(&pose[3].basis, &tilt, &pose[3].basis);
     links = gRiderLinks;
-    ComputeRiderBonePoses(pose, pts, links.l, 6, (u8*)bones, (BonePose*)&m);
-    TAddS(&pose[9].pos, &pose[9].pos, &pose[8].rot.x, In(3.0f));
-    TAddS(&pose[6].pos, &pose[6].pos, &pose[5].rot.x, In(3.0f));
+    ComputeRiderBonePoses(pose, pts, links.l, 6, (u8*)bones, &m);
+    TAddS(&pose[9].origin, &pose[9].origin, &pose[8].basis.x, In(3.0f));
+    TAddS(&pose[6].origin, &pose[6].origin, &pose[5].basis.x, In(3.0f));
     Mat3FromEuler(&turn, RVec3(d->yaw, 0.0f, 0.0f));
-    Mat3Mul(&pose[0].rot, &turn, &pose[0].rot);
-    BVec root = pose[0].pos;
+    Mat3Mul(&pose[0].basis, &turn, &pose[0].basis);
+    BVec root = pose[0].origin;
     for (int i = 0; i < n; i++) {
-        pose[i].pos.x -= root.x;
-        pose[i].pos.y -= root.y;
-        pose[i].pos.z -= root.z;
+        pose[i].origin.x -= root.x;
+        pose[i].origin.y -= root.y;
+        pose[i].origin.z -= root.z;
     }
     s32 r = UpdateBoneTransforms(d->skel, pose, n, 0);
     m2 = m;
