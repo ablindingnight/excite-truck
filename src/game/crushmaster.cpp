@@ -96,13 +96,6 @@ static inline void Play(GameSound* s) {
     }
 }
 
-static inline void PlayIdle(GameSound* s) {
-    if (s && !s->playing) {
-        s->Play();
-    }
-}
-
-
 #define CLAMP01(x) ((x) = MIN(1.0f, (x)), (x) = MAX((x), 0.0f))
 
 static inline f32 InvLerpClamped(f32 a, f32 b, f32 x) {

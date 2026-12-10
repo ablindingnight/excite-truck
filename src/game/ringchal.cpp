@@ -204,13 +204,6 @@ static inline void Play(GameSound* s) {
     }
 }
 
-static inline void PlayIdle(GameSound* s) {
-    if (s && !s->playing) {
-        s->Play();
-    }
-}
-
-
 /* Helper name unproven */
 static inline f32 UnlerpClamped(f32 a, f32 b, f32 x) {
     return MaxF(MinF(1.0f, (x - a) / (b - a)), 0.0f);

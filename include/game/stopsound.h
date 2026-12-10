@@ -12,4 +12,11 @@ static inline void StopSound(GameSound* s) {
     }
 }
 
+// Starts an optional sound unless it is already playing (crushmaster, ringchal).
+static inline void PlayIdle(GameSound* s) {
+    if (s && !s->playing) {
+        s->Play();
+    }
+}
+
 #endif
