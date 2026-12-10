@@ -373,7 +373,7 @@ public:
     virtual u32 vf24(void);
     virtual void vf28(u32 v);
     virtual ~StaticCollObject(void);
-    RMtx pose;               // offset 0x4
+    PlainValMatrix pose;     // offset 0x4
     u32 f34;                 // offset 0x34
     u32 f38;                 // offset 0x38
     CollShape* shape;        // offset 0x3C

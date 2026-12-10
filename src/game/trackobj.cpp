@@ -1351,7 +1351,7 @@ PlainValMatrix* AddSolObj(CollShape* s, const PlainValMatrix* f, s32 event) {
     StaticCollObject* o = NewSolObj(id, event, s, f, node);
     o->next = b->head;
     b->head = o;
-    return (PlainValMatrix*)&o->pose;
+    return &o->pose;
 }
 
 void FinishTrackObjects(void) {
@@ -1369,7 +1369,7 @@ void LoadTrackObjectVolumes(void) {
             for (int j = 0; j < f->count; j++) {
                 StaticCollObject* e = f->ents[j];
                 if ((s32)e->f38 == s->id) {
-                    s->vol = (PlainValMatrix*)&e->pose;
+                    s->vol = &e->pose;
                     break;
                 }
             }
@@ -1717,7 +1717,7 @@ inline PlainValMatrix* CreateCollisionFrame(SolBuilder* b, s32 id, s32 event, Co
     StaticCollObject* o = NewSolObj(id, event, s, f, node);
     o->next = b->head;
     b->head = o;
-    return (PlainValMatrix*)&o->pose;
+    return &o->pose;
 }
 
 static inline const char* AllocTubeVolume(const char* tag = "ewcv:tubevol") { return tag; }

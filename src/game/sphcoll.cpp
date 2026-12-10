@@ -3622,17 +3622,17 @@ void DropAttachedVolumeToGround(StaticCollObject* p) {
     s32 type = ((CollShape*)o)->type;
     if (type == 'SPHR') {
         GetGroundHeightAt(((SphereShape*)o)->f34.x, ((SphereShape*)o)->f34.z, &((SphereShape*)o)->f34.y, 0);
-        GetGroundHeightAt(p->pose.pos.x, p->pose.pos.z, &p->pose.pos.y, 0);
+        GetGroundHeightAt(p->pose.origin.x, p->pose.origin.z, &p->pose.origin.y, 0);
     }
     if (type == 'TUBE') {
-        f32 dir = p->pose.rot.z.y > 0.0f ? -1.0f : 1.0f;
+        f32 dir = p->pose.basis.z.y > 0.0f ? -1.0f : 1.0f;
         f32 len = ((TubeShape*)p->shape)->half;
         f32 r = dir * len;
         f32 end[3];
-        end[0] = p->pose.pos.x + p->pose.rot.z.x * r;
-        end[1] = p->pose.pos.y + p->pose.rot.z.y * r;
-        end[2] = p->pose.pos.z + p->pose.rot.z.z * r;
-        GetGroundHeightAt(end[0], end[2], &p->pose.pos.y, 0);
+        end[0] = p->pose.origin.x + p->pose.basis.z.x * r;
+        end[1] = p->pose.origin.y + p->pose.basis.z.y * r;
+        end[2] = p->pose.origin.z + p->pose.basis.z.z * r;
+        GetGroundHeightAt(end[0], end[2], &p->pose.origin.y, 0);
     }
 }
 
@@ -3662,7 +3662,7 @@ StaticCollObject::StaticCollObject(u32 a, u32 b, CollShape* s, const PlainValMat
     vol = (u8*)c;
     f34 = b;
     shape = s;
-    pose = *(const RMtx*)f;
+    pose = *f;
     s->SetData((u8*)this);
     DropAttachedVolumeToGround(this);
 }
@@ -3673,7 +3673,7 @@ StaticCollObject::StaticCollObject(bool swap, u8* vol) {
     if (swap) {
         SwapWord(&this->f34);
         SwapWord(&this->f38);
-        f32* w = &this->pose.rot.x.x;
+        f32* w = &this->pose.basis.x.x;
         for (int i = 0; i < 12; i++) {
             SwapWord(&w[i]);
         }
@@ -3757,7 +3757,7 @@ u32 StaticCollObject::GetVolume(void) {
     return (u32)this->vol; }
 
 u8* StaticCollObject::GetPosition(void) {
-    return (u8*)&this->pose.pos; }
+    return (u8*)&this->pose.origin; }
 
 u8 StaticCollObject::IsEnabled(void) {
     return this->b40; }
