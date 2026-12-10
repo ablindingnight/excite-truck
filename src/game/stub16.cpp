@@ -44,9 +44,9 @@ void fn_80265D84(void) {}
 
 void fn_80265D88(void) {}
 
-void Stub16WorldInit(void*) {}
+void OnWorldBegin(void*) {}
 
-void Stub16WorldEnd(void) {}
+void OnWorldEnd(void) {}
 
 void Stub16ModeDraw(void) {}
 

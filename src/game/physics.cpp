@@ -34,8 +34,8 @@ s32 GetStreamPosition(s32 s);
 void MemStreamWrite(s32 s, void* data, s32 size);
 void ResetPhysicsFlagsAndState(void);
 void FreePhysDrivers(void);
-void Stub6PhysInit(void);
-void Stub6PhysShutdown(void);
+void OnPhysicsInit(void);
+void OnPhysicsShutdown(void);
 void InstallPgfxHandler(void);
 void UninstallPgfxHandler(void);
 void ResetAssocEntries(void);
@@ -196,7 +196,7 @@ void BeginPhysicsInit(const RaceOpts* s, const char* name, const s32* seed) {
     gPhysicsInitStream = CreateMemStream(gPhysicsInitBuffer);
     ResetMemStreamPosition(gPhysicsInitStream);
     ResetPhysicsFlagsAndState();
-    Stub6PhysInit();
+    OnPhysicsInit();
     InstallPgfxHandler();
     ResetAssocEntries();
     InitPhysListeners();
@@ -207,7 +207,7 @@ void ShutdownPhysics(void) {
     gPhysicsState = kPhysOff;
     ShutdownAssocTable();
     UninstallPgfxHandler();
-    Stub6PhysShutdown();
+    OnPhysicsShutdown();
     FreePhysDrivers();
     DeleteMemStream(gPhysicsInitStream);
     DeleteMemoryBuffer(gPhysicsInitBuffer);

@@ -22,7 +22,7 @@ s32 gCareerPassingGrade = -1;
 
 extern "C" {
 
-void ClearSlotData(int event) {
+void CareerSaveEvent(int event) {
     switch (event) {
     case kChunkLoaded:
         break;
@@ -62,7 +62,7 @@ void CalculateCareerPoints(void) {
 }
 
 void RegisterCareerCallbacks(void) {
-    AddMemCardChunk('PCRR', 1, gCareerSaves, sizeof(gCareerSaves), ClearSlotData);
+    AddMemCardChunk('PCRR', 1, gCareerSaves, sizeof(gCareerSaves), CareerSaveEvent);
     IdentRegisterCallback(ClearCareerSlot);
 }
 

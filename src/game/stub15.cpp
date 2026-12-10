@@ -9,7 +9,7 @@ void fn_802DB2A0(void) {}
 
 void fn_802DB2A4(void) {}
 
-int AllocMListDL(s32) { return 0; }
+u8* AllocMListDL(s32) { return 0; }
 
 void fn_802DB2B0(s32) {}
 

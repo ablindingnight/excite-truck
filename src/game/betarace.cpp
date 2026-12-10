@@ -93,6 +93,7 @@ static inline void SafeDelete(T*& p) {
 #include "game/round.h"
 #include "game/hudtextelem.h"
 #include "game/cartypes.h"
+#include "game/stunttype.h"
 
 
 
@@ -1281,7 +1282,8 @@ inline void DrawStunts(const BetaCar* c, ILayout* l, int view) {
     }
     // The stunt table is a static of this inline function: the target addresses it by its own symbol.
     static const StuntKind kinds[6] = {
-        {0, "air", 0}, {2, "off", 0}, {3, "drift", 0}, {4, "tree", 0}, {14, "ring", 0}, {7, "360", 0},
+        {kStuntAir, "air", 0}, {kStuntOffroad, "off", 0}, {kStuntDrift, "drift", 0},
+        {kStuntTreeRun, "tree", 0}, {kStuntRing, "ring", 0}, {kStunt360, "360", 0},
     };
     pal = IsCameraRacerSlotActive(view);
     {
@@ -1614,7 +1616,7 @@ inline f32 CarHud::Advance(void) {
             if (it->IsReady()) {
                 it->SetValue(Floor(it->Value()));
                 if (!current) {
-                    if (NearZero(GetRaceCarRec(racer)->F2690()) || it->Type() == 13) {
+                    if (NearZero(GetRaceCarRec(racer)->F2690()) || it->Type() == kStuntCrash) {
                         played = 0;
                         current = it.Get();
                         if (RoundToNearestInt(current->Value()) == 5 && bigSnd) {

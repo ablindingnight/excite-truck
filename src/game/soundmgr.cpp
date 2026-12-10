@@ -78,7 +78,7 @@ extern "C" {
 
 void fn_80207960(void) {}
 
-int IsMusicSoundClass(int cls) {
+int IsUnscaledSoundClass(int cls) {
     switch (cls) {
     case kSndClassUi:
         return 1;
@@ -368,7 +368,7 @@ void SoundManager::Remove(GameSound* s) {
 
 Sound* SoundManager::Create(void* desc, int cls) {
     int mode = IsPositional(cls);
-    int loop = IsMusicSoundClass(cls);
+    int unscaled = IsUnscaledSoundClass(cls);  // UI sounds ignore the effects volume (VoiceSound::unscaled)
     MixerCaps* caps = mixer->Caps();
     Sound* d;
     if (!caps->noPositional || mode) {
@@ -380,13 +380,13 @@ Sound* SoundManager::Create(void* desc, int cls) {
                 mode = 1;
             }
         }
-        d = mixer->CreateSound((const char*)desc, mode, loop);
+        d = mixer->CreateSound((const char*)desc, mode, unscaled);
         if (mode == 0 && d == NULL) {
             DebugPrint("Creating 3d sound failed.  Supposed to be impossible.");
-            d = mixer->CreateSound((const char*)desc, 1, loop);
+            d = mixer->CreateSound((const char*)desc, 1, unscaled);
         }
     } else {
-        d = mixer->CreateSound((const char*)desc, 2, loop);
+        d = mixer->CreateSound((const char*)desc, 2, unscaled);
     }
     return d;
 }

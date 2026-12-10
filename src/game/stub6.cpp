@@ -12,8 +12,8 @@ int Stub6ModeKey(int) { return 0; }
 
 void Stub6ModeDraw(void) {}
 
-void Stub6PhysInit(void) {}
+void OnPhysicsInit(void) {}
 
-void Stub6PhysShutdown(void) {}
+void OnPhysicsShutdown(void) {}
 
 }  // extern "C"
