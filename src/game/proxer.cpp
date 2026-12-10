@@ -253,7 +253,6 @@ int DoCarsOverlap(int i, int j) {
 
 
 /* Helper name unproven */
-static inline f32 PxAbs(f32 v) { return (f32)AbsD(v); }
 void Proxer::Process(void) {
     f32 d;
     f32 gap = GetLeague(-1)->gap;
@@ -275,13 +274,13 @@ void Proxer::Process(void) {
             f32 by = b->pos.y;
             dy = by - ay;
         }
-        if (PxAbs(dy) > lapLen / 2.0f && !((a->sec | b->sec) & 8)) {
+        if (AbsFloat(dy) > lapLen / 2.0f && !((a->sec | b->sec) & 8)) {
             dy += lapLen * -(dy > 0.0f ? 1.0f : -1.0f);
         }
         pairs[k].dpos.y = dy;
         close = 0;
         f32 two = 2.0f;
-        if (PxAbs(dy) < gap * two && DoCarsOverlap(pairs[k].a, pairs[k].b)) {
+        if (AbsFloat(dy) < gap * two && DoCarsOverlap(pairs[k].a, pairs[k].b)) {
             close = 1;
         }
         pairs[k].close = close;
@@ -331,7 +330,7 @@ void Proxer::Process(void) {
                         }
                     }
                 } else if (!HasSameSign(q->dvel.y, q->dpos.y)) {
-                    q->time = (PxAbs(q->dpos.y) - gap) / PxAbs(q->dvel.y);
+                    q->time = (AbsFloat(q->dpos.y) - gap) / AbsFloat(q->dvel.y);
                     q->bFlag = 1;
                     q->aFlag = 1;
                 } else {
