@@ -14,6 +14,7 @@ ValueTable* LoadValueTable(const char* name);  // load a .val table
 void FreeValueTable(ValueTable* t);            // release it
 u8* LoadTextureByName(const char* name, int flags);  // load a texture
 int strcmp(const char* a, const char* b);
+int strcasecmp(const char* a, const char* b);
 void gxForgetTexture(u8* tex);
 }
 
@@ -60,6 +61,15 @@ struct CarIconTable {
         delete[] icons;
     }
     static CarIconTable* Acquire(void);
+    // Index of the icon for chassis `name`, or -1.
+    int Find(const char* name) {
+        for (int i = 0; i < count; i++) {
+            if (strcasecmp(icons[i].name, name) == 0) {
+                return i;
+            }
+        }
+        return -1;
+    }
 
 
     CarIcon* icons;  // offset 0x0

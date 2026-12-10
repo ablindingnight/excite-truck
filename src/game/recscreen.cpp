@@ -83,16 +83,6 @@ extern "C" void gxForgetTexture(u8* tex);
 
 extern s32 gCarIconsRefCount;
 
-// Index of the car icon for chassis `name`, or -1.
-static inline int FindIcon(CarIconTable* icons, const char* name) {
-    for (int i = 0; i < icons->count; i++) {
-        if (strcasecmp(icons->icons[i].name, name) == 0) {
-            return i;
-        }
-    }
-    return -1;
-}
-
 // A car icon in a records row: a menu state (vtable lbl_803453B8 = __vt__10RecordIcon, followed in .data by the
 // zero-filled space of this unit's weak IMenuState copy). Constructed and destroyed inline as the stack array in
 // the records screen; the deleting dtor (fn_8025CC14) is the weak out-of-line copy its vtable needs.
@@ -136,7 +126,7 @@ static inline void ConfigureRecordChoice(RecordIcon* icon, const VehicleChoice& 
     int color = c.color;
     icon->valid = c.flag;
     VehicleInfo* v = GetVehicle(c.vehicle);
-    icon->icon = FindIcon(icon->icons, v->chassis);
+    icon->icon = icon->icons->Find(v->chassis);
     icon->color = v->colors[color];
 }
 

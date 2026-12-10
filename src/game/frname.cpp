@@ -204,16 +204,6 @@ int SafeSprintf(char* buf, int n, const char* fmt, ...);
 int strcasecmp(const char* a, const char* b);
 
 
-// Index of the car icon for chassis `name`, or -1.
-static inline int FindIcon(CarIconTable* icons, const char* name) {
-    for (int i = 0; i < icons->count; i++) {
-        if (strcasecmp(icons->icons[i].name, name) == 0) {
-            return i;
-        }
-    }
-    return -1;
-}
-
 // Fills one record line for stat `type`: the best value over every event and difficulty, where it was
 // set ("%s - %s": track, friendly name) and the car icon and colour it was set with.
 void FindBestRecordLine(RecordLine* r, u32 type) {
@@ -262,7 +252,7 @@ void FindBestRecordLine(RecordLine* r, u32 type) {
         int color = c.color;
         r->widget.valid = c.flag;
         VehicleInfo* v = GetVehicle(c.vehicle);
-        r->widget.icon = FindIcon(r->widget.icons, v->chassis);
+        r->widget.icon = r->widget.icons->Find(v->chassis);
         r->widget.color = v->colors[color];
         r->widget.visible = 1;
     }

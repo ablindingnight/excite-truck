@@ -126,15 +126,6 @@ extern "C" int strcasecmp(const char* a, const char* b);
 // The car icon table (caricons.val): two icons per Car entry, plain and "_e"; shared by the car lists and
 // released with the last one.
 struct CarIconTable;
-static inline int FindIcon(CarIconTable* pool, const char* name) {
-    for (int i = 0; i < pool->count; i++) {
-        if (strcasecmp(pool->icons[i].name, name) == 0) {
-            return i;
-        }
-    }
-    return -1;
-}
-
 CarIconTable* gCarIcons;
 s32 gCarIconsRefCount;
 u8* gGarageCarPick;
@@ -666,7 +657,7 @@ CarSlotList::CarSlotList(GarageList* list, s32* color, s32* car, StatPanel* pane
                 }
                 name = x->chassis;
             }
-            e->icon[k] = FindIcon(icons, name);
+            e->icon[k] = icons->Find(name);
             if (e->icon[k] < 0) {
                 GamePanic("mvehicle: can't find %s in caricons.val", name);
             }
