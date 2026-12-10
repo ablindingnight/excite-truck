@@ -137,7 +137,7 @@ static inline void ToWorld(EVec* out, const EVec* in, const DFrame* f) {
 extern "C" {
 
 // Rotates frame a by b's rotation about b's position: out = a * b, keeping b's pivot where a puts it.
-void ComposeFrameTransform(DFrame* resultFrame, const DFrame* parentFrame, const DFrame* childFrame) {
+void ComposeFrameTransform(DFrame* resultFrame, const RMtx* parentFrame, const DFrame* childFrame) {
     f32 tempVector[3];
     MulM(&resultFrame->rot, &parentFrame->rot, &childFrame->rot);
     MulVec((EVec*)tempVector, &childFrame->pos, &parentFrame->rot);
@@ -342,7 +342,7 @@ void UpdateHingedParts(CarBody* p) {
             MulVec(&er, &e, &s->on->rot);
             m.rot.SetEuler(er.y, er.x, er.z);
             s->prev = s->cur;
-            ComposeFrameTransform(&s->cur, (DFrame*)&p->world, &m);
+            ComposeFrameTransform(&s->cur, &p->world, &m);
             if (!s->valid) {
                 s->valid = 1;
                 s->prev = s->cur;
@@ -367,7 +367,7 @@ void UpdateHingedParts(CarBody* p) {
             m.rot.SetEuler(er.y, er.x, er.z);
             s->prev = s->cur;
             if (GetPhysicsRaceOpts()->flags & 2) {
-                DFrame cf = *(DFrame*)&p->world;
+                RMtx cf = p->world;
                 cf.rot.x.x *= -1.0f;
                 cf.rot.x.y *= -1.0f;
                 cf.rot.x.z *= -1.0f;
@@ -376,7 +376,7 @@ void UpdateHingedParts(CarBody* p) {
                 s->cur.rot.x.y *= -1.0f;
                 s->cur.rot.x.z *= -1.0f;
             } else {
-                ComposeFrameTransform(&s->cur, (DFrame*)&p->world, &m);
+                ComposeFrameTransform(&s->cur, &p->world, &m);
             }
             if (!s->valid) {
                 s->valid = 1;
