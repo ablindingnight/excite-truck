@@ -27,9 +27,10 @@ steers code generation, statements in an unnatural order, or an optimisation `#p
 function. Ordinary code that the original could have had (an unused function, a real helper, a project-wide
 compiler setting) is not a trick.
 
-**742** such sites have been found so far: 651 in the first audits and 91 more since. As of 2026-12-09, **518 are
-fixed, 222 are open** and 2 wait on a decision: 116 helpers, 27 types, 20 single-function pragmas,
-15 string or number orderings, 12 scalars passed by const reference, 13 byte loops and 19 others. Casts between our own look-alike vector and matrix types, counted separately by tools/scan/castcount.py, went from 983 to 278 the same day. Seven more are approved for
+**804** such sites have been found so far: 651 in the first audits and 153 more since, 66 of them from an outside
+review on 2026-12-09. As of that day, **518 are fixed, 284 are open** and 2 wait on a decision: 115 helpers, 27 types,
+21 single-function pragmas, 15 string or number orderings, 12 scalars passed by const reference, 16 byte loops and
+77 others, 32 of which are files that read float constants by their link-address name (lbl_805...) instead of writing the value. Casts between our own look-alike vector and matrix types, counted separately by tools/scan/castcount.py, went from 983 to 278 the same day. Seven more are approved for
 now but still artificial. There are likely a few more not yet listed. These numbers were
 corrected after an outside audit: our first count said 179 open, because the tool took a trick as fixed when its
 line changed, even if the trick was still there. The audit list is not published yet.
