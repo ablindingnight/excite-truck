@@ -139,7 +139,7 @@ static CamCycle gCamCycles[5];
 static TvCamera gTvCameras[200];
 static RegionSphere gCamRegionSpheres[32];
 static CamRegion gCamRegions[32];
-extern "C" const f32 lbl_8055F560;
+extern "C" const f32 kRegionEpsilonSq;
 extern "C" u8 gCamRegionsUseLongitude;
 extern "C" f32 gCamRegionLongitude;
 
@@ -711,7 +711,7 @@ void UpdateTvCamera(int mode, CamRec* r) {
 
 // Defined here, below the functions that own the warned* flags: retail's .sbss has those four static locals between
 // gCameraCycleRequested and these three.
-extern const f32 lbl_8055F560 = Sq(0.01f);
+extern const f32 kRegionEpsilonSq = Sq(0.01f);
 u8 gCamRegionsUseLongitude;
 f32 gCamRegionLongitude;
 
@@ -845,12 +845,12 @@ f32 FindTrackCircleIntersection(LineFollower* track, const f32* c, f32 a, f32 b,
     f32 wrap = track->line->len[0];
     if (a > b) {
         f32 span = b - (a - wrap);
-        if (span * span < lbl_8055F560) {
+        if (span * span < kRegionEpsilonSq) {
             return a;
         }
     } else {
         f32 span = b - a;
-        if (span * span < lbl_8055F560) {
+        if (span * span < kRegionEpsilonSq) {
             return a;
         }
     }
@@ -860,7 +860,7 @@ f32 FindTrackCircleIntersection(LineFollower* track, const f32* c, f32 a, f32 b,
     da.y = qa.y - c[1];
     da.x = qa.x - c[0];
     f32 ea = (f32)AbsD(r2 - (da.x * da.x + da.y * da.y));
-    if (ea < lbl_8055F560) {
+    if (ea < kRegionEpsilonSq) {
         return a;
     }
     const ILPos& pb = ConvertMetersToIdealLinePos(track, b);
@@ -869,7 +869,7 @@ f32 FindTrackCircleIntersection(LineFollower* track, const f32* c, f32 a, f32 b,
     db.y = qb.y - c[1];
     db.x = qb.x - c[0];
     f32 eb = (f32)AbsD(r2 - (db.x * db.x + db.y * db.y));
-    if (eb < lbl_8055F560) {
+    if (eb < kRegionEpsilonSq) {
         return b;
     }
     f32 mid;
