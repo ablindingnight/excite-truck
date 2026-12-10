@@ -246,7 +246,7 @@ BOOL GetUnlockReq(const char* name, s32* races_run, s32* aaas) {
     return FALSE;
 }
 
-const char* ShowUnlockReason(const char* name) {
+const char* GetUnlockReason(const char* name) {
     UnlockReq* req = FindUnlockReq(name);
 
     if (req != NULL) {
@@ -300,7 +300,7 @@ const char* GetAllExtremesChassis(void) {
     return NULL;
 }
 
-const char* ShowExtremeUnlockReason(void) {
+const char* GetExtremeUnlockReason(void) {
     if (AllExtremeCarsUnlocked()) {
         return GetLocalizedString("EventPath:CAR_UNLOCK_REASON_ALL_EXTREME_CARS_UNLOCKED");
     } else {
@@ -326,7 +326,7 @@ const char* GetCareerCompletedChassis(void) {
     return NULL;
 }
 
-const char* ShowCareerCompletedReason(void) {
+const char* GetCareerCompletedReason(void) {
     return GetLocalizedString("EventPath:CAR_UNLOCK_REASON_CAREER_COMPLETED");
 }
 

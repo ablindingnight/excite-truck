@@ -283,12 +283,12 @@ void RunCareerPath(Path* (*getPath)(int), int which) {
             VehicleList* list = CreateChassisList(2);
             if (!hadSpecial && hasSpecial) {
                 list->Add(GetSpecialChassis(v->chassis), 1, 0);
-                const char* why = ShowUnlockReason(v->chassis);
+                const char* why = GetUnlockReason(v->chassis);
                 list->SetReason(list->Count() - 1, why);
             }
             if (!hadExtreme && AllExtremeCarsUnlocked2()) {
                 list->Add(GetAllExtremesChassis(), 1, 0);
-                const char* why = ShowExtremeUnlockReason();
+                const char* why = GetExtremeUnlockReason();
                 list->SetReason(list->Count() - 1, why);
             }
             ShowUnlockedCarsBetweenPoints(q.profile, q.total, list, &x);

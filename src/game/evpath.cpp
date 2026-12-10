@@ -1279,7 +1279,7 @@ public:
 
 
 const char* GetCareerCompletedChassis(void);
-const char* ShowCareerCompletedReason(void);
+const char* GetCareerCompletedReason(void);
 
 extern "C" {
 VehicleList* CreateChassisList(int n);
@@ -1343,7 +1343,7 @@ int BrowseCareerEvent(s32* sel, EvPath* path, const EvResult* res) {
         if (r.newly[6]) {
             VehicleList* list = CreateChassisList(1);
             list->Add(GetCareerCompletedChassis(), 1, 0);
-            list->SetReason(0, ShowCareerCompletedReason());
+            list->SetReason(0, GetCareerCompletedReason());
             ShowUnlockedCarsBetweenPoints(0, 0, (ExtraVehicles*)list, 0);
             delete list;
         }
