@@ -1,8 +1,7 @@
 // Player car driver (0x8018FB18-0x8019309C): the PlayerDriver/LocalCar side of the car code - input
 // to throttle/steer/brake, replay packet recording ("replaypkt"), force-feedback jolts ("ff_jolt"),
-// the hybrid control mode, and the per-car wrapper objects that forward to the physics car. Written
-// against field offsets at first; the large routines are still stubs. Names are guesses apart from the
-// strings.
+// the hybrid control mode, and the per-car wrapper objects that forward to the physics car. Names
+// are guesses apart from the strings.
 #include "game/common.h"
 #include "game/dbgflag.h"
 #include "game/moduletag.h"

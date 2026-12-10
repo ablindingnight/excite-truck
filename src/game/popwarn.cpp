@@ -1,7 +1,6 @@
 // Front-end popups (0x80246938-0x8024958C): the wireless and caution warnings ("pop_warn.lyt",
-// "WARN:CAUTION_TITLE"), the mode/difficulty choice popups, the menu music cues and the attract-mode
-// timeouts. Written against raw field offsets; the large screen routines are still stubs. Names are
-// guesses apart from the strings.
+// "WARN:CAUTION_TITLE"), the mode/difficulty choice popups, the menu music cues and the
+// attract-mode timeouts. Names are guesses apart from the strings.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/menu.h"

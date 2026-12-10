@@ -1,7 +1,6 @@
 // Records screen (0x8025C028-0x8025CE78): the records/achievements layout ("records.lyt",
 // "achievements", "tricks", "times", "track") with the car icon textures ("caricons0.tex", ...).
-// Written against raw field offsets; the large screen routines are still stubs. Names are guesses
-// apart from the strings.
+// Names are guesses apart from the strings.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/menu.h"

@@ -1,7 +1,6 @@
 // Camera field of view (0x8026E870-0x80270AE8): per-mode FOV and distance tables, the widescreen
-// FOV correction and the camera blend helpers ("physcam: %d != %d (tv = %d)"). Written against raw
-// field offsets; the large routines and the initialiser are still stubs. Names are guesses apart from
-// the strings.
+// FOV correction and the camera blend helpers ("physcam: %d != %d (tv = %d)"). Names are guesses
+// apart from the strings.
 #include "game/common.h"
 #include "game/tadds.h"
 #include "game/tscale.h"

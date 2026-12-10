@@ -1,7 +1,7 @@
 // Car body (0x8018185C-0x8018BFA0): the truck's chassis, suspension and wheel setup ("Chassis",
 // "Front", "Rear", "susp_y", "squishy", "car_box", "car-volume"), terrain morph kicks and the
-// per-car tuning accessors. Written against raw field offsets; the large routines are still stubs.
-// Names are guesses apart from the strings.
+// per-car tuning accessors. Mostly typed; a few raw offsets remain. Names are guesses apart from
+// the strings.
 #include "game/common.h"
 #include "game/tadds.h"
 #include "game/tscale.h"

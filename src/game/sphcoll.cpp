@@ -1,8 +1,7 @@
-// Collision volumes (0x80198F64-0x801A520C): spheres, flat spheres, sphere groups ("SphereGroupPart")
-// and their parts, the mesh-backed track collision ("track.msh"), bounds and debug drawing, and
-// the per-type collide dispatch ("Unsupported collision type: Sphere-%x"). Written against raw
-// field offsets; the large collide routines are still stubs. Names are guesses apart from the
-// strings.
+// Collision volumes (0x80198F64-0x801A520C): spheres, flat spheres, sphere groups
+// ("SphereGroupPart") and their parts, the mesh-backed track collision ("track.msh"), bounds and
+// debug drawing, and the per-type collide dispatch ("Unsupported collision type: Sphere-%x"). Names
+// are guesses apart from the strings.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/red.h"

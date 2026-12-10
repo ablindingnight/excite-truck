@@ -1,7 +1,6 @@
 // Driver model (0x801FFB08-0x80202218): the rider skeleton helpers ("butt", "wheel", "Lhand",
-// "Rhand", "hand", "neck", "drivmod: can't find helper %s in %s"), pose blending and teardown. Written
-// against raw field offsets; the large routines are still stubs. Names are guesses apart from the
-// strings.
+// "Rhand", "hand", "neck", "drivmod: can't find helper %s in %s"), pose blending and teardown.
+// Names are guesses apart from the strings.
 #include "game/common.h"
 #include "game/tadds.h"
 #include "game/moduletag.h"

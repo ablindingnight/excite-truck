@@ -1,6 +1,5 @@
 // Racer slots (0x8026A600-0x8026B118): the four per-racer records built at start-up, the slot
-// constructor and the distance-along-axis helper. The large update routine is still a stub. Names
-// are guesses.
+// constructor and the distance-along-axis helper. Names are guesses.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/camblend.h"

@@ -1,7 +1,7 @@
 // Challenge event path screen (0x8025FE8C-0x80262FCC): the challenge map
 // ("EventPath:CHALLENGE_DIFFICULTY_%d_UNLOCKED", "EventPath:CONGRATULATIONS"), its title/message
-// popup, the "%s/%s" progress counters and the list descriptors behind it. Written against raw field
-// offsets; the large screen routines are still stubs. Names are guesses apart from the strings.
+// popup, the "%s/%s" progress counters and the list descriptors behind it. Names are guesses apart
+// from the strings.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/menu.h"

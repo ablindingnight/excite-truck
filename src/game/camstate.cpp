@@ -1,6 +1,5 @@
 // Camera states (0x80273B4C-0x80276068): the physics camera's per-mode state objects and their
-// update routines.
-// Written against raw field offsets; the large routines are still stubs. Names are guesses.
+// update routines. Names are guesses.
 #include "game/rmtx.h"
 #include "game/common.h"
 #include "game/moduletag.h"

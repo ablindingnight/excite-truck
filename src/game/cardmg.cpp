@@ -1,7 +1,6 @@
-// Car damage (0x8018BFA0-0x8018FB18): the detachable body parts ("right hood hinge", ...), wheel loss
-// ("cardmg: wheel %d is already missing from car %d") and the part break-away timers. Written against
-// raw field offsets; the large routines and the initialiser are still stubs. Names are guesses apart
-// from the strings.
+// Car damage (0x8018BFA0-0x8018FB18): the detachable body parts ("right hood hinge", ...), wheel
+// loss ("cardmg: wheel %d is already missing from car %d") and the part break-away timers. Mostly
+// typed; a few raw offsets remain. Names are guesses apart from the strings.
 #include "game/common.h"
 #include "game/tscale.h"
 #include "game/mathutil.h"

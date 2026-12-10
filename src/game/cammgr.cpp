@@ -1,7 +1,7 @@
 // Camera manager (0x80265DD8-0x8026A600): the per-player camera records, camera type dispatch
-// ("Unrecognized camera type (%d) (id=%d)", "Physcam: get_camera_frame: ..."), crash and cheer sound
-// cues ("crash_vol", "cheer3.sfx") and the per-slot shake levels. Written against raw field offsets;
-// the large routines and the initialiser are still stubs. Names are guesses apart from the strings.
+// ("Unrecognized camera type (%d) (id=%d)", "Physcam: get_camera_frame: ..."), crash and cheer
+// sound cues ("crash_vol", "cheer3.sfx") and the per-slot shake levels. Names are guesses apart
+// from the strings.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/red.h"

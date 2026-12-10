@@ -1,6 +1,5 @@
 // Car pick screen (0x8025E034-0x8025FE8C): the car icon grid ("caricona.art", "caricons0.tex", ...)
-// with the chassis/uv fields. Written against raw field offsets; the large screen routines are still
-// stubs. Names are guesses apart from the strings.
+// with the chassis/uv fields. Names are guesses apart from the strings.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
