@@ -162,7 +162,7 @@ void InitializeCarManager(void);
 void BeginRaceResults(RaceSetup* s);
 void BeginPhysicsInit(s32* ev, RaceSetup* s, StartOpts* o);
 void fn_8000D7F0(RaceSetup* s);
-void fn_801EA1D8(void);
+void BeginHeightDeforms(void);
 void InitEfxSystems(RaceSetup* s);
 void InitFabricManagers(void);
 void InitRaceCameraProjection(s32* ev);
@@ -221,7 +221,7 @@ void ShutdownPhysics(void);
 void FreeDifficulty(void);
 void fn_801EF184(void);
 void fn_801EA318(void);
-void fn_801EA1DC(void);
+void EndHeightDeforms(void);
 void FreeArenaBounds(void);
 void FreeTuneDash(void);
 void fn_802E3D00(void);
@@ -416,7 +416,7 @@ void WorldBeginCommon(RaceSetup* s) {
     if (!lbl_8055EB11) {
         fn_8000D7F0(s);
     }
-    fn_801EA1D8();
+    BeginHeightDeforms();
     InitEfxSystems(s);
     InitFabricManagers();
     InitRaceCameraProjection(&s->opts.event);
@@ -523,7 +523,7 @@ void WorldEndCommon(RaceSetup* s) {
     LoadTimerMark("PhysicsEnd", 500.0f);
     fn_801EF184();
     fn_801EA318();
-    fn_801EA1DC();
+    EndHeightDeforms();
     gWorldRunning = 0;
     FreeArenaBounds();
     FreeTuneDash();

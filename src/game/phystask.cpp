@@ -52,7 +52,7 @@ void UpdateDamageSlots(void);
 void ReplayHeldEffects(void);
 void UpdateMusicState(void);
 void UpdatePopupPause(void);
-void fn_801EA1F0(void);
+void UpdateHeightDeforms(void);
 void SetWorldMorphWeight(int i, f32 v);
 void ProcessAlarmEvents(void);
 int IsInterludePlaying(void);
@@ -509,7 +509,7 @@ void UpdatePhysicsTick(void) {
     UpdateMusicState();
     UpdatePopupPause();
     if (paused) {
-        fn_801EA1F0();
+        UpdateHeightDeforms();
     }
     net = fn_801B526C();
     if (net || !paused) {
@@ -529,7 +529,7 @@ void UpdatePhysicsTick(void) {
         }
         debug_event();
         UpdateActionSequencesAndRumble();
-        fn_801EA1F0();
+        UpdateHeightDeforms();
         if (!net) {
             if (!IsInterludePlaying()) {
                 UpdateAICarStates();
