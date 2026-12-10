@@ -664,7 +664,7 @@ static inline void BreakAtBox(CarBody* p, DamagePart* t) {
     c.x *= -0.5f;
     c.y *= -0.5f;
     c.z *= -0.5f;
-    ShedPanel((u8*)p, 1 << t->bit, &c, &b->min, &b->max, t->x34, (u8*)t + 0x38);
+    ShedPanel((u8*)p, 1 << t->bit, &c, &b->min, &b->max, t->x34, (u8*)&t->x38);
 }
 
 /* Helper name unproven */
