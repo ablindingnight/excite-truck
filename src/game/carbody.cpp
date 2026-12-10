@@ -225,9 +225,9 @@ CarBody* gCarBodies[8];             // the live car bodies (aicar and betarace r
 static LandingTune landingTune;  // 0x80434908
 static DriveTune driveTune;      // 0x80434930
 static HeatTune heatTune;        // 0x80434950
-extern u8 lbl_8055E4F4;
+extern u8 gHeatMode;
 extern f32 gPhysicsTime;
-extern F32Pair lbl_8055E4E0;
+extern F32Pair gTurboTimes;
 extern CarGear* gCarGears;
 extern s32 gCarBodyCount;
 extern s32 lbl_8055E4D4;
@@ -236,7 +236,7 @@ f32 gOffroadSpeedFactor = 0.9f;  // offroad speed factor
 f32 gWaterSpeedFactor = 0.9f;  // water speed factor
 u8 gEnableStalling = 1;      // enable stalling
 f32 lbl_8055A3B0 = 1.5f;
-u8 lbl_8055A3B4 = 1;
+u8 gEnableAirSpin = 1;
 
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
@@ -247,13 +247,13 @@ static inline int NearZero(f32 x) {
 
 s32 gCarBodyCount;
 s32 lbl_8055E4D4;
-f32 lbl_8055E4D8;
-F32Pair lbl_8055E4E0;
+f32 gAirGravityScale;
+F32Pair gTurboTimes;
 f32 lbl_8055E4E8[2];
 f32 gBadLandingBounceTime;
-u8 lbl_8055E4F4;
+u8 gHeatMode;
 u8 lbl_8055E4F5;
-u8 lbl_8055E4F6;
+u8 gCarHardLandingEnabled;
 u8 gZoneLimiterShown;  // the zone-mode limiter message was shown
 
 
@@ -339,7 +339,7 @@ f32 GetCarTopSpeed(CarBody* p) {
     f32 k;
     if (p->driveBoostActive) {
         k = driveTune.v[7];
-    } else if (lbl_8055E4F4) {
+    } else if (gHeatMode) {
         k = heatTune.v[13];
     } else {
         k = landingTune.v[7];
@@ -348,14 +348,14 @@ f32 GetCarTopSpeed(CarBody* p) {
 }
 
 f32 fn_80181A94(void) {
-    if (lbl_8055E4F4) {
+    if (gHeatMode) {
         return heatTune.v[14];
     }
     return landingTune.v[2];
 }
 
 f32 GetLandingBoostTime(void) {
-    if (lbl_8055E4F4) {
+    if (gHeatMode) {
         return heatTune.v[15];
     }
     return landingTune.v[3];
@@ -385,7 +385,7 @@ void RegisterCarBodyTunables(void) {
     f32 burn = 0.4f * (e3 ? 0.625f : 1.0f);
     if (firstTime) {
         heatTune.Reset(burn, e3);
-        lbl_8055E4D8 = 1.7f;
+        gAirGravityScale = 1.7f;
     }
     if (GetPhysicsRaceOpts()->type & 0x100000) {
         AddTuneFloat("OK-Landing Min Air-time Required", &landingTune.v[1], 0.0f, 1.5f, 0.1f);
@@ -426,19 +426,19 @@ void fn_80181EAC(u8* p) {
 void InitCarBodyModule(void) {
     static bool firstInit = true;
     u32 flags = GetPhysicsRaceOpts()->type;
-    lbl_8055E4F4 = (flags >> 19) & 1;
+    gHeatMode = (flags >> 19) & 1;
     gCarBodyCount = 0;
     AllocMassLists(8);
     ResetLooseWheels();
     lbl_8055E4D4 = 1;
     RegisterCarBodyTunables();
     if (firstInit) {
-        lbl_8055E4E0.a = 10.0f;
-        lbl_8055E4E0.b = 2.0f;
+        gTurboTimes.a = 10.0f;
+        gTurboTimes.b = 2.0f;
     }
     firstInit = false;
     AddTuneSwitch("Enable Stalling", &gEnableStalling);
-    lbl_8055E4F6 = 0;
+    gCarHardLandingEnabled = 0;
     fn_8018C50C();
 }
 
@@ -857,7 +857,7 @@ void ApplyCarSetupToPhysics(s32 id, u8* mass);
 void RestoreDamageState(CarBody* p, CarState* q);
 int IsReplayPlaying(void);
 s32* GetWeatherDef(void);
-void fn_8018F6F8(CarBody* p);
+void StartCarWipers(CarBody* p);
 
 // Puts the body back to its start state: clears the suspension/sway/damage state, the joints and the
 // wheels, re-places the car on its start pose and reapplies the tuned setup.
@@ -1015,7 +1015,7 @@ void ResetCarBody(CarBody* p) {
     RestoreDamageState(p, !IsReplayPlaying() ? &p->state : &p->saved);
     p->f268->Reset();
     if (*GetWeatherDef() == 1) {
-        fn_8018F6F8(p);
+        StartCarWipers(p);
     }
     p->f26CC = 1.0f;
     p->f26D0 = 1.0f;
@@ -1291,7 +1291,7 @@ void PreStepCarBody(CarBody* p) {
         p->boostHeld = 0;
     }
     if (p->f25C0) {
-        p->turboTimeLeft = lbl_8055E4E0.a;
+        p->turboTimeLeft = gTurboTimes.a;
     }
     GetCarContactSet(p->index, &sol);
     for (int i = 0; i < 4; i++) {
@@ -1483,7 +1483,7 @@ void PreStepCarBody(CarBody* p) {
         slope.z = slope.z * inv;
         f32 flat = PSVECDotProduct(&slope, &p->f25A4);
         int smooth = 0;
-        if (0.5f * (flat / -0.2f + into / 0.4f) > 1.0f && lbl_8055E4F6) {
+        if (0.5f * (flat / -0.2f + into / 0.4f) > 1.0f && gCarHardLandingEnabled) {
             smooth = 1;
         }
         f32 tilt = PSVECDotProduct(&p->f25A4, &p->mtx.rot.y);
@@ -1731,7 +1731,7 @@ void PreStepCarBody(CarBody* p) {
             AppendPhysMsg(16, &id, 4);
         }
     }
-    if (p->airborne > 0 && p->airTime > 0.75f && lbl_8055E4F4 && p->f1F0 == kCarPlayer) {
+    if (p->airborne > 0 && p->airTime > 0.75f && gHeatMode && p->f1F0 == kCarPlayer) {
         TryShowPopup(5, 1);
     }
     if (p->airborne == 0) {
@@ -1820,7 +1820,7 @@ void PreStepCarBody(CarBody* p) {
     f32 heat = MaxF(0.0f, p->engineHeat - 0.016683351f * cool);
     p->engineHeat = heat;
     p->usingBoost = 0;
-    if (lbl_8055E4F4) {
+    if (gHeatMode) {
         if (!NearZero(p->f2690) && p->type == 'PCAR') {
             p->engineHeat = MinF(p->engineHeat, heatTune.v[7]);
         }
@@ -1912,7 +1912,7 @@ void PreStepCarBody(CarBody* p) {
             ev.left = p->f2638 == 1;
             AppendPhysMsg(17, &ev, sizeof(ev));
         }
-        if (lbl_8055A3B4 && p->type == 'PCAR' && p->airTime > 0.5f && p->speed > Mph(30.0f) &&
+        if (gEnableAirSpin && p->type == 'PCAR' && p->airTime > 0.5f && p->speed > Mph(30.0f) &&
             !p->f2638) {
             int held = 0;
             if (p->f25E4 > 0.2f && p->boostHeld) {
@@ -2002,7 +2002,7 @@ void PreStepCarBody(CarBody* p) {
             }
         }
         if (!p->f2625 && p->airTime >= 0.3f) {
-            f32 s = Lerp(1.0f, lbl_8055E4D8, p->f5F0);
+            f32 s = Lerp(1.0f, gAirGravityScale, p->f5F0);
             grav = grav * s;
             gravUp = gravUp * s;
         }
@@ -3039,7 +3039,7 @@ int fn_8018A100(CarBody* p) { return p->airTime > driveTune.v[1]; }
 
 void StartCarTurbo(CarBody* p) {
     if (!IsCarFinished(p->index)) {
-        p->turboTimeLeft = lbl_8055E4E0.a;
+        p->turboTimeLeft = gTurboTimes.a;
         ((CarSoundBase*)p->f2584)->vf38();
     }
 }
@@ -3341,7 +3341,7 @@ BodyTune* fn_8018AE5C(CarBody*) {
     return &s;
 }
 
-f32 fn_8018AE7C(CarBody* p) {
+f32 GetCarHitImpulseScale(CarBody* p) {
     if (GetPhysicsRaceOpts()->type == kEventCrush) {
         return 0.15f;
     }
@@ -3371,7 +3371,7 @@ extern "C" {
 int IsReplayPlaying(void);
 s32* GetWeatherDef(void);
 void GetMassListCx(s32 car, u8** out);
-void fn_8018F6F8(CarBody* p);
+void StartCarWipers(CarBody* p);
 
 // Puts the car back in one piece: restores the saved damage state (the alternate copy when IsReplayPlaying says so),
 // clears the wheels' detached flags and resets the matching cross-link state.
@@ -3396,7 +3396,7 @@ void RestoreCarDamage(CarBody* p) {
     }
     p->f1E40 = 0;
     if (*GetWeatherDef() == 1) {
-        fn_8018F6F8(p);
+        StartCarWipers(p);
     }
     p->f2650 = 0.0f;
     p->stallTime = 0.0f;

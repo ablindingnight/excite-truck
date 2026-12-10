@@ -416,7 +416,7 @@ void UpdateCarLodBasedOnDistance(CarModel* m) {
 
 f32 ApplyCarLightScale(CarModel* m) { return SetRenderLightScale(gCarLighting.alpha * m->car->alpha); }
 
-int fn_801ECC8C(CarModel* m) {
+int GetCarModelDrawPass(CarModel* m) {
     int r = 0;
     if (fn_801ECB60(m) || m == gPlayerCarModel) {
         r = 1;
@@ -436,7 +436,7 @@ void DrawCarModels(CarModel* m, u32 pass) {
     }
     CarModel** p = gCarModels;
     for (int i = 0; *p && i < 8; p++, i++) {
-        if (pass != fn_801ECC8C(*p)) {
+        if (pass != GetCarModelDrawPass(*p)) {
             UpdateCarLodBasedOnDistance(*p);
         }
     }
@@ -456,7 +456,7 @@ void DrawCarModels(CarModel* m, u32 pass) {
     u32 c1 = SetRenderLightColor(gCarLighting.c1);
     for (int i = 0; i < n; i++) {
         CarModel* c = list[i];
-        u32 t = fn_801ECC8C(c);
+        u32 t = GetCarModelDrawPass(c);
         if (t != pass) {
             if (t) {
                 fn_802AB770(c->index);
@@ -469,7 +469,7 @@ void DrawCarModels(CarModel* m, u32 pass) {
     }
     for (int i = 0; i < n; i++) {
         CarModel* c = list[i];
-        u32 t = fn_801ECC8C(c);
+        u32 t = GetCarModelDrawPass(c);
         if (t != pass) {
             if (t) {
                 fn_802AB770(c->index);
@@ -482,7 +482,7 @@ void DrawCarModels(CarModel* m, u32 pass) {
     }
     for (int i = 0; i < n; i++) {
         CarModel* c = list[i];
-        u32 t = fn_801ECC8C(c);
+        u32 t = GetCarModelDrawPass(c);
         if (t != pass) {
             if (t) {
                 fn_802AB770(c->index);
@@ -493,7 +493,7 @@ void DrawCarModels(CarModel* m, u32 pass) {
             }
         }
     }
-    u32 t = fn_801ECC8C(mine);
+    u32 t = GetCarModelDrawPass(mine);
     if (t != pass) {
         if (t) {
             fn_802AB770(mine->index);

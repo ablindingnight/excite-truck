@@ -1066,7 +1066,7 @@ void SaveDamageState(CarBody* p, CarState* q) {
     q->x29C = p->f1E3C;
 }
 
-void fn_8018F6F8(CarBody* p) {
+void StartCarWipers(CarBody* p) {
     DamagePart* t = gDamageParts;
     CbJoint* w = p->joints;
     for (int i = 0; i < 17; i++) {
