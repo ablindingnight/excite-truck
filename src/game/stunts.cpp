@@ -95,6 +95,27 @@ struct FixedList {
     T storage[N];
 };
 
+// Stunt::Type(): indexes gStuntNames, gStuntLabels, gSuperStuntLabels and gStuntFinalStatsLabels. Names follow
+// gStuntLabels (kStuntCarWreck's key in gStuntNames reuses "car_hit_car").
+enum StuntType {
+    kStuntAir = 0,
+    kStuntLandingBoost = 1,
+    kStuntOffroad = 2,
+    kStuntDrift = 3,
+    kStuntTreeRun = 4,
+    kStuntTurboTreeRun = 5,
+    kStuntHighSpeed = 6,
+    kStunt360 = 7,
+    kStuntRoll = 8,
+    kStuntCarThrow = 9,
+    kStuntJumpCombo = 10,
+    kStuntCarHitCar = 11,
+    kStuntCarWreck = 12,
+    kStuntCrash = 13,
+    kStuntRing = 14,
+    kStuntCount = 15
+};
+
 const char* gStuntNames[15] = {
     "air", "nice_landing", "offroad", "drift", "close_call", "turbo_close_call", "high_speed", "360",
     "roll", "car_throw", "jump_combo", "car_hit_car", "car_hit_car", "crash", "ring",
@@ -524,7 +545,7 @@ public:
         return p;
     }
     virtual int Airborne(const RaceCarRec* rc) { return rc->airborne == 0; }
-    virtual s32 Type(void) const { return 0; }
+    virtual s32 Type(void) const { return kStuntAir; }
     virtual void Ended(f32 d) {
         last = d;
         b272 = 1;
@@ -687,7 +708,7 @@ public:
         }
         return sliding;
     }
-    virtual s32 Type(void) const { return 3; }
+    virtual s32 Type(void) const { return kStuntDrift; }
     virtual ~DriftTracker(void) {
         if (snd) {
             delete snd;
@@ -879,7 +900,7 @@ class CloseCallTracker : public CountTracker {
 public:
     CloseCallTracker(StuntFactory* h, int c, struct CountSound* cs);
     virtual const char* Label(void) const { return GetLocalizedString(gStuntLabels[Type()]); }
-    virtual s32 Type(void) const { return 4; }
+    virtual s32 Type(void) const { return kStuntTreeRun; }
     virtual ~CloseCallTracker(void) {
         if (snd) {
             delete snd;
@@ -1068,7 +1089,7 @@ public:
     void RateTarget(int i, int alive);
 public:
     ThrowTracker(StuntFactory* h, int c);
-    virtual s32 Type(void) const { return 9; }
+    virtual s32 Type(void) const { return kStuntCarThrow; }
     virtual void Init(void) {
         CountTracker::Init();
         handle = 0;
@@ -1105,7 +1126,7 @@ namespace {
 class JumpComboTracker : public CountTracker {
 public:
     JumpComboTracker(StuntFactory* h, int c);
-    virtual s32 Type(void) const { return 10; }
+    virtual s32 Type(void) const { return kStuntJumpCombo; }
     virtual ~JumpComboTracker(void) {}
     virtual f32 Rate(const RaceCarRec* rc);
     virtual void Reset(void) {
@@ -1160,7 +1181,7 @@ public:
         }
         return f28C;
     }
-    virtual s32 Type(void) const { return 12; }
+    virtual s32 Type(void) const { return kStuntCarWreck; }
     virtual void Init(void) {
         int i;
         Tracker::Init();
@@ -1306,7 +1327,7 @@ namespace {
 class SpinTracker : public CountTracker {
 public:
     SpinTracker(StuntFactory* h, int c);
-    virtual s32 Type(void) const { return 7; }
+    virtual s32 Type(void) const { return kStunt360; }
     virtual void Score(f32* pts) {
         int deg;
         Tracker::Score(pts);
@@ -1371,7 +1392,7 @@ class CrashTracker : public ValueTracker {
 public:
     CrashTracker(StuntFactory* h, int c);
     virtual int Kind(void) const { return 4; }
-    virtual s32 Type(void) const { return 13; }
+    virtual s32 Type(void) const { return kStuntCrash; }
     virtual void Refresh(void) {
         ValueTracker::Refresh();
         if (evt) {
@@ -1396,7 +1417,7 @@ namespace {
 class RingTracker : public CountTracker {
 public:
     RingTracker(StuntFactory* h, int c);
-    virtual s32 Type(void) const { return 14; }
+    virtual s32 Type(void) const { return kStuntRing; }
     virtual ~RingTracker(void) {
         if (snd) {
             delete snd;
