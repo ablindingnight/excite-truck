@@ -2264,7 +2264,7 @@ void BoxSphereShape::CollideGround(void) {
                 RVec3 f;
                 RVec3 fr;
                 RMtx* m = this->frame;
-                MulVecM(&w, (RVec3*)corners + i, &m->rot);
+                MulVecM(&w, corners + i, &m->rot);
                 w.x = w.x + m->pos.x;
                 w.y = w.y + m->pos.y;
                 w.z = w.z + m->pos.z;

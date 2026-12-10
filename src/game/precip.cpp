@@ -540,7 +540,7 @@ void SplashRainOnCars(const DropHit* hits, int n) {
                     p.x = p.x + o->frame.origin.x;
                     p.y = p.y + o->frame.origin.y;
                     p.z = p.z + o->frame.origin.z;
-                    EmitParticles(gRainDropletParticles, (const PVec*)&p, &vel);
+                    EmitParticles(gRainDropletParticles, &p, &vel);
                 }
             }
         }
@@ -649,7 +649,7 @@ void SnowSystem::Update(void) {
         MulTSelf(&cam.basis, &d);
         TAddSTo(&vel, &d, 0.2f);
         PSVECCrossProduct(&cam.basis.z, &lastDir, &c);
-        Move(PSVECDotProduct(&cam.basis.y, &c), &cam, (const PVec*)&d);
+        Move(PSVECDotProduct(&cam.basis.y, &c), &cam, &d);
         Spawn();
         Drift();
     } else {
@@ -726,7 +726,7 @@ void SnowSystem::Move(f32 turn, const PlainValMatrix* cam, const PVec* d) {
     f32 ty = tanHalf;
     f32 dt = GetPrecipDeltaTime();
     ValVec3 wind;
-    GetWindVelocity((PVec*)&wind);
+    GetWindVelocity(&wind);
     wind.x = wind.x * (0.1f * dt);
     wind.y = wind.y * (0.1f * dt);
     wind.z = wind.z * (0.1f * dt);
@@ -852,7 +852,7 @@ void RainSystem::Update(void) {
         vel.x = vel.x * (0.25f * inv);
         vel.y = vel.y * (0.25f * inv);
         vel.z = vel.z * (0.25f * inv);
-        Move((const PVec*)&d);
+        Move(&d);
         Spawn();
     } else {
         vel.x = dir.x / 4.0f;
