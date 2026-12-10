@@ -4,6 +4,7 @@
 // wheels. Also hands the car back to the course when it has been off the terrain for too long.
 // Names are guesses apart from the message.
 #include "game/common.h"
+#include "game/tadds.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 #include <revolution/MTX/vec.h>
@@ -94,11 +95,6 @@ extern f32 __float_epsilon[];  // FLT_EPSILON
 
 static f32 PlaneDist(const RVec3* n, const RVec3* p, const RVec3* o);
 
-static inline void AddScaled(RVec3* o, const RVec3* a, const RVec3* b, f32 k) {
-    o->x = a->x + b->x * k;
-    o->y = a->y + b->y * k;
-    o->z = a->z + b->z * k;
-}
 
 static inline void Scale(RVec3* v, f32 k) {
     v->x = v->x * k;
@@ -215,7 +211,7 @@ void SpringWall::Apply(SpringCar* car, RVec3* acc) {
         t = 1.0f < t ? 1.0f : t;
         t = t > 0.0f ? t : 0.0f;
         target = vel + t * (depth - vel);
-        AddScaled(&p, &car->mtx.pos, &v, 0.016683351f);
+        TAddS(&p, &car->mtx.pos, &v, 0.016683351f);
         dist = PlaneDist(&n, &p, &owner->plane->origin);
         // Unused, as in retail: only its compare of the stored distance survives (what it fed is unproven;
         // its arms create no new float literal - retail has no -1.0f in this function's pool).
@@ -299,7 +295,7 @@ void SpringWall::Set(WallObj* w, SpringCar* car, const RVec3* other) {
         RVec3 p;
         f32 k;
         n = *(RVec3*)w->plane;
-        AddScaled(&p, &car->mtx.pos, &car->vel, -0.016683351f);
+        TAddS(&p, &car->mtx.pos, &car->vel, -0.016683351f);
         if (other && PSVECDotProduct((const Vec*)other, (const Vec*)&n) < 0.0f) {
             Scale(&n, -1.0f);
         }
