@@ -536,7 +536,7 @@ int ShowCareerDifficultyMenu(void);
 int ShowChallengeDifficultyMenu(void);
 void InitializeProfileSlot(void);
 void SelectAndLoadProfile(void);
-void fn_8027DDCC(int a);
+void RunCareer(int a);
 void MenuDoChallengeMode(int a);
 void StartHeadToHeadMode(void);
 void ShowOkDialog(const char* title, const char* text);
@@ -571,13 +571,13 @@ void MenuDoDemo(void) {
                     SelectAndLoadProfile();
                     break;
                 case 3:
-                    fn_8027DDCC(0);
+                    RunCareer(0);
                     break;
                 case 4:
-                    fn_8027DDCC(1);
+                    RunCareer(1);
                     break;
                 case 5:
-                    fn_8027DDCC(2);
+                    RunCareer(2);
                     break;
                 case 6:
                     MenuDoChallengeMode(0);
@@ -881,7 +881,7 @@ int IsUnlockAll(void);
 extern "C" {
 int CountMandatoryChallenges(void);
 int GetTutorialLevel(void);
-int fn_8027DE68(int a);
+int IsCareerDone(int a);
 
 // The demo main menu: works out which modes are open, then runs the menu (career and challenge go
 // through their difficulty popups). Returns the chosen entry.
@@ -891,9 +891,9 @@ int ShowMainMenu(void) {
     bool ok = GetTutorialLevel() > n;
     if (ok) {
         gMainMenuMode = 1;
-        if (fn_8027DE68(0)) {
+        if (IsCareerDone(0)) {
             gMainMenuMode = 2;
-            if (fn_8027DE68(1)) {
+            if (IsCareerDone(1)) {
                 gMainMenuMode = 3;
             }
         }
@@ -908,7 +908,7 @@ int ShowMainMenu(void) {
     }
     const ModeEntry* mode = &gMainMenuModes[gMainMenuMode];
     ModeList list;
-    int x = fn_8027DE68(2);
+    int x = IsCareerDone(2);
     list.Add(11, !x && gMainMenuMode >= 2);
     list.Add(12, !x && gMainMenuMode >= 3);
     list.Add(13, x);

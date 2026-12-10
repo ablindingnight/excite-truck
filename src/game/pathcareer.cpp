@@ -61,7 +61,7 @@ void RegisterCareerCallbacks(void) {
     IdentRegisterCallback(ClearCareerSlot);
 }
 
-int fn_8027DE68(int i);
+int IsCareerDone(int i);
 
 VehicleList* FilterAvailableCars(u32 flags) {
     int limit;
@@ -78,7 +78,7 @@ VehicleList* FilterAvailableCars(u32 flags) {
     }
     int maxPoints = GetMaxExcitePoints();
     limit = 0;
-    if (!all && !fn_8027DE68(0)) {
+    if (!all && !IsCareerDone(0)) {
         limit = 1;
     }
     n = 0;
@@ -132,7 +132,7 @@ VehicleList* FilterAvailableCars(u32 flags) {
 
 void RunCareerPath(Path* (*getPath)(int), int which);
 
-void fn_8027DDCC(int which) {
+void RunCareer(int which) {
     gCareerPathRunning = 1;
     int mode = GetEveMode();
     if (mode != 0x130) {
@@ -154,7 +154,7 @@ void fn_8027DDCC(int which) {
     }
 }
 
-int fn_8027DE68(int i) { return IsCareerPathDone(i); }
+int IsCareerDone(int i) { return IsCareerPathDone(i); }
 
 void AddSneakerScores(void) {
     UnloadAllSlotPaths();
@@ -253,7 +253,7 @@ void RunCareerPath(Path* (*getPath)(int), int which) {
         SetPlayer(0, driver, vehicle, x);
         SetPlayerName(IdentGetSlotName(IdentGetCurrentSlot()), 0);
         SetPlayerController(GetLastKeyChannel(), 0);
-        int lim = fn_8027DE68(0) == 0;
+        int lim = IsCareerDone(0) == 0;
         AchSetScoreLimiter(lim);
         if (path->Get(bi)->Unlocked()) {
             gCareerPassingGrade = 0;

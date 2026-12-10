@@ -15,7 +15,7 @@ void FreeValueTable(ValueTable* table);
 const char* GetLocalizedString(const char* event_path);
 void SortArray(void* base, int num, int size, int (*cmp)(const void*, const void*));
 s32 GetCurrentSlotPoints(void);
-int fn_8027DE68(int);
+int IsCareerDone(int);
 }  // extern "C"
 
 s32 AchievementsGet(int);
@@ -314,7 +314,7 @@ BOOL IsCareerComplete(void) {
     if (gAllUnlocked) {
         complete = TRUE;
     } else {
-        complete = fn_80019430() || fn_8027DE68(2);
+        complete = fn_80019430() || IsCareerDone(2);
     }
     return complete;
 }
