@@ -205,7 +205,7 @@ struct DriverList {
 f32 gAiCarWidth = 100000.0f;
 f32 gAiCarLength = -100000.0f;
 
-s32 gAiDisabledMode;  // what a disabled car does: 0 sleep (crush event), 1 pit, 2 restore damage
+s32 gAiDisabledMode;  // what a disabled car does: 0 sleep (crush event), 1 pit. Its only write gives 0 or 1, so the switch's case 2 (restore damage) is unreachable here
 f32 lbl_8055E544;
 f32 gAiPassHysteresisMin;
 f32 gAiPassHysteresisMax;
@@ -2004,6 +2004,7 @@ void UpdateAiDrivers(void) {
     }
 }
 
+// Updates every AI driver; the AIDriver* is unused (carbody calls it with no argument).
 void UpdateAiDriversHook(AIDriver* d) { UpdateAiDrivers(); }
 
 extern const f32 lbl_80562250[2];  // phase ends: 0.1 s, 1 s
