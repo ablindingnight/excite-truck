@@ -293,7 +293,7 @@ public:
 };
 
 struct TorchEntry {
-    Vec rot[3];  // offset 0x0
+    Mat3 rot;    // offset 0x0
     Vec pos;     // offset 0x24
     f32 len;     // offset 0x30
     u8 frame;    // offset 0x34
@@ -1291,7 +1291,7 @@ void ExhaustTorchMan::Set(int i, const PlainValMatrix* part) {
     if (part) {
         c = GetEfxCar(i);
         TransformPointByMtx(&e->pos, &part->origin, c);
-        Mat3Mul((Mat3*)e->rot, &part->basis, (const Mat3*)c);
+        Mat3Mul(&e->rot, &part->basis, (const Mat3*)c);
         e->len = 0.1625f * sizes[i] * (1.0f + EfxRandomFloat(-0.35f, 0.35f));
         e->frame = EfxRandomMod(16);
         if (!e->on) {
@@ -1348,18 +1348,18 @@ void ExhaustTorchMan::DrawFace(const TorchEntry* m, int frame, f32 len) {
     f32 v0;
     f32 v1;
     CellUV(frame, &u0, &u1, &v0, &v1);
-    TAddS(&c[0], &m->pos, &m->rot[2], -len);
-    TAddS(&c[1], &c[0], &m->rot[1], 2.0f * len);
-    TAddS(&c[2], &c[0], &m->rot[2], 2.0f * len);
-    TAddS(&c[3], &c[1], &m->rot[2], 2.0f * len);
+    TAddS(&c[0], &m->pos, &m->rot.z, -len);
+    TAddS(&c[1], &c[0], &m->rot.y, 2.0f * len);
+    TAddS(&c[2], &c[0], &m->rot.z, 2.0f * len);
+    TAddS(&c[3], &c[1], &m->rot.z, 2.0f * len);
     Vertex(0xC0FFFFFF, 0, c[0], u0, v0);
     Vertex(0xC0FFFFFF, 0, c[1], u1, v0);
     Vertex(0xC0FFFFFF, 1, c[2], u0, v1);
     Vertex(0xC0FFFFFF, 1, c[3], u1, v1);
-    TAddS(&c[0], &m->pos, &m->rot[0], -len);
-    TAddS(&c[1], &c[0], &m->rot[1], 2.0f * len);
-    TAddS(&c[2], &c[0], &m->rot[0], 2.0f * len);
-    TAddS(&c[3], &c[1], &m->rot[0], 2.0f * len);
+    TAddS(&c[0], &m->pos, &m->rot.x, -len);
+    TAddS(&c[1], &c[0], &m->rot.y, 2.0f * len);
+    TAddS(&c[2], &c[0], &m->rot.x, 2.0f * len);
+    TAddS(&c[3], &c[1], &m->rot.x, 2.0f * len);
     Vertex(0xC0FFFFFF, 0, c[0], u0, v0);
     Vertex(0xC0FFFFFF, 0, c[1], u1, v0);
     Vertex(0xC0FFFFFF, 1, c[2], u0, v1);
@@ -1371,7 +1371,7 @@ void ExhaustTorchMan::DrawFace(const TorchEntry* m, int frame, f32 len) {
 inline void ExhaustTorchMan::TransformTorchPart(int i, const PlainValMatrix* part) {
     const FireCar* c = GetEfxCar(i);
     TransformPointByMtx(&entries[i].pos, &part->origin, c);
-    Mat3Mul((Mat3*)entries[i].rot, &part->basis, (const Mat3*)c);
+    Mat3Mul(&entries[i].rot, &part->basis, (const Mat3*)c);
 }
 
 void ExhaustTorchMan::DrawEdges(void) {
@@ -1387,7 +1387,7 @@ void ExhaustTorchMan::DrawEdges(void) {
                 const PlainValMatrix* part = fn_80288060(model, k);
                 TransformTorchPart(i, part);
                 Vec p;
-                TAddS(&p, &entries[i].pos, &entries[i].rot[1], entry->len);
+                TAddS(&p, &entries[i].pos, &entries[i].rot.y, entry->len);
                 DrawEdge(&p, entry->frame, right, up, 0.4f * entry->len);
             }
         }
@@ -1406,7 +1406,7 @@ void ExhaustTorchMan::DrawFaces(void) {
                 TransformTorchPart(i, part);
                 Vec p;
                 const f32 length = entry->len;
-                TAddS(&p, &entries[i].pos, &entries[i].rot[1], length);
+                TAddS(&p, &entries[i].pos, &entries[i].rot.y, length);
                 DrawFace(entry, entry->frame, length);
             }
         }
