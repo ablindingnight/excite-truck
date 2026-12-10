@@ -5,6 +5,7 @@
 // gInterludePlayer is still addressed by offsets in places. Names are guesses apart from the strings.
 // Talks to: phystask (car placement), cammgr (camera takeover), world, dashhelper, file.
 #include "game/common.h"
+#include "game/uitext.h"
 #include "game/ground.h"
 #include "game/world.h"
 #include "game/dbgdraw.h"
@@ -250,11 +251,7 @@ void PlaceCarOnGround(void* a, void* b, const f32* dir);
 void PlaceCarOnLine(CarPlace* p, LineFollower* f, f32 side, f32 dist);
 void fn_8020C8F8(void);
 void fn_8020C8FC(void);
-void BeginUIText(void);
-void EndUITextDraw(void);
 int GetUITextHeight(void);
-void DrawUIText(int x, int y, const char* s, int color);
-void DrawUIRect(int x0, int y0, int x1, int y1, u32 color);  // filled box
 int FileCreate(const char* name);
 void FileClose(int* fd);
 void FilePrintf(int fd, const char* fmt, ...);

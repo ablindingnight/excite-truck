@@ -7,6 +7,7 @@
 // packet and sets the sound listener.
 // Talks to: phystask (packet), camstate, camfov, physcam, namedcam, cscript, mixer.
 #include "game/common.h"
+#include "game/escape.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/red.h"
@@ -784,7 +785,6 @@ int GetCamModeFlags(int mode) { return GetCameraModeFlags(mode); }
 CamRec* GetCameraRecord(int i) { return &gCameraRecords[i]; }
 
 }  // extern "C"
-int IsEscapeMenuActive(void);
 extern "C" {
 u32 GetMilliseconds(void);
 void ResumePhysics(void);

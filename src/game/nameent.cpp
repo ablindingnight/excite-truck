@@ -2,6 +2,7 @@
 // stores it as the identity's default name. Names are guesses apart from the strings.
 // Layout "namenter.lyt". Talks to: keyboard, ident, opsound.
 #include "game/common.h"
+#include "game/uianime.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/halfblack.h"
@@ -28,7 +29,6 @@ extern "C" {
 void UIHideGroup(int sound);
 void UIShowGroup(int sound);
 void ShowWirelessWarning(void);
-void UiAnimeTick(int which, f32* out, f32 t);
 void StringListAdd(StringList* l, const char* s, int a);
 int UIDoMappedDialog(MenuDesc* desc, int x, int y, int a);
 }

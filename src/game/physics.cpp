@@ -6,6 +6,7 @@
 // PhysicsGetStatePacked, whose wait for the next tick paces the game in normal play.
 // Talks to: phystask, animobj (binding), world, recordmgr, physdriver, mixer.
 #include "game/common.h"
+#include "game/homebtn.h"
 #include "game/gx.h"
 #include "game/log.h"
 #include "game/mathutil.h"
@@ -65,7 +66,6 @@ void BumpPhysMessageSerial(void);
 void UnlockRaceResults(void);
 void LockRaceResults(void);
 int IsReplayRecording(void);
-int IsHomeButtonActive(void);
 f32 __cvt_sll_flt(s64 v);
 }
 

@@ -3,6 +3,7 @@
 // the layout and element names.
 // Main type: RecordsState. Talks to: stats, eve, race, ident, uitable, opsound.
 #include "game/common.h"
+#include "game/uianime.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/halfblack.h"
@@ -74,7 +75,6 @@ public:
 
 extern "C" {
 int UIDoMappedDialog(MenuDesc* desc, int x, int y, int a);
-void UiAnimeTick(int which, f32* out, f32 t);
 }
 
 static const int gTrackRecordsWidths[2] = {32, 32};

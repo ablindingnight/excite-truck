@@ -2,6 +2,7 @@
 // FOV correction and the camera blend helpers ("physcam: %d != %d (tv = %d)"). Names are guesses
 // apart from the strings.
 #include "game/common.h"
+#include "game/loading.h"
 #include "game/ground.h"
 #include "game/log.h"
 #include "game/tadds.h"
@@ -124,7 +125,6 @@ public:
 };
 
 }  // extern "C"
-int IsLoadingActive(void);
 extern "C" {
 CamDriver* GetDeityCar(int id);
 int IsPhysicsPaused(void);

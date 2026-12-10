@@ -18,6 +18,9 @@
 #include <math.h>
 #include <stdarg.h>
 #include "game/common.h"
+#include "game/popup.h"
+#include "game/stdoverlay.h"
+#include "game/ovlayout.h"
 #include "game/ground.h"
 #include "game/world.h"
 #include "game/dbgdraw.h"
@@ -882,7 +885,6 @@ CoinFrame CollectPickups(int player);
 int HasGreenFlagStarted(void);
 DeityCar* GetDeityCarByIndex(int id);
 DeityCar* GetDeityCar(int id);
-void TryShowPopup(int a, int b);
 void AppendPhysEvent(int type, void* data, int size);
 f32 ActSeqGetResetTime(void* obj);
 void TutorialEvent(int a, int id, int b);
@@ -1235,9 +1237,7 @@ u32 PackRgba(u8 r, u8 g, u8 b, u8 a);
 f32 LerpFloat(f32 a, f32 b, f32 t);
 int RoundToNearestInt(f32 x);
 void ScaleArtElemAroundCenter(ArtElem* e, f32 s);
-u32 LerpPackedColor(u32 a, u32 b, f32 t);
 }  // extern "C"
-void DrawScoreOverlays(int id, int score);
 extern "C" {
 int sprintf(char* buf, const char* fmt, ...);
 }
@@ -2189,7 +2189,6 @@ void BetaCar::DrawWinner(ILayout* l) const {
 }
 
 extern "C" {
-u32 LerpPackedColor(u32 a, u32 b, f32 t);
 void RecordAwardRaceTime(int id, int done, f32 t);
 void PushRaceScoreAndGrade(int id, s32 total, s32 grade);
 }
@@ -3608,7 +3607,6 @@ inline Palette* Pickup::GetPalette(void) { return &((Palette*)colors)[kind + whi
 extern "C" {
 void DrawAwardPopup(int a);
 }  // extern "C"
-void DrawContinueOverlay(void);
 
 inline void BetaMaster::DrawOverlay(int view) const {
     if (b9E0) {

@@ -4,6 +4,7 @@
 // Talks to: mrender, kernel; used by app and raceload.
 #include <string.h>
 #include "game/common.h"
+#include "game/loadtimer.h"
 #include "game/mrender.h"
 #include "game/mathutil.h"
 #include "game/moduletag.h"

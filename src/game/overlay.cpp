@@ -12,6 +12,9 @@
 #include <string.h>
 #include <math.h>
 #include "game/common.h"
+#include "game/escape.h"
+#include "game/stdoverlay.h"
+#include "game/uidraw.h"
 #include "game/mrender.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
@@ -88,7 +91,6 @@ extern s32 gScreenHeight;
 void GetViewRect(int* x, int* y, int* w, int* h, int player);
 int GetRaceState(void);
 }  // extern "C"
-void IsEscapeMenuActive(void);
 extern "C" {
 void DrawPlayerDashRows(int player);
 void FlushDashDrawing(void);
@@ -111,18 +113,15 @@ void DrawAwards(void);
 int DrawArenaTimesPage(void);
 void PlayDashSounds(void);
 void AreRivalsEnabled(void);
-void UpdateUIPulse(int unk);
 void PlayNextSound(void);
 int IsAwardRecordAnimationDone(void);
 f32 GetCenterX(void);
 f32 GetScreenCenterY(void);
 void DrawDashSolidRect(u32 color, f32 x, f32 y, f32 w, f32 h);
 void DrawLayoutArtByName(ILayout* layout, const char* name, const char* set, int index);
-void GetUIPulseGlow(u8* alpha, f32* scale, u32* color, int unk);
 void DrawLayoutArtPart(ILayout* layout, GartElem* item, const char* set, int index);
 void DrawTextElemDefault(TextElem* item);
 }  // extern "C"
-void DrawContinueOverlay(void);
 extern "C" {
 f32 GetScreenLeft(void);
 f32 GetDashScreenTop(void);

@@ -7,6 +7,8 @@
 // This is the game's Spu sound layer. It was C++ (it uses delete[], and bool results are stored unmasked), so it is
 // compiled as C++ with C names until the unit is renamed.
 #include "game/common.h"
+#include "game/discerr.h"
+#include "game/homebtn.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/byteswap.h"
@@ -279,7 +281,6 @@ typedef struct SpuAdpcmLoop {
 extern volatile unsigned char gSpuUpdatePending;
 extern volatile unsigned char gSpuUpdating;
 extern volatile unsigned char gSpuRefilling;
-extern int IsDiscErrorActive(void);
 extern void AXSetVoiceAdpcmLoop(void *vpb, SpuAdpcmLoop *loop);
 
 // NOTE (legitimate source: invented name and body, linker-stripped in retail) (unproven names and bodies): messages of linker-stripped ARQ and Spu test functions, kept by
@@ -879,7 +880,6 @@ void SetSpuOutputMode(int mode) {
 extern int gSpuAppliedOutputMode;  // output mode last applied
 extern int gSpuRemotesUsedIndex;
 extern unsigned int gSpuRemotesUsed[10];  // remotes used in each of the last 10 updates
-extern int IsHomeButtonActive(void);
 extern void AXSetVoiceVe(void *vpb, AXPBVE *ve);
 extern void AXSetVoiceAddr(void *vpb, AXPBADDR *addr);
 extern void AXSetVoiceAdpcm(void *vpb, AXPBADPCM *adpcm);

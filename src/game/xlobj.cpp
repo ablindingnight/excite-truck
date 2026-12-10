@@ -6,6 +6,7 @@
 // strings.
 // Talks to: gndtex, groundvis, idealline, texture, mrender.
 #include "game/common.h"
+#include "game/tedash.h"
 #include "game/heightfld.h"
 #include "game/umat.h"
 #include "game/swlmap.h"
@@ -31,7 +32,6 @@ void* memset(void* dst, int c, size_t n);
 int strcasecmp(const char* a, const char* b);
 int GetMilliseconds(void);                   // milliseconds
 int ResourceExists(const char* name);       // file exists
-void AddTedashStat(const char* name, u32* value);
 s32 fn_802B110C(s32 (*load)(const char*), const char* name);
 FanCell* GetFanCell(s16 x, s16 y, int size);
 extern "C++" f32 Floor(f32 x);  // weak (C++ linkage; this part of the file sits in an extern "C" block)

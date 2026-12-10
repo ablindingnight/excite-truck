@@ -3,6 +3,7 @@
 // guesses apart from the layout and element names and the messages.
 // Talks to: unlocks, carclass, gtext, image, uidraw.
 #include "game/common.h"
+#include "game/uianime.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
@@ -19,8 +20,6 @@ int sprintf(char* buf, const char* fmt, ...);
 char* strcpy(char* dst, const char* src);
 int strcasecmp(const char* a, const char* b);
 int UIDoMappedDialog(MenuDesc* desc, int x, int y, int a);
-void UiAnimeTick(int which, f32* out, f32 t);
-void SetUiAnimeForward(void);
 s32 GetMilliseconds(void);                   // milliseconds
 int RepGetRating(void);                   // reputation rating
 void LoadCarClassFile(void);

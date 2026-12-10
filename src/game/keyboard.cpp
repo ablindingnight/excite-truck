@@ -3,6 +3,7 @@
 // '_' cursor while the keyboard is open. Names are guesses apart from the strings.
 // Main type: NameChooser. Talks to: gtext, uidraw, image, locale, opsound.
 #include "game/common.h"
+#include "game/uidraw.h"
 #include "game/log.h"
 #include "game/locale.h"
 #include "game/moduletag.h"
@@ -23,9 +24,7 @@ void ReleaseImage(void* img);
 f32 CalculateTextWidth(s32 font, const char* text, f32 scale);
 void CalculateScreenPosition(f32* x, f32* y, int lx, int ly);
 void DrawColoredQuad(u32 color, f32 x0, f32 y0, f32 x1, f32 y1, f32 z);
-void GetUIPulseGlow(u8* flash, f32* t, u32* color, int a);
 void DrawColoredText(const char* text, s32 font, f32 x, f32 y, u32 color, int align, f32 scale, f32 a, f32 b);
-void UpdateUIPulse(int a);
 f32 GetElapsedSeconds(void);  // seconds
 void MarkParentWidgetDirty(void* state);
 }

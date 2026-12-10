@@ -2,6 +2,7 @@
 // fallback, plus standalone movie handles. Names are guesses apart from the strings.
 // Main type: MoviePlayInfo. Talks to: tevbink (Bink player); used by widgets.cpp's MovieWidget.
 #include "game/common.h"
+#include "game/movieinfo.h"
 #include "game/moduletag.h"
 
 extern "C" {

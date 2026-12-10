@@ -6,6 +6,9 @@
 // Main types: MemCardDialogMgr, MemCardDialogBg.
 // Talks to: gtext, gart, uidraw, image, res, kernel.
 #include "game/common.h"
+#include "game/window.h"
+#include "game/widgetwin.h"
+#include "game/uianime.h"
 #include "game/mrender.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -34,7 +37,6 @@ extern "C" {
 u8 ResourceExists(const char* lyt);
 void PlayUISound(int s);
 void UISetMenuIndex(int a);
-void SuppressKeySound(void);
 void UpdateUIPulse(int a);
 void UIShowGroup(int s);
 void UIDisableGroup(int i);
@@ -194,7 +196,6 @@ void ResetTransformMatrix(PlainValMatrix* cam);
 void operator delete(void* p);
 
 extern "C" {
-void SetUiAnimeForward(void);
 void SetNandDialogHost(MemCardDialogMgr* dialog);  // sets the active memory card dialog
 }
 
@@ -519,7 +520,6 @@ inline void MemCardDialogMgr::Close(void) {
     PlayUISound(4);
 }
 
-extern "C" void SkipWindowCloseSound(void);
 extern "C" inline void SetupMemCardMenuItems(void);
 
 // Shows a memory card message with its progress bar (on the plain background without the layout).

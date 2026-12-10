@@ -7,6 +7,9 @@
 // (type tag PCAR) gets its own steering response and speed limiting.
 // Talks to: rigid, masslist, unk_801BD620 (integrator), aicar, cardmg, sphcoll, carsnd, playcar.
 #include "game/common.h"
+#include "game/loading.h"
+#include "game/tunedash.h"
+#include "game/popup.h"
 #include "game/heightfld.h"
 #include "game/ground.h"
 #include "game/water.h"
@@ -371,7 +374,6 @@ f32 fn_80181AEC(void) { return driveTune.v[3]; }
 
 extern "C++" int OptE3Demo(void);  // cmdline.cpp (C++ linkage; this part of the file sits in an extern "C" block)
 extern "C" {
-void AddTuneFloat(const char* name, f32* var, f32 lo, f32 hi, f32 step);  // debug tunable
 int GetDifficultyTuningBool(const char* name);                                       // debug switch
 }
 
@@ -1221,7 +1223,6 @@ static inline void ObRotateRows(RVec3* out, const f32* m, const f32* v) {
     }
 }
 
-int IsLoadingActive(void);
 
 extern "C" {
 void GetCarContactSet(s32 id, CbSolContact** c);
@@ -1238,7 +1239,6 @@ int IsCarInBoostArea(s32 id);
 f32 fn_801DDC8C(void* q, f32 x, f32 z);  // heightfld; retail passes p + 0x6C first
 extern s32 gPhysicsFrame;
 int GetBetaMeterTotal(s32 id);
-void TryShowPopup(int a, int b);
 f32 GetCarRumbleLevel(s32 id);
 void SetCarRumbleLevel(s32 id, f32 v);
 void CrashCar(CarBody* p);

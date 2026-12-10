@@ -4,6 +4,7 @@
 // apart from the strings.
 // Talks to: lweight, roadopac, objplace, simpletga, ovlayout, dashhelper, file.
 #include "game/common.h"
+#include "game/tedash.h"
 #include "game/groundvis.h"
 #include "game/heightfld.h"
 #include "game/dbgdraw.h"

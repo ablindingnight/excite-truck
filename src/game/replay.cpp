@@ -5,6 +5,8 @@
 // Talks to: gameloop (caller), physics, playcar, world, cscript, blimpcam.
 #include <stdio.h>
 #include "game/common.h"
+#include "game/homebtn.h"
+#include "game/uidraw.h"
 #include "game/world.h"
 #include "game/mrender.h"
 #include "game/log.h"
@@ -66,7 +68,6 @@ u32 GetBlimpCamFlags(void);
 void SetBlimpCamFlags(u32 flags);
 int IsPhysicsPaused(void);
 void FlushDashDrawing(void);
-int IsHomeButtonActive(void);
 int ReadJoyStatus(JoyStatus* pad, int unk);
 void SetPhysicsSpeedMode(int unk);
 void SetForceCameraMovie(int unk);
@@ -113,7 +114,6 @@ void fn_801E7E04(int a, int b);
 int IsPlaybackFinished(void);
 int GetLastKeyChannel(void);
 int FindDriverIndex(int unk);
-void UpdateUIPulse(int unk);
 void FadeOutAndEndRaceIfIdle(void);
 void SelectNextViewCar(int unk);
 void fn_801E882C(void);

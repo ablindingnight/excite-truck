@@ -5,6 +5,8 @@
 // strings.
 // Talks to: ovlayout, dashhelper, options, mixer, sound, tutorial.
 #include "game/common.h"
+#include "game/popup.h"
+#include "game/ovlayout.h"
 #include "game/world.h"
 #include "game/texture.h"
 #include "game/valtable.h"
@@ -54,8 +56,6 @@ int GetMilliseconds(void);  // milliseconds
 s64 GetMicroseconds(void);  // time
 void DrawLayoutTextF(ILayout* l, const char* name, const char* fmt, ...);
 void DrawArtElem(ArtElem* a, u32 color, s32 tex);
-void DrawOverlayArc(f32 x, f32 y, f32 w, f32 h, u32 color, int segs, f32 start, f32 step, s32 tex, f32 u0,
-                 f32 v0, f32 su, f32 sv);
 void DrawBetaPopupStub(int x, int y, int size);
 void GetOrSetOptionFloat(int section, const char* name, f32* v);
 void SyncOptionInt(void* prefs, const char* name, u32* v);

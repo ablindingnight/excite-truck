@@ -4,6 +4,7 @@
 // (the real main menu, in popwarn.cpp) or the E3 kiosk loop ("mmain: e3 demo mode!").
 // Talks to: popwarn, mcsys, eventpath, eve.
 #include "game/common.h"
+#include "game/movieinfo.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
@@ -28,7 +29,6 @@ char IsRaceAbortRequested(void);  /* PORT: the definition's width (x86 leaves th
 #endif
 void ClearRaceAbortRequest(void);
 void UnloadAllSlotPaths(void);
-void PopSingleMovie(void);
 }
 
 void UnloadEves(void);

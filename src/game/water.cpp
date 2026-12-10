@@ -6,6 +6,7 @@
 // animated surface rings. Names are guesses apart from the strings.
 // Talks to: world (reflection pass), mrender, gndtex, model, texture.
 #include "game/common.h"
+#include "game/ovlayout.h"
 #include "game/water.h"
 #include "game/model.h"
 #include "game/texture.h"
@@ -75,7 +76,6 @@ int GetViewportX(void);
 int GetViewportY(void);
 int GetViewportHeight(void);
 int GetViewportWidth(void);
-u32 LerpPackedColor(u32 a, u32 b, f32 t);
 void TransformWorldToScreen(const PVec* p, PVec* out);
 void BeginGroundDraw(void);
 void EndGroundDraw(void);

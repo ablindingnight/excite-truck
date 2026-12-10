@@ -4,6 +4,8 @@
 // Main function: MenuDoControlUnified.
 // Talks to: options, locale, gtext, uidraw, sound, rjoy.
 #include "game/common.h"
+#include "game/uistyle.h"
+#include "game/uidraw.h"
 #include "game/log.h"
 #include "game/locale.h"
 #include "game/moduletag.h"
@@ -12,9 +14,6 @@
 #include "game/menustate.h"
 #include "game/keycode.h"
 
-extern "C" {
-void DrawStyledText(int style, int x, int y, int z, int w, int h, const char* text, int color, int a, f32 scale);
-}
 
 static inline void DrawText(const MenuState& menu, int style, int dx, int dy, const char* key, int color) {
     int x, y, w, h;
@@ -62,7 +61,6 @@ public:
 // MenuDesc: game/menu.h.
 extern "C" {
 int UIDoMappedDialog(MenuDesc* desc, int x, int y, int a);
-void UpdateUIPulse(int a);
 s32 gTextGetFont(const char* name);  // load font
 void ReleaseGTextFont(s32 font);
 Sound* CreateSound2D(const char* name, int flags);

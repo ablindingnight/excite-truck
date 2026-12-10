@@ -6,6 +6,12 @@
 // CLEANUP: raw offsets and placeholder classes from an automated decompiler; replace with real types
 // (Window, Widget, MenuState) before the PC port. Tricks are tagged MATCHING-AID.
 #include "game/common.h"
+#include "game/loadtimer.h"
+#include "game/homebtn.h"
+#include "game/widgetwin.h"
+#include "game/uistyle.h"
+#include "game/uianime.h"
+#include "game/uidraw.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 
@@ -93,13 +99,11 @@ const char* gNullLayoutName = "__null";
 extern "C" void ShowOkDialogWithPoll(const char* title, const char* message, int (*poll)(int*));
 extern "C" int ShowYesNoDialog(const char* title, const char* message, int (*poll)(int*), int defaultNo);
 extern "C" s32 IsSoundActive(void);
-extern "C" void DrawStyledText(s32 style, s32 x, s32 y, s32 z, s32 w, s32 h, const char* text, s32 color, s32 extra, f32 scale);
 extern "C" s32 ConvertTextRect(s32, s32, s32, s32, s32, s32, s32, s32);
 extern "C" float GetEffectsVolume(void);
 extern "C" int gUISoundVoiceIndex;
 
 extern "C" s32 (*gUIDialogPoll)(s32 *);
-extern "C" s32 SetWidgetWindowResult(s32);
 extern "C" void* fn_8021165C(int dir, int set) {
     return GetUIArrowImage(dir, set);
 }
@@ -118,7 +122,6 @@ s32 StartsWithDollar(u8 *arg0) {
 extern "C" void UIBeginMode(int);
 extern "C" void UIEndMode(int);
 extern "C" int GetMilliseconds(void);
-extern "C" int IsHomeButtonActive(void);
 extern "C" int gUILastFrameTime;
 extern "C" float gUIFrameTime;
 extern "C" int gUIMode;
@@ -150,7 +153,6 @@ extern "C" UITable* gGenericUITable;
 extern "C" CycleList* gGenericButtonList;
 extern "C" NameList* gGenericTabList;
 extern "C" int gUIStartMemory;
-extern "C" void SetUIActive(int);
 extern "C" void fn_8021676C(void);
 extern "C" void fn_8022A7D0(void);
 extern "C" void ReleaseMusicPlayer(void);
@@ -174,7 +176,6 @@ extern "C" int lbl_8055EF3C;
 extern "C" StringList* gGenericList;
 extern "C" StringList* gGenericMenuList;
 extern "C" void *gUIWidgetGroup;
-void LoadTimerProgress(void);
 extern "C" void LoadTimerEnd__FPCc(const char* name, int);
 void* operator new(unsigned long size, const char* tag);
 
@@ -1202,7 +1203,6 @@ extern "C" void ActivateNamedCamera(const char*, int);
 extern "C" int GetImageWidth(void*);
 extern "C" int GetImageHeight(void*);
 extern "C" Window* CreateWidgetWindow(const char*, int, int, int, int, int);
-extern "C" void UiAnimeTick(int which, f32* out, f32 t);
 extern "C" int strcmp(const char*, const char*);
 extern "C" const char* gLastMappedLayoutName;
 extern "C" int gScreenWidth;
@@ -1659,7 +1659,6 @@ extern "C" s32 fn_802152CC(void) {
 // header-inline defaults of MenuState (menustate.h), UIWidget and UIImage (uiwidget.h) come out here in two
 // groups each, around the classes below, whose bodies declare their members in retail's emission order.
 // The definitions below follow the class bodies; their own order has no effect.
-extern "C" s32 SetWidgetWindowResult(s32);
 inline int UIHotKey::Slot64(int pressed) {
     if ((u32)pressed == key) {
         s32 (*callback)(s32) = (s32 (*)(s32))action;
@@ -1848,7 +1847,6 @@ inline void UICustom::Slot1C(int x, int y) {
 }
 
 extern "C" void UISetMenuIndex(s32);
-extern "C" void UpdateUIPulse(s32);
 inline void UIYesNoHandler::Enter(void) {
     UISetMenuIndex(defaultNo == 0);
 }

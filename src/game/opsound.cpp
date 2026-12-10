@@ -3,6 +3,7 @@
 // saved to option section 4. Names are guesses apart from the strings.
 // Talks to: options, mixer.
 #include "game/common.h"
+#include "game/uianime.h"
 #include "game/moduletag.h"
 #include "game/mixer.h"
 #include "game/menu.h"
@@ -38,8 +39,6 @@ static inline MenuItem VolumeItem(const char* n, f32* v, f32 lo, f32 hi) {
 extern "C" {
 void StringListAdd(StringList* l, const char* s, int a);
 void UIHideGroup(int sound);
-void SetUiAnimeForward(void);
-void UiAnimeTick(int which, f32* out, f32 t);
 void OptionsDefault(int section);
 void GetOrSetOptionFloat(int section, const char* key, f32* v);
 void SetOptionFloatValue(int section, const char* key, f32 v);

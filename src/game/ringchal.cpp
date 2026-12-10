@@ -6,6 +6,7 @@
 // scores rings by size and difficulty. Names are guesses apart from the strings.
 // The Freestyle GameMode. Talks to: amaster, ring, gradesched, ovlayout, artanim, locale, model.
 #include "game/common.h"
+#include "game/stdoverlay.h"
 #include "game/world.h"
 #include "game/model.h"
 #include "game/mrender.h"
@@ -85,7 +86,6 @@ extern "C" {
 void UpdateDashHelper(void);
 int IsTutorialTaskActive(void);
 }  // extern "C"
-void DrawScoreOverlays(int, int);
 extern "C" {
 void DrawBlendedTextElement(const TextElem* a, const TextElem* b, const char* fmt, f32 t, ...);
 f32 GetTextElemWidth(TextElem* e, const char* text);
@@ -112,7 +112,6 @@ void DrawWholeModel(s32 model, const ValMatrix* m);
 void UpdateRingSet(void);
 int HasGreenFlagStarted(void);
 }  // extern "C"
-void DrawContinueOverlay(void);
 extern "C" {
 void TeleportCarToTrack(int car);
 }

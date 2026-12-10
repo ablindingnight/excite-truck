@@ -5,6 +5,8 @@
 // (HandleKioskAttractLoop).
 // Talks to: mmain (caller), eve, unlocks, ident, profile, tutorial, gart, gtext.
 #include "game/common.h"
+#include "game/movieinfo.h"
+#include "game/widgetwin.h"
 #include "game/mrender.h"
 #include "game/log.h"
 #include "game/locale.h"
@@ -65,10 +67,8 @@ s32 GetControlGroup(u8* p);
 int HasNunchuk(s32 chan);
 f32 GetUIFrameTime(void);
 void PlayUISound(int s);
-void SetWidgetWindowResult(int a);
 void UIMoveGroup(int i, int dx, int dy);
 int IsMusicTrackPlaying(void);
-void PopSingleMovie(void);
 void ReplaceWithSingleMovie(void);
 void DisplayThankYouScreen(void);
 u8* gTextGetFont(const char* name);
@@ -249,7 +249,6 @@ public:
     u8 left;    // offset 0x1C
 };
 
-void SkipWindowCloseSound(void);
 
 // Shows one boot logo layout for 2.5 s.
 void ShowBootLogoLayout(const char* lyt) {

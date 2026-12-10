@@ -2,6 +2,7 @@
 // drawn through the SWF text path when available, else with the uifnt bitmap font. Names are guesses.
 // Talks to: gtext, mrender, res, uidraw.
 #include "game/common.h"
+#include "game/uitext.h"
 #include "game/mrender.h"
 #include "game/moduletag.h"
 #include "game/halfblack.h"

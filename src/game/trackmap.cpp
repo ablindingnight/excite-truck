@@ -4,6 +4,7 @@
 // Talks to: idealline, sfline, mrender, texture, gart, world; drawn by racing.
 #include <math.h>
 #include "game/common.h"
+#include "game/uidraw.h"
 #include "game/world.h"
 #include "game/mrender.h"
 #include "game/texture.h"
@@ -59,7 +60,6 @@ int GetHumanPlayerCount(void);
 RaceCarRec* GetRaceCarRec(int index);
 CamRec* GetCameraRec(int player);
 ILPos convert_meters_to_ilpos(LineFollower* f, f32 m);  // idealline: returns the ILPos by value
-u32 ApplyTopUIAlpha(int unk);
 void SetUIVertex(Vertex* v, u32 color, f32 x, f32 y, f32 z, f32 u, f32 w);
 PathSet* GetRacingLines(void);
 void fn_802D3050(int pass);

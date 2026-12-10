@@ -7,6 +7,8 @@
 // DrawWorld / DrawWorldView draw each view.
 // Talks to: physics, carmodel, efxman, event, terchunk, camproj, cenvmap, trackobj, wheelmod.
 #include "game/common.h"
+#include "game/loadtimer.h"
+#include "game/homebtn.h"
 #include "game/heightfld.h"
 #include "game/world.h"
 #include "game/model.h"
@@ -132,7 +134,6 @@ static inline double DMax(f32 a, f32 b) { return a > b ? a : b; }
 
 int GetNumPlayers(void);
 void LoadTimerMark(const char* name, f32 step);
-void LoadTimerBegin(const char* name, int a, int b, f32 duration);
 void LoadTimerEnd(const char* name);
 BOOL OptPaTest(void);
 
@@ -200,7 +201,6 @@ void fn_8000D878(void);
 void VidInitGlare(int a);
 void fn_802C8218(int a);
 void fn_80203FEC(void);
-void SetUIActive(int a);
 void fn_80203FE8(void);
 void FreeTerChunks(void);
 void VidClearGlare(void);

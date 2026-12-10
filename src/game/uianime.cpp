@@ -4,6 +4,7 @@
 // objects by anim_index as the screen transitions in or out. Names are guesses apart from the strings.
 // Talks to: uictx, widgetwin, window.
 #include "game/common.h"
+#include "game/uianime.h"
 #include "game/valtable.h"
 #include "game/log.h"
 #include "game/strfunc.h"

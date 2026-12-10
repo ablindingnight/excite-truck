@@ -5,6 +5,7 @@
 // The state machine is polled by the "memcard" background task.
 // Talks to: mcsys (format), kernel, bg, locale, res.
 #include "game/common.h"
+#include "game/homebtn.h"
 #include "game/log.h"
 #include "game/locale.h"
 #include "game/moduletag.h"
@@ -45,7 +46,6 @@ void fn_802E6B94(void);
 void ReleaseResource(void* p);
 void WaitForResourceSet(const char* name);
 void* ResourceGet(const char* name, u32 type, void* a, s32* size, int b, int c);
-int IsHomeButtonActive(void);
 
 s32 NANDCreateAsync(const char* path, u8 perm, u8 attr, void (*cb)(s32, void*), void* block);
 }

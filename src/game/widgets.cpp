@@ -4,6 +4,7 @@
 // Talks to: window, uiapi, uistyle, gtext, gart, image, gxcanvas, swfanim, movieinfo.
 #include <stddef.h>
 #include "game/common.h"
+#include "game/widgetwin.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
@@ -103,7 +104,6 @@ void AnimateWidgetFadeOut(UIWidget* self,float duration);
 
 
 void DrawStyledTextWithEffects(int,int,int,const char*,u32);
-void DrawStyledText(int,int,int,int,int,int,const char*,u32,unsigned char,float);
 void ConvertTextRect(int,const char*,int,int,int*,int*,int*,int*);
 void UpdateWidgetBounds(UILabel* self);
 
@@ -112,7 +112,6 @@ void InitializeArtWidget(UIWidget*,int,const char*,int,int,int,bool);
 
 
 // Window completion takes a signed result; callback contexts remain opaque.
-void SetWidgetWindowResult(int result);
 
 
 

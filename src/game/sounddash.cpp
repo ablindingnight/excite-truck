@@ -2,6 +2,7 @@
 // and adjust them and write sounds.txt. Names are guesses apart from the strings.
 // Titled "SOUND DASH". Talks to: voicesnd, spu, file, uitext.
 #include "game/common.h"
+#include "game/uitext.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/halfblack.h"
@@ -18,10 +19,6 @@ void FileClose(s32* fd);                       // close
 int GetSoundSampleCount(void);
 SoundSample* GetSoundSample(int i);
 void fn_802E6B38(int i, char* buf);
-void BeginUIText(void);
-void EndUITextDraw(void);
-void DrawUIText(int x, int y, const char* text, u32 color);
-void DrawUIRect(int x0, int y0, int x1, int y1, u32 color);
 }
 
 

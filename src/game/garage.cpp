@@ -5,6 +5,8 @@
 // Also saves the chosen colour; UnlockScreen shows the unlocks.
 // Talks to: caruimod (3D truck), driver, carstats, carclass, unlocks, gart, uiobjs.
 #include "game/common.h"
+#include "game/window.h"
+#include "game/uianime.h"
 #include "game/valtable.h"
 #include "game/log.h"
 #include "game/locale.h"
@@ -105,7 +107,6 @@ extern "C" {
 void fn_8024739C(u8* p);
 u32 GetLastKeyChannel(void);
 int GetButtonState(u32 ch, int feature);
-void SuppressKeySound(void);
 void PlayUISound(int s);
 void gxForgetTexture(u8* p);
 f32 GetWidgetWindowFade(void);  // menu fade-in (0..1)
@@ -712,7 +713,6 @@ extern "C" UIObjects* CreateUIObjects(void);
 // The car unlock screen's state (vtable __vt__12UnlockScreen): walks `list`, revealing each unlocked car with the
 // trophy cue.
 extern "C" {
-void StartSpecialUiAnime(const char* event);
 void UIShowGroup(int s);
 f32 GetUIFrameTime(void);
 }

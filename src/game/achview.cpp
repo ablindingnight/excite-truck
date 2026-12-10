@@ -2,6 +2,9 @@
 // "MenuDoAchievementsViewer: bad return value %d ...") with its camera orbit and trophy spin
 // helpers. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/window.h"
+#include "game/widgetwin.h"
+#include "game/uianime.h"
 #include "game/model.h"
 #include "game/log.h"
 #include "game/locale.h"
@@ -53,7 +56,6 @@ public:
 };
 
 extern "C" {
-void UiAnimeTick(int, f32*, f32);
 void gxForgetTexture(u8* p);
 void UIShowGroup(int s);
 void UIHideGroup(int s);
@@ -152,10 +154,8 @@ int AchievementsGetLevel(int category, s32 value);
 int AchievementsGetLevelCount(int category);
 extern f32 __float_epsilon[];  // FLT_EPSILON
 extern "C" int strcasecmp(const char* a, const char* b);
-extern "C" void StartSpecialUiAnime(const char* name);
 extern "C" void StopSpecialUiAnime(const char* name);
 extern "C" f32 GetUIFrameTime(void);
-extern "C" void SetWidgetWindowResult(int);
 extern u8 gAchievementDemo;     // demo: show every category one step ahead
 extern f32 gTrophyAngle;     // trophy spin angle
 extern f32 gTrophyViewDir[3];  // smoothed view direction
@@ -383,7 +383,6 @@ const char* AchievementsGetCategoryName(int cat);
 
 extern "C" {
 void SetPendingUiAnimeReverse(void);
-void SkipWindowCloseSound(void);
 void AchViewTick(int x, f32* out, f32 v);
 
 // The trophy viewer for one achievement row: its model, level and the five level thresholds.
@@ -956,7 +955,6 @@ inline void TrophyController::Update(void) {
     }
 }
 
-extern "C" void SuppressKeySound(void);
 extern "C" void PlayUISound(int s);
 
 
@@ -1064,7 +1062,6 @@ inline void AchView::Update(void) {
     }
 }
 
-extern "C" void SkipWindowCloseSound(void);
 
 inline int AchView::Key(int key) {
     if (started || Flashing()) {

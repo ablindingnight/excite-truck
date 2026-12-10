@@ -5,6 +5,7 @@
 // strings.
 // Talks to: betarace and amaster (race rules), tutorial, sound, ovlayout, locale.
 #include "game/common.h"
+#include "game/ovlayout.h"
 #include "game/world.h"
 #include "game/mrender.h"
 #include "game/texture.h"
@@ -32,7 +33,6 @@ Sound2D* CreateSound2D(const char* name, int flags);
 void DrawArtElem(const ArtElem* a, u32 color, s32 tex);
 u32 PackRgba(u8 r, u8 g, u8 b, u8 a);
 f32 SmoothStepSigned(f32 x);  // ease in/out
-u32 LerpPackedColor(u32 a, u32 b, f32 t);
 void DrawBlendedTextElement(const TextElem* a, const TextElem* b, const char* fmt, f32 t, ...);  // t is named in ovlayout's definition
 void DrawGartElemSolid(GartElem* e);
 void AwardBetaCar(int id, int kind, f32 v);

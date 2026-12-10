@@ -7,6 +7,7 @@
 // the strings.
 // Talks to: treehit, gndtex, faninfo, surftype, mrender, texture, res.
 #include "game/common.h"
+#include "game/tedash.h"
 #include "game/surftype.h"
 #include "game/groundvis.h"
 #include "game/world.h"
@@ -38,7 +39,6 @@ int ResourceExists(const char* name);       // resource exists
 void* ResourceGet(const char* name, u32 magic, u32* version, int a, int b, u8* swapped);  // load resource
 void ReleaseResource(void* p);                                                               // free resource
 void KeepSystemAlive(void);             // keep alive
-void AddTedashStat(const char* name, u32* value);
 void InitializeTreeHitSystem(void);
 void CleanUpTreeData(void);
 void InitializeTreeObstacles(void);

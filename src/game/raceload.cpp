@@ -4,6 +4,7 @@
 // PreloadRace is the entry point; it also queues the sound resources, then waits for and unloads them.
 // Talks to: gamedo (caller), res, driver, spubank, menumus, loadtimer, heightfld.
 #include "game/common.h"
+#include "game/loadtimer.h"
 #include "game/valtable.h"
 #include "game/log.h"
 #include "game/strfunc.h"
@@ -36,8 +37,6 @@ void MarkRaceMusicReady(RaceSetup* rs);
 }
 VehicleInfo* FindVehicleByFlags(u32 flags, int n);
 int IsPlayerDriver(long id, int player);
-void LoadTimerBegin(const char* name, int a, int b, f32 total);
-void LoadTimerProgress(void);
 
 
 static char gTrackFileName[64];  // track

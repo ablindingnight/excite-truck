@@ -4,6 +4,7 @@
 // measuring, including multi-line text ("UIStyle: too many styles").
 // Talks to: gtext, fonttext, gart, image, gxcanvas, uidraw.
 #include "game/common.h"
+#include "game/uidraw.h"
 #include "game/valtable.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -139,13 +140,11 @@ struct StyleViewport { u8 pad[0x70];f32 horizontalBias; };
 struct StyleViewportStorage { StyleViewport* active;u32 unknownTail; };
 typedef char CheckStyleViewportStorage[sizeof(StyleViewportStorage)==8?1:-1];
 extern StyleViewportStorage gCurrentUnits;
-void GetUIPulseGlow(u8*,f32*,u32*,int);
 f32 GetElapsedSeconds(void);
 void DrawImageFrame(u32,u32,f32,f32,f32);
 void DrawColoredQuad(u32,f32,f32,f32,f32,f32);
 
 
-void SetDefaultOutlineColor(void);
 
 
 
@@ -171,7 +170,6 @@ u32 ParseUIStyleColor(const char* text);
 int FindNearestCharacterIndex(int style,const char* text,int targetX,int targetY);
 void ConvertTextRect(int style,const char* text,int x,int y,int* a,int* b,int* c,int* d);
 void CalculateTextCursorPosition(int style,const char* text,int n,int* outX,int* outY);
-void DrawStyledText(int style,int x,int y,int w,int h,int z,const char* p,u32 q,u8 flag,f32 scale);
 void CalculateScreenPositionF(f32* px,f32* py,f32 x,f32 y);
 u32 BlendStyleARGB(u32 a,u32 b,f32 t);
 int CalculateStyleTextWidth(int style,const char* text);

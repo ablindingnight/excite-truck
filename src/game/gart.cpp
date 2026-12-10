@@ -5,6 +5,7 @@
 // guesses apart from the strings.
 // Talks to: texture, res, uidraw, mrender; used across the menus and the HUD.
 #include "game/common.h"
+#include "game/uidraw.h"
 #include "game/texture.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -76,7 +77,6 @@ extern "C" {
 
 void BeginTexturedDrawWithMatrix(s32 tex, const void* m);
 void Begin2DDraw(s32 tex);
-u32 ApplyTopUIAlpha(int color);
 UIVertex CreateUIVertex(u32 color, f32 x, f32 y, f32 z, f32 u, f32 v);
 void SetUIVertex(UIVertex* v, u32 color, f32 x, f32 y, f32 z, f32 u, f32 w);
 void fn_802C8DB8(UIVertex* v, int nv, const u16* idx, int ni);

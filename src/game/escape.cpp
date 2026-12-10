@@ -3,6 +3,9 @@
 // debug message suggests escape.cpp; function names are guesses.
 // Talks to: gameloop, overlay, ovlayout, dashhelper, locale, mixer.
 #include "game/common.h"
+#include "game/escape.h"
+#include "game/uidraw.h"
+#include "game/ovlayout.h"
 #include "game/mrender.h"
 #include "game/log.h"
 #include "game/locale.h"
@@ -20,12 +23,10 @@
 
 // Camera: common.h's PlainValMatrix.
 extern "C" {
-void UpdateUIPulse(int unk);
 void PlayNextSound(void);
 void ResetTransformMatrix(PlainValMatrix* cam);
 void DrawDashSolidRect(u32 color, f32 x, f32 y, f32 w, f32 h);
 void DrawLayoutTextF(ILayout* layout, const char* name, const char* fmt, ...);
-void GetUIPulseGlow(u8* alpha, f32* scale, u32* color, int unk);
 void DrawLayoutArtPart(ILayout* layout, GartElem* item, const char* set, int index);
 void DrawTextElementf(TextElem* item, const char* fmt, ...);
 void DrawTextElemDefault(TextElem* item);
@@ -37,7 +38,6 @@ int GetPlayerController(int player);
 int GetControllerConnectionStatus(int pad);
 int LeagueGetPlayerCount(void);
 void DrawOverlayBox(GartElem* item, u32 color, gArtSet* set);
-void LayoutToScreenPos(f32* ox, f32* oy, f32 x, f32 y, u32 unk);
 void DrawFormattedText(f32 scale, u32 color, u32 flags, f32 x, f32 y, f32 w, const char* fmt, ...);
 void* AllocateVolumeHandle(const char* name);
 void SetVolumeClamped(void* p, f32 value);

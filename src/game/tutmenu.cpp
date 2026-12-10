@@ -2,6 +2,7 @@
 // passed, the current one and the locked ones. Names are guesses apart from the element names.
 // Layout "tutorial.lyt"; the sets are set1 to set4. Talks to: tutorial, ident, opsound.
 #include "game/common.h"
+#include "game/uianime.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/keycode.h"
@@ -22,7 +23,6 @@ struct TutorialChoice {
 
 extern "C" {
 int UIDoMappedDialog(MenuDesc* desc, int x, int y, int a);
-void UiAnimeTick(int which, f32* out, f32 t);
 int GetTutorialLevel(void);       // lessons passed
 int CountTutorialEvents(void);       // set count
 void* FindTutorialEvent(int set);

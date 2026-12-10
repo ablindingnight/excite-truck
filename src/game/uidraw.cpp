@@ -71,7 +71,6 @@ extern "C" {
 
 void WrapPairToRange(f32* a, f32* b, f32 lo, f32 hi, f32 range);
 void SetUIVertex(UIVertex* v, u32 color, f32 x, f32 y, f32 z, f32 u, f32 w);
-u32 ApplyTopUIAlpha(u32 color);
 
 void InitializeUIDrawingContext(void) {
     ResetRandomGenerator(2);

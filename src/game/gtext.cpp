@@ -5,6 +5,7 @@
 // text drawn later in-game. Names are guesses apart from the strings.
 // Talks to: gart, texture, res, uidraw, mrender; used by every menu and HUD screen.
 #include "game/common.h"
+#include "game/uidraw.h"
 #include "game/texture.h"
 #include "game/valtable.h"
 #include "game/log.h"
@@ -112,7 +113,6 @@ void* ResourceGet(const char* name, u32 type, u32* version, u32* size, u8* first
 void ReleaseResource(void* p);
 s32 LoadTextureResourceHeader(const char* name, const char* data);
 
-u32 ApplyTopUIAlpha(u32 color);
 void SetUIVertex(UIVert* v, u32 color, f32 x, f32 y, f32 z, f32 u, f32 w);
 
 

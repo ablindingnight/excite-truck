@@ -4,6 +4,9 @@
 // Talks to: ovlayout, gradesched, locale, sound, phystask; used by the race modes.
 #include <math.h>
 #include "game/common.h"
+#include "game/stdoverlay.h"
+#include "game/gtext.h"
+#include "game/ovlayout.h"
 #include "game/world.h"
 #include "game/texture.h"
 #include "game/log.h"
@@ -38,9 +41,7 @@ void DrawLayoutTextF(ILayout* layout, const char* name, const char* fmt, ...);
 void DrawTextElementf(TextElem* item, const char* fmt, ...);
 RaceCarRec* GetRaceCarRec(int player);
 void InterpolateTextElement(TextElem* out, TextElem* a, TextElem* b, f32 t);
-u32 LerpPackedColor(u32 a, u32 b, f32 t);
 void SetOutlineColor(u32 color);
-void SetDefaultOutlineColor(void);
 CarInfo* GetCarInfo(int player);
 void DrawBlendedColoredTextElement(TextElem* a, TextElem* b, const char* fmt, f32 t, ...);
 }

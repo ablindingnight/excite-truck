@@ -5,6 +5,8 @@
 // Talks to: gtext, gart, uidraw, stats, grades, gameloop, locale.
 #include <string.h>
 #include "game/common.h"
+#include "game/loading.h"
+#include "game/ovlayout.h"
 #include "game/ground.h"
 #include "game/world.h"
 #include "game/mrender.h"
@@ -85,7 +87,6 @@ f32 CalculateTextWidth(void* font, const char* text, f32 scale);
 void DrawWrappedText(const char* text, void* font, u32 color, int align, int unk, f32 x, f32 y, f32 width,
                  f32 scale, f32 a, f32 b);
 void DrawTexturedQuad(f32 x, f32 y, f32 w, f32 h, s32 tex, f32 u0, f32 v0, f32 u1, f32 v1, u32 color);
-void LayoutToScreenPos(f32* out_x, f32* out_y, f32 x, f32 y, int mode);
 int GetNamedCameraPose(const char* name, RMtx* frame, f32* fov);
 void GetStartLine(f32* center, f32* dir);
 void SetSavedCameraPose(RMtx* cam, int unk, f32 fov);

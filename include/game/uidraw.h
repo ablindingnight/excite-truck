@@ -13,4 +13,18 @@ void DrawTextScrollingX(const char*,GTextFont*,float,float,float,float,unsigned 
 void DrawMarqueeText(const char*,GTextFont*,float,float,float,float,unsigned long,int,float,float,float);
 void DrawTextScrollingY(const char*,GTextFont*,float,float,float,float,unsigned long,int,float,float,float);
 }
+// uidraw.cpp's functions, as it defines them.
+#include "game/common.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+void UpdateUIPulse(int real);
+void GetUIPulseGlow(u8* alpha, f32* grow, u32* color, int real);
+u32 ApplyTopUIAlpha(u32 color);
+
+#ifdef __cplusplus
+}
+#endif
+
 #endif

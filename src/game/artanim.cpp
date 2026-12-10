@@ -6,6 +6,7 @@
 // ArtAnimManager is the per-screen player list.
 // Talks to: valtable, model, gtext/uitext; used by awards, crushmaster and other HUD and menu code.
 #include "game/common.h"
+#include "game/uitext.h"
 #include "game/model.h"
 #include "game/mrender.h"
 #include "game/valtable.h"
@@ -161,10 +162,7 @@ char* strstr(const char* s, const char* sub);
 int strcmp(const char* a, const char* b);
 double atof(const char* s);
 void ReleaseGTextFont(s32 h);
-void BeginUIText(void);
-void EndUITextDraw(void);
 void DrawUITextF(int x, int y, u32 color, const char* fmt, ...);
-void DrawUIRect(int x, int y, int w, int h, u32 color);
 u32 GetMilliseconds(void);
 }
 

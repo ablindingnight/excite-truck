@@ -5,6 +5,7 @@
 // Talks to: gart, dashhelper, locale, mrender, file; used by betarace, racing, escape, awards and more.
 #include <stdarg.h>
 #include "game/common.h"
+#include "game/ovlayout.h"
 #include "game/mrender.h"
 #include "game/valtable.h"
 #include "game/log.h"
@@ -1279,7 +1280,6 @@ static inline V2 LayLerpV2(const V2& a, const V2& b, f32 t) { /* Helper name unp
 
 void InterpolateTextElement(TextElem* out, const TextElem* a, const TextElem* b, f32 t);
 void InterpolateArtElement(ArtElem* out, const ArtElem* a, const ArtElem* b, f32 t);
-u32 LerpPackedColor(u32 a, u32 b, f32 t);
 
 void DrawBlendedTextElement(const TextElem* a, const TextElem* b, const char* fmt, f32 t, ...) {
     va_list args;

@@ -4,6 +4,7 @@
 // the value keys and messages.
 // Talks to: difficulty and eve (event values), driver, aidriver, random, valtable.
 #include "game/common.h"
+#include "game/tunedash.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/deity.h"
@@ -21,7 +22,6 @@ void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void
 int RandomIntInRange(int seed, int lo, int hi);    // random int
 f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);    // random float
 int AreRivalsEnabled(void);
-void AddTuneFloat(const char* name, f32* v, f32 lo, f32 hi, f32 step);  // debug tweak
 f32 GetAiTunable(const char* key, f32 def);
 s32 GetRacingCarCount(void);
 void GetWorldRaceSetup(void);

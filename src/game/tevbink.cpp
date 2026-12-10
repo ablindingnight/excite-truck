@@ -5,6 +5,7 @@
 // The movie player opens any name as "video/<name>.bik"; the TEV setups also cover the glare pass.
 // Talks to: gx, kernel (DrawVideoFrame), file, movieinfo; the Bink library is in the unk_8011*.c units.
 #include "game/common.h"
+#include "game/homebtn.h"
 #include "game/gx.h"
 #include "game/mrender.h"
 #include "game/log.h"
@@ -47,7 +48,6 @@ void BinkRegisterFrameBuffers(void* bink, void* info);
 void BinkClose(void* bink);  // BinkClose
 void BinkDoFrame(void* bink);  // BinkDoFrame
 void BinkNextFrame(void* bink);  // BinkNextFrame
-int IsHomeButtonActive(void);
 void BinkSetMemory(void* (*alloc)(u32), void (*free)(void*));
 void BinkSetSoundSystem(void* fn, void* arg);
 struct StreamAllocator;

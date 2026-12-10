@@ -4,13 +4,14 @@
 // The pre-race song is "mus_prerace.sng".
 // Talks to: sound, unk_8020F3B4 (track music choices), loading, world.
 #include "game/common.h"
+#include "game/loading.h"
+#include "game/escape.h"
 #include "game/world.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/sound.h"
 #include "game/mathutil.h"
 
-BOOL IsLoadingActive(void);
 BOOL IsLoadingFading(void);
 
 extern "C" {
@@ -22,7 +23,6 @@ void ResetTrackMusic(void);
 u8 HasTrackMusic(void);
 void UpdateTrackMusic(int a);
 }  // extern "C"
-u8 IsEscapeMenuActive(void);
 int IsReplayScreenActive(void);
 extern "C" {
 int IsArenaDone(void);   // race over

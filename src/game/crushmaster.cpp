@@ -10,6 +10,8 @@
 // their literals pooled behind them (the original .data layout; see betarace.cpp). LoadOverlays calls Reset/Load
 // instead of inlining them, so it is compiled without inlining.
 #include "game/common.h"
+#include "game/loading.h"
+#include "game/stdoverlay.h"
 #include "game/heightfld.h"
 #include "game/ground.h"
 #include "game/world.h"
@@ -877,7 +879,6 @@ inline void CrushMaster::UnloadOverlays(void) {
 
 inline int CrushMaster::IsPlayerDriving(int car) { return AliveAI() != 0; }
 
-int IsLoadingActive(void);
 
 extern "C" {
 void UpdateDashHelper(void);
@@ -886,7 +887,6 @@ f32 GetTextElemWidth(TextElem* e, const char* text);
 s32 GetGradeScoreThreshold(s32 a);
 s32 GetPassingGrade(void);
 }  // extern "C"
-void DrawContinueOverlay(void);
 extern "C" {
 void DrawRadar(ILayout* l, s32 tex, int car, f32 size);  // radar
 void DrawLayoutArtPart(ILayout* l, Box* b, const char* art, int part);
@@ -896,7 +896,6 @@ void InterpolateTextElement(TextElem* out, const TextElem* a, const TextElem* b,
 void PrintLayoutText(ILayout* l, const char* name, const char* fmt, ...);
 void DrawLayoutArtByName(ILayout* l, const char* box, const char* set, int part);
 }  // extern "C"
-void DrawScoreOverlays(int id, int score);
 extern "C" {
 int vsprintf(char* buf, const char* fmt, va_list args);
 }

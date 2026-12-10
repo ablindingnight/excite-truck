@@ -24,4 +24,17 @@ void DrawTextWithOutlineAndAlignment(const char*,GTextFont*,unsigned long,int,fl
 void DrawTextScaled1(const char*,GTextFont*,unsigned long,int,float,float,float);
 void PrintfGText(GTextFont*,unsigned long,int,const char*,float,float,float,...);
 }
+// gtext.cpp's functions, as it defines them.
+#include "game/common.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+void SetDefaultOutlineColor(void);
+void PrintFormattedText(GTextFont* f, u32 color, int align, const char* fmt, f32 x, f32 y, f32 z, f32 scale, f32 xs, ...);
+
+#ifdef __cplusplus
+}
+#endif
+
 #endif

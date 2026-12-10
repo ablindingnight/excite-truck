@@ -7,6 +7,7 @@
 #include "game/buildquery.h"
 #include "game/lerpv2.h"
 #include "game/common.h"
+#include "game/loading.h"
 #include "game/heightfld.h"
 #include "game/log.h"
 #include "game/dbgflag.h"
@@ -132,7 +133,6 @@ public:
 
 #define VI(p) ((VIface*)(p))
 
-int IsLoadingActive(void);
 
 extern "C" {
 f32 PSVECDotProduct(const void* a, const void* b);

@@ -5,6 +5,7 @@
 // lap-crossing scan and the qualify helper are placeholders. Names are guesses apart from the strings.
 // Talks to: idealline, phystask, amaster, awards, arenabnd, carbody.
 #include "game/common.h"
+#include "game/loading.h"
 #include "game/world.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -186,7 +187,6 @@ void EnableAwardsForCar(int car);
 void fn_801CB6B4(int car, int a, int b);
 void SetRaceState(int a);
 }  // extern "C"
-int IsLoadingActive(void);
 extern "C" {
 void StartGreenFlag(void);
 f32 CalculateTimeDifference(IdealFollower* a, IdealFollower* b);

@@ -4,6 +4,7 @@
 // messages.
 // The fade runs as the "engsnd" background task. Talks to: sound, bg, loading.
 #include "game/common.h"
+#include "game/loading.h"
 #include "game/valtable.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -22,7 +23,6 @@ int GetCameraTarget(int i);  // local player's car
 int LeagueGetPlayerCount(void);   // sound output mode
 }
 
-int IsLoadingActive(void);
 void* operator new(size_t size, const char* tag);
 
 extern "C" {

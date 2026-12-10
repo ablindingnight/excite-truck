@@ -4,6 +4,9 @@
 // guesses apart from the strings.
 // Talks to: eventpath, unlocks, recscreen, uiobjs, locale, difficulty.
 #include "game/common.h"
+#include "game/window.h"
+#include "game/widgetwin.h"
+#include "game/uianime.h"
 #include "game/log.h"
 #include "game/locale.h"
 #include "game/strfunc.h"
@@ -64,8 +67,6 @@ public:
 const char* GetEventTypeName(u32 type);
 
 extern "C" {
-void UiAnimeTick(int, f32*, f32);
-void SuppressKeySound(void);
 void ShowEventRecordsMenu(u8* p, s32 a);
 f32 GetElapsedSeconds(void);
 void UIHideGroup(int s);
@@ -590,7 +591,6 @@ int CanLeaveCupScreen(int) {
 int IsUnlockAll(void);
 
 extern "C" {
-void StartSpecialUiAnime(const char* name);
 void PlayUISound(int s);
 
 // Moves the cursor to the current event's slot; returns whether it is selectable.
@@ -659,7 +659,6 @@ int SelectUngatedCup(int) {
 
 
 extern "C" {
-void SuppressKeySound(void);
 
 // From an ungated cup, goes to the gated cup selected last, or the first.
 int SelectGatedCup(int) {
@@ -1750,7 +1749,6 @@ static inline int AnimsBusy(ScoreAccumulator* a) {
     return a->wait > __float_epsilon[0];
 }
 
-void SetWidgetWindowResult(int a);
 void ShowEventUnlockedMessage(const char* title, const char* msg);
 
 // Score tally frame: counts up (stopping the tally sound at the target), waits for the queued animations,

@@ -7,6 +7,7 @@
 // Handlers: IntStatHandler / RealStatHandler.
 // Talks to: stats, achieve, betarace, ovlayout and artanim (pop-ups), ident.
 #include "game/common.h"
+#include "game/stdoverlay.h"
 #include "game/world.h"
 #include "game/log.h"
 #include "game/locale.h"
@@ -27,7 +28,6 @@
 extern "C" {
 void* memset(void* dst, int c, size_t n);
 }  // extern "C"
-void DrawContinueOverlay(void);
 extern "C" {
 void* LoadOverlayLayout(const char* name);  // layout
 int GetNeededGrade(void);

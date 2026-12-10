@@ -78,7 +78,6 @@ public:
 
 extern "C" {
 u32 GetWidgetGroupMask(int i);
-void SuppressKeySound(void);
 void AllowKeySound(void);
 void SetCanvasSize(void* p, int a, int b);
 void FreeCanvasPixels(void* p);

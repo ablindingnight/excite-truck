@@ -8,6 +8,9 @@
 // Talks to: world, physics, overlay, escape, awards, cammgr, voldash, tedash and the other debug dashes.
 #include <string.h>
 #include "game/common.h"
+#include "game/loading.h"
+#include "game/escape.h"
+#include "game/homebtn.h"
 #include "game/world.h"
 #include "game/gx.h"
 #include "game/mrender.h"
@@ -113,7 +116,6 @@ void SetViewTargetCar(int index, int player);
 int fn_801E868C(int player, s32* type, s32* arg);
 int fn_801E7DF0(int player);
 void fn_801E7E04(int player, int unk);
-int IsHomeButtonActive(void);
 int TutorialAllowsPause(void);
 void SetInputChannel(int unk);
 void ProcessPlayerInput(void);
@@ -154,7 +156,6 @@ void InitEscapeMenu(void);
 void FreeEscapeMenu(void);
 void OpenEscapeMenu(int (*callback)(int), void (*draw)(void), int item);
 void ShowMissingControllerMenu(int (*callback)(int), void (*draw)(void), int item);
-int IsEscapeMenuActive(void);
 int CheckForMissingController(void);
 int IsRetryChosen(void);
 int IsReplayChosen(void);
@@ -230,7 +231,6 @@ void UpdateMissingController(void);
 void DrawEscapeMenu(void);
 int HandleEscapeMenuKey(int key);
 int IsLoadingDone(void);
-int IsLoadingActive(void);
 void LoadingUpdate(void);
 void AchievementsClearRace(void);
 void AchievementsCommitRace(void);

@@ -6,6 +6,7 @@
 // "s_adjust.lyt". Talks to: locale, mrender, opsound.
 #include <stdarg.h>
 #include "game/common.h"
+#include "game/uianime.h"
 #include "game/log.h"
 #include "game/locale.h"
 #include "game/moduletag.h"
@@ -51,8 +52,6 @@ public:
 
 extern "C" {
 int UIDoMappedDialog(MenuDesc* desc, int x, int y, int a);
-void UiAnimeTick(int which, f32* out, f32 t);
-void SetUiAnimeForward(void);
 int AreRivalsEnabled(void);
 void UIHideGroup(int id);
 void UIMoveGroup(s32 group, s32 x, s32 y);

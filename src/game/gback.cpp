@@ -4,6 +4,7 @@
 // left off. Names are guesses apart from the strings.
 // Talks to: texture, res, uidraw, mrender.
 #include "game/common.h"
+#include "game/uidraw.h"
 #include "game/texture.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -29,7 +30,6 @@ void TransformPointByMtx(ValVec3* out, const ValVec3* v, const Mat3* m);
 void BeginTexturedDrawWithMatrix(int tex, const PlainValMatrix* m);
 void fn_802C8DB8(const void* verts, int nv, const u16* idx, int ni);
 void EndTexturedDraw(void);
-u32 ApplyTopUIAlpha(int color);
 }
 
 struct Background {

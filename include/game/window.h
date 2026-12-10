@@ -63,4 +63,15 @@ public:
     u8 noSound;              // offset 0xDE4
 };
 
+// window.cpp's functions, as it defines them.
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+void SuppressKeySound(void);
+
+#ifdef __cplusplus
+}
+#endif
+
 #endif

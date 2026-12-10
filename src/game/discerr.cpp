@@ -4,6 +4,7 @@
 // drIdle is the background task.
 // Talks to: gx, vidsetup, kernel, joy and rjoy, spu, romfont.
 #include "game/common.h"
+#include "game/discerr.h"
 #include "game/gx.h"
 #include "game/log.h"
 #include "game/moduletag.h"

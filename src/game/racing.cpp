@@ -5,6 +5,8 @@
 // Talks to: overlay, ovlayout, dashhelper, gart, trackmap, world.
 #include <math.h>
 #include "game/common.h"
+#include "game/escape.h"
+#include "game/ovlayout.h"
 #include "game/idealline.h"
 #include "game/world.h"
 #include "game/tristrip.h"
@@ -56,7 +58,6 @@ void DrawBoostGauge(int player);
 void UpdateDashHelper(void);
 int fn_801E89C8(int player);
 }  // extern "C"
-int IsEscapeMenuActive(void);
 void DrawOverheatOverlay(int);
 extern "C" {
 int AreRivalsEnabled(void);
@@ -65,7 +66,6 @@ void AddDashboardRow(const char* text, int a, int b, int flags, f32 scale);
 
 int IsScoreShown(void);
 int fn_80144F34(int view, int team, u8* out);
-void LayoutToScreenPos(f32* ox, f32* oy, f32 x, f32 y, s32 unk);
 void DrawActionText(void);
 f32 GetScreenBottom(void);
 void QueueColoredRectangle(f32 x, f32 y, f32 w, f32 h, u32 color);
@@ -76,8 +76,6 @@ void DrawFormattedString(u32 color, int flags, const char* fmt, f32 scale, f32 x
 f32 GetPlayerViewRight(int player);
 f32 GetPlayerViewTop(int player);
 void DrawLayoutArt(ILayout* layout, const char* name, gArtSet* art, int frame);
-void DrawOverlayArc(f32 x, f32 y, f32 w, f32 h, u32 color, int segs, f32 start, f32 step, s32 tex, f32 u0,
-                 f32 v0, f32 u1, f32 v1);
 f32 GetPlayerViewCenterX(int unk);
 void WrapAndAddTextRows(const char* text, int flags);
 extern u8 gDriverWarningShown;

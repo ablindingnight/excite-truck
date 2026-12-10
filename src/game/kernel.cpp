@@ -6,6 +6,7 @@
 // DrawVideoFrame is the YUV movie frame overlay; "check_stack" is the stack guard.
 // Talks to: app, mem, file, bg, rmemcard, strmfile, gx.
 #include "game/common.h"
+#include "game/discerr.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include <revolution/GX/GXTypes.h>
@@ -33,7 +34,6 @@ void __WPADShutdown(void);
 s32 WPADGetStatus(void);
 void RegisterBackgroundTask(void (*cb)(void), const char* name);
 void RemoveBackgroundFunction(void (*cb)(void));
-int IsDiscErrorActive(void);
 int IsResetRequested(void);
 
 }

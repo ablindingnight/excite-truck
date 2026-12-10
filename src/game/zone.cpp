@@ -9,6 +9,9 @@
 // literals pooled behind them (the original .data layout; see betarace.cpp).
 #include <math.h>
 #include "game/common.h"
+#include "game/tunedash.h"
+#include "game/stdoverlay.h"
+#include "game/ovlayout.h"
 #include "game/ground.h"
 #include "game/world.h"
 #include "game/model.h"
@@ -55,7 +58,6 @@ void* memset(void* d, int c, size_t n);
 const char* GetTrackResourceFileName(void);
 extern "C" {
 f32 GetDifficultyFloat(const char* name);  // tuning value
-void AddTuneFloat(const char* name, f32* v, f32 lo, f32 hi, f32 step);  // debug tweak
 void GetOrSetOptionFloat(int type, const char* name, f32* out);
 int GetPhysicsSpeedMode(void);
 void* CreateTriggerMaster(void);
@@ -1426,13 +1428,9 @@ void DrawGateBarSegment(PlainVec3* a, PlainVec3* b, s32 tex, f32 t, int d, int e
 void SnapToGroundWithHint(s16* h, ZoneVec3* p);
 void SpawnFireAt(ZoneVec3* p);
 }  // extern "C"
-void DrawContinueOverlay(void);
 extern "C" {
-void DrawOverlayArc(f32 x, f32 y, f32 w, f32 h, u32 color, int segs, f32 start, f32 step, s32 tex, f32 u0,
-                 f32 v0, f32 u1, f32 v1);
 void ScaleArtElemAroundCenter(ArtElem* a, f32 s);
 void DrawArtElem(ArtElem* a, u32 color, s32 tex);
-u32 LerpPackedColor(u32 a, u32 b, f32 t);
 void DrawTextElemDefault(TextElem* item);
 void DrawBlendedTextElement(TextElem* orig, TextElem* item, const char* fmt, f32 alpha, ...);
 void DrawLerpedArtElem(ArtElem* a, ArtElem* b, int c, int d, s32 tex, f32 alpha);
@@ -1788,7 +1786,6 @@ void DrawLayoutArtByName(ILayout* l, const char* name, const char* set, int inde
 void InterpolateTextElement(TextElem* out, TextElem* a, TextElem* b, f32 t);
 void PrintTextElem(TextElem* item, const char* fmt, ...);
 }  // extern "C"
-void DrawScoreOverlays(int, int);
 extern "C" {
 void DrawBlendedColoredTextElement(TextElem* a, TextElem* b, const char* fmt, f32 t, ...);
 void DrawModelMasked(int model, void* mtx, int a, int b);

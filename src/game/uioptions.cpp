@@ -5,6 +5,10 @@
 // guesses apart from the strings.
 // Talks to: options, opsound, ident, unk_8020F3B4 (track music), eventpath, locale, gtext.
 #include "game/common.h"
+#include "game/widgetwin.h"
+#include "game/uistyle.h"
+#include "game/uianime.h"
+#include "game/uidraw.h"
 #include "game/log.h"
 #include "game/locale.h"
 #include "game/moduletag.h"
@@ -41,7 +45,6 @@ void UIEnableGroup(int sound);
 int UIGetMenuIndex(void);
 void UISetMenuIndex(int a);
 int ShowYesNoDialogSimple(const char* head, const char* body, int a);
-void UiAnimeTick(int which, f32* out, f32 t);
 void EditDefaultPlayerName(int slot);
 void ShowSoundOptions(void);
 void LoadDisplayLayout(void);
@@ -73,9 +76,6 @@ void UnloadAllSlotPaths(void);
 void LoadAllSlotPaths(void);
 void MenuDoControlUnified(void);
 void ShowCredits(int a, int b, int c);
-void UpdateUIPulse(int a);
-void SetWidgetWindowResult(int a);
-void DrawStyledText(int id, int x, int y, int z, int w, int h, const char* s, int sel, int extra, f32 scale);
 void* gTextGetFont(const char* font);
 void ReleaseGTextFont(void* font);
 int ConfirmEraseBody(int unused);

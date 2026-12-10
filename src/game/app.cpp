@@ -9,6 +9,7 @@
 #include <string.h>
 #include <stdio.h>
 #include "game/common.h"
+#include "game/loadtimer.h"
 #include "game/log.h"
 #include "game/locale.h"
 #include "game/moduletag.h"
@@ -42,8 +43,6 @@ BOOL OptGxTest(void);
 void RaceShutdown(void);
 void RaceInit(void);
 void LoadTimerShutdown(void);
-void LoadTimerProgress(void);
-void LoadTimerBegin(const char* name, int, int, f32 duration);
 void LoadTimerInit(void);
 
 extern "C" {

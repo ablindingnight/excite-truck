@@ -7,6 +7,9 @@
 #include "game/lerpv2.h"
 #include "game/units.h"
 #include "game/common.h"
+#include "game/popup.h"
+#include "game/uidraw.h"
+#include "game/ovlayout.h"
 #include "game/world.h"
 #include "game/model.h"
 #include "game/mrender.h"
@@ -50,7 +53,6 @@ void LeagueClearPlayer(int a);
 void RunEventByIndex(int event, void* out);
 void SaveMemCard(void);
 void DrawOverlayBox(GartElem* elem, u32 color, gArtSet* art);
-void LayoutToScreenPos(f32* ox, f32* oy, f32 x, f32 y, s32 mode);
 void DrawFormattedText(f32 scale, u32 color, u32 flags, f32 x, f32 y, f32 w, const char* fmt, ...);
 void DrawLayoutTextF(void* layout, const char* elem, const char* fmt, ...);
 void DrawTextElemDefault(TextElem* elem);
@@ -180,7 +182,6 @@ void RemoveStuntWatcher(class StuntWatcher* w);  // remove stunt watcher
 void StartRingChalSet(int a, int b, int c);
 GameMode* GetGameMode(void);
 
-void UpdateUIPulse(int a);
 void SetChalListOpenRequest(int a);
 void SetNamedCamera(const char* name, int a);
 void DrawTextElementf(void* elem, const char* fmt, ...);
@@ -200,7 +201,6 @@ extern f32 __float_epsilon[];    // FLT_EPSILON
 
 extern "C" {
 int IsInterludePlaying(void);
-void TryShowPopup(int a, int b);
 void QueuePopup(const char* title, const char* msg, void (*cb)(const char*, const char*), void* arg);
 int GetRacerCount(void);
 int IsCarInBound(TCar* car, TPath* path);
@@ -1123,7 +1123,6 @@ int HandleTutorialMenuChoice(int key) { return fn_801613E0(key); }
 
 extern "C" {
 void DrawLayoutArtPart(ILayout* l, GartElem* e, const char* set, int part);
-void GetUIPulseGlow(u8* alpha, f32* pulse, u32* color, int a);
 }
 namespace {
 

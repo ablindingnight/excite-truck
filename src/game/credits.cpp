@@ -3,6 +3,9 @@
 // background movie (credits.bik), "fire text" and smoke art, extra delays and a quit hotkey.
 // Talks to: widgetwin (runs it as a menu), uistyle, gart, uidraw, musicplr, random.
 #include "game/common.h"
+#include "game/window.h"
+#include "game/widgetwin.h"
+#include "game/uianime.h"
 #include "game/valtable.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -38,13 +41,8 @@ extern void* gCreditBackground;
 extern CreditsKeyEnabler* gCreditsKeyEnabler;
 extern u8 gCreditsSkippable;
 
-void UiAnimeTick(int, f32*, f32);
-void StartSpecialUiAnime(const char*);
 int GetSpecialUiAnimeState(const char*);
 f32 GetUIFrameTime(void);
-void SetWidgetWindowResult(int);
-void SuppressKeySound(void);
-void SkipWindowCloseSound(void);
 int CanSkipCredits(void);
 
 void SetCreditItemType(CreditItemFields* self, int kind);

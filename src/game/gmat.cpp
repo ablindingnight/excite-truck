@@ -5,6 +5,7 @@
 // the world map tint and the ocean quad. Names are guesses apart from the strings.
 // Talks to: gndtex (drawing), groundvis, xlobj, texture, res.
 #include "game/common.h"
+#include "game/tedash.h"
 #include "game/groundvis.h"
 #include "game/heightfld.h"
 #include "game/umat.h"
@@ -22,7 +23,6 @@ void* memset(void* dst, int c, size_t n);
 int ResourceExists(const char* name);       // file exists
 int HasTextureZHint(s32 tex);  // texture has alpha
 int IsCrystalMode(void);
-void AddTedashStat(const char* name, u32* value);
 void* AllocFrameData(u32 size);  // frame allocation
 void ResetXLStrips(void);
 void AddStripToCellItems(void* ctx, void* batch);

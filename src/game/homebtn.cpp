@@ -3,6 +3,8 @@
 // reset) and blocks the game loop while it is up. Names are guesses apart from the strings.
 // Loads "homeBtn.arc". Talks to: kernel, gx, file, rjoy, spu, sysconfig.
 #include "game/common.h"
+#include "game/discerr.h"
+#include "game/homebtn.h"
 #include "game/gx.h"
 #include "game/log.h"
 #include "game/strfunc.h"
@@ -24,7 +26,6 @@ void FileClose(int* fd);
 void SetMemAlignment(int align);
 void UseMem2ForNextAlloc(void);
 u8 SCGetLanguage(void);
-int IsDiscErrorActive(void);
 s32 GetMilliseconds(void);
 void* GetRemoteKpadStatus(int i);  // KPAD status
 void UpdateWpadSettings(void);
