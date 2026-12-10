@@ -497,7 +497,7 @@ void DrawStuntSparks(void* cam, const StuntPart* p, const StuntCar* car) {
                     v[i].y = v[i].y + m.basis.z.y * sz;
                     v[i].z = v[i].z + m.basis.z.z * sz;
                     f32 h = i ? p->sizeY / 2.0f - 0.4f : 0.4f + p->sizeY / 2.0f;
-                    TAddS(&v[i], &v[i], (const Vec*)&m.basis.y, h);
+                    TAddS(&v[i], &v[i], &m.basis.y, h);
                     u32 color = Round(255.0f * p->sparkAmt) << 24 | 0xFFFFFF;
                     AddStripDrawVertex(v[i].x, v[i].y, v[i].z, i ? 1.0f : 0.0f, 1.0f - fj / 4.0f, color, 1);
                 }
