@@ -3,6 +3,7 @@
 // table of pictures (texture rectangles and sizes), drawn as screen quads; open sets are tracked so
 // they can be reported and freed at shutdown. Also a small set of named textures (dynotex). Names are
 // guesses apart from the strings.
+// Talks to: texture, res, uidraw, mrender; used across the menus and the HUD.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/halfblack.h"

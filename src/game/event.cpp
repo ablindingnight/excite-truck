@@ -1,6 +1,8 @@
 // World event dispatch (0x801EEFC8-0x801EF190, "world/event.cpp"): up to four handlers per event type;
 // queued events are copied out and handed to every handler, which returns the event's payload size.
 // Names are guesses apart from the messages.
+// Main functions: RegisterEventHandler, DispatchEventQueue. Effects such as sparks, fire and fences
+// register handlers; world is the caller.
 #include "game/common.h"
 #include "game/moduletag.h"
 

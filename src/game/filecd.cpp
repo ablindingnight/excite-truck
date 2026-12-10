@@ -1,6 +1,7 @@
 // DVD file system (0x802E3EB0-0x802E46AC, filecd): the disc as a read-only file system and its files,
 // read through an aligned bounce buffer with retries while the drive reports a problem. Names are
 // guesses apart from the messages.
+// Talks to: file (registered there).
 #include "game/common.h"
 #include "game/moduletag.h"
 #include <revolution/DVD/dvd.h>

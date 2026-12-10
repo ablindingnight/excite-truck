@@ -3,6 +3,7 @@
 // their range, up/down pick one and "RESTORE DEFAULTS" reset them, and draws the list with the
 // garage.val layout, fading out a few seconds after the last input. Names are guesses apart from the
 // strings.
+// Talks to: carbody (tweak visitor), phystask, ovlayout, dashhelper, uidraw.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/menu.h"

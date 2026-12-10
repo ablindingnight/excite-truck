@@ -2,6 +2,7 @@
 // announcements ("unlocked_career", "CAREER_DIFFICULTY_%d_UNLOCKED", "CONGRATULATIONS"), the
 // bracket/contest selection lists and the animation wait list ("add_anim_to_wait_for"). Names are
 // guesses apart from the strings.
+// Talks to: eventpath, unlocks, recscreen, uiobjs, locale, difficulty.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/menu.h"

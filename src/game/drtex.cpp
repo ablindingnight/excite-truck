@@ -3,6 +3,7 @@
 // palettes to RGB565/IA8 TLUTs, swizzling raw 4/8-bit images into the GX tiled layouts, binding
 // textures to TEXMAP0/1 (base), 2/4 (envmap) and 3 (lightmap), render-target copies, and texel
 // peek/poke. Names are guesses apart from the strings.
+// Talks to: gx, texture (caller), drsurf.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/blendpair.h"

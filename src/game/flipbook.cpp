@@ -3,6 +3,7 @@
 // texture, size, offset and which parts blend into the next frame). Loaded books are shared by name and
 // reference counted. Drawing picks the frame at time t, eases towards the next one and draws a camera-facing
 // quad, cross-fading the two textures when "tex" blends. Names are guesses apart from the strings.
+// Talks to: valtable, texture; used by the effects.
 #include "game/common.h"
 #include <ctype.h>
 #include "game/tadds.h"

@@ -2,6 +2,9 @@
 // reset, update, draw), keeps a per-frame snapshot of every car's state and a distance-sorted
 // car list for the effect callbacks, reads each car's efx.val, and owns the effects random
 // number generator. Names are guesses apart from the allocation tags and messages.
+// InitEfxSystems, LoadAllEffects, UpdateAllEfx and DrawAllEfx fan out to every effect subsystem in a
+// fixed order.
+// Talks to: partman, sparks, skid, fire, partemit, birds, stuntpart, world.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/blendpair.h"

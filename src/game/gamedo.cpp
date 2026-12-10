@@ -1,5 +1,8 @@
 // Single events (0x8023B764-0x8023C2B4): sets up and runs one event, head-to-head sessions and
 // direct-to-track starts from the command line. Names are guesses apart from the messages.
+// SetupGameDo, RunSinglePlayerEvent and ReturnFromRace: the loading screen, RaceSetup, the driver and
+// vehicle map, PreloadRace, RunRace and unload. Also mirror mode ("Enabling Mirror Mode!!").
+// Talks to: raceload, gameloop, davmap, eve, driver, ident, eventpath.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/menu.h"

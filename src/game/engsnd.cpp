@@ -2,6 +2,7 @@
 // faded in and out by rpm and throttle windows and pitched by rpm, louder for the local player's
 // car, and all faded out while loading or after the race. Names are guesses apart from the keys and
 // messages.
+// The fade runs as the "engsnd" background task. Talks to: sound, bg, loading.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/menu.h"

@@ -1,6 +1,7 @@
 // Drivers and vehicles (0x80016354-0x8001786C): the DriverInfoList / VehicleInfoList built from
 // dirt.val, the four player slots, and the per-profile vehicle body colours registered with the
 // ident system as 'Drvr'. Names are guesses except where the messages give them.
+// Talks to: ident (profiles), carclass, locale, eve; read by davmap, the menus and the AI.
 #include <string.h>
 #include <ctype.h>
 #include "game/common.h"

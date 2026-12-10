@@ -2,6 +2,8 @@
 // colour labels ("UICar:COLOR%d"), trophy and car reveal cues ("trophy_snd", "a_trophy1.sfx",
 // "reveal_car") and the chassis list entries. Mostly typed; a few raw offsets remain. Names are
 // guesses apart from the strings.
+// Also saves the chosen colour; UnlockScreen shows the unlocks.
+// Talks to: caruimod (3D truck), driver, carstats, carclass, unlocks, gart, uiobjs.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/menu.h"

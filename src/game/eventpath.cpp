@@ -4,6 +4,7 @@
 // every bracket and contest of both files so lock/unlock state and the path texts can be looked up by name;
 // contests are passed by a grade (career) or a passing grade (challenge). Names are guesses apart from the
 // strings.
+// Talks to: eve, ident, stats, grades, driver; pathcareer adds the concrete classes.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/highscore.h"

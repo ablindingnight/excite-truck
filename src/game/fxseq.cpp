@@ -1,6 +1,7 @@
 // Effect sequences (0x802971B0-0x802978B8): a .val list of timed effect elements (only flip
 // books so far), each placed at an offset and played over its time window. Names are guesses
 // apart from the keys and messages.
+// Talks to: flipbook, res.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/plainvec.h"

@@ -1,6 +1,8 @@
 // Driver model (0x801FFB08-0x80202218): the rider skeleton helpers ("butt", "wheel", "Lhand",
 // "Rhand", "hand", "neck", "drivmod: can't find helper %s in %s"), pose blending and teardown.
 // Names are guesses apart from the strings.
+// The rider figure in the truck; its pose blends from the car's motion.
+// Talks to: boneset, joint, model, carmodel (owner).
 #include "game/common.h"
 #include "game/tadds.h"
 #include "game/moduletag.h"

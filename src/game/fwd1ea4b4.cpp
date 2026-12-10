@@ -1,4 +1,6 @@
 // A two-function unit (0x801EA4B4-0x801EA4C4): forwarders into another module. Names are guesses.
+// InitCarStateBlocks calls carstate's InitializeCarStateBlocks and FreeCarStateBlocks calls FreeCarStates.
+// Called from: fwd126b4.
 #include "game/common.h"
 #include "game/moduletag.h"
 
