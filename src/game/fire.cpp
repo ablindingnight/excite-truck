@@ -17,7 +17,7 @@
 
 // Car state as returned per car index.
 struct FireCar {
-    Vec axes[3];  // offset 0x0
+    Mat3 axes;    // offset 0x0
     Vec pos;      // offset 0x24
     s16 hint;     // offset 0x30
     Vec vel;      // offset 0x34
@@ -737,7 +737,7 @@ void EngineFireMan::Draw(void) {
     for (int i = 0; i < GetEfxCarCount(); i++) {
         if (cars[i].t > 0.0f) {
             const FireCar* c = GetEfxCar(i);
-            MulVec(&p, &cars[i].pos, c->axes);
+            MulVecM(&p, &cars[i].pos, &c->axes);
             p.x = p.x + c->pos.x;
             p.y = p.y + c->pos.y;
             p.z = p.z + c->pos.z;
@@ -754,7 +754,7 @@ void EngineFireMan::Set(int i, u8 on) {
             cars[i].t = GetWorldTime();
             const FireCar* c = GetEfxCar(i);
             Vec p;
-            MulVec(&p, &cars[i].pos, c->axes);
+            MulVecM(&p, &cars[i].pos, &c->axes);
             p.x = p.x + c->pos.x;
             p.y = p.y + c->pos.y;
             p.z = p.z + c->pos.z;
@@ -766,7 +766,7 @@ void EngineFireMan::Set(int i, u8 on) {
 void EngineFireMan::Emit(EngineEntry* e) {
     const FireCar* c = GetEfxCar(e - cars);
     Vec p;
-    MulVec(&p, &e->pos, c->axes);
+    MulVecM(&p, &e->pos, &c->axes);
     p.x = p.x + c->pos.x;
     p.y = p.y + c->pos.y;
     p.z = p.z + c->pos.z;
@@ -988,7 +988,7 @@ void BigRingMan::Make(BigRing* r, const FireCar* m, f32 radius) {
     n = MAX(n, 1);
     Mat3* rp = &rot;
     rot.SetRotZ(6.2831855f / n);
-    Mat3 basis = *(const Mat3*)m->axes;
+    Mat3 basis = m->axes;
     // MATCHING-AID: named byte walker over the ring points; the compiler walker ranks below rp.
     u8* q;
     int i = 0;
@@ -1079,7 +1079,7 @@ static inline int Turned(const Vec* a, const Vec* b) { return PSVECDotProduct(a,
 int GroundFire::Moved(const FireCar* c) {
     f32 lim = 0.25f;
     int moved = 1;
-    if (!(PSVECSquareDistance(&m.origin, &c->pos) > lim) && !Turned(&m.basis[0], &c->axes[0])) {
+    if (!(PSVECSquareDistance(&m.origin, &c->pos) > lim) && !Turned(&m.basis[0], &c->axes.x)) {
         moved = 0;
     }
     return moved;
@@ -1225,12 +1225,12 @@ void BoostFireMan::Update(int i, const FireCar* car, f32 dt, f32 dist) {
 void BoostFireMan::Calc(int i, const FireCar* car) {
     BoostEntry* e = Entry(i);
     GetEffectInfo(i);
-    MulVec(&e->pts[0], &car->wheels[2].pos, car->axes);
+    MulVecM(&e->pts[0], &car->wheels[2].pos, &car->axes);
     e->pts[0].x = e->pts[0].x + car->pos.x;
     e->pts[0].y = e->pts[0].y + car->pos.y;
     e->pts[0].z = e->pts[0].z + car->pos.z;
     e->pts[0].y += 0.5f;
-    MulVec(&e->pts[1], &car->wheels[3].pos, car->axes);
+    MulVecM(&e->pts[1], &car->wheels[3].pos, &car->axes);
     e->pts[1].x = e->pts[1].x + car->pos.x;
     e->pts[1].y = e->pts[1].y + car->pos.y;
     e->pts[1].z = e->pts[1].z + car->pos.z;
@@ -1291,7 +1291,7 @@ void ExhaustTorchMan::Set(int i, const PlainValMatrix* part) {
     if (part) {
         c = GetEfxCar(i);
         TransformPointByMtx(&e->pos, &part->origin, c);
-        Mat3Mul(&e->rot, &part->basis, (const Mat3*)c);
+        Mat3Mul(&e->rot, &part->basis, &c->axes);
         e->len = 0.1625f * sizes[i] * (1.0f + EfxRandomFloat(-0.35f, 0.35f));
         e->frame = EfxRandomMod(16);
         if (!e->on) {
@@ -1371,7 +1371,7 @@ void ExhaustTorchMan::DrawFace(const TorchEntry* m, int frame, f32 len) {
 inline void ExhaustTorchMan::TransformTorchPart(int i, const PlainValMatrix* part) {
     const FireCar* c = GetEfxCar(i);
     TransformPointByMtx(&entries[i].pos, &part->origin, c);
-    Mat3Mul(&entries[i].rot, &part->basis, (const Mat3*)c);
+    Mat3Mul(&entries[i].rot, &part->basis, &c->axes);
 }
 
 void ExhaustTorchMan::DrawEdges(void) {
