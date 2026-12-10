@@ -1131,32 +1131,6 @@ f32 V2Length(const V2* v);
 
 /* Helper name unproven */
 
-/* Helper name unproven */
-static inline void LinkRings(ZoneLevel* l) {
-    s32 j;
-    for (j = 0; j < l->n; j++) {
-        Gate* gt = &l->gates[j];
-        if (gt->ring) {
-            int nn = l->n;
-            Gate* a = 0;
-            int k;
-            for (k = 1; k < nn; k++) {
-                a = &l->gates[(nn + (j - k)) % nn];
-                if (!a->ring) {
-                    break;
-                }
-            }
-            Gate* b = 0;
-            for (k = 1; k < nn; k++) {
-                b = &l->gates[(j + (nn + k)) % nn];
-                if (!b->ring) {
-                    break;
-                }
-            }
-            ProjectGateOntoLine(gt, a, b);
-        }
-    }
-}
 
 /* Helper names unproven (BuildLevel, ReadScore): the level pointer is each helper's parameter, passed as
    &levels[lvl], so it is numbered as an inline object instead of a function local (retail r22 / r18). */
@@ -1188,7 +1162,29 @@ static inline void BuildLevel(ZoneLevel* l, ZoneLevel* prev, ValueNode* child) {
             }
         }
     }
-    LinkRings(l);
+    s32 j;
+    for (j = 0; j < l->n; j++) {
+        Gate* gt = &l->gates[j];
+        if (gt->ring) {
+            int nn = l->n;
+            Gate* a = 0;
+            int k;
+            for (k = 1; k < nn; k++) {
+                a = &l->gates[(nn + (j - k)) % nn];
+                if (!a->ring) {
+                    break;
+                }
+            }
+            Gate* b = 0;
+            for (k = 1; k < nn; k++) {
+                b = &l->gates[(j + (nn + k)) % nn];
+                if (!b->ring) {
+                    break;
+                }
+            }
+            ProjectGateOntoLine(gt, a, b);
+        }
+    }
     l->timeScale = GetDifficultyFloat("zone_time_scale");
     l->mult = 1;
     l->score = 10;
