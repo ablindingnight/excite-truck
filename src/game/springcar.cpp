@@ -95,9 +95,7 @@ extern u8 gSpringCarLiftEnabled;
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
 
-
 static f32 PlaneDist(const RVec3* n, const RVec3* p, const RVec3* o);
-
 
 
 SpringCar::SpringCar(Controller* c) { ctl = c; }
@@ -185,11 +183,6 @@ void SpringCar::PostRace(void) {
 }
 
 
-/* Helper name unproven: whether the wall is still ramping. */
-inline int SpringWall::Ramping(void) {
-    return time < ramp;
-}
-
 /* Helper name unproven */
 static inline f32 AbsPos(f32 x) { return 0.0f < x ? x : -x; }
 void SpringWall::Apply(SpringCar* car, RVec3* acc) {
@@ -214,7 +207,7 @@ void SpringWall::Apply(SpringCar* car, RVec3* acc) {
         // Unused, as in retail: only its compare of the stored distance survives (what it fed is unproven;
         // its arms create no new float literal - retail has no -1.0f in this function's pool).
         f32 side = AbsPos(this->dist);
-        ramping = Ramping();
+        ramping = time < ramp;
         if (ramping) {
             f32 climbMax;
             f32 pen = target - d;
