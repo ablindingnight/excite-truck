@@ -4,6 +4,7 @@
 // mutable physics objects ("chunk%d", see mutphob) thrown off the object. Names are guesses apart
 // from the strings.
 #include "game/common.h"
+#include "game/tscale.h"
 #include "game/moduletag.h"
 #include "game/carbody.h"
 #include "game/phobconfig.h"
@@ -117,11 +118,6 @@ struct HitMsg {
 };
 
 
-static inline void Scale(SoVec* out, const SoVec* in, f32 s) {
-    out->x = in->x * s;
-    out->y = in->y * s;
-    out->z = in->z * s;
-}
 
 static inline void MulVec(SoVec* out, const SoVec* in, const SoVec* m) {
     if (out == in) {
@@ -408,11 +404,11 @@ void PlayHitEffects(const SoEffects* s, const SoVec* pos, CarBody* car, int id) 
 void SpawnEventChunks(SoSpawn* s, SObj* obj, const SoVec* pos, const SoVec* vel, f32 mass) {
     SoXform xf(obj->xf.rot);
     SoVec v = *vel;
-    Scale(&v, &v, mass / 0.016683351f);
+    TScale(&v, &v, mass / 0.016683351f);
     for (int i = 0; i < s->count; i++) {
         SoChunk* c = &s->chunks[i];
         SoVec at;
-        Scale(&at, &c->offset, -1.0f);
+        TScale(&at, &c->offset, -1.0f);
         MulVec(&xf.pos, &c->offset, (const SoVec*)&obj->xf.rot);
         const SoVec& origin = obj->xf.pos;
         xf.pos.x += origin.x;
@@ -422,7 +418,7 @@ void SpawnEventChunks(SoSpawn* s, SObj* obj, const SoVec* pos, const SoVec* vel,
         int surf = c->ownConfig ? c->config.surf : s->config.surf;
         SpawnPhob* p = SpawnMutPhob(s->model, c->mask, &xf, &at, cfg, obj);
         SoVec f;
-        Scale(&f, &v, c->forceScale);
+        TScale(&f, &v, c->forceScale);
         ValVec3 hit = *(const ValVec3*)pos;
         p->Push(&f, (const SoVec*)&hit, surf, 0);
         f32 pm = p->mass / 0.016683351f;
