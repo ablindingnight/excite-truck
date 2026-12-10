@@ -5,6 +5,7 @@
 // timed ring challenge with its pre-race and results overlays ("ResultsOverlay:*", "PreRaceOverlay:*") and
 // scores rings by size and difficulty. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/lerpv2.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 #include "game/menu.h"
@@ -1794,10 +1795,6 @@ static inline void Sub(V2& r, const V2& a, const V2& b) {
 
 static inline f32 LenSq(const V2& v) { return v.x * v.x + v.y * v.y; }
 
-/* Helper name unproven */
-static inline V2C LerpV2(const V2& a, const V2& b, f32 t) {
-    return V2C(Lerp(a.x, b.x, t), Lerp(a.y, b.y, t));
-}
 
 static inline void Normalize(V2& v) {
     f32 inv = 1.0f / (f32)sqrt(LenSq(v));

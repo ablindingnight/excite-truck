@@ -3,6 +3,7 @@
 // passing and pushing, overheat and turbo management, and the per-frame steering and throttle.
 // The AIDriver object is 0x30C bytes. Names are guesses apart from the strings.
 #include "game/buildquery.h"
+#include "game/lerpv2.h"
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/red.h"
@@ -1329,9 +1330,6 @@ f32 GetAiDriverSkill(AIDriver* d);
 CarBody* GetRaceCarRec(s32 car);
 extern "C" void GetPairRelativePos(Pair* p, int car, V2* out);
 
-static inline V2C LerpV2(const V2& a, const V2& b, f32 t) {
-    return V2C(Lerp(a.x, b.x, t), Lerp(a.y, b.y, t));
-}
 
 
 extern "C" {

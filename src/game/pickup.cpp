@@ -4,6 +4,7 @@
 // coins. Pickups are kept in groups (one per table, with a bounding circle) and drawn spinning; a car
 // collects a pickup when it falls in the car's footprint. Names are guesses apart from the strings.
 #include "game/camframe34.h"
+#include "game/lerpv2.h"
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/red.h"
@@ -315,10 +316,6 @@ const StripTable gCoinStripNames = {{
 
 
 
-/* Helper name unproven */
-static inline V2C LerpV2(const V2& a, const V2& b, f32 t) {
-    return V2C(Lerp(a.x, b.x, t), Lerp(a.y, b.y, t));
-}
 
 /* Helper name unproven: lerp of two points given as components. */
 static inline V2 LerpC(f32 ax, f32 bx, f32 ay, f32 by, f32 t) {

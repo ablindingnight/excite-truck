@@ -3,6 +3,7 @@
 // pop-ups and results screen, and the save-slot progress through the tutorial events. Names are guesses
 // apart from the strings. FIRST DRAFT: the challenge classes' methods are not written yet.
 #include "game/mathutil.h"
+#include "game/lerpv2.h"
 #include "game/units.h"
 #include "game/common.h"
 #include "game/moduletag.h"
@@ -1711,10 +1712,6 @@ static inline void ReadBound(ValueNode* n, int k, TVec2* w) {
     w->y = p.y;
 }
 
-// Helper names unproven.
-static inline V2C LerpV2(const V2& a, const V2& b, f32 t) {
-    return V2C(Lerp(a.x, b.x, t), Lerp(a.y, b.y, t));
-}
 
 // name unproven
 static inline int QueryLongestSide(const TVec2* points) {

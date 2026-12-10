@@ -10,6 +10,7 @@
 // .data layout). Inline callees defined after their caller are called, not inlined, in the original
 // (LoadOverlays -> Setup, Load -> Pickup ctor, DrawEffects -> Draw); those callers are compiled without inlining.
 #include "game/strcopy.h"
+#include "game/lerpv2.h"
 #include "game/units.h"
 #include <math.h>
 #include <stdarg.h>
@@ -1221,9 +1222,6 @@ inline u8 ColR(u32 c) { return c >> 24; }
 inline u8 ColA(u32 c) { return c; }
 inline u8 ColB(u32 c) { return c >> 8; }
 inline u8 ColG(u32 c) { return c >> 16; }
-inline V2 LerpV2(const V2& a, const V2& b, f32 t) {
-    return V2C(Lerp(a.x, b.x, t), Lerp(a.y, b.y, t));
-}
 inline void SetV2(V2& d, const V2& s) {
     d.x = s.x;
     d.y = s.y;
