@@ -37,14 +37,6 @@ struct Vec3Storage : public Vec3 {
     Vec3Storage(void) {}
 };
 
-// Rows: right, forward, up, position.
-struct Basis {
-    Vec3 right;  // offset 0x0
-    Vec3 fwd;    // offset 0xC
-    Vec3 up;     // offset 0x18
-    Vec3 pos;    // offset 0x24
-};
-
 #include "game/mtx34.h"
 
 #include "game/vertex.h"
@@ -326,33 +318,33 @@ void FreeTrackMap(TrackMap* map) {
 void fn_8001A1F0(void) {}
 
 
-static inline void MulVec(Vec3* out, const Vec3* in, const Basis* m) {
+static inline void MulVec(Vec3* out, const Vec3* in, const PlainValMatrix* m) {
     if (out == in) {
-        f32 x = Dot3(in->x, m->right.x, in->y, m->fwd.x, in->z, m->up.x);
-        f32 y = Dot3(in->x, m->right.y, in->y, m->fwd.y, in->z, m->up.y);
-        f32 z = Dot3(in->x, m->right.z, in->y, m->fwd.z, in->z, m->up.z);
+        f32 x = Dot3(in->x, m->basis.x.x, in->y, m->basis.y.x, in->z, m->basis.z.x);
+        f32 y = Dot3(in->x, m->basis.x.y, in->y, m->basis.y.y, in->z, m->basis.z.y);
+        f32 z = Dot3(in->x, m->basis.x.z, in->y, m->basis.y.z, in->z, m->basis.z.z);
         out->x = x;
         out->y = y;
         out->z = z;
     } else {
-        out->x = Dot3(in->x, m->right.x, in->y, m->fwd.x, in->z, m->up.x);
-        out->y = Dot3(in->x, m->right.y, in->y, m->fwd.y, in->z, m->up.y);
-        out->z = Dot3(in->x, m->right.z, in->y, m->fwd.z, in->z, m->up.z);
+        out->x = Dot3(in->x, m->basis.x.x, in->y, m->basis.y.x, in->z, m->basis.z.x);
+        out->y = Dot3(in->x, m->basis.x.y, in->y, m->basis.y.y, in->z, m->basis.z.y);
+        out->z = Dot3(in->x, m->basis.x.z, in->y, m->basis.y.z, in->z, m->basis.z.z);
     }
 }
 
-static inline void MulVecT(Vec3* out, const Vec3* in, const Basis* m) {
+static inline void MulVecT(Vec3* out, const Vec3* in, const PlainValMatrix* m) {
     if (out == in) {
-        f32 x = Dot3(in->x, m->right.x, in->y, m->right.y, in->z, m->right.z);
-        f32 y = Dot3(in->x, m->fwd.x, in->y, m->fwd.y, in->z, m->fwd.z);
-        f32 z = Dot3(in->x, m->up.x, in->y, m->up.y, in->z, m->up.z);
+        f32 x = Dot3(in->x, m->basis.x.x, in->y, m->basis.x.y, in->z, m->basis.x.z);
+        f32 y = Dot3(in->x, m->basis.y.x, in->y, m->basis.y.y, in->z, m->basis.y.z);
+        f32 z = Dot3(in->x, m->basis.z.x, in->y, m->basis.z.y, in->z, m->basis.z.z);
         out->x = x;
         out->y = y;
         out->z = z;
     } else {
-        out->x = Dot3(in->x, m->right.x, in->y, m->right.y, in->z, m->right.z);
-        out->y = Dot3(in->x, m->fwd.x, in->y, m->fwd.y, in->z, m->fwd.z);
-        out->z = Dot3(in->x, m->up.x, in->y, m->up.y, in->z, m->up.z);
+        out->x = Dot3(in->x, m->basis.x.x, in->y, m->basis.x.y, in->z, m->basis.x.z);
+        out->y = Dot3(in->x, m->basis.y.x, in->y, m->basis.y.y, in->z, m->basis.y.z);
+        out->z = Dot3(in->x, m->basis.z.x, in->y, m->basis.z.y, in->z, m->basis.z.z);
     }
 }
 
@@ -395,7 +387,7 @@ static inline void PrepareTruckIcons(TruckDraw* draw, int me, int view) {
 }
 
 // Name unproven: render the actual placed-marker operation.
-static inline void DrawPlacedMarkers(Basis* basis, f32 x, f32 y, f32 w, f32 h, f32 radius, s32& j) {
+static inline void DrawPlacedMarkers(PlainValMatrix* basis, f32 x, f32 y, f32 w, f32 h, f32 radius, s32& j) {
     for (j = 0; j < sizeof(gTrackMapMarkers) / sizeof(gTrackMapMarkers[0]); j++) {
         Vec2 c;
         c.x = x + w / 2.0f;
@@ -405,10 +397,10 @@ static inline void DrawPlacedMarkers(Basis* basis, f32 x, f32 y, f32 w, f32 h, f
             f32 size;
             f32 my = gTrackMapMarkers[j].pos.y;
             f32 mx = gTrackMapMarkers[j].pos.x;
-            rel.y = my - basis->pos.y;
-            rel.x = mx - basis->pos.x;
+            rel.y = my - basis->origin.y;
+            rel.x = mx - basis->origin.x;
             rel.z = 0.0f;
-            rel.z -= basis->pos.z;
+            rel.z -= basis->origin.z;
             MulVecT(&rel, &rel, basis);
             {
                 f32 s = w / 2.0f / radius;
@@ -430,19 +422,19 @@ static inline void DrawPlacedMarkers(Basis* basis, f32 x, f32 y, f32 w, f32 h, f
 }
 
 // Name unproven: project and draw the actual final start/finish marker.
-static inline void DrawFinalMarker(SFMarker* m, Basis* basis, const Vec2& tp, f32 centerX, f32 centerY, f32 w, f32 radius, f32& mx) {
+static inline void DrawFinalMarker(SFMarker* m, PlainValMatrix* basis, const Vec2& tp, f32 centerX, f32 centerY, f32 w, f32 radius, f32& mx) {
     Vec2 delta;
     Vec2 c;
     Vec3 rel;
     c.x = centerX;
     c.y = centerY;
     f32 rx;
-    f32 ry = m->pos.y - basis->pos.y;
+    f32 ry = m->pos.y - basis->origin.y;
     mx = m->pos.x;
-    rx = mx - basis->pos.x;
+    rx = mx - basis->origin.x;
     f32 z = 0.0f;
     SetXYZ(&rel, rx, ry, z);
-    rel.z -= basis->pos.z;
+    rel.z -= basis->origin.z;
     MulVecT(&rel, &rel, basis);
     {
         f32 s = w / 2.0f / radius;
@@ -477,7 +469,7 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
     SFMarker* m;
     Vertex verts[41] __attribute__((aligned(16)));
     u16 idx[180];
-    Basis basis;
+    PlainValMatrix basis;
     Vec2 dir;
     Vec2 tpos;
     SFMarker* sf;
@@ -518,27 +510,27 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
         }
         tpos.x = tr->mtx.pos.x;
         tpos.y = tr->mtx.pos.z;
-        SetMapRightRow(&basis.right.x, 1.0f, 0.0f, 0.0f);
-        basis.up.x = 0.0f;
-        basis.up.y = 0.0f;
-        basis.up.z = 1.0f;
-        basis.pos.x = tpos.x;
-        basis.pos.y = tpos.y;
-        basis.pos.z = 0.0f;
+        SetMapRightRow(&basis.basis.x.x, 1.0f, 0.0f, 0.0f);
+        basis.basis.z.x = 0.0f;
+        basis.basis.z.y = 0.0f;
+        basis.basis.z.z = 1.0f;
+        basis.origin.x = tpos.x;
+        basis.origin.y = tpos.y;
+        basis.origin.z = 0.0f;
         f32 dx;
         f32 dy = dir.y;
         dx = dir.x;
-        SetXYZ(&basis.fwd, dx, dy, 0.0f);
+        SetXYZ(&basis.basis.y, dx, dy, 0.0f);
     }
-    PSVECNormalize(&basis.fwd, &basis.fwd);
-    basis.up.x = 0.0f;
-    basis.up.y = 0.0f;
-    basis.up.z = 1.0f;
-    PSVECCrossProduct(&basis.fwd, &basis.up, &basis.right);
+    PSVECNormalize(&basis.basis.y, &basis.basis.y);
+    basis.basis.z.x = 0.0f;
+    basis.basis.z.y = 0.0f;
+    basis.basis.z.z = 1.0f;
+    PSVECCrossProduct(&basis.basis.y, &basis.basis.z, &basis.basis.x);
     if (GetWorldRaceOpts()->flags & 2) {
-        basis.right.x *= -1.0f;
-        basis.right.y *= -1.0f;
-        basis.right.z *= -1.0f;
+        basis.basis.x.x *= -1.0f;
+        basis.basis.x.y *= -1.0f;
+        basis.basis.x.z *= -1.0f;
     }
     color = ApplyTopUIAlpha(-1);
     f32 zero = 0.0f;
@@ -549,9 +541,9 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
         v.y = c.y * (0.5f * radius);
         v.z = c.z * (0.5f * radius);
         MulVec(&v, &v, &basis);
-        v.x += basis.pos.x;
-        v.y += basis.pos.y;
-        v.z += basis.pos.z;
+        v.x += basis.origin.x;
+        v.y += basis.origin.y;
+        v.z += basis.origin.z;
         f32 pu = 0.5f + 0.5f * scale * v.x;
         f32 tu = pu + map->origin.x / map->texSize;
         SetUIVertex(&verts[i], color, x + w * (1.0f + 0.5f * c.x) / 2.0f, y + h * (0.5f * c.y - 1.0f) / 2.0f, zero, tu, MapTextureV(1.0f, 0.5f, v.y, 0.5f * scale, map, map->texSize));
@@ -560,9 +552,9 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
             v.y = c.y * radius;
             v.z = c.z * radius;
             MulVec(&v, &v, &basis);
-            v.x += basis.pos.x;
-            v.y += basis.pos.y;
-            v.z += basis.pos.z;
+            v.x += basis.origin.x;
+            v.y += basis.origin.y;
+            v.z += basis.origin.z;
             f32 du = map->origin.x / map->texSize;
             f32 pu = 0.5f + 0.5f * scale * v.x;
             f32 tu = pu + du;
@@ -602,11 +594,11 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
         }
         GetCarInfo(truck);
         Vec3 rel = GetRaceCarRec(truck)->mtx.pos;
-        rel.x = rel.x - basis.pos.x;
+        rel.x = rel.x - basis.origin.x;
         f32 rz = rel.z;
-        rel.y = rz - basis.pos.y;
+        rel.y = rz - basis.origin.y;
         rel.z = 0.0f;
-        rel.z -= basis.pos.z;
+        rel.z -= basis.origin.z;
         pr = &rel;
         MulVecT(pr, pr, &basis);
         {
