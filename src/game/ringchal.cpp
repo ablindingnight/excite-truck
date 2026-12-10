@@ -1137,15 +1137,6 @@ inline void Arena::Step(PlayerData* pd) {
     }
 }
 
-// PROVISIONAL: helper name/signature and the pointer/timer value ownership are
-// inferred from matching output; the original inline boundary is unproven.
-static inline int TallyDelta(SetStat* entry, int gap) {
-    const f32& now = Time();
-    f32 start = entry->time;
-    f32 lo = 0.3f + (0.2f + 0.05f * entry->best) + 0.05f * (entry->best - gap);
-    return Lerp(0.0f, 1.0f, UnlerpClamped(lo, 0.25f + lo, now - start));
-}
-
 // Helper name unproven: the countdown, score tally and cheer fade.
 inline void Arena::Tally(void) {
     if (!b49) {
@@ -1164,8 +1155,11 @@ inline void Arena::Tally(void) {
         if (b48) {
             k = curSet;
         }
-        if (f34 < f30 && stats->data[k].done) {
-            int n = TallyDelta(&stats->data[k], f30 - f34);
+        if (f34 < f30 && stats->At(k)->done) {
+            int gap = f30 - f34;
+            f32 age = Time() - stats->At(k)->time;
+            f32 lo = 0.3f + (0.2f + 0.05f * stats->At(k)->best) + 0.05f * (stats->At(k)->best - gap);
+            int n = Lerp(0.0f, 1.0f, UnlerpClamped(lo, 0.25f + lo, age));
             if (n) {
                 f34 += n;
                 GameSound* tally = sTally;
