@@ -87,16 +87,16 @@ void BindLightmapTexture(void* tex);
 void drReloadEnvMap(void);
 void SetupTevSwapModes(void);
 void ConfigureTextureStage0(void);
-void fn_802DF2F0(void);
+void ResetTevSwap0(void);
 void fn_802E09EC(void);
 void fn_802E0B68(void);
 void fn_802DF300(void);
-void fn_802DF46C(void);
+void ResetTevSwap01(void);
 void SetupTextureAndTevStages(void);
-void fn_802DF1B4(void);
+void ResetTevSwapTableAndIndirect(void);
 void fn_802DF994(void);
 void ConfigureRenderPipeline(void);
-void fn_802DF938(void);
+void ResetTevSwap012AndIndirect(void);
 void ConfigureTextureAndTevStages(void);
 void ResetTevSwapAndIndirect(void);
 int CreateFileFromName(const char* name);
@@ -1803,7 +1803,7 @@ void ApplyGxTexState(void) {
         case 1:
             gGxModelViewDirty = 1;
             ConfigureTextureStage0();
-            gTevCleanup = fn_802DF2F0;
+            gTevCleanup = ResetTevSwap0;
             break;
         case 5:
             gGxModelViewDirty = 1;
@@ -1814,10 +1814,10 @@ void ApplyGxTexState(void) {
             gGxModelViewDirty = 1;
             if (gGxTexState.envA) {
                 fn_802DF300();
-                gTevCleanup = fn_802DF46C;
+                gTevCleanup = ResetTevSwap01;
             } else {
                 SetupTextureAndTevStages();
-                gTevCleanup = fn_802DF1B4;
+                gTevCleanup = ResetTevSwapTableAndIndirect;
             }
             break;
         case 4:
@@ -1832,7 +1832,7 @@ void ApplyGxTexState(void) {
             } else {
                 if (gGxTexState.base2) {
                     ConfigureRenderPipeline();
-                    gTevCleanup = fn_802DF938;
+                    gTevCleanup = ResetTevSwap012AndIndirect;
                 } else {
                     ConfigureTextureAndTevStages();
                     gTevCleanup = ResetTevSwapAndIndirect;

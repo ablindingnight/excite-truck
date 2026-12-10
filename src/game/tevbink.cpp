@@ -159,7 +159,7 @@ void SetupTextureAndTevStages(void) {
     GXLoadTexObj(GetEnvMapTexObj(), (GXTexMapID)6);
 }
 
-void fn_802DF1B4(void) {
+void ResetTevSwapTableAndIndirect(void) {
     GXSetTevSwapModeTable((GXTevSwapSel)1, (GXTevColorChan)0, (GXTevColorChan)0, (GXTevColorChan)0, (GXTevColorChan)3);
     GXSetTevSwapMode((GXTevStageID)0, (GXTevSwapSel)0, (GXTevSwapSel)0);
     GXSetTevSwapMode((GXTevStageID)1, (GXTevSwapSel)0, (GXTevSwapSel)0);
@@ -180,7 +180,7 @@ void ConfigureTextureStage0(void) {
     GXSetNumTevStages(1);
 }
 
-void fn_802DF2F0(void) {
+void ResetTevSwap0(void) {
     GXSetTevSwapMode((GXTevStageID)0, (GXTevSwapSel)0, (GXTevSwapSel)0);
 }
 
@@ -203,7 +203,7 @@ void fn_802DF300(void) {
     GXLoadTexObj(fn_802D3138(), (GXTexMapID)7);
 }
 
-void fn_802DF46C(void) {
+void ResetTevSwap01(void) {
     GXSetTevSwapMode((GXTevStageID)0, (GXTevSwapSel)0, (GXTevSwapSel)0);
     GXSetTevSwapMode((GXTevStageID)1, (GXTevSwapSel)0, (GXTevSwapSel)0);
 }
@@ -269,7 +269,7 @@ void ConfigureRenderPipeline(void) {
     GXLoadTexObj(fn_802D30FC(), (GXTexMapID)6);
 }
 
-void fn_802DF938(void) {
+void ResetTevSwap012AndIndirect(void) {
     GXSetTevSwapMode((GXTevStageID)0, (GXTevSwapSel)0, (GXTevSwapSel)0);
     GXSetTevSwapMode((GXTevStageID)1, (GXTevSwapSel)0, (GXTevSwapSel)0);
     GXSetTevSwapMode((GXTevStageID)2, (GXTevSwapSel)0, (GXTevSwapSel)0);
