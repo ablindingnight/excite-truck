@@ -233,21 +233,17 @@ void ActivateAiCars(void) {
 // An enum local selecting case 1 reproduces that late fold: IRO does not constant-propagate an
 // enum-typed local (game/buildquery.h). BuildKind is the shared stand-in type; kBuildDebug here
 // supplies its observable value 1, not evidence that this routine implements a debug feature.
-// Case definition order also controls the otherwise-extra final return instruction.
+// With the cases in order the compiler leaves a second, unreachable return after the function's last one;
+// retail has it at 0x80134A88 (it was once taken for an empty function of its own).
 int EvaluateBuildQueryCase(int i) {
     BuildKind build = kBuildDebug;
     switch (build) {
-    case 2: return 1;
     case 0: return i >= 0 && ((i + gPhysicsFrame) & 1);
     case 1: return gPhysicsFrame & 1;
+    case 2: return 1;
     default: return 0;
     }
 }
-
-// PROVISIONAL retention policy: retail keeps this otherwise-unused stub.
-#pragma force_active on
-void fn_80134A88(void) {}
-#pragma force_active reset
 
 void UpdateAICarStates(void) {
     AICarInfo* p;
