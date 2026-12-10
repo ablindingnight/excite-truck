@@ -383,7 +383,8 @@ int FindEve(int* out_track, int* out_eve, const char* name) {
 
 #include "game/flagguard.h"
 
-int DirectToTrack(const char* name) {
+// The developers' name, from its "direct_to_track:" messages (Excitebike's twin prints the same). Was DirectToTrack.
+int direct_to_track(const char* name) {
     int found;
 
     ClearRaceAbortRequest();
@@ -424,7 +425,7 @@ int DirectToTrack(const char* name) {
 }
 
 void DirectToTrackDefault(void) {
-    DirectToTrack("DirectToTrack");
+    direct_to_track("DirectToTrack");  // the default eve's name (retail data), not this function's
 }
 
 void PlayEves(void) {
@@ -432,7 +433,7 @@ void PlayEves(void) {
 
     for (int i = 0;; i++) {
         sprintf(name, "PA_Eve%d", i);
-        if (!DirectToTrack(name)) {
+        if (!direct_to_track(name)) {
             break;
         }
     }
