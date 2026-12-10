@@ -55,4 +55,14 @@ inline void Mat3Mul(Mat3* out, const Mat3* a, const Mat3* b) {
 }
 #endif
 
+// Turns m by the euler angles e (applied first). Its Mat3Mul stays a call: this body is over the budget described
+// above, which is why units that expand Mat3Mul elsewhere still call it at their "FromEuler, then Mul" lines
+// (xraysusp DrawXraySuspensionSide: identical with this helper, 234 rows off with the two lines written out).
+// cardmg already had it under this name. Name unproven.
+inline void TurnEuler(Mat3* m, const Vec3& e) {
+    Mat3 r;
+    Mat3FromEuler(&r, e);
+    Mat3Mul(m, &r, m);
+}
+
 #endif

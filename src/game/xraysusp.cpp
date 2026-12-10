@@ -37,38 +37,7 @@ f32 GetTireRadius(void* w);
 }  // extern "C"
 f32 Dot(float, float, float, float, float, float);
 
-static inline void Mul(Mat3* out, const Mat3* l, const Mat3* r) {
-    if (out == l || out == r) {
-        f32 m00 = Dot(r->x.x, l->x.x, r->y.x, l->x.y, r->z.x, l->x.z);
-        f32 m10 = Dot(r->x.x, l->y.x, r->y.x, l->y.y, r->z.x, l->y.z);
-        f32 m20 = Dot(r->x.x, l->z.x, r->y.x, l->z.y, r->z.x, l->z.z);
-        f32 m01 = Dot(r->x.y, l->x.x, r->y.y, l->x.y, r->z.y, l->x.z);
-        f32 m11 = Dot(r->x.y, l->y.x, r->y.y, l->y.y, r->z.y, l->y.z);
-        f32 m21 = Dot(r->x.y, l->z.x, r->y.y, l->z.y, r->z.y, l->z.z);
-        f32 m02 = Dot(r->x.z, l->x.x, r->y.z, l->x.y, r->z.z, l->x.z);
-        f32 m12 = Dot(r->x.z, l->y.x, r->y.z, l->y.y, r->z.z, l->y.z);
-        f32 m22 = Dot(r->x.z, l->z.x, r->y.z, l->z.y, r->z.z, l->z.z);
-        out->x.x = m00;
-        out->y.x = m10;
-        out->z.x = m20;
-        out->x.y = m01;
-        out->y.y = m11;
-        out->z.y = m21;
-        out->x.z = m02;
-        out->y.z = m12;
-        out->z.z = m22;
-    } else {
-        out->x.x = Dot(r->x.x, l->x.x, r->y.x, l->x.y, r->z.x, l->x.z);
-        out->y.x = Dot(r->x.x, l->y.x, r->y.x, l->y.y, r->z.x, l->y.z);
-        out->z.x = Dot(r->x.x, l->z.x, r->y.x, l->z.y, r->z.x, l->z.z);
-        out->x.y = Dot(r->x.y, l->x.x, r->y.y, l->x.y, r->z.y, l->x.z);
-        out->y.y = Dot(r->x.y, l->y.x, r->y.y, l->y.y, r->z.y, l->y.z);
-        out->z.y = Dot(r->x.y, l->z.x, r->y.y, l->z.y, r->z.y, l->z.z);
-        out->x.z = Dot(r->x.z, l->x.x, r->y.z, l->x.y, r->z.z, l->x.z);
-        out->y.z = Dot(r->x.z, l->y.x, r->y.z, l->y.y, r->z.z, l->y.z);
-        out->z.z = Dot(r->x.z, l->z.x, r->y.z, l->z.y, r->z.z, l->z.z);
-    }
-}
+#include "game/mat3_inl.h"
 
 // One side of the suspension.
 struct XraySide {
@@ -179,7 +148,6 @@ void DrawXraySuspensionSide(XraySide* s, const ValMatrix* root, const ValMatrix*
     Mat3 rot;
     Mat3 scale;
     Mat3 m;
-    Mat3 r;
     ValVec3 d;
     ValVec3 q;
     ValVec3 p;
@@ -191,8 +159,7 @@ void DrawXraySuspensionSide(XraySide* s, const ValMatrix* root, const ValMatrix*
     w.origin.z += root->basis.x.z * k;
     hub = w;
     if (s->side > 0.0f) {
-        Mat3FromEuler(&r, RVec3(0.0f, 3.1415927f, 0.0f));
-        Mat3Mul(&hub.basis, &r, &hub.basis);
+        TurnEuler(&hub.basis, RVec3(0.0f, 3.1415927f, 0.0f));
     }
     DrawWholeModel(s->hub, &hub);
     f32 quarter = DegToRad(45.0f);
@@ -233,7 +200,7 @@ void DrawXraySuspensionSide(XraySide* s, const ValMatrix* root, const ValMatrix*
     scale.z.z = 1.0f;
     Mat3* ps = &scale;
     Mat3* pm = &m;
-    Mul(pm, ps, pr);
+    Mat3Mul(pm, ps, pr);
     SetJointRotation(s->spring, &m);
     DrawJointModel(s->mountU, root);
     DrawJointModel(s->mountL, root);
