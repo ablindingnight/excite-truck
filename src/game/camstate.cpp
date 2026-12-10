@@ -416,7 +416,7 @@ void fn_80275938(CamRec* cr) {
     cr->fov = 0.017453292f * fovv;
 }
 
-int SnapToGroundWithHint(u8* ground, f32* pos);
+int SnapToGroundWithHint(s16* hint, f32* pos);
 extern f32 gPhysicsTime;         // game time
 f32 gOrbitCamGroundY;
 
@@ -430,7 +430,7 @@ void OrbitCameraAroundCar(CamRec* cr, f32 radius, f32 height, f32 speed) {
     pos.x = cr->carFrame.origin.x + off.x;
     pos.y = cr->carFrame.origin.y + off.y;
     pos.z = cr->carFrame.origin.z + off.z;
-    if (!SnapToGroundWithHint((u8*)&cr->camGroundHint, &pos.x)) {
+    if (!SnapToGroundWithHint(&cr->camGroundHint, &pos.x)) {
         pos.y = 2.0f + gOrbitCamGroundY;
         CsVec t(Lerp(pos.x, cr->carFrame.origin.x, 0.5f), Lerp(pos.y, cr->carFrame.origin.y, 0.5f),
                 Lerp(pos.z, cr->carFrame.origin.z, 0.5f));
