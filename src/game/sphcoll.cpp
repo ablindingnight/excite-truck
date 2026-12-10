@@ -63,7 +63,7 @@ static inline RVec3 VMax(const RVec3& a, const RVec3& b) {
 
 #include "game/w3.h"
 
-extern "C" void fn_801A4A10(u8* p, const RVec3* c, void* f, const RVec3* b);
+extern "C" void OnCarHitStaticObject(u8* p, const RVec3* c, void* f, const RVec3* b);
 
 // A rotation plus a translation.
 // Xform: common.h's PlainValMatrix (it was Mat3x3 f32 m[9] + XVec3 f32 v[3]).
@@ -638,7 +638,7 @@ void fn_80199894(CollShape* p, CollShape* q, const RVec3* pt, const RVec3* n, u3
                 int now = ctx->Get();
                 if (was && !now) {
                     ctx->Set(was);
-                    fn_801A4A10(q->data, pt, pb, &J);
+                    OnCarHitStaticObject(q->data, pt, pb, &J);
                     ctx->Set(now);
                 }
             }
@@ -718,7 +718,7 @@ int CollideSphereWithPoint(CollShape* p, const f32* c, const RVec3* at, u32 a, u
     return 0;
 }
 
-void fn_8019AA18(u8* p, u32 a, u32 b, u32 c) { CollideSphereWithPoint((CollShape*)p, &((SphereShape*)p)->f34.x, (RVec3*)a, b, c, ((SphereShape*)p)->radius); }
+void SphereCollidePoint(u8* p, u32 a, u32 b, u32 c) { CollideSphereWithPoint((CollShape*)p, &((SphereShape*)p)->f34.x, (RVec3*)a, b, c, ((SphereShape*)p)->radius); }
 
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
@@ -1322,7 +1322,7 @@ int CollideSphereCapsule(CollShape* p, u8* c, TubeShape* q, f32 r) {
     return hit;
 }
 
-void fn_8019CE3C(u8* p, u32 a) { CollideSphereCapsule((CollShape*)p, (u8*)&((SphereShape*)p)->f34.x, (TubeShape*)a, ((SphereShape*)p)->radius); }
+void SphereCollideTube(u8* p, u32 a) { CollideSphereCapsule((CollShape*)p, (u8*)&((SphereShape*)p)->f34.x, (TubeShape*)a, ((SphereShape*)p)->radius); }
 
 
 // Sets flat sphere q's radius from how edge-on it is to sphere p, then collides them.
@@ -1373,7 +1373,7 @@ void CollideTubeFlatSphere(TubeShape* p, FlatSphereShape* q) {
         r = a > b ? a : b;
     }
     q->radius = r;
-    fn_8019CE3C((u8*)q, (u32)p);
+    SphereCollideTube((u8*)q, (u32)p);
 }
 
 RVec3 GetShapePosition(BoxShape* q);
@@ -1936,7 +1936,7 @@ void CollShape::Push(void* a, const RVec3* b, const RVec3* c, int d, const RVec3
     if (owner) {
         ((RigidBody*)owner)->Push(this, a, b, c, d, e, f, g);
     } else if (data) {
-        fn_801A4A10(data, c, f, b);
+        OnCarHitStaticObject(data, c, f, b);
     }
 }
 
@@ -2031,7 +2031,7 @@ void SphereShape::Collide(u8* o) {
         CollideSphereSphere(this, (SphereShape*)o, 0, 0);
         break;
     case 'TUBE':
-        fn_8019CE3C((u8*)this, (u32)o);
+        SphereCollideTube((u8*)this, (u32)o);
         break;
     case 'BOX ':
         CollideSphereWithBox(this, (BoxShape*)o, 0, 0);
@@ -2879,7 +2879,7 @@ void TubeShape::Collide(u8* o) {
         CollideTubeFlatSphere(this, (FlatSphereShape*)o);
         break;
     case 'SPHR':
-        fn_8019CE3C(o, (u32)this);
+        SphereCollideTube(o, (u32)this);
         break;
     case 'BOX ':
         CollideTubeBox(this, (BoxShape*)o);
@@ -3454,7 +3454,7 @@ void MeshShape::Collide(u8* o) {
         f32 r = ((SphereShape*)sph)->radius;
         FindSphereMeshContacts(this->mesh, &((SphereShape*)sph)->f34, (RVec3*)hits, &n, (u32)this->frame, 2.0f * r);
         for (int i = 0; i < n; i++) {
-            fn_8019AA18(sph, (u32)&hits[i], 0x6E, (u32)((u8*)this));
+            SphereCollidePoint(sph, (u32)&hits[i], 0x6E, (u32)((u8*)this));
         }
     }
 }
@@ -3505,7 +3505,7 @@ void NotifySolGroupRemoved(SolGroup* g) {
     }
 }
 
-void fn_801A4538(void* a) { ReleaseResourceWithCallback(a, (void*)NotifySolGroupRemoved, 0); }
+void ReleaseSolGroup(void* a) { ReleaseResourceWithCallback(a, (void*)NotifySolGroupRemoved, 0); }
 
 void* ResourceGet(const char* name, u32 type, u32* info, s32* size, bool* first, bool* swapped);  // res.cpp
 void fn_801A4768(s32* p, s32 base);
@@ -3549,7 +3549,7 @@ u8* LoadSolFile(const char* name) {
             u8* vol = o + 0x4C;
             new (o) StaticCollObject(sw, vol);
         }
-        ((SolGroup*)l)->release = (void (*)(SolGroup*))fn_801A4538;
+        ((SolGroup*)l)->release = (void (*)(SolGroup*))ReleaseSolGroup;
     }
     return l;
 }
@@ -3646,7 +3646,7 @@ void NotifyStaticObjectRemoved(StaticCollObject* p) {
     }
 }
 
-void fn_801A4A10(u8* p, const RVec3* c, void* f, const RVec3* b) {
+void OnCarHitStaticObject(u8* p, const RVec3* c, void* f, const RVec3* b) {
     if (((StaticCollObject*)p)->b40) {
         HandleCarHitSObj(p, c, f);
         if (((StaticCollObject*)p)->vol) {
