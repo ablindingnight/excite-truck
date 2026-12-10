@@ -561,7 +561,7 @@ static inline void FindGap(RaceCarRec* rc, void* steer, u8 side, int flatten, in
     f32 range = MAX(20.0f, scaledSpeed);
     opts.side = side;
     Obst* o = gAiObstacleIndex->a.data[seg];
-    vel = (Vec3*)&rc->vel;
+    vel = &rc->vel;
     opts.Init();
     found = 0;
     for (i = 0; i < 64; i++) {

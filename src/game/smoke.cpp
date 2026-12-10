@@ -113,7 +113,7 @@ public:
     void InitHeavy(void);
     void InitFire(void);
 
-    Vec pos[8];      // offset 0x0
+    ValVec3 pos[8];  // offset 0x0
     void* light;     // offset 0x60
     void* heavy;     // offset 0x64
     void* fire;      // offset 0x68
@@ -292,11 +292,11 @@ void EngineSmokeMan::Update(int i, int state) {
 }
 
 void EngineSmokeMan::InitPos(void) {
-    Vec* p = pos;
+    ValVec3* p = pos;
     for (int i = 0; i < GetEfxCarCount(); p++, i++) {
         SmokeModel* model = GetEffectInfo(i);
         if (CheckEffectKeyExists(model, "engine")) {
-            *(ValVec3*)p = GetEffectNodeVector(model, "engine", "arm");
+            *p = GetEffectNodeVector(model, "engine", "arm");
         } else {
             *(SVec*)p = SVec(0.0f, 2.0f, 0.0f);
         }

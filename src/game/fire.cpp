@@ -733,7 +733,7 @@ void EngineFireMan::Update(void) {
 
 void EngineFireMan::Draw(void) {
     f32 now = GetWorldTime();
-    Vec p;
+    ValVec3 p;
     for (int i = 0; i < GetEfxCarCount(); i++) {
         if (cars[i].t > 0.0f) {
             const FireCar* c = GetEfxCar(i);
@@ -741,7 +741,7 @@ void EngineFireMan::Draw(void) {
             p.x = p.x + c->pos.x;
             p.y = p.y + c->pos.y;
             p.z = p.z + c->pos.z;
-            if (!seq->Play(now - cars[i].t, (const ValVec3*)&p)) {
+            if (!seq->Play(now - cars[i].t, &p)) {
                 cars[i].t = -1.0f;
             }
         }

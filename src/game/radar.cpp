@@ -161,7 +161,7 @@ void DrawRadar(ILayout* l, s32 tex, int self, f32 range) {
             if (!IsCarRacing(i)) {
                 continue;
             }
-            MulVec(m, *(V3*)&car->mtx.rot.z, &v);
+            MulVec(m, car->mtx.rot.z, &v);
             d.x = v.x;
             d.y = v.z;
             d.y *= -1.0f;
