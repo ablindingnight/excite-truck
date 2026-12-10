@@ -48,6 +48,7 @@ public:
 
 #include "game/layoutoffset.h"
 #include "game/clamp01.h"
+#include "game/joydir.h"
 
 extern "C" {
 extern s32 gScreenWidth;  // screen width
@@ -343,13 +344,13 @@ int GetReplayCameraInput(void) {
 
     if (!gReplayResultsUp && !IsHomeButtonActive() && ReadJoyStatus(&pad, 0)) {
         u32 dir = pad.dir;
-        if (dir == 8) {
+        if (dir == kJoyLeft) {
             camMode = IsMirrorMode() ? CAM_RIGHT : CAM_LEFT;
-        } else if (dir == 2) {
+        } else if (dir == kJoyRight) {
             camMode = IsMirrorMode() ? CAM_LEFT : CAM_RIGHT;
-        } else if (dir == 4) {
+        } else if (dir == kJoyDown) {
             camMode = 7;
-        } else if (dir == 1) {
+        } else if (dir == kJoyUp) {
             camMode = 14;
         }
         int any = 0;

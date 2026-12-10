@@ -4,6 +4,7 @@
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/joy.h"
+#include "game/joydir.h"
 
 struct JoyPad {
     u32 lastTime;       // offset 0x0
@@ -82,27 +83,27 @@ void ProcessJoyPadInput(JoyPad* p, int chan, KeyMap* m) {
         u32 dir = p->status.dir;
         if (dir == 0 && m->stickDirs && gStickArrowsEnabled) {
             if (p->status.x < -0.5f) {
-                dir |= 8;
+                dir |= kJoyLeft;
             } else if (p->status.x > 0.5f) {
-                dir |= 2;
+                dir |= kJoyRight;
             }
             if (p->status.y < -0.5f) {
-                dir |= 1;
+                dir |= kJoyUp;
             } else if (p->status.y > 0.5f) {
-                dir |= 4;
+                dir |= kJoyDown;
             }
         }
         switch (dir & (dir ^ p->prevDir)) {
-        case 1:
+        case kJoyUp:
             key = 0x126;
             break;
-        case 4:
+        case kJoyDown:
             key = 0x128;
             break;
-        case 8:
+        case kJoyLeft:
             key = 0x125;
             break;
-        case 2:
+        case kJoyRight:
             key = 0x127;
             break;
         }
