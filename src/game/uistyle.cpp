@@ -501,7 +501,7 @@ void CalculateScreenPositionF(f32* px,f32* py,f32 x,f32 y) {
     *py-=y-(f32)(int)y;
 }
 
-static inline f32 BlendStyleByte(u32 a,u32 b,f32 t){ f32 bf=(f32)b; f32 af=(f32)a; return af+t*(bf-af); }
+static inline f32 BlendStyleByte(u32 a,u32 b,f32 t){ f32 bf=(f32)b; f32 af=(f32)a; return Lerp(af,bf,t); }
 static inline u32 PackStyleARGB(u32 alpha,u32 red,u32 green,u32 blue) {
     return ((blue & 255) | ((green & 255) << 8)) |
            ((alpha << 24) | ((red & 255) << 16));
