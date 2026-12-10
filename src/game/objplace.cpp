@@ -247,6 +247,7 @@ struct MatPlacer {
 
 struct SetPlacer : InlineVec<MatPlacer*, 6> {
     SetPlacer(void);
+    void ClearLists(void);
     ~SetPlacer(void) {
         for (int j = 0; j < count; j++) {
             delete data[j];
@@ -541,11 +542,11 @@ SetPlacer* FindSetPlacerByName(const char* name) {
     return set;
 }
 
-/* Helper name unproven: empties every placer list of a set. */
-static inline void ClearPlacerLists(SetPlacer* set) {
+// Empties every placer list of the set.
+inline void SetPlacer::ClearLists(void) {
     int k;
-    for (int i = 0; i < set->count; i++) {
-        MatPlacer* m = set->data[i];
+    for (int i = 0; i < count; i++) {
+        MatPlacer* m = data[i];
         gObjLocAllocator->blocks.count = 0;
         for (k = 0; k < m->NumPlacers(); k++) {
             ObjectPlacer* p = m->placers.data[k];
@@ -556,7 +557,7 @@ static inline void ClearPlacerLists(SetPlacer* set) {
 }
 
 void ResetSetPlacer(SetPlacer* set) {
-    ClearPlacerLists(set);
+    set->ClearLists();
     gObjectsDropped = 0;
 }
 
