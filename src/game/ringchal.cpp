@@ -188,10 +188,6 @@ static inline void Play(GameSound* s) {
     }
 }
 
-/* Helper name unproven */
-static inline f32 UnlerpClamped(f32 a, f32 b, f32 x) {
-    return MaxF(MinF(1.0f, (x - a) / (b - a)), 0.0f);
-}
 
 
 template <class T>
@@ -541,7 +537,7 @@ void RingResults::Update(int score, int rings, int bonus) {
         int n = 0;
         if (bonus && start > 0.0f) {
             f32 now = gPhysicsTime;
-            f32 t = UnlerpClamped(0.0f, 1.0f, now - start);
+            f32 t = Ramp(now - start, 0.0f, 1.0f);
             n = Lerp(0.0f, 0.5f + bonus, t);
             shown = bonus - n;
         }
@@ -1159,7 +1155,7 @@ inline void Arena::Tally(void) {
             int gap = f30 - f34;
             f32 age = Time() - stats->At(k)->time;
             f32 lo = 0.3f + (0.2f + 0.05f * stats->At(k)->best) + 0.05f * (stats->At(k)->best - gap);
-            int n = Lerp(0.0f, 1.0f, UnlerpClamped(lo, 0.25f + lo, age));
+            int n = LerpRange(lo, 0.25f + lo, 0.0f, 1.0f, age);
             if (n) {
                 f34 += n;
                 GameSound* tally = sTally;
@@ -1205,7 +1201,7 @@ inline void Arena::Tally(void) {
                 break;
             }
             if (!NearZeroF(a)) {
-                f32 t = UnlerpClamped(0.0f, b, gPhysicsTime - stats->data[k].time);
+                f32 t = Ramp(gPhysicsTime - stats->data[k].time, 0.0f, b);
                 f32 v = Lerp(a, 0.0f, t);
                 sLongCheer->SetVolume(v);
             }
@@ -1541,7 +1537,7 @@ inline void Arena::DrawModels(void) {
         } else if (!s->active) {
             f32 t = gPhysicsTime - s->time;
             if (t < 0.25f) {
-                f32 a = Lerp(1.0f, 0.0f, UnlerpClamped(0.0f, 0.25f, t));
+                f32 a = LerpRange(0.0f, 0.25f, 1.0f, 0.0f, t);
                 if (a > 0.01f) {
                     SetDrawAlpha(a);
                     for (k = 0; k < s->infos->count; k++) {
