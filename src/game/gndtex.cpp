@@ -52,9 +52,9 @@ void SetAlphaPassState(int pass);
 s32 GetGxTexture(s32 tex);
 void SetIndirectTexture(s32 tex, f32 u, f32 v, int scale);
 void ClearIndirectTexture(void);
-void fn_802D6B54(struct Surf* m);
-void fn_802D6B78(struct Surf* m);
-void fn_802D6B7C(struct Surf* m);
+void drSurfSetVtxDesc(struct Surf* m);
+void drSurfDraw(struct Surf* m);
+void drSurfDrawTwoPass(struct Surf* m);
 
 // GXTexObj: the SDK's.
 
@@ -583,7 +583,7 @@ static inline void FlushBatch(void) {
     BatchUV* uvs = (BatchUV*)AllocDynData(0x50);
     if (colors && uvs) {
         if (gGroundModelBatch.pending) {
-            fn_802D6B54(gGroundModelBatch.model);
+            drSurfSetVtxDesc(gGroundModelBatch.model);
         }
         Surf* m = fn_802DC628(gGroundModelBatch.model);
         int n = gGroundModelBatch.list.count;
@@ -667,9 +667,9 @@ void DrawGroundModel(Surf* model, const GXf* xf, f32 alpha) {
     if (gLastGroundModel != model) {
         gLastGroundModel = model;
         if (gGroundTwoPass) {
-            fn_802D6B7C(model);
+            drSurfDrawTwoPass(model);
         } else {
-            fn_802D6B78(model);
+            drSurfDraw(model);
         }
     } else if (gGroundTwoPass) {
         SetAlphaPassState(0);

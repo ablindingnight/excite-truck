@@ -4,7 +4,7 @@
 #include "game/common.h"
 
 // A drawable surface resource (drsurf.cpp: magic-checked, byte-swapped and drawn from its display list; gndtex
-// batches them as ground models through fn_802D6B54/fn_802D6B78). Names are guesses.
+// batches them as ground models through drSurfSetVtxDesc/drSurfDraw). Names are guesses.
 struct Surf {
     u32 magic;     // offset 0x0
     u8 pad4[4];

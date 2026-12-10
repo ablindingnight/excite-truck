@@ -1229,11 +1229,11 @@ void DrawSurfWithState(Surf* s) {
     }
 }
 
-void fn_802D6B54(Surf* s) { ApplySurfVertexDesc(CheckSurfaceMagic(s)); }
+void drSurfSetVtxDesc(Surf* s) { ApplySurfVertexDesc(CheckSurfaceMagic(s)); }
 
-void fn_802D6B78(Surf* s) { DrawSurfByFormat(s); }
+void drSurfDraw(Surf* s) { DrawSurfByFormat(s); }
 
-void fn_802D6B7C(Surf* s) { DrawSurfTwoPass(s); }
+void drSurfDrawTwoPass(Surf* s) { DrawSurfTwoPass(s); }
 
 void FixupSurf(Surf* s, u32 base, const char* name) {
     SwapWord(s);
