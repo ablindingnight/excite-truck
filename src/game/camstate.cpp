@@ -210,12 +210,10 @@ void UpdateCameraOrientation(CamRec* cr, f32 fov, f32 dist, f32 zoom, f32 stiff)
     cr->pose.basis.z.x = dx;
     cr->pose.basis.z.y = dy;
     cr->pose.basis.z.z = dz;
-    f64 absX = __fabs(dx);
-    f32 absXFloat = (f32)absX;
-    if (absXFloat <= __float_epsilon[0]) {
-        f64 absZ = __fabs(dz);
-        f32 absZFloat = (f32)absZ;
-        if (absZFloat <= __float_epsilon[0]) {
+    f32 absX = (f32)AbsD(dx);
+    if (absX <= __float_epsilon[0]) {
+        f32 absZ = (f32)AbsD(dz);
+        if (absZ <= __float_epsilon[0]) {
             cr->pose.basis.z.x = cr->carFrame.basis.z.x;
             cr->pose.basis.z.z = cr->carFrame.basis.z.z;
         }
