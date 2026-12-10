@@ -21,6 +21,7 @@
 #include "game/tscale.h"
 #include <math.h>
 #include "game/lerpmtx.h"
+#include "game/obstshape.h"
 
 
 class VO {
@@ -217,18 +218,18 @@ Obstacle* CreateDynamicObstacle(void);
 // Creates the obstacle object for the current track's obstacle type.
 Obstacle* CreateTrackObstacle(void) {
     switch (GetCurrentPhobMsg()->type) {
-    case 12:
+    case kObstWobble:
         return new ("fencepst") FencePole;
-    case 17:
-    case 18:
-    case 21:
+    case kObstDoBall:
+    case kObstDoTube:
+    case kObstCornerBall:
         return CreateDynamicObstacle();
-    case 6:
-    case 9:
-    case 14:
-    case 15:
-    case 19:
-    case 22:
+    case kObstWall:
+    case kObstRing:
+    case kObstSoBall:
+    case kObstSoWall:
+    case kObstStaticSphere:
+    case kObstSoTube:
         GamePanic("obstacle: tried to create an Obstacle intended only for the SOL");
         return 0;
     default:

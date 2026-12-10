@@ -55,6 +55,7 @@ struct PlacedObj {
 
 #include "game/objdesc.h"
 #include "game/cartypes.h"
+#include "game/obstshape.h"
 
 class ObjDesc;
 class ObstacleObjDesc;
@@ -709,7 +710,7 @@ static inline u32 FindShape(ValueNode* vn) {
     const char* type = vn->GetValue("type");
     u32 i = 0;
     while (strcasecmp(names.names[i], type) != 0) {
-        if (++i == 24) {
+        if (++i == kObstShapeCount) {
             GamePanic("Unknown obj type: \"%s\"", type);
         }
     }
@@ -720,41 +721,41 @@ static inline void ReadShape(ObstacleDesc* d, ValueNode* vn) {
     u32 i = FindShape(vn);
     d->kind = i;
     switch (i) {
-    case 0:
-    case 14:
-    case 17:
-    case 19:
+    case kObstBall:
+    case kObstSoBall:
+    case kObstDoBall:
+    case kObstStaticSphere:
         d->shape.f[0] = vn->GetFloat("rad");
         break;
-    case 1:
-    case 2:
-    case 3:
-    case 6:
-    case 15:
+    case kObstBox1:
+    case kObstBox2:
+    case kObstWedge:
+    case kObstWall:
+    case kObstSoWall:
         d->shape.f[0] = vn->GetFloat("dx");
         d->shape.f[1] = vn->GetFloat("dy");
         d->shape.f[2] = vn->GetFloat("dz");
         break;
-    case 4:
+    case kObstCone:
         d->shape.f[0] = vn->GetFloat("bottom_rad");
         d->shape.f[1] = vn->GetFloat("top_rad");
         d->shape.f[2] = vn->GetFloat("hit");
         break;
-    case 8:
+    case kObstHorse:
         d->shape.f[0] = vn->GetFloat("hit");
         d->shape.f[1] = vn->GetFloat("wid");
         d->shape.f[2] = vn->GetFloat("len");
         break;
-    case 5:
-    case 7:
+    case kObstBarrel:
+    case kObstPost:
         d->shape.f[0] = vn->GetFloat("rad");
         d->shape.f[1] = vn->GetFloat("hit");
         break;
-    case 9:
+    case kObstRing:
         d->shape.f[0] = vn->GetFloat("inner_rad");
         d->shape.f[1] = vn->GetFloat("ring_rad");
         break;
-    case 10:
+    case kObstPolyhedra:
         SafeStrCopy(d->shape.name, vn->GetString("phys_model", ""), 16);
         if (!d->shape.name[0]) {
             char* dot;
@@ -766,7 +767,7 @@ static inline void ReadShape(ObstacleDesc* d, ValueNode* vn) {
             }
         }
         break;
-    case 20:
+    case kObstPhysMesh:
         SafeStrCopy(d->shape.name, vn->GetString("phys_model", ""), 16);
         if (!d->shape.name[0]) {
             char* dot;
@@ -778,32 +779,32 @@ static inline void ReadShape(ObstacleDesc* d, ValueNode* vn) {
             }
         }
         break;
-    case 11: {
+    case kObstBarrier: {
         u8* m = (u8*)LoadModelInfo(vn->GetValue("model"));
         memcpy(&d->shape, m + 0x2C, 0x1C);
         d->shape.f[6] = vn->GetFloat("front_top_z_adjust", 0.0f);
         ReleaseModelInfo(m);
         break;
     }
-    case 12:
+    case kObstWobble:
         d->shape.f[0] = vn->GetFloat("rad");
         d->shape.f[1] = vn->GetFloat("hit");
         break;
-    case 13:
-    case 18:
-    case 22:
+    case kObstTube:
+    case kObstDoTube:
+    case kObstSoTube:
         d->shape.f[0] = vn->GetFloat("rad");
         d->shape.f[1] = vn->GetFloat("len");
         d->shape.f[2] = 9.81f * vn->GetFloat("rolling_linear_decel_g", 0.0f);
         break;
-    case 16: {
+    case kObstTorch: {
         d->shape.f[0] = vn->GetFloat("dx");
         d->shape.f[1] = vn->GetFloat("dy");
         d->shape.f[2] = vn->GetFloat("dz");
         ((PVec*)&d->shape.f[3])->Set(vn->GetVec3("fire_offset"));
         break;
     }
-    case 21: {
+    case kObstCornerBall: {
         SafeStrCopy(&d->shape.name[0x14], vn->GetValue("model"), 16);
         d->shape.f[0] = vn->GetFloat("rad");
         d->shape.f[1] = vn->GetFloat("y_rad", d->shape.f[0]);
@@ -1396,41 +1397,41 @@ void ParseObstacleShapeData(ObstacleDesc* d, ValueNode* vn) {
     u32 i = FindShape(vn);
     d->kind = i;
     switch (i) {
-    case 0:
-    case 14:
-    case 17:
-    case 19:
+    case kObstBall:
+    case kObstSoBall:
+    case kObstDoBall:
+    case kObstStaticSphere:
         d->shape.f[0] = vn->GetFloat("rad");
         break;
-    case 1:
-    case 2:
-    case 3:
-    case 6:
-    case 15:
+    case kObstBox1:
+    case kObstBox2:
+    case kObstWedge:
+    case kObstWall:
+    case kObstSoWall:
         d->shape.f[0] = vn->GetFloat("dx");
         d->shape.f[1] = vn->GetFloat("dy");
         d->shape.f[2] = vn->GetFloat("dz");
         break;
-    case 4:
+    case kObstCone:
         d->shape.f[0] = vn->GetFloat("bottom_rad");
         d->shape.f[1] = vn->GetFloat("top_rad");
         d->shape.f[2] = vn->GetFloat("hit");
         break;
-    case 8:
+    case kObstHorse:
         d->shape.f[0] = vn->GetFloat("hit");
         d->shape.f[1] = vn->GetFloat("wid");
         d->shape.f[2] = vn->GetFloat("len");
         break;
-    case 5:
-    case 7:
+    case kObstBarrel:
+    case kObstPost:
         d->shape.f[0] = vn->GetFloat("rad");
         d->shape.f[1] = vn->GetFloat("hit");
         break;
-    case 9:
+    case kObstRing:
         d->shape.f[0] = vn->GetFloat("inner_rad");
         d->shape.f[1] = vn->GetFloat("ring_rad");
         break;
-    case 10:
+    case kObstPolyhedra:
         SafeStrCopy(d->shape.name, vn->GetString("phys_model", ""), 16);
         if (!d->shape.name[0]) {
             char* dot;
@@ -1442,7 +1443,7 @@ void ParseObstacleShapeData(ObstacleDesc* d, ValueNode* vn) {
             }
         }
         break;
-    case 20:
+    case kObstPhysMesh:
         SafeStrCopy(d->shape.name, vn->GetString("phys_model", ""), 16);
         if (!d->shape.name[0]) {
             char* dot;
@@ -1454,32 +1455,32 @@ void ParseObstacleShapeData(ObstacleDesc* d, ValueNode* vn) {
             }
         }
         break;
-    case 11: {
+    case kObstBarrier: {
         u8* m = (u8*)LoadModelInfo(vn->GetValue("model"));
         memcpy(&d->shape, m + 0x2C, 0x1C);
         d->shape.f[6] = vn->GetFloat("front_top_z_adjust", 0.0f);
         ReleaseModelInfo(m);
         break;
     }
-    case 12:
+    case kObstWobble:
         d->shape.f[0] = vn->GetFloat("rad");
         d->shape.f[1] = vn->GetFloat("hit");
         break;
-    case 13:
-    case 18:
-    case 22:
+    case kObstTube:
+    case kObstDoTube:
+    case kObstSoTube:
         d->shape.f[0] = vn->GetFloat("rad");
         d->shape.f[1] = vn->GetFloat("len");
         d->shape.f[2] = 9.81f * vn->GetFloat("rolling_linear_decel_g", 0.0f);
         break;
-    case 16: {
+    case kObstTorch: {
         d->shape.f[0] = vn->GetFloat("dx");
         d->shape.f[1] = vn->GetFloat("dy");
         d->shape.f[2] = vn->GetFloat("dz");
         ((PVec*)&d->shape.f[3])->Set(vn->GetVec3("fire_offset"));
         break;
     }
-    case 21: {
+    case kObstCornerBall: {
         SafeStrCopy(&d->shape.name[0x14], vn->GetValue("model"), 16);
         d->shape.f[0] = vn->GetFloat("rad");
         d->shape.f[1] = vn->GetFloat("y_rad", d->shape.f[0]);
@@ -1613,21 +1614,21 @@ static inline PlainValMatrix* MakeVolume(ObstacleObjDesc* d, const PlacedObj* o,
     PlainValMatrix* vol = 0;
     CollShape* shape;
     switch (d->phys.kind) {
-    case 6:
-    case 15:
+    case kObstWall:
+    case kObstSoWall:
         shape = CreateWallCollisionShape(&d->phys);
         break;
-    case 14:
-    case 19:
+    case kObstSoBall:
+    case kObstStaticSphere:
         shape = CreateObstacleCollisionShape(&d->phys);
         break;
-    case 10:
+    case kObstPolyhedra:
         shape = CreatePolyShapeCollision(&d->phys);
         break;
-    case 9:
+    case kObstRing:
         shape = CreateRingVol(&d->phys);
         break;
-    case 22:
+    case kObstSoTube:
         shape = CreateTubeCollisionShape(&d->phys);
         break;
     default:
