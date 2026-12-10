@@ -6,6 +6,7 @@
 #include "game/mixer.h"
 #include "game/locstring.h"
 #include "macros.h"
+#include "game/identevent.h"
 
 extern "C" {
 void* memset(void* dst, int c, size_t n);
@@ -164,17 +165,17 @@ void LoadAudioSettingsFromConfig(void) {
 void SyncProfileEffectsVolume(int ident, int event) {
     f32 v = 1.0f;
     switch (event) {
-    case 3:
+    case kIdentSelected:
         GetOrSetOptionFloat(ident + 0xC, "player_sfx_vol", &v);
         SetOptionFloatValue(4, "effects_volume", v);
         SetEffectsVolume(v);
         break;
-    case 1:
-    case 2:
+    case kIdentLoaded:
+    case kIdentLeaving:
         GetOrSetOptionFloat(4, "effects_volume", &v);
         SetOptionFloatValue(ident + 0xC, "player_sfx_vol", v);
         break;
-    case 0:
+    case kIdentCleared:
         SetOptionFloatValue(4, "effects_volume", v);
         SetEffectsVolume(v);
         break;

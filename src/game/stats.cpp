@@ -28,6 +28,7 @@ void FormatIntegerWithSuffix(s32 value, char* buf);
 void* operator new(size_t size, const char* tag);
 
 #include "game/vehcolor.h"
+#include "game/identevent.h"
 
 struct Units {
     u8 unk0[0x10];
@@ -937,7 +938,7 @@ void StatsSaveCallback(int event) {
 
 void StatsIdentityCallback(int identity, int event) {
     switch (event) {
-    case 0:
+    case kIdentCleared:
         DebugPrint("Stats: Identity called to say that %d was cleared", identity);
         memset(&gStatsMemoryCard->identities[identity], 0, sizeof(IdentityStats));
         gStatLists[identity]->count = 0;

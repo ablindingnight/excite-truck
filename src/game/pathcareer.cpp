@@ -11,6 +11,7 @@
 #include "game/mathutil.h"
 #include "game/haschild.h"
 #include "game/evemode.h"
+#include "game/identevent.h"
 
 static CareerSave gCareerSaves[4];
 u8 gCareerPathRunning;
@@ -29,9 +30,9 @@ void ClearSlotData(int slot) {
     }
 }
 
-void ClearCareerSlot(int slot, int ok) {
-    switch (ok) {
-    case 0:
+void ClearCareerSlot(int slot, int event) {
+    switch (event) {
+    case kIdentCleared:
         DebugPrint("PathCareer: Identity called to say that %d was cleared", slot);
         memset(&gCareerSaves[slot], 0, sizeof(CareerSave));
         break;

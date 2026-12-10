@@ -4,6 +4,7 @@
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/mathutil.h"
+#include "game/identevent.h"
 
 class MusicVoice {
 public:
@@ -110,17 +111,17 @@ void SetMusicVolume(void) {
 void SyncProfileMusicVolume(int ident, int event) {
     f32 v = 0.7f;
     switch (event) {
-    case 3:
+    case kIdentSelected:
         GetOrSetOptionFloat(ident + 0xC, "player_music_vol", &v);
         SetOptionFloatValue(4, "music_volume", v);
         SetMusicPlayerVolume(v);
         break;
-    case 1:
-    case 2:
+    case kIdentLoaded:
+    case kIdentLeaving:
         GetOrSetOptionFloat(4, "music_volume", &v);
         SetOptionFloatValue(ident + 0xC, "player_music_vol", v);
         break;
-    case 0:
+    case kIdentCleared:
         SetOptionFloatValue(4, "music_volume", v);
         SetMusicPlayerVolume(v);
         break;

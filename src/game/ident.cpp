@@ -5,6 +5,7 @@
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/strcopy.h"
+#include "game/identevent.h"
 
 extern "C" {
 void DebugPrint(const char* fmt, ...);  // debug print
@@ -93,12 +94,12 @@ void IdentSelectSlot(int slot) {
     IdentField* f;
     int i;
 
-    IdentNotify(2);
+    IdentNotify(kIdentLeaving);
     gIdentInfoData->current = slot;
     for (i = 0, f = gIdentFields; i < gIdentFieldCount; i++, f++) {
         *f->ptr = (u8*)gIdentInfoPtr + f->offset + f->size * gIdentInfoData->current;
     }
-    IdentNotify(3);
+    IdentNotify(kIdentSelected);
 }
 
 int IdentGetCurrentSlot(void) {
@@ -122,7 +123,7 @@ void IdentClearSlot(void) {
     int i;
 
     gIdentInfoData->slots[gIdentInfoData->current].state = 0;
-    IdentNotify(0);
+    IdentNotify(kIdentCleared);
     for (i = 0, f = gIdentFields; i < gIdentFieldCount; f++, i++) {
         memset(*f->ptr, 0, f->size);
         if (f->clear != NULL) {
@@ -179,7 +180,7 @@ void IdentSaveEvent(int event) {
         IdentResetAll();
         break;
     case 3:
-        IdentNotify(1);
+        IdentNotify(kIdentLoaded);
     case 4:
         for (int i = 0; i < NUM_SLOTS; i++) {
             if (gIdentInfoData->slots[i].state != 0) {

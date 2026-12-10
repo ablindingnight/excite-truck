@@ -71,6 +71,7 @@ struct AchStats {
 };
 
 #include "game/achquery.h"
+#include "game/identevent.h"
 
 ValueTable* gAchievementsTable;
 u8 gScoreLimiterOn;
@@ -297,7 +298,7 @@ void AchSaveEvent(int event) {
 
 void AchIdentEvent(int slot, int event) {
     switch (event) {
-    case 0:
+    case kIdentCleared:
         DebugPrint("Achievements: Identity called to say that %d was cleared", slot);
         memset(&s_profiles[slot], 0, sizeof(AchStats));
         break;
