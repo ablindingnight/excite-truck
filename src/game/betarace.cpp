@@ -2393,7 +2393,7 @@ void AddBetaRacePuddle(const f32* pos, f32 r) {
     }
 }
 
-void fn_8014E7D8(int, int, int) {}
+void DrawBetaPopupStub(int, int, int) {}
 
 }  // extern "C"
 

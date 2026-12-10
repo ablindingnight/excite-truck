@@ -64,7 +64,7 @@ void DrawLayoutTextF(ILayout* l, const char* name, const char* fmt, ...);
 void DrawArtElem(ArtElem* a, u32 color, s32 tex);
 void DrawOverlayArc(f32 x, f32 y, f32 w, f32 h, u32 color, int segs, f32 start, f32 step, s32 tex, f32 u0,
                  f32 v0, f32 su, f32 sv);
-void fn_8014E7D8(int x, int y, int size);
+void DrawBetaPopupStub(int x, int y, int size);
 void GetOrSetOptionFloat(int section, const char* name, f32* v);
 void SyncOptionInt(void* prefs, const char* name, u32* v);
 void SetOptionInt(void* prefs, const char* name, u32 v);
@@ -140,7 +140,7 @@ void DrawBuiltinPopup(int id) {
         }
         break;
     case 3:
-        fn_8014E7D8(gScreenWidth / 2, 0x6E, 0x32);
+        DrawBetaPopupStub(gScreenWidth / 2, 0x6E, 0x32);
         break;
     }
 }

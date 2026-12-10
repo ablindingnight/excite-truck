@@ -20,7 +20,7 @@ void ResetAssocEntries(void) {
     lbl_8055E8DC = 0;
 }
 
-void fn_801D0BF4(void) {}
+void ShutdownAssocTable(void) {}
 
 void* FindAssocEntry(s32 a, s32 b) {
     for (int i = 0; i < gAssocEntryCount; i++) {

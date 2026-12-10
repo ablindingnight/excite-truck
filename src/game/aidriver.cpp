@@ -27,20 +27,20 @@ void CreateProxer(s32 count);
 void fn_80139044(int* p);
 void CalculateCatchupValues(s32 count);
 void InitializeOrbitParameters(s32 count, void* cars, void* extra);
-void fn_8013A1E8(int n);
+void OnAiGridSetup(int n);
 void fn_8015F554(void);
 void LoadGradeSchedule(void);
 void fn_80160AE4(void);
 void FreeAiObstacles(void);
-void fn_8013A1EC(void);
+void OnAiRaceDataFreed(void);
 void ClearAiSkillActive(void);
 void FreeOrbit(void);
 void DestroyProxer(void);
 void ResetCatchupState(void);
 void ResetOrbit(void);
 void BuildProxer(void);
-void fn_8013A1F0(void);
-void fn_8013A200(s32 idx);
+void OnAiRaceReset(void);
+void OnAiCarActivated(s32 idx);
 void fn_8013A204(s32 idx);
 void TickCatchup(void);
 void UpdateOrbitPositions(void);
@@ -184,7 +184,7 @@ void InitRaceAi(AIRace* race) {
             gAiCarInfos[i] = new ("AI::AICarInfo") AICarInfo(i);
         }
     }
-    fn_8013A1E8(grid->count);
+    OnAiGridSetup(grid->count);
     fn_8015F554();
     LoadGradeSchedule();
 }
@@ -193,7 +193,7 @@ void FreeAIRaceData(void) {
     int i;
     fn_80160AE4();
     FreeAiObstacles();
-    fn_8013A1EC();
+    OnAiRaceDataFreed();
     ClearAiSkillActive();
     FreeOrbit();
     for (i = 0; i < 8; i++) {
@@ -212,7 +212,7 @@ void ResetRaceAi(void) {
     ResetCatchupState();
     ResetOrbit();
     BuildProxer();
-    fn_8013A1F0();
+    OnAiRaceReset();
 }
 
 void ActivateAiCars(void) {
@@ -222,7 +222,7 @@ void ActivateAiCars(void) {
         p = gAiCarInfos[i];
         if (p) {
             gProxer->Activate(p->idx);
-            fn_8013A200(p->idx);
+            OnAiCarActivated(p->idx);
             p->active = 1;
         }
     }

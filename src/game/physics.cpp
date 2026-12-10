@@ -39,12 +39,12 @@ void fn_801AE5AC(void);
 void InstallPgfxHandler(void);
 void UninstallPgfxHandler(void);
 void ResetAssocEntries(void);
-void fn_801D0BF4(void);
+void ShutdownAssocTable(void);
 s32 AllocateVolumeHandle(const char* name);
 void FreeVolumeHandle(s32* h);
 void SetVolumeClamped(s32 h, f32 v);
 s32 GetMessageSizeOfType(s32 a);
-void fn_8013A208(void);
+void OnAiPhysicsResumed(void);
 s32 GetMilliseconds(void);
 s64 GetMicroseconds(void);
 s32 IsTakingScreenshot(void);
@@ -205,7 +205,7 @@ void BeginPhysicsInit(const RaceOpts* s, const char* name, const s32* seed) {
 void ShutdownPhysics(void) {
     EndPhysListeners();
     gPhysicsState = kPhysOff;
-    fn_801D0BF4();
+    ShutdownAssocTable();
     UninstallPgfxHandler();
     fn_801AE5AC();
     FreePhysDrivers();
@@ -337,7 +337,7 @@ void PausePhysics(void) { gPhysicsPauseRequest = kPauseReqPause; }
 
 void ResumePhysics(void) {
     gPhysicsPauseRequest = kPauseReqResume;
-    fn_8013A208();
+    OnAiPhysicsResumed();
 }
 
 int IsPhysicsPaused(void) { return gPhysicsPaused; }

@@ -9,20 +9,20 @@
 
 extern "C" {
 
-void fn_8013A1E8(int n) {}
+void OnAiGridSetup(int n) {}
 
-void fn_8013A1EC(void) {}
+void OnAiRaceDataFreed(void) {}
 
-void fn_8013A1F0(void) {}
+void OnAiRaceReset(void) {}
 
 void AiStubModeDraw(void) {}
 
 int AiStubModeKey(int) { return 0; }
 
-void fn_8013A200(s32 idx) {}
+void OnAiCarActivated(s32 idx) {}
 
 void fn_8013A204(s32 idx) {}
 
-void fn_8013A208(void) {}
+void OnAiPhysicsResumed(void) {}
 
 }  // extern "C"
