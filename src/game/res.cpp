@@ -124,7 +124,7 @@ void SwapResSetHeader(ResSetHeader* h);
 int ValidateResourceChecksum(ResourceSet* set, int idx, ResEntry* e, u8* base);
 int ValidateResourceSet(ResourceSet* set, s32 size);
 int ValidateResourceToc(ResourceSet* set, u8* base, s32 size);
-int fn_8012AC98(const char* name);
+int FindResSector(const char* name);
 void ValidateResourceSetReferences(ResourceSet* set);
 void RemoveResourceSetFromList(ResourceSet** list, ResourceSet* set);
 ResourceSet* FindResourceByName(ResourceSet* list, const char* name);
@@ -474,7 +474,7 @@ int FindResourceSector(const char* name, s32* sizeOut) {
     return sector;
 }
 
-int fn_8012AC98(const char* name) { return FindResourceSector(name, 0); }
+int FindResSector(const char* name) { return FindResourceSector(name, 0); }
 
 int ValidateResourceToc(ResourceSet* set, u8* base, s32 size) {
     int ok;
@@ -519,7 +519,7 @@ ResourceSet* LoadResourceSet(const char* path, const char* name) {
         s32 size;
         void* mem;
         int ok;
-        set = new ("res:ResourceSetNode") ResourceSet(name, path, &hdr, fn_8012AC98(path));
+        set = new ("res:ResourceSetNode") ResourceSet(name, path, &hdr, FindResSector(path));
         size = hdr.loadSize;
         UseMem2ForNextAlloc();
         SetMemAlignment(0x80);
@@ -571,7 +571,7 @@ char* FormatResourcePath(char* buf, const char* name, int i) {
     return path;
 }
 
-char* fn_8012B314(const char* name, char* buf, int i) { return FormatResourcePath(buf, name, i); }
+char* MakeResPath(const char* name, char* buf, int i) { return FormatResourcePath(buf, name, i); }
 
 void LoadAsyncResourceFile(const char* path) {}
 
@@ -584,7 +584,7 @@ ResourceSet* LoadResourceSetByName(const char* name) {
     char* path;
     DebugPrint("res: loading %s", name);
     for (i = 0;; i++) {
-        path = fn_8012B314(name, buf, i);
+        path = MakeResPath(name, buf, i);
         if (!path) {
             break;
         }
@@ -1074,7 +1074,7 @@ public:
         do {
             s32 size;
             int sector;
-            char* path = fn_8012B314(name, path0, tries);
+            char* path = MakeResPath(name, path0, tries);
             if (!path) {
                 break;
             }
@@ -1228,7 +1228,7 @@ int AsyncResourceSet::StartLoad(const char* name) {
     int ok = 0;
     do {
         char* path;
-        path = fn_8012B314(name, path0, tries);
+        path = MakeResPath(name, path0, tries);
         if (!path) {
             break;
         }
