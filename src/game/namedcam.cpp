@@ -325,7 +325,6 @@ void InverseTransformPoint(CamVec3* out, const CamVec3* p, const CamPose* m);
 
 f32 gNamedCamPitch[4];  // smoothed pitch per slot
 
-static inline f32 Atan2F(f32 y, f32 x) { return atan2(y, x); }
 
 
 

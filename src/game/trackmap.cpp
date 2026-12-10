@@ -3,6 +3,7 @@
 // placed markers, the player's truck and the start/finish marker on top. Names are guesses.
 #include <math.h>
 #include "game/common.h"
+#include "game/rotvec.h"
 #include "game/moduletag.h"
 #include "game/halfblack.h"
 #include "game/mathutil.h"
@@ -87,7 +88,6 @@ void SetRenderCamera(PlainValMatrix* cam);
 
 
 // Start/finish marker shared by all maps.
-static inline f32 Atan2F(f32 y, f32 x) { return (f32)atan2(y, x); }
 
 class SFMarker {
 public:
@@ -663,7 +663,6 @@ void ResetTrackMapMarker(int index) { gTrackMapMarkers[index].Reset(); }
 // block in aicar UpdateAiLineState and LineFollower::Locate).
 // Squared length (name unproven): retail evaluates the squares inside an inline, which is what orders them
 // against the caller's other float work.
-static inline f32 MagSq(const Vec2& v) { return v.x * v.x + v.y * v.y; }
 static inline void NodeAt(const IdealPoint* n, f32 t, Vec2* p, Vec2* d) {
     p->x = Lerp(n->pos.x, n->next->pos.x, t);
     p->y = Lerp(n->pos.y, n->next->pos.y, t);
@@ -716,7 +715,7 @@ void DrawIdealLineStrip(int index, f32 width) {
             f32 t;
             NodeAt(node, 0.0f, &p, &d);
             {
-                f32 inv = 1.0f / (f32)sqrt(MagSq(d));
+                f32 inv = 1.0f / (f32)sqrt(Len2(d.x, d.y));
                 f32 dx;
                 d.x *= inv;
                 d.y *= inv;

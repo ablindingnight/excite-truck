@@ -1027,7 +1027,6 @@ void ResetTrailer(int car);
 }
 
 // Name unproven.
-static inline f32 InterludeYaw(f32 x, f32 z) { return (f32)atan2(x, z); }
 
 // The interlude player, once per frame: runs every event whose time has come, in order. A wait (cars to
 // cross a point) or a fade still running holds the queue and pauses the clock.
@@ -1212,7 +1211,7 @@ void debug_event(void) {
                         f.origin.z += f.basis.z.z * oy;
                         // Retail reads the two entries again for atan2: a const view is not merged with the reads above.
                         const ValMatrix& cf = f;
-                        f32 yaw = InterludeYaw(cf.basis.z.x, cf.basis.z.z);
+                        f32 yaw = Atan2F(cf.basis.z.x, cf.basis.z.z);
                         IV2 pt = XZ(f.origin);
                         PlaceCarWithYaw(pl, &pt, yaw);
                     }

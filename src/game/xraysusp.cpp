@@ -4,6 +4,7 @@
 // mounts are aimed at the wheel, the shock and shaft follow, and the spring is stretched between its
 // ends. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/rotvec.h"
 #include "game/moduletag.h"
 #include "game/mathutil.h"
 #include "game/rvec.h"
@@ -140,7 +141,6 @@ static inline void Sub(ValVec3* out, const ValVec3* a, const ValVec3* b) {
 extern "C" {
 
 // Poses side 's': its hub at the wheel and the suspension joints aimed at it.
-static inline f32 Atan2F(f32 y, f32 x) { return (f32)atan2(y, x); }
 
 void DrawXraySuspensionSide(XraySide* s, const ValMatrix* root, const ValMatrix* wheel) {
     ValMatrix w;

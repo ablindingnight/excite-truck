@@ -9,10 +9,13 @@
 extern "C" {
 double cos(double x);
 double sin(double x);
+double atan2(double y, double x);
 }
 
 inline f32 SinF(f32 x) { return (f32)sin(x); }
 inline f32 CosF(f32 x) { return (f32)cos(x); }
+// Four units carried identical copies (namedcam, carmodel, xraysusp, trackmap).
+inline f32 Atan2F(f32 y, f32 x) { return (f32)atan2(y, x); }
 
 inline f32 Length(const Vec& v) { return PSVECMag(&v); }
 inline void SetRotVec(RMat33& m, const Vec& v) {
