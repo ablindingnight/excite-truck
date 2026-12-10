@@ -20,13 +20,7 @@
 #include <revolution/MTX/vec.h>
 #include "game/math_types.h"
 #include "game/ease.h"
-
-template <class T>
-static inline void SetXYZ(T* v, f32 x, f32 y, f32 z) { /* Helper name unproven */
-    v->x = x;
-    v->y = y;
-    v->z = z;
-}
+#include "game/vecmul.h"
 
 void* operator new(size_t size, const char* tag);
 
@@ -433,7 +427,7 @@ static inline void DrawFinalMarker(SFMarker* m, PlainValMatrix* basis, const Vec
     mx = m->pos.x;
     rx = mx - basis->origin.x;
     f32 z = 0.0f;
-    SetXYZ(&rel, rx, ry, z);
+    SetVec(&rel, rx, ry, z);
     rel.z -= basis->origin.z;
     MulVecT(&rel, &rel, basis);
     {
@@ -520,7 +514,7 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
         f32 dx;
         f32 dy = dir.y;
         dx = dir.x;
-        SetXYZ(&basis.basis.y, dx, dy, 0.0f);
+        SetVec(&basis.basis.y, dx, dy, 0.0f);
     }
     PSVECNormalize(&basis.basis.y, &basis.basis.y);
     basis.basis.z.x = 0.0f;
