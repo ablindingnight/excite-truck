@@ -684,10 +684,7 @@ static inline f32 CameraRumble(CamRec* c) {
         bool chase = (m >= 0 && m < 10) || m == 0xE;
         if (chase) {
             r = GetCarRumbleLevel(c->target);
-            f32 k = InvLerp(0.97f, 0.87f, (f32)__fabs(PSVECDotProduct(&c->pose.basis.z, &c->carFrame.basis.z)));
-            k = (1.0f < k) ? 1.0f : k;
-            k = (k > 0.0f) ? k : 0.0f;
-            return r * Lerp(1.0f, 0.5f, k);
+            return r * LerpRange(0.97f, 0.87f, 1.0f, 0.5f, (f32)__fabs(PSVECDotProduct(&c->pose.basis.z, &c->carFrame.basis.z)));
         }
     }
     return 0.0f;
@@ -1332,10 +1329,7 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
         f32 w;
         f32 now = gPhysicsTime;
         f32 scale = 0.0014f * lbl_8055C4B0;
-        f32 k = (c->prev.start - now) / ((now - 0.25f) - now);
-        k = (1.0f < k) ? 1.0f : k;
-        k = (k > 0.0f) ? k : 0.0f;
-        w = Lerp(0.0f, 1.0f, k);
+        w = LerpRange(now, now - 0.25f, 0.0f, 1.0f, c->prev.start);
         f32 s = PSVECMag(&c->car->push);
         s *= scale;
         f32 value = 0.25f;
