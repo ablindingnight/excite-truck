@@ -30,7 +30,7 @@ void UnloadAudioBankQueue(void* p);
 void ReleaseSoundSamples(void);
 void fn_8020CA38(void);
 void LoadTrackMusic(RaceSetup* rs);
-void fn_802103B8(RaceSetup* rs);
+void MarkRaceMusicReady(RaceSetup* rs);
 }
 VehicleInfo* FindVehicleByFlags(u32 flags, int n);
 int IsPlayerDriver(long id, int player);
@@ -227,7 +227,7 @@ void PreloadRace(RaceSetup* rs, DAVMap* map) {
     }
     QueueResourceSet("overlays.res");
     LoadTrackMusic(rs);
-    fn_802103B8(rs);
+    MarkRaceMusicReady(rs);
 }
 
 void UnloadRace(RaceSetup* rs) {

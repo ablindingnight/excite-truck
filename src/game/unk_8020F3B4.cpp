@@ -156,7 +156,7 @@ void fn_8020F6E0(int arg0, int arg1) {
     SetAllTrackMusic(0, arg0);
 }
  
-long fn_8020F6F8(void) {
+long CountMp3Tracks(void) {
     return GetMp3TrackCount();
 }
  
@@ -502,7 +502,7 @@ void InitTrackMusic(void) {
     SelectEventTrackMusic();
 }
  
-void fn_802103B8(void* a0) {
+void MarkRaceMusicReady(void* a0) {
     MarkRaceMusicLoaded();
 }
 
@@ -837,7 +837,7 @@ extern "C" void DrawTrackMusicMenu(void) {
                 DrawTextElemDefault(&box);
             }
         }
-        if (fn_8020F6F8() > 0) {
+        if (CountMp3Tracks() > 0) {
             {
                 TextBox *opt = COURSE_LAYOUT->FindText("random_item");
                 if (opt != 0) {
