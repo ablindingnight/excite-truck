@@ -79,16 +79,10 @@ public:
     virtual void Enter(void);
     virtual void Changed(int item, void* value);
     virtual void Unk24(gxCanvas*);
-    // Restarts the announcer preview at volume v. The menu calls it only when a sample is loaded; right after
-    // construction none is, so MWCC turns the caller's test into a branch over the (kept) body, as in the target.
-    // v by const reference: retail reads the volume global at the SetVolume compare, after SetParam0.
+    // Restarts the announcer preview at the announcer volume. The menu calls it only when a sample is loaded; right
+    // after construction none is, so MWCC turns the caller's test into a branch over the (kept) body, as in the target.
     // param is the menu's music volume; on this (dead) path retail stores the register that holds it.
-    void ResetPreview(const f32& v, f32 param) {
-        if (sound) {
-            sound->SetParam0(param);
-        }
-        sound->SetVolume(v);
-    }
+    void ResetPreview(f32 param);
     void UpdateMixerName(void) {
         s32 i = *mixer;
         if (i >= 0 && i < GetMixerCount()) {
@@ -119,6 +113,14 @@ f32 gOptionsTireVolume;   // tire_volume
 f32 gOptionsVideoVolume;   // video_volume
 s32 gOptionsRaceMusicEnabled;   // race_music_enabled
 s32 gOptionsSoundQuality;   // quality
+
+// It reads the announcer volume here, after SetParam0 (so it is defined below the volume globals).
+inline void SoundOptions::ResetPreview(f32 param) {
+    if (sound) {
+        sound->SetParam0(param);
+    }
+    sound->SetVolume(gOptionsSpotterVolume);
+}
 
 extern "C" {
 
@@ -193,7 +195,7 @@ void ShowSoundMenu(const char* layout) {
         SoundOptions opts(&gOptionsEffectsVolume, &gOptionsMusicVolume, &gOptionsSoundQuality, &mixer, mixerName, &gOptionsSpotterVolume,
                           &gOptionsTireVolume, &gOptionsVideoVolume);
         if (opts.sound) {
-            opts.ResetPreview(gOptionsSpotterVolume, music);
+            opts.ResetPreview(music);
         }
         StringList list(0x11, 0x20);
         for (int i = 0; i < 0x11; i++) {
