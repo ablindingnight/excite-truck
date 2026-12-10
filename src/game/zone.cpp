@@ -9,6 +9,7 @@
 // literals pooled behind them (the original .data layout; see betarace.cpp).
 #include <math.h>
 #include "game/common.h"
+#include "game/locale.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/red.h"
@@ -423,7 +424,6 @@ public:
     u8 b4B;   // offset 0x4B
 };
 
-extern "C" const char* GetLocalizedString(const char* key);
 
 
 static inline void InitText(char* s) {
@@ -1788,7 +1788,6 @@ int BeginStripDraw(int n);
 void AddStripDrawVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int idx);
 void EndStripDraw(void);
 void EndTexturedDraw(void);
-void FormatTime(char* buf, int size, int digits, f32 t);
 void DrawLayoutArtByName(ILayout* l, const char* name, const char* set, int index);
 void InterpolateTextElement(TextElem* out, TextElem* a, TextElem* b, f32 t);
 void PrintTextElem(TextElem* item, const char* fmt, ...);
@@ -2007,7 +2006,6 @@ void ZoneMaster::DrawHits(FixedArray<GateHit, 8>* __restrict hits) {
 
 extern "C" {
 size_t strlen(const char* s);
-char* FormatIntegerBuffer(char* buf, s32 size, s32 value);
 int FindGradeForScore(int score);
 }
 const char* GetGradeDisplayName(int grade);
@@ -2130,7 +2128,6 @@ int IsTutorialTaskActive(void);
 int GetPassingGrade(void);
 int GetGradeScoreThreshold(int x);
 f32 GetTextElemWidth(TextElem* item, const char* text);
-void FormatRaceTime(char* buf, int size, f32 t);
 void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
 extern s32 gPhysicsFrame;
 }

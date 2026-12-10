@@ -5,6 +5,7 @@
 // The state machine is polled by the "memcard" background task.
 // Talks to: mcsys (format), kernel, bg, locale, res.
 #include "game/common.h"
+#include "game/locale.h"
 #include "game/moduletag.h"
 #include <revolution/NAND/NANDCheck.h>
 #include <revolution/NAND/NANDCore.h>
@@ -35,7 +36,6 @@ void GamePanic(const char* fmt, ...);  // fatal
 s32 GetMilliseconds(void);                   // milliseconds
 void ResetSystem(int a);
 void RegisterResetCallback(int (*cb)(int, int), const char* name);
-const char* GetLocalizedString(const char* key);  // localized text
 void KeepSystemAlive(void);
 void RegisterBackgroundTask(void (*cb)(void), const char* name);
 void RemoveBackgroundFunction(void (*cb)(void));

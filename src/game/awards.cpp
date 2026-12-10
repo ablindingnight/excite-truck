@@ -7,6 +7,7 @@
 // Handlers: IntStatHandler / RealStatHandler.
 // Talks to: stats, achieve, betarace, ovlayout and artanim (pop-ups), ident.
 #include "game/common.h"
+#include "game/locale.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/ilayout.h"
@@ -32,9 +33,6 @@ int IsTutorialTaskActive(void);
 void* CreateSound2D(const char* name, int a);
 int GetHumanPlayerCount(void);
 void GamePanic(const char* fmt, ...);  // fatal
-const char* GetLocalizedString(const char* key);  // localize
-void FormatIntegerBuffer(char* buf, s32 size, s32 value);  // format a score
-void FormatRaceTime(char* buf, int size, f32 v);      // format a time
 extern f32 __float_max[];  // FLT_MAX (MSL)
 extern f32 __float_epsilon[];  // FLT_EPSILON
 }

@@ -5,6 +5,7 @@
 // guesses apart from the strings.
 // Talks to: options, opsound, ident, unk_8020F3B4 (track music), eventpath, locale, gtext.
 #include "game/common.h"
+#include "game/locale.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/halfblack.h"
@@ -38,7 +39,6 @@ void UIDisableGroup(int sound);
 void UIEnableGroup(int sound);
 int UIGetMenuIndex(void);
 void UISetMenuIndex(int a);
-const char* GetLocalizedString(const char* key);  // localized string
 int ShowYesNoDialogSimple(const char* head, const char* body, int a);
 void UiAnimeTick(int which, f32* out, f32 t);
 void EditDefaultPlayerName(int slot);

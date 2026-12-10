@@ -5,6 +5,7 @@
 // Talks to: gart, dashhelper, locale, mrender, file; used by betarace, racing, escape, awards and more.
 #include <stdarg.h>
 #include "game/common.h"
+#include "game/locale.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 #include "game/menu.h"
@@ -26,7 +27,6 @@ double atof(const char* s);
 int sscanf(const char* s, const char* fmt, ...);
 void DebugPrint(const char* fmt, ...);  // debug print
 void FilePrintf(void* file, const char* fmt, ...);  // file printf
-const char* LocaleUnXlator(char* buf, const char* s);   // quote for saving
 int IsWidescreen(void);  // widescreen
 int IsLetterbox(void);
 s32 GetViewportHeight(void);  // screen height

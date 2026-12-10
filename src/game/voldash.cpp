@@ -8,6 +8,7 @@
 // Talks to: gameloop, mixer, ovlayout, dashhelper, uidraw, physics.
 
 #include "game/common.h"
+#include "game/locale.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/halfblack.h"
@@ -159,7 +160,6 @@ extern void ResetTransformMatrix(void *);
 extern void SetRenderCamera(void *);
 extern void SetupCameraProjection(float, float, float);
 extern void DrawDashSolidRect(unsigned long, float, float, float, float);
-extern const char *GetLocalizedString(const char *);
 extern void DrawLayoutTextF(int, const char *, const char *, ...);
 extern void SafeSprintf(char *, int, const char *, ...);
 extern void GetUIPulseGlow(unsigned char *, float *, unsigned long *, int);

@@ -4,6 +4,7 @@
 // Talks to: achieve, locale; read by garage, evpath, unlkmenu, popwarn.
 #include <string.h>
 #include "game/common.h"
+#include "game/locale.h"
 #include "game/moduletag.h"
 #include "game/arrayref.h"
 #include "game/gamedb.h"
@@ -13,7 +14,6 @@ int strcasecmp(const char* a, const char* b);
 void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 ValueTable* LoadValueTable(const char* name);
 void FreeValueTable(ValueTable* table);
-const char* GetLocalizedString(const char* event_path);
 void SortArray(void* base, int num, int size, int (*cmp)(const void*, const void*));
 s32 GetCurrentSlotPoints(void);
 int IsCareerDone(int);

@@ -4,6 +4,7 @@
 // Talks to: ovlayout, gradesched, locale, sound, phystask; used by the race modes.
 #include <math.h>
 #include "game/common.h"
+#include "game/locale.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
@@ -23,7 +24,6 @@ void* operator new(size_t size, const char* tag);
 
 extern "C" {
 void DebugPrint(const char* fmt, ...);  // debug print
-const char* GetLocalizedString(const char* key);  // localize
 ILayout* LoadOverlayLayout(const char* name);
 s32 LoadTextureByName(const char* name, int flags);  // load texture
 void gxForgetTexture(s32 tex);
@@ -35,8 +35,6 @@ void DrawArtElem(ArtElem* art, u32 color, s32 tex);
 int FindGradeForScore(int score);
 void DrawTextElemDefault(TextElem* item);
 int GetCurrentGradeThreshold(void);
-void FormatIntegerBuffer(char* buf, int size, int value);
-void FormatOutOfBoundsScore(char* buf, int size, int value);
 void DrawLayoutTextF(ILayout* layout, const char* name, const char* fmt, ...);
 void DrawTextElementf(TextElem* item, const char* fmt, ...);
 RaceCarRec* GetRaceCarRec(int player);

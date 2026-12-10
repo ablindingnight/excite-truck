@@ -6,6 +6,7 @@
 // strings.
 // Talks to: eve, ident, stats, grades, driver; pathcareer adds the concrete classes.
 #include "game/common.h"
+#include "game/locale.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/highscore.h"
@@ -19,7 +20,6 @@ int strcasecmp(const char* a, const char* b);
 ValueTable* LoadValueTable(const char* name);
 ValueTable* TryLoadValueTable(const char* name);
 void FreeValueTable(ValueTable* t);
-const char* GetLocalizedString(const char* key);  // localized text
 int GetDifficultyLevelIndex(const char* difficulty);
 const char* GetDifficultyString(const char* key, int difficulty, int event);
 void DebugPrint(const char* fmt, ...);

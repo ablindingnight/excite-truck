@@ -4,6 +4,7 @@
 // Roll call: MenuDoRollCall, CarPicker, ColorPick.
 // Talks to: carstats, driver, carclass, gart, gtext, interlude.
 #include "game/common.h"
+#include "game/locale.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
@@ -126,7 +127,6 @@ static inline void SetItem(MenuWidgetBase* w, u8 s, u32 v) {  /* Helper name unp
 
 
 extern "C" {
-const char* GetLocalizedString(const char* key);
 VU* FilterAvailableCars(int kind);
 const char* GetControllerSocketName(s32 slot);
 }
@@ -821,7 +821,6 @@ void StatBarRefresh(StatBar* b) {
 extern "C" {
 
 void CalculateScreenPosition(f32* x, f32* y, s32 a, s32 b);
-const char* GetLocalizedString(const char* key);
 void DrawColoredText(const char* text, u8* font, f32 x, f32 y, s32 color, int align, f32 size, f32 a, f32 b);
 
 // Draws the text for one car stat at its level ("UICar:STAT_%i_TEXT_%i").
@@ -962,9 +961,6 @@ void ColorPick::Draw(void) {
 
 void CarSel::Enter(void) { Refresh(); }
 
-extern "C" {
-
-}  // extern "C"
 
 int CarSel::Key(int key) {
     if (*this->slot != (s32)GetLastKeyChannel() || !this->active) {
@@ -974,15 +970,9 @@ int CarSel::Key(int key) {
     return 1;
 }
 
-extern "C" {
-
-}  // extern "C"
 
 const char* CarPicker::Current(void) { return name; }
 
-extern "C" {
-
-}  // extern "C"
 
 void CarPicker::Next(void) {
     this->index++;
@@ -992,9 +982,6 @@ void CarPicker::Next(void) {
     this->Select();
 }
 
-extern "C" {
-
-}  // extern "C"
 
 void CarPicker::Prev(void) {
     if (--this->index < 0) {
@@ -1003,9 +990,6 @@ void CarPicker::Prev(void) {
     this->Select();
 }
 
-extern "C" {
-
-}  // extern "C"
 
 u8* CarPicker::Item(void) {
     s32 i = index;
@@ -1015,13 +999,7 @@ u8* CarPicker::Item(void) {
     return 0;
 }
 
-extern "C" {
 
-}  // extern "C"
-
-extern "C" {
-
-}  // extern "C"
 
 void JoinLeaveWidget::Enter(void) {
     gRollCallDone = 0;

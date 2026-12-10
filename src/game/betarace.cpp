@@ -18,6 +18,7 @@
 #include <math.h>
 #include <stdarg.h>
 #include "game/common.h"
+#include "game/locale.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/red.h"
@@ -52,11 +53,6 @@ void* memset(void* d, int c, size_t n);
 int vsprintf(char* buf, const char* fmt, va_list args);
 void DebugPrint(const char* fmt, ...);                      // debug print
 void GamePanic(const char* fmt, ...);                      // fatal: print, then exit() -> PPCHalt (never returns)
-const char* GetLocalizedString(const char* key);                    // localize
-const char* GetOrdinalSuffix(s32 value);                          // ordinal suffix
-void FormatTime(char* buf, s32 size, int fields, f32 secs);  // format a time
-void FormatIntegerBuffer(char* buf, s32 size, s32 value);             // format a score
-void FormatOutOfBoundsScore(char* buf, s32 size, s32 value);
 int GetPhysPlayerCount(void);
 int FindGradeForScore(s32 score);  // grade for a score
 }
@@ -3731,7 +3727,6 @@ TextElem* GetLapBody(int);
 TextElem* GetLapBody1(int);
 void DrawPlayerLapCounter(int, int, int);
 extern "C" {
-void FormatIntWithPrefix(char* buf, s32 size, s32 value);
 f32 GetTextElemWidth(TextElem* e, const char* text);  // text width
 }
 

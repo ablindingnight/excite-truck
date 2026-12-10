@@ -4,6 +4,7 @@
 // apart from the strings.
 // Talks to: amaster and betarace (scoring), awards, tutorial, sound, locale.
 #include "game/common.h"
+#include "game/locale.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/halfblack.h"
@@ -41,7 +42,6 @@ void DebugPrint(const char* fmt, ...);                      // debug print
 ValueTable* TryLoadValueTable(const char* name);
 ValueTable* LoadValueTable(const char* name);
 void FreeValueTable(ValueTable* t);
-const char* GetLocalizedString(const char* key);  // localize
 GameSound* CreateSoundDash(const char* name, int flags, int car, int pan);
 f32 GetDifficultyFloat(const char* name);  // tuning value
 char* FormatNumberWithCommas(char* buf, int size, u32 value);  // format a score

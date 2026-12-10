@@ -5,6 +5,7 @@
 #include <stdarg.h>
 #include <math.h>
 #include "game/common.h"
+#include "game/locale.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/halfblack.h"
@@ -103,7 +104,6 @@ int mrModelLoad(const char* name, int a, int b);
 void mrModelUnload(int model);
 GameSound* CreateSound2D(const char* name, int flags);
 ILayout* LoadOverlayLayout(const char* name);
-const char* LocaleGetString(const char* key);
 void SetOutlineColor(u32 color);
 void SetDefaultOutlineColor(void);
 void DrawBlendedColoredTextElement(TextElem* a, TextElem* b, const char* fmt, f32 t, ...);
@@ -121,8 +121,6 @@ void RenderTextWithOutline(void);
 void ClearIngameText(void);
 void CalculateScreenMargins(int* top, int* bottom, int* left, int* right);
 void GetOrSetOptionFloat(int type, const char* name, f32* out);
-void FormatOrdinal(char* buf, int size, s32 value);
-const char* GetOrdinalSuffix(s32 value);
 
 f32 GetDashScreenTop(void);
 f32 GetPlayerViewTop(int player);

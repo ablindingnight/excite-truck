@@ -9,6 +9,7 @@
 #include <string.h>
 #include <stdio.h>
 #include "game/common.h"
+#include "game/locale.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 #include "game/menu.h"
@@ -54,7 +55,6 @@ void SeedRandomGenerator(int id, u32 seed_hi, u32 seed_lo);
 int RandomInt(int id, int range);
 int PlayMovieFile(const char* movie);
 
-const char* GetLanguageResName(void);
 void QueueResourceSet(const char* res);
 void ReleaseResourceSet(const char* res);
 void WaitForResourceSet(const char* res);
@@ -65,7 +65,6 @@ void InitVideo(int);
 void KeepSystemAlive(void);
 void InitializeSoundManager(void);
 void InitializeUIDrawingContext(void);
-void InitializeLanguageSettings(void);
 void InstallMemCardDialogs(void);
 void fn_802E712C(void);
 void LoadEscapeSequenceData(void);
@@ -107,7 +106,6 @@ void ZoneShutdown(void);
 void FreeDebugGeometry(void);
 void FreeLeagues(void);
 void FreeEscSequences(void);
-void ResetLanguageData(void);
 void RemoveMemCardDialogs(void);
 void CleanupUIResources(void);
 void ShutdownSound(void);

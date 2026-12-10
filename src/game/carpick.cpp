@@ -1,6 +1,7 @@
 // Car pick screen (0x8025E034-0x8025FE8C): the car icon grid ("caricona.art", "caricons0.tex", ...)
 // with the chassis/uv fields. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/locale.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/halfblack.h"
@@ -140,7 +141,6 @@ static inline int AnyUnlocked(int i) {
 extern "C" {
 int strcasecmp(const char* a, const char* b);
 void* memset(void* d, int c, unsigned long n);
-void FormatRaceTime(char* buf, int n, f32 t);
 void UIShowGroup(s32 s);
 }
 extern f32 __float_max[];  // FLT_MAX (MSL)
@@ -436,9 +436,6 @@ CarIconWidget::CarIconWidget(void) {
     art = gArtGet("caricona.art");
 }
 
-extern "C" {
-
-}  // extern "C"
 
 
 extern "C" {

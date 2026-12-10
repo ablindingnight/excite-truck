@@ -5,6 +5,7 @@
 // Talks to: overlay, ovlayout, dashhelper, gart, trackmap, world.
 #include <math.h>
 #include "game/common.h"
+#include "game/locale.h"
 #include "game/strfunc.h"
 #include "game/vecmul.h"
 #include "game/moduletag.h"
@@ -35,9 +36,6 @@ void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (
 void DrawTextElemDefault(TextElem* item);
 void DrawLayoutTextF(ILayout* layout, const char* name, const char* fmt, ...);
 void DrawTextElementf(TextElem* item, const char* fmt, ...);
-void FormatIntWithPrefix(char* buf, int size, s32 value);
-void FormatRaceTime(char* buf, int size, f32 value);
-const char* GetOrdinalSuffix(s32 place);
 f32 GetWorldFrameTime(void);
 int IsWidescreen(void);
 f32 GetPlayerViewBoxRight(int player);

@@ -5,6 +5,7 @@
 // Main function: MenuDoChallengeMode (map, unlock messages, vehicle choice, launching the event).
 // Talks to: eve, driver, ident, recscreen, gtext, gart, uidraw.
 #include "game/common.h"
+#include "game/locale.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
@@ -360,7 +361,6 @@ public:
 };
 
 extern "C" int ResetPathFlags(int*);
-extern "C" const char* GetLocalizedString(const char* key);
 ChalPath* gChallengePath;  // the challenge path
 u8 gChallengeUnlockPending;
 bool gChallengeScreenShown;
@@ -827,7 +827,6 @@ extern "C" {
 void CalculateScreenPosition(f32* x, f32* y, s32 lx, s32 ly);
 void GetUIPulseGlow(u8* alpha, f32* grow, u32* color, int a);
 void DrawColoredText(const char* text, u8* font, f32 x, f32 y, u32 color, int align, f32 scale, f32 z, f32 xs);
-void FormatIntegerBuffer(char* buf, s32 size, s32 value);
 
 #define EV ((ChalEvent*)ev)
 
@@ -885,9 +884,6 @@ void EventNode::Draw(void) {
     DrawColoredText(line, font, 350.0f + x, y + sTextY, color, 0x12, 0.65f, 0.0f, 1.0f);
 }
 
-extern "C" {
-
-}  // extern "C"
 
 void LevelNode::Enter(void) {}
 

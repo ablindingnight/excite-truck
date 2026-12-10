@@ -5,6 +5,7 @@
 // Talks to: ident, mcsys, driver, locale; read by the records screens, awards and loading.
 #include <string.h>
 #include "game/common.h"
+#include "game/locale.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/gamedb.h"
@@ -19,10 +20,7 @@ void DebugPrint(const char* fmt, ...);  // debug print
 void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 ValueTable* LoadValueTable(const char* name);
 void FreeValueTable(ValueTable* table);
-const char* GetLocalizedString(const char* key);  // localize
 void AddMemCardChunk(u32 code, int unk, void* buf, u32 size, void (*cb)(int));
-void FormatRaceTime(char* buf, int size, f32 value);
-void FormatDistanceValue(char* buf, int size, int unk, f32 value);
 void FormatIntegerWithSuffix(s32 value, char* buf);
 }
 

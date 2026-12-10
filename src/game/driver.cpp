@@ -5,6 +5,7 @@
 #include <string.h>
 #include <ctype.h>
 #include "game/common.h"
+#include "game/locale.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/mathutil.h"
@@ -17,7 +18,6 @@ char* strrchr(const char* s, int c);
 void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 ValueTable* LoadValueTable(const char* name);
 void FreeValueTable(ValueTable* table);
-const char* GetLocalizedString(const char* key);  // localize
 void LoadCarClassFile(void);
 void FreeCarClassFile(void);
 s32 FindCarClassByChassis(const char* chassis);

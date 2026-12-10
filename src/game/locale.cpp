@@ -3,6 +3,7 @@
 // keyed by a global version), and number/time/ordinal formatting. Names are guesses.
 // Talks to: res; used by every menu and HUD screen.
 #include "game/common.h"
+#include "game/locale.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
@@ -85,11 +86,6 @@ struct DigitGlyph {
     const char* esc;
 };
 
-extern "C" {
-const char* LookupLocalizedString(const char* key);
-const char* GetLocalizedString(const char* key);
-void LoadLanguageFile(int lang);
-}
 
 u32 gLocaleVersion;  // localization version
 u8 gLocaleInitialized;    // initialised
@@ -347,7 +343,6 @@ void FormatOutOfBoundsScore(char* buf, s32 size, s32 value) {
     }
 }
 
-void FormatTime(char* buf, s32 size, int fields, f32 secs);
 
 void FormatRaceTime(char* buf, s32 size, f32 secs) { FormatTime(buf, size, 3, secs); }
 
@@ -451,7 +446,6 @@ const char* GetOrdinalSuffix(int n) {
 
 void FormatOrdinal(char* buf, s32 size, int n) { SafeSprintf(buf, size, "%d%s", n, GetOrdinalSuffix(n) + 1); }
 
-void BumpLocaleVersion(void);
 
 void LoadLanguageFile(int lang) {
     if (lang >= 0 && lang < sizeof(gLanguages) / sizeof(gLanguages[0])) {

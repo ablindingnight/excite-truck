@@ -6,6 +6,7 @@
 // scores rings by size and difficulty. Names are guesses apart from the strings.
 // The Freestyle GameMode. Talks to: amaster, ring, gradesched, ovlayout, artanim, locale, model.
 #include "game/common.h"
+#include "game/locale.h"
 #include "game/strfunc.h"
 #include "game/lerpv2.h"
 #include "game/moduletag.h"
@@ -50,8 +51,6 @@ char* strstr(const char* s, const char* t);
 u32 strlen(const char* s);
 void DebugPrint(const char* fmt, ...);  // debug print
 void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
-void FormatIntegerBuffer(char* buf, int size, int value);         // number with separators
-void FormatTime(char* buf, int size, int digits, f32 v);  // fixed-point number
 int FindGradeForScore(int score);                                // grade for a score
 ValueTable* LoadValueTable(const char* name);  // open .val table
 ValueTable* TryLoadValueTable(const char* name);
@@ -91,13 +90,11 @@ int IsTutorialTaskActive(void);
 void DrawScoreOverlays(int, int);
 extern "C" {
 int GetViewCar(int view);
-const char* GetLocalizedString(const char* key);
 void DrawBlendedTextElement(const TextElem* a, const TextElem* b, const char* fmt, f32 t, ...);
 f32 GetTextElemWidth(TextElem* e, const char* text);
 s32 GetGradeScoreThreshold(s32 a);
 s32 GetPassingGrade(void);
 void DrawLayoutArtByName(ILayout* l, const char* box, const char* set, int part);
-void FormatRaceTime(char* buf, int size, f32 v);
 }  // extern "C"
 f32 Remap(float, float, float, float, float);
 extern "C" {

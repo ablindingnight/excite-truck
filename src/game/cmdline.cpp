@@ -5,6 +5,7 @@
 #include <string.h>
 #include <ctype.h>
 #include "game/common.h"
+#include "game/locale.h"
 #include "game/moduletag.h"
 
 typedef void (*OptionHandler)(const char* arg);
@@ -24,7 +25,6 @@ extern "C" {
 void SetAutogenEnvMap(const char* arg);
 void ValidatePlayerCount(const char* arg);
 void SetWMapGen(const char* arg);
-void SetLanguageFromString(const char* arg);
 }
 
 u32 gCommandLineFlags;

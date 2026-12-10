@@ -5,6 +5,7 @@
 // Talks to: gtext, gart, uidraw, stats, grades, gameloop, locale.
 #include <string.h>
 #include "game/common.h"
+#include "game/locale.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/halfblack.h"
@@ -72,8 +73,6 @@ void DebugPrint(const char* fmt, ...);  // debug print
 void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 ValueTable* TryLoadValueTable(const char* name);
 void FreeValueTable(ValueTable* table);
-const char* GetLocalizedString(const char* key);  // localize
-int LocaleLookupString(const char* key);          // localized key exists
 void WaitForResourceSet(const char* name);
 void* gTextGetFont(const char* name);  // load font
 void ReleaseGTextFont(void* font);
@@ -106,8 +105,6 @@ char IsVolumeDashOpen(void);  /* PORT: the definition's width (x86 leaves the up
 void ResetTransformMatrix(DrawContext* ctx);
 void DrawLoadingScreenElements(DrawContext* ctx);
 void FinishUIFrame(void);
-void FormatIntWithPrefix(char* buf, int size, s32 value);
-void FormatTime(char* buf, int size, int digits, f32 time);
 const char* GetDifficultyString(const char* fmt, s32 difficulty, s32 event);
 int GetCareerPassingGrade(void);
 f32 CalculateTimeLimit(s32 event, s32 difficulty);

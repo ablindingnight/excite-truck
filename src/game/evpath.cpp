@@ -4,6 +4,7 @@
 // guesses apart from the strings.
 // Talks to: eventpath, unlocks, recscreen, uiobjs, locale, difficulty.
 #include "game/common.h"
+#include "game/locale.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
@@ -333,7 +334,6 @@ int CheckCareerUnlockSound(void) {
 
 }  // extern "C"
 
-extern "C" const char* GetLocalizedString(const char* key);
 
 extern "C" {
 
@@ -766,7 +766,6 @@ struct EvResult {
 
 int IdentGetCurrentSlot(void);
 
-extern "C" void FormatTime(char* buf, s32 size, int fields, f32 secs);  // format a time
 
 // Shows the details of event bar i. When select is true, it also makes that bar current.
 // description and best time.
@@ -841,7 +840,6 @@ static inline void ReselectBar(int i) {
     }
 }
 
-extern "C" void FormatIntegerBuffer(char* buf, int n, int value);  // format a score
 const char* GetGradeDisplayName(int grade);
 
 
@@ -1866,7 +1864,3 @@ inline void EventUnlockFx::Update(void) {
 
 inline int EventUnlockFx::Key(int key) { return done == 0; }
 
-extern "C" {
-
-
-}  // extern "C"

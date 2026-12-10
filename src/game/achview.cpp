@@ -2,6 +2,7 @@
 // "MenuDoAchievementsViewer: bad return value %d ...") with its camera orbit and trophy spin
 // helpers. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/locale.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
@@ -148,7 +149,6 @@ struct AchQuery {
 void AchievementsQuery(AchQuery* q);
 int AchievementsGetLevel(int category, s32 value);
 int AchievementsGetLevelCount(int category);
-extern "C" void FormatIntWithPrefix(char* buf, s32 size, s32 value);
 extern f32 __float_epsilon[];  // FLT_EPSILON
 extern "C" int strcasecmp(const char* a, const char* b);
 extern "C" void StartSpecialUiAnime(const char* name);
@@ -473,7 +473,6 @@ int AchievementsGetLevel(int category, s32 value);
 
 extern "C" {
 void SetUiAnimFile(const char* name);
-const char* GetLocalizedString(const char* key);
 
 // The achievement viewer for one row (with the level-up "new" effect while tallying): the trophy front and
 // back, the progress towards the next level and every category's level bar.

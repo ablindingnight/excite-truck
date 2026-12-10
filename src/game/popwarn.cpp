@@ -5,6 +5,7 @@
 // (HandleKioskAttractLoop).
 // Talks to: mmain (caller), eve, unlocks, ident, profile, tutorial, gart, gtext.
 #include "game/common.h"
+#include "game/locale.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/halfblack.h"
@@ -123,7 +124,6 @@ public:
 
 extern "C" {
 int GetLastKeyChannel(void);
-const char* GetLocalizedString(const char* key);
 
 // "Wrong controller type" warning, repeated while the bad controller stays connected.
 int DisplayControllerTypeWarning(int) {
@@ -517,8 +517,6 @@ u32 fn_8024739C(u8* p) { return 0; }
 }  // extern "C"
 
 class LocString;
-extern "C" {
-}
 
 extern u32 gGameFlags;
 
@@ -1131,10 +1129,6 @@ void MenuArt::Draw(void) {
     int wide = scroll > 370.0f;
     DrawArtPictureAtPosition(image, wide, sx + scroll, (sy - fh) + GetArtHeight(image, wide, scroll), 0.0f);
 }
-extern "C" {
-
-
-}  // extern "C"
 
 void PadWait::Enter(void) {
     timer = 2.0f;

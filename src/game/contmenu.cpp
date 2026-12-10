@@ -4,6 +4,7 @@
 // Main function: MenuDoControlUnified.
 // Talks to: options, locale, gtext, uidraw, sound, rjoy.
 #include "game/common.h"
+#include "game/locale.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/halfblack.h"
@@ -11,7 +12,6 @@
 #include "game/keycode.h"
 
 extern "C" {
-const char* GetLocalizedString(const char* key);  // localize
 void DrawStyledText(int style, int x, int y, int z, int w, int h, const char* text, int color, int a, f32 scale);
 }
 

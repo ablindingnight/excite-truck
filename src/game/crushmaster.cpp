@@ -10,6 +10,7 @@
 // their literals pooled behind them (the original .data layout; see betarace.cpp). LoadOverlays calls Reset/Load
 // instead of inlining them, so it is compiled without inlining.
 #include "game/common.h"
+#include "game/locale.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/red.h"
@@ -49,8 +50,6 @@ void* memset(void* dst, int c, u32 n);
 u32 strlen(const char* s);
 void DebugPrint(const char* fmt, ...);  // debug print
 void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
-void FormatIntegerBuffer(char* buf, int size, int value);         // number with separators
-void FormatTime(char* buf, int size, int digits, f32 v);  // fixed-point number
 int FindGradeForScore(int score);                                // grade for a score
 s32 LoadOverlayLayout(const char* name);
 s32 GetDifficultyLevel(void);
@@ -900,7 +899,6 @@ void DrawTextElemDefault(TextElem* e);
 void InterpolateTextElement(TextElem* out, const TextElem* a, const TextElem* b, f32 t);
 void PrintLayoutText(ILayout* l, const char* name, const char* fmt, ...);
 void DrawLayoutArtByName(ILayout* l, const char* box, const char* set, int part);
-void FormatRaceTime(char* buf, int size, f32 v);
 f32 GetWorldTime(void);
 }  // extern "C"
 void DrawScoreOverlays(int id, int score);
@@ -923,7 +921,6 @@ extern "C" {
 void PushRaceScoreAndGrade(int id, s32 total, s32 grade);
 void RecordAwardRaceTime(int id, int done, f32 t);
 int GetPlayerCarIndex(int view);
-const char* GetLocalizedString(const char* key);  // localize
 }
 
 inline s32 CrushCar::Score(void) { return bonus + gCrushTuningValues.pointsPerKill * (fC + f8); }

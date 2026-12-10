@@ -7,6 +7,7 @@
 #include "game/lerpv2.h"
 #include "game/units.h"
 #include "game/common.h"
+#include "game/locale.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/halfblack.h"
@@ -206,9 +207,7 @@ void SnapToGround(void* p);
 void fn_802A95A8(const void* a, const void* b);
 void SetZoneLiteFreeLaps(int a);
 void DrawArtElem(void* art, s32 color, s32 tex);
-void FormatTime(char* buf, s32 size, int fields, f32 secs);  // format a time
 void PrintLayoutText(ILayout* l, const char* elem, const char* fmt, ...);
-const char* GetLocalizedString(const char* key);  // localize
 s32 mrModelLoad(const char* name, int a, int b);
 void GetModelBox(s32 model, f32* box);
 GameSound* CreateSound2D(const char* name, int flags);

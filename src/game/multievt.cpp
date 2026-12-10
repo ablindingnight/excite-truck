@@ -5,6 +5,7 @@
 // ChooseMultiplayerEvent and at the end of the unit, and the two this-adjust thunk pairs (0x8024BDDC..) are the compiler's.
 // Talks to: eve, race, options, eventpath, mroll, gart.
 #include "game/common.h"
+#include "game/locale.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
@@ -905,7 +906,6 @@ int CompareGroupEntries(const GroupEntry* a, const GroupEntry* b) {
     return strcasecmp(a->name, b->name);
 }
 
-const char* GetLocalizedString(const char* key);
 
 }  // extern "C"
 
