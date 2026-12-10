@@ -4,7 +4,7 @@
 // the messages.
 #include "game/common.h"
 #include "game/moduletag.h"
-#include "game/rvec.h"
+#include "game/rmtx.h"
 #include "game/recpath.h"
 #include "game/plainvec.h"
 #include "game/byteswap.h"
@@ -92,7 +92,7 @@ PathFollower::~PathFollower(void) {}
 
 static inline PathKey* Last(RecPath* p) { return &p->keys[p->count - 1]; }
 // Quaternion-to-matrix conversion; helper name/API unproven.
-static inline void ToMatrix(PlainValMatrix* m, const Quat& q) {
+static inline void ToMatrix(RMtx* m, const Quat& q) {
     f32 x2 = q.x + q.x;
     f32 y2 = q.y + q.y;
     f32 z2 = q.z + q.z;
@@ -105,15 +105,15 @@ static inline void ToMatrix(PlainValMatrix* m, const Quat& q) {
     f32 wz = q.w * z2;
     f32 xy = q.x * y2;
     f32 xz = q.x * z2;
-    m->basis.x.x = 1.0f - (yy + zz);
-    m->basis.y.y = 1.0f - (xx + zz);
-    m->basis.y.x = xy - wz;
-    m->basis.z.x = xz + wy;
-    m->basis.x.y = xy + wz;
-    m->basis.z.y = yz - wx;
-    m->basis.x.z = xz - wy;
-    m->basis.y.z = yz + wx;
-    m->basis.z.z = 1.0f - (xx + yy);
+    m->rot.x.x = 1.0f - (yy + zz);
+    m->rot.y.y = 1.0f - (xx + zz);
+    m->rot.y.x = xy - wz;
+    m->rot.z.x = xz + wy;
+    m->rot.x.y = xy + wz;
+    m->rot.z.y = yz - wx;
+    m->rot.x.z = xz - wy;
+    m->rot.y.z = yz + wx;
+    m->rot.z.z = 1.0f - (xx + yy);
 }
 
 extern "C" {
@@ -223,8 +223,8 @@ static inline void SubV3(void* o_, const void* a_, const void* b_) {
     o[1] = a[1] - b[1];
     o[2] = a[2] - b[2];
 }
-static inline void LerpPos(PlainValMatrix* m, const PathKey* a, const PathKey* b, f32 f) {
-    m->origin = RVec3(Lerp(a->pos.x, b->pos.x, f), Lerp(a->pos.y, b->pos.y, f), Lerp(a->pos.z, b->pos.z, f));
+static inline void LerpPos(RMtx* m, const PathKey* a, const PathKey* b, f32 f) {
+    m->pos = RVec3(Lerp(a->pos.x, b->pos.x, f), Lerp(a->pos.y, b->pos.y, f), Lerp(a->pos.z, b->pos.z, f));
 }
 static inline void ScaleQ(Quat* o, const Quat* a, f32 k) {
     o->x = a->x * k;
@@ -242,7 +242,7 @@ static inline void LerpQ(Quat* q, const Quat* a, const Quat* b, f32 f) {
     q->w=a->w*g+b->w*f;
 }
 
-int EvalPathFollower(PathFollower* p, PlainValMatrix* m, V3* vel, V3* angvel) {
+int EvalPathFollower(PathFollower* p, RMtx* m, V3* vel, V3* angvel) {
     PathKey* a = 0;
     PathKey* b = 0;
     f32 f = 0.0f;

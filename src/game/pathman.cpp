@@ -30,7 +30,7 @@ RecPath* GetFollowerPath(PathFollower* p, int i);
 int SelectPathByName(PathFollower* p, const char* name);
 void StepPathFollower(PathFollower* p, f32 dt);
 void SetPathFollowerTime(PathFollower* p, f32 t);
-int EvalPathFollower(PathFollower* p, PlainValMatrix* m, V3* vel, V3* angvel);
+int EvalPathFollower(PathFollower* p, RMtx* m, V3* vel, V3* angvel);
 int IsPathFollowerAtEnd(PathFollower* p);
 int IsPathFollowerAtStart(PathFollower* p);
 f32 GetPathFollowerLength(PathFollower* p);
@@ -283,7 +283,7 @@ inline void PathMan::Update(void) {
             if (c->active) {
                 StepPathFollower(c->follower, 0.016683352f * c->speed);
             }
-            PlainValMatrix mtx;
+            RMtx mtx;
             RVec3 vel;
             RVec3 spin;
             if (EvalPathFollower(c->follower, &mtx, &vel, &spin)) {
@@ -294,9 +294,9 @@ inline void PathMan::Update(void) {
                 spin.y *= 59.94f;
                 spin.z *= 59.94f;
                 if (c->grounded) {
-                    mtx.origin.y = GetGroundHeightNoHint(mtx.origin.x, mtx.origin.z) + c->groundOffset;
+                    mtx.pos.y = GetGroundHeightNoHint(mtx.pos.x, mtx.pos.z) + c->groundOffset;
                 }
-                ((RigidBody*)c->obj)->SetState((const RMtx*)&mtx, vel, spin);
+                ((RigidBody*)c->obj)->SetState(&mtx, vel, spin);
             } else if (!gPathMemoryWarned) {
                 gPathMemoryWarned = 1;
                 DebugPrint("%s", "pathman: would have used uninitialized memory before");
