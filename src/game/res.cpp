@@ -143,7 +143,6 @@ static inline void FourCC(char* s, u32 v) {
 }
 
 
-
 inline ResToc* GetToc(const char* name);
 
 extern "C" {
@@ -1338,26 +1337,6 @@ struct TocSizer {
     s32 LoadSize(const char* name);
 };
 
-/* Helper name unproven: the first pending set whose table of contents lists the file */
-static inline QueueNode* FindPendingWith(QueueNode* n, const char* name) {
-    QueueNode* found = 0;
-    while (n && !found) {
-        ResToc* toc = GetToc(n->name);
-        bool present = false;
-        for (u32 i = 0; i < toc->count; i++) {
-            if (!strcasecmp(toc->entries[i].name, name)) {
-                present = true;
-                break;
-            }
-        }
-        if (present) {
-            found = n;
-        }
-        ReleaseResource(toc);
-        n = n->next;
-    }
-    return found;
-}
 
 class AsyncSetQueue : public BgObject {
 public:
@@ -1483,7 +1462,23 @@ public:
         DebugPrint("res: waiting for %s...", n->name);
     }
     void CheckGet(const char* name) {
-        QueueNode* found = FindPendingWith(pending.head, name);
+        QueueNode* found = 0;
+        QueueNode* n = pending.head;
+        while (n && !found) {
+            ResToc* toc = GetToc(n->name);
+            bool present = false;
+            for (u32 i = 0; i < toc->count; i++) {
+                if (!strcasecmp(toc->entries[i].name, name)) {
+                    present = true;
+                    break;
+                }
+            }
+            if (present) {
+                found = n;
+            }
+            ReleaseResource(toc);
+            n = n->next;
+        }
         if (found) {
             GamePanic("res-CRIP(%s/%s): Get-Before-Wait error! Must wait for set.", found->name, name);
         }
