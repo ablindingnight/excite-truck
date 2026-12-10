@@ -633,10 +633,7 @@ void DrawArtAnim(const ArtAnim* a, f32 t, ArtXform* parent) {
             ArtKey* k0 = &p->keys[k];
             ArtKey* k1 = &p->keys[k + 1];
             if (t >= k0->t && t <= 0.001f + k1->t) {
-                f32 u = (t - k0->t) / (k1->t - k0->t);
-                u = 1.0f < u ? 1.0f : u;
-                u = u > 0.0f ? u : 0.0f;
-                u = Lerp(0.0f, 1.0f, u);
+                f32 u = LerpRange(k0->t, k1->t, 0.0f, 1.0f, t);
                 if (k0->curve == 1) {
                     u = Ease(u);
                 } else if (k0->curve == 2) {
