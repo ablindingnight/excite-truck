@@ -85,10 +85,10 @@ int ProcessMultiplayerEventChoice(int* track, int* eve, int* difficulty);
 int fn_8024A4C4(int* track, int* eve, int* difficulty);
 SessionScreen* FilterAvailableCars(int a);
 int SelectVehicleAndColor(s32* vehicle, u32* color, int a, SessionScreen* screen, int b);
-void fn_80137C78(int n);
+void LeagueSetPlayerCount(int n);
 int GetLastKeyChannel(void);
-void fn_80137C80(int slot);
-int fn_80137C74(void);
+void LeagueClearPlayer(int slot);
+int LeagueGetPlayerCount(void);
 void AssignPlayerDriver(s32 id, int slot);
 void fn_8023B5E0(void);
 void SetEventRefFromId(s32* event, s32 index);
@@ -226,7 +226,7 @@ int ChooseRaceVehicle(s32* id, s32* vehicle, u32* color, int unused) {
 }
 
 void RunPlayerRace(void) {
-    fn_80137C78(1);
+    LeagueSetPlayerCount(1);
     SetPlayerController(GetLastKeyChannel(), 0);
     s32 id = GetDriver(0)->id;
     s32 vehicle = GetVehicle(GetDriver(0)->vehicle)->id;
@@ -241,16 +241,16 @@ void RunPlayerRace(void) {
             SetPlayer(0, id, vehicle, color);
             RaceStandings result;
             RunSinglePlayerEvent(track, eve, &result, difficulty, skip);
-            fn_80137C80(0);
+            LeagueClearPlayer(0);
         }
     }
 }
 
 void ResetLeaguePlayers(void) {
-    for (int i = 0; i < fn_80137C74(); i++) {
-        fn_80137C80(i);
+    for (int i = 0; i < LeagueGetPlayerCount(); i++) {
+        LeagueClearPlayer(i);
     }
-    fn_80137C78(1);
+    LeagueSetPlayerCount(1);
 }
 
 void LoadRaceModeEves(const char* name, int headToHead) {
@@ -309,7 +309,7 @@ void GameDoEve(int track, int eve) {
     DebugPrint("GameDoEve: eve [%s] contest [%s] at %s", t->title,
                 e->node->GetString("name", GetEventTypeDisplayName(e->type)), t->name);
     int n = Abs(gDirectToTrackPlayers);
-    fn_80137C78(n);
+    LeagueSetPlayerCount(n);
     for (int i = 0; i < n; i++) {
         if (gDirectToTrackPlayers >= 0) {
             SetPlayerController(GetLastKeyChannel(), i);
@@ -320,7 +320,7 @@ void GameDoEve(int track, int eve) {
     }
     fn_8023BEB8(track, eve, NULL);
     for (int i = 0; i < n; i++) {
-        fn_80137C80(i);
+        LeagueClearPlayer(i);
     }
 }
 

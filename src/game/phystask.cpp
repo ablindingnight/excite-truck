@@ -98,7 +98,7 @@ void InitUpdatables(void);
 void fn_80127464(void);
 void InitReplayFlags(void);
 void SeedRandomGenerator(int a, s32 b, s32 c);
-int fn_80137C74(void);
+int LeagueGetPlayerCount(void);
 void ResetPhysReplay(void);
 void InitPhobList(void);
 void InitializeCollisionSoundManager(void);
@@ -941,7 +941,7 @@ void InitializeRacePhysics(s32 stream) {
         gPlayerCarIndices[i] = -1;
         memset(&gPlayerButtonEvents[i], 0, sizeof(ViewMsg));
     }
-    gPhysPlayerCount = fn_80137C74();
+    gPhysPlayerCount = LeagueGetPlayerCount();
     gNextPhob = 0;
     fn_80127464();
     ResetPhysReplay();

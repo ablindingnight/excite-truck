@@ -103,8 +103,8 @@ void GetBindingText(char*, int, const ControlInputFields*);
 extern ControlsTable* gControlsTable;
 extern const char* gControllerConfigNames[];
 
-int fn_80137C74(void);
-void fn_80137C78(int);
+int LeagueGetPlayerCount(void);
+void LeagueSetPlayerCount(int);
 int GetPlayerController(int);
 void SetPlayerController(int, int);
 void SetOptionBooleanValue(ControlValueTableHandle, const char*, int);
@@ -272,7 +272,7 @@ int gSavedControllerCount = -1;
 extern "C" void ShowControlsMenu(int controller) {
     gControlsController = controller;
     SaveControllerAssignments();
-    fn_80137C78(1);
+    LeagueSetPlayerCount(1);
     SetPlayerController(controller, 0);
     ResetPhysicsFlagsAndState();
     gControlsDriver = GetOrCreatePhysDriver(FindDriverIndex(controller));
@@ -397,13 +397,13 @@ info=all_controls;
 }
 
 extern "C" void SaveControllerAssignments(void) {
-    gSavedControllerCount = fn_80137C74();
+    gSavedControllerCount = LeagueGetPlayerCount();
     int* out = gSavedPlayerControllers;
     for (int i = 0; i < gSavedControllerCount; out++, i++) *out = GetPlayerController(i);
 }
 
 extern "C" void RestoreControllerAssignments(void) {
-    fn_80137C78(gSavedControllerCount);
+    LeagueSetPlayerCount(gSavedControllerCount);
     int* in = gSavedPlayerControllers;
     for (int i = 0; i < gSavedControllerCount; in++, i++) SetPlayerController(*in, i);
     gSavedControllerCount = -1;

@@ -14,7 +14,7 @@
 extern "C" {
 int strcasecmp(const char* a, const char* b);
 int SafeSprintf(char* buf, u32 size, const char* fmt, ...);
-int fn_80137C74(void);
+int LeagueGetPlayerCount(void);
 ValueTable* TryLoadValueTable(const char* name);
 void FreeValueTable(ValueTable* table);
 void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
@@ -61,7 +61,7 @@ void FillCarDefs(RaceSetup* rs) {
         s->unk64.v = 0.0f;
         SafeStrCopy(s->vehicleName, v->chassis, sizeof(s->vehicleName));
         s->type = 'Q';
-        for (int p = 0; p < fn_80137C74(); p++) {
+        for (int p = 0; p < LeagueGetPlayerCount(); p++) {
             if (IsPlayerDriver(s->driver, p)) {
                 s->type = 'P';
                 s->flags = (s->flags & ~3) | (p & 3);

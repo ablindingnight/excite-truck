@@ -542,7 +542,7 @@ void StartHeadToHeadMode(void);
 void ShowOkDialog(const char* title, const char* text);
 void ShowOptionsMenu(void);
 void MemCardSystemSave(void);
-void fn_80137C78(int n);
+void LeagueSetPlayerCount(int n);
 void SetPlayerController(int pad, int slot);
 void RunPlayerRace(void);
 void HandleTutorialMenu(void);
@@ -610,7 +610,7 @@ void MenuDoDemo(void) {
                 case 11: {
                     FlagGuard guard;
                     SetPlayerName(IdentGetDefaultName(0), 0);
-                    fn_80137C78(1);
+                    LeagueSetPlayerCount(1);
                     int slot = IdentGetCurrentSlot();
                     SetPlayerController(GetLastKeyChannel(), slot);
                     SetInputChannel(GetLastKeyChannel());

@@ -106,7 +106,7 @@ const char* fn_80131268(const char* key);
 void SetOutlineColor(u32 color);
 void SetDefaultOutlineColor(void);
 void DrawBlendedColoredTextElement(TextElem* a, TextElem* b, const char* fmt, f32 t, ...);
-int fn_80137C74(void);
+int LeagueGetPlayerCount(void);
 void SetUIVertex(Vertex* v, u32 color, f32 x, f32 y, f32 z, f32 u, f32 w);
 void fn_802C8DB8(Vertex* v, int nv, const u16* idx, int ni);
 void BeginTexturedDrawWorld(s32 tex);
@@ -960,7 +960,7 @@ void DrawFormattedColoredText(u32 color, int flags, const char* fmt, f32 scale, 
 }
 
 void DrawPlayerNameBox(const char* text, int player) {
-    int many = fn_80137C74() > 2;
+    int many = LeagueGetPlayerCount() > 2;
     f32 scale = many ? 1.0f : 1.2f;
     f32 w = 10.0f + CalculateDashTextWidth(text, scale);
     f32 h = many ? 23.0f : 26.0f;

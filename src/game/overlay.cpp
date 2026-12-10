@@ -128,7 +128,7 @@ void EnableKeyboardBindings(void);
 void LoadDashFonts(const char* name);
 void LoadDashboardAssets(void);
 void CreateDashSoundPlayer(void);
-int fn_80137C74(void);
+int LeagueGetPlayerCount(void);
 void* AllocateVolumeHandle(const char* name);
 void GetOrSetOptionFloat(int unk, const char* name, f32* value);
 }  // extern "C"
@@ -1013,7 +1013,7 @@ void InitRaceOverlays(void) {
     LoadDashboardAssets();
     CreateDashSoundPlayer();
     gRaceInfoData.event = GetWorldRaceOpts();
-    gRaceInfoData.numPlayers = fn_80137C74();
+    gRaceInfoData.numPlayers = LeagueGetPlayerCount();
     gDashboardVolumeHandle = AllocateVolumeHandle("dashboard");
     GetOrSetOptionFloat(4, "effects_volume", &gOverlayEffectsVolume);
     InitRaceInfo();

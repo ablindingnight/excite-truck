@@ -19,7 +19,7 @@ void RemoveBackgroundFunction(void (*fn)(void));
 int IsArenaOver(void);   // race over
 int GetPhysViewCount(void);   // local players
 int GetCameraTarget(int i);  // local player's car
-int fn_80137C74(void);   // sound output mode
+int LeagueGetPlayerCount(void);   // sound output mode
 }
 
 int IsLoadingActive(void);
@@ -113,7 +113,7 @@ public:
                 } else {
                     Sound2D* s = CreateSound2D(name, 2);
                     if (s) {
-                        if (fn_80137C74() == 2) {
+                        if (LeagueGetPlayerCount() == 2) {
                             if (!(this->car->flags & 3)) {
                                 s->SetPan(-1.0f);
                             } else {

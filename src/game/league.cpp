@@ -111,13 +111,13 @@ League* GetLeague(s32 i) {
     return gLeagues[i];
 }
 
-int fn_80137C74(void) { return GetNumPlayers(); }
+int LeagueGetPlayerCount(void) { return GetNumPlayers(); }
 
-void fn_80137C78(int n) { SetNumPlayers(n); }
+void LeagueSetPlayerCount(int n) { SetNumPlayers(n); }
 
 void AssignPlayerDriver(s32 player, int driver) { SetPlayerDriver(player, driver); }
 
-void fn_80137C80(int player) { ClearPlayer(player); }
+void LeagueClearPlayer(int player) { ClearPlayer(player); }
 
 void SetPlayerController(int player, int driver) { gPlayerControllers[driver] = driver; }
 

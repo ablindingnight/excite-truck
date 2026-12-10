@@ -67,7 +67,7 @@ class RecorderIface;
 struct Recorder;
 
 extern "C" {
-s32 fn_80137C74(void);
+s32 LeagueGetPlayerCount(void);
 int fn_801B89E0(void);
 void fn_801B665C(void);
 void fn_801B6664(HybridDriver* p);
@@ -346,7 +346,7 @@ SpringCar* BuildLocalPlayerCar(void) {
 }
 
 void AllocateReplayBuffers(void) {
-    s32 n = fn_80137C74();
+    s32 n = LeagueGetPlayerCount();
     for (int i = 0; i < n; i++) {
         gReplayPacketBuffers[i] = (u8*)operator new[](0x46500, "replaypkt");
     }
@@ -354,7 +354,7 @@ void AllocateReplayBuffers(void) {
 }
 
 void FreeReplayPktBuffers(void) {
-    s32 n = fn_80137C74();
+    s32 n = LeagueGetPlayerCount();
     u8** a = gReplayPacketBuffers;
     for (int i = 0; i < n; i++) {
         delete[] * a;
@@ -456,7 +456,7 @@ struct Recorder : public RecorderIface {
 
     Recorder(s32 n) {
         id = n;
-        fn_80137C74();
+        LeagueGetPlayerCount();
         cap = 36000;
         buf = start = gReplayPacketBuffers[n];
         src = GetOrCreatePhysDriver(n);

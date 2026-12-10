@@ -38,10 +38,10 @@ void AddStuntWatcher(void* w);          // add stunt watcher
 void SyncOptionInt(void* slot, const char* key, s32* value);
 void SetOptionInt(void* slot, const char* key, s32 value);
 void PlayDashSounds(void);
-void fn_80137C78(int a);
+void LeagueSetPlayerCount(int a);
 void* GetLastKeyChannel(void);
 void SetPlayerController(void* a, int b);
-void fn_80137C80(int a);
+void LeagueClearPlayer(int a);
 void RunEventByIndex(int event, void* out);
 void SaveMemCard(void);
 void DrawOverlayBox(GartElem* elem, u32 color, gArtSet* art);
@@ -1075,7 +1075,7 @@ void RunTutorialEvent(int n) {
     ev = (int)FindTutorialEvent(n);
     e = GetEvent(ev);
     int playerCount = 1;
-    fn_80137C78(playerCount);
+    LeagueSetPlayerCount(playerCount);
     for (int player = 0; player < playerCount; player++) {
         SetPlayerController(GetLastKeyChannel(), player);
         driver = GetDriver(player)->id;
@@ -1096,7 +1096,7 @@ void RunTutorialEvent(int n) {
     RunEventByIndex(ev, buf);
     gTutorialEvent = -1;
     gTutorialFirstLevel = -1;
-    fn_80137C80(0);
+    LeagueClearPlayer(0);
     AchievementsClearSession();
     GetTutorialLevel();
     SaveMemCard();

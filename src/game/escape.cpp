@@ -34,7 +34,7 @@ int fn_800075A0(int);
 extern "C" {
 int GetPlayerController(int player);
 int GetControllerConnectionStatus(int pad);
-int fn_80137C74(void);
+int LeagueGetPlayerCount(void);
 void DrawOverlayBox(GartElem* item, u32 color, gArtSet* set);
 void LayoutToScreenPos(f32* ox, f32* oy, f32 x, f32 y, u32 unk);
 void DrawFormattedText(f32 scale, u32 color, u32 flags, f32 x, f32 y, f32 w, const char* fmt, ...);
@@ -178,7 +178,7 @@ static void DrawEscapeConfirm(void) {
 }
 
 static int FindMissingController(void) {
-    for (int i = 0; i < fn_80137C74(); i++) {
+    for (int i = 0; i < LeagueGetPlayerCount(); i++) {
         if (fn_800075A0(i) && !GetControllerConnectionStatus(GetPlayerController(i))) {
             return i;
         }

@@ -101,7 +101,7 @@ void QueuePrevViewTarget(int unk);
 void SetDebugCameraMode(int cam);
 int GetBlimpCamMode(void);
 void SetReplayRecording(int unk);
-int fn_80137C74(void);
+int LeagueGetPlayerCount(void);
 int GetPlayerController(int player);
 void SetInputChannel(int pad);
 int GetViewTargetCar(int player);
@@ -639,7 +639,7 @@ void RunReplay(void) {
     gReplayRequests[0] = 0;
     gReplayRequests[1] = 0;
     SetReplayRecording(0);
-    fn_80137C74();
+    LeagueGetPlayerCount();
     SetInputChannel(GetPlayerController(0));
     player = GetViewTargetCar(0);
     gReplayLayout = LoadOverlayLayout("replaylyt.val");
