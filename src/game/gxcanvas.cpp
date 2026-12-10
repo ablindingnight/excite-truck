@@ -11,7 +11,7 @@
 #include "game/byteswap.h"
 
 extern "C" {
-void* MemAllocType1(const char* tag, s32 size);  // MemAlloc
+void* MemAlloc(const char* tag, s32 size);
 void MemFreeType1(void* p);                     // MemFree
 void* ResourceGet(const char* name, u32 tag, u32* version, u32* size, int flags, u8* swapped);
 void ReleaseResource(void* res);
@@ -96,7 +96,7 @@ void SetCanvasSize(gxCanvas* c, int w, int h) { InitializeCanvasBuffer(c, w, h, 
 void InitializeCanvasBuffer(gxCanvas* c, int w, int h, s8 fmt) {
     c->fmt = fmt;
     c->flags = 0x82;
-    c->data = MemAllocType1("canvas", w * h * gxBpp(fmt));
+    c->data = MemAlloc("canvas", w * h * gxBpp(fmt));
     c->w = w;
     c->h = h;
     c->stride = w * gxBpp(fmt);

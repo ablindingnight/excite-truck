@@ -12,7 +12,7 @@ void* memset(void* dst, int c, size_t n);
 void* memcpy(void* dst, const void* src, size_t n);
 void DebugPrint(const char* fmt, ...);  // debug print
 void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
-u8* MemAllocType1(const char* tag, u32 size);
+u8* MemAlloc(const char* tag, u32 size);
 void MemFreeType1(void* p);
 u32 ComputeCrc32(const void* data, s32 len);  // checksum
 int ReadMemoryCardFile(const char* name, void* buf, u32 size);  // read save file
@@ -99,7 +99,7 @@ int MemCardSystemLoad(void) {
     u8 loaded[10];
     total = GetMemCardFileSize();
     s32 dataSize = total - 0x20D0;
-    h = (MemCardHeader*)MemAllocType1("mcs_data", total);
+    h = (MemCardHeader*)MemAlloc("mcs_data", total);
     memset(h, 0, 0x20D0);
     memset(h->data, 0, dataSize);
     for (i = 0; i < 10; i++) {
@@ -181,7 +181,7 @@ int MemCardSystemSave(void) {
     ChunkHeader* ch;
     int i;
     u32 total = GetMemCardFileSize();
-    MemCardHeader* h = (MemCardHeader*)MemAllocType1("mcs_data", total);
+    MemCardHeader* h = (MemCardHeader*)MemAlloc("mcs_data", total);
     memset(h, 0, 0x20D0);
     h->magic = 'MCSH';
     h->version = 4;

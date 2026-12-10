@@ -446,7 +446,7 @@ void SpuResetRemoteVolumes(void) {
 extern void *gSpuAramAllocation;
 extern void *gSpuAramBase;
 extern int gSpuZeroAram;  // ARAM address of the zero area
-extern void *MemAllocType1(const char *tag, unsigned int size);
+extern void *MemAlloc(const char *tag, unsigned int size);
 extern void DCInvalidateRange(void *, unsigned int);
 extern void AIInit(void *);
 extern void AXInit(void);
@@ -478,7 +478,7 @@ void SpuBegin(void) {
     gSpuOutputMode = 1;
     gSpuAramBufferSize = 0x20000;
     UseMem2ForNextAlloc();
-    gSpuAramBase = gSpuAramAllocation = gSpuAramBuffer = MemAllocType1("aram_buf", gSpuAramBufferSize);
+    gSpuAramBase = gSpuAramAllocation = gSpuAramBuffer = MemAlloc("aram_buf", gSpuAramBufferSize);
     DCInvalidateRange(gSpuAramBase, gSpuAramBufferSize);
     DebugPrint("spu: aram_base: %x -- %x (%dK)", gSpuAramBase, gSpuAramBufferSize, gSpuAramBufferSize >> 10);
     AIInit(0);

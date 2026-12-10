@@ -12,7 +12,7 @@
 extern "C" {
 void* memset(void* p, int c, u32 n);
 void GamePanic(const char* fmt, ...);               // fatal: print, then exit() -> PPCHalt (never returns)
-void* MemAllocType1(const char* tag, s32 size);          // MemAlloc
+void* MemAlloc(const char* tag, s32 size);
 void MemFreeType1(void* p);                             // MemFree
 }
 
@@ -276,7 +276,7 @@ SolTable* BuildStaticCollisionTable(StaticCollObject** head) {
         delete[] gSolEntries;
         gSolEntries = 0;
     }
-    SolTable* t = (SolTable*)MemAllocType1("SOL", n * sizeof(StaticCollObject*) + gSolEntryCount * sizeof(u16) +
+    SolTable* t = (SolTable*)MemAlloc("SOL", n * sizeof(StaticCollObject*) + gSolEntryCount * sizeof(u16) +
                                                     gSolCellCount * 4 * sizeof(u16) + sizeof(SolTable));
     t->count = n;
     t->entryCount = gSolEntryCount;

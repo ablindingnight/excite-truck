@@ -17,7 +17,7 @@
 
 extern "C" {
 void* memset(void* p, int c, size_t n);
-void* MemAllocType1(const char* tag, s32 size);  // MemAlloc
+void* MemAlloc(const char* tag, s32 size);
 void MemFreeType1(void* p);                     // MemFree
 f32 GetCenterLineLength(void);                         // center line length
 u8* GetRaceCarRec(int i);
@@ -89,7 +89,7 @@ Proxer::Proxer(s32 n) {
     pairs = new ("proxer delta") Pair[n * (n - 1) / 2 > 1 ? n * (n - 1) / 2 : 1];
     stride = (n * 3) * sizeof(Pair*) + 0x18;
     size = n * stride;
-    recs = (u8*)MemAllocType1("proxer tab", size);
+    recs = (u8*)MemAlloc("proxer tab", size);
     if (recs && pairs) {
         memset(recs, 0, size);
         Build();

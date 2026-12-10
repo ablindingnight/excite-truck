@@ -22,7 +22,7 @@
 
 extern "C" {
 void DebugPrint(const char* fmt, ...);  // debug print
-void* MemAllocType1(const char* tag, s32 size);  // MemAlloc
+void* MemAlloc(const char* tag, s32 size);
 void MemFreeType1(void* p);                     // MemFree
 ValueTable* TryLoadValueTable(const char* name);     // load value file, quiet
 void FreeValueTable(ValueTable* t);
@@ -348,7 +348,7 @@ inline f32 Dist(const V2* a, const V2* b) {
 }
 
 inline Bound* NewBound(s32 n) {
-    Bound* b = (Bound*)MemAllocType1("arenabnd", n * sizeof(V2) + 8);
+    Bound* b = (Bound*)MemAlloc("arenabnd", n * sizeof(V2) + 8);
     b->cap = n;
     b->n = n;
     return b;

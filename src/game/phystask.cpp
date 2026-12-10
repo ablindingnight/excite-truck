@@ -134,7 +134,7 @@ void CreateReplay(void);
 void StartTrackCollision(void);
 void AllocExternalImpulseTable(int n);
 void InitializeCameraManager(int nViews);  // camera manager start-up; retail passes the view count, the callee ignores it
-void* MemAllocType1(const char* tag, s32 size);
+void* MemAlloc(const char* tag, s32 size);
 void InitObstacleParticles(void);
 void StoreCenterLineLength(void);
 void InitInterlude(void);
@@ -1010,7 +1010,7 @@ void InitializeRacePhysics(s32 stream) {
     gPhysMessageSerial = 0;
     gPhysViewCount = gPlayerViewCount = n > 1 ? n : 1;
     InitializeCameraManager(gPhysViewCount);
-    gPhysMessage = (StatePacket*)MemAllocType1("PhysMessage", gPhysMessageSize + 0x2EE8);
+    gPhysMessage = (StatePacket*)MemAlloc("PhysMessage", gPhysMessageSize + 0x2EE8);
     InitObstacleParticles();
     KeepSystemAlive();
     StoreCenterLineLength();

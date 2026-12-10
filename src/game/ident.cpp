@@ -14,7 +14,7 @@ extern "C" {
 void DebugPrint(const char* fmt, ...);  // debug print
 int SafeSprintf(char* buf, u32 size, const char* fmt, ...);  // snprintf
 const char* GetLocalizedString(const char* key);  // localize
-void* MemAllocType1(const char* tag, u32 size);
+void* MemAlloc(const char* tag, u32 size);
 void MemFreeType1(void* p);
 void AddMemCardChunk(u32 code, u32, void* buf, s32 size, void (*cb)(int));
 void IsCareerModeActive(void);
@@ -77,7 +77,7 @@ void IdentRegisterField(s32 a, s32 b, void** ptr, u32 size, IdentFieldClear clea
 
 void IdentInit(void) {
     gIdentInitialized = 1;
-    gIdentInfoPtr = MemAllocType1("IdentInfo", gIdentInfoSize);
+    gIdentInfoPtr = MemAlloc("IdentInfo", gIdentInfoSize);
     AddMemCardChunk('Idnt', 2, gIdentInfoPtr, gIdentInfoSize, IdentSaveEvent);
     gIdentInfoData = (IdentInfo*)gIdentInfoPtr;
     IdentResetAll();

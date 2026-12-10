@@ -6,7 +6,7 @@
 #include "game/pool.h"
 
 extern "C" {
-void* MemAllocType1(const char* name, u32 size);  // MemAlloc
+void* MemAlloc(const char* name, u32 size);
 void MemFreeType1(void* p);                      // MemFree
 void GamePanic(const char* fmt, ...);         // fatal: print, then exit() -> PPCHalt (never returns)
 }
@@ -21,7 +21,7 @@ void Pool::Init(const char* n, s32 c, s32 size, void* buffer) {
     count = c;
     name = n;
     if (!buffer) {
-        mem = (u8*)MemAllocType1(n, c * size);
+        mem = (u8*)MemAlloc(n, c * size);
     } else {
         mem = (u8*)buffer;
     }

@@ -7,7 +7,7 @@
 extern "C" {
 void* memset(void* p, int c, size_t n);
 void DebugPrint(const char* fmt, ...);  // debug print
-void* MemAllocType1(const char* tag, s32 size);  // MemAlloc
+void* MemAlloc(const char* tag, s32 size);
 void MemFreeType1(void* p);                     // MemFree
 s32 LoadFileFromSystem(const char* name);             // open for reading
 s32 CreateFileFromName(const char* name);             // create
@@ -87,7 +87,7 @@ int LoadTgaImageData(const char* name, u32* pixels, s32 count) {
 }
 
 SimpleTGA* CreateSimpleTGAImage(s32 width, s32 height) {
-    SimpleTGA* img = (SimpleTGA*)MemAllocType1("SimpleTGA", width * height * 4 + sizeof(SimpleTGA));
+    SimpleTGA* img = (SimpleTGA*)MemAlloc("SimpleTGA", width * height * 4 + sizeof(SimpleTGA));
     img->width = width;
     img->height = height;
     img->pixels = (u32*)(img + 1);

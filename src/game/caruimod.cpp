@@ -48,7 +48,7 @@ struct CarUIFrame {
 extern "C" {
 int sprintf(char* buf, const char* fmt, ...);
 void* memset(void* dst, int c, size_t n);
-void* MemAllocType1(const char* name, u32 size);  // alloc
+void* MemAlloc(const char* name, u32 size);  // alloc
 void MemFreeType1(void* p);                      // free
 ValueTable* LoadValueTable(const char* name);
 ValueTable* TryLoadValueTable(const char* name);
@@ -195,8 +195,8 @@ CarUIModel::CarUIModel(void) {
     start = GetElapsedSeconds();
     animSet = 0;
     anim = 0;
-    fwheelBuf = MemAllocType1("fwheelbuf", GetWheelModSize());
-    rwheelBuf = MemAllocType1("rwheelbuf", GetWheelModSize());
+    fwheelBuf = MemAlloc("fwheelbuf", GetWheelModSize());
+    rwheelBuf = MemAlloc("rwheelbuf", GetWheelModSize());
 }
 
 CarUIModel::~CarUIModel(void) {

@@ -12,7 +12,7 @@ void* memset(void* dst, int c, size_t n);
 char* strcpy(char* dst, const char* src);
 void DebugPrint(const char* fmt, ...);  // debug print
 void SetMemAlignment(int align);
-void* MemAllocType1(const char* tag, s32 size);  // MemAlloc
+void* MemAlloc(const char* tag, s32 size);
 void MemFreeType1(void* p);                     // MemFree
 }
 
@@ -108,7 +108,7 @@ extern "C" {
 
 void InitializeRomFont(void) {
     SetMemAlignment(32);
-    gRomFontData = MemAllocType1("OSFontData", OSGetFontEncode() == 0 ? 0x20120 : 0x120F00);
+    gRomFontData = MemAlloc("OSFontData", OSGetFontEncode() == 0 ? 0x20120 : 0x120F00);
     int ok = OSInitFont((OSFontHeader*)gRomFontData);
     if (OSGetFontEncode() == 0x120F00) {
         DebugPrint("bootscrn: using SJIS font encoding");

@@ -24,7 +24,7 @@ void HandleHomeButtonActivation(void);
 void fn_802E6B44(s32 chan, s32 result);
 void SetMemAlignment(int a);
 void UseMem2ForNextAlloc(void);
-void* MemAllocType1(const char* tag, u32 size);
+void* MemAlloc(const char* tag, u32 size);
 void MemFreeType1(void* p);
 void MemAllowWhenDisabled(void);
 
@@ -160,7 +160,7 @@ void UpdateRumbleMotor(s32 chanArg, s32 a) {
 void* AllocateWpadMemory(u32 size) {
     SetMemAlignment(0x80);
     UseMem2ForNextAlloc();
-    void* p = MemAllocType1("wpad", size);
+    void* p = MemAlloc("wpad", size);
     gWpadAllocs[gWpadAllocCount++] = p;
     return p;
 }

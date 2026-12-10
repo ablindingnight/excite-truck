@@ -17,7 +17,7 @@ char* strncpy(char* d, const char* s, size_t n);
 char* strchr(const char* s, int c);
 char* strrchr(const char* s, int c);
 void DebugPrint(const char* fmt, ...);  // debug print
-void* MemAllocType1(const char* tag, s32 size);  // MemAlloc
+void* MemAlloc(const char* tag, s32 size);
 void MemFreeType1(void* p);                     // MemFree
 void ShrinkStackBlock(void* p, s32 shrink);         // MemShrink
 ValueTable* TryLoadValueTable(const char* name);     // load value file, quiet
@@ -93,7 +93,7 @@ static inline s32 BoundBytes(s32 n) { return n * sizeof(BoundPt) + 8; }
 
 // Shared with boostman.cpp: retail's weak NewBound__Fl uses this unit's "arenabnd" string object.
 inline Bound* NewBound(s32 n) {
-    Bound* b = (Bound*)MemAllocType1("arenabnd", n * sizeof(BoundPt) + 8);
+    Bound* b = (Bound*)MemAlloc("arenabnd", n * sizeof(BoundPt) + 8);
     b->cap = n;
     b->n = n;
     return b;

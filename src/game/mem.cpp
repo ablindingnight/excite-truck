@@ -219,9 +219,10 @@ void* MemAllocTyped(const char* name, s32 size, int type) {
     return p;
 }
 
-void* MemAllocType1(const char* name, u32 size) { return MemAllocTyped(name, size, 1); }
+// MemAlloc / MemAllocPhys: allocation types 1 and 2, named by GetAllocationTypeName's table.
+void* MemAlloc(const char* name, u32 size) { return MemAllocTyped(name, size, 1); }
 
-void* MemAllocType2(const char* name, u32 size) { return MemAllocTyped(name, size, 2); }
+void* MemAllocPhys(const char* name, u32 size) { return MemAllocTyped(name, size, 2); }
 
 }  // extern "C"
 

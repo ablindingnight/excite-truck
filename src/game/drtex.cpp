@@ -30,7 +30,7 @@ int strcasecmp(const char* a, const char* b);
 u32 __cvt_fp2unsigned(double v);
 void SetMemAlignment(int align);
 void UseMem2ForNextAlloc(void);
-void* MemAllocType1(const char* tag, u32 size);
+void* MemAlloc(const char* tag, u32 size);
 void MemFreeType1(void* p);
 void WaitGxFrame(void);
 void DirtyAllGxState(void);
@@ -266,7 +266,7 @@ GXTex* CreateTextureFromDescriptor(const GXTexDesc* d, const char* name) {
     if (d->mode == 3) {
         UseMem2ForNextAlloc();
         SetMemAlignment(0x80);
-        data = MemAllocType1("gc:rendertarget", size);
+        data = MemAlloc("gc:rendertarget", size);
         t->heap = data;
     } else {
         data = d->data->tex;

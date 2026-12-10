@@ -40,7 +40,7 @@ void CloseStreamFile(int h);                           // finish read
 char* strlwr(char* s);
 void UseMem2ForNextAlloc(void);
 void SetMemAlignment(s32 align);
-void* MemAllocType2(const char* name, u32 size);  // MemAlloc
+void* MemAllocPhys(const char* name, u32 size);
 void MemFreeType2(void* p);                      // MemFree
 void KeepSystemAlive(void);
 void ExitWithCallbacks(int code);
@@ -524,7 +524,7 @@ ResourceSet* LoadResourceSet(const char* path, const char* name) {
         size = hdr.loadSize;
         UseMem2ForNextAlloc();
         SetMemAlignment(0x80);
-        mem = MemAllocType2(name, size);
+        mem = MemAllocPhys(name, size);
         FileSeekToPosition(fd, set->hdr.baseOffset);
         ReadFileBuffer(fd, mem, size);
         set->mem = mem;
@@ -677,7 +677,7 @@ int LoadResourceFile(ResourceSet* set, int idx) {
         u8* mem;
         UseMem2ForNextAlloc();
         SetMemAlignment(0x80);
-        mem = (u8*)MemAllocType2(e->name, size);
+        mem = (u8*)MemAllocPhys(e->name, size);
         if (mem) {
             u32 start = GetMilliseconds();
             int fd = LoadFileWithName(set->path);
@@ -1040,7 +1040,7 @@ public:
         bufSize = (size + 0x7FF) & ~0x7FF;
         UseMem2ForNextAlloc();
         SetMemAlignment(0x80);
-        buf = (u8*)MemAllocType2(name, bufSize);
+        buf = (u8*)MemAllocPhys(name, bufSize);
         fileSize = 0;
     }
     ~AsyncResourceSet(void) {
