@@ -29,6 +29,7 @@
 #include "game/gamedb.h"
 #include <string.h>
 #include "game/mathutil.h"
+#include "game/vecmul.h"
 #include "game/groundvis.h"
 #include "game/psys.h"
 #include "game/units.h"
@@ -2977,20 +2978,6 @@ static inline CbShape* ShapeAt(CarBody* p, int i) {
 // A 3x4 frame: rotation rows, then the position.
 
 
-static inline void PlaceRotate(RVec3* out, const RVec3* v, const RMtx* m) {
-    if (out == v) {
-        f32 x = Dot3(v->x, m->rot.x.x, v->y, m->rot.y.x, v->z, m->rot.z.x);
-        f32 y = Dot3(v->x, m->rot.x.y, v->y, m->rot.y.y, v->z, m->rot.z.y);
-        f32 z = Dot3(v->x, m->rot.x.z, v->y, m->rot.y.z, v->z, m->rot.z.z);
-        out->x = x;
-        out->y = y;
-        out->z = z;
-    } else {
-        out->x = Dot3(v->x, m->rot.x.x, v->y, m->rot.y.x, v->z, m->rot.z.x);
-        out->y = Dot3(v->x, m->rot.x.y, v->y, m->rot.y.y, v->z, m->rot.z.y);
-        out->z = Dot3(v->x, m->rot.x.z, v->y, m->rot.y.z, v->z, m->rot.z.z);
-    }
-}
 
 f32 fn_801E9DD0(s16* surface, f32 x, f32 z);
 void ResetMassListCar(s32 car, RMtx* frame, f32 a);
@@ -3016,7 +3003,7 @@ void SetState__7CarBodyFPC9BodyState(CarBody* p, const BodyState* s) {
     ClearCarStuck(p);
     frame = s->mtx;
     TScale(&off, &p->offset, -1.0f);
-    PlaceRotate(&rotated, &off, &frame);
+    MulVecM(&rotated, &off, &frame.rot);
     frame.pos.x = frame.pos.x + rotated.x;
     frame.pos.y = frame.pos.y + rotated.y;
     frame.pos.z = frame.pos.z + rotated.z;

@@ -12,6 +12,7 @@
 #include "game/plainvec.h"
 #include "game/byteswap.h"
 #include "game/mathutil.h"
+#include "game/vecmul.h"
 #include <math.h>
 
 void* operator new(size_t size, const char* tag);
@@ -257,27 +258,13 @@ u32 ParseFabricFlags(ValueNode* vn) {
     return flags;
 }
 
-static inline void MulVec(PVec* out, const PVec* in, const RMtx* m) {
-    if (out == in) {
-        f32 x = Dot3(in->x, m->rot.x.x, in->y, m->rot.y.x, in->z, m->rot.z.x);
-        f32 y = Dot3(in->x, m->rot.x.y, in->y, m->rot.y.y, in->z, m->rot.z.y);
-        f32 z = Dot3(in->x, m->rot.x.z, in->y, m->rot.y.z, in->z, m->rot.z.z);
-        out->x = x;
-        out->y = y;
-        out->z = z;
-    } else {
-        out->x = Dot3(in->x, m->rot.x.x, in->y, m->rot.y.x, in->z, m->rot.z.x);
-        out->y = Dot3(in->x, m->rot.x.y, in->y, m->rot.y.y, in->z, m->rot.z.y);
-        out->z = Dot3(in->x, m->rot.x.z, in->y, m->rot.y.z, in->z, m->rot.z.z);
-    }
-}
 /* Helper name unproven: NodePoint (by-value wrapper, CalculateFabricCorner) */
 static inline ValPoint NodePoint(ValueNode* vn, const char* k) { return vn->GetPoint(k); }
 void CalculateFabricCorner(FabricCorner* out, ValueNode* vn, const RMtx* m) {
     PVec p = vn->GetVec3("offset");
     ValPoint uv = NodePoint(vn, "uv");
     ValVec3 c = vn->GetVec3Or("color", ValV3(1.0f, 1.0f, 1.0f));
-    MulVec(&out->pos, &p, m);
+    MulVecM(&out->pos, &p, &m->rot);
     out->pos.x += m->pos.x;
     out->pos.y += m->pos.y;
     out->pos.z += m->pos.z;

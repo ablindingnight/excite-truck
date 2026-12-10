@@ -29,6 +29,7 @@
 
 #include "game/pvec3a.h"
 #include "game/mathutil.h"
+#include "game/vecmul.h"
 #include "game/psys.h"
 #include "game/units.h"
 #include "game/tscale.h"
@@ -58,35 +59,7 @@ static inline RVec3 VMax(const RVec3& a, const RVec3& b) {
 // CFrame: rmtx.h's RMtx.
 
 
-static inline void MulVec(RVec3* out, const RVec3* in, const RMtx* m) {
-    if (out == in) {
-        f32 x = Dot3(in->x, m->rot.x.x, in->y, m->rot.y.x, in->z, m->rot.z.x);
-        f32 y = Dot3(in->x, m->rot.x.y, in->y, m->rot.y.y, in->z, m->rot.z.y);
-        f32 z = Dot3(in->x, m->rot.x.z, in->y, m->rot.y.z, in->z, m->rot.z.z);
-        out->x = x;
-        out->y = y;
-        out->z = z;
-    } else {
-        out->x = Dot3(in->x, m->rot.x.x, in->y, m->rot.y.x, in->z, m->rot.z.x);
-        out->y = Dot3(in->x, m->rot.x.y, in->y, m->rot.y.y, in->z, m->rot.z.y);
-        out->z = Dot3(in->x, m->rot.x.z, in->y, m->rot.y.z, in->z, m->rot.z.z);
-    }
-}
 
-static inline void MulVecT(RVec3* out, const RVec3* in, const RMtx* m) {
-    if (out == in) {
-        f32 x = Dot3(in->x, m->rot.x.x, in->y, m->rot.x.y, in->z, m->rot.x.z);
-        f32 y = Dot3(in->x, m->rot.y.x, in->y, m->rot.y.y, in->z, m->rot.y.z);
-        f32 z = Dot3(in->x, m->rot.z.x, in->y, m->rot.z.y, in->z, m->rot.z.z);
-        out->x = x;
-        out->y = y;
-        out->z = z;
-    } else {
-        out->x = Dot3(in->x, m->rot.x.x, in->y, m->rot.x.y, in->z, m->rot.x.z);
-        out->y = Dot3(in->x, m->rot.y.x, in->y, m->rot.y.y, in->z, m->rot.y.z);
-        out->z = Dot3(in->x, m->rot.z.x, in->y, m->rot.z.y, in->z, m->rot.z.z);
-    }
-}
 
 #include "game/w3.h"
 
@@ -236,7 +209,7 @@ int CollideSpherePolyhedron(const f32* c, u32 world, f32* hit, f32* depth, f32* 
         return 0;
     }
     RVec3 lv;
-    MulVecT(&lv, &vel, ((PolyShape*)o)->frame);
+    MulVecT(&lv, &vel, &((PolyShape*)o)->frame->rot);
     sum = 0.0f;
     count = 0;
     PolyPush push[9];
@@ -289,7 +262,7 @@ int CollideSpherePolyhedron(const f32* c, u32 world, f32* hit, f32* depth, f32* 
     }
     RVec3 w;
     g = ((PolyShape*)o)->frame;
-    MulVec(&w, &pc, g);
+    MulVecM(&w, &pc, &g->rot);
     w.x += g->pos.x;
     w.y += g->pos.y;
     w.z += g->pos.z;
@@ -577,7 +550,7 @@ void fn_80199894(CollShape* p, CollShape* q, const RVec3* pt, const RVec3* n, u3
         PSVECCrossProduct(&ra, n, &ca);
         PSVECCrossProduct(&rb, n, &cb);
         if (pb) {
-            MulVec(&ia, &ca, (RMtx*)&pb->worldInvI);
+            MulVecM(&ia, &ca, &pb->worldInvI);
         } else {
             ia.x = 0.0f;
             ia.y = 0.0f;
@@ -585,7 +558,7 @@ void fn_80199894(CollShape* p, CollShape* q, const RVec3* pt, const RVec3* n, u3
         }
         PSVECCrossProduct(&ia, &ra, &ta);
         if (qb) {
-            MulVec(&ib, &cb, (RMtx*)&qb->worldInvI);
+            MulVecM(&ib, &cb, &qb->worldInvI);
         } else {
             ib.x = 0.0f;
             ib.y = 0.0f;
@@ -620,7 +593,7 @@ void fn_80199894(CollShape* p, CollShape* q, const RVec3* pt, const RVec3* n, u3
             PSVECCrossProduct(&ra, &tv, &ca2);
             PSVECCrossProduct(&rb, &tv, &cb2);
             if (pb) {
-                MulVec(&ia2, &ca2, (RMtx*)&pb->worldInvI);
+                MulVecM(&ia2, &ca2, &pb->worldInvI);
             } else {
                 ia2.x = 0.0f;
                 ia2.y = 0.0f;
@@ -628,7 +601,7 @@ void fn_80199894(CollShape* p, CollShape* q, const RVec3* pt, const RVec3* n, u3
             }
             PSVECCrossProduct(&ia2, &ra, &ta2);
             if (qb) {
-                MulVec(&ib2, &cb2, (RMtx*)&qb->worldInvI);
+                MulVecM(&ib2, &cb2, &qb->worldInvI);
             } else {
                 ib2.x = 0.0f;
                 ib2.y = 0.0f;
@@ -936,7 +909,7 @@ int CollideSphereTubeSide(CollShape* p, const f32* c, TubeShape* q, f32 r) {
                 s.z = l.z;
                 s.y *= k;
                 RMtx* m = q->frame;
-                MulVec(&w, &s, m);
+                MulVecM(&w, &s, &m->rot);
                 w.x += m->pos.x;
                 w.y += m->pos.y;
                 w.z += m->pos.z;
@@ -944,7 +917,7 @@ int CollideSphereTubeSide(CollShape* p, const f32* c, TubeShape* q, f32 r) {
                 n.y = l.y;
                 n.z = 0.0f;
                 PSVECNormalize(&n, &n);
-                MulVec(&nw, &n, q->frame);
+                MulVecM(&nw, &n, &q->frame->rot);
                 nn = nw;
                 DispatchSphereContact(p, q, &w, &nn, 0, 0, r, 0.0f, 0.0f);
                 return 1;
@@ -998,7 +971,7 @@ int CollideExplicitSphereBox(CollShape* p, BoxShape* q, const RVec3* c, u32 debu
         DebugPrint("cesb: cp1: %f, %f, %f R:(%f, %f, %f)", l.x, l.y, l.z, LoadF(&ext->x), LoadF(&ext->y), LoadF(&ext->z));
     }
     ClampToBox(&l, ext);
-    MulVec(&cp, &l, &f);
+    MulVecM(&cp, &l, &f.rot);
     cp.x = cp.x + f.pos.x;
     cp.y = cp.y + f.pos.y;
     cp.z = cp.z + f.pos.z;
@@ -1049,7 +1022,7 @@ int CollideExplicitSphereBox(CollShape* p, BoxShape* q, const RVec3* c, u32 debu
             }
             ClampToBox(&l, ext);
             RVec3 back;
-            MulVec(&back, &l, &f);
+            MulVecM(&back, &l, &f.rot);
             back.x = back.x + f.pos.x;
             back.y = back.y + f.pos.y;
             back.z = back.z + f.pos.z;
@@ -1154,7 +1127,7 @@ int CollideSphereWithBox(SphereShape* p, BoxShape* q, const RVec3* off, const RV
         d2 = PSVECSquareDistance(&p->f34, qpos);
     } else {
         RMtx* m = (RMtx*)q->vf50();
-        MulVec(&w, off, m);
+        MulVecM(&w, off, &m->rot);
         w.x = w.x + m->pos.x;
         w.y = w.y + m->pos.y;
         w.z = w.z + m->pos.z;
@@ -1166,7 +1139,7 @@ int CollideSphereWithBox(SphereShape* p, BoxShape* q, const RVec3* off, const RV
     }
     f = *(RMtx*)q->vf50();
     if (off) {
-        MulVec(&o, off, &f);
+        MulVecM(&o, off, &f.rot);
         f.pos.x = f.pos.x + o.x;
         f.pos.y = f.pos.y + o.y;
         f.pos.z = f.pos.z + o.z;
@@ -1223,7 +1196,7 @@ int CollideSphereWithBox(SphereShape* p, BoxShape* q, const RVec3* off, const RV
             ToBoxSpace(&l, &back, &f);
         }
     }
-    MulVec(&cp, &l, &f);
+    MulVecM(&cp, &l, &f.rot);
     cp.x = cp.x + f.pos.x;
     cp.y = cp.y + f.pos.y;
     cp.z = cp.z + f.pos.z;
@@ -1316,11 +1289,11 @@ int CollideSphereRing(SphereShape* p, RingVol* q) {
             PSVECNormalize(&n, &n);
             a.z = l.z;
             RMtx* m = q->frame;
-            MulVec(&w, &a, m);
+            MulVecM(&w, &a, &m->rot);
             w.x += m->pos.x;
             w.y += m->pos.y;
             w.z += m->pos.z;
-            MulVec(&nw, &n, q->frame);
+            MulVecM(&nw, &n, &q->frame->rot);
             DispatchSphereContact(p, q, &w, &nw, 0, 0, pen, 0.0f, 0.0f);
             return 1;
         }
@@ -1759,7 +1732,7 @@ f32 CalculateContactImpulse(const u8* com, const RVec3* v, const u8* iinv, const
         un = nn;
         PSVECNormalize((const Vec*)un.v, (Vec*)un.v);
         PSVECCrossProduct((const Vec*)r.v, (const Vec*)un.v, &rn);
-        MulVec(&t, &rn, (const RMtx*)iinv);
+        MulVecM(&t, &rn, &((const RMtx*)iinv)->rot);
         PSVECCrossProduct(&t, (const Vec*)r.v, (Vec*)u.v);
         f32 denom = 1.0f / mass + PSVECDotProduct((const Vec*)un.v, (const Vec*)u.v);
         if ((f32)__fabs(denom) > 1e-7f) {
@@ -1814,7 +1787,7 @@ int IntersectRayBox(const RVec3* from, const RVec3* dir, f32* t, const RMtx* m, 
         lp.y = y;
         lp.z = z;
     }
-    MulVecT(&ld, dir, m);
+    MulVecT(&ld, dir, &m->rot);
     tmin = -1e8f;
     tmax = 1e8f;
     if (ClipRayToSlab(&tmin, &tmax, lp.x, ld.x, hx) && ClipRayToSlab(&tmin, &tmax, lp.y, ld.y, hy) &&
@@ -2030,7 +2003,7 @@ void AddCollVolumeOffset(u8* p, RVec3* v) {
 // World centre = frame * local centre.
 void SphereShape::UpdatePosition(void) {
     RMtx* f = frame;
-    MulVec(&f34, &center, f);
+    MulVecM(&f34, &center, &f->rot);
     f34.x = f34.x + f->pos.x;
     f34.y = f34.y + f->pos.y;
     f34.z = f34.z + f->pos.z;
@@ -2291,7 +2264,7 @@ void BoxSphereShape::CollideGround(void) {
                 RVec3 f;
                 RVec3 fr;
                 RMtx* m = this->frame;
-                MulVec(&w, (RVec3*)corners + i, m);
+                MulVecM(&w, (RVec3*)corners + i, &m->rot);
                 w.x = w.x + m->pos.x;
                 w.y = w.y + m->pos.y;
                 w.z = w.z + m->pos.z;
@@ -2589,7 +2562,7 @@ void SphereGroup::Collide(u8* q) {
                     bl.y = ClampExt(bl.y, ey);
                     bl.z = ClampExt(bl.z, ez);
                     m = ((BoxShape*)q)->frame;
-                    MulVec(&bw, &bl, m);
+                    MulVecM(&bw, &bl, &m->rot);
                     bw.x = bw.x + m->pos.x;
                     bw.y = bw.y + m->pos.y;
                     bw.z = bw.z + m->pos.z;
@@ -3024,7 +2997,7 @@ void BoxShape::GetBounds(RVec3* lo, RVec3* hi) const {
     *hi = ((RMtx*)VE(((const u8*)this))->v50())->pos;
     for (int i = 0; i < 8; i++) {
         RMtx* m = (RMtx*)VE(((const u8*)this))->v50();
-        MulVec(&w, &c[i], m);
+        MulVecM(&w, &c[i], &m->rot);
         w.x = w.x + m->pos.x;
         w.y = w.y + m->pos.y;
         w.z = w.z + m->pos.z;
@@ -3059,7 +3032,7 @@ OrientedBoxShape::OrientedBoxShape(const RMtx* a, const RVec3& c, CollVolume* b,
 void OrientedBoxShape::UpdatePosition(void) {
     RMtx* f = this->frame;
     this->rot = f->rot;
-    MulVec((RVec3*)&this->world, (RVec3*)&this->centre, f);
+    MulVecM((RVec3*)&this->world, (RVec3*)&this->centre, &f->rot);
     this->world.x = this->world.x + f->pos.x;
     this->world.y = this->world.y + f->pos.y;
     this->world.z = this->world.z + f->pos.z;
@@ -3100,7 +3073,7 @@ static inline f32 DistSq(const RVec3* a, const RVec3* b) {
 // Moves frame x by c, given in its own axes.
 static inline void Shift(PlainValMatrix* x, const RVec3* c) {
     RVec3 w;
-    MulVec(&w, c, (RMtx*)x);
+    MulVecM(&w, c, &((RMtx*)x)->rot);
     x->origin.x += w.x;
     x->origin.y += w.y;
     x->origin.z += w.z;
@@ -3255,7 +3228,7 @@ void RingVol::GetBounds(RVec3* lo, RVec3* hi) const {
     *hi = this->frame->pos;
     for (int i = 0; i < 8; i++) {
         RMtx* m = this->frame;
-        MulVec(&w, &c[i], m);
+        MulVecM(&w, &c[i], &m->rot);
         w.x = w.x + m->pos.x;
         w.y = w.y + m->pos.y;
         w.z = w.z + m->pos.z;
@@ -3330,12 +3303,12 @@ void PolyShape::GetBounds(RVec3* lo, RVec3* hi) const {
     RVec3 b;
     RVec3 a;
     RMtx* f = this->frame;
-    MulVec(&a, (RVec3*)&this->lo, f);
+    MulVecM(&a, (RVec3*)&this->lo, &f->rot);
     a.x = a.x + f->pos.x;
     a.y = a.y + f->pos.y;
     a.z = a.z + f->pos.z;
     RMtx* g = this->frame;
-    MulVec(&b, (RVec3*)&this->hi, g);
+    MulVecM(&b, (RVec3*)&this->hi, &g->rot);
     f32 firstX = LoadF(&a.x);
     TranslatePolyPointInputs(&b, g, LoadF(&b.x), LoadF(&b.y), LoadF(&b.z));
     // Unproven spelling: walk the two required endpoint copies.
@@ -3396,7 +3369,7 @@ void PolyShape::Collide(u8* p) {
             if (e) {
                 for (; e; e = e->next) {
                     RVec3* lp = &e->pos;
-                    MulVec(&pt, lp, &owner->mtx);
+                    MulVecM(&pt, lp, &owner->mtx.rot);
                     pt.x = pt.x + owner->mtx.pos.x;
                     pt.y = pt.y + owner->mtx.pos.y;
                     pt.z = pt.z + owner->mtx.pos.z;
@@ -3433,7 +3406,7 @@ void PolyShape::DrawDebug(void) {
         v.y = d[1] * len;
         v.z = d[2] * len;
         RMtx* f = this->frame;
-        MulVec(&w, &v, f);
+        MulVecM(&w, &v, &f->rot);
         w.x = w.x + f->pos.x;
         w.y = w.y + f->pos.y;
         w.z = w.z + f->pos.z;
@@ -3506,9 +3479,9 @@ int MeshShape::IntersectRay(const RVec3* from, const RVec3* dir, f32* t, RVec3* 
         lf.y = y;
         lf.z = z;
     }
-    MulVecT(&ld, dir, this->frame);
+    MulVecT(&ld, dir, &this->frame->rot);
     if (RaycastPMesh(this->mesh, &lf, &ld, t, &ln)) {
-        MulVec(n, &ln, this->frame);
+        MulVecM(n, &ln, &this->frame->rot);
         return 1;
     }
     return 0;
