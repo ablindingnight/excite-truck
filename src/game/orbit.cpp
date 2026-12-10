@@ -49,7 +49,6 @@ int IsPointInBoundSet(void* b, f32 x, f32 z);
 void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
 
-#define CLAMP01(x) ((x) = MIN(1.0f, (x)), (x) = MAX((x), 0.0f))
 
 extern f32 __float_epsilon[];  // FLT_EPSILON (MSL)
 extern f32 gPhysicsTime;    // race time
@@ -246,11 +245,7 @@ static inline f32 RampValue(const Ramp* r) {
     if (NearEq(t0, t1)) {
         return r->from;
     } else {
-        f32 u = (gOrbitTime - t0) / (t1 - t0);
-        f32 to = r->to;
-        f32 from = r->from;
-        CLAMP01(u);
-        return from + u * (to - from);
+        return LerpRange(t0, t1, r->from, r->to, gOrbitTime);
     }
 }
 
