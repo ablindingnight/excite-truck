@@ -97,14 +97,6 @@ struct Box {
     ElemColor color;   // offset 0x18
 };
 
-static inline ValueBinding Bind(s32 t, const char* n, void* p) {
-    ValueBinding b;
-    b.type = t;
-    b.name = n;
-    b.ptr = p;
-    return b;
-}
-
 extern const ValueBinding gBindingEnd;
 
 extern "C" {

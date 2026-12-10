@@ -11,4 +11,13 @@ struct ValueBinding {
     void* ptr;         // offset 0x8
 };
 
+/* Helper name unproven */
+static inline ValueBinding Bind(s32 t, const char* n, void* p) {
+    ValueBinding b;
+    b.type = t;
+    b.name = n;
+    b.ptr = p;
+    return b;
+}
+
 #endif

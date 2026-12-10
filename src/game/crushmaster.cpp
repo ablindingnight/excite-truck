@@ -75,14 +75,6 @@ s32 LoadTextureByName(const char* name, int a);  // load texture
 void gxForgetTexture(s32 tex);
 }
 
-static inline ValueBinding Bind(s32 t, const char* n, void* p) {
-    ValueBinding b;
-    b.type = t;
-    b.name = n;
-    b.ptr = p;
-    return b;
-}
-
 extern const ValueBinding gBindingEnd;
 
 
