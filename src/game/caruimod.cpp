@@ -41,6 +41,7 @@ struct CarUIFrame {
 #include "game/mathutil.h"
 #include "game/vecmul.h"
 #include "game/ease.h"
+#include "game/mat3_inl.h"
 
 extern "C" {
 int sprintf(char* buf, const char* fmt, ...);
@@ -320,8 +321,6 @@ void CarUIModel::UnloadEfx(void) {
 
 void CarUIModel::SetPose(const CarUIFrame* f, const f32* wy, const f32* steer) {
     CarUIFrame w;
-    Mtx33 r;
-    Mtx33 r2;
     ValVec3 a;
     ValVec3 b;
     Vec o;
@@ -347,14 +346,12 @@ void CarUIModel::SetPose(const CarUIFrame* f, const f32* wy, const f32* steer) {
             a.x = 0.0f;
             a.y = 3.1415927f;
             a.z = 0.0f;
-            Mat3FromEuler(&r, a);
-            Mat3Mul(&w.b, &r, &w.b);
+            TurnEuler(&w.b, a);
         }
         b.x = steer[i] * (left ? 1.0f : -1.0f);
         b.y = 0.0f;
         b.z = 0.0f;
-        Mat3FromEuler(&r2, b);
-        Mat3Mul(&w.b, &r2, &w.b);
+        TurnEuler(&w.b, b);
         wheels[i] = w;
     }
 }
@@ -695,38 +692,6 @@ static inline int LoaderReady(const char* name) {
     return 0;
 }
 
-static inline void MulM(Mtx33* out, const Mtx33* a, const Mtx33* b) {
-    if (out == a || out == b) {
-        f32 m0 = Dot(b->x.x, a->x.x, b->y.x, a->x.y, b->z.x, a->x.z);
-        f32 m3 = Dot(b->x.x, a->y.x, b->y.x, a->y.y, b->z.x, a->y.z);
-        f32 m6 = Dot(b->x.x, a->z.x, b->y.x, a->z.y, b->z.x, a->z.z);
-        f32 m1 = Dot(b->x.y, a->x.x, b->y.y, a->x.y, b->z.y, a->x.z);
-        f32 m4 = Dot(b->x.y, a->y.x, b->y.y, a->y.y, b->z.y, a->y.z);
-        f32 m7 = Dot(b->x.y, a->z.x, b->y.y, a->z.y, b->z.y, a->z.z);
-        f32 m2 = Dot(b->x.z, a->x.x, b->y.z, a->x.y, b->z.z, a->x.z);
-        f32 m5 = Dot(b->x.z, a->y.x, b->y.z, a->y.y, b->z.z, a->y.z);
-        f32 m8 = Dot(b->x.z, a->z.x, b->y.z, a->z.y, b->z.z, a->z.z);
-        out->x.x = m0;
-        out->y.x = m3;
-        out->z.x = m6;
-        out->x.y = m1;
-        out->y.y = m4;
-        out->z.y = m7;
-        out->x.z = m2;
-        out->y.z = m5;
-        out->z.z = m8;
-    } else {
-        out->x.x = Dot(b->x.x, a->x.x, b->y.x, a->x.y, b->z.x, a->x.z);
-        out->y.x = Dot(b->x.x, a->y.x, b->y.x, a->y.y, b->z.x, a->y.z);
-        out->z.x = Dot(b->x.x, a->z.x, b->y.x, a->z.y, b->z.x, a->z.z);
-        out->x.y = Dot(b->x.y, a->x.x, b->y.y, a->x.y, b->z.y, a->x.z);
-        out->y.y = Dot(b->x.y, a->y.x, b->y.y, a->y.y, b->z.y, a->y.z);
-        out->z.y = Dot(b->x.y, a->z.x, b->y.y, a->z.y, b->z.y, a->z.z);
-        out->x.z = Dot(b->x.z, a->x.x, b->y.z, a->x.y, b->z.z, a->x.z);
-        out->y.z = Dot(b->x.z, a->y.x, b->y.z, a->y.y, b->z.z, a->y.z);
-        out->z.z = Dot(b->x.z, a->z.x, b->y.z, a->z.y, b->z.z, a->z.z);
-    }
-}
 
 extern "C" {
 
@@ -899,7 +864,7 @@ void CarUIScreen::Camera(int x, int y, int w, int h, f32 yaw, f32 pitch) {
             cam.b.z.x = s2;
             cam.b.z.y = 0.0f;
             cam.b.z.z = c2;
-            MulM(m, rotation, m);
+            Mat3Mul(m, rotation, m);
             TAddS(&cam.pos, &gCarUICameraTarget, &cam.b.z, -d);
             // PROVISIONAL: original camera-axis translation grouping is unproven.
             TAddS(&cam.pos, &cam.pos, &cam.b.x, -offX);
@@ -918,12 +883,8 @@ void CarUIScreen::Camera(int x, int y, int w, int h, f32 yaw, f32 pitch) {
         }
     } else {
         Identity(&cam);
-        Mtx33 ry;
-        Mat3FromEuler(&ry, RVec3(0.0f, yaw, 0.0f));
-        Mat3Mul(&cam.b, &ry, &cam.b);
-        Mtx33 rx;
-        Mat3FromEuler(&rx, RVec3(pitch, 0.0f, 0.0f));
-        Mat3Mul(&cam.b, &rx, &cam.b);
+        TurnEuler(&cam.b, RVec3(0.0f, yaw, 0.0f));
+        TurnEuler(&cam.b, RVec3(pitch, 0.0f, 0.0f));
         f32 rideHeightv = model->rideHeight;
         cam.pos.y -= rideHeightv;
         cam.pos.z -= dist;
