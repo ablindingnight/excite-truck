@@ -38,7 +38,7 @@ struct ModelChunks {
 
 extern "C" {
 ModelChunks* GetModelInfo(s32 model);
-s32 fn_802C7A38(int a, const ValMatrix* m, s32 n);
+s32 NewBoneFrameCmd(int a, const ValMatrix* m, s32 n);
 void TransposeMat3(Mtx33* m);
 void AddVec3(BVec* out, const BVec* a, const BVec* b);
 void SubtractVec3(BVec* out, const BVec* a, const BVec* b);
@@ -206,7 +206,7 @@ s32 ComputeBoneTransforms(const BoneSet* set, const Quat* pose, int n, ValMatrix
             skin[dest] = world[i];
         }
     }
-    return fn_802C7A38(0, skin, nd);
+    return NewBoneFrameCmd(0, skin, nd);
 }
 
 s32 UpdateBoneTransforms(const BoneSet* set, const ValMatrix* world, int n, ValMatrix* root) {
@@ -234,7 +234,7 @@ s32 UpdateBoneTransforms(const BoneSet* set, const ValMatrix* world, int n, ValM
             SubtractVec3(t, t2, &b->rest.origin);
         }
     }
-    return fn_802C7A38(0, skin, nd);
+    return NewBoneFrameCmd(0, skin, nd);
 }
 
 void RotateBoneVector(BVec* out, const BVec* in, const ValMatrix* m) {

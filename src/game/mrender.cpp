@@ -27,7 +27,7 @@ void mrModelEnd(void);
 void SetGxFogColor(int r, int g, int b);
 void SetGxAmbientColor(int r, int g, int b);
 void SetGxLightColor(int r, int g, int b);
-void fn_802C7758(void);
+void UseDefaultLightSet(void);
 void UseLightSetForFrame(int a);
 void ResetTextureCacheStats(void);
 void BeginGxFrame(void);
@@ -213,7 +213,7 @@ void InitializeRenderer(void) {
     SetupCameraProjection(1.0f, 100.0f, DegToRad(75.0f));
     gRenderDrawState = 0;
     SetGxFogColor(0xC9, 0xC9, 0xEB);
-    fn_802C7758();
+    UseDefaultLightSet();
     SetDisplayType(0);
     SwapCullMode(0);
     if (AreOptionsLoaded()) {
@@ -354,7 +354,7 @@ void BeginTexturedDrawWithMatrix(int a, int b) {
 }
 
 void BeginTexturedDrawWorld(int a) {
-    fn_802C7758();
+    UseDefaultLightSet();
     BeginTexturedDraw(a);
 }
 

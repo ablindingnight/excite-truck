@@ -956,7 +956,7 @@ void fn_802C7730(const f32* p) { fn_802DABA4(p); }
 
 void UseLightSetForFrame(const MFrame* f) { UseGxLightSet(AddLightSet(f)); }
 
-void fn_802C7758(void) { UseGxLightSet(0); }
+void UseDefaultLightSet(void) { UseGxLightSet(0); }
 
 void GetModelBounds(s32 i, f32* a, f32* b, f32* c, f32* d, f32* e, f32* g) {
     ModelNode* slot = GetModelNodeSlot(i);
@@ -1002,7 +1002,7 @@ const char* GetModelName(s32 i) { return GetResourceName(GetModelInfoByIndex(i))
 
 BoneCmd* fn_802C7A34(int start, const BVec* v, int n) { return NewBoneVectorCmd(start, v, n); }
 
-BoneCmd* fn_802C7A38(int start, const CamFrame34* v, int n) { return CreateCameraBoneCommand(start, v, n); }
+BoneCmd* NewBoneFrameCmd(int start, const CamFrame34* v, int n) { return CreateCameraBoneCommand(start, v, n); }
 
 BoneCmd* fn_802C7A3C(f32 a, f32 b, f32 c) { return fn_802DA918(a, b, c); }
 
@@ -1021,7 +1021,7 @@ void DrawAllTexPriorities(void) {
 }
 
 void DrawModelPriority(int pri) {
-    fn_802C7758();
+    UseDefaultLightSet();
     DrawTexPriorityBin(pri);
     if (pri == 9) {
         ClearSurfaceNodes();
