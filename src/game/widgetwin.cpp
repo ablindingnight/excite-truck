@@ -305,7 +305,7 @@ void ProcessWidgetWindowUpdate(void) {
     FinishVideoFrame();
 }
 
-u8* fn_80216708(void) { return &gUiWindowOpened; }
+u8* GetUiWindowOpenedFlag(void) { return &gUiWindowOpened; }
 
 void InitWidgetWindows(void) {
     int i;

@@ -137,7 +137,7 @@ void UpdateBackgroundWidgets(Background*);void DrawBackgroundLayer(Background*);
 
 extern "C" {
 
-unsigned char* fn_80216708();
+unsigned char* GetUiWindowOpenedFlag();
 }
 
 
@@ -1066,7 +1066,7 @@ RadioButton::RadioButton(int x,int y,int kind,void* watched,UIImage* child) : UI
 int RadioButton::Slot64(int key) {return UIWidget::Slot64(key);}
 TabButton::TabButton(int x,int y,int kind,void* watched,UIImage* child) : UIImageButton(x,y,0,0,0,child) {
 this->watched=(int*)watched;value=kind;
- if(watched)AddWidgetNotify(this,0,watched,4);AddWidgetNotify(this,1,fn_80216708(),1);}
+ if(watched)AddWidgetNotify(this,0,watched,4);AddWidgetNotify(this,1,GetUiWindowOpenedFlag(),1);}
 void TabButton::Slot0C(void) {
  Slot74(2,0);ResetMenuCursor(window);
 
@@ -1079,15 +1079,15 @@ void TabButton::Slot74(int mode, void*) {
  Slot84();
 }
 int TabButton::Slot88(void) {
- unsigned char observed=*fn_80216708();int mode=0;if(observed)mode=2;
+ unsigned char observed=*GetUiWindowOpenedFlag();int mode=0;if(observed)mode=2;
 int selected=0;
  if(watched&&*watched==value)selected=1;
  return (selected!=0)|mode;
 }
 void TabButton::Slot28(void) {
-    FullDrawStatePrefix state;const FullDrawStatePrefix* live=GetTopUIContext();state.xf=live->xf;state.alpha=live->alpha;state.unk34=live->unk34;state.scale=live->scale;int selected=FocusSelected(this);if(!*fn_80216708()&&!selected)state.alpha*=(0.3f);AppendNodeToUIList(&state);int height=bottom-top;child->Draw(posX,posY,UIImageButton::kind,Slot78(),height,Slot88());PopUIContext();}
+    FullDrawStatePrefix state;const FullDrawStatePrefix* live=GetTopUIContext();state.xf=live->xf;state.alpha=live->alpha;state.unk34=live->unk34;state.scale=live->scale;int selected=FocusSelected(this);if(!*GetUiWindowOpenedFlag()&&!selected)state.alpha*=(0.3f);AppendNodeToUIList(&state);int height=bottom-top;child->Draw(posX,posY,UIImageButton::kind,Slot78(),height,Slot88());PopUIContext();}
 int UIImageButton::Slot88(void) {return 0;}
-int TabButton::Slot64(int key) {if(*fn_80216708()){switch(key){case 0x126:FocusPrevWidget(window);return 1;case 0x128:FocusNextWidget(window);return 1;}}return UIWidget::Slot64(key);}
+int TabButton::Slot64(int key) {if(*GetUiWindowOpenedFlag()){switch(key){case 0x126:FocusPrevWidget(window);return 1;case 0x128:FocusNextWidget(window);return 1;}}return UIWidget::Slot64(key);}
 UIArrowButton::UIArrowButton(int x,int y,void* handle) : UIWidget(x,y,x+GetImageWidth(handle),y+GetImageHeight(handle),0) {
  this->handle=handle;active=0;elapsed=(0.0f);period=(0.3f);
 }
@@ -2198,11 +2198,11 @@ void LockSelectionPrefix(BottomBar* self){self->locked=1;}
 void UnlockSelectionPrefix(BottomBar* self){self->locked=0;}
 int GetSelectionCount(BottomBar* self){return self->count;}
 int GetSelectionGroup(BottomBar* self,int index){return self->icons[index];}
-BarTab::BarTab(int x,int y,void* model,int* watched) : BottomBar(x,y,(const StringList*)model,watched), watched(watched) {if(watched)AddWidgetNotify(this,0,watched,4);AddWidgetNotify(this,1,fn_80216708(),1);}
+BarTab::BarTab(int x,int y,void* model,int* watched) : BottomBar(x,y,(const StringList*)model,watched), watched(watched) {if(watched)AddWidgetNotify(this,0,watched,4);AddWidgetNotify(this,1,GetUiWindowOpenedFlag(),1);}
 void BarTab::Slot0C(void) {Slot74(2,0);UnlockSelectionPrefix(this);ResetMenuCursor(window);}
 void BarTab::Slot74(int mode, void*) {void* window;for(int i=0;i<GetSelectionCount(this);i++){if(i==*watched){float duration=mode==2?(0.0f):(0.3f);window=this->window;int item=GetSelectionGroup(this,i);ShowWindowGroup(window,item,duration);}else{float duration=mode==2?(0.0f):(0.3f);window=this->window;int item=GetSelectionGroup(this,i);HideWindowGroup(window,item,duration);}}WidgetMarkDirty(this);}
-int BarTab::Slot64(int key) {if(*fn_80216708()){switch(key){case 0x127:fn_802235B4(this);return 1;case 0x125:UpdateNavigationSelection(this);return 1;}}return UIWidget::Slot64(key);}
-void BarTab::Slot28(void) {if(*fn_80216708())UnlockSelectionPrefix(this);else LockSelectionPrefix(this);BottomBar::Slot28();}
+int BarTab::Slot64(int key) {if(*GetUiWindowOpenedFlag()){switch(key){case 0x127:fn_802235B4(this);return 1;case 0x125:UpdateNavigationSelection(this);return 1;}}return UIWidget::Slot64(key);}
+void BarTab::Slot28(void) {if(*GetUiWindowOpenedFlag())UnlockSelectionPrefix(this);else LockSelectionPrefix(this);BottomBar::Slot28();}
 int BarTab::Slot68(void) {return 1;}
 MenuImage::MenuImage(WidgetDesc* desc, void* context) : UIWidget(desc) {CalculateScreenPosition(&x,&y,desc->x,desc->y);selected=desc->field9c;const char* name=(const char*)desc+0x40;if(name)image=gxGetImage(name);else image=0;width=(float)desc->dx;height=(float)desc->dx;alpha=(1.0f);asset=CreateIdentityUIContext();list=(CycleList*)context;}
 MenuImage::~MenuImage(void) {if(image)ReleaseImage(image);image=0;DeleteUIContext(asset);}
