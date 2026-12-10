@@ -703,7 +703,6 @@ extern "C" {
 
 }
 
-static inline int FocusSelected(TabButton* w){int on=0;if(w->watched&&*w->watched==w->value)on=1;return on;}
 extern "C" {
 }
 
@@ -1062,7 +1061,7 @@ int selected=0;
  return (selected!=0)|mode;
 }
 void TabButton::Slot28(void) {
-    FullDrawStatePrefix state;const FullDrawStatePrefix* live=GetTopUIContext();state.xf=live->xf;state.alpha=live->alpha;state.unk34=live->unk34;state.scale=live->scale;int selected=FocusSelected(this);if(!*GetUiWindowOpenedFlag()&&!selected)state.alpha*=(0.3f);AppendNodeToUIList(&state);int height=bottom-top;child->Draw(posX,posY,UIImageButton::kind,Slot78(),height,Slot88());PopUIContext();}
+    FullDrawStatePrefix state;const FullDrawStatePrefix* live=GetTopUIContext();state.xf=live->xf;state.alpha=live->alpha;state.unk34=live->unk34;state.scale=live->scale;int selected=watched&&*watched==value;if(!*GetUiWindowOpenedFlag()&&!selected)state.alpha*=(0.3f);AppendNodeToUIList(&state);int height=bottom-top;child->Draw(posX,posY,UIImageButton::kind,Slot78(),height,Slot88());PopUIContext();}
 int UIImageButton::Slot88(void) {return 0;}
 int TabButton::Slot64(int key) {if(*GetUiWindowOpenedFlag()){switch(key){case 0x126:FocusPrevWidget(window);return 1;case 0x128:FocusNextWidget(window);return 1;}}return UIWidget::Slot64(key);}
 UIArrowButton::UIArrowButton(int x,int y,void* handle) : UIWidget(x,y,x+GetImageWidth(handle),y+GetImageHeight(handle),0) {
