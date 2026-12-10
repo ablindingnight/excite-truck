@@ -549,14 +549,6 @@ f32 fn_801931EC(f32 t, f32 len) {
 }
 
 static inline f32 Dot4_hm(f32 ax, f32 ay, f32 bx, f32 by) { return ax * bx + ay * by; }  /* Helper name unproven */
-// PROVISIONAL: original weighted projection helper name/existence unproven.
-static inline void WeightedProjection(V2& result, const V2& side, const V2& direction,
-                                      f32 inputX, f32 inputY) {
-    result.x = side.x * inputX;
-    result.y = side.y * inputX;
-    result.x += direction.x * inputY;
-    result.y += direction.y * inputY;
-}
 
 void TransformPoint2DToWorld(V2* out, const V2* in, const RMtx* m) {
     V2 org;
@@ -576,7 +568,10 @@ void TransformPoint2DToWorld(V2* out, const V2* in, const RMtx* m) {
     side.y = -dir.x;
     f32 inputX = in->x;
     f32 inputY = in->y;
-    WeightedProjection(r, side, dir, inputX, inputY);
+    r.x = side.x * inputX;
+    r.y = side.y * inputX;
+    r.x += dir.x * inputY;
+    r.y += dir.y * inputY;
     r.x += org.x;
     r.y += org.y;
     out->x = r.x;
