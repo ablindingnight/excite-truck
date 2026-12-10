@@ -32,7 +32,7 @@ int GetPhysViewCount(void);
 int IsCarRacing(int car);
 int fn_8026A38C(void);
 int CheckRayActivePhobs(const ValVec3* from, const ValVec3* to, ValVec3* hit, ValVec3* n, void* a, void* b, int flags);
-int SnapToGroundKeepHint(u8* ground, ValVec3* p);
+int SnapToGroundKeepHint(const s16* hint, ValVec3* p);
 }
 
 
@@ -224,7 +224,7 @@ int fn_8026A698(u8* p, int i) {
     Turn(fr.m, DegToRad(15.0f), 0.0f, 0.0f);
     Push(f, 0.0f, 0.0f, -6.0f);
     ValVec3 g = f.origin;
-    if (SnapToGroundKeepHint((u8*)((CamRec*)p)->car->hint, &g)) {
+    if (SnapToGroundKeepHint(((CamRec*)p)->car->hint, &g)) {
         g.y += 1.0f;
         f32 up = MaxF(0.0f, g.y - f.origin.y);
         f.origin.y += up;
