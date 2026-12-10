@@ -1294,10 +1294,8 @@ static inline void LiftUp(CarBody* p, f32 k) {
 static inline bool CarHot(CarBody* car) { return car->boostTime > 0.001f; }
 static inline bool CarOnGas(CarBody* car) { return car->throttleInput > 0.5f; }
 /* Helper name unproven: the roll torque gain (speed ramp times the mass torque) */
-// PROVISIONAL: body-mass query name and by-value return ownership are unproven.
-static inline f32 BodyMass(CarBody* cb) { return cb->mass; }
 // PROVISIONAL: named roll-blend factor ownership is unproven.
-static inline f32 RollGain(CarBody* cb, f32 a) { f32 m = BodyMass(cb); f32 b = Clamp01(InvLerp(Mph(10.0f), Mph(30.0f), cb->speed)); f32 gain = Lerp(0.0f, 1.0f, b); return gain * (m * 100.0f * 9.81f * 0.305f * a); }
+static inline f32 RollGain(CarBody* cb, f32 a) { f32 m = cb->Mass(); f32 b = Clamp01(InvLerp(Mph(10.0f), Mph(30.0f), cb->speed)); f32 gain = Lerp(0.0f, 1.0f, b); return gain * (m * 100.0f * 9.81f * 0.305f * a); }
 // PROVISIONAL: clock query name and temporary-reference ownership are unproven.
 static inline f32 PhysicsTime() { return gPhysicsTime; }
 
@@ -1460,8 +1458,7 @@ void PreStepCarBody(CarBody* p) {
     f32 dn;
     if (p->f2590 > 0.001f && (dn = PSVECDotProduct(&p->f25A4, &p->vel)) > 0.001f &&
         dn < Mph(10.0f) && p->airborne > 0) {
-        f32 mass0 = p->mass;
-        f32 k = (Mph(10.0f) - dn) * mass0 / 0.016683351f;
+        f32 k = (Mph(10.0f) - dn) * p->Mass() / 0.016683351f;
         RVec3 f;
         f.x = p->f25A4.x * k;
         f.y = p->f25A4.y * k;
@@ -1793,8 +1790,7 @@ void PreStepCarBody(CarBody* p) {
                 CrashCar(p);
             }
         }
-        f32 mass7 = p->mass;
-        f32 k = -2.0f * mass7;
+        f32 k = -2.0f * p->Mass();
         RVec3 f;
         p->timeInWater += 0.016683351f;
         f.x = p->vel.x * k;
@@ -1808,11 +1804,10 @@ void PreStepCarBody(CarBody* p) {
         f32 df = Ramp(front.y, surf, surf - 0.4f);
         f32 lf = Lerp(0.0f, 1.0f, df);
         f32 tf = Ramp(p->timeInWater, 0.0f, 0.3f);
-        f32 mass8 = p->mass;
         f32 liftF = Lerp(0.2f, 1.0f, tf);
         liftF *= 0.5f * grow;
         f32 pushF = lf * liftF;
-        pushF *= mass8;
+        pushF *= p->Mass();
         pushF /= 0.016683351f;
         RVec3 ff(0.0f, pushF, 0.0f);
         p->AddForceAt(ff, front);
@@ -1821,11 +1816,10 @@ void PreStepCarBody(CarBody* p) {
         f32 db = Ramp(back.y, surf, surf - 0.4f);
         f32 lb = Lerp(0.0f, 1.0f, db);
         f32 tb = Clamp01(InvLerp(0.2f, 0.8f, p->timeInWater));
-        f32 mass9 = p->mass;
         f32 liftB = Lerp(0.1f, 1.0f, tb);
         liftB *= 0.3f * grow;
         f32 pushB = lb * liftB;
-        pushB *= mass9;
+        pushB *= p->Mass();
         pushB /= 0.016683351f;
         RVec3 fb(0.0f, pushB, 0.0f);
         p->AddForceAt(fb, back);
@@ -1865,8 +1859,7 @@ void PreStepCarBody(CarBody* p) {
                     f32 over = Ramp(p->speed, p->f5A8, Mph(5.0f) + p->f5A8);
                     // PROVISIONAL: named speed-cap blend ownership is unproven.
                     f32 dragBlend = -Lerp(0.0f, 1.0f, over);
-                    f32 mass10 = p->mass;
-                    f32 k = heatTune.v[12] * (9.81f * (dragBlend * mass10)) / p->speed;
+                    f32 k = heatTune.v[12] * (9.81f * (dragBlend * p->Mass())) / p->speed;
                     RVec3 f;
                     f.x = p->vel.x * k;
                     f.y = p->vel.y * k;
@@ -2247,8 +2240,7 @@ void StepCarBodies(void) {
             f32 drag;
             f32 speed = PSVECMag(&car->vel);
             speed = speed > 1.0f ? speed : 1.0f;
-            f32 h_mass = car->mass;
-            drag = 9.81f * (-st->drag * h_mass) / speed;
+            drag = 9.81f * (-st->drag * car->Mass()) / speed;
             f32 force[3];
             force[0] = car->vel.x * drag;
             force[1] = car->vel.y * drag;
@@ -2258,14 +2250,12 @@ void StepCarBodies(void) {
             if (CarHot(car) && car->speed < top && car->f25E4 < 0.1f &&
                 (s32)GetCarGear(car) > 0) {
                 f32 weightScale = 9.81f * fn_80181A14(car);
-                f32 mass = car->mass;
-                f32 k = weightScale * (car->throttleInput * mass);
+                f32 k = weightScale * (car->throttleInput * car->Mass());
                 AddScaled(force, &car->mtx.rot.z, k);
             }
             if (car->f5EC > 0.01f && (s32)GetCarGear(car) > 0 && car->f25E4 < 0.1f &&
                 car->throttleInput > 0.5f) {
-                f32 h_mass2 = car->mass;
-                f32 k = 9.81f * (lbl_8055E4E8[1] * (car->throttleInput * h_mass2));
+                f32 k = 9.81f * (lbl_8055E4E8[1] * (car->throttleInput * car->Mass()));
                 AddScaled(force, &car->mtx.rot.z, k);
             }
             if (car->boostTime > -2.0f || car->f25E4 > 0.25f || car->f5EC > 0.01f) {
@@ -2291,8 +2281,7 @@ void StepCarBodies(void) {
                 f32 lo = 2.4f * boost;
                 f32 t = InvLerp(Mph(60.0f), Mph(140.0f), car->speed);
                 f32 boostScale = LerpClamped(lo, hi, t);
-                f32 mass = car->mass;
-                k = boostScale * (car->throttleInput * mass);
+                k = boostScale * (car->throttleInput * car->Mass());
                 AddScaled(force, &car->mtx.rot.z, k);
             }
             car->AddForceAt(*(const RVec3*)force, car->mtx.pos);
