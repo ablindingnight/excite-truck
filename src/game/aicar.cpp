@@ -231,8 +231,8 @@ f32 gAiMinOverheatTime;
 f32 gAiMaxOverheatTime;
 AIVec lbl_80434A10;
 
-// Helpers unproven (names and existence): the forms that keep retail's unfolded identities, single constant loads
-// and operand order where a plain literal does not.
+// How far v is along the ramp that starts at lo and is range long (0 at lo, 1 at lo + range). Three users: the two
+// line-switch blends and the steering scale. Name unproven.
 static inline f32 AiRamp(f32 v, f32 lo, f32 range) { return (v - lo) / range; }
 
 #include "game/idriver.h"
