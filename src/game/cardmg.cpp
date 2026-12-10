@@ -1014,11 +1014,9 @@ static inline u8 PackDent(f32 v) {
     return LerpRange(-In(20.0f), In(20.0f), 0.0f, 255.0f, v) + 0.5f;
 }
 
-#define DMG_MIN(a, b) ((a) < (b) ? (a) : (b))
-
 // A packed dent byte back to its offset.
 static inline f32 UnpackDent(u32 b, f32 span, f32 lo, f32 hi) {
-    f32 t = DMG_MIN(1.0f, (b - lo) / (hi - lo));
+    f32 t = MinF(1.0f, (b - lo) / (hi - lo));
     t = MaxF(t, lo);
     return -In(20.0f) + t * span;
 }
