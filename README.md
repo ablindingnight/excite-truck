@@ -28,7 +28,7 @@ function. Ordinary code that the original could have had (an unused function, a 
 compiler setting) is not a trick.
 
 **923** such sites have been found so far: 791 in the first audits and 132 more since, 45 of them from an outside
-review on 2026-12-09. As of that day, **529 are fixed and 392 are open**, and 2 wait on a decision. Of the open ones, 247 are tricks and 145 are
+review on 2026-12-09. As of that day, **530 are fixed and 391 are open**, and 2 wait on a decision. Of the open ones, 246 are tricks and 145 are
 suspected: mostly helpers used only once, with no proof either way. On 2026-12-09 an outside re-read of every site we had marked fixed
 reopened 18, and our own re-read of every site we had cleared as real code moved 147 back: 30 whose own comments admit they shape the
 compiler output, and 117 one-use helpers we had cleared without proof (2 of those have since been proven real from Excitebots). One helper we had counted as a trick, in drone.cpp, turned out to be a real function: Excitebike: World Rally, built on the same engine, has it as a function of its own. Casts between our own look-alike vector and matrix types, counted separately by tools/scan/castcount.py, went from 983 to 278 the same day. Seven more are approved for
