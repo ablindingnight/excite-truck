@@ -2,6 +2,7 @@
 // keeps the active ground set, and walks the terrain quadtree to build per-frame visibility masks.
 // Names are guesses apart from the value keys and messages.
 // Talks to: gmat, xlobj, objplace, tree, faninfo, mrender.
+#include <revolution/MTX/vec.h>
 #include <string.h>
 #include "game/common.h"
 #include "game/kernel.h"
@@ -239,7 +240,6 @@ u32 GetFanCellLod(const FanCell* c);
 u32 fn_802B0124(const FanCell* c);
 s16 GetGroundNodeHalfSize(const GroundNode* n);
 
-f32 PSVECDotProduct(const Vec* a, const Vec* b);
 f32 fn_80203FF0(void);
 f32 GetViewportAspect(void);
 f32 GetEffectiveFov(void);

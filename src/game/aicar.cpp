@@ -4,6 +4,7 @@
 // The AIDriver object is 0x30C bytes. Names are guesses apart from the strings.
 // Run each tick by UpdateAiDrivers, which StepCarBodies (carbody.cpp) calls through UpdateAiDriversHook.
 // Talks to: idealline, proxer (nearby cars), aiobst, orbit (rubber-banding), deity, carbody.
+#include <revolution/MTX/vec.h>
 #include "game/buildquery.h"
 #include "game/lerpv2.h"
 #include "game/common.h"
@@ -140,8 +141,6 @@ public:
 
 
 extern "C" {
-f32 PSVECDotProduct(const void* a, const void* b);
-f32 PSVECMag(const void* a);
 void GetControllerConfigName(void* a);
 CarBody* GetRaceCarRec(s32 id);
 void GetCarNumberString(s32 car, void* out);
@@ -1237,7 +1236,6 @@ extern "C" {
 DeityBlob* GetDeityCarByIndex(int car);
 f32 GetAiPitSpeed(void);
 f32 GetGreenFlagTime(void);
-f32 PSVECDistance(const void* a, const void* b);
 class LineFollower;
 void SampleIdealLineAhead(LineFollower* f, f32 dist, V2* outPos, V2* outDir, f32* outSpeed, ILPos* outIl);
 
@@ -2756,7 +2754,6 @@ int GetOrbitLowGravity(int i);
 int fn_80167728(int i);
 int GetOrbitTurboTap(void);
 int IsAboveOrbitThrottle(f32 throttle);
-void PSVECCrossProduct(const void* a, const void* b, void* out);
 
 
 static inline f32 ControlsLateral(const V2& v, AIDriver* d) {

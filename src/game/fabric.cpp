@@ -4,6 +4,7 @@
 // a value table. FabricTMH is the track model handler that creates them from track objects. Names
 // are guesses apart from the strings.
 // Talks to: world, trkefx, efxman, mrender, texture, base64.
+#include <revolution/MTX/vec.h>
 #include <string.h>
 #include "game/common.h"
 #include "game/efxman.h"
@@ -162,9 +163,6 @@ public:
 
 extern "C" {
 int DecodeBase64String(f32* out, int size, const char* text);
-f32 PSVECSquareDistance(const void* a, const void* b);
-f32 PSVECDistance(const void* a, const void* b);
-f32 PSVECDotProduct(const void* a, const void* b);
 void* LoadTextureByName(const char* name, int a);
 void gxForgetTexture(void* tex);
 double log2(double x);

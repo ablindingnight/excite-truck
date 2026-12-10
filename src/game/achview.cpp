@@ -1,6 +1,7 @@
 // Achievements viewer (0x80259148-0x8025C028): the trophy cabinet ("trophy", "cnt1".."cnt3",
 // "MenuDoAchievementsViewer: bad return value %d ...") with its camera orbit and trophy spin
 // helpers. Names are guesses apart from the strings.
+#include <revolution/MTX/vec.h>
 #include "game/common.h"
 #include "game/res.h"
 #include "game/window.h"
@@ -60,7 +61,6 @@ extern "C" {
 void gxForgetTexture(u8* p);
 void UIShowGroup(int s);
 void UIHideGroup(int s);
-f32 PSVECDotProduct(const f32* a, const f32* b);
 }
 
 const char* AchievementsGetLevelModel(int cat, int level);
@@ -816,7 +816,7 @@ inline void LerpVec3(f32* out, const f32* a, const f32* b, f32 t) {
     SetVec3(out, Lerp(a[0], b[0], t), Lerp(a[1], b[1], t), Lerp(a[2], b[2], t));
 }
 
-inline f32 fn_8025AD88(const f32* a, const f32* b) { return PSVECDotProduct(a, b); }
+inline f32 fn_8025AD88(const f32* a, const f32* b) { return PSVECDotProduct((const Vec*)a, (const Vec*)b); }
 
 inline void fn_8025AD8C(u8* self, f32* out, const f32* a, const f32* b, f32 t) {
     f32 s = 4.1f * t;

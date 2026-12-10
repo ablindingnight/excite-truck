@@ -5,6 +5,7 @@
 // car last. Names are guesses apart from the strings.
 // DrawCarModels draws all eight.
 // Talks to: animobj (base), wheelmod, drivmod, model, mrender, world, stuntpart.
+#include <revolution/MTX/vec.h>
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
@@ -32,10 +33,6 @@
 #include "game/strcopy.h"
 #include <math.h>
 
-extern "C" {
-f32 PSVECDotProduct(const void* a, const void* b);
-f32 PSVECMag(const void* v);
-}
 
 void* operator new(size_t size, const char* tag);
 
