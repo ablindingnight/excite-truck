@@ -280,7 +280,7 @@ void fn_8020C8FC(void);
 void BeginUIText(void);
 void EndUITextDraw(void);
 int GetUITextHeight(void);
-void fn_80238A74(int x, int y, const char* s, int color);
+void DrawUIText(int x, int y, const char* s, int color);
 void DrawUIRect(int x0, int y0, int x1, int y1, u32 color);  // filled box
 int FileCreate(const char* name);
 void FileClose(int* fd);
@@ -2478,7 +2478,7 @@ void FreeInterludeMenus(void) {
     gInterludeMenus = 0;
 }
 
-void DrawInterludeText(int x, int y, const char* s, int color) { fn_80238A74(x, y, s, color); }
+void DrawInterludeText(int x, int y, const char* s, int color) { DrawUIText(x, y, s, color); }
 
 void DrawInterludeRect(int x0, int y0, int x1, int y1, u32 color) { DrawUIRect(x0, y0, x1, y1, color); }
 
@@ -2844,26 +2844,26 @@ void DrawInterludeEditor(void) {
     BeginUIText();
     if (gInterludeEditorHidden) {
         DrawUIRect(5, 5, 135, h + 15, kHalfBlack);
-        fn_80238A74(10, 10, "HIDDEN ('H')", -1);
+        DrawUIText(10, 10, "HIDDEN ('H')", -1);
         EndUITextDraw();
         return;
     }
     u32 bg = kHalfBlack;
     DrawUIRect(5, 5, 265, 110, bg);
-    fn_80238A74(10, 10, "INTERLUDE", 0xFFFFFF00);
-    fn_80238A74(110, 10, IsInterludePlaying() ? "[ACTIVE]" : "[INACTIVE]", -1);
+    DrawUIText(10, 10, "INTERLUDE", 0xFFFFFF00);
+    DrawUIText(110, 10, IsInterludePlaying() ? "[ACTIVE]" : "[INACTIVE]", -1);
     f32 t = GetInterludeTime();
     char buf[0x100];
     sprintf(buf, "T: %1.1f (%1.1f)", t, gInterludeTimeOffset);
-    fn_80238A74(10, 25, buf, -1);
+    DrawUIText(10, 25, buf, -1);
     sprintf(buf, "E: %d/%d", gInterludeEventIndex, gInterludeEventCount);
-    fn_80238A74(110, 25, buf, -1);
+    DrawUIText(110, 25, buf, -1);
     sprintf(buf, "C: %5.1f, %5.1f, %5.1f", gFreeCamPose.origin.x, gFreeCamPose.origin.y, gFreeCamPose.origin.z);
-    fn_80238A74(10, 50, buf, -1);
+    DrawUIText(10, 50, buf, -1);
     sprintf(buf, "R: %5.2f, %5.2f, %5.2f", rot.x, rot.y, rot.z);
-    fn_80238A74(10, 65, buf, 0xFFC0C0C0);
+    DrawUIText(10, 65, buf, 0xFFC0C0C0);
     sprintf(buf, "F: %3.0f", gCameraFov / 0.017453292f);
-    fn_80238A74(200, 65, buf, 0xFFFFFF00);
+    DrawUIText(200, 65, buf, 0xFFFFFF00);
     if (gInterludeEventCount) {
         DrawUIRect(10, 90, 260, 105, 0x40000000);
         f32 dur = gInterludeDuration > 0.01f ? gInterludeDuration : 0.01f;

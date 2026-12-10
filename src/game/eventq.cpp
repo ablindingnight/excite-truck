@@ -12,7 +12,7 @@ struct QueuedEvent {
 };
 
 extern "C" {
-void fn_80127464(void);
+void KeepSystemAlive(void);
 }
 
 QueuedEvent gEventQueue[16];
@@ -27,13 +27,13 @@ extern "C" {
 int PopQueuedEvent(QueuedEvent* out);
 
 void ResetEventQueue(void) {
-    fn_80127464();
+    KeepSystemAlive();
     gEventQueueTail = 0;
     gEventQueueHead = 0;
 }
 
 int PollQueuedEvent(QueuedEvent* out) {
-    fn_80127464();
+    KeepSystemAlive();
     return PopQueuedEvent(out);
 }
 

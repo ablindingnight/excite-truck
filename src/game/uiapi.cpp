@@ -587,7 +587,7 @@ extern "C" void DebugPrint(const char *, ...);
 extern "C" int fn_80129BC4(void);
 extern "C" unsigned int CountNullTerminatedStrings(const char*);
 extern "C" void fn_802168EC(void*, UIWidget*, int);
-extern "C" void fn_80215298(s32 *, s32 *, s32 *, s32 *, s32, s32, s32);
+extern "C" void GetSpinCtlLayout(s32 *, s32 *, s32 *, s32 *, s32, s32, s32);
 // Float parameter positions follow the call site's evaluation order (scale is read after the value pointer).
 
 
@@ -913,12 +913,12 @@ extern "C" void CreateWidgetFromDesc(void* window, UIDesc* d, void* styles) {
         switch (d->flags) {
         case 0:
         default:
-            fn_80215298(&left, &x, &right, &line, d->x, d->y, d->dx);
+            GetSpinCtlLayout(&left, &x, &right, &line, d->x, d->y, d->dx);
             p = new ("SpinCtl") SpinCtl(x, d->y, (FullFormatDispatch*)target, 15, left, right, line);
             widgets[count++] = p;
             break;
         case 1:
-            fn_80215298(&left, &x, &right, &line, d->x, d->y, d->dx);
+            GetSpinCtlLayout(&left, &x, &right, &line, d->x, d->y, d->dx);
             p = new ("SpinCtl") SpinCtl(x, d->y, (FullFormatDispatch*)target, 20, left, right, line);
             widgets[count++] = p;
             break;
@@ -931,7 +931,7 @@ extern "C" void CreateWidgetFromDesc(void* window, UIDesc* d, void* styles) {
             widgets[count++] = p;
             break;
         case 5:
-            fn_80215298(&left, &x, &right, &line, d->x, d->y, d->dx);
+            GetSpinCtlLayout(&left, &x, &right, &line, d->x, d->y, d->dx);
             p = new ("SpinText") SpinText(x, d->y, (FullFormatDispatch*)target, 15, left, right, line, d->name, d->field9c);
             widgets[count++] = p;
             break;
@@ -941,7 +941,7 @@ extern "C" void CreateWidgetFromDesc(void* window, UIDesc* d, void* styles) {
     case 49: {
         UIStyle* list = FindStyle(styles, d->style, 0x10);
         s32 left, x, right, line;
-        fn_80215298(&left, &x, &right, &line, d->x, d->y, d->dx);
+        GetSpinCtlLayout(&left, &x, &right, &line, d->x, d->y, d->dx);
         p = new ("MutableMulti") MutableMulti(d->x, d->y, d->dx, d->dy, d->flags,
                                (ChoiceProviderDispatch*)(list ? list->arg1 : (void*)&sDefaultMulti));
         widgets[count++] = p;
@@ -961,7 +961,7 @@ extern "C" void CreateWidgetFromDesc(void* window, UIDesc* d, void* styles) {
                 break;
             }
             s32 left, x, right, line;
-            fn_80215298(&left, &x, &right, &line, d->x, d->y, d->dx);
+            GetSpinCtlLayout(&left, &x, &right, &line, d->x, d->y, d->dx);
             p = new ("Multi") Multi(x, d->y, (int*)value, (const char*)list, d->flags, left, right, line);
             widgets[count++] = p;
             break;
@@ -1639,7 +1639,7 @@ extern "C" void* GetUIArrowImage(int dir, int set) {
     return gUIArrowImages[set][dir];
 }
 
-extern "C" void fn_80215298(s32 *arg0, s32 *arg1, s32 *arg2, s32 *arg3, s32 arg4, s32 arg5, s32 arg6) {
+extern "C" void GetSpinCtlLayout(s32 *arg0, s32 *arg1, s32 *arg2, s32 *arg3, s32 arg4, s32 arg5, s32 arg6) {
     *arg0 = arg4;
     *arg2 = arg4 + arg6 - 0x1A;
     *arg1 = arg4 + arg6 / 2;

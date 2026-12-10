@@ -247,7 +247,7 @@ public:
 };
 
 
-extern "C" f32 fn_8017D378(void) { return gPhysicsTime; }
+extern "C" f32 GetBallPhysicsTime(void) { return gPhysicsTime; }
 
 RVec3 Home(int car) {
     BTrack* t = GetUtilCenterline();
@@ -362,7 +362,7 @@ void Ball::Reset(void) {
     b1E9 = 0;
     if (DbgFlag(8)) {
         state = 0;
-        timer = fn_8017D378() + 1.5f;
+        timer = GetBallPhysicsTime() + 1.5f;
     }
     resetPending = 0;
     active = 0;
@@ -436,7 +436,7 @@ void Ball::Update(void) {
         b1E9 = 0;
         resetPending = 0;
     }
-    if (state == 0 && timer < fn_8017D378()) {
+    if (state == 0 && timer < GetBallPhysicsTime()) {
         u32 model = GetRaceCarRec(car)->type;
         int st = 1;
         if (model == 'ACAR') {
@@ -471,7 +471,7 @@ inline void Rotate(RVec3* out, const RMtx* m, const RVec3* v) {
 
 void Ball::Launch(const RMtx* in, const RVec3* v, s16 h, f32 k) {
     RVec3 p;
-    fn_8017D378();
+    GetBallPhysicsTime();
     avel.Set(0.0f, 0.0f, 0.0f);
     hint[0] = h;
     b1E9 = 1;
@@ -496,7 +496,7 @@ void Ball::Launch(const RMtx* in, const RVec3* v, s16 h, f32 k) {
         vel.z = v->z + mtx.rot.z.z * s;
         if (DbgFlag(8)) {
             state = 0;
-            timer = fn_8017D378() + 1.5f;
+            timer = GetBallPhysicsTime() + 1.5f;
         }
     }
     active = 1;
@@ -628,7 +628,7 @@ void Ball::Input(RigidBody* src, u8* pressed) {
             Launch(src->World(), src->Vel(), *src->Hint(), 1.0f);
             if (DbgFlag(8)) {
                 state = 0;
-                timer = fn_8017D378() + 1.5f;
+                timer = GetBallPhysicsTime() + 1.5f;
             }
         }
         break;

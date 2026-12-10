@@ -20,7 +20,7 @@ SoundSample* GetSoundSample(int i);
 void fn_802E6B38(int i, char* buf);
 void BeginUIText(void);
 void EndUITextDraw(void);
-void fn_80238A74(int x, int y, const char* text, u32 color);
+void DrawUIText(int x, int y, const char* text, u32 color);
 void DrawUIRect(int x0, int y0, int x1, int y1, u32 color);
 }
 
@@ -106,7 +106,7 @@ int HandleSoundControlInput(int key) {
 #pragma opt_common_subs off
 void DrawSoundDashMenu(void) {
     BeginUIText();
-    fn_80238A74(12, 12, "SOUND DASH", 0xFF2D2DC8);
+    DrawUIText(12, 12, "SOUND DASH", 0xFF2D2DC8);
     int i;
     if (gSoundDashPage == 1) {
         DrawUIRect(7, 7, 350, 448, 0x8C000000);
@@ -118,7 +118,7 @@ void DrawSoundDashMenu(void) {
             {
                 int col = i / 16;
                 int row = i % 16;
-                fn_80238A74(col ? 290 : 20, row * 14 + 26, buf, 0xFFFFFF00);
+                DrawUIText(col ? 290 : 20, row * 14 + 26, buf, 0xFFFFFF00);
             }
         }
     } else if (gSoundDashPage == 0) {
@@ -141,7 +141,7 @@ void DrawSoundDashMenu(void) {
             if (row == gSoundDashSelection) {
                 color = 0xFF2D2DC8;
             }
-            fn_80238A74(col ? 240 : 20, row * 14 + 26, buf, color);
+            DrawUIText(col ? 240 : 20, row * 14 + 26, buf, color);
         }
     }
     EndUITextDraw();

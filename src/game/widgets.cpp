@@ -329,7 +329,7 @@ extern "C" {
 // Selection half widths use ordinary load-before-product locals.
 }
 
-void fn_8022375C(UIWidget*);
+void RefreshNavSelection(UIWidget*);
 
 struct LargeImage355 {char base[0x244];float x,y,width,height;int frame;const char* name;bool flag;char pad25d[3];void* image;int resource;};
 extern int gScreenWidth,gScreenHeight;
@@ -2115,7 +2115,7 @@ void CircleList::Slot28(void) {
         DeleteUIContext(dst);
     }
 }
-void fn_8022375C(UIWidget*);
+void RefreshNavSelection(UIWidget*);
 BottomBar::BottomBar(int x,int y,const StringList* list,int* selectedInput) : UIWidget(x,y,0,0,0), selected(selectedInput) {
   count = list->used;
   font = gTextGetFont("uifnt.gtx");
@@ -2143,7 +2143,7 @@ BottomBar::BottomBar(int x,int y,const StringList* list,int* selectedInput) : UI
   first = 0.0f;
   speed = -240.0f;
   locked = false;
-  fn_8022375C(this);
+  RefreshNavSelection(this);
 }
 BottomBar::~BottomBar(void) {ReleaseGTextFont(font);font=0;}
 void BottomBar::Slot28(void) {float y,x,selectedX,half,shadow;x=speed;y=(float)top;y=(240.0f)-y;selectedX=speed;shadow=(2.0f);half=(0.5f);
@@ -2170,11 +2170,11 @@ DrawColoredQuad(0x96282828u,left,y-(2.0f),left+width,y-4.0f,(0.0f));
 DrawColoredQuad(0x96aaaaaau,left,(y-height)-(2.0f),left+width,(y-height)-4.0f,(0.0f));
 DrawColoredQuad(0x96aaaaaau,(left+width)-(2.0f),y-(2.0f),left+width,(y-height)-4.0f,(0.0f));
 DrawColoredText(labels[selected],font,4.0f+selectedX,y-4.0f,0xff000000u,12,scale,(0.0f),(1.0f));u32 color=GetSelectionColor(this,selected);DrawColoredText(labels[selected],font,(2.0f)+selectedX,y-(2.0f),color,12,scale,(0.0f),(1.0f));}
-void SelectNextNavItem(UIWidget* self){SelectBooleanNavigationRelativeNew* f=(SelectBooleanNavigationRelativeNew*)self;int* value=f->selected;int selected=*value;int bounds[2]={selected+1,f->count};int step=1;for(;bounds[0]<bounds[1];bounds[0]++,step++){if(((SelectBooleanNavigationRelativeNew*)((unsigned int)f+((unsigned int)selected+(unsigned int)step)))->available[0]){*value+=step;return fn_8022375C(self);}}for(int step=selected;step>0;step--){if(((SelectBooleanNavigationRelativeNew*)((char*)f+(unsigned int)(selected-step)))->available[0]){*value-=step;return fn_8022375C(self);}}}
-void UpdateNavigationSelection(UIWidget* self){NavigationPreviousNew* f=(NavigationPreviousNew*)self;int* value=f->selected;int selected=*value;for(int step=1;selected-step>=0;step++){if(((NavigationPreviousNew*)((char*)f+((unsigned int)selected-(unsigned int)step)))->available[0]){*value-=step;fn_8022375C(self);return;}}for(int step=f->count-selected-1;step>0;step--){if(((NavigationPreviousNew*)(((unsigned int)f+(unsigned int)selected)+(unsigned int)step))->available[0]){*value+=step;fn_8022375C(self);return;}}}
+void SelectNextNavItem(UIWidget* self){SelectBooleanNavigationRelativeNew* f=(SelectBooleanNavigationRelativeNew*)self;int* value=f->selected;int selected=*value;int bounds[2]={selected+1,f->count};int step=1;for(;bounds[0]<bounds[1];bounds[0]++,step++){if(((SelectBooleanNavigationRelativeNew*)((unsigned int)f+((unsigned int)selected+(unsigned int)step)))->available[0]){*value+=step;return RefreshNavSelection(self);}}for(int step=selected;step>0;step--){if(((SelectBooleanNavigationRelativeNew*)((char*)f+(unsigned int)(selected-step)))->available[0]){*value-=step;return RefreshNavSelection(self);}}}
+void UpdateNavigationSelection(UIWidget* self){NavigationPreviousNew* f=(NavigationPreviousNew*)self;int* value=f->selected;int selected=*value;for(int step=1;selected-step>=0;step++){if(((NavigationPreviousNew*)((char*)f+((unsigned int)selected-(unsigned int)step)))->available[0]){*value-=step;RefreshNavSelection(self);return;}}for(int step=f->count-selected-1;step>0;step--){if(((NavigationPreviousNew*)(((unsigned int)f+(unsigned int)selected)+(unsigned int)step))->available[0]){*value+=step;RefreshNavSelection(self);return;}}}
 u32 GetSelectionColor(BottomBar* self,int index){if(self->locked)return 0xe6969696u;u32 color=0xff9f9f9fu;if(self->available[index])color=0xffffffffu;if(index==*self->selected&&(1.0f)==self->pulse)color=0xffffd03fu;return color;}
 void BottomBar::Slot7C(void) {UIWidget::Slot7C();pulse=(1.0f);}
-void fn_8022375C(UIWidget*) {}
+void RefreshNavSelection(UIWidget*) {}
 int BottomBar::Slot64(int key) {if(locked)return 0;switch(key){case kKeyLeft:UpdateNavigationSelection(this);return 1;case kKeyRight:SelectNextNavItem(this);return 1;}return 0;}
 void LockSelectionPrefix(BottomBar* self){self->locked=1;}
 void UnlockSelectionPrefix(BottomBar* self){self->locked=0;}

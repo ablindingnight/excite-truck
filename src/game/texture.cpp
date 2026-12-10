@@ -291,7 +291,7 @@ void DropTextureRef(s32 id);
 TexListEntry* AllocTexListEntry(void);
 TTHeader* CreateTextureHeader(u16 w, u16 h, u8 a, u8 b, u16 c, u8 d);
 void ReleaseTexResources(void* gx);
-void fn_802CB3F8(const char* name, const char* what);
+void LogTextureEvent(const char* name, const char* what);
 void MoveMipLoad(MipLoad** to, MipLoad** from, MipLoad* l);
 void UnlinkMipLoadNode(MipLoad** list, MipLoad* l);
 void MoveMipDiscard(MipDiscard** to, MipDiscard** from, MipDiscard* d);
@@ -817,7 +817,7 @@ void* LoadTextureMip0(void* res, u32 data, s32 kind) {
 
 void ReleaseTexResources(void* gx) { ReleaseTextureResources(gx); }
 
-void fn_802CB3F8(const char* name, const char* what) {}
+void LogTextureEvent(const char* name, const char* what) {}
 
 u8 gTextureCacheEnabled = 1;    // mip0 streaming on
 
@@ -928,7 +928,7 @@ void UnloadTextureMip(s32 id) {
         cursor = heap->ReleaseBlock(t->mip0Mem);
         heap->CoalesceFreeBlocks(cursor);
         t->mip0Mem = 0;
-        fn_802CB3F8(t->name, "quick-unload");
+        LogTextureEvent(t->name, "quick-unload");
     } else if (s->state == 1) {
         CancelMipLoads(c, id, cursor);
     }
@@ -963,7 +963,7 @@ void ProcessTextureDiscards(TexCache* c, s32 frame) {
     MipDiscard* d = c->discards;
     while (d) {
         if (d->frame <= frame) {
-            fn_802CB3F8(d->name, "DISCARDED");
+            LogTextureEvent(d->name, "DISCARDED");
             ReleaseTexResources(d->gx);
             d->gx = 0;
             MoveMipDiscard(&c->freeDiscards, &c->discards, d);
@@ -972,7 +972,7 @@ void ProcessTextureDiscards(TexCache* c, s32 frame) {
                 if (--l->wait == 0) {
                     l->wait = -1;
                     l->res->Load((u8*)l->mem, gTextureList[l->tex].mip0Bytes, 0);
-                    fn_802CB3F8(gTextureList[l->tex].name, "LOADING");
+                    LogTextureEvent(gTextureList[l->tex].name, "LOADING");
                 }
                 d->load = 0;
             }
@@ -1075,7 +1075,7 @@ void ForgetMipLoadInDiscards(TexCache* c, MipLoad* l) {
 void LoadTextureMipmap(TexCache* c, MipLoad* l) {
     l->wait = -1;
     l->res->Load((u8*)l->mem, gTextureList[l->tex].mip0Bytes, 0);
-    fn_802CB3F8(gTextureList[l->tex].name, "LOADING");
+    LogTextureEvent(gTextureList[l->tex].name, "LOADING");
 }
 
 void LoadTextureResource(TexCache* c, MipLoad* l, s32 id) {
@@ -1109,7 +1109,7 @@ static inline void DiscardMip(TexCache* c, s32 id, s32 frame, MipLoad* l, HeapBl
         heap->CoalesceFreeBlocks(cursor);
         t->mip0Mem = 0;
         ok = 1;
-        fn_802CB3F8(t->name, "DISCARDING");
+        LogTextureEvent(t->name, "DISCARDING");
     }
 }
 
@@ -1205,7 +1205,7 @@ void ProcessTextureLoadCompletion(TexCache* c) {
                     l->res = 0;
                     l->mem = 0;
                     MoveMipLoad(&c->freeLoads, &c->loads, l);
-                    fn_802CB3F8(t->name, "LOADED");
+                    LogTextureEvent(t->name, "LOADED");
                     c->loadedBytes += t->mip0Bytes;
                     done = l->tex;
                     break;

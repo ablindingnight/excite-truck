@@ -39,7 +39,7 @@ void ClearGxScreen(u32 color, int a);
 void DrawColVtxTriangles(int a, int b, int c, int d);
 void FinishGxFrame(void);
 void ResetGraphicsState(void);
-void fn_80127464(void);
+void KeepSystemAlive(void);
 
 void HBMCreate(void* info);
 void HBMDelete(void);
@@ -340,7 +340,7 @@ void RunHomeMenu(void) {
     if (gHomeButtonKernelIdle) {
         while (gHomeMenuShowing) {
             DrawBlackFrame();
-            fn_80127464();
+            KeepSystemAlive();
         }
         DrawBlackFrame();
         gHomeButtonKernelIdle = 0;

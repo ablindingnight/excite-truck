@@ -42,7 +42,7 @@ void UseMem2ForNextAlloc(void);
 void SetMemAlignment(s32 align);
 void* MemAllocType2(const char* name, u32 size);  // MemAlloc
 void MemFreeType2(void* p);                      // MemFree
-void fn_80127464(void);
+void KeepSystemAlive(void);
 void ExitWithCallbacks(int code);
 u32 GetMilliseconds(void);       // time (ms)
 void BusyWaitMilliseconds(int ms);    // sleep
@@ -841,7 +841,7 @@ ResourceSet* get_resource_set(const char* name, ResourceSet** list) {
                 *list = set;
             } else if (gResourceReadFailed) {
                 DebugPrint("get_resource_set(%s): BAD READ, retrying", name);
-                fn_80127464();
+                KeepSystemAlive();
             }
             if (!gResourceReadFailed || set) {
                 break;
@@ -901,7 +901,7 @@ void* ResourceGet(const char* name, u32 type, u32* info, s32* size, bool* first,
             break;
         }
         DebugPrint("ResourceGet(%s): BAD READ, retrying", name);
-        fn_80127464();
+        KeepSystemAlive();
     }
     return data;
 }
@@ -1609,7 +1609,7 @@ void AsyncSetQueue::Flush(void) {
     QueueNode* n = pending.head;
     if (n) {
         while (n->async->Status() != 2) {
-            fn_80127464();
+            KeepSystemAlive();
             BusyWaitMilliseconds(10);
         }
         Pump();
@@ -1697,7 +1697,7 @@ void AsyncSetQueue::Wait(const char* name) {
             s32 next = start + 2000;
             while (n->async->Status() != 2) {
                 s32 now;
-                fn_80127464();
+                KeepSystemAlive();
                 BusyWaitMilliseconds(10);
                 now = GetMilliseconds();
                 if (now > next) {
@@ -1721,7 +1721,7 @@ inline void AsyncSetQueue::WaitFirst(const char* name) {
             s32 next = start + 2000;
             while (n->async->Status() != 2) {
                 s32 now;
-                fn_80127464();
+                KeepSystemAlive();
                 BusyWaitMilliseconds(10);
                 now = GetMilliseconds();
                 if (now > next) {

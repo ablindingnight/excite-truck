@@ -100,7 +100,7 @@ void CreateCarManagers(void);
 void InitializeCrashMode(void);
 void InitializePathManager(void);
 void InitUpdatables(void);
-void fn_80127464(void);
+void KeepSystemAlive(void);
 void InitReplayFlags(void);
 void SeedRandomGenerator(int a, s32 b, s32 c);
 int LeagueGetPlayerCount(void);
@@ -934,7 +934,7 @@ void InitializeRacePhysics(s32 stream) {
     InitializeCrashMode();
     InitializePathManager();
     InitUpdatables();
-    fn_80127464();
+    KeepSystemAlive();
     InitReplayFlags();
     MakeRandomSeeds(gRandomSeeds4);
     MakeRandomSeeds(gRandomSeeds3);
@@ -948,7 +948,7 @@ void InitializeRacePhysics(s32 stream) {
     }
     gPhysPlayerCount = LeagueGetPlayerCount();
     gNextPhob = 0;
-    fn_80127464();
+    KeepSystemAlive();
     ResetPhysReplay();
     InitPhobList();
     InitializeCollisionSoundManager();
@@ -960,7 +960,7 @@ void InitializeRacePhysics(s32 stream) {
     InitCarBodyModule();
     LoadGarageValues();
     InitDeity(GetPhysicsRaceOpts());
-    fn_80127464();
+    KeepSystemAlive();
     ClearInterludeState();
     LoadGoalLineSound();
     InitializeSoundEffects();
@@ -971,7 +971,7 @@ void InitializeRacePhysics(s32 stream) {
     InitializeRumbleSound();
     InitAwards();
     LoadPopupDefinitions();
-    fn_80127464();
+    KeepSystemAlive();
     CreateBoostManager();
     LoadArenaMaster();
     FinishTrackObjects();
@@ -990,7 +990,7 @@ void InitializeRacePhysics(s32 stream) {
     gPhysEventBuffer.len = 0;
     s = CreateMemStream(stream);
     InitializeCornerPool();
-    fn_80127464();
+    KeepSystemAlive();
     for (pass = 0; pass < 3; pass++) {
         Phob* p;
         ResetMemStreamPosition(s);
@@ -1000,11 +1000,11 @@ void InitializeRacePhysics(s32 stream) {
             }
         }
     }
-    fn_80127464();
+    KeepSystemAlive();
     DeleteMemStream(s);
     CreateReplay();
     StartTrackCollision();
-    fn_80127464();
+    KeepSystemAlive();
     AllocExternalImpulseTable(0x200);
     int n = gPhysPlayerCount;
     gPhysMessageSerial = 0;
@@ -1012,7 +1012,7 @@ void InitializeRacePhysics(s32 stream) {
     InitializeCameraManager(gPhysViewCount);
     gPhysMessage = (StatePacket*)MemAllocType1("PhysMessage", gPhysMessageSize + 0x2EE8);
     InitObstacleParticles();
-    fn_80127464();
+    KeepSystemAlive();
     StoreCenterLineLength();
     InitInterlude();
     gPhysicsClock.Reset();
@@ -1020,7 +1020,7 @@ void InitializeRacePhysics(s32 stream) {
     ActSeqResetAll();
     SetEventHandler(9, (s32 (*)(void*))HandlePhobPrintEvent);
     Seeds();
-    fn_80127464();
+    KeepSystemAlive();
     ResetRacePhysics();
 }
 

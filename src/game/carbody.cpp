@@ -849,7 +849,7 @@ struct CbSprings {
 
 extern "C" {
 void SetCarBodyScale(CarBody* p, f32 s);
-void fn_8018B0D0(CarBody* p, u32 v);
+void SetCarLink(CarBody* p, u32 v);
 DeityCar* GetDeityCar(int id);
 void InitCarStart(CbDescBlock* pose, s32 car, s32 player);
 void ClearCarStuck(CarBody* p);
@@ -875,7 +875,7 @@ void ResetCarBody(CarBody* p) {
     p->f26FC = 0.0f;
     ClearCarStuck(p);
     p->nAdded = p->nSub;
-    fn_8018B0D0(p, 0);
+    SetCarLink(p, 0);
     p->f25E8 = 0.0f;
     p->forwardSpeed = 0.0f;
     p->speed = 0.0f;
@@ -3416,7 +3416,7 @@ void CarBody::OnHit(const RVec3* a, const RVec3* b, int c, void* d) {
 
 extern "C" {
 
-void fn_8018B0D0(CarBody* p, u32 v) { p->link = v; }
+void SetCarLink(CarBody* p, u32 v) { p->link = v; }
 
 // A car's network/replay state packet (quantized).
 struct CbPacket {

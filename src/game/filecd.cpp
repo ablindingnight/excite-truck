@@ -20,7 +20,7 @@ void* memset(void* dst, int c, size_t n);
 void* memcpy(void* dst, const void* src, size_t n);
 void DebugPrint(const char* fmt, ...);  // debug print
 void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
-void fn_80127464(void);  // idle while waiting
+void KeepSystemAlive(void);  // idle while waiting
 }
 
 // The file interface: all pure apart from the empty destructor.
@@ -139,7 +139,7 @@ public:
                         if (DVDGetCommandBlockStatus(&info.block) == 0) {
                             break;
                         }
-                        fn_80127464();
+                        KeepSystemAlive();
                     }
                     got = n;
                 }

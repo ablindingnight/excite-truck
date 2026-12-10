@@ -91,7 +91,7 @@ void DrawOverlayArc(f32 x, f32 y, f32 w, f32 h, u32 color, int segs, f32 start, 
                  f32 v0, f32 u1, f32 v1);
 f32 GetPlayerViewCenterX(int unk);
 void WrapAndAddTextRows(const char* text, int flags);
-extern u8 lbl_8055E520;
+extern u8 gDriverWarningShown;
 }
 
 int GetNumPlayers(void);
@@ -839,7 +839,7 @@ void RacingOverlay::DrawHeat(void) {
 
 int RacingOverlay::DrawTryAgain(void) {
     int on = (f32)fmod(gRaceInfo->time, 1.0) > 0.5f;
-    if (on && lbl_8055E520) {
+    if (on && gDriverWarningShown) {
         GetPlayerViewCenterX(0);
         WrapAndAddTextRows("Please try again", 12);
         return 1;

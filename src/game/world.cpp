@@ -141,7 +141,7 @@ void DebugPrint(const char* fmt, ...);
 void GamePanic(const char* fmt, ...);
 s32 GetMilliseconds(void);  // milliseconds
 s64 GetMicroseconds(void);  // OSGetTime
-void fn_80127464(void);
+void KeepSystemAlive(void);
 void SetSoundPlayerCount(int a);
 void SetSoundPlayerId(int i, int a);
 void WaitForResourceSet(const char* name);
@@ -388,7 +388,7 @@ void WorldBeginCommon(RaceSetup* s) {
     gViewCount = -1;
     LoadTimerMark("foo", 500.0f);
     InitTuneDash();
-    fn_80127464();
+    KeepSystemAlive();
     lbl_8055EB0C = -1;
     gWorld = 0;
     gWorldFrameNumber = 0;
@@ -399,7 +399,7 @@ void WorldBeginCommon(RaceSetup* s) {
     }
     InitRandomWind();
     gWorldRunning = 1;
-    fn_80127464();
+    KeepSystemAlive();
     ResetCameraProjection();
     gWorldObjects = new ("world:objects[]") WObj*[720];
     gWorldAnimObjects = new ("world:wobjects[]") AnimObj*[720];
@@ -410,13 +410,13 @@ void WorldBeginCommon(RaceSetup* s) {
     ClearEventHandlers();
     memset(&o, 0, sizeof(o));
     o.f0 = s->cars.count;
-    fn_80127464();
+    KeepSystemAlive();
     InitializeDifficulty();
     LoadEnvironmentMaps(2);
     InitWheelMods();
     InitializeCarManager();
     BeginRaceResults(s);
-    fn_80127464();
+    KeepSystemAlive();
     BeginPhysicsInit(&s->opts.event, s, &o);
     if (!lbl_8055EB11) {
         OnWorldSetup(s);
@@ -437,36 +437,36 @@ void WorldBeginCommon(RaceSetup* s) {
     fn_801DCE0C(0);
     LoadTrackGrafForRace(s);
     LoadEventTable(GetEvent(s->opts.event));
-    fn_80127464();
+    KeepSystemAlive();
     fn_801FA298(s);
     LoadRaceWalls(s);
     fn_801EC11C();
     CreateRaceObjects(s);
-    fn_80127464();
+    KeepSystemAlive();
     LoadAllEffects(s);
-    fn_80127464();
+    KeepSystemAlive();
     FinishPhysicsInit();
-    fn_80127464();
+    KeepSystemAlive();
     AssignRivalCars();
     LoadTrackObjectVolumes();
-    fn_80127464();
+    KeepSystemAlive();
     InitAllDashboardGauges();
     fn_802C6C30();
-    fn_80127464();
+    KeepSystemAlive();
     LoadTimerMark("Textures", 1000.0f);
     InitWorldRenderBatches();
-    fn_80127464();
+    KeepSystemAlive();
     InitTerrainChunks();
-    fn_80127464();
+    KeepSystemAlive();
     ((void (*)(const char*, int))LoadTimerEnd)("-WorldBeginCommon", 1);  // retail passes a second argument (1)
     fn_8000D878();
     VidInitGlare(1);
     fn_802C8218(0);
     fn_80203FEC();
-    fn_80127464();
+    KeepSystemAlive();
     DebugPrint("WorldBeginCommon: %d msec", GetMilliseconds() - t0);
     SetUIActive(1);
-    fn_80127464();
+    KeepSystemAlive();
 }
 
 void BeginWorld(RaceSetup* s) {
@@ -1057,7 +1057,7 @@ void CreateRaceCars(const RaceSetup* s) {
     for (i = 0; i < cars->count; d++, i++) {
         AnimObj* m;
         sprintf(gCreateCarTimerLabel, "Create car %i", i);
-        fn_80127464();
+        KeepSystemAlive();
         LoadTimerMark(gCreateCarTimerLabel, 500.0f);
         {
             InitRacer(rp, *d, i);
@@ -1083,7 +1083,7 @@ void CreateRaceObjects(RaceSetup* s) {
     for (i = 0; i < 5; i++) {
         CreateWheelAnim();
     }
-    fn_80127464();
+    KeepSystemAlive();
     CreateRaceCars(s);
     for (i = 0; i < 12; i++) {
         AddPanelAnimPoint();
@@ -1211,7 +1211,7 @@ void LoadRaceWalls(RaceSetup* s) {
                         idx++;
                         count++;
                     }
-                    fn_80127464();
+                    KeepSystemAlive();
                 } while (!done);
                 DebugPrint("Loaded %d walls from \"%s\"", count, nd->GetName());
             }

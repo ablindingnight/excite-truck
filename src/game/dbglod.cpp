@@ -12,7 +12,7 @@ int sprintf(char* buf, const char* fmt, ...);
 void DebugPrint(const char* fmt, ...);  // debug print
 void BeginUIText(void);
 void EndUITextDraw(void);
-void fn_80238A74(int x, int y, const char* s, u32 color);
+void DrawUIText(int x, int y, const char* s, u32 color);
 void DrawUIRect(int x, int y, int w, int h, u32 color);
 int IsTextureCacheEnabled(void);
 int HasFreeMipLoads(void);
@@ -62,26 +62,26 @@ void DrawLodDebugInfo(void) {
     BeginUIText();
     DrawUIRect(10, 10, 230, 84, 0x80000000);
     sprintf(buf, "LOD Factor:  %4.1f", gLodFactor);
-    fn_80238A74(15, 15, buf, -1);
-    fn_80238A74(15, 27, "[=down ]=up '=1.0", -1);
+    DrawUIText(15, 15, buf, -1);
+    DrawUIText(15, 27, "[=down ]=up '=1.0", -1);
     sprintf(buf, "Car:%2d:%s", gDebugLodCar, gLodCarName);
-    fn_80238A74(10, 39, buf, -1);
+    DrawUIText(10, 39, buf, -1);
     sprintf(buf, "Wheel:%2d:%s", gDebugLodWheel, gLodWheelName);
-    fn_80238A74(10, 51, buf, -1);
-    fn_80238A74(10, 63, "WIRE", gDebugWireframe ? 0xFF2DC82D : 0xFF202020);
+    DrawUIText(10, 51, buf, -1);
+    DrawUIText(10, 63, "WIRE", gDebugWireframe ? 0xFF2DC82D : 0xFF202020);
     if (!IsTextureCacheEnabled()) {
-        fn_80238A74(50, 63, "NO CACHE", 0xFF2D2DC8);
+        DrawUIText(50, 63, "NO CACHE", 0xFF2D2DC8);
     } else if (!HasFreeMipLoads()) {
-        fn_80238A74(50, 63, "CACHING", 0xFF2DC82D);
+        DrawUIText(50, 63, "CACHING", 0xFF2DC82D);
     }
     if (gLodDebugText) {
-        fn_80238A74(150, 63, gLodDebugText, 0xFF2DC82D);
+        DrawUIText(150, 63, gLodDebugText, 0xFF2DC82D);
     }
     if (gShowDebugLog) {
         int y = 100;
         DrawUIRect(20, 100, 320, 112, 0x60000000);
         for (int i = 0; i < gDbgLog.count; i++) {
-            fn_80238A74(20, y, gDbgLog.text, -1);
+            DrawUIText(20, y, gDbgLog.text, -1);
             y -= 12;
         }
     }

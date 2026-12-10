@@ -57,7 +57,7 @@ void GamePanic(const char* fmt, ...);  // fatal
 void DebugPrint(const char* fmt, ...);  // warning print
 int sprintf(char* buf, const char* fmt, ...);
 int GetMilliseconds(void);                   // milliseconds
-void fn_80127468(void);
+void UpdateSystemNow(void);
 void SetMemAlignment(int align);
 void UseMem2ForNextAlloc(void);
 void RegisterBackgroundTask(void (*cb)(void), const char* name);
@@ -658,13 +658,13 @@ void InitializeGraphicsSystem(void) {
     gGxFrame = -0x258;
     gRenderMode = 0;
     gRenderTargetTex = 0;
-    fn_80127468();
+    UpdateSystemNow();
     VIInit();
     InitializeVideoMode();
-    fn_80127468();
+    UpdateSystemNow();
     VIConfigure((const GXRenderModeObj*)gRenderMode);
     InitializeFrameBuffer();
-    fn_80127468();
+    UpdateSystemNow();
     SetMemAlignment(0x20);
     UseMem2ForNextAlloc();
     gDynData = new ("gc:dyndata") u8[0x177000];
@@ -672,24 +672,24 @@ void InitializeGraphicsSystem(void) {
     gGxLightSets = new ("local_flist") GXLightSet[0x800];
     gGxLightSetCount = 0;
     InitializeTextureArray();
-    fn_80127468();
+    UpdateSystemNow();
     gGxFifoBuffer = new ("fifo_buf") u8[0x300000];
     gGxFifo = GXInit((void*)gGxFifoBuffer, (u32)0x300000);
     InitVertexFormats();
     InitializeGraphicsContext();
-    fn_80127468();
+    UpdateSystemNow();
     DebugPrint("gx: done with drReset");
     SetupViewportAndInvalidateCaches();
     DebugPrint("gx: done with before render");
-    fn_80127468();
+    UpdateSystemNow();
     ResetGraphicsState();
     DebugPrint("gx: did flip");
-    fn_80127468();
+    UpdateSystemNow();
     RegisterGxResetOnce();
     InitializeRomFont();
     SetupSystemCallbacks();
     VISetPreRetraceCallback((VIRetraceCallback)OnGxPreRetrace);
-    fn_80127468();
+    UpdateSystemNow();
     InitializeBoneManager();
     SetGxRenderFlags(0x17);
     SetBlendMode(kBlendAlpha);
@@ -703,7 +703,7 @@ void InitializeGraphicsSystem(void) {
     ResetVisTests();
     InitializeBlurTexture();
     gGpHangTime = -1;
-    fn_80127468();
+    UpdateSystemNow();
     RegisterBackgroundTask(drIdle, "drIdle");
     RenderLoadingScreen();
     gBlackFrameCount = 0;

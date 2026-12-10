@@ -164,7 +164,7 @@ void PlaceCarAtLinePos(TeleportInfo* t, ILPos* at, f32 a);
 int GetGroundHeightAndNormal(f32* pos, f32* h, int a, int b, int c);
 void fn_8018A08C(DCar* car);
 void RestoreCarDamage(DCar* car);
-void fn_8018B0D0(DCar* car, int mode);
+void SetCarLink(DCar* car, int mode);
 s32* GetPhysicsSeed(void);  // physics.cpp: the race seed
 int IsPhysicsPaused(void);
 int GetPlayerCarIndex(int view);  // car of a local player
@@ -611,7 +611,7 @@ void RecordLapCrossing(DeityCar* c, f32 t) {
                 DebugPrint("deity: car %d finishes at %1.2f on lap %d", c->index, t, nl);
                 c->finished = 1;
                 c->state.mode = 3;
-                fn_8018B0D0(c->car, 3);
+                SetCarLink(c->car, 3);
                 GetGameMode()->Finished(c->car, c->state.place);
                 RecordFinishPlace(c->index, c->state.place);
                 DisableAwardsForCar(c->index);
@@ -895,7 +895,7 @@ void fn_801B235C(void) { SetRaceState(3); }
 
 // Hand a car back to the AI and its HUD slot.
 static inline void ReleaseCar(DeityCar* c) {
-    fn_8018B0D0(c->car, 2);
+    SetCarLink(c->car, 2);
     EnableAwardsForCar(c->index);
 }
 
@@ -1089,7 +1089,7 @@ void DeityCar::Reset(void) {
     finished = 0;
     ai = 0;
     stuck = 0;
-    fn_8018B0D0(car, 0);
+    SetCarLink(car, 0);
     DisableAwardsForCar(index);
     state.mode = 1;
 }

@@ -42,7 +42,7 @@ struct NamePair {
 };
 
 extern "C" {
-u8 fn_802E47F8(int key);
+u8 ScanCodeToKey(int key);
 int IsKeyDown(int key);
 void GetMouseState(s32* x, s32* y, s32* buttons);
 int fn_80129AE8(JoyStatus* out, int chan);
@@ -141,7 +141,7 @@ f32 GetJoystickAxisValue(const Binding* b);
 f32 GetPrevBindingAxis(const Binding* b);
 int WasBindingPressed(const Binding* b);
 int IsBindingPressed(const Binding* b);
-int fn_801A8EE4(Binding* b);
+int IsDigitalBinding(Binding* b);
 int ControlExists(const Binding* b);
 void GetBindingName(char* out, int len, Binding* b);
 void BindInputToDevice(Binding* b, const char* name);
@@ -160,44 +160,44 @@ const NamePair* FindInputBindingByName(const char* name) {
 
 void InitializeInputBindings(void) {
     if (!gKeyCodesFilled) {
-        gBindEntries[73].key = fn_802E47F8(0x1E);
-        gBindEntries[74].key = fn_802E47F8(0x30);
-        gBindEntries[75].key = fn_802E47F8(0x2E);
-        gBindEntries[76].key = fn_802E47F8(0x20);
-        gBindEntries[77].key = fn_802E47F8(0x12);
-        gBindEntries[78].key = fn_802E47F8(0x21);
-        gBindEntries[79].key = fn_802E47F8(0x22);
-        gBindEntries[80].key = fn_802E47F8(0x23);
-        gBindEntries[81].key = fn_802E47F8(0x17);
-        gBindEntries[82].key = fn_802E47F8(0x24);
-        gBindEntries[83].key = fn_802E47F8(0x25);
-        gBindEntries[84].key = fn_802E47F8(0x26);
-        gBindEntries[85].key = fn_802E47F8(0x32);
-        gBindEntries[86].key = fn_802E47F8(0x31);
-        gBindEntries[87].key = fn_802E47F8(0x18);
-        gBindEntries[88].key = fn_802E47F8(0x10);
-        gBindEntries[89].key = fn_802E47F8(0x13);
-        gBindEntries[90].key = fn_802E47F8(0x1F);
-        gBindEntries[91].key = fn_802E47F8(0x16);
-        gBindEntries[92].key = fn_802E47F8(0x2F);
-        gBindEntries[93].key = fn_802E47F8(0x11);
-        gBindEntries[94].key = fn_802E47F8(0x2D);
-        gBindEntries[95].key = fn_802E47F8(0x15);
-        gBindEntries[96].key = fn_802E47F8(0x2C);
-        gBindEntries[97].key = fn_802E47F8(0x7);
-        gBindEntries[98].key = fn_802E47F8(0x8);
-        gBindEntries[99].key = fn_802E47F8(0x9);
-        gBindEntries[100].key = fn_802E47F8(0xA);
-        gBindEntries[101].key = fn_802E47F8(0xB);
-        gBindEntries[102].key = fn_802E47F8(0x1A);
-        gBindEntries[103].key = fn_802E47F8(0x1B);
-        gBindEntries[104].key = fn_802E47F8(0x27);
-        gBindEntries[105].key = fn_802E47F8(0x28);
-        gBindEntries[106].key = fn_802E47F8(0x33);
-        gBindEntries[107].key = fn_802E47F8(0x34);
-        gBindEntries[108].key = fn_802E47F8(0x35);
-        gBindEntries[109].key = fn_802E47F8(0xC);
-        gBindEntries[110].key = fn_802E47F8(0xD);
+        gBindEntries[73].key = ScanCodeToKey(0x1E);
+        gBindEntries[74].key = ScanCodeToKey(0x30);
+        gBindEntries[75].key = ScanCodeToKey(0x2E);
+        gBindEntries[76].key = ScanCodeToKey(0x20);
+        gBindEntries[77].key = ScanCodeToKey(0x12);
+        gBindEntries[78].key = ScanCodeToKey(0x21);
+        gBindEntries[79].key = ScanCodeToKey(0x22);
+        gBindEntries[80].key = ScanCodeToKey(0x23);
+        gBindEntries[81].key = ScanCodeToKey(0x17);
+        gBindEntries[82].key = ScanCodeToKey(0x24);
+        gBindEntries[83].key = ScanCodeToKey(0x25);
+        gBindEntries[84].key = ScanCodeToKey(0x26);
+        gBindEntries[85].key = ScanCodeToKey(0x32);
+        gBindEntries[86].key = ScanCodeToKey(0x31);
+        gBindEntries[87].key = ScanCodeToKey(0x18);
+        gBindEntries[88].key = ScanCodeToKey(0x10);
+        gBindEntries[89].key = ScanCodeToKey(0x13);
+        gBindEntries[90].key = ScanCodeToKey(0x1F);
+        gBindEntries[91].key = ScanCodeToKey(0x16);
+        gBindEntries[92].key = ScanCodeToKey(0x2F);
+        gBindEntries[93].key = ScanCodeToKey(0x11);
+        gBindEntries[94].key = ScanCodeToKey(0x2D);
+        gBindEntries[95].key = ScanCodeToKey(0x15);
+        gBindEntries[96].key = ScanCodeToKey(0x2C);
+        gBindEntries[97].key = ScanCodeToKey(0x7);
+        gBindEntries[98].key = ScanCodeToKey(0x8);
+        gBindEntries[99].key = ScanCodeToKey(0x9);
+        gBindEntries[100].key = ScanCodeToKey(0xA);
+        gBindEntries[101].key = ScanCodeToKey(0xB);
+        gBindEntries[102].key = ScanCodeToKey(0x1A);
+        gBindEntries[103].key = ScanCodeToKey(0x1B);
+        gBindEntries[104].key = ScanCodeToKey(0x27);
+        gBindEntries[105].key = ScanCodeToKey(0x28);
+        gBindEntries[106].key = ScanCodeToKey(0x33);
+        gBindEntries[107].key = ScanCodeToKey(0x34);
+        gBindEntries[108].key = ScanCodeToKey(0x35);
+        gBindEntries[109].key = ScanCodeToKey(0xC);
+        gBindEntries[110].key = ScanCodeToKey(0xD);
         gKeyCodesFilled = 1;
     }
     gBindableControls = gBindEntries;
@@ -260,7 +260,7 @@ int FindValidInputBinding(Binding* out) {
             b.latched = 0;
             CopyBindingEntry(&b, &gBindableControls[i]);
             if (b.type != 5 && b.type != 6) {
-                if (fn_801A8EE4(&b)) {
+                if (IsDigitalBinding(&b)) {
                     if (IsBindingPressed(&b) && !WasBindingPressed(&b)) {
                         *out = b;
                         return 1;
@@ -479,7 +479,7 @@ int IsBindingJustPressed(Binding* b) {
     return 0;
 }
 
-int fn_801A8EE4(Binding* b) {
+int IsDigitalBinding(Binding* b) {
     return b->type == 1 || b->type == 3 || b->type == 4 || b->type == 6;
 }
 

@@ -1,7 +1,7 @@
 // Video setup (0x802C2A48-0x802C2CAC): picks the video mode, brings up and tears down the
 // graphics modules, and keeps the clear color. Names are guesses.
 // Also the fog range, and FinishVideoFrame, which shows the frame and runs the HOME menu logic and the
-// background tasks (fn_80127468). Talks to: gx, mrender, texture, glare, unk_80127398, bg.
+// background tasks (UpdateSystemNow). Talks to: gx, mrender, texture, glare, unk_80127398, bg.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/blendpair.h"
@@ -39,7 +39,7 @@ void DeleteJointPool(void);
 void ReleaseTextureCache(void);
 void fn_802CF5FC(void);
 void ResetGraphicsState(void);
-void fn_80127468(void);
+void UpdateSystemNow(void);
 void fn_801279B8(void);
 void fn_802E4C18(int x);
 void SetFogRange(f32 a, f32 b, f32 c);
@@ -101,7 +101,7 @@ void ShutdownVideo(void) {
 
 void FinishVideoFrame(void) {
     ResetGraphicsState();
-    fn_80127468();
+    UpdateSystemNow();
     fn_801279B8();
     fn_802E4C18(0);
 }

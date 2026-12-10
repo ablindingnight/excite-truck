@@ -85,14 +85,14 @@ void EndUITextDraw(void) {
 
 int GetUITextHeight(void) { return 0.4f * GetGTextFontHeight(gUiFont); }
 
-void fn_80238A74(int x, int y, const char* text, u32 color) { DrawUIOverlayText(x, y - 3, text, color, 9); }
+void DrawUIText(int x, int y, const char* text, u32 color) { DrawUIOverlayText(x, y - 3, text, color, 9); }
 
 void DrawUITextF(int x, int y, u32 color, const char* fmt, ...) {
     char buf[0x100];
     va_list args;
     va_start(args, fmt);
     vsprintf(buf, fmt, args);
-    fn_80238A74(x, y, buf, color);
+    DrawUIText(x, y, buf, color);
 }
 
 void DrawUIRect(int x0, int y0, int x1, int y1, u32 color) {

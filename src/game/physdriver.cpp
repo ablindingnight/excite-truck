@@ -24,7 +24,7 @@ int IsPhysicsPaused(void);
 int AreRivalsEnabled(void);
 int fn_801B526C(void);
 int IsInterludePlaying(void);
-int fn_801A8EE4(void* b);  // button held
+int IsDigitalBinding(void* b);  // button held
 int IsBindingJustPressed(void* b);  // button pressed
 void PostPlayerButtonEvent(int car, u32 kind, u32 idx);
 s32 GetCameraMode(int car);
@@ -321,7 +321,7 @@ inline void PhysDriver::Update(f32 dt) {
             }
         }
     }
-    if (forced || fn_801A8EE4(&steerLeftButton) || fn_801A8EE4(&steerRightButton)) {
+    if (forced || IsDigitalBinding(&steerLeftButton) || IsDigitalBinding(&steerRightButton)) {
         {
             f32 rate;
             f32 ret = 1.9f * (rate = 2.5f * steerSpeed);
@@ -395,7 +395,7 @@ inline void PhysDriver::Update(f32 dt) {
     } else if (dthr && ControlExists(&digThrottleButton)) {
         b = &digThrottleButton;
     }
-    if (forced || dthr || fn_801A8EE4(b)) {
+    if (forced || dthr || IsDigitalBinding(b)) {
         {
             f32 up = 6.0f * thrSpeed;
             f32 down = 1.5f * up;
@@ -408,7 +408,7 @@ inline void PhysDriver::Update(f32 dt) {
     } else {
         throttle = ApplyDeadzoneAndOvershoot(GetJoystickAxisValue(b), thrDead, thrOver);
     }
-    if (forced || fn_801A8EE4(&throttle2Button)) {
+    if (forced || IsDigitalBinding(&throttle2Button)) {
         {
             f32 up = 6.0f * thrSpeed;
             f32 down = 1.5f * up;
@@ -428,7 +428,7 @@ inline void PhysDriver::Update(f32 dt) {
     } else if (dbrk && ControlExists(&digBrakingButton)) {
         bb = &digBrakingButton;
     }
-    if (forced || dbrk || fn_801A8EE4(bb)) {
+    if (forced || dbrk || IsDigitalBinding(bb)) {
         {
             f32 up = 12.0f * brkSpeed;
             f32 down = 6.0f * brkSpeed;
@@ -446,7 +446,7 @@ inline void PhysDriver::Update(f32 dt) {
         brake = ApplyDeadzoneAndOvershoot(GetJoystickAxisValue(bb), brkDead, brkOver);
     }
     }
-    if (forced || fn_801A8EE4(&braking2Button)) {
+    if (forced || IsDigitalBinding(&braking2Button)) {
         {
             f32 up = 12.0f * brkSpeed;
             f32 down = 6.0f * brkSpeed;
@@ -471,7 +471,7 @@ inline void PhysDriver::Update(f32 dt) {
         }
         reverseHeld = rev;
     }
-    if (fn_801A8EE4(&clutchButton)) {
+    if (IsDigitalBinding(&clutchButton)) {
         if (IsBindingPressed(&clutchButton)) {
             clutchInput += 10.0f * dt;
         } else if (clutchInput > 0.0f) {
@@ -741,7 +741,7 @@ extern "C" void PhysDriverUpdate(f32 dt) {
 }
 
 int PhysDriver::vf5C(void) {
-    return forced || fn_801A8EE4(&steerLeftButton) || fn_801A8EE4(&steerRightButton);
+    return forced || IsDigitalBinding(&steerLeftButton) || IsDigitalBinding(&steerRightButton);
 }
 
 extern "C" void UpdatePhysDrivers(f32 dt) {
@@ -982,11 +982,11 @@ f32 PhysDriver::Roll(void) { return rollInput; }
 u8 PhysDriver::LookBack(void) { return lookBackHeld; }
 
 int PhysDriver::vf60(void) {
-    return forced || fn_801A8EE4(&brakingButton);
+    return forced || IsDigitalBinding(&brakingButton);
 }
 
 int PhysDriver::vf64(void) {
-    return forced || fn_801A8EE4(&throttleButton);
+    return forced || IsDigitalBinding(&throttleButton);
 }
 
 u8 PhysDriver::vf68(void) { return b344; }

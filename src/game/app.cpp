@@ -62,7 +62,7 @@ void WaitForResourceSet(const char* res);
 void GetMilliseconds(void);
 void LoadOptionsFile(void);
 void InitVideo(int);
-void fn_80127464(void);
+void KeepSystemAlive(void);
 void InitializeSoundManager(void);
 void InitializeUIDrawingContext(void);
 void InitializeLanguageSettings(void);
@@ -195,8 +195,8 @@ void AppInit(void) {
     WaitForResourceSet("genesis.res");
     LoadOptionsFile();
     InitVideo(gInitialVideoMode);
-    fn_80127464();
-    fn_80127464();
+    KeepSystemAlive();
+    KeepSystemAlive();
     InitializeSoundManager();
     InitializeUIDrawingContext();
     InitializeLanguageSettings();
@@ -204,15 +204,15 @@ void AppInit(void) {
     fn_802E712C();
     LoadTimerInit();
     LoadTimerBegin("app_begin", 1, 1, 12538.0f);
-    fn_80127464();
+    KeepSystemAlive();
     WaitForResourceSet("common.res");
     LoadEscapeSequenceData();
     InitializeLeagueData();
     DriverInit();
     LoadTimerProgress();
-    fn_80127464();
+    KeepSystemAlive();
     LoadTimerProgress();
-    fn_80127464();
+    KeepSystemAlive();
     LoadDebugGeometry();
     RaceInit();
     IdentInit();
@@ -227,7 +227,7 @@ void AppInit(void) {
     UnlocksInit();
     fn_802789A8();
     RoadSoundInit();
-    fn_80127464();
+    KeepSystemAlive();
     LoadingInitHook();
     UIBegin();
     fn_802E986C(ShowMemCardStatus);
@@ -239,7 +239,7 @@ void AppInit(void) {
     fn_802E9880(ShowMemoryCardNotFoundDialog);
     fn_802E9888(ShowSettingsCorruptDialog);
     fn_802789AC();
-    fn_80127464();
+    KeepSystemAlive();
     ClearKeyQueue();
     PlayAttractMovie();
 }

@@ -36,7 +36,7 @@ s32 GetMilliseconds(void);                   // milliseconds
 void ResetSystem(int a);
 void RegisterResetCallback(int (*cb)(int, int), const char* name);
 const char* GetLocalizedString(const char* key);  // localized text
-void fn_80127464(void);
+void KeepSystemAlive(void);
 void RegisterBackgroundTask(void (*cb)(void), const char* name);
 void RemoveBackgroundFunction(void (*cb)(void));
 void SetMemAlignment(int a);
@@ -186,7 +186,7 @@ int RunTranslatedNandDialog(const Dialog* d) {
     return gNandDialogHost->Run(&c);
 }
 
-void MemCardEndCallback(void) { fn_80127464(); }
+void MemCardEndCallback(void) { KeepSystemAlive(); }
 
 void AcquireNandDialogHost(void) {
     if (gNandDialogDepth == 0) {

@@ -51,11 +51,11 @@ void UpdateSystem(void) {
     UpdateBackgroundTasksIfDue();
 }
 
-void fn_80127464(void) {
+void KeepSystemAlive(void) {
     UpdateSystem();
 }
 
-void fn_80127468(void) {
+void UpdateSystemNow(void) {
     RunHomeMenu();
     UpdateBackgroundTasksNow();
 }

@@ -109,7 +109,7 @@ u8* gReplayPacketBuffers[4];
 
 s32 gHybridDriverCount;
 f32 lbl_8055E51C;
-u8 lbl_8055E520;
+u8 gDriverWarningShown;
 u8 lbl_8055E521;
 u8 lbl_8055E522;
 u8 gShowDriverWarnings;
@@ -385,7 +385,7 @@ HybridDriver::HybridDriver(u32 a, u32 b) {
     }
     gHybridDrivers[gHybridDriverCount++] = this;
     f38 = 1;
-    lbl_8055E520 = 0;
+    gDriverWarningShown = 0;
     gShowDriverWarnings = 0;
     ai = (IDriver*)a;
     player = (PlayerDriver*)b;
@@ -747,7 +747,7 @@ void HybridDriver::v48(void) {
             ideal->il.mode = 0;
         }
     }
-    if (active == player && gShowDriverWarnings && !lbl_8055E520) {
+    if (active == player && gShowDriverWarnings && !gDriverWarningShown) {
         int off = 0;
         for (int i = 0; i < 4; i++) {
             if (!fn_80190368(body->wheels[i].groundH)) {
@@ -755,7 +755,7 @@ void HybridDriver::v48(void) {
             }
         }
         if (off) {
-            lbl_8055E520 = 1;
+            gDriverWarningShown = 1;
             fn_801797A8(pad, "\x01" "Don't leave the road!");
         }
     }
@@ -809,7 +809,7 @@ void HybridDriver::Update(void) {
 
 void HybridDriver::Reset(void) {
     SetMode(this, 0);
-    lbl_8055E520 = 0;
+    gDriverWarningShown = 0;
     Recorder* o = rec;
     if (IsReplayRecording()) {
         o->pos = 0;
@@ -837,8 +837,8 @@ void HybridDriver::OnImpulse(const RVec3* a_, RVec3* b_, int c, u8* d_) {
     if (!active) {
         return;
     }
-    if (active == player && gShowDriverWarnings && !lbl_8055E520 && c != 1) {
-        lbl_8055E520 = 1;
+    if (active == player && gShowDriverWarnings && !gDriverWarningShown && c != 1) {
+        gDriverWarningShown = 1;
         fn_801797A8(pad, "Hit object!");
     }
     active->OnImpulse(a_, b_, c, d_);

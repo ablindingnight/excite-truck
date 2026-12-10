@@ -47,7 +47,7 @@ void UIDisableGroup(int i);
 void gArtForget(u8* p);
 void ReleaseImage(u8* p);
 void ReleaseGTextFont(u8* p);
-void fn_80127464(void);
+void KeepSystemAlive(void);
 void BusyWaitMilliseconds(int ms);
 void StopMusicTrack(void);
 int IsChallengePathDone(int i);
@@ -415,7 +415,7 @@ int HandleE3TrackSelection(void) {
 void FadeOutMenuMusic(void) {
     for (int i = 0; i < 50; i++) {
         SetMenuMusicScale(1.0f - (f32)i / 49.0f);
-        fn_80127464();
+        KeepSystemAlive();
         BusyWaitMilliseconds(16);
     }
     StopMusicTrack();

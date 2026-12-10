@@ -37,7 +37,7 @@ void FreeValueTable(ValueTable* table);
 s32 LoadTextureByName(const char* name, int a);  // texture handle
 void gxForgetTexture(s32 tex);
 int GetSurfaceTypeId(const char* name);  // surface type by name
-void fn_80127464(void);             // keep alive
+void KeepSystemAlive(void);             // keep alive
 void AddTedashStat(const char* name, u32* value);
 int HasSwlmap(void);
 void InitializeTreeHitSystem(void);
@@ -518,7 +518,7 @@ static inline void LoadTreeSet(TListEntry* e, TreeType* t) {
                 r.dz *= inv;
                 InitTreeRec(&s->list->data[j], &r, t);
                 if ((j & 0x3F) == 0) {
-                    fn_80127464();
+                    KeepSystemAlive();
                 }
             }
             LinkTreeCells(s->frames);

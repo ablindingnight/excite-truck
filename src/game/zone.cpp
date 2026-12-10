@@ -67,7 +67,7 @@ extern "C" {
 
 void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
-extern "C" f32 fn_8013CB3C(void);
+extern "C" f32 GetZonePhysicsTime(void);
 extern u8 gZoneSuddenDeath;
 
 extern f32 gPhysicsTime;     // current race time
@@ -266,7 +266,7 @@ struct ZoneCar {
     void EndCombo(void) {
         if (combo > 0) {
             lastCombo = combo;
-            comboEndT = fn_8013CB3C();
+            comboEndT = GetZonePhysicsTime();
             combo = 0;
         }
     }
@@ -720,7 +720,7 @@ public:
         return Round(bonus * levels->levels[lvl].mult);
     }
     int TimeBonusPoints(ZoneCar* c) {
-        if (gZoneTuning.BonusAt(fn_8013CB3C() - c->bonusT) > 0.0f) {
+        if (gZoneTuning.BonusAt(GetZonePhysicsTime() - c->bonusT) > 0.0f) {
             return Round(gZoneTuning.timeBonus);
         }
         return 0;
@@ -752,7 +752,7 @@ public:
         bonus = TimeBonusPoints(c);
         c->stats.bonus = bonus;
         c->bonus = c->stats.mult * c->stats.one * (c->stats.score * c->stats.one2) + (bonus + c->stats.perfect);
-        c->bonusT = fn_8013CB3C();
+        c->bonusT = GetZonePhysicsTime();
         c->tD8.Start();
         c->tC8.Start();
         c->score += c->bonus;
@@ -824,7 +824,7 @@ extern "C" {
 
 int IsSlowMotionPhysics(int p) { return GetPhysicsSpeedMode() == 2; }
 
-f32 fn_8013CB3C(void) { return gPhysicsTime; }
+f32 GetZonePhysicsTime(void) { return gPhysicsTime; }
 
 int IsZoneNodeNamed(const char* name, ValueNode* n) { return strcmp(n->GetName(), name) == 0; }
 
@@ -1468,7 +1468,7 @@ inline void ZoneMaster::DrawGateBar(const PlainVec3& from, const PlainVec3& to, 
 }
 
 void ZoneMaster::DrawNextGate(void) {
-    f32 t = fn_8013CB3C() - nextT;
+    f32 t = GetZonePhysicsTime() - nextT;
     ZoneCar* c = GetCar(GetViewCar(0));
     Gate* g = c->gate;
     if (g && gZoneTuning.levelupGates - c->gates < 3) {
@@ -1484,7 +1484,7 @@ void ZoneMaster::DrawNextGate(void) {
         if (g == nextGate || PSVECSquareDistance(&g->a, (WatcherPos())) < 40000.0f) {
             if (nextGate != g) {
                 nextGate = g;
-                nextT = fn_8013CB3C();
+                nextT = GetZonePhysicsTime();
             }
             DrawGateBar(g->a, g->b, t);
         }
@@ -1625,7 +1625,7 @@ extern "C" void fn_zone_WideOpen(ILayout* l, int mode, int mult, f32* out) {
 void ZoneMaster::DrawBonus(int p, ZoneCar* c) const {
     if (c->gate) {
         f32 k = c->BonusScale();
-        f32 a = LerpRange(0.0f, gZoneTuning.timeBonusLen, 1.0f, 0.0f, fn_8013CB3C() - c->bonusT - gZoneTuning.timeBonusStartT);
+        f32 a = LerpRange(0.0f, gZoneTuning.timeBonusLen, 1.0f, 0.0f, GetZonePhysicsTime() - c->bonusT - gZoneTuning.timeBonusStartT);
         ArtElem* pie = mainLyt->FindArt("bonus_pie");
         f32 r = pie->w * k;
         f32 x = pie->pos.x;
@@ -1861,7 +1861,7 @@ void ZoneMaster::DrawTimer(int p, ZoneCar* c) const {
             InterpolateTextElement(&item, a, mainLyt->Find("timer_decrease_1"), t);
             PrintTextElem(&item, "-%.0f", f9C);
         }
-        now = fn_8013CB3C();
+        now = GetZonePhysicsTime();
         for (i = 0; events.a.Get(i); i++) {
             age = events.a.Get(i)->Age(now, 1.0f);
             ArtElem* s0 = mainLyt->FindArt("ring_bonus_star_0");
@@ -1923,9 +1923,9 @@ void ZoneMaster::DrawGateBonus(int p, ZoneCar* c) const {
             CenterArtElem(&s0);
             if (c->stats.bonus > 0) {
                 DrawLerpedArtElem(&s0, &s2, -1, 0xFFFFFF, tex[3],
-                            LerpRange(0.0f, c->tD8.len / 2, 0.0f, 1.0f, fn_8013CB3C() - c->tD8.start));
+                            LerpRange(0.0f, c->tD8.len / 2, 0.0f, 1.0f, GetZonePhysicsTime() - c->tD8.start));
                 DrawLerpedArtElem(&s1, &s2, -1, 0xFFFFFF, tex[3],
-                            LerpRange(c->tD8.len / 2, c->tD8.len, 0.0f, 1.0f, fn_8013CB3C() - c->tD8.start));
+                            LerpRange(c->tD8.len / 2, c->tD8.len, 0.0f, 1.0f, GetZonePhysicsTime() - c->tD8.start));
             } else {
                 DrawLerpedArtElem(&s1, &s2, -1, 0xFFFFFF, tex[3], Clamp01(c->tD8.Progress() * 2.0f));
             }
@@ -2165,7 +2165,7 @@ void Glow::Draw(ZoneVec3* pts, int n, int c) { DrawLightWall(pts, n, c, lite, gl
 inline void ZoneMaster::UpdateCars(void) {
     for (int i = 0; i < nCars; i++) {
         ZoneCar* c = GetCar(i);
-        f32 now = fn_8013CB3C();
+        f32 now = GetZonePhysicsTime();
         if (c->human && c->done != 1 && GetTimeToGreenFlag() <= 0.0f) {
             if (!Paused(now) && !c->gate && GetCarLap(i) > 0) {
                 c->gate = FirstGate(i);
