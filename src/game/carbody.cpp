@@ -3457,14 +3457,8 @@ struct CbPacket {
     s32 w40;       // 0x40
 };
 
-#define PK_MIN(a, b) ((a) < (b) ? (a) : (b))
-#define PK_MAX(a, b) ((a) > (b) ? (a) : (b))
-// A quantized value v (0..q) back to lo..lo+span.
-static inline f32 PkNorm(u32 v, f32 lo, f32 range) {
-    f32 x = PK_MIN(1.0f, ((f32)v - lo) / range);
-    return PK_MAX(x, 0.0f);
-}
-static inline f32 PkUnpack(u32 v, f32 q, f32 lo, f32 span) { f32 r = PkNorm(v, 0.0f, q); return lo + r * span; }
+// A quantized value v (0..q) back to lo..hi.
+static inline f32 PkUnpack(u32 v, f32 q, f32 lo, f32 hi) { return LerpRange(0.0f, q, lo, hi, v); }
 
 static inline void PkCopy(void* dst, const void* src, int n) {
     u8* d = (u8*)dst;
@@ -3491,11 +3485,11 @@ void ApplyPackets__7CarBodyFfP7RPacketPC7RPacketPlPl(CarBody* p, f32 t, const Cb
         p->RigidBody::ApplyPackets(t, (RPacket*)cur, (const RPacket*)prev, na, nb);
     }
     p->speed = p->f25CC = p->forwardSpeed = PSVECMag(&p->vel);
-    f32 v0 = PkUnpack(prev->rpm, 65535.0f, -2000.0f, 14000.0f);
-    f32 v1 = PkUnpack(cur->rpm, 65535.0f, -2000.0f, 14000.0f);
+    f32 v0 = PkUnpack(prev->rpm, 65535.0f, -2000.0f, 12000.0f);
+    f32 v1 = PkUnpack(cur->rpm, 65535.0f, -2000.0f, 12000.0f);
     p->engineRpm = Lerp(v1, v0, t);
-    v0 = PkUnpack(prev->steer, 255.0f, -1.2f, 2.4f);
-    v1 = PkUnpack(cur->steer, 255.0f, -1.2f, 2.4f);
+    v0 = PkUnpack(prev->steer, 255.0f, -1.2f, 1.2f);
+    v1 = PkUnpack(cur->steer, 255.0f, -1.2f, 1.2f);
     p->steerInput = p->steerAmount = Lerp(v1, v0, t);
     if (cur->boost) {
         f32 boost;
@@ -3529,8 +3523,8 @@ void ApplyPackets__7CarBodyFfP7RPacketPC7RPacketPlPl(CarBody* p, f32 t, const Cb
         f32 s1 = PkUnpack(c[2], 255.0f, 0.0f, 2.0f);
         w->prevSlip = w->slip = Lerp(s1, s0, t);
         f32 a0;
-        f32 a1 = PkUnpack(c[0], 255.0f, -6.2831855f, 2.0f * 6.2831855f);
-        a0 = PkUnpack(q[0], 255.0f, -6.2831855f, 2.0f * 6.2831855f);
+        f32 a1 = PkUnpack(c[0], 255.0f, -6.2831855f, 6.2831855f);
+        a0 = PkUnpack(q[0], 255.0f, -6.2831855f, 6.2831855f);
         if (a0 > a1) {
             if (a0 - a1 > 3.1415927f) {
                 a1 += 6.2831855f;
@@ -3540,8 +3534,8 @@ void ApplyPackets__7CarBodyFfP7RPacketPC7RPacketPlPl(CarBody* p, f32 t, const Cb
         }
         w->spin = Lerp(a1, a0, t);
         f32 l1;
-        f32 l0 = PkUnpack(q[1], 255.0f, -100.0f, 200.0f);
-        l1 = PkUnpack(c[1], 255.0f, -100.0f, 200.0f);
+        f32 l0 = PkUnpack(q[1], 255.0f, -100.0f, 100.0f);
+        l1 = PkUnpack(c[1], 255.0f, -100.0f, 100.0f);
         w->load = Lerp(l1, l0, t);
         f32 k0 = PkUnpack(q[3], 255.0f, 0.0f, 10.0f);
         f32 k1 = PkUnpack(c[3], 255.0f, 0.0f, 10.0f);
