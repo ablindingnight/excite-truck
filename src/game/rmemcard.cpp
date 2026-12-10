@@ -75,6 +75,27 @@ public:
 };
 
 // One asynchronous file write.
+// Writer::state: one NAND file write (create, open, write, close). Each NAND_START names the next
+// state. A refused or failed call stops in kWriterFailed with err set.
+enum NandWriterState {
+    kWriterFailed = 0,    // stopped on an error (err holds the NAND result)
+    kWriterDone = 1,      // written (also the initial state)
+    kWriterCreate = 2,    // start NANDCreateAsync
+    kWriterCreating = 3,  // create done: start the open
+    kWriterOpening = 4,   // open done: start the write
+    kWriterWriting = 5,   // write done: start the close
+    kWriterClosing = 6    // close done
+};
+
+// SaveTask::state: a save writes the banner file, then the data file.
+enum SaveTaskState {
+    kSaveIdle = 0,    // idle (also after a successful save)
+    kSaveFailed = 1,  // a write failed; HandleMemcardAsyncError shows w.err
+    kSaveStart = 2,
+    kSaveBanner = 3,  // writing the banner
+    kSaveData = 4     // writing the data
+};
+
 struct Writer {
     s32 state;         // offset 0x0
     u32 len;           // offset 0x4
@@ -90,8 +111,8 @@ struct Writer {
 
 struct SaveTask {
     SaveTask(void) {  // run by the unit's static initializer for gMemcardSaveTask
-        state = 0;
-        w.state = 1;
+        state = kSaveIdle;
+        w.state = kWriterDone;
     }
     s32 state;          // offset 0x0
     Writer w;           // offset 0x4
@@ -407,8 +428,8 @@ int ReadMemoryCardFile(const char* name, void* dst, s32 size) {
 
 void HandleNANDWriteOperation(Writer* w);
 void StartNandWrite(Writer* w, const char* name, const void* buf, u32 len);
-int fn_802E91BC(Writer* w);
-int IsWriterIdle(Writer* w);
+int IsWriterStopped(Writer* w);
+int IsWriterFailed(Writer* w);
 void FinishSaveTask(SaveTask* t);
 void FailSaveTask(SaveTask* t);
 
@@ -416,23 +437,23 @@ inline void ProcessSaveTask(void) {
     HandleNANDWriteOperation(&gMemcardSaveTask.w);
     SaveTask* t = &gMemcardSaveTask;
     switch (gMemcardSaveTask.state) {
-    case 2:
+    case kSaveStart:
         StartNandWrite(&t->w, kBannerName, t->banner, t->bannerSize);
-        gMemcardSaveTask.state = 3;
+        gMemcardSaveTask.state = kSaveBanner;
         break;
-    case 3:
-        if (fn_802E91BC(&t->w)) {
-            if (!IsWriterIdle(&t->w)) {
+    case kSaveBanner:
+        if (IsWriterStopped(&t->w)) {
+            if (!IsWriterFailed(&t->w)) {
                 StartNandWrite(&t->w, t->name, t->data, t->size);
-                gMemcardSaveTask.state = 4;
+                gMemcardSaveTask.state = kSaveData;
             } else {
                 FailSaveTask(t);
             }
         }
         break;
-    case 4:
-        if (fn_802E91BC(&t->w)) {
-            if (!IsWriterIdle(&t->w)) {
+    case kSaveData:
+        if (IsWriterStopped(&t->w)) {
+            if (!IsWriterFailed(&t->w)) {
                 FinishSaveTask(t);
             } else {
                 FailSaveTask(t);
@@ -448,7 +469,7 @@ inline void FinishSaveTask(SaveTask* t) {
     t->bannerSize = 0;
     t->data = 0;
     t->size = 0;
-    t->state = 0;
+    t->state = kSaveIdle;
 }
 
 inline void FailSaveTask(SaveTask* t) {
@@ -457,12 +478,12 @@ inline void FailSaveTask(SaveTask* t) {
     t->bannerSize = 0;
     t->data = 0;
     t->size = 0;
-    t->state = 1;
+    t->state = kSaveFailed;
 }
 
-inline int IsWriterIdle(Writer* w) { return w->state == 0; }
+inline int IsWriterFailed(Writer* w) { return w->state == kWriterFailed; }
 
-inline int fn_802E91BC(Writer* w) { return w->state < 2; }
+inline int IsWriterStopped(Writer* w) { return w->state < kWriterCreate; }
 
 inline void StartNandWrite(Writer* w, const char* name, const void* buf, u32 len) {
     w->buf = buf;
@@ -472,78 +493,78 @@ inline void StartNandWrite(Writer* w, const char* name, const void* buf, u32 len
     w->err = 0;
     w->done = 0;
     w->result = 0;
-    w->state = 2;
+    w->state = kWriterCreate;
     DebugPrint(kStartWrite, len, name);
 }
 
 inline void SetWriteResult(s32 result, void* block);
 
 // Starts one NAND call; a refused call ends the write.
-#define NAND_START(call, name, next, closeOnFail)      {                                                         w->done = 0;                                          w->result = 0;                                        s32 r = call;                                         if (r != 0) {                                             DebugPrint(kNandFailure, name, r);             w->state = 0;                                         w->err = r;                                           if (closeOnFail) {                                        NANDClose((NANDFileInfo*)w->file);                               }                                                 } else {                                                  w->state = next;                                  }                                                 }
+#define NAND_START(call, name, next, closeOnFail)      {                                                         w->done = 0;                                          w->result = 0;                                        s32 r = call;                                         if (r != 0) {                                             DebugPrint(kNandFailure, name, r);             w->state = kWriterFailed;                                         w->err = r;                                           if (closeOnFail) {                                        NANDClose((NANDFileInfo*)w->file);                               }                                                 } else {                                                  w->state = next;                                  }                                                 }
 
 inline void HandleNANDWriteOperation(Writer* w) {
     s32 res;
     switch (w->state) {
-    case 2:
-        NAND_START(NANDCreateAsync(w->name, 0x30, 0, SetWriteResult, &w->user), kCreateStart, 3, 0);
+    case kWriterCreate:
+        NAND_START(NANDCreateAsync(w->name, 0x30, 0, SetWriteResult, &w->user), kCreateStart, kWriterCreating, 0);
         break;
-    case 3:
+    case kWriterCreating:
         if (!w->done) {
             break;
         }
         res = w->result;
-        if (res == 0 || res == -6) {
-            NAND_START(NANDOpenAsync((const char*)w->name, (NANDFileInfo*)w->file, (u8)2, (NANDAsyncCallback)SetWriteResult, (NANDCommandBlock*)&w->user), kOpenStart, 4, 0);
+        if (res == 0 || res == NAND_RESULT_EXISTS) {
+            NAND_START(NANDOpenAsync((const char*)w->name, (NANDFileInfo*)w->file, (u8)2, (NANDAsyncCallback)SetWriteResult, (NANDCommandBlock*)&w->user), kOpenStart, kWriterOpening, 0);
         } else {
-            if (res == -11) {
+            if (res == NAND_RESULT_MAXFILES) {
                 gSavingDisabled = 1;
                 ShowNandDialog(5);
             }
             res = w->result;
             DebugPrint(kNandFailure, kCreateComplete, res);
             w->err = res;
-            w->state = 0;
+            w->state = kWriterFailed;
         }
         break;
-    case 4:
+    case kWriterOpening:
         if (!w->done) {
             break;
         }
         res = w->result;
         if (res == 0) {
-            NAND_START(NANDWriteAsync((NANDFileInfo*)w->file, (const void*)w->buf, (u32)w->len, (NANDAsyncCallback)SetWriteResult, (NANDCommandBlock*)&w->user), kWriteStart, 5, 1);
+            NAND_START(NANDWriteAsync((NANDFileInfo*)w->file, (const void*)w->buf, (u32)w->len, (NANDAsyncCallback)SetWriteResult, (NANDCommandBlock*)&w->user), kWriteStart, kWriterWriting, 1);
         } else {
             DebugPrint(kNandFailure, kOpenComplete, res);
             w->err = res;
-            w->state = 0;
+            w->state = kWriterFailed;
         }
         break;
-    case 5:
+    case kWriterWriting:
         if (!w->done) {
             break;
         }
         res = w->result;
         if (res == (s32)w->len) {
-            NAND_START(NANDCloseAsync((NANDFileInfo*)w->file, (NANDAsyncCallback)SetWriteResult, (NANDCommandBlock*)&w->user), kCloseStart, 6, 1);
+            NAND_START(NANDCloseAsync((NANDFileInfo*)w->file, (NANDAsyncCallback)SetWriteResult, (NANDCommandBlock*)&w->user), kCloseStart, kWriterClosing, 1);
         } else {
             DebugPrint(kNandFailure, kWriteComplete, res);
             w->err = res;
-            w->state = 0;
+            w->state = kWriterFailed;
             NANDClose((NANDFileInfo*)w->file);
         }
         break;
-    case 6:
+    case kWriterClosing:
         if (!w->done) {
             break;
         }
         res = w->result;
         if (res == 0) {
-            w->state = 1;
+            w->state = kWriterDone;
             DebugPrint(kWrote, w->len, w->name);
         } else {
             DebugPrint(kNandFailure, kCloseComplete, res);
             w->err = res;
-            w->state = 0;
+            w->state = kWriterFailed;
             NANDClose((NANDFileInfo*)w->file);
         }
         break;
@@ -558,7 +579,7 @@ inline void SetWriteResult(s32 result, void* block) {
 
 int BlockOnSaveTask(const char* what, void (*poll)(void)) {
     s32 start = GetMilliseconds();
-    while (gMemcardSaveTask.state >= 2) {
+    while (gMemcardSaveTask.state >= kSaveStart) {
         s32 now = GetMilliseconds();
         if (now < start || now > (start + 4000)) {
             DebugPrint("rmemcard: (%s) timeout while blocking (%d ms)", what, now - start);
@@ -586,7 +607,7 @@ int SaveGameFile(const char* name, const void* data, s32 size) {
     }
     memcpy(gMemcardAsyncBuffer, data, size);
     u8* buf = gMemcardAsyncBuffer;
-    gMemcardSaveTask.state = 2;
+    gMemcardSaveTask.state = kSaveStart;
     SaveTask* t = &gMemcardSaveTask;
     t->banner = LoadBanner(&t->bannerSize);
     t->data = buf;
@@ -601,14 +622,14 @@ void HandleMemcardAsyncError(void) {
     }
     s32 state = gMemcardSaveTask.state;
     gHandlingMemcardError = 1;
-    if (state == 1) {
+    if (state == kSaveFailed) {
         switch (gMemcardSaveTask.w.err) {
-        case 0:
+        case NAND_RESULT_OK:
             break;
-        case -9:
+        case NAND_RESULT_MAXBLOCKS:
             ShowNandDialog(6);
             break;
-        case -11:
+        case NAND_RESULT_MAXFILES:
             ShowNandDialog(5);
             break;
         default:
