@@ -11,6 +11,7 @@
 #include "game/faninfo.h"
 #include "game/idealline.h"
 #include "game/v2.h"
+#include "game/vec2.h"
 #include "game/vec3_init.h"
 #include "game/math_types.h"
 #include <math.h>
@@ -76,14 +77,6 @@ void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
 void operator delete(void* p);
 void operator delete[](void* p);
-
-class Vec2 : public V2 {
-public:
-    Vec2(void);  // out of line (empty, defined in another unit): retail calls it at each default construction
-    Vec2(const V2& v) { *this = (const Vec2&)v; }
-    Vec2& operator=(const Vec2& v);
-    void SetXZ(const Vec3& v);
-};
 
 inline void AddScaled(V2* r, const V2* a, f32 s, const V2* b);
 inline f32 Dot(const V2* a, const V2* b);

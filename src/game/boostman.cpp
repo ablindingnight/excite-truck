@@ -7,6 +7,7 @@
 #include "game/moduletag.h"
 #include "game/spot.h"
 #include "game/v2.h"
+#include "game/vec2.h"
 #include "game/arrayref.h"
 #include "game/raceopts.h"
 #include "game/gamedb.h"
@@ -27,13 +28,6 @@ void FreeValueTable(ValueTable* t);
 
 void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
-
-class Vec2 : public V2 {
-public:
-    Vec2(void);
-    Vec2(const V2& v) { *this = (const Vec2&)v; }
-    Vec2& operator=(const Vec2& v);
-};
 
 
 #include "game/bound.h"

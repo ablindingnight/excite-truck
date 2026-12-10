@@ -11,6 +11,7 @@
 #include "game/lerpmtx.h"
 #include "game/sqrtf.h"
 #include "game/spot.h"
+#include "game/vec2.h"
 #include "game/sound.h"
 #include "game/raceopts.h"
 #include "game/collshape.h"
@@ -37,13 +38,6 @@ void RemoveAssocValue(void* l);                  // unregister listener
 f32 PSVECDotProduct(const RVec3* a, const RVec3* b);
 void PSVECNormalize(const RVec3* src, RVec3* dst);
 }
-
-// The 2D vector Spot::From takes (game/spot.h declares it), with its out-of-line empty constructor (as in xlobj).
-class Vec2 {
-public:
-    Vec2(void);
-    f32 x, y;
-};
 
 extern "C" void SetRMtxIdentity(RMtx* m);
 
