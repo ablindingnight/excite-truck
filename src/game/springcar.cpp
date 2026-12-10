@@ -84,8 +84,8 @@ struct BodyDesc;
 extern "C" {
 Course* GetGameMode(void);
 int SnapToGroundWithHint(s16* h, RVec3* pos);
-void fn_80265D38(CarBody* b, s32 i);
-void fn_80265D3C(CarBody* b);
+void SpringCarInit(CarBody* b, s32 i);
+void SpringCarDestroy(CarBody* b);
 void DebugPrint(const char* fmt, ...);
 }
 
@@ -104,7 +104,7 @@ SpringCar::SpringCar(Controller* c) { ctl = c; }
 
 void SpringCar::Init(BodyDesc* desc) {
     CarBody::Init(desc);
-    fn_80265D38(this, index);
+    SpringCarInit(this, index);
     f2708 = 0;
     dead = 0;
     lost = 0;
@@ -126,7 +126,7 @@ void SpringCar::SetController(Controller* c) {
 }
 
 SpringCar::~SpringCar(void) {
-    fn_80265D3C(this);
+    SpringCarDestroy(this);
     ctl->Detach();
     delete ctl;
     ctl = 0;

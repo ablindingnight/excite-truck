@@ -8,6 +8,6 @@ extern "C" void OnWorldSetup(void*) {}
 
 extern "C" void OnWorldTeardown(void*) {}
 
-extern "C" void fn_8000D7F8(int, f32) {}
+extern "C" void OnDeityCarUpdate(int, f32) {}
 
 extern "C" void fn_8000D7FC(void) {}

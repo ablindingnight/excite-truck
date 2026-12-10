@@ -112,15 +112,15 @@ int UpdateDisplayAudioMenu(int* result) {
     return 0;
 }
 
-int fn_8023C3CC(int) { return 0; }
+int AdjustMenuOnStep(int) { return 0; }
 
 void ShowAdjustMenu(void) {
     MenuItem items[] = {
         MenuItem(kKeyEscape, -1, AdjustMenuForward),
-        MenuItem(kKeyUp, -10, fn_8023C3CC),
-        MenuItem(kKeyDown, 10, fn_8023C3CC),
-        MenuItem(kKeyLeft, -1, fn_8023C3CC),
-        MenuItem(kKeyRight, 1, fn_8023C3CC),
+        MenuItem(kKeyUp, -10, AdjustMenuOnStep),
+        MenuItem(kKeyDown, 10, AdjustMenuOnStep),
+        MenuItem(kKeyLeft, -1, AdjustMenuOnStep),
+        MenuItem(kKeyRight, 1, AdjustMenuOnStep),
         MenuItem(UiAnimeTick),
         MenuItem(HideRivalsOption),
         sMenuEnd,

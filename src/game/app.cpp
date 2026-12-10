@@ -76,7 +76,7 @@ void RegisterCareerCallbacks(void);
 void RegisterTrackMusicSaveData(void);
 void fn_801AED54(void);
 void fn_802789A8(void);
-void fn_8020CA30(void);
+void RoadSoundInit(void);
 void UIBegin(void);
 void fn_802E986C(void (*)(int));
 void fn_802E9870(void (*)(struct CardTask*));
@@ -100,7 +100,7 @@ void ClearKeyQueue(void);
 
 void StopMusicTrack(void);
 void UIEnd(void);
-void fn_8020CA34(void);
+void RoadSoundShutdown(void);
 void fn_802789B0(void);
 void HandleAppShutdown(void);
 void ZoneShutdown(void);
@@ -226,7 +226,7 @@ void AppInit(void) {
     RepInit();
     UnlocksInit();
     fn_802789A8();
-    fn_8020CA30();
+    RoadSoundInit();
     fn_80127464();
     LoadingInitHook();
     UIBegin();
@@ -253,7 +253,7 @@ void AppShutdown(void) {
     fn_802E986C(NULL);
     UIEnd();
     LoadingShutdownHook();
-    fn_8020CA34();
+    RoadSoundShutdown();
     fn_802789B0();
     UnlocksShutdown();
     RepShutdown();

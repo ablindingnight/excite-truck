@@ -1138,13 +1138,13 @@ const char* fn_802E6ABC(void*) {
     return "!!";
 }
 
-void fn_802E6AC4(void) {
+void OnDtkReset(void) {
     lbl_8055FFB5 = 1;
 }
 
 int DtkResetHandler(int arg0) {
     if (arg0 == 1) {
-        CallFunctionPointer(fn_802E6AC4);
+        CallFunctionPointer(OnDtkReset);
     }
     return 0;
 }

@@ -95,8 +95,8 @@ Link* GetDeityCarByIndex(int car);
 void SetMassListMotion(int car, RMtx* m, RVec3* vel, RVec3* avel);
 int GetRaceState(void);
 void ResetGroundHint(s16* h);
-void fn_80265D40(CarBody* b, s32 i);
-void fn_80265D44(CarBody* b);
+void NetCarInit(CarBody* b, s32 i);
+void NetCarDestroy(CarBody* b);
 Blend* fn_80265D98(void);
 s32 GetMilliseconds(void);  // milliseconds
 void Transform__10CollVolumeFv(CarBody* b);
@@ -159,12 +159,12 @@ void NetCar::Init(BodyDesc* desc) {
     first = 1;
     Clear();
     home.Identity();
-    fn_80265D40(this, index);
+    NetCarInit(this, index);
     steerYawDamping = 1;
 }
 
 NetCar::~NetCar(void) {
-    fn_80265D44(this);
+    NetCarDestroy(this);
     delete[] ptab;
     ptab = 0;
 }

@@ -162,7 +162,7 @@ void* AddLightSet(const void* m);
 void UseGxLightSet(void* m);
 void DrawSurfWithState(MLPrim* p);
 void fn_802DB2A0(void);
-u8* fn_802DB2A8(s32 n);
+u8* AllocMListDL(s32 n);
 void fn_802DB2B0(s32 n);
 void GamePanic(const char* fmt, ...);
 }
@@ -528,7 +528,7 @@ void FlushRenderQueue(int pri) {
                 if (!open) {
                     open = 1;
                     BeginTexturedDraw(tex);
-                    dl = fn_802DB2A8(2 * n);
+                    dl = AllocMListDL(2 * n);
                     if (!dl) {
                         EndTexturedDraw();
                         open = 0;

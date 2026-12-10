@@ -220,9 +220,9 @@ void ResetSmoke(void) {
     gRadiatorSmokeManager->Reset();
 }
 
-void fn_80288A1C(int mode) {}
+void DrawSmoke(int mode) {}
 
-void fn_80288A20(void) {
+void UpdateSmoke(void) {
     if ((f32)__fabs(GetWorldFrameTime()) <= __float_epsilon[0]) {
         return;
     }

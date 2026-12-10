@@ -221,8 +221,8 @@ void UpdateParticleSystems(void);
 void DrawParticleSystems(int mode);
 void InitializeSmokeSystems(void);
 void CleanUpSmokeEffects(void);
-void fn_80288A1C(int mode);
-void fn_80288A20(void);
+void DrawSmoke(int mode);
+void UpdateSmoke(void);
 void InitializeSunFlare(void);
 void FreeSunFlare(void);
 void HideSunFlares(void);
@@ -425,7 +425,7 @@ void UpdateAllEfx(void) {
     UpdateEfxCarData();
     UpdateFlocks();
     UpdateFireEffects();
-    fn_80288A20();
+    UpdateSmoke();
     UpdateTerrainTrails();
     UpdateSparkSystems();
     fn_8028CF64();
@@ -471,7 +471,7 @@ void DrawAllEfx(int mode) {
         DrawWaterPools();
         DrawSparkEffects(mode);
         DrawParticleSystems(mode);
-        fn_80288A1C(mode);
+        DrawSmoke(mode);
         DrawTerrainTrails(mode);
         DrawFireEffects(mode);
         DrawScreenTints();

@@ -179,7 +179,7 @@ int GetCameraTarget(int);
 void SetCameraNextTarget(int car, int slot);
 int TakePendingCameraOffset(int slot);
 int IsMovingBackward(IdealFollower* f, void* p, f32 k);
-void fn_8000D7F8(int car, f32 t);
+void OnDeityCarUpdate(int car, f32 t);
 void RecordFinishPlace(int car, int place);
 void DisableAwardsForCar(int car);
 void EnableAwardsForCar(int car);
@@ -595,7 +595,7 @@ void RecordLapCrossing(DeityCar* c, f32 t) {
                 }
                 c->finishTime = t;
                 c->car->Lap();
-                fn_8000D7F8(c->index, dt);
+                OnDeityCarUpdate(c->index, dt);
             }
             s32 l = c->state.lap + 1;
             c->state.lap = l;

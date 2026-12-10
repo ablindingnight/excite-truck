@@ -8,6 +8,6 @@ DropSource::DropSource(void) {}
 
 extern "C" {
 
-void fn_802A7BDC(int, void*) {}
+void WriteRacingLine(int, void*) {}
 
 }  // extern "C"

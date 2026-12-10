@@ -102,11 +102,11 @@ inline RoadSound::RoadSound(char* car) {
 
 extern "C" {
 
-void fn_8020CA30(void) {}
+void RoadSoundInit(void) {}
 
-void fn_8020CA34(void) {}
+void RoadSoundShutdown(void) {}
 
-void fn_8020CA38(void) {}
+void RoadSoundRaceLoad(void) {}
 
 RoadSound* CreateRoadSound(char* car) { return new (RoadSoundTag) RoadSound(car); }
 

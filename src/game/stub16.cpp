@@ -10,13 +10,13 @@ extern char lbl_80346798[] = "StackAlloc(%s:%d)::insufficient memory (max %dK)";
 
 extern "C" {
 
-void fn_80265D38(void*, s32) {}
+void SpringCarInit(void*, s32) {}
 
-void fn_80265D3C(void*) {}
+void SpringCarDestroy(void*) {}
 
-void fn_80265D40(void*, s32) {}
+void NetCarInit(void*, s32) {}
 
-void fn_80265D44(void*) {}
+void NetCarDestroy(void*) {}
 
 void fn_80265D48(void) {}
 
@@ -44,9 +44,9 @@ void fn_80265D84(void) {}
 
 void fn_80265D88(void) {}
 
-void fn_80265D8C(void*) {}
+void Stub16WorldInit(void*) {}
 
-void fn_80265D90(void) {}
+void Stub16WorldEnd(void) {}
 
 void Stub16ModeDraw(void) {}
 

@@ -31,7 +31,7 @@ void LoadSoundSamples(const char* name);
 void* SpuQueueLoadBank(const char* name);
 void UnloadAudioBankQueue(void* p);
 void ReleaseSoundSamples(void);
-void fn_8020CA38(void);
+void RoadSoundRaceLoad(void);
 void LoadTrackMusic(RaceSetup* rs);
 void MarkRaceMusicReady(RaceSetup* rs);
 }
@@ -188,7 +188,7 @@ void UnloadTrackData(RaceSetup* rs) {
     UnloadAudioBankQueue(gRaceSpeechBank);
     gRaceSpeechBank = 0;
     ReleaseSoundSamples();
-    fn_8020CA38();
+    RoadSoundRaceLoad();
     gRaceEventInfo = 0;
     gHasTrackResource = 0;
     gHasTrackWeather = 0;

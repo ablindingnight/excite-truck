@@ -138,7 +138,7 @@ void MemAllowWhenDisabled(void);
 void MemForbidWhenDisabled(void);
 u8 IsMemAllowedWhenDisabled(void);
 ObjSrc* GetRacingLines(void);
-void fn_802A7BDC(int fd, void* obj);
+void WriteRacingLine(int fd, void* obj);
 int CreateFileFromName(const char* name);
 void FilePrintf(int fd, const char* fmt, ...);
 void FileClose(int* fd);
@@ -314,7 +314,7 @@ void SaveRacingLines(int fd) {
         if (!obj) {
             break;
         }
-        fn_802A7BDC(fd, obj);
+        WriteRacingLine(fd, obj);
     }
     MemForbidWhenDisabled();
 }

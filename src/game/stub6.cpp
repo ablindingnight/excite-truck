@@ -12,8 +12,8 @@ int Stub6ModeKey(int) { return 0; }
 
 void Stub6ModeDraw(void) {}
 
-void fn_801AE5A8(void) {}
+void Stub6PhysInit(void) {}
 
-void fn_801AE5AC(void) {}
+void Stub6PhysShutdown(void) {}
 
 }  // extern "C"

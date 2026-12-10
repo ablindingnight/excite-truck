@@ -168,7 +168,7 @@ void ApplyBoneCmd(u32 mat);
 void fn_802DABA4(const f32* p);
 void fn_802DB2B4(void);
 void fn_802DB2B8(void);
-void fn_802DB2BC(u8 clip);
+void SetModelClip(u8 clip);
 void DebugPrint(const char* fmt, ...);
 void GamePanic(const char* fmt, ...);
 f32 PSVECSquareDistance(const ValVec3* a, const ValVec3* b);
@@ -308,7 +308,7 @@ void DrawTexNodeList(TexNode* t) {
             if (n->mat != 0xFFFFFFFF) {
                 ApplyBoneCmd(n->mat);
             }
-            fn_802DB2BC(n->clip);
+            SetModelClip(n->clip);
             DrawSurfWithState(n->prim);
         }
         EndTexturedDraw();
@@ -332,7 +332,7 @@ void DrawTexPriorityBin(int pri) {
         DrawTexNodeList(*first);
         first++;
     }
-    fn_802DB2BC(1);
+    SetModelClip(1);
 }
 
 MPrim* fn_802C57B0(MPrim* p) { return p; }
@@ -944,7 +944,7 @@ void DrawModelWithTexture(s32 i, const MFrame* f, s32 tex) {
             }
         } else {
             BeginTexturedDrawWithMatrix(tex, f);
-            fn_802DB2BC(clip);
+            SetModelClip(clip);
             for (int e = 0; e < m->nElems; e++) {
                 DrawSurfWithState(m->elems[e].prim);
             }
@@ -1045,7 +1045,7 @@ void DrawModelShadowVolume(s32 i, const MFrame* f, u32 mask, f32 t) {
     c.z = c.z + d->z * k;
     if (TestSphereVisibility(&c, &clip, k + slot->info->radius)) {
         SetShadowExtrusion(t);
-        fn_802DB2BC(clip);
+        SetModelClip(clip);
         UseLightSetForFrame(f);
         ModelInfo* m = GetModelInfo(i);
         for (int e = 0; e < m->nElems; e++) {
