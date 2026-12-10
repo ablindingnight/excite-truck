@@ -18,8 +18,7 @@
 #include "game/groundvis.h"
 #include "game/rvec.h"
 #include "game/units.h"
-// Lane offset of the grid columns: retail's first .sdata2 entry. A whole number, so MWCC keeps the load.
-const f32 lbl_805625B8 = 5;
+#include "game/startgrid.h"
 
 extern "C" {
 void* memset(void* dst, int c, size_t n);
@@ -1056,8 +1055,8 @@ void ResetDeityRace(void) {
     f32 now = gPhysicsTime;
     SetGreenFlagTime(2.0f * 0.016683351f + now);
     bool solo = gDeityCarCount == 1;
-    f32 left = solo ? 0.0f : -lbl_805625B8;
-    f32 right = solo ? 0.0f : lbl_805625B8;
+    f32 left = solo ? 0.0f : -kGridColumnOffset;
+    f32 right = solo ? 0.0f : kGridColumnOffset;
     DCar* lastRight = 0;
     DCar* lastLeft = 0;
     for (int i = 0; i < gDeityCarCount; i++) {

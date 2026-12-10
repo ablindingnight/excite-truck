@@ -15,8 +15,7 @@
 #include <revolution/MTX/vec.h>
 #include "game/mathutil.h"
 #include <math.h>
-// Lane offset of the grid columns: retail's first .sdata2 entry. A whole number, so MWCC keeps the load.
-const f32 lbl_80562700 = 5;
+#include "game/startgrid.h"
 
 
 typedef ValVec3 V3;
@@ -143,9 +142,9 @@ void PlaceCarOnGrid(Respawn* r, int car, int mode) {
     }
     f32 side;
     if (car & 1) {
-        side = lbl_80562700;
+        side = kGridColumnOffset;
     } else {
-        side = -lbl_80562700;
+        side = -kGridColumnOffset;
     }
     row = -GetLeagueCarLength() / 2.0f - (f32)(car / 2) * row;
     f32 back = 100.0f;
