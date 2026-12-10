@@ -894,6 +894,7 @@ public:
 public:
     void Update(PickupList* stars, PuddleList* puddles);
     void DrawHud(ILayout* l, int view) const;
+    int IsMeterFull(void) const;
     void DrawResults(ILayout* l, int view);
     void DrawOutOfTime(void);
     int Results(FinishAnimation* a);
@@ -1209,6 +1210,8 @@ inline f32 Clamp(f32 x, f32 lo, f32 hi) {
     return r;
 }
 inline int NearEq(f32 a, f32 b) { return (f32)__fabs(a - b) <= __float_epsilon[0]; }
+// The star meter counts as full in mode 1, never in mode 0, otherwise when it reads 1.
+inline int BetaCar::IsMeterFull(void) const { return mode == 0 ? 0 : mode == 1 ? 1 : NearEq(meter, 1.0f); }
 inline u8 ColR(u32 c) { return c >> 24; }
 inline u8 ColA(u32 c) { return c; }
 inline u8 ColB(u32 c) { return c >> 8; }
@@ -1724,7 +1727,7 @@ void BetaCar::Update(PickupList* stars, PuddleList* puddles) {
     if (over && overtime < 0.0f) {
         overtime = gPhysicsTime;
     }
-    work.slotBytes = (mode == 0 ? 0 : mode == 1 ? 1 : (f32)__fabs(meter - 1.0f) <= __float_epsilon[0]);
+    work.slotBytes = IsMeterFull();
     boosting = 0;
     if (GetDeityCarByIndex(id)->State()->flags & 4) {
         meterObj->Start(rc);
@@ -1742,7 +1745,7 @@ void BetaCar::Update(PickupList* stars, PuddleList* puddles) {
     meterSmooth += 0.1f * (meter - meterSmooth);
     // PROVISIONAL clamp expression ownership; original spelling unproven.
     fullFlash = 0.0f > (fullFlash - 0.016683351f) ? 0.0f : (fullFlash - 0.016683351f);
-    if (mode == 0 ? 0 : mode == 1 ? 1 : (f32)__fabs(meter - 1.0f) <= __float_epsilon[0]) {
+    if (IsMeterFull()) {
         int j;
         int busy;
         int i;
@@ -3342,7 +3345,7 @@ inline void BetaMaster::DrawGround(void) {
     BetaCar* c = &cars[car];
     if (c) {
         // Unused in retail too: only the tests leading to it are left (what it fed is unproven; as in DrawEffects).
-        int on = c->mode == 0 ? 0 : c->mode == 1 ? 1 : (f32)__fabs(c->meter - 1.0f) <= __float_epsilon[0];
+        int on = c->IsMeterFull();
     }
     u32 col = kRed;
     for (int i = 0; i < puddles.a.count; i++) {
@@ -3394,7 +3397,7 @@ inline void BetaMaster::DrawEffects(void) {
     if (IsCarActive(car)) {
         BetaCar* c = &cars[car];
         if (c) {
-            int on = c->mode == 0 ? 0 : c->mode == 1 ? 1 : (f32)__fabs(c->meter - 1.0f) <= __float_epsilon[0];
+            int on = c->IsMeterFull();
             for (int i = 0; i < stars.a.count; i++) {
                 DrawBig(stars[i], on);
             }
@@ -4189,7 +4192,7 @@ inline void BetaMaster::b2Body(StuntEvt* e, int car) {
     Pickup* t;
     BetaCar* bc;
     s32 h;
-    if (cars[car].mode == 0 ? 0 : cars[car].mode == 1 ? 1 : (f32)__fabs(cars[car].meter - 1.0f) <= __float_epsilon[0]) {
+    if (cars[car].IsMeterFull()) {
         for (i = 0; i < stars.a.count; i++) {
             h = stars.a.data[i]->hC0;
             if (h == e->Id()) {
