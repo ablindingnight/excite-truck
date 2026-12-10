@@ -63,6 +63,7 @@ public:
 typedef Vec3Storage BVec;
 
 #include "game/mtx33.h"
+#include "game/mathutil.h"
 
 // Extra words carried by a command (0x8 + 4 * count).
 struct BoneWords {
@@ -240,18 +241,12 @@ void ApplyBoneCmd(BoneCmd* c) {
     m->flag = c->flag;
 }
 
-// Helper names unproven: vector steps as the target evaluates them.
-static inline void ScaleV3(f32* o, const f32* a, f32 s) {
-    o[0] = a[0] * s;
-    o[1] = a[1] * s;
-    o[2] = a[2] * s;
-}
 void fn_802DABA4(const f32* p) {
     f32 v[12];
-    ScaleV3(&v[0], &p[0], 10.0f);
-    ScaleV3(&v[3], &p[0], -10.0f);
-    ScaleV3(&v[6], &p[3], 10.0f);
-    ScaleV3(&v[9], &p[3], -10.0f);
+    ScaleTo(&v[0], &p[0], 10.0f);
+    ScaleTo(&v[3], &p[0], -10.0f);
+    ScaleTo(&v[6], &p[3], 10.0f);
+    ScaleTo(&v[9], &p[3], -10.0f);
     ApplyBoneCmd(NewBoneVectorCmd(0x4C, (const BVec*)v, 4));
 }
 
