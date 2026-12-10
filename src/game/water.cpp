@@ -397,18 +397,15 @@ static inline void LoadModel(s32* out, const char* name) {
     }
 }
 
-static inline void LoadTex(s32* out, const char* name) { /* Helper name unproven */
-    if (ResourceExists(name)) {
-        *out = LoadTextureByName(name, 0);
-    } else {
-        *out = -2;
-    }
-}
 
 
 
 inline Skybox::Skybox(const char* sunTex) {
-    LoadTex(&sun, sunTex);
+    if (ResourceExists(sunTex)) {
+        sun = LoadTextureByName(sunTex, 0);
+    } else {
+        sun = -2;
+    }
     for (int i = 0; i < 6; i++) {
         faces[i] = CreateRenderTargetTexture(0x100, 0x100, 0, 0x60);
         PlainValMatrix* f = &frames[i];
