@@ -3,6 +3,7 @@
 // "cenvmap.tex"/"shwenv.tex" texture, and, in mode 2, the surrounding terrain silhouette and objects
 // projected onto the same hemisphere map. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/plainvec.h"
 #include "game/moduletag.h"
 #include "game/blendpair.h"
 #include "game/red.h"
@@ -177,13 +178,6 @@ void SelectSkyTextureByElevation(ValVec3 dir) {
 }
 
 /* Helper name unproven */
-static inline ValVec3 MakeVec3(f32 x, f32 y, f32 z) {
-    ValVec3 r;
-    r.x = x;
-    r.y = y;
-    r.z = z;
-    return r;
-}
 
 void DrawEnvMapSky(const ValVec3* v, const EFrame* f, EFrame* out) {
     if ((f32)__fabs(f->z.y) < 0.999f) {
@@ -212,7 +206,7 @@ void DrawEnvMapSky(const ValVec3* v, const EFrame* f, EFrame* out) {
         out->x.y *= -1.0f;
         out->x.z *= -1.0f;
     } else {
-        SelectSkyTextureByElevation(MakeVec3(0.0f, 0.0f, 1.0f));
+        SelectSkyTextureByElevation(ValV3(0.0f, 0.0f, 1.0f));
         BeginTexturedDrawWorld(gCarEnvMapTexture);
         out->x.x = 1.0f;
         out->x.y = 0.0f;
