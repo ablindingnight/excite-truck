@@ -493,7 +493,7 @@ void ClearAwardDisplay(void) {
     ClearAwardDisplayObjects();
 }
 
-int fn_801CB8FC(void) { return HasEarnedRequiredGrade(); }
+int HasEarnedGrade(void) { return HasEarnedRequiredGrade(); }
 
 int IsStatHandlerOfType(StatHandler* h, StatType type) {
     int r = 0;
@@ -624,11 +624,11 @@ extern "C" {
 
 
 Cmd MakeVec4Cmd(const char* name, Vec4* v);
-const char* fn_801CE698(FixedStr<18>* s);
-const char* fn_801CE69C(FixedStr<64>* s);
-const char* fn_801CE6A0(FixedStr<100>* s);
+const char* GetNameStr(FixedStr<18>* s);
+const char* GetHeadingStr(FixedStr<64>* s);
+const char* GetTitleStr(FixedStr<100>* s);
 Cmd CreateCommandWithText(const char* name, const char* text);
-const char* fn_801CE6CC(FixedStr<20>* s);
+const char* GetFieldStr(FixedStr<20>* s);
 Cmd MakeIntCmd(const char* name, s32* v);
 extern const Cmd gBindingEnd;  // list terminator
 
@@ -766,7 +766,7 @@ void UpdateRecordAnimation(Results* r, StatsModule* m) {
 
 void RevertAllStats(StatsModule* m);
 void SetGameSoundVolume(LayoutObj* l, f32 speed);
-StatHandler** fn_801CC784(HandlerVec* v);
+StatHandler** PushHandler(HandlerVec* v);
 
 inline StatsModule::StatsModule(void) {
     layout = (ILayout*)LoadOverlayLayout("awards_lyt.val");
@@ -781,7 +781,7 @@ inline StatsModule::StatsModule(void) {
     for (int i = 1; i <= 7; i++) {
         StatDesc* d = (StatDesc*)this;
         StatHandler* h = StatHandler_Create(StatsGetTypeFromIndex(i), d);
-        *fn_801CC784(&handlers) = h;
+        *PushHandler(&handlers) = h;
     }
     sfx = (LayoutObj*)CreateSound2D("levelup.sfx", 1);
     if (sfx) {
@@ -838,7 +838,7 @@ void SetGameSoundVolume(LayoutObj* l, f32 speed) {
     }
 }
 
-StatHandler** fn_801CC784(HandlerVec* v) { return &v->data[v->n++]; }
+StatHandler** PushHandler(HandlerVec* v) { return &v->data[v->n++]; }
 
 Results::Results(void) : anim(0), moveSfx(0), landSfx(0), failSfx(0) {}
 
@@ -1257,31 +1257,31 @@ void StartRecordAnimation(void) {
 static inline int BindRecords(Results* r, int diff) {
     Cmd b[36] = {
         MakeIntCmd("player_score", &r->n),
-        CreateCommandWithText("record_score_1", fn_801CE6CC(&r->rows[0].score)),
-        CreateCommandWithText("record_grade_1", fn_801CE6CC(&r->rows[0].grade)),
-        CreateCommandWithText("record_time_1", fn_801CE6CC(&r->rows[0].time)),
-        CreateCommandWithText("record_score_2", fn_801CE6CC(&r->rows[1].score)),
-        CreateCommandWithText("record_grade_2", fn_801CE6CC(&r->rows[1].grade)),
-        CreateCommandWithText("record_time_2", fn_801CE6CC(&r->rows[1].time)),
-        CreateCommandWithText("record_score_3", fn_801CE6CC(&r->rows[2].score)),
-        CreateCommandWithText("record_grade_3", fn_801CE6CC(&r->rows[2].grade)),
-        CreateCommandWithText("record_time_3", fn_801CE6CC(&r->rows[2].time)),
-        CreateCommandWithText("record_score_4", fn_801CE6CC(&r->rows[3].score)),
-        CreateCommandWithText("record_grade_4", fn_801CE6CC(&r->rows[3].grade)),
-        CreateCommandWithText("record_time_4", fn_801CE6CC(&r->rows[3].time)),
-        CreateCommandWithText("record_score_5", fn_801CE6CC(&r->rows[4].score)),
-        CreateCommandWithText("record_grade_5", fn_801CE6CC(&r->rows[4].grade)),
-        CreateCommandWithText("record_time_5", fn_801CE6CC(&r->rows[4].time)),
-        CreateCommandWithText("player_score", fn_801CE6CC(&r->score)),
-        CreateCommandWithText("player_grade", fn_801CE6CC(&r->grade)),
-        CreateCommandWithText("player_time", fn_801CE6CC(&r->time)),
-        CreateCommandWithText("time_record_excite", diff == 0 ? fn_801CE6CC(&r->recordTime) : ""),
-        CreateCommandWithText("time_record_super", diff == 1 ? fn_801CE6CC(&r->recordTime) : ""),
-        CreateCommandWithText("time_record_mirror", diff == 2 ? fn_801CE6CC(&r->recordTime) : ""),
-        CreateCommandWithText("time_record_title", fn_801CE6A0(&r->recordTitle)),
-        CreateCommandWithText("new_time_record_title", fn_801CE6A0(&r->newRecordTitle)),
-        CreateCommandWithText("time_heading", fn_801CE69C(&r->timeHeading)),
-        CreateCommandWithText("player_name", fn_801CE698(&r->name)),
+        CreateCommandWithText("record_score_1", GetFieldStr(&r->rows[0].score)),
+        CreateCommandWithText("record_grade_1", GetFieldStr(&r->rows[0].grade)),
+        CreateCommandWithText("record_time_1", GetFieldStr(&r->rows[0].time)),
+        CreateCommandWithText("record_score_2", GetFieldStr(&r->rows[1].score)),
+        CreateCommandWithText("record_grade_2", GetFieldStr(&r->rows[1].grade)),
+        CreateCommandWithText("record_time_2", GetFieldStr(&r->rows[1].time)),
+        CreateCommandWithText("record_score_3", GetFieldStr(&r->rows[2].score)),
+        CreateCommandWithText("record_grade_3", GetFieldStr(&r->rows[2].grade)),
+        CreateCommandWithText("record_time_3", GetFieldStr(&r->rows[2].time)),
+        CreateCommandWithText("record_score_4", GetFieldStr(&r->rows[3].score)),
+        CreateCommandWithText("record_grade_4", GetFieldStr(&r->rows[3].grade)),
+        CreateCommandWithText("record_time_4", GetFieldStr(&r->rows[3].time)),
+        CreateCommandWithText("record_score_5", GetFieldStr(&r->rows[4].score)),
+        CreateCommandWithText("record_grade_5", GetFieldStr(&r->rows[4].grade)),
+        CreateCommandWithText("record_time_5", GetFieldStr(&r->rows[4].time)),
+        CreateCommandWithText("player_score", GetFieldStr(&r->score)),
+        CreateCommandWithText("player_grade", GetFieldStr(&r->grade)),
+        CreateCommandWithText("player_time", GetFieldStr(&r->time)),
+        CreateCommandWithText("time_record_excite", diff == 0 ? GetFieldStr(&r->recordTime) : ""),
+        CreateCommandWithText("time_record_super", diff == 1 ? GetFieldStr(&r->recordTime) : ""),
+        CreateCommandWithText("time_record_mirror", diff == 2 ? GetFieldStr(&r->recordTime) : ""),
+        CreateCommandWithText("time_record_title", GetTitleStr(&r->recordTitle)),
+        CreateCommandWithText("new_time_record_title", GetTitleStr(&r->newRecordTitle)),
+        CreateCommandWithText("time_heading", GetHeadingStr(&r->timeHeading)),
+        CreateCommandWithText("player_name", GetNameStr(&r->name)),
         MakeVec4Cmd("player_bar", &r->scales[0]),
         MakeVec4Cmd("player_score", &r->scales[1]),
         MakeVec4Cmd("player_grade", &r->scales[2]),
@@ -1315,11 +1315,11 @@ Cmd MakeVec4Cmd(const char* name, Vec4* v) {
     return c;
 }
 
-const char* fn_801CE698(FixedStr<18>* s) { return s->s; }
+const char* GetNameStr(FixedStr<18>* s) { return s->s; }
 
-const char* fn_801CE69C(FixedStr<64>* s) { return s->s; }
+const char* GetHeadingStr(FixedStr<64>* s) { return s->s; }
 
-const char* fn_801CE6A0(FixedStr<100>* s) { return s->s; }
+const char* GetTitleStr(FixedStr<100>* s) { return s->s; }
 
 Cmd CreateCommandWithText(const char* name, const char* text) {
     Cmd c;
@@ -1329,7 +1329,7 @@ Cmd CreateCommandWithText(const char* name, const char* text) {
     return c;
 }
 
-const char* fn_801CE6CC(FixedStr<20>* s) { return s->s; }
+const char* GetFieldStr(FixedStr<20>* s) { return s->s; }
 
 Cmd MakeIntCmd(const char* name, s32* v) {
     Cmd c;

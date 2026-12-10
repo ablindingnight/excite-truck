@@ -110,7 +110,7 @@ ILayout* LoadOverlayLayout(const char* name);
 int GetMilliseconds(void);
 void StartReplayAndPauseAwards(void);
 void EndReplayAndResumeAwards(void);
-int fn_801CB8FC(void);
+int HasEarnedGrade(void);
 void fn_801E7E04(int a, int b);
 int IsPlaybackFinished(void);
 int GetLastKeyChannel(void);
@@ -663,7 +663,7 @@ void RunReplay(void) {
     locked = 0;
     gReplayResultsUp = 0;
     selection = 0;
-    if (!fn_801CB8FC()) {
+    if (!HasEarnedGrade()) {
         selection = 1;
     }
     ResetOverlaysForReplay();

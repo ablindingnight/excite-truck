@@ -168,7 +168,7 @@ void DrawContinueBackground(f32 x, f32 y, f32 scale);
 void DrawArenaReplayOverlay(int player);
 int DrawArenaPreRace(void);
 int DrawArenaPostRace(void);
-int fn_801CB8FC(void);
+int HasEarnedGrade(void);
 }
 int OptPaTest(void);
 void LoadTipsSequence(void);
@@ -1241,7 +1241,7 @@ inline void ResultsOverlay::Enter(void) {
     }
     shown = kPageNone;
     selection = 0;
-    if (!fn_801CB8FC()) {
+    if (!HasEarnedGrade()) {
         selection = 1;
     }
     gResultsChoice.active = 1;
