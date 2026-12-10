@@ -1922,9 +1922,9 @@ void SetHalfIndTexMtx(void) {
 
 void SetBoundEnvMapTex(void* p) { gBoundEnvMapTex = p; }
 
-void* GetAmbientMapTexObj(void) { return (u8*)gGxAmbientMap + 0x24; }
+void* GetAmbientMapTexObj(void) { return &((GXTex*)gGxAmbientMap)->obj; }
 
-void* GetEnvMapTexObj(void) { return (u8*)gBoundEnvMap + 0x24; }
+void* GetEnvMapTexObj(void) { return &((GXTex*)gBoundEnvMap)->obj; }
 
 void* fn_802D30FC(void) { return GetEnvMapTexObj(); }
 
@@ -1932,7 +1932,7 @@ void* fn_802D3100(void) { return GetEnvMapTexObj(); }
 
 void* fn_802D3104(void) {
     SetHalfIndTexMtx();
-    return (u8*)gBoundEnvMapTex + 0x24;
+    return &((GXTex*)gBoundEnvMapTex)->obj;
 }
 
 void* fn_802D312C(void) { return fn_802D3104(); }
@@ -1941,7 +1941,7 @@ void* fn_802D3130(void) { return fn_802D3104(); }
 
 void* fn_802D3134(void) { return fn_802D3104(); }
 
-void* fn_802D3138(void) { return (u8*)lbl_8055FD58 + 0x24; }
+void* fn_802D3138(void) { return &((GXTex*)lbl_8055FD58)->obj; }
 
 void ApplyGxBlendMode(void) {
     ApplyBlend();
