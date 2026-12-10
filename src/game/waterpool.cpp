@@ -2,6 +2,7 @@
 // height field drawn as an environment-mapped strip mesh) and flat shallows, with wheel and body
 // splashes from the cars. Names are guesses apart from the file names, value keys and messages.
 #include "game/common.h"
+#include "game/tadds.h"
 #include "game/moduletag.h"
 #include "game/modelinfo.h"
 #include "game/partparams.h"
@@ -498,11 +499,6 @@ extern "C" void FreeWaterSplashParticles(void) {
     }
 }
 
-static inline void MadT(Vec* o, const Vec* a, const Vec* b, f32 s) {
-    o->x = a->x + b->x * s;
-    o->y = a->y + b->y * s;
-    o->z = a->z + b->z * s;
-}
 // Helper name unproven: arguments read right to left, stores left to right.
 static inline void SetPt(ValPoint* o, f32 x, f32 y) {
     o->x = x;
@@ -532,7 +528,7 @@ extern "C" void SplashCarInWater(WaterCar* car) {
         v.z = car->vel.z + car->axes[0].z * kick;
         up = 5.0f < up ? 5.0f : up;
         ValPoint flat;
-        MadT(&v, &v, &car->axes[1], up);
+        TAddS(&v, &v, &car->axes[1], up);
         SetPt(&flat, car->vel.x, car->vel.z);
         f32 s = SqrtF(flat.x * flat.x + flat.y * flat.y);
         int n = (int)(0.25f * s) < 6 ? (int)(0.25f * s) : 6;
@@ -591,8 +587,8 @@ WaterPool::WaterPool(const PoolDesc* d, const PoolGeom* g, const char* texName) 
     u.x = g->up.x;
     u.y = 0.0f;
     u.z = g->up.y;
-    MadT(&c, (const Vec*)&g->origin, &r, 0.5f);
-    MadT(&c, &c, &u, 0.5f);
+    TAddS(&c, (const Vec*)&g->origin, &r, 0.5f);
+    TAddS(&c, &c, &u, 0.5f);
     AddBetaRacePuddle(&c, radius);
 }
 
