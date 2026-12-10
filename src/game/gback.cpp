@@ -311,10 +311,10 @@ static inline void Orthonormalize(Mat3* m) {
     ValVec3 z;
     x.Set(m->x.x, m->x.y, m->x.z);
     z.Set(m->z.x, m->z.y, m->z.z);
-    PSVECCrossProduct((const Vec*)&z, (const Vec*)&x, (Vec*)&y);
-    PSVECNormalize((const Vec*)&x, (Vec*)&x);
-    PSVECNormalize((const Vec*)&y, (Vec*)&y);
-    PSVECCrossProduct((const Vec*)&x, (const Vec*)&y, (Vec*)&z);
+    PSVECCrossProduct(&z, &x, &y);
+    PSVECNormalize(&x, &x);
+    PSVECNormalize(&y, &y);
+    PSVECCrossProduct(&x, &y, &z);
     m->x = x;
     m->y = y;
     m->z = z;

@@ -145,7 +145,7 @@ void EndTexturedDraw(void);
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
 static inline void SetLen(ValVec3* v, f32 len) {
-    f32 m = PSVECMag((const Vec*)v);
+    f32 m = PSVECMag(v);
     if (!((f32)__fabs(m) <= __float_epsilon[0])) {
         f32 k = len / m;
         v->x *= k;
@@ -604,7 +604,7 @@ static inline ValVec3* CamPos(void) { return &GetCameraMatrix()->origin; }
 
 void DrawCarArrowMarker(int id) {
     RaceCarRec* car = GetRaceCarRec(id);
-    f32 size = Remap(PSVECDistance((const Vec*)((ValVec3*)&car->mtx.pos), (const Vec*)(CamPos())), 200.0f, 700.0f, 14.0f, 28.0f);
+    f32 size = Remap(PSVECDistance(&car->mtx.pos, CamPos()), 200.0f, 700.0f, 14.0f, 28.0f);
     ValVec3 p;
     p.x = car->mtx.pos.x;
     p.y = car->mtx.pos.y;
@@ -625,7 +625,7 @@ f32 CalculateSpeedInterpolation(f32 t) {
 int CalculateKillRating(int killer, int victim) {
     RaceCarRec* a = GetRaceCarRec(killer);
     RaceCarRec* b = GetRaceCarRec(victim);
-    f32 d = PSVECDistance((const Vec*)((ValVec3*)&a->vel), (const Vec*)((ValVec3*)&b->vel));
+    f32 d = PSVECDistance(&a->vel, &b->vel);
     f32 sp = a->speed;
     f32 f = gCrushTuningValues.killDist * d + gCrushTuningValues.killSpeed * sp;
     int r = 0;
@@ -1114,7 +1114,7 @@ inline void CrushMaster::RespawnCarNearPlace(int car, int b) {
                 r.place.basis.z.x = v.x;
                 r.place.basis.z.y = 0.0f;
                 r.place.basis.z.z = v.z;
-                PSVECNormalize((const Vec*)&r.place.basis.z, (Vec*)&r.place.basis.z);
+                PSVECNormalize(&r.place.basis.z, &r.place.basis.z);
                 r.place.basis.x.Set(r.place.basis.z.z, 0.0f, -r.place.basis.z.x);
                 r.vel = v;
             } else {
@@ -1567,7 +1567,7 @@ static inline void Punt(int a, int victim) {
     imp.x = tgt.x - v->mtx.pos.x;
     imp.y = tgt.y - v->mtx.pos.y;
     imp.z = tgt.z - v->mtx.pos.z;
-    len = PSVECMag((const Vec*)&imp);
+    len = PSVECMag(&imp);
     len = 0.01f > len ? 0.01f : len;
     {
         f32 inv = 1.0f / len;

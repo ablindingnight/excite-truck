@@ -49,7 +49,7 @@ extern f32 __float_epsilon[];  // FLT_EPSILON
 
 
 static inline void SetLength(ValVec3* v, f32 len) {
-    f32 m = PSVECMag((const Vec*)v);
+    f32 m = PSVECMag(v);
     if ((f32)__fabs(m) <= __float_epsilon[0]) {
         return;
     }
@@ -90,8 +90,8 @@ void BuildBasisFromDirection(const ValVec3* dir, DBasis* out) {
         up.y = 1.0f;
         up.z = 0.0f;
     }
-    PSVECCrossProduct((const Vec*)&up, (const Vec*)&out->z, (Vec*)&out->x);
-    PSVECCrossProduct((const Vec*)&out->z, (const Vec*)&out->x, (Vec*)&out->y);
+    PSVECCrossProduct(&up, &out->z, &out->x);
+    PSVECCrossProduct(&out->z, &out->x, &out->y);
 }
 
 u32 HalveColor(u32 c) { return ((c >> 1) & 0x7F7F7F) | (c & 0xFF000000); }

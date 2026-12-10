@@ -29,7 +29,7 @@ int ProjectToGroundPlane(const V3* from, const V3* at, V3* outPos, V3* outNormal
     d.x = at->x - p.x;
     d.y = at->y - p.y;
     d.z = at->z - p.z;
-    dist = PSVECDotProduct((const Vec*)&n, (const Vec*)&d);
+    dist = PSVECDotProduct(&n, &d);
     if ((f32)__fabs(dist) < maxDist) {
         f32 t = -dist;
         outPos->x = at->x + n.x * t;

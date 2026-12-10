@@ -323,7 +323,7 @@ f32 EvalSplineHeightNormal(const f32 g[4][4], ValVec3* normal, f32 fx, f32 fz) {
     n.y = 1.0f / gTrackGround->scaleX;
     n.z = n_z;
     n.x = n_x;
-    PSVECNormalize((const Vec*)&n, (Vec*)&n);
+    PSVECNormalize(&n, &n);
     *normal = n;
     return h;
 }
@@ -603,7 +603,7 @@ static inline f32 TileHeight(GroundHeader* g, int ix, int iz, ValVec3* normal) {
         f32 sx = (lx & 1 ? -1.0f : 1.0f) / g->scaleX;
         f32 sz = (lz & 1 ? -1.0f : 1.0f) / g->scaleZ;
         normal->Set(-hx * sx, AbsD(sx * sz), -hz * sz);
-        PSVECNormalize((const Vec*)normal, (Vec*)normal);
+        PSVECNormalize(normal, normal);
         return h;
     }
     h = t->base + t->scale * TileH(t, lx, lz);

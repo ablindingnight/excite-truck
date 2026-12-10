@@ -647,7 +647,7 @@ void DrawShadowVolumeSurf(Surf* s) {
         MulVecT(&l, dir, rot);
         o = out;
         for (int i = 0; i < n; i++) {
-            if (PSVECDotProduct((const Vec*)nrm, (const Vec*)&l) < 0.0f) {
+            if (PSVECDotProduct(nrm, &l) < 0.0f) {
                 f32 e = gShadowExtrusion;
                 o->x = p->x + l.x * e;
                 o->y = p->y + l.y * e;
@@ -724,7 +724,7 @@ static inline void SurfFog(int n, u32* col, f32* uv, Surf* s) {
     d.z = z;
     t = uv;
     for (i = 0; i < n;) {
-        f32 dist = PSVECSquareDistance((const Vec*)p, (const Vec*)&d);
+        f32 dist = PSVECSquareDistance(p, &d);
         u32 v = *src;
         int x = MAX((int)((u8)v * (1.0f - dist * k)), 0);
         int lo = x < 0xFF ? x : 0xFF;

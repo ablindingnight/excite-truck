@@ -403,7 +403,7 @@ void LinearDrone::Advance(f32 dt) {
     d.x = p1->x - p0->x;
     d.y = p1->y - p0->y;
     d.z = p1->z - p0->z;
-    f32 inv = 1.0f / PSVECMag((const Vec*)&d);
+    f32 inv = 1.0f / PSVECMag(&d);
     f32 s = inv * PSVECDistance(&frame.origin, p0);
     f32 step = inv * (dt * (k->speed0 + s * (k->speed1 - k->speed0)));
     PVec np;
@@ -414,7 +414,7 @@ void LinearDrone::Advance(f32 dt) {
     rem.x = p1->x - np.x;
     rem.y = p1->y - np.y;
     rem.z = p1->z - np.z;
-    if (PSVECDotProduct((const Vec*)&d, (const Vec*)&rem) <= 0.0f) {
+    if (PSVECDotProduct(&d, &rem) <= 0.0f) {
         seg++;
         if (seg >= path->count - 1) {
             LinearPools::Restock(this);
@@ -427,8 +427,8 @@ void LinearDrone::Advance(f32 dt) {
         d.x = p1->x - p0->x;
         d.y = p1->y - p0->y;
         d.z = p1->z - p0->z;
-        inv = 1.0f / PSVECMag((const Vec*)&d);
-        f32 over = inv * PSVECMag((const Vec*)&rem);
+        inv = 1.0f / PSVECMag(&d);
+        f32 over = inv * PSVECMag(&rem);
         frame.origin.x = p0->x + d.x * over;
         frame.origin.y = p0->y + d.y * over;
         frame.origin.z = p0->z + d.z * over;

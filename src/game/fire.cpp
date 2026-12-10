@@ -628,7 +628,7 @@ int RingFireMan::Snap(FireRing* r, const Vec* pos, const Vec* d1, const Vec* d2,
     b.y = p.y + d2->y;
     b.z = p.z + d2->z;
     fn_801E9DD4(lbl_8055CA70, lbl_8055CA7C);
-    if (!SnapToGroundWithHint(hint, (Vec*)&p) || !SnapToGroundWithHint(hint, &a) || !SnapToGroundWithHint(hint, &b)) {
+    if (!SnapToGroundWithHint(hint, &p) || !SnapToGroundWithHint(hint, &a) || !SnapToGroundWithHint(hint, &b)) {
         fn_801E9DD8();
         return 0;
     }
@@ -1526,8 +1526,8 @@ void TorchFireMan::Update(void) {
     TorchFire* t = entries;
     for (int i = 0; i < count; t++, i++) {
         if (t->on) {
-            SpawnSmallFireSmoke((const Vec*)&t->pos, &v);
-            EmitParticles(emitter, (const Vec*)&t->pos, &v);
+            SpawnSmallFireSmoke(&t->pos, &v);
+            EmitParticles(emitter, &t->pos, &v);
         }
     }
 }
