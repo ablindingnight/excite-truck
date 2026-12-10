@@ -213,7 +213,7 @@ CarTint* GetCarLighting(void) { return &gCarLighting; }
 
 u32* fn_801EC204(void) { return &gCarLighting.c1; }
 
-static inline f32 Atan2F(f32 y, f32 x) { return (f32)atan2(y, x); }
+#include "game/trigf.h"
 
 void ParseGaugeDefinition(Gauge* g, ValueNode* n, s32 model, const char* name, f32 scale, f32 offset, const f32* src) {
     g->src = src;
