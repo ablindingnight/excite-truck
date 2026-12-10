@@ -3,6 +3,7 @@
 // simulation (CreatePSysObj handle) and is re-fitted to the simulated corners every update. A body
 // is reused when free, else the oldest one is taken. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/vecmul.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 #include "game/lerpmtx.h"
@@ -160,20 +161,6 @@ void SubtractVec3(ValVec3* out, const RVec3* a, const RVec3* b);
 }
 
 
-static inline void MulVec(RVec3* out, const RVec3* in, const ValVec3* m) {
-    if (out == in) {
-        f32 x = Dot3(in->x, m[0].x, in->y, m[1].x, in->z, m[2].x);
-        f32 y = Dot3(in->x, m[0].y, in->y, m[1].y, in->z, m[2].y);
-        f32 z = Dot3(in->x, m[0].z, in->y, m[1].z, in->z, m[2].z);
-        out->x = x;
-        out->y = y;
-        out->z = z;
-    } else {
-        out->x = Dot3(in->x, m[0].x, in->y, m[1].x, in->z, m[2].x);
-        out->y = Dot3(in->x, m[0].y, in->y, m[1].y, in->z, m[2].y);
-        out->z = Dot3(in->x, m[0].z, in->y, m[1].z, in->z, m[2].z);
-    }
-}
 
 static inline void MulM(Mat3* out, const Mat3* a, const Mat3* b) {
     if (out == a || out == b) {

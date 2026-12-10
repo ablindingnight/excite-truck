@@ -4,6 +4,7 @@
 // for 5 seconds while the car is moving it is reglued behind the car. Names are guesses apart from
 // the strings.
 #include "game/common.h"
+#include "game/vecmul.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 #include "game/raceopts.h"
@@ -76,20 +77,6 @@ s32 gTrailerCount;          // trailers
 Trailer* gTrailers[8];  // by slot
 
 
-static inline void MulVec(RVec3* out, const RVec3* in, const PlainRVec3* m) {
-    if (out == in) {
-        f32 x = Dot3(in->x, m[0].x, in->y, m[1].x, in->z, m[2].x);
-        f32 y = Dot3(in->x, m[0].y, in->y, m[1].y, in->z, m[2].y);
-        f32 z = Dot3(in->x, m[0].z, in->y, m[1].z, in->z, m[2].z);
-        out->x = x;
-        out->y = y;
-        out->z = z;
-    } else {
-        out->x = Dot3(in->x, m[0].x, in->y, m[1].x, in->z, m[2].x);
-        out->y = Dot3(in->x, m[0].y, in->y, m[1].y, in->z, m[2].y);
-        out->z = Dot3(in->x, m[0].z, in->y, m[1].z, in->z, m[2].z);
-    }
-}
 
 inline Trailer::Trailer(void) {
     slot = gTrailerCount++;
