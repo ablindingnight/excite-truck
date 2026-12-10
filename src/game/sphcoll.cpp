@@ -3031,11 +3031,11 @@ OrientedBoxShape::OrientedBoxShape(const RMtx* a, const RVec3& c, CollVolume* b,
 // Takes the frame's rotation (0x44), then the world centre (0x68) = frame * local centre (0x38).
 void OrientedBoxShape::UpdatePosition(void) {
     RMtx* f = this->frame;
-    this->rot = f->rot;
-    MulVecM((RVec3*)&this->world, (RVec3*)&this->centre, &f->rot);
-    this->world.x = this->world.x + f->pos.x;
-    this->world.y = this->world.y + f->pos.y;
-    this->world.z = this->world.z + f->pos.z;
+    this->pose.rot = f->rot;
+    MulVecM(&this->pose.pos, (RVec3*)&this->centre, &f->rot);
+    this->pose.pos.x = this->pose.pos.x + f->pos.x;
+    this->pose.pos.y = this->pose.pos.y + f->pos.y;
+    this->pose.pos.z = this->pose.pos.z + f->pos.z;
 }
 
 RagdollShape::RagdollShape(const RMtx* frame, void* strip, CollVolume* owner, f32 r) : CollShape(frame, owner, 'RAGD', 1.0f, 1.0f) {
@@ -3071,12 +3071,12 @@ static inline f32 DistSq(const RVec3* a, const RVec3* b) {
 }
 
 // Moves frame x by c, given in its own axes.
-static inline void Shift(PlainValMatrix* x, const RVec3* c) {
+static inline void Shift(RMtx* x, const RVec3* c) {
     RVec3 w;
-    MulVecM(&w, c, &((RMtx*)x)->rot);
-    x->origin.x += w.x;
-    x->origin.y += w.y;
-    x->origin.z += w.z;
+    MulVecM(&w, c, &x->rot);
+    x->pos.x += w.x;
+    x->pos.y += w.y;
+    x->pos.z += w.z;
 }
 
 // Particle sphere against an object: a group collides its box-shaped body (moving with the car, if any), a
@@ -3109,7 +3109,7 @@ void RagdollShape::Collide(u8* o) {
             spin.x = 0.0f;
             spin.y = 0.0f;
             spin.z = 0.0f;
-            PlainValMatrix x;
+            RMtx x;
             u8* body = (u8*)((CollShape*)o)->owner;
             if (body) {
                 vel = ((RigidBody*)body)->vel;
@@ -3118,11 +3118,11 @@ void RagdollShape::Collide(u8* o) {
                 c.y += ((RigidBody*)body)->offset.y;
                 c.z += ((RigidBody*)body)->offset.z;
             }
-            x = *(PlainValMatrix*)((OrientedBoxShape*)box)->vf54();
+            x = *((OrientedBoxShape*)box)->vf54();
             Shift(&x, &c);
             RVec3 at;
             RVec3 push;
-            PushPSysFromBox((PSys*)this->f30, (const RMtx*)&x, HalfExtents((BoxShape*)box), vel, spin, this->f28, this->f2C, &at, &push);
+            PushPSysFromBox((PSys*)this->f30, &x, HalfExtents((BoxShape*)box), vel, spin, this->f28, this->f2C, &at, &push);
             if (PSVECDotProduct(&push, &push) > 10.0f) {
                 ProcessCollisionResponse(o, 0, at, push, RVec3(0.0f, 1.0f, 0.0f), this->surface);
             }
@@ -3162,8 +3162,8 @@ void RagdollShape::Collide(u8* o) {
     }
 }
 
-u8* OrientedBoxShape::vf54(void) {
-    return (u8*)&this->rot; }
+RMtx* OrientedBoxShape::vf54(void) {
+    return &this->pose; }
 
 f32 SphereGroup::Radius(void) {
     return this->f178; }

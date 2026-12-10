@@ -261,17 +261,16 @@ public:
     s32 a34;     // offset 0x34
 };
 
-// A box that keeps its own copy of the frame's rotation (0x44) and world centre (0x68) (vtable 0x80333868; built
-// by fn_801A2354). Adds slot vf54 (that rotation). Class name unproven.
+// A box that keeps its own pose (0x44): a copy of the frame's rotation, and its world centre (0x68) (vtable
+// 0x80333868; built by fn_801A2354). Adds slot vf54 (that pose). Class name unproven.
 class OrientedBoxShape : public BoxShape {
 public:
     OrientedBoxShape(const RMtx* frame, const RVec3& c, CollVolume* owner, f32 k, f32 skin, f32 hx, f32 hy, f32 hz);
     virtual void UpdatePosition(void);
-    virtual u8* vf54(void);
+    virtual RMtx* vf54(void);
     virtual ~OrientedBoxShape(void);
     PlainRVec3 centre;   // offset 0x38
-    RMat33 rot;          // offset 0x44: its own copy of the frame's rotation (vf54)
-    PlainRVec3 world;    // offset 0x68: world centre
+    RMtx pose;           // offset 0x44: its own copy of the frame's rotation, and (0x68) its world centre (vf54)
 };
 
 // A ragdoll limb volume ('RAGD'; vtable 0x80333818; built by panelvol's strips). Class name unproven.
