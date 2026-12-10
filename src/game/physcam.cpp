@@ -23,7 +23,6 @@
 
 extern "C" {
 int strcasecmp(const char* a, const char* b);
-LineFollower* GetUtilCenterline(void);
 ILPos convert_meters_to_ilpos(LineFollower* f, f32 m);  // idealline: returns the ILPos by value
 void TileCamRegionLongitudes(LineFollower* line, u32 id);
 void LoadCameraFile(const char* path);

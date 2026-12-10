@@ -2,6 +2,7 @@
 // track per car. A player drops or throws it (BallStrings::Arming() -> "Press" status), and it explodes on a hard enough
 // hit, pushing every body within range away (BallStrings::ExplodeSound()). Also registered as a status/input listener for
 // its car. Names are guesses apart from the strings.
+#include "game/idealline.h"
 #include "game/common.h"
 #include "game/dbgflag.h"
 #include "game/moduletag.h"
@@ -48,15 +49,6 @@ extern f32 gPhysicsTime;    // time
 extern f32 gPhysicsTickAlpha;    // tick alpha
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
-struct BTrackStart {
-    u8 pad0[0x1C];
-    f32* xz;  // offset 0x1C
-};
-
-struct BTrack {
-    u8 pad0[0x2C];
-    BTrackStart* start;  // offset 0x2C
-};
 
 
 struct BRacerInfo {
@@ -137,7 +129,6 @@ struct BPath {
 };
 
 extern "C" {
-BTrack* GetUtilCenterline(void);
 RaceCarRec* GetRaceCarRec(int id);
 BRacer* GetDeityCarByIndex(int id);
 }
@@ -250,12 +241,12 @@ public:
 extern "C" f32 GetBallPhysicsTime(void) { return gPhysicsTime; }
 
 RVec3 Home(int car) {
-    BTrack* t = GetUtilCenterline();
-    f32* p = t->start->xz;
+    IdealFollower* t = GetUtilCenterline();
+    IdealPoint* p = t->line->points;
     RVec3 v;
-    v.x = p[0];
+    v.x = p->pos.x;
     v.y = 0.0f;
-    v.z = p[1];
+    v.z = p->pos.y;
     v.y = -1000.0f + (f32)(car * 2);
     return v;
 }

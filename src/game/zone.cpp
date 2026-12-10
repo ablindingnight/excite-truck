@@ -2121,7 +2121,6 @@ extern "C" {
 int GetPlayerCarIndex(int i);
 void PushRaceScoreAndGrade(int car, int score, int grade);
 void RecordAwardRaceTime(int car, int a, f32 t);
-void* GetUtilCenterline(void);
 void* GetModelInfo(int id);
 int GetDifficultyLevel(void);
 void fn_801352B8(void* it);

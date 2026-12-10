@@ -69,7 +69,6 @@ CarInfo* GetCarInfo(int index);
 int GetHumanPlayerCount(void);
 RaceCarRec* GetRaceCarRec(int index);
 CamRec* GetCameraRec(int player);
-LineFollower* GetUtilCenterline(void);
 ILPos convert_meters_to_ilpos(LineFollower* f, f32 m);  // idealline: returns the ILPos by value
 u32 ApplyTopUIAlpha(int unk);
 void SetUIVertex(Vertex* v, u32 color, f32 x, f32 y, f32 z, f32 u, f32 w);

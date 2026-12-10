@@ -41,7 +41,6 @@ f32 GetAiCarHalfLength(void);
 DeityCar* GetDeityCar(int id);
 int GetCarStartSlot(int car);
 PathSet* GetRacingLines(void);
-LineFollower* GetUtilCenterline(void);
 f32 GetAiPitSpeed(void);
 void ResetGroundHint(s16* h);
 int SnapToGroundWithHint(s16* h, const V3* pos);

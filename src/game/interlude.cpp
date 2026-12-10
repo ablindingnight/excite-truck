@@ -15,6 +15,7 @@
 #include <revolution/MTX/vec.h>
 #include "game/math_types.h"
 #include "game/respawn.h"
+#include "game/idealline.h"
 #include "game/mathutil.h"
 #include "game/rotvec.h"
 #include "game/plainvec.h"
@@ -192,31 +193,6 @@ struct Menu {
     s32 padC;
 };
 
-// Unit-local (port ODR: other units define a different TrackNode).
-namespace {
-struct TrackNode {
-    u8 pad0[0x14];
-    TrackNode* next;  // offset 0x14
-    u8 pad18[0x1C - 0x18];
-    f32 height;       // offset 0x1C
-    u8 pad20[0x34 - 0x20];
-    u8 skip;          // offset 0x34
-};
-}  // namespace
-
-// Unit-local (port ODR: other units define a different TrackList).
-namespace {
-struct TrackList {
-    u8 pad0[0x20];
-    TrackNode* first;  // offset 0x20
-};
-}  // namespace
-
-struct Track {
-    u8 pad0[0x2C];
-    TrackList* list;  // offset 0x2C
-};
-
 // physics.cpp's EventDesc (GetPhysicsRaceOpts), declared as far as this unit reads it
 struct EventDesc {
     s32 event;  // offset 0x0
@@ -270,11 +246,10 @@ u32 GetPhysicsFlags(void);
 EventDesc* GetPhysicsRaceOpts(void);
 void PausePhysics(void);
 void ResumePhysics(void);
-Track* GetUtilCenterline(void);
 u8* GetRaceCarRec(int car);
 int GetPlayerCarIndex(int a);
 void PlaceCarOnGround(void* a, void* b, const f32* dir);
-void PlaceCarOnLine(CarPlace* p, Track* t, f32 a, f32 h);
+void PlaceCarOnLine(CarPlace* p, LineFollower* f, f32 side, f32 dist);
 void fn_8020C8F8(void);
 void fn_8020C8FC(void);
 void BeginUIText(void);
@@ -637,11 +612,11 @@ int GetSingleCarFromMask(u32 mask) {
 }
 
 void PlaceInterludeCar(CarPlace* p, f32 h, f32 yaw) {
-    Track* t = GetUtilCenterline();
-    TrackNode* n;
-    for (n = t->list->first; n && n->skip; n = n->next) {
+    IdealFollower* t = GetUtilCenterline();
+    IdealPoint* n;
+    for (n = t->line->start; n && n->type; n = n->next) {
     }
-    f32 y = n ? n->height : 0.0f;
+    f32 y = n ? n->dist : 0.0f;
     PlaceCarOnLine(p, t, 0.0f, y + h);
     Mat3 r;
     Mat3FromEuler(&r, RVec3(0.0f, yaw, 0.0f));
@@ -1004,11 +979,6 @@ struct ICar {
 struct IMotion {
     f32 p1, v1, a1;
     f32 p2, v2, a2;
-};
-
-class LineFollower {
-public:
-    void Update(V2* p);
 };
 
 class IRacer {

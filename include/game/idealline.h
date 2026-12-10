@@ -94,4 +94,7 @@ public:
     u8 flag;        // offset 0x64
 };
 
+// The follower the game keeps on the centre line for lookups (phystask.cpp).
+extern "C" IdealFollower* GetUtilCenterline(void);
+
 #endif

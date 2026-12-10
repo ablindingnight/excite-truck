@@ -94,6 +94,7 @@ static inline void SafeDelete(T*& p) {
 #include "game/hudtextelem.h"
 #include "game/cartypes.h"
 #include "game/stunttype.h"
+#include "game/idealline.h"
 
 
 
@@ -2798,9 +2799,8 @@ void SnapToGround(Pickup* p);
 void GetGroundHeightAt(f32 x, f32 z, f32* y, int a);
 void ResetGroundHint(s16* h);
 void SnapToGroundWithHint(s16* h, const f32* pos);
-s32 GetUtilCenterline(void);
 void GetModelBox(s32 model, f32* box);
-TrackSample LocateOnRacingLine(s32 track, const V2* xz);  // idealline: returns the ILPos by value
+TrackSample LocateOnRacingLine(IdealFollower* track, const V2* xz);  // idealline: returns the ILPos by value
 s32 AllocObjectHandles(int a);
 s32 AddSolObj(BoxShape* v, const RMtx* m, s32 h);
 }
@@ -2846,7 +2846,7 @@ inline Pickup::Pickup(ValueNode* n) {
     f32 fwd[2];
     char buf[0x20];
     int k;
-    s32 trk;
+    IdealFollower* trk;
     tex.h = LoadTextureByName("trigglow.tex", 0);
     name = n->GetName();
     objs[0] = LoadActionSequence(n->GetName());

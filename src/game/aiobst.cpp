@@ -85,7 +85,6 @@ public:
 inline RMtx* RaceCarRec::Mtx(void) { return &mtx; }
 
 extern "C" {
-IdealFollower* GetUtilCenterline(void);
 ILPos LocateOnRacingLine(IdealFollower* trk, const Vec2* xz);  // idealline: returns the ILPos by value
 int GetPhysPlayerCount(void);
 int GetPlayerCarIndex(int view);

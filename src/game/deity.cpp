@@ -184,7 +184,6 @@ void RecordFinishPlace(int car, int place);
 void DisableAwardsForCar(int car);
 void EnableAwardsForCar(int car);
 void fn_801CB6B4(int car, int a, int b);
-void GetUtilCenterline(void);
 int GetRaceState(void);
 void SetRaceState(int a);
 }  // extern "C"
@@ -878,12 +877,7 @@ void FreeDeity(void) {
 }
 
 void StoreCenterLineLength(void) {
-    struct T {
-        u8 pad[0x2C];
-        CenterLine* line;
-    };
-    T* t = (T*)((void* (*)(void))GetUtilCenterline)();
-    gCenterLineLength = t->line->total;
+    gCenterLineLength = GetUtilCenterline()->line->total;
 }
 
 void SetGreenFlagTime(f32 t) {
