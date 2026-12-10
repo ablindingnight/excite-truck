@@ -328,7 +328,6 @@ void DrawEnvironmentRings(EFrame* m) {
 }
 
 // Object silhouettes: a camera-facing w x h quad over each of the n points.
-static inline f32 SideLen(f32 x, f32 y) { return sqrt(x * x + y * y); }
 
 void DrawEnvMapTreeBatch(s32 tex, ValVec3* pts, u32 stride, int n, f32 w, f32 h) {
     if (tex != gEnvMapObjectTexture) {
@@ -352,7 +351,7 @@ void DrawEnvMapTreeBatch(s32 tex, ValVec3* pts, u32 stride, int n, f32 w, f32 h)
             V2 side;
             side.x = d.z;
             side.y = -d.x;
-            f32 len = SideLen(side.x, side.y);
+            f32 len = sqrt(Len2(side.x, side.y));
             if (len > 0.1f) {
                 f32 s = 1.0f / len;
                 side.x *= s;
