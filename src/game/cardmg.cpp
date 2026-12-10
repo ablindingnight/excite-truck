@@ -77,26 +77,12 @@ LightPart lbl_80332D08[13] = {
 #include "game/mat3_inl.h"
 #include "game/eventtype.h"
 #include "game/cartypes.h"
+#include "game/vecmul.h"
 
-
-static inline void MulVec(EVec* out, const EVec* in, const Mat3* m) {
-    if (out == in) {
-        f32 x = Dot3(in->x, m->x.x, in->y, m->y.x, in->z, m->z.x);
-        f32 y = Dot3(in->x, m->x.y, in->y, m->y.y, in->z, m->z.y);
-        f32 z = Dot3(in->x, m->x.z, in->y, m->y.z, in->z, m->z.z);
-        out->x = x;
-        out->y = y;
-        out->z = z;
-    } else {
-        out->x = Dot3(in->x, m->x.x, in->y, m->y.x, in->z, m->z.x);
-        out->y = Dot3(in->x, m->x.y, in->y, m->y.y, in->z, m->z.y);
-        out->z = Dot3(in->x, m->x.z, in->y, m->y.z, in->z, m->z.z);
-    }
-}
 
 // A point of frame f in its parent's space.
 static inline void ToWorld(EVec* out, const EVec* in, const DFrame* f) {
-    MulVec(out, in, &f->rot);
+    MulVecM(out, in, &f->rot);
     out->x += f->pos.x;
     out->y += f->pos.y;
     out->z += f->pos.z;
@@ -108,11 +94,11 @@ extern "C" {
 void ComposeFrameTransform(DFrame* resultFrame, const RMtx* parentFrame, const DFrame* childFrame) {
     f32 tempVector[3];
     Mat3Mul(&resultFrame->rot, &childFrame->rot, &parentFrame->rot);
-    MulVec((EVec*)tempVector, &childFrame->pos, &parentFrame->rot);
+    MulVecM((EVec*)tempVector, &childFrame->pos, &parentFrame->rot);
     resultFrame->pos.x = parentFrame->pos.x + tempVector[0];
     resultFrame->pos.y = parentFrame->pos.y + tempVector[1];
     resultFrame->pos.z = parentFrame->pos.z + tempVector[2];
-    MulVec((EVec*)tempVector, &childFrame->pos, &resultFrame->rot);
+    MulVecM((EVec*)tempVector, &childFrame->pos, &resultFrame->rot);
     resultFrame->pos.x = resultFrame->pos.x - tempVector[0];
     resultFrame->pos.y = resultFrame->pos.y - tempVector[1];
     resultFrame->pos.z = resultFrame->pos.z - tempVector[2];
@@ -239,17 +225,17 @@ void UpdateHingedParts(CarBody* p) {
             TScale(&ang, &d->axis, s->angle);
             TurnEuler(&f.rot, ang);
             EVec hinge;
-            MulVec(&hinge, &d->pivot, &f.rot);
+            MulVecM(&hinge, &d->pivot, &f.rot);
             hinge.x += f.pos.x;
             hinge.y += f.pos.y;
             hinge.z += f.pos.z;
             EVec at;
-            MulVec(&at, &s->on->pos, &p->mtx.rot);
+            MulVecM(&at, &s->on->pos, &p->mtx.rot);
             at.x += p->mtx.pos.x;
             at.y += p->mtx.pos.y;
             at.z += p->mtx.pos.z;
             EVec h;
-            MulVec(&h, &hinge, &p->mtx.rot);
+            MulVecM(&h, &hinge, &p->mtx.rot);
             h.x += p->mtx.pos.x;
             h.y += p->mtx.pos.y;
             h.z += p->mtx.pos.z;
@@ -269,9 +255,9 @@ void UpdateHingedParts(CarBody* p) {
             EVec torque;
             PSVECCrossProduct(&arm, &v2, &torque);
             EVec ax;
-            MulVec(&ax, &d->axis, &s->on->rot);
+            MulVecM(&ax, &d->axis, &s->on->rot);
             EVec axw;
-            MulVec(&axw, &ax, &p->mtx.rot);
+            MulVecM(&axw, &ax, &p->mtx.rot);
             f32 t = -PSVECDotProduct(&torque, &axw);
             t = ClampF(t, -5.0f, 5.0f);
             f32 w = s->spin + t;
@@ -300,7 +286,7 @@ void UpdateHingedParts(CarBody* p) {
             EVec e;
             TScale(&e, &d->axis, s->angle);
             EVec er;
-            MulVec(&er, &e, &s->on->rot);
+            MulVecM(&er, &e, &s->on->rot);
             m.rot.SetEuler(er.y, er.x, er.z);
             s->prev = s->cur;
             ComposeFrameTransform(&s->cur, &p->world, &m);
@@ -324,7 +310,7 @@ void UpdateHingedParts(CarBody* p) {
             EVec e;
             TScale(&e, &d->axis, s->angle);
             EVec er;
-            MulVec(&er, &e, &s->on->rot);
+            MulVecM(&er, &e, &s->on->rot);
             m.rot.SetEuler(er.y, er.x, er.z);
             s->prev = s->cur;
             if (GetPhysicsRaceOpts()->flags & 2) {
