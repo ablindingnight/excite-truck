@@ -388,6 +388,53 @@ static const char* const gInterludeSoundTypeNames = "speech\0music";
 static const char* const gInterludeCameraTypeNames = "world\0start\0car\0\0\0\0";
 static const char* const gInterludeInterpTypeNames = "linear\0hermite\0\0\0\0";
 
+// The interlude script's enums, in the order of the name lists above (read with GetEnum/GetEnumOr).
+enum InterludeEventType {
+    kIlEventDebug = 0,
+    kIlEventCamera = 1,
+    kIlEventEffect = 2,
+    kIlEventSound = 3,
+    kIlEventTeleport = 4,
+    kIlEventThink = 5,
+    kIlEventWait = 6,
+    kIlEventText = 7
+};
+
+enum InterludeWhere {  // teleport "where"
+    kIlWhereWorldPt = 0,
+    kIlWhereEntry = 1,
+    kIlWhereStart = 2
+};
+
+enum InterludeHow {  // think "how"; the car's AIOrder kind takes the same values
+    kIlHowPark = 0,
+    kIlHowLine = 1,
+    kIlHowTarget = 2,
+    kIlHowFollow = 3,
+    kIlHowLineFollow = 4,
+    kIlHowDonut = 5
+};
+
+enum InterludeWhat {  // wait "what"
+    kIlWhatCrossPt = 0
+};
+
+enum InterludeSoundType {
+    kIlSoundSpeech = 0,
+    kIlSoundMusic = 1
+};
+
+enum InterludeCameraType {
+    kIlCamWorld = 0,
+    kIlCamStart = 1,
+    kIlCamCar = 2
+};
+
+enum InterludeInterpType {
+    kInterpLinear = 0,
+    kInterpHermite = 1
+};
+
 // IFrame: common.h's PlainValMatrix.
 extern "C" void QuatSlerp(Quat* out, Quat* a, Quat* b, f32 t);  // slerp
 
@@ -727,10 +774,10 @@ void LoadInterlude(const char* name) {
         order = e->order = n->GetInt("order", order + 1);
         last = e->time;
         switch (type) {
-        case 0:
+        case kIlEventDebug:
             strncpy(((DebugEvent*)e)->msg, n->GetValue("msg"), 0x17);
             break;
-        case 1: {
+        case kIlEventCamera: {
             CamEvent* c = (CamEvent*)e;
             f32 fov = n->GetFloat("fov", 90.0f);
             c->fov = 0.017453292f * fov;
@@ -751,9 +798,9 @@ void LoadInterlude(const char* name) {
             c->interpTime = n->GetFloat("interp_time", 0.0f);
             break;
         }
-        case 2:  // no fields to read (retail's jump table sends 2 straight to the loop step, not to the default)
+        case kIlEventEffect:  // no fields to read (retail's jump table sends 2 straight to the loop step, not to the default)
             break;
-        case 3: {
+        case kIlEventSound: {
             SoundEvent* s = (SoundEvent*)e;
             s->sample = n->GetInt("sample", -1);
             s->soundType = GetEnumOr(n, "sound_type", gInterludeSoundTypeNames, 0);
@@ -761,7 +808,7 @@ void LoadInterlude(const char* name) {
             s->imm = n->GetBool("immediate", 0);
             break;
         }
-        case 4: {
+        case kIlEventTeleport: {
             TeleportEvent* t = (TeleportEvent*)e;
             t->speed = n->GetFloat("speed", 0.0f);
             strcpy(t->who, n->GetString("who", "all"));
@@ -770,12 +817,12 @@ void LoadInterlude(const char* name) {
             t->mask &= ~ParseWhoList(t->except);
             t->where = n->GetEnum("where", gInterludeWhereNames);
             switch (t->where) {
-            case 1:
+            case kIlWhereEntry:
                 t->pt.x = n->GetFloat("offset", 0.0f);
                 t->pt.y = n->GetFloat("spacing", 0.0f);
                 t->yaw = n->GetFloat("yaw", 0.0f);
                 break;
-            case 0: {
+            case kIlWhereWorldPt: {
                 // The point objects are all temporaries, so retail's stack holds them in statement order:
                 // result, the by-value default (the `def` parameter of GetPointOr), then the default built in place.
                 CopyP(&t->pt, n->GetPoint("pt"));
@@ -783,7 +830,7 @@ void LoadInterlude(const char* name) {
                 CopyP(&t->offset, n->GetPointOr("offset", ValPoint(V2C(0.0f, 0.0f))));
                 break;
             }
-            case 2: {
+            case kIlWhereStart: {
                 t->yaw = n->GetFloat("yaw", 0.0f);
                 CopyP(&t->pt, n->GetPointOr("offset", ValPoint(V2C(0.0f, 0.0f))));
                 break;
@@ -794,7 +841,7 @@ void LoadInterlude(const char* name) {
             }
             break;
         }
-        case 5: {
+        case kIlEventThink: {
             ThinkEvent* t = (ThinkEvent*)e;
             strcpy(t->who, n->GetString("who", "all"));
             t->mask = ParseWhoList(t->who);
@@ -805,14 +852,14 @@ void LoadInterlude(const char* name) {
             t->x = n->GetFloat("lat", 0.0f);
             t->z = n->GetFloat("lon", 0.0f);
             t->param = n->GetInt("param", 0);
-            if (t->kind == 2) {
+            if (t->kind == kIlHowTarget) {
                 ValPoint p = CopyValPoint(n->GetPoint("pt"));
                 t->x = p.x;
                 t->z = p.y;
             }
             break;
         }
-        case 6: {
+        case kIlEventWait: {
             WaitEvent* w = (WaitEvent*)e;
             w->kind = n->GetEnum("what", gInterludeWhatNames);
             strcpy(w->who, n->GetString("who", "all"));
@@ -820,7 +867,7 @@ void LoadInterlude(const char* name) {
             strcpy(w->except, n->GetString("except", "nobody"));
             w->mask &= ~ParseWhoList(w->except);
             switch (w->kind) {
-            case 0: {
+            case kIlWhatCrossPt: {
                 w->pt = n->GetVec3("pt");  // a plain temporary (retail: below the bound results)
                 break;
             }
@@ -830,7 +877,7 @@ void LoadInterlude(const char* name) {
             }
             break;
         }
-        case 7: {
+        case kIlEventText: {
             TextEvent* t = (TextEvent*)e;
             strncpy(t->text, n->GetValue("msg"), 0x1FF);
             strncpy(t->title, n->GetString("title", ""), 0xFF);
@@ -1054,10 +1101,10 @@ void debug_event(void) {
         }
         gInterludeEventIndex++;
         switch (e->type) {
-        case 6: {
+        case kIlEventWait: {
             WaitEvent* w = (WaitEvent*)e;
             switch (w->kind) {
-            case 0:
+            case kIlWhatCrossPt:
                 blocked = 1;
                 for (int i = 0; i < gInterludeCarCount; i++) {
                     if (IsInterludeCarInMask(w->mask, i)) {
@@ -1080,13 +1127,13 @@ void debug_event(void) {
             }
             break;
         }
-        case 0: {
+        case kIlEventDebug: {
             DebugEvent* d = (DebugEvent*)e;
             DebugPrint("debug_event: %s", d->msg);
             PhobPrint("%s", d->msg);
             break;
         }
-        case 1: {
+        case kIlEventCamera: {
             CamEvent* c = (CamEvent*)e;
             CamPlay* p = &gInterludePlayer.play;
             p->start = c->time;
@@ -1109,7 +1156,7 @@ void debug_event(void) {
             p->interpTime = c->interpTime;
             break;
         }
-        case 2:
+        case kIlEventEffect:
             blocked = 1;
             if (!gInterludeFading) {
                 gInterludeFading = 1;
@@ -1119,13 +1166,13 @@ void debug_event(void) {
                 blocked = 0;
             }
             break;
-        case 3: {
+        case kIlEventSound: {
             SoundEvent* snd = (SoundEvent*)e;
             switch (snd->soundType) {
-            case 0:
+            case kIlSoundSpeech:
                 fn_80129360(snd->sample, 0);
                 break;
-            case 1:
+            case kIlSoundMusic:
                 DebugPrint("interlude: song %u (I:%d, O:%d)", snd->sample, snd->imm, snd->overlap);
                 if (snd->imm) {
                     fn_8020C8FC();
@@ -1144,7 +1191,7 @@ void debug_event(void) {
             }
             break;
         }
-        case 4: {
+        case kIlEventTeleport: {
             TeleportEvent* tp = (TeleportEvent*)e;
             int k = 0;
             int i;
@@ -1159,17 +1206,17 @@ void debug_event(void) {
                 place.hint = -1;  // no line hint: find one
                 place.place.Identity();
                 switch (tp->where) {
-                case 1:
+                case kIlWhereEntry:
                     PlaceInterludeCar(pl, tp->pt.x + (f32)k * tp->pt.y, tp->yaw);
                     break;
-                case 0: {
+                case kIlWhereWorldPt: {
                     IV2 pt;
                     pt.x = tp->pt.x + tp->offset.x * (f32)k;
                     pt.y = tp->pt.y + tp->offset.y * (f32)k;
                     PlaceCarWithYaw(pl, &pt, tp->yaw);
                     break;
                 }
-                case 2: {
+                case kIlWhereStart: {
                     // Retail copies the point as two words: a constructor-less copy (IV2's copy constructor moves floats).
                     ValPoint off = tp->pt;
                     if (GetPhysicsRaceOpts()->type & 0x100) {
@@ -1217,7 +1264,7 @@ void debug_event(void) {
             }
             break;
         }
-        case 5: {
+        case kIlEventThink: {
             ThinkEvent* th = (ThinkEvent*)e;
             AIOrder* o = gInterludeCarOrders;
             for (int i = 0; i < gInterludeCarCount; o++, i++) {
@@ -1231,7 +1278,7 @@ void debug_event(void) {
             }
             break;
         }
-        case 7: {
+        case kIlEventText: {
             TextEvent* tx = (TextEvent*)e;
             gInterludeMessage.title = tx->text;
             gInterludeMessage.text = tx->title;
@@ -1270,17 +1317,17 @@ void UpdateInterludeAiOrders(void) {
             pos.x = car->pos.x;
             pos.y = car->pos.z;
             line->Update(&pos);
-            if (o->kind != 5 && o->kind != 0) {
+            if (o->kind != kIlHowDonut && o->kind != kIlHowPark) {
                 int ahead = 1;
                 IV2 tgt(0.0f, 0.0f);
                 if (o->param > 1) {
                     ahead = o->param;
                 }
                 ICar* lead = (ICar*)GetRaceCarRec((i + gInterludeCarCount - ahead) % gInterludeCarCount);
-                if (o->kind == 2) {
+                if (o->kind == kIlHowTarget) {
                     tgt.x = o->x;
                     tgt.y = o->z;
-                } else if (o->kind == 1 || o->kind == 4) {
+                } else if (o->kind == kIlHowLine || o->kind == kIlHowLineFollow) {
                     f32 d = o->z;
                     if (5.0f > d) {
                         d = 5.0f;
@@ -1306,7 +1353,7 @@ void UpdateInterludeAiOrders(void) {
                 to.z = tgt.y;
                 f32 side = PSVECDotProduct(&to, &car->side);
                 SetCarSteerInput(car, ClampSigned(0.1f * side + 0.9f * -car->yawRate));
-                if (o->kind == 3 || o->kind == 4) {
+                if (o->kind == kIlHowFollow || o->kind == kIlHowLineFollow) {
                     ValVec3 rel;
                     rel.x = lead->pos.x - car->pos.x;
                     rel.y = lead->pos.y - car->pos.y;
@@ -1335,11 +1382,11 @@ void UpdateInterludeAiOrders(void) {
                     }
                 }
             }
-            if (o->kind == 5) {
+            if (o->kind == kIlHowDonut) {
                 SetCarThrottle(car, 1.0f);
                 SetCarBrake(car, 0.0f);
                 SetCarSteerInput(car, ClampSigned(o->x));
-            } else if (o->kind != 3 && o->kind != 4) {
+            } else if (o->kind != kIlHowFollow && o->kind != kIlHowLineFollow) {
                 f32 cur = car->speed;
                 if (!((f32)__fabs(speed) <= __float_epsilon[0])) {
                     SetCarThrottle(car, Clamp01(0.5f * (speed - cur)));
@@ -1503,20 +1550,20 @@ int ApplyInterludeCamera(CamView* v, int idx) {
         rel = v->pose;
         ValMatrix f;
         switch (gInterludePlayer.play.camType) {
-        case 0:
+        case kIlCamWorld:
             f.Identity();
             break;
-        case 1:
+        case kIlCamStart:
             f = c->pose.place;
             break;
-        case 2:
+        case kIlCamCar:
             f = c->frame;
             break;
         default:
             GamePanic("intrlude: unknown camtype %d", gInterludePlayer.play.camType);
             break;
         }
-        if (gInterludePlayer.play.camType != 1) {
+        if (gInterludePlayer.play.camType != kIlCamStart) {
             TransformPointByMtx(&v->pose.origin, &rel.origin, &f);
             Mat3Mul(&v->pose.basis, &rel.basis, &f.basis);
         } else {
@@ -1530,7 +1577,7 @@ int ApplyInterludeCamera(CamView* v, int idx) {
     }
     if (!(FAbs(gInterludePlayer.play.interpTime) <= __float_epsilon[0]) && dt < gInterludePlayer.play.interpTime) {
         f32 u = dt / gInterludePlayer.play.interpTime;
-        if (gInterludePlayer.play.interpType == 1) {
+        if (gInterludePlayer.play.interpType == kInterpHermite) {
             u = Ease(u);
         }
         BlendInterludeCameras(&v->pose, &gInterludePlayer.prev, &v->pose, u);
@@ -1779,7 +1826,7 @@ void SetInterludeEventTime(void) {
         InterludeEvent* events = gInterludeActionList;
         const int index = gSelectedInterludeEvent;
         CamEvent* e = AsCameraEvent(events, index);
-        if (e->type == 1) {
+        if (e->type == kIlEventCamera) {
             e->end = t + (e->end - events[index].time);
         }
         gInterludeActionList[gSelectedInterludeEvent].time = TruncateToHundredths(t);
@@ -1956,11 +2003,11 @@ void AddInterludeTeleportEvent(void) {
     e->mask &= ~ParseWhoList(e->except);
     e->speed = gInterludeTeleportSpeed;
     switch (e->where) {
-    case 2:
+    case kIlWhereStart:
         e->yaw = 0.0f;
         e->pt = XZ(gInterludeTeleportOffset);
         break;
-    case 0:
+    case kIlWhereWorldPt:
     {
         e->pt = XZ(gInterludeTeleportPoint);
         e->offset = XZ(gInterludeTeleportOffset);
@@ -1969,7 +2016,7 @@ void AddInterludeTeleportEvent(void) {
         e->yaw = Angle(IV2(0.0f, 1.0f), dir);
         break;
     }
-    case 1:
+    case kIlWhereEntry:
     default:
         GamePanic("Interlude Editor: I'm not set up to handle where type %d", e->where);
         break;
@@ -2557,13 +2604,13 @@ void WriteInterludeEvent(const InterludeEvent* e, int fd) {
     FilePrintf(fd, "\ttable action\r\n");
     FilePrintf(fd, "\t\tt\t%.2f\r\n", e->time);
     switch (e->type) {
-    case 0: {
+    case kIlEventDebug: {
         const DebugEvent* d = (const DebugEvent*)e;
         FilePrintf(fd, "\t\ttype\tdebug\r\n");
         FilePrintf(fd, "\t\tmsg\t%s\r\n", d->msg);
         break;
     }
-    case 1: {
+    case kIlEventCamera: {
         const CamEvent* c = (const CamEvent*)e;
         FilePrintf(fd, "\t\ttype\tcamera\r\n");
         FilePrintf(fd, "\t\tfov\t%.2f\r\n", RadiansToDegrees(c->fov));
@@ -2577,10 +2624,10 @@ void WriteInterludeEvent(const InterludeEvent* e, int fd) {
         FilePrintf(fd, "\t\taccel\t%s\r\n", c->accel ? "yes" : "no");
         break;
     }
-    case 2:
+    case kIlEventEffect:
         FilePrintf(fd, "\t\ttype\teffect\r\n");
         break;
-    case 3: {
+    case kIlEventSound: {
         const SoundEvent* s = (const SoundEvent*)e;
         FilePrintf(fd, "\t\ttype\tsound\r\n");
         FilePrintf(fd, "\t\tsound_type\t%s\r\n", GetNthPackedString(gInterludeSoundTypeNames, s->soundType));
@@ -2589,7 +2636,7 @@ void WriteInterludeEvent(const InterludeEvent* e, int fd) {
         FilePrintf(fd, "\t\tsample\t%u\r\n", s->sample);
         break;
     }
-    case 4: {
+    case kIlEventTeleport: {
         const TeleportEvent* t = (const TeleportEvent*)e;
         FilePrintf(fd, "\t\ttype\tteleport\r\n");
         FilePrintf(fd, "\t\tspeed\t%.2f\r\n", t->speed);
@@ -2597,17 +2644,17 @@ void WriteInterludeEvent(const InterludeEvent* e, int fd) {
         FilePrintf(fd, "\t\texcept\t%s\r\n", t->except);
         FilePrintf(fd, "\t\twhere\t%s\r\n", GetNthPackedString(gInterludeWhereNames, t->where));
         switch (t->where) {
-        case 1:
+        case kIlWhereEntry:
             FilePrintf(fd, "\t\toffset\t%.2f\r\n", t->pt.x);
             FilePrintf(fd, "\t\tspacing\t%.2f\r\n", t->pt.y);
             FilePrintf(fd, "\t\tyaw\t%.2f\r\n", t->yaw);
             break;
-        case 0:
+        case kIlWhereWorldPt:
             FilePrintf(fd, "\t\tpt\t%.2f, %.2f\r\n", t->pt.x, t->pt.y);
             FilePrintf(fd, "\t\tyaw\t%.2f\r\n", t->yaw);
             FilePrintf(fd, "\t\toffset\t%.2f, %.2f\r\n", t->offset.x, t->offset.y);
             break;
-        case 2:
+        case kIlWhereStart:
             FilePrintf(fd, "\t\tyaw\t%.2f\r\n", t->yaw);
             FilePrintf(fd, "\t\toffset\t%.2f, %.2f\r\n", t->pt.x, t->pt.y);
             break;
@@ -2617,7 +2664,7 @@ void WriteInterludeEvent(const InterludeEvent* e, int fd) {
         }
         break;
     }
-    case 5: {
+    case kIlEventThink: {
         const ThinkEvent* t = (const ThinkEvent*)e;
         FilePrintf(fd, "\t\ttype\tthink\r\n");
         FilePrintf(fd, "\t\twho\t%s\r\n", t->who);
@@ -2627,19 +2674,19 @@ void WriteInterludeEvent(const InterludeEvent* e, int fd) {
         FilePrintf(fd, "\t\tlat\t%.2f\r\n", t->x);
         FilePrintf(fd, "\t\tlon\t%.2f\r\n", t->z);
         FilePrintf(fd, "\t\tparam\t%d\r\n", t->param);
-        if (t->kind == 2) {
+        if (t->kind == kIlHowTarget) {
             FilePrintf(fd, "\t\tpt\t%.2f, %.2f\r\n", t->x, t->z);
         }
         break;
     }
-    case 6: {
+    case kIlEventWait: {
         const WaitEvent* w = (const WaitEvent*)e;
         FilePrintf(fd, "\t\ttype\twait\r\n");
         FilePrintf(fd, "\t\twhat\t%s\r\n", GetNthPackedString(gInterludeWhatNames, w->kind));
         FilePrintf(fd, "\t\twho\t%s\r\n", w->who);
         FilePrintf(fd, "\t\texcept\t%s\r\n", w->except);
         switch (w->kind) {
-        case 0:
+        case kIlWhatCrossPt:
             FilePrintf(fd, "\t\tpt\t%.2f, %.2f, %.2f\r\n", w->pt.x, w->pt.y, w->pt.z);
             break;
         default:
@@ -2648,7 +2695,7 @@ void WriteInterludeEvent(const InterludeEvent* e, int fd) {
         }
         break;
     }
-    case 7: {
+    case kIlEventText: {
         const TextEvent* t = (const TextEvent*)e;
         FilePrintf(fd, "\t\ttype\ttext\r\n");
         FilePrintf(fd, "\t\tmsg\t%s\r\n", t->text);
@@ -2692,21 +2739,21 @@ void DrawInterludeEventDetails(const InterludeEvent* e, int x, int y, int h) {
         return;
     }
     switch (e->type) {
-    case 0:
+    case kIlEventDebug:
         sprintf(buf, "Msg: %s", ((const DebugEvent*)e)->msg);
         DrawInterludeText(x, y, buf, -1);
         break;
-    case 1:
+    case kIlEventCamera:
         break;
-    case 2:
+    case kIlEventEffect:
         sprintf(buf, "Effect type: Fade");
         DrawInterludeText(x, y, buf, -1);
         break;
-    case 3:
+    case kIlEventSound:
         sprintf(buf, "Sound type: %s", GetNthPackedString(gInterludeSoundTypeNames, ((const SoundEvent*)e)->soundType));
         DrawInterludeText(x, y, buf, -1);
         break;
-    case 4: {
+    case kIlEventTeleport: {
         const TeleportEvent* t = (const TeleportEvent*)e;
         sprintf(buf, "Teleport type: %s", GetNthPackedString(gInterludeWhereNames, t->where));
         DrawInterludeText(x, y, buf, -1);
@@ -2721,7 +2768,7 @@ void DrawInterludeEventDetails(const InterludeEvent* e, int x, int y, int h) {
         DrawInterludeText(x, y, buf, -1);
         break;
     }
-    case 5: {
+    case kIlEventThink: {
         const ThinkEvent* t = (const ThinkEvent*)e;
         sprintf(buf, "Think type: %s", GetNthPackedString(gInterludeHowNames, t->kind));
         DrawInterludeText(x, y, buf, -1);
@@ -2736,7 +2783,7 @@ void DrawInterludeEventDetails(const InterludeEvent* e, int x, int y, int h) {
         DrawInterludeText(x, y, buf, -1);
         break;
     }
-    case 6: {
+    case kIlEventWait: {
         const WaitEvent* w = (const WaitEvent*)e;
         sprintf(buf, "Wait type: %s", GetNthPackedString(gInterludeWhatNames, w->kind));
         DrawInterludeText(x, y, buf, -1);
@@ -2748,7 +2795,7 @@ void DrawInterludeEventDetails(const InterludeEvent* e, int x, int y, int h) {
         DrawInterludeText(x, y, buf, -1);
         break;
     }
-    case 7: {
+    case kIlEventText: {
         const ShowEvent* t = (const ShowEvent*)e;
         char line[50] = {0};
         strncpy(line, t->title, 0x31);
@@ -2927,12 +2974,12 @@ void DrawInterludeEditor(void) {
         SetupViewProjection(0);
         InterludeEvent ev = gInterludeActionList[gSelectedInterludeEvent];
         switch (ev.type) {
-        case 6:
+        case kIlEventWait:
             DrawDebugSphere(&((WaitEvent*)&ev)->pt, 2.0f, 0xFFFFFF00);
             break;
-        case 4: {
+        case kIlEventTeleport: {
             TeleportEvent* tp = (TeleportEvent*)&ev;
-            if (tp->where == 0) {
+            if (tp->where == kIlWhereWorldPt) {
                 s16 hint;
                 ResetGroundHint(&hint);
                 ValV3 p(tp->pt.x, 0.0f, tp->pt.y);
@@ -2941,9 +2988,9 @@ void DrawInterludeEditor(void) {
             }
             break;
         }
-        case 5: {
+        case kIlEventThink: {
             ThinkEvent* th = (ThinkEvent*)&ev;
-            if (th->kind == 2) {
+            if (th->kind == kIlHowTarget) {
                 s16 hint;
                 ResetGroundHint(&hint);
                 ValV3 p(th->x, 0.0f, th->z);
