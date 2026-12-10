@@ -450,9 +450,9 @@ int RandomIntInRange(int seed, int lo, int hi);  // random int
 int IsPhysicsPaused(void);
 u32 GetMilliseconds(void);
 void GamePanic(const char* fmt, ...);  // fatal
-void ResetGroundHint(u8* h);
-int SnapToGroundWithHint(u8* h, f32* pos);
-f32 GetGroundHeightWithHint(u8* h, f32 x, f32 z);
+void ResetGroundHint(s16* h);
+int SnapToGroundWithHint(s16* h, f32* pos);
+f32 GetGroundHeightWithHint(s16* h, f32 x, f32 z);
 void UpdateCamShake(u8* shake, u32 t, int a);
 void ApplyCamShake(u8* shake, f32* a, f32* b, f32* c);
 void UpdateFunkyFov(u8* funky, u32 t, int a, int fresh, f32 fov);
@@ -593,7 +593,7 @@ void UpdateTvCamera(int mode, CamRec* r) {
             r->vel.y = 0.0f;
             r->vel.z = 0.0f;
             if (gLastTvCameraType != tv->type) {
-                ResetGroundHint((u8*)&r->camGroundHint);
+                ResetGroundHint(&r->camGroundHint);
             }
             if (tv->flags & 2) {
                 UpdateCamShake((u8*)&r->shakeState, GetMilliseconds(), IsPhysicsPaused());
@@ -699,9 +699,9 @@ void UpdateTvCamera(int mode, CamRec* r) {
     } else {
         r->pose.origin.x = 100.041f * ((f32)(int)(0.5f + (50.0f + r->carFrame.origin.x / 100.041f)) - 50.0f);
         r->pose.origin.z = 100.041f * ((f32)(int)(0.5f + (50.0f + r->carFrame.origin.z / 100.041f)) - 50.0f);
-        ResetGroundHint((u8*)&r->camGroundHint);
-        if (!SnapToGroundWithHint((u8*)&r->camGroundHint, (f32*)&r->pose.origin)) {
-            r->pose.origin.y = GetGroundHeightWithHint((u8*)&r->camGroundHint, r->carFrame.origin.x, r->carFrame.origin.z);
+        ResetGroundHint(&r->camGroundHint);
+        if (!SnapToGroundWithHint(&r->camGroundHint, (f32*)&r->pose.origin)) {
+            r->pose.origin.y = GetGroundHeightWithHint(&r->camGroundHint, r->carFrame.origin.x, r->carFrame.origin.z);
         }
         r->pose.origin.y += 1.5f;
         fn_80274E94(r);
