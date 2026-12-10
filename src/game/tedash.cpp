@@ -162,7 +162,6 @@ void DrawGartElemBox(GartElem* b, u32 color);
 void DrawTextElemDefault(TextElem* e);
 void DrawLayoutTextF(ILayout* l, const char* name, const char* fmt, ...);
 ILayout* LoadOverlayLayout(const char* name);
-void fn_80148F4C(void);
 Image* LoadTextureImage(const char* path);
 void FreeSimpleTGA(Image* img);
 void fn_80204048(V2* a, V2* b);
