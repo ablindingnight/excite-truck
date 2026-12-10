@@ -265,6 +265,7 @@ extern u8 gWidescreenDisplay;            // widescreen
 #include "game/heapmark.h"
 #include "game/strcopy.h"
 #include "game/mathutil.h"
+#include "game/clamp01.h"
 
 namespace {
 
@@ -1057,7 +1058,6 @@ extern "C" {
 }  // extern "C"
 
 // v mapped from a..b to 0..1 and clamped (as in ring.cpp). Name unproven.
-static inline f32 UnlerpClamp01(f32 a, f32 b, f32 x) { return MaxF(MinF(1.0f, (x - a) / (b - a)), 0.0f); }
 
 void CarSlotList::DrawSlot(int i, s32 shown, f32 x, f32 y, f32 w, f32 h, f32 alpha) {
     f32 s, pw;           // the star pulse and its width
@@ -1079,10 +1079,10 @@ void CarSlotList::DrawSlot(int i, s32 shown, f32 x, f32 y, f32 w, f32 h, f32 alp
             if (k == 0) {
                 part = 4;
             }
-            s = 0.5f + UnlerpClamp01(0.0f, 1.0f, alpha) / 2.0f;
+            s = 0.5f + Ramp(alpha, 0.0f, 1.0f) / 2.0f;
             pw = GetPictureWidth(art, part);
             pw *= s;
-            f32 s2 = 0.5f + UnlerpClamp01(0.0f, 1.0f, alpha) / 2.0f;
+            f32 s2 = 0.5f + Ramp(alpha, 0.0f, 1.0f) / 2.0f;
             f32 ph = GetArtHeight(art, part);
             ph *= s2;
             int a = Round(255.0f * fade);
