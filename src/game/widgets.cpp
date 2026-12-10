@@ -140,7 +140,6 @@ unsigned char* GetUiWindowOpenedFlag();
 
 extern "C" {
 void ResetMenuCursor(void*);
-static inline void InlineOffsetSet(UIDragArea* f,int x,int y){f->offsetX=x;f->enabled=1;f->offsetY=y;}
 }
 
 
@@ -839,7 +838,9 @@ void fn_802194F4(UIWidget* self){FocusNextWidget(self->window);}
 void ClearWidgetWindowFocus(UIWidget* self){UpdateWindowFocus(self->window,0);}
 void FocusPrevFromWidget(UIWidget* self){FocusPrevWidget(self->window);}
 void UIDragArea::Slot3C(int x, int y) {
- InlineOffsetSet(this,-x,-y);
+    offsetX = -x;
+    enabled = 1;
+    offsetY = -y;
 }
 void UIDragArea::Slot4C(int x, int y) {
 
