@@ -766,7 +766,7 @@ int CollideSpheresAt(CollShape* p, const f32* cv, CollShape* q, const f32* dv, u
     return hit;
 }
 
-extern "C" int ProjectPointToGround(u8* hint, const f32* at, RVec3* pos, RVec3* n, int* surf, f32 maxDist);
+extern "C" int ProjectPointToGround(s16* hint, const f32* at, RVec3* pos, RVec3* n, int* surf, f32 maxDist);
 
 // Sphere (centre c, radius r) on the ground: every track-mesh hit pushes via CollideSphereWithPoint; then the
 // ground contact gives a spring impulse, a clamped friction force (with d, the slip accumulator, nudged
@@ -793,7 +793,7 @@ void ResolveSphereGroundCollision(CollShape* p, const f32* c, f32* d, f32 r) {
             CollideSphereWithPoint(p, c, h, 0x6E, 0, r);
         }
     }
-    if (ProjectPointToGround((u8*)o->hint, c, &pt, &nrm, &surf, r)) {
+    if (ProjectPointToGround(o->hint, c, &pt, &nrm, &surf, r)) {
         f32 dx = c[0] - pt.x;
         f32 dy = c[1] - pt.y;
         f32 dz = c[2] - pt.z;
@@ -2209,7 +2209,7 @@ void BoxSphereShape::Reset(void) {
 }
 
 extern f32 gPhysicsTime;  // race time
-extern "C" f32 GetGroundHeightWithHint(u8* hint, f32 x, f32 z);  // returns f32 as in ground.cpp (its stored result forwards through frsp)
+extern "C" f32 GetGroundHeightWithHint(s16* hint, f32 x, f32 z);  // returns f32 as in ground.cpp (its stored result forwards through frsp)
 extern "C" void fn_801B3B24(u8* p, const RVec3* at, const RVec3* v);
 
 // A box volume's per-corner slip accumulators.
@@ -2238,7 +2238,7 @@ void BoxSphereShape::CollideGround(void) {
     at.x = this->f34.x;
     at.y = this->f34.y;
     at.z = this->f34.z;
-    if (ProjectPointToGround((u8*)rb->hint, &at.x, &pos, &nrm, &surf, RadiusOf(this) + 1.5f)) {
+    if (ProjectPointToGround(rb->hint, &at.x, &pos, &nrm, &surf, RadiusOf(this) + 1.5f)) {
         if (surf == 7) {
             if (!this->b4C) {
                 rb->VelAt(&v, &pos);
@@ -2270,7 +2270,7 @@ void BoxSphereShape::CollideGround(void) {
                 w.z = w.z + m->pos.z;
                 pos.x = w.x;
                 pos.z = w.z;
-                pos.y = GetGroundHeightWithHint((u8*)rb->hint, w.x, w.z);
+                pos.y = GetGroundHeightWithHint(rb->hint, w.x, w.z);
                 d.x = pos.x - w.x;
                 d.y = pos.y - w.y;
                 d.z = pos.z - w.z;
