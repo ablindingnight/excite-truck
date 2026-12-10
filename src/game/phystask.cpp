@@ -41,7 +41,7 @@ void UpdateUpdatables(void);
 void fn_801B535C(void* list, int n);
 void ProcessReplayData(void* list, int n);
 void ApplyCarSetup(void* car);
-void fn_80176A6C(void);
+void PhysicsUpdateFade(void);
 void UpdateDebugCamera(int a);
 int IsTakingScreenshot(void);
 void fn_80265D84(void);
@@ -487,7 +487,7 @@ void ApplyPendingCarSetups(void) {
 void UpdatePhysicsTick(void) {
     int busy;
     int net;
-    fn_80176A6C();
+    PhysicsUpdateFade();
     ApplyPhysicsPauseRequest();
     gFramesSincePause = gPhysicsPaused ? 0 : gFramesSincePause + 1;
     UpdateDebugCamera(1);

@@ -142,9 +142,9 @@ extern "C" {
 void fn_80176610(void);
 void SetPhysicsFrame(s32 frame);
 void UpdatePhysicsState(void);
-void fn_80176DE0(void);
+void PhysicsFadeIn(void);
 int IsPhysFaderActive(void);
-void fn_80176F24(void);
+void PhysicsResetForMode(void);
 void FadeAndRestartPhysics(void);
 void SetPhysFaderOpaque(void);
 void FadeToPhysicsRestart(void);
@@ -224,7 +224,7 @@ void FinishPhysicsInit(void) {
         }
     }
     gPhysicsState = 3;
-    fn_80176DE0();
+    PhysicsFadeIn();
     gPhysicsVolumeHandle = AllocateVolumeHandle("physics");
     StartPhysListeners();
 }
@@ -267,7 +267,7 @@ void StartPhysicsMode(int mode, const u8* extra) {
         gNextPhysicsMode.extra[0] = *extra;
     }
     if (flags & 0x1000) {
-        fn_80176F24();
+        PhysicsResetForMode();
     } else if (flags & 0x8000) {
         FadeAndRestartPhysics();
     } else if (flags & 0x10000) {
@@ -355,7 +355,7 @@ void SetPhysicsFrame(s32 frame) {
     gPhysicsTime = 0.016683351f * (f32)frame;
 }
 
-void fn_80176A6C(void) { UpdateFadeState(); }
+void PhysicsUpdateFade(void) { UpdateFadeState(); }
 
 StatePacket* PhysicsGetStatePacked(void) {
     s32 frame = gPhysicsFrame;
@@ -472,7 +472,7 @@ static inline void FadeIn(void) {
     gPhysFader.alpha = 0;
 }
 
-void fn_80176DE0(void) { FadeIn(); }
+void PhysicsFadeIn(void) { FadeIn(); }
 
 void ResumePhysicsAndFadeIn(void) {
     BumpPhysMessageSerial();
@@ -493,7 +493,7 @@ void ResetPhysicsForMode(void) {
     ApplyNextPhysicsMode();
 }
 
-void fn_80176F24(void) { ResetPhysicsForMode(); }
+void PhysicsResetForMode(void) { ResetPhysicsForMode(); }
 
 void RestartPhysicsAndFadeIn(void) {
     ResetPhysicsForMode();
