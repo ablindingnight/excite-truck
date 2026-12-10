@@ -593,9 +593,9 @@ extern "C" {
 
 f32 GetCenterLineLength(void) { return ((CenterLine*)GetRacingLines()->GetLine(0))->len[0]; }
 
-void fn_80136764(void) { LoadRacingLines(); }
+void BeginRacingLines(void) { LoadRacingLines(); }
 
-void fn_80136768(void) { FreeRacingLines(); }
+void EndRacingLines(void) { FreeRacingLines(); }
 
 }  // extern "C"
 

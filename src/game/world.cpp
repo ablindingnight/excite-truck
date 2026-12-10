@@ -172,7 +172,7 @@ void fn_801FFB6C(void);
 void WaitForTrackResources(void);
 extern "C" {
 void InitializeArenaMaster(RaceSetup* s);
-void fn_80136764(void);
+void BeginRacingLines(void);
 void InitRaceAi(RaceSetup* s);
 void InitTrackObjects(RaceSetup* s);
 void fn_80265D8C(RaceSetup* s);
@@ -216,7 +216,7 @@ void ClearTextureRemaps(void);
 void UnloadTrackGrafForRace(void);
 void ShutdownEfxSystems(void);
 void fn_8000D7F4(RaceSetup* s);
-void fn_80136768(void);
+void EndRacingLines(void);
 void ShutdownPhysics(void);
 void FreeDifficulty(void);
 void fn_801EF184(void);
@@ -424,7 +424,7 @@ void WorldBeginCommon(RaceSetup* s) {
     fn_801FFB6C();
     WaitForTrackResources();
     InitializeArenaMaster(s);
-    fn_80136764();
+    BeginRacingLines();
     InitRaceAi(s);
     InitTrackObjects(s);
     fn_80265D8C(s);
@@ -516,7 +516,7 @@ void WorldEndCommon(RaceSetup* s) {
     if (!lbl_8055EB11) {
         fn_8000D7F4(s);
     }
-    fn_80136768();
+    EndRacingLines();
     LoadTimerMark("+physics end", 100.0f);
     ShutdownPhysics();
     FreeDifficulty();
