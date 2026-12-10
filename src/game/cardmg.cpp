@@ -73,40 +73,8 @@ LightPart lbl_80332D08[13] = {
     {"hood latch", 12, In(1.0f), -1},
 };
 
-f32 Dot(f32 ax, f32 bx, f32 ay, f32 by, f32 az, f32 bz);
+#include "game/mat3_inl.h"
 
-static inline void MulM(Mat3* out, const Mat3* a, const Mat3* b) {
-    if (out == b || out == a) {
-        f32 m0 = Dot(a->x.x, b->x.x, a->y.x, b->x.y, a->z.x, b->x.z);
-        f32 m3 = Dot(a->x.x, b->y.x, a->y.x, b->y.y, a->z.x, b->y.z);
-        f32 m6 = Dot(a->x.x, b->z.x, a->y.x, b->z.y, a->z.x, b->z.z);
-        f32 m1 = Dot(a->x.y, b->x.x, a->y.y, b->x.y, a->z.y, b->x.z);
-        f32 m4 = Dot(a->x.y, b->y.x, a->y.y, b->y.y, a->z.y, b->y.z);
-        f32 m7 = Dot(a->x.y, b->z.x, a->y.y, b->z.y, a->z.y, b->z.z);
-        f32 m2 = Dot(a->x.z, b->x.x, a->y.z, b->x.y, a->z.z, b->x.z);
-        f32 m5 = Dot(a->x.z, b->y.x, a->y.z, b->y.y, a->z.z, b->y.z);
-        f32 m8 = Dot(a->x.z, b->z.x, a->y.z, b->z.y, a->z.z, b->z.z);
-        out->x.x = m0;
-        out->y.x = m3;
-        out->z.x = m6;
-        out->x.y = m1;
-        out->y.y = m4;
-        out->z.y = m7;
-        out->x.z = m2;
-        out->y.z = m5;
-        out->z.z = m8;
-    } else {
-        out->x.x = Dot(a->x.x, b->x.x, a->y.x, b->x.y, a->z.x, b->x.z);
-        out->y.x = Dot(a->x.x, b->y.x, a->y.x, b->y.y, a->z.x, b->y.z);
-        out->z.x = Dot(a->x.x, b->z.x, a->y.x, b->z.y, a->z.x, b->z.z);
-        out->x.y = Dot(a->x.y, b->x.x, a->y.y, b->x.y, a->z.y, b->x.z);
-        out->y.y = Dot(a->x.y, b->y.x, a->y.y, b->y.y, a->z.y, b->y.z);
-        out->z.y = Dot(a->x.y, b->z.x, a->y.y, b->z.y, a->z.y, b->z.z);
-        out->x.z = Dot(a->x.z, b->x.x, a->y.z, b->x.y, a->z.z, b->x.z);
-        out->y.z = Dot(a->x.z, b->y.x, a->y.z, b->y.y, a->z.z, b->y.z);
-        out->z.z = Dot(a->x.z, b->z.x, a->y.z, b->z.y, a->z.z, b->z.z);
-    }
-}
 
 // Helper unproven (name and existence): keeps retail's single constant load and operand order, which writing it out does not.
 template <class O> static inline void DmgScaleTo(O* o, const f32* v, f32 k) { o->x = v[0] * k; o->y = v[1] * k; o->z = v[2] * k; }
@@ -139,7 +107,7 @@ extern "C" {
 // Rotates frame a by b's rotation about b's position: out = a * b, keeping b's pivot where a puts it.
 void ComposeFrameTransform(DFrame* resultFrame, const RMtx* parentFrame, const DFrame* childFrame) {
     f32 tempVector[3];
-    MulM(&resultFrame->rot, &parentFrame->rot, &childFrame->rot);
+    Mat3Mul(&resultFrame->rot, &childFrame->rot, &parentFrame->rot);
     MulVec((EVec*)tempVector, &childFrame->pos, &parentFrame->rot);
     resultFrame->pos.x = parentFrame->pos.x + tempVector[0];
     resultFrame->pos.y = parentFrame->pos.y + tempVector[1];
