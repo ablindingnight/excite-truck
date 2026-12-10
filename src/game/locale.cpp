@@ -1,4 +1,4 @@
-// Localization (0x8012FAB8-0x8013144C): language string tables (lang.lng inside usenglish.res /
+// Localization (0x8012FAB8-0x80131588): language string tables (lang.lng inside usenglish.res /
 // japanese.res), metric/imperial unit systems tunable from units.val, LocString (cached lookups
 // keyed by a global version), and number/time/ordinal formatting. Names are guesses.
 #include "game/common.h"

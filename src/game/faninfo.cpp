@@ -1,4 +1,4 @@
-// Fan info (0x802BE30C-0x802BECE4): per-cell terrain summaries on grids of 4..64 units (each cell's
+// Fan info (0x802BE364-0x802BECE4): per-cell terrain summaries on grids of 4..64 units (each cell's
 // dominant material, the materials present and a height), loaded from faninfo.fnf or computed from the
 // layer weights and terrain heights. Names are guesses apart from the file name and messages.
 #include "game/common.h"

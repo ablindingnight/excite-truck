@@ -1,4 +1,4 @@
-// Physics camera (0x80270AE8-0x80273B4C): the camera definitions file ("camera3.val") with its
+// Physics camera (0x80270B00-0x80273B4C): the camera definitions file ("camera3.val") with its
 // cam/radius/group/event/fov/shakey/rumble fields, camera region lookup ("find_best_region"),
 // pit-mode checks and the angle/range helpers. Names are guesses apart from the strings.
 #include "game/common.h"

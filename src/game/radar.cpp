@@ -1,4 +1,4 @@
-// Radar (0x801390B0-0x801398D8): draws the HUD radar - the background art, then a blip for every other
+// Radar (0x801390B0-0x8013990C): draws the HUD radar - the background art, then a blip for every other
 // car, positioned by its offset from the camera rotated into the camera's heading, scaled and faded by
 // distance. Names are guesses apart from the art names.
 #include "game/common.h"

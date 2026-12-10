@@ -1,4 +1,4 @@
-// Ideal line resources (0x80137D58-0x80138BB8): loads 'ILIN' resources (version 30), byte-swaps and
+// Ideal line resources (0x80137D58-0x80138BE4): loads 'ILIN' resources (version 30), byte-swaps and
 // relocates the center line points and its extension records, smooths the line around "type 1"
 // extensions, and assigns each point its monotonic ilpos by driving an IdealFollower around the line.
 // Names are guesses apart from IdealLineRes (from its messages).

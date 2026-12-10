@@ -1,4 +1,4 @@
-// Proxer (0x801368F8-0x80137930): proximity tracking between every pair of AI cars. Keeps a per-car
+// Proxer (0x801368F8-0x80137950): proximity tracking between every pair of AI cars. Keeps a per-car
 // record (ideal-line position/velocity, lap flip, section flags) and a pair table with the time until
 // one car reaches the other along the track, plus per-car sorted pair lists. Names are guesses apart
 // from "Proxer" (its allocation tag).

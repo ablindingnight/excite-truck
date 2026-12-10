@@ -1,6 +1,6 @@
 #include "game/common.h"
 #include "game/moduletag.h"
-// Career path classes and the career runner (0x8027D304-0x8027E908): the concrete Path / Bracket / Contest
+// Career path classes and the career runner (0x8027D96C-0x8027E908): the concrete Path / Bracket / Contest
 // classes behind the abstract event-path interfaces (their constructors, destructors and accessors; the
 // loading code is in eventpath.cpp), the per-slot career points save block, the vehicle list offered for an
 // event, and the loop that plays career contests and reports what a run unlocked. Names are guesses apart

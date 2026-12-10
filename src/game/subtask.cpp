@@ -1,4 +1,4 @@
-// Sub-task manager stub (0x8013C9F4-0x8013CAD8): factory for the default ("csubtasktmgr") manager,
+// Sub-task manager stub (0x8013C9F4-0x8013CB10): factory for the default ("csubtasktmgr") manager,
 // whose virtual methods all do nothing. Names are guesses apart from the allocation tag.
 #include "game/common.h"
 #include "game/moduletag.h"

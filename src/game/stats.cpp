@@ -1,4 +1,4 @@
-// Stats and records (0x8001BA68-0x8001D7D8): per-identity statistics (best jump, drift, air spin...)
+// Stats and records (0x8001BA6C-0x8001D7D8): per-identity statistics (best jump, drift, air spin...)
 // and per-contest high score lists, kept in one 0x3E7D0-byte memory card chunk ('Stat') whose
 // strings live in a small interned pool. Defaults come from stats.val. The "Stats:",
 // "RealStatistic" and "IntStatistic" messages give the names; the rest are guesses.

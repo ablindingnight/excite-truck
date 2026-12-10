@@ -1,4 +1,4 @@
-// Chainlink fences (0x802A0940-0x802A0D60): fence posts arrive as world events and are drawn as
+// Chainlink fences (0x802A0944-0x802A0D60): fence posts arrive as world events and are drawn as
 // textured strips between the posts. Names are guesses apart from the allocation tag and texture.
 #include "game/common.h"
 #include "game/moduletag.h"

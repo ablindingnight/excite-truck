@@ -1,4 +1,4 @@
-// Event ("eve") registry (0x800126CC-0x80013B90): loads eves.val / demo_eves.val for the current game
+// Event ("eve") registry (0x800126CC-0x80013BD0): loads eves.val / demo_eves.val for the current game
 // mode, one entry per track with its contests (event type, laps, cars, terrain, purse...), plus the
 // "make your own" eves. The "Eve:" messages give the name; the rest are guesses.
 #include <string.h>
