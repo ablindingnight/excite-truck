@@ -3,6 +3,7 @@
 // guesses apart from the config key and texture.
 // Texture sfsquare.tex, switch "show_ground_sfline". Talks to: idealline, ground, mrender, texture.
 #include "game/common.h"
+#include "game/texture.h"
 #include "game/moduletag.h"
 #include "game/idealline.h"
 #include "game/centerline.h"
@@ -35,8 +36,6 @@ struct SFConfig {
 
 struct DrawList;
 
-extern "C" {
-}  // extern "C"
 SFConfig* GetRaceEventInfo(void);
 extern "C" {
 int IsTutorialTaskActive(void);
@@ -48,8 +47,6 @@ DrawList* CreateMrDrawList(int n);
 void DeleteMrDrawList(DrawList* d);
 void AddMrDrawListVertex(DrawList* d, u32 color, int flag, f32 x, f32 y, f32 z, f32 u, f32 v);
 void DrawMrDrawList(DrawList* d);
-s32 LoadTextureByName(const char* name, int flags);
-void gxForgetTexture(s32 tex);
 void BeginTexturedDrawWorld(s32 tex);
 void EndTexturedDraw(void);
 void InitLapBanner(void);

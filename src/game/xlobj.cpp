@@ -6,6 +6,7 @@
 // strings.
 // Talks to: gndtex, groundvis, idealline, texture, mrender.
 #include "game/common.h"
+#include "game/texture.h"
 #include "game/log.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
@@ -26,8 +27,6 @@ void* memset(void* dst, int c, size_t n);
 int strcasecmp(const char* a, const char* b);
 int GetMilliseconds(void);                   // milliseconds
 int ResourceExists(const char* name);       // file exists
-s32 LoadTextureByName(const char* name, int flags);
-void gxForgetTexture(s32 tex);
 ValueNode* GetUMatGlobalParams(void);
 void AddTedashStat(const char* name, u32* value);
 s32 fn_802B110C(s32 (*load)(const char*), const char* name);

@@ -3,6 +3,7 @@
 // "white_zr.tex" texture. Names are guesses apart from the strings.
 // Talks to: mrender, model, texture.
 #include "game/common.h"
+#include "game/texture.h"
 #include "game/vecmul.h"
 #include "game/moduletag.h"
 #include "game/red.h"
@@ -30,8 +31,6 @@ struct DCam {
 };
 
 extern "C" {
-s32 LoadTextureByName(const char* name, int a);
-void gxForgetTexture(s32 tex);
 s32 mrModelLoad(const char* name, int a, int b);
 void mrModelUnload(s32 model);
 void DrawWholeModel(s32 model, const DbgFrame* m);

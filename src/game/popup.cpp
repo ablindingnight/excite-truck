@@ -5,6 +5,7 @@
 // strings.
 // Talks to: ovlayout, dashhelper, options, mixer, sound, tutorial.
 #include "game/common.h"
+#include "game/texture.h"
 #include "game/valtable.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -48,8 +49,6 @@ extern "C" {
 void* memcpy(void* d, const void* s, u32 n);
 int strcasecmp(const char* a, const char* b);
 ILayout* LoadOverlayLayout(const char* name);  // load layout
-s32 LoadTextureByName(const char* name, int flags);
-void gxForgetTexture(s32 tex);
 int GetMilliseconds(void);  // milliseconds
 s64 GetMicroseconds(void);  // time
 void DrawLayoutTextF(ILayout* l, const char* name, const char* fmt, ...);

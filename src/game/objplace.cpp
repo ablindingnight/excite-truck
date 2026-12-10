@@ -5,6 +5,7 @@
 // swaying or facing the camera. Names are guesses apart from the strings.
 // Talks to: gndtex, groundvis, model, texture, res, tedash.
 #include "game/common.h"
+#include "game/texture.h"
 #include "game/log.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
@@ -18,8 +19,6 @@ void* memset(void* dst, int c, size_t n);
 void* memcpy(void* dst, const void* src, size_t n);
 int strcasecmp(const char* a, const char* b);
 int ResourceExists(const char* name);       // file exists
-s32 LoadTextureByName(const char* name, int flags);
-void gxForgetTexture(s32 tex);
 void* LoadModelInfo(const char* name);  // load a model
 void ReleaseModelInfo(void* model);
 const char* GetImageRefName(void* info);  // texture name

@@ -7,6 +7,7 @@
 #include "game/lerpv2.h"
 #include "game/units.h"
 #include "game/common.h"
+#include "game/texture.h"
 #include "game/valtable.h"
 #include "game/log.h"
 #include "game/locale.h"
@@ -33,8 +34,6 @@
 
 extern "C" {
 int strcasecmp(const char* a, const char* b);
-s32 LoadTextureByName(const char* name, int flags);  // load texture
-void gxForgetTexture(s32 tex);
 void RestartPhysics(void);
 int FindStuntTypeByName(const char* name);  // stunt type by name
 void AddStuntWatcher(void* w);          // add stunt watcher

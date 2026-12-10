@@ -5,6 +5,7 @@
 // apart from the strings.
 // Talks to: efxman, trkefx, texture, mrender, random.
 #include "game/common.h"
+#include "game/texture.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/partparams.h"
@@ -22,8 +23,6 @@ f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);  // random float
 f32 EfxRandomFloat(f32 lo, f32 hi);            // random float
 int EfxRandomMod(int n);                     // random int
 f32 GetWorldTime(void);                      // game time
-s32 LoadTextureByName(const char* name, int flags);  // load texture
-void gxForgetTexture(s32 tex);
 void BeginTexturedDrawWorld(s32 tex);
 void EndTexturedDraw(void);
 f32 SwapTexLodBias(f32 x);

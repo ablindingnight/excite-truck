@@ -18,6 +18,7 @@
 #include <math.h>
 #include <stdarg.h>
 #include "game/common.h"
+#include "game/texture.h"
 #include "game/valtable.h"
 #include "game/log.h"
 #include "game/locale.h"
@@ -760,7 +761,6 @@ struct CoinFrame {
 };
 
 extern "C" {
-void gxForgetTexture(s32 tex);
 void mrModelUnload(s32 model);
 }
 
@@ -2761,7 +2761,6 @@ struct TexOverride {
 };
 
 extern "C" {
-s32 LoadTextureByName(const char* name, int flags);  // load texture
 void* LoadActionSequence(const char* name);
 Model* LoadModelInfo(const char* name);
 const char* GetImageRefName(void* mat);

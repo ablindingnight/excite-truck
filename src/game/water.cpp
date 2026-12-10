@@ -6,6 +6,7 @@
 // animated surface rings. Names are guesses apart from the strings.
 // Talks to: world (reflection pass), mrender, gndtex, model, texture.
 #include "game/common.h"
+#include "game/texture.h"
 #include "game/valtable.h"
 #include "game/log.h"
 #include "game/tadds.h"
@@ -59,11 +60,7 @@ void SetDrawAlpha(f32 a);
 void ResetTevAlpha(void);
 int SetFogEnabled(int mode);
 s32 CreateRenderTargetTexture(int w, int h, int a, int b);
-void DestroyTextureEntry(s32 target);
-void BeginRenderTarget(s32 target);
 void SetRenderToTexture(s32 target, int a);
-s32 LoadTextureByName(const char* name, int a);
-void gxForgetTexture(s32 tex);
 void GetRenderCamera(PlainValMatrix* cam);
 void SetRenderCamera(const PlainValMatrix* cam);
 void ClearRenderScreen(int mode);

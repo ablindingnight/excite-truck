@@ -4,6 +4,7 @@
 // Talks to: ovlayout, gradesched, locale, sound, phystask; used by the race modes.
 #include <math.h>
 #include "game/common.h"
+#include "game/texture.h"
 #include "game/log.h"
 #include "game/locale.h"
 #include "game/strfunc.h"
@@ -25,8 +26,6 @@ void* operator new(size_t size, const char* tag);
 
 extern "C" {
 ILayout* LoadOverlayLayout(const char* name);
-s32 LoadTextureByName(const char* name, int flags);  // load texture
-void gxForgetTexture(s32 tex);
 GameSound* CreateSound2D(const char* name, int flags);
 int GetViewCount(void);
 int GetDifficultyLevel(void);

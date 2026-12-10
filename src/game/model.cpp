@@ -4,6 +4,7 @@
 // priority band and drawn texture by texture. Names are guesses apart from the strings.
 // Talks to: texture, drsurf, bonemgr, mrender, gx, res; used by nearly every drawn object.
 #include "game/common.h"
+#include "game/texture.h"
 #include "game/log.h"
 #include "game/strfunc.h"
 #include "game/vecmul.h"
@@ -142,9 +143,7 @@ int TestPointVisibility(const ValVec3* c, u8* clip, f32* dist, f32 r);
 int TestSphereVisibility(const ValVec3* c, u8* clip, f32 r);
 const ValVec3* GetLightDirection(void);
 s32 SwapCullMode(s32 v);
-s32 LoadTextureByName(const char* name, s32 key);
 s32 LoadTextureKind(const char* name, s32 kind);
-void gxForgetTexture(s32 id);
 const char* GetTextureName(s32 id);
 int HasTextureZHint(s32 id);
 s32 GetTexturePriority(s32 id);

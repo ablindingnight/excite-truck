@@ -4,6 +4,7 @@
 // from the strings.
 // Talks to: sfline, ground, model, world.
 #include "game/common.h"
+#include "game/texture.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 #include "game/red2.h"
@@ -21,8 +22,6 @@ s32 mrModelLoad(const char* name, int a, int b);  // load a model
 void mrModelUnload(s32 model);
 void DrawWholeModel(s32 model, const void* frame);
 void GetModelBox(s32 model, f32* box);
-s32 LoadTextureByName(const char* name, int flags);
-void gxForgetTexture(s32 tex);
 int GetCurrentViewIndex(void);
 int GetViewCar(int a);
 f32 GetWorldFrameTime(void);

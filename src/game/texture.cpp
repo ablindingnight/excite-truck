@@ -5,6 +5,7 @@
 // from the strings.
 // Talks to: drtex (hardware objects), res, gndtex; used by all drawing code.
 #include "game/common.h"
+#include "game/texture.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/blendpair.h"
@@ -284,8 +285,6 @@ extern "C" {
 void InitTexCache(void);
 void DestroyTextureCache(void);
 void UnloadTextureMip(s32 id);
-s32 LoadTextureByName(const char* name, s32 key);
-void gxForgetTexture(s32 id);
 void DropTextureRef(s32 id);
 TexListEntry* AllocTexListEntry(void);
 TTHeader* CreateTextureHeader(u16 w, u16 h, u8 a, u8 b, u16 c, u8 d);

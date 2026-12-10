@@ -9,6 +9,7 @@
 // literals pooled behind them (the original .data layout; see betarace.cpp).
 #include <math.h>
 #include "game/common.h"
+#include "game/texture.h"
 #include "game/valtable.h"
 #include "game/log.h"
 #include "game/locale.h"
@@ -55,8 +56,6 @@ void AddTuneFloat(const char* name, f32* v, f32 lo, f32 hi, f32 step);  // debug
 void GetOrSetOptionFloat(int type, const char* name, f32* out);
 int mrModelLoad(const char* name, int a, int b);
 void mrModelUnload(int model);
-s32 LoadTextureByName(const char* name, int flags);  // load texture
-void gxForgetTexture(s32 tex);
 int GetPhysicsSpeedMode(void);
 void ResetGroundHint(s16* h);
 void* CreateTriggerMaster(void);

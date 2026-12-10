@@ -2,6 +2,7 @@
 // textured strips between the posts. Names are guesses apart from the allocation tag and texture.
 // Allocation tag "chainlink", texture fencepol.tex. Talks to: event (handler), mrender, texture.
 #include "game/common.h"
+#include "game/texture.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 #include "game/rvec.h"
@@ -9,8 +10,6 @@
 void* operator new[](size_t size, const char* tag);
 
 extern "C" {
-s32 LoadTextureByName(const char* name, int flags);  // load texture
-void gxForgetTexture(s32 tex);
 void BeginTexturedDrawWorld(s32 tex);
 void EndTexturedDraw(void);
 }

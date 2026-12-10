@@ -1,6 +1,7 @@
 // The "swlmap" top-down map texture (0x802C26F0-0x802C2914): loads swlmap.tex, or makes a
 // 512x512 render target to draw it into. Names are guesses.
 #include "game/common.h"
+#include "game/texture.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 #include "game/mathutil.h"
@@ -9,9 +10,7 @@
 extern "C" {
 
 int ResourceExists(const char* name);
-s32 LoadTextureByName(const char* name, int flags);  // load texture
 int CreateRenderTargetTexture(int w, int h, int a, int b);
-void BeginRenderTarget(int rt);
 void SetRenderToTexture(int rt, int unk);
 void SetRenderCamera(ValMatrix* cam);
 void SetRenderViewport(int x, int y, int w, int h);
@@ -20,8 +19,6 @@ void SetRenderClearColor(u32 color);
 void ClearRenderScreen(int unk);
 int SetFogEnabled(int on);
 void DrawMorphGroups(void);
-void DestroyTextureEntry(int rt);
-void gxForgetTexture(s32 tex);
 
 }  // extern "C"
 

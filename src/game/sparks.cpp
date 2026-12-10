@@ -4,6 +4,7 @@
 // file names and value keys.
 // Registers world event handlers for impact events. Talks to: efxman, event, partman, mrender, world.
 #include "game/common.h"
+#include "game/texture.h"
 #include "game/strfunc.h"
 #include "game/dbgflag.h"
 #include "game/moduletag.h"
@@ -116,8 +117,6 @@ void AddStripDrawVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int idx);
 void EndStripDraw(void);
 const Vec* GetLightDirection(void);
 f32 SwapTexLodBias(f32 lod);
-s32 LoadTextureByName(const char* name, int flags);
-void gxForgetTexture(s32 tex);
 }
 
 void* operator new(size_t size, const char* name);

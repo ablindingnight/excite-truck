@@ -2,6 +2,7 @@
 // sprites strung along a rod through the screen centre, shown only on clear days. Names are guesses.
 // Talks to: weather, trkefx, mrender, texture, gx, sky.
 #include "game/common.h"
+#include "game/texture.h"
 #include "game/valtable.h"
 #include "game/moduletag.h"
 #include "game/red.h"
@@ -51,9 +52,6 @@ void EndTexturedDraw(void);
 void TransformWorldToScreen(const RVec3* p, RVec3* out);
 int IsScreenPointVisible(const RVec3* p, f32 r);
 void GetProjectionParams(f32* fov, f32* znear, f32* zfar, f32* aspect);
-void* GetGxTexture(s32 tex);
-s32 LoadTextureByName(const char* name, s32 key);
-void gxForgetTexture(s32 id);
 void* AllocateVisibilityTest(void* tex, f32 scale);
 void FreeVisTest(void* obj);
 int UpdateVisTest(void* obj, const RVec3* p);

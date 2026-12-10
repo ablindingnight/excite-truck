@@ -3,14 +3,13 @@
 // Also a texture viewer; AppMain starts it when OptModelTest is set (-model_test).
 // Talks to: mrender, texture, keybd, joy, vidsetup.
 #include "game/common.h"
+#include "game/texture.h"
 #include "game/log.h"
 #include "game/plainvec.h"
 #include "game/moduletag.h"
 #include "game/keycode.h"
 
 extern "C" {
-s32 LoadTextureByName(const char* name, int flags);  // load texture
-void gxForgetTexture(s32 tex);
 void BeginRenderFrame(void);
 void SetRenderViewport(int x, int y, int w, int h);
 void SetRenderClearColor(u32 color);

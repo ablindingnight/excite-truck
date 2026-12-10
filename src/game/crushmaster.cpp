@@ -10,6 +10,7 @@
 // their literals pooled behind them (the original .data layout; see betarace.cpp). LoadOverlays calls Reset/Load
 // instead of inlining them, so it is compiled without inlining.
 #include "game/common.h"
+#include "game/texture.h"
 #include "game/log.h"
 #include "game/locale.h"
 #include "game/strfunc.h"
@@ -69,8 +70,6 @@ extern "C" {
 BoundSet* LoadBoundSet(const char* name);
 void DeleteBoundSet(BoundSet* s);
 int IsPointInBoundSet(BoundSet* s, f32 x, f32 y);
-s32 LoadTextureByName(const char* name, int a);  // load texture
-void gxForgetTexture(s32 tex);
 }
 
 extern const ValueBinding gBindingEnd;

@@ -4,6 +4,7 @@
 // projected onto the same hemisphere map. Names are guesses apart from the strings.
 // Talks to: mrender, texture and drtex, heightfld, tree, gx.
 #include "game/common.h"
+#include "game/texture.h"
 #include "game/strfunc.h"
 #include "game/plainvec.h"
 #include "game/moduletag.h"
@@ -57,14 +58,9 @@ void EndStripDraw(void);
 void SetRenderToTexture(s32 rt, int a);
 void SetupCameraProjection(f32 a, f32 b, f32 c);
 ValVec3* GetLightDirection(void);
-void* GetGxTexture(s32 tex);
-s32 LoadTextureByName(const char* name, int a);
-void gxForgetTexture(s32 tex);
 void SetTextureName(s32 tex, const char* name);
 void SetTexturePriorities(s32 tex, int a, int b);
 s32 CreateRenderTargetTexture(int w, int h, int a, int b);
-void DestroyTextureEntry(s32 rt);
-void BeginRenderTarget(s32 rt);
 void fn_802CB288(s32 rt);
 void SetGxAmbientMap(void* tex);
 void fn_802D3050(int a);

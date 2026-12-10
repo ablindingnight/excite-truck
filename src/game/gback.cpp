@@ -4,6 +4,7 @@
 // left off. Names are guesses apart from the strings.
 // Talks to: texture, res, uidraw, mrender.
 #include "game/common.h"
+#include "game/texture.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
@@ -21,8 +22,6 @@ int strcmp(const char* a, const char* b);
 int strcasecmp(const char* a, const char* b);
 char* strcpy(char* d, const char* s);
 int ResourceExists(const char* name);       // file exists
-int LoadTextureByName(const char* name, int a);  // load a texture
-void gxForgetTexture(int tex);
 int RandomIntInRange(int seed, int lo, int hi);  // random int
 f32 GetUIFrameTime(void);                      // frame time
 const Mat3* GetTopUIContext(void);              // camera

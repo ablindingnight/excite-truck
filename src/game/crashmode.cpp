@@ -5,6 +5,7 @@
 // strings.
 // Talks to: betarace and amaster (race rules), tutorial, sound, ovlayout, locale.
 #include "game/common.h"
+#include "game/texture.h"
 #include "game/valtable.h"
 #include "game/locale.h"
 #include "game/moduletag.h"
@@ -25,8 +26,6 @@
 extern "C" {
 int strcasecmp(const char* a, const char* b);
 ILayout* LoadOverlayLayout(const char* name);    // load layout
-s32 LoadTextureByName(const char* name, int flags);
-void gxForgetTexture(s32 tex);
 Sound2D* CreateSound2D(const char* name, int flags);
 void DrawArtElem(const ArtElem* a, u32 color, s32 tex);
 u32 PackRgba(u8 r, u8 g, u8 b, u8 a);

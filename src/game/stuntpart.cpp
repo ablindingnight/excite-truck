@@ -3,6 +3,7 @@
 // the emitter setup. Names are guesses apart from the allocation tags and file names.
 // Registers world event handlers. Talks to: efxman, partman, event, mrender, world.
 #include "game/common.h"
+#include "game/texture.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 #include "game/partparams.h"
@@ -75,8 +76,6 @@ int BeginStripDraw(int n);
 void AddStripDrawVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int idx);
 void EndStripDraw(void);
 u32 SetFogColor(u32 color);
-s32 LoadTextureByName(const char* name, int flags);
-void gxForgetTexture(s32 tex);
 }
 
 void* operator new(size_t size, const char* name);

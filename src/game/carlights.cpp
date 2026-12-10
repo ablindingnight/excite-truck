@@ -4,6 +4,7 @@
 // Light nodes are named like "left headlight"; textures lights.tex and glowz.tex.
 // Talks to: efxman, mrender, texture, weather (night and rain).
 #include "game/common.h"
+#include "game/texture.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/plainvec.h"
@@ -50,8 +51,6 @@ f32 GetSquaredDistanceToCamera(const Vec* p);
 void BeginTexturedDrawWorld(s32 tex);
 void EndTexturedDraw(void);
 void fn_802C8DB8(void* v, int nv, u16* idx, int ni);
-s32 LoadTextureByName(const char* name, int flags);
-void gxForgetTexture(s32 tex);
 }
 
 

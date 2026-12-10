@@ -4,6 +4,7 @@
 // allocation tags, value keys, file names and messages.
 // Talks to: efxman, event, partman, mrender, texture, ground.
 #include "game/common.h"
+#include "game/texture.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/tadds.h"
@@ -110,8 +111,6 @@ int BeginStripDraw(int n);
 void AddStripDrawVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int idx);
 void EndStripDraw(void);
 f32 SwapTexLodBias(f32 lod);
-s32 LoadTextureByName(const char* name, int flags);
-void gxForgetTexture(s32 tex);
 void* memset(void* dst, int c, size_t n);
 }
 void* operator new(size_t size, const char* name);

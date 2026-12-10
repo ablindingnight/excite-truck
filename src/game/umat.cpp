@@ -3,6 +3,7 @@
 // from the keys and messages.
 // Class "UMat". Talks to: gmat, objplace, model, texture, valtable.
 #include "game/common.h"
+#include "game/texture.h"
 #include "game/valtable.h"
 #include "game/log.h"
 #include "game/strfunc.h"
@@ -12,8 +13,6 @@
 extern "C" {
 int strcasecmp(const char* a, const char* b);
 int ResourceExists(const char* name);
-s32 LoadTextureByName(const char* name, int flags);  // load texture
-void gxForgetTexture(s32 tex);
 void WaitForAsyncResourceSet(const char* name);
 void CreateGMaterial(ValueNode* n, ValueNode* ground);
 void AddSetPlacer(ValueNode* n);

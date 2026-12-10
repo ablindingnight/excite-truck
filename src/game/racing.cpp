@@ -5,6 +5,7 @@
 // Talks to: overlay, ovlayout, dashhelper, gart, trackmap, world.
 #include <math.h>
 #include "game/common.h"
+#include "game/texture.h"
 #include "game/log.h"
 #include "game/locale.h"
 #include "game/strfunc.h"
@@ -39,8 +40,6 @@ void DrawTextElementf(TextElem* item, const char* fmt, ...);
 f32 GetWorldFrameTime(void);
 int IsWidescreen(void);
 f32 GetPlayerViewBoxRight(int player);
-s32 LoadTextureByName(const char* name, int flags);
-void gxForgetTexture(s32 tex);
 void SyncOptionBool(int type, const char* name, u8* out);
 TrackMap* CreateTrackMap(int player);
 void FreeTrackMap(TrackMap* map);

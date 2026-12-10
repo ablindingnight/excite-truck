@@ -4,6 +4,7 @@
 // bytes; Flush draws one texture-priority band. Names are guesses apart from the strings.
 // Talks to: mrender, texture, gx, drsurf; graf (owner).
 #include "game/common.h"
+#include "game/texture.h"
 #include "game/log.h"
 #include "game/vecmul.h"
 #include "game/moduletag.h"
@@ -154,8 +155,6 @@ void BeginTexturedDraw(s32 tex);
 void EndTexturedDraw(void);
 int TestPointVisibility(const ValVec3* c, u8* clip, f32* dist, f32 r);
 void GetProjectionParams(f32* fov, f32* znear, f32* zfar, f32* aspect);
-s32 LoadTextureByName(const char* name, s32 key);
-void gxForgetTexture(s32 id);
 s32 GetTexturePriority(s32 id);
 s32 GetTexturePriority2(s32 id);
 void NoteTextureDrawSize(s32 id, f32 dist, f32 scale);

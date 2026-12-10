@@ -3,6 +3,7 @@
 // compacted as the marks fade. Names are guesses apart from the value keys and tags.
 // Talks to: efxman, mrender, tristrip, eve.
 #include "game/common.h"
+#include "game/texture.h"
 #include "game/log.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
@@ -111,8 +112,6 @@ void EndTexturedDraw(void);
 void PushCameraDepthScale(f32 a);
 f32 SwapTexLodBias(f32 lod);
 void RestoreCameraProjection(void);
-s32 LoadTextureByName(const char* name, int flags);
-void gxForgetTexture(s32 tex);
 }
 
 void* operator new[](size_t size, const char* name);

@@ -5,6 +5,7 @@
 // the world map tint and the ocean quad. Names are guesses apart from the strings.
 // Talks to: gndtex (drawing), groundvis, xlobj, texture, res.
 #include "game/common.h"
+#include "game/texture.h"
 #include "game/log.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
@@ -14,8 +15,6 @@
 extern "C" {
 void* memset(void* dst, int c, size_t n);
 int ResourceExists(const char* name);       // file exists
-s32 LoadTextureByName(const char* name, int flags);
-void gxForgetTexture(s32 tex);
 int HasTextureZHint(s32 tex);  // texture has alpha
 ValueNode* GetUMatGlobalParams(void);
 int HasSwlmap(void);

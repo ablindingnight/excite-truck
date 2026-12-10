@@ -5,6 +5,7 @@
 // guesses apart from the strings.
 // Talks to: texture, res, uidraw, mrender; used across the menus and the HUD.
 #include "game/common.h"
+#include "game/texture.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/halfblack.h"
@@ -26,8 +27,6 @@ StringTable* LoadStringTable(const char* name);
 int ReleaseStringTable(StringTable* t);
 int GetStringTableCount(StringTable* t);
 const char* GetStringTableEntry(StringTable* t, int row, int col);
-s32 LoadTextureByName(const char* name, s32 key);  // load texture
-void gxForgetTexture(s32 tex);
 void TouchTexture(s32 tex);
 extern f32 __float_epsilon[];
 }
