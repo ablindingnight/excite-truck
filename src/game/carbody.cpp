@@ -1295,7 +1295,6 @@ static inline bool CarHot(CarBody* car) { return car->boostTime > 0.001f; }
 static inline bool CarOnGas(CarBody* car) { return car->throttleInput > 0.5f; }
 /* Helper name unproven: the roll torque gain (speed ramp times the mass torque) */
 // PROVISIONAL: named roll-blend factor ownership is unproven.
-static inline f32 RollGain(CarBody* cb, f32 a) { f32 m = cb->Mass(); f32 b = Clamp01(InvLerp(Mph(10.0f), Mph(30.0f), cb->speed)); f32 gain = Lerp(0.0f, 1.0f, b); return gain * (m * 100.0f * 9.81f * 0.305f * a); }
 // PROVISIONAL: clock query name and temporary-reference ownership are unproven.
 static inline f32 PhysicsTime() { return gPhysicsTime; }
 
@@ -1335,7 +1334,9 @@ void PreStepCarBody(CarBody* p) {
         f32 roll;
         if (p->airborne > 2 && (roll = PSVECDotProduct(&p->avel, &p->mtx.rot.y), (f32)__fabs(roll) < 2.0f)) {
             f32 a = Lerp(0.0f, 1.0f, Ramp(p->f2650, 0.0f, 1.0f));
-            f32 k = RollGain(p, a);
+            f32 m = p->Mass();
+            f32 gain = Lerp(0.0f, 1.0f, Clamp01(InvLerp(Mph(10.0f), Mph(30.0f), p->speed)));
+            f32 k = gain * (m * 100.0f * 9.81f * 0.305f * a);
             RVec3 t;
             t.x = p->mtx.rot.y.x * (roll > 0.0f ? k : -k);
             t.y = p->mtx.rot.y.y * (roll > 0.0f ? k : -k);
