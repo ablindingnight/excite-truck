@@ -183,8 +183,6 @@ void SpringCar::PostRace(void) {
 }
 
 
-/* Helper name unproven */
-static inline f32 AbsPos(f32 x) { return 0.0f < x ? x : -x; }
 void SpringWall::Apply(SpringCar* car, RVec3* acc) {
     if (owner) {
         RVec3 v;
@@ -206,7 +204,8 @@ void SpringWall::Apply(SpringCar* car, RVec3* acc) {
         dist = PlaneDist(&n, &p, &owner->plane->origin);
         // Unused, as in retail: only its compare of the stored distance survives (what it fed is unproven;
         // its arms create no new float literal - retail has no -1.0f in this function's pool).
-        f32 side = AbsPos(this->dist);
+        f32 x = this->dist;
+        f32 side = 0.0f < x ? x : -x;
         ramping = time < ramp;
         if (ramping) {
             f32 climbMax;
