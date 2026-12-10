@@ -414,8 +414,6 @@ extern const s32 gBinkIntraQuant[];
 extern u8 gBinkError[];
 extern u32 gPushedCapacity;
 
-extern u8 lbl_802FE850[];
-
 extern s64 OSGetTime(void);
 extern s64 gBinkTimerStart;  // time of the first call
 
