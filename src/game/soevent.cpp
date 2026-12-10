@@ -5,6 +5,7 @@
 // from the strings.
 // Talks to: mutphob, sphcoll, model, random, eve.
 #include "game/common.h"
+#include "game/strfunc.h"
 #include "game/vecmul.h"
 #include "game/tscale.h"
 #include "game/moduletag.h"
@@ -21,7 +22,6 @@ void* fn_800241DC(const void* key, const void* base, u32 n, u32 size, int (*cmp)
 f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);  // random float
 ValueTable* TryLoadValueTable(const char* name);
 void FreeValueTable(ValueTable* table);
-int SafeSprintf(char* buf, int size, const char* fmt, ...);  // snprintf
 void AppendPhysMsg(u8 type, const void* data, u32 n);
 void SetStaticCollEnabled(void* obj, int a);
 int GetRacerCount(void);  // racer count

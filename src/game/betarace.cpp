@@ -18,6 +18,7 @@
 #include <math.h>
 #include <stdarg.h>
 #include "game/common.h"
+#include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 #include "game/menu.h"
@@ -49,7 +50,6 @@
 extern "C" {
 void* memset(void* d, int c, size_t n);
 int vsprintf(char* buf, const char* fmt, va_list args);
-int SafeSprintf(char* buf, u32 size, const char* fmt, ...);  // snprintf
 void DebugPrint(const char* fmt, ...);                      // debug print
 void GamePanic(const char* fmt, ...);                      // fatal: print, then exit() -> PPCHalt (never returns)
 const char* GetLocalizedString(const char* key);                    // localize
@@ -1157,8 +1157,6 @@ public:
 // results screen). Compiled with an inline depth of one: helpers called from here are out of line.
 
 class LocString;
-extern "C" {
-}
 
 struct StuntKind {
     s32 type;          // offset 0x0
@@ -1883,8 +1881,6 @@ void BetaCar::Update(PickupList* stars, PuddleList* puddles) {
     }
 }
 
-extern "C" {
-}  // extern "C"
 void DrawOutOfTimeOverlay(void);
 extern "C" {
 f32 GetWorldTime(void);
@@ -3641,8 +3637,6 @@ extern "C" {
 void DrawAwardPopup(int a);
 }  // extern "C"
 void DrawContinueOverlay(void);
-extern "C" {
-}
 
 inline void BetaMaster::DrawOverlay(int view) const {
     if (b9E0) {
@@ -3734,11 +3728,7 @@ void UpdateDashHelper(void);
 s32 GetCurrentGradeThreshold(void);  // stars needed
 }  // extern "C"
 TextElem* GetLapBody(int);
-extern "C" {
-}  // extern "C"
 TextElem* GetLapBody1(int);
-extern "C" {
-}  // extern "C"
 void DrawPlayerLapCounter(int, int, int);
 extern "C" {
 void FormatIntWithPrefix(char* buf, s32 size, s32 value);

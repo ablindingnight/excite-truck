@@ -1,6 +1,7 @@
 // Friendly name screen (0x8025CE78-0x8025E034): the player name entry ("friendly_name") with the
 // car icons ("caricona.art", "caricons0.tex", ...). Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/halfblack.h"
@@ -201,7 +202,6 @@ const char* StatsGetLabel(u32 type);
 const char* GetTrackFriendlyName(const char* name);
 
 extern "C" {
-int SafeSprintf(char* buf, int n, const char* fmt, ...);
 int strcasecmp(const char* a, const char* b);
 
 

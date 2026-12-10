@@ -4,6 +4,7 @@
 // radius, and rings fade in, flash and fade out. Names are guesses apart from the strings.
 // Talks to: ringchal and betarace (scoring), model, res, phystask.
 #include "game/common.h"
+#include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 #include "game/event.h"
@@ -18,7 +19,6 @@ extern "C" {
 int strcmp(const char* a, const char* b);
 int strcasecmp(const char* a, const char* b);
 void DebugPrint(const char* fmt, ...);  // debug print
-int SafeSprintf(char* buf, u32 size, const char* fmt, ...);  // snprintf
 ValueTable* TryLoadValueTable(const char* name);
 void FreeValueTable(ValueTable* t);
 const char* GetDifficultyTuningString(const char* name);  // tuning string
@@ -33,8 +33,6 @@ f32 GetWorldTime(void);
 
 void* operator new[](size_t size, const char* tag);
 
-extern "C" {
-}  // extern "C"
 Event* GetRaceEventInfo(void);
 extern "C" {
 RaceCarRec* GetRaceCarRec(int id);

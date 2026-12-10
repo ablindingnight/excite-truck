@@ -10,6 +10,7 @@
 // their literals pooled behind them (the original .data layout; see betarace.cpp). LoadOverlays calls Reset/Load
 // instead of inlining them, so it is compiled without inlining.
 #include "game/common.h"
+#include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 #include "game/red2.h"
@@ -48,7 +49,6 @@ void* memset(void* dst, int c, u32 n);
 u32 strlen(const char* s);
 void DebugPrint(const char* fmt, ...);  // debug print
 void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
-void SafeSprintf(char* buf, int size, const char* fmt, ...);
 void FormatIntegerBuffer(char* buf, int size, int value);         // number with separators
 void FormatTime(char* buf, int size, int digits, f32 v);  // fixed-point number
 int FindGradeForScore(int score);                                // grade for a score

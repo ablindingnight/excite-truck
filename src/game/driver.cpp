@@ -5,6 +5,7 @@
 #include <string.h>
 #include <ctype.h>
 #include "game/common.h"
+#include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/mathutil.h"
 #include "game/gamedb.h"
@@ -14,7 +15,6 @@ int strcasecmp(const char* a, const char* b);
 int sscanf(const char* s, const char* fmt, ...);
 char* strrchr(const char* s, int c);
 void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
-int SafeSprintf(char* buf, u32 size, const char* fmt, ...);  // snprintf
 ValueTable* LoadValueTable(const char* name);
 void FreeValueTable(ValueTable* table);
 const char* GetLocalizedString(const char* key);  // localize

@@ -4,6 +4,7 @@
 // ground marks used by the dust trail. Names are guesses apart from the strings.
 // Talks to: efxman, partman, event, trkefx, mrender, texture.
 #include "game/common.h"
+#include "game/strfunc.h"
 #include "game/dbgflag.h"
 #include "game/vecmul.h"
 #include "game/moduletag.h"
@@ -137,7 +138,6 @@ extern "C" {
 void* memset(void* p, int c, u32 n);
 int strcasecmp(const char* a, const char* b);
 double log2(double x);
-int SafeSprintf(char* buf, int size, const char* fmt, ...);  // snprintf
 f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);                    // random float
 }  // extern "C"
 f32 Dot(float, float, float, float, float, float);

@@ -3,6 +3,7 @@
 // compacted as the marks fade. Names are guesses apart from the value keys and tags.
 // Talks to: efxman, mrender, tristrip, eve.
 #include "game/common.h"
+#include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "macros.h"
 #include <revolution/MTX.h>
@@ -95,7 +96,6 @@ public:
 
 extern "C" {
 double log2(double x);
-int SafeSprintf(char* buf, int size, const char* fmt, ...);  // snprintf
 int InitSkidSpline(int n, int k, f32 w);
 void AddSkidRibbonSegment(const Vec* p, const Vec* a, const Vec* b, int on, f32 alpha);
 void EndTriStripMode(void);

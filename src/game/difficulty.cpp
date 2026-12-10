@@ -3,6 +3,7 @@
 // Names are guesses apart from the file names, level names and messages.
 // Talks to: eve (event values); read by the AI and race code.
 #include "game/common.h"
+#include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/raceopts.h"
 #include "game/gamedb.h"
@@ -12,7 +13,6 @@
 extern "C" {
 int strcasecmp(const char* a, const char* b);
 double atof(const char* s);
-int SafeSprintf(char* buf, int size, const char* fmt, ...);  // snprintf
 void GamePanic(const char* fmt, ...);                      // fatal: print, then exit() -> PPCHalt (never returns)
 ValueTable* LoadValueTable(const char* name);
 void FreeValueTable(ValueTable* table);

@@ -5,6 +5,7 @@
 // ChooseMultiplayerEvent and at the end of the unit, and the two this-adjust thunk pairs (0x8024BDDC..) are the compiler's.
 // Talks to: eve, race, options, eventpath, mroll, gart.
 #include "game/common.h"
+#include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/halfblack.h"
@@ -51,7 +52,6 @@ extern "C" {
 int strcasecmp(const char* a, const char* b);
 u32 strlen(const char* s);
 int strncmp(const char* a, const char* b, u32 n);
-int SafeSprintf(char* buf, int n, const char* fmt, ...);
 void GetControllerConfigName(u32 a);
 s32 UIGetMenuIndex(void);
 void UISetMenuIndex(s32 a);

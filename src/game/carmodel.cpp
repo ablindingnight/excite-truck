@@ -6,6 +6,7 @@
 // DrawCarModels draws all eight.
 // Talks to: animobj (base), wheelmod, drivmod, model, mrender, world, stuntpart.
 #include "game/common.h"
+#include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 #include "game/sunelev.h"
@@ -144,7 +145,6 @@ void FreeValueTable(ValueTable* t);
 void WaitForResourceSet(const char* name);
 int ResourceExists(const char* name);
 int SyncOptionBool(int a, const char* name, u8* flag);
-int SafeSprintf(char* buf, int n, const char* fmt, ...);
 void* GetPhysMessagePhobs(void);
 ModelInfo* GetModelInfo(s32 model);
 void mrModelUnload(s32 model);

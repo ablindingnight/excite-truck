@@ -5,6 +5,7 @@
 // Main function: MenuDoChallengeMode (map, unlock messages, vehicle choice, launching the event).
 // Talks to: eve, driver, ident, recscreen, gtext, gart, uidraw.
 #include "game/common.h"
+#include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/halfblack.h"
@@ -360,7 +361,6 @@ public:
 
 extern "C" int ResetPathFlags(int*);
 extern "C" const char* GetLocalizedString(const char* key);
-extern "C" int SafeSprintf(char* buf, int n, const char* fmt, ...);
 ChalPath* gChallengePath;  // the challenge path
 u8 gChallengeUnlockPending;
 bool gChallengeScreenShown;

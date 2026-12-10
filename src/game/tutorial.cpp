@@ -7,6 +7,7 @@
 #include "game/lerpv2.h"
 #include "game/units.h"
 #include "game/common.h"
+#include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/halfblack.h"
 #include "game/worldstate.h"
@@ -30,7 +31,6 @@
 extern "C" {
 int strcasecmp(const char* a, const char* b);
 void DebugPrint(const char* fmt, ...);  // debug print
-void SafeSprintf(char* buf, int size, const char* fmt, ...);  // snprintf
 s32 LoadTextureByName(const char* name, int flags);  // load texture
 void gxForgetTexture(s32 tex);
 void RestartPhysics(void);

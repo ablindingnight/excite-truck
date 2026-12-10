@@ -7,6 +7,7 @@
 // (type tag PCAR) gets its own steering response and speed limiting.
 // Talks to: rigid, masslist, unk_801BD620 (integrator), aicar, cardmg, sphcoll, carsnd, playcar.
 #include "game/common.h"
+#include "game/strfunc.h"
 #include "game/tadds.h"
 #include "game/tscale.h"
 #include "game/clamp01.h"
@@ -495,7 +496,6 @@ public:
 
 CbValueTable* LoadValueTable(const char* name);
 void FreeValueTable(CbValueTable* table);
-int SafeSprintf(char* buf, int n, const char* fmt, ...);
 CarLayout* GetCarLayout(const char* car);  // carlayout.cpp
 s32 FindVehicleBlockById(s32);
 int AreRivalsEnabled(void);

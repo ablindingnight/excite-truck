@@ -5,6 +5,7 @@
 // Talks to: gtext, gart, uidraw, stats, grades, gameloop, locale.
 #include <string.h>
 #include "game/common.h"
+#include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/halfblack.h"
 #include "game/gart.h"
@@ -69,7 +70,6 @@ extern s32 gScreenHeight;  // screen height
 int strcmp(const char* a, const char* b);
 void DebugPrint(const char* fmt, ...);  // debug print
 void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
-int SafeSprintf(char* buf, u32 size, const char* fmt, ...);  // snprintf
 ValueTable* TryLoadValueTable(const char* name);
 void FreeValueTable(ValueTable* table);
 const char* GetLocalizedString(const char* key);  // localize
@@ -93,8 +93,6 @@ f32 GetGroundHeightNoHint(f32 x, f32 z);
 void SetSavedCameraPose(RMtx* cam, int unk, f32 fov);
 }  // extern "C"
 void SetRacingCamera(long, int);
-extern "C" {
-}  // extern "C"
 void EnterVolumeDash(unsigned char);
 extern "C" {
 int GetWorldFadeAlpha(void);

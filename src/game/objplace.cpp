@@ -5,6 +5,7 @@
 // swaying or facing the camera. Names are guesses apart from the strings.
 // Talks to: gndtex, groundvis, model, texture, res, tedash.
 #include "game/common.h"
+#include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/arrayref.h"
 #include "game/mathutil.h"
@@ -15,7 +16,6 @@ extern "C" {
 void* memset(void* dst, int c, size_t n);
 void* memcpy(void* dst, const void* src, size_t n);
 int strcasecmp(const char* a, const char* b);
-int SafeSprintf(char* dst, int n, const char* fmt, ...);
 void DebugPrint(const char* fmt, ...);
 void GamePanic(const char* fmt, ...);  // fatal
 int ResourceExists(const char* name);       // file exists

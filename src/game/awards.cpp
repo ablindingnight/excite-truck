@@ -7,6 +7,7 @@
 // Handlers: IntStatHandler / RealStatHandler.
 // Talks to: stats, achieve, betarace, ovlayout and artanim (pop-ups), ident.
 #include "game/common.h"
+#include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/ilayout.h"
 #include "game/textelem.h"
@@ -26,7 +27,6 @@ void* memset(void* dst, int c, size_t n);
 void DrawContinueOverlay(void);
 extern "C" {
 void* LoadOverlayLayout(const char* name);  // layout
-int SafeSprintf(char* dst, int n, const char* fmt, ...);
 int GetNeededGrade(void);
 int IsTutorialTaskActive(void);
 void* CreateSound2D(const char* name, int a);

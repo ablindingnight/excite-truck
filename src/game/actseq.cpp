@@ -7,6 +7,7 @@
 // Main type: ActionSequence, with one *_ASE class per event kind.
 // Talks to: phystask (runs inside the physics tick), mgroup (morphs), crushmaster, sound, valtable.
 #include "game/common.h"
+#include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/halfblack.h"
@@ -621,7 +622,6 @@ int HasActionSequenceRumble(ActionSequence* s) {
 extern "C" {
 f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);  // random float
 void AppendPhysMsg(u8 type, const void* data, u32 n);
-int SafeSprintf(char* buf, int size, const char* fmt, ...);  // snprintf
 }
 
 extern s32 gPhysicsFrame;  // frame counter

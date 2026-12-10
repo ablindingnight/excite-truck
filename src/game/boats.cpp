@@ -2,6 +2,7 @@
 // draws them bobbing and rolling. Names are guesses apart from the value keys.
 // Talks to: model, valtable, random; drawn from world.cpp.
 #include "game/common.h"
+#include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/mtx33.h"
 #include "game/arrayref.h"
@@ -11,7 +12,6 @@
 extern "C" {
 ValueTable* TryLoadValueTable(const char* name);  // load value file, quiet
 void FreeValueTable(ValueTable* t);
-int SafeSprintf(char* buf, u32 size, const char* fmt, ...);  // snprintf
 s32 mrModelLoad(const char* name, int a, int b);
 void mrModelUnload(s32 model);
 f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);  // random float

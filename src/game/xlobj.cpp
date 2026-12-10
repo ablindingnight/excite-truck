@@ -6,6 +6,7 @@
 // strings.
 // Talks to: gndtex, groundvis, idealline, texture, mrender.
 #include "game/common.h"
+#include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 #include "game/mathutil.h"
@@ -22,7 +23,6 @@
 extern "C" {
 void* memset(void* dst, int c, size_t n);
 int strcasecmp(const char* a, const char* b);
-int SafeSprintf(char* dst, int n, const char* fmt, ...);
 void GamePanic(const char* fmt, ...);  // fatal
 void DebugPrint(const char* fmt, ...);  // warning print
 int GetMilliseconds(void);                   // milliseconds

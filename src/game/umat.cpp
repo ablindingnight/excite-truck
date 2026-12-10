@@ -3,13 +3,13 @@
 // from the keys and messages.
 // Class "UMat". Talks to: gmat, objplace, model, texture, valtable.
 #include "game/common.h"
+#include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/arrayref.h"
 
 extern "C" {
 int strcasecmp(const char* a, const char* b);
 void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
-int SafeSprintf(char* buf, u32 size, const char* fmt, ...);  // snprintf
 int ResourceExists(const char* name);
 s32 LoadTextureByName(const char* name, int flags);  // load texture
 void gxForgetTexture(s32 tex);

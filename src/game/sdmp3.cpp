@@ -5,6 +5,7 @@
 // guesses apart from the strings.
 // Custom soundtracks; runs as the "mp3" background task. Talks to: spu, kernel, bg, res.
 #include "game/common.h"
+#include "game/strfunc.h"
 #include "game/moduletag.h"
 #include <revolution/OS/OSMutex.h>
 #include <revolution/OS/OSThread.h>
@@ -15,7 +16,6 @@ extern "C" {
 int OSReport(const char* fmt, ...);
 void GamePanic(const char* fmt, ...);  // fatal
 void DebugPrint(const char* fmt, ...);  // warning print
-int SafeSprintf(char* dst, int n, const char* fmt, ...);
 int GetMilliseconds(void);  // milliseconds
 int strcasecmp(const char* a, const char* b);
 char* strrchr(const char* s, int c);

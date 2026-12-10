@@ -1,6 +1,7 @@
 // Isolated profile research: 26 owning functions; initialized-data ownership
 // and full-source placement remain incomplete. Native component proofs are separate.
 #include "game/common.h"
+#include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/halfblack.h"
@@ -66,7 +67,6 @@ u32 AchievementsGetForSlot(int, int);
 
 extern "C" {
 void fn_802E712C(void);
-int SafeSprintf(char*, unsigned long, const char*, ...);
 int RunNameEntryMenu(char*, int);
 int IsCareerPathDoneInSlot(int, int);
 int IsChallengePathDoneInSlot(int, int);

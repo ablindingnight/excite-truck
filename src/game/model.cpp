@@ -4,6 +4,7 @@
 // priority band and drawn texture by texture. Names are guesses apart from the strings.
 // Talks to: texture, drsurf, bonemgr, mrender, gx, res; used by nearly every drawn object.
 #include "game/common.h"
+#include "game/strfunc.h"
 #include "game/vecmul.h"
 #include "game/moduletag.h"
 #include "game/remap.h"
@@ -131,7 +132,6 @@ void* ResourceGet(const char* name, u32 type, u32* version, u32* size, u8* first
 void ReleaseResourceWithCallback(void* res, void (*cb)(void*, void*), void* user);
 const char* GetResourceName(void* res);
 int ResourceExists(const char* name);
-int SafeSprintf(char* buf, int n, const char* fmt, ...);
 const MFrame* GetCameraMatrix(void);
 void BeginTexturedDraw(s32 tex);
 void BeginTexturedDrawWithMatrix(s32 tex, const MFrame* m);

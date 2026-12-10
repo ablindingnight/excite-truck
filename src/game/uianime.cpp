@@ -4,6 +4,7 @@
 // objects by anim_index as the screen transitions in or out. Names are guesses apart from the strings.
 // Talks to: uictx, widgetwin, window.
 #include "game/common.h"
+#include "game/strfunc.h"
 #include "game/vec2.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
@@ -26,7 +27,6 @@ void* operator new[](size_t size, const char* tag);
 extern "C" {
 ValueTable* TryLoadValueTable(const char* name);
 void FreeValueTable(ValueTable* t);
-int SafeSprintf(char* buf, int n, const char* fmt, ...);
 void UIUpdateAnimeContext(s32 id, void* obj);
 const char* GetLastLayoutName(void);
 f32 GetElapsedSeconds(void);

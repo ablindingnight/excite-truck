@@ -2,6 +2,7 @@
 // "MenuDoAchievementsViewer: bad return value %d ...") with its camera orbit and trophy spin
 // helpers. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/halfblack.h"
@@ -59,7 +60,6 @@ f32 PSVECDotProduct(const f32* a, const f32* b);
 
 const char* AchievementsGetLevelModel(int cat, int level);
 
-extern "C" int SafeSprintf(char* buf, int n, const char* fmt, ...);
 
 #include "game/strcopy.h"
 #include "game/strcat.h"
@@ -102,7 +102,6 @@ void* operator new(unsigned long n, const char* tag);
 s32 AchievementsGetLevelThreshold(int category, int level);
 extern "C" {
 u8* LoadTextureByName(const char* name, int a);
-int SafeSprintf(char* buf, int n, const char* fmt, ...);
 }
 
 // Trophy size per level.

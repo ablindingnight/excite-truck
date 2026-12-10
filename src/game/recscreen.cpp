@@ -4,6 +4,7 @@
 // Picks between achievements, tricks and times and opens the matching screen.
 // Talks to: achview, frname, carpick, stats, locale, uidraw.
 #include "game/common.h"
+#include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/halfblack.h"
@@ -119,7 +120,6 @@ extern f32 __float_max[];  // FLT_MAX (MSL)
 extern "C" {
 void FormatIntegerBuffer(char* buf, s32 size, s32 value);
 void FormatTime(char* buf, s32 size, int fields, f32 secs);
-int SafeSprintf(char* buf, int n, const char* fmt, ...);
 s32 GetActiveWidgetWindow(void);
 void UIHideGroup(s32 s);
 void UIShowGroup(s32 s);

@@ -5,6 +5,7 @@
 // Talks to: mcsys (save), locale; used by driver, achieve, stats and the menus.
 #include <string.h>
 #include "game/common.h"
+#include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/strcopy.h"
 #include "game/identevent.h"
@@ -12,7 +13,6 @@
 
 extern "C" {
 void DebugPrint(const char* fmt, ...);  // debug print
-int SafeSprintf(char* buf, u32 size, const char* fmt, ...);  // snprintf
 const char* GetLocalizedString(const char* key);  // localize
 void* MemAlloc(const char* tag, u32 size);
 void MemFreeType1(void* p);

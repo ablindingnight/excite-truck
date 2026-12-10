@@ -6,6 +6,7 @@
 // Main types: CarChunks, TerrainChunks, WoodChunks.
 // Talks to: efxman, trkefx, model, ground, random.
 #include "game/common.h"
+#include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/modelinfo.h"
 #include "game/carmodel.h"
@@ -181,7 +182,6 @@ ModelInfo* LoadModelInfo(const char* model);
 void ReleaseModelInfo(ModelInfo* m);
 const char* GetImageRefName(const u8* tex);
 void AddModelRemaps(TexRemap* r, int n);
-int SafeSprintf(char* buf, int size, const char* fmt, ...);
 int ResourceExists(const char* name);
 s32 mrModelLoad(const char* model, int a, int b);
 void mrModelUnload(s32 model);

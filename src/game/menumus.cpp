@@ -4,6 +4,7 @@
 // The pre-race song is "mus_prerace.sng".
 // Talks to: sound, unk_8020F3B4 (track music choices), loading, world.
 #include "game/common.h"
+#include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/sound.h"
 #include "game/mathutil.h"
@@ -12,7 +13,6 @@ BOOL IsLoadingActive(void);
 BOOL IsLoadingFading(void);
 
 extern "C" {
-int SafeSprintf(char* buf, int size, const char* fmt, ...);  // snprintf
 f32 GetMenuMusicVolume(void);                                       // music volume
 void SetTrackMusicVolume(f32 volume);
 void InitTrackMusic(void);

@@ -4,6 +4,7 @@
 // guesses apart from the strings.
 // Talks to: eventpath, unlocks, recscreen, uiobjs, locale, difficulty.
 #include "game/common.h"
+#include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/halfblack.h"
@@ -333,7 +334,6 @@ int CheckCareerUnlockSound(void) {
 }  // extern "C"
 
 extern "C" const char* GetLocalizedString(const char* key);
-extern "C" int SafeSprintf(char* buf, int n, const char* fmt, ...);
 
 extern "C" {
 

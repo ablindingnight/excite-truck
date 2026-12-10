@@ -4,6 +4,7 @@
 // Main types: CarUIModel, CarUIScreen; the resource loaders are asynchronous.
 // Talks to: model, wheelmod, mrender, cenvmap, res (loading); used by garage and other menu screens.
 #include "game/common.h"
+#include "game/strfunc.h"
 #include "game/tscale.h"
 #include "game/moduletag.h"
 #include "game/blendpair.h"
@@ -53,7 +54,6 @@ void MemFreeType1(void* p);                      // free
 ValueTable* LoadValueTable(const char* name);
 ValueTable* TryLoadValueTable(const char* name);
 void FreeValueTable(ValueTable* t);
-int SafeSprintf(char* buf, int size, const char* fmt, ...);  // snprintf
 s32 LerpPackedColor(s32 a, s32 b, f32 t);
 void fn_8018BF44(u32* flags);
 void* LoadCarMesh(const char* name);

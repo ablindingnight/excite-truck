@@ -4,6 +4,7 @@
 // file names and value keys.
 // Registers world event handlers for impact events. Talks to: efxman, event, partman, mrender, world.
 #include "game/common.h"
+#include "game/strfunc.h"
 #include "game/dbgflag.h"
 #include "game/moduletag.h"
 #include "game/partparams.h"
@@ -87,7 +88,6 @@ public:
 
 extern "C" {
 double log2(double x);
-int SafeSprintf(char* buf, int size, const char* fmt, ...);  // snprintf
 }  // extern "C"
 f32 Dot(float, float, float, float, float, float);
 extern "C" {

@@ -4,6 +4,7 @@
 // apart from the strings.
 // Talks to: lweight, roadopac, objplace, simpletga, ovlayout, dashhelper, file.
 #include "game/common.h"
+#include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 #include "game/menu.h"
@@ -118,7 +119,6 @@ struct Cmd2 {
 };
 
 extern "C" {
-int SafeSprintf(char* dst, int n, const char* fmt, ...);
 int sscanf(const char* s, const char* fmt, ...);
 int vsprintf(char* dst, const char* fmt, va_list args);
 int strcasecmp(const char* a, const char* b);

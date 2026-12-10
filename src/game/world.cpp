@@ -7,6 +7,7 @@
 // DrawWorld / DrawWorldView draw each view.
 // Talks to: physics, carmodel, efxman, event, terchunk, camproj, cenvmap, trackobj, wheelmod.
 #include "game/common.h"
+#include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 #include "game/sunelev.h"
@@ -282,7 +283,6 @@ void fn_802C7D54(s32 h, f32 (*m)[3], int mode, f32 a, f32 b, f32 c);
 ValueTable* LoadValueTable(const char* file);
 void FreeValueTable(ValueTable* t);
 f32 GetHeightfieldHeight(int a, f32 x, f32 z);
-void SafeSprintf(char* buf, int n, const char* fmt, ...);
 void AddSolObj(BoxShape* w, WMtx* m, int a);
 }
 

@@ -3,6 +3,7 @@
 // the groups' states. Names are guesses apart from the file names, keys and messages.
 // Time windows are start_t / stop_t. Talks to: phystask (morph weights in the packet), model, eve.
 #include "game/common.h"
+#include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/arrayref.h"
 #include "game/mathutil.h"
@@ -22,7 +23,6 @@ extern char kMorphRegion[];
 
 extern "C" {
 int strcmp(const char* a, const char* b);
-int SafeSprintf(char* buf, int size, const char* fmt, ...);  // snprintf
 void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 ValueTable* TryLoadValueTable(const char* name);  // load value file, quiet
 void FreeValueTable(ValueTable* table);

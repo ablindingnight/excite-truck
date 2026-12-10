@@ -5,6 +5,7 @@
 // Talks to: overlay, ovlayout, dashhelper, gart, trackmap, world.
 #include <math.h>
 #include "game/common.h"
+#include "game/strfunc.h"
 #include "game/vecmul.h"
 #include "game/moduletag.h"
 #include "game/red.h"
@@ -37,7 +38,6 @@ void DrawTextElementf(TextElem* item, const char* fmt, ...);
 void FormatIntWithPrefix(char* buf, int size, s32 value);
 void FormatRaceTime(char* buf, int size, f32 value);
 const char* GetOrdinalSuffix(s32 place);
-int SafeSprintf(char* buf, u32 size, const char* fmt, ...);
 f32 GetWorldFrameTime(void);
 int IsWidescreen(void);
 f32 GetPlayerViewBoxRight(int player);
@@ -59,8 +59,6 @@ int GetViewCar(int player);
 int fn_801E89C8(int player);
 }  // extern "C"
 int IsEscapeMenuActive(void);
-extern "C" {
-}  // extern "C"
 void DrawOverheatOverlay(int);
 extern "C" {
 int AreRivalsEnabled(void);

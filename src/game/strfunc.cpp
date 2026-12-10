@@ -2,6 +2,7 @@
 // overflow, and a bounded copy that turns spaces into underscores. Names are guesses.
 // Main functions: SafeSprintf, CopyWithUnderscores. Used to build file and resource names.
 #include "game/common.h"
+#include "game/strfunc.h"
 #include "game/moduletag.h"
 #include <stdarg.h>
 

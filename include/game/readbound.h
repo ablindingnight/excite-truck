@@ -3,8 +3,8 @@
 // Reads the point "bound<k>" of a config node (the corners of an arena or tutorial boundary). ringchal and tutorial
 // each carried a copy. Name unproven.
 #include "game/common.h"
+#include "game/strfunc.h"
 
-extern "C" void SafeSprintf(char* buf, int size, const char* fmt, ...);
 
 static inline void ReadBound(ValueNode* n, int k, V2* w) {
     char key[0x10];

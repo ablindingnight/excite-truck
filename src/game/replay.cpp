@@ -5,6 +5,7 @@
 // Talks to: gameloop (caller), physics, playcar, world, cscript, blimpcam.
 #include <stdio.h>
 #include "game/common.h"
+#include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/halfblack.h"
@@ -58,7 +59,6 @@ extern s32 gScreenWidth;  // screen width
 extern s32 gScreenHeight;  // screen height
 void DebugPrint(const char* fmt, ...);  // debug print
 void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
-int SafeSprintf(char* buf, u32 size, const char* fmt, ...);
 const char* GetLocalizedString(const char* key);
 void DrawLayoutTextF(ILayout* layout, const char* name, const char* fmt, ...);
 u32 GetBlimpCamFlags(void);

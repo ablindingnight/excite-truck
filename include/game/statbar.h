@@ -2,6 +2,7 @@
 #define GAME_STATBAR_H
 
 #include "game/common.h"
+#include "game/strfunc.h"
 #include "game/menustate.h"
 
 extern "C" {
@@ -9,7 +10,6 @@ void ReleaseGTextFont(u8* p);
 u8* gTextGetFont(const char* name);
 void CalculateScreenPosition(f32* x, f32* y, s32 a, s32 b);
 void DrawColoredText(const char* text, u8* font, f32 x, f32 y, s32 color, int align, f32 size, f32 a, f32 b);
-int SafeSprintf(char* buf, int n, const char* fmt, ...);
 const char* GetLocalizedString(const char* key);
 extern const s32 kStatLevelThresholds[3];  // stat level thresholds (mroll.cpp)
 }

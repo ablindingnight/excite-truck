@@ -5,6 +5,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include "game/common.h"
+#include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/event.h"
@@ -18,7 +19,6 @@ int sprintf(char* buf, const char* fmt, ...);
 void qsort(void* base, size_t num, size_t size, int (*cmp)(const void*, const void*));
 void DebugPrint(const char* fmt, ...);  // debug print
 void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
-int SafeSprintf(char* buf, u32 size, const char* fmt, ...);  // snprintf
 ValueTable* LoadValueTable(const char* name);
 void FreeValueTable(ValueTable* table);
 int ResourceExists(const char* name);  // resource exists

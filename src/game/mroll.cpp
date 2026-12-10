@@ -4,6 +4,7 @@
 // Roll call: MenuDoRollCall, CarPicker, ColorPick.
 // Talks to: carstats, driver, carclass, gart, gtext, interlude.
 #include "game/common.h"
+#include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/halfblack.h"
@@ -125,7 +126,6 @@ static inline void SetItem(MenuWidgetBase* w, u8 s, u32 v) {  /* Helper name unp
 
 
 extern "C" {
-int SafeSprintf(char* buf, int n, const char* fmt, ...);
 const char* GetLocalizedString(const char* key);
 VU* FilterAvailableCars(int kind);
 const char* GetControllerSocketName(s32 slot);
@@ -735,8 +735,6 @@ CarSel::CarSel(s32* slot, u8* car) {
     this->Refresh();
 }
 
-extern "C" {
-}  // extern "C"
 
 CarPicker::CarPicker(s32* unk9COut, s32* idOut, ColorPick* colors, StatPanel* stats, CarUIScreen* screen) {
     this->unk9COut = unk9COut;
@@ -823,7 +821,6 @@ void StatBarRefresh(StatBar* b) {
 extern "C" {
 
 void CalculateScreenPosition(f32* x, f32* y, s32 a, s32 b);
-int SafeSprintf(char* buf, int n, const char* fmt, ...);
 const char* GetLocalizedString(const char* key);
 void DrawColoredText(const char* text, u8* font, f32 x, f32 y, s32 color, int align, f32 size, f32 a, f32 b);
 

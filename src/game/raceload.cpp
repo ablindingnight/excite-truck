@@ -4,6 +4,7 @@
 // PreloadRace is the entry point; it also queues the sound resources, then waits for and unloads them.
 // Talks to: gamedo (caller), res, driver, spubank, menumus, loadtimer, heightfld.
 #include "game/common.h"
+#include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 #include "game/menu.h"
@@ -16,7 +17,6 @@
 
 extern "C" {
 int strcasecmp(const char* a, const char* b);
-int SafeSprintf(char* buf, u32 size, const char* fmt, ...);
 int LeagueGetPlayerCount(void);
 ValueTable* TryLoadValueTable(const char* name);
 void FreeValueTable(ValueTable* table);

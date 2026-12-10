@@ -12,6 +12,7 @@
 #include <string.h>
 #include <math.h>
 #include "game/common.h"
+#include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 #include "game/halfblack.h"
@@ -126,7 +127,6 @@ f32 GetScreenLeft(void);
 f32 GetDashScreenTop(void);
 CarInfo* GetCarInfoByOrder(int index);
 void DrawFormattedString(u32 color, int flags, const char* fmt, f32 scale, f32 x, f32 y, ...);
-int SafeSprintf(char* buf, int size, const char* fmt, ...);
 const char* FormatIntegerWithSuffix(int place, char* buf);
 void DrawColoredTextWithShadow(u32 color, int flags, const char* fmt, f32 scale, f32 x, f32 y, ...);
 void EnableKeyboardBindings(void);
@@ -138,8 +138,6 @@ void* AllocateVolumeHandle(const char* name);
 void GetOrSetOptionFloat(int unk, const char* name, f32* value);
 }  // extern "C"
 void InitOverlays(void);
-extern "C" {
-}  // extern "C"
 void ShutdownOverlays(void);
 extern "C" {
 void FreeVolumeHandle(void** p);

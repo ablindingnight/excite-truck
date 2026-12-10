@@ -4,6 +4,7 @@
 // projected onto the same hemisphere map. Names are guesses apart from the strings.
 // Talks to: mrender, texture and drtex, heightfld, tree, gx.
 #include "game/common.h"
+#include "game/strfunc.h"
 #include "game/plainvec.h"
 #include "game/moduletag.h"
 #include "game/blendpair.h"
@@ -39,7 +40,6 @@ struct EnvTex {
 
 extern "C" {
 int ResourceExists(const char* name);
-int SafeSprintf(char* buf, int size, const char* fmt, ...);  // snprintf
 f32 GetHeightfieldHeight(int a, f32 x, f32 z);                          // terrain height
 void ForEachNearbyTree(const ValVec3* pos, void (*cb)(s32, ValVec3*, u32, int, f32, f32));
 void SetRenderCamera(const EFrame* cam);

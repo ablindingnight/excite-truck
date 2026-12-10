@@ -9,6 +9,7 @@
 // literals pooled behind them (the original .data layout; see betarace.cpp).
 #include <math.h>
 #include "game/common.h"
+#include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 #include "game/red2.h"
@@ -44,7 +45,6 @@ int strcmp(const char* a, const char* b);
 int sprintf(char* s, const char* fmt, ...);
 void* memset(void* d, int c, size_t n);
 void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
-int SafeSprintf(char* buf, u32 size, const char* fmt, ...);  // snprintf
 ValueTable* TryLoadValueTable(const char* name);  // load value file, quiet
 void FreeValueTable(ValueTable* t);
 }  // extern "C"
@@ -62,8 +62,6 @@ void ResetGroundHint(s16* h);
 void* CreateTriggerMaster(void);
 }
 
-extern "C" {
-}
 
 void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);

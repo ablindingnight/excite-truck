@@ -5,6 +5,7 @@
 // Also saves the chosen colour; UnlockScreen shows the unlocks.
 // Talks to: caruimod (3D truck), driver, carstats, carclass, unlocks, gart, uiobjs.
 #include "game/common.h"
+#include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/halfblack.h"
@@ -232,7 +233,6 @@ static inline u32 GetSelColor(u8* p) {
     return GetVehicleColor(v, 0)[1];
 }
 
-extern "C" int SafeSprintf(char* buf, int n, const char* fmt, ...);
 extern "C" const char* GetLocalizedString(const char* key);
 
 extern "C" {

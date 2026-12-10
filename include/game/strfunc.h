@@ -1,0 +1,18 @@
+#ifndef GAME_STRFUNC_H
+#define GAME_STRFUNC_H
+// strfunc.cpp's string helpers. Names are guesses.
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+// A bounded sprintf: stops the game with a message if the text does not fit in size bytes.
+void SafeSprintf(char* buf, int size, const char* fmt, ...);
+// A bounded copy that turns spaces into underscores.
+void CopyWithUnderscores(char* dst, int size, const char* src);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif

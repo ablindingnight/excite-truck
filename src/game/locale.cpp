@@ -3,6 +3,7 @@
 // keyed by a global version), and number/time/ordinal formatting. Names are guesses.
 // Talks to: res; used by every menu and HUD screen.
 #include "game/common.h"
+#include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/halfblack.h"
@@ -22,7 +23,6 @@ void* memcpy(void* d, const void* s, size_t n);
 int atoi(const char* s);
 void DebugPrint(const char* fmt, ...);  // debug print
 void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
-int SafeSprintf(char* buf, u32 size, const char* fmt, ...);  // snprintf
 void* ResourceGet(const char* name, u32 type, u32* info, s32* size, bool* first, bool* got);
 int ReleaseResource(void* p);
 void LoadResourceSetNow(const char* name);  // ResourceSetLoad
@@ -436,7 +436,7 @@ void FormatTime(char* buf, s32 size, int fields, f32 secs) {
     }
 }
 
-int FormatIntWithPrefix(char* buf, s32 size, s32 value) { return SafeSprintf(buf, size, "%c%d", 1, value); }
+void FormatIntWithPrefix(char* buf, s32 size, s32 value) { SafeSprintf(buf, size, "%c%d", 1, value); }
 
 const char* GetOrdinalSuffix(int n) {
     const char* ords[] = {
@@ -449,7 +449,7 @@ const char* GetOrdinalSuffix(int n) {
     return GetLocalizedString(ords[n % 10]);
 }
 
-int FormatOrdinal(char* buf, s32 size, int n) { return SafeSprintf(buf, size, "%d%s", n, GetOrdinalSuffix(n) + 1); }
+void FormatOrdinal(char* buf, s32 size, int n) { SafeSprintf(buf, size, "%d%s", n, GetOrdinalSuffix(n) + 1); }
 
 void BumpLocaleVersion(void);
 
