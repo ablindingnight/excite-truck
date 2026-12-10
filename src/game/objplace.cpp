@@ -196,11 +196,6 @@ struct ObjRot {
 // The rotation part of an ObjRot as three rows (copied row by row).
 typedef Mat3 ObjRows;
 
-struct ObjXform {
-    ObjRows rot;  // offset 0x0
-    ValVec3 pos;     // offset 0x24
-};
-
 struct ObjList {
     ObjBlock* head;  // offset 0x0
     ObjBlock* tail;  // offset 0x4
@@ -212,7 +207,7 @@ struct ObjectPlacer {
 
     void InitializeFromConfig(ValueNode* node);
     void Spin(void);
-    void Draw(ObjXform* x);
+    void Draw(PlainValMatrix* x);
     s32 weight;        // offset 0x0
     u8 facing;         // offset 0x4
     f32 sway;          // offset 0x8
@@ -582,7 +577,7 @@ void DrawSetPlacer(SetPlacer* set) {
 
 }  // extern "C"
 
-inline void ObjectPlacer::Draw(ObjXform* x) {
+inline void ObjectPlacer::Draw(PlainValMatrix* x) {
     ObjBlock* b;
     b = this->list.head;
     if (!b) {
@@ -620,10 +615,10 @@ inline void ObjectPlacer::Draw(ObjXform* x) {
         int n = b->count;
         for (int k = 0; k < n; k++) {
             ObjLoc* l = &b->data[k];
-            x->pos.x = l->pos.x;
-            x->pos.y = l->pos.y;
-            x->pos.z = l->pos.z;
-            x->rot = *(const ObjRows*)this->rots[l->kind & 15].m;
+            x->origin.x = l->pos.x;
+            x->origin.y = l->pos.y;
+            x->origin.z = l->pos.z;
+            x->basis = *(const ObjRows*)this->rots[l->kind & 15].m;
             DrawGroundModel(this->model->info, x, l->scale);
         }
         b = b->next;
@@ -636,7 +631,7 @@ template int InlineVec<MatPlacer*, 6>::Count(void);
 
 void MatPlacer::Draw(void) {
     for (int i = 0; i < placers.count; i++) {
-        ObjXform x;
+        PlainValMatrix x;
         placers.data[i]->Draw(&x);
     }
 }
