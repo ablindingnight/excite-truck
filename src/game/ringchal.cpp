@@ -1135,7 +1135,6 @@ inline void Arena::Step(PlayerData* pd) {
 
 // Helper name unproven: the countdown, score tally and cheer fade.
 // The panic message inside names this function (Freestyle::get_ring_point_value_from_difficulty).
-/* Helper name unproven */
 static inline int RingLevelFromPoints(int points) {
     switch (points) {
     case 5:
