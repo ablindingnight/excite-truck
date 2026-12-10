@@ -186,7 +186,7 @@ void ResetTevSwap0(void) {
     GXSetTevSwapMode((GXTevStageID)0, (GXTevSwapSel)0, (GXTevSwapSel)0);
 }
 
-void fn_802DF300(void) {
+void SetupTevEnvA(void) {
     GXSetTexCoordGen2((GXTexCoordID)0, (GXTexGenType)1, (GXTexGenSrc)0, 45, (GXBool)0, 125);
     GXSetNumTexGens(1);
     GXSetTevOrder((GXTevStageID)0, (GXTexCoordID)255, (GXTexMapID)255, (GXChannelID)4);
@@ -279,7 +279,7 @@ void ResetTevSwap012AndIndirect(void) {
     GXSetTevDirect((GXTevStageID)1);
 }
 
-void fn_802DF994(void) {
+void SetupTevNormalTexGen(void) {
     GXSetTexCoordGen2((GXTexCoordID)0, (GXTexGenType)1, (GXTexGenSrc)4, 60, (GXBool)0, 125);
     GXSetNumTexGens(1);
     GXSetTevOrder((GXTevStageID)0, (GXTexCoordID)0, (GXTexMapID)0, (GXChannelID)4);
@@ -452,7 +452,7 @@ void SetupGroundCpuLitAlphaTev(void) {
     GXSetNumTevStages(2);
 }
 
-void fn_802E0684(void) {
+void SetupGroundLayersTev(void) {
     GXSetTexCoordGen2((GXTexCoordID)0, (GXTexGenType)1, (GXTexGenSrc)0, 33, (GXBool)0, 125);
     GXSetTexCoordGen2((GXTexCoordID)1, (GXTexGenType)1, (GXTexGenSrc)0, 30, (GXBool)0, 125);
     GXSetTexCoordGen2((GXTexCoordID)2, (GXTexGenType)1, (GXTexGenSrc)0, 39, (GXBool)0, 125);

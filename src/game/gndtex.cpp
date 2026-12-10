@@ -35,7 +35,7 @@ void UseGxLightSet(int a);
 void DrawColVtxTriangles(int a, int b, int c, int d);
 void ResetGxState(void);
 void SetupTextureGeneration(void);
-void fn_802E0684(void);
+void SetupGroundLayersTev(void);
 void ResetTevSwapModes(void);
 void SetupOceanTev(void);
 void EndOceanTev(void);
@@ -314,7 +314,7 @@ void SetupTextureMatrices(int prepass) {
         GXLoadTexObj((const GXTexObj*)&gGroundTextures[1]->obj2, (GXTexMapID)2);
         GXLoadTexObj((const GXTexObj*)&gGroundTextures[2]->obj, (GXTexMapID)3);
         GXLoadTexObj((const GXTexObj*)&gGroundTextures[2]->obj2, (GXTexMapID)4);
-        fn_802E0684();
+        SetupGroundLayersTev();
         GXSetZMode((GXBool)0, (GXCompare)7, (GXBool)0);
     }
 }

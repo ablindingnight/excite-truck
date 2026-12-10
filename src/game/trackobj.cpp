@@ -381,12 +381,12 @@ s32 GetSurfaceTypeId(const char* surface);
 void GamePanic(const char* fmt, ...);
 void DebugPrint(const char* fmt, ...);
 ValueNode* GetEmptyValueNode(void);
-void fn_80204018(ObjDesc* d, PlacedObj* o);
+void OnObjectPlaced(ObjDesc* d, PlacedObj* o);
 void fn_80204014(void* p, ValueNode* node, ValueNode* props);
 extern "C++" Settings* GetRaceEventInfo(void);
 void fn_8020401C(RaceDesc* r);
 void fn_80204020(void);
-int fn_8020402C(void);
+int IsTrackObjectsLoaded(void);
 void fn_80204050(void);
 void fn_80203FF8(void);
 void RegisterEventHandler(int (*cb)(ObjMsg*), int type);
@@ -490,7 +490,7 @@ static inline int FacingMode(const PlainValMatrix* f, const PVec* axis) {
 
 extern "C" {
 
-int fn_801F7A0C(void) { return 1; }
+int IsTrackObjDrawEnabled(void) { return 1; }
 
 // Make the basis right-handed.
 void FixRightHandedBasis(PlainValMatrix* f) {
@@ -972,7 +972,7 @@ void CreatePlacedObject(ObjDesc* d, const PlacedObj* parent, u32 flags) {
         }
     }
     if (flags & 1) {
-        fn_80204018(d, (PlacedObj*)parent);
+        OnObjectPlaced(d, (PlacedObj*)parent);
     }
 }
 
@@ -1216,7 +1216,7 @@ void ResetTrackObjects(void) {
 }
 
 void fn_801FA298(void*) {
-    if (!fn_8020402C()) {
+    if (!IsTrackObjectsLoaded()) {
         LoadTrackObjects();
     }
 }
@@ -1279,12 +1279,12 @@ void DrawTrackObjects(void) {
     StaticOb* o;
     TrackAnimObj* a;
     for (o = gStaticObjects; o; o = o->next) {
-        if (!o->hidden && o->visible && fn_801F7A0C()) {
+        if (!o->hidden && o->visible && IsTrackObjDrawEnabled()) {
             DrawModelMasked(o->model, o->vol ? o->vol : &o->frame, -1, -15);
         }
     }
     for (a = gTrackAnimObjects; a; a = a->next) {
-        if (fn_801F7A0C() && a->tag == gTrackObjectViewTags.view) {
+        if (IsTrackObjDrawEnabled() && a->tag == gTrackObjectViewTags.view) {
             DrawAnimInst(a->anim, a);
         }
     }
@@ -1300,7 +1300,7 @@ void fn_801FA618(void) {
     StaticObject* s;
     BeginModelQueue();
     for (s = gStaticObjectList; s; s = s->next) {
-        if (s->noDraw && fn_801F7A0C()) {
+        if (s->noDraw && IsTrackObjDrawEnabled()) {
             DrawModelMasked(s->model, &s->frame, -1, -15);
         }
     }
@@ -1312,7 +1312,7 @@ void fn_801FA618(void) {
 void DrawStaticObList(void) {
     StaticOb* o;
     for (o = gStaticObList; o; o = o->next) {
-        if (!o->hidden && o->visible && fn_801F7A0C()) {
+        if (!o->hidden && o->visible && IsTrackObjDrawEnabled()) {
             DrawModelMasked(o->model, o->vol ? o->vol : &o->frame, -1, -15);
         }
     }
@@ -1328,7 +1328,7 @@ void fn_801FA738(void) {
     StaticOb* o;
     BeginModelQueue();
     for (o = gStaticObList; o; o = o->next) {
-        if (o->hidden && o->visible && fn_801F7A0C()) {
+        if (o->hidden && o->visible && IsTrackObjDrawEnabled()) {
             DrawModelMasked(o->model, o->vol ? o->vol : &o->frame, -1, -15);
         }
     }
@@ -1861,7 +1861,7 @@ static inline void Unlink(StaticObject** pp, StaticObject* o) {
 inline StaticObject::~StaticObject(void) { Unlink(&gStaticObjectList, this); }
 
 inline void StaticObject::Draw(void) {
-    if (!noDraw && fn_801F7A0C()) {
+    if (!noDraw && IsTrackObjDrawEnabled()) {
         DrawModelMasked(model, &frame, -1, -15);
     }
 }

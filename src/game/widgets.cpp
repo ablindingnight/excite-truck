@@ -70,7 +70,7 @@ struct WidgetFragment {inline int ProjectX(float scale,int index){return left+(i
 typedef char WidgetPrefixSizeCheck[(sizeof(WidgetFragment)==0x268)?1:-1];
 extern "C" {
 void DrawTabBoxBackground(float,float,float,float);
-void fn_802235B4(UIWidget*);void UpdateNavigationSelection(UIWidget*);
+void SelectNextNavItem(UIWidget*);void UpdateNavigationSelection(UIWidget*);
 
 float GetUIFrameTime();
 int GetUIWidgetGroup();extern "C++" void operator delete[](void* p);
@@ -313,7 +313,7 @@ static inline u32 ObservedArrowColor(const float* stamp){float now=GetElapsedSec
 extern "C" {
 
 struct DragViewportPrefix {char base[0x244];ObservedListViewport* state;void* first;void* second;bool dragging;char gap251[3];int direction,grabX,grabY;};
-extern const u32 gColorDarkGray,gColorWhite;void fn_80228E80(ObservedClipPrefix*,void*,int,int,int,int);void fn_80228DC4(ObservedClipPrefix*,void*,int,int,int,int);
+extern const u32 gColorDarkGray,gColorWhite;void DrawClippedImageV(ObservedClipPrefix*,void*,int,int,int,int);void DrawClippedImageH(ObservedClipPrefix*,void*,int,int,int,int);
 void DebugPrint(const char*,...);
 
 extern "C" {}
@@ -413,7 +413,7 @@ extern "C" {
 
 extern "C" {
 
-void SetCanvasClip(void*,int,int,int,int);void fn_80228DC4(ObservedClipPrefix*,void*,int,int,int,int);
+void SetCanvasClip(void*,int,int,int,int);void DrawClippedImageH(ObservedClipPrefix*,void*,int,int,int,int);
 void CalculateTextCursorPosition(int,const char*,int,int*,int*);void DrawCanvasLine(int,int,int,int,int);void ResetCanvasClip(void*);
 int FindNearestCharacterIndex(int,const char*,int,int);extern const u32 gColorYellow;
 }
@@ -502,7 +502,7 @@ extern "C" {
 struct SelectBooleanNavigationRelativeNew {char base[0x2c8];int count;int* selected;bool available[33];};
 // Observed 33-slot navigation prefix. The local bounds array keeps the original position/count lifetimes.
 // The forward byte sum preserves PPC32 operand order; pointer-preserving alternative is retained for port work.
-void fn_802235B4(UIWidget* self);
+void SelectNextNavItem(UIWidget* self);
 struct NavigationPreviousNew {char prefix[0x2c8];int count;int* selected;unsigned char available[33];};
 // Observed navigation prefix only; the forward-wrap byte-address sum retains the original 32-bit operand order.
 // A pointer-preserving counterpart differs by one commuted add and is saved for the later PC port.
@@ -543,11 +543,11 @@ void* OpenMoviePlayInfo(const char*,int);int fn_802ED040(void*);int fn_802ECF90(
 struct ToggleImagePrefix {char base[0x244];int frame,mode;float elapsed;void* context;int token;int* focus;int(*callback)(void*);bool active,pressed;char gap262[2];int speed;float alpha,blend,x,y,width,height;void* image;UIContext* asset;UIContext* scope;};
 extern "C" {
 
-void fn_80228E80(ObservedClipPrefix* context,void* image,int x,int y,int height,int);
+void DrawClippedImageV(ObservedClipPrefix* context,void* image,int x,int y,int height,int);
 }
 
 extern "C" {
-void fn_80228DC4(ObservedClipPrefix* context,void* image,int x,int y,int width,int);
+void DrawClippedImageH(ObservedClipPrefix* context,void* image,int x,int y,int width,int);
 }
 
 extern "C" {
@@ -1541,7 +1541,7 @@ void Input::Slot24(void* context) {
     if ((void *) second != 0) {
         imageTop = top;
         imageLeft = left;
-        fn_80228DC4((ObservedClipPrefix*)context, second, imageLeft, imageTop, Slot78(), 0);
+        DrawClippedImageH((ObservedClipPrefix*)context, second, imageLeft, imageTop, Slot78(), 0);
     }
     finalLeft = left;
     finalTop = top;
@@ -1649,7 +1649,7 @@ float snapped=(float)(int)((0.005f)+(float)steps*(raw-minimum)/(maximum-minimum)
   }
 }
 int CheckHitAreaBounds(Slider* self,int x,int y){int result=0,insideY=0,insideX=0;if(x>=self->oldX-20&&x<self->oldX+self->oldWidth+20)insideX=1;if(insideX&&y>=self->oldY-20)insideY=1;if(insideY&&y<self->oldY+self->oldHeight+20)result=1;return result;}
-void Slider::Slot24(void* context) {SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));UIWidget::Slot24(context);int top,left;int span=Slot78()-11;int fill;int selected=0;fill=(int)((float)span*(*value-minimum)/(maximum-minimum));if(focus&&*focus==token)selected=1;top=this->top;left=this->left;int width=Slot78();fn_80228DC4((ObservedClipPrefix*)context,background,left,top,width,selected);fn_80228DC4((ObservedClipPrefix*)context,marker,this->left+5,this->top+5,fill,selected);}
+void Slider::Slot24(void* context) {SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));UIWidget::Slot24(context);int top,left;int span=Slot78()-11;int fill;int selected=0;fill=(int)((float)span*(*value-minimum)/(maximum-minimum));if(focus&&*focus==token)selected=1;top=this->top;left=this->left;int width=Slot78();DrawClippedImageH((ObservedClipPrefix*)context,background,left,top,width,selected);DrawClippedImageH((ObservedClipPrefix*)context,marker,this->left+5,this->top+5,fill,selected);}
 void Slider::Slot28(void) {int span=Slot78()-11;int fill;int selected=0;fill=(int)((float)span*(*value-minimum)/(maximum-minimum));if(focus&&*focus==token)selected=1;float width=(float)Slot78();float height=(float)(bottom-top);float x=(float)(left-gLayoutWidth/2),y=(float)(gLayoutHeight/2-top);DrawImageWithParams(background,selected,x,y,(0.0f),width,height);DrawCroppedImage(marker,selected,x,y,(0.0f),(float)fill,height,(0.0f),(0.0f),(float)fill/width,(1.0f));}
 SimpleSlider::SimpleSlider(WidgetDesc* desc,float* value,int divisions,float minimum,float maximum) : UIWidget(desc->x,desc->y,desc->x+desc->dx,desc->y+desc->dy,0) {this->value=value;this->minimum=minimum;this->maximum=maximum;step=(maximum-minimum)/(float)divisions;image=gxGetImage("slider2.img");focus=0;token=MakeWidgetToken(desc->x,desc->y);nextTime=GetElapsedSeconds()-(0.3f);previousTime=nextTime;}
 SimpleSlider::~SimpleSlider(void) {ReleaseImage((void*)image);}
@@ -1714,7 +1714,7 @@ int IntSlider::Slot64(int key) {if(!focus)return 0;if(token!=*focus)return 0;swi
 void IntSlider::Slot3C(int x, int unused) {dragging=1;int left=this->left;int minimum=this->minimum;int track=Slot78()-10;int value=minimum+(maximum-minimum)*(x-left-5)/track;if(value<minimum)value=minimum;int limit=Limit();if(value>=limit)value=limit;*this->value=value;}
 void IntSlider::Slot40(int x, int y) {Slot4C(x,y);dragging=0;}
 void IntSlider::Slot4C(int x, int y) {if(dragging)Slot3C(x,y);}
-void IntSlider::Slot24(void* context) {int top,left;SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));int span=Slot78()-11;int fill=(span*(*value-minimum))/(maximum-minimum-1);int selected=0;if(focus&&*focus==token)selected=1;top=this->top;left=this->left;int width=Slot78();fn_80228DC4((ObservedClipPrefix*)context,background,left,top,width,selected);fn_80228DC4((ObservedClipPrefix*)context,marker,this->left+5,this->top+5,fill,selected);}
+void IntSlider::Slot24(void* context) {int top,left;SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));int span=Slot78()-11;int fill=(span*(*value-minimum))/(maximum-minimum-1);int selected=0;if(focus&&*focus==token)selected=1;top=this->top;left=this->left;int width=Slot78();DrawClippedImageH((ObservedClipPrefix*)context,background,left,top,width,selected);DrawClippedImageH((ObservedClipPrefix*)context,marker,this->left+5,this->top+5,fill,selected);}
 void IntSlider::Slot28(void) {float height;int span=Slot78()-11;int fill=(span*(*value-minimum))/(maximum-minimum-1);int selected=0;if(focus&&*focus==token)selected=1;float x=(float)(left-gLayoutWidth/2);float y=(float)(gLayoutHeight/2-top);height=(float)GetImageHeight(background);DrawImageWithParams(background,selected,x,y,(0.0f),(float)Slot78(),height);height=(float)GetImageHeight(marker);DrawImageWithParams(marker,selected,(5.0f)+x,y-(5.0f),(0.0f),(float)fill,height);}
 void CanvasWidget::Slot24(void* context) {SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));BlitCanvasToScreen(canvas,left,top);}
 ScrollBar::ScrollBar(int x,int y,int width,int height,void* view,int vertical) : UIWidget(x,y,x+width,y+height,0) {UIWidget* self=this;ScrollbarPrefix* f=(ScrollbarPrefix*)self;if(!vertical){f->track=gxGetImage("vscroll.img");f->marker=gxGetImage("vthumb.img");}else{f->track=gxGetImage("hscroll.img");f->marker=gxGetImage("hthumb.img");}self->Slot1C(self->left,self->top);if(!vertical){int width=GetImageWidth(f->track);SetWidgetSize(self,width,self->bottom-self->top);}else{int height=GetImageHeight(f->track);int width=self->Slot78();SetWidgetSize(self,width,height);}f->view=view;f->vertical=vertical;AddWidgetNotify(self,0,view,12);f->dragging=0;}
@@ -1759,7 +1759,7 @@ void ScrollBar::Slot24(void* context) {
 
   if (f->direction == 0)
   {
-    fn_80228E80((ObservedClipPrefix *) context, f->first, ((WidgetFragment*)this)->left, ((WidgetFragment*)this)->top, ((WidgetFragment*)this)->bottom - ((WidgetFragment*)this)->top, 0);
+    DrawClippedImageV((ObservedClipPrefix *) context, f->first, ((WidgetFragment*)this)->left, ((WidgetFragment*)this)->top, ((WidgetFragment*)this)->bottom - ((WidgetFragment*)this)->top, 0);
 
   }
   else
@@ -1770,7 +1770,7 @@ void ScrollBar::Slot24(void* context) {
 
     int width = ((WidgetDispatch*)((WidgetFragment*)this))->Slot78();
 
-    fn_80228DC4((ObservedClipPrefix *) context, f->first, x, y, width, 0);
+    DrawClippedImageH((ObservedClipPrefix *) context, f->first, x, y, width, 0);
 
   }
   int total=f->state->Total();
@@ -1792,7 +1792,7 @@ bottom=(((WidgetFragment*)this)->top + ((int) (ratio * ((float) (f->state->start
  if (((bottom - 1) > (top + 1)) && ((right - 1) > (left + 1))) { if (f->second) { void *image = f->second;
  imageExtent = GetImageWidth(f->first);
  int tw = GetImageWidth(image);
- fn_80228E80((ObservedClipPrefix *) context, f->second, left + ((imageExtent - tw) / 2), top, bottom - top, 0);
+ DrawClippedImageV((ObservedClipPrefix *) context, f->second, left + ((imageExtent - tw) / 2), top, bottom - top, 0);
  }
 else { FillCanvasRect(left, top, right, bottom, gColorGray);
  const u32 dark = gColorDarkGray;
@@ -1820,7 +1820,7 @@ else { int left;
  if (((right - 1) > (left + 1)) && ((bottom - 1) > (top + 1))) { if (f->second) { void *image = f->second;
  imageExtent = GetImageHeight(f->first);
  int th = GetImageHeight(image);
- fn_80228DC4((ObservedClipPrefix *) context, f->second, left, top + ((imageExtent - th) / 2), right - left, 0);
+ DrawClippedImageH((ObservedClipPrefix *) context, f->second, left, top + ((imageExtent - th) / 2), right - left, 0);
  }
 else { FillCanvasRect(left, top, right, bottom, gColorGray);
  const u32 dark = gColorDarkGray;
@@ -2170,12 +2170,12 @@ DrawColoredQuad(0x96282828u,left,y-(2.0f),left+width,y-4.0f,(0.0f));
 DrawColoredQuad(0x96aaaaaau,left,(y-height)-(2.0f),left+width,(y-height)-4.0f,(0.0f));
 DrawColoredQuad(0x96aaaaaau,(left+width)-(2.0f),y-(2.0f),left+width,(y-height)-4.0f,(0.0f));
 DrawColoredText(labels[selected],font,4.0f+selectedX,y-4.0f,0xff000000u,12,scale,(0.0f),(1.0f));u32 color=GetSelectionColor(this,selected);DrawColoredText(labels[selected],font,(2.0f)+selectedX,y-(2.0f),color,12,scale,(0.0f),(1.0f));}
-void fn_802235B4(UIWidget* self){SelectBooleanNavigationRelativeNew* f=(SelectBooleanNavigationRelativeNew*)self;int* value=f->selected;int selected=*value;int bounds[2]={selected+1,f->count};int step=1;for(;bounds[0]<bounds[1];bounds[0]++,step++){if(((SelectBooleanNavigationRelativeNew*)((unsigned int)f+((unsigned int)selected+(unsigned int)step)))->available[0]){*value+=step;return fn_8022375C(self);}}for(int step=selected;step>0;step--){if(((SelectBooleanNavigationRelativeNew*)((char*)f+(unsigned int)(selected-step)))->available[0]){*value-=step;return fn_8022375C(self);}}}
+void SelectNextNavItem(UIWidget* self){SelectBooleanNavigationRelativeNew* f=(SelectBooleanNavigationRelativeNew*)self;int* value=f->selected;int selected=*value;int bounds[2]={selected+1,f->count};int step=1;for(;bounds[0]<bounds[1];bounds[0]++,step++){if(((SelectBooleanNavigationRelativeNew*)((unsigned int)f+((unsigned int)selected+(unsigned int)step)))->available[0]){*value+=step;return fn_8022375C(self);}}for(int step=selected;step>0;step--){if(((SelectBooleanNavigationRelativeNew*)((char*)f+(unsigned int)(selected-step)))->available[0]){*value-=step;return fn_8022375C(self);}}}
 void UpdateNavigationSelection(UIWidget* self){NavigationPreviousNew* f=(NavigationPreviousNew*)self;int* value=f->selected;int selected=*value;for(int step=1;selected-step>=0;step++){if(((NavigationPreviousNew*)((char*)f+((unsigned int)selected-(unsigned int)step)))->available[0]){*value-=step;fn_8022375C(self);return;}}for(int step=f->count-selected-1;step>0;step--){if(((NavigationPreviousNew*)(((unsigned int)f+(unsigned int)selected)+(unsigned int)step))->available[0]){*value+=step;fn_8022375C(self);return;}}}
 u32 GetSelectionColor(BottomBar* self,int index){if(self->locked)return 0xe6969696u;u32 color=0xff9f9f9fu;if(self->available[index])color=0xffffffffu;if(index==*self->selected&&(1.0f)==self->pulse)color=0xffffd03fu;return color;}
 void BottomBar::Slot7C(void) {UIWidget::Slot7C();pulse=(1.0f);}
 void fn_8022375C(UIWidget*) {}
-int BottomBar::Slot64(int key) {if(locked)return 0;switch(key){case kKeyLeft:UpdateNavigationSelection(this);return 1;case kKeyRight:fn_802235B4(this);return 1;}return 0;}
+int BottomBar::Slot64(int key) {if(locked)return 0;switch(key){case kKeyLeft:UpdateNavigationSelection(this);return 1;case kKeyRight:SelectNextNavItem(this);return 1;}return 0;}
 void LockSelectionPrefix(BottomBar* self){self->locked=1;}
 void UnlockSelectionPrefix(BottomBar* self){self->locked=0;}
 int GetSelectionCount(BottomBar* self){return self->count;}
@@ -2183,7 +2183,7 @@ int GetSelectionGroup(BottomBar* self,int index){return self->icons[index];}
 BarTab::BarTab(int x,int y,void* model,int* watched) : BottomBar(x,y,(const StringList*)model,watched), watched(watched) {if(watched)AddWidgetNotify(this,0,watched,4);AddWidgetNotify(this,1,GetUiWindowOpenedFlag(),1);}
 void BarTab::Slot0C(void) {Slot74(2,0);UnlockSelectionPrefix(this);ResetMenuCursor(window);}
 void BarTab::Slot74(int mode, void*) {void* window;for(int i=0;i<GetSelectionCount(this);i++){if(i==*watched){float duration=mode==2?(0.0f):(0.3f);window=this->window;int item=GetSelectionGroup(this,i);ShowWindowGroup(window,item,duration);}else{float duration=mode==2?(0.0f):(0.3f);window=this->window;int item=GetSelectionGroup(this,i);HideWindowGroup(window,item,duration);}}WidgetMarkDirty(this);}
-int BarTab::Slot64(int key) {if(*GetUiWindowOpenedFlag()){switch(key){case kKeyRight:fn_802235B4(this);return 1;case kKeyLeft:UpdateNavigationSelection(this);return 1;}}return UIWidget::Slot64(key);}
+int BarTab::Slot64(int key) {if(*GetUiWindowOpenedFlag()){switch(key){case kKeyRight:SelectNextNavItem(this);return 1;case kKeyLeft:UpdateNavigationSelection(this);return 1;}}return UIWidget::Slot64(key);}
 void BarTab::Slot28(void) {if(*GetUiWindowOpenedFlag())UnlockSelectionPrefix(this);else LockSelectionPrefix(this);BottomBar::Slot28();}
 int BarTab::Slot68(void) {return 1;}
 MenuImage::MenuImage(WidgetDesc* desc, void* context) : UIWidget(desc) {CalculateScreenPosition(&x,&y,desc->x,desc->y);selected=desc->field9c;const char* name=(const char*)desc+0x40;if(name)image=gxGetImage(name);else image=0;width=(float)desc->dx;height=(float)desc->dx;alpha=(1.0f);asset=CreateIdentityUIContext();list=(CycleList*)context;}
@@ -2692,8 +2692,8 @@ int ModelWidget::Slot64(int){return target->Unk20();}
 int MenuCustomView::Unk20(void){return 0;}
 void ModelWidget::Slot10(void){target->Unk24();}
 void MenuCustomView::Unk24(void){}
-void fn_80228DC4(ObservedClipPrefix* context,void* image,int x,int y,int width,int){SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));ObservedClipRect saved;CopyClipBounds(context,&saved);GetImageWidth(image);int height=GetImageHeight(image);int bottom=y+height;int middle=x+width/2;ClampBoundsToRegion(context,x,y,middle,bottom);SetBoundsFromRect(context,&saved);ClampBoundsToRegion(context,middle,y,x+width,bottom);SetBoundsFromRect(context,&saved);}
-void fn_80228E80(ObservedClipPrefix* context,void* image,int x,int y,int height,int){SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));ObservedClipRect saved;CopyClipBounds(context,&saved);int width=GetImageWidth(image);int imageHeight=GetImageHeight(image);int middle=y+height/2;ClampBoundsToRegion(context,x,y,x+imageHeight,middle);SetBoundsFromRect(context,&saved);ClampBoundsToRegion(context,x,middle,x+width,y+height);SetBoundsFromRect(context,&saved);}
+void DrawClippedImageH(ObservedClipPrefix* context,void* image,int x,int y,int width,int){SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));ObservedClipRect saved;CopyClipBounds(context,&saved);GetImageWidth(image);int height=GetImageHeight(image);int bottom=y+height;int middle=x+width/2;ClampBoundsToRegion(context,x,y,middle,bottom);SetBoundsFromRect(context,&saved);ClampBoundsToRegion(context,middle,y,x+width,bottom);SetBoundsFromRect(context,&saved);}
+void DrawClippedImageV(ObservedClipPrefix* context,void* image,int x,int y,int height,int){SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));ObservedClipRect saved;CopyClipBounds(context,&saved);int width=GetImageWidth(image);int imageHeight=GetImageHeight(image);int middle=y+height/2;ClampBoundsToRegion(context,x,y,x+imageHeight,middle);SetBoundsFromRect(context,&saved);ClampBoundsToRegion(context,x,middle,x+width,y+height);SetBoundsFromRect(context,&saved);}
 int MakeWidgetToken(int x,int y){return x+1000*y;}
 
 

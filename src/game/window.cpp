@@ -338,7 +338,7 @@ void fn_80217834(Window* win, s32 x, s32 y) {
     }
 }
 
-void fn_80217854(Window* win, s32 x, s32 y) {
+void ForwardPointerToHover(Window* win, s32 x, s32 y) {
     if (win->hover) {
         win->hover->Unk54(x, y);
     }

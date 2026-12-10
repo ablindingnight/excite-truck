@@ -320,7 +320,7 @@ u8 gCarSetupsPending;
 StatePacket* gPhysMessage;
 PhobMsg* gCurrentPhobMsg;
 s32 gFramesSincePause;
-u8 gPhysFreezeRequest;
+u8 gPhysFreezeRequest;  // only ever cleared in source: never set on retail, so gPhysFrozen stays 0
 u8 gPhysFrozen;
 u8 gChalListOpenRequest;
 u8 gChalListOpen;

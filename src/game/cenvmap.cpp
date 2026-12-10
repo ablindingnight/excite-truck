@@ -64,7 +64,7 @@ void SetTextureName(s32 tex, const char* name);
 void SetTexturePriorities(s32 tex, int a, int b);
 s32 CreateRenderTargetTexture(int w, int h, int a, int b);
 void DestroyTextureEntry(s32 rt);
-void fn_802CB274(s32 rt);
+void BeginRenderTarget(s32 rt);
 void fn_802CB288(s32 rt);
 void SetGxAmbientMap(void* tex);
 void fn_802D3050(int a);
@@ -397,7 +397,7 @@ void DrawEnvironmentRingsAtPosition(const ValVec3* v, const EFrame* cam, EFrame*
 }
 
 void RenderEnvMap(const EFrame* cam, const ValVec3* v, int objects) {
-    fn_802CB274(gEnvMapRenderTarget);
+    BeginRenderTarget(gEnvMapRenderTarget);
     if (gDrawEnvMapThisFrame) {
         SetRenderToTexture(gEnvMapRenderTarget, 0);
         EFrame view;

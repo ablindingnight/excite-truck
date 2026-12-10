@@ -11,7 +11,7 @@ extern "C" {
 int ResourceExists(const char* name);
 s32 LoadTextureByName(const char* name, int flags);  // load texture
 int CreateRenderTargetTexture(int w, int h, int a, int b);
-void fn_802CB274(int rt);
+void BeginRenderTarget(int rt);
 void SetRenderToTexture(int rt, int unk);
 void SetRenderCamera(ValMatrix* cam);
 void SetRenderViewport(int x, int y, int w, int h);
@@ -49,7 +49,7 @@ void LoadSwlMapTexture(void) {
 void RenderSwlMap(void) {
     ValMatrix cam;
     if (gSwlMapTexture == -2) {
-        fn_802CB274(gSwlMapTarget);
+        BeginRenderTarget(gSwlMapTarget);
         SetRenderToTexture(gSwlMapTarget, 0);
         cam.origin.x = 0.0f;
         cam.origin.y = 512.0f * (kMapWorldSize * MapTexelSize[0]) / 2;

@@ -61,7 +61,7 @@ void ResetTevAlpha(void);
 int SetFogEnabled(int mode);
 s32 CreateRenderTargetTexture(int w, int h, int a, int b);
 void DestroyTextureEntry(s32 target);
-void fn_802CB274(s32 target);
+void BeginRenderTarget(s32 target);
 void SetRenderToTexture(s32 target, int a);
 s32 LoadTextureByName(const char* name, int a);
 void gxForgetTexture(s32 tex);
@@ -201,7 +201,7 @@ static const char* SurfTex(void) { return "gen_surf.tex"; }  /* Helper name unpr
 s32 gSurfWaveModel = -1;
 u8 gWaterDrawEnabled = 1;
 u8 gWaterReflectEnabled = 1;
-f32 lbl_8055CF74 = 4.0f;
+f32 gWaterRippleScale = 4.0f;
 
 
 s32 gWaterSystemCount;
@@ -265,7 +265,7 @@ void LoadWaterGraphicsSettings(void) {
     gWaterHeight = waterHeight;
 }
 
-f32 fn_802BEFB4(void) {
+f32 GetWaterSpeedScale(void) {
     u8* c = GetCarInfo(GetViewCar(-1));
     f32 h = *(f32*)(*(u8**)(c + 8) + 0x64);
     return LerpRange(Mph(50.0f), Mph(150.0f), 0.7f, 2.0f, h);
@@ -289,7 +289,7 @@ void DrawSurfWaves(void) {
     if (gSurfWaveModel == -1) {
         return;
     }
-    f32 k = fn_802BEFB4();
+    f32 k = GetWaterSpeedScale();
     gSurfWavePhase += k * GetWorldFrameTime();
     RingTable rings = {{
         {0.65f, 0.0f, 0.0f}, {0.65f, 0.25f, 0.66f * 3.1415927f}, {0.65f, 0.5f, 1.33f * 3.1415927f},
@@ -544,7 +544,7 @@ inline void WaterEnvMap::RenderFaces(f32 h, PlainValMatrix& m) {
 inline void Skybox::RenderSides(void) {
     if (!drawn) {
         for (int i = 0; i < 6; i++) {
-            fn_802CB274(faces[i]);
+            BeginRenderTarget(faces[i]);
             SetRenderToTexture(faces[i], 0);
             Perspective p(1.0f, 2000.0f, 1.5707964f);
             Viewport vp(0, 0, 0x100, 0x100);
@@ -563,7 +563,7 @@ inline void Skybox::RenderSides(void) {
 void WaterEnvMap::Render(void* cam, f32 fov) {
     scale = (GetViewCount() == 2) ? 1.5f : 1.0f;
     sky->RenderSides();
-    fn_802CB274(target);
+    BeginRenderTarget(target);
     SetRenderToTexture(target, 1);
     PlainValMatrix m;
     PlainValMatrix save;
@@ -817,7 +817,7 @@ void WaterSystem::Draw(void) {
     sh = MaxF(0.25f * sh, 1.0f);
     u32 deepCol = LerpPackedColor(0, deepWaterSubColor, 1.0f / sh);
     BeginTexturedDrawWorld(env->Target());
-    fn_802DCFCC(env->Target(), deep, lbl_8055CF74, 1.0f / (1024.0f * kMapCellSize), mask, deepCol);
+    fn_802DCFCC(env->Target(), deep, gWaterRippleScale, 1.0f / (1024.0f * kMapCellSize), mask, deepCol);
     DrawWaterGeometry(verts, 0x400, &idx[0][0][0], 0x1626);
     EndWaterMaterial();
     EndTexturedDraw();

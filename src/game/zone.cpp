@@ -822,7 +822,7 @@ Tune gZoneTuning;
 
 extern "C" {
 
-int fn_8013CB10(int p) { return GetPhysicsSpeedMode() == 2; }
+int IsSlowMotionPhysics(int p) { return GetPhysicsSpeedMode() == 2; }
 
 f32 fn_8013CB3C(void) { return gPhysicsTime; }
 
@@ -1655,7 +1655,7 @@ void ZoneMaster::DrawNothing(int p, ZoneCar* c) const {}
 
 extern "C" int GetMissedTextAlpha(f32 t) { return LerpRange(0.2f, 0.8f, 200.0f, 0.0f, t); }
 
-extern "C" void fn_8013F498(f32 t, V2* a, V2* b) {
+extern "C" void GetZoneGateEnds(f32 t, V2* a, V2* b) {
     f32 s = LerpRange(0.0f, 1.0f, 150.0f, 50.0f, t);
     f32 h = s / 4;
     V2 c;
@@ -1731,7 +1731,7 @@ void ZoneMaster::DrawMissed(int p, ZoneCar* c) const {
         V2 a;
         V2 b;
         f32 s;
-        fn_8013F498(t, &a, &b);
+        GetZoneGateEnds(t, &a, &b);
         s = LerpRange(0.4f, 0.9f, 1.8f, 1.0f, t);
         DrawFormattedString(col, 12, "TIME MISSED", s, 0.0f, ScreenToCenteredY(a.y));
     }
@@ -1936,7 +1936,7 @@ void ZoneMaster::DrawGateBonus(int p, ZoneCar* c) const {
 void ZoneMaster::DrawHud(int p) const {
     int i = GetViewCar(p);
     ZoneCar* c = &cars[i];
-    if (!fn_8013CB10(p)) {
+    if (!IsSlowMotionPhysics(p)) {
         DrawBonus(p, c);
         DrawNothing(p, c);
         DrawLevel(p, c);

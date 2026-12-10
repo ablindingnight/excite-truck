@@ -58,7 +58,7 @@ ValueTable* LoadValueTable(const char* name);
 void FreeValueTable(ValueTable* table);
 int CreateRenderTargetTexture(int w, int h, int a, int b);
 void DestroyTextureEntry(int rt);
-void fn_802CB274(int rt);
+void BeginRenderTarget(int rt);
 s32 LoadTextureByName(const char* name, int flags);
 void gxForgetTexture(s32 tex);
 void BeginRenderFrame(void);
@@ -750,7 +750,7 @@ void DrawRacingLinesOnMap(f32 width) {
     }
 }
 
-void fn_8001B7B8(int pass) { fn_802D3050(pass); }
+void SetTrackMapPass(int pass) { fn_802D3050(pass); }
 
 void RenderTrackMapTexture(TrackMap* map) {
     PlainValMatrix cam;
@@ -758,7 +758,7 @@ void RenderTrackMapTexture(TrackMap* map) {
     f32 dist;
     int old;
 
-    fn_802CB274(map->target);
+    BeginRenderTarget(map->target);
     SetRenderToTexture(map->target, 0);
     fov = DegToRad(20.0f);
     f32 t = tan(fov / 2);
@@ -783,11 +783,11 @@ void RenderTrackMapTexture(TrackMap* map) {
     BeginTexturedDrawWorld(map->lineTex);
     DrawRacingLinesOnMap(map->lineWidth);
     EndTexturedDraw();
-    fn_8001B7B8(0);
+    SetTrackMapPass(0);
     BeginTexturedDrawWorld(map->line2Tex);
     DrawRacingLinesOnMap(map->lineWidth);
     EndTexturedDraw();
-    fn_8001B7B8(1);
+    SetTrackMapPass(1);
     SetFogEnabled(old);
     SetRenderToTexture(-2, 0);
 }

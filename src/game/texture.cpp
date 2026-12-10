@@ -778,7 +778,7 @@ void DestroyTextureEntry(s32 id) {
     t->refs = 0;
 }
 
-void fn_802CB274(s32 id) { fn_802DB2C0(gTextureList[id].gx); }
+void BeginRenderTarget(s32 id) { fn_802DB2C0(gTextureList[id].gx); }
 
 void fn_802CB288(s32 id) { fn_802DB2C4(gTextureList[id].gx); }
 

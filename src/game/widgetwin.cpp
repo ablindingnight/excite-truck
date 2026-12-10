@@ -60,7 +60,7 @@ void HandleWindowPress(Window* w, s32 x, s32 y);
 void WindowPressB(Window* w, s32 x, s32 y);
 void UpdateWindowPointer(Window* w, s32 x, s32 y);
 void fn_80217834(Window* w, s32 x, s32 y);
-void fn_80217854(Window* w, s32 x, s32 y);
+void ForwardPointerToHover(Window* w, s32 x, s32 y);
 int IsKeyWaiting(void);
 u32 ReadKey(void);
 void ProcessWindowInput(Window* w, u16 key);
@@ -257,7 +257,7 @@ void PollWindowInput(void) {
                 fn_80217834(gActiveWindow, gPointerX, gPointerY);
                 break;
             case 7:
-                fn_80217854(gActiveWindow, gPointerX, gPointerY);
+                ForwardPointerToHover(gActiveWindow, gPointerX, gPointerY);
                 break;
             }
         }

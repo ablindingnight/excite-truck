@@ -47,7 +47,7 @@ int InitializeTreeClass(ValueNode* cfg);
 u8* RegisterTreeHit(void* tree, int cls);
 void UpdateTreeShakeAnimations(f32 time);
 f32 GetWorldTime(void);
-int fn_8020403C(void);
+int AreTreesEnabled(void);
 void* GetSwlMapTexture(void);
 void BeginTexturedDrawWorld(void* p);
 void EndTexturedDraw(void);
@@ -772,7 +772,7 @@ void DrawTrees(void) { DrawAllTrees(); }
 
 void UpdateAndDrawTrees(void) {
     UpdateTreeShakeAnimations(GetWorldTime());
-    if (fn_8020403C()) {
+    if (AreTreesEnabled()) {
         DrawAllTrees();
     }
 }
@@ -839,7 +839,7 @@ static inline void DrawFarTrees(int i, f32 range) {
 
 void RenderFarTreeBatch(f32 range) {
     BeginGroundDraw();
-    if (fn_8020403C()) {
+    if (AreTreesEnabled()) {
         gTreeTriangleCount = 0;
         gTreesDrawn = 0;
         for (int i = 0; i < gTreeTypes.n; i++) {

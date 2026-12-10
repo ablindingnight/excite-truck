@@ -37,18 +37,18 @@ void TerrEditModeUpdate(void) {}
 void TerrEditModeDraw(void) {}
 int TerrEditModeKey(int) { return 0; }
 void fn_80204014(void*, void*, void*) {}
-void fn_80204018(void*, void*) {}
+void OnObjectPlaced(void*, void*) {}
 void fn_8020401C(void*) {}
 void fn_80204020(void) {}
 int fn_80204024(void) { return 0; }
-int fn_8020402C(void) { return 0; }
+int IsTrackObjectsLoaded(void) { return 0; }
 }  // extern "C"
 
 void ObjDesc::Props(void* p, PlacedObj* o) {}
 void ObjDesc::Draw(const PlainValMatrix* f) const {}
 
 extern "C" {
-int fn_8020403C(void) { return 1; }
+int AreTreesEnabled(void) { return 1; }
 void fn_80204044(s32, f32, f32) {}
 void fn_80204048(void*, void*) {}
 void fn_8020404C(void) {}

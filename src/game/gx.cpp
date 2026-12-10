@@ -91,11 +91,11 @@ void ConfigureTextureStage0(void);
 void ResetTevSwap0(void);
 void fn_802E09EC(void);
 void fn_802E0B68(void);
-void fn_802DF300(void);
+void SetupTevEnvA(void);
 void ResetTevSwap01(void);
 void SetupTextureAndTevStages(void);
 void ResetTevSwapTableAndIndirect(void);
-void fn_802DF994(void);
+void SetupTevNormalTexGen(void);
 void ConfigureRenderPipeline(void);
 void ResetTevSwap012AndIndirect(void);
 void ConfigureTextureAndTevStages(void);
@@ -1814,7 +1814,7 @@ void ApplyGxTexState(void) {
         case 2:
             gGxModelViewDirty = 1;
             if (gGxTexState.envA) {
-                fn_802DF300();
+                SetupTevEnvA();
                 gTevCleanup = ResetTevSwap01;
             } else {
                 SetupTextureAndTevStages();
@@ -1823,7 +1823,7 @@ void ApplyGxTexState(void) {
             break;
         case 4:
             SetupGxLights();
-            fn_802DF994();
+            SetupTevNormalTexGen();
             gTevCleanup = SetupChannelOne;
             gGxModelViewDirty = 1;
             break;
