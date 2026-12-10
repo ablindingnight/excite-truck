@@ -108,8 +108,8 @@ f32 CalculateCameraPitchOffset(int mode, f32 t) {
 f32 ScaleFovForSplitScreen(f32 fov) {
     if (GetPhysViewCount() > 1) {
         f32 half = fov / 2.0f;
-        f32 a = (f32)atan(0.4f * (f32)tan(half));
-        fov = 2.0f * a;
+        f32 newHalf = (f32)atan(0.4f * (f32)tan(half));
+        fov = 2.0f * newHalf;
     }
     return fov;
 }
