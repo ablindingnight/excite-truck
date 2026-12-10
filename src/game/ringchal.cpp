@@ -532,6 +532,7 @@ public:
     virtual void RespawnCarNearPlace(int car, int b);
     virtual int GetRespawn(int car, struct Respawn* r, int c);
     virtual int CheckCarStuck(int car, u8* out);
+    void PadStuck(int car, RaceCarRec* c);
     void DrawRings(void) const;
     PlayerList players;       // offset 0x4
     Arena arena;              // offset 0x30
@@ -1755,11 +1756,18 @@ static inline int TeleCheck(Arena& arena, PlayerData* p, u8* out) {
 }
 
 
-/* Helper name/source ownership unproven: query the actual car and its first pad state. */
-static inline RaceCarRec* ReadCarPad(int index, int& bits) {
-    RaceCarRec* source = GetRaceCarRec(index);
-    bits = ((SpringCar*)source)->ctl->Flags();
-    return source;
+// A parked player car: holding pad button 0x10 starts the player's stuck timer, letting go clears it.
+/* Helper name unproven */
+inline void RingChalMaster::PadStuck(int car, RaceCarRec* c) {
+    SpringCar* s = (SpringCar*)c;
+    PlayerData* q;
+    if ((s->ctl->Flags() & 0x10) && !(q = players.data[car])->b8) {
+        q->b8 = 1;
+        q->fC = 0.0f;
+    } else if (!(s->ctl->Flags() & 0x10) && (q = players.data[car])->b8) {
+        q->b8 = 0;
+        q->fC = 0.0f;
+    }
 }
 
 inline int RingChalMaster::CheckCarStuck(int car, u8* out) {
@@ -1770,17 +1778,7 @@ inline int RingChalMaster::CheckCarStuck(int car, u8* out) {
             r = TeleCheck(arena, players.data[car], out);
             if (!r) {
                 if ((u32)GetRaceCarRec(players.data[car]->index)->type == 'PCAR') {
-                    int bits;
-                    RaceCarRec* c = ReadCarPad(players.data[car]->index, bits);
-                    SpringCar* s = (SpringCar*)c;
-                    PlayerData* q;
-                    if ((bits & 0x10) && !(q = players.data[car])->b8) {
-                        q->b8 = 1;
-                        q->fC = 0.0f;
-                    } else if (!(s->ctl->Flags() & 0x10) && (q = players.data[car])->b8) {
-                        q->b8 = 0;
-                        q->fC = 0.0f;
-                    }
+                    PadStuck(car, GetRaceCarRec(players.data[car]->index));
                 }
             }
         }
