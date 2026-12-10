@@ -167,6 +167,7 @@ struct TreeType {
     f32 baseRad;       // offset 0x54
     TreeSet* set;      // offset 0x58
     f32 sway;          // offset 0x5C
+    void Free(void);
 };
 
 
@@ -426,20 +427,20 @@ void LoadTreeClassData(void) {
     }
 }
 
-/* Helper name unproven: releases one tree type's set, textures and models. */
-static inline void FreeTreeType(TreeType* t) {
-    SafeDelete(t->set);
-    gxForgetTexture(t->farTex);
-    ReleaseModelInfo(t->far);
-    t->far = 0;
-    gxForgetTexture(t->nearTex);
-    ReleaseModelInfo(t->near);
-    t->near = 0;
+// Releases the type's set, textures and models.
+inline void TreeType::Free(void) {
+    SafeDelete(set);
+    gxForgetTexture(farTex);
+    ReleaseModelInfo(far);
+    far = 0;
+    gxForgetTexture(nearTex);
+    ReleaseModelInfo(near);
+    near = 0;
 }
 
 void FreeTreeTypeList(void) {
     for (int i = 0; i < gTreeTypes.n; i++) {
-        FreeTreeType(&gTreeTypes.data[i]);
+        gTreeTypes.data[i].Free();
     }
     gTreeTypes.n = 0;
     if (gTreeClassTable) {
