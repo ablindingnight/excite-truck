@@ -1606,10 +1606,10 @@ template <class T> void PushObject(T** list, T* o) {
 static inline StaticOb* CreateWallGob(ObstacleObjDesc* desc, const PlainValMatrix* frame, PlainValMatrix* solid, s32 id) {
     return new ("wall-gob") StaticOb(desc, frame, solid, id);
 }
-static inline const char* EventObjectTag(const char* tag = "EWObject") { return tag; }
+static inline const char* EventObjectTag(void) { return "EWObject"; }
 
-static inline const char* ObstaclePathKey(const char* key = "path") { return key; }
-static inline const char* SolidIdKey(const char* const& key = "sol_id") { return key; }
+static inline const char* ObstaclePathKey(void) { return "path"; }
+static inline const char* SolidIdKey(void) { return "sol_id"; }
 
 static inline PlainValMatrix* MakeVolume(ObstacleObjDesc* d, const PlacedObj* o, s32 id) {
     PlainValMatrix* vol = 0;
@@ -1723,33 +1723,33 @@ inline PlainValMatrix* CreateCollisionFrame(SolBuilder* b, s32 id, s32 event, Co
     return &o->pose;
 }
 
-static inline const char* AllocTubeVolume(const char* tag = "ewcv:tubevol") { return tag; }
+static inline const char* AllocTubeVolume(void) { return "ewcv:tubevol"; }
 
 inline CollShape* CreateTubeCollisionShape(const ObstacleDesc* d) {
     return new (AllocTubeVolume()) TubeShape(50000.0f, 1.0f, d->shape.f[0], d->shape.f[1]);
 }
 
-static inline const char* AllocRingVolume(const char* tag = "ewcv:ringvol") { return tag; }
+static inline const char* AllocRingVolume(void) { return "ewcv:ringvol"; }
 
 inline CollShape* CreateRingVol(const ObstacleDesc* d) {
     return new (AllocRingVolume()) RingVol(50000.0f, 1.0f, d->shape.f[0], d->shape.f[1]);
 }
 
-static inline const char* AllocPolyVolume(const char* tag = "ewcv:polyvol") { return tag; }
+static inline const char* AllocPolyVolume(void) { return "ewcv:polyvol"; }
 
 inline CollShape* CreatePolyShapeCollision(ObstacleDesc* d) {
     f32 k = 50000.0f;
     return new (AllocPolyVolume()) PolyShape(0, d->shape.name, k, d->friction);
 }
 
-static inline const char* AllocSphereVolume(const char* tag = "ewcv:spherevol") { return tag; }
+static inline const char* AllocSphereVolume(void) { return "ewcv:spherevol"; }
 
 inline CollShape* CreateObstacleCollisionShape(const ObstacleDesc* d) {
     f32 k = 50000.0f;
     return new (AllocSphereVolume()) SphereShape(0, 0, k, 0.2f, d->shape.f[0], RVec3(0.0f, 0.0f, 0.0f));
 }
 
-static inline const char* AllocWallVolume(const char* tag = "ewcv:wallvol") { return tag; }
+static inline const char* AllocWallVolume(void) { return "ewcv:wallvol"; }
 
 inline CollShape* CreateWallCollisionShape(const ObstacleDesc* d) {
     f32 k = 50000.0f;
@@ -1828,7 +1828,7 @@ inline EWSound::EWSound(const PlacedObj* o) : pos(o->frame.origin) {
     tag = gTrackObjectViewTags.cur;
 }
 
-static inline const char* EventSoundTag(const char* tag = "EWSound") { return tag; }
+static inline const char* EventSoundTag(void) { return "EWSound"; }
 
 inline void SoundDesc::Create(const PlacedObj* o) {
     EWSound* s = new (EventSoundTag()) EWSound(o);
