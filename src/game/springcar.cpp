@@ -224,10 +224,7 @@ void SpringWall::Apply(SpringCar* car, RVec3* acc) {
             pen = 0.0f > pen ? 0.0f : pen;
             extra = 0.0f;
             if (d < 0.0f) {
-                f32 u = InvLerp(0.5f, 0.0f, dist);
-                u = 1.0f < u ? 1.0f : u;
-                u = u > 0.0f ? u : 0.0f;
-                extra = Lerp(0.0f, Mph(15.0f) + -d, u);
+                extra = LerpRange(0.5f, 0.0f, 0.0f, Mph(15.0f) + -d, dist);
                 pen = 0.0f;
             }
             total = extra + pen;
