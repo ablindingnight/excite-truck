@@ -236,12 +236,6 @@ u8 lbl_8055A3B4 = 1;
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
 static inline int Positive(f32 x) { return x > __float_epsilon[0]; }
-/* Helper name unproven: |x| held as a double and narrowed separately (DOUBLE ABS THEN NARROW) */
-static inline f32 AbsNarrow(f32 x) {
-    f64 absValue = __fabs(x);
-    f32 value = (f32)absValue;
-    return value;
-}
 static inline int NearZero(f32 x) {
     return FAbs(x) <= __float_epsilon[0];
 }
@@ -1953,7 +1947,7 @@ void PreStepCarBody(CarBody* p) {
             }
             f32 l = p->f2628;
             // PROVISIONAL: right-time field and earliest-time value ownership are unproven.
-            f32 gap = AbsNarrow(l - p->f262C);
+            f32 gap = AbsFloat(l - p->f262C);
             f32 earliestSpin = MinF(l, p->f262C);
             int side = p->f2628 > p->f262C ? 1 : 2;
             if (gap < 0.6f && now - earliestSpin < 1.0f && held &&
@@ -2012,11 +2006,11 @@ void PreStepCarBody(CarBody* p) {
         if (p->airborne == 0) {
             f32 pitch = p->pitchInput;
             if (pitch < -0.01f) {
-                f32 ap = AbsNarrow(pitch);
+                f32 ap = AbsFloat(pitch);
                 grav = Lerp(grav, 0.5f * grav, ap);
                 gravUp = Lerp(gravUp, 0.5f * gravUp, ap);
             } else if (pitch > 0.01f) {
-                f32 ap = AbsNarrow(pitch);
+                f32 ap = AbsFloat(pitch);
                 grav = Lerp(grav, 0.5f + grav, ap);
                 gravUp = Lerp(gravUp, 0.5f + gravUp, ap);
             }

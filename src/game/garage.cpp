@@ -715,7 +715,6 @@ void UIShowGroup(int s);
 f32 GetUIFrameTime(void);
 }
 
-static inline f32 AbsF(f32 v) { double a = __fabs(v); return a; }
 
 class UnlockScreen : public MenuState {
 public:
@@ -784,12 +783,12 @@ public:
         panel->SetCar(model);
         f32 t = wait - GetUIFrameTime();
         wait = 0.0f > t ? 0.0f : t;
-        if (AbsF(wait) <= __float_epsilon[0]) {
+        if (AbsFloat(wait) <= __float_epsilon[0]) {
             UIShowGroup(0x1F);
         }
         t = hold - GetUIFrameTime();
         hold = 0.0f > t ? 0.0f : t;
-        if (AbsF(hold) <= __float_epsilon[0]) {
+        if (AbsFloat(hold) <= __float_epsilon[0]) {
             UIShowGroup(0x1F);
         }
     }
@@ -1005,7 +1004,7 @@ int CarPick::Key(int key) {
     case 0x128: {
         u8 extreme = e->extreme;
         if (extreme) {
-            if (NearZero(fmod(AbsF(slots[sel].t), 1.0))) {
+            if (NearZero(fmod(AbsFloat(slots[sel].t), 1.0))) {
                 int on = 0;
                 if (!paint[8] && extreme) {
                     on = 1;
@@ -1242,7 +1241,7 @@ inline void UnlockScreen::Enter(void) {
 
 inline int UnlockScreen::Key(int key) {
     if (key == 0xD) {
-        if (AbsF(wait) <= __float_epsilon[0] || AbsF(hold) <= __float_epsilon[0]) {
+        if (AbsFloat(wait) <= __float_epsilon[0] || AbsFloat(hold) <= __float_epsilon[0]) {
             Finish(0);
             return 1;
         }

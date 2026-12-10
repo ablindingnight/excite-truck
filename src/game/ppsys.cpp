@@ -226,10 +226,8 @@ static inline void AddStick(PSys* s, s32 a, s32 b, f32 extra, f32 stiff) {
     k->a = a;
     k->b = b;
     f32 distance = PSVECDistance(&s->pos[a], &s->pos[b]);
-    f64 absStiff = __fabs(stiff);
     k->rest = extra + distance;
-    f32 roundedStiff = absStiff;
-    k->stiff = roundedStiff;
+    k->stiff = AbsFloat(stiff);
     k->slack = stiff < -0.001f;
 }
 

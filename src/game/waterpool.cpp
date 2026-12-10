@@ -795,8 +795,6 @@ int IsPointInWaterPool(WaterPool* p, const Vec* at) {
     return in;
 }
 
-static inline f32 AbsF(f32 v) { double a = __fabs(v); return a; }
-
 /* Helper name unproven: o = a + b * k. */
 static inline void MadPt(ValPoint* o, const ValPoint& a, const ValPoint& b, f32 k) {
     o->x = a.x + b.x * k;
@@ -817,7 +815,7 @@ void SplashBodyInPool(WaterPool* p, const Vec* at, const Vec* vel, f32 r) {
     SetPt(&d, at->x - p->origin.x, at->z - p->origin.z);
     SetPt(&v, vel->x, vel->z);
     f32 s2 = v.x * v.x + v.y * v.y;
-    if (AbsF(s2) <= __float_epsilon[0]) {
+    if (AbsFloat(s2) <= __float_epsilon[0]) {
         return;
     }
     f32 dy = at->y - p->origin.y;

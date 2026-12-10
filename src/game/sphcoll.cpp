@@ -725,8 +725,6 @@ extern f32 __float_epsilon[];  // FLT_EPSILON
 
 // Sphere (c, r) of p against sphere (d, s) of q: reports the contact (normal flattened in y) to the
 // volume that has an owner.
-static inline f32 SphereMagnitude(f32 value) { f64 wide = __fabs(value); return (f32)wide; }
-
 int CollideSpheresAt(CollShape* p, const f32* cv, CollShape* q, const f32* dv, u32 a, u32 b, f32 r, f32 s) {
     PVec3A dd;
     PVec3A n;
@@ -736,7 +734,7 @@ int CollideSpheresAt(CollShape* p, const f32* cv, CollShape* q, const f32* dv, u
     dd.v[2] = cv[2] - dv[2];
     f32 rs = r + s;
     int hit = 0;
-    if (SphereMagnitude(dd.v[0]) < rs && FAbs(dd.v[2]) < rs && FAbs(dd.v[1]) < rs) {
+    if (AbsFloat(dd.v[0]) < rs && FAbs(dd.v[2]) < rs && FAbs(dd.v[1]) < rs) {
         f32 dist = PSVECMag((const Vec*)dd.v);
         if (!(FAbs(dist) <= __float_epsilon[0])) {
             f32 pen = s + (-dist + r);

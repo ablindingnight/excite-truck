@@ -41,5 +41,7 @@ inline f32 LerpRange(f32 lo, f32 hi, f32 a, f32 b, f32 x) { return Lerp(a, b, Ma
 // |x| through the double fabs, narrowed to float
 inline f32 FAbs(f32 x) { return (f32)__fabs(x); }
 inline double AbsD(double x) { return __fabs(x); }
+// |x| of a float through AbsD. Retail has this body as a separate function (0x8017F70C, physdriver).
+inline f32 AbsFloat(f32 x) { return AbsD(x); }
 
 #endif
