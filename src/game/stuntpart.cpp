@@ -586,7 +586,7 @@ static inline u32 FogColor(void) {
     return ARGB(0xFF, RandomIntInRange(0, 240, 255), RandomIntInRange(0, 250, 255), RandomIntInRange(0, 140, 255));
 }
 
-void fn_802AB770(int idx) {
+void ApplyStuntFog(int idx) {
     int low;
     int up;
     u8 b;

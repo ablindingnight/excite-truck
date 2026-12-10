@@ -193,7 +193,7 @@ static inline void QuatToPose(CamPose* p, const f32* q) {
 // The current pose and field of view of transition `slot`; follows a moving target unless the transition
 // is to a fixed camera (kind 0x22), and ends the transition once it is complete.
 // Name of the default named-camera set (also the format for generated default camera names).
-const char* lbl_8055C638 = "rddefault";
+const char* gDefaultNamedCamName = "rddefault";
 
 void InterpolateCameraPose(CamPose* out, f32* fov, int slot) {
     f32 t = GetCamTransitionProgress(slot);
@@ -249,7 +249,7 @@ NamedCam* FindNamedCamera(const char* name) {
 }
 
 void LoadCameraPose(NamedCam* c, CamReader* r, int n);
-extern const char* lbl_8055C638;
+extern const char* gDefaultNamedCamName;
 
 // Reads one named camera and remembers the special "house" and default ones.
 void ReadNamedCamera(CamReader* r, const char* def) {
@@ -259,7 +259,7 @@ void ReadNamedCamera(CamReader* r, const char* def) {
     strncpy(c->name, name, 0x10);
     if (!strcasecmp(name, "house")) {
         gHouseNamedCam = c;
-    } else if (!strcasecmp(name, lbl_8055C638)) {
+    } else if (!strcasecmp(name, gDefaultNamedCamName)) {
         gDefaultCam = c;
     }
 }
@@ -447,7 +447,7 @@ void ClearNamedCams(void) {
 // Handles one camera-file block; returns whether the tag was recognised.
 int ReadNamedCameraBlock(CamReader* r) {
     if (!strcasecmp(r->Tag(), "raceday")) {
-        ReadNamedCamera(r, lbl_8055C638);
+        ReadNamedCamera(r, gDefaultNamedCamName);
     } else if (!strcasecmp(r->Tag(), "house")) {
         ReadNamedCamera(r, "house");
     } else if (!strcasecmp(r->Tag(), "namedcam")) {
@@ -480,7 +480,7 @@ void InitDefaultNamedCams(void) {
         gNamedCamCount = n + 1;
         gDefaultCam = c;
         c->valid = 1;
-        sprintf(c->name, lbl_8055C638, c, n);
+        sprintf(c->name, gDefaultNamedCamName, c, n);
     }
     c = gHouseNamedCam;
     if (!c) {

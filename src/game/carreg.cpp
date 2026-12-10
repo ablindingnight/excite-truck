@@ -17,7 +17,7 @@ RegEntry* FindRegEntryById(RegTable* table, s32 id);
 
 RegEntry* FindCarRegEntry(s32 id) { return FindRegEntryById(&gCarRegTable, id); }
 
-s32 fn_8027AC08(RegUser* u, s32 key) { return u->map.Find(key); }
+s32 GetRegUserRating(RegUser* u, s32 key) { return u->map.Find(key); }
 
 int IsRegUserActive(RegUser* u) { return u->active != 0; }
 

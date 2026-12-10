@@ -113,7 +113,7 @@ u8 gDriverWarningShown;
 u8 lbl_8055E521;
 u8 lbl_8055E522;
 u8 gShowDriverWarnings;
-s32 lbl_8055E524;
+s32 gRecordedFrameCount;
 u8 gForceAiDriver;
 u8 lbl_8055E529;
 u8 lbl_8055E52A;
@@ -368,7 +368,7 @@ void FreeReplayPktBuffers(void) {
 
 int IsPlaybackFinished(void) {
     int r = 0;
-    if (gPhysicsFrame + 1 >= lbl_8055E524 || fn_801B89E0()) {
+    if (gPhysicsFrame + 1 >= gRecordedFrameCount || fn_801B89E0()) {
         r = 1;
     }
     return r;
@@ -464,7 +464,7 @@ struct Recorder : public RecorderIface {
         buf = start = gReplayPacketBuffers[n];
         src = GetOrCreatePhysDriver(n);
         pos = 0;
-        lbl_8055E524 = 0;
+        gRecordedFrameCount = 0;
         if (IsReplayRecording()) {
             cfg[0] = src->vf5C();
             cfg[1] = src->vf64();
@@ -645,7 +645,7 @@ void HybridDriver::v48(void) {
     rec->buf = rec->start + frame * 8;
     if (IsReplayRecording()) {
         if (frame >= rec->pos) {
-            lbl_8055E524 = rec->pos = frame + 1;
+            gRecordedFrameCount = rec->pos = frame + 1;
         }
         SetThrottle(rec, QuantizeTo16Bits(rec->src->Steer(speed), kNegThree, 3.0f));
         SetV14(rec, ConvertRangeToByte(rec->src->Brake(), 0.0f, 1.0f));
@@ -813,7 +813,7 @@ void HybridDriver::Reset(void) {
     Recorder* o = rec;
     if (IsReplayRecording()) {
         o->pos = 0;
-        lbl_8055E524 = 0;
+        gRecordedFrameCount = 0;
     }
     o->buf = o->start;
     ai->Reset();

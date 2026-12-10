@@ -1481,7 +1481,7 @@ void ComputeAiOffsetTargetLine(AIDriver* d, AITarget* out, f32 t) {
 }
 
 void BlendAiToPitLine(AIDriver* d, V2* io);
-void fn_801981A0(AIDriver* d, AITarget* out);
+void UpdateAiPass(AIDriver* d, AITarget* out);
 void fn_8019743C(AIDriver* d, AITarget* out);
 void SteerAroundFollowedCar(AIDriver* d, AITarget* out);
 void SteerAIAroundObstacles(AIDriver* d, V2* io);
@@ -1531,7 +1531,7 @@ void ComputeAiDriveTarget(AIDriver* d, AITarget* out) {
     }
     BlendAiToPitLine(d, out);
     d->lineSpeed = out->speed;
-    fn_801981A0(d, out);
+    UpdateAiPass(d, out);
     fn_8019743C(d, out);
     SteerAroundFollowedCar(d, out);
     SteerAIAroundObstacles(d, out);
@@ -2682,7 +2682,7 @@ void SetAiPassTarget(AIDriver* d, const NearCar* p, f32 a, f32 b) {
 
 // Lane blending while passing: eases the target lines towards the pass line (by how far into the pass zone the
 // car is) and, when the pass slows down, nudges the lateral offset away from the other car.
-/* Helper name unproven: the tail of fn_801981A0; the boundary is needed (in place: fn_801981A0 99.14 -> 98.84 with b as a local, 97.71 with d->pass.f134 written out) */
+/* Helper name unproven: the tail of UpdateAiPass; the boundary is needed (in place: UpdateAiPass 99.14 -> 98.84 with b as a local, 97.71 with d->pass.f134 written out) */
 // PROVISIONAL: original passing input query names/existence unproven.
 static inline f32 PassingEaseLow(void) { return gAiCarLength; }
 static inline f32 PassingBaseSpeed(const AIDriver* d) { return d->pass.carSpeed; }
@@ -2719,7 +2719,7 @@ static inline void EaseAndNudge(AITarget* t, f32 b, AIDriver* d, f32 lo, f32 hi,
     }
 }
 
-void fn_801981A0(AIDriver* d, AITarget* t) {
+void UpdateAiPass(AIDriver* d, AITarget* t) {
     f32 a;
     if (d->pass.hold > 0) {
         d->pass.hold--;

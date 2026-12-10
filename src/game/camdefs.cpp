@@ -12,7 +12,7 @@ struct ParamBlock {
 };
 
 
-extern "C" void fn_8027953C(ParamBlock* p) {
+extern "C" void SetDefaultPlayerLook(ParamBlock* p) {
     memset(p, 0, 0x64);
     p->on = 1;
     p->f[0] = 0.0f;

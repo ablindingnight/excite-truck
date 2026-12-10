@@ -98,7 +98,7 @@ void CollVolume::AddShape(CollShape* s) {
 
 void CollVolume::vf18(void) {}
 
-extern "C" void fn_8017A008(u8* dst, const u8* src, int n) {
+extern "C" void CopyBytes(u8* dst, const u8* src, int n) {
     while (--n >= 0) {
         *dst++ = *src++;
     }
@@ -117,8 +117,8 @@ void CollVolume::ApplyPackets(f32 t, RPacket* a, const RPacket* b, s32* na, s32*
     RMtx mb;
     RVec3 va;
     RVec3 vb;
-    fn_8017A008((u8*)&ma.pos, (u8*)&a->pos, 12);
-    fn_8017A008((u8*)&mb.pos, (u8*)&b->pos, 12);
+    CopyBytes((u8*)&ma.pos, (u8*)&a->pos, 12);
+    CopyBytes((u8*)&mb.pos, (u8*)&b->pos, 12);
     va.Set(Deq(a->rot[0], -6.2831855f, 6.2831855f), Deq(a->rot[1], -6.2831855f, 6.2831855f), Deq(a->rot[2], -6.2831855f, 6.2831855f));
     vb.Set(Deq(b->rot[0], -6.2831855f, 6.2831855f), Deq(b->rot[1], -6.2831855f, 6.2831855f), Deq(b->rot[2], -6.2831855f, 6.2831855f));
     SetRotVec(ma.rot, va);

@@ -20,7 +20,7 @@ void fn_RegTableUser(RegTable* t) { delete[] t; }  /* Helper name unproven */
 
 extern "C" {
 RegUser* FindCarRegEntry(s32 id);
-s32 fn_8027AC08(RegUser* u, s32 key);
+s32 GetRegUserRating(RegUser* u, s32 key);
 void fn_8013CA3C(int a, int b);  // empty in the shipped game
 }
 
@@ -56,12 +56,12 @@ void AssignRivalCars(void) {
                     continue;
                 }
                 s32 id = gRivalRace.setup.cars.defs[j].driver;
-                if (best == -1 || fn_8027AC08(u, id) < fn_8027AC08(u, best)) {
+                if (best == -1 || GetRegUserRating(u, id) < GetRegUserRating(u, best)) {
                     best = id;
                     bestIdx = j;
                 }
             }
-            if (best != -1 && fn_8027AC08(u, best) > gRivalRatingThreshold) {
+            if (best != -1 && GetRegUserRating(u, best) > gRivalRatingThreshold) {
                 fn_8013CA3C(bestIdx, i);
             }
         }

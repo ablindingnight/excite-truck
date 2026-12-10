@@ -149,7 +149,7 @@ public:
     char label[20];
 };
 typedef char CheckChoiceSize[sizeof(ControlsChoiceFields)==0x28?1:-1];
-void fn_8023E3D8(ControlsChoiceFields* self, int direction);
+void StepControlsChoice(ControlsChoiceFields* self, int direction);
 void GetControlChoiceBinding(ControlsChoiceFields* self, ControlInputFields* out);
 const char* GetControllerConfigName(int index);
 }
@@ -554,7 +554,7 @@ extern "C" void UpdateControlChoiceLabel(void* pointer) {
     }
 }
 
-extern "C" void fn_8023E3D8(ControlsChoiceFields* self, int direction){int count=GetControlCount(self)+1;int next=count+direction;++self->selected;self->selected=(self->selected+next)%count-1;UpdateControlChoiceLabel(self);}
+extern "C" void StepControlsChoice(ControlsChoiceFields* self, int direction){int count=GetControlCount(self)+1;int next=count+direction;++self->selected;self->selected=(self->selected+next)%count-1;UpdateControlChoiceLabel(self);}
 
 ControlsChoiceFields::ControlsChoiceFields(const ControlInputFields* value) {
     ControlsChoiceFields* self=this;
@@ -579,9 +579,9 @@ extern "C" const char* GetControllerConfigName(int index) { return gControllerCo
 
 const char* ControlsChoiceFields::Current(void) { return label; }
 
-void ControlsChoiceFields::Next(void) { fn_8023E3D8(this, 1); }
+void ControlsChoiceFields::Next(void) { StepControlsChoice(this, 1); }
 
-void ControlsChoiceFields::Prev(void) { fn_8023E3D8(this, -1); }
+void ControlsChoiceFields::Prev(void) { StepControlsChoice(this, -1); }
 
 extern "C" {
 const char* gControllerConfigNames[] = {"NES Grip", "Remote Grip", "NES Grip (DPAD Steer)", "Remote Grip (DPD Steer)"};

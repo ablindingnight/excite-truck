@@ -72,7 +72,7 @@ struct PlayerUnk8 {
     u8 pad[7];
 };
 
-extern "C" void fn_8027953C(PlayerLook* look);
+extern "C" void SetDefaultPlayerLook(PlayerLook* look);
 
 #define COPY_STRING(dst_, src_, size_)                  \
     {                                                   \
@@ -340,7 +340,7 @@ void GetPlayerLook(PlayerLook* out, s32 vehicle) {
     if (found != -1 && gPlayerLooks[found].valid) {
         *out = gPlayerLooks[found].look;
     } else {
-        fn_8027953C(out);
+        SetDefaultPlayerLook(out);
     }
 }
 

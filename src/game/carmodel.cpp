@@ -136,7 +136,7 @@ void DrawDriverModel(void* p, CarDrawView* c, int a);
 void* GetCarLayout(const char* name);
 void DecrementLayoutReference(void* p);
 void RegisterShadowCaster(CarModel* m);
-void fn_802AB770(s32 index);
+void ApplyStuntFog(s32 index);
 void RestoreStuntFog(void);
 ValueTable* LoadValueTable(const char* name);
 ValueTable* TryLoadValueTable(const char* name);
@@ -459,7 +459,7 @@ void DrawCarModels(CarModel* m, u32 pass) {
         u32 t = GetCarModelDrawPass(c);
         if (t != pass) {
             if (t) {
-                fn_802AB770(c->index);
+                ApplyStuntFog(c->index);
             }
             DrawCarRider(c);
             if (t) {
@@ -472,7 +472,7 @@ void DrawCarModels(CarModel* m, u32 pass) {
         u32 t = GetCarModelDrawPass(c);
         if (t != pass) {
             if (t) {
-                fn_802AB770(c->index);
+                ApplyStuntFog(c->index);
             }
             DrawCarBoneSurfs(c);
             if (t) {
@@ -485,7 +485,7 @@ void DrawCarModels(CarModel* m, u32 pass) {
         u32 t = GetCarModelDrawPass(c);
         if (t != pass) {
             if (t) {
-                fn_802AB770(c->index);
+                ApplyStuntFog(c->index);
             }
             DrawCarWheels(c);
             if (t) {
@@ -496,7 +496,7 @@ void DrawCarModels(CarModel* m, u32 pass) {
     u32 t = GetCarModelDrawPass(mine);
     if (t != pass) {
         if (t) {
-            fn_802AB770(mine->index);
+            ApplyStuntFog(mine->index);
         }
         fn_801ED354(mine);
         if (t) {

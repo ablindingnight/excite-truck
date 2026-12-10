@@ -26,7 +26,7 @@ int GetPhysViewCount(void);
 
 extern f32 gCamLiftParams[];
 
-extern CamRect lbl_8049A218[4];
+extern CamRect gCamRects[4];
 
 extern "C" {
 
@@ -182,7 +182,7 @@ f32 CalculateViewAngleScale(const CamRec* p, f32* scale) {
 
 // Unit01: v mapped from lo..hi and clamped to 0..1 (retail keeps the subtraction of a zero lo).
 void fn_8026ED64(s32* cam, f32 lift, f32* pos, f32* target) {
-    CamRect* r = lbl_8049A218;  // the base stays in r3 and the scaled index is added to it (retail); &lbl[*cam] swaps the two
+    CamRect* r = gCamRects;  // the base stays in r3 and the scaled index is added to it (retail); &lbl[*cam] swaps the two
     r += *cam;
     f32 e = Ease(r->v[3]);
     f32 t = Ramp(r->v[1], 0.0f, 20.0f);
@@ -248,7 +248,7 @@ static inline void EaseGroundHeight(f32 t, bool onGround, f32 h, CamRect* r) {
 }
 
 // Per-frame camera height tracking: averages the ground around the car into the player's rect
-// (lbl_8049A218), eases the rect's lift/zoom terms, then lifts pos/target and applies fn_8026ED64.
+// (gCamRects), eases the rect's lift/zoom terms, then lifts pos/target and applies fn_8026ED64.
 void UpdateCameraHeightTracking(CamRec* cr, f32* pos, f32* target) {
     f32 avg;
     f32 v;
@@ -264,7 +264,7 @@ void UpdateCameraHeightTracking(CamRec* cr, f32* pos, f32* target) {
     f32 rv;
     CamRect* r;
     car = cr->car;
-    r = &lbl_8049A218[cr->w0];
+    r = &gCamRects[cr->w0];
     if (!IsPhysicsPaused()) {
         hint = car->hint;
         onGround = car->airborne > 0;
@@ -609,7 +609,7 @@ void fn_8027045C(void) {
 
 void fn_80270484(void) {
     f32 z = 0.0f;
-    f32* q = (f32*)lbl_8049A218;
+    f32* q = (f32*)gCamRects;
     for (int i = 0; i < 4; i++) {
         q[0] = z;
         q[1] = z;
@@ -716,4 +716,4 @@ f32 gReferenceFov = DegToRad(95.0f);  // reference field of view
 f32 gBoostFov = DegToRad(125.0f);
 f32 gNormalFov = DegToRad(110.0f);
 f32 gCamLiftParams[4];  // lift terms
-CamRect lbl_8049A218[4];
+CamRect gCamRects[4];
