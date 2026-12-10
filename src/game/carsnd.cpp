@@ -20,15 +20,7 @@ extern "C" {
 // Code of main that had no source file yet: decomp.wtf gave it this one.
 // split_file divides it into the game's real files (file_status shows its range).
 
-extern const float lbl_80563368;
-extern const float lbl_80563370;
-extern const float lbl_805633DC;
-extern const float lbl_805633F4;
-extern const float lbl_805633F8;
-extern const float lbl_805633FC;
 
-extern char lbl_8033C7A0[];
-extern const float lbl_8056336C;
 extern "C++" void *operator new(unsigned long size, const char *tag);
 extern "C" void *memset(void *, int, unsigned long);
 extern "C" void SafeSprintf(char *, int, const char *, ...);
@@ -112,7 +104,7 @@ inline CarSound::CarSound(CarBody *vehicle) {
         this->boostSounds[i] = Create3DSound(buf, 5, vel, pos);
         if (this->boostSounds[i] == 0) break;
         this->boostSounds[i]->player = player;
-        this->boostSounds[i]->SetPitch(lbl_80563368);
+        this->boostSounds[i]->SetPitch(1.0f);
         this->boostSound = this->boostSounds[i];
         this->boostSoundCount++;
     }
@@ -123,7 +115,7 @@ inline CarSound::CarSound(CarBody *vehicle) {
     }
     if (this->backfire != 0) {
         this->backfire->player = player;
-        this->backfire->SetPitch(lbl_8056336C);
+        this->backfire->SetPitch(2.0f);
     }
     if (this->waterBounce != 0) this->waterBounce->player = player;
     if (this->airSound != 0) this->airSound->player = player;
@@ -163,11 +155,11 @@ inline CarSound::CarSound(CarBody *vehicle) {
         this->waterSink = 0;
         this->invulnerable = 0;
     }
-    this->driftTime = lbl_80563370;
+    this->driftTime = 0.0f;
     this->underwater = 0;
-    this->flashLevel = lbl_80563370;
-    this->speedAlpha = lbl_80563370;
-    this->boostLevel = lbl_80563370;
+    this->flashLevel = 0.0f;
+    this->speedAlpha = 0.0f;
+    this->boostLevel = 0.0f;
     this->started = 0;
     this->startPending = 0;
     this->b71 = (FindVehicle(vehicle->ident.vehicle)->flags >> 2) & 1;
@@ -206,12 +198,6 @@ typedef ValVec3 HudVec;
 
 extern float __float_epsilon[];
 extern float gPhysicsTime;
-extern const float lbl_80563374, lbl_80563378, lbl_8056337C, lbl_80563380, lbl_80563384, lbl_80563388;
-extern const float lbl_8056338C, lbl_80563390, lbl_80563394, lbl_80563398, lbl_8056339C, lbl_805633A0;
-extern const float lbl_805633A4, lbl_805633A8, lbl_805633AC, lbl_805633B0, lbl_805633B4, lbl_805633B8;
-extern const float lbl_805633BC, lbl_805633C0, lbl_805633C4, lbl_805633C8, lbl_805633CC, lbl_805633D0;
-extern const float lbl_805633D4, lbl_805633D8, lbl_805633DC, lbl_805633E0, lbl_805633E4, lbl_805633E8;
-extern const float lbl_805633EC, lbl_805633F0;
 extern "C" int RandomInt(int a, int b);
 extern "C" int GetPhysViewCount(void);
 extern "C" int IsChalListOpen(void);
@@ -221,11 +207,6 @@ extern "C" long HasTrackMusic(void);
 extern "C" long HasNoTrackMusic(void);
 extern "C" int HasWater(void);
 extern "C" float GetWaterHeight(void);
-
-static inline float HudClamp01(float t) {
-    float r = lbl_80563368 < t ? lbl_80563368 : t;
-    return r > lbl_80563370 ? r : lbl_80563370;
-}
 
 static inline void HudXform(HudVec *out, const HudVec *in, const float *m) {
     if (out == in) {
@@ -280,13 +261,13 @@ void CarSound::Update() {
         float t;
         float step;
         v = vehicle;
-        base = v->usingBoost == 0 ? lbl_80563374 : lbl_80563378;
-        t = HudClamp01((v->engineHeat - base) / ((lbl_8056337C + base) - base));
-        step = (lbl_80563370 + t * lbl_80563368) - boostLevel;
-        step = lbl_80563380 < step ? lbl_80563380 : step;
-        step = step > lbl_80563384 ? step : lbl_80563384;
+        base = v->usingBoost == 0 ? 0.75f : 0.66f;
+        t = MaxF(MinF(1.0f, InvLerp(base, 0.05f + base, v->engineHeat)), 0.0f);
+        step = Lerp(0.0f, 1.0f, t) - boostLevel;
+        step = 0.1f < step ? 0.1f : step;
+        step = step > -0.1f ? step : -0.1f;
         boostLevel += step;
-        if (boostLevel > lbl_80563388) {
+        if (boostLevel > 0.01f) {
             this->heatBeep->SetVolume(boostLevel);
             this->heatBeep->PlayLoop();
         } else {
@@ -295,14 +276,14 @@ void CarSound::Update() {
     }
 
     if (boostSound != 0) {
-        int hit = vehicle->boostTime > lbl_8056338C;
+        int hit = vehicle->boostTime > 0.001f;
         if (hit) {
-            flashLevel = lbl_80563368;
+            flashLevel = 1.0f;
         } else {
-            float f = flashLevel - lbl_80563390;
-            flashLevel = lbl_80563370 > f ? lbl_80563370 : f;
+            float f = flashLevel - 4.0f * 0.016683351f;
+            flashLevel = 0.0f > f ? 0.0f : f;
         }
-        if (hit || flashLevel > lbl_8056338C) {
+        if (hit || flashLevel > 0.001f) {
             if (!boostSound->playing) {
                 int i;
                 for (i = 0; i < boostSoundCount; i++) {
@@ -311,7 +292,7 @@ void CarSound::Update() {
                 boostSound = boostSounds[RandomInt(6, boostSoundCount)];
             }
             boostSound->SetVolume(flashLevel);
-            boostSound->SetPitch(lbl_80563368);
+            boostSound->SetPitch(1.0f);
             boostSound->PlayLoop();
         } else {
             boostSound->Stop();
@@ -321,12 +302,12 @@ void CarSound::Update() {
     if (manualBoost != 0) {
         v = vehicle;
         int enabled = v->usingBoost;
-        speedAlpha = lbl_80563368;
+        speedAlpha = 1.0f;
         if (enabled) {
             float x = v->engineHeat;
             float level;
             manualBoost->PlayLoop();
-            level = lbl_80563374 + lbl_80563374 * (x * x);
+            level = 0.75f + 0.75f * (x * x);
             manualBoost->SetVolume(speedAlpha);
             manualBoost->SetPitch(level);
         } else {
@@ -340,13 +321,9 @@ void CarSound::Update() {
         float mag;
         float inv;
         speed = vehicle->airTime;
-        if (speed > lbl_80563394) {
-            float airGain = HudClamp01((vehicle->speed - lbl_80563398) / lbl_8056339C);
-            float airGainScale = lbl_80563368;
-            float a = lbl_80563370 + airGain * airGainScale;
-            float airSpeedGain = HudClamp01((speed - lbl_80563394) / lbl_805633A0);
-            float airSpeedScale = lbl_80563368;
-            float b = lbl_80563370 + airSpeedGain * airSpeedScale;
+        if (speed > 0.25f) {
+            float a = LerpRange(Mph(40.0f), Mph(100.0f), 0.0f, 1.0f, vehicle->speed);
+            float b = LerpRange(0.25f, 3.0f, 0.0f, 1.0f, speed);
             airSound->SetVolume(b * a);
             airSound->PlayLoop();
         } else {
@@ -355,36 +332,32 @@ void CarSound::Update() {
         ground = GetGroundHeightKeepHint((short *)&vehicle->hint, vehicle->mtx.pos.x, vehicle->mtx.pos.z);
         HudVec dir = vehicle->vel;
         mag = PSVECMag(&dir);
-        mag = mag > lbl_80563388 ? mag : lbl_80563388;
-        inv = lbl_80563368 / mag;
+        mag = mag > 0.01f ? mag : 0.01f;
+        inv = 1.0f / mag;
         dir.x *= inv;
         dir.y *= inv;
         dir.z *= inv;
         single = GetPhysViewCount() == 1;
         boosting = 0;
-        if (!IsChalListOpen() && single && vehicle->mtx.pos.y - ground > lbl_805633A4 && speed > lbl_805633A8 &&
-            dir.y > lbl_805633AC && (!HasTrackMusic() || HasNoTrackMusic())) {
+        if (!IsChalListOpen() && single && vehicle->mtx.pos.y - ground > 75.0f && speed > 1.35f &&
+            dir.y > -0.3f && (!HasTrackMusic() || HasNoTrackMusic())) {
             boosting = 1;
         }
         if (boosting) {
-            float boostWeight = HudClamp01((speed - lbl_805633B0) / lbl_805633B4);
-            float boostScale = lbl_805633B8;
-            SetRaceMusicFadeTarget(lbl_80563368 + boostWeight * boostScale);
-        } else if (speed < lbl_80563394) {
-            SetRaceMusicFadeTarget(lbl_80563368);
+            SetRaceMusicFadeTarget(LerpRange(2.2f, 3.0f, 1.0f, 0.2f, speed));
+        } else if (speed < 0.25f) {
+            SetRaceMusicFadeTarget(1.0f);
         }
     }
 
     if (overheat != 0) {
         float x = vehicle->overheatTime;
-        int on = x > lbl_80563370;
+        int on = x > 0.0f;
         if (on) {
-            if (x > lbl_805633BC) {
-                overheat->SetVolume(lbl_80563368);
+            if (x > 0.5f) {
+                overheat->SetVolume(1.0f);
             } else {
-                float tiltWeight = HudClamp01((x - lbl_805633BC) / lbl_805633C0);
-                float tiltScale = lbl_805633C4;
-                overheat->SetVolume(lbl_80563368 + tiltWeight * tiltScale);
+                overheat->SetVolume(LerpRange(0.5f, 0.0f, 1.0f, 0.0f, x));
             }
             overheat->PlayLoop();
         } else {
@@ -411,15 +384,11 @@ void CarSound::Update() {
 
     if (waterDrive != 0 && HasWater()) {
         if (underwater) {
-            float splashSpeedScale = lbl_805633C8;
+            float splashSpeedScale = 0.44444445f;
             float verticalSpeed = vehicle->speed;
             float s = splashSpeedScale * verticalSpeed;
-            float splashAlphaWeight = HudClamp01((s - lbl_80563370) / lbl_805633CC);
-            float splashAlphaScale = lbl_805633D0;
-            waterDrive->SetVolume(lbl_80563370 + splashAlphaWeight * splashAlphaScale);
-            float splashLevelWeight = HudClamp01((s - lbl_80563370) / lbl_805633D4);
-            float splashLevelScale = lbl_805633D8;
-            waterDrive->SetPitch(lbl_80563368 + splashLevelWeight * splashLevelScale);
+            waterDrive->SetVolume(LerpRange(0.0f, 20.0f, 0.0f, 0.9f, s));
+            waterDrive->SetPitch(LerpRange(0.0f, 85.0f, 1.0f, 1.45f, s));
             waterDrive->PlayLoop();
         } else {
             waterDrive->Stop();
@@ -428,7 +397,7 @@ void CarSound::Update() {
     if (waterIn != 0 && HasWater() && underwater && !this->underwater) {
         waterIn->Play();
     }
-    if (waterOut != 0 && HasWater() && this->underwater && !underwater && gPhysicsTime > lbl_80563380) {
+    if (waterOut != 0 && HasWater() && this->underwater && !underwater && gPhysicsTime > 0.1f) {
         waterOut->Play();
     }
     this->underwater = underwater;
@@ -438,23 +407,23 @@ void CarSound::Update() {
         float spd;
         v = vehicle;
         spd = v->speed;
-        if (FAbs(v->f2690) <= __float_epsilon[0] && spd > lbl_805633DC && v->airborne > 1 &&
+        if (FAbs(v->f2690) <= __float_epsilon[0] && spd > 5.0f && v->airborne > 1 &&
             !underwater) {
             float dot = FAbs(PSVECDotProduct(&v->vel, (HudVec *)&v->mtx));
-            float lim = spd * (FAbs(driftTime) <= __float_epsilon[0] ? lbl_805633E0 : lbl_805633E4);
+            float lim = spd * (FAbs(driftTime) <= __float_epsilon[0] ? 0.35f : 0.15f);
             shown = dot > lim;
             if (shown) {
-                float t = HudClamp01(lbl_805633DC * (dot / lim - lbl_80563368));
-                float fade = lbl_805633E8 * driftTime;
-                fade = fade < lbl_80563368 ? fade : lbl_80563368;
-                dirtSkid->SetVolume(lbl_805633EC * (t * fade));
+                float t = MaxF(MinF(1.0f, 5.0f * (dot / lim - 1.0f)), 0.0f);
+                float fade = 3.0f * driftTime;
+                fade = fade < 1.0f ? fade : 1.0f;
+                dirtSkid->SetVolume(0.4f * (t * fade));
                 dirtSkid->PlayLoop();
-                driftTime += lbl_805633F0;
+                driftTime += 0.016683351f;
             }
         }
         if (!shown) {
             dirtSkid->Stop();
-            driftTime = lbl_80563370;
+            driftTime = 0.0f;
         }
     }
 }
@@ -491,18 +460,13 @@ void CarSound::vf18() {
 
 void CarSound::vf1C() {
     if (backfire != 0) {
-        backfire->SetVolume(lbl_80563368);
+        backfire->SetVolume(1.0f);
         backfire->Play();
     }
 }
 void CarSound::Land(float farg0) {
     if (land != 0) {
-        float t = lbl_80563368;
-        float r = (farg0 - lbl_805633DC) / lbl_805633F4;
-        t = t < r ? t : r;
-        t = t > lbl_80563370 ? t : lbl_80563370;
-        float alpha = lbl_805633F8 + (t * lbl_805633FC);
-        land->SetVolume(alpha);
+        land->SetVolume(LerpRange(5.0f, 20.0f, 0.2f, 0.8f, farg0));
         land->Play();
     }
 }
@@ -535,56 +499,11 @@ void CarSound::vf34() {
 void CarSound::vf38() {
     startPending = 1;
 }
-extern const float lbl_80563368;
-extern const float lbl_80563370;
-extern const float lbl_805633DC;
-extern const float lbl_805633F4;
-extern const float lbl_805633F8;
-extern const float lbl_805633FC;
 
 // .data (0x8033C7A0-0x8033C940): the constructor's sound-name strings, then the compiler's vtables for CarSound
 // (0x8033C8C4) and the abstract CarSoundBase (0x8033C900: its inline dtor fn_801837DC, then 12 pure slots = zeros),
 // then 4 bytes of alignment padding.
 
 
-// The unit's .sdata2 constants (0x80563368-0x80563400), in address order.
-extern const float lbl_80563368 = 1.0f;
-extern const float lbl_8056336C = 2.0f;
-extern const float lbl_80563370 = 0.0f;
-extern const float lbl_80563374 = 0.75f;
-extern const float lbl_80563378 = 0.66f;
-extern const float lbl_8056337C = 0.05f;
-extern const float lbl_80563380 = 0.1f;
-extern const float lbl_80563384 = -0.1f;
-extern const float lbl_80563388 = 0.01f;
-extern const float lbl_8056338C = 0.001f;
-extern const float lbl_80563390 = 4.0f * 0.016683351f;
-extern const float lbl_80563394 = 0.25f;
-extern const float lbl_80563398 = Mph(40.0f);
-extern const float lbl_8056339C = Mph(100.0f) - Mph(40.0f);
-extern const float lbl_805633A0 = 2.75f;
-extern const float lbl_805633A4 = 75.0f;
-extern const float lbl_805633A8 = 1.35f;
-extern const float lbl_805633AC = -0.3f;
-extern const float lbl_805633B0 = 2.2f;
-extern const float lbl_805633B4 = 3.0f - 2.2f;
-extern const float lbl_805633B8 = -0.8f;
-extern const float lbl_805633BC = 0.5f;
-extern const float lbl_805633C0 = -0.5f;
-extern const float lbl_805633C4 = -1.0f;
-extern const float lbl_805633C8 = 0.44444445f;
-extern const float lbl_805633CC = 20.0f;
-extern const float lbl_805633D0 = 0.9f;
-extern const float lbl_805633D4 = 85.0f;
-extern const float lbl_805633D8 = 1.45f - 1.0f;
-extern const float lbl_805633DC = 5.0f;
-extern const float lbl_805633E0 = 0.35f;
-extern const float lbl_805633E4 = 0.15f;
-extern const float lbl_805633E8 = 3.0f;
-extern const float lbl_805633EC = 0.4f;
-extern const float lbl_805633F0 = 0.016683351f;
-extern const float lbl_805633F4 = 15.0f;
-extern const float lbl_805633F8 = 0.2f;
-extern const float lbl_805633FC = 0.6f;
 
 }  // extern "C"
