@@ -532,12 +532,12 @@ static inline void StrAppend(char* dst, int size, const char* src) {
 }
 
 // PROVISIONAL: image-pixel getter boundary, inputs, row local, and returned-value ownership are inferred.
-static inline u32 ReadBrushImagePixel(const Image* image, u32 x, u32 y) { u32 row = image->h - 1 - y; return image->pixels[row * image->w + x]; }
 
 // PROVISIONAL: column-worker inputs/boundary and column-owned borrowed row-counter lifetime are inferred.
 static inline void CopyBrushColumn(Brush* b, Image* img, u32 x, u32& y) {
     for (y = 0; y < b->h; y++) {
-        u32 px = ReadBrushImagePixel(img, x, y);
+        u32 row = img->h - 1 - y;
+        u32 px = img->pixels[row * img->w + x];
         u32 m = (px >> 8) & 0xFF;
         u32 c0 = px & 0xFF;
         if (c0 > m) {
