@@ -6,6 +6,7 @@
 // PhysicsGetStatePacked, whose wait for the next tick paces the game in normal play.
 // Talks to: phystask, animobj (binding), world, recordmgr, physdriver, mixer.
 #include "game/common.h"
+#include "game/gx.h"
 #include "game/log.h"
 #include "game/mathutil.h"
 #include "game/moduletag.h"
@@ -46,7 +47,6 @@ s32 GetMessageSizeOfType(s32 a);
 void OnAiPhysicsResumed(void);
 s32 GetMilliseconds(void);
 s64 GetMicroseconds(void);
-s32 IsTakingScreenshot(void);
 void BusyWaitMilliseconds(int a);
 f32 GetPhysicsTimeDeviation(void);
 struct StatePacket* PackPhysicsState(void);

@@ -3,6 +3,7 @@
 // compacted as the marks fade. Names are guesses apart from the value keys and tags.
 // Talks to: efxman, mrender, tristrip, eve.
 #include "game/common.h"
+#include "game/mrender.h"
 #include "game/texture.h"
 #include "game/log.h"
 #include "game/strfunc.h"
@@ -107,11 +108,6 @@ f32 GetViewAspectScale(int view);
 s32 GetEfxCarCount(void);
 void RegisterEfxCallback(void (*cb)(const SkidEntry* e, int n));
 SkidNode* FindTrackEffectNode(const char* name);
-void BeginTexturedDrawWorld(s32 tex);
-void EndTexturedDraw(void);
-void PushCameraDepthScale(f32 a);
-f32 SwapTexLodBias(f32 lod);
-void RestoreCameraProjection(void);
 }
 
 void* operator new[](size_t size, const char* name);

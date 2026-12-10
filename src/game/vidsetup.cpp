@@ -3,6 +3,7 @@
 // Also the fog range, and FinishVideoFrame, which shows the frame and runs the HOME menu logic and the
 // background tasks (UpdateSystemNow). Talks to: gx, mrender, texture, glare, unk_80127398, bg.
 #include "game/common.h"
+#include "game/mrender.h"
 #include "game/moduletag.h"
 #include "game/blendpair.h"
 
@@ -31,7 +32,6 @@ void fn_802CF5F8(u32 x);
 void InitializeTextureList(void);
 void CreateJointPool(void);
 void InitializeRenderer(void);
-void SetFogColor(u32 color);
 void AllocAnimStreamBuffers(void);
 void FreeAnimStreamBuffers(void);
 void ShutdownRenderState(void);

@@ -3,6 +3,7 @@
 // distance. Names are guesses apart from the art names.
 // Used by the crush mode. Talks to: mrender, ovlayout, phystask, world, crushmaster.
 #include "game/common.h"
+#include "game/mrender.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 #include "game/menu.h"
@@ -22,11 +23,6 @@
 
 extern "C" {
 void LayoutToScreenPos(f32* ox, f32* oy, f32 x, f32 y, int mode);  // layout -> screen
-void BeginTexturedDrawWorld(s32 tex);
-void EndTexturedDraw(void);
-int BeginStripDraw(int n);
-void AddStripDrawVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int flag);
-void EndStripDraw(void);
 u8* GetRaceCarRec(int i);
 int IsCarRacing(int i);
 }

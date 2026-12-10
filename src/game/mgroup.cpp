@@ -3,6 +3,8 @@
 // the groups' states. Names are guesses apart from the file names, keys and messages.
 // Time windows are start_t / stop_t. Talks to: phystask (morph weights in the packet), model, eve.
 #include "game/common.h"
+#include "game/model.h"
+#include "game/mrender.h"
 #include "game/valtable.h"
 #include "game/log.h"
 #include "game/strfunc.h"
@@ -25,11 +27,6 @@ extern char kMorphRegion[];
 
 extern "C" {
 int strcmp(const char* a, const char* b);
-s32 mrModelLoad(const char* name, int a, int b);
-void mrModelUnload(s32 inst);
-void mrModelDraw(s32 inst);
-void SetDrawAlpha(f32 alpha);
-void ResetTevAlpha(void);
 void SetWorldMorphWeight(int region, f32 t);
 }
 

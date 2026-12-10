@@ -3,6 +3,8 @@
 // the emitter setup. Names are guesses apart from the allocation tags and file names.
 // Registers world event handlers. Talks to: efxman, partman, event, mrender, world.
 #include "game/common.h"
+#include "game/model.h"
+#include "game/mrender.h"
 #include "game/texture.h"
 #include "game/moduletag.h"
 #include "game/red.h"
@@ -68,14 +70,6 @@ static inline void EmitCopySpin(void* e, ValVec3 p, ValVec3 v, f32 spin) { EmitP
 u8 SetFogEnabled(u8 a);
 void StoreAndSetFogRange(f32 a, f32 b, f32 c);
 void GetFogRange(f32* a, f32* b, f32* c);
-void GetModelBox(s32 model, f32* box);
-void* GetCameraMatrix(void);
-void BeginTexturedDrawWorld(s32 tex);
-void EndTexturedDraw(void);
-int BeginStripDraw(int n);
-void AddStripDrawVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int idx);
-void EndStripDraw(void);
-u32 SetFogColor(u32 color);
 }
 
 void* operator new(size_t size, const char* name);

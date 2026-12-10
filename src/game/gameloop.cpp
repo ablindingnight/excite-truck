@@ -8,6 +8,8 @@
 // Talks to: world, physics, overlay, escape, awards, cammgr, voldash, tedash and the other debug dashes.
 #include <string.h>
 #include "game/common.h"
+#include "game/gx.h"
+#include "game/mrender.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/red.h"
@@ -74,7 +76,6 @@ void ClearSoundPrimaryOnly(void);
 void SetPrimaryOnlyFlag(void);
 void ResetProf(void);
 void fn_80127954(void);
-void SetScanlineEffect(int unk);
 void fn_80265D78(void);
 void FreeTedash(void);
 void FreeTrackMusicDash(void);
@@ -90,14 +91,10 @@ void FillRaceStandings(RaceStandings* res);
 CarInfo* GetCarInfo(int index);
 int fn_80231504(int unk);
 void DrawPopup(void);
-void BeginRenderFrame(void);
 int IsPopupActive(void);
 void DrawWorld(int a, void (*draw)(void));
 void DrawWhiteout(void);
-void DrawLetterboxBars(int unk);
 int GetWorldFadeAlpha(void);
-void FillScreen(u32 color);
-void FinishRenderFrame(void);
 int GetViewCount(void);
 void fn_802D08C4(int unk);
 void FinishVideoFrame(void);
@@ -146,11 +143,8 @@ char IsRaceAbortRequested(void);  /* PORT: the definition's width (x86 leaves th
 void FadeOutAndEndRaceIfIdle(void);
 void SubmitAwards(void);
 void ResetTransformMatrix(PlainValMatrix* cam);
-void SetRenderCamera(PlainValMatrix* cam);
-void SetupCameraProjection(f32 a, f32 b, f32 c);
 void DrawColoredTextWithShadow(u32 color, int flags, const char* fmt, f32 scale, f32 x, f32 y, ...);
 void FlushDashDrawing(void);
-void ResetTevAlpha(void);
 
 // overlay.cpp / escape.cpp / replay.cpp / raceload.cpp (C++ linkage; this part of the file sits in an extern "C" block)
 extern "C++" {

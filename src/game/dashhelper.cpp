@@ -5,6 +5,9 @@
 #include <stdarg.h>
 #include <math.h>
 #include "game/common.h"
+#include "game/tristrip.h"
+#include "game/model.h"
+#include "game/mrender.h"
 #include "game/log.h"
 #include "game/locale.h"
 #include "game/strfunc.h"
@@ -99,8 +102,6 @@ void DrawColoredText(const char* text, int font, f32 x, f32 y, u32 color, int fl
 void DrawWrappedText(const char* text, int font, u32 color, int flags, int wrap, f32 x, f32 y, f32 w, f32 scale, f32 z, f32 alpha);
 void PrintFormattedText(int font, u32 color, int flags, const char* fmt, f32 x, f32 y, f32 z, f32 scale,
                  f32 alpha, ...);
-int mrModelLoad(const char* name, int a, int b);
-void mrModelUnload(int model);
 GameSound* CreateSound2D(const char* name, int flags);
 ILayout* LoadOverlayLayout(const char* name);
 void SetOutlineColor(u32 color);
@@ -108,14 +109,7 @@ void SetDefaultOutlineColor(void);
 void DrawBlendedColoredTextElement(TextElem* a, TextElem* b, const char* fmt, f32 t, ...);
 int LeagueGetPlayerCount(void);
 void SetUIVertex(Vertex* v, u32 color, f32 x, f32 y, f32 z, f32 u, f32 w);
-void fn_802C8DB8(Vertex* v, int nv, const u16* idx, int ni);
-void BeginTexturedDrawWorld(s32 tex);
-void EndTexturedDraw(void);
 int GetTopUIContext(void);
-void BeginTexturedDrawWithMatrix(s32 tex, int unk);
-void BeginTriStrip(int n);
-void AddStripVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int back);
-void EndTriStrip(void);
 void RenderTextWithOutline(void);
 void ClearIngameText(void);
 void CalculateScreenMargins(int* top, int* bottom, int* left, int* right);

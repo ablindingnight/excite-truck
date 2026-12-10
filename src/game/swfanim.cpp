@@ -4,6 +4,7 @@
 // from the strings.
 // Talks to: res, texture, uidraw, mrender.
 #include "game/common.h"
+#include "game/mrender.h"
 #include "game/texture.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -25,9 +26,6 @@ struct SwfVtx {
 
 extern "C" {
 void SetUIVertex(SwfVtx* v, u32 color, f32 x, f32 y, f32 z, f32 u, f32 w);
-void BeginTexturedDrawWithMatrix(s32 tex, s32 a);
-void fn_802C8DB8(SwfVtx* v, int nv, const u16* idx, int ni);
-void EndTexturedDraw(void);
 }
 
 struct Sw2Texture {

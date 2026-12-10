@@ -1,0 +1,51 @@
+#ifndef GAME_MRENDER_H
+#define GAME_MRENDER_H
+// mrender.cpp's functions that other files call, as it defines them. Names are guesses.
+#include "game/common.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+void EndTexturedDraw(void);
+void BeginTexturedDrawWorld(int a);
+PlainValMatrix*GetCameraMatrix(void);
+void SetRenderCamera(const PlainValMatrix* cam);
+void fn_802C8DB8(void* v, int nv, u16* idx, int ni);
+void SetupCameraProjection(f32 near, f32 far, f32 fov);
+void ResetTevAlpha(void);
+int BeginStripDraw(int prim);
+void AddStripDrawVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int strip);
+void EndStripDraw(void);
+void BeginTexturedDrawWithMatrix(int a, int b);
+void ClearRenderScreen(int a);
+u32 SetRenderLightColor(u32 color);
+u32 SetRenderAmbientColor(u32 color);
+void SetRenderViewport(int x, int y, int w, int h);
+int IsWidescreen(void);
+void SetDrawAlpha(f32 a);
+f32 SwapTexLodBias(f32);
+void SetRenderClearColor(u32 color);
+void BeginRenderFrame(void);
+void FinishRenderFrame(void);
+u32 SetFogColor(u32 color);
+void Begin2DDraw(int a);
+void FillScreen(u32 color);
+void GetProjectionParams(f32* tanHalf, f32* near, f32* far, f32* sinHalf);
+void DrawFilledRect(int x0, int y0, int x1, int y1, u32 color);
+void SetRenderToTexture(int a, int b);
+s32 SwapCullMode(s32 mode);
+void PushCameraDepthScale(f32 scale);
+void RestoreCameraProjection(void);
+f32 SetRenderLightScale(f32 v);
+void GetRenderCamera(PlainValMatrix* out);
+void Begin2DUntexturedDraw(void);
+void DrawLetterboxBars(int bars);
+void End2DDraw(void);
+f32 GetWidescreenScale(void);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif

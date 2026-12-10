@@ -4,6 +4,8 @@
 // apart from the strings.
 // Talks to: lweight, roadopac, objplace, simpletga, ovlayout, dashhelper, file.
 #include "game/common.h"
+#include "game/dbgdraw.h"
+#include "game/model.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/red.h"
@@ -165,10 +167,7 @@ int PickTerrainAtScreen(V3* out, int a, int b, void* cam, s32 x, s32 y);
 void* GetCameraMatrix(void);
 void ComputeFanCellMaterial(s16 x, s16 z, s16 size);
 int PaintLayerWeight(s32 x, s32 z, s32 layer, s32 a, f32 t);
-void DrawLineSegment(V3* a, V3* b, u32 color, f32 w);
 s32 SetFlyCamGate(void* fn);
-void mrModelUnload(s32 h);
-void mrModelDraw(s32 h);
 void ResetTransformMatrix(void* m);
 void SetRenderCamera(void* m);
 void SetupCameraProjection(f32 a, f32 b, f32 c);

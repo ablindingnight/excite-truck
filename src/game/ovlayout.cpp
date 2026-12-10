@@ -5,6 +5,7 @@
 // Talks to: gart, dashhelper, locale, mrender, file; used by betarace, racing, escape, awards and more.
 #include <stdarg.h>
 #include "game/common.h"
+#include "game/mrender.h"
 #include "game/valtable.h"
 #include "game/log.h"
 #include "game/locale.h"
@@ -28,7 +29,6 @@ int strcasecmp(const char* a, const char* b);
 double atof(const char* s);
 int sscanf(const char* s, const char* fmt, ...);
 void FilePrintf(void* file, const char* fmt, ...);  // file printf
-int IsWidescreen(void);  // widescreen
 int IsLetterbox(void);
 s32 GetViewportHeight(void);  // screen height
 s32 GetViewportWidth(void);  // screen width
@@ -403,11 +403,6 @@ int vsprintf(char* buf, const char* fmt, va_list args);
 s32 CreateFileFromName(const char* name);        // open file for writing
 void FileClose(s32* f);                // close file
 int PollQueuedEvent(void* ev);               // next mouse event
-void BeginTexturedDrawWorld(s32 tex);
-int BeginStripDraw(int n);
-void AddStripDrawVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int idx);
-void EndStripDraw(void);
-void EndTexturedDraw(void);
 f32 CalculateDashTextWidth(const char* text, f32 scale);
 void QueueColoredRectangle(f32 x, f32 y, f32 w, f32 h, u32 color);
 void DrawNiceBox(u32 color, f32 x, f32 y, f32 w, f32 h);

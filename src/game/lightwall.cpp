@@ -2,6 +2,8 @@
 // fading out with distance from the camera, plus a single fading textured gate between two points. Names
 // are guesses.
 #include "game/common.h"
+#include "game/tristrip.h"
+#include "game/mrender.h"
 #include "game/moduletag.h"
 #include <revolution/MTX/vec.h>
 #include "game/mathutil.h"
@@ -10,19 +12,10 @@
 
 extern "C" {
 f32 GetWorldTime(void);  // time
-void BeginTexturedDrawWorld(s32 tex);
-int BeginStripDraw(int n);
-void AddStripDrawVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int idx);
-void EndStripDraw(void);
-void EndTexturedDraw(void);
-void BeginTriStrip(int n);
-int AddStripVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int back);
-void EndTriStrip(void);
 }
 
 // LVec: valvec3.h's ValVec3.
 
-extern "C" PlainValMatrix* GetCameraMatrix(void);
 
 struct LSeg {
     LSeg(void) {}

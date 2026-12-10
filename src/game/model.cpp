@@ -4,6 +4,7 @@
 // priority band and drawn texture by texture. Names are guesses apart from the strings.
 // Talks to: texture, drsurf, bonemgr, mrender, gx, res; used by nearly every drawn object.
 #include "game/common.h"
+#include "game/model.h"
 #include "game/texture.h"
 #include "game/log.h"
 #include "game/strfunc.h"

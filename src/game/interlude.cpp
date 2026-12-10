@@ -5,6 +5,7 @@
 // gInterludePlayer is still addressed by offsets in places. Names are guesses apart from the strings.
 // Talks to: phystask (car placement), cammgr (camera takeover), world, dashhelper, file.
 #include "game/common.h"
+#include "game/dbgdraw.h"
 #include "game/valtable.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -228,7 +229,6 @@ void SetRenderCamera(void* cam);
 void SetupViewProjection(int cam);
 void ResetGroundHint(s16* hint);
 f32 GetGroundHeightWithHint(s16* hint, f32 x, f32 z);
-void DrawDebugSphere(const ValVec3* p, f32 size, u32 color);
 int ResourceExists(const char* name);
 void InverseTransformPoint(ValVec3* out, const ValVec3* p, const f32* m);
 void DrawCenteredTextWithBackground(const char* s);

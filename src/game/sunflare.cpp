@@ -2,6 +2,7 @@
 // sprites strung along a rod through the screen centre, shown only on clear days. Names are guesses.
 // Talks to: weather, trkefx, mrender, texture, gx, sky.
 #include "game/common.h"
+#include "game/mrender.h"
 #include "game/texture.h"
 #include "game/valtable.h"
 #include "game/moduletag.h"
@@ -46,12 +47,8 @@ ValueNode* FindTrackEffectNode(const char* name);   // track effect table lookup
 WeatherDef* GetWeatherDef(void);
 f32 GetSkyParallaxScale(void);
 int SetFogEnabled(int on);
-PlainValMatrix* GetCameraMatrix(void);
-void Begin2DDraw(int a);
-void EndTexturedDraw(void);
 void TransformWorldToScreen(const RVec3* p, RVec3* out);
 int IsScreenPointVisible(const RVec3* p, f32 r);
-void GetProjectionParams(f32* fov, f32* znear, f32* zfar, f32* aspect);
 void* AllocateVisibilityTest(void* tex, f32 scale);
 void FreeVisTest(void* obj);
 int UpdateVisTest(void* obj, const RVec3* p);

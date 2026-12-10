@@ -3,6 +3,8 @@
 // "white_zr.tex" texture. Names are guesses apart from the strings.
 // Talks to: mrender, model, texture.
 #include "game/common.h"
+#include "game/dbgdraw.h"
+#include "game/model.h"
 #include "game/texture.h"
 #include "game/vecmul.h"
 #include "game/moduletag.h"
@@ -31,10 +33,7 @@ struct DCam {
 };
 
 extern "C" {
-s32 mrModelLoad(const char* name, int a, int b);
-void mrModelUnload(s32 model);
 void DrawWholeModel(s32 model, const DbgFrame* m);
-void GetModelBounds(s32 model, f32* x0, f32* y0, f32* z0, f32* x1, f32* y1, f32* z1);
 void BeginTexturedDrawWorld(s32 tex);
 int BeginStripDraw(int prim);
 void AddStripDrawVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int a);
@@ -73,7 +72,6 @@ s32 gDebugWhiteTexture;
 
 extern "C" {
 
-void DrawLineSegment(const ValVec3* a, const ValVec3* b, u32 color, f32 width);
 
 
 void BuildBasisFromDirection(const ValVec3* dir, DBasis* out) {

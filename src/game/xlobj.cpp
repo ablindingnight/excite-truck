@@ -6,6 +6,9 @@
 // strings.
 // Talks to: gndtex, groundvis, idealline, texture, mrender.
 #include "game/common.h"
+#include "game/umat.h"
+#include "game/swlmap.h"
+#include "game/mrender.h"
 #include "game/texture.h"
 #include "game/log.h"
 #include "game/strfunc.h"
@@ -27,7 +30,6 @@ void* memset(void* dst, int c, size_t n);
 int strcasecmp(const char* a, const char* b);
 int GetMilliseconds(void);                   // milliseconds
 int ResourceExists(const char* name);       // file exists
-ValueNode* GetUMatGlobalParams(void);
 void AddTedashStat(const char* name, u32* value);
 s32 fn_802B110C(s32 (*load)(const char*), const char* name);
 FanCell* GetFanCell(s16 x, s16 y, int size);
@@ -57,9 +59,6 @@ static inline void fn_80136414(struct XSample* out, void* it, int idx) {
     __builtin_memcpy(out, &r, sizeof(r));
 }
 #endif
-void BeginTexturedDrawWorld(s32 tex);
-void EndTexturedDraw(void);
-s32 GetSwlMapTexture(void);
 s32 GetRoadOpacityTexture(void);
 void SetGroundLayerTexture(s32 tex, int stage);
 void LoadTextureMatrix(int i, const f32 m[2][4]);

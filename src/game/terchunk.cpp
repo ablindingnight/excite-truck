@@ -3,6 +3,8 @@
 // models. Names are guesses apart from the file names, keys and messages.
 // Talks to: model, res, mrender.
 #include "game/common.h"
+#include "game/model.h"
+#include "game/mrender.h"
 #include "game/valtable.h"
 #include "game/log.h"
 #include "game/plainvec.h"
@@ -20,15 +22,9 @@
 extern "C" {
 int sprintf(char* buf, const char* fmt, ...);
 int ResourceExists(const char* name);       // resource exists
-s32 mrModelLoad(const char* name, int a, int b);
-void mrModelUnload(s32 inst);
-void mrModelDraw(s32 inst);
-void BeginModelQueue(void);
-void DrawAllTexPriorities(void);
 void DrawModelWithMask(s32 inst, int a);
 void DrawModelMasked(s32 inst, const ValMatrix* m, s32 color, int flags);
 s32 fn_802C7A3C(f32 a, f32 b, f32 c);
-int SwapCullMode(int mode);
 int GetViewCount(void);
 int GetCurrentViewIndex(void);
 int GetViewTargetCar(int a);
@@ -55,7 +51,6 @@ void* operator new[](size_t size, const char* tag);
 // Camera: common.h's PlainValMatrix.
 // CarInfo: game/carinfo.h.
 extern "C" {
-PlainValMatrix* GetCameraMatrix(void);
 CarInfo* GetCarInfo(int i);
 }
 

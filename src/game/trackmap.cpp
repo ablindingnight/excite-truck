@@ -4,6 +4,7 @@
 // Talks to: idealline, sfline, mrender, texture, gart, world; drawn by racing.
 #include <math.h>
 #include "game/common.h"
+#include "game/mrender.h"
 #include "game/texture.h"
 #include "game/valtable.h"
 #include "game/rotvec.h"
@@ -51,8 +52,6 @@ void* memset(void* p, int c, size_t n);
 void GetStartLine(Vec2* pos, Vec2* dir);
 int ResourceExists(const char* name);
 int CreateRenderTargetTexture(int w, int h, int a, int b);
-void BeginRenderFrame(void);
-void FinishRenderFrame(void);
 int GetViewCar(int player);
 Mtx34* GetViewCamera(int player);
 CarInfo* GetCarInfo(int index);
@@ -62,18 +61,10 @@ CamRec* GetCameraRec(int player);
 ILPos convert_meters_to_ilpos(LineFollower* f, f32 m);  // idealline: returns the ILPos by value
 u32 ApplyTopUIAlpha(int unk);
 void SetUIVertex(Vertex* v, u32 color, f32 x, f32 y, f32 z, f32 u, f32 w);
-void BeginTexturedDrawWorld(s32 tex);
-void EndTexturedDraw(void);
-void fn_802C8DB8(Vertex* v, int nv, const u16* idx, int ni);
-void BeginStripDraw(int n);
-void AddStripDrawVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int flag);
-void EndStripDraw(void);
 PathSet* GetRacingLines(void);
 void fn_802D3050(int pass);
-void SetRenderToTexture(int rt, int unk);
 void fn_802C88CC(u32 color);
 int SetFogEnabled(int mode);
-void SetRenderCamera(PlainValMatrix* cam);
 }
 
 

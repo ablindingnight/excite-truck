@@ -3,6 +3,7 @@
 // debug message suggests escape.cpp; function names are guesses.
 // Talks to: gameloop, overlay, ovlayout, dashhelper, locale, mixer.
 #include "game/common.h"
+#include "game/mrender.h"
 #include "game/log.h"
 #include "game/locale.h"
 #include "game/strfunc.h"
@@ -22,8 +23,6 @@ extern "C" {
 void UpdateUIPulse(int unk);
 void PlayNextSound(void);
 void ResetTransformMatrix(PlainValMatrix* cam);
-void SetRenderCamera(PlainValMatrix* cam);
-void SetupCameraProjection(f32 a, f32 b, f32 c);
 void DrawDashSolidRect(u32 color, f32 x, f32 y, f32 w, f32 h);
 void DrawLayoutTextF(ILayout* layout, const char* name, const char* fmt, ...);
 void GetUIPulseGlow(u8* alpha, f32* scale, u32* color, int unk);
@@ -31,7 +30,6 @@ void DrawLayoutArtPart(ILayout* layout, GartElem* item, const char* set, int ind
 void DrawTextElementf(TextElem* item, const char* fmt, ...);
 void DrawTextElemDefault(TextElem* item);
 void FlushDashDrawing(void);
-void ResetTevAlpha(void);
 }  // extern "C"
 int fn_800075A0(int);
 extern "C" {

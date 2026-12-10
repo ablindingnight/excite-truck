@@ -4,6 +4,7 @@
 // Names are guesses apart from the strings.
 // Talks to: res (resources), boneset and model (applying the pose).
 #include "game/common.h"
+#include "game/model.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/clamp01.h"
@@ -82,8 +83,6 @@ void* GetModelBoneSet(s32 model);
 void fn_801E598C(void* skel);
 s32 GetBoneCount(void* skel);
 s32 ComputeBoneTransforms(void* skel, const AQuat* pose, s32 n, ValMatrix* out);
-s32 mrModelLoad(const char* name, int a, int b);
-void mrModelUnload(s32 model);
 void DrawModelMasked(s32 model, const ValMatrix* m, s32 a, int b);
 }
 

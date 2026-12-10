@@ -5,6 +5,7 @@
 // strings.
 // Talks to: carbody (tweak visitor), phystask, ovlayout, dashhelper, uidraw.
 #include "game/common.h"
+#include "game/mrender.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/halfblack.h"
@@ -69,8 +70,6 @@ int GetPlayerCarIndex(int view);
 void AddCarTuningEntries(RaceCarRec* car, TweakVisitor* v);  // visit the car's tweaks
 void ApplyCarSetup(RaceCarRec* car);                   // apply the car's tweaks
 void ResetTransformMatrix(PlainValMatrix* c);
-void SetRenderCamera(PlainValMatrix* c);
-void SetupCameraProjection(f32 nearZ, f32 farZ, f32 fov);
 void FlushDashDrawing(void);
 extern RaceCarRec* gCarBodies[8];
 void RegisterTweakVariable(const char* name, f32* value, const char* unit, f32 min, f32 max, f32 step);

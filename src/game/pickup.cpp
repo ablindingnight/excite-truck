@@ -7,6 +7,8 @@
 #include "game/camframe34.h"
 #include "game/lerpv2.h"
 #include "game/common.h"
+#include "game/model.h"
+#include "game/mrender.h"
 #include "game/valtable.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -28,9 +30,6 @@ u32 strlen(const char* s);
 int sscanf(const char* s, const char* fmt, ...);
 void* memset(void* dst, int c, u32 n);
 void MemFreeType1(void* p);  // MemFree
-s32 mrModelLoad(const char* name, int a, int b);
-void mrModelUnload(s32 model);
-void GetModelBox(s32 model, f32* box);
 void SnapToGroundWithHint(s16* h, f32* pos);
 void GetGroundHeightAt(f32 x, f32 z, f32* y, int a);
 }
@@ -46,11 +45,6 @@ extern "C" {
 Bound* ParseBoundPoints(ValueNode* n);
 V2 CalculateBoundCenter(Bound* b);
 RaceCarRec* GetRaceCarRec(int id);
-PlainValMatrix* GetCameraMatrix(void);
-int SetRenderLightColor(u32 c);
-u32 SetRenderAmbientColor(u32 c);
-void SetDrawAlpha(f32 a);
-void ResetTevAlpha(void);
 }
 
 

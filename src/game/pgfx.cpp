@@ -2,6 +2,7 @@
 // text at a projected point, ...) and returns each event's size. Names are guesses apart from the message.
 // The handler is pgfx_handler; the events come from physics. Talks to: event, dbgdraw, mrender, dashhelper.
 #include "game/common.h"
+#include "game/dbgdraw.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/red.h"
@@ -32,7 +33,6 @@ struct PGfxEvent {
 extern "C" {
 void DrawDebugArrow(const ValVec3* p, const ValVec3* q, f32 size, s32 color);
 void DrawDebugBox(const ValVec3* p, const ValVec3* q, f32 size, s32 color, s32 extra);
-void DrawDebugSphere(const ValVec3* p, f32 size, s32 color);
 void DrawCameraFacingTriangle(const ValVec3* p, f32 size, s32 color);
 void DrawAxisIndicator(const ValVec3* p, f32 a, f32 b);
 void TransformWorldToScreen(const ValVec3* p, ValVec3* out);

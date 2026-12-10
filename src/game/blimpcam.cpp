@@ -6,6 +6,7 @@
 #include "types.h"
 #include "game/tscale.h"
 #include "game/common.h"
+#include "game/gx.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include <revolution/MTX/vec.h>
@@ -278,7 +279,6 @@ extern u32 gOrbitCamLastTime;        // the orbit camera's last update time (ms)
 extern f32 gOrbitCamYaw;        // its yaw
 extern f32 gOrbitCamPitch;        // its pitch
 extern u32 gPadCamLastTime;        // the pad camera's last update time (ms)
-int IsTakingScreenshot(void);
 int GetPlayerController(int player);
 s32* GetJoyButtonMap(void);
 int ReadKeyState(FreePad* out);

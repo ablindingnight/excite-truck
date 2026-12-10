@@ -3,6 +3,7 @@
 // messages.
 // Pool "Joint Pool". Talks to: model, res; used by cardmg, carmodel and drivmod.
 #include "game/common.h"
+#include "game/model.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/pool.h"
@@ -16,8 +17,6 @@ char* strcpy(char* dst, const char* src);
 int strcasecmp(const char* a, const char* b);
 int sscanf(const char* s, const char* fmt, ...);
 int ResourceExists(const char* name);       // resource exists
-s32 mrModelLoad(const char* name, int a, int b);
-void mrModelUnload(s32 inst);
 void DrawWholeModel(s32 inst, const ValMatrix* m);
 }
 

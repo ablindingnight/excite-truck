@@ -5,6 +5,7 @@
 // helpers. Names are guesses apart from the strings.
 // Talks to: kernel, drsurf, drtex, tevbink, discerr; called by mrender and vidsetup.
 #include "game/common.h"
+#include "game/gx.h"
 #include "game/log.h"
 #include "game/tscale.h"
 #include "game/moduletag.h"
@@ -721,7 +722,6 @@ void SetGxLightDirection(const V3* dir, f32 scale);
 void SetGxViewport(s32 x, s32 y, s32 w, s32 h);
 void SetGxProjection(f32 n, f32 f, f32 fovy, f32 zoom);
 void SetGxCamera(const PlainValMatrix* cam);
-void UseGxLightSet(u32 set);
 
 void InitializeGraphicsContext(void) {
     EnableGpHangMetrics();

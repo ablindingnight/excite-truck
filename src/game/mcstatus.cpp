@@ -6,6 +6,7 @@
 // Main types: MemCardDialogMgr, MemCardDialogBg.
 // Talks to: gtext, gart, uidraw, image, res, kernel.
 #include "game/common.h"
+#include "game/mrender.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
@@ -42,19 +43,10 @@ void ReleaseImage(u8* p);
 void ReleaseGTextFont(u8* p);
 u8* gxGetImage(const char* name);
 u8* gTextGetFont(const char* name);
-void BeginRenderFrame(void);
-void SetRenderViewport(int a, int b, s32 w, s32 h);
-void ClearRenderScreen(int a);
-void SetupCameraProjection(f32 a, f32 b, f32 c);
 void DrawImageWithParams(u8* img, int a, f32 x, f32 y, f32 z, f32 w, f32 h);
-void Begin2DUntexturedDraw(void);
-void DrawFilledRect(int x0, int y0, int x1, int y1, u32 color);
-void End2DDraw(void);
 void DrawColoredText(const char* text, u8* font, f32 x, f32 y, u32 color, int align, f32 scale, f32 z, f32 xs);
 f32 CalculateTextWidth(u8* font, const char* text, f32 scale);
 void fn_802335F0(const char* text, u8* font, f32 x, f32 y);
-void DrawLetterboxBars(int a);
-void FinishRenderFrame(void);
 void FinishVideoFrame(void);
 extern s32 gScreenWidth;
 extern s32 gScreenHeight;
@@ -197,7 +189,6 @@ public:
 // Camera: common.h's PlainValMatrix.
 extern "C" {
 void ResetTransformMatrix(PlainValMatrix* cam);
-void SetRenderCamera(PlainValMatrix* cam);
 }
 
 void operator delete(void* p);

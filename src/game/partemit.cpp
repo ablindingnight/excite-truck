@@ -4,6 +4,7 @@
 // always on), and the world events that fire them. Names are guesses apart from the strings.
 // Also screen tints. Talks to: efxman, partman, chunks, event, trkefx, terchunk, world.
 #include "game/common.h"
+#include "game/mrender.h"
 #include "game/valtable.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -136,9 +137,6 @@ void EmitParticleTrail(s32 sys, const RVec3* pos, const RVec3* vel, f32 a);
 Chunks* GetOrCreateChunkSystem(const char* name);
 void ReleaseChunkSystem(Chunks* c);
 ValueTable* GetTrackEffectTable(int i);
-void Begin2DUntexturedDraw(void);
-void End2DDraw(void);
-void DrawFilledRect(s32 x, s32 y, s32 w, s32 h, u32 color);
 }
 
 extern u8 allow_particle_add;

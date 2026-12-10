@@ -5,6 +5,7 @@
 // Talks to: gameloop (caller), physics, playcar, world, cscript, blimpcam.
 #include <stdio.h>
 #include "game/common.h"
+#include "game/mrender.h"
 #include "game/log.h"
 #include "game/locale.h"
 #include "game/strfunc.h"
@@ -75,13 +76,8 @@ void StartRecordingOnTick(void);
 void ClearSoundPrimaryOnly(void);
 void SetPrimaryOnlyFlag(void);
 void UpdateWorld(void);
-void BeginRenderFrame(void);
-void FinishRenderFrame(void);
-void SetRenderViewport(int x, int y, int w, int h);
 void DrawWorld(int a, int b);
 void ResetTransformMatrix(PlainValMatrix* cam);
-void SetRenderCamera(PlainValMatrix* cam);
-void SetupCameraProjection(f32 a, f32 b, f32 c);
 void GetScriptMovieRange(f32* a, f32* b);
 f32 GetWorldTime(void);
 int IsScriptMovieRunning(void);
@@ -124,8 +120,6 @@ void FadeOutAndEndRaceIfIdle(void);
 void SelectNextViewCar(int unk);
 void fn_801E882C(void);
 void PlayNextSound(void);
-void DrawLetterboxBars(int unk);
-void FillScreen(u32 color);
 }
 int GetNumPlayers(void);
 void DrawFade2(f32 t);

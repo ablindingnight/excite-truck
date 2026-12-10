@@ -4,6 +4,7 @@
 // drIdle is the background task.
 // Talks to: gx, vidsetup, kernel, joy and rjoy, spu, romfont.
 #include "game/common.h"
+#include "game/gx.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include <revolution/GX/GXTypes.h>
@@ -25,7 +26,6 @@ void UpdateRemoteControllerStatus(void);
 int HasCurrentFrameBuffer(void);
 void InitVideo(int mode);
 void ShutdownVideo(void);
-void SetScanlineEffect(int a);
 void DisplayMessageCentered(const char* msg);  // shows a message on the ROM-font screen
 extern u8 gSpuRefilling;
 }

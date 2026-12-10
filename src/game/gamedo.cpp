@@ -4,6 +4,7 @@
 // vehicle map, PreloadRace, RunRace and unload. Also mirror mode ("Enabling Mirror Mode!!").
 // Talks to: raceload, gameloop, davmap, eve, driver, ident, eventpath.
 #include "game/common.h"
+#include "game/mrender.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
@@ -60,7 +61,6 @@ const char* GetEventTypeDisplayName(u32 type);
 
 extern "C" {
 int GetDifficultyBool(const char* key, int track, int eve);
-int IsWidescreen(void);
 void StartGxBlink(int x, int y, int w, int h);
 void SetUIActive(int a);
 void ShowKioskLoadScreen(int track, int eve, int difficulty);

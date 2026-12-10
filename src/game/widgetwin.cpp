@@ -4,6 +4,7 @@
 // runs it until it reports a result and fades it out again. Names are guesses apart from the strings.
 // RunWindow is the modal loop. Talks to: window, uianime, mrender, uidraw, eventq, keybd.
 #include "game/common.h"
+#include "game/gx.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/red.h"
@@ -90,7 +91,6 @@ char IsRaceAbortRequested(void);  /* PORT: the definition's width (x86 leaves th
 #endif
 void PlayUISound(int sound);
 void ResumeGameTime(void);
-void SetScanlineEffect(int a);
 void GetMouseState(s32* x, s32* y, s32* b);
 void PushUiAnimeState(void);
 void OpenWindowWidgets(Window* w);

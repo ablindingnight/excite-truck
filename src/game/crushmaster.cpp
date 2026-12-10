@@ -10,6 +10,7 @@
 // their literals pooled behind them (the original .data layout; see betarace.cpp). LoadOverlays calls Reset/Load
 // instead of inlining them, so it is compiled without inlining.
 #include "game/common.h"
+#include "game/mrender.h"
 #include "game/texture.h"
 #include "game/log.h"
 #include "game/locale.h"
@@ -103,7 +104,6 @@ extern "C" RaceCarRec* GetRaceCarRec(int id);
 
 // Camera: common.h's PlainValMatrix.
 extern "C" {
-PlainValMatrix* GetCameraMatrix(void);
 void DetachWheelFromCar(RaceCarRec* car, int wheel);
 }
 
@@ -124,11 +124,6 @@ struct MarkVtx {
     f32 v;        // offset 0x14
 };
 
-extern "C" {
-void BeginTexturedDrawWorld(s32 tex);
-void fn_802C8DB8(MarkVtx* v, int nv, const u16* idx, int ni);
-void EndTexturedDraw(void);
-}
 
 extern f32 __float_epsilon[];  // FLT_EPSILON
 

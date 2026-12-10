@@ -4,6 +4,7 @@
 // before the PC port. Tricks are tagged MATCHING-AID.
 #include "types.h"
 #include "game/common.h"
+#include "game/water.h"
 #include "game/moduletag.h"
 #include "game/units.h"
 #include <revolution/MTX/vec.h>
@@ -203,8 +204,6 @@ extern "C" float GetGroundHeightKeepHint(short *cell, float x, float z);
 extern "C" void SetRaceMusicFadeTarget(float);
 extern "C" long HasTrackMusic(void);
 extern "C" long HasNoTrackMusic(void);
-extern "C" int HasWater(void);
-extern "C" float GetWaterHeight(void);
 
 static inline void HudXform(HudVec *out, const HudVec *in, const float *m) {
     if (out == in) {

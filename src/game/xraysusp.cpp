@@ -5,6 +5,7 @@
 // ends. Names are guesses apart from the strings.
 // Talks to: joint, model, carmodel.
 #include "game/common.h"
+#include "game/model.h"
 #include "game/rotvec.h"
 #include "game/moduletag.h"
 #include "game/mathutil.h"
@@ -21,9 +22,6 @@ void* operator new(size_t size, const char* tag);
 struct Joint;
 
 extern "C" {
-int mrModelLoad(const char* name, int a, int b);  // load a model
-void mrModelUnload(int model);                        // release a model
-void GetModelBounds(int model, f32* x0, f32* x1, f32* y0, f32* y1, f32* z0, f32* z1);  // bounds
 void DrawWholeModel(int model, const ValMatrix* m);
 void DrawModelMasked(int model, const ValMatrix* m, int a, int b);
 int fn_802C7A34(int a, const ValVec3* v, int n);

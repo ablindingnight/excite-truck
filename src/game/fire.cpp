@@ -4,6 +4,7 @@
 // allocation tags, value keys, file names and messages.
 // Talks to: efxman, event, partman, mrender, texture, ground.
 #include "game/common.h"
+#include "game/model.h"
 #include "game/texture.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -103,7 +104,6 @@ void SpawnSmallFireSmoke(const Vec* p, const Vec* v);
 void* CreateParticleSystem(PartParams* desc, const char* name, const char* tex);
 void DestroyParticleSystem(void* e);
 void EmitParticles(void* e, const Vec* p, const Vec* v);
-void GetModelBox(s32 model, f32* box);
 const VecMatrix* GetCameraMatrix(void);
 void BeginTexturedDrawWorld(s32 tex);
 void EndTexturedDraw(void);

@@ -12,6 +12,7 @@
 #include <string.h>
 #include <math.h>
 #include "game/common.h"
+#include "game/mrender.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/red.h"
@@ -151,13 +152,10 @@ extern "C" {
 void ClearDashDrawing(void);
 f32 GetWorldTime(void);
 void ResetTransformMatrix(PlainValMatrix* cam);
-void SetRenderCamera(PlainValMatrix* cam);
-void SetupCameraProjection(f32 a, f32 b, f32 c);
 void UpdateTutorialCamera(void);
 int DrawPopup(void);
 int DrawTutorial(void);
 int GetControllerConfig(void);
-void ResetTevAlpha(void);
 int HandlePopupInput(int key);
 int GetLastKeyChannel(void);
 int FindDriverIndex(int unk);

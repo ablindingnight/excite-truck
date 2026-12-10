@@ -18,6 +18,9 @@
 #include <math.h>
 #include <stdarg.h>
 #include "game/common.h"
+#include "game/dbgdraw.h"
+#include "game/model.h"
+#include "game/mrender.h"
 #include "game/texture.h"
 #include "game/valtable.h"
 #include "game/log.h"
@@ -760,9 +763,6 @@ struct CoinFrame {
     s32 c[4];
 };
 
-extern "C" {
-void mrModelUnload(s32 model);
-}
 
 struct TexRef {
     ~TexRef(void) { gxForgetTexture(h); }
@@ -2287,7 +2287,6 @@ void BetaCar::Finish(const RaceCarRec* rc) {
 }
 
 extern "C" {
-int IsWidescreen(void);  // widescreen
 void AddPhysicsListener(IRaceListener* l);
 void AddCarListener(IStuntListener* l);
 void AddRaceListener(IPickupListener* l);
@@ -2766,12 +2765,10 @@ Model* LoadModelInfo(const char* name);
 const char* GetImageRefName(void* mat);
 void AddModelRemaps(TexOverride* o, int on);
 void ReleaseModelInfo(Model* m);
-s32 mrModelLoad(const char* name, int a, int b);
 void SnapToGround(Pickup* p);
 void GetGroundHeightAt(f32 x, f32 z, f32* y, int a);
 void ResetGroundHint(s16* h);
 void SnapToGroundWithHint(s16* h, const f32* pos);
-void GetModelBox(s32 model, f32* box);
 ILPos LocateOnRacingLine(LineFollower* f, V2* p);  // idealline: where on the line p is
 s32 AllocObjectHandles(int a);
 s32 AddSolObj(BoxShape* v, const RMtx* m, s32 h);
@@ -3237,7 +3234,6 @@ int GetViewCount(void);
 int GetViewTargetCar(int view);
 int GetCurrentViewIndex(void);
 int GetViewCar(int view);
-void DrawLineSegment(const V3* a, const V3* b, u32 color, f32 r);
 void fn_80167844(void);
 void UpdateRingSet(void);
 }
@@ -3356,12 +3352,9 @@ struct Xform {
 };
 
 extern "C" {
-Color SetRenderAmbientColor(Color c);  // set the draw colour, returns the old one
 int GetMilliseconds(void);         // milliseconds
 void DrawModelWithTexture(s32 model, const Xform* m, s32 tex);
-int SetRenderLightColor(int on);
 void DrawWholeModel(s32 model, const Xform* m);
-void* GetCameraMatrix(void);
 f32 fn_80149650(void);
 }
 

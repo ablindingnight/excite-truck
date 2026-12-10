@@ -6,6 +6,8 @@
 // ArtAnimManager is the per-screen player list.
 // Talks to: valtable, model, gtext/uitext; used by awards, crushmaster and other HUD and menu code.
 #include "game/common.h"
+#include "game/model.h"
+#include "game/mrender.h"
 #include "game/valtable.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -148,14 +150,11 @@ extern "C" {
 void* memset(void* p, int c, size_t n);
 s32 SetFogEnabled(s32 mode);
 void QuatSlerp(Quat* out, const Quat* a, const Quat* b, f32 t);  // slerp
-void SetDrawAlpha(f32 alpha);
-void ResetTevAlpha(void);
 void DrawWholeModel(s32 model, f32 m[4][3]);
 void DrawModelMasked(s32 model, f32 m[4][3], s32 a, u32 mask);
 // PROVISIONAL-GTEXT-CROSSCLASS-SOURCE-ORDER: actual callee whole-equal; original relative class order unproven.
 void PrintfGTextXform(s32 font, f32 x, f32 y, f32 z, u32 color, u32 justify, f32 m[4][3], const char* fmt, f32 scale,
                  f32 xs, ...);
-s32 mrModelLoad(const char* name, int a, int b);
 s32 gTextGetFont(const char* name);
 int sscanf(const char* s, const char* fmt, ...);
 char* strstr(const char* s, const char* sub);
@@ -166,7 +165,6 @@ void BeginUIText(void);
 void EndUITextDraw(void);
 void DrawUITextF(int x, int y, u32 color, const char* fmt, ...);
 void DrawUIRect(int x, int y, int w, int h, u32 color);
-void mrModelUnload(s32 model);
 u32 GetMilliseconds(void);
 }
 

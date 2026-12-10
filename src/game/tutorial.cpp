@@ -7,6 +7,8 @@
 #include "game/lerpv2.h"
 #include "game/units.h"
 #include "game/common.h"
+#include "game/model.h"
+#include "game/mrender.h"
 #include "game/texture.h"
 #include "game/valtable.h"
 #include "game/log.h"
@@ -208,18 +210,13 @@ void fn_802A95A8(const void* a, const void* b);
 void SetZoneLiteFreeLaps(int a);
 void DrawArtElem(void* art, s32 color, s32 tex);
 void PrintLayoutText(ILayout* l, const char* elem, const char* fmt, ...);
-s32 mrModelLoad(const char* name, int a, int b);
-void GetModelBox(s32 model, f32* box);
 GameSound* CreateSound2D(const char* name, int flags);
 int sscanf(const char* s, const char* fmt, ...);
 TPath* ParseBoundPoints(ValueNode* n);
 void MemFreeType1(void* p);  // MemFree
-void mrModelUnload(s32 model);
 }  // extern "C"
 void SetRacingCamera(long, int);
 extern "C" {
-s32 SetRenderAmbientColor(s32 a);
-s32 SetRenderLightColor(s32 a);
 void DrawLightWall(void* pts, int n, u32 color, s32 tex, int a);
 ILayout* CreateOverlayLayoutCmd(ILayout* l, ValueNode* desc);
 }

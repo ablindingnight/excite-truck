@@ -2,6 +2,7 @@
 // "MenuDoAchievementsViewer: bad return value %d ...") with its camera orbit and trophy spin
 // helpers. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/model.h"
 #include "game/log.h"
 #include "game/locale.h"
 #include "game/strfunc.h"
@@ -53,7 +54,6 @@ public:
 
 extern "C" {
 void UiAnimeTick(int, f32*, f32);
-void mrModelUnload(s32 h);
 void gxForgetTexture(u8* p);
 void UIShowGroup(int s);
 void UIHideGroup(int s);
@@ -691,7 +691,6 @@ inline void AchievementTrophyModel::Unk24(void) {
 extern "C" {
 char* strrchr(const char* s, int c);
 int ResourceExists(const char* name);
-s32 mrModelLoad(const char* name, int a, int b);
 }
 
 // Loads the trophy model "*uiaction.res/<name>.mo0" (replacing the old one) and resets its rotation.
@@ -849,7 +848,6 @@ inline f32 GetRangeMidpoint(f32* r);
 inline f32 fn_8025B0C4(f32 x);
 u8* GetTopUIContext(void);
 void SetScaleMtx33(Mat3* m, f32 x, f32 y, f32 z);
-void GetModelBox(s32 model, f32* bounds);
 void AddScaledVec3(f32* out, const f32* pos, const f32* dir, f32 d);
 void RotateBoneVector(f32* out, const f32* v, const u8* m);
 void SubtractVec3(f32* out, const f32* a, const f32* b);

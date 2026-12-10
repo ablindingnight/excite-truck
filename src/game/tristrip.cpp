@@ -5,6 +5,7 @@
 // racing and mrender.
 #include "game/mathutil.h"
 #include "game/common.h"
+#include "game/tristrip.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/tvtx.h"

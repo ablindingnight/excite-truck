@@ -5,6 +5,7 @@
 // Talks to: gtext, gart, uidraw, stats, grades, gameloop, locale.
 #include <string.h>
 #include "game/common.h"
+#include "game/mrender.h"
 #include "game/texture.h"
 #include "game/valtable.h"
 #include "game/log.h"
@@ -93,7 +94,6 @@ void EnterVolumeDash(unsigned char);
 extern "C" {
 int GetWorldFadeAlpha(void);
 int GetLastKeyChannel(void);
-int IsWidescreen(void);
 #ifdef __MWERKS__
 int IsVolumeDashOpen(void);  // defined char in voldash.cpp; MWCC callees extend r3, retail callers read it whole
 #else

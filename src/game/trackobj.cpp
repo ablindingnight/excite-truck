@@ -5,6 +5,7 @@
 // guesses apart from the strings.
 // Talks to: world, animobj, animstream, model, sphcoll, event, carmodel, base64.
 #include "game/common.h"
+#include "game/mrender.h"
 #include "game/valtable.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -400,12 +401,10 @@ const VecMatrix* GetViewCamera(int view);  // the view camera (world.cpp's ViewS
 int GetMaxStreamedAnims(void);
 void RegisterAnimObj(AnimObj* o);
 f32 GetViewAspectScale(int view);
-int SwapCullMode(int mode);
 void BeginModelQueue(void);
 void DrawAllTexPriorities(void);
 void fn_802C7AD4(void);
 PVec* GetLightDirection(void);
-PlainValMatrix* GetCameraMatrix(void);
 f32 GetSquaredDistanceToCamera(const PVec* p);
 void* BuildStaticCollisionTable(SolBuilder* b);
 void PhysTaskSetSolGroup(void*);

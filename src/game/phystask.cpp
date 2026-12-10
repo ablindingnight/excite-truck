@@ -7,6 +7,7 @@
 // builds the state packet each frame; AppendPhysEvent queues events for the world.
 // Talks to: physics, carbody, deity, physcol, cammgr, physreplay, weather, interlude, amaster.
 #include "game/common.h"
+#include "game/gx.h"
 #include "game/log.h"
 #include "game/dbgflag.h"
 #include "game/moduletag.h"
@@ -48,7 +49,6 @@ void ProcessReplayData(void* list, int n);
 void ApplyCarSetup(void* car);
 void PhysicsUpdateFade(void);
 void UpdateDebugCamera(int a);
-int IsTakingScreenshot(void);
 void fn_80265D84(void);
 void ProcessGreenFlagActivation(void);
 void UpdateJumpCams(void);

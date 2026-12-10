@@ -4,6 +4,8 @@
 // radius, and rings fade in, flash and fade out. Names are guesses apart from the strings.
 // Talks to: ringchal and betarace (scoring), model, res, phystask.
 #include "game/common.h"
+#include "game/model.h"
+#include "game/mrender.h"
 #include "game/valtable.h"
 #include "game/log.h"
 #include "game/strfunc.h"
@@ -22,11 +24,7 @@ int strcmp(const char* a, const char* b);
 int strcasecmp(const char* a, const char* b);
 const char* GetDifficultyTuningString(const char* name);  // tuning string
 int ResourceExists(const char* name);          // file exists
-s32 mrModelLoad(const char* name, int a, int b);
-void mrModelUnload(s32 model);
 void DrawModelMasked(s32 model, const ValMatrix* m, int a, int b);
-void SetDrawAlpha(f32 a);
-void ResetTevAlpha(void);
 f32 GetWorldTime(void);
 }
 

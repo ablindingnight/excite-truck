@@ -7,6 +7,7 @@
 // DrawWorld / DrawWorldView draw each view.
 // Talks to: physics, carmodel, efxman, event, terchunk, camproj, cenvmap, trackobj, wheelmod.
 #include "game/common.h"
+#include "game/model.h"
 #include "game/valtable.h"
 #include "game/log.h"
 #include "game/strfunc.h"
@@ -156,8 +157,6 @@ void QueueNextCameraTarget(int view);
 int GetCamPlayerCount(void);
 u8* GetCarInfo(int i);
 void SetCameraNextTarget(int player, int view);
-void mrModelUnload(s32 h);
-s32 mrModelLoad(const char* file, int a, int b);
 void InitTuneDash(void);
 void ResetCameraProjection(void);
 void ClearEventHandlers(void);
@@ -262,9 +261,6 @@ void SetRenderCamera(ViewState* s);
 void VidSetGlarePower(int view, f32 a);
 void DrawSkyAndTrack(ViewState* s, int a);
 void fn_80203EC0(void);
-void BeginModelQueue(void);
-void DrawAllTexPriorities(void);
-void fn_802C7AD4(void);
 void fn_801FA618(void);
 void DrawWater(void);
 void DrawBoats(void);

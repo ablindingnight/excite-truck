@@ -5,6 +5,9 @@
 // the world map tint and the ocean quad. Names are guesses apart from the strings.
 // Talks to: gndtex (drawing), groundvis, xlobj, texture, res.
 #include "game/common.h"
+#include "game/umat.h"
+#include "game/swlmap.h"
+#include "game/mrender.h"
 #include "game/texture.h"
 #include "game/log.h"
 #include "game/strfunc.h"
@@ -16,7 +19,6 @@ extern "C" {
 void* memset(void* dst, int c, size_t n);
 int ResourceExists(const char* name);       // file exists
 int HasTextureZHint(s32 tex);  // texture has alpha
-ValueNode* GetUMatGlobalParams(void);
 int HasSwlmap(void);
 int IsCrystalMode(void);
 void AddTedashStat(const char* name, u32* value);
@@ -24,9 +26,6 @@ void* AllocFrameData(u32 size);  // frame allocation
 void ResetXLStrips(void);
 void AddStripToCellItems(void* ctx, void* batch);
 s32 SetFogEnabled(s32 mode);
-s32 GetSwlMapTexture(void);
-void BeginTexturedDrawWorld(s32 tex);
-void EndTexturedDraw(void);
 void BeginGroundMaterial(int);  // u8 prepass in gndtex.cpp: retail passes IsCrystalMode's int without truncating
 void EndGroundMaterial(void);
 s32 GetWeightTexture(int layer);

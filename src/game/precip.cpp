@@ -5,6 +5,7 @@
 // model. Names are guesses apart from the strings.
 // Talks to: weather, efxman, mrender, partman, trkefx, model.
 #include "game/common.h"
+#include "game/model.h"
 #include "game/texture.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -144,8 +145,6 @@ f32 GetWorldFrameTime(void);
 WeatherCfg* GetWeatherDef(void);
 void RegisterEfxCallback(void (*cb)(const DropHit* hits, int n));
 ValueNode* FindTrackEffectNode(const char* name);
-s32 mrModelLoad(const char* model, int a, int b);
-void mrModelUnload(s32 model);
 void DestroyParticleSystem(s32 sys);
 int SetFogEnabled(int mode);
 void SetFogColor(u32 color);

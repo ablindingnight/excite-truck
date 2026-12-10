@@ -3,6 +3,7 @@
 // to make the bloom/glare streaks. Names are guesses apart from the strings.
 // Talks to: gx, tevbink (texture environment setup).
 #include "game/common.h"
+#include "game/gx.h"
 #include "game/moduletag.h"
 #include "game/mathutil.h"
 #include <revolution/GX/GXTypes.h>
@@ -17,10 +18,8 @@
 
 extern "C" {
 GXRenderModeObj* GetGxRenderMode(void);
-void* AllocDynData(u32 size);  // frame allocation
 void SetupTextureStage0(void);
 void EndGlareTev(void);
-void ResetGxState(void);
 }
 
 void* operator new(size_t size, const char* tag);

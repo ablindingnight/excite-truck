@@ -6,6 +6,8 @@
 // scores rings by size and difficulty. Names are guesses apart from the strings.
 // The Freestyle GameMode. Talks to: amaster, ring, gradesched, ovlayout, artanim, locale, model.
 #include "game/common.h"
+#include "game/model.h"
+#include "game/mrender.h"
 #include "game/valtable.h"
 #include "game/log.h"
 #include "game/locale.h"
@@ -54,8 +56,6 @@ u32 strlen(const char* s);
 int FindGradeForScore(int score);                                // grade for a score
 s32 GetDifficultyLevel(void);
 s32 GetDifficultyTuningString(const char* key);
-void mrModelUnload(s32 model);
-s32 mrModelLoad(const char* name, int a, int b);
 void* CreateShadowEntry(void* xlo, const ValMatrix* m);
 void InitRings(void);
 void ActivateRingSetByName(const char* name);  // activate ring set
@@ -100,7 +100,6 @@ f32 SmoothStepSigned(f32 t);
 void DrawLayoutArtPart(ILayout* l, Box* b, const char* art, int part);
 void DrawTextElementf(TextElem* e, const char* fmt, ...);
 void DrawTextElemDefault(TextElem* e);
-int IsWidescreen(void);
 }  // extern "C"
 void DrawText(ILayout*, const char*);
 extern "C" {
@@ -110,8 +109,6 @@ void PrintLayoutText(ILayout* l, const char* name, const char* fmt, ...);
 // Respawn, CarPlace: game/respawn.h.
 extern "C" {
 void DrawWholeModel(s32 model, const ValMatrix* m);
-void SetDrawAlpha(f32 alpha);
-void ResetTevAlpha(void);
 void UpdateRingSet(void);
 int HasGreenFlagStarted(void);
 }  // extern "C"

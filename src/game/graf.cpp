@@ -4,6 +4,7 @@
 // lightning flash overlay. Names are guesses apart from the strings.
 // Talks to: model, mlist, mrender, groundvis, res, efxman, world.
 #include "game/common.h"
+#include "game/mrender.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/red.h"
@@ -115,11 +116,7 @@ s32 mrModelLoad(const char* name, int a, int b);
 void mrModelUnload(s32 model);
 int FindJointMatrixByName(s32 model, const char* name, f32** out);
 void DrawWholeModel(s32 model, const PlainValMatrix* m);
-void GetRenderCamera(PlainValMatrix* cam);
-PlainValMatrix* GetCameraMatrix(void);
 void mrFullscreenAdd(u32 color);
-void SetDrawAlpha(f32 a);
-void ResetTevAlpha(void);
 void SwapAndRelocateMList(void* l, void* base);
 void SortAndInitializeRenderBatches(void* l);
 void ReleaseMList(void* l);
@@ -131,8 +128,6 @@ void DrawAllTexPriorities(void);
 void DrawModelPriority(int a);
 void fn_802C7AD4(void);
 void fn_802C7730(PlainValMatrix* f);
-void PushCameraDepthScale(f32 a);
-void RestoreCameraProjection(void);
 void DrawTerChunks(void);
 void CalculateBillboardFrame(PlainValMatrix* f);
 int IsFixedNearFar(void);

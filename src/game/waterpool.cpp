@@ -3,6 +3,8 @@
 // splashes from the cars. Names are guesses apart from the file names, value keys and messages.
 // Talks to: efxman, partman, trkefx, model, mrender, world.
 #include "game/common.h"
+#include "game/water.h"
+#include "game/model.h"
 #include "game/texture.h"
 #include "game/valtable.h"
 #include "game/log.h"
@@ -160,12 +162,7 @@ void DestroyParticleSystem(void* e);
 void EmitParticles(void* e, const Vec* p, const Vec* v);
 void EmitParticleTrail(void* e, const Vec* p, const Vec* v, f32 spin);
 ValueNode* FindTrackEffectNode(const char* name);
-int HasWater(void);
-f32 GetWaterHeight(void);
 ModelInfo* GetModelInfo(s32 model);
-void mrModelUnload(s32 model);
-s32 mrModelLoad(const char* name, s32 inst, const char* prefix);
-void mrModelDraw(s32 model);
 void fn_802C8230(f32 a);
 void fn_802C8234(f32 a);
 const VecMatrix* GetCameraMatrix(void);

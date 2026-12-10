@@ -4,6 +4,7 @@
 // file names and value keys.
 // Registers world event handlers for impact events. Talks to: efxman, event, partman, mrender, world.
 #include "game/common.h"
+#include "game/mrender.h"
 #include "game/texture.h"
 #include "game/strfunc.h"
 #include "game/dbgflag.h"
@@ -110,13 +111,7 @@ void DestroyParticleSystem(void* e);
 void EmitParticles(void* e, const void* p, const void* v);
 Chunks* fn_802929D8(int type, const char* base, int inst, const char* remap);
 SparkNode* FindTrackEffectNode(const char* name);
-void BeginTexturedDrawWorld(s32 tex);
-void EndTexturedDraw(void);
-int BeginStripDraw(int n);
-void AddStripDrawVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int idx);
-void EndStripDraw(void);
 const Vec* GetLightDirection(void);
-f32 SwapTexLodBias(f32 lod);
 }
 
 void* operator new(size_t size, const char* name);

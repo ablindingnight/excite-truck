@@ -2,6 +2,7 @@
 // drawn through the SWF text path when available, else with the uifnt bitmap font. Names are guesses.
 // Talks to: gtext, mrender, res, uidraw.
 #include "game/common.h"
+#include "game/mrender.h"
 #include "game/moduletag.h"
 #include "game/halfblack.h"
 #include "game/mathutil.h"
@@ -21,11 +22,6 @@ s32 gTextGetFont(const char* name);  // load font
 void ReleaseGTextFont(s32 font);
 int GetGTextFontHeight(int font);
 void ResetTransformMatrix(PlainValMatrix* cam);
-void SetRenderCamera(PlainValMatrix* cam);
-void SetupCameraProjection(f32 a, f32 b, f32 c);
-void BeginTexturedDrawWorld(s32 tex);
-void DrawFilledRect(int x0, int y0, int x1, int y1, u32 color);
-void EndTexturedDraw(void);
 }
 
 extern s32 gScreenWidth;  // screen width

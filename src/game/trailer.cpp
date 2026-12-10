@@ -5,6 +5,7 @@
 // the strings.
 // Talks to: carbody (base), joint, rigid, phystask, obstacles.
 #include "game/common.h"
+#include "game/model.h"
 #include "game/log.h"
 #include "game/vecmul.h"
 #include "game/moduletag.h"
@@ -24,7 +25,6 @@ void* operator new(size_t size, const char* tag);
 
 extern "C" {
 const char* GetModelName(int model);      // model name
-void GetModelBox(int model, f32* bounds);
 int ModelHasJoint(int model, const char* name);  // has joint
 struct Joint;
 Joint* CreateJoint(int model, const char* name, int flags);

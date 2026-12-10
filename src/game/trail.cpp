@@ -4,6 +4,8 @@
 // ground marks used by the dust trail. Names are guesses apart from the strings.
 // Talks to: efxman, partman, event, trkefx, mrender, texture.
 #include "game/common.h"
+#include "game/water.h"
+#include "game/mrender.h"
 #include "game/texture.h"
 #include "game/log.h"
 #include "game/strfunc.h"
@@ -158,11 +160,6 @@ void EmitParticles(s32 sys, const ValVec3* pos, const ValVec3* vel);
 void EmitDustTrail(s32 sys, const RVec3* pos, const RVec3* vel, f32 a);
 void EmitParticleTrail(s32 sys, const ValVec3* pos, const ValVec3* vel, f32 a);
 ValueNode* FindTrackEffectNode(const char* name);  // track effect table lookup
-int HasWater(void);                     // has water
-f32 GetWaterHeight(void);                     // water level
-void BeginTexturedDrawWorld(s32 tex);
-void EndTexturedDraw(void);
-f32 SwapTexLodBias(f32 size);
 int BeginBillboards(int n);
 void fn_802CE868(void);
 void DrawBillboardQuad(u32 color, u32 flags, f32 size, f32 x, f32 y, f32 z);

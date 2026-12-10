@@ -6,6 +6,8 @@
 // BeginRenderFrame / FinishRenderFrame bracket each frame.
 // Talks to: gx, options ("display_type"), texture, model, drsurf; used by all drawing code.
 #include "game/common.h"
+#include "game/tristrip.h"
+#include "game/mrender.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/rvec.h"
@@ -43,9 +45,6 @@ void BindTexture(s32);
 void ClearBoundTexture(void);
 struct ColVtx;
 void DrawColVtxTriangles(ColVtx* verts, int unused, u16* idx, int n);
-int BeginTriStrip(int prim);
-int AddStripVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int strip);  // tristrip: adds a vertex
-void EndTriStrip(void);
 void SetRenderTexture(int a);
 void SetGxProjection(f32 a, f32 b, f32 fov, f32 aspect);
 void SetGxTevAlpha(f32 a);
@@ -141,15 +140,6 @@ struct FovState {
 FovState gCameraProjection;
 
 extern "C" {
-void SetRenderViewport(int x, int y, int w, int h);
-void SetupCameraProjection(f32 near, f32 far, f32 fov);
-s32 SwapCullMode(s32 mode);
-void BeginTexturedDrawWorld(int a);
-void Begin2DDraw(int a);
-void EndTexturedDraw(void);
-void Begin2DUntexturedDraw(void);
-void End2DDraw(void);
-void DrawFilledRect(int x0, int y0, int x1, int y1, u32 color);
 void ApplyRenderLightScale(void);
 int IsSphereOnScreen(const VecP* p, f32 r);
 }

@@ -3,6 +3,9 @@
 // Names are guesses apart from the value keys and messages.
 // Talks to: gmat, xlobj, objplace, tree, faninfo, mrender.
 #include "game/common.h"
+#include "game/umat.h"
+#include "game/model.h"
+#include "game/mrender.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/red.h"
@@ -108,7 +111,6 @@ void LoadUmat(void);
 void FreeUMats(void);
 void LoadUMats(void);
 GroundSet* GetUMat(int a);
-ValueNode* GetUMatGlobalParams(void);
 void InitXLObjects(void);
 void ShutdownXLObjects(void);
 void ClearXLObjects(void);
@@ -142,14 +144,6 @@ void LoadSwlMapTexture(void);
 void FreeSwlMap(void);
 void LoadAllPreloaders(void);
 void ResetPreloaders(void);
-void BeginModelQueue(void);
-void DrawAllTexPriorities(void);
-void PushCameraDepthScale(f32 a);
-void RestoreCameraProjection(void);
-void ResetTevAlpha(void);
-void SetRenderAmbientColor(u32 c);
-void SetRenderLightColor(u32 c);
-int SwapCullMode(int a);
 void BeginGroundDraw(void);
 void EndGroundDraw(void);
 void* memset(void* dst, int c, size_t n);
@@ -250,7 +244,6 @@ f32 PSVECDotProduct(const Vec* a, const Vec* b);
 f32 fn_80203FF0(void);
 f32 GetViewportAspect(void);
 f32 GetEffectiveFov(void);
-void GetProjectionParams(f32* fov, f32* znear, f32* zfar, f32* aspect);
 void ResetGMatGeometry(u32 t);
 void ResetSetPlacer(u32 o);
 int BeginGroundBatch(u32 t, GroundBuf* out, FanCell* cell, s16 half);

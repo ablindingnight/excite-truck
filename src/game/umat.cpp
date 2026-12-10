@@ -3,6 +3,8 @@
 // from the keys and messages.
 // Class "UMat". Talks to: gmat, objplace, model, texture, valtable.
 #include "game/common.h"
+#include "game/umat.h"
+#include "game/model.h"
 #include "game/texture.h"
 #include "game/valtable.h"
 #include "game/log.h"
@@ -20,7 +22,6 @@ s32 FindGMatByName(const char* name);
 s32 FindSetPlacerByName(const char* name);
 void* LoadModelInfo(const char* name);
 s32 GetOrCreateModelInstance(const char* name, void* model, int a, int b);
-void mrModelUnload(s32 inst);
 }
 
 typedef s32 (*TexLoader)(const char* name);

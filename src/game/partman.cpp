@@ -5,6 +5,7 @@
 // apart from the strings.
 // Talks to: efxman, trkefx, texture, mrender, random.
 #include "game/common.h"
+#include "game/mrender.h"
 #include "game/texture.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -23,10 +24,6 @@ f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);  // random float
 f32 EfxRandomFloat(f32 lo, f32 hi);            // random float
 int EfxRandomMod(int n);                     // random int
 f32 GetWorldTime(void);                      // game time
-void BeginTexturedDrawWorld(s32 tex);
-void EndTexturedDraw(void);
-f32 SwapTexLodBias(f32 x);
-void fn_802C8DB8(void* verts, int nverts, const u16* idx, int n);
 }
 
 void* operator new(size_t size, const char* tag);
@@ -38,7 +35,6 @@ extern f32 __float_epsilon[];  // FLT_EPSILON
 typedef ValVec3 V3;
 
 // Camera: common.h's PlainValMatrix.
-extern "C" PlainValMatrix* GetCameraMatrix(void);
 
 struct Particle {
     Particle(void);

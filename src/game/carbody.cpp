@@ -7,6 +7,8 @@
 // (type tag PCAR) gets its own steering response and speed limiting.
 // Talks to: rigid, masslist, unk_801BD620 (integrator), aicar, cardmg, sphcoll, carsnd, playcar.
 #include "game/common.h"
+#include "game/water.h"
+#include "game/model.h"
 #include "game/log.h"
 #include "game/strfunc.h"
 #include "game/tadds.h"
@@ -667,7 +669,6 @@ Corner* AllocateCornerFromPool(void);
 s32 CreateJoint(s32 model, const char* name, s32 a);
 HVec* GetJointBaseOrigin(s32 joint);
 void FreeJoint(s32 joint);
-void GetModelBounds(s32 model, f32* x0, f32* x1, f32* y0, f32* y1, f32* z0, f32* z1);
 }  // extern "C"
 void* operator new(unsigned long n, const char* tag);
 extern "C" {
@@ -1174,8 +1175,6 @@ void fn_801BF1B4(void);
 SurfType* GetSurfType(int i);
 int GetGroundSurfaceType(const f32* p);
 int fn_802B02C8(const RVec3* p);
-int HasWater(void);
-f32 GetWaterHeight(void);
 void UpdateHingedParts(CarBody* p);
 u32 GetCarGear(CarBody* p);
 extern CarElem* gCarElems;  // carelem.cpp: one per car

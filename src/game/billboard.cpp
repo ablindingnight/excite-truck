@@ -2,17 +2,13 @@
 // camera's right/up axes, optionally mirrored. Names are guesses.
 // One helper, DrawBillboardQuad, used by effects drawing. Talks to: tristrip (vertex output).
 #include "game/common.h"
+#include "game/tristrip.h"
+#include "game/mrender.h"
 #include "game/tadds.h"
 #include "game/tscale.h"
 #include "game/moduletag.h"
 
 // Camera: common.h's PlainValMatrix.
-extern "C" {
-PlainValMatrix* GetCameraMatrix(void);
-int BeginTriStrip(int n);
-void EndTriStrip(void);
-int AddStripVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int back);
-}
 
 
 extern "C" {

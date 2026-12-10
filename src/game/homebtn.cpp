@@ -3,6 +3,7 @@
 // reset) and blocks the game loop while it is up. Names are guesses apart from the strings.
 // Loads "homeBtn.arc". Talks to: kernel, gx, file, rjoy, spu, sysconfig.
 #include "game/common.h"
+#include "game/gx.h"
 #include "game/log.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
@@ -32,7 +33,6 @@ void SpuResetRemoteVolumes(void);
 void ResetSystem(int mode);
 void WPADControlMotor(s32 chan, u32 cmd);
 void* GetGxRenderMode(void);  // render mode
-void ResetGxState(void);
 void BeginGxFrame(void);
 void ClearGxScreen(u32 color, int a);
 void DrawColVtxTriangles(int a, int b, int c, int d);

@@ -4,6 +4,7 @@
 // relaxes the constraints and resets the accelerations to gravity. Names are guesses apart from the strings.
 // Talks to: panelvol (the user) and modeinl's shared helpers.
 #include "game/common.h"
+#include "game/dbgdraw.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 #include "game/units.h"
@@ -137,7 +138,6 @@ f32 GetAbsoluteValue(f32 x);
 void TransformPointByMtx(RVec3* out, const RVec3* v, const RMtx* m);
 void SubtractVec3(RVec3* out, const RVec3* a, const RVec3* b);
 f32 GetVec3SquaredLength(const RVec3* v);
-void DrawLineSegment(const RVec3* a, const RVec3* b, u32 color, f32 width);
 void ScaleVector(RVec3* out, const RVec3* v, f32 s);
 }
 f32 Max(f32 a, f32 b);

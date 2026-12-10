@@ -2,6 +2,7 @@
 // textured strips between the posts. Names are guesses apart from the allocation tag and texture.
 // Allocation tag "chainlink", texture fencepol.tex. Talks to: event (handler), mrender, texture.
 #include "game/common.h"
+#include "game/mrender.h"
 #include "game/texture.h"
 #include "game/moduletag.h"
 #include "game/red.h"
@@ -9,10 +10,6 @@
 
 void* operator new[](size_t size, const char* tag);
 
-extern "C" {
-void BeginTexturedDrawWorld(s32 tex);
-void EndTexturedDraw(void);
-}
 
 // FencePost: rvec.h's RVec3.
 struct FenceVtx {
@@ -22,7 +19,6 @@ struct FenceVtx {
     f32 v;        // offset 0x14
 };
 
-extern "C" void fn_802C8DB8(FenceVtx* v, int nv, const u16* idx, int ni);
 
 struct Fence {
     s32 type;            // offset 0x0

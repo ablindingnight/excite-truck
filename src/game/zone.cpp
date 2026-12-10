@@ -9,6 +9,7 @@
 // literals pooled behind them (the original .data layout; see betarace.cpp).
 #include <math.h>
 #include "game/common.h"
+#include "game/model.h"
 #include "game/texture.h"
 #include "game/valtable.h"
 #include "game/log.h"
@@ -54,8 +55,6 @@ extern "C" {
 f32 GetDifficultyFloat(const char* name);  // tuning value
 void AddTuneFloat(const char* name, f32* v, f32 lo, f32 hi, f32 step);  // debug tweak
 void GetOrSetOptionFloat(int type, const char* name, f32* out);
-int mrModelLoad(const char* name, int a, int b);
-void mrModelUnload(int model);
 int GetPhysicsSpeedMode(void);
 void ResetGroundHint(s16* h);
 void* CreateTriggerMaster(void);

@@ -4,14 +4,12 @@
 // Talks to: mrender, kernel; used by app and raceload.
 #include <string.h>
 #include "game/common.h"
+#include "game/mrender.h"
 #include "game/mathutil.h"
 #include "game/moduletag.h"
 #include "game/halfblack.h"
 
 extern "C" {
-void Begin2DUntexturedDraw(void);
-void DrawFilledRect(int x0, int y0, int x1, int y1, u32 color);
-void End2DDraw(void);
 u32 GetMilliseconds(void);  // tick count
 }
 

@@ -5,6 +5,8 @@
 // Talks to: overlay, ovlayout, dashhelper, gart, trackmap, world.
 #include <math.h>
 #include "game/common.h"
+#include "game/tristrip.h"
+#include "game/mrender.h"
 #include "game/texture.h"
 #include "game/log.h"
 #include "game/locale.h"
@@ -38,7 +40,6 @@ void DrawTextElemDefault(TextElem* item);
 void DrawLayoutTextF(ILayout* layout, const char* name, const char* fmt, ...);
 void DrawTextElementf(TextElem* item, const char* fmt, ...);
 f32 GetWorldFrameTime(void);
-int IsWidescreen(void);
 f32 GetPlayerViewBoxRight(int player);
 void SyncOptionBool(int type, const char* name, u8* out);
 TrackMap* CreateTrackMap(int player);
@@ -76,11 +77,6 @@ CarInfo* GetCarInfoByOrder(int index);
 void DrawFormattedString(u32 color, int flags, const char* fmt, f32 scale, f32 x, f32 y, ...);
 f32 GetPlayerViewRight(int player);
 f32 GetPlayerViewTop(int player);
-void BeginTexturedDrawWorld(s32 tex);
-void BeginTriStrip(int n);
-void AddStripVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int back);
-void EndTriStrip(void);
-void EndTexturedDraw(void);
 void DrawLayoutArt(ILayout* layout, const char* name, gArtSet* art, int frame);
 void DrawOverlayArc(f32 x, f32 y, f32 w, f32 h, u32 color, int segs, f32 start, f32 step, s32 tex, f32 u0,
                  f32 v0, f32 u1, f32 v1);

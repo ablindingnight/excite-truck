@@ -3,6 +3,7 @@
 // the endian swap/relocation on load and a back-face-culled wireframe debug draw. Names are guesses.
 // Talks to: res, sphcoll.
 #include "game/common.h"
+#include "game/dbgdraw.h"
 #include "game/vecmul.h"
 #include "game/moduletag.h"
 #include "game/red.h"
@@ -47,7 +48,6 @@ extern "C" {
 void* ResourceGet(const char* name, u32 type, u32* version, u32* size, u8* first, u8* swapped);
 void ReleaseResource(void* res);
 void GetRenderCamera(PFrame* cam);
-void DrawLineSegment(const PVec3* a, const PVec3* b, u32 color, f32 width);
 }
 
 extern f32 __float_epsilon[];  // FLT_EPSILON

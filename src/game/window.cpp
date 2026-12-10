@@ -5,6 +5,7 @@
 // Names are guesses apart from the strings.
 // Main type: Window, built from a .lyt layout. Talks to: widgets, uiapi, uianime, uictx, image, res.
 #include "game/common.h"
+#include "game/mrender.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
@@ -99,8 +100,6 @@ void MoveWindowMenuCursor(Window* w, int horizontal, int negative);
 void CalculateScreenPosition(f32* x, f32* y, int a, int b);
 void DrawImageFrame(void* p, int a, f32 x, f32 y, f32 z);
 int IsFirstLayout(void);
-void SetRenderClearColor(u32 color);
-void ClearRenderScreen(int a);
 void PopUIContext(void);
 void AppendNodeToUIList(const Style* s);
 const Style* GetTopUIContext(void);

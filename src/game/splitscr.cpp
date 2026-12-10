@@ -4,6 +4,7 @@
 // keys and the texture name.
 // The truck icon is mpov_car.tex. Talks to: mrender, dashhelper, texture, world, amaster.
 #include "game/common.h"
+#include "game/mrender.h"
 #include "game/texture.h"
 #include "game/moduletag.h"
 #include "game/red.h"
@@ -21,13 +22,7 @@ extern "C" {
 extern s32 gScreenWidth;  // screen width
 extern s32 gScreenHeight;  // screen height
 void Begin2DDrawUnscaled(int tex);
-int BeginStripDraw(int n);
-void AddStripDrawVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int idx);
-void EndStripDraw(void);
-void EndTexturedDraw(void);
-PlainValMatrix* GetCameraMatrix(void);
 void GetScreenCameraFrame(PlainValMatrix* m);
-void SetRenderCamera(PlainValMatrix* cam);
 void FormatAndPrintText(f32 scale, u32 color, int flags, f32 x, f32 y, const char* fmt, ...);
 int SetFogEnabled(int on);
 int GetViewCount(void);       // player views

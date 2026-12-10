@@ -5,6 +5,7 @@
 // strings.
 // Talks to: betarace and amaster (race rules), tutorial, sound, ovlayout, locale.
 #include "game/common.h"
+#include "game/mrender.h"
 #include "game/texture.h"
 #include "game/valtable.h"
 #include "game/locale.h"
@@ -36,7 +37,6 @@ void DrawGartElemSolid(GartElem* e);
 void AwardBetaCar(int id, int kind, f32 v);
 f32 GetSlowMotionScale(void);
 f32 GetWorldTime(void);
-f32 GetWidescreenScale(void);
 int IsTutorialDone(void);
 int GetPhysPlayerCount(void);
 int IsCarRacing(int car);

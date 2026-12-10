@@ -6,6 +6,7 @@
 // IsCarInBoostArea is the wheel test.
 // Talks to: arenabnd (area shapes), ground, mrender and texture (drawing), the race rules (betarace).
 #include "game/common.h"
+#include "game/mrender.h"
 #include "game/texture.h"
 #include "game/valtable.h"
 #include "game/log.h"
@@ -125,11 +126,6 @@ class BoostMan;
 extern "C" {
 void AddPhysicsListener(IRaceListener* l);  // add race listener
 void RemovePhysicsListener(IRaceListener* l);  // remove race listener
-void BeginTexturedDrawWorld(s32 tex);
-int BeginStripDraw(int n);
-void AddStripDrawVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int idx);
-void EndStripDraw(void);
-void EndTexturedDraw(void);
 void fn_80160B14(void* p);
 void NormalizeVector(V2* v);
 void CalculateVectorDifference(V2* r, const V2* a, const V2* b);

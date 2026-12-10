@@ -4,6 +4,7 @@
 // from the strings.
 // Talks to: sfline, ground, model, world.
 #include "game/common.h"
+#include "game/model.h"
 #include "game/texture.h"
 #include "game/moduletag.h"
 #include "game/red.h"
@@ -18,10 +19,7 @@ extern "C" {
 f32 GetGroundHeightNoHint(f32 x, f32 z);  // ground height
 void GetStartLine(void* pos, void* dir);
 int ResourceExists(const char* name);
-s32 mrModelLoad(const char* name, int a, int b);  // load a model
-void mrModelUnload(s32 model);
 void DrawWholeModel(s32 model, const void* frame);
-void GetModelBox(s32 model, f32* box);
 int GetCurrentViewIndex(void);
 int GetViewCar(int a);
 f32 GetWorldFrameTime(void);

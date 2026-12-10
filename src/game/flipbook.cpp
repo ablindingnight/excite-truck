@@ -5,6 +5,7 @@
 // quad, cross-fading the two textures when "tex" blends. Names are guesses apart from the strings.
 // Talks to: valtable, texture; used by the effects.
 #include "game/common.h"
+#include "game/mrender.h"
 #include "game/texture.h"
 #include "game/valtable.h"
 #include <ctype.h>
@@ -22,9 +23,6 @@ char* strstr(const char* s, const char* sub);
 int strcasecmp(const char* a, const char* b);
 int sscanf(const char* s, const char* fmt, ...);
 int ResourceExists(const char* name);  // resource exists
-void BeginTexturedDrawWorld(s32 tex);
-void fn_802C8DB8(void* verts, int n, const u16* idx, int ni);
-void EndTexturedDraw(void);
 }
 
 void* operator new(size_t size, const char* tag);
@@ -33,7 +31,6 @@ void operator delete(void* p);
 void operator delete[](void* p);
 
 // Camera: common.h's PlainValMatrix.
-extern "C" const PlainValMatrix* GetCameraMatrix(void);
 
 struct FlipVert {
     V3 pos;     // offset 0x0

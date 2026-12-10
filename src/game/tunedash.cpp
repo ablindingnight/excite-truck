@@ -3,6 +3,7 @@
 // are guesses apart from the file names, element names and messages.
 // Talks to: ovlayout, dashhelper, uidraw, joy.
 #include "game/common.h"
+#include "game/mrender.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/halfblack.h"
@@ -22,8 +23,6 @@ void DrawTextElemDefault(TextElem* e);
 void DrawTextElementf(TextElem* e, const char* fmt, ...);
 void DrawLayoutTextF(ILayout* l, const char* name, const char* fmt, ...);
 void ResetTransformMatrix(PlainValMatrix* cam);
-void SetRenderCamera(PlainValMatrix* cam);
-void SetupCameraProjection(f32 a, f32 b, f32 c);
 int ReadJoyStatus(JoyStatus* pad, int chan);
 void FlushDashDrawing(void);
 }

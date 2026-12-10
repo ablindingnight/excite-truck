@@ -6,6 +6,8 @@
 // Main types: CarChunks, TerrainChunks, WoodChunks.
 // Talks to: efxman, trkefx, model, ground, random.
 #include "game/common.h"
+#include "game/model.h"
+#include "game/mrender.h"
 #include "game/log.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
@@ -183,10 +185,6 @@ void ReleaseModelInfo(ModelInfo* m);
 const char* GetImageRefName(const u8* tex);
 void AddModelRemaps(TexRemap* r, int n);
 int ResourceExists(const char* name);
-s32 mrModelLoad(const char* model, int a, int b);
-void mrModelUnload(s32 model);
-u32 SetRenderAmbientColor(u32 color);
-u32 SetRenderLightColor(u32 color);
 void DrawWholeModel(s32 model, const Chunk* c);
 int EfxRandomMod(int n);
 void BeginProfileZone(const char* a, const char* b);
