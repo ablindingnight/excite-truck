@@ -194,9 +194,9 @@ s32 ComputeBoneTransforms(const BoneSet* set, const Quat* pose, int n, BFrame* r
             t.t.y *= -1.0f;
             t.t.z *= -1.0f;
             TransformPointByMtx(&a.t, &t.t, &local);
-            Mat3Mul((Mat3*)&a, (const Mat3*)&t, (const Mat3*)&local);
+            Mat3Mul(&a.r, &t.r, &local.r);
             TransformPointByMtx(&wa->t, &a.t, &parent);
-            Mat3Mul((Mat3*)wa, (const Mat3*)&a, (const Mat3*)&parent);
+            Mat3Mul(&wa->r, &a.r, &parent.r);
         }
     }
     world[0].t.x = pose[0].x;
@@ -230,7 +230,7 @@ s32 UpdateBoneTransforms(const BoneSet* set, const BFrame* world, int n, BFrame*
             Mtx33 l = b->rest.r;
             TransposeMat3(&l);
             BFrame* s = &skin[d];
-            Mat3Mul((Mat3*)s, (const Mat3*)&w, &l);
+            Mat3Mul(&s->r, &w.r, &l);
             Vec3Storage tmp;
             RotateBoneVector(&tmp, &b->rest.t, s);
             BVec* t = &s->t;
