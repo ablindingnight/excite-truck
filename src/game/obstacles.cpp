@@ -201,8 +201,14 @@ struct ObDesc {
     f32 skin;          // offset 0x4C
     s32 type;          // offset 0x50
     u32 flags;         // offset 0x54
-    f32 a, b, c;       // offset 0x58 shape sizes (meaning varies by type)
-    f32 d, e, f, g;    // offset 0x64
+    f32 a, b;          // offset 0x58 shape sizes (meaning varies by type)
+    union {
+        struct {
+            f32 c, d, e;  // offset 0x60
+        };
+        PlainRVec3 centre;  // offset 0x60: the corner ball's centre (type 21)
+    };
+    f32 f, g;          // offset 0x6C
     u8 pad74[0xC];
     ValueNode* extra;  // offset 0x80
 };
@@ -620,9 +626,9 @@ void Obstacle::Init(BodyDesc* d) {
         }
         ReleaseModelInfo(m);
         if (ObAbsDiff(q->b, q->a) <= __float_epsilon[0]) {
-            shape = new ("obstacle:cornerball") SphereShape(this, ObFrameOf(this), k, skin, q->a, *(const RVec3*)&q->c);
+            shape = new ("obstacle:cornerball") SphereShape(this, ObFrameOf(this), k, skin, q->a, q->centre);
         } else {
-            shape = new ("obstacle:cornerball") FlatSphereShape(this, ObFrameOf(this), k, skin, q->a, q->b, *(const RVec3*)&q->c);
+            shape = new ("obstacle:cornerball") FlatSphereShape(this, ObFrameOf(this), k, skin, q->a, q->b, q->centre);
         }
         break;
     }

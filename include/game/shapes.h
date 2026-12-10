@@ -26,7 +26,7 @@ public:
     SphereShape(u32 data, u32 swap);  // from file data, byte-swapped when `swap`
     // Parameter form, inlined into every builder (ball, mutphob, obstacles, trackobj, wheel). The owner test reads
     // the member: trackobj passes a null owner and retail still keeps the call.
-    SphereShape(CollVolume* o, const RMtx* m, f32 k, f32 s, f32 r, const RVec3& c)
+    SphereShape(CollVolume* o, const RMtx* m, f32 k, f32 s, f32 r, const PlainRVec3& c)
         : CollShape(m, o, 'SPHR', k, s) {
         center = c;
         radius = r;
@@ -67,7 +67,7 @@ public:
 inline f32 FlatSphereBound(f32 a, f32 b) { return a > b ? a : b; }  // helper name unproven
 class FlatSphereShape : public SphereShape {
 public:
-    FlatSphereShape(CollVolume* o, const RMtx* m, f32 k, f32 s, f32 a, f32 b, const RVec3& c)
+    FlatSphereShape(CollVolume* o, const RMtx* m, f32 k, f32 s, f32 a, f32 b, const PlainRVec3& c)
         : SphereShape(o, m, k, s, FlatSphereBound(a, b), c) {
         across = a;
         along = b;
