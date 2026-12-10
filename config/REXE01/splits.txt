@@ -3438,7 +3438,7 @@ game/uiapi.cpp:
 	.rodata     start:0x802F9E68 end:0x802F9EE0
 	.data       start:0x8033CAE8 end:0x8033D780
 	.bss        start:0x80490510 end:0x804908B0
-	.sdata      start:0x8055B6A8 end:0x8055B860
+	.sdata      start:0x8055B6A8 end:0x8055B861
 	.sbss       start:0x8055EEF8 end:0x8055EF60
 	.sdata2     start:0x80563430 end:0x80563458
 
@@ -3447,7 +3447,6 @@ game/widgetwin.cpp:
 	.ctors      start:0x802ED3B0 end:0x802ED3B4
 	.data       start:0x8033D780 end:0x8033D806
 	.bss        start:0x804908B0 end:0x80490908
-	.sdata      start:0x8055B860 end:0x8055B868
 	.sbss       start:0x8055EF60 end:0x8055EF9A
 	.sdata2     start:0x80563458 end:0x80563490
 
@@ -3588,6 +3587,7 @@ game/stub19.cpp:
 	.text       start:0x8023995C end:0x802399AC
 	.ctors      start:0x802ED3F0 end:0x802ED3F4
 	.bss        start:0x804986E0 end:0x804986F8
+	.sdata      start:0x8055BAB8 end:0x8055BAC1
 	.sbss       start:0x8055F0F0 end:0x8055F0FC
 
 game/uioptions.cpp:
@@ -3596,7 +3596,7 @@ game/uioptions.cpp:
 	.rodata     start:0x802FA040 end:0x802FA068
 	.data       start:0x80340B58 end:0x803412D8
 	.bss        start:0x804986F8 end:0x80498754
-	.sdata      start:0x8055BAB8 end:0x8055BB30
+	.sdata      start:0x8055BAC8 end:0x8055BB30
 	.sbss       start:0x8055F100 end:0x8055F114
 	.sdata2     start:0x80563730 end:0x80563738
 

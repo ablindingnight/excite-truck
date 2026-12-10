@@ -148,13 +148,6 @@ static inline void XformVec(const UIXform* m, const VecP* in, VecP* out) {
     }
 }
 
-// The empty item name the menus give their hotkey rows (MenuItem(gEmptyKeyItemName, 6, ...)). It is all zero yet sits
-// in .sdata, so it was explicitly initialised; it follows uiapi's __sinit strings, so it is not uiapi's. It is
-// this unit's whole .sdata (0x8055B860, 8-aligned unit start; window's .sdata begins at 0x8055B868).
-#pragma explicit_zero_data on
-extern "C" char gEmptyKeyItemName[8] = "";
-#pragma explicit_zero_data off
-
 /* Helper unproven: retail creates 0.0f and the int-to-float bias BEFORE the other constants of DrawWindowCursor, so an
    unused static function with those two was compiled here (dead static functions keep their constants). */
 static f32 CursorCoord(int n) { if (n < 0) return 0.0f; return (f32)n; }

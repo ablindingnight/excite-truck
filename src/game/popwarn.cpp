@@ -681,7 +681,7 @@ int ShowTechDemo(void) {
 
 void ShowHome(void) { ShowBootLogoLayout("home.lyt"); }
 
-void ShowNeedControllers(void) { ShowOkDialog(gEmptyCallbackName, "Please plug in more controllers for Multi-Player"); }
+void ShowNeedControllers(void) { ShowOkDialog("", "Please plug in more controllers for Multi-Player"); }
 
 int ShowMultiMenu(void) {
     if (!AreFirstTwoControllersConnected()) {

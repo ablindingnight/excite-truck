@@ -16,12 +16,9 @@ typedef intptr_t MenuArg;
 // 0x7B (MenuItem(void)).
 #include "game/captionctx.h"
 
-// The empty names of key and callback items. Probably "" in their constructors below: the linker keeps one copy of each
-// such string, the first unit's. Spelled as data here, since the copies elsewhere would cost their units' data scores.
-extern "C" char gEmptyKeyItemName[8];
-extern char gEmptyFadeCallbackName[4];
-extern char gEmptyWindowCallbackName[4];
-extern char gEmptyCallbackName[8];
+// Key and callback items have the empty name "", written in their constructors below. Every unit that makes such an
+// item gets its own copy of the string and the linker keeps one, the first unit's: uiapi's for keys and stub19's for
+// the three callbacks.
 
 struct MenuItem {
     // Caption text with the context passed by reference.
@@ -85,7 +82,7 @@ struct MenuItem {
     // A key (type 6) and what it does or returns.
     MenuItem(int key, int result, int (*action)(int) = 0) {
         type = 6;
-        name = gEmptyKeyItemName;
+        name = "";
         data = (const void*)action;
         arg0 = result;
         arg1 = key;
@@ -93,21 +90,21 @@ struct MenuItem {
     // Callbacks (type 8): while the menu fades, when it closes and when it opens.
     MenuItem(void (*f)(int, float*, float)) {
         type = 8;
-        name = gEmptyFadeCallbackName;
+        name = "";
         data = (const void*)f;
         arg0 = 2;
         arg1 = 0;
     }
     MenuItem(void (*f)(struct Window*)) {
         type = 8;
-        name = gEmptyWindowCallbackName;
+        name = "";
         data = (const void*)f;
         arg0 = 1;
         arg1 = 0;
     }
     MenuItem(void (*f)(void)) {
         type = 8;
-        name = gEmptyCallbackName;
+        name = "";
         data = (const void*)f;
         arg0 = 0;
         arg1 = 0;

@@ -263,11 +263,6 @@ public:
 
 static OptValues sCur;    // lbl_8049870C
 static OptValues sSaved;  // lbl_80498730
-#pragma explicit_zero_data on
-char gEmptyFadeCallbackName[4] = "";  // menu.h's empty item names, one per callback row type
-char gEmptyWindowCallbackName[4] = "";
-char gEmptyCallbackName[8] = "";
-#pragma explicit_zero_data reset
 s32 gOptionsMenuIndex = -1;
 EraseButton* gEraseButton;
 
