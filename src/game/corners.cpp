@@ -2,6 +2,8 @@
 // the ground with spring/friction impulses, allocated from a pooled free store. Names are
 // guesses apart from the messages.
 #include "game/common.h"
+#include "game/tadds.h"
+#include "game/tscale.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 #include "game/rvec.h"
@@ -37,17 +39,7 @@ static inline void MulVec(RVec3* out, const RVec3* in, const RMat33* m) {
     }
 }
 
-static inline void Scale(RVec3* v, f32 s) {
-    v->x = v->x * s;
-    v->y = v->y * s;
-    v->z = v->z * s;
-}
 
-static inline void AddScaled(RVec3* v, const RVec3* d, f32 s) {
-    v->x = v->x + d->x * s;
-    v->y = v->y + d->y * s;
-    v->z = v->z + d->z * s;
-}
 
 struct CornerBlock {
     CornerBlock(void) {
@@ -112,7 +104,7 @@ void Corner::Hit(RigidBody* b) {
         n.y = p.y - b->mtx.pos.y;
         n.z = p.z - b->mtx.pos.z;
         PSVECNormalize((Vec*)&n, (Vec*)&n);
-        Scale(&n, -1.0f);
+        TScale(&n, &n, -1.0f);
         depth = 0.2f;
     }
     if (depth > 0.0f) {
@@ -121,7 +113,7 @@ void Corner::Hit(RigidBody* b) {
         vt.x = v.x + n.x * -vn;
         vt.y = v.y + n.y * -vn;
         vt.z = v.z + n.z * -vn;
-        AddScaled(&vel, &vt, 1.0f / 59.94f);  // one NTSC frame
+        TAddS(&vel, &vel, &vt, 1.0f / 59.94f);  // one NTSC frame
         f32 mag = PSVECMag((Vec*)&vel);
         if (mag > 0.02f) {
             f32 s = 0.02f / mag;
