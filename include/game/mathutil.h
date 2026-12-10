@@ -18,6 +18,8 @@ inline f32 InvLerp(f32 lo, f32 hi, f32 v) { return (v - lo) / (hi - lo); }
 inline f32 Dot3(f32 a, f32 b, f32 c, f32 d, f32 e, f32 f) { return a * b + c * d + e * f; }
 // x*x + y*y
 inline f32 Len2(f32 x, f32 y) { return x * x + y * y; }
+// a 2D dot product: a.x*b.x + a.y*b.y (six units carried their own copy)
+inline f32 Dot2D(f32 ax, f32 ay, f32 bx, f32 by) { return ax * bx + ay * by; }
 inline f32 Sq(f32 x) { return x * x; }
 // a product whose second factor arrives as an inline parameter (keeps the variable first)
 inline f32 Mul(f32 a, f32 b) { return a * b; }

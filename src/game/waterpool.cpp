@@ -776,14 +776,13 @@ void AddWaterPoolHeight(WaterPool* p, int x, int y, f32 amount) {
     h[i] = MIN(v, 32767);
 }
 
-static inline f32 Dot2(f32 ax, f32 ay, f32 bx, f32 by) { return ax * bx + ay * by; }
 
 int IsPointInWaterPool(WaterPool* p, const Vec* at) {
     int in = 0;
     ValPoint d;
     SetPt(&d, at->x - p->origin.x, at->z - p->origin.z);
-    f32 v = Dot2(d.x, d.y, p->dyx, p->dyz);
-    f32 u = Dot2(d.x, d.y, p->dxx, p->dxz);
+    f32 v = Dot2D(d.x, d.y, p->dyx, p->dyz);
+    f32 u = Dot2D(d.x, d.y, p->dxx, p->dxz);
     int inside = 0;
     if (InRange(u, 0.5f, p->nx - 1.5f) && InRange(v, 0.5f, p->ny - 1.5f)) {
         inside = 1;
@@ -826,8 +825,8 @@ void SplashBodyInPool(WaterPool* p, const Vec* at, const Vec* vel, f32 r) {
     f32 speed = Mag2(v.x, v.y);
     f32 inv = 1.0f / speed;
     MadPt(&q, d, v, depth * inv);
-    int gx = Round(Dot2(q.x, q.y, p->dxx, p->dxz));
-    int gy = Round(Dot2(q.x, q.y, p->dyx, p->dyz));
+    int gx = Round(Dot2D(q.x, q.y, p->dxx, p->dxz));
+    int gy = Round(Dot2D(q.x, q.y, p->dyx, p->dyz));
     if (gx < 1 || gx >= p->nx - 1 || gy < 1 || gy >= p->ny - 1) {
         return;
     }

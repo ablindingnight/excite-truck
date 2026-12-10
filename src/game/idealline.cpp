@@ -32,12 +32,11 @@ extern "C" PathSet* GetRacingLines(void);
 
 extern "C" {
 
-static inline f32 Dot4(f32 ax, f32 ay, f32 bx, f32 by) { return ax * bx + ay * by; }
 f32 DotFromOrigin2D(const V2* dir, const V2* p, const V2* origin) {
     V2 d;
     d.x = p->x - origin->x;
     d.y = p->y - origin->y;
-    return Dot4(dir->x, dir->y, d.x, d.y);
+    return Dot2D(dir->x, dir->y, d.x, d.y);
 }
 
 }  // extern "C"
@@ -86,7 +85,7 @@ IdealPoint* FindClosestIdealPoint(V2* p, V2* d, CenterLine* line) {
             V2 v;
             v.x = p->x - seg->pos.x;
             v.y = p->y - seg->pos.y;
-            f32 x = __fabs(Dot4(seg->dir.y, -seg->dir.x, v.x, v.y));
+            f32 x = __fabs(Dot2D(seg->dir.y, -seg->dir.x, v.x, v.y));
             if (x < best) {
                 found = seg;
                 best = x;
@@ -102,7 +101,7 @@ IdealPoint* FindClosestIdealPoint(V2* p, V2* d, CenterLine* line) {
             f32 a;
             v.x = p->x - seg->pos.x;
             v.y = p->y - seg->pos.y;
-            a = Sq(DotFromOrigin2D(&seg->dir, p, &seg->pos)) + Sq(Dot4(seg->dir.y, -seg->dir.x, v.x, v.y));
+            a = Sq(DotFromOrigin2D(&seg->dir, p, &seg->pos)) + Sq(Dot2D(seg->dir.y, -seg->dir.x, v.x, v.y));
             if (a < best) {
                 found = seg;
                 best = a;
@@ -420,7 +419,7 @@ void IdealFollower::Start(V2* p, V2* d, int resetTimes, IdealPoint* start) {
     latSpeed = 0.0f;
     speed = 0.0f;
     travel = il.seg->dist + il.seg->len * il.t;
-    lateral = Dot4(dir.y, -dir.x, off.x, off.y);
+    lateral = Dot2D(dir.y, -dir.x, off.x, off.y);
     last = 0;
     prev = 0;
 }
@@ -469,7 +468,7 @@ int IdealFollower::Track(V2* p, f32* progress) {
     f32 oldTravel = travel;
     f32 oldLateral = lateral;
     travel = il.seg->dist + il.seg->len * il.t;
-    lateral = Dot4(dir.y, -dir.x, off.x, off.y);
+    lateral = Dot2D(dir.y, -dir.x, off.x, off.y);
     bool jump = moved || Differ(old, il);
     if (!jump) {
         speed = travel - oldTravel;

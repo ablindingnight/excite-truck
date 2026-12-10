@@ -73,7 +73,6 @@ public:
 };
 
 
-static inline f32 Dot4(f32 ax, f32 ay, f32 bx, f32 by) { return ax * bx + ay * by; }
 
 enum { FALSE_, TRUE_ };
 
@@ -350,7 +349,7 @@ int OffsetIdealLine(IdealLineRes* line, f32 at, f32 amount, f32 radius) {
 int fn_801388F4(IdealPoint* p) {
     V2 d = p->dir;
     Perp(&d);
-    return Dot4(d.x, d.y, p->next->dir.x, p->next->dir.y) < 0.0f ? TRUE_ : FALSE_;
+    return Dot2D(d.x, d.y, p->next->dir.x, p->next->dir.y) < 0.0f ? TRUE_ : FALSE_;
 }
 
 void ApplyIdealLineOffset(IdealLineRes* res, f32* v) { OffsetIdealLine(res, v[0], v[1], v[2]); }

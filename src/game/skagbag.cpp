@@ -4,6 +4,7 @@
 // parent bags around it, taking points quadrant by quadrant and rescaling them. Each point then looks up six
 // ids for the caller. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/mathutil.h"
 #include "game/moduletag.h"
 #include "game/v2.h"
 
@@ -182,7 +183,6 @@ SkagGrid* gSkagGrids[128];      // by radius
 // Moves a point of a size x size square into the frame of its quadrant.
 // NOTE (verdict: legitimate source, user-approved via TC 2026-12-02; helper name unproven): an ordinary 2D dot helper,
 // as TP JGeometry.h / TWW 2D dot; its inline return is a real force-load boundary (CInline_ReturnCheck).
-static inline f32 Dot2(f32 ax, f32 bx, f32 ay, f32 by) { return ax * bx + ay * by; }
 inline void SkagPoint::Place(const f32* pt, f32 size, f32 mid) {
     V2C s;
     f32 dx = pt[0] - size * mid;
@@ -205,8 +205,8 @@ inline void SkagPoint::Place(const f32* pt, f32 size, f32 mid) {
     s.Set((pt[0] - size * mid) / size, (pt[1] - size * mid) / size);
     u = kAxes[k];
     v = kAxes[(k + 1) & 3];
-    x = Dot2(u[0], s.x, u[1], s.y);
-    y = Dot2(v[0], s.x, v[1], s.y);
+    x = Dot2D(u[0], u[1], s.x, s.y);
+    y = Dot2D(v[0], v[1], s.x, s.y);
 }
 
 // Inverse of Place: back into a size x size square.
