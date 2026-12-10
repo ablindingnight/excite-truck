@@ -101,9 +101,9 @@ void fn_80297980(void) {}
 
 void fn_80297984(void) {}
 
-void fn_80297988(ShadowCaster* c) { AddShadowCaster(c); }
+void RegisterShadowCaster(ShadowCaster* c) { AddShadowCaster(c); }
 
-void fn_8029798C(void* model, const ValMatrix* mtx, u32 color, f32 alpha, f32 radius) {
+void AddStaticShadow(void* model, const ValMatrix* mtx, u32 color, f32 alpha, f32 radius) {
     StoreStaticShadow(model, mtx, color, alpha, radius);
 }
 

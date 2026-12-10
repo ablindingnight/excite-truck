@@ -412,8 +412,8 @@ void PhysTaskSetSolGroup(void*);
 SolFile* LoadSolFile(const char* name);
 void GetGroundHeightAt(f32 x, f32 z, f32* y, int a);
 f32 GetGroundHeightNoHint(f32 x, f32 z);
-void fn_8029798C(const char* model, const PlainValMatrix* f, u32 mask, f32 extend, f32 cutoff);
-void fn_80297988(StaticObject* o);
+void AddStaticShadow(const char* model, const PlainValMatrix* f, u32 mask, f32 extend, f32 cutoff);
+void RegisterShadowCaster(StaticObject* o);
 void SpawnBigRing(const PlacedObj* o, f32 a);
 void AddManualFabric(const char* table, const PlacedObj* o);
 Sound3D* Create3DSound(const char* name, int cls, const RVec3* vel, const PVec* pos);
@@ -1576,7 +1576,7 @@ inline StaticOb::StaticOb(ObstacleObjDesc* d, const PlainValMatrix* f, PlainValM
                 }
             }
         }
-        fn_8029798C(d->shadow.model, &frame, mask, d->shadow.extend, d->shadow.cutoff);
+        AddStaticShadow(d->shadow.model, &frame, mask, d->shadow.extend, d->shadow.cutoff);
     }
 }
 
@@ -1584,7 +1584,7 @@ inline StaticObject::StaticObject(const char* name, const char* mdl, FacingFn fn
     : AnimModel(name, mdl) {
     facing = fn;
     if (InitShadow(s)) {
-        fn_80297988(this);
+        RegisterShadowCaster(this);
     }
     noDraw = vis;
     if (vis) {

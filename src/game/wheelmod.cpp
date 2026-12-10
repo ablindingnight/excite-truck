@@ -38,7 +38,7 @@ void GetModelBox(int model, f32* bounds);
 f32 GetSquaredDistanceToCamera(const ValVec3* p);  // squared distance to the camera
 f32 GetViewAspectScale(int view);          // zoom
 int SnapToGroundKeepHint(s16* hint, ValVec3* p);  // ground below
-void fn_80297988(void* obj);
+void RegisterShadowCaster(void* obj);
 }
 
 extern f32 __float_epsilon[];  // FLT_EPSILON
@@ -654,7 +654,7 @@ WheelAnim::WheelAnim(const char* name) {
     Bind(name);
     memset(&slot, 0, sizeof(WheelSlot));
     wheel = 0;
-    fn_80297988(this);
+    RegisterShadowCaster(this);
 }
 
 WheelAnim::~WheelAnim(void) {}

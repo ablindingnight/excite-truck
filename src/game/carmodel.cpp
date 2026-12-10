@@ -132,7 +132,7 @@ void FreeDriverModel(void* p);
 void DrawDriverModel(void* p, CarDrawView* c, int a);
 void* GetCarLayout(const char* name);
 void DecrementLayoutReference(void* p);
-void fn_80297988(CarModel* m);
+void RegisterShadowCaster(CarModel* m);
 void fn_802AB770(s32 index);
 void RestoreStuntFog(void);
 ValueTable* LoadValueTable(const char* name);
@@ -894,7 +894,7 @@ void LoadCarModelDetails(CarModel* m, const char* name, s32 x, s32 inst, const c
         if (i > 0) {
             ModelInfo* mi = GetModelInfo(m->shadows[0].model);
             m->shadowRadius = mi->radius + PSVECMag(&mi->center);
-            fn_80297988(m);
+            RegisterShadowCaster(m);
         } else {
             m->shadowRadius = 0.0f;
         }
