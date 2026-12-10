@@ -4,6 +4,8 @@
 // reference counted. Drawing picks the frame at time t, eases towards the next one and draws a camera-facing
 // quad, cross-fading the two textures when "tex" blends. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/tadds.h"
+#include "game/tscale.h"
 #include "game/moduletag.h"
 #include "game/plainvec.h"
 #include "game/mathutil.h"
@@ -94,21 +96,10 @@ FlipBook* gFlipBooks;
 
 extern "C" {
 
-// Billboard corner maths (names and forms unproven).
-static inline void FlipDirectionAddScaled(ValVec3* o, const ValVec3* a, f32 s) {
-    o->x += a->x * s;
-    o->y += a->y * s;
-    o->z += a->z * s;
-}
 static inline void FlipCornerAdd(ValVec3* o, const ValVec3* a, const ValVec3* b) {
     o->x = a->x + b->x;
     o->y = a->y + b->y;
     o->z = a->z + b->z;
-}
-static inline void FlipCornerMad(ValVec3* o, const ValVec3* a, const ValVec3* b, f32 s) {
-    o->x = a->x + b->x * s;
-    o->y = a->y + b->y * s;
-    o->z = a->z + b->z * s;
 }
 
 void DrawFlipbookQuad(const V3* p, u32 color, s32 tex, f32 size, f32 u1, f32 u2, f32 v1, f32 v2) {
@@ -119,12 +110,12 @@ void DrawFlipbookQuad(const V3* p, u32 color, s32 tex, f32 size, f32 u1, f32 u2,
     d.x = m->basis.x.x * -size;
     d.y = m->basis.x.y * -size;
     d.z = m->basis.x.z * -size;
-    FlipDirectionAddScaled(&d, &m->basis.y, size);
+    TAddSTo(&d, &m->basis.y, size);
     FlipCornerAdd(&v[0].pos, p, &d);
-    FlipCornerMad(&v[2].pos, p, &d, -1.0f);
-    FlipDirectionAddScaled(&d, &m->basis.x, 2.0f * size);
+    TAddS(&v[2].pos, p, &d, -1.0f);
+    TAddSTo(&d, &m->basis.x, 2.0f * size);
     FlipCornerAdd(&v[1].pos, p, &d);
-    FlipCornerMad(&v[3].pos, p, &d, -1.0f);
+    TAddS(&v[3].pos, p, &d, -1.0f);
     uv[0] = u1;
     uv[1] = v1;
     uv[2] = u2;
