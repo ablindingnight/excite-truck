@@ -1099,7 +1099,7 @@ enum SurfFmt { SURF_FMT_FACING = 0x1A };
 
 void FixupVertexSurf(Surf* s, u32 base, const char* name) {
     FixupSurfaceHeader(s, base);
-    SwapWord((u8*)s + 0x2C);
+    SwapWord(&s->dlSize);
     SwapWord((u8*)s + 0x30);
     RelocatePointer((u32*)&s->dl, base);
     if ((SurfFmt)s->fmt == SURF_FMT_FACING) {
