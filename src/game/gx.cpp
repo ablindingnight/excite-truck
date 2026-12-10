@@ -1419,14 +1419,13 @@ void UpdateRenderState(void) {
     }
 }
 
-/* Helper name unproven: the fitted field of view; the boundary is needed (in place: UpdateGxProjection 100 -> 99.71) */
-static inline f32 FovFit(f32 half, f32 a) { return 2.0f * (f32)atan((f32)tan(half) / a); }
 
 /* Helper name unproven: the projection for the current zoom (and the screenshot tile); the inline boundary is
    needed (body in place: UpdateGxProjection 38 rows) */
 static inline void SetZoomProjection(f32 k) {
     f32 aspect = gGxViewSetup.aspect * (k / gGxViewSetup.zoom);
-    f32 fovy = FovFit(0.5f * gGxViewSetup.fovy, aspect);
+    f32 half = 0.5f * gGxViewSetup.fovy;
+    f32 fovy = 2.0f * (f32)atan((f32)tan(half) / aspect);
     f32 m[4][4];
     C_MTXPerspective((f32 (*)[4])(m), fovy / 0.017453292f, aspect, gGxViewSetup.nearZ, gGxViewSetup.farZ);
     if (gRenderTargetTex == 0 && gScreenshotTile >= 0 && gScreenshotTile < gScreenshotTilesX * gScreenshotTilesY) {
