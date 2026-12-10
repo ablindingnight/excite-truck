@@ -128,7 +128,7 @@ int IsLoadingActive(void);
 extern "C" {
 CamDriver* GetDeityCar(int id);
 int IsPhysicsPaused(void);
-extern f32 lbl_8055F528;  // fov range by speed
+extern f32 gLowSpeedFov;  // fov range by speed
 extern f32 gReferenceFov;
 extern f32 gBoostFov;  // boost fov
 extern f32 gNormalFov;  // normal fov
@@ -144,7 +144,7 @@ static inline int Above(f32 v, f32 k) { return v > k; }
 f32 CalculateCameraFieldOfView(const CamRec* cr) {
     f32 fov;
     f32 r = ScaleFovForSplitScreen(!Boosting(cr->car) ? gNormalFov : gBoostFov);
-    f32 lo = lbl_8055F528;
+    f32 lo = gLowSpeedFov;
     fov = ScaleFovForSplitScreen(Lerp(lo, gReferenceFov, cr->speedFrac));
     CarBody* car = cr->car;
     int boost = 0;
@@ -725,7 +725,7 @@ void UpdateChaseCameraView(CamRec* c) {
 
 
 // The four view angles are set by the static initialiser in retail (not constant data): 75, 95, 125 and 110 degrees.
-f32 lbl_8055F528 = DegToRad(75.0f);
+f32 gLowSpeedFov = DegToRad(75.0f);
 f32 gReferenceFov = DegToRad(95.0f);  // reference field of view
 f32 gBoostFov = DegToRad(125.0f);
 f32 gNormalFov = DegToRad(110.0f);
