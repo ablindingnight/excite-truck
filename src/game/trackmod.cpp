@@ -413,7 +413,6 @@ void CopyTrackVertex(void* dst, const void* src);
 void CopyVector3Components(f32* dst, const PlainRVec3& src);
 f32 TrackAtan2(f32 y, f32 x);
 void NormalizeVec3(TVec* v);
-void fn_801F3E60(void);
 
 // Billboard frame facing the camera, upright.
 void CalculateBillboardFrame(TFrame* f) {
