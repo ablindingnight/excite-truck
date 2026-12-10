@@ -807,15 +807,11 @@ public:
         }
         return 0;
     }
-    /* Helper name unproven */
-    void SetInterpolatedMorph(int t, f32 a, f32 b) {
-        Set(Lerp(a, b, Ramp(t, 0.0f, length)));
-    }
     virtual void Update(void) {
         if (state == 2) {
             int t = gPhysicsFrame - startFrame - delay;
             if (t >= 0) {
-                SetInterpolatedMorph(t, from, to);
+                Set(LerpRange(0.0f, length, from, to, t));
             }
             if (t >= length) {
                 state = 3;
