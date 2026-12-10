@@ -1738,7 +1738,6 @@ void UpdateAiLinePosition(AIDriver* d, f32 t) {
 // the line direction there.
 // Squared length (name unproven): retail evaluates the squares inside an inline, which is what orders them
 // against the caller's other float work.
-static inline f32 MagSq(const V2& v) { return v.x * v.x + v.y * v.y; }
 
 void UpdateAiLineState(AIDriver* d) {
     if (d->asleep) {
@@ -1778,7 +1777,7 @@ void UpdateAiLineState(AIDriver* d) {
         V2 dir;
         il.Pos(&pos);
         il.Dir(&dir);
-        f32 inv = 1.0f / (f32)sqrt(MagSq(dir));
+        f32 inv = 1.0f / (f32)sqrt(Len2(dir.x, dir.y));
         dir.x *= inv;
         dir.y *= inv;
         d->drive.linePos.x = pos.x;
