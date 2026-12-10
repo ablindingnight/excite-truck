@@ -125,6 +125,7 @@ extern f32 __float_epsilon[];    // FLT_EPSILON
 
 
 #include "game/mat3_inl.h"
+#include "game/eventtype.h"
 
 // Ground fire patches: a parallelogram of flames snapped to the ground.
 struct FireRing {
@@ -436,7 +437,7 @@ void InitializeFireSystems(void) {
     gBackfireManager = new ("BackfireMan") BackfireMan;
     gTorchFireManager = new ("TorchFireMan") TorchFireMan;
     gBoostFireManager = new ("BoostFireMan") BoostFireMan;
-    if (GetWorldRaceOpts()->mode == 0x180201) {
+    if (GetWorldRaceOpts()->mode == kEventZone) {
         InitializeTorchFire();
     } else {
         gTorchFireParticles = 0;

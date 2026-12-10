@@ -8,6 +8,7 @@
 #include "game/gamemodector.h"
 #include "game/racesetup.h"
 #include "game/gamedb.h"
+#include "game/eventtype.h"
 
 extern "C" {
 void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
@@ -84,13 +85,13 @@ extern "C" {
 
 GameMode* CreateArenaMaster(const RaceSetup* s) {
     switch (s->opts.type) {
-    case 0x180201:
+    case kEventZone:
         return CreateZoneMaster(s);
-    case 0x180303:
+    case kEventFreestyle:
         return CreateRingChalMaster(s);
-    case 0x180302:
+    case kEventExcite:
         return CreateBetaMaster(s);
-    case 0x180304:
+    case kEventCrush:
         return CreateCrushMaster(s);
     default:
         GamePanic("Can't create master for arena event 0x%x", s->opts.type);

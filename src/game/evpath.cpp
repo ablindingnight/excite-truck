@@ -43,6 +43,7 @@ public:
 
 // A list with an inline buffer; the base destructor clears the header.
 #include "game/arraybase.h"
+#include "game/eventtype.h"
 
 template <typename T, int N>
 class FixedArray : public ArrayBase<T> {
@@ -261,8 +262,8 @@ void LoadScreenAssets(void) {
     gEventPathObjects->AddImage("meter_major", "ep_ticker.art", 1);
     gEventPathObjects->AddImage("meter_tick", "ep_ticker.art", 2);
     gEventPathObjects->AddImage("meter_finger", "ep_ticker.art", 4);
-    gEventPathObjects->AddImage(GetEventTypeName(0x180201), "event_icons.art", 1);
-    gEventPathObjects->AddImage(GetEventTypeName(0x180302), "event_icons.art", 2);
+    gEventPathObjects->AddImage(GetEventTypeName(kEventZone), "event_icons.art", 1);
+    gEventPathObjects->AddImage(GetEventTypeName(kEventExcite), "event_icons.art", 2);
     gEventPathObjects->AddImage("Time Attack", "event_icons.art", 1);
     gEventPathObjects->AddImage("bronze", "ep_cupicon1.art", 0);
     gEventPathObjects->AddImage("silver", "ep_cupicon1.art", 1);

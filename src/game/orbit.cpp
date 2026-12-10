@@ -17,6 +17,7 @@
 #include "game/mathutil.h"
 #include "game/ease.h"
 #include <math.h>
+#include "game/eventtype.h"
 
 extern "C" {
 int strcmp(const char* a, const char* b);
@@ -429,7 +430,7 @@ void InitializeOrbitParameters(int n, const CarDef* cars, const RaceExtra* race)
     for (int i = 0; i < n; i++) {
         gOrbitCarStates->Add()->Set(i, cars[i].type == 'P');
     }
-    gOrbitEnabled = race->type != 0x180304;
+    gOrbitEnabled = race->type != kEventCrush;
     gOrbitTurtle = 0;
     gOrbitBoostBounds = 0;
 }

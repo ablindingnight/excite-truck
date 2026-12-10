@@ -8,6 +8,7 @@
 #include "game/mathutil.h"
 #include <revolution/MTX/vec.h>
 #include "macros.h"
+#include "game/eventtype.h"
 
 struct TagObj {
     u8 pad0[0x24];
@@ -87,7 +88,7 @@ void fn_802A7C64(void) {}
 void DrawCarPlaceTags(void);
 
 void DrawCarTags(void) {
-    if (!IsInterludePlaying() && GetWorldRaceOpts()->type != 0x180304) {
+    if (!IsInterludePlaying() && GetWorldRaceOpts()->type != kEventCrush) {
         DrawCarPlaceTags();
     }
 }

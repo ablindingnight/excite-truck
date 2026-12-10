@@ -6,6 +6,7 @@
 #include "game/raceopts.h"
 #include "game/gamedb.h"
 #include "game/haschild.h"
+#include "game/eventtype.h"
 
 extern "C" {
 int strcasecmp(const char* a, const char* b);
@@ -103,11 +104,11 @@ extern "C" {
 
 const char* GetEventString(int event) {
     switch (GetEvent(event)->type) {
-    case 0x180302:
+    case kEventExcite:
         return "excite";
-    case 0x180201:
+    case kEventZone:
         return "zone";
-    case 0x180303:
+    case kEventFreestyle:
         return "fs";
     }
     return NULL;

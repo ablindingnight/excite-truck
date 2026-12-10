@@ -25,6 +25,7 @@ const char* gLastMpDifficultyKey = "last_mp_difficulty";
 
 // The course stats table (mstats.cpp).
 #include "game/statstable.h"
+#include "game/eventtype.h"
 
 struct NamedValue {
     const char* name;
@@ -111,7 +112,7 @@ extern "C" {
 
 
 int CheckTrackUnlock(EventInfo* ev, const char* track) {
-    u32 ok = ev->type == 0x180302;
+    u32 ok = ev->type == kEventExcite;
     if (ok) {
         ok = FindUnlock(ev, gEventUnlockList) != -1;
     }

@@ -30,6 +30,7 @@ void* operator new(size_t size, const char* tag);
 #include "game/vehcolor.h"
 #include "game/identevent.h"
 #include "game/mcchunk.h"
+#include "game/eventtype.h"
 
 struct Units {
     u8 unk0[0x10];
@@ -378,7 +379,7 @@ BOOL RealStatistic::IsNewRecord(f32 v) {
             if (ev >= 0) {
                 EventInfo* e = ::GetEvent(ev);
                 compare = STF_COMPARE_HIGHER;
-                if (e->type == 0x180302) {
+                if (e->type == kEventExcite) {
                     compare = STF_COMPARE_LOWER;
                 }
             }
@@ -739,7 +740,7 @@ int FindHighScorePos(HighScoreList* list, s32 event, s32 score, f32 time) {
             break;
         }
         if (score == list->entries[i].score) {
-            if (ev->type == 0x180302) {
+            if (ev->type == kEventExcite) {
                 if (list->entries[i].time > time) {
                     break;
                 }

@@ -87,6 +87,7 @@ struct CarDrawView {
 #include "game/carres.h"
 #include "game/strcat.h"
 #include "game/vecmul.h"
+#include "game/eventtype.h"
 
 struct Joint;
 
@@ -354,7 +355,7 @@ CarModel::CarModel(Racer* r, const CarDef* d) {
     if (r->tag == 'PCAR') {
         SyncOptionBool(1, "draw_player_wheel", &drawWheel);
     }
-    if (r->tag == 'PCAR' && GetWorldRaceOpts()->type == 0x180304) {
+    if (r->tag == 'PCAR' && GetWorldRaceOpts()->type == kEventCrush) {
         gPlayerCarModel = this;
     }
 }

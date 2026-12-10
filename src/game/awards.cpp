@@ -67,6 +67,7 @@ CarInfo* GetCarInfo(int car);
 struct ArtXform;  // artanim.cpp
 #include "game/artplayer.h"
 #include "game/safedelete.h"
+#include "game/eventtype.h"
 
 struct StatDesc {
     s32 event;
@@ -640,7 +641,7 @@ void UpdateRecordAnimation(Results* r, StatsModule* m) {
         return;
     }
     RealStatistic rec(IdentGetCurrentSlot(), 0x20507, m->event, m->difficulty);
-    int normal = GetEvent(m->event)->type == 0x180302;
+    int normal = GetEvent(m->event)->type == kEventExcite;
     const char* newTitle = normal ? GetLocalizedString("RecordsAnim:NEW_TIME_RECORD")
                                   : GetLocalizedString("RecordsAnim:NEW_EXTRA_TIME_RECORD");
     const char* title = normal ? GetLocalizedString("RecordsAnim:TIME_RECORD")

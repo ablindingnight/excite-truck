@@ -14,6 +14,7 @@
 #include <revolution/MTX/vec.h>
 #include "game/mathutil.h"
 #include <math.h>
+#include "game/eventtype.h"
 
 // LdVec: rvec.h's RVec3.
 // One leg of the tips camera sequence.
@@ -236,13 +237,13 @@ void DrawLoadingText(u32 color) {
 
 void GetTipKey(int idx, s32 type, char* buf, u32 size) {
     switch (type) {
-    case 0x180303:
+    case kEventFreestyle:
         SafeSprintf(buf, size, "TipsRing:T%d_DESC", idx + 1);
         break;
-    case 0x180201:
+    case kEventZone:
         SafeSprintf(buf, size, "TipsZone:T%d_DESC", idx + 1);
         break;
-    case 0x180304:
+    case kEventCrush:
         SafeSprintf(buf, size, "TipsCrush:T%d_DESC", idx + 1);
         break;
     default:
@@ -638,7 +639,7 @@ void LoadingBegin(EventInfo* __restrict info, s32 difficulty) {
     s32 id = info->id;
     gLoadingDifficulty = difficulty;
     gLoadingEvent = id;
-    gShowLoadingTip = type != 0x180302;
+    gShowLoadingTip = type != kEventExcite;
     ev = GetEvent(gLoadingEvent);
     GetTrack(ev->track);
     gLoadingRaceGoals.laps = ev->laps;

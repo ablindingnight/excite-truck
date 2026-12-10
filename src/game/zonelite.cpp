@@ -10,6 +10,7 @@
 #include "game/raceprog.h"
 #include "game/raceopts.h"
 #include <revolution/MTX/vec.h>
+#include "game/eventtype.h"
 
 extern "C" {
 f32 GetGroundHeightNoHint(f32 x, f32 z);  // ground height
@@ -90,7 +91,7 @@ RVec3 GetBannerGroundPoint(const V2& p) {
 bool fn_802A9048(void) {
     u32 f = GetWorldRaceOpts()->type;
     bool r = false;
-    if ((f & 0x100) && f != 0x180303 && f != 0x180304) {
+    if ((f & kEventRaceFlag) && f != kEventFreestyle && f != kEventCrush) {
         r = true;
     }
     return r;

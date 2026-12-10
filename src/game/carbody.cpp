@@ -35,6 +35,7 @@
 #include "game/units.h"
 #include <math.h>
 #include "game/lerpmtx.h"
+#include "game/eventtype.h"
 
 
 template <class O, class P, class V> static inline void CbProbe(O* a, O* b, const P* pos, const V* vel, f32 ka, f32 kb) { a->x = pos->x + vel->x * ka; a->y = pos->y + vel->y * ka; a->z = pos->z + vel->z * ka; b->x = pos->x + vel->x * kb; b->y = pos->y + vel->y * kb; b->z = pos->z + vel->z * kb; }
@@ -605,7 +606,7 @@ void CarBody::Init(BodyDesc* d) {
     f5AC = -In(chassis->GetFloat("susp_y", 0.0f));
     f5B0 = setup.f128;
     f5A8 = Mph(1000.0f);
-    if (GetPhysicsRaceOpts()->type != 0x180201) {
+    if (GetPhysicsRaceOpts()->type != kEventZone) {
         f5A8 = Mph(f2C8 + chassis->GetFloat("speed_limiter", f5A8));
     } else if (!gZoneLimiterShown) {
         gZoneLimiterShown = 1;
@@ -649,7 +650,7 @@ void CarBody::Init(BodyDesc* d) {
         trees = 1;
     }
     f25C8 = trees;
-    if (GetPhysicsRaceOpts()->type == 0x180304) {
+    if (GetPhysicsRaceOpts()->type == kEventCrush) {
         f25C8 = 1;
     }
     ResetCarBody(this);
@@ -3336,7 +3337,7 @@ BodyTune* fn_8018AE5C(CarBody*) {
 }
 
 f32 fn_8018AE7C(CarBody* p) {
-    if (GetPhysicsRaceOpts()->type == 0x180304) {
+    if (GetPhysicsRaceOpts()->type == kEventCrush) {
         return 0.15f;
     }
     if (Positive(p->turboTimeLeft)) {

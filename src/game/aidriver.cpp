@@ -70,6 +70,7 @@ struct AICarInfo {
 };
 
 #include "game/idriver.h"
+#include "game/eventtype.h"
 
 // Defined in aicar.cpp (its key function ~AIDriver and the table live there); same overrides declared here.
 class AIDriver : public IDriver {
@@ -356,7 +357,7 @@ IDriver* GetArenaDriverByType(u32 type) {
     IDriver* d = GetGameMode()->CreateDriver();
     if (!d) {
         switch (type) {
-        case 0x180201:
+        case kEventZone:
             d = CreateAIDriver();
             break;
         default:

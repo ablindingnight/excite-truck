@@ -73,6 +73,7 @@ LightPart lbl_80332D08[13] = {
 };
 
 #include "game/mat3_inl.h"
+#include "game/eventtype.h"
 
 
 // Helper unproven (name and existence): keeps retail's single constant load and operand order, which writing it out does not.
@@ -804,7 +805,7 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
                 return;
             }
         }
-        if (GetPhysicsRaceOpts()->type == 0x180304 && ((CarBody*)p)->f1F0 == 0x50 && other >= 0) {
+        if (GetPhysicsRaceOpts()->type == kEventCrush && ((CarBody*)p)->f1F0 == 0x50 && other >= 0) {
             return;
         }
         CrashCar((CarBody*)p);

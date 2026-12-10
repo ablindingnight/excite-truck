@@ -46,6 +46,7 @@ struct RacerState {
 #include "game/mathutil.h"
 
 #include "game/racingoverlay.h"
+#include "game/eventtype.h"
 
 struct FrameTimes {
     f32 values[128];  // offset 0x0
@@ -1235,7 +1236,7 @@ inline void ResultsOverlay::Enter(void) {
     id = GetWorldRaceOpts()->type;
     if (gRaceInfo->numPlayers > 1) {
         state = kPageMenu;
-    } else if (id == 0x180302 || id == 0x180303 || id == 0x180304 || id == 0x180201) {
+    } else if (id == kEventExcite || id == kEventFreestyle || id == kEventCrush || id == kEventZone) {
         state = kPageSecond;
     } else {
         state = kPageTimes;

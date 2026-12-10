@@ -36,6 +36,7 @@ struct StuntCar {
 #include "game/tadds.h"
 #include "game/round.h"
 #include "game/nearzero.h"
+#include "game/eventtype.h"
 
 extern "C" {
 int RandomIntInRange(int seed, int lo, int hi);  // random int
@@ -519,7 +520,7 @@ void InitializeStuntEffects(void) {
     RegisterEventHandler(HandleStuntPowerEvent, 15);
     RegisterEventHandler(StuntReentryHandler, 16);
     RegisterEventHandler(HandleStuntSparkEvent, 17);
-    gStuntForceFogHeight = GetWorldRaceOpts()->type == 0x180304;
+    gStuntForceFogHeight = GetWorldRaceOpts()->type == kEventCrush;
 }
 
 }  // extern "C"

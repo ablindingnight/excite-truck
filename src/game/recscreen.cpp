@@ -102,6 +102,7 @@ struct ScoreRow {
 #include "game/vehchoice.h"
 
 #include "game/statistic.h"
+#include "game/eventtype.h"
 
 
 int IdentGetCurrentSlot(void);
@@ -205,7 +206,7 @@ void ShowEventRecordsMenu(int event, int difficulty) {
     }
     char location[1000];
     SafeSprintf(location, 1000, "%s - %s", track, e->node->GetValue("friendly_name") + 1);
-    bool extra = GetEvent(event)->type != 0x180302;
+    bool extra = GetEvent(event)->type != kEventExcite;
     const char* head = GetLocalizedString("Records:TIME");
     if (extra) {
         head = GetLocalizedString("Records:EXTRA_TIME");

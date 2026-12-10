@@ -26,6 +26,7 @@
 #include <math.h>
 #include "game/clamp01.h"
 #include "game/physstate.h"
+#include "game/eventtype.h"
 
 #define F32(p, o) (*(f32*)((u8*)(p) + (o)))
 
@@ -805,7 +806,7 @@ void AIDriver::Init(void* carp, void* q) {
         gAiCarWidth = GetLeague(-1)[0];
         gAiCarLength = GetLeague(-1)[1];
         lbl_8055E580 = 1;
-        gAiDisabledMode = GetPhysicsRaceOpts()->type != 0x180304;
+        gAiDisabledMode = GetPhysicsRaceOpts()->type != kEventCrush;
         gAiLineLength = ideal->line->len[0];
         gAiMoveoutTimerFactor = GetAiTunable("moveout_timer_f", 1.0f);
         gAiYellowMoveoutFactor = GetAiTunable("yellow_moveout_f", 1.0f);
@@ -1626,7 +1627,7 @@ void PickAiSideOffset(AIDriver* d, f32 v) {
     if (!(d->wander.next < d->now.time) && v == 0.0f) {
         return;
     }
-    bool on = GetPhysicsRaceOpts()->type != 0x180201;
+    bool on = GetPhysicsRaceOpts()->type != kEventZone;
     if (on) {
         int one = d->mode == 1;
         f32* tbl;

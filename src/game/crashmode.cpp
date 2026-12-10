@@ -112,6 +112,7 @@ struct CrashScore {
 };
 
 #include "game/strcopy.h"
+#include "game/eventtype.h"
 
 namespace {
 class CrashMode : public Updatable {
@@ -177,7 +178,7 @@ f32 gCrashSpinDamage = 100.0f;
 f32 gMinCrashScoreTime = 0.1f;   // minimum time before a crash is scored
 f32 gCrashRecoveryWindow = 1.5f;   // crash recovery window
 
-static inline int IsTutorialCrash(void) { return GetPhysicsRaceOpts()->type == 0x180201; }
+static inline int IsTutorialCrash(void) { return GetPhysicsRaceOpts()->type == kEventZone; }
 
 inline RaceCarRec* Car(int i);
 inline void DrawArt(ArtElem* e, s32 tex);

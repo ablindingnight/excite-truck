@@ -8,6 +8,7 @@
 #include "game/menu.h"
 #include "game/locstring.h"
 #include "game/gamedb.h"
+#include "game/eventtype.h"
 
 extern "C" {
 int strcasecmp(const char* a, const char* b);
@@ -54,10 +55,10 @@ struct Unk_8000822C {
 TrackList gTrackListData;
 
 EventType gEventTypes[] = {
-    {0x180201, "zone", "Zone"},
-    {0x180302, "excite_beta_race", "Excite"},
-    {0x180303, "freestyle", "Freestyle"},
-    {0x180304, "crush", "Crush"},
+    {kEventZone, "zone", "Zone"},
+    {kEventExcite, "excite_beta_race", "Excite"},
+    {kEventFreestyle, "freestyle", "Freestyle"},
+    {kEventCrush, "crush", "Crush"},
     {0, NULL, NULL},
 };
 

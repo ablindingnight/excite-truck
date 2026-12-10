@@ -8,6 +8,7 @@
 #include "game/mathutil.h"
 #include "game/round.h"
 #include <math.h>
+#include "game/eventtype.h"
 
 struct SFPath {
     u8 pad0[0x18];
@@ -107,7 +108,7 @@ int ShouldShowGroundSFLine(void) {
     SFConfig* c = GetRaceEventInfo();
     int show = c->vals->GetBool("show_ground_sfline", 1);
     u32 mode = c->mode;
-    return show && mode != 0x180304 && (mode & 0x100) && !IsTutorialTaskActive();
+    return show && mode != kEventCrush && (mode & kEventRaceFlag) && !IsTutorialTaskActive();
 }
 
 IdealPoint* FindStartLineSegment(IdealPoint* first, IdealPoint* n, SFPath* path) {
