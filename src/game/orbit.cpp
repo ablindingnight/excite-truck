@@ -7,6 +7,7 @@
 // from the strings.
 // Talks to: aicar, phystask, amaster, arenabnd, random.
 #include "game/common.h"
+#include "game/phystask.h"
 #include "game/random.h"
 #include "game/valtable.h"
 #include "game/log.h"
@@ -37,7 +38,6 @@ f32 Max(float, float);
 f32 Remap(float, float, float, float, float);
 f32 Clamp(float, float, float);
 extern "C" {
-int GetPlayerCarIndex(int view);
 int IsCarRacing(int id);
 void DeleteBoundSet(void* b);
 int IsPointInBoundSet(void* b, f32 x, f32 z);

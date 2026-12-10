@@ -4,6 +4,7 @@
 // guesses apart from the strings.
 // Talks to: cammgr, camframe, phystask, loading, ground.
 #include "game/common.h"
+#include "game/phystask.h"
 #include "game/ground.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -313,7 +314,6 @@ extern "C" {
 CarBody* GetRaceCarRec(int car);
 void UpdateCamMode(CamRec* c, u8* own, int idx);
 int IsArenaOver(void);
-int GetPhysViewCount(void);
 u8* GetCameraRec(int slot);
 f32 GetCameraPitchOffset(int mode, f32 t);
 void TransposeMat3(Mat3* m);  // transpose

@@ -3,6 +3,7 @@
 // fence-pole binding ("fencepole: binding to %p"). Some names are descriptive.
 // Talks to: rigid, corners, sphcoll, carlisten, pathman, model.
 #include "game/common.h"
+#include "game/phystask.h"
 #include "game/valtable.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -707,7 +708,6 @@ struct ObHitMsg {
 
 extern "C" {
 void WakeObstacle(Obstacle* ob);
-void AppendPhysMsg(int kind, void* msg, int size);
 }  // extern "C"
 
 // One frame of a sleeping/settled obstacle (rest pose at 0x1EC, rest timer at 0x21C).
@@ -1132,7 +1132,6 @@ struct FenceMsg {
     RVec3 pts[6];     // offset 0xC
 };
 
-void AppendPhysMsg(int kind, void* msg, int size);
 
 // Samples the fence rope and sends each linked post pair its span of points.
 void SampleFenceRopePoints(void) {

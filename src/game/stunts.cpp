@@ -4,6 +4,7 @@
 // apart from the strings.
 // Talks to: amaster and betarace (scoring), awards, tutorial, sound, locale.
 #include "game/common.h"
+#include "game/phystask.h"
 #include "game/world.h"
 #include "game/valtable.h"
 #include "game/log.h"
@@ -50,7 +51,6 @@ void RecordAwardStat(u32 type, int car, f32 v);  // awards.cpp
 // below), as (NearZero)(x) so the macro does not expand: an inline NearZero function expands at every call
 // (asmcmp: 11 functions change).
 extern "C++" int NearZero(f32 x);
-int GetPhysPlayerCount(void);
 int IsReplayPlaying(void);
 int IsCarFinished(int id);
 int IsCarRacing(int id);

@@ -3,6 +3,7 @@
 // between the leader and the compared car to scale the AI's speed. Names are guesses apart from the keys.
 // Talks to: aiskill, deity (positions), phystask, aidriver.
 #include "game/common.h"
+#include "game/phystask.h"
 #include "game/valtable.h"
 #include "game/log.h"
 #include "game/round.h"
@@ -14,7 +15,6 @@
 extern "C" {
 int strcasecmp(const char* a, const char* b);
 void ParseAIStrength(s32* lvl, f32* frac, s32 strength);
-int GetPlayerCarIndex(int i);
 int GetRacerCount(void);
 int GetCarIdByPlace(int i);
 f32 CalculateRankDifference(int a, int b);

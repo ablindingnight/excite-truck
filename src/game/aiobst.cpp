@@ -5,6 +5,7 @@
 // guesses apart from the strings.
 // Talks to: aicar (the user), idealline (segments), solgroup and shapes (object shapes).
 #include "game/common.h"
+#include "game/phystask.h"
 #include "game/valtable.h"
 #include "game/log.h"
 #include "game/tadds.h"
@@ -85,8 +86,6 @@ inline RMtx* RaceCarRec::Mtx(void) { return &mtx; }
 
 extern "C" {
 ILPos LocateOnRacingLine(IdealFollower* trk, const Vec2* xz);  // idealline: returns the ILPos by value
-int GetPhysPlayerCount(void);
-int GetPlayerCarIndex(int view);
 RaceCarRec* GetRaceCarRec(int id);
 void TransformPoint2DToWorld(Vec2* out, const Vec2* local, Frame* f);
 }

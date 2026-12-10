@@ -4,6 +4,7 @@
 // file names and value keys.
 // Registers world event handlers for impact events. Talks to: efxman, event, partman, mrender, world.
 #include "game/common.h"
+#include "game/efxman.h"
 #include "game/world.h"
 #include "game/mrender.h"
 #include "game/texture.h"
@@ -100,9 +101,7 @@ void RegisterEventHandler(int (*h)(const void* ev), u8 type);
 void EventUnInstallHandler(int (*h)(const void* ev));
 const SparkCar* GetEfxCar(s32 i);
 void RegisterEfxCallback(void (*cb)(const SparkEntry* e, int n));
-int EfxRandomMod(int n);
 int EfxRandomInt(int lo, int hi);
-f32 EfxRandomFloat(f32 lo, f32 hi);
 void fn_80288A70(const void* ev, const Vec* v, f32 x);
 void* CreateParticleSystem(PartParams* desc, const char* name, const char* tex);
 void DestroyParticleSystem(void* e);

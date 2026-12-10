@@ -5,6 +5,7 @@
 // strings.
 // Talks to: ovlayout, dashhelper, options, mixer, sound, tutorial.
 #include "game/common.h"
+#include "game/physics.h"
 #include "game/ident.h"
 #include "game/kernel.h"
 #include "game/popup.h"
@@ -64,9 +65,6 @@ Sound2D* CreateSound2D(const char* name, int flags);
 s32 AllocateVolumeHandle(const char* name);
 void FreeVolumeHandle(s32* h);
 void SetVolumeClamped(s32 h, f32 v);
-void PausePhysics(void);
-void ResumePhysics(void);
-int IsPhysicsPaused(void);
 void DrawNiceBox(u32 color, f32 x, f32 y, f32 w, f32 h);
 void DrawFormattedText(f32 scale, u32 color, u32 flags, f32 x, f32 y, f32 w, const char* fmt, ...);
 void DrawFormattedString(u32 color, int flags, const char* fmt, f32 scale, f32 x, f32 y, ...);

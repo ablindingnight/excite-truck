@@ -4,6 +4,9 @@
 // its basis from that. Names are guesses apart from the message.
 // Talks to: idealline, ground, amaster, league, deity.
 #include "game/common.h"
+#include "game/aiwidth.h"
+#include "game/phystask.h"
+#include "game/physics.h"
 #include "game/ground.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -33,12 +36,8 @@ struct GroundInfo {
 // Respawn, CarPlace: game/respawn.h.
 extern "C" {
 void* memset(void* p, int c, u32 n);
-int GetPhysicsMode(void);
-u32 GetPhysicsFlags(void);
-int IsPhysicsFrozen(void);
 ILPos GetILPosAtDistance(const LineFollower* f, f32 m);
 ILPos convert_meters_to_ilpos(LineFollower* f, f32 m);
-f32 GetAiCarHalfLength(void);
 DeityCar* GetDeityCar(int id);
 int GetCarStartSlot(int car);
 PathSet* GetRacingLines(void);

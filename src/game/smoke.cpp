@@ -3,6 +3,7 @@
 // emitters. Names are guesses apart from the allocation tags, emitter names and value keys.
 // Managers: EngineSmokeMan, ExhaustSmokeMan, RadiatorSmokeMan, MiscSmokeMan. Talks to: efxman, partman.
 #include "game/common.h"
+#include "game/efxman.h"
 #include "game/world.h"
 #include "game/moduletag.h"
 #include "game/partparams.h"
@@ -67,10 +68,8 @@ public:
 };
 
 extern "C" {
-s32 GetEfxCarCount(void);
 const SmokeCar* GetEfxCar(s32 i);
 void RegisterEfxCallback(void (*cb)(const SmokeEntry* e, int n));
-int EfxRandomMod(int n);
 int CheckEffectKeyExists(SmokeModel* model, const char* name);
 ValueNodeV* FindEffectNode(SmokeModel* model, const char* name);
 ValVec3 GetEffectNodeVector(SmokeModel* model, const char* node, const char* key);

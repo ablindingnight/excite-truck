@@ -4,6 +4,7 @@
 // allocation tags, value keys, file names and messages.
 // Talks to: efxman, event, partman, mrender, texture, ground.
 #include "game/common.h"
+#include "game/efxman.h"
 #include "game/random.h"
 #include "game/world.h"
 #include "game/model.h"
@@ -85,11 +86,8 @@ int SnapToGroundWithHint(s16* h, Vec* pos);
 s32 GetCarSecondLodModel(void* model);
 void RegisterEventHandler(int (*h)(const void* ev), u8 type);
 void EventUnInstallHandler(int (*h)(const void* ev));
-s32 GetEfxCarCount(void);
 const FireCar* GetEfxCar(s32 i);
 void RegisterEfxCallback(void (*cb)(const FireCarEntry* e, int n));
-int EfxRandomMod(int n);
-f32 EfxRandomFloat(f32 lo, f32 hi);
 int CheckEffectKeyExists(FireModel* model, const char* name);
 ValueNode* FindEffectNode(FireModel* model, const char* name);
 ValVec3 GetEffectNodeVector(FireModel* model, const char* node, const char* key);

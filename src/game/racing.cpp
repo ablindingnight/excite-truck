@@ -5,6 +5,9 @@
 // Talks to: overlay, ovlayout, dashhelper, gart, trackmap, world.
 #include <math.h>
 #include "game/common.h"
+#include "game/carrival.h"
+#include "game/racerslot.h"
+#include "game/driver.h"
 #include "game/gameloop.h"
 #include "game/escape.h"
 #include "game/ovlayout.h"
@@ -52,7 +55,6 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h);
 ILayout* LoadOverlayLayout(const char* name);
 }  // extern "C"
 extern "C" {
-int IsCameraRacerSlotActive(int player);
 GameUI* GetGameMode(void);
 void DrawBoostGauge(int player);
 void UpdateDashHelper(void);
@@ -60,7 +62,6 @@ int fn_801E89C8(int player);
 }  // extern "C"
 void DrawOverheatOverlay(int);
 extern "C" {
-int AreRivalsEnabled(void);
 void AddDashboardTextRow(const char* text, int a, int b, int c, int flags, f32 scale);
 void AddDashboardRow(const char* text, int a, int b, int flags, f32 scale);
 
@@ -69,8 +70,6 @@ int fn_80144F34(int view, int team, u8* out);
 void DrawActionText(void);
 f32 GetScreenBottom(void);
 void QueueColoredRectangle(f32 x, f32 y, f32 w, f32 h, u32 color);
-CarInfo* GetCarInfo(int index);
-int GetHumanPlayerCount(void);
 CarInfo* GetCarInfoByOrder(int index);
 void DrawFormattedString(u32 color, int flags, const char* fmt, f32 scale, f32 x, f32 y, ...);
 f32 GetPlayerViewRight(int player);
@@ -81,7 +80,6 @@ void WrapAndAddTextRows(const char* text, int flags);
 extern u8 gDriverWarningShown;
 }
 
-int GetNumPlayers(void);
 
 extern RaceInfo* gRaceInfo;
 extern const f32 kRaceStartLeadTime;

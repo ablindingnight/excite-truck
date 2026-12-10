@@ -5,6 +5,8 @@
 // the strings.
 // Talks to: carbody (base), joint, rigid, phystask, obstacles.
 #include "game/common.h"
+#include "game/joint.h"
+#include "game/phystask.h"
 #include "game/model.h"
 #include "game/log.h"
 #include "game/vecmul.h"
@@ -25,12 +27,10 @@ void* operator new(size_t size, const char* tag);
 
 extern "C" {
 const char* GetModelName(int model);      // model name
-int ModelHasJoint(int model, const char* name);  // has joint
 struct Joint;
 Joint* CreateJoint(int model, const char* name, int flags);
 void GetJointPosition(struct RVec3* out, const Joint* j);  // joint position
 void FreeJoint(Joint* j);
-void AppendPhysMsg(u8 type, const void* data, u32 n);
 }
 
 class CarBody;

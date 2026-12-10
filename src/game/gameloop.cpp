@@ -8,6 +8,8 @@
 // Talks to: world, physics, overlay, escape, awards, cammgr, voldash, tedash and the other debug dashes.
 #include <string.h>
 #include "game/common.h"
+#include "game/cammgr.h"
+#include "game/physics.h"
 #include "game/options.h"
 #include "game/keybd.h"
 #include "game/gameloop.h"
@@ -76,8 +78,6 @@ void LoadCarTexture(void);
 void InitVolumeDash(void);
 void InitTrackMusicDash(void);
 void LoadTedashValues(void);
-void ResumePhysics(void);
-void PausePhysics(void);
 void fn_80265D74(void);
 void ClearSoundPrimaryOnly(void);
 void SetPrimaryOnlyFlag(void);
@@ -95,7 +95,6 @@ void EndWorld(RaceSetup* rs);
 void StartPostRacePhysics(int unk);
 void FinalizeRaceResults(void);
 void FillRaceStandings(RaceStandings* res);
-CarInfo* GetCarInfo(int index);
 int fn_80231504(int unk);
 void DrawPopup(void);
 int IsPopupActive(void);
@@ -104,7 +103,6 @@ void DrawWhiteout(void);
 void fn_802D08C4(int unk);
 void SetVolumeDashCallbacks(int (*fn)(int, int), void (*draw)(void));
 int HandleTutorialMenuChoice(int);
-void RestartPhysics(void);
 int fn_80265D6C(void);
 void fn_80265D54(int unk);
 void fn_80265D50(void);
@@ -112,21 +110,17 @@ void DisableHumanAwards(void);
 void SetTrackMusicCallbacks(int (*fn)(int), int unk);
 int FindDriverIndex(int pad);
 int HandlePopupInput(int key);
-int IsPhysicsPaused(void);
 void SetViewTargetCar(int index, int player);
 int fn_801E868C(int player, s32* type, s32* arg);
 int fn_801E7DF0(int player);
 void fn_801E7E04(int player, int unk);
 int TutorialAllowsPause(void);
 void ProcessPlayerInput(void);
-int GetPhysicsFlags(void);
 #ifdef __MWERKS__
 int IsVolumeDashOpen(void);  // defined char in voldash.cpp; MWCC callees extend r3, retail callers read it whole
 #else
 char IsVolumeDashOpen(void);  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
 #endif
-void StartPhysicsMode(int a, int b);
-void SetCameraNextMode(int cam, int player, int unk);
 void UpdateWorld(void);
 void UpdatePhysicsDeltaTime(void);
 #ifdef __MWERKS__
@@ -134,7 +128,6 @@ int IsRaceAbortRequested(void);  // defined char in unk_80127398.cpp; MWCC calle
 #else
 char IsRaceAbortRequested(void);  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
 #endif
-void FadeOutAndEndRaceIfIdle(void);
 void SubmitAwards(void);
 void ResetTransformMatrix(PlainValMatrix* cam);
 void DrawColoredTextWithShadow(u32 color, int flags, const char* fmt, f32 scale, f32 x, f32 y, ...);

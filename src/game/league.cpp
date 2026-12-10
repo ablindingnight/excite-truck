@@ -3,6 +3,7 @@
 // table. Names are guesses.
 // Talks to: driver; used by aiwidth and the AI.
 #include "game/common.h"
+#include "game/driver.h"
 #include "game/valtable.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -16,10 +17,7 @@ void* memset(void* p, int c, size_t n);
 
 void* operator new(size_t size, const char* tag);
 
-int GetNumPlayers(void);
-void SetNumPlayers(int n);
 void SetPlayerDriver(s32 player, int driver);
-void ClearPlayer(int player);
 
 #include "game/league.h"
 

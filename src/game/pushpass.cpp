@@ -3,12 +3,12 @@
 // two. Names are guesses apart from the value keys.
 // Keys include pushpass_factor and moveout_factor. Talks to: aidriver (event "ai" values).
 #include "game/common.h"
+#include "game/aidriver.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 
 extern "C" {
 int strcasecmp(const char* a, const char* b);
-f32 GetAiTunable(const char* key, f32 def);
 }
 
 void* operator new(size_t size, const char* tag);

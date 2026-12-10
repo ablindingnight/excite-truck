@@ -7,6 +7,9 @@
 // builds the state packet each frame; AppendPhysEvent queues events for the world.
 // Talks to: physics, carbody, deity, physcol, cammgr, physreplay, weather, interlude, amaster.
 #include "game/common.h"
+#include "game/cammgr.h"
+#include "game/phystask.h"
+#include "game/physics.h"
 #include "game/rjoy.h"
 #include "game/unk_80127398.h"
 #include "game/stub16.h"
@@ -87,10 +90,7 @@ void ResetMemStreamPosition(s32 s);
 void DeleteMemStream(s32 s);
 int fn_80278820(void);
 int fn_802787FC(void);
-s32 GetPhysicsSpeedMode(void);
-f32 GetSlowMotionScale(void);
 s64 __div2i(s64 a, s64 b);
-void SetCameraNextTarget(int car, int view);
 void SetCarSetupType(int car, s32 kind);
 void ResetWorldMorphs(void);
 void ClearUpdateList(void);

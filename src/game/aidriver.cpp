@@ -5,6 +5,8 @@
 // ParkDriver, the event type's own arena driver or a NullDriver.
 // Talks to: aicar, playcar, orbit, catchupval, proxer, valtable (event tables).
 #include "game/common.h"
+#include "game/aidriver.h"
+#include "game/physics.h"
 #include "game/idealline.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -44,7 +46,6 @@ void fn_8013A204(s32 idx);
 void TickCatchup(void);
 void UpdateOrbitPositions(void);
 u8* GetRaceCarRec(int i);
-u32 GetPhysicsFlags(void);
 u8* GetCurrentPhobMsg(void);
 void SetCarBrake(void* car, f32 v);
 void SetCarThrottle(void* car, f32 v);
@@ -136,7 +137,6 @@ AICarInfo::AICarInfo(s32 i) {
 
 extern "C" {
 const char* GetEventAiString(const char* key, const char* def);
-f32 GetAiTunable(const char* key, f32 def);
 int EvaluateBuildQueryCase(int i);
 s32 GetCarNumber(int i);
 IDriver* CreateAIDriver(void);

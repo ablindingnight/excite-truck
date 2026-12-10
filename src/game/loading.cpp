@@ -5,6 +5,8 @@
 // Talks to: gtext, gart, uidraw, stats, grades, gameloop, locale.
 #include <string.h>
 #include "game/common.h"
+#include "game/driver.h"
+#include "game/physics.h"
 #include "game/ident.h"
 #include "game/keybd.h"
 #include "game/random.h"
@@ -86,7 +88,6 @@ int strcmp(const char* a, const char* b);
 void WaitForResourceSet(const char* name);
 void* gTextGetFont(const char* name);  // load font
 void ReleaseGTextFont(void* font);
-void RestartPhysics(void);
 void DrawColoredText(const char* text, void* font, f32 x, f32 y, u32 color, int align, f32 scale, f32 a, f32 b);
 f32 CalculateTextWidth(void* font, const char* text, f32 scale);
 void DrawWrappedText(const char* text, void* font, u32 color, int align, int unk, f32 x, f32 y, f32 width,
@@ -116,7 +117,6 @@ u32 StatsGetValue(int identity, u32 type, s32 event, int slot, u32 def);
 char* StatsFormatValue(u32 type, u32 value, char* buf, int size);
 const char* StatsGetLabel(u32 type);
 RecordEntry* StatsGetHighScore(int identity, s32 event, s32 key, int index);
-int GetNumPlayers(void);
 const char* GetGradeDisplayName(int grade);
 const char* GetTrackFriendlyName(const char* name);
 const char* GetTrackEnviron(const char* name);

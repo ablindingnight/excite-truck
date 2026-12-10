@@ -3,6 +3,7 @@
 // guesses apart from the layout and element names and the messages.
 // Talks to: unlocks, carclass, gtext, image, uidraw.
 #include "game/common.h"
+#include "game/carclass.h"
 #include "game/kernel.h"
 #include "game/uianime.h"
 #include "game/log.h"
@@ -22,9 +23,6 @@ char* strcpy(char* dst, const char* src);
 int strcasecmp(const char* a, const char* b);
 int UIDoMappedDialog(MenuDesc* desc, int x, int y, int a);
 int RepGetRating(void);                   // reputation rating
-void LoadCarClassFile(void);
-void FreeCarClassFile(void);
-s32 FindCarClassByChassis(const char* chassis);
 const char* GetCarClassNameById(s32 id);
 void CalculateScreenPosition(f32* x, f32* y, int a, int b);  // element position
 int gTextGetFont(const char* name);              // load font

@@ -3,6 +3,7 @@
 // Assets: uifnt_o.gtx, mapgems.art.
 // Talks to: gtext, gart, mrender, carreg, dashhelper.
 #include "game/common.h"
+#include "game/carrival.h"
 #include "game/world.h"
 #include "game/moduletag.h"
 #include "game/halfblack.h"
@@ -58,7 +59,6 @@ TagCam* GetCameraPose(int view);
 int IsReplayPlaying(void);
 const char* FormatIntegerWithSuffix(int place, char* buf);
 void DrawOutlinedTextF(s32 font, u32 color, int flags, const char* fmt, f32 x, f32 y, f32 z, f32 scale, f32 alpha, ...);
-int AreRivalsEnabled(void);
 TagReg* FindCarRegEntry(s32 id);
 int IsRegUserActive(TagReg* r);
 s32 GetRegUserSlot(TagReg* r);

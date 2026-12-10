@@ -2,6 +2,7 @@
 // bound to its table in carclass.val, and the lookup of a chassis's class. Names are guesses.
 // Used by driver and davmap when picking vehicles.
 #include "game/common.h"
+#include "game/carclass.h"
 #include "game/valtable.h"
 #include "game/log.h"
 #include "game/moduletag.h"

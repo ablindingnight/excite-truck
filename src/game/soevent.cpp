@@ -5,6 +5,7 @@
 // from the strings.
 // Talks to: mutphob, sphcoll, model, random, eve.
 #include "game/common.h"
+#include "game/phystask.h"
 #include "game/random.h"
 #include "game/valtable.h"
 #include "game/log.h"
@@ -22,7 +23,6 @@ extern "C" {
 int strncmp(const char* a, const char* b, size_t n);
 void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
 void* fn_800241DC(const void* key, const void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));  // bsearch
-void AppendPhysMsg(u8 type, const void* data, u32 n);
 void SetStaticCollEnabled(void* obj, int a);
 int GetRacerCount(void);  // racer count
 int mrModelLoad(const char* name, int a, int b);  // load a model

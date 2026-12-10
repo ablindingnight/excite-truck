@@ -7,6 +7,8 @@
 // Handlers: IntStatHandler / RealStatHandler.
 // Talks to: stats, achieve, betarace, ovlayout and artanim (pop-ups), ident.
 #include "game/common.h"
+#include "game/racerslot.h"
+#include "game/driver.h"
 #include "game/ident.h"
 #include "game/cmdline.h"
 #include "game/stdoverlay.h"
@@ -35,12 +37,10 @@ void* LoadOverlayLayout(const char* name);  // layout
 int GetNeededGrade(void);
 int IsTutorialTaskActive(void);
 void* CreateSound2D(const char* name, int a);
-int GetHumanPlayerCount(void);
 extern f32 __float_max[];  // FLT_MAX (MSL)
 extern f32 __float_epsilon[];  // FLT_EPSILON
 }
 
-int GetNumPlayers(void);
 int GetNumEvents(void);
 u32 StatsGetTypeFromIndex(u32 i);
 void AchievementsAdd(int category, long value);
@@ -56,9 +56,6 @@ const char* GetGradeDisplayName(int grade);
 HighScore* StatsGetHighScore(int slot, long event, long difficulty, int a);
 
 // CarInfo: game/carinfo.h.
-extern "C" {
-CarInfo* GetCarInfo(int car);
-}
 
 #include "game/statistic.h"
 
@@ -602,7 +599,6 @@ StatHandler* StatHandler_Create(u32 type, const StatDesc* d) {
 const char* StatsGetLabel(u32 type);
 
 extern "C" {
-int IsCameraRacerSlotActive(int player);
 int GetDifficultyLevel(void);
 void DrawOverlayBox(GartElem* box, u32 color, gArtSet* art);
 void DrawTextElementf(TextElem* e, const char* fmt, ...);

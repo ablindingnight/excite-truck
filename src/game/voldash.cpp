@@ -8,6 +8,7 @@
 // Talks to: gameloop, mixer, ovlayout, dashhelper, uidraw, physics.
 
 #include "game/common.h"
+#include "game/physics.h"
 #include "game/options.h"
 #include "game/musicplr.h"
 #include "game/mixer.h"
@@ -41,9 +42,7 @@ extern void PlayNextSound(void);
 extern void IncreaseVolumeDashValue(int);
 extern void SetVolumeClamped(int, float);
 extern void ClearSoundPrimaryOnly(void);
-extern void ResumePhysics(void);
 extern void SetPrimaryOnlyFlag(void);
-extern void PausePhysics(void);
 extern void *AllocateVolumeHandle(const char *);
 extern void *LoadOverlayLayout(const char *);
 extern void FreeVolumeHandle(void *);

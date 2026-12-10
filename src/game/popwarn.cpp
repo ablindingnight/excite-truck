@@ -5,6 +5,7 @@
 // (HandleKioskAttractLoop).
 // Talks to: mmain (caller), eve, unlocks, ident, profile, tutorial, gart, gtext.
 #include "game/common.h"
+#include "game/driver.h"
 #include "game/ident.h"
 #include "game/mcsys.h"
 #include "game/musicplr.h"
@@ -522,7 +523,6 @@ extern u32 gGameFlags;
 void ClearUnlockAll(void);
 void UnlockAll(void);
 BOOL IdentIsSlotEmpty(int slot);
-void SetPlayerName(const char* name, int slot);
 
 extern "C" {
 int ShowMainMenu(void);

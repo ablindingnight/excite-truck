@@ -7,6 +7,8 @@
 #include <string.h>
 #include <stdlib.h>
 #include "game/common.h"
+#include "game/driver.h"
+#include "game/carclass.h"
 #include "game/random.h"
 #include "game/log.h"
 #include "game/strfunc.h"
@@ -17,9 +19,6 @@
 
 extern "C" {
 int strcasecmp(const char* a, const char* b);
-s32 FindCarClassByChassis(const char* chassis);
-void LoadCarClassFile(void);
-void FreeCarClassFile(void);
 int atoi(const char* s);
 }
 
@@ -27,7 +26,6 @@ int atoi(const char* s);
 #define MAX_LIST 50
 
 
-int GetNumPlayers(void);
 DriverInfo* GetPlayerDriver(int slot);
 void SetDriverColor(s32 id, u32 color);
 int GetNumDrivers(void);

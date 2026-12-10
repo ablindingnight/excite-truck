@@ -4,6 +4,7 @@
 // Also dents and crashes a car.
 // Talks to: carbody, rigid and joint (physics of loose parts), carstate, random.
 #include "game/common.h"
+#include "game/phystask.h"
 #include "game/random.h"
 #include "game/log.h"
 #include "game/tscale.h"
@@ -623,7 +624,6 @@ extern f32 __float_epsilon[];      // FLT_EPSILON
 int CanCarBeDamaged(u8* p);
 u8* GetRaceCarRec(s32 car);
 void fn_8018A174(u8* p);
-void AppendPhysMsg(int kind, void* msg, int size);
 void NotifyCarsCollided(s32 car, s32 by);
 void DetachWheelFromCar(CarBody* p, int i);
 

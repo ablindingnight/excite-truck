@@ -12,6 +12,8 @@
 #include <string.h>
 #include <math.h>
 #include "game/common.h"
+#include "game/carrival.h"
+#include "game/physics.h"
 #include "game/options.h"
 #include "game/keybd.h"
 #include "game/gameloop.h"
@@ -76,17 +78,13 @@ struct RetryFlags {
 
 extern "C" {
 void QueueColoredRectangle(f32 x, f32 y, f32 w, f32 h, u32 color);
-int GetPhysicsMode(void);
-int GetHumanPlayerCount(void);
 int GetViewTargetCar(int player);
 RacerState* GetCarInfoByIndex(int index);
 int IsCarRacing(int index);
 int GetViewCar(int player);
-CarInfo* GetCarInfo(int index);
 u32 GetArenaOverlayFlags(int player);
 extern u8 lbl_8055F024;
 void fn_80230DA0(void);
-int GetPhysicsFlags(void);
 int GetViewCount(void);
 void ClearDashRows(void);
 extern s32 gScreenWidth;
@@ -99,11 +97,8 @@ void DrawPlayerDashRows(int player);
 void FlushDashDrawing(void);
 void DrawPlayerNameBox(const char* text, int unk);
 int HasArenaPreRace(void);
-void StartPhysicsMode(int a, int b);
 int HasArenaPostRace(void);
 ILayout* LoadOverlayLayout(const char* name);
-void PausePhysics(void);
-void FadeOutAndEndRaceIfIdle(void);
 GameUI* GetGameMode(void);
 void ShowMessageText(const char* text, int player);
 int DrawArenaIntro(int player);
@@ -115,7 +110,6 @@ int HandleMasterKey(int player, u16 key);
 void DrawAwards(void);
 int DrawArenaTimesPage(void);
 void PlayDashSounds(void);
-void AreRivalsEnabled(void);
 void PlayNextSound(void);
 int IsAwardRecordAnimationDone(void);
 f32 GetCenterX(void);

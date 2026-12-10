@@ -3,6 +3,7 @@
 // messages.
 // Pool "Joint Pool". Talks to: model, res; used by cardmg, carmodel and drivmod.
 #include "game/common.h"
+#include "game/joint.h"
 #include "game/res.h"
 #include "game/model.h"
 #include "game/log.h"

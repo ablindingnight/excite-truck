@@ -6,6 +6,7 @@
 // Names are guesses apart from the allocation tags.
 // Talks to: deity, amaster, betarace, world, physics.
 #include "game/common.h"
+#include "game/physics.h"
 #include "game/moduletag.h"
 #include "game/cartypes.h"
 
@@ -18,7 +19,6 @@ int GetTotalLaps(void);           // total laps
 void UpdateQualifyInfo(int, int, f32);
 int GetHumanPlayerCount(void);           // human count
 u8* GetCarInfo(int i);          // car info (first byte: still racing)
-int GetPhysicsMode(void);           // game mode
 void* GetLeagueIndex(void);
 int CarTypeIsReal(s32 type, void* car);
 int FillArenaResults(void* s);

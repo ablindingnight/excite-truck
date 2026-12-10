@@ -6,6 +6,7 @@
 #include "types.h"
 #include "game/tscale.h"
 #include "game/common.h"
+#include "game/cammgr.h"
 #include "game/keybd.h"
 #include "game/eventq.h"
 #include "game/kernel.h"
@@ -74,7 +75,6 @@ typedef struct CamCar {
 extern CamFrame gFreeCamPose;  // the frame saved while tracking
 extern f32 gCameraFov;       // its field of view
 extern s32 gBlimpCamCar;       // the car the replay camera follows (-1: none)
-s32 GetCameraTarget(s32 i);
 CamCar* GetRaceCarRec(s32 car);
 void TransformPointByMtx(CamVec* out, const CamVec* v, const CamFrame* m);
 

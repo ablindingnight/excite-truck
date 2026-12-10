@@ -6,6 +6,7 @@
 // fixed order.
 // Talks to: partman, sparks, skid, fire, partemit, birds, stuntpart, world.
 #include "game/common.h"
+#include "game/efxman.h"
 #include "game/res.h"
 #include "game/world.h"
 #include "game/log.h"
@@ -189,8 +190,6 @@ int FindJointMatrixByName(s32 model, const char* name, void** out);
 int fn_801E7DF0(int a);
 const VecMatrix* GetViewCamera(int view);
 int fn_801E8954(int view);
-int GetHumanPlayerCount(void);
-CarInfo* GetCarInfo(int i);
 EfxDriver* GetCarInfoByIndex(int i);
 s32 GetCarSecondLodModel(void* model);
 f32 GetWheelTireRadius(void* model, int wheel);

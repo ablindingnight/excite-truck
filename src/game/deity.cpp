@@ -5,6 +5,9 @@
 // lap-crossing scan and the qualify helper are placeholders. Names are guesses apart from the strings.
 // Talks to: idealline, phystask, amaster, awards, arenabnd, carbody.
 #include "game/common.h"
+#include "game/cammgr.h"
+#include "game/phystask.h"
+#include "game/physics.h"
 #include "game/cmdline.h"
 #include "game/loading.h"
 #include "game/world.h"
@@ -168,8 +171,6 @@ void fn_8018A08C(DCar* car);
 void RestoreCarDamage(DCar* car);
 void SetCarLink(DCar* car, int mode);
 s32* GetPhysicsSeed(void);  // physics.cpp: the race seed
-int IsPhysicsPaused(void);
-int GetPlayerCarIndex(int view);  // car of a local player
 int GetEventLaps(EventDesc* r);
 DMaster* GetGameMode(void);
 DAI* CreateSubTaskManager(int a);
@@ -177,8 +178,6 @@ void AddTuneSwitch(const char* key, u8* out);
 
 int GetMasterRespawn(int car, TeleportInfo* t, int a);
 int fn_801B526C(void);
-int GetCameraTarget(int);
-void SetCameraNextTarget(int car, int slot);
 int TakePendingCameraOffset(int slot);
 int IsMovingBackward(IdealFollower* f, void* p, f32 k);
 void OnDeityCarUpdate(int car, f32 t);

@@ -5,6 +5,7 @@
 // NullArenaMaster; the forwarders include HandleCarRespawn, ApplyDamageFactor and DrawArenaTimesPage.
 // Talks to: zone, betarace, ringchal, crushmaster, tutorial, deity, awards.
 #include "game/common.h"
+#include "game/driver.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/red.h"
@@ -34,7 +35,6 @@ void InitializeDeitySnapshot(void* r);
 int CreateSubTaskManager(int a);
 }
 
-int GetNumPlayers(void);
 
 void* operator new(size_t size, const char* tag);
 

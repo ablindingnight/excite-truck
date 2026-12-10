@@ -4,6 +4,7 @@
 // before the PC port. Tricks are tagged MATCHING-AID.
 #include "types.h"
 #include "game/common.h"
+#include "game/phystask.h"
 #include "game/random.h"
 #include "game/ground.h"
 #include "game/water.h"
@@ -199,7 +200,6 @@ typedef ValVec3 HudVec;
 
 extern float __float_epsilon[];
 extern float gPhysicsTime;
-extern "C" int GetPhysViewCount(void);
 extern "C" int IsChalListOpen(void);
 extern "C" void SetRaceMusicFadeTarget(float);
 extern "C" long HasTrackMusic(void);

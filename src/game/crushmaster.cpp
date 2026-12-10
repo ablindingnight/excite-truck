@@ -10,6 +10,8 @@
 // their literals pooled behind them (the original .data layout; see betarace.cpp). LoadOverlays calls Reset/Load
 // instead of inlining them, so it is compiled without inlining.
 #include "game/common.h"
+#include "game/carinfo.h"
+#include "game/phystask.h"
 #include "game/random.h"
 #include "game/loading.h"
 #include "game/stdoverlay.h"
@@ -61,7 +63,6 @@ int FindGradeForScore(int score);                                // grade for a 
 s32 LoadOverlayLayout(const char* name);
 s32 GetDifficultyLevel(void);
 s32 GetDifficultyTuningString(const char* key);
-int GetHumanPlayerCount(void);  // number of cars
 }
 
 // JoyStatus: game/joy.h.
@@ -904,13 +905,11 @@ void RestoreCarDamage(RaceCarRec* car);
 void PlaceCarOnGround(CarPlace* r, V2* pos, V2* dir);
 f32 GetTimeToGreenFlag(void);  // race time
 int IsTutorialTaskActive(void);
-int GetPhysPlayerCount(void);
 }  // extern "C"
 int IsReplayScreenActive(void);
 extern "C" {
 void PushRaceScoreAndGrade(int id, s32 total, s32 grade);
 void RecordAwardRaceTime(int id, int done, f32 t);
-int GetPlayerCarIndex(int view);
 }
 
 inline s32 CrushCar::Score(void) { return bonus + gCrushTuningValues.pointsPerKill * (fC + f8); }

@@ -6,6 +6,7 @@
 // PhysicsGetStatePacked, whose wait for the next tick paces the game in normal play.
 // Talks to: phystask, animobj (binding), world, recordmgr, physdriver, mixer.
 #include "game/common.h"
+#include "game/physics.h"
 #include "game/kernel.h"
 #include "game/homebtn.h"
 #include "game/gx.h"
@@ -157,10 +158,6 @@ int UpdateFadeAlpha(void);
 void InitPhysListeners(void);
 void StartPhysListeners(void);
 void EndPhysListeners(void);
-void PausePhysics(void);
-void ResumePhysics(void);
-s32 GetPhysicsSpeedMode(void);
-f32 GetSlowMotionScale(void);
 
 void BeginPhysicsInit(const RaceOpts* s, const char* name, const s32* seed) {
     gPhysicsActive = 1;

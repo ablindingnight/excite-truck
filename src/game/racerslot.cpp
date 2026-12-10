@@ -1,6 +1,9 @@
 // Racer slots (0x8026A63C-0x8026B118): the four per-racer records built at start-up, the slot
 // constructor and the distance-along-axis helper. Names are guesses.
 #include "game/common.h"
+#include "game/racerslot.h"
+#include "game/phystask.h"
+#include "game/physics.h"
 #include "game/moduletag.h"
 #include "game/camblend.h"
 #include "game/raceopts.h"
@@ -25,9 +28,7 @@ extern f32 __float_epsilon[];
 
 extern "C" {
 int IsReplayPlaying(void);
-void SetPhysicsSpeedMode(int mode);
 void SetSlowMotionScale(f32 t);
-int GetPhysViewCount(void);
 int IsCarRacing(int car);
 int IsCrashCameraActive(void);
 int CheckRayActivePhobs(const ValVec3* from, const ValVec3* to, ValVec3* hit, ValVec3* n, void* a, void* b, int flags);

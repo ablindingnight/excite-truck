@@ -7,6 +7,8 @@
 // mirror mode; its input always goes through a Recorder that stores each tick's input for replays.
 // Talks to: carbody, physdriver, aidriver, physics, amaster, options.
 #include "game/common.h"
+#include "game/phystask.h"
+#include "game/physics.h"
 #include "game/options.h"
 #include "game/cmdline.h"
 #include "game/log.h"
@@ -81,7 +83,6 @@ void SetCarBoostHeld(CarBody* car, int v);
 void SwitchActiveDriver(HybridDriver* p, IDriver* next);
 void InitPlayerTires(HybridDriver* p);
 int fn_801B526C(HybridDriver* p);
-int IsPhysicsPaused(void);
 void fn_801B6650(CarBody* car);
 void ResetPlayerTires(s32 pad);
 void fn_801797A8(s32 pad, const char* fmt, ...);
@@ -616,7 +617,6 @@ int QuantizeTo16Bits(f32 x, f32 lo, f32 hi);
 int ConvertRangeToByte(f32 x, f32 lo, f32 hi);
 int QuantizeTo4Bits(f32 x, f32 lo, f32 hi);
 int IsReplayPlaying(void);
-void PausePhysics(void);
 void SetPhysicsFrame(s32 frame);
 int IsPlayerDrivingCar(s32 car);
 int IsPlayerActive(s32 car);
@@ -1123,7 +1123,6 @@ void fn_8018ADEC(CarBody* car);
 void SetCarPitchInput(CarBody* car, f32 v);
 void SetCarRollInput(CarBody* car, f32 v);
 f32 fn_8018AE54(CarBody* car);
-int IsPhysicsFrozen(void);
 Rumble* FindAssocEntry(s32 car, int a);
 
 

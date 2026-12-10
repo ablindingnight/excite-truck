@@ -3,6 +3,9 @@
 // guesses apart from the messages and keys.
 // Talks to: cammgr, phystask, ground, sound, options.
 #include "game/common.h"
+#include "game/cammgr.h"
+#include "game/phystask.h"
+#include "game/physics.h"
 #include "game/options.h"
 #include "game/res.h"
 #include "game/ground.h"
@@ -27,14 +30,11 @@ char* strncpy(char* d, const char* s, size_t n);
 char* strchr(const char* s, int c);
 char* strcat(char* d, const char* s);
 void* memset(void* p, int c, size_t n);
-s32 GetPhysViewCount(void);
 void SetPauseState(int on);
 void SetPrimaryOnlyFlag(void);
 void ClearSoundPrimaryOnly(void);
 void fn_802C2C68(int a, int b);
-void SetPhysicsSpeedMode(int mode);
 int GetRacerCount(void);
-void SetCameraNextMode(int cam, int player, int unk);
 }
 
 extern "C" GameSound* CreateSound2D(const char* name, int a);

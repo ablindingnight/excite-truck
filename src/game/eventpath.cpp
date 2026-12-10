@@ -6,6 +6,7 @@
 // strings.
 // Talks to: eve, ident, stats, grades, driver; pathcareer adds the concrete classes.
 #include "game/common.h"
+#include "game/driver.h"
 #include "game/ident.h"
 #include "game/cmdline.h"
 #include "game/valtable.h"
@@ -34,7 +35,6 @@ int GetEveMode(void);
 void UnloadEves(void);
 void LoadModeEves(int mode);
 void SetPlayerDriver(long a, int b);
-void ClearPlayer(int i);
 void* operator new(size_t size, const char* name);
 void operator delete(void* p);
 

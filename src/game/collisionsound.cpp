@@ -3,6 +3,7 @@
 // and registers replay message handlers so they replay too.
 // Talks to: sound, physreplay, deity, carbody.
 #include "game/common.h"
+#include "game/phystask.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/rvec.h"
@@ -84,7 +85,6 @@ extern int gCollisionEffectFrames[8];
 extern CollisionSoundManager* gCollisionSoundManagerPtr;
 
 void* memset(void*,int,size_t);
-void AppendPhysMsg(int,const void*,int);
 void SetEventHandler(int,void*);
 void PhysReplayUninstallEventHandler(void*);
 void __construct_array(void*,void*,void*,int,int);

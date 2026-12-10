@@ -7,6 +7,11 @@
 // packet and sets the sound listener.
 // Talks to: phystask (packet), camstate, camfov, physcam, namedcam, cscript, mixer.
 #include "game/common.h"
+#include "game/cammgr.h"
+#include "game/racerslot.h"
+#include "game/carinfo.h"
+#include "game/phystask.h"
+#include "game/physics.h"
 #include "game/random.h"
 #include "game/kernel.h"
 #include "game/escape.h"
@@ -54,7 +59,6 @@ extern CamPose gFixedCameraFrame;
 extern "C" {
 void EventUnInstallHandler(void* cb);
 void TransformPointByMtx(u8* a, f32* b, u8* c);
-int GetPhysViewCount(void);
 void FreeCameraScript(void);
 void fn_802733F0(void);
 void FreeVolumeHandle(void* p);
@@ -62,7 +66,6 @@ void ResetGroundHint(void* p);
 void fn_802735F4(int i, u8 b);
 int GetCameraModeFlags(int mode);
 int GetCamModeFlags(int mode);
-int GetHumanPlayerCount(void);  // racer count
 struct CamShake;
 struct FunkyFov;
 void ResetCamShake(CamShake* s);
@@ -282,7 +285,6 @@ static inline void ShakeMul(Mat3* pd, const Mat3* pa, const Mat3* pb) {
 
 // ShakeVec: rvec.h's RVec3.
 extern "C" {
-int IsCameraRacerSlotActive(int view);
 
 struct CamTrackPos {
     IdealPoint* seg;  // offset 0x0
@@ -389,7 +391,6 @@ void UpdateCameraRumble(u8* self, int paused, CamPose* pose, const f32* eye, Car
 }
 
 void UpdateCameraPose(u8* p, const f32* w, f32 fov);
-int IsPhysicsPaused(void);
 
 // Trackside camera aimed by a rotation vector, with the same pass-by rumble as UpdateCameraRumble.
 void UpdateTracksideCamera(CamRec* c, const f32* w, const f32* eye, f32 fov) {
@@ -568,7 +569,6 @@ void InitializeCameraManager(int /* nViews */) {
 }
 
 void ResetTvCamera(void);
-int IsPhysicsFrozen(void);
 void GetCurrentNamedCamPose(CamPose* pose, f32* fov);
 void SetVolumeClamped(u32 handle, f32 vol);
 void fn_80270484(void);
@@ -655,7 +655,6 @@ int ApplyInterludeCamera(CamView* view, int idx);
 void SelectJumpCam(int target, int idx);
 int GetJumpCamBlend(int target, f32* out);
 CarBody* GetRaceCarRec(int car);
-int IsPhysicsPaused(void);
 f32 GetCarRumbleLevel(int car);
 void UpdateCameraMode(CamRec* c, u8* own, int idx);
 void UpdateChaseCameraShake(CamRec* c, int idx);
@@ -786,7 +785,6 @@ CamRec* GetCameraRecord(int i) { return &gCameraRecords[i]; }
 
 }  // extern "C"
 extern "C" {
-void ResumePhysics(void);
 void ApplyEulerAngles(Mat3* out, const f32* euler);
 extern f32 gCrashCameraStartTime;
 
@@ -1136,7 +1134,6 @@ void UpdateBlimpCamera(CamRec* c);
 void RestoreSavedCameraPose(CamRec* c);
 void fn_80276044(CamRec* c);
 void fn_80276054(CamRec* c);
-u32 GetPhysicsFlags(void);
 void fn_80273490(int type, CamRec* c);
 void camera_car(CamRec* c, int which);
 void OrbitCameraAroundCar(CamRec* rec, f32 a, f32 b, f32 c);

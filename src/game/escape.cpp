@@ -3,6 +3,7 @@
 // debug message suggests escape.cpp; function names are guesses.
 // Talks to: gameloop, overlay, ovlayout, dashhelper, locale, mixer.
 #include "game/common.h"
+#include "game/physics.h"
 #include "game/mixer.h"
 #include "game/rjoy.h"
 #include "game/stub16.h"
@@ -47,10 +48,8 @@ void SetVolumeClamped(void* p, f32 value);
 ILayout* LoadOverlayLayout(const char* name);
 Sound2D* CreateSound2D(const char* name, int flags);
 void FreeVolumeHandle(void** p);
-void PausePhysics(void);
 void SetPrimaryOnlyFlag(void);
 void ClearSoundPrimaryOnly(void);
-void ResumePhysics(void);
 int IsTutorialTaskActive(void);
 }
 

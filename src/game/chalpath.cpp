@@ -5,6 +5,7 @@
 // Main function: MenuDoChallengeMode (map, unlock messages, vehicle choice, launching the event).
 // Talks to: eve, driver, ident, recscreen, gtext, gart, uidraw.
 #include "game/common.h"
+#include "game/driver.h"
 #include "game/ident.h"
 #include "game/rmemcard.h"
 #include "game/mcsys.h"
@@ -66,7 +67,6 @@ extern u8 gChallengeUnlockSoundPlayed;
 extern u8 gShowingChallengeRecords;
 extern u8 gChallengePickingEvent;
 
-void SetNumPlayers(int n);
 
 class TrackTable {
 public:
@@ -308,9 +308,6 @@ struct CareerRun {
 };
 
 int IsSpecialChassisUnlocked(const char* name);
-void SetPlayer(int player, long driver, long vehicle, unsigned long color);
-void SetPlayerName(const char* name, int player);
-void ClearPlayer(int i);
 void AchievementsClearSession(void);
 
 void* operator new(size_t size, const char* tag);

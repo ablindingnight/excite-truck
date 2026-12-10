@@ -5,6 +5,7 @@
 // Also boxes and meshes; the collide dispatch produces contacts and friction impulses.
 // Talks to: pmesh, rigid, collvol, carlisten, masslist, ground, dbgdraw.
 #include "game/common.h"
+#include "game/phystask.h"
 #include "game/res.h"
 #include "game/ground.h"
 #include "game/valtable.h"
@@ -133,7 +134,6 @@ void DrawPMeshWireframe(u8* p, u32 a);
 u8* LoadPMesh(const char* name);
 int RaycastPMesh(u8* m, const RVec3* org, const RVec3* dir, f32* t, RVec3* nrm);  // pmesh.cpp (PMesh*, PVec3: same layouts)
 void ReleaseResourceWithCallback(void* a, void* fn, int b);
-void AppendPhysEvent(int kind, void* msg, int size);
 void NotifyListenersObjectAdded(u8* p);
 void NotifyListenersObjectRemoved(u8* p);
 int CollideSphereWithPoint(CollShape* p, const f32* c, const RVec3* at, u32 a, u32 b, f32 r);

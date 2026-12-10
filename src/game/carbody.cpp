@@ -7,6 +7,8 @@
 // (type tag PCAR) gets its own steering response and speed limiting.
 // Talks to: rigid, masslist, unk_801BD620 (integrator), aicar, cardmg, sphcoll, carsnd, playcar.
 #include "game/common.h"
+#include "game/carrival.h"
+#include "game/phystask.h"
 #include "game/random.h"
 #include "game/loading.h"
 #include "game/tunedash.h"
@@ -505,7 +507,6 @@ CbValueTable* LoadValueTable(const char* name);
 void FreeValueTable(CbValueTable* table);
 CarLayout* GetCarLayout(const char* car);  // carlayout.cpp
 s32 FindVehicleBlockById(s32);
-int AreRivalsEnabled(void);
 void LoadCarChassisParams(CbSetup* setup, CbValueTable* table);
 void* FindOrAddTweakMultiplier(const char* model);
 void ApplyTweakMultipliers(CbSetup* setup, void* tune);
@@ -1226,8 +1227,6 @@ static inline void ObRotateRows(RVec3* out, const f32* m, const f32* v) {
 
 extern "C" {
 void GetCarContactSet(s32 id, CbSolContact** c);
-void AppendPhysMsg(int kind, void* data, int size);
-void AppendPhysEvent(int kind, void* data, int size);
 f32 fn_80181A94(void);
 f32 GetLandingBoostTime(void);
 void AwardBetaCar(s32 id, int kind, f32 v);

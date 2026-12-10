@@ -7,6 +7,7 @@
 // Main type: ActionSequence, with one *_ASE class per event kind.
 // Talks to: phystask (runs inside the physics tick), mgroup (morphs), crushmaster, sound, valtable.
 #include "game/common.h"
+#include "game/phystask.h"
 #include "game/random.h"
 #include "game/mem.h"
 #include "game/surftype.h"
@@ -622,9 +623,6 @@ int HasActionSequenceRumble(ActionSequence* s) {
 
 }  // extern "C"
 
-extern "C" {
-void AppendPhysMsg(u8 type, const void* data, u32 n);
-}
 
 extern s32 gPhysicsFrame;  // frame counter
 extern f32 __float_epsilon[];  // FLT_EPSILON
@@ -861,8 +859,6 @@ public:
 
 extern "C" {
 PathMover* CreatePathGroup(const char* object, const char* path);
-int GetPlayerCarIndex(int i);  // car of a local player
-int GetPhysPlayerCount(void);   // local player count
 GameMode* GetGameMode(void);
 }
 

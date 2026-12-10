@@ -9,6 +9,8 @@
 // literals pooled behind them (the original .data layout; see betarace.cpp).
 #include <math.h>
 #include "game/common.h"
+#include "game/phystask.h"
+#include "game/physics.h"
 #include "game/options.h"
 #include "game/tunedash.h"
 #include "game/stdoverlay.h"
@@ -59,7 +61,6 @@ void* memset(void* d, int c, size_t n);
 const char* GetTrackResourceFileName(void);
 extern "C" {
 f32 GetDifficultyFloat(const char* name);  // tuning value
-int GetPhysicsSpeedMode(void);
 void* CreateTriggerMaster(void);
 }
 
@@ -2107,7 +2108,6 @@ f32 GetTimeToGreenFlag(void);
 }  // extern "C"
 int IsReplayScreenActive(void);
 extern "C" {
-int GetPlayerCarIndex(int i);
 void PushRaceScoreAndGrade(int car, int score, int grade);
 void RecordAwardRaceTime(int car, int a, f32 t);
 void* GetModelInfo(int id);

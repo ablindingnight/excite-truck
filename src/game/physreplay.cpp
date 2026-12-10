@@ -4,6 +4,7 @@
 // Names are guesses apart from the strings.
 // Talks to: phystask, collisionsound (handlers), replay.
 #include "game/common.h"
+#include "game/physics.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/mathutil.h"
@@ -11,7 +12,6 @@
 extern "C" {
 void* memset(void* p, int c, u32 n);
 int GetRacerCount(void);                   // racer count
-void PausePhysics(void);
 }
 
 void* operator new(size_t size, const char* tag);

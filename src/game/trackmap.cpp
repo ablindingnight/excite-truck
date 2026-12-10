@@ -55,8 +55,6 @@ void* memset(void* p, int c, size_t n);
 void GetStartLine(Vec2* pos, Vec2* dir);
 int CreateRenderTargetTexture(int w, int h, int a, int b);
 Mtx34* GetViewCamera(int player);
-CarInfo* GetCarInfo(int index);
-int GetHumanPlayerCount(void);
 RaceCarRec* GetRaceCarRec(int index);
 CamRec* GetCameraRec(int player);
 ILPos convert_meters_to_ilpos(LineFollower* f, f32 m);  // idealline: returns the ILPos by value

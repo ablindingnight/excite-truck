@@ -7,6 +7,10 @@
 #include "game/buildquery.h"
 #include "game/lerpv2.h"
 #include "game/common.h"
+#include "game/aiwidth.h"
+#include "game/aidriver.h"
+#include "game/phystask.h"
+#include "game/physics.h"
 #include "game/random.h"
 #include "game/loading.h"
 #include "game/heightfld.h"
@@ -142,9 +146,6 @@ void GetControllerConfigName(void* a);
 CarBody* GetRaceCarRec(s32 id);
 void GetCarNumberString(s32 car, void* out);
 f32* GetLeague(int a);
-int GetPhysicsMode(void);
-u32 GetPhysicsFlags(void);
-f32 GetAiTunable(const char* key, f32 def);
 void SetAISpeedFactor(s32 car, f32 v);
 s32 GetSkillEntry(s32 car);
 int IsOrbitActive(void);
@@ -1236,7 +1237,6 @@ extern "C" {
 DeityBlob* GetDeityCarByIndex(int car);
 f32 GetAiPitSpeed(void);
 f32 GetGreenFlagTime(void);
-f32 GetAiCarHalfLength(void);
 f32 PSVECDistance(const void* a, const void* b);
 class LineFollower;
 void SampleIdealLineAhead(LineFollower* f, f32 dist, V2* outPos, V2* outDir, f32* outSpeed, ILPos* outIl);
@@ -1946,7 +1946,6 @@ struct CarList {
 };
 
 extern "C" {
-int IsPhysicsFrozen(void);
 int EvaluateBuildQueryCase(int car);
 
 // Updates every active AI driver: paused/scripted ones only get the base update and path step, the rest

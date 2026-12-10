@@ -5,6 +5,8 @@
 // strings.
 // Talks to: betarace and amaster (race rules), tutorial, sound, ovlayout, locale.
 #include "game/common.h"
+#include "game/phystask.h"
+#include "game/physics.h"
 #include "game/ovlayout.h"
 #include "game/world.h"
 #include "game/mrender.h"
@@ -36,11 +38,8 @@ f32 SmoothStepSigned(f32 x);  // ease in/out
 void DrawBlendedTextElement(const TextElem* a, const TextElem* b, const char* fmt, f32 t, ...);  // t is named in ovlayout's definition
 void DrawGartElemSolid(GartElem* e);
 void AwardBetaCar(int id, int kind, f32 v);
-f32 GetSlowMotionScale(void);
 int IsTutorialDone(void);
-int GetPhysPlayerCount(void);
 int IsCarRacing(int car);
-int IsPhysicsPaused(void);
 GameUI* GetGameMode(void);
 void RegisterUpdatable(class Updatable* u);  // register
 void DecrementUpdatableCount(class Updatable* u);  // unregister

@@ -3,6 +3,7 @@
 // the emitter setup. Names are guesses apart from the allocation tags and file names.
 // Registers world event handlers. Talks to: efxman, partman, event, mrender, world.
 #include "game/common.h"
+#include "game/efxman.h"
 #include "game/random.h"
 #include "game/vidsetup.h"
 #include "game/world.h"
@@ -49,9 +50,7 @@ extern "C" {
 s32 GetCarSecondLodModel(void* model);
 void RegisterEventHandler(int (*h)(const void* ev), u8 type);
 void EventUnInstallHandler(int (*h)(const void* ev));
-s32 GetEfxCarCount(void);
 const StuntCar* GetEfxCar(s32 i);
-f32 EfxRandomFloat(f32 lo, f32 hi);
 void fn_8028DFFC(void);
 void SortPartSystems(void);
 void SetParticleTimeStep(f32 t);

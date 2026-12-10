@@ -5,6 +5,7 @@
 // are guesses apart from the strings.
 // Talks to: world, trkefx, efxman, mrender, texture, base64.
 #include "game/common.h"
+#include "game/efxman.h"
 #include "game/trkefx.h"
 #include "game/world.h"
 #include "game/log.h"
@@ -169,7 +170,6 @@ void gxForgetTexture(void* tex);
 double log2(double x);
 void GetWindVelocity(PVec* out);
 void GetWind(PVec* dir, f32* strength);
-f32 EfxRandomFloat(f32 lo, f32 hi);
 f32 SwapTexLodBias(f32 lod);
 void BeginTexturedDrawWorld(void* tex);
 int BeginStripDraw(int n);

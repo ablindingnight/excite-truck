@@ -5,6 +5,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include "game/common.h"
+#include "game/carclass.h"
 #include "game/cmdline.h"
 #include "game/res.h"
 #include "game/valtable.h"
@@ -21,9 +22,6 @@ char* strstr(const char* s, const char* sub);
 char* strncpy(char* dst, const char* src, size_t n);
 int sprintf(char* buf, const char* fmt, ...);
 void qsort(void* base, size_t num, size_t size, int (*cmp)(const void*, const void*));
-void LoadCarClassFile(void);
-void FreeCarClassFile(void);
-s32 FindCarClassByChassis(const char* chassis);
 s32 GetCarClassIdByName(const char* car_class);
 void ClearStringList(char* buf, int size);
 void AppendStringToList(char* buf, int size, const char* s);

@@ -7,6 +7,8 @@
 #include "game/lerpv2.h"
 #include "game/units.h"
 #include "game/common.h"
+#include "game/driver.h"
+#include "game/physics.h"
 #include "game/ident.h"
 #include "game/mcsys.h"
 #include "game/gameloop.h"
@@ -44,7 +46,6 @@
 
 extern "C" {
 int strcasecmp(const char* a, const char* b);
-void RestartPhysics(void);
 int FindStuntTypeByName(const char* name);  // stunt type by name
 void AddStuntWatcher(void* w);          // add stunt watcher
 void SyncOptionInt(void* slot, const char* key, s32* value);
@@ -62,8 +63,6 @@ void DrawTextElemDefault(TextElem* elem);
 }
 
 void* operator new(size_t size, const char* tag);
-void SetPlayerName(const char* name, int player);
-void SetPlayer(int player, long driver, long vehicle, unsigned long color);
 void AchievementsClearSession(void);
 int GetNumEvents(void);
 
@@ -189,8 +188,6 @@ void DrawTextElementf(void* elem, const char* fmt, ...);
 void SetCarBrake(TCar* car, f32 v);
 void SetCarThrottle(TCar* car, f32 v);
 void SetCarSteering(TCar* car, f32 v);
-void StartPhysicsMode(int a, int b);
-void FadeOutAndEndRaceIfIdle(void);
 void PlaceCarOnGround(TCar* car, TVec2* pos, TVec2* dir);
 }
 const char* GetEventDisplayName(int id);

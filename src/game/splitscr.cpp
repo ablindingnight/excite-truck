@@ -28,7 +28,6 @@ void Begin2DDrawUnscaled(int tex);
 void GetScreenCameraFrame(PlainValMatrix* m);
 void FormatAndPrintText(f32 scale, u32 color, int flags, f32 x, f32 y, const char* fmt, ...);
 int IsCarRacing(int car);   // car is racing
-CarInfo* GetCarInfo(int car);
 }
 
 s32 gSplitScreenCarTexture;  // car icon texture

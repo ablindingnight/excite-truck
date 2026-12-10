@@ -7,6 +7,8 @@
 // DrawWorld / DrawWorldView draw each view.
 // Talks to: physics, carmodel, efxman, event, terchunk, camproj, cenvmap, trackobj, wheelmod.
 #include "game/common.h"
+#include "game/cammgr.h"
+#include "game/driver.h"
 #include "game/random.h"
 #include "game/unk_80127398.h"
 #include "game/cmdline.h"
@@ -137,7 +139,6 @@ struct MutSlot {
 
 static inline double DMax(f32 a, f32 b) { return a > b ? a : b; }
 
-int GetNumPlayers(void);
 void LoadTimerMark(const char* name, f32 step);
 void LoadTimerEnd(const char* name);
 
@@ -159,7 +160,6 @@ void QueuePrevCameraTarget(int view);
 void QueueNextCameraTarget(int view);
 int GetCamPlayerCount(void);
 u8* GetCarInfo(int i);
-void SetCameraNextTarget(int player, int view);
 void InitTuneDash(void);
 void ResetCameraProjection(void);
 void ClearEventHandlers(void);

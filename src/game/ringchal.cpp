@@ -6,6 +6,7 @@
 // scores rings by size and difficulty. Names are guesses apart from the strings.
 // The Freestyle GameMode. Talks to: amaster, ring, gradesched, ovlayout, artanim, locale, model.
 #include "game/common.h"
+#include "game/phystask.h"
 #include "game/ident.h"
 #include "game/stdoverlay.h"
 #include "game/world.h"
@@ -68,7 +69,6 @@ void ShutdownRings(void);
 void ResetTrackMapMarker(s32 h);
 s32 SetXLItemOn(void* obj, int on);
 void StopGameSound(GameSound* s);
-s32 GetPhysPlayerCount(void);
 s32 LoadOverlayLayout(const char* name);
 }
 

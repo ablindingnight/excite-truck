@@ -5,6 +5,8 @@
 // model. Names are guesses apart from the strings.
 // Talks to: weather, efxman, mrender, partman, trkefx, model.
 #include "game/common.h"
+#include "game/efxman.h"
+#include "game/driver.h"
 #include "game/random.h"
 #include "game/vidsetup.h"
 #include "game/kernel.h"
@@ -142,7 +144,6 @@ public:
 };
 
 int IsLoading(void);
-int GetNumPlayers(void);
 
 extern "C" {
 WeatherCfg* GetWeatherDef(void);
@@ -161,11 +162,8 @@ void ResetTevAlpha(void);
 void fn_8028E61C(PartParams* d);
 s32 CreateParticleSystem(PartParams* d, const char* name, const char* tex);
 ValueNode* GetEffectInfo(int i);
-int GetEfxCarCount(void);
 int CheckEffectKeyExists(ValueNode* vn, const char* key);
 ValueNode* FindEffectNode(ValueNode* vn, const char* key);
-int EfxRandomMod(int n);
-f32 EfxRandomFloat(f32 lo, f32 hi);
 void EmitParticles(s32 sys, const PVec* pos, const ValVec3* vel);
 ValueTable* GetTrackEffectTable(int i);
 const PlainValMatrix* GetViewCamera(int view);

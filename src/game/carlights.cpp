@@ -4,6 +4,7 @@
 // Light nodes are named like "left headlight"; textures lights.tex and glowz.tex.
 // Talks to: efxman, mrender, texture, weather (night and rain).
 #include "game/common.h"
+#include "game/efxman.h"
 #include "game/world.h"
 #include "game/texture.h"
 #include "game/strfunc.h"
@@ -39,7 +40,6 @@ struct QuadIdx {
 
 extern "C" {
 // WeatherDef: game/weather.h.
-s32 GetEfxCarCount(void);
 LightCar* GetEfxCar(s32 i);
 int CheckEffectKeyExists(s32 model, const char* name);
 ValueNode* FindEffectNode(s32 model, const char* name);

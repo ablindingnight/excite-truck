@@ -4,6 +4,8 @@
 // always on), and the world events that fire them. Names are guesses apart from the strings.
 // Also screen tints. Talks to: efxman, partman, chunks, event, trkefx, terchunk, world.
 #include "game/common.h"
+#include "game/efxman.h"
+#include "game/physics.h"
 #include "game/ground.h"
 #include "game/world.h"
 #include "game/mrender.h"
@@ -122,12 +124,10 @@ int strcasecmp(const char* a, const char* b);
 int strncmp(const char* a, const char* b, u32 n);
 void qsort(void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));
 void* fn_800241DC(const void* key, const void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));  // bsearch
-int IsPhysicsPaused(void);
 PlainValMatrix* GetViewCamera(int i);
 void RegisterEventHandler(EventHandler h, u8 type);
 void EventUnInstallHandler(EventHandler h);
 void DrawVisibleTerChunks(void);
-f32 EfxRandomFloat(f32 lo, f32 hi);  // random range
 s32 LoadParticleSystem(const char* name);
 void ProcessPartSystemRelease(s32 sys);
 void EmitParticles(s32 sys, const RVec3* pos, const RVec3* vel);

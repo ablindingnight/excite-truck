@@ -5,6 +5,7 @@
 #include <stdarg.h>
 #include <math.h>
 #include "game/common.h"
+#include "game/driver.h"
 #include "game/options.h"
 #include "game/world.h"
 #include "game/tristrip.h"
@@ -192,7 +193,6 @@ public:
     u32 color;   // offset 0x54
 };
 
-int GetNumPlayers(void);
 
 class DashSoundPlayer {
 public:

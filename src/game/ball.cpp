@@ -4,6 +4,7 @@
 // its car. Names are guesses apart from the strings.
 #include "game/idealline.h"
 #include "game/common.h"
+#include "game/phystask.h"
 #include "game/random.h"
 #include "game/ground.h"
 #include "game/dbgflag.h"
@@ -33,7 +34,6 @@
 #include <math.h>
 
 extern "C" {
-void AppendPhysEvent(int type, const void* data, int size);  // post event
 int SnapToGroundWithHint(s16* h, const f32* pos);
 void AddAssocEntry(void* l, int car, int a);  // register listener
 void RemoveAssocValue(void* l);                  // unregister listener

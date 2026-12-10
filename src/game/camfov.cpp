@@ -2,6 +2,8 @@
 // FOV correction and the camera blend helpers ("physcam: %d != %d (tv = %d)"). Names are guesses
 // apart from the strings.
 #include "game/common.h"
+#include "game/phystask.h"
+#include "game/physics.h"
 #include "game/loading.h"
 #include "game/ground.h"
 #include "game/log.h"
@@ -23,9 +25,6 @@
 #include "game/clamp01.h"
 
 
-extern "C" {
-int GetPhysViewCount(void);
-}
 
 extern f32 gCamLiftParams[];
 
@@ -127,7 +126,6 @@ public:
 }  // extern "C"
 extern "C" {
 CamDriver* GetDeityCar(int id);
-int IsPhysicsPaused(void);
 extern f32 gLowSpeedFov;  // fov range by speed
 extern f32 gReferenceFov;
 extern f32 gBoostFov;  // boost fov

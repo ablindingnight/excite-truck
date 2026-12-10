@@ -6,6 +6,7 @@
 // DrawCarModels draws all eight.
 // Talks to: animobj (base), wheelmod, drivmod, model, mrender, world, stuntpart.
 #include "game/common.h"
+#include "game/joint.h"
 #include "game/res.h"
 #include "game/world.h"
 #include "game/valtable.h"
@@ -112,7 +113,6 @@ struct BoneArg {
 
 extern "C" {
 Joint* CreateJoint(s32 model, const char* name, s32 a);
-int ModelHasJoint(s32 model, const char* name);
 void FreeJoint(Joint* bone);
 void DrawJointModel(Joint* bone, const VecMatrix* f);
 void SetJointRotationZ(Joint* bone, f32 angle);

@@ -5,6 +5,9 @@
 // gInterludePlayer is still addressed by offsets in places. Names are guesses apart from the strings.
 // Talks to: phystask (car placement), cammgr (camera takeover), world, dashhelper, file.
 #include "game/common.h"
+#include "game/aiwidth.h"
+#include "game/phystask.h"
+#include "game/physics.h"
 #include "game/file.h"
 #include "game/mem.h"
 #include "game/res.h"
@@ -238,13 +241,8 @@ void DrawCenteredTextWithBackground(const char* s);
 void DrawCenteredText(const char* s);
 int ValueFileLoadHumanReadable(const char* txt, const char* val, const char* qrs);
 void PhysicsUpdate(void);
-void StartPhysicsMode(int flags, int a);
-u32 GetPhysicsFlags(void);
 EventDesc* GetPhysicsRaceOpts(void);
-void PausePhysics(void);
-void ResumePhysics(void);
 u8* GetRaceCarRec(int car);
-int GetPlayerCarIndex(int a);
 void PlaceCarOnGround(void* a, void* b, const f32* dir);
 void PlaceCarOnLine(CarPlace* p, LineFollower* f, f32 side, f32 dist);
 void fn_8020C8F8(void);
@@ -1002,7 +1000,6 @@ struct RaceLen {
 };
 
 extern "C" {
-void SetPhysicsSpeedMode(int on);
 int CountLoadingTerChunks(void);
 void PhobPrint(const char* fmt, ...);
 s32 GetPhysMessageSerial(void);
@@ -1011,7 +1008,6 @@ void fn_80129360(u32 sample, int a);
 void fn_8020C8F4(u32 sample);
 int CarTypeIsReal(s32 player, int a);
 void InitCarStart(Respawn* pose, int car, s32 player);
-f32 GetAiCarHalfLength(void);
 RaceLen* GetLeague(int i);
 void fn_801B8048(CarPlace* p, LineFollower* line, f32 lat, f32 along);
 void ResetTrailer(int car);

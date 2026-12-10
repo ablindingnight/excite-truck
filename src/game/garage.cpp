@@ -5,6 +5,7 @@
 // Also saves the chosen colour; UnlockScreen shows the unlocks.
 // Talks to: caruimod (3D truck), driver, carstats, carclass, unlocks, gart, uiobjs.
 #include "game/common.h"
+#include "game/carclass.h"
 #include "game/ident.h"
 #include "game/keybd.h"
 #include "game/random.h"
@@ -244,8 +245,6 @@ void CarChoose2bMenuCallback(u8* p) { fn_8024739C(p); }
 
 
 extern "C" {
-void LoadCarClassFile(void);
-void FreeCarClassFile(void);
 void ShowCarTuneMenu(const char* chassis);
 int fn_80265D58(void);
 void ShowSelectionColor(u8* p);

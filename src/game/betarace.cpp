@@ -18,6 +18,10 @@
 #include <math.h>
 #include <stdarg.h>
 #include "game/common.h"
+#include "game/racerslot.h"
+#include "game/driver.h"
+#include "game/phystask.h"
+#include "game/physics.h"
 #include "game/ident.h"
 #include "game/kernel.h"
 #include "game/res.h"
@@ -65,7 +69,6 @@
 extern "C" {
 void* memset(void* d, int c, size_t n);
 int vsprintf(char* buf, const char* fmt, va_list args);
-int GetPhysPlayerCount(void);
 int FindGradeForScore(s32 score);  // grade for a score
 }
 
@@ -514,10 +517,6 @@ public:
 // ---------------------------------------------------------------------------------------------------
 // Stunt events queued on a car's HUD, an intrusive list of them and an iterator.
 
-extern "C" {
-int GetPhysicsSpeedMode(void);
-f32 GetSlowMotionScale(void);
-}
 
 static inline int SlowMotion(void) { return GetPhysicsSpeedMode() == 2; }
 static inline f32 FrameDt(void) { return (SlowMotion() ? GetSlowMotionScale() : 1.0f) * 0.016683351f; }
@@ -888,7 +887,6 @@ CoinFrame CollectPickups(int player);
 int HasGreenFlagStarted(void);
 DeityCar* GetDeityCarByIndex(int id);
 DeityCar* GetDeityCar(int id);
-void AppendPhysEvent(int type, void* data, int size);
 f32 ActSeqGetResetTime(void* obj);
 void TutorialEvent(int a, int id, int b);
 void StartActionSequenceWithRumble(void* obj, int a, int b, V3* pos);
@@ -1233,7 +1231,6 @@ inline void SetV2(V2& d, const V2& s) {
 }
 
 extern "C" {
-int IsCameraRacerSlotActive(int view);
 void SetOutlineColor(u32 color);
 void SetDefaultOutlineColor(void);
 u32 PackRgba(u8 r, u8 g, u8 b, u8 a);
@@ -1878,7 +1875,6 @@ void BetaCar::Update(PickupList* stars, PuddleList* puddles) {
 }
 
 void DrawOutOfTimeOverlay(void);
-int GetNumPlayers(void);
 
 
 struct StarSteps {
@@ -3019,7 +3015,6 @@ int IsCarFinished(int id);
 void EnablePickupGroups(int a);
 void fn_80167840(RaceCarRec* rc);
 s32 CountPlayerRingEffects(int id);
-int GetPlayerCarIndex(int view);
 void CheckTurtleEnabled(f32 left);
 }
 

@@ -2,6 +2,7 @@
 #define GAME_PATHCAREER_H
 // Shared by pathcareer.cpp and eventpath.cpp, which emits the classes' inlines after its static initializer.
 #include "game/common.h"
+#include "game/driver.h"
 #include "game/ident.h"
 #include "game/mcsys.h"
 #include "game/log.h"
@@ -45,10 +46,6 @@ const char* GetExtremeUnlockReason(void);
 int GetEveMode(void);
 void UnloadEves(void);
 void LoadModeEves(int mode);
-void SetNumPlayers(int n);
-void SetPlayer(int i, long driver, long vehicle, unsigned long color);
-void SetPlayerName(const char* name, int i);
-void ClearPlayer(int i);
 void AchSetScoreLimiter(unsigned char on);
 void AchievementsQuery(AchQuery* q);
 void AchievementsCommitSession(void);

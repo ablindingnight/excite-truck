@@ -4,6 +4,8 @@
 // messages.
 // The fade runs as the "engsnd" background task. Talks to: sound, bg, loading.
 #include "game/common.h"
+#include "game/cammgr.h"
+#include "game/phystask.h"
 #include "game/loading.h"
 #include "game/valtable.h"
 #include "game/log.h"
@@ -18,8 +20,6 @@ int strcmp(const char* a, const char* b);
 void RegisterBackgroundTask(void (*fn)(void), const char* name);
 void RemoveBackgroundFunction(void (*fn)(void));
 int IsArenaOver(void);   // race over
-int GetPhysViewCount(void);   // local players
-int GetCameraTarget(int i);  // local player's car
 int LeagueGetPlayerCount(void);   // sound output mode
 }
 

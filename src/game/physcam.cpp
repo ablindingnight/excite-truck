@@ -3,6 +3,7 @@
 // pit-mode checks and the angle/range helpers. Names are guesses apart from the strings.
 // Also the TV camera views. Talks to: cammgr, camstate, namedcam, idealline, ground, res.
 #include "game/common.h"
+#include "game/physics.h"
 #include "game/random.h"
 #include "game/kernel.h"
 #include "game/res.h"
@@ -479,7 +480,6 @@ void CopyCameraFromPrevMode(int to, CamRec* cam);
 void TransformPointByMtx(u8* out, const f32* v, const u8* frame);
 extern u8 gTvCamInCar;
 extern f32 gFreeCamPose[12];    // last camera frame
-int IsPhysicsPaused(void);
 int SnapToGroundWithHint(s16* h, f32* pos);
 void UpdateCamShake(u8* shake, u32 t, int a);
 void ApplyCamShake(u8* shake, f32* a, f32* b, f32* c);

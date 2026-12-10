@@ -47,9 +47,6 @@ void* operator new[](size_t size, const char* tag);
 
 // Camera: common.h's PlainValMatrix.
 // CarInfo: game/carinfo.h.
-extern "C" {
-CarInfo* GetCarInfo(int i);
-}
 
 struct TerrainChunk {
     ValV3 pos;     // offset 0x0

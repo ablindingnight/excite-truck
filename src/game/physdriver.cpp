@@ -3,6 +3,8 @@
 // the button event messages. Names are guesses apart from the strings.
 // Talks to: rjoy, joy, inputbind, options, playcar, phystask.
 #include "game/common.h"
+#include "game/carrival.h"
+#include "game/physics.h"
 #include "game/rjoy.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -19,8 +21,6 @@ void SetRemoteRumble(int ch, f32 a, f32 b);
 void fn_802E85A8(int ch, f32 a, f32 b, f32 c);
 void fn_802E85AC(int ch, f32 a, f32 b);
 void PushRemoteTiltHistory(int ch);
-int IsPhysicsPaused(void);
-int AreRivalsEnabled(void);
 int fn_801B526C(void);
 int IsInterludePlaying(void);
 int IsDigitalBinding(void* b);  // button held

@@ -3,6 +3,7 @@
 // is reported (to a hook that is empty in the shipped game). The unit's other data is unreferenced
 // here (its users were stripped). Names are guesses.
 #include "game/common.h"
+#include "game/carrival.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/halfblack.h"

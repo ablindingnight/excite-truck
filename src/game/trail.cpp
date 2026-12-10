@@ -4,6 +4,7 @@
 // ground marks used by the dust trail. Names are guesses apart from the strings.
 // Talks to: efxman, partman, event, trkefx, mrender, texture.
 #include "game/common.h"
+#include "game/efxman.h"
 #include "game/random.h"
 #include "game/trkefx.h"
 #include "game/world.h"
@@ -150,10 +151,8 @@ f32 Dot(float, float, float, float, float, float);
 extern "C" {
 void RegisterEventHandler(EventHandler h, u8 type);
 void EventUnInstallHandler(EventHandler h);
-int GetEfxCarCount(void);
 TBody* GetEfxCar(int i);
 void RegisterEfxCallback(RacerHook h);
-f32 EfxRandomFloat(f32 lo, f32 hi);  // random range
 s32 CreateParticleSystem(PartParams* d, const char* name, const char* tex);
 void DestroyParticleSystem(s32 sys);
 void EmitParticles(s32 sys, const ValVec3* pos, const ValVec3* vel);

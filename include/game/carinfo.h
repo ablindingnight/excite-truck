@@ -47,4 +47,16 @@ struct CarInfo {
     CarSetup setup;    // offset 0x44
 };
 
+// carinfo.cpp's functions, as it defines them.
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+CarInfo*GetCarInfo(int i);
+s32 GetHumanPlayerCount(void);
+
+#ifdef __cplusplus
+}
+#endif
+
 #endif

@@ -5,6 +5,9 @@
 // Talks to: gameloop (caller), physics, playcar, world, cscript, blimpcam.
 #include <stdio.h>
 #include "game/common.h"
+#include "game/cammgr.h"
+#include "game/driver.h"
+#include "game/physics.h"
 #include "game/keybd.h"
 #include "game/vidsetup.h"
 #include "game/kernel.h"
@@ -69,13 +72,8 @@ extern s32 gScreenHeight;  // screen height
 void DrawLayoutTextF(ILayout* layout, const char* name, const char* fmt, ...);
 u32 GetBlimpCamFlags(void);
 void SetBlimpCamFlags(u32 flags);
-int IsPhysicsPaused(void);
 void FlushDashDrawing(void);
-void SetPhysicsSpeedMode(int unk);
 void SetForceCameraMovie(int unk);
-void PausePhysics(void);
-void ResumePhysics(void);
-void RestartPhysics(void);
 void StartRecordingOnTick(void);
 void ClearSoundPrimaryOnly(void);
 void SetPrimaryOnlyFlag(void);
@@ -92,7 +90,6 @@ void SetMovieEndFrame(f32 t);
 void CancelScriptMovie(void);
 void EndRecordingOnTick(void);
 void StartMovieRecording(const char* name);
-void SetCameraNextMode(int cam, int a, int b);
 void SetFreezeRequested(int unk);
 void QueueNextViewTarget(int unk);
 void QueuePrevViewTarget(int unk);
@@ -109,12 +106,10 @@ int HasEarnedGrade(void);
 void fn_801E7E04(int a, int b);
 int IsPlaybackFinished(void);
 int FindDriverIndex(int unk);
-void FadeOutAndEndRaceIfIdle(void);
 void SelectNextViewCar(int unk);
 void fn_801E882C(void);
 void PlayNextSound(void);
 }
-int GetNumPlayers(void);
 void DrawFade2(f32 t);
 void ResetOverlaysForReplay(void);
 void DrawReplayResultsMenu(int selection);

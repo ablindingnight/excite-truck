@@ -1,4 +1,5 @@
 #include "game/common.h"
+#include "game/physics.h"
 #include "game/ident.h"
 #include "game/random.h"
 #include "game/stub16.h"
@@ -925,7 +926,6 @@ long HandleTrackMusicKey(long arg0) {
     return 1;
 }
 
-extern void PausePhysics(void);
 extern void SetPrimaryOnlyFlag(void);
 extern void SetVolumeClamped(long, float);
 extern long GetPhysicsRaceOpts(void);
@@ -998,7 +998,6 @@ extern "C" void OpenTrackMusicMenu(void) {
 extern "C" {
 
 extern void ClearSoundPrimaryOnly(void);
-extern void ResumePhysics(void);
 void CloseTrackMusicMenu(void) {
     SetVolumeClamped(gTrackMusicVolumeHandle, 1.0f);
     ClearSoundPrimaryOnly();
