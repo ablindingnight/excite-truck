@@ -208,7 +208,7 @@ int fn_8026A698(u8* p, int i) {
     s->t += 0.016683351f * (f32)(gPhysicsFrame - s->frameNo);
     if (gPhysicsFrame != s->frameNo) {
         ValVec3 at = *(const ValVec3*)&((CamRec*)p)->carFrame.origin;
-        TAddSTo(&at, (const ValVec3*)&((CamRec*)p)->carFrame.basis.y.x, 0.7f);
+        TAddSTo(&at, &((CamRec*)p)->carFrame.basis.y, 0.7f);
         ValVec3 d;
         d.x = at.x - s->pos.x;
         d.y = at.y - s->pos.y;
