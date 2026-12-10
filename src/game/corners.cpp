@@ -2,6 +2,7 @@
 // the ground with spring/friction impulses, allocated from a pooled free store. Names are
 // guesses apart from the messages.
 #include "game/common.h"
+#include "game/vecmul.h"
 #include "game/tadds.h"
 #include "game/tscale.h"
 #include "game/moduletag.h"
@@ -24,20 +25,6 @@ extern f32 __float_epsilon[];  // FLT_EPSILON
 extern s32 gPhysicsFrame;    // frame counter
 
 
-static inline void MulVec(RVec3* out, const RVec3* in, const RMat33* m) {
-    if (out == in) {
-        f32 x = Dot3(in->x, m->x.x, in->y, m->y.x, in->z, m->z.x);
-        f32 y = Dot3(in->x, m->x.y, in->y, m->y.y, in->z, m->z.y);
-        f32 z = Dot3(in->x, m->x.z, in->y, m->y.z, in->z, m->z.z);
-        out->x = x;
-        out->y = y;
-        out->z = z;
-    } else {
-        out->x = Dot3(in->x, m->x.x, in->y, m->y.x, in->z, m->z.x);
-        out->y = Dot3(in->x, m->x.y, in->y, m->y.y, in->z, m->z.y);
-        out->z = Dot3(in->x, m->x.z, in->y, m->y.z, in->z, m->z.z);
-    }
-}
 
 
 
@@ -86,7 +73,7 @@ void Corner::Hit(RigidBody* b) {
     if (Dot3(c.x, b->mtx.rot.x.y, c.y, b->mtx.rot.y.y, c.z, b->mtx.rot.z.y) > 0.0f) {
         return;
     }
-    MulVec(&p, &pos, &b->mtx.rot);
+    MulVecM(&p, &pos, &b->mtx.rot);
     p.x = p.x + b->mtx.pos.x;
     p.y = p.y + b->mtx.pos.y;
     p.z = p.z + b->mtx.pos.z;

@@ -3,6 +3,7 @@
 // for each wheel in contact with the ground and by landing events, plus the "bilinear partsys"
 // ground marks used by the dust trail. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/vecmul.h"
 #include "game/moduletag.h"
 #include "game/rvec.h"
 #include "game/partparams.h"
@@ -189,20 +190,6 @@ static inline void Wrap(f32& v, f32 step) {
 }
 
 
-static inline void MulVec(RVec3* out, const RVec3* in, const Mtx33* m) {
-    if (out == in) {
-        f32 x = Dot3(in->x, m->x.x, in->y, m->y.x, in->z, m->z.x);
-        f32 y = Dot3(in->x, m->x.y, in->y, m->y.y, in->z, m->z.y);
-        f32 z = Dot3(in->x, m->x.z, in->y, m->y.z, in->z, m->z.z);
-        out->x = x;
-        out->y = y;
-        out->z = z;
-    } else {
-        out->x = Dot3(in->x, m->x.x, in->y, m->y.x, in->z, m->z.x);
-        out->y = Dot3(in->x, m->x.y, in->y, m->y.y, in->z, m->z.y);
-        out->z = Dot3(in->x, m->x.z, in->y, m->y.z, in->z, m->z.z);
-    }
-}
 
 typedef Mat3 TBasis;
 
@@ -375,7 +362,7 @@ s32 gPaintTrailParticles;           // paint trail particles
 TrailSys* gTerrainTrails[8];  // per terrain
 
 static inline void Xform(RVec3* p, const TBody* b) {
-    MulVec(p, p, &b->m);
+    MulVecM(p, p, &b->m);
     p->x = p->x + b->pos.x;
     p->y = p->y + b->pos.y;
     p->z = p->z + b->pos.z;

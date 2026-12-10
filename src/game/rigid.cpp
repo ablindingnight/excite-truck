@@ -4,6 +4,7 @@
 // unpacks the velocity into the state packet and keeps the body in its collision-grid cell. Names are guesses
 // apart from the strings.
 #include "game/common.h"
+#include "game/vecmul.h"
 #include "game/moduletag.h"
 #include <revolution/MTX/vec.h>
 #include "game/rvec.h"
@@ -268,20 +269,6 @@ void RigidBody::AccelAt(RVec3* out, const RVec3* p) {
 
 
 
-static inline void MulVec(RVec3* out, const RVec3* in, const RMat33* m) {
-    if (out == in) {
-        f32 x = Dot3(in->x, m->x.x, in->y, m->y.x, in->z, m->z.x);
-        f32 y = Dot3(in->x, m->x.y, in->y, m->y.y, in->z, m->z.y);
-        f32 z = Dot3(in->x, m->x.z, in->y, m->y.z, in->z, m->z.z);
-        out->x = x;
-        out->y = y;
-        out->z = z;
-    } else {
-        out->x = Dot3(in->x, m->x.x, in->y, m->y.x, in->z, m->z.x);
-        out->y = Dot3(in->x, m->x.y, in->y, m->y.y, in->z, m->z.y);
-        out->z = Dot3(in->x, m->x.z, in->y, m->y.z, in->z, m->z.z);
-    }
-}
 
 
 /* Helper name unproven: the body rotation matrix. */
@@ -382,7 +369,7 @@ void RigidBody::Update(void) {
         vel.z *= 300.0f;
     }
     TAddSTo(&mtx.pos, &vel, 0.0166833512f);
-    MulVec(&aaccel, &torque, &worldInvI);
+    MulVecM(&aaccel, &torque, &worldInvI);
     TAddSTo(&avel, &aaccel, 0.0166833512f);
     if (PSVECDotProduct((const Vec*)&avel, (const Vec*)&avel) > 100.0f) {
         PSVECNormalize((const Vec*)&avel, (Vec*)&avel);

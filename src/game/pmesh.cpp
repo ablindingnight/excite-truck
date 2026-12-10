@@ -2,6 +2,7 @@
 // triangles (plane, per-edge inward planes, vertex/edge flags), with a sphere contact query, a raycast,
 // the endian swap/relocation on load and a back-face-culled wireframe debug draw. Names are guesses.
 #include "game/common.h"
+#include "game/vecmul.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 #include <revolution/MTX/vec.h>
@@ -51,20 +52,6 @@ void DrawLineSegment(const PVec3* a, const PVec3* b, u32 color, f32 width);
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
 
-static inline void MulVec(PVec3* out, const PVec3* in, const PFrame* m) {
-    if (out == in) {
-        f32 x = Dot3(in->x, m->x.x, in->y, m->y.x, in->z, m->z.x);
-        f32 y = Dot3(in->x, m->x.y, in->y, m->y.y, in->z, m->z.y);
-        f32 z = Dot3(in->x, m->x.z, in->y, m->y.z, in->z, m->z.z);
-        out->x = x;
-        out->y = y;
-        out->z = z;
-    } else {
-        out->x = Dot3(in->x, m->x.x, in->y, m->y.x, in->z, m->z.x);
-        out->y = Dot3(in->x, m->x.y, in->y, m->y.y, in->z, m->z.y);
-        out->z = Dot3(in->x, m->x.z, in->y, m->y.z, in->z, m->z.z);
-    }
-}
 
 
 extern "C" {
@@ -181,7 +168,7 @@ void FindSphereMeshContacts(PMesh* mesh, const PVec3* pos, PVec3* out, int* coun
                 if (PSVECSquareDistance((const Vec*)&cp, (const Vec*)&lp) < radius * radius && n < max) {
                     PVec3 w;
                     if (xf) {
-                        MulVec(&w, &cp, xf);
+                        MulVecM(&w, &cp, xf);
                         w.x += xf->pos.x;
                         w.y += xf->pos.y;
                         w.z += xf->pos.z;
@@ -402,7 +389,7 @@ void DrawPMeshWireframe(PMesh* m, const PFrame* xf) {
         PTri* t = &m->tris[i];
         PVec3 v[3];
         for (int k = 0; k < 3; k++) {
-            MulVec(&v[k], &m->verts[t->v[k]], &f);
+            MulVecM(&v[k], &m->verts[t->v[k]], &f);
             v[k].x += f.pos.x;
             v[k].y += f.pos.y;
             v[k].z += f.pos.z;

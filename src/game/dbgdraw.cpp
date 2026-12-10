@@ -2,6 +2,7 @@
 // heads, camera-facing triangles, axis tripods and a scaled "sphere.mod" drawn at a point, all with the
 // "white_zr.tex" texture. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/vecmul.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 #include <revolution/MTX/vec.h>
@@ -58,20 +59,6 @@ static inline void SetLength(ValVec3* v, f32 len) {
     v->z *= s;
 }
 
-static inline void MulVec(ValVec3* out, const ValVec3* in, const DbgFrame* m) {
-    if (out == in) {
-        f32 x = Dot3(in->x, m->x.x, in->y, m->y.x, in->z, m->z.x);
-        f32 y = Dot3(in->x, m->x.y, in->y, m->y.y, in->z, m->z.y);
-        f32 z = Dot3(in->x, m->x.z, in->y, m->y.z, in->z, m->z.z);
-        out->x = x;
-        out->y = y;
-        out->z = z;
-    } else {
-        out->x = Dot3(in->x, m->x.x, in->y, m->y.x, in->z, m->z.x);
-        out->y = Dot3(in->x, m->x.y, in->y, m->y.y, in->z, m->z.y);
-        out->z = Dot3(in->x, m->x.z, in->y, m->y.z, in->z, m->z.z);
-    }
-}
 
 static inline void AddScaled(DVtx* o, const ValVec3* a, const ValVec3* b, f32 k) {
     o->pos.x = a->x + b->x * k;
@@ -124,7 +111,7 @@ void DrawDebugFrameAxes(const DbgFrame* m, u32 c0, u32 c1) {
             dir.x = (i + (i >> 1)) & 1 ? 1.0f : -1.0f;
             dir.y = i & 2 ? 1.0f : -1.0f;
             dir.z = -1.0f;
-            MulVec(&pos, &dir, m);
+            MulVecM(&pos, &dir, m);
             pos.x += m->pos.x;
             pos.y += m->pos.y;
             pos.z += m->pos.z;

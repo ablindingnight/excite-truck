@@ -10,6 +10,7 @@
 // .data layout). Inline callees defined after their caller are called, not inlined, in the original
 // (LoadOverlays -> Setup, Load -> Pickup ctor, DrawEffects -> Draw); those callers are compiled without inlining.
 #include "game/strcopy.h"
+#include "game/vecmul.h"
 #include "game/lerpv2.h"
 #include "game/units.h"
 #include <math.h>
@@ -3390,20 +3391,6 @@ inline Color LerpColor(Color a, Color b, f32 t);
 inline void DrawMorph(const VPos& pos, int a, int b);
 inline void DrawSpin(const VPos& pos, const Xform* m);
 
-static inline void MulVec(V3* out, const V3* in, const Mat3* m) {
-    if (out == in) {
-        f32 x = Dot3(in->x, m->x.x, in->y, m->y.x, in->z, m->z.x);
-        f32 y = Dot3(in->x, m->x.y, in->y, m->y.y, in->z, m->z.y);
-        f32 z = Dot3(in->x, m->x.z, in->y, m->y.z, in->z, m->z.z);
-        out->x = x;
-        out->y = y;
-        out->z = z;
-    } else {
-        out->x = Dot3(in->x, m->x.x, in->y, m->y.x, in->z, m->z.x);
-        out->y = Dot3(in->x, m->x.y, in->y, m->y.y, in->z, m->z.y);
-        out->z = Dot3(in->x, m->x.z, in->y, m->y.z, in->z, m->z.z);
-    }
-}
 
 // Draws a big pickup while the player's meter is full. With Draw's body it is over the inline budget, so its calls stay
 // calls. Name unproven.
@@ -3617,7 +3604,7 @@ inline void DrawSpin(const VPos& pos, const Xform* src) {
     ValV3 c(box[0] + (box[1] - box[0]) / 2.0f, box[2] + deltay / 2.0f, box[4] + halfz);
     V3 n;
     TScale(&n, &c, kBetaNegativeOne);
-    MulVec(&n, &n, &b.r);
+    MulVecM(&n, &n, &b.r);
     f32 lift = 0.0f;
     b.t.x += n.x;
     b.t.y += n.y;

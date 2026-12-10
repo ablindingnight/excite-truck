@@ -4,6 +4,7 @@
 // guesses.
 #include <math.h>
 #include "game/common.h"
+#include "game/vecmul.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 #include "game/halfblack.h"
@@ -699,20 +700,6 @@ void RacingOverlay::DrawScore(void) {
 }
 
 
-static inline void MulVec(Vec3* out, const Vec3* in, const Mat3* m) {
-    if (out == in) {
-        f32 x = Dot3(in->x, m->x.x, in->y, m->y.x, in->z, m->z.x);
-        f32 y = Dot3(in->x, m->x.y, in->y, m->y.y, in->z, m->z.y);
-        f32 z = Dot3(in->x, m->x.z, in->y, m->y.z, in->z, m->z.z);
-        out->x = x;
-        out->y = y;
-        out->z = z;
-    } else {
-        out->x = Dot3(in->x, m->x.x, in->y, m->y.x, in->z, m->z.x);
-        out->y = Dot3(in->x, m->x.y, in->y, m->y.y, in->z, m->z.y);
-        out->z = Dot3(in->x, m->x.z, in->y, m->y.z, in->z, m->z.z);
-    }
-}
 
 void RacingOverlay::DrawNeedle(f32 x, f32 y, f32 len, f32 width, f32 angle) {
     struct NeedleFrame {
@@ -730,7 +717,7 @@ void RacingOverlay::DrawNeedle(f32 x, f32 y, f32 len, f32 width, f32 angle) {
         pts[i].y = (i % 2) ? width / 2 : -width / 2;
         pts[i].x = i < 2 ? len - 14.0f : -14.0f;
         pts[i].z = 0.0f;
-        MulVec(&pts[i], &pts[i], &frame.rotation);
+        MulVecM(&pts[i], &pts[i], &frame.rotation);
         pts[i].x += frame.translation.x;
         pts[i].y += frame.translation.y;
         pts[i].z += frame.translation.z;

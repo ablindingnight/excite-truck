@@ -3,6 +3,7 @@
 // with per-instance texture nodes, and the render queue: surfaces are bucketed per texture node, sorted by
 // priority band and drawn texture by texture. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/vecmul.h"
 #include "game/moduletag.h"
 #include "game/remap.h"
 #include "game/modelinfo.h"
@@ -220,23 +221,9 @@ static inline int IsQueued(u32 type) {
 }
 
 
-static inline void MulVec(ValVec3* out, const ValVec3* in, const Mtx33* m) {
-    if (out == in) {
-        f32 x = Dot3(in->x, m->x.x, in->y, m->y.x, in->z, m->z.x);
-        f32 y = Dot3(in->x, m->x.y, in->y, m->y.y, in->z, m->z.y);
-        f32 z = Dot3(in->x, m->x.z, in->y, m->y.z, in->z, m->z.z);
-        out->x = x;
-        out->y = y;
-        out->z = z;
-    } else {
-        out->x = Dot3(in->x, m->x.x, in->y, m->y.x, in->z, m->z.x);
-        out->y = Dot3(in->x, m->x.y, in->y, m->y.y, in->z, m->z.y);
-        out->z = Dot3(in->x, m->x.z, in->y, m->y.z, in->z, m->z.z);
-    }
-}
 
 static inline void Transform(ValVec3* out, const ValVec3* in, const MFrame* m) {
-    MulVec(out, in, &m->r);
+    MulVecM(out, in, &m->r);
     out->x = out->x + m->t.x;
     out->y = out->y + m->t.y;
     out->z = out->z + m->t.z;

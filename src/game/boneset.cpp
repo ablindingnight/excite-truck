@@ -3,6 +3,7 @@
 // one quaternion per bone) and from given world frames, then handing the skin matrices to the model.
 // Names are guesses.
 #include "game/common.h"
+#include "game/vecmul.h"
 #include "game/moduletag.h"
 #include <string.h>
 #include "game/vec3_init.h"
@@ -84,20 +85,6 @@ static inline void MtxMul(Mtx33& d, const Mtx33& a, const Mtx33& b) {
 }
 
 
-static inline void MulVec(BVec* out, const BVec* in, const Mtx33* m) {
-    if (out == in) {
-        f32 x = Dot3(in->x, m->x.x, in->y, m->y.x, in->z, m->z.x);
-        f32 y = Dot3(in->x, m->x.y, in->y, m->y.y, in->z, m->z.y);
-        f32 z = Dot3(in->x, m->x.z, in->y, m->y.z, in->z, m->z.z);
-        out->x = x;
-        out->y = y;
-        out->z = z;
-    } else {
-        out->x = Dot3(in->x, m->x.x, in->y, m->y.x, in->z, m->z.x);
-        out->y = Dot3(in->x, m->x.y, in->y, m->y.y, in->z, m->z.y);
-        out->z = Dot3(in->x, m->x.z, in->y, m->y.z, in->z, m->z.z);
-    }
-}
 
 static inline void QuatToMtx(Mtx33* m, const Quat* q) {
     f32 x2 = q->x + q->x;
@@ -202,7 +189,7 @@ s32 ComputeBoneTransforms(const BoneSet* set, const Quat* pose, int n, BFrame* r
             *inverse = local.r;
             Transpose(inverse);
             MtxMul(*product, *inverse, *rotation);
-            MulVec(&t.t, &local.t, product);
+            MulVecM(&t.t, &local.t, product);
             t.t.x *= -1.0f;
             t.t.y *= -1.0f;
             t.t.z *= -1.0f;
