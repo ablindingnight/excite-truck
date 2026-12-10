@@ -75,7 +75,7 @@ u8* gArtGet(const char* art);
 void operator delete(void* p);
 
 extern "C" const ModeEntry gMainMenuModes[5];  // defined inside the extern "C" block below
-extern s32 lbl_8055BEF0;
+extern s32 gThankYouRampDelay;
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
 extern "C" s32 gChallengeMenuMode;
@@ -1011,15 +1011,15 @@ static inline void SetRamp(u8* r, s32 start, s32 dur) {
     S32(r, 0x4) = dur;
 }
 
-s32 lbl_8055BEF0 = 0x352;
-f32 lbl_8055BEF4 = 0.7f;
+s32 gThankYouRampDelay = 0x352;
+f32 gThankYouLogoTime = 0.7f;
 
 static inline void RestartRamps(u8* o) {
     s32 b;
     s32 a;
     a = S32(o, 0x4);
     b = S32(o, 0x8);
-    SetRamp(o + 0x48, lbl_8055BEF0 + a, b);
+    SetRamp(o + 0x48, gThankYouRampDelay + a, b);
     u8* q = gThankYouLogo;
     SetRamp(q + 0x54, a, b);
     U8(q, 0x44) = 0;
@@ -1045,7 +1045,7 @@ void CalculateAttractModeCursorDrift(f32 x, f32 y, f32* outX, f32* outY);
 // "Thank you" screen at the end of the demo: the logo drifts in, closes after 5 s.
 void DisplayThankYouScreen(void) {
     MenuTimer t(5000, 0);
-    LogoMover logo(lbl_8055BEF4);
+    LogoMover logo(gThankYouLogoTime);
     MenuItem items[] = {
         MenuItem(RestartThankYouLogo),
         MenuItem("logo_mover", 5, &logo, 0, 0),
