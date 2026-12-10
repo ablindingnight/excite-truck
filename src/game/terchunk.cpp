@@ -213,15 +213,6 @@ void DrawTerrainFarModels(void) {
     SwapCullMode(mode);
 }
 
-// Helper name/API boundary unproven: alias-safe transpose rotation, following carmodel MulVecT.
-static inline void RotateChunkVector(ValVec3* out, const ValVec3* in, const PlainValMatrix* cam) {
-    f32 x = Dot3(in->x, cam->basis.x.x, in->y, cam->basis.x.y, in->z, cam->basis.x.z);
-    f32 y = Dot3(in->x, cam->basis.y.x, in->y, cam->basis.y.y, in->z, cam->basis.y.z);
-    f32 z = Dot3(in->x, cam->basis.z.x, in->y, cam->basis.z.y, in->z, cam->basis.z.z);
-    out->x = x;
-    out->y = y;
-    out->z = z;
-}
 void DrawTerChunks(void) {
     gVisibleTerChunks.count = 0;
     if (gTerChunksDisabled) {
@@ -243,7 +234,12 @@ void DrawTerChunks(void) {
     v.x = next->pos.x - cam->origin.x;
     v.y = next->pos.y - cam->origin.y;
     v.z = next->pos.z - cam->origin.z;
-    RotateChunkVector(&v, &v, cam);
+    f32 x = Dot3(v.x, cam->basis.x.x, v.y, cam->basis.x.y, v.z, cam->basis.x.z);
+    f32 y = Dot3(v.x, cam->basis.y.x, v.y, cam->basis.y.y, v.z, cam->basis.y.z);
+    f32 z = Dot3(v.x, cam->basis.z.x, v.y, cam->basis.z.y, v.z, cam->basis.z.z);
+    v.x = x;
+    v.y = y;
+    v.z = z;
     int dir = 1;
     if (v.z < 0.0f) {
         dir = -1;
