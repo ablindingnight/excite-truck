@@ -2137,7 +2137,7 @@ void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void
 extern s32 gPhysicsFrame;
 }
 
-extern "C" ILPos LocateOnRacingLine(void* f, V2* p);
+extern "C" ILPos LocateOnRacingLine(LineFollower* f, V2* p);
 
 extern "C" void ZoneInit(void) {}
 
@@ -2320,7 +2320,7 @@ inline void ZoneMaster::Update(void) {
 
 inline void ZoneMaster::Reset(void) {
     ZoneCar* c;
-    void* tr;
+    IdealFollower* tr;
     u32 k;
     ZoneVec3* p;
     int lv;

@@ -2773,20 +2773,6 @@ struct TexOverride {
     u8 pad24[0x2C - 0x24];
 };
 
-struct Seg {
-    u8 pad0[0x8];
-    f32 x;      // offset 0x8
-    f32 z;      // offset 0xC
-    u8 pad10[0x14 - 0x10];
-    Seg* next;  // offset 0x14
-};
-
-struct TrackSample {
-    Seg* seg;  // offset 0x0
-    f32 t;     // offset 0x4
-    s32 mode;  // offset 0x8
-};
-
 extern "C" {
 s32 LoadTextureByName(const char* name, int flags);  // load texture
 void* LoadActionSequence(const char* name);
@@ -2800,7 +2786,7 @@ void GetGroundHeightAt(f32 x, f32 z, f32* y, int a);
 void ResetGroundHint(s16* h);
 void SnapToGroundWithHint(s16* h, const f32* pos);
 void GetModelBox(s32 model, f32* box);
-TrackSample LocateOnRacingLine(IdealFollower* track, const V2* xz);  // idealline: returns the ILPos by value
+ILPos LocateOnRacingLine(LineFollower* f, V2* p);  // idealline: where on the line p is
 s32 AllocObjectHandles(int a);
 s32 AddSolObj(BoxShape* v, const RMtx* m, s32 h);
 }
@@ -2954,12 +2940,12 @@ inline Pickup::Pickup(ValueNode* n) {
         m.pos.y = pos[1];
         m.pos.z = pos[2];
         V2C xz(pos[0], pos[2]);
-        const TrackSample& ts = LocateOnRacingLine(trk, &xz);
+        const ILPos& ts = LocateOnRacingLine(trk, &xz);
         {
-            Seg* s0 = ts.seg;
+            IdealPoint* s0 = ts.seg;
             f32 len;
-            dir[0] = s0->x + ts.t * (s0->next->x - s0->x);
-            dir[1] = Lerp(s0->z, s0->next->z, ts.t);
+            dir[0] = s0->dir.x + ts.t * (s0->next->dir.x - s0->dir.x);
+            dir[1] = Lerp(s0->dir.y, s0->next->dir.y, ts.t);
             len = sqrt(dir[0] * dir[0] + dir[1] * dir[1]);
             dir[0] *= 1.0f / len;
             dir[1] *= 1.0f / len;
