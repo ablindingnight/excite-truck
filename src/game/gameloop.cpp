@@ -371,7 +371,7 @@ void fn_8000AE78(int x) {
     }
 }
 
-void fn_8000AEC4(void) { ResetRaceOverlays(); }
+void OnWorldResetOverlays(void) { ResetRaceOverlays(); }
 
 int IsRacingCamera(s32 cam) {
     for (int i = 0; i < gRacingCameraCount; i++) {
@@ -398,7 +398,7 @@ void gameloop_begin(RaceSetup* rs) {
     int intro = fn_80204024();
     gGameModeIndex = 0;
     BeginWorld(rs);
-    SetWorldCallback(fn_8000AEC4, "gameloop");
+    SetWorldCallback(OnWorldResetOverlays, "gameloop");
     WaitForResourceSet("overlays.res");
     ((void (*)(void))CheckRaceWeather)();  // retail passes no argument (r3 is left over)
     LoadUiFont();
@@ -455,7 +455,7 @@ void gameloop_end(RaceSetup* rs) {
     UnloadTutorialAssets();
     ClearAwardDisplay();
     FreeUIText();
-    ClearWorldCallback(fn_8000AEC4);
+    ClearWorldCallback(OnWorldResetOverlays);
     EndWorld(rs);
 }
 
@@ -598,7 +598,7 @@ int HandleVolumeDashChoice(int choice, int key) {
 }
 
 int HandleCameraKey(int player, int key, s32* cam);
-int fn_8000BF10(int key, s32* cam);
+int HandleRaceCameraKey(int key, s32* cam);
 
 void HandleGameKey(int key, int pad) {
     int player = FindDriverIndex(pad);
@@ -650,7 +650,7 @@ void HandleGameKey(int key, int pad) {
         }
         break;
     default:
-        fn_8000BF10(key, &gRacingCams[0].cam);
+        HandleRaceCameraKey(key, &gRacingCams[0].cam);
         break;
     }
 }
@@ -848,7 +848,7 @@ int HandleCameraKey(int player, int key, s32* cam) {
     return 0;
 }
 
-int fn_8000BF10(int key, s32* cam) { return HandleCameraKey(0, key, cam); }
+int HandleRaceCameraKey(int key, s32* cam) { return HandleCameraKey(0, key, cam); }
 
 void RunRace(RaceSetup* rs, GameListener* listener) {
     int intro = fn_80204024();
