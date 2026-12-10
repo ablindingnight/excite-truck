@@ -283,30 +283,6 @@ public:
         MoviePath(movie, list.data[cur].env);
     }
 
-    /* Helper name unproven */
-    // Adds one row per track environment of the pairs (the loop counters number below the walkers in retail:
-    // an inline helper, FACTS 2026-11-17 05:50).
-    void Build(void) {
-        /* Initialization ownership unproven: rebuild the actual environment list. */
-        list.count = 0;
-        EvPairs* current;
-        for (int i = 0; i < (current = *pairs)->count; i++) {
-            const char* name = current->items[i].track;
-            const char* env = GetTrackEnviron(name);
-            int found = 0;
-            for (int j = 0; j < list.count; j++) {
-                if (!strcasecmp(list.data[j].env, env)) {
-                    found = 1;
-                    break;
-                }
-            }
-            if (!found) {
-                LocEntry* e = &list.data[list.count++];
-                e->name = GetTrackFriendlyName(name);
-                e->env = env;
-            }
-        }
-    }
     FixedVec<LocEntry, 0x20> list;  // offset 0x10
     s32 cur;                        // offset 0x11C
     EvPairs** pairs;                // offset 0x120
@@ -509,7 +485,25 @@ inline LocPicker::LocPicker(EvPairs** p, EvPicker* e, s32 lastTrack, s32 lastEve
     pairs = p;
     events = e;
     cur = 0;
-    Build();
+    // One row per track environment of the pairs.
+    list.count = 0;
+    EvPairs* current;
+    for (int i = 0; i < (current = *pairs)->count; i++) {
+        const char* name = current->items[i].track;
+        const char* env = GetTrackEnviron(name);
+        int found = 0;
+        for (int j = 0; j < list.count; j++) {
+            if (!strcasecmp(list.data[j].env, env)) {
+                found = 1;
+                break;
+            }
+        }
+        if (!found) {
+            LocEntry* e = &list.data[list.count++];
+            e->name = GetTrackFriendlyName(name);
+            e->env = env;
+        }
+    }
     SortArray(list.data, list.count, sizeof(LocEntry), (int (*)(u8*, u8*))CompareStrings);
     if (lastTrack >= 0 && lastTrack < GetNumTracks()) {
         const char* env = GetTrackEnviron(GetTrack(lastTrack)->name);
