@@ -1,6 +1,5 @@
 // Declarations shared by the Bink units (game/unk_80116BD4.c, game/unk_8011C3A8.c): types, bit-reader macros, externs.
-// Generated from the declarations of unk_80116BD4.c when the unit was split (2026-11-16, Bink session); that file
-// still carries its own copy. CLEANUP: make unk_80116BD4.c include this header and drop its copy.
+// Generated from the declarations of unk_80116BD4.c when the unit was split (2026-11-16, Bink session).
 #ifndef GAME_BINK_INTERNAL_H
 #define GAME_BINK_INTERNAL_H
 // Code 0x80116BD4-0x801274C0, imported verbatim from the upstream project (github.com/orangedude27/excite-truck,
