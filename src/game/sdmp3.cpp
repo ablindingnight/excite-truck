@@ -269,25 +269,38 @@ f32 gMp3Volume = 1.0f;
 
 const char* gMp3FolderName = "EXCITE TRUCK";
 
+// TMCCMP3Decode's error codes, named by GetErrorString.
+enum Mp3Error {
+    kMp3NoErr = 0,
+    kMp3SyncErr = 8,
+    kMp3LayerErr = 13,
+    kMp3BitrateErr = 14,
+    kMp3SfreqErr = 15,
+    kMp3BlockTypeErr = 17,
+    kMp3TableSelErr = 18,
+    kMp3LengthErr = 19,
+    kMp3BytesDiscErr = -10
+};
+
 const char* GetErrorString(int err) {
     switch (err) {
-    case 0:
+    case kMp3NoErr:
         return "NO_ERR";
-    case 8:
+    case kMp3SyncErr:
         return "SYNC_ERR";
-    case 13:
+    case kMp3LayerErr:
         return "LAYER_ERR";
-    case 14:
+    case kMp3BitrateErr:
         return "BITRATE_ERR";
-    case 15:
+    case kMp3SfreqErr:
         return "SFREQ_ERR";
-    case 17:
+    case kMp3BlockTypeErr:
         return "BLOCKTYPE_ERR";
-    case 18:
+    case kMp3TableSelErr:
         return "TABLE_SEL_ERR";
-    case 19:
+    case kMp3LengthErr:
         return "LENGTH_ERR";
-    case -10:
+    case kMp3BytesDiscErr:
         return "BYTES_DISC_ERR";
     }
     return "???";
@@ -584,7 +597,7 @@ static inline bool PumpMp3Frames(bool decoded, int n, s32 pcm, MP3Info& info, s3
         }
         s32 rc = TMCCMP3Decode(gMp3Decoder, (s16*)(gPcmBuffer + gMp3WritePosition), gMp3Buffer + off,
                                0x780, info.pcmBytes, &used, 0);
-        if (rc == 0) {
+        if (rc == kMp3NoErr) {
             const s32 consumed = used;
             gMp3WritePosition += pcm;
             pos += consumed;
