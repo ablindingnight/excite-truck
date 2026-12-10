@@ -202,7 +202,7 @@ const GrafFactory gTrackModifierFactories[25] = {
 s32 gSkyModel = -1;  // psky.mod
 s32 gLightningModel = -1;  // litening.mod
 
-f32 lbl_8055EB98[2];   // display list fog/lod parameters
+f32 gGrafBoxCullParams[2];  // CalcMList a, b: passed to CheckBoxFrustumCull; [0] = scale squared
 GrafRes* gGrafResource;
 f32 gParallaxScale;      // parallax scale
 
@@ -264,8 +264,8 @@ int ValidateDisplayType(int type) { return type >= 0 && type < 24; }
 GModelHandler* GetModelHandler(GModel* m) { return gModelHandlers[m->type]; }
 
 void fn_801EB128(void) {
-    lbl_8055EB98[0] = 1.0f;
-    lbl_8055EB98[1] = 1.0f;
+    gGrafBoxCullParams[0] = 1.0f;
+    gGrafBoxCullParams[1] = 1.0f;
 }
 
 void FixupModelResources(GModel* m) {
@@ -567,7 +567,7 @@ void DrawTrackGraf(void) {
         CalculateBillboardFrame(&f);
         fn_802C7730(&f);
         int alt = fn_801EA470();
-        CalcMList(alt ? gGrafResource->list1 : gGrafResource->list0, 0, 0, 0, lbl_8055EB98[0], lbl_8055EB98[1]);
+        CalcMList(alt ? gGrafResource->list1 : gGrafResource->list0, 0, 0, 0, gGrafBoxCullParams[0], gGrafBoxCullParams[1]);
         FlushRenderQueue(0);
         DrawModelPriority(1);
         if (!alt) {
@@ -597,7 +597,7 @@ void DrawTrackGraf(void) {
     }
 }
 
-void fn_801EBEF4(f32 v) { lbl_8055EB98[0] = v * v; }
+void fn_801EBEF4(f32 v) { gGrafBoxCullParams[0] = v * v; }
 
 
 void DrawSkyAndLightning(void) {
