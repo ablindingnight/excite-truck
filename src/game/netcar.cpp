@@ -3,6 +3,7 @@
 // derivative of the quadratic through them, and an orientation slerped between them; the car is
 // blended towards that each frame and snapped when a packet asks for it. Names are guesses apart
 // from the allocation tag.
+// Talks to: carbody (base), masslist, kernel (clock).
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/proxer.h"

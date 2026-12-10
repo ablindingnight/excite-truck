@@ -3,6 +3,8 @@
 // background drawn by the MemCardDialogBg member. Class and field names are inferred from the retail callers and
 // resource names. The classes are file-local: their inline methods come out after the static initializer, and their
 // strings share the file's pool.
+// Main types: MemCardDialogMgr, MemCardDialogBg.
+// Talks to: gtext, gart, uidraw, image, res, kernel.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/menu.h"

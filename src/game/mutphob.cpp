@@ -4,6 +4,7 @@
 // race.res/sobj.val). A chunk lives "max_life" seconds and is then parked below the world (y -1000);
 // a hinged chunk instead swings back to its rest pose and is parked once it is upright again and no
 // car is touching it. Names are guesses apart from the strings.
+// The oldest chunk is reused when the pool is full. Talks to: rigid, collvol, sphcoll, surftype, eve.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/phobconfig.h"

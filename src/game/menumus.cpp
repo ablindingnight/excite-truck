@@ -1,6 +1,8 @@
 // Menu music (0x8020C140-0x8020CA28): the track's music, the pre-race and post-race songs streamed as
 // three sounds, which one plays depending on loading and race state, the goal-line sting after a race,
 // and the master volume fade. Names are guesses apart from the file names.
+// The pre-race song is "mus_prerace.sng".
+// Talks to: sound, unk_8020F3B4 (track music choices), loading, world.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/sound.h"

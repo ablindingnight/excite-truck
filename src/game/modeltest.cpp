@@ -1,5 +1,7 @@
 // Model test screen (0x8024BE04-0x8024C070): the debug model viewer ("ModelTest!"). Names are guesses
 // apart from the strings.
+// Also a texture viewer; AppMain starts it when OptModelTest is set (-model_test).
+// Talks to: mrender, texture, keybd, joy, vidsetup.
 #include "game/common.h"
 #include "game/plainvec.h"
 #include "game/moduletag.h"

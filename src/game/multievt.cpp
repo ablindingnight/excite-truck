@@ -3,6 +3,7 @@
 // remembering the last choices ("last_mp_event_count", ...), and the stats table beside the course list.
 // The pickers and pages are real classes (names unproven): their vtables, the inline members emitted after
 // ChooseMultiplayerEvent and at the end of the unit, and the two this-adjust thunk pairs (0x8024BDDC..) are the compiler's.
+// Talks to: eve, race, options, eventpath, mroll, gart.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/menu.h"

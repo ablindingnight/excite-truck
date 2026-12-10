@@ -2,6 +2,7 @@
 // (elements = display-list prims with their surface lists, plus MRJT/MRBN/SPHL extras), model instances
 // with per-instance texture nodes, and the render queue: surfaces are bucketed per texture node, sorted by
 // priority band and drawn texture by texture. Names are guesses apart from the strings.
+// Talks to: texture, drsurf, bonemgr, mrender, gx, res; used by nearly every drawn object.
 #include "game/common.h"
 #include "game/vecmul.h"
 #include "game/moduletag.h"

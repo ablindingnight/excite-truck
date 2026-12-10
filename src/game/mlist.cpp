@@ -2,6 +2,7 @@
 // (bounding spheres, portal-ish boxes, culled pieces, display-list strips grouped by texture) plus a set of
 // render objects. Calc culls everything against the camera once a frame and fills the shared visibility
 // bytes; Flush draws one texture-priority band. Names are guesses apart from the strings.
+// Talks to: mrender, texture, gx, drsurf; graf (owner).
 #include "game/common.h"
 #include "game/vecmul.h"
 #include "game/moduletag.h"

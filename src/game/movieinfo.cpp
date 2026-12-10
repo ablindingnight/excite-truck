@@ -1,5 +1,6 @@
 // Movie info (0x802ECCE4-0x802ED050): a stack of opened movies (the current one on top) with a "missing"
 // fallback, plus standalone movie handles. Names are guesses apart from the strings.
+// Main type: MoviePlayInfo. Talks to: tevbink (Bink player); used by widgets.cpp's MovieWidget.
 #include "game/common.h"
 #include "game/moduletag.h"
 

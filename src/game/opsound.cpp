@@ -1,6 +1,7 @@
 // GameSound options menu (0x8023CA18-0x8023D4B8, "opsound.lyt" / "sound.lyt"): music, sound effect,
 // announcer, tyre and video volumes, the sound quality and race music choices and the speaker mixer,
 // saved to option section 4. Names are guesses apart from the strings.
+// Talks to: options, mixer.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/mixer.h"

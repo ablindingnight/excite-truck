@@ -1,6 +1,8 @@
 // Menu music (0x80209FFC-0x8020A6AC): the two streamed menu songs (mus_ui and mus_credits), the
 // music volume setting, and the crossfade when the song changes. Names are guesses apart from the
 // file names, keys and messages.
+// Settings "music_volume" and "player_music_vol"; runs as the "music" background task.
+// Talks to: sound, options, ident, bg.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/mathutil.h"

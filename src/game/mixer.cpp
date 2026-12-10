@@ -1,6 +1,8 @@
 // Mixer (0x80208A18-0x80209448): the list of sound devices ("mixers"), the effects volume setting and
 // the volume handles that scale it, plus the null mixer and its null sounds used when there is no
 // sound device. Names are guesses apart from the keys and messages.
+// Also the quality setting; the NullMixer is registered beside the real VoiceSoundMixer.
+// Talks to: voicesnd (real mixer), options, ident; used by soundmgr.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/mixer.h"

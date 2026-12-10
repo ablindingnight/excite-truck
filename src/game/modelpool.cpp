@@ -1,5 +1,6 @@
 // Model pool (0x802CE3A4-0x802CE860): a fixed set of model slots streamed in through a LoadPool,
 // evicting the least recently used loaded model when every slot is busy. Names are guesses.
+// Allocation tag "modpool". Talks to: loadpool, model.
 #include "game/common.h"
 #include "game/moduletag.h"
 

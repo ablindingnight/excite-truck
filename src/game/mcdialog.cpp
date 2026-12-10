@@ -1,6 +1,8 @@
 // Memory card dialogs (0x8023E5A8-0x8023FA50, "mem3line.lyt", "msaving.lyt"): the saving spinner, the
 // three-line status/error box and the yes/no prompts shown around memory card access. Names are guesses
 // apart from the strings.
+// Prompts cover out of room, corrupt, not found and the like.
+// Talks to: kernel, uitable, opsound.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/halfblack.h"

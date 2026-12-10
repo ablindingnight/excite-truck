@@ -1,5 +1,8 @@
 // Main-mode startup (0x8023B5EC-0x8023B764): brings up the subsystems and enters the demo or E3 demo flow.
 // Names are guesses apart from the messages.
+// RunFrontEnd loads the save file (MemCardSystemLoad), sets up the front-end options and calls MenuDoDemo
+// (the real main menu, in popwarn.cpp) or the E3 kiosk loop ("mmain: e3 demo mode!").
+// Talks to: popwarn, mcsys, eventpath, eve.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/menu.h"

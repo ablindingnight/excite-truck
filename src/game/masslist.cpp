@@ -2,6 +2,8 @@
 // built from them each frame ("cslist", "cclist", "cxlist", "alist"), plus a 256-entry scratch table of
 // 4-float records. Names are guesses apart
 // from the strings.
+// The contact lists feed the rigid-body integrator each tick.
+// Talks to: carbody (StepCarBodies), carsetup, ground, unk_801BD620 (integrator).
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/red.h"

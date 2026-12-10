@@ -2,6 +2,7 @@
 // "house") and the timed camera transitions ("physcam: Clock looped during camera transition!!").
 // Written partly against raw field offsets (the camera record layout is in game/camrec.h). Names are
 // guesses apart from the strings.
+// Talks to: cammgr, camframe, phystask, loading, ground.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/carbody.h"
