@@ -14,10 +14,6 @@
 // Cell size in world units: retail's first .sdata2 entry. A whole number, so MWCC keeps the load.
 const f32 gGroundCellSize = 2;
 
-struct GroundFrame {
-    Vec axes[3];  // offset 0x0
-    Vec pos;      // offset 0x24
-};
 
 // A quadtree node waiting to be visited.
 struct GroundNode {
@@ -83,7 +79,7 @@ extern "C" void DebugPrint(const char* fmt, ...);  // warning print
 extern "C" {
 int ResourceExists(const char* name);
 f32 GetHeightfieldHeight(int a, f32 x, f32 z);
-GroundFrame* GetViewCamera(s32 a);
+PlainValMatrix* GetViewCamera(s32 a);
 f32 GetGroundHeightNoHint(f32 x, f32 z);
 void DrawStaticObList(void);
 void fn_801FA738(void);
@@ -191,7 +187,7 @@ struct ViewCone {
 
 // The camera as the quadtree walk sees it.
 struct GroundView {
-    GroundFrame cam;  // offset 0x0
+    PlainValMatrix cam;  // offset 0x0
     ViewCone coneV;   // offset 0x30
     ViewCone coneH;   // offset 0x38
     f32 znear;        // offset 0x40
@@ -210,7 +206,7 @@ void FreeU16Array(u16** p);
 // early functions created their literals. Prototypes for what the helpers call follow.
 void AllocGroundWeightTable(int n);
 void FreeU16Array(u16** p);
-void SetGroundCameraQuadrant(const GroundFrame* cam);
+void SetGroundCameraQuadrant(const PlainValMatrix* cam);
 f32 GetHorizontalDistance(const Vec* a, const Vec* b);
 void DrawGroundObjects(void);
 void LoadXLObjects(void);
@@ -280,19 +276,19 @@ static inline int NodeVisible(const Vec* c, f32 radius, f32 k, f32* dist) {
     f32 padH = 40.0f;
     f32 padV = 18.0f;
     Vec d;
-    d.x = c->x - gGroundView.cam.pos.x;
-    d.y = c->y - gGroundView.cam.pos.y;
-    d.z = c->z - gGroundView.cam.pos.z;
-    f32 depth = PSVECDotProduct(&d, &gGroundView.cam.axes[2]);
+    d.x = c->x - gGroundView.cam.origin.x;
+    d.y = c->y - gGroundView.cam.origin.y;
+    d.z = c->z - gGroundView.cam.origin.z;
+    f32 depth = PSVECDotProduct(&d, &gGroundView.cam.basis.z);
     f32 r = radius * k;
     if (depth + r < gGroundView.znear || depth - r > gGroundView.zfar) {
         return 0;
     }
-    f32 ax = AbsD(PSVECDotProduct(&d, &gGroundView.cam.axes[0]));
+    f32 ax = AbsD(PSVECDotProduct(&d, &gGroundView.cam.basis.x));
     if (gGroundView.coneV.Holds(ax, depth, padV, radius, k)) {
-        f32 ay = AbsD(PSVECDotProduct(&d, &gGroundView.cam.axes[1]));
+        f32 ay = AbsD(PSVECDotProduct(&d, &gGroundView.cam.basis.y));
         if (gGroundView.coneH.Holds(ay, depth, padH, radius, k)) {
-            *dist = GetHorizontalDistance(c, &gGroundView.cam.pos);
+            *dist = GetHorizontalDistance(c, &gGroundView.cam.origin);
             return 1;
         }
     }
@@ -489,9 +485,9 @@ void FreeU16Array(u16** p) {
     }
 }
 
-void SetGroundCameraQuadrant(const GroundFrame* cam) {
-    f32 x = cam->axes[2].x;
-    if (x * cam->axes[2].z > 0.0f) {
+void SetGroundCameraQuadrant(const PlainValMatrix* cam) {
+    f32 x = cam->basis.z.x;
+    if (x * cam->basis.z.z > 0.0f) {
         gGroundViewQuadrant = x > 0.0f ? 3 : 0;
         return;
     }
@@ -698,14 +694,14 @@ static inline f32 GroundNodeCenterScale(GroundNode* n, FanCell* cell, int half, 
     return k;
 }
 
-void BuildVisibleGround(const GroundFrame* cam) {
+void BuildVisibleGround(const PlainValMatrix* cam) {
     ApplyActiveGroundSet();
     ResetGMatGeometry(gGroundMaterial);
     ResetSetPlacer(gGroundSetPlacer);
     gGroundView.cam = *cam;
     SetGroundCameraQuadrant(&gGroundView.cam);
 
-    f32 above = -10.0f + gGroundView.cam.pos.y - GetGroundHeightNoHint(gGroundView.cam.pos.x, gGroundView.cam.pos.z);
+    f32 above = -10.0f + gGroundView.cam.origin.y - GetGroundHeightNoHint(gGroundView.cam.origin.x, gGroundView.cam.origin.z);
     gGroundDistanceBias = fn_80203FF0() + (MaxF(0.0f, above));
 
     f32 aspect = GetViewportAspect();
