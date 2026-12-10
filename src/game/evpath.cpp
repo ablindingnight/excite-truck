@@ -68,8 +68,6 @@ void UIHideGroup(int s);
 void UIShowGroup(int s);
 void LoadScreenAssets(void);
 UIObjects* CreateUIObjects(void);
-void fn_80286A34(u8* p);
-void fn_80287238(u8* p);
 }
 
 void operator delete(void* p);
