@@ -1501,25 +1501,25 @@ int ApplyInterludeCamera(CamView* v, int idx) {
             dt = e * len;
         }
     }
-    v->origin.x = gInterludePlayer.play.origin.x;
-    v->origin.y = gInterludePlayer.play.origin.y;
-    v->origin.z = gInterludePlayer.play.origin.z;
-    v->basis = gInterludePlayer.play.rot;
+    v->pose.origin.x = gInterludePlayer.play.origin.x;
+    v->pose.origin.y = gInterludePlayer.play.origin.y;
+    v->pose.origin.z = gInterludePlayer.play.origin.z;
+    v->pose.basis = gInterludePlayer.play.rot;
     ValVec3 move;
     move.x = gInterludePlayer.play.v.x * dt;
     move.y = gInterludePlayer.play.v.y * dt;
     move.z = gInterludePlayer.play.v.z * dt;
-    AddRotated(&v->origin, &move, &v->basis);
+    AddRotated(&v->pose.origin, &move, &v->pose.basis);
     ValVec3 turn;
     turn.x = gInterludePlayer.play.av.x * dt;
     turn.y = gInterludePlayer.play.av.y * dt;
     turn.z = gInterludePlayer.play.av.z * dt;
     Mat3 r;
     SetRotVec(&r, turn);
-    MulM(&v->basis, &r, &v->basis);
+    MulM(&v->pose.basis, &r, &v->pose.basis);
     if (gInterludePlayer.play.target >= 0) {
-        ValMatrix rel;
-        rel = *v;
+        PlainValMatrix rel;
+        rel = v->pose;
         ValMatrix f;
         switch (gInterludePlayer.play.camType) {
         case 0:
@@ -1536,15 +1536,15 @@ int ApplyInterludeCamera(CamView* v, int idx) {
             break;
         }
         if (gInterludePlayer.play.camType != 1) {
-            TransformPointByMtx(&v->origin, &rel.origin, &f);
-            Mat3Mul(&v->basis, &rel.basis, &f.basis);
+            TransformPointByMtx(&v->pose.origin, &rel.origin, &f);
+            Mat3Mul(&v->pose.basis, &rel.basis, &f.basis);
         } else {
-            v->origin = f.origin;
+            v->pose.origin = f.origin;
             // The frame's rotation is taken into a local first: retail forms its address before MulM's first
             // alias test branches (an address written in the call is only formed where the second test needs it).
             const Mat3* fm = &f.basis;
-            MulM(&v->basis, &rel.basis, fm);
-            AddRotated(&v->origin, &rel.origin, &v->basis);
+            MulM(&v->pose.basis, &rel.basis, fm);
+            AddRotated(&v->pose.origin, &rel.origin, &v->pose.basis);
         }
     }
     if (!(FAbs(gInterludePlayer.play.interpTime) <= __float_epsilon[0]) && dt < gInterludePlayer.play.interpTime) {
@@ -1552,15 +1552,15 @@ int ApplyInterludeCamera(CamView* v, int idx) {
         if (gInterludePlayer.play.interpType == 1) {
             u = Ease(u);
         }
-        BlendInterludeCameras((PlainValMatrix*)v, &gInterludePlayer.prev, (PlainValMatrix*)v, u);
+        BlendInterludeCameras(&v->pose, &gInterludePlayer.prev, &v->pose, u);
         gInterludePlayer.play.fov = gInterludePlayer.prevFov + u * (gInterludePlayer.play.fov - gInterludePlayer.prevFov);
     } else {
-        gInterludePlayer.prev = *(PlainValMatrix*)v;
+        gInterludePlayer.prev = v->pose;
         f32 fovv = gInterludePlayer.play.fov;
         gInterludePlayer.prevFov = fovv;
     }
     v->fov = gInterludePlayer.play.fov;
-    gInterludeLastCamPoses[idx] = *(PlainValMatrix*)v;
+    gInterludeLastCamPoses[idx] = v->pose;
     gInterludeCarHeadings[idx] = c->heading;
     v->car = car;
     v->modeA = 0xB;

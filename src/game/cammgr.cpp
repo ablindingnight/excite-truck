@@ -488,15 +488,15 @@ void AdjustCameraNearPlane(CamView* p) {
         v.x = cx;
         v.y = cy;
         v.z = nearZ;
-        MulVecM(&w, &v, &((PlainValMatrix*)p)->basis);
-        w.x += p->origin.x;
-        w.y += p->origin.y;
-        w.z += p->origin.z;
+        MulVecM(&w, &v, &p->pose.basis);
+        w.x += p->pose.origin.x;
+        w.y += p->pose.origin.y;
+        w.z += p->pose.origin.z;
         f32 d = GetGroundHeightNoHint(w.x, w.z) - w.y;
         lift = lift > d ? lift : d;
     }
     if (p->modeB != 0x11 && p->modeB != 0x15) {
-        p->origin.y = p->origin.y + lift;
+        p->pose.origin.y = p->pose.origin.y + lift;
     }
 }
 
@@ -738,9 +738,9 @@ void UpdateCameraTracking(CamView* view, int idx) {
     if (c->mode != 0x11) {
         CamPose blend;
         LerpPose(&blend, &c->lastPose, &c->pose, gPhysicsTickAlpha);
-        *(CamPose*)view = blend;
+        view->pose = *(PlainValMatrix*)&blend;
     } else {
-        *(CamPose*)view = c->pose;
+        view->pose = *(PlainValMatrix*)&c->pose;
     }
     view->fov = c->fov;
     view->tanHalf = tan(0.5f * c->fov);
