@@ -205,12 +205,12 @@ struct DriverList {
 f32 gAiCarWidth = 100000.0f;
 f32 gAiCarLength = -100000.0f;
 
-s32 lbl_8055E540;  // race kind
+s32 gAiDisabledMode;  // what a disabled car does: 0 sleep (crush event), 1 pit, 2 restore damage
 f32 lbl_8055E544;
 f32 gAiPassHysteresisMin;
 f32 gAiPassHysteresisMax;
 s32 gLiveAiDriverCount;  // live AI drivers
-f32 lbl_8055E554;
+f32 gAiLineLength;  // ideal line length, len[0]
 f32 gAiMinTemperance;
 f32 gAiMinHangout;
 f32 gAiMaxHangout;
@@ -804,8 +804,8 @@ void AIDriver::Init(void* carp, void* q) {
         gAiCarWidth = GetLeague(-1)[0];
         gAiCarLength = GetLeague(-1)[1];
         lbl_8055E580 = 1;
-        lbl_8055E540 = GetPhysicsRaceOpts()->type != 0x180304;
-        lbl_8055E554 = ideal->line->len[0];
+        gAiDisabledMode = GetPhysicsRaceOpts()->type != 0x180304;
+        gAiLineLength = ideal->line->len[0];
         gAiMoveoutTimerFactor = GetAiTunable("moveout_timer_f", 1.0f);
         gAiYellowMoveoutFactor = GetAiTunable("yellow_moveout_f", 1.0f);
         gAiPushoutFactor = GetAiTunable("pushout_factor", 1.0f);
@@ -1081,7 +1081,7 @@ void UpdateAiDisabledState(AIDriver* d) {
         if (d->times.held < 0.0f) {
             d->times.held = d->now.time;
         }
-        switch (lbl_8055E540) {
+        switch (gAiDisabledMode) {
         case 2:
             RestoreCarDamage(d->body);
             break;
@@ -1834,7 +1834,7 @@ void UpdateActiveAiCar(AIDriver* d) {
 
 void ScanAiNearbyCars(AIDriver* d);
 
-void fn_80196414(AIDriver* d) { ScanAiNearbyCars(d); }
+void AiScanNearby(AIDriver* d) { ScanAiNearbyCars(d); }
 
 void fn_80196418(AIDriver* d) {
     switch (d->step) {
@@ -1988,7 +1988,7 @@ void UpdateAiDrivers(void) {
         UpdateActiveAiCar(full.cars[k]);
     }
     for (k = 0; k < full.count; k++) {
-        fn_80196414(full.cars[k]);
+        AiScanNearby(full.cars[k]);
     }
     for (k = 0; k < full.count; k++) {
         fn_80196418(full.cars[k]);
@@ -2004,7 +2004,7 @@ void UpdateAiDrivers(void) {
     }
 }
 
-void fn_80196A9C(AIDriver* d) { UpdateAiDrivers(); }
+void UpdateAiDriversHook(AIDriver* d) { UpdateAiDrivers(); }
 
 extern const f32 lbl_80562250[2];  // phase ends: 0.1 s, 1 s
 const f32 lbl_80562250[2] = {0.1f, 1.0f};

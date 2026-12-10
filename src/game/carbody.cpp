@@ -1163,7 +1163,7 @@ struct CbVec4 {
 extern "C" {
 void fn_80190E6C(void);
 int IsInterludePlaying(void);
-void fn_80196A9C(void);  // aicar.cpp defines it with an unused u8* parameter; retail's call here passes nothing
+void UpdateAiDriversHook(void);  // aicar.cpp defines it with an unused u8* parameter; retail's call here passes nothing
 void UpdateInterludeAiOrders(void);
 void GetMassListArrays(CbSolMass** m, CbSolContact** c, CbSolCross** x, CbSolCx** cx, s32* n);
 void PostUpdateAllCars(void);
@@ -2130,7 +2130,7 @@ void StepCarBodies(void) {
     s32 i;
     fn_80190E6C();
     if (IsInterludePlaying() == 0) {
-        fn_80196A9C();
+        UpdateAiDriversHook();
     }
     UpdateInterludeAiOrders();
     GetGameMode()->sC8();
