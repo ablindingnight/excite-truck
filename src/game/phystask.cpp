@@ -11,6 +11,7 @@
 #include "game/phob.h"
 #include "game/wheel.h"
 #include "game/raceopts.h"
+#include "game/physstate.h"
 #include <revolution/MTX/vec.h>
 #include "game/collvol.h"
 #include "game/rigid.h"
@@ -398,21 +399,21 @@ void StopAllRumble(void) {
 }
 
 void ApplyPhysicsPauseRequest(void) {
-    if (gPhysicsPauseRequest == 2 && IsReplayPlaying() && IsPlaybackFinished()) {
-        gPhysicsPauseRequest = 0;
+    if (gPhysicsPauseRequest == kPauseReqResume && IsReplayPlaying() && IsPlaybackFinished()) {
+        gPhysicsPauseRequest = kPauseReqNone;
     }
     switch (gPhysicsPauseRequest) {
-    case 1:
+    case kPauseReqPause:
         if (!gPhysicsPaused) {
             StopAllRumble();
         }
         gPhysicsPaused = 1;
         break;
-    case 2:
+    case kPauseReqResume:
         gPhysicsPaused = 0;
         break;
     }
-    gPhysicsPauseRequest = 0;
+    gPhysicsPauseRequest = kPauseReqNone;
 }
 
 void ExpireOldestHistEntry(int force) {

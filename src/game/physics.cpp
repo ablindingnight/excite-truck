@@ -8,6 +8,7 @@
 #include "game/statepacket.h"
 #include "game/locstring.h"
 #include "game/raceopts.h"
+#include "game/physstate.h"
 
 extern "C" {
 char* strcpy(char* dst, const char* src);
@@ -165,9 +166,9 @@ void BeginPhysicsInit(const RaceOpts* s, const char* name, const s32* seed) {
     gPhysicsSeed = *seed;
     (RaceOpts&)gPhysicsRaceOpts = *s;
     strcpy(gPhysicsName, name);
-    gPhysicsState = 0;
+    gPhysicsState = kPhysOff;
     gPhysicsPaused = 1;
-    gPhysicsPauseRequest = 0;
+    gPhysicsPauseRequest = kPauseReqNone;
     gRaceEndPending = 0;
     gPostRacePending = 0;
     gPostRaceMode = 0;
@@ -199,7 +200,7 @@ void BeginPhysicsInit(const RaceOpts* s, const char* name, const s32* seed) {
 
 void ShutdownPhysics(void) {
     EndPhysListeners();
-    gPhysicsState = 0;
+    gPhysicsState = kPhysOff;
     fn_801D0BF4();
     UninstallPgfxHandler();
     fn_801AE5AC();
@@ -213,17 +214,17 @@ void ShutdownPhysics(void) {
 void PhysicsUpdate(void) { UpdatePhysicsState(); }
 
 void FinishPhysicsInit(void) {
-    gPhysicsState = 1;
+    gPhysicsState = kPhysInitRequested;
     WriteValueToStream(gPhysicsInitStream, -1);
     DebugPrint("physics: using %d of %d for init stream", GetStreamPosition(gPhysicsInitStream), 0x10000);
     int tries = 0;
-    while (gPhysicsState == 1) {
+    while (gPhysicsState == kPhysInitRequested) {
         UpdatePhysicsState();
         if (++tries >= 10) {
             GamePanic("can't get physics out of init");
         }
     }
-    gPhysicsState = 3;
+    gPhysicsState = kPhysRunning;
     PhysicsFadeIn();
     gPhysicsVolumeHandle = AllocateVolumeHandle("physics");
     StartPhysListeners();
@@ -231,8 +232,8 @@ void FinishPhysicsInit(void) {
 
 void EndPhysics(void) {
     int tries = 0;
-    gPhysicsState = 7;
-    while (gPhysicsState != 8) {
+    gPhysicsState = kPhysEndRequested;
+    while (gPhysicsState != kPhysEnded) {
         UpdatePhysicsState();
         if (++tries >= 10) {
             GamePanic("can't get physics to end");
@@ -284,9 +285,9 @@ void StartPostRacePhysics(int arg) {
     int tries;
     if (arg != 3) {
         PausePhysics();
-        gPhysicsState = 5;
+        gPhysicsState = kPhysPostRaceStart;
         tries = 0;
-        while (gPhysicsState == 5) {
+        while (gPhysicsState == kPhysPostRaceStart) {
             UpdatePhysicsState();
             if (++tries >= 10) {
                 GamePanic("can't get physics to restart");
@@ -328,10 +329,10 @@ EventDesc* GetPhysicsRaceOpts(void) { return &gPhysicsRaceOpts; }
 
 s32* GetPhysicsSeed(void) { return &gPhysicsSeed; }
 
-void PausePhysics(void) { gPhysicsPauseRequest = 1; }
+void PausePhysics(void) { gPhysicsPauseRequest = kPauseReqPause; }
 
 void ResumePhysics(void) {
-    gPhysicsPauseRequest = 2;
+    gPhysicsPauseRequest = kPauseReqResume;
     fn_8013A208();
 }
 
@@ -411,7 +412,7 @@ void ApplyNextPhysicsMode(void) {
         gNextPhysicsMode.Clear();
     }
     ResetRacePhysics();
-    gPhysicsState = 3;
+    gPhysicsState = kPhysRunning;
 }
 
 void UpdatePhysicsState(void) {
@@ -421,31 +422,31 @@ void UpdatePhysicsState(void) {
         gPendingControllerSwap.set = 0;
     }
     switch (gPhysicsState) {
-    case 1:
+    case kPhysInitRequested:
         InitializeRacePhysics(gPhysicsInitBuffer);
-        gPhysicsState = 2;
+        gPhysicsState = kPhysInitDone;
         break;
-    case 2:
+    case kPhysInitDone:
         break;
-    case 3:
+    case kPhysRunning:
         RunPhysicsTicks();
         break;
-    case 4:
+    case kPhysApplyMode:
         ApplyNextPhysicsMode();
         break;
-    case 5:
+    case kPhysPostRaceStart:
         fn_80179110();
         RunPhysicsTicks();
-        gPhysicsState = 6;
+        gPhysicsState = kPhysPostRace;
         break;
-    case 6:
+    case kPhysPostRace:
         RunPhysicsTicks();
         break;
-    case 7:
+    case kPhysEndRequested:
         CleanupRaceSession();
-        gPhysicsState = 8;
+        gPhysicsState = kPhysEnded;
         break;
-    case 8:
+    case kPhysEnded:
         break;
     default:
         GamePanic("Unknown physics state: %d", gPhysicsState);
