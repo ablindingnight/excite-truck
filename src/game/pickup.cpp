@@ -3,6 +3,7 @@
 // point bound, its colour pattern by ring), single coins/stars at bound points and "poop" lists of loose
 // coins. Pickups are kept in groups (one per table, with a bounding circle) and drawn spinning; a car
 // collects a pickup when it falls in the car's footprint. Names are guesses apart from the strings.
+// Talks to: betarace (scoring), arenabnd, ground, model, mrender.
 #include "game/camframe34.h"
 #include "game/lerpv2.h"
 #include "game/common.h"

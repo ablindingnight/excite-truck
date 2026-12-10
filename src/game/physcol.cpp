@@ -3,6 +3,7 @@
 // and one supplied by the game), and casts rays against the same ("PhysCollideCheckRay"), falling
 // back to a slow test of every object for near-horizontal rays. Names are guesses apart from the
 // message and the file name.
+// CollidePhobs runs from phystask's tick. Talks to: phoblist, sphcoll, phystask, aiobst.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/red.h"

@@ -3,6 +3,7 @@
 // path groups (all clients of an object, or "*", that have the path) or from the console ("pathman"
 // command: "<object> <path>" or "<path>"). Every frame the active clients step along their path and
 // their pose, velocity and spin are pushed to the object. Names are guesses apart from the strings.
+// Talks to: path, actseq, obstacles, ground.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/recpath.h"

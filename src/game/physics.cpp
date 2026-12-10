@@ -1,6 +1,10 @@
 // Physics/race state (0x80176460-0x80177814): the race-wide physics state machine (init stream, running,
 // restart, post-race), the race mode requests with their screen fader, the frame clock and the physics
 // state listeners. Names are guesses apart from the strings.
+// States: init, idle, running, new mode, post-race, end. Main functions: BeginPhysicsInit /
+// FinishPhysicsInit, PhysicsAddMessage (the init stream world objects bind through), RestartPhysics and
+// PhysicsGetStatePacked, whose wait for the next tick paces the game in normal play.
+// Talks to: phystask, animobj (binding), world, recordmgr, physdriver, mixer.
 #include "game/common.h"
 #include "game/mathutil.h"
 #include "game/moduletag.h"

@@ -2,6 +2,10 @@
 // to throttle/steer/brake, replay packet recording ("replaypkt"), force-feedback jolts ("ff_jolt"),
 // the hybrid control mode, and the per-car wrapper objects that forward to the physics car. Names
 // are guesses apart from the strings.
+// BuildLocalPlayerCar makes the player's SpringCar ("LocalCar (player)") with a HybridDriver wrapping a
+// PlayerDriver and an AI or park driver. PlayerDriver adds arcade assists and negates steering and roll in
+// mirror mode; its input always goes through a Recorder that stores each tick's input for replays.
+// Talks to: carbody, physdriver, aidriver, physics, amaster, options.
 #include "game/common.h"
 #include "game/dbgflag.h"
 #include "game/moduletag.h"

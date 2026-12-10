@@ -1,6 +1,7 @@
 // Options (0x80133010-0x8013420C): named typed settings grouped in sections ([GLOBAL], [GX], ...,
 // [PLAYER0-3]), read from text files ("version 2", "name value" lines) inside BOPT resources, kept in a
 // 'OPTs' save block, with change callbacks and per-identity clearing. Names are guesses.
+// Talks to: res, mcsys, ident; read by nearly every system.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include <ctype.h>

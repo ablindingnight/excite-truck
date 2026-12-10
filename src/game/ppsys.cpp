@@ -2,6 +2,7 @@
 // panels (panelvol). Particles (position, previous position, acceleration, two per-particle weights and a
 // free flag) are joined by distance sticks and pinned to moving frames by anchors; a step integrates,
 // relaxes the constraints and resets the accelerations to gravity. Names are guesses apart from the strings.
+// Talks to: panelvol (the user) and modeinl's shared helpers.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/red.h"

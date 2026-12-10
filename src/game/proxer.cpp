@@ -2,6 +2,7 @@
 // record (ideal-line position/velocity, lap flip, section flags) and a pair table with the time until
 // one car reaches the other along the track, plus per-car sorted pair lists. Names are guesses apart
 // from "Proxer" (its allocation tag).
+// Talks to: phystask, idealline, league; used by aicar and aidriver.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/deity.h"

@@ -1,5 +1,6 @@
 // Primitive-graphics event handler (0x801B64B4-0x801B664C): replays queued debug-draw events (lines, boxes,
 // text at a projected point, ...) and returns each event's size. Names are guesses apart from the message.
+// The handler is pgfx_handler; the events come from physics. Talks to: event, dbgdraw, mrender, dashhelper.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/red.h"

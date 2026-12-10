@@ -1,6 +1,7 @@
 // PhobList (0x801B5F40-0x801B64B4): a 100x100 grid of physics-object lists over the track (20-unit
 // cells), with a separate list for large objects, built from a fixed node pool. Names are guesses
 // apart from the messages and allocation tags.
+// physcol uses it to find nearby objects. Talks to: physcol, phystask.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/red.h"

@@ -2,6 +2,7 @@
 // quad that a car sheds (Attach): the quad is built from a box on the car, hangs off a cloth/strip
 // simulation (CreatePSysObj handle) and is re-fitted to the simulated corners every update. A body
 // is reused when free, else the oldest one is taken. Names are guesses apart from the strings.
+// Talks to: ppsys (cloth solver), rigid, sphcoll, collvol, ground.
 #include "game/common.h"
 #include "game/vecmul.h"
 #include "game/moduletag.h"

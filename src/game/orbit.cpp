@@ -5,6 +5,7 @@
 // the park / suicide / infinite turbo / tree / low gravity flags. Near the finish the distances freeze,
 // and when the player cannot finish in time the "turtle" mode turns it all off. Names are guesses apart
 // from the strings.
+// Talks to: aicar, phystask, amaster, arenabnd, random.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/racesetup.h"

@@ -2,6 +2,8 @@
 // which screen each viewport shows (intro, pre-race, racing, closure, post-race, results...),
 // creates and destroys those screens, and drives the per-frame draw and key routing. Class names
 // come from the screens' GetName strings; the file and function names are guesses.
+// Screens include IntroOverlay, ClosureOverlay and ResultsOverlay.
+// Talks to: gameloop, amaster (race rules), racing, stdoverlay, dashhelper, ovlayout, loading.
 //
 // CodeWarrior emits an inline function right after the first function that references it (in
 // reverse order of first reference), and defers the rest to the end of the unit; the order of the

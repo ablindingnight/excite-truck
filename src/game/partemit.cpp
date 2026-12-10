@@ -2,6 +2,7 @@
 // tables (spew counts, spread points, offsets, particle system and/or chunk spawner, fog fade near the
 // camera), the "emitter" instances placed by "partemit.val" (optionally attached to moving objects and
 // always on), and the world events that fire them. Names are guesses apart from the strings.
+// Also screen tints. Talks to: efxman, partman, chunks, event, trkefx, terchunk, world.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/plainvec.h"

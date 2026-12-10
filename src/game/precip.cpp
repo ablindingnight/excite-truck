@@ -3,6 +3,7 @@
 // pushed by wind and camera motion), rain splashes spawned from "droplet" sources on track objects,
 // "mist" point clouds read from the track effect tables, a full-screen flash/tint and a lightning
 // model. Names are guesses apart from the strings.
+// Talks to: weather, efxman, mrender, partman, trkefx, model.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/partparams.h"

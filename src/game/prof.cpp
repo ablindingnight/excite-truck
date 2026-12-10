@@ -1,6 +1,7 @@
 // Profiler (0x801274C8-0x80127A24, "prof:" in its messages). Most of it was stripped from the release
 // build; what remains resets the per-frame counters, keeps the running time total and dumps the trace
 // list on shutdown. Names are guesses.
+// ProfUpdate is a background task. Talks to: kernel, bg.
 #include "game/common.h"
 #include "game/moduletag.h"
 

@@ -3,6 +3,7 @@
 // of particles per system, sorted by priority bucket and texture for drawing, and drawn as camera-facing
 // quads in batches of eight (plain, animated flipbook, and rotating/shaded variants). Names are guesses
 // apart from the strings.
+// Talks to: efxman, trkefx, texture, mrender, random.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/partparams.h"

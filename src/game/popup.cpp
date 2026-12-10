@@ -3,6 +3,7 @@
 // box, text and "Press A to continue" (or a caller-supplied draw callback for queued popups), with the
 // music ducked while one is up and an instruction sound per press. Names are guesses apart from the
 // strings.
+// Talks to: ovlayout, dashhelper, options, mixer, sound, tutorial.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/halfblack.h"

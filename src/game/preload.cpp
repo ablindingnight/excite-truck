@@ -1,5 +1,6 @@
 // Preloaders (0x802C2914-0x802C2A48): objects that link themselves into a list; a pass totals their sizes,
 // reserves the memory and has each one load. Names are guesses.
+// Main function: LoadAllPreloaders. Used by: groundvis, tree (TreePreloader), ringchal.
 #include "game/common.h"
 #include "game/moduletag.h"
 

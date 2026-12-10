@@ -1,6 +1,7 @@
 // Physics collision meshes (0x801CF080-0x801D02B0): "PMsh" resources of bounding-sphere cells over
 // triangles (plane, per-edge inward planes, vertex/edge flags), with a sphere contact query, a raycast,
 // the endian swap/relocation on load and a back-face-culled wireframe debug draw. Names are guesses.
+// Talks to: res, sphcoll.
 #include "game/common.h"
 #include "game/vecmul.h"
 #include "game/moduletag.h"

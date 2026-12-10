@@ -2,6 +2,7 @@
 // the recorded header packet (unpacked from 16-bit fixed point and blended between two frames), playback
 // of every physics object's packets and of the event packets (up to 16 installed handlers, by type).
 // Names are guesses apart from the strings.
+// Talks to: phystask, collisionsound (handlers), replay.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/mathutil.h"
