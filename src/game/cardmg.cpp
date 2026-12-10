@@ -665,9 +665,6 @@ static inline void BreakAtBox(CarBody* p, DamagePart* t) {
     ShedPanel((u8*)p, 1 << t->bit, &c, &b->min, &b->max, t->x34, (u8*)&t->x38);
 }
 
-/* Helper name unproven */
-static inline f32 AbsDot(const Vec* a, const Vec* b) { return (f32)AbsD(PSVECDotProduct(a, b)); }
-
 // Pushes one dent goal near c0 back along nd by up to `moved` (helper name unproven).
 static inline void PushGoal(u8* p, DentPoint* q, DentVec& nd, DentVec& c0, f32 moved) {
     DentVec r;
@@ -822,7 +819,7 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
         dg.x = g0.v[0] - gb->x;
         dg.y = g0.v[1] - gb->y;
         dg.z = g0.v[2] - gb->z;
-        f32 moved = AbsDot(&nd, &dg);
+        f32 moved = AbsFloat(PSVECDotProduct(&nd, &dg));
         gb = (DentVec*)(p + 0x5FC) + best->goal;
         c0.x = best->pos.x + gb->x;
         c0.y = best->pos.y + gb->y;
