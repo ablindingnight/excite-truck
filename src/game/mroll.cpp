@@ -546,7 +546,7 @@ void AddCarSelectionItem(CarSel* p, CarSelItem* item);
 
 
 extern "C" {
-void fn_802409A4(StatPanel* p, u8 v);
+void SetStatPanelFlag(StatPanel* p, u8 v);
 int PollRollCallDone(int* out);
 }
 
@@ -564,7 +564,7 @@ struct RollPanel {
         picker((s32*)&s->unk4, (s32*)&s->car, &color, &stats, &screen), sel(&s->id, (u8*)&screen) {
         AddCarSelectionItem(&sel, &picker);
         AddCarSelectionItem(&sel, &color);
-        fn_802409A4(&stats, flag);
+        SetStatPanelFlag(&stats, flag);
     }
     ~RollPanel(void) {
     }
@@ -706,7 +706,7 @@ int MenuDoRollCall(u8 flag) {
 
 extern "C" {
 
-void fn_802409A4(StatPanel* p, u8 v) { p->flag = v; }
+void SetStatPanelFlag(StatPanel* p, u8 v) { p->flag = v; }
 
 }  // extern "C"
 
@@ -801,11 +801,11 @@ int PollRollCallDone(int* out) {
     return 0;
 }
 
-void fn_802411C8(void) { ClearJoinSlots(); }
+void ResetRollCall(void) { ClearJoinSlots(); }
 
-int fn_802411CC(void) { return CountActivePlayers(); }
+int GetRollCallPlayerCount(void) { return CountActivePlayers(); }
 
-void fn_802411D0(int id, u32* car, u32* color, s32* slot) { GetPlayerInfoByIndex(id, car, color, slot); }
+void GetRollCallPlayer(int id, u32* car, u32* color, s32* slot) { GetPlayerInfoByIndex(id, car, color, slot); }
 
 int AreFirstTwoControllersConnected(void) {
     int r = 0;

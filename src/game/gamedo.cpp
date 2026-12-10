@@ -76,9 +76,9 @@ void ReplaceWithSingleMovie(void);
 int fn_80204024(void);
 void ReloadTocLibrary(void);
 void SetInputChannel(int a);
-int fn_802411CC(void);
-void fn_802411C8(void);
-void fn_802411D0(int i, s32* vehicle, u32* color, int* pad);
+int GetRollCallPlayerCount(void);
+void ResetRollCall(void);
+void GetRollCallPlayer(int i, s32* vehicle, u32* color, int* pad);
 void SetPlayerController(int pad, int slot);
 int MenuDoRollCall(int a);
 int ProcessMultiplayerEventChoice(int* track, int* eve, int* difficulty);
@@ -190,14 +190,14 @@ void RunSinglePlayerEvent(int track, int eve, RaceStandings* out, int difficulty
 }
 
 void InitializePlayers(void) {
-    int n = fn_802411CC();
+    int n = GetRollCallPlayerCount();
     SetNumPlayers(n);
     for (int i = 0; i < n; i++) {
         s32 id = GetDriver(i)->id;
         s32 vehicle;
         int pad;
         u32 color;
-        fn_802411D0(i, &vehicle, &color, &pad);
+        GetRollCallPlayer(i, &vehicle, &color, &pad);
         SetPlayerController(pad, i);
         ClearPlayer(i);
         SetPlayer(i, id, vehicle, color);
@@ -209,7 +209,7 @@ void RunMultiplayerEvents(void) {
     int eve = 0;
     int difficulty = 0;
     while (ProcessMultiplayerEventChoice(&track, &eve, &difficulty)) {
-        fn_802411C8();
+        ResetRollCall();
         if (MenuDoRollCall(1) != 1) {
             InitializePlayers();
             RunSinglePlayerEvent(track, eve, NULL, difficulty, 0);
@@ -256,7 +256,7 @@ void ResetLeaguePlayers(void) {
 void LoadRaceModeEves(const char* name, int headToHead) {
     UnloadEves();
     LoadModeEves(0x130);
-    fn_802411C8();
+    ResetRollCall();
     if (headToHead) {
         RunMultiplayerEvents();
     } else {
