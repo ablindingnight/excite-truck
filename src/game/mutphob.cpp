@@ -393,11 +393,11 @@ void InitializePhobShape(MutPhob* p, const PhobConfig* c) {
 
 // A hinged chunk swings back upright; parked when it is and no car is near.
 void SwingMutPhobUpright(MutPhob* p, f32 now) {
-    f32 d = PSVECDotProduct((const Vec*)&p->mtx.rot.z, (const Vec*)&p->home.rot.z);
+    f32 d = PSVECDotProduct(&p->mtx.rot.z, &p->home.rot.z);
     if (now < p->time + p->maxLife || d < 0.99f ||
-        (p->car && PSVECSquareDistance((const Vec*)&p->car->mtx.pos, (const Vec*)&p->home.pos) < (1.0f + p->shapeRadius) * (1.0f + p->shapeRadius))) {
+        (p->car && PSVECSquareDistance(&p->car->mtx.pos, &p->home.pos) < (1.0f + p->shapeRadius) * (1.0f + p->shapeRadius))) {
         RVec3 axis;
-        PSVECCrossProduct((const Vec*)&p->mtx.rot.z, (const Vec*)&p->home.rot.z, (Vec*)&axis);
+        PSVECCrossProduct(&p->mtx.rot.z, &p->home.rot.z, &axis);
         p->vel.Set(0.0f, 0.0f, 0.0f);
         f32 k = d - 0.25f;
         k = (0.0f < k) ? 0.0f : k;

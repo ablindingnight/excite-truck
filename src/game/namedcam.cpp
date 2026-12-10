@@ -95,7 +95,7 @@ extern "C" void DebugPrint(const char* fmt, ...);  // debug print
 extern "C" f32 GetCamTransitionProgress(int i);
 
 static inline int SamePose(const CamPose* a, const CamPose* b) {
-    int same = NearZero(PSVECSquareDistance((const Vec*)&a->origin, (const Vec*)&b->origin));
+    int same = NearZero(PSVECSquareDistance(&a->origin, &b->origin));
     if (same) {
         same = NearZero(PSVECSquareDistance(&a->basis.x, &b->basis.x));
     }
@@ -420,7 +420,7 @@ void StartReturnToCarCam(int slot) {
                       o.rot.x, o.rot.y, o.rot.z);
     SetRotVec(&rel.Mat(), axis);
     RMtx* frame = &lbl_804A1500[slot];
-    CamVec3* framePos = (CamVec3*)&frame->pos;
+    CamVec3* framePos = &frame->pos;
     TransformPointByMtx(framePos, &rel.origin, &car);
     Mat3Mul(&frame->rot, &rel.Mat(), &car.Mat());
     inv = look.Mat();
@@ -569,7 +569,7 @@ static inline void BlendNamedCam(
     frame.origin.x += offset.x;
     frame.origin.y += offset.y;
     frame.origin.z += offset.z;
-    CamVec3* vel = (CamVec3*)&c->car->vel;
+    CamVec3* vel = &c->car->vel;
     f32 pitch = vel->y / MaxF(1.0f, PSVECMag(vel));
     if (c->car->airborne == 0 && vel->y < 0.0f) {
         f32 k = MaxF(MinF(1.0f, InvLerp(pitch, 0.0f, -(c->carFrame.origin.y - GetGroundHeightNoHint(c->carFrame.origin.x, c->carFrame.origin.z)) / vel->y)), 0.0f);

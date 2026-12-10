@@ -33,7 +33,7 @@ extern "C" LCam* GetCameraMatrix(void);
 struct LSeg {
     LSeg(void) {}
     LSeg(const ValVec3* p, const ValVec3* q) : a(*p), b(*q) {}
-    f32 Length(void) const { return PSVECDistance((const Vec*)&a, (const Vec*)&b); } /* Helper name unproven */
+    f32 Length(void) const { return PSVECDistance(&a, &b); } /* Helper name unproven */
     void Set(const ValVec3* p, const ValVec3* q) {
         a = *p;
         b = *q;
@@ -58,7 +58,7 @@ void DrawLightWall(const ValVec3* pts, int n, u32 color, s32 tex, s32 tex2) {
         u32 rgb = color & 0xFFFFFF;
         for (int i = 0; i < n; i++) {
             const ValVec3* p = &pts[i];
-            f32 d = PSVECDistance((const Vec*)p, (const Vec*)eye);
+            f32 d = PSVECDistance(p, eye);
             if (d < 225.0f) {
                 f32 k = 2.0f * d / 225.0f - 1.0f;
                 int a = (int)(196.0f * (1.0f - k * k));
@@ -101,7 +101,7 @@ void DrawLightWall(const ValVec3* pts, int n, u32 color, s32 tex, s32 tex2) {
         BeginTexturedDrawWorld(tex2);
         BeginStripDraw(n * 4);
         for (int i = 0; i < n; pts++, i++) {
-            f32 d = PSVECDistance((const Vec*)pts, (const Vec*)eye);
+            f32 d = PSVECDistance(pts, eye);
             if (d < 225.0f) {
                 f32 k = 2.0f * d / 225.0f - 1.0f;
                 int a = (int)(196.0f * (1.0f - k * k));
@@ -151,13 +151,13 @@ void DrawGateBarSegment(const ValVec3* from, const ValVec3* to, s32 tex, f32 fad
     seg.b.y = 10.0f + top;
     seg.a.y = seg.b.y;
     f32 len = 16.0f;
-    if (PSVECSquareDistance((const Vec*)&seg.a, (const Vec*)&seg.b) < len * len) {
+    if (PSVECSquareDistance(&seg.a, &seg.b) < len * len) {
         len -= seg.Length();
         ValVec3 dir;
         dir.x = seg.a.x - seg.b.x;
         dir.y = seg.a.y - seg.b.y;
         dir.z = seg.a.z - seg.b.z;
-        PSVECNormalize((const Vec*)&dir, (Vec*)&dir);
+        PSVECNormalize(&dir, &dir);
         TAddSTo(&seg.a, &dir, len / 2);
         TAddSTo(&seg.b, &dir, -len / 2);
     }

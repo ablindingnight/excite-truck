@@ -237,7 +237,7 @@ u8 CheckBoxFrustumCull(const MLBox* e, MVec4 eye, f32 a, f32 b) {
     d.x = eye.x - e->c.x;
     d.y = eye.y - e->c.y;
     d.z = eye.z - e->c.z;
-    f32 r = b * (a + PSVECDotProduct((const Vec*)&d, (const Vec*)&d));
+    f32 r = b * (a + PSVECDotProduct(&d, &d));
     MVec4 u = w;
     u32 code = 0;
     if (u.x > r) {

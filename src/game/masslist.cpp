@@ -426,13 +426,13 @@ void BlendCarContact(int car, int i, const RVec3* pt, const RVec3* n) {
     d.x = p.x - ref.x;
     d.y = p.y - ref.y;
     d.z = p.z - ref.z;
-    f32 base = PSVECDotProduct((const Vec*)&d, (const Vec*)&nrm);
+    f32 base = PSVECDotProduct(&d, &nrm);
     RVec3 e;
     e.x = p.x - pt->x;
     e.y = p.y - pt->y;
     e.z = p.z - pt->z;
-    f32 pen = PSVECDotProduct((const Vec*)&e, (const Vec*)n) - base;
-    if (pen > 0.2f || PSVECDotProduct((const Vec*)n, (const Vec*)&nrm) < -0.2f) {
+    f32 pen = PSVECDotProduct(&e, n) - base;
+    if (pen > 0.2f || PSVECDotProduct(n, &nrm) < -0.2f) {
         return;
     }
     f32 k = 2.5f * (0.2f + pen);
@@ -440,7 +440,7 @@ void BlendCarContact(int car, int i, const RVec3* pt, const RVec3* n) {
     k = k > 0.0f ? k : 0.0f;
     RVec3 nn(Lerp(n->x, nrm.x, k), Lerp(n->y, nrm.y, k), Lerp(n->z, nrm.z, k));
     nrm = nn;
-    PSVECNormalize((const Vec*)&nrm, (Vec*)&nrm);
+    PSVECNormalize(&nrm, &nrm);
     RVec3 r(Lerp(pt->x, ref.x, k), Lerp(pt->y, ref.y, k), Lerp(pt->z, ref.z, k));
     ref = r;
     cs->ref[i] = MassVec(ref.x, ref.y, ref.z);
@@ -502,7 +502,7 @@ static inline void PostUpdateCar(int car) {
         fn_801BF198(&pt, &cs->wheel[i]);
         surface = 0xFF;
         VPos n(0.0f, 1.0f, 0.0f);
-        GetGroundPointOrDefault(&pt, (ValVec3*)&n, cx, &surface);
+        GetGroundPointOrDefault(&pt, &n, cx, &surface);
         cx->surface[i] = surface;
         cs->nrm[i] = MVec4(n.x, n.y, n.z, pt.y);
         cs->ref[i] = MassVec(pt.x, pt.y, pt.z);

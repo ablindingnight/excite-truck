@@ -1084,7 +1084,7 @@ void debug_event(void) {
                             d.x = car->frame.origin.x - w->pt.x;
                             d.y = car->frame.origin.y - w->pt.y;
                             d.z = car->frame.origin.z - w->pt.z;
-                            if (PSVECDotProduct((const Vec*)&d, (const Vec*)&car->heading) > 0.1f) {
+                            if (PSVECDotProduct(&d, &car->heading) > 0.1f) {
                                 blocked = 0;
                             }
                         }
@@ -1320,14 +1320,14 @@ void UpdateInterludeAiOrders(void) {
                 to.x = tgt.x;
                 to.y = 0.0f;
                 to.z = tgt.y;
-                f32 side = PSVECDotProduct((const Vec*)&to, (const Vec*)&car->side);
+                f32 side = PSVECDotProduct(&to, &car->side);
                 SetCarSteerInput(car, ClampSigned(0.1f * side + 0.9f * -car->yawRate));
                 if (o->kind == 3 || o->kind == 4) {
                     ValVec3 rel;
                     rel.x = lead->pos.x - car->pos.x;
                     rel.y = lead->pos.y - car->pos.y;
                     rel.z = lead->pos.z - car->pos.z;
-                    f32 gap = PSVECDotProduct((const Vec*)&rel, (const Vec*)&car->fwd) - o->z;
+                    f32 gap = PSVECDotProduct(&rel, &car->fwd) - o->z;
                     f32 carSpeed = car->speed;
                     f32 a = 0.5f + (o->speed - carSpeed);
                     IMotion m;
@@ -1552,7 +1552,7 @@ int ApplyInterludeCamera(CamView* v, int idx) {
         if (gInterludePlayer.play.interpType == 1) {
             u = Ease(u);
         }
-        BlendInterludeCameras((PlainValMatrix*)v, (PlainValMatrix*)&gInterludePlayer.prev, (PlainValMatrix*)v, u);
+        BlendInterludeCameras((PlainValMatrix*)v, &gInterludePlayer.prev, (PlainValMatrix*)v, u);
         gInterludePlayer.play.fov = gInterludePlayer.prevFov + u * (gInterludePlayer.play.fov - gInterludePlayer.prevFov);
     } else {
         gInterludePlayer.prev = *(PlainValMatrix*)v;

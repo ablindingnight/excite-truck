@@ -251,10 +251,10 @@ void SetupCameraOrientation(PlainValMatrix* cam, const VecP* eye, const VecP* ta
     cam->basis.z.x = target->x - eye->x;
     cam->basis.z.y = target->y - eye->y;
     cam->basis.z.z = target->z - eye->z;
-    PSVECNormalize((const Vec*)&cam->basis.z, (Vec*)&cam->basis.z);
-    PSVECCrossProduct((const Vec*)&up, (const Vec*)&cam->basis.z, (Vec*)&cam->basis.x);
-    PSVECNormalize((const Vec*)&cam->basis.x, (Vec*)&cam->basis.x);
-    PSVECCrossProduct((const Vec*)&cam->basis.z, (const Vec*)&cam->basis.x, (Vec*)&cam->basis.y);
+    PSVECNormalize(&cam->basis.z, &cam->basis.z);
+    PSVECCrossProduct(&up, &cam->basis.z, &cam->basis.x);
+    PSVECNormalize(&cam->basis.x, &cam->basis.x);
+    PSVECCrossProduct(&cam->basis.z, &cam->basis.x, &cam->basis.y);
 }
 
 void SetRenderCamera(const PlainValMatrix* cam) {
@@ -300,9 +300,9 @@ void ClearRenderScreen(int a) { ClearGxScreen(gRenderClearColor, a & 1); }
 
 void fn_802C88CC(u32 color) { ClearGxScreen(color, 1); }
 
-f32 GetDistanceToCamera(const VecP* p) { return PSVECDistance((const Vec*)&gRenderCamera.origin, (const Vec*)p); }
+f32 GetDistanceToCamera(const VecP* p) { return PSVECDistance(&gRenderCamera.origin, p); }
 
-f32 GetSquaredDistanceToCamera(const VecP* p) { return PSVECSquareDistance((const Vec*)&gRenderCamera.origin, (const Vec*)p); }
+f32 GetSquaredDistanceToCamera(const VecP* p) { return PSVECSquareDistance(&gRenderCamera.origin, p); }
 
 }  // extern "C"
 
@@ -526,20 +526,20 @@ int TestPointVisibility(const VecP* p, u8* visible, f32* depth, f32 r) {
     d.x = p->x - c->origin.x;
     d.y = p->y - c->origin.y;
     d.z = p->z - c->origin.z;
-    f32 z = PSVECDotProduct((const Vec*)&d, (const Vec*)&c->basis.z);
+    f32 z = PSVECDotProduct(&d, &c->basis.z);
     if (z < gCameraNear - r || z > gCameraFar + r) {
         return 0;
     }
     if (z - r > gCameraFar - 0.15f * gCameraFar) {
         return 0;
     }
-    f32 x = FAbs(PSVECDotProduct((const Vec*)&d, (const Vec*)&c->basis.x));
+    f32 x = FAbs(PSVECDotProduct(&d, &c->basis.x));
     f32 lim = z * gCameraTanHalfFov;
     f32 m = MaxF(0.0f, lim);
     if (x > m + r * gCameraSecHalfFov) {
         return 0;
     }
-    f32 y = FAbs(PSVECDotProduct((const Vec*)&d, (const Vec*)&gRenderCamera.basis.y));
+    f32 y = FAbs(PSVECDotProduct(&d, &gRenderCamera.basis.y));
     lim = z * gCameraTanHalfFovY;
     m = MaxF(0.0f, lim);
     if (y > m + r * gCameraSecHalfFovY) {
@@ -788,13 +788,13 @@ void DrawListWrapper::Add(int a, int b, f32 x, f32 y, f32 z, f32 s, f32 t) {
         p.x = x;
         p.y = y;
         p.z = z;
-        f32 dist = PSVECDistance((const Vec*)&pos, (const Vec*)&p);
+        f32 dist = PSVECDistance(&pos, &p);
         if (dist > radius) {
             VecP d;
             d.x = p.x - pos.x;
             d.y = p.y - pos.y;
             d.z = p.z - pos.z;
-            PSVECNormalize((const Vec*)&d, (Vec*)&d);
+            PSVECNormalize(&d, &d);
             f32 grow = 0.5f * (dist - radius);
             pos.x += d.x * grow;
             pos.y += d.y * grow;

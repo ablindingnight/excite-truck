@@ -251,14 +251,14 @@ void OrthonormalizeFrame(RMtx* f) {
     RVec3 newUp;
     RVec3 right;
 
-    PSVECCrossProduct((const Vec*)&up, (const Vec*)&f->rot.z, (Vec*)&f->rot.x);
-    PSVECCrossProduct((const Vec*)&f->rot.z, (const Vec*)&f->rot.x, (Vec*)&f->rot.y);
+    PSVECCrossProduct(&up, &f->rot.z, &f->rot.x);
+    PSVECCrossProduct(&f->rot.z, &f->rot.x, &f->rot.y);
     right.Set(f->rot.x.x, f->rot.x.y, f->rot.x.z);
     fwd.Set(f->rot.z.x, f->rot.z.y, f->rot.z.z);
-    PSVECCrossProduct((const Vec*)&fwd, (const Vec*)&right, (Vec*)&newUp);
-    PSVECNormalize((const Vec*)&right, (Vec*)&right);
-    PSVECNormalize((const Vec*)&newUp, (Vec*)&newUp);
-    PSVECCrossProduct((const Vec*)&right, (const Vec*)&newUp, (Vec*)&fwd);
+    PSVECCrossProduct(&fwd, &right, &newUp);
+    PSVECNormalize(&right, &right);
+    PSVECNormalize(&newUp, &newUp);
+    PSVECCrossProduct(&right, &newUp, &fwd);
     f->rot.x = right;
     f->rot.y = newUp;
     f->rot.z = fwd;
@@ -339,7 +339,7 @@ void GetTipsCamera(RMtx* out, f32* out_fov) {
     f32 fov;
     s32 t;
 
-    Vec* right = (Vec*)&cam.rot.x;
+    Vec* right = &cam.rot.x;
     right->x = 1.0f;
     right->y = 0.0f;
     right->z = 0.0f;
@@ -359,7 +359,7 @@ void GetTipsCamera(RMtx* out, f32* out_fov) {
     cam.rot.z.x = dir[0];
     cam.rot.z.y = 0.0f;
     cam.rot.z.z = dir[1];
-    PSVECCrossProduct((const Vec*)&cam.rot.y, (const Vec*)&cam.rot.z, right);
+    PSVECCrossProduct(&cam.rot.y, &cam.rot.z, right);
     t = GetMilliseconds() - gLoadingStartTime;
     f32 phase = (t % 50000) / 50000.0f;
     f32 angle = 6.2831855f * phase;

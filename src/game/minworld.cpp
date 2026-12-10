@@ -164,7 +164,7 @@ void GetRandomRingFrame(MWMtx* m) {
     XZ(&m->x, &d);
     Perp(&d);
     XZ(&m->z, &d);
-    PSVECCrossProduct((const Vec*)&m->z, (const Vec*)&m->x, (Vec*)&m->y);
+    PSVECCrossProduct(&m->z, &m->x, &m->y);
 }
 
 
@@ -237,8 +237,8 @@ void KeepBodyOnRing(MWBody* b, f32 speed) {
         depth = p.y - h;
         depth = 0.0f > depth ? 0.0f : depth;
         if (depth > 1.5f) {
-            f32 u = PSVECDotProduct((const Vec*)&n, (const Vec*)&axisZ);
-            f32 v = -PSVECDotProduct((const Vec*)&n, (const Vec*)&axisX);
+            f32 u = PSVECDotProduct(&n, &axisZ);
+            f32 v = -PSVECDotProduct(&n, &axisX);
             f32 u3 = Mul(u * u, u);
             f32 v3 = Mul(v * v, v);
             // Two complete scaled-vector additions; keep each lane X then Z.
