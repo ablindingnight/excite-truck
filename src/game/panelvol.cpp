@@ -147,11 +147,11 @@ void ScaleVector(RVec3* out, const RVec3* v, f32 s);
 void SetCollVolumeOffset(CollVolume* v, const RVec3* off);
 s32 fn_801C0168(RigidBody* car);
 s32 GetPanelCarModel(RigidBody* car);
-f32 fn_801C0178(void);
+f32 GetPanelTime(void);
 void CalculateRelativeTransform(RMtx* out, const RMtx* a, const RMtx* b);
 void CalculatePanelMatrix(PanelVol* p, RMtx* out, const RVec3* pts);
 void TransformPointByMtx(RVec3* out, const RVec3* v, const RMtx* m);
-const RVec3* fn_801BF754(RigidBody* car);
+const RVec3* GetBodyAngVel(RigidBody* car);
 void MulRigidMtx(RMtx* out, const RMtx* a, const RMtx* b);
 void ResetMat3Scale(Mat3* m);
 void OrthonormalizeMatrix(Mat3* m);
@@ -244,7 +244,7 @@ static inline f32 PanelSurfaceOffset(void) { return kPanelV; }
 
 static inline void SetupPanel(PanelVol* p, RigidBody* car, s32 part, const RVec3* off, const RVec3* lo, const RVec3* hi, int n, const s32*& ids) {
     int i;
-    p->lastUsed = fn_801C0178();
+    p->lastUsed = GetPanelTime();
     p->owner = car;
     p->model = GetPanelCarModel(car);
     p->part = part;
@@ -306,7 +306,7 @@ static inline void SetupPanel(PanelVol* p, RigidBody* car, s32 part, const RVec3
         links[i].c = 0;
     }
     InitPSys(p->strip, 4, verts, 6, edges, n, links);
-    av = fn_801BF754(car);
+    av = GetBodyAngVel(car);
     const RMtx* cm = ((RaceCarRec*)car)->Mtx();
     SetPanelVelocity(p->strip, car->Vel(), &cm->pos, av);
 }
@@ -341,7 +341,7 @@ int ShedPanel(RigidBody* car, s32 part, const RVec3* off, const RVec3* lo, const
     return 0;
 }
 
-const RVec3* fn_801BF754(RigidBody* car) { return &car->avel; }
+const RVec3* GetBodyAngVel(RigidBody* car) { return &car->avel; }
 
 // out = a relative to b: a's basis times b's transposed basis, and a's position in b's frame.
 void CalculateRelativeTransform(RMtx* out, const RMtx* a, const RMtx* b) {
@@ -447,7 +447,7 @@ s32 fn_801C0168(RigidBody* car) { return ((CarBody*)car)->f5A4; }
 
 s32 GetPanelCarModel(RigidBody* car) { return ((CarBody*)car)->model; }
 
-f32 fn_801C0178(void) { return gPhysicsTime; }
+f32 GetPanelTime(void) { return gPhysicsTime; }
 
 }  // extern "C"
 
