@@ -373,6 +373,14 @@ struct PlayerData {
     ~PlayerData(void) { IdentGetCurrentSlot(); }
     void Reset(void) {
         score = 0;
+        ClearStuck();
+    }
+    // The stuck flag and its timer always change together. Names unproven.
+    void SetStuck(void) {
+        b8 = 1;
+        fC = 0.0f;
+    }
+    void ClearStuck(void) {
         b8 = 0;
         fC = 0.0f;
     }
@@ -1272,9 +1280,7 @@ inline void Arena::Reset(void) {
 inline void RingChalMaster::Reset(void) {
     for (int i = 0; i < players.count; i++) {
         PlayerData* pd = players.data[i];
-        pd->score = 0;
-        pd->b8 = 0;
-        pd->fC = 0.0f;
+        pd->Reset();
     }
     ResetRingSystem();
     arena.Reset();
@@ -1563,7 +1569,7 @@ inline void RingChalMaster::DrawEffects(void) {
     int any = 0;
     int i;
     for (i = 0; i < players.count; i++) {
-        if (players.data[i]->b8) {
+        if (players.data[i]->Stuck()) {
             any = 1;
             break;
         }
@@ -1640,8 +1646,7 @@ inline void RingChalMaster::RespawnCarNearPlace(int car, int b) { TeleportCarToT
 
 inline int RingChalMaster::GetRespawn(int car, Respawn* r, int c) {
     PlayerData* p = players.data[car];
-    p->b8 = 0;
-    p->fC = 0.0f;
+    p->ClearStuck();
     if (arena.curSet < arena.nFiles) {
         ObjSet* s = &arena.sets->data[arena.curSet];
         if (s->teles && s->teles->count > 0 && s->teles->data[s->f10].b30) {
@@ -1702,9 +1707,8 @@ static inline int TeleCheck(Arena& arena, PlayerData* p, u8* out) {
                 s->teles->data[s->f10].b30 = 0;
             } else {
                 if (outside || behind) {
-                    if (!p->b8) {
-                        p->b8 = 1;
-                        p->fC = 0.0f;
+                    if (!p->Stuck()) {
+                        p->SetStuck();
                     }
                     if (p->fC > 2.0f) {
                         *out = 1;
@@ -1712,8 +1716,7 @@ static inline int TeleCheck(Arena& arena, PlayerData* p, u8* out) {
                         *out = 0;
                     }
                 } else {
-                    p->b8 = 0;
-                    p->fC = 0.0f;
+                    p->ClearStuck();
                     *out = 0;
                 }
                 return 1;
@@ -1729,13 +1732,10 @@ static inline int TeleCheck(Arena& arena, PlayerData* p, u8* out) {
 /* Helper name unproven */
 inline void RingChalMaster::PadStuck(int car, RaceCarRec* c) {
     SpringCar* s = (SpringCar*)c;
-    PlayerData* q;
-    if ((s->ctl->Flags() & 0x10) && !(q = players.data[car])->b8) {
-        q->b8 = 1;
-        q->fC = 0.0f;
-    } else if (!(s->ctl->Flags() & 0x10) && (q = players.data[car])->b8) {
-        q->b8 = 0;
-        q->fC = 0.0f;
+    if ((s->ctl->Flags() & 0x10) && !players.data[car]->Stuck()) {
+        players.data[car]->SetStuck();
+    } else if (!(s->ctl->Flags() & 0x10) && players.data[car]->Stuck()) {
+        players.data[car]->ClearStuck();
     }
 }
 
@@ -2113,7 +2113,7 @@ inline void RingChalMaster::Update(void) {
         int i;
         for (i = 0; i < players.count; i++) {
             if (!IsDone()) {
-                if (players.data[i]->b8) {
+                if (players.data[i]->Stuck()) {
                     players.data[i]->fC += 0.0166833512f;
                 }
                 arena.Step(players.data[i]);
