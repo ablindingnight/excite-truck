@@ -856,7 +856,7 @@ Shadow* CreateShadowEntry(ValueNode* node, const ValMatrix* m) {
     return s;
 }
 
-static inline f32 CosF(f32 v) { return (f32)cos(v); }
+#include "game/trigf.h"
 
 void RotateVector2D(V2* v, f32 a) {
     f32 x = v->x;
