@@ -5,6 +5,7 @@
 // Hermite curves with slerped key orientations that loop, reverse (turning the key rotations around)
 // or restock at the end. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/tscale.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 #include <revolution/MTX/vec.h>
@@ -535,11 +536,6 @@ void HermiteDrone::Start(const HermiteEntry* e) {
     QuatToFrame(&frame, &d->keys[0].rot);
 }
 
-template <class O, class A> static inline void AS(O* o, const A* a, f32 s) {
-    o->x += a->x * s;
-    o->y += a->y * s;
-    o->z += a->z * s;
-}
 // PROVISIONAL: complete actual Hermite-position operation; original name/API unproven.
 // Real component read results and coefficient declarations are distinct from read stages.
 static inline void HermitePosition(PVec* out, const PVec* p1, const PVec* p2,
@@ -557,8 +553,8 @@ static inline void HermitePosition(PVec* out, const PVec* p1, const PVec* p2,
     p1z = p1->z;
     a.z = p1z * h00;
     h10 = 0.5f * (u + (u3 - 2.0f * u2));
-    AS(&a, m0, h10);
-    AS(&a, m1, 0.5f * (u3 - u2));
+    TAddSTo(&a, m0, h10);
+    TAddSTo(&a, m1, 0.5f * (u3 - u2));
     out->x = a.x + p2->x * (-2.0f * u3 + threeSquare);
     out->y = a.y + p2->y * (-2.0f * u3 + threeSquare);
     out->z = a.z + p2->z * (-2.0f * u3 + threeSquare);
