@@ -1,6 +1,7 @@
 // Camera states (0x80273B4C-0x80276068): the physics camera's per-mode state objects and their
 // update routines.
 // Written against raw field offsets; the large routines are still stubs. Names are guesses.
+#include "game/rmtx.h"
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/carbody.h"
@@ -332,10 +333,6 @@ struct CamPreset {
 void TransformPointByMtx(u8* out, const RVec3* v, const u8* frame);
 
 // A camera frame offset: rotation then translation (one 48-byte local; helper name unproven).
-struct CamRotOff {
-    Mat3 rot;    // offset 0x0
-    RVec3 pos;  // offset 0x24
-};
 
 
 // Rotation (0x58, 3x3) from the rotation vector w (axis * angle), Rodrigues' formula; identity for a
@@ -365,7 +362,7 @@ void AdjustCameraPosition(CamRec* cr, f32 k, f32 dist) {
 void SetupFixedCameraPose(CamRec* cr) {
     CamPreset c = {{0.0f, 1.1f, 0.9f}, {8.0f, 0.0f, 0.0f}, 86.25f};
     cr->pose = cr->carFrame;
-    CamRotOff f;
+    RMtx f;
     f.pos.Set(c.off.x, c.off.y, c.off.z);
     SetRotVec(&f.rot, RVec3(DegToRad(c.rot.x), DegToRad(c.rot.y), DegToRad(c.rot.z)));
     TransformPointByMtx((u8*)&cr->pose.origin, &f.pos, (u8*)&cr->carFrame);
@@ -379,7 +376,7 @@ void SetupFixedCameraPose(CamRec* cr) {
 void fn_80275410(CamRec* cr) {
     const CamPreset k = {{1.7f, 0.4f, -0.3f}, {8.0f, -21.0f, 0.0f}, 65.25f};
     CamPreset c = k;
-    CamRotOff f;  // rotation and offset are one 48-byte local, as in SetupFixedCameraPose (retail: offset right above the rotation)
+    RMtx f;  // rotation and offset are one 48-byte local, as in SetupFixedCameraPose (retail: offset right above the rotation)
     const RVec3 point = *(RVec3*)cr->car->wheels[1].local;
     cr->pose = cr->carFrame;
     f.pos = point;
@@ -395,7 +392,7 @@ void fn_80275410(CamRec* cr) {
 void fn_802756A4(CamRec* cr) {
     const CamPreset k = {{1.9f, 0.7f, 0.1f}, {0.7f, 193.0f, -21.9f}, 64.3f};
     CamPreset c = k;
-    CamRotOff f;  // rotation and offset are one 48-byte local, as in SetupFixedCameraPose (retail: offset right above the rotation)
+    RMtx f;  // rotation and offset are one 48-byte local, as in SetupFixedCameraPose (retail: offset right above the rotation)
     const RVec3 point = *(RVec3*)cr->car->wheels[3].local;
     cr->pose = cr->carFrame;
     f.pos = point;
@@ -410,7 +407,7 @@ void fn_802756A4(CamRec* cr) {
 void fn_80275938(CamRec* cr) {
     CamPreset c = {{-1.0f, 0.9f, -3.2f}, {5.8f, 63.6f, 1.8f}, 87.75f};
     cr->pose = cr->carFrame;
-    CamRotOff f;
+    RMtx f;
     f.pos.Set(c.off.x, c.off.y, c.off.z);
     SetRotVec(&f.rot, RVec3(DegToRad(c.rot.x), DegToRad(c.rot.y), DegToRad(c.rot.z)));
     TransformPointByMtx((u8*)&cr->pose.origin, &f.pos, (u8*)&cr->carFrame);
@@ -452,7 +449,7 @@ void OrbitCameraAroundCar(CamRec* cr, f32 radius, f32 height, f32 speed) {
 void CalculateCameraPoseFromCarFrame(CamRec* cr) {
     CamPreset c = {{-28.5f, 9.1f, -9.1f}, {16.3f, 70.4f, -13.4f}, 18.75f};
     cr->pose = cr->carFrame;
-    CamRotOff g;  // declared before f: retail has f below g on the stack
+    RMtx g;  // declared before f: retail has f below g on the stack
     PlainValMatrix f;
     f.origin.x = cr->carFrame.origin.x;
     f.origin.y = cr->carFrame.origin.y;
