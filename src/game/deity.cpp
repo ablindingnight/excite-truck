@@ -813,9 +813,6 @@ void DeityCar::v2C(void* a, void* b, s32* out) {
 
 extern "C" {
 
-void fn_801B21B8(DeityCar* c);
-void fn_801B2118(DeityCar* c, short del);
-
 void InitDeity(EventDesc* r) {
     gBadTeleportBounds = LoadBoundSet("bad_teleport.val");
     gBridgeTeleportBounds = LoadBoundSet("bridge_teleport.val");
