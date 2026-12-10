@@ -105,12 +105,11 @@ f32 CalculateCameraPitchOffset(int mode, f32 t) {
     }
 }
 
-// AtanTwice: helper unproven (name and existence); it gives retail's operand order where a plain literal does not.
-static inline f32 AtanTwice(f32 t) { return 2.0f * (f32)atan(t); }
 f32 ScaleFovForSplitScreen(f32 fov) {
     if (GetPhysViewCount() > 1) {
         f32 half = fov / 2.0f;
-        fov = AtanTwice(0.4f * (f32)tan(half));
+        f32 a = (f32)atan(0.4f * (f32)tan(half));
+        fov = 2.0f * a;
     }
     return fov;
 }
