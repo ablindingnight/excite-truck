@@ -2,6 +2,7 @@
 // interpolated between easy/medium/hard by AI strength), then spreads the AI drivers' start and race
 // speeds across that range in a shuffled order, with per-driver overrides. Names are guesses apart from
 // the value keys and messages.
+// Talks to: difficulty and eve (event values), driver, aidriver, random, valtable.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/deity.h"

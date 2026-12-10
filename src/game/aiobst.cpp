@@ -3,6 +3,7 @@
 // sorted by track segment with a per-segment index; aiobst.val "eraser"s delete what they cover. Each frame
 // a driver projects the obstacles ahead into 64 lateral bins and picks the nearest free gap. Names are
 // guesses apart from the strings.
+// Talks to: aicar (the user), idealline (segments), solgroup and shapes (object shapes).
 #include "game/common.h"
 #include "game/tadds.h"
 #include "game/moduletag.h"

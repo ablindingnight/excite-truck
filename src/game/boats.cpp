@@ -1,5 +1,6 @@
 // Background boats (0x802C2298-0x802C26F0): reads boat models and positions from _boat.val and
 // draws them bobbing and rolling. Names are guesses apart from the value keys.
+// Talks to: model, valtable, random; drawn from world.cpp.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/mtx33.h"

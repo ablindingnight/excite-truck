@@ -1,5 +1,6 @@
 // Camera frames (0x8026E22C-0x8026E870): blending two frames (orientation through quaternion slerp,
 // position linearly) and building a frame looking from one point at another. Names are guesses.
+// Main functions: InterpolateCameraMatrix, AimCamera. Used by the camera code (cammgr, camstate, cscript).
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/rvec.h"

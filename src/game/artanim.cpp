@@ -3,6 +3,8 @@
 // and a debug viewer. Names are guesses apart from the allocation tags, value keys and messages.
 // The element player (DrawArtAnim) finds each path's current key pair, eases and interpolates
 // between them and draws the element; the loader defines the element/key layouts.
+// ArtAnimManager is the per-screen player list.
+// Talks to: valtable, model, gtext/uitext; used by awards, crushmaster and other HUD and menu code.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/halfblack.h"

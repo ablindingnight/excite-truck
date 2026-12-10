@@ -1,5 +1,7 @@
 // Car info table (0x801EA4C4-0x801EAB2C): per-slot car setup and driver parameters for up to eight
 // cars, plus the race order. Names are guesses apart from the allocation tag.
+// Allocation tag "CarMgr::info"; read by the HUD and effects.
+// Talks to: cartype; filled from world.cpp each frame (SetCarParamsAndOrder).
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/carinfo.h"

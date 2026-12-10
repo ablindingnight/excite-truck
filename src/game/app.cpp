@@ -2,6 +2,9 @@
 // subsystem, the attract movie, command-line switches and "direct to track" launching. The file
 // name is a guess (it holds AppMain); the engine's own names are unknown, so callees keep their
 // addresses.
+// AppMain picks the run mode from command-line switches (GX test, model viewer, "PA" playlist, direct
+// to track, or the normal RunFrontEnd menus).
+// Talks to nearly every subsystem; notably cmdline, mmain, gamedo, eve, driver, achieve, mcdialog.
 #include <types.h>
 #include <string.h>
 #include <stdio.h>

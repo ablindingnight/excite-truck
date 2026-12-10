@@ -1,5 +1,6 @@
 // Camera-facing billboard quads (0x802CE860-0x802CE9FC): emits the four corners of a quad along the
 // camera's right/up axes, optionally mirrored. Names are guesses.
+// One helper, DrawBillboardQuad, used by effects drawing. Talks to: tristrip (vertex output).
 #include "game/common.h"
 #include "game/tadds.h"
 #include "game/tscale.h"

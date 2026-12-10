@@ -2,6 +2,8 @@
 // ground point and up to 32 birds that follow it; a boid turns toward its target at a turn rate scaled by its
 // distance band and speeds up the farther it is. Drawn with up to four bird models. Names are guesses apart
 // from the strings.
+// Part of the effects systems (InitBirdFlocks, UpdateFlocks, DrawBirds).
+// Talks to: efxman (driven from there), ground, model, valtable.
 #include "game/rmtx.h"
 #include "game/common.h"
 #include "game/moduletag.h"

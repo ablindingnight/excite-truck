@@ -2,6 +2,10 @@
 // ("Unrecognized camera type (%d) (id=%d)", "Physcam: get_camera_frame: ..."), crash and cheer
 // sound cues ("crash_vol", "cheer3.sfx") and the per-slot shake levels. Names are guesses apart
 // from the strings.
+// UpdateCameraTracking, called from phystask for each view, lets interludes take over, picks jump
+// cameras, dispatches on the camera modes, adds shake and rumble, writes pose and FOV into the state
+// packet and sets the sound listener.
+// Talks to: phystask (packet), camstate, camfov, physcam, namedcam, cscript, mixer.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/red.h"

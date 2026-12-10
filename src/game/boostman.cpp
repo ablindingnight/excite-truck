@@ -3,6 +3,8 @@
 // ground-snapped vertices), tells whether a car's wheels are on one, and draws the grids with the
 // line/arrow textures in a per-player colour (yellow while boosting). Names are guesses apart from
 // the strings.
+// IsCarInBoostArea is the wheel test.
+// Talks to: arenabnd (area shapes), ground, mrender and texture (drawing), the race rules (betarace).
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/spot.h"

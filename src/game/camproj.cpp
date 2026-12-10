@@ -1,5 +1,7 @@
 // Camera projection setup (0x801EA1FC-0x801EA4B4): field of view, near/far planes and clear color
 // for the race, the menus and the intro. Names are guesses.
+// Also resets sky and fog.
+// Talks to: mrender (projection), world, eve (event settings), vidsetup.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/mathutil.h"

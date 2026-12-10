@@ -2,6 +2,7 @@
 // parent and skin-matrix slot), building world matrices from an animation pose (root translation plus
 // one quaternion per bone) and from given world frames, then handing the skin matrices to the model.
 // Names are guesses.
+// Talks to: model, animstream (poses), drivmod (rider skeleton).
 #include "game/common.h"
 #include "game/vecmul.h"
 #include "game/moduletag.h"

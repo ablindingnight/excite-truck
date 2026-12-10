@@ -3,6 +3,8 @@
 // read from place_bonus.val, the HUD layouts (betalyt*.val), the pre-race overlay and the results
 // screen with its finish animation. Names are guesses apart from the allocation tags, keys and
 // messages.
+// Per-car state: BetaCar. Created by amaster.
+// Talks to: amaster, stunts, pickup, ring, ovlayout, locale, awards, model.
 //
 // BetaMaster, FinishAnimation and Pickup live in an anonymous namespace and their methods from the
 // destructor on are inline: CodeWarrior emits them at the end of the unit, after BetaMaster's vtable

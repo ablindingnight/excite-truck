@@ -1,6 +1,7 @@
 // Layout files (0x8022E0EC-0x8022E9E0): loads .lyt layouts (byte-swapping them when needed) and
 // builds a plain fallback layout from a menu description. Names are guesses apart from the
 // messages.
+// Talks to: res (loading), locale; called from uiapi when a menu window opens.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/strcopy.h"

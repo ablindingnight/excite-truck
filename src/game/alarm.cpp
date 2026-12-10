@@ -1,5 +1,6 @@
-// Alarm events (0x801B8B84-0x801B8CC0): a queue of up to 64 timed callbacks, sorted by due time, fired from
-// the game loop. Names are guesses apart from the "alarm_event" allocation tag.
+// Alarm events (0x801B8B84-0x801B8CC0): a queue of up to 64 timed callbacks, sorted by due time, fired once
+// per physics tick from UpdatePhysicsTick (phystask.cpp). Names are guesses apart from the "alarm_event"
+// allocation tag. Main functions: InitializeAlarmEvents, ProcessAlarmEvents, FreeAlarmEvents.
 #include "game/common.h"
 #include "game/moduletag.h"
 

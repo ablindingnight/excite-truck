@@ -1,6 +1,9 @@
-// Animated scene objects (0x801EAB2C-0x801EAFD4): objects bound by name to a slot in an animation's
-// data block, which copies the slot's frame (and flags) into the object every update. A model
-// object draws a loaded model at the frame; a point object draws a sprite. Names are guesses.
+// Animated world objects (0x801EAB2C-0x801EAFD4): objects bound by name to the physics state packet.
+// AnimObj::Bind adds the object to the physics init stream (PhysicsAddMessage) and keeps its offset in
+// the packet; each update copies the pose (and flags) from there. A model object (AnimModel) draws a
+// loaded model at the pose; a point object (AnimPoint) draws a sprite. Base class of the drawable world
+// objects. Names are guesses.
+// Talks to: physics (init stream and packet), model, carmodel.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/vecmatrix.h"
@@ -9,7 +12,7 @@
 
 extern "C" {
 void* memset(void* dst, int c, size_t n);
-void PhysicsAddMessage(const char* name, s32* offset);  // find an animation slot
+void PhysicsAddMessage(const char* name, s32* offset);  // physics.cpp: adds it to the init stream, returns its packet offset
 void* mrModelLoad(const char* name, int a, int b);  // load a model
 void mrModelUnload(void* model);
 void DrawWholeModel(void* model, const void* frame);

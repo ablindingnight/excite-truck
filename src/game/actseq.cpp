@@ -4,6 +4,8 @@
 // triggers, lightning), is started forwards or backwards by a trigger, runs until every event is
 // done and then resets or stays finished; laps outside its active range park it. A rumble sound
 // and an on-screen text line are shared. Names are guesses apart from the strings.
+// Main type: ActionSequence, with one *_ASE class per event kind.
+// Talks to: phystask (runs inside the physics tick), mgroup (morphs), crushmaster, sound, valtable.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/menu.h"

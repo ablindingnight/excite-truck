@@ -1,6 +1,9 @@
 // AI race setup and driver factories (0x8013471C-0x80135278): reads the event's "ai" tunables (green
 // flag distance, pit speed), creates per-car AI info, formats car numbers, and builds the driver object
 // behind each local car (AI, arena, park or null). Names are guesses.
+// Entry points: InitRaceAi / ResetRaceAi and CreateAICar ("LocalCar (ai)"), which builds an AIDriver,
+// ParkDriver, the event type's own arena driver or a NullDriver.
+// Talks to: aicar, playcar, orbit, catchupval, proxer, valtable (event tables).
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/units.h"
