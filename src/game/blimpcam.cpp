@@ -15,6 +15,7 @@
 #include "game/camblend.h"
 #include <math.h>
 #include "game/clamp01.h"
+#include "game/quat.h"
 
 // The unit's module tag, registered by its static initializer (the 8-byte function after the code, formerly the
 // separate split unk_8026E224).
@@ -249,9 +250,6 @@ BOOL fn_8026BFF0(s32 x) {
 
 
 
-typedef struct CamQuat {
-    f32 x, y, z, w;
-} CamQuat;
 // The blimp camera: a fixed offset behind and above the car it follows. Its axes and offset are laid out as a
 // CamFrame (the stick modes fly it like one).
 typedef struct BlimpCam {
@@ -259,7 +257,7 @@ typedef struct BlimpCam {
     CamVec up;       // offset 0xC
     CamVec dir;      // offset 0x18
     CamVec offset;   // offset 0x24
-    CamQuat rot;     // offset 0x30
+    Quat rot;        // offset 0x30
     CamVec pos;      // offset 0x40
     s16 hint;        // offset 0x4C
     s32 car;         // offset 0x50
@@ -289,11 +287,11 @@ int IsTakingScreenshot(void);
 int GetPlayerController(int player);
 s32* GetJoyButtonMap(void);
 int ReadKeyState(FreePad* out);
-void QuatSlerp(CamQuat* out, CamQuat* a, CamQuat* b, f32 t);
+void QuatSlerp(Quat* out, Quat* a, Quat* b, f32 t);
 f32 GetGroundHeightWithHint(s16* hint, f32 x, f32 z);
 void GamePanic(const char* fmt, ...);
 
-static __inline void MtxToQuatAxis(f32 (*m)[3], CamQuat* q) {
+static __inline void MtxToQuatAxis(f32 (*m)[3], Quat* q) {
     f32* v = &q->x;
     int i = 0;
     int j;
@@ -315,7 +313,7 @@ static __inline void MtxToQuatAxis(f32 (*m)[3], CamQuat* q) {
     v[k] = s * (m[i][k] + m[k][i]);
 }
 
-static __inline void MtxToQuat(const CamFrame* f, CamQuat* q) {
+static __inline void MtxToQuat(const CamFrame* f, Quat* q) {
     const f32(*m)[3] = (const f32(*)[3])f;
     f32 tr = f->rot.axes[2].z + (f->rot.axes[0].x + f->rot.axes[1].y);
     if (tr > 0.0f) {
@@ -330,7 +328,7 @@ static __inline void MtxToQuat(const CamFrame* f, CamQuat* q) {
     }
 }
 
-static __inline void QuatToMtx(const CamQuat* q, CamRot* r) {
+static __inline void QuatToMtx(const Quat* q, CamRot* r) {
     f32 x2 = q->x + q->x;
     f32 y2 = q->y + q->y;
     f32 z2 = q->z + q->z;
@@ -355,7 +353,7 @@ static __inline void QuatToMtx(const CamQuat* q, CamRot* r) {
 }
 
 /* Helper name unproven */
-static __inline void QuatCopy(CamQuat* d, const CamQuat* s) {
+static __inline void QuatCopy(Quat* d, const Quat* s) {
     d->x = s->x;
     d->y = s->y;
     d->z = s->z;
@@ -477,8 +475,8 @@ void UpdateDebugCamera(int player) {
     Rate4 moveRate;
     Rate4 turnRate;
     CamVec up;
-    CamQuat q;
-    CamQuat qs;
+    Quat q;
+    Quat qs;
     if (IsTakingScreenshot()) {
         return;
     }

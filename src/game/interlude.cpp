@@ -20,6 +20,7 @@
 #include "game/units.h"
 #include "game/clamp01.h"
 #include "game/ease.h"
+#include "game/quat.h"
 #include <math.h>
 
 
@@ -385,13 +386,9 @@ static const char* const gInterludeCameraTypeNames = "world\0start\0car\0\0\0\0"
 static const char* const gInterludeInterpTypeNames = "linear\0hermite\0\0\0\0";
 
 // IFrame: common.h's PlainValMatrix.
-struct IQuat {
-    f32 x, y, z, w;
-};
+extern "C" void QuatSlerp(Quat* out, Quat* a, Quat* b, f32 t);  // slerp
 
-extern "C" void QuatSlerp(IQuat* out, IQuat* a, IQuat* b, f32 t);  // slerp
-
-static inline void RotToQuat(const Mat3* r, IQuat* q) {
+static inline void RotToQuat(const Mat3* r, Quat* q) {
     const f32(*m)[3] = (const f32(*)[3])r;
     f32* v;
     int i;
@@ -429,10 +426,10 @@ static inline void RotToQuat(const Mat3* r, IQuat* q) {
     }
 }
 
-static inline void FrameToQuat(const PlainValMatrix* f, IQuat* q) { RotToQuat(&f->basis, q); }
+static inline void FrameToQuat(const PlainValMatrix* f, Quat* q) { RotToQuat(&f->basis, q); }
 
 // The rotation of a unit quaternion.
-static inline void QuatToFrame(PlainValMatrix* f, const IQuat* q) {
+static inline void QuatToFrame(PlainValMatrix* f, const Quat* q) {
     f32(*m)[3] = (f32(*)[3])f;
     f32 x2 = q->x + q->x;
     f32 y2 = q->y + q->y;
@@ -483,9 +480,9 @@ f32 PowInt(int n, f32 x) {
 
 
 void BlendInterludeCameras(PlainValMatrix* out, const PlainValMatrix* a, const PlainValMatrix* b, f32 t) {
-    IQuat qa;
-    IQuat qb;
-    IQuat q;
+    Quat qa;
+    Quat qb;
+    Quat q;
     ValVec3 pos;
     FrameToQuat(a, &qa);
     FrameToQuat(b, &qb);
@@ -1641,7 +1638,7 @@ void SetInterludeDestination(void) {
 
 // A rotation as axis * angle.
 static inline void RotToAxisAngle(const Mat3* m, ValVec3* out) {
-    IQuat q;
+    Quat q;
     RotToQuat(m, &q);
     f32 ang = acos(q.w);
     f32 sn = sin(ang);

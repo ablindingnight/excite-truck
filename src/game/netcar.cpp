@@ -11,14 +11,10 @@
 #include "game/collvol.h"
 #include "game/rigid.h"
 #include "game/carbody.h"
+#include "game/quat.h"
 #include <math.h>
 
 void* operator new[](size_t size, const char* tag);
-
-struct TQuat {
-    TQuat(void) {}
-    f32 x, y, z, w;
-};
 
 #include "game/netcar.h"
 #include "game/mathutil.h"
@@ -87,7 +83,7 @@ struct BodyDesc;
 
 extern "C" {
 void* memset(void* p, int c, u32 n);
-void QuatSlerp(TQuat* out, const TQuat* a, const TQuat* b, f32 t);  // slerp
+void QuatSlerp(Quat* out, const Quat* a, const Quat* b, f32 t);  // slerp
 void SetCarSteering(CarBody* b, f32 v);
 void SetCarThrottle(CarBody* b, f32 v);
 void SetCarBrake(CarBody* b, f32 v);
@@ -292,7 +288,7 @@ void NetCar::Extrapolate(Blend* b) {
     vel = InterpolatePosition(vel, d, b->at);
 }
 
-static inline void QuatToMtx(RMtx* m, const TQuat* q) {
+static inline void QuatToMtx(RMtx* m, const Quat* q) {
     f32 x2 = q->x + q->x;
     f32 y2 = q->y + q->y;
     f32 z2 = q->z + q->z;
@@ -322,7 +318,7 @@ void NetCar::Snap(void) {
     BodyState s;
     BodyState* state = &s;
     state->hint = -1;
-    QuatToMtx(&state->mtx, (const TQuat*)&ptab[0].pose.rot);
+    QuatToMtx(&state->mtx, (const Quat*)&ptab[0].pose.rot);
     const PVec* p = &ptab[0].pose.pos;
     state->mtx.pos.x = p->v[0];
     state->mtx.pos.y = p->v[1];
@@ -351,16 +347,16 @@ void NetCar::Snap(void) {
 }
 #pragma pop
 
-extern "C" f32 InterpolatePacketRotation(TQuat* out, const Packet* a, const Packet* b, s32 frame) {
+extern "C" f32 InterpolatePacketRotation(Quat* out, const Packet* a, const Packet* b, s32 frame) {
     f32 d = fn_801A63C4(b->frame, a->frame);
     f32 k = fn_801A63C4(frame, a->frame) / d;
-    QuatSlerp(out, (const TQuat*)&a->pose.rot, (const TQuat*)&b->pose.rot, k);
+    QuatSlerp(out, (const Quat*)&a->pose.rot, (const Quat*)&b->pose.rot, k);
     return k;
 }
 
 // Helper name unproven. Convert using the largest diagonal when the trace is nonpositive.
 // Helper name unproven. Convert using the largest diagonal when the trace is nonpositive.
-static inline void NetMtxToQuatAxis(const f32 (*m)[3], TQuat* q) {
+static inline void NetMtxToQuatAxis(const f32 (*m)[3], Quat* q) {
     f32* c = &q->x;
     int i = 0;
     int j;
@@ -384,10 +380,10 @@ static inline void NetMtxToQuatAxis(const f32 (*m)[3], TQuat* q) {
 
 void NetCar::Rotate(Blend* b) {
     s32 now = gPhysicsFrame;
-    TQuat q1;
-    TQuat q2;
-    TQuat q;
-    TQuat cur;
+    Quat q1;
+    Quat q2;
+    Quat q;
+    Quat cur;
     f32 tr;
     f32 k;
     InterpolatePacketRotation(&q1, &ptab[1], &ptab[0], now);

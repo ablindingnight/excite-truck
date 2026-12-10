@@ -11,14 +11,11 @@
 #include "game/mathutil.h"
 
 #include "game/mtx33.h"
+#include "game/quat.h"
 
 struct BFrame {
     Mtx33 r;  // offset 0x0
     BVec t;    // offset 0x24
-};
-
-struct BQuat {
-    f32 x, y, z, w;
 };
 
 struct Bone {
@@ -102,7 +99,7 @@ static inline void MulVec(BVec* out, const BVec* in, const Mtx33* m) {
     }
 }
 
-static inline void QuatToMtx(Mtx33* m, const BQuat* q) {
+static inline void QuatToMtx(Mtx33* m, const Quat* q) {
     f32 x2 = q->x + q->x;
     f32 y2 = q->y + q->y;
     f32 z2 = q->z + q->z;
@@ -169,14 +166,14 @@ void CopyBoneSet(const BoneSet* set, Bone* out, s32* n) {
 
 // PROVISIONAL: scratch storage/address ownership and names. The loop and all
 // emitted bytes match retail; original author declarations remain unknown.
-s32 ComputeBoneTransforms(const BoneSet* set, const BQuat* pose, int n, BFrame* root) {
+s32 ComputeBoneTransforms(const BoneSet* set, const Quat* pose, int n, BFrame* root) {
     BFrame world[32];
     BFrame skin[32];
     Mtx33* rotation;
     Mtx33* inverse;
     Mtx33* product;
     const Bone* bone;
-    const BQuat* q;
+    const Quat* q;
     BFrame* wa;
     BFrame local;
     BFrame parent;
