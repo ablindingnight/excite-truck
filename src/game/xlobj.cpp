@@ -29,7 +29,7 @@ int ResourceExists(const char* name);       // file exists
 s32 LoadTextureByName(const char* name, int flags);
 void gxForgetTexture(s32 tex);
 ValueNode* GetUMatGlobalParams(void);
-void AddTedashStat(const char* name, s32* value);
+void AddTedashStat(const char* name, u32* value);
 s32 fn_802B110C(s32 (*load)(const char*), const char* name);
 FanCell* GetFanCell(s16 x, s16 y, int size);
 extern "C++" f32 Floor(f32 x);  // weak (C++ linkage; this part of the file sits in an extern "C" block)
@@ -426,8 +426,8 @@ struct TexEntry {
 };
 
 
-s32 gXlObjTriangleCount;  // triangles drawn
-s32 gXlObjFanCount;  // fans queued
+u32 gXlObjTriangleCount;  // triangles drawn
+u32 gXlObjFanCount;  // fans queued
 BufPool<u16*>* gXlObjFanAllocator;
 Arr<Obj>* gRoadObjects;
 Arr<Shadow>* gTreeShadowList;
@@ -911,11 +911,7 @@ static inline int Tris(int n) { return n < 0 ? 0 : n; }
 
 // Add the clamped triangle count for a strip after drawing it.
 static inline void AddStripTriangles(int count) {
-    const int triangles = Tris(count);
-    const int total = gXlObjTriangleCount;
-    // The explicit assignment keeps the retail operand order in the following add.
-    gXlObjTriangleCount = total;
-    gXlObjTriangleCount += triangles;
+    gXlObjTriangleCount += Tris(count);
 }
 
 /* Helper name unproven: draws every strip of a list of items. */
