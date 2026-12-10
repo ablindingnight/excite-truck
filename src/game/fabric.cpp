@@ -574,9 +574,9 @@ void IntegrateFabricVerlet(Fabric* f, const PVec* forces, f32 drag) {
         Vec3Storage* p;
         Vec3Storage* c = &f->cur[i];
         p = &f->prev[i];
-        TScale(&t, (const PVec*)c, k1);
-        TAddSTo(&t, (const PVec*)p, k2);
-        TAddS((PVec*)p, &t, forces, step);
+        TScale(&t, c, k1);
+        TAddSTo(&t, p, k2);
+        TAddS(p, &t, forces, step);
     }
     {
         Vec3Storage* c = f->cur;
