@@ -127,5 +127,3 @@ int PickTerrainAtScreen(ValVec3* out, ValVec3* outNormal, s16* hint, const Plain
 
 
 }  // extern "C"
-
-// NonMatching: the sinit is one of the epilogue-scheduled kind.

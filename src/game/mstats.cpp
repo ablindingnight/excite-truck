@@ -247,7 +247,3 @@ void StatsTable::Show(s32 event) {
     this->event = event;
     Refresh();
 }
-
-// NonMatching: needs the MenuState base methods' symbols to link. Also, ShowStatsMenu keeps a second
-// zero register (li r30, 0) for the profile item that no form tried reproduces, and Update gives
-// its highlight temp r30 instead of r29.

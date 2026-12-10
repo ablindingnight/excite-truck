@@ -90,6 +90,3 @@ void EditDefaultPlayerName(int slot) {
 }
 
 }  // extern "C"
-
-// NonMatching: one item's stores are scheduled differently and the sinit is one of the
-// epilogue-scheduled kind.

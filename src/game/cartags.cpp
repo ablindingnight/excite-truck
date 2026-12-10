@@ -121,8 +121,8 @@ int CompareCameraDistances(const void* pa, const void* pb) {
     return 1;
 }
 
-// NonMatching: register numbering only. The run-time (far - near) and 3 * far come from plain
-// (non-const) float locals, which MWCC does not fold.
+// The run-time (far - near) and 3 * far come from plain (non-const) float locals, which MWCC
+// does not fold.
 
 void DrawCarPlaceTags(void) {
     int order[8];

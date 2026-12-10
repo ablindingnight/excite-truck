@@ -157,7 +157,3 @@ void LoadAudioLayout(void) { SetupDisplayAudioMenu("audio.lyt"); }
 void LoadDisplayLayout(void) { SetupDisplayAudioMenu("display.lyt"); }
 
 }  // extern "C"
-
-// NonMatching: UpdateDisplayAudioMenu keeps the step in a different register (2 diffs); MenuWidget's inline dtor is
-// emitted here as a weak copy that the target keeps in menu.cpp; the 0x48 zero bytes after the vtable
-// (also after other menu widgets' vtables) are not reproduced.

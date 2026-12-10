@@ -242,6 +242,3 @@ void RenderLoadingScreen(void) {
 }
 
 }  // extern "C"
-
-// NonMatching: a few volatile registers in the glyph address math differ, and the sinit is one
-// of the epilogue-scheduled kind.

@@ -17,5 +17,3 @@ void fn_802789AC(void) {}
 void fn_802789B0(void) {}
 
 }  // extern "C"
-
-// NonMatching: the sinit is one of the epilogue-scheduled kind.

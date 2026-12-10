@@ -2523,7 +2523,6 @@ void TabBox::Slot28(void) {
 TopTabDisplay::TopTabDisplay(void* list,WidgetDesc* desc,void* title) : UIWidget(desc), list((NameList*)list) {this->title=(const char*)title;fixedOrigin=*(const int*)((const char*)desc+0xb0)==1;font=gTextGetFont("uifnt.gtx");if(!font)DebugPrint("TopTabDisplay: unable to load font");frame=gArtGet("top_tab.art");if(!frame)DebugPrint("TopTabDisplay: unable to load tab artwork");panel=gArtGet("tab_box.art");if(!panel)DebugPrint("TabItemBox: unable to load box artwork");}
 TopTabDisplay::~TopTabDisplay(void) {if(font)ReleaseGTextFont(font);font=0;if(frame)gArtForget(frame);frame=0;if(panel)gArtForget(panel);panel=0;}
 static inline const char* NameTabsTitleShared(const TopTabDisplay* f,int selected){if(f->title)return f->title;return f->list->Name(selected);}
-// NonMatching: current clean draw remains26 original-address instruction words off.
 void TopTabDisplay::Slot28(void) {
  float bottom;
  float firstWidth;

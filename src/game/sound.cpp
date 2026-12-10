@@ -503,7 +503,3 @@ void DestroyGameSound(GameSound* s) { s->~GameSound(); }
 void LogSoundGrabFailure(const char* name) { DebugPrint("sound: %08d: grab failed (%s)", ++gSoundGrabFailures, name); }
 
 }  // extern "C"
-
-// NonMatching: SoundDash::PreUpdate keeps "heard" in a register across the unrolled copies in the
-// target, and the Sound3D updates schedule their
-// float loads differently.

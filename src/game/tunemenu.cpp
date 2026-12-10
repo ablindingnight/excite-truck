@@ -63,6 +63,3 @@ extern "C" void ShowCarTuneMenu(const char* chassis) {
     MenuDesc desc = {"$garage.lyt", items, NULL, 0, 0};
     UIDoMappedDialog(&desc, -999, -999, 1);
 }
-
-// NonMatching: the item stores are scheduled and register-allocated differently (the target keeps
-// every float-bit temp in r14-r31), and "garage.lyt" comes first in the target's string pool.

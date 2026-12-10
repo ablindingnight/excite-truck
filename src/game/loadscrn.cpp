@@ -116,6 +116,3 @@ void LoadScreenState::Draw(void) {
         FillScreen(alpha << 24);
     }
 }
-
-// NonMatching: every function matches, but the target emits the vtable mid-.data (after the first
-// function's string) and our compiler always emits it at the end of the unit.
