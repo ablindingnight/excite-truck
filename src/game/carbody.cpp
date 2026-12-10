@@ -1202,22 +1202,6 @@ struct CbSpinEvent {
     bool left;  // retail stores the compare result unmasked (srwi + stb)
 };
 
-// out = v[0] * row0 + v[1] * row1 + v[2] * row2 (m: rows at 0, 3, 6), safe when out aliases v.
-/* Helper name unproven: rows of m dotted with v (the inverse of ObRotateRows for a rotation) */
-static inline void ObUnrotateRows(RVec3* out, const f32* m, const f32* v) {
-    if ((const f32*)out == v) {
-        f32 x = Dot3(v[0], m[0], v[1], m[1], v[2], m[2]);
-        f32 y = Dot3(v[0], m[3], v[1], m[4], v[2], m[5]);
-        f32 z = Dot3(v[0], m[6], v[1], m[7], v[2], m[8]);
-        out->x = x;
-        out->y = y;
-        out->z = z;
-    } else {
-        out->x = Dot3(v[0], m[0], v[1], m[1], v[2], m[2]);
-        out->y = Dot3(v[0], m[3], v[1], m[4], v[2], m[5]);
-        out->z = Dot3(v[0], m[6], v[1], m[7], v[2], m[8]);
-    }
-}
 static inline void ObRotateRows(RVec3* out, const f32* m, const f32* v) {
     if ((const f32*)out == v) {
         f32 x = Dot3(v[0], m[0], v[1], m[3], v[2], m[6]);
@@ -2047,7 +2031,7 @@ void PreStepCarBody(CarBody* p) {
         }
         a.y = a.y + 10.0f * p->f26FC * (1.0f - Sq(p->steerAmount));
         RVec3 acc;
-        ObUnrotateRows(&acc, (const f32*)&p->mtx, (const f32*)&p->accel);
+        MulVecT(&acc, &p->accel, &p->mtx.rot);
         TAddS(&a, &a, &acc, -0.02f);
         TAddS(&p->f26F0, &p->f26F0, &a, 0.016683351f);
         TAddS(&p->f26E4, &p->f26E4, &p->f26F0, 0.016683351f);
