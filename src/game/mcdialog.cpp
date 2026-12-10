@@ -87,52 +87,67 @@ void InitializeSaveMenu(CardTask* task) {
 static inline MenuItem BlankItem(const char* n, const char* t, CaptionContext context) {
     return MenuItem(n, 3, t, *reinterpret_cast<const int*>(&context), 0);
 }
+// ShowMemCardStatus's status: the dialog title and which spinner circles are lit.
+enum MemCardStatus {
+    kMcLoading = 0,      // "Loading..."
+    kMcLoadError = 1,    // "Loading Error!"
+    kMcLoaded = 2,       // "Loading" (done)
+    kMcSaving = 3,       // "Saving..."
+    kMcSaveError = 4,    // "Saving Error!"
+    kMcSaved = 5,        // "Saving" (done)
+    kMcNoSpace = 6,      // "Saving Error!": not enough space
+    kMcFormatting = 7,   // "Formating..."
+    kMcFormatError = 8,  // "Formating Error!"
+    kMcFormatted = 9,    // "Formating" (done)
+    kMcChecking = 10     // "Checking..."
+};
+
 void ShowMemCardStatus(int status) {
     char title[32] = {0};
     char line1[128] = {0};
     char line2[128] = {0};
     char line3[128] = {0};
     switch (status) {
-    case 0:
+    case kMcLoading:
         strcpy(title, "Loading...");
         break;
-    case 10:
+    case kMcChecking:
         strcpy(title, "Checking...");
         break;
-    case 3:
+    case kMcSaving:
         strcpy(title, "Saving...");
         break;
-    case 2:
+    case kMcLoaded:
         strcpy(title, "Loading");
         break;
-    case 5:
+    case kMcSaved:
         strcpy(title, "Saving");
         break;
-    case 7:
+    case kMcFormatting:
         strcpy(title, "Formating...");
         break;
-    case 9:
+    case kMcFormatted:
         strcpy(title, "Formating");
         break;
-    case 1:
+    case kMcLoadError:
         strcpy(title, "Loading Error!");
         strcpy(line1, "An error loading your game");
         strcpy(line2, "from the memory card");
         strcpy(line3, "occurred");
         break;
-    case 4:
+    case kMcSaveError:
         strcpy(title, "Saving Error!");
         strcpy(line1, "An error occurred while saving");
         strcpy(line2, "your game on the memory card");
         strcpy(line3, "");
         break;
-    case 6:
+    case kMcNoSpace:
         strcpy(title, "Saving Error!");
         strcpy(line1, "There is insufficient free space");
         strcpy(line2, "on your memory card");
         strcpy(line3, "(280KB required)");
         break;
-    case 8:
+    case kMcFormatError:
         strcpy(title, "Formating Error!");
         strcpy(line1, "An error occured while formating");
         strcpy(line2, "your memory card");
@@ -153,30 +168,30 @@ void ShowMemCardStatus(int status) {
     int circle2 = 0;
     int circle3 = 0;
     switch (status) {
-    case 2:
+    case kMcLoaded:
         circle3 = 1;
-    case 0:
-    case 1:
+    case kMcLoading:
+    case kMcLoadError:
         circle2 = 1;
-    case 10:
+    case kMcChecking:
         gSaveSpinnerLit[0] = 1;
         gSaveSpinnerLit[2] = 1;
         gSaveSpinnerLit[1] = 1;
         break;
-    case 5:
+    case kMcSaved:
         circle3 = 1;
-    case 3:
-    case 4:
-    case 6:
+    case kMcSaving:
+    case kMcSaveError:
+    case kMcNoSpace:
         circle2 = 1;
         circle1 = 0;
         gSaveSpinnerLit[2] = 1;
         gSaveSpinnerLit[1] = 1;
         break;
-    case 9:
+    case kMcFormatted:
         circle2 = 1;
-    case 7:
-    case 8:
+    case kMcFormatting:
+    case kMcFormatError:
         gSaveSpinnerLit[0] = 1;
         break;
     }
@@ -200,7 +215,7 @@ void ShowMemCardStatus(int status) {
     MenuDesc desc = {"mem3line.lyt", items, IsMemCardMessageDone, 0, 0};
     int show;
     switch (status) {
-    case 3:
+    case kMcSaving:
         show = 1;
         break;
     default:
