@@ -262,7 +262,6 @@ void UpdateCameraHeightTracking(CamRec* cr, f32* pos, f32* target) {
     f32 zoom;
     f32 k;
     f32 t;
-    f32 m;
     f32 top;
     f32 rv;
     CamRect* r;
@@ -294,14 +293,8 @@ void UpdateCameraHeightTracking(CamRec* cr, f32* pos, f32* target) {
     }
     lift = MaxF(0.0f, r->v[1]);
     f32 span = 0.2f;  /* Unused local, unproven: retail creates 0.2 in the pool here with no code that reads it. */
-    top = lbl_8049A208[3];
-    m = 0.1f + lbl_8049A208[2];
-    top = top > m ? top : m;
-    k = (lift - lbl_8049A208[2]) / (top - lbl_8049A208[2]);
-    f32 kMax = 1.0f;
-    k = kMax < k ? kMax : k;
-    k = k > 0.0f ? k : 0.0f;
-    k = Lerp(0.0f, 1.0f, k);
+    top = MaxF(lbl_8049A208[3], 0.1f + lbl_8049A208[2]);
+    k = LerpRange(lbl_8049A208[2], top, 0.0f, 1.0f, lift);
     pos[1] = pos[1] + lbl_8049A208[0] * k;
     target[1] = target[1] + lbl_8049A208[1] * k;
     fn_8026ED64(&cr->w0, MinF(1.0f, 5.0f * k), pos, target);
