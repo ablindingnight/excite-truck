@@ -38,19 +38,6 @@ struct SmokeModel {
 #include "game/tscale.h"
 #include "game/vecmul.h"
 
-struct SVec : ValVec3 {
-    SVec(void) {
-        x = 0.0f;
-        y = 0.0f;
-        z = 0.0f;
-    }
-    SVec(f32 a, f32 b, f32 c) {
-        x = a;
-        y = b;
-        z = c;
-    }
-};
-
 class ValueNodeV {
 public:
     virtual const char* GetName(void);
@@ -185,8 +172,8 @@ EngineSmokeMan* gEngineSmokeManager;
 ExhaustSmokeMan* gExhaustSmokeManager;
 MiscSmokeMan* gMiscSmokeManager;
 RadiatorSmokeMan* gRadiatorSmokeManager;
-SVec lbl_804B3220;
-SVec lbl_804B322C;
+ValV3 lbl_804B3220(0.0f, 0.0f, 0.0f);
+ValV3 lbl_804B322C(0.0f, 0.0f, 0.0f);
 
 const char* gSmokeTextureName = "smoke.tex";
 
@@ -299,7 +286,7 @@ void EngineSmokeMan::InitPos(void) {
         if (CheckEffectKeyExists(model, "engine")) {
             *p = GetEffectNodeVector(model, "engine", "arm");
         } else {
-            *(SVec*)p = SVec(0.0f, 2.0f, 0.0f);
+            *(ValV3*)p = ValV3(0.0f, 2.0f, 0.0f);
         }
     }
 }
