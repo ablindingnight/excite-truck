@@ -1083,27 +1083,18 @@ void StartCarWipers(CarBody* p) {
 
 }  // extern "C"
 
-struct WVec3 : ValVec3 {
-    WVec3(void) {}
-    WVec3(const WVec3& o) {
-        x = o.x;
-        y = o.y;
-        z = o.z;
-    }
-};
-
 typedef Mat3 WFrame;
 
 // The wheel's launch frame: the car's rotation rows with the hub as the position.
 struct WLaunch {
     WFrame rot;
-    WVec3 pos;
+    ValVec3 pos;
 };
 
 extern "C" {
 void DebugPrint(const char* fmt, ...);
 void GetMassListCx(s32 car, u8** out);
-void SpawnLooseWheel(s32 car, int wheel, WLaunch* m, WVec3* vel, WVec3* imp);
+void SpawnLooseWheel(s32 car, int wheel, WLaunch* m, ValVec3* vel, ValVec3* imp);
 
 // Knocks wheel i off the car: dims its channel in the car's cross-link colour, then launches it from
 // the hub with the car's velocity plus its own spin.
@@ -1119,16 +1110,16 @@ void DetachWheelFromCar(CarBody* p, int i) {
     c[i] *= 0.15f;
     x[7] = MVec4(c.x, c.y, c.z, c.w);
     m.rot = p->mtx.rot;
-    m.pos = *(WVec3*)w->contact;
+    m.pos = *(ValVec3*)w->contact;
     TAddS(&m.pos, &m.pos, &m.rot.y, 0.3f);
-    WVec3 vel;
+    ValVec3 vel;
     p->VelAt((RVec3*)&vel, (RVec3*)&m.pos);
     f32 s = w->load;
     if ((f32)__fabs(s) < 5.0f) {
         s = s < 0.0f ? -5.0f : 5.0f;
     }
     f32 spin = w->load;
-    WVec3 imp;
+    ValVec3 imp;
     imp.x = m.rot.x.x * spin;
     imp.y = m.rot.x.y * spin;
     imp.z = m.rot.x.z * spin;
