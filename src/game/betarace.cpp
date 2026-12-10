@@ -89,6 +89,7 @@ static inline void SafeDelete(T*& p) {
 #include "game/fixedstr.h"
 #include "game/clamp01.h"
 #include "game/round.h"
+#include "game/hudtextelem.h"
 
 
 
@@ -100,17 +101,6 @@ struct BoxElem {
     s32 elemJust;      // offset 0xC
     f32 w;             // offset 0x10
     f32 h;             // offset 0x14
-};
-
-struct TextElem {
-    TextElem(void) {}
-    const char* name;     // offset 0x0
-    V2 pos;               // offset 0x4
-    s32 elemJust;         // offset 0xC
-    f32 scale;            // offset 0x10
-    u32 just;             // offset 0x14
-    u32 color;            // offset 0x18
-    const char* defText;  // offset 0x1C
 };
 
 struct ArtElem : BoxElem {

@@ -1,14 +1,12 @@
 #ifndef GAME_HUDTEXTELEM_H
 #define GAME_HUDTEXTELEM_H
-// The text element as the challenge modes use it (crushmaster, ringchal carried identical copies): the layout's
-// record with the colour as a union and a member-wise copy. textelem.h has ovlayout's own declaration of the same
-// record; do not include both. Field names unproven.
+// The text element as the race modes use it (betarace, crushmaster and ringchal carried their own copies): the
+// layout's record, flat, with a member-wise copy. Retail's kept weak copy constructor (0x8014C920) is betarace's.
+// textelem.h declares the same record for ovlayout and the overlay units as a class derived from ElemBase; the two
+// forms do not merge (ovlayout is 8380 rows off with this one, betarace 27214 with that one), so do not include
+// both. Field names unproven.
 #include "game/common.h"
 #include "game/v2.h"
-
-union ElemColor {
-    u32 all;  // 0xAARRGGBB (alpha in the top byte)
-};
 
 struct TextElem {
     TextElem(void) {}
@@ -19,7 +17,7 @@ struct TextElem {
     s32 elemJust;         // offset 0xC
     f32 scale;            // offset 0x10
     u32 just;             // offset 0x14
-    ElemColor color;      // offset 0x18
+    u32 color;            // offset 0x18: 0xAARRGGBB
     const char* defText;  // offset 0x1C
 };
 

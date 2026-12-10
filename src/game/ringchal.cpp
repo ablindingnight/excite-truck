@@ -79,7 +79,7 @@ struct Box {
     s32 c;             // offset 0xC
     f32 w;             // offset 0x10
     f32 h;             // offset 0x14
-    ElemColor color;   // offset 0x18
+    u32 color;         // offset 0x18
 };
 
 extern const ValueBinding gBindingEnd;
@@ -1859,7 +1859,7 @@ inline int RingChalMaster::GetStartPosition(Respawn* out, int idx, int c) {
     return 0;
 }
 
-#define ALPHA(c, v) ((c).all = ((int)(255.0f * (v)) << 24) | ((c).all & 0xFFFFFF))
+#define ALPHA(c, v) ((c) = ((int)(255.0f * (v)) << 24) | ((c) & 0xFFFFFF))
 
 // The set list and the ring graphics. Everything but the score overlay; the stack puts its locals in rising order.
 inline void RingChalMaster::DrawRings(void) const {
@@ -1889,7 +1889,7 @@ inline void RingChalMaster::DrawRings(void) const {
         icon.pos.y += i * 40;
         txt.pos.y += i * 40;
         if (i > arena.curSet) {
-            icon.color.all = 0x66FFFFFF;
+            icon.color = 0x66FFFFFF;
         }
         DrawLayoutArtPart(l, &icon, "star_art", 0);
         if (i < arena.curSet || arena.b48) {
@@ -1928,7 +1928,7 @@ inline void RingChalMaster::DrawRings(void) const {
                                 ALPHA(star.color, 1.0f - k2);
                             }
                         } else {
-                            star.color.all = 0xFFFFFFFF;
+                            star.color = 0xFFFFFFFF;
                             star.pos.y = y0;
                             star.pos.x = x0 + j * star.w;
                         }

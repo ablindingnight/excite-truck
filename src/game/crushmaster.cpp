@@ -292,7 +292,7 @@ struct Box {
     s32 c;             // offset 0xC
     f32 w;             // offset 0x10
     f32 h;             // offset 0x14
-    ElemColor color;   // offset 0x18
+    u32 color;         // offset 0x18
 };
 
 // Owns the mode's HUD layout.
@@ -1208,7 +1208,7 @@ inline void CrushMaster::DrawKills(int car) const {
         b.pos.y += i * hit->h;
         bool killed = i < cc->f8;
         if (!killed) {
-            b.color.all = 0x66FFFFFF;
+            b.color = 0x66FFFFFF;
         }
         DrawLayoutArtPart(layout.p, &b, "star_art", 0);
         if (cc->f10[i]) {
