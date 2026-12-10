@@ -79,9 +79,6 @@ LightPart lbl_80332D08[13] = {
 #include "game/cartypes.h"
 
 
-// Helper unproven (name and existence): keeps retail's single constant load and operand order, which writing it out does not.
-template <class O> static inline void DmgScaleTo(O* o, const f32* v, f32 k) { o->x = v[0] * k; o->y = v[1] * k; o->z = v[2] * k; }
-
 static inline void MulVec(EVec* out, const EVec* in, const Mat3* m) {
     if (out == in) {
         f32 x = Dot3(in->x, m->x.x, in->y, m->y.x, in->z, m->z.x);
@@ -836,7 +833,7 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
     if (best) {
         g0 = *(AVec*)(((CarBody*)p)->goal + best->goal);
         DentBodyPoint((CarBody*)p, best->goal, (DentVec*)&di, -1, 0);
-        DmgScaleTo(&nd, di.v, -1.0f);
+        ScaleTo(&nd.x, di.v, -1.0f);
         PSVECNormalize(&nd, &nd);
         DentVec* gb = (DentVec*)(p + 0x5FC) + best->goal;
         dg.x = g0.v[0] - gb->x;
