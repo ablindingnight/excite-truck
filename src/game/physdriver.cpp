@@ -31,8 +31,6 @@ void InitDriverInput(void);
 int SyncOptionBool(void* t, const char* name, u8* out);
 int GetOrSetOptionFloat(void* t, const char* name, f32* out);
 s32 GetPlayerController(s32 car);
-f32 fn_8014C8F8(f32 x, f32 lo, f32 hi);
-f32 fn_801429D0(f32 a, f32 b);
 void BindInputKey(const char* a, const char* b, void* t);
 void SaveInputBinding(DButton* b, const char* name, void* t);
 void BindInputToDevice(DButton* b, const char* name);
