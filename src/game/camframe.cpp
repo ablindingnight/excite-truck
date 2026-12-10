@@ -108,22 +108,22 @@ void CalculateCameraMatrix(RMtx* out, const ValVec3& eye, const ValVec3& target,
     d.y = target.y - eye.y;
     d.z = target.z - eye.z;
     out->rot.Identity();
-    if (PSVECDotProduct((const Vec*)&d, (const Vec*)&d) < 1.0f) {
+    if (PSVECDotProduct(&d, &d) < 1.0f) {
         return;
     }
     if (FAbs(d.x) < 0.01f && FAbs(d.z) < 0.01f) {
         return;
     }
     out->rot.z = d;
-    PSVECCrossProduct((const Vec*)&up, (const Vec*)&out->rot.z, (Vec*)&out->rot.x);
-    PSVECCrossProduct((const Vec*)&out->rot.z, (const Vec*)&out->rot.x, (Vec*)&out->rot.y);
+    PSVECCrossProduct(&up, &out->rot.z, &out->rot.x);
+    PSVECCrossProduct(&out->rot.z, &out->rot.x, &out->rot.y);
     RVec3 right;
     right.Set(out->rot.x.x, out->rot.x.y, out->rot.x.z);
     fwd.Set(out->rot.z.x, out->rot.z.y, out->rot.z.z);
-    PSVECCrossProduct((const Vec*)&fwd, (const Vec*)&right, (Vec*)&upv);
-    PSVECNormalize((const Vec*)&right, (Vec*)&right);
-    PSVECNormalize((const Vec*)&upv, (Vec*)&upv);
-    PSVECCrossProduct((const Vec*)&right, (const Vec*)&upv, (Vec*)&fwd);
+    PSVECCrossProduct(&fwd, &right, &upv);
+    PSVECNormalize(&right, &right);
+    PSVECNormalize(&upv, &upv);
+    PSVECCrossProduct(&right, &upv, &fwd);
     out->rot.x = right;
     out->rot.y = upv;
     out->rot.z = fwd;

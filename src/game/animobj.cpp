@@ -165,7 +165,7 @@ f32 AnimObj::Depth(void) {
     d.x = frame.origin.x - c->origin.x;
     d.y = frame.origin.y - c->origin.y;
     d.z = frame.origin.z - c->origin.z;
-    return PSVECDotProduct((const Vec*)&d, (const Vec*)&c->basis[2]);
+    return PSVECDotProduct(&d, &c->basis[2]);
 }
 
 

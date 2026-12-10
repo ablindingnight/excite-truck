@@ -272,7 +272,7 @@ void UpdateCameraHeightTracking(CamRec* cr, f32* pos, f32* target) {
     if (!IsPhysicsPaused()) {
         hint = car->hint;
         onGround = car->airborne > 0;
-        const CVec3 c = *(CVec3*)&car->mtx.pos;
+        const CVec3 c = car->mtx.pos;
         avg = GroundAvg(hint, c.x, c.y, c.z);
         if (onGround) {
             r->v[0] = avg - c.y;

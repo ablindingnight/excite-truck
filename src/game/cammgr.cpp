@@ -1176,7 +1176,7 @@ static inline f32 RumbleForSpeed(f32 speed) {
 // shake from the car's impact speed. Sets *own for types that fill the sound pose themselves.
 void UpdateCameraMode(CamRec* c, u8* own, int idx) {
     CarBody* car = c->car;
-    const ValVec3* off = (const ValVec3*)&car->offset;
+    const ValVec3* off = &car->offset;
     c->carFrame = *(CamPose*)&car->mtx;
     c->carVel.x = car->vel.x;
     c->carVel.y = car->vel.y;
@@ -1341,7 +1341,7 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
         k = (1.0f < k) ? 1.0f : k;
         k = (k > 0.0f) ? k : 0.0f;
         w = Lerp(0.0f, 1.0f, k);
-        f32 s = PSVECMag((const Vec*)&c->car->push);
+        f32 s = PSVECMag(&c->car->push);
         s *= scale;
         f32 value = 0.25f;
         s = (value < s) ? 0.25f : s;

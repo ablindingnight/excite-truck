@@ -138,10 +138,10 @@ static inline void InitBoid(Boid* b, const BoidDesc* d, const RVec3& pos) {
     b->pos.y = pos.y;
     b->pos.z = pos.z;
     b->vel.Set(EfxRandomFloat(-10.0f, 10.0f), 0.0f, EfxRandomFloat(-10.0f, 10.0f));
-    if ((f32)__fabs(PSVECDotProduct((const Vec*)&b->vel, (const Vec*)&b->vel)) <= __float_epsilon[0]) {
+    if ((f32)__fabs(PSVECDotProduct(&b->vel, &b->vel)) <= __float_epsilon[0]) {
         b->vel.x = 1.0f;
     }
-    PSVECNormalize((const Vec*)&b->vel, (Vec*)&b->vel);
+    PSVECNormalize(&b->vel, &b->vel);
     f32 s = b->desc.speedMin;
     b->vel.x *= s;
     b->vel.y *= s;
@@ -359,7 +359,7 @@ void UpdateBoid(Boid* b, const RVec3* target) {
     m[7] = 0.0f;
     m[8] = c;
     MulM(m, &b->vel, &b->vel);
-    PSVECNormalize((const Vec*)&b->vel, (Vec*)&b->vel);
+    PSVECNormalize(&b->vel, &b->vel);
     f32 spd = LerpClamped(b->desc.speedMin, b->desc.speedMax, InvLerp(0.0f, Sq(b->desc.radius), d2));
     b->vel.x *= spd;
     b->vel.y *= spd;
@@ -382,16 +382,16 @@ inline void Flock::Draw(void) {
         m.fwd.x = b->vel.x;
         m.fwd.y = b->vel.y;
         m.fwd.z = b->vel.z;
-        if ((f32)__fabs(PSVECDotProduct((const Vec*)&m.fwd, (const Vec*)&m.fwd)) <= __float_epsilon[0]) {
+        if ((f32)__fabs(PSVECDotProduct(&m.fwd, &m.fwd)) <= __float_epsilon[0]) {
             m.fwd.x = 0.0f;
             m.fwd.y = 0.0f;
             m.fwd.z = 1.0f;
         }
-        PSVECNormalize((const Vec*)&m.fwd, (Vec*)&m.fwd);
+        PSVECNormalize(&m.fwd, &m.fwd);
         m.up.x = 0.0f;
         m.up.y = 1.0f;
         m.up.z = 0.0f;
-        PSVECCrossProduct((const Vec*)&m.up, (const Vec*)&m.fwd, (Vec*)&m.side);
+        PSVECCrossProduct(&m.up, &m.fwd, &m.side);
         DrawWholeModel(models.data[j % models.n], &m);
     }
 }

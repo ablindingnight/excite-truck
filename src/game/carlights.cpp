@@ -87,11 +87,11 @@ void InitializeCarLights(void) {
         LightSet* lightSet = gCarLightSets;
         for (i = 0; i < GetEfxCarCount(); lightSet++, i++) {
             ValVec3 white;
-            SetVec((Vec*)&white, 1.0f, 1.0f, 1.0f);
+            SetVec(&white, 1.0f, 1.0f, 1.0f);
             ValVec3 red;
-            SetVec((Vec*)&red, 1.0f, 0.0f, 0.0f);
+            SetVec(&red, 1.0f, 0.0f, 0.0f);
             ValVec3 acc;
-            SetVec((Vec*)&acc, 1.0f, 1.0f, 1.0f);
+            SetVec(&acc, 1.0f, 1.0f, 1.0f);
             Vec front;
             SetVec(&front, 0.0f, 0.0f, 1.0f);
             Vec back;

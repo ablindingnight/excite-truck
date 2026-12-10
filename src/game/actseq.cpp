@@ -1485,11 +1485,11 @@ int Obstacle_ASE::Begin(int reverse) {
             dir.Set(Lerp(dir1.x, dir2.x, td), Lerp(dir1.y, dir2.y, td), Lerp(dir1.z, dir2.z, td));
             f32 speed = Lerp(speed1, speed2, ts);
             ActVec vel(0.0f, 0.0f, 0.0f);
-            if (FAbs(PSVECDotProduct((const Vec*)&dir, (const Vec*)&dir)) <= __float_epsilon[0] ||
+            if (FAbs(PSVECDotProduct(&dir, &dir)) <= __float_epsilon[0] ||
                 FAbs(speed) <= __float_epsilon[0]) {
                 bodies.data[i]->SetActive(1);
             } else {
-                PSVECNormalize((const Vec*)&dir, (Vec*)&dir);
+                PSVECNormalize(&dir, &dir);
                 vel.x = dir.x * speed;
                 vel.y = dir.y * speed;
                 vel.z = dir.z * speed;
@@ -1522,7 +1522,7 @@ void Obstacle_ASE::Hit(Body* b, const ActVec* pos) {
         m.pos = *pos;
         m.vel = *(ActVec*)b->Vel();
         m.surf = b->Surface();
-        f32 v2 = PSVECDotProduct((const Vec*)&m.vel, (const Vec*)&m.vel);
+        f32 v2 = PSVECDotProduct(&m.vel, &m.vel);
         for (int i = 0; i < effects.count; i++) {
             ObstacleEffect* e = &effects.data[i];
             if (v2 < e->minV2) {

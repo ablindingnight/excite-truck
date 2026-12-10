@@ -734,7 +734,7 @@ void BuildCarBodyCollision(CarBody* p, CarDesc* desc) {
         maxZ -= In(30.0f);
     }
     p->f5BC = maxZ;
-    CollShape* g = new ("car-volume") SphereGroup((const RMtx*)&p->mtx, p);
+    CollShape* g = new ("car-volume") SphereGroup(&p->mtx, p);
     p->f268 = g;
     f32 zRear = maxZ - 0.45000002f;
     f32 yMid = 0.45000002f + minY;
@@ -766,7 +766,7 @@ void BuildCarBodyCollision(CarBody* p, CarDesc* desc) {
     AddSpherePart(p->f268, BodyPoint(p, 0.0f, In(10.0f) + yFront, zFront), front, 0.44999998f, stiff, damp, mass, invMass);
     AddSpherePart(p->f268, BodyPoint(p, xFront, In(10.0f) + yFront, zFront), front, 0.44999998f, stiff, damp, mass, invMass);
     RVec3 center(0.5f * (maxX + minX), 0.5f * (maxY + minY), 0.5f * (maxZ + minZ));
-    CollShape* box = new ("car_box") OrientedBoxShape((const RMtx*)&p->mtx, center, p, 5.0f * stiff, damp, 0.5f * (maxX - minX), 0.5f * (maxY - minY),
+    CollShape* box = new ("car_box") OrientedBoxShape(&p->mtx, center, p, 5.0f * stiff, damp, 0.5f * (maxX - minX), 0.5f * (maxY - minY),
                           0.5f * (maxZ - minZ));
     SetSphereGroupBox(p->f268, box);
     p->AddShape(p->f268);
@@ -2101,7 +2101,7 @@ static inline void SolSet(CbSolVec* d, f32 x, f32 y, f32 z) { *d = CbSolVec4(x, 
 /* Helper name unproven: the car's right axis, the first row of its matrix. */
 static inline const Vec* RightOf(CarBody* car) {
     const RMtx* m = &car->mtx;
-    return (const Vec*)&m->rot.x;
+    return &m->rot.x;
 }
 
 /* Helper name unproven */
@@ -2163,7 +2163,7 @@ void StepCarBodies(void) {
         }
         RVec3 f;
         RVec3 t;
-        car->Flush((RVec3*)&f, (RVec3*)&t);
+        car->Flush(&f, &t);
         if (car->f26AC) {
             f.x = 0.0f;
             f.y = 0.0f;
@@ -2378,7 +2378,7 @@ void StepCarBodies(void) {
             CbSet3(w->local, x->pts[j].x, x->pts[j].y, x->pts[j].z);
             w->local[1] -= w6[j];
             u32 fl;
-            f32 up = PSVECDotProduct((const Vec*)nrm, (const Vec*)&car->mtx.rot.z);
+            f32 up = PSVECDotProduct((const Vec*)nrm, &car->mtx.rot.z);
             // The pair is built in a stack object, then copied: retail forwards both stored values (frsp) into the
             // plane fields (fwdsig FWDCOPY, G9).
             f32 pl[2];

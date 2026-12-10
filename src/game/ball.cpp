@@ -318,7 +318,7 @@ extern "C" void PushNearbyBodies(f32 r, f32 force, const RVec3* c, RigidBody* se
                     f32 yv = d.y;
                     imp.y = (-fall * force) * yv;
                     imp.z = d.z * (-fall * force);
-                    b->Push(0, 0, (const RVec3*)&imp, (const RVec3*)&at, 1001, 0, by, 1.0f);
+                    b->Push(0, 0, &imp, &at, 1001, 0, by, 1.0f);
                 }
             }
         }
