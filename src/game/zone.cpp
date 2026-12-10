@@ -196,6 +196,7 @@ struct Tune {
 
 // Interval timer on the race clock (0x8001DAE0..): length, start time.
 #include "game/timer.h"
+#include "game/cartypes.h"
 
 template <typename T, int N>
 class FixedArray {
@@ -1061,7 +1062,7 @@ ZoneMaster::ZoneMaster(RaceSetup* race) : t6C(0.8f), t74(0.8f), t7C(1.0f), t84(1
     cars = new ("ZoneMaster::tab") ZoneCar[n];
     nHumans = 0;
     for (i = 0; i < nCars; i++) {
-        cars[i].human = race->cars.defs[i].type == 0x50;
+        cars[i].human = race->cars.defs[i].type == kCarPlayer;
         if (cars[i].human) {
             nHumans++;
         }

@@ -17,6 +17,7 @@
 #include "game/clamp01.h"
 #include "game/nearzero.h"
 #include <math.h>
+#include "game/cartypes.h"
 
 extern "C" {
 void LayoutToScreenPos(f32* ox, f32* oy, f32 x, f32 y, int mode);  // layout -> screen
@@ -82,7 +83,7 @@ void DrawRadarBlip(ILayout* l, V2* pos, V2* dir, int focus, f32 scale, f32 alpha
 }
 
 int GetCarPlayerIndex(u8* car) {
-    if (((CarBody*)car)->f1F0 == 0x50) {
+    if (((CarBody*)car)->f1F0 == kCarPlayer) {
         return car[0x260] & 3;
     }
     return 0;

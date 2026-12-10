@@ -29,6 +29,7 @@ extern RaceCarRec* gCarBodies[];
 // Something told about every awarded stunt (achievements, statistics).
 #include "game/stuntwatch.h"
 #include "game/clamp01.h"
+#include "game/cartypes.h"
 
 extern "C" {
 void* memset(void* d, int c, size_t n);
@@ -649,7 +650,7 @@ inline void TimedTracker::StopTimed(const RaceCarRec* rc, int achievement) {
         int last = ranks.a.count - 1;
         n = ranks.a.data[last].scored;
     }
-    if (n > 0 && GetPhysPlayerCount() == 1 && rc->f1F0 == 0x50 && !IsReplayPlaying()) {
+    if (n > 0 && GetPhysPlayerCount() == 1 && rc->f1F0 == kCarPlayer && !IsReplayPlaying()) {
         AchievementsAdd(achievement, n);
     }
 }
@@ -1021,7 +1022,7 @@ inline void CloseCallTracker::Stop(const RaceCarRec* rc) {
     CountTracker::Stop(rc);
     int last = ranks.a.count - 1;
     s32 n = ranks.a.data[last].scored;
-    if (n > 0 && GetPhysPlayerCount() == 1 && rc->f1F0 == 0x50 && !IsReplayPlaying()) {
+    if (n > 0 && GetPhysPlayerCount() == 1 && rc->f1F0 == kCarPlayer && !IsReplayPlaying()) {
         AchievementsAdd(4, n);
     }
 }
@@ -1238,7 +1239,7 @@ public:
             int last = ranks.a.count - 1;
             n = ranks.a.data[last].scored;
         }
-        if (n > 0 && GetPhysPlayerCount() == 1 && rc->f1F0 == 0x50 && !IsReplayPlaying()) {
+        if (n > 0 && GetPhysPlayerCount() == 1 && rc->f1F0 == kCarPlayer && !IsReplayPlaying()) {
             AchievementsAdd(7, n);
         }
     }
@@ -1669,7 +1670,7 @@ inline void RingTracker::Stop(const RaceCarRec* rc) {
     CountTracker::Stop(rc);
     int last = ranks.a.count - 1;
     s32 n = ranks.a.data[last].scored;
-    if (n > 0 && GetPhysPlayerCount() == 1 && rc->f1F0 == 0x50 && !IsReplayPlaying()) {
+    if (n > 0 && GetPhysPlayerCount() == 1 && rc->f1F0 == kCarPlayer && !IsReplayPlaying()) {
         AchievementsAdd(6, n);
     }
 }

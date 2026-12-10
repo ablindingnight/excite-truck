@@ -175,6 +175,7 @@ struct HandlerVec {
 
 
 #include "game/fixedstr.h"
+#include "game/cartypes.h"
 
 struct Vec4 {
     f32 x, y, z, w;
@@ -892,7 +893,7 @@ static inline void CommitAndRecordScore(StatsModule* m) {
     if (!IsMultiplayer() && m->score != 0) {
         for (int i = 0; i < GetHumanPlayerCount(); i++) {
             CarInfo* c = GetCarInfo(i);
-            if (c->setup.type == 0x50) {
+            if (c->setup.type == kCarPlayer) {
                 StatsAddHighScore(IdentGetCurrentSlot(), m->event, m->difficulty, c->setup.name, m->score, m->grade,
                                   m->time);
                 break;

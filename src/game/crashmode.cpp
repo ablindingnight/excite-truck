@@ -113,6 +113,7 @@ struct CrashScore {
 
 #include "game/strcopy.h"
 #include "game/eventtype.h"
+#include "game/cartypes.h"
 
 namespace {
 class CrashMode : public Updatable {
@@ -438,7 +439,7 @@ void CrashMode::Update(void) {
         if (s->time < 0.0f && !s->boosted) {
             if (rc->f260E && since < window && GetPhysPlayerCount() == 1) {
                 s->pump += 0.1f;
-                if (pumpSnd[pumpIdx] && rc->f1F0 == 0x50 && !IsReplayScreenActive()) {
+                if (pumpSnd[pumpIdx] && rc->f1F0 == kCarPlayer && !IsReplayScreenActive()) {
                     pumpSnd[pumpIdx]->Play();
                     pumpIdx = (pumpIdx + 1) % 3;
                 }
@@ -447,12 +448,12 @@ void CrashMode::Update(void) {
                 s->pump = 1.0f;
                 s->boosted = 1;
                 s->time = now;
-                if (boostSnd && rc->f1F0 == 0x50 && !IsReplayScreenActive()) {
+                if (boostSnd && rc->f1F0 == kCarPlayer && !IsReplayScreenActive()) {
                     boostSnd->Play();
                 }
             } else if (since >= window) {
                 s->time = now;
-                if (failSnd && rc->f1F0 == 0x50 && !IsReplayScreenActive()) {
+                if (failSnd && rc->f1F0 == kCarPlayer && !IsReplayScreenActive()) {
                     failSnd->Play();
                 }
             } else {

@@ -6,6 +6,7 @@
 // Names are guesses apart from the allocation tags.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/cartypes.h"
 
 extern "C" {
 void* memset(void* p, int c, u32 n);
@@ -196,7 +197,7 @@ struct Leaders {
 
 extern "C" {
 
-int IsHumanDriverType(s32 type) { return type == 0x50; }
+int IsHumanDriverType(s32 type) { return type == kCarPlayer; }
 
 int fn_801AE610(void* p, int place) { return 0; }
 
@@ -246,7 +247,7 @@ void CheckAndApplyBonus(int mode) {
         int best = 0;
         for (int i = 0; i < gRaceEntries.n; i++) {
             RaceEntry* e = &gRaceEntries.e[i];
-            if (e->type == 0x50 && GetEntryPlayerIndex(e) == 0) {
+            if (e->type == kCarPlayer && GetEntryPlayerIndex(e) == 0) {
                 RaceResult* r = GetFinishedRaceResult(i);
                 if (r) {
                     best = r->place;

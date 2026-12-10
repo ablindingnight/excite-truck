@@ -3,6 +3,7 @@
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/raceopts.h"
+#include "game/cartypes.h"
 
 extern "C" {
 void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
@@ -28,13 +29,13 @@ void fn_80279488(void) {
 
 int CarTypeIsReal(int type, RaceOpts* car) {
     switch (type) {
-    case 'P':
-    case 'Q':
-    case 'R':
+    case kCarPlayer:
+    case kCarComputer:
+    case kCarRemote:
         return 1;
-    case 'T':
+    case kCarTrailer:
         return 0;
-    case 'S':
+    case kCarExtra:
         if (!car) {
             car = GetWorldRaceOpts();
         }

@@ -19,6 +19,7 @@
 #include "game/rvec.h"
 #include "game/units.h"
 #include "game/startgrid.h"
+#include "game/cartypes.h"
 
 extern "C" {
 void* memset(void* dst, int c, size_t n);
@@ -987,7 +988,7 @@ static inline int NearZero(f32 x) { return FAbs(x) <= __float_epsilon[0]; }
 // starting order from the qualifying times.
 static inline void SetQual(DeityCar* c) { /* Helper name unproven */
     f32 v = -1.0f;
-    if (c->car->f1F0 == 0x51) {
+    if (c->car->f1F0 == kCarComputer) {
         v = GetAiQualifyValue(c->index);
     }
     f32 q = c->car->qualTime;

@@ -3,6 +3,7 @@
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/carinfo.h"
+#include "game/cartypes.h"
 
 extern "C" {
 void* memset(void* p, int c, size_t n);
@@ -22,7 +23,7 @@ struct CarMgr {
 
 static inline int IsRemote(int car, s32 type) {
     int r = 0;
-    if (type == 'R' && fn_80265D7C(car)) {
+    if (type == kCarRemote && fn_80265D7C(car)) {
         r = 1;
     }
     return r;
@@ -30,7 +31,7 @@ static inline int IsRemote(int car, s32 type) {
 
 static inline int IsDriven(int car, s32 type) {
     int r = 1;
-    if (type != 'P' && !IsRemote(car, type)) {
+    if (type != kCarPlayer && !IsRemote(car, type)) {
         r = 0;
     }
     return r;

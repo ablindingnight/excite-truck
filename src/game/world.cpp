@@ -36,6 +36,7 @@ struct WMtx {
 };
 
 #include "game/worldstate.h"
+#include "game/cartypes.h"
 
 // The part of a view kept between frames (0x38).
 struct ViewState {
@@ -362,7 +363,7 @@ void AssignPlayerCarIndices(RaceSetup* s) {
         CarDef* d = c->defs;
         int j;
         for (j = 0; j < c->count; d++, j++) {
-            if (d->type == 'P') {
+            if (d->type == kCarPlayer) {
                 SetSoundPlayerId(d->flags & 3, j);
             }
         }

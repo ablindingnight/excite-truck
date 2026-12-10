@@ -36,6 +36,7 @@
 #include <math.h>
 #include "game/lerpmtx.h"
 #include "game/eventtype.h"
+#include "game/cartypes.h"
 
 
 template <class O, class P, class V> static inline void CbProbe(O* a, O* b, const P* pos, const V* vel, f32 ka, f32 kb) { a->x = pos->x + vel->x * ka; a->y = pos->y + vel->y * ka; a->z = pos->z + vel->z * ka; b->x = pos->x + vel->x * kb; b->y = pos->y + vel->y * kb; b->z = pos->z + vel->z * kb; }
@@ -1726,7 +1727,7 @@ void PreStepCarBody(CarBody* p) {
             AppendPhysMsg(16, &id, 4);
         }
     }
-    if (p->airborne > 0 && p->airTime > 0.75f && lbl_8055E4F4 && p->f1F0 == 0x50) {
+    if (p->airborne > 0 && p->airTime > 0.75f && lbl_8055E4F4 && p->f1F0 == kCarPlayer) {
         TryShowPopup(5, 1);
     }
     if (p->airborne == 0) {

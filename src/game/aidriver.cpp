@@ -71,6 +71,7 @@ struct AICarInfo {
 
 #include "game/idriver.h"
 #include "game/eventtype.h"
+#include "game/cartypes.h"
 
 // Defined in aicar.cpp (its key function ~AIDriver and the table live there); same overrides declared here.
 class AIDriver : public IDriver {
@@ -160,7 +161,7 @@ void InitRaceAi(AIRace* race) {
     AIGrid* grid = &race->grid;
     int i;
     FindEventAINode();
-    for (gRacingCarCount = grid->count; gRacingCarCount > 0 && grid->cars[gRacingCarCount - 1].type == 'S'; gRacingCarCount--) {
+    for (gRacingCarCount = grid->count; gRacingCarCount > 0 && grid->cars[gRacingCarCount - 1].type == kCarExtra; gRacingCarCount--) {
     }
     SetDroneSpeedSettings(grid, race);
     f32 g = GetAiTunable("greenflag_lon", -1.0f);
@@ -176,7 +177,7 @@ void InitRaceAi(AIRace* race) {
     CalculateCatchupValues(gRacingCarCount);
     InitializeOrbitParameters(gRacingCarCount, grid, race->extra);
     for (i = 0; i < grid->count; i++) {
-        if (grid->cars[i].type != 'S') {
+        if (grid->cars[i].type != kCarExtra) {
             gAiCarInfos[i] = new ("AI::AICarInfo") AICarInfo(i);
         }
     }

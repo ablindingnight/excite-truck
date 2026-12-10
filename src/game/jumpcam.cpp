@@ -13,6 +13,7 @@
 #include "game/gamedb.h"
 #include "game/racer_camera_slot.h"
 #include "game/mathutil.h"
+#include "game/cartypes.h"
 
 extern "C" {
 int strcasecmp(const char* a, const char* b);
@@ -138,7 +139,7 @@ void LoadJumpCameraData(void) {
 void HandleJumpCameraActivation(int player) {
     f32 now = gPhysicsTime;
     JumpCar* c = GetRaceCarRec(player);
-    if (GetPhysViewCount() == 1 && c->type == 'P') {
+    if (GetPhysViewCount() == 1 && c->type == kCarPlayer) {
         JumpState* s = &gJumpCamStates[player];
         if (s->active) {
             if ((c->airborne >= 2 && now - s->time > 1.0f) || now - gJumpCamStates[player].time > 3.0f) {

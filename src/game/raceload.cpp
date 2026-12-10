@@ -10,6 +10,7 @@
 #include "game/racesetup.h"
 #include "game/gamedb.h"
 #include "game/strcopy.h"
+#include "game/cartypes.h"
 
 extern "C" {
 int strcasecmp(const char* a, const char* b);
@@ -60,10 +61,10 @@ void FillCarDefs(RaceSetup* rs) {
         s->unk74 = v->groups;
         s->unk64.v = 0.0f;
         SafeStrCopy(s->vehicleName, v->chassis, sizeof(s->vehicleName));
-        s->type = 'Q';
+        s->type = kCarComputer;
         for (int p = 0; p < LeagueGetPlayerCount(); p++) {
             if (IsPlayerDriver(s->driver, p)) {
-                s->type = 'P';
+                s->type = kCarPlayer;
                 s->flags = (s->flags & ~3) | (p & 3);
             }
         }
@@ -71,11 +72,11 @@ void FillCarDefs(RaceSetup* rs) {
     }
     if (rs->opts.type & 0x1000) {
         for (i = list->count / 2; i < list->count; i++) {
-            list->defs[i].type = 'T';
+            list->defs[i].type = kCarTrailer;
         }
     }
     if (rs->opts.type & 0x400) {
-        tmp.type = 'T';
+        tmp.type = kCarTrailer;
         SafeStrCopy(tmp.driverName, "Trailer", 64);
         SafeStrCopy(tmp.vehicleName, "", 32);
         tmp.driver = -31;

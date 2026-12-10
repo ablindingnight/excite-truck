@@ -19,6 +19,7 @@
 #include "game/plainvec.h"
 #include "game/mathutil.h"
 #include <math.h>
+#include "game/cartypes.h"
 
 
 BOOL OptProfile(void);  // cmdline.cpp
@@ -1173,7 +1174,7 @@ void EndReplayAndResumeAwards(void) {
 
 void RegisterRaceCar(RaceCarRec* r, int i) {
     gRaceCarRecs[i] = r;
-    if (r->f1F0 == 0x50) {
+    if (r->f1F0 == kCarPlayer) {
         gPlayerCarIndices[r->ident.b6C & 3] = i;
     }
 }

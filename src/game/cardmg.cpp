@@ -74,6 +74,7 @@ LightPart lbl_80332D08[13] = {
 
 #include "game/mat3_inl.h"
 #include "game/eventtype.h"
+#include "game/cartypes.h"
 
 
 // Helper unproven (name and existence): keeps retail's single constant load and operand order, which writing it out does not.
@@ -179,7 +180,7 @@ void InitializeCarDamage(CarBody* p, CarDesc* desc) {
     } else {
         p->f5F4 = (f32)__fabs(p->f314);
     }
-    if (p->f1F0 == 0x50) {
+    if (p->f1F0 == kCarPlayer) {
         ValueNode* t = ((EventInfo*)GetEvent(GetPhysicsRaceOpts()->event))->node;
         p->f5F4 = p->f5F4 * t->GetFloat("player_damage_tweak", 1.0f);
     }
@@ -787,7 +788,7 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
         f32 boost = gImpactDamageMultiplier;
         if (other >= 0) {
             hm *= 0.3f;
-            if (((CarBody*)p)->f1F0 != 0x50 && !Boosting(p)) {
+            if (((CarBody*)p)->f1F0 != kCarPlayer && !Boosting(p)) {
                 if (Boosting(GetRaceCarRec(other)) || hm > 15000.0f) {
                     if (CarSpeed(GetRaceCarRec(other)) > CarSpeed(p)) {
                         fn_8018A174(p);
@@ -805,7 +806,7 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
                 return;
             }
         }
-        if (GetPhysicsRaceOpts()->type == kEventCrush && ((CarBody*)p)->f1F0 == 0x50 && other >= 0) {
+        if (GetPhysicsRaceOpts()->type == kEventCrush && ((CarBody*)p)->f1F0 == kCarPlayer && other >= 0) {
             return;
         }
         CrashCar((CarBody*)p);

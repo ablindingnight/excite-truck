@@ -54,6 +54,7 @@ struct PlacedObj {
 };
 
 #include "game/objdesc.h"
+#include "game/cartypes.h"
 
 class ObjDesc;
 class ObstacleObjDesc;
@@ -1101,7 +1102,7 @@ int AllPlayerVehiclesFlagged(RaceDesc* r) {
     RaceSlotList* list = &r->list;
     s = list->slots;
     for (int i = 0; i < list->count; s++, i++) {
-        if (s->type == 0x50) {
+        if (s->type == kCarPlayer) {
             found = 1;
             if (!(FindVehicle(s->vehicle)->flags & 4)) {
                 return 0;

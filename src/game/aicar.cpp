@@ -27,6 +27,7 @@
 #include "game/clamp01.h"
 #include "game/physstate.h"
 #include "game/eventtype.h"
+#include "game/cartypes.h"
 
 #define F32(p, o) (*(f32*)((u8*)(p) + (o)))
 
@@ -874,7 +875,7 @@ void AIDriver::Reset(void) {
     times.overheat = PickAiOverheatTime();
     f20C = 0.0f;
     u8 on = 0;
-    if ((GetPhysicsFlags() & 0x800) && body->f1F0 != 0x50) {
+    if ((GetPhysicsFlags() & 0x800) && body->f1F0 != kCarPlayer) {
         on = 1;
     }
     asleep = on;
@@ -944,7 +945,7 @@ void AIDriver::Reset(void) {
         tail.count = 0;
         *f = 0;
     }
-    if (body->f1F0 == 0x50) {
+    if (body->f1F0 == kCarPlayer) {
         AttachCarToLines(index);
         int take = 0;
         if (!IsCarRacing(index)) {
@@ -1116,7 +1117,7 @@ void StartAiPit(AIDriver* d) {
 }
 
 void TryPitAiCar(AIDriver* d, const char* why) {
-    if (d->body->f1F0 == 0x50) {
+    if (d->body->f1F0 == kCarPlayer) {
         if (d->now.state->mode == 3) {
             StartAiPit(d);
         }
@@ -2897,7 +2898,7 @@ void UpdateAiCarControls(AIDriver* d) {
         SetCarHandbrake(d->body, grip);
     }
     int pit = 0;
-    if (d->body->f1F0 == 0x50) {
+    if (d->body->f1F0 == kCarPlayer) {
         f32 own = d->now.time;
         f32 other = d->Body()->f26D8;
         if (own - other < 3.0f) {
@@ -2914,7 +2915,7 @@ void UpdateAiCarControls(AIDriver* d) {
         f32 wait = 4.0f;
         int on = ((s32)GetPhysicsRaceOpts()->type >> 19) & 1;
         int late = 0;
-        if (d->now.time > d->times.overheat && d->body->f1F0 != 0x50) {
+        if (d->now.time > d->times.overheat && d->body->f1F0 != kCarPlayer) {
             late = 1;
         }
         if (on && d->now.time - d->times.turbo > wait) {

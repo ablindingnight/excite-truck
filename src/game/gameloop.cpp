@@ -37,6 +37,7 @@ struct ViewCam {
 #include "game/raceresultentry.h"
 
 #include "game/gamelistener.h"
+#include "game/cartypes.h"
 
 extern "C" {
 extern f32 gDMADrawTime;  // last DMA draw time
@@ -940,7 +941,7 @@ void RunSoloRace(RaceSetup* rs) {
     copy.opts.flags |= 1;
     copy.cars.count = 1;
     for (int i = 0; i < rs->cars.count; i++) {
-        if (rs->cars.defs[i].type == 'P') {
+        if (rs->cars.defs[i].type == kCarPlayer) {
             copy.cars.defs[0] = rs->cars.defs[i];
         }
     }

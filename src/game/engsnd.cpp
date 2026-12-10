@@ -34,6 +34,7 @@ Sound2D* CreateSound2D(const char* name, int cls);
 // The car resource the car holds at 0x26C: carmodel.cpp's CarRes (its value table at 0x2134); was named
 // CarSetup here, the 0x138 setup record of carsetup/caruimod/masslist.
 #include "game/carres.h"
+#include "game/cartypes.h"
 
 struct Car {
     u8 pad0[0x60];
@@ -111,7 +112,7 @@ public:
                 EngineSample* e = &samples[count++];
                 memset(e, 0, sizeof(EngineSample));
                 const char* name = child->GetValue("sound");
-                if (this->car->kind != 0x50) {
+                if (this->car->kind != kCarPlayer) {
                     e->snd = Create3DSound(name, 3, this->car->vel, car->pos);
                 } else {
                     Sound2D* s = CreateSound2D(name, 2);
