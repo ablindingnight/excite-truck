@@ -49,7 +49,7 @@ void BinkClose(void* bink);  // BinkClose
 void BinkDoFrame(void* bink);  // BinkDoFrame
 void BinkNextFrame(void* bink);  // BinkNextFrame
 int IsHomeButtonActive(void);
-void fn_80119214(void* (*alloc)(u32), void (*free)(void*));
+void BinkSetMemory(void* (*alloc)(u32), void (*free)(void*));
 void BinkSetSoundSystem(void* fn, void* arg);
 struct StreamAllocator;
 void* BinkOpenAX(StreamAllocator *allocator);
@@ -715,7 +715,7 @@ void LoadBinkMovie(BinkMovie* m) {
 void* gBinkAudioMemoryFuncs[2] = {(void*)AllocateMemory, (void*)FreeHeapBlock};
 
 void InitializeBinkAudioMemory(void) {
-    fn_80119214(AllocateMemory, FreeHeapBlock);
+    BinkSetMemory(AllocateMemory, FreeHeapBlock);
     BinkSetSoundSystem((void*)BinkOpenAX, gBinkAudioMemoryFuncs);
     SetMemAlignment(0x80);
     UseMem2ForNextAlloc();

@@ -525,8 +525,8 @@ extern void AXSetVoiceSrcType(void *vpb, u32 type);
 extern void AXSetVoiceSrc(void *vpb, AXPBSRC *src);
 extern void AXSetVoiceSrcRatio(void *vpb, f32 ratio);
 extern void AXSetVoiceAdpcm(void *vpb, AXPBADPCM *adpcm);
-s32 fn_80119994(void);
-s32 fn_8011999C(void);
+s32 NullTrackGetBuffer(void);
+s32 NullTrackCommit(void);
 
 typedef struct StreamAllocator {
     void *(*alloc)(u32 size);
@@ -601,7 +601,7 @@ extern void CancelReadRequests(void *);
 
 extern u32 BinkFileReadHeader(BinkIO8011 *, s32, s32, u32);
 extern u32 BinkFileReadFrame(BinkIO8011 *, u32, s32, void *, u32);
-extern s32 fn_8011AC04(s32, s32);
+extern s32 BinkFileGetBufferSize(s32, s32);
 extern void BinkFileSetInfo(void*, s32, s32, s32, s32);
 extern s32 BinkFileIdle(DVDFileInfo*);
 extern void BinkFileClose(void*);

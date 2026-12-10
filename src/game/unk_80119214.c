@@ -4,7 +4,7 @@
 // Unit name is provisional. CLEANUP: automated-decompiler source; rewrite with real types before the PC port.
 #include "game/bink_internal.h"
 
-void fn_80119214(void *arg0, void *arg1) {
+void BinkSetMemory(void *arg0, void *arg1) {
     RADSetMemory(arg0, arg1);
 }
 
@@ -216,9 +216,9 @@ done:
     return 0;
 }
 
-s32 fn_80119994(void) { return 0; }
+s32 NullTrackGetBuffer(void) { return 0; }
 
-s32 fn_8011999C(void) { return 0; }
+s32 NullTrackCommit(void) { return 0; }
 
 static void set_addrs(void* arg0, s32 arg1) {
     extern void AXSetVoiceAddr(void*, s16*);
@@ -434,8 +434,8 @@ static s32 Open(StreamTrack *t, u32 freq, s32 bits, s32 chans, u32 flags, BinkIn
     t->stopping = 0;
     t->playing = 1;
     t->IsActive = Ready;
-    t->GetBuffer = (s32 (*)(StreamTrack *, u8 **, u32 *))fn_80119994;
-    t->Commit = (void (*)(StreamTrack *, u32))fn_8011999C;
+    t->GetBuffer = (s32 (*)(StreamTrack *, u8 **, u32 *))NullTrackGetBuffer;
+    t->Commit = (void (*)(StreamTrack *, u32))NullTrackCommit;
     t->SetVolume = Volume;
     t->SetPan = Pan;
     t->SetPaused = (void (*)(StreamTrack *, s32))Pause;
@@ -815,7 +815,7 @@ u32 BinkFileReadFrame(BinkIO8011 *io, u32 frame, s32 offset, void *dest, u32 siz
     return amt;
 }
 
-s32 fn_8011AC04(s32 arg0, s32 arg1) {
+s32 BinkFileGetBufferSize(s32 arg0, s32 arg1) {
     return (arg1 + 0x7FFF) & 0xFFFF8000;
 }
 
@@ -862,7 +862,7 @@ s32 BinkFileOpen(BinkIO8011 *io, const char *name, u32 flags) {
 
     io->readHeader = (void *)BinkFileReadHeader;
     io->readFrame = (void *)BinkFileReadFrame;
-    io->getBufferSize = (void *)fn_8011AC04;
+    io->getBufferSize = (void *)BinkFileGetBufferSize;
     io->setInfo = (void *)BinkFileSetInfo;
     io->idle = (void *)BinkFileIdle;
     io->close = (void *)BinkFileClose;
