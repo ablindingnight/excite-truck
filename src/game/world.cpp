@@ -147,7 +147,7 @@ BOOL IsArenaOver(void);
 void ReflectWaterForView(int view);
 void QueuePrevCameraTarget(int view);
 void QueueNextCameraTarget(int view);
-int fn_8026A2C8(void);
+int GetCamPlayerCount(void);
 u8* GetCarInfo(int i);
 void SetCameraNextTarget(int player, int view);
 void mrModelUnload(s32 h);
@@ -744,7 +744,7 @@ void SelectNextViewCar(int view) {
     start = i;
     do {
         i++;
-        i %= fn_8026A2C8();
+        i %= GetCamPlayerCount();
     } while (!*GetCarInfo(i) && i != start);
     SetCameraNextTarget(i, view);
 }

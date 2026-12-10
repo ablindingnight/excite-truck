@@ -89,7 +89,7 @@ int IsCameraModeAllowed(int mode) {
     return mode == 4 || mode == 5 || mode == 6 || mode == 9 || mode == 23;
 }
 
-extern "C" void fn_8026A49C(int slot, int type, CamPose* pose, f32* fov);
+extern "C" void GetCamPose(int slot, int type, CamPose* pose, f32* fov);
 extern "C" void QuatSlerp(f32* out, const f32* a, const f32* b, f32 t);  // slerp
 extern "C" void DebugPrint(const char* fmt, ...);  // debug print
 extern "C" f32 GetCamTransitionProgress(int i);
@@ -200,7 +200,7 @@ void InterpolateCameraPose(CamPose* out, f32* fov, int slot) {
     if (kind != 0x22) {
         CamPose p;
         f32 f;
-        fn_8026A49C(slot, kind, &p, &f);
+        GetCamPose(slot, kind, &p, &f);
         PoseToQuat(&p, gNamedCamTransitions[slot].q1);
         gNamedCamTransitions[slot].p1.x = p.origin.x;
         gNamedCamTransitions[slot].p1.y = p.origin.y;
@@ -312,7 +312,7 @@ void GetTipsCamera(RMtx* out, f32* fov);
 
 extern "C" {
 CarBody* GetRaceCarRec(int car);
-void fn_8026A51C(CamRec* c, u8* own, int idx);
+void UpdateCamMode(CamRec* c, u8* own, int idx);
 int IsArenaOver(void);
 f32 GetGroundHeightNoHint(f32 x, f32 z);  // ground height
 int GetPhysViewCount(void);
@@ -529,7 +529,7 @@ static inline void BlendNamedCam(
     gReturnCamRecords[slot].mode = gReturnCamRecords[slot].nextMode;
     gReturnCamRecords[slot].car = GetRaceCarRec(gReturnCamRecords[slot].target);
     own = 0;
-    fn_8026A51C(&gReturnCamRecords[slot], &own, slot);
+    UpdateCamMode(&gReturnCamRecords[slot], &own, slot);
     if (IsArenaOver()) {
         GetTipsCamera((RMtx*)&c->pose, &c->fov);
         return;

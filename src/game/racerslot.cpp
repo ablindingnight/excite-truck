@@ -30,7 +30,7 @@ void SetPhysicsSpeedMode(int mode);
 void SetSlowMotionScale(f32 t);
 int GetPhysViewCount(void);
 int IsCarRacing(int car);
-int fn_8026A38C(void);
+int IsCrashCameraActive(void);
 int CheckRayActivePhobs(const ValVec3* from, const ValVec3* to, ValVec3* hit, ValVec3* n, void* a, void* b, int flags);
 int SnapToGroundKeepHint(const s16* hint, ValVec3* p);
 }
@@ -145,7 +145,7 @@ int fn_8026A698(u8* p, int i) {
         s->active = 1;
         return 0;
     }
-    if (fn_8026A38C()) {
+    if (IsCrashCameraActive()) {
         s->active = 0;
         SetPhysicsSpeedMode(1);
         return 0;

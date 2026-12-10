@@ -58,7 +58,7 @@ void FreeVolumeHandle(void* p);
 void ResetGroundHint(void* p);
 void fn_802735F4(int i, u8 b);
 int GetCameraModeFlags(int mode);
-int fn_80267EE0(int mode);
+int GetCamModeFlags(int mode);
 int GetHumanPlayerCount(void);  // racer count
 struct CamShake;
 struct FunkyFov;
@@ -319,7 +319,7 @@ static inline void LocateOnRacingLine(CamTrackPos* out, LineFollower* trk, const
     __builtin_memcpy(out, &r, sizeof(*out) < sizeof(r) ? sizeof(*out) : sizeof(r));
 }
 #endif
-int fn_8026A2C8(void);
+int GetCamPlayerCount(void);
 CamRacerObj* GetDeityCarByIndex(int i);
 extern f32 gPassByRangeSq;  // pass-by range squared
 extern u8 gShakeCamPosition;   // shake position
@@ -342,7 +342,7 @@ void UpdateCameraRumble(u8* self, int paused, CamPose* pose, const f32* eye, Car
     CamTrackPos at;
     LocateOnRacingLine(&at, trk, &xz);
     f32 camDist = gCamTrackLookahead + (at.seg->dist + at.seg->len * at.t);
-    int n = fn_8026A2C8();
+    int n = GetCamPlayerCount();
     f32 best = gPassByRangeSq;
     CarBody* near = 0;
     for (int i = 0; i < n; i++) {
@@ -401,7 +401,7 @@ void UpdateTracksideCamera(CamRec* c, const f32* w, const f32* eye, f32 fov) {
     CamTrackPos at;
     LocateOnRacingLine(&at, trk, &xz);
     f32 camDist = gCamTrackLookahead + (at.seg->dist + at.seg->len * at.t);
-    int n = fn_8026A2C8();
+    int n = GetCamPlayerCount();
     f32 best = gPassByRangeSq;
     CarBody* near = 0;
     for (int i = 0; i < n; i++) {
@@ -725,12 +725,12 @@ void UpdateCameraTracking(CamView* view, int idx) {
     int flags;
     if (c->car) {
         UpdateCameraMode(c, &own, idx);
-        flags = fn_80267EE0(c->mode);
+        flags = GetCamModeFlags(c->mode);
         if (c->car->f260C) {
             flags |= 0x20;
         }
     } else {
-        flags = fn_80267EE0(c->mode);
+        flags = GetCamModeFlags(c->mode);
     }
     UpdateChaseCameraShake(c, idx);
     ListenerRef l = {c->target, &c->pose, &c->vel};
@@ -781,7 +781,7 @@ void SetCameraShake(u32 id, f32 strength) {
     }
 }
 
-int fn_80267EE0(int mode) { return GetCameraModeFlags(mode); }
+int GetCamModeFlags(int mode) { return GetCameraModeFlags(mode); }
 
 CamRec* GetCameraRecord(int i) { return &gCameraRecords[i]; }
 
@@ -1407,7 +1407,7 @@ void QueuePrevCameraTarget(int i) { gPendingCameraOffsets[i] = -1; }
 
 void QueueNextCameraTarget(int i) { gPendingCameraOffsets[i] = 1; }
 
-int fn_8026A2C8(void) { return GetHumanPlayerCount(); }
+int GetCamPlayerCount(void) { return GetHumanPlayerCount(); }
 
 void SetSavedCameraPose(const CamPose* s, int i, f32 v) {
     CamRec* e = &gCameraRecords[i];
@@ -1419,7 +1419,7 @@ u32 GetCameraTarget(int i) { return GetCameraRecord(i)->target; }
 
 u32 GetCameraMode(int i) { return GetCameraRecord(i)->mode; }
 
-int fn_8026A38C(void) { return gCrashCameraActive; }
+int IsCrashCameraActive(void) { return gCrashCameraActive; }
 
 
 // Starts a camera transition for the camera following `car`.
@@ -1440,7 +1440,7 @@ void StartCameraTransition(CarBody* car) {
     }
 }
 
-void fn_8026A49C(int idx, int type, CamPose* pose, f32* fov) { CalculateCameraPose(idx, type, pose, fov); }
+void GetCamPose(int idx, int type, CamPose* pose, f32* fov) { CalculateCameraPose(idx, type, pose, fov); }
 
 void GetCameraPoseAndFov(int i, CamPose* out, f32* fov) {
     CamRec* e = &gCameraRecords[i];
@@ -1448,7 +1448,7 @@ void GetCameraPoseAndFov(int i, CamPose* out, f32* fov) {
     *fov = e->fov;
 }
 
-void fn_8026A51C(CamRec* c, u8* own, int idx) { UpdateCameraMode(c, own, idx); }
+void UpdateCamMode(CamRec* c, u8* own, int idx) { UpdateCameraMode(c, own, idx); }
 
 f32 GetCamZoomTimer(int i) {
     if (i >= 0 && (u32)i < 8) {
