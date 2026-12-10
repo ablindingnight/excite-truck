@@ -549,9 +549,7 @@ void UpdateChaseCameraFOV(int mode, int prev, CamRec* c) {
         c->trailPose.basis.z.x = d.x * inv;
         c->trailPose.basis.z.y = d.y * inv;
         c->trailPose.basis.z.z = d.z * inv;
-        f32 t = InvLerp(Mph(3.0f), Mph(63.0f), PSVECMag(&c->carVel));
-        t = 1.0f < t ? 1.0f : t;
-        t = t > 0.0f ? t : 0.0f;
+        f32 t = Ramp(PSVECMag(&c->carVel), Mph(3.0f), Mph(63.0f));
         f32 s = EaseQuadratic(t, -0.5f);
         s = s + 0.9f * (c->headingEase - s);
         c->headingEase = s;
@@ -660,9 +658,7 @@ void UpdateChaseCameraView(CamRec* c) {
         c->trailPose.basis.z.x = d.x * inv;
         c->trailPose.basis.z.y = d.y * inv;
         c->trailPose.basis.z.z = d.z * inv;
-        f32 t = InvLerp(Mph(3.0f), Mph(63.0f), PSVECMag(&c->carVel));
-        t = 1.0f < t ? 1.0f : t;
-        t = t > 0.0f ? t : 0.0f;
+        f32 t = Ramp(PSVECMag(&c->carVel), Mph(3.0f), Mph(63.0f));
         f32 k;
         if ((moving && !below) || (below && !moving)) {
             k = t;
