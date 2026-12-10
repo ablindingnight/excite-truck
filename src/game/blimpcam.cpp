@@ -398,7 +398,6 @@ static __inline void CamMove(CamFrame* f, const CamVec* local) {
     f->pos.z = f->pos.z + w.z;
 }
 
-#define CAM_MAX(a, b) ((a) > (b) ? (a) : (b))
 
 // The debug camera, once a frame: the mode button cycles keyboard / pad / free camera control of the saved
 // frame (the pad modes move whichever camera is current), then the replay cameras follow their car.
@@ -616,7 +615,7 @@ void UpdateDebugCamera(int player) {
         f32 x;
         f32 z;
         gOrbitCamLastTime = now;
-        dt = CAM_MAX(0.001f * (f32)(now - last), maxStep);
+        dt = MaxF(0.001f * (f32)(now - last), maxStep);
         yawRate = dt;
         yawRate *= yawUnit;
         speed = 4.0f * (0.25f * (10.0f * dt));
@@ -673,7 +672,7 @@ void UpdateDebugCamera(int player) {
         f32 roll;
         f32 lift;
         gPadCamLastTime = now;
-        dt = CAM_MAX(0.001f * (f32)(now - last), 0.1f);
+        dt = MaxF(0.001f * (f32)(now - last), 0.1f);
         turn = dt;
         turn *= DegToRad(30.0f);
         speed = 0.25f * (10.0f * dt);
