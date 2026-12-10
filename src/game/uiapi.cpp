@@ -122,7 +122,6 @@ extern "C" int IsHomeButtonActive(void);
 extern "C" int gUILastFrameTime;
 extern "C" float gUIFrameTime;
 extern "C" int gUIMode;
-extern "C" double lbl_80563448;
 
 // One button-sound slot: the sound bank plus four playing voices.
 class UIVoice {
