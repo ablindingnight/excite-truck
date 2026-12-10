@@ -273,14 +273,6 @@ void ShowEventRecordsMenu(int event, int difficulty) {
 
 }  // extern "C"
 
-// Scales each colour channel by 255*255/65536, alpha forced opaque.
-
-static inline u32 DimColor(u32 c) {
-    int b = (u8)c * 255 * 255 / 256 / 256;
-    int g = (u8)(c >> 8) * 255 * 255 / 256 / 256;
-    int r = (u8)(c >> 16) * 255 * 255 / 256 / 256;
-    return ARGB(0xFF, r, g, b);
-}
 
 extern "C" {
 void CalculateScreenPosition(f32* x, f32* y, s32 lx, s32 ly);
