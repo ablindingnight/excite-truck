@@ -67,7 +67,7 @@ void gxForgetTexture(s32 tex);
 void GetRenderCamera(PlainValMatrix* cam);
 void SetRenderCamera(const PlainValMatrix* cam);
 void ClearRenderScreen(int mode);
-void fn_802C10C8(void);
+void SkyDraw(void);
 void RenderFarTreeBatch(f32 dist);
 void CopyVec3(PVec* out, const PVec* in);
 void BeginTexturedDrawWithMatrix(s32 tex, const PlainValMatrix* m);
@@ -554,7 +554,7 @@ inline void Skybox::RenderSides(void) {
             GetRenderCamera(&save);
             SetRenderCamera(&frames[i]);
             ClearRenderScreen(3);
-            fn_802C10C8();
+            SkyDraw();
             SetRenderToTexture(-2, 0);
             SetRenderCamera(&save);
         }

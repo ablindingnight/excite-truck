@@ -130,8 +130,8 @@ void FanInfoSetVisibilityMasks(void);
 void InitWater(void);
 void FreeWaterSystems(void);
 void InitSky(void);
-void fn_802C10C4(void);
-void fn_802C10C8(void);
+void SkyUnload(void);
+void SkyDraw(void);
 void SetSkyOrDefault(u32 a);
 void LoadRoadOpacityTexture(void);
 void FreeRoadOpacity(void);
@@ -576,7 +576,7 @@ void InitGroundVis(void) {
 
 void ShutdownGroundVis(void) {
     waterLayer = -1;
-    fn_802C10C4();
+    SkyUnload();
     if (!HasSwlmap()) {
         FreeWaterSystems();
     }
@@ -951,7 +951,7 @@ int IsOverWater(const ValVec3& p) {
     return 0;
 }
 
-void fn_802B05D8(void) { fn_802C10C8(); }
+void fn_802B05D8(void) { SkyDraw(); }
 
 s32 GetWaterLayer(void) { return waterLayer; }
 

@@ -136,9 +136,9 @@ void InitSky(void) {
     LoadSkyModel();
 }
 
-void fn_802C10C4(void) { UnloadSky(); }
+void SkyUnload(void) { UnloadSky(); }
 
-void fn_802C10C8(void) { DrawSky(); }
+void SkyDraw(void) { DrawSky(); }
 
 void SetSkyOrDefault(s32 inst) {
     if (inst == -1) {
