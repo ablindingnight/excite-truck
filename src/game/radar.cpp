@@ -176,11 +176,11 @@ void DrawRadar(ILayout* l, s32 tex, int self, f32 range) {
             p.y = car->mtx.pos.y - m.origin.y;
             p.z = car->mtx.pos.z - m.origin.z;
             MulVec(m, p, &p);
-            dist = PSVECMag((const Vec*)&p);
+            dist = PSVECMag(&p);
             scale = LerpRange(0.7f * range, 2.0f * range, 1.0f, 0.6f, dist);
             alpha = LerpRange(2.0f * range, 6.0f * range, 1.0f, 0.3f, dist);
             if (dist > range) {
-                f32 mag = PSVECMag((const Vec*)&p);
+                f32 mag = PSVECMag(&p);
                 if (!((f32)__fabs(mag) <= __float_epsilon[0])) {
                     f32 k = range / mag;
                     p.x *= k;

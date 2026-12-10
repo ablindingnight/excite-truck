@@ -412,8 +412,8 @@ void DrawLightning(void) {
 
 static inline f32 Area(const ValVec3* a, const ValVec3* b) {
     PVec c;
-    PSVECCrossProduct((const Vec*)a, (const Vec*)b, (Vec*)&c);
-    return PSVECMag((const Vec*)&c);
+    PSVECCrossProduct(a, b, &c);
+    return PSVECMag(&c);
 }
 
 int ReadDroplet(Droplet* d, ValueNode* vn) {
@@ -502,7 +502,7 @@ void SplashRainOnCars(const DropHit* hits, int n) {
     }
     f32 maxDist = 56.25f;
     const RainSystem* r = gRainSystemPtr;
-    f32 inv = -(1.0f / (f32)sqrt(PSVECDotProduct((const Vec*)&r->vel, (const Vec*)&r->vel)));
+    f32 inv = -(1.0f / (f32)sqrt(PSVECDotProduct(&r->vel, &r->vel)));
     ValVec3 dir;
     dir.x = r->vel.x * inv;
     dir.y = r->vel.y * inv;
@@ -517,11 +517,11 @@ void SplashRainOnCars(const DropHit* hits, int n) {
         if (s->count > 0) for (d = s->drops; j < s->count; d++, j++) {
             ValVec3 nrm;
             Mul(&o->frame, &d->n, &nrm);
-            f32 dot = PSVECDotProduct((const Vec*)&dir, (const Vec*)&nrm);
+            f32 dot = PSVECDotProduct(&dir, &nrm);
             ValVec3 vel;
             PVec c;
-            PSVECCrossProduct((const Vec*)&d->sv, (const Vec*)&d->tv, (Vec*)&c);
-            int cnt = -dot * (2.5f * PSVECMag((const Vec*)&c));
+            PSVECCrossProduct(&d->sv, &d->tv, &c);
+            int cnt = -dot * (2.5f * PSVECMag(&c));
             if (cnt < 1) {
                 continue;
             }
@@ -648,8 +648,8 @@ void SnowSystem::Update(void) {
         d.z = lastPos.z - cam.origin.z;
         MulTSelf(&cam.basis, &d);
         TAddSTo(&vel, &d, 0.2f);
-        PSVECCrossProduct((const Vec*)&cam.basis.z, (const Vec*)&lastDir, (Vec*)&c);
-        Move(PSVECDotProduct((const Vec*)&cam.basis.y, (const Vec*)&c), &cam, (const PVec*)&d);
+        PSVECCrossProduct(&cam.basis.z, &lastDir, &c);
+        Move(PSVECDotProduct(&cam.basis.y, &c), &cam, (const PVec*)&d);
         Spawn();
         Drift();
     } else {
@@ -669,7 +669,7 @@ void SnowSystem::Draw(void) {
     }
     f32 old = fn_802C9A4C(gSnowTexLodBias);
     BeginTexturedDrawWithMatrix(flakeTex, GetCameraMatrix());
-    f32 a = 1.0f / (4.0f * PSVECMag((const Vec*)&vel));
+    f32 a = 1.0f / (4.0f * PSVECMag(&vel));
     int i = 255.0f * a;
     i = i < 0 ? 0 : i;
     if (BeginPrecipStrip(count, &vel, 0.05f, i < 0xFF ? i : 0xFF)) {
@@ -848,7 +848,7 @@ void RainSystem::Update(void) {
         d.z = lastPos.z - cam->origin.z;
         MulTSelf(&cam->basis, &d);
         TAddS(&vel, &dir, &d, -1.5f);
-        f32 inv = 1.0f / (f32)sqrt(PSVECDotProduct((const Vec*)&vel, (const Vec*)&vel));
+        f32 inv = 1.0f / (f32)sqrt(PSVECDotProduct(&vel, &vel));
         vel.x = vel.x * (0.25f * inv);
         vel.y = vel.y * (0.25f * inv);
         vel.z = vel.z * (0.25f * inv);
@@ -1007,7 +1007,7 @@ void Mist::Reset(void) {
 }
 
 void Mist::Update(void) {
-    f32 d2 = PSVECSquareDistance((const Vec*)(&GetViewCamera(0)->origin), (const Vec*)&center);
+    f32 d2 = PSVECSquareDistance(&GetViewCamera(0)->origin, &center);
     f32 a;
     if (d2 > rad * rad) {
         f32 dt = GetPrecipDeltaTime();
@@ -1027,7 +1027,7 @@ void Mist::Update(void) {
         side.y = -t;
         for (int i = 0; i < count; i++) {
             WPt* p = &pts[i];
-            if (PSVECSquareDistance((const Vec*)p, (const Vec*)&center) < rad * rad) {
+            if (PSVECSquareDistance(p, &center) < rad * rad) {
                 p->x = p->x + dv.x;
                 p->y = p->y + dv.y;
                 p->z = p->z + dv.z;
@@ -1050,7 +1050,7 @@ void Mist::Update(void) {
 }
 
 void Mist::Draw(void) {
-    int a = Alpha(0.01f * (255.0f * (PSVECDistance((const Vec*)(&GetCameraMatrix()->origin), (const Vec*)&center) - 0.5f * rad)));
+    int a = Alpha(0.01f * (255.0f * (PSVECDistance(&GetCameraMatrix()->origin, &center) - 0.5f * rad)));
     if (a > 0) {
         f32 old = fn_802C9A4C(pointScale);
         BeginTexturedDrawWorld(tex);
@@ -1058,7 +1058,7 @@ void Mist::Draw(void) {
             f32 k = (f32)a / Sq(rad);
             for (int i = 0; i < count; i++) {
                 WPt* p = &pts[i];
-                int b = (int)((f32)a - k * PSVECSquareDistance((const Vec*)p, (const Vec*)&center));
+                int b = (int)((f32)a - k * PSVECSquareDistance(p, &center));
                 b = b > 0 ? b : 0;
                 f32 s = 0.5f * size;
                 f32 x = p->x;

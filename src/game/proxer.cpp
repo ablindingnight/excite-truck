@@ -233,7 +233,7 @@ bool WillBeAhead(const ProxBody* a, const ProxBody* b, f32 ta, f32 tb) {
     d.x = pa.x - pb.x;
     d.y = pa.y - pb.y;
     d.z = pa.z - pb.z;
-    return PSVECDotProduct((const Vec*)&d, (const Vec*)&b->vel) > 0.0f;
+    return PSVECDotProduct(&d, &b->vel) > 0.0f;
 }
 
 int DoCarsOverlap(int i, int j) {

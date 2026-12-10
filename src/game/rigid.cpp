@@ -250,7 +250,7 @@ void RigidBody::VelAt(RVec3* out, const RVec3* p) {
     r.x = p->x - mtx.pos.x;
     r.y = p->y - mtx.pos.y;
     r.z = p->z - mtx.pos.z;
-    PSVECCrossProduct((const Vec*)&avel, (const Vec*)&r, (Vec*)out);
+    PSVECCrossProduct(&avel, &r, out);
     out->x += vel.x;
     out->y += vel.y;
     out->z += vel.z;
@@ -261,7 +261,7 @@ void RigidBody::AccelAt(RVec3* out, const RVec3* p) {
     r.x = p->x - mtx.pos.x;
     r.y = p->y - mtx.pos.y;
     r.z = p->z - mtx.pos.z;
-    PSVECCrossProduct((const Vec*)&aaccel, (const Vec*)&r, (Vec*)out);
+    PSVECCrossProduct(&aaccel, &r, out);
     out->x += accel.x;
     out->y += accel.y;
     out->z += accel.z;
@@ -362,8 +362,8 @@ void RigidBody::Update(void) {
     nImp = 0;
     TAddSTo(&vel, &force, 0.0166833512f * invMass);
     TScale(&accel, &force, invMass);
-    if (PSVECDotProduct((const Vec*)&vel, (const Vec*)&vel) > 90000.0f) {
-        PSVECNormalize((const Vec*)&vel, (Vec*)&vel);
+    if (PSVECDotProduct(&vel, &vel) > 90000.0f) {
+        PSVECNormalize(&vel, &vel);
         vel.x *= 300.0f;
         vel.y *= 300.0f;
         vel.z *= 300.0f;
@@ -371,8 +371,8 @@ void RigidBody::Update(void) {
     TAddSTo(&mtx.pos, &vel, 0.0166833512f);
     MulVecM(&aaccel, &torque, &worldInvI);
     TAddSTo(&avel, &aaccel, 0.0166833512f);
-    if (PSVECDotProduct((const Vec*)&avel, (const Vec*)&avel) > 100.0f) {
-        PSVECNormalize((const Vec*)&avel, (Vec*)&avel);
+    if (PSVECDotProduct(&avel, &avel) > 100.0f) {
+        PSVECNormalize(&avel, &avel);
         avel.x *= 10.0f;
         avel.y *= 10.0f;
         avel.z *= 10.0f;

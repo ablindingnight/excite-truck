@@ -254,7 +254,7 @@ inline void RingMaster::CheckOrder(RingSet* s) {
             d.x = q->frame.origin.x - p->frame.origin.x;
             d.y = q->frame.origin.y - p->frame.origin.y;
             d.z = q->frame.origin.z - p->frame.origin.z;
-            if (PSVECDotProduct((const Vec*)&d, (const Vec*)&d0) < 0.0f) {
+            if (PSVECDotProduct(&d, &d0) < 0.0f) {
                 DebugPrint("----------------------------------------------------");
                 DebugPrint("rings(%s): THESE RINGS ARE OUT OF ORDER", s->name);
                 DebugPrint("----------------------------------------------------");
@@ -287,7 +287,7 @@ inline int Ring::Check(RaceCarRec* rec) {
         if (radiusScoreMode) {
             rad += 1.0f;
         }
-        if (PSVECSquareDistance((const Vec*)&rec->mtx.pos, (const Vec*)&frame.origin) < rad * rad) {
+        if (PSVECSquareDistance(&rec->mtx.pos, &frame.origin) < rad * rad) {
             passed = 1;
             hit = 1;
             passTime = gPhysicsTime;
@@ -433,7 +433,7 @@ int CountRingsPassedByPlayer(const char* name, int player) {
                 d.x = r->frame.origin.x - rec->mtx.pos.x;
                 d.y = r->frame.origin.y - rec->mtx.pos.y;
                 d.z = r->frame.origin.z - rec->mtx.pos.z;
-                if (PSVECDotProduct((const Vec*)&d, (const Vec*)&r->frame.basis.z) < 0.0f) {
+                if (PSVECDotProduct(&d, &r->frame.basis.z) < 0.0f) {
                     n++;
                 }
             }

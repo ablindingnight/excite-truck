@@ -225,7 +225,7 @@ static inline void AddStick(PSys* s, s32 a, s32 b, f32 extra, f32 stiff) {
     PStick* k = &s->sticks[s->nStick++];
     k->a = a;
     k->b = b;
-    f32 distance = PSVECDistance((const Vec*)&s->pos[a], (const Vec*)&s->pos[b]);
+    f32 distance = PSVECDistance(&s->pos[a], &s->pos[b]);
     f64 absStiff = __fabs(stiff);
     k->rest = extra + distance;
     f32 roundedStiff = absStiff;
@@ -371,9 +371,9 @@ void RelaxPhysicsConstraints(PSys* s) {
             }
             MulRot(&axis, l->d, (const RMtx*)l->g);
             Sub(&d, pb, pa);
-            f32 dot = PSVECDotProduct((const Vec*)&axis, (const Vec*)&d);
+            f32 dot = PSVECDotProduct(&axis, &d);
             TScale(&proj, &axis, dot);
-            f32 len = PSVECMag((const Vec*)&proj);
+            f32 len = PSVECMag(&proj);
             f32 den = len * (wb + wa);
             den = den > 0.0001f ? den : 0.0001f;
             f32 k = l->c * len / den;
@@ -393,7 +393,7 @@ void RelaxPhysicsConstraints(PSys* s) {
                 wa = 0.01f;
             }
             Sub(&d2, pb, pa);
-            f32 len = PSVECMag((const Vec*)&d2);
+            f32 len = PSVECMag(&d2);
             f32 den = len * (wb + wa);
             den = den > 0.0001f ? den : 0.0001f;
             f32 k = st->stiff * (len - st->rest) / den;
@@ -406,11 +406,11 @@ void RelaxPhysicsConstraints(PSys* s) {
             RVec3* p = &s->pos[i];
             Sub(&v, p, &s->old[i]);
             Sub(&r, p, &s->org);
-            f32 h = PSVECDotProduct((const Vec*)&r, (const Vec*)&s->up) - s->w30[i];
+            f32 h = PSVECDotProduct(&r, &s->up) - s->w30[i];
             if (h < 0.0f) {
                 TAddS(p, p, &s->up, -h);
-                TAddS(&v, &v, &s->up, -PSVECDotProduct((const Vec*)&s->up, (const Vec*)&v));
-                f32 vv = PSVECDotProduct((const Vec*)&v, (const Vec*)&v);
+                TAddS(&v, &v, &s->up, -PSVECDotProduct(&s->up, &v));
+                f32 vv = PSVECDotProduct(&v, &v);
                 if (vv > 0.00001f * 0.00001f) {
                     f32 f = 0.0050000004f / (f32)sqrt(vv);
                     f = 1.0f < f ? 1.0f : f;
@@ -503,7 +503,7 @@ static inline void SetBodyVelocity(PSys* s, const RVec3* vel, const RVec3* at, c
         RVec3 r;
         RVec3 v;
         Sub(&r, &s->pos[i], at);
-        PSVECCrossProduct((const Vec*)avel, (const Vec*)&r, (Vec*)&v);
+        PSVECCrossProduct(avel, &r, &v);
         AddTo(&v, vel);
         TAddS(&s->old[i], &s->pos[i], &v, -(1.0f / 60.0f));
     }

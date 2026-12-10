@@ -153,7 +153,7 @@ int fn_8026A698(u8* p, int i) {
     if (!s->active) {
         f32 room[2] = {1000.0f, 1000.0f};
         for (int k = 0; k < 2; k++) {
-            ValVec3 from = *(const ValVec3*)&((CamRec*)p)->carFrame.origin;
+            ValVec3 from = ((CamRec*)p)->carFrame.origin;
             ValVec3 side;
             side.x = k ? -1.0f : 1.0f;
             side.y = 0.0f;
@@ -207,7 +207,7 @@ int fn_8026A698(u8* p, int i) {
     }
     s->t += 0.016683351f * (f32)(gPhysicsFrame - s->frameNo);
     if (gPhysicsFrame != s->frameNo) {
-        ValVec3 at = *(const ValVec3*)&((CamRec*)p)->carFrame.origin;
+        ValVec3 at = ((CamRec*)p)->carFrame.origin;
         TAddSTo(&at, &((CamRec*)p)->carFrame.basis.y, 0.7f);
         ValVec3 d;
         d.x = at.x - s->pos.x;

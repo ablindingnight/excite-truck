@@ -1074,7 +1074,7 @@ void fn_80191928(PlayerDriver* p) {
     int busy = p->input->Horn();
     bool moving = speed > 0.1f;
     body = p->body;
-    f32 d = PSVECDotProduct((Vec*)&body->mtx.rot.z, (Vec*)&body->vel);
+    f32 d = PSVECDotProduct(&body->mtx.rot.z, &body->vel);
     int steady;
     if (p->f30 == 4) {
         steady = moving && d < Mph(2.0f);
