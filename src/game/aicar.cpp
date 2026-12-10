@@ -246,9 +246,7 @@ extern "C" void GetPairRelativePos(Pair* p, int car, V2* out);
 extern "C" void GetProxerPairVelocity(Pair* p, int car, V2* out);
 
 // The drive targets passed to the control sink.
-struct AITarget {
-    f32 x;      // offset 0x0
-    f32 y;      // offset 0x4
+struct AITarget : V2 {
     f32 speed;  // offset 0x8
     f32 k;      // offset 0xC
 };
@@ -1453,7 +1451,7 @@ static inline void ChaseLineTargets(AIDriver* d, AITarget* out) {
 
 void ComputeAiTargetLine(AIDriver* d, AITarget* out, f32 t) {
     f32 ahead = InitialTargetDistance(d, out);
-    TargetLineAhead(d, ahead, (V2*)out, &out->speed, &d->aim.offset);
+    TargetLineAhead(d, ahead, out, &out->speed, &d->aim.offset);
     d->aim.pos.x = out->x;
     d->aim.pos.y = out->y;
     d->aim.valid = 1;
@@ -1533,12 +1531,12 @@ void ComputeAiDriveTarget(AIDriver* d, AITarget* out) {
             LerpRVec3(d, (RVec3*)out, (RVec3*)&tmp, (RVec3*)out, k * k);
         }
     }
-    BlendAiToPitLine(d, (V2*)out);
+    BlendAiToPitLine(d, out);
     d->lineSpeed = out->speed;
     fn_801981A0(d, out);
     fn_8019743C(d, out);
     SteerAroundFollowedCar(d, out);
-    SteerAIAroundObstacles(d, (V2*)out);
+    SteerAIAroundObstacles(d, out);
     if (GetOrbitPark(d->index)) {
         d->flags |= 0x50;
     }
@@ -1546,7 +1544,7 @@ void ComputeAiDriveTarget(AIDriver* d, AITarget* out) {
 
 void UpdateAiDriveTarget(AIDriver* d) {
     ComputeAiDriveTarget(d, &d->drive.target);
-    ToAiCarLocalXZ(d, (V2*)&d->drive.target);
+    ToAiCarLocalXZ(d, &d->drive.target);
     f32 x = d->drive.target.x;
     f32 y = d->drive.target.y;
     d->drive.dir.x = x;
@@ -2439,11 +2437,11 @@ void fn_8019743C(AIDriver* d, AITarget* out) {
         tgt.x = line->drive.linePos.x + line->drive.lineSide.x * at;
         tgt.y = line->drive.linePos.y + line->drive.lineSide.y * at;
         ex.x = tgt.x;
-        f32 xv = ((V2*)out)->x;
-        f32 yv = ((V2*)out)->y;
+        f32 xv = out->x;
+        f32 yv = out->y;
         V2 c = BlendAvoidanceSnapshot(d->avoid.weight, xv, yv, tgt, ex.x);
-        ((V2*)out)->x = c.x;
-        ((V2*)out)->y = c.y;
+        out->x = c.x;
+        out->y = c.y;
     }
     if (decay) {
         d->avoid.weight *= 0.99f * 0.99f;
@@ -2609,7 +2607,7 @@ void SteerAroundFollowedCar(AIDriver* d, AITarget* out) {
         V2 tgt;
         tgt.x = d->drive.linePos.x + d->drive.lineSide.x * at;
         tgt.y = d->drive.linePos.y + d->drive.lineSide.y * at;
-        *(V2*)out = LerpV2(*(V2*)out, tgt, d->tail.weight);
+        *(V2*)out = LerpV2(*out, tgt, d->tail.weight);
     }
     if (fade) {
         d->tail.weight *= 0.986f * 0.986f;
