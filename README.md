@@ -27,8 +27,8 @@ steers code generation, statements in an unnatural order, or an optimisation `#p
 function. Ordinary code that the original could have had (an unused function, a real helper, a project-wide
 compiler setting) is not a trick.
 
-**911** such sites have been found so far: 779 in the first audits and 132 more since, 45 of them from an outside
-review on 2026-12-09. As of that day, **603 are fixed and 308 are open**, and none wait on a decision. Of the open ones, 199 are tricks and 109 are
+**910** such sites have been found so far: 778 in the first audits and 132 more since, 45 of them from an outside
+review on 2026-12-09. As of that day, **604 are fixed and 306 are open**, and none wait on a decision. Of the open ones, 197 are tricks and 109 are
 suspected: mostly helpers used only once, with no proof either way. On 2026-12-09 an outside re-read of every site we had marked fixed
 reopened 18, and our own re-read of every site we had cleared as real code moved 147 back: 30 whose own comments admit they shape the
 compiler output, and 117 one-use helpers we had cleared without proof (2 of those have since been proven real from Excitebots). One helper we had counted as a trick, in drone.cpp, turned out to be a real function: Excitebike: World Rally, built on the same engine, has it as a function of its own. Casts between our own look-alike vector and matrix types, counted separately by tools/scan/castcount.py, went from 983 to 278 the same day. Seven more are approved for
