@@ -120,7 +120,7 @@ RoadSound::~RoadSound(void) {
 }
 
 static inline f32 BlendRoadVolume(f32 speed, f32 lo, f32 hi, f32 firstVol, f32 lastVol, f32 firstSpeed, f32 lastSpeed) {
-    return Lerp(firstVol, lastVol, MaxF(MinF(hi, (speed - firstSpeed) / (lastSpeed - firstSpeed)), lo));
+    return Lerp(firstVol, lastVol, MaxF(MinF(hi, InvLerp(firstSpeed, lastSpeed, speed)), lo));
 }
 
 void RoadSound::Update(void) {
