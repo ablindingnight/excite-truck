@@ -6,6 +6,7 @@ extern "C" {
 #endif
 
 double nan(const char* arg);
+double log2(double x);
 
 #ifdef __cplusplus
 }
