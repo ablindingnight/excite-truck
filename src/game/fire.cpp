@@ -124,39 +124,7 @@ extern f32 __float_epsilon[];    // FLT_EPSILON
 
 
 
-// out = b * a, through a temporary when out aliases an input.
-static inline void MulMat(Mat3* out, const Mat3* a, const Mat3* b) {
-    if (out == b || out == a) {
-        f32 m00 = Dot(a->x.x, b->x.x, a->y.x, b->x.y, a->z.x, b->x.z);
-        f32 m10 = Dot(a->x.x, b->y.x, a->y.x, b->y.y, a->z.x, b->y.z);
-        f32 m20 = Dot(a->x.x, b->z.x, a->y.x, b->z.y, a->z.x, b->z.z);
-        f32 m01 = Dot(a->x.y, b->x.x, a->y.y, b->x.y, a->z.y, b->x.z);
-        f32 m11 = Dot(a->x.y, b->y.x, a->y.y, b->y.y, a->z.y, b->y.z);
-        f32 m21 = Dot(a->x.y, b->z.x, a->y.y, b->z.y, a->z.y, b->z.z);
-        f32 m02 = Dot(a->x.z, b->x.x, a->y.z, b->x.y, a->z.z, b->x.z);
-        f32 m12 = Dot(a->x.z, b->y.x, a->y.z, b->y.y, a->z.z, b->y.z);
-        f32 m22 = Dot(a->x.z, b->z.x, a->y.z, b->z.y, a->z.z, b->z.z);
-        out->x.x = m00;
-        out->y.x = m10;
-        out->z.x = m20;
-        out->x.y = m01;
-        out->y.y = m11;
-        out->z.y = m21;
-        out->x.z = m02;
-        out->y.z = m12;
-        out->z.z = m22;
-    } else {
-        out->x.x = Dot(a->x.x, b->x.x, a->y.x, b->x.y, a->z.x, b->x.z);
-        out->y.x = Dot(a->x.x, b->y.x, a->y.x, b->y.y, a->z.x, b->y.z);
-        out->z.x = Dot(a->x.x, b->z.x, a->y.x, b->z.y, a->z.x, b->z.z);
-        out->x.y = Dot(a->x.y, b->x.x, a->y.y, b->x.y, a->z.y, b->x.z);
-        out->y.y = Dot(a->x.y, b->y.x, a->y.y, b->y.y, a->z.y, b->y.z);
-        out->z.y = Dot(a->x.y, b->z.x, a->y.y, b->z.y, a->z.y, b->z.z);
-        out->x.z = Dot(a->x.z, b->x.x, a->y.z, b->x.y, a->z.z, b->x.z);
-        out->y.z = Dot(a->x.z, b->y.x, a->y.z, b->y.y, a->z.z, b->y.z);
-        out->z.z = Dot(a->x.z, b->z.x, a->y.z, b->z.y, a->z.z, b->z.z);
-    }
-}
+#include "game/mat3_inl.h"
 
 // Ground fire patches: a parallelogram of flames snapped to the ground.
 struct FireRing {
@@ -998,7 +966,7 @@ void BigRingMan::Make(BigRing* r, const FireCar* m, f32 radius) {
             *(f32*)(q + 4) = m->pos.x + basis.y.x * radius;
             *(f32*)(q + 8) = m->pos.y + basis.y.y * radius;
             *(f32*)(q + 12) = m->pos.z + basis.y.z * radius;
-            MulMat(&basis, &basis, rp);
+            Mat3Mul(&basis, rp, &basis);
         }
     }
     r->count = n;
@@ -1285,13 +1253,17 @@ void ExhaustTorchMan::Draw(void) {
     }
 }
 
+/* Helper name unproven */
+inline void ExhaustTorchMan::TransformTorchPart(int i, const PlainValMatrix* part) {
+    const FireCar* c = GetEfxCar(i);
+    TransformPointByMtx(&entries[i].pos, &part->origin, c);
+    Mat3Mul(&entries[i].rot, &part->basis, &c->axes);
+}
+
 void ExhaustTorchMan::Set(int i, const PlainValMatrix* part) {
-    const FireCar* c;
     TorchEntry* e = &entries[i];
     if (part) {
-        c = GetEfxCar(i);
-        TransformPointByMtx(&e->pos, &part->origin, c);
-        Mat3Mul(&e->rot, &part->basis, &c->axes);
+        TransformTorchPart(i, part);
         e->len = 0.1625f * sizes[i] * (1.0f + EfxRandomFloat(-0.35f, 0.35f));
         e->frame = EfxRandomMod(16);
         if (!e->on) {
@@ -1367,13 +1339,6 @@ void ExhaustTorchMan::DrawFace(const TorchEntry* m, int frame, f32 len) {
 }
 
 /* Helper name unproven: o = a + v * k; the boundary is needed (in place: DrawEdges 100 -> 96.58, DrawFaces -> 99.57) */
-/* Helper name unproven */
-inline void ExhaustTorchMan::TransformTorchPart(int i, const PlainValMatrix* part) {
-    const FireCar* c = GetEfxCar(i);
-    TransformPointByMtx(&entries[i].pos, &part->origin, c);
-    Mat3Mul(&entries[i].rot, &part->basis, &c->axes);
-}
-
 void ExhaustTorchMan::DrawEdges(void) {
     const Vec* right = GetCameraMatrix()->basis;
     const Vec* up = &GetCameraMatrix()->basis[1];
