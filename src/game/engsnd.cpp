@@ -93,7 +93,10 @@ class EngineSound {
 public:
     void UpdateSample(f32 r, EngineSample* e, f32 t, f32 vol);
     EngineSound(Car* car) {
-        Register();
+        if (gEngineSoundCount == 0) {
+            StartFadeTask();
+        }
+        gEngineSoundCount++;
         ValueNode* child;
         this->car = car;
         count = 0;
@@ -141,7 +144,7 @@ public:
         fadeIn = 0.0f;
     }
     virtual ~EngineSound(void);
-    void Register(void);
+    static void StartFadeTask(void);
     virtual void Update(int muted);
 
     EngineSample samples[6];  // offset 0x4
@@ -154,13 +157,11 @@ public:
     f32 fadeIn;               // offset 0x154
 };
 
+// Excitebots has these two statements as a function of their own, with the count test in the constructor.
 /* Helper name unproven */
-inline void EngineSound::Register(void) {
-    if (gEngineSoundCount == 0) {
-        gEngineSoundFade = 0.0f;
-        RegisterBackgroundTask(UpdateEngineSoundFade, "engsnd");
-    }
-    gEngineSoundCount++;
+inline void EngineSound::StartFadeTask(void) {
+    gEngineSoundFade = 0.0f;
+    RegisterBackgroundTask(UpdateEngineSoundFade, "engsnd");
 }
 
 static inline f32 Smooth(f32 a) {
