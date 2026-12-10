@@ -264,6 +264,8 @@ struct ObjSet {
     }
     u8 Load(ValueNode* set, ValueTable** dynos);
     void CheckTeleport(struct Phob* car);
+    // The current teleport. Name unproven.
+    ObjTeleport* Current(void) const { return &teles->data[f10]; }
     ObjTeleport* Next(void) const {
         int i = f10;
         if (i + 1 < teles->count) {
@@ -1670,10 +1672,13 @@ static inline int Stopped(f32 speed) { return NearZeroF(speed); }
 
 // The teleport test: 1 when the car is at or facing away from the current teleport (out = held long enough),
 // 0 otherwise; reaching the last teleport clears it. Its 'return 0' paths share one block in retail.
-/* Helper name unproven */
-/* Helper name/source ownership unproven: read the current teleport geometry into its two actual predicates. */
-static inline void ReadTeleportGeometry(ObjSet* s, RaceCarRec* c, bool& outside, int& behind) {
-            ObjTeleport* t = &s->teles->data[s->f10];
+static inline int TeleCheck(Arena& arena, PlayerData* p, u8* out) {
+    ObjSet* s;
+    if (arena.curSet < arena.nFiles) {
+        s = &arena.sets->data[arena.curSet];
+        if (s->teles && s->teles->count > 0 && s->teles->data[s->f10].b30) {
+            RaceCarRec* c = GetRaceCarRec(p->index);
+            ObjTeleport* t = s->Current();
             V2 d;
             V2 a;
             V2 b;
@@ -1690,19 +1695,8 @@ static inline void ReadTeleportGeometry(ObjSet* s, RaceCarRec* c, bool& outside,
             f64 wide = sqrt(d.x * d.x + d.y * d.y);
             f32 radius = t->radius;
             f32 distance = (f32)wide;
-            outside = distance > radius;
-            behind = PSVECDotProduct(&t->mtx.basis.z, &c->mtx.rot.z) < 0.0f;
-}
-
-static inline int TeleCheck(Arena& arena, PlayerData* p, u8* out) {
-    ObjSet* s;
-    if (arena.curSet < arena.nFiles) {
-        s = &arena.sets->data[arena.curSet];
-        if (s->teles && s->teles->count > 0 && s->teles->data[s->f10].b30) {
-            RaceCarRec* c = GetRaceCarRec(p->index);
-            bool outside;
-            int behind;
-            ReadTeleportGeometry(s, c, outside, behind);
+            bool outside = distance > radius;
+            int behind = PSVECDotProduct(&t->mtx.basis.z, &c->mtx.rot.z) < 0.0f;
             if (s->f10 == s->teles->count - 1 && outside) {
                 s->teles->data[s->f10].b30 = 0;
             } else {
@@ -2181,7 +2175,7 @@ inline void ObjSet::CheckTeleport(Phob* car) {
         if (distance < radius) {
             data[cur].b30 = 0;
             f10 = next;
-            teles->data[f10].b30 = 1;
+            Current()->b30 = 1;
         }
     }
 }
