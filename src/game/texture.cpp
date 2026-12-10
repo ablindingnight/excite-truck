@@ -54,13 +54,13 @@ struct TexListEntry {
     s32 refs;         // offset 0x0
     char name[32];    // offset 0x4
     s32 key;          // offset 0x24
-    void* gx;         // offset 0x28
+    GXTex* gx;        // offset 0x28
     TTHeader* res;    // offset 0x2C
     u8 shared;        // offset 0x30 (resource supplied by the caller)
     s32 kind;         // offset 0x34
     f32 size;         // offset 0x38 (smallest on-screen size this frame)
     s32 mip0Bytes;    // offset 0x3C
-    void* mip0;       // offset 0x40
+    GXTex* mip0;      // offset 0x40
     void* mip0Mem;    // offset 0x44
     s32 uses;         // offset 0x48
 };
@@ -80,18 +80,18 @@ void SetMemAlignment(int a);
 void UseMem2ForNextAlloc(void);
 int IsOutsideScene(void);
 void* SwizzlePalettedTexture(const GXTexDesc* d, const char* name);
-void* drCreateTexture(const GXTexDesc* d, const char* name);
-void ReleaseTextureResources(void* gx);
+GXTex* drCreateTexture(const GXTexDesc* d, const char* name);
+void ReleaseTextureResources(GXTex* gx);
 int HasFreeTextureSlot(void);
-void* LoadTextureHandle(void);
-void drReleaseTexture(void* gx);
-void LoadTextureObject(void* gx, int map);
-void BindLightmapTexture(void* gx);
-void SetRenderTargetTexture(void* gx);
+GXTex* LoadTextureHandle(void);
+void drReleaseTexture(GXTex* gx);
+void LoadTextureObject(GXTex* gx, int map);
+void BindLightmapTexture(GXTex* gx);
+void SetRenderTargetTexture(GXTex* gx);
 void CopyEfbToRenderTarget(void);
 void fn_802DB2C0(void* gx);
 void fn_802DB2C4(void* gx);
-void SetGroundTextureSlot(int i, void* gx);
+void SetGroundTextureSlot(int i, GXTex* gx);
 u32 GetMilliseconds(void);
 }
 
@@ -205,7 +205,7 @@ struct MipLoad {
     AsyncResource* res; // offset 0x0
     s32 tex;            // offset 0x4
     void* mem;          // offset 0x8
-    void* gx;           // offset 0xC
+    GXTex* gx;          // offset 0xC
     s32 wait;           // offset 0x10 (-1 loading, else discards still pending)
     MipLoad* next;      // offset 0x14
 };
@@ -213,7 +213,7 @@ struct MipLoad {
 // A mip0 discarded but kept until the GPU is done with it (0x14).
 struct MipDiscard {
     const char* name;   // offset 0x0
-    void* gx;           // offset 0x4
+    GXTex* gx;          // offset 0x4
     s32 frame;          // offset 0x8
     MipLoad* load;      // offset 0xC
     MipDiscard* next;   // offset 0x10
@@ -288,7 +288,7 @@ void UnloadTextureMip(s32 id);
 void DropTextureRef(s32 id);
 TexListEntry* AllocTexListEntry(void);
 TTHeader* CreateTextureHeader(u16 w, u16 h, u8 a, u8 b, u16 c, u8 d);
-void ReleaseTexResources(void* gx);
+void ReleaseTexResources(GXTex* gx);
 void LogTextureEvent(const char* name, const char* what);
 void MoveMipLoad(MipLoad** to, MipLoad** from, MipLoad* l);
 void UnlinkMipLoadNode(MipLoad** list, MipLoad* l);
@@ -401,7 +401,7 @@ void InitializeTextureDescriptor(GXTexDesc* d, const TTHeader* h, s32 mode, u32 
     }
 }
 
-void* CreateSceneTexture(const TTHeader* h, const char* name, int rt, u32 data, s32 kind) {
+GXTex* CreateSceneTexture(const TTHeader* h, const char* name, int rt, u32 data, s32 kind) {
     GXTexDesc d;
     if (!IsOutsideScene() && name != gMip0Name) {
         DebugPrint("texture: create %s in scene", name);
@@ -807,13 +807,13 @@ TTHeader* CreateTextureHeader(u16 w, u16 h, u8 fmt, u8 flags, u16 zhint, u8 wrap
     return t;
 }
 
-void* LoadTextureMip0(void* res, u32 data, s32 kind) {
+GXTex* LoadTextureMip0(void* res, u32 data, s32 kind) {
     TTHeader* h = (TTHeader*)res;
     FixupTextureHeader(h, "mip0", 0, kind);
     return CreateSceneTexture(h, gMip0Name, 0, data, kind);
 }
 
-void ReleaseTexResources(void* gx) { ReleaseTextureResources(gx); }
+void ReleaseTexResources(GXTex* gx) { ReleaseTextureResources(gx); }
 
 void LogTextureEvent(const char* name, const char* what) {}
 
