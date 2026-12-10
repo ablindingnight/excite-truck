@@ -4,6 +4,8 @@
 // Talks to: widgetwin (runs it as a menu), uistyle, gart, uidraw, musicplr, random.
 #include <string.h>
 #include "game/common.h"
+#include "game/credits.h"
+#include "game/uiapi.h"
 #include "game/random.h"
 #include "game/window.h"
 #include "game/widgetwin.h"
@@ -44,7 +46,6 @@ extern CreditsKeyEnabler* gCreditsKeyEnabler;
 extern u8 gCreditsSkippable;
 
 int GetSpecialUiAnimeState(const char*);
-f32 GetUIFrameTime(void);
 int CanSkipCredits(void);
 
 void SetCreditItemType(CreditItemFields* self, int kind);
@@ -215,7 +216,6 @@ void UpdateMusicTrackIndex(int);
 int PushMovie(const char*);
 int PopMovie(void);
 extern const char* gCreditsMovie;
-void ShowCredits(int before,u8 allowSkip,int after);
 
 }
 struct CreditVelocityArrayObservedNew {f32 values[2];};typedef char CreditVelocityArraySizeNew[sizeof(CreditVelocityArrayObservedNew)==8?1:-1];

@@ -5,6 +5,8 @@
 // (HandleKioskAttractLoop).
 // Talks to: mmain (caller), eve, unlocks, ident, profile, tutorial, gart, gtext.
 #include "game/common.h"
+#include "game/credits.h"
+#include "game/controls.h"
 #include "game/eve.h"
 #include "game/league.h"
 #include "game/driver.h"
@@ -156,7 +158,6 @@ int DisplayControllerTypeWarning(int) {
 char gKioskVersionText[0x40];  // version text buffer
 
 
-extern "C" const char* GetControllerConfigName(int index);  // controls.cpp: name from the control-type string table
 
 // A read-only menu value: shows the string-table name of the int it points at; Prev/Next do nothing (vtable
 // lbl_803438C0). Its inline methods are emitted at the end of this unit (0x802494F8..0x8024958C).
@@ -430,7 +431,6 @@ void FadeOutMenuMusic(void) {
 extern "C" {
 void SetControllerConfig(int a);
 void ClearKeyQueue(void);
-void ResetAllControls(void);
 int ShowKioskMenuScreen(void);
 int PlayMovieFile(const char* movie);
 void PlayMenuSong(int song);
@@ -541,7 +541,6 @@ void HandleTutorialMenu(void);
 void HandleRecordsMenu(void);
 void CompleteAllTutorials(void);
 void AddSneakerScores(void);
-void ShowCredits(int a, int b, int c);
 int RunDemoProfileMenu(void);
 
 // Demo main menu loop: dispatches the demo menu's choices until the title screen is left.

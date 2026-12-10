@@ -9,6 +9,8 @@
 #include <string.h>
 #include <stdio.h>
 #include "game/common.h"
+#include "game/controls.h"
+#include "game/res.h"
 #include "game/eve.h"
 #include "game/mcsys.h"
 #include "game/musicplr.h"
@@ -58,9 +60,6 @@ void GetCurrentDate(void* time);
 void SeedRandomGenerator(int id, u32 seed_hi, u32 seed_lo);
 int PlayMovieFile(const char* movie);
 
-void QueueResourceSet(const char* res);
-void ReleaseResourceSet(const char* res);
-void WaitForResourceSet(const char* res);
 
 void LoadOptionsFile(void);
 void InitVideo(int);
@@ -121,7 +120,6 @@ void CleanUpResources(void);
 void fn_80265D4C(void);
 
 void ClearRaceAbortRequest(void);
-void ResetAllControls(void);
 void InitDrivingOptions(void);
 void GameDoEve(int eve, int track);
 }

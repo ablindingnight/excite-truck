@@ -435,8 +435,6 @@ extern "C" {
 AsyncResourceSet* CreateAsyncResourceSet(s32 size, const char* name);
 int RestartAsyncResourceSet(AsyncResourceSet* s, const char* name);
 void DeleteAsyncResourceSet(AsyncResourceSet* s);
-void WaitForResourceSet(const char* name);
-void WaitForAsyncResourceSet(const char* name);
 void FindJointMatrixByName(s32 model, const char* name, const CarUIFrame** f);
 void InitWheelMods(void);
 void FreeWheelMods(void);

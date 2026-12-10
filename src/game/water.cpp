@@ -7,6 +7,7 @@
 // Talks to: world (reflection pass), mrender, gndtex, model, texture.
 #include <stdio.h>
 #include "game/common.h"
+#include "game/gndtex.h"
 #include "game/res.h"
 #include "game/ovlayout.h"
 #include "game/water.h"
@@ -75,8 +76,6 @@ int GetViewportY(void);
 int GetViewportHeight(void);
 int GetViewportWidth(void);
 void TransformWorldToScreen(const PVec* p, PVec* out);
-void BeginGroundDraw(void);
-void EndGroundDraw(void);
 void BeginTexturedDrawWorld(s32 tex);
 void fn_802DCFCC(s32 target, s32 dtex, f32 a, f32 b, s32 mask, u32 color);
 void DrawWaterGeometry(WVert* v, int nv, const u16* idx, int ni);

@@ -8,6 +8,7 @@
 #include "game/buildquery.h"
 #include "game/lerpv2.h"
 #include "game/common.h"
+#include "game/controls.h"
 #include "game/aiwidth.h"
 #include "game/aidriver.h"
 #include "game/phystask.h"
@@ -141,7 +142,6 @@ public:
 
 
 extern "C" {
-void GetControllerConfigName(void* a);
 CarBody* GetRaceCarRec(s32 id);
 void GetCarNumberString(s32 car, void* out);
 f32* GetLeague(int a);

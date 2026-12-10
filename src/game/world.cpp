@@ -9,6 +9,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
+#include "game/res.h"
 #include "game/cammgr.h"
 #include "game/driver.h"
 #include "game/random.h"
@@ -146,7 +147,6 @@ void LoadTimerEnd(const char* name);
 extern "C" {
 void SetSoundPlayerCount(int a);
 void SetSoundPlayerId(int i, int a);
-void WaitForResourceSet(const char* name);
 void DrawEfxSystems(int a);
 void DrawTrackObjects(void);
 void SetMorphWeight(int i, f32 v);

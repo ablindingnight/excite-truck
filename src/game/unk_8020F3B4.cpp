@@ -1,5 +1,6 @@
 #include <string.h>
 #include "game/common.h"
+#include "game/res.h"
 #include "game/physics.h"
 #include "game/ident.h"
 #include "game/random.h"
@@ -97,8 +98,6 @@ long FormatSongFileName(long arg0, long arg1, long arg2) {
 }
 
 extern char gRaceSongName[0x40];
-extern int IsResourceSetLoaded(const char *name);
-extern void WaitForResourceSet(const char *name);
 extern void LoadMp3Resource(int slot, const char *name);
 
 void LoadTrackMusicFiles(void) {

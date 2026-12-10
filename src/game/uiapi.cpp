@@ -9,6 +9,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
+#include "game/uiapi.h"
 #include "game/mixer.h"
 #include "game/file.h"
 #include "game/kernel.h"
@@ -1525,8 +1526,6 @@ extern "C" void PlayUISound(s32 arg0) {
     }
 }
 
-extern "C" void UIHideGroup(s32);
-extern "C" void UIShowGroup(s32);
 extern "C" s32 fn_802152CC(void);
 
 // UIOkBox: title + message with a single OK button (group 31 is hidden while it shows).
@@ -1836,7 +1835,6 @@ inline void UICustom::Slot1C(int x, int y) {
     handler->y = y;
 }
 
-extern "C" void UISetMenuIndex(s32);
 inline void UIYesNoHandler::Enter(void) {
     UISetMenuIndex(defaultNo == 0);
 }

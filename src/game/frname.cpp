@@ -2,6 +2,7 @@
 // car icons ("caricona.art", "caricons0.tex", ...). Names are guesses apart from the strings.
 #include <string.h>
 #include "game/common.h"
+#include "game/uiapi.h"
 #include "game/stats.h"
 #include "game/eve.h"
 #include "game/race.h"
@@ -17,9 +18,6 @@
 #include "game/menustate.h"
 
 
-extern "C" {
-void UIHideGroup(s32 s);
-}
 
 void operator delete(void* p);
 

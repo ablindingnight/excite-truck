@@ -137,7 +137,6 @@ void DecrementLayoutReference(void* p);
 void RegisterShadowCaster(CarModel* m);
 void ApplyStuntFog(s32 index);
 void RestoreStuntFog(void);
-void WaitForResourceSet(const char* name);
 int SyncOptionBool(int a, const char* name, u8* flag);
 void* GetPhysMessagePhobs(void);
 ModelInfo* GetModelInfo(s32 model);

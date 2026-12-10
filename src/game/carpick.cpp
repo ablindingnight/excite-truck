@@ -2,6 +2,7 @@
 // with the chassis/uv fields. Names are guesses apart from the strings.
 #include <string.h>
 #include "game/common.h"
+#include "game/uiapi.h"
 #include "game/eve.h"
 #include "game/ident.h"
 #include "game/valtable.h"
@@ -16,9 +17,6 @@
 #include "game/evemode.h"
 
 
-extern "C" {
-void UIHideGroup(s32 s);
-}
 
 void operator delete(void* p);
 
@@ -142,9 +140,6 @@ static inline int AnyUnlocked(int i) {
 }
 
 
-extern "C" {
-void UIShowGroup(s32 s);
-}
 extern f32 __float_max[];  // FLT_MAX (MSL)
 
 #include "game/strcopy.h"
@@ -292,7 +287,6 @@ inline void CarIconWidget::SetChoice(StatChoice c) {
 
 extern "C" {
 
-void UIShowGroup(s32 s);
 
 // The four functions below are written callee first (refill, poll, previous cup, next cup) and generated
 // deferred: the compiler then emits them in reverse order, which is where the target has them (next cup,

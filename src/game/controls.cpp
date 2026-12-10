@@ -6,6 +6,7 @@
 // Talks to: options, inputbind, ident, uiapi, widgets, physdriver.
 #include <string.h>
 #include "game/common.h"
+#include "game/controls.h"
 #include "game/league.h"
 #include "game/ident.h"
 #include "game/log.h"
@@ -148,7 +149,6 @@ public:
 typedef char CheckChoiceSize[sizeof(ControlsChoiceFields)==0x28?1:-1];
 void StepControlsChoice(ControlsChoiceFields* self, int direction);
 void GetControlChoiceBinding(ControlsChoiceFields* self, ControlInputFields* out);
-const char* GetControllerConfigName(int index);
 }
 
 
@@ -233,7 +233,6 @@ extern "C" {
 
 void ResetPlayerPads(void);
 void fn_802E8664(int);
-void ResetAllControls(void);
 
 
 // CaptionContext: game/menu.h.

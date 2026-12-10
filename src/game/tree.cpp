@@ -8,6 +8,7 @@
 // Talks to: treehit, gndtex, faninfo, surftype, mrender, texture, res.
 #include <string.h>
 #include "game/common.h"
+#include "game/gndtex.h"
 #include "game/unk_80127398.h"
 #include "game/tedash.h"
 #include "game/surftype.h"
@@ -50,8 +51,6 @@ void BeginTexturedDrawWorld(void* p);
 void EndTexturedDraw(void);
 void BeginGroundModelBatch(s32 model, s32 tex);
 void EndGroundModelBatch(void);
-void BeginGroundDraw(void);
-void EndGroundDraw(void);
 s32 GetViewCamera(int i);
 }
 

@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
+#include "game/uiapi.h"
 #include "game/ident.h"
 #include "game/rmemcard.h"
 #include "game/mcsys.h"
@@ -71,14 +72,11 @@ extern "C" {
 int RunNameEntryMenu(char*, int);
 int IsCareerPathDoneInSlot(int, int);
 int IsChallengePathDoneInSlot(int, int);
-void UIHideGroup(int);
 extern char gProfileMenuSlotNames[4][18];
 extern int gProfileMenuIcons[4];
 extern char* gSelectedSlotName;
 void MemCardSystemLoad(void);
 int ShowYesNoDialogWithPoll(const char* title, const char* message, int (*poll)(int*));
-void UIDisableGroup(int item);
-void UISetMenuIndex(int item);
 int GetGTextFontHeight(int font);
 void CalculateScreenPosition(f32*, f32*, int, int);
 void DrawColoredQuad(u32, f32, f32, f32, f32, f32);

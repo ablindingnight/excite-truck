@@ -5,6 +5,7 @@
 #include <revolution/MTX/vec.h>
 #include <string.h>
 #include "game/common.h"
+#include "game/gndtex.h"
 #include "game/kernel.h"
 #include "game/res.h"
 #include "game/ground.h"
@@ -145,8 +146,6 @@ void LoadSwlMapTexture(void);
 void FreeSwlMap(void);
 void LoadAllPreloaders(void);
 void ResetPreloaders(void);
-void BeginGroundDraw(void);
-void EndGroundDraw(void);
 }
 
 void* operator new[](size_t size, const char* name);

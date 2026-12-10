@@ -3,6 +3,7 @@
 // Layout "namenter.lyt". Talks to: keyboard, ident, opsound.
 #include <string.h>
 #include "game/common.h"
+#include "game/uiapi.h"
 #include "game/ident.h"
 #include "game/uianime.h"
 #include "game/moduletag.h"
@@ -21,8 +22,6 @@ void IdentSetDefaultName(const char* name, int slot);
 #include "game/keycode.h"
 
 extern "C" {
-void UIHideGroup(int sound);
-void UIShowGroup(int sound);
 void ShowWirelessWarning(void);
 void StringListAdd(StringList* l, const char* s, int a);
 int UIDoMappedDialog(MenuDesc* desc, int x, int y, int a);

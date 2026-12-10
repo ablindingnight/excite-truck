@@ -5,6 +5,8 @@
 // guesses apart from the strings.
 // Talks to: options, opsound, ident, unk_8020F3B4 (track music), eventpath, locale, gtext.
 #include "game/common.h"
+#include "game/credits.h"
+#include "game/uiapi.h"
 #include "game/eventpath.h"
 #include "game/ident.h"
 #include "game/options.h"
@@ -43,12 +45,7 @@ void IdentClearSlot(void);
 extern "C" {
 int IsChallengePathDone(int a);
 int UIGroupIsVisible(int sound);
-void UIHideGroup(int sound);
-void UIShowGroup(int sound);
-void UIDisableGroup(int sound);
 void UIEnableGroup(int sound);
-int UIGetMenuIndex(void);
-void UISetMenuIndex(int a);
 int ShowYesNoDialogSimple(const char* head, const char* body, int a);
 void EditDefaultPlayerName(int slot);
 void ShowSoundOptions(void);
@@ -69,7 +66,6 @@ void MixerSetSoundMode(s32 mode);
 s32 GetDisplayType(void);
 u8 IsCareerPathFullyUnlocked(int a);
 void MenuDoControlUnified(void);
-void ShowCredits(int a, int b, int c);
 void* gTextGetFont(const char* font);
 void ReleaseGTextFont(void* font);
 int ConfirmEraseBody(int unused);

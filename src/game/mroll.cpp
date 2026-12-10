@@ -4,6 +4,7 @@
 // Roll call: MenuDoRollCall, CarPicker, ColorPick.
 // Talks to: carstats, driver, carclass, gart, gtext, interlude.
 #include "game/common.h"
+#include "game/uiapi.h"
 #include "game/carclass.h"
 #include "game/rjoy.h"
 #include "game/joy.h"
@@ -167,9 +168,6 @@ CarStats* CarStatsLookup(const char* chassis);
 static inline s32 Min(s32 a, s32 b) { return b < a ? b : a; }
 
 // The body colour chooser of the car picker.
-extern "C" {
-void PlayUISound(int s);
-}
 
 static inline f32 Clamp01(f32 v) {
     f32 t = 1.0f < v ? 1.0f : v;
@@ -407,10 +405,6 @@ struct FocusGroup {
 
 extern s32 gJoinLeaveFrames;
 
-extern "C" {
-void UIShowGroup(int s);
-void UIHideGroup(int s);
-}
 
 class JoinLeaveWidget : public MenuState {
 public:
@@ -1036,7 +1030,6 @@ void JoinLeaveWidget::Update(void) {
 
 extern "C" {
 
-void PlayUISound(int s);
 
 // Join/leave input: Back steps a player back (or leaves), Enter confirms, joins or starts the race.
 }  // extern "C"

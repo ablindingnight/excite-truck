@@ -2,6 +2,7 @@
 // passed, the current one and the locked ones. Names are guesses apart from the element names.
 // Layout "tutorial.lyt"; the sets are set1 to set4. Talks to: tutorial, ident, opsound.
 #include "game/common.h"
+#include "game/uiapi.h"
 #include "game/ident.h"
 #include "game/uianime.h"
 #include "game/moduletag.h"
@@ -28,11 +29,6 @@ int CountTutorialEvents(void);       // set count
 void* FindTutorialEvent(int set);
 int CountEventChallenges(void* set);  // lessons in a set
 void RunTutorialEvent(int set);
-void UIHideGroup(int id);
-void UIShowGroup(int id);
-void UIDisableGroup(int id);
-void UISetMenuIndex(int index);
-int UIGetMenuIndex(void);
 }
 
 int gNextLessonSet;  // set holding the next lesson

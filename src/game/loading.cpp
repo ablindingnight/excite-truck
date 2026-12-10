@@ -5,6 +5,7 @@
 // Talks to: gtext, gart, uidraw, stats, grades, gameloop, locale.
 #include <string.h>
 #include "game/common.h"
+#include "game/res.h"
 #include "game/stats.h"
 #include "game/eve.h"
 #include "game/difficulty.h"
@@ -88,7 +89,6 @@ class LocString;
 extern "C" {
 extern s32 gScreenWidth;  // screen width
 extern s32 gScreenHeight;  // screen height
-void WaitForResourceSet(const char* name);
 void* gTextGetFont(const char* name);  // load font
 void ReleaseGTextFont(void* font);
 void DrawColoredText(const char* text, void* font, f32 x, f32 y, u32 color, int align, f32 scale, f32 a, f32 b);

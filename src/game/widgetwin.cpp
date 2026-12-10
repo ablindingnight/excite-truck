@@ -4,6 +4,7 @@
 // runs it until it reports a result and fades it out again. Names are guesses apart from the strings.
 // RunWindow is the modal loop. Talks to: window, uianime, mrender, uidraw, eventq, keybd.
 #include "game/common.h"
+#include "game/uiapi.h"
 #include "game/joy.h"
 #include "game/keybd.h"
 #include "game/eventq.h"
@@ -92,7 +93,6 @@ int IsRaceAbortRequested(void);  // defined char in unk_80127398.cpp; MWCC calle
 #else
 char IsRaceAbortRequested(void);  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
 #endif
-void PlayUISound(int sound);
 void ResumeGameTime(void);
 void PushUiAnimeState(void);
 void OpenWindowWidgets(Window* w);
@@ -100,7 +100,6 @@ void CallWindowFade(Window* w, int phase, WinFade* fade, f32 t);
 void fn_801282E8(void);
 void UpdateGlobalTime(void);
 void RunWidgetWindowFrame(void);
-f32 GetUIFrameTime(void);
 void SetUiAnimeReverse(void);
 void fn_80216194(void);
 void CloseWindowWidgets(Window* w);

@@ -5,6 +5,7 @@
 // Also saves the chosen colour; UnlockScreen shows the unlocks.
 // Talks to: caruimod (3D truck), driver, carstats, carclass, unlocks, gart, uiobjs.
 #include "game/common.h"
+#include "game/uiapi.h"
 #include "game/carclass.h"
 #include "game/ident.h"
 #include "game/keybd.h"
@@ -111,10 +112,8 @@ struct GarageFlags {
 extern "C" {
 void fn_8024739C(u8* p);
 int GetButtonState(u32 ch, int feature);
-void PlayUISound(int s);
 void gxForgetTexture(u8* p);
 f32 GetWidgetWindowFade(void);  // menu fade-in (0..1)
-void UIHideGroup(int s);
 }
 
 void operator delete(void* p);
@@ -707,10 +706,6 @@ extern "C" UIObjects* CreateUIObjects(void);
 
 // The car unlock screen's state (vtable __vt__12UnlockScreen): walks `list`, revealing each unlocked car with the
 // trophy cue.
-extern "C" {
-void UIShowGroup(int s);
-f32 GetUIFrameTime(void);
-}
 
 
 class UnlockScreen : public MenuState {
@@ -909,7 +904,6 @@ public:
 
 u8* CreateChassisList(int n) { return (u8*)new ("ChassisList") ChassisList(n); }
 
-f32 GetUIFrameTime(void);
 
 static inline void UpdateSlotAnims(SlotStrip* cp) {
     int i;
@@ -1152,11 +1146,6 @@ int ColorPick::Key(int key) {
     return 0;
 }
 
-extern "C" {
-
-void UIShowGroup(int s);
-
-}  // extern "C"
 
 void CarSlotList::Update(void) {
     int on;

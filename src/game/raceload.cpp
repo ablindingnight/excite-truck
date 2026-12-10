@@ -5,6 +5,7 @@
 // Talks to: gamedo (caller), res, driver, spubank, menumus, loadtimer, heightfld.
 #include <string.h>
 #include "game/common.h"
+#include "game/res.h"
 #include "game/league.h"
 #include "game/file.h"
 #include "game/loadtimer.h"
@@ -22,9 +23,6 @@
 #include "game/cartypes.h"
 
 extern "C" {
-void QueueResourceSet(const char* name);
-void ReleaseResourceSet(const char* name);
-void WaitForResourceSet(const char* name);
 void fn_801DCDA0(void);
 void FreeTrackHeightfield(void);
 void LoadSoundSamples(const char* name);

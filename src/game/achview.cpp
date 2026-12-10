@@ -3,6 +3,7 @@
 // helpers. Names are guesses apart from the strings.
 #include <revolution/MTX/vec.h>
 #include "game/common.h"
+#include "game/uiapi.h"
 #include "game/res.h"
 #include "game/window.h"
 #include "game/widgetwin.h"
@@ -59,8 +60,6 @@ public:
 
 extern "C" {
 void gxForgetTexture(u8* p);
-void UIShowGroup(int s);
-void UIHideGroup(int s);
 }
 
 const char* AchievementsGetLevelModel(int cat, int level);
@@ -155,7 +154,6 @@ int AchievementsGetLevel(int category, s32 value);
 int AchievementsGetLevelCount(int category);
 extern f32 __float_epsilon[];  // FLT_EPSILON
 extern "C" void StopSpecialUiAnime(const char* name);
-extern "C" f32 GetUIFrameTime(void);
 extern u8 gAchievementDemo;     // demo: show every category one step ahead
 extern f32 gTrophyAngle;     // trophy spin angle
 extern f32 gTrophyViewDir[3];  // smoothed view direction
@@ -951,7 +949,6 @@ inline void TrophyController::Update(void) {
     }
 }
 
-extern "C" void PlayUISound(int s);
 
 
 // Moves the shown level by d within [1, unlocked]; a bump sound when it can't move.

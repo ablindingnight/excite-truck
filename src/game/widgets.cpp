@@ -5,6 +5,7 @@
 #include <string.h>
 #include <stddef.h>
 #include "game/common.h"
+#include "game/uiapi.h"
 #include "game/keybd.h"
 #include "game/gtime.h"
 #include "game/widgetwin.h"
@@ -77,7 +78,6 @@ extern "C" {
 void DrawTabBoxBackground(float,float,float,float);
 void SelectNextNavItem(UIWidget*);void UpdateNavigationSelection(UIWidget*);
 
-float GetUIFrameTime();
 int GetUIWidgetGroup();extern "C++" void operator delete[](void* p);
 void InitializeWidgetFragment(UIWidget*,int,int,int,int,int);
 void UpdateWidgetBounds(UILabel*);

@@ -4,6 +4,7 @@
 // Talks to: options, mixer.
 #include <string.h>
 #include "game/common.h"
+#include "game/uiapi.h"
 #include "game/options.h"
 #include "game/musicplr.h"
 #include "game/uianime.h"
@@ -38,7 +39,6 @@ static inline MenuItem VolumeItem(const char* n, f32* v, f32 lo, f32 hi) {
 
 extern "C" {
 void StringListAdd(StringList* l, const char* s, int a);
-void UIHideGroup(int sound);
 void OptionsDefault(int section);
 s32 GetMixerCount(void);  // mixer count
 Mixer* GetMixerByIndex(int i);

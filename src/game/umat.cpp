@@ -15,7 +15,6 @@
 #include "game/arrayref.h"
 
 extern "C" {
-void WaitForAsyncResourceSet(const char* name);
 void CreateGMaterial(ValueNode* n, ValueNode* ground);
 void AddSetPlacer(ValueNode* n);
 s32 FindGMatByName(const char* name);

@@ -397,7 +397,6 @@ enum InterludeInterpType {
 };
 
 // IFrame: common.h's PlainValMatrix.
-extern "C" void QuatSlerp(Quat* out, Quat* a, Quat* b, f32 t);  // slerp
 
 static inline void RotToQuat(const Mat3* r, Quat* q) {
     const f32(*m)[3] = (const f32(*)[3])r;

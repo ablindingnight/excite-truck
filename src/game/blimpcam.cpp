@@ -281,7 +281,6 @@ extern f32 gOrbitCamPitch;        // its pitch
 extern u32 gPadCamLastTime;        // the pad camera's last update time (ms)
 s32* GetJoyButtonMap(void);
 int ReadKeyState(FreePad* out);
-void QuatSlerp(Quat* out, Quat* a, Quat* b, f32 t);
 
 static __inline void MtxToQuatAxis(f32 (*m)[3], Quat* q) {
     f32* v = &q->x;

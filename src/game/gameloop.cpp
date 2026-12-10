@@ -8,6 +8,7 @@
 // Talks to: world, physics, overlay, escape, awards, cammgr, voldash, tedash and the other debug dashes.
 #include <string.h>
 #include "game/common.h"
+#include "game/res.h"
 #include "game/league.h"
 #include "game/cammgr.h"
 #include "game/physics.h"
@@ -71,7 +72,6 @@ int fn_80204024(void);
 void BeginWorld(RaceSetup* rs);
 void SetWorldCallback(void (*fn)(void), const char* name);
 void ClearWorldCallback(void (*fn)(void));
-void WaitForResourceSet(const char* name);
 void LoadUiFont(void);
 void StartAwardRecordAnimation(void);
 void LoadTutorialAssets(void);

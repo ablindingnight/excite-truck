@@ -7,6 +7,7 @@
 // Talks to: gtext, gart, uidraw, image, res, kernel.
 #include <string.h>
 #include "game/common.h"
+#include "game/uiapi.h"
 #include "game/joy.h"
 #include "game/vidsetup.h"
 #include "game/kernel.h"
@@ -34,12 +35,7 @@
 #define PTR(p, o) (*(u8**)((u8*)(p) + (o)))
 
 extern "C" {
-void PlayUISound(int s);
-void UISetMenuIndex(int a);
 void UpdateUIPulse(int a);
-void UIShowGroup(int s);
-void UIDisableGroup(int i);
-void UIHideGroup(int s);
 void ReleaseImage(u8* p);
 void ReleaseGTextFont(u8* p);
 u8* gxGetImage(const char* name);

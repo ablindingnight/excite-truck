@@ -5,6 +5,7 @@
 // ripple pass. Names are guesses apart from the strings.
 // Talks to: gx, tevbink, texture, drsurf, gmat.
 #include "game/common.h"
+#include "game/gndtex.h"
 #include "game/gx.h"
 #include "game/log.h"
 #include "game/moduletag.h"

@@ -266,7 +266,6 @@ extern "C" {
 void DrawWholeModel(void* model, const PlainValMatrix* f);
 void mrModelDraw(void* model);
 void AddMListObject(void* scene, TrackInst* inst);
-void QuatSlerp(Quat* out, Quat* a, Quat* b, f32 t);
 }
 
 #include "game/mat3_inl.h"

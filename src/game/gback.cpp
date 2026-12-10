@@ -5,6 +5,7 @@
 // Talks to: texture, res, uidraw, mrender.
 #include <string.h>
 #include "game/common.h"
+#include "game/uiapi.h"
 #include "game/random.h"
 #include "game/res.h"
 #include "game/uidraw.h"
@@ -22,7 +23,6 @@ void* operator new(size_t size, const char* tag);
 
 // BMtx: common.h's PlainValMatrix.
 extern "C" {
-f32 GetUIFrameTime(void);                      // frame time
 const Mat3* GetTopUIContext(void);              // camera
 void TransformPointByMtx(ValVec3* out, const ValVec3* v, const Mat3* m);
 void BeginTexturedDrawWithMatrix(int tex, const PlainValMatrix* m);

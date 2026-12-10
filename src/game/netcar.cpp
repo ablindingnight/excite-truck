@@ -88,7 +88,6 @@ struct BodyDesc;
 
 
 extern "C" {
-void QuatSlerp(Quat* out, const Quat* a, const Quat* b, f32 t);  // slerp
 void SetCarSteering(CarBody* b, f32 v);
 void SetCarThrottle(CarBody* b, f32 v);
 void SetCarBrake(CarBody* b, f32 v);

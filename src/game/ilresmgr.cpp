@@ -4,6 +4,7 @@
 // Talks to: idealres, idealline, arenabnd, random.
 #include <string.h>
 #include "game/common.h"
+#include "game/res.h"
 #include "game/random.h"
 #include "game/mem.h"
 #include "game/log.h"
@@ -27,7 +28,6 @@ struct IdealLineRes;
 struct Region;
 
 extern "C" {
-void WaitForResourceSet(const char* res);
 const char* GetWorldRaceSetup(void);  // track name
 IdealLineRes* LoadIdealLineResource(const char* name);
 void FreeIdealLineResources(IdealLineRes** pr);

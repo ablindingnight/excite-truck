@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "game/common.h"
+#include "game/uiapi.h"
 #include "game/res.h"
 #include "game/mrender.h"
 #include "game/log.h"
@@ -103,7 +104,6 @@ void AppendNodeToUIList(const Style* s);
 const Style* GetTopUIContext(void);
 void AnimateWidgetFadeOut(Widget* w, f32 t);
 void FadeInWidget(Widget* w, f32 t);
-void PlayUISound(int sound);
 }
 
 u8 gKeySoundSuppressed;  // keys muted

@@ -16,9 +16,6 @@
 // The camera record (cammgr/namedcam): game/camrec.h's CamRec (its pose at 0x58).
 #include "game/camrec.h"
 
-extern "C" {
-void QuatSlerp(Quat* out, Quat* a, Quat* b, f32 t);  // slerp
-}
 
 
 static inline void MtxToQuatAxis(f32 (*m)[3], Quat* q) {

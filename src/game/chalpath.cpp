@@ -5,6 +5,7 @@
 // Main function: MenuDoChallengeMode (map, unlock messages, vehicle choice, launching the event).
 // Talks to: eve, driver, ident, recscreen, gtext, gart, uidraw.
 #include "game/common.h"
+#include "game/uiapi.h"
 #include "game/achieve.h"
 #include "game/grades.h"
 #include "game/eve.h"
@@ -49,11 +50,9 @@ public:
 };
 
 extern "C" {
-void UIHideGroup(int s);
 void UpdateUIPulse(int a);
 void ShowEventRecordsMenu(u8* p, s32 a);
 void ReleaseGTextFont(u8* p);
-void UIShowGroup(int s);
 }
 
 void operator delete(void* p);

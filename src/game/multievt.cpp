@@ -5,6 +5,8 @@
 // ChooseMultiplayerEvent and at the end of the unit, and the two this-adjust thunk pairs (0x8024BDDC..) are the compiler's.
 // Talks to: eve, race, options, eventpath, mroll, gart.
 #include "game/common.h"
+#include "game/controls.h"
+#include "game/uiapi.h"
 #include "game/eve.h"
 #include "game/race.h"
 #include "game/options.h"
@@ -56,14 +58,8 @@ public:
 };
 
 extern "C" {
-void GetControllerConfigName(u32 a);
-s32 UIGetMenuIndex(void);
-void UISetMenuIndex(s32 a);
 int AreFirstTwoControllersConnected(void);
 int ChooseMultiplayerEvent(s32* track, s32* eve, s32* diff, int testing);
-void UIShowGroup(int s);
-void UIHideGroup(int s);
-void UIDisableGroup(int i);
 }
 
 void operator delete(void* p);

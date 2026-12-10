@@ -17,4 +17,19 @@ void LoadResourceSetNow(const char* name);
 }
 #endif
 
+// res.cpp's functions, as it defines them.
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+void WaitForResourceSet(const char* name);
+void QueueResourceSet(const char* name);
+void ReleaseResourceSet(const char* name);
+void WaitForAsyncResourceSet(const char* name);
+int IsResourceSetLoaded(const char* name);
+
+#ifdef __cplusplus
+}
+#endif
+
 #endif

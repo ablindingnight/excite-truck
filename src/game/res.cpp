@@ -852,9 +852,6 @@ int InitializeTocLib(void) {
     return 1;
 }
 
-void QueueResourceSet(const char* name);
-void WaitForResourceSet(const char* name);
-void ReleaseResourceSet(const char* name);
 
 void LoadResourceSetNow(const char* name) {
     QueueResourceSet(name);

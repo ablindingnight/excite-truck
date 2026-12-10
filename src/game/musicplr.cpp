@@ -5,6 +5,7 @@
 // Talks to: sound, options, ident, bg.
 #include <stdio.h>
 #include "game/common.h"
+#include "game/res.h"
 #include "game/options.h"
 #include "game/musicplr.h"
 #include "game/kernel.h"
@@ -68,10 +69,6 @@ int RegisterOptionCallback(const char* name, void (*cb)(void));
 void RemoveOptionCallback(int handle, void (*cb)(void));
 void RegisterBackgroundTask(void (*fn)(void), const char* name);
 void RemoveBackgroundFunction(void (*fn)(void));
-int IsResourceSetLoaded(const char* name);
-void WaitForResourceSet(const char* name);
-void QueueResourceSet(const char* name);
-void ReleaseResourceSet(const char* name);
 MusicVoice* CreateSound2DInPlace(const char* name, int flags, u8* buf, int size);
 void DestroyGameSound(MusicVoice* v);
 }

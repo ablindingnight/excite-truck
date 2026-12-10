@@ -153,7 +153,6 @@ extern f32 __float_epsilon[];  // FLT_EPSILON
 
 extern "C" {
 s32 SetFogEnabled(s32 mode);
-void QuatSlerp(Quat* out, const Quat* a, const Quat* b, f32 t);  // slerp
 void DrawWholeModel(s32 model, f32 m[4][3]);
 void DrawModelMasked(s32 model, f32 m[4][3], s32 a, u32 mask);
 // PROVISIONAL-GTEXT-CROSSCLASS-SOURCE-ORDER: actual callee whole-equal; original relative class order unproven.

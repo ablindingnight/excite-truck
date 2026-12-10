@@ -2372,7 +2372,6 @@ void DrawBetaPopupStub(int, int, int) {}
 extern f32 gBetaTimeLimitScale;
 
 extern "C" {
-void WaitForResourceSet(const char* res);
 
 // The retail data keeps this track name before the lap-limit strings.
 namespace {

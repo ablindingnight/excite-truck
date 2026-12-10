@@ -5,6 +5,7 @@
 // Talks to: achview, frname, carpick, stats, locale, uidraw.
 #include <string.h>
 #include "game/common.h"
+#include "game/uiapi.h"
 #include "game/grades.h"
 #include "game/race.h"
 #include "game/ident.h"
@@ -23,10 +24,6 @@
 #include "game/keycode.h"
 
 
-extern "C" {
-s32 UIGetMenuIndex(void);
-void UISetMenuIndex(s32 a);
-}
 
 void operator delete(void* p);
 
@@ -117,8 +114,6 @@ extern f32 __float_max[];  // FLT_MAX (MSL)
 
 extern "C" {
 s32 GetActiveWidgetWindow(void);
-void UIHideGroup(s32 s);
-void UIShowGroup(s32 s);
 
 /* Helper name unproven: read the existing saved choice without copying it. */
 static inline void ConfigureRecordChoice(RecordIcon* icon, const VehicleChoice& c) {

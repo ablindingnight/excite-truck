@@ -7,4 +7,15 @@ struct Quat {
     f32 x, y, z, w;
 };
 
+// quat.cpp's functions, as it defines them.
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+void QuatSlerp(Quat* out, const Quat* a, const Quat* b, f32 t);
+
+#ifdef __cplusplus
+}
+#endif
+
 #endif

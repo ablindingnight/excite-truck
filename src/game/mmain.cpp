@@ -4,6 +4,7 @@
 // (the real main menu, in popwarn.cpp) or the E3 kiosk loop ("mmain: e3 demo mode!").
 // Talks to: popwarn, mcsys, eventpath, eve.
 #include "game/common.h"
+#include "game/controls.h"
 #include "game/eventpath.h"
 #include "game/eve.h"
 #include "game/mcsys.h"
@@ -19,7 +20,6 @@
 extern "C" {
 void fn_802E6CA4(int a);
 void MemCardSystemLoad(void);
-void ResetAllControls(void);
 void InitDrivingOptions(void);
 void MenuDoDemo(void);
 void HandleKioskAttractLoop(void);
