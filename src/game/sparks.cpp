@@ -744,7 +744,7 @@ void SparkSys::DrawAll(const VecMatrix* cam, const VecMatrix* prev) {
         p.x -= prev->origin.x;
         p.y -= prev->origin.y;
         p.z -= prev->origin.z;
-        MulVec(&p, &p, (const Vec*)&m);
+        MulVecM(&p, &p, &m);
         const Vec& eye = cam->origin;
         p.x = p.x + eye.x;
         p.y = p.y + eye.y;

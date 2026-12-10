@@ -694,7 +694,7 @@ void SplashCarInPool(WaterPool* p, const WaterCarEntry* e) {
     ModelInfo* m = GetModelInfo(GetCarSecondLodModel(e->index < 8 ? gCarModels[e->index] : 0));
     WaterCar* car = e->car;
     Vec c;
-    MulVec(&c, (Vec*)&m->center, car->axes);
+    MulVec(&c, &m->center, car->axes);
     c.x = c.x + car->pos.x;
     c.y = c.y + car->pos.y;
     c.z = c.z + car->pos.z;

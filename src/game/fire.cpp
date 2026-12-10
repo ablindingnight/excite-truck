@@ -737,7 +737,7 @@ void EngineFireMan::Draw(void) {
     for (int i = 0; i < GetEfxCarCount(); i++) {
         if (cars[i].t > 0.0f) {
             const FireCar* c = GetEfxCar(i);
-            MulVec(&p, (const Vec*)&cars[i].pos, c->axes);
+            MulVec(&p, &cars[i].pos, c->axes);
             p.x = p.x + c->pos.x;
             p.y = p.y + c->pos.y;
             p.z = p.z + c->pos.z;
@@ -754,7 +754,7 @@ void EngineFireMan::Set(int i, u8 on) {
             cars[i].t = GetWorldTime();
             const FireCar* c = GetEfxCar(i);
             Vec p;
-            MulVec(&p, (const Vec*)&cars[i].pos, c->axes);
+            MulVec(&p, &cars[i].pos, c->axes);
             p.x = p.x + c->pos.x;
             p.y = p.y + c->pos.y;
             p.z = p.z + c->pos.z;
@@ -766,7 +766,7 @@ void EngineFireMan::Set(int i, u8 on) {
 void EngineFireMan::Emit(EngineEntry* e) {
     const FireCar* c = GetEfxCar(e - cars);
     Vec p;
-    MulVec(&p, (const Vec*)&e->pos, c->axes);
+    MulVec(&p, &e->pos, c->axes);
     p.x = p.x + c->pos.x;
     p.y = p.y + c->pos.y;
     p.z = p.z + c->pos.z;
