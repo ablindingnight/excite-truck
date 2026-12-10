@@ -5,6 +5,7 @@
 // Names are guesses apart from the message.
 #include "game/common.h"
 #include "game/tadds.h"
+#include "game/tscale.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 #include <revolution/MTX/vec.h>
@@ -96,11 +97,6 @@ extern f32 __float_epsilon[];  // FLT_EPSILON
 static f32 PlaneDist(const RVec3* n, const RVec3* p, const RVec3* o);
 
 
-static inline void Scale(RVec3* v, f32 k) {
-    v->x = v->x * k;
-    v->y = v->y * k;
-    v->z = v->z * k;
-}
 
 SpringCar::SpringCar(Controller* c) { ctl = c; }
 
@@ -297,7 +293,7 @@ void SpringWall::Set(WallObj* w, SpringCar* car, const RVec3* other) {
         n = *(RVec3*)w->plane;
         TAddS(&p, &car->mtx.pos, &car->vel, -0.016683351f);
         if (other && PSVECDotProduct((const Vec*)other, (const Vec*)&n) < 0.0f) {
-            Scale(&n, -1.0f);
+            TScale(&n, &n, -1.0f);
         }
         dist = PlaneDist(&n, &p, &w->plane->origin);
         vel = PSVECDotProduct((const Vec*)&car->vel, (const Vec*)&n);
