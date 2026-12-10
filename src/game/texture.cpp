@@ -6,6 +6,8 @@
 // Talks to: drtex (hardware objects), res, gndtex; used by all drawing code.
 #include <string.h>
 #include "game/common.h"
+#include "game/mem.h"
+#include "game/kernel.h"
 #include "game/texture.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -71,8 +73,6 @@ void* ResourceGet(const char* name, u32 type, u32* version, u32* size, u8* first
 void ReleaseResource(void* res);
 AsyncResource* ResourceGetStream(const char* name, u32 type, u32* version);
 void DeleteAsyncResource(AsyncResource* r);
-void SetMemAlignment(int a);
-void UseMem2ForNextAlloc(void);
 int IsOutsideScene(void);
 void* SwizzlePalettedTexture(const GXTexDesc* d, const char* name);
 GXTex* drCreateTexture(const GXTexDesc* d, const char* name);
@@ -87,7 +87,6 @@ void CopyEfbToRenderTarget(void);
 void fn_802DB2C0(void* gx);
 void fn_802DB2C4(void* gx);
 void SetGroundTextureSlot(int i, GXTex* gx);
-u32 GetMilliseconds(void);
 }
 
 struct SimpleHeap;

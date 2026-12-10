@@ -5,6 +5,7 @@
 // ripple pass. Names are guesses apart from the strings.
 // Talks to: gx, tevbink, texture, drsurf, gmat.
 #include "game/common.h"
+#include "game/gx.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/blendpair.h"
@@ -29,10 +30,7 @@
 #include <math.h>
 
 extern "C" {
-void* AllocDynData(u32 size);  // frame allocation
-void UseGxLightSet(int a);
 void DrawColVtxTriangles(int a, int b, int c, int d);
-void ResetGxState(void);
 void SetupTextureGeneration(void);
 void SetupGroundLayersTev(void);
 void ResetTevSwapModes(void);
