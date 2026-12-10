@@ -193,39 +193,7 @@ static inline void Wrap(f32& v, f32 step) {
 
 typedef Mat3 TBasis;
 
-// out = a * b
-static inline void MulBasis(TBasis* out, const TBasis* a, const TBasis* b) {
-    if (out == a || out == b) {
-        f32 xx = Dot(b->x.x, a->x.x, b->y.x, a->x.y, b->z.x, a->x.z);
-        f32 yx = Dot(b->x.x, a->y.x, b->y.x, a->y.y, b->z.x, a->y.z);
-        f32 zx = Dot(b->x.x, a->z.x, b->y.x, a->z.y, b->z.x, a->z.z);
-        f32 xy = Dot(b->x.y, a->x.x, b->y.y, a->x.y, b->z.y, a->x.z);
-        f32 yy = Dot(b->x.y, a->y.x, b->y.y, a->y.y, b->z.y, a->y.z);
-        f32 zy = Dot(b->x.y, a->z.x, b->y.y, a->z.y, b->z.y, a->z.z);
-        f32 xz = Dot(b->x.z, a->x.x, b->y.z, a->x.y, b->z.z, a->x.z);
-        f32 yz = Dot(b->x.z, a->y.x, b->y.z, a->y.y, b->z.z, a->y.z);
-        f32 zz = Dot(b->x.z, a->z.x, b->y.z, a->z.y, b->z.z, a->z.z);
-        out->x.x = xx;
-        out->y.x = yx;
-        out->z.x = zx;
-        out->x.y = xy;
-        out->y.y = yy;
-        out->z.y = zy;
-        out->x.z = xz;
-        out->y.z = yz;
-        out->z.z = zz;
-    } else {
-        out->x.x = Dot(b->x.x, a->x.x, b->y.x, a->x.y, b->z.x, a->x.z);
-        out->y.x = Dot(b->x.x, a->y.x, b->y.x, a->y.y, b->z.x, a->y.z);
-        out->z.x = Dot(b->x.x, a->z.x, b->y.x, a->z.y, b->z.x, a->z.z);
-        out->x.y = Dot(b->x.y, a->x.x, b->y.y, a->x.y, b->z.y, a->x.z);
-        out->y.y = Dot(b->x.y, a->y.x, b->y.y, a->y.y, b->z.y, a->y.z);
-        out->z.y = Dot(b->x.y, a->z.x, b->y.y, a->z.y, b->z.y, a->z.z);
-        out->x.z = Dot(b->x.z, a->x.x, b->y.z, a->x.y, b->z.z, a->x.z);
-        out->y.z = Dot(b->x.z, a->y.x, b->y.z, a->y.y, b->z.z, a->y.z);
-        out->z.z = Dot(b->x.z, a->z.x, b->y.z, a->z.y, b->z.z, a->z.z);
-    }
-}
+#include "game/mat3_inl.h"
 
 
 
@@ -725,7 +693,7 @@ void DustTrail::Impact(const TrailEvent* e) {
             EmitParticles(event, &q, &v2);
             MadV3(&q, &c, &m.x, - 0.5f);
             EmitParticles(event, &q, &v2);
-            MulBasis(&m, pr, &m);
+            Mat3Mul(&m, pr, &m);
         }
         st[e->who].lastHit = now;
     }
