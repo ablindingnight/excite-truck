@@ -24,4 +24,14 @@ enum PhysicsPauseRequest {
     kPauseReqResume = 2
 };
 
+// RaceMode::mode, the low byte of StartPhysicsMode's argument (the bits above it are flags). Names
+// 0-3 come from PrintPhysicsMode's list.
+enum PhysicsMode {
+    kPhysModeLongIntro = 0,
+    kPhysModePlayerDrives = 1,
+    kPhysModePackOffTrack = 2,
+    kPhysModeImmediate = 3,
+    kPhysModeRestart = 4  // RestartPhysics: restart with the current mode (not in the name list)
+};
+
 #endif

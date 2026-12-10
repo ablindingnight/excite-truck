@@ -246,7 +246,7 @@ void RestartPhysics(void) {
     if (IsPhysFaderActive()) {
         DebugPrint("physics: hey, phys-fader was active (restart)");
     }
-    gNextPhysicsMode.mode = 4;
+    gNextPhysicsMode.mode = kPhysModeRestart;
     FadeToPhysicsRestart();
 }
 
@@ -407,7 +407,7 @@ s32* CopySizedBuffer(s32* dst, const s32* src) {
 }
 
 void ApplyNextPhysicsMode(void) {
-    if (gNextPhysicsMode.mode != 4) {
+    if (gNextPhysicsMode.mode != kPhysModeRestart) {
         gPhysicsMode = gNextPhysicsMode;
         gNextPhysicsMode.Clear();
     }
@@ -482,7 +482,7 @@ void ResumePhysicsAndFadeIn(void) {
 }
 
 void ResetPhysicsForMode(void) {
-    if (gNextPhysicsMode.mode != 4) {
+    if (gNextPhysicsMode.mode != kPhysModeRestart) {
         UnlockRaceResults();
         if (gNextPhysicsMode.flags & 0x200) {
             LockRaceResults();

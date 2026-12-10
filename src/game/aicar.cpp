@@ -25,6 +25,7 @@
 #include "game/deity.h"
 #include <math.h>
 #include "game/clamp01.h"
+#include "game/physstate.h"
 
 #define F32(p, o) (*(f32*)((u8*)(p) + (o)))
 
@@ -218,7 +219,7 @@ f32 gAiPushoutFactor;
 f32 gAiYellowMoveoutFactor;
 f32 gAiMoveoutTimerFactor;
 f32 gAiPushLatSensitivity;
-bool lbl_8055E574;
+bool gAiPackOffTrackMode;
 s32 lbl_8055E578;
 f32 lbl_8055E57C;
 u8 lbl_8055E580;
@@ -838,7 +839,7 @@ void UpdateAiLinePosition(AIDriver* d, f32 t);
 void AIDriver::Reset(void) {
     f32 t = gPhysicsTime;
     lbl_8055E57C = 0.0f;
-    lbl_8055E574 = GetPhysicsMode() == 2;
+    gAiPackOffTrackMode = GetPhysicsMode() == kPhysModePackOffTrack;
     memset(&aim, 0, sizeof(aim));
     memset(&drive, 0, sizeof(drive));
     memset(&avoid, 0, sizeof(avoid));
