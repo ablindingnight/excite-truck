@@ -38,12 +38,6 @@ struct ViewCam {
 
 #include "game/gamelistener.h"
 
-struct Vec3 {
-    f32 x;
-    f32 y;
-    f32 z;
-};
-
 extern "C" {
 extern f32 gDMADrawTime;  // last DMA draw time
 void DebugPrint(const char* fmt, ...);  // debug print
@@ -297,8 +291,8 @@ static void DrawPressTwo(void) {
 
 ViewCam gRacingCams[4];
 s32 racing_camera_tab[8];  // allowed racing cameras
-Vec3 lbl_8034F5F8;
-Vec3 lbl_8034F604;
+ValVec3 lbl_8034F5F8;
+ValVec3 lbl_8034F604;
 
 GameModeEntry* gCurrentGameMode;  // current mode
 u8 gRaceRunning;         // race running
