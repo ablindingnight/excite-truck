@@ -3,6 +3,7 @@
 // render objects. Calc culls everything against the camera once a frame and fills the shared visibility
 // bytes; Flush draws one texture-priority band. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/vecmul.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 #include <revolution/MTX/vec.h>
@@ -370,20 +371,6 @@ void SetMListPieceVisible(MList* m, int i, int on) {
     }
 }
 
-static inline void MulVecT(ValVec3* out, const ValVec3* in, const Mtx33* m) {
-    if (out == in) {
-        f32 x = Dot3(in->x, m->x.x, in->y, m->x.y, in->z, m->x.z);
-        f32 y = Dot3(in->x, m->y.x, in->y, m->y.y, in->z, m->y.z);
-        f32 z = Dot3(in->x, m->z.x, in->y, m->z.y, in->z, m->z.z);
-        out->x = x;
-        out->y = y;
-        out->z = z;
-    } else {
-        out->x = Dot3(in->x, m->x.x, in->y, m->x.y, in->z, m->x.z);
-        out->y = Dot3(in->x, m->y.x, in->y, m->y.y, in->z, m->y.z);
-        out->z = Dot3(in->x, m->z.x, in->y, m->z.y, in->z, m->z.z);
-    }
-}
 
 // opt_lifetimes off comes from the unit-wide flag in configure.py (per-file flag rule, FACTS 2026-11-16)
 // gx.cpp's Invert, except that each swap has its own temporary (one shared t serialises the swaps), declared xz, yz, xy
