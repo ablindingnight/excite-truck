@@ -78,7 +78,6 @@ struct Sw2 {
 #include "game/swfanim.h"
 
 
-
 // SwfPt: valvec3.h's ValVec3.
 void SwfAnim::DrawItem(const Sw2Item* it) {
     ValVec3 pts[4];
@@ -140,15 +139,6 @@ void SwfAnim::Reset() {
     first = 0;
 }
 
-/* Helper name unproven */
-inline void SwfAnim::SwapShapeData(u32 i) {
-    SwapHalf(&data->shapes[i].tex);
-    SwapWord(&data->shapes[i].color);
-    for (int j = 0; j < 4; j++) {
-        SwapWord(&data->shapes[i].pts[j][0]);
-        SwapWord(&data->shapes[i].pts[j][1]);
-    }
-}
 
 void SwfAnim::LoadFile(const char* name) {
     u32 size = 0;
@@ -194,7 +184,12 @@ void SwfAnim::LoadFile(const char* name) {
     u32 i = 0;
     if (data->numShapes != 0) {
         for (; i < data->numShapes; i++) {
-            SwapShapeData(i);
+            SwapHalf(&data->shapes[i].tex);
+            SwapWord(&data->shapes[i].color);
+            for (int j = 0; j < 4; j++) {
+                SwapWord(&data->shapes[i].pts[j][0]);
+                SwapWord(&data->shapes[i].pts[j][1]);
+            }
         }
     }
     for (u32 n = 0; n < data->numFrames; n++) {
