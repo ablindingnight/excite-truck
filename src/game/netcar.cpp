@@ -12,6 +12,7 @@
 #include "game/collvol.h"
 #include "game/rigid.h"
 #include "game/carbody.h"
+#include "game/respawn.h"
 #include "game/quat.h"
 #include <math.h>
 
@@ -313,23 +314,23 @@ static inline void QuatToMtx(RMtx* m, const Quat* q) {
     m->rot.z.z = 1.0f - (xx + yy);
 }
 
-#pragma push
-#pragma opt_propagation off /* Pragma unproven: keeps the retail BodyState address across hint initialization. */
+// Puts the car at the newest packet's pose, at rest. Like the other callers of SetState (crushmaster, interlude) it
+// fills a CarPlace and hands it over as the body's state; the two types have the same layout.
 void NetCar::Snap(void) {
-    BodyState s;
-    BodyState* state = &s;
-    state->hint = -1;
-    QuatToMtx(&state->mtx, (const Quat*)&ptab[0].pose.rot);
+    CarPlace s;
+    s.hint = -1;
+    RMtx* m = (RMtx*)&s.place;
+    QuatToMtx(m, (const Quat*)&ptab[0].pose.rot);
     const PVec* p = &ptab[0].pose.pos;
-    state->mtx.pos.x = p->v[0];
-    state->mtx.pos.y = p->v[1];
-    state->mtx.pos.z = p->v[2];
-    state->vel.x = 0.0f;
-    state->vel.y = 0.0f;
-    state->vel.z = 0.0f;
-    state->a3C = 0;
+    m->pos.x = p->v[0];
+    m->pos.y = p->v[1];
+    m->pos.z = p->v[2];
+    s.vel.x = 0.0f;
+    s.vel.y = 0.0f;
+    s.vel.z = 0.0f;
+    s.unk3C = 0;
     ResetGroundHint(&s.hint);
-    SetState(state);
+    SetState((const BodyState*)&s);
     ptab[1] = ptab[2] = ptab[0];
     {
         RVec3 z(0.0f, 0.0f, 0.0f);
@@ -346,7 +347,6 @@ void NetCar::Snap(void) {
         v[0].z = z.z;
     }
 }
-#pragma pop
 
 extern "C" f32 InterpolatePacketRotation(Quat* out, const Packet* a, const Packet* b, s32 frame) {
     f32 d = fn_801A63C4(b->frame, a->frame);
