@@ -587,7 +587,7 @@ WaterPool::WaterPool(const PoolDesc* d, const PoolGeom* g, const char* texName) 
     u.x = g->up.x;
     u.y = 0.0f;
     u.z = g->up.y;
-    TAddS(&c, (const Vec*)&g->origin, &r, 0.5f);
+    TAddS(&c, &g->origin, &r, 0.5f);
     TAddS(&c, &c, &u, 0.5f);
     AddBetaRacePuddle(&c, radius);
 }
