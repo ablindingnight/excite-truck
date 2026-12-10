@@ -24,13 +24,6 @@
 #include "game/mathutil.h"
 #include "game/v2.h"
 
-template <class T>
-static inline void SetXYZ(T* v, f32 x, f32 y, f32 z) { /* Helper name unproven */
-    v->x = x;
-    v->y = y;
-    v->z = z;
-}
-
 // GXVtxDescList: the SDK's.
 
 // SkinMtx: common.h's PlainValMatrix.
@@ -1297,7 +1290,7 @@ static inline void SkinJob(DeformJob* j) {
 static inline void CopyXYZ(f32* pout, u8* in, int pc, int stride) {
     f32* out = pout;
     for (int i = 0; i < pc; i++) {
-        SetXYZ((V3*)out, ((f32*)in)[0], ((f32*)in)[1], ((f32*)in)[2]);
+        SetVec((V3*)out, ((f32*)in)[0], ((f32*)in)[1], ((f32*)in)[2]);
         in += stride;
         out += 3;
     }
