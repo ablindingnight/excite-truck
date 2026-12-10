@@ -702,11 +702,6 @@ void SetTrackMusicCallbacks(void *arg0, void *arg1) {
     gTrackMusicDrawCallback = arg1;
 }
 
-struct CourseVec2 {
-    float x;
-    float y;
-};
-
 // The menu layout object, read fresh from its global at every use.
 #define COURSE_LAYOUT ((PanelWidget *)gTrackMusicLayout)
 
@@ -742,9 +737,9 @@ extern "C" void DrawTrackMusicMenu(void) {
     DrawDashSolidRect(0x7F000000, (-428.0f), 241.0f, 855.0f, 482.0f);
     FlushDashDrawing();
     if (gTrackMusicLayout != 0) {
-        CourseVec2 col;
-        CourseVec2 step;
-        CourseVec2 cursor;
+        V2 col;
+        V2 step;
+        V2 cursor;
         long hilite;
         TextBox *name;
         TextBox *num;
