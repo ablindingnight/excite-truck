@@ -5,6 +5,7 @@
 #include <stdarg.h>
 #include <math.h>
 #include "game/common.h"
+#include "game/world.h"
 #include "game/tristrip.h"
 #include "game/model.h"
 #include "game/mrender.h"
@@ -89,8 +90,6 @@ char* strncpy(char* dst, const char* src, size_t n);
 char* strcpy(char* dst, const char* src);
 size_t strlen(const char* s);
 void* memset(void* p, int c, size_t n);
-f32 GetWorldTime(void);
-int GetViewCount(void);
 int LoadTextFont(const char* font);  // gtext.cpp: returns the loaded font (GTextFont*)
 void FreeTextBuffer(void);
 int GetGTextFontHeight(int font);

@@ -4,6 +4,7 @@
 // is reused when free, else the oldest one is taken. Names are guesses apart from the strings.
 // Talks to: ppsys (cloth solver), rigid, sphcoll, collvol, ground.
 #include "game/common.h"
+#include "game/ground.h"
 #include "game/vecmul.h"
 #include "game/moduletag.h"
 #include "game/red.h"
@@ -118,8 +119,6 @@ extern const f32 kPanelV;
 extern const f32 kAxisTolerance;
 }
 
-extern "C" {
-}  // extern "C"
 f32 Dot(float, float, float, float, float, float);
 extern "C" {
 void CopyMatrix34(RMtx* dst, const RMtx* src);
@@ -131,7 +130,6 @@ void* CreatePSysObj(int verts, int edges, int links);
 void DeletePSysObj(void* strip);
 void InitPSys(void* strip, int nv, PanelVert* v, int ne, const PanelEdge* e, int nl, PanelLink* l);
 void SetPanelVelocity(void* strip, const RVec3* vel, const RVec3* pos, const RVec3* avel);
-void ResetGroundHint(s16* h);
 int GetGroundAt(s16* h, RVec3* p, RVec3* n, s32* id);
 void* memset(void* dst, int c, size_t n);
 

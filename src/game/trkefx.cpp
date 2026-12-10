@@ -2,6 +2,7 @@
 // on first use and looks entries up across them. Names are guesses.
 // Talks to: valtable and res; read by every effect subsystem.
 #include "game/common.h"
+#include "game/trkefx.h"
 #include "game/valtable.h"
 #include "game/moduletag.h"
 #include "game/arrayref.h"

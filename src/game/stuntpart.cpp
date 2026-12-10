@@ -3,6 +3,7 @@
 // the emitter setup. Names are guesses apart from the allocation tags and file names.
 // Registers world event handlers. Talks to: efxman, partman, event, mrender, world.
 #include "game/common.h"
+#include "game/world.h"
 #include "game/model.h"
 #include "game/mrender.h"
 #include "game/texture.h"
@@ -45,9 +46,6 @@ struct StuntCar {
 extern "C" {
 int RandomIntInRange(int seed, int lo, int hi);  // random int
 f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);  // random float
-int GetViewCar(int view);
-f32 GetWorldFrameTime(void);
-int GetViewTargetCar(int view);
 s32 GetCarSecondLodModel(void* model);
 void RegisterEventHandler(int (*h)(const void* ev), u8 type);
 void EventUnInstallHandler(int (*h)(const void* ev));

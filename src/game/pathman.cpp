@@ -5,6 +5,7 @@
 // their pose, velocity and spin are pushed to the object. Names are guesses apart from the strings.
 // Talks to: path, actseq, obstacles, ground.
 #include "game/common.h"
+#include "game/ground.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/recpath.h"
@@ -36,7 +37,6 @@ int IsPathFollowerAtEnd(PathFollower* p);
 int IsPathFollowerAtStart(PathFollower* p);
 f32 GetPathFollowerLength(PathFollower* p);
 f32 GetUndeformedGroundHeight(f32 x, f32 z);  // ground height
-f32 GetGroundHeightNoHint(f32 x, f32 z);  // ground height
 void AttachEffectEmitter(const char* name, void* obj);
 void RegisterUpdatable(class Updatable* u);  // register
 void DecrementUpdatableCount(class Updatable* u);  // unregister

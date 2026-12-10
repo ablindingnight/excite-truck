@@ -5,6 +5,7 @@
 // strings.
 // Talks to: ovlayout, dashhelper, options, mixer, sound, tutorial.
 #include "game/common.h"
+#include "game/world.h"
 #include "game/texture.h"
 #include "game/valtable.h"
 #include "game/log.h"
@@ -63,7 +64,6 @@ Sound2D* CreateSound2D(const char* name, int flags);
 s32 AllocateVolumeHandle(const char* name);
 void FreeVolumeHandle(s32* h);
 void SetVolumeClamped(s32 h, f32 v);
-int GetViewCount(void);
 void PausePhysics(void);
 void ResumePhysics(void);
 int IsPhysicsPaused(void);

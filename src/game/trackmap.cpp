@@ -4,6 +4,7 @@
 // Talks to: idealline, sfline, mrender, texture, gart, world; drawn by racing.
 #include <math.h>
 #include "game/common.h"
+#include "game/world.h"
 #include "game/mrender.h"
 #include "game/texture.h"
 #include "game/valtable.h"
@@ -52,7 +53,6 @@ void* memset(void* p, int c, size_t n);
 void GetStartLine(Vec2* pos, Vec2* dir);
 int ResourceExists(const char* name);
 int CreateRenderTargetTexture(int w, int h, int a, int b);
-int GetViewCar(int player);
 Mtx34* GetViewCamera(int player);
 CarInfo* GetCarInfo(int index);
 int GetHumanPlayerCount(void);

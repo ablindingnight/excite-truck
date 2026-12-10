@@ -5,6 +5,7 @@
 // Talks to: gameloop (caller), physics, playcar, world, cscript, blimpcam.
 #include <stdio.h>
 #include "game/common.h"
+#include "game/world.h"
 #include "game/mrender.h"
 #include "game/log.h"
 #include "game/locale.h"
@@ -79,7 +80,6 @@ void UpdateWorld(void);
 void DrawWorld(int a, int b);
 void ResetTransformMatrix(PlainValMatrix* cam);
 void GetScriptMovieRange(f32* a, f32* b);
-f32 GetWorldTime(void);
 int IsScriptMovieRunning(void);
 void FormatAndPrintText(f32 scale, u32 color, int flags, f32 x, f32 y, const char* fmt, ...);
 int IsScriptRecording(void);
@@ -103,7 +103,6 @@ void SetReplayRecording(int unk);
 int LeagueGetPlayerCount(void);
 int GetPlayerController(int player);
 void SetInputChannel(int pad);
-int GetViewTargetCar(int player);
 void SetViewTargetCar(int index, int unk);
 ILayout* LoadOverlayLayout(const char* name);
 int GetMilliseconds(void);
@@ -114,7 +113,6 @@ void fn_801E7E04(int a, int b);
 int IsPlaybackFinished(void);
 int GetLastKeyChannel(void);
 int FindDriverIndex(int unk);
-int GetWorldFadeAlpha(void);
 void UpdateUIPulse(int unk);
 void FadeOutAndEndRaceIfIdle(void);
 void SelectNextViewCar(int unk);

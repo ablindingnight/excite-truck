@@ -4,6 +4,7 @@
 // Main types: CarUIModel, CarUIScreen; the resource loaders are asynchronous.
 // Talks to: model, wheelmod, mrender, cenvmap, res (loading); used by garage and other menu screens.
 #include "game/common.h"
+#include "game/heightfld.h"
 #include "game/gx.h"
 #include "game/texture.h"
 #include "game/valtable.h"
@@ -440,7 +441,6 @@ void DeleteAsyncResourceSet(AsyncResourceSet* s);
 int ResourceExists(const char* name);
 void WaitForResourceSet(const char* name);
 void WaitForAsyncResourceSet(const char* name);
-f32 GetHeightfieldHeight(void*, f32, f32);  // (GVec* normal, x, z) in heightfld.cpp: ground height
 void FindJointMatrixByName(s32 model, const char* name, const CarUIFrame** f);
 void InitWheelMods(void);
 void FreeWheelMods(void);

@@ -4,6 +4,8 @@
 // always on), and the world events that fire them. Names are guesses apart from the strings.
 // Also screen tints. Talks to: efxman, partman, chunks, event, trkefx, terchunk, world.
 #include "game/common.h"
+#include "game/ground.h"
+#include "game/world.h"
 #include "game/mrender.h"
 #include "game/valtable.h"
 #include "game/log.h"
@@ -121,11 +123,7 @@ int strncmp(const char* a, const char* b, u32 n);
 void qsort(void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));
 void* fn_800241DC(const void* key, const void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));  // bsearch
 int IsPhysicsPaused(void);
-int GetViewCount(void);  // player views
-int GetWorldNumPlayers(void);  // max player views
 PlainValMatrix* GetViewCamera(int i);
-void GetViewRect(s32* x, s32* y, s32* w, s32* h, int i);
-void ResetGroundHint(s16* h);
 void RegisterEventHandler(EventHandler h, u8 type);
 void EventUnInstallHandler(EventHandler h);
 void DrawVisibleTerChunks(void);

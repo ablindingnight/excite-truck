@@ -6,6 +6,7 @@
 #include "types.h"
 #include "game/tscale.h"
 #include "game/common.h"
+#include "game/ground.h"
 #include "game/gx.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -97,7 +98,6 @@ void GetMouseState(s32* x, s32* y, s32* buttons);
 int ReadJoyStatus(FreePad* pad, int chan);
 u32 GetMilliseconds(void);
 int IsKeyDown(int key);
-f32 GetGroundHeightNoHint(f32 x, f32 z);
 
 static __inline void CamMulVec(CamVec* out, const CamVec* in, const CamRot* m) {
     if (out == in) {
@@ -268,7 +268,6 @@ CamFrame gBlimpCamFrame;
 CamVec gFreeCamVelocity;  // velocity
 CamVec gFreeCamSpin;  // spin
 
-void ResetGroundHint(s16* hint);
 
 extern s32 gDebugCamControlMode;        // the debug camera's control mode (0 keyboard, 1 pad, 2 free camera)
 extern u8 gDebugCamModeButtonHeld;         // the mode button last frame
@@ -283,7 +282,6 @@ int GetPlayerController(int player);
 s32* GetJoyButtonMap(void);
 int ReadKeyState(FreePad* out);
 void QuatSlerp(Quat* out, Quat* a, Quat* b, f32 t);
-f32 GetGroundHeightWithHint(s16* hint, f32 x, f32 z);
 
 static __inline void MtxToQuatAxis(f32 (*m)[3], Quat* q) {
     f32* v = &q->x;

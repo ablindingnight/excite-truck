@@ -2,6 +2,7 @@
 // sprites strung along a rod through the screen centre, shown only on clear days. Names are guesses.
 // Talks to: weather, trkefx, mrender, texture, gx, sky.
 #include "game/common.h"
+#include "game/trkefx.h"
 #include "game/mrender.h"
 #include "game/texture.h"
 #include "game/valtable.h"
@@ -43,8 +44,6 @@ struct FlareSet {
 
 extern "C" {
 f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);  // random float
-ValueNode* FindTrackEffectNode(const char* name);   // track effect table lookup
-WeatherDef* GetWeatherDef(void);
 f32 GetSkyParallaxScale(void);
 int SetFogEnabled(int on);
 void TransformWorldToScreen(const RVec3* p, RVec3* out);

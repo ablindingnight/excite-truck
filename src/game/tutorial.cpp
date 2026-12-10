@@ -7,6 +7,7 @@
 #include "game/lerpv2.h"
 #include "game/units.h"
 #include "game/common.h"
+#include "game/world.h"
 #include "game/model.h"
 #include "game/mrender.h"
 #include "game/texture.h"
@@ -182,7 +183,6 @@ GameMode* GetGameMode(void);
 void UpdateUIPulse(int a);
 void SetChalListOpenRequest(int a);
 void SetNamedCamera(const char* name, int a);
-int GetWorldFadeAlpha(void);
 void DrawTextElementf(void* elem, const char* fmt, ...);
 void SetCarBrake(TCar* car, f32 v);
 void SetCarThrottle(TCar* car, f32 v);

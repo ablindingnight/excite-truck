@@ -5,6 +5,9 @@
 // guesses apart from the strings.
 // Talks to: world, animobj, animstream, model, sphcoll, event, carmodel, base64.
 #include "game/common.h"
+#include "game/surftype.h"
+#include "game/ground.h"
+#include "game/world.h"
 #include "game/mrender.h"
 #include "game/valtable.h"
 #include "game/log.h"
@@ -378,7 +381,6 @@ void ReleaseModelInfo(void* model);
 void DrawModelMasked(void* model, const PlainValMatrix* f, int a, int mode);
 void DrawModelShadowVolume(void* model, const PlainValMatrix* f, int a, f32 alpha);
 void TransformPointByMtx(void* out, const void* p, const PlainValMatrix* m);
-s32 GetSurfaceTypeId(const char* surface);
 void OnObjectPlaced(ObjDesc* d, PlacedObj* o);
 void fn_80204014(void* p, ValueNode* node, ValueNode* props);
 extern "C++" Settings* GetRaceEventInfo(void);
@@ -396,11 +398,9 @@ void LoadAnimationFrameData(void* anim, f32 dt);
 int IsAnimInstFinished(void* anim);
 void DrawAnimInst(void* anim, TrackAnimObj* a);
 int RandomIntInRange(int a, int b, int n);
-f32 GetWorldFrameTime(void);
 const VecMatrix* GetViewCamera(int view);  // the view camera (world.cpp's ViewState)
 int GetMaxStreamedAnims(void);
 void RegisterAnimObj(AnimObj* o);
-f32 GetViewAspectScale(int view);
 void BeginModelQueue(void);
 void DrawAllTexPriorities(void);
 void fn_802C7AD4(void);
@@ -409,8 +409,6 @@ f32 GetSquaredDistanceToCamera(const PVec* p);
 void* BuildStaticCollisionTable(SolBuilder* b);
 void PhysTaskSetSolGroup(void*);
 SolFile* LoadSolFile(const char* name);
-void GetGroundHeightAt(f32 x, f32 z, f32* y, int a);
-f32 GetGroundHeightNoHint(f32 x, f32 z);
 void AddStaticShadow(const char* model, const PlainValMatrix* f, u32 mask, f32 extend, f32 cutoff);
 void RegisterShadowCaster(StaticObject* o);
 void SpawnBigRing(const PlacedObj* o, f32 a);

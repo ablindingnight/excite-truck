@@ -4,6 +4,7 @@
 // its basis from that. Names are guesses apart from the message.
 // Talks to: idealline, ground, amaster, league, deity.
 #include "game/common.h"
+#include "game/ground.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/tadds.h"
@@ -42,7 +43,6 @@ DeityCar* GetDeityCar(int id);
 int GetCarStartSlot(int car);
 PathSet* GetRacingLines(void);
 f32 GetAiPitSpeed(void);
-void ResetGroundHint(s16* h);
 int SnapToGroundWithHint(s16* h, const V3* pos);
 int GetGroundAt(s16* h, V3* pos, V3* normal, GroundInfo* info);
 int HandleCarRespawn(Respawn* r, int car, int mode);

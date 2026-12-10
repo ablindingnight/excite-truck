@@ -6,6 +6,7 @@
 // DrawCarModels draws all eight.
 // Talks to: animobj (base), wheelmod, drivmod, model, mrender, world, stuntpart.
 #include "game/common.h"
+#include "game/world.h"
 #include "game/valtable.h"
 #include "game/log.h"
 #include "game/strfunc.h"
@@ -115,9 +116,6 @@ void FreeJoint(Joint* bone);
 void DrawJointModel(Joint* bone, const VecMatrix* f);
 void SetJointRotationZ(Joint* bone, f32 angle);
 s32 fn_801E7E2C(void);
-s32 GetViewCar(s32 a);
-f32 GetViewFov(s32 a);
-f32 GetViewAspectScale(s32 a);
 int fn_801E8954(s32 a);
 int fn_801E897C(s32 a);
 int fn_801E89A4(s32 a);

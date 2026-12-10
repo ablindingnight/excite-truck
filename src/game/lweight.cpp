@@ -3,6 +3,7 @@
 // guesses apart from the file names and messages.
 // Talks to: texture, drtex, simpletga, res; used by faninfo and the terrain editor.
 #include "game/common.h"
+#include "game/groundvis.h"
 #include "game/texture.h"
 #include "game/log.h"
 #include "game/strfunc.h"
@@ -20,7 +21,6 @@ void SetTexturePixelI4(void* tex, int x, int y, u32 color);
 u8 IsMemAllowedWhenDisabled(void);
 void MemAllowWhenDisabled(void);
 void MemForbidWhenDisabled(void);
-u8 HasSwlmap(void);
 int GetWaterLayer(void);
 }
 

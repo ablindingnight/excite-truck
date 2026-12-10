@@ -4,6 +4,7 @@
 // file names and value keys.
 // Registers world event handlers for impact events. Talks to: efxman, event, partman, mrender, world.
 #include "game/common.h"
+#include "game/world.h"
 #include "game/mrender.h"
 #include "game/texture.h"
 #include "game/strfunc.h"
@@ -93,11 +94,8 @@ double log2(double x);
 }  // extern "C"
 f32 Dot(float, float, float, float, float, float);
 extern "C" {
-int GetCurrentViewIndex(void);
 const VecMatrix* GetViewCamera(int view);
 int DidViewCut(int view);
-f32 GetWorldTime(void);
-f32 GetWorldFrameTime(void);
 void RegisterEventHandler(int (*h)(const void* ev), u8 type);
 void EventUnInstallHandler(int (*h)(const void* ev));
 const SparkCar* GetEfxCar(s32 i);

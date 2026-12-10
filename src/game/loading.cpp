@@ -5,6 +5,8 @@
 // Talks to: gtext, gart, uidraw, stats, grades, gameloop, locale.
 #include <string.h>
 #include "game/common.h"
+#include "game/ground.h"
+#include "game/world.h"
 #include "game/mrender.h"
 #include "game/texture.h"
 #include "game/valtable.h"
@@ -86,13 +88,11 @@ void DrawTexturedQuad(f32 x, f32 y, f32 w, f32 h, s32 tex, f32 u0, f32 v0, f32 u
 void LayoutToScreenPos(f32* out_x, f32* out_y, f32 x, f32 y, int mode);
 int GetNamedCameraPose(const char* name, RMtx* frame, f32* fov);
 void GetStartLine(f32* center, f32* dir);
-f32 GetGroundHeightNoHint(f32 x, f32 z);
 void SetSavedCameraPose(RMtx* cam, int unk, f32 fov);
 }  // extern "C"
 void SetRacingCamera(long, int);
 void EnterVolumeDash(unsigned char);
 extern "C" {
-int GetWorldFadeAlpha(void);
 int GetLastKeyChannel(void);
 #ifdef __MWERKS__
 int IsVolumeDashOpen(void);  // defined char in voldash.cpp; MWCC callees extend r3, retail callers read it whole

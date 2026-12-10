@@ -5,6 +5,8 @@
 // Talks to: overlay, ovlayout, dashhelper, gart, trackmap, world.
 #include <math.h>
 #include "game/common.h"
+#include "game/idealline.h"
+#include "game/world.h"
 #include "game/tristrip.h"
 #include "game/mrender.h"
 #include "game/texture.h"
@@ -39,7 +41,6 @@ char* strcpy(char* dst, const char* src);
 void DrawTextElemDefault(TextElem* item);
 void DrawLayoutTextF(ILayout* layout, const char* name, const char* fmt, ...);
 void DrawTextElementf(TextElem* item, const char* fmt, ...);
-f32 GetWorldFrameTime(void);
 f32 GetPlayerViewBoxRight(int player);
 void SyncOptionBool(int type, const char* name, u8* out);
 TrackMap* CreateTrackMap(int player);
@@ -53,7 +54,6 @@ int IsCameraRacerSlotActive(int player);
 GameUI* GetGameMode(void);
 void DrawBoostGauge(int player);
 void UpdateDashHelper(void);
-int GetViewCar(int player);
 int fn_801E89C8(int player);
 }  // extern "C"
 int IsEscapeMenuActive(void);
@@ -63,14 +63,12 @@ int AreRivalsEnabled(void);
 void AddDashboardTextRow(const char* text, int a, int b, int c, int flags, f32 scale);
 void AddDashboardRow(const char* text, int a, int b, int flags, f32 scale);
 
-int GetRaceState(void);
 int IsScoreShown(void);
 int fn_80144F34(int view, int team, u8* out);
 void LayoutToScreenPos(f32* ox, f32* oy, f32 x, f32 y, s32 unk);
 void DrawActionText(void);
 f32 GetScreenBottom(void);
 void QueueColoredRectangle(f32 x, f32 y, f32 w, f32 h, u32 color);
-f32 GetCenterLineLength(void);
 CarInfo* GetCarInfo(int index);
 int GetHumanPlayerCount(void);
 CarInfo* GetCarInfoByOrder(int index);

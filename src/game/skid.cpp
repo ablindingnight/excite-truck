@@ -3,6 +3,7 @@
 // compacted as the marks fade. Names are guesses apart from the value keys and tags.
 // Talks to: efxman, mrender, tristrip, eve.
 #include "game/common.h"
+#include "game/world.h"
 #include "game/mrender.h"
 #include "game/texture.h"
 #include "game/log.h"
@@ -102,9 +103,6 @@ double log2(double x);
 int InitSkidSpline(int n, int k, f32 w);
 void AddSkidRibbonSegment(const Vec* p, const Vec* a, const Vec* b, int on, f32 alpha);
 void EndTriStripMode(void);
-f32 GetWorldTime(void);
-f32 GetWorldFrameTime(void);
-f32 GetViewAspectScale(int view);
 s32 GetEfxCarCount(void);
 void RegisterEfxCallback(void (*cb)(const SkidEntry* e, int n));
 SkidNode* FindTrackEffectNode(const char* name);

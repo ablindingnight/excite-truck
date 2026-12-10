@@ -13,4 +13,15 @@ struct SurfType {
     s32 soundType;  // offset 0x10
 };
 
+// surftype.cpp's functions, as it defines them.
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+s32 GetSurfaceTypeId(const char* name);
+
+#ifdef __cplusplus
+}
+#endif
+
 #endif

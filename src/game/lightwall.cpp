@@ -2,6 +2,7 @@
 // fading out with distance from the camera, plus a single fading textured gate between two points. Names
 // are guesses.
 #include "game/common.h"
+#include "game/world.h"
 #include "game/tristrip.h"
 #include "game/mrender.h"
 #include "game/moduletag.h"
@@ -10,9 +11,6 @@
 #include "game/tscale.h"
 #include <math.h>
 
-extern "C" {
-f32 GetWorldTime(void);  // time
-}
 
 // LVec: valvec3.h's ValVec3.
 

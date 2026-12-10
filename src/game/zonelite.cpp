@@ -4,6 +4,9 @@
 // from the strings.
 // Talks to: sfline, ground, model, world.
 #include "game/common.h"
+#include "game/sfline.h"
+#include "game/ground.h"
+#include "game/world.h"
 #include "game/model.h"
 #include "game/texture.h"
 #include "game/moduletag.h"
@@ -16,13 +19,8 @@
 #include "game/eventtype.h"
 
 extern "C" {
-f32 GetGroundHeightNoHint(f32 x, f32 z);  // ground height
-void GetStartLine(void* pos, void* dir);
 int ResourceExists(const char* name);
 void DrawWholeModel(s32 model, const void* frame);
-int GetCurrentViewIndex(void);
-int GetViewCar(int a);
-f32 GetWorldFrameTime(void);
 }
 
 // ZFrame: common.h's PlainValMatrix (ZVec: valvec3.h's ValVec3).

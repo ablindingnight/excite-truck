@@ -3,6 +3,7 @@
 // emitters. Names are guesses apart from the allocation tags, emitter names and value keys.
 // Managers: EngineSmokeMan, ExhaustSmokeMan, RadiatorSmokeMan, MiscSmokeMan. Talks to: efxman, partman.
 #include "game/common.h"
+#include "game/world.h"
 #include "game/moduletag.h"
 #include "game/partparams.h"
 #include "game/plainvec.h"
@@ -66,7 +67,6 @@ public:
 };
 
 extern "C" {
-f32 GetWorldFrameTime(void);
 s32 GetEfxCarCount(void);
 const SmokeCar* GetEfxCar(s32 i);
 void RegisterEfxCallback(void (*cb)(const SmokeEntry* e, int n));

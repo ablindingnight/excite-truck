@@ -6,6 +6,7 @@
 // strings.
 // Talks to: gndtex, groundvis, idealline, texture, mrender.
 #include "game/common.h"
+#include "game/heightfld.h"
 #include "game/umat.h"
 #include "game/swlmap.h"
 #include "game/mrender.h"
@@ -38,7 +39,6 @@ void ScaleVector2f(struct V2* r, const struct V2* a, f32 s);
 void NormalizeVector(struct V2* v);
 void fn_80144D64(Vec3* d, const Vec3* s);
 const Vec3* GetLightDirection(void);
-f32 GetHeightfieldHeight(Vec3* n, f32 x, f32 z);  // ground height
 }  // extern "C"
 f32 Remap(float, float, float, float, float);
 extern "C" {

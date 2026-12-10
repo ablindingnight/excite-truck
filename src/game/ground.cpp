@@ -3,6 +3,7 @@
 // Main functions: GetGroundAt, SnapToGroundWithHint.
 // Talks to: heightfld; used widely by physics, cameras and effects.
 #include "game/common.h"
+#include "game/ground.h"
 #include "game/moduletag.h"
 #include <revolution/MTX/vec.h>
 #include "game/plainvec.h"
@@ -47,7 +48,6 @@ int ProjectToGroundPlane(const V3* from, const V3* at, V3* outPos, V3* outNormal
 
 void ResetGroundHint(s16* hint) { *hint = -1; }
 
-f32 GetGroundHeightWithHint(s16* hint, f32 x, f32 z);
 
 f32 fn_801E9DD0(s16* hint, f32 x, f32 z) { return GetGroundHeightWithHint(hint, x, z); }
 

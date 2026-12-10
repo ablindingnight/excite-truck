@@ -7,6 +7,8 @@
 // Main type: ActionSequence, with one *_ASE class per event kind.
 // Talks to: phystask (runs inside the physics tick), mgroup (morphs), crushmaster, sound, valtable.
 #include "game/common.h"
+#include "game/surftype.h"
+#include "game/ground.h"
 #include "game/valtable.h"
 #include "game/log.h"
 #include "game/strfunc.h"
@@ -710,7 +712,6 @@ void MemFreeType1(void* p);  // MemFree
 void* ParseBoundPoints(ValueNode* t);  // load a bound volume
 int IsCarInBound(u8* car, void* bound);  // car inside bound
 void SetCameraShake(u8* car, f32 amount);  // shake the camera
-void ResetGroundHint(s16* h);
 }
 
 extern "C" {
@@ -1152,7 +1153,6 @@ public:
 };
 
 extern "C" {
-int GetSurfaceTypeId(const char* name);  // surface type by name
 void AddCarListener(ISurfaceListener* l);
 void RemoveCarListener(ISurfaceListener* l);
 void ForceLightning(void);  // lightning flash

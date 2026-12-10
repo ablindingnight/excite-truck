@@ -3,6 +3,7 @@
 // longest edge. Registered as a race listener. Names are guesses apart from the strings.
 // Main type: TriggerMaster. Talks to: actseq, arenabnd, ground, phystask, eve.
 #include "game/common.h"
+#include "game/ground.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/red.h"
@@ -19,7 +20,6 @@ s32 LoadActionSequence(const char* name);      // sequence by name
 void StartActionSequenceWithRumble(s32 seq, int a, int b, const f32* pos);
 int GetRacerCount(void);                  // car count
 int GetDeityCarLap(int car);               // lap
-void ResetGroundHint(s16* h);
 void SnapToGroundWithHint(s16* h, f32* pos);
 }
 

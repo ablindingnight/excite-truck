@@ -7,6 +7,8 @@
 // (type tag PCAR) gets its own steering response and speed limiting.
 // Talks to: rigid, masslist, unk_801BD620 (integrator), aicar, cardmg, sphcoll, carsnd, playcar.
 #include "game/common.h"
+#include "game/heightfld.h"
+#include "game/ground.h"
 #include "game/water.h"
 #include "game/model.h"
 #include "game/log.h"
@@ -1227,7 +1229,6 @@ void AppendPhysMsg(int kind, void* data, int size);
 void AppendPhysEvent(int kind, void* data, int size);
 int RandomInt(int a, int b);
 f32 GetRandomFloatInRange(int a, f32 lo, f32 hi);
-f32 GetGroundHeightKeepHint(s16* cell, f32 x, f32 z);
 f32 fn_80181A94(void);
 f32 GetLandingBoostTime(void);
 void AwardBetaCar(s32 id, int kind, f32 v);
@@ -1235,7 +1236,6 @@ void TutorialEvent(int a, s32 id, int c);
 int fn_8018A100(CarBody* p);
 int IsCarInBoostArea(s32 id);
 f32 fn_801DDC8C(void* q, f32 x, f32 z);  // heightfld; retail passes p + 0x6C first
-f32 GetHeightfieldHeight(RVec3* n, f32 x, f32 z);
 extern s32 gPhysicsFrame;
 int GetBetaMeterTotal(s32 id);
 void TryShowPopup(int a, int b);

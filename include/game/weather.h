@@ -16,4 +16,15 @@ struct WeatherDef {
     int Clear(void) { return night == 0 && precip == 0; }  // dry daylight (sunflare)
 };
 
+// weather.cpp's functions, as it defines them.
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+WeatherDef*GetWeatherDef(void);
+
+#ifdef __cplusplus
+}
+#endif
+
 #endif

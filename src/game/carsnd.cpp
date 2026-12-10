@@ -4,6 +4,7 @@
 // before the PC port. Tricks are tagged MATCHING-AID.
 #include "types.h"
 #include "game/common.h"
+#include "game/ground.h"
 #include "game/water.h"
 #include "game/moduletag.h"
 #include "game/units.h"
@@ -200,7 +201,6 @@ extern float gPhysicsTime;
 extern "C" int RandomInt(int a, int b);
 extern "C" int GetPhysViewCount(void);
 extern "C" int IsChalListOpen(void);
-extern "C" float GetGroundHeightKeepHint(short *cell, float x, float z);
 extern "C" void SetRaceMusicFadeTarget(float);
 extern "C" long HasTrackMusic(void);
 extern "C" long HasNoTrackMusic(void);

@@ -4,6 +4,7 @@
 // Updated in the physics tick (phystask calls UpdateWeatherEffects).
 // Talks to: phystask, trkefx, sound, random; precip and sunflare read it.
 #include "game/common.h"
+#include "game/trkefx.h"
 #include "game/moduletag.h"
 #include "game/sound.h"
 #include "game/weather.h"
@@ -11,7 +12,6 @@
 
 extern "C" {
 int strcasecmp(const char* a, const char* b);
-ValueNode* FindTrackEffectNode(const char* name);  // track effect table lookup
 int RandomInt(int id, int range);        // random int
 f32 GetRandomFloatInRange(int id, f32 lo, f32 hi);   // random float
 }
@@ -138,7 +138,6 @@ void ClearWeatherLoaded(void) { gWeatherLoaded = 0; }
 
 void InvalidateWeatherSettings(void) { gWeatherLoaded = 0; }
 
-WeatherDef* GetWeatherDef(void);
 
 void InitializeWeatherSounds(void) {
     if (GetWeatherDef()->precip == 1) {

@@ -5,6 +5,8 @@
 // model. Names are guesses apart from the strings.
 // Talks to: weather, efxman, mrender, partman, trkefx, model.
 #include "game/common.h"
+#include "game/trkefx.h"
+#include "game/world.h"
 #include "game/model.h"
 #include "game/texture.h"
 #include "game/log.h"
@@ -141,10 +143,8 @@ int GetNumPlayers(void);
 
 extern "C" {
 s32 GetMilliseconds(void);
-f32 GetWorldFrameTime(void);
 WeatherCfg* GetWeatherDef(void);
 void RegisterEfxCallback(void (*cb)(const DropHit* hits, int n));
-ValueNode* FindTrackEffectNode(const char* name);
 void DestroyParticleSystem(s32 sys);
 int SetFogEnabled(int mode);
 void SetFogColor(u32 color);
@@ -154,7 +154,6 @@ void ClearGxFogRange(void);
 void BeginWeatherDraw(s32 tex);
 void DrawTexturedScreenRect(int x0, int y0, int x1, int y1, f32 u0, f32 v0, f32 u1, f32 v1, u32 color);
 void EndWeatherDraw(void);
-int GetCurrentViewIndex(void);
 const PlainValMatrix* GetCameraMatrix(void);
 void SetDrawAlpha(f32 a);
 void DrawWholeModel(s32 model, const PlainValMatrix* f);
@@ -179,10 +178,8 @@ void AddTriStripQuad(f32 x, f32 y, f32 z);
 void EndTriStripSprites(void);
 void EndTexturedDraw(void);
 f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);
-f32 GetViewFov(int view);
 f32 GetViewNearPlane(int view);
 f32 GetViewFarPlane(int view);
-void GetViewRect(s32* x, s32* y, s32* w, s32* h, int view);
 void GetWindVelocity(PVec* wind);
 double log2(double x);
 int SnapToGround(ValVec3* p);

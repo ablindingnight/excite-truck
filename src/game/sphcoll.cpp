@@ -5,6 +5,7 @@
 // Also boxes and meshes; the collide dispatch produces contacts and friction impulses.
 // Talks to: pmesh, rigid, collvol, carlisten, masslist, ground, dbgdraw.
 #include "game/common.h"
+#include "game/ground.h"
 #include "game/valtable.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -2198,7 +2199,6 @@ void BoxSphereShape::Reset(void) {
 }
 
 extern f32 gPhysicsTime;  // race time
-extern "C" f32 GetGroundHeightWithHint(s16* hint, f32 x, f32 z);  // returns f32 as in ground.cpp (its stored result forwards through frsp)
 extern "C" void fn_801B3B24(u8* p, const RVec3* at, const RVec3* v);
 
 // A box volume's per-corner slip accumulators.
@@ -3598,7 +3598,6 @@ void SetStaticCollEnabled(StaticCollObject* p, u32 v) {
 void StaticCollObject::vf0C(void) {
     VE(this->vol)->v18("dyno", "unknown"); }
 
-void GetGroundHeightAt(f32 x, f32 z, f32* y, int a);
 
 // Refreshes the attached volume and drops it (and the anchor) onto the ground.
 void DropAttachedVolumeToGround(StaticCollObject* p) {

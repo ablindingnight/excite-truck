@@ -4,6 +4,7 @@
 // its car. Names are guesses apart from the strings.
 #include "game/idealline.h"
 #include "game/common.h"
+#include "game/ground.h"
 #include "game/dbgflag.h"
 #include "game/moduletag.h"
 #include "game/red.h"
@@ -33,7 +34,6 @@
 extern "C" {
 f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);  // random float
 void AppendPhysEvent(int type, const void* data, int size);  // post event
-void ResetGroundHint(s16* h);
 int SnapToGroundWithHint(s16* h, const f32* pos);
 void AddAssocEntry(void* l, int car, int a);  // register listener
 void RemoveAssocValue(void* l);                  // unregister listener

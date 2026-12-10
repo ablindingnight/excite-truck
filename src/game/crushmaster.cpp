@@ -10,6 +10,9 @@
 // their literals pooled behind them (the original .data layout; see betarace.cpp). LoadOverlays calls Reset/Load
 // instead of inlining them, so it is compiled without inlining.
 #include "game/common.h"
+#include "game/heightfld.h"
+#include "game/ground.h"
+#include "game/world.h"
 #include "game/mrender.h"
 #include "game/texture.h"
 #include "game/log.h"
@@ -892,7 +895,6 @@ void DrawTextElemDefault(TextElem* e);
 void InterpolateTextElement(TextElem* out, const TextElem* a, const TextElem* b, f32 t);
 void PrintLayoutText(ILayout* l, const char* name, const char* fmt, ...);
 void DrawLayoutArtByName(ILayout* l, const char* box, const char* set, int part);
-f32 GetWorldTime(void);
 }  // extern "C"
 void DrawScoreOverlays(int id, int score);
 extern "C" {
@@ -900,10 +902,7 @@ int vsprintf(char* buf, const char* fmt, va_list args);
 }
 
 extern "C" {
-int GetViewCar(int view);
 void RestoreCarDamage(RaceCarRec* car);
-void ResetGroundHint(s16* h);
-f32 GetHeightfieldHeight(int a, f32 x, f32 z);  // ground height
 void PlaceCarOnGround(CarPlace* r, V2* pos, V2* dir);
 f32 GetTimeToGreenFlag(void);  // race time
 int IsTutorialTaskActive(void);

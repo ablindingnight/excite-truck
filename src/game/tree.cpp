@@ -7,6 +7,9 @@
 // the strings.
 // Talks to: treehit, gndtex, faninfo, surftype, mrender, texture, res.
 #include "game/common.h"
+#include "game/surftype.h"
+#include "game/groundvis.h"
+#include "game/world.h"
 #include "game/texture.h"
 #include "game/valtable.h"
 #include "game/log.h"
@@ -34,17 +37,14 @@ int strcasecmp(const char* a, const char* b);
 int ResourceExists(const char* name);       // resource exists
 void* ResourceGet(const char* name, u32 magic, u32* version, int a, int b, u8* swapped);  // load resource
 void ReleaseResource(void* p);                                                               // free resource
-int GetSurfaceTypeId(const char* name);  // surface type by name
 void KeepSystemAlive(void);             // keep alive
 void AddTedashStat(const char* name, u32* value);
-int HasSwlmap(void);
 void InitializeTreeHitSystem(void);
 void CleanUpTreeData(void);
 void InitializeTreeObstacles(void);
 int InitializeTreeClass(ValueNode* cfg);
 u8* RegisterTreeHit(void* tree, int cls);
 void UpdateTreeShakeAnimations(f32 time);
-f32 GetWorldTime(void);
 int AreTreesEnabled(void);
 void* GetSwlMapTexture(void);
 void BeginTexturedDrawWorld(void* p);

@@ -1,0 +1,27 @@
+#ifndef GAME_WORLD_H
+#define GAME_WORLD_H
+// world.cpp's functions that other files call, as it defines them. Names are guesses.
+#include "game/common.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+f32 GetWorldTime(void);
+f32 GetWorldFrameTime(void);
+int GetViewCar(int view);
+s32 GetViewCount(void);
+s32 GetCurrentViewIndex(void);
+f32 GetViewAspectScale(int view);
+s32 GetWorldFadeAlpha(void);
+s32 GetViewTargetCar(int view);
+f32 GetViewFov(int view);
+s32 GetRaceState(void);
+void GetViewRect(s32* x, s32* y, s32* w, s32* h, int view);
+s32 GetWorldNumPlayers(void);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif

@@ -3,6 +3,8 @@
 // splashes from the cars. Names are guesses apart from the file names, value keys and messages.
 // Talks to: efxman, partman, trkefx, model, mrender, world.
 #include "game/common.h"
+#include "game/trkefx.h"
+#include "game/world.h"
 #include "game/water.h"
 #include "game/model.h"
 #include "game/texture.h"
@@ -151,8 +153,6 @@ public:
 extern "C" {
 int ResourceExists(const char* name);
 void AddBetaRacePuddle(const Vec* c, f32 r);
-f32 GetWorldFrameTime(void);
-f32 GetViewAspectScale(s32 a);
 s32 GetCarSecondLodModel(void* model);
 void RegisterEfxCallback(void (*cb)(const WaterCarEntry* e, int n));
 int EfxRandomInt(int lo, int hi);
@@ -161,7 +161,6 @@ void* CreateParticleSystem(void* desc, const char* name, const char* tex);
 void DestroyParticleSystem(void* e);
 void EmitParticles(void* e, const Vec* p, const Vec* v);
 void EmitParticleTrail(void* e, const Vec* p, const Vec* v, f32 spin);
-ValueNode* FindTrackEffectNode(const char* name);
 ModelInfo* GetModelInfo(s32 model);
 void fn_802C8230(f32 a);
 void fn_802C8234(f32 a);

@@ -9,6 +9,8 @@
 // literals pooled behind them (the original .data layout; see betarace.cpp).
 #include <math.h>
 #include "game/common.h"
+#include "game/ground.h"
+#include "game/world.h"
 #include "game/model.h"
 #include "game/texture.h"
 #include "game/valtable.h"
@@ -56,7 +58,6 @@ f32 GetDifficultyFloat(const char* name);  // tuning value
 void AddTuneFloat(const char* name, f32* v, f32 lo, f32 hi, f32 step);  // debug tweak
 void GetOrSetOptionFloat(int type, const char* name, f32* out);
 int GetPhysicsSpeedMode(void);
-void ResetGroundHint(s16* h);
 void* CreateTriggerMaster(void);
 }
 
@@ -1420,11 +1421,9 @@ extern "C" void fn_8013EB0C(ZoneMaster* zm, int car) {
 }
 
 extern "C" {
-int GetViewCar(int player);
 Watcher* GetCameraMatrix(void);
 void DrawGateBarSegment(PlainVec3* a, PlainVec3* b, s32 tex, f32 t, int d, int e, int f, int g);
 void SnapToGroundWithHint(s16* h, ZoneVec3* p);
-f32 GetWorldFrameTime(void);
 void SpawnFireAt(ZoneVec3* p);
 }  // extern "C"
 void DrawContinueOverlay(void);

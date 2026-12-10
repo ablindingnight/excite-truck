@@ -5,6 +5,8 @@
 // the world map tint and the ocean quad. Names are guesses apart from the strings.
 // Talks to: gndtex (drawing), groundvis, xlobj, texture, res.
 #include "game/common.h"
+#include "game/groundvis.h"
+#include "game/heightfld.h"
 #include "game/umat.h"
 #include "game/swlmap.h"
 #include "game/mrender.h"
@@ -19,7 +21,6 @@ extern "C" {
 void* memset(void* dst, int c, size_t n);
 int ResourceExists(const char* name);       // file exists
 int HasTextureZHint(s32 tex);  // texture has alpha
-int HasSwlmap(void);
 int IsCrystalMode(void);
 void AddTedashStat(const char* name, u32* value);
 void* AllocFrameData(u32 size);  // frame allocation
@@ -38,7 +39,6 @@ void ApplyBoneCmd(BoneCmd* c);
 void BeginOceanMaterial(s32 tex);
 void DrawGroundFansAlpha(void* verts, int nverts, const u16* idx, int n);
 void EndOceanMaterial(void);
-f32 GetHeightfieldHeight(int a, f32 x, f32 z);  // ground height
 s32 fn_802B110C(s32 (*load)(const char*), const char* name);
 int strcasecmp(const char* a, const char* b);
 }

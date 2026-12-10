@@ -3,6 +3,7 @@
 // models. Names are guesses apart from the file names, keys and messages.
 // Talks to: model, res, mrender.
 #include "game/common.h"
+#include "game/world.h"
 #include "game/model.h"
 #include "game/mrender.h"
 #include "game/valtable.h"
@@ -25,10 +26,6 @@ int ResourceExists(const char* name);       // resource exists
 void DrawModelWithMask(s32 inst, int a);
 void DrawModelMasked(s32 inst, const ValMatrix* m, s32 color, int flags);
 s32 fn_802C7A3C(f32 a, f32 b, f32 c);
-int GetViewCount(void);
-int GetCurrentViewIndex(void);
-int GetViewTargetCar(int a);
-f32 GetWorldTime(void);
 void fn_801DCEF0(int a);
 }
 

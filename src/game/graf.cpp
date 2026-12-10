@@ -4,6 +4,7 @@
 // lightning flash overlay. Names are guesses apart from the strings.
 // Talks to: model, mlist, mrender, groundvis, res, efxman, world.
 #include "game/common.h"
+#include "game/world.h"
 #include "game/mrender.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -136,10 +137,7 @@ void DrawShadowVolumePass(int a);
 void DrawManualFabric(void);
 void fn_80287A34(int a);
 void fn_802879E4(int a);
-int GetViewCount(void);
-int GetCurrentViewIndex(void);
 void* GetViewCamera(int i);
-f32 GetViewFov(int i);
 void ReflectWaterCamera(void* cam, f32 a);
 
 void InitGroundVis(void);

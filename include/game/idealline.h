@@ -97,4 +97,15 @@ public:
 // The follower the game keeps on the centre line for lookups (phystask.cpp).
 extern "C" IdealFollower* GetUtilCenterline(void);
 
+// idealline.cpp's functions, as it defines them.
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+f32 GetCenterLineLength(void);
+
+#ifdef __cplusplus
+}
+#endif
+
 #endif

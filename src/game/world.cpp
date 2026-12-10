@@ -7,6 +7,8 @@
 // DrawWorld / DrawWorldView draw each view.
 // Talks to: physics, carmodel, efxman, event, terchunk, camproj, cenvmap, trackobj, wheelmod.
 #include "game/common.h"
+#include "game/heightfld.h"
+#include "game/world.h"
 #include "game/model.h"
 #include "game/valtable.h"
 #include "game/log.h"
@@ -276,7 +278,6 @@ void ResetTrackObjects(void);
 void fn_802C1A08(void);
 f32 fn_80203FE0(void);
 void fn_802C7D54(s32 h, f32 (*m)[3], int mode, f32 a, f32 b, f32 c);
-f32 GetHeightfieldHeight(int a, f32 x, f32 z);
 void AddSolObj(BoxShape* w, WMtx* m, int a);
 }
 
@@ -331,7 +332,6 @@ void WorldBeginCommon(RaceSetup* s);
 void WorldEndCommon(RaceSetup* s);
 void ReflectWaterForDrawnView(void);
 void DrawWorldView(void);
-int GetViewCar(int view);
 void RegisterAnimObj(AnimObj* o);
 void InitRandomWind(void);
 void UpdateWind(void);
@@ -344,9 +344,7 @@ void CreateRaceObjects(RaceSetup* s);
 void DrawRaceWall(void);
 void LoadRaceWalls(RaceSetup* s);
 void UnloadRaceWallModel(void);
-void GetViewRect(s32* x, s32* y, s32* w, s32* h, int view);
 void DrawWorldObjects(void);
-f32 GetWorldTime(void);
 f32 fn_801E8854(int view);
 
 void AssignPlayerCarIndices(RaceSetup* s) {

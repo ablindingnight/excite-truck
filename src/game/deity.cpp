@@ -5,6 +5,7 @@
 // lap-crossing scan and the qualify helper are placeholders. Names are guesses apart from the strings.
 // Talks to: idealline, phystask, amaster, awards, arenabnd, carbody.
 #include "game/common.h"
+#include "game/world.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/halfblack.h"
@@ -183,7 +184,6 @@ void RecordFinishPlace(int car, int place);
 void DisableAwardsForCar(int car);
 void EnableAwardsForCar(int car);
 void fn_801CB6B4(int car, int a, int b);
-int GetRaceState(void);
 void SetRaceState(int a);
 }  // extern "C"
 int IsLoadingActive(void);

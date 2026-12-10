@@ -7,6 +7,7 @@
 #include "game/buildquery.h"
 #include "game/lerpv2.h"
 #include "game/common.h"
+#include "game/heightfld.h"
 #include "game/log.h"
 #include "game/dbgflag.h"
 #include "game/moduletag.h"
@@ -2757,7 +2758,6 @@ int GetOrbitLowGravity(int i);
 int fn_80167728(int i);
 int GetOrbitTurboTap(void);
 int IsAboveOrbitThrottle(f32 throttle);
-f32 GetHeightfieldHeight(RVec3* n, f32 x, f32 z);
 void PSVECCrossProduct(const void* a, const void* b, void* out);
 
 

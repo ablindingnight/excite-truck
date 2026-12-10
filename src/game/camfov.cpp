@@ -2,6 +2,7 @@
 // FOV correction and the camera blend helpers ("physcam: %d != %d (tv = %d)"). Names are guesses
 // apart from the strings.
 #include "game/common.h"
+#include "game/ground.h"
 #include "game/log.h"
 #include "game/tadds.h"
 #include "game/tscale.h"
@@ -199,7 +200,6 @@ void fn_8026ED64(s32* cam, f32 lift, f32* pos, f32* target) {
     pos[2] = target[2] + d.z * s;
 }
 
-f32 GetGroundHeightKeepHint(const s16* hint, f32 x, f32 z);
 int GetGroundHeightAndNormal(f32* pos, f32* h, int a, int b, int (*filter)(int));
 f32 GetCamZoomTimer(int i);
 int IsCamGroundType(int n);

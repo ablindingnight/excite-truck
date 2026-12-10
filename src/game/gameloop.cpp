@@ -8,6 +8,7 @@
 // Talks to: world, physics, overlay, escape, awards, cammgr, voldash, tedash and the other debug dashes.
 #include <string.h>
 #include "game/common.h"
+#include "game/world.h"
 #include "game/gx.h"
 #include "game/mrender.h"
 #include "game/log.h"
@@ -94,8 +95,6 @@ void DrawPopup(void);
 int IsPopupActive(void);
 void DrawWorld(int a, void (*draw)(void));
 void DrawWhiteout(void);
-int GetWorldFadeAlpha(void);
-int GetViewCount(void);
 void fn_802D08C4(int unk);
 void FinishVideoFrame(void);
 void SetVolumeDashCallbacks(int (*fn)(int, int), void (*draw)(void));
@@ -110,7 +109,6 @@ void SetTrackMusicCallbacks(int (*fn)(int), int unk);
 int FindDriverIndex(int pad);
 int HandlePopupInput(int key);
 int IsPhysicsPaused(void);
-int GetViewTargetCar(int player);
 void SetViewTargetCar(int index, int player);
 int fn_801E868C(int player, s32* type, s32* arg);
 int fn_801E7DF0(int player);
@@ -130,11 +128,9 @@ char IsVolumeDashOpen(void);  /* PORT: the definition's width (x86 leaves the up
 void StartPhysicsMode(int a, int b);
 int GetMilliseconds(void);
 int ReadJoyStatus(JoyStatus* pad, int index);
-int GetWorldNumPlayers(void);
 void SetCameraNextMode(int cam, int player, int unk);
 void UpdateWorld(void);
 void UpdatePhysicsDeltaTime(void);
-int GetRaceState(void);
 #ifdef __MWERKS__
 int IsRaceAbortRequested(void);  // defined char in unk_80127398.cpp; MWCC callees extend r3, retail callers read it whole
 #else

@@ -5,6 +5,7 @@
 // guesses apart from the strings.
 // Talks to: carmodel, model, res, world, ground.
 #include "game/common.h"
+#include "game/world.h"
 #include "game/model.h"
 #include "game/valtable.h"
 #include "game/log.h"
@@ -34,7 +35,6 @@ int ResourceExists(const char* name);                            // file exists
 void DrawModelMasked(int model, const ValMatrix* m, int a, u32 mask);
 void DrawModelShadowVolume(int model, const ValMatrix* m, int a, f32 height);  // shadow
 f32 GetSquaredDistanceToCamera(const ValVec3* p);  // squared distance to the camera
-f32 GetViewAspectScale(int view);          // zoom
 int SnapToGroundKeepHint(s16* hint, ValVec3* p);  // ground below
 void RegisterShadowCaster(void* obj);
 }

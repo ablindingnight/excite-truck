@@ -6,6 +6,7 @@
 // fixed order.
 // Talks to: partman, sparks, skid, fire, partemit, birds, stuntpart, world.
 #include "game/common.h"
+#include "game/world.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/blendpair.h"
@@ -186,11 +187,7 @@ void CopyWithUnderscores(char* buf, int size, const char* s);
 void DrawBoostAreas(void);
 int FindJointMatrixByName(s32 model, const char* name, void** out);
 int fn_801E7DF0(int a);
-f32 GetWorldFrameTime(void);
-int GetViewCount(void);
 const VecMatrix* GetViewCamera(int view);
-int GetViewCar(int view);
-f32 GetViewAspectScale(int view);
 int fn_801E8954(int view);
 int GetHumanPlayerCount(void);
 CarInfo* GetCarInfo(int i);

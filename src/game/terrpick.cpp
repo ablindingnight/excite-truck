@@ -1,6 +1,7 @@
 // Terrain picking (0x80203FE0-0x80204330): a set of stub hooks, plus the screen-to-terrain pick that
 // walks a ray from the camera until it lands on the ground. Names are guesses apart from the message.
 #include "game/common.h"
+#include "game/ground.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/red.h"
@@ -10,7 +11,6 @@
 #include <revolution/MTX/vec.h>
 
 extern "C" {
-void ResetGroundHint(s16* h);
 int GetGroundAt(s16* h, ValVec3* pos, ValVec3* normal, void* info);
 extern s32 gScreenWidth;  // screen width
 extern s32 gScreenHeight;  // screen height

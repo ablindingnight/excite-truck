@@ -3,6 +3,7 @@
 // Assets: uifnt_o.gtx, mapgems.art.
 // Talks to: gtext, gart, mrender, carreg, dashhelper.
 #include "game/common.h"
+#include "game/world.h"
 #include "game/moduletag.h"
 #include "game/halfblack.h"
 #include "game/gart.h"
@@ -53,10 +54,8 @@ TagCar* GetCarInfo(int car);
 int GetHumanPlayerCount(void);
 void TransformWorldToScreen(const ValVec3* p, ValVec3* out);
 int IsScreenPointVisible(ValVec3* p, f32 margin);
-int GetCurrentViewIndex(void);
 TagCam* GetCameraPose(int view);
 int IsReplayPlaying(void);
-int GetViewCar(int view);
 const char* FormatIntegerWithSuffix(int place, char* buf);
 void DrawOutlinedTextF(s32 font, u32 color, int flags, const char* fmt, f32 x, f32 y, f32 z, f32 scale, f32 alpha, ...);
 int AreRivalsEnabled(void);

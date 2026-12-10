@@ -3,6 +3,7 @@
 // layer weights and terrain heights. Names are guesses apart from the file name and messages.
 // Talks to: heightfld, lweight, res.
 #include "game/common.h"
+#include "game/heightfld.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/faninfo.h"
@@ -17,7 +18,6 @@ void WaitForAsyncResourceSet(const char* name);
 void* ResourceGet(const char* name, u32 tag, u32* version, u32* size, int flags, u8* swapped);
 void ReleaseResource(void* res);
 int GetLayerWeight(short x, short z, int layer);  // layer weight
-f32 GetHeightfieldHeight(int a, f32 x, f32 z);         // terrain height
 }
 
 void* operator new[](size_t size, const char* tag);

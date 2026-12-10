@@ -5,6 +5,8 @@
 // apart from the strings.
 // Talks to: efxman, trkefx, texture, mrender, random.
 #include "game/common.h"
+#include "game/trkefx.h"
+#include "game/world.h"
 #include "game/mrender.h"
 #include "game/texture.h"
 #include "game/log.h"
@@ -19,11 +21,9 @@
 extern "C" {
 int strcasecmp(const char* a, const char* b);
 int strncasecmp(const char* a, const char* b, size_t n);
-ValueNode* FindTrackEffectNode(const char* name);
 f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);  // random float
 f32 EfxRandomFloat(f32 lo, f32 hi);            // random float
 int EfxRandomMod(int n);                     // random int
-f32 GetWorldTime(void);                      // game time
 }
 
 void* operator new(size_t size, const char* tag);

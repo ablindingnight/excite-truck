@@ -4,6 +4,8 @@
 // ground marks used by the dust trail. Names are guesses apart from the strings.
 // Talks to: efxman, partman, event, trkefx, mrender, texture.
 #include "game/common.h"
+#include "game/trkefx.h"
+#include "game/world.h"
 #include "game/water.h"
 #include "game/mrender.h"
 #include "game/texture.h"
@@ -146,8 +148,6 @@ f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);                    // rando
 }  // extern "C"
 f32 Dot(float, float, float, float, float, float);
 extern "C" {
-f32 GetWorldTime(void);                                        // time
-f32 GetWorldFrameTime(void);                                        // frame time
 void RegisterEventHandler(EventHandler h, u8 type);
 void EventUnInstallHandler(EventHandler h);
 int GetEfxCarCount(void);
@@ -159,7 +159,6 @@ void DestroyParticleSystem(s32 sys);
 void EmitParticles(s32 sys, const ValVec3* pos, const ValVec3* vel);
 void EmitDustTrail(s32 sys, const RVec3* pos, const RVec3* vel, f32 a);
 void EmitParticleTrail(s32 sys, const ValVec3* pos, const ValVec3* vel, f32 a);
-ValueNode* FindTrackEffectNode(const char* name);  // track effect table lookup
 int BeginBillboards(int n);
 void fn_802CE868(void);
 void DrawBillboardQuad(u32 color, u32 flags, f32 size, f32 x, f32 y, f32 z);

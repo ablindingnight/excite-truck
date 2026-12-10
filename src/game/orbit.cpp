@@ -31,7 +31,6 @@ void* memset(void* dst, int c, u32 n);
 f32 GetDifficultyFloat(const char* name);          // tuning value
 const char* GetDifficultyTuningString(const char* name);  // tuning string
 f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);  // random float
-f32 GetCenterLineLength(void);                      // center line length
 s32 GetEventLaps(const void* race);                // laps
 }  // extern "C"
 f32 Max(float, float);

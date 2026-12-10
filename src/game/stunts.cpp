@@ -4,6 +4,7 @@
 // apart from the strings.
 // Talks to: amaster and betarace (scoring), awards, tutorial, sound, locale.
 #include "game/common.h"
+#include "game/world.h"
 #include "game/valtable.h"
 #include "game/log.h"
 #include "game/locale.h"
@@ -1042,7 +1043,6 @@ int ActSeqFindHandle(s32 handle, f32* pos, int n);
 void ResetGroundHint(void* q);
 f32 fn_801DDC8C(void* q, f32 x, f32 z);
 int FindGroundLayersAt(void* q, f32 x, f32 z, f32* out, f32 eps, int n);
-f32 GetWorldFrameTime(void);
 }  // extern "C"
 int IsReplayScreenActive(void);
 extern "C" {

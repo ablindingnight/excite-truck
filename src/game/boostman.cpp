@@ -6,6 +6,8 @@
 // IsCarInBoostArea is the wheel test.
 // Talks to: arenabnd (area shapes), ground, mrender and texture (drawing), the race rules (betarace).
 #include "game/common.h"
+#include "game/ground.h"
+#include "game/world.h"
 #include "game/mrender.h"
 #include "game/texture.h"
 #include "game/valtable.h"
@@ -136,11 +138,7 @@ Bound* ParseBoundPoints(ValueNode* n);
 int IsPointInBound(Bound* b, f32 x, f32 y);
 V2 CalculateBoundCenter(Bound* b);
 f32 GetUndeformedGroundHeight(f32 x, f32 z);  // ground height
-void GetGroundHeightAt(f32 x, f32 z, f32* y, int a);
 u8* GetRaceCarRec(int car);
-int GetViewCount(void);       // player views
-int GetCurrentViewIndex(void);       // current view
-int GetViewCar(int view);  // car of a view
 void LoadBoosterAreas(BoostMan* m);
 void RenderBoostArea(BoostArea* a, u32 color);
 }

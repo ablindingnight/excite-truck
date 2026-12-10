@@ -3,6 +3,7 @@
 // guesses apart from the messages and keys.
 // Talks to: cammgr, phystask, ground, sound, options.
 #include "game/common.h"
+#include "game/ground.h"
 #include "game/valtable.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -34,7 +35,6 @@ void fn_802C2C68(int a, int b);
 void SetPhysicsSpeedMode(int mode);
 int GetRacerCount(void);
 void SetCameraNextMode(int cam, int player, int unk);
-f32 GetGroundHeightKeepHint(const s16* hint, f32 x, f32 z);  // ground height
 }
 
 extern "C" GameSound* CreateSound2D(const char* name, int a);

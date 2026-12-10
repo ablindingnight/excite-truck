@@ -4,6 +4,7 @@
 // allocation tags, value keys, file names and messages.
 // Talks to: efxman, event, partman, mrender, texture, ground.
 #include "game/common.h"
+#include "game/world.h"
 #include "game/model.h"
 #include "game/texture.h"
 #include "game/log.h"
@@ -79,8 +80,6 @@ f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);  // random float
 f32 Dot(float, float, float, float, float, float);
 extern "C" {
 void TransformPointByMtx(Vec* out, const ValVec3* v, const void* m);
-f32 GetWorldTime(void);
-f32 GetWorldFrameTime(void);
 FireOpts* GetWorldRaceOpts(void);
 void BeginProfileZone(const char* a, const char* b);
 void EndProfileZone(void);

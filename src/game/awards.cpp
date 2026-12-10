@@ -7,6 +7,7 @@
 // Handlers: IntStatHandler / RealStatHandler.
 // Talks to: stats, achieve, betarace, ovlayout and artanim (pop-ups), ident.
 #include "game/common.h"
+#include "game/world.h"
 #include "game/log.h"
 #include "game/locale.h"
 #include "game/strfunc.h"
@@ -602,7 +603,6 @@ StatHandler* StatHandler_Create(u32 type, const StatDesc* d) {
 const char* StatsGetLabel(u32 type);
 
 extern "C" {
-f32 GetWorldFrameTime(void);
 int IsCameraRacerSlotActive(int player);
 int GetDifficultyLevel(void);
 void DrawOverlayBox(GartElem* box, u32 color, gArtSet* art);

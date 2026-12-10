@@ -3,6 +3,7 @@
 // Names are guesses apart from the value keys and messages.
 // Talks to: gmat, xlobj, objplace, tree, faninfo, mrender.
 #include "game/common.h"
+#include "game/ground.h"
 #include "game/umat.h"
 #include "game/model.h"
 #include "game/mrender.h"
@@ -84,7 +85,6 @@ extern "C" {
 int ResourceExists(const char* name);
 f32 GetHeightfieldHeight(int a, f32 x, f32 z);
 PlainValMatrix* GetViewCamera(s32 a);
-f32 GetGroundHeightNoHint(f32 x, f32 z);
 void DrawStaticObList(void);
 void fn_801FA738(void);
 void DrawTerChunks(void);
@@ -504,7 +504,6 @@ void DrawGroundObjects(void) {
     fn_801FA738();
 }
 
-int HasSwlmap(void);
 
 void LoadXLObjects(void) {
     ClearXLObjects();

@@ -5,6 +5,7 @@
 // swaying or facing the camera. Names are guesses apart from the strings.
 // Talks to: gndtex, groundvis, model, texture, res, tedash.
 #include "game/common.h"
+#include "game/world.h"
 #include "game/swlmap.h"
 #include "game/mrender.h"
 #include "game/texture.h"
@@ -28,7 +29,6 @@ s32 fn_802B110C(s32 (*load)(const char*), const char* name);
 void AddTedashStat(const char* name, u32* value);
 int RandomIntInRange(int seed, int lo, int hi);    // random int
 f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);  // random float
-f32 GetWorldTime(void);                      // time
 void CalculateBillboardFrame(PlainValMatrix* m);                  // camera facing matrix
 void BeginGroundModelBatch(void* info, s32 tex);
 void DrawGroundModel(void* info, const void* xf, f32 scale);

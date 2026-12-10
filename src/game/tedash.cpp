@@ -4,6 +4,8 @@
 // apart from the strings.
 // Talks to: lweight, roadopac, objplace, simpletga, ovlayout, dashhelper, file.
 #include "game/common.h"
+#include "game/groundvis.h"
+#include "game/heightfld.h"
 #include "game/dbgdraw.h"
 #include "game/model.h"
 #include "game/strfunc.h"
@@ -132,7 +134,6 @@ void UpdateSetPlacer(void* objs);
 void ResolveSkagGrids(void* objs);
 void SetSkagOwnerFilter(s32 layer);
 s32 GetWaterLayer(void);
-int HasSwlmap(void);
 void SetCurrentGroundSet(void*);  // GroundSet*
 s32 GetLayerCount(void* layers);
 const char* GetGMatLayerName(void* layers, s32 i);
@@ -147,7 +148,6 @@ void FileClose(int* fd);
 int FindFirstFile(const char* pattern, char* name, int n);
 int FileFindNext(int h, char* name, int n);
 void FileFindClose(int h);
-f32 GetHeightfieldHeight(V3* nrm, f32 x, f32 z);
 void SaveMaterialMapTgas(void);
 void SaveRoadOpacityTga(void);
 void SetRoadOpacityPixel(s32 x, s32 z, s32 v);

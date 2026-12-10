@@ -6,6 +6,7 @@
 // Talks to: ident (profiles), mcsys (save chunk), locale (category names), driver and unlocks.
 #include <string.h>
 #include "game/common.h"
+#include "game/world.h"
 #include "game/valtable.h"
 #include "game/log.h"
 #include "game/locale.h"
@@ -15,7 +16,6 @@
 extern "C" {
 int strcasecmp(const char* a, const char* b);
 void AddMemCardChunk(u32 code, u32, void* buf, s32 size, void (*cb)(int));
-int GetWorldFadeAlpha(void);
 }
 
 const char* GetBaseChassisName(const char* chassis);

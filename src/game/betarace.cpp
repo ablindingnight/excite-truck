@@ -18,6 +18,8 @@
 #include <math.h>
 #include <stdarg.h>
 #include "game/common.h"
+#include "game/ground.h"
+#include "game/world.h"
 #include "game/dbgdraw.h"
 #include "game/model.h"
 #include "game/mrender.h"
@@ -1226,7 +1228,6 @@ inline void SetV2(V2& d, const V2& s) {
 }
 
 extern "C" {
-f32 GetWorldTime(void);
 int IsCameraRacerSlotActive(int view);
 void SetOutlineColor(u32 color);
 void SetDefaultOutlineColor(void);
@@ -1874,9 +1875,6 @@ void BetaCar::Update(PickupList* stars, PuddleList* puddles) {
 }
 
 void DrawOutOfTimeOverlay(void);
-extern "C" {
-f32 GetWorldTime(void);
-}
 int GetNumPlayers(void);
 
 
@@ -1893,10 +1891,8 @@ void DrawBoostGauge(int view);
 }  // extern "C"
 void DrawLapTitleOverlay(int);
 extern "C" {
-int GetViewCount(void);
 int IsTutorialTaskActive(void);
 void InterpolateTextElement(TextElem* out, const TextElem* a, const TextElem* b, f32 t);
-f32 GetCenterLineLength(void);
 s32 GetDifficultyLevel(void);  // difficulty
 }
 extern ILayout* gBetaLayout;
@@ -2625,7 +2621,6 @@ extern f32 scoreFactor;  // score factor
 
 extern "C" {
 s32 GetDifficultyLevelIndex(const char* s);
-f32 GetGroundHeightNoHint(f32 x, f32 z);  // ground height
 int sprintf(char* s, const char* fmt, ...);
 }
 
@@ -2766,8 +2761,6 @@ const char* GetImageRefName(void* mat);
 void AddModelRemaps(TexOverride* o, int on);
 void ReleaseModelInfo(Model* m);
 void SnapToGround(Pickup* p);
-void GetGroundHeightAt(f32 x, f32 z, f32* y, int a);
-void ResetGroundHint(s16* h);
 void SnapToGroundWithHint(s16* h, const f32* pos);
 ILPos LocateOnRacingLine(LineFollower* f, V2* p);  // idealline: where on the line p is
 s32 AllocObjectHandles(int a);
@@ -3230,10 +3223,6 @@ inline void BetaMaster::Update(void) {
 }
 
 extern "C" {
-int GetViewCount(void);
-int GetViewTargetCar(int view);
-int GetCurrentViewIndex(void);
-int GetViewCar(int view);
 void fn_80167844(void);
 void UpdateRingSet(void);
 }
