@@ -452,12 +452,12 @@ void ReleaseMinWorld(void);
 void UpdateMinWorld(f32 dt);
 void GetMinWorldSlot(s32 index, struct CarUISlotView* p);
 void SetupMinWorldCar(s32 index, CarSetup* s);
-void fn_802AB9E0(f32 t);
-void fn_802AB9E4(void);
+void SetMenuParticleTimeStep(f32 t);
+void UpdateMenuParticles(void);
 void InitUIStuntEmitters(void);
 void FreeUIStuntEmitters(void);
 void EmitUIStuntSpin(const CarUIFrame* f, const Vec* off, f32 a, f32 b, f32 c);
-void fn_802ABE50(void);
+void DrawMenuParticles(void);
 void fn_802ABE58(f32* p, f32* a, u32* b, f32 dt);
 void SetStuntFog(f32 b, u32 a);
 void RestoreUIStuntFog(void);
@@ -1136,7 +1136,7 @@ void CarUIScreen::Update(int x, int y, int w, int h, f32 dt) {
         sqrt(Sq(box[1] - box[0]) + Sq(box[3] - box[2]) + Sq(box[5] - box[4]));
         sqrt(2.0);
         if (index == 0) {
-            fn_802AB9E0(gCarUITotalTime);
+            SetMenuParticleTimeStep(gCarUITotalTime);
             for (int i = 0; i < gCarUIViewCount; i++) {
                 if (gCarUIScreens[i]->shine) {
                     Vec off;
@@ -1156,7 +1156,7 @@ void CarUIScreen::Update(int x, int y, int w, int h, f32 dt) {
                     EmitUIStuntSpin(&gCarUIScreens[i]->model->frame, &off, 1.0f, 2.5f, 1.0f);
                 }
             }
-            fn_802AB9E4();
+            UpdateMenuParticles();
         }
         f32 b;
         f32 c;
@@ -1293,7 +1293,7 @@ void CarUIScreen::DrawFloor(f32 a, u32 color) {
         model->Draw();
         if (shine) {
             RestoreUIStuntFog();
-            fn_802ABE50();
+            DrawMenuParticles();
         }
     }
     SetRenderCamera(&saved);
@@ -1442,7 +1442,7 @@ void CarUIScreen::Draw(void) {
         DrawModelMasked(bg, &id, 0, 2);
     }
     if (shine) {
-        fn_802ABE50();
+        DrawMenuParticles();
     }
     SetRenderCamera(&saved);
 }

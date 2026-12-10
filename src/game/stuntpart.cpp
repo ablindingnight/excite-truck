@@ -648,9 +648,9 @@ void RestoreStuntFog(void) {
     SetFogEnabled(gSavedStuntFogEnabled);
 }
 
-void fn_802AB9E0(f32 t) { SetParticleTimeStep(t); }
+void SetMenuParticleTimeStep(f32 t) { SetParticleTimeStep(t); }
 
-void fn_802AB9E4(void) { UpdateAllItems(); }
+void UpdateMenuParticles(void) { UpdateAllItems(); }
 
 void InitUIStuntEmitters(void) {
     fn_8028DFFC();
@@ -682,7 +682,7 @@ void EmitUIStuntSpin(const PlainValMatrix* m, const ValVec3* vel, f32 a, f32 b, 
     EmitCopySpin(gStuntEmittersPtr->e0, pos, *vel, 1.0f);
 }
 
-void fn_802ABE50(void) { DrawParticleSystems(0); }
+void DrawMenuParticles(void) { DrawParticleSystems(0); }
 
 void fn_802ABE58(f32* t, f32* out, u32* color, f32 dt) {
     *color = FogColor();
