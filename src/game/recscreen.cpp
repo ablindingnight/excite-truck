@@ -11,6 +11,7 @@
 #include "game/highscore.h"
 #include "game/menustate.h"
 #include "game/buildquery.h"
+#include "game/keycode.h"
 
 
 extern "C" {
@@ -41,7 +42,7 @@ void HandleRecordsMenu(void) {
         MenuItem("achievements", 0, 0, 0, 0),
         MenuItem("tricks", 0, 0, 1, 0),
         MenuItem("times", 0, 0, 2, 0),
-        MenuItem(27, -1),
+        MenuItem(kKeyEscape, -1),
         sMenuEnd,
     };
     MenuDesc desc = {"records.lyt", 0, 0, 0, 0};
@@ -242,7 +243,7 @@ void ShowEventRecordsMenu(int event, int difficulty) {
         MenuItem("#grade_5", rows[4].grade, NoCaption()),
         MenuItem("#time_5", rows[4].time, NoCaption()),
         MenuItem("car_icon_5", 5, &icons[4], 0, 0),
-        MenuItem(27, -2),
+        MenuItem(kKeyEscape, -2),
         sMenuEnd,
     };
     MenuDesc desc = {"ep_records.lyt", items, NULL, 0, 0};

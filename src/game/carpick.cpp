@@ -167,6 +167,7 @@ extern s32 gCarIconsRefCount;
 #include "game/mathutil.h"
 
 #include "game/statistic.h"
+#include "game/keycode.h"
 
 int IdentGetCurrentSlot(void);
 
@@ -262,9 +263,9 @@ void RunTimeRecordsScreen(void) {
         MenuItem("car_icon_3", 5, screen.icons[2], 0, 0),
         MenuItem("car_icon_4", 5, screen.icons[3], 0, 0),
         MenuItem("car_icon_5", 5, screen.icons[4], 0, 0),
-        MenuItem(0x125, 0, SelectPreviousRecordsCup),
-        MenuItem(0x127, 0, SelectNextRecordsCup),
-        MenuItem(0x1B, -1),
+        MenuItem(kKeyLeft, 0, SelectPreviousRecordsCup),
+        MenuItem(kKeyRight, 0, SelectNextRecordsCup),
+        MenuItem(kKeyEscape, -1),
         sMenuEnd,
     };
     MenuDesc desc = {"times.lyt", items, NULL, 0, 0};

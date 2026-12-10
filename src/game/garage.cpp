@@ -166,6 +166,7 @@ struct CarEntry {
 };
 
 #include "game/carstat.h"
+#include "game/keycode.h"
 
 CarStats* CarStatsLookup(const char* chassis);
 BOOL GetUnlockReq(const char* name, s32* races_run, s32* aaas);
@@ -439,8 +440,8 @@ int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, GarageList* screen
                     MenuItem("#aaa", (char*)(u8*)&cars + 0x50, NoCaption()),
                     MenuItem(0, 5, (u8*)&cars, 0, 0),
                     MenuItem(0x72, 0, PickRandomGarageCar),
-                    MenuItem(0x1B, -1),
-                    MenuItem(0xD, -2, ConfirmGarageCar),
+                    MenuItem(kKeyEscape, -1),
+                    MenuItem(kKeyEnter, -2, ConfirmGarageCar),
                     sMenuEnd,
                 };
                 const char* lyt = gWidescreenDisplay ? "carchoose2a_w.lyt" : "carchoose2a.lyt";
@@ -464,8 +465,8 @@ int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, GarageList* screen
                     MenuItem("#car_bar_color", BarArt(bar), NoCaption()),
                     MenuItem("#races_run", (char*)(u8*)&cars + 0x3C, NoCaption()),
                     MenuItem("#aaa", (char*)(u8*)&cars + 0x50, NoCaption()),
-                    MenuItem(0x1B, -1),
-                    MenuItem(0xD, -2),
+                    MenuItem(kKeyEscape, -1),
+                    MenuItem(kKeyEnter, -2),
                     sMenuEnd,
                 };
                 MenuDesc desc = {"carchoose2b.lyt", items, (int (*)(int*))CarChoose2bMenuCallback, 0, 0};
@@ -980,7 +981,7 @@ int CarPick::Key(int key) {
     CarEntry* e = &entries[sel];
     u8* paint = (u8*)GetVehicleColor(e->vehicle, 0);
     switch (key) {
-    case 0x125:
+    case kKeyLeft:
         if (sel > 0) {
             s32 n = sel - 1;
             this->sel = n;
@@ -990,7 +991,7 @@ int CarPick::Key(int key) {
             PlayUISound(1);
         }
         return 1;
-    case 0x127: {
+    case kKeyRight: {
         s32 n = sel + 1;
         if (n < count) {
             this->sel = n;
@@ -1001,8 +1002,8 @@ int CarPick::Key(int key) {
         }
         return 1;
     }
-    case 0x126:
-    case 0x128: {
+    case kKeyUp:
+    case kKeyDown: {
         u8 extreme = e->extreme;
         if (extreme) {
             if (NearZero(fmod(AbsFloat(slots[sel].t), 1.0))) {
@@ -1132,7 +1133,7 @@ static inline void ShowChangedColor(ColorPick* cp) {
 int ColorPick::Key(int key) {
     u8* p = (u8*)this;
     switch (key) {
-    case 0x125:
+    case kKeyLeft:
         if (sel > 0) {
             s32 c = --sel;
             SaveColor(this, c);
@@ -1142,7 +1143,7 @@ int ColorPick::Key(int key) {
             PlayUISound(1);
         }
         return 1;
-    case 0x127:
+    case kKeyRight:
         if (sel < count - 1) {
             s32 c = ++sel;
             SaveColor(this, c);
@@ -1240,7 +1241,7 @@ inline void UnlockScreen::Enter(void) {
 }
 
 inline int UnlockScreen::Key(int key) {
-    if (key == 0xD) {
+    if (key == kKeyEnter) {
         if (AbsFloat(wait) <= __float_epsilon[0] || AbsFloat(hold) <= __float_epsilon[0]) {
             Finish(0);
             return 1;

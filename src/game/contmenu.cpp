@@ -6,6 +6,7 @@
 #include "game/menu.h"
 #include "game/halfblack.h"
 #include "game/menustate.h"
+#include "game/keycode.h"
 
 extern "C" {
 const char* GetLocalizedString(const char* key);  // localize
@@ -113,12 +114,12 @@ public:
     virtual int Key(int key) {
         if (focused) {
             switch (key) {
-            case 0x125:
+            case kKeyLeft:
                 if (!value) {
                     value = 1;
                 }
                 break;
-            case 0x127:
+            case kKeyRight:
                 if (value) {
                     value = 0;
                 }
@@ -185,13 +186,13 @@ public:
     virtual int Key(int key) {
         if (focused) {
             switch (key) {
-            case 0x125:
+            case kKeyLeft:
                 if (!value) {
                     value = 1;
                     start = (f32)GetMilliseconds() / 1000.0f;
                 }
                 break;
-            case 0x127:
+            case kKeyRight:
                 if (value) {
                     value = 0;
                 }
@@ -243,13 +244,13 @@ public:
     virtual int Key(int key) {
         if (focused) {
             switch (key) {
-            case 0x125:
+            case kKeyLeft:
                 if (!value) {
                     value = 1;
                     changed = 1;
                 }
                 break;
-            case 0x127:
+            case kKeyRight:
                 if (value) {
                     value = 0;
                 }
@@ -306,10 +307,10 @@ void MenuDoControlUnified(void) {
         MenuItem("c2rumble", 5, &rumble[1], 0, 0),
         MenuItem("c2speaker", 5, &speaker[1], 0, 0),
         MenuItem("decide", 5, &decide, 0, 0),
-        MenuItem(0x126, 0, PreviousControlPage),
-        MenuItem(0x128, 0, SelectNextControllerRow),
-        MenuItem(13, -2, IsLastControllerRow),
-        MenuItem(27, -1),
+        MenuItem(kKeyUp, 0, PreviousControlPage),
+        MenuItem(kKeyDown, 0, SelectNextControllerRow),
+        MenuItem(kKeyEnter, -2, IsLastControllerRow),
+        MenuItem(kKeyEscape, -1),
         sMenuEnd,
     };
     MenuDesc desc = {"contunified.lyt", items, NULL, 0, 0};

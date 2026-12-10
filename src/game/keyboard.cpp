@@ -48,6 +48,7 @@ int gKeyboardMovedColumn = -1;  // the column it was moved to
 
 #include "game/namechooser.h"
 #include "game/strcat.h"
+#include "game/keycode.h"
 
 
 
@@ -372,22 +373,22 @@ void NameChooser::Caps(void) { caps = !caps; }
 
 int NameChooser::Key(int key) {
     switch (key) {
-    case 0x125:
+    case kKeyLeft:
         UpdateKeyboardSelection(&col, &row, -1, 0);
         break;
-    case 0x127:
+    case kKeyRight:
         UpdateKeyboardSelection(&col, &row, 1, 0);
         break;
-    case 0x126:
+    case kKeyUp:
         UpdateKeyboardSelection(&col, &row, 0, -1);
         break;
-    case 0x128:
+    case kKeyDown:
         UpdateKeyboardSelection(&col, &row, 0, 1);
         break;
-    case 0xD:
+    case kKeyEnter:
         Accept();
         break;
-    case 0x1B:
+    case kKeyEscape:
         if (Length() > 0) {
             Backspace();
             break;

@@ -7,6 +7,7 @@
 #include <string.h>  // strlen as the intrinsic: the cursor read before it is reused after it (Key's delete loop)
 #include "game/menustate.h"
 #include "game/mathutil.h"
+#include "game/keycode.h"
 
 // Retail's first .sdata2 entry (name unproven). A whole number, so MWCC keeps the load.
 const f32 lbl_80563930 = 1;
@@ -280,7 +281,7 @@ int DisplayProfileMenu(void) {
         MenuItem("icon_4",2,&gProfileMenuIcons[3],0,0),
         MenuItem("load",0,0,4,0),
         MenuItem("save",0,0,5,0),
-        MenuItem(27, -1),
+        MenuItem(kKeyEscape, -1),
         sMenuEnd
     };
     MenuDesc desc={"demoprofile.lyt",0,0,0,0};
@@ -356,7 +357,7 @@ int ShowProfileSelectionMenu(int* slot, int (*confirm)(int), int create) {
         MenuItem("slot_4", confirm, 3),
         MenuItem("load",0,0,4,0),
         MenuItem("save",0,0,5,0),
-        MenuItem(27, -1),
+        MenuItem(kKeyEscape, -1),
         sMenuEnd
     };
     MenuDesc desc={"demoprofile.lyt",0,0,0,0};
@@ -468,7 +469,7 @@ const char* src;int n;char* dst;src=GetLocalizedString(key);dst=shiftLabel;n=10;
 
 inline int ProfileKeyboardState::Key(int key) {
     switch (key) {
-    case 0x113: {
+    case kKeyPause: {
         upper=!upper;
         const char* src=GetLocalizedString(upper ? "UIKeyboard:SHIFT_UPPER" : "UIKeyboard:SHIFT_LOWER");
         int n=10;
@@ -478,11 +479,11 @@ inline int ProfileKeyboardState::Key(int key) {
         }
         break;
     }
-    case 0x126: this->row=(this->row+3)%4; break;
-    case 0x128: this->row=(this->row+1)%4; break;
-    case 0x125: this->column=(this->column+9)%10; break;
-    case 0x127: this->column=(this->column+1)%10; break;
-    case 13: {
+    case kKeyUp: this->row=(this->row+3)%4; break;
+    case kKeyDown: this->row=(this->row+1)%4; break;
+    case kKeyLeft: this->column=(this->column+9)%10; break;
+    case kKeyRight: this->column=(this->column+1)%10; break;
+    case kKeyEnter: {
         // row is declared before column: retail colours the column read after the row read (native colour fit).
         int row;
         int column=this->column;

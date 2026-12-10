@@ -13,6 +13,7 @@
 #include "game/logomover.h"
 #include <string.h>
 #include <math.h>
+#include "game/keycode.h"
 
 #define S32(p, o) (*(s32*)((u8*)(p) + (o)))
 #define U8(p, o) (*(u8*)((u8*)(p) + (o)))
@@ -195,7 +196,7 @@ int RunKioskMenu(void) {
     MenuItem items[] = {
         MenuItem(logoName, 5, &logo, 0, 0),
         KioskVersionItem(),
-        MenuItem(13, -2, DisplayControllerTypeWarning),
+        MenuItem(kKeyEnter, -2, DisplayControllerTypeWarning),
         sMenuEnd,
     };
     MenuDesc desc = {"kiosk.lyt", 0, (int (*)(int*))BlinkKioskGroup, 0, 0};
@@ -788,7 +789,7 @@ int ShowCareerDifficultyMenu(void) {
         MenuItem("career_0", 0, 0, 3, 0),
         MenuItem("career_1", 0, 0, 4, 0),
         MenuItem("career_2", 0, 0, 5, 0),
-        MenuItem(27, -1),
+        MenuItem(kKeyEscape, -1),
         sMenuEnd,
     };
     MenuDesc desc = {"excite_diff.lyt", 0, 0, 0, 0};
@@ -833,7 +834,7 @@ int ShowChallengeDifficultyMenu(void) {
         MenuItem(SaveChallengeDifficulty),
         MenuItem("challenge_0", 0, 0, 6, 0),
         MenuItem("challenge_1", 0, 0, 7, 0),
-        MenuItem(27, -1),
+        MenuItem(kKeyEscape, -1),
         sMenuEnd,
     };
     MenuDesc desc = {"chaldiff.lyt", 0, 0, 0, 0};
@@ -924,7 +925,7 @@ int ShowMainMenu(void) {
         MenuItem(0, 5, &list, 0, 0),
         MenuItem(SetUpMainMenu),
         MenuItem(SaveMainMenuIndex),
-        MenuItem(27, -1),
+        MenuItem(kKeyEscape, -1),
         MenuItem("new_game", 0, 0, 1, 0),
         MenuItem("load", 0, 0, 2, 0),
         MenuItem("career_0", 0, 0, 3, 0),
@@ -1063,7 +1064,7 @@ void DisplayThankYouScreen(void) {
 
 
 int CheckKioskKeys(void) {
-    u16 keys[5] = {0x126, 0x128, 0x125, 0x127, 0};
+    u16 keys[5] = {kKeyUp, kKeyDown, kKeyLeft, kKeyRight, 0};
     if (MatchKeySequence(keys)) {
         SetMenuMusicScale(0.0f);
         fn_8020C918(1);
@@ -1152,7 +1153,7 @@ void PadWait::Update(void) {
 }
 
 int PadWait::Key(int key) {
-    if (!done && key == 0xD) {
+    if (!done && key == kKeyEnter) {
         Finish(0);
         return 1;
     }
@@ -1229,13 +1230,13 @@ inline int MenuTimer::Key(int key) {
         return 0;
     }
     switch (key) {
-    case 27:
+    case kKeyEscape:
         if (mode & 2) {
             kind = 4;
             break;
         }
         return 0;
-    case 13:
+    case kKeyEnter:
         if ((u32)mode & 1) {
             kind = 2;
             break;
@@ -1273,7 +1274,7 @@ inline int StrapScreen::Key(int key) {
 
 inline int CupSelect::Key(int key) {
     switch (key) {
-    case 0x125:
+    case kKeyLeft:
         if (sel > 0) {
             PlayUISound(0);
             sel--;
@@ -1281,7 +1282,7 @@ inline int CupSelect::Key(int key) {
             PlayUISound(1);
         }
         break;
-    case 0x127:
+    case kKeyRight:
         if (sel + 1 < count) {
             PlayUISound(0);
             sel++;

@@ -32,6 +32,7 @@ static inline MenuItem VolumeItem(const char* n, f32* v, f32 lo, f32 hi) {
 }
 
 #include "game/stringlist.h"
+#include "game/keycode.h"
 
 extern "C" {
 void StringListAdd(StringList* l, const char* s, int a);
@@ -169,8 +170,8 @@ static const MenuDesc gImageTestMenu = {"imgtest.lyt", 0, 0, 0, 0};
 
 void InitializeSoundMenu(void) {
     MenuItem items[] = {
-        MenuItem(0x1B, -1),
-        MenuItem(0xD, -2),
+        MenuItem(kKeyEscape, -1),
+        MenuItem(kKeyEnter, -2),
         sMenuEnd,
     };
     MenuDesc desc = gImageTestMenu;
@@ -217,7 +218,7 @@ void ShowSoundMenu(const char* layout) {
                 MenuItem("mixer", 2, &mixer, 0, 0),
                 MenuItem("mixer_name", mixerName, CaptionContext(0x100)),
                 MenuItem("circle_list", 10, &list, 0, 0),
-                MenuItem(0x1B, -1, SoundMenuForward),
+                MenuItem(kKeyEscape, -1, SoundMenuForward),
                 MenuItem(fn_8023CA50),
                 MenuItem(UiAnimeTick),
                 sMenuEnd,

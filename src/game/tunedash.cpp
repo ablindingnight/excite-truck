@@ -12,6 +12,7 @@
 #include "game/joy.h"
 #include "game/gart.h"
 #include "game/mathutil.h"
+#include "game/keycode.h"
 
 extern "C" {
 s32 GetMilliseconds(void);  // milliseconds
@@ -148,21 +149,21 @@ int DrawTuneDash(void) {
 int HandleTuneInput(u32 key) {
     if (IsTuneDashActive()) {
         switch (key) {
-        case 0x126:
+        case kKeyUp:
             gTuneDashSelection = MAX(0, gTuneDashSelection - 1);
             break;
-        case 0x128: {
+        case kKeyDown: {
             int last = gTuneDashItemCount - 1;
             gTuneDashSelection = MinI(last, gTuneDashSelection + 1);
             break;
         }
-        case 0x125:
-        case 0x127:
+        case kKeyLeft:
+        case kKeyRight:
             if (gTuneDashSelection >= 0 && gTuneDashSelection < gTuneDashItemCount) {
                 TuneItem* it = &gTuneDashItems[gTuneDashSelection];
                 switch (it->type) {
                 case 1:
-                    if (key == 0x127) {
+                    if (key == kKeyRight) {
                         *(f32*)it->value = MIN(it->max, *(f32*)it->value + it->step);
                     } else {
                         *(f32*)it->value = MAX(it->min, *(f32*)it->value - it->step);

@@ -47,6 +47,7 @@ struct RacerState {
 
 #include "game/racingoverlay.h"
 #include "game/eventtype.h"
+#include "game/keycode.h"
 
 struct FrameTimes {
     f32 values[128];  // offset 0x0
@@ -831,8 +832,8 @@ int ResultsOverlay::HandleMenuKey(int player, u32 type, int key) {
                 EndRaceFromResults(selection == 2, selection == 1);
                 PlayDashSounds();
                 handled = 1;
-            } else if (k == 0x126 || k == 0x128) {
-                MoveSelection(k == 0x126 ? -1 : 1);
+            } else if (k == kKeyUp || k == kKeyDown) {
+                MoveSelection(k == kKeyUp ? -1 : 1);
                 for (i = 0; i < 3; i++) {
                     if (selection == 2) {
                         AreRivalsEnabled();

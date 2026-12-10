@@ -187,6 +187,7 @@ static inline void SetSound(UISoundSlot* slot, const char* bank, float volume) {
 }
 
 #include "game/strcopy.h"
+#include "game/keycode.h"
 
 // UIBegin: mode 0 = lite (only the two lite arrows), 1 = arcade-style sounds, else race-day sounds.
 extern "C" void UIBeginMode(int mode) {
@@ -1385,7 +1386,7 @@ extern "C" void UIPlayVideo(const char* movie) {
         DebugPrint("UI: playing video '%s' in a layout", movie);
         MenuItem items[] = {
             MenuItem("#movie_file", 3, movie, 0, 0),
-            MenuItem(13, -2),
+            MenuItem(kKeyEnter, -2),
             sMenuEnd,
         };
         MenuDesc desc = {"playvid.lyt", items, NULL, 0, 0};
@@ -1552,8 +1553,8 @@ extern "C" void ShowOkDialogWithPoll(const char* title, const char* message, int
     MenuItem items[] = {
         MenuItem("ok", 2, &result, 0, 0),
         MenuItem("ok", 0, NULL, -2, 0),
-        MenuItem(27, -1),
-        MenuItem(13, -2),
+        MenuItem(kKeyEscape, -1),
+        MenuItem(kKeyEnter, -2),
         MenuItem("buttonok", caption, CaptionContext(4)),
         MenuItem("title", title, CaptionContext(0x20)),
         MenuItem("message", message, 4),
@@ -1597,7 +1598,7 @@ extern "C" int ShowYesNoDialog(const char* title, const char* message, int (*pol
         MenuItem("message", message, 4),
         MenuItem("yes", 0, NULL, -2, 0),
         MenuItem("no", 0, NULL, -3, 0),
-        MenuItem(27, -3),
+        MenuItem(kKeyEscape, -3),
         sMenuEnd,
     };
     MenuDesc desc = {"yesno.lyt", items, poll, 0, 0};
@@ -1859,16 +1860,16 @@ inline void UIYesNoHandler::Enter(void) {
 
 inline int UIYesNoHandler::Key(int arg1) {
     switch (arg1) {
-    case 0x125:
+    case kKeyLeft:
         UISetMenuIndex(0);
         UpdateUIPulse(0);
         break;
-    case 0x127:
+    case kKeyRight:
         UISetMenuIndex(1);
         UpdateUIPulse(0);
         break;
-    case 0x126:
-    case 0x128:
+    case kKeyUp:
+    case kKeyDown:
         break;
     default:
         return 0;

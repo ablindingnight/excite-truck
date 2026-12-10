@@ -3,6 +3,7 @@
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
+#include "game/keycode.h"
 
 // Handling scales edited by the garage sliders.
 struct TuneScales {
@@ -56,8 +57,8 @@ extern "C" void ShowCarTuneMenu(const char* chassis) {
         MenuItem("grip", 2, &steps, 0, 0),
         Slider("slip", &t->slip, lo, hi),
         MenuItem("slip", 2, &steps, 0, 0),
-        MenuItem(27, -1),
-        MenuItem(13, -2),
+        MenuItem(kKeyEscape, -1),
+        MenuItem(kKeyEnter, -2),
         sMenuEnd,
     };
     MenuDesc desc = {"$garage.lyt", items, NULL, 0, 0};

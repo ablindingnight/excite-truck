@@ -11,6 +11,7 @@
 #include "game/mathutil.h"
 #include "game/menustate.h"
 #include <math.h>
+#include "game/keycode.h"
 
 
 extern "C" {
@@ -371,19 +372,19 @@ static inline int RunChoices(MemCardDialogBg* bg, const McDialogCfg* cfg, int& c
         UpdateMenuJoyPads();
         if (IsKeyWaiting()) {
             switch (ReadKey()) {
-            case 0x126:
+            case kKeyUp:
                 if (sel > 0) {
                     PlayUISound(0);
                     sel--;
                 }
                 break;
-            case 0x128:
+            case kKeyDown:
                 if (sel + 1 < cfg->count) {
                     PlayUISound(0);
                     sel++;
                 }
                 break;
-            case 0xD:
+            case kKeyEnter:
                 PlayUISound(2);
                 return (int)cfg->entries[sel].text;
             }
@@ -619,7 +620,7 @@ inline void McChoiceState::Unfocus(void) { alt = 0; }
 
 inline int McChoiceState::Key(int key) {
     switch (key) {
-    case 0x125:
+    case kKeyLeft:
         if (!alt) {
             UISetMenuIndex(0);
             UpdateUIPulse(0);
@@ -627,7 +628,7 @@ inline int McChoiceState::Key(int key) {
             SuppressKeySound();
         }
         break;
-    case 0x127:
+    case kKeyRight:
         if (!alt) {
             UISetMenuIndex(1);
             UpdateUIPulse(0);
@@ -635,7 +636,7 @@ inline int McChoiceState::Key(int key) {
             SuppressKeySound();
         }
         break;
-    case 0x126:
+    case kKeyUp:
         if (alt) {
             UISetMenuIndex(0);
             UpdateUIPulse(0);
@@ -643,7 +644,7 @@ inline int McChoiceState::Key(int key) {
             SuppressKeySound();
         }
         break;
-    case 0x128:
+    case kKeyDown:
         if (alt) {
             UISetMenuIndex(1);
             UpdateUIPulse(0);

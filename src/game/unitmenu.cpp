@@ -5,6 +5,7 @@
 #include "game/menu.h"
 #include "game/halfblack.h"
 #include "game/menuwidget.h"
+#include "game/keycode.h"
 
 // MenuItem: game/menu.h.
 // MenuDesc: game/menu.h.
@@ -60,7 +61,7 @@ extern "C" void ShowUnitsMenu(void) {
     MenuItem items[] = {
         MenuItem("units", 16, NULL, (MenuArg)&multi, 0),
         MenuItem(UiAnimeTick),
-        MenuItem(27, -2),
+        MenuItem(kKeyEscape, -2),
         sMenuEnd,
     };
     MenuDesc desc = {"units.lyt", items, NULL, 0, 0};

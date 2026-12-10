@@ -3,6 +3,7 @@
 // compiled out, leaving only the bookkeeping. Names are guesses apart from the file name pattern.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/keycode.h"
 
 extern "C" {
 void* memset(void* dst, int c, size_t n);
@@ -63,11 +64,11 @@ int ReadKey(void) {
     }
     u16 key = code;
     // Written with &&: an || folds into a range check; retail has two compares.
-    if (!(key != 0x17A && key != 0x17B)) {
-        if (gPreviousKey == 0x112) {
+    if (!(key != kKeyF11 && key != kKeyF12)) {
+        if (gPreviousKey == kKeyAlt) {
             char name[0x20];
             sprintf(name, "shot%02d.tga", gScreenshotNumber);
-            TakeScreenshot(name, key == 0x17B);
+            TakeScreenshot(name, key == kKeyF12);
             gScreenshotNumber++;
             key = 0;
         }

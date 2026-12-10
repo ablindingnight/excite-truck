@@ -10,6 +10,7 @@
 #include "game/halfblack.h"
 #include "game/mathutil.h"
 #include "game/strcopy.h"
+#include "game/keycode.h"
 // Fixed list with its storage inline: two instances, each its own class (their weak dtors are distinct).
 struct Unk_804900AC {
     Unk_804900AC(void) {
@@ -896,16 +897,16 @@ extern void SaveTrackMusicChoice(void);
 extern long PlayNextSound(void);
 long HandleTrackMusicKey(long arg0) {
     switch (arg0) {
-    case 0x126:
+    case kKeyUp:
         ChangeTrackMusicSelection(-1);
         break;
-    case 0x128:
+    case kKeyDown:
         ChangeTrackMusicSelection(1);
         break;
-    case 0x127:
+    case kKeyRight:
         ChangeTrackMusicPage(1);
         break;
-    case 0x125:
+    case kKeyLeft:
         ChangeTrackMusicPage(-1);
         break;
     case 0x53: {
@@ -914,8 +915,8 @@ long HandleTrackMusicKey(long arg0) {
         SaveTrackMusicChoice();
         break;
     }
-    case 0x113:
-    case 0x1B:
+    case kKeyPause:
+    case kKeyEscape:
         break;
     default:
         return 0;

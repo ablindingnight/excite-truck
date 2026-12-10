@@ -7,6 +7,7 @@
 #include "game/halfblack.h"
 #include "game/menustate.h"
 #include "game/gamedb.h"
+#include "game/keycode.h"
 
 
 // MenuItem: game/menu.h.
@@ -142,7 +143,7 @@ extern "C" void ShowUnlockMenu(void) {
         MenuItem("downarrow", 2, &arrows, 0, 0),
         MakeRatingLabel(list),
         MenuItem("unlockable_list", 5, &list, 0, 0),
-        MenuItem(27, -1, UnlockMenuForward),
+        MenuItem(kKeyEscape, -1, UnlockMenuForward),
         MenuItem(UiAnimeTick),
         sMenuEnd,
     };
@@ -156,11 +157,11 @@ void UnlockList::Exit(void) { FreeCarClassFile(); }
 
 int UnlockList::Key(int key) {
     switch (key) {
-    case 0x126:
+    case kKeyUp:
         upTime = GetMilliseconds();
         top--;
         break;
-    case 0x128:
+    case kKeyDown:
         downTime = GetMilliseconds();
         top++;
         break;

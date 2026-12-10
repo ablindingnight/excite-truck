@@ -57,6 +57,7 @@ extern s32 gCarIconsRefCount;
 
 #include "game/arraybase.h"
 #include "game/evemode.h"
+#include "game/keycode.h"
 
 template <class T>
 class SimpleArray : public ArrayBase<T> {};
@@ -151,7 +152,7 @@ void RunStuntRecordsScreen(void) {
         MenuItem("stunt_record_7", lines[6].value, NoCaption()),
         MenuItem("stunt_location_7", lines[6].text, NoCaption()),
         MenuItem("car_icon_7", 5, &lines[6].widget, 0, 0),
-        MenuItem(0x1B, -1),
+        MenuItem(kKeyEscape, -1),
         sMenuEnd,
     };
     MenuDesc desc = {"tricks.lyt", items, NULL, 0, 0};

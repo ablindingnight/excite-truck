@@ -11,6 +11,7 @@
 #include "game/ilayout.h"
 #include "game/textelem.h"
 #include "game/gart.h"
+#include "game/keycode.h"
 
 // Camera: common.h's PlainValMatrix.
 extern "C" {
@@ -88,19 +89,19 @@ static int IsEscapeMenuItemEnabled(int item) { return 1; }
 
 static int HandleEscapeConfirmKey(int key) {
     switch (key) {
-    case 0x126:
+    case kKeyUp:
         if (!gEscapeConfirmYes) {
             gEscapeConfirmYes = 1;
             UpdateUIPulse(1);
         }
         break;
-    case 0x128:
+    case kKeyDown:
         if (gEscapeConfirmYes) {
             gEscapeConfirmYes = 0;
             UpdateUIPulse(1);
         }
         break;
-    case 0x1B:
+    case kKeyEscape:
     case 'S':
         gEscapeConfirmYes = 0;
     case 'X':
@@ -367,20 +368,20 @@ int HandleEscapeMenuKey(int key) {
         return 0;
     }
     switch (key) {
-    case 0x1B:
+    case kKeyEscape:
         gEscapeMenuActive = 0;
         if (!gEscapeMenuCallback(0)) {
             gEscapeMenuActive = 1;
         }
         break;
-    case 0x126:
+    case kKeyUp:
         gEscapeMenuItem = (gEscapeMenuItem + 3) % 4;
         while (!IsEscapeMenuItemShown(gEscapeMenuItem) || !IsEscapeMenuItemEnabled(gEscapeMenuItem)) {
             gEscapeMenuItem = (gEscapeMenuItem + 3) % 4;
         }
         UpdateUIPulse(1);
         break;
-    case 0x128:
+    case kKeyDown:
         gEscapeMenuItem = (gEscapeMenuItem + 1) % 4;
         while (!IsEscapeMenuItemShown(gEscapeMenuItem) || !IsEscapeMenuItemEnabled(gEscapeMenuItem)) {
             gEscapeMenuItem = (gEscapeMenuItem + 1) % 4;

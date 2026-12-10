@@ -6,6 +6,7 @@
 
 #include "game/soundsample.h"
 #include "game/strcopy.h"
+#include "game/keycode.h"
 
 extern "C" {
 int sprintf(char* s, const char* fmt, ...);
@@ -52,21 +53,21 @@ int HandleSoundControlInput(int key) {
     case 'm':
         gSoundDashPage = !gSoundDashPage;
         return 1;
-    case 0x128:
+    case kKeyDown:
         if (!gSoundDashPage) {
             int last = GetSoundSampleCount() - 1;
             gSoundDashSelection = last < gSoundDashSelection + 1 ? last : gSoundDashSelection + 1;
             return 1;
         }
         break;
-    case 0x126:
+    case kKeyUp:
         if (!gSoundDashPage) {
             int n = gSoundDashSelection - 1;
             gSoundDashSelection = n < 0 ? 0 : n;
             return 1;
         }
         break;
-    case 0x125:
+    case kKeyLeft:
         if (!gSoundDashPage) {
             int sel = gSoundDashSelection;
             if (sel < GetSoundSampleCount()) {
@@ -77,7 +78,7 @@ int HandleSoundControlInput(int key) {
             }
         }
         break;
-    case 0x127:
+    case kKeyRight:
         if (!gSoundDashPage) {
             int sel = gSoundDashSelection;
             if (sel < GetSoundSampleCount()) {

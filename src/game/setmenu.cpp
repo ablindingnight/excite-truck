@@ -8,6 +8,7 @@
 #include "game/menu.h"
 #include "game/halfblack.h"
 #include "game/menuwidget_inl.h"
+#include "game/keycode.h"
 
 void* operator new[](size_t size, const char* tag);
 
@@ -113,11 +114,11 @@ int fn_8023C3CC(int) { return 0; }
 
 void ShowAdjustMenu(void) {
     MenuItem items[] = {
-        MenuItem(27, -1, AdjustMenuForward),
-        MenuItem(0x126, -10, fn_8023C3CC),
-        MenuItem(0x128, 10, fn_8023C3CC),
-        MenuItem(0x125, -1, fn_8023C3CC),
-        MenuItem(0x127, 1, fn_8023C3CC),
+        MenuItem(kKeyEscape, -1, AdjustMenuForward),
+        MenuItem(kKeyUp, -10, fn_8023C3CC),
+        MenuItem(kKeyDown, 10, fn_8023C3CC),
+        MenuItem(kKeyLeft, -1, fn_8023C3CC),
+        MenuItem(kKeyRight, 1, fn_8023C3CC),
         MenuItem(UiAnimeTick),
         MenuItem(HideRivalsOption),
         sMenuEnd,
@@ -135,7 +136,7 @@ void SetupDisplayAudioMenu(const char* layout) {
     MenuItem items[] = {
         MenuItem("display", 16, NULL, (MenuArg)&display, 0),
         MenuItem("audio", 16, NULL, (MenuArg)&audio, 0),
-        MenuItem(27, -1, AdjustMenuForward),
+        MenuItem(kKeyEscape, -1, AdjustMenuForward),
         MenuItem("adjust", 0, NULL, 3, 0),
         MenuItem(UiAnimeTick),
         MenuItem(HideRivalsOption),

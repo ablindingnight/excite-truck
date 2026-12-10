@@ -23,6 +23,7 @@
 #include "game/ease.h"
 #include "game/quat.h"
 #include <math.h>
+#include "game/keycode.h"
 
 
 // A ground-plane (x, z) vector.
@@ -2496,17 +2497,17 @@ void UpdateInterludeListPage(void) { gInterludeListPage = gSelectedInterludeEven
 
 int HandleInterludeEditorKey(int key) {
     switch (key) {
-    case 0xD:
+    case kKeyEnter:
         RunInterludeMenuItem();
         break;
-    case 0x126:
+    case kKeyUp:
         MoveInterludeMenuCursor(-1);
         break;
-    case 0x128:
+    case kKeyDown:
         MoveInterludeMenuCursor(1);
         break;
-    case 0x8:
-    case 0x12E:
+    case kKeyBackspace:
+    case kKeyDelete:
         if (strlen(gInterludeInputLine)) {
             gInterludeInputLine[strlen(gInterludeInputLine) - 1] = 0;
         }
@@ -2990,10 +2991,10 @@ int HandleInterludeKey(int key) {
     case 'i':
         StepInterludeTenthSecond();
         break;
-    case 0x126:
+    case kKeyUp:
         MoveInterludeMenuCursor(-1);
         break;
-    case 0x128:
+    case kKeyDown:
         MoveInterludeMenuCursor(1);
         break;
     case '[':
@@ -3012,7 +3013,7 @@ int HandleInterludeKey(int key) {
             UpdateInterludeListPage();
         }
         break;
-    case 0xD:
+    case kKeyEnter:
         RunInterludeMenuItem();
         break;
     }

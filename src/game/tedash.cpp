@@ -23,6 +23,7 @@
 
 #include "game/vecbase.h"
 #include "game/round.h"
+#include "game/keycode.h"
 
 template <class T, int N>
 struct InlineVec : VecBase<T> {
@@ -1205,10 +1206,10 @@ int HandleTedashKey(u32 key) {
     ILayout* l = gTedashLayout;
     if (l) {
         switch (key) {
-        case 0x125:
-        case 0x127:
+        case kKeyLeft:
+        case kKeyRight:
             if (gTedashMode == kTedashObjects) {
-                CycleTedashObjectLayer(key == 0x125 ? -1 : 1);
+                CycleTedashObjectLayer(key == kKeyLeft ? -1 : 1);
             }
             gTedashCursor.s.op = 8;
             gTedashCursor.hover[0] = 0;

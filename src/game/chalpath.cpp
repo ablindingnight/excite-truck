@@ -14,6 +14,7 @@
 #include "game/mathutil.h"
 #include "game/ease.h"
 #include "game/evemode.h"
+#include "game/keycode.h"
 
 #define U32(p, o) (*(u32*)((u8*)(p) + (o)))
 #define U8(p, o) (*(u8*)((u8*)(p) + (o)))
@@ -581,7 +582,7 @@ struct PathScreenBuf {
             MenuItem(0, &sUnlockAnim),
             MenuItem("title", GetLocalizedString("EventPath:CONGRATULATIONS")),
             MenuItem("message", GetLocalizedString(buf)),
-            MenuItem(13, -2),
+            MenuItem(kKeyEnter, -2),
             MenuItem(Fade),
             sMenuEnd,
         };
@@ -614,11 +615,11 @@ struct PathScreenBuf {
             MenuItem("button_custom_5", events[5]),
             MenuItem("#bar4_top_color", bars.TopArt(), 0),
             MenuItem("#bar4_bot_color", bars.BottomArt(), 0),
-            MenuItem(0x126, 0, Prev),
-            MenuItem(0x128, 0, Next),
-            MenuItem(0xD, -2, Accept),
-            MenuItem(0x121, 0, ShowRecords),
-            MenuItem(0x1B, -1, Back),
+            MenuItem(kKeyUp, 0, Prev),
+            MenuItem(kKeyDown, 0, Next),
+            MenuItem(kKeyEnter, -2, Accept),
+            MenuItem(kKeyPageUp, 0, ShowRecords),
+            MenuItem(kKeyEscape, -1, Back),
             sMenuEnd,
         };
         MenuDesc desc = {"challengemode.lyt", items, 0, 0, 0};

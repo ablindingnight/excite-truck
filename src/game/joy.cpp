@@ -5,6 +5,7 @@
 #include "game/moduletag.h"
 #include "game/joy.h"
 #include "game/joydir.h"
+#include "game/keycode.h"
 
 struct JoyPad {
     u32 lastTime;       // offset 0x0
@@ -58,17 +59,17 @@ void InitKeyMaps(void) {
     gGameKeyMap.ownerOnly = 0;
     gGameKeyMap.keys[1] = 'X';
     gGameKeyMap.keys[0] = 'T';
-    gGameKeyMap.keys[4] = 0x1B;
+    gGameKeyMap.keys[4] = kKeyEscape;
     gGameKeyMap.keys[2] = 'C';
     gGameKeyMap.keys[3] = 'S';
     gMenuKeyMap.ownerOnly = 1;
     gMenuKeyMap.stickDirs = 0;
-    gMenuKeyMap.keys[1] = 0xD;
-    gMenuKeyMap.keys[4] = 0x113;
+    gMenuKeyMap.keys[1] = kKeyEnter;
+    gMenuKeyMap.keys[4] = kKeyPause;
     gMenuKeyMap.keys[0] = ' ';
     gMenuKeyMap.keys[2] = 'o';
-    gMenuKeyMap.keys[3] = 0x1B;
-    gMenuKeyMap.keys[12] = 0x121;
+    gMenuKeyMap.keys[3] = kKeyEscape;
+    gMenuKeyMap.keys[12] = kKeyPageUp;
     gMenuKeyMap.keys[5] = 0;
     gMenuKeyMap.keys[7] = 0;
     gMenuKeyMap.keys[6] = 0;
@@ -95,16 +96,16 @@ void ProcessJoyPadInput(JoyPad* p, int chan, KeyMap* m) {
         }
         switch (dir & (dir ^ p->prevDir)) {
         case kJoyUp:
-            key = 0x126;
+            key = kKeyUp;
             break;
         case kJoyDown:
-            key = 0x128;
+            key = kKeyDown;
             break;
         case kJoyLeft:
-            key = 0x125;
+            key = kKeyLeft;
             break;
         case kJoyRight:
-            key = 0x127;
+            key = kKeyRight;
             break;
         }
         p->prevDir = dir;

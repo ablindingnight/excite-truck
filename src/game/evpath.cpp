@@ -44,6 +44,7 @@ public:
 // A list with an inline buffer; the base destructor clears the header.
 #include "game/arraybase.h"
 #include "game/eventtype.h"
+#include "game/keycode.h"
 
 template <typename T, int N>
 class FixedArray : public ArrayBase<T> {
@@ -307,7 +308,7 @@ void ShowEventUnlockedMessage(const char* title, const char* message) {
     MenuItem items[] = {
         MenuItem("#title", title),
         MenuItem("#message", message),
-        MenuItem(13, -2),
+        MenuItem(kKeyEnter, -2),
         sMenuEnd,
     };
     MenuDesc desc = {"ep_unlock.lyt", 0, 0, 0, 0};
@@ -372,7 +373,7 @@ void ShowCareerDifficultyUnlocked(int level) {
         MenuItem(0, 5, &gEventUnlockFx, 0, 0),
         MenuItem("title", GetLocalizedString("EventPath:CONGRATULATIONS")),
         MenuItem("message", GetLocalizedString(buf)),
-        MenuItem(13, -2),
+        MenuItem(kKeyEnter, -2),
         MenuItem(EvPathTick),
         sMenuEnd,
     };
@@ -404,7 +405,7 @@ void ShowCareerDifficultyUnlockMessage(int difficulty) {
         MenuItem(0, 5, &gEventUnlockFx, 0, 0),
         MenuItem("title", GetLocalizedString("EventPath:CHALLENGE")),
         MenuItem("message", GetLocalizedString(buf)),
-        MenuItem(13, -2),
+        MenuItem(kKeyEnter, -2),
         sMenuEnd,
     };
     MenuDesc desc = {"unlock_crr_chal.lyt", 0, 0, 0, 0};
@@ -419,12 +420,12 @@ int MatchKeySequence(u16* keys);
 
 // Key sequences on the path screens (left/right twice; left, left, right, right). Unused.
 static inline int TapLeftRight(void) {
-    u16 keys[5] = {0x125, 0x127, 0x125, 0x127, 0};
+    u16 keys[5] = {kKeyLeft, kKeyRight, kKeyLeft, kKeyRight, 0};
     return MatchKeySequence(keys);
 }
 
 static inline int TapLeftLeftRightRight(void) {
-    u16 keys[5] = {0x125, 0x125, 0x127, 0x127, 0};
+    u16 keys[5] = {kKeyLeft, kKeyLeft, kKeyRight, kKeyRight, 0};
     return MatchKeySequence(keys);
 }
 
@@ -480,7 +481,7 @@ void ShowCupCompletionScreen(IBracket* cup, IBracket* next) {
         MenuItem("cup_icon", 2, &bar.frame, 0, 0),
         MenuItem("title", GetLocalizedString("EventPath:CONGRATULATIONS")),
         MenuItem("message", GetLocalizedString(msg)),
-        MenuItem(13, -2),
+        MenuItem(kKeyEnter, -2),
         sMenuEnd,
     };
     MenuDesc desc = {"ep_completecup.lyt", 0, 0, 0, 0};
@@ -541,12 +542,12 @@ int ShowCupSelectionScreen(s32* sel, EvPath* path) {
         MenuItem("#bar4_top_color", BarTop(diff)),
         MenuItem("#bar4_bot_color", BarBottom(diff)),
         MenuItem("#screen_title", GetLocalizedString(CupTitle(diff))),
-        MenuItem(0x125, 0, SelectPrevCupOfSameState),
-        MenuItem(0x127, 0, SelectNextCupOfSameState),
-        MenuItem(0x128, 0, SelectGatedCup),
-        MenuItem(0x126, 0, SelectUngatedCup),
-        MenuItem(13, -2, ConfirmCup),
-        MenuItem(0x1B, -1, CanLeaveCupScreen),
+        MenuItem(kKeyLeft, 0, SelectPrevCupOfSameState),
+        MenuItem(kKeyRight, 0, SelectNextCupOfSameState),
+        MenuItem(kKeyDown, 0, SelectGatedCup),
+        MenuItem(kKeyUp, 0, SelectUngatedCup),
+        MenuItem(kKeyEnter, -2, ConfirmCup),
+        MenuItem(kKeyEscape, -1, CanLeaveCupScreen),
         MenuItem(EvPathTick),
         sMenuEnd,
     };
@@ -1161,11 +1162,11 @@ int ShowCupEventScreen(s32* event, IBracket* br, const EvResult* res, EvPath* pa
         MenuItem("#bar4_top_color", BarTop(diff)),
         MenuItem("#bar4_bot_color", BarBottom(diff)),
         MenuItem("#screen_title", GetLocalizedString(EventTitle(diff))),
-        MenuItem(0x126, 0, SelectPreviousEventBar),
-        MenuItem(0x128, 0, SelectNextEventBar),
-        MenuItem(13, -2, CheckContestEvent),
-        MenuItem(0x1B, -1, CanLeaveEventScreen),
-        MenuItem(0x121, 0, ShowSelectedEventRecords),
+        MenuItem(kKeyUp, 0, SelectPreviousEventBar),
+        MenuItem(kKeyDown, 0, SelectNextEventBar),
+        MenuItem(kKeyEnter, -2, CheckContestEvent),
+        MenuItem(kKeyEscape, -1, CanLeaveEventScreen),
+        MenuItem(kKeyPageUp, 0, ShowSelectedEventRecords),
         MenuItem(EvPathTick),
         sMenuEnd,
     };

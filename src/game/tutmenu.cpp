@@ -3,6 +3,7 @@
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
+#include "game/keycode.h"
 
 int IdentGetCurrentSlot(void);
 
@@ -92,7 +93,7 @@ void HandleTutorialMenu(void) {
         MenuItem("set2", 0, NULL, 1, 0),
         MenuItem("set3", 0, NULL, 2, 0),
         MenuItem("set4", 0, NULL, 3, 0),
-        MenuItem(27, -1),
+        MenuItem(kKeyEscape, -1),
         MenuItem(UiAnimeTick),
         sMenuEnd,
     };

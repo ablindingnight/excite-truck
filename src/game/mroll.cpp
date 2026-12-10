@@ -138,6 +138,7 @@ const char* GetControllerSocketName(s32 slot);
 
 #include "game/carstat.h"
 #include "game/strcopy.h"
+#include "game/keycode.h"
 
 class CarUIScreen {
 public:
@@ -836,7 +837,7 @@ int ColorPick::Key(int key) {
     if (this->vf10()) {
         handled = 1;
         switch (key) {
-        case 0x127: {
+        case kKeyRight: {
             bool end = false;
             if (++this->color >= this->vehicle->num_colors) {
                 this->color = this->vehicle->num_colors - 1;
@@ -853,7 +854,7 @@ int ColorPick::Key(int key) {
             this->rightFlash = 5.0f;
             break;
         }
-        case 0x125: {
+        case kKeyLeft: {
             bool end = false;
             if (--this->color < 0) {
                 this->color = 0;
@@ -1079,7 +1080,7 @@ int JoinLeaveWidget::Key(int key) {
     int mine = owns ? ctrl : -1;
     int free = c->state == 1 ? ctrl : -1;
     switch (key) {
-    case 0x1B:
+    case kKeyEscape:
         if (mine >= 0) {
             FocusGroup* g = &this->groups[mine];
             if (--g->state == 1) {
@@ -1098,7 +1099,7 @@ int JoinLeaveWidget::Key(int key) {
             gRollCallResult = 0;
         }
         break;
-    case 0x0D:
+    case kKeyEnter:
         if (this->AllReady()) {
             if (ctrl == 0) {
                 gRollCallDone = 1;

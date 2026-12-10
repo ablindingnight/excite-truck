@@ -14,6 +14,7 @@
 #include "game/gart.h"
 #include "game/mathutil.h"
 #include "game/round.h"
+#include "game/keycode.h"
 
 // Camera: common.h's PlainValMatrix.
 // A tunable value of the car.
@@ -202,23 +203,23 @@ int HandleGarageInput(int key) {
     CollectCarTweaks();
     int handled = 0;
     switch (key) {
-    case 0x126:
+    case kKeyUp:
         handled = 1;
         gGarageTweakSelection = MaxI(gGarageTweakSelection - 1, -1);
         break;
-    case 0x128: {
+    case kKeyDown: {
         handled = 1;
         int next = gGarageTweakSelection + 1;
         gGarageTweakSelection = MinI(next, gGarageTweakCount - 1);
         break;
     }
-    case 0x125:
-    case 0x127:
+    case kKeyLeft:
+    case kKeyRight:
         handled = 1;
         if (gGarageTweakSelection >= 0 && gGarageTweakSelection < gGarageTweakCount) {
             RaceCarRec* car = GetLocalRaceCar();
             Tweak* t = &gGarageTweaks[gGarageTweakSelection];
-            if ((u32)key == 0x127) {
+            if ((u32)key == kKeyRight) {
                 *t->value = MinF(t->max, *t->value + t->step);
             } else {
                 *t->value = MaxF(t->min, *t->value - t->step);

@@ -49,6 +49,7 @@ static inline void SetCell(UITable* t, int row, int col, const char* text, int s
 
 // A menu state; most slots are empty defaults.
 #include "game/menustate.h"
+#include "game/keycode.h"
 
 class RecordsState : public MenuState {
 public:
@@ -93,7 +94,7 @@ extern "C" void ShowStatsMenu(void) {
         MenuItem("record", 13, &state.stats, 0, 0),
         MenuItem("value", 13, &state.stats, 1, 0),
         MenuItem("#profile_name", IdentGetSlotName(IdentGetCurrentSlot())),
-        MenuItem(27, -1),
+        MenuItem(kKeyEscape, -1),
         MenuItem(UiAnimeTick),
         sMenuEnd,
     };
@@ -193,27 +194,27 @@ static void Wrap(int* v, int delta, int n);
 int RecordsState::Key(int k) {
     u32 key = k;
     switch (key) {
-    case 0x125:
+    case kKeyLeft:
         if (focus == 1) {
             focus = 0;
         }
         break;
-    case 0x127:
+    case kKeyRight:
         if (focus == 0 && events.used > 0) {
             focus = 1;
         }
         break;
-    case 0x126:
-    case 0x128:
+    case kKeyUp:
+    case kKeyDown:
         switch (focus) {
         case 0:
             SetCell(&tracks, trackSel, 0, tracks.Get(trackSel, 0, 0), 0);
-            Wrap(&trackSel, key == 0x128 ? 1 : -1, tracks.Rows());
+            Wrap(&trackSel, key == kKeyDown ? 1 : -1, tracks.Rows());
             tracksDirty = 1;
             break;
         case 1:
             SetCell(&events, eventSel, 0, events.Get(eventSel, 0, 0), 0);
-            Wrap(&eventSel, key == 0x128 ? 1 : -1, events.Rows());
+            Wrap(&eventSel, key == kKeyDown ? 1 : -1, events.Rows());
             eventsDirty = 1;
             break;
         }

@@ -11,6 +11,7 @@ const char* IdentGetSlotName(int);
 
 // The text table the controls table derives from (uitable.cpp).
 #include "game/uitable.h"
+#include "game/keycode.h"
 
 extern "C" {
 struct ControlActionInfoFields { const char* displayName; const char* key; };
@@ -281,10 +282,10 @@ extern "C" void ShowControlsMenu(int controller) {
     MenuItem items[] = {
         MenuItem("control", 13, &table, 0, 0),
         MenuItem("input", 13, &table, 1, 0),
-        MenuItem(0x128, 0, SelectNextControl),
-        MenuItem(0x126, 0, SelectPrevControl),
-        MenuItem(13, 0, ShowControlPopup),
-        MenuItem(27, -1),
+        MenuItem(kKeyDown, 0, SelectNextControl),
+        MenuItem(kKeyUp, 0, SelectPrevControl),
+        MenuItem(kKeyEnter, 0, ShowControlPopup),
+        MenuItem(kKeyEscape, -1),
         MenuItem(0x6F, 0, HandleResetControls),
         MenuItem("#controller_name", GetControllerSocketName(controller)),
         MenuItem("#profile_name", IdentGetSlotName(IdentGetCurrentSlot())),
@@ -442,8 +443,8 @@ extern "C" int ShowControlPopup(int) {
     MenuItem items[] = {
         MenuItem("#title", 3, gControlsTable->Get(gSelectedControl, 0, 0), 0, 0),
         MenuItem("#input", 16, 0, (MenuArg)&choice, 0),
-        MenuItem(27, -1),
-        MenuItem(13, -2),
+        MenuItem(kKeyEscape, -1),
+        MenuItem(kKeyEnter, -2),
         sMenuEnd
     };
     MenuDesc desc = {"controlpop.lyt", 0, 0, 0, 0};

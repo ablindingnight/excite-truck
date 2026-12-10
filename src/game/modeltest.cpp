@@ -3,6 +3,7 @@
 #include "game/common.h"
 #include "game/plainvec.h"
 #include "game/moduletag.h"
+#include "game/keycode.h"
 
 extern "C" {
 s32 LoadTextureByName(const char* name, int flags);  // load texture
@@ -110,7 +111,7 @@ void RunModelTextureViewer(void) {
             DebugPrint("frame %08x", frame);
         }
         UpdateMenuJoyPads();
-        if (IsKeyWaiting() && (u16)ReadKey() == 0x1B) {
+        if (IsKeyWaiting() && (u16)ReadKey() == kKeyEscape) {
             break;
         }
     }

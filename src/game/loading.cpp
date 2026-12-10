@@ -15,6 +15,7 @@
 #include "game/mathutil.h"
 #include <math.h>
 #include "game/eventtype.h"
+#include "game/keycode.h"
 
 // LdVec: rvec.h's RVec3.
 // One leg of the tips camera sequence.
@@ -607,7 +608,7 @@ int LoadingHandleKey(int key) {
             case 0x58:
                 LoadingSkip();
                 break;
-            case 0x1B:
+            case kKeyEscape:
                 LoadingExit();
                 break;
             }

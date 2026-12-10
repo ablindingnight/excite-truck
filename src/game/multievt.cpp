@@ -176,6 +176,7 @@ struct EvPick {
 
 // A fixed-capacity list over inline storage. Its destructor (and its own base's) clears the header.
 #include "game/vecref.h"
+#include "game/keycode.h"
 
 /* Class name unproven */
 template <class T, int N>
@@ -618,8 +619,8 @@ int ChooseMultiplayerEvent(s32* track, s32* eve, s32* diff, int testing) {
         MenuItem("#track", 0x10, 0, (MenuArg)&loc, 0),
         MenuItem("#event_count", 0x10, 0, (MenuArg)&events, 0),
         MenuItem("#ai_strength", 0x10, 0, (MenuArg)&level, 0),
-        MenuItem(27, -1),
-        MenuItem(13, -2),
+        MenuItem(kKeyEscape, -1),
+        MenuItem(kKeyEnter, -2),
         StatsTitleItem(statsText),
         MenuItem("#course_name", tex.name),
         MenuItem("#trackmap", 0x12, &tex, 0, 0),
@@ -805,7 +806,7 @@ int SelectLocationMenu(const char** sel, EvList* list) {
         MenuItem("#cup_5", screen.Cup(4)),
         MenuItem("#course_5", screen.Course(4)),
         MenuItem("#lock_5", 2, screen.Lock(4), 0, 0),
-        MenuItem(27, -1),
+        MenuItem(kKeyEscape, -1),
         sMenuEnd,
     };
     MenuDesc desc = {"multi_country.lyt", 0, (int (*)(int*))ExitIfControllerMissing, 0, 0};
@@ -841,7 +842,7 @@ int DisplayCourseSelectionMenu(s32* key, const char* sel, EvList* list) {
         MenuItem("#trackmap", 0x12, screen.Tex(), 0, 0),
         MenuItem("#trackmap", 2, screen.IdPtr(), 0, 0),
         MenuItem("#course_name", screen.Name()),
-        MenuItem(27, -1),
+        MenuItem(kKeyEscape, -1),
         sMenuEnd,
     };
     MenuDesc desc = {"multi_course.lyt", 0, (int (*)(int*))ExitIfControllerMissing, 0, 0};

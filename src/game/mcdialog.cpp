@@ -8,6 +8,7 @@
 #include <string.h>
 
 #include "game/stringlist.h"
+#include "game/keycode.h"
 
 // The memory card operation being waited on.
 class CardTask {
@@ -250,7 +251,7 @@ void ShowSettingsCorruptDialog(void) {
     const char* tA = "A - Continue";  // name unproven
     const char* b8 = "";  // name unproven
     MenuItem items[] = {
-        MenuItem(13, -2),
+        MenuItem(kKeyEnter, -2),
         MenuItem(CaptionContext(4), "title", tTitle),
         MenuItem(CaptionContext(4), "line1", tLine1),
         MenuItem(CaptionContext(4), "line2", tLine2),
@@ -278,8 +279,8 @@ int ShowOutOfRoomDialog(void) {
     const char* freeMore = "B - Free More Blocks";  // name unproven
     const char* blank = "";  // name unproven
     MenuItem items[] = {
-        MenuItem(13, -2),
-        MenuItem(27, -1),
+        MenuItem(kKeyEnter, -2),
+        MenuItem(kKeyEscape, -1),
         MenuItem(CaptionContext(4), "title", outOfRoom),
         MenuItem("line1", notEnough, CaptionContext(4)),
         MenuItem("line2", 3, freeBlocks, 4, 0),
@@ -307,8 +308,8 @@ int ShowFormatMemCardDialog(void) {
     const char* tR = "FORMAT";  // name unproven
     const char* tL = "DON'T SAVE";  // name unproven
     MenuItem items[] = {
-        MenuItem(13, -2),
-        MenuItem(27, -1, ConfirmDontEverSave),
+        MenuItem(kKeyEnter, -2),
+        MenuItem(kKeyEscape, -1, ConfirmDontEverSave),
         MenuItem(CaptionContext(4), "title", tTitle),
         MenuItem(CaptionContext(4), "line1", tLine1),
         MenuItem(CaptionContext(4), "line2", b2),
@@ -335,8 +336,8 @@ int ShowMemoryCardNotFoundDialog(void) {
     const char* retry = "RETRY";  // name unproven
     const char* dontSave = "DON'T SAVE";  // name unproven
     MenuItem items[] = {
-        MenuItem(13, -2),
-        MenuItem(27, -1, ConfirmDontEverSave),
+        MenuItem(kKeyEnter, -2),
+        MenuItem(kKeyEscape, -1, ConfirmDontEverSave),
         MenuItem(CaptionContext(4), "title", notFound),
         MenuItem("line1", 3, insertCard, 4, 0),
         MenuItem(CaptionContext(4), "line2", atLeast),
@@ -363,8 +364,8 @@ int ShowSaveToCardPrompt(void) {
     const char* yes = "YES";  // name unproven
     const char* dontSave = "DON'T SAVE";  // name unproven
     MenuItem items[] = {
-        MenuItem(13, -2),
-        MenuItem(27, -1, ConfirmDontEverSave),
+        MenuItem(kKeyEnter, -2),
+        MenuItem(kKeyEscape, -1, ConfirmDontEverSave),
         MenuItem(CaptionContext(4), "title", save),
         MenuItem("line1", 3, askSave, 4, 0),
         MenuItem(CaptionContext(4), "line2", toCard),
@@ -391,8 +392,8 @@ int ShowOverwriteSaveDialog(void) {
     const char* saveText = "SAVE";  // name unproven
     const char* dontSave = "DON'T SAVE";  // name unproven
     MenuItem items[] = {
-        MenuItem(13, -2),
-        MenuItem(27, -1, ConfirmDontEverSave),
+        MenuItem(kKeyEnter, -2),
+        MenuItem(kKeyEscape, -1, ConfirmDontEverSave),
         MenuItem(CaptionContext(4), "title", overwrite),
         MenuItem("line1", 3, savedGame, 4, 0),
         MenuItem(CaptionContext(4), "line2", willOverwrite),

@@ -12,6 +12,7 @@
 #include "game/mathutil.h"
 #include "game/ilayout.h"
 #include <math.h>
+#include "game/keycode.h"
 
 // gameloop.cpp (C++ linkage in retail: GetGameModeName__Fv etc., found by linkcheck).
 const char* GetGameModeName(void);
@@ -355,13 +356,13 @@ int HandleVolumeDashKey(int arg0) {
     int var_r31 = 1;
 
     switch (arg0) {
-    case 0x126:
+    case kKeyUp:
         MoveVolumeDashSelection(-1);
         break;
-    case 0x128:
+    case kKeyDown:
         MoveVolumeDashSelection(1);
         break;
-    case 0x125:
+    case kKeyLeft:
         switch (gVolumeDashSelection) {
         case 0:
             if (!((float)__fabs(gVolumeDashMusicVolume) <= __float_epsilon[0])) {
@@ -386,7 +387,7 @@ int HandleVolumeDashKey(int arg0) {
         }
         DecreaseVolumeDashValue(gVolumeDashSelection);
         break;
-    case 0x127:
+    case kKeyRight:
         switch (gVolumeDashSelection) {
         case 0:
             if (gVolumeDashMusicVolume < 1.0f) {
@@ -412,7 +413,7 @@ int HandleVolumeDashKey(int arg0) {
         IncreaseVolumeDashValue(gVolumeDashSelection);
         break;
     case 0x58:
-    case 0xD:
+    case kKeyEnter:
         if (gVolumeDashKeyCallback != 0 && gVolumeDashSelection == 2) {
             ((void (*)(int, int))gVolumeDashKeyCallback)(gVolumeDashSelection, arg0);
             SaveVolumeDashVolumes();
@@ -425,8 +426,8 @@ int HandleVolumeDashKey(int arg0) {
             SaveVolumeDashVolumes();
         }
         break;
-    case 0x1B:
-    case 0x113:
+    case kKeyEscape:
+    case kKeyPause:
         var_r31 = 0;
         break;
     default:

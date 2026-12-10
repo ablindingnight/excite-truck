@@ -49,6 +49,7 @@ public:
 #include "game/layoutoffset.h"
 #include "game/clamp01.h"
 #include "game/joydir.h"
+#include "game/keycode.h"
 
 extern "C" {
 extern s32 gScreenWidth;  // screen width
@@ -372,13 +373,13 @@ int GetReplayCameraInput(void) {
 
 int ReplayKeyToAction(int key) {
     switch (key) {
-    case 0x125:
+    case kKeyLeft:
         return 2;
-    case 0x126:
+    case kKeyUp:
         return 4;
-    case 0x128:
+    case kKeyDown:
         return 5;
-    case 0x127:
+    case kKeyRight:
         return 3;
     case '\r':
         return 0x13;
@@ -386,27 +387,27 @@ int ReplayKeyToAction(int key) {
         return 0xF;
     case 'o':
         return 0xE;
-    case 0x113:
+    case kKeyPause:
         return 0x15;
-    case 0x121:
+    case kKeyPageUp:
         return 0x14;
-    case 0x1B:
+    case kKeyEscape:
         return 0x12;
-    case 0x122:
+    case kKeyPageDown:
         return 0x15;
-    case 0x170:
+    case kKeyF1:
         return 0;
-    case 0x171:
+    case kKeyF2:
         return 0;
-    case 0x172:
+    case kKeyF3:
         return 0;
-    case 0x173:
+    case kKeyF4:
         return 0;
-    case 0x174:
+    case kKeyF5:
         return 0;
-    case 0x175:
+    case kKeyF6:
         return 0;
-    case 0x176:
+    case kKeyF7:
         return 0;
     case '1':
         return 0x17;
@@ -506,7 +507,7 @@ void RunDebugReplay(void) {
         if (IsKeyWaiting()) {
             u32 key = ReadKey();
             switch ((u16)key) {
-            case 0x1B:
+            case kKeyEscape:
                 done = 1;
                 break;
             case '1':
@@ -541,7 +542,7 @@ void RunDebugReplay(void) {
                 StartRecordingOnTick();
                 break;
             case 'p':
-            case 0x113:
+            case kKeyPause:
                 if (IsPhysicsPaused()) {
                     ResumePhysics();
                 } else {
@@ -566,32 +567,32 @@ void RunDebugReplay(void) {
             case 'T':
                 fn_80278894(1);
                 break;
-            case 0x121:
+            case kKeyPageUp:
                 QueueNextViewTarget(0);
                 break;
-            case 0x122:
+            case kKeyPageDown:
                 QueuePrevViewTarget(0);
                 break;
-            case 0x170:
+            case kKeyF1:
                 SetCameraNextMode(4, 0, 0);
                 break;
-            case 0x171:
+            case kKeyF2:
                 SetCameraNextMode(0x11, 0, 0);
                 SetDebugCameraMode(0);
                 break;
-            case 0x172:
+            case kKeyF3:
                 SetCameraNextMode(0x11, 0, 0);
                 SetDebugCameraMode(1);
                 break;
-            case 0x173:
+            case kKeyF4:
                 SetCameraNextMode(0x11, 0, 0);
                 SetDebugCameraMode(2);
                 break;
-            case 0x174:
+            case kKeyF5:
                 SetCameraNextMode(0x11, 0, 0);
                 SetDebugCameraMode(3);
                 break;
-            case 0x175:
+            case kKeyF6:
                 SetCameraNextMode(0x11, 0, 0);
                 SetDebugCameraMode(4);
                 break;
@@ -716,19 +717,19 @@ void RunReplay(void) {
                     TouchPrompts();
                 }
                 switch ((u16)key) {
-                case 0x126:
+                case kKeyUp:
                     if (selection > 0) {
                         selection--;
                     }
                     UpdateUIPulse(1);
                     break;
-                case 0x128:
+                case kKeyDown:
                     if (selection < 2) {
                         selection++;
                     }
                     UpdateUIPulse(1);
                     break;
-                case 0x1B:
+                case kKeyEscape:
                     gReplayResultsUp = 0;
                     break;
                 case '\r':

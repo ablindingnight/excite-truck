@@ -16,6 +16,7 @@ int abs(int x);
 }
 
 #include "game/window.h"
+#include "game/keycode.h"
 
 class Window;
 
@@ -785,9 +786,9 @@ void PlayWindowKeySound(Window* win, int key) {
     if (gKeySoundSuppressed) {
         return;
     }
-    if (key == 0xD || (u32)key == 0x113) {
+    if (key == kKeyEnter || (u32)key == kKeyPause) {
         PlayUISound(2);
-    } else if ((u32)key == 0x1B) {
+    } else if ((u32)key == kKeyEscape) {
         PlayUISound(3);
     } else {
         PlayUISound(0);

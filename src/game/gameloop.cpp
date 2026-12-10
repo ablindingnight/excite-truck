@@ -38,6 +38,7 @@ struct ViewCam {
 
 #include "game/gamelistener.h"
 #include "game/cartypes.h"
+#include "game/keycode.h"
 
 extern "C" {
 extern f32 gDMADrawTime;  // last DMA draw time
@@ -644,10 +645,10 @@ void HandleGameKey(int key, int pad) {
     case 0x60:
     case '\n':
     case '~':
-    case 0x121:
-    case 0x122:
+    case kKeyPageUp:
+    case kKeyPageDown:
         break;
-    case 0x1B:
+    case kKeyEscape:
         if (!IsEscapeMenuActive() && !GetWorldFadeAlpha() && fn_800075A0(player)) {
             OpenEscapeMenu(HandleEscapeMenuChoice, DrawGameMode, 0);
             SetGameMode(kModeEscapeMenu);
@@ -665,7 +666,7 @@ void HandleGameKey(int key, int pad) {
             }
         }
         break;
-    case 0x124:
+    case kKeyHome:
         if (GetViewTargetCar(player) != -1) {
             SetViewTargetCar(GetViewTargetCar(player), player);
         }
@@ -843,28 +844,28 @@ int HandleCameraKey(int player, int key, s32* cam) {
             *cam = racing_camera_tab[0];
         }
         break;
-    case 0x170:
+    case kKeyF1:
         *cam = 0;
         return 1;
-    case 0x171:
+    case kKeyF2:
         *cam = 1;
         return 1;
-    case 0x172:
+    case kKeyF3:
         *cam = 2;
         return 1;
-    case 0x173:
+    case kKeyF4:
         *cam = 4;
         return 1;
     case 0x373:
         *cam = 7;
         return 1;
-    case 0x174:
+    case kKeyF5:
         *cam = 5;
         return 1;
-    case 0x175:
+    case kKeyF6:
         *cam = 6;
         return 1;
-    case 0x176:
+    case kKeyF7:
         *cam = 0xA;
         return 1;
     case 0x376:

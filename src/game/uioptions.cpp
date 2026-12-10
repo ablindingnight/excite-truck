@@ -16,6 +16,7 @@ void* operator new[](size_t size, const char* tag);
 #include "game/menustate.h"
 
 #include "game/slideritem.h"
+#include "game/keycode.h"
 
 // Retail-proven cast (user 2026-11-16: genuine, spelling unproven): same form as tunemenu's Slider (see the aids audit note there); union locals and
 // the MenuItem(n, v, MenuRange) constructor both give 99.82, the cast on the parameters is exact.
@@ -485,7 +486,7 @@ void RunOptionsScreen(void) {
         MenuItem items[] = {
             MenuItem(RestoreOptionsMenuIndex),
             MenuItem(SaveOptionsMenuIndex),
-            MenuItem(0x1B, -1),
+            MenuItem(kKeyEscape, -1),
             MenuItem("volume", 0, 0, 0, 0),
             MenuItem("screen", 0, 0, 8, 0),
             MenuItem("controller", 0, 0, 3, 0),
@@ -636,8 +637,8 @@ extern "C" void ShowOptionsMenu(void) {
                             MenuItem("iconcustom", 5, &iconCap, 0, 0),
                             MenuItem("cerase", 5, &erase, 0, 0),
                             MenuItem("decide", 0, 0, -2, 0),
-                            MenuItem(0x1B, -1, ConfirmTrackMusicChange),
-                            MenuItem(0x121, 0x10, SoundCaption::Dolby),
+                            MenuItem(kKeyEscape, -1, ConfirmTrackMusicChange),
+                            MenuItem(kKeyPageUp, 0x10, SoundCaption::Dolby),
                             sMenuEnd,
                         };
                         MenuDesc desc = gOptionsMenuDesc;

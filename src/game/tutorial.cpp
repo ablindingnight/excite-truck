@@ -67,6 +67,7 @@ extern "C" ILayout* LoadOverlayLayout(const char* name);
 // Something told about every awarded stunt. These interfaces come before Task because the
 // compiler emits vtables in reverse declaration order (target .data: Task, ISubTaskMgr, StuntWatcher).
 #include "game/stuntwatch.h"
+#include "game/keycode.h"
 
 // The race's per-mode hooks (0x2C vtable, all pure).
 class ISubTaskMgr {
@@ -1470,7 +1471,7 @@ inline int ChalList::Key(int k) {
     if (GetWorld()->menuState == 0) {
         if (!exit) {
             switch (k) {
-            case 0x126: {
+            case kKeyUp: {
                 int s = --sel;
                 if (s < 1) {
                     sel = gTutorialChallenges.count;
@@ -1482,7 +1483,7 @@ inline int ChalList::Key(int k) {
                 UpdateUIPulse(1);
                 return 1;
             }
-            case 0x128: {
+            case kKeyDown: {
                 int s = ++sel;
                 if (s < 1) {
                     sel = gTutorialChallenges.count;
@@ -1497,7 +1498,7 @@ inline int ChalList::Key(int k) {
             case 'X':
                 pick = 1;
                 return 1;
-            case 0x1B:
+            case kKeyEscape:
                 gTutorialSkipRequested = 1;
                 return 1;
             }

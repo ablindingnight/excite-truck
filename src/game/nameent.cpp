@@ -21,6 +21,7 @@ void IdentSetDefaultName(const char* name, int slot);
 #include "game/namechooser.h"
 
 #include "game/stringlist.h"
+#include "game/keycode.h"
 
 extern "C" {
 void UIHideGroup(int sound);
@@ -68,7 +69,7 @@ int RunNameEntryMenu(char* name, int maxLen) {
         MenuItem("namechooser", 5, gNameChooserPtr, 0, 0),
         MenuItem("circle_list", 10, &list, 0, 0),
         MenuItem(UiAnimeTick),
-        MenuItem(27, -1),
+        MenuItem(kKeyEscape, -1),
         sMenuEnd,
     };
     MenuDesc desc = {"namenter.lyt", items, CheckIfDone, 0, 0};

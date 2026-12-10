@@ -63,6 +63,7 @@ extern "C" int SafeSprintf(char* buf, int n, const char* fmt, ...);
 
 #include "game/strcopy.h"
 #include "game/strcat.h"
+#include "game/keycode.h"
 
 extern UIObjects* gAchievementViewObjects;
 extern "C" UIObjects* CreateUIObjects(void);
@@ -425,7 +426,7 @@ int DrawAchievementTrophyView(AchView* av) {
         MenuItem("cnt3", counts[2]),
         MenuItem("cnt4", counts[3]),
         MenuItem("cnt5", counts[4]),
-        MenuItem(27, -1),
+        MenuItem(kKeyEscape, -1),
         sMenuEnd,
     };
     MenuDesc desc = gTrophyPopupMenu;
@@ -980,10 +981,10 @@ static inline void StepLevel(TrophyController* tc, int d) {
 
 inline int TrophyController::Key(int key) {
     switch (key) {
-    case 0x128:
+    case kKeyDown:
         StepLevel(this, -1);
         return 1;
-    case 0x126:
+    case kKeyUp:
         StepLevel(this, 1);
         return 1;
     }
@@ -1075,7 +1076,7 @@ inline int AchView::Key(int key) {
         SuppressKeySound();
     }
     switch (key) {
-    case 0xD:
+    case kKeyEnter:
         if (counting) {
             if (started) {
                 shown = (f32)q.best;
@@ -1091,7 +1092,7 @@ inline int AchView::Key(int key) {
             return 0;
         }
         break;
-    case 0x1B:
+    case kKeyEscape:
         if (!counting) {
             closing = 1;
             result = -1;
@@ -1099,7 +1100,7 @@ inline int AchView::Key(int key) {
             return 0;
         }
         break;
-    case 0x126:
+    case kKeyUp:
         if (!counting) {
             closing = 1;
             result = 1;
@@ -1108,7 +1109,7 @@ inline int AchView::Key(int key) {
             return 0;
         }
         break;
-    case 0x128:
+    case kKeyDown:
         if (!counting) {
             closing = 1;
             result = 2;
