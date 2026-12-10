@@ -56,7 +56,7 @@ int AreFirstTwoControllersConnected(void);
 int MatchKeySequence(u16* keys);
 void fn_8020C918(int a);
 s32 GetControlGroup(u8* p);
-int HasNunchuk(u8* p);
+int HasNunchuk(s32 chan);
 f32 GetUIFrameTime(void);
 void PlayUISound(int s);
 int IsWidescreen(void);
@@ -127,7 +127,7 @@ int DisplayControllerTypeWarning(int) {
     int chan = GetLastKeyChannel();
     if (chan >= 0 && chan < 4) {
         UIHideGroup(0x1F);
-        while (HasNunchuk((u8*)chan)) {
+        while (HasNunchuk(chan)) {
             PadWait w(chan);
             MenuItem items[] = {
                 MenuItem(0, 5, &w, 0, 0),
@@ -1135,11 +1135,11 @@ extern "C" {
 
 void PadWait::Enter(void) {
     timer = 2.0f;
-    done = HasNunchuk((u8*)chan);
+    done = HasNunchuk(chan);
 }
 
 void PadWait::Update(void) {
-    done = HasNunchuk((u8*)chan);
+    done = HasNunchuk(chan);
     if (done) {
         timer = 2.0f;
         UIHideGroup(0x1E);
