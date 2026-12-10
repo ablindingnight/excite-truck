@@ -7,6 +7,7 @@
 #include "game/moduletag.h"
 #include "game/arrayref.h"
 #include "game/mathutil.h"
+#include "game/safedelete.h"
 #include <math.h>
 
 extern "C" {
@@ -121,22 +122,6 @@ int InlineVec<T, N>::Count(void) {
 template <class T, int N>
 T* InlineVec<T, N>::At(int i) {
     return &data[i];
-}
-
-template <class T>
-void SafeDelete(T*& p) {
-    if (p) {
-        delete p;
-        p = 0;
-    }
-}
-
-template <class T>
-void SafeDeleteArray(T*& p) {
-    if (p) {
-        delete[] p;
-        p = 0;
-    }
 }
 
 static inline void Iota(s32* a, u32 n) {
