@@ -936,7 +936,7 @@ void FabricTMH::Swap(TObj* o) {
 
 void FabricTMH::Init(TObj* o) {}
 
-void FabricTMH::Add(void* scene, const TObj* o, s32 id) { AddFabricMesh(const_cast<TObj*>(o), (u8*)o + 0x2C, scene, id); }
+void FabricTMH::Add(void* scene, const TObj* o, s32 id) { AddFabricMesh(const_cast<TObj*>(o), (u8*)&o->d2C, scene, id); }
 
 extern "C" TrackMod* CreateFabricTMH(void) { return new ("FabricTMH") FabricTMH; }
 
