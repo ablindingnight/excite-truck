@@ -344,8 +344,7 @@ void WriteGartSetTable(ElemList<GartSet>* l, void* f) {
 }
 
 f32 RemapRange(f32 a, f32 b, f32 c, f32 d, f32 x) {
-    f32 t = (x - a) / (b - a);
-    return c + t * (d - c);
+    return Lerp(c, d, InvLerp(a, b, x));
 }
 
 ValPoint ScreenToLayoutPoint(const IPoint* p) {
