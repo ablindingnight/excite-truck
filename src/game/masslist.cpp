@@ -114,7 +114,7 @@ MVec4 gMassListWork[0x100];
 extern "C" {
 void* memset(void* p, int c, size_t n);
 void ResetGroundHint(CxEntry* e);
-void fn_801BDA70(CarSetup* out);
+void InitCarPhysicsParams(CarSetup* out);
 void ApplyCarSetupToPhysics(int car, const CarSetup* out);
 int GetGroundAt(void* h, ValVec3* p, ValVec3* n, s32* surface);
 void InitializeVehiclePhysicsParams(CarSetup* out);
@@ -197,11 +197,11 @@ void AddMassListCar(void) {
     c->v190 = MVec4(0.0f, 0.0f, 0.0f, 0.0f);
     c->v1A0 = MVec4(0.0f, 0.0f, 0.0f, 0.0f);
     c->v30 = MVec4(0.0f, 0.0f, 0.0f, 0.0f);
-    fn_801BDA70(&out);
+    InitCarPhysicsParams(&out);
     ApplyCarSetupToPhysics(car, &out);
 }
 
-void fn_801BDA70(CarSetup* out) { InitializeVehiclePhysicsParams(out); }
+void InitCarPhysicsParams(CarSetup* out) { InitializeVehiclePhysicsParams(out); }
 
 // Applies a car setup to car `car`: mass/inertia (and reciprocals) and the integrator's parameter rows - wheel anchors,
 // suspension lanes per wheel, a two-point linear tyre force fit, toe angles, brake split, drive split.

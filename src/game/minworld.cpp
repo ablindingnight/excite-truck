@@ -99,7 +99,7 @@ void* memset(void* p, int c, u32 n);
 f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);  // random float
 void FreeMassList(void);
 void AddMassListCar(void);
-void fn_801BDA70(MWCar* c);
+void InitCarPhysicsParams(MWCar* c);
 void ApplyCarSetupToPhysics(int i, const MWCar* c);
 void ResetMassListCar(int i, MWMtx* m, f32 a);
 void GetMassListArrays(MWBody** bodies, MWWheels** wheels, MWContacts** contacts, void* d, int* n);
@@ -266,7 +266,7 @@ void CreateMinWorldCar(void) {
     AddMassListCar();
     {
         MWCar c;
-        fn_801BDA70(&c);
+        InitCarPhysicsParams(&c);
         ApplyCarSetupToPhysics(i, &c);
     }
     memset(&gMinWorldSlots[i], 0, sizeof(MWSlot));
