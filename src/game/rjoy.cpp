@@ -2,6 +2,8 @@
 // the remotes every 15 ms, tracks connect/disconnect and probe errors, turns the remote's tilt into a
 // steering value and an analogue throttle, keeps a short history of the tilt angle, drives the rumble motor
 // with a PWM accumulator and watches the radio sensitivity. Names are guesses apart from the strings.
+// Talks to: kernel (reset callback, clock), homebtn, discerr, sysconfig (rumble setting), mem, spu (remote
+// speaker). Used by joy, physdriver, phystask, contmenu, controls, escape and mroll.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/joy.h"
@@ -9,6 +11,7 @@
 #include <revolution/WPAD/WPAD.h>
 #include "game/mathutil.h"
 #include <math.h>
+#include "game/joydir.h"
 
 extern "C" {
 void* memset(void* dst, int c, size_t n);
@@ -93,15 +96,15 @@ int fn_802E77B8(s32 chan) { return 0; }
 
 const char* GetControllerErrorString(s32 err) {
     switch (err) {
-    case 0:
+    case WPAD_ERR_OK:
         return "NONE";
-    case -1:
+    case WPAD_ERR_NO_CONTROLLER:
         return "NO_CONTROLLER";
-    case -2:
+    case WPAD_ERR_BUSY:
         return "BUSY";
-    case -3:
+    case WPAD_ERR_TRANSFER:
         return "TRANSFER";
-    case -4:
+    case WPAD_ERR_INVALID:
         return "INVALID";
     default:
         return "???";
@@ -266,17 +269,18 @@ void UpdateJoystickInput(Remote* r, const KStatus* k) {
     r->status.info.bits = 0xFF;
     r->status.info.b |= 0x10;
     u32 d = 0;
-    if (hold & 2) {
-        d |= 1;
+    // The remote is held sideways: its d-pad is turned a quarter.
+    if (hold & WPAD_BUTTON_RIGHT) {
+        d |= kJoyUp;
     }
-    if (hold & 1) {
-        d |= 4;
+    if (hold & WPAD_BUTTON_LEFT) {
+        d |= kJoyDown;
     }
-    if (hold & 8) {
-        d |= 8;
+    if (hold & WPAD_BUTTON_UP) {
+        d |= kJoyLeft;
     }
-    if (hold & 4) {
-        d |= 2;
+    if (hold & WPAD_BUTTON_DOWN) {
+        d |= kJoyRight;
     }
     f32 x = k->accX;
     f32 y = -k->accY;
