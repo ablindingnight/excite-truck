@@ -253,6 +253,33 @@ void fn_8000AD20(void);
 int fn_8000AD24(int key);
 void DrawDemoText(void);
 
+// Index into gGameModeTable (SetGameMode, gGameModeIndex): which overlay draws and takes keys.
+// Rows 5, 6, 11 and 23 have no name yet. kModeEscapeMenu, kModeVolumeDash and kModeTrackMusic are
+// modal: SetGameMode does not record them in gGameModeIndex.
+enum GameModeIndex {
+    kModeRace = 0,
+    kModeEscapeMenu = 1,
+    kModeAiStub = 2,
+    kModeStub6 = 3,
+    kModeLodDebug = 4,
+    kModeDeity = 7,
+    kModeProf = 8,
+    kModeCar = 9,
+    kModeSoundDash = 10,
+    kModeDemoText = 12,
+    kModeTerrEdit = 13,
+    kModeInterludeEditor = 14,
+    kModeArenaPage = 15,
+    kModeArtAnimViewer = 16,
+    kModeStub16 = 17,
+    kModeVolumeDash = 18,
+    kModeTune = 19,
+    kModeGarageTweaks = 20,
+    kModeTedash = 21,
+    kModeOvEdit = 22,
+    kModeTrackMusic = 24
+};
+
 GameModeEntry gGameModeTable[25] = {
     {DrawRaceOverlay, HandleRaceOverlayKey, NULL, NULL, NULL},
     {DrawEscapeMenu, HandleEscapeMenuKey, UpdateMissingController, EnterEscapeMenu, LeaveEscapeMenu},
@@ -334,9 +361,9 @@ int fn_8000AD24(int key) { return 0; }
 
 int fn_8000AD2C(void) {
     switch (gCurrentGameMode - gGameModeTable) {
-    case 0:
-    case 1:
-    case 0x12:
+    case kModeRace:
+    case kModeEscapeMenu:
+    case kModeVolumeDash:
         return 0;
     }
     return 1;
@@ -344,16 +371,16 @@ int fn_8000AD2C(void) {
 
 int fn_8000AD84(void) {
     switch (gCurrentGameMode - gGameModeTable) {
-    case 1:
-    case 0x12:
-    case 0x18:
+    case kModeEscapeMenu:
+    case kModeVolumeDash:
+    case kModeTrackMusic:
         return 1;
     }
     return 0;
 }
 
 void SetGameMode(int mode) {
-    if (mode != 1 && mode != 0x12 && mode != 0x18) {
+    if (mode != kModeEscapeMenu && mode != kModeVolumeDash && mode != kModeTrackMusic) {
         gGameModeIndex = mode;
     }
     if (gCurrentGameMode && gCurrentGameMode->leave) {
@@ -387,16 +414,14 @@ void InitRacingCameras(u32 flags) {
     gRacingCameraCount = 1;
 }
 
-enum { MODE_RACE = 0, MODE_INTRO = 0xD };
-
 void gameloop_begin(RaceSetup* rs) {
     ViewCam* c;
     int i;
 
     gLastInputTime = 0;
     gConsecutiveRaces = 0;
-    int intro = fn_80204024();
-    gGameModeIndex = 0;
+    int terrEdit = fn_80204024();  // terrpick: start in the terrain editor (always 0)
+    gGameModeIndex = kModeRace;
     BeginWorld(rs);
     SetWorldCallback(OnWorldResetOverlays, "gameloop");
     WaitForResourceSet("overlays.res");
@@ -430,7 +455,7 @@ void gameloop_begin(RaceSetup* rs) {
     gRaceAborted = 0;
     gRaceRunning = 1;
     gCurrentGameMode = NULL;
-    SetGameMode(intro ? MODE_INTRO : MODE_RACE);
+    SetGameMode(terrEdit ? kModeTerrEdit : kModeRace);
     fn_80265D74();
     MemForbidWhenDisabled();
     ClearSoundPrimaryOnly();
@@ -530,7 +555,7 @@ int HandleVolumeDashChoice(int choice, int key);
 
 void EnterVolumeDash(u8 replay) {
     gVolumeDashFromEscape = replay;
-    SetGameMode(0x12);
+    SetGameMode(kModeVolumeDash);
     SetVolumeDashCallbacks(HandleVolumeDashChoice, gVolumeDashFromEscape ? DrawGameMode : NULL);
 }
 
@@ -574,7 +599,7 @@ int HandleEscapeMenuChoice(int choice) {
 }
 
 int HandleTrackMusicChoice(int choice) {
-    SetGameMode(0x12);
+    SetGameMode(kModeVolumeDash);
     SetVolumeDashCallbacks(HandleVolumeDashChoice, gVolumeDashFromEscape ? DrawGameMode : NULL);
     if (choice == 1) {
         return 1;
@@ -584,12 +609,12 @@ int HandleTrackMusicChoice(int choice) {
 
 int HandleVolumeDashChoice(int choice, int key) {
     if (choice == 2 && (key == 'X' || key == '\r')) {
-        SetGameMode(0x18);
+        SetGameMode(kModeTrackMusic);
         SetTrackMusicCallbacks(HandleTrackMusicChoice, 0);
         return 1;
     }
     if (gVolumeDashFromEscape) {
-        SetGameMode(1);
+        SetGameMode(kModeEscapeMenu);
         OpenEscapeMenu(HandleEscapeMenuChoice, DrawGameMode, 2);
     } else {
         SetGameMode(gGameModeIndex);
@@ -624,7 +649,7 @@ void HandleGameKey(int key, int pad) {
     case 0x1B:
         if (!IsEscapeMenuActive() && !GetWorldFadeAlpha() && fn_800075A0(player)) {
             OpenEscapeMenu(HandleEscapeMenuChoice, DrawGameMode, 0);
-            SetGameMode(1);
+            SetGameMode(kModeEscapeMenu);
         }
         break;
     case 'P':
@@ -706,7 +731,7 @@ void UpdateGameInput(void) {
         int m = CheckForMissingController();
         if (m != -1) {
             ShowMissingControllerMenu(HandleEscapeMenuChoice, DrawGameMode, 0);
-            SetGameMode(1);
+            SetGameMode(kModeEscapeMenu);
             gModeOwnerPad = m;
         }
     }
@@ -851,7 +876,7 @@ int HandleCameraKey(int player, int key, s32* cam) {
 int HandlePlayer1CameraKey(int key, s32* cam) { return HandleCameraKey(0, key, cam); }
 
 void RunRace(RaceSetup* rs, GameListener* listener) {
-    int intro = fn_80204024();
+    int terrEdit = fn_80204024();  // terrpick: start in the terrain editor (always 0)
     RaceStandings result;
 
     gameloop_begin(rs);
@@ -863,7 +888,7 @@ void RunRace(RaceSetup* rs, GameListener* listener) {
         do {
             ClearSoundPrimaryOnly();
             gRaceRunning = 1;
-            if (!intro) {
+            if (!terrEdit) {
                 OptDirectToTrack();
             }
             StartPhysicsMode(0x10002, 0);
@@ -945,11 +970,11 @@ void SetRacingCamera(s32 cam, int player) {
 
 const char* GetGameModeName(void) {
     switch (gGameModeIndex) {
-    case 0:
+    case kModeRace:
         return "Off";
-    case 0x13:
+    case kModeTune:
         return "Special";
-    case 0x14:
+    case kModeGarageTweaks:
         return "Garage";
     }
     return "Unknown";
@@ -957,30 +982,30 @@ const char* GetGameModeName(void) {
 
 void NextEditMode(void) {
     switch (gGameModeIndex) {
-    case 0:
-        gGameModeIndex = 0x14;
+    case kModeRace:
+        gGameModeIndex = kModeGarageTweaks;
         break;
-    case 0x14:
-        gGameModeIndex = 0x13;
+    case kModeGarageTweaks:
+        gGameModeIndex = kModeTune;
         break;
-    case 0x13:
+    case kModeTune:
     default:
-        gGameModeIndex = 0;
+        gGameModeIndex = kModeRace;
         break;
     }
 }
 
 void PrevEditMode(void) {
     switch (gGameModeIndex) {
-    case 0:
-        gGameModeIndex = 0x13;
+    case kModeRace:
+        gGameModeIndex = kModeTune;
         break;
-    case 0x13:
-        gGameModeIndex = 0x14;
+    case kModeTune:
+        gGameModeIndex = kModeGarageTweaks;
         break;
-    case 0x14:
+    case kModeGarageTweaks:
     default:
-        gGameModeIndex = 0;
+        gGameModeIndex = kModeRace;
         break;
     }
 }
