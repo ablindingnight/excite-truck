@@ -100,7 +100,7 @@ void DrawCarGemIcon(int car, int gem, f32 t) {
     f32 size;
     p.y += 2.5f;
     TransformWorldToScreen(&p, &scr);
-    color = (int)(255.0f * LerpRange(1.0f, 0.0f, 1.0f, 0.0f, t)) << 24 | 0xFFFFFF;
+    color = AlphaRGB(LerpRange(1.0f, 0.0f, 1.0f, 0.0f, t), 0xFFFFFF);
     size = LerpRange(1.0f, 0.0f, 24.0f, 14.0f, t);
     if (IsScreenPointVisible(&scr, 0.0f)) {
         DrawGArtPictureAt(gCarTagGemArt, gem, scr.x - 0.5f * size, scr.y - 0.5f * size, 0.0f, size, size, color);
@@ -123,7 +123,6 @@ int CompareCameraDistances(const void* pa, const void* pb) {
 
 // NonMatching: register numbering only. The run-time (far - near) and 3 * far come from plain
 // (non-const) float locals, which MWCC does not fold.
-static inline u32 WhiteAlpha(f32 a) { return (int)(255.0f * a) << 24 | 0xFFFFFF; }  /* Helper name unproven */
 
 void DrawCarPlaceTags(void) {
     int order[8];
@@ -165,7 +164,7 @@ void DrawCarPlaceTags(void) {
             d = PSVECSquareDistance(&p, (&GetCameraPose(GetCurrentViewIndex())->pos));
             if (IsScreenPointVisible(&scr, 0.0f)) {
                 char buf[8];
-                u32 color = WhiteAlpha(LerpRange(nearDist, farDist, 1.0f, 0.0f, d));
+                u32 color = AlphaRGB(LerpRange(nearDist, farDist, 1.0f, 0.0f, d), 0xFFFFFF);
                 DrawOutlinedTextF(gCarTagFont, color, 0x44, "%s", scr.x, scr.y, 0.0f, 0.42000002f, 1.0f,
                             FormatIntegerWithSuffix(c->place, buf));
             }

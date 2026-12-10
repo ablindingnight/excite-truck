@@ -297,7 +297,7 @@ extern "C" void DrawActionText(void) {
             }
         }
         char* line;
-        u32 color = (((int)(255.0f * a) << 24) | 0xFFFFFF) & ~0xFF;
+        u32 color = AlphaRGB(a, 0xFFFFFF) & ~0xFF;
         DrawTitle(color, gActionText.title);
         char buf[0x40];
         SafeStrCopy(buf, gActionText.text, 0x40);

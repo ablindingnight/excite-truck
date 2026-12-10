@@ -724,7 +724,6 @@ extern "C" unsigned long strlen(const char *);
 // Draws the custom-course menu: a page of 10 names with their numbers, the cursor, the option buttons,
 // the page counter and the page arrows.
 /* Helper name unproven */
-static inline long CourseHilite(float a) { return ((long)(255.0f * a) << 24) | 0xFFFF00; }
 extern "C" void DrawTrackMusicMenu(void) {
     char camera[0x30];
 
@@ -749,7 +748,7 @@ extern "C" void DrawTrackMusicMenu(void) {
         long i;
 
         DrawThreePartBar(COURSE_LAYOUT, (long)"sdbar_art", 0, COURSE_LAYOUT->FindPane("main_box"));
-        hilite = CourseHilite(GetUIPulse(1));
+        hilite = AlphaRGB(GetUIPulse(1), 0xFFFF00);
         col.x = 0.0f;
         col.y = 0.0f;
         step.x = 0.0f;

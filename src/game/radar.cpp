@@ -69,7 +69,7 @@ void DrawRadarBlip(ILayout* l, V2* pos, V2* dir, int focus, f32 scale, f32 alpha
     if (art) {
         f32 x;
         f32 y;
-        u32 color = ((s32)(255.0f * alpha) << 24) | 0xFFFFFF;
+        u32 color = AlphaRGB(alpha, 0xFFFFFF);
         LayoutToScreenPos(&x, &y, fwd.x + (pos->x - side.x), fwd.y + (pos->y - side.y), 0);
         AddStripDrawVertex(x, y, 0.0f, art->u0, art->v0, color, 0);
         LayoutToScreenPos(&x, &y, fwd.x + (pos->x + side.x), fwd.y + (pos->y + side.y), 0);

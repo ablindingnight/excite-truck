@@ -94,7 +94,7 @@ void InitializeSunFlareSet(FlareSet* fs, ValueNode* node) {
         f->tex = LoadTextureByName(c->GetValue("texture"), 0);
         f->obj = NULL;
         f->visible = 0;
-        f->color = ((int)(255.0f * alpha) << 24) | 0xFFFFFF;
+        f->color = AlphaRGB(alpha, 0xFFFFFF);
         f->radius = c->GetFloat("radius", radius);
         f->slide = c->GetFloat("slide", slide);
         maxR = (maxR > f->radius) ? maxR : f->radius;
