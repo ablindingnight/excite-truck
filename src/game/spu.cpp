@@ -193,7 +193,6 @@ extern int LoadSpuSampleToCache(char *name);
 extern int sprintf(char *, const char *, ...);
 extern void GamePanic(const char *fmt, ...);  // Spu warning
 extern int gSpuActiveVoiceCount;
-extern void fn_80128670(int);
 extern void ReleaseResource(void *res);
 void ReleaseSpuSample(void *arg0);
 extern void fn_8012BF24(void *);
