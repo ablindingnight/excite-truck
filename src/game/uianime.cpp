@@ -317,9 +317,9 @@ void SetUiAnimFileName(const char* name);
 void UiAnimeWindowCallback(int which, f32* out, f32 t);
 void LoadPendingUiAnims(const char* name, const char* parent);
 void fn_80237A9C(void);
-void fn_80237DA0(const char* name);
-void fn_80237E7C(const char* name);
-int fn_80237EFC(const char* name);
+void StartSpecialUiAnimeImpl(const char* name);
+void StopSpecialUiAnimeImpl(const char* name);
+int GetSpecialUiAnimeStateImpl(const char* name);
 
 void InitUiAnime(void) {
     if (gUiAnimeStarted) {
@@ -330,7 +330,7 @@ void InitUiAnime(void) {
     gUiAnimeStarted = 1;
 }
 
-void fn_80236774(void) { gUiAnimeStarted = 0; }
+void ResetUiAnime(void) { gUiAnimeStarted = 0; }
 
 void PushUiAnimeState(void) {
     if (!gFirstUiAnimeState) {
@@ -384,19 +384,19 @@ int IsUiAnimeForward(void) { return gCurrentUiAnimeState->reverse == 0; }
 
 void SetUiAnimeForward(void) { gCurrentUiAnimeState->reverse = 0; }
 
-void fn_80236910(const char* name) { SetUiAnimFileName(name); }
+void SetUiAnimFile(const char* name) { SetUiAnimFileName(name); }
 
 void UiAnimeTick(int which, f32* out, f32 t) { UiAnimeWindowCallback(which, out, t); }
 
-void fn_80236918(const char* name) { LoadPendingUiAnims(name, GetLastLayoutName()); }
+void LoadUiAnimsForLayout(const char* name) { LoadPendingUiAnims(name, GetLastLayoutName()); }
 
 void fn_80236950(void) { fn_80237A9C(); }
 
-void StartSpecialUiAnime(const char* name) { fn_80237DA0(name); }
+void StartSpecialUiAnime(const char* name) { StartSpecialUiAnimeImpl(name); }
 
-void StopSpecialUiAnime(const char* name) { fn_80237E7C(name); }
+void StopSpecialUiAnime(const char* name) { StopSpecialUiAnimeImpl(name); }
 
-int GetSpecialUiAnimeState(const char* name) { return fn_80237EFC(name); }
+int GetSpecialUiAnimeState(const char* name) { return GetSpecialUiAnimeStateImpl(name); }
 
 void SetUiAnimFileName(const char* name) {
     if (name) {
@@ -532,7 +532,7 @@ inline void UiSpecialList::Start(const char* name) {
     }
 }
 
-void fn_80237DA0(const char* name) { gCurrentUiAnimeState->special->Start(name); }
+void StartSpecialUiAnimeImpl(const char* name) { gCurrentUiAnimeState->special->Start(name); }
 
 // Stops the special anim `name`.
 inline void UiSpecialList::Stop(const char* name) {
@@ -543,7 +543,7 @@ inline void UiSpecialList::Stop(const char* name) {
     }
 }
 
-void fn_80237E7C(const char* name) { gCurrentUiAnimeState->special->Stop(name); }
+void StopSpecialUiAnimeImpl(const char* name) { gCurrentUiAnimeState->special->Stop(name); }
 
 // 0: `name` is not active, 1: still running, 2: active but past its last key.
 inline int UiSpecialList::State(const char* name) {
@@ -570,7 +570,7 @@ inline int UiSpecialList::State(const char* name) {
     return 0;
 }
 
-int fn_80237EFC(const char* name) { return gCurrentUiAnimeState->special->State(name); }
+int GetSpecialUiAnimeStateImpl(const char* name) { return gCurrentUiAnimeState->special->State(name); }
 
 }  // extern "C"
 

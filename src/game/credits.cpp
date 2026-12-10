@@ -94,7 +94,7 @@ void* __construct_new_array(void*,void*,void*,unsigned long,unsigned long);
 extern "C++" void operator delete[](void* p);
 int strcasecmp(const char*,const char*);
 void ParseCreditItem(CreditItemFields*,ValueNode*);
-void fn_80236910(const char*);
+void SetUiAnimFile(const char*);
 }
 extern "C" {
 int ShowCreditsPage(ValueNode* node);
@@ -576,7 +576,7 @@ int allocated=count+5;CreditItemFields* items=new("credits_page_items") CreditIt
     MenuDesc desc={0,0,0,0,0};
     desc.layout=node->GetValue("layout");
     desc.items=items;
-    fn_80236910("a_credits.val");
+    SetUiAnimFile("a_credits.val");
     int result=UIDoMappedDialog(&desc,-999,-999,1);
     if(items)operator delete[]((char*)items-16);
     for(int i=0;i<gCreditStates.count;i++)delete gCreditStates.items[i];

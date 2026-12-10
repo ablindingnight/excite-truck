@@ -1339,7 +1339,7 @@ extern "C" void fn_802D08C4(int);
 extern "C" void ResetEventQueue(void);
 extern "C" void ClearKeyQueue(void);
 extern "C" void FocusWindowWidgetById(Window*, int);
-extern "C" void fn_80236918(const char*);
+extern "C" void LoadUiAnimsForLayout(const char*);
 extern "C" int RunWindow(Window*);
 extern "C" void fn_802E3D00(void);
 extern "C" void fn_80236950(void);
@@ -1359,7 +1359,7 @@ extern "C" int UIDoMappedDialog(MenuDesc* desc, int x, int y, int modal) {
     gUIDialogPoll = (s32 (*)(s32*))desc->poll;
     const char* layout = desc->layout;
     win->update = (void (*)(Window*))PollMappedDialog;
-    fn_80236918(layout);
+    LoadUiAnimsForLayout(layout);
     result = RunWindow(win);
     if (gUIMode) {
         fn_802E3D00();

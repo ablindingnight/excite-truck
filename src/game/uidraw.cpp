@@ -33,7 +33,7 @@ void InitializeBackgroundSystem(void);
 void DeallocateBackgrounds(void);
 void ResetGTime(void);
 void InitUiAnime(void);
-void fn_80236774(void);
+void ResetUiAnime(void);
 
 
 
@@ -92,7 +92,7 @@ void InitializeUIDrawingContext(void) {
 void CleanupUIResources(void) {
     PopUIContext();
     delete gRootUIContext;
-    fn_80236774();
+    ResetUiAnime();
     HandleArtCleanup();
     DeallocateBackgrounds();
     FreeFontTracker();

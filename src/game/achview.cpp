@@ -473,7 +473,7 @@ struct AchQuery3 {
 int AchievementsGetLevel(int category, s32 value);
 
 extern "C" {
-void fn_80236910(const char* name);
+void SetUiAnimFile(const char* name);
 const char* GetLocalizedString(const char* key);
 
 // The achievement viewer for one row (with the level-up "new" effect while tallying): the trophy front and
@@ -519,7 +519,7 @@ int RenderAchievementViewer(AchView* av) {
         }
     }
     if (av->counting && av->levelUp) {
-        fn_80236910("a_ep_achieve_new.val");
+        SetUiAnimFile("a_ep_achieve_new.val");
     }
     MenuItem items[] = {
         MenuItem(AchViewTick),
