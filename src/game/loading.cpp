@@ -151,7 +151,13 @@ const char* gNoRecordText = "---";
 
 TipCam gTipCams[MAX_TIP_CAMS];
 RaceGoals gLoadingRaceGoals;
-s32 gLoadingState;  // 1 while loading, 2 when done
+// gLoadingState: whether the loading screen is up.
+enum LoadingState {
+    kLoadingIdle = 0,    // no loading screen
+    kLoadingActive = 1,  // loading
+    kLoadingDone = 2     // done: only the text is drawn
+};
+s32 gLoadingState;  // LoadingState
 s32 gTipCamCount;  // tip cameras
 s32 gCurrentTipCam;  // current tip camera
 u32 gTipCameraStartTime;  // tip camera start time
@@ -185,7 +191,7 @@ void LoadingInit(void) {
 }
 
 void LoadingShutdown(void) {
-    gLoadingState = 0;
+    gLoadingState = kLoadingIdle;
     gxForgetTexture(gLoadingBarBackBottomTexture);
     gLoadingBarBackBottomTexture = NO_TEXTURE;
     gxForgetTexture(gLoadingBarBackTopTexture);
@@ -620,7 +626,7 @@ void LoadingBegin(EventInfo* __restrict info, s32 difficulty) {
     int tries;
     int tip;
 
-    gLoadingState = 1;
+    gLoadingState = kLoadingActive;
     LoadingResetTimers();
     gLoadingTitle = GetTrackFriendlyName(GetTrackEnviron(GetTrack(info->track)->name));
     gLoadingSubtitle = info->node->GetString("friendly_name", GetEventDisplayName(info->id));
@@ -679,7 +685,7 @@ void DrawLoadingFull(void) {
 }
 
 void LoadingFinish(void) {
-    gLoadingState = 2;
+    gLoadingState = kLoadingDone;
 }
 
 void LoadingNop(void) {}
@@ -704,16 +710,16 @@ BOOL IsLoadingFading(void) {
 }
 
 BOOL LoadingFrame(void) {
-    if (gLoadingState != 0) {
+    if (gLoadingState != kLoadingIdle) {
         DrawContext ctx;
 
         ResetTransformMatrix(&ctx);
         DrawLoadingScreenElements(&ctx);
         switch (gLoadingState) {
-        case 2:
+        case kLoadingDone:
             DrawLoadingTextOnly();
             break;
-        case 1:
+        case kLoadingActive:
             DrawLoadingFull();
             break;
         }

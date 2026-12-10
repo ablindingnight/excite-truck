@@ -194,7 +194,15 @@ u8 gTedashShowPeaks;   // show peaks
 u8 gTedashActive;
 bool gTedashShowWorldMap;   // show world map
 s32 gTedashWorldMapModel;
-s32 gTedashMode;  // mode
+// gTedashMode: the terrain editor's page, named by GetTedashModeName. Some switches also handle 5,
+// which has no name in that list.
+enum TedashMode {
+    kTedashObjects = 0,
+    kTedashAdvanced = 1,
+    kTedashMaterialMap = 2,
+    kTedashRoadOpacity = 3
+};
+s32 gTedashMode;  // TedashMode
 s32 gTedashMaterialIndex;  // world
 s32 gTedashObjectLayer;  // object layer
 s32 gTedashSelection;  // selected object
@@ -352,10 +360,10 @@ void TedashGenerateWmap(const char* name) {
 
 void TedashSaveMatmap(const char* name) {
     switch (gTedashMode) {
-    case 2:
+    case kTedashMaterialMap:
         SaveMaterialMapTgas();
         break;
-    case 3:
+    case kTedashRoadOpacity:
         SaveRoadOpacityTga();
         break;
     }
@@ -619,9 +627,9 @@ int IsOutsideTerrainGrid(int x, int z) { return x < -0x200 || x > 0x200 || z < -
 
 int GetBrushGridSpacing(void) {
     switch (gTedashMode) {
-    case 2:
+    case kTedashMaterialMap:
         return 2;
-    case 3:
+    case kTedashRoadOpacity:
         return 4;
     case 5:
         return 1;
@@ -745,7 +753,7 @@ const f32 lbl_80564C88 = 2.0f;
 void DrawBrushCell(s16 x, s16 z, int v) { DrawBrushCellLine(x, z, v, 0xFFFFFFFF, 0.2f); }
 
 void RefreshPaintedFanCells(void) {
-    if (gTedashMode != 2) {
+    if (gTedashMode != kTedashMaterialMap) {
         return;
     }
     for (s16 s = 4; s <= 0x40; s *= 2) {
@@ -762,7 +770,7 @@ void RefreshPaintedFanCells(void) {
 
 void PaintBrushCell(s16 x, s16 z, int v) {
     switch (gTedashMode) {
-    case 2:
+    case kTedashMaterialMap:
         if (v) {
             if (PaintLayerWeight(x, z, gTedashLayer, 0xFF, (f32)(u32)v / 255.0f)) {
                 gTedashDirtyRect[0] = gTedashDirtyRect[0] < x ? gTedashDirtyRect[0] : x;
@@ -774,7 +782,7 @@ void PaintBrushCell(s16 x, s16 z, int v) {
             }
         }
         break;
-    case 3:
+    case kTedashRoadOpacity:
         SetRoadOpacityPixel(x, z, v);
         break;
     case 5: {
@@ -1145,7 +1153,7 @@ void UpdateTedash(void) {
     if (gTedashLayout) {
         PollTedashCursor();
         SetCurrentGroundSet(GetUMat(gTedashMaterialIndex));
-        if (gTedashMode != 1 && gTedashObjectLayer != 6) {
+        if (gTedashMode != kTedashAdvanced && gTedashObjectLayer != 6) {
             SetSkagOwnerFilter(gTedashObjectLayer);
         }
     }
@@ -1157,7 +1165,7 @@ void DrawTedash(void) {
     if (!gTedashLayout) {
         return;
     }
-    if ((u32)(gTedashMode - 2) <= 1) {
+    if ((u32)(gTedashMode - kTedashMaterialMap) <= 1) {
         UpdateTerrainPainting();
     }
     if (gTedashShowWorldMap && gTedashWorldMapModel != -1) {
@@ -1168,20 +1176,20 @@ void DrawTedash(void) {
     SetupCameraProjection(1.0f, 1000.0f, 1.4396f);
     ClearTedashHover();
     UpdateTedashMaterialText();
-    if (gTedashMode != 2 && gTedashMode != 3) {
+    if (gTedashMode != kTedashMaterialMap && gTedashMode != kTedashRoadOpacity) {
         DrawTedashStats();
     }
     switch (gTedashMode) {
-    case 0:
+    case kTedashObjects:
         UpdateObjectStatistics();
         break;
-    case 1:
+    case kTedashAdvanced:
         UpdateAdvancedPage();
         break;
-    case 2:
+    case kTedashMaterialMap:
         UpdateMaterialMapPage();
         break;
-    case 3:
+    case kTedashRoadOpacity:
         UpdateRoadOpacityPage();
         break;
     }
@@ -1199,7 +1207,7 @@ int HandleTedashKey(u32 key) {
         switch (key) {
         case 0x125:
         case 0x127:
-            if (gTedashMode == 0) {
+            if (gTedashMode == kTedashObjects) {
                 CycleTedashObjectLayer(key == 0x125 ? -1 : 1);
             }
             gTedashCursor.s.op = 8;
