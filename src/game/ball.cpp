@@ -3,6 +3,7 @@
 // hit, pushing every body within range away (BallStrings::ExplodeSound()). Also registered as a status/input listener for
 // its car. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/dbgflag.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 #include "game/red2.h"
@@ -43,18 +44,9 @@ extern "C" void SetRMtxIdentity(RMtx* m);
 
 void* operator new(size_t size, const char* tag);
 
-extern u32 gGameFlags;
 extern f32 gPhysicsTime;    // time
 extern f32 gPhysicsTickAlpha;    // tick alpha
 extern f32 __float_epsilon[];  // FLT_EPSILON
-
-inline bool DbgFlag(u32 m) {
-    int r = 0;
-    if ((gGameFlags & 1) && (gGameFlags & m)) {
-        r = 1;
-    }
-    return r;
-}
 
 struct BTrackStart {
     u8 pad0[0x1C];

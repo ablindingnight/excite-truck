@@ -3,6 +3,7 @@
 // for each wheel in contact with the ground and by landing events, plus the "bilinear partsys"
 // ground marks used by the dust trail. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/dbgflag.h"
 #include "game/vecmul.h"
 #include "game/moduletag.h"
 #include "game/rvec.h"
@@ -167,18 +168,9 @@ void DrawBillboardQuad(u32 color, u32 flags, f32 size, f32 x, f32 y, f32 z);
 void GamePanic(const char* fmt, ...);  // fatal
 }
 
-extern u32 gGameFlags;
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
 #define NearZero(x) ((f32)__fabs(x) <= __float_epsilon[0])
-
-inline bool DbgFlag(u32 m) {
-    int r = 0;
-    if ((gGameFlags & 1) && (gGameFlags & m)) {
-        r = 1;
-    }
-    return r;
-}
 
 static inline int Full(f32 v) { return v > 1.0f - __float_epsilon[0]; }
 
