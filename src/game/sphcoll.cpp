@@ -2162,14 +2162,9 @@ void AttachedSphereShape::CollideGround(void) {
     SphereShape::CollideGround(); }
 
 // Box volume (half sizes hx, hy, hz): a sphere bounding the largest half size, then the box fields.
-static inline f32 BoxBound(f32 hx, f32 hy, f32 hz) {  /* Helper name unproven */
-    f32 big = hy > hz ? hy : hz;
-    return hx > big ? hx : big;
-}
-
 BoxSphereShape::BoxSphereShape(const RMtx* m, const RVec3* c, CollVolume* o, f32 k, f32 skin, f32 a, f32 hx, f32 hy,
                                f32 hz)
-    : SphereShape(o, m, k, skin, 0.5f * BoxBound(hx, hy, hz), *c) {
+    : SphereShape(o, m, k, skin, 0.5f * MaxF(hx, MaxF(hy, hz)), *c) {
     friction = a;
     half.x = 0.5f * hx;
     half.y = 0.5f * hy;
