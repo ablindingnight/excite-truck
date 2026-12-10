@@ -1130,19 +1130,6 @@ f32 V2Length(const V2* v);
 }  // extern "C"
 
 /* Helper name unproven */
-static inline void CopyLevel(ZoneLevel* l, ZoneLevel* prev, ValueNode* child) {
-    s32 j;
-    l->n = prev->n;
-    l->gates = new ("zone[]") Gate[l->n];
-    {
-        ValPoint pt = child->FindChild("Zone")->GetPoint("tan");
-        f32 w = V2Length(&pt) * 2.0f * GetDifficultyFloat("zone_gate_scale");
-        for (j = 0; j < l->n; j++) {
-            l->gates[j] = prev->gates[j];
-            l->gates[j].Scale(w);
-        }
-    }
-}
 
 /* Helper name unproven */
 static inline void LinkRings(ZoneLevel* l) {
@@ -1174,10 +1161,18 @@ static inline void LinkRings(ZoneLevel* l) {
 /* Helper names unproven (BuildLevel, ReadScore): the level pointer is each helper's parameter, passed as
    &levels[lvl], so it is numbered as an inline object instead of a function local (retail r22 / r18). */
 static inline void BuildLevel(ZoneLevel* l, ZoneLevel* prev, ValueNode* child) {
-    s32 j;
     if (prev) {
-        CopyLevel(l, prev, child);
+        s32 j;
+        l->n = prev->n;
+        l->gates = new ("zone[]") Gate[l->n];
+        ValPoint pt = child->FindChild("Zone")->GetPoint("tan");
+        f32 w = V2Length(&pt) * 2.0f * GetDifficultyFloat("zone_gate_scale");
+        for (j = 0; j < l->n; j++) {
+            l->gates[j] = prev->gates[j];
+            l->gates[j].Scale(w);
+        }
     } else {
+        s32 j;
         int k;
         f32 w;
         ValueNode* g;
