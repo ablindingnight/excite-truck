@@ -450,7 +450,7 @@ void UpdateEmitterSystems(void) {
 
 
 void CalculateSpawnParameters(SpawnParams* p, const EmitterDef* d, const Spawn* s) {
-    f32 k = d->speedScale * PSVECMag((const Vec*)&s->vel);
+    f32 k = d->speedScale * PSVECMag(&s->vel);
     k = 1.0f < k ? 1.0f : k;
     p->count = d->spewK + d->spewM * k;
     p->pos.x = s->pos.x + d->offset.x;
@@ -505,7 +505,7 @@ void ApplyEmitterFog(const EmitterDef* d, const Spawn* s) {
         diff.y = p.y - v.origin.y;
         diff.z = p.z - v.origin.z;
         f32 r2 = Sq(d->radius);
-        f32 d2 = PSVECDotProduct((const Vec*)&diff, (const Vec*)&diff);
+        f32 d2 = PSVECDotProduct(&diff, &diff);
         if (d2 < r2) {
             f32 t = d2 / r2;
             if (1.0f < t) {

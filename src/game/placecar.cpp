@@ -183,11 +183,11 @@ void BuildOrthonormalBasis(ValMatrix* m, const V3* up, const V2* d) {
     f.y = 0.0f;
     f.z = d->y;
     V3 rt;
-    PSVECCrossProduct((const Vec*)&u, (const Vec*)&f, (Vec*)&rt);
-    PSVECCrossProduct((const Vec*)&rt, (const Vec*)&u, (Vec*)&f);
-    PSVECNormalize((const Vec*)&rt, (Vec*)&rt);
-    PSVECNormalize((const Vec*)&u, (Vec*)&u);
-    PSVECNormalize((const Vec*)&f, (Vec*)&f);
+    PSVECCrossProduct(&u, &f, &rt);
+    PSVECCrossProduct(&rt, &u, &f);
+    PSVECNormalize(&rt, &rt);
+    PSVECNormalize(&u, &u);
+    PSVECNormalize(&f, &f);
     m->basis.x.x = rt.x;
     m->basis.x.y = rt.y;
     m->basis.x.z = rt.z;
@@ -250,8 +250,8 @@ void PlaceCarOnGround(CarPlace* r, const V2* pos, const V2* dir) {
         e2.x = pts[2].x - pts[0].x;
         e2.y = pts[2].y - pts[0].y;
         e2.z = pts[2].z - pts[0].z;
-        PSVECCrossProduct((const Vec*)&e2, (const Vec*)&e1, (Vec*)&up);
-        PSVECNormalize((const Vec*)&up, (Vec*)&up);
+        PSVECCrossProduct(&e2, &e1, &up);
+        PSVECNormalize(&up, &up);
     } else {
         ResetGroundHint(&r->hint);
         GetGroundAt(&r->hint, &m.origin, &up, &info);

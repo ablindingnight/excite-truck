@@ -205,10 +205,10 @@ static inline void Orthonormalize(Mat3* m) {
     RVec3 a(m->x.x, m->x.y, m->x.z);
     RVec3 b;
     RVec3 c(m->z.x, m->z.y, m->z.z);
-    PSVECCrossProduct((const Vec*)&c, (const Vec*)&a, (Vec*)&b);
-    PSVECNormalize((const Vec*)&a, (Vec*)&a);
-    PSVECNormalize((const Vec*)&b, (Vec*)&b);
-    PSVECCrossProduct((const Vec*)&a, (const Vec*)&b, (Vec*)&c);
+    PSVECCrossProduct(&c, &a, &b);
+    PSVECNormalize(&a, &a);
+    PSVECNormalize(&b, &b);
+    PSVECCrossProduct(&a, &b, &c);
     m->x.x = a.x;
     m->x.y = a.y;
     m->x.z = a.z;
@@ -367,8 +367,8 @@ void CalculatePanelMatrix(PanelVol* p, RMtx* out, const RVec3* pts) {
     m.pos = pts[p->org];
     Sub(&m.rot.x, &pts[p->e0b], &pts[p->e0a]);
     Sub(&m.rot.y, &pts[p->e1b], &pts[p->e1a]);
-    PSVECCrossProduct((const Vec*)&m.rot.x, (const Vec*)&m.rot.y, (Vec*)&m.rot.z);
-    if (PSVECDotProduct((const Vec*)&m.rot.z, (const Vec*)&m.rot.z) > kAxisTolerance) {
+    PSVECCrossProduct(&m.rot.x, &m.rot.y, &m.rot.z);
+    if (PSVECDotProduct(&m.rot.z, &m.rot.z) > kAxisTolerance) {
         Orthonormalize(&m.rot);
     } else {
         m.rot.SetScale(1.0f);
@@ -562,7 +562,7 @@ void PanelVol::Update(void) {
     nrm.y *= 1.0f - 0.9f;
     nrm.z *= 1.0f - 0.9f;
     TAddSTo(&nrm, &dir, 0.9f);
-    PSVECNormalize((const Vec*)&nrm, (Vec*)&nrm);
+    PSVECNormalize(&nrm, &nrm);
     pos = p;
     dir = nrm;
     RVec3 pts[8];
@@ -605,9 +605,9 @@ void ResetMat3Scale(Mat3* m) { m->SetScale(1.0f); }
 
 void OrthonormalizeMatrix(Mat3* m) { Orthonormalize(m); }
 
-f32 GetVec3SquaredLength(const ValVec3* v) { return PSVECDotProduct((const Vec*)v, (const Vec*)v); }
+f32 GetVec3SquaredLength(const ValVec3* v) { return PSVECDotProduct(v, v); }
 
-void CalculateVectorCrossProduct(ValVec3* out, const ValVec3* a, const ValVec3* b) { PSVECCrossProduct((const Vec*)a, (const Vec*)b, (Vec*)out); }
+void CalculateVectorCrossProduct(ValVec3* out, const ValVec3* a, const ValVec3* b) { PSVECCrossProduct(a, b, out); }
 
 void SubtractVec3(ValVec3* out, const RVec3* a, const RVec3* b) { Sub(out, a, b); }
 

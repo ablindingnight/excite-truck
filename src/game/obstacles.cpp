@@ -682,7 +682,7 @@ void Obstacle::Init(BodyDesc* d) {
 extern "C" {
 
 void ApplyObstacleSpinFriction(Obstacle* ob) {
-    f32 d = PSVECDotProduct((const Vec*)&ob->avel, (const Vec*)&ob->mtx.rot.z);
+    f32 d = PSVECDotProduct(&ob->avel, &ob->mtx.rot.z);
     f32 imp = 0.0f;
     f32 ad = (f32)AbsD(d);
     f32 lim = ob->u238;
@@ -721,8 +721,8 @@ void Obstacle::Update(void) {
         Flush(&lin, &ang);
         return;
     }
-    if (PSVECDotProduct((const Vec*)&vel, (const Vec*)&vel) > 0.1f * 0.1f ||
-        PSVECDotProduct((const Vec*)&avel, (const Vec*)&avel) > 0.1f * 0.1f) {
+    if (PSVECDotProduct(&vel, &vel) > 0.1f * 0.1f ||
+        PSVECDotProduct(&avel, &avel) > 0.1f * 0.1f) {
         if (mtx.pos.y > -500.0f) {
             InitializeObstacleData(this);
         }
@@ -891,7 +891,7 @@ public:
 void Obstacle::OnHit(const RVec3* v_, const RVec3* at_, int force, void* extra_) {
     if (force >= 100 && !asleep) {
         f32 m = mass;
-        if (PSVECDotProduct((const Vec*)v_, (const Vec*)v_) > Sq(Mph(4.0f) * m)) {
+        if (PSVECDotProduct(v_, v_) > Sq(Mph(4.0f) * m)) {
             HitVisit h(v_, at_, force, extra_);
             VisitObstacleChain(this, &h);
         }
@@ -959,7 +959,7 @@ void FencePole::Init(BodyDesc* d) {
     if (idx > 0) {
         int last = idx - 1;
         FencePole* prev = gFencePoles[last];
-        if (PSVECSquareDistance((const Vec*)&prev->mtx.pos, (const Vec*)&mtx.pos) < 16.0f) {
+        if (PSVECSquareDistance(&prev->mtx.pos, &mtx.pos) < 16.0f) {
             this->prev = prev;
             DebugPrint("fencepole: binding to %p", prev);
         }
@@ -1022,7 +1022,7 @@ void FencePole::Reset(void) {
             ValVec3 a;
             ToWorld(&a, &o->restPose, &o->anchor);
             if (o->prev) {
-                f32 r = 0.5f + 1.1f * PSVECDistance((const Vec*)&o->restPose.pos, (const Vec*)&o->prev->restPose.pos);
+                f32 r = 0.5f + 1.1f * PSVECDistance(&o->restPose.pos, &o->prev->restPose.pos);
                 if (o->u240) {
                     SetRagdollShapeParams((u8*)o->u240, r, nv, nv + 5);
                 }
@@ -1217,7 +1217,7 @@ void AttachHitch(Hitch* p, const RVec3* a, CollVolume* other, const RVec3* b, f3
     d.x = wb.x - wa.x;
     d.y = wb.y - wa.y;
     d.z = wb.z - wa.z;
-    p->stretch = PSVECMag((const Vec*)&d);
+    p->stretch = PSVECMag(&d);
     f32 len = p->stretch;
     InitHitch(p, b, other, a, x, y);
     p->stretch = len;
@@ -1241,7 +1241,7 @@ void ApplyJointSpringDamping(Hitch* p) {
     d.x = wb.x - wa.x;
     d.y = wb.y - wa.y;
     d.z = wb.z - wa.z;
-    f32 len = PSVECMag((const Vec*)&d);
+    f32 len = PSVECMag(&d);
     p->f30 = (f32)sqrt(Sq(d.x) + Sq(d.z));
     f32 stretch = len - p->stretch;
     p->load = stretch;

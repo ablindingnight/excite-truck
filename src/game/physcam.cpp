@@ -1090,7 +1090,7 @@ int CamRegion::Weight(CarBody* car, f32* weight, int type) {
         }
         ok = 0;
     }
-    f32 d = PSVECDistance((const Vec*)&car->mtx.pos, (const Vec*)cam) - cam->radius;
+    f32 d = PSVECDistance(&car->mtx.pos, (const Vec*)cam) - cam->radius;
     if (d <= 0.0f) {
         *weight = 1.0f;
     } else {
