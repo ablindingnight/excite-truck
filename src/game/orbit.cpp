@@ -101,6 +101,7 @@ CarBody* GetRaceCarRec(int id);
 template <class T, int N>
 struct FixedArr : ArrayRef<T> {
     FixedArr(void) : ArrayRef<T>(storage, N) {}
+    T& At(int i) { return this->data[i]; }
     T storage[N];
 };
 
@@ -355,8 +356,8 @@ void LoadOrbitTable(void) {
 Role* AcquireOrbitRole(s32 id) {
     Role* r = 0;
     for (int i = 0; i < gOrbitRoles.count; i++) {
-        if (gOrbitRoles.data[i].owner == -1) {
-            r = &gOrbitRoles.data[i];
+        if (gOrbitRoles.At(i).owner == -1) {
+            r = &gOrbitRoles.At(i);
             r->owner = id;
             break;
         }
@@ -460,11 +461,6 @@ void FreeOrbit(void) {
     gOrbitCarStates = 0;
 }
 
-/* Helper name unproven: the i-th role. */
-static inline Role* RoleAt(int i) {
-    return &gOrbitRoles.data[i];
-}
-
 void ResetOrbit(void) {
     gOrbitTurtle = 0;
     gOrbitTime = 0.0f;
@@ -474,7 +470,7 @@ void ResetOrbit(void) {
         gOrbitCarStates->At(j)->Reset();
     }
     for (int k = 0; k < gOrbitRoles.count; k++) {
-        Role* r = RoleAt(k);
+        Role* r = &gOrbitRoles.At(k);
         r->owner = -1;
         r->start = gOrbitTime - GetRandomFloatInRange(3, 0.0f, 2.0f * r->half);
     }
