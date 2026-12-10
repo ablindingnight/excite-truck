@@ -1166,6 +1166,7 @@ static inline void LaneLimits(f32* limits, f32 width, f32 position) {
     limits[0] = -width-position;
 }
 
+// Same body as mathutil's AbsFloat; with AbsFloat at its one use, GetAiSideOffset differs in 9 of 162 rows (gain's register).
 static inline f32 AbsF(f32 v) { double a = __fabs(v); return a; }
 
 f32 GetAiSideOffset(AIDriver* d, f32 t, int steer) {
