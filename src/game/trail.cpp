@@ -150,9 +150,9 @@ void RegisterEfxCallback(RacerHook h);
 f32 EfxRandomFloat(f32 lo, f32 hi);  // random range
 s32 CreateParticleSystem(PartParams* d, const char* name, const char* tex);
 void DestroyParticleSystem(s32 sys);
-void EmitParticles(s32 sys, const RVec3* pos, const RVec3* vel);
+void EmitParticles(s32 sys, const ValVec3* pos, const ValVec3* vel);
 void EmitDustTrail(s32 sys, const RVec3* pos, const RVec3* vel, f32 a);
-void EmitParticleTrail(s32 sys, const RVec3* pos, const RVec3* vel, f32 a);
+void EmitParticleTrail(s32 sys, const ValVec3* pos, const ValVec3* vel, f32 a);
 ValueNode* FindTrackEffectNode(const char* name);  // track effect table lookup
 int HasWater(void);                     // has water
 f32 GetWaterHeight(void);                     // water level
@@ -733,7 +733,7 @@ void DustTrail::Impact(const TrailEvent* e) {
 
 void DustTrail::Touch(const TrailEvent* e) {
     if (Full(st[e->who].touch)) {
-        EmitParticles(event, (RVec3*)&e->pos, &e->vel);
+        EmitParticles(event, &e->pos, &e->vel);
     }
     Wrap(st[e->who].touch, 0.1f);
 }
@@ -865,9 +865,9 @@ void AsphaltTrail::Emit(const TRacer* r, int wheel) {
         p.y += 0.25f;
         s = 0.02f * wh->speed * (left ? 1 : -1);
         if (wh->slip > 37.5f) {
-            EmitParticleTrail(large, (RVec3*)&p, vel, s);
+            EmitParticleTrail(large, &p, vel, s);
         } else {
-            EmitParticleTrail(small, (RVec3*)&p, vel, s);
+            EmitParticleTrail(small, &p, vel, s);
         }
     }
 }
@@ -949,7 +949,7 @@ void GrassTrail::Emit(const TRacer* r, int wheel) {
         k = 0.1f * b->speed;
         v.x = v.x + GetRandomFloatInRange(0, -k, k);
         v.z = v.z + GetRandomFloatInRange(0, -k, k);
-        EmitParticleTrail(sys, (RVec3*)&p, &v, 5.0f);
+        EmitParticleTrail(sys, &p, &v, 5.0f);
     }
 }
 
@@ -997,7 +997,7 @@ void SandTrail::Emit(const TRacer* r, int wheel) {
         v.x = v.x + r->body->m.x.x * k;
         v.y = v.y + r->body->m.x.y * k;
         v.z = v.z + r->body->m.x.z * k;
-        EmitParticleTrail(sys, (RVec3*)&wh->world, &v, 5.0f);
+        EmitParticleTrail(sys, &wh->world, &v, 5.0f);
     }
 }
 
@@ -1123,7 +1123,7 @@ void MudTrail::Emit(const TRacer* r, int wheel) {
 
 void MudTrail::Touch(const TrailEvent* e) {
     if (Full(touch[e->who])) {
-        EmitParticleTrail(sys, (RVec3*)&e->pos, &e->vel, EfxRandomFloat(-3.1415927f, 3.1415927f));
+        EmitParticleTrail(sys, &e->pos, &e->vel, EfxRandomFloat(-3.1415927f, 3.1415927f));
     }
     Wrap(touch[e->who], 0.1f);
 }
