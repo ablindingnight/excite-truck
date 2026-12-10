@@ -1290,9 +1290,9 @@ void ApplyJointSpringDamping(Hitch* p) {
     }
 }
 
-void fn_801AD5EC(void) { CreateObstacleParticles(); }
+void InitObstacleParticles(void) { CreateObstacleParticles(); }
 
-void fn_801AD5F0(void) { SampleFenceRopePoints(); }
+void SampleFenceRopes(void) { SampleFenceRopePoints(); }
 
 }  // extern "C"
 

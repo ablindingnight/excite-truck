@@ -36,7 +36,7 @@ void SetHeightMorphSpeed(int i, f32 v);
 int IsReplayPlaying(void);
 int IsPlaybackFinished(void);
 int fn_801B526C(void);
-void fn_801AD5F0(void);
+void SampleFenceRopes(void);
 void StepCarBodies(void);
 void UpdateUpdatables(void);
 void fn_801B535C(void* list, int n);
@@ -130,7 +130,7 @@ void StartTrackCollision(void);
 void AllocExternalImpulseTable(int n);
 void InitializeCameraManager(int nViews);  // camera manager start-up; retail passes the view count, the callee ignores it
 void* MemAllocType1(const char* tag, s32 size);
-void fn_801AD5EC(void);
+void InitObstacleParticles(void);
 void StoreCenterLineLength(void);
 void InitInterlude(void);
 void InitializeWeatherSounds(void);
@@ -454,7 +454,7 @@ void NormalizeNextPhob(void) {
 void UpdatePhobs(void) {
     int i;
     if (!fn_801B526C()) {
-        fn_801AD5F0();
+        SampleFenceRopes();
         StepCarBodies();
         UpdateUpdatables();
         for (i = 0; i < gActivePhobCount; i++) {
@@ -1006,7 +1006,7 @@ void InitializeRacePhysics(s32 stream) {
     gPhysViewCount = gPlayerViewCount = n > 1 ? n : 1;
     InitializeCameraManager(gPhysViewCount);
     gPhysMessage = (StatePacket*)MemAllocType1("PhysMessage", gPhysMessageSize + 0x2EE8);
-    fn_801AD5EC();
+    InitObstacleParticles();
     fn_80127464();
     StoreCenterLineLength();
     InitInterlude();
