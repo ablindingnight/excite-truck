@@ -1030,7 +1030,7 @@ void DrawModelPriority(int pri) {
 
 void fn_802C7AD4(void) { DrawModelPriority(9); }
 
-void fn_802C7ADC(u8 on) { SetDrawMirrored(on); }
+void SetModelMirrored(u8 on) { SetDrawMirrored(on); }
 
 void DrawModelShadowVolume(s32 i, const MFrame* f, u32 mask, f32 t) {
     ModelNode* slot = GetModelNodeSlot(i);
