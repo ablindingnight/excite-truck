@@ -2,6 +2,7 @@
 // speed_factor, compare_car_pct), blends it by AI strength, and every eighth frame measures the gap
 // between the leader and the compared car to scale the AI's speed. Names are guesses apart from the keys.
 #include "game/common.h"
+#include "game/round.h"
 #include "game/moduletag.h"
 #include "game/deity.h"
 #include "game/raceopts.h"
@@ -36,7 +37,6 @@ struct CatchupState {
     s32 car;    // offset 0xC
 };
 
-static inline f32 Round(f32 f) { return f < 0.0f ? f - 0.5f : 0.5f + f; }
 
 s32 gCatchupPlaceFromLast;
 s32 gCatchupFrameCounter;  // frame counter
@@ -122,7 +122,7 @@ void CalculateCatchupValues(s32 n) {
         *d++ = value;
         lo++;
     }
-    int cnt = (int)Round(gCatchupSettings.compare);
+    int cnt = Round(gCatchupSettings.compare);
     cnt = cnt > 1 ? cnt : 1;
     gCatchupPlaceFromLast = cnt < n - 1 ? cnt : n - 1;
     gCatchupSettings.speed = gCatchupSettings.speed < 1.0f ? gCatchupSettings.speed : 1.0f;
