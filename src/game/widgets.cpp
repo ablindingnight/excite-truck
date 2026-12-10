@@ -39,7 +39,6 @@ struct WidgetDispatch {virtual ~WidgetDispatch();virtual void Slot0c();virtual v
 
 struct CallbackPrefix {char prefix[0x254];unsigned char active,unknown255,flag256,flag257;int(*callback)(void*);void* context;};
 
-struct WidgetProperty {void* value;int key,bytes;void* buffer;};
 // The factory identifies type/style and two separate integers at +0x88/+0x8c.
 // name marks the start of string storage; its capacity is not established here.
 struct WidgetDesc {
@@ -56,7 +55,7 @@ struct WidgetFragment {inline int ProjectX(float scale,int index){return left+(i
  unsigned char flag18,flag19,flag1a,enabled;
  float fadeIn,fadeOut,speedIn,speedOut;
  void* window;
- WidgetProperty properties[32];
+ UIWidgetProperty properties[32];
  int propertyCount;unsigned char dirty,pad235[3];u32 group;int style;void* stylePtr;
  int x,y,width,height;
  const char* label;
