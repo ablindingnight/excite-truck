@@ -27,7 +27,7 @@ void UiAnimeTick(int which, f32* out, f32 t);
 s32 GetMilliseconds(void);  // milliseconds
 int IsMemCardPresent(void);
 void DebugPrint(const char* fmt, ...);  // debug print
-int ShowYesNoDialogWithPoll(const char* title, const char* msg, int a);
+int ShowYesNoDialogWithPoll(const char* title, const char* msg, int (*poll)(int*));
 }
 
 u8 gSaveSpinnerLit[3];       // which circles are lit

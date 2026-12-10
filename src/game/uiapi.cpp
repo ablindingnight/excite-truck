@@ -1610,12 +1610,12 @@ extern "C" int ShowYesNoDialog(const char* title, const char* message, int (*pol
 
 
 
-extern "C" void ShowYesNoDialogWithPoll(const char* title, const char* message, int (*poll)(int*)) {
-    ShowYesNoDialog(title, message, poll, 1);
+extern "C" int ShowYesNoDialogWithPoll(const char* title, const char* message, int (*poll)(int*)) {
+    return ShowYesNoDialog(title, message, poll, 1);
 }
 
-extern "C" void ShowYesNoDialogSimple(const char* title, const char* message, int defaultNo) {
-    ShowYesNoDialog(title, message, 0, defaultNo);
+extern "C" int ShowYesNoDialogSimple(const char* title, const char* message, int defaultNo) {
+    return ShowYesNoDialog(title, message, 0, defaultNo);
 }
 
 // Was the last layout UIBegin/UIDoMappedDialog saw the given one?

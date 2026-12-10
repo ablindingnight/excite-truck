@@ -78,7 +78,7 @@ void MemCardSystemSave(void);
 void SaveMemCard(void);
 int IsMemCardPresent(void);
 const char* GetLocalizedString(const char* key);
-int ShowYesNoDialogWithPoll(const char* title, const char* message, int flags);
+int ShowYesNoDialogWithPoll(const char* title, const char* message, int (*poll)(int*));
 void UIDisableGroup(int item);
 void UISetMenuIndex(int item);
 int GetGTextFontHeight(int font);
