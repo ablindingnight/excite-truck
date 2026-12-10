@@ -3,6 +3,8 @@
 // Also a texture viewer; AppMain starts it when OptModelTest is set (-model_test).
 // Talks to: mrender, texture, keybd, joy, vidsetup.
 #include "game/common.h"
+#include "game/joy.h"
+#include "game/keybd.h"
 #include "game/vidsetup.h"
 #include "game/texture.h"
 #include "game/log.h"
@@ -19,9 +21,6 @@ void SetupCameraProjection(f32 near, f32 far, f32 fov);
 void BeginTexturedDrawWorld(s32 tex);
 void EndTexturedDraw(void);
 void FinishRenderFrame(void);
-void UpdateMenuJoyPads(void);
-int IsKeyWaiting(void);
-int ReadKey(void);
 extern s32 gScreenWidth;
 extern s32 gScreenHeight;
 }

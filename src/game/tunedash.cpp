@@ -24,7 +24,6 @@ void DrawTextElemDefault(TextElem* e);
 void DrawTextElementf(TextElem* e, const char* fmt, ...);
 void DrawLayoutTextF(ILayout* l, const char* name, const char* fmt, ...);
 void ResetTransformMatrix(PlainValMatrix* cam);
-int ReadJoyStatus(JoyStatus* pad, int chan);
 void FlushDashDrawing(void);
 }
 

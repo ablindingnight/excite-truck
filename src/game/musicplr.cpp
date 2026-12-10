@@ -4,6 +4,8 @@
 // Settings "music_volume" and "player_music_vol"; runs as the "music" background task.
 // Talks to: sound, options, ident, bg.
 #include "game/common.h"
+#include "game/options.h"
+#include "game/musicplr.h"
 #include "game/kernel.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -62,8 +64,6 @@ void IdentRegisterCallback(void (*cb)(int, int));
 
 extern "C" {
 int sprintf(char* buf, const char* fmt, ...);
-void GetOrSetOptionFloat(int owner, const char* key, f32* value);
-void SetOptionFloatValue(int owner, const char* key, f32 value);
 int RegisterOptionCallback(const char* name, void (*cb)(void));
 void RemoveOptionCallback(int handle, void (*cb)(void));
 void RegisterBackgroundTask(void (*fn)(void), const char* name);
@@ -100,9 +100,6 @@ MusicTrack gMusicPlayerTracks[2];
 
 extern "C" {
 
-f32 GetMenuMusicVolume(void);
-void SetMusicPlayerVolume(f32 v);
-void StopMusicTrack(void);
 
 void SetMusicVolume(void) {
     f32 v = GetMenuMusicVolume();

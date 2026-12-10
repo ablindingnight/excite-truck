@@ -5,6 +5,7 @@
 // strings.
 // Talks to: ovlayout, dashhelper, options, mixer, sound, tutorial.
 #include "game/common.h"
+#include "game/ident.h"
 #include "game/kernel.h"
 #include "game/popup.h"
 #include "game/ovlayout.h"
@@ -77,7 +78,6 @@ void DrawBuiltinPopup(int id);
 void DismissPopup(void);
 }
 
-int IdentGetCurrentSlot(void);
 
 PopupDef gPopupDefs[9];
 FixedArr<PopupDef, 8> gQueuedPopups;  // queued popups

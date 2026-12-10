@@ -4,6 +4,7 @@
 // guesses apart from the strings.
 // Talks to: eventpath, unlocks, recscreen, uiobjs, locale, difficulty.
 #include "game/common.h"
+#include "game/ident.h"
 #include "game/gtime.h"
 #include "game/window.h"
 #include "game/widgetwin.h"
@@ -763,7 +764,6 @@ struct EvResult {
 #include "game/statistic.h"
 
 
-int IdentGetCurrentSlot(void);
 
 
 // Shows the details of event bar i. When select is true, it also makes that bar current.

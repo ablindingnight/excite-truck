@@ -2,12 +2,12 @@
 // passed, the current one and the locked ones. Names are guesses apart from the element names.
 // Layout "tutorial.lyt"; the sets are set1 to set4. Talks to: tutorial, ident, opsound.
 #include "game/common.h"
+#include "game/ident.h"
 #include "game/uianime.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/keycode.h"
 
-int IdentGetCurrentSlot(void);
 
 // MenuItem: game/menu.h.
 // MenuDesc: game/menu.h.

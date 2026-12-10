@@ -5,6 +5,10 @@
 // (HandleKioskAttractLoop).
 // Talks to: mmain (caller), eve, unlocks, ident, profile, tutorial, gart, gtext.
 #include "game/common.h"
+#include "game/ident.h"
+#include "game/mcsys.h"
+#include "game/musicplr.h"
+#include "game/joy.h"
 #include "game/unk_80127398.h"
 #include "game/kernel.h"
 #include "game/movieinfo.h"
@@ -44,7 +48,6 @@ struct ModeEntry {
 
 extern "C" {
 void gArtForget(u8* p);
-void SetMusicPlayerVolume(f32 v);
 void ShowBootLogoLayout(const char* lyt);
 void UIShowGroup(int s);
 void UIHideGroup(int s);
@@ -53,7 +56,6 @@ void UIDisableGroup(int i);
 void gArtForget(u8* p);
 void ReleaseImage(u8* p);
 void ReleaseGTextFont(u8* p);
-void StopMusicTrack(void);
 int IsChallengePathDone(int i);
 int IsCareerPathFullyUnlocked(int a);
 int IsCareerPathDone(int i);
@@ -424,9 +426,7 @@ void FadeOutMenuMusic(void) {
 int GetNumTracks(void);
 
 extern "C" {
-f32 GetMenuMusicVolume(void);
 void SetControllerConfig(int a);
-void UpdateMenuJoyPads(void);
 void ClearKeyQueue(void);
 void ResetAllControls(void);
 int ShowKioskMenuScreen(void);
@@ -521,14 +521,10 @@ extern u32 gGameFlags;
 
 void ClearUnlockAll(void);
 void UnlockAll(void);
-int IdentGetCurrentSlot(void);
 BOOL IdentIsSlotEmpty(int slot);
-char* IdentGetDefaultName(int slot);
 void SetPlayerName(const char* name, int slot);
 
 extern "C" {
-void SetInputChannel(int a);
-void PlayMusicTrack(void);
 int ShowMainMenu(void);
 int ShowCareerDifficultyMenu(void);
 int ShowChallengeDifficultyMenu(void);
@@ -539,7 +535,6 @@ void MenuDoChallengeMode(int a);
 void StartHeadToHeadMode(void);
 void ShowOkDialog(const char* title, const char* text);
 void ShowOptionsMenu(void);
-void MemCardSystemSave(void);
 void LeagueSetPlayerCount(int n);
 void SetPlayerController(int pad, int slot);
 void RunPlayerRace(void);
@@ -1075,7 +1070,6 @@ int CheckKioskKeys(void) {
 
 extern "C" {
 int IsMusicTrackPlaying(void);
-void PlayMusicTrack(void);
 
 int ShowKioskMenuScreen(void) {
     if (!IsMusicTrackPlaying()) {

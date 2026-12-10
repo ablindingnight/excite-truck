@@ -5,6 +5,8 @@
 // Also saves the chosen colour; UnlockScreen shows the unlocks.
 // Talks to: caruimod (3D truck), driver, carstats, carclass, unlocks, gart, uiobjs.
 #include "game/common.h"
+#include "game/ident.h"
+#include "game/keybd.h"
 #include "game/random.h"
 #include "game/mem.h"
 #include "game/window.h"
@@ -107,7 +109,6 @@ struct GarageFlags {
 
 extern "C" {
 void fn_8024739C(u8* p);
-u32 GetLastKeyChannel(void);
 int GetButtonState(u32 ch, int feature);
 void PlayUISound(int s);
 void gxForgetTexture(u8* p);
@@ -257,7 +258,6 @@ int PickRandomGarageCar(int);
 u8* CreateChassisList(int n);
 int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, GarageList* screen, int bar);
 }
-int IdentGetCurrentSlot(void);
 void CarStatsInit(void);
 void CarStatsShutdown(void);
 extern u8 gWidescreenDisplay;            // widescreen

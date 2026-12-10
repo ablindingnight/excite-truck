@@ -9,6 +9,9 @@
 #include <string.h>
 #include <stdio.h>
 #include "game/common.h"
+#include "game/mcsys.h"
+#include "game/musicplr.h"
+#include "game/keybd.h"
 #include "game/random.h"
 #include "game/unk_80127398.h"
 #include "game/cmdline.h"
@@ -64,7 +67,6 @@ void InitVideo(int);
 void InitializeSoundManager(void);
 void InitializeUIDrawingContext(void);
 void InstallMemCardDialogs(void);
-void fn_802E712C(void);
 void LoadEscapeSequenceData(void);
 void InitializeLeagueData(void);
 void LoadDebugGeometry(void);
@@ -93,9 +95,7 @@ void ShowOutOfRoomDialog(void);
 void ShowMemoryCardNotFoundDialog(void);
 void ShowSettingsCorruptDialog(void);
 void fn_802789AC(void);
-void ClearKeyQueue(void);
 
-void StopMusicTrack(void);
 void UIEnd(void);
 void RoadSoundShutdown(void);
 void fn_802789B0(void);
@@ -123,7 +123,6 @@ void fn_80265D4C(void);
 void ClearRaceAbortRequest(void);
 void ResetAllControls(void);
 void InitDrivingOptions(void);
-void PlayMusicTrack(void);
 void GameDoEve(int eve, int track);
 }
 

@@ -8,6 +8,8 @@
 // Talks to: world, physics, overlay, escape, awards, cammgr, voldash, tedash and the other debug dashes.
 #include <string.h>
 #include "game/common.h"
+#include "game/options.h"
+#include "game/keybd.h"
 #include "game/gameloop.h"
 #include "game/stub16.h"
 #include "game/vidsetup.h"
@@ -61,7 +63,6 @@ extern "C" {
 extern f32 gDMADrawTime;  // last DMA draw time
 int DrawTuneDash(void);
 int HandleTuneInput(u32);
-int GetLastKeyChannel(void);
 void fn_80129374(int i, int x);
 int fn_80204024(void);
 void BeginWorld(RaceSetup* rs);
@@ -77,8 +78,6 @@ void InitTrackMusicDash(void);
 void LoadTedashValues(void);
 void ResumePhysics(void);
 void PausePhysics(void);
-void SyncOptionInt(int slot, const char* name, s32* value);
-void SetOptionInt(int slot, const char* name, s32 value);
 void fn_80265D74(void);
 void ClearSoundPrimaryOnly(void);
 void SetPrimaryOnlyFlag(void);
@@ -119,18 +118,14 @@ int fn_801E868C(int player, s32* type, s32* arg);
 int fn_801E7DF0(int player);
 void fn_801E7E04(int player, int unk);
 int TutorialAllowsPause(void);
-void SetInputChannel(int unk);
 void ProcessPlayerInput(void);
 int GetPhysicsFlags(void);
-int IsKeyWaiting(void);
-u32 ReadKey(void);
 #ifdef __MWERKS__
 int IsVolumeDashOpen(void);  // defined char in voldash.cpp; MWCC callees extend r3, retail callers read it whole
 #else
 char IsVolumeDashOpen(void);  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
 #endif
 void StartPhysicsMode(int a, int b);
-int ReadJoyStatus(JoyStatus* pad, int index);
 void SetCameraNextMode(int cam, int player, int unk);
 void UpdateWorld(void);
 void UpdatePhysicsDeltaTime(void);

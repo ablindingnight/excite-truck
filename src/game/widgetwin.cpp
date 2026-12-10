@@ -4,6 +4,8 @@
 // runs it until it reports a result and fades it out again. Names are guesses apart from the strings.
 // RunWindow is the modal loop. Talks to: window, uianime, mrender, uidraw, eventq, keybd.
 #include "game/common.h"
+#include "game/joy.h"
+#include "game/keybd.h"
 #include "game/eventq.h"
 #include "game/vidsetup.h"
 #include "game/cmdline.h"
@@ -68,11 +70,8 @@ void WindowPressB(Window* w, s32 x, s32 y);
 void UpdateWindowPointer(Window* w, s32 x, s32 y);
 void fn_80217834(Window* w, s32 x, s32 y);
 void ForwardPointerToHover(Window* w, s32 x, s32 y);
-int IsKeyWaiting(void);
-u32 ReadKey(void);
 void ProcessWindowInput(Window* w, u16 key);
 void UpdateUIFrameTime(void);
-void UpdateMenuJoyPads(void);
 void UpdateWindowWidgets(Window* w);
 void HandleMemcardAsyncError(void);
 void BeginRenderFrame(void);

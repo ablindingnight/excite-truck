@@ -4,6 +4,7 @@
 // Also the quality setting; the NullMixer is registered beside the real VoiceSoundMixer.
 // Talks to: voicesnd (real mixer), options, ident; used by soundmgr.
 #include "game/common.h"
+#include "game/options.h"
 #include "game/kernel.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -16,10 +17,6 @@ extern "C" {
 void* memset(void* dst, int c, size_t n);
 int strncmp(const char* a, const char* b, size_t n);
 int GetConsoleSoundMode(void);                   // sound mode
-void GetOrSetOptionFloat(int owner, const char* key, f32* value);
-void SetOptionFloatValue(int owner, const char* key, f32 value);
-void SyncOptionInt(int owner, const char* key, s32* value);
-void SetOptionInt(int owner, const char* key, s32 value);
 int RegisterOptionCallback(const char* name, void (*cb)(void));
 void RemoveOptionCallback(int handle, void (*cb)(void));
 void CreateVoiceSoundMixer(void);
@@ -139,7 +136,6 @@ LocString gNoSoundName("Sound:NoSound");
 
 extern "C" {
 
-void SetEffectsVolume(f32 v);
 void SetSoundQuality(s32 q);
 
 f32 ApplyVolumeModifiers(f32 v) {

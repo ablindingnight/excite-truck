@@ -5,6 +5,12 @@
 // guesses apart from the strings.
 // Talks to: options, opsound, ident, unk_8020F3B4 (track music), eventpath, locale, gtext.
 #include "game/common.h"
+#include "game/ident.h"
+#include "game/options.h"
+#include "game/rmemcard.h"
+#include "game/mcsys.h"
+#include "game/musicplr.h"
+#include "game/mixer.h"
 #include "game/widgetwin.h"
 #include "game/uistyle.h"
 #include "game/uianime.h"
@@ -31,8 +37,6 @@ static inline MenuItem VolumeItem(const char* n, f32* v, f32 lo, f32 hi) {
     return MenuItem(n, 9, v, *(int*)&lo, *(int*)&hi);
 }
 
-int IdentGetCurrentSlot(void);
-const char* IdentGetSlotName(int slot);
 void IdentClearSlot(void);
 
 extern "C" {
@@ -59,19 +63,10 @@ void ShowStatsMenu(void);
 int HasMp3Tracks(void);
 s32 GetTrackMusicMode(void);
 void SetTrackMusicMode(s32 mode);
-void SetEffectsVolume(f32 v);
-void SetMusicPlayerVolume(f32 v);
 void SetDisplayType(s32 mode);
 void MixerSetSoundMode(s32 mode);
 s32 GetDisplayType(void);
-s32 GetSoundMode(void);
-void GetOrSetOptionFloat(int section, const char* key, f32* v);
-void SetOptionFloatValue(int section, const char* key, f32 v);
-void SyncOptionInt(int section, const char* key, s32* v);
-void SetOptionInt(int section, const char* key, s32 v);
 u8 IsCareerPathFullyUnlocked(int a);
-int IsMemCardPresent(void);
-void MemCardSystemSave(void);
 void UnloadAllSlotPaths(void);
 void LoadAllSlotPaths(void);
 void MenuDoControlUnified(void);

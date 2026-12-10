@@ -4,6 +4,7 @@
 // Main functions: AddMemCardChunk, MemCardSystemSave, MemCardSystemLoad.
 // Talks to: rmemcard (I/O), crc; chunk owners include ident, options, stats, achieve, pathcareer.
 #include "game/common.h"
+#include "game/mcsys.h"
 #include "game/mem.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -88,7 +89,6 @@ void fn_802E6CA4(int) {}
 
 u32 GetMemCardFileSize(void);
 int FindMemCardChunk(u32 cookie, u32 version, s32 size);
-int MemCardSystemSave(void);
 
 int MemCardSystemLoad(void) {
     u32 total;

@@ -5,14 +5,13 @@
 // Main functions: ShowControlsMenu, InitDrivingOptions, ResetControls.
 // Talks to: options, inputbind, ident, uiapi, widgets, physdriver.
 #include "game/common.h"
+#include "game/ident.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/halfblack.h"
 #include "game/menuwidget_inl.h"
 
-int IdentGetCurrentSlot(void);
-const char* IdentGetSlotName(int);
 
 // The text table the controls table derives from (uitable.cpp).
 #include "game/uitable.h"

@@ -6,6 +6,7 @@
 // scores rings by size and difficulty. Names are guesses apart from the strings.
 // The Freestyle GameMode. Talks to: amaster, ring, gradesched, ovlayout, artanim, locale, model.
 #include "game/common.h"
+#include "game/ident.h"
 #include "game/stdoverlay.h"
 #include "game/world.h"
 #include "game/model.h"
@@ -160,7 +161,6 @@ extern "C" s32 AddTrackMapIcon(GemRef* g, void* art, int a);
 extern "C" void PlaceCarAtTeleport(CarPlace* r, struct ObjTeleport* t);
 
 const char* GetGradeDisplayName(int grade);
-int IdentGetCurrentSlot(void);
 void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
 

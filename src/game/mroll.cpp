@@ -4,6 +4,8 @@
 // Roll call: MenuDoRollCall, CarPicker, ColorPick.
 // Talks to: carstats, driver, carclass, gart, gtext, interlude.
 #include "game/common.h"
+#include "game/rjoy.h"
+#include "game/joy.h"
 #include "game/gtime.h"
 #include "game/window.h"
 #include "game/log.h"
@@ -45,7 +47,6 @@ extern "C" {
 int GetLastKeyChannel(void);
 void ReleaseGTextFont(u8* p);
 u8* gTextGetFont(const char* name);
-int GetControllerConnectionStatus(int ch);
 void __construct_array(void* p, void* ctor, void* dtor, u32 size, u32 n);
 }
 
@@ -532,7 +533,6 @@ void CarStatsShutdown(void);
 extern "C" {
 void LoadCarClassFile(void);
 void FreeCarClassFile(void);
-void SetInputChannel(int a);
 int GetLastKeyChannel(void);
 void ShowControlsMenu(s32 ch);
 void __destroy_arr(void* p, void* dtor, u32 size, u32 n);

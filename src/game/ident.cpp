@@ -5,6 +5,7 @@
 // Talks to: mcsys (save), locale; used by driver, achieve, stats and the menus.
 #include <string.h>
 #include "game/common.h"
+#include "game/ident.h"
 #include "game/mem.h"
 #include "game/log.h"
 #include "game/locale.h"
@@ -56,7 +57,6 @@ IdentCallback gIdentCallbacks[10];
 IdentField gIdentFields[4];
 
 void IdentResetAll(void);
-void IdentSelectSlot(int slot);
 void IdentClearSlot(void);
 void IdentNotify(int event);
 void IdentSaveEvent(int event);

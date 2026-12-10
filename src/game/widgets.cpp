@@ -4,6 +4,7 @@
 // Talks to: window, uiapi, uistyle, gtext, gart, image, gxcanvas, swfanim, movieinfo.
 #include <stddef.h>
 #include "game/common.h"
+#include "game/keybd.h"
 #include "game/gtime.h"
 #include "game/widgetwin.h"
 #include "game/log.h"
@@ -433,9 +434,6 @@ int strcmp(const char*,const char*);
 int CheckHitAreaBounds(Slider* self,int x,int y);
 }
 
-extern "C" {
-int IsKeyDown(int);
-}
 
 
 

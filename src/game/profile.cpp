@@ -1,6 +1,9 @@
 // Isolated profile research: 26 owning functions; initialized-data ownership
 // and full-source placement remain incomplete. Native component proofs are separate.
 #include "game/common.h"
+#include "game/ident.h"
+#include "game/rmemcard.h"
+#include "game/mcsys.h"
 #include "game/locale.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
@@ -56,18 +59,13 @@ typedef char CheckProfileKeyboardSize[sizeof(ProfileKeyboardState)==0x8C?1:-1];
 
 
 int IdentIsSlotEmpty(int slot);
-int IdentGetCurrentSlot(void);
-const char* IdentGetSlotName(int);
 int IdentIsSlotUsed(int);
-void IdentSelectSlot(int slot);
 void IdentClearSlot(void);
-const char* IdentGetDefaultName(int slot);
 void IdentSetSlotName(const char* name);
 
 u32 AchievementsGetForSlot(int, int);
 
 extern "C" {
-void fn_802E712C(void);
 int RunNameEntryMenu(char*, int);
 int IsCareerPathDoneInSlot(int, int);
 int IsChallengePathDoneInSlot(int, int);
@@ -76,9 +74,6 @@ extern char gProfileMenuSlotNames[4][18];
 extern int gProfileMenuIcons[4];
 extern char* gSelectedSlotName;
 void MemCardSystemLoad(void);
-void MemCardSystemSave(void);
-void SaveMemCard(void);
-int IsMemCardPresent(void);
 int ShowYesNoDialogWithPoll(const char* title, const char* message, int (*poll)(int*));
 void UIDisableGroup(int item);
 void UISetMenuIndex(int item);

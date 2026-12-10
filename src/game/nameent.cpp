@@ -2,6 +2,7 @@
 // stores it as the identity's default name. Names are guesses apart from the strings.
 // Layout "namenter.lyt". Talks to: keyboard, ident, opsound.
 #include "game/common.h"
+#include "game/ident.h"
 #include "game/uianime.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
@@ -16,7 +17,6 @@ int strcmp(const char* a, const char* b);
 }
 
 void* operator new(size_t size, const char* tag);
-char* IdentGetDefaultName(int slot);
 void IdentSetDefaultName(const char* name, int slot);
 
 // The keyboard (keyboard.cpp).

@@ -4,6 +4,7 @@
 // apart from the strings.
 // Talks to: options, eventq; used by controls.
 #include "game/common.h"
+#include "game/keybd.h"
 #include "game/eventq.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -45,7 +46,6 @@ struct NamePair {
 
 extern "C" {
 u8 ScanCodeToKey(int key);
-int IsKeyDown(int key);
 int fn_80129AE8(JoyStatus* out, int chan);
 void LoadOptionString(int section, const char* key, char* out, int len);
 void SetOptionString(int section, const char* key, const char* s);

@@ -36,4 +36,17 @@ public:
     virtual void vf44(void);
 };
 
+// mixer.cpp's functions, as it defines them.
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+f32 GetEffectsVolume(void);
+s32 GetSoundMode(void);
+void SetEffectsVolume(f32 v);
+
+#ifdef __cplusplus
+}
+#endif
+
 #endif

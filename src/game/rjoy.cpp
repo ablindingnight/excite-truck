@@ -5,6 +5,7 @@
 // Talks to: kernel (reset callback, clock), homebtn, discerr, sysconfig (rumble setting), mem, spu (remote
 // speaker). Used by joy, physdriver, phystask, contmenu, controls, escape and mroll.
 #include "game/common.h"
+#include "game/rjoy.h"
 #include "game/kernel.h"
 #include "game/mem.h"
 #include "game/discerr.h"

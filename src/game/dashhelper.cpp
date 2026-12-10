@@ -5,6 +5,7 @@
 #include <stdarg.h>
 #include <math.h>
 #include "game/common.h"
+#include "game/options.h"
 #include "game/world.h"
 #include "game/tristrip.h"
 #include "game/model.h"
@@ -112,7 +113,6 @@ int GetTopUIContext(void);
 void RenderTextWithOutline(void);
 void ClearIngameText(void);
 void CalculateScreenMargins(int* top, int* bottom, int* left, int* right);
-void GetOrSetOptionFloat(int type, const char* name, f32* out);
 
 f32 GetDashScreenTop(void);
 f32 GetPlayerViewTop(int player);

@@ -4,6 +4,10 @@
 // vehicle map, PreloadRace, RunRace and unload. Also mirror mode ("Enabling Mirror Mode!!").
 // Talks to: raceload, gameloop, davmap, eve, driver, ident, eventpath.
 #include "game/common.h"
+#include "game/ident.h"
+#include "game/musicplr.h"
+#include "game/joy.h"
+#include "game/keybd.h"
 #include "game/cmdline.h"
 #include "game/mem.h"
 #include "game/movieinfo.h"
@@ -54,8 +58,6 @@ void ClearPlayer(int slot);
 void SetPlayer(int slot, s32 id, s32 vehicle, u32 color);
 void SetPlayerName(const char* name, int slot);
 void AchievementsClearSession(void);
-int IdentGetCurrentSlot(void);
-const char* IdentGetSlotName(int slot);
 void UnloadEves(void);
 void LoadModeEves(int mode);
 void LoadArcadeEves(void);
@@ -65,7 +67,6 @@ extern "C" {
 int GetDifficultyBool(const char* key, int track, int eve);
 void StartGxBlink(int x, int y, int w, int h);
 void ShowKioskLoadScreen(int track, int eve, int difficulty);
-void StopMusicTrack(void);
 void UnloadAllSlotPaths(void);
 void UIEnd(void);
 void fn_800126B4(RaceSetup* rs, DAVMap* dav, int a, int b);
@@ -73,12 +74,10 @@ void fn_800126C0(RaceSetup* rs, DAVMap* dav);
 void FinishLoadingScreen(void);
 void UIBegin(void);
 void LoadAllSlotPaths(void);
-void PlayMusicTrack(void);
 int HasPushedMovie(void);
 void ReplaceWithSingleMovie(void);
 int fn_80204024(void);
 void ReloadTocLibrary(void);
-void SetInputChannel(int a);
 int GetRollCallPlayerCount(void);
 void ResetRollCall(void);
 void GetRollCallPlayer(int i, s32* vehicle, u32* color, int* pad);
@@ -89,7 +88,6 @@ int fn_8024A4C4(int* track, int* eve, int* difficulty);
 SessionScreen* FilterAvailableCars(int a);
 int SelectVehicleAndColor(s32* vehicle, u32* color, int a, SessionScreen* screen, int b);
 void LeagueSetPlayerCount(int n);
-int GetLastKeyChannel(void);
 void LeagueClearPlayer(int slot);
 int LeagueGetPlayerCount(void);
 void AssignPlayerDriver(s32 id, int slot);

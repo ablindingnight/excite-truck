@@ -3,6 +3,8 @@
 // saved to option section 4. Names are guesses apart from the strings.
 // Talks to: options, mixer.
 #include "game/common.h"
+#include "game/options.h"
+#include "game/musicplr.h"
 #include "game/uianime.h"
 #include "game/moduletag.h"
 #include "game/mixer.h"
@@ -40,19 +42,11 @@ extern "C" {
 void StringListAdd(StringList* l, const char* s, int a);
 void UIHideGroup(int sound);
 void OptionsDefault(int section);
-void GetOrSetOptionFloat(int section, const char* key, f32* v);
-void SetOptionFloatValue(int section, const char* key, f32 v);
-void SyncOptionInt(int section, const char* key, s32* v);
-void SetOptionInt(int section, const char* key, s32 v);
-void SyncOptionBool(int section, const char* key, bool* v);
-void SetOptionBooleanValue(int section, const char* key, bool v);
 s32 GetMixerCount(void);  // mixer count
 Mixer* GetMixerByIndex(int i);
 void SetCurrentMixerIndex(s32 i);
 s32 GetCurrentMixerIndex(void);
-void SetEffectsVolume(f32 v);
 void SetSoundQuality(s32 q);
-void SetMusicPlayerVolume(f32 v);
 void fn_80221EA0(MenuState* m, int item, void* value, int kind);
 }
 

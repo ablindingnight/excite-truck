@@ -5,6 +5,7 @@
 // Talks to: ident, mcsys, driver, locale; read by the records screens, awards and loading.
 #include <string.h>
 #include "game/common.h"
+#include "game/ident.h"
 #include "game/valtable.h"
 #include "game/log.h"
 #include "game/locale.h"
@@ -38,8 +39,6 @@ extern "C" Units* gCurrentUnits;
 
 VehicleInfo* GetPlayerVehicle(int slot);
 VehicleColor* GetVehicleColor(VehicleInfo* v, int slot);
-int IdentGetCurrentSlot(void);
-void IdentSelectSlot(int slot);
 void IdentMarkSlotUsed(void);
 typedef void (*IdentCallback)(int slot, int event);
 void IdentRegisterCallback(IdentCallback cb);

@@ -3,6 +3,7 @@
 // position, text style setup and sound playback. Names are guesses apart from the tags.
 // Talks to: gart, gtext, sound, res.
 #include "game/common.h"
+#include "game/mixer.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/halfblack.h"
@@ -19,7 +20,6 @@ struct GTextFont;
 GTextFont* gTextGetFont(const char* name);  // load font
 void ReleaseGTextFont(GTextFont* font);
 int GetGTextFontHeight(GTextFont* font);  // font height
-f32 GetEffectsVolume(void);      // effects volume
 }
 
 extern "C" Sound2D* CreateSound2D(const char* name, int flags);

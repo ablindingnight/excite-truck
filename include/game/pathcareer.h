@@ -2,6 +2,8 @@
 #define GAME_PATHCAREER_H
 // Shared by pathcareer.cpp and eventpath.cpp, which emits the classes' inlines after its static initializer.
 #include "game/common.h"
+#include "game/ident.h"
+#include "game/mcsys.h"
 #include "game/log.h"
 #include "game/gamedb.h"
 
@@ -15,7 +17,6 @@ int GetLastKeyChannel(void);
 void SetPlayerController(int a, int b);
 void ShowUnlockedCarsBetweenPoints(s32 a, s32 b, void* list, s32* x);
 void TallyRunAchievements(void);
-void SaveMemCard(void);
 }
 
 #include "game/grades.h"
@@ -27,8 +28,6 @@ void SaveMemCard(void);
 const char* GetTrackFriendlyName(const char* name);
 const char* GetEventTypeName(u32 type);
 const char* GetEventTypeDisplayName(u32 type);
-int IdentGetCurrentSlot(void);
-const char* IdentGetSlotName(int slot);
 void IdentRegisterCallback(void (*cb)(int, int));
 int IsUnlockAll(void);
 int GetMaxExcitePoints(void);

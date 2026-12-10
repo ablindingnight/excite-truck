@@ -66,7 +66,6 @@ int GetHumanPlayerCount(void);  // number of cars
 
 // JoyStatus: game/joy.h.
 extern "C" {
-int ReadJoyStatus(JoyStatus* out, int chan);
 s32* GetJoyButtonMap(void);  // button mapping
 }
 

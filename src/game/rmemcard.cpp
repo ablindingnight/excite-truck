@@ -5,6 +5,7 @@
 // The state machine is polled by the "memcard" background task.
 // Talks to: mcsys (format), kernel, bg, locale, res.
 #include "game/common.h"
+#include "game/rmemcard.h"
 #include "game/unk_80127398.h"
 #include "game/kernel.h"
 #include "game/mem.h"

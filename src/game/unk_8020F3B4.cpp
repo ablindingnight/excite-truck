@@ -1,4 +1,5 @@
 #include "game/common.h"
+#include "game/ident.h"
 #include "game/random.h"
 #include "game/stub16.h"
 #include "game/kernel.h"
@@ -216,7 +217,6 @@ void LoadTrackMusicSongs(void) {
 }
 
 }  // extern "C"
-long IdentGetCurrentSlot(void);
 extern "C" {
 extern int strcasecmp(const char *, const char *);
 extern int strncasecmp(const char *, const char *, unsigned long);

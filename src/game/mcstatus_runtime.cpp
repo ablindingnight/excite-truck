@@ -7,7 +7,6 @@
 
 extern "C" {
 s32 GetInputChannel(void);
-int ReadJoyStatus(JoyStatus* info, int ch);
 void ShowOkDialog(const char* title, const char* msg);
 }
 

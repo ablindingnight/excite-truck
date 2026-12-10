@@ -6,6 +6,7 @@
 // Main types: MemCardDialogMgr, MemCardDialogBg.
 // Talks to: gtext, gart, uidraw, image, res, kernel.
 #include "game/common.h"
+#include "game/joy.h"
 #include "game/vidsetup.h"
 #include "game/kernel.h"
 #include "game/res.h"
@@ -60,7 +61,6 @@ void DrawImageFrame(u8* img, int a, f32 x, f32 y, f32 z);
 void PrintFormattedText(u8* font, u32 color, int flags, const char* fmt, f32 x, f32 y, f32 z, f32 scale, f32 alpha, ...);
 u16 ReadKey(void);  // key
 int IsKeyWaiting(void);
-void UpdateMenuJoyPads(void);
 }
 
 namespace {

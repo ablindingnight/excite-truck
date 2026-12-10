@@ -3,6 +3,7 @@
 // the layout and element names.
 // Main type: RecordsState. Talks to: stats, eve, race, ident, uitable, opsound.
 #include "game/common.h"
+#include "game/ident.h"
 #include "game/uianime.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
@@ -22,8 +23,6 @@ const char* GetTrackEnviron(const char* name);
 const char* GetTrackFriendlyName(const char* name);
 const char* GetEventTypeDisplayName(u32 type);
 const char* GetEventTypeName(u32 type);
-int IdentGetCurrentSlot(void);
-const char* IdentGetSlotName(int slot);
 u32 StatsGetTypeFromIndex(u32 index);
 const char* StatsGetLabel(u32 type);
 

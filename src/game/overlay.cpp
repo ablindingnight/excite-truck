@@ -12,6 +12,8 @@
 #include <string.h>
 #include <math.h>
 #include "game/common.h"
+#include "game/options.h"
+#include "game/keybd.h"
 #include "game/gameloop.h"
 #include "game/cmdline.h"
 #include "game/kernel.h"
@@ -73,7 +75,6 @@ struct RetryFlags {
 };
 
 extern "C" {
-int ReadJoyStatus(JoyStatus* out, int unk);
 void QueueColoredRectangle(f32 x, f32 y, f32 w, f32 h, u32 color);
 int GetPhysicsMode(void);
 int GetHumanPlayerCount(void);
@@ -137,7 +138,6 @@ void LoadDashboardAssets(void);
 void CreateDashSoundPlayer(void);
 int LeagueGetPlayerCount(void);
 void* AllocateVolumeHandle(const char* name);
-void GetOrSetOptionFloat(int unk, const char* name, f32* value);
 }  // extern "C"
 void InitOverlays(void);
 void ShutdownOverlays(void);
@@ -158,7 +158,6 @@ int DrawPopup(void);
 int DrawTutorial(void);
 int GetControllerConfig(void);
 int HandlePopupInput(int key);
-int GetLastKeyChannel(void);
 int FindDriverIndex(int unk);
 void StartReturnToCarCam(int player);
 }  // extern "C"

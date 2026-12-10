@@ -7,6 +7,7 @@
 // Handlers: IntStatHandler / RealStatHandler.
 // Talks to: stats, achieve, betarace, ovlayout and artanim (pop-ups), ident.
 #include "game/common.h"
+#include "game/ident.h"
 #include "game/cmdline.h"
 #include "game/stdoverlay.h"
 #include "game/world.h"
@@ -41,7 +42,6 @@ extern f32 __float_epsilon[];  // FLT_EPSILON
 
 int GetNumPlayers(void);
 int GetNumEvents(void);
-int IdentGetCurrentSlot(void);
 u32 StatsGetTypeFromIndex(u32 i);
 void AchievementsAdd(int category, long value);
 void AchievementsAddModelStat(int category, const char* model, long value);
@@ -52,7 +52,6 @@ void operator delete(void* p);
 
 int StatsGetHighScoreCount(int slot, long event, long difficulty);
 const char* GetGradeDisplayName(int grade);
-const char* IdentGetSlotName(int slot);
 
 HighScore* StatsGetHighScore(int slot, long event, long difficulty, int a);
 

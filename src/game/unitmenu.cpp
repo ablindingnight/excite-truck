@@ -2,6 +2,7 @@
 // in the "units" option. Names are guesses apart from the layout, option and labels.
 // ShowUnitsMenu uses a ValueMulti cycler. Talks to: options, opsound; called from uioptions.
 #include "game/common.h"
+#include "game/options.h"
 #include "game/uianime.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
@@ -47,8 +48,6 @@ public:
 
 extern "C" {
 int UIDoMappedDialog(MenuDesc* desc, int x, int y, int a);
-void SyncOptionBool(int section, const char* name, bool* v);
-void SetOptionBooleanValue(int section, const char* name, bool v);
 }
 
 

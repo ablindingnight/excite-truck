@@ -9,6 +9,7 @@
 // literals pooled behind them (the original .data layout; see betarace.cpp).
 #include <math.h>
 #include "game/common.h"
+#include "game/options.h"
 #include "game/tunedash.h"
 #include "game/stdoverlay.h"
 #include "game/ovlayout.h"
@@ -58,7 +59,6 @@ void* memset(void* d, int c, size_t n);
 const char* GetTrackResourceFileName(void);
 extern "C" {
 f32 GetDifficultyFloat(const char* name);  // tuning value
-void GetOrSetOptionFloat(int type, const char* name, f32* out);
 int GetPhysicsSpeedMode(void);
 void* CreateTriggerMaster(void);
 }

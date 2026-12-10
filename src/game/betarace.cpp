@@ -18,6 +18,7 @@
 #include <math.h>
 #include <stdarg.h>
 #include "game/common.h"
+#include "game/ident.h"
 #include "game/kernel.h"
 #include "game/res.h"
 #include "game/popup.h"
@@ -3888,7 +3889,6 @@ void StartCarTurbo(RaceCarRec* rc);
 
 
 // HighScore: game/highscore.h.
-int IdentGetCurrentSlot(void);
 HighScore* StatsGetHighScore(int slot, long event, long track, int a);
 
 extern f32 gAcarStartMeter;  // starting meter of the ACAR

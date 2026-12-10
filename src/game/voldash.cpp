@@ -8,6 +8,9 @@
 // Talks to: gameloop, mixer, ovlayout, dashhelper, uidraw, physics.
 
 #include "game/common.h"
+#include "game/options.h"
+#include "game/musicplr.h"
+#include "game/mixer.h"
 #include "game/stub16.h"
 #include "game/kernel.h"
 #include "game/uidraw.h"
@@ -40,8 +43,6 @@ extern void SetVolumeClamped(int, float);
 extern void ClearSoundPrimaryOnly(void);
 extern void ResumePhysics(void);
 extern void SetPrimaryOnlyFlag(void);
-extern float GetEffectsVolume(void);
-extern float GetMenuMusicVolume(void);
 extern void PausePhysics(void);
 extern void *AllocateVolumeHandle(const char *);
 extern void *LoadOverlayLayout(const char *);
@@ -52,10 +53,7 @@ int fn_8020CF68(void) {
     return HasMp3Tracks();
 }
 
-extern void SetMusicPlayerVolume(float);
 extern void SetMenuMusicVolume(float);
-extern void SetEffectsVolume(float);
-extern void SetOptionFloatValue(int, char *, float);
 extern void UpdateDashSoundVolume(void);
 extern void MoveVolumeDashSelection(int);
 extern int gVolumeDashSelection;

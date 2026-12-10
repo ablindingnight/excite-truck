@@ -3,6 +3,7 @@
 // the button event messages. Names are guesses apart from the strings.
 // Talks to: rjoy, joy, inputbind, options, playcar, phystask.
 #include "game/common.h"
+#include "game/rjoy.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/joy.h"
@@ -13,7 +14,6 @@ struct DButton;
 void* operator new(size_t size, const char* tag);
 
 extern "C" {
-void StopRumble(int ch);
 void fn_802E8524(int a, int ch);
 void SetRemoteRumble(int ch, f32 a, f32 b);
 void fn_802E85A8(int ch, f32 a, f32 b, f32 c);
@@ -35,7 +35,6 @@ void BindInputKey(const char* a, const char* b, void* t);
 void SaveInputBinding(DButton* b, const char* name, void* t);
 void BindInputToDevice(DButton* b, const char* name);
 int sprintf(char* buf, const char* fmt, ...);
-int ReadJoyStatus(void* out, s32 ch);
 void InitializeJoyStatus(int a);
 int IsBindingPressed(void* b);  // button down
 int ControlExists(void* b);  // button bound

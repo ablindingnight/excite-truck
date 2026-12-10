@@ -5,6 +5,8 @@
 // Talks to: gtext, gart, uidraw, stats, grades, gameloop, locale.
 #include <string.h>
 #include "game/common.h"
+#include "game/ident.h"
+#include "game/keybd.h"
 #include "game/random.h"
 #include "game/gameloop.h"
 #include "game/cmdline.h"
@@ -96,7 +98,6 @@ void SetSavedCameraPose(RMtx* cam, int unk, f32 fov);
 }  // extern "C"
 void EnterVolumeDash(unsigned char);
 extern "C" {
-int GetLastKeyChannel(void);
 #ifdef __MWERKS__
 int IsVolumeDashOpen(void);  // defined char in voldash.cpp; MWCC callees extend r3, retail callers read it whole
 #else
@@ -111,7 +112,6 @@ f32 CalculateTimeLimit(s32 event, s32 difficulty);
 }
 const char* GetEventDisplayName(int event);
 
-int IdentGetCurrentSlot(void);
 u32 StatsGetValue(int identity, u32 type, s32 event, int slot, u32 def);
 char* StatsFormatValue(u32 type, u32 value, char* buf, int size);
 const char* StatsGetLabel(u32 type);

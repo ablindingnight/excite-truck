@@ -6,6 +6,7 @@
 #include "types.h"
 #include "game/tscale.h"
 #include "game/common.h"
+#include "game/keybd.h"
 #include "game/eventq.h"
 #include "game/kernel.h"
 #include "game/ground.h"
@@ -97,7 +98,6 @@ extern f32 gFreeCamPitch;        // its pitch
 extern s32 gScreenWidth;        // screen width
 extern s32 gScreenHeight;        // screen height
 int ReadJoyStatus(FreePad* pad, int chan);
-int IsKeyDown(int key);
 
 static __inline void CamMulVec(CamVec* out, const CamVec* in, const CamRot* m) {
     if (out == in) {

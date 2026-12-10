@@ -5,6 +5,7 @@
 // Talks to: gameloop (caller), physics, playcar, world, cscript, blimpcam.
 #include <stdio.h>
 #include "game/common.h"
+#include "game/keybd.h"
 #include "game/vidsetup.h"
 #include "game/kernel.h"
 #include "game/homebtn.h"
@@ -70,7 +71,6 @@ u32 GetBlimpCamFlags(void);
 void SetBlimpCamFlags(u32 flags);
 int IsPhysicsPaused(void);
 void FlushDashDrawing(void);
-int ReadJoyStatus(JoyStatus* pad, int unk);
 void SetPhysicsSpeedMode(int unk);
 void SetForceCameraMovie(int unk);
 void PausePhysics(void);
@@ -87,9 +87,6 @@ int IsScriptMovieRunning(void);
 void FormatAndPrintText(f32 scale, u32 color, int flags, f32 x, f32 y, const char* fmt, ...);
 int IsScriptRecording(void);
 void UpdateUIFrameTime(void);
-void UpdateMenuJoyPads(void);
-int IsKeyWaiting(void);
-u32 ReadKey(void);
 void SetScriptMovieStart(f32 t);
 void SetMovieEndFrame(f32 t);
 void CancelScriptMovie(void);
@@ -104,7 +101,6 @@ int GetBlimpCamMode(void);
 void SetReplayRecording(int unk);
 int LeagueGetPlayerCount(void);
 int GetPlayerController(int player);
-void SetInputChannel(int pad);
 void SetViewTargetCar(int index, int unk);
 ILayout* LoadOverlayLayout(const char* name);
 void StartReplayAndPauseAwards(void);
@@ -112,7 +108,6 @@ void EndReplayAndResumeAwards(void);
 int HasEarnedGrade(void);
 void fn_801E7E04(int a, int b);
 int IsPlaybackFinished(void);
-int GetLastKeyChannel(void);
 int FindDriverIndex(int unk);
 void FadeOutAndEndRaceIfIdle(void);
 void SelectNextViewCar(int unk);

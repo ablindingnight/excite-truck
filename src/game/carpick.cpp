@@ -1,6 +1,7 @@
 // Car pick screen (0x8025E034-0x8025FE8C): the car icon grid ("caricona.art", "caricons0.tex", ...)
 // with the chassis/uv fields. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/ident.h"
 #include "game/valtable.h"
 #include "game/locale.h"
 #include "game/moduletag.h"
@@ -168,7 +169,6 @@ extern s32 gCarIconsRefCount;
 #include "game/statistic.h"
 #include "game/keycode.h"
 
-int IdentGetCurrentSlot(void);
 
 // Index of the car icon for chassis `name`, or -1.
 static inline int FindIcon(IconTable* icons, const char* name) {

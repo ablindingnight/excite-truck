@@ -6,6 +6,7 @@
 // Talks to: ident (profiles), mcsys (save chunk), locale (category names), driver and unlocks.
 #include <string.h>
 #include "game/common.h"
+#include "game/ident.h"
 #include "game/world.h"
 #include "game/valtable.h"
 #include "game/log.h"
@@ -22,7 +23,6 @@ const char* GetBaseChassisName(const char* chassis);
 void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
 
-int IdentGetCurrentSlot(void);
 void IdentMarkSlotUsed(void);
 void IdentRegisterCallback(void (*cb)(int slot, int event));
 s32 GetMaxExcitePoints(void);

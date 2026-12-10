@@ -7,6 +7,7 @@
 // builds the state packet each frame; AppendPhysEvent queues events for the world.
 // Talks to: physics, carbody, deity, physcol, cammgr, physreplay, weather, interlude, amaster.
 #include "game/common.h"
+#include "game/rjoy.h"
 #include "game/unk_80127398.h"
 #include "game/stub16.h"
 #include "game/cmdline.h"
@@ -36,7 +37,6 @@
 extern "C" {
 void* memset(void* dst, int c, u32 n);
 void* memcpy(void* dst, const void* src, u32 n);
-void StopRumble(int i);
 void SetHeightMorphWeight(int i, f32 v);
 void SetHeightMorphSpeed(int i, f32 v);
 int IsReplayPlaying(void);

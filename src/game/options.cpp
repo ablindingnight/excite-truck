@@ -3,6 +3,7 @@
 // 'OPTs' save block, with change callbacks and per-identity clearing. Names are guesses.
 // Talks to: res, mcsys, ident; read by nearly every system.
 #include "game/common.h"
+#include "game/options.h"
 #include "game/res.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -63,9 +64,6 @@ void HandleIdentityClear(int slot, int cleared);
 int ParseOptionsFile(const char* name, int quiet, int section);
 const char* GetSectionName(int section);
 int FindOrCreateOptionItem(OptItem** out, int section, const char* name);
-void SetOptionFloatValue(int section, const char* name, f32 v);
-void SetOptionInt(int section, const char* name, s32 v);
-void SetOptionBooleanValue(int section, const char* name, bool v);
 void SetOptionString(int section, const char* name, const char* s);
 bool ParseOptionBool(const char* s);
 s32 ParseOptionInt(const char* s);

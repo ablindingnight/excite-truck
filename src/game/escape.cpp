@@ -3,6 +3,8 @@
 // debug message suggests escape.cpp; function names are guesses.
 // Talks to: gameloop, overlay, ovlayout, dashhelper, locale, mixer.
 #include "game/common.h"
+#include "game/mixer.h"
+#include "game/rjoy.h"
 #include "game/stub16.h"
 #include "game/cmdline.h"
 #include "game/escape.h"
@@ -37,7 +39,6 @@ void FlushDashDrawing(void);
 int fn_800075A0(int);
 extern "C" {
 int GetPlayerController(int player);
-int GetControllerConnectionStatus(int pad);
 int LeagueGetPlayerCount(void);
 void DrawOverlayBox(GartElem* item, u32 color, gArtSet* set);
 void DrawFormattedText(f32 scale, u32 color, u32 flags, f32 x, f32 y, f32 w, const char* fmt, ...);
@@ -46,7 +47,6 @@ void SetVolumeClamped(void* p, f32 value);
 ILayout* LoadOverlayLayout(const char* name);
 Sound2D* CreateSound2D(const char* name, int flags);
 void FreeVolumeHandle(void** p);
-f32 GetEffectsVolume(void);
 void PausePhysics(void);
 void SetPrimaryOnlyFlag(void);
 void ClearSoundPrimaryOnly(void);

@@ -5,6 +5,10 @@
 // Main function: MenuDoChallengeMode (map, unlock messages, vehicle choice, launching the event).
 // Talks to: eve, driver, ident, recscreen, gtext, gart, uidraw.
 #include "game/common.h"
+#include "game/ident.h"
+#include "game/rmemcard.h"
+#include "game/mcsys.h"
+#include "game/keybd.h"
 #include "game/gtime.h"
 #include "game/uianime.h"
 #include "game/log.h"
@@ -305,8 +309,6 @@ struct CareerRun {
 
 int IsSpecialChassisUnlocked(const char* name);
 void SetPlayer(int player, long driver, long vehicle, unsigned long color);
-int IdentGetCurrentSlot(void);
-const char* IdentGetSlotName(int slot);
 void SetPlayerName(const char* name, int player);
 void ClearPlayer(int i);
 void AchievementsClearSession(void);
@@ -315,11 +317,8 @@ void* operator new(size_t size, const char* tag);
 
 extern "C" {
 ChalPath* GetChallengePath(int a);
-int GetLastKeyChannel(void);
 void SetPlayerController(int pad, int slot);
 void RunEventStart(CareerRun* r);
-int IsMemCardPresent(void);
-void SaveMemCard(void);
 extern u8 gChallengeUnlockPending;
 extern ChalPath* gChallengePath;
 }

@@ -7,6 +7,7 @@
 // mirror mode; its input always goes through a Recorder that stores each tick's input for replays.
 // Talks to: carbody, physdriver, aidriver, physics, amaster, options.
 #include "game/common.h"
+#include "game/options.h"
 #include "game/cmdline.h"
 #include "game/log.h"
 #include "game/dbgflag.h"
@@ -92,7 +93,6 @@ int fn_801B6668(void);
 void fn_801B6654(void);
 void fn_801B664C(void);
 s32 fn_801293A4(void);
-void GetOrSetOptionFloat(int section, const char* name, f32* value);
 u8* GetPhysStats(void);
 s32 GetDeityCarLap(s32 car);
 f32 fn_8018AE3C(CarBody* car);
@@ -892,7 +892,6 @@ PlayerDriver::PlayerDriver(void) {
     padIndex = -1;
 }
 
-int SyncOptionBool(int section, const char* name, bool* v);
 int GetCarGear(CarBody* body);
 
 

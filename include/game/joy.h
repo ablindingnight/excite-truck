@@ -24,4 +24,17 @@ struct JoyStatus {
     u8 lowBattery;   // offset 0x60
 };
 
+// joy.cpp's functions, as it defines them.
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+int ReadJoyStatus(JoyStatus* out, int chan);
+void SetInputChannel(s32 chan);
+void UpdateMenuJoyPads(void);
+
+#ifdef __cplusplus
+}
+#endif
+
 #endif

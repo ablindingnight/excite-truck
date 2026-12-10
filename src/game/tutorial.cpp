@@ -7,6 +7,8 @@
 #include "game/lerpv2.h"
 #include "game/units.h"
 #include "game/common.h"
+#include "game/ident.h"
+#include "game/mcsys.h"
 #include "game/gameloop.h"
 #include "game/mem.h"
 #include "game/popup.h"
@@ -53,7 +55,6 @@ void* GetLastKeyChannel(void);
 void SetPlayerController(void* a, int b);
 void LeagueClearPlayer(int a);
 void RunEventByIndex(int event, void* out);
-void SaveMemCard(void);
 void DrawOverlayBox(GartElem* elem, u32 color, gArtSet* art);
 void DrawFormattedText(f32 scale, u32 color, u32 flags, f32 x, f32 y, f32 w, const char* fmt, ...);
 void DrawLayoutTextF(void* layout, const char* elem, const char* fmt, ...);
@@ -61,8 +62,6 @@ void DrawTextElemDefault(TextElem* elem);
 }
 
 void* operator new(size_t size, const char* tag);
-int IdentGetCurrentSlot(void);
-const char* IdentGetSlotName(int slot);
 void SetPlayerName(const char* name, int player);
 void SetPlayer(int player, long driver, long vehicle, unsigned long color);
 void AchievementsClearSession(void);

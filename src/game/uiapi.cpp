@@ -6,6 +6,7 @@
 // CLEANUP: raw offsets and placeholder classes from an automated decompiler; replace with real types
 // (Window, Widget, MenuState) before the PC port. Tricks are tagged MATCHING-AID.
 #include "game/common.h"
+#include "game/mixer.h"
 #include "game/file.h"
 #include "game/kernel.h"
 #include "game/mem.h"
@@ -103,7 +104,6 @@ extern "C" void ShowOkDialogWithPoll(const char* title, const char* message, int
 extern "C" int ShowYesNoDialog(const char* title, const char* message, int (*poll)(int*), int defaultNo);
 extern "C" s32 IsSoundActive(void);
 extern "C" s32 ConvertTextRect(s32, s32, s32, s32, s32, s32, s32, s32);
-extern "C" float GetEffectsVolume(void);
 extern "C" int gUISoundVoiceIndex;
 
 extern "C" s32 (*gUIDialogPoll)(s32 *);

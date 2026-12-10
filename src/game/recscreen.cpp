@@ -4,6 +4,7 @@
 // Picks between achievements, tricks and times and opens the matching screen.
 // Talks to: achview, frname, carpick, stats, locale, uidraw.
 #include "game/common.h"
+#include "game/ident.h"
 #include "game/valtable.h"
 #include "game/locale.h"
 #include "game/strfunc.h"
@@ -109,7 +110,6 @@ struct ScoreRow {
 #include "game/eventtype.h"
 
 
-int IdentGetCurrentSlot(void);
 HighScore* StatsGetHighScore(int slot, long event, long difficulty, int rank);
 VehicleChoice StatsUnpackChoice(u32 packed);
 const char* GetGradeDisplayName(int grade);

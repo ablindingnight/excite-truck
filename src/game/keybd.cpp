@@ -3,6 +3,7 @@
 // compiled out, leaving only the bookkeeping. Names are guesses apart from the file name pattern.
 // ReadKey / QueueKey; screenshots go to "shot%02d.tga". Talks to: kernel, gx; joy feeds pad keys into it.
 #include "game/common.h"
+#include "game/keybd.h"
 #include "game/kernel.h"
 #include "game/homebtn.h"
 #include "game/moduletag.h"
@@ -38,7 +39,6 @@ u8 gKeysHeld[0x100];  // keys held
 
 extern "C" {
 
-void ClearKeyQueue(void);
 void fn_802E4A2C(void);
 
 void fn_802E46AC(void) {}
