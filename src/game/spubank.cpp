@@ -20,11 +20,12 @@ s32 gSpuBank;
 
 extern "C" {
 
-void SpuQueueLoadBank(const char* name) {
+void* SpuQueueLoadBank(const char* name) {
     char buf[32];
     DebugPrint("SpuQueueLoadBank!");
     sprintf(buf, "%s.bnk", name);
     gSpuBank = LoadStreamBank(buf);
+    return (void*)gSpuBank;
 }
 
 void UnloadAudioBankQueue(void*) {
