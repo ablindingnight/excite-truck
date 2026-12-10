@@ -1292,8 +1292,6 @@ static inline void LiftUp(CarBody* p, f32 k) {
 }
 static inline bool CarHot(CarBody* car) { return car->boostTime > 0.001f; }
 static inline bool CarOnGas(CarBody* car) { return car->throttleInput > 0.5f; }
-/* Helper name unproven */
-template <class O> static inline void CbScaleSelf(O* o, f32 k) { o->x = o->x * k; o->y = o->y * k; o->z = o->z * k; }
 /* Helper name unproven: the roll torque gain (speed ramp times the mass torque) */
 // PROVISIONAL: body-mass query name and by-value return ownership are unproven.
 static inline f32 BodyMass(CarBody* cb) { return cb->mass; }
@@ -1600,7 +1598,7 @@ void PreStepCarBody(CarBody* p) {
         fl.y = fl.y * inv;
         fl.z = fl.z * inv;
         if (PSVECDotProduct(&fl, &p->mtx.rot.z) < -0.2f) {
-            CbScaleSelf(&fl, -1.0f);
+            TScale(&fl, &fl, -1.0f);
         }
         f32 nose = PSVECDotProduct(&fl, &p->mtx.rot.y);
         f32 wantP = DesiredNose(pitch, nose);
