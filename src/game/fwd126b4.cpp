@@ -4,8 +4,8 @@
 #include "game/moduletag.h"
 
 extern "C" {
-void fn_801EA4B4(void* p, s32 n);
-void fn_801EA4B8(void);
+void InitCarStateBlocks(void* p, s32 n);
+void FreeCarStateBlocks(void);
 }
 
 struct Unk_800126B4 {
@@ -16,9 +16,9 @@ struct Unk_800126B4 {
 
 
 extern "C" void fn_800126B4(void*, Unk_800126B4* obj, int, int) {
-    fn_801EA4B4(obj->unk28, obj->unk24);
+    InitCarStateBlocks(obj->unk28, obj->unk24);
 }
 
 extern "C" void fn_800126C0(void*, void*) {
-    fn_801EA4B8();
+    FreeCarStateBlocks();
 }

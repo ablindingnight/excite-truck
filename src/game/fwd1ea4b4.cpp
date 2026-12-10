@@ -10,8 +10,8 @@ void FreeCarStates(void);
 
 extern "C" {
 
-void fn_801EA4B4(const s32* ids, int n) { InitializeCarStateBlocks(ids, n); }
+void InitCarStateBlocks(const s32* ids, int n) { InitializeCarStateBlocks(ids, n); }
 
-void fn_801EA4B8(void) { FreeCarStates(); }
+void FreeCarStateBlocks(void) { FreeCarStates(); }
 
 }  // extern "C"
