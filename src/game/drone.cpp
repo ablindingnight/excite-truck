@@ -436,18 +436,31 @@ void HermiteDrone::Init(TObj* __restrict o, HermitePathData* d) {
     t = 0.0f;
 }
 
+// HermiteEntry::start and ::finish, read from the trkefx entry by name ("init"/"interval",
+// "loop"/"reverse"/"restock").
+enum DroneStart {
+    kDroneStartInit = 0,
+    kDroneStartInterval = 1
+};
+
+enum DroneFinish {
+    kDroneFinishLoop = 0,
+    kDroneFinishReverse = 1,
+    kDroneFinishRestock = 2
+};
+
 void HermiteDrone::Update(f32 dt) {
     if (!entry) {
         return;
     }
     switch (entry->finish) {
-    case 0:
+    case kDroneFinishLoop:
         UpdateLoop(dt);
         break;
-    case 1:
+    case kDroneFinishReverse:
         UpdateReverse(dt);
         break;
-    case 2:
+    case kDroneFinishRestock:
         UpdateRestock(dt);
         break;
     default:
@@ -808,7 +821,7 @@ void HermitePathTMH::Init(TObj* o) {
 void HermitePathTMH::Apply(void) {
     HermiteEntry* e = paths;
     for (int i = 0; i < count; e++, i++) {
-        if (e->start == 0) {
+        if (e->start == kDroneStartInit) {
             HermitePools::Take(e);
         }
     }
@@ -817,7 +830,7 @@ void HermitePathTMH::Apply(void) {
 void HermitePathTMH::Unk1C(void) {
     HermiteEntry* e = paths;
     for (int i = 0; i < count; e++, i++) {
-        if (e->start == 1) {
+        if (e->start == kDroneStartInterval) {
             if ((e->timer = e->timer - GetWorldFrameTime()) < 0.0f) {
                 HermitePools::Take(e);
                 e->timer = GetRandomFloatInRange(0, e->intervalMin, e->intervalMax);
@@ -838,7 +851,7 @@ void ReadHermitePathEntry(HermitePathTMH* t, HermiteEntry* e) {
     e->name[15] = 0;
     e->start = vn->GetEnum("start", starts);
     e->finish = vn->GetEnum("finish", finishes);
-    if (e->start == 1) {
+    if (e->start == kDroneStartInterval) {
         e->intervalMin = vn->GetFloat("interval_min");
         e->intervalMax = vn->GetFloat("interval_max");
         e->timer = 0.0f;

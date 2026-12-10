@@ -793,6 +793,15 @@ inline void UseColor(const Color& c);
 
 // A star or coin lying on the track; the models are shared by all of them.
 namespace {
+// Pickup::kind, read from the entry's "type" by name (bank, jump, misc, spin, multi); misc is the default.
+enum PickupKind {
+    kPickupBank = 0,
+    kPickupJump = 1,
+    kPickupMisc = 2,
+    kPickupSpin = 3,
+    kPickupMulti = 4  // needs a second_actseq
+};
+
 struct Pickup {
     Pickup(ValueNode* n);
     ~Pickup(void) {
@@ -1776,7 +1785,7 @@ void BetaCar::Update(PickupList* stars, PuddleList* puddles) {
         for (i = 0, work.slotBytes = 0; i < stars->count; work.slotBytes += sizeof(Pickup*), i++) {
             Pickup* e = *(Pickup**)((u8*)stars->items + work.slotBytes);
             int got;
-            if (e->kind == 3) {
+            if (e->kind == kPickupSpin) {
                 // PROVISIONAL saved hit-index ownership; original spelling unproven.
                 int mineIndex;
                 if ((f32)__fabs(e->respawn) <= __float_epsilon[0] && (mineIndex = rc->index, e->hit[mineIndex])) {
@@ -2841,8 +2850,8 @@ inline Pickup::Pickup(ValueNode* n) {
     const char* const& key = "type";
     kind = n->Has(key) ? n->GetEnum(key, types) : 2;
     big = n->GetBool("visible", 1);
-    kind = 3;
-    if (kind == 4) {
+    kind = kPickupSpin;
+    if (kind == kPickupMulti) {
         if (n->Has("second_actseq")) {
             objs[1] = LoadActionSequence(n->GetValue("second_actseq"));
         } else {
@@ -2928,7 +2937,7 @@ inline Pickup::Pickup(ValueNode* n) {
         hit[i] = 0;
     }
     trk = GetUtilCenterline();
-    if (kind == 3) {
+    if (kind == kPickupSpin) {
         f32 box[6];
         RMtx m;
         f32 cr[3];
@@ -3137,7 +3146,7 @@ inline void Pickup::Update(void) {  /* Helper name unproven */
         f32 r = respawn;
         respawn = r > 0.016683351f ? r : 0.016683351f;
     }
-    if (kind == 4) {
+    if (kind == kPickupMulti) {
         switchLeft -= 0.016683351f;
         if (switchLeft < 0.0f) {
             which = 1 - which;
@@ -3422,9 +3431,9 @@ inline void Pickup::DrawModel(Color col, bool spin) {
 }
 
 inline void Pickup::Draw(Color col) {
-    if (kind == 3) {
+    if (kind == kPickupSpin) {
         DrawModel(col, true);
-    } else if (kind == 4) {
+    } else if (kind == kPickupMulti) {
         int ot;
         Color oc;
         V3 p;
@@ -4022,7 +4031,7 @@ inline void BetaMaster::a2(void) {
             t->hit[j] = 0;
         }
         t->which = 0;
-        if (t->kind == 4) {
+        if (t->kind == kPickupMulti) {
             t->switchLeft = t->switchTime;
         }
     }
