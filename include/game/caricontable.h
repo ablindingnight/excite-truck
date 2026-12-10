@@ -4,14 +4,13 @@
 // and a UV rectangle. Shared, reference-counted, by the car menus (garage, carpick, frname, recscreen). One declaration
 // for every unit (port ODR work, 2026-11-16). Class and helper names unproven; field names follow the .val keys.
 #include "game/common.h"
+#include "game/valtable.h"
 #include "game/strcopy.h"
 
 void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
 
 extern "C" {
-ValueTable* LoadValueTable(const char* name);  // load a .val table
-void FreeValueTable(ValueTable* t);            // release it
 u8* LoadTextureByName(const char* name, int flags);  // load a texture
 int strcmp(const char* a, const char* b);
 int strcasecmp(const char* a, const char* b);

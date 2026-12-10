@@ -5,6 +5,7 @@
 // Talks to: ident, mcsys, driver, locale; read by the records screens, awards and loading.
 #include <string.h>
 #include "game/common.h"
+#include "game/valtable.h"
 #include "game/log.h"
 #include "game/locale.h"
 #include "game/strfunc.h"
@@ -17,8 +18,6 @@
 extern "C" {
 int strcasecmp(const char* a, const char* b);
 void* memmove(void* dst, const void* src, size_t n);
-ValueTable* LoadValueTable(const char* name);
-void FreeValueTable(ValueTable* table);
 void AddMemCardChunk(u32 code, int unk, void* buf, u32 size, void (*cb)(int));
 void FormatIntegerWithSuffix(s32 value, char* buf);
 }

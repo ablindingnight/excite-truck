@@ -4,6 +4,7 @@
 // messages.
 // The fade runs as the "engsnd" background task. Talks to: sound, bg, loading.
 #include "game/common.h"
+#include "game/valtable.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
@@ -13,8 +14,6 @@
 extern "C" {
 void* memset(void* dst, int c, size_t n);
 int strcmp(const char* a, const char* b);
-ValueTable* LoadValueTable(const char* name);
-void FreeValueTable(ValueTable* table);
 void RegisterBackgroundTask(void (*fn)(void), const char* name);
 void RemoveBackgroundFunction(void (*fn)(void));
 int IsArenaOver(void);   // race over

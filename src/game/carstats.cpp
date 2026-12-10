@@ -5,14 +5,13 @@
 // Called from: garage and mroll.
 #include <string.h>
 #include "game/common.h"
+#include "game/valtable.h"
 #include "game/log.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
 
 extern "C" {
 int strcasecmp(const char* a, const char* b);
-ValueTable* LoadValueTable(const char* name);
-void FreeValueTable(ValueTable* table);
 }
 
 void* operator new[](size_t size, const char* tag);

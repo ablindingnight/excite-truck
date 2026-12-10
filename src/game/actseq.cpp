@@ -7,6 +7,7 @@
 // Main type: ActionSequence, with one *_ASE class per event kind.
 // Talks to: phystask (runs inside the physics tick), mgroup (morphs), crushmaster, sound, valtable.
 #include "game/common.h"
+#include "game/valtable.h"
 #include "game/log.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
@@ -29,8 +30,6 @@ extern "C" {
 int strcmp(const char* a, const char* b);
 int strcasecmp(const char* a, const char* b);
 char* strchr(const char* s, int c);
-ValueTable* TryLoadValueTable(const char* name);
-void FreeValueTable(ValueTable* table);
 u8* GetRaceCarRec(int car);
 int GetRacerCount(void);  // racer count
 }

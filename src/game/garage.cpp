@@ -5,6 +5,7 @@
 // Also saves the chosen colour; UnlockScreen shows the unlocks.
 // Talks to: caruimod (3D truck), driver, carstats, carclass, unlocks, gart, uiobjs.
 #include "game/common.h"
+#include "game/valtable.h"
 #include "game/log.h"
 #include "game/locale.h"
 #include "game/strfunc.h"
@@ -122,8 +123,6 @@ static char gGarageUnlockPointsText[0x70];  // "#unlock_pts" text; its own objec
 extern u8* gGarageCarPick;
 
 
-extern "C" ValueTable* LoadValueTable(const char* name);
-extern "C" void FreeValueTable(ValueTable* t);
 extern "C" u8* LoadTextureByName(const char* name, int flags);
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" int strcasecmp(const char* a, const char* b);

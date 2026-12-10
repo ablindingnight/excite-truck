@@ -5,6 +5,7 @@
 // quad, cross-fading the two textures when "tex" blends. Names are guesses apart from the strings.
 // Talks to: valtable, texture; used by the effects.
 #include "game/common.h"
+#include "game/valtable.h"
 #include <ctype.h>
 #include "game/tadds.h"
 #include "game/tscale.h"
@@ -20,8 +21,6 @@ char* strstr(const char* s, const char* sub);
 int strcasecmp(const char* a, const char* b);
 int sscanf(const char* s, const char* fmt, ...);
 int ResourceExists(const char* name);  // resource exists
-ValueTable* LoadValueTable(const char* name);
-void FreeValueTable(ValueTable* table);
 s32 LoadTextureByName(const char* name, int a);  // texture handle
 void gxForgetTexture(s32 tex);
 void BeginTexturedDrawWorld(s32 tex);

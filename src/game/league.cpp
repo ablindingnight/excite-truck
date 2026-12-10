@@ -3,6 +3,7 @@
 // table. Names are guesses.
 // Talks to: driver; used by aiwidth and the AI.
 #include "game/common.h"
+#include "game/valtable.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 
@@ -11,8 +12,6 @@ int sprintf(char* s, const char* fmt, ...);
 char* strcpy(char* d, const char* s);
 int strcasecmp(const char* a, const char* b);
 void* memset(void* p, int c, size_t n);
-ValueTable* LoadValueTable(const char* name);
-void FreeValueTable(ValueTable* t);
 }
 
 void* operator new(size_t size, const char* tag);

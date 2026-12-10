@@ -5,6 +5,7 @@
 // VoiceSoundMixer is the real mixer, registered in mixer.cpp; VoiceSound is its device sound.
 // Talks to: spu, mixer, kernel; used by soundmgr and sounddash.
 #include "game/common.h"
+#include "game/valtable.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/mixer.h"
@@ -51,8 +52,6 @@ void fn_802E6234(void* handle, f32 v);
 void fn_802E6238(void* handle, f32 v);
 void fn_802E623C(void* handle, f32 v);
 void SpuSetVoiceRemotes(void* handle, int v);
-ValueTable* LoadValueTable(const char* name);
-void FreeValueTable(ValueTable* table);
 }
 
 int OptNoSound(void);

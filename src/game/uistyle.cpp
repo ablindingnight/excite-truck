@@ -4,6 +4,7 @@
 // measuring, including multi-line text ("UIStyle: too many styles").
 // Talks to: gtext, fonttext, gart, image, gxcanvas, uidraw.
 #include "game/common.h"
+#include "game/valtable.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
@@ -120,8 +121,6 @@ int GetImageHeight(u32);
 
 
 
-ValueTable* TryLoadValueTable(const char*);
-void FreeValueTable(ValueTable*);
 
 
 

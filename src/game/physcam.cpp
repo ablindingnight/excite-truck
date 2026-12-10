@@ -3,6 +3,7 @@
 // pit-mode checks and the angle/range helpers. Names are guesses apart from the strings.
 // Also the TV camera views. Talks to: cammgr, camstate, namedcam, idealline, ground, res.
 #include "game/common.h"
+#include "game/valtable.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/carbody.h"
@@ -394,8 +395,6 @@ int find_best_region(CarBody* car, int type) {
 }
 
 int ResourceExists(const char* name);  // file exists
-ValueTable* LoadValueTable(const char* name);
-void FreeValueTable(ValueTable* t);
 void ClearNamedCams(void);
 int ReadNamedCameraBlock(ValueNode* t);  // named camera table (namedcam.cpp)
 void InitDefaultNamedCams(void);

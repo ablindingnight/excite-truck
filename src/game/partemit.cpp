@@ -4,6 +4,7 @@
 // always on), and the world events that fire them. Names are guesses apart from the strings.
 // Also screen tints. Talks to: efxman, partman, chunks, event, trkefx, terchunk, world.
 #include "game/common.h"
+#include "game/valtable.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/plainvec.h"
@@ -118,8 +119,6 @@ int strcasecmp(const char* a, const char* b);
 int strncmp(const char* a, const char* b, u32 n);
 void qsort(void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));
 void* fn_800241DC(const void* key, const void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));  // bsearch
-ValueTable* TryLoadValueTable(const char* name);
-void FreeValueTable(ValueTable* t);
 int IsPhysicsPaused(void);
 int GetViewCount(void);  // player views
 int GetWorldNumPlayers(void);  // max player views

@@ -5,6 +5,7 @@
 #include <string.h>
 #include <ctype.h>
 #include "game/common.h"
+#include "game/valtable.h"
 #include "game/log.h"
 #include "game/locale.h"
 #include "game/strfunc.h"
@@ -16,8 +17,6 @@ extern "C" {
 int strcasecmp(const char* a, const char* b);
 int sscanf(const char* s, const char* fmt, ...);
 char* strrchr(const char* s, int c);
-ValueTable* LoadValueTable(const char* name);
-void FreeValueTable(ValueTable* table);
 void LoadCarClassFile(void);
 void FreeCarClassFile(void);
 s32 FindCarClassByChassis(const char* chassis);

@@ -5,6 +5,7 @@
 // Talks to: gart, dashhelper, locale, mrender, file; used by betarace, racing, escape, awards and more.
 #include <stdarg.h>
 #include "game/common.h"
+#include "game/valtable.h"
 #include "game/log.h"
 #include "game/locale.h"
 #include "game/moduletag.h"
@@ -395,8 +396,6 @@ void DrawGartElemPart(const GartElem* e, gArtSet* art, int part) {
 }  // extern "C"
 
 extern "C" {
-ValueTable* TryLoadValueTable(const char* name);
-void FreeValueTable(ValueTable* t);
 char* strrchr(const char* s, int c);
 char* strcpy(char* d, const char* s);
 size_t strlen(const char* s);

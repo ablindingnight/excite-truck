@@ -6,6 +6,7 @@
 // ArtAnimManager is the per-screen player list.
 // Talks to: valtable, model, gtext/uitext; used by awards, crushmaster and other HUD and menu code.
 #include "game/common.h"
+#include "game/valtable.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/halfblack.h"
@@ -142,8 +143,6 @@ struct ArtList : public ArtListBase {
 #include "game/round.h"
 
 extern f32 __float_epsilon[];  // FLT_EPSILON
-extern "C" ValueTable* LoadValueTable(const char* name);
-extern "C" void FreeValueTable(ValueTable* t);
 
 extern "C" {
 void* memset(void* p, int c, size_t n);

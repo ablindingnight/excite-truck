@@ -4,6 +4,7 @@
 // apart from the strings.
 // Talks to: amaster and betarace (scoring), awards, tutorial, sound, locale.
 #include "game/common.h"
+#include "game/valtable.h"
 #include "game/log.h"
 #include "game/locale.h"
 #include "game/strfunc.h"
@@ -39,9 +40,6 @@ extern RaceCarRec* gCarBodies[];
 extern "C" {
 void* memset(void* d, int c, size_t n);
 int strcasecmp(const char* a, const char* b);
-ValueTable* TryLoadValueTable(const char* name);
-ValueTable* LoadValueTable(const char* name);
-void FreeValueTable(ValueTable* t);
 GameSound* CreateSoundDash(const char* name, int flags, int car, int pan);
 f32 GetDifficultyFloat(const char* name);  // tuning value
 char* FormatNumberWithCommas(char* buf, int size, u32 value);  // format a score

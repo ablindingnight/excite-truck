@@ -1,6 +1,7 @@
 // Car pick screen (0x8025E034-0x8025FE8C): the car icon grid ("caricona.art", "caricons0.tex", ...)
 // with the chassis/uv fields. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/valtable.h"
 #include "game/locale.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
@@ -154,8 +155,6 @@ typedef char CarIconNameSize32[(sizeof(IconName<32>) == 32) ? 1 : -1];
 
 void* operator new(size_t n, const char* tag);
 void* operator new[](size_t n, const char* tag);
-extern "C" ValueTable* LoadValueTable(const char* name);
-extern "C" void FreeValueTable(ValueTable* t);
 extern "C" u8* LoadTextureByName(const char* name, int flags);
 extern "C" int strcmp(const char* a, const char* b);
 

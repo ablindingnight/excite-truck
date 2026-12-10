@@ -4,6 +4,7 @@
 // Race modes and boost pads use it to tell whether a truck is inside an area (users include
 // crushmaster, boostman, deity and orbit).
 #include "game/common.h"
+#include "game/valtable.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/carbody.h"
@@ -20,8 +21,6 @@ char* strrchr(const char* s, int c);
 void* MemAlloc(const char* tag, s32 size);
 void MemFreeType1(void* p);                     // MemFree
 void ShrinkStackBlock(void* p, s32 shrink);         // MemShrink
-ValueTable* TryLoadValueTable(const char* name);     // load value file, quiet
-void FreeValueTable(ValueTable* t);
 }  // extern "C"
 
 const char* GetTrackResourceFileName(void);

@@ -6,6 +6,7 @@
 // car is touching it. Names are guesses apart from the strings.
 // The oldest chunk is reused when the pool is full. Talks to: rigid, collvol, sphcoll, surftype, eve.
 #include "game/common.h"
+#include "game/valtable.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/phobconfig.h"
@@ -26,8 +27,6 @@
 
 extern "C" {
 int strcasecmp(const char* a, const char* b);
-ValueTable* TryLoadValueTable(const char* name);
-void FreeValueTable(ValueTable* table);
 void AppendPhysMsg(u8 type, const void* data, u32 n);
 void SetStaticCollEnabled(void* obj, int a);
 int GetSurfaceTypeId(const char* name);  // surface type by name

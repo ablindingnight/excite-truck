@@ -5,6 +5,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include "game/common.h"
+#include "game/valtable.h"
 #include "game/log.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
@@ -18,8 +19,6 @@ char* strstr(const char* s, const char* sub);
 char* strncpy(char* dst, const char* src, size_t n);
 int sprintf(char* buf, const char* fmt, ...);
 void qsort(void* base, size_t num, size_t size, int (*cmp)(const void*, const void*));
-ValueTable* LoadValueTable(const char* name);
-void FreeValueTable(ValueTable* table);
 int ResourceExists(const char* name);  // resource exists
 void LoadCarClassFile(void);
 void FreeCarClassFile(void);

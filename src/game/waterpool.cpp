@@ -3,6 +3,7 @@
 // splashes from the cars. Names are guesses apart from the file names, value keys and messages.
 // Talks to: efxman, partman, trkefx, model, mrender, world.
 #include "game/common.h"
+#include "game/valtable.h"
 #include "game/log.h"
 #include "game/tadds.h"
 #include "game/moduletag.h"
@@ -146,8 +147,6 @@ public:
 
 extern "C" {
 int ResourceExists(const char* name);
-ValueTable* TryLoadValueTable(const char* name);
-void FreeValueTable(ValueTable* t);
 void AddBetaRacePuddle(const Vec* c, f32 r);
 f32 GetWorldFrameTime(void);
 f32 GetViewAspectScale(s32 a);

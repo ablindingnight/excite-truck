@@ -18,6 +18,7 @@
 #include <math.h>
 #include <stdarg.h>
 #include "game/common.h"
+#include "game/valtable.h"
 #include "game/log.h"
 #include "game/locale.h"
 #include "game/strfunc.h"
@@ -277,10 +278,6 @@ class BetaCar;
 extern "C" RaceCarRec* GetRaceCarRec(int id);
 
 
-extern "C" {
-ValueTable* LoadValueTable(const char* name);
-void FreeValueTable(ValueTable* t);
-}
 void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
 
@@ -2397,7 +2394,6 @@ extern "C" {
 void WaitForResourceSet(const char* res);
 const char* GetDifficultyString(const char* key, int a, int event);
 int ResourceExists(const char* name);
-ValueTable* TryLoadValueTable(const char* name);
 
 // The retail data keeps this track name before the lap-limit strings.
 namespace {

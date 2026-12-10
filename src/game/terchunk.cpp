@@ -3,6 +3,7 @@
 // models. Names are guesses apart from the file names, keys and messages.
 // Talks to: model, res, mrender.
 #include "game/common.h"
+#include "game/valtable.h"
 #include "game/log.h"
 #include "game/plainvec.h"
 #include "game/moduletag.h"
@@ -19,8 +20,6 @@
 extern "C" {
 int sprintf(char* buf, const char* fmt, ...);
 int ResourceExists(const char* name);       // resource exists
-ValueTable* LoadValueTable(const char* name);
-void FreeValueTable(ValueTable* table);
 s32 mrModelLoad(const char* name, int a, int b);
 void mrModelUnload(s32 inst);
 void mrModelDraw(s32 inst);

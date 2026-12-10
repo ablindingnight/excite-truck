@@ -4,6 +4,7 @@
 // Picks between achievements, tricks and times and opens the matching screen.
 // Talks to: achview, frname, carpick, stats, locale, uidraw.
 #include "game/common.h"
+#include "game/valtable.h"
 #include "game/locale.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
@@ -78,8 +79,6 @@ void HandleRecordsMenu(void) {
 void* operator new(size_t n, const char* tag);
 void* operator new[](size_t n, const char* tag);
 void operator delete[](void* p);
-extern "C" ValueTable* LoadValueTable(const char* name);
-extern "C" void FreeValueTable(ValueTable* t);
 extern "C" u8* LoadTextureByName(const char* name, int flags);
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" int strcasecmp(const char* a, const char* b);

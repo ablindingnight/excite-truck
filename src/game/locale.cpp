@@ -3,6 +3,7 @@
 // keyed by a global version), and number/time/ordinal formatting. Names are guesses.
 // Talks to: res; used by every menu and HUD screen.
 #include "game/common.h"
+#include "game/valtable.h"
 #include "game/log.h"
 #include "game/locale.h"
 #include "game/strfunc.h"
@@ -27,8 +28,6 @@ void* ResourceGet(const char* name, u32 type, u32* info, s32* size, bool* first,
 int ReleaseResource(void* p);
 void LoadResourceSetNow(const char* name);  // ResourceSetLoad
 void fn_8012BF24(const char* name);  // ResourceSetUnload
-ValueTable* LoadValueTable(const char* name);
-void FreeValueTable(ValueTable* table);
 }
 
 extern f32 __float_max[];  // FLT_MAX (MSL)

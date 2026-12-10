@@ -1,6 +1,7 @@
 // Friendly name screen (0x8025CE78-0x8025E034): the player name entry ("friendly_name") with the
 // car icons ("caricona.art", "caricons0.tex", ...). Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/valtable.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
@@ -46,8 +47,6 @@ struct RecordLine {
 void* operator new(size_t n, const char* tag);
 void* operator new[](size_t n, const char* tag);
 void operator delete[](void* p);
-extern "C" ValueTable* LoadValueTable(const char* name);
-extern "C" void FreeValueTable(ValueTable* t);
 extern "C" u8* LoadTextureByName(const char* name, int flags);
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" void gxForgetTexture(u8* tex);
@@ -171,9 +170,6 @@ void RunStuntRecordsScreen(void) {
 }  // extern "C"
 
 
-extern "C" {
-
-}  // extern "C"
 
 RecordLine::RecordLine(void) {
     label = (char*)"";
@@ -186,9 +182,6 @@ RecordLine::RecordLine(void) {
     widget.visible = 0;
 }
 
-extern "C" {
-
-}  // extern "C"
 
 
 #include "game/statchoice.h"

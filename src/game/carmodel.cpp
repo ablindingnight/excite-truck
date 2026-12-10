@@ -6,6 +6,7 @@
 // DrawCarModels draws all eight.
 // Talks to: animobj (base), wheelmod, drivmod, model, mrender, world, stuntpart.
 #include "game/common.h"
+#include "game/valtable.h"
 #include "game/log.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
@@ -140,9 +141,6 @@ void DecrementLayoutReference(void* p);
 void RegisterShadowCaster(CarModel* m);
 void ApplyStuntFog(s32 index);
 void RestoreStuntFog(void);
-ValueTable* LoadValueTable(const char* name);
-ValueTable* TryLoadValueTable(const char* name);
-void FreeValueTable(ValueTable* t);
 void WaitForResourceSet(const char* name);
 int ResourceExists(const char* name);
 int SyncOptionBool(int a, const char* name, u8* flag);

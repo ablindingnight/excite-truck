@@ -3,6 +3,7 @@
 // Main functions: GetGradeScoreThreshold, FindGradeForScore.
 // Talks to: grades, eve; used by betarace, crushmaster, ringchal, zone and stdoverlay.
 #include "game/common.h"
+#include "game/valtable.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/red.h"
@@ -11,8 +12,6 @@
 #include "game/haschild.h"
 
 extern "C" {
-ValueTable* LoadValueTable(const char* name);
-void FreeValueTable(ValueTable* t);
 const char* GetDifficultyTuningString(const char* name);  // tuning string
 int GetCareerPassingGrade(void);
 }

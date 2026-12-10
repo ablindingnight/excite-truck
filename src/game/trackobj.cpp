@@ -5,6 +5,7 @@
 // guesses apart from the strings.
 // Talks to: world, animobj, animstream, model, sphcoll, event, carmodel, base64.
 #include "game/common.h"
+#include "game/valtable.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/halfblack.h"
@@ -91,8 +92,6 @@ static const TypeList sTypes = {{
 }};
 
 extern "C" {
-ValueTable* TryLoadValueTable(const char* name);
-void FreeValueTable(ValueTable* t);
 void mrModelUnload(void* model);
 void* mrModelLoad(const char* model, int a, int b);
 void InitializeAnimationInstance(void* anim, void* stream, f32 t);
@@ -379,7 +378,6 @@ void DrawModelMasked(void* model, const PlainValMatrix* f, int a, int mode);
 void DrawModelShadowVolume(void* model, const PlainValMatrix* f, int a, f32 alpha);
 void TransformPointByMtx(void* out, const void* p, const PlainValMatrix* m);
 s32 GetSurfaceTypeId(const char* surface);
-ValueNode* GetEmptyValueNode(void);
 void OnObjectPlaced(ObjDesc* d, PlacedObj* o);
 void fn_80204014(void* p, ValueNode* node, ValueNode* props);
 extern "C++" Settings* GetRaceEventInfo(void);

@@ -3,6 +3,7 @@
 // fence-pole binding ("fencepole: binding to %p"). Some names are descriptive.
 // Talks to: rigid, corners, sphcoll, carlisten, pathman, model.
 #include "game/common.h"
+#include "game/valtable.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/red.h"
@@ -300,8 +301,6 @@ extern f32 __float_epsilon[];      // FLT_EPSILON
 // The other sphcoll shapes built here, likewise declared as far as their construction needs.
 struct PolyPlane;
 extern "C" {
-ValueTable* LoadValueTable(const char* name);
-void FreeValueTable(ValueTable* t);
 ObMesh* LoadModelInfo(const char* name);
 void ReleaseModelInfo(ObMesh* m);
 void RegisterPathClient(Obstacle* ob, const char* id, const char* path);

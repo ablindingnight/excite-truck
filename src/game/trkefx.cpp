@@ -2,13 +2,10 @@
 // on first use and looks entries up across them. Names are guesses.
 // Talks to: valtable and res; read by every effect subsystem.
 #include "game/common.h"
+#include "game/valtable.h"
 #include "game/moduletag.h"
 #include "game/arrayref.h"
 
-extern "C" {
-ValueTable* TryLoadValueTable(const char* name);  // load value file, quiet
-void FreeValueTable(ValueTable* t);
-}
 
 struct TableList : ArrayRef<ValueTable*> {
     TableList(void) : ArrayRef<ValueTable*>(storage, 4) {}

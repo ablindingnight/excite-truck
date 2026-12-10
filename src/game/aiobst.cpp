@@ -5,6 +5,7 @@
 // guesses apart from the strings.
 // Talks to: aicar (the user), idealline (segments), solgroup and shapes (object shapes).
 #include "game/common.h"
+#include "game/valtable.h"
 #include "game/log.h"
 #include "game/tadds.h"
 #include "game/moduletag.h"
@@ -24,8 +25,6 @@
 extern "C" {
 int strcmp(const char* a, const char* b);
 int strcasecmp(const char* a, const char* b);
-ValueTable* TryLoadValueTable(const char* name);
-void FreeValueTable(ValueTable* t);
 f32 PSVECDotProduct(const void* a, const void* b);
 void SortArray(void* base, int num, int size, int (*cmp)(const void*, const void*));  // qsort
 }

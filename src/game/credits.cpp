@@ -3,6 +3,7 @@
 // background movie (credits.bik), "fire text" and smoke art, extra delays and a quit hotkey.
 // Talks to: widgetwin (runs it as a menu), uistyle, gart, uidraw, musicplr, random.
 #include "game/common.h"
+#include "game/valtable.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/halfblack.h"
@@ -213,8 +214,6 @@ extern "C" {
 // Imported calls only; no reconstruction in the held AX/SPU range.
 int GetCurrentSong(void);
 void UpdateMusicTrackIndex(int);
-ValueTable* TryLoadValueTable(const char*);
-void FreeValueTable(ValueTable*);
 int PushMovie(const char*);
 int PopMovie(void);
 extern const char* gCreditsMovie;

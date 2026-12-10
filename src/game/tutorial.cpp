@@ -7,6 +7,7 @@
 #include "game/lerpv2.h"
 #include "game/units.h"
 #include "game/common.h"
+#include "game/valtable.h"
 #include "game/log.h"
 #include "game/locale.h"
 #include "game/strfunc.h"
@@ -221,8 +222,6 @@ extern "C" {
 s32 SetRenderAmbientColor(s32 a);
 s32 SetRenderLightColor(s32 a);
 void DrawLightWall(void* pts, int n, u32 color, s32 tex, int a);
-ValueTable* TryLoadValueTable(const char* name);
-void FreeValueTable(ValueTable* t);
 ILayout* CreateOverlayLayoutCmd(ILayout* l, ValueNode* desc);
 }
 

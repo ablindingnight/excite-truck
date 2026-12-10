@@ -7,6 +7,7 @@
 // the strings.
 // Talks to: treehit, gndtex, faninfo, surftype, mrender, texture, res.
 #include "game/common.h"
+#include "game/valtable.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/faninfo.h"
@@ -32,8 +33,6 @@ int strcasecmp(const char* a, const char* b);
 int ResourceExists(const char* name);       // resource exists
 void* ResourceGet(const char* name, u32 magic, u32* version, int a, int b, u8* swapped);  // load resource
 void ReleaseResource(void* p);                                                               // free resource
-ValueTable* TryLoadValueTable(const char* name);
-void FreeValueTable(ValueTable* table);
 s32 LoadTextureByName(const char* name, int a);  // texture handle
 void gxForgetTexture(s32 tex);
 int GetSurfaceTypeId(const char* name);  // surface type by name

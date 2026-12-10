@@ -3,6 +3,7 @@
 // Names are guesses apart from the file names, level names and messages.
 // Talks to: eve (event values); read by the AI and race code.
 #include "game/common.h"
+#include "game/valtable.h"
 #include "game/log.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
@@ -14,8 +15,6 @@
 extern "C" {
 int strcasecmp(const char* a, const char* b);
 double atof(const char* s);
-ValueTable* LoadValueTable(const char* name);
-void FreeValueTable(ValueTable* table);
 }
 
 int GetNumEvents(void);

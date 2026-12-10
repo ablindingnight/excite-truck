@@ -6,6 +6,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include "game/common.h"
+#include "game/valtable.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
@@ -16,8 +17,6 @@
 extern "C" {
 int strcasecmp(const char* a, const char* b);
 void qsort(void* base, size_t num, size_t size, int (*cmp)(const void*, const void*));
-ValueTable* LoadValueTable(const char* name);
-void FreeValueTable(ValueTable* table);
 void ResetTiresAndTweaks(void);
 void fn_80279488(void);
 }

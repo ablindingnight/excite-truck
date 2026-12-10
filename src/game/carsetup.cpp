@@ -4,6 +4,7 @@
 // the keys and messages.
 // Talks to: carbody (the consumer), valtable.
 #include "game/common.h"
+#include "game/valtable.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/units.h"
@@ -14,8 +15,6 @@ extern "C" {
 int sprintf(char* buf, const char* fmt, ...);
 void* memset(void* dst, int c, size_t n);
 int strcmp(const char* a, const char* b);
-ValueTable* LoadValueTable(const char* name);
-void FreeValueTable(ValueTable* table);
 }
 
 

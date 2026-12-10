@@ -5,6 +5,7 @@
 // Also boxes and meshes; the collide dispatch produces contacts and friction impulses.
 // Talks to: pmesh, rigid, collvol, carlisten, masslist, ground, dbgdraw.
 #include "game/common.h"
+#include "game/valtable.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/red.h"
@@ -3245,8 +3246,6 @@ PolyShape::PolyShape(const RMtx* a, const PolyPlane* planes, s32 n, const RVec3*
     this->hi.z = hi->z;
 }
 
-ValueTable* LoadValueTable(const char* name);  // open a .val table
-void FreeValueTable(ValueTable* table);        // release it
 
 // Polyhedron volume ('POLY') from the named table: extents, then its "plane" (n, k) and
 // "curve" (center, axis, radius) entries.

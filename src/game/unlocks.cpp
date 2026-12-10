@@ -4,6 +4,7 @@
 // Talks to: achieve, locale; read by garage, evpath, unlkmenu, popwarn.
 #include <string.h>
 #include "game/common.h"
+#include "game/valtable.h"
 #include "game/log.h"
 #include "game/locale.h"
 #include "game/moduletag.h"
@@ -12,8 +13,6 @@
 
 extern "C" {
 int strcasecmp(const char* a, const char* b);
-ValueTable* LoadValueTable(const char* name);
-void FreeValueTable(ValueTable* table);
 void SortArray(void* base, int num, int size, int (*cmp)(const void*, const void*));
 s32 GetCurrentSlotPoints(void);
 int IsCareerDone(int);

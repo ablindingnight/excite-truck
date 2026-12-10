@@ -2,15 +2,13 @@
 // trksurf.val or surftype.val, and the surface-name to id lookup. Names are guesses apart from keys.
 // Talks to: eve; used by carbody, roadsnd, mutphob, trackobj, tree and actseq.
 #include "game/common.h"
+#include "game/valtable.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 
 extern "C" {
 int sprintf(char* s, const char* fmt, ...);
 int strcasecmp(const char* a, const char* b);
-ValueTable* LoadValueTable(const char* name);  // load value file
-ValueTable* TryLoadValueTable(const char* name);  // load value file, quiet
-void FreeValueTable(ValueTable* t);
 }
 
 #include "game/surftype.h"

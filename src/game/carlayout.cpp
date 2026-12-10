@@ -4,6 +4,7 @@
 // Also holds PlayMovieFile, the full-screen movie call, a stub returning 0 on retail.
 // Talks to: res; used by cardmg and carmodel.
 #include "game/common.h"
+#include "game/valtable.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/carlayout.h"
@@ -15,8 +16,6 @@ void* memset(void* dst, int c, size_t n);
 char* strncpy(char* dst, const char* src, size_t n);
 int strcasecmp(const char* a, const char* b);
 int ResourceExists(const char* name);       // resource exists
-ValueTable* LoadValueTable(const char* name);
-void FreeValueTable(ValueTable* table);
 }
 
 void* operator new(size_t size, const char* tag);

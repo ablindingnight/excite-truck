@@ -3,6 +3,7 @@
 // apart from the keys and messages.
 // Talks to: flipbook, res.
 #include "game/common.h"
+#include "game/valtable.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/plainvec.h"
@@ -14,8 +15,6 @@ void* operator new[](size_t size, const char* tag);
 
 extern "C" {
 int ResourceExists(const char* name);       // resource exists
-ValueTable* LoadValueTable(const char* name);
-void FreeValueTable(ValueTable* table);
 void* LoadFlipBookResource(const char* resource, ValueNode* config);
 void fn_80296D28(void* book);
 void InterpolateFlipbookFrame(void* book, f32 t, const ValVec3* pos);

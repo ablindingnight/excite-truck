@@ -3,6 +3,7 @@
 // child links and checksums. Byte-swapped and pointer-relocated in place on load. Names are guesses.
 // Nearly every tunable in the game is one of these .val files. Talks to: res, locale, base64.
 #include "game/common.h"
+#include "game/valtable.h"
 #include "game/log.h"
 #include "game/locale.h"
 #include "game/moduletag.h"

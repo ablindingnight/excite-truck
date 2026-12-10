@@ -3,6 +3,7 @@
 // guesses apart from the messages and keys.
 // Talks to: cammgr, phystask, ground, sound, options.
 #include "game/common.h"
+#include "game/valtable.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/red.h"
@@ -24,8 +25,6 @@ char* strchr(const char* s, int c);
 char* strcat(char* d, const char* s);
 void* memset(void* p, int c, size_t n);
 int ResourceExists(const char* name);
-ValueTable* LoadValueTable(const char* name);  // load value file
-void FreeValueTable(ValueTable* t);
 void GetOrSetOptionFloat(int section, const char* name, f32* v);  // register a tunable
 s32 GetPhysViewCount(void);
 void SetPauseState(int on);
