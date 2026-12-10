@@ -1,5 +1,6 @@
 // Stream banks (0x802E7578-0x802E7770): the global stream-bank manager and its forwarders; this build only
 // ever creates the "null" manager. Names are guesses apart from the strings.
+// Talks to: spubank.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include <revolution/OS/OS.h>

@@ -3,6 +3,8 @@
 // depth that ramps in over time), and a lift that props the car up when it is stuck on its rear
 // wheels. Also hands the car back to the course when it has been off the terrain for too long.
 // Names are guesses apart from the message.
+// SpringCar is the class of both player and computer trucks; created by playcar and aidriver.
+// Talks to: carbody (base), rigid, ground.
 #include "game/common.h"
 #include "game/tadds.h"
 #include "game/tscale.h"

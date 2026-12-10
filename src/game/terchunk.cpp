@@ -1,6 +1,7 @@
 // Terrain chunks (0x80202218-0x80202BE4): the track's terrain split into chunks from
 // terchunk.val, streamed in a window around the nearest chunk to the camera, plus the far
 // models. Names are guesses apart from the file names, keys and messages.
+// Talks to: model, res, mrender.
 #include "game/common.h"
 #include "game/plainvec.h"
 #include "game/moduletag.h"

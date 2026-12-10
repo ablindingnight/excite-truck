@@ -1,5 +1,6 @@
 // A stripped unit (0x8023995C-0x802399AC): no code left, only its statics. Names are guesses.
 // Ours, not the developers': the pragma keeps the headers' statics, so the linker keeps this file.
+// Nothing references it.
 #pragma force_active on
 #include "game/common.h"
 #include "game/moduletag.h"

@@ -3,6 +3,7 @@
 // cache that streams the full-resolution level of big textures (".tm0") into a 1.5M SimpleHeap by
 // on-screen size, discarding the least useful ones a couple of frames later. Names are guesses apart
 // from the strings.
+// Talks to: drtex (hardware objects), res, gndtex; used by all drawing code.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/blendpair.h"

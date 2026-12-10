@@ -1,5 +1,7 @@
 // Sub-task manager stub (0x8013C9F4-0x8013CB10): factory for the default ("csubtasktmgr") manager,
 // whose virtual methods all do nothing. Names are guesses apart from the allocation tag.
+// Main function: CreateSubTaskManager (CSubTaskMgr). Race modes such as crushmaster, tutorial, zone and
+// betarace supply their own manager instead.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/red.h"

@@ -2,6 +2,7 @@
 // track's material and road-opacity maps with .tga brushes, browsing object layers and their densities
 // and scales, dumping the world model, and the stats columns other units register. Names are guesses
 // apart from the strings.
+// Talks to: lweight, roadopac, objplace, simpletga, ovlayout, dashhelper, file.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/red.h"

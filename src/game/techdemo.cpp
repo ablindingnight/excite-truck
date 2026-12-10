@@ -1,6 +1,7 @@
 // Tech demo trigger master (0x80171698-0x80171D38): the event's "actzone" entries are bounds that, once a car
 // on at least the given lap drives into them, fire their "act_seq" sequence at the midpoint of the bound's
 // longest edge. Registered as a race listener. Names are guesses apart from the strings.
+// Main type: TriggerMaster. Talks to: actseq, arenabnd, ground, phystask, eve.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/red.h"

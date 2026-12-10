@@ -2,6 +2,7 @@
 // ("shapes"), colour transforms and frames of placed items (2x3 matrix + shape + colour transform),
 // played back at the file's frame rate and drawn in 640x480 screen space. Names are guesses apart
 // from the strings.
+// Talks to: res, texture, uidraw, mrender.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/menu.h"

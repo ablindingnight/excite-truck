@@ -2,6 +2,8 @@
 // listeners, the voice budget per class for the current quality setting, the one-shot sounds that
 // are freed when they stop, and creating device sounds through the mixer. Names are guesses apart
 // from the file name and messages.
+// Runs as the "SoundManager::Update" background task; also cleans up one-shot sounds.
+// Talks to: sound, mixer, voicesnd, bg, kernel.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/soundmgr.h"

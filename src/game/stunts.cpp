@@ -2,6 +2,7 @@
 // call, 360, car throw, jump combo, car hit, crash, ring) that time or count a stunt, rank it against the
 // thresholds in stunts.val / stuntdef.val, award points and drive the HUD's stunt pop-up. Names are guesses
 // apart from the strings.
+// Talks to: amaster and betarace (scoring), awards, tutorial, sound, locale.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/halfblack.h"

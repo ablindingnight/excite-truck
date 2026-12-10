@@ -1,6 +1,7 @@
 // Stunt car effects (0x802A9F30-0x802AC0E8): the air-stream trails behind a car doing a stunt,
 // re-entry puffs, the invincible-car sparks and the stunt fog colour, plus the menu copies of
 // the emitter setup. Names are guesses apart from the allocation tags and file names.
+// Registers world event handlers. Talks to: efxman, partman, event, mrender, world.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/red.h"

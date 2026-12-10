@@ -2,6 +2,7 @@
 // middle of the screen, a progress bar per player beside it (filled by race distance, with a car
 // icon), and the START/FINISH labels at the ends of the bars. Names are guesses apart from the
 // keys and the texture name.
+// The truck icon is mpov_car.tex. Talks to: mrender, dashhelper, texture, world, amaster.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/red.h"
