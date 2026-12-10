@@ -42,7 +42,18 @@ static const char* lbl_8034C80C[] = {
 
 u8 gResetRequested;   // reset pending
 volatile u8 gGxFrameInProgress;
-int gDiscState;  // disc state
+// gDiscState: the disc error shown (lbl_8034C80C[state] is its message), mapped from
+// DVDGetDriveStatus plus the reset button.
+enum DiscState {
+    kDiscOk = 0,
+    kDiscResetRequested = 1,  // reset button released / reset pending
+    kDiscFatal = 2,           // DVD_STATE_FATAL
+    kDiscNoDisk = 3,          // DVD_STATE_NO_DISK
+    kDiscCoverOpen = 4,       // DVD_STATE_COVER_OPENED
+    kDiscWrongDisk = 5,       // DVD_STATE_WRONG_DISK_ID
+    kDiscRetry = 6            // DVD_STATE_DISK_ERROR (retry)
+};
+int gDiscState;  // DiscState
 u8 gResetButtonHeld;   // reset button held
 u8 gPowerButtonPressed;   // power button pressed
 int gLastDiscState;  // last reported state
@@ -57,35 +68,35 @@ void ReportPowerButtonPress(void) {
 }
 
 void HandleDVDStatus(u32 count) {
-    int wasReset = gDiscState == 1;
+    int wasReset = gDiscState == kDiscResetRequested;
     switch (DVDGetDriveStatus()) {
-    case 0:
-        gDiscState = 0;
+    case DVD_STATE_IDLE:
+        gDiscState = kDiscOk;
         break;
-    case -1:
-        gDiscState = 2;
+    case DVD_STATE_FATAL:
+        gDiscState = kDiscFatal;
         break;
-    case 5:
-        gDiscState = 4;
+    case DVD_STATE_COVER_OPENED:
+        gDiscState = kDiscCoverOpen;
         break;
-    case 6:
-        gDiscState = 5;
+    case DVD_STATE_WRONG_DISK_ID:
+        gDiscState = kDiscWrongDisk;
         break;
-    case 4:
-        gDiscState = 3;
+    case DVD_STATE_NO_DISK:
+        gDiscState = kDiscNoDisk;
         break;
-    case 11:
-        gDiscState = 6;
+    case DVD_STATE_DISK_ERROR:
+        gDiscState = kDiscRetry;
         break;
     }
     if (OSGetResetButtonState()) {
         gResetButtonHeld = 1;
     } else if (gResetButtonHeld) {
         gResetButtonHeld = 0;
-        gDiscState = 1;
+        gDiscState = kDiscResetRequested;
     }
-    if (wasReset && gDiscState != 2) {
-        gDiscState = 1;
+    if (wasReset && gDiscState != kDiscFatal) {
+        gDiscState = kDiscResetRequested;
     }
     if (gDiscState != gLastDiscState) {
         gLastDiscState = gDiscState;
@@ -107,7 +118,7 @@ void drIdle(void) {
     if (gPowerButtonPressed) {
         ResetSystem(2);
     }
-    if (gDiscState != 1) {
+    if (gDiscState != kDiscResetRequested) {
         gResetRequestCount = 0;
     }
     for (;;) {
@@ -146,7 +157,7 @@ void drIdle(void) {
         OSEnableInterrupts();
     }
     OSDisableInterrupts();
-    if (gDiscErrorGxActive && gDiscState == 0) {
+    if (gDiscErrorGxActive && gDiscState == kDiscOk) {
         DebugPrint("dr: ENDING PRIVATE GX");
         gDiscErrorGxActive = 0;
         ShutdownVideo();
@@ -154,9 +165,9 @@ void drIdle(void) {
     OSEnableInterrupts();
 }
 
-int IsDiscErrorActive(void) { return gDiscState != 0; }
+int IsDiscErrorActive(void) { return gDiscState != kDiscOk; }
 
-int IsResetRequested(void) { return gDiscState == 1; }
+int IsResetRequested(void) { return gDiscState == kDiscResetRequested; }
 
 void SetupSystemCallbacks(void) {
     VISetPostRetraceCallback((VIRetraceCallback)HandleDVDStatus);
