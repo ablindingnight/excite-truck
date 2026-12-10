@@ -51,7 +51,7 @@ void SetupViewProjectionWithFov(int cam, f32 fov) {
     }
 }
 
-void fn_801EA28C(int cam, f32 fov) {
+void SetupProjectionForView(int cam, f32 fov) {
     f32 nearPlane = GetViewNearPlane(cam);
     SetupCameraProjection(nearPlane, GetViewFarPlane(cam), fov);
 }
@@ -74,7 +74,7 @@ void InitRaceCameraProjection(int* event) {
 
 void fn_801EA38C(void) { fn_801EBC2C(); }
 
-void fn_801EA390(void) { ClearGrafLists(); }
+void ReleaseTrackGrafLists(void) { ClearGrafLists(); }
 
 void SetWorldClearColor(void) {
     if (gRaceCameraProjection.large) {
@@ -91,19 +91,19 @@ void ResetSkyAndFog(void) {
     gRaceProjectionActive = 0;
 }
 
-void fn_801EA400(void) { UpdateModelHandlers(); }
+void UpdateTrackModels(void) { UpdateModelHandlers(); }
 
 void DrawSkyAndTrack(int unused, int arg) {
     f32 fov = GetViewFov(-1);
     SetupViewProjectionWithFov(-1, fov);
     PrepareTrackGrafView();
-    fn_801EA28C(-1, fov);
+    SetupProjectionForView(-1, fov);
     DrawSkyAndLightning();
     SetupViewProjectionWithFov(-1, fov);
     DrawTrackGrafView(arg);
 }
 
-int fn_801EA470(void) { return gUseFixedNearFar; }
+int IsFixedNearFar(void) { return gUseFixedNearFar; }
 
 void SetupViewProjection(int cam) { SetupViewProjectionWithFov(cam, GetViewFov(cam)); }
 

@@ -133,7 +133,7 @@ void PushCameraDepthScale(f32 a);
 void RestoreCameraProjection(void);
 void DrawTerChunks(void);
 void CalculateBillboardFrame(PlainValMatrix* f);
-int fn_801EA470(void);
+int IsFixedNearFar(void);
 void DrawStaticObList(void);
 void DrawShadowVolumePass(int a);
 void DrawManualFabric(void);
@@ -566,7 +566,7 @@ void DrawTrackGraf(void) {
         DrawTerChunks();
         CalculateBillboardFrame(&f);
         fn_802C7730(&f);
-        int alt = fn_801EA470();
+        int alt = IsFixedNearFar();
         CalcMList(alt ? gGrafResource->list1 : gGrafResource->list0, 0, 0, 0, gGrafBoxCullParams[0], gGrafBoxCullParams[1]);
         FlushRenderQueue(0);
         DrawModelPriority(1);
