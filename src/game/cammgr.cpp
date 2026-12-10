@@ -1138,7 +1138,7 @@ void AdvanceCameraCycle(CamRec* c);
 void CalculateCameraPoseFromCar(CamRec* c);
 void fn_8027445C(CamRec* c);
 void UpdateCameraFrame(CamRec* c);
-void fn_802704D4(int type, CamRec* c);
+void CopyCameraFromPrevMode(int type, CamRec* c);
 int fn_8026A698(CamRec* c, int idx);
 void UpdateCameraFrameFromCar(CamRec* c);
 void InterpolateCameraAnimation(CamRec* c);
@@ -1230,7 +1230,7 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
         case 7:
         case 8:
         case 0x17:
-            fn_802704D4(c->mode, c);
+            CopyCameraFromPrevMode(c->mode, c);
             if (gCrashCameraActive) {
                 HandleCrashCameraEffect(c);
             }
@@ -1309,13 +1309,13 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
             break;
         }
         case 0x1B:
-            fn_802704D4(7, c);
+            CopyCameraFromPrevMode(7, c);
             break;
         case 0x1C:
             OrbitCameraAroundCar(c, 9.0f, 2.6f, 0.9f);
             break;
         case 0x1D:
-            fn_802704D4(7, c);
+            CopyCameraFromPrevMode(7, c);
             break;
         case 0x20:
             CalculateNamedCameraBlend(c, idx);
@@ -1357,7 +1357,7 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
 void CalculateCameraPoseFromCar(CamRec* c);
 void fn_8027445C(CamRec* c);
 void UpdateCameraFrame(CamRec* c);
-void fn_802704D4(int type, CamRec* c);
+void CopyCameraFromPrevMode(int type, CamRec* c);
 void DebugPrint(const char* fmt, ...);
 
 // Where camera type `type` would put player idx's camera right now: runs it on a copy of the record and
@@ -1376,7 +1376,7 @@ void CalculateCameraPose(int idx, int type, CamPose* pose, f32* fov) {
         break;
     case 4:
     case 5:
-        fn_802704D4(type, &c);
+        CopyCameraFromPrevMode(type, &c);
         break;
     case 2:
         UpdateCameraFrame(&c);

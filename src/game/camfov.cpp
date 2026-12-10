@@ -623,9 +623,9 @@ void fn_80270484(void) {
 
 void CopyCameraData(int to, int from, CamRec* cam) { UpdateChaseCameraFOV(to, from, cam); }
 
-void fn_802704D4(int to, CamRec* cam) { CopyCameraData(to, cam->prevMode, cam); }
+void CopyCameraFromPrevMode(int to, CamRec* cam) { CopyCameraData(to, cam->prevMode, cam); }
 
-f32 fn_802704E0(int mode, f32 t) { return CalculateCameraPitchOffset(mode, t); }
+f32 GetCameraPitchOffset(int mode, f32 t) { return CalculateCameraPitchOffset(mode, t); }
 
 // Chase camera: keeps a trailing frame behind the car's frame, eases the view direction toward the
 // car's heading, places the eye behind the target above the ground and aims it.

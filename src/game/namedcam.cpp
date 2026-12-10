@@ -317,7 +317,7 @@ int IsArenaOver(void);
 f32 GetGroundHeightNoHint(f32 x, f32 z);  // ground height
 int GetPhysViewCount(void);
 u8* GetCameraRec(int slot);
-f32 fn_802704E0(int mode, f32 t);
+f32 GetCameraPitchOffset(int mode, f32 t);
 void ResetGroundHint(s16* h);
 void TransposeMat3(Mat3* m);  // transpose
 void TransformPointByMtx(CamVec3* out, const CamVec3* v, const CamPose* m);
@@ -380,7 +380,7 @@ void StartReturnToCarCam(int slot) {
         // from retail's held base and multiply operands; original spelling unknown.
         CamRec (&records)[4] = gReturnCamRecords;
         records[slot].nextMode = 4;
-        f32 d = fn_802704E0(4, 0.0f);
+        f32 d = GetCameraPitchOffset(4, 0.0f);
         const ValVec3& forward = records[slot].carFrame.basis.z;
         look.origin.x = records[slot].carFrame.origin.x + forward.x * d;
         look.origin.y = records[slot].carFrame.origin.y + forward.y * d;
