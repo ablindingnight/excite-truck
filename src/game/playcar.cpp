@@ -187,6 +187,7 @@ public:
 };
 
 #include "game/springcar.h"
+#include "game/eventtype.h"
 
 void* operator new(unsigned long n, const char* tag);
 
@@ -331,13 +332,13 @@ SpringCar* BuildLocalPlayerCar(void) {
     RaceOpts* prof = GetPhysicsRaceOpts();
     u32 ctl = GetGameMode()->PlayerController();
     lbl_8055E522 = (prof->type >> 8) & 1;
-    if (prof->type == 0x180304) {
+    if (prof->type == kEventCrush) {
         lbl_8055E522 = 0;
     }
     if (!ctl) {
-        if (prof->type & 0x100) {
+        if (prof->type & kEventRaceFlag) {
             ctl = CreateAIDriver();
-        } else if (prof->type == 0x180201) {
+        } else if (prof->type == kEventZone) {
             ctl = GetArenaDriverByType(prof->type);
         } else {
             ctl = CreateParkDriver();
