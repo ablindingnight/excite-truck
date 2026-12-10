@@ -3100,8 +3100,6 @@ static inline void UpdateBump(Token* b) {
     }
 }
 
-/* Helper name unproven */
-static inline f32 Wave(f32 time) { return (f32)sin(6.2831855f * (f32)fmod(gSpinTriggerWobbleSpeed * time, 1.0)); }
 // The star loop body is an inline method called through stars.a.data[i] and the spin block a helper called with
 // the (PlainValMatrix*)hB8 expression: their parameters are inline objects, which puts the loop counter and its offset
 // in r30/r31 and the two body pointers in r23/r26 as in retail (2026-11-16 TC helper pushsim).
@@ -3109,7 +3107,8 @@ static inline void SpinStar(Pickup* t) {  /* Helper name unproven */
     PlainValMatrix* body = (PlainValMatrix*)t->hB8;
     f32 ang;
     f32 w;
-    w = Wave(gPhysicsTime);
+    f32 time = gPhysicsTime;
+    w = (f32)sin(6.2831855f * (f32)fmod(gSpinTriggerWobbleSpeed * time, 1.0));
     w *= DegToRad(30.0f);
     ang = w + t->angle;
     body->origin.x = t->pos[0];
