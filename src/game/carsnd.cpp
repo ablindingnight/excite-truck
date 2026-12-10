@@ -329,7 +329,7 @@ void CarSound::Update() {
         } else {
             airSound->Stop();
         }
-        ground = GetGroundHeightKeepHint((short *)&vehicle->hint, vehicle->mtx.pos.x, vehicle->mtx.pos.z);
+        ground = GetGroundHeightKeepHint(vehicle->hint, vehicle->mtx.pos.x, vehicle->mtx.pos.z);
         HudVec dir = vehicle->vel;
         mag = PSVECMag(&dir);
         mag = mag > 0.01f ? mag : 0.01f;
