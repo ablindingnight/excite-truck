@@ -140,8 +140,8 @@ void DrawFormattedString(u32 color, int flags, const char* fmt, f32 scale, f32 x
 f32 CalculateDashTextWidth(const char* text, f32 scale);
 void DrawDashSolidRect(u32 color, f32 x, f32 y, f32 w, f32 h);
 void DrawGradientRectangle(f32 x, f32 y, f32 w, f32 h, u32 color0, u32 color1);
-void fn_80010B74(void);
-void fn_80010B7C(void);
+void BeginDashTexDraw(void);
+void EndDashTexDraw(void);
 void QueueColoredRectangle(f32 x, f32 y, f32 w, f32 h, u32 color);
 void QueueDashHorizontalLine(f32 x, f32 y, f32 w);
 void QueueVerticalBevelLine(f32 x, f32 y, f32 h);
@@ -1001,9 +1001,9 @@ int ScaleDashTextSize(int size) { return size * GetGTextFontHeight(gDashTextFont
 f32 GetTextScaleForSize(int size) { return (f32)size / (f32)gDashTextHeight; }
 
 void DrawDashSolidRect(u32 color, f32 x, f32 y, f32 w, f32 h) {
-    fn_80010B74();
+    BeginDashTexDraw();
     DrawGradientRectangle(x, y, w, h, color, color);
-    fn_80010B7C();
+    EndDashTexDraw();
 }
 
 void DrawGradientRectangle(f32 x, f32 y, f32 w, f32 h, u32 color0, u32 color1) {
@@ -1016,9 +1016,9 @@ void DrawGradientRectangle(f32 x, f32 y, f32 w, f32 h, u32 color0, u32 color1) {
     fn_802C8DB8(v, 4, idx, 6);
 }
 
-void fn_80010B74(void) { BeginTexturedDrawWorld(-1); }
+void BeginDashTexDraw(void) { BeginTexturedDrawWorld(-1); }
 
-void fn_80010B7C(void) { EndTexturedDraw(); }
+void EndDashTexDraw(void) { EndTexturedDraw(); }
 
 void QueueColoredRectangle(f32 x, f32 y, f32 w, f32 h, u32 color) {
     QueuedRect r;
@@ -1035,12 +1035,12 @@ void QueueColoredRectangle(f32 x, f32 y, f32 w, f32 h, u32 color) {
 
 void DrawQueuedRectangles(void) {
     if (gQueuedRectangleCount > 0) {
-        fn_80010B74();
+        BeginDashTexDraw();
         for (int i = 0; i < gQueuedRectangleCount; i++) {
             QueuedRect* r = &gQueuedRectangles[i];
             DrawGradientRectangle(r->x, r->y, r->w, r->h, r->color0, r->color1);
         }
-        fn_80010B7C();
+        EndDashTexDraw();
         gQueuedRectangleCount = 0;
     }
 }
