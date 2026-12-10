@@ -1,6 +1,7 @@
 // Command-line switches (0x80019898-0x80019BBC): each "-name" found sets a bit in the option word,
 // and "-name:arg" passes arg to the option's handler. AppMain picks its mode from these bits.
 // Names are guesses.
+// Talks to: app, gamedo, davmap, locale (handlers).
 #include <string.h>
 #include <ctype.h>
 #include "game/common.h"

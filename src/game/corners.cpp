@@ -1,6 +1,7 @@
 // Body corners (0x801ADB44-0x801AE59C): contact points on a rigid body that are pushed out of
 // the ground with spring/friction impulses, allocated from a pooled free store. Names are
 // guesses apart from the messages.
+// Allocation tag "corner-alloc". Talks to: rigid, ground, sphcoll.
 #include "game/common.h"
 #include "game/vecmul.h"
 #include "game/tadds.h"

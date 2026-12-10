@@ -1,6 +1,7 @@
 // Camera script recording and playback (0x80278214-0x802789A8): records camera frames per tick,
 // replays them by interpolation, and drives screenshot "movie" capture over a tick range. Names
 // are guesses apart from the messages and allocation tag.
+// Talks to: camframe, gx (screenshots), cammgr.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/camblend.h"

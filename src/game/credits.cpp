@@ -1,4 +1,7 @@
 // Track B1 partial draft. Offsets are observed fields, not asserted class names.
+// What it holds: the credits screen (ShowCredits) - pages and items from credits.val with fades, a
+// background movie (credits.bik), "fire text" and smoke art, extra delays and a quit hotkey.
+// Talks to: widgetwin (runs it as a menu), uistyle, gart, uidraw, musicplr, random.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/halfblack.h"

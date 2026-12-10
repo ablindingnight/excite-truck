@@ -2,6 +2,8 @@
 // ("EventPath:CHALLENGE_DIFFICULTY_%d_UNLOCKED", "EventPath:CONGRATULATIONS"), its title/message
 // popup, the "%s/%s" progress counters and the list descriptors behind it. Names are guesses apart
 // from the strings.
+// Main function: MenuDoChallengeMode (map, unlock messages, vehicle choice, launching the event).
+// Talks to: eve, driver, ident, recscreen, gtext, gart, uidraw.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/menu.h"

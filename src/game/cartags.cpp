@@ -1,5 +1,7 @@
 // Car name tags and map gems (0x802A7BE8-0x802A81EC): draws each opponent's place/name above the car,
 // nearest last, and a gem for registered rivals. Names are guesses apart from the asset names.
+// Assets: uifnt_o.gtx, mapgems.art.
+// Talks to: gtext, gart, mrender, carreg, dashhelper.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/halfblack.h"

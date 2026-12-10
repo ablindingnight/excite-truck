@@ -1,4 +1,7 @@
 // Collision sounds and their replay messages (0x801B32C8-0x801B45E0).
+// "CollisionSoundMan": picks and plays crash and scrape sounds from contacts, from pooled sound slots,
+// and registers replay message handlers so they replay too.
+// Talks to: sound, physreplay, deity, carbody.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/rvec.h"

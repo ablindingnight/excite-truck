@@ -3,6 +3,7 @@
 // line and the "bad_teleport" regions, lifting cars onto bridges), queues lap crossings in time order, ranks the
 // cars and locks the finish order, and runs the race intro countdown ("green flag"). The per-car update, the
 // lap-crossing scan and the qualify helper are placeholders. Names are guesses apart from the strings.
+// Talks to: idealline, phystask, amaster, awards, arenabnd, carbody.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/halfblack.h"

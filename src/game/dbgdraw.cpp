@@ -1,6 +1,7 @@
 // Debug drawing (0x801E3640-0x801E45CC): a basis from a direction, wire boxes along a frame, arrow
 // heads, camera-facing triangles, axis tripods and a scaled "sphere.mod" drawn at a point, all with the
 // "white_zr.tex" texture. Names are guesses apart from the strings.
+// Talks to: mrender, model, texture.
 #include "game/common.h"
 #include "game/vecmul.h"
 #include "game/moduletag.h"

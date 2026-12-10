@@ -3,6 +3,7 @@
 // a radar points at the remaining trucks and crushed trucks respawn away from the forbidden zones
 // ("crush_nogo.val"). Tuning comes from the config's "crush_table". It shares the results overlay with the
 // ring challenge. Names are guesses apart from the strings.
+// Talks to: amaster, arenabnd, gradesched, ovlayout, stdoverlay, artanim, phystask.
 //
 // CrushResults, CrushMaster and CrushSubTaskMgr live in an anonymous namespace and their methods from
 // ~CrushMaster on are inline, so CodeWarrior emits them at the end of the unit after the two vtables, with

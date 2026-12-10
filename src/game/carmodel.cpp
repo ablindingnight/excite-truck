@@ -3,6 +3,8 @@
 // surfaces, the xray efx mesh, the four wheels and the cockpit gauges (speedometer, tachometer, oil,
 // water, fuel, volt needles and the speedo slider). Car 0 draws every car each pass, the player's own
 // car last. Names are guesses apart from the strings.
+// DrawCarModels draws all eight.
+// Talks to: animobj (base), wheelmod, drivmod, model, mrender, world, stuntpart.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/red.h"

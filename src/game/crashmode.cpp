@@ -3,6 +3,7 @@
 // times out. Also scores the crash by the damage taken (crash.val "crash_scores") and draws the bar,
 // the shake prompt and the white-out flash with crashlyt.val. Names are guesses apart from the
 // strings.
+// Talks to: betarace and amaster (race rules), tutorial, sound, ovlayout, locale.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/halfblack.h"

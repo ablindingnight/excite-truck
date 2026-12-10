@@ -3,6 +3,8 @@
 // "remap_texture"), shared through a reference-counted bucket, and each keeps a pool of chunks that
 // tumble with one of six random spins, fall, bounce once on the ground and sink away. Car chunks are
 // tinted with a dimmed copy of each car's colour. Names are guesses apart from the strings.
+// Main types: CarChunks, TerrainChunks, WoodChunks.
+// Talks to: efxman, trkefx, model, ground, random.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/modelinfo.h"

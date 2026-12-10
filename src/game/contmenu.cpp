@@ -1,6 +1,8 @@
 // Controller options menu (0x80263080-0x80263F30, "contunified.lyt"): a rumble and a speaker toggle
 // for each of two controllers, saved to the "force_feedback" / "controller_speaker" options, and a
 // "decide" button. The items are menu states. Names are guesses apart from the strings.
+// Main function: MenuDoControlUnified.
+// Talks to: options, locale, gtext, uidraw, sound, rjoy.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/menu.h"

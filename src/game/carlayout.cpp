@@ -1,6 +1,8 @@
 // Car layouts (0x80278A1C-0x80279370): each car's damage bones, bone links, wheel bones and
 // bounds from its .car directory, shared by name and reference counted. Names are guesses apart
 // from the keys and messages.
+// Also holds PlayMovieFile, the full-screen movie call, a stub returning 0 on retail.
+// Talks to: res; used by cardmg and carmodel.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/carlayout.h"
