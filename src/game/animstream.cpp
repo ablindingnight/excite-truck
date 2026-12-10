@@ -7,6 +7,7 @@
 #include "game/clamp01.h"
 #include "game/math_types.h"
 #include "game/mathutil.h"
+#include "game/valmatrix_mul.h"
 #include <math.h>
 
 void* operator new(size_t size, const char* tag);
@@ -79,7 +80,6 @@ void* GetModelBoneSet(s32 model);
 void fn_801E598C(void* skel);
 s32 GetBoneCount(void* skel);
 s32 ComputeBoneTransforms(void* skel, const AQuat* pose, s32 n, ValMatrix* out);
-void TransformPointByMtx(ValVec3* out, const ValVec3* v, const ValMatrix* m);
 s32 mrModelLoad(const char* name, int a, int b);
 void mrModelUnload(s32 model);
 void DrawModelMasked(s32 model, const ValMatrix* m, s32 a, int b);
@@ -359,8 +359,7 @@ void DrawAnimInst(AnimInst* a, const ValMatrix* m) {
     ValMatrix mat;
     ValMatrix out;
     s32 r = ComputeBoneTransforms(a->skel, a->pose, a->numBones, &mat);
-    TransformPointByMtx(&out.origin, &mat.origin, m);
-    Mat3Mul(&out.basis, &mat.basis, &m->basis);
+    MulPose(&out, &mat, m);
     DrawModelMasked(a->model, &out, r, -1);
 }
 

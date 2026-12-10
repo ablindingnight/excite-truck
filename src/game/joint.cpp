@@ -5,6 +5,7 @@
 #include "game/moduletag.h"
 #include "game/pool.h"
 #include "game/math_types.h"
+#include "game/valmatrix_mul.h"
 #include <math.h>
 
 extern "C" {
@@ -30,7 +31,6 @@ public:
 // Mtx33: math_types.h's Mat3 (the joint's rotation rows).
 
 extern "C" {
-void TransformPointByMtx(ValVec3* out, const ValVec3* v, const ValMatrix* m);
 }
 
 // One joint record in a model's MRJT chunk: "name model" and the joint's transform.
@@ -196,11 +196,9 @@ void ComputeJointWorldMatrix(ValMatrix* out, const Joint* j, const ValMatrix* ro
         m = *root;
     }
     ValMatrix b;
-    TransformPointByMtx(&b.origin, &j->base.origin, &m);
-    Mat3Mul(&b.basis, &j->base.basis, &m.basis);
+    MulPose(&b, &j->base, &m);
     ValMatrix d;
-    TransformPointByMtx(&d.origin, &j->local.origin, &b);
-    Mat3Mul(&d.basis, &j->local.basis, &b.basis);
+    MulPose(&d, &j->local, &b);
     *out = d;
 }
 

@@ -10,6 +10,7 @@
 #include "game/math_types.h"
 #include "game/plainvec.h"
 #include "game/mathutil.h"
+#include "game/valmatrix_mul.h"
 
 #include "game/mtx33.h"
 #include "game/quat.h"
@@ -38,7 +39,6 @@ struct ModelChunks {
 extern "C" {
 ModelChunks* GetModelInfo(s32 model);
 s32 fn_802C7A38(int a, const ValMatrix* m, s32 n);
-void TransformPointByMtx(BVec* out, const BVec* v, const ValMatrix* m);
 void TransposeMat3(Mtx33* m);
 void AddVec3(BVec* out, const BVec* a, const BVec* b);
 void SubtractVec3(BVec* out, const BVec* a, const BVec* b);
@@ -189,10 +189,8 @@ s32 ComputeBoneTransforms(const BoneSet* set, const Quat* pose, int n, ValMatrix
             t.origin.x *= -1.0f;
             t.origin.y *= -1.0f;
             t.origin.z *= -1.0f;
-            TransformPointByMtx(&a.origin, &t.origin, &local);
-            Mat3Mul(&a.basis, &t.basis, &local.basis);
-            TransformPointByMtx(&wa->origin, &a.origin, &parent);
-            Mat3Mul(&wa->basis, &a.basis, &parent.basis);
+            MulPose(&a, &t, &local);
+            MulPose(wa, &a, &parent);
         }
     }
     world[0].origin.x = pose[0].x;
