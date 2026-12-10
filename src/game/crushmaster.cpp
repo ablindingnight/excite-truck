@@ -386,7 +386,6 @@ public:
     virtual int HandleKey(int p, int key);
     virtual void* CreateDeityTaskMgr(void);
     void DrawKills(int car) const;
-    void LoadTuning(ValueNode* t);
     int AliveAI(void) const {
         int n = 0;
         int i;
@@ -752,8 +751,29 @@ static inline ValueNode* FindTable(const char* name) {
     return GetRaceEventInfo()->vals->FindChild(key);
 }
 
-// Helper name unproven: reads the crush_table tuning values.
-inline void CrushMaster::LoadTuning(ValueNode* t) {
+// Helper name unproven: results set-up. Load and Reset stay out of line here (an inlined body does not
+// expand inlines defined after it), which is what the target shows; no pragma is needed.
+inline void CrushResults::Init(void) {
+    layout = new ("ArtAnimManager") ArtAnimManager(1);
+    Load();
+    Reset();
+}
+
+inline void CrushMaster::LoadOverlays(void) {
+    int i;
+    ValueNode* t;
+    layout.p = (ILayout*)LoadOverlayLayout("crushlyt.val");
+    nCars = GetHumanPlayerCount();
+    for (i = 0; i < nCars; i++) {
+        cars[i].human = IsPlayerCar(i);
+        cars[i].active = 1;
+        cars[i].f18 = -1.0f;
+        cars[i].fC = 0;
+        cars[i].f8 = 0;
+        cars[i].bonus = 0;
+        cars[i].ClearHist();
+    }
+    t = FindTable("crush_table");
     timeout = t->GetFloat("timeout", 180.0f);
     gCrushTuningValues.speedA = Mph(t->GetFloat("ai_speed_a", 160.0f));
     gCrushTuningValues.speedB = Mph(t->GetFloat("ai_speed_b", 100.0f));
@@ -767,30 +787,6 @@ inline void CrushMaster::LoadTuning(ValueNode* t) {
     gCrushTuningValues.awesome = t->GetFloat("cr_awesome", 30.0f);
     gCrushTuningValues.killDist = t->GetFloat("killfactor_dist", 1.0f);
     gCrushTuningValues.killSpeed = t->GetFloat("killfactor_speed", 0.2f);
-}
-
-// Helper name unproven: results set-up. Load and Reset stay out of line here (an inlined body does not
-// expand inlines defined after it), which is what the target shows; no pragma is needed.
-inline void CrushResults::Init(void) {
-    layout = new ("ArtAnimManager") ArtAnimManager(1);
-    Load();
-    Reset();
-}
-
-inline void CrushMaster::LoadOverlays(void) {
-    int i;
-    layout.p = (ILayout*)LoadOverlayLayout("crushlyt.val");
-    nCars = GetHumanPlayerCount();
-    for (i = 0; i < nCars; i++) {
-        cars[i].human = IsPlayerCar(i);
-        cars[i].active = 1;
-        cars[i].f18 = -1.0f;
-        cars[i].fC = 0;
-        cars[i].f8 = 0;
-        cars[i].bonus = 0;
-        cars[i].ClearHist();
-    }
-    LoadTuning(FindTable("crush_table"));
     spawns.count = 0;
     {
         ValueNode* sp = GetRaceEventInfo()->vals->FindChild("spawns");
