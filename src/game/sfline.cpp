@@ -67,7 +67,7 @@ static inline void SFCorner(V2* q, V2* o, V2* a, V2* b, f32 s, f32 t) {
 
 DrawList* gSFLineDrawList;
 s32 gSFLineSquareTexture;
-f32 lbl_8055F848;
+f32 gSFLineLodBias;
 V2 gSFLineCenter;  // line centre
 V2 gSFLineAlong;  // along the track
 V2 gSFLineAcross;  // across the track
@@ -165,7 +165,7 @@ void InitSFLine(void) {
         n = (int)(len / sz) | 1;
         f32 width = sz * n;
         gSFLineDrawList = CreateMrDrawList(n * 12 / 2);
-        lbl_8055F848 = log2(1.0f / 3.0f);
+        gSFLineLodBias = log2(1.0f / 3.0f);
         GetStartLine(&gSFLineCenter, &gSFLineAlong);
         gSFLineAcross = gSFLineAlong;
         f32 t = gSFLineAcross.x;
