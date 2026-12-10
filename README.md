@@ -28,7 +28,7 @@ function. Ordinary code that the original could have had (an unused function, a 
 compiler setting) is not a trick.
 
 **926** such sites have been found so far: 794 in the first audits and 132 more since, 45 of them from an outside
-review on 2026-12-09. As of that day, **508 are fixed and 416 are open**, and 2 wait on a decision. Of the open ones, 261 are tricks and 155 are
+review on 2026-12-09. As of that day, **512 are fixed and 412 are open**, and 2 wait on a decision. Of the open ones, 256 are tricks and 156 are
 suspected: mostly helpers used only once, with no proof either way. On 2026-12-09 an outside re-read of every site we had marked fixed
 reopened 18, and our own re-read of every site we had cleared as real code moved 147 back: 30 whose own comments admit they shape the
 compiler output, and 117 one-use helpers we had cleared without proof. Casts between our own look-alike vector and matrix types, counted separately by tools/scan/castcount.py, went from 983 to 278 the same day. Seven more are approved for
