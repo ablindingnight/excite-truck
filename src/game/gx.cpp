@@ -648,8 +648,6 @@ void fn_802CF5F8(u32) {}
 
 void fn_802CF5FC(void) {}
 
-static inline GXLightSet* NewLightSets(void) { return new ("local_flist") GXLightSet[0x800]; }
-
 void InitializeGraphicsSystem(void) {
     lbl_8055FD7C = 0;
     gBlackFrameCount = 3;
@@ -670,7 +668,7 @@ void InitializeGraphicsSystem(void) {
     UseMem2ForNextAlloc();
     gDynData = new ("gc:dyndata") u8[0x177000];
     gDynDataUsed = 0;
-    gGxLightSets = NewLightSets();
+    gGxLightSets = new ("local_flist") GXLightSet[0x800];
     gGxLightSetCount = 0;
     InitializeTextureArray();
     fn_80127468();
