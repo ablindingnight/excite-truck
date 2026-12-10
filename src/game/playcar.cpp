@@ -55,9 +55,9 @@ f32 lbl_8055A46C = 12.5f;
 static inline f32 PadRange(u32 v, f32 inLo, f32 inHi, f32 outLo, f32 outHi) {
     return LerpRange(inLo, inHi, outLo, outHi, (f32)v);
 }
-template <class O> static inline void PcScaleTo(O* o, const f32* v, f32 k) { o->x = v[0] * k; o->y = v[1] * k; o->z = v[2] * k; }
 template <class O> static inline void PcAddScaled(O* o, const f32* a, const f32* d, f32 k) { o->x = a[0] + d[0] * k; o->y = a[1] + d[1] * k; o->z = a[2] + d[2] * k; }
 #include "game/clamp01.h"
+#include "game/tscale.h"
 
 
 class IDriver;
@@ -1423,7 +1423,7 @@ void PlayerDriver::vf48(void) {
         c5 = body;
         str = 1.0f;
         str *= MaxF(MinF(1.0f, c5->speed / Mph(10.0f)), 0.0f);
-        PcScaleTo(&w, &c5->avel.x, -0.05f);
+        TScale(&w, &c5->avel, -0.05f);
         /* The spin vector's length reuses mag (the wobble sum above is finished): a second lifetime of a reused
            variable is numbered above every named local, which is where retail colours it (f24, obtained before
            cl / grip / yaw / initialSteer take it). */
