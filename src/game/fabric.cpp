@@ -4,6 +4,8 @@
 // a value table. FabricTMH is the track model handler that creates them from track objects. Names
 // are guesses apart from the strings.
 #include "game/common.h"
+#include "game/tadds.h"
+#include "game/tscale.h"
 #include "game/moduletag.h"
 #include "game/rmtx.h"
 #include "game/vec3_init.h"
@@ -532,12 +534,6 @@ void DeleteFabricResources(Fabric* f) {
 }
 
 // Verlet step with one force for every particle.
-// Helper name unproven: scales the force by the 1/60 step squared.
-static inline void ScaleP(PVec* o, const PVec* v, f32 k) {
-    o->x = v->x * k;
-    o->y = v->y * k;
-    o->z = v->z * k;
-}
 void IntegrateFabric(Fabric* f, const PVec* force, f32 drag) {
     f32 k1;
     PVec a;
@@ -548,7 +544,7 @@ void IntegrateFabric(Fabric* f, const PVec* force, f32 drag) {
     int i;
     k2 = -(1.0f - drag);
     k1 = 2.0f - drag;
-    ScaleP(&a, force, (1.0f / 60.0f) * (1.0f / 60.0f));
+    TScale(&a, force, (1.0f / 60.0f) * (1.0f / 60.0f));
     for (i = 0; i < f->count; i++) {
         Vec3Storage* c;
         c = &f->cur[i];
@@ -568,17 +564,6 @@ void IntegrateFabric(Fabric* f, const PVec* force, f32 drag) {
 }
 
 // Verlet step with a force per particle.
-// Helper names unproven: scale-and-add steps of the Verlet integrator.
-static inline void AddS(PVec* o, const PVec* v, f32 k) {
-    o->x += v->x * k;
-    o->y += v->y * k;
-    o->z += v->z * k;
-}
-static inline void AddS2(PVec* o, const PVec* a, const PVec* v, f32 k) {
-    o->x = a->x + v->x * k;
-    o->y = a->y + v->y * k;
-    o->z = a->z + v->z * k;
-}
 void IntegrateFabricVerlet(Fabric* f, const PVec* forces, f32 drag) {
     f32 k1 = 2.0f - drag;
     f32 k2 = -(1.0f - drag);
@@ -589,9 +574,9 @@ void IntegrateFabricVerlet(Fabric* f, const PVec* forces, f32 drag) {
         Vec3Storage* p;
         Vec3Storage* c = &f->cur[i];
         p = &f->prev[i];
-        ScaleP(&t, (const PVec*)c, k1);
-        AddS(&t, (const PVec*)p, k2);
-        AddS2((PVec*)p, &t, forces, step);
+        TScale(&t, (const PVec*)c, k1);
+        TAddSTo(&t, (const PVec*)p, k2);
+        TAddS((PVec*)p, &t, forces, step);
     }
     {
         Vec3Storage* c = f->cur;
