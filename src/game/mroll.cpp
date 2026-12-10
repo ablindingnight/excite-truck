@@ -14,6 +14,7 @@ extern "C" const s32 kStatLevelThresholds[3] = {0, 4, 7};  // stat level thresho
 #include "game/menuwidget.h"
 #include "game/menuwidget_inl.h"
 #include "game/menustate.h"
+#include "game/mathutil.h"
 #include <string.h>
 
 #define F32(p, o) (*(f32*)((u8*)(p) + (o)))
@@ -160,12 +161,6 @@ CarStats* CarStatsLookup(const char* chassis);
 static inline s32 Min(s32 a, s32 b) { return b < a ? b : a; }
 
 // The body colour chooser of the car picker.
-extern "C" const f32 lbl_80563758;  // 0.0
-extern "C" const f32 lbl_80563764;  // 1.0
-extern "C" const f32 lbl_80563768;  // 1000.0
-extern "C" const f32 lbl_8056376C;  // 250.0
-extern "C" const f32 lbl_80563770;  // -1.0
-extern "C" const f32 lbl_8056377C;  // 5.0
 extern "C" {
 f32 GetElapsedSeconds(void);
 void SuppressKeySound(void);
@@ -173,28 +168,26 @@ void PlayUISound(int s);
 }
 
 static inline f32 Clamp01(f32 v) {
-    f32 t = lbl_80563764 < v ? lbl_80563764 : v;
-    return t > lbl_80563758 ? t : lbl_80563758;
+    f32 t = 1.0f < v ? 1.0f : v;
+    return t > 0.0f ? t : 0.0f;
 }
 
-extern "C" const f32 lbl_80563774;
-extern "C" const f32 lbl_80563778;
 
 // Odd smoothstep over [-1, 1]: 3t^2 - 2t^3 mirrored for negative t.
 static inline f32 Ease(f32 t) {
-    if (t < lbl_80563770) {
-        return lbl_80563770;
+    if (t < -1.0f) {
+        return -1.0f;
     }
-    if (t > lbl_80563764) {
-        return lbl_80563764;
+    if (t > 1.0f) {
+        return 1.0f;
     }
-    if (t > lbl_80563758) {
-        const f32 cubic = lbl_80563774 * t;
-        const f32 quadratic = lbl_80563778 * t;
+    if (t > 0.0f) {
+        const f32 cubic = -2.0f * t;
+        const f32 quadratic = 3.0f * t;
         return cubic * t * t + quadratic * t;
     }
-    const f32 cubic = lbl_80563774 * t;
-    const f32 quadratic = lbl_80563778 * t;
+    const f32 cubic = -2.0f * t;
+    const f32 quadratic = 3.0f * t;
     return cubic * t * t - quadratic * t;
 }
 
@@ -246,8 +239,8 @@ public:
 
     // Starts sliding the swatch strip towards the new colour.
     void Slide(void) {
-        s32 now = GetElapsedSeconds() * lbl_80563768;
-        f32 t = Clamp01((f32)(now - time) / lbl_8056376C);
+        s32 now = GetElapsedSeconds() * 1000.0f;
+        f32 t = Clamp01((f32)(now - time) / 250.0f);
         f32 e = Ease(t);
         time = now;
         pos = pos + e * (target - pos);
@@ -786,8 +779,8 @@ ColorPick::ColorPick(u32* rgb, s32* sel, CarUIScreen* scr) : MenuWidgetBase(1) {
     screen = scr;
     slot = gColorPickCount++;
     art = gArtGet("caricona.art");
-    rightFlash = lbl_80563758;
-    leftFlash = lbl_80563758;
+    rightFlash = 0.0f;
+    leftFlash = 0.0f;
     label[0] = 0;
 }
 
@@ -831,10 +824,6 @@ void CalculateScreenPosition(f32* x, f32* y, s32 a, s32 b);
 int SafeSprintf(char* buf, int n, const char* fmt, ...);
 const char* GetLocalizedString(const char* key);
 void DrawColoredText(const char* text, u8* font, f32 x, f32 y, s32 color, int align, f32 size, f32 a, f32 b);
-extern const f32 lbl_80563758;     // 0.0
-extern const f32 lbl_8056375C;     // 0.43
-extern const f32 lbl_80563760;     // 0.37
-extern const f32 lbl_80563764;     // 1.0
 
 // Draws the text for one car stat at its level ("UICar:STAT_%i_TEXT_%i").
 }  // extern "C"
@@ -862,7 +851,7 @@ int ColorPick::Key(int key) {
             this->SaveColor();
             this->ShowColor();
             this->Slide();
-            this->rightFlash = lbl_8056377C;
+            this->rightFlash = 5.0f;
             break;
         }
         case 0x125: {
@@ -879,7 +868,7 @@ int ColorPick::Key(int key) {
             this->SaveColor();
             this->ShowColor();
             this->Slide();
-            this->leftFlash = lbl_8056377C;
+            this->leftFlash = 5.0f;
             break;
         }
         default:
@@ -894,12 +883,6 @@ int ColorPick::Key(int key) {
 gArtSet* GetBlinkerArt(long i);  // uiapi.cpp: the lite-mode blinker art
 extern "C" {
 void DrawStyledLabel(int font, f32 x, f32 y, f32 z, f32 w, f32 h, f32 scale, const char* text, int a, int b);
-extern const f32 lbl_80563780;  // 3.5 swatches across
-extern const f32 lbl_80563784;  // 0.5
-extern const f32 lbl_80563788;  // 0.3 edge alpha
-extern const f32 lbl_8056378C;  // 0.7
-extern const f32 lbl_80563790;  // 255.0
-extern const f32 lbl_80563794;  // 4.0 arrow gap
 
 // Colour chooser: a sliding strip of colour swatches (faded and clipped at the edges) with arrows that
 // flash when stepped; without a car (or hidden) it shows its label instead.
@@ -912,38 +895,37 @@ void ColorPick::Draw(void) {
         f32 w = this->w;
         f32 h;
         h = this->h;
-        f32 cell = w / lbl_80563780;
-        s32 now = GetElapsedSeconds() * lbl_80563768;
-        f32 t = Clamp01((f32)(now - this->time) / lbl_8056376C);
+        f32 cell = w / 3.5f;
+        s32 now = GetElapsedSeconds() * 1000.0f;
+        f32 t = Clamp01((f32)(now - this->time) / 250.0f);
         f32 e = Ease(t);
         f32 cur = this->pos + e * (this->target - this->pos);
-        f32 start = x + w * lbl_80563784 - cell * lbl_80563784 - cell * cur;
+        f32 start = x + w / 2.0f - cell / 2.0f - cell * cur;
         int i;
         for (i = 0; i < this->vehicle->num_colors; i++) {
             f32 sx = start + (f32)i * cell;
             if (sx + cell > x && sx < x + w) {
-                f32 d = sx + cell * lbl_80563784 - x;
-                if (d > w * lbl_80563784) {
+                f32 d = sx + cell / 2.0f - x;
+                if (d > w / 2.0f) {
                     d = w - d;
                 }
-                f32 a = Clamp01((d - lbl_80563758) / (w * lbl_80563784 - lbl_80563758));
-                u8 alpha = (s32)(lbl_80563790 * (lbl_80563788 + a * lbl_8056378C));
+                u8 alpha = (s32)(255.0f * LerpRange(0.0f, w / 2.0f, 0.3f, 1.0f, d));
                 u32 tints[2];  // the swatch colour and its frame
                 tints[0] = (this->vehicle->colors[i] & 0xFFFFFF) | (alpha << 24);
                 tints[1] = (alpha << 24) | 0xFFFFFF;
                 if (sx > x && sx + cell < x + w) {
-                    DrawArtPictureRect(this->art, sx, y, lbl_80563758, cell, h, 3, tints[0]);
-                    DrawArtPictureRect(this->art, sx, y, lbl_80563758, cell, h, 6, tints[1]);
+                    DrawArtPictureRect(this->art, sx, y, 0.0f, cell, h, 3, tints[0]);
+                    DrawArtPictureRect(this->art, sx, y, 0.0f, cell, h, 6, tints[1]);
                 } else if (sx > x) {
                     f32 vis = cell - (sx + cell - (x + w));
                     f32 u = vis / cell;
-                    DrawCroppedPicture(this->art, 3, sx, y, vis, h, lbl_80563758, lbl_80563758, u, lbl_80563764, tints[0]);
-                    DrawCroppedPicture(this->art, 6, sx, y, vis, h, lbl_80563758, lbl_80563758, u, lbl_80563764, tints[1]);
+                    DrawCroppedPicture(this->art, 3, sx, y, vis, h, 0.0f, 0.0f, u, 1.0f, tints[0]);
+                    DrawCroppedPicture(this->art, 6, sx, y, vis, h, 0.0f, 0.0f, u, 1.0f, tints[1]);
                 } else {
                     f32 vis = cell - (x - sx);
                     f32 u = (cell - vis) / cell;
-                    DrawCroppedPicture(this->art, 3, x, y, vis, h, u, lbl_80563758, lbl_80563764, lbl_80563764, tints[0]);
-                    DrawCroppedPicture(this->art, 6, x, y, vis, h, u, lbl_80563758, lbl_80563764, lbl_80563764, tints[1]);
+                    DrawCroppedPicture(this->art, 3, x, y, vis, h, u, 0.0f, 1.0f, 1.0f, tints[0]);
+                    DrawCroppedPicture(this->art, 6, x, y, vis, h, u, 0.0f, 1.0f, 1.0f, tints[1]);
                 }
             }
         }
@@ -952,28 +934,28 @@ void ColorPick::Draw(void) {
                 gArtSet* art = GetBlinkerArt(0);
                 f32 ah = GetArtHeight(art, 1);
                 f32 over = h - ah;
-                f32 ay = y - over * lbl_80563784;
-                f32 gap = lbl_80563794 + this->leftFlash;
-                DrawArtPictureAtPosition(art, 1, x - GetPictureWidth(art, 1) - gap, ay, lbl_80563758);
+                f32 ay = y - over / 2.0f;
+                f32 gap = 4.0f + this->leftFlash;
+                DrawArtPictureAtPosition(art, 1, x - GetPictureWidth(art, 1) - gap, ay, 0.0f);
             }
             if (this->color < this->vehicle->num_colors - 1) {
                 gArtSet* art = GetBlinkerArt(1);
                 f32 over = h - GetArtHeight(art, 1);
-                f32 ay = y - over * lbl_80563784;
-                DrawArtPictureAtPosition(art, 1, lbl_80563794 + this->rightFlash + (x + w), ay,
-                            lbl_80563758);
+                f32 ay = y - over / 2.0f;
+                DrawArtPictureAtPosition(art, 1, 4.0f + this->rightFlash + (x + w), ay,
+                            0.0f);
             }
-            f32 l = this->leftFlash - lbl_80563764;
-            this->leftFlash = lbl_80563758 > l ? lbl_80563758 : l;
-            f32 r = this->rightFlash - lbl_80563764;
-            this->rightFlash = lbl_80563758 > r ? lbl_80563758 : r;
+            f32 l = this->leftFlash - 1.0f;
+            this->leftFlash = 0.0f > l ? 0.0f : l;
+            f32 r = this->rightFlash - 1.0f;
+            this->rightFlash = 0.0f > r ? 0.0f : r;
         }
     } else {
         f32 x = this->x;
         f32 y = this->y;
         f32 w = this->w;
         f32 h = this->h;
-        DrawStyledLabel(0xCC, x + lbl_80563784 * w, y + lbl_80563784 * h, lbl_80563758, w, h, lbl_80563764, this->label, 0, 0);
+        DrawStyledLabel(0xCC, x + 0.5f * w, y + 0.5f * h, 0.0f, w, h, 1.0f, this->label, 0, 0);
     }
 }
 
@@ -1150,21 +1132,5 @@ int JoinLeaveWidget::Key(int key) {
 extern "C" {
 
 // .sdata2 constants owned by this unit (0x80563750-0x80563798), in address order.
-extern const float lbl_80563758 = 0.0f;
-extern const float lbl_8056375C = 0.43f;
-extern const float lbl_80563760 = 0.37f;
-extern const float lbl_80563764 = 1.0f;
-extern const float lbl_80563768 = 1000.0f;
-extern const float lbl_8056376C = 250.0f;
-extern const float lbl_80563770 = -1.0f;
-extern const float lbl_80563774 = -2.0f;
-extern const float lbl_80563778 = 3.0f;
-extern const float lbl_8056377C = 5.0f;
-extern const float lbl_80563780 = 3.5f;
-extern const float lbl_80563784 = 0.5f;
-extern const float lbl_80563788 = 0.3f;
-extern const float lbl_8056378C = 0.7f;
-extern const float lbl_80563790 = 255.0f;
-extern const float lbl_80563794 = 4.0f;
 
 }  // extern "C"

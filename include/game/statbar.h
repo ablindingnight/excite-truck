@@ -12,10 +12,6 @@ void DrawColoredText(const char* text, u8* font, f32 x, f32 y, s32 color, int al
 int SafeSprintf(char* buf, int n, const char* fmt, ...);
 const char* GetLocalizedString(const char* key);
 extern const s32 kStatLevelThresholds[3];  // stat level thresholds (mroll.cpp)
-extern const f32 lbl_80563758;     // 0.0
-extern const f32 lbl_8056375C;     // 0.43
-extern const f32 lbl_80563760;     // 0.37
-extern const f32 lbl_80563764;     // 1.0
 }
 
 // One stat bar: a menu state that draws one stat's caption (vtable lbl_80342734 in mroll). Every member is inline:
@@ -53,12 +49,12 @@ public:
             char buf[0x1E];
             SafeSprintf(buf, 0x1E, "UICar:STAT_%i_TEXT_%i", index, lvl);
             int align = 10;
-            f32 size = lbl_8056375C;
+            f32 size = 0.43f;
             if (*flag) {
-                size = lbl_80563760;
+                size = 0.37f;
                 align = 9;
             }
-            DrawColoredText(GetLocalizedString(buf), font, x, y, -0x100, align, size, lbl_80563758, lbl_80563764);
+            DrawColoredText(GetLocalizedString(buf), font, x, y, -0x100, align, size, 0.0f, 1.0f);
         }
     }
     virtual void Set(int i, s32* v, u8* f) {
