@@ -164,13 +164,6 @@ void GetRandomRingFrame(MWMtx* m) {
 }
 
 
-// PROVISIONAL complete XYZ installation returns the actual working record.
-static inline RVec3& MWInstallDirection3(RVec3* dst, f32 x, f32 y, f32 z) {
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
-    return *dst;
-}
 void KeepBodyOnRing(MWBody* b, f32 speed) {
     MWVec4 p(b->pos.x, b->pos.y, b->pos.z);
     ValVec3 velocity;
@@ -219,7 +212,7 @@ void KeepBodyOnRing(MWBody* b, f32 speed) {
         velocity.x = t.x;
         velocity.z = t.y;
         b->vel = MWVec4(velocity);
-        RVec3& acceleration = MWInstallDirection3(&a, b->accel.x, b->accel.y, b->accel.z);
+        a.Set(b->accel.x, b->accel.y, b->accel.z);
         f32 h;
         f32 depth;
         { // PROVISIONAL complete response snapshot, actual caller body root.
@@ -228,7 +221,7 @@ void KeepBodyOnRing(MWBody* b, f32 speed) {
             axisX.Set(b->x.x, b->x.y, b->x.z);
         }
         V2C zz(axisZ.x, axisZ.z);
-        acceleration.y = -2.5f * AddScaledF(zz.x * e.x, e.y, zz.y);
+        a.y = -2.5f * AddScaledF(zz.x * e.x, e.y, zz.y);
         h = GetHeightfieldHeight(&n, p.x, p.z);
         depth = p.y - h;
         depth = 0.0f > depth ? 0.0f : depth;
@@ -238,15 +231,15 @@ void KeepBodyOnRing(MWBody* b, f32 speed) {
             f32 u3 = Mul(u * u, u);
             f32 v3 = Mul(v * v, v);
             // Two complete scaled-vector additions; keep each lane X then Z.
-            acceleration.x = acceleration.x + axisX.x * u3;
-            acceleration.y = acceleration.y + axisX.y * u3;
-            acceleration.z = acceleration.z + axisX.z * u3;
-            acceleration.x = acceleration.x + axisZ.x * v3;
-            acceleration.y = acceleration.y + axisZ.y * v3;
-            acceleration.z = acceleration.z + axisZ.z * v3;
-            TScale(&acceleration, &acceleration, 0.98f);
+            a.x = a.x + axisX.x * u3;
+            a.y = a.y + axisX.y * u3;
+            a.z = a.z + axisX.z * u3;
+            a.x = a.x + axisZ.x * v3;
+            a.y = a.y + axisZ.y * v3;
+            a.z = a.z + axisZ.z * v3;
+            TScale(&a, &a, 0.98f);
         }
-        b->accel = MWVec4(acceleration.x, acceleration.y, acceleration.z);
+        b->accel = MWVec4(a.x, a.y, a.z);
     }
 }
 
