@@ -1030,7 +1030,6 @@ int fn_80268BA4(int mode) {
 
 void SnapToGround(f32* pos);  // drop onto the ground
 
-static inline f32 Dot4_hm(f32 ax, f32 ay, f32 bx, f32 by) { return ax * bx + ay * by; }  /* Helper name unproven */
 static inline void ScalePerpendicular(V2* d, f32 inv) {
     const f32 x = d->x * inv;
     d->x = d->y * inv;
@@ -1051,7 +1050,7 @@ void BuildFixedCameraFrame(CamPose* rec, const IdealPoint* seg, f32 t, f32 angle
     pos.y = Lerp(seg->pos.y, next->pos.y, t);
     d.x = Lerp(seg->dir.x, next->dir.x, t);
     d.y = Lerp(seg->dir.y, next->dir.y, t);
-    inv = 1.0f / (f32)sqrt(Dot4_hm(d.x, d.y, d.x, d.y));
+    inv = 1.0f / (f32)sqrt(Len2(d.x, d.y));
     f32 px;
     f32 c;
     f32 off;
