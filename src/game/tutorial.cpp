@@ -30,7 +30,7 @@
 extern "C" {
 int strcasecmp(const char* a, const char* b);
 void DebugPrint(const char* fmt, ...);  // debug print
-int SafeSprintf(char* buf, u32 size, const char* fmt, ...);  // snprintf
+void SafeSprintf(char* buf, int size, const char* fmt, ...);  // snprintf
 s32 LoadTextureByName(const char* name, int flags);  // load texture
 void gxForgetTexture(s32 tex);
 void RestartPhysics(void);
@@ -69,6 +69,7 @@ extern "C" ILayout* LoadOverlayLayout(const char* name);
 // compiler emits vtables in reverse declaration order (target .data: Task, ISubTaskMgr, StuntWatcher).
 #include "game/stuntwatch.h"
 #include "game/keycode.h"
+#include "game/readbound.h"
 
 // The race's per-mode hooks (0x2C vtable, all pure).
 class ISubTaskMgr {
@@ -1704,14 +1705,6 @@ struct LineHit {
 };
 
 
-/* Helper name unproven */
-static inline void ReadBound(ValueNode* n, int k, TVec2* w) {
-    char key[0x10];
-    SafeSprintf(key, sizeof(key), "bound%d", k);
-    ValPoint p = n->GetPoint(key);
-    w->x = p.x;
-    w->y = p.y;
-}
 
 
 // name unproven

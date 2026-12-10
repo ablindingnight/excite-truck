@@ -479,6 +479,7 @@ public:
 
 #include "game/zoneresults.h"
 #include "game/tscale.h"
+#include "game/readbound.h"
 
 namespace {
 class RingChalMaster : public GameMode {
@@ -1753,14 +1754,6 @@ static inline void Normalize(V2& v) {
     v.y *= inv;
 }
 
-/* Helper name unproven */
-static inline void ReadBound(ValueNode* n, int k, V2* w) {
-    char b[0x10];
-    SafeSprintf(b, 0x10, "bound%d", k);
-    ValPoint p = n->GetPoint(b);
-    w->x = p.x;
-    w->y = p.y;
-}
 
 // Name and ownership PROVISIONAL. Real two-edge loop follows the exact TechDemo idiom.
 static inline int RespawnLongestSide(const V2* points) {
