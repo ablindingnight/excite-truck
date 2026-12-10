@@ -416,8 +416,8 @@ static inline void DrawPlacedMarkers(Basis* basis, f32 x, f32 y, f32 w, f32 h, f
                 rel.y *= s;
                 rel.z *= s;
             }
-            if (PSVECDotProduct((const Vec*)&rel, (const Vec*)&rel) > (w / 2.0f) * (w / 2.0f)) {
-                PSVECNormalize((const Vec*)&rel, (Vec*)&rel);
+            if (PSVECDotProduct(&rel, &rel) > (w / 2.0f) * (w / 2.0f)) {
+                PSVECNormalize(&rel, &rel);
                 rel.x *= w / 2.0f;
                 rel.y *= w / 2.0f;
                 rel.z *= w / 2.0f;
@@ -450,14 +450,14 @@ static inline void DrawFinalMarker(SFMarker* m, Basis* basis, const Vec2& tp, f3
         rel.y *= s;
         rel.z *= s;
     }
-    if (PSVECDotProduct((const Vec*)&rel, (const Vec*)&rel) < (w / 2.0f) * (w / 2.0f)) {
+    if (PSVECDotProduct(&rel, &rel) < (w / 2.0f) * (w / 2.0f)) {
         f32 size;
         f32 fade;
         f32 a;
         delta.x = tp.x - m->pos.x;
         delta.y = tp.y - m->pos.y;
         size = GetPictureWidth(m->art, 0);
-        fade = Ease(1.0f - PSVECDotProduct((const Vec*)&rel, (const Vec*)&rel) / ((w / 2.0f) * (w / 2.0f)));
+        fade = Ease(1.0f - PSVECDotProduct(&rel, &rel) / ((w / 2.0f) * (w / 2.0f)));
         a = 255.0f * fade;
         DrawRotatedPicture(m->art, 0, ARGB((int)(a < 0.0f ? a - 0.5f : 0.5f + a), 0xFF, 0xFF, 0xFF),
                     c.x + rel.x, c.y + rel.y, 0.0f, size, size, m->angle + m->unk10);
@@ -530,11 +530,11 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
         dx = dir.x;
         SetXYZ(&basis.fwd, dx, dy, 0.0f);
     }
-    PSVECNormalize((const Vec*)&basis.fwd, (Vec*)&basis.fwd);
+    PSVECNormalize(&basis.fwd, &basis.fwd);
     basis.up.x = 0.0f;
     basis.up.y = 0.0f;
     basis.up.z = 1.0f;
-    PSVECCrossProduct((const Vec*)&basis.fwd, (const Vec*)&basis.up, (Vec*)&basis.right);
+    PSVECCrossProduct(&basis.fwd, &basis.up, &basis.right);
     if (GetWorldRaceOpts()->flags & 2) {
         basis.right.x *= -1.0f;
         basis.right.y *= -1.0f;
@@ -615,10 +615,10 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
             rel.y *= s;
             rel.z *= s;
         }
-        if (!(PSVECDotProduct((const Vec*)&rel, (const Vec*)&rel) < (w / 2.0f) * (w / 2.0f))) {
+        if (!(PSVECDotProduct(&rel, &rel) < (w / 2.0f) * (w / 2.0f))) {
             continue;
         }
-        fade = Ease(1.0f - PSVECDotProduct((const Vec*)&rel, (const Vec*)&rel) / ((w / 2.0f) * (w / 2.0f)));
+        fade = Ease(1.0f - PSVECDotProduct(&rel, &rel) / ((w / 2.0f) * (w / 2.0f)));
         d = map->trucks;
         {
             f32 px;

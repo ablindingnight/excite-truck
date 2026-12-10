@@ -111,7 +111,7 @@ int FindNearestTerChunk(const ValVec3* pos) {
     f32 best = 1e8f;
     int nearest = 0;
     for (int i = 0; i < gTerrainChunkCount; i++) {
-        f32 d = PSVECSquareDistance((const Vec*)pos, (const Vec*)&gTerrainChunks[i].pos);
+        f32 d = PSVECSquareDistance(pos, &gTerrainChunks[i].pos);
         if (d < best) {
             best = d;
             nearest = i;

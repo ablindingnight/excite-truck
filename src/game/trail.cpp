@@ -690,8 +690,8 @@ void DustTrail::Impact(const TrailEvent* e) {
         GetEfxCar(e->who);
         h = 0.5f * (f32)__fabs(e->vel.y);
         m.y = e->dir;
-        PSVECCrossProduct((const Vec*)&m.y, (const Vec*)(&(const RVec3&)RVec3(0.0f, 0.0f, 1.0f)), (Vec*)&m.x);
-        PSVECCrossProduct((const Vec*)&m.x, (const Vec*)&m.y, (Vec*)&m.z);
+        PSVECCrossProduct(&m.y, &(const RVec3&)RVec3(0.0f, 0.0f, 1.0f), &m.x);
+        PSVECCrossProduct(&m.x, &m.y, &m.z);
         pr = &rot;
         cs = cos(3.1415927f / n);
         sn = sin(3.1415927f / n);

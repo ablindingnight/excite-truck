@@ -481,7 +481,7 @@ static inline int FacingMode(const PlainValMatrix* f, const PVec* axis) {
     d.x = f->origin.x - cam->origin.x;
     d.y = f->origin.y - cam->origin.y;
     d.z = f->origin.z - cam->origin.z;
-    int behind = PSVECDotProduct((const Vec*)&d, (const Vec*)axis) < 0.0f;
+    int behind = PSVECDotProduct(&d, axis) < 0.0f;
     return (behind ? 0x10 : 0x20) | 1;
 }
 
@@ -1571,7 +1571,7 @@ inline StaticOb::StaticOb(ObstacleObjDesc* d, const PlainValMatrix* f, PlainValM
             for (; j < d->shadow.count; j++) {
                 PVec n;
                 RotVec(&frame, &d->shadow.groups[j].normal, &n);
-                if (PSVECDotProduct((const Vec*)light, (const Vec*)&n) < 0.0f) {
+                if (PSVECDotProduct(light, &n) < 0.0f) {
                     mask &= ~(1 << d->shadow.groups[j].id);
                 }
             }

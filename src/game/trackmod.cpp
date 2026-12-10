@@ -422,15 +422,15 @@ void CalculateBillboardFrame(TFrame* f) {
     f->y.y = 1.0f;
     f->y.z = 0.0f;
     NegInto(&f->z, cam->dir, -1.0f);
-    PSVECCrossProduct((const Vec*)&f->y, (const Vec*)&f->z, (Vec*)&f->x);
-    if (PSVECDotProduct((const Vec*)&f->x, (const Vec*)&f->x) > 0.0001f) {
-        PSVECNormalize((const Vec*)&f->x, (Vec*)&f->x);
+    PSVECCrossProduct(&f->y, &f->z, &f->x);
+    if (PSVECDotProduct(&f->x, &f->x) > 0.0001f) {
+        PSVECNormalize(&f->x, &f->x);
     } else {
         f->x.x = 1.0f;
         f->x.y = 0.0f;
         f->x.z = 0.0f;
     }
-    PSVECCrossProduct((const Vec*)&f->z, (const Vec*)&f->x, (Vec*)&f->y);
+    PSVECCrossProduct(&f->z, &f->x, &f->y);
 }
 
 u8* GetTObjData(TObj* o) { return (u8*)&o->d2C; }
@@ -622,7 +622,7 @@ void CopyVector3Components(f32* dst, const PlainRVec3& src) {
 
 f32 TrackAtan2(f32 y, f32 x) { return atan2(y, x); }
 
-void NormalizeVec3(TVec* v) { PSVECNormalize((const Vec*)v, (Vec*)v); }
+void NormalizeVec3(TVec* v) { PSVECNormalize(v, v); }
 }
 
 SkyTMH::~SkyTMH(void) { obj = 0; }
@@ -703,7 +703,7 @@ inline void SunTMH::Apply(void) {
     SetRenderLightColor(color);
     SetSunColor(color);
     NegInto(&d, dir, -1.0f);
-    PSVECNormalize((const Vec*)&d, (Vec*)&d);
+    PSVECNormalize(&d, &d);
     h = sqrt(Sq(d.x) + Sq(d.z));
     f32 yy = d.y;
     ny = -yy;

@@ -75,7 +75,7 @@ int PickTerrainAtScreen(ValVec3* out, ValVec3* outNormal, s16* hint, const Plain
     dir.x += cam->basis.y.x * dy;
     dir.y += cam->basis.y.y * dy;
     dir.z += cam->basis.y.z * dy;
-    PSVECNormalize((const Vec*)&dir, (Vec*)&dir);
+    PSVECNormalize(&dir, &dir);
     if (hint == NULL) {
         hint = localHint;
     }

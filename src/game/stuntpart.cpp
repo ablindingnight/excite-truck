@@ -369,7 +369,7 @@ void UpdateStuntTrail(StuntPart* p, const StuntCar* car, f32 dt) {
                 Vec a = car->spin;
                 f32 t = i / 8.0f;
                 Vec b = n;
-                f32 m = -PSVECMag((const Vec*)&car->vel);
+                f32 m = -PSVECMag(&car->vel);
                 f32 unitWeight = 1.0f;
                 f32 k = m * gStuntTrailStepScale;
                 f32 spinScale = t * k * unitWeight;

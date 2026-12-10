@@ -653,7 +653,7 @@ namespace {
 class DriftTracker : public TimedTracker {
     f32 DriftAmount(const RaceCarRec* rc, u8 was) const {
         f32 spd = rc->speed;
-        f32 side = AbsD(PSVECDotProduct((const Vec*)&rc->vel, (const Vec*)&rc->mtx.rot.x));
+        f32 side = AbsD(PSVECDotProduct(&rc->vel, &rc->mtx.rot.x));
         f32 k = was ? 0.15f : 0.35f;
         f32 fade = 1.0f - 8.0f * ground;
         fade = fade > 0.0f ? fade : 0.0f;
@@ -715,7 +715,7 @@ public:
 
     int Sliding(const RaceCarRec* rc, u8 was, f32 spd) {
         if (NearZero(rc->f2690) && spd > 5.0f && ground < 0.5f) {
-            f32 side = AbsD(PSVECDotProduct((const Vec*)&rc->vel, (const Vec*)&rc->mtx.rot.x));
+            f32 side = AbsD(PSVECDotProduct(&rc->vel, &rc->mtx.rot.x));
             return side > spd * (was ? 0.15f : 0.35f);
         }
         return 0;
