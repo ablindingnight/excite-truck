@@ -41,12 +41,6 @@ extern f32 __float_epsilon[];  // FLT_EPSILON
 
 #define CLAMP01(x) ((x) = MIN(1.0f, (x)), (x) = MAX((x), 0.0f))
 
-static inline f32 UnlerpClamped(f32 a, f32 b, f32 x) {
-    f32 t = MIN(1.0f, (x - a) / (b - a));
-    t = MAX(t, 0.0f);
-    return t;
-}
-
 
 CollVolume::CollVolume(void) {
     desc = 0;
@@ -226,9 +220,9 @@ s32 CollVolume::FillPacket(RPacket* p) {
         v[1] = 0.0f;
         v[2] = 0.0f;
     }
-    p->rot[0] = 0.5f + Lerp(0.0f, 65535.0f, UnlerpClamped(-6.2831855f, 6.2831855f, v[0]));
-    p->rot[1] = 0.5f + Lerp(0.0f, 65535.0f, UnlerpClamped(-6.2831855f, 6.2831855f, v[1]));
-    p->rot[2] = 0.5f + Lerp(0.0f, 65535.0f, UnlerpClamped(-6.2831855f, 6.2831855f, v[2]));
+    p->rot[0] = 0.5f + LerpRange(-6.2831855f, 6.2831855f, 0.0f, 65535.0f, v[0]);
+    p->rot[1] = 0.5f + LerpRange(-6.2831855f, 6.2831855f, 0.0f, 65535.0f, v[1]);
+    p->rot[2] = 0.5f + LerpRange(-6.2831855f, 6.2831855f, 0.0f, 65535.0f, v[2]);
     return 0x14;
 }
 
