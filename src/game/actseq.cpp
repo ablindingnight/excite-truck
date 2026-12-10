@@ -218,7 +218,7 @@ void InitializeRumbleSound(void) {
     }
 }
 
-void fn_801D47F4(void) { ResetActionSequences(); }
+void ActSeqResetAll(void) { ResetActionSequences(); }
 
 void UpdateActionSequencesAndRumble(void) {
     UpdateActionSequences();
@@ -259,9 +259,9 @@ int fn_801D5A1C(ActionSequence* s);
 int fn_801D5A24(ActionSequence* s);
 int FindActionSequenceHandle(ActionSequence* s, const int* ids, int n);
 
-f32 fn_801D48F4(ActionSequence* s) { return GetActionSequenceResetTime(s); }
+f32 ActSeqGetResetTime(ActionSequence* s) { return GetActionSequenceResetTime(s); }
 
-u8 fn_801D48F8(ActionSequence* s) { return GetActSeqTriggerResets(s); }
+u8 ActSeqTriggerResets(ActionSequence* s) { return GetActSeqTriggerResets(s); }
 
 int fn_801D48FC(ActionSequence* s) { return fn_801D5A14(s); }
 
@@ -269,7 +269,7 @@ int fn_801D4900(ActionSequence* s) { return fn_801D5A1C(s); }
 
 int fn_801D4904(ActionSequence* s) { return fn_801D5A24(s); }
 
-int fn_801D4908(ActionSequence* s, const int* ids, int n) { return FindActionSequenceHandle(s, ids, n); }
+int ActSeqFindHandle(ActionSequence* s, const int* ids, int n) { return FindActionSequenceHandle(s, ids, n); }
 
 }  // extern "C"
 
@@ -378,9 +378,9 @@ int ActionSequence::Handles(const int* ids, int n) {
     return 0;
 }
 
-extern "C" void fn_801D50A8(ActionSequence* s) { s->StartForward(); }
+extern "C" void ActSeqStartForward(ActionSequence* s) { s->StartForward(); }
 
-extern "C" void fn_801D50B0(ActionSequence* s) { s->StartReverse(); }
+extern "C" void ActSeqStartReverse(ActionSequence* s) { s->StartReverse(); }
 
 void ActionSequence::Update(void) {
     if (state == 2) {
@@ -572,9 +572,9 @@ void StartActionSequence(ActionSequence* s, int forward) {
     for (int i = 0; i < gActionSequences.count; i++) {
         if (gActionSequences.data[i] == s) {
             if (forward) {
-                fn_801D50A8(s);
+                ActSeqStartForward(s);
             } else {
-                fn_801D50B0(s);
+                ActSeqStartReverse(s);
             }
             return;
         }

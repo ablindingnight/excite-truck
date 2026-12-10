@@ -1036,7 +1036,7 @@ extern "C" {
 RaceCarRec* GetRaceCarRec(int id);
 void fn_80198EA0(int car);
 int fn_801D48FC(s32 handle);
-int fn_801D4908(s32 handle, f32* pos, int n);
+int ActSeqFindHandle(s32 handle, f32* pos, int n);
 void ResetGroundHint(void* q);
 f32 fn_801DDC8C(void* q, f32 x, f32 z);
 int FindGroundLayersAt(void* q, f32 x, f32 z, f32* out, f32 eps, int n);
@@ -1517,7 +1517,7 @@ inline void ThrowTracker::RateTarget(int i, int alive) {
                             int n;
                             ResetGroundHint(q);
                             n = FindGroundLayersAt(q, o->mtx.pos.x, o->mtx.pos.z, at, 1e-7f, 10);
-                            if (fn_801D4908(h, at, n)) {
+                            if (ActSeqFindHandle(h, at, n)) {
                                 targets[i].state = 4;
                                 targets[i].timer = 1.0f;
                             }

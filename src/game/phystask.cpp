@@ -134,7 +134,7 @@ void fn_801AD5EC(void);
 void StoreCenterLineLength(void);
 void InitInterlude(void);
 void InitializeWeatherSounds(void);
-void fn_801D47F4(void);
+void ActSeqResetAll(void);
 void SetEventHandler(int type, s32 (*fn)(void*));
 void ResetRacePhysics(void);
 void fn_801B2C6C(void);
@@ -1012,7 +1012,7 @@ void InitializeRacePhysics(s32 stream) {
     InitInterlude();
     gPhysicsClock.Reset();
     InitializeWeatherSounds();
-    fn_801D47F4();
+    ActSeqResetAll();
     SetEventHandler(9, (s32 (*)(void*))HandlePhobPrintEvent);
     Seeds();
     fn_80127464();

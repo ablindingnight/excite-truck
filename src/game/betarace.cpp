@@ -876,7 +876,7 @@ DeityCar* GetDeityCarByIndex(int id);
 DeityCar* GetDeityCar(int id);
 void TryShowPopup(int a, int b);
 void AppendPhysEvent(int type, void* data, int size);
-f32 fn_801D48F4(void* obj);
+f32 ActSeqGetResetTime(void* obj);
 void TutorialEvent(int a, int id, int b);
 void StartActionSequenceWithRumble(void* obj, int a, int b, V3* pos);
 void AwardBetaCar(int id, int kind, f32 v);
@@ -1788,14 +1788,14 @@ void BetaCar::Update(PickupList* stars, PuddleList* puddles) {
                         ev.sfx = 0x97;
                         AppendPhysEvent(10, &ev, sizeof(ev));
                     }
-                    e->respawn = fn_801D48F4(e->objs[e->which]);
+                    e->respawn = ActSeqGetResetTime(e->objs[e->which]);
                     got = 1;
                     e->hit[mineIndex] = 0;
                 } else {
                     got = 0;
                 }
             } else if ((f32)__fabs(e->respawn) <= __float_epsilon[0] && PSVECSquareDistance((const Vec*)work.position, (const Vec*)e->pos) < 25.0f) {
-                e->respawn = fn_801D48F4(e->objs[e->which]);
+                e->respawn = ActSeqGetResetTime(e->objs[e->which]);
                 got = 1;
             } else {
                 got = 0;
@@ -3023,9 +3023,9 @@ public:
 
 extern "C" {
 #ifdef __MWERKS__
-int fn_801D48F8(void* seq);  // defined u8 in actseq.cpp (its tail call needs the clrlwi); narrowing this caller drops BetaMaster::Update
+int ActSeqTriggerResets(void* seq);  // defined u8 in actseq.cpp (its tail call needs the clrlwi); narrowing this caller drops BetaMaster::Update
 #else
-u8 fn_801D48F8(void* seq);  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
+u8 ActSeqTriggerResets(void* seq);  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
 #endif
 int fn_801D4904(void* seq);
 int fn_801D4900(void* seq);
@@ -3123,7 +3123,7 @@ inline void Pickup::Update(void) {  /* Helper name unproven */
     if (hB8) {
         SpinStar(this);
     }
-    if (fn_801D48F8(objs[which]) || fn_801D4904(objs[which])) {
+    if (ActSeqTriggerResets(objs[which]) || fn_801D4904(objs[which])) {
         f32 r = respawn - 0.016683351f;
         if (0.0f > r) {
             r = 0.0f;
