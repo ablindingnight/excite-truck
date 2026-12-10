@@ -141,7 +141,7 @@ int TestSphereVisibility(const ValVec3* c, u8* clip, f32 r);
 const ValVec3* GetLightDirection(void);
 s32 SwapCullMode(s32 v);
 s32 LoadTextureByName(const char* name, s32 key);
-s32 fn_802CAC44(const char* name, s32 kind);
+s32 LoadTextureKind(const char* name, s32 kind);
 void gxForgetTexture(s32 id);
 const char* GetTextureName(s32 id);
 int HasTextureZHint(s32 id);
@@ -452,7 +452,7 @@ void LoadTextureWithPrefix(MSurf* s, s32 inst, int sorted, const char* prefix) {
         }
     }
     u32 type = s->type;
-    s32 tex = fn_802CAC44(name, type);
+    s32 tex = LoadTextureKind(name, type);
     u16 prio;
     if (sorted) {
         prio = fn_802C5BEC(type, HasTextureZHint(tex));

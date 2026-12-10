@@ -289,7 +289,7 @@ void gxForgetTexture(s32 id);
 void DropTextureRef(s32 id);
 TexListEntry* AllocTexListEntry(void);
 TTHeader* CreateTextureHeader(u16 w, u16 h, u8 a, u8 b, u16 c, u8 d);
-void fn_802CB3F4(void* gx);
+void ReleaseTexResources(void* gx);
 void fn_802CB3F8(const char* name, const char* what);
 void MoveMipLoad(MipLoad** to, MipLoad** from, MipLoad* l);
 void UnlinkMipLoadNode(MipLoad** list, MipLoad* l);
@@ -576,7 +576,7 @@ s32 LoadTextureByName(const char* name, s32 key) { return LoadTextureFile(name, 
 
 s32 LoadTextureResourceHeader(const char* name, TTHeader* res) { return LoadTextureFile(name, 0, res, 14); }
 
-s32 fn_802CAC44(const char* name, s32 kind) { return LoadTextureFile(name, 0, 0, kind); }
+s32 LoadTextureKind(const char* name, s32 kind) { return LoadTextureFile(name, 0, 0, kind); }
 
 void gxForgetTexture(s32 id) {
     if (id == -1) {
@@ -795,7 +795,7 @@ void* LoadTextureMip0(void* res, u32 data, s32 kind) {
     return CreateSceneTexture(h, gMip0Name, 0, data, kind);
 }
 
-void fn_802CB3F4(void* gx) { ReleaseTextureResources(gx); }
+void ReleaseTexResources(void* gx) { ReleaseTextureResources(gx); }
 
 void fn_802CB3F8(const char* name, const char* what) {}
 
@@ -902,7 +902,7 @@ void UnloadTextureMip(s32 id) {
     MipSlot* s = &c->slots[id];
     if (s->state == 2) {
         TexListEntry* t = &gTextureList[id];
-        fn_802CB3F4(t->mip0);
+        ReleaseTexResources(t->mip0);
         t->mip0 = 0;
         SimpleHeap* heap = TextureHeap(c);
         cursor = heap->ReleaseBlock(t->mip0Mem);
@@ -944,7 +944,7 @@ void ProcessTextureDiscards(TexCache* c, s32 frame) {
     while (d) {
         if (d->frame <= frame) {
             fn_802CB3F8(d->name, "DISCARDED");
-            fn_802CB3F4(d->gx);
+            ReleaseTexResources(d->gx);
             d->gx = 0;
             MoveMipDiscard(&c->freeDiscards, &c->discards, d);
             l = d->load;
