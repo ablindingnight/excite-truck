@@ -21,8 +21,6 @@
 #include "game/nearzero.h"
 
 
-
-
 // A named camera setup ("namedcam" entries in the camera file).
 struct NamedCam {
     NamedCam(void) {}
@@ -95,19 +93,6 @@ extern "C" void QuatSlerp(f32* out, const f32* a, const f32* b, f32 t);  // sler
 extern "C" void DebugPrint(const char* fmt, ...);  // debug print
 extern "C" f32 GetCamTransitionProgress(int i);
 
-static inline int SamePose(const CamPose* a, const CamPose* b) {
-    int same = NearZero(PSVECSquareDistance(&a->origin, &b->origin));
-    if (same) {
-        same = NearZero(PSVECSquareDistance(&a->basis.x, &b->basis.x));
-    }
-    if (same) {
-        same = NearZero(PSVECSquareDistance(&a->basis.y, &b->basis.y));
-    }
-    if (same) {
-        same = NearZero(PSVECSquareDistance(&a->basis.z, &b->basis.z));
-    }
-    return same;
-}
 
 // The rotation of a pose as a quaternion (x, y, z, w).
 static inline void PoseToQuat(const CamPose* p, f32* q) {
@@ -144,8 +129,20 @@ static inline void PoseToQuat(const CamPose* p, f32* q) {
 
 // Starts transition `slot` from pose a to pose b over `dur` (nothing to do when they already match).
 void StartNamedCamTransition(const CamPose* a, const CamPose* b, int slot, int kind, f32 fovA, f32 fovB, f32 dur) {
-    if (FAbs(fovA - fovB) <= __float_epsilon[0] && SamePose(a, b)) {
-        return;
+    if (FAbs(fovA - fovB) <= __float_epsilon[0]) {
+        int same = NearZero(PSVECSquareDistance(&a->origin, &b->origin));
+        if (same) {
+            same = NearZero(PSVECSquareDistance(&a->basis.x, &b->basis.x));
+        }
+        if (same) {
+            same = NearZero(PSVECSquareDistance(&a->basis.y, &b->basis.y));
+        }
+        if (same) {
+            same = NearZero(PSVECSquareDistance(&a->basis.z, &b->basis.z));
+        }
+        if (same) {
+            return;
+        }
     }
     gNamedCamTransitions[slot].dur = dur;
     gNamedCamTransitions[slot].start = gPhysicsTime;
@@ -325,8 +322,6 @@ void TransformPointByMtx(CamVec3* out, const CamVec3* v, const CamPose* m);
 void InverseTransformPoint(CamVec3* out, const CamVec3* p, const CamPose* m);
 
 f32 gNamedCamPitch[4];  // smoothed pitch per slot
-
-
 
 
 // Where x lies between a and b (0 at a, 1 at b).
