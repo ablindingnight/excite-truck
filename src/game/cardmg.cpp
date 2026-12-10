@@ -248,10 +248,6 @@ void InitializeCarDamage(CarBody* p, CarDesc* desc) {
 
 struct RVec3;
 
-// A rotation plus position, filled from euler angles (Mtx33::SetEuler, modeinl.cpp). Name unproven.
-struct EulerFrame : Mtx33 {
-    EVec pos;  // offset 0x24
-};
 
 extern "C" {
 s32 RandomInt(int a, int b);
@@ -334,7 +330,7 @@ void UpdateHingedParts(CarBody* p) {
             }
             s->angle = s->angle + 0.016683351f * s->spin;
             s->angle = MaxF(s->angle, -0.044999998f);
-            EulerFrame m;
+            DFrame m;
             m.pos = s->on->pos;
             EVec* hub = p->ease + s->hub;
             m.pos.x += hub->x;
@@ -344,9 +340,9 @@ void UpdateHingedParts(CarBody* p) {
             TScale(&e, &d->axis, s->angle);
             EVec er;
             MulVec(&er, &e, &s->on->rot);
-            m.SetEuler(er.y, er.x, er.z);
+            m.rot.SetEuler(er.y, er.x, er.z);
             s->prev = s->cur;
-            ComposeFrameTransform(&s->cur, (DFrame*)&p->world, (DFrame*)&m);
+            ComposeFrameTransform(&s->cur, (DFrame*)&p->world, &m);
             if (!s->valid) {
                 s->valid = 1;
                 s->prev = s->cur;
@@ -358,7 +354,7 @@ void UpdateHingedParts(CarBody* p) {
                 s->angle = 2.0f * ClampF(s->angle, 0.0f, s->limit) - s->angle;
                 s->spin = -s->spin;
             }
-            EulerFrame m;
+            DFrame m;
             m.pos = s->on->pos;
             EVec* hub = p->ease + s->hub;
             m.pos.x += hub->x;
@@ -368,19 +364,19 @@ void UpdateHingedParts(CarBody* p) {
             TScale(&e, &d->axis, s->angle);
             EVec er;
             MulVec(&er, &e, &s->on->rot);
-            m.SetEuler(er.y, er.x, er.z);
+            m.rot.SetEuler(er.y, er.x, er.z);
             s->prev = s->cur;
             if (GetPhysicsRaceOpts()->flags & 2) {
                 DFrame cf = *(DFrame*)&p->world;
                 cf.rot.x.x *= -1.0f;
                 cf.rot.x.y *= -1.0f;
                 cf.rot.x.z *= -1.0f;
-                ComposeFrameTransform(&s->cur, &cf, (DFrame*)&m);
+                ComposeFrameTransform(&s->cur, &cf, &m);
                 s->cur.rot.x.x *= -1.0f;
                 s->cur.rot.x.y *= -1.0f;
                 s->cur.rot.x.z *= -1.0f;
             } else {
-                ComposeFrameTransform(&s->cur, (DFrame*)&p->world, (DFrame*)&m);
+                ComposeFrameTransform(&s->cur, (DFrame*)&p->world, &m);
             }
             if (!s->valid) {
                 s->valid = 1;
