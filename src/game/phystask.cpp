@@ -6,6 +6,7 @@
 // Types include PCAR, ACAR, TRLR, STAT, BALL and OBST. UpdatePhysicsTick is the tick; PackPhysicsState
 // builds the state packet each frame; AppendPhysEvent queues events for the world.
 // Talks to: physics, carbody, deity, physcol, cammgr, physreplay, weather, interlude, amaster.
+#include <string.h>
 #include "game/common.h"
 #include "game/physreplay.h"
 #include "game/csreplay.h"
@@ -43,8 +44,6 @@
 
 
 extern "C" {
-void* memset(void* dst, int c, u32 n);
-void* memcpy(void* dst, const void* src, u32 n);
 void SetHeightMorphWeight(int i, f32 v);
 void SetHeightMorphSpeed(int i, f32 v);
 int IsPlaybackFinished(void);

@@ -2,6 +2,7 @@
 // "CollisionSoundMan": picks and plays crash and scrape sounds from contacts, from pooled sound slots,
 // and registers replay message handlers so they replay too.
 // Talks to: sound, physreplay, deity, carbody.
+#include <string.h>
 #include "game/common.h"
 #include "game/phystask.h"
 #include "game/log.h"
@@ -84,7 +85,6 @@ void qsort(void*,unsigned long,unsigned long,int(*)(const void*,const void*));
 extern int gCollisionEffectFrames[8];
 extern CollisionSoundManager* gCollisionSoundManagerPtr;
 
-void* memset(void*,int,size_t);
 void SetEventHandler(int,void*);
 void PhysReplayUninstallEventHandler(void*);
 void __construct_array(void*,void*,void*,int,int);

@@ -2,6 +2,7 @@
 // terrain regions over its time window) and the water/lava overlay model lists that blend between
 // the groups' states. Names are guesses apart from the file names, keys and messages.
 // Time windows are start_t / stop_t. Talks to: phystask (morph weights in the packet), model, eve.
+#include <string.h>
 #include "game/common.h"
 #include "game/model.h"
 #include "game/mrender.h"
@@ -26,7 +27,6 @@ extern char kMorphRegion[];
 }
 
 extern "C" {
-int strcmp(const char* a, const char* b);
 void SetWorldMorphWeight(int region, f32 t);
 }
 

@@ -1,9 +1,9 @@
 // A one-function unit (0x8027953C-0x802795E8): resets a 0x64-byte parameter block to its defaults.
 // Names are guesses.
+#include <string.h>
 #include "game/common.h"
 #include "game/moduletag.h"
 
-extern "C" void* memset(void* dst, int c, u32 n);
 
 struct ParamBlock {
     u8 on;     // offset 0x0

@@ -2,6 +2,7 @@
 // What it holds: the credits screen (ShowCredits) - pages and items from credits.val with fades, a
 // background movie (credits.bik), "fire text" and smoke art, extra delays and a quit hotkey.
 // Talks to: widgetwin (runs it as a menu), uistyle, gart, uidraw, musicplr, random.
+#include <string.h>
 #include "game/common.h"
 #include "game/random.h"
 #include "game/window.h"
@@ -76,7 +77,6 @@ void Append(MenuState* value){MenuState** data=items;int index=count++;data[inde
 extern CreditStateListFields gCreditStates;
 
 extern "C++" void operator delete(void* p);
-unsigned long strlen(const char*);
 void AddCreditsQuitHotkey(CreditItemFields* self);
 }
 extern "C" {

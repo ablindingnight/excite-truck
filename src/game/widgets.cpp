@@ -2,6 +2,7 @@
 // multi-choice (Multi), list boxes, text input, art and 3D model views, MovieWidget (menu background movies,
 // "SW2Movie") - and their fade animations and notifications. Names are guesses apart from the strings.
 // Talks to: window, uiapi, uistyle, gtext, gart, image, gxcanvas, swfanim, movieinfo.
+#include <string.h>
 #include <stddef.h>
 #include "game/common.h"
 #include "game/keybd.h"
@@ -81,13 +82,11 @@ int GetUIWidgetGroup();extern "C++" void operator delete[](void* p);
 void InitializeWidgetFragment(UIWidget*,int,int,int,int,int);
 void UpdateWidgetBounds(UILabel*);
 extern "C++" void operator delete(void* p);
-char* strcpy(char*,const char*);
 
 void InitializeWidgetFragment(UIWidget* self,int left,int top,int right,int bottom,int kind);
 
 void UpdateWidgetFadeAnimation(UIWidget*);
 int memcmp(const void*,const void*,unsigned long);
-void* memcpy(void*,const void*,unsigned long);
 extern "C++" void* operator new[](unsigned long size, const char* tag);
 
 void FocusNextWidget(void*);void UpdateWindowFocus(void*,void*);void FocusPrevWidget(void*);
@@ -204,7 +203,7 @@ void UpdateWindowMenuSelection(void*);void UpdateMenuSelection(void*);
 extern "C" {
 
 unsigned int CountNullTerminatedStrings(const char*);
-unsigned int strlen(const char*);int MakeWidgetToken(int,int);void UpdateChoiceWidgetText(Multi*);
+int MakeWidgetToken(int,int);void UpdateChoiceWidgetText(Multi*);
 }
 
 
@@ -395,7 +394,7 @@ void DrawWholeModel(int,void*);
 
 
 extern "C" {
-void* memset(void*,int,unsigned long);int strcasecmp(const char*,const char*);
+int strcasecmp(const char*,const char*);
 void UpdateViewportDimensions(UIWidget*,float);
 void ClearRenderScreen(int);
 }
@@ -430,7 +429,6 @@ u32 GetSelectionColor(BottomBar* self,int index);
 
 extern "C" {
 
-int strcmp(const char*,const char*);
 int CheckHitAreaBounds(Slider* self,int x,int y);
 }
 

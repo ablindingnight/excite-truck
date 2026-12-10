@@ -4,6 +4,7 @@
 // from there. A model object (AnimModel) draws a loaded model at the pose; a point object (AnimPoint) draws
 // a sprite. Base class of the drawable world objects. Names are guesses.
 // Talks to: physics (init stream and packet), model, carmodel.
+#include <string.h>
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/vecmatrix.h"
@@ -11,7 +12,6 @@
 #include <revolution/MTX/mtxtypes.h>  // Vec
 
 extern "C" {
-void* memset(void* dst, int c, size_t n);
 void PhysicsAddMessage(s32* data, s32* pos);  // physics.cpp: adds the block to the init stream, returns its packet offset
 void* mrModelLoad(const char* name, int a, int b);  // load a model
 void mrModelUnload(void* model);

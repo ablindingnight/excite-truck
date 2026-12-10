@@ -2,6 +2,7 @@
 // with a local and a base transform, and their world matrices. Names are guesses apart from the
 // messages.
 // Pool "Joint Pool". Talks to: model, res; used by cardmg, carmodel and drivmod.
+#include <string.h>
 #include "game/common.h"
 #include "game/joint.h"
 #include "game/res.h"
@@ -14,8 +15,6 @@
 #include <math.h>
 
 extern "C" {
-char* strchr(const char* s, int c);
-char* strcpy(char* dst, const char* src);
 int strcasecmp(const char* a, const char* b);
 int sscanf(const char* s, const char* fmt, ...);
 void DrawWholeModel(s32 inst, const ValMatrix* m);

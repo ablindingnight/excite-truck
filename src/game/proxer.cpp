@@ -3,6 +3,7 @@
 // one car reaches the other along the track, plus per-car sorted pair lists. Names are guesses apart
 // from "Proxer" (its allocation tag).
 // Talks to: phystask, idealline, league; used by aicar and aidriver.
+#include <string.h>
 #include "game/common.h"
 #include "game/mem.h"
 #include "game/idealline.h"
@@ -18,7 +19,6 @@
 #include "game/units.h"
 
 extern "C" {
-void* memset(void* p, int c, size_t n);
 u8* GetRaceCarRec(int i);
 void* GetModelInfo(int id);
 }

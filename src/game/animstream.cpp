@@ -3,6 +3,7 @@
 // eight 16K buffers, played on a model's bone set by blending each bone between its last two keys.
 // Names are guesses apart from the strings.
 // Talks to: res (resources), boneset and model (applying the pose).
+#include <string.h>
 #include "game/common.h"
 #include "game/model.h"
 #include "game/log.h"
@@ -67,9 +68,6 @@ struct AnimInst {
 };
 
 extern "C" {
-void* memset(void* p, int c, u32 n);
-char* strcpy(char* d, const char* s);
-char* strcat(char* d, const char* s);
 char* strrchr(const char* s, int c);
 void* ResourceGet(const char* name, u32 type, u32* version, u32* size, u8* first, u8* swapped);
 void ReleaseResource(void* res);

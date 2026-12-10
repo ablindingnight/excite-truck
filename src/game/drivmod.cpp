@@ -114,7 +114,6 @@ struct DriverModel {
 };
 
 extern "C" {
-void* memset(void* p, int c, size_t n);
 int ModelHasJoint(u8* skel, const char* name);
 u8* CreateJoint(u8* skel, const char* name, int a);
 u8* CreateChildJoint(u8* node, const char* name, int a);

@@ -4,6 +4,7 @@
 // command: "<object> <path>" or "<path>"). Every frame the active clients step along their path and
 // their pose, velocity and spin are pushed to the object. Names are guesses apart from the strings.
 // Talks to: path, actseq, obstacles, ground.
+#include <string.h>
 #include "game/common.h"
 #include "game/ground.h"
 #include "game/log.h"
@@ -20,8 +21,6 @@ struct RMtx;
 struct RVec3;
 
 extern "C" {
-int strcmp(const char* a, const char* b);
-char* strstr(const char* s, const char* sub);
 int sscanf(const char* s, const char* fmt, ...);
 void fn_8013B490(const char* fmt, ...);  // console print
 PathFile* LoadPathFile(const char* name);

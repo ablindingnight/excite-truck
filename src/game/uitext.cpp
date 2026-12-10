@@ -1,6 +1,7 @@
 // UI text overlay (0x8023875C-0x80238BF4): screen-space text and rectangles in pixel coordinates,
 // drawn through the SWF text path when available, else with the uifnt bitmap font. Names are guesses.
 // Talks to: gtext, mrender, res, uidraw.
+#include <string.h>
 #include "game/common.h"
 #include "game/res.h"
 #include "game/uitext.h"
@@ -12,7 +13,6 @@
 
 // Camera: common.h's PlainValMatrix.
 extern "C" {
-size_t strlen(const char* s);
 int vsprintf(char* buf, const char* fmt, va_list args);
 int HasTextBuffer(void);
 void SetGTextDrawing(int on);

@@ -9,6 +9,7 @@
 // ~CrushMaster on are inline, so CodeWarrior emits them at the end of the unit after the two vtables, with
 // their literals pooled behind them (the original .data layout; see betarace.cpp). LoadOverlays calls Reset/Load
 // instead of inlining them, so it is compiled without inlining.
+#include <string.h>
 #include "game/common.h"
 #include "game/replay.h"
 #include "game/tutorial.h"
@@ -63,8 +64,6 @@ class GameSound;
 extern f32 gPhysicsTime;  // time
 
 extern "C" {
-void* memset(void* dst, int c, u32 n);
-u32 strlen(const char* s);
 s32 LoadOverlayLayout(const char* name);
 }
 

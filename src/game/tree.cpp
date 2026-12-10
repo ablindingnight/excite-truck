@@ -6,6 +6,7 @@
 // out between 0.525 and 0.625) and the shadow pass, plus the preload job. Names are guesses apart from
 // the strings.
 // Talks to: treehit, gndtex, faninfo, surftype, mrender, texture, res.
+#include <string.h>
 #include "game/common.h"
 #include "game/unk_80127398.h"
 #include "game/tedash.h"
@@ -34,7 +35,6 @@
 const f32 kTreeCellScale = 2;
 
 extern "C" {
-int strcmp(const char* a, const char* b);
 int strcasecmp(const char* a, const char* b);
 int ResourceExists(const char* name);       // resource exists
 void* ResourceGet(const char* name, u32 magic, u32* version, int a, int b, u8* swapped);  // load resource

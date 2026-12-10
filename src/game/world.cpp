@@ -6,6 +6,7 @@
 // effects, cars, physics init); UpdateWorld pulls the state packet each frame (cameras, poses, events);
 // DrawWorld / DrawWorldView draw each view.
 // Talks to: physics, carmodel, efxman, event, terchunk, camproj, cenvmap, trackobj, wheelmod.
+#include <string.h>
 #include "game/common.h"
 #include "game/cammgr.h"
 #include "game/driver.h"
@@ -44,7 +45,6 @@
 void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
 
-extern "C" void* memset(void* p, int c, u32 n);
 
 // WVec: valvec3.h's ValVec3.
 struct WMtx {
@@ -143,11 +143,8 @@ void LoadTimerMark(const char* name, f32 step);
 void LoadTimerEnd(const char* name);
 
 extern "C" {
-void* memcpy(void* d, const void* s, u32 n);
 int sprintf(char* s, const char* fmt, ...);
-int strcmp(const char* a, const char* b);
 int strncasecmp(const char* a, const char* b, u32 n);
-char* strstr(const char* s, const char* t);
 void SetSoundPlayerCount(int a);
 void SetSoundPlayerId(int i, int a);
 void WaitForResourceSet(const char* name);

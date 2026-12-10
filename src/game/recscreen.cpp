@@ -3,6 +3,7 @@
 // Names are guesses apart from the strings.
 // Picks between achievements, tricks and times and opens the matching screen.
 // Talks to: achview, frname, carpick, stats, locale, uidraw.
+#include <string.h>
 #include "game/common.h"
 #include "game/grades.h"
 #include "game/race.h"
@@ -83,7 +84,6 @@ void* operator new(size_t n, const char* tag);
 void* operator new[](size_t n, const char* tag);
 void operator delete[](void* p);
 extern "C" u8* LoadTextureByName(const char* name, int flags);
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" int strcasecmp(const char* a, const char* b);
 extern "C" void gxForgetTexture(u8* tex);
 

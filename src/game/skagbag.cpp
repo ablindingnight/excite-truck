@@ -3,6 +3,7 @@
 // 2x2 square, split into four quadrants. Root bags are random; a child bag at radius r is built from the four
 // parent bags around it, taking points quadrant by quadrant and rescaling them. Each point then looks up six
 // ids for the caller. Names are guesses apart from the strings.
+#include <string.h>
 #include "game/common.h"
 #include "game/random.h"
 #include "game/valtable.h"
@@ -12,8 +13,6 @@
 #include "game/v2.h"
 
 extern "C" {
-void* memset(void* dst, int c, size_t n);
-void* memcpy(void* dst, const void* src, size_t n);
 int strcasecmp(const char* a, const char* b);
 s32 GetPlacedObjectList(void* ctx, u16 id, int slot);
 }

@@ -6,6 +6,7 @@
 // and an on-screen text line are shared. Names are guesses apart from the strings.
 // Main type: ActionSequence, with one *_ASE class per event kind.
 // Talks to: phystask (runs inside the physics tick), mgroup (morphs), crushmaster, sound, valtable.
+#include <string.h>
 #include "game/common.h"
 #include "game/phystask.h"
 #include "game/random.h"
@@ -32,9 +33,7 @@
 void* operator new(size_t size, const char* tag);
 
 extern "C" {
-int strcmp(const char* a, const char* b);
 int strcasecmp(const char* a, const char* b);
-char* strchr(const char* s, int c);
 u8* GetRaceCarRec(int car);
 int GetRacerCount(void);  // racer count
 }

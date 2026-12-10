@@ -3,6 +3,7 @@
 // simulation (CreatePSysObj handle) and is re-fitted to the simulated corners every update. A body
 // is reused when free, else the oldest one is taken. Names are guesses apart from the strings.
 // Talks to: ppsys (cloth solver), rigid, sphcoll, collvol, ground.
+#include <string.h>
 #include "game/common.h"
 #include "game/ground.h"
 #include "game/vecmul.h"
@@ -131,7 +132,6 @@ void DeletePSysObj(void* strip);
 void InitPSys(void* strip, int nv, PanelVert* v, int ne, const PanelEdge* e, int nl, PanelLink* l);
 void SetPanelVelocity(void* strip, const RVec3* vel, const RVec3* pos, const RVec3* avel);
 int GetGroundAt(s16* h, RVec3* p, RVec3* n, s32* id);
-void* memset(void* dst, int c, size_t n);
 
 void AddVec3(RVec3* out, const RVec3* a, const RVec3* b);
 void fn_801BFEB0(PanelVert* v);

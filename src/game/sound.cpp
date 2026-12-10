@@ -4,6 +4,7 @@
 // interfaces. Names are guesses apart from the class names, pool and messages.
 // Classes: Sound2D, Sound3D, SoundDash.
 // Talks to: soundmgr, mixer, voicesnd, musicplr; used by every sound-making system.
+#include <string.h>
 #include "game/common.h"
 #include "game/log.h"
 #include "game/dbgflag.h"
@@ -15,7 +16,6 @@
 #include <revolution/MTX/vec.h>
 
 extern "C" {
-char* strncpy(char* dst, const char* src, size_t n);
 void InitializeMusicBuffer(void);   // music init
 void ShutdownMusicPlayer(void);   // music shutdown
 }

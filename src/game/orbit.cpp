@@ -6,6 +6,7 @@
 // and when the player cannot finish in time the "turtle" mode turns it all off. Names are guesses apart
 // from the strings.
 // Talks to: aicar, phystask, amaster, arenabnd, random.
+#include <string.h>
 #include "game/common.h"
 #include "game/difficulty.h"
 #include "game/phystask.h"
@@ -27,10 +28,7 @@
 #include "game/cartypes.h"
 
 extern "C" {
-int strcmp(const char* a, const char* b);
-char* strchr(const char* s, int c);
 double atof(const char* s);
-void* memset(void* dst, int c, u32 n);
 s32 GetEventLaps(const void* race);                // laps
 }  // extern "C"
 f32 Max(float, float);

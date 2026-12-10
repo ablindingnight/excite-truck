@@ -3,6 +3,7 @@
 // if every chunk's format still matches. Names are guesses apart from the messages.
 // Main functions: AddMemCardChunk, MemCardSystemSave, MemCardSystemLoad.
 // Talks to: rmemcard (I/O), crc; chunk owners include ident, options, stats, achieve, pathcareer.
+#include <string.h>
 #include "game/common.h"
 #include "game/mcsys.h"
 #include "game/mem.h"
@@ -11,8 +12,6 @@
 #include "game/mcchunk.h"
 
 extern "C" {
-void* memset(void* dst, int c, size_t n);
-void* memcpy(void* dst, const void* src, size_t n);
 u32 ComputeCrc32(const void* data, s32 len);  // checksum
 int ReadMemoryCardFile(const char* name, void* buf, u32 size);  // read save file
 int SaveGameFile(const char* name, void* buf, u32 size);  // write save file

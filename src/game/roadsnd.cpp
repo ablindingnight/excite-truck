@@ -1,6 +1,7 @@
 // Road sounds (0x8020CA30-0x8020CF68): per-surface rolling sounds from roadsnd.val, blended by
 // speed with the surface under the car's wheels. Names are guesses apart from the keys and messages.
 // Talks to: sound, surftype.
+#include <string.h>
 #include "game/common.h"
 #include "game/valtable.h"
 #include "game/log.h"
@@ -10,7 +11,6 @@
 #include "game/units.h"
 #include "game/clamp01.h"
 
-extern "C" int strcmp(const char* a, const char* b);
 
 
 class RoadSoundVoice {

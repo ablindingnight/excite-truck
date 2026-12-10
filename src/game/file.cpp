@@ -2,6 +2,7 @@
 // "nand:"/"sd:" paths on their own file systems), with reads, writes, printf and directory search.
 // Names are guesses apart from the file name and messages.
 // Talks to: filecd (disc) and the NAND and SD layers; used by res and the save code.
+#include <string.h>
 #include <stdarg.h>
 #include "game/common.h"
 #include "game/file.h"
@@ -9,10 +10,6 @@
 #include "game/moduletag.h"
 
 extern "C" {
-size_t strlen(const char* s);
-int strncmp(const char* a, const char* b, size_t n);
-char* strncpy(char* dst, const char* src, size_t n);
-void* memset(void* dst, int c, size_t n);
 int vsprintf(char* buf, const char* fmt, va_list args);
 }
 

@@ -4,6 +4,7 @@
 // meshes are queued and run through the locked cache in one batch. Also loads (byte-swaps and relocates)
 // surfaces and builds and caches the per-format vertex descriptor display lists. Names are guesses apart
 // from the strings.
+#include <string.h>
 #include "game/common.h"
 #include "game/mem.h"
 #include "game/gx.h"
@@ -31,7 +32,6 @@
 
 // SkinMtx: common.h's PlainValMatrix.
 extern "C" {
-void* memset(void* dst, int c, size_t n);
 int fn_802DAC64(void);
 void SetAlphaPassState(int pass);
 void UpdateGxDrawState(void);

@@ -2,6 +2,7 @@
 // announcer, tyre and video volumes, the sound quality and race music choices and the speaker mixer,
 // saved to option section 4. Names are guesses apart from the strings.
 // Talks to: options, mixer.
+#include <string.h>
 #include "game/common.h"
 #include "game/options.h"
 #include "game/musicplr.h"
@@ -12,9 +13,6 @@
 #include "game/sound.h"
 #include "game/menustate.h"
 
-extern "C" {
-char* strcpy(char* d, const char* s);
-}
 
 
 #include "game/slideritem.h"

@@ -4,6 +4,7 @@
 // "mist" point clouds read from the track effect tables, a full-screen flash/tint and a lightning
 // model. Names are guesses apart from the strings.
 // Talks to: weather, efxman, mrender, partman, trkefx, model.
+#include <string.h>
 #include "game/common.h"
 #include "game/efxman.h"
 #include "game/driver.h"
@@ -31,7 +32,6 @@ void* operator new[](size_t size, const char* tag);
 
 extern "C" {
 int sprintf(char* s, const char* fmt, ...);
-int strncmp(const char* a, const char* b, u32 n);
 }
 
 // A point in a particle array (constructed by new[]).

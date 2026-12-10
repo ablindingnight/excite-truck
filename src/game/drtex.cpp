@@ -4,6 +4,7 @@
 // textures to TEXMAP0/1 (base), 2/4 (envmap) and 3 (lightmap), render-target copies, and texel
 // peek/poke. Names are guesses apart from the strings.
 // Talks to: gx, texture (caller), drsurf.
+#include <string.h>
 #include "game/common.h"
 #include "game/mem.h"
 #include "game/log.h"
@@ -25,8 +26,6 @@ void* operator new[](size_t size, const char* tag);
 // GXTlutObj: the SDK's.
 
 extern "C" {
-void* memset(void* p, int c, u32 n);
-void* memcpy(void* d, const void* s, u32 n);
 int strcasecmp(const char* a, const char* b);
 // GXCITexFmt: the SDK's.
 u32 __cvt_fp2unsigned(double v);

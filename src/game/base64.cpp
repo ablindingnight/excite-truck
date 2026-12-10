@@ -1,13 +1,10 @@
 // Base64 decoding (0x8012F7E0-0x8012FAB8) with a URL-ish alphabet ending in ",.": a lazily built
 // reverse table, 4-character groups, and whole-string decode. Names are guesses.
 // Used to read packed values in fabric, trackobj and valtable.
+#include <string.h>
 #include "game/common.h"
 #include "game/moduletag.h"
 
-extern "C" {
-void* memset(void* p, int c, size_t n);
-size_t strlen(const char* s);
-}
 
 char gBase64Chars[] = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789,.";
 u8 gBase64DecodeTable[256];

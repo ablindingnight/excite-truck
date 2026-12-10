@@ -4,6 +4,7 @@
 // triangle batches into 65 lists keyed by layer mask; drawing walks the layers and their lists, then draws
 // the world map tint and the ocean quad. Names are guesses apart from the strings.
 // Talks to: gndtex (drawing), groundvis, xlobj, texture, res.
+#include <string.h>
 #include "game/common.h"
 #include "game/res.h"
 #include "game/tedash.h"
@@ -20,7 +21,6 @@
 #include "game/safedelete.h"
 
 extern "C" {
-void* memset(void* dst, int c, size_t n);
 int HasTextureZHint(s32 tex);  // texture has alpha
 int IsCrystalMode(void);
 void* AllocFrameData(u32 size);  // frame allocation

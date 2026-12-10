@@ -1,6 +1,7 @@
 // Minimal world (0x802526E0-0x80253258): a tiny rigid-body sandbox where trucks are dropped on a
 // ring of radius 325 around the origin and kept circling at a set speed. The slot table mirrors each
 // body for the caller. Names are guesses apart from the timeout message.
+#include <string.h>
 #include "game/common.h"
 #include "game/random.h"
 #include "game/heightfld.h"
@@ -98,7 +99,6 @@ struct MWSpeed {
 };
 
 extern "C" {
-void* memset(void* p, int c, u32 n);
 void FreeMassList(void);
 void AddMassListCar(void);
 void InitCarPhysicsParams(MWCar* c);

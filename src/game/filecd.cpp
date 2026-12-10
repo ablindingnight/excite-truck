@@ -2,6 +2,7 @@
 // read through an aligned bounce buffer with retries while the drive reports a problem. Names are
 // guesses apart from the messages.
 // Talks to: file (registered there).
+#include <string.h>
 #include "game/common.h"
 #include "game/unk_80127398.h"
 #include "game/log.h"
@@ -15,12 +16,6 @@
 
 // DVDFileInfo: the SDK's.
 
-extern "C" {
-int strncmp(const char* a, const char* b, size_t n);
-char* strcpy(char* dst, const char* src);
-void* memset(void* dst, int c, size_t n);
-void* memcpy(void* dst, const void* src, size_t n);
-}
 
 // The file interface: all pure apart from the empty destructor.
 // NOTE (natural form, user-approved 2026-12-01): this unit emits a dead weak table the retail linker strips, as retail did; main.dol is byte-identical, only this object's .data score in objdiff drops.

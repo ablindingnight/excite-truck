@@ -3,6 +3,7 @@
 // camera), the "emitter" instances placed by "partemit.val" (optionally attached to moving objects and
 // always on), and the world events that fire them. Names are guesses apart from the strings.
 // Also screen tints. Talks to: efxman, partman, chunks, event, trkefx, terchunk, world.
+#include <string.h>
 #include "game/common.h"
 #include "game/efxman.h"
 #include "game/physics.h"
@@ -117,11 +118,7 @@ struct SpawnParams {
 typedef int (*EventHandler)(const void* e);
 
 extern "C" {
-void* memset(void* p, int c, u32 n);
-u32 strlen(const char* s);
-int strcmp(const char* a, const char* b);
 int strcasecmp(const char* a, const char* b);
-int strncmp(const char* a, const char* b, u32 n);
 void qsort(void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));
 void* fn_800241DC(const void* key, const void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));  // bsearch
 PlainValMatrix* GetViewCamera(int i);

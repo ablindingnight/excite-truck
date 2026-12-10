@@ -4,6 +4,7 @@
 // a driver projects the obstacles ahead into 64 lateral bins and picks the nearest free gap. Names are
 // guesses apart from the strings.
 // Talks to: aicar (the user), idealline (segments), solgroup and shapes (object shapes).
+#include <string.h>
 #include "game/common.h"
 #include "game/phystask.h"
 #include "game/valtable.h"
@@ -24,7 +25,6 @@
 #include <math.h>
 
 extern "C" {
-int strcmp(const char* a, const char* b);
 int strcasecmp(const char* a, const char* b);
 f32 PSVECDotProduct(const void* a, const void* b);
 void SortArray(void* base, int num, int size, int (*cmp)(const void*, const void*));  // qsort

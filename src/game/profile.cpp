@@ -1,5 +1,6 @@
 // Isolated profile research: 26 owning functions; initialized-data ownership
 // and full-source placement remain incomplete. Native component proofs are separate.
+#include <string.h>
 #include "game/common.h"
 #include "game/ident.h"
 #include "game/rmemcard.h"
@@ -123,7 +124,6 @@ extern "C" {
 
 extern char gProfileSelectSlotNames[4][18];
 extern char gProfileSelectInfo[4][100];
-void* memset(void*, int, unsigned long);
 // Achievement result is retained as an opaque register-sized word: both this
 // build's producer and consumer are four-byte stubs, so no pointee type is inferred.
 static inline void ProfileCopyLabelNew(const char* src,int n,char* dst){while((*dst++=*src++)!=0){if(--n<=0){dst[-1]=0;break;}}}

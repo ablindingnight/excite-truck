@@ -2,6 +2,7 @@
 // exhaust parts, fire smoke and radiator steam, plus the shared small/large fire smoke
 // emitters. Names are guesses apart from the allocation tags, emitter names and value keys.
 // Managers: EngineSmokeMan, ExhaustSmokeMan, RadiatorSmokeMan, MiscSmokeMan. Talks to: efxman, partman.
+#include <string.h>
 #include "game/common.h"
 #include "game/efxman.h"
 #include "game/world.h"
@@ -78,7 +79,6 @@ SmokeModel* GetEffectInfo(s32 i);
 void* CreateParticleSystem(PartParams* desc, const char* name, const char* tex);
 void DestroyParticleSystem(void* e);
 void EmitParticles(void* e, const Vec* p, const Vec* v);
-void* memset(void* dst, int c, size_t n);
 }
 
 void* operator new(size_t size, const char* name);

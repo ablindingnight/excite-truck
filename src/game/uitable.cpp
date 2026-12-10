@@ -3,15 +3,13 @@
 // values the menus edit (a float slider shown with "%1.*f" and an integer value), all with clamped
 // stepping and 0..1 fractions for sliders. Names are guesses apart from the allocation tags.
 // Talks to: stats; used by uiapi and many menu screens.
+#include <string.h>
 #include "game/common.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
 
 extern "C" {
-void* memset(void* p, int c, u32 n);
-char* strcpy(char* d, const char* s);
-char* strncpy(char* d, const char* s, u32 n);
 int sprintf(char* s, const char* fmt, ...);
 extern f32 __float_epsilon[];
 }

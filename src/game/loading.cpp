@@ -88,7 +88,6 @@ class LocString;
 extern "C" {
 extern s32 gScreenWidth;  // screen width
 extern s32 gScreenHeight;  // screen height
-int strcmp(const char* a, const char* b);
 void WaitForResourceSet(const char* name);
 void* gTextGetFont(const char* name);  // load font
 void ReleaseGTextFont(void* font);

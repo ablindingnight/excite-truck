@@ -4,6 +4,7 @@
 // from the strings.
 // Part of the effects systems (InitBirdFlocks, UpdateFlocks, DrawBirds).
 // Talks to: efxman (driven from there), ground, model, valtable.
+#include <string.h>
 #include "game/rmtx.h"
 #include "game/common.h"
 #include "game/efxman.h"
@@ -20,8 +21,6 @@
 #include <math.h>
 
 extern "C" {
-void* memset(void* dst, int c, size_t n);
-void* memcpy(void* dst, const void* src, size_t n);
 int strcasecmp(const char* a, const char* b);
 int SnapToGroundWithHint(s16* h, void* pos);
 void* mrModelLoad(const char* name, int a, int b);  // load a model

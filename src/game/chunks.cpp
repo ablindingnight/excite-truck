@@ -5,6 +5,7 @@
 // tinted with a dimmed copy of each car's colour. Names are guesses apart from the strings.
 // Main types: CarChunks, TerrainChunks, WoodChunks.
 // Talks to: efxman, trkefx, model, ground, random.
+#include <string.h>
 #include "game/common.h"
 #include "game/efxman.h"
 #include "game/random.h"
@@ -29,8 +30,6 @@
 void* operator new(size_t size, const char* tag);
 
 extern "C" {
-void* memset(void* p, int c, u32 n);
-int strcmp(const char* a, const char* b);
 int strncasecmp(const char* a, const char* b, u32 n);
 }
 

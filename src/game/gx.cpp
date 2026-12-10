@@ -4,6 +4,7 @@
 // texture-environment presets, region screenshots, visibility (z peek) tests and a couple of debug
 // helpers. Names are guesses apart from the strings.
 // Talks to: kernel, drsurf, drtex, tevbink, discerr; called by mrender and vidsetup.
+#include <string.h>
 #include "game/common.h"
 #include "game/kernel.h"
 #include "game/mem.h"
@@ -51,8 +52,6 @@
 
 // RMtx: common.h's PlainValMatrix.
 extern "C" {
-void* memset(void* dst, int c, size_t n);
-void* memcpy(void* dst, const void* src, size_t n);
 int memcmp(const void* a, const void* b, size_t n);
 f32 __cvt_sll_flt(s64 v);
 u32 __cvt_fp2unsigned(f64 v);

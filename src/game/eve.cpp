@@ -20,8 +20,6 @@
 
 extern "C" {
 int strcasecmp(const char* a, const char* b);
-char* strstr(const char* s, const char* sub);
-char* strncpy(char* dst, const char* src, size_t n);
 int sprintf(char* buf, const char* fmt, ...);
 void qsort(void* base, size_t num, size_t size, int (*cmp)(const void*, const void*));
 s32 GetCarClassIdByName(const char* car_class);

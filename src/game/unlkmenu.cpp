@@ -2,6 +2,7 @@
 // unlockable cars and tracks, three at a time, each with its points and a lock icon. Names are
 // guesses apart from the layout and element names and the messages.
 // Talks to: unlocks, carclass, gtext, image, uidraw.
+#include <string.h>
 #include "game/common.h"
 #include "game/carclass.h"
 #include "game/kernel.h"
@@ -19,7 +20,6 @@
 // MenuDesc: game/menu.h.
 extern "C" {
 int sprintf(char* buf, const char* fmt, ...);
-char* strcpy(char* dst, const char* src);
 int strcasecmp(const char* a, const char* b);
 int UIDoMappedDialog(MenuDesc* desc, int x, int y, int a);
 int RepGetRating(void);                   // reputation rating

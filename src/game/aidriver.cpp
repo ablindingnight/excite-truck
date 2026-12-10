@@ -4,6 +4,7 @@
 // Entry points: InitRaceAi / ResetRaceAi and CreateAICar ("LocalCar (ai)"), which builds an AIDriver,
 // ParkDriver, the event type's own arena driver or a NullDriver.
 // Talks to: aicar, playcar, orbit, catchupval, proxer, valtable (event tables).
+#include <string.h>
 #include "game/common.h"
 #include "game/aidriver.h"
 #include "game/physics.h"
@@ -21,7 +22,6 @@
 
 extern "C" {
 int sprintf(char* s, const char* fmt, ...);
-char* strcpy(char* d, const char* s);
 double atof(const char* s);
 void SetDroneSpeedSettings(void* cars, void* race);
 void CreateProxer(s32 count);

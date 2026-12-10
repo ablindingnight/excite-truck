@@ -5,6 +5,7 @@
 // layer weights move a point. Names are guesses apart from the strings.
 // The weighted displacement layers are the terrain morph.
 // Talks to: res, surftype; used by ground, physics and terrain drawing.
+#include <string.h>
 #include "game/common.h"
 #include "game/heightfld.h"
 #include "game/log.h"
@@ -19,9 +20,6 @@
 void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
 
-extern "C" {
-void* memset(void* p, int c, u32 n);
-}
 
 // GVec: valvec3.h's ValVec3.
 // A 32x32 tile of the ground (0x894).

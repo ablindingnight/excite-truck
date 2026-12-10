@@ -1,5 +1,6 @@
 // Car pick screen (0x8025E034-0x8025FE8C): the car icon grid ("caricona.art", "caricons0.tex", ...)
 // with the chassis/uv fields. Names are guesses apart from the strings.
+#include <string.h>
 #include "game/common.h"
 #include "game/eve.h"
 #include "game/ident.h"
@@ -143,7 +144,6 @@ static inline int AnyUnlocked(int i) {
 
 extern "C" {
 int strcasecmp(const char* a, const char* b);
-void* memset(void* d, int c, unsigned long n);
 void UIShowGroup(s32 s);
 }
 extern f32 __float_max[];  // FLT_MAX (MSL)
@@ -158,7 +158,6 @@ typedef char CarIconNameSize32[(sizeof(IconName<32>) == 32) ? 1 : -1];
 void* operator new(size_t n, const char* tag);
 void* operator new[](size_t n, const char* tag);
 extern "C" u8* LoadTextureByName(const char* name, int flags);
-extern "C" int strcmp(const char* a, const char* b);
 
 extern s32 gCarIconsRefCount;
 

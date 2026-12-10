@@ -49,8 +49,6 @@ public:
 
 extern "C" {
 int strcasecmp(const char* a, const char* b);
-char* strncpy(char* d, const char* s, u32 n);
-void* memcpy(void* d, const void* s, u32 n);
 void GetCameraPoseAndFov(int i, f32* pose, f32* fov);
 }
 
@@ -453,7 +451,6 @@ int ReadNamedCameraBlock(CamReader* r) {
 }
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" char* strcpy(char* d, const char* s);
 
 // Identity pose at the origin with the default fov.
 static inline void ResetCam(NamedCam* c) {

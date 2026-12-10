@@ -6,6 +6,7 @@
 // CC0; file src/auto/text_801166C8_.c), where its functions match exactly. Unit name is provisional.
 // CLEANUP: automated-decompiler source with raw offsets and placeholder types; rewrite with real types
 // before the PC port. Tricks are tagged MATCHING-AID.
+#include <string.h>
 #include <types.h>
 #include <revolution/AX/AXPB.h>
 extern f64 cos(f64);
@@ -337,10 +338,7 @@ s32 RADCB_unregister_2_callbacks(s32 arg0, s32 arg1, void *arg2, s32 arg3, s32 a
 void RADCB_suspend_callback(void *arg0, void *arg1);
 void radfree(void *arg0);
 #ifndef __cplusplus  /* PORT: C++ units get the C library's void* memset */
-extern void memset(void *, int, unsigned int);
 #endif
-extern void *memcpy(void *, const void *, unsigned int);
-extern void *memmove(void *, const void *, unsigned int);
 
 // Takuya Ooura's General Purpose FFT Package (https://www.kurims.kyoto-u.ac.jp/~ooura/fft.html), Copyright
 // Takuya OOURA 1996-2001, used under its licence. This is fftsg.c of the Oct. 1999 release (fft.tgz as
@@ -488,7 +486,6 @@ extern s32 (*gBinkOpenReader)(void *reader, void *name, u32 flags);  // one-shot
 typedef s32 (*BinkSoundOpen8011)(StreamTrack *t, u32 rate, s32 bits, s32 chans, u32 flags, struct StreamPlayer *p);
 
 #ifndef __cplusplus  /* PORT: C++ units get the C library's void* memset */
-extern void memset(void *, int, unsigned int);
 #endif
 
 extern void DCFlushRange(void *, u32);

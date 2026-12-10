@@ -4,6 +4,7 @@
 // queued per frame into blocks from a shared allocator and drawn with 16 random rotations per object,
 // swaying or facing the camera. Names are guesses apart from the strings.
 // Talks to: gndtex, groundvis, model, texture, res, tedash.
+#include <string.h>
 #include "game/common.h"
 #include "game/random.h"
 #include "game/res.h"
@@ -21,8 +22,6 @@
 #include <math.h>
 
 extern "C" {
-void* memset(void* dst, int c, size_t n);
-void* memcpy(void* dst, const void* src, size_t n);
 int strcasecmp(const char* a, const char* b);
 void* LoadModelInfo(const char* name);  // load a model
 void ReleaseModelInfo(void* model);

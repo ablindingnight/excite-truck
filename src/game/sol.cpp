@@ -4,6 +4,7 @@
 // - that the collision code walks. Touching box ends are flagged first so joined boxes collide smoothly.
 // Names are guesses apart from the strings.
 // Talks to: sphcoll; used by obstacles.
+#include <string.h>
 #include "game/common.h"
 #include "game/mem.h"
 #include "game/log.h"
@@ -11,9 +12,6 @@
 #include <revolution/MTX/vec.h>
 #include "game/shapes.h"
 
-extern "C" {
-void* memset(void* p, int c, u32 n);
-}
 
 void* operator new[](size_t size, const char* tag);
 void operator delete[](void* p);

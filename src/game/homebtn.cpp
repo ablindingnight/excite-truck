@@ -2,6 +2,7 @@
 // menu on request (stopping rumble), runs and draws it each frame, acts on its result (return to menu or
 // reset) and blocks the game loop while it is up. Names are guesses apart from the strings.
 // Loads "homeBtn.arc". Talks to: kernel, gx, file, rjoy, spu, sysconfig.
+#include <string.h>
 #include "game/common.h"
 #include "game/unk_80127398.h"
 #include "game/file.h"
@@ -21,7 +22,6 @@
 #include <revolution/MTX/mtx44.h>
 
 extern "C" {
-void* memset(void* dst, int c, size_t n);
 int GetSystemAspectRatio(void);                   // aspect
 u8 SCGetLanguage(void);
 void* GetRemoteKpadStatus(int i);  // KPAD status

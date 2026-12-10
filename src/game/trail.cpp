@@ -3,6 +3,7 @@
 // for each wheel in contact with the ground and by landing events, plus the "bilinear partsys"
 // ground marks used by the dust trail. Names are guesses apart from the strings.
 // Talks to: efxman, partman, event, trkefx, mrender, texture.
+#include <string.h>
 #include "game/common.h"
 #include "game/efxman.h"
 #include "game/random.h"
@@ -143,7 +144,6 @@ typedef int (*EventHandler)(const TrailEvent* e);
 typedef void (*RacerHook)(const TRacer* r, int n);
 
 extern "C" {
-void* memset(void* p, int c, u32 n);
 int strcasecmp(const char* a, const char* b);
 double log2(double x);
 }  // extern "C"

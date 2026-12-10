@@ -3,6 +3,7 @@
 // The car icon table (caricons.val): two icons per "Car" entry, plain and "_e", each a texture, an overlay texture
 // and a UV rectangle. Shared, reference-counted, by the car menus (garage, carpick, frname, recscreen). One declaration
 // for every unit (port ODR work, 2026-11-16). Class and helper names unproven; field names follow the .val keys.
+#include <string.h>
 #include "game/common.h"
 #include "game/valtable.h"
 #include "game/strcopy.h"
@@ -12,7 +13,6 @@ void* operator new[](size_t size, const char* tag);
 
 extern "C" {
 u8* LoadTextureByName(const char* name, int flags);  // load a texture
-int strcmp(const char* a, const char* b);
 int strcasecmp(const char* a, const char* b);
 void gxForgetTexture(u8* tex);
 }

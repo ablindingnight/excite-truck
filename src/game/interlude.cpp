@@ -4,6 +4,7 @@
 // re-timed and reordered, and export to "intrlude.txt"). Every function is written; the player state at
 // gInterludePlayer is still addressed by offsets in places. Names are guesses apart from the strings.
 // Talks to: phystask (car placement), cammgr (camera takeover), world, dashhelper, file.
+#include <string.h>
 #include "game/common.h"
 #include "game/interlude.h"
 #include "game/race.h"
@@ -225,11 +226,6 @@ void* operator new[](size_t size, const char* name);
 void operator delete[](void* p);
 
 extern "C" {
-void* memset(void* dst, int c, size_t n);
-char* strcpy(char* dst, const char* src);
-char* strncpy(char* dst, const char* src, size_t n);
-size_t strlen(const char* s);
-int strcmp(const char* a, const char* b);
 int sprintf(char* dst, const char* fmt, ...);
 double atof(const char* s);
 int atoi(const char* s);

@@ -3,6 +3,7 @@
 // metric), plus a table of named tweak multipliers applied on top. Names are guesses apart from
 // the keys and messages.
 // Talks to: carbody (the consumer), valtable.
+#include <string.h>
 #include "game/common.h"
 #include "game/valtable.h"
 #include "game/log.h"
@@ -13,8 +14,6 @@
 
 extern "C" {
 int sprintf(char* buf, const char* fmt, ...);
-void* memset(void* dst, int c, size_t n);
-int strcmp(const char* a, const char* b);
 }
 
 

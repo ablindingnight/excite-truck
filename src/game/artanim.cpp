@@ -5,6 +5,7 @@
 // between them and draws the element; the loader defines the element/key layouts.
 // ArtAnimManager is the per-screen player list.
 // Talks to: valtable, model, gtext/uitext; used by awards, crushmaster and other HUD and menu code.
+#include <string.h>
 #include "game/common.h"
 #include "game/kernel.h"
 #include "game/uitext.h"
@@ -149,7 +150,6 @@ struct ArtList : public ArtListBase {
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
 extern "C" {
-void* memset(void* p, int c, size_t n);
 s32 SetFogEnabled(s32 mode);
 void QuatSlerp(Quat* out, const Quat* a, const Quat* b, f32 t);  // slerp
 void DrawWholeModel(s32 model, f32 m[4][3]);
@@ -159,8 +159,6 @@ void PrintfGTextXform(s32 font, f32 x, f32 y, f32 z, u32 color, u32 justify, f32
                  f32 xs, ...);
 s32 gTextGetFont(const char* name);
 int sscanf(const char* s, const char* fmt, ...);
-char* strstr(const char* s, const char* sub);
-int strcmp(const char* a, const char* b);
 double atof(const char* s);
 void ReleaseGTextFont(s32 h);
 void DrawUITextF(int x, int y, u32 color, const char* fmt, ...);

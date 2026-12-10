@@ -2,6 +2,7 @@
 // "stackmem" heaps (MEM1/MEM2) with cookie-checked block headers, plus the light stack allocator.
 // Names are guesses.
 // Each allocation carries a text tag. Talks to: kernel, memarena; used everywhere.
+#include <string.h>
 #include "game/common.h"
 #include "game/kernel.h"
 #include "game/mem.h"
@@ -12,9 +13,6 @@
 #define FILL_BYTE 0xE3
 
 extern "C" {
-void* memset(void* p, int c, size_t n);
-char* strcpy(char* dst, const char* src);
-int strcmp(const char* a, const char* b);
 int sprintf(char* buf, const char* fmt, ...);
 void GetMemoryArena(int arena, void** base, u32* size);
 void fn_80127964(void);

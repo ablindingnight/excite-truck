@@ -5,6 +5,7 @@
 // FinishPhysicsInit, PhysicsAddMessage (the init stream world objects bind through), RestartPhysics and
 // PhysicsGetStatePacked, whose wait for the next tick paces the game in normal play.
 // Talks to: phystask, animobj (binding), world, recordmgr, physdriver, mixer.
+#include <string.h>
 #include "game/common.h"
 #include "game/csreplay.h"
 #include "game/recordmgr.h"
@@ -22,10 +23,6 @@
 #include "game/physstate.h"
 
 extern "C" {
-char* strcpy(char* dst, const char* src);
-void* memset(void* dst, int c, u32 n);
-void* memcpy(void* dst, const void* src, u32 n);
-void* memmove(void* dst, const void* src, u32 n);
 void ClearWeatherLoaded(void);
 void InvalidateWeatherSettings(void);
 void PhysTaskResetMorphs(void);

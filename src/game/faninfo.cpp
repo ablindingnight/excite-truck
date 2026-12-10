@@ -2,6 +2,7 @@
 // dominant material, the materials present and a height), loaded from faninfo.fnf or computed from the
 // layer weights and terrain heights. Names are guesses apart from the file name and messages.
 // Talks to: heightfld, lweight, res.
+#include <string.h>
 #include "game/common.h"
 #include "game/heightfld.h"
 #include "game/log.h"
@@ -13,7 +14,6 @@
 #include "game/mapcell.h"
 
 extern "C" {
-void* memset(void* dst, int c, size_t n);
 void WaitForAsyncResourceSet(const char* name);
 void* ResourceGet(const char* name, u32 tag, u32* version, u32* size, int flags, u8* swapped);
 void ReleaseResource(void* res);

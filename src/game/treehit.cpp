@@ -5,6 +5,7 @@
 // events are posted; knocked-over trees are moved below the world and restored on reset. Names are guesses
 // apart from the strings.
 // Talks to: tree, trackobj, phystask, actseq, random.
+#include <string.h>
 #include "game/common.h"
 #include "game/phystask.h"
 #include "game/random.h"
@@ -18,8 +19,6 @@
 #include <math.h>
 
 extern "C" {
-void* memset(void* p, int c, u32 n);
-int strcmp(const char* a, const char* b);
 s32 AllocObjectHandles(int n);
 }
 

@@ -3,6 +3,7 @@
 // of every physics object's packets and of the event packets (up to 16 installed handlers, by type).
 // Names are guesses apart from the strings.
 // Talks to: phystask, collisionsound (handlers), replay.
+#include <string.h>
 #include "game/common.h"
 #include "game/physreplay.h"
 #include "game/physics.h"
@@ -11,7 +12,6 @@
 #include "game/mathutil.h"
 
 extern "C" {
-void* memset(void* p, int c, u32 n);
 int GetRacerCount(void);                   // racer count
 }
 

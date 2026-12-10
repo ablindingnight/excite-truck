@@ -2,13 +2,13 @@
 // cars, plus the race order. Names are guesses apart from the allocation tag.
 // Allocation tag "CarMgr::info"; read by the HUD and effects.
 // Talks to: cartype; filled from world.cpp each frame (SetCarParamsAndOrder).
+#include <string.h>
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/carinfo.h"
 #include "game/cartypes.h"
 
 extern "C" {
-void* memset(void* p, int c, size_t n);
 int fn_80265D7C(int car);
 int CarTypeIsReal(u32 type, void* car);
 }

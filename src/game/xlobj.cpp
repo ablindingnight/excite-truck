@@ -5,6 +5,7 @@
 // decals over it, which then draw them with their own texture matrix. Names are guesses apart from the
 // strings.
 // Talks to: gndtex, groundvis, idealline, texture, mrender.
+#include <string.h>
 #include "game/common.h"
 #include "game/kernel.h"
 #include "game/mem.h"
@@ -31,7 +32,6 @@
 
 
 extern "C" {
-void* memset(void* dst, int c, size_t n);
 int strcasecmp(const char* a, const char* b);
 s32 fn_802B110C(s32 (*load)(const char*), const char* name);
 extern "C++" f32 Floor(f32 x);  // weak (C++ linkage; this part of the file sits in an extern "C" block)

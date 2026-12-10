@@ -4,6 +4,7 @@
 // cars and locks the finish order, and runs the race intro countdown ("green flag"). The per-car update, the
 // lap-crossing scan and the qualify helper are placeholders. Names are guesses apart from the strings.
 // Talks to: idealline, phystask, amaster, awards, arenabnd, carbody.
+#include <string.h>
 #include "game/common.h"
 #include "game/physreplay.h"
 #include "game/cammgr.h"
@@ -31,8 +32,6 @@
 #include "game/cartypes.h"
 
 extern "C" {
-void* memset(void* dst, int c, size_t n);
-void* memmove(void* dst, const void* src, size_t n);
 void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
 }
 

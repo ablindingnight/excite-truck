@@ -320,7 +320,6 @@ extern ChalPath* gChallengePath;
 }
 
 extern "C" {
-void* memset(void* d, int c, u32 n);
 u8* gTextGetFont(const char* name);
 GameSound* CreateSound2D(const char* name, int flags);
 }

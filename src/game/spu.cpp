@@ -1,3 +1,4 @@
+#include <string.h>
 #include <revolution/AX/AXPB.h>
 
 // Code 0x802E4D84-0x802E6B48, imported verbatim from the upstream project (github.com/orangedude27/excite-truck,
@@ -198,7 +199,6 @@ extern int gSpuActiveVoiceCount;
 extern void ReleaseResource(void *res);
 void ReleaseSpuSample(void *arg0);
 extern void fn_8012BF24(void *);
-extern void *memcpy(void *, const void *, unsigned int);
 extern void DCFlushRange(void *, unsigned int);
 extern void DCInvalidateRange(void *, unsigned int);
 extern "C++" void operator delete[](void* p);
@@ -217,7 +217,6 @@ void CopyToAram(void *dst, void *src, int size, int dir) {
 extern unsigned char gSpuRunning;
 extern int OSEnableInterrupts(void);
 extern int OSRestoreInterrupts(int);
-extern void *memset(void *, int, unsigned int);
 
 // Copies at most n - 1 characters of src to dst and terminates it.
 
@@ -630,8 +629,6 @@ void ReleaseSpuSamplesAndPackages(void) {
 
 extern char *strrchr(const char *, int);
 extern int strcasecmp(const char *, const char *);
-extern char *strcpy(char *, const char *);
-extern void *memset(void *, int, unsigned int);
 extern SpuSampleRes *SpuGetSampleResource(char *name);
 
 // Returns the cached sample for `name` (its directory stripped), adding a reference; loads it into a free slot

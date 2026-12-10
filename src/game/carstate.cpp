@@ -1,6 +1,7 @@
 // Per-vehicle state blocks (0x802795E8-0x80279CE4): a 164-entry colour table that fades back to
 // neutral, a timer and a flag block, looked up by vehicle id. Names are guesses apart from the
 // allocation tag and message.
+#include <string.h>
 #include "game/common.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -8,9 +9,6 @@
 #include "macros.h"
 #include "game/mathutil.h"
 
-extern "C" {
-void* memset(void* p, int c, size_t n);
-}
 
 void* operator new[](size_t size, const char* tag);
 

@@ -2,6 +2,7 @@
 // (trackmap.val settings), then draws it as a speed-zoomed, heading-up disc with the other trucks,
 // placed markers, the player's truck and the start/finish marker on top. Names are guesses.
 // Talks to: idealline, sfline, mrender, texture, gart, world; drawn by racing.
+#include <string.h>
 #include <math.h>
 #include "game/common.h"
 #include "game/res.h"
@@ -51,7 +52,6 @@ struct Vec3Storage : public Vec3 {
 // Ideal-line walker (idealline.cpp).
 struct CenterLine;
 extern "C" {
-void* memset(void* p, int c, size_t n);
 void GetStartLine(Vec2* pos, Vec2* dir);
 int CreateRenderTargetTexture(int w, int h, int a, int b);
 Mtx34* GetViewCamera(int player);

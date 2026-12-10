@@ -1,3 +1,4 @@
+#include <string.h>
 #include "game/common.h"
 #include "game/physics.h"
 #include "game/ident.h"
@@ -139,7 +140,6 @@ void *GetTrackMusicEntries(long arg0) {
     return (void *)((char *)&gTrackMusicSaveData + offset);
 }
 
-extern void *memset(void *, int, unsigned long);
 long SetAllTrackMusic(long arg0, long arg1) {
     long i;
     char *ptr;
@@ -317,7 +317,6 @@ extern "C" void SelectEventTrackMusic(void) {
 }
 extern "C" {
 
-extern char *strncpy(char *, const char *, unsigned long);
 void SetTrackMusicEntry(long arg0, const char *label, const char *name) {
     long *e = (long *)FindTrackMusicEntry(name);
     memset(e, 0, 4);
@@ -721,7 +720,6 @@ extern "C" void DrawTextElementf(void *, const char *, ...);
 extern "C" void DrawLayoutTextF(PanelWidget *, const char *, const char *, ...);
 extern "C" void DrawTextElemDefault(void *);
 extern "C" void DrawLayoutArtByName(PanelWidget *, const char *, const char *, int);
-extern "C" unsigned long strlen(const char *);
 
 // Draws the custom-course menu: a page of 10 names with their numbers, the cursor, the option buttons,
 // the page counter and the page arrows.

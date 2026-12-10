@@ -3,6 +3,7 @@
 // thresholds in stunts.val / stuntdef.val, award points and drive the HUD's stunt pop-up. Names are guesses
 // apart from the strings.
 // Talks to: amaster and betarace (scoring), awards, tutorial, sound, locale.
+#include <string.h>
 #include "game/common.h"
 #include "game/replay.h"
 #include "game/csreplay.h"
@@ -44,7 +45,6 @@ extern RaceCarRec* gCarBodies[];
 #include "game/stunttype.h"
 
 extern "C" {
-void* memset(void* d, int c, size_t n);
 int strcasecmp(const char* a, const char* b);
 GameSound* CreateSoundDash(const char* name, int flags, int car, int pan);
 char* FormatNumberWithCommas(char* buf, int size, u32 value);  // format a score

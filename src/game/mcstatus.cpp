@@ -5,6 +5,7 @@
 // strings share the file's pool.
 // Main types: MemCardDialogMgr, MemCardDialogBg.
 // Talks to: gtext, gart, uidraw, image, res, kernel.
+#include <string.h>
 #include "game/common.h"
 #include "game/joy.h"
 #include "game/vidsetup.h"
@@ -25,11 +26,6 @@
 #include "game/keycode.h"
 
 
-extern "C" {
-size_t strlen(const char* s);
-char* strcpy(char* d, const char* s);
-char* strcat(char* d, const char* s);
-}
 
 #define F32(p, o) (*(f32*)((u8*)(p) + (o)))
 #define S32(p, o) (*(s32*)((u8*)(p) + (o)))

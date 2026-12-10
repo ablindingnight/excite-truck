@@ -3,6 +3,7 @@
 // the arena score, the track map and the engine temperature gauge with its 3D needle. Names are
 // guesses.
 // Talks to: overlay, ovlayout, dashhelper, gart, trackmap, world.
+#include <string.h>
 #include <math.h>
 #include "game/common.h"
 #include "game/carrival.h"
@@ -43,7 +44,6 @@
 class TrackMap;
 
 extern "C" {
-char* strcpy(char* dst, const char* src);
 void DrawTextElemDefault(TextElem* item);
 void DrawLayoutTextF(ILayout* layout, const char* name, const char* fmt, ...);
 void DrawTextElementf(TextElem* item, const char* fmt, ...);

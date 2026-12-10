@@ -4,6 +4,7 @@
 // blocking with a timeout where the caller needs a result. Names are guesses apart from the strings.
 // The state machine is polled by the "memcard" background task.
 // Talks to: mcsys (format), kernel, bg, locale, res.
+#include <string.h>
 #include "game/common.h"
 #include "game/rmemcard.h"
 #include "game/unk_80127398.h"
@@ -36,7 +37,6 @@ extern char kCreateStart[];
 }
 
 extern "C" {
-void* memcpy(void* dst, const void* src, size_t n);
 void RegisterResetCallback(int (*cb)(int, int), const char* name);
 void RegisterBackgroundTask(void (*cb)(void), const char* name);
 void RemoveBackgroundFunction(void (*cb)(void));

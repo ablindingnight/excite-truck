@@ -4,6 +4,7 @@
 // coins. Pickups are kept in groups (one per table, with a bounding circle) and drawn spinning; a car
 // collects a pickup when it falls in the car's footprint. Names are guesses apart from the strings.
 // Talks to: betarace (scoring), arenabnd, ground, model, mrender.
+#include <string.h>
 #include "game/camframe34.h"
 #include "game/lerpv2.h"
 #include "game/common.h"
@@ -28,9 +29,7 @@
 extern "C" {
 int strcasecmp(const char* a, const char* b);
 int strncasecmp(const char* a, const char* b, u32 n);
-u32 strlen(const char* s);
 int sscanf(const char* s, const char* fmt, ...);
-void* memset(void* dst, int c, u32 n);
 void SnapToGroundWithHint(s16* h, f32* pos);
 }
 

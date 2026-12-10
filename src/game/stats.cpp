@@ -19,7 +19,6 @@
 
 extern "C" {
 int strcasecmp(const char* a, const char* b);
-void* memmove(void* dst, const void* src, size_t n);
 void AddMemCardChunk(u32 code, int unk, void* buf, u32 size, void (*cb)(int));
 void FormatIntegerWithSuffix(s32 value, char* buf);
 }

@@ -5,6 +5,7 @@
 // to the podium and award bonus points. The record manager hooks ("RecordMgr") are stubs in this build.
 // Names are guesses apart from the allocation tags.
 // Talks to: deity, amaster, betarace, world, physics.
+#include <string.h>
 #include "game/common.h"
 #include "game/recordmgr.h"
 #include "game/physics.h"
@@ -12,7 +13,6 @@
 #include "game/cartypes.h"
 
 extern "C" {
-void* memset(void* p, int c, u32 n);
 void qsort(void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));
 int GetRacerCount(void);           // racer count
 s32 GetCarStartSlot(int i);          // racer id

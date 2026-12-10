@@ -1,3 +1,4 @@
+#include <string.h>
 #include <stddef.h>
 #include <math.h>
 // Ring challenge master (0x8016B964-0x80171698): the "ringchalmaster" game mode. It loads the Freestyle
@@ -59,11 +60,7 @@ struct ArtXform;  // artanim.cpp
 extern f32 gPhysicsTime;  // time
 
 extern "C" {
-void* memset(void* dst, int c, u32 n);
-int strcmp(const char* a, const char* b);
 int strcasecmp(const char* a, const char* b);
-char* strstr(const char* s, const char* t);
-u32 strlen(const char* s);
 void* CreateShadowEntry(void* xlo, const ValMatrix* m);
 void InitRings(void);
 void ActivateRingSetByName(const char* name);  // activate ring set

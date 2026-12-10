@@ -3,16 +3,13 @@
 // optionally with a list of extra words - and applied by copying them into the shared bone vector / matrix /
 // word tables. Applying no command applies the default pose (80 zero vectors). Names are guesses apart from
 // the strings.
+#include <string.h>
 #include "game/common.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/vec3_init.h"
 #include "game/camframe34.h"
 
-extern "C" {
-void* memset(void* p, int c, u32 n);
-void* memcpy(void* d, const void* s, u32 n);
-}
 
 void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);

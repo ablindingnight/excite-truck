@@ -3,6 +3,7 @@
 // writing them as option strings and finding the control the player is pressing. Names are guesses
 // apart from the strings.
 // Talks to: options, eventq; used by controls.
+#include <string.h>
 #include "game/common.h"
 #include "game/keybd.h"
 #include "game/eventq.h"
@@ -15,9 +16,7 @@
 #include "game/strcopy.h"
 
 extern "C" {
-char* strncpy(char* d, const char* s, u32 n);
 int strcasecmp(const char* a, const char* b);
-void* memset(void* p, int c, u32 n);
 }
 
 struct Mouse {

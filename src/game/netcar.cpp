@@ -4,6 +4,7 @@
 // blended towards that each frame and snapped when a packet asks for it. Names are guesses apart
 // from the allocation tag.
 // Talks to: carbody (base), masslist, kernel (clock).
+#include <string.h>
 #include "game/common.h"
 #include "game/kernel.h"
 #include "game/ground.h"
@@ -87,7 +88,6 @@ struct BodyDesc;
 
 
 extern "C" {
-void* memset(void* p, int c, u32 n);
 void QuatSlerp(Quat* out, const Quat* a, const Quat* b, f32 t);  // slerp
 void SetCarSteering(CarBody* b, f32 v);
 void SetCarThrottle(CarBody* b, f32 v);

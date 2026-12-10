@@ -4,6 +4,7 @@
 // Class names follow the unit's own strings ("VoiceSoundMixer::End", "VoiceSound::pool"); the rest are guesses.
 // VoiceSoundMixer is the real mixer, registered in mixer.cpp; VoiceSound is its device sound.
 // Talks to: spu, mixer, kernel; used by soundmgr and sounddash.
+#include <string.h>
 #include "game/common.h"
 #include "game/kernel.h"
 #include "game/valtable.h"
@@ -18,9 +19,6 @@
 
 extern "C" {
 int strcasecmp(const char* a, const char* b);
-int strcmp(const char* a, const char* b);
-char* strchr(const char* s, int c);
-void* memset(void* dst, int c, size_t n);
 f32 fn_802091CC(void);
 void SetSpuOutputMode(int mode);
 void UpdateSpuVoices(void);

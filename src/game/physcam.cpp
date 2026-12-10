@@ -756,7 +756,6 @@ int GetCameraTypeIndex(const char* name) {
 u32 FindEventType(const char* name);
 extern "C" {
 int sprintf(char* buf, const char* fmt, ...);
-int strncmp(const char* a, const char* b, u32 n);
 }
 
 #define REGION_MISSING "can't load region sphere - value '%s' is missing!"
@@ -939,7 +938,6 @@ extern "C" {
 int IsBetweenInclusive(f32 x, f32 a, f32 b);
 void GetLinePointAt(LineFollower* src, f32* out, f32 at);
 void LogCamLongitude(const char* name, LineFollower* src, f32 x);
-void* memmove(void* d, const void* s, u32 n);
 extern f32 __float_epsilon[];  // epsilon
 }
 

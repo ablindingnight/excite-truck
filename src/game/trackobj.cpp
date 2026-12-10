@@ -4,6 +4,7 @@
 // object lists with their collision volumes, animated and sound objects, and drawing. Names are
 // guesses apart from the strings.
 // Talks to: world, animobj, animstream, model, sphcoll, event, carmodel, base64.
+#include <string.h>
 #include "game/common.h"
 #include "game/difficulty.h"
 #include "game/random.h"
@@ -35,10 +36,7 @@ void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
 
 extern "C" {
-void* memset(void* p, int c, u32 n);
-void* memcpy(void* d, const void* s, u32 n);
 int strcasecmp(const char* a, const char* b);
-int strcmp(const char* a, const char* b);
 char* strrchr(const char* s, int c);
 int sprintf(char* s, const char* fmt, ...);
 int vsprintf(char* buf, const char* fmt, va_list args);

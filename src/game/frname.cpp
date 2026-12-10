@@ -1,5 +1,6 @@
 // Friendly name screen (0x8025CE78-0x8025E034): the player name entry ("friendly_name") with the
 // car icons ("caricona.art", "caricons0.tex", ...). Names are guesses apart from the strings.
+#include <string.h>
 #include "game/common.h"
 #include "game/stats.h"
 #include "game/eve.h"
@@ -52,7 +53,6 @@ void* operator new(size_t n, const char* tag);
 void* operator new[](size_t n, const char* tag);
 void operator delete[](void* p);
 extern "C" u8* LoadTextureByName(const char* name, int flags);
-extern "C" int strcmp(const char* a, const char* b);
 extern "C" void gxForgetTexture(u8* tex);
 
 struct CarIconTable;

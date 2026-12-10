@@ -4,6 +4,7 @@
 // with a PWM accumulator and watches the radio sensitivity. Names are guesses apart from the strings.
 // Talks to: kernel (reset callback, clock), homebtn, discerr, sysconfig (rumble setting), mem, spu (remote
 // speaker). Used by joy, physdriver, phystask, contmenu, controls, escape and mroll.
+#include <string.h>
 #include "game/common.h"
 #include "game/rjoy.h"
 #include "game/kernel.h"
@@ -20,7 +21,6 @@
 #include "game/joydir.h"
 
 extern "C" {
-void* memset(void* dst, int c, size_t n);
 u8 IsRumbleEnabled(void);
 void RegisterResetCallback(int (*cb)(int, int), const char* name);
 void RequestHomeMenu(void);

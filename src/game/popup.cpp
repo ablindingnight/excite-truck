@@ -4,6 +4,7 @@
 // music ducked while one is up and an instruction sound per press. Names are guesses apart from the
 // strings.
 // Talks to: ovlayout, dashhelper, options, mixer, sound, tutorial.
+#include <string.h>
 #include "game/common.h"
 #include "game/physics.h"
 #include "game/ident.h"
@@ -52,7 +53,6 @@ struct PopupDef {
 }  // namespace
 
 extern "C" {
-void* memcpy(void* d, const void* s, u32 n);
 int strcasecmp(const char* a, const char* b);
 ILayout* LoadOverlayLayout(const char* name);  // load layout
 void DrawLayoutTextF(ILayout* l, const char* name, const char* fmt, ...);

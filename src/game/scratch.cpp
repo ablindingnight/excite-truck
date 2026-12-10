@@ -1,10 +1,8 @@
 // 16K scratch buffer (0x801293B4-0x80129400): a shared save/restore area. Names are guesses.
+#include <string.h>
 #include "game/common.h"
 #include "game/moduletag.h"
 
-extern "C" {
-void* memcpy(void* dst, const void* src, size_t n);
-}
 
 u8 gScratchMemory[0x4000];
 s32 gScratchOwner;

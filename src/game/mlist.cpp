@@ -3,6 +3,7 @@
 // render objects. Calc culls everything against the camera once a frame and fills the shared visibility
 // bytes; Flush draws one texture-priority band. Names are guesses apart from the strings.
 // Talks to: mrender, texture, gx, drsurf; graf (owner).
+#include <string.h>
 #include "game/common.h"
 #include "game/mrender.h"
 #include "game/texture.h"
@@ -15,8 +16,6 @@
 #include <math.h>
 
 extern "C" {
-void* memset(void* p, int c, u32 n);
-void* memcpy(void* d, const void* s, u32 n);
 int strcasecmp(const char* a, const char* b);
 void qsort(void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));
 }

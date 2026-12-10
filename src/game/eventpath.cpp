@@ -5,6 +5,7 @@
 // contests are passed by a grade (career) or a passing grade (challenge). Names are guesses apart from the
 // strings.
 // Talks to: eve, ident, stats, grades, driver; pathcareer adds the concrete classes.
+#include <string.h>
 #include "game/common.h"
 #include "game/eventpath.h"
 #include "game/eve.h"
@@ -23,7 +24,6 @@
 #include "game/evemode.h"
 
 extern "C" {
-int strcmp(const char* a, const char* b);
 int strcasecmp(const char* a, const char* b);
 }
 

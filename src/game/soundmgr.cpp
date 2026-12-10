@@ -4,6 +4,7 @@
 // from the file name and messages.
 // Runs as the "SoundManager::Update" background task; also cleans up one-shot sounds.
 // Talks to: sound, mixer, voicesnd, bg, kernel.
+#include <string.h>
 #include "game/common.h"
 #include "game/cammgr.h"
 #include "game/kernel.h"
@@ -17,8 +18,6 @@
 #include "macros.h"
 
 extern "C" {
-void* memset(void* dst, int c, size_t n);
-void* memmove(void* dst, const void* src, size_t n);
 s32 GetSoundQuality(void);                   // sound quality
 const char* GetSoundClassName(int cls);        // sound class name
 }

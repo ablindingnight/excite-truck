@@ -2,6 +2,7 @@
 // on at least the given lap drives into them, fire their "act_seq" sequence at the midpoint of the bound's
 // longest edge. Registered as a race listener. Names are guesses apart from the strings.
 // Main type: TriggerMaster. Talks to: actseq, arenabnd, ground, phystask, eve.
+#include <string.h>
 #include "game/common.h"
 #include "game/mem.h"
 #include "game/ground.h"
@@ -15,7 +16,6 @@
 #include "game/gamedb.h"
 
 extern "C" {
-int strcmp(const char* a, const char* b);
 s32 LoadActionSequence(const char* name);      // sequence by name
 void StartActionSequenceWithRumble(s32 seq, int a, int b, const f32* pos);
 int GetRacerCount(void);                  // car count

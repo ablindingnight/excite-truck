@@ -2,6 +2,7 @@
 // CC0; file src/auto/text_8020DE74_.c), where its functions match exactly.
 // CLEANUP: automated-decompiler source with raw offsets and placeholder types; rewrite with real types
 // before the PC port. Tricks are tagged MATCHING-AID.
+#include <string.h>
 #include "types.h"
 #include "game/common.h"
 #include "game/phystask.h"
@@ -24,7 +25,6 @@ extern "C" {
 
 
 extern "C++" void *operator new(unsigned long size, const char *tag);
-extern "C" void *memset(void *, int, unsigned long);
 extern "C" void SafeSprintf(char *, int, const char *, ...);
 extern "C" GameSound *Create3DSound(const char *name, int cls, void *vel, void *pos);
 extern "C" GameSound *CreateSoundDash(const char *name, int cls, s32 player, int on);

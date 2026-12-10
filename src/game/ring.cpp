@@ -3,6 +3,7 @@
 // "ring"s (radius + frame64). Sets are switched on and off by name; a car passes a ring by getting within its
 // radius, and rings fade in, flash and fade out. Names are guesses apart from the strings.
 // Talks to: ringchal and betarace (scoring), model, res, phystask.
+#include <string.h>
 #include "game/common.h"
 #include "game/difficulty.h"
 #include "game/res.h"
@@ -23,7 +24,6 @@
 #include "game/mathutil.h"
 
 extern "C" {
-int strcmp(const char* a, const char* b);
 int strcasecmp(const char* a, const char* b);
 void DrawModelMasked(s32 model, const ValMatrix* m, int a, int b);
 }

@@ -3,6 +3,7 @@
 // What it holds: UI styles ("styles.val") - text and box styles for menus, their margins and text width
 // measuring, including multi-line text ("UIStyle: too many styles").
 // Talks to: gtext, fonttext, gart, image, gxcanvas, uidraw.
+#include <string.h>
 #include "game/common.h"
 #include "game/gtime.h"
 #include "game/uidraw.h"
@@ -36,8 +37,6 @@ struct UIStyleNameFields {int value; const char* name;};
 extern "C" {
 extern UIStyleRecordFields gUIStyles[256];
 extern UIStyleNameFields gUIStyleNames[27];
-char* strstr(const char*,const char*);
-char* strncpy(char*,const char*,unsigned long);
 int strcasecmp(const char*,const char*);
 
 
@@ -49,7 +48,6 @@ f32 GetStyleTextScale(UIStyleRecordFields*);
 
 
 extern UIStyleRecordFields gDefaultUIStyle;
-void* memset(void*,int,unsigned long);
 void LoadInputFieldStyles(void);
 
 
@@ -106,8 +104,6 @@ u32 GetStampFrameCount(u32);
 void DrawStampFrame(u32,int,int,u32,int);
 u32 GetImagePictureCount(u32);
 
-char* strchr(const char*,int);
-unsigned long strlen(const char*);
 
 
 

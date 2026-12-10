@@ -1009,7 +1009,6 @@ struct PlayerRec {
 };
 
 extern PlayerRec gPlayerTires[];
-char* strcpy(char* d, const char* s);
 
 static inline void ResetPart(PartXf* x) {
     x->pos[0] = x->pos[1] = x->pos[2] = 0.0f;

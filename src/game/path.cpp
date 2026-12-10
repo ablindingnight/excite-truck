@@ -3,6 +3,7 @@
 // evaluates the pose, velocity and angular velocity between two keys. Names are guesses apart from
 // the messages.
 // Main type: PathFollower. Talks to: res; used by pathman.
+#include <string.h>
 #include "game/common.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -14,7 +15,6 @@
 #include <math.h>
 
 extern "C" {
-int strcmp(const char* a, const char* b);
 void* ResourceGet(const char* name, u32 magic, s32* version, int a, int b, u8* swapped);  // load resource
 void ReleaseResource(void* p);                                                               // free resource
 extern f32 __float_epsilon[];

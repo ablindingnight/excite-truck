@@ -2,6 +2,7 @@
 // matmap2_b/g/r), editor painting into them, and saving them back as two .tga images. Names are
 // guesses apart from the file names and messages.
 // Talks to: texture, drtex, simpletga, res; used by faninfo and the terrain editor.
+#include <string.h>
 #include "game/common.h"
 #include "game/res.h"
 #include "game/groundvis.h"
@@ -14,8 +15,6 @@
 #include "game/strcopy.h"
 
 extern "C" {
-char* strchr(const char* s, int c);
-void* memset(void* dst, int c, size_t n);
 u32 ReadTexturePixel(void* tex, int x, int y);
 void SetTexturePixelI4(void* tex, int x, int y, u32 color);
 u8 IsMemAllowedWhenDisabled(void);

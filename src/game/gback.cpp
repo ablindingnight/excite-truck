@@ -3,6 +3,7 @@
 // last freed background is kept so that one created again with the same texture carries on where it
 // left off. Names are guesses apart from the strings.
 // Talks to: texture, res, uidraw, mrender.
+#include <string.h>
 #include "game/common.h"
 #include "game/random.h"
 #include "game/res.h"
@@ -21,9 +22,7 @@ void* operator new(size_t size, const char* tag);
 
 // BMtx: common.h's PlainValMatrix.
 extern "C" {
-int strcmp(const char* a, const char* b);
 int strcasecmp(const char* a, const char* b);
-char* strcpy(char* d, const char* s);
 f32 GetUIFrameTime(void);                      // frame time
 const Mat3* GetTopUIContext(void);              // camera
 void TransformPointByMtx(ValVec3* out, const ValVec3* v, const Mat3* m);

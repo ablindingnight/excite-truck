@@ -2,6 +2,7 @@
 // keeps the active ground set, and walks the terrain quadtree to build per-frame visibility masks.
 // Names are guesses apart from the value keys and messages.
 // Talks to: gmat, xlobj, objplace, tree, faninfo, mrender.
+#include <string.h>
 #include "game/common.h"
 #include "game/kernel.h"
 #include "game/res.h"
@@ -145,7 +146,6 @@ void LoadAllPreloaders(void);
 void ResetPreloaders(void);
 void BeginGroundDraw(void);
 void EndGroundDraw(void);
-void* memset(void* dst, int c, size_t n);
 }
 
 void* operator new[](size_t size, const char* name);

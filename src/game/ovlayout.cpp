@@ -3,6 +3,7 @@
 // overlay editor ("OVEdit"), element lookup and the drawing helpers built on them. Names are guesses
 // apart from the keys, messages and allocation tags.
 // Talks to: gart, dashhelper, locale, mrender, file; used by betarace, racing, escape, awards and more.
+#include <string.h>
 #include <stdarg.h>
 #include "game/common.h"
 #include "game/ovlayout.h"
@@ -24,8 +25,6 @@
 #include "game/dashhelper.h"
 
 extern "C" {
-char* strstr(const char* s, const char* t);
-char* strchr(const char* s, int c);
 int strcasecmp(const char* a, const char* b);
 double atof(const char* s);
 int sscanf(const char* s, const char* fmt, ...);
@@ -398,8 +397,6 @@ void DrawGartElemPart(const GartElem* e, gArtSet* art, int part) {
 
 extern "C" {
 char* strrchr(const char* s, int c);
-char* strcpy(char* d, const char* s);
-size_t strlen(const char* s);
 int vsprintf(char* buf, const char* fmt, va_list args);
 s32 CreateFileFromName(const char* name);        // open file for writing
 void FileClose(s32* f);                // close file

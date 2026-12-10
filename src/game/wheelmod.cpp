@@ -4,6 +4,7 @@
 // state, LOD/shadow drawing, and an animation object that draws an attached car wheel. Names are
 // guesses apart from the strings.
 // Talks to: carmodel, model, res, world, ground.
+#include <string.h>
 #include "game/common.h"
 #include "game/res.h"
 #include "game/world.h"
@@ -26,9 +27,6 @@ void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
 
 extern "C" {
-void* memset(void* p, int c, u32 n);
-char* strncpy(char* d, const char* s, u32 n);
-char* strchr(const char* s, int c);
 int strcasecmp(const char* a, const char* b);
 int sprintf(char* buf, const char* fmt, ...);
 int sscanf(const char* s, const char* fmt, ...);

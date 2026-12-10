@@ -6,6 +6,7 @@
 // animation setup (SetupRecordAnimation) and the pop-up draw are decompiled. Names are guesses apart from the strings.
 // Handlers: IntStatHandler / RealStatHandler.
 // Talks to: stats, achieve, betarace, ovlayout and artanim (pop-ups), ident.
+#include <string.h>
 #include "game/common.h"
 #include "game/tutorial.h"
 #include "game/awards.h"
@@ -35,9 +36,6 @@
 #include "game/mathutil.h"
 #include "game/clamp01.h"
 
-extern "C" {
-void* memset(void* dst, int c, size_t n);
-}  // extern "C"
 extern "C" {
 void* LoadOverlayLayout(const char* name);  // layout
 int GetNeededGrade(void);

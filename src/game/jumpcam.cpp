@@ -2,6 +2,7 @@
 // player launches off one, the camera switches to a jump view with heart/whoosh sounds. Names are
 // guesses apart from the messages and keys.
 // Talks to: cammgr, phystask, ground, sound, options.
+#include <string.h>
 #include "game/common.h"
 #include "game/cammgr.h"
 #include "game/phystask.h"
@@ -26,10 +27,6 @@
 
 extern "C" {
 int strcasecmp(const char* a, const char* b);
-char* strncpy(char* d, const char* s, size_t n);
-char* strchr(const char* s, int c);
-char* strcat(char* d, const char* s);
-void* memset(void* p, int c, size_t n);
 void SetPauseState(int on);
 void SetPrimaryOnlyFlag(void);
 void ClearSoundPrimaryOnly(void);

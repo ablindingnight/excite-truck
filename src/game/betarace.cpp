@@ -11,6 +11,7 @@
 // and its listener bases' vtables, with their literals pooled behind those vtables (the original
 // .data layout). Inline callees defined after their caller are called, not inlined, in the original
 // (LoadOverlays -> Setup, Load -> Pickup ctor, DrawEffects -> Draw); those callers are compiled without inlining.
+#include <string.h>
 #include "game/strcopy.h"
 #include "game/vecmul.h"
 #include "game/lerpv2.h"
@@ -74,7 +75,6 @@
 #define ARRAY_COUNT(a) (sizeof(a) / sizeof((a)[0]))
 
 extern "C" {
-void* memset(void* d, int c, size_t n);
 int vsprintf(char* buf, const char* fmt, va_list args);
 }
 
@@ -3991,7 +3991,6 @@ inline void BetaMaster::a2(void) {
 extern "C" {
 GameSound* CreateSoundDash(const char* name, int flags, int car, int pan);  // 3D sound
 void SyncOptionInt(void* prefs, const char* key, const char** out);
-char* strncpy(char* d, const char* s, size_t n);
 Meter* CreateTrackerArray(CarHud* hud, int car, f32* hispeed);
 }
 

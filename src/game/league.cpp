@@ -2,6 +2,7 @@
 // loading "<name>.val" for its car width/length, the current league selection, and the player-to-driver
 // table. Names are guesses.
 // Talks to: driver; used by aiwidth and the AI.
+#include <string.h>
 #include "game/common.h"
 #include "game/driver.h"
 #include "game/valtable.h"
@@ -10,9 +11,7 @@
 
 extern "C" {
 int sprintf(char* s, const char* fmt, ...);
-char* strcpy(char* d, const char* s);
 int strcasecmp(const char* a, const char* b);
-void* memset(void* p, int c, size_t n);
 }
 
 void* operator new(size_t size, const char* tag);

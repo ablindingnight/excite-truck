@@ -57,8 +57,6 @@ public:
 
 extern "C" {
 int strcasecmp(const char* a, const char* b);
-u32 strlen(const char* s);
-int strncmp(const char* a, const char* b, u32 n);
 void GetControllerConfigName(u32 a);
 s32 UIGetMenuIndex(void);
 void UISetMenuIndex(s32 a);
