@@ -2105,7 +2105,7 @@ void BarTab::Slot74(int mode, void*) {void* window;for(int i=0;i<GetSelectionCou
 int BarTab::Slot64(int key) {if(*GetUiWindowOpenedFlag()){switch(key){case kKeyRight:SelectNextNavItem(this);return 1;case kKeyLeft:UpdateNavigationSelection(this);return 1;}}return UIWidget::Slot64(key);}
 void BarTab::Slot28(void) {if(*GetUiWindowOpenedFlag())UnlockSelectionPrefix(this);else LockSelectionPrefix(this);BottomBar::Slot28();}
 int BarTab::Slot68(void) {return 1;}
-MenuImage::MenuImage(WidgetDesc* desc, void* context) : UIWidget(desc) {CalculateScreenPosition(&x,&y,desc->x,desc->y);selected=desc->field9c;const char* name=(const char*)desc+0x40;if(name)image=gxGetImage(name);else image=0;width=(float)desc->dx;height=(float)desc->dx;alpha=(1.0f);asset=CreateIdentityUIContext();list=(CycleList*)context;}
+MenuImage::MenuImage(WidgetDesc* desc, void* context) : UIWidget(desc) {CalculateScreenPosition(&x,&y,desc->x,desc->y);selected=desc->field9c;const char* name=desc->name;if(name)image=gxGetImage(name);else image=0;width=(float)desc->dx;height=(float)desc->dx;alpha=(1.0f);asset=CreateIdentityUIContext();list=(CycleList*)context;}
 MenuImage::~MenuImage(void) {if(image)ReleaseImage(image);image=0;DeleteUIContext(asset);}
 void MenuImage::Slot28(void) {
  asset->alpha=(1.0f)-alpha;float zero=(0.0f);if(asset->alpha>zero&&image){FullDrawStatePrefix scope;const UIContext* context=GetTopUIContext();CombineUIContexts(&scope,asset,context);AppendNodeToUIList(&scope);DrawImageWithParams(image,0,x,y,zero,width,height);PopUIContext();}}
@@ -2129,7 +2129,7 @@ DynamicLoadBackground::DynamicLoadBackground(WidgetDesc* desc) : UIWidget(desc) 
 DynamicLoadBackground::~DynamicLoadBackground(void) {if(image)ReleaseImage(image);image=0;}
 void DynamicLoadBackground::Slot28(void) {
  if(image)DrawImageWithParams(image,0,x,y,(0.0f),width,height);}
-FadeButton::FadeButton(void* context, WidgetDesc* desc, int (*callback)(void*) , int* frame) : UIWidget(desc) {ToggleImagePrefix* f=(ToggleImagePrefix*)this;CalculateScreenPosition(&f->x,&f->y,desc->x,desc->y);f->width=(float)desc->dx;f->height=(float)desc->dy;f->active=0;f->pressed=0;f->mode=(u32)desc->field9c>>31;float alpha;if(f->mode==0)alpha=(0.0f);else alpha=(0.1f);f->blend=alpha;f->alpha=alpha;f->token=MakeWidgetToken(left,top);f->focus=0;f->callback=callback;f->context=context;f->speed=InlineWidgetAbsolute(desc->field9c);f->asset=CreateIdentityUIContext();f->scope=CreateIdentityUIContext();f->elapsed=(0.0f);f->frame=frame?*frame:0;char path[256];strcpy(path,(const char*)desc+0x40);f->image=gxGetImage(path);if(!f->image)DebugPrint("Couldn't load the image %s",path);}
+FadeButton::FadeButton(void* context, WidgetDesc* desc, int (*callback)(void*) , int* frame) : UIWidget(desc) {ToggleImagePrefix* f=(ToggleImagePrefix*)this;CalculateScreenPosition(&f->x,&f->y,desc->x,desc->y);f->width=(float)desc->dx;f->height=(float)desc->dy;f->active=0;f->pressed=0;f->mode=(u32)desc->field9c>>31;float alpha;if(f->mode==0)alpha=(0.0f);else alpha=(0.1f);f->blend=alpha;f->alpha=alpha;f->token=MakeWidgetToken(left,top);f->focus=0;f->callback=callback;f->context=context;f->speed=InlineWidgetAbsolute(desc->field9c);f->asset=CreateIdentityUIContext();f->scope=CreateIdentityUIContext();f->elapsed=(0.0f);f->frame=frame?*frame:0;char path[256];strcpy(path,desc->name);f->image=gxGetImage(path);if(!f->image)DebugPrint("Couldn't load the image %s",path);}
 FadeButton::~FadeButton(void) {if(image)ReleaseImage(image);image=0;DeleteUIContext(scope);DeleteUIContext(asset);}
 void FadeButton::Slot14(void) {
  focus=UpdateMenuEntries(window,token,this);AddWidgetNotify(this,0,focus,4);Slot74(0,0);}
@@ -2143,7 +2143,7 @@ int FadeButton::Slot64(int key) {
  if(!focus)return 0;if(token!=*focus)return 0;switch(key){case kKeyEnter:if(callback&&!callback(context))return 1;SetWidgetWindowResult(reinterpret_cast<int>(context));return 1;case kKeyUp:UpdateWindowMenuSelection(window);return 1;case kKeyDown:UpdateMenuSelection(window);return 1;}return 0;}
 int FadeButton::Slot6C(int key) {
  int* focus=(int*)this->focus;if(focus&&(int)token!=*focus)return 0;return key==kKeyEnter||(unsigned int)key==kKeyUp||(unsigned int)key==kKeyDown;}
-TextBox::TextBox(int context, WidgetDesc* desc) : UIWidget(desc) {strcpy(text,"");localized=0;switch(desc->fielda0){case 0:localized=1;strcpy(text,"");break;case 1:{int second=RandomIntInRange(1,1,8);int first=RandomIntInRange(1,0x42,0x45);sprintf(text,"Continued on %c%d",first,second);break;}}if(context)this->context=context;else this->context=(int)GetLocalizedString((const char*)desc+0x20);font=gTextGetFont((const char*)desc+0x40);style=desc->style90;flags=desc->flags;scale=desc->scale/(float)GetGTextFontHeight(font);owned=0;asset=0;float x,y,z;memcpy(&x,(const char*)desc+0xa4,4);memcpy(&y,(const char*)desc+0xa8,4);memcpy(&z,(const char*)desc+0xac,4);if(!(FAbs(x)<=__float_epsilon[0]&&FAbs(y)<=__float_epsilon[0]&&FAbs(z)<=__float_epsilon[0]))InitTextBoxRotation(this,x,y,z);}
+TextBox::TextBox(int context, WidgetDesc* desc) : UIWidget(desc) {strcpy(text,"");localized=0;switch(desc->fielda0){case 0:localized=1;strcpy(text,"");break;case 1:{int second=RandomIntInRange(1,1,8);int first=RandomIntInRange(1,0x42,0x45);sprintf(text,"Continued on %c%d",first,second);break;}}if(context)this->context=context;else this->context=(int)GetLocalizedString(desc->style);font=gTextGetFont(desc->name);style=desc->style90;flags=desc->flags;scale=desc->scale/(float)GetGTextFontHeight(font);owned=0;asset=0;float x,y,z;memcpy(&x,(const char*)desc+0xa4,4);memcpy(&y,(const char*)desc+0xa8,4);memcpy(&z,(const char*)desc+0xac,4);if(!(FAbs(x)<=__float_epsilon[0]&&FAbs(y)<=__float_epsilon[0]&&FAbs(z)<=__float_epsilon[0]))InitTextBoxRotation(this,x,y,z);}
 TextBox::~TextBox(void) {if(owned)DeleteUIContext(asset);ReleaseGTextFont(font);font=0;context=0;strcpy(text,"");}
 void InitTextBoxRotation(TextBox* self,float x,float y,float z){self->owned=1;self->asset=CreateIdentityUIContext();Vec rotation={DegToRad(x),DegToRad(y),DegToRad(z)};RotationMatrix matrix;RotationMatrix* target=&self->asset->xf.basis;Mat3FromEuler(&matrix,*(const RotationVec*)&rotation);Mat3Mul(target,&matrix,target);}
 extern "C" void DrawTextJustified(const char*,GTextFont*,unsigned int,int,float,float,float,float,float,float);
@@ -2338,7 +2338,7 @@ void ControlButton::Slot28(void) {
 void SetAssetRotation(ControlButton* self,float x,float y,float z){self->owned=1;self->matrix=CreateIdentityUIContext();Vec rotation={DegToRad(x),DegToRad(y),DegToRad(z)};RotationMatrix matrix;RotationMatrix* target=&self->matrix->xf.basis;Mat3FromEuler(&matrix,*(const RotationVec*)&rotation);Mat3Mul(target,&matrix,target);}
 ColorBackground::ColorBackground(WidgetDesc* desc) : UIWidget(desc) {
  CalculateScreenPosition(&x,&y,left,top);height=(float)(bottom-top);width=(float)Slot78();
- const char* name=(const char*)desc+0x40;texture=-1;if(name)texture=LoadTextureByName(name,0);
+ const char* name=desc->name;texture=-1;if(name)texture=LoadTextureByName(name,0);
  if(!(texture!=-2&&texture!=-1))DebugPrint("Widget: ColorBackground can't find texture");
  rate=(float)(u32)desc->field9c/(10.0f);stamp=GetElapsedSeconds();asset=CreateIdentityUIContext();increasing=1;blend=(0.0f);angle=(0.0f);
  if(*(int*)((char*)desc+0xb0))reverse=1;else reverse=0;}
@@ -2526,7 +2526,7 @@ UISW2Movie::UISW2Movie(WidgetDesc* desc,SwfAnim* movie) : UIWidget(desc), animat
  owned=0;
  if(movie)animation=movie;
  else{animation=new("SW2Movie")SwfAnim;owned=1;}
- animation->Load((const char*)desc+0x40);
+ animation->Load(desc->name);
 }
 UISW2Movie::~UISW2Movie(void) {
  animation->Unload();if(owned)delete animation;
