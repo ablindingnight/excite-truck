@@ -232,6 +232,7 @@ struct MatPlacer {
     }
 
     void Rebuild(void);
+    int NumPlacers(void) const { return placers.count; }
     int TotalWeight(void) {
         int total = 0;
         for (int i = 0; i < placers.count; i++) {
@@ -391,15 +392,13 @@ MatPlacer::MatPlacer(ValueNode* node, int i) {
 }
 
 // Spreads the weighted objects over the 128 slots, with gaps when the weights leave room.
-// A random index below n.
-static inline int RandomBelow(const s32& n) { return RandomIntInRange(0, 0, n); }
 inline void MatPlacer::Rebuild(void) {
     int total = 0;
     for (int i = 0; i < placers.count; i++) {
         total += placers.data[i]->weight;
     }
     if (total > 128) {
-        int k = RandomBelow(placers.count);
+        int k = RandomIntInRange(0, 0, NumPlacers());
         do {
             int w;
             ObjectPlacer* p = placers.data[k];
@@ -553,7 +552,7 @@ static inline void ClearPlacerLists(SetPlacer* set) {
     for (int i = 0; i < set->count; i++) {
         MatPlacer* m = set->data[i];
         gObjLocAllocator->blocks.count = 0;
-        for (k = 0; k < m->placers.count; k++) {
+        for (k = 0; k < m->NumPlacers(); k++) {
             ObjectPlacer* p = m->placers.data[k];
             p->list.tail = 0;
             p->list.head = 0;
