@@ -118,7 +118,7 @@ void* operator new[](size_t size, const char* name);
 
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
-extern const f32 lbl_8055F710 = log2(2.2222223f);
+extern const f32 kSkidLodBias = log2(2.2222223f);
 u8 gSkidMarksReady;
 SkidPt* gSkidPointPool;     // point pool
 SkidStrip* gSkidStripPool;  // strip pool
@@ -172,7 +172,7 @@ void fn_8028CF64(void) {
 
 void DrawSkidMarks(void) {
     if (gSkidMarksReady) {
-        f32 old = fn_802C9A4C(lbl_8055F710);
+        f32 old = fn_802C9A4C(kSkidLodBias);
         PushCameraDepthScale(1.1f);
         SkidType* t = gSkidTypes;
         for (int i = 0; i < gSkidTypeCount; t++, i++) {
