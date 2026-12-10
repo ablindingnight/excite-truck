@@ -1180,9 +1180,6 @@ static inline void NoseDown(PlayerDriver* p, f32 air, f32 fwd, RVec3& f, RVec3& 
         }
     }
 }
-// Helper name unproven: a by-value double parameter owns the wheel-sample abs result;
-// narrowing its return preserves retail's FRSP temporaries in the real four-sample loop.
-static inline f32 NarrowSample(f64 absolute) { return absolute; }
 void PlayerDriver::vf48(void) {
     RVec3 rx;
     f32 cl;
@@ -1387,7 +1384,7 @@ void PlayerDriver::vf48(void) {
         f32 h;
         h = joltHist[i];
         sum = sum + h;
-        mag = mag + NarrowSample(__fabs(h));
+        mag += AbsFloat(h);
     }
     wob = (sum > 0.0f ? 1.0f : kNegOne) * mag;
     CarBody* c5;
