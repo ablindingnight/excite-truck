@@ -476,7 +476,7 @@ f32 GetTvCameraFov(TvCamera* tv) {
 extern "C" {
 void CopyCameraFromPrevMode(int to, CamRec* cam);
 void TransformPointByMtx(u8* out, const f32* v, const u8* frame);
-extern u8 lbl_8055F480;
+extern u8 gTvCamInCar;
 extern f32 gFreeCamPose[12];    // last camera frame
 int RandomIntInRange(int seed, int lo, int hi);  // random int
 int IsPhysicsPaused(void);
@@ -645,7 +645,7 @@ void UpdateTvCamera(int mode, CamRec* r) {
                 break;
             case kTvCamInCar: {
                 f32 move[3];
-                lbl_8055F480 = 1;
+                gTvCamInCar = 1;
                 move[0] = 0.4f;
                 move[1] = 1.0f;
                 move[2] = 0.0f;
@@ -1292,13 +1292,13 @@ int CameraModeToCycleIndex(int x) {
     }
 }
 
-extern u8 lbl_8055F480;
+extern u8 gTvCamInCar;
 
 // HUD/feature flags for the camera used in `mode`.
 u32 GetCameraModeFlags(int mode) {
     int t = CameraModeToCycleIndex(mode);
     u32 f = 0;
-    if (lbl_8055F480) {
+    if (gTvCamInCar) {
         f |= 8;
     } else if (t != 6 && t != 0) {
         CamCycle* c = &gCamCycles[t];

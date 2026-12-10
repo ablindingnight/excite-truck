@@ -74,7 +74,7 @@ void InitRaceCameraProjection(int* event) {
     gRaceProjectionActive = 1;
 }
 
-void fn_801EA38C(void) { fn_801EBC2C(); }
+void InitWorldRenderBatches(void) { fn_801EBC2C(); }
 
 void ReleaseTrackGrafLists(void) { ClearGrafLists(); }
 

@@ -663,7 +663,7 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx);
 void UpdateChaseCameraShake(CamRec* c, int idx);
 extern s32 gPhysicsFrame;  // frame counter
 extern f32 gPhysicsTickAlpha;  // tick alpha
-extern u8 lbl_8055F480;
+extern u8 gTvCamInCar;
 
 // Blends two camera poses float by float, like the LerpMtx helpers other files have. Name unproven.
 static inline void LerpPose(CamPose* out, const CamPose* a, const CamPose* b, f32 t) {
@@ -713,7 +713,7 @@ void UpdateCameraTracking(CamView* view, int idx) {
         c->nextMode = 4;
     }
     view->modeA = c->w1C;
-    lbl_8055F480 = 0;
+    gTvCamInCar = 0;
     c->target = c->nextTarget;
     c->mode = c->nextMode;
     c->fov = DegToRad(97.5f);
@@ -877,7 +877,7 @@ struct CamMount {
 };
 
 f32 gCameraFov = DegToRad(82.5f);  // default field of view
-u8 lbl_8055F480;
+u8 gTvCamInCar;
 f32 gCameraFarPlane;
 u8 gCrashCameraActive;
 f32 gCrashCameraStartTime;
@@ -1020,7 +1020,7 @@ void fn_80268B94(s32 v) {
 // Mode set as a bit mask over modes 4..23 (the original tests a mask, not a switch).
 #define CAM_MODE_BIT(m) (1 << ((m) - 4))
 
-int fn_80268BA4(int mode) {
+int IsPushShakeCamMode(int mode) {
     int r = 0;
     u32 i = mode - 4;
     if (i <= 19 && ((1 << i) & (CAM_MODE_BIT(4) | CAM_MODE_BIT(5) | CAM_MODE_BIT(6) | CAM_MODE_BIT(8) | CAM_MODE_BIT(9) | CAM_MODE_BIT(23)))) {
@@ -1156,7 +1156,7 @@ void OrbitCameraAroundCar(CamRec* rec, f32 a, f32 b, f32 c);
 void CalculateNamedCameraBlend(CamRec* c, int idx);
 void PushScriptCamNode(CamRec* c);
 void GamePanic(const char* fmt, ...);
-int fn_80268BA4(int mode);
+int IsPushShakeCamMode(int mode);
 void ApplyFreeCamPose(CamRec* c);
 void UpdateIdealLineCamera(CamRec* c);
 extern f32 lbl_8055C4B0;
@@ -1329,7 +1329,7 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
     PushScriptCamNode(c);
     c->prevMode = c->mode;
     c->lastFov = c->fov;
-    if (fn_80268BA4(c->mode) && !c->reset && !c->carReset) {
+    if (IsPushShakeCamMode(c->mode) && !c->reset && !c->carReset) {
         f32 w;
         f32 now = gPhysicsTime;
         f32 scale = 0.0014f * lbl_8055C4B0;

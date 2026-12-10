@@ -24,7 +24,7 @@ extern "C" {
 int GetPhysViewCount(void);
 }
 
-extern f32 lbl_8049A208[];
+extern f32 gCamLiftParams[];
 
 extern CamRect lbl_8049A218[4];
 
@@ -67,7 +67,7 @@ int IsCameraModeValid(int mode) {
     return r;
 }
 
-f32 fn_8026EA44(int mode) {
+f32 GetCamModeTargetHeight(int mode) {
     switch (mode) {
     case 6:
         return 3.7f;
@@ -201,7 +201,7 @@ void fn_8026ED64(s32* cam, f32 lift, f32* pos, f32* target) {
 f32 GetGroundHeightKeepHint(const s16* hint, f32 x, f32 z);
 int GetGroundHeightAndNormal(f32* pos, f32* h, int a, int b, int (*filter)(int));
 f32 GetCamZoomTimer(int i);
-int fn_8026F408(int n);
+int IsCamGroundType(int n);
 
 // The ground height at (x, z), raised to any obstacle top found there.
 /* Helper name unproven */
@@ -210,7 +210,7 @@ static inline f32 GroundAt(const s16* hint, f32 x, f32 y, f32 z) {
     CsVec q;
     q.Set(x, y, z);
     f32 top;
-    if (GetGroundHeightAndNormal(&q.x, &top, 0, 0, fn_8026F408)) {
+    if (GetGroundHeightAndNormal(&q.x, &top, 0, 0, IsCamGroundType)) {
         h = h > top ? h : top;
     }
     return h;
@@ -291,14 +291,14 @@ void UpdateCameraHeightTracking(CamRec* cr, f32* pos, f32* target) {
     }
     lift = MaxF(0.0f, r->v[1]);
     f32 span = 0.2f;  /* Unused local, unproven: retail creates 0.2 in the pool here with no code that reads it. */
-    top = MaxF(lbl_8049A208[3], 0.1f + lbl_8049A208[2]);
-    k = LerpRange(lbl_8049A208[2], top, 0.0f, 1.0f, lift);
-    pos[1] = pos[1] + lbl_8049A208[0] * k;
-    target[1] = target[1] + lbl_8049A208[1] * k;
+    top = MaxF(gCamLiftParams[3], 0.1f + gCamLiftParams[2]);
+    k = LerpRange(gCamLiftParams[2], top, 0.0f, 1.0f, lift);
+    pos[1] = pos[1] + gCamLiftParams[0] * k;
+    target[1] = target[1] + gCamLiftParams[1] * k;
     fn_8026ED64(&cr->w0, MinF(1.0f, 5.0f * k), pos, target);
 }
 
-int fn_8026F408(int n) { return n <= 8; }
+int IsCamGroundType(int n) { return n <= 8; }
 
 extern f32 __float_epsilon[];  // FLT_EPSILON
 int SnapToGroundKeepHint(const s16* hint, f32* pos);
@@ -366,8 +366,8 @@ void UpdateChaseCameraMode(int mode, int prev, CamRec* c) {
     tgt.y = c->carFrame.origin.y;
     tgt.z = c->carFrame.origin.z;
     c->fov = CalculateViewAngleScale(c, &dist);
-    f32 a = fn_8026EA44(mode);
-    f32 b = fn_8026EA44(c->blendFromMode);
+    f32 a = GetCamModeTargetHeight(mode);
+    f32 b = GetCamModeTargetHeight(c->blendFromMode);
     tgt.y = tgt.y + CarScale(c->car) * (lift + Lerp(b, a, ease));
     c->pose = c->trailPose;
     SetupCameraLookAt(c->pose.origin, tgt, c, RVec3(0.0f, 1.0f, 0.0f));
@@ -601,10 +601,10 @@ void UpdateChaseCameraFOV(int mode, int prev, CamRec* c) {
 }
 
 void fn_8027045C(void) {
-    lbl_8049A208[0] = 8.0f;
-    lbl_8049A208[1] = 0.0f;
-    lbl_8049A208[2] = 0.0f;
-    lbl_8049A208[3] = 80.0f;
+    gCamLiftParams[0] = 8.0f;
+    gCamLiftParams[1] = 0.0f;
+    gCamLiftParams[2] = 0.0f;
+    gCamLiftParams[3] = 80.0f;
 }
 
 void fn_80270484(void) {
@@ -715,5 +715,5 @@ f32 gLowSpeedFov = DegToRad(75.0f);
 f32 gReferenceFov = DegToRad(95.0f);  // reference field of view
 f32 gBoostFov = DegToRad(125.0f);
 f32 gNormalFov = DegToRad(110.0f);
-f32 lbl_8049A208[4];  // lift terms
+f32 gCamLiftParams[4];  // lift terms
 CamRect lbl_8049A218[4];

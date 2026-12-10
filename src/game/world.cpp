@@ -192,7 +192,7 @@ void AssignRivalCars(void);
 void LoadTrackObjectVolumes(void);
 void InitAllDashboardGauges(void);
 void fn_802C6C30(void);
-void fn_801EA38C(void);
+void InitWorldRenderBatches(void);
 void InitTerrainChunks(void);
 void fn_8000D878(void);
 void VidInitGlare(int a);
@@ -454,7 +454,7 @@ void WorldBeginCommon(RaceSetup* s) {
     fn_802C6C30();
     fn_80127464();
     LoadTimerMark("Textures", 1000.0f);
-    fn_801EA38C();
+    InitWorldRenderBatches();
     fn_80127464();
     InitTerrainChunks();
     fn_80127464();
