@@ -28,7 +28,6 @@ extern "C" PathSet* GetRacingLines(void);
 
 // Squared length (name unproven): retail evaluates the squares inside an inline, which is what orders them
 // against the caller's other float work.
-static inline f32 MagSq(const V2& v) { return v.x * v.x + v.y * v.y; }
 
 
 extern "C" {
@@ -139,7 +138,7 @@ void LineFollower::Locate(V2* p, V2* d, ILPos* out, int unused) const {
             V2 v;
             out->Pos(&pt);
             out->Dir(&dv);
-            f32 inv = 1.0f / (f32)sqrt(MagSq(dv));
+            f32 inv = 1.0f / (f32)sqrt(Len2(dv.x, dv.y));
             dv.x *= inv;
             dv.y *= inv;
             v.x = p->x - pt.x;
