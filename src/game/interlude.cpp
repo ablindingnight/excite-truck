@@ -17,6 +17,7 @@
 #include "game/mathutil.h"
 #include "game/rotvec.h"
 #include "game/plainvec.h"
+#include "game/v2.h"
 #include "game/units.h"
 #include "game/clamp01.h"
 #include "game/ease.h"
@@ -660,13 +661,7 @@ static inline int GetEnumOr(ValueNode* n, const char* key, const char* names, in
     return n->Has(key) ? n->GetEnum(key, names) : def;
 }
 
-// Default point, a temporary built in place (the two-float twin of XV3 below).
-struct XP : ValPoint {
-    XP(f32 a, f32 b) {
-        x = a;
-        y = b;
-    }
-};
+// Default point, a temporary built in place (the two-float twin of plainvec.h's ValV3).
 
 // Helper name unproven: copies a point read from the table (the result stays a plain temporary).
 static inline void CopyP(IV2* d, const ValPoint& s) {
@@ -678,13 +673,6 @@ static inline void CopyP(IV2* d, const ValPoint& s) {
 // Loads the interlude for this event (or the override name) from the .val file: its duration and its
 // "action" tables.
 // Default vector, a temporary built in place.
-struct XV3 : ValVec3 {
-    XV3(f32 a, f32 b, f32 c) {
-        x = a;
-        y = b;
-        z = c;
-    }
-};
 
 void LoadInterlude(const char* name) {
     memset(gInterludeActionList, 0, 64 * sizeof(InterludeEvent));
@@ -752,8 +740,8 @@ void LoadInterlude(const char* name) {
             // Bound here, not in a helper: retail keeps this result right below o's on the stack.
             const ValVec3& dir = n->GetVec3("dir");
             SetRotVec(&c->rot, dir);
-            c->v = n->GetVec3Or("v", XV3(0.0f, 0.0f, 0.0f));
-            c->av = n->GetVec3Or("av", XV3(0.0f, 0.0f, 0.0f));
+            c->v = n->GetVec3Or("v", ValV3(0.0f, 0.0f, 0.0f));
+            c->av = n->GetVec3Or("av", ValV3(0.0f, 0.0f, 0.0f));
             c->end = TruncateToHundredths(c->time + n->GetFloat("duration", 9999.0f));
             c->accel = n->GetBool("accel", 1);
             c->target = GetSingleCarFromMask(ParseWhoList(n->GetString("who", "nobody")));
@@ -791,12 +779,12 @@ void LoadInterlude(const char* name) {
                 // result, the by-value default (the `def` parameter of GetPointOr), then the default built in place.
                 CopyP(&t->pt, n->GetPoint("pt"));
                 t->yaw = n->GetFloat("yaw");
-                CopyP(&t->offset, n->GetPointOr("offset", ValPoint(XP(0.0f, 0.0f))));
+                CopyP(&t->offset, n->GetPointOr("offset", ValPoint(V2C(0.0f, 0.0f))));
                 break;
             }
             case 2: {
                 t->yaw = n->GetFloat("yaw", 0.0f);
-                CopyP(&t->pt, n->GetPointOr("offset", ValPoint(XP(0.0f, 0.0f))));
+                CopyP(&t->pt, n->GetPointOr("offset", ValPoint(V2C(0.0f, 0.0f))));
                 break;
             }
             default:
