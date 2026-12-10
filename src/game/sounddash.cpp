@@ -1,6 +1,7 @@
 // Sound dashboard (0x8020BCE4-0x8020C140): a debug overlay listing sample volumes, with keys to pick
 // and adjust them and write sounds.txt. Names are guesses apart from the strings.
 // Titled "SOUND DASH". Talks to: voicesnd, spu, file, uitext.
+#include <stdio.h>
 #include "game/common.h"
 #include "game/uitext.h"
 #include "game/log.h"
@@ -12,7 +13,6 @@
 #include "game/keycode.h"
 
 extern "C" {
-int sprintf(char* s, const char* fmt, ...);
 s32 CreateFileFromName(const char* name);       // create
 void FilePrintf(s32 fd, const char* fmt, ...);  // file printf
 void FileClose(s32* fd);                       // close

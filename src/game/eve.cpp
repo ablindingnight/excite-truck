@@ -2,6 +2,7 @@
 // mode, one entry per track with its contests (event type, laps, cars, terrain, purse...), plus the
 // "make your own" eves. The "Eve:" messages give the name; the rest are guesses.
 // Talks to: res, race, league, carclass; read by app, gamedo, the menus and the race code.
+#include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
 #include "game/common.h"
@@ -20,7 +21,6 @@
 
 extern "C" {
 int strcasecmp(const char* a, const char* b);
-int sprintf(char* buf, const char* fmt, ...);
 void qsort(void* base, size_t num, size_t size, int (*cmp)(const void*, const void*));
 s32 GetCarClassIdByName(const char* car_class);
 void ClearStringList(char* buf, int size);

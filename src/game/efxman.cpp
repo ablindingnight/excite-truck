@@ -5,6 +5,7 @@
 // InitEfxSystems, LoadAllEffects, UpdateAllEfx and DrawAllEfx fan out to every effect subsystem in a
 // fixed order.
 // Talks to: partman, sparks, skid, fire, partemit, birds, stuntpart, world.
+#include <stdio.h>
 #include <string.h>
 #include "game/common.h"
 #include "game/efxman.h"
@@ -194,7 +195,6 @@ int fn_801E8954(int view);
 EfxDriver* GetCarInfoByIndex(int i);
 s32 GetCarSecondLodModel(void* model);
 f32 GetWheelTireRadius(void* model, int wheel);
-int sprintf(char* buf, const char* fmt, ...);
 void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
 
 void InitializeSparkEffects(void);

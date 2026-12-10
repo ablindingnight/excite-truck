@@ -2,6 +2,7 @@
 // dirt.val, the four player slots, and the per-profile vehicle body colours registered with the
 // ident system as 'Drvr'. Names are guesses except where the messages give them.
 // Talks to: ident (profiles), carclass, locale, eve; read by davmap, the menus and the AI.
+#include <stdio.h>
 #include <string.h>
 #include <ctype.h>
 #include "game/common.h"
@@ -17,7 +18,6 @@
 
 extern "C" {
 int strcasecmp(const char* a, const char* b);
-int sscanf(const char* s, const char* fmt, ...);
 char* strrchr(const char* s, int c);
 }
 

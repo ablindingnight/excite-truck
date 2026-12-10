@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include "game/gart.h"
 // gText (0x80231504-0x80234D44): bitmap fonts ("GTEX" files, byte-swapped when built big-endian), a
 // font tracker with reference counts, UTF-8 string drawing and measuring, escape sequences that draw
@@ -102,8 +103,6 @@ typedef void (*XformFn)(f32 x, f32 y, f32* ox, f32* oy);
 typedef void (*DrawFn)(const char* s, GTextFont* f, f32 x, f32 y, f32 z, f32 h, f32 scale, f32 xs, f32 spacing);
 
 extern "C" {
-int vsprintf(char* buf, const char* fmt, va_list args);
-int sprintf(char* buf, const char* fmt, ...);
 int strcasecmp(const char* a, const char* b);
 int strncasecmp(const char* a, const char* b, size_t n);
 extern "C++" void* operator new(unsigned long size, const char* tag);

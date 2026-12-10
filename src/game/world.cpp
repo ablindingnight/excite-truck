@@ -6,6 +6,7 @@
 // effects, cars, physics init); UpdateWorld pulls the state packet each frame (cameras, poses, events);
 // DrawWorld / DrawWorldView draw each view.
 // Talks to: physics, carmodel, efxman, event, terchunk, camproj, cenvmap, trackobj, wheelmod.
+#include <stdio.h>
 #include <string.h>
 #include "game/common.h"
 #include "game/cammgr.h"
@@ -143,7 +144,6 @@ void LoadTimerMark(const char* name, f32 step);
 void LoadTimerEnd(const char* name);
 
 extern "C" {
-int sprintf(char* s, const char* fmt, ...);
 int strncasecmp(const char* a, const char* b, u32 n);
 void SetSoundPlayerCount(int a);
 void SetSoundPlayerId(int i, int a);

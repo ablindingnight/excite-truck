@@ -2,6 +2,7 @@
 // terchunk.val, streamed in a window around the nearest chunk to the camera, plus the far
 // models. Names are guesses apart from the file names, keys and messages.
 // Talks to: model, res, mrender.
+#include <stdio.h>
 #include "game/common.h"
 #include "game/res.h"
 #include "game/world.h"
@@ -22,7 +23,6 @@
 #include <math.h>
 
 extern "C" {
-int sprintf(char* buf, const char* fmt, ...);
 void DrawModelWithMask(s32 inst, int a);
 void DrawModelMasked(s32 inst, const ValMatrix* m, s32 color, int flags);
 s32 fn_802C7A3C(f32 a, f32 b, f32 c);

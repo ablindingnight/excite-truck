@@ -4,6 +4,7 @@
 // reference counted. Drawing picks the frame at time t, eases towards the next one and draws a camera-facing
 // quad, cross-fading the two textures when "tex" blends. Names are guesses apart from the strings.
 // Talks to: valtable, texture; used by the effects.
+#include <stdio.h>
 #include <string.h>
 #include "game/common.h"
 #include "game/res.h"
@@ -20,7 +21,6 @@
 
 extern "C" {
 int strcasecmp(const char* a, const char* b);
-int sscanf(const char* s, const char* fmt, ...);
 }
 
 void* operator new(size_t size, const char* tag);

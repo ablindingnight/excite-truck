@@ -2,6 +2,7 @@
 // loading "<name>.val" for its car width/length, the current league selection, and the player-to-driver
 // table. Names are guesses.
 // Talks to: driver; used by aiwidth and the AI.
+#include <stdio.h>
 #include <string.h>
 #include "game/common.h"
 #include "game/driver.h"
@@ -10,7 +11,6 @@
 #include "game/moduletag.h"
 
 extern "C" {
-int sprintf(char* s, const char* fmt, ...);
 int strcasecmp(const char* a, const char* b);
 }
 

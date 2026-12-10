@@ -3,6 +3,7 @@
 // table lookup. Names are guesses apart from the message prefixes.
 // Race modes and boost pads use it to tell whether a truck is inside an area (users include
 // crushmaster, boostman, deity and orbit).
+#include <stdio.h>
 #include <string.h>
 #include "game/common.h"
 #include "game/race.h"
@@ -15,8 +16,6 @@
 #include "game/gamedb.h"
 
 extern "C" {
-int sprintf(char* s, const char* fmt, ...);
-int sscanf(const char* s, const char* fmt, ...);
 char* strrchr(const char* s, int c);
 }  // extern "C"
 

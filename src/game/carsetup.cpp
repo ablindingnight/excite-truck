@@ -3,6 +3,7 @@
 // metric), plus a table of named tweak multipliers applied on top. Names are guesses apart from
 // the keys and messages.
 // Talks to: carbody (the consumer), valtable.
+#include <stdio.h>
 #include <string.h>
 #include "game/common.h"
 #include "game/valtable.h"
@@ -12,9 +13,6 @@
 #include "game/wheelsetup.h"
 #include "game/strcopy.h"
 
-extern "C" {
-int sprintf(char* buf, const char* fmt, ...);
-}
 
 
 static inline void WheelDefaults(WheelSetup* w, int front) {

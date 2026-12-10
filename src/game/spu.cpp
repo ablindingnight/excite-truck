@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include <string.h>
 #include <revolution/AX/AXPB.h>
 
@@ -194,7 +195,6 @@ extern void LoadResourceSetNow(const char *name);
 extern void ForEachResourceInSet(void (*)(void), int, const char *name);
 extern void LoadSpuPackageSample(char *name);
 extern int LoadSpuSampleToCache(char *name);
-extern int sprintf(char *, const char *, ...);
 extern int gSpuActiveVoiceCount;
 extern void ReleaseResource(void *res);
 void ReleaseSpuSample(void *arg0);

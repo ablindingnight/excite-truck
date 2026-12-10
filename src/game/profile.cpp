@@ -1,5 +1,6 @@
 // Isolated profile research: 26 owning functions; initialized-data ownership
 // and full-source placement remain incomplete. Native component proofs are separate.
+#include <stdio.h>
 #include <string.h>
 #include "game/common.h"
 #include "game/ident.h"
@@ -82,7 +83,6 @@ int GetGTextFontHeight(int font);
 void CalculateScreenPosition(f32*, f32*, int, int);
 void DrawColoredQuad(u32, f32, f32, f32, f32, f32);
 void DrawColoredText(const void*, int, f32, f32, u32, int, f32, f32, f32);
-int sprintf(char*, const char*, ...);
 f32 CalculateTextWidth(int font, const char* text, f32 widthScale);
 
 // Forward declarations for bodies defined below.

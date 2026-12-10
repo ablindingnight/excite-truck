@@ -9,6 +9,7 @@
 // ~CrushMaster on are inline, so CodeWarrior emits them at the end of the unit after the two vtables, with
 // their literals pooled behind them (the original .data layout; see betarace.cpp). LoadOverlays calls Reset/Load
 // instead of inlining them, so it is compiled without inlining.
+#include <stdio.h>
 #include <string.h>
 #include "game/common.h"
 #include "game/replay.h"
@@ -895,9 +896,6 @@ void InterpolateTextElement(TextElem* out, const TextElem* a, const TextElem* b,
 void PrintLayoutText(ILayout* l, const char* name, const char* fmt, ...);
 void DrawLayoutArtByName(ILayout* l, const char* box, const char* set, int part);
 }  // extern "C"
-extern "C" {
-int vsprintf(char* buf, const char* fmt, va_list args);
-}
 
 extern "C" {
 void RestoreCarDamage(RaceCarRec* car);

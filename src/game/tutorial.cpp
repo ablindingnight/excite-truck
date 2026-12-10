@@ -3,6 +3,7 @@
 // pop-ups and results screen, and the save-slot progress through the tutorial events. Names are guesses
 // apart from the strings. FIRST DRAFT: the challenge classes' methods are not written yet.
 // Talks to: amaster (race rules), stunts, physics, ovlayout, dashhelper, eve, ident.
+#include <stdio.h>
 #include "game/mathutil.h"
 #include "game/lerpv2.h"
 #include "game/units.h"
@@ -209,7 +210,6 @@ void SetZoneLiteFreeLaps(int a);
 void DrawArtElem(void* art, s32 color, s32 tex);
 void PrintLayoutText(ILayout* l, const char* elem, const char* fmt, ...);
 GameSound* CreateSound2D(const char* name, int flags);
-int sscanf(const char* s, const char* fmt, ...);
 TPath* ParseBoundPoints(ValueNode* n);
 }  // extern "C"
 extern "C" {

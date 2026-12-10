@@ -2,6 +2,7 @@
 // right and centre text-row lists, the 3-2-1-GO countdown, text/rect/line/nine-slice drawing helpers,
 // the per-view screen layout and the menu sound player. Names are guesses.
 // Talks to: gtext, gart, uidraw, mrender, model; used by the race HUDs, escape, cartags and the debug dashes.
+#include <stdio.h>
 #include <string.h>
 #include <stdarg.h>
 #include <math.h>
@@ -88,8 +89,6 @@ struct ViewLayout {
 #include "game/clamp01.h"
 
 extern "C" {
-int sprintf(char* buf, const char* fmt, ...);
-int vsprintf(char* buf, const char* fmt, va_list args);
 int LoadTextFont(const char* font);  // gtext.cpp: returns the loaded font (GTextFont*)
 void FreeTextBuffer(void);
 int GetGTextFontHeight(int font);

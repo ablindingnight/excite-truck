@@ -3,6 +3,7 @@
 // from the keys and messages.
 // Also holds PlayMovieFile, the full-screen movie call, a stub returning 0 on retail.
 // Talks to: res; used by cardmg and carmodel.
+#include <stdio.h>
 #include <string.h>
 #include "game/common.h"
 #include "game/res.h"
@@ -13,7 +14,6 @@
 #include "game/units.h"
 
 extern "C" {
-int sprintf(char* buf, const char* fmt, ...);
 int strcasecmp(const char* a, const char* b);
 }
 

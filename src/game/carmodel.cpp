@@ -5,6 +5,7 @@
 // car last. Names are guesses apart from the strings.
 // DrawCarModels draws all eight.
 // Talks to: animobj (base), wheelmod, drivmod, model, mrender, world, stuntpart.
+#include <stdio.h>
 #include <string.h>
 #include "game/common.h"
 #include "game/joint.h"
@@ -32,7 +33,6 @@
 #include <math.h>
 
 extern "C" {
-int sscanf(const char* s, const char* fmt, ...);
 f32 PSVECDotProduct(const void* a, const void* b);
 f32 PSVECMag(const void* v);
 }

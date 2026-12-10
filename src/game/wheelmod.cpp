@@ -4,6 +4,7 @@
 // state, LOD/shadow drawing, and an animation object that draws an attached car wheel. Names are
 // guesses apart from the strings.
 // Talks to: carmodel, model, res, world, ground.
+#include <stdio.h>
 #include <string.h>
 #include "game/common.h"
 #include "game/res.h"
@@ -28,8 +29,6 @@ void* operator new[](size_t size, const char* tag);
 
 extern "C" {
 int strcasecmp(const char* a, const char* b);
-int sprintf(char* buf, const char* fmt, ...);
-int sscanf(const char* s, const char* fmt, ...);
 void DrawModelMasked(int model, const ValMatrix* m, int a, u32 mask);
 void DrawModelShadowVolume(int model, const ValMatrix* m, int a, f32 height);  // shadow
 f32 GetSquaredDistanceToCamera(const ValVec3* p);  // squared distance to the camera

@@ -1,6 +1,7 @@
 // Debug LOD page (0x801E45CC-0x801E4A2C): a debug-menu page showing the LOD factor, the selected car
 // and wheel, the wireframe and cache flags, with key handlers for them. Names are guesses.
 // Talks to: uitext, texture.
+#include <stdio.h>
 #include "game/common.h"
 #include "game/physics.h"
 #include "game/uitext.h"
@@ -11,7 +12,6 @@
 #include "game/halfblack.h"
 
 extern "C" {
-int sprintf(char* buf, const char* fmt, ...);
 int IsTextureCacheEnabled(void);
 int HasFreeMipLoads(void);
 void GetCarLighting(void);

@@ -4,6 +4,7 @@
 // resources. Little-endian headers are byte-swapped on load. Names are guesses.
 // QueueResourceSet loads in the background (AsyncSetQueue task), WaitForResourceSet blocks,
 // ReleaseResourceSet frees. Talks to: file, strmfile, crc, bg, kernel; used by every loader.
+#include <stdio.h>
 #include <string.h>
 #include "game/common.h"
 #include "game/unk_80127398.h"
@@ -20,7 +21,6 @@
 #include "game/strcat.h"
 
 extern "C" {
-int sprintf(char* s, const char* fmt, ...);
 int strcasecmp(const char* a, const char* b);
 char* strrchr(const char* s, int c);
 u32 ComputeCrc32(const void* p, s32 n);   // crc

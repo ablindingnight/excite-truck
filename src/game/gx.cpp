@@ -4,6 +4,7 @@
 // texture-environment presets, region screenshots, visibility (z peek) tests and a couple of debug
 // helpers. Names are guesses apart from the strings.
 // Talks to: kernel, drsurf, drtex, tevbink, discerr; called by mrender and vidsetup.
+#include <stdio.h>
 #include <string.h>
 #include "game/common.h"
 #include "game/kernel.h"
@@ -55,7 +56,6 @@ extern "C" {
 int memcmp(const void* a, const void* b, size_t n);
 f32 __cvt_sll_flt(s64 v);
 u32 __cvt_fp2unsigned(f64 v);
-int sprintf(char* buf, const char* fmt, ...);
 void UpdateSystemNow(void);
 void RegisterBackgroundTask(void (*cb)(void), const char* name);
 void RemoveBackgroundFunction(void (*cb)(void));

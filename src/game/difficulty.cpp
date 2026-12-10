@@ -2,6 +2,7 @@
 // difficulty.val, with per-event overrides (the event's own node, then "<mode>_<key>" keys).
 // Names are guesses apart from the file names, level names and messages.
 // Talks to: eve (event values); read by the AI and race code.
+#include <stdlib.h>
 #include "game/common.h"
 #include "game/eve.h"
 #include "game/difficulty.h"
@@ -16,7 +17,6 @@
 
 extern "C" {
 int strcasecmp(const char* a, const char* b);
-double atof(const char* s);
 }
 
 

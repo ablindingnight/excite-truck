@@ -5,6 +5,8 @@
 // (github.com/orangedude27/excite-truck, CC0), where its functions match exactly.
 // CLEANUP: raw offsets and placeholder classes from an automated decompiler; replace with real types
 // (Window, Widget, MenuState) before the PC port. Tricks are tagged MATCHING-AID.
+#include <stdlib.h>
+#include <stdio.h>
 #include <string.h>
 #include "game/common.h"
 #include "game/mixer.h"
@@ -89,7 +91,6 @@ extern "C" void* GetUIArrowImage(int, int);
 extern "C" void ReleaseLytFile(s32);
 extern "C" void FreeLytFile(s32);
 s32 StartsWithDollar(u8* arg0);
-extern "C" int sprintf(char *, const char *, ...);
 extern "C" int strcasecmp(const char *, const char *);
 // Name of the last layout UIBegin saw (first .data object of the unit).
 extern "C" char gLastLayoutName[100];
@@ -496,7 +497,6 @@ extern "C" float IntBitsToFloat(s32 arg0) {
 
 extern "C" void ReleaseLytFile(s32);
 extern "C" void FreeLytFile(s32);
-extern "C" int sprintf(char *, const char *, ...);
 extern "C" int strcasecmp(const char *, const char *);
 extern "C" void *FindMenuItemByName(void *entry, const char *name, s32 arg2) {
     char buf[0x100];
@@ -578,7 +578,6 @@ extern "C" const char* gUIDefaultChoices;
 const char* gUIDefaultChoices = "MIN\0LOW\0MEDIUM\0HIGH\0MAX\0";
 
 void* operator new(unsigned long size, const char* tag);
-extern "C" int abs(int);
 extern "C" void* GetUIArrowImage(int, int);
 extern "C" int fn_80129BC4(void);
 extern "C" unsigned int CountNullTerminatedStrings(const char*);

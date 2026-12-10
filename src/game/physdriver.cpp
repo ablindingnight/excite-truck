@@ -2,6 +2,7 @@
 // input (dead spots, overshoot, smoothing) into steering/throttle/brake for the physics, plus rumble and
 // the button event messages. Names are guesses apart from the strings.
 // Talks to: rjoy, joy, inputbind, options, playcar, phystask.
+#include <stdio.h>
 #include "game/common.h"
 #include "game/physreplay.h"
 #include "game/interlude.h"
@@ -35,7 +36,6 @@ int GetOrSetOptionFloat(void* t, const char* name, f32* out);
 void BindInputKey(const char* a, const char* b, void* t);
 void SaveInputBinding(DButton* b, const char* name, void* t);
 void BindInputToDevice(DButton* b, const char* name);
-int sprintf(char* buf, const char* fmt, ...);
 void InitializeJoyStatus(int a);
 int IsBindingPressed(void* b);  // button down
 int ControlExists(void* b);  // button bound

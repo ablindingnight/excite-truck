@@ -1,5 +1,6 @@
 // Bitmap font text (0x801E4A2C-0x801E4E44): string widths, line heights and aligned, formatted
 // drawing, with a debug-text fallback when no font is loaded. Names are guesses.
+#include <stdio.h>
 #include <string.h>
 #include "game/common.h"
 #include "game/moduletag.h"
@@ -7,7 +8,6 @@
 #include <stdarg.h>
 
 extern "C" {
-int vsprintf(char* buf, const char* fmt, va_list args);
 void FreeStamp(s32 tex);
 void DrawStampFrame(s32 tex, int x, int y, int glyph, u32 color);
 int GetDebugTextWidth(const char* s);  // debug text width

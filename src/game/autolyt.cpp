@@ -2,6 +2,7 @@
 // builds a plain fallback layout from a menu description. Names are guesses apart from the
 // messages.
 // Talks to: res (loading), locale; called from uiapi when a menu window opens.
+#include <stdio.h>
 #include <string.h>
 #include "game/common.h"
 #include "game/log.h"
@@ -12,7 +13,6 @@
 #include "game/byteswap.h"
 
 extern "C" {
-int sprintf(char* buf, const char* fmt, ...);
 void* ResourceGet(const char* name, u32 tag, u32* version, u32* size, int flags, u8* swapped);
 void ReleaseResource(void* res);
 }

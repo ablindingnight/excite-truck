@@ -1,3 +1,4 @@
+#include <stdlib.h>
 #include "game/gart.h"
 // gArt (0x80234D44-0x80236550): reference-counted 2D art sets. An art set is a texture plus a ".tab"
 // table of pictures (texture rectangles and sizes), drawn as screen quads; open sets are tracked so
@@ -19,7 +20,6 @@
 struct StringTable;
 
 extern "C" {
-double atof(const char* s);
 int strcasecmp(const char* a, const char* b);
 char* strrchr(const char* s, int c);
 extern "C++" void* operator new(unsigned long size, const char* tag);

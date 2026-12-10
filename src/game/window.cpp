@@ -4,6 +4,7 @@
 // moves), widget groups that fade or disable together, and drawing the widgets with their styles.
 // Names are guesses apart from the strings.
 // Main type: Window, built from a .lyt layout. Talks to: widgets, uiapi, uianime, uictx, image, res.
+#include <stdlib.h>
 #include <string.h>
 #include "game/common.h"
 #include "game/res.h"
@@ -16,7 +17,6 @@
 extern "C" {
 int strcasecmp(const char* a, const char* b);
 void qsort(void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));
-int abs(int x);
 }
 
 #include "game/window.h"

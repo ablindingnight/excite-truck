@@ -3,6 +3,7 @@
 // values the menus edit (a float slider shown with "%1.*f" and an integer value), all with clamped
 // stepping and 0..1 fractions for sliders. Names are guesses apart from the allocation tags.
 // Talks to: stats; used by uiapi and many menu screens.
+#include <stdio.h>
 #include <string.h>
 #include "game/common.h"
 #include "game/log.h"
@@ -10,7 +11,6 @@
 #include "game/menu.h"
 
 extern "C" {
-int sprintf(char* s, const char* fmt, ...);
 extern f32 __float_epsilon[];
 }
 

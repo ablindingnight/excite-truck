@@ -2,12 +2,12 @@
 // SpuQueueLoadBank loads the bank and UnloadAudioBankQueue frees it (both called from raceload).
 // fn_80129374, called from gameloop, is a leftover audio call that does nothing on retail because it ends in
 // the null stream bank. Talks to: strmbank.
+#include <stdio.h>
 #include "game/common.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 
 extern "C" {
-int sprintf(char* buf, const char* fmt, ...);
 s32 LoadStreamBank(const char* name);
 void UnloadAudioBank(s32 bank);
 void fn_802E765C(s32 bank, s32 a, s32 b);

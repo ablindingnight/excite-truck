@@ -3,6 +3,7 @@
 // Written partly against raw field offsets (the camera record layout is in game/camrec.h). Names are
 // guesses apart from the strings.
 // Talks to: cammgr, camframe, phystask, loading, ground.
+#include <stdio.h>
 #include "game/common.h"
 #include "game/phystask.h"
 #include "game/ground.h"
@@ -450,7 +451,6 @@ int ReadNamedCameraBlock(CamReader* r) {
     return 1;
 }
 
-extern "C" int sprintf(char* buf, const char* fmt, ...);
 
 // Identity pose at the origin with the default fov.
 static inline void ResetCam(NamedCam* c) {

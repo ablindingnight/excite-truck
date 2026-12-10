@@ -3,6 +3,8 @@
 // What it holds: UI styles ("styles.val") - text and box styles for menus, their margins and text width
 // measuring, including multi-line text ("UIStyle: too many styles").
 // Talks to: gtext, fonttext, gart, image, gxcanvas, uidraw.
+#include <stdlib.h>
+#include <stdio.h>
 #include <string.h>
 #include "game/common.h"
 #include "game/gtime.h"
@@ -77,8 +79,6 @@ int LoadStampWithVersionCheck(const char*);
 
 
 
-int sscanf(const char*,const char*,...);
-int abs(int);
 void CalculateTextCursorPosition(int,const char*,int,int*,int*);
 
 

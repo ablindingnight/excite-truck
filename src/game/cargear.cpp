@@ -2,6 +2,7 @@
 // its ratios from the car, finds the upshift speeds by sweeping the engine curve (carelem) until the
 // next gear pulls harder, and shifts automatically with a short delay between shifts. Names are
 // guesses apart from the "carelmgr"/"carelem" tags.
+#include <stdlib.h>
 #include <string.h>
 #include "game/common.h"
 #include "game/moduletag.h"
@@ -11,9 +12,6 @@
 void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
 
-extern "C" {
-int abs(int x);
-}
 
 #include "game/updatable.h"
 

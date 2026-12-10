@@ -7,6 +7,7 @@
 // ZoneHud and ZoneMaster live in an anonymous namespace and ZoneMaster's virtuals from Update on are inline:
 // CodeWarrior emits them at the end of the unit after the ZoneSubTask/ZoneMaster vtables, with their
 // literals pooled behind them (the original .data layout; see betarace.cpp).
+#include <stdio.h>
 #include <string.h>
 #include <math.h>
 #include "game/common.h"
@@ -60,9 +61,6 @@
 #include "game/round.h"
 #include "game/stopsound.h"
 
-extern "C" {
-int sprintf(char* s, const char* fmt, ...);
-}  // extern "C"
 const char* GetTrackResourceFileName(void);
 extern "C" {
 void* CreateTriggerMaster(void);

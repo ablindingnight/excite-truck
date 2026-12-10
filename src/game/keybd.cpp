@@ -2,6 +2,7 @@
 // matching key sequences, a screenshot hotkey, and the raw input state. The device reads were
 // compiled out, leaving only the bookkeeping. Names are guesses apart from the file name pattern.
 // ReadKey / QueueKey; screenshots go to "shot%02d.tga". Talks to: kernel, gx; joy feeds pad keys into it.
+#include <stdio.h>
 #include <string.h>
 #include "game/common.h"
 #include "game/keybd.h"
@@ -11,7 +12,6 @@
 #include "game/keycode.h"
 
 extern "C" {
-int sprintf(char* buf, const char* fmt, ...);
 void TakeScreenshot(const char* name, int full);  // save screenshot
 }
 

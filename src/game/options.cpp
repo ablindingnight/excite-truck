@@ -2,6 +2,8 @@
 // [PLAYER0-3]), read from text files ("version 2", "name value" lines) inside BOPT resources, kept in a
 // 'OPTs' save block, with change callbacks and per-identity clearing. Names are guesses.
 // Talks to: res, mcsys, ident; read by nearly every system.
+#include <stdlib.h>
+#include <stdio.h>
 #include <string.h>
 #include "game/common.h"
 #include "game/options.h"
@@ -12,12 +14,9 @@
 #include "game/mcchunk.h"
 
 extern "C" {
-int sprintf(char* s, const char* fmt, ...);
-int sscanf(const char* s, const char* fmt, ...);
 int strcasecmp(const char* a, const char* b);
 int strncasecmp(const char* a, const char* b, size_t n);
 int atoi(const char* s);
-double atof(const char* s);
 void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
 void AddMemCardChunk(u32 code, u32, void* buf, s32 size, void (*cb)(int));
 }

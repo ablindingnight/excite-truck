@@ -3,6 +3,7 @@
 // and scales, dumping the world model, and the stats columns other units register. Names are guesses
 // apart from the strings.
 // Talks to: lweight, roadopac, objplace, simpletga, ovlayout, dashhelper, file.
+#include <stdio.h>
 #include "game/common.h"
 #include "game/file.h"
 #include "game/kernel.h"
@@ -127,8 +128,6 @@ struct Cmd2 {
 };
 
 extern "C" {
-int sscanf(const char* s, const char* fmt, ...);
-int vsprintf(char* dst, const char* fmt, va_list args);
 int strcasecmp(const char* a, const char* b);
 World* GetUMat(s32 i);
 void ExtractTweakersFromLayer(InlineVec<ObjItem, 16>* list, u8** clump, void* objs, s32 layer);

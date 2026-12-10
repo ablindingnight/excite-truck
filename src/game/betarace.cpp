@@ -11,6 +11,7 @@
 // and its listener bases' vtables, with their literals pooled behind those vtables (the original
 // .data layout). Inline callees defined after their caller are called, not inlined, in the original
 // (LoadOverlays -> Setup, Load -> Pickup ctor, DrawEffects -> Draw); those callers are compiled without inlining.
+#include <stdio.h>
 #include <string.h>
 #include "game/strcopy.h"
 #include "game/vecmul.h"
@@ -74,9 +75,6 @@
 
 #define ARRAY_COUNT(a) (sizeof(a) / sizeof((a)[0]))
 
-extern "C" {
-int vsprintf(char* buf, const char* fmt, va_list args);
-}
 
 // The results-screen art animation player.
 struct ArtXform;  // artanim.cpp
@@ -1239,9 +1237,6 @@ void SetDefaultOutlineColor(void);
 int RoundToNearestInt(f32 x);
 void ScaleArtElemAroundCenter(ArtElem* e, f32 s);
 }  // extern "C"
-extern "C" {
-int sprintf(char* buf, const char* fmt, ...);
-}
 
 
 // .sbss in address order: these come before the stunt-text local statics' guard bytes.
@@ -2605,9 +2600,6 @@ class Trigger;
 extern f32 hispeedThresh;  // high-speed threshold
 extern f32 scoreFactor;  // score factor
 
-extern "C" {
-int sprintf(char* s, const char* fmt, ...);
-}
 
 inline void BetaMaster::UnloadOverlays(void) {
     int i;

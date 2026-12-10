@@ -5,6 +5,7 @@
 // the mirrored world and a shared sky cube ("skybox") into a 256x256 target. A gen_surf model adds
 // animated surface rings. Names are guesses apart from the strings.
 // Talks to: world (reflection pass), mrender, gndtex, model, texture.
+#include <stdio.h>
 #include "game/common.h"
 #include "game/res.h"
 #include "game/ovlayout.h"
@@ -30,9 +31,6 @@
 
 void* operator new(size_t size, const char* tag);
 
-extern "C" {
-int sscanf(const char* s, const char* fmt, ...);
-}
 
 // Frame: common.h's PlainValMatrix (x/y/z rows -> basis[0..2], pos -> origin).
 // A coloured, textured vertex (0x18).

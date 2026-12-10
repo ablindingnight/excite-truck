@@ -2,6 +2,8 @@
 // with parent inheritance, typed getters (int/float/bool/enum/scale/vector/point/matrix/real), '@'
 // child links and checksums. Byte-swapped and pointer-relocated in place on load. Names are guesses.
 // Nearly every tunable in the game is one of these .val files. Talks to: res, locale, base64.
+#include <stdlib.h>
+#include <stdio.h>
 #include <string.h>
 #include "game/common.h"
 #include "game/res.h"
@@ -13,10 +15,7 @@
 
 extern "C" {
 int strcasecmp(const char* a, const char* b);
-int sprintf(char* s, const char* fmt, ...);
-int sscanf(const char* s, const char* fmt, ...);
 int atoi(const char* s);
-double atof(const char* s);
 int DecodeBase64String(void* out, s32 size, const char* in);  // base64 decode
 void __register_global_object(void* obj, void* dtor, void* chain);
 }
