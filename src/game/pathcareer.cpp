@@ -10,6 +10,7 @@
 #include "game/halfblack.h"
 #include "game/mathutil.h"
 #include "game/haschild.h"
+#include "game/evemode.h"
 
 static CareerSave gCareerSaves[4];
 u8 gCareerPathRunning;
@@ -135,20 +136,20 @@ void RunCareerPath(Path* (*getPath)(int), int which);
 void RunCareer(int which) {
     gCareerPathRunning = 1;
     int mode = GetEveMode();
-    if (mode != 0x130) {
-        if (mode != 0x134) {
+    if (mode != kEveCareer) {
+        if (mode != kEveNone) {
             UnloadEves();
         }
-        LoadModeEves(0x130);
+        LoadModeEves(kEveCareer);
     }
     RunCareerPath(GetCareerPath, which);
     gCareerPathRunning = 0;
     int cur = GetEveMode();
     if (mode != cur) {
-        if (cur != 0x134) {
+        if (cur != kEveNone) {
             UnloadEves();
         }
-        if (mode != 0x134) {
+        if (mode != kEveNone) {
             LoadModeEves(mode);
         }
     }

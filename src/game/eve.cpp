@@ -30,6 +30,7 @@ void AppendStringToList(char* buf, int size, const char* s);
 }
 
 #include "game/league.h"
+#include "game/evemode.h"
 
 
 BOOL OptDirectToTrack(void);
@@ -46,12 +47,6 @@ const char* GetEventTypeDisplayName(u32 type);
 #define MAX_CHASSIS_ALLOWED 7
 #define MAX_CARS 8
 
-#define MODE_ARCADE 0x12F
-#define MODE_CAREER 0x130
-#define MODE_MULTI 0x131
-#define MODE_DEMO 0x132
-#define MODE_CHALLENGE 0x133
-#define MODE_NONE 0x134
 
 struct ModeInfo {
     s32 mode;          // offset 0x0
@@ -92,14 +87,14 @@ struct ValFiles {
     s32 count;                          // offset 0x80
 };
 
-s32 gEveMode = MODE_NONE;
+s32 gEveMode = kEveNone;
 
 ModeInfo gModeInfo[] = {
-    {MODE_ARCADE, "arcade", "eves.val", 0, 1, 0},
-    {MODE_CAREER, "career", "eves.val", 0, 0, 1},
-    {MODE_MULTI, "multi", "eves.val", 0, 0, 0},
-    {MODE_DEMO, "demo", "demo_eves.val", 0, 0, 0},
-    {MODE_CHALLENGE, "challenge", "eves.val", 0, 0, 0},
+    {kEveArcade, "arcade", "eves.val", 0, 1, 0},
+    {kEveCareer, "career", "eves.val", 0, 0, 1},
+    {kEveMulti, "multi", "eves.val", 0, 0, 0},
+    {kEveDemo, "demo", "demo_eves.val", 0, 0, 0},
+    {kEveChallenge, "challenge", "eves.val", 0, 0, 0},
 };
 
 u8 gEvesLoaded;           // loaded
@@ -139,15 +134,15 @@ ModeInfo* GetModeInfo(int mode) {
 }
 
 void LoadArcadeEves(void) {
-    LoadEves(MODE_ARCADE);
+    LoadEves(kEveArcade);
 }
 
 void LoadCareerEves(void) {
-    LoadEves(MODE_CAREER);
+    LoadEves(kEveCareer);
 }
 
 void LoadDemoEves(void) {
-    LoadEves(MODE_DEMO);
+    LoadEves(kEveDemo);
 }
 
 void LoadModeEves(int mode) {
@@ -157,7 +152,7 @@ void LoadModeEves(int mode) {
 void UnloadEves(void) {
     int i;
 
-    gEveMode = MODE_NONE;
+    gEveMode = kEveNone;
     for (i = 0; i < gEveTables.count; i++) {
         FreeValueTable(gEveTables.tables[i]);
     }
@@ -504,10 +499,10 @@ int CompareSortKeys(const void* a, const void* b) {
 void SortEves(void) {
     int i;
 
-    if (gEveMode == MODE_CHALLENGE) {
+    if (gEveMode == kEveChallenge) {
         qsort(gTrackTable, gTrackCount, sizeof(Track), CompareDisplayOrder);
         qsort(gMakeYourOwnTracks, gMakeYourOwnTrackCount, sizeof(MyoTrack), CompareDisplayOrder);
-    } else if (gEveMode == MODE_CAREER) {
+    } else if (gEveMode == kEveCareer) {
         qsort(gTrackTable, gTrackCount, sizeof(Track), CompareSortKeys);
         qsort(gMakeYourOwnTracks, gMakeYourOwnTrackCount, sizeof(MyoTrack), CompareSortKeys);
     }

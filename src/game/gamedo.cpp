@@ -37,6 +37,7 @@ public:
 #include "game/sessionscreen.h"
 
 #include "game/heapmark.h"
+#include "game/evemode.h"
 
 BOOL OptDirectToTrack(void);
 void BuildDAVMap(DAVMap* out, s32 track);
@@ -255,7 +256,7 @@ void ResetLeaguePlayers(void) {
 
 void LoadRaceModeEves(const char* name, int headToHead) {
     UnloadEves();
-    LoadModeEves(0x130);
+    LoadModeEves(kEveCareer);
     ResetRollCall();
     if (headToHead) {
         RunMultiplayerEvents();

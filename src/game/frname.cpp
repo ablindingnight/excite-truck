@@ -56,6 +56,7 @@ extern s32 gCarIconsRefCount;
 extern s32 gCarIconsRefCount;
 
 #include "game/arraybase.h"
+#include "game/evemode.h"
 
 template <class T>
 class SimpleArray : public ArrayBase<T> {};
@@ -100,9 +101,9 @@ extern "C" {
 // the car it was set with; the difficulty columns that did not set a record are hidden.
 void RunStuntRecordsScreen(void) {
     int mode = GetEveMode();
-    if (mode != 0x130) {
+    if (mode != kEveCareer) {
         UnloadEves();
-        LoadModeEves(0x130);
+        LoadModeEves(kEveCareer);
     }
     RecordLine lines[7];
     CarIconTable::Acquire();
@@ -159,7 +160,7 @@ void RunStuntRecordsScreen(void) {
         delete gCarIcons;
         gCarIcons = 0;
     }
-    if (mode != 0x130) {
+    if (mode != kEveCareer) {
         UnloadEves();
         LoadModeEves(mode);
     }

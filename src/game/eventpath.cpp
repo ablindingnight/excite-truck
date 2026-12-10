@@ -9,6 +9,7 @@
 #include "game/highscore.h"
 #include "game/pathcareer.h"
 #include "game/haschild.h"
+#include "game/evemode.h"
 
 extern "C" {
 int strcmp(const char* a, const char* b);
@@ -111,11 +112,11 @@ static inline bool StrEq(const char* a, const char* b) { return strcasecmp(a, b)
 
 static inline int EnterCareerEves(void) {
     int mode = GetEveMode();
-    if (mode != 0x130) {
-        if (mode != 0x134) {
+    if (mode != kEveCareer) {
+        if (mode != kEveNone) {
             UnloadEves();
         }
-        LoadModeEves(0x130);
+        LoadModeEves(kEveCareer);
     }
     return mode;
 }
@@ -123,10 +124,10 @@ static inline int EnterCareerEves(void) {
 static inline void LeaveEves(int mode) {
     int cur = GetEveMode();
     if (mode != cur) {
-        if (cur != 0x134) {
+        if (cur != kEveNone) {
             UnloadEves();
         }
-        if (mode != 0x134) {
+        if (mode != kEveNone) {
             LoadModeEves(mode);
         }
     }

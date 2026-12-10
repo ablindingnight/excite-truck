@@ -8,6 +8,7 @@
 #include "game/caricontable.h"
 #include "game/gamedb.h"
 #include "game/menustate.h"
+#include "game/evemode.h"
 
 
 extern "C" {
@@ -208,9 +209,9 @@ static inline void FreeIcons(CarPickScreen* s) {
 
 void RunTimeRecordsScreen(void) {
     int mode = GetEveMode();
-    if (mode != 0x130) {
+    if (mode != kEveCareer) {
         UnloadEves();
-        LoadModeEves(0x130);
+        LoadModeEves(kEveCareer);
     }
     CarPickScreen screen;
     gCarPickScreen = &screen;
@@ -268,7 +269,7 @@ void RunTimeRecordsScreen(void) {
     };
     MenuDesc desc = {"times.lyt", items, NULL, 0, 0};
     UIDoMappedDialog(&desc, -999, -999, 1);
-    if (mode != 0x130) {
+    if (mode != kEveCareer) {
         UnloadEves();
         LoadModeEves(mode);
     }

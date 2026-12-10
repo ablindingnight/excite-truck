@@ -13,6 +13,7 @@
 #include <string.h>
 #include "game/mathutil.h"
 #include "game/ease.h"
+#include "game/evemode.h"
 
 #define U32(p, o) (*(u32*)((u8*)(p) + (o)))
 #define U8(p, o) (*(u8*)((u8*)(p) + (o)))
@@ -651,7 +652,7 @@ public:
     EveModeScope(int m) {
         mode = GetEveMode();
         if (mode != m) {
-            if (mode != 0x134) {
+            if (mode != kEveNone) {
                 UnloadEves();
             }
             LoadModeEves(m);
@@ -660,10 +661,10 @@ public:
     ~EveModeScope(void) {
         int now = GetEveMode();
         if (mode != now) {
-            if (now != 0x134) {
+            if (now != kEveNone) {
                 UnloadEves();
             }
-            if (mode != 0x134) {
+            if (mode != kEveNone) {
                 LoadModeEves(mode);
             }
         }
@@ -775,7 +776,7 @@ void RunChallengeEvent(void) {
 extern "C" {
 // The challenge map screen: unlock popups, then the map menu until backed out.
 void MenuDoChallengeMode(int arg) {
-    EveModeScope eves(0x130);
+    EveModeScope eves(kEveCareer);
     gChallengePath = GetChallengePath(arg);
     {
     PathScreenBuf scr(arg);
