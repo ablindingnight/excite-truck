@@ -268,15 +268,15 @@ extern "C" void LerpRMtx(RMtx* out, const RMtx* a, const RMtx* b, f32 t) {
     for (i = 0; i < 12; i++) {
         o[i] = p[i] + t * (q[i] - p[i]);
     }
-    PSVECNormalize((const Vec*)&out->rot.x, (Vec*)&out->rot.x);
-    PSVECNormalize((const Vec*)&out->rot.y, (Vec*)&out->rot.y);
-    PSVECNormalize((const Vec*)&out->rot.z, (Vec*)&out->rot.z);
+    PSVECNormalize(&out->rot.x, &out->rot.x);
+    PSVECNormalize(&out->rot.y, &out->rot.y);
+    PSVECNormalize(&out->rot.z, &out->rot.z);
     x.Set(out->rot.x.x, out->rot.x.y, out->rot.x.z);
     z.Set(out->rot.z.x, out->rot.z.y, out->rot.z.z);
-    PSVECCrossProduct((const Vec*)&z, (const Vec*)&x, (Vec*)&y);
-    PSVECNormalize((const Vec*)&x, (Vec*)&x);
-    PSVECNormalize((const Vec*)&y, (Vec*)&y);
-    PSVECCrossProduct((const Vec*)&x, (const Vec*)&y, (Vec*)&z);
+    PSVECCrossProduct(&z, &x, &y);
+    PSVECNormalize(&x, &x);
+    PSVECNormalize(&y, &y);
+    PSVECCrossProduct(&x, &y, &z);
     out->rot.x = x;
     out->rot.y = y;
     out->rot.z = z;

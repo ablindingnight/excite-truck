@@ -112,10 +112,10 @@ int CompareCameraDistances(const void* pa, const void* pb) {
     ValVec3 p = GetCarInfo(*(const int*)pa)->obj->pos;
     f32 da;
     p.y += 2.0f;
-    da = PSVECSquareDistance((const Vec*)&p, (const Vec*)&cam->pos);
+    da = PSVECSquareDistance(&p, &cam->pos);
     p = GetCarInfo(*(const int*)pb)->obj->pos;
     p.y += 2.0f;
-    if (da > PSVECSquareDistance((const Vec*)&p, (const Vec*)&cam->pos)) {
+    if (da > PSVECSquareDistance(&p, &cam->pos)) {
         return -1;
     }
     return 1;
@@ -162,7 +162,7 @@ void DrawCarPlaceTags(void) {
             ValVec3 scr;
             p.y += lift;
             TransformWorldToScreen(&p, &scr);
-            d = PSVECSquareDistance((const Vec*)&p, (const Vec*)(&GetCameraPose(GetCurrentViewIndex())->pos));
+            d = PSVECSquareDistance(&p, (&GetCameraPose(GetCurrentViewIndex())->pos));
             if (IsScreenPointVisible(&scr, 0.0f)) {
                 char buf[8];
                 u32 color = WhiteAlpha(LerpRange(nearDist, farDist, 1.0f, 0.0f, d));

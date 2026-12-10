@@ -307,9 +307,9 @@ int BounceChunkOffPlane(PVec* pos, PVec* vel, const PVec* hit, const PVec* n) {
     d.x = pos->x - hit->x;
     d.y = pos->y - hit->y;
     d.z = pos->z - hit->z;
-    f32 dist = PSVECDotProduct((const Vec*)&d, (const Vec*)n);
+    f32 dist = PSVECDotProduct(&d, n);
     if (dist < 0.0f) {
-        f32 vn = PSVECDotProduct((const Vec*)vel, (const Vec*)n);
+        f32 vn = PSVECDotProduct(vel, n);
         f32 back = -dist;
         pos->x = pos->x + n->x * back;
         pos->y = pos->y + n->y * back;

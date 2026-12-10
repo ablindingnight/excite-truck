@@ -84,24 +84,24 @@ void Corner::Hit(RigidBody* b) {
         d.x = hit.x - p.x;
         d.y = hit.y - p.y;
         d.z = hit.z - p.z;
-        depth = PSVECDotProduct((Vec*)&d, (Vec*)&n);
+        depth = PSVECDotProduct(&d, &n);
     }
     if (!found || depth > 0.15f) {
         n.x = p.x - b->mtx.pos.x;
         n.y = p.y - b->mtx.pos.y;
         n.z = p.z - b->mtx.pos.z;
-        PSVECNormalize((Vec*)&n, (Vec*)&n);
+        PSVECNormalize(&n, &n);
         TScale(&n, &n, -1.0f);
         depth = 0.2f;
     }
     if (depth > 0.0f) {
         b->VelAt(&v, &p);
-        f32 vn = PSVECDotProduct((Vec*)&v, (Vec*)&n);
+        f32 vn = PSVECDotProduct(&v, &n);
         vt.x = v.x + n.x * -vn;
         vt.y = v.y + n.y * -vn;
         vt.z = v.z + n.z * -vn;
         TAddS(&vel, &vel, &vt, 1.0f / 59.94f);  // one NTSC frame
-        f32 mag = PSVECMag((Vec*)&vel);
+        f32 mag = PSVECMag(&vel);
         if (mag > 0.02f) {
             f32 s = 0.02f / mag;
             vel.x = vel.x * s;
@@ -128,7 +128,7 @@ void Corner::Hit(RigidBody* b) {
         fr.x = fr.x + vel.x * c2;
         fr.y = fr.y + vel.y * c2;
         fr.z = fr.z + vel.z * c2;
-        f32 fm = PSVECMag((Vec*)&fr);
+        f32 fm = PSVECMag(&fr);
         f32 lim = k * friction;
         lim = MAX(lim, 4.45f);
         if (fm > lim) {

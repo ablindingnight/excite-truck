@@ -401,17 +401,17 @@ void CarUIModel::DrawEfx(void) {
     if (efx != -1) {
         const CarUIFrame* cam = GetCameraMatrix();
         Vec p = cam->b.v[0];
-        Vec* a = (Vec*)&bones[facingPos];
+        Vec* a = &bones[facingPos];
         *a = p;
-        Vec* b = (Vec*)&bones[facingNeg];
+        Vec* b = &bones[facingNeg];
         TScale(b, &p, -1.0f);
         s32* bs = boneset;
         if (bs) {
             for (int i = 0; i < sizeof(wheelY) / sizeof(wheelY[0]); i++) {
-                Lift((Vec*)&bones[bs[0x33 + i]], wheelY[i] - offset.y);
+                Lift(&bones[bs[0x33 + i]], wheelY[i] - offset.y);
             }
         }
-        DrawModelMasked(efx, f, fn_802C7A34(1, (Vec*)&bones[1], numBones), groupMask);
+        DrawModelMasked(efx, f, fn_802C7A34(1, &bones[1], numBones), groupMask);
     }
 }
 

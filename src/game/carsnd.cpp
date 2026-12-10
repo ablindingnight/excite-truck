@@ -353,7 +353,7 @@ void CarSound::Update() {
             airSound->Stop();
         }
         ground = GetGroundHeightKeepHint((short *)&vehicle->hint, vehicle->mtx.pos.x, vehicle->mtx.pos.z);
-        HudVec dir = *(HudVec *)&vehicle->vel;
+        HudVec dir = vehicle->vel;
         mag = PSVECMag(&dir);
         mag = mag > lbl_80563388 ? mag : lbl_80563388;
         inv = lbl_80563368 / mag;
@@ -440,7 +440,7 @@ void CarSound::Update() {
         spd = v->speed;
         if (FAbs(v->f2690) <= __float_epsilon[0] && spd > lbl_805633DC && v->airborne > 1 &&
             !underwater) {
-            float dot = FAbs(PSVECDotProduct((HudVec *)&v->vel, (HudVec *)&v->mtx));
+            float dot = FAbs(PSVECDotProduct(&v->vel, (HudVec *)&v->mtx));
             float lim = spd * (FAbs(driftTime) <= __float_epsilon[0] ? lbl_805633E0 : lbl_805633E4);
             shown = dot > lim;
             if (shown) {

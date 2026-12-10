@@ -326,7 +326,7 @@ void InitCrashState(int car) {
     s->elapsed = 0.0f;
     s->time = -100.0f;
     s->boosted = 0;
-    s->damage = 20.0f * (gCrashStartDamage * PSVECMag((const Vec*)((V3*)&rc->vel))) / Mph(120.0f);
+    s->damage = 20.0f * (gCrashStartDamage * PSVECMag(&rc->vel)) / Mph(120.0f);
     s->scored = 0;
     s->score = -1;
 }
@@ -410,8 +410,8 @@ void CrashMode::Update(void) {
         }
         s->elapsed += 0.016683352f;
         if (!s->scored) {
-            f32 spin = PSVECMag((const Vec*)((V3*)&rc->avel));
-            f32 speed = PSVECMag((const Vec*)((V3*)&rc->vel));
+            f32 spin = PSVECMag(&rc->avel);
+            f32 speed = PSVECMag(&rc->vel);
             s->damage += 0.016683352f * (gCrashSpeedDamage * speed + gCrashSpinDamage * spin);
             if (!IsTutorialCrash() && s->elapsed > gMinCrashScoreTime) {
                 s->score = -1;
@@ -430,7 +430,7 @@ void CrashMode::Update(void) {
         f32 now = gPhysicsTime;
         f32 since = now - rc->f26A0;
         f32 window = 1.5f;
-        if (speed > Mph(8.0f) || PSVECDotProduct((const Vec*)((V3*)&rc->avel), (const Vec*)((V3*)&rc->avel)) > 0.2f * 0.2f) {
+        if (speed > Mph(8.0f) || PSVECDotProduct(&rc->avel, &rc->avel) > 0.2f * 0.2f) {
             window *= 1.5f;
         }
         done = 0;

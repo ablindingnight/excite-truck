@@ -153,7 +153,7 @@ void DrawEnvMapPreview(s32 rt) {
 template <class O> static inline void TMulEq(O* o, f32 k) { o->x *= k; o->y *= k; o->z *= k; }  /* Helper name unproven */
 extern "C" {
 void SelectSkyTextureByElevation(ValVec3 dir) {
-    f32 m = PSVECMag((const Vec*)&dir);
+    f32 m = PSVECMag(&dir);
     m = m > 0.001f ? m : 0.001f;
     f32 s = 1.0f / m;
     TMulEq(&dir, s);
@@ -203,7 +203,7 @@ void DrawEnvMapSky(const ValVec3* v, const EFrame* f, EFrame* out) {
         m.pos.y = 0.0f;
         m.pos.z = 0.0f;
         Flatten(&m.z, &d, -1.0f);
-        f32 len = PSVECMag((const Vec*)&m.z);
+        f32 len = PSVECMag(&m.z);
         len = 0.001f > len ? 0.001f : len;
         m.z.x *= (1.0f / len);
         m.z.y *= (1.0f / len);
@@ -212,7 +212,7 @@ void DrawEnvMapSky(const ValVec3* v, const EFrame* f, EFrame* out) {
         m.y.y = 1.0f;
         m.y.z = 0.0f;
         SelectSkyTextureByElevation(d);
-        PSVECCrossProduct((const Vec*)&m.y, (const Vec*)&m.z, (Vec*)&m.x);
+        PSVECCrossProduct(&m.y, &m.z, &m.x);
         BeginTexturedDrawWithMatrix(gCarEnvMapTexture, &m);
         *out = m;
         out->x.x *= -1.0f;
@@ -278,7 +278,7 @@ static inline void EnvProject(const EFrame* m, const ValVec3& w, ValVec3& d, f32
         d.z = z;
     }
     {
-        f32 len = PSVECMag((const Vec*)&d);
+        f32 len = PSVECMag(&d);
         if (0.01f > len) {
             len = 0.01f;
         }

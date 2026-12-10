@@ -893,7 +893,7 @@ void LoadCarModelDetails(CarModel* m, const char* name, s32 x, s32 inst, const c
         m->numShadows = i;
         if (i > 0) {
             ModelInfo* mi = GetModelInfo(m->shadows[0].model);
-            m->shadowRadius = mi->radius + PSVECMag((const Vec*)&mi->center);
+            m->shadowRadius = mi->radius + PSVECMag(&mi->center);
             fn_80297988(m);
         } else {
             m->shadowRadius = 0.0f;
