@@ -175,7 +175,6 @@ void CalculateTextCursorPosition(int style,const char* text,int n,int* outX,int*
 void DrawStyledText(int style,int x,int y,int w,int h,int z,const char* p,u32 q,u8 flag,f32 scale);
 void CalculateScreenPositionF(f32* px,f32* py,f32 x,f32 y);
 u32 BlendStyleARGB(u32 a,u32 b,f32 t);
-void fn_8022D088(void);
 int CalculateStyleTextWidth(int style,const char* text);
 void DrawStyledTextWithEffects(int style,int x,int y,const char* text,u32 frame);
 int CalculateStyleTextHeight(int style,const char* text);
