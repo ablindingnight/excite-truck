@@ -1,6 +1,7 @@
 // Model test screen (0x8024BE04-0x8024C070): the debug model viewer ("ModelTest!"). Names are guesses
 // apart from the strings.
 #include "game/common.h"
+#include "game/plainvec.h"
 #include "game/moduletag.h"
 
 extern "C" {
@@ -23,17 +24,9 @@ extern s32 gScreenWidth;
 extern s32 gScreenHeight;
 }
 
-struct MTVec : ValVec3 {
-    MTVec(void) {}
-    MTVec(f32 ax, f32 ay, f32 az) {
-        x = ax;
-        y = ay;
-        z = az;
-    }
-};
 
 struct MTVtx {
-    MTVec pos;   // offset 0x0
+    ValV3 pos;   // offset 0x0
     u32 color;   // offset 0xC
     f32 u, v;    // offset 0x10
 };
@@ -54,8 +47,8 @@ struct MTMtx {
         origin.z = 0.0f;
         origin.z -= dist;
     }
-    MTVec basis[3];
-    MTVec origin;
+    ValV3 basis[3];
+    ValV3 origin;
 };
 
 extern "C" {
@@ -80,7 +73,7 @@ extern "C" {
 
 // The model/texture test viewer: draws leather.tex on a unit quad until ESC is pressed.
 // Each vertex starts as a copy of an earlier one (v[1] = v[0], v[2] = v[0], v[3] = v[2]: retail's lfd/stfd pair
-// + word moves of the position), then takes its own position and u/v; the MTVec temporaries stay on the stack.
+// + word moves of the position), then takes its own position and u/v; the ValV3 temporaries stay on the stack.
 void RunModelTextureViewer(void) {
     DebugPrint("ModelTest!");
     s32 tex = LoadTextureByName("leather.tex", 0);
@@ -97,15 +90,15 @@ void RunModelTextureViewer(void) {
         v[0].u = 0.0f;
         v[0].v = 0.0f;
         v[0].color = 0xFFFFFFFF;
-        v[0].pos = MTVec(0.0f, 0.0f, 0.0f);
+        v[0].pos = ValV3(0.0f, 0.0f, 0.0f);
         v[1] = v[0];
-        v[1].pos = MTVec(1.0f, 0.0f, 0.0f);
+        v[1].pos = ValV3(1.0f, 0.0f, 0.0f);
         v[1].u = 1.0f;
         v[2] = v[0];
-        v[2].pos = MTVec(0.0f, 1.0f, 0.0f);
+        v[2].pos = ValV3(0.0f, 1.0f, 0.0f);
         v[2].v = 1.0f;
         v[3] = v[2];
-        v[3].pos = MTVec(1.0f, 1.0f, 0.0f);
+        v[3].pos = ValV3(1.0f, 1.0f, 0.0f);
         v[3].u = 1.0f;
         const u16 idx[6] = {0, 1, 2, 1, 3, 2};
         BeginTexturedDrawWorld(tex);

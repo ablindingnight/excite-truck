@@ -2,6 +2,7 @@
 // terchunk.val, streamed in a window around the nearest chunk to the camera, plus the far
 // models. Names are guesses apart from the file names, keys and messages.
 #include "game/common.h"
+#include "game/plainvec.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 #include "game/menu.h"
@@ -58,12 +59,8 @@ PlainValMatrix* GetCameraMatrix(void);
 CarInfo* GetCarInfo(int i);
 }
 
-struct ChunkPos : ValVec3 {
-    ChunkPos(void) {}
-};
-
 struct TerrainChunk {
-    ChunkPos pos;     // offset 0x0
+    ValV3 pos;     // offset 0x0
     ModelSlot* slot;  // offset 0xC
 };
 

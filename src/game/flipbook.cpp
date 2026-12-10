@@ -43,14 +43,6 @@ struct FlipVert {
     f32 v;      // offset 0x14
 };
 
-struct FVec : public ValVec3 {
-    FVec(void) {}
-    FVec(f32 a, f32 b, f32 c) {
-        x = a;
-        y = b;
-        z = c;
-    }
-};
 
 // One frame (0x30).
 struct FlipFrame {
@@ -62,7 +54,7 @@ struct FlipFrame {
     u32 color;     // offset 0x14
     s32 tex;       // offset 0x18
     f32 size;      // offset 0x1C
-    FVec offset;   // offset 0x20
+    ValV3 offset;   // offset 0x20
     u32 blend;     // offset 0x2C
 };
 
@@ -330,7 +322,7 @@ void fn_80296D28(FlipBook* b) { ReleaseFlipBook(b); }
 static inline const ValVec3* FrameOffset(u32 flags, FlipFrame** fr, f32 k) {
     const ValVec3*o;
     if (flags & 8) {
-        FVec off(Lerp(fr[0]->offset.x, fr[1]->offset.x, k), Lerp(fr[0]->offset.y, fr[1]->offset.y, k),
+        ValV3 off(Lerp(fr[0]->offset.x, fr[1]->offset.x, k), Lerp(fr[0]->offset.y, fr[1]->offset.y, k),
                  Lerp(fr[0]->offset.z, fr[1]->offset.z, k));
         o = &off;
     } else {
