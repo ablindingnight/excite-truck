@@ -407,7 +407,7 @@ void InitializeFrameBuffer(void) {
 
 void InitializeVideoMode(void) {
     switch (VIGetTvFormat()) {
-    case 0:
+    case VI_TVFORMAT_NTSC:
         if (!IsProgressiveMode() || !VIGetDTVStatus()) {
             DebugPrint("gx: NTSC 480i");
             gRenderMode = &GXNtsc480IntDf;
@@ -416,15 +416,15 @@ void InitializeVideoMode(void) {
             gRenderMode = &GXNtsc480Prog;
         }
         break;
-    case 1:
+    case VI_TVFORMAT_PAL:
         DebugPrint("gx: PAL 528");
         gRenderMode = &GXPal528IntDf;
         break;
-    case 5:
+    case VI_TVFORMAT_EURGB60:
         DebugPrint("gx: EURO RGB60 480");
         gRenderMode = &GXEurgb60Hz480IntDf;
         break;
-    case 2:
+    case VI_TVFORMAT_MPAL:
         DebugPrint("gx: MPAL 480");
         gRenderMode = &GXMpal480IntDf;
         break;
