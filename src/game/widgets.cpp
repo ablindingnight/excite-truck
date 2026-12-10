@@ -1484,8 +1484,8 @@ int ListBox::Slot64(int key) {
  case kKeyPageUp:{int next=*this->selected-view->page;*this->selected=next<0?0:next;
  SetListViewport(view,view->start-view->page);
  UpdateListSelection(this);return 1;}
- case 0x124:*this->selected=0;UpdateListSelection(this);return 1;
- case 0x123:*this->selected=this->list->used-1;UpdateListSelection(this);return 1;
+ case kKeyHome:*this->selected=0;UpdateListSelection(this);return 1;
+ case kKeyEnd:*this->selected=this->list->used-1;UpdateListSelection(this);return 1;
  }return 0;
 }
 void UpdateListSelection(ListBox* self){
@@ -1578,13 +1578,13 @@ int Input::Slot64(int key) {
  WidgetMarkDirty(this);
  if((unsigned int)key>=0x160&&(unsigned int)key<=0x169)key=(unsigned short)(key+0xfed0);
  switch(key){
- case 0x124:cursor=0;WidgetMarkDirty(this);break;
- case 0x123:cursor=strlen(buffer);WidgetMarkDirty(this);break;
+ case kKeyHome:cursor=0;WidgetMarkDirty(this);break;
+ case kKeyEnd:cursor=strlen(buffer);WidgetMarkDirty(this);break;
  case kKeyLeft:if(cursor>0){cursor--;WidgetMarkDirty(this);}break;
  case kKeyRight:if((unsigned int)cursor<strlen(buffer)){cursor++;WidgetMarkDirty(this);}break;
   case kKeyDelete:{text=buffer;if(strlen(text)!=0){int index=cursor;if((unsigned int)index<strlen(text)){while(buffer[index]){buffer[index]=buffer[index+1];index++;}}}WidgetMarkDirty(this);break;}
- case 8:if(strlen(buffer)!=0&&cursor>0){int i=--cursor;while(buffer[i]){buffer[i]=buffer[i+1];i++;}}WidgetMarkDirty(this);break;
- case 9:if(!IsKeyDown(0xfd))fn_802194F4(this);else FocusPrevFromWidget(this);break;
+ case kKeyBackspace:if(strlen(buffer)!=0&&cursor>0){int i=--cursor;while(buffer[i]){buffer[i]=buffer[i+1];i++;}}WidgetMarkDirty(this);break;
+ case kKeyTab:if(!IsKeyDown(0xfd))fn_802194F4(this);else FocusPrevFromWidget(this);break;
  default:if(!(key&0x100)&&(unsigned int)key>31){text=buffer;if(strlen(text)<(unsigned int)(capacity-1)){int i=strlen(text)+1;while(i>cursor){buffer[i]=buffer[i-1];i--;}buffer[cursor++]=(char)key;}WidgetMarkDirty(this);}else return UIWidget::Slot64(key);break;
  }
  return 1;

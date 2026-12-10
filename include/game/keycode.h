@@ -7,6 +7,7 @@
 // in at bits 12-15 (QueueJoyKey).
 enum KeyCode {
     kKeyBackspace = 0x08,
+    kKeyTab = 0x09,  // focus the next widget (the previous one with shift held)
     kKeyEnter = 0x0D,
     kKeyEscape = 0x1B,
     kKeyAlt = 0x112,       // VK_MENU
