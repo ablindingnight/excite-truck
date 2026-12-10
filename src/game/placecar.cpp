@@ -200,8 +200,9 @@ void BuildOrthonormalBasis(ValMatrix* m, const V3* up, const V2* d) {
 
 }
 extern "C" {
-// Name unproven. A whole number, so MWCC keeps it apart from the pooled literals.
-const f32 lbl_80562720 = 10;
+// Distance from the start mark to the first start slot (half the 20-unit slot spacing; name unproven). A whole
+// number, so MWCC keeps it apart from the pooled literals.
+const f32 kFirstSlotOffset = 10;
 
 /* Helper name unproven */
 static inline void Add2(V2* o, const V2* a, const V2* v, f32 k) { o->x = a->x + v->x * k; o->y = a->y + v->y * k; }
@@ -269,7 +270,7 @@ void PlaceCarInStartSlot(Respawn* r, int slot, int mode) {
     if (GetUtilCenterline()->line->start) {
         IdealPoint* st = GetUtilCenterline()->line->start;
         f32 base = 200.0f + st->dist;
-        PlaceCarOnLine(r, GetUtilCenterline(), 0.0f, (lbl_80562720 + base) + (f32)slot * spacing);
+        PlaceCarOnLine(r, GetUtilCenterline(), 0.0f, (kFirstSlotOffset + base) + (f32)slot * spacing);
     } else {
         PlaceCarAlongLine(r, GetUtilCenterline(), 0, 0.0f, (f32)slot * spacing, 0.0f);
     }
