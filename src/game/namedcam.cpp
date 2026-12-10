@@ -79,8 +79,8 @@ static CamFrame34 lbl_804A1500[4];
 
 extern f32 gPhysicsTime;
 extern f32 __float_epsilon[];  // FLT_EPSILON
-NamedCam* lbl_8055F598;
-NamedCam* lbl_8055F59C;
+NamedCam* gDefaultCam;
+NamedCam* gHouseNamedCam;
 s32 gNamedCamCount;
 
 extern "C" {
@@ -257,9 +257,9 @@ void ReadNamedCamera(CamReader* r, const char* def) {
     LoadCameraPose(c, r, gNamedCamCount);
     strncpy(c->name, name, 0x10);
     if (!strcasecmp(name, "house")) {
-        lbl_8055F59C = c;
+        gHouseNamedCam = c;
     } else if (!strcasecmp(name, lbl_8055C638)) {
-        lbl_8055F598 = c;
+        gDefaultCam = c;
     }
 }
 
@@ -282,7 +282,7 @@ void GetCurrentNamedCamPose(CamPose* out, f32* fov) {
 void SetNamedCamera(const char* name, int blend) {
     NamedCam* c = FindNamedCamera(name);
     if (!c) {
-        c = lbl_8055F598;
+        c = gDefaultCam;
     }
     if (blend) {
         StartNamedCamTransition(&lbl_8049FE98.pose, &c->pose, 0, 0x22, lbl_8049FE98.fov, c->fov, 1.0f);
@@ -439,8 +439,8 @@ f32 GetCamTransitionProgress(int i) {
 
 void ClearNamedCams(void) {
     gNamedCamCount = 0;
-    lbl_8055F598 = 0;
-    lbl_8055F59C = 0;
+    gDefaultCam = 0;
+    gHouseNamedCam = 0;
 }
 
 // Handles one camera-file block; returns whether the tag was recognised.
@@ -472,25 +472,25 @@ void InitDefaultNamedCams(void) {
     NamedCam* c;
     ResetCam(&lbl_8049FE98);
     lbl_8049FE98.valid = 1;
-    if (!lbl_8055F598) {
+    if (!gDefaultCam) {
         int n = gNamedCamCount;
         c = &gNamedCams[n];
         ResetCam(c);
         gNamedCamCount = n + 1;
-        lbl_8055F598 = c;
+        gDefaultCam = c;
         c->valid = 1;
         sprintf(c->name, lbl_8055C638, c, n);
     }
-    c = lbl_8055F59C;
+    c = gHouseNamedCam;
     if (!c) {
         int n = gNamedCamCount;
         c = &gNamedCams[n];
-        lbl_8055F59C = c;
+        gHouseNamedCam = c;
         gNamedCamCount = n + 1;
         c->valid = 1;
     }
     c->fov = DegToRad(85.0f);
-    strcpy(lbl_8055F59C->name, "house");
+    strcpy(gHouseNamedCam->name, "house");
 }
 
 int GetNamedCameraPose(const char* name, CamPose* out, f32* fov) {

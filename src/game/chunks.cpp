@@ -195,7 +195,7 @@ int GetGroundAt(s16* slot, PVec* hit, PVec* n, s32* id);
 extern f32 __float_epsilon[];
 extern CarModel* gCarModels[8];
 
-const char* lbl_8055C958 = "Andrew";
+const char* gChunkOwnerName = "Andrew";
 const char* lbl_8055C964 = "chunk";
 
 
@@ -474,7 +474,7 @@ void CarChunks::InitColors(void) {
 void CarChunks::Step(void) {
     f32 dt = GetWorldFrameTime();
     f32 drag = 1.0f - 0.2f * dt;
-    fn_801E9DD4(lbl_8055C958, lbl_8055C964);
+    fn_801E9DD4(gChunkOwnerName, lbl_8055C964);
     Chunk* in = chunks;
     Chunk* out = chunks;
     int n = 0;
@@ -620,7 +620,7 @@ void TerrainChunks::FreeModels(void) {
 void TerrainChunks::Step(void) {
     f32 dt = GetWorldFrameTime();
     f32 drag = 1.0f - 0.2f * dt;
-    fn_801E9DD4(lbl_8055C958, lbl_8055C964);
+    fn_801E9DD4(gChunkOwnerName, lbl_8055C964);
     Chunk* in = chunks;
     Chunk* out = chunks;
     int n = 0;

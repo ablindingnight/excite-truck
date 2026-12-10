@@ -357,7 +357,7 @@ BackfireMan* gBackfireManager;
 TorchFireMan* gTorchFireManager;
 void* gTorchFireParticles;  // torch emitter
 
-const char* lbl_8055CA70 = "Andrew";
+const char* gFireOwnerName = "Andrew";
 const char* lbl_8055CA7C = "fire";
 const char* gFireTextureName = "firefull.tex";
 const char* gBigFireFaceTexture = "bfface.tex";
@@ -595,7 +595,7 @@ int RingFireMan::Snap(FireRing* r, const Vec* pos, const Vec* d1, const Vec* d2,
     b.x = p.x + d2->x;
     b.y = p.y + d2->y;
     b.z = p.z + d2->z;
-    fn_801E9DD4(lbl_8055CA70, lbl_8055CA7C);
+    fn_801E9DD4(gFireOwnerName, lbl_8055CA7C);
     if (!SnapToGroundWithHint(hint, &p) || !SnapToGroundWithHint(hint, &a) || !SnapToGroundWithHint(hint, &b)) {
         fn_801E9DD8();
         return 0;
@@ -807,7 +807,7 @@ void RingSlots::Add(int id, const Vec* p, const Vec* e1, const Vec* e2, s16 hint
         TAddS(&c[1], &c[0], e1, -2.0f);
         TAddS(&c[2], &c[0], e2, -2.0f);
         TAddS(&c[3], &c[2], e1, -2.0f);
-        fn_801E9DD4(lbl_8055CA70, lbl_8055CA7C);
+        fn_801E9DD4(gFireOwnerName, lbl_8055CA7C);
         for (int i = 0; i < 4; i++) {
             SnapToGroundWithHint(&hint, &c[i]);
             c[i].y += 0.03f;
