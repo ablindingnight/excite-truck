@@ -26,11 +26,6 @@ int GetViewCar(int a);
 f32 GetWorldFrameTime(void);
 }
 
-struct ZV2 {
-    f32 x;
-    f32 y;
-};
-
 // ZFrame: common.h's PlainValMatrix (ZVec: valvec3.h's ValVec3).
 struct LapModel {
     LapModel(const char* n) : name(n), model(-1) {}
@@ -62,9 +57,9 @@ CarLap* GetCarInfo(int car);
 
 u8 gLapBannerOn;
 u8 gZoneLiteFreeLaps;
-ZV2 gZoneLinePos;  // line position
-ZV2 gZoneLineNormal;  // line normal
-ZV2 gZoneLineDir;  // line direction
+V2 gZoneLinePos;  // line position
+V2 gZoneLineNormal;  // line normal
+V2 gZoneLineDir;  // line direction
 s32 gZoneLightTexture = -2;  // light texture
 
 static ValVec3 gZoneLineStart;
@@ -78,7 +73,7 @@ static LapModel gLapModels[4] = {
 static PlainValMatrix gZoneLineMatrix;
 static LapState gLapDisplays[2];
 
-static inline void Perp(ZV2* v) {
+static inline void Perp(V2* v) {
     f32 t = v->x;
     v->x = v->y;
     v->y = -t;
@@ -88,7 +83,7 @@ extern "C" {
 
 void ResetLapStates(void);
 
-RVec3 GetBannerGroundPoint(const ZV2& p) {
+RVec3 GetBannerGroundPoint(const V2& p) {
     return RVec3(p.x, GetGroundHeightNoHint(p.x, p.y), p.y);
 }
 
@@ -103,8 +98,8 @@ bool fn_802A9048(void) {
 
 static inline f32 ZMax(const f32& a, const f32& b) { return a > b ? a : b; }
 
-void SetZoneLine(const ZV2* pos, const ZV2* dir) {
-    ZV2 n = *dir;
+void SetZoneLine(const V2* pos, const V2* dir) {
+    V2 n = *dir;
     Perp(&n);
     f32 half;
     if (gLapModels[0].model != -1) {
@@ -114,8 +109,8 @@ void SetZoneLine(const ZV2* pos, const ZV2* dir) {
     } else {
         half = 20.0f;
     }
-    ZV2 a;
-    ZV2 b;
+    V2 a;
+    V2 b;
     a.x = pos->x + n.x * -half;
     a.y = pos->y + n.y * -half;
     b.x = pos->x + n.x * half;
@@ -231,7 +226,7 @@ void ResetLapStates(void) {
     }
 }
 
-void fn_802A95A8(const ZV2* pos, const ZV2* dir) { SetZoneLine(pos, dir); }
+void fn_802A95A8(const V2* pos, const V2* dir) { SetZoneLine(pos, dir); }
 
 void SetZoneLiteFreeLaps(u8 on) { gZoneLiteFreeLaps = on; }
 

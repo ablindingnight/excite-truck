@@ -974,14 +974,9 @@ int ShowMainMenu(void) {
 
 }  // extern "C"
 
-struct BobPoint {
-    f32 x;  // offset 0x0
-    f32 y;  // offset 0x4
-};
-
 // y of the drift curve at x, scaled by the remaining ease u.
 static inline f32 BobCurve(f32 x, f32 y, f32 u) {
-    BobPoint pts[9] = {
+    V2 pts[9] = {
         {-200.0f, -66.0f}, {-170.0f, -46.0f}, {-26.0f, -57.0f}, {27.0f, -32.0f}, {67.0f, -35.0f},
         {96.0f, -30.0f},   {116.0f, -20.0f},  {158.0f, -18.0f}, {200.0f, -6.0f},
     };

@@ -10,11 +10,6 @@
 #include "game/mathutil.h"
 #include <math.h>
 
-// EVec3: valvec3.h's ValVec3.
-struct EVec2 {
-    f32 x, y;
-};
-
 struct EFrame {
     struct {
         ValVec3 x;    // offset 0x0
@@ -99,7 +94,7 @@ static inline void Flatten(ValVec3* o, const ValVec3* v, f32 k) {
     o->y = 0.0f;
 }
 
-static inline void Rotate(EVec2* p, f32 a) {
+static inline void Rotate(V2* p, f32 a) {
     f32 x = p->x;
     f32 c = cos(a);
     f32 s = sin(a);
@@ -236,7 +231,7 @@ void DrawEnvMapSky(const ValVec3* v, const EFrame* f, EFrame* out) {
     }
     if (BeginStripDraw(4)) {
         ValVec3* c = GetLightDirection();
-        EVec2 h;
+        V2 h;
         h.x = c->x;
         h.y = c->z;
         f32 len = sqrt(h.x * h.x + h.y * h.y);
@@ -247,7 +242,7 @@ void DrawEnvMapSky(const ValVec3* v, const EFrame* f, EFrame* out) {
         h.x *= -1.0f;
         h.y *= -1.0f;
         f32 a = -(f32)atan2(-h.x, h.y);
-        EVec2 p;
+        V2 p;
         p.x = -181.01926f;
         p.y = 181.01926f;
         Rotate(&p, a);
@@ -304,7 +299,7 @@ void DrawEnvironmentRings(EFrame* m) {
     for (r = 0; r < 4; r++) {
         dist = rings[r];
         for (i = 0; i < 20; i++) {
-            EVec2 p;
+            V2 p;
             f32 sx, sy;
             a = 3.1415927f * (i * 2) / 20.0f;
             p.x = 0.0f;
@@ -354,7 +349,7 @@ void DrawEnvMapTreeBatch(s32 tex, ValVec3* pts, u32 stride, int n, f32 w, f32 h)
             d.x = p->x - (&gEnvMapFrame)->pos.x;
             d.y = p->y - (&gEnvMapFrame)->pos.y;
             d.z = p->z - (&gEnvMapFrame)->pos.z;
-            EVec2 side;
+            V2 side;
             side.x = d.z;
             side.y = -d.x;
             f32 len = SideLen(side.x, side.y);

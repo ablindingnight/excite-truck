@@ -17,10 +17,6 @@
 // Ring radius (name unproven). A whole number, so MWCC keeps the load.
 const f32 kMWRingRadius = 325;
 
-struct MWVec2 {
-    f32 x, y;
-};
-
 // MWVec3: valvec3.h's ValVec3.
 struct MWVec4 {
     MWVec4(void) {}
@@ -124,7 +120,7 @@ f32 gMinWorldStepTime;  // step accumulator
 u8 gMinWorldTimeoutWarned;
 MWSlot gMinWorldSlots[2];
 
-static inline void Rotate(MWVec2* v, f32 a) {
+static inline void Rotate(V2* v, f32 a) {
     f32 x = v->x;
     f32 c = cos(a);
     f32 s = sin(a);
@@ -132,13 +128,13 @@ static inline void Rotate(MWVec2* v, f32 a) {
     v->y = x * s + v->y * c;
 }
 
-static inline void Perp(MWVec2* v) {
+static inline void Perp(V2* v) {
     f32 t = v->x;
     v->x = -v->y;
     v->y = t;
 }
 
-static inline void XZ(ValVec3* o, const MWVec2* v) {
+static inline void XZ(ValVec3* o, const V2* v) {
     o->x = v->x;
     o->y = 0.0f;
     o->z = v->y;
@@ -154,7 +150,7 @@ extern "C" {
 
 void GetRandomRingFrame(MWMtx* m) {
     f32 a = GetRandomFloatInRange(0, 0.0f, 6.2831855f);
-    MWVec2 d;
+    V2 d;
     d.x = 1.0f;
     d.y = 0.0f;
     Rotate(&d, a);
@@ -184,10 +180,10 @@ void KeepBodyOnRing(MWBody* b, f32 speed) {
     // even though this response consumes only X/Z (as in the retail body).
     RVec3 axisZ, axisY, axisX;
     ValVec3 n;
-    MWVec2 d;
+    V2 d;
     d.x = p.x;
     d.y = p.z;
-    MWVec2 e;
+    V2 e;
     f32 len;
     if (d.x * d.x + d.y * d.y < 1.0f) {
         d.x = 1.0f;
@@ -208,7 +204,7 @@ void KeepBodyOnRing(MWBody* b, f32 speed) {
         e.x = e.x * k;
         e.y = e.y * k;
     }
-    MWVec2 t = e;
+    V2 t = e;
     {
         Perp(&t);
     }

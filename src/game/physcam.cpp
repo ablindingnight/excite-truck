@@ -832,21 +832,16 @@ void GetLinePointAt(LineFollower* src, f32* out, f32 at) {
     out[1] = y + t * (q->next->pos.y - y);
 }
 
-// A 2D point on the track plane.
-struct TrackPt {
-    f32 x, y;
-};
-
 
 
 // Finds where the looping path `track` crosses the circle of squared radius `r2` around `c`, between
 // path positions a and b (b may have wrapped past the loop end), by bisection.
 
 f32 FindTrackCircleIntersection(LineFollower* track, const f32* c, f32 a, f32 b, f32 r2) {
-    TrackPt qa;
-    TrackPt qb;
-    TrackPt da;
-    TrackPt db;
+    V2 qa;
+    V2 qb;
+    V2 da;
+    V2 db;
     f32 wrap = track->line->len[0];
     if (a > b) {
         f32 span = b - (a - wrap);
