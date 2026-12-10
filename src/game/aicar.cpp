@@ -548,8 +548,6 @@ f32 fn_801931EC(f32 t, f32 len) {
     return x > lo ? x : lo;
 }
 
-static inline f32 Dot4_hm(f32 ax, f32 ay, f32 bx, f32 by) { return ax * bx + ay * by; }  /* Helper name unproven */
-
 void TransformPoint2DToWorld(V2* out, const V2* in, const RMtx* m) {
     V2 org;
     V2 side;
@@ -596,8 +594,8 @@ void TransformPointToLocalXZ(V2* out, const V2* in, const RMtx* m) {
     side.y = -dir.x;
     rel.x = in->x - org.x;
     rel.y = in->y - org.y;
-    f32 x = Dot4_hm(rel.x, rel.y, side.x, side.y);
-    f32 y = Dot4_hm(rel.x, rel.y, dir.x, dir.y);
+    f32 x = Dot2D(rel.x, rel.y, side.x, side.y);
+    f32 y = Dot2D(rel.x, rel.y, dir.x, dir.y);
     out->x = x;
     out->y = y;
 }
