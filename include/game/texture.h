@@ -12,6 +12,7 @@ s32 LoadTextureByName(const char* name, s32 key);  // load a texture, or find it
 void gxForgetTexture(s32 id);                      // drop one reference; frees the texture at zero
 void DestroyTextureEntry(s32 id);
 void BeginRenderTarget(s32 id);
+void SetGroundLayerTexture(s32 id, int stage);  // bind texture id (-1: none) to a ground texture stage
 
 #ifdef __cplusplus
 }

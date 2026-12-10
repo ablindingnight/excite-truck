@@ -91,7 +91,7 @@ void SetRenderTargetTexture(void* gx);
 void CopyEfbToRenderTarget(void);
 void fn_802DB2C0(void* gx);
 void fn_802DB2C4(void* gx);
-void SetGroundTextureSlot(void* a, void* gx);
+void SetGroundTextureSlot(int i, void* gx);
 u32 GetMilliseconds(void);
 }
 
@@ -647,11 +647,11 @@ void BindTexture(s32 id) {
     }
 }
 
-void SetGroundLayerTexture(s32 id, void* a) {
+void SetGroundLayerTexture(s32 id, int stage) {
     if (id == -1) {
-        SetGroundTextureSlot(a, 0);
+        SetGroundTextureSlot(stage, 0);
     } else {
-        SetGroundTextureSlot(a, gTextureList[id].gx);
+        SetGroundTextureSlot(stage, gTextureList[id].gx);
     }
 }
 
