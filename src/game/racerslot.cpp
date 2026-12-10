@@ -95,7 +95,7 @@ static inline void AddRotated(ValVec3* o, const Mat3& m, const ValVec3& v) {
 }
 
 // name unproven
-static inline void Push(PlainValMatrix& f, f32 x, f32 y, f32 z) {
+static inline void Push(ValMatrix& f, f32 x, f32 y, f32 z) {
     ValVec3 back;
     back.x = x;
     back.y = y;
@@ -164,7 +164,7 @@ int fn_8026A698(u8* p, int i) {
             ValVec3 hit;
             u32 a;
             u32 b;
-            MulVec(*(const Mat3*)&((CamRec*)p)->carFrame, side, &dir);
+            MulVec(((CamRec*)p)->carFrame.basis, side, &dir);
             TAddSTo(&from, &dir, -0.5f);
             TAddS(&to, &from, &dir, 5.0f);
             if (CheckRayActivePhobs(&from, &to, &hit, &nrm, &a, &b, 0)) {
@@ -173,7 +173,7 @@ int fn_8026A698(u8* p, int i) {
         }
         ((CamRec*)p)->reset = 1;
         s->active = 1;
-        s->frame = *(const PlainValMatrix*)&((CamRec*)p)->lastPose;
+        s->frame = ((CamRec*)p)->lastPose;
         s->fov = ((CamRec*)p)->lastFov;
         s->yaw = atan2f(s->frame.basis.z.x, s->frame.basis.z.z);
         f32 turn = DegToRad(135.0f);
@@ -216,7 +216,7 @@ int fn_8026A698(u8* p, int i) {
         s->target = at;
         FollowStep(s, d);
     }
-    PlainValMatrix f;
+    ValMatrix f;
     f.origin = s->pos;
     f.basis.Identity();
     MatRef fr = {&f.Mat()};

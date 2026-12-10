@@ -8,7 +8,7 @@
 // The camera frame and motion recorded for one racer.
 struct CameraRacerSlot {
     u8 active;          // offset 0x0
-    PlainValMatrix frame;       // offset 0x4: the camera frame when the orbit started
+    ValMatrix frame;            // offset 0x4: the camera frame when the orbit started
     f32 fov;            // offset 0x34
     f32 yaw;            // offset 0x38
     ValVec3 target;        // offset 0x3C
