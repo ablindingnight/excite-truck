@@ -300,12 +300,6 @@ void MeasureStuntPart(int idx) {
 
 
 }
-template <class T>
-static inline void SetXYZ(T* v, f32 x, f32 y, f32 z) { /* Helper name unproven */
-    v->x = x;
-    v->y = y;
-    v->z = z;
-}
 extern "C" {
 
 /* Helper unproven: a function retail compiled here and the linker stripped (nothing calls it). It is known only by
@@ -340,8 +334,8 @@ void UpdateStuntTrail(StuntPart* p, const StuntCar* car, f32 dt) {
         Vec n;
         Vec c;
         Vec sum;
-        SetXYZ(&w[0], car->wheel1.x, 0.0f, car->wheel1.z);
-        SetXYZ(&w[1], car->wheel3.x, 0.0f, car->wheel3.z);
+        SetVec(&w[0], car->wheel1.x, 0.0f, car->wheel1.z);
+        SetVec(&w[1], car->wheel3.x, 0.0f, car->wheel3.z);
         MulVec(&w[0], &w[0], car->axes);
         MulVec(&w[1], &w[1], car->axes);
         ProjectVectorOntoPlane(&n, &car->spin, &car->axes[0], &car->axes[2]);
@@ -387,7 +381,7 @@ void UpdateStuntTrail(StuntPart* p, const StuntCar* car, f32 dt) {
                     EfxRandomFloat(0.0f, 1.0f) > t) {
                     f32 r = EfxRandomFloat(0.25f, 0.75f);
                     ValVec3 q;
-                    SetXYZ(&q, Lerp(p->pts[i * 2].x, p->pts[i * 2 + 1].x, r), Lerp(p->pts[i * 2].y, p->pts[i * 2 + 1].y, r), Lerp(p->pts[i * 2].z, p->pts[i * 2 + 1].z, r));
+                    SetVec(&q, Lerp(p->pts[i * 2].x, p->pts[i * 2 + 1].x, r), Lerp(p->pts[i * 2].y, p->pts[i * 2 + 1].y, r), Lerp(p->pts[i * 2].z, p->pts[i * 2 + 1].z, r));
                     TAddS(&q, &q, &car->axes[1], -1.0f);
                     EmitCopy(gStuntEmittersPtr->e1, q, car->vel);
                 }
