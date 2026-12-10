@@ -21,6 +21,7 @@
 #endif
 #include <string.h>
 #include "game/strcopy.h"
+#include "game/strcat.h"
 
 // The screen's image/font/sound set (shared UIObjects implementation, see uiobjs.cpp).
 class UIObjects {
@@ -846,17 +847,6 @@ const char* GetGradeDisplayName(int grade);
 
 // Copies s to d, at most n bytes in all, always terminating.
 
-// Appends s to the string in d (n bytes in all), always terminating.
-static inline void AppendName(const char* s, int n, char* d) {
-    while (*d) {
-        n--;
-        d++;
-    }
-    if (n > 0) {
-        SafeStrCopy(d, s, n);
-    }
-}
-
 // The score being counted up (object at ScoreAccumulator + 0x20).
 struct ScoreTally {
     s32 from;   // offset 0x0
@@ -955,10 +945,10 @@ public:
 inline void EvEventBar::Reset(void) {
     if (contest) {
         FormatIntegerBuffer(text, 30, contest->Best());
-        AppendName("/", 30, text);
+        StrNCat(text, "/", 30);
         char pass[20];
         FormatIntegerBuffer(pass, 20, contest->PassScore());
-        AppendName(pass + 1, 30, text);
+        StrNCat(text, pass + 1, 30);
         if (contest->Unlocked()) {
             unlocked = 1;
         } else {
@@ -1617,10 +1607,10 @@ static inline void PlayBarAnim(EvEventBar* b, const char* anim) {
 static inline void RefreshEvent(EvEventBar* b) {
     if (b->contest) {
         FormatIntegerBuffer(b->text, 30, b->contest->Best());
-        AppendName("/", 30, b->text);
+        StrNCat(b->text, "/", 30);
         char pass[20];
         FormatIntegerBuffer(pass, 20, b->contest->PassScore());
-        AppendName(pass + 1, 30, b->text);
+        StrNCat(b->text, pass + 1, 30);
         if (!b->passed && b->contest->Unlocked()) {
             GetUIObjects()->PlaySound("scoreup_passevent");
             PlayBarAnim(b, "event_passed_");

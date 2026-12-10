@@ -63,6 +63,7 @@ const char* AchievementsGetLevelModel(int cat, int level);
 extern "C" int SafeSprintf(char* buf, int n, const char* fmt, ...);
 
 #include "game/strcopy.h"
+#include "game/strcat.h"
 
 extern UIObjects* gAchievementViewObjects;
 extern "C" UIObjects* CreateUIObjects(void);
@@ -688,17 +689,6 @@ inline void AchievementTrophyModel::Unk24(void) {
     level[0] = 0;
 }
 
-// Appends s to d (n bytes in all), always terminating.
-static inline void CatName(const char* s, int n, char* d) {
-    while (*d) {
-        n--;
-        d++;
-    }
-    if (n > 0) {
-        SafeStrCopy(d, s, n);
-    }
-}
-
 
 extern "C" {
 char* strrchr(const char* s, int c);
@@ -715,12 +705,12 @@ inline void AchievementTrophyModel::Load(const char* name) {
     if (*name && strlen(name)) {
         char buf[64];
         SafeStrCopy(buf, "*uiaction.res/", 64);
-        CatName(name, 64, buf);
+        StrNCat(buf, name, 64);
         if (strrchr(buf, '.')) {
             char* dot = strrchr(buf, '.');
             *dot = 0;
         }
-        CatName(".mo0", 64, buf);
+        StrNCat(buf, ".mo0", 64);
         if (ResourceExists(buf)) {
             handle = mrModelLoad(buf, 0, 0);
         }
