@@ -16,9 +16,9 @@ struct Hitch {
         stretch = 0.0f;
         load = 0.0f;
     }
-    PlainRVec3 at;      // offset 0x0: the point on `other` (its local frame), or the world point
+    RVec3 at;           // offset 0x0: the point on `other` (its local frame), or the world point
     CollVolume* other;  // offset 0xC: the other volume (0: a fixed world point; stored from an int id)
-    PlainRVec3 local;   // offset 0x10: the point on `owner`, in its local frame
+    RVec3 local;        // offset 0x10: the point on `owner`, in its local frame
     f32 k;              // offset 0x1C: spring constant
     f32 damp;           // offset 0x20: damping
     f32 limit;          // offset 0x24

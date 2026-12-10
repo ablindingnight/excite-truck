@@ -102,7 +102,7 @@ public:
     virtual void Reset(void);
     virtual ~BoxSphereShape(void);
     f32 friction;     // offset 0x54: scales the corner friction limit
-    PlainRVec3 half;  // offset 0x58: the box half sizes
+    RVec3 half;       // offset 0x58: the box half sizes
     f32 slip[24];     // offset 0x64: the eight corners' slip, x y z each
 };
 
@@ -269,7 +269,7 @@ public:
     virtual void UpdatePosition(void);
     virtual RMtx* vf54(void);
     virtual ~OrientedBoxShape(void);
-    PlainRVec3 centre;   // offset 0x38
+    RVec3 centre;        // offset 0x38
     RMtx pose;           // offset 0x44: its own copy of the frame's rotation, and (0x68) its world centre (vf54)
 };
 
@@ -308,14 +308,14 @@ public:
 
 // A bounding plane: unit normal plus distance.
 struct PolyPlane {
-    RVec3 n;  // offset 0x0
+    ValVec3 n;  // offset 0x0
     f32 d;  // offset 0xC
 };
 
 // A rounded edge of a polyhedron volume ("curve": a cylinder around an axis).
 struct PolyCurve {
-    RVec3 center;  // offset 0x0
-    RVec3 axis;    // offset 0xC
+    ValVec3 center;  // offset 0x0
+    ValVec3 axis;    // offset 0xC
     f32 radius;    // offset 0x18
 };
 
@@ -330,8 +330,8 @@ public:
     virtual f32 Radius(void);
     virtual void DrawDebug(void);
     virtual ~PolyShape(void);
-    PlainRVec3 lo;   // offset 0x24: bounds
-    PlainRVec3 hi;   // offset 0x30
+    RVec3 lo;        // offset 0x24: bounds
+    RVec3 hi;        // offset 0x30
     PolyPlane planes[8];  // offset 0x3C
     s32 n;           // offset 0xBC: planes
     PolyCurve curves[1];  // offset 0xC0

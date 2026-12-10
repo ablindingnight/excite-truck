@@ -536,8 +536,8 @@ void Obstacle::Init(BodyDesc* d) {
         t = LoadValueTable((const char*)&q->a);
         n = 0;
         ext = t->FindChild("extents");
-        ValVec3 lo = ext->GetVec3("min");
-        ValVec3 hi = ext->GetVec3("max");
+        RVec3 lo = ext->GetVec3("min");
+        RVec3 hi = ext->GetVec3("max");
         out = pl;
         for (i = 0; (e = t->GetChild(i)) != 0; i++) {
             if (strcmp(e->GetName(), "plane") == 0) {
@@ -552,7 +552,7 @@ void Obstacle::Init(BodyDesc* d) {
             }
         }
         FreeValueTable(t);
-        shape = (CollShape*)new ("polyvol") PolyShape(&mtx, (const PolyPlane*)pl, n, (const RVec3*)&lo, (const RVec3*)&hi, k, skin);
+        shape = (CollShape*)new ("polyvol") PolyShape(&mtx, (const PolyPlane*)pl, n, &lo, &hi, k, skin);
         this->u221 = 1;
         corners = 0;
         break;
@@ -1232,11 +1232,11 @@ void ApplyJointSpringDamping(Hitch* p) {
     RVec3 wa;
     RVec3 wb;
     RVec3 d;
-    p->owner->Xform(&wa, (const RVec3*)&p->local);
+    p->owner->Xform(&wa, &p->local);
     if (p->other) {
-        p->other->Xform(&wb, (const RVec3*)&p->at);
+        p->other->Xform(&wb, &p->at);
     } else {
-        wb = *(const RVec3*)&p->at;
+        wb = p->at;
     }
     d.x = wb.x - wa.x;
     d.y = wb.y - wa.y;

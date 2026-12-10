@@ -202,8 +202,8 @@ int CollideSpherePolyhedron(const f32* c, u32 world, f32* hit, f32* depth, f32* 
         lc.y = y;
         lc.z = z;
     }
-    RVec3 lo = *(RVec3*)&((PolyShape*)o)->lo;
-    RVec3 hi = *(RVec3*)&((PolyShape*)o)->hi;
+    RVec3 lo = ((PolyShape*)o)->lo;
+    RVec3 hi = ((PolyShape*)o)->hi;
     if (lc.x > hi.x + r || lc.y > hi.y + r || lc.z > hi.z + r || lc.x < lo.x - r || lc.y < lo.y - r ||
         lc.z < lo.z - r) {
         return 0;
@@ -2248,7 +2248,7 @@ void BoxSphereShape::CollideGround(void) {
             this->f50 = pos.y;
         } else {
             this->b4C = 0;
-            const RVec3* h = (const RVec3*)&half;
+            const RVec3* h = &half;
             RVec3 corners[8] = {
                 RVec3(-h->x, -h->y, -h->z), RVec3(h->x, -h->y, -h->z),
                 RVec3(-h->x, h->y, -h->z),  RVec3(h->x, h->y, -h->z),
@@ -3032,7 +3032,7 @@ OrientedBoxShape::OrientedBoxShape(const RMtx* a, const RVec3& c, CollVolume* b,
 void OrientedBoxShape::UpdatePosition(void) {
     RMtx* f = this->frame;
     this->pose.rot = f->rot;
-    MulVecM(&this->pose.pos, (RVec3*)&this->centre, &f->rot);
+    MulVecM(&this->pose.pos, &this->centre, &f->rot);
     this->pose.pos.x = this->pose.pos.x + f->pos.x;
     this->pose.pos.y = this->pose.pos.y + f->pos.y;
     this->pose.pos.z = this->pose.pos.z + f->pos.z;
@@ -3100,7 +3100,7 @@ void RagdollShape::Collide(u8* o) {
         f32 r = this->radius + ((CollShape*)o)->Radius();
         if (dd < r * r) {
             u8* box = ((SphereGroup*)o)->child;
-            RVec3 c = *(RVec3*)&((OrientedBoxShape*)box)->centre;
+            RVec3 c = ((OrientedBoxShape*)box)->centre;
             RVec3 vel;
             vel.x = 0.0f;
             vel.y = 0.0f;
@@ -3278,13 +3278,13 @@ PolyShape::PolyShape(const RMtx* id, const char* name, f32 s0, f32 s1) : CollSha
     for (i = 0; (n = (ValueNode*)t->GetChild(i)) != 0; i++) {
         if (strcmp(n->GetName(), "plane") == 0) {
             pl = &this->planes[this->n++];
-            *(ValVec3*)&pl->n = n->GetVec3("n");
+            pl->n = n->GetVec3("n");
             pl->d = n->GetFloat("k");
         } else if (strcmp(n->GetName(), "curve") == 0) {
             PolyCurve* c;
             c = &this->curves[this->fDC++];
-            *(ValVec3*)&c->center = n->GetVec3("center");
-            *(ValVec3*)&c->axis = n->GetVec3("axis");
+            c->center = n->GetVec3("center");
+            c->axis = n->GetVec3("axis");
             c->radius = n->GetFloat("radius");
         }
     }
@@ -3303,12 +3303,12 @@ void PolyShape::GetBounds(RVec3* lo, RVec3* hi) const {
     RVec3 b;
     RVec3 a;
     RMtx* f = this->frame;
-    MulVecM(&a, (RVec3*)&this->lo, &f->rot);
+    MulVecM(&a, &this->lo, &f->rot);
     a.x = a.x + f->pos.x;
     a.y = a.y + f->pos.y;
     a.z = a.z + f->pos.z;
     RMtx* g = this->frame;
-    MulVecM(&b, (RVec3*)&this->hi, &g->rot);
+    MulVecM(&b, &this->hi, &g->rot);
     f32 firstX = LoadF(&a.x);
     TranslatePolyPointInputs(&b, g, LoadF(&b.x), LoadF(&b.y), LoadF(&b.z));
     // Unproven spelling: walk the two required endpoint copies.
