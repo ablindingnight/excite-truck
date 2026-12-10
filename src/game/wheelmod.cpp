@@ -3,6 +3,7 @@
 // shadow), the wheels of each car (registered per car and wheel slot), their pose from the car's wheel
 // state, LOD/shadow drawing, and an animation object that draws an attached car wheel. Names are
 // guesses apart from the strings.
+// Talks to: carmodel, model, res, world, ground.
 #include "game/common.h"
 #include "game/vecmul.h"
 #include "game/moduletag.h"

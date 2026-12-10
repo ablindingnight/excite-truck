@@ -4,6 +4,7 @@
 // touches at every grid level; per frame the ground builder hands each cell's triangle strips to the
 // decals over it, which then draw them with their own texture matrix. Names are guesses apart from the
 // strings.
+// Talks to: gndtex, groundvis, idealline, texture, mrender.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/red.h"

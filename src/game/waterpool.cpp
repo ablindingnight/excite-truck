@@ -1,6 +1,7 @@
 // Water pools (0x8029C1C4-0x8029EF70): the flat water plane, rippling 3D pools (a damped wave
 // height field drawn as an environment-mapped strip mesh) and flat shallows, with wheel and body
 // splashes from the cars. Names are guesses apart from the file names, value keys and messages.
+// Talks to: efxman, partman, trkefx, model, mrender, world.
 #include "game/common.h"
 #include "game/tadds.h"
 #include "game/moduletag.h"

@@ -2,6 +2,7 @@
 // ("start.mod", "lap2.mod", "lap3.mod", "finish.mod"), placed across the line at ground height and switched
 // to the current lap of the viewed car, with a short hold after each lap change. Names are guesses apart
 // from the strings.
+// Talks to: sfline, ground, model, world.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/red.h"

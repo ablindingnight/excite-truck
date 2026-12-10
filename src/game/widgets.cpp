@@ -1,3 +1,7 @@
+// Menu widgets (0x80218E98-0x8022A5E4): the widget classes a Window holds - buttons, sliders (SpinSldr),
+// multi-choice (Multi), list boxes, text input, art and 3D model views, MovieWidget (menu background movies,
+// "SW2Movie") - and their fade animations and notifications. Names are guesses apart from the strings.
+// Talks to: window, uiapi, uistyle, gtext, gart, image, gxcanvas, swfanim, movieinfo.
 #include <stddef.h>
 #include "game/common.h"
 #include "game/moduletag.h"

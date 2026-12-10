@@ -4,6 +4,7 @@
 // with a reflection render target, plus a shimmer quad. The reflection is a WaterEnvMap that renders
 // the mirrored world and a shared sky cube ("skybox") into a 256x256 target. A gen_surf model adds
 // animated surface rings. Names are guesses apart from the strings.
+// Talks to: world (reflection pass), mrender, gndtex, model, texture.
 #include "game/common.h"
 #include "game/tadds.h"
 #include "game/moduletag.h"

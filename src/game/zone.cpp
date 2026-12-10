@@ -2,6 +2,7 @@
 // challenge - levels of gates read from the event's zones file, crossing tests per car, the timer,
 // time bonuses, the HUD layouts and the pre-race and results overlays. Names are guesses apart from
 // the allocation tags, keys and messages.
+// Talks to: amaster, ovlayout, stdoverlay, artanim, gradesched, model, phystask.
 //
 // ZoneHud and ZoneMaster live in an anonymous namespace and ZoneMaster's virtuals from Update on are inline:
 // CodeWarrior emits them at the end of the unit after the ZoneSubTask/ZoneMaster vtables, with their

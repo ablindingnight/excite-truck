@@ -3,6 +3,9 @@
 // CLEANUP: automated-decompiler source with raw offsets and placeholder types; rewrite with real types
 // before the PC port. Tricks are tagged MATCHING-AID.
 // C++ (it has a static initializer and calls through vtables); the fn_ functions keep C linkage.
+// What it holds: the volume dash ("volume-dash", vollyt.val), the in-race music and effects volume overlay
+// that gameloop opens (InitVolumeDash, SetVolumeDashCallbacks), saved to the options.
+// Talks to: gameloop, mixer, ovlayout, dashhelper, uidraw, physics.
 
 #include "game/common.h"
 #include "game/moduletag.h"
