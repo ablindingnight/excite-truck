@@ -324,12 +324,6 @@ void LoadingStop2(void) {
 
 #include "game/ease.h"
 
-static inline f32 LinStep(f32 x, f32 x0, f32 x1, f32 y0, f32 y1) {
-    f32 t = (x - x0) / (x1 - x0);
-    t = MIN(1.0f, t);
-    t = MAX(t, 0.0f);
-    return y0 + t * (y1 - y0);
-}
 
 void GetTipsCamera(RMtx* out, f32* out_fov) {
     RMtx cam;
@@ -377,7 +371,7 @@ void GetTipsCamera(RMtx* out, f32* out_fov) {
             gCurrentTipCam = (gCurrentTipCam + 1) % gTipCamCount;
             gTipCameraStartTime = GetMilliseconds();
         }
-        s = LinStep(s, 0.0f, tc->duration, 0.0f, 1.0f);
+        s = LerpRange(0.0f, tc->duration, 0.0f, 1.0f, s);
         if (tc->hermite) {
             s = Ease(s);
         }
