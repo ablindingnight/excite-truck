@@ -1328,7 +1328,6 @@ CarBody* GetRaceCarRec(s32 car);
 extern "C" void GetPairRelativePos(Pair* p, int car, V2* out);
 
 
-
 extern "C" {
 
 // The AI's driving target: how far ahead to look (from the line's curvature speed), the line point and
@@ -2295,15 +2294,6 @@ static inline V2 BlendAvoidanceSnapshot(f32 k, f32 xv, f32 yv, const V2& b, f32 
     r.x = Lerp(xv, bx, k);
     return r;
 }
-// PROVISIONAL-AICAR-NEIGHBOR-BAND-OWNERS: actual push-band update inputs.
-// Original private helper/API ownership unproven; no compiler option is added.
-static inline void NarrowPushBand(AIDriver* d, f32 push) {
-        if (push > 0.0f) {
-            d->avoid.lo = MaxF(d->avoid.lo, d->now.lateral + push);
-        } else if (push < 0.0f) {
-            d->avoid.hi = MinF(d->avoid.hi, d->now.lateral + push);
-        }
-}
 void fn_8019743C(AIDriver* d, AITarget* out) {
     f32 diff = 0.0f;
     int decay = 1;
@@ -2331,7 +2321,11 @@ void fn_8019743C(AIDriver* d, AITarget* out) {
             f32 hi = (d->now.lateral + relativeCenter) - (Ft(2.0f) + gAiCarWidth);
             d->avoid.hi = priorLimit < hi ? priorLimit : hi;
         }
-        NarrowPushBand(d, d->avoid.push);
+        if (d->avoid.push > 0.0f) {
+            d->avoid.lo = MaxF(d->avoid.lo, d->now.lateral + d->avoid.push);
+        } else if (d->avoid.push < 0.0f) {
+            d->avoid.hi = MinF(d->avoid.hi, d->now.lateral + d->avoid.push);
+        }
         NearCar* side;
         u32 blocked = 0;
         side = 0;
