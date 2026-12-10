@@ -21,14 +21,8 @@ void EndTriStrip(void);
 }
 
 // LVec: valvec3.h's ValVec3.
-struct LCam {
-    ValVec3 right;  // offset 0x0
-    ValVec3 up;     // offset 0xC
-    ValVec3 fwd;    // offset 0x18
-    ValVec3 pos;    // offset 0x24
-};
 
-extern "C" LCam* GetCameraMatrix(void);
+extern "C" PlainValMatrix* GetCameraMatrix(void);
 
 struct LSeg {
     LSeg(void) {}
@@ -47,9 +41,9 @@ struct LSeg {
 extern "C" {
 
 void DrawLightWall(const ValVec3* pts, int n, u32 color, s32 tex, s32 tex2) {
-    const ValVec3* eye = &GetCameraMatrix()->pos;
-    const ValVec3* right = &GetCameraMatrix()->right;
-    LCam* cam = GetCameraMatrix();
+    const ValVec3* eye = &GetCameraMatrix()->origin;
+    const ValVec3* right = &GetCameraMatrix()->basis.x;
+    PlainValMatrix* cam = GetCameraMatrix();
     BeginTexturedDrawWorld(tex);
     f32 t = fmod(GetWorldTime(), 1.0);
     f32 v0 = 1.0f - t;
@@ -123,7 +117,7 @@ void DrawLightWall(const ValVec3* pts, int n, u32 color, s32 tex, s32 tex2) {
                 v.x = pts->x + right->x * s;
                 v.y = pts->y + right->y * s;
                 v.z = pts->z + right->z * s;
-                TAddSTo(&v, &cam->fwd, 0.1f);
+                TAddSTo(&v, &cam->basis.z, 0.1f);
                 AddStripDrawVertex(v.x, v.y, v.z, 0.0f, v0, c, 0);
                 s = 4.0f * w;
                 v.x += right->x * s;
