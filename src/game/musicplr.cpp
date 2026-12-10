@@ -116,7 +116,7 @@ void SyncProfileMusicVolume(int ident, int event) {
         SetOptionFloatValue(4, "music_volume", v);
         SetMusicPlayerVolume(v);
         break;
-    case kIdentLoaded:
+    case kIdentPreSave:
     case kIdentLeaving:
         GetOrSetOptionFloat(4, "music_volume", &v);
         SetOptionFloatValue(ident + 0xC, "player_music_vol", v);

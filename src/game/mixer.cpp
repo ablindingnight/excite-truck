@@ -170,7 +170,7 @@ void SyncProfileEffectsVolume(int ident, int event) {
         SetOptionFloatValue(4, "effects_volume", v);
         SetEffectsVolume(v);
         break;
-    case kIdentLoaded:
+    case kIdentPreSave:
     case kIdentLeaving:
         GetOrSetOptionFloat(4, "effects_volume", &v);
         SetOptionFloatValue(ident + 0xC, "player_sfx_vol", v);

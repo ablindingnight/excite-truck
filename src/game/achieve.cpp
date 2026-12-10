@@ -72,6 +72,7 @@ struct AchStats {
 
 #include "game/achquery.h"
 #include "game/identevent.h"
+#include "game/mcchunk.h"
 
 ValueTable* gAchievementsTable;
 u8 gScoreLimiterOn;
@@ -287,11 +288,11 @@ int AchFindCategory(const char* name) {
 
 void AchSaveEvent(int event) {
     switch (event) {
-    case 0:
-    case 2:
+    case kChunkPreLoad:
+    case kChunkNotLoaded:
         memset(s_profiles, 0, sizeof(s_profiles));
         break;
-    case 3:
+    case kChunkPreSave:
         break;
     }
 }

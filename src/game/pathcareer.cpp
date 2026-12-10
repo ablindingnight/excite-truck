@@ -12,6 +12,7 @@
 #include "game/haschild.h"
 #include "game/evemode.h"
 #include "game/identevent.h"
+#include "game/mcchunk.h"
 
 static CareerSave gCareerSaves[4];
 u8 gCareerPathRunning;
@@ -19,12 +20,12 @@ s32 gCareerPassingGrade = -1;
 
 extern "C" {
 
-void ClearSlotData(int slot) {
-    switch (slot) {
-    case 1:
+void ClearSlotData(int event) {
+    switch (event) {
+    case kChunkLoaded:
         break;
-    case 0:
-    case 2:
+    case kChunkPreLoad:
+    case kChunkNotLoaded:
         memset(gCareerSaves, 0, sizeof(gCareerSaves));
         break;
     }

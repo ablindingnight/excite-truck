@@ -4,6 +4,7 @@
 #include "game/common.h"
 #include "game/moduletag.h"
 #include <ctype.h>
+#include "game/mcchunk.h"
 
 extern "C" {
 int sprintf(char* s, const char* fmt, ...);
@@ -407,7 +408,7 @@ void RemoveOptionSection(int section) {
 }
 
 void HandleOptionEvent(int event) {
-    if (event == 1) {
+    if (event == kChunkLoaded) {
         for (int k = 0; k < gOptionPatchUpCount; k++) {
             OptItem* p = &gOptionPatchUps[k];
             for (int i = 0; i < gOptionsFilePtr->count; i++) {

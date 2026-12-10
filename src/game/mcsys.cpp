@@ -3,6 +3,7 @@
 // if every chunk's format still matches. Names are guesses apart from the messages.
 #include "game/common.h"
 #include "game/moduletag.h"
+#include "game/mcchunk.h"
 
 extern "C" {
 void* memset(void* dst, int c, size_t n);
@@ -16,7 +17,7 @@ int ReadMemoryCardFile(const char* name, void* buf, u32 size);  // read save fil
 int SaveGameFile(const char* name, void* buf, u32 size);  // write save file
 }
 
-// A registered chunk; cb is told 0/1 around loading, 2 when it was not loaded, 3/4 around saving.
+// A registered chunk; cb gets the MemCardChunkEvents (mcchunk.h).
 struct MemCardChunk {
     u32 cookie;          // offset 0x0
     u32 version;         // offset 0x4
@@ -135,11 +136,11 @@ int MemCardSystemLoad(void) {
                         loaded[idx] = 1;
                         MemCardChunk* m = &gMemCardChunks[idx];
                         if (m->cb) {
-                            m->cb(0);
+                            m->cb(kChunkPreLoad);
                         }
                         memcpy(m->data, p, m->size);
                         if (m->cb) {
-                            m->cb(1);
+                            m->cb(kChunkLoaded);
                         }
                     } else {
                         ok = 0;
@@ -160,7 +161,7 @@ int MemCardSystemLoad(void) {
         if (missing) {
             for (i = 0; i < gMemCardChunkCount; i++) {
                 if (gMemCardChunks[i].cb) {
-                    gMemCardChunks[i].cb(2);
+                    gMemCardChunks[i].cb(kChunkNotLoaded);
                 }
             }
         }
@@ -194,11 +195,11 @@ int MemCardSystemSave(void) {
         ch->version = m->version;
         ch->size = m->size;
         if (m->cb) {
-            m->cb(3);
+            m->cb(kChunkPreSave);
         }
         memcpy(p, m->data, m->size);
         if (m->cb) {
-            m->cb(4);
+            m->cb(kChunkSaved);
         }
         p += m->size;
     }

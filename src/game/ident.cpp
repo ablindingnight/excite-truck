@@ -6,6 +6,7 @@
 #include "game/moduletag.h"
 #include "game/strcopy.h"
 #include "game/identevent.h"
+#include "game/mcchunk.h"
 
 extern "C" {
 void DebugPrint(const char* fmt, ...);  // debug print
@@ -173,15 +174,15 @@ char* IdentGetDefaultName(int slot) {
 
 void IdentSaveEvent(int event) {
     switch (event) {
-    case 1:
+    case kChunkLoaded:
         IdentSelectSlot(gIdentInfoData->current);
         break;
-    case 2:
+    case kChunkNotLoaded:
         IdentResetAll();
         break;
-    case 3:
-        IdentNotify(kIdentLoaded);
-    case 4:
+    case kChunkPreSave:
+        IdentNotify(kIdentPreSave);
+    case kChunkSaved:
         for (int i = 0; i < NUM_SLOTS; i++) {
             if (gIdentInfoData->slots[i].state != 0) {
                 gIdentInfoData->slots[i].state = 1;

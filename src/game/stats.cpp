@@ -29,6 +29,7 @@ void* operator new(size_t size, const char* tag);
 
 #include "game/vehcolor.h"
 #include "game/identevent.h"
+#include "game/mcchunk.h"
 
 struct Units {
     u8 unk0[0x10];
@@ -912,9 +913,9 @@ static inline void SyncStatCounts(void) {
 
 void StatsSaveCallback(int event) {
     switch (event) {
-    case 0:
+    case kChunkPreLoad:
         break;
-    case 1:
+    case kChunkLoaded:
         StatsNamesToPtrs();
         SyncStatCounts();
         if (gStatsFirstLoad) {
@@ -922,14 +923,14 @@ void StatsSaveCallback(int event) {
             gStatsFirstLoad = 0;
         }
         break;
-    case 2:
+    case kChunkNotLoaded:
         memset(gStatsMemoryCard, 0, sizeof(StatsChunk));
         SyncStatCounts();
         break;
-    case 3:
+    case kChunkPreSave:
         StatsNamesToOffsets();
         break;
-    case 4:
+    case kChunkSaved:
     case 5:
         StatsNamesToPtrs();
         break;
