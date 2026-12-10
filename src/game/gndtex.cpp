@@ -9,6 +9,7 @@
 #include "game/moduletag.h"
 #include "game/blendpair.h"
 #include "game/gxtex.h"
+#include "game/texture.h"
 #include "game/surf.h"
 #include <revolution/GX/GXTypes.h>
 #include <revolution/GX/GXAttr.h>
@@ -29,7 +30,6 @@
 
 extern "C" {
 double log2(double x);
-void SetGroundLayerTexture(s32 tex, int stage);
 void* AllocDynData(u32 size);  // frame allocation
 void UseGxLightSet(int a);
 void DrawColVtxTriangles(int a, int b, int c, int d);
@@ -50,8 +50,7 @@ void LoadGxPositionMatrix(const void* xf, int i);
 void LoadGxPosMtx0(const void* xf);
 void LoadTextureMatrix(int i, f32 m[2][4]);
 void SetAlphaPassState(int pass);
-s32 GetGxTexture(s32 tex);
-void SetIndirectTexture(s32 tex, f32 u, f32 v, int scale);
+void SetIndirectTexture(void* tex, f32 u, f32 v, int scale);
 void ClearIndirectTexture(void);
 void drSurfSetVtxDesc(struct Surf* m);
 void drSurfDraw(struct Surf* m);

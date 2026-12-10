@@ -29,7 +29,6 @@ void BeginTexturedDrawWorld(s32 tex);
 void EndTexturedDraw(void);
 void BeginGroundMaterial(int);  // u8 prepass in gndtex.cpp: retail passes IsCrystalMode's int without truncating
 void EndGroundMaterial(void);
-void SetGroundLayerTexture(s32 tex, int stage);
 s32 GetWeightTexture(int layer);
 void DrawGroundLayer(void* verts, int nverts, u16* idx, int n, int first, int layer);
 void DrawPrio999Decals(void* verts, int n);
