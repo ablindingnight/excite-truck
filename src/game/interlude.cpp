@@ -1001,8 +1001,7 @@ void SampleIdealLineAhead(LineFollower* f, f32 d, V2* outPos, V2* outDir, f32* o
 f32 fn_80139030(IMotion* m);
 }
 
-static inline f32 Clamp(f32 v, f32 lo, f32 hi) { return MaxF(MinF(hi, v), lo); }
-static inline f32 ClampSigned(f32 v) { return Clamp(v, -1.0f, 1.0f); }
+static inline f32 ClampSigned(f32 v) { return MaxF(MinF(1.0f, v), -1.0f); }
 
 struct RaceLen {
     u8 pad0[4];
