@@ -445,37 +445,56 @@ TTHeader* LoadTextureHeader(const char* name, s32 kind) {
     return h;
 }
 
+// A model material's type (the MMT_* names GetMaterialTypeName prints).
+enum MaterialType {
+    kMmtBaseLayer = 0,
+    kMmtUntexturedBaseLayer = 1,
+    kMmtBaseLayerWithSimpleSpecular = 2,
+    kMmtChrome = 3,
+    kMmtEnvLayer = 4,
+    kMmtDecalLayer = 5,
+    kMmtDecalEnvLayer = 6,
+    kMmtZWrite = 7,
+    kMmtGlass = 8,
+    kMmtGlassEnvLayer = 9,
+    kMmtGlassDecal = 10,
+    kMmtGlassDecalEnvLayer = 11,
+    kMmtDirtLayer = 12,
+    kMmtInvalid = 13,
+    kMmtUnknown = 14
+};
+
 const char* GetMaterialTypeName(u32 type) {
     switch (type) {
-    case 0:
+    case kMmtBaseLayer:
         return "MMT_BASELAYER";
-    case 2:
+    case kMmtBaseLayerWithSimpleSpecular:
         return "MMT_BASELAYER_WITH_SIMPLE_SPECULAR";
-    case 3:
+    case kMmtChrome:
         return "MMT_CHROME";
-    case 4:
+    case kMmtEnvLayer:
         return "MMT_ENVLAYER";
-    case 5:
+    case kMmtDecalLayer:
         return "MMT_DECAL_LAYER";
-    case 6:
+    case kMmtDecalEnvLayer:
         return "MMT_DECAL_ENVLAYER";
-    case 7:
+    case kMmtZWrite:
         return "MMT_ZWRITE";
-    case 8:
+    case kMmtGlass:
         return "MMT_GLASS";
-    case 9:
+    case kMmtGlassEnvLayer:
         return "MMT_GLASS_ENVLAYER";
-    case 10:
+    case kMmtGlassDecal:
         return "MMT_GLASS_DECAL";
-    case 11:
+    case kMmtGlassDecalEnvLayer:
         return "MMT_GLASS_DECAL_ENVLAYER";
-    case 12:
+    case kMmtDirtLayer:
         return "MMT_DIRT_LAYER";
-    case 13:
+    case kMmtInvalid:
         return "MMT_INVALID";
-    case 1:
+    case kMmtUntexturedBaseLayer:
         return "MMT_UNTEXTURED_BASELAYER";
-    case 14:
+    case kMmtUnknown:
         return "MMT_UNKNOWN";
     }
     return "<unknown>";
