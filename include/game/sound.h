@@ -159,4 +159,18 @@ public:
     u8 depthDirty;  // offset 0x6D
 };
 
+// GameSound::cls, named by GetSoundClassName (sound.cpp). kSndClassCount is the number of classes.
+enum SoundClass {
+    kSndClassUi = 0,
+    kSndClassCountdown = 1,
+    kSndClassEngine2D = 2,
+    kSndClassEngine = 3,
+    kSndClassTireSqueal = 4,
+    kSndClassCrash = 5,
+    kSndClassEngineStart = 6,
+    kSndClassGearChange = 7,
+    kSndClassWind = 8,
+    kSndClassCount = 9
+};
+
 #endif

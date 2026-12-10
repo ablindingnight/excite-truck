@@ -78,7 +78,7 @@ void fn_80207960(void) {}
 
 int IsMusicSoundClass(int cls) {
     switch (cls) {
-    case 0:
+    case kSndClassUi:
         return 1;
     }
     return 0;
@@ -106,7 +106,7 @@ SoundManager::SoundManager(Mixer* mixer) {
         SetListener(l, i);
     }
     memset(oneShots, 0, sizeof(oneShots) + sizeof(numOneShots));
-    for (int c = 0; c < 9; c++) {
+    for (int c = 0; c < kSndClassCount; c++) {
         classes[c].first = all.first;
     }
     lastUpdate = 0;
@@ -199,9 +199,9 @@ void SoundManager::Allocate(void) {
     int done;
     memset(want, 0, sizeof(want));
     if (avail > 0) {
-        for (int c = 0; c < 9; c++) {
+        for (int c = 0; c < kSndClassCount; c++) {
             want[c] = 0;
-            if (!primaryOnly || c == 0) {
+            if (!primaryOnly || c == kSndClassUi) {
                 int n = classes[c].count;
                 for (int k = 0; k < n; k++) {
                     if (classes[c].first[k]->active) {
@@ -214,7 +214,7 @@ void SoundManager::Allocate(void) {
     memset(got, 0, sizeof(got));
     do {
         done = 1;
-        for (int c = 0; avail > 0 && c < 9; c++) {
+        for (int c = 0; avail > 0 && c < kSndClassCount; c++) {
             if (want[c]) {
                 int lim = MIN(gVoiceBudgets[q].cls[c], avail);
                 if (want[c] > lim) {
@@ -230,7 +230,7 @@ void SoundManager::Allocate(void) {
             }
         }
     } while (!done && avail > 0);
-    for (int c = 0; c < 9; c++) {
+    for (int c = 0; c < kSndClassCount; c++) {
         SoundList* l = &classes[c];
         int n = l->count;
         for (int k = 0; k < n; k++) {
@@ -266,7 +266,7 @@ static int Louder(GameSound* a, GameSound* b) {
     f32 pb = ((Sound3D*)b)->gain;
     f32 pa = ((Sound3D*)a)->gain;
     int gt = pa > pb;
-    if (a->cls == b->cls && (a->cls == 3 || a->cls == 4)) {
+    if (a->cls == b->cls && (a->cls == kSndClassEngine || a->cls == kSndClassTireSqueal)) {
         int p = GetCameraTarget(0);
         int bp = p == b->player;
         return p == a->player || (!bp && gt);
@@ -291,18 +291,18 @@ void SoundManager::SortClass(SoundList* l) {
 }
 
 void SoundManager::SortClasses(void) {
-    for (int c = 0; c < 9; c++) {
+    for (int c = 0; c < kSndClassCount; c++) {
         switch (c) {
-        case 0:
-        case 1:
-        case 2:
-        case 7:
+        case kSndClassUi:
+        case kSndClassCountdown:
+        case kSndClassEngine2D:
+        case kSndClassGearChange:
             break;
-        case 3:
-        case 4:
-        case 5:
-        case 6:
-        case 8:
+        case kSndClassEngine:
+        case kSndClassTireSqueal:
+        case kSndClassCrash:
+        case kSndClassEngineStart:
+        case kSndClassWind:
             SortClass(&classes[c]);
             break;
         default:
@@ -318,7 +318,7 @@ void SoundManager::Add(GameSound* s) {
     const struct { int index; } cls = { s->cls };
     memmove(classes[cls.index].first + 1, classes[cls.index].first,
             (all.count - (classes[cls.index].first - all.first)) * sizeof(GameSound*));
-    for (int c = cls.index + 1; c < 9; c++) {
+    for (int c = cls.index + 1; c < kSndClassCount; c++) {
         classes[c].first++;
     }
     *classes[cls.index].first = s;
@@ -333,11 +333,11 @@ void SoundManager::Add3(GameSound* s) { Add(s); }
 
 int SoundManager::IsPositional(int cls) {
     switch (cls) {
-    case 3:
-    case 4:
-    case 5:
-    case 6:
-    case 8:
+    case kSndClassEngine:
+    case kSndClassTireSqueal:
+    case kSndClassCrash:
+    case kSndClassEngineStart:
+    case kSndClassWind:
         return 1;
     }
     return 0;
@@ -356,7 +356,7 @@ void SoundManager::Remove(GameSound* s) {
         all.count--;
         classes[cls.index].count--;
         memmove(p, p + 1, (all.count - (p - all.first)) * sizeof(GameSound*));
-        for (int c = cls.index + 1; c < 9; c++) {
+        for (int c = cls.index + 1; c < kSndClassCount; c++) {
             classes[c].first--;
         }
     } else {
