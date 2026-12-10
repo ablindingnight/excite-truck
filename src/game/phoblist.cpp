@@ -3,11 +3,11 @@
 // apart from the messages and allocation tags.
 // physcol uses it to find nearby objects. Talks to: physcol, phystask.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 #include "game/red2.h"
 
-extern "C" void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 
 void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);

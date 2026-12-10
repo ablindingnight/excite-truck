@@ -2,11 +2,11 @@
 // sector range, with lookup by sector or name and sector reads. Names are guesses apart from the message.
 // InitStreamFile is called from kernel.cpp. Talks to: file.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/strcopy.h"
 
 extern "C" {
-void DebugPrint(const char* fmt, ...);  // debug print
 int strcasecmp(const char* a, const char* b);
 s32 LoadFileWithName(const char* name);  // open
 void FileClose(s32* f);           // close

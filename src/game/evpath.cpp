@@ -4,6 +4,7 @@
 // guesses apart from the strings.
 // Talks to: eventpath, unlocks, recscreen, uiobjs, locale, difficulty.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/locale.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
@@ -65,7 +66,6 @@ const char* GetEventTypeName(u32 type);
 extern "C" {
 void UiAnimeTick(int, f32*, f32);
 void SuppressKeySound(void);
-void DebugPrint(const char* fmt, ...);
 void ShowEventRecordsMenu(u8* p, s32 a);
 f32 GetElapsedSeconds(void);
 void UIHideGroup(int s);

@@ -3,6 +3,7 @@
 // messages.
 // Talks to: res (loading), locale; called from uiapi when a menu window opens.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/locale.h"
 #include "game/moduletag.h"
 #include "game/strcopy.h"
@@ -14,7 +15,6 @@ int sprintf(char* buf, const char* fmt, ...);
 void* memset(void* dst, int c, size_t n);
 char* strcpy(char* dst, const char* src);
 int strcmp(const char* a, const char* b);
-void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 void* ResourceGet(const char* name, u32 tag, u32* version, u32* size, int flags, u8* swapped);
 void ReleaseResource(void* res);
 }

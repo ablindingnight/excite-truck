@@ -5,6 +5,7 @@
 // helpers. Names are guesses apart from the strings.
 // Talks to: kernel, drsurf, drtex, tevbink, discerr; called by mrender and vidsetup.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/tscale.h"
 #include "game/moduletag.h"
 #include "game/blendpair.h"
@@ -53,8 +54,6 @@ int memcmp(const void* a, const void* b, size_t n);
 s64 GetMicroseconds(void);  // OSGetTime
 f32 __cvt_sll_flt(s64 v);
 u32 __cvt_fp2unsigned(f64 v);
-void GamePanic(const char* fmt, ...);  // fatal
-void DebugPrint(const char* fmt, ...);  // warning print
 int sprintf(char* buf, const char* fmt, ...);
 int GetMilliseconds(void);                   // milliseconds
 void UpdateSystemNow(void);

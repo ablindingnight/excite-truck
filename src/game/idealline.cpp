@@ -5,6 +5,7 @@
 // Main types: IdealFollower, LineFollower.
 // Talks to: ilresmgr and idealres (line data); used by aicar, deity, aiobst.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 #include "game/halfblack.h"
@@ -16,7 +17,6 @@
 #include <math.h>
 
 extern "C" {
-void DebugPrint(const char* fmt, ...);  // debug print
 void LoadRacingLines(void);
 void FreeRacingLines(void);
 }

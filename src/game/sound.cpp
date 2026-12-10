@@ -5,6 +5,7 @@
 // Classes: Sound2D, Sound3D, SoundDash.
 // Talks to: soundmgr, mixer, voicesnd, musicplr; used by every sound-making system.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/dbgflag.h"
 #include "game/moduletag.h"
 #include "game/soundmgr.h"
@@ -15,7 +16,6 @@
 
 extern "C" {
 char* strncpy(char* dst, const char* src, size_t n);
-void DebugPrint(const char* fmt, ...);  // debug print
 void InitializeMusicBuffer(void);   // music init
 void ShutdownMusicPlayer(void);   // music shutdown
 }

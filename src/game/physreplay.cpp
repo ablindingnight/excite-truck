@@ -4,13 +4,12 @@
 // Names are guesses apart from the strings.
 // Talks to: phystask, collisionsound (handlers), replay.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/mathutil.h"
 
 extern "C" {
 void* memset(void* p, int c, u32 n);
-void DebugPrint(const char* fmt, ...);  // debug print
-void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 int GetRacerCount(void);                   // racer count
 void PausePhysics(void);
 }

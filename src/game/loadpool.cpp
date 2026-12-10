@@ -2,13 +2,12 @@
 // (at most three in flight), with a completion callback per slot. Names are guesses.
 // Talks to: res.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/asyncres.h"
 
 
 extern "C" {
-void DebugPrint(const char* fmt, ...);  // debug print
-void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 AsyncResource* ResourceGetStream(const char* name, u32 type, u32* info);  // ResourceGetStream
 void DeleteAsyncResource(AsyncResource* r);                                 // ResourceStreamClose
 }

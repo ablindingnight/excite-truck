@@ -2,6 +2,7 @@
 // column per language, byte-swapped on first load. Names are guesses.
 // Main functions: LoadStringTable, ReleaseStringTable. Called from: gart.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/byteswap.h"
 
@@ -14,7 +15,6 @@ struct StringTable {
 };
 
 extern "C" {
-void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 void* ResourceGet(const char* name, u32 type, u32* info, s32* size, bool* first, bool* got);
 int ReleaseResource(void* p);
 }

@@ -5,6 +5,7 @@
 // peek/poke. Names are guesses apart from the strings.
 // Talks to: gx, texture (caller), drsurf.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/blendpair.h"
 #include "game/gxtex.h"
@@ -38,8 +39,6 @@ void SetGxRenderFlags(u32 flags);
 void SetBlendMode(u32 zhint);
 void UpdateGxDrawState(void);
 void ResetVertexFormatState(void);
-void DebugPrint(const char* fmt, ...);
-void GamePanic(const char* fmt, ...);
 }
 
 // Unit-local (port ODR: other units define a different TexImage).

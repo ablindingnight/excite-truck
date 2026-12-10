@@ -3,6 +3,7 @@
 // reset) and blocks the game loop while it is up. Names are guesses apart from the strings.
 // Loads "homeBtn.arc". Talks to: kernel, gx, file, rjoy, spu, sysconfig.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
 #include <revolution/GX/GXAttr.h>
@@ -14,8 +15,6 @@
 
 extern "C" {
 void* memset(void* dst, int c, size_t n);
-void DebugPrint(const char* fmt, ...);
-void GamePanic(const char* fmt, ...);  // fatal
 int GetSystemAspectRatio(void);                   // aspect
 int LoadFileWithName(const char* path);       // open
 u32 GetFileSize(int fd);                 // size

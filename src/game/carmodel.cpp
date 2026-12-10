@@ -6,6 +6,7 @@
 // DrawCarModels draws all eight.
 // Talks to: animobj (base), wheelmod, drivmod, model, mrender, world, stuntpart.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/red.h"
@@ -167,7 +168,6 @@ u32 SetRenderLightColor(u32 c);
 f32 SetRenderLightScale(f32 a);
 const Vec* GetLightDirection(void);
 void MarkBoneMgrDirty(void);
-void GamePanic(const char* fmt, ...);
 }
 
 extern f32 __float_epsilon[];  // FLT_EPSILON

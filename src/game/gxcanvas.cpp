@@ -5,6 +5,7 @@
 // values (565 in the high half, 555 in the low half). Names are guesses apart from the strings.
 // Talks to: res.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/blendpair.h"
 #include "game/gxcanvas.h"
@@ -16,7 +17,6 @@ void MemFreeType1(void* p);                     // MemFree
 void* ResourceGet(const char* name, u32 tag, u32* version, u32* size, int flags, u8* swapped);
 void ReleaseResource(void* res);
 void fn_802DB2C8(void* src, int x, int y);
-void GamePanic(const char* fmt, ...);  // fatal
 void* memset(void* dst, int c, u32 n);
 u32 strlen(const char* s);
 int abs(int x);

@@ -5,6 +5,7 @@
 // Panics with "bg: too many tasks" when full. Main functions: RegisterBackgroundTask,
 // RegisterBgTaskObject, UpdateBackgroundTasks. Tasks include joy, music, mp3, memcard and the sound manager.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/bgobject.h"
 
@@ -69,8 +70,6 @@ public:
 };
 
 extern "C" {
-void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
-void DebugPrint(const char* fmt, ...);  // debug print
 u32 GetMilliseconds(void);
 }
 

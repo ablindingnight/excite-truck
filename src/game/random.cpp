@@ -3,6 +3,7 @@
 // Names are guesses.
 // Used by physics, AI, effects and menus.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include <math.h>
 
@@ -16,9 +17,6 @@ struct Ranmar {
     s32 j97;     // offset 0x198
 };
 
-extern "C" {
-void DebugPrint(const char* fmt, ...);  // debug print
-}
 
 int OptDirectToTrack(void);
 

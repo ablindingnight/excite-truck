@@ -2,11 +2,11 @@
 // the strings.
 // The texture line-style effects draw with. Called from: efxman.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 
 extern "C" {
-void DebugPrint(const char* fmt, ...);  // debug print
 s32 LoadTextureByName(const char* name, int a);  // load texture
 void gxForgetTexture(s32 tex);
 }

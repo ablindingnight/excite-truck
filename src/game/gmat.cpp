@@ -5,6 +5,7 @@
 // the world map tint and the ocean quad. Names are guesses apart from the strings.
 // Talks to: gndtex (drawing), groundvis, xlobj, texture, res.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/plainvec.h"
@@ -12,7 +13,6 @@
 
 extern "C" {
 void* memset(void* dst, int c, size_t n);
-void GamePanic(const char* fmt, ...);  // fatal
 int ResourceExists(const char* name);       // file exists
 s32 LoadTextureByName(const char* name, int flags);
 void gxForgetTexture(s32 tex);

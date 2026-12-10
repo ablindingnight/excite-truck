@@ -3,6 +3,7 @@
 // between the leader and the compared car to scale the AI's speed. Names are guesses apart from the keys.
 // Talks to: aiskill, deity (positions), phystask, aidriver.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/round.h"
 #include "game/moduletag.h"
 #include "game/deity.h"
@@ -11,7 +12,6 @@
 
 extern "C" {
 int strcasecmp(const char* a, const char* b);
-void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 ValueTable* LoadValueTable(const char* name);
 void FreeValueTable(ValueTable* t);
 void ParseAIStrength(s32* lvl, f32* frac, s32 strength);

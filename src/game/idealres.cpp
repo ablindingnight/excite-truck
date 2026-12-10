@@ -4,6 +4,7 @@
 // Names are guesses apart from IdealLineRes (from its messages).
 // Talks to: res, idealline, lineinfo.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 #include "game/halfblack.h"
@@ -15,8 +16,6 @@
 #include <math.h>
 
 extern "C" {
-void DebugPrint(const char* fmt, ...);  // debug print
-void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 void* ResourceGet(const char* name, u32 type, u32* info, s32* size, bool* first, bool* swap);
 int ReleaseResource(void* p);
 void* GetLineInfoByName(const char* name);

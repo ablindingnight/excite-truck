@@ -3,6 +3,7 @@
 // debug message suggests escape.cpp; function names are guesses.
 // Talks to: gameloop, overlay, ovlayout, dashhelper, locale, mixer.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/locale.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
@@ -50,7 +51,6 @@ int fn_80265D64(void);
 void PausePhysics(void);
 void SetPrimaryOnlyFlag(void);
 void ClearSoundPrimaryOnly(void);
-void DebugPrint(const char* fmt, ...);
 void ResumePhysics(void);
 int IsTutorialTaskActive(void);
 }

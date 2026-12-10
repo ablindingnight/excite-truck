@@ -9,6 +9,7 @@
 // literals pooled behind them (the original .data layout; see betarace.cpp).
 #include <math.h>
 #include "game/common.h"
+#include "game/log.h"
 #include "game/locale.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
@@ -45,7 +46,6 @@ extern "C" {
 int strcmp(const char* a, const char* b);
 int sprintf(char* s, const char* fmt, ...);
 void* memset(void* d, int c, size_t n);
-void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 ValueTable* TryLoadValueTable(const char* name);  // load value file, quiet
 void FreeValueTable(ValueTable* t);
 }  // extern "C"
@@ -2122,7 +2122,6 @@ int GetDifficultyLevel(void);
 void fn_801352B8(void* it);
 int fn_80135D60(void* it, int index);
 void fn_8013530C(void* it, int unk);
-void DebugPrint(const char* fmt, ...);  // debug print
 void UpdateDashHelper(void);
 int IsTutorialTaskActive(void);
 int GetPassingGrade(void);

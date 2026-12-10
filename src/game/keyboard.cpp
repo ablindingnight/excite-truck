@@ -3,6 +3,7 @@
 // '_' cursor while the keyboard is open. Names are guesses apart from the strings.
 // Main type: NameChooser. Talks to: gtext, uidraw, image, locale, opsound.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/locale.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
@@ -15,7 +16,6 @@
 #include <math.h>
 
 extern "C" {
-void DebugPrint(const char* fmt, ...);  // debug print
 s32 gTextGetFont(const char* name);         // load font
 void ReleaseGTextFont(s32 font);
 void* gxGetImage(const char* name);  // load image

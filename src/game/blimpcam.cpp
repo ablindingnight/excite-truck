@@ -6,6 +6,7 @@
 #include "types.h"
 #include "game/tscale.h"
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include <revolution/MTX/vec.h>
 #include "game/math_types.h"
@@ -266,7 +267,6 @@ CamFrame gBlimpCamFrame;
 CamVec gFreeCamVelocity;  // velocity
 CamVec gFreeCamSpin;  // spin
 
-void DebugPrint(const char* fmt, ...);
 void ResetGroundHint(s16* hint);
 
 extern s32 gDebugCamControlMode;        // the debug camera's control mode (0 keyboard, 1 pad, 2 free camera)
@@ -284,7 +284,6 @@ s32* GetJoyButtonMap(void);
 int ReadKeyState(FreePad* out);
 void QuatSlerp(Quat* out, Quat* a, Quat* b, f32 t);
 f32 GetGroundHeightWithHint(s16* hint, f32 x, f32 z);
-void GamePanic(const char* fmt, ...);
 
 static __inline void MtxToQuatAxis(f32 (*m)[3], Quat* q) {
     f32* v = &q->x;

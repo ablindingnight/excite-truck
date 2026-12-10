@@ -5,6 +5,7 @@
 // model. Names are guesses apart from the strings.
 // Talks to: weather, efxman, mrender, partman, trkefx, model.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/partparams.h"
 #include <revolution/MTX/vec.h>
@@ -160,7 +161,6 @@ const PlainValMatrix* GetCameraMatrix(void);
 void SetDrawAlpha(f32 a);
 void DrawWholeModel(s32 model, const PlainValMatrix* f);
 void ResetTevAlpha(void);
-void GamePanic(const char* fmt, ...);
 void fn_8028E61C(PartParams* d);
 s32 CreateParticleSystem(PartParams* d, const char* name, const char* tex);
 ValueNode* GetEffectInfo(int i);

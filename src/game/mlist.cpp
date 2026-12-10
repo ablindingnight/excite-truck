@@ -4,6 +4,7 @@
 // bytes; Flush draws one texture-priority band. Names are guesses apart from the strings.
 // Talks to: mrender, texture, gx, drsurf; graf (owner).
 #include "game/common.h"
+#include "game/log.h"
 #include "game/vecmul.h"
 #include "game/moduletag.h"
 #include "game/red.h"
@@ -164,7 +165,6 @@ void DrawSurfWithState(MLPrim* p);
 void fn_802DB2A0(void);
 u8* AllocMListDL(s32 n);
 void fn_802DB2B0(s32 n);
-void GamePanic(const char* fmt, ...);
 }
 
 extern RenderCtx* gScratchBuffer;

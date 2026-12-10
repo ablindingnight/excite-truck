@@ -5,6 +5,7 @@
 // The contact lists feed the rigid-body integrator each tick.
 // Talks to: carbody (StepCarBodies), carsetup, ground, unk_801BD620 (integrator).
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 #include "game/wheelsetup.h"
@@ -121,7 +122,6 @@ void ApplyCarSetupToPhysics(int car, const CarSetup* out);
 int GetGroundAt(void* h, ValVec3* p, ValVec3* n, s32* surface);
 void InitializeVehiclePhysicsParams(CarSetup* out);
 void* memcpy(void* dst, const void* src, size_t n);
-void DebugPrint(const char* fmt, ...);  // debug print
 void fn_801BA088(void* t, s16 a, s16 b, s16 c);
 s32 gMassListUpdatingCar = -1;
 }

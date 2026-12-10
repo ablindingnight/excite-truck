@@ -4,6 +4,7 @@
 // vehicle map, PreloadRace, RunRace and unload. Also mirror mode ("Enabling Mirror Mode!!").
 // Talks to: raceload, gameloop, davmap, eve, driver, ident, eventpath.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/strcopy.h"
@@ -58,8 +59,6 @@ void LoadArcadeEves(void);
 const char* GetEventTypeDisplayName(u32 type);
 
 extern "C" {
-void DebugPrint(const char* fmt, ...);  // debug print
-void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 int GetDifficultyBool(const char* key, int track, int eve);
 int IsWidescreen(void);
 void StartGxBlink(int x, int y, int w, int h);

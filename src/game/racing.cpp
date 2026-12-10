@@ -5,6 +5,7 @@
 // Talks to: overlay, ovlayout, dashhelper, gart, trackmap, world.
 #include <math.h>
 #include "game/common.h"
+#include "game/log.h"
 #include "game/locale.h"
 #include "game/strfunc.h"
 #include "game/vecmul.h"
@@ -32,7 +33,6 @@ class TrackMap;
 
 extern "C" {
 char* strcpy(char* dst, const char* src);
-void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 void DrawTextElemDefault(TextElem* item);
 void DrawLayoutTextF(ILayout* layout, const char* name, const char* fmt, ...);
 void DrawTextElementf(TextElem* item, const char* fmt, ...);

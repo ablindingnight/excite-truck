@@ -2,6 +2,7 @@
 // object and clamped to a minimum elevation. Names are guesses apart from the messages and keys.
 // The model is "sky.mod". Talks to: model, joint, res, mrender, sunflare, precip.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/sunelev.h"
 #include <revolution/MTX/vec.h>
@@ -10,7 +11,6 @@
 #include <math.h>
 
 extern "C" {
-void DebugPrint(const char* fmt, ...);  // debug print
 int ResourceExists(const char* name);
 void* LoadModelInfo(const char* name);
 s32 GetOrCreateModelInstance(const char* name, void* model, int a, int b);

@@ -5,6 +5,7 @@
 // Names are guesses apart from the strings.
 // Main type: Window, built from a .lyt layout. Talks to: widgets, uiapi, uianime, uictx, image, res.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/halfblack.h"
@@ -82,7 +83,6 @@ void SetCanvasSize(void* p, int a, int b);
 void FreeCanvasPixels(void* p);
 int ResourceExists(const char* name);
 void* gxGetImage(const char* name);
-void DebugPrint(const char* fmt, ...);
 const Style* CreateIdentityUIContext(void);
 void DeleteUIContext(const Style*);  // UIContext* (uictx.cpp); deletes what CreateIdentityUIContext made
 void FreeStamp(void* p);

@@ -5,6 +5,7 @@
 // strings.
 // Talks to: ovlayout, dashhelper, options, mixer, sound, tutorial.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/halfblack.h"
 #include "game/sound.h"
@@ -45,7 +46,6 @@ struct PopupDef {
 extern "C" {
 void* memcpy(void* d, const void* s, u32 n);
 int strcasecmp(const char* a, const char* b);
-void DebugPrint(const char* fmt, ...);  // debug print
 ValueTable* TryLoadValueTable(const char* name);
 void FreeValueTable(ValueTable* t);
 ILayout* LoadOverlayLayout(const char* name);  // load layout

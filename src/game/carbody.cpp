@@ -7,6 +7,7 @@
 // (type tag PCAR) gets its own steering response and speed limiting.
 // Talks to: rigid, masslist, unk_801BD620 (integrator), aicar, cardmg, sphcoll, carsnd, playcar.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/strfunc.h"
 #include "game/tadds.h"
 #include "game/tscale.h"
@@ -515,7 +516,6 @@ u8* CreateTireSound(CarBody* p);
 u8* CreateCarSound(CarBody* p);
 void NotifyCarInit(s32 car);
 int GetDifficultyTuningBool(const char* name);
-void DebugPrint(const char* fmt, ...);
 void BuildCarBodyCollision(CarBody* p, CarDesc* desc);
 }  // extern "C"
 struct PlayerLook;
@@ -1237,7 +1237,6 @@ int fn_8018A100(CarBody* p);
 int IsCarInBoostArea(s32 id);
 f32 fn_801DDC8C(void* q, f32 x, f32 z);  // heightfld; retail passes p + 0x6C first
 f32 GetHeightfieldHeight(RVec3* n, f32 x, f32 z);
-void DebugPrint(const char* fmt, ...);
 extern s32 gPhysicsFrame;
 int GetBetaMeterTotal(s32 id);
 void TryShowPopup(int a, int b);
@@ -3048,7 +3047,6 @@ extern CarElem* gCarElems;  // carelem.cpp: one per car
 extern "C" {
 void RestoreDamageState(CarBody* p, CarState* q);
 void RestoreCarDamage(CarBody* p);
-void DebugPrint(const char* fmt, ...);
 void ApplyCarSetupToPhysics(s32 id, u8* mass);
 
 // Re-applies the tuned body setup (mass, inertia, elements, gearing) after a change.

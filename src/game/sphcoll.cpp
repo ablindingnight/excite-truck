@@ -5,6 +5,7 @@
 // Also boxes and meshes; the collide dispatch produces contacts and friction impulses.
 // Talks to: pmesh, rigid, collvol, carlisten, masslist, ground, dbgdraw.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 #include "game/red2.h"
@@ -152,9 +153,6 @@ u8* gTrackCollisionMesh;  // track collision mesh
 u8 gRingVsBoxWarned;
 u8 gRingVsRagdollWarned;
 
-extern "C" {
-
-}  // extern "C"
 
 // One penetrated face or edge: push direction and depth.
 struct PolyPush {
@@ -926,8 +924,6 @@ int CollideSphereTubeSide(CollShape* p, const f32* c, TubeShape* q, f32 r) {
     return 0;
 }
 
-extern "C" void DebugPrint(const char* fmt, ...);
-extern "C" void GamePanic(const char* fmt, ...);
 
 // l = (p - frame origin) in the frame's axes.
 static inline void ToBoxSpace(RVec3* l, const RVec3* p, const RMtx* f) {
@@ -2018,7 +2014,6 @@ void SphereShape::Reset(void) {
     this->f34.z = 0.0f;
 }
 
-void GamePanic(const char* fmt, ...);
 
 // Collides sphere `p` against volume `o` by its type tag.
 void SphereShape::Collide(u8* o) {
@@ -2082,7 +2077,6 @@ void SphereShape::DrawDebug(void) {
     DrawDebugSphere((u8*)&this->f34.x, r, kRed);
 }
 
-void DebugPrint(const char* fmt, ...);
 
 // Collides this flat sphere against volume `o` by its type tag.
 void FlatSphereShape::Collide(u8* o) {
@@ -2862,7 +2856,6 @@ void TubeShape::GetBounds(RVec3* lo, RVec3* hi) const {
     *hi = VMax(RVec3(a.x + k, a.y + k, a.z + k), RVec3(b.x + k, b.y + k, b.z + k));
 }
 
-void DebugPrint(const char* fmt, ...);
 
 // Collides this tube against volume `o` by its type tag.
 void TubeShape::Collide(u8* o) {

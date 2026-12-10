@@ -5,6 +5,7 @@
 #include <stdarg.h>
 #include <math.h>
 #include "game/common.h"
+#include "game/log.h"
 #include "game/locale.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
@@ -85,8 +86,6 @@ char* strncpy(char* dst, const char* src, size_t n);
 char* strcpy(char* dst, const char* src);
 size_t strlen(const char* s);
 void* memset(void* p, int c, size_t n);
-void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
-void DebugPrint(const char* fmt, ...);  // debug print
 f32 GetWorldTime(void);
 int GetViewCount(void);
 int LoadTextFont(const char* font);  // gtext.cpp: returns the loaded font (GTextFont*)

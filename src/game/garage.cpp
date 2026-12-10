@@ -5,6 +5,7 @@
 // Also saves the chosen colour; UnlockScreen shows the unlocks.
 // Talks to: caruimod (3D truck), driver, carstats, carclass, unlocks, gart, uiobjs.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/locale.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
@@ -151,7 +152,6 @@ extern f32 __float_epsilon[];  // FLT_EPSILON
 
 #include "game/strcopy.h"
 
-extern "C" void GamePanic(const char* fmt, ...);
 
 // Animated slot: shown value chases the selected one.
 struct SlotAnim {

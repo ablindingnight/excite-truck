@@ -1,12 +1,12 @@
 // Car type helpers (0x80279464-0x8027953C): subsystem start/stop and CarTypeIsReal. Names are guesses apart
 // from the message.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/raceopts.h"
 #include "game/cartypes.h"
 
 extern "C" {
-void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 void ResetAllPlayerTires(void);
 void fn_802793AC(void);
 void ClearCarTweaks(void);

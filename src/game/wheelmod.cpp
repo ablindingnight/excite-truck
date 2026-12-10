@@ -5,6 +5,7 @@
 // guesses apart from the strings.
 // Talks to: carmodel, model, res, world, ground.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/strfunc.h"
 #include "game/vecmul.h"
 #include "game/moduletag.h"
@@ -30,7 +31,6 @@ int sscanf(const char* s, const char* fmt, ...);
 int ResourceExists(const char* name);                            // file exists
 ValueTable* LoadValueTable(const char* name);                    // load a .val
 void FreeValueTable(ValueTable* t);
-void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 int mrModelLoad(const char* name, int remap, int b);  // load a model
 void mrModelUnload(int model);
 void DrawModelMasked(int model, const ValMatrix* m, int a, u32 mask);

@@ -7,6 +7,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include "game/common.h"
+#include "game/log.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/strcopy.h"
@@ -15,7 +16,6 @@
 
 extern "C" {
 int strcasecmp(const char* a, const char* b);
-void DebugPrint(const char* fmt, ...);  // debug print
 s32 FindCarClassByChassis(const char* chassis);
 void LoadCarClassFile(void);
 void FreeCarClassFile(void);

@@ -3,6 +3,7 @@
 // layer weights and terrain heights. Names are guesses apart from the file name and messages.
 // Talks to: heightfld, lweight, res.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/faninfo.h"
 #include "game/ptrint.h"
@@ -12,7 +13,6 @@
 
 extern "C" {
 void* memset(void* dst, int c, size_t n);
-void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 void WaitForAsyncResourceSet(const char* name);
 void* ResourceGet(const char* name, u32 tag, u32* version, u32* size, int flags, u8* swapped);
 void ReleaseResource(void* res);

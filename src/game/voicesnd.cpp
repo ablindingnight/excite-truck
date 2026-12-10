@@ -5,6 +5,7 @@
 // VoiceSoundMixer is the real mixer, registered in mixer.cpp; VoiceSound is its device sound.
 // Talks to: spu, mixer, kernel; used by soundmgr and sounddash.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/mixer.h"
 #include "game/sound.h"
@@ -14,8 +15,6 @@
 #include "game/strcopy.h"
 
 extern "C" {
-void DebugPrint(const char* fmt, ...);  // debug print
-void GamePanic(const char* fmt, ...);  // fatal
 int strcasecmp(const char* a, const char* b);
 int strcmp(const char* a, const char* b);
 char* strchr(const char* s, int c);

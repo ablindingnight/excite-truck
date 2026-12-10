@@ -7,6 +7,7 @@
 // the strings.
 // Talks to: treehit, gndtex, faninfo, surftype, mrender, texture, res.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/faninfo.h"
 #include <revolution/MTX/vec.h>
@@ -28,7 +29,6 @@ const f32 kTreeCellScale = 2;
 extern "C" {
 int strcmp(const char* a, const char* b);
 int strcasecmp(const char* a, const char* b);
-void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 int ResourceExists(const char* name);       // resource exists
 void* ResourceGet(const char* name, u32 magic, u32* version, int a, int b, u8* swapped);  // load resource
 void ReleaseResource(void* p);                                                               // free resource

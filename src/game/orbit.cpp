@@ -7,6 +7,7 @@
 // from the strings.
 // Talks to: aicar, phystask, amaster, arenabnd, random.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/racesetup.h"
 #include "game/carbody.h"
@@ -26,7 +27,6 @@ int strcmp(const char* a, const char* b);
 char* strchr(const char* s, int c);
 double atof(const char* s);
 void* memset(void* dst, int c, u32 n);
-void DebugPrint(const char* fmt, ...);  // debug print
 ValueTable* LoadValueTable(const char* name);
 void FreeValueTable(ValueTable* t);
 f32 GetDifficultyFloat(const char* name);          // tuning value
@@ -36,11 +36,7 @@ f32 GetCenterLineLength(void);                      // center line length
 s32 GetEventLaps(const void* race);                // laps
 }  // extern "C"
 f32 Max(float, float);
-extern "C" {
-}  // extern "C"
 f32 Remap(float, float, float, float, float);
-extern "C" {
-}  // extern "C"
 f32 Clamp(float, float, float);
 extern "C" {
 int GetPlayerCarIndex(int view);

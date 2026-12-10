@@ -2,12 +2,10 @@
 // ever creates the "null" manager. Names are guesses apart from the strings.
 // Talks to: spubank.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include <revolution/OS/OS.h>
 
-extern "C" {
-void DebugPrint(const char* fmt, ...);  // debug print
-}
 
 void* operator new(size_t size, const char* tag);
 

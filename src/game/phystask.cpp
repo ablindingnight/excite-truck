@@ -7,6 +7,7 @@
 // builds the state packet each frame; AppendPhysEvent queues events for the world.
 // Talks to: physics, carbody, deity, physcol, cammgr, physreplay, weather, interlude, amaster.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/dbgflag.h"
 #include "game/moduletag.h"
 #include "game/red.h"
@@ -30,8 +31,6 @@ BOOL OptProfile(void);  // cmdline.cpp
 extern "C" {
 void* memset(void* dst, int c, u32 n);
 void* memcpy(void* dst, const void* src, u32 n);
-void DebugPrint(const char* fmt, ...);  // debug print
-void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 s32 GetMilliseconds(void);
 s64 GetMicroseconds(void);
 void BusyWaitMilliseconds(int ms);

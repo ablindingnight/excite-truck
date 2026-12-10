@@ -4,6 +4,7 @@
 // Roll call: MenuDoRollCall, CarPicker, ColorPick.
 // Talks to: carstats, driver, carclass, gart, gtext, interlude.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/locale.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
@@ -39,7 +40,6 @@ public:
 };
 
 extern "C" {
-void GamePanic(const char* fmt, ...);
 int GetLastKeyChannel(void);
 void ReleaseGTextFont(u8* p);
 u8* gTextGetFont(const char* name);

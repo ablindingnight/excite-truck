@@ -5,6 +5,7 @@
 // QueueResourceSet loads in the background (AsyncSetQueue task), WaitForResourceSet blocks,
 // ReleaseResourceSet frees. Talks to: file, strmfile, crc, bg, kernel; used by every loader.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/bgobject.h"
 #include "game/pool.h"
@@ -19,8 +20,6 @@ char* strrchr(const char* s, int c);
 char* strstr(const char* s, const char* sub);
 void* memset(void* p, int c, size_t n);
 void* memcpy(void* d, const void* s, size_t n);
-void DebugPrint(const char* fmt, ...);  // debug print
-void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 u32 ComputeCrc32(const void* p, s32 n);   // crc
 int LoadFileWithName(const char* path);       // open
 s32 GetFileSize(int fd);                 // file size

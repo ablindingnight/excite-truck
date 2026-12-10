@@ -6,6 +6,7 @@
 // CLEANUP: raw offsets and placeholder classes from an automated decompiler; replace with real types
 // (Window, Widget, MenuState) before the PC port. Tricks are tagged MATCHING-AID.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 
 #include <types.h>
@@ -26,7 +27,6 @@ inline UIImage::~UIImage(void) {}
 #include "game/locstring.h"
 
 extern "C" s32 SetWindowStyle(s32, s32, s32);
-extern "C" s32 GamePanic(const char *, ...);
 extern "C" void MakeTransitionName(const void *, s32, void *, s32);
 extern "C" char* strrchr(const char *, int);
 extern "C" s32 SafeSprintf(void *, s32, const char *, ...);
@@ -160,7 +160,6 @@ extern "C" void fn_8012BF24(const char*);
 extern "C" int GetHeapUsedBytes(int);
 extern "C" void FreeBinkMemory(void);
 extern "C" void* memset(void*, int, unsigned long);
-extern "C" void DebugPrint(const char *, ...);
 extern "C" void InitializeBinkAudioMemory(void);
 extern "C" void LoadResourceSetNow(const char*);
 extern "C" void InitializeMusicPlayer(void);
@@ -582,7 +581,6 @@ void* operator new(unsigned long size, const char* tag);
 extern "C" char* strstr(const char*, const char*);
 extern "C" int abs(int);
 extern "C" void* GetUIArrowImage(int, int);
-extern "C" void DebugPrint(const char *, ...);
 extern "C" int fn_80129BC4(void);
 extern "C" unsigned int CountNullTerminatedStrings(const char*);
 extern "C" void fn_802168EC(void*, UIWidget*, int);
@@ -1378,7 +1376,6 @@ extern "C" int UIDoMappedDialog(MenuDesc* desc, int x, int y, int modal) {
 }
 
 extern "C" s32 HasPushedMovie(void);
-extern "C" void DebugPrint(const char *, ...);
 // Plays a movie inside the playvid layout (skipped while a movie cannot play).
 extern "C" void UIPlayVideo(const char* movie) {
     if (HasPushedMovie() == 0) {
@@ -1502,7 +1499,6 @@ extern "C" void UISetMenuIndex(s32 arg0) {
 
 extern "C" s32 GetActiveWidgetWindow(void);
 extern "C" s32 GetWindowMenuIndex(s32);
-extern "C" s32 GamePanic(const char *, ...);
 extern "C" s32 UIGetMenuIndex(void) {
     s32 w = GetActiveWidgetWindow();
     if (w != 0) {
@@ -1927,5 +1923,3 @@ void Update__9MenuStateFv(void);
 
 // Virtual tables of the raw-offset handler/widget objects above (vptrs stored by hand), in .data order.
 // CLEANUP: become real classes once the slot functions are methods.
-extern "C" {
-}

@@ -2,13 +2,13 @@
 // overflow, and a bounded copy that turns spaces into underscores. Names are guesses.
 // Main functions: SafeSprintf, CopyWithUnderscores. Used to build file and resource names.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
 #include <stdarg.h>
 
 extern "C" {
 int vsprintf(char* s, const char* fmt, va_list args);
-void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 }
 
 

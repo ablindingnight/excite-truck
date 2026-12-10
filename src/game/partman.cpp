@@ -5,6 +5,7 @@
 // apart from the strings.
 // Talks to: efxman, trkefx, texture, mrender, random.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/partparams.h"
 #include <revolution/MTX/vec.h>
@@ -14,8 +15,6 @@
 #include "game/clamp01.h"
 
 extern "C" {
-void GamePanic(const char* fmt, ...);  // fatal
-void DebugPrint(const char* fmt, ...);  // warning print
 int strcasecmp(const char* a, const char* b);
 int strncasecmp(const char* a, const char* b, size_t n);
 ValueNode* FindTrackEffectNode(const char* name);

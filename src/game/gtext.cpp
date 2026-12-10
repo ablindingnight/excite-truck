@@ -5,6 +5,7 @@
 // text drawn later in-game. Names are guesses apart from the strings.
 // Talks to: gart, texture, res, uidraw, mrender; used by every menu and HUD screen.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/blendpair.h"
 #include "game/halfblack.h"
@@ -104,8 +105,6 @@ int strcasecmp(const char* a, const char* b);
 int strncasecmp(const char* a, const char* b, size_t n);
 extern "C++" void* operator new(unsigned long size, const char* tag);
 extern "C++" void* operator new[](unsigned long size, const char* tag);
-void DebugPrint(const char* fmt, ...);  // debug print
-void GamePanic(const char* fmt, ...);  // fatal
 int ResourceExists(const char* name);       // file exists
 void* ResourceGet(const char* name, u32 type, u32* version, u32* size, u8* first, u8* swapped);
 void ReleaseResource(void* p);

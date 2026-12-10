@@ -5,6 +5,7 @@
 // are guesses apart from the strings.
 // Talks to: world, trkefx, efxman, mrender, texture, base64.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/tadds.h"
 #include "game/tscale.h"
 #include "game/moduletag.h"
@@ -158,7 +159,6 @@ public:
 
 extern "C" {
 ValueNode* FindTrackEffectNode(const char* name);
-void GamePanic(const char* fmt, ...);
 int DecodeBase64String(f32* out, int size, const char* text);
 f32 PSVECSquareDistance(const void* a, const void* b);
 f32 PSVECDistance(const void* a, const void* b);

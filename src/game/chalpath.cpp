@@ -5,6 +5,7 @@
 // Main function: MenuDoChallengeMode (map, unlock messages, vehicle choice, launching the event).
 // Talks to: eve, driver, ident, recscreen, gtext, gart, uidraw.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/locale.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
@@ -314,7 +315,6 @@ void* operator new(size_t size, const char* tag);
 
 extern "C" {
 ChalPath* GetChallengePath(int a);
-void GamePanic(const char* fmt, ...);
 int GetLastKeyChannel(void);
 void SetPlayerController(int pad, int slot);
 void RunEventStart(CareerRun* r);
@@ -696,7 +696,6 @@ static f32 kGrow = 0.5f;
 static f32 kShrink = 0.5f;
 
 extern "C" {
-void GamePanic(const char* fmt, ...);
 GarageChassisList* CreateChassisList(int n);
 int SelectVehicleAndColor(u8* a, u8* b, int c, GarageChassisList* list, u32 d);
 

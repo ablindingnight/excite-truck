@@ -7,6 +7,7 @@
 // Main type: ActionSequence, with one *_ASE class per event kind.
 // Talks to: phystask (runs inside the physics tick), mgroup (morphs), crushmaster, sound, valtable.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
@@ -28,7 +29,6 @@ extern "C" {
 int strcmp(const char* a, const char* b);
 int strcasecmp(const char* a, const char* b);
 char* strchr(const char* s, int c);
-void DebugPrint(const char* fmt, ...);  // debug print
 ValueTable* TryLoadValueTable(const char* name);
 void FreeValueTable(ValueTable* table);
 u8* GetRaceCarRec(int car);
@@ -722,7 +722,6 @@ void FindAndDisableRingSet(const char* name);  // switch a ring set off
 extern "C" Sound3D* CreateSound2D(const char* name, int flags);  // 2D sound
 
 extern "C" {
-void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 void* FindMorphGroupByName(const char* name);     // find morph group
 void SetMorphGroupPosition(void* group, f32 t);    // set morph group position
 int CheckRegionExists(void* group, int index);  // morph group contains index

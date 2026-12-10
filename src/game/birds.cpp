@@ -6,6 +6,7 @@
 // Talks to: efxman (driven from there), ground, model, valtable.
 #include "game/rmtx.h"
 #include "game/common.h"
+#include "game/log.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/red.h"
@@ -27,7 +28,6 @@ f32 EfxRandomFloat(f32 lo, f32 hi);
 void* mrModelLoad(const char* name, int a, int b);  // load a model
 void mrModelUnload(void* model);
 void DrawWholeModel(void* model, const void* frame);
-void DebugPrint(const char* fmt, ...);
 }
 
 void* operator new(size_t size, const char* name);

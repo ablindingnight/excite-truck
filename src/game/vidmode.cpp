@@ -2,9 +2,9 @@
 // guesses apart from the message.
 // VidGetVideoModeInfo is the lookup. Called from: vidsetup.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 
-extern "C" void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 
 struct VideoModeInfo {
     s32 width;   // offset 0x0

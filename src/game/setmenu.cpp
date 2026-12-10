@@ -6,6 +6,7 @@
 // "s_adjust.lyt". Talks to: locale, mrender, opsound.
 #include <stdarg.h>
 #include "game/common.h"
+#include "game/log.h"
 #include "game/locale.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
@@ -56,7 +57,6 @@ int AreRivalsEnabled(void);
 void UIHideGroup(int id);
 void UIMoveGroup(s32 group, s32 x, s32 y);
 int UIGetMenuIndex(void);
-void DebugPrint(const char* fmt, ...);    // debug print
 int GetDisplayType(void);                     // widescreen mode
 void SetDisplayType(int mode);
 int GetSoundMode(void);                     // sound mode

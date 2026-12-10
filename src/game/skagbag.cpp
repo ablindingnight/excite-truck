@@ -4,6 +4,7 @@
 // parent bags around it, taking points quadrant by quadrant and rescaling them. Each point then looks up six
 // ids for the caller. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/mathutil.h"
 #include "game/moduletag.h"
 #include "game/v2.h"
@@ -17,7 +18,6 @@ void FreeValueTable(ValueTable* t);
 int RandomIntInRange(int seed, int lo, int hi);    // random int
 f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);  // random float
 s32 GetPlacedObjectList(void* ctx, u16 id, int slot);
-void DebugPrint(const char* fmt, ...);
 }
 
 void* operator new(size_t size, const char* name);

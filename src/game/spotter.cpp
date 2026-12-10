@@ -3,11 +3,11 @@
 // that used it was stripped, leaving empty functions. Names are guesses apart from the strings.
 // Called from: playcar (the empty stubs); gSpotterPhrases has no outside users.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 
 extern "C" {
 void* memset(void* dst, int c, size_t n);
-void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 }
 
 struct Phrase {

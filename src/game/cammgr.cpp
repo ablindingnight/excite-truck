@@ -7,6 +7,7 @@
 // packet and sets the sound listener.
 // Talks to: phystask (packet), camstate, camfov, physcam, namedcam, cscript, mixer.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 #include "game/carbody.h"
@@ -1142,7 +1143,6 @@ void camera_car(CamRec* c, int which);
 void OrbitCameraAroundCar(CamRec* rec, f32 a, f32 b, f32 c);
 void CalculateNamedCameraBlend(CamRec* c, int idx);
 void PushScriptCamNode(CamRec* c);
-void GamePanic(const char* fmt, ...);
 int IsPushShakeCamMode(int mode);
 void ApplyFreeCamPose(CamRec* c);
 void UpdateIdealLineCamera(CamRec* c);
@@ -1343,7 +1343,6 @@ void CalculateCameraPoseFromCar(CamRec* c);
 void fn_8027445C(CamRec* c);
 void UpdateCameraFrame(CamRec* c);
 void CopyCameraFromPrevMode(int type, CamRec* c);
-void DebugPrint(const char* fmt, ...);
 
 // Where camera type `type` would put player idx's camera right now: runs it on a copy of the record and
 // returns the pose and fov, leaving the live camera alone.

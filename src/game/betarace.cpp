@@ -18,6 +18,7 @@
 #include <math.h>
 #include <stdarg.h>
 #include "game/common.h"
+#include "game/log.h"
 #include "game/locale.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
@@ -51,8 +52,6 @@
 extern "C" {
 void* memset(void* d, int c, size_t n);
 int vsprintf(char* buf, const char* fmt, va_list args);
-void DebugPrint(const char* fmt, ...);                      // debug print
-void GamePanic(const char* fmt, ...);                      // fatal: print, then exit() -> PPCHalt (never returns)
 int GetPhysPlayerCount(void);
 int FindGradeForScore(s32 score);  // grade for a score
 }

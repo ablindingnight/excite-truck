@@ -6,6 +6,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/locstring.h"
@@ -15,8 +16,6 @@
 extern "C" {
 int strcasecmp(const char* a, const char* b);
 void qsort(void* base, size_t num, size_t size, int (*cmp)(const void*, const void*));
-void DebugPrint(const char* fmt, ...);  // debug print
-void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 ValueTable* LoadValueTable(const char* name);
 void FreeValueTable(ValueTable* table);
 void ResetTiresAndTweaks(void);

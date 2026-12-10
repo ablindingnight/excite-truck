@@ -3,6 +3,7 @@
 // Get, release, picture count, size, bounds test, draw and cropped draw.
 // Called from: window, widgets, uiapi, uistyle, keyboard, mcstatus, popwarn, unlkmenu.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/halfblack.h"
 #include "game/gart.h"
@@ -11,7 +12,6 @@
 extern "C" {
 
 size_t strlen(const char* s);
-void DebugPrint(const char* fmt, ...);  // debug print
 void DrawArtPictureRect(gArtSet* img, f32 x, f32 y, f32 z, f32 width, f32 height, int frame, int color);
 void DrawCroppedPicture(gArtSet* img, int frame, f32 x, f32 y, f32 width, f32 height,
                  f32 left, f32 top, f32 right, f32 bottom, int color);

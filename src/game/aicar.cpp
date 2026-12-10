@@ -7,6 +7,7 @@
 #include "game/buildquery.h"
 #include "game/lerpv2.h"
 #include "game/common.h"
+#include "game/log.h"
 #include "game/dbgflag.h"
 #include "game/moduletag.h"
 #include "game/red.h"
@@ -133,8 +134,6 @@ public:
 int IsLoadingActive(void);
 
 extern "C" {
-void GamePanic(const char* fmt, ...);  // fatal
-void DebugPrint(const char* fmt, ...);  // warning print
 f32 PSVECDotProduct(const void* a, const void* b);
 f32 PSVECMag(const void* a);
 f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);  // random float

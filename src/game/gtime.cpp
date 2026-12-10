@@ -1,12 +1,12 @@
 // Global game time (0x80236550-0x80236728): tick bookkeeping with pause/resume, a seconds accessor and an
 // auto-reset before the float conversion loses precision. Names are guesses apart from the message.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/halfblack.h"
 
 extern "C" {
-void DebugPrint(const char* fmt, ...);  // debug print
 s32 GetMilliseconds(void);                   // ticks
 int IsHomeButtonActive(void);
 }

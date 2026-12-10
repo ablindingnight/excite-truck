@@ -3,6 +3,7 @@
 // keyed by a global version), and number/time/ordinal formatting. Names are guesses.
 // Talks to: res; used by every menu and HUD screen.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/locale.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
@@ -22,8 +23,6 @@ char* strchr(const char* s, int c);
 void* memset(void* p, int c, size_t n);
 void* memcpy(void* d, const void* s, size_t n);
 int atoi(const char* s);
-void DebugPrint(const char* fmt, ...);  // debug print
-void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 void* ResourceGet(const char* name, u32 type, u32* info, s32* size, bool* first, bool* got);
 int ReleaseResource(void* p);
 void LoadResourceSetNow(const char* name);  // ResourceSetLoad

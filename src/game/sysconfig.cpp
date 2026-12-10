@@ -3,13 +3,11 @@
 // the message.
 // Talks to: kernel (init), homebtn, rjoy.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include <revolution/SC/scapi.h>
 #include <revolution/SC/scsystem.h>
 
-extern "C" {
-void GamePanic(const char* fmt, ...);  // panic
-}
 
 u8 gSysConfigRead;   // read
 s32 gSystemAspectRatio;  // widescreen

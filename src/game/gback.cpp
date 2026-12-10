@@ -4,6 +4,7 @@
 // left off. Names are guesses apart from the strings.
 // Talks to: texture, res, uidraw, mrender.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/halfblack.h"
@@ -19,8 +20,6 @@ extern "C" {
 int strcmp(const char* a, const char* b);
 int strcasecmp(const char* a, const char* b);
 char* strcpy(char* d, const char* s);
-void DebugPrint(const char* fmt, ...);  // debug print
-void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 int ResourceExists(const char* name);       // file exists
 int LoadTextureByName(const char* name, int a);  // load a texture
 void gxForgetTexture(int tex);

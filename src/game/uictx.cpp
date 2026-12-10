@@ -3,16 +3,13 @@
 // are guesses apart from the messages.
 // Pool "UIContext::pool". Talks to: uidraw, gtext, gart, uianime.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/halfblack.h"
 #include "game/pool.h"
 
 void* operator new(size_t size, const char* tag);
 
-extern "C" {
-void DebugPrint(const char* fmt, ...);  // debug print
-void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
-}
 
 f32 Dot(f32 a0, f32 b0, f32 a1, f32 b1, f32 a2, f32 b2);  // a0*b0 + a1*b1 + a2*b2 (modeinl.cpp)
 

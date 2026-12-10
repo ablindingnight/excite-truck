@@ -5,6 +5,7 @@
 // Talks to: mcsys (save), locale; used by driver, achieve, stats and the menus.
 #include <string.h>
 #include "game/common.h"
+#include "game/log.h"
 #include "game/locale.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
@@ -13,7 +14,6 @@
 #include "game/mcchunk.h"
 
 extern "C" {
-void DebugPrint(const char* fmt, ...);  // debug print
 void* MemAlloc(const char* tag, u32 size);
 void MemFreeType1(void* p);
 void AddMemCardChunk(u32 code, u32, void* buf, s32 size, void (*cb)(int));

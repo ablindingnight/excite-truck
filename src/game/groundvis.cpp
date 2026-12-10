@@ -3,6 +3,7 @@
 // Names are guesses apart from the value keys and messages.
 // Talks to: gmat, xlobj, objplace, tree, faninfo, mrender.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 #include "game/sunelev.h"
@@ -72,7 +73,6 @@ struct GroundBuf {
 };
 
 extern "C" int GetMilliseconds(void);                  // milliseconds
-extern "C" void DebugPrint(const char* fmt, ...);  // warning print
 
 #include "game/scopetimer.h"
 #include "game/mathutil.h"

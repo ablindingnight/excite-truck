@@ -7,6 +7,7 @@
 // This is the game's Spu sound layer. It was C++ (it uses delete[], and bool results are stored unmasked), so it is
 // compiled as C++ with C names until the unit is renamed.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/byteswap.h"
 #include "game/strcopy.h"
@@ -168,7 +169,6 @@ int gSpuAppliedOutputMode = -1;  // output mode last applied
 extern void AXQuit(void);
 extern float GetWpadSpeakerVolume(void);
 extern void WPADControlSpeaker(int, int, void (*)());
-extern void DebugPrint(const char *fmt, ...);  // Spu report
 extern void SpuRemotePlayCallback(int, int);
 void MarkRemoteSpeakerReady(int chan, int result);
 extern unsigned char gSpuRemotes[];
@@ -191,7 +191,6 @@ extern void ForEachResourceInSet(void (*)(void), int, const char *name);
 extern void LoadSpuPackageSample(char *name);
 extern int LoadSpuSampleToCache(char *name);
 extern int sprintf(char *, const char *, ...);
-extern void GamePanic(const char *fmt, ...);  // Spu warning
 extern int gSpuActiveVoiceCount;
 extern void ReleaseResource(void *res);
 void ReleaseSpuSample(void *arg0);

@@ -3,6 +3,7 @@
 // list on shutdown. Names are guesses.
 // ProfUpdate is a background task. Talks to: kernel, bg.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 
 template <typename T, int N>
@@ -52,7 +53,6 @@ struct ProfTrace {
 
 extern "C" {
 void* memset(void* p, int c, size_t n);
-void DebugPrint(const char* fmt, ...);  // debug print
 u32 GetMilliseconds(void);
 u64 GetMicroseconds(void);
 void RegisterBackgroundTask(void (*fn)(void), const char* name);

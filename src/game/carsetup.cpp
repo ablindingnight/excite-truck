@@ -4,6 +4,7 @@
 // the keys and messages.
 // Talks to: carbody (the consumer), valtable.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/units.h"
 #include "game/wheelsetup.h"
@@ -13,7 +14,6 @@ extern "C" {
 int sprintf(char* buf, const char* fmt, ...);
 void* memset(void* dst, int c, size_t n);
 int strcmp(const char* a, const char* b);
-void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 ValueTable* LoadValueTable(const char* name);
 void FreeValueTable(ValueTable* table);
 }

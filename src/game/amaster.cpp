@@ -5,6 +5,7 @@
 // NullArenaMaster; the forwarders include HandleCarRespawn, ApplyDamageFactor and DrawArenaTimesPage.
 // Talks to: zone, betarace, ringchal, crushmaster, tutorial, deity, awards.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 #include "game/gamemode.h"
@@ -14,7 +15,6 @@
 #include "game/eventtype.h"
 
 extern "C" {
-void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 void InitTutorial(void);
 void ShutdownTutorialChallenges(void);
 void StartTutorialChallenge(void);

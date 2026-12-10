@@ -5,6 +5,7 @@
 // guesses apart from the strings.
 // Talks to: world, animobj, animstream, model, sphcoll, event, carmodel, base64.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/halfblack.h"
 #include "game/modelinfo.h"
@@ -378,8 +379,6 @@ void DrawModelMasked(void* model, const PlainValMatrix* f, int a, int mode);
 void DrawModelShadowVolume(void* model, const PlainValMatrix* f, int a, f32 alpha);
 void TransformPointByMtx(void* out, const void* p, const PlainValMatrix* m);
 s32 GetSurfaceTypeId(const char* surface);
-void GamePanic(const char* fmt, ...);
-void DebugPrint(const char* fmt, ...);
 ValueNode* GetEmptyValueNode(void);
 void OnObjectPlaced(ObjDesc* d, PlacedObj* o);
 void fn_80204014(void* p, ValueNode* node, ValueNode* props);
@@ -1703,10 +1702,6 @@ inline void ObstacleObjDesc::Create(const PlacedObj* o) {
     }
 }
 
-extern "C" {
-
-
-}
 
 static inline int FacingNone(const PlainValMatrix* f) { return -15; }
 
@@ -1806,9 +1801,6 @@ inline void AnimDesc::Create(const PlacedObj* o) {
     PushObject(&gTrackAnimObjects, a);
 }
 
-extern "C" {
-
-}
 
 static inline const char* ObstacleVolumeKey() { return "volume"; }
 
@@ -1835,9 +1827,6 @@ inline void SoundDesc::Create(const PlacedObj* o) {
     PushObject(&gEWSounds, s);
 }
 
-extern "C" {
-
-}
 
 inline void SoundDesc::Props(void* p, PlacedObj* o) { fn_80204014(p, o->node, gObstacleSoundProps); }
 

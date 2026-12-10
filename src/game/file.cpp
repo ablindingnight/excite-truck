@@ -4,6 +4,7 @@
 // Talks to: filecd (disc) and the NAND and SD layers; used by res and the save code.
 #include <stdarg.h>
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 
 extern "C" {
@@ -12,7 +13,6 @@ int strncmp(const char* a, const char* b, size_t n);
 char* strncpy(char* dst, const char* src, size_t n);
 void* memset(void* dst, int c, size_t n);
 int vsprintf(char* buf, const char* fmt, va_list args);
-void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 }
 
 class File;

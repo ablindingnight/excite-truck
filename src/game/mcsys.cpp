@@ -4,14 +4,13 @@
 // Main functions: AddMemCardChunk, MemCardSystemSave, MemCardSystemLoad.
 // Talks to: rmemcard (I/O), crc; chunk owners include ident, options, stats, achieve, pathcareer.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/mcchunk.h"
 
 extern "C" {
 void* memset(void* dst, int c, size_t n);
 void* memcpy(void* dst, const void* src, size_t n);
-void DebugPrint(const char* fmt, ...);  // debug print
-void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 u8* MemAlloc(const char* tag, u32 size);
 void MemFreeType1(void* p);
 u32 ComputeCrc32(const void* data, s32 len);  // checksum

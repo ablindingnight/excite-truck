@@ -4,6 +4,7 @@
 // apart from the strings.
 // Talks to: options, eventq; used by controls.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/mathutil.h"
 #include "game/binding.h"
@@ -48,7 +49,6 @@ void GetMouseState(s32* x, s32* y, s32* buttons);
 int fn_80129AE8(JoyStatus* out, int chan);
 void LoadOptionString(int section, const char* key, char* out, int len);
 void SetOptionString(int section, const char* key, const char* s);
-void GamePanic(const char* fmt, ...);
 extern s32 gScreenWidth;  // screen width
 extern s32 gScreenHeight;  // screen height
 }

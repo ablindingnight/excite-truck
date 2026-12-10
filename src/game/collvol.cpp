@@ -2,6 +2,7 @@
 // transform (and last frame's), plus the box volume ("box-volume" shapes). Some CollVolume virtuals live in
 // the neighbouring physics object unit. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include <revolution/MTX/vec.h>
 #include "game/collshape.h"
@@ -13,7 +14,6 @@
 #include <math.h>
 
 extern "C" {
-void DebugPrint(const char* fmt, ...);  // debug print
 void ResetGroundHint(s16* h);
 }
 

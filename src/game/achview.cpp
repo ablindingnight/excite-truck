@@ -2,6 +2,7 @@
 // "MenuDoAchievementsViewer: bad return value %d ...") with its camera orbit and trophy spin
 // helpers. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/locale.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
@@ -601,7 +602,6 @@ void LoadAchievementSounds(void);
 void DeleteAchievementView(void);
 int RenderAchievementViewer(AchView* av);
 int DrawAchievementTrophyView(AchView* av);
-void GamePanic(const char* fmt, ...);
 
 // Tally run: every category that changed since the last visit counts up in turn.
 void TallyRunAchievements(void) {
@@ -854,7 +854,6 @@ void AddScaledVec3(f32* out, const f32* pos, const f32* dir, f32 d);
 void RotateBoneVector(f32* out, const f32* v, const u8* m);
 void SubtractVec3(f32* out, const f32* a, const f32* b);
 void AddVec3(f32* out, const f32* a, const f32* b);
-void DebugPrint(const char* fmt, ...);
 u32 SetRenderAmbientColor(u32 c);
 u32 SetRenderLightColor(u32 c);
 f32 SetRenderLightScale(f32 v);

@@ -6,6 +6,7 @@
 // scores rings by size and difficulty. Names are guesses apart from the strings.
 // The Freestyle GameMode. Talks to: amaster, ring, gradesched, ovlayout, artanim, locale, model.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/locale.h"
 #include "game/strfunc.h"
 #include "game/lerpv2.h"
@@ -49,8 +50,6 @@ int strcmp(const char* a, const char* b);
 int strcasecmp(const char* a, const char* b);
 char* strstr(const char* s, const char* t);
 u32 strlen(const char* s);
-void DebugPrint(const char* fmt, ...);  // debug print
-void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 int FindGradeForScore(int score);                                // grade for a score
 ValueTable* LoadValueTable(const char* name);  // open .val table
 ValueTable* TryLoadValueTable(const char* name);

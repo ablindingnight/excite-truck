@@ -5,6 +5,7 @@
 // ParkDriver, the event type's own arena driver or a NullDriver.
 // Talks to: aicar, playcar, orbit, catchupval, proxer, valtable (event tables).
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/units.h"
 #include "game/buildquery.h"
@@ -19,8 +20,6 @@ extern "C" {
 int sprintf(char* s, const char* fmt, ...);
 char* strcpy(char* d, const char* s);
 double atof(const char* s);
-void DebugPrint(const char* fmt, ...);  // debug print
-void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 void SetDroneSpeedSettings(void* cars, void* race);
 f32 GetCenterLineLength(void);
 void CreateProxer(s32 count);

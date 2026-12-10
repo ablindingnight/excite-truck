@@ -2,13 +2,13 @@
 // turns their file offsets into pointers. Names are guesses apart from the messages.
 // Talks to: res.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/byteswap.h"
 
 extern "C" {
 void* ResourceGet(const char* name, u32 type, u32* info, s32* size, bool* first, bool* swap);
 int ReleaseResource(void* p);
-void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 }
 
 struct MeshVert {

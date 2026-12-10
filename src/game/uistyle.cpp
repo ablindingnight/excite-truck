@@ -4,6 +4,7 @@
 // measuring, including multi-line text ("UIStyle: too many styles").
 // Talks to: gtext, fonttext, gart, image, gxcanvas, uidraw.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/halfblack.h"
@@ -35,7 +36,6 @@ extern UIStyleNameFields gUIStyleNames[27];
 char* strstr(const char*,const char*);
 char* strncpy(char*,const char*,unsigned long);
 int strcasecmp(const char*,const char*);
-void GamePanic(const char*,...);
 
 
 void FreeUIStyles(void);
@@ -116,15 +116,12 @@ int GetImageHeight(u32);
 
 
 // .data (in retail order): defined before the functions so the per-string pieces can be static.
-extern "C" {
-}
 
 
 
 
 ValueTable* TryLoadValueTable(const char*);
 void FreeValueTable(ValueTable*);
-void DebugPrint(const char*,...);
 
 
 

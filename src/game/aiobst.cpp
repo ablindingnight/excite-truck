@@ -5,6 +5,7 @@
 // guesses apart from the strings.
 // Talks to: aicar (the user), idealline (segments), solgroup and shapes (object shapes).
 #include "game/common.h"
+#include "game/log.h"
 #include "game/tadds.h"
 #include "game/moduletag.h"
 #include "game/red.h"
@@ -23,7 +24,6 @@
 extern "C" {
 int strcmp(const char* a, const char* b);
 int strcasecmp(const char* a, const char* b);
-void DebugPrint(const char* fmt, ...);  // debug print
 ValueTable* TryLoadValueTable(const char* name);
 void FreeValueTable(ValueTable* t);
 f32 PSVECDotProduct(const void* a, const void* b);
@@ -541,9 +541,6 @@ inline int Abs(int x) { return x < 0 ? -x : x; }
 inline int MinI(int a, int b) { return b < a ? b : a; }
 inline IdealFollower* GetTrack(RaceCarRec* rc) { return ((TrackPosOwner*)rc->src)->GetTrack(); }
 
-extern "C" {
-
-}  // extern "C"
 
 // The gap search itself. Its body is over the 512-unit nested-inline budget (FACTS 2026-11-17 11:16), so every
 // helper in it stays a call to a weak copy emitted after FindAIObstacleGap in reverse first-use order, and its locals

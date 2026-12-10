@@ -5,6 +5,7 @@
 // Main functions: ShowControlsMenu, InitDrivingOptions, ResetControls.
 // Talks to: options, inputbind, ident, uiapi, widgets, physdriver.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/halfblack.h"
@@ -154,11 +155,7 @@ void GetControlChoiceBinding(ControlsChoiceFields* self, ControlInputFields* out
 const char* GetControllerConfigName(int index);
 }
 
-extern "C" {
-}
 
-extern "C" {
-}
 
 extern "C" {
 
@@ -218,7 +215,6 @@ int gControlsController;
 extern const ControlActionInfoFields all_controls[29];
 extern const ControlKeyDefaultFields gDefaultControlOptions[8];
 int strcasecmp(const char*, const char*);
-void GamePanic(const char*, ...);
 void SetOptionString(ControlValueTableHandle, const char*, const char*);
 ControlActionDescriptorFields* FindDefaultControl(const char*);
 
@@ -236,15 +232,12 @@ ControlActionDescriptorFields* FindDefaultControl(const char* key);
 extern "C++" void operator delete(void* p);
 }
 
-extern "C" {
-}
 
 extern "C" {
 
 
 void ResetPlayerPads(void);
 void fn_802E8664(int);
-void DebugPrint(const char*, ...);
 void ResetAllControls(void);
 
 

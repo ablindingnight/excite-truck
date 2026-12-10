@@ -5,6 +5,7 @@
 // message and the file name.
 // CollidePhobs runs from phystask's tick. Talks to: phoblist, sphcoll, phystask, aiobst.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 #include "game/red2.h"
@@ -29,7 +30,6 @@ struct RayQuery {
 };
 
 extern "C" {
-void DebugPrint(const char* fmt, ...);  // debug print
 void FindCellNeighbors(PhobCell** out, int* n, const RVec3* pos);
 SolGroup* LoadSolFile(const char* name);
 void NotifySolGroupAdded(SolGroup* g);

@@ -4,6 +4,7 @@
 // Also holds PlayMovieFile, the full-screen movie call, a stub returning 0 on retail.
 // Talks to: res; used by cardmg and carmodel.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/carlayout.h"
 #include "game/units.h"
@@ -13,8 +14,6 @@ int sprintf(char* buf, const char* fmt, ...);
 void* memset(void* dst, int c, size_t n);
 char* strncpy(char* dst, const char* src, size_t n);
 int strcasecmp(const char* a, const char* b);
-void DebugPrint(const char* fmt, ...);  // debug print
-void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 int ResourceExists(const char* name);       // resource exists
 ValueTable* LoadValueTable(const char* name);
 void FreeValueTable(ValueTable* table);

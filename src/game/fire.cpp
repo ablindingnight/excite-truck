@@ -4,6 +4,7 @@
 // allocation tags, value keys, file names and messages.
 // Talks to: efxman, event, partman, mrender, texture, ground.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/tadds.h"
 #include "game/partparams.h"
@@ -111,7 +112,6 @@ void EndStripDraw(void);
 f32 SwapTexLodBias(f32 lod);
 s32 LoadTextureByName(const char* name, int flags);
 void gxForgetTexture(s32 tex);
-void GamePanic(const char* fmt, ...);
 void* memset(void* dst, int c, size_t n);
 }
 void* operator new(size_t size, const char* name);

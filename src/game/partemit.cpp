@@ -4,6 +4,7 @@
 // always on), and the world events that fire them. Names are guesses apart from the strings.
 // Also screen tints. Talks to: efxman, partman, chunks, event, trkefx, terchunk, world.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/plainvec.h"
 #include "game/rvec.h"
@@ -139,7 +140,6 @@ ValueTable* GetTrackEffectTable(int i);
 void Begin2DUntexturedDraw(void);
 void End2DDraw(void);
 void DrawFilledRect(s32 x, s32 y, s32 w, s32 h, u32 color);
-void DebugPrint(const char* fmt, ...);
 }
 
 extern u8 allow_particle_add;

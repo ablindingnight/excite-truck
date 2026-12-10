@@ -6,6 +6,7 @@
 // BeginRenderFrame / FinishRenderFrame bracket each frame.
 // Talks to: gx, options ("display_type"), texture, model, drsurf; used by all drawing code.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/rvec.h"
 #include "game/pool.h"
@@ -17,7 +18,6 @@
 BOOL OptWidescreen(void);
 
 extern "C" {
-void DebugPrint(const char* fmt, ...);  // debug print
 int GetSystemAspectRatio(void);                   // console widescreen setting
 int AreOptionsLoaded(void);                   // prefs loaded
 void SetOptionInt(int owner, const char* key, s32 value);

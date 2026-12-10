@@ -6,6 +6,7 @@
 // or restock at the end. Names are guesses apart from the strings.
 // Talks to: trkefx (track model handlers), model, mrender, random.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/tscale.h"
 #include "game/moduletag.h"
 #include "game/red.h"
@@ -263,7 +264,6 @@ extern "C" {
 void DrawWholeModel(void* model, const PlainValMatrix* f);
 void mrModelDraw(void* model);
 f32 SetRenderLightScale(f32 v);
-void GamePanic(const char* fmt, ...);
 f32 GetWorldFrameTime(void);
 f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);
 int RandomInt(int seed, int range);

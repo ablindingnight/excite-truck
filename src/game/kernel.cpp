@@ -6,6 +6,7 @@
 // DrawVideoFrame is the YUV movie frame overlay; "check_stack" is the stack guard.
 // Talks to: app, mem, file, bg, rmemcard, strmfile, gx.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include <revolution/GX/GXTypes.h>
 #include <revolution/GX/GXVert.h>
@@ -27,8 +28,6 @@
 extern "C" {
 void* radmalloc(u32 size);  // allocate
 void radfree(void* p);
-void DebugPrint(const char* fmt, ...);
-void GamePanic(const char* fmt, ...);  // fatal
 int DVDCancelAll(void);
 void __WPADShutdown(void);
 s32 WPADGetStatus(void);
@@ -43,8 +42,6 @@ int IsResetRequested(void);
 
 // GXColorS10: the SDK's.
 
-extern "C" {
-}
 
 int ParseCommandLine(const char* cmd);
 void AppMain(void);
@@ -527,7 +524,6 @@ void fn_802E2A58(void) {}
 void fn_802E77A8(void);
 void FileInit(void);
 void InitScratchBuffer(void);
-void LogBuildInfo(void);
 void InitializeMemorySystem(u32 size);
 void InitializeSystemConfig(void);
 void InitStreamFile(void);
@@ -555,7 +551,6 @@ void ResetKeyboardChannel(void);
 void StrmEnd(void);
 void fn_802E99A8(void);
 void ShutdownMemorySystems(void);
-void CloseLogFile(void);
 void fn_801293C4(void);
 void FileShutdown(void);
 void fn_802E77AC(void);

@@ -5,10 +5,10 @@
 // Each slot takes the widest argument list any caller or override uses (the controller passes Init a second
 // pointer and vf1C a time; AIDriver's vf38/vf3C take the hit vectors). Names unproven.
 #include "game/common.h"
+#include "game/log.h"
 
 struct RVec3;
 
-extern "C" void GamePanic(const char* fmt, ...);  // fatal
 
 class IDriver {
 public:

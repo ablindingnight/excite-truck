@@ -3,6 +3,7 @@
 // fence-pole binding ("fencepole: binding to %p"). Some names are descriptive.
 // Talks to: rigid, corners, sphcoll, carlisten, pathman, model.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 #include "game/units.h"
@@ -48,8 +49,6 @@ public:
 
 extern s32 gPhysicsFrame;
 
-extern "C" {
-}
 
 // ObVec3: valvec3.h's ValVec3.
 // A visitor called for each obstacle in a linked chain.
@@ -168,7 +167,6 @@ s32 CreatePSysObj(int nPart, int nStick, int nAnchor);  // ppsys.cpp: new PSysOb
 void NotifyAllListeners(DynamicLink* p);
 void NotifyObstacleImpulse(DynamicLink* p, int a);
 void DeletePSysObj(u8* p);
-void DebugPrint(const char* fmt, ...);
 void InitializeObstacleData(Obstacle* ob);
 void VisitObstacleChain(Obstacle* ob, VVisit* f);
 void SampleFenceRopePoints(void);
@@ -213,7 +211,6 @@ struct ObDesc {
 extern "C" {
 
 ObDesc* GetCurrentPhobMsg(void);
-void GamePanic(const char* fmt, ...);
 Obstacle* CreateDynamicObstacle(void);
 
 // Creates the obstacle object for the current track's obstacle type.

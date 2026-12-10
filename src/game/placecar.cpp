@@ -4,6 +4,7 @@
 // its basis from that. Names are guesses apart from the message.
 // Talks to: idealline, ground, amaster, league, deity.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/tadds.h"
 #include "game/objteleport.h"
@@ -31,7 +32,6 @@ struct GroundInfo {
 // Respawn, CarPlace: game/respawn.h.
 extern "C" {
 void* memset(void* p, int c, u32 n);
-void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 int GetPhysicsMode(void);
 u32 GetPhysicsFlags(void);
 int IsPhysicsFrozen(void);

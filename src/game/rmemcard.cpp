@@ -5,6 +5,7 @@
 // The state machine is polled by the "memcard" background task.
 // Talks to: mcsys (format), kernel, bg, locale, res.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/locale.h"
 #include "game/moduletag.h"
 #include <revolution/NAND/NANDCheck.h>
@@ -31,8 +32,6 @@ extern char kCreateStart[];
 
 extern "C" {
 void* memcpy(void* dst, const void* src, size_t n);
-void DebugPrint(const char* fmt, ...);
-void GamePanic(const char* fmt, ...);  // fatal
 s32 GetMilliseconds(void);                   // milliseconds
 void ResetSystem(int a);
 void RegisterResetCallback(int (*cb)(int, int), const char* name);

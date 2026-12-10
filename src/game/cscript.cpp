@@ -3,6 +3,7 @@
 // are guesses apart from the messages and allocation tag.
 // Talks to: camframe, gx (screenshots), cammgr.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/camblend.h"
@@ -10,7 +11,6 @@
 #include "game/strcopy.h"
 
 extern "C" {
-void DebugPrint(const char* fmt, ...);  // debug print
 void SetScreenshotTiles(int a, int b, int c);
 void TakeScreenshot(const char* name, int a);
 }

@@ -5,6 +5,7 @@
 // from the strings.
 // Talks to: mutphob, sphcoll, model, random, eve.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/strfunc.h"
 #include "game/vecmul.h"
 #include "game/tscale.h"
@@ -28,7 +29,6 @@ int GetRacerCount(void);  // racer count
 int mrModelLoad(const char* name, int a, int b);  // load a model
 void mrModelUnload(int model);
 int ParseHexMask(const char* name);  // chunk mask
-void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 }
 
 extern f32 gPhysicsTime;      // race time

@@ -4,12 +4,12 @@
 // (the real main menu, in popwarn.cpp) or the E3 kiosk loop ("mmain: e3 demo mode!").
 // Talks to: popwarn, mcsys, eventpath, eve.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/halfblack.h"
 
 extern "C" {
-void DebugPrint(const char* fmt, ...);  // debug print
 void fn_802E712C(void);
 void fn_802E6CA4(int a);
 void MemCardSystemLoad(void);

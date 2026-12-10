@@ -5,6 +5,7 @@
 // swaying or facing the camera. Names are guesses apart from the strings.
 // Talks to: gndtex, groundvis, model, texture, res, tedash.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/arrayref.h"
@@ -16,8 +17,6 @@ extern "C" {
 void* memset(void* dst, int c, size_t n);
 void* memcpy(void* dst, const void* src, size_t n);
 int strcasecmp(const char* a, const char* b);
-void DebugPrint(const char* fmt, ...);
-void GamePanic(const char* fmt, ...);  // fatal
 int ResourceExists(const char* name);       // file exists
 s32 LoadTextureByName(const char* name, int flags);
 void gxForgetTexture(s32 tex);
@@ -638,9 +637,6 @@ void MatPlacer::Draw(void) {
 
 template MatPlacer** InlineVec<MatPlacer*, 6>::At(int);
 
-extern "C" {
-
-}
 inline void MatPlacer::GetTweakers(InlineVec<ObjTweak, 1>* out, u8** clumpyOut) {
     if (out) {
         for (int k = 0; k < placers.count && out->count + 1 <= out->cap; k++) {

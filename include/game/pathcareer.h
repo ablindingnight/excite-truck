@@ -2,12 +2,12 @@
 #define GAME_PATHCAREER_H
 // Shared by pathcareer.cpp and eventpath.cpp, which emits the classes' inlines after its static initializer.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/gamedb.h"
 
 extern "C" {
 void* memset(void* dst, int c, size_t n);
 int strcasecmp(const char* a, const char* b);
-void DebugPrint(const char* fmt, ...);
 void AddMemCardChunk(u32 tag, u32 version, void* data, s32 size, void (*reset)(int));
 void LoadEvPathAssets(void);
 void FreeEvPathAssets(void);

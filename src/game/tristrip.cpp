@@ -5,6 +5,7 @@
 // racing and mrender.
 #include "game/mathutil.h"
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/tvtx.h"
 
@@ -28,7 +29,6 @@ struct SkidSpline {
 extern "C" {
 void DrawColVtxTriangles(TVtx* v, int nv, const u16* idx, int ni);
 f32 GetDistanceToCamera(const SkidSpline* s);
-void GamePanic(const char* fmt, ...);
 }
 
 s32 gTriStripVertexCount;  // vertices

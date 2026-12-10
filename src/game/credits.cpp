@@ -3,6 +3,7 @@
 // background movie (credits.bik), "fire text" and smoke art, extra delays and a quit hotkey.
 // Talks to: widgetwin (runs it as a menu), uistyle, gart, uidraw, musicplr, random.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/halfblack.h"
 #include "game/menu.h"
@@ -12,8 +13,6 @@
 #include <math.h>
 void* operator new(unsigned long size, const char* tag);
 void* operator new[](unsigned long,const char*);
-extern "C" {
-}
 
 
 
@@ -102,7 +101,6 @@ void SetUiAnimFile(const char*);
 extern "C" {
 int ShowCreditsPage(ValueNode* node);
 
-void GamePanic(const char*,...);
 void ParseCreditItem(CreditItemFields* self,ValueNode* node);
 
 struct CreditTextDescFields {

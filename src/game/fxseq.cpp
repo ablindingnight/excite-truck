@@ -3,6 +3,7 @@
 // apart from the keys and messages.
 // Talks to: flipbook, res.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/plainvec.h"
 
@@ -12,7 +13,6 @@ void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
 
 extern "C" {
-void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 int ResourceExists(const char* name);       // resource exists
 ValueTable* LoadValueTable(const char* name);
 void FreeValueTable(ValueTable* table);

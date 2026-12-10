@@ -4,6 +4,7 @@
 // Also dents and crashes a car.
 // Talks to: carbody, rigid and joint (physics of loose parts), carstate, random.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/tscale.h"
 #include "game/mathutil.h"
 #include "game/units.h"
@@ -130,7 +131,6 @@ int FindNearestDamagePoint(CarBody* p, const f32* pos) {
 extern "C" {
 void* memset(void* p, int c, unsigned long n);
 int FindJointMatrixByName(s32 model, const char* name, DFrame** bone);
-void GamePanic(const char* fmt, ...);
 void CopyCarStateBlock(u8* block, CarState* out);
 void fn_80279CD8(CarState* s);
 }
@@ -628,7 +628,6 @@ void fn_8018A174(u8* p);
 void AppendPhysMsg(int kind, void* msg, int size);
 void NotifyCarsCollided(s32 car, s32 by);
 void DetachWheelFromCar(CarBody* p, int i);
-void DebugPrint(const char* fmt, ...);
 
 static inline int Boosting(const u8* car) { return ((const CarBody*)car)->turboTimeLeft > __float_epsilon[0]; }
 // The delay is a variable: its constant is created on its own (FACTS 17:10), before the time read.
@@ -1067,7 +1066,6 @@ void StartCarWipers(CarBody* p) {
 }  // extern "C"
 
 extern "C" {
-void DebugPrint(const char* fmt, ...);
 void GetMassListCx(s32 car, u8** out);
 void SpawnLooseWheel(int car, int index, const RMtx* m, const RVec3* v, const RVec3* av);
 

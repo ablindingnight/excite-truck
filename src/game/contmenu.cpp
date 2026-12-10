@@ -4,6 +4,7 @@
 // Main function: MenuDoControlUnified.
 // Talks to: options, locale, gtext, uidraw, sound, rjoy.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/locale.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
@@ -73,7 +74,6 @@ int IsMemCardPresent(void);
 int MemCardSystemSave(void);
 void StopRumble(int ch);
 int CountActiveControllers(void);
-void GamePanic(const char* fmt, ...);
 }
 
 int gControllerRow;      // the selected row

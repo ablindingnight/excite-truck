@@ -5,6 +5,7 @@
 // Talks to: gart, dashhelper, locale, mrender, file; used by betarace, racing, escape, awards and more.
 #include <stdarg.h>
 #include "game/common.h"
+#include "game/log.h"
 #include "game/locale.h"
 #include "game/moduletag.h"
 #include "game/red.h"
@@ -25,7 +26,6 @@ char* strchr(const char* s, int c);
 int strcasecmp(const char* a, const char* b);
 double atof(const char* s);
 int sscanf(const char* s, const char* fmt, ...);
-void DebugPrint(const char* fmt, ...);  // debug print
 void FilePrintf(void* file, const char* fmt, ...);  // file printf
 int IsWidescreen(void);  // widescreen
 int IsLetterbox(void);
@@ -401,7 +401,6 @@ char* strrchr(const char* s, int c);
 char* strcpy(char* d, const char* s);
 size_t strlen(const char* s);
 int vsprintf(char* buf, const char* fmt, va_list args);
-void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 s32 CreateFileFromName(const char* name);        // open file for writing
 void FileClose(s32* f);                // close file
 int PollQueuedEvent(void* ev);               // next mouse event

@@ -3,6 +3,7 @@
 // messages.
 // Talks to: model, mrender, world.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/sunelev.h"
 #include "game/raceopts.h"
@@ -11,7 +12,6 @@
 #include <math.h>
 
 extern "C" {
-void DebugPrint(const char* fmt, ...);  // debug print
 int BeginShadowAlphaDraw(u32 color);
 void CopyScreenTexture(void);
 void SetModelMirrored(int flag);

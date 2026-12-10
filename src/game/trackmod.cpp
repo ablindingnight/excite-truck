@@ -8,6 +8,7 @@
 // Also fog, ambient and shadow colours. TrackMod and TrackInst are the base classes other handlers
 // (fabric, drone) build on. Talks to: graf (creates them), mrender, mlist, model, sunflare, texture.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 #include "game/sunelev.h"
@@ -374,8 +375,6 @@ void EndTexturedDraw(void);
 f32 GetViewFov(int view);
 void DrawModelMasked(void* model, void* mtx, s32 a, u32 mask);
 void SetRenderLightColor(u32 color);
-void DebugPrint(const char* fmt, ...);
-void GamePanic(const char* fmt, ...);
 s32* GetWeatherDef(void);
 void SetSunColor(u32 color);
 void SetRenderLightDirection(TVec* dir);

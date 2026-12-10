@@ -4,6 +4,7 @@
 // Also the quality setting; the NullMixer is registered beside the real VoiceSoundMixer.
 // Talks to: voicesnd (real mixer), options, ident; used by soundmgr.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/mixer.h"
 #include "game/locstring.h"
@@ -13,8 +14,6 @@
 extern "C" {
 void* memset(void* dst, int c, size_t n);
 int strncmp(const char* a, const char* b, size_t n);
-void DebugPrint(const char* fmt, ...);  // debug print
-void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 s32 GetMilliseconds(void);                   // milliseconds
 int GetConsoleSoundMode(void);                   // sound mode
 void GetOrSetOptionFloat(int owner, const char* key, f32* value);
@@ -30,8 +29,6 @@ void IdentRegisterCallback(void (*cb)(int, int));
 void* operator new(size_t size, const char* tag);
 
 class LocString;
-extern "C" {
-}
 
 class Sound {
 public:

@@ -5,6 +5,7 @@
 // the strings.
 // Talks to: carbody (base), joint, rigid, phystask, obstacles.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/vecmul.h"
 #include "game/moduletag.h"
 #include "game/red.h"
@@ -22,7 +23,6 @@
 void* operator new(size_t size, const char* tag);
 
 extern "C" {
-void DebugPrint(const char* fmt, ...);  // debug print
 const char* GetModelName(int model);      // model name
 void GetModelBox(int model, f32* bounds);
 int ModelHasJoint(int model, const char* name);  // has joint

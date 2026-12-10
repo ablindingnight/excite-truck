@@ -2,6 +2,7 @@
 // FOV correction and the camera blend helpers ("physcam: %d != %d (tv = %d)"). Names are guesses
 // apart from the strings.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/tadds.h"
 #include "game/tscale.h"
 #include "game/moduletag.h"
@@ -476,7 +477,6 @@ f32 EaseQuadratic(f32 t, f32 a) {
 }
 
 s32 GetCarGear(CarBody* car);
-void DebugPrint(const char* fmt, ...);
 
 // The physics camera (mode 4 on a split screen or the TV output): trails the car like the chase camera
 // but swings the trailing frame round when the car drives backwards; other modes use UpdateChaseCameraMode.

@@ -5,6 +5,7 @@
 // ripple pass. Names are guesses apart from the strings.
 // Talks to: gx, tevbink, texture, drsurf, gmat.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/blendpair.h"
 #include "game/gxtex.h"
@@ -27,7 +28,6 @@
 #include <math.h>
 
 extern "C" {
-void GamePanic(const char* fmt, ...);  // fatal
 double log2(double x);
 void SetGroundLayerTexture(s32 tex, int stage);
 void* AllocDynData(u32 size);  // frame allocation

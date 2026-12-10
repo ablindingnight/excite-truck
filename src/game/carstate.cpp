@@ -2,6 +2,7 @@
 // neutral, a timer and a flag block, looked up by vehicle id. Names are guesses apart from the
 // allocation tag and message.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/carstate.h"
 #include "macros.h"
@@ -9,7 +10,6 @@
 
 extern "C" {
 void* memset(void* p, int c, size_t n);
-void DebugPrint(const char* fmt, ...);  // debug print
 }
 
 void* operator new[](size_t size, const char* tag);

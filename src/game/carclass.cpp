@@ -2,11 +2,11 @@
 // bound to its table in carclass.val, and the lookup of a chassis's class. Names are guesses.
 // Used by driver and davmap when picking vehicles.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 
 extern "C" {
 int strcasecmp(const char* a, const char* b);
-void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 ValueTable* LoadValueTable(const char* name);
 void FreeValueTable(ValueTable* t);
 }

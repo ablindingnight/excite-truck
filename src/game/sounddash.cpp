@@ -2,6 +2,7 @@
 // and adjust them and write sounds.txt. Names are guesses apart from the strings.
 // Titled "SOUND DASH". Talks to: voicesnd, spu, file, uitext.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/halfblack.h"
 
@@ -11,7 +12,6 @@
 
 extern "C" {
 int sprintf(char* s, const char* fmt, ...);
-void DebugPrint(const char* fmt, ...);  // debug print
 s32 CreateFileFromName(const char* name);       // create
 void FilePrintf(s32 fd, const char* fmt, ...);  // file printf
 void FileClose(s32* fd);                       // close

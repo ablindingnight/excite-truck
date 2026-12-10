@@ -5,6 +5,7 @@
 // lap-crossing scan and the qualify helper are placeholders. Names are guesses apart from the strings.
 // Talks to: idealline, phystask, amaster, awards, arenabnd, carbody.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/halfblack.h"
 #include "game/idealline.h"
@@ -26,8 +27,6 @@ extern "C" {
 void* memset(void* dst, int c, size_t n);
 void* memmove(void* dst, const void* src, size_t n);
 void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
-void DebugPrint(const char* fmt, ...);
-void GamePanic(const char* fmt, ...);
 }
 
 void* operator new(size_t size, const char* name);

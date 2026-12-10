@@ -5,6 +5,7 @@
 // from the strings.
 // Talks to: drtex (hardware objects), res, gndtex; used by all drawing code.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/blendpair.h"
 #include "game/asyncres.h"
@@ -91,8 +92,6 @@ void fn_802DB2C0(void* gx);
 void fn_802DB2C4(void* gx);
 void SetGroundTextureSlot(void* a, void* gx);
 u32 GetMilliseconds(void);
-void DebugPrint(const char* fmt, ...);
-void GamePanic(const char* fmt, ...);
 }
 
 struct SimpleHeap;

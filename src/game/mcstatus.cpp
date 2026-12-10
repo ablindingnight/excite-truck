@@ -6,6 +6,7 @@
 // Main types: MemCardDialogMgr, MemCardDialogBg.
 // Talks to: gtext, gart, uidraw, image, res, kernel.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/halfblack.h"
@@ -40,7 +41,6 @@ void UIHideGroup(int s);
 void ReleaseImage(u8* p);
 void ReleaseGTextFont(u8* p);
 u8* gxGetImage(const char* name);
-void DebugPrint(const char* fmt, ...);
 u8* gTextGetFont(const char* name);
 void BeginRenderFrame(void);
 void SetRenderViewport(int a, int b, s32 w, s32 h);

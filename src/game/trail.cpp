@@ -4,6 +4,7 @@
 // ground marks used by the dust trail. Names are guesses apart from the strings.
 // Talks to: efxman, partman, event, trkefx, mrender, texture.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/strfunc.h"
 #include "game/dbgflag.h"
 #include "game/vecmul.h"
@@ -166,7 +167,6 @@ void gxForgetTexture(s32 tex);
 int BeginBillboards(int n);
 void fn_802CE868(void);
 void DrawBillboardQuad(u32 color, u32 flags, f32 size, f32 x, f32 y, f32 z);
-void GamePanic(const char* fmt, ...);  // fatal
 }
 
 extern f32 __float_epsilon[];  // FLT_EPSILON

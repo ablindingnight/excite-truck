@@ -6,6 +6,7 @@
 // animated surface rings. Names are guesses apart from the strings.
 // Talks to: world (reflection pass), mrender, gndtex, model, texture.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/tadds.h"
 #include "game/moduletag.h"
 #include "game/red.h"
@@ -39,7 +40,6 @@ struct TexMtx {
 extern "C" {
 ValueTable* LoadValueTable(const char* name);
 void FreeValueTable(ValueTable* t);
-void DebugPrint(const char* fmt, ...);
 void* GetViewCar(int view);
 u8* GetCarInfo(void* cam);
 f32 GetWorldFrameTime(void);

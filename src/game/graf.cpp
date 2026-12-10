@@ -4,6 +4,7 @@
 // lightning flash overlay. Names are guesses apart from the strings.
 // Talks to: model, mlist, mrender, groundvis, res, efxman, world.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 #include "game/sunelev.h"
@@ -153,8 +154,6 @@ void fn_802AEAA8(void);
 void BuildGroundForCurrentView(void);
 void DrawGround(void);
 void fn_802B05D8(void);
-void DebugPrint(const char* fmt, ...);
-void GamePanic(const char* fmt, ...);
 }
 
 extern f32 __float_epsilon[];  // FLT_EPSILON

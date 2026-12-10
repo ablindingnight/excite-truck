@@ -2,6 +2,7 @@
 // speed with the surface under the car's wheels. Names are guesses apart from the keys and messages.
 // Talks to: sound, surftype.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/carbody.h"
 #include "game/mathutil.h"
@@ -50,7 +51,6 @@ struct SurfaceInfo {
 void* operator new(size_t size, const char* tag);
 
 extern "C" {
-void DebugPrint(const char* fmt, ...);  // debug print
 ValueTable* LoadValueTable(const char* name);
 void FreeValueTable(ValueTable* table);
 RoadSoundVoice* Create3DSound(const char* name, int flags, void* a, void* b);

@@ -3,6 +3,7 @@
 // guesses apart from the messages.
 // Talks to: file (registered there).
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include <revolution/DVD/dvd.h>
 #include <revolution/DVD/dvdfs.h>
@@ -18,8 +19,6 @@ int strncmp(const char* a, const char* b, size_t n);
 char* strcpy(char* dst, const char* src);
 void* memset(void* dst, int c, size_t n);
 void* memcpy(void* dst, const void* src, size_t n);
-void DebugPrint(const char* fmt, ...);  // debug print
-void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 void KeepSystemAlive(void);  // idle while waiting
 }
 

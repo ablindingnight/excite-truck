@@ -6,6 +6,7 @@
 // Main types: CarChunks, TerrainChunks, WoodChunks.
 // Talks to: efxman, trkefx, model, ground, random.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/modelinfo.h"
@@ -176,7 +177,6 @@ f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);
 int RandomInt(int seed, int range);
 f32 GetWorldTime(void);
 f32 GetWorldFrameTime(void);
-void GamePanic(const char* fmt, ...);
 ValueNode* FindTrackEffectNode(const char* name);
 ModelInfo* LoadModelInfo(const char* model);
 void ReleaseModelInfo(ModelInfo* m);

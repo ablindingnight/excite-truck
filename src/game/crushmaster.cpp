@@ -10,6 +10,7 @@
 // their literals pooled behind them (the original .data layout; see betarace.cpp). LoadOverlays calls Reset/Load
 // instead of inlining them, so it is compiled without inlining.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/locale.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
@@ -48,8 +49,6 @@ extern f32 gPhysicsTime;  // time
 extern "C" {
 void* memset(void* dst, int c, u32 n);
 u32 strlen(const char* s);
-void DebugPrint(const char* fmt, ...);  // debug print
-void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 int FindGradeForScore(int score);                                // grade for a score
 s32 LoadOverlayLayout(const char* name);
 s32 GetDifficultyLevel(void);

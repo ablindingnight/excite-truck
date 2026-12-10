@@ -4,6 +4,7 @@
 // the value keys and messages.
 // Talks to: difficulty and eve (event values), driver, aidriver, random, valtable.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/deity.h"
 #include "game/idealline.h"
@@ -17,8 +18,6 @@ char* strcpy(char* d, const char* s);
 char* strcat(char* d, const char* s);
 int sscanf(const char* s, const char* fmt, ...);
 void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
-void DebugPrint(const char* fmt, ...);  // debug print
-void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 int RandomIntInRange(int seed, int lo, int hi);    // random int
 f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);    // random float
 int AreRivalsEnabled(void);

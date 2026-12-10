@@ -5,13 +5,13 @@
 // Names are guesses apart from the strings.
 // Talks to: sphcoll; used by obstacles.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include <revolution/MTX/vec.h>
 #include "game/shapes.h"
 
 extern "C" {
 void* memset(void* p, int c, u32 n);
-void GamePanic(const char* fmt, ...);               // fatal: print, then exit() -> PPCHalt (never returns)
 void* MemAlloc(const char* tag, s32 size);
 void MemFreeType1(void* p);                             // MemFree
 }

@@ -4,6 +4,7 @@
 // word tables. Applying no command applies the default pose (80 zero vectors). Names are guesses apart from
 // the strings.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/vec3_init.h"
 #include "game/camframe34.h"
@@ -11,7 +12,6 @@
 extern "C" {
 void* memset(void* p, int c, u32 n);
 void* memcpy(void* d, const void* s, u32 n);
-void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 }
 
 void* operator new(size_t size, const char* tag);

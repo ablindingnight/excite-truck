@@ -6,6 +6,7 @@
 // strings.
 // Talks to: eve, ident, stats, grades, driver; pathcareer adds the concrete classes.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/locale.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
@@ -22,8 +23,6 @@ ValueTable* TryLoadValueTable(const char* name);
 void FreeValueTable(ValueTable* t);
 int GetDifficultyLevelIndex(const char* difficulty);
 const char* GetDifficultyString(const char* key, int difficulty, int event);
-void DebugPrint(const char* fmt, ...);
-void GamePanic(const char* fmt, ...);  // fatal
 }
 
 // HighScore: game/highscore.h.

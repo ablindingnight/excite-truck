@@ -5,6 +5,7 @@
 // Runs as the "SoundManager::Update" background task; also cleans up one-shot sounds.
 // Talks to: sound, mixer, voicesnd, bg, kernel.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/soundmgr.h"
 #include "game/bgobject.h"
@@ -16,8 +17,6 @@
 extern "C" {
 void* memset(void* dst, int c, size_t n);
 void* memmove(void* dst, const void* src, size_t n);
-void DebugPrint(const char* fmt, ...);  // debug print
-void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 s32 GetMilliseconds(void);                   // milliseconds
 s32 GetSoundQuality(void);                   // sound quality
 int GetCameraTarget(int a);                  // local player

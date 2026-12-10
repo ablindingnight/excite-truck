@@ -2,6 +2,7 @@
 // fatal paths (ABEND / PANIC). Names are guesses apart from the strings.
 // The log file is "log.log". Talks to: file, version.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include <stdarg.h>
 
@@ -19,7 +20,6 @@ extern "C" {
 
 void DebugVPrint(const char* fmt, va_list args, const char* prefix) {}
 
-void DebugPrint(const char* fmt, ...);
 
 int LogBuildInfo(void) {
     gLogFile = FileCreate("log.log");

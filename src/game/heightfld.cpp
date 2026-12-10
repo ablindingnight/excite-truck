@@ -6,6 +6,7 @@
 // The weighted displacement layers are the terrain morph.
 // Talks to: res, surftype; used by ground, physics and terrain drawing.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include <revolution/MTX/vec.h>
 #include "game/byteswap.h"
@@ -87,8 +88,6 @@ void ReleaseResource(void* res);
 void WaitForAsyncResourceSet(const char* name);
 void LoadSurfaceTypes(void);
 void ResetSurfaceTypes(void);
-void DebugPrint(const char* fmt, ...);
-void GamePanic(const char* fmt, ...);
 }
 
 extern f32 __float_epsilon[];  // FLT_EPSILON

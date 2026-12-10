@@ -5,6 +5,7 @@
 // (HandleKioskAttractLoop).
 // Talks to: mmain (caller), eve, unlocks, ident, profile, tutorial, gart, gtext.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/locale.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
@@ -90,7 +91,6 @@ u8 gCareerModeActive;  // career mode active
 f32 gMenuMusicBaseVolume;
 u8 gMenuMusicVolumeSaved;
 
-extern "C" void GamePanic(const char* fmt, ...);
 
 inline void KioskLoadLog(void) { GamePanic("MenuShowKioskLoadIntoGame!"); }
 

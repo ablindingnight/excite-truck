@@ -2,6 +2,7 @@
 // ring of radius 325 around the origin and kept circling at a set speed. The slot table mirrors each
 // body for the caller. Names are guesses apart from the timeout message.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/tscale.h"
 #include "game/moduletag.h"
 #include "game/floatval.h"
@@ -106,7 +107,6 @@ void GetMassListArrays(MWBody** bodies, MWWheels** wheels, MWContacts** contacts
 void PostUpdateAllCars(void);
 void fn_801BF1B4(void);
 f32 GetHeightfieldHeight(ValVec3* normal, f32 x, f32 z);  // terrain height
-void DebugPrint(const char* fmt, ...);
 }
 
 extern f32 __float_epsilon[];  // FLT_EPSILON

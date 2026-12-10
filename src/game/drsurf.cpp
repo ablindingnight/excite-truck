@@ -5,6 +5,7 @@
 // surfaces and builds and caches the per-format vertex descriptor display lists. Names are guesses apart
 // from the strings.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/vecmul.h"
 #include "game/moduletag.h"
 #include "game/surf.h"
@@ -29,8 +30,6 @@
 // SkinMtx: common.h's PlainValMatrix.
 extern "C" {
 void* memset(void* dst, int c, size_t n);
-void GamePanic(const char* fmt, ...);  // fatal
-void DebugPrint(const char* fmt, ...);  // warning print
 void* AllocDynData(u32 size);              // frame allocation
 void SetMemAlignment(int align);
 int fn_802DAC64(void);

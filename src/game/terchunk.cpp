@@ -3,6 +3,7 @@
 // models. Names are guesses apart from the file names, keys and messages.
 // Talks to: model, res, mrender.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/plainvec.h"
 #include "game/moduletag.h"
 #include "game/red.h"
@@ -17,7 +18,6 @@
 
 extern "C" {
 int sprintf(char* buf, const char* fmt, ...);
-void DebugPrint(const char* fmt, ...);  // debug print
 int ResourceExists(const char* name);       // resource exists
 ValueTable* LoadValueTable(const char* name);
 void FreeValueTable(ValueTable* table);

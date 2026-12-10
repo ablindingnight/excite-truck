@@ -4,6 +4,7 @@
 // runs it until it reports a result and fades it out again. Names are guesses apart from the strings.
 // RunWindow is the modal loop. Talks to: window, uianime, mrender, uidraw, eventq, keybd.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 #include "game/menu.h"
@@ -75,7 +76,6 @@ int UIIsLite(void);
 void fn_80230DA0(void);
 void FinishRenderFrame(void);
 void FinishVideoFrame(void);
-void GamePanic(const char* fmt, ...);
 void HideWindowGroup(Window* win, int g, f32 t);
 void ShowWindowGroup(Window* win, int g, f32 t);
 int IsWidgetGroupVisible(Window* win, int g);

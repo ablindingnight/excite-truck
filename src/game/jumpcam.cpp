@@ -3,6 +3,7 @@
 // guesses apart from the messages and keys.
 // Talks to: cammgr, phystask, ground, sound, options.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 #include "game/menu.h"
@@ -22,7 +23,6 @@ char* strncpy(char* d, const char* s, size_t n);
 char* strchr(const char* s, int c);
 char* strcat(char* d, const char* s);
 void* memset(void* p, int c, size_t n);
-void DebugPrint(const char* fmt, ...);  // debug print
 int ResourceExists(const char* name);
 ValueTable* LoadValueTable(const char* name);  // load value file
 void FreeValueTable(ValueTable* t);

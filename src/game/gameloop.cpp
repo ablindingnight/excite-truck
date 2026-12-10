@@ -8,6 +8,7 @@
 // Talks to: world, physics, overlay, escape, awards, cammgr, voldash, tedash and the other debug dashes.
 #include <string.h>
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 #include "game/menu.h"
@@ -46,7 +47,6 @@ struct ViewCam {
 
 extern "C" {
 extern f32 gDMADrawTime;  // last DMA draw time
-void DebugPrint(const char* fmt, ...);  // debug print
 int DrawTuneDash(void);
 int HandleTuneInput(u32);
 int GetLastKeyChannel(void);

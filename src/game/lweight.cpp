@@ -3,6 +3,7 @@
 // guesses apart from the file names and messages.
 // Talks to: texture, drtex, simpletga, res; used by faninfo and the terrain editor.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/mathutil.h"
@@ -12,8 +13,6 @@
 extern "C" {
 char* strchr(const char* s, int c);
 void* memset(void* dst, int c, size_t n);
-void DebugPrint(const char* fmt, ...);  // debug print
-void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 int ResourceExists(const char* name);       // resource exists
 s32 LoadTextureByName(const char* name, int flags);
 void gxForgetTexture(s32 handle);

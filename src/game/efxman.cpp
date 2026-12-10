@@ -6,6 +6,7 @@
 // fixed order.
 // Talks to: partman, sparks, skid, fire, partemit, birds, stuntpart, world.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/blendpair.h"
 #include "game/sunelev.h"
@@ -196,7 +197,6 @@ CarInfo* GetCarInfo(int i);
 EfxDriver* GetCarInfoByIndex(int i);
 s32 GetCarSecondLodModel(void* model);
 f32 GetWheelTireRadius(void* model, int wheel);
-void GamePanic(const char* fmt, ...);
 int sprintf(char* buf, const char* fmt, ...);
 void* memset(void* dst, int c, size_t n);
 void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));

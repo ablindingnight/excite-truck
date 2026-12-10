@@ -3,6 +3,7 @@
 // splashes from the cars. Names are guesses apart from the file names, value keys and messages.
 // Talks to: efxman, partman, trkefx, model, mrender, world.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/tadds.h"
 #include "game/moduletag.h"
 #include "game/modelinfo.h"
@@ -178,7 +179,6 @@ void EndStripDraw(void);
 int IsSphereOnScreen(const Vec* c, f32 r);
 s32 LoadTextureByName(const char* name, int flags);
 void gxForgetTexture(s32 tex);
-void GamePanic(const char* fmt, ...);
 void* memset(void* dst, int c, size_t n);
 }
 

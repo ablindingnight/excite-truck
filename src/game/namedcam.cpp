@@ -4,6 +4,7 @@
 // guesses apart from the strings.
 // Talks to: cammgr, camframe, phystask, loading, ground.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/carbody.h"
 #include "game/camblend.h"
@@ -90,7 +91,6 @@ int IsCameraModeAllowed(int mode) {
 
 extern "C" void GetCamPose(int slot, int type, CamPose* pose, f32* fov);
 extern "C" void QuatSlerp(f32* out, const f32* a, const f32* b, f32 t);  // slerp
-extern "C" void DebugPrint(const char* fmt, ...);  // debug print
 extern "C" f32 GetCamTransitionProgress(int i);
 
 

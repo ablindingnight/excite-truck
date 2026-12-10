@@ -5,6 +5,7 @@
 // guesses apart from the strings.
 // Talks to: options, opsound, ident, unk_8020F3B4 (track music), eventpath, locale, gtext.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/locale.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
@@ -52,8 +53,6 @@ void ShowUnlockMenu(void);
 void ShowUnitsMenu(void);
 void fn_8024C370(void);
 void ShowStatsMenu(void);
-void GamePanic(const char* fmt, ...);
-void DebugPrint(const char* fmt, ...);
 int HasMp3Tracks(void);
 s32 GetTrackMusicMode(void);
 void SetTrackMusicMode(s32 mode);

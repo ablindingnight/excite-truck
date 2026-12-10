@@ -4,6 +4,7 @@
 // messages.
 // The fade runs as the "engsnd" background task. Talks to: sound, bg, loading.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/sound.h"
@@ -12,7 +13,6 @@
 extern "C" {
 void* memset(void* dst, int c, size_t n);
 int strcmp(const char* a, const char* b);
-void DebugPrint(const char* fmt, ...);  // debug print
 ValueTable* LoadValueTable(const char* name);
 void FreeValueTable(ValueTable* table);
 void RegisterBackgroundTask(void (*fn)(void), const char* name);

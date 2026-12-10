@@ -4,6 +4,7 @@
 // Talks to: window, uiapi, uistyle, gtext, gart, image, gxcanvas, swfanim, movieinfo.
 #include <stddef.h>
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/halfblack.h"
@@ -118,10 +119,6 @@ void SetWidgetWindowResult(int result);
 
 }
 
-extern "C" {
-
-
-}
 
 extern "C" {
 // Opaque method identities only; held bodies are not reconstructed.
@@ -153,8 +150,6 @@ void ShowWindowGroup(void*,int,float);void HideWindowGroup(void*,int,float);
 }
 
 
-extern "C" {
-}
 
 
 extern "C" {
@@ -164,18 +159,12 @@ extern int gLayoutWidth,gLayoutHeight;
 
 
 struct ObservedScrollState {int size,visible,offset;};
-extern "C" {
-}
 
 
 #include "game/swfanim.h"
 #include "game/dynotex.h"
 #include "game/keycode.h"
 void* operator new(unsigned long,const char*);
-extern "C" {
-
-
-}
 
 
 struct ObservedClipRect {int left,top,right,bottom;};
@@ -188,13 +177,8 @@ void ClampBoundsToRegion(ObservedClipPrefix* self,int left,int top,int right,int
 
 
 struct ObservedValueProvider {virtual ~ObservedValueProvider();virtual void Read(void**,int*);virtual void Slot10();virtual void Slot14();virtual void Slot18();virtual void Slot1c();virtual void Slot20();virtual float Value();virtual void SetValue(float);};
-extern "C" {
-
-}
 
 
-extern "C" {
-}
 
 
 extern "C" {
@@ -285,8 +269,6 @@ int MakeWidgetToken(int x,int y);
 }
 
 extern "C" {
-}
-extern "C" {
 
 // Forward declarations of functions defined further down (all decompiled; they were empty placeholders
 // before 2026-11).
@@ -303,9 +285,6 @@ static inline void ChoiceApplyOffsetNew(ChoicePoseNew* pose,const Vec* input){Ro
 }
 
 extern "C" {
-
-}
-extern "C" {
 extern float __float_epsilon[];
 }
 static inline float ObservedArrowOffset(const float* stamp){float now=GetElapsedSeconds();float fraction=Ramp(0.3f+*stamp-now,0.0f,0.3f);return Lerp(0.0f,10.0f,fraction);}
@@ -314,15 +293,11 @@ extern "C" {
 
 struct DragViewportPrefix {char base[0x244];ObservedListViewport* state;void* first;void* second;bool dragging;char gap251[3];int direction,grabX,grabY;};
 extern const u32 gColorDarkGray,gColorWhite;void DrawClippedImageV(ObservedClipPrefix*,void*,int,int,int,int);void DrawClippedImageH(ObservedClipPrefix*,void*,int,int,int,int);
-void DebugPrint(const char*,...);
 
 extern "C" {}
 typedef UIContext CircularPoseTypedNew;
 
 
-extern "C" {
-
-}
 
 extern "C" {u32 GetSelectionColor(BottomBar*,int);extern int gLayoutWidth,gLayoutHeight;}
 extern "C" {
@@ -395,19 +370,12 @@ inline float ModelFitBoundsNew::RadiusNew() const {
  return 0.5f * (float)sqrt(zz + (xx + yy));
 }
 
-extern "C" {
-}
-extern "C" {
-
-}
 
 
 struct ProviderDrawMetrics {char unknown[0x70];float margin;};
 extern "C" {
 extern ProviderDrawMetrics* gCurrentUnits;extern float __float_epsilon[];
 int GetStyleMargin(int,int,int);float GetStyledTextWidth(int,const char*);int GetUIStyleFlags(int);
-}
-extern "C" {
 }
 
 
@@ -470,9 +438,6 @@ int IsKeyDown(int);
 }
 
 
-extern "C" {
-
-}
 
 extern "C" {
 void FreeMovieInfo(void*);
@@ -513,7 +478,6 @@ void ScrollRollingRows(ButtonList* self,int delta);
 
 
 extern "C" {
-void GamePanic(const char*,...);
 void InitTextBoxRotation(TextBox*,float,float,float);
 void SetAssetRotation(ControlButton*,float,float,float);
 void DrawTabBoxBackground(float x,float y,float width,float height);
@@ -550,9 +514,6 @@ extern "C" {
 void DrawClippedImageH(ObservedClipPrefix* context,void* image,int x,int y,int width,int);
 }
 
-extern "C" {
-
-}
 
 
 extern "C" {
@@ -561,17 +522,9 @@ void InitColumnWidget(Column*,int,int,UITable*,int,const char*,int,int,int,int,i
 static inline int InlineWidgetAbsolute(int value){return value<0?-value:value;}
 }
 
-extern "C" {
-}
 
 struct MenuTablePrefix {MenuRowPrefix rows[8];int count;};
-extern "C" {
 
-
-}
-
-extern "C" {
-}
 
 static inline float InlineWidgetInterpolate(float first,float last,float position,float duration){return first+(position/duration)*(last-first);}
 extern "C" {
@@ -579,13 +532,7 @@ void UpdateRollingRows(ButtonList* self);
 }
 
 struct ScrollbarPrefix {char base[0x244];void* view;void* track;void* marker;bool dragging;char gap251[3];int vertical;};
-extern "C" {
 
-
-}
-
-extern "C" {
-}
 
 struct FormattedChoiceDescriptor {int unknown0,font,x,y,kind,width,height;float lineHeight;char name[0x64];int option84,option88,option8c,option90,option94,option98,option9c,optiona0,optiona4;};
 
@@ -594,16 +541,9 @@ extern "C" {
 int RandomIntInRange(int,int,int);const char* GetLocalizedString(const char*);
 }
 
-extern "C" {
-
-}
 
 
-extern "C" {
-}
 
-extern "C" {
-}
 
 // The default "def_ui_model" view a ModelWidget builds when its style names no model (class name unproven): spins a
 // model about Y and fits it to the widget's rectangle. Every member is inline, so the copies follow the TU's code.
@@ -660,8 +600,6 @@ public:
     ModelFitMatrixNew matrix;   // 0x8
     float angle, speed;         // 0x38
 };
-extern "C" {
-}
 
 // Observed timed-image prefix: byte 0x264 is the fade direction, and 0x270 reverses angular motion.
 extern "C" {
@@ -673,8 +611,6 @@ extern "C" {
 extern unsigned char gControlButtonHackWarned;
 }
 
-extern "C" {
-}
 
 extern "C" {
 void DrawTabFrame(gArtSet* image,float x,float y,float width,float height);
@@ -686,8 +622,6 @@ extern "C" {
 void InitializeArtWidget(UIWidget* self,int kind,const char* name,int style,int argument,int flags,bool flag);
 }
 
-extern "C" {
-}
 
 
 
@@ -699,32 +633,19 @@ extern "C" {
 void InitTextBoxRotation(TextBox* self,float x,float y,float z);
 }
 
-extern "C" {
 
-}
 
-extern "C" {
-
-}
-
-extern "C" {
-}
 
 extern "C" {
 void InitColumnWidget(Column* self,int width,int height,UITable* list,int column,const char* font,int flags,int value,int unused,int first,int second,int rowHeight,int third);
 }
 
-extern "C" {
-}
 
-extern "C" {
-}
 
 extern "C" {
 typedef unsigned int GroupSearchWordNew;
 typedef struct GroupSearchContextNew {char base[0x238];GroupSearchWordNew group;} GroupSearchContextNew;
 typedef struct GroupSearchProxyNew {char base[0x14];GroupSearchContextNew* context;} GroupSearchProxyNew;
-void GamePanic(const char*,...);
 int GetControlGroup(GroupSearchProxyNew* self);
 
 }
@@ -760,8 +681,6 @@ float GetElapsedSeconds(void);
 // Remaining opaque graphics imports are bounded views, not recovered original headers.
 }
 
-extern "C" {
-}
 
 
 extern "C" {extern const u32 gColorDarkGray,gColorWhite;

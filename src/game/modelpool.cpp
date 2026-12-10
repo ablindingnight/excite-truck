@@ -2,10 +2,10 @@
 // evicting the least recently used loaded model when every slot is busy. Names are guesses.
 // Allocation tag "modpool". Talks to: loadpool, model.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 
 extern "C" {
-void DebugPrint(const char* fmt, ...);  // debug print
 char* strcpy(char* d, const char* s);
 void FreeModelPrims(s32 model);
 void ReleaseModel(s32 inst);

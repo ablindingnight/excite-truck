@@ -7,6 +7,7 @@
 // mirror mode; its input always goes through a Recorder that stores each tick's input for replays.
 // Talks to: carbody, physdriver, aidriver, physics, amaster, options.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/dbgflag.h"
 #include "game/moduletag.h"
 #include "game/red.h"
@@ -95,7 +96,6 @@ u8* GetPhysStats(void);
 s32 GetDeityCarLap(s32 car);
 f32 fn_8018AE3C(CarBody* car);
 f32 fn_8018AE4C(CarBody* car);
-void DebugPrint(const char* fmt, ...);
 }
 
 void operator delete(void* p);
@@ -120,9 +120,6 @@ u8 lbl_8055E52A;
 u8 gAirliftEnabled;
 u8 gAirliftHeld;
 
-extern "C" {
-
-}  // extern "C"
 
 class PcGameMode {
 public:
@@ -402,9 +399,6 @@ HybridDriver::HybridDriver(u32 a, u32 b) {
     lbl_8055A468 = 0.5f > v ? 0.5f : v;
 }
 
-extern "C" {
-
-}  // extern "C"
 
 extern u8 gForceAiDriver;
 int OptProfile(void);
@@ -475,8 +469,6 @@ struct Recorder : public RecorderIface {
     }
 };
 
-extern "C" {
-}  // extern "C"
 
 HybridDriver::~HybridDriver(void) {
     if (fn_801B6668()) {

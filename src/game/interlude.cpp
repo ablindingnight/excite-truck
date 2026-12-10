@@ -5,6 +5,7 @@
 // gInterludePlayer is still addressed by offsets in places. Names are guesses apart from the strings.
 // Talks to: phystask (car placement), cammgr (camera takeover), world, dashhelper, file.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 #include "game/halfblack.h"
@@ -217,8 +218,6 @@ char* strcpy(char* dst, const char* src);
 char* strncpy(char* dst, const char* src, size_t n);
 size_t strlen(const char* s);
 int strcmp(const char* a, const char* b);
-void DebugPrint(const char* fmt, ...);
-void GamePanic(const char* fmt, ...);
 int sprintf(char* dst, const char* fmt, ...);
 double atof(const char* s);
 int atoi(const char* s);
@@ -2779,7 +2778,6 @@ void DrawInterludeEventDetails(const InterludeEvent* e, int x, int y, int h) {
         break;
     }
     default:
-        void GamePanic(const char* fmt, ...);
         GamePanic("Unhandled event type %d in display_action()", e->type);
         break;
     }

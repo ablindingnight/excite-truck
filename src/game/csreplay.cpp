@@ -3,10 +3,10 @@
 // CSReplayStartReplayPlayback / CSReplayEndReplayPlayback are named from its messages.
 // Talks to: recordmgr.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 
 extern "C" {
-void DebugPrint(const char* fmt, ...);  // debug print
 void UnlockRaceResults(void);
 void LockRaceResults(void);
 }

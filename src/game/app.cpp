@@ -9,6 +9,7 @@
 #include <string.h>
 #include <stdio.h>
 #include "game/common.h"
+#include "game/log.h"
 #include "game/locale.h"
 #include "game/moduletag.h"
 #include "game/red.h"
@@ -48,7 +49,6 @@ void LoadTimerInit(void);
 extern "C" {
 int strcasecmp(const char* a, const char* b);
 
-void DebugPrint(const char* fmt, ...);  // debug print
 
 void GetCurrentDate(void* time);
 void SeedRandomGenerator(int id, u32 seed_hi, u32 seed_lo);

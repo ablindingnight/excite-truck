@@ -7,6 +7,7 @@
 // DrawWorld / DrawWorldView draw each view.
 // Talks to: physics, carmodel, efxman, event, terchunk, camproj, cenvmap, trackobj, wheelmod.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/red.h"
@@ -138,8 +139,6 @@ int strcmp(const char* a, const char* b);
 int strncasecmp(const char* a, const char* b, u32 n);
 char* strstr(const char* s, const char* t);
 f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);  // random float
-void DebugPrint(const char* fmt, ...);
-void GamePanic(const char* fmt, ...);
 s32 GetMilliseconds(void);  // milliseconds
 s64 GetMicroseconds(void);  // OSGetTime
 void KeepSystemAlive(void);

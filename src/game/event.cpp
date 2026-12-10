@@ -4,12 +4,12 @@
 // Main functions: RegisterEventHandler, DispatchEventQueue. Effects such as sparks, fire and fences
 // register handlers; world is the caller.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 
 extern "C" {
 void* memset(void* dst, int c, u32 n);
 void* memcpy(void* dst, const void* src, u32 n);
-void GamePanic(const char* fmt, ...);
 }
 
 typedef int (*EventHandler)(void* ev);

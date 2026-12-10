@@ -4,6 +4,7 @@
 // stepping and 0..1 fractions for sliders. Names are guesses apart from the allocation tags.
 // Talks to: stats; used by uiapi and many menu screens.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
 
@@ -107,7 +108,6 @@ char* StringList::Get(int i, int* flag) const {
     return 0;
 }
 
-extern "C" void DebugPrint(const char* fmt, ...);  // debug print
 
 // Not in the shipped game (stripped by the linker); kept for its string.
 extern "C" void StringListCheck(StringList* l, int i) {

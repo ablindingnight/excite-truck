@@ -2,6 +2,7 @@
 // and wheel, the wireframe and cache flags, with key handlers for them. Names are guesses.
 // Talks to: uitext, texture.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 #include "game/blendpair.h"
@@ -9,7 +10,6 @@
 
 extern "C" {
 int sprintf(char* buf, const char* fmt, ...);
-void DebugPrint(const char* fmt, ...);  // debug print
 void BeginUIText(void);
 void EndUITextDraw(void);
 void DrawUIText(int x, int y, const char* s, u32 color);

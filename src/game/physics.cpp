@@ -6,6 +6,7 @@
 // PhysicsGetStatePacked, whose wait for the next tick paces the game in normal play.
 // Talks to: phystask, animobj (binding), world, recordmgr, physdriver, mixer.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/mathutil.h"
 #include "game/moduletag.h"
 #include "game/red.h"
@@ -19,8 +20,6 @@ char* strcpy(char* dst, const char* src);
 void* memset(void* dst, int c, u32 n);
 void* memcpy(void* dst, const void* src, u32 n);
 void* memmove(void* dst, const void* src, u32 n);
-void DebugPrint(const char* fmt, ...);  // debug print
-void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 void ClearWeatherLoaded(void);
 void InvalidateWeatherSettings(void);
 void PhysTaskResetMorphs(void);

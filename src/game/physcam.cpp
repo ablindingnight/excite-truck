@@ -3,6 +3,7 @@
 // pit-mode checks and the angle/range helpers. Names are guesses apart from the strings.
 // Also the TV camera views. Talks to: cammgr, camstate, namedcam, idealline, ground, res.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/carbody.h"
 #include "game/raceopts.h"
@@ -325,7 +326,6 @@ void TileCamRegionLongitudes(LineFollower* line, u32 id) {
     }
 }
 
-void DebugPrint(const char* fmt, ...);  // debug print
 int fn_801B526C(void);
 ILPos fn_80136414(const LineFollower* f, u32 x);  // idealline: returns the ILPos by value
 u32 GetAbsoluteIlpos(LineFollower* f, const ILPos* p);
@@ -480,7 +480,6 @@ extern f32 gFreeCamPose[12];    // last camera frame
 int RandomIntInRange(int seed, int lo, int hi);  // random int
 int IsPhysicsPaused(void);
 u32 GetMilliseconds(void);
-void GamePanic(const char* fmt, ...);  // fatal
 void ResetGroundHint(s16* h);
 int SnapToGroundWithHint(s16* h, f32* pos);
 f32 GetGroundHeightWithHint(s16* h, f32 x, f32 z);
@@ -1124,9 +1123,6 @@ int CamRegion::Weight(CarBody* car, f32* weight, int type) {
     }
     return ok;
 }
-extern "C" {
-
-}  // extern "C"
 
 // One "cam" table: position, extras, field of view ("new_fov", or old-style "fov" * 0.75), type and
 // flags, plus an optional end pose ("x_a"...) the camera moves to.
@@ -1393,6 +1389,3 @@ static void SaveCameras(void) {
 }
 
 CamRegion::~CamRegion(void) {}
-extern "C" {
-
-}  // extern "C"

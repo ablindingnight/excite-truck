@@ -4,6 +4,7 @@
 // The rider figure in the truck; its pose blends from the car's motion.
 // Talks to: boneset, joint, model, carmodel (owner).
 #include "game/common.h"
+#include "game/log.h"
 #include "game/tadds.h"
 #include "game/moduletag.h"
 #include "game/carbody.h"
@@ -23,7 +24,6 @@
 
 extern "C" {
 int FindJointMatrixByName(u8* skel, const char* name, u8** bone);
-void DebugPrint(const char* fmt, ...);
 void FreeJoint(u8* p);
 void DeletePSysObj(u8* p);
 void fn_801E598C(u8* p);
@@ -123,7 +123,6 @@ u8* GetModelBoneSet(s32 model);
 void CopyBoneSet(u8* skel, DBone* out, int* n);
 void GetJointPosition(ValVec3* out, u8* helper);
 void GetJointMatrix(PlainValMatrix* out, u8* helper);
-void GamePanic(const char* fmt, ...);
 u8* CreatePSysObj(int nPart, int nStick, int nAnchor);
 void InitPSys(u8* sys, int nv, const DVertDesc* v, int ne, const DEdgeDesc* e, int np, const DPinDesc* p);
 }

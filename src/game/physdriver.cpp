@@ -3,6 +3,7 @@
 // the button event messages. Names are guesses apart from the strings.
 // Talks to: rjoy, joy, inputbind, options, playcar, phystask.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/joy.h"
 #include "game/mathutil.h"
@@ -13,8 +14,6 @@ void* operator new(size_t size, const char* tag);
 
 extern "C" {
 void StopRumble(int ch);
-void DebugPrint(const char* fmt, ...);
-void GamePanic(const char* fmt, ...);
 void fn_802E8524(int a, int ch);
 void SetRemoteRumble(int ch, f32 a, f32 b);
 void fn_802E85A8(int ch, f32 a, f32 b, f32 c);

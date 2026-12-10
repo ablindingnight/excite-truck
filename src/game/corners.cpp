@@ -3,6 +3,7 @@
 // guesses apart from the messages.
 // Allocation tag "corner-alloc". Talks to: rigid, ground, sphcoll.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/vecmul.h"
 #include "game/tadds.h"
 #include "game/tscale.h"
@@ -19,7 +20,6 @@
 extern "C" {
 int QueryGroundAt(s16* hint, RVec3* hit, RVec3* n, u32* flags, f32 x, f32 z);  // ground contact under a point
 f32 CalculateContactImpulse(const RVec3* pos, const RVec3* vel, const RMat33* invI, const RVec3* at, const RVec3* n, f32 mass, f32 e);  // contact impulse
-void DebugPrint(const char* fmt, ...);
 }
 
 extern f32 __float_epsilon[];  // FLT_EPSILON

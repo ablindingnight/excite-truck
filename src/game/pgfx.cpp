@@ -2,6 +2,7 @@
 // text at a projected point, ...) and returns each event's size. Names are guesses apart from the message.
 // The handler is pgfx_handler; the events come from physics. Talks to: event, dbgdraw, mrender, dashhelper.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 
@@ -37,7 +38,6 @@ void DrawAxisIndicator(const ValVec3* p, f32 a, f32 b);
 void TransformWorldToScreen(const ValVec3* p, ValVec3* out);
 int IsScreenPointVisible(ValVec3* p, f32 margin);
 void DrawTextWithBackground(int x, int y, const char* text);
-void GamePanic(const char* fmt, ...);
 void RegisterEventHandler(int (*handler)(const PGfxEvent*), int kind);
 void EventUnInstallHandler(int (*handler)(const PGfxEvent*));
 

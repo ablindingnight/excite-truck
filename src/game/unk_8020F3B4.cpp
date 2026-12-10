@@ -1,4 +1,5 @@
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 // Code 0x8020F3B4-0x802114F4, imported verbatim from the upstream project (github.com/orangedude27/excite-truck,
 // CC0; file src/auto/text_8020F3B4_.c), where its functions match exactly. Unit name is provisional.
@@ -93,7 +94,6 @@ extern char gRaceSongName[0x40];
 extern int IsResourceSetLoaded(const char *name);
 extern void WaitForResourceSet(const char *name);
 extern void LoadMp3Resource(int slot, const char *name);
-extern void DebugPrint(const char *, ...);
 
 void LoadTrackMusicFiles(void) {
     char buf[0x40];
@@ -283,7 +283,6 @@ extern long gTrackMusicPage;
 extern long gTrackMusicPageCount;
 extern void *GetEvent__Fi(long);
 extern long RequestMp3Abort(void);
-extern void DebugPrint(const char *, ...);
 }  // extern "C"
 // The current event's info object (event + 0x20); slot 0x18 looks up a string by key.
 class EventInfo {
@@ -965,9 +964,6 @@ extern "C" void UpdateTrackMusicMenu(void) {
         gTrackMusicPage = 0;
     }
 }
-extern "C" {
-
-}  // extern "C"
 extern "C" void OpenTrackMusicMenu(void) {
     long mode;
     long n;

@@ -4,6 +4,7 @@
 // Settings "music_volume" and "player_music_vol"; runs as the "music" background task.
 // Talks to: sound, options, ident, bg.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/mathutil.h"
 #include "game/identevent.h"
@@ -60,7 +61,6 @@ void IdentRegisterCallback(void (*cb)(int, int));
 
 extern "C" {
 int sprintf(char* buf, const char* fmt, ...);
-void DebugPrint(const char* fmt, ...);  // debug print
 s32 GetMilliseconds(void);                   // milliseconds
 void GetOrSetOptionFloat(int owner, const char* key, f32* value);
 void SetOptionFloatValue(int owner, const char* key, f32 value);

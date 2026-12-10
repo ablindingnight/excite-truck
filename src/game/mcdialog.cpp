@@ -4,6 +4,7 @@
 // Prompts cover out of room, corrupt, not found and the like.
 // Talks to: kernel, uitable, opsound.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/halfblack.h"
 #include "game/menu.h"
@@ -29,7 +30,6 @@ void UIShowGroup(int sound);
 void UiAnimeTick(int which, f32* out, f32 t);
 s32 GetMilliseconds(void);  // milliseconds
 int IsMemCardPresent(void);
-void DebugPrint(const char* fmt, ...);  // debug print
 int ShowYesNoDialogWithPoll(const char* title, const char* msg, int (*poll)(int*));
 }
 

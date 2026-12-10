@@ -4,6 +4,7 @@
 // Main types: CarUIModel, CarUIScreen; the resource loaders are asynchronous.
 // Talks to: model, wheelmod, mrender, cenvmap, res (loading); used by garage and other menu screens.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/strfunc.h"
 #include "game/tscale.h"
 #include "game/moduletag.h"
@@ -75,7 +76,6 @@ void DrawModelShadowVolume(s32 model, const CarUIFrame* f, s32 mat, f32 t);
 u32 ParseHexMask(const char* s);
 const CarUIFrame* GetCameraMatrix(void);
 void SetRenderLightDirection(const Vec* dir);
-void GamePanic(const char* fmt, ...);
 }
 
 
@@ -495,7 +495,6 @@ void CopyScreenTexture(void);
 s32 LoadTextureByName(const char* name, int flags);
 void gxForgetTexture(s32 tex);
 int IsTakingScreenshot(void);
-void DebugPrint(const char* fmt, ...);
 }
 
 void* operator new(size_t size, const char* name);

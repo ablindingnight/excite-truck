@@ -5,6 +5,7 @@
 // Talks to: kernel (reset callback, clock), homebtn, discerr, sysconfig (rumble setting), mem, spu (remote
 // speaker). Used by joy, physdriver, phystask, contmenu, controls, escape and mroll.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/joy.h"
 #include <revolution/KPAD/KPAD.h>
@@ -15,7 +16,6 @@
 
 extern "C" {
 void* memset(void* dst, int c, size_t n);
-void DebugPrint(const char* fmt, ...);
 s32 GetMilliseconds(void);  // milliseconds
 int IsDiscErrorActive(void);
 u8 IsRumbleEnabled(void);

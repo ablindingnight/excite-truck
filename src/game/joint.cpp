@@ -3,6 +3,7 @@
 // messages.
 // Pool "Joint Pool". Talks to: model, res; used by cardmg, carmodel and drivmod.
 #include "game/common.h"
+#include "game/log.h"
 #include "game/moduletag.h"
 #include "game/pool.h"
 #include "game/math_types.h"
@@ -14,7 +15,6 @@ char* strchr(const char* s, int c);
 char* strcpy(char* dst, const char* src);
 int strcasecmp(const char* a, const char* b);
 int sscanf(const char* s, const char* fmt, ...);
-void DebugPrint(const char* fmt, ...);  // debug print
 int ResourceExists(const char* name);       // resource exists
 s32 mrModelLoad(const char* name, int a, int b);
 void mrModelUnload(s32 inst);
@@ -31,8 +31,6 @@ public:
 
 // Mtx33: math_types.h's Mat3 (the joint's rotation rows).
 
-extern "C" {
-}
 
 // One joint record in a model's MRJT chunk: "name model" and the joint's transform.
 struct JointEntry {
