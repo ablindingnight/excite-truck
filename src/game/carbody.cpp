@@ -1249,14 +1249,6 @@ f32 fn_801DCEC0(s16 id, f32 x, f32 z);  // heightfld.cpp defines it with the sam
 
 extern "C" {
 
-// Before a physics step: copy the solver's wheel ground points/normals in, run the timers (stun, wheelie, air,
-// boost, heat, spin), apply the self-righting, stunt, landing, ramp, water, slope and steering forces/torques,
-// track boost/overheat state and tricks (flips and spins counted while airborne), and drive the sound/FX hooks.
-/* Helper name unproven: eases the stored ground normal towards a new one */
-static inline void EaseNormal(CarBody* p, f32 t, const RVec3& up) {
-    RVec3 n(Lerp(p->f25A4.x, up.x, t), Lerp(p->f25A4.y, up.y, t), Lerp(p->f25A4.z, up.z, t));
-    p->f25A4 = n;
-}
 /* Helper name unproven: world up crossed with a vector */
 static inline void UpCross(RVec3* out, const Vec* v) {
     RVec3 y(0.0f, 1.0f, 0.0f);
@@ -1282,6 +1274,9 @@ static inline f32 PhysicsTime() { return gPhysicsTime; }
 static inline f32 BodyRollInput(CarBody* cb) { return cb->rollInput; }
 // PROVISIONAL: caller pitch and returned desired-nose ownership are unproven.
 static inline f32 DesiredNose(f32 pitch, f32 nose) { return 0.25f * pitch - nose; }
+// Before a physics step: copy the solver's wheel ground points/normals in, run the timers (stun, wheelie, air,
+// boost, heat, spin), apply the self-righting, stunt, landing, ramp, water, slope and steering forces/torques,
+// track boost/overheat state and tricks (flips and spins counted while airborne), and drive the sound/FX hooks.
 void PreStepCarBody(CarBody* p) {
     CbSolContact* sol;
     if (IsLoadingActive()) {
@@ -1424,7 +1419,7 @@ void PreStepCarBody(CarBody* p) {
     b.y = p->wheels[1].plane.ground[1] - p->wheels[2].plane.ground[1];
     b.z = p->wheels[1].plane.ground[2] - p->wheels[2].plane.ground[2];
     PSVECCrossProduct(&a, &b, &up);
-    EaseNormal(p, 0.05f, up);
+    p->f25A4 = RVec3(Lerp(p->f25A4.x, up.x, 0.05f), Lerp(p->f25A4.y, up.y, 0.05f), Lerp(p->f25A4.z, up.z, 0.05f));
     f32 len = PSVECMag(&p->f25A4);
     if (len > 0.01f) {
         f32 inv = 1.0f / len;
@@ -2946,7 +2941,6 @@ static inline CbShape* ShapeAt(CarBody* p, int i) {
 }
 
 // A 3x4 frame: rotation rows, then the position.
-
 
 
 f32 fn_801E9DD0(s16* surface, f32 x, f32 z);
