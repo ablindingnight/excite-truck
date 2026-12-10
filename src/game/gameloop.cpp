@@ -167,27 +167,27 @@ int TakeRestartRequest(void);
 int TakeReplayRequest(void);
 }
 
-void fn_8013A1F4(void);
-int fn_8013A1F8(int key);
-void fn_801AE5A4(void);
-int fn_801AE59C(int key);
+void AiStubModeDraw(void);
+int AiStubModeKey(int key);
+void Stub6ModeDraw(void);
+int Stub6ModeKey(int key);
 void DrawLodDebugInfo(void);
 int HandleDebugInput(int key);
-void fn_801B3284(void);
-int fn_801B327C(int key);
-void fn_80127958(void);
-int fn_8012795C(int key);
+void DeityModeDraw(void);
+int DeityModeKey(int key);
+void ProfModeDraw(void);
+int ProfModeKey(int key);
 void fn_8018BF5C(void);
 int fn_8018BF54(int key);
 void DrawSoundDashMenu(void);
 int HandleSoundControlInput(int key);
 void fn_80296070(void);
 int fn_80296068(int key);
-void fn_80204008(void);
-int fn_8020400C(int key);
-void fn_80204004(void);
-void fn_80203FFC(void);
-void fn_80204000(void);
+void TerrEditModeDraw(void);
+int TerrEditModeKey(int key);
+void TerrEditModeUpdate(void);
+void TerrEditModeEnter(void);
+void TerrEditModeLeave(void);
 void DrawInterludeEditor(void);
 int HandleInterludeKey(int key);
 void DrawArenaPage(void);
@@ -197,7 +197,7 @@ void EnterArenaPage(void);
 void LeaveArenaPage(void);
 void DrawArtAnimViewer(void);
 int HandleArtTimingKey(int key);
-void fn_80265D94(void);
+void Stub16ModeDraw(void);
 void DrawVolumeDash(void);
 int HandleVolumeDashKey(int key);
 void UpdateVolumeDash(void);
@@ -213,11 +213,11 @@ int HandleTedashKey(int key);
 void UpdateTedash(void);
 void EnterTedash(void);
 void LeaveTedash(void);
-void fn_80148218(void);
-int fn_8014821C(int key);
-void fn_80148224(void);
-void fn_80148228(void);
-void fn_8014822C(void);
+void OvEditModeDraw(void);
+int OvEditModeKey(int key);
+void OvEditModeUpdate(void);
+void OvEditModeEnter(void);
+void OvEditModeLeave(void);
 void DrawTrackMusicMenu(void);
 int HandleTrackMusicKey(int key);
 void UpdateTrackMusicMenu(void);
@@ -256,27 +256,27 @@ void DrawDemoText(void);
 GameModeEntry gGameModeTable[25] = {
     {DrawRaceOverlay, HandleRaceOverlayKey, NULL, NULL, NULL},
     {DrawEscapeMenu, HandleEscapeMenuKey, UpdateMissingController, EnterEscapeMenu, LeaveEscapeMenu},
-    {fn_8013A1F4, fn_8013A1F8, NULL, NULL, NULL},
-    {fn_801AE5A4, fn_801AE59C, NULL, NULL, NULL},
+    {AiStubModeDraw, AiStubModeKey, NULL, NULL, NULL},
+    {Stub6ModeDraw, Stub6ModeKey, NULL, NULL, NULL},
     {DrawLodDebugInfo, HandleDebugInput, NULL, NULL, NULL},
     {fn_80007498, NULL, NULL, NULL, NULL},
     {fn_8000AD20, fn_8000AD24, NULL, NULL, NULL},
-    {fn_801B3284, fn_801B327C, NULL, NULL, NULL},
-    {fn_80127958, fn_8012795C, NULL, NULL, NULL},
+    {DeityModeDraw, DeityModeKey, NULL, NULL, NULL},
+    {ProfModeDraw, ProfModeKey, NULL, NULL, NULL},
     {fn_8018BF5C, fn_8018BF54, NULL, NULL, NULL},
     {DrawSoundDashMenu, HandleSoundControlInput, NULL, NULL, NULL},
     {fn_80296070, fn_80296068, NULL, NULL, NULL},
     {DrawDemoText, NULL, NULL, NULL, NULL},
-    {fn_80204008, fn_8020400C, fn_80204004, fn_80203FFC, fn_80204000},
+    {TerrEditModeDraw, TerrEditModeKey, TerrEditModeUpdate, TerrEditModeEnter, TerrEditModeLeave},
     {DrawInterludeEditor, HandleInterludeKey, NULL, NULL, NULL},
     {DrawArenaPage, HandleArenaPageKey, UpdateArenaPage, EnterArenaPage, LeaveArenaPage},
     {DrawArtAnimViewer, HandleArtTimingKey, NULL, NULL, NULL},
-    {fn_80265D94, NULL, NULL, NULL, NULL},
+    {Stub16ModeDraw, NULL, NULL, NULL, NULL},
     {DrawVolumeDash, HandleVolumeDashKey, UpdateVolumeDash, OpenVolumeDash, CloseVolumeDash},
     {DrawTuneMode, HandleTuneModeKey, NULL, fn_80204A50, NULL},
     {DrawGarageTweaks, HandleGarageInput, NULL, ResetTweakFadeTimer, LeaveGarageTweaks},
     {DrawTedash, HandleTedashKey, UpdateTedash, EnterTedash, LeaveTedash},
-    {fn_80148218, fn_8014821C, fn_80148224, fn_80148228, fn_8014822C},
+    {OvEditModeDraw, OvEditModeKey, OvEditModeUpdate, OvEditModeEnter, OvEditModeLeave},
     {fn_8000AC98, fn_8000AC9C, fn_8000ACA4, fn_8000ACA8, fn_8000ACAC},
     {DrawTrackMusicMenu, HandleTrackMusicKey, UpdateTrackMusicMenu, OpenTrackMusicMenu, CloseTrackMusicMenu},
 };

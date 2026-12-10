@@ -1404,15 +1404,15 @@ LayoutOffset::~LayoutOffset(void) {
     gOverlayOffsetY = oy;
 }
 
-extern "C" void fn_80148218(void) {}
+extern "C" void OvEditModeDraw(void) {}
 
-extern "C" int fn_8014821C(int key) { return 0; }
+extern "C" int OvEditModeKey(int key) { return 0; }
 
-extern "C" void fn_80148224(void) {}
+extern "C" void OvEditModeUpdate(void) {}
 
-extern "C" void fn_80148228(void) {}
+extern "C" void OvEditModeEnter(void) {}
 
-extern "C" void fn_8014822C(void) {}
+extern "C" void OvEditModeLeave(void) {}
 
 inline BoxCmd* OverlayCmd::BoxAt(int i) {
     return &boxes->a.data[i];

@@ -31,11 +31,11 @@ void fn_80203FE8(void) {}
 void fn_80203FEC(void) {}
 f32 fn_80203FF0(void) { return 0.0f; }
 void fn_80203FF8(void) {}
-void fn_80203FFC(void) {}
-void fn_80204000(void) {}
-void fn_80204004(void) {}
-void fn_80204008(void) {}
-int fn_8020400C(int) { return 0; }
+void TerrEditModeEnter(void) {}
+void TerrEditModeLeave(void) {}
+void TerrEditModeUpdate(void) {}
+void TerrEditModeDraw(void) {}
+int TerrEditModeKey(int) { return 0; }
 void fn_80204014(void*, void*, void*) {}
 void fn_80204018(void*, void*) {}
 void fn_8020401C(void*) {}

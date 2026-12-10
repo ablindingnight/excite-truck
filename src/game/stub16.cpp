@@ -48,7 +48,7 @@ void fn_80265D8C(void*) {}
 
 void fn_80265D90(void) {}
 
-void fn_80265D94(void) {}
+void Stub16ModeDraw(void) {}
 
 int fn_80265D98(void) { return 0; }
 

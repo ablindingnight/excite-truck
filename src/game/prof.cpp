@@ -176,9 +176,9 @@ void ResetProf(void) {
 
 u32 fn_80127954(void) { return GetMilliseconds(); }
 
-void fn_80127958(void) {}
+void ProfModeDraw(void) {}
 
-int fn_8012795C(int) { return 0; }
+int ProfModeKey(int) { return 0; }
 
 void fn_80127964(void) {}
 

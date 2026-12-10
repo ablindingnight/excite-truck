@@ -15,9 +15,9 @@ void fn_8013A1EC(void) {}
 
 void fn_8013A1F0(void) {}
 
-void fn_8013A1F4(void) {}
+void AiStubModeDraw(void) {}
 
-int fn_8013A1F8(int) { return 0; }
+int AiStubModeKey(int) { return 0; }
 
 void fn_8013A200(s32 idx) {}
 

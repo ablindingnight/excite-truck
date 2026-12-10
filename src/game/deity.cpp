@@ -1286,9 +1286,9 @@ void UpdateQualifyInfo(int i, s32 start, f32 qual) {
     gDeityProxyList[i].state.qual = qual;
 }
 
-int fn_801B327C(int) { return 0; }
+int DeityModeKey(int) { return 0; }
 
-void fn_801B3284(void) {}
+void DeityModeDraw(void) {}
 
 }  // extern "C"
 

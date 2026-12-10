@@ -8,9 +8,9 @@ u8 gSkipLeftoverMaskedDraw;
 
 extern "C" {
 
-int fn_801AE59C(int) { return 0; }
+int Stub6ModeKey(int) { return 0; }
 
-void fn_801AE5A4(void) {}
+void Stub6ModeDraw(void) {}
 
 void fn_801AE5A8(void) {}
 
