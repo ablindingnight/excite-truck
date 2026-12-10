@@ -83,6 +83,7 @@ public:
     PSys(int nPart, int nStick, int nAnchor, int nLink);
     ~PSys(void);
     const RVec3& Pos(int i) const { return pos[i]; }  /* Helper name unproven */
+    s32 Count(void) const { return nPart; }
     u8* mem;            // offset 0x0
     s32 maxPart;        // offset 0x4
     s32 maxStick;       // offset 0x8
@@ -511,11 +512,6 @@ void SetPanelVelocity(PSys* s, const RVec3* vel, const RVec3* at, const RVec3* a
     SetBodyVelocity(s, vel, at, avel);
 }
 
-/* Helper name unproven: accessor for the particle count (a getter; the call-site value goes through it). */
-static inline s32 PSysCount(PSys* s) {
-    return s->nPart;
-}
-
 /* Helper name unproven. */
 static inline void ApplyAcceleration(PSys* s, const RVec3* a) {
     for (int i = 0; i < s->nPart; i++) {
@@ -530,7 +526,7 @@ void StepPSysAndGetPoints(PSys* s, RVec3* out, s32* n, const RVec3& org, const R
     TScale(&a, &f, 1.0f / Lb(200.0f));
     ApplyAcceleration(s, &a);
     StepPSys(s);
-    s32 k = PSysCount(s);
+    s32 k = s->Count();
     for (int j = 0; j < s->nPart; j++) {
         Set(out, &s->Pos(j));
         out++;
