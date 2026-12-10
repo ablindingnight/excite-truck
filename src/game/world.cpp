@@ -177,7 +177,7 @@ void InitRaceAi(RaceSetup* s);
 void InitTrackObjects(RaceSetup* s);
 void fn_80265D8C(RaceSetup* s);
 void fn_801DCE0C(int a);
-void fn_801FC8DC(RaceSetup* s);
+void LoadTrackGrafForRace(RaceSetup* s);
 void LoadEventTable(EventInfo* ev);
 void fn_801FA298(RaceSetup* s);
 void fn_801EC11C(void);
@@ -213,7 +213,7 @@ void fn_801FFB70(void);
 void FreeWheelMods(void);
 void FreeEnvMaps(void);
 void ClearTextureRemaps(void);
-void fn_801FC900(void);
+void UnloadTrackGrafForRace(void);
 void ShutdownEfxSystems(void);
 void fn_8000D7F4(RaceSetup* s);
 void fn_80136768(void);
@@ -430,7 +430,7 @@ void WorldBeginCommon(RaceSetup* s) {
     fn_80265D8C(s);
     LoadTimerMark("load track", 500.0f);
     fn_801DCE0C(0);
-    fn_801FC8DC(s);
+    LoadTrackGrafForRace(s);
     LoadEventTable(GetEvent(s->opts.event));
     fn_80127464();
     fn_801FA298(s);
@@ -511,7 +511,7 @@ void WorldEndCommon(RaceSetup* s) {
     FreeWheelMods();
     FreeEnvMaps();
     ClearTextureRemaps();
-    fn_801FC900();
+    UnloadTrackGrafForRace();
     ShutdownEfxSystems();
     if (!lbl_8055EB11) {
         fn_8000D7F4(s);

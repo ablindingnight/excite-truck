@@ -18,8 +18,8 @@ void UpdateModelHandlers(void);
 void SetRenderClearColor(u32 color);
 void SetFogColor(u32 color);
 void StoreAndSetFogRange(f32 r, f32 g, f32 b);
-void fn_801FC904(void);
-void fn_801FC908(int a);
+void PrepareTrackGrafView(void);
+void DrawTrackGrafView(int a);
 void DrawSkyAndLightning(void);
 }
 
@@ -96,11 +96,11 @@ void fn_801EA400(void) { UpdateModelHandlers(); }
 void DrawSkyAndTrack(int unused, int arg) {
     f32 fov = GetViewFov(-1);
     SetupViewProjectionWithFov(-1, fov);
-    fn_801FC904();
+    PrepareTrackGrafView();
     fn_801EA28C(-1, fov);
     DrawSkyAndLightning();
     SetupViewProjectionWithFov(-1, fov);
-    fn_801FC908(arg);
+    DrawTrackGrafView(arg);
 }
 
 int fn_801EA470(void) { return gUseFixedNearFar; }

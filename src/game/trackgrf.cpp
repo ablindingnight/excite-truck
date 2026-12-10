@@ -19,17 +19,17 @@ void LoadTrackGraf(void) {
     LoadGrafResource("track.grf");
 }
 
-void fn_801FC8D8(void) { UnloadGrafResource(); }
+void UnloadTrackGraf(void) { UnloadGrafResource(); }
 
-int fn_801FC8DC(void*) {
+int LoadTrackGrafForRace(void*) {
     LoadTrackGraf();
     return 1;
 }
 
-void fn_801FC900(void) { fn_801FC8D8(); }
+void UnloadTrackGrafForRace(void) { UnloadTrackGraf(); }
 
-void fn_801FC904(void) { PrepareGroundForView(); }
+void PrepareTrackGrafView(void) { PrepareGroundForView(); }
 
-void fn_801FC908(int) { DrawTrackGraf(); }
+void DrawTrackGrafView(int) { DrawTrackGraf(); }
 
 }  // extern "C"
