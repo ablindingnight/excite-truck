@@ -1134,6 +1134,22 @@ inline void Arena::Step(PlayerData* pd) {
 }
 
 // Helper name unproven: the countdown, score tally and cheer fade.
+// The panic message inside names this function (Freestyle::get_ring_point_value_from_difficulty).
+/* Helper name unproven */
+static inline int RingLevelFromPoints(int points) {
+    switch (points) {
+    case 5:
+        return 0;
+    case 10:
+        return 1;
+    case 15:
+        return 2;
+    default:
+        GamePanic("Freestyle::get_ring_point_value_from_difficulty - Unknown point value mapping");
+        return 0;
+    }
+}
+
 inline void Arena::Tally(void) {
     if (!b49) {
         f28 += 0.0166833512f;
@@ -1174,23 +1190,7 @@ inline void Arena::Tally(void) {
             SetStat* sc = &stats->data[k];
             f32 a = 0.0f;
             f32 b = 0.0f;
-            int lvl;
-            switch (sc->best) {
-            case 5:
-                lvl = 0;
-                break;
-            case 10:
-                lvl = 1;
-                break;
-            case 15:
-                lvl = 2;
-                break;
-            default:
-                GamePanic("Freestyle::get_ring_point_value_from_difficulty - Unknown point value mapping");
-                lvl = 0;
-                break;
-            }
-            switch (lvl) {
+            switch (RingLevelFromPoints(sc->best)) {
             case 1:
                 a = 0.8f;
                 b = 1.0f;
