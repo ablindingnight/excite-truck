@@ -21,7 +21,6 @@
 #include <math.h>
 
 extern "C" {
-int strcasecmp(const char* a, const char* b);
 int SnapToGroundWithHint(s16* h, void* pos);
 void* mrModelLoad(const char* name, int a, int b);  // load a model
 void mrModelUnload(void* model);

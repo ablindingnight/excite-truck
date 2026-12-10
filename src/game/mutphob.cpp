@@ -5,6 +5,7 @@
 // a hinged chunk instead swings back to its rest pose and is parked once it is upright again and no
 // car is touching it. Names are guesses apart from the strings.
 // The oldest chunk is reused when the pool is full. Talks to: rigid, collvol, sphcoll, surftype, eve.
+#include <string.h>
 #include "game/common.h"
 #include "game/phystask.h"
 #include "game/surftype.h"
@@ -28,7 +29,6 @@
 #include "game/tscale.h"
 
 extern "C" {
-int strcasecmp(const char* a, const char* b);
 void SetStaticCollEnabled(void* obj, int a);
 }
 

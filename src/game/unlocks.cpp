@@ -12,7 +12,6 @@
 #include "game/gamedb.h"
 
 extern "C" {
-int strcasecmp(const char* a, const char* b);
 void SortArray(void* base, int num, int size, int (*cmp)(const void*, const void*));
 s32 GetCurrentSlotPoints(void);
 int IsCareerDone(int);

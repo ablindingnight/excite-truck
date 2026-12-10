@@ -129,7 +129,6 @@ extern u8* gGarageCarPick;
 
 
 extern "C" u8* LoadTextureByName(const char* name, int flags);
-extern "C" int strcasecmp(const char* a, const char* b);
 
 // The car icon table (caricons.val): two icons per Car entry, plain and "_e"; shared by the car lists and
 // released with the last one.

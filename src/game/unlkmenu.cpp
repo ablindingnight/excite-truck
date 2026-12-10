@@ -20,7 +20,6 @@
 // MenuItem: game/menu.h.
 // MenuDesc: game/menu.h.
 extern "C" {
-int strcasecmp(const char* a, const char* b);
 int UIDoMappedDialog(MenuDesc* desc, int x, int y, int a);
 int RepGetRating(void);                   // reputation rating
 const char* GetCarClassNameById(s32 id);

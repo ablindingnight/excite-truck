@@ -26,7 +26,6 @@
 #include "game/cartypes.h"
 
 extern "C" {
-int strcasecmp(const char* a, const char* b);
 void SetPauseState(int on);
 void SetPrimaryOnlyFlag(void);
 void ClearSoundPrimaryOnly(void);

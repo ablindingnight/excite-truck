@@ -45,7 +45,6 @@ extern RaceCarRec* gCarBodies[];
 #include "game/stunttype.h"
 
 extern "C" {
-int strcasecmp(const char* a, const char* b);
 GameSound* CreateSoundDash(const char* name, int flags, int car, int pan);
 char* FormatNumberWithCommas(char* buf, int size, u32 value);  // format a score
 void AddAwardIntStat(u32 type, int car, long v);  // stop a rumble effect (awards.cpp)

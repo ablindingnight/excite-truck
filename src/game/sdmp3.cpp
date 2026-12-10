@@ -16,8 +16,6 @@
 
 extern "C" {
 int OSReport(const char* fmt, ...);
-int strcasecmp(const char* a, const char* b);
-char* strrchr(const char* s, int c);
 s32 VFInit(u32 config);
 s32 VFSetMediaCallback(s32 drive, void (*ins)(int), void (*rem)(int));
 s32 VFAttachDrive(s32 a, s32 b, s32 c, void* drive);

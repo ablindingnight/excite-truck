@@ -18,7 +18,6 @@
 #include "game/vec3_init.h"
 
 extern "C" {
-int strcasecmp(const char* a, const char* b);
 void AddMemCardChunk(u32 code, int unk, void* buf, u32 size, void (*cb)(int));
 void FormatIntegerWithSuffix(s32 value, char* buf);
 }

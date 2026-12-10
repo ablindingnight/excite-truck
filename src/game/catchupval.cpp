@@ -2,6 +2,7 @@
 // speed_factor, compare_car_pct), blends it by AI strength, and every eighth frame measures the gap
 // between the leader and the compared car to scale the AI's speed. Names are guesses apart from the keys.
 // Talks to: aiskill, deity (positions), phystask, aidriver.
+#include <string.h>
 #include "game/common.h"
 #include "game/phystask.h"
 #include "game/valtable.h"
@@ -13,7 +14,6 @@
 #include "game/mathutil.h"
 
 extern "C" {
-int strcasecmp(const char* a, const char* b);
 void ParseAIStrength(s32* lvl, f32* frac, s32 strength);
 int GetRacerCount(void);
 int GetCarIdByPlace(int i);

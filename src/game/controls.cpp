@@ -4,6 +4,7 @@
 // reverse, braking...), defaults and per-controller resets, and the ControlsTable menu that shows them.
 // Main functions: ShowControlsMenu, InitDrivingOptions, ResetControls.
 // Talks to: options, inputbind, ident, uiapi, widgets, physdriver.
+#include <string.h>
 #include "game/common.h"
 #include "game/league.h"
 #include "game/ident.h"
@@ -209,7 +210,6 @@ int gControlsController;
 
 extern const ControlActionInfoFields all_controls[29];
 extern const ControlKeyDefaultFields gDefaultControlOptions[8];
-int strcasecmp(const char*, const char*);
 void SetOptionString(ControlValueTableHandle, const char*, const char*);
 ControlActionDescriptorFields* FindDefaultControl(const char*);
 

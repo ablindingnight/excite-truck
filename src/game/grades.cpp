@@ -6,7 +6,6 @@
 #include "game/common.h"
 #include "game/moduletag.h"
 
-extern "C" int strcasecmp(const char* a, const char* b);
 
 #define NUM_GRADES 5
 

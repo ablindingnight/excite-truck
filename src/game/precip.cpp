@@ -176,7 +176,6 @@ void EndTexturedDraw(void);
 f32 GetViewNearPlane(int view);
 f32 GetViewFarPlane(int view);
 void GetWindVelocity(PVec* wind);
-double log2(double x);
 int SnapToGround(ValVec3* p);
 void BeginTexturedDrawWorld(s32 tex);
 int BeginBillboards(int n);

@@ -33,7 +33,6 @@
 void* operator new(size_t size, const char* tag);
 
 extern "C" {
-int strcasecmp(const char* a, const char* b);
 u8* GetRaceCarRec(int car);
 int GetRacerCount(void);  // racer count
 }

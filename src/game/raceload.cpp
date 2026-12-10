@@ -3,6 +3,7 @@
 // loads/unloads the track, car and overlay resources. Names are guesses.
 // PreloadRace is the entry point; it also queues the sound resources, then waits for and unloads them.
 // Talks to: gamedo (caller), res, driver, spubank, menumus, loadtimer, heightfld.
+#include <string.h>
 #include "game/common.h"
 #include "game/league.h"
 #include "game/file.h"
@@ -21,7 +22,6 @@
 #include "game/cartypes.h"
 
 extern "C" {
-int strcasecmp(const char* a, const char* b);
 void QueueResourceSet(const char* name);
 void ReleaseResourceSet(const char* name);
 void WaitForResourceSet(const char* name);

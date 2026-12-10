@@ -144,7 +144,6 @@ void LoadTimerMark(const char* name, f32 step);
 void LoadTimerEnd(const char* name);
 
 extern "C" {
-int strncasecmp(const char* a, const char* b, u32 n);
 void SetSoundPlayerCount(int a);
 void SetSoundPlayerId(int i, int a);
 void WaitForResourceSet(const char* name);

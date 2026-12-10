@@ -2,14 +2,12 @@
 // "exception" ranges (on_lon..off_lon) that override it; ranges that wrap past the lap end are split in
 // two. Names are guesses apart from the value keys.
 // Keys include pushpass_factor and moveout_factor. Talks to: aidriver (event "ai" values).
+#include <string.h>
 #include "game/common.h"
 #include "game/aidriver.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 
-extern "C" {
-int strcasecmp(const char* a, const char* b);
-}
 
 void* operator new(size_t size, const char* tag);
 

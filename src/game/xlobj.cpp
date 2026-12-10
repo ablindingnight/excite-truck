@@ -32,7 +32,6 @@
 
 
 extern "C" {
-int strcasecmp(const char* a, const char* b);
 s32 fn_802B110C(s32 (*load)(const char*), const char* name);
 extern "C++" f32 Floor(f32 x);  // weak (C++ linkage; this part of the file sits in an extern "C" block)
 void ScaleVector2f(struct V2* r, const struct V2* a, f32 s);

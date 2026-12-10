@@ -1,15 +1,13 @@
 // Car classes (0x8013C748-0x8013C9F4): the SUV/Truck/Featherweight/Heavyweight/Extreme classes, each
 // bound to its table in carclass.val, and the lookup of a chassis's class. Names are guesses.
 // Used by driver and davmap when picking vehicles.
+#include <string.h>
 #include "game/common.h"
 #include "game/carclass.h"
 #include "game/valtable.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 
-extern "C" {
-int strcasecmp(const char* a, const char* b);
-}
 
 struct CarClass {
     const char* name;  // offset 0x0

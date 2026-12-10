@@ -26,7 +26,6 @@ void* operator new[](size_t size, const char* tag);
 // GXTlutObj: the SDK's.
 
 extern "C" {
-int strcasecmp(const char* a, const char* b);
 // GXCITexFmt: the SDK's.
 u32 __cvt_fp2unsigned(double v);
 void WaitGxFrame(void);

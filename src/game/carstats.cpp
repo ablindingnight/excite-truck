@@ -10,9 +10,6 @@
 #include "game/strfunc.h"
 #include "game/moduletag.h"
 
-extern "C" {
-int strcasecmp(const char* a, const char* b);
-}
 
 void* operator new[](size_t size, const char* tag);
 

@@ -52,7 +52,6 @@ void LoadTimerShutdown(void);
 void LoadTimerInit(void);
 
 extern "C" {
-int strcasecmp(const char* a, const char* b);
 
 
 void GetCurrentDate(void* time);

@@ -2,6 +2,7 @@
 // japanese.res), metric/imperial unit systems tunable from units.val, LocString (cached lookups
 // keyed by a global version), and number/time/ordinal formatting. Names are guesses.
 // Talks to: res; used by every menu and HUD screen.
+#include <stdlib.h>
 #include <string.h>
 #include "game/common.h"
 #include "game/res.h"
@@ -18,11 +19,6 @@
 #include "game/strcopy.h"
 #include "game/strcat.h"
 
-extern "C" {
-int strcasecmp(const char* a, const char* b);
-int strncasecmp(const char* a, const char* b, size_t n);
-int atoi(const char* s);
-}
 
 extern f32 __float_max[];  // FLT_MAX (MSL)
 

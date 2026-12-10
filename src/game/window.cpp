@@ -15,7 +15,6 @@
 #include "game/halfblack.h"
 
 extern "C" {
-int strcasecmp(const char* a, const char* b);
 void qsort(void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));
 }
 

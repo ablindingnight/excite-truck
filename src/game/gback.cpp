@@ -22,7 +22,6 @@ void* operator new(size_t size, const char* tag);
 
 // BMtx: common.h's PlainValMatrix.
 extern "C" {
-int strcasecmp(const char* a, const char* b);
 f32 GetUIFrameTime(void);                      // frame time
 const Mat3* GetTopUIContext(void);              // camera
 void TransformPointByMtx(ValVec3* out, const ValVec3* v, const Mat3* m);

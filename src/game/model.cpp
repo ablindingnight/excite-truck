@@ -18,7 +18,6 @@
 void* operator new[](size_t size, const char* tag);
 
 extern "C" {
-int strcasecmp(const char* a, const char* b);
 void qsort(void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));
 void DCStoreRangeNoSync(void* p, u32 n);
 }

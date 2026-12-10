@@ -84,7 +84,6 @@ void* operator new(size_t n, const char* tag);
 void* operator new[](size_t n, const char* tag);
 void operator delete[](void* p);
 extern "C" u8* LoadTextureByName(const char* name, int flags);
-extern "C" int strcasecmp(const char* a, const char* b);
 extern "C" void gxForgetTexture(u8* tex);
 
 extern s32 gCarIconsRefCount;

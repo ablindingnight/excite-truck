@@ -17,7 +17,6 @@
 #include "game/eventtype.h"
 
 extern "C" {
-int strcasecmp(const char* a, const char* b);
 void qsort(void* base, size_t num, size_t size, int (*cmp)(const void*, const void*));
 void ResetTiresAndTweaks(void);
 void fn_80279488(void);

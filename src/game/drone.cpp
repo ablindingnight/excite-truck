@@ -23,7 +23,6 @@
 void* operator new(size_t size, const char* tag);
 
 extern "C" {
-int strcasecmp(const char* a, const char* b);
 void* __construct_array(void* p, void* ctor, void* dtor, u32 size, u32 n);
 void __destroy_arr(void* p, void* dtor, u32 size, u32 n);
 }

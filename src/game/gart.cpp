@@ -20,8 +20,6 @@
 struct StringTable;
 
 extern "C" {
-int strcasecmp(const char* a, const char* b);
-char* strrchr(const char* s, int c);
 extern "C++" void* operator new(unsigned long size, const char* tag);
 extern "C++" void* operator new[](unsigned long size, const char* tag);
 StringTable* LoadStringTable(const char* name);

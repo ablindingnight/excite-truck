@@ -219,8 +219,6 @@ void LoadTrackMusicSongs(void) {
 
 }  // extern "C"
 extern "C" {
-extern int strcasecmp(const char *, const char *);
-extern int strncasecmp(const char *, const char *, unsigned long);
 long FindFreeTrackMusicEntry(void) {
     char *e = (char *)GetTrackMusicEntries(IdentGetCurrentSlot());
     long i;

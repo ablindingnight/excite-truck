@@ -39,7 +39,6 @@ struct UIStyleNameFields {int value; const char* name;};
 extern "C" {
 extern UIStyleRecordFields gUIStyles[256];
 extern UIStyleNameFields gUIStyleNames[27];
-int strcasecmp(const char*,const char*);
 
 
 void FreeUIStyles(void);

@@ -29,7 +29,6 @@
 #include <math.h>
 
 extern "C" {
-double log2(double x);
 void* AllocDynData(u32 size);  // frame allocation
 void UseGxLightSet(int a);
 void DrawColVtxTriangles(int a, int b, int c, int d);

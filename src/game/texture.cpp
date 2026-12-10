@@ -4,6 +4,7 @@
 // on-screen size, discarding the least useful ones a couple of frames later. Names are guesses apart
 // from the strings.
 // Talks to: drtex (hardware objects), res, gndtex; used by all drawing code.
+#include <string.h>
 #include "game/common.h"
 #include "game/texture.h"
 #include "game/log.h"
@@ -66,12 +67,6 @@ struct TexListEntry {
 };
 
 extern "C" {
-void* memset(void* p, int c, u32 n);
-u32 strlen(const char* s);
-char* strcpy(char* d, const char* s);
-char* strchr(const char* s, int c);
-char* strrchr(const char* s, int c);
-int strcasecmp(const char* a, const char* b);
 void* ResourceGet(const char* name, u32 type, u32* version, u32* size, u8* first, u8* swapped);
 void ReleaseResource(void* res);
 AsyncResource* ResourceGetStream(const char* name, u32 type, u32* version);

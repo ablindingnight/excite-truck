@@ -94,7 +94,6 @@ u8 gCreditsSkippable;
 
 void* __construct_new_array(void*,void*,void*,unsigned long,unsigned long);
 extern "C++" void operator delete[](void* p);
-int strcasecmp(const char*,const char*);
 void ParseCreditItem(CreditItemFields*,ValueNode*);
 void SetUiAnimFile(const char*);
 }

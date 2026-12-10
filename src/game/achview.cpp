@@ -154,7 +154,6 @@ void AchievementsQuery(AchQuery* q);
 int AchievementsGetLevel(int category, s32 value);
 int AchievementsGetLevelCount(int category);
 extern f32 __float_epsilon[];  // FLT_EPSILON
-extern "C" int strcasecmp(const char* a, const char* b);
 extern "C" void StopSpecialUiAnime(const char* name);
 extern "C" f32 GetUIFrameTime(void);
 extern u8 gAchievementDemo;     // demo: show every category one step ahead
@@ -688,9 +687,6 @@ inline void AchievementTrophyModel::Unk24(void) {
 }
 
 
-extern "C" {
-char* strrchr(const char* s, int c);
-}
 
 // Loads the trophy model "*uiaction.res/<name>.mo0" (replacing the old one) and resets its rotation.
 inline void AchievementTrophyModel::Load(const char* name) {

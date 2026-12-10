@@ -2,6 +2,7 @@
 // sets with road textures and a sky model, plus a global_parameters node. Names are guesses apart
 // from the keys and messages.
 // Class "UMat". Talks to: gmat, objplace, model, texture, valtable.
+#include <string.h>
 #include "game/common.h"
 #include "game/res.h"
 #include "game/umat.h"
@@ -14,7 +15,6 @@
 #include "game/arrayref.h"
 
 extern "C" {
-int strcasecmp(const char* a, const char* b);
 void WaitForAsyncResourceSet(const char* name);
 void CreateGMaterial(ValueNode* n, ValueNode* ground);
 void AddSetPlacer(ValueNode* n);

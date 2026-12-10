@@ -20,10 +20,6 @@
 #include <math.h>
 #include "game/clamp01.h"
 
-extern "C" {
-int strcasecmp(const char* a, const char* b);
-int strncasecmp(const char* a, const char* b, size_t n);
-}
 
 void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);

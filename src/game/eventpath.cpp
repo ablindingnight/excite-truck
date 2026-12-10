@@ -23,9 +23,6 @@
 #include "game/haschild.h"
 #include "game/evemode.h"
 
-extern "C" {
-int strcasecmp(const char* a, const char* b);
-}
 
 // HighScore: game/highscore.h.
 int FindGrade(const char* name);

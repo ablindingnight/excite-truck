@@ -25,7 +25,6 @@
 #include <math.h>
 
 extern "C" {
-int strcasecmp(const char* a, const char* b);
 f32 PSVECDotProduct(const void* a, const void* b);
 void SortArray(void* base, int num, int size, int (*cmp)(const void*, const void*));  // qsort
 }

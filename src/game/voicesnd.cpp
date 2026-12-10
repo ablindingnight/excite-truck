@@ -18,7 +18,6 @@
 #include "game/strcopy.h"
 
 extern "C" {
-int strcasecmp(const char* a, const char* b);
 f32 fn_802091CC(void);
 void SetSpuOutputMode(int mode);
 void UpdateSpuVoices(void);

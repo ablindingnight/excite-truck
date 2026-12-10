@@ -4,6 +4,7 @@
 // the shake prompt and the white-out flash with crashlyt.val. Names are guesses apart from the
 // strings.
 // Talks to: betarace and amaster (race rules), tutorial, sound, ovlayout, locale.
+#include <string.h>
 #include "game/common.h"
 #include "game/replay.h"
 #include "game/modeinl.h"
@@ -32,7 +33,6 @@
 #include <math.h>
 
 extern "C" {
-int strcasecmp(const char* a, const char* b);
 ILayout* LoadOverlayLayout(const char* name);    // load layout
 Sound2D* CreateSound2D(const char* name, int flags);
 void DrawArtElem(const ArtElem* a, u32 color, s32 tex);

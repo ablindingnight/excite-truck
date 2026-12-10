@@ -44,7 +44,6 @@ SFConfig* GetRaceEventInfo(void);
 extern "C" {
 SFPathSet* GetRacingLines(void);
 int SnapToGroundWithHint(s16* h, ValVec3* pos);
-double log2(double x);
 DrawList* CreateMrDrawList(int n);
 void DeleteMrDrawList(DrawList* d);
 void AddMrDrawListVertex(DrawList* d, u32 color, int flag, f32 x, f32 y, f32 z, f32 u, f32 v);

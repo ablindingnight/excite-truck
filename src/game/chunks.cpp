@@ -29,9 +29,6 @@
 
 void* operator new(size_t size, const char* tag);
 
-extern "C" {
-int strncasecmp(const char* a, const char* b, u32 n);
-}
 
 
 

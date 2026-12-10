@@ -394,7 +394,6 @@ void DrawWholeModel(int,void*);
 
 
 extern "C" {
-int strcasecmp(const char*,const char*);
 void UpdateViewportDimensions(UIWidget*,float);
 void ClearRenderScreen(int);
 }
@@ -483,10 +482,6 @@ void DrawTabBoxBackground(float x,float y,float width,float height);
 typedef UIContext FullDrawStatePrefix;
 typedef char DrawContextSize60_Normal392[sizeof(FullDrawStatePrefix)==60?1:-1];
 struct FullFormatDispatch {virtual ~FullFormatDispatch();virtual void Bind(void**,int*);virtual void Format(char*,int);virtual int Increase();virtual int Decrease();virtual int CanNext();virtual int CanPrevious();virtual float Value();};
-extern "C" {
-int strncasecmp(const char*,const char*,unsigned long);
-
-}
 
 extern "C" {
 int CalculateStyleTextWidth(int,const char*);

@@ -13,7 +13,6 @@ void* operator new[](size_t size, const char* tag);
 
 extern "C" {
 u8* LoadTextureByName(const char* name, int flags);  // load a texture
-int strcasecmp(const char* a, const char* b);
 void gxForgetTexture(u8* tex);
 }
 

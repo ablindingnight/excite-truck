@@ -3,6 +3,7 @@
 // pop-ups and results screen, and the save-slot progress through the tutorial events. Names are guesses
 // apart from the strings. FIRST DRAFT: the challenge classes' methods are not written yet.
 // Talks to: amaster (race rules), stunts, physics, ovlayout, dashhelper, eve, ident.
+#include <string.h>
 #include <stdio.h>
 #include "game/mathutil.h"
 #include "game/lerpv2.h"
@@ -50,7 +51,6 @@
 #include "game/haschild.h"
 
 extern "C" {
-int strcasecmp(const char* a, const char* b);
 int FindStuntTypeByName(const char* name);  // stunt type by name
 void AddStuntWatcher(void* w);          // add stunt watcher
 void SyncOptionInt(void* slot, const char* key, s32* value);

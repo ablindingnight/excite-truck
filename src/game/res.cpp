@@ -21,8 +21,6 @@
 #include "game/strcat.h"
 
 extern "C" {
-int strcasecmp(const char* a, const char* b);
-char* strrchr(const char* s, int c);
 u32 ComputeCrc32(const void* p, s32 n);   // crc
 int FileReadExact(int fd, void* buf, s32 n);  // read, checked
 void FileSeekToPosition(int fd, s32 pos);       // seek

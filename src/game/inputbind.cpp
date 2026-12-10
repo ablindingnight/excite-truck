@@ -15,9 +15,6 @@
 #include "game/joy.h"
 #include "game/strcopy.h"
 
-extern "C" {
-int strcasecmp(const char* a, const char* b);
-}
 
 struct Mouse {
     f32 x;  // offset 0x0

@@ -7,8 +7,6 @@
 #include "game/moduletag.h"
 
 extern "C" {
-char* strrchr(const char* s, int c);
-int strcasecmp(const char* a, const char* b);
 s32 OpenBinkMovie(const char* name, int flag);  // open movie
 void UnloadBinkMovie(s32 h);                      // close movie
 void UpdateBinkMovie(s32 h);

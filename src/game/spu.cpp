@@ -627,8 +627,6 @@ void ReleaseSpuSamplesAndPackages(void) {
     gSpuPackageCount = 0;
 }
 
-extern char *strrchr(const char *, int);
-extern int strcasecmp(const char *, const char *);
 extern SpuSampleRes *SpuGetSampleResource(char *name);
 
 // Returns the cached sample for `name` (its directory stripped), adding a reference; loads it into a free slot

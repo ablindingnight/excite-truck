@@ -15,9 +15,6 @@
 #include "game/v2.h"
 #include "game/gamedb.h"
 
-extern "C" {
-char* strrchr(const char* s, int c);
-}  // extern "C"
 
 const char* GetTrackResourceFileName(void);
 

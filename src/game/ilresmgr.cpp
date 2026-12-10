@@ -2,6 +2,7 @@
 // and either a single ghost line or a "racingline_set" of lines with per-car switching between them, inside
 // "legal_transition_regions", every min_change_t..max_change_t seconds. Names are guesses apart from the strings.
 // Talks to: idealres, idealline, arenabnd, random.
+#include <string.h>
 #include "game/common.h"
 #include "game/random.h"
 #include "game/mem.h"
@@ -26,7 +27,6 @@ struct IdealLineRes;
 struct Region;
 
 extern "C" {
-char* strrchr(const char* s, int c);
 void WaitForResourceSet(const char* res);
 const char* GetWorldRaceSetup(void);  // track name
 IdealLineRes* LoadIdealLineResource(const char* name);

@@ -192,7 +192,6 @@ RecordLine::RecordLine(void) {
 
 
 extern "C" {
-int strcasecmp(const char* a, const char* b);
 
 
 // Fills one record line for stat `type`: the best value over every event and difficulty, where it was

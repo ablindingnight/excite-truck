@@ -28,7 +28,6 @@ void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
 
 extern "C" {
-int strcasecmp(const char* a, const char* b);
 void DrawModelMasked(int model, const ValMatrix* m, int a, u32 mask);
 void DrawModelShadowVolume(int model, const ValMatrix* m, int a, f32 height);  // shadow
 f32 GetSquaredDistanceToCamera(const ValVec3* p);  // squared distance to the camera

@@ -103,8 +103,6 @@ typedef void (*XformFn)(f32 x, f32 y, f32* ox, f32* oy);
 typedef void (*DrawFn)(const char* s, GTextFont* f, f32 x, f32 y, f32 z, f32 h, f32 scale, f32 xs, f32 spacing);
 
 extern "C" {
-int strcasecmp(const char* a, const char* b);
-int strncasecmp(const char* a, const char* b, size_t n);
 extern "C++" void* operator new(unsigned long size, const char* tag);
 extern "C++" void* operator new[](unsigned long size, const char* tag);
 int ResourceExists(const char* name);       // file exists

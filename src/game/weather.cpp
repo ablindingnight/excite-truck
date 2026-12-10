@@ -3,6 +3,7 @@
 // apart from the value keys and sound names.
 // Updated in the physics tick (phystask calls UpdateWeatherEffects).
 // Talks to: phystask, trkefx, sound, random; precip and sunflare read it.
+#include <string.h>
 #include "game/common.h"
 #include "game/random.h"
 #include "game/trkefx.h"
@@ -11,9 +12,6 @@
 #include "game/weather.h"
 #include "game/mathutil.h"
 
-extern "C" {
-int strcasecmp(const char* a, const char* b);
-}
 
 extern "C" GameSound* CreateSound2D(const char* name, int a);
 

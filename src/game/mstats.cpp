@@ -2,6 +2,7 @@
 // in two lists, with the selected event's statistics beside them. Names are guesses apart from
 // the layout and element names.
 // Main type: RecordsState. Talks to: stats, eve, race, ident, uitable, opsound.
+#include <string.h>
 #include "game/common.h"
 #include "game/stats.h"
 #include "game/eve.h"
@@ -13,7 +14,6 @@
 #include "game/halfblack.h"
 #include "game/gamedb.h"
 
-extern "C" int strcasecmp(const char* a, const char* b);
 
 #include "game/statistic.h"
 

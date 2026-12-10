@@ -41,7 +41,6 @@ inline UIImage::~UIImage(void) {}
 
 extern "C" s32 SetWindowStyle(s32, s32, s32);
 extern "C" void MakeTransitionName(const void *, s32, void *, s32);
-extern "C" char* strrchr(const char *, int);
 extern "C" s32 SafeSprintf(void *, s32, const char *, ...);
 extern "C" s32 GetStampFrameCount(s32);
 extern "C" s32 DrawStampFrame(s32, s32, s32, s32, s32);
@@ -91,7 +90,6 @@ extern "C" void* GetUIArrowImage(int, int);
 extern "C" void ReleaseLytFile(s32);
 extern "C" void FreeLytFile(s32);
 s32 StartsWithDollar(u8* arg0);
-extern "C" int strcasecmp(const char *, const char *);
 // Name of the last layout UIBegin saw (first .data object of the unit).
 extern "C" char gLastLayoutName[100];
 char gLastLayoutName[100] = "__OOPS_NO_LAST_LAYOUT__";
@@ -497,7 +495,6 @@ extern "C" float IntBitsToFloat(s32 arg0) {
 
 extern "C" void ReleaseLytFile(s32);
 extern "C" void FreeLytFile(s32);
-extern "C" int strcasecmp(const char *, const char *);
 extern "C" void *FindMenuItemByName(void *entry, const char *name, s32 arg2) {
     char buf[0x100];
     if (*name == '#') {
@@ -1688,7 +1685,6 @@ inline StpImage::~StpImage(void) {
     FreeStamp((void*)value);
 }
 
-extern "C" char* strrchr(const char *, int);
 extern "C" s32 SafeSprintf(void *, s32, const char *, ...);
 extern "C" s32 GetStampFrameCount(s32);
 extern "C" s32 DrawStampFrame(s32, s32, s32, s32, s32);

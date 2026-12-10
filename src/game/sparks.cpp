@@ -90,9 +90,6 @@ public:
 #include "game/tscale.h"
 #include "game/vecmul.h"
 
-extern "C" {
-double log2(double x);
-}  // extern "C"
 f32 Dot(float, float, float, float, float, float);
 extern "C" {
 const VecMatrix* GetViewCamera(int view);

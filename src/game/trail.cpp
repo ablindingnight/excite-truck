@@ -143,10 +143,6 @@ struct Paint {
 typedef int (*EventHandler)(const TrailEvent* e);
 typedef void (*RacerHook)(const TRacer* r, int n);
 
-extern "C" {
-int strcasecmp(const char* a, const char* b);
-double log2(double x);
-}  // extern "C"
 f32 Dot(float, float, float, float, float, float);
 extern "C" {
 void RegisterEventHandler(EventHandler h, u8 type);

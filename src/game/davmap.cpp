@@ -17,10 +17,6 @@
 #include "game/davmap.h"
 #include "game/gamedb.h"
 
-extern "C" {
-int strcasecmp(const char* a, const char* b);
-int atoi(const char* s);
-}
 
 #define MAX_RACERS 8
 #define MAX_LIST 50

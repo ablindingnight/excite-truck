@@ -3,6 +3,7 @@
 // SetupGameDo, RunSinglePlayerEvent and ReturnFromRace: the loading screen, RaceSetup, the driver and
 // vehicle map, PreloadRace, RunRace and unload. Also mirror mode ("Enabling Mirror Mode!!").
 // Talks to: raceload, gameloop, davmap, eve, driver, ident, eventpath.
+#include <stdlib.h>
 #include "game/common.h"
 #include "game/achieve.h"
 #include "game/eventpath.h"
@@ -28,7 +29,6 @@
 #include "game/gamedb.h"
 
 extern "C" {
-int atoi(const char* s);
 int fn_80265D58(void);
 }
 

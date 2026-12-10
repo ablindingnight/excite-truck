@@ -35,7 +35,6 @@
 const f32 kTreeCellScale = 2;
 
 extern "C" {
-int strcasecmp(const char* a, const char* b);
 int ResourceExists(const char* name);       // resource exists
 void* ResourceGet(const char* name, u32 magic, u32* version, int a, int b, u8* swapped);  // load resource
 void ReleaseResource(void* p);                                                               // free resource

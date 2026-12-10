@@ -128,7 +128,6 @@ struct Cmd2 {
 };
 
 extern "C" {
-int strcasecmp(const char* a, const char* b);
 World* GetUMat(s32 i);
 void ExtractTweakersFromLayer(InlineVec<ObjItem, 16>* list, u8** clump, void* objs, s32 layer);
 s32 fn_802B3F0C(void* objs);

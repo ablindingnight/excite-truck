@@ -1369,7 +1369,6 @@ int BrowseCareerEvent(s32* sel, EvPath* path, const EvResult* res) {
 }  // extern "C"
 
 extern "C" {
-int strcasecmp(const char* a, const char* b);
 VehicleList* CreateChassisList(int n);
 void DisplayCarUnlockScreen(VehicleList* list, u32 arg);
 

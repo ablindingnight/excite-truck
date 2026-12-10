@@ -25,9 +25,6 @@
 void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
 
-extern "C" {
-int strcasecmp(const char* a, const char* b);
-}
 
 // One corner of a fabric quad (0x18).
 struct FabricCorner {
@@ -165,7 +162,6 @@ extern "C" {
 int DecodeBase64String(f32* out, int size, const char* text);
 void* LoadTextureByName(const char* name, int a);
 void gxForgetTexture(void* tex);
-double log2(double x);
 void GetWindVelocity(PVec* out);
 void GetWind(PVec* dir, f32* strength);
 f32 SwapTexLodBias(f32 lod);

@@ -27,7 +27,6 @@
 #include "game/dashhelper.h"
 
 extern "C" {
-int strcasecmp(const char* a, const char* b);
 void FilePrintf(void* file, const char* fmt, ...);  // file printf
 int IsLetterbox(void);
 s32 GetViewportHeight(void);  // screen height
@@ -396,7 +395,6 @@ void DrawGartElemPart(const GartElem* e, gArtSet* art, int part) {
 }  // extern "C"
 
 extern "C" {
-char* strrchr(const char* s, int c);
 s32 CreateFileFromName(const char* name);        // open file for writing
 void FileClose(s32* f);                // close file
 int PollQueuedEvent(void* ev);               // next mouse event

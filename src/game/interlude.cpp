@@ -228,7 +228,6 @@ void* operator new[](size_t size, const char* name);
 void operator delete[](void* p);
 
 extern "C" {
-int atoi(const char* s);
 void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
 void* GetViewCamera(int view);
 void SetRenderCamera(void* cam);

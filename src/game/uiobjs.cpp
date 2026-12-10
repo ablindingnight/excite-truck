@@ -2,6 +2,7 @@
 // each in a fixed list of 32 entries looked up by case-insensitive name, with drawing at an anchored
 // position, text style setup and sound playback. Names are guesses apart from the tags.
 // Talks to: gart, gtext, sound, res.
+#include <string.h>
 #include "game/common.h"
 #include "game/mixer.h"
 #include "game/moduletag.h"
@@ -15,7 +16,6 @@
 void* operator new(size_t size, const char* tag);
 
 extern "C" {
-int strcasecmp(const char* a, const char* b);
 struct GTextFont;
 GTextFont* gTextGetFont(const char* name);  // load font
 void ReleaseGTextFont(GTextFont* font);

@@ -14,7 +14,6 @@
 #include "game/gamedb.h"
 
 extern "C" {
-int strcasecmp(const char* a, const char* b);
 void AddMemCardChunk(u32 tag, u32 version, void* data, s32 size, void (*reset)(int));
 void LoadEvPathAssets(void);
 void FreeEvPathAssets(void);

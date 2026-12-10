@@ -13,7 +13,6 @@
 #include "game/v2.h"
 
 extern "C" {
-int strcasecmp(const char* a, const char* b);
 s32 GetPlacedObjectList(void* ctx, u16 id, int slot);
 }
 

@@ -143,7 +143,6 @@ static inline int AnyUnlocked(int i) {
 
 
 extern "C" {
-int strcasecmp(const char* a, const char* b);
 void UIShowGroup(s32 s);
 }
 extern f32 __float_max[];  // FLT_MAX (MSL)

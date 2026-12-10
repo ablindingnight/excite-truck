@@ -22,7 +22,6 @@
 #include <math.h>
 
 extern "C" {
-int strcasecmp(const char* a, const char* b);
 void* LoadModelInfo(const char* name);  // load a model
 void ReleaseModelInfo(void* model);
 const char* GetImageRefName(void* info);  // texture name

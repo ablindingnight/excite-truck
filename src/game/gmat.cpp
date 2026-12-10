@@ -40,7 +40,6 @@ void BeginOceanMaterial(s32 tex);
 void DrawGroundFansAlpha(void* verts, int nverts, const u16* idx, int n);
 void EndOceanMaterial(void);
 s32 fn_802B110C(s32 (*load)(const char*), const char* name);
-int strcasecmp(const char* a, const char* b);
 }
 
 void* operator new(size_t size, const char* name);

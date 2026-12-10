@@ -16,10 +16,6 @@
 #include "game/mathutil.h"
 #include "game/gamedb.h"
 
-extern "C" {
-int strcasecmp(const char* a, const char* b);
-char* strrchr(const char* s, int c);
-}
 
 void* operator new[](size_t size, const char* tag);
 typedef void (*IdentFieldClear)(void);

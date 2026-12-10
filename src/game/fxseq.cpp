@@ -2,6 +2,7 @@
 // books so far), each placed at an offset and played over its time window. Names are guesses
 // apart from the keys and messages.
 // Talks to: flipbook, res.
+#include <string.h>
 #include "game/common.h"
 #include "game/res.h"
 #include "game/valtable.h"
@@ -9,7 +10,6 @@
 #include "game/moduletag.h"
 #include "game/plainvec.h"
 
-extern "C" int strcasecmp(const char* a, const char* b);
 
 void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);

@@ -49,7 +49,6 @@ public:
 };
 
 extern "C" {
-int strcasecmp(const char* a, const char* b);
 void GetCameraPoseAndFov(int i, f32* pose, f32* fov);
 }
 

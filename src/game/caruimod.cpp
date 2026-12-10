@@ -430,9 +430,6 @@ public:
 };
 
 
-extern "C" {
-int strcasecmp(const char* a, const char* b);
-}  // extern "C"
 f32 Dot(float, float, float, float, float, float);
 extern "C" {
 AsyncResourceSet* CreateAsyncResourceSet(s32 size, const char* name);

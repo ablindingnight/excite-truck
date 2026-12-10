@@ -68,7 +68,6 @@ struct AnimInst {
 };
 
 extern "C" {
-char* strrchr(const char* s, int c);
 void* ResourceGet(const char* name, u32 type, u32* version, u32* size, u8* first, u8* swapped);
 void ReleaseResource(void* res);
 void* CreateResourceStreamBuf(u32 size);

@@ -10,9 +10,6 @@
 #include "game/moduletag.h"
 #include "game/strcopy.h"
 
-extern "C" {
-char* strrchr(const char* s, int c);
-}
 
 void* operator new(size_t size, const char* tag);
 

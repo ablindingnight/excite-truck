@@ -3,6 +3,7 @@
 // (offset, alpha, scale over time) and named "special" one-shot animations, and applies them to the UI
 // objects by anim_index as the screen transitions in or out. Names are guesses apart from the strings.
 // Talks to: uictx, widgetwin, window.
+#include <string.h>
 #include "game/common.h"
 #include "game/gtime.h"
 #include "game/uianime.h"
@@ -19,11 +20,6 @@
 #include "game/haschild.h"
 
 
-extern "C" {
-int strcasecmp(const char* a, const char* b);
-int strncasecmp(const char* a, const char* b, u32 n);
-char* strrchr(const char* s, int c);
-}
 
 void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);

@@ -53,7 +53,6 @@ struct PopupDef {
 }  // namespace
 
 extern "C" {
-int strcasecmp(const char* a, const char* b);
 ILayout* LoadOverlayLayout(const char* name);  // load layout
 void DrawLayoutTextF(ILayout* l, const char* name, const char* fmt, ...);
 void DrawArtElem(ArtElem* a, u32 color, s32 tex);

@@ -60,7 +60,6 @@ struct ArtXform;  // artanim.cpp
 extern f32 gPhysicsTime;  // time
 
 extern "C" {
-int strcasecmp(const char* a, const char* b);
 void* CreateShadowEntry(void* xlo, const ValMatrix* m);
 void InitRings(void);
 void ActivateRingSetByName(const char* name);  // activate ring set

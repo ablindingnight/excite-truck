@@ -14,8 +14,6 @@
 #include "game/byteswap.h"
 
 extern "C" {
-int strcasecmp(const char* a, const char* b);
-int atoi(const char* s);
 int DecodeBase64String(void* out, s32 size, const char* in);  // base64 decode
 void __register_global_object(void* obj, void* dtor, void* chain);
 }

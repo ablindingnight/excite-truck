@@ -16,7 +16,6 @@
 #include "game/strcopy.h"
 
 extern "C" {
-int strcasecmp(const char* a, const char* b);
 void AddMemCardChunk(u32 code, u32, void* buf, s32 size, void (*cb)(int));
 }
 

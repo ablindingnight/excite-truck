@@ -14,9 +14,6 @@
 #include "game/mcchunk.h"
 
 extern "C" {
-int strcasecmp(const char* a, const char* b);
-int strncasecmp(const char* a, const char* b, size_t n);
-int atoi(const char* s);
 void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
 void AddMemCardChunk(u32 code, u32, void* buf, s32 size, void (*cb)(int));
 }

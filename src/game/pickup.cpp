@@ -28,8 +28,6 @@
 #include <math.h>
 
 extern "C" {
-int strcasecmp(const char* a, const char* b);
-int strncasecmp(const char* a, const char* b, u32 n);
 void SnapToGroundWithHint(s16* h, f32* pos);
 }
 

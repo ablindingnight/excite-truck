@@ -16,7 +16,6 @@
 #include <math.h>
 
 extern "C" {
-int strcasecmp(const char* a, const char* b);
 void DrawWholeModel(s32 inst, const ValMatrix* m);
 }
 

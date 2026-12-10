@@ -24,7 +24,6 @@
 #include "game/mathutil.h"
 
 extern "C" {
-int strcasecmp(const char* a, const char* b);
 void DrawModelMasked(s32 model, const ValMatrix* m, int a, int b);
 }
 
