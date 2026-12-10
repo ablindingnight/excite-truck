@@ -124,39 +124,7 @@ void* operator new[](size_t size, const char* name);
 extern f32 __float_epsilon[];  // FLT_EPSILON
 extern u32 gGameFlags;
 
-// out = b * a, through a temporary when out aliases an input.
-static inline void MulMat(Mat3* out, const Mat3* a, const Mat3* b) {
-    if (out == b || out == a) {
-        f32 m00 = Dot(a->x.x, b->x.x, a->y.x, b->x.y, a->z.x, b->x.z);
-        f32 m10 = Dot(a->x.x, b->y.x, a->y.x, b->y.y, a->z.x, b->y.z);
-        f32 m20 = Dot(a->x.x, b->z.x, a->y.x, b->z.y, a->z.x, b->z.z);
-        f32 m01 = Dot(a->x.y, b->x.x, a->y.y, b->x.y, a->z.y, b->x.z);
-        f32 m11 = Dot(a->x.y, b->y.x, a->y.y, b->y.y, a->z.y, b->y.z);
-        f32 m21 = Dot(a->x.y, b->z.x, a->y.y, b->z.y, a->z.y, b->z.z);
-        f32 m02 = Dot(a->x.z, b->x.x, a->y.z, b->x.y, a->z.z, b->x.z);
-        f32 m12 = Dot(a->x.z, b->y.x, a->y.z, b->y.y, a->z.z, b->y.z);
-        f32 m22 = Dot(a->x.z, b->z.x, a->y.z, b->z.y, a->z.z, b->z.z);
-        out->x.x = m00;
-        out->y.x = m10;
-        out->z.x = m20;
-        out->x.y = m01;
-        out->y.y = m11;
-        out->z.y = m21;
-        out->x.z = m02;
-        out->y.z = m12;
-        out->z.z = m22;
-    } else {
-        out->x.x = Dot(a->x.x, b->x.x, a->y.x, b->x.y, a->z.x, b->x.z);
-        out->y.x = Dot(a->x.x, b->y.x, a->y.x, b->y.y, a->z.x, b->y.z);
-        out->z.x = Dot(a->x.x, b->z.x, a->y.x, b->z.y, a->z.x, b->z.z);
-        out->x.y = Dot(a->x.y, b->x.x, a->y.y, b->x.y, a->z.y, b->x.z);
-        out->y.y = Dot(a->x.y, b->y.x, a->y.y, b->y.y, a->z.y, b->y.z);
-        out->z.y = Dot(a->x.y, b->z.x, a->y.y, b->z.y, a->z.y, b->z.z);
-        out->x.z = Dot(a->x.z, b->x.x, a->y.z, b->x.y, a->z.z, b->x.z);
-        out->y.z = Dot(a->x.z, b->y.x, a->y.z, b->y.y, a->z.z, b->y.z);
-        out->z.z = Dot(a->x.z, b->z.x, a->y.z, b->z.y, a->z.z, b->z.z);
-    }
-}
+#include "game/mat3_inl.h"
 
 struct Spark {
     Spark(void);
@@ -732,7 +700,7 @@ void SparkSys::DrawAll(const VecMatrix* cam, const VecMatrix* prev) {
     m.y.z = m.z.y;
     m.z.y = t;
     Mat3* pm = &m;  // one named address: retail forms it once, among the copy's words
-    MulMat(pm, pm, (const Mat3*)cam);
+    Mat3Mul(pm, (const Mat3*)cam, pm);
     for (int i = 0; i < count; i++) {
         Spark* s = &pts[i];
         Vec p;
