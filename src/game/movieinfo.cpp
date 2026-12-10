@@ -77,18 +77,18 @@ int PushMovieInfo(const char* name) {
     return 0;
 }
 
-int fn_802ECEC0(void) { return PopMovieStack(); }
+int PopSingleMovie(void) { return PopMovieStack(); }
 
-void fn_802ECEC4(void) {
-    fn_802ECEC0();
+void ReplaceWithSingleMovie(void) {
+    PopSingleMovie();
     PushMovieInfo(gSingleMovieName);
 }
 
 int HasPushedMovie(void) { return gMovieStack != 0; }
 
-int fn_802ECF00(const char* name) { return PushMovieInfo(name); }
+int PushMovie(const char* name) { return PushMovieInfo(name); }
 
-int fn_802ECF04(void) { return PopMovieStack(); }
+int PopMovie(void) { return PopMovieStack(); }
 
 MovieInfo* OpenMoviePlayInfo(const char* name, int flag) {
     if (HasPushedMovie()) {
@@ -111,7 +111,7 @@ int fn_802ECF90(const char* want, const char* name) {
     return strcasecmp(buf, want) == 0;
 }
 
-void fn_802ECFEC(MovieInfo* m) { UpdateBinkMovie(m->handle); }
+void UpdateMovie(MovieInfo* m) { UpdateBinkMovie(m->handle); }
 
 void FreeMovieInfo(MovieInfo* m) {
     if (!gMovieStack) {

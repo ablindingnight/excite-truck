@@ -71,8 +71,8 @@ void UIBegin(void);
 void LoadAllSlotPaths(void);
 void PlayMusicTrack(void);
 int HasPushedMovie(void);
-void fn_802ECEC0(void);
-void fn_802ECEC4(void);
+void PopSingleMovie(void);
+void ReplaceWithSingleMovie(void);
 int fn_80204024(void);
 void ReloadTocLibrary(void);
 void SetInputChannel(int a);
@@ -165,7 +165,7 @@ void RunRaceOrSolo(GameDoSetup* rs, RaceStandings* out, int skip) {
 void RunSinglePlayerEvent(int track, int eve, RaceStandings* out, int difficulty, int skip) {
     int paused = HasPushedMovie();
     if (paused) {
-        fn_802ECEC0();
+        PopSingleMovie();
     }
     do {
         HeapMark mark("msingle:do_event()");
@@ -185,7 +185,7 @@ void RunSinglePlayerEvent(int track, int eve, RaceStandings* out, int difficulty
     } while (fn_80204024());
     SetInputChannel(0);
     if (paused) {
-        fn_802ECEC4();
+        ReplaceWithSingleMovie();
     }
 }
 

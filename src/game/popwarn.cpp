@@ -64,8 +64,8 @@ void SetWidgetWindowResult(int a);
 void UIMoveGroup(int i, int dx, int dy);
 void FillScreen(u32 color);
 int IsMusicTrackPlaying(void);
-void fn_802ECEC0(void);
-void fn_802ECEC4(void);
+void PopSingleMovie(void);
+void ReplaceWithSingleMovie(void);
 void DisplayThankYouScreen(void);
 u8* gTextGetFont(const char* name);
 u8* gxGetImage(const char* name);
@@ -382,7 +382,7 @@ extern "C" {
 // E3 demo track select; returns the chosen track or -1.
 int HandleE3TrackSelection(void) {
     int r;
-    fn_802ECEC4();
+    ReplaceWithSingleMovie();
     {
         MenuTimer t(60000, 3);
         t.fade = 3;
@@ -403,7 +403,7 @@ int HandleE3TrackSelection(void) {
         } else {
             r = -1;
         }
-        fn_802ECEC0();
+        PopSingleMovie();
     }
     return r;
 }
@@ -556,7 +556,7 @@ int fn_8024CF54(void);
 void MenuDoDemo(void) {
     gCareerModeActive = 1;
     PlayMusicTrack();
-    fn_802ECEC4();
+    ReplaceWithSingleMovie();
     while (RunKioskMenu()) {
         while (fn_8024CF54()) {
             ClearUnlockAll();

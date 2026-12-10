@@ -214,8 +214,8 @@ int GetCurrentSong(void);
 void UpdateMusicTrackIndex(int);
 ValueTable* TryLoadValueTable(const char*);
 void FreeValueTable(ValueTable*);
-int fn_802ECF00(const char*);
-int fn_802ECF04(void);
+int PushMovie(const char*);
+int PopMovie(void);
 extern const char* gCreditsMovie;
 void ShowCredits(int before,u8 allowSkip,int after);
 
@@ -348,7 +348,7 @@ extern "C" void ShowCredits(int before,u8 allowSkip,int after) {
     if(before)FadeOutCredits();
     ValueTable* table=TryLoadValueTable("credits.val");
     if(table) {
-        if(!fn_802ECF00(gCreditsMovie))GamePanic("credits: failed to push my movie (%s) onto the stack!",gCreditsMovie);
+        if(!PushMovie(gCreditsMovie))GamePanic("credits: failed to push my movie (%s) onto the stack!",gCreditsMovie);
         FadeInCredits();
         CreditBackgroundFields background;
         CreditsFade fade;
@@ -358,7 +358,7 @@ extern "C" void ShowCredits(int before,u8 allowSkip,int after) {
             index++;
         }
         UpdateMusicTrackIndex(-1);FadeOutCredits();
-        if(!fn_802ECF04())GamePanic("credits: failed to pop my movie from the stack!");
+        if(!PopMovie())GamePanic("credits: failed to pop my movie from the stack!");
         FreeValueTable(table);
     }
     if(after)FadeInCredits();

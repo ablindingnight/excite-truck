@@ -25,7 +25,7 @@ char IsRaceAbortRequested(void);  /* PORT: the definition's width (x86 leaves th
 #endif
 void ClearRaceAbortRequest(void);
 void UnloadAllSlotPaths(void);
-void fn_802ECEC0(void);
+void PopSingleMovie(void);
 }
 
 void UnloadEves(void);
@@ -77,7 +77,7 @@ void RunFrontEnd(void) {
         HandleDemoMode();
     }
     UnloadAllSlotPaths();
-    fn_802ECEC0();
+    PopSingleMovie();
 }
 
 }  // extern "C"
