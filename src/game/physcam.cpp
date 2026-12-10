@@ -48,6 +48,38 @@ struct CamView {
 
 const char* gTvCameraSetNames[3] = {"TV Set 1", "TV Set 2", "TV Set 3"};
 
+// TvCamera::type, named by gCameraTypeNames. kTvCamMax is the not-found value. TvCamera::Load turns the
+// aliases R_FIXED and S_PAN/S_ZOOM/S_CLOSEUP into their base type plus a rumble or shakey flag.
+enum TvCameraType {
+    kTvCamFixed = 0,
+    kTvCamPan = 1,
+    kTvCamZoom = 2,
+    kTvCamCloseup = 3,
+    kTvCamChase = 4,
+    kTvCamInCar = 5,
+    kTvCamTwirl = 6,
+    kTvCamWheel = 7,
+    kTvCamRevWheel = 8,
+    kTvCamButt = 9,
+    kTvCamHeli = 10,
+    kTvCamMax = 11,  // not found
+    kTvCamRFixed = 12,  // FIXED + rumble
+    kTvCamSPan = 13,  // PAN + shakey
+    kTvCamSZoom = 14,
+    kTvCamSCloseup = 15,
+    kTvCamHood = 16,
+    kTvCamFlycam = 17,
+    kTvCamReportMe = 18
+};
+
+// TvCamera::flags, built by TvCamera::Load from the camera file's keys.
+enum TvCameraFlags {
+    kTvCamFunkyFov = 0x1,   // funky_fov
+    kTvCamShakey = 0x2,     // shakey
+    kTvCamRumble = 0x4,     // rumble
+    kTvCamFocusBlur = 0x8   // focus_blur
+};
+
 // Camera type names, indexed by type (see GetCameraTypeIndex).
 const char* gCameraTypeNames[19] = {
     "FIXED", "PAN", "ZOOM", "CLOSEUP", "CHASE", "IN_CAR", "TWIRL", "WHEEL", "REV_WHEEL", "BUTT",
@@ -594,7 +626,7 @@ void UpdateTvCamera(int mode, CamRec* r) {
             if (gLastTvCameraType != tv->type) {
                 ResetGroundHint(&r->camGroundHint);
             }
-            if (tv->flags & 2) {
+            if (tv->flags & kTvCamShakey) {
                 UpdateCamShake((u8*)&r->shakeState, GetMilliseconds(), IsPhysicsPaused());
                 ApplyCamShake((u8*)&r->shakeState, (f32*)&r->v4C, (f32*)&r->carFrame.origin, (f32*)&r->carVel);
             } else {
@@ -602,15 +634,15 @@ void UpdateTvCamera(int mode, CamRec* r) {
                 r->v4C.y = r->carFrame.origin.y;
                 r->v4C.z = r->carFrame.origin.z;
             }
-            if (tv->flags & 1) {
+            if (tv->flags & kTvCamFunkyFov) {
                 UpdateFunkyFov((u8*)&r->funkyFov, GetMilliseconds(), IsPhysicsPaused(), fresh, r->fov);
                 r->fov = r->lastFov = Lerp(r->funkyFov.x, r->fov, r->funkyFov.y);
             }
             switch (tv->type) {
-            case 1:
+            case kTvCamPan:
                 UpdateCameraOrientation(r, DegToRad(tv->fov), -1.0f, -1.0f, 0.0f);
                 break;
-            case 5: {
+            case kTvCamInCar: {
                 f32 move[3];
                 lbl_8055F480 = 1;
                 move[0] = 0.4f;
@@ -619,42 +651,42 @@ void UpdateTvCamera(int mode, CamRec* r) {
                 AdjustCameraForGround(r, move);
                 break;
             }
-            case 4:
+            case kTvCamChase:
                 CopyCameraFromPrevMode(4, r);
                 break;
-            case 2:
+            case kTvCamZoom:
                 fn_80274E94(r);
                 break;
-            case 3:
+            case kTvCamCloseup:
                 fn_80274EA8(r);
                 break;
-            case 12: {
+            case kTvCamRFixed: {
                 UpdateAimedTvCamera(r, GetTvCameraFov(tv), tv);
                 break;
             }
-            case 0: {
+            case kTvCamFixed: {
                 UpdateFixedTvCamera(r, GetTvCameraFov(tv), tv);
                 break;
             }
-            case 17:
+            case kTvCamFlycam:
                 AdjustCameraPosition(r, tv->ex.x, tv->ex.y);
                 break;
-            case 16:
+            case kTvCamHood:
                 SetupFixedCameraPose(r);
                 break;
-            case 7:
+            case kTvCamWheel:
                 fn_80275410(r);
                 break;
-            case 8:
+            case kTvCamRevWheel:
                 fn_802756A4(r);
                 break;
-            case 9:
+            case kTvCamButt:
                 fn_80275938(r);
                 break;
-            case 6:
+            case kTvCamTwirl:
                 OrbitCameraAroundCar(r, 6.0f, 1.9f, 1.0f);
                 break;
-            case 10:
+            case kTvCamHeli:
                 CalculateCameraPoseFromCarFrame(r);
                 break;
             default:
@@ -662,13 +694,13 @@ void UpdateTvCamera(int mode, CamRec* r) {
                 break;
             }
             gLastTvCameraType = tv->type;
-            if (tv->flags & 1) {
+            if (tv->flags & kTvCamFunkyFov) {
                 CalculateEasedPosition((u8*)&r->funkyFov, (f32*)&r->pose.origin, (f32*)&r->pose.origin, (f32*)&r->pose.basis.z.x, (f32*)&r->v4C);
             }
-            if (tv->flags & 4) {
+            if (tv->flags & kTvCamRumble) {
                 UpdateCameraRumble((u8*)&r->link, IsPhysicsPaused(), (f32*)&r->pose, (u8*)tv, r->car);
             }
-            if (tv->flags & 8) {
+            if (tv->flags & kTvCamFocusBlur) {
                 f32 d[3];
                 d[0] = r->carFrame.origin.x - r->pose.origin.x;
                 d[1] = r->carFrame.origin.y - r->pose.origin.y;
@@ -716,11 +748,11 @@ f32 gCamRegionLongitude;
 
 int GetCameraTypeIndex(const char* name) {
     for (int i = 0; i < 18; i++) {
-        if (i != 11 && !strcasecmp(name, gCameraTypeNames[i])) {
+        if (i != kTvCamMax && !strcasecmp(name, gCameraTypeNames[i])) {
             return i;
         }
     }
-    return 11;
+    return kTvCamMax;
 }
 
 }  // extern "C"
@@ -1102,6 +1134,8 @@ extern "C" {
 static inline int CameraEffectValueOf(const int& value) { return value; }
 /* Helper name unproven: the complete byte-effect mask calculation. */
 static inline int ComposeCameraEffects(int first, int shakey, int rumble, int blur) {
+    // The bits stay literals (kTvCamShakey, kTvCamRumble, kTvCamFocusBlur): an enum constant in these
+    // ternaries changes TvCamera::Load's code.
     int s = shakey ? 2 : 0;
     int r = rumble ? 4 : 0;
     int b = blur ? 8 : 0;
@@ -1127,21 +1161,21 @@ int TvCamera::Load(ValueNode* t) {
         int blur = t->GetBool("focus_blur", 0);
         flags = ComposeCameraEffects(CameraEffectValueOf(funky), shakey, rumble, blur);
         switch (type) {
-        case 13:
-            type = 1;
-            flags |= 2;
+        case kTvCamSPan:
+            type = kTvCamPan;
+            flags |= kTvCamShakey;
             break;
-        case 14:
-            flags |= 2;
-            type = 2;
+        case kTvCamSZoom:
+            flags |= kTvCamShakey;
+            type = kTvCamZoom;
             break;
-        case 15:
-            type = 3;
-            flags |= 2;
+        case kTvCamSCloseup:
+            type = kTvCamCloseup;
+            flags |= kTvCamShakey;
             break;
-        case 12:
-            type = 0;
-            flags |= 4;
+        case kTvCamRFixed:
+            type = kTvCamFixed;
+            flags |= kTvCamRumble;
             break;
         }
         if (t->Has("x_a") && t->Has("y_a") && t->Has("z_a")) {
@@ -1178,10 +1212,10 @@ const char* BoolName(int v);
 static void SaveTvCamera(void* f, const TvCamera* c) {
     WriteText(f, "table cam\r\n");
     WriteText(f, "\ttype\t\t%s\r\n", CamTypeName(c->type));
-    WriteText(f, "\tfunky_fov\t\t%s\r\n", BoolName(c->flags & 1));
-    WriteText(f, "\tshakey\t\t%s\r\n", BoolName(c->flags & 2));
-    WriteText(f, "\trumble\t\t%s\r\n", BoolName(c->flags & 4));
-    WriteText(f, "\tfocus_blur\t\t%s\r\n", BoolName(c->flags & 8));
+    WriteText(f, "\tfunky_fov\t\t%s\r\n", BoolName(c->flags & kTvCamFunkyFov));
+    WriteText(f, "\tshakey\t\t%s\r\n", BoolName(c->flags & kTvCamShakey));
+    WriteText(f, "\trumble\t\t%s\r\n", BoolName(c->flags & kTvCamRumble));
+    WriteText(f, "\tfocus_blur\t\t%s\r\n", BoolName(c->flags & kTvCamFocusBlur));
     WriteText(f, "\tx\t\t%1.1f\r\n", c->pos.x);
     WriteText(f, "\ty\t\t%1.1f\r\n", c->pos.y);
     WriteText(f, "\tz\t\t%1.1f\r\n", c->pos.z);
