@@ -2099,8 +2099,11 @@ static inline f32 ForwardBrakingForce(f32 forward, f32 mass, f32 amount) {
 /* Helper name unproven: one solver vector from three floats. */
 static inline void SolSet(CbSolVec* d, f32 x, f32 y, f32 z) { *d = CbSolVec4(x, y, z); }
 
-/* Helper name unproven: the car's right axis (two-statement body: its result gets a late IRO temp, like retail). */
-static inline const Vec* RightOf(CarBody* car) { CarBody* cb = car; return (const Vec*)&cb->mtx; }
+/* Helper name unproven: the car's right axis, the first row of its matrix. */
+static inline const Vec* RightOf(CarBody* car) {
+    const RMtx* m = &car->mtx;
+    return (const Vec*)&m->rot.x;
+}
 
 /* Helper name unproven */
 static inline void CbSet3(f32* d, f32 x, f32 y, f32 z) {
