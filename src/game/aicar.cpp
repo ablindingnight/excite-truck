@@ -1652,7 +1652,7 @@ void PickAiSideOffset(AIDriver* d, f32 v) {
             d->wander.tgt = GetRandomFloatInRange(3, -1.0f, 1.0f);
         }
         if (v != 0.0f) {
-            d->wander.tgt = (v > 0.0f ? 1.0f : -1.0f) * AbsF(d->wander.tgt);
+            d->wander.tgt = (v > 0.0f ? 1.0f : -1.0f) * AbsFloat(d->wander.tgt);
         }
     } else {
         f32 t = d->now.time;
@@ -1801,12 +1801,12 @@ void CalculateThrottleBrakeSplit(f32* outA, f32* outB, s32* sign, f32 a, f32 b, 
         *sign = 0;
         return;
     }
-    if (AbsF(b) < Mph(1.0f) || SignBit(x) == SignBit(b)) {
-        *outA = AbsF(x) / (0.5f * 9.81f);
+    if (AbsFloat(b) < Mph(1.0f) || SignBit(x) == SignBit(b)) {
+        *outA = AbsFloat(x) / (0.5f * 9.81f);
         *outB = 0.0f;
     } else {
         *outA = 0.0f;
-        *outB = AbsF(x) / (1.2f * 9.81f);
+        *outB = AbsFloat(x) / (1.2f * 9.81f);
     }
     *sign = a > 0.0f ? 1 : -1;
 }
@@ -2826,9 +2826,7 @@ void UpdateAiCarControls(AIDriver* d) {
         f32 lo = Mph(3.0f) + d->drive.target.speed;
         f32 t = Clamp01((speed - lo) / (hi - lo));
         grip = Lerp(0.0f, 1.0f, t);
-        f64 absSpeed = __fabs(d->drive.target.speed);
-        f32 speedMagnitude = (f32)absSpeed;
-        if (speedMagnitude <= __float_epsilon[0]) {
+        if (AbsFloat(d->drive.target.speed) <= __float_epsilon[0]) {
             brake = 1.0f;
         }
     }
