@@ -352,7 +352,6 @@ typedef char CycleListSize28_391[sizeof(CycleList)==28?1:-1];
 
 extern "C" {
 extern const float lbl_805634A4,lbl_805634A8,lbl_805634C4,lbl_805634EC,lbl_80563504,lbl_80563508,lbl_80563514,lbl_80563534,lbl_8056354C,lbl_80563550,lbl_80563554,lbl_80563558,lbl_8056355C;
-const char* fn_8022DC68(CycleList*,int);
 static inline unsigned int PaletteGrayColorObservedNew(int r,int g,int b,int a){return((unsigned int)(unsigned char)a<<24)|((unsigned int)(unsigned char)r<<16)|((unsigned int)(unsigned char)g<<8)|(unsigned char)b;}
 
 }
