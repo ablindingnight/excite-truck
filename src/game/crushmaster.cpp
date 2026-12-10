@@ -95,15 +95,6 @@ static inline void Play(GameSound* s) {
     }
 }
 
-#define CLAMP01(x) ((x) = MIN(1.0f, (x)), (x) = MAX((x), 0.0f))
-
-static inline f32 InvLerpClamped(f32 a, f32 b, f32 x) {
-    f32 t = (x - a) / (b - a);
-    CLAMP01(t);
-    return t;
-}
-
-static inline f32 Remap(f32 x, f32 x0, f32 x1, f32 y0, f32 y1) { return Lerp(y0, y1, InvLerpClamped(x0, x1, x)); }
 
 
 
@@ -603,7 +594,7 @@ static inline ValVec3* CamPos(void) { return &GetCameraMatrix()->origin; }
 
 void DrawCarArrowMarker(int id) {
     RaceCarRec* car = GetRaceCarRec(id);
-    f32 size = Remap(PSVECDistance(&car->mtx.pos, CamPos()), 200.0f, 700.0f, 14.0f, 28.0f);
+    f32 size = LerpRange(200.0f, 700.0f, 14.0f, 28.0f, PSVECDistance(&car->mtx.pos, CamPos()));
     ValVec3 p;
     p.x = car->mtx.pos.x;
     p.y = car->mtx.pos.y;
@@ -618,7 +609,7 @@ void DrawCarArrowMarker(int id) {
 }
 
 f32 CalculateSpeedInterpolation(f32 t) {
-    return Remap(t, gCrushTuningValues.speedATime, gCrushTuningValues.speedBTime, gCrushTuningValues.speedA, gCrushTuningValues.speedB);
+    return LerpRange(gCrushTuningValues.speedATime, gCrushTuningValues.speedBTime, gCrushTuningValues.speedA, gCrushTuningValues.speedB, t);
 }
 
 int CalculateKillRating(int killer, int victim) {
@@ -651,7 +642,7 @@ void CrushResults::Update(int score, int kills, int bonus) {
         n = 0;
         if (bonus && start > 0.0f) {
             f32 now = gPhysicsTime;
-            f32 t = InvLerpClamped(0.0f, 1.0f, now - start);
+            f32 t = Ramp(now - start, 0.0f, 1.0f);
             n = Lerp(0.0f, 0.5f + bonus, t);
             shown = bonus - n;
         }
