@@ -229,7 +229,7 @@ WorldState* PhysicsGetStatePacked(void);
 int GetHumanPlayerCount(void);
 void SetCarParamsAndOrder(int i, u8* racer);
 void fn_80176BA8(void);
-void fn_80287974(void);
+void EfxResetParticleTime(void);
 void UpdateAllEfx(void);
 void UpdateTrackModels(void);
 void DispatchEventQueue(u8* buf);
@@ -251,7 +251,7 @@ void DrawWeatherEffects(void);
 void fn_802DB2A4(void);
 void DrawGlare(void);
 void DisableFog(void);
-void fn_80287978(void);
+void EfxUpdateParticles(void);
 void SetRenderCamera(ViewState* s);
 void VidSetGlarePower(int view, f32 a);
 void DrawSkyAndTrack(ViewState* s, int a);
@@ -583,7 +583,7 @@ void UpdateWorld(void) {
         SetCarParamsAndOrder(i, gWorld->racers[i]);
     }
     fn_80176BA8();
-    fn_80287974();
+    EfxResetParticleTime();
     UpdateAllEfx();
     UpdateTrackModels();
     DispatchEventQueue(w->bufEE0);
@@ -650,7 +650,7 @@ void DrawWorld(int unused, void (*cb)(void)) {
         DrawGlare();
     }
     DisableFog();
-    fn_80287978();
+    EfxUpdateParticles();
     if (cb) {
         cb();
     }

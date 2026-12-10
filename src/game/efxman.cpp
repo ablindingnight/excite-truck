@@ -409,9 +409,9 @@ void ResetAllEfx(void) {
     SetRandomSeed(0);
 }
 
-void fn_80287974(void) { ResetParticleTime(); }
+void EfxResetParticleTime(void) { ResetParticleTime(); }
 
-void fn_80287978(void) { UpdateParticleSystems(); }
+void EfxUpdateParticles(void) { UpdateParticleSystems(); }
 
 void UpdateEfxCarData(void);
 void SortEfxCars(void);
