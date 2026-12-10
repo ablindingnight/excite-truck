@@ -249,7 +249,7 @@ inline int NearZero(f32 x) {
 }
 
 
-extern "C" const f32 lbl_8056149C;  // 5.0: seconds a gate adds
+extern "C" const f32 kGateTimeBonus;  // 5.0: seconds a gate adds
 
 // A car's gate-run state in the zone mode (0x12C); class name unproven. Was named CarState here, the name of
 // carstate.cpp's 0x2B4 physics state.
@@ -278,7 +278,7 @@ struct ZoneCar {
         int r = 1;
         if (gZoneSuddenDeath) {
             f32 old = timeLeft;
-            timeLeft = Clamp01(old + dt / lbl_8056149C);
+            timeLeft = Clamp01(old + dt / kGateTimeBonus);
             if (old < timeLeft) {
                 gainT = timeLeft - old;
             } else if (NearZero(timeLeft) && !(FAbs(old) <= __float_epsilon[0])) {
@@ -304,7 +304,7 @@ struct ZoneCar {
         maxCombo = maxCombo > combo ? maxCombo : combo;
         if (refill) {
             refill = 0;
-            AddTime(lbl_8056149C);
+            AddTime(kGateTimeBonus);
         }
         if (combo % gZoneTuning.awesomeComboX == 0) {
             tB8.Start();
@@ -315,7 +315,7 @@ struct ZoneCar {
         EndCombo();
         EndStreak();
         if (!gZoneSuddenDeath) {
-            AddTime(lbl_8056149C);
+            AddTime(kGateTimeBonus);
         }
     }
     void SetWidth(Truck* t) {
@@ -873,7 +873,7 @@ static inline void CenterOf(ZoneVec3& out, const Gate* g) {
 // Seconds a gate adds (declared extern above). Defined here, between the first function that pools 0.5f and
 // CheckGateCrossing: retail holds it as the second .sdata2 entry, separate from the pooled 5.0f literal of the tuning
 // loader. Defining it above its users would let the compiler fold it into them.
-const f32 lbl_8056149C = 5.0f;
+const f32 kGateTimeBonus = 5.0f;
 
 // Did the truck's step (p = predicted position, q = a little behind it) cross the car's gate line?
 // 0 = no, 1 = crossed the line outside the posts (or missed the ring), 2 = through the gate.
@@ -1729,7 +1729,7 @@ void ZoneMaster::DrawLevel(int p, ZoneCar* c) const {
     }
 }
 
-extern const f32 lbl_80561568;
+extern const f32 kArcFullSegments;
 
 void ZoneMaster::DrawMissed(int p, ZoneCar* c) const {
     if (c->tA8.Active()) {
@@ -1744,13 +1744,13 @@ void ZoneMaster::DrawMissed(int p, ZoneCar* c) const {
     }
     if (c->timeLeft < gZoneTuning.lowTimeWarnT) {
         f32 f = 1.0f - c->timeLeft / gZoneTuning.lowTimeWarnT;
-        DrawOverlayArc(320.0f, 160.0f, 50.0f, 0.0f, ((int)(255.0f * f) << 24) | 0xFFFFFF, lbl_80561568 * (1.0f - f),
+        DrawOverlayArc(320.0f, 160.0f, 50.0f, 0.0f, ((int)(255.0f * f) << 24) | 0xFFFFFF, kArcFullSegments * (1.0f - f),
                     1.5707964f, 6.2831855f / 100.0f, tex[2], 0.0f, 0.0f, 1.0f, 1.0f);
     }
 }
 
 // Emit the time-warning arc constants after the function, in retail pool order.
-const f32 lbl_80561568 = 100.0f;
+const f32 kArcFullSegments = 100.0f;
 
 void ZoneMaster::DrawGateStar(int p, ZoneCar* c) const {
     if (c->gate && !IsDone()) {
