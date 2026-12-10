@@ -18,6 +18,7 @@
 #include <stddef.h>
 #include <stdarg.h>
 #include "game/strcopy.h"
+#include "game/safedelete.h"
 
 // The 2D point class (retail weak __ct__4Vec2Fff): a plain V2 with an (x, y) constructor, arguments read right to left.
 class Vec2 : public V2 {
@@ -27,14 +28,6 @@ public:
         y = y_;
     }
 };
-
-template <class T>
-void SafeDelete(T*& p) {
-    if (p) {
-        delete p;
-        p = 0;
-    }
-}
 
 #include "game/vecbase.h"
 #include "game/round.h"

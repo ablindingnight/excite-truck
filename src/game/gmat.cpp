@@ -6,6 +6,7 @@
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/plainvec.h"
+#include "game/safedelete.h"
 
 extern "C" {
 void* memset(void* dst, int c, size_t n);
@@ -49,8 +50,6 @@ void* operator new[](size_t size, const char* name);
 void operator delete(void* p);
 void operator delete[](void* p);
 
-template <class T>
-void SafeDeleteArray(T*& p);
 extern "C" void FreeU16Array(s16** p);
 
 template <class T>
@@ -146,14 +145,6 @@ struct InlineVec : VecBase<T> {
     T* Next(void) { return &this->data[this->count++]; }
     T buf[N];  // offset 0xC
 };
-
-template <class T>
-void SafeDelete(T*& p) {
-    if (p) {
-        delete p;
-        p = 0;
-    }
-}
 
 namespace {
 

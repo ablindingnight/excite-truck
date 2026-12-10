@@ -66,13 +66,7 @@ CarInfo* GetCarInfo(int car);
 
 struct ArtXform;  // artanim.cpp
 #include "game/artplayer.h"
-
-template <class T> void SafeDelete(T*& p) {
-    if (p) {
-        delete p;
-        p = 0;
-    }
-}
+#include "game/safedelete.h"
 
 struct StatDesc {
     s32 event;

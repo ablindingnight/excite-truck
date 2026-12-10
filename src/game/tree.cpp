@@ -124,14 +124,7 @@ struct TreeRec {
 };
 
 #include "game/tarray.h"
-
-template <class T>
-void SafeDelete(T*& p) {
-    if (p) {
-        delete p;
-        p = 0;
-    }
-}
+#include "game/safedelete.h"
 
 // The arrays as stored in the file (count, then data offset).
 template <class T>

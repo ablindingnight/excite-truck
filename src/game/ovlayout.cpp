@@ -130,6 +130,7 @@ static inline void StrCat(char* d, int n, const char* s) {
 }
 
 #include "game/round.h"
+#include "game/safedelete.h"
 
 extern "C" {
 
@@ -430,9 +431,6 @@ struct DynArray {
     ArrayRef<T> a;  // offset 0x0
     T* mem;         // offset 0xC
 };
-
-template <typename T>
-void SafeDelete(T*& p);
 
 class IOverlayCmd {
 public:
@@ -901,14 +899,6 @@ Layout* CheckOverlayLayout(Layout* l) {
 }
 
 }  // extern "C"
-
-template <typename T>
-void SafeDelete(T*& p) {
-    if (p) {
-        delete p;
-        p = 0;
-    }
-}
 
 Layout::~Layout(void) {
     RemoveLayoutFromContainer(this);

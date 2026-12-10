@@ -142,6 +142,7 @@ struct XSeg {
 #include "game/scopetimer.h"
 
 #include "game/vecbase.h"
+#include "game/safedelete.h"
 
 template <class T, int N>
 struct InlineVec : VecBase<T> {
@@ -161,22 +162,6 @@ struct Arr : VecBase<T> {
     }
     T* alloc;  // offset 0xC
 };
-
-template <class T>
-void SafeDelete(T*& p) {
-    if (p) {
-        delete p;
-        p = 0;
-    }
-}
-
-template <class T>
-void SafeDeleteArray(T*& p) {
-    if (p) {
-        delete[] p;
-        p = 0;
-    }
-}
 
 // The road texture matrix: world x/z (2048 units) to texture u/v around the centre.
 static inline void LoadRoadTexMtx(void) {
