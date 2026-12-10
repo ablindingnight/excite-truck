@@ -229,7 +229,6 @@ AIVec lbl_80434A10;
 // Helpers unproven (names and existence): the forms that keep retail's unfolded identities, single constant loads
 // and operand order where a plain literal does not.
 static inline f32 AiRamp(f32 v, f32 lo, f32 range) { return (v - lo) / range; }
-static inline void AiScale(f32* o, const f32* v, f32 k) { o[0] = v[0] * k; o[1] = v[1] * k; o[2] = v[2] * k; }
 
 #include "game/idriver.h"
 
@@ -2029,7 +2028,7 @@ void UpdateAiStuckRecovery(AIDriver* d) {
     case 0: {
         CarBody* car = d->body;
         RVec3 f;
-        AiScale(&f.x, &car->world.rot.z.x, -Lbf(10000.0f));
+        ScaleTo(&f.x, &car->world.rot.z.x, -Lbf(10000.0f));
         d->Body()->AddForceAt(f, d->body->world.pos);
     }
     case 1: {
@@ -2054,7 +2053,7 @@ void UpdateAiStuckRecovery(AIDriver* d) {
             fn_8018ADC4(d->body, 0.0f);
             CarBody* car = d->body;
             RVec3 g;
-            AiScale(&g.x, &car->world.rot.z.x, -Lbf(7000.0f));
+            ScaleTo(&g.x, &car->world.rot.z.x, -Lbf(7000.0f));
             d->Body()->AddForceAt(g, d->body->world.pos);
         }
         break;

@@ -40,7 +40,6 @@
 template <class O, class P, class V> static inline void CbProbe(O* a, O* b, const P* pos, const V* vel, f32 ka, f32 kb) { a->x = pos->x + vel->x * ka; a->y = pos->y + vel->y * ka; a->z = pos->z + vel->z * ka; b->x = pos->x + vel->x * kb; b->y = pos->y + vel->y * kb; b->z = pos->z + vel->z * kb; }
 static inline f32 CbAdd(f32 a, f32 b) { return a + b; }
 static inline f32 CbSub(const f32& a, const f32& b) { f32 r = a - b; return r; }  // name unproven
-static inline void CbScaleTo(f32* o, const f32* v, f32 k) { o[0] = v[0] * k; o[1] = v[1] * k; o[2] = v[2] * k; }
 
 #define F32(p, o) (*(f32*)((u8*)(p) + (o)))
 #define U32(p, o) (*(u32*)((u8*)(p) + (o)))
@@ -1422,7 +1421,7 @@ void PreStepCarBody(CarBody* p) {
     }
     if (p->f2648 >= 1 && p->f2648 <= 6) {
         RVec3 t;
-        CbScaleTo(&t.x, &p->avel.x, -10000.0f);
+        ScaleTo(&t.x, &p->avel.x, -10000.0f);
         if (NearZero(p->f2650)) {
             p->AddTorque(t);
         }
@@ -2039,7 +2038,7 @@ void PreStepCarBody(CarBody* p) {
     }
     if (p->f26E0) {
         RVec3 a;
-        CbScaleTo(&a.x, &p->f26E4.x, -30.0f);
+        ScaleTo(&a.x, &p->f26E4.x, -30.0f);
         TAddS(&a, &a, &p->f26F0, -3.0f);
         if (p->airborne > 0) {
             f32 s = p->rollInput;
@@ -2168,7 +2167,7 @@ void StepCarBodies(void) {
         SolSet(&m->torque, T.x, T.y, T.z);
         if (PSVECDotProduct(&car->avel, &car->avel) > 100.0f) {
             PSVECNormalize(&car->avel, &car->avel);
-            CbScaleTo(&car->avel.x, &car->avel.x, 10.0f);
+            ScaleTo(&car->avel.x, &car->avel.x, 10.0f);
         }
         SolSet(&m->pos, car->mtx.pos.x, car->mtx.pos.y, car->mtx.pos.z);
         SolSet(&m->vel, car->vel.x, car->vel.y, car->vel.z);

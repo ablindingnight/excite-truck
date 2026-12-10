@@ -21,6 +21,8 @@ inline f32 Len2(f32 x, f32 y) { return x * x + y * y; }
 // a 2D dot product: a.x*b.x + a.y*b.y (six units carried their own copy)
 inline f32 Dot2D(f32 ax, f32 ay, f32 bx, f32 by) { return ax * bx + ay * by; }
 inline f32 Sq(f32 x) { return x * x; }
+// out = v * k for three floats (aicar and carbody carried identical copies)
+inline void ScaleTo(f32* o, const f32* v, f32 k) { o[0] = v[0] * k; o[1] = v[1] * k; o[2] = v[2] * k; }
 // a 0..1 alpha over a 24-bit colour: alpha << 24 | rgb
 inline u32 AlphaRGB(f32 a, u32 rgb) { return ((int)(255.0f * a) << 24) | rgb; }
 // a product whose second factor arrives as an inline parameter (keeps the variable first)
