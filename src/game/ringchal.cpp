@@ -36,6 +36,7 @@
 // Art animation player (artanim.cpp).
 struct ArtXform;  // artanim.cpp
 #include "game/artplayer.h"
+#include "game/hudtextelem.h"
 
 extern f32 gPhysicsTime;  // time
 
@@ -71,22 +72,6 @@ s32 GetPhysPlayerCount(void);
 s32 LoadOverlayLayout(const char* name);
 void fn_802ADDD8(void* p, int a);
 }
-
-union ElemColor {
-    u32 all;  // 0xAARRGGBB (alpha in the top byte)
-};
-
-struct TextElem {
-    TextElem(void) {}
-    TextElem(const TextElem& o);  // fn_8014C920 (weak; defined at the end, after its uses)
-    const char* name;     // offset 0x0
-    V2 pos;               // offset 0x4
-    s32 elemJust;         // offset 0xC
-    f32 scale;            // offset 0x10
-    u32 just;             // offset 0x14
-    ElemColor color;      // offset 0x18
-    const char* defText;  // offset 0x1C
-};
 
 struct Box {
     const char* name;  // offset 0x0
@@ -2214,11 +2199,6 @@ inline void Arena::SetName(char* buf, int n) { SET_NAME(this, buf, n); }
 
 
 static inline f32 Time(void) { return gPhysicsTime; }
-
-// TextElem's member-wise copy, defined after its uses, so this unit calls the out-of-line weak copy (retail's kept
-// copy is betarace's).
-inline TextElem::TextElem(const TextElem& o)
-    : name(o.name), pos(o.pos), elemJust(o.elemJust), scale(o.scale), just(o.just), color(o.color), defText(o.defText) {}
 
 // GameMode's constructor after its use: RingChalMaster's constructor calls the out-of-line copy.
 #include "game/gamemodector.h"
