@@ -50,7 +50,6 @@ f32 lbl_8055A46C = 12.5f;
 #define kSix 6.0f
 #define k65535 65535.0f
 
-#define CMAX(a, b) ((a) > (b) ? (a) : (b))
 
 // A raw pad value mapped from [inLo, inHi] onto [outLo, outHi], clamped (helper name unproven).
 static inline f32 PadRange(u32 v, f32 inLo, f32 inHi, f32 outLo, f32 outHi) {
@@ -704,7 +703,7 @@ void HybridDriver::v48(void) {
     bool off = false;
     if (GetGameMode()->vE0(index, &off)) {
         if ((f34 = !off)) {
-            f2C = CMAX(f2C, now);
+            f2C = MaxF(f2C, now);
         }
     } else {
         CarBody* car = body;
@@ -721,7 +720,7 @@ void HybridDriver::v48(void) {
             f34 = 0;
         } else if (moved > kSix * Mph(40.0f) || moved < -500.0f || !stopped || !fn_802B02C8(&car->mtx.pos)) {
             f30 = dist;
-            f2C = CMAX(f2C, now);
+            f2C = MaxF(f2C, now);
             f34 = 1;
         } else if (now - f2C > kSix) {
             f34 = 0;
@@ -735,7 +734,7 @@ void HybridDriver::v48(void) {
     }
     if (!f34 && landed) {
         f34 = 1;
-        f2C = CMAX(f2C, now);
+        f2C = MaxF(f2C, now);
         RespawnArenaCar(index);
     }
     if (!f26) {
