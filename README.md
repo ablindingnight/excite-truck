@@ -27,11 +27,11 @@ steers code generation, statements in an unnatural order, or an optimisation `#p
 function. Ordinary code that the original could have had (an unused function, a real helper, a project-wide
 compiler setting) is not a trick.
 
-**926** such sites have been found so far: 794 in the first audits and 132 more since, 45 of them from an outside
-review on 2026-12-09. As of that day, **512 are fixed and 412 are open**, and 2 wait on a decision. Of the open ones, 256 are tricks and 156 are
+**924** such sites have been found so far: 792 in the first audits and 132 more since, 45 of them from an outside
+review on 2026-12-09. As of that day, **520 are fixed and 402 are open**, and 2 wait on a decision. Of the open ones, 252 are tricks and 150 are
 suspected: mostly helpers used only once, with no proof either way. On 2026-12-09 an outside re-read of every site we had marked fixed
 reopened 18, and our own re-read of every site we had cleared as real code moved 147 back: 30 whose own comments admit they shape the
-compiler output, and 117 one-use helpers we had cleared without proof. Casts between our own look-alike vector and matrix types, counted separately by tools/scan/castcount.py, went from 983 to 278 the same day. Seven more are approved for
+compiler output, and 117 one-use helpers we had cleared without proof (2 of those have since been proven real from Excitebots). Casts between our own look-alike vector and matrix types, counted separately by tools/scan/castcount.py, went from 983 to 278 the same day. Seven more are approved for
 now but still artificial. There are likely a few more not yet listed. These numbers were
 corrected after an outside audit: our first count said 179 open, because the tool took a trick as fixed when its
 line changed, even if the trick was still there. The audit list is not published yet.
