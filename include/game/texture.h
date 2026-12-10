@@ -7,7 +7,7 @@
 extern "C" {
 #endif
 
-void* GetGxTexture(s32 id);
+struct GXTex* GetGxTexture(s32 id);
 s32 LoadTextureByName(const char* name, s32 key);  // load a texture, or find it if it is already loaded
 void gxForgetTexture(s32 id);                      // drop one reference; frees the texture at zero
 void DestroyTextureEntry(s32 id);

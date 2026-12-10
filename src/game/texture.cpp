@@ -343,7 +343,7 @@ void ReleaseTextureCache(void) {
     gTextureList = 0;
 }
 
-void* GetGxTexture(s32 id) { return gTextureList[id].gx; }
+GXTex* GetGxTexture(s32 id) { return gTextureList[id].gx; }
 
 // name.ext -> name.tm0
 char* StripExtensionAndAddTm0(char* dst, int n, const char* name) {

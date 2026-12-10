@@ -50,7 +50,6 @@ void LoadGxPositionMatrix(const void* xf, int i);
 void LoadGxPosMtx0(const void* xf);
 void LoadTextureMatrix(int i, f32 m[2][4]);
 void SetAlphaPassState(int pass);
-void SetIndirectTexture(void* tex, f32 u, f32 v, int scale);
 void ClearIndirectTexture(void);
 void drSurfSetVtxDesc(struct Surf* m);
 void drSurfDraw(struct Surf* m);

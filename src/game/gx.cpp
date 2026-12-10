@@ -247,7 +247,7 @@ extern s32 gScreenHeight;  // screen height
 extern u8 gBoneWordsChanged;
 extern void* gBoundEnvMap;
 extern void* gBoundLightmapTex;
-struct GXTex;
+#include "game/gxtex.h"
 extern GXTex* gRenderTargetTex;  // drtex.cpp's render target (null when drawing to the frame buffer)
 extern volatile u8 gGxFrameInProgress;
 extern u32 gBoneWords[4];
@@ -2188,9 +2188,9 @@ void HandleGxFifoOverflow(void) {
     GXDisableBreakPt();
 }
 
-void SetIndirectTexture(GXTexObj* tex, f32 u, f32 v, s8 scale) {
+void SetIndirectTexture(GXTex* tex, f32 u, f32 v, int scale) {
     gGxTexState.ind = 1;
-    GXLoadTexObj((const GXTexObj*)((GXTexObj*)((u8*)tex + 0x24)), (GXTexMapID)2);
+    GXLoadTexObj(&tex->obj, (GXTexMapID)2);
     f32 m[2][3] = {{u, 0.0f, 0.0f}, {0.0f, v, 0.0f}};
     GXSetIndTexMtx((GXIndTexMtxID)1, m, (s8)scale);
 }
