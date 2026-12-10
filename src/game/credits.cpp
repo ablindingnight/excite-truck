@@ -45,7 +45,6 @@ void SkipWindowCloseSound(void);
 int CanSkipCredits(void);
 
 void SetCreditItemType(CreditItemFields* self, int kind);
-void fn_802640A0(CreditItemFields* self);
 void* GetCreditsFade(void);
 void* GetCreditBackground(void);
 void SetupCreditAnimeItem(CreditItemFields* self);
@@ -209,7 +208,6 @@ static inline void CreditGroupInit(CreditFontGroupFields* self,int capacity) {
 
 inline CreditFontGroupFields::CreditFontGroupFields(const CreditTextDescFields& d):desc(d),resource(gArtGet(desc.resource)),glyphs(d.capacity){CreditGroupInit(this,d.capacity);}
 extern "C" {
-CreditBackgroundFields* fn_802646D0(CreditBackgroundFields* self);
 
 // Imported calls only; no reconstruction in the held AX/SPU range.
 int GetCurrentSong(void);
