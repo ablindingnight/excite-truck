@@ -735,34 +735,66 @@ void InitUIStyle(UIStyleRecordFields* s,const UIStyleInputFields* input) {
     }
     s->field3C_7=(u32)-1;
 }
+// UI style slots that styles.val may name with style_name (gUIStyleNames); other slots, up to 255, are
+// given by number (style_index). kStyleMax is LookupStyleValue's result for an unknown name.
+enum UIStyleId {
+    kStyleButton = 0,
+    kStyleCheckBox = 1,
+    kStyleRadioButton = 2,
+    kStyleTrackUiButton = 3,
+    kStyleInput = 4,
+    kStyleNumeric = 5,
+    kStyleCDetect = 6,
+    kStyleListBox = 7,
+    kStyleLabel = 8,
+    kStyleRLabel = 9,
+    kStyleMessage = 10,
+    kStyleLongMessage = 11,
+    kStyleTitle = 12,
+    kStyleBigCheckBox = 13,
+    kStyleMulti = 14,
+    kStyleSpinner = 15,
+    kStyleCaretButton2 = 16,
+    kStyleCaretButton = 17,
+    kStyleButton2 = 18,
+    kStyleChallenge = 19,
+    kStyleOptions = 20,
+    kStyleNameChooser = 21,
+    kStyleBthLocked = 22,
+    kStyleButtonSmall = 23,
+    kStyleEndEveButton = 24,
+    kStyleStartScreenButton = 25,
+    kStyleMax = 26
+};
+
 UIStyleNameFields gUIStyleNames[27] = {
- {0,"STYLE_BUTTON"},
- {1,"STYLE_CHECKBOX"},
- {2,"STYLE_RADIOBUTTON"},
- {3,"STYLE_TRACKUI_BUTTON"},
- {4,"STYLE_INPUT"},
- {5,"STYLE_NUMERIC"},
- {6,"STYLE_CDETECT"},
- {7,"STYLE_LISTBOX"},
- {8,"STYLE_LABEL"},
- {9,"STYLE_RLABEL"},
- {10,"STYLE_MESSAGE"},
- {11,"STYLE_LONG_MESSAGE"},
- {12,"STYLE_TITLE"},
- {13,"STYLE_BIGCHECKBOX"},
- {14,"STYLE_MULTI"},
- {15,"STYLE_SPINNER"},
- {16,"STYLE_CARET_BUTTON2"},
- {17,"STYLE_CARET_BUTTON"},
- {18,"STYLE_BUTTON2"},
- {19,"STYLE_CHALLENGE"},
- {20,"STYLE_OPTIONS"},
- {21,"STYLE_NAMECHOOSER"},
- {22,"STYLE_BTH_LOCKED"},
- {23,"STYLE_BUTTON_SMALL"},
- {24,"STYLE_END_EVE_BUTTON"},
- {25,"STYLE_START_SCREEN_BUTTON"},
- {26,"STYLE_MAX_IS_NOT_A_VALID_STYLE"},
+ {kStyleButton,"STYLE_BUTTON"},
+ {kStyleCheckBox,"STYLE_CHECKBOX"},
+ {kStyleRadioButton,"STYLE_RADIOBUTTON"},
+ {kStyleTrackUiButton,"STYLE_TRACKUI_BUTTON"},
+ {kStyleInput,"STYLE_INPUT"},
+ {kStyleNumeric,"STYLE_NUMERIC"},
+ {kStyleCDetect,"STYLE_CDETECT"},
+ {kStyleListBox,"STYLE_LISTBOX"},
+ {kStyleLabel,"STYLE_LABEL"},
+ {kStyleRLabel,"STYLE_RLABEL"},
+ {kStyleMessage,"STYLE_MESSAGE"},
+ {kStyleLongMessage,"STYLE_LONG_MESSAGE"},
+ {kStyleTitle,"STYLE_TITLE"},
+ {kStyleBigCheckBox,"STYLE_BIGCHECKBOX"},
+ {kStyleMulti,"STYLE_MULTI"},
+ {kStyleSpinner,"STYLE_SPINNER"},
+ {kStyleCaretButton2,"STYLE_CARET_BUTTON2"},
+ {kStyleCaretButton,"STYLE_CARET_BUTTON"},
+ {kStyleButton2,"STYLE_BUTTON2"},
+ {kStyleChallenge,"STYLE_CHALLENGE"},
+ {kStyleOptions,"STYLE_OPTIONS"},
+ {kStyleNameChooser,"STYLE_NAMECHOOSER"},
+ {kStyleBthLocked,"STYLE_BTH_LOCKED"},
+ {kStyleButtonSmall,"STYLE_BUTTON_SMALL"},
+ {kStyleEndEveButton,"STYLE_END_EVE_BUTTON"},
+ {kStyleStartScreenButton,"STYLE_START_SCREEN_BUTTON"},
+ {kStyleMax,"STYLE_MAX_IS_NOT_A_VALID_STYLE"},
 };
 
 int LookupStyleValue(const char* name) {
@@ -770,7 +802,7 @@ int LookupStyleValue(const char* name) {
     for(u32 i=0;i<27;i++,p++) {
         if(strcasecmp(name,p->name)==0) return gUIStyleNames[i].value;
     }
-    return 26;
+    return kStyleMax;
 }
 
 u32 ParseUIStyleColor(const char* text) {
