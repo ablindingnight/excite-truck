@@ -1064,10 +1064,6 @@ void CarUIScreen::Deactivate(void) {
         FreeCarUIAssets();
     }
 }
-/* Helper name unproven */
-// The box diagonal; retail computes it and drops the result (its user was stripped). The three extents are this
-// helper's operands (aids audit 2, 2026-11-17: replaces a dz, dy, dx declaration list).
-static inline f32 BoxDiagonal(const f32* b) { return sqrt(Sq(b[1] - b[0]) + Sq(b[3] - b[2]) + Sq(b[5] - b[4])); }
 
 
 void CarUIScreen::Update(int x, int y, int w, int h, f32 dt) {
@@ -1140,7 +1136,8 @@ void CarUIScreen::Update(int x, int y, int w, int h, f32 dt) {
         f32 box[6];
         GetModelBox(model->model, (Vec*)box);
         GetModelRadius(model->model);
-        BoxDiagonal(box);
+        // The box diagonal: retail computes it and drops the result (its user was stripped).
+        sqrt(Sq(box[1] - box[0]) + Sq(box[3] - box[2]) + Sq(box[5] - box[4]));
         sqrt(2.0);
         if (index == 0) {
             fn_802AB9E0(gCarUITotalTime);
