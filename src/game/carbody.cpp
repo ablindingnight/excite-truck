@@ -253,7 +253,7 @@ f32 lbl_8055E4E8[2];
 f32 gBadLandingBounceTime;
 u8 gHeatMode;
 u8 lbl_8055E4F5;
-u8 gCarHardLandingEnabled;
+u8 gCarHardLandingEnabled;  // only ever cleared at init: never set on retail, so the hard-landing branch is dead
 u8 gZoneLimiterShown;  // the zone-mode limiter message was shown
 
 
@@ -3341,7 +3341,7 @@ BodyTune* fn_8018AE5C(CarBody*) {
     return &s;
 }
 
-f32 GetCarHitImpulseScale(CarBody* p) {
+f32 GetTreeHitImpulseScale(CarBody* p) {
     if (GetPhysicsRaceOpts()->type == kEventCrush) {
         return 0.15f;
     }

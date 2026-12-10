@@ -429,7 +429,7 @@ public:
 
 extern "C" {
 HitRules* GetGameMode(void);
-f32 GetCarHitImpulseScale(u8* car);
+f32 GetTreeHitImpulseScale(u8* car);
 void DestroyTree(PlayerCtx* c, int car);
 }
 
@@ -629,7 +629,7 @@ void fn_80199894(CollShape* p, CollShape* q, const RVec3* pt, const RVec3* n, u3
             }
             if ((fast || qk == 0x74) && PSVECDotProduct(&J, &J) >= 10000.0f &&
                 ((CarBody*)pb)->speed > Mph(15.0f) && q->GetData()) {
-                f32 sc = GetCarHitImpulseScale((u8*)pb);
+                f32 sc = GetTreeHitImpulseScale((u8*)pb);
                 J.x *= sc;
                 J.y *= sc;
                 J.z *= sc;

@@ -170,7 +170,7 @@ f32 GetWorldFrameTime(void);
 void GetWindVelocity(PVec* out);
 void GetWind(PVec* dir, f32* strength);
 f32 EfxRandomFloat(f32 lo, f32 hi);
-f32 fn_802C9A4C(f32 lod);
+f32 SwapTexLodBias(f32 lod);
 void BeginTexturedDrawWorld(void* tex);
 int BeginStripDraw(int n);
 void AddStripDrawVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int cont);
@@ -643,7 +643,7 @@ static inline void SubmitVertex(const DrawVert& vertex, const Vec3Storage& posit
 }
 
 void DrawFabricMesh(const Fabric* f) {
-    f32 old = fn_802C9A4C(f->lod);
+    f32 old = SwapTexLodBias(f->lod);
     BeginTexturedDrawWorld(f->tex);
     if (BeginStripDraw((f->rows - 1) * (f->cols * 2))) {
         int r;
@@ -659,7 +659,7 @@ void DrawFabricMesh(const Fabric* f) {
         EndStripDraw();
     }
     EndTexturedDraw();
-    fn_802C9A4C(old);
+    SwapTexLodBias(old);
 }
 }
 

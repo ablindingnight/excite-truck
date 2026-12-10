@@ -93,7 +93,7 @@ void SwapIdealPointData(IdealPoint* p, IdealLineRes* res) {
     SwapWord(&p->lon);
 }
 
-void fn_80137F2C(void* p) {}
+void SwapIdealArrayImpl(void* p) {}
 
 void SwapResExtHeader(ResExt* e) {
     SwapWord(&e->data[0]);
@@ -168,7 +168,7 @@ void ProcessResourceExtension(ResExt* e) {
     }
 }
 
-void fn_80138434(void* p);
+void SwapIdealArray(void* p);
 
 void SwapIdealLineRes(IdealLineRes* res) {
     int i;
@@ -191,8 +191,8 @@ void SwapIdealLineRes(IdealLineRes* res) {
         SwapWord(r);
         *r += (u32)res;
     }
-    fn_80138434(&res->points);
-    fn_80138434(&res->start);
+    SwapIdealArray(&res->points);
+    SwapIdealArray(&res->start);
     SwapIdealPointData(res->points, res);
     for (t = 0; t < 3; t++) {
         found = false;
@@ -217,7 +217,7 @@ void SwapIdealLineRes(IdealLineRes* res) {
     }
 }
 
-void fn_80138434(void* p) { fn_80137F2C(p); }
+void SwapIdealArray(void* p) { SwapIdealArrayImpl(p); }
 
 IdealPoint* FindHighestIdealPoint(IdealPoint* start) {
     IdealPoint* p = start->next;

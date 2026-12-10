@@ -83,7 +83,7 @@ UIVertex CreateUIVertex(u32 color, f32 x, f32 y, f32 z, f32 u, f32 v);
 void SetUIVertex(UIVertex* v, u32 color, f32 x, f32 y, f32 z, f32 u, f32 w);
 void fn_802C8DB8(UIVertex* v, int nv, const u16* idx, int ni);
 void EndTexturedDraw(void);
-f32 fn_802C9A4C(f32 a);
+f32 SwapTexLodBias(f32 a);
 }
 
 static inline void DrawRect(u32 c, f32 x, f32 y, f32 z, f32 w, f32 h, f32 u0, f32 v0, f32 u1, f32 v1) {
@@ -484,7 +484,7 @@ void DynoTex::Draw(int id, int x, int y, int w, int h) {
     }
     if (tex != -2) {
         f32 fx, fy, fw, fh, ur, ul, old;
-        old = fn_802C9A4C(-10.0f);
+        old = SwapTexLodBias(-10.0f);
         ur = flip ? 0.0f : 1.0f;
         ul = flip ? 1.0f : 0.0f;
         fh = h;
@@ -501,6 +501,6 @@ void DynoTex::Draw(int id, int x, int y, int w, int h) {
             fh *= cam->scale;
         }
         DrawRect(c, fx, fy, 0.0f, fw, fh, ul, 0.0f, ur, 1.0f);
-        fn_802C9A4C(old);
+        SwapTexLodBias(old);
     }
 }

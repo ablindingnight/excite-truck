@@ -302,7 +302,7 @@ void SetRaceMusicFadeTarget(f32 target) { gRaceMusicFadeTarget = target; }
 
 void fn_8020C918(int) {}
 
-void fn_8020C91C(int) {}
+void PlayMenuSong(int) {}
 
 void LoadTrackMusic(const char* track) {
     const char* name = track;

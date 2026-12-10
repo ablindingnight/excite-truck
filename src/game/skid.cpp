@@ -108,7 +108,7 @@ SkidNode* FindTrackEffectNode(const char* name);
 void BeginTexturedDrawWorld(s32 tex);
 void EndTexturedDraw(void);
 void PushCameraDepthScale(f32 a);
-f32 fn_802C9A4C(f32 lod);
+f32 SwapTexLodBias(f32 lod);
 void RestoreCameraProjection(void);
 s32 LoadTextureByName(const char* name, int flags);
 void gxForgetTexture(s32 tex);
@@ -173,7 +173,7 @@ void fn_8028CF64(void) {
 
 void DrawSkidMarks(void) {
     if (gSkidMarksReady) {
-        f32 old = fn_802C9A4C(kSkidLodBias);
+        f32 old = SwapTexLodBias(kSkidLodBias);
         PushCameraDepthScale(1.1f);
         SkidType* t = gSkidTypes;
         for (int i = 0; i < gSkidTypeCount; t++, i++) {
@@ -187,7 +187,7 @@ void DrawSkidMarks(void) {
             }
         }
         RestoreCameraProjection();
-        fn_802C9A4C(old);
+        SwapTexLodBias(old);
     }
 }
 

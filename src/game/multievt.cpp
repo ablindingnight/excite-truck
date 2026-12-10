@@ -102,7 +102,7 @@ extern char* gMultiEventStatsText;
 char gCareerEventTextureName[0x24];
 UnlockList* gEventUnlockList;
 u8 gMultiEventTesting;
-u8 lbl_8055F291;
+u8 gUseSoloRace;
 char* gMultiEventStatsText;
 u8 gMultiCourseChosen;
 s32 gMultiEventMenuIndex = -1;
@@ -467,7 +467,7 @@ inline CourseTex::CourseTex(const UnlockList* unlocks) : DynoTex(unlocks->count,
     }
 }
 
-extern u8 lbl_8055F291;
+extern u8 gUseSoloRace;
 void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
 
@@ -579,7 +579,7 @@ int ChooseMultiplayerEvent(s32* track, s32* eve, s32* diff, int testing) {
     gMultiEventTesting = testing;
     gEventUnlockList = (UnlockList*)new ("sa") EvListBuf;
     BuildPathEventList((EvListBuf*)gEventUnlockList);
-    lbl_8055F291 = 0;
+    gUseSoloRace = 0;
     *track = -1;
     *eve = 5;
     *diff = 0;

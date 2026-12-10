@@ -96,7 +96,7 @@ int LeagueGetPlayerCount(void);
 void AssignPlayerDriver(s32 id, int slot);
 void fn_8023B5E0(void);
 void SetEventRefFromId(s32* event, s32 index);
-extern u8 lbl_8055F291;
+extern u8 gUseSoloRace;
 }
 
 // gameloop.cpp / raceload.cpp (C++ linkage)
@@ -240,7 +240,7 @@ void RunPlayerRace(void) {
     int difficulty = 0;
     while (fn_8024A4C4(&track, &eve, &difficulty)) {
         if (ChooseRaceVehicle(&id, &vehicle, &color, 0)) {
-            u8 skip = lbl_8055F291;
+            u8 skip = gUseSoloRace;
             SetPlayerName(IdentGetSlotName(IdentGetCurrentSlot()), 0);
             SetPlayer(0, id, vehicle, color);
             RaceStandings result;

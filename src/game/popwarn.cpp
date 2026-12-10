@@ -434,7 +434,7 @@ void ClearKeyQueue(void);
 void ResetAllControls(void);
 int ShowKioskMenuScreen(void);
 int PlayMovieFile(const char* movie);
-void fn_8020C91C(int song);
+void PlayMenuSong(int song);
 void GameDoEve(int track, int eve);
 
 }  // extern "C"
@@ -487,11 +487,11 @@ void HandleKioskAttractLoop(void) {
             break;
         }
     }
-    fn_8020C91C(song);
+    PlayMenuSong(song);
     StopMusicTrack();
     GameDoEve(track, 0);
     DisplayThankYouScreen();
-    fn_8020C91C(-1);
+    PlayMenuSong(-1);
     gCareerModeActive = 0;
 }
 

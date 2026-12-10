@@ -666,7 +666,7 @@ void SetRenderLightDirection(const RVec3* dir) {
 
 RVec3* GetLightDirection(void) { return &gRenderLightDir; }
 
-f32 fn_802C9A4C(f32) { return fn_802D93E0(); }
+f32 SwapTexLodBias(f32) { return fn_802D93E0(); }
 
 f32 GetWidescreenScale(void) { return gWidescreenScale; }
 
@@ -731,7 +731,7 @@ s32 SwapCullMode(s32 mode) {
     return old;
 }
 
-int fn_802C9C8C(int a) {
+int BeginShadowAlphaDraw(int a) {
     ClearBoundTexture();
     if (BeginShadowAlphaPass(1)) {
         gShadowAlphaColor = a;

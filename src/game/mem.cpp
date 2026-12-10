@@ -167,12 +167,12 @@ int InitializeMemorySystem(u32) {
     return 1;
 }
 
-void fn_80128710(void* p);
+void VerifyHeap(void* p);
 
 void ShutdownMemorySystems(void) {
     gMem1Heap.Shutdown();
     gMem2Heap.Shutdown();
-    fn_80128710(gMem1HeapBase);
+    VerifyHeap(gMem1HeapBase);
     gMem1HeapBase = 0;
     gMemoryInitialized = 0;
 }
@@ -290,7 +290,7 @@ void ShrinkStackBlock(void* p, u32 amount) {
     *(u32*)((u8*)p + off) = STACK_COOKIE;
 }
 
-void fn_80128710(void* p) {}
+void VerifyHeap(void* p) {}
 
 }  // extern "C"
 

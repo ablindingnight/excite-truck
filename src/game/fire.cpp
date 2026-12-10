@@ -108,7 +108,7 @@ void EndTexturedDraw(void);
 int BeginStripDraw(int n);
 void AddStripDrawVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int idx);
 void EndStripDraw(void);
-f32 fn_802C9A4C(f32 lod);
+f32 SwapTexLodBias(f32 lod);
 s32 LoadTextureByName(const char* name, int flags);
 void gxForgetTexture(s32 tex);
 void GamePanic(const char* fmt, ...);
@@ -1240,7 +1240,7 @@ void ExhaustTorchMan::Draw(void) {
                 total += GetEffectInfo(i)->nParts;
             }
         }
-        f32 old = fn_802C9A4C(-grid / 0.325f);
+        f32 old = SwapTexLodBias(-grid / 0.325f);
         BeginTexturedDrawWorld(edgeTex);
         if (BeginStripDraw(total * 4)) {
             DrawEdges();
@@ -1253,7 +1253,7 @@ void ExhaustTorchMan::Draw(void) {
             EndStripDraw();
         }
         EndTexturedDraw();
-        fn_802C9A4C(old);
+        SwapTexLodBias(old);
     }
 }
 

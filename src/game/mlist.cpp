@@ -228,7 +228,7 @@ static inline u8 Cull(const MLSphere* sp) {
 
 extern "C" {
 
-void fn_802CCBC0(const Mtx33* r, F4 a, F4 b, F4 c) {}
+void DebugDrawMListBox(const Mtx33* r, F4 a, F4 b, F4 c) {}
 
 u8 CheckBoxFrustumCull(const MLBox* e, MVec4 eye, f32 a, f32 b) {
     MVec4 w;
@@ -433,7 +433,7 @@ void CalcMList(MList* m, int unused, const MMtx* mats, int n, f32 a, f32 b) {
     F4 p2(0.0f, 0.0f, zf * (1.0f - c));
     F4 p3(0.0f, 0.0f, 1.0f / ar);
     MVec4 eye;
-    fn_802CCBC0(&inv.basis, p1, p2, p3);
+    DebugDrawMListBox(&inv.basis, p1, p2, p3);
     u8* vis = ctx->vis;
     int k = 0;
     vis[k++] = 0x81;

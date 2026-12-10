@@ -160,7 +160,7 @@ int HasWater(void);                     // has water
 f32 GetWaterHeight(void);                     // water level
 void BeginTexturedDrawWorld(s32 tex);
 void EndTexturedDraw(void);
-f32 fn_802C9A4C(f32 size);
+f32 SwapTexLodBias(f32 size);
 s32 LoadTextureByName(const char* name, int flags);
 void gxForgetTexture(s32 tex);
 int BeginBillboards(int n);
@@ -1191,7 +1191,7 @@ void Paint::Update(void) {
 
 void Paint::Draw(void) {
     if (n >= 1) {
-        f32 old = fn_802C9A4C(pointSize);
+        f32 old = SwapTexLodBias(pointSize);
         BeginTexturedDrawWorld(tex);
         if (BeginBillboards(n)) {
             f32 now = GetWorldTime();
@@ -1208,6 +1208,6 @@ void Paint::Draw(void) {
             fn_802CE868();
         }
         EndTexturedDraw();
-        fn_802C9A4C(old);
+        SwapTexLodBias(old);
     }
 }

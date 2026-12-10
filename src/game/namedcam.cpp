@@ -73,7 +73,7 @@ struct CamShot {
 
 
 static CamShot gNamedCamTransitions[4];
-static NamedCam lbl_8049FE98;
+static NamedCam gLiveNamedCam;
 static NamedCam gNamedCams[48];
 static CamRec gReturnCamRecords[4];
 static CamFrame34 lbl_804A1500[4];
@@ -274,10 +274,10 @@ void ClearNamedCamTransitions(void) {
 
 void GetCurrentNamedCamPose(CamPose* out, f32* fov) {
     if (gNamedCamTransitions[0].active) {
-        InterpolateCameraPose(&lbl_8049FE98.pose, &lbl_8049FE98.fov, 0);
+        InterpolateCameraPose(&gLiveNamedCam.pose, &gLiveNamedCam.fov, 0);
     }
-    *out = lbl_8049FE98.pose;
-    *fov = lbl_8049FE98.fov;
+    *out = gLiveNamedCam.pose;
+    *fov = gLiveNamedCam.fov;
 }
 
 void SetNamedCamera(const char* name, int blend) {
@@ -286,9 +286,9 @@ void SetNamedCamera(const char* name, int blend) {
         c = gDefaultCam;
     }
     if (blend) {
-        StartNamedCamTransition(&lbl_8049FE98.pose, &c->pose, 0, 0x22, lbl_8049FE98.fov, c->fov, 1.0f);
+        StartNamedCamTransition(&gLiveNamedCam.pose, &c->pose, 0, 0x22, gLiveNamedCam.fov, c->fov, 1.0f);
     } else {
-        memcpy(&lbl_8049FE98, c, 0x48);
+        memcpy(&gLiveNamedCam, c, 0x48);
         gNamedCamTransitions[0].active = 0;
     }
 }
@@ -301,7 +301,7 @@ void ActivateNamedCamera(const char* name, int mode) {
         GetCameraPoseAndFov(0, pose, &fov);
         StartNamedCamTransition((CamPose*)pose, &c->pose, 0, 0x22, fov, c->fov, 2.0f);
     } else {
-        memcpy(&lbl_8049FE98, c, 0x48);
+        memcpy(&gLiveNamedCam, c, 0x48);
         gNamedCamTransitions[0].active = 0;
     }
 }
@@ -471,8 +471,8 @@ static inline void ResetCam(NamedCam* c) {
 // Makes sure the default and "house" cameras exist.
 void InitDefaultNamedCams(void) {
     NamedCam* c;
-    ResetCam(&lbl_8049FE98);
-    lbl_8049FE98.valid = 1;
+    ResetCam(&gLiveNamedCam);
+    gLiveNamedCam.valid = 1;
     if (!gDefaultCam) {
         int n = gNamedCamCount;
         c = &gNamedCams[n];

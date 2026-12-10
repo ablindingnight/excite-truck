@@ -115,7 +115,7 @@ int BeginStripDraw(int n);
 void AddStripDrawVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int idx);
 void EndStripDraw(void);
 const Vec* GetLightDirection(void);
-f32 fn_802C9A4C(f32 lod);
+f32 SwapTexLodBias(f32 lod);
 s32 LoadTextureByName(const char* name, int flags);
 void gxForgetTexture(s32 tex);
 }
@@ -620,7 +620,7 @@ void SparkSys::Draw(void) {
     int view = GetCurrentViewIndex();
     cam = *GetViewCamera(view);
     if (count > 0) {
-        f32 old = fn_802C9A4C(lod);
+        f32 old = SwapTexLodBias(lod);
         BeginTexturedDrawWorld(tex);
         if (!DidViewCut(view)) {
             DrawAll(&cam, &views[view]);
@@ -628,7 +628,7 @@ void SparkSys::Draw(void) {
             DrawAll(&cam, &cam);
         }
         EndTexturedDraw();
-        fn_802C9A4C(old);
+        SwapTexLodBias(old);
     }
     views[view] = cam;
 }
@@ -793,7 +793,7 @@ void ShardSys::Draw(void) {
     if (count < 1) {
         return;
     }
-    f32 old = fn_802C9A4C(lod);
+    f32 old = SwapTexLodBias(lod);
     BeginTexturedDrawWorld(tex);
     if (BeginStripDraw(count * 3)) {
         Vec light = *GetLightDirection();
@@ -815,7 +815,7 @@ void ShardSys::Draw(void) {
         EndStripDraw();
     }
     EndTexturedDraw();
-    fn_802C9A4C(old);
+    SwapTexLodBias(old);
 }
 
 void ShardSys::Emit(int n, const Vec* pos, const Vec* vel, f32 spread) {

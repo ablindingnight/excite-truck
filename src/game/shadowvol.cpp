@@ -12,7 +12,7 @@
 
 extern "C" {
 void DebugPrint(const char* fmt, ...);  // debug print
-int fn_802C9C8C(u32 color);
+int BeginShadowAlphaDraw(u32 color);
 void CopyScreenTexture(void);
 void SetModelMirrored(int flag);
 void DrawModelShadowVolume(s32 inst, const ValMatrix* m, u32 color, f32 alpha);
@@ -87,7 +87,7 @@ void FreeShadowVolumes(void) {
 }
 
 void DrawShadowVolumePass(int) {
-    if (fn_802C9C8C(gShadowColor)) {
+    if (BeginShadowAlphaDraw(gShadowColor)) {
         SetModelMirrored((GetWorldRaceOpts()->flags >> 1) & 1);
         UpdateShadowAlpha();
         DrawShadowVolumes();

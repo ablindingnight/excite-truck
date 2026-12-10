@@ -839,7 +839,7 @@ s32 GetOrCreateModelInstance(const char* name, ModelInfo* m, s32 inst, const cha
 
 void BuildModelDisplayLists(ModelInfo* m) { ForEachModelPrim(m, fn_802D6C48); }
 
-void fn_802C6FB4(ModelInfo* m) { ForEachModelPrim(m, fn_802D6C44); }
+void FreeModelPrims(ModelInfo* m) { ForEachModelPrim(m, fn_802D6C44); }
 
 s32 mrModelLoad(const char* name, s32 inst, const char* prefix) {
     if (!IsOutsideScene()) {

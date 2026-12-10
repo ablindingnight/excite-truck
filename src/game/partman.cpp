@@ -27,7 +27,7 @@ s32 LoadTextureByName(const char* name, int flags);  // load texture
 void gxForgetTexture(s32 tex);
 void BeginTexturedDrawWorld(s32 tex);
 void EndTexturedDraw(void);
-f32 fn_802C9A4C(f32 x);
+f32 SwapTexLodBias(f32 x);
 void fn_802C8DB8(void* verts, int nverts, const u16* idx, int n);
 }
 
@@ -262,7 +262,7 @@ static inline s32 TexOf(const PartSys* p) { return p->tex; } // name unproven
 
 void DrawParticleSystems(int) {
     if (gFirstPartSys) {
-        f32 old = fn_802C9A4C(0.0f);
+        f32 old = SwapTexLodBias(0.0f);
         s32 tex = gFirstPartSys->tex;
         BeginTexturedDrawWorld(tex);
         for (int i = 0; i < gPartSysList.count; i++) {
@@ -275,7 +275,7 @@ void DrawParticleSystems(int) {
             gPartSysList.items[i]->Draw();
         }
         EndTexturedDraw();
-        fn_802C9A4C(old);
+        SwapTexLodBias(old);
     }
 }
 

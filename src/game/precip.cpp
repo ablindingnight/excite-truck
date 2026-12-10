@@ -173,7 +173,7 @@ void EmitParticles(s32 sys, const PVec* pos, const ValVec3* vel);
 ValueTable* GetTrackEffectTable(int i);
 const PlainValMatrix* GetViewCamera(int view);
 int DidViewCut(int view);
-f32 fn_802C9A4C(f32 size);
+f32 SwapTexLodBias(f32 size);
 f32 GetWidescreenScale(void);
 void BeginTexturedDrawWithMatrix(s32 tex, const PlainValMatrix* m);
 int BeginPrecipStrip(int n, const ValVec3* vel, f32 a, u8 alpha);
@@ -668,7 +668,7 @@ void SnowSystem::Draw(void) {
     if (count < 1) {
         return;
     }
-    f32 old = fn_802C9A4C(gSnowTexLodBias);
+    f32 old = SwapTexLodBias(gSnowTexLodBias);
     BeginTexturedDrawWithMatrix(flakeTex, GetCameraMatrix());
     f32 a = 1.0f / (4.0f * PSVECMag(&vel));
     int i = 255.0f * a;
@@ -680,7 +680,7 @@ void SnowSystem::Draw(void) {
         EndTriStripSprites();
     }
     EndTexturedDraw();
-    fn_802C9A4C(old);
+    SwapTexLodBias(old);
     BeginWeatherDraw(quadTex);
     for (int gx = 0; gx < gScreenWidth / 64 + 1; gx++) {
         for (int gy = 0; gy < gScreenHeight / 64 + 1; gy++) {
@@ -864,7 +864,7 @@ void RainSystem::Draw(void) {
     if (count < 1) {
         return;
     }
-    f32 old = fn_802C9A4C(gRainTexLodBias);
+    f32 old = SwapTexLodBias(gRainTexLodBias);
     BeginTexturedDrawWithMatrix(tex, GetCameraMatrix());
     if (BeginPrecipStrip(count, &vel, 0.015f, 0xFF)) {
         for (int i = 0; i < count; i++) {
@@ -873,7 +873,7 @@ void RainSystem::Draw(void) {
         EndTriStripSprites();
     }
     EndTexturedDraw();
-    fn_802C9A4C(old);
+    SwapTexLodBias(old);
 }
 
 void RainSystem::Frustum(void) {
@@ -1045,7 +1045,7 @@ void Mist::Update(void) {
 void Mist::Draw(void) {
     int a = Alpha(0.01f * (255.0f * (PSVECDistance(&GetCameraMatrix()->origin, &center) - 0.5f * rad)));
     if (a > 0) {
-        f32 old = fn_802C9A4C(pointScale);
+        f32 old = SwapTexLodBias(pointScale);
         BeginTexturedDrawWorld(tex);
         if (BeginBillboards(count)) {
             f32 k = (f32)a / Sq(rad);
@@ -1062,7 +1062,7 @@ void Mist::Draw(void) {
             fn_802CE868();
         }
         EndTexturedDraw();
-        fn_802C9A4C(old);
+        SwapTexLodBias(old);
     }
     ClearGxFogRange();
 }

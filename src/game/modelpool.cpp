@@ -7,7 +7,7 @@
 extern "C" {
 void DebugPrint(const char* fmt, ...);  // debug print
 char* strcpy(char* d, const char* s);
-void fn_802C6FB4(s32 model);
+void FreeModelPrims(s32 model);
 void ReleaseModel(s32 inst);
 void mrModelFixup(u8* data, const char* name);
 void BuildModelDisplayLists(s32 model);
@@ -48,7 +48,7 @@ struct ModelSlot {
     }
     void Unload(void) {
         if (state == 2) {
-            fn_802C6FB4(model);
+            FreeModelPrims(model);
             ReleaseModel(inst);
             inst = -1;
             model = 0;

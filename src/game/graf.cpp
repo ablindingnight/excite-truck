@@ -108,7 +108,7 @@ int ResourceExists(const char* name);
 void mrModelFixup(void* res, const char* name);
 s32 GetOrCreateModelInstance(const char* tag, void* res, int a, int b);
 void BuildModelDisplayLists(void* res);
-void fn_802C6FB4(void* res);
+void FreeModelPrims(void* res);
 void ReleaseModel(s32 h);
 s32 mrModelLoad(const char* name, int a, int b);
 void mrModelUnload(s32 model);
@@ -658,7 +658,7 @@ void fn_801EC11C(void) {
 
 void GrafReleaser::Visit(GModel* m, void* res, s32 handle) {
     if (m->handle != -1) {
-        fn_802C6FB4(res);
+        FreeModelPrims(res);
         ReleaseModel(m->handle);
     }
     if (m->kind == 1) {

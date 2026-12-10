@@ -490,7 +490,7 @@ void SetRenderAmbientColor(u32 c);
 void SetRenderLightColor(u32 c);
 f32 SetRenderLightScale(f32 a);
 f32 GetWidescreenScale(void);
-int fn_802C9C8C(u32 a);
+int BeginShadowAlphaDraw(u32 a);
 void CopyScreenTexture(void);
 s32 LoadTextureByName(const char* name, int flags);
 void gxForgetTexture(s32 tex);
@@ -1247,7 +1247,7 @@ void CarUIScreen::DrawLights(void) {
         }
         MulVecM(&l, d, &f.b);
         SetRenderLightDirection(&l);
-        if (fn_802C9C8C(0x14000000)) {
+        if (BeginShadowAlphaDraw(0x14000000)) {
             if (model->loaded) {
                 model->DrawShadow();
             }
@@ -1406,7 +1406,7 @@ void CarUIScreen::Draw(void) {
         BuildVisibleGround(&cam);
         DrawUIGround();
     }
-    if (mode == 0 && fn_802C9C8C(0x50000000)) {
+    if (mode == 0 && BeginShadowAlphaDraw(0x50000000)) {
         if (model->loaded) {
             model->DrawShadow();
         }
