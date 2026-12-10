@@ -951,19 +951,13 @@ void LevelNode::Draw(void) {
             }
             f32 t = now - sStart;
             if (t < kGrow) {
-                t = InvLerp(0.0f, kGrow, t);
-                t = MIN(1.0f, t);
-                t = MAX(t, 0.0f);
-                f32 s = Lerp(0.0f, 1.0f, t);
+                f32 s = LerpRange(0.0f, kGrow, 0.0f, 1.0f, t);
                 fx = Lerp(x - sSmallW / 2.0f, x - sBigW / 2.0f, Ease(s));
                 fy = Lerp(y + sSmallH / 2.0f, y + sBigH / 2.0f, Ease(s));
                 fw = Lerp(sSmallW + (f32)w, sBigW + (f32)w, Ease(s));
                 fh = Lerp(sSmallH + (f32)h, sBigH + (f32)h, Ease(s));
             } else {
-                t = InvLerp(kGrow, kGrow + kShrink, t);
-                t = MIN(1.0f, t);
-                t = MAX(t, 0.0f);
-                f32 s = Lerp(0.0f, 1.0f, t);
+                f32 s = LerpRange(kGrow, kGrow + kShrink, 0.0f, 1.0f, t);
                 fx = Lerp(x - sBigW / 2.0f, x - sSmallW / 2.0f, Ease(s));
                 fy = Lerp(y + sBigH / 2.0f, y + sSmallH / 2.0f, Ease(s));
                 fw = Lerp(sBigW + (f32)w, sSmallW + (f32)w, Ease(s));
