@@ -2,6 +2,7 @@
 // ring of radius 325 around the origin and kept circling at a set speed. The slot table mirrors each
 // body for the caller. Names are guesses apart from the timeout message.
 #include "game/common.h"
+#include "game/tscale.h"
 #include "game/moduletag.h"
 #include "game/floatval.h"
 #include "game/sqrtf.h"
@@ -167,7 +168,6 @@ void GetRandomRingFrame(MWMtx* m) {
 }
 
 
-/* Helper name unproven */ static inline void Scale3(RVec3* v, f32 k) { v->x = v->x * k; v->y = v->y * k; v->z = v->z * k; }
 // PROVISIONAL complete XYZ installation returns the actual working record.
 static inline RVec3& MWInstallDirection3(RVec3* dst, f32 x, f32 y, f32 z) {
     dst->x = x;
@@ -248,7 +248,7 @@ void KeepBodyOnRing(MWBody* b, f32 speed) {
             acceleration.x = acceleration.x + axisZ.x * v3;
             acceleration.y = acceleration.y + axisZ.y * v3;
             acceleration.z = acceleration.z + axisZ.z * v3;
-            Scale3(&acceleration, 0.98f);
+            TScale(&acceleration, &acceleration, 0.98f);
         }
         b->accel = MWVec4(acceleration.x, acceleration.y, acceleration.z);
     }
