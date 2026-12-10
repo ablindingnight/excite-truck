@@ -503,7 +503,8 @@ ILPos fn_80136414(const LineFollower* f, u32 x) {
     return ILPos(s, t, 0);
 }
 
-ILPos ConvertMetersToIdealLinePos(LineFollower* f, f32 m) {
+// The developers' CenterLine::convert_meters_to_ilpos (its message, also in Excitebike); kept a free function here. Was ConvertMetersToIdealLinePos.
+ILPos convert_meters_to_ilpos(LineFollower* f, f32 m) {
     CenterLine* l = f->line;
     const f32* len;
     IdealPoint* n;

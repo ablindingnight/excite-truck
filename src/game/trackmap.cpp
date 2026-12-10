@@ -70,7 +70,7 @@ int GetHumanPlayerCount(void);
 RaceCarRec* GetRaceCarRec(int index);
 CamRec* GetCameraRec(int player);
 int GetUtilCenterline(void);
-Vec3 ConvertMetersToIdealLinePos(int path, f32 dist);  // idealline: returns the ILPos by value
+Vec3 convert_meters_to_ilpos(int path, f32 dist);  // idealline: returns the ILPos by value
 u32 ApplyTopUIAlpha(int unk);
 void SetUIVertex(Vertex* v, u32 color, f32 x, f32 y, f32 z, f32 u, f32 w);
 void BeginTexturedDrawWorld(s32 tex);
@@ -499,7 +499,7 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
     f32 dist = GetCarInfo(view)->draw->lapDist;
     scale = 1.0f / (map->width / 2.0f);
     f32 radius = LerpRange(map->minSpeed, map->maxSpeed, map->minWidth, map->maxWidth, GetCarInfo(view)->draw->speedXZ / 0.44444445f);
-    const Vec3& path = ConvertMetersToIdealLinePos(GetUtilCenterline(), dist);  // unused
+    const Vec3& path = convert_meters_to_ilpos(GetUtilCenterline(), dist);  // unused
     {
         RaceCarRec* tr = GetRaceCarRec(view);
         CamRec* cam = GetCameraRec(map->player);

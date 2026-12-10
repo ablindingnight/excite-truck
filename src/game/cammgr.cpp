@@ -42,7 +42,7 @@ class CenterLine;
 
 extern "C" {
 f32 fn_80134E34(f32 dist);  // aidriver: the ideal-line look-ahead distance (a negative dist takes the default)
-ILPos ConvertMetersToIdealLinePos(LineFollower* f, f32 m);  // idealline: returns the ILPos by value
+ILPos convert_meters_to_ilpos(LineFollower* f, f32 m);  // idealline: returns the ILPos by value
 void BuildFixedCameraFrame(CamPose* rec, const IdealPoint* seg, f32 t, f32 k);
 }
 
@@ -1085,7 +1085,7 @@ void InitFixedCameraFrame(void) {
 
 void UpdateIdealFollower(void) {
     IdealFollower f(0, 0);
-    ILPos pos = ConvertMetersToIdealLinePos(&f, fn_80134E34(-1.0f));
+    ILPos pos = convert_meters_to_ilpos(&f, fn_80134E34(-1.0f));
     if (!pos.seg) {
         pos.seg = f.line->points;
     }

@@ -471,7 +471,7 @@ static inline void fn_801BF198(ValVec3* out, const ValVec3* in) { out->Set(in->x
 // Car post-update for one car: runs the contact solver on a scratch copy of its tables, keeps the
 // result unless the car is frozen, resets it if its mass position went out of range and refreshes the
 // per-wheel ground contacts.
-static inline void PostUpdateCar(int car) {
+static inline void CarPostUpdate(int car) {
     int i;
     s32 surface;
     memcpy(&gMassListWork[0], &gMassLists[car], sizeof(MassSet));
@@ -513,7 +513,7 @@ static inline void PostUpdateCar(int car) {
 
 void PostUpdateAllCars(void) {
     for (int car = 0; car < gMassListUsed; car++) {
-        PostUpdateCar(car);
+        CarPostUpdate(car);
     }
 }
 

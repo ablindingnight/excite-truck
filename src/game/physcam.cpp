@@ -24,7 +24,7 @@
 extern "C" {
 int strcasecmp(const char* a, const char* b);
 LineFollower* GetUtilCenterline(void);
-ILPos ConvertMetersToIdealLinePos(LineFollower* f, f32 m);  // idealline: returns the ILPos by value
+ILPos convert_meters_to_ilpos(LineFollower* f, f32 m);  // idealline: returns the ILPos by value
 void TileCamRegionLongitudes(LineFollower* line, u32 id);
 void LoadCameraFile(const char* path);
 void UpdateTvCamera(int mode, CamRec* p);
@@ -855,7 +855,7 @@ void RegionSphere::Reset(void) {
 extern "C" {
 
 void GetLinePointAt(LineFollower* src, f32* out, f32 at) {
-    const ILPos& pos = ConvertMetersToIdealLinePos(src, at);
+    const ILPos& pos = convert_meters_to_ilpos(src, at);
     f32 t = pos.t;
     IdealPoint* q = pos.seg;
     f32 x = q->pos.x;
@@ -886,7 +886,7 @@ f32 FindTrackCircleIntersection(LineFollower* track, const f32* c, f32 a, f32 b,
             return a;
         }
     }
-    const ILPos& pa = ConvertMetersToIdealLinePos(track, a);
+    const ILPos& pa = convert_meters_to_ilpos(track, a);
     qa.x = ILerpT(pa.t, pa.seg->pos.x, pa.seg->next->pos.x);
     qa.y = ILerpT(pa.t, pa.seg->pos.y, pa.seg->next->pos.y);
     da.y = qa.y - c[1];
@@ -895,7 +895,7 @@ f32 FindTrackCircleIntersection(LineFollower* track, const f32* c, f32 a, f32 b,
     if (ea < kRegionEpsilonSq) {
         return a;
     }
-    const ILPos& pb = ConvertMetersToIdealLinePos(track, b);
+    const ILPos& pb = convert_meters_to_ilpos(track, b);
     qb.x = ILerpT(pb.t, pb.seg->pos.x, pb.seg->next->pos.x);
     qb.y = ILerpT(pb.t, pb.seg->pos.y, pb.seg->next->pos.y);
     db.y = qb.y - c[1];

@@ -949,7 +949,7 @@ static inline void ClampToBox(RVec3* l, const RVec3* ext) {
 // collide_explicit_sphere_box: sphere p (centre c, radius r) against box q (half extents at 0x24). The closest
 // box point gives the compression; a sphere centre already inside the box ("delta_length" ~ 0) is treated as
 // tunneling and pushed back along the box body's velocity when it moves fast enough.
-int CollideExplicitSphereBox(CollShape* p, BoxShape* q, const RVec3* c, u32 debug, f32 r) {
+int collide_explicit_sphere_box(CollShape* p, BoxShape* q, const RVec3* c, u32 debug, f32 r) {
     RMtx f = *(RMtx*)q->vf50();
     const RVec3* ext = &q->half;
     RVec3 l;
@@ -1894,7 +1894,7 @@ int CollideTubeWithBox(TubeShape* p, BoxShape* q) {
     c.x = c.x + fp.rot.z.x * v;
     c.y = c.y + fp.rot.z.y * v;
     c.z = c.z + fp.rot.z.z * v;
-    return CollideExplicitSphereBox(p, q, &c, 0, p->rad);
+    return collide_explicit_sphere_box(p, q, &c, 0, p->rad);
 }
 
 // Capsule p against q, with the centre offset kept for a debug view that is compiled out.

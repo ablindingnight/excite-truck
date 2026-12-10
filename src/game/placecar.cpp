@@ -36,7 +36,7 @@ int GetPhysicsMode(void);
 u32 GetPhysicsFlags(void);
 int IsPhysicsFrozen(void);
 ILPos GetILPosAtDistance(const LineFollower* f, f32 m);
-ILPos ConvertMetersToIdealLinePos(LineFollower* f, f32 m);
+ILPos convert_meters_to_ilpos(LineFollower* f, f32 m);
 f32 GetAiCarHalfLength(void);
 DeityCar* GetDeityCar(int id);
 int GetCarStartSlot(int car);
@@ -125,7 +125,7 @@ void PlaceCarAlongLine(CarPlace* r, LineFollower* f, int byIlpos, f32 side, f32 
     if (byIlpos) {
         p = GetILPosAtDistance(f, dist);
     } else {
-        p = ConvertMetersToIdealLinePos(f, dist);
+        p = convert_meters_to_ilpos(f, dist);
     }
     CalculateCarPositionAndDirection(r, &p, side, angle);
 }
