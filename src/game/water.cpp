@@ -5,6 +5,7 @@
 // the mirrored world and a shared sky cube ("skybox") into a 256x256 target. A gen_surf model adds
 // animated surface rings. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/tadds.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 #include "game/rvec.h"
@@ -709,7 +710,6 @@ extern "C" u32 ArgbToRgba(u32 c) {
     return (g << 16 | b << 8) | (r << 24 | a);
 }
 
-template <class O, class A, class D> static inline void AddScaledK(O* o, const A* a, const D* d, f32 s) { o->x = a->x + d->x * s; o->y = a->y + d->y * s; o->z = a->z + d->z * s; }  /* Helper name unproven */
 /* Helper name unproven */
 static inline void CrossUpR(PVec* out, const PVec* a) {
     RVec3 up(0.0f, 1.0f, 0.0f);
@@ -832,18 +832,18 @@ void WaterSystem::Draw(void) {
     GetProjectionParams(&dummy, &nz, &dummy, &dummy);
     nz += 0.001f;
     PVec c;
-    AddScaledK(&c, &cam2.origin, &cam2.basis.z, nz);
+    TAddS(&c, &cam2.origin, &cam2.basis.z, nz);
     f32 sc = (gWaterHeight - c.y) / MaxF(0.001f, cam2.basis.y.y);
     PVec q;
-    AddScaledK(&q, &c, &cam2.basis.y, sc);
+    TAddS(&q, &c, &cam2.basis.y, sc);
     PVec ax = cam2.basis.z;
     ax.y = 0.0f;
     PVec fw;
     CrossUpL(&fw, &ax);
     PVec e0;
     PVec e1;
-    AddScaledK(&e0, &q, &fw, -10.0f);
-    AddScaledK(&e1, &q, &fw, 10.0f);
+    TAddS(&e0, &q, &fw, -10.0f);
+    TAddS(&e1, &q, &fw, 10.0f);
     IdxTable qi = {{0, 1, 2, 2, 1, 3}};
     WVert sv[4];
     for (int i = 0; i < 4; i++) {
