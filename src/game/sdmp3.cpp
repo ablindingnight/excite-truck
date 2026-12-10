@@ -560,17 +560,14 @@ static inline int Min(int a, int b) {  // name unproven
     return b;
 }
 
-/* Helper name unproven */ // free bytes in the output ring ahead of the read position
-static inline int Mp3RingFreeSpace(s32 readPosition) {
-    if (gMp3WritePosition < readPosition) return readPosition - gMp3WritePosition;
-    return gPcmBufferSize - (gMp3WritePosition - readPosition);
-}
 
 /* Helper name unproven */ // complete decode loop with caller-owned scratch and carried progress.
 static inline bool PumpMp3Frames(bool decoded, int n, s32 pcm, MP3Info& info, s32& used,
                               int& off, int& pos, int& errs, int& done, s32 rp, int need, int& skip, int& i) {
     while (off + 1 <= n) {
-        int space = Mp3RingFreeSpace(rp);
+        int space;
+        if (gMp3WritePosition < rp) space = rp - gMp3WritePosition;
+        else space = gPcmBufferSize - (gMp3WritePosition - rp);
         if (space < need) {
             break;
         }
