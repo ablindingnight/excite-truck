@@ -358,7 +358,7 @@ void UpdateExplosions(void) {
     f32 now = GetWorldTime();
     for (int i = 0; i < gExplosions.count;) {
         Explosion* e = &gExplosions.ex[i];
-        if (!e->seq->Play(now - e->t, (const ValVec3*)&e->pos)) {
+        if (!e->seq->Play(now - e->t, &e->pos)) {
             *e = gExplosions.ex[--gExplosions.count];
         } else {
             i++;

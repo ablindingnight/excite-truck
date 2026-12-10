@@ -202,7 +202,7 @@ void SpringWall::Apply(SpringCar* car, RVec3* acc) {
         v.x = acc->x + car->vel.x;
         v.y = acc->y + car->vel.y;
         v.z = acc->z + car->vel.z;
-        d = PSVECDotProduct((const Vec*)&v, (const Vec*)&n);
+        d = PSVECDotProduct(&v, &n);
         t = time / ramp;
         t = 1.0f < t ? 1.0f : t;
         t = t > 0.0f ? t : 0.0f;
@@ -254,7 +254,7 @@ void SpringWall::Apply(SpringCar* car, RVec3* acc) {
             RVec3 at = car->mtx.rot.z;
             f32 absPen = AbsD(pen);
             at.y = 0.0f;
-            if (!(absPen <= __float_epsilon[0]) && PSVECDotProduct((const Vec*)&at, (const Vec*)&n) < 0.0f && (f32)__fabs(car->avel.y) < 1.5707964f) {
+            if (!(absPen <= __float_epsilon[0]) && PSVECDotProduct(&at, &n) < 0.0f && (f32)__fabs(car->avel.y) < 1.5707964f) {
                 f32 m = Mph(40.0f) / pen;
                 m = 1.0f < m ? 1.0f : m;
                 m = 0.8f * m;
@@ -283,7 +283,7 @@ static f32 PlaneDist(const RVec3* n, const RVec3* p, const RVec3* o) {
     d.x = p->x - o->x;
     d.y = p->y - o->y;
     d.z = p->z - o->z;
-    return PSVECDotProduct((const Vec*)n, (const Vec*)&d);
+    return PSVECDotProduct(n, &d);
 }
 
 void SpringWall::Set(WallObj* w, SpringCar* car, const RVec3* other) {
@@ -292,11 +292,11 @@ void SpringWall::Set(WallObj* w, SpringCar* car, const RVec3* other) {
         f32 k;
         n = *(RVec3*)w->plane;
         TAddS(&p, &car->mtx.pos, &car->vel, -0.016683351f);
-        if (other && PSVECDotProduct((const Vec*)other, (const Vec*)&n) < 0.0f) {
+        if (other && PSVECDotProduct(other, &n) < 0.0f) {
             TScale(&n, &n, -1.0f);
         }
         dist = PlaneDist(&n, &p, &w->plane->origin);
-        vel = PSVECDotProduct((const Vec*)&car->vel, (const Vec*)&n);
+        vel = PSVECDotProduct(&car->vel, &n);
         k = -vel;
         k = Mph(40.0f) < k ? Mph(40.0f) : k;
         k = k > Mph(2.0f) ? k : Mph(2.0f);

@@ -303,7 +303,7 @@ void Sound3D::operator delete(void* p) {
 static f32 Attenuation(const ValVec3* d, f32 radius) {
     f32 front = 0.75f * d->z;
     f32 ahead = (0.0f > front) ? 0.0f : front;
-    f32 dist = PSVECMag((const Vec*)d) - ahead;
+    f32 dist = PSVECMag(d) - ahead;
     return radius / ((dist > radius) ? dist : radius);
 }
 
@@ -328,7 +328,7 @@ void Sound3D::PreUpdate(Listener* l, int n) {
             d.x = nx;
             d.y = ny;
             d.z = nz;
-            if (PSVECDotProduct((const Vec*)&d, (const Vec*)&d) < (200.0f + radius) * (200.0f + radius)) {
+            if (PSVECDotProduct(&d, &d) < (200.0f + radius) * (200.0f + radius)) {
                 f32 v = volume;
                 audible = 1;
                 f32 r = ((const Sound3D*)this)->radius;  // const view: a separate expression, loaded here (a const getter in the original?)
@@ -363,7 +363,7 @@ void Sound3D::Update(Listener* l, int n) {
                     ValVec3 lv = *l->vel;
                     ValVec3 d;
                     Sub(&d, *pos, lp);
-                    f32 dist = PSVECMag((const Vec*)&d);
+                    f32 dist = PSVECMag(&d);
                     if (dist > 0.1f) {
                         f32 w = 1.0f / dist;
                         const ValVec3* right = &l->mtx->basis.x;
@@ -371,19 +371,19 @@ void Sound3D::Update(Listener* l, int n) {
                         d.y *= w;
                         d.z *= w;
                         wsum += w;
-                        f32 p = PSVECDotProduct((const Vec*)&d, (const Vec*)right);
+                        f32 p = PSVECDotProduct(&d, right);
                         if (dist < 1.5f) {
                             p *= dist / 1.5f;
                         }
                         pan += p * w;
-                        f32 q = PSVECDotProduct((const Vec*)&d, (const Vec*)&l->mtx->basis.z);
+                        f32 q = PSVECDotProduct(&d, &l->mtx->basis.z);
                         if (dist < 1.5f) {
                             q = 1.0f + (dist / 1.5f) * (q - 1.0f);
                         }
                         depth += q * w;
                         ValVec3 rv;
                         Sub(&rv, *vel, lv);
-                        f32 r = 339.97f / (339.97f + PSVECDotProduct((const Vec*)&rv, (const Vec*)&d));
+                        f32 r = 339.97f / (339.97f + PSVECDotProduct(&rv, &d));
                         doppler += r * w;
                     }
                 }

@@ -224,7 +224,7 @@ void HandleCarHitSObj(SObj* obj, const SoVec* pos, CarBody* car) {
     if (IsCar(car)) {
         SoEvent* e = FindSoEvent(obj->id);
         if (e) {
-            f32 speed = PSVECMag((const Vec*)&car->vel);
+            f32 speed = PSVECMag(&car->vel);
             if (e->effect.enabled && speed > e->effect.minSpeed) {
                 PlayHitEffects(&e->effect, pos, car, obj->id);
             }

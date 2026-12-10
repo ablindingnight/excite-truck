@@ -1687,7 +1687,7 @@ static inline void ReadTeleportGeometry(ObjSet* s, RaceCarRec* c, bool& outside,
             f32 radius = t->radius;
             f32 distance = (f32)wide;
             outside = distance > radius;
-            behind = PSVECDotProduct((const Vec*)&t->mtx.basis.z, (const Vec*)((const ValVec3*)&c->mtx.rot.z)) < 0.0f;
+            behind = PSVECDotProduct(&t->mtx.basis.z, &c->mtx.rot.z) < 0.0f;
 }
 
 static inline int TeleCheck(Arena& arena, PlayerData* p, u8* out) {

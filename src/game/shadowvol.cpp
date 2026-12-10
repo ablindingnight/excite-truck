@@ -150,7 +150,7 @@ void UpdateShadowAlpha(void) {
         StaticShadow* s = &gStaticShadows[i];
         f32 scale = GetViewAspectScale(-1);
         scale *= scale;
-        f32 d2 = PSVECSquareDistance((const Vec*)&camPos, (const Vec*)&s->mtx.origin);
+        f32 d2 = PSVECSquareDistance(&camPos, &s->mtx.origin);
         d2 *= scale;
         f32 alpha;
         if (d2 > s->radius * s->radius) {

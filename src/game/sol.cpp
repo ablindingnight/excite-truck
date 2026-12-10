@@ -94,7 +94,7 @@ int fn_801B53E4(CollShape* o) {
 }
 
 void GetBoxEndsOnGround(CollShape* o, RVec3* a, RVec3* b) {
-    const RMtx* m = (const RMtx*)o->frame;
+    const RMtx* m = o->frame;
     f32 h = ((BoxShape*)o)->half.z;
     a->x = m->pos.x + m->rot.z.x * h;
     a->y = m->pos.y + m->rot.z.y * h;
@@ -122,19 +122,19 @@ void LinkTouchingBoxEnds(StaticCollObject* list) {
                     RVec3 a1;
                     RVec3 b1;
                     GetBoxEndsOnGround(q->shape, &a1, &b1);
-                    if (PSVECSquareDistance((const Vec*)&a0, (const Vec*)&a1) < 0.1f * 0.1f) {
+                    if (PSVECSquareDistance(&a0, &a1) < 0.1f * 0.1f) {
                         ((BoxShape*)s)->a34 |= 1;
                         ((BoxShape*)t)->a34 |= 1;
                     }
-                    if (PSVECSquareDistance((const Vec*)&a0, (const Vec*)&b1) < 0.1f * 0.1f) {
+                    if (PSVECSquareDistance(&a0, &b1) < 0.1f * 0.1f) {
                         ((BoxShape*)s)->a34 |= 1;
                         ((BoxShape*)t)->a34 |= 2;
                     }
-                    if (PSVECSquareDistance((const Vec*)&b0, (const Vec*)&a1) < 0.1f * 0.1f) {
+                    if (PSVECSquareDistance(&b0, &a1) < 0.1f * 0.1f) {
                         ((BoxShape*)s)->a34 |= 2;
                         ((BoxShape*)t)->a34 |= 1;
                     }
-                    if (PSVECSquareDistance((const Vec*)&b0, (const Vec*)&b1) < 0.1f * 0.1f) {
+                    if (PSVECSquareDistance(&b0, &b1) < 0.1f * 0.1f) {
                         ((BoxShape*)s)->a34 |= 2;
                         ((BoxShape*)t)->a34 |= 2;
                     }

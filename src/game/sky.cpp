@@ -92,7 +92,7 @@ void SetCurrentSky(s32 inst) {
             gSkySunPosition.z = -150.0f;
         }
         TScale(&dir, &gSkySunPosition, -1.0f);
-        PSVECNormalize((const Vec*)&dir, (Vec*)&dir);
+        PSVECNormalize(&dir, &dir);
         ClampSunElevation(&dir);
         SetRenderLightDirection(&dir);
     }

@@ -952,7 +952,7 @@ static inline void ClampToBox(RVec3* l, const RVec3* ext) {
 // tunneling and pushed back along the box body's velocity when it moves fast enough.
 int CollideExplicitSphereBox(CollShape* p, BoxShape* q, const RVec3* c, u32 debug, f32 r) {
     RMtx f = *(RMtx*)q->vf50();
-    const RVec3* ext = (const RVec3*)&q->half;
+    const RVec3* ext = &q->half;
     RVec3 l;
     RVec3 cp;
     RVec3 d;
@@ -2143,7 +2143,7 @@ void AttachedSphereShape::UpdatePosition(void) {
     t.v[0] = t.v[0] + this->f58;
     this->center.Set(t.v[0], t.v[1], t.v[2]);
     if (this->owner) {
-        AddCollVolumeOffset((u8*)this->owner, (RVec3*)&this->center);
+        AddCollVolumeOffset((u8*)this->owner, &this->center);
     }
     SphereShape::UpdatePosition();
 }
@@ -2713,7 +2713,7 @@ int SphereGroup::IntersectRay(const RVec3* from, const RVec3* dir, f32* t, RVec3
     d[0] = c[0] - ((const f32*)from)[0];
     d[1] = c[1] - ((const f32*)from)[1];
     d[2] = c[2] - ((const f32*)from)[2];
-    f32 proj = PSVECDotProduct((const Vec*)d, (const Vec*)dir);
+    f32 proj = PSVECDotProduct((const Vec*)d, dir);
     f32 rad = this->f178;
     if (proj >= -rad && proj < *t + rad) {
         UpdateSphereGroup(this);
@@ -2819,7 +2819,7 @@ int TubeBase::IntersectRay(const RVec3* from, const RVec3* dir, f32* t, RVec3* n
                 ((f32*)n)[0] = hit.v[0] - on.v[0];
                 ((f32*)n)[1] = hit.v[1] - on.v[1];
                 ((f32*)n)[2] = hit.v[2] - on.v[2];
-                f32 len = PSVECMag((const Vec*)n);
+                f32 len = PSVECMag(n);
                 f32 k = 0.001f;
                 f32 inv = 1.0f / (k > len ? k : len);
                 ((f32*)n)[0] *= inv;
@@ -2957,7 +2957,7 @@ int BoxShape::IntersectRay(const RVec3* a, const RVec3* b, f32* c, RVec3* out) {
     f32 z = this->half.z;
     f32 y = this->half.y;
     f32 x = this->half.x;
-    if (IntersectRayBox((RVec3*)a, (RVec3*)b, (f32*)c, (RMtx*)this->vf50(), x, y, z)) {
+    if (IntersectRayBox(a, b, (f32*)c, (RMtx*)this->vf50(), x, y, z)) {
         out->x = 0.0f;
         out->y = 1.0f;
         out->z = 0.0f;
@@ -3014,7 +3014,7 @@ void BoxShape::DrawDebug(void) {
     PlainValMatrix* src = (PlainValMatrix*)this->vf50();
     PlainValMatrix x;
     x = *src;
-    const RVec3* c = (const RVec3*)&this->half;
+    const RVec3* c = &this->half;
     f32 cz = c->z;
     f32 cy = c->y;
     f32 cx = c->x;
@@ -3273,8 +3273,8 @@ PolyShape::PolyShape(const RMtx* id, const char* name, f32 s0, f32 s1) : CollSha
     this->n = 0;
     this->fDC = 0;
     ext = t->FindChild("extents");
-    *(ValVec3*)&this->lo = ext->GetVec3("min");
-    *(ValVec3*)&this->hi = ext->GetVec3("max");
+    this->lo = ext->GetVec3("min");
+    this->hi = ext->GetVec3("max");
     for (i = 0; (n = (ValueNode*)t->GetChild(i)) != 0; i++) {
         if (strcmp(n->GetName(), "plane") == 0) {
             pl = &this->planes[this->n++];
