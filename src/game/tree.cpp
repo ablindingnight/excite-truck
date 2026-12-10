@@ -315,7 +315,7 @@ void TransformTreeMatrix(RMtx* src, RMtx* dst, RVec3* normal, const TRot* r, con
     src->rot.y.x = 0.0f;
     src->rot.y.y = 1.0f;
     src->rot.y.z = 0.0f;
-    PSVECCrossProduct((const Vec*)&src->rot.y, (const Vec*)&src->rot.z, (Vec*)&src->rot.x);
+    PSVECCrossProduct(&src->rot.y, &src->rot.z, &src->rot.x);
     RVec3 up;
     up.x = 0.0f;
     up.y = 1.0f;
@@ -333,10 +333,10 @@ void TransformTreeMatrix(RMtx* src, RMtx* dst, RVec3* normal, const TRot* r, con
     dst->rot.x.x = 1.0f;
     dst->rot.x.y = 0.0f;
     dst->rot.x.z = 0.0f;
-    PSVECCrossProduct((const Vec*)&dst->rot.z, (const Vec*)&dst->rot.x, (Vec*)&dst->rot.y);
-    PSVECCrossProduct((const Vec*)&dst->rot.y, (const Vec*)&dst->rot.z, (Vec*)&dst->rot.x);
-    PSVECNormalize((const Vec*)&dst->rot.y, (Vec*)&dst->rot.y);
-    PSVECNormalize((const Vec*)&dst->rot.x, (Vec*)&dst->rot.x);
+    PSVECCrossProduct(&dst->rot.z, &dst->rot.x, &dst->rot.y);
+    PSVECCrossProduct(&dst->rot.y, &dst->rot.z, &dst->rot.x);
+    PSVECNormalize(&dst->rot.y, &dst->rot.y);
+    PSVECNormalize(&dst->rot.x, &dst->rot.x);
     f32 s = r->scale;
     src->rot.x.x *= s;
     src->rot.x.y *= s;
@@ -394,8 +394,8 @@ static inline void ReadCyl(TreeType* t, ValueNode* n, RVec3& c) {
     t->cyl.axis.x = p1.x - p2.x;
     t->cyl.axis.y = p1.y - p2.y;
     t->cyl.axis.z = p1.z - p2.z;
-    t->cyl.half = PSVECMag((const Vec*)&t->cyl.axis) / 2.0f;
-    PSVECNormalize((const Vec*)&t->cyl.axis, (Vec*)&t->cyl.axis);
+    t->cyl.half = PSVECMag(&t->cyl.axis) / 2.0f;
+    PSVECNormalize(&t->cyl.axis, &t->cyl.axis);
 }
 
 void LoadTreeClassData(void) {
@@ -509,7 +509,7 @@ static inline void LoadTreeSet(TListEntry* e, TreeType* t) {
                 TRot r;
                 r.x = tr->mtx.pos.x;
                 r.z = tr->mtx.pos.z;
-                r.scale = PSVECMag((const Vec*)&tr->mtx.rot.z);
+                r.scale = PSVECMag(&tr->mtx.rot.z);
                 r.dx = tr->mtx.rot.z.x;
                 r.dz = tr->mtx.rot.z.z;
                 f32 inv = 1.0f / (f32)sqrt(r.dx * r.dx + r.dz * r.dz);
@@ -817,7 +817,7 @@ static inline void DrawFarTrees(int i, f32 range) {
                     id = t->farId;
                     for (n = c->first; n < c->first + c->count; n++) {
                         TreeRec* tr = &list->data[n];
-                        f32 d = PSVECSquareDistance((const Vec*)&tr->mtx.pos, (const Vec*)eye);
+                        f32 d = PSVECSquareDistance(&tr->mtx.pos, eye);
                         if (d <= r2) {
                             f32 a = (r2 - d) / span;
                             a = (1.0f < a) ? 1.0f : a;

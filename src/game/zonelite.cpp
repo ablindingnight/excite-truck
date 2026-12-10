@@ -137,10 +137,10 @@ void SetZoneLine(const ZV2* pos, const ZV2* dir) {
     gZoneLineMatrix.basis.y.x = 0.0f;
     gZoneLineMatrix.basis.y.y = 1.0f;
     gZoneLineMatrix.basis.y.z = 0.0f;
-    PSVECCrossProduct((const Vec*)&gZoneLineMatrix.basis.x, (const Vec*)&gZoneLineMatrix.basis.y, (Vec*)&gZoneLineMatrix.basis.z);
-    PSVECNormalize((const Vec*)&gZoneLineMatrix.basis.x, (Vec*)&gZoneLineMatrix.basis.x);
-    PSVECNormalize((const Vec*)&gZoneLineMatrix.basis.z, (Vec*)&gZoneLineMatrix.basis.z);
-    PSVECCrossProduct((const Vec*)&gZoneLineMatrix.basis.z, (const Vec*)&gZoneLineMatrix.basis.x, (Vec*)&gZoneLineMatrix.basis.y);
+    PSVECCrossProduct(&gZoneLineMatrix.basis.x, &gZoneLineMatrix.basis.y, &gZoneLineMatrix.basis.z);
+    PSVECNormalize(&gZoneLineMatrix.basis.x, &gZoneLineMatrix.basis.x);
+    PSVECNormalize(&gZoneLineMatrix.basis.z, &gZoneLineMatrix.basis.z);
+    PSVECCrossProduct(&gZoneLineMatrix.basis.z, &gZoneLineMatrix.basis.x, &gZoneLineMatrix.basis.y);
     if (GetWorldRaceOpts()->flags & 2) {
         gZoneLineMatrix.basis.x.x *= -1.0f;
         gZoneLineMatrix.basis.x.y *= -1.0f;

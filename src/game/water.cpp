@@ -234,7 +234,7 @@ u32 ParseWaterColor(const char* s, u32 def) {
 }
 
 void NormalizePVec(PVec* v) {
-    f32 s = 1.0f / MaxF(0.001f, PSVECMag((const Vec*)v));
+    f32 s = 1.0f / MaxF(0.001f, PSVECMag(v));
     v->x *= s;
     v->y *= s;
     v->z *= s;
@@ -713,12 +713,12 @@ extern "C" u32 ArgbToRgba(u32 c) {
 /* Helper name unproven */
 static inline void CrossUpR(PVec* out, const PVec* a) {
     RVec3 up(0.0f, 1.0f, 0.0f);
-    PSVECCrossProduct((const Vec*)a, (const Vec*)&up, (Vec*)out);
+    PSVECCrossProduct(a, &up, out);
 }
 /* Helper name unproven */
 static inline void CrossUpL(PVec* out, const PVec* a) {
     RVec3 up(0.0f, 1.0f, 0.0f);
-    PSVECCrossProduct((const Vec*)&up, (const Vec*)a, (Vec*)out);
+    PSVECCrossProduct(&up, a, out);
 }
 
 /* Helper name unproven: Dot3 returning a named local, so the result is a frontend local and no IRO force-load temp is
@@ -752,7 +752,7 @@ void WaterSystem::Draw(void) {
         fwd = cam.basis.y;
     }
     fwd.y = 0.0f;
-    f32 inv = 1.0f / MaxF(0.01f, PSVECMag((const Vec*)&fwd));
+    f32 inv = 1.0f / MaxF(0.01f, PSVECMag(&fwd));
     fwd.x *= inv;
     fwd.y *= inv;
     fwd.z *= inv;

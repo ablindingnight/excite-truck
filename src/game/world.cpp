@@ -911,7 +911,7 @@ void InitRandomWind(void) {
     gWind[0] = GetRandomFloatInRange(0, -1.0f, 1.0f);
     gWind[1] = GetRandomFloatInRange(0, -0.33f, 0.33f);
     gWind[2] = GetRandomFloatInRange(0, -1.0f, 1.0f);
-    PSVECNormalize((const Vec*)((ValVec3*)gWind), (Vec*)((ValVec3*)gWind));
+    PSVECNormalize((ValVec3*)gWind, (ValVec3*)gWind);
     gWind[3] = GetRandomFloatInRange(0, 0.0f, 3.0f);
 }
 
@@ -932,7 +932,7 @@ void UpdateWind(void) {
         gWind[1] = -0.33f;
         gWind[2] += e * Sign(gWind[2]);
     }
-    PSVECNormalize((const Vec*)((ValVec3*)gWind), (Vec*)((ValVec3*)gWind));
+    PSVECNormalize((ValVec3*)gWind, (ValVec3*)gWind);
     gWind[3] = MaxF(MinF(3.0f, gWind[3] + GetRandomFloatInRange(0, -0.2f, 0.2f)), 0.0f);
 }
 
@@ -1184,12 +1184,12 @@ void LoadRaceWalls(RaceSetup* s) {
                         mtx.z.x = cur.x - prev.x;
                         mtx.z.y = 0.0f;
                         mtx.z.z = cur.z - prev.z;
-                        len = PSVECMag((const Vec*)&mtx.z) / 2.0f;
-                        PSVECNormalize((const Vec*)&mtx.z, (Vec*)&mtx.z);
+                        len = PSVECMag(&mtx.z) / 2.0f;
+                        PSVECNormalize(&mtx.z, &mtx.z);
                         mtx.y.x = 0.0f;
                         mtx.y.y = 1.0f;
                         mtx.y.z = 0.0f;
-                        PSVECCrossProduct((const Vec*)&mtx.y, (const Vec*)&mtx.z, (Vec*)&mtx.x);
+                        PSVECCrossProduct(&mtx.y, &mtx.z, &mtx.x);
                         mtx.pos.y += 125.0f;
                         if (right) {
                             mtx.x.x *= -1.0f;

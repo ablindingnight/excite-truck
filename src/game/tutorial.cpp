@@ -1329,9 +1329,9 @@ inline void Challenge::Init(void) {
                 e2.x = d2.x;
                 e2.y = 0.0f;
                 e2.z = d2.z;
-                PSVECNormalize((const Vec*)&e1, (Vec*)&e1);
-                PSVECNormalize((const Vec*)&e2, (Vec*)&e2);
-                PSVECCrossProduct((const Vec*)&e1, (const Vec*)&e2, (Vec*)&n3);
+                PSVECNormalize(&e1, &e1);
+                PSVECNormalize(&e2, &e2);
+                PSVECCrossProduct(&e1, &e2, &n3);
                 if (n3.y > 0.0f) {
                     t->dir.x = a.x - t->mid.x;
                     t->dir.y = a.y - t->mid.y;
@@ -1784,7 +1784,7 @@ inline int ChallengeBase::Query(void* carp, int idx, int c) {
                 h.node = 0;
                 h.max = 10000;
                 h.t = 0.0f;
-                it.Locate((V2*)&pos, 0, (ILPos*)&h, 0);
+                it.Locate(&pos, 0, (ILPos*)&h, 0);
                 n = h.node;
                 pos.x = Lerp(n->x, n->next->x, h.t);
                 pos.y = Lerp(n->z, n->next->z, h.t);

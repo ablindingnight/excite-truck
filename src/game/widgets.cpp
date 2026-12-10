@@ -2506,7 +2506,7 @@ void ColorBackground::Slot28(void) {
         transformInput.y = (0.0f);
         transformInput.z = image->rotationAngle;
         rotationPose = image->pose;
-        Mat3FromEuler((RotationMatrix*)&rotationMatrix, transformInput);
+        Mat3FromEuler(&rotationMatrix, transformInput);
         Mat3Mul(&rotationPose->xf.basis, &rotationMatrix, &rotationPose->xf.basis);
         transformInput.SetZYX((0.0f),(float)gLayoutHeight/2.0f,(float)gLayoutWidth/2.0f);
         secondPose = image->pose;

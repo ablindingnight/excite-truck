@@ -369,7 +369,7 @@ extern "C" void CheckWaterPoolSpacing(void) {
             Vec c2;
             f32 r2;
             GetWaterPoolSphere(gWaterPools[j], &c2, &r2);
-            if (PSVECDistance((const Vec*)&c, (const Vec*)&c2) < r2 + (250.0f + r)) {
+            if (PSVECDistance(&c, &c2) < r2 + (250.0f + r)) {
                 GamePanic("water: pools are too close");
             }
         }
@@ -575,7 +575,7 @@ WaterPool::WaterPool(const PoolDesc* d, const PoolGeom* g, const char* texName) 
     dyx = g->up.x * iy;
     dyz = g->up.y * iy;
     SetVec(&center, g->origin.x + 0.5f * (g->right.x + g->up.x), g->origin.y, g->origin.z + 0.5f * (g->right.y + g->up.y));
-    radius = PSVECDistance((const Vec*)&center, (const Vec*)&origin);
+    radius = PSVECDistance(&center, &origin);
     verts = new ("water vcache") PoolVtx[nx * 2];
     tex = LoadTextureByName(texName, 0);
     Vec c;
@@ -897,7 +897,7 @@ WaterShallow::WaterShallow(const PoolGeom* g, const char* texName) {
     SetVec(&c, corners[0].x + 0.5f * (corners[3].x - corners[0].x), corners[0].y + 0.5f * (corners[3].y - corners[0].y),
            corners[0].z + 0.5f * (corners[3].z - corners[0].z));
     center = c;
-    radius = PSVECDistance((const Vec*)&corners[0], (const Vec*)&center);
+    radius = PSVECDistance(&corners[0], &center);
     tex = LoadTextureByName(texName, 0);
 }
 

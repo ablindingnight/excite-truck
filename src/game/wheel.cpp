@@ -145,7 +145,7 @@ void Wheel::FillDrawState(u8* buf) {
     p = (WheelPose*)(buf + a8);
     p->car = car;
     p->index = index;
-    p->spin = PSVECDotProduct((const Vec*)&avel, (const Vec*)&mtx.rot.x);
+    p->spin = PSVECDotProduct(&avel, &mtx.rot.x);
     p->live = live;
 }
 
@@ -194,19 +194,19 @@ void Wheel::Update(void) {
         vel.x *= 1.0f - 0.02f * 0.016683351f;
         vel.y *= 1.0f - 0.02f * 0.016683351f;
         vel.z *= 1.0f - 0.02f * 0.016683351f;
-        f32 spin = PSVECMag((const Vec*)&avel);
+        f32 spin = PSVECMag(&avel);
         int park = 1;
         if (spin > 0.01f) {
             f32 lean = mtx.rot.x.y;
             RVec3 t = Cross(mtx.rot.x, RVec3(0.0f, 1.0f, 0.0f));
             lean = Ft(Lbf(10.0f)) * lean;
-            f32 len = PSVECMag((const Vec*)&t);
+            f32 len = PSVECMag(&t);
             f32 k = lean / ((1.0f > len) ? 1.0f : len);
             t.x *= k;
             t.y *= k;
             t.z *= k;
             AddTorque(t);
-            AddTorque(RVec3(0.0f, 100.0f * (PSVECDotProduct((const Vec*)&mtx.rot.x, (const Vec*)&vel) / spin), 0.0f));
+            AddTorque(RVec3(0.0f, 100.0f * (PSVECDotProduct(&mtx.rot.x, &vel) / spin), 0.0f));
             RVec3 pos = mtx.pos;
             if (SnapToGroundWithHint(hint, &pos)) {
                 park = 0;
