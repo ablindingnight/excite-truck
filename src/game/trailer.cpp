@@ -46,8 +46,6 @@ struct BodyState;
 struct BodyDesc;
 
 extern "C" {
-CarBody* fn_80182010(CarBody* b);          // CarBody ctor
-void fn_801836E0(CarBody* b, int del);     // CarBody dtor
 void ClearCarStuck(CarBody* b);
 void fn_8018A08C(CarBody* b);
 void SetCarSteering(CarBody* b, f32 steer);
