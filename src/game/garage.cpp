@@ -234,9 +234,9 @@ extern "C" const char* GetLocalizedString(const char* key);
 
 extern "C" {
 
-void fn_8024DAD8(u8* p) { fn_8024739C(p); }
+void CarChooseMenuCallback(u8* p) { fn_8024739C(p); }
 
-void fn_8024DADC(u8* p) { fn_8024739C(p); }
+void CarChoose2bMenuCallback(u8* p) { fn_8024739C(p); }
 
 }  // extern "C"
 
@@ -444,7 +444,7 @@ int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, GarageList* screen
                     sMenuEnd,
                 };
                 const char* lyt = gWidescreenDisplay ? "carchoose2a_w.lyt" : "carchoose2a.lyt";
-                MenuDesc desc = {lyt, items, (int (*)(int*))fn_8024DAD8, 0, 0};
+                MenuDesc desc = {lyt, items, (int (*)(int*))CarChooseMenuCallback, 0, 0};
                 HeapMark mark("choosevehicle1");
                 r = UIDoMappedDialog(&desc, -999, -999, 1);
             }
@@ -468,7 +468,7 @@ int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, GarageList* screen
                     MenuItem(0xD, -2),
                     sMenuEnd,
                 };
-                MenuDesc desc = {"carchoose2b.lyt", items, (int (*)(int*))fn_8024DADC, 0, 0};
+                MenuDesc desc = {"carchoose2b.lyt", items, (int (*)(int*))CarChoose2bMenuCallback, 0, 0};
                 int r2 = UIDoMappedDialog(&desc, -999, -999, 1);
                 if (r2 == -2 && gGarageSelections.alt) {
                     r = r2;
