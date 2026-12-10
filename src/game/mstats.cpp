@@ -44,7 +44,6 @@ static inline void SetCell(UITable* t, int row, int col, const char* text, int s
     t->Set(row, col, text, (char)style);
 #endif
 }
-static inline int Rows(UITable* t) { return t->used; }  // an inline getter in retail (read early)
 
 #include "game/statstable.h"
 
@@ -209,12 +208,12 @@ int RecordsState::Key(int k) {
         switch (focus) {
         case 0:
             SetCell(&tracks, trackSel, 0, tracks.Get(trackSel, 0, 0), 0);
-            Wrap(&trackSel, key == 0x128 ? 1 : -1, Rows(&tracks));
+            Wrap(&trackSel, key == 0x128 ? 1 : -1, tracks.Rows());
             tracksDirty = 1;
             break;
         case 1:
             SetCell(&events, eventSel, 0, events.Get(eventSel, 0, 0), 0);
-            Wrap(&eventSel, key == 0x128 ? 1 : -1, Rows(&events));
+            Wrap(&eventSel, key == 0x128 ? 1 : -1, events.Rows());
             eventsDirty = 1;
             break;
         }

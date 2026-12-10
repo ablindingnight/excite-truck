@@ -12,6 +12,7 @@ public:
     void SetVisible(int n);
     void SetPage(int p);
     void SetSel(int s);
+    int Rows(void) const { return used; }
 
     char* buf;     // offset 0x0
     signed long cols;      // offset 0x4
