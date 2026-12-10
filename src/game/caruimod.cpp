@@ -359,10 +359,8 @@ void CarUIModel::SetPose(const CarUIFrame* f, const f32* wy, const f32* steer) {
 void CarUIModel::Draw(void) {
     Vec tmp[80];
     memset(tmp, 0, sizeof(tmp));
-    f32 t = InvLerp(0.0f, 0.25f, GetElapsedSeconds() - start);
-    t = MIN(1.0f, t);
-    t = MAX(t, 0.0f);
-    s32 frameNo = LerpPackedColor(animSet, anim, Ease(Lerp(0.0f, 1.0f, t)));
+    f32 t = LerpRange(0.0f, 0.25f, 0.0f, 1.0f, GetElapsedSeconds() - start);
+    s32 frameNo = LerpPackedColor(animSet, anim, Ease(t));
     s32 mat = fn_802C7A40(1, tmp, 0x50, 1, &frameNo, 1);
     u32 flags;
     fn_8018BF44(&flags);
@@ -1113,10 +1111,8 @@ void CarUIScreen::Update(int x, int y, int w, int h, f32 dt) {
             u32 want = anim;
             if (m->anim != want) {
                 if (m->anim != 0) {
-                    f32 t = InvLerp(0.0f, 0.25f, GetElapsedSeconds() - m->start);
-                    t = MIN(1.0f, t);
-                    t = MAX(t, 0.0f);
-                    m->animSet = LerpPackedColor(m->animSet, m->anim, Ease(Lerp(0.0f, 1.0f, t)));
+                    f32 t = LerpRange(0.0f, 0.25f, 0.0f, 1.0f, GetElapsedSeconds() - m->start);
+                    m->animSet = LerpPackedColor(m->animSet, m->anim, Ease(t));
                 } else {
                     m->animSet = want;
                 }
