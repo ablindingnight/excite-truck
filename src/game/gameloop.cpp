@@ -598,7 +598,7 @@ int HandleVolumeDashChoice(int choice, int key) {
 }
 
 int HandleCameraKey(int player, int key, s32* cam);
-int HandleRaceCameraKey(int key, s32* cam);
+int HandlePlayer1CameraKey(int key, s32* cam);
 
 void HandleGameKey(int key, int pad) {
     int player = FindDriverIndex(pad);
@@ -650,7 +650,7 @@ void HandleGameKey(int key, int pad) {
         }
         break;
     default:
-        HandleRaceCameraKey(key, &gRacingCams[0].cam);
+        HandlePlayer1CameraKey(key, &gRacingCams[0].cam);
         break;
     }
 }
@@ -848,7 +848,7 @@ int HandleCameraKey(int player, int key, s32* cam) {
     return 0;
 }
 
-int HandleRaceCameraKey(int key, s32* cam) { return HandleCameraKey(0, key, cam); }
+int HandlePlayer1CameraKey(int key, s32* cam) { return HandleCameraKey(0, key, cam); }
 
 void RunRace(RaceSetup* rs, GameListener* listener) {
     int intro = fn_80204024();
