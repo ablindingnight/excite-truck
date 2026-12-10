@@ -12,6 +12,7 @@
 #include "game/camrec.h"
 #include "game/math_types.h"
 #include "game/mathutil.h"
+#include "game/vecmul.h"
 #include "game/rotvec.h"
 #include "game/clamp01.h"
 #include "game/ease.h"
@@ -327,20 +328,6 @@ f32 gNamedCamPitch[4];  // smoothed pitch per slot
 static inline f32 Atan2F(f32 y, f32 x) { return atan2(y, x); }
 
 
-static inline void MulVec(CamVec3* out, const CamVec3* in, const CamPose* m) {
-    if (out == in) {
-        f32 x = Dot3(in->x, m->basis.x.x, in->y, m->basis.y.x, in->z, m->basis.z.x);
-        f32 y = Dot3(in->x, m->basis.x.y, in->y, m->basis.y.y, in->z, m->basis.z.y);
-        f32 z = Dot3(in->x, m->basis.x.z, in->y, m->basis.y.z, in->z, m->basis.z.z);
-        out->x = x;
-        out->y = y;
-        out->z = z;
-    } else {
-        out->x = Dot3(in->x, m->basis.x.x, in->y, m->basis.y.x, in->z, m->basis.z.x);
-        out->y = Dot3(in->x, m->basis.x.y, in->y, m->basis.y.y, in->z, m->basis.z.y);
-        out->z = Dot3(in->x, m->basis.x.z, in->y, m->basis.y.z, in->z, m->basis.z.z);
-    }
-}
 
 // Where x lies between a and b (0 at a, 1 at b).
 
@@ -578,7 +565,7 @@ static inline void BlendNamedCam(
     back.x = 0.0f;
     back.y = 0.0f;
     back.z = -8.0f;
-    MulVec(&offset, &back, &frame);
+    MulVecM(&offset, &back, &frame.basis);
     frame.origin.x += offset.x;
     frame.origin.y += offset.y;
     frame.origin.z += offset.z;

@@ -14,6 +14,7 @@
 #include "game/psys.h"
 #include <string.h>
 #include "game/mathutil.h"
+#include "game/vecmul.h"
 #include "game/rotvec.h"
 #include <math.h>
 
@@ -128,20 +129,6 @@ void InitPSys(u8* sys, int nv, const DVertDesc* v, int ne, const DEdgeDesc* e, i
 void* operator new(size_t size, const char* name);
 
 // out = in * m (row vector), safe when out aliases in.
-static inline void MulVec(ValVec3* out, const ValVec3* in, const PlainValMatrix* m) {
-    if (out == in) {
-        f32 x = Dot3(in->x, m->basis.x.x, in->y, m->basis.y.x, in->z, m->basis.z.x);
-        f32 y = Dot3(in->x, m->basis.x.y, in->y, m->basis.y.y, in->z, m->basis.z.y);
-        f32 z = Dot3(in->x, m->basis.x.z, in->y, m->basis.y.z, in->z, m->basis.z.z);
-        out->x = x;
-        out->y = y;
-        out->z = z;
-    } else {
-        out->x = Dot3(in->x, m->basis.x.x, in->y, m->basis.y.x, in->z, m->basis.z.x);
-        out->y = Dot3(in->x, m->basis.x.y, in->y, m->basis.y.y, in->z, m->basis.z.y);
-        out->z = Dot3(in->x, m->basis.x.z, in->y, m->basis.y.z, in->z, m->basis.z.z);
-    }
-}
 
 extern "C" {
 
@@ -239,7 +226,7 @@ DriverModel* CreateFullBodyDriverModel(const char* name, u8* skel, u8* opt) {
     pelvis.y -= In(50.0f);
     d->body.Identity();
     ValVec3 off;
-    MulVec(&off, &d->butt, &d->body);
+    MulVecM(&off, &d->butt, &d->body.basis);
     d->body.origin.x = d->body.origin.x + off.x;
     d->body.origin.y = d->body.origin.y + off.y;
     d->body.origin.z = d->body.origin.z + off.z;
@@ -312,7 +299,7 @@ DriverModel* CreateDriverModel(const char* name, u8* skel, u8* opt) {
     d->butt.y += In(3.0f);
     d->body.Identity();
     ValVec3 off;
-    MulVec(&off, &d->butt, &d->body);
+    MulVecM(&off, &d->butt, &d->body.basis);
     d->body.origin.x = d->body.origin.x + off.x;
     d->body.origin.y = d->body.origin.y + off.y;
     d->body.origin.z = d->body.origin.z + off.z;
@@ -509,7 +496,7 @@ void DrawModelMasked(s32 model, const PlainValMatrix* m, s32 a, int b);
 // Moves m's origin by p taken through m's rotation (name unproven).
 static inline void OffsetOrigin(PlainValMatrix* m, const ValVec3* p) {
     ValVec3 off;
-    MulVec(&off, p, m);
+    MulVecM(&off, p, &m->basis);
     m->origin.x = m->origin.x + off.x;
     m->origin.y = m->origin.y + off.y;
     m->origin.z = m->origin.z + off.z;
@@ -611,7 +598,7 @@ void DrawDriverModel(DriverModel* d, const CarDrawState* car, int show) {
     for (int k = 0; k < n; bone++, pp++, k++) {
         if (k) {
             MulM(&pp->rot.x.x, &bone->m.basis.x.x, &rot.x.x);
-            MulVec(&pp->pos, &bone->m.origin, (PlainValMatrix*)&rot);
+            MulVecM(&pp->pos, &bone->m.origin, &rot);
         } else {
             *pp = *(BonePose*)bone;
         }

@@ -14,6 +14,7 @@
 #include "game/plainvec.h"
 #include <string.h>
 #include "game/mathutil.h"
+#include "game/vecmul.h"
 #include "game/rotvec.h"
 #include "game/tscale.h"
 #include <math.h>
@@ -41,20 +42,6 @@ void fn_80273B4C(CamRec* cr) {
 
 // CFrame: common.h's PlainValMatrix.
 
-static inline void MulVec(CVec3* out, const CVec3* in, const PlainValMatrix* m) {
-    if (out == in) {
-        f32 x = Dot3(in->x, m->basis.x.x, in->y, m->basis.y.x, in->z, m->basis.z.x);
-        f32 y = Dot3(in->x, m->basis.x.y, in->y, m->basis.y.y, in->z, m->basis.z.y);
-        f32 z = Dot3(in->x, m->basis.x.z, in->y, m->basis.y.z, in->z, m->basis.z.z);
-        out->x = x;
-        out->y = y;
-        out->z = z;
-    } else {
-        out->x = Dot3(in->x, m->basis.x.x, in->y, m->basis.y.x, in->z, m->basis.z.x);
-        out->y = Dot3(in->x, m->basis.x.y, in->y, m->basis.y.y, in->z, m->basis.z.y);
-        out->z = Dot3(in->x, m->basis.x.z, in->y, m->basis.y.z, in->z, m->basis.z.z);
-    }
-}
 
 int GetGroundAtXZ(const s16* hint, f32* pos, f32* normal, int* flags, f32 x, f32 z);
 
@@ -84,7 +71,7 @@ void CalculateCameraPoseFromCar(CamRec* c) {
     }
     c->pose = c->carFrame;
     CarBody* car = c->car;
-    MulVec(&w, car->f260C ? (const CVec3*)&car->f5D0 : (const CVec3*)&car->f5C4, (const PlainValMatrix*)&c->pose);
+    MulVecM(&w, car->f260C ? (const CVec3*)&car->f5D0 : (const CVec3*)&car->f5C4, &c->pose.basis);
     c->pose.origin.x = c->pose.origin.x + w.x;
     c->pose.origin.y = c->pose.origin.y + w.y;
     c->pose.origin.z = c->pose.origin.z + w.z;
@@ -160,7 +147,7 @@ void UpdateCameraFrame(CamRec* cr) {
     cr->pose = cr->carFrame;
     f32 h = car->wheels[1].local[2] - In(55.0f);
     v.Set(0.0f, 0.8f, -0.1f + h);
-    MulVec(&w, &v, (PlainValMatrix*)&cr->pose);
+    MulVecM(&w, &v, &cr->pose.basis);
     cr->pose.origin.x = cr->pose.origin.x + w.x;
     cr->pose.origin.y = cr->pose.origin.y + w.y;
     cr->pose.origin.z = cr->pose.origin.z + w.z;
@@ -185,7 +172,7 @@ void UpdateCameraFrameFromCar(CamRec* cr) {
     v.x = 0.0f;
     v.y = 0.8f;
     v.z = 0.0f;
-    MulVec(&w, &v, (PlainValMatrix*)&cr->pose);
+    MulVecM(&w, &v, &cr->pose.basis);
     cr->pose.origin.x = cr->pose.origin.x + w.x;
     cr->pose.origin.y = cr->pose.origin.y + w.y;
     cr->pose.origin.z = cr->pose.origin.z + w.z;
@@ -282,7 +269,7 @@ void AdjustCameraForGround(CamRec* c, const CVec3* move) {
     CVec3 pos;
     CVec3 w;
     c->pose = c->carFrame;
-    MulVec(&w, move, (const PlainValMatrix*)&c->pose);
+    MulVecM(&w, move, &c->pose.basis);
     c->pose.origin.x = c->pose.origin.x + w.x;
     c->pose.origin.y = c->pose.origin.y + w.y;
     c->pose.origin.z = c->pose.origin.z + w.z;

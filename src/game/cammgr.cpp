@@ -25,6 +25,7 @@
 
 #include "game/words12.h"
 #include "game/mathutil.h"
+#include "game/vecmul.h"
 #include "game/rotvec.h"
 #include <math.h>
 
@@ -468,20 +469,6 @@ void SetViewClipPlanes(CamView* p) {
 
 // KFrame: common.h's PlainValMatrix.
 
-static inline void KMulVec(ValVec3* out, const ValVec3* in, const PlainValMatrix* m) {
-    if (out == in) {
-        f32 x = Dot3(in->x, m->basis.x.x, in->y, m->basis.y.x, in->z, m->basis.z.x);
-        f32 y = Dot3(in->x, m->basis.x.y, in->y, m->basis.y.y, in->z, m->basis.z.y);
-        f32 z = Dot3(in->x, m->basis.x.z, in->y, m->basis.y.z, in->z, m->basis.z.z);
-        out->x = x;
-        out->y = y;
-        out->z = z;
-    } else {
-        out->x = Dot3(in->x, m->basis.x.x, in->y, m->basis.y.x, in->z, m->basis.z.x);
-        out->y = Dot3(in->x, m->basis.x.y, in->y, m->basis.y.y, in->z, m->basis.z.y);
-        out->z = Dot3(in->x, m->basis.x.z, in->y, m->basis.y.z, in->z, m->basis.z.z);
-    }
-}
 
 f32 GetGroundHeightNoHint(f32 x, f32 z);  // ground height
 extern f32 gWidescreenScale;        // aspect
@@ -501,7 +488,7 @@ void AdjustCameraNearPlane(CamView* p) {
         v.x = cx;
         v.y = cy;
         v.z = nearZ;
-        KMulVec(&w, &v, (PlainValMatrix*)p);
+        MulVecM(&w, &v, &((PlainValMatrix*)p)->basis);
         w.x += p->origin.x;
         w.y += p->origin.y;
         w.z += p->origin.z;
@@ -981,7 +968,7 @@ void UpdateIdealLineCamera(CamRec* c) {
         RVec3 in = m[i][0];
         for (int k = 0; k < 2; k++) {
             ValVec3 res;
-            KMulVec(&res, &in, &fr[k]);
+            MulVecM(&res, &in, &fr[k].basis);
             res.x += fr[k].origin.x;
             res.y += fr[k].origin.y;
             res.z += fr[k].origin.z;
@@ -992,7 +979,7 @@ void UpdateIdealLineCamera(CamRec* c) {
         RVec3 in2 = m[i][1];
         for (k = 0; k < 2; k++) {
             ValVec3 res2;
-            KMulVec(&res2, &in2, &fr[k]);
+            MulVecM(&res2, &in2, &fr[k].basis);
             res2.x += fr[k].origin.x;
             res2.y += fr[k].origin.y;
             res2.z += fr[k].origin.z;
@@ -1198,7 +1185,7 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
     c->vel.y = c->carVel.y;
     c->vel.z = c->carVel.z;
     ValVec3 d;
-    KMulVec(&d, off, (const PlainValMatrix*)&c->carFrame);
+    MulVecM(&d, off, &c->carFrame.basis);
     c->carFrame.origin.x += d.x;
     c->carFrame.origin.y += d.y;
     c->carFrame.origin.z += d.z;
