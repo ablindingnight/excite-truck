@@ -74,7 +74,6 @@ u8* gArtGet(const char* art);
 
 void operator delete(void* p);
 
-extern void* lbl_80343780[];
 extern "C" const ModeEntry gMainMenuModes[5];  // defined inside the extern "C" block below
 extern s32 lbl_8055BEF0;
 extern f32 __float_epsilon[];  // FLT_EPSILON
