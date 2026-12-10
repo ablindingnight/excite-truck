@@ -1217,11 +1217,13 @@ void AppendPhysMsg(u8 type, const void* data, u32 n) { AppendMessageData(&gPhysM
 
 void AppendPhysEvent(u8 type, const void* data, u32 n) { AppendMessageData(&gPhysEventBuffer, type, data, n); }
 
-f32 GetPhysicsTimeDeviation(void) {
-    const char* asserts[] = {"ConvertPTimeToPhysicsTime: bad approximation", "ConvertPhysicsTickToPTime: bad approximation",
-                             "ConvertPTimeToPhysicsTick: bad approximation"};
-    return 0.016683351f * (f32)GetPhysicsTickDeviation(&gPhysicsClock);
-}
+// Three time converters nothing calls any more: the linker drops them, and their assert messages are all that
+// is left in retail (the names are from those messages; what they computed is not known).
+void ConvertPTimeToPhysicsTime(void) { GamePanic("ConvertPTimeToPhysicsTime: bad approximation"); }
+void ConvertPhysicsTickToPTime(void) { GamePanic("ConvertPhysicsTickToPTime: bad approximation"); }
+void ConvertPTimeToPhysicsTick(void) { GamePanic("ConvertPTimeToPhysicsTick: bad approximation"); }
+
+f32 GetPhysicsTimeDeviation(void) { return 0.016683351f * (f32)GetPhysicsTickDeviation(&gPhysicsClock); }
 
 void PhobPrint(const char* fmt, ...) {}
 
