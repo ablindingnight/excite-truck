@@ -232,25 +232,6 @@ static inline void AddStick(PSys* s, s32 a, s32 b, f32 extra, f32 stiff) {
     k->stiff = AbsFloat(stiff);
     k->slack = stiff < -0.001f;
 }
-
-// Reconstructed from the target: the name and the split into a helper are unproven.
-// dst = transpose of m's rotation applied to src (src may be dst).
-
-static inline void MulRotT(RVec3* dst, const RVec3& src, const RMtx* m) {
-    if (dst == &src) {
-        f32 x = Dot3(src.x, m->rot.x.x, src.y, m->rot.x.y, src.z, m->rot.x.z);
-        f32 y = Dot3(src.x, m->rot.y.x, src.y, m->rot.y.y, src.z, m->rot.y.z);
-        f32 z = Dot3(src.x, m->rot.z.x, src.y, m->rot.z.y, src.z, m->rot.z.z);
-        dst->x = x;
-        dst->y = y;
-        dst->z = z;
-    } else {
-        dst->x = Dot3(src.x, m->rot.x.x, src.y, m->rot.x.y, src.z, m->rot.x.z);
-        dst->y = Dot3(src.x, m->rot.y.x, src.y, m->rot.y.y, src.z, m->rot.y.z);
-        dst->z = Dot3(src.x, m->rot.z.x, src.y, m->rot.z.y, src.z, m->rot.z.z);
-    }
-}
-
 static inline void AddAnchor(PSys* s, s32 idx, const RMtx* m, const RVec3* at) {
     PAnchor* a = &s->anchors[s->nAnchor++];
     a->on = 1;
@@ -277,7 +258,13 @@ static inline void AddLink(PSys* s, s32 a, s32 b, f32 c, const RVec3* axis, cons
 static inline void AddAnchorAt(PSys* s, s32 idx, const RMtx* m, const RVec3* at) {
     RVec3 d;
     Sub(&d, at, &m->pos);
-    MulRotT(&d, d, m);
+    // d = transpose of m's rotation applied to d.
+    f32 x = Dot3(d.x, m->rot.x.x, d.y, m->rot.x.y, d.z, m->rot.x.z);
+    f32 y = Dot3(d.x, m->rot.y.x, d.y, m->rot.y.y, d.z, m->rot.y.z);
+    f32 z = Dot3(d.x, m->rot.z.x, d.y, m->rot.z.y, d.z, m->rot.z.z);
+    d.x = x;
+    d.y = y;
+    d.z = z;
     AddAnchor(s, idx, m, &d);
 }
 
