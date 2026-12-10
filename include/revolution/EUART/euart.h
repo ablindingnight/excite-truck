@@ -15,7 +15,7 @@ typedef enum {
 } EUARTError;
 
 BOOL EUARTInit(void);
-EUARTError InitializeUART(void);
+EUARTError InitializeUART(int baudRate);
 EUARTError WriteUARTN(const char* msg, u32 n);
 
 #ifdef __cplusplus
