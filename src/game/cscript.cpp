@@ -133,7 +133,7 @@ void InterpolateCameraAnimation(ScriptCam* cam) {
         f32 t = (f32)(gPhysicsFrame - a->tick) / span;
         t = MIN(1.0f, t);
         t = MAX(t, 0.0f);
-        InterpolateCameraMatrix((RMtx*)&cam->frame, (const RMtx*)&a->frame, (const RMtx*)&b->frame, t);
+        InterpolateCameraMatrix(&cam->frame, &a->frame, &b->frame, t);
         cam->fov = a->fov + t * (b->fov - a->fov);
         if (gScriptMovieArmed && !gCameraMovieRunning && gPhysicsFrame >= gScriptMovieStartFrame && gPhysicsFrame < gScriptMovieStartFrame + 10) {
             gScriptMovieArmed = 0;

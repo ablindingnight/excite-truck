@@ -3,7 +3,6 @@
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/rvec.h"
-#include "game/rmtx.h"
 #include "game/camblend.h"
 #include <revolution/MTX/vec.h>
 #include "game/mathutil.h"
@@ -13,7 +12,6 @@
 // CfVec: rvec.h's RVec3.
 #include "game/quat.h"
 
-// CamFrame: rmtx.h's RMtx.
 // The camera record (cammgr/namedcam): game/camrec.h's CamRec (its pose at 0x58).
 #include "game/camrec.h"
 
@@ -41,9 +39,9 @@ static inline void MtxToQuatAxis(f32 (*m)[3], Quat* q) {
     v[k] = (m[i][k] + m[k][i]) * s;
 }
 
-static inline void MtxToQuat(const RMtx* f, Quat* q) {
+static inline void MtxToQuat(const ValMatrix* f, Quat* q) {
     const f32(*m)[3] = (const f32(*)[3])f;
-    f32 tr = f->rot.x.x + f->rot.y.y + f->rot.z.z;
+    f32 tr = f->basis.x.x + f->basis.y.y + f->basis.z.z;
     if (tr > 0.0f) {
         f32 s = sqrt(tr + 1.0f);
         q->w = 0.5f * s;
@@ -57,7 +55,7 @@ static inline void MtxToQuat(const RMtx* f, Quat* q) {
 }
 
 // The rotation of a unit quaternion.
-static inline void QuatToMtx(RMtx* f, const Quat* q) {
+static inline void QuatToMtx(ValMatrix* f, const Quat* q) {
     f32(*m)[3] = (f32(*)[3])f;
     f32 x2 = q->x + q->x;
     f32 y2 = q->y + q->y;
@@ -86,7 +84,7 @@ static inline void QuatToMtx(RMtx* f, const Quat* q) {
 extern "C" {
 
 
-void InterpolateCameraMatrix(RMtx* out, const RMtx* a, const RMtx* b, f32 t) {
+void InterpolateCameraMatrix(ValMatrix* out, const ValMatrix* a, const ValMatrix* b, f32 t) {
     Quat qa;
     Quat qb;
     Quat q;
@@ -95,42 +93,42 @@ void InterpolateCameraMatrix(RMtx* out, const RMtx* a, const RMtx* b, f32 t) {
     MtxToQuat(b, &qb);
     QuatSlerp(&q, &qa, &qb, t);
     QuatToMtx(out, &q);
-    pos.Set(Lerp(a->pos.x, b->pos.x, t), Lerp(a->pos.y, b->pos.y, t), Lerp(a->pos.z, b->pos.z, t));
-    out->pos = pos;
+    pos.Set(Lerp(a->origin.x, b->origin.x, t), Lerp(a->origin.y, b->origin.y, t), Lerp(a->origin.z, b->origin.z, t));
+    out->origin = pos;
 }
 
-void CalculateCameraMatrix(RMtx* out, const ValVec3& eye, const ValVec3& target, const ValVec3& up) {
+void CalculateCameraMatrix(ValMatrix* out, const ValVec3& eye, const ValVec3& target, const ValVec3& up) {
     RVec3 d;
     RVec3 fwd;
     RVec3 upv;
-    out->pos = *(const RVec3*)&eye;
+    out->origin = eye;
     d.x = target.x - eye.x;
     d.y = target.y - eye.y;
     d.z = target.z - eye.z;
-    out->rot.Identity();
+    out->basis.Identity();
     if (PSVECDotProduct(&d, &d) < 1.0f) {
         return;
     }
     if (FAbs(d.x) < 0.01f && FAbs(d.z) < 0.01f) {
         return;
     }
-    out->rot.z = d;
-    PSVECCrossProduct(&up, &out->rot.z, &out->rot.x);
-    PSVECCrossProduct(&out->rot.z, &out->rot.x, &out->rot.y);
+    out->basis.z = d;
+    PSVECCrossProduct(&up, &out->basis.z, &out->basis.x);
+    PSVECCrossProduct(&out->basis.z, &out->basis.x, &out->basis.y);
     RVec3 right;
-    right.Set(out->rot.x.x, out->rot.x.y, out->rot.x.z);
-    fwd.Set(out->rot.z.x, out->rot.z.y, out->rot.z.z);
+    right.Set(out->basis.x.x, out->basis.x.y, out->basis.x.z);
+    fwd.Set(out->basis.z.x, out->basis.z.y, out->basis.z.z);
     PSVECCrossProduct(&fwd, &right, &upv);
     PSVECNormalize(&right, &right);
     PSVECNormalize(&upv, &upv);
     PSVECCrossProduct(&right, &upv, &fwd);
-    out->rot.x = right;
-    out->rot.y = upv;
-    out->rot.z = fwd;
+    out->basis.x = right;
+    out->basis.y = upv;
+    out->basis.z = fwd;
 }
 
 void AimCamera(const ValVec3& eye, const ValVec3& target, CamRec* cam, const ValVec3& up) {
-    CalculateCameraMatrix((RMtx*)&cam->pose, eye, target, up);  // the pose as a 3x4 frame
+    CalculateCameraMatrix(&cam->pose, eye, target, up);
 }
 
 }  // extern "C"

@@ -580,9 +580,9 @@ static inline void BlendNamedCam(
     gNamedCamPitch[slot] = s;
     frame.origin.y += 0.65f * (8.0f * s);
     frame.origin.y = MaxF(frame.origin.y, GetGroundHeightNoHint(frame.origin.x, frame.origin.z) + 4.0f);
-    CalculateCameraMatrix((RMtx*)&frame, frame.origin, c->carFrame.origin, RVec3(0.0f, 1.0f, 0.0f));
+    CalculateCameraMatrix(&frame, frame.origin, c->carFrame.origin, RVec3(0.0f, 1.0f, 0.0f));
     tf = DegToRad(60.0f);
-    InterpolateCameraMatrix((RMtx*)&blend, (const RMtx*)&gReturnCamRecords[slot].pose, (const RMtx*)&frame, e);
+    InterpolateCameraMatrix(&blend, &gReturnCamRecords[slot].pose, &frame, e);
     f32 fov = Lerp(gReturnCamRecords[slot].fov, tf, e);
     if (GetPhysViewCount() == 2) {
         fov = 2.0f * (f32)atan(Lerp(1.0f, 0.65f, e) * (f32)tan(fov / 2.0f));

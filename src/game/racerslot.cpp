@@ -243,7 +243,7 @@ int fn_8026A698(u8* p, int i) {
     } else {
         e = k * (-2.0f * k * k) - 3.0f * k * k;
     }
-    InterpolateCameraMatrix((RMtx*)&((CamRec*)p)->pose, (const RMtx*)&s->frame, (const RMtx*)&f, e);
+    InterpolateCameraMatrix(&((CamRec*)p)->pose, &s->frame, &f, e);
     ((CamRec*)p)->fov = s->fov + e * (DegToRad(75.0f) - s->fov);
     ((CamRec*)p)->mode = 5;
     s->frameNo = gPhysicsFrame;

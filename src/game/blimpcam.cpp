@@ -853,7 +853,7 @@ void UpdateBlimpCamera(CamView* c) {
             f.pos.x += gFreeCamPose.pos.x;
             f.pos.y += gFreeCamPose.pos.y;
             f.pos.z += gFreeCamPose.pos.z;
-            CalculateCameraMatrix((RMtx*)&c->frame, *(const ValVec3*)&f.pos, *(const ValVec3*)&b->frame.pos, RVec3(0.0f, 1.0f, 0.0f));
+            CalculateCameraMatrix((ValMatrix*)&c->frame, *(const ValVec3*)&f.pos, *(const ValVec3*)&b->frame.pos, RVec3(0.0f, 1.0f, 0.0f));
         } else {
             c->frame.rot.axes[0].x = 1.0f;
             c->frame.rot.axes[0].y = 0.0f;

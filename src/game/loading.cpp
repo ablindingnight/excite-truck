@@ -381,7 +381,7 @@ void GetTipsCamera(RMtx* out, f32* out_fov) {
         if (tc->hermite) {
             s = Ease(s);
         }
-        InterpolateCameraMatrix(&cam, &tc->start, &tc->end, s);
+        InterpolateCameraMatrix((ValMatrix*)&cam, (const ValMatrix*)&tc->start, (const ValMatrix*)&tc->end, s);
         OrthonormalizeFrame(&cam);
         fov = tc->start_fov + s * (tc->end_fov - tc->start_fov);
     }
