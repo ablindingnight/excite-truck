@@ -81,7 +81,7 @@ void* drCreateTexture(const GXTexDesc* d, const char* name);
 void ReleaseTextureResources(void* gx);
 int HasFreeTextureSlot(void);
 void* LoadTextureHandle(void);
-void fn_802D915C(void* gx);
+void drReleaseTexture(void* gx);
 void LoadTextureObject(void* gx, int map);
 void BindLightmapTexture(void* gx);
 void SetRenderTargetTexture(void* gx);
@@ -882,7 +882,7 @@ static inline void CancelMipLoads(TexCache* c, s32 id, HeapBlock**& cursor) {
             }
             DeleteAsyncResource(l->res);
             l->res = 0;
-            fn_802D915C(l->gx);
+            drReleaseTexture(l->gx);
             l->gx = 0;
             SimpleHeap* heap = c->heapRef->heap;
             cursor = c->heapRef->heap->ReleaseBlock(l->mem);

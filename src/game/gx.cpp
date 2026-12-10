@@ -84,7 +84,7 @@ void ClearBlurTexture(void);
 void DrawHomeMenu(void);
 void LoadEnvironmentMapTexture(void* tex);
 void BindLightmapTexture(void* tex);
-void fn_802D92B0(void);
+void drReloadEnvMap(void);
 void SetupTevSwapModes(void);
 void ConfigureTextureStage0(void);
 void fn_802DF2F0(void);
@@ -1989,7 +1989,7 @@ void ResetGxState(void) {
     }
     ResetGxIndirectStages();
     if (gBoundEnvMap) {
-        fn_802D92B0();
+        drReloadEnvMap();
     }
     GXSetTevOrder((GXTevStageID)0, (GXTexCoordID)0, (GXTexMapID)0, (GXChannelID)4);
     GXSetTevOp((GXTevStageID)0, (GXTevMode)0);

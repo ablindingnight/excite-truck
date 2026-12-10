@@ -555,7 +555,7 @@ int HasFreeTextureSlot(void) {
 
 GXTex* LoadTextureHandle(void) { return AllocateTextureSlot("handle"); }
 
-void fn_802D915C(GXTex* t) { ReleaseTexture(t); }
+void drReleaseTexture(GXTex* t) { ReleaseTexture(t); }
 
 void LoadTextureObject(GXTex* t, int) {
     ResetVertexFormatState();
@@ -590,7 +590,7 @@ void LoadEnvironmentMapTexture(GXTex* t) {
     gGxTexState.env2 = t->hasAlpha;
 }
 
-void fn_802D92B0(void) { LoadEnvironmentMapTexture(gBoundEnvMap); }
+void drReloadEnvMap(void) { LoadEnvironmentMapTexture(gBoundEnvMap); }
 
 void BindLightmapTexture(GXTex* t) {
     gBoundLightmapTex = t;
