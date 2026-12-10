@@ -408,7 +408,7 @@ PVec* GetLightDirection(void);
 PlainValMatrix* GetCameraMatrix(void);
 f32 GetSquaredDistanceToCamera(const PVec* p);
 void* BuildStaticCollisionTable(SolBuilder* b);
-void fn_801792F4(void*);
+void PhysTaskSetSolGroup(void*);
 SolFile* LoadSolFile(const char* name);
 void GetGroundHeightAt(f32 x, f32 z, f32* y, int a);
 f32 GetGroundHeightNoHint(f32 x, f32 z);
@@ -1356,7 +1356,7 @@ PlainValMatrix* AddSolObj(CollShape* s, const PlainValMatrix* f, s32 event) {
 
 void FinishTrackObjects(void) {
     CountAndSortStaticObjects();
-    fn_801792F4(BuildStaticCollisionTable(gTrackSolBuilder));
+    PhysTaskSetSolGroup(BuildStaticCollisionTable(gTrackSolBuilder));
     gTrackObjectsLoading = 0;
 }
 

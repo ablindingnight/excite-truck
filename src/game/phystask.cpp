@@ -911,7 +911,7 @@ void SetWorldMorphWeight(int i, f32 v) {
     SetHeightMorphWeight(i, v);
 }
 
-void fn_80178DD0(void) { ResetWorldMorphs(); }
+void PhysTaskResetMorphs(void) { ResetWorldMorphs(); }
 
 static inline void Seeds(void) {
     SeedRandomGenerator(4, gRandomSeeds4[0], gRandomSeeds4[1]);
@@ -1081,7 +1081,7 @@ void CleanupRaceSession(void) {
     DeleteAllUpdatables();
 }
 
-void fn_801792F4(void* g) { SetGameSolGroup(g); }
+void PhysTaskSetSolGroup(void* g) { SetGameSolGroup(g); }
 
 PhobMsg* GetCurrentPhobMsg(void) { return gCurrentPhobMsg; }
 

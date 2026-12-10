@@ -18,7 +18,7 @@ void DebugPrint(const char* fmt, ...);  // debug print
 void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 void ClearWeatherLoaded(void);
 void InvalidateWeatherSettings(void);
-void fn_80178DD0(void);
+void PhysTaskResetMorphs(void);
 s32 CreateMemBuffer(s32 size);
 s32 CreateMemStream(s32);
 void ResetMemStreamPosition(s32);
@@ -139,7 +139,7 @@ extern f32 gPhysicsTickAlpha;
 
 extern "C" {
 
-void fn_80176610(void);
+void PhysicsUpdate(void);
 void SetPhysicsFrame(s32 frame);
 void UpdatePhysicsState(void);
 void PhysicsFadeIn(void);
@@ -176,7 +176,7 @@ void BeginPhysicsInit(const RaceOpts* s, const char* name, const s32* seed) {
     gSlowMotionScale = 3.0f;
     SetPhysicsFrame(0);
     ClearWeatherLoaded();
-    fn_80178DD0();
+    PhysTaskResetMorphs();
     gPhysicsMode.Clear();
     gNextPhysicsMode.Clear();
     gPhysicsMode.mode = 0;
@@ -210,7 +210,7 @@ void ShutdownPhysics(void) {
     gPhysicsActive = 0;
 }
 
-void fn_80176610(void) { UpdatePhysicsState(); }
+void PhysicsUpdate(void) { UpdatePhysicsState(); }
 
 void FinishPhysicsInit(void) {
     gPhysicsState = 1;
@@ -278,7 +278,7 @@ void StartPhysicsMode(int mode, const u8* extra) {
     }
 }
 
-void fn_80176858(void) { FadeOutAndResumePhysics(); }
+void PhysicsFadeOutResume(void) { FadeOutAndResumePhysics(); }
 
 void StartPostRacePhysics(int arg) {
     int tries;
@@ -364,7 +364,7 @@ StatePacket* PhysicsGetStatePacked(void) {
     s64 start = GetMicroseconds();
     s64 now = start;
     for (;;) {
-        fn_80176610();
+        PhysicsUpdate();
         if (GetPhysicsSpeedMode() == 2 || gPhysicsPaused || frame != gPhysicsFrame || IsTakingScreenshot()) {
             break;
         }

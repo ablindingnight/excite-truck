@@ -262,7 +262,7 @@ void MemAllowWhenDisabled(void);
 void LoadResourceSetNow(const char* name);
 void fn_8012BF24(const char* name);
 int ValueFileLoadHumanReadable(const char* txt, const char* val, const char* qrs);
-void fn_80176610(void);
+void PhysicsUpdate(void);
 void StartPhysicsMode(int flags, int a);
 u32 GetPhysicsFlags(void);
 EventDesc* GetPhysicsRaceOpts(void);
@@ -997,7 +997,7 @@ int GetWorldFadeAlpha(void);
 int CountLoadingTerChunks(void);
 void PhobPrint(const char* fmt, ...);
 s32 GetPhysMessageSerial(void);
-void fn_80176858(void);
+void PhysicsFadeOutResume(void);
 void fn_80129360(u32 sample, int a);
 void fn_8020C8F4(u32 sample);
 int CarTypeIsReal(s32 player, int a);
@@ -1113,7 +1113,7 @@ void debug_event(void) {
             if (!gInterludeFading) {
                 gInterludeFading = 1;
                 gInterludeFadeFrame = GetPhysMessageSerial();
-                fn_80176858();
+                PhysicsFadeOutResume();
             } else if (gInterludeFadeFrame != GetPhysMessageSerial()) {
                 blocked = 0;
             }
@@ -2445,7 +2445,7 @@ void StepInterludeTenthSecond(void) {
     ResumePhysics();
     end = 0.1f + t0;
     while (gPhysicsTime < end && gPhysicsTime >= t0) {
-        fn_80176610();
+        PhysicsUpdate();
     }
     PausePhysics();
 }
