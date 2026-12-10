@@ -178,11 +178,6 @@ void* operator new(unsigned long n, const char* tag);
 
 FencePole* gFencePoles[64];
 
-// Cars, player cars, AI cars and network cars all carry a car tag.
-static inline int IsCar(const CollVolume* o) {
-    u32 t = o->type;
-    return t == 'CAR ' || t == 'PCAR' || t == 'ACAR' || t == 'NCAR';
-}
 extern f32 gPhysicsTime;
 
 Obstacle* gLastChainedObstacle;

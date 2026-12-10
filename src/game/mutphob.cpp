@@ -42,15 +42,6 @@ struct BodyDesc;
 class CollVolume;
 
 
-static inline int IsCar(const CollVolume* o) {
-    u32 t = o->type;
-    int r = 0;
-    if (t == 'CAR ' || t == 'PCAR' || t == 'ACAR' || t == 'NCAR') {
-        r = 1;
-    }
-    return r;
-}
-
 struct HitMsg {
     RVec3 pos;   // offset 0x0
     RVec3 vel;   // offset 0xC

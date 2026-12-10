@@ -51,15 +51,6 @@ struct SoVec {
     f32 z;
 };
 
-static inline int IsCar(const CarBody* o) {
-    u32 t = o->type;
-    int r = 0;
-    if (t == 'CAR ' || t == 'PCAR' || t == 'ACAR' || t == 'NCAR') {
-        r = 1;
-    }
-    return r;
-}
-
 // The scripted object's rotation rows and pose. Were "Basis"/"Xform", names other units use for different structs
 // (port ODR). /* Helper names unproven */
 struct SoBasis {
