@@ -1,8 +1,8 @@
-// Animated world objects (0x801EAB2C-0x801EAFD4): objects bound by name to the physics state packet.
-// AnimObj::Bind adds the object to the physics init stream (PhysicsAddMessage) and keeps its offset in
-// the packet; each update copies the pose (and flags) from there. A model object (AnimModel) draws a
-// loaded model at the pose; a point object (AnimPoint) draws a sprite. Base class of the drawable world
-// objects. Names are guesses.
+// Animated world objects (0x801EAB2C-0x801EAFD4): objects bound to the physics state packet by a message block
+// (a tag word, a size word, then the object's own data). AnimObj::Bind adds the block to the physics init
+// stream (PhysicsAddMessage) and keeps its offset in the packet; each update copies the pose (and flags)
+// from there. A model object (AnimModel) draws a loaded model at the pose; a point object (AnimPoint) draws
+// a sprite. Base class of the drawable world objects. Names are guesses.
 // Talks to: physics (init stream and packet), model, carmodel.
 #include "game/common.h"
 #include "game/moduletag.h"
@@ -12,7 +12,7 @@
 
 extern "C" {
 void* memset(void* dst, int c, size_t n);
-void PhysicsAddMessage(const char* name, s32* offset);  // physics.cpp: adds it to the init stream, returns its packet offset
+void PhysicsAddMessage(s32* data, s32* pos);  // physics.cpp: adds the block to the init stream, returns its packet offset
 void* mrModelLoad(const char* name, int a, int b);  // load a model
 void mrModelUnload(void* model);
 void DrawWholeModel(void* model, const void* frame);
@@ -77,7 +77,7 @@ public:
     virtual f32 Depth(void);
     virtual void DrawShadow(void);
     virtual void Set(const AnimSlot* s);
-    void Bind(const char* name);
+    void Bind(const char* msg);
     void Update(u8* data);
     s16 Flags(void);
 
@@ -88,7 +88,7 @@ public:
 
 class AnimModel : public AnimObj {
 public:
-    AnimModel(const char* name, const char* model);
+    AnimModel(const char* msg, const char* model);
     virtual ~AnimModel(void);
     virtual void Draw(void);
 
@@ -97,7 +97,7 @@ public:
 
 class AnimPoint : public AnimObj {
 public:
-    AnimPoint(const char* name);
+    AnimPoint(const char* msg);
     virtual ~AnimPoint(void);
     virtual void Draw(void);
     virtual void Set(const AnimSlot* s);
@@ -110,7 +110,8 @@ AnimObj::AnimObj(void) {
     flags = lbl_80562E28;
 }
 
-void AnimObj::Bind(const char* name) { PhysicsAddMessage(name, &offset); }
+// msg is a message block, not a name; retail's symbol (Bind__7AnimObjFPCc) shows it travels as const char*.
+void AnimObj::Bind(const char* msg) { PhysicsAddMessage((s32*)msg, &offset); }
 
 void AnimObj::Update(u8* data) { Set((const AnimSlot*)(data + offset)); }
 
@@ -121,17 +122,17 @@ void AnimObj::Set(const AnimSlot* s) {
 
 s16 AnimObj::Flags(void) { return flags; }
 
-AnimModel::AnimModel(const char* name, const char* model) {
+AnimModel::AnimModel(const char* msg, const char* model) {
     this->model = mrModelLoad(model, 0, 0);
-    Bind(name);
+    Bind(msg);
 }
 
 AnimModel::~AnimModel(void) { mrModelUnload(model); }
 
 void AnimModel::Draw(void) { DrawWholeModel(model, &frame); }
 
-AnimPoint::AnimPoint(const char* name) {
-    Bind(name);
+AnimPoint::AnimPoint(const char* msg) {
+    Bind(msg);
     memset(&point, 0, sizeof(point));
     point.sprite = -1;
 }
