@@ -84,7 +84,7 @@ public:
 
 class AnimPoint : public AnimObj {
 public:
-    AnimPoint(const char* name);
+    AnimPoint(const char* msg);  // msg: the physics message block (animobj.cpp)
     virtual void Draw(void);  // animobj.cpp
     u8 pad3C[0x7C - 0x3C];
 };

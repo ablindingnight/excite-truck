@@ -203,7 +203,7 @@ public:
 
 class AnimModel : public AnimObj {
 public:
-    AnimModel(const char* name, const char* model);
+    AnimModel(const char* msg, const char* model);  // msg: the physics message block (animobj.cpp)
     virtual ~AnimModel(void);
     virtual void Draw(void);
     void* model;  // offset 0x3C
@@ -229,7 +229,7 @@ struct ShadowRef {
 class StaticObject : public AnimModel {
 public:
 public:
-    StaticObject(const char* name, const char* model, FacingFn fn, const ShadowDesc* s, int vis);
+    StaticObject(const char* msg, const char* model, FacingFn fn, const ShadowDesc* s, int vis);
     virtual ~StaticObject(void);
     virtual void Draw(void);
     virtual void DrawShadow(void);
@@ -1583,8 +1583,8 @@ inline StaticOb::StaticOb(ObstacleObjDesc* d, const PlainValMatrix* f, PlainValM
     }
 }
 
-inline StaticObject::StaticObject(const char* name, const char* mdl, FacingFn fn, const ShadowDesc* s, int vis)
-    : AnimModel(name, mdl) {
+inline StaticObject::StaticObject(const char* msg, const char* mdl, FacingFn fn, const ShadowDesc* s, int vis)
+    : AnimModel(msg, mdl) {
     facing = fn;
     if (InitShadow(s)) {
         RegisterShadowCaster(this);
