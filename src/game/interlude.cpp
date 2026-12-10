@@ -938,12 +938,7 @@ void ResetInterlude(void) {
     }
 }
 
-// CarPlace, Respawn: game/respawn.h. A teleport target starts as the identity frame with no line hint (-1 = find
-// one): the constructor interlude's local had, as a helper so crushmaster's plain CarPlace stays constructor-free.
-static inline void ResetPlace(CarPlace* p) { /* Helper name unproven */
-    p->hint = -1;
-    p->place.Identity();
-}
+// CarPlace, Respawn: game/respawn.h.
 
 
 // The parts of a car body the AI orders read.
@@ -1172,7 +1167,8 @@ void debug_event(void) {
                 if (!car) {
                     break;
                 }
-                ResetPlace(&place);
+                place.hint = -1;  // no line hint: find one
+                place.place.Identity();
                 switch (tp->where) {
                 case 1:
                     PlaceInterludeCar(pl, tp->pt.x + (f32)k * tp->pt.y, tp->yaw);
