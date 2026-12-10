@@ -3,6 +3,7 @@
 // one player) and their state machine against the device sound, plus defaults of the Mixer and Sound
 // interfaces. Names are guesses apart from the class names, pool and messages.
 #include "game/common.h"
+#include "game/dbgflag.h"
 #include "game/moduletag.h"
 #include "game/soundmgr.h"
 #include "game/mixer.h"
@@ -13,7 +14,6 @@
 extern "C" {
 char* strncpy(char* dst, const char* src, size_t n);
 void DebugPrint(const char* fmt, ...);  // debug print
-extern u32 gGameFlags;
 void InitializeMusicBuffer(void);   // music init
 void ShutdownMusicPlayer(void);   // music shutdown
 }
@@ -192,7 +192,6 @@ extern "C" void UpdateSoundActive(GameSound* s, Listener* l, int n) {
 void GameSound::PreUpdate(Listener* l, int n) {}
 
 /* Helper name unproven */
-static inline int SoundMuted(void) { return (gGameFlags & 1) && (gGameFlags & 0x200); }
 
 extern "C" void UpdateGameSound(GameSound* s, Listener* l, int n) {
     int state = s->dev->State();
@@ -209,7 +208,7 @@ extern "C" void UpdateGameSound(GameSound* s, Listener* l, int n) {
         }
         break;
     case 3:
-        if (s->start && (!SoundMuted() || s->cls == 0)) {
+        if (s->start && (!DbgFlag(0x200) || s->cls == 0)) {
             s->start = 0;
             if (s->loop) {
                 s->dev->PlayLooped();

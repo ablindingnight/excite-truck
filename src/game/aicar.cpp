@@ -5,6 +5,7 @@
 #include "game/buildquery.h"
 #include "game/lerpv2.h"
 #include "game/common.h"
+#include "game/dbgflag.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 #include "game/red2.h"
@@ -169,7 +170,6 @@ int GetOrbitPark(s32 car);
 }
 
 extern Proxer* gProxerPtr;
-extern u32 gGameFlags;
 extern s32 gPhysicsFrame;
 extern f32 gPhysicsTime;
 extern f32 __float_epsilon[];
@@ -612,11 +612,7 @@ void AIDriver::OnImpulse(const RVec3* pt, RVec3* imp, int a, u8* other) {
     }
     if (isCar) {
         times.bumped = now.time;
-        int on = 0;
-        if ((gGameFlags & 1) && (gGameFlags & 0x20)) {
-            on = 1;
-        }
-        if (on) {
+        if (DbgFlag(0x20)) {
             f32 m = PSVECDotProduct(pt, pt);
             if (m > 562500.0f) {
                 s32 id = ((CarBody*)other)->index;
@@ -1320,7 +1316,6 @@ f32 GetAiDriverSkill(AIDriver* d) { return GetAiRaceSkill(d->index); }
 
 }  // extern "C"
 
-extern u32 gGameFlags;
 f32 fn_801931AC(f32 t, f32 a, f32 b, f32 len);
 f32 GetAiSideOffset(AIDriver* d, f32 t, int steer);
 f32 GetAiDriverSkill(AIDriver* d);
@@ -1467,8 +1462,7 @@ void ComputeAiTargetLine(AIDriver* d, AITarget* out, f32 t) {
         f32 k = Clamp01(InvLerp(d->times.f1DC, d->times.f1DC + 12.0f, d->now.time));
         out->speed = out->speed * Lerp(1.0f, 0.7f, k);
     }
-    int chase = (gGameFlags & 1) && (gGameFlags & 0x20);
-    if (chase) {
+    if (DbgFlag(0x20)) {
         ChaseLineTargets(d, out);
     }
     d->deity->v28(out, &out->speed, (s32*)&d->flags);

@@ -3,6 +3,7 @@
 // paint splats and the explosion sequences. Names are guesses apart from the allocation tags,
 // file names and value keys.
 #include "game/common.h"
+#include "game/dbgflag.h"
 #include "game/moduletag.h"
 #include "game/partparams.h"
 #include "game/plainvec.h"
@@ -122,7 +123,6 @@ void* operator new(size_t size, const char* name);
 void* operator new[](size_t size, const char* name);
 
 extern f32 __float_epsilon[];  // FLT_EPSILON
-extern u32 gGameFlags;
 
 #include "game/mat3_inl.h"
 
@@ -436,17 +436,9 @@ void EmitTerrainChunks(const SparkEntry* e, int n) {
     }
 }
 
-static inline int PaintOn(void) {
-    int on = 0;
-    if ((gGameFlags & 1) && (gGameFlags & 8)) {
-        on = 1;
-    }
-    return on;
-}
-
 void CreatePaintSplashEffect(void) {
     const char* tex = "splash.tex";
-    if (PaintOn()) {
+    if (DbgFlag(8)) {
         PartParams e;
         e.maxParticles = 0x80;
         e.maxLife = 0.5f;

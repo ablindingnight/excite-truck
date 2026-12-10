@@ -4,6 +4,7 @@
 // sent to the renderer, the view->car map and the event message buffers. Names are guesses apart from the
 // strings.
 #include "game/common.h"
+#include "game/dbgflag.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 #include "game/statepacket.h"
@@ -221,7 +222,6 @@ extern f32 gPhysicsTime;  // time
 extern s32 gPhysMessageSize;
 extern u8 gPhysicsPaused;
 extern s32 gExternalImpulseCount;
-extern u32 gGameFlags;
 extern s32 gCarElemCount;
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
@@ -779,8 +779,7 @@ int GetPhysicsTicksToRun(PhysClock* c) {
     }
     gPhysicsTickAlpha = 1.0f;
     {
-        int skip = (gGameFlags & 1) && (gGameFlags & 0x600);
-        if (skip) {
+        if (DbgFlag(0x600)) {
             c->resync = 1;
             return 3;
         }

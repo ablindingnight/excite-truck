@@ -4,6 +4,7 @@
 // against field offsets at first; the large routines are still stubs. Names are guesses apart from the
 // strings.
 #include "game/common.h"
+#include "game/dbgflag.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 #include "game/red2.h"
@@ -897,11 +898,9 @@ PlayerDriver::PlayerDriver(void) {
     padIndex = -1;
 }
 
-extern u32 gGameFlags;
 int SyncOptionBool(int section, const char* name, bool* v);
 int GetCarGear(CarBody* body);
 
-static inline BOOL OptHardcore(void) { return (gGameFlags & 1) && (gGameFlags & 4); }
 
 void PlayerDriver::Connect(void) {
     RecorderIface* gb = input;
@@ -930,7 +929,7 @@ void PlayerDriver::Connect(void) {
     SyncOptionBool(input->vf6C(), "arc_stability_help", &stability);
     SyncOptionBool(input->vf6C(), "arcade_braking_help", &braking);
     SyncOptionBool(input->vf6C(), "hardcore_mode", &hardcore);
-    if (OptHardcore()) {
+    if (DbgFlag(4)) {
         hardcore = true;
     }
     if (hardcore) {
@@ -1136,7 +1135,6 @@ Rumble* FindAssocEntry(s32 car, int a);
 
 static inline f32 VDot(const void* a, const void* b) { return PSVECDotProduct((const Vec*)a, (const Vec*)b); }
 static inline f32 VMag(const void* v) { return PSVECMag((const Vec*)v); }
-static inline BOOL OptRumble(void) { return (gGameFlags & 1) && (gGameFlags & 8); }
 
 // The player driver's frame: reads the controller into steering, throttle, brake and clutch, applies the
 // arcade assists (in-air pitch and roll control, a nose-down push while boosting) and the replay/rumble hooks,
@@ -1358,7 +1356,7 @@ void PlayerDriver::vf48(void) {
         SetCarBoostHeld(body, 0);
     } else {
         SetCarBoostHeld(body, hold);
-        if (OptRumble()) {
+        if (DbgFlag(8)) {
             Rumble* r;
             r = FindAssocEntry(index, 0);
             if (r) {
