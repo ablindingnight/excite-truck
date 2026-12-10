@@ -96,7 +96,7 @@ extern u8 lbl_8055E520;
 int GetNumPlayers(void);
 
 extern RaceInfo* gRaceInfo;
-extern const f32 lbl_80562068;
+extern const f32 kRaceStartLeadTime;
 
 #include "game/gameoverlay.h"
 #include "game/mathutil.h"
@@ -348,7 +348,7 @@ RacingOverlay::~RacingOverlay(void) {
 
 void RacingOverlay::ChooseCamera(void) {
     if (unk8) {
-        if (gRaceInfo->time - gRaceInfo->info->start < lbl_80562068 - 0.25f) {
+        if (gRaceInfo->time - gRaceInfo->info->start < kRaceStartLeadTime - 0.25f) {
             SetRacingCamera(0x17, -1);
         }
     } else {

@@ -1200,5 +1200,5 @@ public:
 CarDamageModuleTag lbl_8055E500;
 
 // The race-start lead time (seconds). Defined here, read by racing (RacingOverlay::ChooseCamera): retail keeps it as the
-// last entry of this unit's .sdata2 and racing loads it from here. Name unproven.
-extern const f32 lbl_80562068 = 3.0f;
+// last entry of this unit's .sdata2 and racing loads it from here. Name unproven (ours).
+extern const f32 kRaceStartLeadTime = 3.0f;
