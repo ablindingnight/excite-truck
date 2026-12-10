@@ -1,6 +1,8 @@
 // Race/track registry (0x80007D94-0x80008390): reads the track list from tracks.val, maps event
 // type ids to names, and holds the camera-name strings. The "race:" prefix of its messages
 // suggests race.cpp; the function names are guesses.
+// Event types: zone, excite, freestyle, crush.
+// Talks to: eve, cartype; used by the menus, arenabnd and the results screens.
 #include <string.h>
 #include <stdlib.h>
 #include "game/common.h"

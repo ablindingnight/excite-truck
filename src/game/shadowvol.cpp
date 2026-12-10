@@ -1,6 +1,7 @@
 // Shadow volumes (0x802978B8-0x80297D5C): the static shadow list, faded out with distance from the
 // camera, and the registered shadow casters drawn each frame. Names are guesses apart from the
 // messages.
+// Talks to: model, mrender, world.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/sunelev.h"

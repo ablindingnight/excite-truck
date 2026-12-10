@@ -2,6 +2,8 @@
 // CRC-checked resources with a table of contents (stored in the set, or in the tocres.res library),
 // loaded synchronously or through a background queue, plus double-buffered streaming of single
 // resources. Little-endian headers are byte-swapped on load. Names are guesses.
+// QueueResourceSet loads in the background (AsyncSetQueue task), WaitForResourceSet blocks,
+// ReleaseResourceSet frees. Talks to: file, strmfile, crc, bg, kernel; used by every loader.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/bgobject.h"

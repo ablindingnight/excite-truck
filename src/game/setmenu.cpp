@@ -2,6 +2,8 @@
 // cyclers, a screen adjust entry and back/exit), the screen adjust page, and the option cycler
 // itself, which steps an int through a NULL-terminated list of labels. Names are guesses apart
 // from the layout names and labels.
+// The cyclers (StringMulti) pick standard or widescreen and mono or stereo; the screen-adjust page is
+// "s_adjust.lyt". Talks to: locale, mrender, opsound.
 #include <stdarg.h>
 #include "game/common.h"
 #include "game/moduletag.h"

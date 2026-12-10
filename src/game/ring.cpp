@@ -2,6 +2,7 @@
 // stunt_ring_N.mod / freestyle_ring_N.mod models (N = radius), the contest's "ring_file" lists "ring_set"s of
 // "ring"s (radius + frame64). Sets are switched on and off by name; a car passes a ring by getting within its
 // radius, and rings fade in, flash and fade out. Names are guesses apart from the strings.
+// Talks to: ringchal and betarace (scoring), model, res, phystask.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/red.h"

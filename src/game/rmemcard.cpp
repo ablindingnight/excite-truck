@@ -2,6 +2,8 @@
 // player through the NAND dialogs (no space, too many files, corrupted file, ...) and writes the banner and
 // the save asynchronously (create, open, write, close) from a state machine polled by the frame callback,
 // blocking with a timeout where the caller needs a result. Names are guesses apart from the strings.
+// The state machine is polled by the "memcard" background task.
+// Talks to: mcsys (format), kernel, bg, locale, res.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include <revolution/NAND/NANDCheck.h>

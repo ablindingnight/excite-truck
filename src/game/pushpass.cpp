@@ -1,6 +1,7 @@
 // AI push/pass tuning (0x8013A264-0x8013A660): default tuning from the event's "ai" values and per-track
 // "exception" ranges (on_lon..off_lon) that override it; ranges that wrap past the lap end are split in
 // two. Names are guesses apart from the value keys.
+// Keys include pushpass_factor and moveout_factor. Talks to: aidriver (event "ai" values).
 #include "game/common.h"
 #include "game/moduletag.h"
 

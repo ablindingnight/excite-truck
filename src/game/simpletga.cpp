@@ -1,4 +1,6 @@
 // Simple uncompressed TGA loading and saving (0x802B4FB0-0x802B539C). Names are guesses.
+// "SimpleTGA": header checks, image load and save_simple_tga; the terrain editor reads brushes and saves
+// painted maps with it. Called from: lweight, roadopac, tedash.
 #include "game/common.h"
 #include "game/moduletag.h"
 

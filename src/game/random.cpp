@@ -1,6 +1,7 @@
 // Random numbers (0x80129C24-0x8012A13C): seven independent Marsaglia "RANMAR" generators (the
 // 177/169/178/53 seeding and a 97-entry lagged table), with integer and float range helpers.
 // Names are guesses.
+// Used by physics, AI, effects and menus.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include <math.h>

@@ -3,6 +3,7 @@
 // "ext_imp_tab") that are averaged and applied once per tick, with the hit object notified. Also packs and
 // unpacks the velocity into the state packet and keeps the body in its collision-grid cell. Names are guesses
 // apart from the strings.
+// Base of trucks, obstacles, panels and debris. Talks to: collvol, sphcoll, phoblist.
 #include "game/common.h"
 #include "game/vecmul.h"
 #include "game/moduletag.h"

@@ -2,6 +2,7 @@
 // lap/best/last timer box, place, damage text, progress bar and standings, wrong-way/reset prompts,
 // the arena score, the track map and the engine temperature gauge with its 3D needle. Names are
 // guesses.
+// Talks to: overlay, ovlayout, dashhelper, gart, trackmap, world.
 #include <math.h>
 #include "game/common.h"
 #include "game/vecmul.h"

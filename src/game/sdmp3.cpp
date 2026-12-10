@@ -3,6 +3,7 @@
 // PCM that two streamed voices (left/right) pull from, waiting for the voices to drain when the sample
 // rate or channel count changes. Built-in tracks can also be played from 'MMP3' resources. Names are
 // guesses apart from the strings.
+// Custom soundtracks; runs as the "mp3" background task. Talks to: spu, kernel, bg, res.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include <revolution/OS/OSMutex.h>

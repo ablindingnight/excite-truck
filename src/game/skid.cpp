@@ -1,6 +1,7 @@
 // Skid marks (0x8028CED8-0x8028DF58): per-terrain skid mark types read from the terrain
 // tables, a strip of quad points per wheel and type, appended while a wheel slides and
 // compacted as the marks fade. Names are guesses apart from the value keys and tags.
+// Talks to: efxman, mrender, tristrip, eve.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "macros.h"

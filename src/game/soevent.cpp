@@ -3,6 +3,7 @@
 // event can play hit effects (some held on the car for "dur" seconds, following it) and spawn up to 12
 // mutable physics objects ("chunk%d", see mutphob) thrown off the object. Names are guesses apart
 // from the strings.
+// Talks to: mutphob, sphcoll, model, random, eve.
 #include "game/common.h"
 #include "game/vecmul.h"
 #include "game/tscale.h"

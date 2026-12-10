@@ -1,4 +1,5 @@
 // A one-function unit (0x80265DCC-0x80265DD8): forwards to qsort. Names are guesses.
+// The function is SortArray. Called from: aiobst, multievt, unlocks, xlobj.
 #include "game/common.h"
 #include "game/moduletag.h"
 
