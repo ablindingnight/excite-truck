@@ -1249,7 +1249,6 @@ class LineFollower;
 void SampleIdealLineAhead(LineFollower* f, f32 dist, V2* outPos, V2* outDir, f32* outSpeed, ILPos* outIl);
 
 void ComputeAiTargetLine(AIDriver* d, AITarget* out, f32 t);
-f32 fn_80194F70(const RVec3* n, const RVec3* a, const RVec3* b);
 }
 
 // Fills the drive targets: steering point, then the target speed (start ramp, following the leader of the
