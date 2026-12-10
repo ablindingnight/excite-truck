@@ -12,7 +12,7 @@
 #include "game/sqrtf.h"
 #include "game/shapes.h"
 #include "game/v2.h"
-#include "game/arrayref.h"
+#include "game/fixedarr.h"
 #include "game/raceopts.h"
 #include "game/gamedb.h"
 #include "game/carbody.h"
@@ -57,14 +57,6 @@ void ResetTevAlpha(void);
 
 
 extern "C" void DrawWholeModel(s32 model, const CamFrame34* m);
-
-template <class T, int N>
-struct FixedArr : ArrayRef<T> {
-    FixedArr(void) : ArrayRef<T>(storage, N) {}
-    T& At(int i) { return this->data[i]; }
-    T& Back(void) { return At(this->count - 1); }
-    T storage[N];
-};
 
 struct PickupType {
     s32 type;           // offset 0x0

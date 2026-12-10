@@ -12,7 +12,7 @@
 #include "game/carbody.h"
 #include "game/pathset.h"
 #include "game/idealline.h"
-#include "game/arrayref.h"
+#include "game/fixedarr.h"
 #include "game/raceopts.h"
 #include "game/gamedb.h"
 #include "game/mathutil.h"
@@ -97,13 +97,6 @@ OrbitCar* GetDeityCarByIndex(int id);
 
 CarBody* GetRaceCarRec(int id);
 }
-
-template <class T, int N>
-struct FixedArr : ArrayRef<T> {
-    FixedArr(void) : ArrayRef<T>(storage, N) {}
-    T& At(int i) { return this->data[i]; }
-    T storage[N];
-};
 
 template <class T>
 struct DynArray {
@@ -356,8 +349,8 @@ void LoadOrbitTable(void) {
 Role* AcquireOrbitRole(s32 id) {
     Role* r = 0;
     for (int i = 0; i < gOrbitRoles.count; i++) {
-        if (gOrbitRoles.At(i).owner == -1) {
-            r = &gOrbitRoles.At(i);
+        if (gOrbitRoles.At(i)->owner == -1) {
+            r = gOrbitRoles.At(i);
             r->owner = id;
             break;
         }
@@ -470,7 +463,7 @@ void ResetOrbit(void) {
         gOrbitCarStates->At(j)->Reset();
     }
     for (int k = 0; k < gOrbitRoles.count; k++) {
-        Role* r = &gOrbitRoles.At(k);
+        Role* r = gOrbitRoles.At(k);
         r->owner = -1;
         r->start = gOrbitTime - GetRandomFloatInRange(3, 0.0f, 2.0f * r->half);
     }

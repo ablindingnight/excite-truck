@@ -11,7 +11,7 @@
 #include "game/ilayout.h"
 #include "game/textelem.h"
 #include "game/v2.h"
-#include "game/arrayref.h"
+#include "game/fixedarr.h"
 
 class PopupDrawer {
 public:
@@ -41,13 +41,6 @@ struct PopupDef {
     PopupDrawFn draw;     // offset 0x18
 };
 }  // namespace
-
-template <typename T, int N>
-struct FixedArr : ArrayRef<T> {
-    FixedArr(void) : ArrayRef<T>(storage, N) {}
-    ~FixedArr(void) {}
-    T storage[N];
-};
 
 extern "C" {
 void* memcpy(void* d, const void* s, u32 n);
