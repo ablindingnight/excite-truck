@@ -867,7 +867,7 @@ void NonUniformFabricInst::Draw2(void* ctx) { gNonUniformFabricManager->Draw(); 
 
 extern "C" {
 
-void ReadFabricQuad(Quad* q, const u8* data, ValueNode* vn) {
+void ReadFabricQuad(Quad* q, const void* data, ValueNode* vn) {
     const FabricData* mesh = (const FabricData*)data;
     const FabricCorner& c0 = mesh->corners[mesh->indices[0]];
     q->c[0] = c0;
@@ -892,7 +892,7 @@ void ReadFabricQuad(Quad* q, const u8* data, ValueNode* vn) {
     }
 }
 
-void AddFabricMesh(TObj* o, u8* data, void* scene, s32 id) {
+void AddFabricMesh(TObj* o, const void* data, void* scene, s32 id) {
     ValueNode* vn = FindTrackEffectNode((const char*)data);
     void* tex;
     Quad q;
@@ -936,7 +936,7 @@ void FabricTMH::Swap(TObj* o) {
 
 void FabricTMH::Init(TObj* o) {}
 
-void FabricTMH::Add(void* scene, const TObj* o, s32 id) { AddFabricMesh(const_cast<TObj*>(o), (u8*)&o->d2C, scene, id); }
+void FabricTMH::Add(void* scene, const TObj* o, s32 id) { AddFabricMesh(const_cast<TObj*>(o), o->Data(), scene, id); }
 
 extern "C" TrackMod* CreateFabricTMH(void) { return new ("FabricTMH") FabricTMH; }
 
