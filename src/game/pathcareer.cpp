@@ -211,7 +211,7 @@ void RunCareerPath(Path* (*getPath)(int), int which) {
     s32 vehicle = GetVehicle(GetDriver(0)->vehicle)->id;
     s32 x = GetDriver(0)->color;
     IPath* path = getPath(which);
-    fn_802840F4();
+    LoadEvPathAssets();
     CareerResult res;
     memset(&res, 0, sizeof(res));
     while (BrowseCareerEvent(&sel, path, &res)) {
@@ -249,7 +249,7 @@ void RunCareerPath(Path* (*getPath)(int), int which) {
         bool hadSpecial = special && IsSpecialChassisUnlocked(v->chassis);
         int hadExtreme = IsExtremeChassisUnlocked();
         int hadCareer = IsCareerComplete();
-        fn_802840F8();
+        FreeEvPathAssets();
         SetPlayer(0, driver, vehicle, x);
         SetPlayerName(IdentGetSlotName(IdentGetCurrentSlot()), 0);
         SetPlayerController(GetLastKeyChannel(), 0);
@@ -267,7 +267,7 @@ void RunCareerPath(Path* (*getPath)(int), int which) {
         ClearPlayer(0);
         AchSetScoreLimiter(0);
         path = getPath(which);
-        fn_802840F4();
+        LoadEvPathAssets();
         if (*(s32*)(out + 8) > 0) {
             CalculateCareerPoints();
             int newBest = path->Get(bi)->Get(ci)->Best();
@@ -320,7 +320,7 @@ void RunCareerPath(Path* (*getPath)(int), int which) {
         }
         SaveMemCard();
     }
-    fn_802840F8();
+    FreeEvPathAssets();
 }
 
 }  // extern "C"

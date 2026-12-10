@@ -1253,9 +1253,9 @@ int SelectPreviousEventBar(int) {
     return 0;
 }
 
-void fn_802840F4(u8* p) { LoadScreenAssets(); }
+void LoadEvPathAssets(u8* p) { LoadScreenAssets(); }
 
-void fn_802840F8(void) { FreeEvPathUIObjects(); }
+void FreeEvPathAssets(void) { FreeEvPathUIObjects(); }
 
 }  // extern "C"
 
