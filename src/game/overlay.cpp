@@ -19,6 +19,7 @@
 #include "game/textelem.h"
 #include "game/ilayout.h"
 #include "game/raceopts.h"
+#include "game/physstate.h"
 #include "game/raceprog.h"
 #include "game/carbody.h"
 #include "game/carinfo.h"
@@ -181,7 +182,7 @@ extern RaceInfo* gRaceInfo;
 extern RetryFlags gResultsChoice;
 extern s32 gOverlayLastTime;
 
-static inline int IsFreeRun(void) { return GetPhysicsMode() == 0; }
+static inline int IsLongIntroMode(void) { return GetPhysicsMode() == kPhysModeLongIntro; }
 
 int IsReplayScreenActive(void);
 static inline int GetTime(void) { return IsReplayScreenActive() ? gOverlayLastTime : GetMilliseconds(); }
@@ -1273,7 +1274,7 @@ inline const char* KioskDeadDriverOverlay::GetName(void) { return "KioskDeadDriv
 inline const char* InterludeOverlay::GetName(void) { return "InterludeOverlay"; }
 
 inline void ArenaPreRaceOverlay::Reset(void) {
-    unk4 = !IsFreeRun();
+    unk4 = !IsLongIntroMode();
     unk5 = 0;
 }
 
