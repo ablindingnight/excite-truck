@@ -226,13 +226,6 @@ extern "C" {
 static inline f32 ClampF(f32 v, f32 lo, f32 hi) { return MaxF(MinF(hi, v), lo); }
 
 
-// Turns m by the euler angles e (applied first).
-static inline void TurnEuler(Mat3* m, const EVec* e) {
-    Mat3 r;
-    Mat3FromEuler(&r, *(const Vec3*)e);
-    Mat3Mul(m, &r, m);
-}
-
 // Swings the hinged parts (hood, decklid, ...). A hanging part (2) is driven by the torque of the
 // wind and car motion about its hinge, damped and limited, and may snap shut and reattach; a bouncing
 // part (4) swings freely between its stops. Both rebuild the part frame on the car each tick.
@@ -242,9 +235,9 @@ void UpdateHingedParts(CarBody* p) {
     for (int i = 0; i < 17; i++, s++, d++) {
         if (s->on && s->state == 2) {
             DFrame f = *s->on;
-            EVec ang;
+            Vec3 ang;
             TScale(&ang, &d->axis, s->angle);
-            TurnEuler(&f.rot, &ang);
+            TurnEuler(&f.rot, ang);
             EVec hinge;
             MulVec(&hinge, &d->pivot, &f.rot);
             hinge.x += f.pos.x;
