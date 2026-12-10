@@ -27,8 +27,6 @@ struct SolEntry {
     SolEntry* next;  // offset 0x8
 };
 
-extern "C" void fn_801B591C(void);
-extern "C" void fn_801B5984(void);
 s32 gSolCellCount;  // cells made
 s32 gSolEntryCount;  // entries made
 
