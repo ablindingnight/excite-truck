@@ -3,6 +3,7 @@
 // (offset, alpha, scale over time) and named "special" one-shot animations, and applies them to the UI
 // objects by anim_index as the screen transitions in or out. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/vec2.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/strcopy.h"
@@ -253,14 +254,6 @@ u8 lbl_8055F0C7;
 
 // The 2D point class (retail weak __ct__4Vec2Fff): a plain ValPoint with an (x, y) constructor. Its arguments are
 // evaluated right to left, so the y lerp is computed first.
-class Vec2 : public ValPoint {
-public:
-    Vec2(f32 x_, f32 y_) {
-        x = x_;
-        y = y_;
-    }
-};
-
 static inline ValPoint Lerp2(const ValPoint& a, const ValPoint& b, f32 f) {
     return Vec2(Lerp(a.x, b.x, f), Lerp(a.y, b.y, f));
 }

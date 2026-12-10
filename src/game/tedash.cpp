@@ -12,6 +12,7 @@
 #include "game/ilayout.h"
 #include "game/textelem.h"
 #include "game/v2.h"
+#include "game/vec2.h"
 #include "game/gart.h"
 #include "game/plainvec.h"
 #include <string.h>
@@ -19,15 +20,6 @@
 #include <stdarg.h>
 #include "game/strcopy.h"
 #include "game/safedelete.h"
-
-// The 2D point class (retail weak __ct__4Vec2Fff): a plain V2 with an (x, y) constructor, arguments read right to left.
-class Vec2 : public V2 {
-public:
-    Vec2(f32 x_, f32 y_) {
-        x = x_;
-        y = y_;
-    }
-};
 
 #include "game/vecbase.h"
 #include "game/round.h"

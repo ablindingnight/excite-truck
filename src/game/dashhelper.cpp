@@ -1170,13 +1170,8 @@ void DrawPlayerDashRows(int player) {
 
 void DrawNiceBox(u32 color, f32 x, f32 y, f32 w, f32 h) { DrawNineSliceBox(color, x, y, w, h, gNiceBoxArt); }
 
-struct Vec2 {
-    f32 x;
-    f32 y;
-};
-
 void DrawNineSliceBox(u32 color, f32 x, f32 y, f32 w, f32 h, gArtSet* art) {
-    Vec2 p;
+    V2 p;
 
     f32 pw = GetPictureWidth(art, 0);
     f32 b = GetArtHeight(art, 0);
@@ -1235,12 +1230,12 @@ void DrawNineSliceBox(u32 color, f32 x, f32 y, f32 w, f32 h, gArtSet* art) {
     DrawArtPictureRect(art, p.x, p.y, 0.0f, pw, h - b - GetArtHeight(art, 2), 8, color);
 }
 
-static inline void ApplyRotation(Vec2* v, f32 x, f32 c, f32 s) {
+static inline void ApplyRotation(V2* v, f32 x, f32 c, f32 s) {
     v->x = v->x * c - v->y * s;
     v->y = x * s + v->y * c;
 }
 
-static inline void Rotate(Vec2* v, f32 angle) {
+static inline void Rotate(V2* v, f32 angle) {
     f32 c;
     f32 x = v->x;
     c = cos(angle);
@@ -1251,8 +1246,8 @@ static inline void Rotate(Vec2* v, f32 angle) {
 
 void DrawArcSegment(u32 color, int segs, s32 tex, f32 x, f32 y, f32 w, f32 h, f32 start, f32 step,
                  f32 u0, f32 v0, f32 u1, f32 v1) {
-    Vec2 d;
-    Vec2 p;
+    V2 d;
+    V2 p;
     f32 ratio;
     int i;
 
