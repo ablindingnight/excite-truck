@@ -48,9 +48,6 @@ static inline V2& operator-=(V2& a, const V2& b) {
     return a;
 }
 
-struct IMtx {
-    u32 w[12];
-};
 
 
 // One timed event: 0x30C bytes, kept sorted by (time, order).
@@ -286,7 +283,7 @@ void FilePrintf(int fd, const char* fmt, ...);
 extern f32 gPhysicsTime;    // time
 extern f32 __float_epsilon[];  // FLT_EPSILON
 extern f32 gCameraFov;
-extern IMtx gFreeCamPose;   // current camera
+extern PlainValMatrix gFreeCamPose;   // current camera
 
 extern bool gInterludeEditorHidden;     // hidden
 extern u8 gInterludePausePending;
@@ -362,8 +359,8 @@ PlainValMatrix gInterludeLastCamPoses[4];       // each view's last camera pose
 ValVec3 gInterludeCarHeadings[4];         // each view's car heading
 char gInterludeStatusLine[0x130];      // status line
 char gInterludeInputLine[0x100];      // input line
-IMtx gInterludeCameraStart;
-IMtx gInterludeCameraEnd;
+PlainValMatrix gInterludeCameraStart;
+PlainValMatrix gInterludeCameraEnd;
 ValVec3 gInterludeSavedCursor;
 ValVec3 gInterludeLastTeleportPoint;
 ValVec3 gInterludeCursor;            // cursor
@@ -1456,19 +1453,16 @@ static inline void AddRotated(ValVec3* acc, const ValVec3* in, Mat3* m) {
     acc->y += d.y;
     acc->z += d.z;
 }
-// The current camera (gFreeCamPose) seen as a pose. No local pointer is kept for it in ApplyInterludeCamera: retail forms
-// the address after the source table's, as a temporary.
-static inline PlainValMatrix* CurCamPose(void) { return (PlainValMatrix*)&gFreeCamPose; }
 
 int ApplyInterludeCamera(CamView* v, int idx) {
     if (idx == 0) {
         gInterludeResetFrames++;
     }
     if (IsInterludePlaying() && !gInterludeCameraOff) {
-        CurCamPose()->origin.x = gInterludePlayer.play.origin.x;
-        CurCamPose()->origin.y = gInterludePlayer.play.origin.y;
-        CurCamPose()->origin.z = gInterludePlayer.play.origin.z;
-        CurCamPose()->basis = gInterludePlayer.play.rot;
+        gFreeCamPose.origin.x = gInterludePlayer.play.origin.x;
+        gFreeCamPose.origin.y = gInterludePlayer.play.origin.y;
+        gFreeCamPose.origin.z = gInterludePlayer.play.origin.z;
+        gFreeCamPose.basis = gInterludePlayer.play.rot;
         gCameraFov = gInterludePlayer.play.fov;
     }
     if (!IsInterludePlaying() || gInterludeCameraOff) {
@@ -1667,8 +1661,8 @@ static inline void InitCameraEvent(CamEvent* e, PlainValMatrix* cur) {
         PlainValMatrix rel;  // the destination pose in the current camera's frame (one 0x30 object in retail)
         inv = cur->basis;
         TransposeMat3(&inv);
-        Mat3Mul(&rel.basis, &((PlainValMatrix*)&gInterludeCameraEnd)->basis, &inv);
-        InverseTransformPoint(&rel.origin, &((PlainValMatrix*)&gInterludeCameraEnd)->origin, (const f32*)cur);
+        Mat3Mul(&rel.basis, &gInterludeCameraEnd.basis, &inv);
+        InverseTransformPoint(&rel.origin, &gInterludeCameraEnd.origin, (const f32*)cur);
         RotToAxisAngle(&rel.basis, &e->av);
         f32 inv1 = 1.0f / gInterludeCamTransitionTime;
         e->av.x *= inv1;
@@ -1694,7 +1688,7 @@ void AddInterludeCameraEvent(void) {
     gInterludeCamTransitionTime = atof(gInterludeInputLine);
     CamEvent* e = (CamEvent*)AddInterludeEvent();
     e->type = 1;
-    InitCameraEvent(e, (PlainValMatrix*)&gInterludeCameraStart);
+    InitCameraEvent(e, &gInterludeCameraStart);
     sprintf(gInterludeStatusLine, "Camera added at %.2f seconds", e->time);
     qsort(gInterludeActionList, gInterludeEventCount, sizeof(InterludeEvent), CompareInterludeEvents);
     SetInterludeTextInput(0);
@@ -2811,7 +2805,7 @@ void DrawInterludeEditor(void) {
     int bottom = (434 / h) * h;
     int lineH = h + 6;
     ValVec3 rot;
-    RotToAxisAngle((const Mat3*)&gFreeCamPose, &rot);
+    RotToAxisAngle(&gFreeCamPose.basis, &rot);
     BeginUIText();
     if (gInterludeEditorHidden) {
         DrawUIRect(5, 5, 135, h + 15, kHalfBlack);
@@ -2829,8 +2823,7 @@ void DrawInterludeEditor(void) {
     fn_80238A74(10, 25, buf, -1);
     sprintf(buf, "E: %d/%d", gInterludeEventIndex, gInterludeEventCount);
     fn_80238A74(110, 25, buf, -1);
-    const PlainValMatrix* cam = (const PlainValMatrix*)&gFreeCamPose;
-    sprintf(buf, "C: %5.1f, %5.1f, %5.1f", cam->origin.x, cam->origin.y, cam->origin.z);
+    sprintf(buf, "C: %5.1f, %5.1f, %5.1f", gFreeCamPose.origin.x, gFreeCamPose.origin.y, gFreeCamPose.origin.z);
     fn_80238A74(10, 50, buf, -1);
     sprintf(buf, "R: %5.2f, %5.2f, %5.2f", rot.x, rot.y, rot.z);
     fn_80238A74(10, 65, buf, 0xFFC0C0C0);
