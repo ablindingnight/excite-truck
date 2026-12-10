@@ -4,6 +4,7 @@
 #include "game/moduletag.h"
 #include "game/red.h"
 #include "game/mathutil.h"
+#include "game/mapcell.h"
 
 extern "C" {
 
@@ -24,12 +25,10 @@ void gxForgetTexture(s32 tex);
 
 }  // extern "C"
 
-const f32 lbl_80564EB0 = 2;
-
 s32 gSwlMapTarget;  // render target
 s32 gSwlMapTexture;  // loaded texture
 // Computed at startup: MWCC does not fold a whole-number f32 constant.
-const f32 lbl_8055FB74 = 1024.0f * lbl_80564EB0;
+const f32 kMapWorldSize = 1024.0f * kMapCellSize;
 
 static const f32 MapTexelSize[] = { 1.0f / 512.0f };
 
@@ -53,7 +52,7 @@ void RenderSwlMap(void) {
         fn_802CB274(gSwlMapTarget);
         SetRenderToTexture(gSwlMapTarget, 0);
         cam.origin.x = 0.0f;
-        cam.origin.y = 512.0f * (lbl_8055FB74 * MapTexelSize[0]) / 2;
+        cam.origin.y = 512.0f * (kMapWorldSize * MapTexelSize[0]) / 2;
         cam.origin.z = 0.0f;
         cam.basis.x.x = 1.0f;
         cam.basis.x.y = 0.0f;

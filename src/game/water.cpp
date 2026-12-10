@@ -11,8 +11,7 @@
 #include "game/rvec.h"
 #include <revolution/MTX/vec.h>
 #include <math.h>
-// World units per grid cell (name unproven): retail's first .sdata2 entry. A whole number, so MWCC keeps the load.
-const f32 lbl_80564D78 = 2;
+#include "game/mapcell.h"
 #include "game/math_types.h"
 #include "game/plainvec.h"
 #include "game/mathutil.h"
@@ -820,7 +819,7 @@ void WaterSystem::Draw(void) {
     sh = MaxF(0.25f * sh, 1.0f);
     u32 deepCol = LerpPackedColor(0, deepWaterSubColor, 1.0f / sh);
     BeginTexturedDrawWorld(env->Target());
-    fn_802DCFCC(env->Target(), deep, lbl_8055CF74, 1.0f / (1024.0f * lbl_80564D78), mask, deepCol);
+    fn_802DCFCC(env->Target(), deep, lbl_8055CF74, 1.0f / (1024.0f * kMapCellSize), mask, deepCol);
     DrawWaterGeometry(verts, 0x400, &idx[0][0][0], 0x1626);
     EndWaterMaterial();
     EndTexturedDraw();

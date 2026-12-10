@@ -15,8 +15,7 @@
 #include "game/vec3_init.h"
 #include "game/math_types.h"
 #include <math.h>
-// Shadow grid scale (name unproven). A whole number, so MWCC keeps the load.
-const f32 lbl_80564CB0 = 2;
+#include "game/mapcell.h"
 
 
 extern "C" {
@@ -511,15 +510,15 @@ inline f32 Ceil(f32 x);
 inline s16 LowBit(s16 v);
 
 static inline void BinShadows(Grid& g, TexEntry* te) {
-    f32 h = g.size * lbl_80564CB0;
+    f32 h = g.size * kMapCellSize;
     f32 step = 2.0f * h;
     for (Item* it = te->head; it; it = it->next) {
         Vec2 lo, hi;
         it->AsShadow()->GetBounds(&lo, &hi);
-        int x0 = (h + step * Floor(lo.x / step)) / lbl_80564CB0;
-        int y0 = (h + step * Floor(lo.y / step)) / lbl_80564CB0;
-        int x1 = (step * Ceil(hi.x / step) - h) / lbl_80564CB0;
-        int y1 = (step * Ceil(hi.y / step) - h) / lbl_80564CB0;
+        int x0 = (h + step * Floor(lo.x / step)) / kMapCellSize;
+        int y0 = (h + step * Floor(lo.y / step)) / kMapCellSize;
+        int x1 = (step * Ceil(hi.x / step) - h) / kMapCellSize;
+        int y1 = (step * Ceil(hi.y / step) - h) / kMapCellSize;
         for (s16 x = x0; x <= (s16)x1; x += g.size * 2) {
             for (s16 y = y0; y <= (s16)y1; y += g.size * 2) {
                 g.Add(it, x, y);

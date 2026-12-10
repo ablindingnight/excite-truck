@@ -10,8 +10,7 @@
 #include "game/mathutil.h"
 #include "game/round.h"
 #include <math.h>
-// World units per height-field cell: retail's first .sdata2 entry. A whole number, so MWCC keeps the load.
-const f32 lbl_80562B60 = 2;
+#include "game/mapcell.h"
 
 void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
@@ -461,7 +460,7 @@ GroundHeader* GenerateHeightField(void) {
     memset(g, 0, sizeof(GroundHeader));
     int z;
     f32 size = 1024.0f;
-    size *= lbl_80562B60;
+    size *= kMapCellSize;
     g->offZ = g->offX = size / 2.0f;
     g->scaleX = g->scaleZ = gFakeHeightfield.w / size;
     gFakeHeightfield.data = new ("heightfield") f32[gFakeHeightfield.w * gFakeHeightfield.h];
