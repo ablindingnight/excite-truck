@@ -7,6 +7,7 @@
 #include "game/camframe34.h"
 #include "game/lerpv2.h"
 #include "game/common.h"
+#include "game/mem.h"
 #include "game/ground.h"
 #include "game/model.h"
 #include "game/mrender.h"
@@ -30,7 +31,6 @@ int strncasecmp(const char* a, const char* b, u32 n);
 u32 strlen(const char* s);
 int sscanf(const char* s, const char* fmt, ...);
 void* memset(void* dst, int c, u32 n);
-void MemFreeType1(void* p);  // MemFree
 void SnapToGroundWithHint(s16* h, f32* pos);
 }
 

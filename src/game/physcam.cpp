@@ -3,6 +3,9 @@
 // pit-mode checks and the angle/range helpers. Names are guesses apart from the strings.
 // Also the TV camera views. Talks to: cammgr, camstate, namedcam, idealline, ground, res.
 #include "game/common.h"
+#include "game/random.h"
+#include "game/kernel.h"
+#include "game/res.h"
 #include "game/ground.h"
 #include "game/valtable.h"
 #include "game/log.h"
@@ -395,7 +398,6 @@ int find_best_region(CarBody* car, int type) {
     return (u32)((u8*)gCamRegions[bestIdx].cam - (u8*)gCamRegionSpheres) / sizeof(RegionSphere);
 }
 
-int ResourceExists(const char* name);  // file exists
 void ClearNamedCams(void);
 int ReadNamedCameraBlock(ValueNode* t);  // named camera table (namedcam.cpp)
 void InitDefaultNamedCams(void);
@@ -477,9 +479,7 @@ void CopyCameraFromPrevMode(int to, CamRec* cam);
 void TransformPointByMtx(u8* out, const f32* v, const u8* frame);
 extern u8 gTvCamInCar;
 extern f32 gFreeCamPose[12];    // last camera frame
-int RandomIntInRange(int seed, int lo, int hi);  // random int
 int IsPhysicsPaused(void);
-u32 GetMilliseconds(void);
 int SnapToGroundWithHint(s16* h, f32* pos);
 void UpdateCamShake(u8* shake, u32 t, int a);
 void ApplyCamShake(u8* shake, f32* a, f32* b, f32* c);

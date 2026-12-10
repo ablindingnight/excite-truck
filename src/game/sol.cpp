@@ -5,6 +5,7 @@
 // Names are guesses apart from the strings.
 // Talks to: sphcoll; used by obstacles.
 #include "game/common.h"
+#include "game/mem.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include <revolution/MTX/vec.h>
@@ -12,8 +13,6 @@
 
 extern "C" {
 void* memset(void* p, int c, u32 n);
-void* MemAlloc(const char* tag, s32 size);
-void MemFreeType1(void* p);                             // MemFree
 }
 
 void* operator new[](size_t size, const char* tag);

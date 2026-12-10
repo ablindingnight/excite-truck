@@ -8,6 +8,8 @@
 // Talks to: gameloop, mixer, ovlayout, dashhelper, uidraw, physics.
 
 #include "game/common.h"
+#include "game/stub16.h"
+#include "game/kernel.h"
 #include "game/uidraw.h"
 #include "game/locale.h"
 #include "game/moduletag.h"
@@ -32,7 +34,6 @@ extern char gVolumeDashOpen;
 extern float gVolumeDashStartMusicVolume, gVolumeDashStartEffectsVolume,
     gVolumeDashMusicVolume, gVolumeDashEffectsVolume, gVolumeDashLeftTime, gVolumeDashRightTime;
 extern float __float_epsilon[];
-extern int GetMilliseconds(void);
 extern void PlayNextSound(void);
 extern void IncreaseVolumeDashValue(int);
 extern void SetVolumeClamped(int, float);
@@ -41,7 +42,6 @@ extern void ResumePhysics(void);
 extern void SetPrimaryOnlyFlag(void);
 extern float GetEffectsVolume(void);
 extern float GetMenuMusicVolume(void);
-extern int fn_80265D64(void);
 extern void PausePhysics(void);
 extern void *AllocateVolumeHandle(const char *);
 extern void *LoadOverlayLayout(const char *);

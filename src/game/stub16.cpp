@@ -1,5 +1,6 @@
 // A stripped unit (0x80265D38-0x80265DCC): 21 empty virtual stubs and its statics. Names are guesses.
 #include "game/common.h"
+#include "game/stub16.h"
 #include "game/moduletag.h"
 #include "game/halfblack.h"
 

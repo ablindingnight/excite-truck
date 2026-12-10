@@ -5,6 +5,7 @@
 // Also boxes and meshes; the collide dispatch produces contacts and friction impulses.
 // Talks to: pmesh, rigid, collvol, carlisten, masslist, ground, dbgdraw.
 #include "game/common.h"
+#include "game/res.h"
 #include "game/ground.h"
 #include "game/valtable.h"
 #include "game/log.h"
@@ -3495,7 +3496,6 @@ void NotifySolGroupRemoved(SolGroup* g) {
 
 void ReleaseSolGroup(void* a) { ReleaseResourceWithCallback(a, (void*)NotifySolGroupRemoved, 0); }
 
-void* ResourceGet(const char* name, u32 type, u32* info, s32* size, bool* first, bool* swapped);  // res.cpp
 void fn_801A4768(s32* p, s32 base);
 void fn_801A4780(s32* p, s32 base);
 void fn_801A4798(s32* p, s32 base);

@@ -3,6 +3,7 @@
 // are guesses apart from the file names, element names and messages.
 // Talks to: ovlayout, dashhelper, uidraw, joy.
 #include "game/common.h"
+#include "game/kernel.h"
 #include "game/tunedash.h"
 #include "game/mrender.h"
 #include "game/moduletag.h"
@@ -18,7 +19,6 @@
 #include "game/keycode.h"
 
 extern "C" {
-s32 GetMilliseconds(void);  // milliseconds
 ILayout* LoadOverlayLayout(const char* name);
 void DrawTextElemDefault(TextElem* e);
 void DrawTextElementf(TextElem* e, const char* fmt, ...);

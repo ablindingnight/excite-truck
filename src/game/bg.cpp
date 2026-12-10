@@ -5,6 +5,7 @@
 // Panics with "bg: too many tasks" when full. Main functions: RegisterBackgroundTask,
 // RegisterBgTaskObject, UpdateBackgroundTasks. Tasks include joy, music, mp3, memcard and the sound manager.
 #include "game/common.h"
+#include "game/kernel.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/bgobject.h"
@@ -69,9 +70,6 @@ public:
     BgTask tasks[10];  // offset 0x8
 };
 
-extern "C" {
-u32 GetMilliseconds(void);
-}
 
 BgTasks gBackgroundTasks;
 s32 gBgLastRunTime;  // last run time

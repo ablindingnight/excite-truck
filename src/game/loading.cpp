@@ -5,6 +5,10 @@
 // Talks to: gtext, gart, uidraw, stats, grades, gameloop, locale.
 #include <string.h>
 #include "game/common.h"
+#include "game/random.h"
+#include "game/gameloop.h"
+#include "game/cmdline.h"
+#include "game/kernel.h"
 #include "game/loading.h"
 #include "game/ovlayout.h"
 #include "game/ground.h"
@@ -80,7 +84,6 @@ int strcmp(const char* a, const char* b);
 void WaitForResourceSet(const char* name);
 void* gTextGetFont(const char* name);  // load font
 void ReleaseGTextFont(void* font);
-u32 GetMilliseconds(void);  // milliseconds
 void RestartPhysics(void);
 void DrawColoredText(const char* text, void* font, f32 x, f32 y, u32 color, int align, f32 scale, f32 a, f32 b);
 f32 CalculateTextWidth(void* font, const char* text, f32 scale);
@@ -91,7 +94,6 @@ int GetNamedCameraPose(const char* name, RMtx* frame, f32* fov);
 void GetStartLine(f32* center, f32* dir);
 void SetSavedCameraPose(RMtx* cam, int unk, f32 fov);
 }  // extern "C"
-void SetRacingCamera(long, int);
 void EnterVolumeDash(unsigned char);
 extern "C" {
 int GetLastKeyChannel(void);
@@ -106,7 +108,6 @@ void FinishUIFrame(void);
 const char* GetDifficultyString(const char* fmt, s32 difficulty, s32 event);
 int GetCareerPassingGrade(void);
 f32 CalculateTimeLimit(s32 event, s32 difficulty);
-int RandomInt(int lo, int hi);
 }
 const char* GetEventDisplayName(int event);
 
@@ -119,7 +120,6 @@ int GetNumPlayers(void);
 const char* GetGradeDisplayName(int grade);
 const char* GetTrackFriendlyName(const char* name);
 const char* GetTrackEnviron(const char* name);
-BOOL OptDirectToTrack(void);
 BOOL OptCarImage(void);
 BOOL OptCarIcon(void);
 

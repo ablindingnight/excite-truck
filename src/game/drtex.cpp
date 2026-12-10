@@ -5,6 +5,7 @@
 // peek/poke. Names are guesses apart from the strings.
 // Talks to: gx, texture (caller), drsurf.
 #include "game/common.h"
+#include "game/mem.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/blendpair.h"
@@ -29,10 +30,6 @@ void* memcpy(void* d, const void* s, u32 n);
 int strcasecmp(const char* a, const char* b);
 // GXCITexFmt: the SDK's.
 u32 __cvt_fp2unsigned(double v);
-void SetMemAlignment(int align);
-void UseMem2ForNextAlloc(void);
-void* MemAlloc(const char* tag, u32 size);
-void MemFreeType1(void* p);
 void WaitGxFrame(void);
 void DirtyAllGxState(void);
 void SetGxRenderFlags(u32 flags);

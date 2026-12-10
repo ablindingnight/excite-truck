@@ -5,6 +5,7 @@
 // from the allocation tag.
 // Talks to: carbody (base), masslist, kernel (clock).
 #include "game/common.h"
+#include "game/kernel.h"
 #include "game/ground.h"
 #include "game/world.h"
 #include "game/moduletag.h"
@@ -99,7 +100,6 @@ void SetMassListMotion(int car, RMtx* m, RVec3* vel, RVec3* avel);
 void NetCarInit(CarBody* b, s32 i);
 void NetCarDestroy(CarBody* b);
 Blend* fn_80265D98(void);
-s32 GetMilliseconds(void);  // milliseconds
 void Transform__10CollVolumeFv(CarBody* b);
 }
 

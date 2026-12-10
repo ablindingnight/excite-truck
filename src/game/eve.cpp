@@ -5,6 +5,8 @@
 #include <string.h>
 #include <stdlib.h>
 #include "game/common.h"
+#include "game/cmdline.h"
+#include "game/res.h"
 #include "game/valtable.h"
 #include "game/log.h"
 #include "game/strfunc.h"
@@ -19,7 +21,6 @@ char* strstr(const char* s, const char* sub);
 char* strncpy(char* dst, const char* src, size_t n);
 int sprintf(char* buf, const char* fmt, ...);
 void qsort(void* base, size_t num, size_t size, int (*cmp)(const void*, const void*));
-int ResourceExists(const char* name);  // resource exists
 void LoadCarClassFile(void);
 void FreeCarClassFile(void);
 s32 FindCarClassByChassis(const char* chassis);
@@ -32,8 +33,6 @@ void AppendStringToList(char* buf, int size, const char* s);
 #include "game/evemode.h"
 
 
-BOOL OptDirectToTrack(void);
-BOOL OptPaTest(void);
 int FindTrack(const char* name);
 u32 FindEventType(const char* name);
 const char* GetEventTypeName(u32 type);

@@ -7,6 +7,7 @@
 // This is the game's Spu sound layer. It was C++ (it uses delete[], and bool results are stored unmasked), so it is
 // compiled as C++ with C names until the unit is renamed.
 #include "game/common.h"
+#include "game/mem.h"
 #include "game/discerr.h"
 #include "game/homebtn.h"
 #include "game/log.h"
@@ -204,8 +205,6 @@ extern "C++" void operator delete[](void* p);
 extern char gSpuAlarm[];  // the Spu alarm
 extern void *gSpuAramBuffer;
 extern unsigned int gSpuAramBufferSize;  // ARAM buffer size
-extern void SetMemAlignment(int align);
-extern void UseMem2ForNextAlloc(void);
 extern "C++" void* operator new[](unsigned long size, const char* tag);
 extern int OSDisableInterrupts(void);
 // Copies `size` bytes to "ARAM" (main memory here) and flushes them.
@@ -446,7 +445,6 @@ void SpuResetRemoteVolumes(void) {
 extern void *gSpuAramAllocation;
 extern void *gSpuAramBase;
 extern int gSpuZeroAram;  // ARAM address of the zero area
-extern void *MemAlloc(const char *tag, unsigned int size);
 extern void DCInvalidateRange(void *, unsigned int);
 extern void AIInit(void *);
 extern void AXInit(void);
@@ -525,7 +523,6 @@ extern void AXFreeVoice(void *);
 extern void AXQuit(void);
 extern void AIReset(void);
 extern void fn_802E6B34(void);
-extern void MemFreeType1(void *);
 // Shuts the Spu down: stops its alarm, frees the 32 voices (reporting any still playing), reports samples still
 // referenced, frees the tables and quits AX.
 void SpuShutdown(void) {
@@ -712,8 +709,6 @@ SpuSample *GetSpuSample(char *name) {
 }
 
 
-extern void SetMemAlignment(int align);
-extern void UseMem2ForNextAlloc(void);
 
 
 // Drops a reference to a cached sample, freeing its data with the last one.

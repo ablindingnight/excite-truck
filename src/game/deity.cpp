@@ -5,6 +5,7 @@
 // lap-crossing scan and the qualify helper are placeholders. Names are guesses apart from the strings.
 // Talks to: idealline, phystask, amaster, awards, arenabnd, carbody.
 #include "game/common.h"
+#include "game/cmdline.h"
 #include "game/loading.h"
 #include "game/world.h"
 #include "game/log.h"
@@ -969,7 +970,6 @@ int CompareCarQualities(const s32* pa, const s32* pb) {
 
 }  // extern "C"
 
-int OptDirectToTrack(void);
 
 extern "C" {
 f32 GetArenaIntroTime(void);

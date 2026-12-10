@@ -2,6 +2,7 @@
 // messages with it straight onto a cleared screen. Names are guesses apart from the messages.
 // Also error messages ("dr: can't init ROM font!"). Talks to: gx, drtex, gxcanvas; used by discerr.
 #include "game/common.h"
+#include "game/mem.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/blendpair.h"
@@ -11,9 +12,6 @@
 extern "C" {
 void* memset(void* dst, int c, size_t n);
 char* strcpy(char* dst, const char* src);
-void SetMemAlignment(int align);
-void* MemAlloc(const char* tag, s32 size);
-void MemFreeType1(void* p);                     // MemFree
 }
 
 #include "game/unkstatics16.h"

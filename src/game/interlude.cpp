@@ -5,6 +5,9 @@
 // gInterludePlayer is still addressed by offsets in places. Names are guesses apart from the strings.
 // Talks to: phystask (car placement), cammgr (camera takeover), world, dashhelper, file.
 #include "game/common.h"
+#include "game/file.h"
+#include "game/mem.h"
+#include "game/res.h"
 #include "game/uitext.h"
 #include "game/ground.h"
 #include "game/world.h"
@@ -230,14 +233,9 @@ void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void
 void* GetViewCamera(int view);
 void SetRenderCamera(void* cam);
 void SetupViewProjection(int cam);
-int ResourceExists(const char* name);
 void InverseTransformPoint(ValVec3* out, const ValVec3* p, const f32* m);
 void DrawCenteredTextWithBackground(const char* s);
 void DrawCenteredText(const char* s);
-void MemForbidWhenDisabled(void);
-void MemAllowWhenDisabled(void);
-void LoadResourceSetNow(const char* name);
-void fn_8012BF24(const char* name);
 int ValueFileLoadHumanReadable(const char* txt, const char* val, const char* qrs);
 void PhysicsUpdate(void);
 void StartPhysicsMode(int flags, int a);
@@ -253,8 +251,6 @@ void fn_8020C8F8(void);
 void fn_8020C8FC(void);
 int GetUITextHeight(void);
 int FileCreate(const char* name);
-void FileClose(int* fd);
-void FilePrintf(int fd, const char* fmt, ...);
 }
 
 extern f32 gPhysicsTime;    // time

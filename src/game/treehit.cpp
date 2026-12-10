@@ -6,6 +6,7 @@
 // apart from the strings.
 // Talks to: tree, trackobj, phystask, actseq, random.
 #include "game/common.h"
+#include "game/random.h"
 #include "game/log.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
@@ -18,7 +19,6 @@
 extern "C" {
 void* memset(void* p, int c, u32 n);
 int strcmp(const char* a, const char* b);
-f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);                // random float
 s32 AllocObjectHandles(int n);
 void AppendPhysEvent(int type, const void* data, int size);   // post event
 }

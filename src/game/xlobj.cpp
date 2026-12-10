@@ -6,6 +6,9 @@
 // strings.
 // Talks to: gndtex, groundvis, idealline, texture, mrender.
 #include "game/common.h"
+#include "game/kernel.h"
+#include "game/mem.h"
+#include "game/res.h"
 #include "game/tedash.h"
 #include "game/heightfld.h"
 #include "game/umat.h"
@@ -30,8 +33,6 @@
 extern "C" {
 void* memset(void* dst, int c, size_t n);
 int strcasecmp(const char* a, const char* b);
-int GetMilliseconds(void);                   // milliseconds
-int ResourceExists(const char* name);       // file exists
 s32 fn_802B110C(s32 (*load)(const char*), const char* name);
 FanCell* GetFanCell(s16 x, s16 y, int size);
 extern "C++" f32 Floor(f32 x);  // weak (C++ linkage; this part of the file sits in an extern "C" block)
@@ -42,7 +43,6 @@ const Vec3* GetLightDirection(void);
 }  // extern "C"
 f32 Remap(float, float, float, float, float);
 extern "C" {
-void ShrinkStackBlock(void* p, s32 shrink);         // MemShrink
 void SortArray(void* base, int num, int size, int (*cmp)(const void*, const void*));  // qsort
 struct XSeg* FindNextIdealLineExtType2(void* line, struct XSeg* prev);
 #ifdef __MWERKS__

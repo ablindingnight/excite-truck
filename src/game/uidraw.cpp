@@ -3,6 +3,9 @@
 // timer, TV safe-area margins and number formatting with thousands separators. Names are guesses.
 // Talks to: uictx, gtext, gart, gback, mrender; used by all menu screens.
 #include "game/common.h"
+#include "game/gtime.h"
+#include "game/vidsetup.h"
+#include "game/kernel.h"
 #include "game/moduletag.h"
 #include "game/halfblack.h"
 #include "game/menu.h"
@@ -48,12 +51,9 @@ void BeginRenderFrame(void);
 void SetRenderCamera(const void* m);
 void SetupCameraProjection(f32 a, f32 b, f32 c);
 void FinishRenderFrame(void);
-void FinishVideoFrame(void);
 int fn_802C9A68(void);
 int IsLetterbox(void);
 int IsWidescreen(void);
-s32 GetMilliseconds(void);  // milliseconds
-f32 GetElapsedSeconds(void);  // seconds
 extern s32 gScreenWidth;  // screen width
 extern s32 gScreenHeight;  // screen height
 extern s32 gLayoutWidth;  // layout width

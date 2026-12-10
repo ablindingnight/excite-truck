@@ -3,6 +3,7 @@
 // child links and checksums. Byte-swapped and pointer-relocated in place on load. Names are guesses.
 // Nearly every tunable in the game is one of these .val files. Talks to: res, locale, base64.
 #include "game/common.h"
+#include "game/res.h"
 #include "game/valtable.h"
 #include "game/log.h"
 #include "game/locale.h"
@@ -16,8 +17,6 @@ int sprintf(char* s, const char* fmt, ...);
 int sscanf(const char* s, const char* fmt, ...);
 int atoi(const char* s);
 double atof(const char* s);
-void* ResourceGet(const char* name, u32 type, u32* info, s32* size, bool* first, bool* got);
-int ReleaseResource(void* p);
 int DecodeBase64String(void* out, s32 size, const char* in);  // base64 decode
 void __register_global_object(void* obj, void* dtor, void* chain);
 }

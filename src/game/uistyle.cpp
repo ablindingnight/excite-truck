@@ -4,6 +4,7 @@
 // measuring, including multi-line text ("UIStyle: too many styles").
 // Talks to: gtext, fonttext, gart, image, gxcanvas, uidraw.
 #include "game/common.h"
+#include "game/gtime.h"
 #include "game/uidraw.h"
 #include "game/valtable.h"
 #include "game/log.h"
@@ -140,7 +141,6 @@ struct StyleViewport { u8 pad[0x70];f32 horizontalBias; };
 struct StyleViewportStorage { StyleViewport* active;u32 unknownTail; };
 typedef char CheckStyleViewportStorage[sizeof(StyleViewportStorage)==8?1:-1];
 extern StyleViewportStorage gCurrentUnits;
-f32 GetElapsedSeconds(void);
 void DrawImageFrame(u32,u32,f32,f32,f32);
 void DrawColoredQuad(u32,f32,f32,f32,f32,f32);
 

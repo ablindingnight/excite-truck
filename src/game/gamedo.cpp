@@ -4,6 +4,8 @@
 // vehicle map, PreloadRace, RunRace and unload. Also mirror mode ("Enabling Mirror Mode!!").
 // Talks to: raceload, gameloop, davmap, eve, driver, ident, eventpath.
 #include "game/common.h"
+#include "game/cmdline.h"
+#include "game/mem.h"
 #include "game/movieinfo.h"
 #include "game/homebtn.h"
 #include "game/mrender.h"
@@ -17,7 +19,6 @@
 
 extern "C" {
 int atoi(const char* s);
-int GetHeapUsedBytes(int heap);
 int fn_80265D58(void);
 }
 
@@ -46,7 +47,6 @@ public:
 #include "game/heapmark.h"
 #include "game/evemode.h"
 
-BOOL OptDirectToTrack(void);
 void BuildDAVMap(DAVMap* out, s32 track);
 void BuildReversedMap(DAVMap* out, s32 event, const DAVMap* src);
 void SetNumPlayers(int n);

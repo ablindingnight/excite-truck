@@ -5,6 +5,7 @@
 // guesses apart from the strings.
 // Talks to: texture, res, uidraw, mrender; used across the menus and the HUD.
 #include "game/common.h"
+#include "game/res.h"
 #include "game/uidraw.h"
 #include "game/texture.h"
 #include "game/log.h"
@@ -23,7 +24,6 @@ int strcasecmp(const char* a, const char* b);
 char* strrchr(const char* s, int c);
 extern "C++" void* operator new(unsigned long size, const char* tag);
 extern "C++" void* operator new[](unsigned long size, const char* tag);
-int ResourceExists(const char* name);       // file exists
 StringTable* LoadStringTable(const char* name);
 int ReleaseStringTable(StringTable* t);
 int GetStringTableCount(StringTable* t);

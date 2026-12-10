@@ -7,6 +7,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include "game/common.h"
+#include "game/random.h"
 #include "game/log.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
@@ -19,7 +20,6 @@ int strcasecmp(const char* a, const char* b);
 s32 FindCarClassByChassis(const char* chassis);
 void LoadCarClassFile(void);
 void FreeCarClassFile(void);
-int RandomInt(int stream, int n);  // random
 int atoi(const char* s);
 }
 

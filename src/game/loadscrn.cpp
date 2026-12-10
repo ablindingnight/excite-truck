@@ -1,6 +1,7 @@
 // Loading screen state (0x802445FC-0x8024497C): the menu state shown while a race loads; it fades
 // the music and the screen over its duration. Names are guesses apart from the layout name.
 #include "game/common.h"
+#include "game/kernel.h"
 #include "game/homebtn.h"
 #include "game/mrender.h"
 #include "game/moduletag.h"
@@ -25,7 +26,6 @@ f32 GetMenuMusicVolume(void);
 void SetMusicPlayerVolume(f32 volume);
 void StopMusicTrack(void);
 void WaitForResourceSet(const char* name);
-s32 GetMilliseconds(void);
 void ResetTransformMatrix(LoadView* v);
 void DrawLoadingScreenElements(LoadView* v);
 void FinishUIFrame(void);

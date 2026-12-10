@@ -5,6 +5,11 @@
 // QueueResourceSet loads in the background (AsyncSetQueue task), WaitForResourceSet blocks,
 // ReleaseResourceSet frees. Talks to: file, strmfile, crc, bg, kernel; used by every loader.
 #include "game/common.h"
+#include "game/unk_80127398.h"
+#include "game/file.h"
+#include "game/kernel.h"
+#include "game/mem.h"
+#include "game/res.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/bgobject.h"
@@ -21,12 +26,8 @@ char* strstr(const char* s, const char* sub);
 void* memset(void* p, int c, size_t n);
 void* memcpy(void* d, const void* s, size_t n);
 u32 ComputeCrc32(const void* p, s32 n);   // crc
-int LoadFileWithName(const char* path);       // open
-s32 GetFileSize(int fd);                 // file size
-void FileClose(int* fd);               // close
 int FileReadExact(int fd, void* buf, s32 n);  // read, checked
 void FileSeekToPosition(int fd, s32 pos);       // seek
-void ReadFileBuffer(int fd, void* buf, s32 n);  // read
 int FindFirstFile(const char* pattern, char* name, s32 n);  // find first
 int FileFindNext(int h, char* name, s32 n);                // find next
 void FileFindClose(int h);                                  // find close
@@ -37,14 +38,9 @@ int ReadStreamSector(s32 sector, void* buf, s32 size);  // start read
 int fn_802E7544(int h);                            // read done
 void CloseStreamFile(int h);                           // finish read
 char* strlwr(char* s);
-void UseMem2ForNextAlloc(void);
-void SetMemAlignment(s32 align);
 void* MemAllocPhys(const char* name, u32 size);
 void MemFreeType2(void* p);                      // MemFree
-void KeepSystemAlive(void);
 void ExitWithCallbacks(int code);
-u32 GetMilliseconds(void);       // time (ms)
-void BusyWaitMilliseconds(int ms);    // sleep
 }
 
 void* operator new(size_t size, const char* tag);
@@ -129,8 +125,6 @@ int FindResSector(const char* name);
 void ValidateResourceSetReferences(ResourceSet* set);
 void RemoveResourceSetFromList(ResourceSet** list, ResourceSet* set);
 ResourceSet* FindResourceByName(ResourceSet* list, const char* name);
-void* ResourceGet(const char* name, u32 type, u32* info, s32* size, bool* first, bool* got);
-int ReleaseResource(void* p);
 void fn_8012D908(const char* name);
 }
 
@@ -144,10 +138,6 @@ static inline void FourCC(char* s, u32 v) {
 
 inline ResToc* GetToc(const char* name);
 
-extern "C" {
-void LoadResourceSetNow(const char* name);
-void fn_8012BF24(const char* name);
-}
 
 class TocLib {
 public:

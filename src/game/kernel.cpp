@@ -6,6 +6,7 @@
 // DrawVideoFrame is the YUV movie frame overlay; "check_stack" is the stack guard.
 // Talks to: app, mem, file, bg, rmemcard, strmfile, gx.
 #include "game/common.h"
+#include "game/kernel.h"
 #include "game/discerr.h"
 #include "game/log.h"
 #include "game/moduletag.h"

@@ -7,6 +7,8 @@
 // Main type: ActionSequence, with one *_ASE class per event kind.
 // Talks to: phystask (runs inside the physics tick), mgroup (morphs), crushmaster, sound, valtable.
 #include "game/common.h"
+#include "game/random.h"
+#include "game/mem.h"
 #include "game/surftype.h"
 #include "game/ground.h"
 #include "game/valtable.h"
@@ -621,7 +623,6 @@ int HasActionSequenceRumble(ActionSequence* s) {
 }  // extern "C"
 
 extern "C" {
-f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);  // random float
 void AppendPhysMsg(u8 type, const void* data, u32 n);
 }
 
@@ -708,7 +709,6 @@ inline void Obstacle_ASE::Added(Body* b) {
 }  // namespace
 
 extern "C" {
-void MemFreeType1(void* p);  // MemFree
 void* ParseBoundPoints(ValueNode* t);  // load a bound volume
 int IsCarInBound(u8* car, void* bound);  // car inside bound
 void SetCameraShake(u8* car, f32 amount);  // shake the camera

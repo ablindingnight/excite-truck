@@ -9,6 +9,10 @@
 #include <string.h>
 #include <stdio.h>
 #include "game/common.h"
+#include "game/random.h"
+#include "game/unk_80127398.h"
+#include "game/cmdline.h"
+#include "game/kernel.h"
 #include "game/loadtimer.h"
 #include "game/log.h"
 #include "game/locale.h"
@@ -36,8 +40,6 @@ void IdentInit(void);
 void UnlocksShutdown(void);
 void UnlocksInit(void);
 void ParseOptions(const char* cmdline);
-BOOL OptDirectToTrack(void);
-BOOL OptPaTest(void);
 BOOL OptModelTest(void);
 BOOL OptGxTest(void);
 void RaceShutdown(void);
@@ -51,17 +53,14 @@ int strcasecmp(const char* a, const char* b);
 
 void GetCurrentDate(void* time);
 void SeedRandomGenerator(int id, u32 seed_hi, u32 seed_lo);
-int RandomInt(int id, int range);
 int PlayMovieFile(const char* movie);
 
 void QueueResourceSet(const char* res);
 void ReleaseResourceSet(const char* res);
 void WaitForResourceSet(const char* res);
 
-void GetMilliseconds(void);
 void LoadOptionsFile(void);
 void InitVideo(int);
-void KeepSystemAlive(void);
 void InitializeSoundManager(void);
 void InitializeUIDrawingContext(void);
 void InstallMemCardDialogs(void);

@@ -3,6 +3,8 @@
 // Names are guesses.
 // Each allocation carries a text tag. Talks to: kernel, memarena; used everywhere.
 #include "game/common.h"
+#include "game/kernel.h"
+#include "game/mem.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 
@@ -15,7 +17,6 @@ char* strcpy(char* dst, const char* src);
 int strcmp(const char* a, const char* b);
 int sprintf(char* buf, const char* fmt, ...);
 void GetMemoryArena(int arena, void** base, u32* size);
-void BusyWaitMilliseconds(int unk);
 void fn_80127964(void);
 }
 

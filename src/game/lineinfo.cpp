@@ -3,6 +3,7 @@
 // line resource name. Names are guesses apart from the keys and messages.
 // Talks to: valtable, idealres.
 #include "game/common.h"
+#include "game/mem.h"
 #include "game/valtable.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -12,7 +13,6 @@ extern "C" {
 char* strchr(const char* s, int c);
 char* strrchr(const char* s, int c);
 int strcmp(const char* a, const char* b);
-void MemFreeType1(void* p);               // MemFree
 }
 
 void* operator new(size_t size, const char* tag);

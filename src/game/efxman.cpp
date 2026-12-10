@@ -6,6 +6,7 @@
 // fixed order.
 // Talks to: partman, sparks, skid, fire, partemit, birds, stuntpart, world.
 #include "game/common.h"
+#include "game/res.h"
 #include "game/world.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -180,7 +181,6 @@ Viewer* GetGameMode(void);
 void DrawArenaModels(void);
 void DrawArenaEffects(void);
 void DrawTutorial3D(void);
-int ResourceExists(const char* name);
 EfxTable* LoadValueTable(const char* name);
 void FreeValueTable(EfxTable* t);
 void CopyWithUnderscores(char* buf, int size, const char* s);

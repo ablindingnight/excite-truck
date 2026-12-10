@@ -2,6 +2,7 @@
 // ring of radius 325 around the origin and kept circling at a set speed. The slot table mirrors each
 // body for the caller. Names are guesses apart from the timeout message.
 #include "game/common.h"
+#include "game/random.h"
 #include "game/heightfld.h"
 #include "game/log.h"
 #include "game/tscale.h"
@@ -98,7 +99,6 @@ struct MWSpeed {
 
 extern "C" {
 void* memset(void* p, int c, u32 n);
-f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);  // random float
 void FreeMassList(void);
 void AddMassListCar(void);
 void InitCarPhysicsParams(MWCar* c);

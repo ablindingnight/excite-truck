@@ -3,6 +3,7 @@
 // RegisterUpdatable / UpdateUpdatables; phystask runs them. Users include carelem, crashmode, drawlist
 // and pathman.
 #include "game/common.h"
+#include "game/updlist.h"
 #include "game/moduletag.h"
 
 #include "game/updatable.h"
@@ -21,7 +22,6 @@ void DeleteAllUpdatables(void) {
     gUpdateListCount = 0;
 }
 
-void DecrementUpdatableCount(void);
 
 }  // extern "C"
 

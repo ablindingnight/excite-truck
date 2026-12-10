@@ -10,6 +10,7 @@
 // their literals pooled behind them (the original .data layout; see betarace.cpp). LoadOverlays calls Reset/Load
 // instead of inlining them, so it is compiled without inlining.
 #include "game/common.h"
+#include "game/random.h"
 #include "game/loading.h"
 #include "game/stdoverlay.h"
 #include "game/heightfld.h"
@@ -61,7 +62,6 @@ s32 LoadOverlayLayout(const char* name);
 s32 GetDifficultyLevel(void);
 s32 GetDifficultyTuningString(const char* key);
 int GetHumanPlayerCount(void);  // number of cars
-f32 GetRandomFloatInRange(int n, f32 lo, f32 hi);  // random float
 }
 
 // JoyStatus: game/joy.h.

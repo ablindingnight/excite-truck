@@ -4,6 +4,7 @@
 // Talks to: filecd (disc) and the NAND and SD layers; used by res and the save code.
 #include <stdarg.h>
 #include "game/common.h"
+#include "game/file.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 

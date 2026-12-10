@@ -3,12 +3,12 @@
 // the centre) and saving it as "roadopac.tga". Names are guesses apart from the strings.
 // Talks to: texture, drtex, simpletga, res.
 #include "game/common.h"
+#include "game/res.h"
 #include "game/texture.h"
 #include "game/moduletag.h"
 #include "game/mathutil.h"
 
 extern "C" {
-int ResourceExists(const char* name);         // resource exists
 void SetTexturePixelI4(void* tex, int x, int y, u32 color);
 }
 

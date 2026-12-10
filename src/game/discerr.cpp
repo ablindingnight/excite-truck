@@ -4,6 +4,7 @@
 // drIdle is the background task.
 // Talks to: gx, vidsetup, kernel, joy and rjoy, spu, romfont.
 #include "game/common.h"
+#include "game/kernel.h"
 #include "game/discerr.h"
 #include "game/gx.h"
 #include "game/log.h"
@@ -20,7 +21,6 @@ extern "C" {
 typedef void (*VIRetraceCallback)(u32 count);
 typedef void (*OSStateCallback)(void);
 void HandleGxFifoOverflow(void);
-void ResetSystem(int reason);
 void UpdateMenuJoyPads(void);
 void UpdateSpuVoices(void);
 void UpdateRemoteControllerStatus(void);

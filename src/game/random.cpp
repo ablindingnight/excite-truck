@@ -3,6 +3,8 @@
 // Names are guesses.
 // Used by physics, AI, effects and menus.
 #include "game/common.h"
+#include "game/random.h"
+#include "game/cmdline.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include <math.h>
@@ -18,7 +20,6 @@ struct Ranmar {
 };
 
 
-int OptDirectToTrack(void);
 
 Ranmar gRandomGenerators[7];
 

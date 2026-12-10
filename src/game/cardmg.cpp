@@ -4,6 +4,7 @@
 // Also dents and crashes a car.
 // Talks to: carbody, rigid and joint (physics of loose parts), carstate, random.
 #include "game/common.h"
+#include "game/random.h"
 #include "game/log.h"
 #include "game/tscale.h"
 #include "game/mathutil.h"
@@ -203,9 +204,6 @@ void InitializeCarDamage(CarBody* p, CarDesc* desc) {
 struct RVec3;
 
 
-extern "C" {
-s32 RandomInt(int a, int b);
-}
 
 extern "C" {
 

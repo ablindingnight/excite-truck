@@ -2,6 +2,7 @@
 // "MenuDoAchievementsViewer: bad return value %d ...") with its camera orbit and trophy spin
 // helpers. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/res.h"
 #include "game/window.h"
 #include "game/widgetwin.h"
 #include "game/uianime.h"
@@ -689,7 +690,6 @@ inline void AchievementTrophyModel::Unk24(void) {
 
 extern "C" {
 char* strrchr(const char* s, int c);
-int ResourceExists(const char* name);
 }
 
 // Loads the trophy model "*uiaction.res/<name>.mo0" (replacing the old one) and resets its rotation.

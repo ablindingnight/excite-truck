@@ -3,10 +3,10 @@
 // ScopeTimer: one declaration for the units that each carried an identical copy (groundvis, xlobj). Port ODR work,
 // 2026-11-16 (samesize.py). Names unproven.
 #include "game/common.h"
+#include "game/kernel.h"
 #include "game/log.h"
 
 // Self-contained for the PC build (port ODR check, 2026-11-17).
-extern "C" int GetMilliseconds(void);                  // milliseconds
 
 // Times a block and reports it when it runs long.
 struct ScopeTimer {

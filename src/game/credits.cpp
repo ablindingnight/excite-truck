@@ -3,6 +3,7 @@
 // background movie (credits.bik), "fire text" and smoke art, extra delays and a quit hotkey.
 // Talks to: widgetwin (runs it as a menu), uistyle, gart, uidraw, musicplr, random.
 #include "game/common.h"
+#include "game/random.h"
 #include "game/window.h"
 #include "game/widgetwin.h"
 #include "game/uianime.h"
@@ -309,8 +310,6 @@ void DrawStyledLabel(void*,f32,f32,f32,f32,f32,f32,const char*,int,int);
 void SpawnCreditsFire(f32,f32);
 
 void CalculateScreenPosition(f32*,f32*,int,int);
-f32 GetRandomFloatInRange(int,f32,f32);
-int RandomInt(int,int);
 
 }
 inline void CreditFontGroupFields::Spawn(const ValPoint& position) {CreditFontGroupFields* self=this;

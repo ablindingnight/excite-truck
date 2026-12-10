@@ -3,6 +3,7 @@
 // compiled out, leaving only the bookkeeping. Names are guesses apart from the file name pattern.
 // ReadKey / QueueKey; screenshots go to "shot%02d.tga". Talks to: kernel, gx; joy feeds pad keys into it.
 #include "game/common.h"
+#include "game/kernel.h"
 #include "game/homebtn.h"
 #include "game/moduletag.h"
 #include "game/keycode.h"
@@ -10,7 +11,6 @@
 extern "C" {
 void* memset(void* dst, int c, size_t n);
 int sprintf(char* buf, const char* fmt, ...);
-s32 GetMilliseconds(void);                         // milliseconds
 void TakeScreenshot(const char* name, int full);  // save screenshot
 }
 

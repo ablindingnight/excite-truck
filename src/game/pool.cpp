@@ -2,14 +2,11 @@
 // caller-supplied buffer). Names are guesses.
 // Main type: Pool (Init, Reset, Alloc, Free; "Panic: out of memory in pool(%s)"). Talks to: mem.
 #include "game/common.h"
+#include "game/mem.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/pool.h"
 
-extern "C" {
-void* MemAlloc(const char* name, u32 size);
-void MemFreeType1(void* p);                      // MemFree
-}
 
 
 Pool::Pool(const char* name, s32 count, s32 size) { Init(name, count, size, 0); }

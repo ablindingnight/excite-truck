@@ -4,6 +4,7 @@
 // Roll call: MenuDoRollCall, CarPicker, ColorPick.
 // Talks to: carstats, driver, carclass, gart, gtext, interlude.
 #include "game/common.h"
+#include "game/gtime.h"
 #include "game/window.h"
 #include "game/log.h"
 #include "game/locale.h"
@@ -165,7 +166,6 @@ static inline s32 Min(s32 a, s32 b) { return b < a ? b : a; }
 
 // The body colour chooser of the car picker.
 extern "C" {
-f32 GetElapsedSeconds(void);
 void PlayUISound(int s);
 }
 

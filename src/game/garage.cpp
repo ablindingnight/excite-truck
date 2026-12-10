@@ -5,6 +5,8 @@
 // Also saves the chosen colour; UnlockScreen shows the unlocks.
 // Talks to: caruimod (3D truck), driver, carstats, carclass, unlocks, gart, uiobjs.
 #include "game/common.h"
+#include "game/random.h"
+#include "game/mem.h"
 #include "game/window.h"
 #include "game/uianime.h"
 #include "game/valtable.h"
@@ -214,9 +216,6 @@ struct StatPanel {
 extern char lbl_8055C0C0[];  // "%d/%d"
 
 
-extern "C" {
-int RandomInt(int seed, int n);
-}
 
 // Garage car-select screen (partial).
 struct GarageSel {
@@ -247,7 +246,6 @@ extern "C" {
 void LoadCarClassFile(void);
 void FreeCarClassFile(void);
 void ShowCarTuneMenu(const char* chassis);
-int GetHeapUsedBytes(int heap);
 int fn_80265D58(void);
 void ShowSelectionColor(u8* p);
 s32 GetCarSlotCount(u8* p);

@@ -3,6 +3,7 @@
 // splashes from the cars. Names are guesses apart from the file names, value keys and messages.
 // Talks to: efxman, partman, trkefx, model, mrender, world.
 #include "game/common.h"
+#include "game/res.h"
 #include "game/trkefx.h"
 #include "game/world.h"
 #include "game/water.h"
@@ -151,7 +152,6 @@ public:
 };
 
 extern "C" {
-int ResourceExists(const char* name);
 void AddBetaRacePuddle(const Vec* c, f32 r);
 s32 GetCarSecondLodModel(void* model);
 void RegisterEfxCallback(void (*cb)(const WaterCarEntry* e, int n));

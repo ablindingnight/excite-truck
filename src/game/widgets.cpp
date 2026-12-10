@@ -4,6 +4,7 @@
 // Talks to: window, uiapi, uistyle, gtext, gart, image, gxcanvas, swfanim, movieinfo.
 #include <stddef.h>
 #include "game/common.h"
+#include "game/gtime.h"
 #include "game/widgetwin.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -675,7 +676,6 @@ struct ImageFillPaintNew {ImageFillPaintTableNew* vtable;int left,top,right,bott
 typedef struct ImageFillGlobalNew {char gap0[0x70];float padding;} ImageFillGlobalNew;
 
 extern "C" {
-float GetElapsedSeconds(void);
 // Shared UIDraw declarations use one consistent source contract.
 // Remaining opaque graphics imports are bounded views, not recovered original headers.
 }

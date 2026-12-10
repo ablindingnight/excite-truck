@@ -3,9 +3,9 @@
 // HeapMark: one declaration for the units that each carried an identical copy (gamedo, garage). Port ODR work,
 // 2026-11-16 (samesize.py). Names unproven.
 #include "game/common.h"
+#include "game/mem.h"
 
 // Self-contained for the PC build (port ODR check, 2026-11-17).
-extern "C" int GetHeapUsedBytes(int heap);  // heap use
 extern "C" int fn_80265D58(void);
 
 // Heap use at the start of an event, for leak checks.

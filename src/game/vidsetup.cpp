@@ -3,6 +3,7 @@
 // Also the fog range, and FinishVideoFrame, which shows the frame and runs the HOME menu logic and the
 // background tasks (UpdateSystemNow). Talks to: gx, mrender, texture, glare, unk_80127398, bg.
 #include "game/common.h"
+#include "game/vidsetup.h"
 #include "game/mrender.h"
 #include "game/moduletag.h"
 #include "game/blendpair.h"
@@ -63,8 +64,6 @@ ClearColor gFogSettings;
 
 extern "C" {
 
-void StoreAndSetFogRange(f32 r, f32 g, f32 b);
-int SetFogEnabled(u8 on);
 
 void SetVideoMode(s32 mode) {
     gVideoMode = mode;

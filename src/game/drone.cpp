@@ -6,6 +6,7 @@
 // or restock at the end. Names are guesses apart from the strings.
 // Talks to: trkefx (track model handlers), model, mrender, random.
 #include "game/common.h"
+#include "game/random.h"
 #include "game/trkefx.h"
 #include "game/world.h"
 #include "game/mrender.h"
@@ -266,8 +267,6 @@ typedef DroneTMH<HermiteDroneMan, HermitePathData> HermiteDroneTMH;
 extern "C" {
 void DrawWholeModel(void* model, const PlainValMatrix* f);
 void mrModelDraw(void* model);
-f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);
-int RandomInt(int seed, int range);
 void AddMListObject(void* scene, TrackInst* inst);
 void QuatSlerp(Quat* out, Quat* a, Quat* b, f32 t);
 }

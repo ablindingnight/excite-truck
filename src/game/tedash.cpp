@@ -4,6 +4,9 @@
 // apart from the strings.
 // Talks to: lweight, roadopac, objplace, simpletga, ovlayout, dashhelper, file.
 #include "game/common.h"
+#include "game/file.h"
+#include "game/kernel.h"
+#include "game/mem.h"
 #include "game/tedash.h"
 #include "game/groundvis.h"
 #include "game/heightfld.h"
@@ -127,7 +130,6 @@ extern "C" {
 int sscanf(const char* s, const char* fmt, ...);
 int vsprintf(char* dst, const char* fmt, va_list args);
 int strcasecmp(const char* a, const char* b);
-int GetMilliseconds(void);  // milliseconds
 World* GetUMat(s32 i);
 void ExtractTweakersFromLayer(InlineVec<ObjItem, 16>* list, u8** clump, void* objs, s32 layer);
 s32 fn_802B3F0C(void* objs);
@@ -138,14 +140,8 @@ s32 GetWaterLayer(void);
 void SetCurrentGroundSet(void*);  // GroundSet*
 s32 GetLayerCount(void* layers);
 const char* GetGMatLayerName(void* layers, s32 i);
-void MemAllowWhenDisabled(void);
-void MemForbidWhenDisabled(void);
-u8 IsMemAllowedWhenDisabled(void);
 ObjSrc* GetRacingLines(void);
 void WriteRacingLine(int fd, void* obj);
-int CreateFileFromName(const char* name);
-void FilePrintf(int fd, const char* fmt, ...);
-void FileClose(int* fd);
 int FindFirstFile(const char* pattern, char* name, int n);
 int FileFindNext(int h, char* name, int n);
 void FileFindClose(int h);

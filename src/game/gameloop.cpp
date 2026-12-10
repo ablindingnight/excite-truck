@@ -8,6 +8,12 @@
 // Talks to: world, physics, overlay, escape, awards, cammgr, voldash, tedash and the other debug dashes.
 #include <string.h>
 #include "game/common.h"
+#include "game/gameloop.h"
+#include "game/stub16.h"
+#include "game/vidsetup.h"
+#include "game/cmdline.h"
+#include "game/kernel.h"
+#include "game/mem.h"
 #include "game/loading.h"
 #include "game/escape.h"
 #include "game/homebtn.h"
@@ -74,8 +80,6 @@ void PausePhysics(void);
 void SyncOptionInt(int slot, const char* name, s32* value);
 void SetOptionInt(int slot, const char* name, s32 value);
 void fn_80265D74(void);
-void MemForbidWhenDisabled(void);
-void MemAllowWhenDisabled(void);
 void ClearSoundPrimaryOnly(void);
 void SetPrimaryOnlyFlag(void);
 void ResetProf(void);
@@ -99,10 +103,8 @@ int IsPopupActive(void);
 void DrawWorld(int a, void (*draw)(void));
 void DrawWhiteout(void);
 void fn_802D08C4(int unk);
-void FinishVideoFrame(void);
 void SetVolumeDashCallbacks(int (*fn)(int, int), void (*draw)(void));
 int HandleTutorialMenuChoice(int);
-int fn_80265D64(void);
 void RestartPhysics(void);
 int fn_80265D6C(void);
 void fn_80265D54(int unk);
@@ -128,7 +130,6 @@ int IsVolumeDashOpen(void);  // defined char in voldash.cpp; MWCC callees extend
 char IsVolumeDashOpen(void);  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
 #endif
 void StartPhysicsMode(int a, int b);
-int GetMilliseconds(void);
 int ReadJoyStatus(JoyStatus* pad, int index);
 void SetCameraNextMode(int cam, int player, int unk);
 void UpdateWorld(void);
@@ -234,9 +235,6 @@ int IsLoadingDone(void);
 void LoadingUpdate(void);
 void AchievementsClearRace(void);
 void AchievementsCommitRace(void);
-int OptE3Demo(void);
-void OptDirectToTrack(void);
-int OptProfile(void);
 
 void fn_8000AC98(void);
 int fn_8000AC9C(int key);

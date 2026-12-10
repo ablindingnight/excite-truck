@@ -5,6 +5,8 @@
 // Talks to: kernel (reset callback, clock), homebtn, discerr, sysconfig (rumble setting), mem, spu (remote
 // speaker). Used by joy, physdriver, phystask, contmenu, controls, escape and mroll.
 #include "game/common.h"
+#include "game/kernel.h"
+#include "game/mem.h"
 #include "game/discerr.h"
 #include "game/homebtn.h"
 #include "game/log.h"
@@ -18,18 +20,11 @@
 
 extern "C" {
 void* memset(void* dst, int c, size_t n);
-s32 GetMilliseconds(void);  // milliseconds
 u8 IsRumbleEnabled(void);
 void RegisterResetCallback(int (*cb)(int, int), const char* name);
 void RequestHomeMenu(void);
-void ResetSystem(int a);
 void HandleHomeButtonActivation(void);
 void fn_802E6B44(s32 chan, s32 result);
-void SetMemAlignment(int a);
-void UseMem2ForNextAlloc(void);
-void* MemAlloc(const char* tag, u32 size);
-void MemFreeType1(void* p);
-void MemAllowWhenDisabled(void);
 
 typedef void (*WPADConnectCallback)(s32 chan, s32 result);
 typedef void (*WPADInfoCallback)(s32 chan, s32 result);

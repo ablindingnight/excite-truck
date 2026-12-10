@@ -12,6 +12,9 @@
 #include <string.h>
 #include <math.h>
 #include "game/common.h"
+#include "game/gameloop.h"
+#include "game/cmdline.h"
+#include "game/kernel.h"
 #include "game/escape.h"
 #include "game/stdoverlay.h"
 #include "game/uidraw.h"
@@ -74,7 +77,6 @@ int ReadJoyStatus(JoyStatus* out, int unk);
 void QueueColoredRectangle(f32 x, f32 y, f32 w, f32 h, u32 color);
 int GetPhysicsMode(void);
 int GetHumanPlayerCount(void);
-int GetMilliseconds(void);
 int GetViewTargetCar(int player);
 RacerState* GetCarInfoByIndex(int index);
 int IsCarRacing(int index);
@@ -160,7 +162,6 @@ int GetLastKeyChannel(void);
 int FindDriverIndex(int unk);
 void StartReturnToCarCam(int player);
 }  // extern "C"
-void SetRacingCamera(long, int);
 extern "C" {
 f32 GetDashScreenRight(void);
 f32 GetScreenBottom(void);
@@ -170,7 +171,6 @@ int DrawArenaPreRace(void);
 int DrawArenaPostRace(void);
 int HasEarnedGrade(void);
 }
-int OptPaTest(void);
 void LoadTipsSequence(void);
 void LoadingStop2(void);
 int LoadingDraw(void);

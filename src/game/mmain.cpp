@@ -4,6 +4,7 @@
 // (the real main menu, in popwarn.cpp) or the E3 kiosk loop ("mmain: e3 demo mode!").
 // Talks to: popwarn, mcsys, eventpath, eve.
 #include "game/common.h"
+#include "game/cmdline.h"
 #include "game/movieinfo.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -34,7 +35,6 @@ void UnloadAllSlotPaths(void);
 void UnloadEves(void);
 void LoadDemoEves(void);
 void LoadArcadeEves(void);
-int OptE3Demo(void);
 
 
 extern "C" {

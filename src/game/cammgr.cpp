@@ -7,6 +7,8 @@
 // packet and sets the sound listener.
 // Talks to: phystask (packet), camstate, camfov, physcam, namedcam, cscript, mixer.
 #include "game/common.h"
+#include "game/random.h"
+#include "game/kernel.h"
 #include "game/escape.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -52,8 +54,6 @@ extern CamPose gFixedCameraFrame;
 extern "C" {
 void EventUnInstallHandler(void* cb);
 void TransformPointByMtx(u8* a, f32* b, u8* c);
-f32 GetRandomFloatInRange(int stream, f32 lo, f32 hi);
-s32 RandomIntInRange(int stream, s32 lo, s32 hi);
 int GetPhysViewCount(void);
 void FreeCameraScript(void);
 void fn_802733F0(void);
@@ -786,7 +786,6 @@ CamRec* GetCameraRecord(int i) { return &gCameraRecords[i]; }
 
 }  // extern "C"
 extern "C" {
-u32 GetMilliseconds(void);
 void ResumePhysics(void);
 void ApplyEulerAngles(Mat3* out, const f32* euler);
 extern f32 gCrashCameraStartTime;

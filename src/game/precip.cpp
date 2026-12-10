@@ -5,6 +5,9 @@
 // model. Names are guesses apart from the strings.
 // Talks to: weather, efxman, mrender, partman, trkefx, model.
 #include "game/common.h"
+#include "game/random.h"
+#include "game/vidsetup.h"
+#include "game/kernel.h"
 #include "game/trkefx.h"
 #include "game/world.h"
 #include "game/model.h"
@@ -142,13 +145,10 @@ int IsLoading(void);
 int GetNumPlayers(void);
 
 extern "C" {
-s32 GetMilliseconds(void);
 WeatherCfg* GetWeatherDef(void);
 void RegisterEfxCallback(void (*cb)(const DropHit* hits, int n));
 void DestroyParticleSystem(s32 sys);
-int SetFogEnabled(int mode);
 void SetFogColor(u32 color);
-void StoreAndSetFogRange(f32 a, f32 b, f32 c);
 void ClearGxFogRange(void);
 
 void BeginWeatherDraw(s32 tex);
@@ -177,7 +177,6 @@ int BeginPrecipStrip(int n, const ValVec3* vel, f32 a, u8 alpha);
 void AddTriStripQuad(f32 x, f32 y, f32 z);
 void EndTriStripSprites(void);
 void EndTexturedDraw(void);
-f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);
 f32 GetViewNearPlane(int view);
 f32 GetViewFarPlane(int view);
 void GetWindVelocity(PVec* wind);

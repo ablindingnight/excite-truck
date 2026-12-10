@@ -5,6 +5,7 @@
 // ChooseMultiplayerEvent and at the end of the unit, and the two this-adjust thunk pairs (0x8024BDDC..) are the compiler's.
 // Talks to: eve, race, options, eventpath, mroll, gart.
 #include "game/common.h"
+#include "game/mem.h"
 #include "game/uianime.h"
 #include "game/log.h"
 #include "game/locale.h"
@@ -478,7 +479,6 @@ extern "C" {
 void SyncOptionInt(int slot, const char* name, s32* value);
 void SetOptionInt(int slot, const char* name, s32 value);
 void BuildPathEventList(EvListBuf* list);
-void ShrinkStackBlock(void* p, s32 shrink);
 void SortArray(void* base, int n, int size, int (*cmp)(u8*, u8*));
 int UIDoMappedDialog(MenuDesc* desc, int x, int y, int modal);
 int CompareStrings(const char** a, const char** b);

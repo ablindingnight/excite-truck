@@ -3,6 +3,7 @@
 // Bink code is built for gekko scheduling. fn_801274C0 imported verbatim from the upstream project
 // (github.com/orangedude27/excite-truck, CC0; file src/auto/text_801274C0_.c). Unit name is provisional.
 #include "game/common.h"
+#include "game/unk_80127398.h"
 #include "game/moduletag.h"
 #include <revolution/OS/OSAlarm.h>
 

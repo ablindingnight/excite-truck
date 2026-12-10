@@ -5,6 +5,8 @@
 // helpers. Names are guesses apart from the strings.
 // Talks to: kernel, drsurf, drtex, tevbink, discerr; called by mrender and vidsetup.
 #include "game/common.h"
+#include "game/kernel.h"
+#include "game/mem.h"
 #include "game/gx.h"
 #include "game/log.h"
 #include "game/tscale.h"
@@ -52,14 +54,10 @@ extern "C" {
 void* memset(void* dst, int c, size_t n);
 void* memcpy(void* dst, const void* src, size_t n);
 int memcmp(const void* a, const void* b, size_t n);
-s64 GetMicroseconds(void);  // OSGetTime
 f32 __cvt_sll_flt(s64 v);
 u32 __cvt_fp2unsigned(f64 v);
 int sprintf(char* buf, const char* fmt, ...);
-int GetMilliseconds(void);                   // milliseconds
 void UpdateSystemNow(void);
-void SetMemAlignment(int align);
-void UseMem2ForNextAlloc(void);
 void RegisterBackgroundTask(void (*cb)(void), const char* name);
 void RemoveBackgroundFunction(void (*cb)(void));
 void RegisterResetCallback(int (*cb)(int), const char* name);

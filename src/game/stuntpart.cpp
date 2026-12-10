@@ -3,6 +3,8 @@
 // the emitter setup. Names are guesses apart from the allocation tags and file names.
 // Registers world event handlers. Talks to: efxman, partman, event, mrender, world.
 #include "game/common.h"
+#include "game/random.h"
+#include "game/vidsetup.h"
 #include "game/world.h"
 #include "game/model.h"
 #include "game/mrender.h"
@@ -44,8 +46,6 @@ struct StuntCar {
 #include "game/eventtype.h"
 
 extern "C" {
-int RandomIntInRange(int seed, int lo, int hi);  // random int
-f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);  // random float
 s32 GetCarSecondLodModel(void* model);
 void RegisterEventHandler(int (*h)(const void* ev), u8 type);
 void EventUnInstallHandler(int (*h)(const void* ev));
@@ -65,8 +65,6 @@ void EmitParticleTrail(void* e, const ValVec3* p, const ValVec3* v, f32 spin);
 // by-value aggregates); partman takes const pointers.
 static inline void EmitCopy(void* e, ValVec3 p, ValVec3 v) { EmitParticles(e, &p, &v); }
 static inline void EmitCopySpin(void* e, ValVec3 p, ValVec3 v, f32 spin) { EmitParticleTrail(e, &p, &v, spin); }
-u8 SetFogEnabled(u8 a);
-void StoreAndSetFogRange(f32 a, f32 b, f32 c);
 void GetFogRange(f32* a, f32* b, f32* c);
 }
 

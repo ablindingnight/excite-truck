@@ -18,6 +18,8 @@
 #include <math.h>
 #include <stdarg.h>
 #include "game/common.h"
+#include "game/kernel.h"
+#include "game/res.h"
 #include "game/popup.h"
 #include "game/stdoverlay.h"
 #include "game/ovlayout.h"
@@ -2387,7 +2389,6 @@ extern f32 gBetaTimeLimitScale;
 extern "C" {
 void WaitForResourceSet(const char* res);
 const char* GetDifficultyString(const char* key, int a, int event);
-int ResourceExists(const char* name);
 
 // The retail data keeps this track name before the lap-limit strings.
 namespace {
@@ -3340,7 +3341,6 @@ struct Xform {
 };
 
 extern "C" {
-int GetMilliseconds(void);         // milliseconds
 void DrawModelWithTexture(s32 model, const Xform* m, s32 tex);
 void DrawWholeModel(s32 model, const Xform* m);
 f32 fn_80149650(void);

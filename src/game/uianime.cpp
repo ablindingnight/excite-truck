@@ -4,6 +4,7 @@
 // objects by anim_index as the screen transitions in or out. Names are guesses apart from the strings.
 // Talks to: uictx, widgetwin, window.
 #include "game/common.h"
+#include "game/gtime.h"
 #include "game/uianime.h"
 #include "game/valtable.h"
 #include "game/log.h"
@@ -30,7 +31,6 @@ void* operator new[](size_t size, const char* tag);
 extern "C" {
 void UIUpdateAnimeContext(s32 id, void* obj);
 const char* GetLastLayoutName(void);
-f32 GetElapsedSeconds(void);
 }
 
 extern char gUiAnimFileName[100];  // anim file for the next push (defined after sMenuEnd)

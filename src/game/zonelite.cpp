@@ -4,6 +4,7 @@
 // from the strings.
 // Talks to: sfline, ground, model, world.
 #include "game/common.h"
+#include "game/res.h"
 #include "game/sfline.h"
 #include "game/ground.h"
 #include "game/world.h"
@@ -19,7 +20,6 @@
 #include "game/eventtype.h"
 
 extern "C" {
-int ResourceExists(const char* name);
 void DrawWholeModel(s32 model, const void* frame);
 }
 

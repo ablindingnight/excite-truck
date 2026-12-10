@@ -1,4 +1,7 @@
 #include "game/common.h"
+#include "game/random.h"
+#include "game/stub16.h"
+#include "game/kernel.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 // Code 0x8020F3B4-0x802114F4, imported verbatim from the upstream project (github.com/orangedude27/excite-truck,
@@ -167,7 +170,6 @@ long NextRandomSong(void) {
     return value;
 }
 
-extern long RandomInt(long seed, long range);
 
 /* Helper name unproven */
 static inline void ShuffleEntry(long i) {
@@ -597,7 +599,6 @@ extern long FreeVolumeHandle(void *);
 extern long gTrackMusicLayout;
 extern long gTrackMusicVolumeHandle;
 extern long IsLoadingActive__Fv(void);
-extern long GetMilliseconds(void);
 extern long GetRequestedMp3Track(void);
 extern void RequestMp3Track(long);
 extern void EnableMp3(void);
@@ -924,7 +925,6 @@ long HandleTrackMusicKey(long arg0) {
     return 1;
 }
 
-extern long fn_80265D64(void);
 extern void PausePhysics(void);
 extern void SetPrimaryOnlyFlag(void);
 extern void SetVolumeClamped(long, float);

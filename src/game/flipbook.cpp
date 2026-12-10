@@ -5,6 +5,7 @@
 // quad, cross-fading the two textures when "tex" blends. Names are guesses apart from the strings.
 // Talks to: valtable, texture; used by the effects.
 #include "game/common.h"
+#include "game/res.h"
 #include "game/mrender.h"
 #include "game/texture.h"
 #include "game/valtable.h"
@@ -22,7 +23,6 @@ char* strncpy(char* d, const char* s, u32 n);
 char* strstr(const char* s, const char* sub);
 int strcasecmp(const char* a, const char* b);
 int sscanf(const char* s, const char* fmt, ...);
-int ResourceExists(const char* name);  // resource exists
 }
 
 void* operator new(size_t size, const char* tag);

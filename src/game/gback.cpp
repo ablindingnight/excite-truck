@@ -4,6 +4,8 @@
 // left off. Names are guesses apart from the strings.
 // Talks to: texture, res, uidraw, mrender.
 #include "game/common.h"
+#include "game/random.h"
+#include "game/res.h"
 #include "game/uidraw.h"
 #include "game/texture.h"
 #include "game/log.h"
@@ -22,8 +24,6 @@ extern "C" {
 int strcmp(const char* a, const char* b);
 int strcasecmp(const char* a, const char* b);
 char* strcpy(char* d, const char* s);
-int ResourceExists(const char* name);       // file exists
-int RandomIntInRange(int seed, int lo, int hi);  // random int
 f32 GetUIFrameTime(void);                      // frame time
 const Mat3* GetTopUIContext(void);              // camera
 void TransformPointByMtx(ValVec3* out, const ValVec3* v, const Mat3* m);

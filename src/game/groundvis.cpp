@@ -3,6 +3,8 @@
 // Names are guesses apart from the value keys and messages.
 // Talks to: gmat, xlobj, objplace, tree, faninfo, mrender.
 #include "game/common.h"
+#include "game/kernel.h"
+#include "game/res.h"
 #include "game/ground.h"
 #include "game/umat.h"
 #include "game/model.h"
@@ -76,13 +78,11 @@ struct GroundBuf {
     }
 };
 
-extern "C" int GetMilliseconds(void);                  // milliseconds
 
 #include "game/scopetimer.h"
 #include "game/mathutil.h"
 
 extern "C" {
-int ResourceExists(const char* name);
 f32 GetHeightfieldHeight(int a, f32 x, f32 z);
 PlainValMatrix* GetViewCamera(s32 a);
 void DrawStaticObList(void);

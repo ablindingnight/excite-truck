@@ -6,6 +6,7 @@
 // animated surface rings. Names are guesses apart from the strings.
 // Talks to: world (reflection pass), mrender, gndtex, model, texture.
 #include "game/common.h"
+#include "game/res.h"
 #include "game/ovlayout.h"
 #include "game/water.h"
 #include "game/model.h"
@@ -50,7 +51,6 @@ f32 GetWorldTime(void);
 int GetWorldNumPlayers(void);
 int GetCurrentViewIndex(void);
 int GetViewCount(void);
-int ResourceExists(const char* name);
 void PushCameraDepthScale(f32 scale);
 void RestoreCameraProjection(void);
 void EnableTextureMatrix(void);

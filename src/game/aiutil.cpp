@@ -1,6 +1,7 @@
 // Small 2D vector helpers and stubs (0x80160B14-0x80160CE4), next to a 20-entry pointer list that nothing
 // here uses any more. Names are guesses.
 #include "game/common.h"
+#include "game/mem.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 #include "game/gamemode.h"
@@ -8,9 +9,6 @@
 #include "game/arrayref.h"
 #include <math.h>
 
-extern "C" {
-void MemFreeType1(void* p);  // MemFree
-}
 
 struct PtrList : ArrayRef<void*> {
     PtrList(void) : ArrayRef<void*>(storage, 20) {}

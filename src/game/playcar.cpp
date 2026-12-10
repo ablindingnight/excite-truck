@@ -7,6 +7,7 @@
 // mirror mode; its input always goes through a Recorder that stores each tick's input for replays.
 // Talks to: carbody, physdriver, aidriver, physics, amaster, options.
 #include "game/common.h"
+#include "game/cmdline.h"
 #include "game/log.h"
 #include "game/dbgflag.h"
 #include "game/moduletag.h"
@@ -401,7 +402,6 @@ HybridDriver::HybridDriver(u32 a, u32 b) {
 
 
 extern u8 gForceAiDriver;
-int OptProfile(void);
 
 extern "C" {
 RecorderIface* GetOrCreatePhysDriver(s32 id);
@@ -609,7 +609,6 @@ static inline void SetV48(Recorder* r, int v) { CurPkt(r)->v48 = v; }
 extern f32 gPhysicsTime;  // race time
 extern u8 lbl_8055E529;
 extern f32 __float_epsilon[];  // FLT_EPSILON
-BOOL OptPaTest(void);
 
 extern "C" {
 u32 GetRecorderPacket(u8* p);

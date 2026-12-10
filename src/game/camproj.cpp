@@ -3,6 +3,7 @@
 // Also resets sky and fog.
 // Talks to: mrender (projection), world, eve (event settings), vidsetup.
 #include "game/common.h"
+#include "game/vidsetup.h"
 #include "game/world.h"
 #include "game/mrender.h"
 #include "game/moduletag.h"
@@ -17,7 +18,6 @@ void SetCameraFarPlane(f32 farPlane);
 void fn_801EBC2C(void);
 void ClearGrafLists(void);
 void UpdateModelHandlers(void);
-void StoreAndSetFogRange(f32 r, f32 g, f32 b);
 void PrepareTrackGrafView(void);
 void DrawTrackGrafView(int a);
 void DrawSkyAndLightning(void);

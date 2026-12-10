@@ -6,6 +6,7 @@
 // strings.
 // Talks to: eve, ident, stats, grades, driver; pathcareer adds the concrete classes.
 #include "game/common.h"
+#include "game/cmdline.h"
 #include "game/valtable.h"
 #include "game/log.h"
 #include "game/locale.h"
@@ -33,7 +34,6 @@ void StatsAddHighScore(int slot, long event, long difficulty, const char* name, 
 int GetEveMode(void);
 void UnloadEves(void);
 void LoadModeEves(int mode);
-int OptDirectToTrack(void);
 void SetPlayerDriver(long a, int b);
 void ClearPlayer(int i);
 void* operator new(size_t size, const char* name);

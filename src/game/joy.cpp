@@ -3,6 +3,7 @@
 // Names are guesses.
 // Talks to: rjoy (Wii Remote), keybd (key queue), bg.
 #include "game/common.h"
+#include "game/kernel.h"
 #include "game/moduletag.h"
 #include "game/joy.h"
 #include "game/joydir.h"
@@ -30,7 +31,6 @@ void UpdateRemoteControllerStatus(void);
 void GetRemoteStatus(JoyStatus* status, int chan);
 int GetControllerConnectionStatus(int chan);
 void QueueKey(int key);
-u32 GetMilliseconds(void);
 void InitializeWiiControllers(void);
 void ShutdownWpadControllers(void);
 void InitJoyButtonMap(s32* map);

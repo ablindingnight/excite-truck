@@ -4,6 +4,7 @@
 // allocation tags, value keys, file names and messages.
 // Talks to: efxman, event, partman, mrender, texture, ground.
 #include "game/common.h"
+#include "game/random.h"
 #include "game/world.h"
 #include "game/model.h"
 #include "game/texture.h"
@@ -74,9 +75,6 @@ struct FColor {
 #include "game/tscale.h"
 #include "game/vecmul.h"
 
-extern "C" {
-f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);  // random float
-}  // extern "C"
 f32 Dot(float, float, float, float, float, float);
 extern "C" {
 void TransformPointByMtx(Vec* out, const ValVec3* v, const void* m);

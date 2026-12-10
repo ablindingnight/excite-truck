@@ -4,6 +4,7 @@
 // from the strings.
 // Talks to: res, texture, uidraw, mrender.
 #include "game/common.h"
+#include "game/kernel.h"
 #include "game/mrender.h"
 #include "game/texture.h"
 #include "game/log.h"
@@ -16,7 +17,6 @@
 extern "C" {
 void* ResourceGet(const char* name, u32 type, u32* version, u32* size, u8* first, u8* swapped);
 void ReleaseResource(void* res);
-u32 GetMilliseconds(void);                   // milliseconds
 s32 GetTopUIContext(void);
 }
 

@@ -3,6 +3,8 @@
 // "legal_transition_regions", every min_change_t..max_change_t seconds. Names are guesses apart from the strings.
 // Talks to: idealres, idealline, arenabnd, random.
 #include "game/common.h"
+#include "game/random.h"
+#include "game/mem.h"
 #include "game/log.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
@@ -32,9 +34,6 @@ void FreeIdealLineResources(IdealLineRes** pr);
 void fn_80138BA0(IdealLineRes* a, IdealLineRes* b);
 Region* ParseBoundPoints(ValueNode* n);
 int IsPointInBound(Region* r, f32 x, f32 z);
-void MemFreeType1(Region* r);
-int RandomIntInRange(int seed, int lo, int hi);  // random int
-f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);  // random float
 RaceCarRec* GetRaceCarRec(int id);
 f32 GetTimeToGreenFlag(void);
 int GetRacerCount(void);

@@ -2,6 +2,7 @@
 // draws them bobbing and rolling. Names are guesses apart from the value keys.
 // Talks to: model, valtable, random; drawn from world.cpp.
 #include "game/common.h"
+#include "game/random.h"
 #include "game/model.h"
 #include "game/valtable.h"
 #include "game/strfunc.h"
@@ -12,7 +13,6 @@
 #include <math.h>
 
 extern "C" {
-f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);  // random float
 void DrawWholeModel(s32 model, const ValMatrix* m);
 }
 

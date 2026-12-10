@@ -5,6 +5,7 @@
 // guesses apart from the strings.
 // Talks to: world, animobj, animstream, model, sphcoll, event, carmodel, base64.
 #include "game/common.h"
+#include "game/random.h"
 #include "game/surftype.h"
 #include "game/ground.h"
 #include "game/world.h"
@@ -397,7 +398,6 @@ void SetAnimationLoopMode(void* anim, int once);
 void LoadAnimationFrameData(void* anim, f32 dt);
 int IsAnimInstFinished(void* anim);
 void DrawAnimInst(void* anim, TrackAnimObj* a);
-int RandomIntInRange(int a, int b, int n);
 const VecMatrix* GetViewCamera(int view);  // the view camera (world.cpp's ViewState)
 int GetMaxStreamedAnims(void);
 void RegisterAnimObj(AnimObj* o);

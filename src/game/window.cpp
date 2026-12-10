@@ -5,6 +5,7 @@
 // Names are guesses apart from the strings.
 // Main type: Window, built from a .lyt layout. Talks to: widgets, uiapi, uianime, uictx, image, res.
 #include "game/common.h"
+#include "game/res.h"
 #include "game/mrender.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -81,7 +82,6 @@ u32 GetWidgetGroupMask(int i);
 void AllowKeySound(void);
 void SetCanvasSize(void* p, int a, int b);
 void FreeCanvasPixels(void* p);
-int ResourceExists(const char* name);
 void* gxGetImage(const char* name);
 const Style* CreateIdentityUIContext(void);
 void DeleteUIContext(const Style*);  // UIContext* (uictx.cpp); deletes what CreateIdentityUIContext made

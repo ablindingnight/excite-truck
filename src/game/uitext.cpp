@@ -2,6 +2,7 @@
 // drawn through the SWF text path when available, else with the uifnt bitmap font. Names are guesses.
 // Talks to: gtext, mrender, res, uidraw.
 #include "game/common.h"
+#include "game/res.h"
 #include "game/uitext.h"
 #include "game/mrender.h"
 #include "game/moduletag.h"
@@ -13,7 +14,6 @@
 extern "C" {
 size_t strlen(const char* s);
 int vsprintf(char* buf, const char* fmt, va_list args);
-int ResourceExists(const char* name);
 int HasTextBuffer(void);
 void SetGTextDrawing(int on);
 void QueueText(const char* text, u32 color, int flags, int unk, f32 x, f32 y, f32 scale);

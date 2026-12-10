@@ -1,0 +1,24 @@
+#ifndef GAME_MEM_H
+#define GAME_MEM_H
+// mem.cpp's functions that other files call, as it defines them. Names are guesses.
+#include "game/common.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+void MemFreeType1(void* p);
+void*MemAlloc(const char* name, u32 size);
+void SetMemAlignment(s32 align);
+void UseMem2ForNextAlloc(void);
+void MemAllowWhenDisabled(void);
+void MemForbidWhenDisabled(void);
+s32 GetHeapUsedBytes(int arena);
+int IsMemAllowedWhenDisabled(void);
+void ShrinkStackBlock(void* p, u32 amount);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif

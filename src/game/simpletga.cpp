@@ -2,13 +2,12 @@
 // "SimpleTGA": header checks, image load and save_simple_tga; the terrain editor reads brushes and saves
 // painted maps with it. Called from: lweight, roadopac, tedash.
 #include "game/common.h"
+#include "game/mem.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 
 extern "C" {
 void* memset(void* p, int c, size_t n);
-void* MemAlloc(const char* tag, s32 size);
-void MemFreeType1(void* p);                     // MemFree
 s32 LoadFileFromSystem(const char* name);             // open for reading
 s32 CreateFileFromName(const char* name);             // create
 int FileReadExact(s32 fd, void* buf, s32 n);     // read, checked

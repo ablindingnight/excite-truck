@@ -7,6 +7,7 @@
 #include "game/buildquery.h"
 #include "game/lerpv2.h"
 #include "game/common.h"
+#include "game/random.h"
 #include "game/loading.h"
 #include "game/heightfld.h"
 #include "game/log.h"
@@ -137,8 +138,6 @@ public:
 extern "C" {
 f32 PSVECDotProduct(const void* a, const void* b);
 f32 PSVECMag(const void* a);
-f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);  // random float
-int RandomInt(int seed, int n);           // random int
 void GetControllerConfigName(void* a);
 CarBody* GetRaceCarRec(s32 id);
 void GetCarNumberString(s32 car, void* out);

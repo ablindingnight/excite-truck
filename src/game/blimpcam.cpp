@@ -6,6 +6,8 @@
 #include "types.h"
 #include "game/tscale.h"
 #include "game/common.h"
+#include "game/eventq.h"
+#include "game/kernel.h"
 #include "game/ground.h"
 #include "game/gx.h"
 #include "game/log.h"
@@ -94,9 +96,7 @@ extern f32 gFreeCamYaw;        // its yaw
 extern f32 gFreeCamPitch;        // its pitch
 extern s32 gScreenWidth;        // screen width
 extern s32 gScreenHeight;        // screen height
-void GetMouseState(s32* x, s32* y, s32* buttons);
 int ReadJoyStatus(FreePad* pad, int chan);
-u32 GetMilliseconds(void);
 int IsKeyDown(int key);
 
 static __inline void CamMulVec(CamVec* out, const CamVec* in, const CamRot* m) {

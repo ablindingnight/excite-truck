@@ -4,6 +4,7 @@
 // PreloadRace is the entry point; it also queues the sound resources, then waits for and unloads them.
 // Talks to: gamedo (caller), res, driver, spubank, menumus, loadtimer, heightfld.
 #include "game/common.h"
+#include "game/file.h"
 #include "game/loadtimer.h"
 #include "game/valtable.h"
 #include "game/log.h"
@@ -26,7 +27,6 @@ void ReleaseResourceSet(const char* name);
 void WaitForResourceSet(const char* name);
 void fn_801DCDA0(void);
 void FreeTrackHeightfield(void);
-void fn_802E3D00(void);
 void LoadSoundSamples(const char* name);
 void* SpuQueueLoadBank(const char* name);
 void UnloadAudioBankQueue(void* p);

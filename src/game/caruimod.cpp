@@ -4,6 +4,10 @@
 // Main types: CarUIModel, CarUIScreen; the resource loaders are asynchronous.
 // Talks to: model, wheelmod, mrender, cenvmap, res (loading); used by garage and other menu screens.
 #include "game/common.h"
+#include "game/gtime.h"
+#include "game/vidsetup.h"
+#include "game/mem.h"
+#include "game/res.h"
 #include "game/ovlayout.h"
 #include "game/heightfld.h"
 #include "game/gx.h"
@@ -55,8 +59,6 @@ struct CarUIFrame {
 extern "C" {
 int sprintf(char* buf, const char* fmt, ...);
 void* memset(void* dst, int c, size_t n);
-void* MemAlloc(const char* name, u32 size);  // alloc
-void MemFreeType1(void* p);                      // free
 void fn_8018BF44(u32* flags);
 void* LoadCarMesh(const char* name);
 void ReleaseCarMesh(void* p);
@@ -66,7 +68,6 @@ void* CreateWheelModIn(const char* cls, void* buf);
 void DrawWheelModel(void* w, const CarUIFrame* f);
 void DrawWheelShadow(void* w, const CarUIFrame* f, f32 a);
 f32 GetTireRadius(void* w);
-f32 GetElapsedSeconds(void);
 void LoadCarPhysicsValues(CarSetup* s, const char* name);
 s32 mrModelLoad(const char* name, s32 inst, const char* prefix);
 void mrModelUnload(s32 model);
@@ -438,7 +439,6 @@ extern "C" {
 AsyncResourceSet* CreateAsyncResourceSet(s32 size, const char* name);
 int RestartAsyncResourceSet(AsyncResourceSet* s, const char* name);
 void DeleteAsyncResourceSet(AsyncResourceSet* s);
-int ResourceExists(const char* name);
 void WaitForResourceSet(const char* name);
 void WaitForAsyncResourceSet(const char* name);
 void FindJointMatrixByName(s32 model, const char* name, const CarUIFrame** f);
@@ -466,8 +466,6 @@ void RestoreUIStuntFog(void);
 void ShutdownGroundVis(void);
 void BuildVisibleGround(const CarUIFrame* f);
 void DrawUIGround(void);
-u8 SetFogEnabled(u8 a);
-void StoreAndSetFogRange(f32 a, f32 b, f32 c);
 void GetFogRange(f32* a, f32* b, f32* c);
 void DrawWholeModel(s32 model, const CarUIFrame* f);
 void fn_802C7730(void* p);

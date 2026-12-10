@@ -4,6 +4,7 @@
 // ground marks used by the dust trail. Names are guesses apart from the strings.
 // Talks to: efxman, partman, event, trkefx, mrender, texture.
 #include "game/common.h"
+#include "game/random.h"
 #include "game/trkefx.h"
 #include "game/world.h"
 #include "game/water.h"
@@ -144,7 +145,6 @@ extern "C" {
 void* memset(void* p, int c, u32 n);
 int strcasecmp(const char* a, const char* b);
 double log2(double x);
-f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);                    // random float
 }  // extern "C"
 f32 Dot(float, float, float, float, float, float);
 extern "C" {

@@ -3,6 +3,7 @@
 // 'OPTs' save block, with change callbacks and per-identity clearing. Names are guesses.
 // Talks to: res, mcsys, ident; read by nearly every system.
 #include "game/common.h"
+#include "game/res.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include <ctype.h>
@@ -21,8 +22,6 @@ int atoi(const char* s);
 double atof(const char* s);
 void* memmove(void* d, const void* s, size_t n);
 void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
-void* ResourceGet(const char* name, u32 type, u32* info, s32* size, bool* first, bool* got);
-int ReleaseResource(void* p);
 void AddMemCardChunk(u32 code, u32, void* buf, s32 size, void (*cb)(int));
 }
 void IdentRegisterCallback(void (*cb)(int slot, int event));

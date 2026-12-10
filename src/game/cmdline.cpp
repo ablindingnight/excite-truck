@@ -5,6 +5,7 @@
 #include <string.h>
 #include <ctype.h>
 #include "game/common.h"
+#include "game/cmdline.h"
 #include "game/locale.h"
 #include "game/moduletag.h"
 

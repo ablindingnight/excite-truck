@@ -7,6 +7,7 @@
 // Handlers: IntStatHandler / RealStatHandler.
 // Talks to: stats, achieve, betarace, ovlayout and artanim (pop-ups), ident.
 #include "game/common.h"
+#include "game/cmdline.h"
 #include "game/stdoverlay.h"
 #include "game/world.h"
 #include "game/log.h"
@@ -38,7 +39,6 @@ extern f32 __float_max[];  // FLT_MAX (MSL)
 extern f32 __float_epsilon[];  // FLT_EPSILON
 }
 
-int OptE3Demo(void);
 int GetNumPlayers(void);
 int GetNumEvents(void);
 int IdentGetCurrentSlot(void);

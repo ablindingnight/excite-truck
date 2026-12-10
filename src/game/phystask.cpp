@@ -7,6 +7,11 @@
 // builds the state packet each frame; AppendPhysEvent queues events for the world.
 // Talks to: physics, carbody, deity, physcol, cammgr, physreplay, weather, interlude, amaster.
 #include "game/common.h"
+#include "game/unk_80127398.h"
+#include "game/stub16.h"
+#include "game/cmdline.h"
+#include "game/kernel.h"
+#include "game/mem.h"
 #include "game/gx.h"
 #include "game/log.h"
 #include "game/dbgflag.h"
@@ -27,14 +32,10 @@
 #include "game/cartypes.h"
 
 
-BOOL OptProfile(void);  // cmdline.cpp
 
 extern "C" {
 void* memset(void* dst, int c, u32 n);
 void* memcpy(void* dst, const void* src, u32 n);
-s32 GetMilliseconds(void);
-s64 GetMicroseconds(void);
-void BusyWaitMilliseconds(int ms);
 void StopRumble(int i);
 void SetHeightMorphWeight(int i, f32 v);
 void SetHeightMorphSpeed(int i, f32 v);
@@ -88,7 +89,6 @@ int fn_80278820(void);
 int fn_802787FC(void);
 s32 GetPhysicsSpeedMode(void);
 f32 GetSlowMotionScale(void);
-int fn_80265D64(void);
 s64 __div2i(s64 a, s64 b);
 void SetCameraNextTarget(int car, int view);
 void SetCarSetupType(int car, s32 kind);
@@ -99,7 +99,6 @@ void CreateCarManagers(void);
 void InitializeCrashMode(void);
 void InitializePathManager(void);
 void InitUpdatables(void);
-void KeepSystemAlive(void);
 void InitReplayFlags(void);
 void SeedRandomGenerator(int a, s32 b, s32 c);
 int LeagueGetPlayerCount(void);
@@ -133,7 +132,6 @@ void CreateReplay(void);
 void StartTrackCollision(void);
 void AllocExternalImpulseTable(int n);
 void InitializeCameraManager(int nViews);  // camera manager start-up; retail passes the view count, the callee ignores it
-void* MemAlloc(const char* tag, s32 size);
 void InitObstacleParticles(void);
 void StoreCenterLineLength(void);
 void InitInterlude(void);
@@ -148,7 +146,6 @@ void PhysReplayUninstallEventHandler(s32 (*fn)(void*));
 void ClearWeatherEffects(void);
 void CleanupCameraManager(void);
 void FreeExternalImpulseTable(void);
-void MemFreeType1(void* p);
 void DestroyCornerPool(void);
 void ReleaseSolGroups(void);
 void ClearBoostManager(void);

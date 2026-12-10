@@ -4,6 +4,9 @@
 // runs it until it reports a result and fades it out again. Names are guesses apart from the strings.
 // RunWindow is the modal loop. Talks to: window, uianime, mrender, uidraw, eventq, keybd.
 #include "game/common.h"
+#include "game/eventq.h"
+#include "game/vidsetup.h"
+#include "game/cmdline.h"
 #include "game/widgetwin.h"
 #include "game/uianime.h"
 #include "game/uidraw.h"
@@ -17,7 +20,6 @@
 #include <math.h>
 
 void* operator new(size_t size, const char* tag);
-void OptE3Demo(void);
 
 #include "game/uicontext.h"
 #include "game/plainvec.h"
@@ -79,7 +81,6 @@ void DrawWindowCursor(void);
 int UIIsLite(void);
 void fn_80230DA0(void);
 void FinishRenderFrame(void);
-void FinishVideoFrame(void);
 void HideWindowGroup(Window* win, int g, f32 t);
 void ShowWindowGroup(Window* win, int g, f32 t);
 int IsWidgetGroupVisible(Window* win, int g);
@@ -94,7 +95,6 @@ char IsRaceAbortRequested(void);  /* PORT: the definition's width (x86 leaves th
 #endif
 void PlayUISound(int sound);
 void ResumeGameTime(void);
-void GetMouseState(s32* x, s32* y, s32* b);
 void PushUiAnimeState(void);
 void OpenWindowWidgets(Window* w);
 void CallWindowFade(Window* w, int phase, WinFade* fade, f32 t);

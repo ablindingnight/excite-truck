@@ -7,6 +7,8 @@
 #include "game/lerpv2.h"
 #include "game/units.h"
 #include "game/common.h"
+#include "game/gameloop.h"
+#include "game/mem.h"
 #include "game/popup.h"
 #include "game/uidraw.h"
 #include "game/ovlayout.h"
@@ -213,9 +215,7 @@ void PrintLayoutText(ILayout* l, const char* elem, const char* fmt, ...);
 GameSound* CreateSound2D(const char* name, int flags);
 int sscanf(const char* s, const char* fmt, ...);
 TPath* ParseBoundPoints(ValueNode* n);
-void MemFreeType1(void* p);  // MemFree
 }  // extern "C"
-void SetRacingCamera(long, int);
 extern "C" {
 void DrawLightWall(void* pts, int n, u32 color, s32 tex, int a);
 ILayout* CreateOverlayLayoutCmd(ILayout* l, ValueNode* desc);

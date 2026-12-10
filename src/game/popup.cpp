@@ -5,6 +5,7 @@
 // strings.
 // Talks to: ovlayout, dashhelper, options, mixer, sound, tutorial.
 #include "game/common.h"
+#include "game/kernel.h"
 #include "game/popup.h"
 #include "game/ovlayout.h"
 #include "game/world.h"
@@ -52,8 +53,6 @@ extern "C" {
 void* memcpy(void* d, const void* s, u32 n);
 int strcasecmp(const char* a, const char* b);
 ILayout* LoadOverlayLayout(const char* name);  // load layout
-int GetMilliseconds(void);  // milliseconds
-s64 GetMicroseconds(void);  // time
 void DrawLayoutTextF(ILayout* l, const char* name, const char* fmt, ...);
 void DrawArtElem(ArtElem* a, u32 color, s32 tex);
 void DrawBetaPopupStub(int x, int y, int size);

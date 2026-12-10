@@ -4,6 +4,7 @@
 // Main function: MenuDoControlUnified.
 // Talks to: options, locale, gtext, uidraw, sound, rjoy.
 #include "game/common.h"
+#include "game/kernel.h"
 #include "game/uistyle.h"
 #include "game/uidraw.h"
 #include "game/log.h"
@@ -66,7 +67,6 @@ void ReleaseGTextFont(s32 font);
 Sound* CreateSound2D(const char* name, int flags);
 void SyncOptionBool(int section, const char* name, bool* v);
 void SetOptionBooleanValue(int section, const char* name, bool v);
-s32 GetMilliseconds(void);  // milliseconds
 void SetRemoteRumble(int ch, f32 a, f32 b);
 int IsMemCardPresent(void);
 int MemCardSystemSave(void);

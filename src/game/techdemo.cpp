@@ -3,6 +3,7 @@
 // longest edge. Registered as a race listener. Names are guesses apart from the strings.
 // Main type: TriggerMaster. Talks to: actseq, arenabnd, ground, phystask, eve.
 #include "game/common.h"
+#include "game/mem.h"
 #include "game/ground.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -15,7 +16,6 @@
 
 extern "C" {
 int strcmp(const char* a, const char* b);
-void MemFreeType1(void* p);              // MemFree
 s32 LoadActionSequence(const char* name);      // sequence by name
 void StartActionSequenceWithRumble(s32 seq, int a, int b, const f32* pos);
 int GetRacerCount(void);                  // car count

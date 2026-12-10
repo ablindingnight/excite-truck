@@ -5,6 +5,8 @@
 // (HandleKioskAttractLoop).
 // Talks to: mmain (caller), eve, unlocks, ident, profile, tutorial, gart, gtext.
 #include "game/common.h"
+#include "game/unk_80127398.h"
+#include "game/kernel.h"
 #include "game/movieinfo.h"
 #include "game/widgetwin.h"
 #include "game/mrender.h"
@@ -41,7 +43,6 @@ struct ModeEntry {
 };
 
 extern "C" {
-int GetMilliseconds(void);
 void gArtForget(u8* p);
 void SetMusicPlayerVolume(f32 v);
 void ShowBootLogoLayout(const char* lyt);
@@ -52,8 +53,6 @@ void UIDisableGroup(int i);
 void gArtForget(u8* p);
 void ReleaseImage(u8* p);
 void ReleaseGTextFont(u8* p);
-void KeepSystemAlive(void);
-void BusyWaitMilliseconds(int ms);
 void StopMusicTrack(void);
 int IsChallengePathDone(int i);
 int IsCareerPathFullyUnlocked(int a);

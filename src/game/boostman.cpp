@@ -6,6 +6,7 @@
 // IsCarInBoostArea is the wheel test.
 // Talks to: arenabnd (area shapes), ground, mrender and texture (drawing), the race rules (betarace).
 #include "game/common.h"
+#include "game/mem.h"
 #include "game/ground.h"
 #include "game/world.h"
 #include "game/mrender.h"
@@ -26,10 +27,6 @@
 #include <math.h>
 
 
-extern "C" {
-void* MemAlloc(const char* tag, s32 size);
-void MemFreeType1(void* p);                     // MemFree
-}
 
 void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);

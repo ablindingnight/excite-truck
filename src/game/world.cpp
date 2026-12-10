@@ -7,6 +7,11 @@
 // DrawWorld / DrawWorldView draw each view.
 // Talks to: physics, carmodel, efxman, event, terchunk, camproj, cenvmap, trackobj, wheelmod.
 #include "game/common.h"
+#include "game/random.h"
+#include "game/unk_80127398.h"
+#include "game/cmdline.h"
+#include "game/file.h"
+#include "game/kernel.h"
 #include "game/loadtimer.h"
 #include "game/homebtn.h"
 #include "game/heightfld.h"
@@ -135,7 +140,6 @@ static inline double DMax(f32 a, f32 b) { return a > b ? a : b; }
 int GetNumPlayers(void);
 void LoadTimerMark(const char* name, f32 step);
 void LoadTimerEnd(const char* name);
-BOOL OptPaTest(void);
 
 extern "C" {
 void* memcpy(void* d, const void* s, u32 n);
@@ -143,10 +147,6 @@ int sprintf(char* s, const char* fmt, ...);
 int strcmp(const char* a, const char* b);
 int strncasecmp(const char* a, const char* b, u32 n);
 char* strstr(const char* s, const char* t);
-f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);  // random float
-s32 GetMilliseconds(void);  // milliseconds
-s64 GetMicroseconds(void);  // OSGetTime
-void KeepSystemAlive(void);
 void SetSoundPlayerCount(int a);
 void SetSoundPlayerId(int i, int a);
 void WaitForResourceSet(const char* name);
@@ -231,7 +231,6 @@ void fn_801EA318(void);
 void EndHeightDeforms(void);
 void FreeArenaBounds(void);
 void FreeTuneDash(void);
-void fn_802E3D00(void);
 WorldState* PhysicsGetStatePacked(void);
 int GetHumanPlayerCount(void);
 void SetCarParamsAndOrder(int i, u8* racer);

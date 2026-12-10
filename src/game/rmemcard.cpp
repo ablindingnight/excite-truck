@@ -5,6 +5,9 @@
 // The state machine is polled by the "memcard" background task.
 // Talks to: mcsys (format), kernel, bg, locale, res.
 #include "game/common.h"
+#include "game/unk_80127398.h"
+#include "game/kernel.h"
+#include "game/mem.h"
 #include "game/homebtn.h"
 #include "game/log.h"
 #include "game/locale.h"
@@ -33,14 +36,9 @@ extern char kCreateStart[];
 
 extern "C" {
 void* memcpy(void* dst, const void* src, size_t n);
-s32 GetMilliseconds(void);                   // milliseconds
-void ResetSystem(int a);
 void RegisterResetCallback(int (*cb)(int, int), const char* name);
-void KeepSystemAlive(void);
 void RegisterBackgroundTask(void (*cb)(void), const char* name);
 void RemoveBackgroundFunction(void (*cb)(void));
-void SetMemAlignment(int a);
-void UseMem2ForNextAlloc(void);
 void ResetMemCardChunks(void);
 void fn_802E6B94(void);
 void ReleaseResource(void* p);

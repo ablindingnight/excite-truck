@@ -6,6 +6,9 @@
 // CLEANUP: raw offsets and placeholder classes from an automated decompiler; replace with real types
 // (Window, Widget, MenuState) before the PC port. Tricks are tagged MATCHING-AID.
 #include "game/common.h"
+#include "game/file.h"
+#include "game/kernel.h"
+#include "game/mem.h"
 #include "game/loadtimer.h"
 #include "game/homebtn.h"
 #include "game/widgetwin.h"
@@ -121,7 +124,6 @@ s32 StartsWithDollar(u8 *arg0) {
 
 extern "C" void UIBeginMode(int);
 extern "C" void UIEndMode(int);
-extern "C" int GetMilliseconds(void);
 extern "C" int gUILastFrameTime;
 extern "C" float gUIFrameTime;
 extern "C" int gUIMode;
@@ -159,7 +161,6 @@ extern "C" void ReleaseMusicPlayer(void);
 extern "C" void ReleaseImage(void*);
 extern "C" void FreeUIText(void);
 extern "C" void fn_8012BF24(const char*);
-extern "C" int GetHeapUsedBytes(int);
 extern "C" void FreeBinkMemory(void);
 extern "C" void* memset(void*, int, unsigned long);
 extern "C" void InitializeBinkAudioMemory(void);
@@ -1339,7 +1340,6 @@ extern "C" void ClearKeyQueue(void);
 extern "C" void FocusWindowWidgetById(Window*, int);
 extern "C" void LoadUiAnimsForLayout(const char*);
 extern "C" int RunWindow(Window*);
-extern "C" void fn_802E3D00(void);
 extern "C" void fn_80236950(void);
 extern "C" void DeleteUnmanagedWindow(Window*);
 

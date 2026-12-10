@@ -5,6 +5,7 @@
 // Talks to: overlay, ovlayout, dashhelper, gart, trackmap, world.
 #include <math.h>
 #include "game/common.h"
+#include "game/gameloop.h"
 #include "game/escape.h"
 #include "game/ovlayout.h"
 #include "game/idealline.h"
@@ -50,7 +51,6 @@ void FreeTrackMap(TrackMap* map);
 void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h);
 ILayout* LoadOverlayLayout(const char* name);
 }  // extern "C"
-void SetRacingCamera(long, int);
 extern "C" {
 int IsCameraRacerSlotActive(int player);
 GameUI* GetGameMode(void);

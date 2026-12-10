@@ -5,6 +5,9 @@
 // The movie player opens any name as "video/<name>.bik"; the TEV setups also cover the glare pass.
 // Talks to: gx, kernel (DrawVideoFrame), file, movieinfo; the Bink library is in the unk_8011*.c units.
 #include "game/common.h"
+#include "game/file.h"
+#include "game/kernel.h"
+#include "game/mem.h"
 #include "game/homebtn.h"
 #include "game/gx.h"
 #include "game/mrender.h"
@@ -35,13 +38,7 @@ GXTexObj* fn_802D3134(void);
 GXTexObj* fn_802D3138(void);
 void ApplyGxBlendMode(void);
 void SetGxTevAlpha(f32 a);
-int GetMilliseconds(void);                   // milliseconds
 char* strrchr(const char* s, int c);
-void SetMemAlignment(int align);
-void UseMem2ForNextAlloc(void);
-int LoadFileWithName(const char* path);  // open
-void ReadFileBuffer(int fd, void* buf, u32 n);
-void FileClose(int* fd);
 void* BinkOpen(const char* name, u32 flags);  // BinkOpen
 void BinkGetFrameBuffersInfo(void* bink, void* info);
 void BinkRegisterFrameBuffers(void* bink, void* info);

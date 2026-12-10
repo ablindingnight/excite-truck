@@ -6,6 +6,8 @@
 // Main types: CarChunks, TerrainChunks, WoodChunks.
 // Talks to: efxman, trkefx, model, ground, random.
 #include "game/common.h"
+#include "game/random.h"
+#include "game/res.h"
 #include "game/trkefx.h"
 #include "game/world.h"
 #include "game/model.h"
@@ -177,13 +179,10 @@ struct TexRemap {
 };
 
 extern "C" {
-f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);
-int RandomInt(int seed, int range);
 ModelInfo* LoadModelInfo(const char* model);
 void ReleaseModelInfo(ModelInfo* m);
 const char* GetImageRefName(const u8* tex);
 void AddModelRemaps(TexRemap* r, int n);
-int ResourceExists(const char* name);
 void DrawWholeModel(s32 model, const Chunk* c);
 int EfxRandomMod(int n);
 void BeginProfileZone(const char* a, const char* b);

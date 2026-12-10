@@ -3,6 +3,7 @@
 // models. Names are guesses apart from the file names, keys and messages.
 // Talks to: model, res, mrender.
 #include "game/common.h"
+#include "game/res.h"
 #include "game/world.h"
 #include "game/model.h"
 #include "game/mrender.h"
@@ -22,7 +23,6 @@
 
 extern "C" {
 int sprintf(char* buf, const char* fmt, ...);
-int ResourceExists(const char* name);       // resource exists
 void DrawModelWithMask(s32 inst, int a);
 void DrawModelMasked(s32 inst, const ValMatrix* m, s32 color, int flags);
 s32 fn_802C7A3C(f32 a, f32 b, f32 c);

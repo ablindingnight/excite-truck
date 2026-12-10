@@ -4,6 +4,7 @@
 // Updated in the physics tick (phystask calls UpdateWeatherEffects).
 // Talks to: phystask, trkefx, sound, random; precip and sunflare read it.
 #include "game/common.h"
+#include "game/random.h"
 #include "game/trkefx.h"
 #include "game/moduletag.h"
 #include "game/sound.h"
@@ -12,8 +13,6 @@
 
 extern "C" {
 int strcasecmp(const char* a, const char* b);
-int RandomInt(int id, int range);        // random int
-f32 GetRandomFloatInRange(int id, f32 lo, f32 hi);   // random float
 }
 
 extern "C" GameSound* CreateSound2D(const char* name, int a);

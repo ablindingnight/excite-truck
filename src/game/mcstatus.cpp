@@ -6,6 +6,9 @@
 // Main types: MemCardDialogMgr, MemCardDialogBg.
 // Talks to: gtext, gart, uidraw, image, res, kernel.
 #include "game/common.h"
+#include "game/vidsetup.h"
+#include "game/kernel.h"
+#include "game/res.h"
 #include "game/window.h"
 #include "game/widgetwin.h"
 #include "game/uianime.h"
@@ -34,7 +37,6 @@ char* strcat(char* d, const char* s);
 #define PTR(p, o) (*(u8**)((u8*)(p) + (o)))
 
 extern "C" {
-u8 ResourceExists(const char* lyt);
 void PlayUISound(int s);
 void UISetMenuIndex(int a);
 void UpdateUIPulse(int a);
@@ -49,7 +51,6 @@ void DrawImageWithParams(u8* img, int a, f32 x, f32 y, f32 z, f32 w, f32 h);
 void DrawColoredText(const char* text, u8* font, f32 x, f32 y, u32 color, int align, f32 scale, f32 z, f32 xs);
 f32 CalculateTextWidth(u8* font, const char* text, f32 scale);
 void fn_802335F0(const char* text, u8* font, f32 x, f32 y);
-void FinishVideoFrame(void);
 extern s32 gScreenWidth;
 extern s32 gScreenHeight;
 extern s32 gLayoutWidth;  // screen width
@@ -57,8 +58,6 @@ extern s32 gLayoutHeight;  // screen height
 extern f32 __float_epsilon[];  // FLT_EPSILON
 void DrawImageFrame(u8* img, int a, f32 x, f32 y, f32 z);
 void PrintFormattedText(u8* font, u32 color, int flags, const char* fmt, f32 x, f32 y, f32 z, f32 scale, f32 alpha, ...);
-s32 GetMilliseconds(void);  // milliseconds
-void BusyWaitMilliseconds(int ms);
 u16 ReadKey(void);  // key
 int IsKeyWaiting(void);
 void UpdateMenuJoyPads(void);

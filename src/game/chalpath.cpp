@@ -5,6 +5,7 @@
 // Main function: MenuDoChallengeMode (map, unlock messages, vehicle choice, launching the event).
 // Talks to: eve, driver, ident, recscreen, gtext, gart, uidraw.
 #include "game/common.h"
+#include "game/gtime.h"
 #include "game/uianime.h"
 #include "game/log.h"
 #include "game/locale.h"
@@ -48,7 +49,6 @@ void UIShowGroup(int s);
 
 void operator delete(void* p);
 
-extern "C" f32 GetElapsedSeconds(void);  // seconds
 
 namespace {
 class EventNode;
@@ -905,7 +905,6 @@ public:
 };
 
 extern "C" {
-f32 GetElapsedSeconds(void);
 void fn_80230F6C(u32* color);
 
 // Difficulty node: its tile and label; while selected a highlight frame grows and shrinks around it.

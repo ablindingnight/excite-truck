@@ -3,6 +3,10 @@
 // reset) and blocks the game loop while it is up. Names are guesses apart from the strings.
 // Loads "homeBtn.arc". Talks to: kernel, gx, file, rjoy, spu, sysconfig.
 #include "game/common.h"
+#include "game/unk_80127398.h"
+#include "game/file.h"
+#include "game/kernel.h"
+#include "game/mem.h"
 #include "game/discerr.h"
 #include "game/homebtn.h"
 #include "game/gx.h"
@@ -19,19 +23,11 @@
 extern "C" {
 void* memset(void* dst, int c, size_t n);
 int GetSystemAspectRatio(void);                   // aspect
-int LoadFileWithName(const char* path);       // open
-u32 GetFileSize(int fd);                 // size
-void ReadFileBuffer(int fd, void* buf, u32 n);
-void FileClose(int* fd);
-void SetMemAlignment(int align);
-void UseMem2ForNextAlloc(void);
 u8 SCGetLanguage(void);
-s32 GetMilliseconds(void);
 void* GetRemoteKpadStatus(int i);  // KPAD status
 void UpdateWpadSettings(void);
 void UpdateRumbleAllowed(void);
 void SpuResetRemoteVolumes(void);
-void ResetSystem(int mode);
 void WPADControlMotor(s32 chan, u32 cmd);
 void* GetGxRenderMode(void);  // render mode
 void BeginGxFrame(void);
@@ -39,7 +35,6 @@ void ClearGxScreen(u32 color, int a);
 void DrawColVtxTriangles(int a, int b, int c, int d);
 void FinishGxFrame(void);
 void ResetGraphicsState(void);
-void KeepSystemAlive(void);
 
 void HBMCreate(void* info);
 void HBMDelete(void);
