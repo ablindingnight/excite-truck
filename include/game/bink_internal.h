@@ -417,7 +417,7 @@ extern u32 gPushedCapacity;
 extern s64 OSGetTime(void);
 extern s64 gBinkTimerStart;  // time of the first call
 
-extern u32 fn_8011FF24(void);
+extern u32 GetBinkPushedTotal(void);
 extern void *popmalloc(s32);
 
 extern u8 gBinkError[];

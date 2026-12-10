@@ -107,7 +107,7 @@ s32 RADTimerRead(void) {
 }
 // Allocates `size` bytes for player p, counting them (plus allocator overhead) in its memory total.
 void *bpopmalloc(void *p, s32 size) {
-    u32 overhead = fn_8011FF24();
+    u32 overhead = GetBinkPushedTotal();
     s32 *fields = (s32 *)p;
     fields[0x290 / 4] += size + overhead;
     return popmalloc(size);

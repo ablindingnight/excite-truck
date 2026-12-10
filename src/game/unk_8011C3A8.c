@@ -1103,8 +1103,8 @@ const u32 bink_smasks0[4] = {
 
 void ReadBPLossless(s16 *block, BitReader8011 *bits);
 void ReadBPLossyWithMotion(u8 *dst, s32 dstStride, BitReader8011 *bits, u32 limit, u8 *src, s32 srcStride);
-void fn_80125CA0(void *dst, void *stride, void *block, s32 quant);
-void fn_80125CB4(void *dst, void *stride, void *block, s32 quant);
+void IntraIdct8x8(void *dst, void *stride, void *block, s32 quant);
+void IntraIdct8x8d(void *dst, void *stride, void *block, s32 quant);
 void FastmIDCT8x8WithMotion(u8 *dst, s32 stride, s16 *block, s32 q, u8 *src, s32 srcStride);
 
 // Reads `width` bits from reader *br into v.
@@ -1363,7 +1363,7 @@ u32 *ExpandPlane(u8 *dstIn, u8 *prevIn, u32 width, u32 height, s32 pitch, u32 *d
                         intraDC.cur += 2;
                         ReadBPLossless(block, &bits);
                         BINK_BR_GETBITS(&bits, quant, 4);
-                        fn_80125CB4(dst, (void *)pitch, block, quant);
+                        IntraIdct8x8d(dst, (void *)pitch, block, quant);
                         break;
                     }
                     case 6: {
@@ -1559,7 +1559,7 @@ u32 *ExpandPlane(u8 *dstIn, u8 *prevIn, u32 width, u32 height, s32 pitch, u32 *d
                 intraDC.cur += 2;
                 ReadBPLossless(block, &bits);
                 BINK_BR_GETBITS(&bits, quant, 4);
-                fn_80125CA0(dst, (void *)pitch, block, quant);
+                IntraIdct8x8(dst, (void *)pitch, block, quant);
                 break;
             }
             case 6: {  // fill with one color
@@ -1711,7 +1711,7 @@ void pushmalloc(void **slot, u32 amount) {
     gPushedSlots[gPushedCount++] = slot;
 }
 
-u32 fn_8011FF24(void) {
+u32 GetBinkPushedTotal(void) {
     return gPushedTotal;
 }
 
@@ -4090,11 +4090,11 @@ void fastidct8x8d(u8 *dst, s32 stride, s16 *block, s32 *quant) {
     }
 }
 
-void fn_80125CA0(void *arg0, void *arg1, void *arg2, s32 arg3) {
+void IntraIdct8x8(void *arg0, void *arg1, void *arg2, s32 arg3) {
     fastidct8x8(arg0, (s32)arg1, arg2, (s32 *)((u8 *)&gBinkIntraQuant + (arg3 << 8)));
 }
 
-void fn_80125CB4(void *arg0, void *arg1, void *arg2, s32 arg3) {
+void IntraIdct8x8d(void *arg0, void *arg1, void *arg2, s32 arg3) {
     fastidct8x8d(arg0, (s32)arg1, arg2, (s32 *)((u8 *)&gBinkIntraQuant + (arg3 << 8)));
 }
 
