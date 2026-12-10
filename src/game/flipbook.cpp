@@ -4,6 +4,7 @@
 // reference counted. Drawing picks the frame at time t, eases towards the next one and draws a camera-facing
 // quad, cross-fading the two textures when "tex" blends. Names are guesses apart from the strings.
 #include "game/common.h"
+#include <ctype.h>
 #include "game/tadds.h"
 #include "game/tscale.h"
 #include "game/moduletag.h"
@@ -26,20 +27,6 @@ void BeginTexturedDrawWorld(s32 tex);
 void fn_802C8DB8(void* verts, int n, const u16* idx, int ni);
 void EndTexturedDraw(void);
 }
-
-struct CtypeTables {
-    u8 pad0[0x10];
-    const u8* lower;  // offset 0x10
-};
-
-struct Locale {
-    u8 pad0[0x38];
-    CtypeTables* ctype;  // offset 0x38
-};
-
-extern "C" Locale _current_locale;
-
-static inline int ToLower(int c) { return (c < 0 || c >= 256) ? c : (int)_current_locale.ctype->lower[c]; }
 
 void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
@@ -142,7 +129,7 @@ int IsFlipBookDefaultNode(ValueNode* n) { return strcasecmp(n->GetName(), "defau
 u32 ParseHexValueFromNode(ValueNode* n, const char* key, u32 def) {
     u32 v;
     const char* s = n->GetString(key, "");
-    if (s[0] == '0' && ToLower(s[1]) == 'x') {
+    if (s[0] == '0' && tolower(s[1]) == 'x') {
         sscanf(s + 2, "%x", &v);
     } else {
         v = def;
