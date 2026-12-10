@@ -8,7 +8,7 @@
 // Camera: common.h's PlainValMatrix.
 extern "C" {
 PlainValMatrix* GetCameraMatrix(void);
-void BeginTriStrip(int n);
+int BeginTriStrip(int n);
 void EndTriStrip(void);
 int AddStripVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int back);
 }
@@ -16,7 +16,7 @@ int AddStripVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int back);
 
 extern "C" {
 
-void BeginBillboards(int n) { BeginTriStrip(n * 4); }
+int BeginBillboards(int n) { return BeginTriStrip(n * 4); }
 
 void fn_802CE868(void) { EndTriStrip(); }
 
