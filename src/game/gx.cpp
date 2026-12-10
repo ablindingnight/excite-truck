@@ -4,6 +4,7 @@
 // texture-environment presets, region screenshots, visibility (z peek) tests and a couple of debug
 // helpers. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/tscale.h"
 #include "game/moduletag.h"
 #include "game/blendpair.h"
 #include "game/texstate.h"
@@ -1316,11 +1317,6 @@ static inline void ApplyBlend(void) {
     }
 }
 
-static inline void ScaleV3(V3* out, const V3* v, f32 k) {
-    out->x = v->x * k;
-    out->y = v->y * k;
-    out->z = v->z * k;
-}
 
 static inline GXColor ScaleColor(const GXColor& c, f32 s) {
     GXColor out;
@@ -1398,7 +1394,7 @@ void UpdateRenderState(void) {
         GXColor w = CreateGXColor(0xFF, 0xFF, 0xFF, 0xFF);
         GXColor k = CreateGXColor(0, 0, 0, 0xFF);
         V3 p;
-        ScaleV3(&p, &gGxLight.dir, -1048576.0f);
+        TScale(&p, &gGxLight.dir, -1048576.0f);
         GXInitLightPos((GXLightObj*)&gGxLight.obj, p.x, p.y, -p.z);
         GXInitLightColor((GXLightObj*)&gGxLight.obj, (GXColor)(ScaleColor(gGxLight.colors.color, gGxLight.scale)));
         GXInitLightDistAttn((GXLightObj*)&gGxLight.obj, 1.0f, 1.0f, (GXDistAttnFn)0);
