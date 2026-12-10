@@ -20,7 +20,7 @@ ValueNode* GetUMatGlobalParams(void);
 int HasSwlmap(void);
 int IsCrystalMode(void);
 void AddTedashStat(const char* name, s32* value);
-void* fn_802CFFA0(u32 size);  // frame allocation
+void* AllocFrameData(u32 size);  // frame allocation
 void ResetXLStrips(void);
 void AddStripToCellItems(void* ctx, void* batch);
 s32 SetFogEnabled(s32 mode);
@@ -428,7 +428,7 @@ GMat* FindGMatByName(const char* name) {
 void ResetGMatGeometry(GMat* g) {
     gWorldMapTriangleCount = 0;
     gGmatTriangleCount = 0;
-    g->verts.data = (ValVec3*)fn_802CFFA0(0x24000);
+    g->verts.data = (ValVec3*)AllocFrameData(0x24000);
     g->verts.cap = 0x3000;
     g->verts.count = 0;
     ResetXLStrips();

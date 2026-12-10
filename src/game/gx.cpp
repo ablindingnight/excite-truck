@@ -559,7 +559,7 @@ void SetGpHangMetrics(int on) {
     }
 }
 
-void fn_802CF104(void) { SetGpHangMetrics(1); }
+void EnableGpHangMetrics(void) { SetGpHangMetrics(1); }
 
 void OnGxPreRetrace(u32 count) {
     u16* buf;
@@ -724,7 +724,7 @@ void SetGxCamera(const PlainValMatrix* cam);
 void UseGxLightSet(u32 set);
 
 void InitializeGraphicsContext(void) {
-    fn_802CF104();
+    EnableGpHangMetrics();
     GXSetViewport(0.0f, 0.0f, gRenderMode->fbWidth, gRenderMode->efbHeight, 0.0f, 1.0f);
     GXSetScissor((u32)0, (u32)0, (u32)gRenderMode->fbWidth, (u32)gRenderMode->efbHeight);
     GXSetPixelFmt((GXPixelFmt)1, (GXZFmt16)0);
@@ -937,7 +937,7 @@ void* AllocDynData(u32 size) {
     return gDynData;
 }
 
-void* fn_802CFFA0(u32 size) { return AllocDynData(size); }
+void* AllocFrameData(u32 size) { return AllocDynData(size); }
 
 void SetBlendMode(u16 blend) { gGxBlendMode = blend; }
 
@@ -1888,7 +1888,7 @@ void LoadGxPositionMatrix(const PlainValMatrix* m, int slot) {
     GXLoadPosMtxImm((const f32 (*)[4])(gGxPositionMatrix), (u32)(slot * 3));
 }
 
-void fn_802D2F70(const PlainValMatrix* m) { LoadGxPositionMatrix(m, 0); }
+void LoadGxPosMtx0(const PlainValMatrix* m) { LoadGxPositionMatrix(m, 0); }
 
 u16* GetFramebuffer(s32* w, s32* h) {
     GXDrawDone();

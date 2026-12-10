@@ -46,7 +46,7 @@ void SetupTextureStage(void);
 void SetupGroundAlphaTev(void);
 void SetupGroundTev(void);
 void LoadGxPositionMatrix(const void* xf, int i);
-void fn_802D2F70(const void* xf);
+void LoadGxPosMtx0(const void* xf);
 void LoadTextureMatrix(int i, f32 m[2][4]);
 void SetAlphaPassState(int pass);
 s32 GetGxTexture(s32 tex);
@@ -663,7 +663,7 @@ void DrawGroundModel(Surf* model, const GXf* xf, f32 alpha) {
             GXSetTevKColor((GXTevKColorID)1, (GXColor)k);
         }
     }
-    fn_802D2F70(xf);
+    LoadGxPosMtx0(xf);
     if (gLastGroundModel != model) {
         gLastGroundModel = model;
         if (gGroundTwoPass) {
