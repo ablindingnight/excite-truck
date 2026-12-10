@@ -1136,8 +1136,6 @@ f32 fn_8018AE54(CarBody* car);
 int IsPhysicsFrozen(void);
 Rumble* FindAssocEntry(s32 car, int a);
 
-static inline f32 VDot(const void* a, const void* b) { return PSVECDotProduct((const Vec*)a, (const Vec*)b); }
-static inline f32 VMag(const void* v) { return PSVECMag((const Vec*)v); }
 
 // The player driver's frame: reads the controller into steering, throttle, brake and clutch, applies the
 // arcade assists (in-air pitch and roll control, a nose-down push while boosting) and the replay/rumble hooks,
@@ -1214,11 +1212,11 @@ void PlayerDriver::vf48(void) {
     fn_80191928(this);
     f32 fwd;
     f32 ia[2];
-    lbl_8055E51C = VMag(fn_8018AE5C(body));
+    lbl_8055E51C = PSVECMag((const Vec*)fn_8018AE5C(body));
     f32 ic;
     car = body;
     f32 rough;
-    fwd = VDot(&car->vel, &car->mtx.rot.z);
+    fwd = PSVECDotProduct(&car->vel, &car->mtx.rot.z);
     f32 sp;
     f32 ga;
     f32 engaged = input->vf64() ? 1.0f : 0.0f;
@@ -1231,7 +1229,7 @@ void PlayerDriver::vf48(void) {
     input->SetMaxGear(GetCarGearCount(body));
     gProxerPtr->SortCar(index);
     car = body;
-    sp = AbsD(VDot(&car->vel, &car->mtx.rot.z));
+    sp = AbsD(PSVECDotProduct(&car->vel, &car->mtx.rot.z));
     f32 mag;
     CarBody* c4;
     f32 initialSteer = 0.0f;
@@ -1313,7 +1311,7 @@ void PlayerDriver::vf48(void) {
     if (input->Reverse() || f30 == 3) {
         RequestCarGear(body, -1);
         car = body;
-        if (VDot(&car->vel, &car->mtx.rot.z) < Mph(15.0f) ||
+        if (PSVECDotProduct(&car->vel, &car->mtx.rot.z) < Mph(15.0f) ||
             input->Throttle() > 0.6f) {
             SetCarThrottle(body, MaxF(1.0f, input->Throttle()));
         } else {
@@ -1373,8 +1371,8 @@ void PlayerDriver::vf48(void) {
         SetCarThrottle(body, 0.0f);
         SetCarSteering(body, 0.0f);
     }
-    yaw = -VDot(&jolt, &body->mtx);
-    side = (f32)__fabs(VDot(&jolt, &body->mtx.rot.z));
+    yaw = -PSVECDotProduct(&jolt, &body->mtx.rot.x);
+    side = (f32)__fabs(PSVECDotProduct(&jolt, &body->mtx.rot.z));
     if (yaw < 0.0f) {
         s = kNegOne;
     } else {
@@ -1399,7 +1397,7 @@ void PlayerDriver::vf48(void) {
     f32 gr = c4->wheels[3].comp;
     f32 gl = c4->wheels[2].comp;
     grip = gl + gr;
-    rough = VMag(&c4->push);
+    rough = PSVECMag(&c4->push);
     lim = body->stallTime;
     lim = MinF(1.0f, 10.0f * lim);
     ga = 0.033000004f * rough + lim;
@@ -1425,7 +1423,7 @@ void PlayerDriver::vf48(void) {
         /* The spin vector's length reuses mag (the wobble sum above is finished): a second lifetime of a reused
            variable is numbered above every named local, which is where retail colours it (f24, obtained before
            cl / grip / yaw / initialSteer take it). */
-        mag = VMag(&w);
+        mag = PSVECMag(&w);
         f32 slip;
         if (mag > 0.0001f) {
             f32 inv;
@@ -1467,7 +1465,7 @@ void PlayerDriver::vf48(void) {
         str *= slip;
         ref = 0.1f;
         ref = MaxF(ref, body->speed);
-        turn = VDot(&body->vel, &u) / ref;
+        turn = PSVECDotProduct(&body->vel, &u) / ref;
         turn = MaxF(MinF(0.9f, 10.0f * turn), -0.9f);
         c6 = body;
         sl = MaxF(MinF(1.0f, (f32)__fabs(c6->steerAmount) / 0.25f), 0.0f);
