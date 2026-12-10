@@ -594,7 +594,6 @@ long GetTrackMusicMode(void) {
 extern long LoadOverlayLayout(const char *);
 extern long AllocateVolumeHandle(const char *);
 extern long FreeVolumeHandle(void *);
-extern long fn_8000DA10(void);
 extern long gTrackMusicLayout;
 extern long gTrackMusicVolumeHandle;
 extern long IsLoadingActive__Fv(void);
@@ -1026,7 +1025,6 @@ extern unsigned char gPreRaceMusicLoaded;
 extern void ShuffleTrackMusic(void);
 extern long FindFreeTrackMusicEntry(void);
 extern int stricmp(const char *, const char *);
-extern int fn_8002B1D8(const char *, const char *, int);
 
 // The module's statics: tag, list terminator, marker, then the two lists. fn_802114F4 is the __sinit of
 // this unit and the two weak list dtors follow it (they sat at the head of uiapi's split).
