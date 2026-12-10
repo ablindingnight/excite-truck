@@ -108,7 +108,7 @@ public:
 extern "C" {
 extern VoiceSoundMixer* gVoiceSoundMixer;
 extern f32 gEffectsVolume;
-extern f32 lbl_8055B594;
+extern f32 gVoiceMasterVolume;
 extern f32 gVoiceVolumeScale;
 SoundSample* FindSoundSample(const char* name);
 }
@@ -301,7 +301,7 @@ public:
 
 extern "C" {
 f32 gEffectsVolume = 1.0f;
-f32 lbl_8055B594 = 1.0f;
+f32 gVoiceMasterVolume = 1.0f;
 f32 gVoiceVolumeScale = 1.0f;
 
 // The sample used for names missing from the table.
@@ -435,7 +435,7 @@ void VoiceSoundMixer::SetListeners(void* listeners) {
     void* handle;
     f32 volume, x, v;
     gEffectsVolume = GetEffectsVolume();
-    lbl_8055B594 = fn_802091CC();
+    gVoiceMasterVolume = fn_802091CC();
     gVoiceUpdateCount++;
     int now = GetMilliseconds();
     gVoiceDeltaTime = now - lastTime;
