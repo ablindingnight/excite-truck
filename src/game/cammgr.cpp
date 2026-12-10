@@ -23,8 +23,6 @@
 #include "game/clamp01.h"
 
 
-
-
 #include "game/sound.h"
 
 #include "game/words12.h"
@@ -34,7 +32,6 @@
 #include <math.h>
 
 class CenterLine;
-
 
 
 // A position on the ideal line: the segment and how far along it.
@@ -146,7 +143,6 @@ void InitializeShakeEntries(void) {
         e++;
     }
 }
-
 
 
 #include "game/ease.h"
@@ -912,15 +908,6 @@ struct MountView {
 // Fixed mount camera on the ideal line: for the current and the next mount, place both mount points in
 // the line's frame (an average of two samples), then blend from one mount to the other over time.
 
-// A vector built from three values: the arguments evaluate right to left, so z loads first.
-// KV3: rvec.h's RVec3.
-// Helper name unproven: arguments read right to left, stores go x, y, z.
-static inline void SetM3(f32* o, f32 x, f32 y, f32 z) {
-    o[0] = x;
-    o[1] = y;
-    o[2] = z;
-}
-
 
 void UpdateIdealLineCamera(CamRec* c) {
     RVec3 m[2][2] = {RVec3(gCamMounts[gCamMountFrom].off[0], gCamMounts[gCamMountFrom].off[1], gCamMounts[gCamMountFrom].off[2]), RVec3(gCamMounts[gCamMountFrom].look[0], gCamMounts[gCamMountFrom].look[1], gCamMounts[gCamMountFrom].look[2]), RVec3(gCamMounts[gCamMountTo].off[0], gCamMounts[gCamMountTo].off[1], gCamMounts[gCamMountTo].off[2]), RVec3(gCamMounts[gCamMountTo].look[0], gCamMounts[gCamMountTo].look[1], gCamMounts[gCamMountTo].look[2])};
@@ -958,7 +945,7 @@ void UpdateIdealLineCamera(CamRec* c) {
             hit = 0;
             GetGroundAt(&gCamGroundHint, &v, &n, &hit);
             r = &fr[j];
-            SetM3(&r->basis.z.x, f.dir.x, 0.0f, f.dir.y);
+            r->basis.z.Set(f.dir.x, 0.0f, f.dir.y);
             PSVECNormalize(&r->basis.z, &r->basis.z);
             PSVECCrossProduct(&n, &r->basis.z, &r->basis.x);
             PSVECNormalize(&r->basis.x, &r->basis.x);
