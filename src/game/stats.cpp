@@ -20,7 +20,7 @@ ValueTable* LoadValueTable(const char* name);
 void FreeValueTable(ValueTable* table);
 const char* GetLocalizedString(const char* key);  // localize
 void AddMemCardChunk(u32 code, int unk, void* buf, u32 size, void (*cb)(int));
-void fn_80130978(char* buf, int size, f32 value);
+void FormatRaceTime(char* buf, int size, f32 value);
 void FormatDistanceValue(char* buf, int size, int unk, f32 value);
 void FormatIntegerWithSuffix(s32 value, char* buf);
 }
@@ -555,7 +555,7 @@ char* FormatStatValue(u32 type, s32 value, char* buf, int size) {
 
         switch (type & STF_UNIT_MASK) {
         case 0x400:
-            fn_80130978(buf, size, v);
+            FormatRaceTime(buf, size, v);
             break;
         case 0x800:
             FormatDistanceValue(buf, size, 1, v);

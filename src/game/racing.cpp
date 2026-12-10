@@ -34,7 +34,7 @@ void DrawTextElemDefault(TextElem* item);
 void DrawLayoutTextF(ILayout* layout, const char* name, const char* fmt, ...);
 void DrawTextElementf(TextElem* item, const char* fmt, ...);
 void FormatIntWithPrefix(char* buf, int size, s32 value);
-void fn_80130978(char* buf, int size, f32 value);
+void FormatRaceTime(char* buf, int size, f32 value);
 const char* GetOrdinalSuffix(s32 place);
 int SafeSprintf(char* buf, u32 size, const char* fmt, ...);
 f32 GetWorldFrameTime(void);
@@ -206,7 +206,7 @@ static inline void PrintInt(TextElem* item, s32 value) {
 
 static inline void PrintTime(TextElem* item, f32 value) {
     char buf[20];
-    fn_80130978(buf, sizeof(buf), value);
+    FormatRaceTime(buf, sizeof(buf), value);
     DrawTextElementf(item, buf);
 }
 

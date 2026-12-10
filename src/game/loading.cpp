@@ -69,7 +69,7 @@ int SafeSprintf(char* buf, u32 size, const char* fmt, ...);  // snprintf
 ValueTable* TryLoadValueTable(const char* name);
 void FreeValueTable(ValueTable* table);
 const char* GetLocalizedString(const char* key);  // localize
-int fn_80131264(const char* key);          // localized key exists
+int LocaleLookupString(const char* key);          // localized key exists
 void WaitForResourceSet(const char* name);
 void* gTextGetFont(const char* name);  // load font
 void ReleaseGTextFont(void* font);
@@ -650,7 +650,7 @@ void LoadingBegin(EventInfo* __restrict info, s32 difficulty) {
     gLoadingRaceGoals.time_limit = CalculateTimeLimit(gLoadingEvent, difficulty);
     for (count = 0;; count++) {
         GetTipKey(count, type, s_key, sizeof(s_key));
-        if (!fn_80131264(s_key)) {
+        if (!LocaleLookupString(s_key)) {
             break;
         }
     }

@@ -2140,7 +2140,7 @@ int IsTutorialTaskActive(void);
 int GetPassingGrade(void);
 int GetGradeScoreThreshold(int x);
 f32 GetTextElemWidth(TextElem* item, const char* text);
-void fn_80130978(char* buf, int size, f32 t);
+void FormatRaceTime(char* buf, int size, f32 t);
 void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
 extern s32 gPhysicsFrame;
 }
@@ -2573,7 +2573,7 @@ inline int ZoneMaster::DrawIntro(int p) {
                 TextElem it;
                 DrawBlendedTextElement(h0, h1, GetLocalizedString("PreRaceOverlay:TIME_LIMIT"), Ease(a));
                 f32 t = GetCar(GetViewCar(0))->clock;
-                fn_80130978(buf, 0x14, t);
+                FormatRaceTime(buf, 0x14, t);
                 it = *tb;
                 it.pos.x += GetTextElemWidth(&it, buf) * 0.5f;
                 DrawBlendedTextElement(&it, bt, buf, Ease(a));

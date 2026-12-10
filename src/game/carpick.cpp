@@ -140,7 +140,7 @@ static inline int AnyUnlocked(int i) {
 extern "C" {
 int strcasecmp(const char* a, const char* b);
 void* memset(void* d, int c, unsigned long n);
-void fn_80130978(char* buf, int n, f32 t);
+void FormatRaceTime(char* buf, int n, f32 t);
 void UIShowGroup(s32 s);
 }
 extern f32 __float_max[];  // FLT_MAX (MSL)
@@ -345,7 +345,7 @@ inline void FillTimeRecordRows(CarPickScreen* s) {
                 s2.Format(s->rows[k].value, 0x14);
                 s->rows[k].best = 2;
             } else {
-                fn_80130978(s->rows[k].value, 0x14, -__float_max[0]);
+                FormatRaceTime(s->rows[k].value, 0x14, -__float_max[0]);
                 s->rows[k].best = 0;
                 s->icons[k]->visible = 0;
             }

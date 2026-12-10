@@ -32,7 +32,7 @@ int GetHumanPlayerCount(void);
 void GamePanic(const char* fmt, ...);  // fatal
 const char* GetLocalizedString(const char* key);  // localize
 void FormatIntegerBuffer(char* buf, s32 size, s32 value);  // format a score
-void fn_80130978(char* buf, int size, f32 v);      // format a time
+void FormatRaceTime(char* buf, int size, f32 v);      // format a time
 extern f32 __float_max[];  // FLT_MAX (MSL)
 extern f32 __float_epsilon[];  // FLT_EPSILON
 }
@@ -653,22 +653,22 @@ void UpdateRecordAnimation(Results* r, StatsModule* m) {
     if (gStatsModule->hasTime && rec.IsNewRecord(gStatsModule->time)) {
         r->recordTitle.Set("");
         r->newRecordTitle.Set(newTitle);
-        fn_80130978(r->recordTime.s, 20, gStatsModule->time);
+        FormatRaceTime(r->recordTime.s, 20, gStatsModule->time);
     } else {
         r->newRecordTitle.Set("");
         r->recordTitle.Set(title);
         if (rec.HasValue()) {
-            fn_80130978(r->recordTime.s, 20, rec.GetValue());
+            FormatRaceTime(r->recordTime.s, 20, rec.GetValue());
         } else {
-            fn_80130978(r->recordTime.s, 20, -__float_max[0]);
+            FormatRaceTime(r->recordTime.s, 20, -__float_max[0]);
         }
     }
     FormatIntegerBuffer(r->score.s, 20, gStatsModule->score);
     r->grade.Set(gStatsModule->grade != -1 ? GetGradeDisplayName(gStatsModule->grade) : "");
     if (gStatsModule->hasTime) {
-        fn_80130978(r->time.s, 20, gStatsModule->time);
+        FormatRaceTime(r->time.s, 20, gStatsModule->time);
     } else {
-        fn_80130978(r->time.s, 20, -__float_max[0]);
+        FormatRaceTime(r->time.s, 20, -__float_max[0]);
     }
     StatsGetHighScoreCount(IdentGetCurrentSlot(), m->event, m->difficulty);
     for (int i = 0; i < 5; i++) {
@@ -677,11 +677,11 @@ void UpdateRecordAnimation(Results* r, StatsModule* m) {
         if (h) {
             FormatIntegerBuffer(row->score.s, 20, h->score);
             row->grade.Set(h->grade != -1 ? GetGradeDisplayName(h->grade) : "");
-            fn_80130978(row->time.s, 20, h->time);
+            FormatRaceTime(row->time.s, 20, h->time);
         } else {
             row->score.Set("-");
             row->grade.Set("-");
-            fn_80130978(row->time.s, 20, -__float_max[0]);
+            FormatRaceTime(row->time.s, 20, -__float_max[0]);
         }
     }
     r->name.Set(IdentGetSlotName(IdentGetCurrentSlot()));

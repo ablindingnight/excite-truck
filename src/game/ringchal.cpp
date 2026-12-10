@@ -96,7 +96,7 @@ f32 GetTextElemWidth(TextElem* e, const char* text);
 s32 GetGradeScoreThreshold(s32 a);
 s32 GetPassingGrade(void);
 void DrawLayoutArtByName(ILayout* l, const char* box, const char* set, int part);
-void fn_80130978(char* buf, int size, f32 v);
+void FormatRaceTime(char* buf, int size, f32 v);
 }  // extern "C"
 f32 Remap(float, float, float, float, float);
 extern "C" {
@@ -1472,7 +1472,7 @@ inline int RingChalMaster::DrawIntro(int view) {
             if (h0 && h1 && body && timer) {
                 char buf[0x14];
                 DrawBlendedTextElement(h0, h1, GetLocalizedString("PreRaceOverlay:TIME_LIMIT"), Ease(k));
-                fn_80130978(buf, sizeof(buf), arena.timer.t);
+                FormatRaceTime(buf, sizeof(buf), arena.timer.t);
                 {
                     TextElem e;
                     e = *body;
@@ -2076,7 +2076,7 @@ inline void RingChalMaster::DrawOverlay(int view) const {
 
 inline void ArenaTimer::Draw(ILayout* l) const {
     char buf[0x20];
-    fn_80130978(buf, 0x20, MaxF(0.0f, t));
+    FormatRaceTime(buf, 0x20, MaxF(0.0f, t));
     DrawLayoutArtByName(l, "stop_watch_art", "stop_watch_artset", 0);
     PrintLayoutText(l, "timer", "%s", buf);
 }

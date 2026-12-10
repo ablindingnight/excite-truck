@@ -903,7 +903,7 @@ void DrawTextElemDefault(TextElem* e);
 void InterpolateTextElement(TextElem* out, const TextElem* a, const TextElem* b, f32 t);
 void PrintLayoutText(ILayout* l, const char* name, const char* fmt, ...);
 void DrawLayoutArtByName(ILayout* l, const char* box, const char* set, int part);
-void fn_80130978(char* buf, int size, f32 v);
+void FormatRaceTime(char* buf, int size, f32 v);
 f32 GetWorldTime(void);
 }  // extern "C"
 void DrawScoreOverlays(int id, int score);
@@ -1241,7 +1241,7 @@ inline void CrushMaster::DrawOverlay(int view) const {
             } else {
                 f32 left = endTime - GetWorldTime();
                 left = 0.0f > left ? 0.0f : left;
-                fn_80130978(buf, 0x20, left);
+                FormatRaceTime(buf, 0x20, left);
             }
             if (AliveAI() > 0) {
                 PrintLayoutText(layout.p, "timer", "%s", buf);
@@ -1385,7 +1385,7 @@ inline int CrushMaster::DrawIntro(int view) {
                 {
                     f32 left = endTime - GetWorldTime();
                     left = 0.0f > left ? 0.0f : left;
-                    fn_80130978(buf, sizeof(buf), left);
+                    FormatRaceTime(buf, sizeof(buf), left);
                 }
                 {
                     TextElem e = *body;

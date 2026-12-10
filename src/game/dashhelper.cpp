@@ -102,7 +102,7 @@ int mrModelLoad(const char* name, int a, int b);
 void mrModelUnload(int model);
 GameSound* CreateSound2D(const char* name, int flags);
 ILayout* LoadOverlayLayout(const char* name);
-const char* fn_80131268(const char* key);
+const char* LocaleGetString(const char* key);
 void SetOutlineColor(u32 color);
 void SetDefaultOutlineColor(void);
 void DrawBlendedColoredTextElement(TextElem* a, TextElem* b, const char* fmt, f32 t, ...);
@@ -762,7 +762,7 @@ void DrawGoText(void) {
         }
         phase = num - t;
         SafeSprintf(key, sizeof(key), "BigText:321_GO_%d", num);
-        SafeStrCopy(text, fn_80131268(key), sizeof(text));
+        SafeStrCopy(text, LocaleGetString(key), sizeof(text));
     } else if (-t < 1.5f) {
         num = 0;
         if (gLastCountdownNumber != 0) {
@@ -774,7 +774,7 @@ void DrawGoText(void) {
             f32 fade = left / 0.7f;
             alpha *= fade;
         }
-        SafeStrCopy(text, fn_80131268("BigText:321_GO_GO"), sizeof(text));
+        SafeStrCopy(text, LocaleGetString("BigText:321_GO_GO"), sizeof(text));
     }
     gLastCountdownNumber = num;
     if (gDashLapTitleLayout) {

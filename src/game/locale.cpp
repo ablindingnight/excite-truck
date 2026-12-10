@@ -348,7 +348,7 @@ void FormatOutOfBoundsScore(char* buf, s32 size, s32 value) {
 
 void FormatTime(char* buf, s32 size, int fields, f32 secs);
 
-void fn_80130978(char* buf, s32 size, f32 secs) { FormatTime(buf, size, 3, secs); }
+void FormatRaceTime(char* buf, s32 size, f32 secs) { FormatTime(buf, size, 3, secs); }
 
 void FormatTime(char* buf, s32 size, int fields, f32 secs) {
     char out[100];
@@ -486,9 +486,9 @@ const char* GetLocalizedString(const char* key) {
     return s ? s : "???";
 }
 
-const char* fn_80131264(const char* key) { return LookupLocalizedString(key); }
+const char* LocaleLookupString(const char* key) { return LookupLocalizedString(key); }
 
-const char* fn_80131268(const char* key) { return GetLocalizedString(key); }
+const char* LocaleGetString(const char* key) { return GetLocalizedString(key); }
 
 char* LocaleUnXlator(char* dst, const char* src) {
     GamePanic("LocaleUnXlator - really shouldn't use this in non-DEBUG mode");
