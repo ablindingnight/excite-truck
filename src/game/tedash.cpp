@@ -4,6 +4,7 @@
 // apart from the strings.
 // Talks to: lweight, roadopac, objplace, simpletga, ovlayout, dashhelper, file.
 #include <stdio.h>
+#include "game/strcat.h"
 #include "game/common.h"
 #include "game/file.h"
 #include "game/kernel.h"
@@ -522,19 +523,6 @@ const char* GetBrushPath(int mode) {
     return "";
 }
 
-/* Helper name unproven: appends src after dst's text, never writing past size bytes. */
-static inline void StrAppend(char* dst, int size, const char* src) {
-    char* p = dst;
-    int n = size;
-    while (*p) {
-        n--;
-        p++;
-    }
-    if (n > 0) {
-        SafeStrCopy(p, src, n);
-    }
-}
-
 // PROVISIONAL: image-pixel getter boundary, inputs, row local, and returned-value ownership are inferred.
 
 // PROVISIONAL: column-worker inputs/boundary and column-owned borrowed row-counter lifetime are inferred.
@@ -592,7 +580,7 @@ static inline void LoadBrushFiles(char* name, char* path, const char* dir, int h
             MemForbidWhenDisabled();
         }
         if (b->w == 0) {
-            StrAppend(b->name, 0x20, "-BAD");
+            StrNCat(b->name, "-BAD", 0x20);
         }
         if (gTedashBrushes.count + 1 > gTedashBrushes.cap) {
             break;
