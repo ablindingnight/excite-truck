@@ -183,7 +183,7 @@ void ResetTypeTableCount(TypeTable* t);
 void ClearTypeTable(TypeTable* t);
 int FindPartTypeByName(TypeTable* t, const char* name, s32* idx);
 void SortPartSysByPriority(SysList* l);
-void fn_8028F5A0(const void* owner, PartSys* s);
+void OnPartSysCreated(const void* owner, PartSys* s);
 void fn_8028F5A4(void);
 void EmitSizedParticle(PartSys* s, const V3* pos, const V3* dir, f32 size);
 void EmitParticleEffect(PartSys* s, const V3* pos, const V3* dir, f32 scale);
@@ -285,7 +285,7 @@ PartSys* CreateParticleSystem(const PartParams* p, const void* owner, const char
     PartSys* s = new ("partman") PartSys(p, tex);
     AddToPartSysList(&gParamPartSysList, s);
     AddToPartSysList(&gPartSysList, s);
-    fn_8028F5A0(owner, s);
+    OnPartSysCreated(owner, s);
     return s;
 }
 
@@ -312,7 +312,7 @@ PartSys* LoadParticleSystem(const char* name) {
     PartSys* s = new ("partman") PartSys(&p, vn->GetValue("texture"));
     gPartTypes.Add(s, name);
     AddToPartSysList(&gPartSysList, s);
-    fn_8028F5A0(name, s);
+    OnPartSysCreated(name, s);
     return s;
 }
 
@@ -615,7 +615,7 @@ int PowerOf4Sqrt(int n) {
     return 0;
 }
 
-void fn_8028F5A0(const void* owner, PartSys* s) {}
+void OnPartSysCreated(const void* owner, PartSys* s) {}
 
 void fn_8028F5A4(void) {}
 

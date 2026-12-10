@@ -379,7 +379,7 @@ return ShowYesNoDialogWithPoll(title,message,0);
 int SelectProfileToOverwrite(int* slot) { return ShowProfileSelectionMenu(slot, ValidateProfileOverwrite, 1); }
 int SelectProfileToLoad(int* slot) { return ShowProfileSelectionMenu(slot, 0, 0); }
 
-int fn_8024CF54(void) {
+int RunDemoProfileMenu(void) {
     gDemoProfileMenuShown = 1;
     return DisplayProfileMenu();
 }

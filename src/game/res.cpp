@@ -577,7 +577,7 @@ char* MakeResPath(const char* name, char* buf, int i) { return FormatResourcePat
 
 void LoadAsyncResourceFile(const char* path) {}
 
-void fn_8012B328(ResourceSet* set) {}
+void OnResSetOpened(ResourceSet* set) {}
 
 ResourceSet* LoadResourceSetByName(const char* name) {
     char buf[0x40];
@@ -592,7 +592,7 @@ ResourceSet* LoadResourceSetByName(const char* name) {
         }
         set = LoadResourceSet(path, name);
         if (set) {
-            fn_8012B328(set);
+            OnResSetOpened(set);
             break;
         }
         LoadAsyncResourceFile(path);
@@ -1175,7 +1175,7 @@ int AsyncResourceSet::Restart(const char* name) {
             ok = ValidateResourceSet(&set, fileSize - set.hdr.baseOffset);
         }
         if (ok) {
-            fn_8012B328(&set);
+            OnResSetOpened(&set);
             set.next = gLoadedResourceSets;
             gLoadedResourceSets = &set;
             state = 3;
@@ -1277,7 +1277,7 @@ void AsyncResourceSet::Update(void) {
             ok = ValidateResourceSet(&set, fileSize - set.hdr.baseOffset);
         }
         if (ok) {
-            fn_8012B328(&set);
+            OnResSetOpened(&set);
             set.next = gLoadedResourceSets;
             gLoadedResourceSets = &set;
             state = 3;

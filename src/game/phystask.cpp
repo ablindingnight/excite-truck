@@ -320,8 +320,8 @@ u8 gCarSetupsPending;
 StatePacket* gPhysMessage;
 PhobMsg* gCurrentPhobMsg;
 s32 gFramesSincePause;
-u8 lbl_8055E45C;
-u8 lbl_8055E45D;
+u8 gPhysFreezeRequest;
+u8 gPhysFrozen;
 u8 gChalListOpenRequest;
 u8 gChalListOpen;
 f32 gPhysicsTickAlpha;
@@ -496,7 +496,7 @@ void UpdatePhysicsTick(void) {
     ApplyPhysicsPauseRequest();
     gFramesSincePause = gPhysicsPaused ? 0 : gFramesSincePause + 1;
     UpdateDebugCamera(1);
-    lbl_8055E45D = lbl_8055E45C;
+    gPhysFrozen = gPhysFreezeRequest;
     gChalListOpen = gChalListOpenRequest;
     ExpireOldestHistEntry(0);
     const u8 saved = gPhysicsPaused;
@@ -982,8 +982,8 @@ void InitializeRacePhysics(s32 stream) {
     }
     gChalListOpenRequest = 0;
     gChalListOpen = 0;
-    lbl_8055E45C = 0;
-    lbl_8055E45D = 0;
+    gPhysFreezeRequest = 0;
+    gPhysFrozen = 0;
     gPhobCount = 0;
     gPhysicsTickMessageBuffer.len = 0;
     gPhysMsgBuffer.len = 0;
@@ -1207,7 +1207,7 @@ s32 GetMessageSizeOfType(u32 type) {
     return -1;
 }
 
-int fn_801796B4(void) { return lbl_8055E45D; }
+int IsPhysicsFrozen(void) { return gPhysFrozen; }
 
 void SetChalListOpenRequest(u8 v) { gChalListOpenRequest = v; }
 

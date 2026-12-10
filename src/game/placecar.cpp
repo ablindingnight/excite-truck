@@ -34,7 +34,7 @@ void* memset(void* p, int c, u32 n);
 void GamePanic(const char* fmt, ...);  // fatal: print, then exit() -> PPCHalt (never returns)
 int GetPhysicsMode(void);
 u32 GetPhysicsFlags(void);
-int fn_801796B4(void);
+int IsPhysicsFrozen(void);
 ILPos GetILPosAtDistance(const LineFollower* f, f32 m);
 ILPos ConvertMetersToIdealLinePos(LineFollower* f, f32 m);
 f32 GetAiCarHalfLength(void);
@@ -84,7 +84,7 @@ int GetCarStartMode(int mode) {
     } else {
         r = 2;
     }
-    if (fn_801796B4() && (mode == 0x50 || mode == 0x51)) {
+    if (IsPhysicsFrozen() && (mode == 0x50 || mode == 0x51)) {
         r = 0;
     }
     return r;
@@ -299,7 +299,7 @@ void PlaceCarAtTeleport(CarPlace* r, const ObjTeleport* t) {
 
 void InitCarStart(Respawn* r, int car, int mode) {
     memset(r, 0, sizeof(Respawn));
-    if (fn_801796B4() || !HandleCarRespawn(r, car, mode)) {
+    if (IsPhysicsFrozen() || !HandleCarRespawn(r, car, mode)) {
         int m = GetCarStartMode(mode);
         r->mode = m;
         switch (m) {

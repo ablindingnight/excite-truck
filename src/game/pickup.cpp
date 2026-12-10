@@ -754,7 +754,7 @@ inline int CoinBoxPickupMaker::Match(const char* name) {
 
 extern "C" {
 
-static inline int fn_801698B8(int j, int i, int ny, int nx) {
+static inline int PickCoinRingRound(int j, int i, int ny, int nx) {
     int lo;
     int hi;
     int v;
@@ -777,7 +777,7 @@ static inline int fn_801698B8(int j, int i, int ny, int nx) {
     return r;
 }
 
-static inline int fn_80169928(int j, int i, int ny, int nx) {
+static inline int PickCoinRingSquare(int j, int i, int ny, int nx) {
     if (i > nx - i) {
         i = nx - i;
     }
@@ -840,9 +840,9 @@ inline int CoinBoxPickupMaker::Make(ValueNode* n, PickupObjMan* m, const f32* pa
         }
     }
     rest = w - (f32)nx * params[0];
-    pick = fn_80169928;
+    pick = PickCoinRingSquare;
     if (strcasecmp(n->GetName(), "coin_box_2") == 0) {
-        pick = fn_801698B8;
+        pick = PickCoinRingRound;
     }
     m->BeginGroup(b, -1);
     for (i = 0; i <= nx; i++) {

@@ -112,13 +112,13 @@ f32 lbl_8055E51C;
 u8 lbl_8055E520;
 u8 lbl_8055E521;
 u8 lbl_8055E522;
-u8 lbl_8055E523;
+u8 gShowDriverWarnings;
 s32 lbl_8055E524;
-u8 lbl_8055E528;
+u8 gForceAiDriver;
 u8 lbl_8055E529;
 u8 lbl_8055E52A;
-u8 lbl_8055E52B;
-u8 lbl_8055E52C;
+u8 gAirliftEnabled;
+u8 gAirliftHeld;
 
 extern "C" {
 
@@ -386,7 +386,7 @@ HybridDriver::HybridDriver(u32 a, u32 b) {
     gHybridDrivers[gHybridDriverCount++] = this;
     f38 = 1;
     lbl_8055E520 = 0;
-    lbl_8055E523 = 0;
+    gShowDriverWarnings = 0;
     ai = (IDriver*)a;
     player = (PlayerDriver*)b;
     active = 0;
@@ -405,7 +405,7 @@ extern "C" {
 
 }  // extern "C"
 
-extern u8 lbl_8055E528;
+extern u8 gForceAiDriver;
 int OptProfile(void);
 
 extern "C" {
@@ -511,7 +511,7 @@ void HybridDriver::Init(void* car_, void* q_) {
     ai->Init(car_, q_);
     player->Init(car_, q_);
     if (OptProfile()) {
-        lbl_8055E528 = 1;
+        gForceAiDriver = 1;
     }
 }
 
@@ -671,7 +671,7 @@ void HybridDriver::v48(void) {
     }
     if (!lbl_8055E529) {
         bool late = gPhysicsTime - body->f26D8 < 0.4f;
-        if (info->mode == 3 || lbl_8055E528 || OptPaTest() || late) {
+        if (info->mode == 3 || gForceAiDriver || OptPaTest() || late) {
             SwitchActiveDriver(this, ai);
         } else if (f25) {
             if (!f26) {
@@ -747,7 +747,7 @@ void HybridDriver::v48(void) {
             ideal->il.mode = 0;
         }
     }
-    if (active == player && lbl_8055E523 && !lbl_8055E520) {
+    if (active == player && gShowDriverWarnings && !lbl_8055E520) {
         int off = 0;
         for (int i = 0; i < 4; i++) {
             if (!fn_80190368(body->wheels[i].groundH)) {
@@ -837,7 +837,7 @@ void HybridDriver::OnImpulse(const RVec3* a_, RVec3* b_, int c, u8* d_) {
     if (!active) {
         return;
     }
-    if (active == player && lbl_8055E523 && !lbl_8055E520 && c != 1) {
+    if (active == player && gShowDriverWarnings && !lbl_8055E520 && c != 1) {
         lbl_8055E520 = 1;
         fn_801797A8(pad, "Hit object!");
     }
@@ -1114,8 +1114,8 @@ struct RumbleMsg {
 
 extern Proxer* gProxerPtr;
 extern u8 lbl_8055E52A;
-extern u8 lbl_8055E52B;
-extern u8 lbl_8055E52C;
+extern u8 gAirliftEnabled;
+extern u8 gAirliftHeld;
 extern f32 gPhysicsTime;  // race time
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
@@ -1132,7 +1132,7 @@ void fn_8018ADEC(CarBody* car);
 void SetCarPitchInput(CarBody* car, f32 v);
 void SetCarRollInput(CarBody* car, f32 v);
 f32 fn_8018AE54(CarBody* car);
-int fn_801796B4(void);
+int IsPhysicsFrozen(void);
 Rumble* FindAssocEntry(s32 car, int a);
 
 static inline f32 VDot(const void* a, const void* b) { return PSVECDotProduct((const Vec*)a, (const Vec*)b); }
@@ -1333,18 +1333,18 @@ void PlayerDriver::vf48(void) {
     }
     c = 1.0f - input->EBrake();
     fn_8018ADC4(body, MaxF(cl, c));
-    if (lbl_8055E52B && input->Airlift()) {
+    if (gAirliftEnabled && input->Airlift()) {
         int calm;
         calm = (f32)__fabs(body->f2690) <= __float_epsilon[0];
-        if (!lbl_8055E52C && (lbl_8055E52B || calm)) {
+        if (!gAirliftHeld && (gAirliftEnabled || calm)) {
             RespawnArenaCar(index);
         }
-        lbl_8055E52C = 1;
+        gAirliftHeld = 1;
     } else {
-        lbl_8055E52C = 0;
+        gAirliftHeld = 0;
     }
     hold = input->Horn();
-    if (fn_801796B4() || IsChalListOpen()) {
+    if (IsPhysicsFrozen() || IsChalListOpen()) {
         SetCarBrake(body, 1.0f);
         SetCarThrottle(body, 0.0f);
         SetCarSteering(body, 0.0f);
@@ -1406,7 +1406,7 @@ void PlayerDriver::vf48(void) {
     gb = f40 + 0.2f * MaxF(MinF(1.0f, grip), 0.0f);
     fn_8018AE54(body);
     odd = (gPhysicsFrame >> 1) & 1;
-    if (!fn_801796B4() && IsReplayRecording() && !IsChalListOpen() &&
+    if (!IsPhysicsFrozen() && IsReplayRecording() && !IsChalListOpen() &&
         NearZero(body->f2690)) {
         const Vec* v;
         f32 buzz;

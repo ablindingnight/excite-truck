@@ -137,7 +137,7 @@ Body* GetCarBodyFromContact(Contact* self) {
  return 0;
 }
 
-int GetCollisionSoundEventSize(){return 0x14;}
+int SkipCollisionSoundEvent(){return 0x14;}
 
 int SendCollisionMessage(const Message* input){Message message=*input;AppendPhysMsg(1,&message,0x38);return 0x38;}
 
@@ -145,7 +145,7 @@ int SendCollisionMessage(const Message* input){Message message=*input;AppendPhys
 extern const SoundInfo gCollisionSoundInfo[13]={
 #include "dumpdata/gCollisionSoundInfo.inc"
 };
-void InitializeCollisionSoundManager(){CollisionSoundManager* p=new ("CollisionSoundMan") CollisionSoundManager;gCollisionSoundManagerPtr=p;SetEventHandler(1,(void*)GetCollisionSoundEventSize);SetEventHandler(15,(void*)SendCollisionMessage);}
+void InitializeCollisionSoundManager(){CollisionSoundManager* p=new ("CollisionSoundMan") CollisionSoundManager;gCollisionSoundManagerPtr=p;SetEventHandler(1,(void*)SkipCollisionSoundEvent);SetEventHandler(15,(void*)SendCollisionMessage);}
 
 void ResetCollisionSounds(){fn_801B3DBC(gCollisionSoundManagerPtr);memset(gCollisionEffectFrames,0,0x20);}
 
@@ -209,7 +209,7 @@ void ProcessCollisionResponse(Contact* first,Contact* second,const RVec3& positi
 
 void fn_801B3B24(u8*, void*, void*){}
 
-void UninstallCollisionSoundHandlers(){PhysReplayUninstallEventHandler((void*)GetCollisionSoundEventSize);PhysReplayUninstallEventHandler((void*)SendCollisionMessage);delete gCollisionSoundManagerPtr;gCollisionSoundManagerPtr=0;}
+void UninstallCollisionSoundHandlers(){PhysReplayUninstallEventHandler((void*)SkipCollisionSoundEvent);PhysReplayUninstallEventHandler((void*)SendCollisionMessage);delete gCollisionSoundManagerPtr;gCollisionSoundManagerPtr=0;}
 
 inline Entry::Entry(void){a=0.0f;b=0.0f;c=0.0f;d=0.0f;e=0.0f;f=0.0f;sound=0;}
 inline Entry::~Entry(void){if(sound){delete (OwnedSound*)sound;sound=0;}}

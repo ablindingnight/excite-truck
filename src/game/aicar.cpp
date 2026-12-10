@@ -1955,7 +1955,7 @@ struct CarList {
 };
 
 extern "C" {
-int fn_801796B4(void);
+int IsPhysicsFrozen(void);
 int EvaluateBuildQueryCase(int car);
 
 // Updates every active AI driver: paused/scripted ones only get the base update and path step, the rest
@@ -1969,7 +1969,7 @@ void UpdateAiDrivers(void) {
     AIDriver* d;
     full.count = 0;
     hold.count = 0;
-    paused = fn_801796B4();
+    paused = IsPhysicsFrozen();
     for (i = 0; i < 8; i++) {
         d = gAiDrivers[i];
         if (d && EvaluateBuildQueryCase(i) && d->connected) {

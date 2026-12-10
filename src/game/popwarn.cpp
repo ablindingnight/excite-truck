@@ -553,7 +553,7 @@ void HandleRecordsMenu(void);
 void CompleteAllTutorials(void);
 void AddSneakerScores(void);
 void ShowCredits(int a, int b, int c);
-int fn_8024CF54(void);
+int RunDemoProfileMenu(void);
 
 // Demo main menu loop: dispatches the demo menu's choices until the title screen is left.
 void MenuDoDemo(void) {
@@ -561,7 +561,7 @@ void MenuDoDemo(void) {
     PlayMusicTrack();
     ReplaceWithSingleMovie();
     while (RunKioskMenu()) {
-        while (fn_8024CF54()) {
+        while (RunDemoProfileMenu()) {
             ClearUnlockAll();
             int stay = 1;
             do {

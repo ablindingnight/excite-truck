@@ -570,7 +570,7 @@ void InitializeCameraManager(int /* nViews */) {
 }
 
 void ResetTvCamera(void);
-int fn_801796B4(void);
+int IsPhysicsFrozen(void);
 void GetCurrentNamedCamPose(CamPose* pose, f32* fov);
 void SetVolumeClamped(u32 handle, f32 vol);
 void fn_80270484(void);
@@ -605,7 +605,7 @@ void ResetCameraManager(void) {
         c->f19C = 0.0f;
         c->w14C = -1;
         c->w150 = -1;
-        if (!fn_801796B4()) {
+        if (!IsPhysicsFrozen()) {
             CamPose id;
             id.basis.Identity();
             id.origin.Set(0.0f, 0.0f, 0.0f);
