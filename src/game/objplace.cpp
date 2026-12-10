@@ -24,7 +24,7 @@ void* LoadModelInfo(const char* name);  // load a model
 void ReleaseModelInfo(void* model);
 const char* GetImageRefName(void* info);  // texture name
 s32 fn_802B110C(s32 (*load)(const char*), const char* name);
-void AddTedashStat(const char* name, s32* value);
+void AddTedashStat(const char* name, u32* value);
 int RandomIntInRange(int seed, int lo, int hi);    // random int
 f32 GetRandomFloatInRange(int seed, f32 lo, f32 hi);  // random float
 f32 GetWorldTime(void);                      // time
@@ -280,8 +280,8 @@ bool HasChildNode(ValueNode* n, const char* name);
 void* fn_802B2C34(void* (*f)(const char*), const char* a);
 }
 
-s32 gGroundObjectTriangleCount;  // triangles drawn
-s32 gGroundObjectsDrawn;  // objects drawn
+u32 gGroundObjectTriangleCount;  // triangles drawn
+u32 gGroundObjectsDrawn;  // objects drawn
 s32 gObjectsDropped;  // instances dropped
 ObjAllocator* gObjLocAllocator;
 InlineVec<SetPlacer*, 16> gSetPlacers;

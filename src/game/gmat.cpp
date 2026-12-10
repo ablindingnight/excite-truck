@@ -19,7 +19,7 @@ int HasTextureZHint(s32 tex);  // texture has alpha
 ValueNode* GetUMatGlobalParams(void);
 int HasSwlmap(void);
 int IsCrystalMode(void);
-void AddTedashStat(const char* name, s32* value);
+void AddTedashStat(const char* name, u32* value);
 void* AllocFrameData(u32 size);  // frame allocation
 void ResetXLStrips(void);
 void AddStripToCellItems(void* ctx, void* batch);
@@ -240,8 +240,8 @@ struct GMat {
 };
 
 
-s32 gGmatTriangleCount;  // gmat triangles
-s32 gWorldMapTriangleCount;  // world map triangles
+u32 gGmatTriangleCount;  // gmat triangles
+u32 gWorldMapTriangleCount;  // world map triangles
 GAllocator* gGmatAllocator;
 extern bool gDebugGroundLayerDraw;  // draw debug
 InlineVec<GMat*, 32> gGroundMaterials;
