@@ -3,6 +3,7 @@
 // in-game interlude editor (menus driven by the debug keyboard, an input line, an event list that can be
 // re-timed and reordered, and export to "intrlude.txt"). Every function is written; the player state at
 // gInterludePlayer is still addressed by offsets in places. Names are guesses apart from the strings.
+// Talks to: phystask (car placement), cammgr (camera takeover), world, dashhelper, file.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/red.h"

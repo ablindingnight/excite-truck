@@ -1,5 +1,7 @@
 // Loading-stage timer and full-screen fade (0x800123EC-0x800126B4). AppInit brackets its steps with
 // LoadTimerBegin("app_begin", ...) / LoadTimerProgress(). Names are guesses.
+// LoadTimerMark and LoadTimerProgress drive the loading bars from hard-coded expected durations.
+// Talks to: mrender, kernel; used by app and raceload.
 #include <string.h>
 #include "game/common.h"
 #include "game/mathutil.h"

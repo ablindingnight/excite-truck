@@ -3,6 +3,7 @@
 // draws through, the per-instance model batcher that lights small objects from the ground lightmap
 // (a CPU texel fetch from the 512x512 RGBA8 layer or a per-model texture matrix) and the indirect
 // ripple pass. Names are guesses apart from the strings.
+// Talks to: gx, tevbink, texture, drsurf, gmat.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/blendpair.h"

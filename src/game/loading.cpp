@@ -1,6 +1,8 @@
 // Loading screen (0x8001FD7C-0x8002194C): the tips camera flythrough from camera3.val, the track
 // title bars, a random loading tip, the race goals / records panel and the fade in and out. The
 // "tips:" messages give the subject; the names are guesses.
+// LoadingUpdate keeps it animating while the race starts.
+// Talks to: gtext, gart, uidraw, stats, grades, gameloop, locale.
 #include <string.h>
 #include "game/common.h"
 #include "game/moduletag.h"

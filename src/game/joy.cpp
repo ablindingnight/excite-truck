@@ -1,6 +1,7 @@
 // Joystick input (0x80129400-0x80129BD4): polls the four pads as the "JoyUpdate" background task and
 // turns button presses and stick directions into key events through two key maps, with key repeat.
 // Names are guesses.
+// Talks to: rjoy (Wii Remote), keybd (key queue), bg.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/joy.h"

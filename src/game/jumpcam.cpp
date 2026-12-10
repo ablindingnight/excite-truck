@@ -1,6 +1,7 @@
 // JumpCam (0x8026B118-0x8026B844): jump points read from the event's jump file; when the local
 // player launches off one, the camera switches to a jump view with heart/whoosh sounds. Names are
 // guesses apart from the messages and keys.
+// Talks to: cammgr, phystask, ground, sound, options.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/red.h"

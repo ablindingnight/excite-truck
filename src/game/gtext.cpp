@@ -3,6 +3,7 @@
 // font tracker with reference counts, UTF-8 string drawing and measuring, escape sequences that draw
 // gArt pictures inline ("esc_seq.val"), outlined text, word-wrapped and vertical text, and a buffer of
 // text drawn later in-game. Names are guesses apart from the strings.
+// Talks to: gart, texture, res, uidraw, mrender; used by every menu and HUD screen.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/blendpair.h"

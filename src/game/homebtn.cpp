@@ -1,6 +1,7 @@
 // HOME button menu (0x802EC4BC-0x802ECCE4): loads the HOME menu files for the console language, opens the
 // menu on request (stopping rumble), runs and draws it each frame, acts on its result (return to menu or
 // reset) and blocks the game loop while it is up. Names are guesses apart from the strings.
+// Loads "homeBtn.arc". Talks to: kernel, gx, file, rjoy, spu, sysconfig.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include <revolution/GX/GXAttr.h>

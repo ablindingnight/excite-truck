@@ -1,5 +1,7 @@
 // Ground queries (0x801E9C84-0x801EA1FC): height, surface point and normal lookups on the track
 // collision mesh, with an optional cached triangle hint. Names are guesses.
+// Main functions: GetGroundAt, SnapToGroundWithHint.
+// Talks to: heightfld; used widely by physics, cameras and effects.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include <revolution/MTX/vec.h>

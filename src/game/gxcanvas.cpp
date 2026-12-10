@@ -3,6 +3,7 @@
 // rect/line drawing, format-converting copies and alpha blits between canvases, "CANV" resources, and
 // RLE-encoded "STMP" stamps drawn through a 256-entry palette. Colours are passed as a pair of 16-bit
 // values (565 in the high half, 555 in the low half). Names are guesses apart from the strings.
+// Talks to: res.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/blendpair.h"

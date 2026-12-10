@@ -3,6 +3,8 @@
 // weighted displacement layers - sampled with Catmull-Rom splines for height and normal; plus a
 // procedural fake heightfield used when there is no track, and deformation records that track how the
 // layer weights move a point. Names are guesses apart from the strings.
+// The weighted displacement layers are the terrain morph.
+// Talks to: res, surftype; used by ground, physics and terrain drawing.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include <revolution/MTX/vec.h>

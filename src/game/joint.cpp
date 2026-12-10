@@ -1,6 +1,7 @@
 // Joints (0x801E2C1C-0x801E3640): named joints from a model's MRJT chunks, pooled joint instances
 // with a local and a base transform, and their world matrices. Names are guesses apart from the
 // messages.
+// Pool "Joint Pool". Talks to: model, res; used by cardmg, carmodel and drivmod.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/pool.h"

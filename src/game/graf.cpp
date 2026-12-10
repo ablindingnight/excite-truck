@@ -2,6 +2,7 @@
 // special nodes with two display lists, fixed up and endian-swapped on load, the per-type model
 // handlers ("Simple Model", "Sky", ...) created from a factory table, the parallax sky model and the
 // lightning flash overlay. Names are guesses apart from the strings.
+// Talks to: model, mlist, mrender, groundvis, res, efxman, world.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/red.h"

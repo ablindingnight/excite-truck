@@ -2,6 +2,7 @@
 // pads, keyboard and mouse, their current and previous-frame values, edge detection, reading and
 // writing them as option strings and finding the control the player is pressing. Names are guesses
 // apart from the strings.
+// Talks to: options, eventq; used by controls.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/mathutil.h"

@@ -1,5 +1,6 @@
 // Load pool (0x8013420C-0x801345D8): fixed-size buffer slots filled by asynchronous resource streams
 // (at most three in flight), with a completion callback per slot. Names are guesses.
+// Talks to: res.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/asyncres.h"
