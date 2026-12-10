@@ -2,6 +2,7 @@
 // ground point and up to 32 birds that follow it; a boid turns toward its target at a turn rate scaled by its
 // distance band and speeds up the farther it is. Drawn with up to four bird models. Names are guesses apart
 // from the strings.
+#include "game/rmtx.h"
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/red.h"
@@ -48,12 +49,6 @@ struct Boid {
     BoidDesc desc;  // offset 0x18
 };
 
-struct BirdFrame {
-    RVec3 side;  // offset 0x0
-    RVec3 up;    // offset 0xC
-    RVec3 fwd;   // offset 0x18
-    RVec3 pos;   // offset 0x24
-};
 
 struct ModelVec {
     ~ModelVec(void) {
@@ -375,23 +370,23 @@ inline void Flock::Draw(void) {
     Boid* b;
     for (int j = 0; j < birds.n; j++) {
         b = &birds.data[j];
-        BirdFrame m;
+        RMtx m;
         m.pos.x = b->pos.x;
         m.pos.y = b->pos.y;
         m.pos.z = b->pos.z;
-        m.fwd.x = b->vel.x;
-        m.fwd.y = b->vel.y;
-        m.fwd.z = b->vel.z;
-        if ((f32)__fabs(PSVECDotProduct(&m.fwd, &m.fwd)) <= __float_epsilon[0]) {
-            m.fwd.x = 0.0f;
-            m.fwd.y = 0.0f;
-            m.fwd.z = 1.0f;
+        m.rot.z.x = b->vel.x;
+        m.rot.z.y = b->vel.y;
+        m.rot.z.z = b->vel.z;
+        if ((f32)__fabs(PSVECDotProduct(&m.rot.z, &m.rot.z)) <= __float_epsilon[0]) {
+            m.rot.z.x = 0.0f;
+            m.rot.z.y = 0.0f;
+            m.rot.z.z = 1.0f;
         }
-        PSVECNormalize(&m.fwd, &m.fwd);
-        m.up.x = 0.0f;
-        m.up.y = 1.0f;
-        m.up.z = 0.0f;
-        PSVECCrossProduct(&m.up, &m.fwd, &m.side);
+        PSVECNormalize(&m.rot.z, &m.rot.z);
+        m.rot.y.x = 0.0f;
+        m.rot.y.y = 1.0f;
+        m.rot.y.z = 0.0f;
+        PSVECCrossProduct(&m.rot.y, &m.rot.z, &m.rot.x);
         DrawWholeModel(models.data[j % models.n], &m);
     }
 }
