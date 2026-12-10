@@ -907,7 +907,7 @@ int GetCarGear(CarBody* body);
 void PlayerDriver::Connect(void) {
     RecorderIface* gb = input;
     body->f2680 = gb->vf68();
-    body->f267C = 0;
+    body->steerYawDamping = 0;
     body->f5F0 = 1.0f;
     bool shift = true;
     autoShift = shift;

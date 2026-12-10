@@ -160,7 +160,7 @@ void NetCar::Init(BodyDesc* desc) {
     Clear();
     home.Identity();
     fn_80265D40(this, index);
-    f267C = 1;
+    steerYawDamping = 1;
 }
 
 NetCar::~NetCar(void) {

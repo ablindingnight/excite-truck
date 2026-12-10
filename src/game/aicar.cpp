@@ -428,7 +428,7 @@ public:
         u8 f1;
         u8 f2;
         s32 f4;
-        u8 f8;
+        u8 liftTimer;  // set to 20 on the cars alongside; above 10 the AI lifts off near its target speed
     };
 
     s32 tick;              // offset 0x4
@@ -452,7 +452,7 @@ public:
     Controls ctl;          // offset 0x23C
     f32 steerDamp;         // offset 0x248
     f32 f24C;              // offset 0x24C
-    u8 f250;               // offset 0x250
+    u8 onOffsetLine;       // offset 0x250
     f32 f254;              // offset 0x254
     f32 f258;              // offset 0x258
     f32 pitBlend;          // offset 0x25C
@@ -514,10 +514,10 @@ int ClearAiTalkCar(AIDriver* d, int car) {
     return 0;
 }
 
-void fn_80193138(AIDriver* d, int car) {
+void SetAiLiftTimer(AIDriver* d, int car) {
     AIDriver* o = gAiDrivers[car];
     if (o) {
-        o->talk.f8 = 20;
+        o->talk.liftTimer = 20;
     }
 }
 
@@ -765,7 +765,7 @@ AIDriver::AIDriver(void) {
 
 extern "C" {
 
-void fn_801942F0(AIDriver* d, int on);
+void SetAiSteerDamping(AIDriver* d, int on);
 void fn_8019416C(AIDriver* d, const char* why);
 
 void AIDriver::Connect(void) {
@@ -775,7 +775,7 @@ void AIDriver::Connect(void) {
     }
     connected = 1;
     f24C = body->f5B0;
-    fn_801942F0(this, 1);
+    SetAiSteerDamping(this, 1);
     AIDriver::Reset();
 }
 
@@ -914,7 +914,7 @@ void AIDriver::Reset(void) {
     s32* f = &ideal->il.mode;
     BuildKind build = BuildMode();
     if (build == kBuildRetail) {
-        f250 = 0;
+        onOffsetLine = 0;
         avoid.push = 0.0f;
         avoid.weight = 0.0f;
         tail.weight = 0.0f;
@@ -1010,11 +1010,11 @@ void SetAiBrakeInput(AIDriver* d, f32 v) {
     SetCarBrake(d->body, d->ctl.brake);
 }
 
-void fn_801942F0(AIDriver* d, int on) {
+void SetAiSteerDamping(AIDriver* d, int on) {
     if ((d->flags & 0x20) || on) {
-        d->body->f267C = 1;
+        d->body->steerYawDamping = 1;
     } else {
-        d->body->f267C = 0;
+        d->body->steerYawDamping = 0;
     }
 }
 
@@ -1151,7 +1151,7 @@ void UpdateAiLineState(AIDriver* d);
 
 void fn_80194844(AIDriver* d) {
     UpdateAiDriverFlag(d);
-    d->f250 = 0;
+    d->onOffsetLine = 0;
     d->now.speed = d->body->speed;
     d->now.time = gPhysicsTime;
     UpdateAiLineState(d);
@@ -1598,7 +1598,7 @@ void fn_801959AC(AIDriver* d) {
         fn_801961F8(d, "i am damaged");
     }
     PickAiSideOffset(d, 0.0f);
-    fn_801942F0(d, d->now.time - d->times.bumped > 1.0f);
+    SetAiSteerDamping(d, d->now.time - d->times.bumped > 1.0f);
     switch (d->pitStep) {
     case 1:
     {
@@ -1937,7 +1937,7 @@ void fn_801967A4(AIDriver* d) {
 
 void fn_801967FC(AIDriver* d) {
     d->talk.f4 = 0;
-    if (d->f250) {
+    if (d->onOffsetLine) {
         d->f254 *= 0.98f * 0.98f;
         return;
     }
@@ -2429,7 +2429,7 @@ void fn_8019743C(AIDriver* d, AITarget* out) {
             line = d;
         }
         f32 at = d->avoid.line;
-        d->f250 = 1;
+        d->onOffsetLine = 1;
         V2 ex;
         V2C tgt;
         tgt.x = line->drive.linePos.x + line->drive.lineSide.x * at;
@@ -2601,7 +2601,7 @@ void SteerAroundFollowedCar(AIDriver* d, AITarget* out) {
     out = followingDestination;
     if (d->tail.weight > 0.05f) {
         f32 at = d->tail.line;
-        d->f250 = 1;
+        d->onOffsetLine = 1;
         V2 tgt;
         tgt.x = d->drive.linePos.x + d->drive.lineSide.x * at;
         tgt.y = d->drive.linePos.y + d->drive.lineSide.y * at;
@@ -2756,9 +2756,9 @@ void CheckAiCrowdedSides(AIDriver* d) {
     if (l->valid + r->valid + 1 > (int)d->tuning.cur.checks) {
         int z = d->turn == 0;
         if (z && l->valid) {
-            fn_80193138(d, l->Car());
+            SetAiLiftTimer(d, l->Car());
         } else if (!z && r->valid) {
-            fn_80193138(d, r->Car());
+            SetAiLiftTimer(d, r->Car());
         }
     }
 }
@@ -2836,8 +2836,8 @@ void UpdateAiCarControls(AIDriver* d) {
             brake = 1.0f;
         }
     }
-    if (d->talk.f8) {
-        if (--d->talk.f8 > 10) {
+    if (d->talk.liftTimer) {
+        if (--d->talk.liftTimer > 10) {
             f32 gap = d->tuning.cur.checks < 2.0f ? Mph(30.0f) : Mph(10.0f);
             if (d->drive.target.speed - d->now.speed < gap) {
                 throttle = 0.0f;
@@ -2894,7 +2894,7 @@ void UpdateAiCarControls(AIDriver* d) {
         }
     }
     if ((d->flags & 0x140) == 0x140) {
-        fn_801942F0(d, 0);
+        SetAiSteerDamping(d, 0);
         SetCarHandbrake(d->body, 1.0f);
     } else {
         SetCarHandbrake(d->body, grip);
@@ -3005,7 +3005,7 @@ void fn_80198E7C(int car) {
     }
 }
 
-void fn_80198EA0(int car) { fn_80198E7C(car); }
+void OnAiCarThrown(int car) { fn_80198E7C(car); }
 
 }  // extern "C"
 

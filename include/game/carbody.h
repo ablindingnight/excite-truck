@@ -298,7 +298,7 @@ public:
     f32 f2594;                   // offset 0x2594
     f32 boostHeldTime;                   // offset 0x2598
     u8 usingBoost;                    // offset 0x259C
-    u8 f259D;                    // offset 0x259D
+    u8 driveBoostActive;              // offset 0x259D
     u8 pad259E[0x25A0 - 0x259E];
     f32 engineHeat;                   // offset 0x25A0
     RVec3 f25A4;                 // offset 0x25A4
@@ -359,7 +359,7 @@ public:
     f32 f2670;                   // offset 0x2670
     f32 f2674;                   // offset 0x2674
     s32 f2678;                   // offset 0x2678
-    s32 f267C;                   // offset 0x267C
+    s32 steerYawDamping;         // offset 0x267C
     u8 f2680;                    // offset 0x2680
     u8 pad2681[0x2684 - 0x2681];
     f32 f2684;                   // offset 0x2684

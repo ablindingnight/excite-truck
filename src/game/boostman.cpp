@@ -539,7 +539,7 @@ void BoostMan::a2(void) {
 static inline int Boosting(const CarBody* rec) {
     int r = 0;
     bool fast = rec->boostTime > 0.001f;
-    if (fast && rec->f259D) {
+    if (fast && rec->driveBoostActive) {
         r = 1;
     }
     return r;

@@ -468,7 +468,7 @@ void CrashMode::Update(void) {
                 done = 1;
                 if (s->boosted) {
                     rc->boostTime = 4.5f;
-                    rc->f259D = 0;
+                    rc->driveBoostActive = 0;
                 }
             }
         }

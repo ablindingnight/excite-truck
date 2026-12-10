@@ -601,7 +601,7 @@ void CrashCar(CarBody* p) {
     p->f26A4 = p->src->State()->place;
     p->overheatTime = 0.0f;
     p->engineHeat = 0.0f;
-    p->f259D = 0;
+    p->driveBoostActive = 0;
     p->usingBoost = 0;
     p->f2638 = 0;
     p->f2644 = 0;

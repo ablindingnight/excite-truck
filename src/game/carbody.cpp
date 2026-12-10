@@ -327,7 +327,7 @@ static f32 SafeInv(f32 x) { return 1.0f / MaxF(x, 0.01f); } /* Helper name unpro
 
 f32 fn_80181A14(CarBody* p) {
     f32 k;
-    if (p->f259D) {
+    if (p->driveBoostActive) {
         k = driveTune.v[6];
     } else {
         k = landingTune.v[6];
@@ -337,7 +337,7 @@ f32 fn_80181A14(CarBody* p) {
 
 f32 GetCarTopSpeed(CarBody* p) {
     f32 k;
-    if (p->f259D) {
+    if (p->driveBoostActive) {
         k = driveTune.v[7];
     } else if (lbl_8055E4F4) {
         k = heatTune.v[13];
@@ -905,7 +905,7 @@ void ResetCarBody(CarBody* p) {
     p->f2590 = 0.0f;
     p->boostTime = -5.0f;
     p->usingBoost = 0;
-    p->f259D = 0;
+    p->driveBoostActive = 0;
     p->turboTimeLeft = 0.0f;
     p->timeInWater = 0.0f;
     p->engineHeat = 0.0f;
@@ -923,7 +923,7 @@ void ResetCarBody(CarBody* p) {
     p->f2670 = 0.0f;
     p->f2674 = 0.0f;
     p->f2678 = 0;
-    p->f267C = 0;
+    p->steerYawDamping = 0;
     p->f2688 = 0.0f;
     p->a268C = 0;
     p->f2690 = 0.0f;
@@ -1504,7 +1504,7 @@ void PreStepCarBody(CarBody* p) {
                     p->f2590 = gBadLandingBounceTime;
                     AwardBetaCar(p->index, 2, 0.9f - tilt);
                 } else if (bad && !(!NearZero(p->f2690))) {
-                    p->f259D = 0;
+                    p->driveBoostActive = 0;
                     f32 b2;
                     f32 boost = landingTune.v[0];
                     b2 = p->f2CC * GetLandingBoostTime() + p->airTime * fn_80181A94();
@@ -1715,7 +1715,7 @@ void PreStepCarBody(CarBody* p) {
             }
         }
     }
-    if (p->boostTime > __float_epsilon[0] && !p->f259D && p->airTime < 0.1f &&
+    if (p->boostTime > __float_epsilon[0] && !p->driveBoostActive && p->airTime < 0.1f &&
         p->speed > Mph(10.0f)) {
         s32 id = p->index;
         AppendPhysMsg(14, &id, 4);
@@ -2433,7 +2433,7 @@ void StepCarBodies(void) {
         if (player) {
             cut = 0.0f;
         } else {
-            if (car->f267C) {
+            if (car->steerYawDamping) {
                 s = 4.0f * steerK - 0.6f * car->avel.y;
                 if (cut < s) {
                     s = cut;
@@ -3030,7 +3030,7 @@ extern "C" void vf48__9CollShapeFv(void) {}
 void fn_8018A08C(CarBody* p) { p->f26D8 = gPhysicsTime; }
 
 void fn_8018A098(CarBody* p, f32 t) {
-    p->f259D = 1;
+    p->driveBoostActive = 1;
     f32 m = p->f2CC * fn_80181AEC();
     p->boostTime = p->setupA.f74 * (Lerp(m, driveTune.v[0], t));
 }

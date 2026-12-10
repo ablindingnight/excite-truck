@@ -1057,7 +1057,7 @@ inline void CloseCallTracker::Bump(const RaceCarRec* rc, int kind, void* other) 
 
 extern "C" {
 RaceCarRec* GetRaceCarRec(int id);
-void fn_80198EA0(int car);
+void OnAiCarThrown(int car);
 int fn_801D48FC(s32 handle);
 int ActSeqFindHandle(s32 handle, f32* pos, int n);
 void ResetGroundHint(void* q);
@@ -1584,7 +1584,7 @@ inline f32 ThrowTracker::Rate(const RaceCarRec* rc) {
                 if (evt && blip) {
                     blip->x8 = 0;
                 }
-                fn_80198EA0(i);
+                OnAiCarThrown(i);
             }
         }
         if (!active) {
