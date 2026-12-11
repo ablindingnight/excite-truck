@@ -116,7 +116,7 @@ public:
     virtual f32 v3C(void);  // bounding radius
     virtual void v40(int surface);  // SetSurface
     virtual void v44(void);
-    virtual void v48(void);
+    virtual void v48(const RVec3* f, const RVec3* at, int kind, void* c);  // RigidBody::OnHit
     virtual void v4C(void);
     virtual u8* v50(void);
     virtual u8* v54(void);
@@ -1925,10 +1925,10 @@ void SwapQuadtreeNodeBytes(u8* tree, int i) {
     }
 }
 
-void CollShape::vf1C(void) {
+void CollShape::vf1C(const RVec3* f, const RVec3* at, int kind, void* c) {
     u8* o = (u8*)this->owner;
     if (o) {
-        VE(o)->v48();
+        VE(o)->v48(f, at, kind, c);
     }
 }
 
@@ -2356,8 +2356,8 @@ void BoxSphereShape::CollideGround(void) {
     }
 }
 
-void OffsetSphereShape::vf1C(void) {
-    CollShape::vf1C(); }
+void OffsetSphereShape::vf1C(const RVec3* f, const RVec3* at, int kind, void* c) {
+    CollShape::vf1C(f, at, kind, c); }
 
 void OffsetSphereShape::Reset(void) {
     SphereShape::Reset();

@@ -110,7 +110,7 @@ public:
 // Class name unproven.
 class OffsetSphereShape : public SphereShape {
 public:
-    virtual void vf1C(void);
+    virtual void vf1C(const RVec3* f, const RVec3* at, int kind, void* c);
     virtual void Reset(void);
     virtual ~OffsetSphereShape(void);
     PlainRVec3 localOffset;  // offset 0x54: the local centre is reset from here

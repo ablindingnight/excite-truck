@@ -50,7 +50,7 @@ public:
     virtual void Collide(u8* other) = 0;
     virtual void CollideGround(void) = 0;
     virtual int IntersectRay(const RVec3* from, const RVec3* dir, f32* t, RVec3* n) = 0;
-    virtual void vf1C(void) = 0;
+    virtual void vf1C(const RVec3* f, const RVec3* at, int kind, void* c) = 0;  // hit notice, forwarded to the owner's OnHit
     virtual void Push(void* a, const RVec3* b, const RVec3* c, int d, const RVec3* e, void* f, f32 g) = 0;
     virtual void OnImpulse(const RVec3* v, const RVec3* at, int kind, void* c, void* by) = 0;
     virtual void Reset(void) = 0;
@@ -81,7 +81,7 @@ public:
     virtual void Collide(u8* other) = 0;
     virtual void CollideGround(void) {}
     virtual int IntersectRay(const RVec3* from, const RVec3* dir, f32* t, RVec3* n);
-    virtual void vf1C(void);
+    virtual void vf1C(const RVec3* f, const RVec3* at, int kind, void* c);
     virtual void Push(void* a, const RVec3* b, const RVec3* c, int d, const RVec3* e, void* f, f32 g);
     virtual void OnImpulse(const RVec3* v, const RVec3* at, int kind, void* c, void* by);  // impulse notice, forwarded to the owner (sphcoll)
     virtual void Reset(void) {}
