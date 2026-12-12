@@ -4,6 +4,7 @@
 // from the strings.
 // Talks to: sfline, ground, model, world.
 #include "game/common.h"
+#include "game/carinfo.h"
 #include "game/mathutil.h"
 #include "game/res.h"
 #include "game/sfline.h"
@@ -44,14 +45,6 @@ struct LapState {
     f32 hold;  // offset 0xC
 };
 
-struct CarLap {
-    u8 pad0[0x1C];
-    s32 lap;  // offset 0x1C
-};
-
-extern "C" {
-CarLap* GetCarInfo(int car);
-}
 
 u8 gLapBannerOn;
 u8 gZoneLiteFreeLaps;
@@ -184,7 +177,7 @@ void UpdateLapDisplay(void) {
     int which = -1;
     int view = GetCurrentViewIndex();
     int car = GetViewCar(-1);
-    s32 lap = GetCarInfo(car)->lap;
+    s32 lap = GetCarInfo(car)->params.lap;
     if (car != gLapDisplays[view].car || lap < gLapDisplays[view].lap) {
         gLapDisplays[view].hold = 0.0f;
         gLapDisplays[view].car = car;
