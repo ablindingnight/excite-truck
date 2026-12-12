@@ -18,6 +18,8 @@
 #include "game/mathutil.h"
 #include "game/vecmul.h"
 
+struct EfxInfo;
+
 // LightFrame: vecmatrix.h's VecMatrix.
 struct LightCar {
     Vec axes[3];  // offset 0x0
@@ -41,10 +43,10 @@ struct QuadIdx {
 extern "C" {
 // WeatherDef: game/weather.h.
 LightCar* GetEfxCar(s32 i);
-int CheckEffectKeyExists(s32 model, const char* name);
-ValueNode* FindEffectNode(s32 model, const char* name);
-int FindEfxCarJoint(s32 model, const char* name, const VecMatrix** frame);
-s32 GetEffectInfo(s32 i);
+int CheckEffectKeyExists(EfxInfo* model, const char* name);
+ValueNode* FindEffectNode(EfxInfo* model, const char* name);
+int FindEfxCarJoint(EfxInfo* model, const char* name, const VecMatrix** frame);
+EfxInfo* GetEffectInfo(s32 i);
 const VecMatrix* GetCameraMatrix(void);
 f32 GetSquaredDistanceToCamera(const Vec* p);
 void BeginTexturedDrawWorld(s32 tex);
@@ -72,7 +74,7 @@ LightSet gCarLightSets[8];
 
 extern "C" {
 
-void AddCarEfxLight(LightSet* s, s32 model, const char* name, ValVec3 color, int unused, Vec off, f32 rad);
+void AddCarEfxLight(LightSet* s, EfxInfo* model, const char* name, ValVec3 color, int unused, Vec off, f32 rad);
 
 void InitializeCarLights(void) {
     LightSet* s = gCarLightSets;
@@ -83,7 +85,7 @@ void InitializeCarLights(void) {
     gCarLightsTexture = LoadTextureByName("lights.tex", 0);
     gCarGlowTexture = LoadTextureByName("glowz.tex", 0);
     if (GetWeatherDef()->night || GetWeatherDef()->precip == 1) {
-        s32 model;
+        EfxInfo* model;
         LightSet* lightSet = gCarLightSets;
         for (i = 0; i < GetEfxCarCount(); lightSet++, i++) {
             ValVec3 white;
@@ -369,7 +371,7 @@ struct LightDefaultColor : ValVec3 {
     LightDefaultColor(const ValVec3& v) : ValVec3(v) {}
 };
 
-void AddCarEfxLight(LightSet* s, s32 model, const char* name, ValVec3 color, int unused, Vec off, f32 rad) {
+void AddCarEfxLight(LightSet* s, EfxInfo* model, const char* name, ValVec3 color, int unused, Vec off, f32 rad) {
     const VecMatrix* frame;
     const LightDefaultColor def(color);
     // Start with the real width default; the property path updates it below.
