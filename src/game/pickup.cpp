@@ -136,9 +136,7 @@ struct PickupObjMan {
     u8 grouping;                        // offset 0x1E158
 };
 
-/* Helper name unproven: squared distance between two points. Its local is the LAST two-float object on the stack
-   of both Make functions in retail (below the vectors those functions create after BeginGroup), which is where a
-   helper nested inside the BeginGroup inline puts it; written out in BeginGroup it sat above them. */
+// Squared distance between planar points, shared by group bounds and camera-distance culling.
 template <class A, class B> static inline f32 DistSq(const A& a, const B& b) {
     V2C d(a.x - b.x, a.y - b.y);
     return d.x * d.x + d.y * d.y;
@@ -579,8 +577,7 @@ void DrawPickups(void) {
         g = &gPickupObjManager->groups.data[i];
         if (g->enabled) {
             if (g->hasBound) {
-                V2C d(c.x - g->c.x, c.y - g->c.y);
-                f32 len = (f32)sqrt(d.x * d.x + d.y * d.y);
+                f32 len = (f32)sqrt(DistSq(c, g->c));
                 f32 r = g->radius;
                 if (!(len - r < 600.0f)) {
                     continue;
