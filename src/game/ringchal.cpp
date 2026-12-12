@@ -62,12 +62,12 @@ extern f32 gPhysicsTime;  // time
 extern "C" {
 void* CreateShadowEntry(void* xlo, const ValMatrix* m);
 void InitRings(void);
-void ActivateRingSetByName(const char* name);  // activate ring set
+int ActivateRingSetByName(const char* name);  // activate ring set
 void FindAndDisableRingSet(const char* name);  // deactivate ring set
 void ResetRingSystem(void);
 void ShutdownRings(void);
 void ResetTrackMapMarker(s32 h);
-s32 SetXLItemOn(void* obj, int on);
+void SetXLItemOn(void* obj, u8 on);
 void StopGameSound(GameSound* s);
 s32 LoadOverlayLayout(const char* name);
 }
