@@ -6,6 +6,7 @@
 // 2026-11-16). Type names pinned by ovlayout's mangled templates (DynArray<7ArtElem>, ChannelHandler<8GartElem>);
 // field names unproven.
 #include "game/common.h"
+#include "game/ilayout.h"
 #include "game/v2.h"
 
 struct ElemBase {
@@ -33,15 +34,6 @@ extern "C" void LoadArtElementDimensions(ArtElem* e, ValueNode* n);   // ovlayou
 extern "C" void ParseGartElem(GartElem* e, ValueNode* n);  // ovlayout: reads a gart element
 
 // Elements with a size (art and boxes).
-struct BoxElem {
-    BoxElem(void) {}
-    const char* name;  // offset 0x0
-    V2 pos;            // offset 0x4
-    s32 elemJust;      // offset 0xC
-    f32 w;  // offset 0x10
-    f32 h;  // offset 0x14
-};
-
 // Art element (0x28): a textured quad.
 struct ArtElem : BoxElem {
     ArtElem(void) {}

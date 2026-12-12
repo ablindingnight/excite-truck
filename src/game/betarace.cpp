@@ -113,15 +113,6 @@ static inline void SafeDelete(T*& p) {
 
 
 // Layout elements (see ovlayout.cpp).
-struct BoxElem {
-    BoxElem(void) {}
-    const char* name;  // offset 0x0
-    V2 pos;            // offset 0x4
-    s32 elemJust;      // offset 0xC
-    f32 w;             // offset 0x10
-    f32 h;             // offset 0x14
-};
-
 struct ArtElem : BoxElem {
     f32 u0;  // offset 0x18
     f32 v0;  // offset 0x1C
