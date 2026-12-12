@@ -291,7 +291,6 @@ static inline float ObservedArrowOffset(const float* stamp){float now=GetElapsed
 static inline u32 ObservedArrowColor(const float* stamp){float now=GetElapsedSeconds();float fraction=Ramp(now-*stamp,0.0f,0.15f);int alpha=(int)Lerp(255.0f,0.0f,fraction);return((u32)alpha<<24)|0x00ffffffu;}
 extern "C" {
 
-struct DragViewportPrefix {char base[0x244];ObservedListViewport* state;void* first;void* second;bool dragging;char gap251[3];int direction,grabX,grabY;};
 extern const u32 gColorDarkGray,gColorWhite;void DrawClippedImageV(ObservedClipPrefix*,void*,int,int,int,int);void DrawClippedImageH(ObservedClipPrefix*,void*,int,int,int,int);
 
 extern "C" {}
@@ -518,7 +517,6 @@ extern "C" {
 void UpdateRollingRows(ButtonList* self);
 }
 
-struct ScrollbarPrefix {char base[0x244];void* view;void* track;void* marker;bool dragging;char gap251[3];int vertical;};
 
 
 struct FormattedChoiceDescriptor {int unknown0,font,x,y,kind,width,height;float lineHeight;char name[0x64];int option84,option88,option8c,option90,option94,option98,option9c,optiona0,optiona4;};
@@ -1622,7 +1620,7 @@ void IntSlider::Slot4C(int x, int y) {if(dragging)Slot3C(x,y);}
 void IntSlider::Slot24(void* context) {int top,left;SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));int span=Slot78()-11;int fill=(span*(*value-minimum))/(maximum-minimum-1);int selected=0;if(focus&&*focus==token)selected=1;top=this->top;left=this->left;int width=Slot78();DrawClippedImageH((ObservedClipPrefix*)context,background,left,top,width,selected);DrawClippedImageH((ObservedClipPrefix*)context,marker,this->left+5,this->top+5,fill,selected);}
 void IntSlider::Slot28(void) {float height;int span=Slot78()-11;int fill=(span*(*value-minimum))/(maximum-minimum-1);int selected=0;if(focus&&*focus==token)selected=1;float x=(float)(left-gLayoutWidth/2);float y=(float)(gLayoutHeight/2-top);height=(float)GetImageHeight(background);DrawImageWithParams(background,selected,x,y,(0.0f),(float)Slot78(),height);height=(float)GetImageHeight(marker);DrawImageWithParams(marker,selected,(5.0f)+x,y-(5.0f),(0.0f),(float)fill,height);}
 void CanvasWidget::Slot24(void* context) {SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));BlitCanvasToScreen(canvas,left,top);}
-ScrollBar::ScrollBar(int x,int y,int width,int height,void* view,int vertical) : UIWidget(x,y,x+width,y+height,0) {UIWidget* self=this;ScrollbarPrefix* f=(ScrollbarPrefix*)self;if(!vertical){f->track=gxGetImage("vscroll.img");f->marker=gxGetImage("vthumb.img");}else{f->track=gxGetImage("hscroll.img");f->marker=gxGetImage("hthumb.img");}self->Slot1C(self->left,self->top);if(!vertical){int width=GetImageWidth(f->track);SetWidgetSize(self,width,self->bottom-self->top);}else{int height=GetImageHeight(f->track);int width=self->Slot78();SetWidgetSize(self,width,height);}f->view=view;f->vertical=vertical;AddWidgetNotify(self,0,view,12);f->dragging=0;}
+ScrollBar::ScrollBar(int x,int y,int width,int height,void* view,int vertical) : UIWidget(x,y,x+width,y+height,0) {UIWidget* self=this;if(!vertical){this->track=gxGetImage("vscroll.img");this->marker=gxGetImage("vthumb.img");}else{this->track=gxGetImage("hscroll.img");this->marker=gxGetImage("hthumb.img");}self->Slot1C(self->left,self->top);if(!vertical){int width=GetImageWidth(this->track);SetWidgetSize(self,width,self->bottom-self->top);}else{int height=GetImageHeight(this->track);int width=self->Slot78();SetWidgetSize(self,width,height);}this->view=static_cast<ObservedListViewport*>(view);this->vertical=vertical;AddWidgetNotify(self,0,view,12);this->dragging=0;}
 void ScrollBar::Slot3C(int x, int y) {
  dragging=1;float ratio;
  if(vertical==0){
@@ -1658,13 +1656,11 @@ void ScrollBar::Slot24(void* context) {
 
   int trackWidth;
 
-  DragViewportPrefix *f = (DragViewportPrefix *) ((WidgetFragment*)this);
-
   SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));
 
-  if (f->direction == 0)
+  if (this->vertical == 0)
   {
-    DrawClippedImageV((ObservedClipPrefix *) context, f->first, ((WidgetFragment*)this)->left, ((WidgetFragment*)this)->top, ((WidgetFragment*)this)->bottom - ((WidgetFragment*)this)->top, 0);
+    DrawClippedImageV((ObservedClipPrefix *) context, this->track, ((WidgetFragment*)this)->left, ((WidgetFragment*)this)->top, ((WidgetFragment*)this)->bottom - ((WidgetFragment*)this)->top, 0);
 
   }
   else
@@ -1675,14 +1671,14 @@ void ScrollBar::Slot24(void* context) {
 
     int width = ((WidgetDispatch*)((WidgetFragment*)this))->Slot78();
 
-    DrawClippedImageH((ObservedClipPrefix *) context, f->first, x, y, width, 0);
+    DrawClippedImageH((ObservedClipPrefix *) context, this->track, x, y, width, 0);
 
   }
-  int total=f->state->Total();
+  int total=this->view->Total();
 
-  if (f->state->page < total)
+  if (this->view->page < total)
   {
-  if (f->direction == 0) { int left;
+  if (this->vertical == 0) { int left;
  int right;
  int top;
  int bottom;
@@ -1692,12 +1688,12 @@ void ScrollBar::Slot24(void* context) {
  trackWidth = ((WidgetDispatch*)((WidgetFragment*)this))->Slot78();
  int rightEdge = x + trackWidth;
  right = rightEdge - 1;
- top=(((WidgetFragment*)this)->top + ((int) (ratio * ((float) f->state->start))))+5;
-bottom=(((WidgetFragment*)this)->top + ((int) (ratio * ((float) (f->state->start + f->state->page)))))-5;
- if (((bottom - 1) > (top + 1)) && ((right - 1) > (left + 1))) { if (f->second) { void *image = f->second;
- imageExtent = GetImageWidth(f->first);
+ top=(((WidgetFragment*)this)->top + ((int) (ratio * ((float) this->view->start))))+5;
+bottom=(((WidgetFragment*)this)->top + ((int) (ratio * ((float) (this->view->start + this->view->page)))))-5;
+ if (((bottom - 1) > (top + 1)) && ((right - 1) > (left + 1))) { if (this->marker) { void *image = this->marker;
+ imageExtent = GetImageWidth(this->track);
  int tw = GetImageWidth(image);
- DrawClippedImageV((ObservedClipPrefix *) context, f->second, left + ((imageExtent - tw) / 2), top, bottom - top, 0);
+ DrawClippedImageV((ObservedClipPrefix *) context, this->marker, left + ((imageExtent - tw) / 2), top, bottom - top, 0);
  }
 else { FillCanvasRect(left, top, right, bottom, gColorGray);
  const u32 dark = gColorDarkGray;
@@ -1713,19 +1709,19 @@ else { int left;
  int bottom;
  int width = ((WidgetDispatch*)((WidgetFragment*)this))->Slot78();
  float ratio = ((float) width) / ((float) total);
- int start = f->state->start;
+ int start = this->view->start;
  int edge = ((WidgetFragment*)this)->bottom;
  int y=((WidgetFragment*)this)->Top();
  top = y + 1;
  bottom = edge - 1;
  int low = ((WidgetFragment*)this)->left + ((int) (ratio * ((float) start)));
- int high=((WidgetFragment*)this)->ProjectX(ratio,start+f->state->page);
+ int high=((WidgetFragment*)this)->ProjectX(ratio,start+this->view->page);
  left = low + 5;
  right = high - 5;
- if (((right - 1) > (left + 1)) && ((bottom - 1) > (top + 1))) { if (f->second) { void *image = f->second;
- imageExtent = GetImageHeight(f->first);
+ if (((right - 1) > (left + 1)) && ((bottom - 1) > (top + 1))) { if (this->marker) { void *image = this->marker;
+ imageExtent = GetImageHeight(this->track);
  int th = GetImageHeight(image);
- DrawClippedImageH((ObservedClipPrefix *) context, f->second, left, top + ((imageExtent - th) / 2), right - left, 0);
+ DrawClippedImageH((ObservedClipPrefix *) context, this->marker, left, top + ((imageExtent - th) / 2), right - left, 0);
  }
 else { FillCanvasRect(left, top, right, bottom, gColorGray);
  const u32 dark = gColorDarkGray;
@@ -1740,15 +1736,15 @@ else { FillCanvasRect(left, top, right, bottom, gColorGray);
 void ScrollBar::Slot28(void) {
   int imageExtent;
   int trackWidth;
-  DragViewportPrefix* f=(DragViewportPrefix*)((WidgetFragment*)this);
+
   float x=(float)(((WidgetFragment*)this)->left-(gLayoutWidth/2));
   float y=(float)((gLayoutHeight/2)-((WidgetFragment*)this)->top);
   float initialWidth=(float)((WidgetDispatch*)((WidgetFragment*)this))->Slot78();
   // Width is measured before these height reads, as in the original call sequence.
-  DrawImageWithParams(f->first,0,x,y,(0.0f),initialWidth,(float)(((WidgetFragment*)this)->bottom-((WidgetFragment*)this)->top));
-  int total=f->state->Total();
-  if (f->state->page < total) {
-    if (f->direction == 0) {
+  DrawImageWithParams(this->track,0,x,y,(0.0f),initialWidth,(float)(((WidgetFragment*)this)->bottom-((WidgetFragment*)this)->top));
+  int total=this->view->Total();
+  if (this->view->page < total) {
+    if (this->vertical == 0) {
       int left;
       int right;
       int top;
@@ -1759,16 +1755,16 @@ void ScrollBar::Slot28(void) {
       trackWidth = ((WidgetDispatch*)((WidgetFragment*)this))->Slot78();
       int rightEdge = originX + trackWidth;
       right = rightEdge - 1;
-      top=(((WidgetFragment*)this)->top + ((int) (ratio * ((float) f->state->start))))+5;
-      bottom=(((WidgetFragment*)this)->top + ((int) (ratio * ((float) (f->state->start + f->state->page)))))-5;
+      top=(((WidgetFragment*)this)->top + ((int) (ratio * ((float) this->view->start))))+5;
+      bottom=(((WidgetFragment*)this)->top + ((int) (ratio * ((float) (this->view->start + this->view->page)))))-5;
       if (((bottom - 1) > (top + 1)) && ((right - 1) > (left + 1))) {
-        if (f->second) {
-          void *image = f->second;
-          imageExtent = GetImageWidth(f->first);
+        if (this->marker) {
+          void *image = this->marker;
+          imageExtent = GetImageWidth(this->track);
           int tw = GetImageWidth(image);
           CalculateScreenPosition(&x,&y,left+((imageExtent-tw)/2),top);
-          float imageMetric=(float)GetImageWidth(f->second);
-          DrawImageWithParams(f->second,0,x,y,(0.0f),imageMetric,(float)(bottom-top));
+          float imageMetric=(float)GetImageWidth(this->marker);
+          DrawImageWithParams(this->marker,0,x,y,(0.0f),imageMetric,(float)(bottom-top));
           return;
         }
         else {
@@ -1790,23 +1786,23 @@ void ScrollBar::Slot28(void) {
       int right;
       int width = ((WidgetDispatch*)((WidgetFragment*)this))->Slot78();
       float ratio = ((float) width) / ((float) total);
-      int start = f->state->start;
+      int start = this->view->start;
       int edge = ((WidgetFragment*)this)->bottom;
       int originY=((WidgetFragment*)this)->Top();
       top = originY + 1;
       bottom = edge - 1;
       int low = ((WidgetFragment*)this)->left + ((int) (ratio * ((float) start)));
-      int high=((WidgetFragment*)this)->ProjectX(ratio,start+f->state->page);
+      int high=((WidgetFragment*)this)->ProjectX(ratio,start+this->view->page);
       left = low + 5;
       right = high - 5;
       if (((right - 1) > (left + 1)) && ((bottom - 1) > (top + 1))) {
-        if (f->second) {
-          void *image = f->second;
-          imageExtent = GetImageHeight(f->first);
+        if (this->marker) {
+          void *image = this->marker;
+          imageExtent = GetImageHeight(this->track);
           int th = GetImageHeight(image);
           CalculateScreenPosition(&x,&y,left,top+((imageExtent-th)/2));
-          float imageMetric=(float)GetImageHeight(f->second);
-          DrawImageWithParams(f->second,0,x,y,(0.0f),(float)(right-left),imageMetric);
+          float imageMetric=(float)GetImageHeight(this->marker);
+          DrawImageWithParams(this->marker,0,x,y,(0.0f),(float)(right-left),imageMetric);
           return;
         }
         else {
