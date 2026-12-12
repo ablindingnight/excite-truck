@@ -20,6 +20,7 @@
 #include <math.h>
 #include <stdarg.h>
 #include "game/common.h"
+#include "game/options.h"
 #include "game/replay.h"
 #include "game/modeinl.h"
 #include "game/tutorial.h"
@@ -3960,7 +3961,6 @@ inline void BetaMaster::a2(void) {
 
 extern "C" {
 GameSound* CreateSoundDash(const char* name, int flags, int car, int pan);  // 3D sound
-void SyncOptionInt(void* prefs, const char* key, const char** out);
 Meter* CreateTrackerArray(CarHud* hud, int car, f32* hispeed);
 }
 
@@ -4031,13 +4031,13 @@ inline void BetaMaster::InitCar(int i) {
         {
             const char* trackName = GetTrack(GetEvent(GetPhysicsRaceOpts()->event)->track)->name;
             const char* star = "betatex2.tex";
-            const char* set = 0;
+            s32 set = 0;
             struct IconLookupBuffers {
                 char key[0x40];
                 char file[0x40];
             } text;
             SafeSprintf(text.key, sizeof(text.key), "icon_set");
-            SyncOptionInt((u8*)IdentGetCurrentSlot() + 0xC, text.key, &set);
+            SyncOptionInt(IdentGetCurrentSlot() + 0xC, text.key, &set);
             if (!set) {
                 cars[i].tex[2] = LoadTextureByName(star, 0);
             } else {
