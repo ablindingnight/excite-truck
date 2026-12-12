@@ -60,17 +60,6 @@ struct FireOpts {
     u32 mode;  // offset 0x4
 };
 
-struct FColor {
-    FColor(void) {}
-    FColor(f32 a, f32 b, f32 c) {
-        r = a;
-        g = b;
-        b_ = c;
-    }
-    f32 r;
-    f32 g;
-    f32 b_;
-};
 
 #include "game/fxseq.h"
 #include "game/clamp01.h"

@@ -53,11 +53,6 @@ public:
     virtual void SetSoundVolume(const char* name, f32 v);   // 0x40
 };
 
-class VA {
-public:
-    virtual void v08(void);
-    virtual void v0C(u8* q);
-};
 
 extern "C" {
 void gxForgetTexture(u8* p);

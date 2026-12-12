@@ -238,12 +238,6 @@ public:
 }  // namespace
 
 
-// A node pointer list with inline storage (initialised by fn_8026213C / fn_80262120).
-struct NodeVec {
-    PathNode** data;  // offset 0x0
-    s32 count;        // offset 0x4
-    s32 cap;          // offset 0x8
-};
 
 // A challenge difficulty: its events.
 class ChalLevel {
