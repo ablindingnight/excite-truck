@@ -783,8 +783,11 @@ void SetSurfVertexDesc(u32 fmt) {
     GXSetVtxDescv((const GXVtxDescList*)list);
 }
 
+// Vertex format shared by binding and display-list lookup.
+static inline u32 SurfVFmt(const Surf* s) { return s->vfmt; }
+
 void ApplySurfVertexDesc(const Surf* s) {
-    u32 key = s->vfmt & ~0x300000;
+    u32 key = SurfVFmt(s) & ~0x300000;
     u32 b = s->b9;
     if (key != gBoundVertexFormat) {
         GXCallDisplayList((void*)s->fmtDL, (u32)(s->dlBlocks << 5));
@@ -918,11 +921,6 @@ Surf* CheckSurfaceMagic(Surf* s) {
         return s;
     }
     return 0;
-}
-
-/* Helper name unproven: accessor for the surface vertex format (a getter; the call-site value goes through it). */
-static inline u32 SurfVFmt(const Surf* s) {
-    return s->vfmt;
 }
 
 void GetSurfVertexDescList(const Surf* s, void** dl, u32* size) {
