@@ -120,10 +120,8 @@ void DrawSoundDashMenu(void) {
         for (k = 0; k < i; k++) {
             char buf[64];
             SoundSample* s = GetSoundSample(k / 2);
-            s32 row;
+            s32 row = k / 2L;
             int col = k % 2;
-            row = k;
-            row /= 2;
             u32 color;
             if (col == 0) {
                 SafeStrCopy(buf, s->name, sizeof(buf));
