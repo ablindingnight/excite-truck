@@ -141,6 +141,13 @@ static inline u16 DecodeUTF8(const char* s, const char** next) {
     return r;
 }
 
+static inline u16 DecodeUTF8WithLength(const char* p, int& len) {
+    const char* next;
+    u16 c = DecodeUTF8(p, &next);
+    len = next - p;
+    return c;
+}
+
 
 static inline void SwapUV(Glyph* g) {
 #if !defined(__MWERKS__) && !defined(GAME_FILE_DATA_NEEDS_SWAP)
@@ -441,11 +448,11 @@ void RenderTextWithFormatting(const char* s, GTextFont* f, f32 x, f32 y, f32 z, 
             x += adv;
             continue;
         }
-        const char* next;
-        u16 c = DecodeUTF8(p, &next);
+        int length;
+        u16 c = DecodeUTF8WithLength(p, length);
         Glyph* g = &f->glyphs[c];
         x += xs * (scale * g->pre);
-        p += next - p;
+        p += length;
         DrawGlyphCharacter(f, c, x, y + h, x + scale * g->width, y, z);
         x += scale * f->glyphs[c].width;
         x += spacing + xs * (scale * f->glyphs[c].post);
@@ -1097,12 +1104,6 @@ int GetQueuedTextLength(void) {
 static inline const char* ItemText(TextItem* const& items, const int& idx) { return items[idx].text; }
 
 /* Helper name unproven */
-static inline u16 DecodeUTF8WithLength(const char* p, int& len) {
-    const char* next;
-    u16 c = DecodeUTF8(p, &next);
-    len = next - p;
-    return c;
-}
 
 void RenderTextWithOutline(void) {
     struct DrawState {
