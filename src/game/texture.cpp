@@ -74,7 +74,7 @@ int ReleaseResource(void* res);
 AsyncResource* ResourceGetStream(const char* name, u32 type, u32* version);
 void DeleteAsyncResource(AsyncResource* r);
 int IsOutsideScene(void);
-void* SwizzlePalettedTexture(const GXTexDesc* d, const char* name);
+void SwizzlePalettedTexture(GXTexDesc* d, const char* name);
 GXTex* drCreateTexture(const GXTexDesc* d, const char* name);
 void ReleaseTextureResources(GXTex* gx);
 int HasFreeTextureSlot(void);
