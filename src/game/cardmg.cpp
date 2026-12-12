@@ -561,14 +561,14 @@ void DentBodyPoint(CarBody* p, int i, const DentVec* push, int from, int depth) 
 
 extern "C" {
 GameMode* GetGameMode(void);
-void TutorialEvent(int a, u8* car, int b);
-void InitCrashState(u8* car);
+void TutorialEvent(int a, int car, int b);
+void InitCrashState(int car);
 extern f32 gPhysicsTime;
 
 void CrashCar(CarBody* p) {
     static_cast<GameUI*>(GetGameMode())->OnCarCrash((RaceCarRec*)p);  // reset the car, through the mode interface (retail emits no GameMode inline here)
-    TutorialEvent(0, ((u8*&)p->index), 0);
-    InitCrashState(((u8*&)p->index));
+    TutorialEvent(0, p->index, 0);
+    InitCrashState(p->index);
     f32 zero = 0.0f;
     f32 k = 0.5f;
     p->boostTime = zero;
