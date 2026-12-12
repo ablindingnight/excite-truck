@@ -312,7 +312,7 @@ extern "C" {
 CarBody* GetRaceCarRec(int car);
 void UpdateCamMode(CamRec* c, u8* own, int idx);
 int IsArenaOver(void);
-u8* GetCameraRec(int slot);
+CamRec* GetCameraRec(int slot);
 f32 GetCameraPitchOffset(int mode, f32 t);
 void TransposeMat3(Mat3* m);  // transpose
 void TransformPointByMtx(CamVec3* out, const CamVec3* v, const CamPose* m);
@@ -363,7 +363,7 @@ void StartReturnToCarCam(int slot) {
     CamPose rel;
     Mat3 inv;
     CamVec3 axis;
-    CamRec* src = (CamRec*)GetCameraRec(slot);
+    CamRec* src = GetCameraRec(slot);
     gReturnCamRecords[slot] = *src;
     CamRec* rec = &gReturnCamRecords[slot];
     gNamedCamPitch[slot] = 0.0f;
