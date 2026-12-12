@@ -7,7 +7,7 @@
 
 extern "C" {
 void fn_801EBEF4(f32 scale);
-void LoadGrafResource(const char* name);
+int LoadGrafResource(const char* name);
 void UnloadGrafResource(void);
 void PrepareGroundForView(void);
 void DrawTrackGraf(void);
