@@ -408,7 +408,7 @@ extern "C" {
 // Poses the rider's bones on the skeleton points: each bone sits on its point (in the model's frame f)
 // and, when it has a child, is turned from its bind direction to aim at the child.
 }
-template <class O, class A, class B> static inline void TSub(O* o, const A* a, const B* b) { o->x = a->x - b->x; o->y = a->y - b->y; o->z = a->z - b->z; }  /* Helper name unproven */
+template <class O, class A, class B> static inline void TSub(O* o, const A* a, const B* b) { o->x = a->x - b->x; o->y = a->y - b->y; o->z = a->z - b->z; }  // Shared point and bone-direction subtraction.
 extern "C" {
 
 void ComputeRiderBonePoses(PlainValMatrix* out, const BVec* pts, const BoneLink* links, int n, const u8* bind, const PlainValMatrix* f) {
@@ -430,9 +430,7 @@ void ComputeRiderBonePoses(PlainValMatrix* out, const BVec* pts, const BoneLink*
         o->origin = v;
         if (p->child >= 0) {
             BVec c;
-            c.x = pts[p->child].x - f->origin.x;
-            c.y = pts[p->child].y - f->origin.y;
-            c.z = pts[p->child].z - f->origin.z;
+            TSub(&c, &pts[p->child], &f->origin);
             {
                 f32 x = Dot3(c.x, f->basis.x.x, c.y, f->basis.x.y, c.z, f->basis.x.z);
                 f32 y = Dot3(c.x, f->basis.y.x, c.y, f->basis.y.y, c.z, f->basis.y.z);
@@ -442,9 +440,7 @@ void ComputeRiderBonePoses(PlainValMatrix* out, const BVec* pts, const BoneLink*
                 c.z = z;
             }
             BVec d;
-            d.x = c.x - v.x;
-            d.y = c.y - v.y;
-            d.z = c.z - v.z;
+            TSub(&d, &c, &v);
             f32 len = PSVECMag(&d);
             BRot m;
             if (len > 0.001f) {
