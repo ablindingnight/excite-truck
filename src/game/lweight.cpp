@@ -4,6 +4,7 @@
 // Talks to: texture, drtex, simpletga, res; used by faninfo and the terrain editor.
 #include <string.h>
 #include "game/common.h"
+#include "game/mem.h"
 #include "game/res.h"
 #include "game/groundvis.h"
 #include "game/texture.h"
@@ -17,9 +18,6 @@
 extern "C" {
 u32 ReadTexturePixel(void* tex, int x, int y);
 void SetTexturePixelI4(void* tex, int x, int y, u32 color);
-u8 IsMemAllowedWhenDisabled(void);
-void MemAllowWhenDisabled(void);
-void MemForbidWhenDisabled(void);
 int GetWaterLayer(void);
 }
 
@@ -163,15 +161,9 @@ void CheckWeightMapSums(void) {
 
 void SaveMaterialMapTgas(void) {
     CheckWeightMapSums();
-    u8 was = IsMemAllowedWhenDisabled();
-    if (!was) {
-        MemAllowWhenDisabled();
-    }
+    HeapGuard guard;
     SaveWeightImage("matmap", 0);
     SaveWeightImage("matmap2", 3);
-    if (!was) {
-        MemForbidWhenDisabled();
-    }
 }
 
 void CheckWeightSum(const u8* w, int adj) {
