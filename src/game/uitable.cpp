@@ -82,7 +82,7 @@ StringList::~StringList(void) {
     delete[] items;
 }
 
-extern "C" void StringListAdd(StringList* sl, const char* s, char flag) {
+extern "C" void StringListAdd(StringList* sl, const char* s, int flag) {
     if (sl->used < sl->count) {
         strncpy(sl->items[sl->used], s, sl->len);
         int last = sl->len - 1;
