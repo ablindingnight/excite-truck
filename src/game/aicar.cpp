@@ -1871,7 +1871,7 @@ void fn_801964D0(AIDriver* d) {
     }
 }
 
-void GetGroundPointAndNormal(RVec3* pos, const RVec3* dir, int a);
+int GetGroundPointAndNormal(RVec3* pos, RVec3* normal, int flags);
 void SetCarPitchInput(CarBody* car, f32 pitch);
 void SetCarRollInput(CarBody* car, f32 roll);
 
