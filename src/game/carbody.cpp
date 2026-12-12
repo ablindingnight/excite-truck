@@ -605,7 +605,7 @@ void CarBody::Init(BodyDesc* d) {
         CbValueNode* axle = table->FindChild((i == 0 || i == 1) ? "Front" : "Rear");
         wheels[i].v3C = cd->wheel[i];
         wheels[i].v40 = In(axle->GetFloat("max_compression", 8.0f)) - wheels[i].v3C;
-        setup.wheels[i].travel = wheels[i].v3C;
+        setup.wheels[i].radius = wheels[i].v3C;
     }
     cd->mass = setup.mass / 0.4545f;
     cd->ix = setup.f04 / (0.4545f * 0.305f * 0.305f);
@@ -3092,12 +3092,12 @@ void AddCarTuningEntries(CarBody* p, TuneSink* t) {
     t->Add("Front Track", &body->f10, m, 0.1f, 5.0f, 0.01f);
     t->Add("Rear Track", &body->f14, m, 0.1f, 5.0f, 0.01f);
     t->Add("CG Height", &body->f20, m, -1.0f, 1.0f, 0.01f);
-    t->Add("Front Height", &body->wheels[0].height, m, 0.0f, 1.0f, 0.01f);
-    t->Add("Rear Height", &body->wheels[2].height, m, 0.0f, 1.0f, 0.01f);
+    t->Add("Front Height", &body->wheels[0].rideHeight, m, 0.0f, 1.0f, 0.01f);
+    t->Add("Rear Height", &body->wheels[2].rideHeight, m, 0.0f, 1.0f, 0.01f);
     t->Add("Front Springs", &body->wheels[0].spring, nm, 1000.0f, 50000.0f, 500.0f);
     t->Add("Rear Springs", &body->wheels[2].spring, nm, 1000.0f, 50000.0f, 500.0f);
-    t->Add("Front Damping", &body->wheels[0].damping, nsm, 500.0f, 10000.0f, 50.0f);
-    t->Add("Rear Damping", &body->wheels[2].damping, nsm, 500.0f, 10000.0f, 50.0f);
+    t->Add("Front Damping", &body->wheels[0].rebound, nsm, 500.0f, 10000.0f, 50.0f);
+    t->Add("Rear Damping", &body->wheels[2].rebound, nsm, 500.0f, 10000.0f, 50.0f);
     t->Add("Tire Grip", &body->f110, " G", 0.1f, 3.0f, 0.1f);
     t->Add("Tire Slip", &body->f114, "", 0.1f, 6.0f, 0.1f);
 }
@@ -3610,10 +3610,9 @@ void SetCarBodyScale(CarBody* p, f32 s) {
     p->setupA.f10 = p->setupB.f10 * k;
     p->setupA.f14 = p->setupB.f14 * k;
     p->setupA.f20 = p->setupB.f20 * k;
-    p->setupA.wheels[0].height = k * p->setupB.wheels[0].height;
-    p->setupA.wheels[1].height = k * p->setupB.wheels[1].height;
-    p->setupA.wheels[2].height = k * p->setupB.wheels[2].height;
-    p->setupA.wheels[3].height = k * p->setupB.wheels[3].height;
+    for (int i = 0; i < 4; ++i) {
+        p->setupA.wheels[i].rideHeight = k * p->setupB.wheels[i].rideHeight;
+    }
     ApplyCarSetup(p);
 }
 

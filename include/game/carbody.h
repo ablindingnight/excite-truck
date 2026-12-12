@@ -5,6 +5,7 @@
 #include "game/cardrawwheel.h"
 #include "game/rigid.h"
 #include "game/carstate.h"
+#include "game/wheelsetup.h"
 
 // The car body (0x2700 bytes; vtable emitted by carbody.cpp): the rigid body every car, net car and trailer is.
 // One declaration for carbody, netcar, springcar and trailer (port ODR work, 2026-11-16). carbody.cpp reaches
@@ -51,17 +52,6 @@ struct CbWheel {
 // Plain 3-vector without constructors: copies move words.
 typedef ValVec3 HVec;
 
-// One wheel's setup inside CbSetup.
-struct CbWheelSetup {
-    f32 height;   // offset 0x0 ("Front Height"/"Rear Height")
-    f32 spring;   // offset 0x4 ("Front Springs"/"Rear Springs")
-    s32 unk8;     // offset 0x8
-    f32 damping;  // offset 0xC ("Front Damping"/"Rear Damping")
-    s32 unk10[2];
-    f32 travel;   // offset 0x18 (the wheel's v3C)
-    s32 unk1C[2];
-};
-
 // Tuned car setup (0x138 bytes): read from the car's physics tables, kept twice in the body (0x32C, 0x464).
 struct CbSetup {
     f32 mass;                                                           // 0x00
@@ -69,7 +59,7 @@ struct CbSetup {
     s32 i34;                                                            // 0x34
     s32 i38[6];                                                         // 0x38
     f32 f50, f54, f58, f5C, f60, f64, f68, f6C, f70, f74, f78, f7C;    // 0x50
-    CbWheelSetup wheels[4];                                             // 0x80
+    WheelSetup wheels[4];                                             // 0x80
     f32 f110, f114, f118, f11C, f120, f124, f128;                       // 0x110
     HVec modelOffset;                                                   // 0x12C
 };
