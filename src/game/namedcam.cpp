@@ -309,7 +309,7 @@ struct RMtx;  // game/rmtx.h: loading's tips camera frame
 void GetTipsCamera(RMtx* out, f32* fov);
 
 extern "C" {
-CarBody* GetRaceCarRec(int car);
+RaceCarRec* GetRaceCarRec(int car);
 void UpdateCamMode(CamRec* c, u8* own, int idx);
 int IsArenaOver(void);
 CamRec* GetCameraRec(int slot);
