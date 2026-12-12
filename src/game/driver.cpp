@@ -35,25 +35,32 @@ void IdentRegisterField(s32 a, s32 b, void** ptr, u32 size, IdentFieldClear clea
 
 #include "game/vehcolor.h"
 
-struct LookVec : ValVec3 {
-    LookVec& operator=(const LookVec& o) {
-        x = o.x;
-        y = o.y;
-        z = o.z;
-        return *this;
-    }
-};
-
 struct PlayerLook {
-    u8 unk0;        // offset 0x0
-    LookVec unk4;   // offset 0x4
-    LookVec unk10;  // offset 0x10
-    LookVec unk1C;  // offset 0x1C
-    LookVec unk28;  // offset 0x28
-    LookVec unk34;  // offset 0x34
-    LookVec unk40;  // offset 0x40
-    LookVec unk4C;  // offset 0x4C
-    LookVec unk58;  // offset 0x58
+    u8 unk0;  // offset 0x0
+    f32 f04;  // offset 0x4
+    f32 f08;  // offset 0x8
+    f32 f0C;  // offset 0xC
+    f32 f10;  // offset 0x10
+    f32 f14;  // offset 0x14
+    f32 f18;  // offset 0x18
+    f32 f1C;  // offset 0x1C
+    f32 f20;  // offset 0x20
+    f32 f24;  // offset 0x24
+    f32 f28;  // offset 0x28
+    f32 f2C;  // offset 0x2C
+    f32 f30;  // offset 0x30
+    f32 f34;  // offset 0x34
+    f32 f38;  // offset 0x38
+    f32 f3C;  // offset 0x3C
+    f32 f40;  // offset 0x40
+    f32 f44;  // offset 0x44
+    f32 f48;  // offset 0x48
+    f32 f4C;  // offset 0x4C
+    f32 f50;  // offset 0x50
+    f32 f54;  // offset 0x54
+    f32 f58;  // offset 0x58
+    f32 f5C;  // offset 0x5C
+    f32 f60;  // offset 0x60
 };
 
 struct PlayerLookSlot {
