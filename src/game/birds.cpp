@@ -225,7 +225,7 @@ void FreeFlocks(void) {
 
 extern "C" {
 
-/* Helper name unproven */
+// Shared flock lookup for initialization, simulation and drawing.
 static inline Flock* FlockAt(int i) {
     return gBirdFlocks.data[i];
 }
@@ -281,7 +281,7 @@ void UpdateFlocks(void) {
     }
     gBirdLastTime = now;
     for (int i = 0; i < gBirdFlocks.n; i++) {
-        cur.f = gBirdFlocks.data[i];
+        cur.f = FlockAt(i);
         UpdateBoid(&cur.f->lead, &cur.f->pt);
         for (cur.j = 0; cur.j < GetFlockBirdCount(&cur.f->birds); cur.j++) {
             UpdateBoid(GetBoidAt(&cur.f->birds, cur.j), &cur.f->lead.pos);
@@ -393,7 +393,7 @@ inline void Flock::Draw(void) {
 extern "C" {
 void DrawBirds(void) {
     for (int i = 0; i < gBirdFlocks.n; i++) {
-        gBirdFlocks.data[i]->Draw();
+        FlockAt(i)->Draw();
     }
 }
 
