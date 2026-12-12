@@ -504,7 +504,7 @@ int RenderAchievementViewer(AchView* av) {
         if (cat == av->q.category) {
             iconColor[i] = 9;
             barColor[i] = 8;
-            vals[i] = (s32*)&av->level;
+            vals[i] = &av->level;
         } else {
             iconColor[i] = 10;
             barColor[i] = 11;
@@ -529,7 +529,7 @@ int RenderAchievementViewer(AchView* av) {
         MenuItem("back_trophy", (const char*)&backFace.owner->modelName, NoCaption()),
         MenuItem("achievement_icon", gAchievementCategories[av->index].name, NoCaption()),
         MenuItem("achievement_title", AchievementsGetCategoryName(av->q.category), NoCaption()),
-        MenuItem("achievement_value", (const char*)&av->valueText, NoCaption()),
+        MenuItem("achievement_value", av->valueText, NoCaption()),
         MenuItem("next_level_value", (const char*)&av->nextText, NoCaption()),
         MenuItem("increment_amt", toNext, NoCaption()),
         MenuItem("back_1", 0x14, &barColor[0], 0, 0),
