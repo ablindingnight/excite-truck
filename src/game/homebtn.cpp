@@ -32,7 +32,8 @@ void WPADControlMotor(s32 chan, u32 cmd);
 void* GetGxRenderMode(void);  // render mode
 void BeginGxFrame(void);
 void ClearGxScreen(u32 color, int a);
-void DrawColVtxTriangles(int a, int b, int c, int d);
+struct ColVtx;
+void DrawColVtxTriangles(ColVtx* verts, int unused, u16* idx, int n);
 void FinishGxFrame(void);
 void ResetGraphicsState(void);
 

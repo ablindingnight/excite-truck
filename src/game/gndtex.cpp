@@ -31,7 +31,8 @@
 #include <math.h>
 
 extern "C" {
-void DrawColVtxTriangles(int a, int b, int c, int d);
+struct ColVtx;
+void DrawColVtxTriangles(ColVtx* verts, int unused, u16* idx, int n);
 void SetupTextureGeneration(void);
 void SetupGroundLayersTev(void);
 void ResetTevSwapModes(void);
