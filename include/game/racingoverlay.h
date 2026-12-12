@@ -54,7 +54,7 @@ public:
     gArtSet* zoneArt;      // offset 0x40
     s32 zoneTex;      // offset 0x44
     TrackMap* map;    // offset 0x48
-    u8 units;         // offset 0x4C
+    bool units;       // offset 0x4C: synchronized boolean option
     ILayout* layout;   // offset 0x50
 };
 

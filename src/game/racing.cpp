@@ -48,7 +48,7 @@ void DrawTextElemDefault(TextElem* item);
 void DrawLayoutTextF(ILayout* layout, const char* name, const char* fmt, ...);
 void DrawTextElementf(TextElem* item, const char* fmt, ...);
 f32 GetPlayerViewBoxRight(int player);
-void SyncOptionBool(int type, const char* name, u8* out);
+void SyncOptionBool(int type, const char* name, bool* out);
 TrackMap* CreateTrackMap(int player);
 void FreeTrackMap(TrackMap* map);
 void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h);
