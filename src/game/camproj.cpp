@@ -63,7 +63,7 @@ void ResetCameraProjection(void) {
 
 void fn_801EA318(void) {}
 
-void InitRaceCameraProjection(int* event) {
+void InitRaceCameraProjection(s32* event) {
     gRaceCameraProjection.farPlane = 2250.0f;
     SetCameraFarPlane(gRaceCameraProjection.farPlane);
     gRaceCameraProjection.large = GetEventSizeClass(*event) == 2;
