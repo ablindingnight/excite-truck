@@ -1375,7 +1375,7 @@ inline int CrushMaster::DrawIntro(int view) {
 struct RVec3;
 extern "C" {
 DeityBlob* GetDeityCarByIndex(int car);
-u8 GetCarStartSlot(int car);
+s32 GetCarStartSlot(int car);
 void BreakOffDetachedParts(RaceCarRec* car);
 }
 
