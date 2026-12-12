@@ -4,7 +4,7 @@
 
 extern "C" {
 void ResetAllRandomGenerators(void);
-void InitializeTocLib(void);
+int InitializeTocLib(void);
 void ResourceEnd(void);
 void fn_80129C60(void);
 }
