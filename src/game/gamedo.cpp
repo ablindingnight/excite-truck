@@ -75,7 +75,7 @@ int fn_80204024(void);
 void ReloadTocLibrary(void);
 int GetRollCallPlayerCount(void);
 void ResetRollCall(void);
-void GetRollCallPlayer(int i, s32* vehicle, u32* color, int* pad);
+void GetRollCallPlayer(int i, u32* vehicle, u32* color, s32* pad);
 int MenuDoRollCall(int a);
 int ProcessMultiplayerEventChoice(s32* track, s32* eve, s32* difficulty);
 int fn_8024A4C4(s32* track, s32* eve, s32* difficulty);
@@ -187,8 +187,8 @@ void InitializePlayers(void) {
     SetNumPlayers(n);
     for (int i = 0; i < n; i++) {
         s32 id = GetDriver(i)->id;
-        s32 vehicle;
-        int pad;
+        u32 vehicle;
+        s32 pad;
         u32 color;
         GetRollCallPlayer(i, &vehicle, &color, &pad);
         SetPlayerController(pad, i);
