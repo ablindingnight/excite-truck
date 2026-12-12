@@ -102,7 +102,7 @@ const char* gNullLayoutName = "__null";
 extern "C" void ShowOkDialogWithPoll(const char* title, const char* message, int (*poll)(int*));
 extern "C" int ShowYesNoDialog(const char* title, const char* message, int (*poll)(int*), int defaultNo);
 extern "C" s32 IsSoundActive(void);
-extern "C" s32 ConvertTextRect(s32, s32, s32, s32, s32, s32, s32, s32);
+extern "C" void ConvertTextRect(int, const char*, int, int, int*, int*, int*, int*);
 extern "C" int gUISoundVoiceIndex;
 
 extern "C" s32 (*gUIDialogPoll)(s32 *);
@@ -1672,7 +1672,7 @@ inline void UIImageRef::Draw(int arg1, int arg2, int arg3, int arg4, int arg5, i
 }
 
 inline void UIImageRef::Rect(int arg1, int arg2, int* arg3, int* arg4, int* arg5, int* arg6) {
-    ConvertTextRect(flags, (s32)name, arg1, arg2, (s32)arg3, (s32)arg4, (s32)arg5, (s32)arg6);
+    ConvertTextRect(flags, name, arg1, arg2, arg3, arg4, arg5, arg6);
 }
 
 inline int UIImageRef::Frames(void) {
