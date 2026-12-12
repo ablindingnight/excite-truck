@@ -49,7 +49,7 @@ public:
 };
 
 extern "C" {
-void GetCameraPoseAndFov(int i, f32* pose, f32* fov);
+void GetCameraPoseAndFov(int i, CamPose* pose, f32* fov);
 }
 
 // A timed camera transition slot (0x50).
@@ -293,10 +293,10 @@ void SetNamedCamera(const char* name, int blend) {
 void ActivateNamedCamera(const char* name, int mode) {
     NamedCam* c = FindNamedCamera(name);
     if (mode == 1) {
-        f32 pose[12];
+        CamPose pose;
         f32 fov;
-        GetCameraPoseAndFov(0, pose, &fov);
-        StartNamedCamTransition((CamPose*)pose, &c->pose, 0, 0x22, fov, c->fov, 2.0f);
+        GetCameraPoseAndFov(0, &pose, &fov);
+        StartNamedCamTransition(&pose, &c->pose, 0, 0x22, fov, c->fov, 2.0f);
     } else {
         memcpy(&gLiveNamedCam, c, 0x48);
         gNamedCamTransitions[0].active = 0;
