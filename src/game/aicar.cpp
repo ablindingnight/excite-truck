@@ -143,7 +143,7 @@ public:
 
 extern "C" {
 CarBody* GetRaceCarRec(s32 id);
-void GetCarNumberString(s32 car, void* out);
+char* GetCarNumberString(int car, char* out);
 f32* GetLeague(int a);
 void SetAISpeedFactor(s32 car, f32 v);
 s32 GetSkillEntry(s32 car);
