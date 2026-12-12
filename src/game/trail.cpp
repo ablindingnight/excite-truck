@@ -5,6 +5,8 @@
 // Talks to: efxman, partman, event, trkefx, mrender, texture.
 #include <string.h>
 #include "game/common.h"
+
+struct PartSys;
 #include "game/efxman.h"
 #include "game/random.h"
 #include "game/trkefx.h"
@@ -149,11 +151,11 @@ void RegisterEventHandler(EventHandler h, u8 type);
 void EventUnInstallHandler(EventHandler h);
 TBody* GetEfxCar(int i);
 void RegisterEfxCallback(RacerHook h);
-s32 CreateParticleSystem(PartParams* d, const char* name, const char* tex);
-void DestroyParticleSystem(s32 sys);
-void EmitParticles(s32 sys, const ValVec3* pos, const ValVec3* vel);
-void EmitDustTrail(s32 sys, const RVec3* pos, const RVec3* vel, f32 a);
-void EmitParticleTrail(s32 sys, const ValVec3* pos, const ValVec3* vel, f32 a);
+PartSys* CreateParticleSystem(const PartParams* d, const void* owner, const char* tex);
+void DestroyParticleSystem(PartSys* sys);
+void EmitParticles(PartSys* sys, const ValVec3* pos, const ValVec3* vel);
+void EmitDustTrail(PartSys* sys, const ValVec3* pos, const ValVec3* vel, f32 a);
+void EmitParticleTrail(PartSys* sys, const ValVec3* pos, const ValVec3* vel, f32 a);
 int BeginBillboards(int n);
 void fn_802CE868(void);
 void DrawBillboardQuad(u32 color, u32 flags, f32 size, f32 x, f32 y, f32 z);
@@ -237,9 +239,9 @@ public:
     void InitEvent(const char* tex);
     void InitPaint(const char* tex);
 
-    s32 small;         // offset 0x4
-    s32 medium;        // offset 0x8
-    s32 event;         // offset 0xC
+    PartSys* small;         // offset 0x4
+    PartSys* medium;        // offset 0x8
+    PartSys* event;         // offset 0xC
     Paint* paint;      // offset 0x10
     DustState st[8];   // offset 0x14
 };
@@ -253,8 +255,8 @@ public:
     void InitSmall(const char* tex);
     void InitLarge(const char* tex);
 
-    s32 small;  // offset 0x4
-    s32 large;  // offset 0x8
+    PartSys* small;  // offset 0x4
+    PartSys* large;  // offset 0x8
 };
 
 class GrassTrail : public TrailSys {
@@ -265,7 +267,7 @@ public:
     virtual void Emit(const TRacer* r, int wheel);
     void Init(const char* tex);
 
-    s32 sys;  // offset 0x4
+    PartSys* sys;  // offset 0x4
 };
 
 class SandTrail : public TrailSys {
@@ -276,7 +278,7 @@ public:
     virtual void Emit(const TRacer* r, int wheel);
     void Init(const char* tex);
 
-    s32 sys;  // offset 0x4
+    PartSys* sys;  // offset 0x4
 };
 
 class WaterTrail : public TrailSys {
@@ -287,7 +289,7 @@ public:
     virtual void Emit(const TRacer* r, int wheel);
     void Init(const char* tex);
 
-    s32 sys;  // offset 0x4
+    PartSys* sys;  // offset 0x4
 };
 
 class MudTrail : public TrailSys {
@@ -300,7 +302,7 @@ public:
     virtual void Touch(const TrailEvent* e);
     void Init(const char* tex);
 
-    s32 sys;       // offset 0x4
+    PartSys* sys;       // offset 0x4
     f32 touch[8];  // offset 0x8
 };
 
@@ -309,7 +311,7 @@ struct TrailType {
     s32 type;
 };
 
-s32 gPaintTrailParticles;           // paint trail particles
+PartSys* gPaintTrailParticles;           // paint trail particles
 TrailSys* gTerrainTrails[8];  // per terrain
 
 static inline void Xform(RVec3* p, const TBody* b) {

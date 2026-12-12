@@ -7,6 +7,8 @@
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
+
+struct PartSys;
 #include "game/efxman.h"
 #include "game/driver.h"
 #include "game/random.h"
@@ -146,7 +148,7 @@ int IsLoading(void);
 extern "C" {
 WeatherCfg* GetWeatherDef(void);
 void RegisterEfxCallback(void (*cb)(const DropHit* hits, int n));
-void DestroyParticleSystem(s32 sys);
+void DestroyParticleSystem(PartSys* sys);
 u32 SetFogColor(u32 color);
 void ClearGxFogRange(void);
 
@@ -158,11 +160,11 @@ void SetDrawAlpha(f32 a);
 void DrawWholeModel(s32 model, const PlainValMatrix* f);
 void ResetTevAlpha(void);
 void fn_8028E61C(PartParams* d);
-s32 CreateParticleSystem(PartParams* d, const char* name, const char* tex);
+PartSys* CreateParticleSystem(const PartParams* d, const void* owner, const char* tex);
 ValueNode* GetEffectInfo(int i);
 int CheckEffectKeyExists(ValueNode* vn, const char* key);
 ValueNode* FindEffectNode(ValueNode* vn, const char* key);
-void EmitParticles(s32 sys, const PVec* pos, const ValVec3* vel);
+void EmitParticles(PartSys* sys, const PVec* pos, const ValVec3* vel);
 ValueTable* GetTrackEffectTable(int i);
 const PlainValMatrix* GetViewCamera(int view);
 int DidViewCut(int view);
@@ -196,7 +198,7 @@ f32 gRainTexLodBias = log2(2.0);
 SnowSystem* gSnowSystemPtr;
 RainSystem* gRainSystemPtr;
 s32 gMistCount;
-s32 gRainDropletParticles;
+PartSys* gRainDropletParticles;
 s32 gPrecipModel;
 s32 gPrecipWhiteTexture;
 f32 gPrecipDeltaTime;
