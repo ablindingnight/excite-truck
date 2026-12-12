@@ -10,15 +10,17 @@
 #include "game/moduletag.h"
 #include "game/plainvec.h"
 
+struct FlipBook;
+
 
 void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
 
 extern "C" {
-void* LoadFlipBookResource(const char* resource, ValueNode* config);
-void fn_80296D28(void* book);
-void InterpolateFlipbookFrame(void* book, f32 t, const ValVec3* pos);
-f32 GetFlipBookDuration(void* book);
+FlipBook* LoadFlipBookResource(const char* resource, ValueNode* config);
+void fn_80296D28(FlipBook* book);
+int InterpolateFlipbookFrame(FlipBook* book, f32 t, const ValVec3* pos);
+f32 GetFlipBookDuration(FlipBook* book);
 }
 
 // One kind of effect a sequence can place.
@@ -31,7 +33,7 @@ public:
 };
 
 /* Helper name unproven */
-static inline void* LoadBook(ValueNode* node) {
+static inline FlipBook* LoadBook(ValueNode* node) {
     const char* resource = node->GetValue("resource");
     return LoadFlipBookResource(resource, node->FindChild("config"));
 }
@@ -49,7 +51,7 @@ public:
     virtual void Play(f32 t, const ValVec3* pos) { InterpolateFlipbookFrame(book, t, pos); }
     virtual f32 GetLength(void) { return GetFlipBookDuration(book); }
 
-    void* book;  // offset 0x4
+    FlipBook* book;  // offset 0x4
 };
 
 typedef FXElem* (*FXElemFactory)(ValueNode* node);
