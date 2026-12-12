@@ -1144,7 +1144,7 @@ void InitDtk(void) {
 void fn_802E6B34(void) {
 }
 
-void fn_802E6B38(void* arg0, signed char* arg1) {
+void fn_802E6B38(int arg0, char* arg1) {
     *arg1 = 0;
 }
 
