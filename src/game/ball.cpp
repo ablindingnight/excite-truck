@@ -30,6 +30,7 @@
 #include "game/mathutil.h"
 #include "game/units.h"
 #include "game/tscale.h"
+#include "game/tadds.h"
 #include "game/phobnode.h"
 #include <math.h>
 
@@ -476,19 +477,12 @@ extern "C" void SetRMtxIdentity(RMtx* m) {
     m->Identity();
 }
 
-/* Helper name unproven: position k seconds ahead along the body velocity. */
-static inline RVec3 PredictPos(const RigidBody* b, f32 k) {
-    RVec3 p;
-    p.x = b->mtx.pos.x + b->vel.x * k;
-    p.y = b->mtx.pos.y + b->vel.y * k;
-    p.z = b->mtx.pos.z + b->vel.z * k;
-    return p;
-}
 
 void Ball::PickDrop(f32* xz, s16* h) {
     if (GetPhysicsRaceOpts()->type & 0x10000) {
         RigidBody* b = (RigidBody*)GetRaceCarRec(car);
-        RVec3 p = PredictPos(b, 2.0f);
+        RVec3 p;
+        TAddS(&p, &b->mtx.pos, &b->vel, 2.0f);
         f32 c = 10.0f;
         p += RVec3(GetRandomFloatInRange(4, -c, c), 0.0f, GetRandomFloatInRange(4, -c, c));
         xz[0] = p.x;
