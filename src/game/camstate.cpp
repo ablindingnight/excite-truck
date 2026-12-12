@@ -21,7 +21,7 @@
 
 
 extern "C" {
-void GetCurrentNamedCamPose(u8* a, u8* b);
+void GetCurrentNamedCamPose(CamPose* out, f32* fov);
 void CopyCameraFromPrevMode(int a, u8* p);
 }
 
@@ -472,7 +472,7 @@ void RestoreSavedCameraPose(CamRec* cr) {
     cr->fov = cr->f1D4;
 }
 
-void fn_80276044(u8* p) { GetCurrentNamedCamPose(p + 0x58, p + 0xBC); }
+void fn_80276044(CamRec* p) { GetCurrentNamedCamPose(&p->pose, &p->fov); }
 
 void fn_80276054(u8* p) { CopyCameraFromPrevMode(4, p); }
 
