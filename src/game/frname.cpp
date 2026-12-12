@@ -2,6 +2,7 @@
 // car icons ("caricona.art", "caricons0.tex", ...). Names are guesses apart from the strings.
 #include <string.h>
 #include "game/common.h"
+#include "game/vehchoice.h"
 #include "game/uiapi.h"
 #include "game/stats.h"
 #include "game/eve.h"
@@ -237,11 +238,7 @@ void FindBestRecordLine(RecordLine* r, u32 type) {
         r->name = e->node->GetValue("friendly_name");
         SafeSprintf(r->text, 1000, "%s - %s", r->track, r->name + 1);
         StatChoice c = s.GetChoice();
-        int color = c.color;
-        r->widget.valid = c.flag;
-        VehicleInfo* v = GetVehicle(c.vehicle);
-        r->widget.icon = r->widget.icons->Find(v->chassis);
-        r->widget.color = v->colors[color];
+        ConfigureRecordChoice(&r->widget, c);
         r->widget.visible = 1;
     }
     r->difficulty = bestD;

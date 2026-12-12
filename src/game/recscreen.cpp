@@ -5,6 +5,7 @@
 // Talks to: achview, frname, carpick, stats, locale, uidraw.
 #include <string.h>
 #include "game/common.h"
+#include "game/vehchoice.h"
 #include "game/uiapi.h"
 #include "game/grades.h"
 #include "game/race.h"
@@ -115,14 +116,6 @@ extern f32 __float_max[];  // FLT_MAX (MSL)
 extern "C" {
 s32 GetActiveWidgetWindow(void);
 
-/* Helper name unproven: read the existing saved choice without copying it. */
-static inline void ConfigureRecordChoice(RecordIcon* icon, const VehicleChoice& c) {
-    int color = c.color;
-    icon->valid = c.flag;
-    VehicleInfo* v = GetVehicle(c.vehicle);
-    icon->icon = icon->icons->Find(v->chassis);
-    icon->color = v->colors[color];
-}
 
 // Whether a record row shows its car icon. MWCC: an enum-typed local that holds a constant is not propagated
 // by the front end, so it stays a variable and the back end gives it its own `li` (literals share one register:
