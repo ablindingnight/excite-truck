@@ -36,6 +36,7 @@
 #include <revolution/VI/vi.h>
 #include "game/math_types.h"
 #include "game/plainvec.h"
+#include "game/pvec3a.h"
 #include "macros.h"
 #include "game/mathutil.h"
 #include "game/byteswap.h"
@@ -177,11 +178,6 @@ struct Fog {
     f32 farZ;      // offset 0x18
     u8 dirty;      // offset 0x1C
     u8 pad1D[3];
-};
-
-// A direction copied as words (array member).
-struct LightDir {
-    f32 v[3];
 };
 
 struct LightColors {
@@ -1061,7 +1057,7 @@ s32 AddLightSet(const PlainValMatrix* view) {
     gGxLightSetCount = n + 1;
     s->view = *view;
     s->colors = gGxLight.colors;
-    *(LightDir*)&s->dir = *(const LightDir*)&gGxLight.dir;
+    *(PVec3A*)&s->dir = *(const PVec3A*)&gGxLight.dir;
     s->scale = gGxLight.scale;
     return n + 1;
 }
@@ -1075,7 +1071,7 @@ void UseGxLightSet(u32 set) {
         gGxModelMatrix = s->view;
         gGxModelViewDirty = 1;
         gGxLight.colors = s->colors;
-        *(LightDir*)&gGxLight.dir = *(const LightDir*)&s->dir;
+        *(PVec3A*)&gGxLight.dir = *(const PVec3A*)&s->dir;
         gGxLight.scale = s->scale;
         gGxLight.dirty = 1;
     } else {
