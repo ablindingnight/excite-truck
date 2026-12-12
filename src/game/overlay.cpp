@@ -91,7 +91,7 @@ int GetViewCount(void);
 void ClearDashRows(void);
 extern s32 gScreenWidth;
 extern s32 gScreenHeight;
-void GetViewRect(int* x, int* y, int* w, int* h, int player);
+void GetViewRect(s32* x, s32* y, s32* w, s32* h, int player);
 int GetRaceState(void);
 }  // extern "C"
 extern "C" {
@@ -547,10 +547,10 @@ void DrawOverlays(void) {
     GameOverlay* overlay2;
     GameOverlay* overlay;
     int j;
-    int x;
-    int y;
-    int w;
-    int h;
+    s32 x;
+    s32 y;
+    s32 w;
+    s32 h;
 
     for (i = 0; i < n; i++) {
         SetRaceInfoPlayer(i);
