@@ -30,7 +30,7 @@ s32 SetFogEnabled(s32 mode);
 void BeginGroundMaterial(int);  // u8 prepass in gndtex.cpp: retail passes IsCrystalMode's int without truncating
 void EndGroundMaterial(void);
 s32 GetWeightTexture(int layer);
-void DrawGroundLayer(void* verts, int nverts, u16* idx, int n, int first, int layer);
+void DrawGroundLayer(void* verts, int nverts, const u16* idx, int n, int first, int layer);
 void DrawPrio999Decals(void* verts, int n);
 void DrawTransparentObjects(void* verts, int n);
 struct BoneCmd;
