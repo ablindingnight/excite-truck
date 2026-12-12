@@ -188,7 +188,7 @@ void SetRaceState(int a);
 }  // extern "C"
 extern "C" {
 void StartGreenFlag(void);
-f32 CalculateTimeDifference(IdealFollower* a, IdealFollower* b);
+f32 CalculateTimeDifference(const IdealFollower* a, const IdealFollower* b);
 
 int GetCarIdByPlace(int place);
 int IsDeityCarPlayer(int car);

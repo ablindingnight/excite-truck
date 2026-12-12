@@ -853,7 +853,7 @@ DeityCar* GetDeityCar(int id);
 void InitCarStart(CbDescBlock* pose, s32 car, s32 player);
 void ClearCarStuck(CarBody* p);
 void ApplyCarSetupToPhysics(s32 id, u8* mass);
-void RestoreDamageState(CarBody* p, CarState* q);
+void RestoreDamageState(CarBody* p, const CarState* q);
 s32* GetWeatherDef(void);
 void StartCarWipers(CarBody* p);
 
@@ -3031,7 +3031,7 @@ void fn_8018A174(CarBody* p) { p->f2650 = 4.0f; }
 extern CarElem* gCarElems;  // carelem.cpp: one per car
 
 extern "C" {
-void RestoreDamageState(CarBody* p, CarState* q);
+void RestoreDamageState(CarBody* p, const CarState* q);
 void RestoreCarDamage(CarBody* p);
 void ApplyCarSetupToPhysics(s32 id, u8* mass);
 

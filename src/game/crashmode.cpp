@@ -37,7 +37,7 @@ ILayout* LoadOverlayLayout(const char* name);    // load layout
 Sound2D* CreateSound2D(const char* name, int flags);
 void DrawArtElem(const ArtElem* a, u32 color, s32 tex);
 void DrawBlendedTextElement(const TextElem* a, const TextElem* b, const char* fmt, f32 t, ...);  // t is named in ovlayout's definition
-void DrawGartElemSolid(GartElem* e);
+void DrawGartElemSolid(const GartElem* e);
 void AwardBetaCar(int id, int kind, f32 v);
 int IsCarRacing(int car);
 GameUI* GetGameMode(void);

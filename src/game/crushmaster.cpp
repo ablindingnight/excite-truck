@@ -899,7 +899,7 @@ void DrawLayoutArtByName(ILayout* l, const char* box, const char* set, int part)
 
 extern "C" {
 void RestoreCarDamage(RaceCarRec* car);
-void PlaceCarOnGround(CarPlace* r, V2* pos, V2* dir);
+void PlaceCarOnGround(CarPlace* r, const V2* pos, const V2* dir);
 f32 GetTimeToGreenFlag(void);  // race time
 }  // extern "C"
 

@@ -132,8 +132,8 @@ void ScaleVector2f(V2* r, const V2* a, f32 s);
 void AddVector2D(V2* r, const V2* a, const V2* b);
 f32 CalculateDistanceSquared(const V2* a, const V2* b);
 Bound* ParseBoundPoints(ValueNode* n);
-int IsPointInBound(Bound* b, f32 x, f32 y);
-V2 CalculateBoundCenter(Bound* b);
+int IsPointInBound(const Bound* b, f32 x, f32 y);
+V2 CalculateBoundCenter(const Bound* b);
 f32 GetUndeformedGroundHeight(f32 x, f32 z);  // ground height
 u8* GetRaceCarRec(int car);
 void LoadBoosterAreas(BoostMan* m);
