@@ -309,7 +309,7 @@ static inline void MulVec(ValVec3* out, const RMtx* mtx, const RVec3* v) {
 
 extern "C" {
 
-void GetGroundPointAndNormal(const RVec3* pos, RVec3* normal, int a);
+int GetGroundPointAndNormal(ValVec3* pos, ValVec3* normal, int a);
 
 void TransformTreeMatrix(RMtx* src, RMtx* dst, RVec3* normal, const TRot* r, const TreeType* t) {
     src->pos.x = r->x;
