@@ -19,7 +19,7 @@
 
 extern "C" {
 void AddMemCardChunk(u32 code, int unk, void* buf, u32 size, void (*cb)(int));
-void FormatIntegerWithSuffix(s32 value, char* buf);
+char* FormatIntegerWithSuffix(s32 value, char* buf);
 }
 
 void* operator new(size_t size, const char* tag);
