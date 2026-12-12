@@ -18,11 +18,13 @@
 
 // Camera: common.h's PlainValMatrix.
 // WeatherDef: game/weather.h.
+struct VisTest;  // visibility handle defined by gx.cpp
+
 // A camera-facing sprite; pos holds its projected screen position.
 struct Sprite {
     RVec3 pos;    // offset 0x0
     s32 tex;     // offset 0xC
-    void* obj;   // offset 0x10
+    VisTest* obj;   // offset 0x10
     u8 visible;  // offset 0x14
     u32 color;   // offset 0x18
     f32 radius;  // offset 0x1C
@@ -48,11 +50,11 @@ f32 GetSkyParallaxScale(void);
 int SetFogEnabled(int on);
 void TransformWorldToScreen(const RVec3* p, RVec3* out);
 int IsScreenPointVisible(const RVec3* p, f32 r);
-void* AllocateVisibilityTest(void* tex, f32 scale);
-void FreeVisTest(void* obj);
-int UpdateVisTest(void* obj, const RVec3* p);
+VisTest* AllocateVisibilityTest(void* tex, f32 scale);
+void FreeVisTest(VisTest* obj);
+int UpdateVisTest(VisTest* obj, const ValVec3* p);
 void fn_802D3BB0(void* obj);
-void DrawVisTestQuad(void* obj, f32 radius, const RVec3* p, const RVec3* u, const RVec3* v, u32 color);
+void DrawVisTestQuad(VisTest* obj, f32 radius, const ValVec3* p, const ValVec3* u, const ValVec3* v, u32 color);
 extern s32 gScreenWidth;  // screen width
 }
 
