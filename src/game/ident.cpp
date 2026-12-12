@@ -17,7 +17,7 @@
 
 extern "C" {
 void AddMemCardChunk(u32 code, u32, void* buf, s32 size, void (*cb)(int));
-void IsCareerModeActive(void);
+int IsCareerModeActive(void);
 }
 
 typedef void (*IdentCallback)(int slot, int event);
