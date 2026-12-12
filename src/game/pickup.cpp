@@ -28,7 +28,7 @@
 #include <math.h>
 
 extern "C" {
-void SnapToGroundWithHint(s16* h, f32* pos);
+int SnapToGroundWithHint(s16* h, f32* pos);
 }
 
 void* operator new(size_t size, const char* tag);
