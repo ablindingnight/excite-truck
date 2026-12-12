@@ -3,6 +3,7 @@
 // Assets: uifnt_o.gtx, mapgems.art.
 // Talks to: gtext, gart, mrender, carreg, dashhelper.
 #include "game/common.h"
+#include "game/gtext.h"
 #include "game/csreplay.h"
 #include "game/interlude.h"
 #include "game/carrival.h"
@@ -50,15 +51,13 @@ struct TagSlot {
 };
 
 extern "C" {
-s32 gTextGetFont(const char* name);  // load font
-void ReleaseGTextFont(s32 font);
 TagCar* GetCarInfo(int car);
 int GetHumanPlayerCount(void);
 void TransformWorldToScreen(const ValVec3* p, ValVec3* out);
 int IsScreenPointVisible(ValVec3* p, f32 margin);
 TagCam* GetCameraPose(int view);
 const char* FormatIntegerWithSuffix(int place, char* buf);
-void DrawOutlinedTextF(s32 font, u32 color, int flags, const char* fmt, f32 x, f32 y, f32 z, f32 scale, f32 alpha, ...);
+void DrawOutlinedTextF(GTextFont* font, u32 color, int flags, const char* fmt, f32 x, f32 y, f32 z, f32 scale, f32 alpha, ...);
 TagReg* FindCarRegEntry(s32 id);
 int IsRegUserActive(TagReg* r);
 s32 GetRegUserSlot(TagReg* r);
@@ -66,7 +65,7 @@ int IsRegUserListed(TagReg* r);
 void qsort(void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));
 }
 
-s32 gCarTagFont;    // font
+GTextFont* gCarTagFont;    // font
 gArtSet* gCarTagGemArt;  // gem art
 TagSlot lbl_804BD5D8[8];
 
