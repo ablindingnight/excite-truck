@@ -63,7 +63,7 @@ int PlayMovieFile(const char* movie);
 
 void LoadOptionsFile(void);
 void InitVideo(int);
-void InitializeSoundManager(void);
+int InitializeSoundManager(void);
 void InitializeUIDrawingContext(void);
 void InstallMemCardDialogs(void);
 void LoadEscapeSequenceData(void);
