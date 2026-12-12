@@ -77,8 +77,8 @@ int GetRollCallPlayerCount(void);
 void ResetRollCall(void);
 void GetRollCallPlayer(int i, s32* vehicle, u32* color, int* pad);
 int MenuDoRollCall(int a);
-int ProcessMultiplayerEventChoice(int* track, int* eve, int* difficulty);
-int fn_8024A4C4(int* track, int* eve, int* difficulty);
+int ProcessMultiplayerEventChoice(s32* track, s32* eve, s32* difficulty);
+int fn_8024A4C4(s32* track, s32* eve, s32* difficulty);
 SessionScreen* FilterAvailableCars(int a);
 int SelectVehicleAndColor(s32* vehicle, u32* color, int a, SessionScreen* screen, int b);
 void LeagueClearPlayer(int slot);
@@ -198,9 +198,9 @@ void InitializePlayers(void) {
 }
 
 void RunMultiplayerEvents(void) {
-    int track = 0;
-    int eve = 0;
-    int difficulty = 0;
+    s32 track = 0;
+    s32 eve = 0;
+    s32 difficulty = 0;
     while (ProcessMultiplayerEventChoice(&track, &eve, &difficulty)) {
         ResetRollCall();
         if (MenuDoRollCall(1) != 1) {
@@ -224,9 +224,9 @@ void RunPlayerRace(void) {
     s32 id = GetDriver(0)->id;
     s32 vehicle = GetVehicle(GetDriver(0)->vehicle)->id;
     u32 color = GetDriver(0)->color;
-    int track = 0;
-    int eve = 0;
-    int difficulty = 0;
+    s32 track = 0;
+    s32 eve = 0;
+    s32 difficulty = 0;
     while (fn_8024A4C4(&track, &eve, &difficulty)) {
         if (ChooseRaceVehicle(&id, &vehicle, &color, 0)) {
             u8 skip = gUseSoloRace;
