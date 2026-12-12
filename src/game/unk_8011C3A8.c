@@ -869,7 +869,7 @@ void CheckReadHuff4SBundle(Bundle8011 *b, BitReader8011 *bits) {
     bits->count = count;
 }
 
-void CheckReadDelta16Bundle(void *arg0, void *arg1) {
+void CheckReadDelta16Bundle(Bundle8011 *bundle, BitReader8011 *reader) {
     s32 n;
     u32 count;
     u32 *bits;
@@ -880,11 +880,11 @@ void CheckReadDelta16Bundle(void *arg0, void *arg1) {
     u32 width, mask, code, order, tmp, tmp2;
     s32 run;
 
-    if (*(u32 *)arg0 != *(u32 *)((u8 *)arg0 + 4)) return;
-    bitCount = *(u32 *)((u8 *)arg1 + 8);
-    width = *(u32 *)((u8 *)arg0 + 0x28);
-    bits = *(u32 **)((u8 *)arg1 + 4);
-    value = *(u32 *)arg1;
+    if (bundle->cur != bundle->end) return;
+    bitCount = reader->count;
+    width = bundle->countBits;
+    bits = reader->next;
+    value = reader->value;
     if (bitCount < width) {
         u32 next = *bits++;
         count = (value | (next << bitCount)) & (0xFFFFFFFFU >> (32 - width));
@@ -896,9 +896,9 @@ void CheckReadDelta16Bundle(void *arg0, void *arg1) {
         bitCount -= width;
     }
     if (count != 0) {
-        dst = *(s16 **)((u8 *)arg0 + 0x2C);
-        if (*(s32 *)((u8 *)arg0 + 0xC) != 0) {
-            width = *(u32 *)((u8 *)arg0 + 8) - 1;
+        dst = (s16 *)bundle->data;
+        if (bundle->signMask != 0) {
+            width = (u32)bundle->valueBits - 1;
             if (bitCount < width) {
                 u32 next = *bits++;
                 val = (value | (next << bitCount)) & (0xFFFFFFFFU >> (32 - width));
@@ -915,7 +915,7 @@ void CheckReadDelta16Bundle(void *arg0, void *arg1) {
                 if (tmp & 1) val = -val;
             }
         } else {
-            width = *(u32 *)((u8 *)arg0 + 8);
+            width = (u32)bundle->valueBits;
             if (bitCount < width) {
                 u32 next = *bits++;
                 val = (value | (next << bitCount)) & (0xFFFFFFFFU >> (32 - width));
@@ -928,8 +928,8 @@ void CheckReadDelta16Bundle(void *arg0, void *arg1) {
             }
         }
         *dst = val;
-        *(s16 **)arg0 = *(s16 **)((u8 *)arg0 + 0x2C);
-        *(s16 **)((u8 *)arg0 + 4) = *(s16 **)((u8 *)arg0 + 0x2C) + count;
+        bundle->cur = bundle->data;
+        bundle->end = (u8 *)((s16 *)bundle->data + count);
         count--;
         dst++;
         while (count != 0) {
@@ -976,13 +976,13 @@ void CheckReadDelta16Bundle(void *arg0, void *arg1) {
             count -= n;
         }
     } else {
-        dst = *(s16 **)((u8 *)arg0 + 0x2C);
-        *(s16 **)((u8 *)arg0 + 4) = dst;
-        *(s16 **)((u8 *)arg0) = dst + 2;
+        dst = (s16 *)bundle->data;
+        bundle->end = (u8 *)dst;
+        bundle->cur = (u8 *)(dst + 2);
     }
-    *(u32 **)((u8 *)arg1 + 4) = bits;
-    *(u32 *)arg1 = value;
-    *(u32 *)((u8 *)arg1 + 8) = bitCount;
+    reader->next = bits;
+    reader->value = value;
+    reader->count = bitCount;
 }
 
 s32 getbunsize(s32 arg0, u32 arg1, u32 arg2, u32 arg3) {
