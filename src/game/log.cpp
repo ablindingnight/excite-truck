@@ -2,19 +2,19 @@
 // fatal paths (ABEND / PANIC). Names are guesses apart from the strings.
 // The log file is "log.log". Talks to: file, version.
 #include "game/common.h"
+#include "game/file.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include <stdarg.h>
 
 extern "C" {
-s32 FileCreate(const char* name);  // open file
-void FileClose(s32* f);           // close file
+int FileCreate(const char* name);  // open file
 void exit(int code);
 }
 
 const char* GetBuildString(void);
 
-s32 gLogFile = -1;
+int gLogFile = -1;
 
 extern "C" {
 
