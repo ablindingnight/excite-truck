@@ -15,6 +15,8 @@
 #include "game/menustate.h"
 #include "game/gamedb.h"
 #include "game/keycode.h"
+#include "game/gtext.h"
+#include "game/image.h"
 
 
 // MenuItem: game/menu.h.
@@ -24,16 +26,7 @@ int UIDoMappedDialog(MenuDesc* desc, int x, int y, int a);
 int RepGetRating(void);                   // reputation rating
 const char* GetCarClassNameById(s32 id);
 void CalculateScreenPosition(f32* x, f32* y, int a, int b);  // element position
-int gTextGetFont(const char* name);              // load font
-void ReleaseGTextFont(int font);
-int GetGTextFontHeight(int font);  // font height
-void DrawColoredText(const char* text, int font, f32 x, f32 y, u32 color, int flags, f32 scale, f32 z, f32 alpha);
-void PrintFormattedText(int font, u32 color, int flags, const char* fmt, f32 x, f32 y, f32 z, f32 scale,
-                 f32 alpha, ...);
-int gxGetImage(const char* name);  // load image
-void ReleaseImage(int image);
-int GetImageWidth(int image);  // image width
-void DrawImageFrame(int image, int frame, f32 x, f32 y, f32 z);
+
 }
 
 
@@ -115,8 +108,8 @@ public:
     int downFlash;   // offset 0xA4
     s32 upTime;      // offset 0xA8
     s32 downTime;    // offset 0xAC
-    int font;        // offset 0xB0
-    int image;       // offset 0xB4
+    GTextFont* font; // offset 0xB0
+    void* image;    // offset 0xB4
 };
 
 }  // namespace
