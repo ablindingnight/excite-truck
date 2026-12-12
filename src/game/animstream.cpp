@@ -13,6 +13,7 @@
 #include "game/math_types.h"
 #include "game/mathutil.h"
 #include "game/valmatrix_mul.h"
+#include "game/quat.h"
 #include <math.h>
 
 void* operator new(size_t size, const char* tag);
@@ -330,11 +331,7 @@ void LoadAnimationFrameData(AnimInst* a, f32 dt) {
         f32 u = (time - t0) / d;
         u = Clamp01(u);
         if (i > 0) {
-            f32 s = 1.0f - u;
-            a->pose[i].x = b->q0.x * s + b->q1.x * u;
-            a->pose[i].y = b->q0.y * s + b->q1.y * u;
-            a->pose[i].z = b->q0.z * s + b->q1.z * u;
-            a->pose[i].w = b->q0.w * s + b->q1.w * u;
+            LerpQ(&a->pose[i], &b->q0, &b->q1, u);
             f32 n = 1.0f / (f32)sqrt(a->pose[i].x * a->pose[i].x + (a->pose[i].y * a->pose[i].y + (a->pose[i].w * a->pose[i].w + a->pose[i].z * a->pose[i].z)));
             a->pose[i].x *= n;
             a->pose[i].y *= n;

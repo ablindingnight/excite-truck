@@ -211,14 +211,6 @@ static inline void ScaleQ(Quat* o, const Quat* a, f32 k) {
     o->w = a->w * k;
 }
 
-// Helper name/API unproven. Complete quaternion weighted blend.
-static inline void LerpQ(Quat* q, const Quat* a, const Quat* b, f32 f) {
-    f32 g=1.0f-f;
-    q->x=a->x*g+b->x*f;
-    q->y=a->y*g+b->y*f;
-    q->z=a->z*g+b->z*f;
-    q->w=a->w*g+b->w*f;
-}
 
 int EvalPathFollower(PathFollower* p, RMtx* m, V3* vel, V3* angvel) {
     PathKey* a = 0;
