@@ -1,3 +1,4 @@
+#include "game/arrayref.h"
 // Challenge event path screen (0x8025FE8C-0x80262FCC): the challenge map
 // ("EventPath:CHALLENGE_DIFFICULTY_%d_UNLOCKED", "EventPath:CONGRATULATIONS"), its title/message
 // popup, the "%s/%s" progress counters and the list descriptors behind it. Names are guesses apart
@@ -267,35 +268,19 @@ public:
 };
 
 // Node lists with inline storage for 6 events / 3 difficulties.
-struct NodeVec6 {
+struct NodeVec6 : ArrayRef<EventNode*> {
     inline NodeVec6(void);  // weak, emitted after use
-    ~NodeVec6(void) {
-        data = 0;
-        count = 0;
-        cap = 0;
-    }
-    EventNode*& Next(void) { return data[count++]; }  /* Helper name unproven */
-    void Push(EventNode* p) { Next() = p; }
+    ~NodeVec6(void) {}
+    void Push(EventNode* p) { *ArrayRef<EventNode*>::Next() = p; }
     EventNode*& operator[](int i) { return data[i]; }
-    EventNode** data;  // offset 0x0
-    s32 count;         // offset 0x4
-    s32 cap;           // offset 0x8
     EventNode* buf[6]; // offset 0xC
 };
 
-struct NodeVec3 {
+struct NodeVec3 : ArrayRef<LevelNode*> {
     inline NodeVec3(void);  // weak, emitted after use
-    ~NodeVec3(void) {
-        data = 0;
-        count = 0;
-        cap = 0;
-    }
-    LevelNode*& Next(void) { return data[count++]; }  /* Helper name unproven */
-    void Push(LevelNode* p) { Next() = p; }
+    ~NodeVec3(void) {}
+    void Push(LevelNode* p) { *ArrayRef<LevelNode*>::Next() = p; }
     LevelNode*& operator[](int i) { return data[i]; }
-    LevelNode** data;  // offset 0x0
-    s32 count;         // offset 0x4
-    s32 cap;           // offset 0x8
     LevelNode* buf[3]; // offset 0xC
 };
 
