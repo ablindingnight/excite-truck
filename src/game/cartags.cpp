@@ -35,11 +35,6 @@ struct TagCar {
     s32 regId;  // offset 0xAC
 };
 
-struct TagCam {
-    u8 pad0[0x24];
-    ValVec3 pos;  // offset 0x24
-};
-
 struct TagReg {
     u8 pad0[0xE8];
     s32 regId;  // offset 0xE8
@@ -55,7 +50,7 @@ TagCar* GetCarInfo(int car);
 int GetHumanPlayerCount(void);
 void TransformWorldToScreen(const ValVec3* p, ValVec3* out);
 int IsScreenPointVisible(ValVec3* p, f32 margin);
-TagCam* GetCameraPose(int view);
+ValMatrix* GetCameraPose(int view);
 const char* FormatIntegerWithSuffix(int place, char* buf);
 void DrawOutlinedTextF(GTextFont* font, u32 color, int flags, const char* fmt, f32 x, f32 y, f32 z, f32 scale, f32 alpha, ...);
 TagReg* FindCarRegEntry(s32 id);
@@ -109,14 +104,14 @@ void DrawCarGemIcon(int car, int gem, f32 t) {
 }
 
 int CompareCameraDistances(const void* pa, const void* pb) {
-    TagCam* cam = GetCameraPose(GetCurrentViewIndex());
+    ValMatrix* cam = GetCameraPose(GetCurrentViewIndex());
     ValVec3 p = GetCarInfo(*(const int*)pa)->obj->pos;
     f32 da;
     p.y += 2.0f;
-    da = PSVECSquareDistance(&p, &cam->pos);
+    da = PSVECSquareDistance(&p, &cam->origin);
     p = GetCarInfo(*(const int*)pb)->obj->pos;
     p.y += 2.0f;
-    if (da > PSVECSquareDistance(&p, &cam->pos)) {
+    if (da > PSVECSquareDistance(&p, &cam->origin)) {
         return -1;
     }
     return 1;
@@ -162,7 +157,7 @@ void DrawCarPlaceTags(void) {
             ValVec3 scr;
             p.y += lift;
             TransformWorldToScreen(&p, &scr);
-            d = PSVECSquareDistance(&p, (&GetCameraPose(GetCurrentViewIndex())->pos));
+            d = PSVECSquareDistance(&p, (&GetCameraPose(GetCurrentViewIndex())->origin));
             if (IsScreenPointVisible(&scr, 0.0f)) {
                 char buf[8];
                 u32 color = AlphaRGB(LerpRange(nearDist, farDist, 1.0f, 0.0f, d), 0xFFFFFF);
