@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include "game/strcat.h"
 #include "game/common.h"
+#include "game/simpletga.h"
 #include "game/file.h"
 #include "game/kernel.h"
 #include "game/mem.h"
@@ -75,11 +76,6 @@ struct Stat {
     u32 peak;         // offset 0x24
 };
 
-struct Image {
-    s32 w;        // offset 0x0
-    s32 h;        // offset 0x4
-    u32* pixels;  // offset 0x8
-};
 
 struct CursorState {
     s32 op;  // offset 0x0
@@ -154,8 +150,6 @@ void DrawGartElemBox(GartElem* b, u32 color);
 void DrawTextElemDefault(TextElem* e);
 void DrawLayoutTextF(ILayout* l, const char* name, const char* fmt, ...);
 ILayout* LoadOverlayLayout(const char* name);
-Image* LoadTextureImage(const char* path);
-void FreeSimpleTGA(Image* img);
 void fn_80204048(V2* a, V2* b);
 void fn_8020404C(void);
 void fn_80204044(s32 v, f32 x, f32 z);
@@ -526,10 +520,10 @@ const char* GetBrushPath(int mode) {
 // PROVISIONAL: image-pixel getter boundary, inputs, row local, and returned-value ownership are inferred.
 
 // PROVISIONAL: column-worker inputs/boundary and column-owned borrowed row-counter lifetime are inferred.
-static inline void CopyBrushColumn(Brush* b, Image* img, u32 x, u32& y) {
+static inline void CopyBrushColumn(Brush* b, SimpleTGA* img, u32 x, u32& y) {
     for (y = 0; y < b->h; y++) {
-        u32 row = img->h - 1 - y;
-        u32 px = img->pixels[row * img->w + x];
+        u32 row = img->height - 1 - y;
+        u32 px = img->pixels[row * img->width + x];
         u32 m = (px >> 8) & 0xFF;
         u32 c0 = px & 0xFF;
         if (c0 > m) {
@@ -560,10 +554,10 @@ static inline void LoadBrushFiles(char* name, char* path, const char* dir, int h
         {
             HeapGuard guard;
             SafeSprintf(path, 0x40, "%s%s", dir, name);
-            Image* img = LoadTextureImage(path);
+            SimpleTGA* img = LoadTextureImage(path);
             if (img) {
-                b->w = img->w;
-                b->h = img->h;
+                b->w = img->width;
+                b->h = img->height;
                 if (b->w * b->h > 0x100) {
                     b->w = b->w > 16 ? 16 : b->w;
                     b->h = b->h > 16 ? 16 : b->h;

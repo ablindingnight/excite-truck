@@ -4,6 +4,7 @@
 // Talks to: texture, drtex, simpletga, res; used by faninfo and the terrain editor.
 #include <string.h>
 #include "game/common.h"
+#include "game/simpletga.h"
 #include "game/mem.h"
 #include "game/res.h"
 #include "game/groundvis.h"
@@ -21,17 +22,7 @@ void SetTexturePixelI4(void* tex, int x, int y, u32 color);
 int GetWaterLayer(void);
 }
 
-struct WeightImage {
-    int w;     // offset 0x0
-    int h;     // offset 0x4
-    u32* data; // offset 0x8
-};
 
-extern "C" {
-WeightImage* CreateSimpleTGAImage(int w, int h);
-void FreeSimpleTGA(WeightImage* img);
-int save_simple_tga(const char* name, const WeightImage* img);
-}
 
 u8 gLayerWeightsFixed;        // weights fixed (one layer everywhere)
 s32 gLayerWeightTextureHandles[6];    // weight texture handles
@@ -74,7 +65,7 @@ void WriteLayerWeightPixels(short x, short z, const u8* weights, const u8* old) 
 }
 
 void SaveWeightImage(const char* name, int base) {
-    WeightImage* img = CreateSimpleTGAImage(512, 512);
+    SimpleTGA* img = CreateSimpleTGAImage(512, 512);
     if (img) {
         for (int x = 0; x < 512; x++) {
             for (int z = 0; z < 512; z++) {
@@ -84,8 +75,8 @@ void SaveWeightImage(const char* name, int base) {
                         pixel |= ((ReadTexturePixel(gGroundWeightTextures[base + k], x, z) >> 8) & 0xFF) << (k * 8);
                     }
                 }
-                int y = img->h - 1 - z;
-                img->data[y * img->w + x] = pixel;
+                int y = img->height - 1 - z;
+                img->pixels[y * img->width + x] = pixel;
             }
         }
         char path[0x80];

@@ -3,6 +3,7 @@
 // the centre) and saving it as "roadopac.tga". Names are guesses apart from the strings.
 // Talks to: texture, drtex, simpletga, res.
 #include "game/common.h"
+#include "game/simpletga.h"
 #include "game/res.h"
 #include "game/texture.h"
 #include "game/moduletag.h"
@@ -12,20 +13,10 @@ extern "C" {
 void SetTexturePixelI4(void* tex, int x, int y, u32 color);
 }
 
-// An editable 32-bit image.
-struct OpacImage {
-    s32 w;      // offset 0x0
-    s32 h;      // offset 0x4
-    u32* data;  // offset 0x8
-};
 
-extern "C" {
-void FreeSimpleTGA(OpacImage* img);
-int save_simple_tga(const char* name, const OpacImage* img);
-}
 
 s32 gRoadOpacityTexture;
-OpacImage* gRoadOpacityImage;
+SimpleTGA* gRoadOpacityImage;
 
 extern "C" {
 
@@ -74,9 +65,9 @@ void SetRoadOpacityPixel(int x, int z, u32 v) {
         u32 c = ARGB(v, v, v, v);
         s16 px = WorldToRoadOpacityPixel(x);
         s16 pz = WorldToRoadOpacityPixel(z);
-        OpacImage* im = gRoadOpacityImage;
-        int row = im->h - 1 - pz;
-        im->data[px + row * im->w] = c;
+        SimpleTGA* im = gRoadOpacityImage;
+        int row = im->height - 1 - pz;
+        im->pixels[px + row * im->width] = c;
         SetTexturePixelI4(GetGxTexture(gRoadOpacityTexture), px, pz, c);
     }
 }

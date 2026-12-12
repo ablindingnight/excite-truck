@@ -3,6 +3,7 @@
 // painted maps with it. Called from: lweight, roadopac, tedash.
 #include <string.h>
 #include "game/common.h"
+#include "game/simpletga.h"
 #include "game/mem.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -28,11 +29,6 @@ struct TGAHeader {
     u8 descriptor;    // offset 0x11
 };
 
-struct SimpleTGA {
-    s32 width;    // offset 0x0
-    s32 height;   // offset 0x4
-    u32* pixels;  // offset 0x8
-};
 
 
 extern "C" {
