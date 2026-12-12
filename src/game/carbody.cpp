@@ -849,12 +849,6 @@ void CarBody::Reset(void) {
 }
 
 
-// The body's spring points and their velocities (162 each).
-struct CbSprings {
-    u8 pad0[0x5FC];
-    RVec3 pts[162];   // offset 0x5FC
-    RVec3 vels[162];  // offset 0xD94
-};
 
 extern "C" {
 void SetCarBodyScale(CarBody* p, f32 s);
