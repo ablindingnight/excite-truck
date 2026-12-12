@@ -17,6 +17,8 @@
 // DVDFileInfo: the SDK's.
 
 
+class FileSystem;
+
 // The file interface: all pure apart from the empty destructor.
 // NOTE (natural form, user-approved 2026-12-01): this unit emits a dead weak table the retail linker strips, as retail did; main.dol is byte-identical, only this object's .data score in objdiff drops.
 class File {
@@ -30,7 +32,7 @@ public:
     virtual int Seek(s32 pos) = 0;
     virtual int Skip(s32 n) = 0;
     virtual void Flush(void) = 0;
-    virtual void* Disk(void) = 0;
+    virtual FileSystem* Disk(void) = 0;
     virtual ~File(void) {}
 };
 
@@ -110,7 +112,7 @@ public:
         return 0;
     }
     virtual s32 Size(void) { return size; }
-    virtual void* Disk(void) { return disk; }
+    virtual FileSystem* Disk(void) { return disk; }
     virtual s32 Read(void* dst, s32 len) {
         if (len == 0) {
             return 0;
