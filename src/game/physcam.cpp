@@ -486,7 +486,7 @@ void ApplyCamShake(u8* shake, f32* a, f32* b, f32* c);
 void UpdateFunkyFov(u8* funky, u32 t, int a, int fresh, f32 fov);
 void CalculateEasedPosition(u8* funky, f32* a, f32* b, f32* c, f32* d);
 void UpdateCameraRumble(u8* rumble, int a, f32* frame, u8* tv, CarBody* car);
-void UpdateTracksideCamera(CamRec* p, f32* w, TvCamera* tv, f32 fov);
+void UpdateTracksideCamera(CamRec* p, const f32* w, const f32* eye, f32 fov);
 void UpdateCameraOrientation(CamRec* p, f32 fov, f32 dist, f32 zoom, f32 stiff);
 void AdjustCameraForGround(CamRec* p, f32* move);
 void fn_80274E94(CamRec* p);
@@ -527,7 +527,7 @@ static inline void TvLerp3(ValVec3* out, const ValVec3& a, const ValVec3& b, f32
 /* Helper name unproven: the type 12 camera, like UpdateFixedTvCamera (its w is this helper's local in retail). */
 static inline void UpdateAimedTvCamera(CamRec* p, f32 fov, TvCamera* tv) {
     RVec3 w = GetTvCameraAngles(tv);
-    UpdateTracksideCamera(p, &w.x, tv, fov);
+    UpdateTracksideCamera(p, &w.x, &tv->pos.x, fov);
 }
 
 void UpdateTvCamera(int mode, CamRec* r) {
