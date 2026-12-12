@@ -1079,9 +1079,10 @@ public:
     virtual void Award(f32 v, RaceCarRec* rc, int kind) {
         if (kind == 3) {
             int i;
-            f32 t = v;
+            union { f32 value; s32 word; } payload;
+            payload.value = v;
             active = 1;
-            handle = *(s32*)&t;
+            handle = payload.word;
             for (i = 0; i < 8; i++) {
                 if (i == rc->index) {
                     targets[i].car = -1;
