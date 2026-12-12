@@ -179,7 +179,6 @@ struct Shard {
 
 class ShardSys {
 public:
-    u32 ShadeColor(Mat3& r, Vec& light);
 public:
     ShardSys(int n);
     ~ShardSys(void);
@@ -767,15 +766,7 @@ void ShardSys::Step(void) {
     count = out - pts;
 }
 
-/* Helper name unproven: alpha from the light angle, white colour. */
-inline u32 ShardSys::ShadeColor(Mat3& r, Vec& light) {
-    u32 color;
-    f32 d = PSVECDotProduct(&r.y, &light);
-    int al = (int)(192.0f * (d * d));
-    al = MAX(al, 0);
-    color = MIN(al, 0xFF) << 24 | 0xFFFFFF;
-    return color;
-}
+
 
 void ShardSys::Draw(void) {
     if (count < 1) {
@@ -792,7 +783,9 @@ void ShardSys::Draw(void) {
             Mat3 r;
             TScale(&a, &s->axis, now - s->t);
             SetRotVec(&r, a);
-            u32 color = ShadeColor(r, light);
+            f32 d = PSVECDotProduct(&r.y, &light);
+            int al = (int)(192.0f * (d * d));
+            u32 color = ARGB(ClampByte(al), 0xFF, 0xFF, 0xFF);
             Vec p;
             AddStripDrawVertex(s->pos.x, s->pos.y, s->pos.z, 0.0f, 1.0f, color, 0);
             TAddS(&p, &s->pos, &r.x, 0.1f);
