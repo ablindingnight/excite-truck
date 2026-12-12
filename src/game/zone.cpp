@@ -955,27 +955,27 @@ int CheckGateCrossing(ZoneCar* zm, int car) {
 }
 
 
-struct Watcher {
-    u8 pad0[0x18];
-    ZoneVec3 dir;  // offset 0x18
-    ZoneVec3 pos;  // offset 0x24
-};
 
-int CheckGateProximity(const Gate* g, const Watcher* w, f32* out) {
+
+
+
+
+
+int CheckGateProximity(const Gate* g, const PlainValMatrix* w, f32* out) {
     ZoneVec3 mid = g->Center();
     ZoneVec3 d;
-    d.x = mid.x - w->pos.x;
-    d.y = mid.y - w->pos.y;
-    d.z = mid.z - w->pos.z;
+    d.x = mid.x - w->origin.x;
+    d.y = mid.y - w->origin.y;
+    d.z = mid.z - w->origin.z;
     f32 dist2 = PSVECDotProduct(&d, &d);
     int r = 0;
     if (dist2 < 525.0f * 525.0f) {
-        r = PSVECDotProduct(&d, &w->dir) > -0.1f;
+        r = PSVECDotProduct(&d, &w->basis.z) > -0.1f;
         if (!r) {
-            d.x = g->b.x - w->pos.x;
-            d.y = g->b.y - w->pos.y;
-            d.z = g->b.z - w->pos.z;
-            r = PSVECDotProduct(&d, &w->dir) > -0.1f;
+            d.x = g->b.x - w->origin.x;
+            d.y = g->b.y - w->origin.y;
+            d.z = g->b.z - w->origin.z;
+            r = PSVECDotProduct(&d, &w->basis.z) > -0.1f;
         }
         if (r && out) {
             *out = dist2;
@@ -1426,7 +1426,7 @@ extern "C" void fn_8013EB0C(ZoneMaster* zm, int car) {
 }
 
 extern "C" {
-Watcher* GetCameraMatrix(void);
+PlainValMatrix* GetCameraMatrix(void);
 void DrawGateBarSegment(PlainVec3* a, PlainVec3* b, s32 tex, f32 t, int d, int e, int f, int g);
 void SnapToGroundWithHint(s16* h, ZoneVec3* p);
 void SpawnFireAt(ZoneVec3* p);
@@ -1441,7 +1441,7 @@ void DrawFormattedString(u32 color, int size, const char* text, f32 scale, f32 x
 }
 
 /* Helper name unproven: the watcher's position. */
-static inline ZoneVec3* WatcherPos(void) { return &GetCameraMatrix()->pos; }
+static inline ValVec3* WatcherPos(void) { return &GetCameraMatrix()->origin; }
 
 /* Helper name unproven: the bar drawn above the next gate (endpoints copied as plain vectors). */
 inline void ZoneMaster::DrawGateBar(const PlainVec3& from, const PlainVec3& to, f32 t) {
@@ -1513,7 +1513,7 @@ void ZoneMaster::DrawEffects(void) {
     struct { u32 k; int ok; } sp_;  /* Struct unproven: fields of a small local (MWCC numbers struct fields as temps; structpair.py) */
     int i;
     f32 d2;
-    Watcher* w;
+    PlainValMatrix* w;
     int nRing;
     GateHit* h;
     int nPlain;
