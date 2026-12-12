@@ -47,7 +47,7 @@ struct BoostArea {
     BoostArea(void);
     ~BoostArea(void) { Free(); }
     void Build(Bound* b);
-    int Index(int x, int y) const { return x * ny + y; }  /* Helper name unproven */
+    int Index(int x, int y) const { return x * ny + y; }  // Grid index shared by construction and rendering.
     BoostVtx* Vtx(int x, int y) {
         return &verts[Index(x, y)];
     }
@@ -282,7 +282,7 @@ static inline int AddArea(BoostMan* m, ValueNode* n) {  /* Helper name unproven 
             for (y = 0; y < a->ny; y++) {
                 t = (f32)y / (f32)(a->ny - 1);
                 Vec2 p(LerpV2(l, r, t));
-                BoostVtx* vt = &a->verts[x * a->ny + y];
+                BoostVtx* vt = &a->verts[a->Index(x, y)];
                 SetVtx(vt, &p);
                 vt->color = -1;
                 vt->u = t;
