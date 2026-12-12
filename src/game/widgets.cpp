@@ -306,7 +306,7 @@ extern "C" {
 
 void RefreshNavSelection(UIWidget*);
 
-struct LargeImage355 {char base[0x244];float x,y,width,height;int frame;const char* name;bool flag;char pad25d[3];void* image;int resource;};
+
 extern int gScreenWidth,gScreenHeight;
 int IsWidescreen();
 struct RollingRow;
@@ -2097,7 +2097,7 @@ void MenuImage::Slot28(void) {
  asset->alpha=(1.0f)-alpha;float zero=(0.0f);if(asset->alpha>zero&&image){FullDrawStatePrefix scope;const UIContext* context=GetTopUIContext();CombineUIContexts(&scope,asset,context);AppendNodeToUIList(&scope);DrawImageWithParams(image,0,x,y,zero,width,height);PopUIContext();}}
 void MenuImage::Slot7C(void) {
  if(selected==list->cur)alpha=(0.0f);else alpha=(1.0f);UIWidget::Slot7C();}
-MovieWidget::MovieWidget(WidgetDesc* desc,const char* name) : UIWidget(desc) {LargeImage355* f=(LargeImage355*)this;f->name=0;f->flag=0;f->resource=-2;f->image=0;
+MovieWidget::MovieWidget(WidgetDesc* desc,const char* name) : UIWidget(desc) {this->name=0;notify=0;context=reinterpret_cast<void*>(-2);callback=0;
  if(!IsWidescreen()&&Slot78()>600&&bottom-this->top>460){
  int left=gScreenWidth/2+Round(1.3333333f*(float)(this->left-gScreenWidth/2));
  int top=gScreenHeight/2+Round((float)(this->top-gScreenHeight/2));
@@ -2105,8 +2105,8 @@ MovieWidget::MovieWidget(WidgetDesc* desc,const char* name) : UIWidget(desc) {La
  int height=Round((float)(bottom-this->top));
  this->left=left;this->top=top;right=left+width;bottom=top+height;
  }
- CalculateScreenPosition(&f->x,&f->y,this->left,this->top);f->width=(float)Slot78();f->height=(float)(bottom-this->top);
- if(name)f->name=name;else f->name=desc->name;bool flag=desc->fielda4!=0;f->frame=0;f->flag=flag;}
+ CalculateScreenPosition(&this->x,&this->y,this->left,this->top);this->width=(float)Slot78();this->height=(float)(bottom-this->top);
+ if(name)this->name=name;else this->name=desc->name;bool flag=desc->fielda4!=0;movie=0;notify=flag;}
 MovieWidget::~MovieWidget(void) {if(movie)FreeMovieInfo(movie);}
 void MovieWidget::Slot7C(void) {UIWidget::Slot7C();if(!movie){if(name){movie=OpenMoviePlayInfo(name,!notify);if(!movie&&notify){if(!callback||callback(context))SetWidgetWindowResult(reinterpret_cast<int>(context));}}}else{if(notify&&fn_802ED040(movie)){if(!callback||callback(context))SetWidgetWindowResult(reinterpret_cast<int>(context));}if(name&&!fn_802ECF90(movie,name)){FreeMovieInfo(movie);DebugPrint("MovieWidget: loading '%s'",name);movie=OpenMoviePlayInfo(name,!notify);}}if(movie)UpdateMovie(movie);}
 void MovieWidget::Slot80(void) {UIWidget::Slot80();if(movie)UpdateMovie(movie);}
