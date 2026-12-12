@@ -11,11 +11,9 @@
 #include "game/soundsample.h"
 #include "game/strcopy.h"
 #include "game/keycode.h"
+#include "game/file.h"
 
 extern "C" {
-s32 CreateFileFromName(const char* name);       // create
-void FilePrintf(s32 fd, const char* fmt, ...);  // file printf
-void FileClose(s32* fd);                       // close
 s32 GetSoundSampleCount(void);
 SoundSample* GetSoundSample(int i);
 void fn_802E6B38(int i, char* buf);
@@ -29,7 +27,7 @@ s32 gSoundDashSelection;  // selection
 extern "C" {
 
 void SaveSoundSampleData(void) {
-    s32 fd = CreateFileFromName("sounds.txt");
+    int fd = CreateFileFromName("sounds.txt");
     if (fd != -1) {
         int i;
         FilePrintf(fd, "tabular samples\r\n");
