@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
+#include "game/res.h"
 #include "game/log.h"
 #include "game/locale.h"
 #include "game/moduletag.h"
@@ -13,8 +14,6 @@
 #include "game/byteswap.h"
 
 extern "C" {
-void* ResourceGet(const char* name, u32 tag, u32* version, u32* size, int flags, u8* swapped);
-void ReleaseResource(void* res);
 }
 
 void* operator new(size_t size, const char* tag);
@@ -61,8 +60,8 @@ extern "C" {
 
 LytFile* LoadLayoutFile(const char* name) {
     u32 version;
-    u32 size;
-    u8 swapped;
+    s32 size;
+    bool swapped;
     LytFile* f = (LytFile*)ResourceGet(name, 'LAYT', &version, &size, 0, &swapped);
     if (f) {
         if (version != 5) {

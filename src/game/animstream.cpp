@@ -5,6 +5,7 @@
 // Talks to: res (resources), boneset and model (applying the pose).
 #include <string.h>
 #include "game/common.h"
+#include "game/res.h"
 #include "game/model.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -68,8 +69,6 @@ struct AnimInst {
 };
 
 extern "C" {
-void* ResourceGet(const char* name, u32 type, u32* version, u32* size, u8* first, u8* swapped);
-void ReleaseResource(void* res);
 void* CreateResourceStreamBuf(u32 size);
 void FreeResourceStreamBuf(void* b);
 int OpenStreamBuf(void* b, const char* name, u32 type, u32* version);
@@ -176,9 +175,9 @@ void FreeAnimationInstance(AnimInst* a) {
 }
 
 AnimRes* LoadAnimationResource(const char* name) {
-    u32 size = 0;
-    u8 first = 0;
-    u8 swapped = 0;
+    s32 size = 0;
+    bool first = 0;
+    bool swapped = 0;
     u32 ver;
     AnimRes* r = (AnimRes*)ResourceGet(name, 'Anim', &ver, &size, &first, &swapped);
     if (!r) {

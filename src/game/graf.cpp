@@ -4,6 +4,7 @@
 // lightning flash overlay. Names are guesses apart from the strings.
 // Talks to: model, mlist, mrender, groundvis, res, efxman, world.
 #include "game/common.h"
+#include "game/res.h"
 #include "game/world.h"
 #include "game/mrender.h"
 #include "game/log.h"
@@ -105,9 +106,6 @@ public:
 };
 
 extern "C" {
-void* ResourceGet(const char* name, u32 type, u32* version, u32* size, u8* first, u8* swapped);
-void ReleaseResource(void* res);
-int ResourceExists(const char* name);
 void mrModelFixup(void* res, const char* name);
 s32 GetOrCreateModelInstance(const char* tag, void* res, int a, int b);
 void BuildModelDisplayLists(void* res);
@@ -442,9 +440,9 @@ void DestroyGModelHandler(GModelHandler** slot) {
 }
 
 int LoadGrafResource(const char* name) {
-    u8 swapped;
-    u8 first;
-    u32 size;
+    bool swapped;
+    bool first;
+    s32 size;
     u32 ver;
     gGrafResource = (GrafRes*)ResourceGet(name, 'GRAF', &ver, &size, &first, &swapped);
     if (gGrafResource) {

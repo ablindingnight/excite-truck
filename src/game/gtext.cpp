@@ -6,6 +6,7 @@
 // text drawn later in-game. Names are guesses apart from the strings.
 // Talks to: gart, texture, res, uidraw, mrender; used by every menu and HUD screen.
 #include "game/common.h"
+#include "game/res.h"
 #include "game/uidraw.h"
 #include "game/texture.h"
 #include "game/valtable.h"
@@ -105,9 +106,6 @@ typedef void (*DrawFn)(const char* s, GTextFont* f, f32 x, f32 y, f32 z, f32 h, 
 extern "C" {
 extern "C++" void* operator new(unsigned long size, const char* tag);
 extern "C++" void* operator new[](unsigned long size, const char* tag);
-int ResourceExists(const char* name);       // file exists
-void* ResourceGet(const char* name, u32 type, u32* version, u32* size, u8* first, u8* swapped);
-int ReleaseResource(void* p);
 s32 LoadTextureResourceHeader(const char* name, const char* data);
 
 void SetUIVertex(UIVert* v, u32 color, f32 x, f32 y, f32 z, f32 u, f32 w);
@@ -576,9 +574,9 @@ GTextFont* gTextGetFont(const char* name) {
         e->font->outline = LoadOutlineFont(name);
         return e->font;
     }
-    u8 ok = 0;
-    u8 swapped = 0;
-    u32 size = 0;
+    bool ok = 0;
+    bool swapped = 0;
+    s32 size = 0;
     u32 version;
     GTextFont* f = (GTextFont*)ResourceGet(name, 'GTEX', &version, &size, &ok, &swapped);
     if (f != NULL) {
