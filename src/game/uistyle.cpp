@@ -126,7 +126,6 @@ void GetStampOffset(u32,int*,int*);
 }
 
 template<class T> static inline T StyleMinimum(const T& a,const T& b) {return a<b?a:b;}
-template<class T> static inline T StyleMaximum(const T& a,const T& b) {return a>b?a:b;}
 
 extern "C" {
 

@@ -4,6 +4,7 @@
 // from the strings.
 // Talks to: sfline, ground, model, world.
 #include "game/common.h"
+#include "game/mathutil.h"
 #include "game/res.h"
 #include "game/sfline.h"
 #include "game/ground.h"
@@ -93,7 +94,7 @@ bool fn_802A9048(void) {
     return r;
 }
 
-static inline f32 ZMax(const f32& a, const f32& b) { return a > b ? a : b; }
+
 
 void SetZoneLine(const V2* pos, const V2* dir) {
     V2 n = *dir;
@@ -121,7 +122,7 @@ void SetZoneLine(const V2* pos, const V2* dir) {
     gZoneLineMatrix.origin.x *= 0.5f;
     gZoneLineMatrix.origin.y *= 0.5f;
     gZoneLineMatrix.origin.z *= 0.5f;
-    gZoneLineMatrix.origin.y = ZMax(gZoneLineStart.y, gZoneLineEnd.y);
+    gZoneLineMatrix.origin.y = StyleMaximum(gZoneLineStart.y, gZoneLineEnd.y);
     gZoneLineMatrix.basis.x.x = gZoneLineEnd.x - gZoneLineStart.x;
     gZoneLineMatrix.basis.x.y = gZoneLineEnd.y - gZoneLineStart.y;
     gZoneLineMatrix.basis.x.z = gZoneLineEnd.z - gZoneLineStart.z;

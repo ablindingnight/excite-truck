@@ -46,4 +46,7 @@ inline double AbsD(double x) { return __fabs(x); }
 // |x| of a float through AbsD. Retail has this body as a separate function (0x8017F70C, physdriver).
 inline f32 AbsFloat(f32 x) { return AbsD(x); }
 
+// Existing value-returning generic maximum, shared with the UI style evaluators.
+template<class T> static inline T StyleMaximum(const T& a,const T& b) {return a>b?a:b;}
+
 #endif
