@@ -76,8 +76,8 @@ struct Stat {
 };
 
 struct Image {
-    u32 w;        // offset 0x0
-    u32 h;        // offset 0x4
+    s32 w;        // offset 0x0
+    s32 h;        // offset 0x4
     u32* pixels;  // offset 0x8
 };
 
