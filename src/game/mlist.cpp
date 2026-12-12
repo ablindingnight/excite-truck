@@ -66,10 +66,13 @@ struct MLSphere {
 };
 
 // B (0x20): a box tested against the eye, gated by its sphere.
-struct MLBox {
-    ValVec3 ext;    // offset 0x0
-    u16 sphere;   // offset 0xC
+struct MLBoxExt {
+    f32 x, y, z;
+    u16 sphere;
     u16 padE;
+};
+struct MLBox {
+    MLBoxExt ext;    // offset 0x0
     ValVec3 c;      // offset 0x10
     f32 pad1C;
 };
@@ -226,15 +229,15 @@ extern "C" {
 void DebugDrawMListBox(const Mtx33* r, F4 a, F4 b, F4 c) {}
 
 u8 CheckBoxFrustumCull(const MLBox* e, MVec4 eye, f32 a, f32 b) {
-    MVec4 w;
+    MLBoxExt w;
     ValVec3 d;
-    MVec4 v = *(MVec4*)&e->ext;
+    MLBoxExt v = e->ext;
     memcpy(&w, &v, sizeof(w));
     d.x = eye.x - e->c.x;
     d.y = eye.y - e->c.y;
     d.z = eye.z - e->c.z;
     f32 r = b * (a + PSVECDotProduct(&d, &d));
-    MVec4 u = w;
+    MLBoxExt u = w;
     u32 code = 0;
     if (u.x > r) {
         code |= 1;
@@ -390,7 +393,7 @@ static inline void Invert(PlainValMatrix* out, const PlainValMatrix* m) {
 }
 
 static inline u8 CullBox(const MLBox* e, const u8* vis, const MVec4& eye, f32 a, f32 b) {  // name unproven
-    return vis[e->sphere] ? CheckBoxFrustumCull(e, eye, a, b) : 0;
+    return vis[e->ext.sphere] ? CheckBoxFrustumCull(e, eye, a, b) : 0;
 }
 void CalcMList(MList* m, int unused, const MMtx* mats, int n, f32 a, f32 b) {
     SetScratchOwner("mlist: calc");
