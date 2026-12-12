@@ -8,6 +8,7 @@
 #include "game/common.h"
 #include "game/physics.h"
 #include "game/ident.h"
+#include "game/options.h"
 #include "game/kernel.h"
 #include "game/popup.h"
 #include "game/ovlayout.h"
@@ -57,9 +58,6 @@ ILayout* LoadOverlayLayout(const char* name);  // load layout
 void DrawLayoutTextF(ILayout* l, const char* name, const char* fmt, ...);
 void DrawArtElem(ArtElem* a, u32 color, s32 tex);
 void DrawBetaPopupStub(int x, int y, int size);
-void GetOrSetOptionFloat(int section, const char* name, f32* v);
-void SyncOptionInt(void* prefs, const char* name, u32* v);
-void SetOptionInt(void* prefs, const char* name, u32 v);
 Sound2D* CreateSound2D(const char* name, int flags);
 s32 AllocateVolumeHandle(const char* name);
 void FreeVolumeHandle(s32* h);
@@ -78,7 +76,7 @@ void DismissPopup(void);
 
 PopupDef gPopupDefs[9];
 FixedArr<PopupDef, 8> gQueuedPopups;  // queued popups
-u32 gPopupsSeen;          // seen bits
+s32 gPopupsSeen;          // seen bits synchronized through options
 s32 gNextQueuedPopup;          // next queued popup
 ValueTable* gPopupTable;  // popups.val
 s32 gCurrentPopup;          // current popup
@@ -88,7 +86,7 @@ s32 gNextInstructionSound;
 Sound2D* gTutorialInstructionSounds[4];  // tut_instr.sfx
 s64 gPopupStartTime = -1;     // when the current popup came up
 
-static inline void* Prefs(void) { return (u8*)IdentGetCurrentSlot() + 0xC; }
+static inline int Prefs(void) { return IdentGetCurrentSlot() + 0xC; }
 
 static inline void DrawRing(f32 y, f32 x, f32 r) {
     DrawOverlayArc(x, y, r, 0.0f, 0xFFC8C800, 1000, 1.5707964f, -6.2831855f / 1000.0f, -1, 0.0f, 0.0f, 1.0f,
