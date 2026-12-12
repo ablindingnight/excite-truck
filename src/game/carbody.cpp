@@ -667,12 +667,14 @@ void CarBody::Init(BodyDesc* d) {
     ResetCarBody(this);
 }
 
+struct Joint;
+
 extern "C" {
 
 Corner* AllocateCornerFromPool(void);
-s32 CreateJoint(s32 model, const char* name, s32 a);
-HVec* GetJointBaseOrigin(s32 joint);
-void FreeJoint(s32 joint);
+Joint* CreateJoint(int model, const char* name, int flags);
+ValVec3* GetJointBaseOrigin(Joint* joint);
+void FreeJoint(Joint* joint);
 }  // extern "C"
 void* operator new(unsigned long n, const char* tag);
 extern "C" {
@@ -716,9 +718,9 @@ void BuildCarBodyCollision(CarBody* p, CarDesc* desc) {
     f32 invMass = 0.5f / mass;
     damp = 0.3f;
     GetModelBounds(p->model, &minX, &maxX, &minY, &maxY, &minZ, &maxZ);
-    s32 wheel = CreateJoint(p->model, "wheel", -1);
+    Joint* wheel = CreateJoint(p->model, "wheel", -1);
     if (wheel) {
-        HVec* o = GetJointBaseOrigin(wheel);
+        ValVec3* o = GetJointBaseOrigin(wheel);
         AddBodyCorner(p, RVec3(o->x, maxY + p->offset.y + In(4.0f), o->z), 2.0f * stiff);
         AddBodyCorner(p, RVec3(-o->x, maxY + p->offset.y + In(4.0f), o->z), 2.0f * stiff);
         FreeJoint(wheel);
