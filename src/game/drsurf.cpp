@@ -37,7 +37,6 @@ void SetAlphaPassState(int pass);
 void UpdateGxDrawState(void);
 void ApplyGxTexState(void);
 const V3* GetGxLightDir(void);  // light direction
-void LCLoadData(void* dst, const void* src, u32 n);
 }
 
 void* operator new[](size_t size, const char* tag);
