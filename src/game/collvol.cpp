@@ -183,28 +183,26 @@ s32 CollVolume::FillPacket(RPacket* p) {
         q[2] = inv * (m[0][1] - m[1][0]);
     } else {
         qp = q;
-        /* Helper type unproven (Codex, review 2026-11-21): a local i/j/k record; each initial index is consumed by the diagonal selection */
-        struct AxisSelection { int i; int j; int k; };
-        AxisSelection axes;
+        int axes[3];
         f32 r;
         f32 inv;
-        axes.k = 2;
-        axes.j = 1;
-        axes.i = 0;
-        if (m[axes.j][axes.j] > m[axes.i][axes.i]) {
-            axes.i = axes.j;
+        axes[2] = 2;
+        axes[1] = 1;
+        axes[0] = 0;
+        if (m[axes[1]][axes[1]] > m[axes[0]][axes[0]]) {
+            axes[0] = axes[1];
         }
-        if (m[axes.k][axes.k] > m[axes.i][axes.i]) {
-            axes.i = axes.k;
+        if (m[axes[2]][axes[2]] > m[axes[0]][axes[0]]) {
+            axes[0] = axes[2];
         }
-        axes.j = (axes.i + 1) % 3;
-        axes.k = (axes.j + 1) % 3;
-        r = sqrt(1.0f + (m[axes.i][axes.i] - (m[axes.j][axes.j] + m[axes.k][axes.k])));
+        axes[1] = (axes[0] + 1) % 3;
+        axes[2] = (axes[1] + 1) % 3;
+        r = sqrt(1.0f + (m[axes[0]][axes[0]] - (m[axes[1]][axes[1]] + m[axes[2]][axes[2]])));
         inv = 0.5f / r;
-        qp[axes.i] = 0.5f * r;
-        qp[3] = inv * (m[axes.j][axes.k] - m[axes.k][axes.j]);
-        qp[axes.j] = inv * (m[axes.i][axes.j] + m[axes.j][axes.i]);
-        qp[axes.k] = inv * (m[axes.i][axes.k] + m[axes.k][axes.i]);
+        qp[axes[0]] = 0.5f * r;
+        qp[3] = inv * (m[axes[1]][axes[2]] - m[axes[2]][axes[1]]);
+        qp[axes[1]] = inv * (m[axes[0]][axes[1]] + m[axes[1]][axes[0]]);
+        qp[axes[2]] = inv * (m[axes[0]][axes[2]] + m[axes[2]][axes[0]]);
     }
     th = acos(q[3]);
     sn = sin(th);
