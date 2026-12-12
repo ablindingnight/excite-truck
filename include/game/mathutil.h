@@ -29,7 +29,7 @@ inline u32 AlphaRGB(f32 a, u32 rgb) { return ((int)(255.0f * a) << 24) | rgb; }
 inline f32 Mul(f32 a, f32 b) { return a * b; }
 inline f32 DegToRad(f32 d) { return 0.017453292f * d; }
 
-inline f32 MaxF(f32 a, f32 b) { return a > b ? a : b; }
+#include "game/maxf.h"
 inline f32 MinF(f32 a, f32 b) { return a < b ? a : b; }
 inline int MaxI(int a, int b) { return a > b ? a : b; }
 inline int MinI(int a, int b) { return a < b ? a : b; }

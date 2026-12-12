@@ -5,6 +5,7 @@
 #include "game/rvec.h"
 #include "game/rmtx.h"
 #include "game/collshape.h"
+#include "game/maxf.h"
 
 // The collision shape classes (sphcoll.cpp defines their members and emits their vtables). One declaration for
 // every unit that builds or uses them (port ODR work, 2026-11-16). Constructors other units inline are declared
@@ -64,11 +65,10 @@ public:
 
 // A flat sphere ('FLSR', 0x5C bytes; vtable __vt__15FlatSphereShape): radius `across` across its axis, `along`
 // along it; bounded by the larger. Built only by obstacles' inlined constructor.
-inline f32 FlatSphereBound(f32 a, f32 b) { return a > b ? a : b; }  // helper name unproven
 class FlatSphereShape : public SphereShape {
 public:
     FlatSphereShape(CollVolume* o, const RMtx* m, f32 k, f32 s, f32 a, f32 b, const PlainRVec3& c)
-        : SphereShape(o, m, k, s, FlatSphereBound(a, b), c) {
+        : SphereShape(o, m, k, s, MaxF(a, b), c) {
         across = a;
         along = b;
         type = 'FLSR';
