@@ -6,6 +6,8 @@
 #include "game/caricontable.h"
 #include "game/gart.h"
 #include "game/menustate.h"
+#include "game/gamedb.h"
+#include "game/vehchoice.h"
 
 class RecordIcon : public MenuState {
 public:
