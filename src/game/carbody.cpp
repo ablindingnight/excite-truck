@@ -2599,7 +2599,7 @@ extern "C" {
 
 extern f32 gPhysicsTickAlpha;  // render interpolation factor between the last two physics steps
 extern s32 gPhysicsFrame;  // frame counter
-void UpdateCarDamageModel(CarBody* p, u8* m);
+void UpdateCarDamageModel(CarBody* p, CarDrawState* m);
 s32 GetCarGear(CarBody* p);
 void FillCarFlappingParts(CarBody* p, CarDrawState* m);
 
@@ -2722,7 +2722,7 @@ void CarBody::FillDrawState(u8* buf) {
     m->f2CC = this->f26CC;
     m->f2D0 = this->f5E4;
     m->f2D8 = this->f26D4;
-    UpdateCarDamageModel(this, (u8*)m);
+    UpdateCarDamageModel(this, m);
     if (sink > 0.01f) {
         m->pose.pos.x = m->pose.pos.x + m->pose.rot.y.x * sink;
         m->pose.pos.y = m->pose.pos.y + m->pose.rot.y.y * sink;
