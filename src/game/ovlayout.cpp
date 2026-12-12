@@ -8,6 +8,7 @@
 #include <string.h>
 #include <stdarg.h>
 #include "game/common.h"
+#include "game/file.h"
 #include "game/ovlayout.h"
 #include "game/mrender.h"
 #include "game/valtable.h"
@@ -27,7 +28,6 @@
 #include "game/dashhelper.h"
 
 extern "C" {
-void FilePrintf(void* file, const char* fmt, ...);  // file printf
 int IsLetterbox(void);
 s32 GetViewportHeight(void);  // screen height
 s32 GetViewportWidth(void);  // screen width
@@ -288,7 +288,7 @@ void ParseGartSet(GartSet* s, ValueNode* n) {
 }
 
 // One row of the tabular text layout: element i of the list (name unproven).
-static inline void WriteElemLine(ElemList<TextElem>* l, int i, char* q, char* just, void* f) {
+static inline void WriteElemLine(ElemList<TextElem>* l, int i, char* q, char* just, int f) {
     TextElem* e = &l->data[i];
     const char* dt = LocaleUnXlator(q, e->defText);
     const char* js = FormatFlagNames(just, 0x40, e->just, gJustNames);
@@ -296,7 +296,7 @@ static inline void WriteElemLine(ElemList<TextElem>* l, int i, char* q, char* ju
                 e->scale, js, e->name, dt);
 }
 
-void WriteTabularTextLayout(ElemList<TextElem>* l, void* f) {
+void WriteTabularTextLayout(ElemList<TextElem>* l, int f) {
     char q[0x130];
     TextElem* e;
     char just[0x40];
@@ -309,7 +309,7 @@ void WriteTabularTextLayout(ElemList<TextElem>* l, void* f) {
     FilePrintf(f, "end\r\n");
 }
 
-void WriteArtElementTable(ElemList<ArtElem>* l, void* f) {
+void WriteArtElementTable(ElemList<ArtElem>* l, int f) {
     int i;
     FilePrintf(f, "tabular art\r\n");
     FilePrintf(f, "\tx y wid hit u0 v0 u1 v1 elem_just name\r\n");
@@ -321,7 +321,7 @@ void WriteArtElementTable(ElemList<ArtElem>* l, void* f) {
     FilePrintf(f, "end\r\n");
 }
 
-void WriteGartTable(ElemList<GartElem>* l, void* f) {
+void WriteGartTable(ElemList<GartElem>* l, int f) {
     int i;
     FilePrintf(f, "tabular gart\r\n");
     FilePrintf(f, "\tx y wid hit color elem_just name\r\n");
@@ -333,7 +333,7 @@ void WriteGartTable(ElemList<GartElem>* l, void* f) {
     FilePrintf(f, "end\r\n");
 }
 
-void WriteGartSetTable(ElemList<GartSet>* l, void* f) {
+void WriteGartSetTable(ElemList<GartSet>* l, int f) {
     int i;
     FilePrintf(f, "tabular gart_set\r\n");
     FilePrintf(f, "\tresource_name name\r\n");
@@ -395,8 +395,6 @@ void DrawGartElemPart(const GartElem* e, gArtSet* art, int part) {
 }  // extern "C"
 
 extern "C" {
-s32 CreateFileFromName(const char* name);        // open file for writing
-void FileClose(s32* f);                // close file
 int PollQueuedEvent(void* ev);               // next mouse event
 f32 CalculateDashTextWidth(const char* text, f32 scale);
 void QueueColoredRectangle(f32 x, f32 y, f32 w, f32 h, u32 color);
@@ -680,7 +678,7 @@ public:
         return s ? s->handle : 0;
     }
     virtual void Save(void) {
-        s32 f;
+        int f;
         char* base;
         strcpy(strrchr(name, '.'), kLayoutExtension);
         base = name;
@@ -689,12 +687,12 @@ public:
         }
         f = CreateFileFromName(base);
         if (f != -1) {
-            FilePrintf((void*)f, "table info\r\n\tversion\t%d\r\nend\r\n", 1);
-            WriteArtElementTable((ElemList<ArtElem>*)arts, (void*)f);
-            WriteTabularTextLayout((ElemList<TextElem>*)texts, (void*)f);
-            WriteGartTable((ElemList<GartElem>*)garts, (void*)f);
-            WriteGartSetTable((ElemList<GartSet>*)sets, (void*)f);
-            FilePrintf((void*)f, "end\r\n");
+            FilePrintf(f, "table info\r\n\tversion\t%d\r\nend\r\n", 1);
+            WriteArtElementTable((ElemList<ArtElem>*)arts, f);
+            WriteTabularTextLayout((ElemList<TextElem>*)texts, f);
+            WriteGartTable((ElemList<GartElem>*)garts, f);
+            WriteGartSetTable((ElemList<GartSet>*)sets, f);
+            FilePrintf(f, "end\r\n");
             FileClose(&f);
         }
     }
