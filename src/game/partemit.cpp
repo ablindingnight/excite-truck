@@ -5,6 +5,8 @@
 // Also screen tints. Talks to: efxman, partman, chunks, event, trkefx, terchunk, world.
 #include <string.h>
 #include "game/common.h"
+
+struct PartSys;
 #include "game/efxman.h"
 #include "game/physics.h"
 #include "game/ground.h"
@@ -48,7 +50,7 @@ public:
 
 struct ParticleRef {
     u8 enabled;  // offset 0x0
-    s32 sys;     // offset 0x4
+    PartSys* sys; // offset 0x4
     u8 rotating; // offset 0x8
 };
 
@@ -124,10 +126,10 @@ PlainValMatrix* GetViewCamera(int i);
 void RegisterEventHandler(EventHandler h, u8 type);
 void EventUnInstallHandler(EventHandler h);
 void DrawVisibleTerChunks(void);
-s32 LoadParticleSystem(const char* name);
-void ProcessPartSystemRelease(s32 sys);
-void EmitParticles(s32 sys, const RVec3* pos, const RVec3* vel);
-void EmitParticleTrail(s32 sys, const RVec3* pos, const RVec3* vel, f32 a);
+PartSys* LoadParticleSystem(const char* name);
+void ProcessPartSystemRelease(PartSys* sys);
+void EmitParticles(PartSys* sys, const ValVec3* pos, const ValVec3* vel);
+void EmitParticleTrail(PartSys* sys, const ValVec3* pos, const ValVec3* vel, f32 a);
 Chunks* GetOrCreateChunkSystem(const char* name);
 void ReleaseChunkSystem(Chunks* c);
 ValueTable* GetTrackEffectTable(int i);
