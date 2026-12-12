@@ -4,6 +4,7 @@
 // Registers world event handlers. Talks to: efxman, partman, event, mrender, world.
 #include "game/common.h"
 #include "game/efxman.h"
+#include "game/efxcar.h"
 #include "game/random.h"
 #include "game/vidsetup.h"
 #include "game/world.h"
@@ -19,22 +20,7 @@
 #include <revolution/MTX.h>
 #include <math.h>
 
-struct StuntCar {
-    Vec axes[3];  // offset 0x0
-    ValVec3 pos;  // offset 0x24
-    u8 pad30[0x34 - 0x30];
-    ValVec3 vel;  // offset 0x34
-    ValVec3 spin; // offset 0x40
-    f32 height;   // offset 0x4C
-    u8 pad50[0x68 - 0x50];
-    u32 flags;  // offset 0x68
-    u8 pad6C[0xAC - 0x6C];
-    Vec wheel1;  // offset 0xAC
-    u8 padB8[0x118 - 0xB8];
-    u8 crashed;  // offset 0x118
-    u8 pad119[0x124 - 0x119];
-    Vec wheel3;  // offset 0x124
-};
+
 
 #include "game/scolor.h"
 #include "game/mathutil.h"
@@ -50,7 +36,7 @@ extern "C" {
 s32 GetCarSecondLodModel(void* model);
 void RegisterEventHandler(int (*h)(const void* ev), u8 type);
 void EventUnInstallHandler(int (*h)(const void* ev));
-const StuntCar* GetEfxCar(s32 i);
+
 void fn_8028DFFC(void);
 void SortPartSystems(void);
 void SetParticleTimeStep(f32 t);
@@ -299,7 +285,7 @@ static f32 Smooth(f32 t) {
 }
 
 
-void UpdateStuntTrail(StuntPart* p, const StuntCar* car, f32 dt) {
+void UpdateStuntTrail(StuntPart* p, const EfxCar* car, f32 dt) {
     p->phase = fmod(p->phase + 8.0f * dt, 1.0);
     if (p->power >= 0.35f && !p->hold && p->trig) {
         p->trig = 0;
@@ -310,7 +296,7 @@ void UpdateStuntTrail(StuntPart* p, const StuntCar* car, f32 dt) {
         p->grow = MAX(p->grow - 5.0f * dt, 0.0f);
         p->alpha = MAX(p->alpha - 5.0f * dt, 0.0f);
     }
-    if (car->crashed) {
+    if (car->wheels[2].b30) {
         p->alpha = 0.0f;
     }
     if (car->flags & 8) {
@@ -322,17 +308,17 @@ void UpdateStuntTrail(StuntPart* p, const StuntCar* car, f32 dt) {
         Vec n;
         Vec c;
         Vec sum;
-        SetVec(&w[0], car->wheel1.x, 0.0f, car->wheel1.z);
-        SetVec(&w[1], car->wheel3.x, 0.0f, car->wheel3.z);
-        MulVec(&w[0], &w[0], car->axes);
-        MulVec(&w[1], &w[1], car->axes);
-        ProjectVectorOntoPlane(&n, &car->spin, &car->axes[0], &car->axes[2]);
+        SetVec(&w[0], car->wheels[1].pos.x, 0.0f, car->wheels[1].pos.z);
+        SetVec(&w[1], car->wheels[3].pos.x, 0.0f, car->wheels[3].pos.z);
+        MulVecM(&w[0], &w[0], &car->m.basis);
+        MulVecM(&w[1], &w[1], &car->m.basis);
+        ProjectVectorOntoPlane(&n, &car->dir, &car->m.basis.x, &car->m.basis.z);
         if (PSVECDotProduct(&n, &n) > 0.1f * 0.1f) {
             PSVECNormalize(&n, &n);
-            f32 facing = PSVECDotProduct(&n, &car->axes[2]);
+            f32 facing = PSVECDotProduct(&n, &car->m.basis.z);
             p->facing = MAX(0.0f, facing);
             f32 best = -9999.9f;
-            PSVECCrossProduct(&n, &car->axes[1], &c);
+            PSVECCrossProduct(&n, &car->m.basis.y, &c);
             for (u32 j = 0; j < 2; j++) {
                 f32 m = PSVECMag(&w[j]);
                 f32 d = (f32)__fabs(PSVECDotProduct(&c, &w[j]) / m);
@@ -342,15 +328,15 @@ void UpdateStuntTrail(StuntPart* p, const StuntCar* car, f32 dt) {
                     TScale(&s[1], &w[j], -1.0f);
                 }
             }
-            p->pts[0].x = s[0].x + car->pos.x;
-            p->pts[0].y = s[0].y + car->pos.y;
-            p->pts[0].z = s[0].z + car->pos.z;
-            p->pts[1].x = s[1].x + car->pos.x;
-            p->pts[1].y = s[1].y + car->pos.y;
-            p->pts[1].z = s[1].z + car->pos.z;
+            p->pts[0].x = s[0].x + car->m.origin.x;
+            p->pts[0].y = s[0].y + car->m.origin.y;
+            p->pts[0].z = s[0].z + car->m.origin.z;
+            p->pts[1].x = s[1].x + car->m.origin.x;
+            p->pts[1].y = s[1].y + car->m.origin.y;
+            p->pts[1].z = s[1].z + car->m.origin.z;
             const f32 stepTime = (f32)AbsD(dt);
             for (int i = 1; i < 8; i++) {
-                Vec a = car->spin;
+                Vec a = car->dir;
                 f32 t = i / 8.0f;
                 Vec b = n;
                 f32 m = -PSVECMag(&car->vel);
@@ -370,7 +356,7 @@ void UpdateStuntTrail(StuntPart* p, const StuntCar* car, f32 dt) {
                     f32 r = EfxRandomFloat(0.25f, 0.75f);
                     ValVec3 q;
                     SetVec(&q, Lerp(p->pts[i * 2].x, p->pts[i * 2 + 1].x, r), Lerp(p->pts[i * 2].y, p->pts[i * 2 + 1].y, r), Lerp(p->pts[i * 2].z, p->pts[i * 2 + 1].z, r));
-                    TAddS(&q, &q, &car->axes[1], -1.0f);
+                    TAddS(&q, &q, &car->m.basis.y, -1.0f);
                     EmitCopy(gStuntEmittersPtr->e1, q, car->vel);
                 }
             }
@@ -381,16 +367,16 @@ void UpdateStuntTrail(StuntPart* p, const StuntCar* car, f32 dt) {
 }
 
 /* Helper name unproven. */
-static inline RVec3 CarEllipsePoint(const StuntCar* car, f32 ang, f32 rx, f32 rz) {
-    Vec x = car->axes[0];
-    Vec z = car->axes[2];
-    RVec3 pos = car->pos;
+static inline RVec3 CarEllipsePoint(const EfxCar* car, f32 ang, f32 rx, f32 rz) {
+    Vec x = car->m.basis.x;
+    Vec z = car->m.basis.z;
+    RVec3 pos = car->m.origin;
     TAddS(&pos, &pos, &x, rx * (f32)cos(ang));
     TAddS(&pos, &pos, &z, rz * (f32)sin(ang));
     return pos;
 }
 
-void UpdateStuntReentry(StuntPart* p, const StuntCar* car, f32 dt) {
+void UpdateStuntReentry(StuntPart* p, const EfxCar* car, f32 dt) {
     f32 hx = 0.5f * p->sizeX;
     f32 hz = 0.5f * p->sizeZ;
     f32 hy = 0.5f * p->sizeY;
@@ -406,7 +392,7 @@ void UpdateStuntReentry(StuntPart* p, const StuntCar* car, f32 dt) {
     if (EfxRandomFloat(0.0f, 1.0f) < p->reentryAmt) {
         f32 ang = EfxRandomFloat(-3.1415927f, 3.1415927f);
         RVec3 pos = CarEllipsePoint(car, ang, hx, hz);
-        TAddS(&pos, &pos, &car->axes[1], EfxRandomFloat(0.0f, 2.0f * hy));
+        TAddS(&pos, &pos, &car->m.basis.y, EfxRandomFloat(0.0f, 2.0f * hy));
         ValVec3 vel = car->vel;
         if (car->height >= 1.5f - __float_epsilon[0]) {
             EmitCopySpin(gStuntEmittersPtr->e0, pos, vel, 1.0f);
@@ -414,12 +400,12 @@ void UpdateStuntReentry(StuntPart* p, const StuntCar* car, f32 dt) {
     }
 }
 
-void UpdateSparkAmount(StuntPart* p, const StuntCar* car, f32 dt) {
+void UpdateSparkAmount(StuntPart* p, const EfxCar* car, f32 dt) {
     GetViewTargetCar(0);
     if (p->spark) {
         p->spark = 0;
         p->sparkAmt = MIN(p->sparkAmt + 2.0f * dt, 1.0f);
-    } else if (car->crashed) {
+    } else if (car->wheels[2].b30) {
         p->sparkAmt = 0.0f;
     } else {
         p->sparkAmt = MAX(p->sparkAmt - 2.0f * dt, 0.0f);
@@ -429,7 +415,7 @@ void UpdateSparkAmount(StuntPart* p, const StuntCar* car, f32 dt) {
     }
 }
 
-void DrawStuntTrail(void* cam, StuntPart* p, const StuntCar* car) {
+void DrawStuntTrail(void* cam, StuntPart* p, const EfxCar* car) {
     BeginTexturedDrawWorld(gStuntAirstreamTexture);
     GetViewCar(-1);
     if (p->alpha > 0.01f) {
@@ -456,9 +442,9 @@ void DrawStuntTrail(void* cam, StuntPart* p, const StuntCar* car) {
     EndTexturedDraw();
 }
 
-void fn_802AAF00(void* cam, StuntPart* p, const StuntCar* car) {}
+void fn_802AAF00(void* cam, StuntPart* p, const EfxCar* car) {}
 
-void DrawStuntSparks(void* cam, const StuntPart* p, const StuntCar* car) {
+void DrawStuntSparks(void* cam, const StuntPart* p, const EfxCar* car) {
     PlainValMatrix m = *(const PlainValMatrix*)car;
     if (p->sparkAmt > 0.001f) {
         BeginTexturedDrawWorld(gStuntEntryPuffTexture);
@@ -540,7 +526,7 @@ void ResetStuntParts(void) {
 void UpdateStuntParts(f32 dt) {
     int n = GetEfxCarCount();
     for (int i = 0; i < n; i++) {
-        const StuntCar* car = GetEfxCar(i);
+        const EfxCar* car = GetEfxCar(i);
         StuntPart* p = &gStuntParts[i];
         MeasureStuntPart(i);
         UpdateStuntTrail(p, car, dt);
@@ -555,7 +541,7 @@ void DrawAllStuntParts(void) {
     int n = GetEfxCarCount();
     void* cam = GetCameraMatrix();
     for (int i = 0; i < n; i++) {
-        const StuntCar* car = GetEfxCar(i);
+        const EfxCar* car = GetEfxCar(i);
         StuntPart* p = &gStuntParts[i];
         DrawStuntTrail(cam, p, car);
         fn_802AAF00(cam, p, car);
@@ -581,7 +567,7 @@ void ApplyStuntFog(int idx) {
     f32 dt;
     int on;
     StuntPart* p;
-    const StuntCar* car;
+    const EfxCar* car;
 
     p = &gStuntParts[idx];
     car = GetEfxCar(idx);
