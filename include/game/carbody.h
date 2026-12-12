@@ -400,7 +400,7 @@ struct RaceCarRec : CarBody {
     f32 F2690(void);           // f2690 (non-const in retail)
     f32 Speed(void) const;     // speed
     s32 Air(void) const;       // airborne (0 while airborne)
-    void* Rings(void);         // the ring record at 0x1EC (ringchal)
+    s32 Rings(void);           // player index used by ring counters (ringchal)
 };
 
 #endif

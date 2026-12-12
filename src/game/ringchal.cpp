@@ -128,8 +128,8 @@ extern "C" {
 f32 GetTimeToGreenFlag(void);
 }  // extern "C"
 extern "C" {
-s32 CountPlayerRingEffects(void* rings);
-s32 CountRingsPassedByPlayer(const char* name, void* rings);
+int CountPlayerRingEffects(int player);
+int CountRingsPassedByPlayer(const char* name, int player);
 s32 CountRingsNamed(const char* name);
 // Retail calls the out-of-line forms of GameSound::Playing and GameSound::Play here.
 #ifdef __MWERKS__
@@ -2144,7 +2144,7 @@ inline void ObjSet::CheckTeleport(Phob* car) {
     }
 }
 
-inline void* RaceCarRec::Rings(void) { return (void*)index; }  // the ring record at 0x1EC
+inline s32 RaceCarRec::Rings(void) { return index; }  // player index used by ring counters
 
 inline f32 ArenaTimer::Get(void) { return t; }
 
