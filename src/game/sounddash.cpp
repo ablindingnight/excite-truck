@@ -16,7 +16,7 @@ extern "C" {
 s32 CreateFileFromName(const char* name);       // create
 void FilePrintf(s32 fd, const char* fmt, ...);  // file printf
 void FileClose(s32* fd);                       // close
-int GetSoundSampleCount(void);
+s32 GetSoundSampleCount(void);
 SoundSample* GetSoundSample(int i);
 void fn_802E6B38(int i, char* buf);
 }
@@ -98,9 +98,6 @@ int HandleSoundControlInput(int key) {
     return 0;
 }
 
-// The target computes `i / 2` again for the row after the sample call.
-#pragma push
-#pragma opt_common_subs off
 void DrawSoundDashMenu(void) {
     BeginUIText();
     DrawUIText(12, 12, "SOUND DASH", 0xFF2D2DC8);
@@ -125,9 +122,10 @@ void DrawSoundDashMenu(void) {
         for (k = 0; k < i; k++) {
             char buf[64];
             SoundSample* s = GetSoundSample(k / 2);
-            int row;
+            s32 row;
             int col = k % 2;
-            row = k / 2;
+            row = k;
+            row /= 2;
             u32 color;
             if (col == 0) {
                 SafeStrCopy(buf, s->name, sizeof(buf));
@@ -143,6 +141,5 @@ void DrawSoundDashMenu(void) {
     }
     EndUITextDraw();
 }
-#pragma pop
 
 }  // extern "C"
