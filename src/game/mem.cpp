@@ -497,6 +497,9 @@ void LightStack::Align(s32 align) {
 
 void LightStack::Shutdown(void) { DebugPrint("LightStackAllocator: Max alloc %dK/%dK", peak / 1024, size / 1024); }
 
+// First free byte: used when allocating a block and when collapsing the stack.
+inline u8* LightStack::Top(void) { return base + used; }
+
 void* LightStack::Alloc(s32 s, const char* name, int type) {
     u32 total;
     s32 aligned = AlignUp(s, 16);
@@ -504,12 +507,12 @@ void* LightStack::Alloc(s32 s, const char* name, int type) {
     if (total + used > size) {
         GamePanic("LightStackAlloc: Out of room for %s:%dK", name, aligned / 1024);
     }
-    u8* blk = base + used;
+    u8* blk = Top();
     *(u32*)blk = 0xAAAA5555;
     ((s32*)blk)[1] = type;
     u8* data = blk + 0x10;
     {
-        u8* end = base + used;
+        u8* end = Top();
         u32* foot = (u32*)(end + aligned);
         foot[4] = 0xFEEDFACE;
         foot[5] = aligned;
@@ -520,10 +523,6 @@ void* LightStack::Alloc(s32 s, const char* name, int type) {
     return data;
 }
 
-/* Helper name unproven: first free byte of the stack. */
-inline u8* LightStack::Top(void) {
-    return base + used;
-}
 
 void LightStack::Collapse(void) {
     while (Used() > 0) {
