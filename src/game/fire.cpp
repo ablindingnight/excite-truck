@@ -50,10 +50,7 @@ struct FireCarEntry {
 
 // FireMtx: vecmatrix.h's VecMatrix.
 // TorchPart: common.h's PlainValMatrix.
-struct FireModel {
-    u8 pad0[0x24];
-    s32 nParts;  // offset 0x24
-};
+
 
 struct FireOpts {
     s32 unk0;
@@ -78,12 +75,12 @@ void RegisterEventHandler(int (*h)(const void* ev), u8 type);
 void EventUnInstallHandler(int (*h)(const void* ev));
 const FireCar* GetEfxCar(s32 i);
 void RegisterEfxCallback(void (*cb)(const FireCarEntry* e, int n));
-int CheckEffectKeyExists(FireModel* model, const char* name);
-ValueNode* FindEffectNode(FireModel* model, const char* name);
-ValVec3 GetEffectNodeVector(FireModel* model, const char* node, const char* key);
-ValVec3 GetNodeVector3(FireModel* model, const char* node, const char* key, ValVec3 def);
-const PlainValMatrix* fn_80288060(FireModel* model, int i);
-FireModel* GetEffectInfo(s32 i);
+int CheckEffectKeyExists(EfxInfo* model, const char* name);
+ValueNode* FindEffectNode(EfxInfo* model, const char* name);
+ValVec3 GetEffectNodeVector(const EfxInfo* model, const char* node, const char* key);
+ValVec3 GetNodeVector3(const EfxInfo* model, const char* node, const char* key, ValVec3 def);
+const PlainValMatrix* fn_80288060(EfxInfo* model, int i);
+EfxInfo* GetEffectInfo(s32 i);
 void SpawnLargeFireSmoke(const Vec* p, const Vec* v);
 void SpawnSmallFireSmoke(const Vec* p, const Vec* v);
 void* CreateParticleSystem(PartParams* desc, const char* name, const char* tex);
@@ -645,7 +642,7 @@ EngineFireMan::EngineFireMan(void) {
     int n = GetEfxCarCount();
     cars = new ("EngineFireMan tab") EngineEntry[n];
     for (int i = 0; i < n; i++) {
-        FireModel* model = GetEffectInfo(i);
+        EfxInfo* model = GetEffectInfo(i);
         if (CheckEffectKeyExists(model, "engine")) {
             cars[i].pos = GetEffectNodeVector(model, "engine", "arm");
             cars[i].spread = GetNodeVector3(model, "engine", "spread", ValV3(0.0f, 0.0f, 0.0f));
@@ -1196,7 +1193,7 @@ ExhaustTorchMan::ExhaustTorchMan(void) {
     Load();
     int n = GetEfxCarCount();
     for (int i = 0; i < n; i++) {
-        FireModel* model = GetEffectInfo(i);
+        EfxInfo* model = GetEffectInfo(i);
         sizes[i] = 1.0f;
         if (CheckEffectKeyExists(model, "engine")) {
             sizes[i] = FindEffectNode(model, "engine")->GetFloat("exhaust_torch_size", sizes[i]);
@@ -1220,7 +1217,7 @@ void ExhaustTorchMan::Draw(void) {
         int total = 0;
         for (int i = 0; i < GetEfxCarCount(); i++) {
             if (entries[i].on) {
-                total += GetEffectInfo(i)->nParts;
+                total += GetEffectInfo(i)->n;
             }
         }
         f32 old = SwapTexLodBias(-grid / 0.325f);
@@ -1333,8 +1330,8 @@ void ExhaustTorchMan::DrawEdges(void) {
     for (i = 0; i < GetEfxCarCount(); ++i) {
         const TorchEntry* entry = &entries[i];
         if (entry->on) {
-            FireModel* model = GetEffectInfo(i);
-            int n = model->nParts;
+            EfxInfo* model = GetEffectInfo(i);
+            int n = model->n;
             for (int k = 0; k < n; k++) {
                 const PlainValMatrix* part = fn_80288060(model, k);
                 TransformTorchPart(i, part);
@@ -1351,8 +1348,8 @@ void ExhaustTorchMan::DrawFaces(void) {
     TorchEntry* entry;
     for (i = 0, entry = entries; i < GetEfxCarCount(); ++entry, ++i) {
         if (entry->on) {
-            FireModel* model = GetEffectInfo(i);
-            int n = model->nParts;
+            EfxInfo* model = GetEffectInfo(i);
+            int n = model->n;
             for (int k = 0; k < n; k++) {
                 const PlainValMatrix* part = fn_80288060(model, k);
                 TransformTorchPart(i, part);
@@ -1378,7 +1375,7 @@ BackfireMan::~BackfireMan(void) {
 
 void BackfireMan::Reset(void) {
     for (int i = 0; i < GetEfxCarCount(); i++) {
-        if (GetEffectInfo(i)->nParts > 0) {
+        if (GetEffectInfo(i)->n > 0) {
             entries[i].state = 1;
         } else {
             entries[i].state = 0;
@@ -1410,9 +1407,9 @@ inline void BackfireMan::Fire(const BackfireEvt* ev) {
     } else {
         return;
     }
-    FireModel* model = GetEffectInfo(car);
+    EfxInfo* model = GetEffectInfo(car);
     int n;
-    n = model->nParts;
+    n = model->n;
     BackfireEntry* e = &entries[ev->Car()];
     if (ev->mode < 0) {
         e->state = 2;
@@ -1449,8 +1446,8 @@ void BackfireMan::Tick(int i, int on) {
             e->b = 0.0f;
             e->d = 0;
         } else if (!(e->state & 0x10) && EfxRandomMod(40) == 0) {
-            FireModel* model = GetEffectInfo(i);
-            int n = model->nParts;
+            EfxInfo* model = GetEffectInfo(i);
+            int n = model->n;
             e->c = (e->c + 1) % 8;
             e->d = fn_80288060(model, gBackfireFrameOrder[e->c] % n);
         }

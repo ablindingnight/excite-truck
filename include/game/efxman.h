@@ -4,6 +4,17 @@
 #include "game/common.h"
 
 #ifdef __cplusplus
+class EfxTable;
+
+// One car's effect description: its efx.val table and exhaust nodes.
+struct EfxInfo {
+    EfxInfo(void);
+    ~EfxInfo(void);
+    EfxTable* node;   // offset 0x0
+    void* ex[8];      // offset 0x4
+    s32 n;            // offset 0x24
+};
+
 extern "C" {
 #endif
 
