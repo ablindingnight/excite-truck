@@ -106,7 +106,6 @@ struct PickupObjMan {
     void Reset(void);
     ~PickupObjMan(void);
     void BeginGroup(Bound* b, int id);
-    PickupGroup* NextGroup(void) { return &groups.data[groups.count++]; }  /* Helper name unproven */
     void ResetGroups(void) {
         int i;
         for (i = 0; i < groups.count; i++) {
@@ -142,7 +141,7 @@ template <class A, class B> static inline f32 DistSq(const A& a, const B& b) {
     return d.x * d.x + d.y * d.y;
 }
 inline void PickupObjMan::BeginGroup(Bound* b, int id) {
-    PickupGroup* g = NextGroup();
+    PickupGroup* g = groups.Next();
     if (b) {
         int i;
         g->hasBound = 1;
