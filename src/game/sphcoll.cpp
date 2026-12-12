@@ -1812,7 +1812,7 @@ u8 gBoxEdgeTube[0x30];  // scratch tube volume for box edges
 }
 extern "C" {
 
-// Helper name unproven.
+// Axis lookup shared by the edge direction and its two neighbouring half axes.
 static inline BoxAxis& BoxHalfAxisAt(BoxAxis* axes, u32 index) { return axes[index]; }
 
 int CollideTubeBoxEdges(TubeShape* p, BoxShape* q) {
@@ -1829,8 +1829,8 @@ int CollideTubeBoxEdges(TubeShape* p, BoxShape* q) {
             continue;
         }
         EdgeFrame e;
-        BoxAxis* aa = &ax[(i + 1) % 3];
-        BoxAxis* ab = &ax[(i + 2) % 3];
+        BoxAxis* aa = &BoxHalfAxisAt(ax, (i + 1) % 3);
+        BoxAxis* ab = &BoxHalfAxisAt(ax, (i + 2) % 3);
         int j;
         BoxAxis& ai = BoxHalfAxisAt(ax, i);
         e.axis.x = ai.dir.x;
