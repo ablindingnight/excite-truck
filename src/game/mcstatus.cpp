@@ -51,7 +51,7 @@ extern s32 gLayoutHeight;  // screen height
 extern f32 __float_epsilon[];  // FLT_EPSILON
 void DrawImageFrame(u8* img, int a, f32 x, f32 y, f32 z);
 void PrintFormattedText(u8* font, u32 color, int flags, const char* fmt, f32 x, f32 y, f32 z, f32 scale, f32 alpha, ...);
-u16 ReadKey(void);  // key
+int ReadKey(void);  // key
 int IsKeyWaiting(void);
 }
 
@@ -356,7 +356,8 @@ static inline int RunChoices(MemCardDialogBg* bg, const McDialogCfg* cfg, int& c
         FinishVideoFrame();
         UpdateMenuJoyPads();
         if (IsKeyWaiting()) {
-            switch (ReadKey()) {
+            u16 key = ReadKey();
+            switch (key) {
             case kKeyUp:
                 if (sel > 0) {
                     PlayUISound(0);
