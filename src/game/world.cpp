@@ -80,17 +80,7 @@ struct CarTypeMap {
 extern "C" CarTypeMap* FindCarTypeMap(int type);
 extern "C" void ResetGroundHint(void* p);
 
-// What a car model is built from (game/racer.h; 0x11C). Its constructor is inline here:
-// retail's CreateRaceCars builds `Racer r(*d, i)` at sp+0x8. Its CarDef copy has every byte load hoisted above the
-// stores (one 4-byte spill slot per byte, frame 592): that happens because the setup comes in through a CONST
-// formal (FACTS: const formals are their own alias class, so loads are not held behind the stores into r).
-inline Racer::Racer(const CarDef& d, int i) : def(d), index(i) {
-    CarTypeMap* m = FindCarTypeMap(d.type);
-    model = m->f8;
-    tag = m->tag;
-    memset(zero, 0, sizeof(zero));
-    ResetGroundHint(zero + 0x40);
-}
+
 
 class WheelAnim : public AnimObj {
 public:
@@ -1034,8 +1024,8 @@ void CreateRaceCars(const RaceSetup* s) {
     const RaceCars* cars;
     const CarDef* d;
     int i;
-    u32 rbuf[sizeof(Racer) / 4];
-    Racer* rp = (Racer*)rbuf;
+    Racer racer;
+    Racer* rp = &racer;
     WaitForResourceSet("hobbyset.res");
     WaitForResourceSet("part.res");
     cars = &s->cars;

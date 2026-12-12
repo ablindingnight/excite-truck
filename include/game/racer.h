@@ -7,7 +7,6 @@
 #include "game/racesetup.h"
 
 struct Racer {
-    Racer(const CarDef& d, int i);  // inline, defined in world.cpp
 
     s32 tag;          // offset 0x0: 'PCAR' for the player's car (AnimObj::Bind name)
     s32 model;        // offset 0x4
