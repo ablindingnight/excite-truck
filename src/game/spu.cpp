@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <revolution/AX/AXPB.h>
+#include <revolution/AX/AXAlloc.h>
 
 // Code 0x802E4D84-0x802E6B48, imported verbatim from the upstream project (github.com/orangedude27/excite-truck,
 // CC0; file src/auto/text_802E4D84_.c), where its functions match exactly.
@@ -145,7 +146,7 @@ typedef struct SpuSampleRes {
 // One of the Spu's 32 voices.
 typedef struct SpuVoice {
     int unk0;
-    void *vpb;            // 0x04 AXVPB
+    AXVPB *vpb;            // 0x04 AXVPB
     float volume;         // 0x08
     float pan;            // 0x0C -1 (left) .. 1 (right)
     float pitch;          // 0x10
@@ -279,7 +280,7 @@ typedef struct SpuAdpcmLoop {
 extern volatile unsigned char gSpuUpdatePending;
 extern volatile unsigned char gSpuUpdating;
 extern volatile unsigned char gSpuRefilling;
-extern void AXSetVoiceAdpcmLoop(void *vpb, SpuAdpcmLoop *loop);
+extern void AXSetVoiceAdpcmLoop(AXVPB *vpb, SpuAdpcmLoop *loop);
 
 // NOTE (legitimate source: invented name and body, linker-stripped in retail) (unproven names and bodies): messages of linker-stripped ARQ and Spu test functions, kept by
 // retail between SpuGetSampleResource's and MarkRemoteSpeakerReady's strings; a never-called global helper (the linker strips it, as in retail) creates them here.
@@ -448,9 +449,8 @@ extern void DCInvalidateRange(void *, unsigned int);
 extern void AIInit(void *);
 extern void AXInit(void);
 extern void AXSetMode(int);
-extern void *AXAcquireVoice(int priority, void *callback, int context);
-extern void AXSetVoiceState(void *vpb, int state);
-extern void AXSetVoiceType(void *vpb, int type);
+extern void AXSetVoiceState(AXVPB *vpb, u16 state);
+extern void AXSetVoiceType(AXVPB *vpb, u16 type);
 extern void AXRegisterCallback(void (*)(void));
 extern void InitDtk(void);
 extern void OSCreateAlarm(void *);
@@ -468,7 +468,7 @@ extern void SendRemoteSpeakerAudio(void);
 void SpuBegin(void) {
     float *vol;
     int i;
-    void *vpb;
+    AXVPB *vpb;
     void *zero;
 
     DebugPrint("+SpuBegin");
@@ -518,7 +518,6 @@ void SpuBegin(void) {
 
 extern unsigned char gSpuRunning;
 extern void OSCancelAlarm(void *);
-extern void AXFreeVoice(void *);
 extern void AXQuit(void);
 extern void AIReset(void);
 extern void fn_802E6B34(void);
@@ -870,15 +869,15 @@ void SetSpuOutputMode(int mode) {
 extern int gSpuAppliedOutputMode;  // output mode last applied
 extern int gSpuRemotesUsedIndex;
 extern unsigned int gSpuRemotesUsed[10];  // remotes used in each of the last 10 updates
-extern void AXSetVoiceVe(void *vpb, AXPBVE *ve);
-extern void AXSetVoiceAddr(void *vpb, AXPBADDR *addr);
-extern void AXSetVoiceAdpcm(void *vpb, AXPBADPCM *adpcm);
-extern void AXSetVoiceSrcType(void *vpb, int type);
-extern void AXSetVoiceSrc(void *vpb, AXPBSRC *src);
-extern void AXSetVoiceSrcRatio(void *vpb, float ratio);
-extern void AXSetVoiceMix(void *vpb, AXPBMIX *mix);
-extern void AXSetVoiceRmtOn(void *vpb, int on);
-extern void AXSetVoiceRmtMix(void *vpb, AXPBRMTMIX *mix);
+extern void AXSetVoiceVe(AXVPB *vpb, AXPBVE *ve);
+extern void AXSetVoiceAddr(AXVPB *vpb, AXPBADDR *addr);
+extern void AXSetVoiceAdpcm(AXVPB *vpb, AXPBADPCM *adpcm);
+extern void AXSetVoiceSrcType(AXVPB *vpb, u32 type);
+extern void AXSetVoiceSrc(AXVPB *vpb, AXPBSRC *src);
+extern void AXSetVoiceSrcRatio(AXVPB *vpb, float ratio);
+extern void AXSetVoiceMix(AXVPB *vpb, AXPBMIX *mix);
+extern void AXSetVoiceRmtOn(AXVPB *vpb, u16 on);
+extern void AXSetVoiceRmtMix(AXVPB *vpb, AXPBRMTMIX *mix);
 
 // Per-frame voice update (from the AX callback): applies output-mode changes, stops and starts voices (setting up
 // their addresses for in-memory or streaming PCM16/ADPCM samples), and sets pitch, volume, pan and remote-speaker
