@@ -547,7 +547,7 @@ static inline void CopyBrushColumn(Brush* b, Image* img, u32 x, u32& y) {
     }
 }
 
-// PROVISIONAL: directory-loop helper boundary, returned-state reference lifetime, and local ownership/order are inferred.
+// Load the brush directory while temporarily allowing image allocation.
 static inline void LoadBrushFiles(char* name, char* path, const char* dir, int h) {
     do {
         Brush* b = &gTedashBrushes.data[gTedashBrushes.count++];
@@ -557,27 +557,23 @@ static inline void LoadBrushFiles(char* name, char* path, const char* dir, int h
         }
         b->h = 0;
         b->w = 0;
-        const u8& on = IsMemAllowedWhenDisabled();
-        if (!on) {
-            MemAllowWhenDisabled();
-        }
-        SafeSprintf(path, 0x40, "%s%s", dir, name);
-        Image* img = LoadTextureImage(path);
-        if (img) {
-            b->w = img->w;
-            b->h = img->h;
-            if (b->w * b->h > 0x100) {
-                b->w = b->w > 16 ? 16 : b->w;
-                b->h = b->h > 16 ? 16 : b->h;
+        {
+            HeapGuard guard;
+            SafeSprintf(path, 0x40, "%s%s", dir, name);
+            Image* img = LoadTextureImage(path);
+            if (img) {
+                b->w = img->w;
+                b->h = img->h;
+                if (b->w * b->h > 0x100) {
+                    b->w = b->w > 16 ? 16 : b->w;
+                    b->h = b->h > 16 ? 16 : b->h;
+                }
+                for (u32 x = 0; x < b->w; x++) {
+                    u32 y;
+                    CopyBrushColumn(b, img, x, y);
+                }
+                FreeSimpleTGA(img);
             }
-            for (u32 x = 0; x < b->w; x++) {
-                u32 y;
-                CopyBrushColumn(b, img, x, y);
-            }
-            FreeSimpleTGA(img);
-        }
-        if (!on) {
-            MemForbidWhenDisabled();
         }
         if (b->w == 0) {
             StrNCat(b->name, "-BAD", 0x20);

@@ -21,4 +21,23 @@ void ShrinkStackBlock(void* p, u32 amount);
 }
 #endif
 
+#ifdef __cplusplus
+// Temporarily allow allocation and restore the previous permission on scope exit.
+struct HeapGuard {
+    u8 open;
+    HeapGuard() {
+        open = IsMemAllowedWhenDisabled();
+        if (!open) {
+            MemAllowWhenDisabled();
+        }
+    }
+    ~HeapGuard() {
+        if (!open) {
+            MemForbidWhenDisabled();
+        }
+    }
+};
+
+#endif
+
 #endif

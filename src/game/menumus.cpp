@@ -94,21 +94,6 @@ void UpdateMusicVolume(void) {
     }
 }
 
-/* Helper name unproven */
-struct HeapGuard {
-    u8 open;
-    HeapGuard() {
-        open = IsMemAllowedWhenDisabled();
-        if (!open) {
-            MemAllowWhenDisabled();
-        }
-    }
-    ~HeapGuard() {
-        if (!open) {
-            MemForbidWhenDisabled();
-        }
-    }
-};
 
 void LoadMusicTracks(void) {
     gRaceMusicPaused = 0;
