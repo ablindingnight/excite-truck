@@ -19,6 +19,7 @@
 // The text table the controls table derives from (uitable.cpp).
 #include "game/uitable.h"
 #include "game/keycode.h"
+#include "game/physdriver.h"
 
 extern "C" {
 struct ControlActionInfoFields { const char* displayName; const char* key; };
@@ -100,12 +101,12 @@ public:
     ControlsTable(int controller);
     ~ControlsTable(void) {}
     int controller;     // offset 0x30
-    void* inputConfig;  // offset 0x34
+    PhysDriver* inputConfig;  // offset 0x34
 };
 struct ControlInputFields { int id, controller; u32 modifiers; u8 flag; };
 extern const int gControlsTableWidths[2];
 extern const char* gNothingText;
-void* GetOrCreatePhysDriver(int);
+
 void GetBindingText(char*, int, const ControlInputFields*);
 extern ControlsTable* gControlsTable;
 extern const char* gControllerConfigNames[];
@@ -165,35 +166,7 @@ ControlActionInfoFields* get_control_info(const char*);
 void SaveInputBinding(ControlInputFields*, const char*, ControlValueTableHandle);
 typedef ControlValueTableHandle (*ControlConfigMapGetter)(void*);
 
-class ControlsConfigCallView {public:
-virtual void Slot08();
-virtual void Slot0C();
-virtual void Slot10();
-virtual void Slot14();
-virtual void Slot18();
-virtual void Slot1C();
-virtual void Slot20();
-virtual void Slot24();
-virtual void Slot28();
-virtual void Slot2C();
-virtual void Slot30();
-virtual void Slot34();
-virtual void Slot38();
-virtual void Slot3C();
-virtual void Slot40();
-virtual void Slot44();
-virtual void Slot48();
-virtual void Slot4C();
-virtual void Slot50();
-virtual void Slot54();
-virtual void Slot58();
-virtual void Slot5C();
-virtual void Slot60();
-virtual void Slot64();
-virtual void Slot68();
-virtual void Slot6C();
-virtual int GetMap();
-};
+
 void FillControlsTable(ControlsTable* self);
 
 
@@ -204,7 +177,7 @@ int gSavedPlayerControllers[4];                     // .bss +0x18
 int gControllerConfig;
 ControlsTable* gControlsTable;
 int gSelectedControl;
-void* gControlsDriver;
+PhysDriver* gControlsDriver;
 int gControlsController;
 
 
@@ -428,7 +401,7 @@ extern "C" int ShowControlPopup(int) {
     ControlInputFields initial;
     initial.controller = gControlsController;
     initial.flag = 0;
-    ControlValueTableHandle table = ((ControlsConfigCallView*)gControlsDriver)->GetMap();
+    ControlValueTableHandle table = gControlsDriver->vf70();
     SaveInputBinding(&initial, gDefaultControls[gSelectedControl].key, table);
     ControlsChoiceFields choice(&initial);
     MenuItem items[] = {
@@ -445,7 +418,7 @@ extern "C" int ShowControlPopup(int) {
         selected.controller = gControlsController;
         selected.flag = 0;
         GetControlChoiceBinding(&choice, &selected);
-        table = ((ControlsConfigCallView*)gControlsDriver)->GetMap();
+        table = gControlsDriver->vf70();
         SaveBinding(&selected, gDefaultControls[gSelectedControl].key, table);
         FillControlsTable(gControlsTable);
         InitDriverInput();
@@ -507,7 +480,7 @@ extern "C" void FillControlsTable(ControlsTable* self) {
         self->Set(row, 0, title, 0);
         // The original calls the configuration object's virtual slot +0x70.
         // Its class name and the map's concrete type are deliberately unknown.
-        ControlValueTableHandle map = ((ControlsConfigCallView*)self->inputConfig)->GetMap();
+        ControlValueTableHandle map = self->inputConfig->vf70();
         SaveInputBinding(&input, action->key, map);
         char text[20];
         if (input.id == 0) {
