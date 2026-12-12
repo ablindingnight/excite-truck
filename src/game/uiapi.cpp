@@ -1613,7 +1613,7 @@ extern "C" void* GetUIWidgetGroup(void) {
     return gUIWidgetGroup;
 }
 
-extern "C" void *GetLastLayoutName(void) {
+extern "C" const char* GetLastLayoutName(void) {
     return gLastLayoutName;
 }
 
