@@ -166,7 +166,7 @@ int IsPointInBoundSet(void* regions, f32 x, f32 z);
 void* LoadBoundSet(const char* name);
 void DeleteBoundSet(void* regions);
 void PlaceCarAtLinePos(TeleportInfo* t, ILPos* at, f32 a);
-int GetGroundHeightAndNormal(f32* pos, f32* h, int a, int b, int c);
+int GetGroundHeightAndNormal(const f32* pos, f32* h, f32* outN, s32* outTri, int (*filter)(s32));
 void fn_8018A08C(DCar* car);
 void RestoreCarDamage(DCar* car);
 void SetCarLink(DCar* car, int mode);

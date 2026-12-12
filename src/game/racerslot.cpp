@@ -31,7 +31,7 @@ extern "C" {
 void SetSlowMotionScale(f32 t);
 int IsCarRacing(int car);
 int IsCrashCameraActive(void);
-int CheckRayActivePhobs(const ValVec3* from, const ValVec3* to, ValVec3* hit, ValVec3* n, void* a, void* b, int flags);
+int CheckRayActivePhobs(const ValVec3* from, const ValVec3* to, ValVec3* hit, ValVec3* n, void* a, void* b, int (*filter)(s32));
 int SnapToGroundKeepHint(const s16* hint, ValVec3* p);
 }
 

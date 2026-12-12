@@ -198,9 +198,9 @@ void fn_8026ED64(s32* cam, f32 lift, f32* pos, f32* target) {
     pos[2] = target[2] + d.z * s;
 }
 
-int GetGroundHeightAndNormal(f32* pos, f32* h, int a, int b, int (*filter)(int));
+int GetGroundHeightAndNormal(const f32* pos, f32* h, f32* outN, s32* outTri, int (*filter)(s32));
 f32 GetCamZoomTimer(int i);
-int IsCamGroundType(int n);
+int IsCamGroundType(s32 n);
 
 // The ground height at (x, z), raised to any obstacle top found there.
 /* Helper name unproven */
@@ -297,7 +297,7 @@ void UpdateCameraHeightTracking(CamRec* cr, f32* pos, f32* target) {
     fn_8026ED64(&cr->w0, MinF(1.0f, 5.0f * k), pos, target);
 }
 
-int IsCamGroundType(int n) { return n <= 8; }
+int IsCamGroundType(s32 n) { return n <= 8; }
 
 extern f32 __float_epsilon[];  // FLT_EPSILON
 int SnapToGroundKeepHint(const s16* hint, f32* pos);

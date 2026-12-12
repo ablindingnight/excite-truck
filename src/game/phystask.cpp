@@ -80,7 +80,7 @@ void RestartPhysListeners(void);
 void SetPhysicsFrame(s32 frame);
 s32 fn_801279D0(void);
 void fn_80179D8C(void* p, s32 pos);
-int PhysCollideCheckRay(const f32* a, const f32* b, f32* hit, f32* n, s32* tri, s32* x, void* list, int count, s32 g);
+int PhysCollideCheckRay(const f32* a, const f32* b, f32* hit, f32* n, s32* tri, s32* x, void* list, int count, int (*g)(s32));
 void fn_801B5318(void* p);
 void MemStreamReadU32(s32 s, s32* pos);
 s32 GetStreamPosition(s32 s);
@@ -654,7 +654,7 @@ Phob* CreatePhobOfType(PhobMsg* m, s32 pos) {
     return p;
 }
 
-int CheckRayActivePhobs(const f32* a, const f32* b, f32* hit, f32* n, s32* tri, s32* x, s32 g) {
+int CheckRayActivePhobs(const f32* a, const f32* b, f32* hit, f32* n, s32* tri, s32* x, int (*g)(s32)) {
     return PhysCollideCheckRay(a, b, hit, n, tri, x, gActivePhobs, gActivePhobCount, g);
 }
 
@@ -664,7 +664,7 @@ static inline void Set3(f32* v, f32 x, f32 y, f32 z) {
     v[2] = z;
 }
 
-int GetGroundHeightAndNormal(const f32* pos, f32* outY, f32* outN, s32* outTri, s32 x) {
+int GetGroundHeightAndNormal(const f32* pos, f32* outY, f32* outN, s32* outTri, int (*x)(s32)) {
     f32 below[3];
     f32 hit[3];
     f32 n[3];
