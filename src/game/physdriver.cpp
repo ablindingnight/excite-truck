@@ -33,8 +33,8 @@ s32 GetCameraMode(int car);
 void InitDriverInput(void);
 int SyncOptionBool(void* t, const char* name, u8* out);
 int GetOrSetOptionFloat(void* t, const char* name, f32* out);
-void BindInputKey(const char* a, const char* b, void* t);
-void SaveInputBinding(DButton* b, const char* name, void* t);
+void BindInputKey(const char* a, const char* b, int section);
+void SaveInputBinding(DButton* b, const char* name, int section);
 void BindInputToDevice(DButton* b, const char* name);
 void InitializeJoyStatus(int a);
 int IsBindingPressed(void* b);  // button down
@@ -590,41 +590,41 @@ inline void PhysDriver::Init(void) {
         const char* sel[4] = {"sel_up", "sel_down", "sel_left", "sel_right"};
         const char* pov[4] = {"POV Front", "POV Back", "POV Left", "POV Right"};
         for (k = 0; k < 4; k++) {
-            BindInputKey(sel[k], pov[k], (void*)f34C);
-            SaveInputBinding(&dpad[k], sel[k], (void*)f34C);
+            BindInputKey(sel[k], pov[k], f34C);
+            SaveInputBinding(&dpad[k], sel[k], f34C);
         }
     }
-    SaveInputBinding((&steerLeftButton), "steer_left", (void*)f34C);
-    SaveInputBinding((&steerRightButton), "steer_right", (void*)f34C);
-    SaveInputBinding((&steer2LeftButton), "steer2_left", (void*)f34C);
-    SaveInputBinding((&steer2RightButton), "steer2_right", (void*)f34C);
-    SaveInputBinding((&throttleButton), "throttle", (void*)f34C);
-    SaveInputBinding((&brakingButton), "braking", (void*)f34C);
-    SaveInputBinding((&digThrottleButton), "dig_throttle", (void*)f34C);
-    SaveInputBinding((&digBrakingButton), "dig_braking", (void*)f34C);
-    SaveInputBinding((&throttle2Button), "throttle2", (void*)f34C);
-    SaveInputBinding((&braking2Button), "braking2", (void*)f34C);
-    SaveInputBinding((&viewButton), "view", (void*)f34C);
-    SaveInputBinding((&raceInfoButton), "race_info", (void*)f34C);
-    SaveInputBinding((&carInfoButton), "car_info", (void*)f34C);
-    SaveInputBinding((&mirrorControlButton), "mirror_control", (void*)f34C);
-    SaveInputBinding((&eBrakeButton), "e_brake", (void*)f34C);
-    SaveInputBinding((&reverseButton), "reverse", (void*)f34C);
-    SaveInputBinding((&altReverseButton), "alt_reverse", (void*)f34C);
-    SaveInputBinding((&clutchButton), "clutch", (void*)f34C);
-    SaveInputBinding((&upshiftButton), "upshift", (void*)f34C);
-    SaveInputBinding((&downshiftButton), "downshift", (void*)f34C);
-    SaveInputBinding((&helpButton), "help", (void*)f34C);
-    SaveInputBinding((&airliftButton), "airlift", (void*)f34C);
-    SaveInputBinding((&hornButton), "horn", (void*)f34C);
-    SaveInputBinding((&horn2Button), "horn2", (void*)f34C);
-    SaveInputBinding((&lookLeftButton), "look_left", (void*)f34C);
-    SaveInputBinding((&lookRightButton), "look_right", (void*)f34C);
-    SaveInputBinding((&lookBackButton), "look_back", (void*)f34C);
-    SaveInputBinding((&pitchUpButton), "pitch_up", (void*)f34C);
-    SaveInputBinding((&pitchDownButton), "pitch_down", (void*)f34C);
-    SaveInputBinding((&rollLeftButton), "roll_left", (void*)f34C);
-    SaveInputBinding((&rollRightButton), "roll_right", (void*)f34C);
+    SaveInputBinding((&steerLeftButton), "steer_left", f34C);
+    SaveInputBinding((&steerRightButton), "steer_right", f34C);
+    SaveInputBinding((&steer2LeftButton), "steer2_left", f34C);
+    SaveInputBinding((&steer2RightButton), "steer2_right", f34C);
+    SaveInputBinding((&throttleButton), "throttle", f34C);
+    SaveInputBinding((&brakingButton), "braking", f34C);
+    SaveInputBinding((&digThrottleButton), "dig_throttle", f34C);
+    SaveInputBinding((&digBrakingButton), "dig_braking", f34C);
+    SaveInputBinding((&throttle2Button), "throttle2", f34C);
+    SaveInputBinding((&braking2Button), "braking2", f34C);
+    SaveInputBinding((&viewButton), "view", f34C);
+    SaveInputBinding((&raceInfoButton), "race_info", f34C);
+    SaveInputBinding((&carInfoButton), "car_info", f34C);
+    SaveInputBinding((&mirrorControlButton), "mirror_control", f34C);
+    SaveInputBinding((&eBrakeButton), "e_brake", f34C);
+    SaveInputBinding((&reverseButton), "reverse", f34C);
+    SaveInputBinding((&altReverseButton), "alt_reverse", f34C);
+    SaveInputBinding((&clutchButton), "clutch", f34C);
+    SaveInputBinding((&upshiftButton), "upshift", f34C);
+    SaveInputBinding((&downshiftButton), "downshift", f34C);
+    SaveInputBinding((&helpButton), "help", f34C);
+    SaveInputBinding((&airliftButton), "airlift", f34C);
+    SaveInputBinding((&hornButton), "horn", f34C);
+    SaveInputBinding((&horn2Button), "horn2", f34C);
+    SaveInputBinding((&lookLeftButton), "look_left", f34C);
+    SaveInputBinding((&lookRightButton), "look_right", f34C);
+    SaveInputBinding((&lookBackButton), "look_back", f34C);
+    SaveInputBinding((&pitchUpButton), "pitch_up", f34C);
+    SaveInputBinding((&pitchDownButton), "pitch_down", f34C);
+    SaveInputBinding((&rollLeftButton), "roll_left", f34C);
+    SaveInputBinding((&rollRightButton), "roll_right", f34C);
     GetOrSetOptionFloat((void*)f34C, "ff_deadband_width", &gForceFeedbackDeadbandWidth);
     GetOrSetOptionFloat((void*)f34C, "ff_torque_gain", &gForceFeedbackTorqueGain);
     GetOrSetOptionFloat((void*)f34C, "ff_inband_damping", &gForceFeedbackInbandDamping);
@@ -655,10 +655,10 @@ inline void PhysDriver::Init(void) {
         int j;
         for (j = 0; j < 6; j++) {
             sprintf(buf, "free_g%d", j + 1);
-            SaveInputBinding((&freeG[j]), buf, (void*)f34C);
+            SaveInputBinding((&freeG[j]), buf, f34C);
         }
     }
-    SaveInputBinding((&freeRev), "free_reverse", (void*)f34C);
+    SaveInputBinding((&freeRev), "free_reverse", f34C);
     {
         s32 c = ch;
         steerLeftButton.ch = c;
