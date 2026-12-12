@@ -652,7 +652,7 @@ struct ListenerRef {
 
 void SetSoundListener(const ListenerRef& l, int i);
 int ApplyInterludeCamera(CamView* view, int idx);
-void SelectJumpCam(int target, int idx);
+int SelectJumpCam(int target, int idx);
 int GetJumpCamBlend(int target, f32* out);
 CarBody* GetRaceCarRec(int car);
 f32 GetCarRumbleLevel(int car);
@@ -1014,7 +1014,7 @@ int IsPushShakeCamMode(int mode) {
     return r;
 }
 
-void SnapToGround(f32* pos);  // drop onto the ground
+int SnapToGround(f32* pos);  // drop onto the ground
 
 static inline void ScalePerpendicular(V2* d, f32 inv) {
     const f32 x = d->x * inv;
