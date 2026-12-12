@@ -1997,8 +1997,8 @@ void UpdateAiDrivers(void) {
     }
 }
 
-// Updates every AI driver; the AIDriver* is unused (carbody calls it with no argument).
-void UpdateAiDriversHook(AIDriver* d) { UpdateAiDrivers(); }
+// Updates every AI driver through the shared tick hook.
+void UpdateAiDriversHook(void) { UpdateAiDrivers(); }
 
 extern const f32 lbl_80562250[2];  // phase ends: 0.1 s, 1 s
 const f32 lbl_80562250[2] = {0.1f, 1.0f};

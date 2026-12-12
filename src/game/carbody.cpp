@@ -1163,7 +1163,7 @@ struct CbVec4 {
 
 extern "C" {
 void fn_80190E6C(void);
-void UpdateAiDriversHook(void);  // aicar.cpp defines it with an unused u8* parameter; retail's call here passes nothing
+void UpdateAiDriversHook(void);  // updates every AI driver
 void UpdateInterludeAiOrders(void);
 void GetMassListArrays(CbSolMass** m, CbSolContact** c, CbSolCross** x, CbSolCx** cx, s32* n);
 void PostUpdateAllCars(void);
