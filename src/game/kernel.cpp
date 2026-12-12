@@ -525,13 +525,13 @@ void fn_802E2A58(void) {}
 void fn_802E77A8(void);
 void FileInit(void);
 void InitScratchBuffer(void);
-void InitializeMemorySystem(u32 size);
+int InitializeMemorySystem(u32 size);
 void InitializeSystemConfig(void);
 void InitStreamFile(void);
 void KeyboardInit(void);
 void fn_80127C8C(void);
 void InitializeMemoryCard(void);
-void InitializeProfileData(void);
+int InitializeProfileData(void);
 void JoyInit(void);
 void SpuBegin(void);
 void InitStreamBanks(void);
