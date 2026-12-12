@@ -30,7 +30,7 @@ struct WeightImage {
 extern "C" {
 WeightImage* CreateSimpleTGAImage(int w, int h);
 void FreeSimpleTGA(WeightImage* img);
-void save_simple_tga(const char* name, WeightImage* img);
+int save_simple_tga(const char* name, const WeightImage* img);
 }
 
 u8 gLayerWeightsFixed;        // weights fixed (one layer everywhere)

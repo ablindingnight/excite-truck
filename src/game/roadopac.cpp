@@ -21,7 +21,7 @@ struct OpacImage {
 
 extern "C" {
 void FreeSimpleTGA(OpacImage* img);
-void save_simple_tga(const char* name, OpacImage* img);
+int save_simple_tga(const char* name, const OpacImage* img);
 }
 
 s32 gRoadOpacityTexture;
