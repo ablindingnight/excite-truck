@@ -23,7 +23,7 @@
 #include "game/cartypes.h"
 
 extern "C" {
-u8* GetRaceCarRec(int i);
+RaceCarRec* GetRaceCarRec(int i);
 int IsCarRacing(int i);
 }
 
@@ -79,9 +79,9 @@ void DrawRadarBlip(ILayout* l, V2* pos, V2* dir, int focus, f32 scale, f32 alpha
     }
 }
 
-int GetCarPlayerIndex(u8* car) {
-    if (((CarBody*)car)->f1F0 == kCarPlayer) {
-        return car[0x260] & 3;
+int GetCarPlayerIndex(RaceCarRec* car) {
+    if (car->f1F0 == kCarPlayer) {
+        return car->ident.b6C & 3;
     }
     return 0;
 }
@@ -155,7 +155,7 @@ void DrawRadar(ILayout* l, s32 tex, int self, f32 range) {
     BeginTexturedDrawWorld(tex);
     if (BeginStripDraw(0x20)) {
         for (i = gCarBodyCount - 1; i >= 0; i--) {
-            car = (CarBody*)GetRaceCarRec(i);
+            car = GetRaceCarRec(i);
             if (!IsCarRacing(i)) {
                 continue;
             }
