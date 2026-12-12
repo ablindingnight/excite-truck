@@ -3536,7 +3536,7 @@ static inline int Pack(f32 x, f32 lo, f32 hi, f32 range) {
 }
 
 extern "C" {
-s32 GetAbsoluteIlpos(u8* seg, u8* pos);
+u32 GetAbsoluteIlpos(LineFollower* follower, const ILPos* pos);
 
 // Writes the car's state into a network/replay packet: engine and control values, then per wheel
 // (steer angle, suspension, spin, slip) and its contact flags.
@@ -3553,8 +3553,8 @@ s32 CarBody::FillPacket(RPacket* pk_) {
     f32 k = 1.0f;
     const int variation = (int)(0.5f + Lerp(0.0f, 255.0f, k));
     pk->boost = variation;
-    u8* seg = (u8*)this->src->Ideal();
-    pk->w40 = GetAbsoluteIlpos(seg, seg + 4);
+    IdealFollower* follower = this->src->Ideal();
+    pk->w40 = GetAbsoluteIlpos(follower, &follower->il);
     if (pk->boost == 0) {
         pk->boost = 1;
     }
