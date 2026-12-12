@@ -1039,10 +1039,10 @@ extern "C" {
 RaceCarRec* GetRaceCarRec(int id);
 void OnAiCarThrown(int car);
 int fn_801D48FC(s32 handle);
-int ActSeqFindHandle(s32 handle, f32* pos, int n);
+int ActSeqFindHandle(s32 handle, const int* ids, int n);
 void ResetGroundHint(void* q);
 f32 fn_801DDC8C(void* q, f32 x, f32 z);
-int FindGroundLayersAt(void* q, f32 x, f32 z, f32* out, f32 eps, int n);
+int FindGroundLayersAt(void* q, f32 x, f32 z, int* out, f32 eps, int n);
 }  // extern "C"
 extern "C" {
 void RouteSoundToPlayer(GameSound* s, int car, int pan);
@@ -1509,7 +1509,7 @@ inline void ThrowTracker::RateTarget(int i, int alive) {
             case 3:
                 if (!air) {
                     u8 q[8];
-                    f32 at[7];
+                    int at[7];
                     targets[i].state = 2;
                     ResetGroundHint(q);
                     {

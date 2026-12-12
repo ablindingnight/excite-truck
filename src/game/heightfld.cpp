@@ -727,7 +727,7 @@ f32 GetUndeformedGroundHeight(f32 x, f32 z) {
     return h;
 }
 
-int FindGroundLayersAt(void* q, f32 x, f32 z, s32* out, f32 thr, int max) {
+int FindGroundLayersAt(void* q, f32 x, f32 z, int* out, f32 thr, int max) {
     GroundHeader* g = gTrackGround;
     if (!g->tiled) {
         return 0;
