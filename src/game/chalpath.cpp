@@ -34,9 +34,6 @@
 #include "game/evemode.h"
 #include "game/keycode.h"
 
-#define U32(p, o) (*(u32*)((u8*)(p) + (o)))
-#define U8(p, o) (*(u8*)((u8*)(p) + (o)))
-#define PTR(p, o) (*(u8**)((u8*)(p) + (o)))
 
 class VPage {
 public:
