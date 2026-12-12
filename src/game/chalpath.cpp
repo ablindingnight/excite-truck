@@ -6,6 +6,7 @@
 // Main function: MenuDoChallengeMode (map, unlock messages, vehicle choice, launching the event).
 // Talks to: eve, driver, ident, recscreen, gtext, gart, uidraw.
 #include "game/common.h"
+#include "game/eventpath.h"
 #include "game/uiapi.h"
 #include "game/achieve.h"
 #include "game/grades.h"
@@ -35,21 +36,10 @@
 #include "game/keycode.h"
 
 
-class VPage {
-public:
-    virtual ~VPage(void);  // 0x08 (pathclass Contest: slot 0 is __dt__7Contest)
-    virtual void v0C(void);
-    virtual void v10(void);
-    virtual void v14(void);
-    virtual void v18(void);
-    virtual void v1C(void);
-    virtual u8* v20(void);
-    virtual s32 v24(void);
-};
 
 extern "C" {
 void UpdateUIPulse(int a);
-void ShowEventRecordsMenu(u8* p, s32 a);
+void ShowEventRecordsMenu(int event, int difficulty);
 void ReleaseGTextFont(u8* p);
 }
 
@@ -523,8 +513,8 @@ struct PathScreenBuf {
         if (gChallengePickingEvent) {
             gShowingChallengeRecords = 1;
             UIHideGroup(0x1E);
-            s32 a = ((VPage*)gChallengeScreen->evObjs[gChallengeScreen->event])->v24();
-            ShowEventRecordsMenu(((VPage*)gChallengeScreen->evObjs[gChallengeScreen->event])->v20(), a);
+            s32 a = ((IContest*)gChallengeScreen->evObjs[gChallengeScreen->event])->Difficulty();
+            ShowEventRecordsMenu(((IContest*)gChallengeScreen->evObjs[gChallengeScreen->event])->EventId(), a);
             UIShowGroup(0x1E);
             UpdateUIPulse(0);
             gShowingChallengeRecords = 0;
