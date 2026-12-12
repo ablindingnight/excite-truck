@@ -68,7 +68,7 @@ public:
     virtual File* OpenWrite(const char* name);
     virtual File* OpenAppend(const char* name);
     virtual void Close(File* f) { delete f; }
-    virtual void Print(const char* s) { OSReport((const char*)("%s"), s); }
+    virtual void Print(const char* s) { OSReport("%s", s); }
     static void* operator new(size_t size, const char* tag);
     static void operator delete(void* p);
     FileCD* OpenCD(const char* name);
@@ -129,7 +129,7 @@ public:
             if (sync) {
                 got = DVDReadPrio(&info, gDiscReadBuffer, n, aligned, 2);
             } else {
-                got = DVDReadAsyncPrio(&info, gDiscReadBuffer, n, aligned, (DVDAsyncCallback)NULL, 2);
+                got = DVDReadAsyncPrio(&info, gDiscReadBuffer, n, aligned, NULL, 2);
                 if (got > 0) {
                     for (;;) {
                         if (DVDGetCommandBlockStatus(&info.block) == 0) {
@@ -166,13 +166,13 @@ public:
         return -1;
     }
     virtual int ReadAsync(void* dst, s32 len) {
-        if (DVDReadAsyncPrio(&info, dst, len, pos, (DVDAsyncCallback)NULL, 2) <= 0) {
+        if (DVDReadAsyncPrio(&info, dst, len, pos, NULL, 2) <= 0) {
             GamePanic("filecd: DVDRead fails!");
         }
         pos += len;
         return 1;
     }
-    virtual int IsDone(void) { return DVDGetCommandBlockStatus((const DVDCommandBlock*)&info.block) == 0; }
+    virtual int IsDone(void) { return DVDGetCommandBlockStatus(&info.block) == 0; }
     virtual s32 Write(const void* src, s32 len) {
         GamePanic("filecd: write not supported (%s)", name);
         return -1;
@@ -256,7 +256,7 @@ static inline void ReportDVDCloseError(const char* path, const char* format = "f
 }
 
 inline FileCD::~FileCD(void) {
-    if (open && !DVDClose((DVDFileInfo*)&info)) {
+    if (open && !DVDClose(&info)) {
         ReportDVDCloseError(name);
     }
 }
