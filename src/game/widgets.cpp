@@ -387,7 +387,6 @@ int FindNearestCharacterIndex(int,const char*,int,int);extern const u32 gColorYe
 }
 
 
-struct LeafStoredValue {char base[0x254];int* destination;int value;};
 extern "C" {
 void DrawWholeModel(int,void*);
 }
@@ -2630,11 +2629,11 @@ inline int gText::Slot88(void) {if(watched)return *watched;return 0;}
 inline void RadioButton::Slot0C(void) {Slot74(0,0);}
 inline void RadioButton::Slot58(void) {Slot84();flag18=1;}
 inline void RadioButton::Slot5C(void) {Slot84();flag18=0;}
-inline void RadioButton::Slot3C(int, int) {LeafStoredValue* fields=(LeafStoredValue*)this;if(fields->destination)*fields->destination=fields->value;}
+inline void RadioButton::Slot3C(int, int) {if(watched)*watched=value;}
 inline int RadioButton::Slot88(void) {int result=0;if(this->flag18)result=2;int selected=0;int* value=(int*)watched;if(value&&*value==(int)this->value)selected=1;return (selected!=0)|result;}
 inline void UIImageButton::Slot28(void) {int frame;int height=bottom-top;frame=Slot88();int width=Slot78();child->Draw(posX,posY,kind,width,height,frame);}
 inline void TabButton::Slot34(void) {flag19=1;WidgetMarkDirty(this);Slot3C(left,top);}
-inline void TabButton::Slot3C(int, int) {LeafStoredValue* fields=(LeafStoredValue*)this;if(fields->destination)*fields->destination=fields->value;}
+inline void TabButton::Slot3C(int, int) {if(watched)*watched=value;}
 inline int TabButton::Slot68(void) {return 1;}
 inline int UIImageButton::Slot70(int x, int y) {return child->Hit(posX,posY,x,y);}
 inline void UIImageButton::Slot20(int dx, int dy) {UIWidget::Slot20(dx,dy);posX+=dx;posY+=dy;}
