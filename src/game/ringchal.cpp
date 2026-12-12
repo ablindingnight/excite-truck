@@ -974,7 +974,7 @@ static inline void ShowSetObjs(ObjSet* os) {
     }
 }
 
-/* Helper name unproven: the arena set in use. */
+// Current arena set, shared by activation, respawn and teleport checks.
 static inline ObjSet* CurrentSet(Arena* ar) {
     return &ar->sets->data[ar->curSet];
 }
@@ -1622,7 +1622,7 @@ inline int RingChalMaster::GetRespawn(int car, Respawn* r, int c) {
     PlayerData* p = players.data[car];
     p->ClearStuck();
     if (arena.curSet < arena.nFiles) {
-        ObjSet* s = &arena.sets->data[arena.curSet];
+        ObjSet* s = CurrentSet(&arena);
         if (s->teles && s->teles->count > 0 && s->teles->data[s->f10].b30) {
             ObjTeleport* t = s->Next();
             PlaceCarAtTeleport(r, t);
@@ -1647,7 +1647,7 @@ static inline int Stopped(f32 speed) { return NearZeroF(speed); }
 static inline int TeleCheck(Arena& arena, PlayerData* p, u8* out) {
     ObjSet* s;
     if (arena.curSet < arena.nFiles) {
-        s = &arena.sets->data[arena.curSet];
+        s = CurrentSet(&arena);
         if (s->teles && s->teles->count > 0 && s->teles->data[s->f10].b30) {
             RaceCarRec* c = GetRaceCarRec(p->index);
             ObjTeleport* t = s->Current();
