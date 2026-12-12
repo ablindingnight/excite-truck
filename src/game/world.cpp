@@ -171,7 +171,7 @@ void InitRaceAi(RaceSetup* s);
 void InitTrackObjects(RaceSetup* s);
 void OnWorldBegin(RaceSetup* s);
 void fn_801DCE0C(int a);
-void LoadTrackGrafForRace(RaceSetup* s);
+int LoadTrackGrafForRace(RaceSetup* s);
 void LoadEventTable(EventInfo* ev);
 void fn_801FA298(RaceSetup* s);
 void fn_801EC11C(void);
