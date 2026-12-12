@@ -1561,8 +1561,7 @@ void CarResult::Compute(const BetaCar* c) {
     } else {
         bonus = table.Get();
     }
-    left = c->master->timer.limit - c->master->timer.now;
-    left = 0.0f > left ? 0.0f : left;
+    left = c->master->timer.Left();
     total = score + bonus;
     timeLeft = left;
     grade = FindGradeForScore(total);
@@ -2166,8 +2165,7 @@ void BetaCar::DrawWinner(ILayout* l) const {
 
 
 void BetaCar::DrawBonusStar(ILayout* l, int n) {
-    f32 left = master->timer.limit - master->timer.now;
-    left = 0.0f > left ? 0.0f : left;
+    f32 left = master->timer.Left();
     if (!(left < 1.0f)) {
         char buf[100];
         GartElem* a;
@@ -2204,8 +2202,7 @@ void BetaCar::Retire(void) {
     f32 left;
     result.dnf = 1;
     result.Finish(this);
-    left = master->timer.limit - master->timer.now;
-    left = 0.0f > left ? 0.0f : left;
+    left = master->timer.Left();
     RecordAwardRaceTime(id, 0, master->timer.limit - left);
 }
 
