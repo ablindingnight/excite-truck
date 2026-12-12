@@ -159,7 +159,7 @@ public:
 };
 
 extern "C" {
-int DecodeBase64String(f32* out, int size, const char* text);
+int DecodeBase64String(u8* out, s32 size, const char* text);
 void* LoadTextureByName(const char* name, int a);
 void gxForgetTexture(void* tex);
 void GetWindVelocity(PVec* out);
@@ -271,7 +271,7 @@ void CalculateFabricCorner(FabricCorner* out, ValueNode* vn, const RMtx* m) {
 int GetBase64Value(ValueNode* vn, const char* key, f32* out, int size) {
     int r = 0;
     if (vn->Has(key)) {
-        r = DecodeBase64String(out, size, vn->GetValue(key));
+        r = DecodeBase64String((u8*)out, size, vn->GetValue(key));
     }
     return r;
 }
