@@ -132,12 +132,12 @@ void ResetPSysAccel(PSys* s);
 void StepPSys(PSys* s);
 void AddScaledVec3(RVec3* out, const RVec3* a, const RVec3* d, f32 k);
 void fn_80144D64(RVec3* d, const RVec3* s);
-void InverseTransformPoint(RVec3* out, const RVec3* p, const RMtx* m);
-void CopyVec3(RVec3* d, const RVec3* s);
+void InverseTransformPoint(ValVec3* out, const ValVec3* p, const RMtx* m);
+void CopyVec3(ValVec3* d, const ValVec3* s);
 f32 GetAbsoluteValue(f32 x);
 void TransformPointByMtx(RVec3* out, const RVec3* v, const RMtx* m);
-void SubtractVec3(RVec3* out, const RVec3* a, const RVec3* b);
-f32 GetVec3SquaredLength(const RVec3* v);
+void SubtractVec3(ValVec3* out, const RVec3* a, const RVec3* b);
+f32 GetVec3SquaredLength(const ValVec3* v);
 void ScaleVector(RVec3* out, const RVec3* v, f32 s);
 }
 f32 Max(f32 a, f32 b);
