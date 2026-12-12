@@ -190,21 +190,21 @@ public:
 namespace {
 struct OverlayConstant { f32 value; };
 
-extern const OverlayConstant kOverlayFullScale;
+extern const f32 kOverlayFullScale;
 extern const OverlayConstant kOverlayKioskLabelScale;
-extern const OverlayConstant kOverlayNoTime;
-extern const OverlayConstant kOverlayStartSoundThreshold;
-extern const OverlayConstant kOverlayOffscreen;
-extern const OverlayConstant kOverlaySlideDistance;
-extern const OverlayConstant kOverlayRestartDelay;
-extern const OverlayConstant kOverlayReplayDelay;
-extern const OverlayConstant kOverlayBackdropLeft;
-extern const OverlayConstant kOverlayBackdropTop;
-extern const OverlayConstant kOverlayBackdropWidth;
-extern const OverlayConstant kOverlayBackdropHeight;
-extern const OverlayConstant kOverlayPulseFrequency;
-extern const OverlayConstant kOverlaySecondsPerMillisecond;
-extern const OverlayConstant kOverlaySlideDuration;
+extern const f32 kOverlayNoTime;
+extern const f32 kOverlayStartSoundThreshold;
+extern const f32 kOverlayOffscreen;
+extern const f32 kOverlaySlideDistance;
+extern const f32 kOverlayRestartDelay;
+extern const f32 kOverlayReplayDelay;
+extern const f32 kOverlayBackdropLeft;
+extern const f32 kOverlayBackdropTop;
+extern const f32 kOverlayBackdropWidth;
+extern const f32 kOverlayBackdropHeight;
+extern const f32 kOverlayPulseFrequency;
+extern const f32 kOverlaySecondsPerMillisecond;
+extern const f32 kOverlaySlideDuration;
 } // namespace
 
 class ClosureOverlay : public EndOverlay {
@@ -214,9 +214,9 @@ public:
     virtual void Reset(void) {
         done = 0;
         for (int i = 0; i < 4; i++) {
-            times[i] = kOverlayNoTime.value;
+            times[i] = kOverlayNoTime;
         }
-        endTime = kOverlayNoTime.value;
+        endTime = kOverlayNoTime;
     }
     virtual void ChooseCamera(void);
     virtual void Draw(void);
@@ -643,7 +643,7 @@ inline void ClosureOverlay::DrawContinue(void) {
     if (GetGameMode()->HasClosure() && GetGameMode()->CanContinue() && !IsDone()) {
         x = GetDashScreenRight() - 132.0f;
         y = 95.0f + GetScreenBottom();
-        DrawContinueBackground(x - 35.0f, y, kOverlayFullScale.value);
+        DrawContinueBackground(x - 35.0f, y, kOverlayFullScale);
         DrawFormattedString(0xFFFFFFFF, 0x11, "Continue", 0.6f, x, y);
     }
 }
@@ -850,19 +850,19 @@ int ResultsOverlay::HandleMenuKey(int player, u32 type, int key) {
 }
 
 static inline f32 Clamp01(f32 x) {
-    f32 v = MIN(kOverlayFullScale.value, x);
+    f32 v = MIN(kOverlayFullScale, x);
     return MAX(v, 0.0f);
 }
 
 static inline f32 SlideIn(f32 t, f32 delay) {
-    const f32 fraction = Clamp01((t - delay) / kOverlaySlideDuration.value);
-    return kOverlayOffscreen.value + fraction * kOverlaySlideDistance.value;
+    const f32 fraction = Clamp01((t - delay) / kOverlaySlideDuration);
+    return kOverlayOffscreen + fraction * kOverlaySlideDistance;
 }
 
 namespace {
-const OverlayConstant kOverlayFullScale = {1.0f};
+const f32 kOverlayFullScale = 1;
 const OverlayConstant kOverlayKioskLabelScale = {1.2f};
-const OverlayConstant kOverlayNoTime = {-1.0f};
+const f32 kOverlayNoTime = -1;
 } // namespace
 
 void ResultsOverlay::DrawMenu(void) {
@@ -881,15 +881,15 @@ void ResultsOverlay::DrawMenu(void) {
     GetScreenCenterY();
     int layer = 2;
     f32 z = layer;
-    DrawDashSolidRect(0x7F000000, kOverlayBackdropLeft.value, kOverlayBackdropTop.value,
-                 kOverlayBackdropWidth.value, kOverlayBackdropHeight.value);
+    DrawDashSolidRect(0x7F000000, kOverlayBackdropLeft, kOverlayBackdropTop,
+                 kOverlayBackdropWidth, kOverlayBackdropHeight);
     if (layout) {
         DrawLayoutArtByName(layout, "back_art", "back_artset", 0);
     }
-    sin(kOverlayPulseFrequency.value * (kOverlaySecondsPerMillisecond.value * GetMilliseconds()));
+    sin(kOverlayPulseFrequency * (kOverlaySecondsPerMillisecond * GetMilliseconds()));
     if (layout) {
-        elapsed = kOverlaySecondsPerMillisecond.value * (GetTime() - start);
-        if (elapsed < kOverlayStartSoundThreshold.value) {
+        elapsed = kOverlaySecondsPerMillisecond * (GetTime() - start);
+        if (elapsed < kOverlayStartSoundThreshold) {
             UpdateUIPulse(1);
         }
         OverlayMenuRow items[3] = {
@@ -898,8 +898,8 @@ void ResultsOverlay::DrawMenu(void) {
             {2, 0.0f, "replay_text", "replay_button"},
         };
         items[0].x = SlideIn(elapsed, 0.0f);
-        items[1].x = SlideIn(elapsed, kOverlayRestartDelay.value);
-        items[2].x = SlideIn(elapsed, kOverlayReplayDelay.value);
+        items[1].x = SlideIn(elapsed, kOverlayRestartDelay);
+        items[2].x = SlideIn(elapsed, kOverlayReplayDelay);
         for (i = 0, item = items; i < 3; i++, item++) {
             if (item->index == 2) {
                 AreRivalsEnabled();
@@ -919,8 +919,8 @@ void ResultsOverlay::DrawMenu(void) {
             if (selected) {
                 button.pos.x -= 0.5f * button.w * pulse;
                 button.pos.y -= 0.5f * button.h * pulse;
-                button.w *= kOverlayFullScale.value + pulse;
-                button.h *= kOverlayFullScale.value + pulse;
+                button.w *= kOverlayFullScale + pulse;
+                button.h *= kOverlayFullScale + pulse;
                 button.color = ARGB(alpha, button.color >> 16, button.color >> 8, button.color);
                 DrawLayoutArtPart(layout, &button, "menu_artset", 1);
             }
@@ -932,21 +932,21 @@ void ResultsOverlay::DrawMenu(void) {
 
 namespace {
 // Keep these constants after DrawMenu so the pulse half is emitted first.
-const OverlayConstant kOverlayBackdropLeft = {-428.0f};
-const OverlayConstant kOverlayBackdropTop = {241.0f};
-const OverlayConstant kOverlayBackdropWidth = {855.0f};
-const OverlayConstant kOverlayBackdropHeight = {482.0f};
-const OverlayConstant kOverlayPulseFrequency = {4.0f};
-const OverlayConstant kOverlaySecondsPerMillisecond = {0.001f};
-const OverlayConstant kOverlaySlideDuration = {0.25f};
+const f32 kOverlayBackdropLeft = -428;
+const f32 kOverlayBackdropTop = 241;
+const f32 kOverlayBackdropWidth = 855;
+const f32 kOverlayBackdropHeight = 482;
+const f32 kOverlayPulseFrequency = 4;
+const f32 kOverlaySecondsPerMillisecond = 0.001f;
+const f32 kOverlaySlideDuration = 0.25f;
 } // namespace
 
 namespace {
-const OverlayConstant kOverlayStartSoundThreshold = {0.2f};
-const OverlayConstant kOverlayOffscreen = {700.0f};
-const OverlayConstant kOverlaySlideDistance = {-700.0f};
-const OverlayConstant kOverlayRestartDelay = {0.05f};
-const OverlayConstant kOverlayReplayDelay = {0.1f};
+const f32 kOverlayStartSoundThreshold = 0.2f;
+const f32 kOverlayOffscreen = 700;
+const f32 kOverlaySlideDistance = -700;
+const f32 kOverlayRestartDelay = 0.05f;
+const f32 kOverlayReplayDelay = 0.1f;
 } // namespace
 
 void ResultsOverlay::DrawTimes(void) {
@@ -983,7 +983,7 @@ void ResultsOverlay::DrawTimes(void) {
             DrawFormattedString(0xFFFFFF00, 0x41, "%s", 1.5f, x, y - 21.6f - 27.0f, FormatIntegerWithSuffix(i + 1, place));
             x += 85.0f;
         }
-        DrawFormattedString(0xFFFFFF00, 0x21, "%s", kOverlayFullScale.value, x, y - 21.6f - 27.0f, r->setup.name);
+        DrawFormattedString(0xFFFFFF00, 0x21, "%s", kOverlayFullScale, x, y - 21.6f - 27.0f, r->setup.name);
     }
 }
 
@@ -1060,7 +1060,7 @@ void ShutdownRaceOverlays(void) {
 
 void ResetRaceOverlays(void) {
     int i;
-    SetVolumeClamped(gDashboardVolumeHandle, kOverlayFullScale.value);
+    SetVolumeClamped(gDashboardVolumeHandle, kOverlayFullScale);
     gOverlaySet.intro->Reset();
     gOverlaySet.results->Reset();
     gOverlaySet.closure->Reset();
@@ -1096,7 +1096,7 @@ void DrawRaceOverlay(void) {
     SetRenderCamera(&cam);
     f32 wide = 1.4396f;
     f32 narrow = 0.82625633f;
-    SetupCameraProjection(kOverlayFullScale.value, 1000.0f, gRaceInfoData.numViews > 2 ? narrow : wide);
+    SetupCameraProjection(kOverlayFullScale, 1000.0f, gRaceInfoData.numViews > 2 ? narrow : wide);
     ChooseOverlays();
     UpdateTutorialCamera();
     if (!LoadingDraw() && !DrawPopup() && !DrawTutorial()) {
@@ -1120,7 +1120,7 @@ void DrawReplayOverlay(int) {
     UpdateOverlayFrameTime();
     ResetTransformMatrix(&cam);
     SetRenderCamera(&cam);
-    SetupCameraProjection(kOverlayFullScale.value, 1000.0f, DegToRad(82.5f));
+    SetupCameraProjection(kOverlayFullScale, 1000.0f, DegToRad(82.5f));
     gRaceInfoData.player = 0;
     gRaceInfoData.view = GetViewCar(0);
     gRaceInfoData.racer = GetCarInfo(gRaceInfo->view);
