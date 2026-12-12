@@ -9,6 +9,7 @@
 #include "game/league.h"
 #include "game/cammgr.h"
 #include "game/keybd.h"
+#include "game/joy.h"
 #include "game/eventq.h"
 #include "game/kernel.h"
 #include "game/ground.h"
@@ -79,18 +80,6 @@ extern s32 gBlimpCamCar;       // the car the replay camera follows (-1: none)
 CamCar* GetRaceCarRec(s32 car);
 void TransformPointByMtx(CamVec* out, const CamVec* v, const CamFrame* m);
 
-// The pad as ReadJoyStatus fills it (achview's ViewPad, keybd's KeyState): sticks, the analog trigger at 0x1C,
-// buttons, d-pad bits.
-typedef struct FreePad {
-    f32 x0, y0, x1, y1, x2, y2, x3, y3;  // offset 0x0 (y3: the trigger)
-    u8 keys[0x20];   // offset 0x20
-    s32 w40;         // offset 0x40 (d-pad bits)
-    s32 w44[6];      // offset 0x44
-    s32 w5C;         // offset 0x5C
-    u8 valid;        // offset 0x60
-
-    FreePad(void) {}
-} FreePad;
 typedef int (*CamGate)(s32 x, s32 y);
 
 extern u32 gFreeCamLastTime;        // the free camera's last update time (ms)
@@ -98,7 +87,6 @@ extern f32 gFreeCamYaw;        // its yaw
 extern f32 gFreeCamPitch;        // its pitch
 extern s32 gScreenWidth;        // screen width
 extern s32 gScreenHeight;        // screen height
-int ReadJoyStatus(FreePad* pad, int chan);
 
 static __inline void CamMulVec(CamVec* out, const CamVec* in, const CamRot* m) {
     if (out == in) {
@@ -118,18 +106,18 @@ static __inline void CamMulVec(CamVec* out, const CamVec* in, const CamRot* m) {
 // The free (debug) camera: stick yaw/pitch and movement, trigger boost, keys up/down, the pointer at a screen
 // edge pans (faster the higher the camera is), and the camera keeps its height above the ground.
 /* Helper name unproven: stick look and move of the free camera; the boundary is needed (in place -1.58) */
-static inline void ReadFlyPad(FreePad& pad, f32 dt, f32 turn, f32 speed, CamVec& in, CamVec& move) {
+static inline void ReadFlyPad(JoyStatus& pad, f32 dt, f32 turn, f32 speed, CamVec& in, CamVec& move) {
     f32 x;
     f32 z;
-    gFreeCamYaw += turn * (dt * ApplyFlyPadDeadzone(pad.x0));
+    gFreeCamYaw += turn * (dt * ApplyFlyPadDeadzone(pad.x));
     if (gFreeCamYaw > 6.2831855f) {
         gFreeCamYaw -= 6.2831855f;
     } else if (gFreeCamYaw < -6.2831855f) {
         gFreeCamYaw += 6.2831855f;
     }
-    gFreeCamPitch = MaxF(MinF(DegToRad(60.0f), gFreeCamPitch + turn * (dt * ApplyFlyPadDeadzone(pad.y0))), -DegToRad(60.0f));
-    z = speed * (dt * -ApplyFlyPadDeadzone(pad.x1));
-    x = speed * (dt * ApplyFlyPadDeadzone(pad.y1));
+    gFreeCamPitch = MaxF(MinF(DegToRad(60.0f), gFreeCamPitch + turn * (dt * ApplyFlyPadDeadzone(pad.y))), -DegToRad(60.0f));
+    z = speed * (dt * -ApplyFlyPadDeadzone(pad.ax2));
+    x = speed * (dt * ApplyFlyPadDeadzone(pad.ax3));
     in.x = x;
     in.y = 0.0f;
     in.z = z;
@@ -143,7 +131,7 @@ static inline void ReadFlyPad(FreePad& pad, f32 dt, f32 turn, f32 speed, CamVec&
 // The constants this unit reads are its own literals (its .sdata2 is created in retail order by the forms below).
 // Helpers: the shared Lerp / InvLerp (mathutil.h) give retail's constant creation order where a plain literal does not.
 void UpdateFlyCam(void) {
-    FreePad pad;
+    JoyStatus pad;
     Mat3 yawM;
     Mat3 pitchM;
     CamVec right;
@@ -179,7 +167,7 @@ void UpdateFlyCam(void) {
     if (ReadJoyStatus(&pad, 0)) {
         turn = 3.1415927f;
         // As in UpdateDebugCamera, with no boost key here: the boost stays 1.
-        f32 t = Ramp(pad.y3, -1.0f, 1.0f);
+        f32 t = Ramp(pad.ax7, -1.0f, 1.0f);
         t = Lerp(1.0f, 6.0f, t);
         f32 boost = 1.0f;
         speed = boost * (100.0f * t);
@@ -280,7 +268,6 @@ extern f32 gOrbitCamYaw;        // its yaw
 extern f32 gOrbitCamPitch;        // its pitch
 extern u32 gPadCamLastTime;        // the pad camera's last update time (ms)
 s32* GetJoyButtonMap(void);
-int ReadKeyState(FreePad* out);
 
 static __inline void MtxToQuatAxis(f32 (*m)[3], Quat* q) {
     f32* v = &q->x;
@@ -395,16 +382,16 @@ static __inline void CamMove(CamFrame* f, const CamVec* local) {
 /* Helper name unproven: the orbit camera's two keyboard axes from the d-pad bits. Forward/back (z) tests its plus
    key first, strafe (x) its minus key first (retail's order). One helper is retail's shape: the start value binds to
    the formal v (x keeps it), z is a plain copy taken before its branches, so z's tests are emitted first. */
-static inline f32 OrbitKeys(FreePad& pad, f32 v, f32 speed, f32& z) {  // name unproven
+static inline f32 OrbitKeys(JoyStatus& pad, f32 v, f32 speed, f32& z) {  // name unproven
     z = v;
-    if (pad.w40 & 1) {
+    if (pad.dir & 1) {
         z = speed;
-    } else if (pad.w40 & 4) {
+    } else if (pad.dir & 4) {
         z = -speed;
     }
-    if (pad.w40 & 8) {
+    if (pad.dir & 8) {
         v = -speed;
-    } else if (pad.w40 & 2) {
+    } else if (pad.dir & 2) {
         v = speed;
     }
     return v;
@@ -457,8 +444,8 @@ static inline void RotReset(CamFrame* fr) {  // name unproven
 static inline f32 ZeroN(void) { f32 r = 0.0f; return r; }  // name unproven
 static inline CamFrame* GF(void) { CamFrame* f = (CamFrame*)&gFreeCamPose; return f; }  // name unproven
 void UpdateDebugCamera(int player) {
-    FreePad pad;
-    FreePad keys;
+    JoyStatus pad;
+    JoyStatus keys;
     CamFrame tgt;
     CamVec move;
     CamVec spin;
@@ -473,7 +460,7 @@ void UpdateDebugCamera(int player) {
     if (ReadJoyStatus(&pad, player ? GetPlayerController(0) : 0)) {
         s32 b = GetJoyButtonMap()[10];
         if (b >= 0) {
-            u8 down = pad.keys[b];
+            u8 down = pad.buttons[b];
             if (down && !gDebugCamModeButtonHeld) {
                 gDebugCamControlMode = (gDebugCamControlMode + 1) % 3;
             }
@@ -583,7 +570,7 @@ void UpdateDebugCamera(int player) {
         CamAddRotated(gFreeCamPose.pos, gFreeCamVelocity, rot);
         Mat3FromEuler((Mat3*)&m, *(const Vec3*)&gFreeCamSpin);
         Mat3Mul((Mat3*)&gFreeCamPose.rot, (const Mat3*)&m, (const Mat3*)&gFreeCamPose.rot);
-    } else if (pad.w44[3] & 0x10) {
+    } else if (pad.info.b & 0x10) {
         // Orbit: the left stick turns about the vertical and tilts, the d-pad moves.
         const f32 yawUnit = 30.0f * 0.017453292f;
         CamRot yawM;
@@ -613,29 +600,29 @@ void UpdateDebugCamera(int player) {
         fovRate = dt * DegToRad(2.0f);
         lo = DegToRad(15.0f);
         hi = DegToRad(140.0f);
-        if (pad.keys[4]) {
+        if (pad.buttons[4]) {
             speed = 0.0f;
             f32 dir = 0.0f;
-            if (pad.w40 & 1) {
+            if (pad.dir & 1) {
                 dir = -1.0f;
             }
-            if (pad.w40 & 4) {
+            if (pad.dir & 4) {
                 dir = 1.0f;
             }
             gCameraFov = MaxF(MinF(hi, gCameraFov + dir * fovRate), lo);
-        } else if (pad.keys[5]) {
+        } else if (pad.buttons[5]) {
             speed *= 0.2f;
-        } else if (pad.keys[2]) {
+        } else if (pad.buttons[2]) {
             speed *= 5.0f;
         }
         yaw = gOrbitCamYaw;
-        if (pad.x0 > 0.0f) {
-            s = MaxF(MinF(1.0f, 1.2f * pad.x0 - 0.2f), 0.0f);
+        if (pad.x > 0.0f) {
+            s = MaxF(MinF(1.0f, 1.2f * pad.x - 0.2f), 0.0f);
         } else {
-            s = MaxF(MinF(0.0f, 0.2f + 1.2f * pad.x0), -1.0f);
+            s = MaxF(MinF(0.0f, 0.2f + 1.2f * pad.x), -1.0f);
         }
         yaw += yawRate * s;
-        target = pad.y0 * DegToRad(60.0f);
+        target = pad.y * DegToRad(60.0f);
         gOrbitCamPitch = target + 0.95f * (gOrbitCamPitch - target);
         RotReset(&gFreeCamPose);
         CamSet(&yawE, 0.0f, yaw, 0.0f);
@@ -670,28 +657,28 @@ void UpdateDebugCamera(int player) {
         fovRate = dt * DegToRad(2.0f);
         lo = DegToRad(15.0f);
         hi = DegToRad(140.0f);
-        t = Ramp(pad.y3, -1.0f, 1.0f);
+        t = Ramp(pad.ax7, -1.0f, 1.0f);
         t = Lerp(1.0f, 6.0f, t);
         boost = 1.0f;
-        if (pad.keys[6]) {
+        if (pad.buttons[6]) {
             boost = 4.0f;
         }
         speed *= boost * t;
         roll = 0.0f;
-        if (pad.w40 & 8) {
+        if (pad.dir & 8) {
             roll = speed;
-        } else if (pad.w40 & 2) {
+        } else if (pad.dir & 2) {
             roll = (-1.0f * speed);
         }
         lift = 0.0f;
-        if (pad.w40 & 1) {
+        if (pad.dir & 1) {
             lift = speed;
         }
-        if (pad.w40 & 4) {
+        if (pad.dir & 4) {
             lift = (-1.0f * speed);
         }
-        if (pad.keys[5]) {
-            gCameraFov = MaxF(MinF(hi, gCameraFov + pad.y0 * fovRate), lo);
+        if (pad.buttons[5]) {
+            gCameraFov = MaxF(MinF(hi, gCameraFov + pad.y * fovRate), lo);
         } else {
             switch ((s32)gBlimpCamMode) {
             case 0:
@@ -700,32 +687,32 @@ void UpdateDebugCamera(int player) {
                     CamRot m;
                     CamVec e;
                     CamVec v;
-                    CamSet(&e, turn * -ApplyFlyPadDeadzone(pad.y0), turn * ApplyFlyPadDeadzone(pad.x0), roll * turn);
+                    CamSet(&e, turn * -ApplyFlyPadDeadzone(pad.y), turn * ApplyFlyPadDeadzone(pad.x), roll * turn);
                     Mat3FromEuler((Mat3*)&m, *(const Vec3*)&e);
                     Mat3Mul((Mat3*)&(&gFreeCamPose)->rot, (const Mat3*)&m, (const Mat3*)&(&gFreeCamPose)->rot);
-                    CamSet(&v, pad.y1 * speed, 0.1f * (lift * speed), -pad.x1 * speed);
+                    CamSet(&v, pad.ax3 * speed, 0.1f * (lift * speed), -pad.ax2 * speed);
                     CamMove((&gFreeCamPose), &v);
                 }
                 break;
             case 1: {
                 CamVec v;
                 CamVec v2;
-                CamSet(&v, 0.0f, speed * -ApplyFlyPadDeadzone(pad.y0), 0.0f);
+                CamSet(&v, 0.0f, speed * -ApplyFlyPadDeadzone(pad.y), 0.0f);
                 CamMove(&gFreeCamPose, &v);
-                CamSet(&v2, pad.y1 * speed, 0.1f * (lift * speed), -pad.x1 * speed);
+                CamSet(&v2, pad.ax3 * speed, 0.1f * (lift * speed), -pad.ax2 * speed);
                 CamMove(&gFreeCamPose, &v2);
                 break;
             }
             case 3: {
                 CamFrame* f = &gBlimpCamFrame;
-                f32 s = speed * ApplyFlyPadDeadzone(pad.y1);
+                f32 s = speed * ApplyFlyPadDeadzone(pad.ax3);
                 gFreeCamPose.pos.x += f->rot.axes[0].x * s;
                 gFreeCamPose.pos.y += f->rot.axes[0].y * s;
                 gFreeCamPose.pos.z += f->rot.axes[0].z * s;
                 gFreeCamPose.pos.x += f->rot.axes[1].x * (0.1f * (lift * speed));
                 gFreeCamPose.pos.y += f->rot.axes[1].y * (0.1f * (lift * speed));
                 gFreeCamPose.pos.z += f->rot.axes[1].z * (0.1f * (lift * speed));
-                s = speed * -ApplyFlyPadDeadzone(pad.x1);
+                s = speed * -ApplyFlyPadDeadzone(pad.ax2);
                 gFreeCamPose.pos.x += f->rot.axes[2].x * s;
                 gFreeCamPose.pos.y += f->rot.axes[2].y * s;
                 gFreeCamPose.pos.z += f->rot.axes[2].z * s;
@@ -736,10 +723,10 @@ void UpdateDebugCamera(int player) {
                     CamRot m;
                     CamVec e;
                     CamVec v;
-                    CamSet(&e, turn * -ApplyFlyPadDeadzone(pad.y0), turn * ApplyFlyPadDeadzone(pad.x0), roll * turn);
+                    CamSet(&e, turn * -ApplyFlyPadDeadzone(pad.y), turn * ApplyFlyPadDeadzone(pad.x), roll * turn);
                     Mat3FromEuler((Mat3*)&m, *(const Vec3*)&e);
                     Mat3Mul((Mat3*)&((CamFrame*)&gBlimpCamState)->rot, (const Mat3*)&m, (const Mat3*)&((CamFrame*)&gBlimpCamState)->rot);
-                    CamSet(&v, pad.y1 * speed, 0.1f * (lift * speed), -pad.x1 * speed);
+                    CamSet(&v, pad.ax3 * speed, 0.1f * (lift * speed), -pad.ax2 * speed);
                     CamMove(((CamFrame*)&gBlimpCamState), &v);
                 }
                 break;

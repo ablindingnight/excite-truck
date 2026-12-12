@@ -15,17 +15,6 @@ extern "C" {
 void TakeScreenshot(const char* name, int full);  // save screenshot
 }
 
-// The raw input state.
-struct KeyState {
-    KeyState(void) {}
-    f32 x0, y0, x1, y1, x2, y2, x3, y3;  // offset 0x0
-    u8 keys[0x20];   // offset 0x20
-    s32 w40;         // offset 0x40
-    s32 w44[6];      // offset 0x44
-    s32 w5C;         // offset 0x5C
-    u8 valid;        // offset 0x60
-};
-
 u16 gKeyQueue[4];   // queued keys
 u8 gKeyStateValid;
 u16 gLastKeyRead;      // last key read
@@ -33,7 +22,7 @@ s32 gLastKeyTime;      // time of the last key
 u16 gPreviousKey;      // previous key
 s32 gScreenshotNumber;      // screenshot number
 s32 gKeyboardChannel[2] = {-1, 0};  // device channel
-KeyState gKeyState;
+JoyStatus gKeyState;
 u16 gKeyHistory[0x20];  // key history
 u8 gKeysHeld[0x100];  // keys held
 
@@ -137,7 +126,7 @@ void fn_802E4A2C(void) {
     }
 }
 
-int ReadKeyState(KeyState* out) {
+int ReadKeyState(JoyStatus* out) {
     if (gKeyStateValid) {
         *out = gKeyState;
         return 1;
