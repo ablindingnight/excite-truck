@@ -147,7 +147,7 @@ extern "C" {
 WeatherCfg* GetWeatherDef(void);
 void RegisterEfxCallback(void (*cb)(const DropHit* hits, int n));
 void DestroyParticleSystem(s32 sys);
-void SetFogColor(u32 color);
+u32 SetFogColor(u32 color);
 void ClearGxFogRange(void);
 
 void BeginWeatherDraw(s32 tex);
