@@ -495,7 +495,6 @@ extern "C" {
 void* OpenMoviePlayInfo(const char*,int);int fn_802ED040(void*);int fn_802ECF90(void*,const char*);
 }
 
-struct ToggleImagePrefix {char base[0x244];int frame,mode;float elapsed;void* context;int token;int* focus;int(*callback)(void*);bool active,pressed;char gap262[2];int speed;float alpha,blend,x,y,width,height;void* image;UIContext* asset;UIContext* scope;};
 extern "C" {
 
 void DrawClippedImageV(ObservedClipPrefix* context,void* image,int x,int y,int height,int);
@@ -2119,7 +2118,7 @@ DynamicLoadBackground::DynamicLoadBackground(WidgetDesc* desc) : UIWidget(desc) 
 DynamicLoadBackground::~DynamicLoadBackground(void) {if(image)ReleaseImage(image);image=0;}
 void DynamicLoadBackground::Slot28(void) {
  if(image)DrawImageWithParams(image,0,x,y,(0.0f),width,height);}
-FadeButton::FadeButton(void* context, WidgetDesc* desc, int (*callback)(void*) , int* frame) : UIWidget(desc) {ToggleImagePrefix* f=(ToggleImagePrefix*)this;CalculateScreenPosition(&f->x,&f->y,desc->x,desc->y);f->width=(float)desc->dx;f->height=(float)desc->dy;f->active=0;f->pressed=0;f->mode=(u32)desc->field9c>>31;float alpha;if(f->mode==0)alpha=(0.0f);else alpha=(0.1f);f->blend=alpha;f->alpha=alpha;f->token=MakeWidgetToken(left,top);f->focus=0;f->callback=callback;f->context=context;f->speed=InlineWidgetAbsolute(desc->field9c);f->asset=CreateIdentityUIContext();f->scope=CreateIdentityUIContext();f->elapsed=(0.0f);f->frame=frame?*frame:0;char path[256];strcpy(path,desc->name);f->image=gxGetImage(path);if(!f->image)DebugPrint("Couldn't load the image %s",path);}
+FadeButton::FadeButton(void* context, WidgetDesc* desc, int (*callback)(void*) , int* frame) : UIWidget(desc) {CalculateScreenPosition(&this->x,&this->y,desc->x,desc->y);this->width=(float)desc->dx;this->height=(float)desc->dy;this->active=0;this->pressed=0;this->mode=(u32)desc->field9c>>31;float alpha;if(this->mode==0)alpha=(0.0f);else alpha=(0.1f);this->blend=alpha;this->alpha=alpha;this->token=MakeWidgetToken(left,top);this->focus=0;this->callback=callback;this->context=context;this->speed=InlineWidgetAbsolute(desc->field9c);this->asset=CreateIdentityUIContext();this->scope=CreateIdentityUIContext();this->elapsed=(0.0f);this->frame=frame?*frame:0;char path[256];strcpy(path,desc->name);this->image=gxGetImage(path);if(!this->image)DebugPrint("Couldn't load the image %s",path);}
 FadeButton::~FadeButton(void) {if(image)ReleaseImage(image);image=0;DeleteUIContext(scope);DeleteUIContext(asset);}
 void FadeButton::Slot14(void) {
  focus=UpdateMenuEntries(window,token,this);AddWidgetNotify(this,0,focus,4);Slot74(0,0);}
