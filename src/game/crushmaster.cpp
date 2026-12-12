@@ -589,11 +589,9 @@ static inline f32 Parab(f32 t, f32 w) {
     return 1.0f - x * x / (w * w);
 }
 
-static inline ValVec3* CamPos(void) { return &GetCameraMatrix()->origin; }
-
 void DrawCarArrowMarker(int id) {
     RaceCarRec* car = GetRaceCarRec(id);
-    f32 size = LerpRange(200.0f, 700.0f, 14.0f, 28.0f, PSVECDistance(&car->mtx.pos, CamPos()));
+    f32 size = LerpRange(200.0f, 700.0f, 14.0f, 28.0f, PSVECDistance(&car->mtx.pos, WatcherPos()));
     ValVec3 p;
     p.x = car->mtx.pos.x;
     p.y = car->mtx.pos.y;

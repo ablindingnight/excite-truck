@@ -11,6 +11,7 @@
 #include <string.h>
 #include <math.h>
 #include "game/common.h"
+#include "game/mrender.h"
 #include "game/replay.h"
 #include "game/tutorial.h"
 #include "game/awards.h"
@@ -1426,7 +1427,6 @@ extern "C" void fn_8013EB0C(ZoneMaster* zm, int car) {
 }
 
 extern "C" {
-PlainValMatrix* GetCameraMatrix(void);
 void DrawGateBarSegment(PlainVec3* a, PlainVec3* b, s32 tex, f32 t, int d, int e, int f, int g);
 void SnapToGroundWithHint(s16* h, ZoneVec3* p);
 void SpawnFireAt(ZoneVec3* p);
@@ -1439,9 +1439,6 @@ void DrawBlendedTextElement(TextElem* orig, TextElem* item, const char* fmt, f32
 void DrawLerpedArtElem(ArtElem* a, ArtElem* b, int c, int d, s32 tex, f32 alpha);
 void DrawFormattedString(u32 color, int size, const char* text, f32 scale, f32 x, f32 y, ...);
 }
-
-/* Helper name unproven: the watcher's position. */
-static inline ValVec3* WatcherPos(void) { return &GetCameraMatrix()->origin; }
 
 /* Helper name unproven: the bar drawn above the next gate (endpoints copied as plain vectors). */
 inline void ZoneMaster::DrawGateBar(const PlainVec3& from, const PlainVec3& to, f32 t) {
@@ -1780,11 +1777,6 @@ int ZoneMaster::IsCarActive(int car) const {
 }
 
 extern "C" {
-void BeginTexturedDrawWorld(s32 tex);
-int BeginStripDraw(int n);
-void AddStripDrawVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int idx);
-void EndStripDraw(void);
-void EndTexturedDraw(void);
 void DrawLayoutArtByName(ILayout* l, const char* name, const char* set, int index);
 void InterpolateTextElement(TextElem* out, TextElem* a, TextElem* b, f32 t);
 void PrintTextElem(TextElem* item, const char* fmt, ...);

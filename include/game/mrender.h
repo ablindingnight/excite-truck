@@ -48,4 +48,7 @@ f32 GetWidescreenScale(void);
 }
 #endif
 
+// Current camera origin, shared by gate and vehicle-marker rendering.
+static inline ValVec3* WatcherPos(void) { return &GetCameraMatrix()->origin; }
+
 #endif
