@@ -289,29 +289,7 @@ void NetCar::Extrapolate(Blend* b) {
     vel = InterpolatePosition(vel, d, b->at);
 }
 
-static inline void QuatToMtx(RMtx* m, const Quat* q) {
-    f32 x2 = q->x + q->x;
-    f32 y2 = q->y + q->y;
-    f32 z2 = q->z + q->z;
-    f32 xx = q->x * x2;
-    f32 yy = q->y * y2;
-    f32 zz = q->z * z2;
-    f32 wx = q->w * x2;
-    f32 yz = q->y * z2;
-    f32 wy = q->w * y2;
-    f32 xz = q->x * z2;
-    f32 wz = q->w * z2;
-    f32 xy = q->x * y2;
-    m->rot.x.x = 1.0f - (yy + zz);
-    m->rot.y.x = xy - wz;
-    m->rot.z.x = xz + wy;
-    m->rot.x.y = xy + wz;
-    m->rot.y.y = 1.0f - (xx + zz);
-    m->rot.z.y = yz - wx;
-    m->rot.x.z = xz - wy;
-    m->rot.y.z = yz + wx;
-    m->rot.z.z = 1.0f - (xx + yy);
-}
+
 
 // Puts the car at the newest packet's pose, at rest. Like the other callers of SetState (crushmaster, interlude) it
 // fills a CarPlace and hands it over as the body's state; the two types have the same layout.
@@ -319,7 +297,7 @@ void NetCar::Snap(void) {
     CarPlace s;
     s.hint = -1;
     RMtx* m = (RMtx*)&s.place;
-    QuatToMtx(m, (const Quat*)&ptab[0].pose.rot);
+    ToMatrix(m, *(const Quat*)&ptab[0].pose.rot);
     const PVec* p = &ptab[0].pose.pos;
     m->pos.x = p->v[0];
     m->pos.y = p->v[1];
@@ -404,7 +382,7 @@ void NetCar::Rotate(Blend* b) {
         NetMtxToQuatAxis(m, &cur);
     }
     QuatSlerp(&q, &cur, &q, k);
-    QuatToMtx(&mtx, &q);
+    ToMatrix(&mtx, q);
 }
 
 void NetCar::Predict(void) {
