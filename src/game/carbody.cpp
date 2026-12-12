@@ -32,6 +32,7 @@
 #include "game/plainvec.h"
 #include "game/floatval.h"
 #include "game/rvec.h"
+#include "game/upcross.h"
 #include "game/corner.h"
 #include "game/raceopts.h"
 #include <revolution/MTX/vec.h>
@@ -1236,11 +1237,6 @@ f32 fn_801DCEC0(s16 id, f32 x, f32 z);  // heightfld.cpp defines it with the sam
 
 extern "C" {
 
-/* Helper name unproven: world up crossed with a vector */
-static inline void UpCross(RVec3* out, const Vec* v) {
-    RVec3 y(0.0f, 1.0f, 0.0f);
-    PSVECCrossProduct(&y, v, out);
-}
 /* Helper name unproven: an upward impulse at the centre of mass */
 static inline void KickUp(CarBody* p, f32 k) {
     f32 up = 10.0f * k;

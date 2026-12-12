@@ -19,6 +19,7 @@
 #include "game/moduletag.h"
 #include "game/red.h"
 #include "game/rvec.h"
+#include "game/upcross.h"
 #include <revolution/MTX/vec.h>
 #include <math.h>
 #include "game/mapcell.h"
@@ -704,11 +705,6 @@ static inline void CrossUpR(PVec* out, const PVec* a) {
     RVec3 up(0.0f, 1.0f, 0.0f);
     PSVECCrossProduct(a, &up, out);
 }
-/* Helper name unproven */
-static inline void CrossUpL(PVec* out, const PVec* a) {
-    RVec3 up(0.0f, 1.0f, 0.0f);
-    PSVECCrossProduct(&up, a, out);
-}
 
 /* Helper name unproven: Dot3 returning a named local, so the result is a frontend local and no IRO force-load temp is
    made for it (that temp numbered after the WaterCoordinate conversions and took the wrong callee-saved FPR). */
@@ -828,7 +824,7 @@ void WaterSystem::Draw(void) {
     PVec ax = cam2.basis.z;
     ax.y = 0.0f;
     PVec fw;
-    CrossUpL(&fw, &ax);
+    UpCross(&fw, &ax);
     PVec e0;
     PVec e1;
     TAddS(&e0, &q, &fw, -10.0f);
