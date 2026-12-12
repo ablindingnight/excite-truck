@@ -34,6 +34,9 @@
 #include <math.h>
 #include "game/keycode.h"
 
+struct gArtSet;
+struct GTextFont;
+
 #define S32(p, o) (*(s32*)((u8*)(p) + (o)))
 #define U8(p, o) (*(u8*)((u8*)(p) + (o)))
 
@@ -52,15 +55,15 @@ struct ModeEntry {
 };
 
 extern "C" {
-void gArtForget(u8* p);
+void gArtForget(gArtSet* p);
 void ShowBootLogoLayout(const char* lyt);
 void UIShowGroup(int s);
 void UIHideGroup(int s);
 void UISetMenuIndex(s32 a);
 void UIDisableGroup(int i);
-void gArtForget(u8* p);
+void gArtForget(gArtSet* p);
 void ReleaseImage(u8* p);
-void ReleaseGTextFont(u8* p);
+void ReleaseGTextFont(GTextFont* p);
 int IsChallengePathDone(int i);
 int IsCareerPathFullyUnlocked(int a);
 int IsCareerPathDone(int i);
@@ -77,9 +80,9 @@ void UIMoveGroup(int i, int dx, int dy);
 int IsMusicTrackPlaying(void);
 void ReplaceWithSingleMovie(void);
 void DisplayThankYouScreen(void);
-u8* gTextGetFont(const char* name);
+GTextFont* gTextGetFont(const char* name);
 u8* gxGetImage(const char* name);
-u8* gArtGet(const char* art);
+gArtSet* gArtGet(const char* art);
 }
 
 void operator delete(void* p);
@@ -108,7 +111,7 @@ public:
     virtual void Update(void);
     virtual void Draw(void);
 
-    u8* image;  // offset 0x18
+    gArtSet* image;  // offset 0x18
     f32 scroll; // offset 0x1C
 };
 
@@ -315,7 +318,7 @@ struct CupText {
         ReleaseGTextFont(font);
         font = 0;
     }
-    u8* font;    // offset 0x0
+    GTextFont* font;    // offset 0x0
     s32 color;   // offset 0x4
     u32 flags;   // offset 0x8
     f32 scale;   // offset 0xC
@@ -324,8 +327,8 @@ struct CupText {
 
 extern "C" {
 
-f32 GetPictureWidth(u8* art, int part);
-void DrawArtPictureAtPosition(u8* art, int part, f32 x, f32 y, f32 z);
+f32 GetPictureWidth(gArtSet* art, int part);
+void DrawArtPictureAtPosition(gArtSet* art, int part, f32 x, f32 y, f32 z);
 void DrawArtPictureRect(u8* set, f32 x, f32 y, f32 z, f32 w, f32 h, int idx, u32 color);
 #ifdef __MWERKS__
 void DrawTextFormatted(CupText* st, f32 x, f32 y, const char* fmt, ...);
@@ -363,7 +366,7 @@ public:
         for (int i = 0; i < count; i++) {
             f32 off = 300.0f * ((f32)i - pos) - 100.0f;
             bool cur = i == sel;
-            u8* art = cur ? tileSel : tile;
+            gArtSet* art = cur ? tileSel : tile;
             DrawArtPictureAtPosition(art, 0, 200.0f + off - GetPictureWidth(art, 0), 100.0f, 0.0f);
             DrawArtPictureRect(tracks, 30.0f + off, 70.0f, 0.0f, 140.0f, 140.0f, i, cur ? 0xFFFFFF00 : 0xC0202020);
             CupText* tx = text;
@@ -374,8 +377,8 @@ public:
     }
     virtual int Key(int key);
 
-    u8* tileSel;     // offset 0x18
-    u8* tile;        // offset 0x1C
+    gArtSet* tileSel;     // offset 0x18
+    gArtSet* tile;        // offset 0x1C
     u8* tracks;      // offset 0x20
     s32 count;       // offset 0x24
     s32 sel;         // offset 0x28
@@ -1103,8 +1106,8 @@ void MenuArt::Update(void) {
 }
 
 extern "C" void CalculateScreenPosition(f32* x, f32* y, s32 a, s32 b);
-extern "C" f32 GetArtHeight(u8* text, int flag, f32 v);
-extern "C" void DrawArtPictureAtPosition(u8* text, int flag, f32 x, f32 y, f32 z);
+extern "C" f32 GetArtHeight(gArtSet* text, int flag);
+extern "C" void DrawArtPictureAtPosition(gArtSet* text, int flag, f32 x, f32 y, f32 z);
 
 // Draws the scrolling warning text, wrapping the scroll offset at the box width.
 void MenuArt::Draw(void) {
@@ -1116,7 +1119,7 @@ void MenuArt::Draw(void) {
         scroll -= fw;
     }
     int wide = scroll > 370.0f;
-    DrawArtPictureAtPosition(image, wide, sx + scroll, (sy - fh) + GetArtHeight(image, wide, scroll), 0.0f);
+    DrawArtPictureAtPosition(image, wide, sx + scroll, (sy - fh) + GetArtHeight(image, wide), 0.0f);
 }
 
 void PadWait::Enter(void) {
