@@ -4,6 +4,8 @@
 #include "game/common.h"
 #include "game/menustate.h"
 
+struct GTextFont;
+
 class NameChooser : public MenuState {
 public:
     NameChooser(char* buf, int max);
@@ -21,7 +23,7 @@ public:
 
     char* buf;    // offset 0x18
     int max;      // offset 0x1C
-    s32 font;     // offset 0x20
+    GTextFont* font;  // offset 0x20
     void* box;    // offset 0x24
     u8 done;      // offset 0x28
     bool caps;    // offset 0x29
