@@ -56,7 +56,7 @@ ILayout* LoadOverlayLayout(const char* name);
 }  // extern "C"
 extern "C" {
 GameUI* GetGameMode(void);
-void DrawBoostGauge(int player);
+int DrawBoostGauge(int player);
 void UpdateDashHelper(void);
 int fn_801E89C8(int player);
 }  // extern "C"
