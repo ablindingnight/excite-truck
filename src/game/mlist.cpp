@@ -141,7 +141,7 @@ public:
 
 struct RenderCtx {
     u8 vis[0x64];      // offset 0x0
-    void* mtx[256];    // offset 0x64
+    s32 mtx[256];      // renderer light-set indices, offset 0x64
 };
 
 extern "C" {
@@ -154,8 +154,8 @@ int TestPointVisibility(const ValVec3* c, u8* clip, f32* dist, f32 r);
 s32 GetTexturePriority(s32 id);
 s32 GetTexturePriority2(s32 id);
 void NoteTextureDrawSize(s32 id, f32 dist, f32 scale);
-void* AddLightSet(const void* m);
-void UseGxLightSet(void* m);
+s32 AddLightSet(const void* m);
+void UseGxLightSet(u32 set);
 void DrawSurfWithState(MLPrim* p);
 void fn_802DB2A0(void);
 u8* AllocMListDL(s32 n);
@@ -398,7 +398,7 @@ void CalcMList(MList* m, int unused, const MMtx* mats, int n, f32 a, f32 b) {
     gDrawnMList = m;
     ident.Identity();
     RenderCtx* ctx = gScratchBuffer;
-    void* id = AddLightSet(&ident);
+    s32 id = AddLightSet(&ident);
     ctx->mtx[0] = id;
     for (int i = 0; i < n; i++) {
         ctx->mtx[i + 1] = AddLightSet(mats);
@@ -488,14 +488,14 @@ void FlushRenderQueue(int pri) {
     RenderCtx* ctx;
     int i;
     int o;
-    void* cur;
+    u32 cur;
     s32 tex;
     int open;
     int n;
     MLStrip* sp;
     u8* dl;
     s32 cnt;
-    void* id;
+    s32 id;
     SetScratchOwner("mlist: flush");
     CopyToScratchBuffer(gMListScratch);
     m = gDrawnMList;
@@ -530,7 +530,7 @@ void FlushRenderQueue(int pri) {
                         break;
                     }
                 }
-                void* mt = ctx->mtx[s.mtx];
+                s32 mt = ctx->mtx[s.mtx];
                 if (cur != mt) {
                     cur = mt;
                     UseGxLightSet(mt);
