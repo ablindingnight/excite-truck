@@ -107,7 +107,7 @@ extern "C++" void* operator new(unsigned long size, const char* tag);
 extern "C++" void* operator new[](unsigned long size, const char* tag);
 int ResourceExists(const char* name);       // file exists
 void* ResourceGet(const char* name, u32 type, u32* version, u32* size, u8* first, u8* swapped);
-void ReleaseResource(void* p);
+int ReleaseResource(void* p);
 s32 LoadTextureResourceHeader(const char* name, const char* data);
 
 void SetUIVertex(UIVert* v, u32 color, f32 x, f32 y, f32 z, f32 u, f32 w);

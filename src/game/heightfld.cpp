@@ -83,7 +83,7 @@ struct Deform {
 
 extern "C" {
 void* ResourceGet(const char* name, u32 type, u32* version, u32* size, u8* first, u8* swapped);
-void ReleaseResource(void* res);
+int ReleaseResource(void* res);
 void WaitForAsyncResourceSet(const char* name);
 void LoadSurfaceTypes(void);
 void ResetSurfaceTypes(void);

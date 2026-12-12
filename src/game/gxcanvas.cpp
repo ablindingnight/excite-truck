@@ -16,7 +16,7 @@
 
 extern "C" {
 void* ResourceGet(const char* name, u32 tag, u32* version, u32* size, int flags, u8* swapped);
-void ReleaseResource(void* res);
+int ReleaseResource(void* res);
 void fn_802DB2C8(void* src, int x, int y);
 }
 
