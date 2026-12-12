@@ -68,6 +68,7 @@ const char* AchievementsGetLevelModel(int cat, int level);
 #include "game/strcopy.h"
 #include "game/strcat.h"
 #include "game/keycode.h"
+#include "game/joy.h"
 
 extern UIObjects* gAchievementViewObjects;
 extern "C" UIObjects* CreateUIObjects(void);
@@ -708,19 +709,6 @@ inline void AchievementTrophyModel::Load(const char* name) {
     IDENTITY(rot);
 }
 
-// Pad state as read by ReadJoyStatus (partial).
-struct ViewPad {
-    f32 x;            // offset 0x0
-    f32 y;            // offset 0x4
-    u8 pad8[0x38];
-    u32 hold;         // offset 0x40
-    u8 pad44[0xC];
-    u32 flags;        // offset 0x50, 0x20: pointer direction valid
-    f32 dir[3];       // offset 0x54
-    u8 pad60[0x4];
-};
-
-
 f32 Max(f32 a, f32 b);
 f32 Remap(f32 lo, f32 hi, f32 a, f32 b, f32 x);
 
@@ -728,7 +716,6 @@ extern f32 gTrophyAngle;     // trophy spin angle
 extern f32 gTrophyViewDir[3];  // smoothed view direction
 
 extern "C" {
-int ReadJoyStatus(ViewPad* pad, int chan);
 void CopyVec3(f32* dst, const f32* src);
 f32 SquareFloat(f32 x);
 void SetVec3Xyz(f32* v, f32 x, f32 y, f32 z);
@@ -758,14 +745,14 @@ inline void AchievementTrophyModel::Update(int x, int y, int w, int h, f32 dt) {
 // (right, up, forward) is rebuilt around the tilted up vector. Every vector is declared where it is constructed: an
 // inlined body's stack slots ascend in declaration order, which is retail's layout (v 8, side 20, ... r 80, spin 92).
 inline void AchievementTrophyModel::Turn(f32 dt) {
-    ViewPad pad;
+    JoyStatus pad;
     if (ReadJoyStatus(&pad, 0)) {
-        f32 plus = (pad.hold & 2) ? 1.0f : 0.0f;
-        f32 minus = (pad.hold & 8) ? -1.0f : 0.0f;
+        f32 plus = (pad.dir & 2) ? 1.0f : 0.0f;
+        f32 minus = (pad.dir & 8) ? -1.0f : 0.0f;
         gTrophyAngle += dt * (3.1415927f * (minus + plus));
         Vec3Storage v;
-        if (pad.flags & 0x20) {
-            CopyVec3(&v.x, pad.dir);
+        if (pad.info.b & 0x20) {
+            CopyVec3(&v.x, pad.acc);
         } else {
             SetVec3Xyz(&v.x, pad.x, -fn_8025ADF4(Max(0.0f, 1.0f - SquareFloat(pad.x) + SquareFloat(pad.y))), pad.y);
         }
