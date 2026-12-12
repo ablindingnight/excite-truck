@@ -336,7 +336,9 @@ void DrawDirectionalSurf(Surf* s) {
 
 static inline f32 DecodeMorphDelta(s16 raw) { return (1.0f / 255) * raw; }
 
-static inline void ApplyMorph(V3* o, const V3& p, const MorphVtx* v) { /* Helper name unproven */
+// Two-target displacement shared by plain and skinned morph vertices.
+template <class Vertex>
+static inline void ApplyMorph(V3* o, const V3& p, const Vertex* v) {
     f32 wa = gGxMorphWeights[v->ia];
     f32 wb = gGxMorphWeights[v->ib];
     V3 a;
@@ -411,29 +413,6 @@ void DrawYMorphSurf(Surf* s) {
     }
 }
 
-// Actual per-vertex skinned morph operation.
-/* Helper name unproven */
-// Actual two-target morph of the skinned base point.
-/* Helper name unproven */
-// Decode the actual signed16 morph displacement unit.
-/* Helper name unproven */
-
-static inline void ApplySkinMorph(V3* o, const V3& p, const SkinMorphVtx* v) {
-    f32 wa = gGxMorphWeights[v->ia];
-    f32 wb = gGxMorphWeights[v->ib];
-    V3 a;
-    a.Set(DecodeMorphDelta(v->a[0]), DecodeMorphDelta(v->a[1]), DecodeMorphDelta(v->a[2]));
-    V3 b;
-    b.Set(DecodeMorphDelta(v->b[0]), DecodeMorphDelta(v->b[1]), DecodeMorphDelta(v->b[2]));
-    o->x = p.x + a.x * wa;
-    o->y = p.y + a.y * wa;
-    o->z = p.z + a.z * wa;
-    o->x = o->x + b.x * wb;
-    o->y = o->y + b.y * wb;
-    o->z = o->z + b.z * wb;
-
-}
-
 static inline void SkinMorphVertex(V3* o, const SkinMorphVtx* v) {
 
     const BVec* ba = &gBoneVectors[v->b0];
@@ -447,7 +426,7 @@ static inline void SkinMorphVertex(V3* o, const SkinMorphVtx* v) {
     p.x = p.x + bb->x * w1;
     p.y = p.y + bb->y * w1;
     p.z = p.z + bb->z * w1;
-    ApplySkinMorph(o, p, v);
+    ApplyMorph(o, p, v);
 
 }
 
