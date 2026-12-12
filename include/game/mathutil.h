@@ -9,7 +9,7 @@
 #include "game/argb.h"
 
 // a + t * (b - a)
-inline f32 Lerp(f32 a, f32 b, f32 t) { return a + t * (b - a); }
+#include "game/floatops.h"
 // a + t * d (a step along d)
 inline f32 AddScaledF(f32 a, f32 d, f32 t) { return a + t * d; }
 // v mapped from lo..hi to 0..1 (no clamp)
@@ -30,7 +30,6 @@ inline f32 Mul(f32 a, f32 b) { return a * b; }
 inline f32 DegToRad(f32 d) { return 0.017453292f * d; }
 
 #include "game/maxf.h"
-inline f32 MinF(f32 a, f32 b) { return a < b ? a : b; }
 inline int MaxI(int a, int b) { return a > b ? a : b; }
 inline int MinI(int a, int b) { return a < b ? a : b; }
 // an int limited to 0..255 (a colour channel)
@@ -40,8 +39,6 @@ inline int ClampByte(int v) { return MinI(MaxI(v, 0), 0xFF); }
 inline f32 LerpClamped(f32 a, f32 b, f32 t) { return Lerp(a, b, MaxF(MinF(1.0f, t), 0.0f)); }
 inline f32 LerpRange(f32 lo, f32 hi, f32 a, f32 b, f32 x) { return Lerp(a, b, MaxF(MinF(1.0f, (x - lo) / (hi - lo)), 0.0f)); }
 
-// |x| through the double fabs, narrowed to float
-inline f32 FAbs(f32 x) { return (f32)__fabs(x); }
 inline double AbsD(double x) { return __fabs(x); }
 // |x| of a float through AbsD. Retail has this body as a separate function (0x8017F70C, physdriver).
 inline f32 AbsFloat(f32 x) { return AbsD(x); }

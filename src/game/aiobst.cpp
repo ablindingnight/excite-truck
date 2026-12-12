@@ -21,6 +21,7 @@
 #include "game/vec3_init.h"
 #include "game/carbody.h"
 #include "game/shapes.h"
+#include "game/floatops.h"
 #include "game/math_types.h"
 #include <math.h>
 
@@ -139,10 +140,9 @@ void AssignObstacleSegment(Obst* o, IdealFollower* trk) {
 
 static inline int IsTube(CollShape* o) { return o->surface < 1000 && o->type == 'TUBE'; }
 
-static inline f32 AbsF(f32 v) { return (f32)__fabs(v); }
 
 int IsVerticalTube(CollShape* o) {
-    return IsTube(o) && AbsF(o->frame->rot.z.y) > 0.9f;
+    return IsTube(o) && FAbs(o->frame->rot.z.y) > 0.9f;
 }
 
 int IsCircleNode(ValueNode* n) { return strcasecmp(n->GetName(), "circle") == 0; }
@@ -368,7 +368,6 @@ struct ObstBin {
 
 extern "C" {
 
-static inline f32 MinF(f32 a, f32 b) { return a < b ? a : b; }
 
 int FillNarrowObstacleGaps(ObstBin* bins, f32 range) {
     int i;
@@ -378,7 +377,7 @@ int FillNarrowObstacleGaps(ObstBin* bins, f32 range) {
         if (d < range) {
             if (last > 0) {
                 f32 half = range / 2.0f;
-                if (AbsF(bins[last].dist - d) < half && gObstBinWidth * (f32)(i - last) < kGap) {
+                if (FAbs(bins[last].dist - d) < half && gObstBinWidth * (f32)(i - last) < kGap) {
                     ObstBin* a = &bins[last];
                     ObstBin* b = &bins[i];
                     for (; last <= i; last++) {
@@ -466,17 +465,14 @@ struct Opts {
     u8 side;
 };
 
-/* Helper name unproven: the bin lerp as an inline function. Its literal arguments are not simplified (0 + t * 64,
-   the 64 folded late into a literal at the end of .sdata2), unlike the LERP macro. */
-static inline f32 BinLerpA(f32 a, f32 b, f32 t) { return a + t * (b - a); }
 // PROVISIONAL: original circle-bin helper API/input and output ownership is unproven.
 static inline void FinishCircleBins(f32 lowerFraction, f32 expandedRight, int& lo, int& hi) {
-    lo = BinLerpA(0.0f, 64.0f, lowerFraction);
+    lo = Lerp(0.0f, 64.0f, lowerFraction);
     f32 upperFraction = MIN(kFullFraction,
                             (expandedRight - -kWidth / 2.0f) /
                             (kWidth / 2.0f - -kWidth / 2.0f));
     upperFraction = MAX(upperFraction, 0.0f);
-    hi = BinLerpA(0.0f, 64.0f, upperFraction);
+    hi = Lerp(0.0f, 64.0f, upperFraction);
 }
 struct Bins {
     // Marks the bins an obstacle covers with its distance ahead.
@@ -500,14 +496,14 @@ struct Bins {
                     f32 t = (s + gObstBinWidth - -kWidth / 2.0f) / (kWidth / 2.0f - -kWidth / 2.0f);
                     lo = 0;
                     CLAMP01(t);
-                    hi = BinLerpA(0.0f, 64.0f, t);
+                    hi = Lerp(0.0f, 64.0f, t);
                     break;
                 }
                 case 1: {
                     f32 t = (s - -kWidth / 2.0f) / (kWidth / 2.0f - -kWidth / 2.0f);
                     CLAMP01(t);
                     hi = 64;
-                    lo = BinLerpA(0.0f, 64.0f, t);
+                    lo = Lerp(0.0f, 64.0f, t);
                     break;
                 }
                 default:
