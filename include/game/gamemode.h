@@ -147,7 +147,7 @@ public:
     virtual void Load(void) {}
 
     void FillDefaultResults(void* r);
-    int CreateSubTaskMgr(void);
+    void* CreateSubTaskMgr(void);
 };
 
 #endif

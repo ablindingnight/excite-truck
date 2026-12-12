@@ -15,6 +15,8 @@
 #include "game/gamedb.h"
 #include "game/eventtype.h"
 
+class CSubTaskMgr;  // existing factory implementation type in subtask.cpp
+
 extern "C" {
 void InitTutorial(void);
 void ShutdownTutorialChallenges(void);
@@ -32,7 +34,7 @@ int fn_801CB6B4(int a, int b, int c);
 void TeleportCarToTrack(int car);
 void TeleportCarNearPlace(int a, int b);
 int InitializeDeitySnapshot(void* r);
-int CreateSubTaskManager(int a);
+CSubTaskMgr* CreateSubTaskManager(int a);
 }
 
 
@@ -294,4 +296,4 @@ void GameMode::RespawnCarNearPlace(int a, int b) { TeleportCarNearPlace(a, b); }
 
 void GameMode::FillDefaultResults(void* r) { InitializeDeitySnapshot(r); }
 
-int GameMode::CreateSubTaskMgr(void) { return CreateSubTaskManager(0); }
+void* GameMode::CreateSubTaskMgr(void) { return CreateSubTaskManager(0); }

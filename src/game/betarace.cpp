@@ -3800,7 +3800,7 @@ inline void* BetaMaster::CreateDeityTaskMgr(void) {
     if (p) {
         return p;
     }
-    return (void*)GameMode::CreateSubTaskMgr();
+    return GameMode::CreateSubTaskMgr();
 }
 
 inline int BetaMaster::UsesStuckTimer(void) { return 1; }
