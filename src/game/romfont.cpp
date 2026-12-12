@@ -33,23 +33,10 @@ struct TexDesc {
     u8 pad30[0x4];
 };
 
-struct ScreenDesc {
-    u8 format;  // offset 0x0
-    u8 alpha;   // offset 0x1
-    u8 pad2[2];
-    u8* pixels;  // offset 0x4
-    int width;   // offset 0x8
-    int height;  // offset 0xC
-    int stride;  // offset 0x10
-    u8 pad14[0x8];
-    int width2;   // offset 0x1C
-    int height2;  // offset 0x20
-};
-
 extern "C" {
 void* drCreateTexture(TexDesc* desc, const char* name);
 void ReleaseTextureResources(void* tex);
-u8* GetFramebuffer(int* width, int* height);
+u16* GetFramebuffer(s32* width, s32* height);
 void UpdateFrameBuffer(void);
 
 void gxPoint(int x, int y, u32 color);
@@ -61,11 +48,11 @@ void* gRomFontSheet;  // font sheet
 void* gRomFontTexture;  // font texture
 
 static inline u8* ClearScreen(void) {
-    int height;
-    int width;
+    s32 height;
+    s32 width;
     width = 0;
     height = 0;
-    u8* pixels = GetFramebuffer(&width, &height);
+    u8* pixels = (u8*)GetFramebuffer(&width, &height);
     int x;
     int y;
     u8* p;
@@ -77,17 +64,17 @@ static inline u8* ClearScreen(void) {
             p += 2;
         }
     }
-    ScreenDesc desc;
+    gxCanvas desc;
     memset(&desc, 0, sizeof(desc));
-    desc.format = 4;
-    desc.alpha = 0x80;
-    desc.pixels = pixels;
-    desc.width = width;
-    desc.height = height;
+    desc.fmt = 4;
+    desc.flags = 0x80;
+    desc.data = pixels;
+    desc.w = width;
+    desc.h = height;
     desc.stride = width * 2;
-    desc.width2 = width;
-    desc.height2 = height;
-    SetCurrentCanvas(reinterpret_cast<gxCanvas*>(&desc));
+    desc.cx1 = width;
+    desc.cy1 = height;
+    SetCurrentCanvas(&desc);
     return pixels;
 }
 
