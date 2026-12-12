@@ -404,9 +404,9 @@ extern "C" void PollMappedDialog(void) {
     }
 }
 
-extern "C" s32 ResourceExists(s32);
+extern "C" int ResourceExists(const char*);
 extern "C" s32 LoadStampWithVersionCheck(s32);
-extern "C" s32 gxCanvasGet(s32);
+extern "C" gxCanvas* gxCanvasGet(const char*);
 // Image/text reference handed to buttons ("StyleImage", "rimg", "timg").
 // The three image classes and UICustom declare their virtuals in retail's emission order (see the note at
 // "Deferred inline code" near the end of the file); a new virtual keeps its slot at the end of the table.
@@ -440,9 +440,9 @@ public:
 class CvsImage : public UIImage {
 public:
     CvsImage(char* name, s32 div) {
-        void* c;
-        if (ResourceExists((s32)name)) {
-            c = (void*)gxCanvasGet((s32)name);
+        gxCanvas* c;
+        if (ResourceExists(name)) {
+            c = gxCanvasGet(name);
             value = c;
             count = *(s32*)((char*)c + 12) / div;
         } else {
@@ -455,7 +455,7 @@ public:
     virtual void DrawFrame(int x, int y, unsigned int frame);
     virtual void Rect(int x, int y, int* left, int* top, int* right, int* bottom);
     virtual int Frames(void);
-    void* value;  // 0x4
+    gxCanvas* value;  // 0x4
     s32 count;    // 0x8
     s32 divisor;  // 0xC
 };
@@ -1228,7 +1228,7 @@ extern "C" void OpenMappedWindow(Window** out, const UIMapping* map, int x, int 
     int w = gScreenWidth;
     int h = gScreenHeight;
     const char* background = map->layout->name;
-    if (background && strstr(background, ".img") && ResourceExists((s32)background)) {
+    if (background && strstr(background, ".img") && ResourceExists(background)) {
         void* image = gxGetImage(background);
         if (GetImageWidth(image) > 0 && GetImageHeight(image) > 0) {
             w = GetImageWidth(image);
@@ -1710,18 +1710,18 @@ inline int StpImage::Frames(void) {
     return GetStampFrameCount(value);
 }
 
-extern "C" void DrawCanvasRegion(int, int, int);
+extern "C" void DrawCanvasRegion(gxCanvas*, int, int);
 extern "C" void GetStampOffset(int, int *, int *);
 extern "C" int GetStampWidth(int);
 extern "C" int GetStampHeight(int);
-extern "C" s32 ReleaseCanvas(s32);
+extern "C" void ReleaseCanvas(gxCanvas*);
 inline CvsImage::~CvsImage(void) {
-    if (value != 0) ReleaseCanvas((s32)value);
+    if (value != 0) ReleaseCanvas(value);
 }
 
 inline void CvsImage::DrawFrame(int arg1, int arg2, unsigned int arg3) {
     unsigned int rem = arg3 % (unsigned int)divisor;
-    if (value != 0) DrawCanvasRegion((int)value, arg1, arg2 - count * rem);
+    if (value != 0) DrawCanvasRegion(value, arg1, arg2 - count * rem);
 }
 
 inline void CvsImage::Rect(int arg1, int arg2, int* arg3, int* arg4, int* arg5, int* arg6) {
