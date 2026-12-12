@@ -349,9 +349,7 @@ int InterpolateFlipbookFrame(FlipBook* b, f32 t, const ValVec3* pos) {
     const ValVec3* o = FrameOffset(flags, fr, k);
     ValVec3 d = *o;
     V3 p;
-    p.x = d.x + pos->x;
-    p.y = d.y + pos->y;
-    p.z = d.z + pos->z;
+    FlipCornerAdd(&p, &d, pos);
     if (flags & 4) {
         u32 rgb;
         u32 alpha = color >> 24;
