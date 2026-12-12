@@ -215,8 +215,8 @@ void DrawPSysSticks(u8* p, f32* m);
 f32 fn_80181AEC(void);
 void UpdateFlappingParts(CarBody* p);
 void CreateCarElemMgr(void);
-f32 GetCarStateTime(u8* p);
-void FadeCarStateColors(u8* p, f32 v);
+f32 GetCarStateTime(CarStateBlock* p);
+void FadeCarStateColors(CarStateBlock* p, f32 v);
 int GetPostRaceMode(void);
 void AllocMassLists(int n);
 void ResetLooseWheels(void);
@@ -224,8 +224,8 @@ void RegisterCarBodyTunables(void);
 void AddTuneSwitch(const char* name, u8* flag);
 void fn_8018C50C(void);
 void SaveDamageState(CarBody* p, CarState* q);
-void StoreCarState(u8* p, CarState* q);
-void CopyCarStateBlock(u8* p, CarState* q);
+void StoreCarState(CarStateBlock* p, const CarState* q);
+void CopyCarStateBlock(const CarStateBlock* p, CarState* q);
 VBig* GetGameMode(void);
 void CreateCarGearMgr(void);
 void AddMassListCar(void);
@@ -423,7 +423,7 @@ void RegisterCarBodyTunables(void) {
     firstTime = false;
 }
 
-void fn_80181EAC(u8* p) {
+void fn_80181EAC(CarStateBlock* p) {
     f32 a = GetRandomFloatInRange(4, 0.6f, 0.85f);
     f32 b = GetRandomFloatInRange(4, 0.05f, 0.25f);
     f32 v = GetCarStateTime(p);
@@ -505,7 +505,7 @@ public:
 CbValueTable* LoadValueTable(const char* name);
 void FreeValueTable(CbValueTable* table);
 CarLayout* GetCarLayout(const char* car);  // carlayout.cpp
-s32 FindVehicleBlockById(s32);
+CarStateBlock* FindVehicleBlockById(s32);
 void LoadCarChassisParams(CbSetup* setup, CbValueTable* table);
 void* FindOrAddTweakMultiplier(const char* model);
 void ApplyTweakMultipliers(CbSetup* setup, void* tune);
@@ -562,7 +562,7 @@ void CarBody::Init(BodyDesc* d) {
     layout = GetCarLayout(ident.model);
     s32 id = ident.vehicle;
     block = cd->block;
-    f328 = (u8*)FindVehicleBlockById(id);
+    f328 = FindVehicleBlockById(id);
     if (!AreRivalsEnabled()) {
         f328 = 0;
     }

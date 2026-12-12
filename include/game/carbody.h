@@ -12,6 +12,7 @@
 // (fXXXX = offset, typed by the accessor; 2026-11-16 offset census) plus the names the other units use. Names unproven.
 
 struct DeityBlob;  // deity.h: the car's AI/race controller interface (CarBody::src; DeityCar implements it)
+struct CarStateBlock;  // carstate.cpp: saved per-vehicle damage state
 struct CarLayout;
 struct CarMesh;  // carmesh.h
 
@@ -253,7 +254,7 @@ public:
     f32 f314;                    // offset 0x314
     f32 f318;                    // offset 0x318
     u8 pad31C[0x328 - 0x31C];
-    u8* f328;                    // offset 0x328
+    CarStateBlock* f328;                    // offset 0x328
     CbSetup setupA;              // offset 0x32C
     CbSetup setupB;              // offset 0x464
     s32 model;                   // offset 0x59C

@@ -128,7 +128,7 @@ int FindNearestDamagePoint(CarBody* p, const f32* pos) {
 
 extern "C" {
 int FindJointMatrixByName(s32 model, const char* name, DFrame** bone);
-void CopyCarStateBlock(u8* block, CarState* out);
+void CopyCarStateBlock(const CarStateBlock* block, CarState* out);
 void fn_80279CD8(CarState* s);
 }
 
