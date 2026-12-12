@@ -131,7 +131,7 @@ struct ItemPool {
 
 extern "C" {
 void* ResourceGet(const char* name, u32 type, u32* version, u32* size, u8* first, u8* swapped);
-void ReleaseResourceWithCallback(void* res, void (*cb)(void*, void*), void* user);
+int ReleaseResourceWithCallback(void* res, void (*cb)(void*, void*), void* user);
 const char* GetResourceName(void* res);
 int ResourceExists(const char* name);
 const MFrame* GetCameraMatrix(void);

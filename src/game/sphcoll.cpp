@@ -133,7 +133,7 @@ void ReleasePMesh(u8* p);
 void DrawPMeshWireframe(u8* p, u32 a);
 u8* LoadPMesh(const char* name);
 int RaycastPMesh(u8* m, const RVec3* org, const RVec3* dir, f32* t, RVec3* nrm);  // pmesh.cpp (PMesh*, PVec3: same layouts)
-void ReleaseResourceWithCallback(void* a, void* fn, int b);
+int ReleaseResourceWithCallback(void* a, void (*fn)(void*, void*), void* b);
 void NotifyListenersObjectAdded(u8* p);
 void NotifyListenersObjectRemoved(u8* p);
 int CollideSphereWithPoint(CollShape* p, const f32* c, const RVec3* at, u32 a, u32 b, f32 r);
@@ -145,7 +145,7 @@ int IntersectRaySphere(const f32* from, const f32* dir, f32* t, f32* n, const f3
 
 void NotifyStaticObjectRemoved(StaticCollObject* p);
 void NotifyStaticObjectAdded(StaticCollObject* p);
-void NotifySolGroupRemoved(SolGroup* g);
+void NotifySolGroupRemoved(void* resource, void* user);
 void SetStaticCollEnabled(StaticCollObject* p, u32 v);
 }
 
@@ -3483,13 +3483,14 @@ f32 MeshShape::Radius(void) {
 void MeshShape::DrawDebug(void) {
     DrawPMeshWireframe(this->mesh, (u32)this->frame); }
 
-void NotifySolGroupRemoved(SolGroup* g) {
+void NotifySolGroupRemoved(void* resource, void* user) {
+    SolGroup* g = (SolGroup*)resource;
     for (int i = 0; i < g->count; i++) {
         NotifyStaticObjectRemoved((StaticCollObject*)g->items[i]);
     }
 }
 
-void ReleaseSolGroup(void* a) { ReleaseResourceWithCallback(a, (void*)NotifySolGroupRemoved, 0); }
+void ReleaseSolGroup(void* a) { ReleaseResourceWithCallback(a, NotifySolGroupRemoved, 0); }
 
 void fn_801A4768(s32* p, s32 base);
 void fn_801A4780(s32* p, s32 base);
