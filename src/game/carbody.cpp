@@ -1182,7 +1182,7 @@ SurfType* GetSurfType(int i);
 int GetGroundSurfaceType(const f32* p);
 int fn_802B02C8(const RVec3* p);
 void UpdateHingedParts(CarBody* p);
-u32 GetCarGear(CarBody* p);
+s32 GetCarGear(CarBody* p);
 extern CarElem* gCarElems;  // carelem.cpp: one per car
 }
 
@@ -1871,7 +1871,7 @@ void PreStepCarBody(CarBody* p) {
             d2.z = dir.z;
             RVec3 side;
             PSVECCrossProduct(&d2, &p->mtx.rot.z, &side);
-            f32 g = (s32)GetCarGear(p) < 0 ? 0.0f : 1.0f;
+            f32 g = GetCarGear(p) < 0 ? 0.0f : 1.0f;
             f32 st = p->steerAmount * g;
             f32 lat = PSVECDotProduct(&side, &p->mtx.rot.y);
             f32 want = 3.0f * (20.0f * (0.6f * st - lat));
@@ -2219,12 +2219,12 @@ void StepCarBodies(void) {
             GetPhysicsRaceOpts();
             f32 top = Mph(GetCarTopSpeed(car));
             if (CarHot(car) && car->speed < top && car->f25E4 < 0.1f &&
-                (s32)GetCarGear(car) > 0) {
+                GetCarGear(car) > 0) {
                 f32 weightScale = 9.81f * fn_80181A14(car);
                 f32 k = weightScale * (car->throttleInput * car->Mass());
                 AddScaled(force, &car->mtx.rot.z, k);
             }
-            if (car->f5EC > 0.01f && (s32)GetCarGear(car) > 0 && car->f25E4 < 0.1f &&
+            if (car->f5EC > 0.01f && GetCarGear(car) > 0 && car->f25E4 < 0.1f &&
                 car->throttleInput > 0.5f) {
                 f32 k = 9.81f * (lbl_8055E4E8[1] * (car->throttleInput * car->Mass()));
                 AddScaled(force, &car->mtx.rot.z, k);
@@ -2606,7 +2606,7 @@ extern "C" {
 extern f32 gPhysicsTickAlpha;  // render interpolation factor between the last two physics steps
 extern s32 gPhysicsFrame;  // frame counter
 void UpdateCarDamageModel(CarBody* p, u8* m);
-u32 GetCarGear(CarBody* p);
+s32 GetCarGear(CarBody* p);
 void FillCarFlappingParts(CarBody* p, CarDrawState* m);
 
 // Fills this car's render snapshot (0xFA8 bytes at buf + 0x8): the body pose interpolated between the last
@@ -3390,7 +3390,7 @@ void RestoreCarDamage(CarBody* p) {
     p->timeInWater = 0.0f;
 }
 
-u32 GetCarGear(CarBody* p) { return gCarGears[p->index].gear; }
+s32 GetCarGear(CarBody* p) { return gCarGears[p->index].gear; }
 
 u32 GetCarGearCount(CarBody* p) { return gCarGears[p->index].count; }
 
