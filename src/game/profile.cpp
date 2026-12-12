@@ -131,13 +131,7 @@ extern const char lbl_80344120[40];
 extern const char lbl_80344148[40];
 // The callee's va_list starts after two GPR and two FP fixed arguments.
 // Its first two FP values are drawing coordinates, not format substitutions.
-#ifdef __MWERKS__
-void DrawTextFormatted(const void*, f32, f32, const char*, ...);
-#else
-// PORT: gtext's definition takes (st, fmt, x, y, ...): reorder for the x86 stack (PPC floats ride in FPRs).
 void DrawTextFormatted(const void*, const char*, f32, f32, ...);
-#define DrawTextFormatted(st, x, y, fmt, ...) (DrawTextFormatted)(st, fmt, x, y, ##__VA_ARGS__)
-#endif
 }
 
 extern "C" {
@@ -536,11 +530,11 @@ inline void ProfileKeyboardState::Draw(void) {
     for (int row = 0; row < 4; row++) {
         x = startX;
         for (int column = 0; column < 10; column++) {
-            if (row == 3 && column == 9) DrawTextFormatted(&font, x, y, "%cOK", 1);
-            else if (row == 3 && column == 8) DrawTextFormatted(&font, x, y, "%cBS", 1);
+            if (row == 3 && column == 9) DrawTextFormatted(&font, "%cOK", x, y, 1);
+            else if (row == 3 && column == 8) DrawTextFormatted(&font, "%cBS", x, y, 1);
             else {
                 const char* keys = upper ? "!@#$%^&*()ABCDEFGHIJKLMNOPQRSTUVWXYZ. " : "1234567890abcdefghijklmnopqrstuvwxyz. ";
-                DrawTextFormatted(&font, x, y, "%c%c", 1, keys[row * 10 + column]);
+                DrawTextFormatted(&font, "%c%c", x, y, 1, keys[row * 10 + column]);
             }
             x = x + cellWidth;
         }
