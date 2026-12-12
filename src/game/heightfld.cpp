@@ -236,7 +236,7 @@ static inline f32 SplineP(const f32* p, int s, f32 t) {
     m1 = k * (p2 - p0);
     m2 = k * (p3 - p1);
     c3 = m1 + m2 - 2.0f * d;
-    c2 = 3.0f * d - 2.0f * m1 - m2;
+    c2 = HeightSplineQuadratic(m1, m2, d);
     return p1 + (m1 * t + (c3 * t3 + c2 * t2));
 }
 
