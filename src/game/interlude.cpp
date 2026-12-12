@@ -13,6 +13,7 @@
 #include "game/aiwidth.h"
 #include "game/phystask.h"
 #include "game/physics.h"
+#include "game/raceopts.h"
 #include "game/file.h"
 #include "game/mem.h"
 #include "game/res.h"
@@ -210,12 +211,6 @@ struct Menu {
     s32 padC;
 };
 
-// physics.cpp's EventDesc (GetPhysicsRaceOpts), declared as far as this unit reads it
-struct EventDesc {
-    s32 event;  // offset 0x0
-    u32 type;   // offset 0x4
-};
-
 class ValueNodeV {
 public:
     virtual const char* GetName(void);
@@ -237,7 +232,6 @@ void DrawCenteredTextWithBackground(const char* s);
 void DrawCenteredText(const char* s);
 int ValueFileLoadHumanReadable(const char* txt, const char* val, const char* qrs);
 void PhysicsUpdate(void);
-EventDesc* GetPhysicsRaceOpts(void);
 u8* GetRaceCarRec(int car);
 void PlaceCarOnGround(void* a, void* b, const f32* dir);
 void PlaceCarOnLine(CarPlace* p, LineFollower* f, f32 side, f32 dist);
