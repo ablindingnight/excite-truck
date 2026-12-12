@@ -3,6 +3,9 @@
 
 #include "types.h"
 
+class MenuWidgetBase;
+static inline void SetItem(MenuWidgetBase* w, u8 selected, s32 player);
+
 // A menu value widget: an option cycler shown on a menu row (the vptr follows the base data, at +0xC).
 // MenuWidgetBase's virtuals vf08..vf14 (its 0x18 vtable is __vt__14MenuWidgetBase, 0x8033D750) and MenuWidget's
 // HasPrevious/HasNext are the weak copies uiapi.cpp emits after its __sinit (vf10 is const); __vt__10MenuWidget is at 0x8033D720. Derived widgets:
@@ -14,16 +17,8 @@
 // refers to the shared tables and emits none, like the original (KC 2026-11-04).
 class MenuWidgetBase {
 public:
-    MenuWidgetBase(void) {
-        flag0 = 0;
-        id = -1;
-        flag8 = 0;
-    }
-    MenuWidgetBase(u8 f8) {  // mroll ColorPick starts with flag8 set
-        flag8 = f8;
-        flag0 = 0;
-        id = -1;
-    }
+    MenuWidgetBase(void);
+    MenuWidgetBase(u8 f8);  // mroll ColorPick starts with flag8 set
 
     u8 flag0;  // offset 0x0
     s32 id;    // offset 0x4
@@ -46,5 +41,20 @@ public:
     virtual int HasPrevious(void);  // 0x28 (default: always)
     virtual int HasNext(void);      // 0x2C (default: always)
 };
+
+static inline void SetItem(MenuWidgetBase* w, u8 selected, s32 player) {
+    w->flag0 = selected;
+    w->id = player;
+}
+
+inline MenuWidgetBase::MenuWidgetBase(void) {
+    SetItem(this, 0, -1);
+    flag8 = 0;
+}
+
+inline MenuWidgetBase::MenuWidgetBase(u8 f8) {
+    flag8 = f8;
+    SetItem(this, 0, -1);
+}
 
 #endif

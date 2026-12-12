@@ -122,10 +122,6 @@ void GetPlayerInfoByIndex(int id, u32* car, u32* color, s32* slot) {
 // One row of a player's car choice list: a menu value widget (sel = flag0, value = id).
 typedef MenuWidgetBase CarSelItem;
 
-static inline void SetItem(MenuWidgetBase* w, u8 s, u32 v) {  /* Helper name unproven */
-    w->flag0 = s;
-    w->id = v;
-}
 
 
 // Copies at most n - 1 characters and always terminates.
