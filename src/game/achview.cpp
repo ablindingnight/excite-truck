@@ -3,6 +3,7 @@
 // helpers. Names are guesses apart from the strings.
 #include <revolution/MTX/vec.h>
 #include "game/common.h"
+#include "game/achquery.h"
 #include "game/uiapi.h"
 #include "game/res.h"
 #include "game/window.h"
@@ -144,11 +145,6 @@ public:
     virtual void Unk24(void);
 };
 
-struct AchQuery {
-    s32 category;  // offset 0x0
-    s32 value;     // offset 0x4
-    s32 best;      // offset 0x8
-};
 
 void AchievementsQuery(AchQuery* q);
 int AchievementsGetLevel(int category, s32 value);
@@ -289,10 +285,10 @@ public:
         tally = 0.0f;
         AchievementsQuery(&q);
         if (gAchievementDemo) {
-            q.best = q.value + 50;
+            q.total = q.profile + 50;
         }
-        int bestLevel = AchievementsGetLevel(q.category, q.best);
-        int currentLevel = AchievementsGetLevel(q.category, q.value);
+        int bestLevel = AchievementsGetLevel(q.category, q.total);
+        int currentLevel = AchievementsGetLevel(q.category, q.profile);
         levelUp = currentLevel != bestLevel;
         Refresh();
     }
@@ -303,7 +299,7 @@ public:
     virtual int Key(int key);
 
     void Refresh(void) {
-        shown = (f32)q.value;
+        shown = (f32)q.profile;
         ShowValue();
     }
 
@@ -463,11 +459,6 @@ static inline void TrophyViewShow(AchievementTrophyModel* v, AchView* row) {
     }
 }
 
-struct AchQuery3 {
-    s32 category;  // offset 0x0
-    s32 value;     // offset 0x4
-    s32 best;      // offset 0x8
-};
 int AchievementsGetLevel(int category, s32 value);
 
 extern "C" {
@@ -487,7 +478,7 @@ int RenderAchievementViewer(AchView* av) {
     TrophyViewShow(&front, av);
     TrophyViewShow(&back, av);
     char toNext[0x20];
-    SafeSprintf(toNext, 0x20, "%d %s", av->q.best - av->q.value, GetLocalizedString("Achievements:UP") + 1);
+    SafeSprintf(toNext, 0x20, "%d %s", av->q.total - av->q.profile, GetLocalizedString("Achievements:UP") + 1);
     s32 iconColor[7];
     s32 barColor[7];
     s32 levels[7];
@@ -511,7 +502,7 @@ int RenderAchievementViewer(AchView* av) {
             AchQuery q;
             q.category = cat;
             AchievementsQuery(&q);
-            *out = AchievementsGetLevel(cat, av->q.category > cat ? q.best : q.value);
+            *out = AchievementsGetLevel(cat, av->q.category > cat ? q.total : q.profile);
             vals[i] = lp;
         }
     }
@@ -617,7 +608,7 @@ void TallyRunAchievements(void) {
         for (; i < 7; i++) {
             AchView v(i, gAchievementCategories[i].category, gAchievementCategories[i].category == 0 ? 500.0f : 12.0f);
             v.counting = 1;
-            if (v.q.best != v.q.value) {
+            if (v.q.total != v.q.profile) {
                 gAchievementViewObjects->PlaySound("achieve_enter");
                 RenderAchievementViewer(&v);
             }
@@ -990,11 +981,11 @@ inline void AchView::Update(void) {
     }
     if (gAchViewShown && tally >= 0.8f) {
         f32 next = shown + tallyRate * GetUIFrameTime();
-        f32 best = q.best;
+        f32 best = q.total;
         shown = best < next ? best : next;
     }
     u8 wasStarted = started;
-    started = (s32)(shown + __float_epsilon[0]) < q.best;
+    started = (s32)(shown + __float_epsilon[0]) < q.total;
     tally += GetUIFrameTime();
     if (started) {
         f32 x = gAchViewFade;
@@ -1051,7 +1042,7 @@ inline int AchView::Key(int key) {
     case kKeyEnter:
         if (counting) {
             if (started) {
-                shown = (f32)q.best;
+                shown = (f32)q.total;
             } else if (!Flashing()) {
                 closing = 1;
                 result = -2;
