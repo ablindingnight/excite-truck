@@ -14,16 +14,16 @@ const u8* gBinkHuffLookups[16] = {
 #include "dumpdata/gBinkHuffLookups.inc"
 };
 
-void OpenReadBundle(s32 arg0, void *arg1, s32 arg2, u32 arg3, s32 arg4, s32 arg5, s32 arg6) {
-    *(s32 *)((u8 *)arg1 + 0x28) = 0x20 - __cntlzw((u16)(arg2 + ((arg3 >> 3) * arg5) - 1));
-    *(s32 *)((u8 *)arg1 + 0) = 0;
-    *(s32 *)((u8 *)arg1 + 4) = 0;
-    *(s32 *)((u8 *)arg1 + 8) = arg4;
+void OpenReadBundle(u8 *data, Bundle8011 *bundle, s32 arg2, u32 arg3, s32 arg4, s32 arg5, s32 arg6) {
+    bundle->countBits = 0x20 - __cntlzw((u16)(arg2 + ((arg3 >> 3) * arg5) - 1));
+    bundle->cur = 0;
+    bundle->end = 0;
+    bundle->valueBits = arg4;
     if (arg6)
-        *(s32 *)((u8 *)arg1 + 0xC) = 1 << (arg4 - 1);
+        bundle->signMask = 1 << (arg4 - 1);
     else
-        *(s32 *)((u8 *)arg1 + 0xC) = 0;
-    *(s32 *)((u8 *)arg1 + 0x2C) = arg0;
+        bundle->signMask = 0;
+    bundle->data = data;
 }
 
 s32 simpmergesort(u32 arg0, u8 *arg1, u8 *arg2, u8 *arg3, s32 arg4) {
@@ -1253,15 +1253,15 @@ u32 *ExpandPlane(u8 *dstIn, u8 *prevIn, u32 width, u32 height, s32 pitch, u32 *d
     } else {
         readColors = (void (*)(void *, void *, void *))NewCheckReadHuff8Bundle;
     }
-    OpenReadBundle((s32)bufs[0], &types, 0x200, width, 4, 1, 0);
-    OpenReadBundle((s32)bufs[1], &subTypes, 0x200, width >> 1, 4, 1, 0);
-    OpenReadBundle((s32)bufs[2], &colors, 0x200, width, 8, 64, 0);
-    OpenReadBundle((s32)bufs[3], &pattern, 0x200, width, 8, 8, 0);
-    OpenReadBundle((s32)bufs[4], &xOff, 0x200, width, 5, 1, 1);
-    OpenReadBundle((s32)bufs[5], &yOff, 0x200, width, 5, 1, 1);
-    OpenReadBundle((s32)bufs[6], &intraDC, 0x200, width, 11, 1, 0);
-    OpenReadBundle((s32)bufs[7], &interDC, 0x200, width, 11, 1, 1);
-    OpenReadBundle((s32)bufs[8], &runs, 0x200, width, 4, 48, 0);
+    OpenReadBundle(bufs[0], &types, 0x200, width, 4, 1, 0);
+    OpenReadBundle(bufs[1], &subTypes, 0x200, width >> 1, 4, 1, 0);
+    OpenReadBundle(bufs[2], &colors, 0x200, width, 8, 64, 0);
+    OpenReadBundle(bufs[3], &pattern, 0x200, width, 8, 8, 0);
+    OpenReadBundle(bufs[4], &xOff, 0x200, width, 5, 1, 1);
+    OpenReadBundle(bufs[5], &yOff, 0x200, width, 5, 1, 1);
+    OpenReadBundle(bufs[6], &intraDC, 0x200, width, 11, 1, 0);
+    OpenReadBundle(bufs[7], &interDC, 0x200, width, 11, 1, 1);
+    OpenReadBundle(bufs[8], &runs, 0x200, width, 4, 48, 0);
     StartReadHuff4Bundle(&types, &bits);
     StartReadHuff4Bundle(&subTypes, &bits);
     StartReadHuff8Bundle(&colors, &bits, &trees);

@@ -42,7 +42,8 @@ typedef struct {
 typedef struct Bundle8011 {
     u8 *cur;           // 0x00 next value to use
     u8 *end;           // 0x04
-    u8 pad8[0x10 - 0x8];
+    s32 valueBits;     // 0x08 bits per decoded value
+    s32 signMask;      // 0x0C nonzero for a signed-value bundle
     u8 symbols[16];    // 0x10 Huffman symbol map
     u32 maxBits;       // 0x20 Huffman code length limit
     u8 *lookup;        // 0x24 code -> (length << 4 | symbol index)
