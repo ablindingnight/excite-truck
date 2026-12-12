@@ -1548,7 +1548,7 @@ int ApplyInterludeCamera(CamView* v, int idx) {
     return 1;
 }
 
-void ApplyInterludeFade(int* alpha) {
+void ApplyInterludeFade(s32* alpha) {
     if (gInterludeActive) {
         f32 t = GetInterludeTime();
         if (t < 1.0f) {
