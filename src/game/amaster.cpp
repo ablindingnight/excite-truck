@@ -20,7 +20,7 @@ void InitTutorial(void);
 void ShutdownTutorialChallenges(void);
 void StartTutorialChallenge(void);
 void UpdateTutorial(void);
-void DrawTutorial(void);
+int DrawTutorial(void);
 f32 GetTutorialTime(void);
 int HandleTutorialKey(int a, int b);
 int GetTutorialTaskState(void);
@@ -31,7 +31,7 @@ void fn_8027DED8(int car, struct Damage* d);
 int fn_801CB6B4(int a, int b, int c);
 void TeleportCarToTrack(int car);
 void TeleportCarNearPlace(int a, int b);
-void InitializeDeitySnapshot(void* r);
+int InitializeDeitySnapshot(void* r);
 int CreateSubTaskManager(int a);
 }
 
