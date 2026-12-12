@@ -1088,7 +1088,7 @@ static inline void Clip(f32* v, f32 e, u32* in, u32 bit) {
 // A tenth of a frame, as a one-element const array defined here: CollideSphereWithBox loads it like a global (velocity first,
 // then the constant), and it sits at this spot of .sdata2 in retail. Name and array form unproven.
 static const f32 kTenthStep[1] = {0.1f * 0.016683351f};
-// In-place vector rotation, the alias branch of the existing operation; helper name unproven.
+// In-place rotation shared by box and ring sphere collision tests.
 static inline void RotatePointInPlace(RVec3* v, const RMtx* m) {
     f32 x = Dot3(v->x, m->rot.x.x, v->y, m->rot.x.y, v->z, m->rot.x.z);
     f32 y = Dot3(v->x, m->rot.y.x, v->y, m->rot.y.y, v->z, m->rot.y.z);
@@ -1254,12 +1254,7 @@ int CollideSphereRing(SphereShape* p, RingVol* q) {
     l.x = p->f34.x - f->pos.x;
     l.y = p->f34.y - f->pos.y;
     l.z = p->f34.z - f->pos.z;
-    f32 x = Dot3(l.x, f->rot.x.x, l.y, f->rot.x.y, l.z, f->rot.x.z);
-    f32 y = Dot3(l.x, f->rot.y.x, l.y, f->rot.y.y, l.z, f->rot.y.z);
-    f32 z = Dot3(l.x, f->rot.z.x, l.y, f->rot.z.y, l.z, f->rot.z.z);
-    l.x = x;
-    l.y = y;
-    l.z = z;
+    RotatePointInPlace(&l, f);
     f32 rs = p->radius;
     f32 R = q->inner;
     f32 tr = q->ring;
