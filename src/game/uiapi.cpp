@@ -444,7 +444,7 @@ public:
         if (ResourceExists(name)) {
             c = gxCanvasGet(name);
             value = c;
-            count = *(s32*)((char*)c + 12) / div;
+            count = c->h / div;
         } else {
             value = 0;
             count = 0;
@@ -1728,8 +1728,8 @@ inline void CvsImage::Rect(int arg1, int arg2, int* arg3, int* arg4, int* arg5, 
     int var_r0;
     *arg3 = arg1;
     *arg4 = arg2;
-    int *temp = (int *)value;
-    var_r0 = temp != 0 ? temp[2] : 0;
+    gxCanvas* temp = value;
+    var_r0 = temp != 0 ? temp->w : 0;
     *arg5 = *arg3 + var_r0;
     *arg6 = *arg4 + count;
 }

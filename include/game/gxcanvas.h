@@ -1,6 +1,18 @@
 #ifndef GAME_GXCANVAS_H
 #define GAME_GXCANVAS_H
-// Opaque software canvas. The provider stores the new current canvas and returns the previous one.
-struct gxCanvas;
+#include "types.h"
+// Existing software canvas record; field names are reconstructed. The provider stores the new current canvas and returns the previous one.
+struct gxCanvas {
+    s8 fmt;     // offset 0x0
+    u8 flags;   // offset 0x1
+    void* data; // offset 0x4
+    s32 w;      // offset 0x8
+    s32 h;      // offset 0xC
+    s32 stride; // offset 0x10
+    s32 cx0;    // offset 0x14
+    s32 cy0;    // offset 0x18
+    s32 cx1;    // offset 0x1C
+    s32 cy1;    // offset 0x20
+};
 extern "C" gxCanvas* SetCurrentCanvas(gxCanvas* canvas);
 #endif

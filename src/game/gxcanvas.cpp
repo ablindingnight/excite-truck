@@ -20,18 +20,6 @@ int ReleaseResource(void* res);
 void fn_802DB2C8(void* src, int x, int y);
 }
 
-struct gxCanvas {
-    s8 fmt;     // offset 0x0
-    u8 flags;   // offset 0x1
-    void* data; // offset 0x4
-    s32 w;      // offset 0x8
-    s32 h;      // offset 0xC
-    s32 stride; // offset 0x10
-    s32 cx0;    // offset 0x14
-    s32 cy0;    // offset 0x18
-    s32 cx1;    // offset 0x1C
-    s32 cy1;    // offset 0x20
-};
 
 // An RLE stamp: per frame and row, a byte stream of runs (bit 7 set = opaque run of palette indices).
 struct gxStamp {
