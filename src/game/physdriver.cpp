@@ -4,6 +4,7 @@
 // Talks to: rjoy, joy, inputbind, options, playcar, phystask.
 #include <stdio.h>
 #include "game/common.h"
+#include "game/options.h"
 #include "game/physreplay.h"
 #include "game/interlude.h"
 #include "game/modeinl.h"
@@ -31,8 +32,6 @@ int IsBindingJustPressed(void* b);  // button pressed
 void PostPlayerButtonEvent(int car, u32 kind, u32 idx);
 s32 GetCameraMode(int car);
 void InitDriverInput(void);
-int SyncOptionBool(void* t, const char* name, u8* out);
-int GetOrSetOptionFloat(void* t, const char* name, f32* out);
 void BindInputKey(const char* a, const char* b, int section);
 void SaveInputBinding(DButton* b, const char* name, int section);
 void BindInputToDevice(DButton* b, const char* name);
@@ -378,7 +377,7 @@ inline void PhysDriver::Update(f32 dt) {
 
 inline void PhysDriver::Init(void) {
     int k;
-    u8 pedals;
+    bool pedals;
     JoyStatus info;
     char buf[0x40];
     ch = GetPlayerController(car);
@@ -393,19 +392,19 @@ inline void PhysDriver::Init(void) {
     brkOver = 0.1f;
     forced = 0;
     freeShift = 0;
-    GetOrSetOptionFloat((void*)f34C, "steer_dead_spot", &steerDead);
-    GetOrSetOptionFloat((void*)f34C, "throttle_dead_spot", &thrDead);
-    GetOrSetOptionFloat((void*)f34C, "brake_dead_spot", &brkDead);
-    GetOrSetOptionFloat((void*)f34C, "steer_overshoot", &steerOver);
-    GetOrSetOptionFloat((void*)f34C, "throttle_overshoot", &thrOver);
-    GetOrSetOptionFloat((void*)f34C, "brake_overshoot", &brkOver);
-    GetOrSetOptionFloat((void*)f34C, "steer_speed", &steerSpeed);
-    GetOrSetOptionFloat((void*)f34C, "throttle_speed", &thrSpeed);
-    GetOrSetOptionFloat((void*)f34C, "brake_speed", &brkSpeed);
-    GetOrSetOptionFloat((void*)f34C, "nonlinear_steering", &nonlin);
+    GetOrSetOptionFloat(f34C, "steer_dead_spot", &steerDead);
+    GetOrSetOptionFloat(f34C, "throttle_dead_spot", &thrDead);
+    GetOrSetOptionFloat(f34C, "brake_dead_spot", &brkDead);
+    GetOrSetOptionFloat(f34C, "steer_overshoot", &steerOver);
+    GetOrSetOptionFloat(f34C, "throttle_overshoot", &thrOver);
+    GetOrSetOptionFloat(f34C, "brake_overshoot", &brkOver);
+    GetOrSetOptionFloat(f34C, "steer_speed", &steerSpeed);
+    GetOrSetOptionFloat(f34C, "throttle_speed", &thrSpeed);
+    GetOrSetOptionFloat(f34C, "brake_speed", &brkSpeed);
+    GetOrSetOptionFloat(f34C, "nonlinear_steering", &nonlin);
     b5C = 1;
-    SyncOptionBool((void*)f34C, "game_pad", &forced);
-    SyncOptionBool((void*)f34C, "free_shift", &freeShift);
+    SyncOptionBool(f34C, "game_pad", &forced);
+    SyncOptionBool(f34C, "free_shift", &freeShift);
     b5E = 1;
     nonlin2 = Clamp(nonlin - 1.0f, 0.0f, 1.0f);
     nonlin = Clamp(nonlin, 0.0f, 1.0f);
@@ -455,20 +454,20 @@ inline void PhysDriver::Init(void) {
     SaveInputBinding((&pitchDownButton), "pitch_down", f34C);
     SaveInputBinding((&rollLeftButton), "roll_left", f34C);
     SaveInputBinding((&rollRightButton), "roll_right", f34C);
-    GetOrSetOptionFloat((void*)f34C, "ff_deadband_width", &gForceFeedbackDeadbandWidth);
-    GetOrSetOptionFloat((void*)f34C, "ff_torque_gain", &gForceFeedbackTorqueGain);
-    GetOrSetOptionFloat((void*)f34C, "ff_inband_damping", &gForceFeedbackInbandDamping);
-    GetOrSetOptionFloat((void*)f34C, "ff_outband_damping", &gForceFeedbackOutbandDamping);
-    GetOrSetOptionFloat((void*)f34C, "ff_inband_spring", &gForceFeedbackInbandSpring);
-    GetOrSetOptionFloat((void*)f34C, "ff_outband_spring", &gForceFeedbackOutbandSpring);
+    GetOrSetOptionFloat(f34C, "ff_deadband_width", &gForceFeedbackDeadbandWidth);
+    GetOrSetOptionFloat(f34C, "ff_torque_gain", &gForceFeedbackTorqueGain);
+    GetOrSetOptionFloat(f34C, "ff_inband_damping", &gForceFeedbackInbandDamping);
+    GetOrSetOptionFloat(f34C, "ff_outband_damping", &gForceFeedbackOutbandDamping);
+    GetOrSetOptionFloat(f34C, "ff_inband_spring", &gForceFeedbackInbandSpring);
+    GetOrSetOptionFloat(f34C, "ff_outband_spring", &gForceFeedbackOutbandSpring);
     freeShift = 0;
-    SyncOptionBool((void*)f34C, "free_shift", &freeShift);
+    SyncOptionBool(f34C, "free_shift", &freeShift);
     digBraking = 0;
     digThrottle = 1;
-    SyncOptionBool((void*)f34C, "digital_braking", &digBraking);
-    SyncOptionBool((void*)f34C, "digital_throttle", &digThrottle);
+    SyncOptionBool(f34C, "digital_braking", &digBraking);
+    SyncOptionBool(f34C, "digital_throttle", &digThrottle);
     pedals = 0;
-    SyncOptionBool((void*)f34C, "has_pedals", &pedals);
+    SyncOptionBool(f34C, "has_pedals", &pedals);
     if (pedals) {
         DebugPrint("has_pedals");
         digBraking = 0;
@@ -609,7 +608,7 @@ extern "C" void UpdatePhysDrivers(f32 dt) {
 
 extern "C" void InitDriverInput(void) {
     PhysDriver* d;
-    SyncOptionBool((void*)8, "smoothing", (u8*)&gDriverSmoothing);
+    SyncOptionBool(8, "smoothing", &gDriverSmoothing);
     gDriverInputInitialized = true;
     for (int i = 0; i < 4; i++) {
         d = gPhysDrivers[i];

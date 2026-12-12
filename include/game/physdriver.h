@@ -2,7 +2,7 @@
 #define GAME_PHYSDRIVER_H
 
 // Existing physical-input driver records and interface, shared with their real controls-menu consumer.
-// Definitions and reconstructed member names are unchanged from physdriver.cpp.
+// Reconstructed member names; option flags match the boolean option API.
 #include "game/common.h"
 
 struct DButton {
@@ -164,13 +164,13 @@ public:
     u8 lookBackHeld;        // offset 0x338
     u8 pad339[3];
     f32 f33C;       // offset 0x33C
-    u8 forced;      // offset 0x340
-    u8 freeShift;   // offset 0x341
+    bool forced;      // offset 0x340
+    bool freeShift;   // offset 0x341
     u8 b342;        // offset 0x342
     u8 b343;        // offset 0x343
     u8 b344;        // offset 0x344
-    u8 digThrottle;  // offset 0x345
-    u8 digBraking;  // offset 0x346
+    bool digThrottle;  // offset 0x345
+    bool digBraking;  // offset 0x346
     u8 pad347;
     s32 f348;       // offset 0x348
     s32 f34C;       // offset 0x34C
