@@ -995,7 +995,7 @@ s32 GetPhysMessageSerial(void);
 void PhysicsFadeOutResume(void);
 void fn_80129360(u32 sample, int a);
 void fn_8020C8F4(u32 sample);
-int CarTypeIsReal(s32 player, int a);
+int CarTypeIsReal(int type, RaceOpts* car);
 void InitCarStart(Respawn* pose, int car, s32 player);
 RaceLen* GetLeague(int i);
 void fn_801B8048(CarPlace* p, LineFollower* line, f32 lat, f32 along);
