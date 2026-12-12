@@ -3653,7 +3653,7 @@ TextElem* GetLapBody(int);
 TextElem* GetLapBody1(int);
 void DrawPlayerLapCounter(int, int, int);
 extern "C" {
-f32 GetTextElemWidth(TextElem* e, const char* text);  // text width
+f32 GetTextElemWidth(const TextElem* e, const char* text);  // text width
 }
 
 

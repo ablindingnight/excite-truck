@@ -885,7 +885,7 @@ inline int CrushMaster::IsPlayerDriving(int car) { return AliveAI() != 0; }
 extern "C" {
 void UpdateDashHelper(void);
 void DrawBlendedTextElement(const TextElem* a, const TextElem* b, const char* fmt, f32 t, ...);
-f32 GetTextElemWidth(TextElem* e, const char* text);
+f32 GetTextElemWidth(const TextElem* e, const char* text);
 }  // extern "C"
 extern "C" {
 void DrawRadar(ILayout* l, s32 tex, int car, f32 size);  // radar

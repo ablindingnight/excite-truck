@@ -88,7 +88,7 @@ void UpdateDashHelper(void);
 }  // extern "C"
 extern "C" {
 void DrawBlendedTextElement(const TextElem* a, const TextElem* b, const char* fmt, f32 t, ...);
-f32 GetTextElemWidth(TextElem* e, const char* text);
+f32 GetTextElemWidth(const TextElem* e, const char* text);
 void DrawLayoutArtByName(ILayout* l, const char* box, const char* set, int part);
 }  // extern "C"
 f32 Remap(float, float, float, float, float);

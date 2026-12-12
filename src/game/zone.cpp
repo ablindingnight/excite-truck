@@ -2109,7 +2109,7 @@ void fn_801352B8(void* it);
 int fn_80135D60(void* it, int index);
 void fn_8013530C(void* it, int unk);
 void UpdateDashHelper(void);
-f32 GetTextElemWidth(TextElem* item, const char* text);
+f32 GetTextElemWidth(const TextElem* item, const char* text);
 void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
 extern s32 gPhysicsFrame;
 }
