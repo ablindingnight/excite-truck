@@ -988,7 +988,7 @@ int ReadMp3ChannelSamples(void* dst, int n, int ch) {
         memset(dst, 0, n);
         gMp3Underruns[ch]++;
     } else if (gMp3ReadPositions[ch] < wr) {
-        int want = n * nch;
+        int want = SampleBytes(n, nch);
         avail = wr - gMp3ReadPositions[ch];
         if (want < avail) avail = want;
         if (avail < want && gMp3Underruns[ch]) {
