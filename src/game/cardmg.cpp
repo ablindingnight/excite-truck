@@ -618,7 +618,7 @@ struct GlassMsg {
     s16 car;   // offset 0x18
 };
 
-void ShedPanel(u8* car, u32 mask, ValVec3* center, ValVec3* lo, ValVec3* hi, s32 kind, u8* fx);
+int ShedPanel(RigidBody* car, u32 mask, ValVec3* center, ValVec3* lo, ValVec3* hi, s32 kind, const s32* fx);
 f32 gImpactDamageMultiplier = 4.0f;  // kind 0x73 hits only
 extern f32 __float_epsilon[];      // FLT_EPSILON
 int CanCarBeDamaged(u8* p);
@@ -662,7 +662,7 @@ static inline void BreakAtBox(CarBody* p, DamagePart* t) {
     c.x *= -0.5f;
     c.y *= -0.5f;
     c.z *= -0.5f;
-    ShedPanel((u8*)p, 1 << t->bit, &c, &b->min, &b->max, t->x34, (u8*)&t->x38);
+    ShedPanel(p, 1 << t->bit, &c, &b->min, &b->max, t->x34, &t->x38);
 }
 
 // Pushes one dent goal near c0 back along nd by up to `moved` (helper name unproven).
@@ -1124,7 +1124,7 @@ void BreakOffDetachedParts(CarBody* p) {
             c.x *= -0.5f;
             c.y *= -0.5f;
             c.z *= -0.5f;
-            ShedPanel((u8*)p, 1 << bone, &c, &b->min, &b->max, t->x34, (u8*)&t->x38);
+            ShedPanel(p, 1 << bone, &c, &b->min, &b->max, t->x34, &t->x38);
             w->state = 3;
             w->flag78 = 0;
         }
