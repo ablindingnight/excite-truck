@@ -133,40 +133,7 @@ RaceCarRec* GetRaceCarRec(int id);
 BRacer* GetDeityCarByIndex(int id);
 }
 
-class BSound {
-public:
-    virtual ~BSound(void);  // Sound family: destructor at 0x08
-    u8 pad4[0x4];
-    f32 vol;  // offset 0x8
-    u8 padC[0x49 - 0xC];
-    u8 playing;  // offset 0x49
-    u8 stop;     // offset 0x4A
-    u8 loop;     // offset 0x4B
-    u8 f4C;      // offset 0x4C
-    u8 dirty;    // offset 0x4D
-    void SetVol(f32 v) {
-        if (v != vol) {
-            dirty = 1;
-            vol = v;
-        }
-    }
-    void Play(void) {
-        playing = 1;
-        loop = 0;
-        stop = 0;
-    }
-    void Loop(void) {
-        stop = 0;
-        loop = 1;
-        playing = 1;
-    }
-    void Stop(void) {
-        stop = 1;
-        f4C = 0;
-    }
-};
-
-extern "C" BSound* Create3DSound(const char* name, int prio, const RVec3* vel, const RVec3* pos);
+extern "C" Sound3D* Create3DSound(const char* name, int cls, ValVec3* vel, ValVec3* pos);
 
 struct RPacket;
 
@@ -231,9 +198,9 @@ public:
     u8 active;          // offset 0x1FE
     RVec3 startPos;     // offset 0x200
     RVec3 explPos;      // offset 0x20C
-    BSound* sndStart;   // offset 0x218
-    BSound* sndRoll;    // offset 0x21C
-    BSound* sndExpl;    // offset 0x220
+    Sound3D* sndStart;   // offset 0x218
+    Sound3D* sndRoll;    // offset 0x21C
+    Sound3D* sndExpl;    // offset 0x220
     RVec3 launch;       // offset 0x224
 };
 
@@ -336,13 +303,13 @@ void Ball::Init(BodyDesc* desc) {
 Ball::~Ball(void) {
     RemoveAssocValue((IBallListener*)this);
     if (sndExpl) {
-        delete (Sound3D*)sndExpl;
+        delete sndExpl;
     }
     if (sndRoll) {
-        delete (Sound3D*)sndRoll;
+        delete sndRoll;
     }
     if (sndStart) {
-        delete (Sound3D*)sndStart;
+        delete sndStart;
     }
 }
 
@@ -375,7 +342,7 @@ void Ball::OnHit(const RVec3* force, const RVec3* at, int kind, void* contact) {
             }
             if (sndExpl) {
                 explPos = mtx.pos;
-                sndExpl->SetVol(1.0f);
+                sndExpl->SetVolume(1.0f);
                 sndExpl->Play();
             }
             active = 0;
@@ -494,12 +461,12 @@ void Ball::Launch(const RMtx* in, const RVec3* v, s16 h, f32 k) {
     resetPending = 0;
     if (sndStart) {
         startPos = p;
-        sndStart->SetVol(1.0f);
+        sndStart->SetVolume(1.0f);
         sndStart->Play();
     }
     if (sndRoll) {
-        sndRoll->SetVol(1.0f);
-        sndRoll->Loop();
+        sndRoll->SetVolume(1.0f);
+        sndRoll->PlayLoop();
     }
 }
 
