@@ -238,16 +238,16 @@ int CountTubeObstacles(SolGroup** groups, int n) {
     return count;
 }
 
-extern const f32 kObstacleSpan = Ft(10.0f);
 
 void InitObstacleFromTube(Obst* o, const TubeShape* t) {
-    const f32& span = kObstacleSpan;
+
     f32 r = t->rad;
     Delta axis;
     Vec3 c;
     axis.x = t->frame->rot.z.x;
     axis.z = t->frame->rot.z.z;
-    o->rad = r + 0.5f * (span * (f32)sqrt(axis.x * axis.x + axis.z * axis.z));
+    f32 projectedSpan = Ft(10.0f) * (f32)sqrt(axis.x * axis.x + axis.z * axis.z);
+    o->rad = r + 0.5f * projectedSpan;
     if (t->frame->rot.z.y < 0.0f) {
         f32 k = t->half - Ft(5.0f);
         c.x = t->frame->pos.x + t->frame->rot.z.x * k;
