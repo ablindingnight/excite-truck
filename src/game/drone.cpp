@@ -568,7 +568,7 @@ void HermiteDrone::Turn(f32 u) {
     QuatToFrame(&frame, &q);
 }
 
-/* Helper name unproven */
+// Path resource shared by looping and reversing traversal.
 inline HermitePathData* HermiteDrone::PathData(void) {
     return entry->data;
 }
@@ -674,7 +674,7 @@ static inline void WriteYRotation(f32* dst, f32 angle) {
 }
 
 void HermiteDrone::UpdateReverse(f32 dt) {
-    HermitePathData* d = entry->data;
+    HermitePathData* d = PathData();
     HermiteKey* k = d->Ping(seg);
     f32 u = k->rate * (t + dt);
     if (u < 1.0f) {
