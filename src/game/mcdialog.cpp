@@ -28,7 +28,7 @@ public:
 
 extern "C" {
 extern "C++" void* operator new(unsigned long size, const char* tag);
-void StringListAdd(StringList* l, const char* s, int a);
+
 int ShowYesNoDialogWithPoll(const char* title, const char* msg, int (*poll)(int*));
 }
 

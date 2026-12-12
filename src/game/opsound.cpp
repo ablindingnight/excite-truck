@@ -38,7 +38,7 @@ static inline MenuItem VolumeItem(const char* n, f32* v, f32 lo, f32 hi) {
 #include "game/keycode.h"
 
 extern "C" {
-void StringListAdd(StringList* l, const char* s, int a);
+
 void OptionsDefault(int section);
 s32 GetMixerCount(void);  // mixer count
 Mixer* GetMixerByIndex(int i);

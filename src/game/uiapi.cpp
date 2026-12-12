@@ -168,7 +168,7 @@ extern "C" void LoadUiFont(void);
 extern "C" void* gxGetImage(const char*);
 extern "C" void InitUIStyles(void);
 extern "C" void InitWidgetWindows(void);
-extern "C" void StringListAdd(StringList*, const char*, int);
+
 extern "C" UIVoice* CreateSound2D(const char*, int);
 extern "C" int gUIBegun;
 extern "C" int lbl_8055EF3C;

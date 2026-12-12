@@ -23,7 +23,7 @@ void IdentSetDefaultName(const char* name, int slot);
 
 extern "C" {
 void ShowWirelessWarning(void);
-void StringListAdd(StringList* l, const char* s, int a);
+
 int UIDoMappedDialog(MenuDesc* desc, int x, int y, int a);
 }
 
