@@ -140,10 +140,6 @@ struct DeformQueue {
     s32 count;              // offset 0x4000
 };
 
-struct FatMesh {
-    s32 n;
-    void* p;
-};
 
 extern Mat3 gGxPositionMatrix[1];
 extern PlainValMatrix gGxModelMatrix;

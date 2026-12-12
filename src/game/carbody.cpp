@@ -150,10 +150,6 @@ s32 CreatePSysObjFromDesc(const void*);  // const PSysDesc*
 s32 CreatePSysObj(s32 a, s32 b, s32 c);
 }
 
-// A block of tuning values.
-struct TuneBlock {
-    f32 v[16];
-};
 
 // The car body's tuning: the live bodies, then the landing, drive and heat (boost) tunables.
 struct LandingTune {

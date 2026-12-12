@@ -1163,11 +1163,6 @@ struct StuntKind {
     int Is(s32 t) const { return type == t; }
 };
 
-struct HiNames {
-    const char* a;     // offset 0x0
-    const char* b;     // offset 0x4
-    const char* text;  // offset 0x8
-};
 
 
 struct StuntCIter {
@@ -1873,9 +1868,6 @@ void BetaCar::Update(PickupList* stars, PuddleList* puddles) {
 void DrawOutOfTimeOverlay(void);
 
 
-struct StarSteps {
-    f32 t[4];
-};
 
 
 extern "C" {
@@ -2970,10 +2962,6 @@ inline void BetaMaster::Reset(void) {
 }
 
 // SpinBody: common.h's PlainValMatrix.
-class ReadyFlag {
-public:
-    virtual int Ready(void);  // 0x8
-};
 
 
 extern "C" {
