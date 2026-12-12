@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
+#include "game/joint.h"
 #include "game/gtime.h"
 #include "game/vidsetup.h"
 #include "game/mem.h"
@@ -435,7 +436,7 @@ extern "C" {
 AsyncResourceSet* CreateAsyncResourceSet(s32 size, const char* name);
 int RestartAsyncResourceSet(AsyncResourceSet* s, const char* name);
 void DeleteAsyncResourceSet(AsyncResourceSet* s);
-void FindJointMatrixByName(s32 model, const char* name, const CarUIFrame** f);
+
 void InitWheelMods(void);
 void FreeWheelMods(void);
 void CalculateBillboardFrame(void* p);
@@ -684,9 +685,9 @@ static inline int LoaderReady(const char* name) {
 extern "C" {
 
 Vec GetFramePosition(s32 model, const char* name) {
-    const CarUIFrame* f = 0;
+    ValMatrix* f = 0;
     FindJointMatrixByName(model, name, &f);
-    return f->pos;
+    return f->origin;
 }
 
 }
