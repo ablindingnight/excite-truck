@@ -23,7 +23,6 @@
 extern "C" {
 u32 ComputeCrc32(const void* p, s32 n);   // crc
 int FileReadExact(int fd, void* buf, s32 n);  // read, checked
-void FileSeekToPosition(int fd, s32 pos);       // seek
 int FindFirstFile(const char* pattern, char* name, s32 n);  // find first
 int FileFindNext(int h, char* name, s32 n);                // find next
 void FileFindClose(int h);                                  // find close

@@ -13,6 +13,9 @@ void FilePrintf(int id, const char* fmt, ...);
 int LoadFileWithName(const char* name);
 s32 GetFileSize(int id);
 void ReadFileBuffer(int id, void* buf, s32 len);
+int ReadFileAsync(int id, void* buf, s32 len);
+int FileSeekToPosition(int id, s32 pos);
+int WriteFileData(int id, const void* buf, s32 len);
 void fn_802E3D00(void);
 
 #ifdef __cplusplus

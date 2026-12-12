@@ -3,6 +3,7 @@
 // painted maps with it. Called from: lweight, roadopac, tedash.
 #include <string.h>
 #include "game/common.h"
+#include "game/file.h"
 #include "game/simpletga.h"
 #include "game/mem.h"
 #include "game/log.h"
@@ -10,10 +11,7 @@
 
 extern "C" {
 s32 LoadFileFromSystem(const char* name);             // open for reading
-s32 CreateFileFromName(const char* name);             // create
 int FileReadExact(s32 fd, void* buf, s32 n);     // read, checked
-int WriteFileData(s32 fd, const void* buf, s32 n);  // write
-void FileClose(s32* fd);                     // close
 }
 
 struct TGAHeader {
@@ -39,7 +37,7 @@ int IsTgaBppSupported(u32 bpp) {
 
 int GetTgaSize(const char* name, s32* width, s32* height) {
     int ok = 0;
-    s32 fd = LoadFileFromSystem(name);
+    int fd = LoadFileFromSystem(name);
     if (fd != -1) {
         TGAHeader hdr;
         if (FileReadExact(fd, &hdr, sizeof(hdr)) && hdr.imageType == 2 && IsTgaBppSupported(hdr.bpp)) {
@@ -58,7 +56,7 @@ int IsTgaHeaderValid(const TGAHeader* hdr, s32 count) {
 
 int LoadTgaImageData(const char* name, u32* pixels, s32 count) {
     int ok = 0;
-    s32 fd = LoadFileFromSystem(name);
+    int fd = LoadFileFromSystem(name);
     if (fd != -1) {
         TGAHeader hdr;
         if (FileReadExact(fd, &hdr, sizeof(hdr)) && IsTgaHeaderValid(&hdr, count)) {
@@ -113,7 +111,7 @@ int save_simple_tga(const char* name, const SimpleTGA* img) {
     hdr.width = img->width;
     hdr.height = img->height;
     hdr.bpp = 32;
-    s32 fd = CreateFileFromName(name);
+    int fd = CreateFileFromName(name);
     if (fd != -1) {
         WriteFileData(fd, &hdr, sizeof(hdr));
         WriteFileData(fd, img->pixels, img->width * 4 * img->height);

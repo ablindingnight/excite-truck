@@ -3,16 +3,12 @@
 // InitStreamFile is called from kernel.cpp. Talks to: file.
 #include <string.h>
 #include "game/common.h"
+#include "game/file.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/strcopy.h"
 
 extern "C" {
-s32 LoadFileWithName(const char* name);  // open
-void FileClose(s32* f);           // close
-s32 GetFileSize(s32 f);             // file size
-void FileSeekToPosition(s32 f, s32 pos);   // seek
-void ReadFileAsync(s32 f, void* buf, s32 len);  // read
 int IsFileReadDone(int id);
 }
 
@@ -60,7 +56,7 @@ int LoadStreamFile(const char* name) {
             return i;
         }
     }
-    s32 f = LoadFileWithName(name);
+    int f = LoadFileWithName(name);
     if (f != -1) {
         int k = gStrmEntryCount++;
         StrmFile* e = &gStreamFiles[k];
@@ -89,7 +85,7 @@ s32 ReadStreamSector(s32 sector, void* buf, s32 len) {
         return -1;
     }
     StrmFile* e = &gStreamFiles[idx];
-    s32 f = LoadFileWithName(e->name);
+    int f = LoadFileWithName(e->name);
     if (f == -1) {
         return -1;
     }
@@ -105,6 +101,6 @@ s32 ReadStreamSector(s32 sector, void* buf, s32 len) {
 
 int fn_802E7544(int id) { return IsFileReadDone(id); }
 
-void CloseStreamFile(s32 f) { FileClose(&f); }
+void CloseStreamFile(int f) { FileClose(&f); }
 
 }  // extern "C"

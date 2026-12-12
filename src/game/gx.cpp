@@ -7,6 +7,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
+#include "game/file.h"
 #include "game/kernel.h"
 #include "game/mem.h"
 #include "game/gx.h"
@@ -98,9 +99,6 @@ void ConfigureRenderPipeline(void);
 void ResetTevSwap012AndIndirect(void);
 void ConfigureTextureAndTevStages(void);
 void ResetTevSwapAndIndirect(void);
-int CreateFileFromName(const char* name);
-void FileClose(s32* fd);
-void WriteFileData(s32 fd, const void* buf, u32 n);
 void TransformPointByMtx(V3* out, const V3* in, const PlainValMatrix* m);
 void SetupCameraOrientation(void* out, const V3* a, const V3* b);
 
@@ -1174,7 +1172,7 @@ void WriteTgaHeader(s32 fd, int w, int h) {
 
 void fn_802D09E4(void) {}
 
-s32 gScreenshotFile = -1;  // screenshot file
+int gScreenshotFile = -1;  // screenshot file
 
 void TakeGxScreenshot(void) {
     if (!gScreenshotRunning) {
