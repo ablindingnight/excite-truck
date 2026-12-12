@@ -7,10 +7,14 @@ extern "C" {
 double cos(double x);
 double sin(double x);
 double atan2(double y, double x);
+double fmod(double x, double y);
 }
 
 inline f32 SinF(f32 x) { return (f32)sin(x); }
 inline f32 CosF(f32 x) { return (f32)cos(x); }
 inline f32 Atan2F(f32 y, f32 x) { return (f32)atan2(y, x); }
+
+// Wrapped rotation from angular speed and elapsed time.
+static inline f32 BumpAngle(f32 radiansPerSecond, f32 time) { return fmod(radiansPerSecond * time, 6.2831855f); }
 
 #endif

@@ -421,7 +421,7 @@ f32 gOrbitCamGroundY;
 // Orbits the camera around its target at `radius`, keeping it above the ground.
 
 void OrbitCameraAroundCar(CamRec* cr, f32 radius, f32 height, f32 speed) {
-    cr->orbitAngle = fmod(speed * gPhysicsTime, 6.2831855f);
+    cr->orbitAngle = BumpAngle(speed, gPhysicsTime);
     CsVec pos;
     CsVec off(radius * (f32)cos(cr->orbitAngle), 0.0f, radius * (f32)sin(cr->orbitAngle));
     pos.x = cr->carFrame.origin.x + off.x;

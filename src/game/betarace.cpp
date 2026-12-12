@@ -20,6 +20,7 @@
 #include <math.h>
 #include <stdarg.h>
 #include "game/common.h"
+#include "game/trigf.h"
 #include "game/options.h"
 #include "game/replay.h"
 #include "game/modeinl.h"
@@ -2989,9 +2990,6 @@ static inline void LaunchBump(Token* b) {
     m.pos.z = b->pos[2];
     Rest(b, &m);
 }
-
-/* Helper name unproven */
-static inline f32 BumpAngle(f32 radiansPerSecond, f32 time) { return fmod(radiansPerSecond * time, 6.2831855f); }
 
 /* Helper name unproven */
 // One bump token per call; the two loops over the bump lists are in BetaMaster::Update with their own counters
