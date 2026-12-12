@@ -1880,7 +1880,7 @@ struct StarSteps {
 
 extern "C" {
 int GetTotalLaps(void);
-void DrawBoostGauge(int view);
+int DrawBoostGauge(int view);
 }  // extern "C"
 void DrawLapTitleOverlay(int);
 extern "C" {
@@ -2736,8 +2736,8 @@ Model* LoadModelInfo(const char* name);
 const char* GetImageRefName(void* mat);
 void AddModelRemaps(TexOverride* o, int on);
 void ReleaseModelInfo(Model* m);
-void SnapToGround(Pickup* p);
-void SnapToGroundWithHint(s16* h, const f32* pos);
+int SnapToGround(Pickup* p);
+int SnapToGroundWithHint(s16* h, f32* pos);
 ILPos LocateOnRacingLine(LineFollower* f, V2* p);  // idealline: where on the line p is
 s32 AllocObjectHandles(int a);
 s32 AddSolObj(BoxShape* v, const RMtx* m, s32 h);
