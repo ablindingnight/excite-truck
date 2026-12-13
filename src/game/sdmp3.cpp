@@ -558,9 +558,11 @@ static inline int Min(int a, int b) {  // name unproven
 }
 
 
-/* Helper name unproven */ // complete decode loop with caller-owned scratch and carried progress.
-static inline bool PumpMp3Frames(bool decoded, int n, s32 pcm, MP3Info& info, s32& used,
-                                 int off, int& pos, int& errs, int& done, s32 rp, int& skip, int& i) {
+/* Helper name unproven */ // complete decode loop. Sets the caller's progress flag when a frame is used;
+// the scan scratch (skip, i) is still the caller's.
+static inline void PumpMp3Frames(int n, s32 pcm, MP3Info& info, int off, int& pos, int& errs, int& done,
+                                 bool& decoded, s32 rp, int& skip, int& i) {
+    s32 used = 0;
     int need = pcm * 2;
     while (off + 1 <= n) {
         int space;
@@ -575,9 +577,8 @@ static inline bool PumpMp3Frames(bool decoded, int n, s32 pcm, MP3Info& info, s3
             if (gMp3Buffer[idx] == 0xFF && (gMp3Buffer[idx + 1] & 0xE0) == 0xE0) {
                 if (i) {
                     const u8* buffer = gMp3Buffer;
-                    const u8* b = (const u8*)(off + (u32)buffer);
-                    DebugPrint("mp3: found inner frame sync at %d (%x,%x,%x,%x)", i, buffer[off], b[1], b[2],
-                                b[3]);
+                    DebugPrint("mp3: found inner frame sync at %d (%x,%x,%x,%x)", i,
+                               buffer[off], buffer[off + 1], buffer[off + 2], buffer[off + 3]);
                 }
                 skip = i;
                 off += i;
@@ -613,7 +614,6 @@ static inline bool PumpMp3Frames(bool decoded, int n, s32 pcm, MP3Info& info, s3
         decoded = 1;
         CompactMp3Buffer();
     }
-    return decoded;
 }
 
 static inline void CopyMp3Text(char* dest, int capacity, const char* text, int length) {
@@ -676,7 +676,6 @@ void* Mp3ThreadMain(void* arg) {
     errs = 0;
     decoded = 0;
     MP3Info info;
-    s32 used;
     while (gMp3ThreadRunning) {
         if (decoded) {
             OSSleepTicks((s64)(OSMillisecondsToTicks(5)));
@@ -900,12 +899,10 @@ rateWaitTest:
                         OSSleepTicks((s64)(OSMillisecondsToTicks(50)));
                         gMp3FadingOut = 0;
                     }
-                    used = 0;
                     s32 rp = gMp3ReadPositions[0];
                     int skip;
                     int i;
-                    decoded = PumpMp3Frames(decoded, n, pcm, info, used, off, pos, errs, done, rp,
-                                            skip, i);
+                    PumpMp3Frames(n, pcm, info, off, pos, errs, done, decoded, rp, skip, i);
                     if (gMp3WritePosition <= rp) {
                         gMp3BytesBuffered = gPcmBufferSize - (rp - gMp3WritePosition);
                     } else {
