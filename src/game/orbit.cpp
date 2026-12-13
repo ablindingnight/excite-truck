@@ -257,7 +257,8 @@ f32 GetOrbitRaceLength(const void* race) {
     return len * GetEventLaps(race);
 }
 
-/* Helper name unproven: reads the role entries of the orbit table. */
+// Inline boundary supported by MWCC register allocation: i/r expansions v33/v35 fit paired windows 32.5..33.5/34.5..36.5; five helper-free forms miss (18-24 rows).
+// Original helper structure and name unconfirmed.
 static inline void ReadRoles(ValueNode* table) {
     int i;
     ValueNode* n;
