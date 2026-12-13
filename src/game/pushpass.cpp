@@ -13,7 +13,6 @@ void* operator new(size_t size, const char* tag);
 
 #include "game/aiexc.h"
 
-static inline const char* Plural(int n) { return n != 1 ? "s" : ""; }
 
 
 AIExceptions::AIExceptions(void) {
@@ -55,7 +54,7 @@ void AIExceptions::Load(ValueNode* node) {
                 }
             }
         }
-        DebugPrint("ai: track has %d ai-exception%s", i, Plural(i));
+        DebugPrint("ai: track has %d ai-exception%s", i, (i != 1 ? "s" : ""));
     }
 }
 
