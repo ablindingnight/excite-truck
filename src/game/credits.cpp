@@ -614,8 +614,7 @@ extern "C" void FadeOutCredits(void) {
     UIDoMappedDialog(&desc,-999,-999,1);
 }
 
-static inline bool CreditTimerDone(void){return gCreditsKeyEnabler && gCreditsKeyEnabler->done;}
-extern "C" int CanSkipCredits(void){return CreditTimerDone() || gCreditsSkippable;}
+extern "C" int CanSkipCredits(void){return (gCreditsKeyEnabler && gCreditsKeyEnabler->done) || gCreditsSkippable;}
 
 CreditsQuitHotkey::~CreditsQuitHotkey(void) {}
 
