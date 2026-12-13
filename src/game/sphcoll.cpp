@@ -3497,7 +3497,8 @@ void fn_801A4780(s32* p, s32 base);
 void fn_801A4798(s32* p, s32 base);
 void fn_801A47B0(s32* p, s32 base);
 
-/* Helper name unproven */
+// Inline boundary supported by MWCC register allocation: objs expansion v83 is inside window 81.5..110.5; five helper-free forms miss (44-45 rows).
+// Original helper structure and name unconfirmed.
 static inline void SwapStaticObjectHeader(u8* l) {
     u8* objs = l + 0x4;
     SwapWord(l + 0x0);
