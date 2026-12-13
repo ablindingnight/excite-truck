@@ -731,8 +731,7 @@ void* Mp3ThreadMain(void* arg) {
             if (left < 0x780) {
                 DebugPrint("mp3: perhaps not enough bytes left?");
             }
-            int n = gMp3BufferSize;
-            n = Min(n, left);
+            int n = Min(gMp3BufferSize, left);
             int done = 1;
             if (pos >= size) {
                 done = 1;
@@ -740,10 +739,8 @@ void* Mp3ThreadMain(void* arg) {
             } else if (r->Seek(pos)) {
                 if (r->Read(gMp3Buffer, n)) {
                 done = 0;
-                int hdr;
-                int off;
-                off = 0;
-                hdr = 0;
+                int off = 0;
+                int hdr = 0;
                 int tagSize;
                 int p;
                 int fsz;
