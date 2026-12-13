@@ -796,21 +796,15 @@ Shadow* AddTreeShadow(ValueNode* node, const V2* pos, f32 scale) {
 static inline void SetShadowMatrix(Shadow* s, const V2* c, const V2* b, const V2* a) {
     f32 ax = a->x;
     f32 ay = a->y;
-    /* store-then-readback unproven (needed for retail's 0.0 birth) */
-    s->mtx[0][0] = c->x * b->y;
+    f32 det = c->x * b->y - b->x * c->y;
+    s->mtx[0][0] = b->y / det;
     s->mtx[0][1] = 0.0f;
-    f32 det = s->mtx[0][0] - b->x * c->y;
-    f32 i00 = b->y / det;
-    f32 i01 = -b->x / det;
-    f32 i10 = -c->y / det;
-    f32 i11 = c->x / det;
-    s->mtx[0][0] = i00;
-    s->mtx[0][2] = i01;
-    s->mtx[0][3] = -(ax * i00 + ay * i01);
-    s->mtx[1][0] = i10;
+    s->mtx[0][2] = -b->x / det;
+    s->mtx[1][0] = -c->y / det;
     s->mtx[1][1] = 0.0f;
-    s->mtx[1][2] = i11;
-    s->mtx[1][3] = -(ay * i11 + ax * i10);
+    s->mtx[1][2] = c->x / det;
+    s->mtx[0][3] = -(ax * s->mtx[0][0] + ay * s->mtx[0][2]);
+    s->mtx[1][3] = -(ay * s->mtx[1][2] + ax * s->mtx[1][0]);
     s->mtx[1][0] *= -1.0f;
     s->mtx[1][1] *= -1.0f;
     s->mtx[1][2] *= -1.0f;
