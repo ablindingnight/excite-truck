@@ -2124,9 +2124,13 @@ Glow::~Glow(void) {
 void Glow::Draw(ZoneVec3* pts, int n, int c) { DrawLightWall(pts, n, c, lite, glow); }
 
 
-// The per-car part of the update. Its body is over MWCC's 512-unit nested-inline budget (FACTS 2026-11-17 11:16),
-// so none of its helpers is expanded: each is a call to a weak copy emitted after Update in reverse first-use order.
-// The helpers Update itself uses (Play, Max) are expanded. Helper name unproven.
+// Inline boundary supported by MWCC inline size budget: UpdateCars=513 (>512), expanded at pass 7.
+// Helper-free bodies inline Timer Active x6/Start x6, Play x5/Playing/SetPitch, EventRing Get x4 plus
+// Count/Expired/Pop/Push, ZoneCar AddTime/Miss/OnGate/ResetGates/SetWidth, ZoneHud SetComplete/SetTimedOut,
+// ZoneMaster CurLevel x3/NextGate x5/FirstGate/GetCar/MaxBonus/NextLevel/Paused/ScoreGate/SetTotal/TimeBonusPoints,
+// Stats assignment and Boosting/ClampI/Floor/Max x2/Min/NearZero x3: 60 retail call sites lost.
+// Nine distinct bodies miss by 1683/1679/1683/1680/1684/1680/1681/1682/1679 rows.
+// Original helper structure and name unconfirmed.
 inline void ZoneMaster::UpdateCars(void) {
     for (int i = 0; i < nCars; i++) {
         ZoneCar* c = GetCar(i);

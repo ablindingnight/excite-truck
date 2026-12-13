@@ -1037,8 +1037,11 @@ inline RingChalMaster::~RingChalMaster(void) {
 }
 
 
-// Helper name unproven: one player's ring-set logic for a frame. An inlined body, so the Arena methods defined
-// after it stay calls while Update itself inlines StrCopyN (no dont_inline pragma needed).
+// Inline boundary supported by MWCC inline size budget: Step=513 (>512), expanded at pass 7.
+// Helper-free bodies inline ActivateObjSet/ActivateRingSet/ClearGems/Deactivate/PointValue/SetName/ShowSetGems,
+// both RArray::At types (1+7), PlayerData::Car/Stuck, ArenaTimer::Get, Rings x2, CheckTeleport and Time:
+// 22 retail call sites lost. Nine distinct bodies miss (five: 1085/1091/1081/1087/1083 rows).
+// Original helper structure and name unconfirmed.
 inline void Arena::Step(PlayerData* pd) {
     char name[0x1E];
     SetName(name, 0x1E);

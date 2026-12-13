@@ -533,11 +533,14 @@ inline int MinI(int a, int b) { return b < a ? b : a; }
 inline IdealFollower* GetTrack(RaceCarRec* rc) { return ((TrackPosOwner*)rc->src)->GetTrack(); }
 
 
-// The gap search itself. Its body is over the 512-unit nested-inline budget (FACTS 2026-11-17 11:16), so every
-// helper in it stays a call to a weak copy emitted after FindAIObstacleGap in reverse first-use order, and its locals
-// take stack slots in declaration order (target below dir). found is a local of the function itself, lent by
-// reference. The actual velocity-input pointer is also caller-owned workspace; original ownership of both
-// workspaces and the helper name remain PROVISIONAL. Width / 2 keeps retail's actual width-then-half reference roles.
+// Inline boundary supported by MWCC inline size budget: FindGap=513 (>512), expanded at pass 7.
+// Helper-free bodies inline Bins::Add x2, DynArray::At x2/Count, Mtx, Right, Vec2 constructors x4,
+// SetXZ, Vec2 assignment, Set x8, Abs x6, MinI and Spot::From: 29 retail call sites lost.
+// Eight distinct bodies miss by 921/944/927/930/944/953/936/953 rows (raw words plus call sites).
+// Original helper structure and name unconfirmed.
+// Locals take stack slots in declaration order (target below dir). found and the actual velocity-input pointer
+// are caller-owned workspaces lent by reference; their original ownership remains PROVISIONAL.
+// Width / 2 keeps retail's actual width-then-half reference roles.
 static inline void FindGap(RaceCarRec* rc, void* steer, u8 side, int flatten, int seg, int& found, const Vec3*& vel) {
     Frame f;
     Opts opts;
