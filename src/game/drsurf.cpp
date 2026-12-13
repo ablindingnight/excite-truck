@@ -449,7 +449,9 @@ void DrawSkinMorphSurf(Surf* s) {
     }
 }
 
-static inline void ApplySkinYMorph(V3* o, const V3& p, const SkinYMorphVtx* v) { /* Helper name unproven */
+// Inline boundary supported by MWCC register allocation: exact replay; morph weight wa fits the window between the same definitions; six helper-free misses.
+// Original helper structure and name unconfirmed.
+static inline void ApplySkinYMorph(V3* o, const V3& p, const SkinYMorphVtx* v) {
     f32 wa = gGxMorphWeights[v->ia];
     f32 wb = gGxMorphWeights[v->ib];
     f32 a = DecodeMorphDelta(v->da);
