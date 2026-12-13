@@ -90,11 +90,6 @@ inline Bound* NewBound(s32 n) {
     return b;
 }
 
-static inline void Perp(V2* v) {
-    const f32 x = v->y;
-    v->y = -v->x;
-    v->x = x;
-}
 
 
 extern "C" {
@@ -170,7 +165,9 @@ int IsPointInBound(const Bound* b, f32 x, f32 y) {
             V2 e;
             e.x = q->x - p->x;
             e.y = q->y - p->y;
-            Perp(&e);
+            const f32 perp_x = e.y;
+            e.y = -e.x;
+            e.x = perp_x;
             V2C a(x - p->x, y - p->y);
             const f32 side = e.y;
             if ((e.x * a.x + side * a.y < 0.0f) == up) {
