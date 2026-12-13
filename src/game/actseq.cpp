@@ -42,27 +42,7 @@ extern "C" DeityCar* GetDeityCarByIndex(int car);
 
 // Unit-local vector with constructors (port ODR: the SDK and other units define a different Vec).
 // A ValVec3 with constructors: the dir2 default copies dir1 as its base vector (aids cleanup 2026-11-30).
-struct ActVec : ValVec3 {
-    ActVec(void) {}
-    ActVec(f32 x_, f32 y_, f32 z_) {
-        x = x_;
-        y = y_;
-        z = z_;
-    }
-    void Set(f32 x_, f32 y_, f32 z_) {
-        x = x_;
-        y = y_;
-        z = z_;
-    }
-    ActVec& operator=(const ValVec3& v) {
-        x = v.x;
-        y = v.y;
-        z = v.z;
-        return *this;
-    }
-};
-
-extern "C" Sound3D* Create3DSound(const char* name, int cls, ActVec* vel, ActVec* pos);
+extern "C" Sound3D* Create3DSound(const char* name, int cls, ValV3* vel, ValV3* pos);
 
 template <typename T, int N>
 struct FixedArr : ArrayRef<T> {
@@ -123,7 +103,7 @@ public:
     virtual void Added(Body* b) = 0;
     virtual void Removed(Body* b) = 0;
     virtual void Changed(void) = 0;
-    virtual void Hit(Body* b, const ActVec* pos) = 0;
+    virtual void Hit(Body* b, const ValV3* pos) = 0;
 };
 
 class ActionSequenceEvent {
@@ -175,8 +155,8 @@ namespace {
 struct Rumble {
     Sound3D* snd;  // offset 0x0
     f32 time;      // offset 0x4
-    ActVec vel;       // offset 0x8
-    ActVec pos;       // offset 0x14
+    ValV3 vel;       // offset 0x8
+    ValV3 pos;       // offset 0x14
 };
 }  // namespace
 
@@ -208,7 +188,7 @@ void ResetActionSequences(void);
 ActionSequence* FindActionSequenceByName(const char* name);
 void StartActionSequence(ActionSequence* s, int forward);
 int HasActionSequenceRumble(ActionSequence* s);
-void AddRumbleSoundTime(ActionSequence* s, const ActVec* pos);
+void AddRumbleSoundTime(ActionSequence* s, const ValV3* pos);
 
 void InitializeRumbleSound(void) {
     gActionSequencesStarted = 1;
@@ -246,7 +226,7 @@ void ShutdownActionSequences(void) {
 
 ActionSequence* LoadActionSequence(const char* name) { return FindActionSequenceByName(name); }
 
-void StartActionSequenceWithRumble(ActionSequence* s, int a, int rumble, const ActVec* pos) {
+void StartActionSequenceWithRumble(ActionSequence* s, int a, int rumble, const ValV3* pos) {
     StartActionSequence(s, a);
     if (rumble && HasActionSequenceRumble(s)) {
         AddRumbleSoundTime(s, pos);
@@ -466,7 +446,7 @@ void ActionSequence::Start(int fwd) {
 
 extern "C" {
 
-void AddRumbleSoundTime(ActionSequence* s, const ActVec* pos) {
+void AddRumbleSoundTime(ActionSequence* s, const ValV3* pos) {
     gRumbleSound.pos = *pos;
     gRumbleSound.time += 3.0f;
 }
@@ -637,8 +617,8 @@ void RemoveRaceListener(IPickupListener* l);
 
 // A collision message: where, how fast, the surface and the effect to play.
 struct HitMsg {
-    ActVec pos;     // offset 0x0
-    ActVec vel;     // offset 0xC
+    ValV3 pos;     // offset 0x0
+    ValV3 vel;     // offset 0xC
     s16 surf;    // offset 0x18
     s32 effect;  // offset 0x1C
 };
@@ -668,7 +648,7 @@ public:
     virtual void Changed(void) {}
     virtual int Begin(int reverse);
     virtual void Update(void);
-    virtual void Hit(Body* b, const ActVec* pos);
+    virtual void Hit(Body* b, const ValV3* pos);
 
     int Matches(Body* b) {
         ValueNode* d = b->Desc();
@@ -684,9 +664,9 @@ public:
     s32 state;                             // offset 0x8
     s32 groupId;                           // offset 0xC
     FixedArr<ObstacleEffect, 4> effects;   // offset 0x10
-    ActVec dir1;                              // offset 0x3C
-    ActVec dir2;                              // offset 0x48
-    ActVec throwPt;                           // offset 0x54
+    ValV3 dir1;                              // offset 0x3C
+    ValV3 dir2;                              // offset 0x48
+    ValV3 throwPt;                           // offset 0x54
     f32 speed1;                            // offset 0x60
     f32 speed2;                            // offset 0x64
     s32 resetTimeout;                      // offset 0x68
@@ -1004,8 +984,8 @@ public:
     s32 length;      // offset 0x8
     s32 delay;       // offset 0xC
     s32 startFrame;  // offset 0x10
-    ActVec loc;         // offset 0x14
-    ActVec v;           // offset 0x20
+    ValV3 loc;         // offset 0x14
+    ValV3 v;           // offset 0x20
     s32 effectId;    // offset 0x2C
     u8 runSolo;      // offset 0x30
 };
@@ -1097,8 +1077,8 @@ public:
     u8 runSolo;       // offset 0x14
     u8 looped;        // offset 0x15
     u8 forceMaxVol;   // offset 0x16
-    ActVec loc;          // offset 0x18
-    ActVec v;            // offset 0x24
+    ValV3 loc;          // offset 0x18
+    ValV3 v;            // offset 0x24
     Sound3D* snd;     // offset 0x30
 };
 
@@ -1402,7 +1382,7 @@ public:
             if (!s) {
                 DebugPrint("TriggerActionSequenceEvent: no action sequence found with name %s", seq);
             } else {
-                ActVec zero(0.0f, 0.0f, 0.0f);
+                ValV3 zero(0.0f, 0.0f, 0.0f);
                 StartActionSequenceWithRumble(s, 1, 0, &zero);
             }
             state = 3;
@@ -1452,9 +1432,9 @@ int Obstacle_ASE::Load(ValueNode* t) {
         }
         speed1 = t->GetFloat("speed1", 0.0f);
         speed2 = t->GetFloat("speed2", speed1);
-        dir1 = (t)->GetVec3Or("dir1", ValV3(0.0f, 0.0f, 0.0f));
-        dir2 = (t)->GetVec3Or("dir2", dir1);
-        throwPt = (t)->GetVec3Or("throw_pt", ValV3(0.0f, 0.0f, 0.0f));
+        dir1.Set((t)->GetVec3Or("dir1", ValV3(0.0f, 0.0f, 0.0f)));
+        dir2.Set((t)->GetVec3Or("dir2", dir1));
+        throwPt.Set((t)->GetVec3Or("throw_pt", ValV3(0.0f, 0.0f, 0.0f)));
         resetTimeout = (int)(59.94f * t->GetFloat("reset_timeout", -1.0f));
         AddRaceListener(this);
         state = 1;
@@ -1471,10 +1451,10 @@ int Obstacle_ASE::Begin(int reverse) {
         for (int i = 0; i < bodies.count; i++) {
             f32 ts = GetRandomFloatInRange(4, 0.0f, 1.0f);
             f32 td = GetRandomFloatInRange(4, 0.0f, 1.0f);
-            ActVec dir;
+            ValV3 dir;
             dir.Set(Lerp(dir1.x, dir2.x, td), Lerp(dir1.y, dir2.y, td), Lerp(dir1.z, dir2.z, td));
             f32 speed = Lerp(speed1, speed2, ts);
-            ActVec vel(0.0f, 0.0f, 0.0f);
+            ValV3 vel(0.0f, 0.0f, 0.0f);
             if (FAbs(PSVECDotProduct(&dir, &dir)) <= __float_epsilon[0] ||
                 FAbs(speed) <= __float_epsilon[0]) {
                 bodies.data[i]->SetActive(1);
@@ -1506,11 +1486,11 @@ void Obstacle_ASE::Update(void) {
     }
 }
 
-void Obstacle_ASE::Hit(Body* b, const ActVec* pos) {
+void Obstacle_ASE::Hit(Body* b, const ValV3* pos) {
     if (effects.count > 0 && Matches(b)) {
         HitMsg m;
         m.pos = *pos;
-        m.vel = *(ActVec*)b->Vel();
+        m.vel = *(ValV3*)b->Vel();
         m.surf = b->Surface();
         f32 v2 = PSVECDotProduct(&m.vel, &m.vel);
         for (int i = 0; i < effects.count; i++) {
@@ -1611,8 +1591,8 @@ int TrackEffect_ASE::Load(ValueNode* t) {
     f32 dly = t->GetFloat("delay", 0.0f);
     length = (int)(59.94f * len);
     delay = (int)(59.94f * dly);
-    loc = t->GetVec3("loc");
-    v = t->GetVec3("v");
+    loc.Set(t->GetVec3("loc"));
+    v.Set(t->GetVec3("v"));
     effectId = t->GetIntValue("effect_id");
     runSolo = t->GetBool("run_solo", 0);
     state = 1;
@@ -1664,7 +1644,7 @@ int SoundEffect_ASE::Load(ValueNode* t) {
     f32 dly = t->GetFloat("delay", 0.0f);
     length = (int)(59.94f * len);
     delay = (int)(59.94f * dly);
-    loc = t->GetVec3("loc");
+    loc.Set(t->GetVec3("loc"));
     runSolo = t->GetBool("run_solo", 0);
     looped = t->GetBool("looped", 1);
     forceMaxVol = t->GetBool("force_max_vol", 1);
@@ -1673,7 +1653,7 @@ int SoundEffect_ASE::Load(ValueNode* t) {
         DebugPrint("SoundEffect_ASE: missing required field \"sfx_name\"!");
         return 0;
     }
-    v = (t)->GetVec3Or("v", ValV3(0.0f, 0.0f, 0.0f));
+    v.Set((t)->GetVec3Or("v", ValV3(0.0f, 0.0f, 0.0f)));
     if (t->GetBool("is_3d", 0)) {
         Sound3D* s = Create3DSound(name, 5, &v, &loc);
         snd = s;
