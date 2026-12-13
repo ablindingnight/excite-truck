@@ -874,16 +874,12 @@ void PauseGame(void) { gStatsModule->paused = 1; }
 
 void ResumeStatsModule(void) { gStatsModule->paused = 0; }
 
-static inline void CommitHandlers(StatsModule* m) {
+static inline void CommitAndRecordScore(StatsModule* m) {
     for (int i = 0; i < m->handlers.n; i++) {
         if (m->handlers.data[i]) {
             m->handlers.data[i]->stat->Commit();
         }
     }
-}
-
-static inline void CommitAndRecordScore(StatsModule* m) {
-    CommitHandlers(m);
     if (!IsMultiplayer() && m->score != 0) {
         for (int i = 0; i < GetHumanPlayerCount(); i++) {
             CarInfo* c = GetCarInfo(i);
