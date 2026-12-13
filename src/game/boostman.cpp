@@ -419,26 +419,20 @@ void SetPlayerBoostFlag(int car, u8 on) {
     }
 }
 
-static inline void DrawLines(BoostMan* m, PlayerBoost* p) {
-    for (int i = 0; i < m->areas.Count(); i++) {
-        RenderBoostArea(m->areas.At(i), p->color1);
-    }
-}
 
-static inline void DrawArrows(BoostMan* m, PlayerBoost* p) {
-    for (int i = 0; i < m->areas.Count(); i++) {
-        RenderBoostArea(m->areas.At(i), p->color0);
-    }
-}
 
 static inline void DrawView(BoostMan* m) {
     int view = GetCurrentViewIndex();
     m->cars[view] = GetViewCar(view);
     BeginTexturedDrawWorld(m->lines);
-    DrawLines(m, &m->players[view]);
+    for (int i = 0; i < m->areas.Count(); i++) {
+        RenderBoostArea(m->areas.At(i), m->players[view].color1);
+    }
     EndTexturedDraw();
     BeginTexturedDrawWorld(m->arrows);
-    DrawArrows(m, &m->players[view]);
+    for (int i = 0; i < m->areas.Count(); i++) {
+        RenderBoostArea(m->areas.At(i), m->players[view].color0);
+    }
     EndTexturedDraw();
 }
 
