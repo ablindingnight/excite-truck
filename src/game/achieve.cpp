@@ -469,14 +469,6 @@ s32 AchGetModelStat(int category, const char* model) {
     return total;
 }
 
-static inline void StoreModelStat(int found, int empty, const char* name, int category, s32 value) {
-    if (found < 0) {
-        SafeStrCopy(s_race.models[empty].name, name, sizeof(s_race.models[empty].name));
-        s_race.models[empty].values[category] = value;
-    } else {
-        s_race.models[found].values[category] += value;
-    }
-}
 
 void AchAddModelStat(int category, const char* model, s32 value) {
     if (!AchIsRecording()) {
@@ -492,7 +484,12 @@ void AchAddModelStat(int category, const char* model, s32 value) {
             found = i;
         }
     }
-    StoreModelStat(found, empty, name, category, value);
+    if (found < 0) {
+        SafeStrCopy(s_race.models[empty].name, name, sizeof(s_race.models[empty].name));
+        s_race.models[empty].values[category] = value;
+    } else {
+        s_race.models[found].values[category] += value;
+    }
 }
 
 BOOL AchIsRecording(void) {
