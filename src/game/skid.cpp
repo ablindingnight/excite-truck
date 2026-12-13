@@ -338,7 +338,8 @@ static inline void FillPoint(SkidPt* p, const SkidCar* car, const SkidWheel* w, 
     p->alpha = MIN(a, 0xFFFF);
 }
 
-/* Helper name unproven */
+// Inline boundary supported by MWCC register allocation: pasted plainly, s is numbered first (38 rows off);
+// retail needs it created where &t->strips[idx] is computed (colwhy window scan). Original helper structure and name unconfirmed.
 static inline void Append_hm(SkidType* t, int idx, SkidCar* car, SkidWheel* w) {
     SkidStrip* s;
     SkidPt* p;
