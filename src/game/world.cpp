@@ -47,7 +47,6 @@
 void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
 
-
 // WVec: valvec3.h's ValVec3.
 struct WMtx {
     ValVec3 x;    // offset 0x0
@@ -79,8 +78,6 @@ struct CarTypeMap {
 
 extern "C" CarTypeMap* FindCarTypeMap(int type);
 extern "C" void ResetGroundHint(void* p);
-
-
 
 class WheelAnim : public AnimObj {
 public:
@@ -125,7 +122,6 @@ struct MutSlot {
     f32 f10;
     f32 f14;
 };
-
 
 // The track walls are shapes.h's BoxShape (wall form).
 
@@ -1010,15 +1006,6 @@ CarTypeMap* FindCarTypeMap(int type) {
 // pointer set up once before the loop (rp below): its member addresses stay &r + offset (addi r1,8 then +24/+88) and
 // &r is formed before d in both CarModel calls. Built in place with the inline ctor, &r + k folds to one offset; a
 // pointer assigned inside the loop is hoisted by LICM and adds a guarded preheader; placement new adds a null check.
-static inline void InitRacer(Racer* r, const CarDef& d, int i) {
-    r->def = d;
-    r->index = i;
-    CarTypeMap* m = FindCarTypeMap(d.type);
-    r->model = m->f8;
-    r->tag = m->tag;
-    memset(r->zero, 0, sizeof(r->zero));
-    ResetGroundHint(r->zero + 0x40);
-}
 
 void CreateRaceCars(const RaceSetup* s) {
     const RaceCars* cars;
@@ -1037,7 +1024,13 @@ void CreateRaceCars(const RaceSetup* s) {
         KeepSystemAlive();
         LoadTimerMark(gCreateCarTimerLabel, 500.0f);
         {
-            InitRacer(rp, *d, i);
+            rp->def = *d;
+            rp->index = i;
+            CarTypeMap* typeMap = FindCarTypeMap(d->type);
+            rp->model = typeMap->f8;
+            rp->tag = typeMap->tag;
+            memset(rp->zero, 0, sizeof(rp->zero));
+            ResetGroundHint(rp->zero + 0x40);
             switch (d->type) {
             case 'S':
                 m = new ("GhostCarObject") PlayerCarModel(rp, (CarDef*)d);
