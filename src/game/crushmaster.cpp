@@ -738,8 +738,9 @@ static inline ValueNode* FindTable(const char* name) {
     return GetRaceEventInfo()->vals->FindChild(key);
 }
 
-// Helper name unproven: results set-up. Load and Reset stay out of line here (an inlined body does not
-// expand inlines defined after it), which is what the target shows; no pragma is needed. inlinecost 12-13: Init 513 vs 512.
+// Inline boundary supported by MWCC inline size budget: Init returns 513 against 512 and expands on pass 7.
+// Without it, Load (461 in the plain paste) and Reset (124) inline on pass 0 in five distinct bodies
+// (550/500/499/551/581 diff rows). Original helper structure and name unconfirmed.
 inline void CrushResults::Init(void) {
     layout = new ("ArtAnimManager") ArtAnimManager(1);
     Load();

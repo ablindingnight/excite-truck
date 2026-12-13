@@ -1370,9 +1370,9 @@ inline void RingChalMaster::FillResults(ZoneResults* r) {
     }
 }
 
-// Helper name unproven. One inline body: with the ArtAnimManager constructor, the loader and Reset inside it, it is over
-// MWCC's nested-inline budget (inlinecost 12-13: Open 513 vs cutoff 512; Load 473 + Reset), so Load and Reset stay calls
-// with no pragma. The same member shape exists in zone (ZoneHud::Init) and crushmaster (CrushResults::Init).
+// Inline boundary supported by MWCC inline size budget: Open returns 513 against 512 and expands on pass 7.
+// Without it, Load (461 in the plain paste) and Reset (124) inline on pass 0 in five distinct bodies
+// (316/318/317/317/321 diff rows). Original helper structure and name unconfirmed.
 inline void RingResults::Open(void) {
     layout = new ("ArtAnimManager") ArtAnimManager(1);
     Load();
