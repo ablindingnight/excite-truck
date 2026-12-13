@@ -594,10 +594,9 @@ static inline void PumpMp3Frames(int n, s32 pcm, MP3Info& info, int off, int& po
         s32 rc = TMCCMP3Decode(gMp3Decoder, (s16*)(gPcmBuffer + gMp3WritePosition), gMp3Buffer + off,
                                0x780, info.pcmBytes, &used, 0);
         if (rc == kMp3NoErr) {
-            const s32 consumed = used;
+            pos += used;
+            off += used;
             gMp3WritePosition += pcm;
-            pos += consumed;
-            off += consumed;
         } else {
             errs++;
             DebugPrint("mp3: TMCCMP3Decode returns %d (%s) c=%d", rc, GetErrorString(rc), used);
@@ -636,10 +635,10 @@ static inline void ReadMp3V22Frames(int n, int& p) {
         if (!gMp3Buffer[p]) {
             break;
         }
-        f = (char*)(p + (int)gMp3Buffer);
         // Partial-sum name unproven.
-        fsz = ((u8)f[5] + ((u8)f[4] << 7)) + ((u8)f[3] << 14) + 6;
-        if (*(char*)(p + (u32)gMp3Buffer) == 'T') {
+        fsz = (gMp3Buffer[p + 5] + (gMp3Buffer[p + 4] << 7)) + (gMp3Buffer[p + 3] << 14) + 6;
+        f = (char*)&gMp3Buffer[p];
+        if (f[0] == 'T') {
             txt = f + 7;
             if (!strncmp(f, "TT2", 3)) {
                 strncpy(gMp3TagInfo.title, txt, 0x1F);
@@ -762,8 +761,7 @@ void* Mp3ThreadMain(void* arg) {
                     int lowThreeBytes;
                     u16 ver = (b[3] << 8) | b[4];
                     shiftedMiddle = b[7] << 14;
-                    const u8 lowOctet = b[8];
-                    shiftedLow = lowOctet << 7;
+                    shiftedLow = b[8] << 7;
                     lastOctet = b[9];
                     lowBytes = shiftedMiddle + lastOctet;
                     shiftedHigh = b[6] << 21;
@@ -779,22 +777,21 @@ void* Mp3ThreadMain(void* arg) {
                                 if (!gMp3Buffer[p]) {
                                     break;
                                 }
-                                f = (char*)(p + (int)gMp3Buffer);
                                 // Partial-sum names unproven.
                                 int shiftedLow;
                                 int shiftedMiddle;
                                 int lowBytes;
                                 int lowThreeBytes;
                                 int shiftedHigh;
-                                shiftedMiddle = (u8)f[5] << 14;
-                                const u8 lowOctet = (u8)f[6];
-                                shiftedLow = lowOctet << 7;
-                                lowBytes = shiftedMiddle + (u8)f[7];
-                                shiftedHigh = (u8)f[4] << 21;
+                                shiftedMiddle = gMp3Buffer[p + 5] << 14;
+                                shiftedLow = gMp3Buffer[p + 6] << 7;
+                                lowBytes = shiftedMiddle + gMp3Buffer[p + 7];
+                                shiftedHigh = gMp3Buffer[p + 4] << 21;
                                 lowThreeBytes = shiftedLow + lowBytes;
                                 fsz = lowThreeBytes + shiftedHigh;
                                 tl = fsz - 1;
                                 fsz += 10;
+                                f = (char*)&gMp3Buffer[p];
                                 if (f[0] == 'T' && tl > 0) {
                                     payload = f + 11;
                                     if (!strncmp(f, "TIT2", 4)) {
