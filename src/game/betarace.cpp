@@ -2293,31 +2293,6 @@ inline BetaMaster::BetaMaster(void) { InitBeta(this); }
 
 extern "C" GameMode* CreateBetaMaster(void*) { return new ("betamaster") BetaMaster; }
 
-static inline void AwardCar(BetaCar* c, int id, int kind, f32 v) {
-    switch (kind) {
-    case 8:
-        c->flash[3] = 1.5f;
-        break;
-    case 1:
-        c->flash[1] = 1.5f;
-        if (GetRaceCarRec(id)->f1F0 == kCarPlayer) {
-            TryShowPopup(1, 1);
-        }
-        break;
-    case 6:
-        c->flash[2] = 1.5f;
-        break;
-    case 0:
-    case 2:
-    case 3:
-    case 4:
-    case 5:
-    case 7:
-    case 9:
-        break;
-    }
-    c->meterObj->Award(v, GetRaceCarRec(id), kind);
-}
 
 extern "C" {
 
@@ -2327,7 +2302,29 @@ void AwardBetaCar(int id, int kind, f32 v) {
         BetaCar* c = &m->cars[id];
         if (c) {
             f32 amount = v;
-            AwardCar(c, id, kind, amount);
+            switch (kind) {
+            case 8:
+                c->flash[3] = 1.5f;
+                break;
+            case 1:
+                c->flash[1] = 1.5f;
+                if (GetRaceCarRec(id)->f1F0 == kCarPlayer) {
+                    TryShowPopup(1, 1);
+                }
+                break;
+            case 6:
+                c->flash[2] = 1.5f;
+                break;
+            case 0:
+            case 2:
+            case 3:
+            case 4:
+            case 5:
+            case 7:
+            case 9:
+                break;
+            }
+            c->meterObj->Award(amount, GetRaceCarRec(id), kind);
         }
     }
 }
@@ -2976,9 +2973,6 @@ void CheckTurtleEnabled(f32 left);
 extern s32 gCarBodyCount;  // cars in the race
 extern f32 gSpinTriggerWobbleSpeed;  // spin trigger wobble speed
 
-static inline void Rest(Token* b, const RMtx* m) {
-    b->body->SetState(m, RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));
-}
 
 static inline void LaunchBump(Token* b) {
     RMtx m;
@@ -2988,7 +2982,7 @@ static inline void LaunchBump(Token* b) {
     m.pos.x = b->pos[0];
     m.pos.y = b->pos[1];
     m.pos.z = b->pos[2];
-    Rest(b, &m);
+    b->body->SetState((&m), RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));
 }
 
 /* Helper name unproven */
@@ -3030,24 +3024,22 @@ static inline void UpdateBump(Token* b) {
 // The star loop body is an inline method called through stars.a.data[i] and the spin block a helper called with
 // the (PlainValMatrix*)hB8 expression: their parameters are inline objects, which puts the loop counter and its offset
 // in r30/r31 and the two body pointers in r23/r26 as in retail (2026-11-16 TC helper pushsim).
-static inline void SpinStar(Pickup* t) {  /* Helper name unproven */
-    PlainValMatrix* body = (PlainValMatrix*)t->hB8;
-    f32 ang;
-    f32 w;
-    f32 time = gPhysicsTime;
-    w = (f32)sin(6.2831855f * (f32)fmod(gSpinTriggerWobbleSpeed * time, 1.0));
-    w *= DegToRad(30.0f);
-    ang = w + t->angle;
-    body->origin.x = t->pos[0];
-    body->origin.y = t->pos[1];
-    body->origin.z = t->pos[2];
-    PlainValMatrix* r = (PlainValMatrix*)t->hB8;
-    r->basis.SetRotY(ang);
-}
 
 inline void Pickup::Update(void) {  /* Helper name unproven */
     if (hB8) {
-        SpinStar(this);
+        
+          PlainValMatrix* body = (PlainValMatrix*)this->hB8;
+          f32 ang;
+          f32 w;
+          f32 time = gPhysicsTime;
+          w = (f32)sin(6.2831855f * (f32)fmod(gSpinTriggerWobbleSpeed * time, 1.0));
+          w *= DegToRad(30.0f);
+          ang = w + this->angle;
+          body->origin.x = this->pos[0];
+          body->origin.y = this->pos[1];
+          body->origin.z = this->pos[2];
+          PlainValMatrix* r = (PlainValMatrix*)this->hB8;
+          r->basis.SetRotY(ang);
     }
     if (ActSeqTriggerResets(objs[which]) || fn_801D4904(objs[which])) {
         f32 r = respawn - 0.016683351f;
@@ -4006,14 +3998,11 @@ inline CarHud::CarHud(int car, int acar) {
 
 // PROVISIONAL: actual track-name input and/or consumed icon text workspace; original ownership/name unproven.
 // PROVISIONAL: original stunt-list construction helper name/ownership.
-static inline StuntList* CreateCarStunts() {
-    return new ("pr_stuntdash") StuntList;
-}
 
 inline void BetaMaster::InitCar(int i) {
         bool acar = (u32)gCarBodies[i]->type == 'ACAR';
         cars[i].hud = new ("stuntdash") CarHud(i, acar);
-        cars[i].stunts = CreateCarStunts();
+        cars[i].stunts = (new ("pr_stuntdash") StuntList);
         cars[i].master = this;
         cars[i].id = i;
         cars[i].mode = !acar;
