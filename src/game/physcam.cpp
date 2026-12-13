@@ -524,7 +524,8 @@ static inline void TvLerp3(ValVec3* out, const ValVec3& a, const ValVec3& b, f32
     out->z = v.z;
 }
 
-/* Helper name unproven: the type 12 camera, like UpdateFixedTvCamera (its w is this helper's local in retail). */
+// Inline boundary supported by MWCC stack allocation: exact 12-word slot replay, unique six-record insertion, three predeclared controls and five natural misses.
+// Original helper structure and name unconfirmed.
 static inline void UpdateAimedTvCamera(CamRec* p, f32 fov, TvCamera* tv) {
     RVec3 w = GetTvCameraAngles(tv);
     UpdateTracksideCamera(p, &w.x, &tv->pos.x, fov);
