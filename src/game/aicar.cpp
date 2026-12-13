@@ -1190,12 +1190,9 @@ f32 GetAiSideOffset(AIDriver* d, f32 t, int steer) {
     return d->wander.f238;
 }
 
-static inline V2 LerpXY(const RVec3* a, const RVec3* b, f32 t) {
-    return V2C(Lerp(a->x, b->x, t), Lerp(a->y, b->y, t));
-}
 
 void LerpRVec3(AIDriver* d, RVec3* out, RVec3* a, RVec3* b, f32 t) {
-    V2 c = LerpXY(a, b, t);
+    V2 c = V2C(Lerp(a->x, b->x, t), Lerp(a->y, b->y, t));
     out->x = c.x;
     out->y = c.y;
     out->z = a->z + t * (b->z - a->z);
