@@ -412,13 +412,13 @@ void Pair::UpdateDist(void) { dist2 = Len2(dpos.x, dpos.y); }
 
 extern "C" {
 
-// NOTE (form unproven, verdict: legitimate source): the scale copied to a local fixes the register order; exact in both callers, real form unproven.
-static inline void ScaleV(V2* o, const V2& v, f32 s) {
+// Flips a pair vector (the pair seen from the other car); locals in first-use order. Name unproven.
+static inline void ReversePairVector(V2* o, const V2& v) {
     f32 x = v.x;
-    f32 k = s;
+    f32 sign = -1.0f;
     f32 y = v.y;
-    o->x = x * k;
-    o->y = y * k;
+    o->x = x * sign;
+    o->y = y * sign;
 }
 static inline void CopyV(V2* o, const V2& v) {
     f32 x = v.x;
@@ -429,7 +429,7 @@ static inline void CopyV(V2* o, const V2& v) {
 
 void GetPairRelativePos(Pair* p, int car, V2* out) {
     if ((car == p->b) ^ gProxerPtr->Rec(car)->flipped) {
-        ScaleV(out, p->dpos, -1.0f);
+        ReversePairVector(out, p->dpos);
     } else {
         CopyV(out, p->dpos);
     }
@@ -437,7 +437,7 @@ void GetPairRelativePos(Pair* p, int car, V2* out) {
 
 void GetProxerPairVelocity(Pair* p, int car, V2* out) {
     if ((car == p->b) ^ gProxerPtr->Rec(car)->flipped) {
-        ScaleV(out, p->dvel, -1.0f);
+        ReversePairVector(out, p->dvel);
     } else {
         CopyV(out, p->dvel);
     }
