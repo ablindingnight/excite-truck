@@ -880,7 +880,8 @@ void DestroyTextureCache(void) {
     gTextureCache = 0;
 }
 
-/* Helper name unproven: drops the pending loads of one texture; the boundary is needed (in place -0.66) */
+// Inline boundary supported by MWCC register allocation: l expansion v54 is inside window 41.5..63.5; five helper-free forms miss (68-71 rows).
+// Original helper structure and name unconfirmed.
 static inline void CancelMipLoads(TexCache* c, s32 id, HeapBlock**& cursor) {
     for (MipLoad* l = c->loads; l; l = l->next) {
         if (l->tex == id) {
@@ -1310,7 +1311,8 @@ static inline void RankVisibleTexture(int i) {
     }
 }
 
-/* Helper name unproven: discards the first resident mip marked for it; the boundary is needed (in place -0.54) */
+// Inline boundary supported by MWCC register allocation: s expansion v68 is inside window 66.5..121.5; five helper-free forms miss (52-59 rows).
+// Original helper structure and name unconfirmed.
 static inline void DiscardOneResident(TexCache* c, HeapBlock**& cursor, int& ok) {
     for (MipSlot* s = c->resident; s; s = s->next) {
         if (s->state == 2) {
