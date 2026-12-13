@@ -415,6 +415,7 @@ struct GateHit {
 // Plays a list of art animations (artanim.cpp); allocated with the "ArtAnimManager" tag.
 struct ArtXform;  // artanim.cpp
 #include "game/artplayer.h"
+#include "game/resultscreen.h"
 
 // Result panel animation item.
 class AnimItem {
@@ -437,10 +438,10 @@ static inline void InitText(char* s) {
 
 // Results panel state owned by the master (0x134 in ZoneMaster).
 namespace {
-struct ZoneHud {
+struct ZoneHud : public ResultsScreen {
     void Open(void);
     ZoneHud(void) {
-        anim = 0;
+        layout = 0;
         timeBonusAnim = 0;
         noTimeBonusAnim = 0;
         ringAnim = 0;
@@ -461,9 +462,9 @@ struct ZoneHud {
     }
     ~ZoneHud(void) { Clear(); }
     void Clear(void) {
-        if (anim) {
-            delete anim;
-            anim = 0;
+        if (layout) {
+            delete layout;
+            layout = 0;
         }
         if (timeBonusAnim) {
             delete timeBonusAnim;
@@ -517,7 +518,7 @@ struct ZoneHud {
     }
     void ResetState(void) {
         state = 0;
-        t = -1.0f;
+        start = -1.0f;
         b8 = 1;
         b9 = 0;
         noBonus = 0;
@@ -525,8 +526,8 @@ struct ZoneHud {
         i110 = 0;
         i114 = 0;
         i118 = 0;
-        if (anim) {
-            ((ArtAnimManager*)(anim))->StopAll();
+        if (layout) {
+            layout->StopAll();
         }
         StopSound(timeBonusAnim);
         StopSound(noTimeBonusAnim);
@@ -539,16 +540,9 @@ struct ZoneHud {
     void Reset(void);
     void Init(void);
 
-    u32 state;  // offset 0x0 (0x134)
-    // const reader returning int: state is re-read and compared signed here. The name is ours.
+    // Reader whose name is ours: HandleKey re-reads the state through it after testing it directly.
     int State(void) const { return state; }
-    f32 t;      // offset 0x4
-    u8 b8;      // offset 0x8
-    u8 b9;      // offset 0x9
-    u8 padA[0x2];
-    ArtAnimManager* anim;  // offset 0xC (0x140)
-    u8 noBonus;            // offset 0x10
-    u8 pad11[0x3];
+
     GameSound* timeBonusAnim;    // offset 0x14
     GameSound* noTimeBonusAnim;  // offset 0x18
     GameSound* ringAnim;         // offset 0x1C
@@ -1573,8 +1567,8 @@ int ZoneMaster::DrawClosure(int p) const {
         if (hud.b8) {
             DrawOverlay(p);
         }
-        if (hud.anim) {
-            ((ArtAnimManager*)(hud.anim))->Draw(0);
+        if (hud.layout) {
+            hud.layout->Draw(0);
         }
     } else {
         DrawOverlay(p);
@@ -1999,7 +1993,7 @@ int ZoneHud::Update(ZoneCar* c) {
     int final;
     int total;
     int tb;
-    if (!anim) {
+    if (!layout) {
         return 0;
     }
     tb = c->timeBonus;
@@ -2012,9 +2006,9 @@ int ZoneHud::Update(ZoneCar* c) {
         hits += c->hits[k];
     }
     SafeSprintf(score, 0x14, "%d", hits);
-    if (tb && t > 0.0f) {
+    if (tb && start > 0.0f) {
         f32 now = gPhysicsTime;
-        f32 u = Clamp01(InvLerp(0.0f, 1.0f, now - t));
+        f32 u = Clamp01(InvLerp(0.0f, 1.0f, now - start));
         shown = Lerp(0.0f, tb + 0.5f, u);
         left = tb - shown;
     }
@@ -2043,7 +2037,7 @@ int ZoneHud::Update(ZoneCar* c) {
     }
     switch (state) {
     case 0:
-        ((ArtAnimManager*)(anim))->Start(animId);
+        layout->Start(animId);
         if (strlen(failText)) {
             Show(complete2);
         } else {
@@ -2057,35 +2051,35 @@ int ZoneHud::Update(ZoneCar* c) {
         state = 1;
         break;
     case 1:
-        if (i110 && t < 0.0f) {
-            t = gPhysicsTime;
+        if (i110 && start < 0.0f) {
+            start = gPhysicsTime;
         }
         if (i110 == 2 && !ringShown) {
             ringShown = 1;
             Play(ringAnim);
         }
         if (i114) {
-            ((ArtAnimManager*)(anim))->PauseAnim(animId);
+            layout->PauseAnim(animId);
             state = 2;
         }
         break;
     case 2:
         if (b9) {
-            ((ArtAnimManager*)(anim))->Resume(animId);
+            layout->Resume(animId);
             Play(outro);
             state = 3;
         }
         break;
     case 3:
         if (i118) {
-            ((ArtAnimManager*)(anim))->PauseAnim(animId);
+            layout->PauseAnim(animId);
             state = 4;
         }
         break;
     case 4:
         break;
     }
-    ((ArtAnimManager*)(anim))->Update();
+    layout->Update();
     return state != 4;
 }
 
@@ -2476,16 +2470,16 @@ inline int ZoneMaster::HandleKey(int p, int key) {
             }
         } else if (hud.state != 0) {
             f32 now = gPhysicsTime;
-            if (hud.State() == 1 && !hud.noBonus && hud.t > 0.0f && now - hud.t < 1.0f) {
+            if (hud.State() == 1 && !hud.noBonus && hud.start > 0.0f && now - hud.start < 1.0f) {
                 hud.noBonus = 1;
-                if (hud.anim) {
-                    hud.anim->SkipToEnd();
+                if (hud.layout) {
+                    hud.layout->SkipToEnd();
                 }
                 StopSound(hud.timeBonusAnim);
                 StopSound(hud.noTimeBonusAnim);
                 StopSound(hud.complete1);
                 StopSound(hud.complete2);
-                hud.t = gPhysicsTime - 1.0f;
+                hud.start = gPhysicsTime - 1.0f;
                 hud.b8 = 0;
             }
         }
@@ -2551,9 +2545,9 @@ inline int ZoneMaster::HasClosure(void) { return 1; }
 
 // Helper name unproven. One inline body: with the ArtAnimManager constructor, the loader and Reset inside it, it is over
 // MWCC's nested-inline budget (512 units, FACTS 2026-11-17 11:16), so those three stay calls with no pragma. The
-// same member shape exists in zone (ZoneHud) and ringchal (RingResults).
+// same member shape exists in ringchal (RingResults) and crushmaster (CrushResults).
 inline void ZoneHud::Open(void) {
-    anim = new ("ArtAnimManager") ArtAnimManager(1);
+    layout = new ("ArtAnimManager") ArtAnimManager(1);
     Init();
     Reset();
 }
@@ -2603,7 +2597,7 @@ inline void ZoneHud::Init(void) {
     SafeStrCopy(totalText, "150", 0x14);
     FormatTime(timeLeft, 0x14, 2, 15.0f);
     level = GetDifficultyLevel() + 1;
-    animId = ((ArtAnimManager*)(anim))->Add("a_zone_finish.val", (int)(b));
+    animId = layout->Add("a_zone_finish.val", (int)(b));
     timeBonusAnim = CreateSound2D("pr_gatechal1.sfx", 1);
     noTimeBonusAnim = CreateSound2D("pr_gatechal1_nobonus.sfx", 1);
     ringAnim = CreateSound2D("pr_gatechal2.sfx", 1);

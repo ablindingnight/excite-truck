@@ -5,7 +5,7 @@
 
 namespace {
 
-// State shared by the challenge results screens (ringchal RingResults, crushmaster CrushResults). Names are unconfirmed.
+// State shared by the challenge results screens (ringchal RingResults, crushmaster CrushResults, zone ZoneHud). Names are unconfirmed.
 struct ResultsScreen {
     s32 state;               // offset 0x0
     f32 start;               // offset 0x4
