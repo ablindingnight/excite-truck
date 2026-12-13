@@ -292,12 +292,14 @@ static inline f32 HeightNormalXZ(const f32* p, int s, f32 t, const f32& zSlope, 
 // PROVISIONAL indexed float grid read; same-unit TileH accessor donor.
 
 
-// PROVISIONAL: actual scalar sample read, original name/API unproven.
+// Reads one grid sample (two nested inlines; one level alone misses by 18-24 rows).
+// Inline boundary supported by MWCC register allocation: pasted plainly, the sample is numbered first (24 rows off);
+// retail needs it created after the spline powers and before the 0.5 coefficient (colwhy window 52.5..85.5).
+// Original helper structure and name unconfirmed.
 static inline f32 ReadHeightSample(const f32* address) {
     f32 sample = *address;
     return sample;
 }
-// PROVISIONAL: actual grid indexing followed by the scalar sample read.
 static inline f32 ReadHeightGridPoint(const f32 g[4][4], int row, int column) {
     return ReadHeightSample(&g[row][column]);
 }
