@@ -66,11 +66,6 @@ static inline void Ident(ValMatrix* m) {
     m->origin.z = 0.0f;
 }
 
-static inline void Zero(ValVec3* v) {
-    v->x = 0.0f;
-    v->y = 0.0f;
-    v->z = 0.0f;
-}
 
 extern "C" {
 
@@ -99,7 +94,9 @@ SoundManager::SoundManager(Mixer* mixer) {
     memset(listeners, 0, sizeof(listeners));
     primaryOnly = 0;
     Ident(&gDefaultListenerMtx);
-    Zero(&gDefaultListenerVel);
+    gDefaultListenerVel.x = 0.0f;
+    gDefaultListenerVel.y = 0.0f;
+    gDefaultListenerVel.z = 0.0f;
     numListeners = 1;
     Listener l = {-100, &gDefaultListenerMtx, &gDefaultListenerVel};
     for (int i = 0; i < 4; i++) {
