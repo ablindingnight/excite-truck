@@ -203,8 +203,22 @@ public:
     virtual void Load(const char* name);
     virtual void Update(int x, int y, int w, int h, f32 dt);
     virtual void Draw(void);
-    void Turn(f32 dt);  // Helper name unproven: Update's inlined body
-    void Place(void);   // Helper name unproven: the first half of Draw
+    // Inline boundary supported by MWCC inline size budget: Turn and Mat3Mul return 513
+    // against 512 (capped results, not full sizes). Pasting with definitions loses Mat3Mul x2,
+    // LerpVec3 (53), fn_8025AD88 x2 (1), fn_8025AD8C (60), fn_8025ADF4 (4).
+    // Distinct bodies/rows: visible_work 569, ordinary_methods 521, forward_math 566,
+    // budget_buttons_valid_first 574, budget_switch_named_geometry 593. ordinary_methods
+    // sees only Mat3Mul's definition and loses only its two calls. Evidence: REPORT_L.md, runs/L.
+    // Original helper structure and name unconfirmed.
+    void Turn(f32 dt);
+    // Inline boundary supported by MWCC inline size budget: Place and Mat3Mul return 513
+    // against 512 (capped results, not full sizes). Pasting with definitions loses Mat3Mul,
+    // fn_8025B134 (0), fn_8025B0E8 (19), fn_8025B0C4 (4), GetRangeMidpoint x3 (17).
+    // Distinct bodies/rows: visible_work 302, ordinary_methods 253, forward_math 299,
+    // budget_buttons_valid_first 311, budget_switch_named_geometry 299 (different bytes).
+    // ordinary_methods sees only Mat3Mul's definition and loses only it. Evidence: REPORT_L.md, runs/L.
+    // Original helper structure and name unconfirmed.
+    void Place(void);
 
     char model[50];    // offset 0x4
     char level[20];    // offset 0x36
