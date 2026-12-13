@@ -1253,8 +1253,7 @@ static inline bool CarOnGas(CarBody* car) { return car->throttleInput > 0.5f; }
 // PROVISIONAL: clock query name and temporary-reference ownership are unproven.
 static inline f32 PhysicsTime() { return gPhysicsTime; }
 
-// Inline boundary supported by MWCC register allocation: the roll-input load lands after the desired-nose temporary (window 435.5..1105.5); a direct field read misses two FPR words.
-// Original helper structure and name unconfirmed.
+// Roll control feeds both airborne attitude and the body sway response.
 static inline f32 BodyRollInput(CarBody* cb) { return cb->rollInput; }
 // Inline boundary supported by MWCC register allocation: this result lands between the mapped FMR and roll-input temporaries (full-operand window 401.5..437.5); three helper-free forms miss 76/84/76 rows.
 // Original helper structure and name unconfirmed.
@@ -2008,7 +2007,7 @@ void PreStepCarBody(CarBody* p) {
         ScaleTo(&a.x, &p->f26E4.x, -30.0f);
         TAddS(&a, &a, &p->f26F0, -3.0f);
         if (p->airborne > 0) {
-            f32 s = p->rollInput;
+            f32 s = BodyRollInput(p);
             p->f26FC = p->pitchInput;
             a.x = a.x + 2.0f * s;
         }
