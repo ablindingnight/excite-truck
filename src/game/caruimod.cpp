@@ -617,10 +617,6 @@ static inline void RemoveIdleLoader(ResourceLoader* loader, ResourceLoader** slo
     memmove(slot, slot + 1, (gResourceLoaderCount - index) * 4);
 }
 
-static inline void ReportNoIdleLoader(void) {
-    GamePanic("ResourceLoader::DestroyOne - didn't find an idle ResourceLoader - did you forget to call "
-                "ResourceLoader::Unload?");
-}
 
 static inline void DestroyLoader(void) {
     for (int i = 0; i < gResourceLoaderCount; i++) {
@@ -629,7 +625,8 @@ static inline void DestroyLoader(void) {
             return;
         }
     }
-    ReportNoIdleLoader();
+    GamePanic("ResourceLoader::DestroyOne - didn't find an idle ResourceLoader - did you forget to call "
+              "ResourceLoader::Unload?");
 }
 
 static inline void ReleaseLoader(const char* name) {
