@@ -459,7 +459,9 @@ static inline void ApplySkinYMorph(V3* o, const V3& p, const SkinYMorphVtx* v) {
     o->z = p.z;
 }
 
-static inline void SkinYMorphVertex(V3* o, const SkinYMorphVtx* v) { /* Helper name unproven */
+// Inline boundary supported by MWCC register allocation: exact replay; w1 fits the window between the same definitions; five natural misses.
+// Original helper structure and name unconfirmed.
+static inline void SkinYMorphVertex(V3* o, const SkinYMorphVtx* v) {
     const BVec* ba = &gBoneVectors[v->b0];
     const BVec* bb = &gBoneVectors[v->b1];
     f32 w0 = (1.0f / 255) * v->w0;
