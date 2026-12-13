@@ -870,9 +870,6 @@ static inline void TailPoint(V2& q, const V2& p, Truck* t) {
     V2C dir(t->dirX, t->dirZ);
     Offset(q, p, dir, -0.083416760f);
 }
-static inline void CenterOf(ZoneVec3& out, const Gate* g) {
-    out.Set(Lerp(g->a.x, g->b.x, 0.5f), Lerp(g->a.y, g->b.y, 0.5f), Lerp(g->a.z, g->b.z, 0.5f));
-}
 
 // Seconds a gate adds (declared extern above). Defined here, between the first function that pools 0.5f and
 // CheckGateCrossing: retail holds it as the second .sdata2 entry, separate from the pooled 5.0f literal of the tuning
@@ -936,7 +933,7 @@ int CheckGateCrossing(ZoneCar* zm, int car) {
         }
     }
     if (r == 2 && g->ring) {
-        CenterOf(mid, g);
+        mid.Set(Lerp(g->a.x, g->b.x, 0.5f), Lerp(g->a.y, g->b.y, 0.5f), Lerp(g->a.z, g->b.z, 0.5f));
         ZoneVec3 at;
         ZoneVec3 ring;
         f32 half = PSVECDistance(&g->a, &g->b) / 2.0f;
