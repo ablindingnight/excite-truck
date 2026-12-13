@@ -44,6 +44,34 @@ static inline void ToMatrix(RMtx* m, const Quat& q) {
     m->rot.z.z = 1.0f - (xx + yy);
 }
 
+// The rotation of a unit quaternion written into a 3x3 matrix column by column, shared by the hermite drones
+// and the art animations (name unproven).
+static inline void WriteQuaternionMatrix(f32* dst, const Quat* q) {
+    f32 x2 = q->x + q->x;
+    f32 y2 = q->y + q->y;
+    f32 z2 = q->z + q->z;
+    f32 xx = q->x * x2;
+    f32 yy = q->y * y2;
+    f32 zz = q->z * z2;
+    f32 wx = q->w * x2;
+    f32 yz = q->y * z2;
+    f32 wy = q->w * y2;
+    f32 wz = q->w * z2;
+    f32 xy = q->x * y2;
+    f32 xz = q->x * z2;
+    dst[0] = 1.0f - (yy + zz);
+    dst[4] = 1.0f - (xx + zz);
+    dst[3] = xy - wz;
+    dst[6] = xz + wy;
+    ++dst;
+    dst[0] = xy + wz;
+    dst[6] = yz - wx;
+    ++dst;
+    dst[0] = xz - wy;
+    dst[3] = yz + wx;
+    dst[6] = 1.0f - (xx + yy);
+}
+
 // Component-wise quaternion blend, shared by paths and skeletal animation.
 template<class Q>
 static inline void LerpQ(Q* q, const Q* a, const Q* b, f32 f) {

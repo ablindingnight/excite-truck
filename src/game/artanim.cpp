@@ -585,35 +585,8 @@ static inline void MulVec(f32* out, const f32* in, f32 m[4][3]) {
     }
 }
 
-
 // Draws every path's element at time t: the two keys around t are blended along the key's curve (position, scale
 // and alpha linearly, rotation by slerp) into a matrix, under the optional parent transform.
-// PROVISIONAL-ARTANIM-READONLY-ANIMATION: shallow descriptor query; mutable child keys retained.
-// PROVISIONAL-ARTANIM-ROTATION-OWNER: complete exact donor body; original API/boundary unproven.
-static inline void WriteQuaternionMatrix(f32* dst, const Quat* q) {
-    f32 x2 = q->x + q->x;
-    f32 y2 = q->y + q->y;
-    f32 z2 = q->z + q->z;
-    f32 xx = q->x * x2;
-    f32 yy = q->y * y2;
-    f32 zz = q->z * z2;
-    f32 wx = q->w * x2;
-    f32 yz = q->y * z2;
-    f32 wy = q->w * y2;
-    f32 wz = q->w * z2;
-    f32 xy = q->x * y2;
-    f32 xz = q->x * z2;
-    dst[0] = 1.0f - (yy + zz);
-    dst[4] = 1.0f - (xx + zz);
-    dst[3] = xy - wz;
-    dst[6] = xz + wy;
-    dst[1] = xy + wz;
-    dst[7] = yz - wx;
-    dst[2] = xz - wy;
-    dst[5] = yz + wx;
-    dst[8] = 1.0f - (xx + yy);
-}
-
 void DrawArtAnim(const ArtAnim* a, f32 t, ArtXform* parent) {
     f32 m[4][3];
     Quat q;
