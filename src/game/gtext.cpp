@@ -645,7 +645,7 @@ static inline int EscWidth(const char* s, const int& i, f32& h, double& adv) {
     if ((s8)s[i] == '\\') {
         for (int j = 0; j < gTextEscapeSequences.count; j++) {
             if (strncasecmp(s + i + 1, gTextEscapeSequences.data[j].name, strlen(gTextEscapeSequences.data[j].name)) == 0) {
-                e = &gTextEscapeSequences.data[j];
+                e = GetEscapeEntry(j);
                 if (e->art) {
                     h /= (GetArtHeight(e->art, e->artIdx));
                     f32 wd = GetPictureWidth(e->art, e->artIdx);
