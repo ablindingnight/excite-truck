@@ -93,7 +93,11 @@ struct StuntPart {
 };
 
 struct StuntEmitters {
-    // Helper names unproven: the stack order shows each descriptor sits in its own inline.
+    // Inline boundary supported by MWCC stack allocation: outer-constructor controls
+    // reproduce the two descriptor blocks and four vector slots; all 73 changed
+    // stack-offset words per caller replay exactly. Six natural helper-free forms miss.
+    // Evidence: handoff/dossier/codex_2026-12-11/REPORT_D.md (stuntpart 120).
+    // Original helper structure and name unconfirmed.
     void MakeTrail(void) {
         PartParams r;
         r.maxParticles = 0x60;
