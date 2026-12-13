@@ -138,14 +138,6 @@ ValueTable* GetTrackEffectTable(int i);
 extern u8 allow_particle_add;
 
 
-static inline void ScaleAdd(RVec3* v, f32 k, const RVec3* a) {
-    v->x *= k;
-    v->y *= k;
-    v->z *= k;
-    v->x += a->x;
-    v->y += a->y;
-    v->z += a->z;
-}
 
 
 s32 gEmitterNameCount;  // effect names
@@ -217,7 +209,12 @@ void UpdateParticleEmitters(void) {
             in->vel.x = o->pos.x - in->pos.x;
             in->vel.y = o->pos.y - in->pos.y;
             in->vel.z = o->pos.z - in->pos.z;
-            ScaleAdd(&in->vel, 0.016683351f, &in->v);
+            in->vel.x *= 0.016683351f;
+            in->vel.y *= 0.016683351f;
+            in->vel.z *= 0.016683351f;
+            in->vel.x += in->v.x;
+            in->vel.y += in->v.y;
+            in->vel.z += in->v.z;
             in->pos.x = o->pos.x;
             in->pos.y = o->pos.y;
             in->pos.z = o->pos.z;
