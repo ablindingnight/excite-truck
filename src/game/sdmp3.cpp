@@ -563,12 +563,11 @@ static inline int Min(int a, int b) {  // name unproven
 static inline void PumpMp3Frames(int n, s32 pcm, MP3Info& info, int off, int& pos, int& errs, int& done,
                                  bool& decoded, s32 rp, int& skip, int& i) {
     s32 used = 0;
-    int need = pcm * 2;
     while (off + 1 <= n) {
         int space;
         if (gMp3WritePosition < rp) space = rp - gMp3WritePosition;
         else space = gPcmBufferSize - (gMp3WritePosition - rp);
-        if (space < need) {
+        if (space < pcm * 2) {
             break;
         }
         skip = -1;
@@ -796,7 +795,7 @@ void* Mp3ThreadMain(void* arg) {
                                 fsz = lowThreeBytes + shiftedHigh;
                                 tl = fsz - 1;
                                 fsz += 10;
-                                if (*(char*)f == 'T' && tl > 0) {
+                                if (f[0] == 'T' && tl > 0) {
                                     payload = f + 11;
                                     if (!strncmp(f, "TIT2", 4)) {
                                         CopyMp3Text(gMp3TagInfo.title, 0x20, payload, tl);
