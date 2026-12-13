@@ -423,18 +423,12 @@ void RacingOverlay::DrawTimedLap(void) {
 
 int RacingOverlay::IsTimedLap(void) { return 0; }
 
-static inline int IsQualifying(void) {
-    return gRaceInfo->mode == 1 && gRaceInfo->stats->lap > 0;
-}
 
-static inline int IsLapDone(void) {
-    return gRaceInfo->stats->last > 1.0f || gRaceInfo->stats->lap == gRaceInfo->info->laps;
-}
 
 int RacingOverlay::ShowLapInfo(void) {
     RaceInfo* race = gRaceInfo;
-    int q = IsQualifying();
-    return ((IsLapDone() || q) && gRaceInfo->stats->lapTime < 5.0f) || race->stats->lap > race->info->laps;
+    int q = (gRaceInfo->mode == 1 && gRaceInfo->stats->lap > 0);
+    return (((gRaceInfo->stats->last > 1.0f || gRaceInfo->stats->lap == gRaceInfo->info->laps) || q) && gRaceInfo->stats->lapTime < 5.0f) || race->stats->lap > race->info->laps;
 }
 
 enum { STATE_IDLE, STATE_LAP, STATE_TIMED };
