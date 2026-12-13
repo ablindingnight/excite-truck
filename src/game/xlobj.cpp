@@ -792,7 +792,9 @@ Shadow* AddTreeShadow(ValueNode* node, const V2* pos, f32 scale) {
     return s;
 }
 
-// Complete inverse-basis shadow matrix output; helper name unproven.
+// Inline boundary supported by MWCC register allocation: the plain paste numbers ax/ay first
+// (26 rows off); retail needs them created where the matrix math starts (colwhy window scan).
+// Original helper structure and name unconfirmed.
 static inline void SetShadowMatrix(Shadow* s, const V2* c, const V2* b, const V2* a) {
     f32 ax = a->x;
     f32 ay = a->y;
