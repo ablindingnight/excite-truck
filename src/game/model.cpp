@@ -971,14 +971,13 @@ void GetModelBox(s32 i, f32* box) { GetModelBounds(i, box, box + 1, box + 2, box
 
 f32 GetModelRadius(s32 i) { return GetModelNodeSlot(i)->info->radius; }
 
-static inline int IsDigit(int c) { return c >= '0' && c <= '9'; }
 
 u32 ParseHexMask(char* s) {
     u32 v = 0;
     while (*s) {
         char c = *s;
         v <<= 4;
-        v |= IsDigit(c) ? c - '0' : c - 'A' + 10;
+        v |= (c >= '0' && c <= '9') ? c - '0' : c - 'A' + 10;
         s++;
     }
     return v;
