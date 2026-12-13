@@ -1259,6 +1259,12 @@ static inline f32 BodyRollInput(CarBody* cb) { return cb->rollInput; }
 // six distinct helper-free bodies miss 76/78/84/104/160/758 rows (distinct raw words and call sites).
 // Original helper structure and name unconfirmed.
 static inline f32 DesiredNose(f32 pitch, f32 nose) { return 0.25f * pitch - nose; }
+/* Helper name unproven: the car's right axis, the first row of its matrix. */
+static inline const Vec* RightOf(CarBody* car) {
+    const RMtx* m = &car->mtx;
+    return &m->rot.x;
+}
+
 // Before a physics step: copy the solver's wheel ground points/normals in, run the timers (stun, wheelie, air,
 // boost, heat, spin), apply the self-righting, stunt, landing, ramp, water, slope and steering forces/torques,
 // track boost/overheat state and tricks (flips and spins counted while airborne), and drive the sound/FX hooks.
@@ -1562,7 +1568,7 @@ void PreStepCarBody(CarBody* p) {
         f32 nose = PSVECDotProduct(&fl, &p->mtx.rot.y);
         f32 wantP = DesiredNose(pitch, nose);
         f32 wantR = -roll - p->mtx.rot.x.y * (1.0f - FAbs(p->mtx.rot.z.y));
-        f32 wp = PSVECDotProduct(&p->avel, &p->mtx.rot.x);
+        f32 wp = PSVECDotProduct(&p->avel, RightOf(p));
         f32 wr = PSVECDotProduct(&p->avel, &p->mtx.rot.z);
         f32 gainP = p->f2680 ? 1.0f : 0.25f;
         f32 gainR = p->f2680 ? 1.0f : 0.25f;
@@ -2052,12 +2058,6 @@ static inline f32 ForwardBrakingForce(f32 forward, f32 mass, f32 amount) {
 /* Helper name unproven: one solver vector from three floats. */
 static inline void SolSet(CbSolVec* d, f32 x, f32 y, f32 z) { *d = CbSolVec4(x, y, z); }
 
-/* Helper name unproven: the car's right axis, the first row of its matrix. */
-static inline const Vec* RightOf(CarBody* car) {
-    const RMtx* m = &car->mtx;
-    return &m->rot.x;
-}
-
 /* Helper name unproven */
 static inline void CbSet3(f32* d, f32 x, f32 y, f32 z) {
     d[0] = x;
@@ -2220,7 +2220,7 @@ void StepCarBodies(void) {
                 AddScaled(force, &car->mtx.rot.z, k);
             }
             if (car->boostTime > -2.0f || car->f25E4 > 0.25f || car->f5EC > 0.01f) {
-                f32 fwd = PSVECDotProduct(&car->mtx.rot.x, &car->vel);
+                f32 fwd = PSVECDotProduct(RightOf(car), &car->vel);
                 f32 b = MaxF(2.0f + car->boostTime, car->f25E4);
                 f32 k = ForwardBrakingForce(fwd, car->mass, Clamp01(b));
                 AddScaled(force, &car->mtx.rot.x, k);
