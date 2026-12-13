@@ -129,7 +129,6 @@ DynArray<Obst>* gAiObstacles;   // all obstacles, by segment
 DynArray<Obst*>* gAiObstacleIndex;  // per segment: the first obstacle at or after it
 
 
-static inline const char* Plural(int n) { return n == 1 ? "" : "s"; }
 
 extern "C" {
 
@@ -138,11 +137,10 @@ void AssignObstacleSegment(Obst* o, IdealFollower* trk) {
     o->seg = ts.seg - trk->line->points;
 }
 
-static inline int IsTube(CollShape* o) { return o->surface < 1000 && o->type == 'TUBE'; }
 
 
 int IsVerticalTube(CollShape* o) {
-    return IsTube(o) && FAbs(o->frame->rot.z.y) > 0.9f;
+    return (o->surface < 1000 && o->type == 'TUBE') && FAbs(o->frame->rot.z.y) > 0.9f;
 }
 
 int IsCircleNode(ValueNode* n) { return strcasecmp(n->GetName(), "circle") == 0; }
@@ -219,7 +217,7 @@ void EraseCoveredObstacles(ValueNode* list) {
         }
     }
     if (erased > 0) {
-        DebugPrint("obst: Read %d eraser%s.", erased, Plural(erased));
+        DebugPrint("obst: Read %d eraser%s.", erased, (erased == 1 ? "" : "s"));
     }
 }
 
