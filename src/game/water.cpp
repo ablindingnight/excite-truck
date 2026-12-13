@@ -706,8 +706,9 @@ static inline void CrossUpR(PVec* out, const PVec* a) {
     PSVECCrossProduct(a, &up, out);
 }
 
-/* Helper name unproven: Dot3 returning a named local, so the result is a frontend local and no IRO force-load temp is
-   made for it (that temp numbered after the WaterCoordinate conversions and took the wrong callee-saved FPR). */
+// Dot product for the view-space water depth.
+// Inline boundary supported by MWCC register allocation: the result follows viewport conversions (window 95.5..162.5); three helper-free forms miss 14/20/66 rows.
+// Original helper structure and name unconfirmed.
 static inline f32 WaterDot3(f32 a, f32 b, f32 c, f32 d, f32 e, f32 f) { f32 r = a * b + c * d + e * f; return r; }
 
 void WaterSystem::Draw(void) {

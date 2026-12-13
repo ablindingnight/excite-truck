@@ -1253,9 +1253,11 @@ static inline bool CarOnGas(CarBody* car) { return car->throttleInput > 0.5f; }
 // PROVISIONAL: clock query name and temporary-reference ownership are unproven.
 static inline f32 PhysicsTime() { return gPhysicsTime; }
 
-// PROVISIONAL: body-roll query name and by-value return ownership are unproven.
+// Inline boundary supported by MWCC register allocation: the roll-input load lands after the desired-nose temporary (window 435.5..1105.5); a direct field read misses two FPR words.
+// Original helper structure and name unconfirmed.
 static inline f32 BodyRollInput(CarBody* cb) { return cb->rollInput; }
-// PROVISIONAL: caller pitch and returned desired-nose ownership are unproven.
+// Inline boundary supported by MWCC register allocation: this result lands between the mapped FMR and roll-input temporaries (full-operand window 401.5..437.5); three helper-free forms miss 76/84/76 rows.
+// Original helper structure and name unconfirmed.
 static inline f32 DesiredNose(f32 pitch, f32 nose) { return 0.25f * pitch - nose; }
 // Before a physics step: copy the solver's wheel ground points/normals in, run the timers (stun, wheelie, air,
 // boost, heat, spin), apply the self-righting, stunt, landing, ramp, water, slope and steering forces/torques,
