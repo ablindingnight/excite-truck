@@ -2543,9 +2543,9 @@ inline f32 ZoneMaster::GetIntroTime(void) { return 7.75f; }
 
 inline int ZoneMaster::HasClosure(void) { return 1; }
 
-// Helper name unproven. One inline body: with the ArtAnimManager constructor, the loader and Reset inside it, it is over
-// MWCC's nested-inline budget (512 units, FACTS 2026-11-17 11:16), so those three stay calls with no pragma. The
-// same member shape exists in ringchal (RingResults) and crushmaster (CrushResults).
+// Inline boundary supported by MWCC inline size budget: Open returns 513 against 512 and expands on pass 7.
+// Without it, Init (483 in the plain paste) and Reset (126) inline on pass 0 in six distinct bodies
+// (318/320/319/319/321/320 diff rows). Original helper structure and name unconfirmed.
 inline void ZoneHud::Open(void) {
     layout = new ("ArtAnimManager") ArtAnimManager(1);
     Init();
