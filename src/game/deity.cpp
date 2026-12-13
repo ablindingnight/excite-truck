@@ -974,7 +974,6 @@ f32 GetArenaIntroTime(void);
 f32 GetAiQualifyValue(s32 car);  // AI qualifying time
 int CompareCarQualities(const s32* pa, const s32* pb);
 
-static inline int NearZero(f32 x) { return FAbs(x) <= __float_epsilon[0]; }
 
 // Race start: the intro timer (short in test mode), cleared race counters, every car on its line, and the
 // starting order from the qualifying times.
@@ -984,7 +983,7 @@ static inline void SetQual(DeityCar* c) { /* Helper name unproven */
         v = GetAiQualifyValue(c->index);
     }
     f32 q = c->car->qualTime;
-    if (!NearZero(q)) {
+    if (!(FAbs(q) <= __float_epsilon[0])) {
         v = q;
     }
     c->state.qual = v;
