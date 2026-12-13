@@ -150,12 +150,9 @@ static inline ILayout* GetLayout(void) {
     return GetViewCount() == 2 ? gOverlayBetaLayout2Player : gOverlayBetaLayout;
 }
 
-static inline ILayout* GetResLayout(void) {
-    return GetViewCount() == 2 ? gOverlayResultsLayout2Player : gOverlayResultsLayout;
-}
 
 static inline TextElem* FindResItem(const char* name) {
-    return GetResLayout()->Find(name);
+    return (GetViewCount() == 2 ? gOverlayResultsLayout2Player : gOverlayResultsLayout)->Find(name);
 }
 
 
