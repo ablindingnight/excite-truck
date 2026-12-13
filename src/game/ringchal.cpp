@@ -1726,11 +1726,10 @@ static inline void Sub(V2& r, const V2& a, const V2& b) {
     r.y = a.y - b.y;
 }
 
-static inline f32 LenSq(const V2& v) { return v.x * v.x + v.y * v.y; }
 
 
 static inline void Normalize(V2& v) {
-    f32 inv = 1.0f / (f32)sqrt(LenSq(v));
+    f32 inv = 1.0f / (f32)sqrt((v.x * v.x + v.y * v.y));
     v.x *= inv;
     v.y *= inv;
 }
