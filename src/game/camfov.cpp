@@ -227,7 +227,8 @@ static inline f32 GroundAvg(const s16* hint, f32 x, f32 y, f32 z) {
     return 0.25f * (h0 + (h1 + (h2 + h3)));
 }
 
-/* Helper name unproven */
+// Inline boundary supported by MWCC register allocation: up expansion v95 is inside window 70.5..168.5; five helper-free forms miss (14-73 rows).
+// Original helper structure and name unconfirmed.
 static inline void EaseGroundHeight(f32 t, bool onGround, f32 h, CamRect* r) {
     f32 lo;
     f32 hi;
