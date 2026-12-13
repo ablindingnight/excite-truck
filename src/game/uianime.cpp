@@ -435,18 +435,15 @@ void LoadPendingUiAnims(const char* name, const char* parent) {
 
 void fn_80237A9C(void) {}
 
-static inline void Swap(f32& a, f32& b) {
-    f32 t = a;
-    a = b;
-    b = t;
-}
 
 void UiAnimeWindowCallback(int which, f32* out, f32 t) {
     if (which == 0) {
         out[0] = gCurrentUiAnimeState->present ? gCurrentUiAnimeState->present->Length() : 0.0f;
         out[1] = gCurrentUiAnimeState->unpresent ? gCurrentUiAnimeState->unpresent->Length() : 0.0f;
         if (!gCurrentUiAnimeState->reverse) {
-            Swap(out[0], out[1]);
+            f32 presentLength = out[0];
+            out[0] = out[1];
+            out[1] = presentLength;
         }
         if (gCurrentUiAnimeState->flags[0x1F]) {
             out[0] = 0.0f;
