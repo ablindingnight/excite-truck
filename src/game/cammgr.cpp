@@ -1016,11 +1016,6 @@ int IsPushShakeCamMode(int mode) {
 
 int SnapToGround(f32* pos);  // drop onto the ground
 
-static inline void ScalePerpendicular(V2* d, f32 inv) {
-    const f32 x = d->x * inv;
-    d->x = d->y * inv;
-    d->y = -x;
-}
 
 // Builds a fixed camera frame (rows right/up/forward + position) beside the track at path position
 // (seg, t): offset sideways by the segment width, set on the ground, looking `angle` off the track.
@@ -1040,7 +1035,9 @@ void BuildFixedCameraFrame(CamPose* rec, const IdealPoint* seg, f32 t, f32 angle
     f32 px;
     f32 c;
     f32 off;
-    ScalePerpendicular(&d, inv);
+    const f32 x = d.x * inv;
+    d.x = d.y * inv;
+    d.y = -x;
     off = 0.3f * seg->width - 0.305f;
     pt.x = pos.x + d.x * off;
     pt.y = pos.y + d.y * off;
