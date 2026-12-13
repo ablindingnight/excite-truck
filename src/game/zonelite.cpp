@@ -165,7 +165,8 @@ void UnloadLapModels(void) {
     }
 }
 
-/* Helper name unproven */
+// Inline boundary supported by MWCC register allocation: exact replay; shown load fits the window between the same definitions; five natural misses.
+// Original helper structure and name unconfirmed.
 static inline s32 LapShown(int view) {
     return gLapDisplays[view].shown;
 }
