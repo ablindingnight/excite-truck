@@ -310,7 +310,7 @@ inline void DrawArt(ILayout* l, const char* name, s32 tex) { DrawArtElem(l->Find
 
 inline f32 Fmod(f32 a, f32 b) { return fmod(a, b); }
 
-inline void DrawArt(ILayout* l, const char* name, u32 color, s32 tex) { DrawArtElem(l->FindArt(name), color, tex); }
+#include "game/layoutart.h"
 
 inline RaceCarRec* Car(int i) { return gCarBodies[i]; }
 

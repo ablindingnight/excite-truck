@@ -28,6 +28,7 @@
 #include "macros.h"
 #include "game/strcopy.h"
 #include "game/mathutil.h"
+#include "game/layoutart.h"
 
 void* operator new(size_t size, const char* tag);
 
@@ -36,7 +37,7 @@ extern "C" {
 ILayout* LoadOverlayLayout(const char* name);
 GameSound* CreateSound2D(const char* name, int flags);
 void DrawLayoutArtByName(ILayout* layout, const char* name, const char* set, int index);
-void DrawArtElem(ArtElem* art, u32 color, s32 tex);
+
 void DrawTextElemDefault(TextElem* item);
 int GetCurrentGradeThreshold(void);
 void DrawLayoutTextF(ILayout* layout, const char* name, const char* fmt, ...);
@@ -74,7 +75,6 @@ public:
 
     s32 tex;  // offset 0x4
     u32 unk8;
-    void DrawStars(ILayout* layout);
 };
 
 struct HeatState {
@@ -244,12 +244,7 @@ inline ScoreOverlay::~ScoreOverlay(void) {
     gxForgetTexture(tex);
 }
 
-/* Helper name unproven */
-inline void ScoreOverlay::DrawStars(ILayout* layout) {
-    s32 t = tex;
-    u32 color = layout->Find("star_color_1")->color;
-    DrawArtElem(layout->FindArt("score_star_art"), color, t);
-}
+
 
 inline void ScoreOverlay::Draw(int player, int score) {
     ILayout* layout = GetLayout();
@@ -278,7 +273,7 @@ inline void ScoreOverlay::Draw(int player, int score) {
             break;
         }
         DrawLayoutArtByName(layout, "score_art", "excite_artset", art);
-        DrawStars(layout);
+        DrawArt(layout, "score_star_art", layout->Find("star_color_1")->color, tex);
         FindGradeForScore(score);
         p = layout->Find("score");
         if (p) {
