@@ -812,17 +812,12 @@ static inline void SetShadowMatrix(Shadow* s, const V2* c, const V2* b, const V2
     s->mtx[1][3] += 1.0f;
 }
 
-// Bounds of the shadow quad; helper name unproven.
-static inline void SetShadowBounds(Shadow* s, const V2* c, const V2* b, const V2* a) {
+void SetXLShadowFrame(Shadow* s, const V2* c, const V2* b, const V2* a) {
+    SetShadowMatrix(s, c, b, a);
     s->lo.x = MinF(a->x, MinF(a->x + c->x, MinF(a->x + b->x, b->x + (a->x + c->x))));
     s->lo.y = MinF(a->y, MinF(a->y + c->y, MinF(a->y + b->y, b->y + (a->y + c->y))));
     s->hi.x = MaxF(a->x, MaxF(a->x + c->x, MaxF(a->x + b->x, b->x + (a->x + c->x))));
     s->hi.y = MaxF(a->y, MaxF(a->y + c->y, MaxF(a->y + b->y, b->y + (a->y + c->y))));
-}
-
-void SetXLShadowFrame(Shadow* s, const V2* c, const V2* b, const V2* a) {
-    SetShadowMatrix(s, c, b, a);
-    SetShadowBounds(s, c, b, a);
 }
 
 void RotateV2By90(V2* v) {
