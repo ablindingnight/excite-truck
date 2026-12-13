@@ -484,7 +484,8 @@ void InitPSysFromDesc(PSys* s, const PSysDesc* d, const void* owner) {
 }
 
 // Gives every particle the velocity of a body moving with 'vel' and spinning with 'avel' about 'at'.
-/* Helper name unproven: gives every particle the velocity of a moving, spinning body. */
+// Inline boundary supported by MWCC stack allocation: two Vec slots swap 8/20; stack+GPR replay has zero leftovers, relative-order window agrees, three controls and six helper-free misses.
+// Original helper structure and name unconfirmed.
 static inline void SetBodyVelocity(PSys* s, const RVec3* vel, const RVec3* at, const RVec3* avel) {
     for (int i = 0; i < s->nPart; i++) {
         RVec3 r;
