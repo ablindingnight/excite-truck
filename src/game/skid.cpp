@@ -351,7 +351,9 @@ static inline void Append_hm(SkidType* t, int idx, SkidCar* car, SkidWheel* w) {
     t->total++;
 }
 
-/* Helper name unproven */
+// Inline boundary supported by MWCC stack allocation: pasted plainly, only the two FillPoint side vectors swap
+// stack slots (14 words, sp+20/sp+32); retail's order needs this call one inline level deep (Codex D stack replay).
+// Original helper structure and name unconfirmed.
 static inline void Update_hm(SkidType* t, int idx, SkidCar* car, SkidWheel* w) {
     SkidStrip* s;
     SkidPt* p;
