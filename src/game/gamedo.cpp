@@ -94,9 +94,6 @@ void UnloadRace(RaceSetup* rs);
 void RunRace(RaceSetup* rs, GameListener* listener);
 void RunSoloRace(RaceSetup* rs);
 
-static inline int Abs(int v) {
-    return v < 0 ? -v : v;
-}
 
 int gDirectToTrackPlayers = 1;  // players for direct-to-track starts
 
@@ -301,7 +298,7 @@ void GameDoEve(int track, int eve) {
     EventInfo* e = FindTrackEvent(track, eve);
     DebugPrint("GameDoEve: eve [%s] contest [%s] at %s", t->title,
                 e->node->GetString("name", GetEventTypeDisplayName(e->type)), t->name);
-    int n = Abs(gDirectToTrackPlayers);
+    int n = (gDirectToTrackPlayers < 0 ? -gDirectToTrackPlayers : gDirectToTrackPlayers);
     LeagueSetPlayerCount(n);
     for (int i = 0; i < n; i++) {
         if (gDirectToTrackPlayers >= 0) {
