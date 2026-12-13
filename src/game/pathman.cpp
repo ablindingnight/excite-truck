@@ -169,7 +169,8 @@ void RegisterPathClient(void* obj, const char* name, const char* file) {
     AttachEffectEmitter(name, obj);
 }
 
-/* Helper name unproven: adds each found client to a new group. */
+// Inline boundary supported by MWCC register allocation: j expansion v44 is inside window 38.5..90.5; five helper-free forms miss (34-213 rows).
+// Original helper structure and name unconfirmed.
 static inline void AddAll(PathGroup* g, PathClient** found, int n) {
     for (int j = 0; j < n; j++) {
         g->Add(found[j]);
