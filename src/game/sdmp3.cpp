@@ -805,15 +805,7 @@ void* Mp3ThreadMain(void* arg) {
                                         CopyMp3Text(gMp3TagInfo.artist, 0x20, payload, tl);
                                     }
                                     if (!strncmp(f, "TALB", 4)) {
-                                        int len = tl + 1;
-                                        int capacity;
-                                        if (len < 0x20) {
-                                            capacity = len;
-                                        } else {
-                                            capacity = 0x20;
-                                        }
-                                        strncpy(gMp3TagInfo.album, payload, capacity - 1);
-                                        gMp3TagInfo.album[capacity - 1] = 0;
+                                        CopyMp3Text(gMp3TagInfo.album, 0x20, payload, tl);
                                     }
                                 }
                                 p += fsz;
