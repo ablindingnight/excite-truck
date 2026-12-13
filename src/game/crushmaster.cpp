@@ -1512,7 +1512,10 @@ inline int CrushSubTaskMgr::vf14(void) { return 0; }
 
 inline int CrushSubTaskMgr::vf1C(void) { return 0; }
 
-// Helper name unproven: an awesome kill throws the victim ahead of the killer.
+// An awesome kill throws the victim ahead of the killer.
+// Inline boundary supported by MWCC stack allocation: tgt/imp/at use 8/20/32;
+// a plain paste uses 32/20/8 (12 words), as in the independent three-vector control.
+// Original helper structure and name unconfirmed.
 static inline void Punt(int a, int victim) {
     ValVec3 tgt;
     RVec3 imp;
