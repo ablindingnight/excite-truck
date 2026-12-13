@@ -60,6 +60,7 @@
 // Art animation player (artanim.cpp).
 struct ArtXform;  // artanim.cpp
 #include "game/artplayer.h"
+#include "game/resultscreen.h"
 
 class GameSound;
 extern f32 gPhysicsTime;  // time
@@ -170,7 +171,7 @@ struct CrushTuning {
 };
 
 namespace {
-class CrushResults {
+class CrushResults : public ResultsScreen {
 public:
     CrushResults(void) {
         layout = 0;
@@ -235,18 +236,7 @@ public:
     void Update(int score, int kills, int bonus);
     void Reset(void);
     void Load(void);
-    // Accessor name unproven. The key handler reads the state through it once and directly afterwards,
-    // which is why retail loads the field twice (this used to be forced with a volatile field).
-    int Active(void) const { return state != 0; }
     void Init(void);
-    s32 state;  // offset 0x0
-    f32 start;         // offset 0x4
-    u8 b8;             // offset 0x8
-    u8 b9;             // offset 0x9
-    u8 padA[2];
-    ArtAnimManager* layout; // offset 0xC: the results' art animation player
-    u8 noBonus;        // offset 0x10
-    u8 pad11[3];
     GameSound* sBonus;    // offset 0x14
     GameSound* sNoBonus;  // offset 0x18
     GameSound* s1C;       // offset 0x1C
@@ -749,7 +739,7 @@ static inline ValueNode* FindTable(const char* name) {
 }
 
 // Helper name unproven: results set-up. Load and Reset stay out of line here (an inlined body does not
-// expand inlines defined after it), which is what the target shows; no pragma is needed.
+// expand inlines defined after it), which is what the target shows; no pragma is needed. inlinecost 12-13: Init 513 vs 512.
 inline void CrushResults::Init(void) {
     layout = new ("ArtAnimManager") ArtAnimManager(1);
     Load();

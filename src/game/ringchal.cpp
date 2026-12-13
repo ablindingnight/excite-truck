@@ -55,6 +55,7 @@
 // Art animation player (artanim.cpp).
 struct ArtXform;  // artanim.cpp
 #include "game/artplayer.h"
+#include "game/resultscreen.h"
 #include "game/hudtextelem.h"
 
 extern f32 gPhysicsTime;  // time
@@ -380,7 +381,7 @@ struct PlayerList : ArrayRef<PlayerData*> {
     PlayerData* storage[8];   // offset 0xC
 };
 
-class RingResults {
+class RingResults : public ResultsScreen {
 public:
     void Open(void);
     RingResults(void);
@@ -418,17 +419,6 @@ public:
     void Update(int score, int rings, int bonus);
     void Reset(void);
     void Load(void);
-    // Accessor name unproven. The key handler reads the state through it once and directly afterwards,
-    // which is why retail loads the field twice (this used to be forced with a volatile field).
-    int Active(void) const { return state != 0; }
-    s32 state;  // offset 0x0
-    f32 start;         // offset 0x4
-    u8 b8;             // offset 0x8
-    u8 b9;             // offset 0x9
-    u8 padA[2];
-    ArtAnimManager* layout; // offset 0xC
-    u8 noBonus;        // offset 0x10
-    u8 pad11[3];
     GameSound* sBonus;    // offset 0x14
     GameSound* sNoBonus;  // offset 0x18
     GameSound* s1C;       // offset 0x1C
@@ -1378,8 +1368,8 @@ inline void RingChalMaster::FillResults(ZoneResults* r) {
 }
 
 // Helper name unproven. One inline body: with the ArtAnimManager constructor, the loader and Reset inside it, it is over
-// MWCC's nested-inline budget (512 units, FACTS 2026-11-17 11:16), so those three stay calls with no pragma. The
-// same member shape exists in zone (ZoneHud) and ringchal (RingResults).
+// MWCC's nested-inline budget (inlinecost 12-13: Open 513 vs cutoff 512; Load 473 + Reset), so Load and Reset stay calls
+// with no pragma. The same member shape exists in zone (ZoneHud::Init) and crushmaster (CrushResults::Init).
 inline void RingResults::Open(void) {
     layout = new ("ArtAnimManager") ArtAnimManager(1);
     Load();
