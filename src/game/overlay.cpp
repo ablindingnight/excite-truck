@@ -406,13 +406,6 @@ void* gDashboardVolumeHandle;
 // Helper name and original operation boundary unproven.
 #pragma push
 #pragma opt_lifetimes off
-static inline void DrawMeasuredStickDot(f32 rawX, f32 rawY, f32 x, f32 y, f32 size) {
-    f32 xx = rawX * rawX;
-    f32 mag = rawY * rawY;
-    mag = xx + mag;
-    f32 len = sqrt(mag);
-    QueueColoredRectangle(x, y, size, size, 0x800000FF);
-}
 
 static void DrawStickDebug(void) {
     JoyStatus v;
@@ -423,7 +416,11 @@ static void DrawStickDebug(void) {
         r = 10.0f;
         x = 300.0f * v.x;
         y = 200.0f * v.y;
-        DrawMeasuredStickDot(v.x, v.y, x, y, r);
+        f32 xx = v.x * v.x;
+        f32 mag = v.y * v.y;
+        mag = xx + mag;
+        f32 len = sqrt(mag);
+        QueueColoredRectangle(x, y, r, r, 0x800000FF);
     }
 }
 
