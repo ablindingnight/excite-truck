@@ -194,7 +194,10 @@ public:
         }
         return 0;
     }
-    /* Helper name unproven */
+    // Picks line k, or the next one when it is empty.
+    // Inline boundary supported by MWCC register allocation: pasted plainly, l is numbered first (r26, 8 rows off);
+    // retail needs it created inside the InRegion loop values (colwhy window 40.5..41.5; 11 helper-free forms miss).
+    // Original helper structure and name unconfirmed.
     IdealLineRes* SelectLine(int k) {
         IdealLineRes* l = lines.a.data[k].line;
         if (!l) {
