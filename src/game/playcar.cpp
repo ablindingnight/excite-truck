@@ -311,11 +311,6 @@ public:
     f32 f40;           // offset 0x40
 };
 
-static inline void SetMode(HybridDriver* p, int on) {
-    p->f24 = 1;
-    p->f25 = on;
-    p->f26 = !p->f25;
-}
 
 
 extern "C" {
@@ -799,7 +794,9 @@ void HybridDriver::Update(void) {
 }
 
 void HybridDriver::Reset(void) {
-    SetMode(this, 0);
+    this->f24 = 1;
+    this->f25 = 0;
+    this->f26 = !this->f25;
     gDriverWarningShown = 0;
     Recorder* o = rec;
     if (IsReplayRecording()) {
