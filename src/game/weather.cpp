@@ -16,13 +16,6 @@
 extern "C" GameSound* CreateSound2D(const char* name, int a);
 
 // Restarts a playing sound, else plays it.
-static inline void Retrigger(GameSound* s) {
-    if (s->playing) {
-        s->Restart();
-    } else {
-        s->Play();
-    }
-}
 
 struct WeatherState {
     s32 lightning;   // offset 0x0 (0 off, 1 idle, 2 flash, 3 thunder)
@@ -126,7 +119,11 @@ void UpdateWeatherLightning(void) {
         w->flash += 0.5f * (w->target - w->flash);
     }
     if (gWeatherStateData.thunder && w->thunderAt > 0.0f && now > w->thunderAt) {
-        Retrigger(gWeatherStateData.thunder);
+        if (gWeatherStateData.thunder->playing) {
+            gWeatherStateData.thunder->Restart();
+        } else {
+            gWeatherStateData.thunder->Play();
+        }
         w->thunderAt = -1.0f;
     }
 }
