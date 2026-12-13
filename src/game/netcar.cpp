@@ -233,9 +233,12 @@ void NetCar::Update(void) {
     lastLink = l;
 }
 
-// Helper name unproven. One sample contribution to a three-point Lagrange derivative.
-static inline void EvaluateWeightedTerm(double& result, f32 sample, double t, double ti, double tj, double tk) {
-    result = sample * (((t + t - tj) - tk) / ((ti - tj) * (ti - tk)));
+// Slope of the interpolating parabola through three time-position pairs.
+static inline double PositionSlope(double t, double t2, f32 p2, double t1, f32 p1, double t0, f32 p0) {
+    double w2 = p2 * (((t + t - t1) - t0) / ((t2 - t1) * (t2 - t0)));
+    double w1 = p1 * (((t + t - t2) - t0) / ((t1 - t2) * (t1 - t0)));
+    double w0 = p0 * (((t + t - t2) - t1) / ((t0 - t2) * (t0 - t1)));
+    return w0 + (w2 + w1);
 }
 
 void NetCar::Extrapolate(Blend* b) {
@@ -250,39 +253,9 @@ void NetCar::Extrapolate(Blend* b) {
         f32 t1 = fn_801A63C4(ptab[1].frame, ptab[2].frame);
         f32 t0 = fn_801A63C4(ptab[0].frame, ptab[2].frame);
         f32 tn = fn_801A63C4(now, ptab[2].frame);
-        f32 x2;
-        f32 x1 = ptab[1].pose.pos.v[0];
-        x2 = ptab[2].pose.pos.v[0];
-        f32 x0 = ptab[0].pose.pos.v[0];
-        double xWeighted0;
-        double xWeighted1;
-        double xWeighted2;
-        EvaluateWeightedTerm(xWeighted2, x2, tn, 0.0, t1, t0);
-        EvaluateWeightedTerm(xWeighted1, x1, tn, t1, 0.0, t0);
-        EvaluateWeightedTerm(xWeighted0, x0, tn, t0, 0.0, t1);
-        d.x = xWeighted0 + (xWeighted2 + xWeighted1);
-        f32 y2;
-        f32 y1 = ptab[1].pose.pos.v[1];
-        y2 = ptab[2].pose.pos.v[1];
-        f32 y0 = ptab[0].pose.pos.v[1];
-        double yWeighted0;
-        double yWeighted1;
-        double yWeighted2;
-        EvaluateWeightedTerm(yWeighted2, y2, tn, 0.0, t1, t0);
-        EvaluateWeightedTerm(yWeighted1, y1, tn, t1, 0.0, t0);
-        EvaluateWeightedTerm(yWeighted0, y0, tn, t0, 0.0, t1);
-        d.y = yWeighted0 + (yWeighted2 + yWeighted1);
-        f32 z2;
-        f32 z1 = ptab[1].pose.pos.v[2];
-        z2 = ptab[2].pose.pos.v[2];
-        f32 z0 = ptab[0].pose.pos.v[2];
-        double zWeighted0;
-        double zWeighted1;
-        double zWeighted2;
-        EvaluateWeightedTerm(zWeighted2, z2, tn, 0.0, t1, t0);
-        EvaluateWeightedTerm(zWeighted1, z1, tn, t1, 0.0, t0);
-        EvaluateWeightedTerm(zWeighted0, z0, tn, t0, 0.0, t1);
-        d.z = zWeighted0 + (zWeighted2 + zWeighted1);
+        d.x = PositionSlope(tn, 0.0, ptab[2].pose.pos.v[0], t1, ptab[1].pose.pos.v[0], t0, ptab[0].pose.pos.v[0]);
+        d.y = PositionSlope(tn, 0.0, ptab[2].pose.pos.v[1], t1, ptab[1].pose.pos.v[1], t0, ptab[0].pose.pos.v[1]);
+        d.z = PositionSlope(tn, 0.0, ptab[2].pose.pos.v[2], t1, ptab[1].pose.pos.v[2], t0, ptab[0].pose.pos.v[2]);
     }
     mtx.pos = InterpolatePosition(mtx.pos, p, b->at);
     Transform__10CollVolumeFv(this);
