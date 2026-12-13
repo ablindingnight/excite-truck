@@ -28,11 +28,6 @@
 
 
 
-#define F32(p, o) (*(f32*)((u8*)(p) + (o)))
-#define S32(p, o) (*(s32*)((u8*)(p) + (o)))
-#define U32(p, o) (*(u32*)((u8*)(p) + (o)))
-#define U8(p, o) (*(u8*)((u8*)(p) + (o)))
-#define PTR(p, o) (*(u8**)((u8*)(p) + (o)))
 
 extern "C" {
 void UpdateUIPulse(int a);

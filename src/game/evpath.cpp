@@ -71,7 +71,7 @@ public:
 
 
 extern "C" {
-void ShowEventRecordsMenu(u8* p, s32 a);
+void ShowEventRecordsMenu(int event, int difficulty);
 void UIHideGroup(int s);
 void UIShowGroup(int s);
 void LoadScreenAssets(void);
@@ -1153,7 +1153,7 @@ int ShowCupEventScreen(s32* event, IBracket* br, const EvResult* res, EvPath* pa
 int ShowSelectedEventRecords(int) {
     if (gEvPathScreenShown && gSelectedEventBar) {
         s32 a = ((EvEventBar*)gSelectedEventBar)->contest->Difficulty();
-        ShowEventRecordsMenu((u8*)((EvEventBar*)gSelectedEventBar)->contest->EventId(), a);
+        ShowEventRecordsMenu(((EvEventBar*)gSelectedEventBar)->contest->EventId(), a);
     } else {
         SuppressKeySound();
     }
@@ -1400,14 +1400,14 @@ inline void EvCupBar::Enter(void) {
                         done++;
                     }
                 }
-                SafeSprintf((char*)(u8*)&progress, 10, "%d/%d", done, n);
+                SafeSprintf(progress, 10, "%d/%d", done, n);
             } else {
                 progress[0] = 0;
             }
         }
         const char* title = GetUIObjects()->GetFile(cup->Id());
         if (title) {
-            SafeStrCopy((char*)(u8*)&this->title, title, 50);
+            SafeStrCopy(this->title, title, 50);
         }
         frame = GetUIObjects()->GetFrame(cup->Id());
     } else {

@@ -20,7 +20,6 @@
 #include "game/rotvec.h"
 #include <math.h>
 
-#define PTR(p, o) (*(u8**)((u8*)(p) + (o)))
 
 extern "C" {
 int FindJointMatrixByName(u8* skel, const char* name, u8** bone);

@@ -25,7 +25,6 @@
 #include <string.h>
 #include "game/strcopy.h"
 
-#define U8(p, o) (*(u8*)((u8*)(p) + (o)))
 
 const char* gLastMpEventCountKey = "last_mp_event_count";
 const char* gLastMpEveKey = "last_mp_eve";

@@ -128,8 +128,8 @@ static void try_a_mix(StreamTrack *t) {
             n = t->bufSize - t->writePos;
         }
         src = (u16 *)t->readPtr;
-        if ((u32)src + n > (u32)t->ringEnd) {
-            n = (u32)t->ringEnd - (u32)src;
+        if ((u8 *)src + n > t->ringEnd) {
+            n = t->ringEnd - (u8 *)src;
         }
         if (t->channels != 1) {
             l = l0 = (u16 *)((u8 *)t->bufL + (t->writePos >> 1));

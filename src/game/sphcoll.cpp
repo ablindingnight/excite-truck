@@ -28,10 +28,6 @@
 #include "game/byteswap.h"
 
 #define F32(p, o) (*(f32*)((u8*)(p) + (o)))
-#define S32(p, o) (*(s32*)((u8*)(p) + (o)))
-#define U32(p, o) (*(u32*)((u8*)(p) + (o)))
-#define U8(p, o) (*(u8*)((u8*)(p) + (o)))
-#define PTR(p, o) (*(u8**)((u8*)(p) + (o)))
 
 #include "game/pvec3a.h"
 #include "game/mathutil.h"
@@ -3094,13 +3090,13 @@ void RagdollShape::Collide(u8* o) {
             spin.y = 0.0f;
             spin.z = 0.0f;
             RMtx x;
-            u8* body = (u8*)((CollShape*)o)->owner;
+            RigidBody* body = (RigidBody*)((CollShape*)o)->owner;
             if (body) {
-                vel = ((RigidBody*)body)->vel;
-                spin = ((RigidBody*)body)->avel;
-                c.x += ((RigidBody*)body)->offset.x;
-                c.y += ((RigidBody*)body)->offset.y;
-                c.z += ((RigidBody*)body)->offset.z;
+                vel = body->vel;
+                spin = body->avel;
+                c.x += body->offset.x;
+                c.y += body->offset.y;
+                c.z += body->offset.z;
             }
             x = *((OrientedBoxShape*)box)->vf54();
             Shift(&x, &c);
@@ -3123,10 +3119,10 @@ void RagdollShape::Collide(u8* o) {
             spin.x = 0.0f;
             spin.y = 0.0f;
             spin.z = 0.0f;
-            u8* body = (u8*)((CollShape*)o)->owner;
+            RigidBody* body = (RigidBody*)((CollShape*)o)->owner;
             if (body) {
-                vel = ((RigidBody*)body)->vel;
-                spin = ((RigidBody*)body)->avel;
+                vel = body->vel;
+                spin = body->avel;
             }
             PushPSysFromBox((PSys*)this->f30, (const RMtx*)((BoxShape*)o)->vf50(), HalfExtents((BoxShape*)o), vel, spin, 0, -1, 0, 0);
         }

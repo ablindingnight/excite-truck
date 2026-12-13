@@ -38,10 +38,6 @@ typedef SessionScreen GarageList;
 
 #include <string.h>
 
-#define S32(p, o) (*(s32*)((u8*)(p) + (o)))
-#define U32(p, o) (*(u32*)((u8*)(p) + (o)))
-#define U8(p, o) (*(u8*)((u8*)(p) + (o)))
-#define PTR(p, o) (*(u8**)((u8*)(p) + (o)))
 
 u32* GetVehicleColor(VehicleInfo* v, int i);
 const char* GetSpecialChassis(const char* name);
@@ -432,7 +428,7 @@ int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, GarageList* screen
                     MenuItem("#locker", 2, (u8*)&cars + 0xC0, 0, 0),
                     MenuItem("#car_bar_color", BarArt(bar), NoCaption()),
                     MenuItem("#races_run", (char*)(u8*)&cars + 0x3C, NoCaption()),
-                    MenuItem("#aaa", (char*)(u8*)&cars + 0x50, NoCaption()),
+                    MenuItem("#aaa", cars.aaaText, NoCaption()),
                     MenuItem(0, 5, (u8*)&cars, 0, 0),
                     MenuItem(0x72, 0, PickRandomGarageCar),
                     MenuItem(kKeyEscape, -1),
@@ -458,8 +454,8 @@ int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, GarageList* screen
                     MenuItem("#car_position", 5, ui.state, 0, 0),
                     MenuItem("#locker", 2, (u8*)&cars + 0xC0, 0, 0),
                     MenuItem("#car_bar_color", BarArt(bar), NoCaption()),
-                    MenuItem("#races_run", (char*)(u8*)&cars + 0x3C, NoCaption()),
-                    MenuItem("#aaa", (char*)(u8*)&cars + 0x50, NoCaption()),
+                    MenuItem("#races_run", cars.racesText, NoCaption()),
+                    MenuItem("#aaa", cars.aaaText, NoCaption()),
                     MenuItem(kKeyEscape, -1),
                     MenuItem(kKeyEnter, -2),
                     sMenuEnd,

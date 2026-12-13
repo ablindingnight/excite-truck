@@ -881,7 +881,7 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
                         ((u32&)((CarBody*)p)->f1E40) |= 1 << l->point;
                     }
                     if (idx >= 2 && idx <= 7) {
-                        DentPoint* q = (DentPoint*)((u8*&)((CarBody*)p)->layout) + *(u8*)(p + 0x1E2C + idx);
+                        DentPoint* q = (DentPoint*)((u8*&)((CarBody*)p)->layout) + p[0x1E2C + idx];
                         ToWorld(&msg.pos, (EVec*)&q->pos, (DFrame*)&((CarBody*)p)->mtx);
                         ((CarBody*)p)->VelAt((RVec3*)&msg.vel, (RVec3*)&msg.pos);
                         msg.car = *(s16*)&((CarBody*)p)->hint;
