@@ -198,7 +198,8 @@ void NormalizeLayerWeights(u8* w, int layer, int keep) {
     }
 }
 
-/* Helper name unproven: the six layer weights at one grid point */
+// Inline boundary supported by MWCC register allocation: i expansion v49 is inside window 47.5..86.5; five helper-free forms miss (18-19 rows).
+// Original helper structure and name unconfirmed.
 static inline void ReadLayers(u8* cur, short x, short z) {
     for (int i = 0; i < 6; i++) {
         cur[i] = GetLayerWeight(x, z, i);
