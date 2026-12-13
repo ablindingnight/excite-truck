@@ -560,7 +560,8 @@ static inline int Min(int a, int b) {  // name unproven
 
 /* Helper name unproven */ // complete decode loop with caller-owned scratch and carried progress.
 static inline bool PumpMp3Frames(bool decoded, int n, s32 pcm, MP3Info& info, s32& used,
-                              int& off, int& pos, int& errs, int& done, s32 rp, int need, int& skip, int& i) {
+                                 int off, int& pos, int& errs, int& done, s32 rp, int& skip, int& i) {
+    int need = pcm * 2;
     while (off + 1 <= n) {
         int space;
         if (gMp3WritePosition < rp) space = rp - gMp3WritePosition;
@@ -878,7 +879,6 @@ void* Mp3ThreadMain(void* arg) {
                     gMp3SampleRate = info.sampleRate;
                     gMp3Channels = channels;
                     s32 pcm = info.pcmBytes;
-                    int need;
                     if (gMp3SampleRate != gMp3PlayRate || gMp3Channels != gMp3RingChannels || gMp3FadingOut) {
                         DebugPrint("mp3: waiting for channel to starve");
                         goto starveWaitTest;
@@ -901,12 +901,11 @@ rateWaitTest:
                         gMp3FadingOut = 0;
                     }
                     used = 0;
-                    need = pcm * 2;
                     s32 rp = gMp3ReadPositions[0];
                     int skip;
                     int i;
                     decoded = PumpMp3Frames(decoded, n, pcm, info, used, off, pos, errs, done, rp,
-                                            need, skip, i);
+                                            skip, i);
                     if (gMp3WritePosition <= rp) {
                         gMp3BytesBuffered = gPcmBufferSize - (rp - gMp3WritePosition);
                     } else {
