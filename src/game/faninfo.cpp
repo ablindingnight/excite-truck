@@ -159,7 +159,7 @@ FanCell* GetFanCell(short x, short z, int size) {
 #pragma push
 #pragma opt_dead_assignments off  /* Proven exact here by own scoped ablation; original spelling unproven. */
 // Inline boundary supported by MWCC register allocation: single-value window 57.5..58.5;
-// five distinct helper-free bodies miss 8/10/18/70/116 rows (REPORT_H.md).
+// five distinct helper-free bodies miss 8/10/18/70/116 rows (asmcmp rows).
 // Original helper structure and name unconfirmed.
 static inline void AccumulateMaterialVote(int& total, int material, int weight, u32& presence) {
     // PROVISIONAL: the original presence-bit type and name are unproven.
