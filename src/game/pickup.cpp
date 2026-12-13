@@ -590,7 +590,10 @@ void DrawPickups(void) {
     }
 }
 
-/* Helper name unproven */
+// Inline boundary supported by MWCC register allocation: a single-value move
+// of the loop index reproduces all 18 wanted colours, with defining-instruction
+// relative order preserved; five distinct natural helper-free bodies miss.
+// Original helper structure and name unconfirmed.
 static inline void RefreshPickupGroup(PickupObjMan* m, PickupGroup* g) {
     int j;
     g->done = 1;
