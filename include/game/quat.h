@@ -72,6 +72,31 @@ static inline void WriteQuaternionMatrix(f32* dst, const Quat* q) {
     dst[6] = 1.0f - (xx + yy);
 }
 
+// Rotation in a frame basis or bone matrix.
+static inline void WriteQuaternionMatrix(Mat3& m, const Quat* q) {
+    f32 x2 = q->x + q->x;
+    f32 y2 = q->y + q->y;
+    f32 z2 = q->z + q->z;
+    f32 xx = q->x * x2;
+    f32 yy = q->y * y2;
+    f32 zz = q->z * z2;
+    f32 wx = q->w * x2;
+    f32 wy = q->w * y2;
+    f32 xz = q->x * z2;
+    f32 yz = q->y * z2;
+    f32 wz = q->w * z2;
+    f32 xy = q->x * y2;
+    m.x.x = 1.0f - (yy + zz);
+    m.y.x = xy - wz;
+    m.z.x = xz + wy;
+    m.x.y = xy + wz;
+    m.y.y = 1.0f - (xx + zz);
+    m.z.y = yz - wx;
+    m.x.z = xz - wy;
+    m.y.z = yz + wx;
+    m.z.z = 1.0f - (xx + yy);
+}
+
 // Component-wise quaternion blend, shared by paths and skeletal animation.
 template<class Q>
 static inline void LerpQ(Q* q, const Q* a, const Q* b, f32 f) {

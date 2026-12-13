@@ -432,32 +432,6 @@ static inline void RotToQuat(const Mat3* r, Quat* q) {
 
 static inline void FrameToQuat(const PlainValMatrix* f, Quat* q) { RotToQuat(&f->basis, q); }
 
-// The rotation of a unit quaternion.
-static inline void QuatToFrame(PlainValMatrix* f, const Quat* q) {
-    f32(*m)[3] = (f32(*)[3])f;
-    f32 x2 = q->x + q->x;
-    f32 y2 = q->y + q->y;
-    f32 z2 = q->z + q->z;
-    f32 xx = q->x * x2;
-    f32 yy = q->y * y2;
-    f32 zz = q->z * z2;
-    f32 wx = q->w * x2;
-    f32 wy = q->w * y2;
-    f32 xz = q->x * z2;
-    f32 yz = q->y * z2;
-    f32 wz = q->w * z2;
-    f32 xy = q->x * y2;
-    m[0][0] = 1.0f - (yy + zz);
-    m[1][1] = 1.0f - (xx + zz);
-    m[2][0] = xz + wy;
-    m[2][1] = yz - wx;
-    m[1][0] = xy - wz;
-    m[0][1] = xy + wz;
-    m[0][2] = xz - wy;
-    m[1][2] = yz + wx;
-    m[2][2] = 1.0f - (xx + yy);
-}
-
 extern "C" {
 
 int CompareInterludeEvents(const void* a, const void* b);
@@ -491,7 +465,7 @@ void BlendInterludeCameras(PlainValMatrix* out, const PlainValMatrix* a, const P
     FrameToQuat(a, &qa);
     FrameToQuat(b, &qb);
     QuatSlerp(&q, &qa, &qb, t);
-    QuatToFrame(out, &q);
+    WriteQuaternionMatrix(out->basis, &q);
     pos.Set(Lerp(a->origin.x, b->origin.x, t), Lerp(a->origin.y, b->origin.y, t), Lerp(a->origin.z, b->origin.z, t));
     out->origin = pos;
 }
