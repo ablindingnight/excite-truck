@@ -628,19 +628,6 @@ static inline void CopyBoundedMp3Title(const char* text, int input) {
     gMp3TagInfo.title[capacity - 1] = 0;
 }
 
-/* Helper name unproven */ // bounded ID3v2.3 field copy; inherited pointer-arm clamp remains PROVISIONAL.
-static inline void CopyBoundedMp3Artist(const char* text, int input) {
-    int* p = &input;
-    int capacity;
-    if (input < 0x20) {
-        capacity = *p;
-    } else {
-        capacity = 0x20;
-    }
-    strncpy(gMp3TagInfo.artist, text, capacity - 1);
-    gMp3TagInfo.artist[capacity - 1] = 0;
-}
-
 /* Helper name unproven */ // complete ID3v2.2 frame reader.
 static inline void ReadMp3V22Frames(int n, int& p) {
     char* f;
@@ -816,7 +803,9 @@ void* Mp3ThreadMain(void* arg) {
                                         CopyBoundedMp3Title(payload, tl + 1);
                                     }
                                     if (!strncmp(f, "TPE1", 4)) {
-                                        CopyBoundedMp3Artist(payload, tl + 1);
+                                        int capacity = Min(tl + 1, 0x20);
+                                        strncpy(gMp3TagInfo.artist, payload, capacity - 1);
+                                        gMp3TagInfo.artist[capacity - 1] = 0;
                                     }
                                     if (!strncmp(f, "TALB", 4)) {
                                         int len = tl + 1;
