@@ -3274,7 +3274,7 @@ PolyShape::PolyShape(const RMtx* id, const char* name, f32 s0, f32 s1) : CollSha
 }
 
 // Axis-aligned bounds of the extents (0x24 min, 0x30 max) through the frame, padded by 1.5 in x and z.
-// Helper name/boundary unproven: translate one complete rotated point.
+// Helper name/boundary unproven: translate one complete rotated point (both corners of a polygon's bounds).
 static inline void TranslatePolyPointInputs(RVec3* out, const RMtx* frame, f32 x, f32 y, f32 z) {
     out->x = x + frame->pos.x;
     out->y = y + frame->pos.y;
@@ -3286,9 +3286,7 @@ void PolyShape::GetBounds(RVec3* lo, RVec3* hi) const {
     RVec3 a;
     RMtx* f = this->frame;
     MulVecM(&a, &this->lo, &f->rot);
-    a.x = a.x + f->pos.x;
-    a.y = a.y + f->pos.y;
-    a.z = a.z + f->pos.z;
+    TranslatePolyPointInputs(&a, f, a.x, a.y, a.z);
     RMtx* g = this->frame;
     MulVecM(&b, &this->hi, &g->rot);
     f32 firstX = LoadF(&a.x);
