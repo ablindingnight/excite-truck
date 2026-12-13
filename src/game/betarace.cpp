@@ -3251,14 +3251,7 @@ inline int BetaMaster::HandleKey(int p, int key) {
     return 0;
 }
 
-/* Helper name unproven: the vertical marker drawn at a puddle read from the track file. */
-static inline void DrawPuddleMarker(const Puddle* p, u32 col) {
-    V3 a = p->pos;
-    V3 b = p->pos;
-    a.y = a.y - 0.75f;
-    b.y += 0.75f;
-    DrawLineSegment(&a, &b, col, p->r);
-}
+
 inline void BetaMaster::DrawGround(void) {
     int car = GetViewCar(GetCurrentViewIndex());
     BetaCar* c = &cars[car];
@@ -3270,7 +3263,10 @@ inline void BetaMaster::DrawGround(void) {
     for (int i = 0; i < puddles.a.count; i++) {
         Puddle* p = puddles.a.data[i];
         if (p->b10) {
-            DrawPuddleMarker(p, col);
+            V3 endpoints[2] = {p->pos, p->pos};
+            endpoints[0].y -= 0.75f;
+            endpoints[1].y += 0.75f;
+            DrawLineSegment(&endpoints[0], &endpoints[1], col, p->r);
         }
     }
 }
