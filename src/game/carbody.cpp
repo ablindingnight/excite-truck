@@ -1255,7 +1255,8 @@ static inline f32 PhysicsTime() { return gPhysicsTime; }
 
 // Roll control feeds both airborne attitude and the body sway response.
 static inline f32 BodyRollInput(CarBody* cb) { return cb->rollInput; }
-// Inline boundary supported by MWCC register allocation: this result lands between the mapped FMR and roll-input temporaries (full-operand window 401.5..437.5); three helper-free forms miss 76/84/76 rows.
+// Inline boundary supported by MWCC register allocation: single-value wantP window 435.5..437.5;
+// six distinct helper-free bodies miss 76/78/84/104/160/758 rows (distinct raw words and call sites).
 // Original helper structure and name unconfirmed.
 static inline f32 DesiredNose(f32 pitch, f32 nose) { return 0.25f * pitch - nose; }
 // Before a physics step: copy the solver's wheel ground points/normals in, run the timers (stun, wheelie, air,
