@@ -642,12 +642,6 @@ void ResetTrackMapMarker(int index) { gTrackMapMarkers[index].Reset(); }
 // block in aicar UpdateAiLineState and LineFollower::Locate).
 // Squared length (name unproven): retail evaluates the squares inside an inline, which is what orders them
 // against the caller's other float work.
-static inline void NodeAt(const IdealPoint* n, f32 t, Vec2* p, Vec2* d) {
-    p->x = Lerp(n->pos.x, n->next->pos.x, t);
-    p->y = Lerp(n->pos.y, n->next->pos.y, t);
-    d->x = Lerp(n->dir.x, n->next->dir.x, t);
-    d->y = Lerp(n->dir.y, n->next->dir.y, t);
-}
 
 void DrawIdealLineStrip(int index, f32 width) {
     LineFollower it;
@@ -692,7 +686,10 @@ void DrawIdealLineStrip(int index, f32 width) {
     for (i = 0; i < count; i++, node = node->next) {
         if (i % 4 == 0) {
             f32 t;
-            NodeAt(node, 0.0f, &p, &d);
+            p.x = Lerp(node->pos.x, node->next->pos.x, 0.0f);
+            p.y = Lerp(node->pos.y, node->next->pos.y, 0.0f);
+            d.x = Lerp(node->dir.x, node->next->dir.x, 0.0f);
+            d.y = Lerp(node->dir.y, node->next->dir.y, 0.0f);
             {
                 f32 inv = 1.0f / (f32)sqrt(Len2(d.x, d.y));
                 f32 dx;
