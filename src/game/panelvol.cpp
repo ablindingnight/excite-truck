@@ -533,7 +533,6 @@ void PanelVol::Reset(void) {
 
 int PanelVol::IsActive(void) { return owner != 0; }
 
-static inline void DbgLine(RVec3 a, RVec3 b) {}
 
 void PanelVol::Update(void) {
     if (!owner) {
@@ -571,7 +570,7 @@ void PanelVol::Update(void) {
         RVec3 a = pts[i];
         RVec3 b = a;
         b.y += 0.2f;
-        DbgLine(a, b);
+
     }
     RMtx w;
     CamFrame34 m;
