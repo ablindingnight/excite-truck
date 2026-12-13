@@ -550,9 +550,6 @@ void DrawAllStuntParts(void) {
 }
 
 
-static inline u32 FogColor(void) {
-    return ARGB(0xFF, RandomIntInRange(0, 240, 255), RandomIntInRange(0, 250, 255), RandomIntInRange(0, 140, 255));
-}
 
 void ApplyStuntFog(int idx) {
     int low;
@@ -655,7 +652,7 @@ void EmitUIStuntSpin(const PlainValMatrix* m, const ValVec3* vel, f32 a, f32 b, 
 void DrawMenuParticles(void) { DrawParticleSystems(0); }
 
 void fn_802ABE58(f32* t, f32* out, u32* color, f32 dt) {
-    *color = FogColor();
+    *color = (ARGB(0xFF, RandomIntInRange(0, 240, 255), RandomIntInRange(0, 250, 255), RandomIntInRange(0, 140, 255)));
     f32 h = 10.0f;
     if (gStuntForceFogHeight) {
         h = 10.0f;
