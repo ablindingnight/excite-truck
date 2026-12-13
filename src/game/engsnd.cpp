@@ -196,30 +196,23 @@ EngineSound::~EngineSound(void) {
 }
 
 
+// Level of x in a fade window (name unproven).
+static inline f32 RangeGain(const FadeWindow& w, f32 x) {
+    f32 a = 1.0f;
+    if (x < w.lo) {
+        a = (w.lo - x) * w.invLo;
+        a = 1.0f - ((1.0f < a) ? 1.0f : a);
+    } else if (x > w.hi) {
+        a = (x - w.hi) * w.invHi;
+        a = 1.0f - ((1.0f < a) ? 1.0f : a);
+    }
+    f32 s = Smooth(a);
+    return s * w.gain;
+}
+
 /* Helper name unproven */
 inline void EngineSound::UpdateSample(f32 r, EngineSample* e, f32 t, f32 vol) {
-    f32 a = 1.0f;
-    if (r < e->rpm.lo) {
-        a = (e->rpm.lo - r) * e->rpm.invLo;
-        a = 1.0f - ((1.0f < a) ? 1.0f : a);
-    } else if (r > e->rpm.hi) {
-        a = (r - e->rpm.hi) * e->rpm.invHi;
-        a = 1.0f - ((1.0f < a) ? 1.0f : a);
-    }
-    f32 sa = Smooth(a);
-    f32 ga = sa * e->rpm.gain;
-    f32 b = 1.0f;
-    if (t < e->throttle.lo) {
-        b = (e->throttle.lo - t) * e->throttle.invLo;
-        b = 1.0f - ((1.0f < b) ? 1.0f : b);
-    } else if (t > e->throttle.hi) {
-        b = (t - e->throttle.hi) * e->throttle.invHi;
-        b = 1.0f - ((1.0f < b) ? 1.0f : b);
-    }
-    f32 sb = Smooth(b);
-    f32 gb = sb * e->throttle.gain;
-    const struct { f32 value; } masterGain = {gEngineSoundFade * ga};
-    f32 level = masterGain.value * gb;
+    f32 level = gEngineSoundFade * RangeGain(e->rpm, r) * RangeGain(e->throttle, t);
     e->snd->PlayLoop();
     f32 pitch = r * e->invRpm;
     e->snd->SetPitch(pitch);
