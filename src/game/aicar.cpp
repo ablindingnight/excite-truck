@@ -1010,26 +1010,13 @@ void SetAiSteerDamping(AIDriver* d, int on) {
     }
 }
 
-static inline f32 Cross2(f32 ax, f32 ay, f32 bx, f32 by) { ax = -ax; return ay * bx + ax * by; }
 
-// PROVISIONAL: real previous/current geometry inputs and borrowed previous Y; original API unproven.
-// PROVISIONAL: original previous-projection borrow/local scope unproven.
-static inline f32 PreviousRecoveryProjection(f32 ax, f32 ay, f32 bx, const f32& by) {
-    f32 previousOffsetY = by;
-    f32 negativeX = -ax;
-    return ay*bx + negativeX*previousOffsetY;
-}
-// PROVISIONAL: original actual-follower field accessor/name/ownership unproven.
-static inline f32 CurrentRecoveryDirectionX(const LineFollower& follower) {
-    return follower.dir.x;
+// a*b + c*d; the same helper as zone.cpp SumProd. Here: the car's sideways offset from a line
+// (direction y * offset x + -direction x * offset y). Name unproven.
+static inline f32 SumProd(f32 a, f32 b, f32 c, f32 d) {
+    return a * b + c * d;
 }
 
-// PROVISIONAL: original two-result blend ownership/names unproven.
-static inline f32 RecoveryCrossBlend(f32 px, const f32& py, f32 cy, const f32& qx, const f32& qy, f32 dx, f32 negativeX, f32 dy, f32 t) {
-    f32 currentCross = cy*dx + negativeX*dy;
-    f32 previousCross = PreviousRecoveryProjection(px,py,qx,qy);
-    return Lerp(previousCross, currentCross, t);
-}
 void UpdateAiLostTime(AIDriver* d) {
     if (IsLoadingActive()) {
         d->flags |= 0x10;
@@ -1043,13 +1030,15 @@ void UpdateAiLostTime(AIDriver* d) {
             f32 dt = d->now.time - d->lines.switchTime;
             f32 v;
             int blend = dt < 1.5f;
+            const LineFollower& cur = d->lines.cur;
             if (blend) {
                 f32 fraction = dt / 1.5f;
-                v = RecoveryCrossBlend(d->lines.prev.dir.x, d->lines.prev.dir.y, d->lines.cur.dir.y, d->lines.prev.off.x, d->lines.prev.off.y, d->lines.cur.off.x, -CurrentRecoveryDirectionX(d->lines.cur), d->lines.cur.off.y, fraction);
+                const LineFollower& prev = d->lines.prev;
+                f32 current = SumProd(cur.dir.y, cur.off.x, -cur.dir.x, cur.off.y);
+                f32 previous = SumProd(prev.dir.y, prev.off.x, -prev.dir.x, prev.off.y);
+                v = Lerp(previous, current, fraction);
             } else {
-                // PROVISIONAL: original current right-Y input ownership unproven.
-                f32 currentRightY = d->lines.cur.off.y;
-                v = Cross2(d->lines.cur.dir.x, d->lines.cur.dir.y, d->lines.cur.off.x, currentRightY);
+                v = SumProd(cur.dir.y, cur.off.x, -cur.dir.x, cur.off.y);
             }
             ok = (f32)__fabs(v) < lim;
         }
