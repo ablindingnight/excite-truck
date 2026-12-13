@@ -902,14 +902,12 @@ void* Mp3ThreadMain(void* arg) {
                     s32 pcm = info.pcmBytes;
                     int need;
                     if (gMp3SampleRate != gMp3PlayRate || gMp3Channels != gMp3RingChannels || gMp3FadingOut) {
-                        volatile s32* underruns;
                         DebugPrint("mp3: waiting for channel to starve");
                         goto starveWaitTest;
                         for (;;) {
                             OSSleepTicks((s64)(OSMillisecondsToTicks(5)));
 starveWaitTest:
-                            underruns = gMp3Underruns;
-                            if (underruns[1] >= 4 || gMp3RestartRequested || !gMp3Enabled) break;
+                            if (gMp3Underruns[1] >= 4 || gMp3RestartRequested || !gMp3Enabled) break;
                         }
                         gMp3RingChannels = gMp3Channels;
                         gMp3WantedRate = gMp3SampleRate;
