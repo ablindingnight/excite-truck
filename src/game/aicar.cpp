@@ -2653,6 +2653,11 @@ void SetAiPassTarget(AIDriver* d, const NearCar* p, f32 a, f32 b) {
 // car is) and, when the pass slows down, nudges the lateral offset away from the other car.
 /* Helper name unproven: the tail of UpdateAiPass; the boundary is needed (in place: UpdateAiPass 99.14 -> 98.84 with b as a local, 97.71 with d->pass.f134 written out) */
 // PROVISIONAL: original passing input query names/existence unproven.
+// Inline boundary supported by MWCC register allocation: exact replay; lo has
+// relative window 60.5..61.5 preserving every mapped definition's side.
+// Five distinct helper-free bodies miss: plain 62, inner bounds 72, non-rival
+// bounds 72, direct length 50, shared AddScaledF bound 20 (asmcmp rows).
+// Original helper structure and name unconfirmed.
 static inline f32 PassingEaseLow(void) { return gAiCarLength; }
 static inline f32 PassingBaseSpeed(const AIDriver* d) { return d->pass.carSpeed; }
 
