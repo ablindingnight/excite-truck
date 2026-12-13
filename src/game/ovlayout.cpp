@@ -1027,85 +1027,47 @@ static inline int CountChildAt(ValueNode* n, const char* name) {
     return c;
 }
 
-// PROVISIONAL: count writes the real caller capacity.
-static inline void CountChildInto(ValueNode* n, const char* name, int& c) {
-    c = 0;
-    int i;
-    ValueNode* e;
-    for (i = 0;; i++) {
-        e = n->GetChildAt(i);
-        if (!e) {
-            break;
-        }
-        if (!strcasecmp(e->GetName(), name)) {
-            c++;
-        }
-    }
+// One record of each command list, read from its table (helper names unproven).
+static inline void ReadCmd(TextCmd* c, ValueNode* e) {
+    c->elem = e->GetValue("elem");
+    c->text = e->GetValue("text");
 }
 
-static inline DynArray<BoxCmd>* ReadBoxCmdArray(ValueNode* n, const char* name) {
+static inline void ReadCmd(GartCmd* c, ValueNode* e) {
+    c->elem = e->GetValue("elem");
+    c->art = e->GetValue("art");
+    c->idx = e->GetIntValue("idx");
+}
+
+static inline void ReadCmd(BoxCmd* c, ValueNode* e) {
+    c->elem = e->GetValue("elem");
+    c->art = e->GetValue("art");
+    c->color = ParseColorHexValue(e, "color");
+}
+
+// The list of a node's children called `name`, one record per child.
+template <class T>
+static inline DynArray<T>* ReadCommandArray(ValueNode* n, const char* name) {
     int i;
     ValueNode* e;
     int c = CountChildAt(n, name);
-    DynArray<BoxCmd>* items = new ("overlaycmd_dsa") DynArray<BoxCmd>(c);
+    DynArray<T>* items = new ("overlaycmd_dsa") DynArray<T>(c);
     for (i = 0;; i++) {
         e = n->GetChildAt(i);
         if (!e) {
             break;
         }
         if (!strcasecmp(e->GetName(), name)) {
-            BoxCmd* bc = items->Add();
-            bc->elem = e->GetValue("elem");
-            bc->art = e->GetValue("art");
-            bc->color = ParseColorHexValue(e, "color");
+            ReadCmd(items->Add(), e);
         }
     }
     return items;
 }
 
-// Art command collection reader; helper name unproven.
-static inline DynArray<GartCmd>* ReadGartCmdArray(ValueNode* n, const char* name) {
-    int i;
-    ValueNode* e;
-    int c = CountChildAt(n, name);
-    DynArray<GartCmd>* ag = new ("overlaycmd_dsa") DynArray<GartCmd>(c);
-    for (i = 0;; i++) {
-        e = n->GetChildAt(i);
-        if (!e) {
-            break;
-        }
-        if (!strcasecmp(e->GetName(), name)) {
-            GartCmd* gc = ag->Add();
-            gc->elem = e->GetValue("elem");
-            gc->art = e->GetValue("art");
-            gc->idx = e->GetIntValue("idx");
-        }
-    }
-    return ag;
-}
-
 static inline void ReadCmds(OverlayCmd* o, ValueNode* n) {
-    int i;
-    int c;
-    ValueNode* e;
-    const char* name;
-    DynArray<TextCmd>* at;
-    name = "text_cmd";
-    at = (CountChildInto(n, name, c), new ("overlaycmd_dsa") DynArray<TextCmd>(c));
-    for (i = 0;; i++) {
-        e = n->GetChildAt(i);
-        if (!e) {
-            break;
-        }
-        if (!strcasecmp(e->GetName(), name)) {
-            TextCmd* tc = at->Add();
-            tc->elem = e->GetValue("elem");
-            tc->text = e->GetValue("text");
-        }
-    }
-    o->texts = at;
-    o->garts = ReadGartCmdArray(n, "gart_cmd");
-    o->boxes = ReadBoxCmdArray(n, "box_cmd");
+    o->texts = ReadCommandArray<TextCmd>(n, "text_cmd");
+    o->garts = ReadCommandArray<GartCmd>(n, "gart_cmd");
+    o->boxes = ReadCommandArray<BoxCmd>(n, "box_cmd");
 }
 
 inline OverlayCmd::OverlayCmd(ILayout* l, ValueNode* n) {
