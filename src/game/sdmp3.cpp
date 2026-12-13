@@ -615,17 +615,16 @@ static inline bool PumpMp3Frames(bool decoded, int n, s32 pcm, MP3Info& info, s3
     return decoded;
 }
 
-/* Helper name unproven */ // bounded ID3v2.3 field copy; inherited pointer-arm clamp remains PROVISIONAL.
-static inline void CopyBoundedMp3Title(const char* text, int input) {
-    int* p = &input;
-    int capacity;
-    if (input < 0x20) {
-        capacity = *p;
+static inline void CopyMp3Text(char* dest, int capacity, const char* text, int length) {
+    ++length;  // Include the terminator.
+    int size;
+    if (length < capacity) {
+        size = length;
     } else {
-        capacity = 0x20;
+        size = capacity;
     }
-    strncpy(gMp3TagInfo.title, text, capacity - 1);
-    gMp3TagInfo.title[capacity - 1] = 0;
+    strncpy(dest, text, size - 1);
+    dest[size - 1] = 0;
 }
 
 /* Helper name unproven */ // complete ID3v2.2 frame reader.
@@ -800,12 +799,10 @@ void* Mp3ThreadMain(void* arg) {
                                 if (*(char*)f == 'T' && tl > 0) {
                                     payload = f + 11;
                                     if (!strncmp(f, "TIT2", 4)) {
-                                        CopyBoundedMp3Title(payload, tl + 1);
+                                        CopyMp3Text(gMp3TagInfo.title, 0x20, payload, tl);
                                     }
                                     if (!strncmp(f, "TPE1", 4)) {
-                                        int capacity = Min(tl + 1, 0x20);
-                                        strncpy(gMp3TagInfo.artist, payload, capacity - 1);
-                                        gMp3TagInfo.artist[capacity - 1] = 0;
+                                        CopyMp3Text(gMp3TagInfo.artist, 0x20, payload, tl);
                                     }
                                     if (!strncmp(f, "TALB", 4)) {
                                         int len = tl + 1;
