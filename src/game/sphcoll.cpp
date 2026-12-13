@@ -3274,8 +3274,7 @@ PolyShape::PolyShape(const RMtx* id, const char* name, f32 s0, f32 s1) : CollSha
 }
 
 // Axis-aligned bounds of the extents (0x24 min, 0x30 max) through the frame, padded by 1.5 in x and z.
-// Inline boundary supported by MWCC register allocation: the x/y/z parameter group fits scan gaps 34..41, between the mapped FMR and firstX; five helper-free source forms miss 20/20/20/28/20 rows.
-// Original helper structure and name unconfirmed.
+// Helper name/boundary unproven: translate one complete rotated point.
 static inline void TranslatePolyPointInputs(RVec3* out, const RMtx* frame, f32 x, f32 y, f32 z) {
     out->x = x + frame->pos.x;
     out->y = y + frame->pos.y;

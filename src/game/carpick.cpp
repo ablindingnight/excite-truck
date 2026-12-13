@@ -184,20 +184,14 @@ extern "C" void FillTimeRecordRows(CarPickScreen* s);
 extern "C" {
 
 // The records screen ("times.lyt"): the best time of each event, one cup at a time, browsed with left/right.
-// Inline boundary supported by MWCC register allocation: TC rulescan replays
-// all retail registers in the helper's relative creation order (7 changed
-// words in the plain paste); five natural helper-free source forms miss.
-// Original helper structure and name unconfirmed.
+/* Helper name unproven */
 static inline void FillLists(CarPickScreen* s) {
     for (int i = 0; i < 3; i++) {
         s->lists[i] = GetCareerPath(i);
     }
 }
 
-// Inline boundary supported by MWCC register allocation: TC rulescan replays
-// all retail registers in the helper's relative creation order (6 changed
-// words in the plain paste); five natural helper-free source forms miss.
-// Original helper structure and name unconfirmed.
+/* Helper name unproven */
 static inline void FreeIcons(CarPickScreen* s) {
     for (int k = 0; k < 6; k++) {
         delete s->icons[k];
