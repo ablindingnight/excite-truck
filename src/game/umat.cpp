@@ -2,12 +2,14 @@
 // sets with road textures and a sky model, plus a global_parameters node. Names are guesses apart
 // from the keys and messages.
 // Class "UMat". Talks to: gmat, objplace, model, texture, valtable.
+#include "game/texture.h"
+#include "game/res.h"
 #include <string.h>
 #include "game/common.h"
-#include "game/res.h"
+
 #include "game/umat.h"
 #include "game/model.h"
-#include "game/texture.h"
+
 #include "game/valtable.h"
 #include "game/log.h"
 #include "game/strfunc.h"
@@ -71,13 +73,8 @@ UMatList gUMats;
 
 extern "C" {
 
-s32 LoadUMatRoadTexture(const char* name) {
-    int ok = name && ResourceExists(name);
-    if (ok) {
-        return LoadTextureByName(name, 0);
-    }
-    return -2;
-}
+
+s32 LoadUMatRoadTexture(const char* name) { return LoadOptionalTexture(name); }
 
 void ForgetRoadTexture(s32* tex) {
     if (*tex != -2) {

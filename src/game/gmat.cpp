@@ -4,16 +4,18 @@
 // triangle batches into 65 lists keyed by layer mask; drawing walks the layers and their lists, then draws
 // the world map tint and the ocean quad. Names are guesses apart from the strings.
 // Talks to: gndtex (drawing), groundvis, xlobj, texture, res.
+#include "game/texture.h"
+#include "game/res.h"
 #include <string.h>
 #include "game/common.h"
-#include "game/res.h"
+
 #include "game/tedash.h"
 #include "game/groundvis.h"
 #include "game/heightfld.h"
 #include "game/umat.h"
 #include "game/swlmap.h"
 #include "game/mrender.h"
-#include "game/texture.h"
+
 #include "game/log.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
@@ -248,16 +250,8 @@ const f32 kWorldScale = 2;
 
 extern "C" {
 
-s32 LoadGroundTexture(const char* name) {
-    bool ok = false;
-    if (name && ResourceExists(name)) {
-        ok = true;
-    }
-    if (ok) {
-        return LoadTextureByName(name, 0);
-    }
-    return -2;
-}
+
+s32 LoadGroundTexture(const char* name) { return LoadOptionalTexture(name); }
 
 void ForgetGroundTexture(s32* tex) {
     if (*tex != -2) {

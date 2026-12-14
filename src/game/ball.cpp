@@ -2,7 +2,10 @@
 // track per car. A player drops or throws it (BallStrings::Arming() -> "Press" status), and it explodes on a hard enough
 // hit, pushing every body within range away (BallStrings::ExplodeSound()). Also registered as a status/input listener for
 // its car. Names are guesses apart from the strings.
+#include "game/lerpmtx.h"
 #include "game/idealline.h"
+
+#include "game/vecmul.h"
 #include "game/common.h"
 #include "game/phystask.h"
 #include "game/random.h"
@@ -13,7 +16,7 @@
 #include "game/red2.h"
 #include "game/menu.h"
 #include "game/halfblack.h"
-#include "game/lerpmtx.h"
+
 #include "game/sqrtf.h"
 #include "game/spot.h"
 #include "game/vec2.h"
@@ -49,7 +52,6 @@ void* operator new(size_t size, const char* tag);
 extern f32 gPhysicsTime;    // time
 extern f32 gPhysicsTickAlpha;    // tick alpha
 extern f32 __float_epsilon[];  // FLT_EPSILON
-
 
 
 struct BRacerInfo {
@@ -413,21 +415,6 @@ void Ball::Update(void) {
     RigidBody::Update();
 }
 
-inline void Rotate(RVec3* out, const RMtx* m, const RVec3* v) {
-    if (out == v) {
-        f32 x = Dot3(v->x, m->rot.x.x, v->y, m->rot.y.x, v->z, m->rot.z.x);
-        f32 y = Dot3(v->x, m->rot.x.y, v->y, m->rot.y.y, v->z, m->rot.z.y);
-        f32 z = Dot3(v->x, m->rot.x.z, v->y, m->rot.y.z, v->z, m->rot.z.z);
-        out->x = x;
-        out->y = y;
-        out->z = z;
-    } else {
-        out->x = Dot3(v->x, m->rot.x.x, v->y, m->rot.y.x, v->z, m->rot.z.x);
-        out->y = Dot3(v->x, m->rot.x.y, v->y, m->rot.y.y, v->z, m->rot.z.y);
-        out->z = Dot3(v->x, m->rot.x.z, v->y, m->rot.y.z, v->z, m->rot.z.z);
-    }
-}
-
 void Ball::Launch(const RMtx* in, const RVec3* v, s16 h, f32 k) {
     RVec3 p;
     GetBallPhysicsTime();
@@ -435,7 +422,7 @@ void Ball::Launch(const RMtx* in, const RVec3* v, s16 h, f32 k) {
     hint[0] = h;
     b1E9 = 1;
     RMtx m = *in;
-    Rotate(&p, &m, &launch);
+    MulVecM(&p, &launch, &m.rot);
     p += m.pos;
     m.pos = p;
     mtx = m;
@@ -521,13 +508,7 @@ struct BallPose {
 
 void Ball::FillDrawState(u8* buf) {
     BallPose* o = (BallPose*)(buf + a8);
-    if ((f32)__fabs(gPhysicsTickAlpha - 1.0f) <= __float_epsilon[0]) {
-        o->mtx = world;
-    } else {
-        RMtx t;
-        LerpMtx(&t, &prev, &world, gPhysicsTickAlpha);
-        o->mtx = t;
-    }
+    InterpolateDrawPose(o->mtx, prev, world, gPhysicsTickAlpha);
     o->hint = hint[0];
     ((BallPose*)(buf + a8))->active = active;
 }

@@ -1,7 +1,11 @@
 // Camera frames (0x8026E22C-0x8026E870): blending two frames (orientation through quaternion slerp,
 // position linearly) and building a frame looking from one point at another. Names are guesses.
 // Main functions: InterpolateCameraMatrix, AimCamera. Used by the camera code (cammgr, camstate, cscript).
+#include "game/quat.h"
+#include "game/matrixutil.h"
 #include "game/common.h"
+
+
 #include "game/moduletag.h"
 #include "game/rvec.h"
 #include "game/camblend.h"
@@ -11,31 +15,11 @@
 
 
 // CfVec: rvec.h's RVec3.
-#include "game/quat.h"
+
 
 // The camera record (cammgr/namedcam): game/camrec.h's CamRec (its pose at 0x58).
 #include "game/camrec.h"
 
-
-
-static inline void MtxToQuatAxis(f32 (*m)[3], Quat* q) {
-    f32* v = &q->x;
-    int i = 0;
-    if (m[1][1] > m[0][0]) {
-        i = 1;
-    }
-    if (m[2][2] > m[i][i]) {
-        i = 2;
-    }
-    int j = (i + 1) % 3;
-    int k = (j + 1) % 3;
-    f32 s = sqrt(m[i][i] - (m[j][j] + m[k][k]) + 1.0f);
-    v[i] = 0.5f * s;
-    s = 0.5f / s;
-    q->w = (m[j][k] - m[k][j]) * s;
-    v[j] = (m[i][j] + m[j][i]) * s;
-    v[k] = (m[i][k] + m[k][i]) * s;
-}
 
 static inline void MtxToQuat(const ValMatrix* f, Quat* q) {
     const f32(*m)[3] = (const f32(*)[3])f;
@@ -70,8 +54,6 @@ void InterpolateCameraMatrix(ValMatrix* out, const ValMatrix* a, const ValMatrix
 
 void CalculateCameraMatrix(ValMatrix* out, const ValVec3& eye, const ValVec3& target, const ValVec3& up) {
     RVec3 d;
-    RVec3 fwd;
-    RVec3 upv;
     out->origin = eye;
     d.x = target.x - eye.x;
     d.y = target.y - eye.y;
@@ -84,18 +66,7 @@ void CalculateCameraMatrix(ValMatrix* out, const ValVec3& eye, const ValVec3& ta
         return;
     }
     out->basis.z = d;
-    PSVECCrossProduct(&up, &out->basis.z, &out->basis.x);
-    PSVECCrossProduct(&out->basis.z, &out->basis.x, &out->basis.y);
-    RVec3 right;
-    right.Set(out->basis.x.x, out->basis.x.y, out->basis.x.z);
-    fwd.Set(out->basis.z.x, out->basis.z.y, out->basis.z.z);
-    PSVECCrossProduct(&fwd, &right, &upv);
-    PSVECNormalize(&right, &right);
-    PSVECNormalize(&upv, &upv);
-    PSVECCrossProduct(&right, &upv, &fwd);
-    out->basis.x = right;
-    out->basis.y = upv;
-    out->basis.z = fwd;
+    OrthonormalizeBasis(out->basis, up);
 }
 
 void AimCamera(const ValVec3& eye, const ValVec3& target, CamRec* cam, const ValVec3& up) {

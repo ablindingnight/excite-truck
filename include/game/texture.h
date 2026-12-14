@@ -7,6 +7,9 @@
 extern "C" {
 #endif
 
+// Resource lookup used by optional texture loading (res.cpp).
+int ResourceExists(const char* name);
+
 struct GXTex* GetGxTexture(s32 id);
 s32 LoadTextureByName(const char* name, s32 key);  // load a texture, or find it if it is already loaded
 void gxForgetTexture(s32 id);                      // drop one reference; frees the texture at zero
@@ -17,5 +20,10 @@ void SetGroundLayerTexture(s32 id, int stage);  // bind texture id (-1: none) to
 #ifdef __cplusplus
 }
 #endif
+
+// A missing optional texture uses the engine's -2 handle.
+static inline s32 LoadOptionalTexture(const char* name) {
+    return name && ResourceExists(name) ? LoadTextureByName(name, 0) : -2;
+}
 
 #endif

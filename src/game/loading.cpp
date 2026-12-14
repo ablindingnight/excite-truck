@@ -3,7 +3,9 @@
 // "tips:" messages give the subject; the names are guesses.
 // LoadingUpdate keeps it animating while the race starts.
 // Talks to: gtext, gart, uidraw, stats, grades, gameloop, locale.
+#include "game/matrixutil.h"
 #include <string.h>
+
 #include "game/common.h"
 #include "game/res.h"
 #include "game/stats.h"
@@ -248,21 +250,7 @@ void GetTipKey(int idx, s32 type, char* buf, u32 size) {
 
 void OrthonormalizeFrame(RMtx* f) {
     RVec3 up(0.0f, 1.0f, 0.0f);
-    RVec3 fwd;
-    RVec3 newUp;
-    RVec3 right;
-
-    PSVECCrossProduct(&up, &f->rot.z, &f->rot.x);
-    PSVECCrossProduct(&f->rot.z, &f->rot.x, &f->rot.y);
-    right.Set(f->rot.x.x, f->rot.x.y, f->rot.x.z);
-    fwd.Set(f->rot.z.x, f->rot.z.y, f->rot.z.z);
-    PSVECCrossProduct(&fwd, &right, &newUp);
-    PSVECNormalize(&right, &right);
-    PSVECNormalize(&newUp, &newUp);
-    PSVECCrossProduct(&right, &newUp, &fwd);
-    f->rot.x = right;
-    f->rot.y = newUp;
-    f->rot.z = fwd;
+    OrthonormalizeBasis(f->rot, up);
 }
 
 void LoadingExit(void) {

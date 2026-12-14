@@ -1,6 +1,7 @@
 // Minimal world (0x802526E0-0x80253258): a tiny rigid-body sandbox where trucks are dropped on a
 // ring of radius 325 around the origin and kept circling at a set speed. The slot table mirrors each
 // body for the caller. Names are guesses apart from the timeout message.
+#include "game/v2.h"
 #include <string.h>
 #include "game/common.h"
 #include "game/random.h"
@@ -12,7 +13,7 @@
 #include "game/sqrtf.h"
 #include "game/rvec.h"
 #include "game/gvec4.h"
-#include "game/v2.h"
+
 #include <revolution/MTX/vec.h>
 #include "game/mathutil.h"
 #include "game/mvec4.h"
@@ -120,13 +121,6 @@ f32 gMinWorldStepTime;  // step accumulator
 u8 gMinWorldTimeoutWarned;
 MWSlot gMinWorldSlots[2];
 
-static inline void Rotate(V2* v, f32 a) {
-    f32 x = v->x;
-    f32 c = cos(a);
-    f32 s = sin(a);
-    v->x = v->x * c - v->y * s;
-    v->y = x * s + v->y * c;
-}
 
 static inline void Perp(V2* v) {
     f32 t = v->x;
@@ -153,7 +147,7 @@ void GetRandomRingFrame(MWMtx* m) {
     V2 d;
     d.x = 1.0f;
     d.y = 0.0f;
-    Rotate(&d, a);
+    Rotate2D(&d, a);
     XZ(&m->pos, &d);
     Scale3(&m->pos, kMWRingRadius);
     m->pos.y = 4.0f + GetHeightfieldHeight(0, m->pos.x, m->pos.z);

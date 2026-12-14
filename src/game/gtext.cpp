@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include "game/vecmul.h"
 #include "game/gart.h"
 // gText (0x80231504-0x80234D44): bitmap fonts ("GTEX" files, byte-swapped when built big-endian), a
 // font tracker with reference counts, UTF-8 string drawing and measuring, escape sequences that draw
@@ -270,21 +271,6 @@ GTextFont* LoadOutlineFont(const char* name) {
 }
 
 
-static inline void XformVec(const UIXform* m, const VecP* in, VecP* out) {
-    if (out == in) {
-        f32 x = Dot3(in->x, m->basis.x.x, in->y, m->basis.y.x, in->z, m->basis.z.x);
-        f32 y = Dot3(in->x, m->basis.x.y, in->y, m->basis.y.y, in->z, m->basis.z.y);
-        f32 z = Dot3(in->x, m->basis.x.z, in->y, m->basis.y.z, in->z, m->basis.z.z);
-        out->x = x;
-        out->y = y;
-        out->z = z;
-    } else {
-        out->x = Dot3(in->x, m->basis.x.x, in->y, m->basis.y.x, in->z, m->basis.z.x);
-        out->y = Dot3(in->x, m->basis.x.y, in->y, m->basis.y.y, in->z, m->basis.z.y);
-        out->z = Dot3(in->x, m->basis.x.z, in->y, m->basis.y.z, in->z, m->basis.z.z);
-    }
-}
-
 }
 
 
@@ -304,7 +290,7 @@ void DrawUiArtItems(const UIXform* m) {
             VecP p;
             p.Set(it->x, it->y, it->z);
             if (m) {
-                XformVec(m, &p, &p);
+                MulVecM(&p, &p, &m->basis);
                 p.x += m->translation.v[0];
                 p.y += m->translation.v[1];
                 p.z += m->translation.v[2];

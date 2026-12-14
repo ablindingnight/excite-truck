@@ -4,9 +4,11 @@
 // with a small torque, and is parked below the world (y -500) when idle or off the ground. Also packs its
 // pose into the render buffer and its state into replay packets. Names are guesses apart from the string.
 // Talks to: rigid, sphcoll, collvol, phystask, ground, cardmg.
-#include "game/common.h"
-#include "game/moduletag.h"
 #include "game/lerpmtx.h"
+#include "game/common.h"
+
+#include "game/moduletag.h"
+
 #include "game/wheel.h"
 #include "game/carbody.h"
 #include <revolution/MTX/vec.h>
@@ -135,13 +137,7 @@ static inline RVec3 LerpV(const RVec3& a, const RVec3& b, f32 t) {
 
 void Wheel::FillDrawState(u8* buf) {
     WheelPose* p = (WheelPose*)(buf + a8);
-    if ((f32)__fabs(gPhysicsTickAlpha - 1.0f) <= __float_epsilon[0]) {
-        p->mtx = world;
-    } else {
-        RMtx m;
-        LerpMtx(&m, &prev, &world, gPhysicsTickAlpha);
-        p->mtx = m;
-    }
+    InterpolateDrawPose(p->mtx, prev, world, gPhysicsTickAlpha);
     p->hint = hint[0];
     p = (WheelPose*)(buf + a8);
     p->car = car;

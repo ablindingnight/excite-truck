@@ -2,10 +2,12 @@
 // and, when an editable copy exists, writing grey values into it at world positions (mapped to texels around
 // the centre) and saving it as "roadopac.tga". Names are guesses apart from the strings.
 // Talks to: texture, drtex, simpletga, res.
+#include "game/texture.h"
+#include "game/res.h"
 #include "game/common.h"
 #include "game/simpletga.h"
-#include "game/res.h"
-#include "game/texture.h"
+
+
 #include "game/moduletag.h"
 #include "game/mathutil.h"
 
@@ -14,19 +16,13 @@ void SetTexturePixelI4(void* tex, int x, int y, u32 color);
 }
 
 
-
 s32 gRoadOpacityTexture;
 SimpleTGA* gRoadOpacityImage;
 
 extern "C" {
 
-s32 LoadTextureIfExists(const char* name) {
-    int ok = name && ResourceExists(name);
-    if (ok) {
-        return LoadTextureByName(name, 0);
-    }
-    return -2;
-}
+
+s32 LoadTextureIfExists(const char* name) { return LoadOptionalTexture(name); }
 
 void ForgetRoadOpacityTexture(s32* tex) {
     if (*tex != -2) {

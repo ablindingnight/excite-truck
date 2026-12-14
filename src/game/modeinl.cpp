@@ -3,6 +3,7 @@
 // default virtuals, 3x3 rotation matrix and vector helpers, the ease curve, Lerp/Round, the colour
 // packer and the sound stop helper. Names are guesses.
 // Nothing here calls out; amaster, crashmode, ppsys and others link these copies.
+#include "game/matrixutil.h"
 #include <math.h>
 #include "game/common.h"
 #include "game/modeinl.h"
@@ -90,54 +91,16 @@ DECL_WEAK GameMode::GameMode(void) {}
 DECL_WEAK f32 Dot(f32 a, f32 b, f32 c, f32 d, f32 e, f32 f) { return e * f + (a * b + c * d); }
 
 
-// d = a * b
-static inline void MtxMul(Mtx33* dp, const Mtx33* ap, const Mtx33* bp) {
-    Mtx33& d = *dp;
-    const Mtx33& a = *ap;
-    const Mtx33& b = *bp;
-    if (dp == ap || dp == bp) {
-        f32 t00 = Dot(b.x.x, a.x.x, b.y.x, a.x.y, b.z.x, a.x.z);
-        f32 t10 = Dot(b.x.x, a.y.x, b.y.x, a.y.y, b.z.x, a.y.z);
-        f32 t20 = Dot(b.x.x, a.z.x, b.y.x, a.z.y, b.z.x, a.z.z);
-        f32 t01 = Dot(b.x.y, a.x.x, b.y.y, a.x.y, b.z.y, a.x.z);
-        f32 t11 = Dot(b.x.y, a.y.x, b.y.y, a.y.y, b.z.y, a.y.z);
-        f32 t21 = Dot(b.x.y, a.z.x, b.y.y, a.z.y, b.z.y, a.z.z);
-        f32 t02 = Dot(b.x.z, a.x.x, b.y.z, a.x.y, b.z.z, a.x.z);
-        f32 t12 = Dot(b.x.z, a.y.x, b.y.z, a.y.y, b.z.z, a.y.z);
-        f32 t22 = Dot(b.x.z, a.z.x, b.y.z, a.z.y, b.z.z, a.z.z);
-        d.x.x = t00;
-        d.y.x = t10;
-        d.z.x = t20;
-        d.x.y = t01;
-        d.y.y = t11;
-        d.z.y = t21;
-        d.x.z = t02;
-        d.y.z = t12;
-        d.z.z = t22;
-    } else {
-        d.x.x = Dot(b.x.x, a.x.x, b.y.x, a.x.y, b.z.x, a.x.z);
-        d.y.x = Dot(b.x.x, a.y.x, b.y.x, a.y.y, b.z.x, a.y.z);
-        d.z.x = Dot(b.x.x, a.z.x, b.y.x, a.z.y, b.z.x, a.z.z);
-        d.x.y = Dot(b.x.y, a.x.x, b.y.y, a.x.y, b.z.y, a.x.z);
-        d.y.y = Dot(b.x.y, a.y.x, b.y.y, a.y.y, b.z.y, a.y.z);
-        d.z.y = Dot(b.x.y, a.z.x, b.y.y, a.z.y, b.z.y, a.z.z);
-        d.x.z = Dot(b.x.z, a.x.x, b.y.z, a.x.y, b.z.z, a.x.z);
-        d.y.z = Dot(b.x.z, a.y.x, b.y.z, a.y.y, b.z.z, a.y.z);
-        d.z.z = Dot(b.x.z, a.z.x, b.y.z, a.z.y, b.z.z, a.z.z);
-    }
-}
-
 DECL_WEAK void Mat3::SetEuler(f32 y, f32 x, f32 z) {
     f32 t[9];
     SetRotY(y);
     Mtx33* rx = (Mtx33*)t;
     rx->SetRotX(x);
-    MtxMul(this, rx, this);
+    MultiplyMat3(this, rx, this);
     Mtx33* rz = (Mtx33*)t;
     rz->SetRotZ(z);
-    MtxMul(this, rz, this);
+    MultiplyMat3(this, rz, this);
 }
-
 
 
 extern "C" {

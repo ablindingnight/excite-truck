@@ -3,6 +3,7 @@
 // "cenvmap.tex"/"shwenv.tex" texture, and, in mode 2, the surrounding terrain silhouette and objects
 // projected onto the same hemisphere map. Names are guesses apart from the strings.
 // Talks to: mrender, texture and drtex, heightfld, tree, gx.
+#include "game/v2.h"
 #include "game/common.h"
 #include "game/res.h"
 #include "game/heightfld.h"
@@ -92,13 +93,6 @@ static inline void Flatten(ValVec3* o, const ValVec3* v, f32 k) {
     o->y = 0.0f;
 }
 
-static inline void Rotate(V2* p, f32 a) {
-    f32 x = p->x;
-    f32 c = cos(a);
-    f32 s = sin(a);
-    p->x = p->x * c - p->y * s;
-    p->y = x * s + p->y * c;
-}
 
 extern "C" {
 
@@ -234,14 +228,14 @@ void DrawEnvMapSky(const ValVec3* v, const EFrame* f, EFrame* out) {
         V2 p;
         p.x = -181.01926f;
         p.y = 181.01926f;
-        Rotate(&p, a);
+        Rotate2D(&p, a);
         AddStripDrawVertex(p.x, 0.0f, p.y, -0.20710647f, -0.20710647f, -1, 0);
-        Rotate(&p, -1.5707964f);
+        Rotate2D(&p, -1.5707964f);
         AddStripDrawVertex(p.x, 0.0f, p.y, 1.2071065f, -0.20710647f, -1, 0);
         p.x *= -1.0f;
         p.y *= -1.0f;
         AddStripDrawVertex(p.x, 0.0f, p.y, -0.20710647f, 1.2071065f, -1, 1);
-        Rotate(&p, 1.5707964f);
+        Rotate2D(&p, 1.5707964f);
         AddStripDrawVertex(p.x, 0.0f, p.y, 1.2071065f, 1.2071065f, -1, 1);
         EndStripDraw();
     }
@@ -294,7 +288,7 @@ void DrawEnvironmentRings(EFrame* m) {
             p.x = 0.0f;
             ValVec3 w;
             p.y = dist;
-            Rotate(&p, a);
+            Rotate2D(&p, a);
             p.x += m->pos.x;
             f32 z = p.y + m->pos.z;
             p.y = z;

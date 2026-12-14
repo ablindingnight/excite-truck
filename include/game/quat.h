@@ -3,6 +3,7 @@
 // A quaternion (quat.cpp's routines; camframe, drone and path interpolate with them). Plain data.
 #include "game/common.h"
 #include "game/rmtx.h"
+#include <math.h>
 
 struct Quat {
     f32 x, y, z, w;
@@ -105,6 +106,26 @@ static inline void LerpQ(Q* q, const Q* a, const Q* b, f32 f) {
     q->y=a->y*g+b->y*f;
     q->z=a->z*g+b->z*f;
     q->w=a->w*g+b->w*f;
+}
+
+// Nonpositive trace. Start with the largest diagonal and write x, y, z, w.
+template <class Q> static inline void MtxToQuatAxis(f32 (*m)[3], Q* q) {
+    f32* v = &q->x;
+    int i = 0;
+    if (m[1][1] > m[0][0]) {
+        i = 1;
+    }
+    if (m[2][2] > m[i][i]) {
+        i = 2;
+    }
+    int j = (i + 1) % 3;
+    int k = (j + 1) % 3;
+    f32 s = sqrt(m[i][i] - (m[j][j] + m[k][k]) + 1.0f);
+    v[i] = 0.5f * s;
+    s = 0.5f / s;
+    q->w = (m[j][k] - m[k][j]) * s;
+    v[j] = (m[i][j] + m[j][i]) * s;
+    v[k] = (m[i][k] + m[k][i]) * s;
 }
 
 #endif

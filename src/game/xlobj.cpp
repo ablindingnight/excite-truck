@@ -5,17 +5,20 @@
 // decals over it, which then draw them with their own texture matrix. Names are guesses apart from the
 // strings.
 // Talks to: gndtex, groundvis, idealline, texture, mrender.
+#include "game/texture.h"
+#include "game/res.h"
+#include "game/v2.h"
 #include <string.h>
 #include "game/common.h"
 #include "game/kernel.h"
 #include "game/mem.h"
-#include "game/res.h"
+
 #include "game/tedash.h"
 #include "game/heightfld.h"
 #include "game/umat.h"
 #include "game/swlmap.h"
 #include "game/mrender.h"
-#include "game/texture.h"
+
 #include "game/log.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
@@ -23,7 +26,7 @@
 #include "game/mathutil.h"
 #include "game/faninfo.h"
 #include "game/idealline.h"
-#include "game/v2.h"
+
 #include "game/vec2.h"
 #include "game/vec3_init.h"
 #include "game/math_types.h"
@@ -445,19 +448,10 @@ static inline TexEntry* FindTex(const char* name, int prio) {
 }
 
 
-
 extern "C" {
 
-s32 LoadXLObjTexture(const char* name) {
-    int ok = 0;
-    if (name && ResourceExists(name)) {
-        ok = 1;
-    }
-    if (ok) {
-        return LoadTextureByName(name, 0);
-    }
-    return -2;
-}
+
+s32 LoadXLObjTexture(const char* name) { return LoadOptionalTexture(name); }
 
 FanCell* GetFanChildCell(s16 x, s16 y, int size, int corner) {
     int h = size / 2;
@@ -845,13 +839,8 @@ Shadow* CreateShadowEntry(ValueNode* node, const ValMatrix* m) {
 
 #include "game/trigf.h"
 
-void RotateVector2D(V2* v, f32 a) {
-    f32 x = v->x;
-    f32 c = CosF(a);
-    f32 s = sin(a);
-    v->x = v->x * c - v->y * s;
-    v->y = x * s + v->y * c;
-}
+
+void RotateVector2D(V2* v, f32 a) { Rotate2D(v, a); }
 
 f32 ConvertDegreesToRadians(f32 deg) { return 0.017453292f * deg; }
 

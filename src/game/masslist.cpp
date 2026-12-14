@@ -4,7 +4,10 @@
 // from the strings.
 // The contact lists feed the rigid-body integrator each tick.
 // Talks to: carbody (StepCarBodies), carsetup, ground, unk_801BD620 (integrator).
+#include "game/quat.h"
 #include <string.h>
+
+#include "game/vecmul.h"
 #include "game/common.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -16,7 +19,6 @@
 #include "game/vec3_init.h"
 #include "game/vpos.h"
 #include <math.h>
-
 
 
 // MVec3: valvec3.h's ValVec3.
@@ -127,7 +129,6 @@ s32 gMassListUpdatingCar = -1;
 
 void* operator new[](size_t size, const char* name);
 void operator delete[](void* p);
-
 
 
 extern "C" {
@@ -281,25 +282,6 @@ void ApplyCarSetupToPhysics(int car, const CarSetup* s) {
 // Sets a car's body from a matrix (rows + origin) and its linear/angular velocities: the rotation is
 // converted to a quaternion (Shoemake) and stored conjugated.
 // Matrix -> quaternion (Shoemake); the same inline helpers as interlude's RotToQuat (a shared header originally).
-static inline void MtxToQuatAxis(f32 (*m)[3], MVec4* q) {
-    f32* v = &q->x;
-    int i = 0;
-    if (m[1][1] > m[0][0]) {
-        i = 1;
-    }
-    if (m[2][2] > m[i][i]) {
-        i = 2;
-    }
-    int j = (i + 1) % 3;
-    int k = (j + 1) % 3;
-    f32 s = sqrt(1.0f + (m[i][i] - (m[j][j] + m[k][k])));
-    v[i] = 0.5f * s;
-    s = 0.5f / s;
-    q->w = (m[j][k] - m[k][j]) * s;
-    v[j] = (m[i][j] + m[j][i]) * s;
-    v[k] = (m[i][k] + m[k][i]) * s;
-}
-
 static inline void MtxToQuat(const ValMatrix* r, MVec4* q) {
     const f32(*m)[3] = (const f32(*)[3])r;
     f32 tr = r->basis.x.x + r->basis.y.y + r->basis.z.z;
@@ -323,22 +305,6 @@ void SetMassListMotion(int car, const ValMatrix* mtx, const ValVec3* vel, const 
     s->quat = MVec4(-q.x, -q.y, -q.z, q.w);
     s->vel = MassVec(vel->x, vel->y, vel->z);
     s->v60 = MassVec(avel->x, avel->y, avel->z);
-}
-
-static inline void MulVec(ValVec3* out, const ValVec3* in, const ValMatrix* m) {
-    const f32* r = &m->basis.x.x;
-    if (out == in) {
-        f32 x = Dot3(in->x, r[0], in->y, r[3], in->z, r[6]);
-        f32 y = Dot3(in->x, r[1], in->y, r[4], in->z, r[7]);
-        f32 z = Dot3(in->x, r[2], in->y, r[5], in->z, r[8]);
-        out->x = x;
-        out->y = y;
-        out->z = z;
-    } else {
-        out->x = Dot3(in->x, r[0], in->y, r[3], in->z, r[6]);
-        out->y = Dot3(in->x, r[1], in->y, r[4], in->z, r[7]);
-        out->z = Dot3(in->x, r[2], in->y, r[5], in->z, r[8]);
-    }
 }
 
 // Resets a car's body to rest at a matrix: position and orientation from it, velocity a along its z axis,
@@ -387,7 +353,7 @@ void ResetMassListCar(int car, const ValMatrix* mtx, f32 a) {
         ValVec3 in;
         in.Set(x->row[i].x, x->row[i].y, x->row[i].z);
         ValVec3 out;
-        MulVec(&out, &in, mtx);
+        MulVecM(&out, &in, &mtx->basis);
         out.x += mtx->origin.x;
         out.y += mtx->origin.y;
         out.z += mtx->origin.z;

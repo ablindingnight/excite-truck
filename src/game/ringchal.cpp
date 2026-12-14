@@ -1,4 +1,6 @@
+#include "game/v2.h"
 #include <string.h>
+
 #include <stddef.h>
 #include <math.h>
 // Ring challenge master (0x8016B964-0x80171698): the "ringchalmaster" game mode. It loads the Freestyle
@@ -38,7 +40,7 @@
 #include "game/centerline.h"
 #include "game/gamemode.h"
 #include "game/ilayout.h"
-#include "game/v2.h"
+
 #include "game/arrayref.h"
 #include "game/locstring.h"
 #include "game/raceprog.h"
@@ -170,7 +172,6 @@ static inline void Play(GameSound* s) {
         s->Play();
     }
 }
-
 
 
 template <class T>
@@ -1720,42 +1721,12 @@ static inline void Sub(V2& r, const V2& a, const V2& b) {
 }
 
 
-
 static inline void Normalize(V2& v) {
     f32 inv = 1.0f / (f32)sqrt((v.x * v.x + v.y * v.y));
     v.x *= inv;
     v.y *= inv;
 }
 
-
-// Name and ownership PROVISIONAL. Real two-edge loop follows the exact TechDemo idiom.
-static inline int RespawnLongestSide(const V2* points) {
-    V2 e; // Reused working vector spans the initial edge calculation and loop.
-    f32 best;
-    f32 dy;
-    f32 dx;
-    int k = 2;
-    {
-        V2 d;
-        f32 firstY = points[2].y - points[0].y;
-        f32 firstX = points[2].x - points[0].x;
-        d.x = firstX;
-        d.y = firstY;
-        best = d.x * d.x + d.y * d.y;
-    }
-    for (int edge = 0; edge < 2; edge++) {
-        dy = points[edge].y - points[edge + 1].y;
-        dx = points[edge].x - points[edge + 1].x;
-        e.x = dx;
-        e.y = dy;
-        f32 len = e.x * e.x + e.y * e.y;
-        if (len > best) {
-            best = len;
-            k = edge;
-        }
-    }
-    return k;
-}
 
 inline int RingChalMaster::GetStartPosition(Respawn* out, int idx, int c) {
     int i;
@@ -1779,7 +1750,7 @@ inline int RingChalMaster::GetStartPosition(Respawn* out, int idx, int c) {
             for (i = 0; i < 3; i++, w++) {
                 ReadBound(sp, i, w);
             }
-            k = RespawnLongestSide(pts);
+            k = LongestTriangleSide(pts);
             mid = LerpV2(pts[k], pts[(k + 1) % 3], 0.5f);
             Sub(dir, pts[(k + 2) % 3], mid);
             Normalize(dir);

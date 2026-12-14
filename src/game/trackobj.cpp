@@ -5,6 +5,7 @@
 // guesses apart from the strings.
 // Talks to: world, animobj, animstream, model, sphcoll, event, carmodel, base64.
 #include <stdio.h>
+#include "game/vecmul.h"
 #include <string.h>
 #include "game/common.h"
 #include "game/difficulty.h"
@@ -1530,21 +1531,6 @@ static inline FacingFn PickFacing(u32 fl) {
 }
 
 
-static inline void RotVec(const PlainValMatrix* m, const PVec* v, PVec* out) {
-    if (out == v) {
-        f32 x = Dot3(v->x, m->basis.x.x, v->y, m->basis.y.x, v->z, m->basis.z.x);
-        f32 y = Dot3(v->x, m->basis.x.y, v->y, m->basis.y.y, v->z, m->basis.z.y);
-        f32 z = Dot3(v->x, m->basis.x.z, v->y, m->basis.y.z, v->z, m->basis.z.z);
-        out->x = x;
-        out->y = y;
-        out->z = z;
-    } else {
-        out->x = Dot3(v->x, m->basis.x.x, v->y, m->basis.y.x, v->z, m->basis.z.x);
-        out->y = Dot3(v->x, m->basis.x.y, v->y, m->basis.y.y, v->z, m->basis.z.y);
-        out->z = Dot3(v->x, m->basis.x.z, v->y, m->basis.y.z, v->z, m->basis.z.z);
-    }
-}
-
 inline StaticOb::StaticOb(ObstacleObjDesc* d, const PlainValMatrix* f, PlainValMatrix* v, s32 i) {
     FacingFn fn = PickFacing(d->flags);
     u32 fl = d->flags;
@@ -1561,7 +1547,7 @@ inline StaticOb::StaticOb(ObstacleObjDesc* d, const PlainValMatrix* f, PlainValM
         if (d->shadow.count > 0) {
             for (; j < d->shadow.count; j++) {
                 PVec n;
-                RotVec(&frame, &d->shadow.groups[j].normal, &n);
+                MulVecM(&n, &d->shadow.groups[j].normal, &frame.basis);
                 if (PSVECDotProduct(light, &n) < 0.0f) {
                     mask &= ~(1 << d->shadow.groups[j].id);
                 }

@@ -4,7 +4,9 @@
 // from there. A model object (AnimModel) draws a loaded model at the pose; a point object (AnimPoint) draws
 // a sprite. Base class of the drawable world objects. Names are guesses.
 // Talks to: physics (init stream and packet), model, carmodel.
+#include "game/matrixutil.h"
 #include <string.h>
+
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/vecmatrix.h"
@@ -50,18 +52,7 @@ public:
 struct AnimFrame : VecMatrix {
     AnimFrame(void) { SetIdentity(); }
     void SetIdentity(void) {
-        basis[0].x = 1.0f;
-        basis[0].y = 0.0f;
-        basis[0].z = 0.0f;
-        basis[1].x = 0.0f;
-        basis[1].y = 1.0f;
-        basis[1].z = 0.0f;
-        basis[2].x = 0.0f;
-        basis[2].y = 0.0f;
-        basis[2].z = 1.0f;
-        origin.x = 0.0f;
-        origin.y = 0.0f;
-        origin.z = 0.0f;
+        SetIdentityMatrix(basis, origin);
     }
     AnimFrame& operator=(const VecMatrix& m) {
         VecMatrix::operator=(m);

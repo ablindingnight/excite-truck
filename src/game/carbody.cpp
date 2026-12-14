@@ -6,6 +6,7 @@
 // mass lists and the rigid-body integrator, then applies drag, boost and air control; the player's truck
 // (type tag PCAR) gets its own steering response and speed limiting.
 // Talks to: rigid, masslist, unk_801BD620 (integrator), aicar, cardmg, sphcoll, carsnd, playcar.
+#include "game/rigid.h"
 #include "game/common.h"
 #include "game/csreplay.h"
 #include "game/interlude.h"
@@ -34,10 +35,11 @@
 #include "game/rvec.h"
 #include "game/upcross.h"
 #include "game/corner.h"
+
 #include "game/raceopts.h"
 #include <revolution/MTX/vec.h>
 #include "game/collvol.h"
-#include "game/rigid.h"
+
 #include "game/carbody.h"
 #include "game/carmesh.h"
 #include "game/carelem.h"
@@ -266,7 +268,6 @@ u8 gHeatMode;
 u8 lbl_8055E4F5;
 u8 gCarHardLandingEnabled;  // only ever cleared at init: never set on retail, so the hard-landing branch is dead
 u8 gZoneLimiterShown;  // the zone-mode limiter message was shown
-
 
 
 extern "C" {
@@ -680,18 +681,6 @@ void FreeJoint(Joint* joint);
 void* operator new(unsigned long n, const char* tag);
 extern "C" {
 
-static inline void AddBodyCorner(CarBody* p, const RVec3& pos, f32 spring) {
-    Corner* c = AllocateCornerFromPool();
-    c->pos = pos;
-    c->spring = spring;
-    c->friction = 0.5f;
-    c->vel.x = 0.0f;
-    c->vel.y = 0.0f;
-    c->vel.z = 0.0f;
-    c->damping = 0.0f;
-    c->next = p->contacts;
-    p->contacts = c;
-}
 
 // A point in body space, made relative to the centre of mass.
 static inline RVec3 BodyPoint(const CarBody* p, f32 x, f32 y, f32 z) {
@@ -846,7 +835,6 @@ void CarBody::Reset(void) {
     RigidBody::Reset();
     ResetCarBody(this);
 }
-
 
 
 extern "C" {

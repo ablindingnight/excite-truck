@@ -2,7 +2,9 @@
 // cam/radius/group/event/fov/shakey/rumble fields, camera region lookup ("find_best_region"),
 // pit-mode checks and the angle/range helpers. Names are guesses apart from the strings.
 // Also the TV camera views. Talks to: cammgr, camstate, namedcam, idealline, ground, res.
+#include "game/matrixutil.h"
 #include <stdio.h>
+
 #include "game/common.h"
 #include "game/physreplay.h"
 #include "game/physics.h"
@@ -462,7 +464,6 @@ void ReloadCameraStats(void) {
 }
 
 
-
 RVec3 GetTvCameraAngles(TvCamera* tv) { return RVec3(DegToRad(tv->ex.x), DegToRad(tv->ex.y), DegToRad(tv->ex.z)); }
 
 f32 GetTvCameraFov(TvCamera* tv) {
@@ -712,15 +713,7 @@ void UpdateTvCamera(int mode, CamRec* r) {
             top.origin.x = 0.0f;
             top.origin.y = 1000.0f;
             top.origin.z = 0.0f;
-            top.basis.x.x = 1.0f;
-            top.basis.x.y = 0.0f;
-            top.basis.x.z = 0.0f;
-            top.basis.y.x = 0.0f;
-            top.basis.y.y = 0.0f;
-            top.basis.y.z = 1.0f;
-            top.basis.z.x = 0.0f;
-            top.basis.z.y = -1.0f;
-            top.basis.z.z = 0.0f;
+            SetOverheadBasis(top.basis);
             TransformPointByMtx((u8*)&r->pose.origin, (f32*)&top.origin, (u8*)&r->carFrame);
             Mat3Mul(&r->pose.basis, &top.basis, &r->carFrame.basis);
             *(CamPose*)gFreeCamPose = r->pose;
@@ -856,7 +849,6 @@ void GetLinePointAt(LineFollower* src, f32* out, f32 at) {
     f32 y = q->pos.y;
     out[1] = y + t * (q->next->pos.y - y);
 }
-
 
 
 // Finds where the looping path `track` crosses the circle of squared radius `r2` around `c`, between

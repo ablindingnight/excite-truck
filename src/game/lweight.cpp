@@ -2,13 +2,15 @@
 // matmap2_b/g/r), editor painting into them, and saving them back as two .tga images. Names are
 // guesses apart from the file names and messages.
 // Talks to: texture, drtex, simpletga, res; used by faninfo and the terrain editor.
+#include "game/texture.h"
+#include "game/res.h"
 #include <string.h>
 #include "game/common.h"
 #include "game/simpletga.h"
 #include "game/mem.h"
-#include "game/res.h"
+
 #include "game/groundvis.h"
-#include "game/texture.h"
+
 #include "game/log.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
@@ -23,7 +25,6 @@ int GetWaterLayer(void);
 }
 
 
-
 u8 gLayerWeightsFixed;        // weights fixed (one layer everywhere)
 s32 gLayerWeightTextureHandles[6];    // weight texture handles
 void* gGroundWeightTextures[6];  // weight textures
@@ -31,16 +32,8 @@ void* gGroundWeightTextures[6];  // weight textures
 
 extern "C" {
 
-s32 LoadWeightTexture(const char* name) {
-    int ok = 0;
-    if (name && ResourceExists(name)) {
-        ok = 1;
-    }
-    if (ok) {
-        return LoadTextureByName(name, 0);
-    }
-    return -2;
-}
+
+s32 LoadWeightTexture(const char* name) { return LoadOptionalTexture(name); }
 
 void ReleaseTextureHandle(s32* handle) {
     if (*handle != -2) {

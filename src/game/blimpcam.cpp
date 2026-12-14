@@ -3,7 +3,9 @@
 // CLEANUP: automated-decompiler source with raw offsets and placeholder types; rewrite with real types
 // before the PC port. Tricks are tagged MATCHING-AID.
 // Compiled as C++ (2026-10-31): the original copies the pad struct member by member, which MWCC does only in C++.
+#include "game/matrixutil.h"
 #include "types.h"
+
 #include "game/tscale.h"
 #include "game/common.h"
 #include "game/league.h"
@@ -235,7 +237,6 @@ BOOL fn_8026BFF0(s32 x) {
 }
 
 
-
 // The blimp camera: a fixed offset behind and above the car it follows. Its axes and offset are laid out as a
 // CamFrame (the stick modes fly it like one).
 typedef struct BlimpCam {
@@ -431,15 +432,7 @@ static const Rate4 tr0 = {{0.05f, 0.0125f, 0.15f, 0.0025f}};
 
 static inline void RotReset(CamFrame* fr) {  // name unproven
     CamVec* b = (CamVec*)fr;
-    b[0].x = 1.0f;
-    b[0].y = 0.0f;
-    b[0].z = 0.0f;
-    b[1].x = 0.0f;
-    b[1].y = 1.0f;
-    b[1].z = 0.0f;
-    b[2].x = 0.0f;
-    b[2].y = 0.0f;
-    b[2].z = 1.0f;
+    SetIdentityBasis(b);
 }
 static inline f32 ZeroN(void) { f32 r = 0.0f; return r; }  // name unproven
 static inline CamFrame* GF(void) { CamFrame* f = (CamFrame*)&gFreeCamPose; return f; }  // name unproven
@@ -913,18 +906,7 @@ void SetDebugCameraMode(s32 mode) {
         }
     } else if (fn_8026BFF0(mode) && !fn_8026BFF0((s32)gBlimpCamMode)) {
         CamVec* b = (CamVec*)&gFreeCamPose;
-        b[0].x = 1.0f;
-        b[0].y = 0.0f;
-        b[0].z = 0.0f;
-        b[1].x = 0.0f;
-        b[1].y = 1.0f;
-        b[1].z = 0.0f;
-        b[2].x = 0.0f;
-        b[2].y = 0.0f;
-        b[2].z = 1.0f;
-        b[3].x = 0.0f;
-        b[3].y = 0.0f;
-        b[3].z = 0.0f;
+        SetIdentityMatrix(b, b[3]);
     } else if (!fn_8026BFF0(mode) && fn_8026BFF0((s32)gBlimpCamMode)) {
         CamCar* car = GetRaceCarRec(GetCameraTarget(0));
         if (car) {

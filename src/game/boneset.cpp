@@ -3,7 +3,9 @@
 // one quaternion per bone) and from given world frames, then handing the skin matrices to the model.
 // Names are guesses.
 // Talks to: model, animstream (poses), drivmod (rider skeleton).
+
 #include "game/common.h"
+
 #include "game/vecmul.h"
 #include "game/moduletag.h"
 #include <string.h>
@@ -45,6 +47,7 @@ void AddVec3(BVec* out, const BVec* a, const BVec* b);
 void SubtractVec3(BVec* out, const BVec* a, const BVec* b);
 }
 
+
 f32 Dot(f32 a, f32 b, f32 c, f32 d, f32 e, f32 f);  // a*b + c*d + e*f (weak, 0x80144514)
 
 // d = a * b
@@ -80,22 +83,6 @@ static inline void MtxMul(Mtx33& d, const Mtx33& a, const Mtx33& b) {
         d.z.z = Dot(b.x.z, a.z.x, b.y.z, a.z.y, b.z.z, a.z.z);
     }
 }
-
-
-
-static inline void Transpose(Mtx33* m) {
-    f32 t;
-    t = m->x.y;
-    m->x.y = m->y.x;
-    m->y.x = t;
-    t = m->x.z;
-    m->x.z = m->z.x;
-    m->z.x = t;
-    t = m->y.z;
-    m->y.z = m->z.y;
-    m->z.y = t;
-}
-
 
 extern "C" {
 
@@ -160,7 +147,7 @@ s32 ComputeBoneTransforms(const BoneSet* set, const Quat* pose, int n, ValMatrix
             }
             WriteQuaternionMatrix(*rotation, q + 1);
             *inverse = local.basis;
-            Transpose(inverse);
+            inverse->Transpose();
             MtxMul(*product, *inverse, *rotation);
             MulVecM(&t.origin, &local.origin, product);
             t.origin.x *= -1.0f;
@@ -215,18 +202,7 @@ s32 UpdateBoneTransforms(const BoneSet* set, const ValMatrix* world, int n, ValM
 }
 
 void RotateBoneVector(BVec* out, const BVec* in, const ValMatrix* m) {
-    if (out == in) {
-        f32 x = Dot3(in->x, m->basis.x.x, in->y, m->basis.y.x, in->z, m->basis.z.x);
-        f32 y = Dot3(in->x, m->basis.x.y, in->y, m->basis.y.y, in->z, m->basis.z.y);
-        f32 z = Dot3(in->x, m->basis.x.z, in->y, m->basis.y.z, in->z, m->basis.z.z);
-        out->x = x;
-        out->y = y;
-        out->z = z;
-    } else {
-        out->x = Dot3(in->x, m->basis.x.x, in->y, m->basis.y.x, in->z, m->basis.z.x);
-        out->y = Dot3(in->x, m->basis.x.y, in->y, m->basis.y.y, in->z, m->basis.z.y);
-        out->z = Dot3(in->x, m->basis.x.z, in->y, m->basis.y.z, in->z, m->basis.z.z);
-    }
+    MulVecM(out, in, &m->basis);
 }
 
 }  // extern "C"

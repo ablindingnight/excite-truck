@@ -4,7 +4,9 @@
 // from the strings.
 // Part of the effects systems (InitBirdFlocks, UpdateFlocks, DrawBirds).
 // Talks to: efxman (driven from there), ground, model, valtable.
+#include "game/vecmul.h"
 #include <string.h>
+
 #include "game/rmtx.h"
 #include "game/common.h"
 #include "game/efxman.h"
@@ -294,20 +296,6 @@ s32 GetFlockBirdCount(BoidVec* v) { return v->n; }
 Boid* GetBoidAt(BoidVec* v, int i) { return &v->data[i]; }
 
 
-static inline void MulM(const f32* m, const RVec3* v, RVec3* out) {
-    if (out == v) {
-        f32 x = Dot3(v->x, m[0], v->y, m[3], v->z, m[6]);
-        f32 y = Dot3(v->x, m[1], v->y, m[4], v->z, m[7]);
-        f32 z = Dot3(v->x, m[2], v->y, m[5], v->z, m[8]);
-        out->x = x;
-        out->y = y;
-        out->z = z;
-    } else {
-        out->x = Dot3(v->x, m[0], v->y, m[3], v->z, m[6]);
-        out->y = Dot3(v->x, m[1], v->y, m[4], v->z, m[7]);
-        out->z = Dot3(v->x, m[2], v->y, m[5], v->z, m[8]);
-    }
-}
 void UpdateBoid(Boid* b, const RVec3* target) {
     f32 dir[2];
     dir[0] = b->vel.x;
@@ -352,7 +340,7 @@ void UpdateBoid(Boid* b, const RVec3* target) {
     m[6] = s;
     m[7] = 0.0f;
     m[8] = c;
-    MulM(m, &b->vel, &b->vel);
+    RotateVector(&b->vel, m, &b->vel);
     PSVECNormalize(&b->vel, &b->vel);
     f32 spd = LerpClamped(b->desc.speedMin, b->desc.speedMax, InvLerp(0.0f, Sq(b->desc.radius), d2));
     b->vel.x *= spd;

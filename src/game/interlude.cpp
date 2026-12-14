@@ -4,7 +4,9 @@
 // re-timed and reordered, and export to "intrlude.txt"). Every function is written; the player state at
 // gInterludePlayer is still addressed by offsets in places. Names are guesses apart from the strings.
 // Talks to: phystask (car placement), cammgr (camera takeover), world, dashhelper, file.
+#include "game/matrixutil.h"
 #include <stdlib.h>
+
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
@@ -73,7 +75,6 @@ static inline IV2& operator-=(IV2& a, const IV2& b) {
     a.y -= b.y;
     return a;
 }
-
 
 
 // One timed event: 0x30C bytes, kept sorted by (time, order).
@@ -1337,45 +1338,9 @@ struct CamListen {
     const ValVec3* heading;
 };
 
-extern "C++" f32 Dot(f32 ax, f32 bx, f32 ay, f32 by, f32 az, f32 bz);  // weak (C++ linkage; this part of the file sits in an extern "C" block)
 extern "C" {
 void TransformPointByMtx(ValVec3* out, const ValVec3* p, const ValMatrix* m);
 void SetSoundListener(CamListen* l, int a);
-}
-
-// Smooth step on [-1, 1]: 3t^2 - 2t^3, mirrored for negative t.
-
-static inline void MulM(Mat3* out, const Mat3* a, const Mat3* b) {
-    if (out == a || out == b) {
-        f32 m0 = Dot(b->x.x, a->x.x, b->y.x, a->x.y, b->z.x, a->x.z);
-        f32 m3 = Dot(b->x.x, a->y.x, b->y.x, a->y.y, b->z.x, a->y.z);
-        f32 m6 = Dot(b->x.x, a->z.x, b->y.x, a->z.y, b->z.x, a->z.z);
-        f32 m1 = Dot(b->x.y, a->x.x, b->y.y, a->x.y, b->z.y, a->x.z);
-        f32 m4 = Dot(b->x.y, a->y.x, b->y.y, a->y.y, b->z.y, a->y.z);
-        f32 m7 = Dot(b->x.y, a->z.x, b->y.y, a->z.y, b->z.y, a->z.z);
-        f32 m2 = Dot(b->x.z, a->x.x, b->y.z, a->x.y, b->z.z, a->x.z);
-        f32 m5 = Dot(b->x.z, a->y.x, b->y.z, a->y.y, b->z.z, a->y.z);
-        f32 m8 = Dot(b->x.z, a->z.x, b->y.z, a->z.y, b->z.z, a->z.z);
-        out->x.x = m0;
-        out->y.x = m3;
-        out->z.x = m6;
-        out->x.y = m1;
-        out->y.y = m4;
-        out->z.y = m7;
-        out->x.z = m2;
-        out->y.z = m5;
-        out->z.z = m8;
-    } else {
-        out->x.x = Dot(b->x.x, a->x.x, b->y.x, a->x.y, b->z.x, a->x.z);
-        out->y.x = Dot(b->x.x, a->y.x, b->y.x, a->y.y, b->z.x, a->y.z);
-        out->z.x = Dot(b->x.x, a->z.x, b->y.x, a->z.y, b->z.x, a->z.z);
-        out->x.y = Dot(b->x.y, a->x.x, b->y.y, a->x.y, b->z.y, a->x.z);
-        out->y.y = Dot(b->x.y, a->y.x, b->y.y, a->y.y, b->z.y, a->y.z);
-        out->z.y = Dot(b->x.y, a->z.x, b->y.y, a->z.y, b->z.y, a->z.z);
-        out->x.z = Dot(b->x.z, a->x.x, b->y.z, a->x.y, b->z.z, a->x.z);
-        out->y.z = Dot(b->x.z, a->y.x, b->y.z, a->y.y, b->z.z, a->y.z);
-        out->z.z = Dot(b->x.z, a->z.x, b->y.z, a->z.y, b->z.z, a->z.z);
-    }
 }
 
 
@@ -1464,7 +1429,7 @@ int ApplyInterludeCamera(CamView* v, int idx) {
     turn.z = gInterludePlayer.play.av.z * dt;
     Mat3 r;
     SetRotVec(&r, turn);
-    MulM(&v->pose.basis, &r, &v->pose.basis);
+    MultiplyMat3(&v->pose.basis, &r, &v->pose.basis);
     if (gInterludePlayer.play.target >= 0) {
         PlainValMatrix rel;
         rel = v->pose;
@@ -1491,7 +1456,7 @@ int ApplyInterludeCamera(CamView* v, int idx) {
             // The frame's rotation is taken into a local first: retail forms its address before MulM's first
             // alias test branches (an address written in the call is only formed where the second test needs it).
             const Mat3* fm = &f.basis;
-            MulM(&v->pose.basis, &rel.basis, fm);
+            MultiplyMat3(&v->pose.basis, &rel.basis, fm);
             AddRotated(&v->pose.origin, &rel.origin, &v->pose.basis);
         }
     }

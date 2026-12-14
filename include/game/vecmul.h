@@ -4,7 +4,7 @@
 // three-field vector types, safe when out aliases in, and the plain
 // three-float setter. The particle and light units carried identical copies (MulVec, SetVec); one definition for
 // the port (aids audit 3, 2026-11-17: each unit converted only where code-identical).
-#include <revolution/MTX/mtxtypes.h>
+#include <revolution/MTX/vectype.h>
 #include "game/mathutil.h"
 
 /* Helper name unproven */
@@ -62,6 +62,22 @@ static inline void SetVec(Vec* v, f32 x, f32 y, f32 z) {
     v->x = x;
     v->y = y;
     v->z = z;
+}
+
+// Row vector times a flat, row-major 3x3 rotation. The vector may be rotated in place.
+template <class V> static inline void RotateVector(V* out, const f32* m, const V* v) {
+    if (out == v) {
+        f32 x = Dot3(v->x, m[0], v->y, m[3], v->z, m[6]);
+        f32 y = Dot3(v->x, m[1], v->y, m[4], v->z, m[7]);
+        f32 z = Dot3(v->x, m[2], v->y, m[5], v->z, m[8]);
+        out->x = x;
+        out->y = y;
+        out->z = z;
+    } else {
+        out->x = Dot3(v->x, m[0], v->y, m[3], v->z, m[6]);
+        out->y = Dot3(v->x, m[1], v->y, m[4], v->z, m[7]);
+        out->z = Dot3(v->x, m[2], v->y, m[5], v->z, m[8]);
+    }
 }
 
 #endif

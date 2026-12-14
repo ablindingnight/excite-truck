@@ -4,15 +4,17 @@
 // queued per frame into blocks from a shared allocator and drawn with 16 random rotations per object,
 // swaying or facing the camera. Names are guesses apart from the strings.
 // Talks to: gndtex, groundvis, model, texture, res, tedash.
+#include "game/texture.h"
+#include "game/res.h"
 #include <string.h>
 #include "game/common.h"
 #include "game/random.h"
-#include "game/res.h"
+
 #include "game/tedash.h"
 #include "game/world.h"
 #include "game/swlmap.h"
 #include "game/mrender.h"
-#include "game/texture.h"
+
 #include "game/log.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
@@ -287,16 +289,8 @@ extern "C" {
 // Only its string survives in the game.
 void ObjDebug(void) { DebugPrint("gmat_set"); }
 
-s32 LoadObjPlaceTexture(const char* name) {
-    bool ok = false;
-    if (name && ResourceExists(name)) {
-        ok = true;
-    }
-    if (ok) {
-        return LoadTextureByName(name, 0);
-    }
-    return -2;
-}
+
+s32 LoadObjPlaceTexture(const char* name) { return LoadOptionalTexture(name); }
 
 s32 GetModelDataTriCount(s32* m) {
     switch (m[0]) {
@@ -796,8 +790,6 @@ void QueueObjLoc(ObjList* list, const ValVec3* pos, u16 kind, f32 scale) {
 }
 
 }  // extern "C"
-
-
 
 
 extern "C" int fn_802B3F0C(InlineVec<SetPlacer*, 16>* v) { return v->count; }

@@ -3,7 +3,9 @@
 // extensions, and assigns each point its monotonic ilpos by driving an IdealFollower around the line.
 // Names are guesses apart from IdealLineRes (from its messages).
 // Talks to: res, idealline, lineinfo.
+#include "game/byteswap.h"
 #include "game/common.h"
+
 #include "game/res.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -11,7 +13,7 @@
 #include "game/halfblack.h"
 #include "game/centerline.h"
 #include "game/v2.h"
-#include "game/byteswap.h"
+
 #include "game/ease.h"
 #include "game/mathutil.h"
 #include <math.h>
@@ -72,7 +74,6 @@ public:
 };
 
 
-
 enum { FALSE_, TRUE_ };
 
 extern "C" {
@@ -127,20 +128,12 @@ void SwapExtensionData(ResExt* e) {
     u8* p = (u8*)&e->data[1];
     u8 b = n[1];
     int i;
-    u8 c;
     n[0] = n[3];
     n[3] = a;
     n[1] = n[2];
     n[2] = b;
     for (i = 0; i < (s32)(e->data[0] * e->data[0]); i++) {
-        a = p[0];
-        c = p[3];
-        p[0] = c;
-        p[3] = a;
-        a = p[1];
-        c = p[2];
-        p[1] = c;
-        p[2] = a;
+        ReverseWordBytes(p);
         p += 4;
     }
 }

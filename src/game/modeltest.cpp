@@ -2,7 +2,9 @@
 // apart from the strings.
 // Also a texture viewer; AppMain starts it when OptModelTest is set (-model_test).
 // Talks to: mrender, texture, keybd, joy, vidsetup.
+#include "game/matrixutil.h"
 #include "game/common.h"
+
 #include "game/joy.h"
 #include "game/keybd.h"
 #include "game/vidsetup.h"
@@ -34,18 +36,7 @@ struct MTVtx {
 
 struct MTMtx {
     void SetView(f32 dist) {
-        basis[0].x = 1.0f;
-        basis[0].y = 0.0f;
-        basis[0].z = 0.0f;
-        basis[1].x = 0.0f;
-        basis[1].y = 1.0f;
-        basis[1].z = 0.0f;
-        basis[2].x = 0.0f;
-        basis[2].y = 0.0f;
-        basis[2].z = 1.0f;
-        origin.x = 0.0f;
-        origin.y = 0.0f;
-        origin.z = 0.0f;
+        SetIdentityMatrix(basis, origin);
         origin.z -= dist;
     }
     ValV3 basis[3];

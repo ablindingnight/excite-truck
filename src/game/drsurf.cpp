@@ -4,7 +4,9 @@
 // meshes are queued and run through the locked cache in one batch. Also loads (byte-swaps and relocates)
 // surfaces and builds and caches the per-format vertex descriptor display lists. Names are guesses apart
 // from the strings.
+#include "game/byteswap.h"
 #include <string.h>
+
 #include "game/common.h"
 #include "game/mem.h"
 #include "game/gx.h"
@@ -24,7 +26,7 @@
 #include "game/math_types.h"
 #include "game/plainvec.h"
 #include "revolution/GX/GXTypes.h"
-#include "game/byteswap.h"
+
 #include "game/mathutil.h"
 #include "game/v2.h"
 
@@ -1052,20 +1054,12 @@ void SwapSurfaceFacingData(u8* s) {
     u8* p = s + 0x38;
     u8 b = s[0x35];
     int i;
-    u8 c;
     s[0x34] = s[0x37];
     s[0x37] = a;
     s[0x35] = s[0x36];
     s[0x36] = b;
     for (i = 0; i < ((Surf*)s)->nfacing; i++) {
-        a = p[0];
-        c = p[3];
-        p[0] = c;
-        p[3] = a;
-        a = p[1];
-        c = p[2];
-        p[1] = c;
-        p[2] = a;
+        ReverseWordBytes(p);
         p += 4;
     }
 }

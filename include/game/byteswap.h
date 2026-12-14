@@ -6,8 +6,8 @@
 // SwapHalf; SwapWordLocal is for the few places that only match with it. Helper names unproven.
 //
 // PORT: on a little-endian host the file data is already in host order and NOTHING must be reversed. This
-// header is the single switch: without __MWERKS__ every helper is
-// empty. A big-endian port target would define GAME_FILE_DATA_NEEDS_SWAP.
+// header controls file-to-host conversion: without __MWERKS__ the Swap helpers are
+// empty. ReverseWordBytes below always reverses bytes. A big-endian port target would define GAME_FILE_DATA_NEEDS_SWAP.
 
 #if defined(__MWERKS__) || defined(GAME_FILE_DATA_NEEDS_SWAP)
 
@@ -71,5 +71,17 @@ static inline void SwapBytesN(unsigned char*, int) {}
 static inline void SwapBytes16(unsigned char*) {}
 
 #endif
+
+// Always reverse a four-byte word. The calling loader decides whether to swap.
+static inline void ReverseWordBytes(unsigned char* p) {
+    unsigned char a = p[0];
+    unsigned char b = p[3];
+    p[0] = b;
+    p[3] = a;
+    a = p[1];
+    b = p[2];
+    p[1] = b;
+    p[2] = a;
+}
 
 #endif

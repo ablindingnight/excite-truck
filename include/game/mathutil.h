@@ -16,6 +16,9 @@ inline f32 AddScaledF(f32 a, f32 d, f32 t) { return a + t * d; }
 inline f32 InvLerp(f32 lo, f32 hi, f32 v) { return (v - lo) / (hi - lo); }
 // three products summed (arguments in pairs: a*b + c*d + e*f)
 inline f32 Dot3(f32 a, f32 b, f32 c, f32 d, f32 e, f32 f) { return a * b + c * d + e * f; }
+// Two products summed, shared by AI lateral projection and gate geometry.
+static inline f32 SumProd(f32 a, f32 b, f32 c, f32 d) { return a * b + c * d; }
+
 // x*x + y*y
 inline f32 Len2(f32 x, f32 y) { return x * x + y * y; }
 // a 2D dot product: a.x*b.x + a.y*b.y (six units carried their own copy)

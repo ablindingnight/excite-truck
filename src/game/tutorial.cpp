@@ -3,7 +3,9 @@
 // pop-ups and results screen, and the save-slot progress through the tutorial events. Names are guesses
 // apart from the strings. FIRST DRAFT: the challenge classes' methods are not written yet.
 // Talks to: amaster (race rules), stunts, physics, ovlayout, dashhelper, eve, ident.
+#include "game/v2.h"
 #include <string.h>
+
 #include <stdio.h>
 #include "game/mathutil.h"
 #include "game/lerpv2.h"
@@ -174,7 +176,6 @@ struct TCar {
     u8 pad6C[0x118 - 0x6C];
     ValVec3 v118;  // offset 0x118
 };
-
 
 
 extern "C" {
@@ -676,7 +677,6 @@ public:
     u8 told;  // offset 0x7
     s32 sel;  // offset 0x8
 };
-
 
 
 class ChalSubTaskMgr : public CSubTaskMgr {
@@ -1692,37 +1692,6 @@ struct LineHit {
 };
 
 
-
-
-// name unproven
-static inline int QueryLongestSide(const TVec2* points) {
-    TVec2 e; // Reused working vector spans the initial edge calculation and loop.
-    f32 best;
-    f32 dy;
-    f32 dx;
-    int k = 2;
-    {
-        TVec2 d;
-        f32 firstY = points[2].y - points[0].y;
-        f32 firstX = points[2].x - points[0].x;
-        d.x = firstX;
-        d.y = firstY;
-        best = d.x * d.x + d.y * d.y;
-    }
-    for (int edge = 0; edge < 2; edge++) {
-        dy = points[edge].y - points[edge + 1].y;
-        dx = points[edge].x - points[edge + 1].x;
-        e.x = dx;
-        e.y = dy;
-        f32 len = e.x * e.x + e.y * e.y;
-        if (len > best) {
-            best = len;
-            k = edge;
-        }
-    }
-    return k;
-}
-
 inline int ChallengeBase::Query(void* carp, int idx, int c) {
     speed[idx] = 0.0f;
     if (node) {
@@ -1745,7 +1714,7 @@ inline int ChallengeBase::Query(void* carp, int idx, int c) {
             for (k = 0; k < 3; w++, k++) {
                 ReadBound(place, k, w);
             }
-            best = QueryLongestSide(pts);
+            best = LongestTriangleSide(pts);
             {
                 f32 inv;
                 int next = (best + 1) % 3;

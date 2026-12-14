@@ -4,7 +4,9 @@
 // texture-environment presets, region screenshots, visibility (z peek) tests and a couple of debug
 // helpers. Names are guesses apart from the strings.
 // Talks to: kernel, drsurf, drtex, tevbink, discerr; called by mrender and vidsetup.
+#include "game/matrixutil.h"
 #include <stdio.h>
+
 #include <string.h>
 #include "game/common.h"
 #include "game/file.h"
@@ -743,31 +745,9 @@ void InitializeGraphicsContext(void) {
     V3* a;
     V3* b;
     a = (V3*)&gGxCamera;
-    a[0].x = 1.0f;
-    a[0].y = 0.0f;
-    a[0].z = 0.0f;
-    a[1].x = 0.0f;
-    a[1].y = 1.0f;
-    a[1].z = 0.0f;
-    a[2].x = 0.0f;
-    a[2].y = 0.0f;
-    a[2].z = 1.0f;
-    a[3].x = 0.0f;
-    a[3].y = 0.0f;
-    a[3].z = 0.0f;
+    SetIdentityMatrix(a, a[3]);
     b = (V3*)&gGxModelMatrix;
-    b[0].x = 1.0f;
-    b[0].y = 0.0f;
-    b[0].z = 0.0f;
-    b[1].x = 0.0f;
-    b[1].y = 1.0f;
-    b[1].z = 0.0f;
-    b[2].x = 0.0f;
-    b[2].y = 0.0f;
-    b[2].z = 1.0f;
-    b[3].x = 0.0f;
-    b[3].y = 0.0f;
-    b[3].z = 0.0f;
+    SetIdentityMatrix(b, b[3]);
     gGxCameraSide.x = 1.0f;
     gGxCameraSide.y = 0.0f;
     gGxCameraSide.z = 0.0f;

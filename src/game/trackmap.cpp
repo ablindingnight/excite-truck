@@ -2,7 +2,9 @@
 // (trackmap.val settings), then draws it as a speed-zoomed, heading-up disc with the other trucks,
 // placed markers, the player's truck and the start/finish marker on top. Names are guesses.
 // Talks to: idealline, sfline, mrender, texture, gart, world; drawn by racing.
+#include "game/matrixutil.h"
 #include <string.h>
+
 #include <math.h>
 #include "game/common.h"
 #include "game/res.h"
@@ -297,39 +299,6 @@ void FreeTrackMap(TrackMap* map) {
 void fn_8001A1F0(void) {}
 
 
-static inline void MulVec(Vec3* out, const Vec3* in, const PlainValMatrix* m) {
-    if (out == in) {
-        f32 x = Dot3(in->x, m->basis.x.x, in->y, m->basis.y.x, in->z, m->basis.z.x);
-        f32 y = Dot3(in->x, m->basis.x.y, in->y, m->basis.y.y, in->z, m->basis.z.y);
-        f32 z = Dot3(in->x, m->basis.x.z, in->y, m->basis.y.z, in->z, m->basis.z.z);
-        out->x = x;
-        out->y = y;
-        out->z = z;
-    } else {
-        out->x = Dot3(in->x, m->basis.x.x, in->y, m->basis.y.x, in->z, m->basis.z.x);
-        out->y = Dot3(in->x, m->basis.x.y, in->y, m->basis.y.y, in->z, m->basis.z.y);
-        out->z = Dot3(in->x, m->basis.x.z, in->y, m->basis.y.z, in->z, m->basis.z.z);
-    }
-}
-
-static inline void MulVecT(Vec3* out, const Vec3* in, const PlainValMatrix* m) {
-    if (out == in) {
-        f32 x = Dot3(in->x, m->basis.x.x, in->y, m->basis.x.y, in->z, m->basis.x.z);
-        f32 y = Dot3(in->x, m->basis.y.x, in->y, m->basis.y.y, in->z, m->basis.y.z);
-        f32 z = Dot3(in->x, m->basis.z.x, in->y, m->basis.z.y, in->z, m->basis.z.z);
-        out->x = x;
-        out->y = y;
-        out->z = z;
-    } else {
-        out->x = Dot3(in->x, m->basis.x.x, in->y, m->basis.x.y, in->z, m->basis.x.z);
-        out->y = Dot3(in->x, m->basis.y.x, in->y, m->basis.y.y, in->z, m->basis.y.z);
-        out->z = Dot3(in->x, m->basis.z.x, in->y, m->basis.z.y, in->z, m->basis.z.z);
-    }
-}
-
-
-
-
 // Name unproven: consumed map texture projection; parameter order unproven (hs after value numbers it below value; origin.y read through the map pointer inside, found by TC block-1 helper).
 static inline f32 MapTextureV(f32 one, f32 half, f32 value, f32 hs, const TrackMap* m, f32 texSize) {
     return one - (half + hs * value) + m->origin.y / texSize;
@@ -380,7 +349,7 @@ static inline void DrawPlacedMarkers(PlainValMatrix* basis, f32 x, f32 y, f32 w,
             rel.x = mx - basis->origin.x;
             rel.z = 0.0f;
             rel.z -= basis->origin.z;
-            MulVecT(&rel, &rel, basis);
+            MulVecT(&rel, &rel, &basis->basis);
             {
                 f32 s = w / 2.0f / radius;
                 rel.x *= s;
@@ -414,7 +383,7 @@ static inline void DrawFinalMarker(SFMarker* m, PlainValMatrix* basis, const Vec
     f32 z = 0.0f;
     SetVec(&rel, rx, ry, z);
     rel.z -= basis->origin.z;
-    MulVecT(&rel, &rel, basis);
+    MulVecT(&rel, &rel, &basis->basis);
     {
         f32 s = w / 2.0f / radius;
         rel.x *= s;
@@ -519,7 +488,7 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
         v.x = c.x * (0.5f * radius);
         v.y = c.y * (0.5f * radius);
         v.z = c.z * (0.5f * radius);
-        MulVec(&v, &v, &basis);
+        MulVecM(&v, &v, &basis.basis);
         v.x += basis.origin.x;
         v.y += basis.origin.y;
         v.z += basis.origin.z;
@@ -530,7 +499,7 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
             v.x = c.x * radius;
             v.y = c.y * radius;
             v.z = c.z * radius;
-            MulVec(&v, &v, &basis);
+            MulVecM(&v, &v, &basis.basis);
             v.x += basis.origin.x;
             v.y += basis.origin.y;
             v.z += basis.origin.z;
@@ -579,7 +548,7 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
         rel.z = 0.0f;
         rel.z -= basis.origin.z;
         pr = &rel;
-        MulVecT(pr, pr, &basis);
+        MulVecT(pr, pr, &basis.basis);
         {
             f32 s = w / 2.0f / radius;
             rel.x *= s;
@@ -748,15 +717,7 @@ void RenderTrackMapTexture(TrackMap* map) {
     cam.origin.x = 0.0f;
     cam.origin.y = dist;
     cam.origin.z = 0.0f;
-    cam.basis.x.x = 1.0f;
-    cam.basis.x.y = 0.0f;
-    cam.basis.x.z = 0.0f;
-    cam.basis.y.x = 0.0f;
-    cam.basis.y.y = 0.0f;
-    cam.basis.y.z = 1.0f;
-    cam.basis.z.x = 0.0f;
-    cam.basis.z.y = -1.0f;
-    cam.basis.z.z = 0.0f;
+    SetOverheadBasis(cam.basis);
     SetRenderCamera(&cam);
     BeginTexturedDrawWorld(map->lineTex);
     DrawRacingLinesOnMap(map->lineWidth);

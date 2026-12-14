@@ -1,7 +1,9 @@
 // Sky (0x802C0D70-0x802C110C): the sky model and the sun direction, taken from the track's "sun"
 // object and clamped to a minimum elevation. Names are guesses apart from the messages and keys.
 // The model is "sky.mod". Talks to: model, joint, res, mrender, sunflare, precip.
+#include "game/matrixutil.h"
 #include "game/common.h"
+
 #include "game/res.h"
 #include "game/model.h"
 #include "game/log.h"
@@ -40,19 +42,10 @@ SkyCam* GetCameraMatrix(void);
 }
 
 
-
 struct SkyMtx {
     SkyMtx(void) {
         ValVec3* b = (ValVec3*)this;
-        b[0].x = 1.0f;
-        b[0].y = 0.0f;
-        b[0].z = 0.0f;
-        b[1].x = 0.0f;
-        b[1].y = 1.0f;
-        b[1].z = 0.0f;
-        b[2].x = 0.0f;
-        b[2].y = 0.0f;
-        b[2].z = 1.0f;
+        SetIdentityBasis(b);
     }
     ValVec3 basis[3];
     ValVec3 origin;

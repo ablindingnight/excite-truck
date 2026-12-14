@@ -2,7 +2,10 @@
 // static and dynamic obstacle rigid bodies, the extents/plane/polyvol/pmshvol readers and the
 // fence-pole binding ("fencepole: binding to %p"). Some names are descriptive.
 // Talks to: rigid, corners, sphcoll, carlisten, pathman, model.
+#include "game/rigid.h"
+#include "game/vecmul.h"
 #include "game/common.h"
+
 #include "game/phystask.h"
 #include "game/valtable.h"
 #include "game/log.h"
@@ -13,9 +16,10 @@
 #include "game/collshape.h"
 #include "game/rvec.h"
 #include "game/corner.h"
+
 #include "game/rmtx.h"
 #include "game/collvol.h"
-#include "game/rigid.h"
+
 #include "game/carbody.h"
 #include "game/shapes.h"
 #include "game/hitch.h"
@@ -279,7 +283,6 @@ void CreateBoxCollisionCorners(RigidBody* p, f32 x, f32 y, f32 z, f32 spring) {
 }  // extern "C"
 
 
-
 // A bounding plane of a polygon volume: normal and offset.
 struct ObPlane {
     f32 x, y, z, d;
@@ -307,31 +310,6 @@ void ReleaseModelInfo(ObMesh* m);
 void RegisterPathClient(Obstacle* ob, const char* id, const char* path);
 }
 
-static inline void AddCornerV(RigidBody* body, const RVec3& v, f32 spring) {
-    Corner* c = AllocateCornerFromPool();
-    c->pos = v;
-    c->spring = spring;
-    c->friction = 0.5f;
-    c->vel.x = 0.0f;
-    c->vel.y = 0.0f;
-    c->vel.z = 0.0f;
-    c->damping = 0.0f;
-    c->next = body->contacts;
-    body->contacts = c;
-}
-
-static inline void AddCornerV(RigidBody* body, const ValVec3& v, f32 spring) {
-    Corner* c = AllocateCornerFromPool();
-    c->pos = (const RVec3&)v;
-    c->spring = spring;
-    c->friction = 0.5f;
-    c->vel.x = 0.0f;
-    c->vel.y = 0.0f;
-    c->vel.z = 0.0f;
-    c->damping = 0.0f;
-    c->next = body->contacts;
-    body->contacts = c;
-}
 
 static inline f32 ObAbsDiff(f32 a, f32 b) { return (f32)__fabs(a - b); }
 
@@ -339,26 +317,9 @@ static inline f32 ObAbsDiff(f32 a, f32 b) { return (f32)__fabs(a - b); }
 static inline const RMtx* ObFrameOf(const CollVolume* v) { return &v->mtx; }
 
 
-
-// out = m * v (m: 3x3 rows at 0, 3, 6), safe when out aliases v.
-static inline void ObRotate(ValVec3* out, const f32* m, const ValVec3* v) {
-    if (out == v) {
-        f32 x = Dot3(v->x, m[0], v->y, m[3], v->z, m[6]);
-        f32 y = Dot3(v->x, m[1], v->y, m[4], v->z, m[7]);
-        f32 z = Dot3(v->x, m[2], v->y, m[5], v->z, m[8]);
-        out->x = x;
-        out->y = y;
-        out->z = z;
-    } else {
-        out->x = Dot3(v->x, m[0], v->y, m[3], v->z, m[6]);
-        out->y = Dot3(v->x, m[1], v->y, m[4], v->z, m[7]);
-        out->z = Dot3(v->x, m[2], v->y, m[5], v->z, m[8]);
-    }
-}
-
 // out = v carried into the world by m.
 static inline void ToWorld(ValVec3* out, const RMtx* m, const ValVec3* v) {
-    ObRotate(out, (const f32*)m, v);
+    RotateVector(out, (const f32*)m, v);
     out->x += m->pos.x;
     out->y += m->pos.y;
     out->z += m->pos.z;
@@ -442,21 +403,21 @@ void Obstacle::Init(BodyDesc* d) {
     case 8: {
         RVec3 c;
         c = RVec3(q->b / 2.0f, -q->a / 2.0f, q->c / 2.0f);
-        AddCornerV(this, c, spring);
+        AddBodyCorner(this, c, spring);
         c.z *= (-1.0f);
-        AddCornerV(this, c, spring);
+        AddBodyCorner(this, c, spring);
         c.x *= (-1.0f);
-        AddCornerV(this, c, spring);
+        AddBodyCorner(this, c, spring);
         c.z *= (-1.0f);
-        AddCornerV(this, c, spring);
+        AddBodyCorner(this, c, spring);
         c = RVec3(0.0762f, q->a / 2.0f, q->c / 2.0f);
-        AddCornerV(this, c, spring);
+        AddBodyCorner(this, c, spring);
         c.z *= (-1.0f);
-        AddCornerV(this, c, spring);
+        AddBodyCorner(this, c, spring);
         c.x *= (-1.0f);
-        AddCornerV(this, c, spring);
+        AddBodyCorner(this, c, spring);
         c.z *= (-1.0f);
-        AddCornerV(this, c, spring);
+        AddBodyCorner(this, c, spring);
         shape = (CollShape*)new ("horse-volume") SphereGroup(&mtx, this);
         f32 r = q->a / 2.0f;
         AddSpherePart(shape, RVec3(0.0f, 0.0f, -(q->c / 2.0f - r)),
@@ -477,7 +438,7 @@ void Obstacle::Init(BodyDesc* d) {
         start.z = q->a;
         start.y = -h / 2.0f;
         ValVec3 v = start;
-        AddCornerV(this, v, spring);
+        AddBodyCorner(this, v, spring);
         f32 m[9];
         cs = cos(1.5707964f);
         f32 sn = sin(1.5707964f);
@@ -490,16 +451,16 @@ void Obstacle::Init(BodyDesc* d) {
         m[6] = sn;
         m[7] = 0.0f;
         m[8] = cs;
-        ObRotate(&v, &m[0], &v);
-        AddCornerV(this, v, spring);
-        ObRotate(&v, &m[0], &v);
-        AddCornerV(this, v, spring);
-        ObRotate(&v, &m[0], &v);
-        AddCornerV(this, v, spring);
-        AddCornerV(this, RVec3(-w, h / 2.0f, -w), spring);
-        AddCornerV(this, RVec3(w, h / 2.0f, -w), spring);
-        AddCornerV(this, RVec3(-w, h / 2.0f, w), spring);
-        AddCornerV(this, RVec3(w, h / 2.0f, w), spring);
+        RotateVector(&v, &m[0], &v);
+        AddBodyCorner(this, v, spring);
+        RotateVector(&v, &m[0], &v);
+        AddBodyCorner(this, v, spring);
+        RotateVector(&v, &m[0], &v);
+        AddBodyCorner(this, v, spring);
+        AddBodyCorner(this, RVec3(-w, h / 2.0f, -w), spring);
+        AddBodyCorner(this, RVec3(w, h / 2.0f, -w), spring);
+        AddBodyCorner(this, RVec3(-w, h / 2.0f, w), spring);
+        AddBodyCorner(this, RVec3(w, h / 2.0f, w), spring);
         shape = new ("cone:ball-volume") SphereShape(this, ObFrameOf(this), k, skin, r, origin);
         corners = 0;
         break;
@@ -514,12 +475,12 @@ void Obstacle::Init(BodyDesc* d) {
         f32 y = q->b;
         f32 z = q->c;
         f32 r = y / 2.0f;
-        AddCornerV(this, RVec3(-x / 2.0f, -y / 2.0f, -z / 2.0f), spring);
-        AddCornerV(this, RVec3(x / 2.0f, -y / 2.0f, -z / 2.0f), spring);
-        AddCornerV(this, RVec3(-x / 2.0f, -y / 2.0f, z / 2.0f), spring);
-        AddCornerV(this, RVec3(x / 2.0f, -y / 2.0f, z / 2.0f), spring);
-        AddCornerV(this, RVec3(0.0f, y / 2.0f, -z / 2.0f), spring);
-        AddCornerV(this, RVec3(0.0f, y / 2.0f, z / 2.0f), spring);
+        AddBodyCorner(this, RVec3(-x / 2.0f, -y / 2.0f, -z / 2.0f), spring);
+        AddBodyCorner(this, RVec3(x / 2.0f, -y / 2.0f, -z / 2.0f), spring);
+        AddBodyCorner(this, RVec3(-x / 2.0f, -y / 2.0f, z / 2.0f), spring);
+        AddBodyCorner(this, RVec3(x / 2.0f, -y / 2.0f, z / 2.0f), spring);
+        AddBodyCorner(this, RVec3(0.0f, y / 2.0f, -z / 2.0f), spring);
+        AddBodyCorner(this, RVec3(0.0f, y / 2.0f, z / 2.0f), spring);
         shape = new ("wedge:ball-volume") SphereShape(this, ObFrameOf(this), k, skin, r, origin);
         corners = 0;
         break;
@@ -570,12 +531,12 @@ void Obstacle::Init(BodyDesc* d) {
         AddShape(ball);
         shape = (CollShape*)new ("barrier-wall") OrientedBoxShape(&mtx, RVec3(hx - q->a, hy - q->c, q->f - 0.305f),
                                                                         this, k, skin, hx, hy, 0.61f);
-        AddCornerV(this, RVec3(q->a, q->c - 0.0254f, q->e), spring);
-        AddCornerV(this, RVec3(q->b, q->c - 0.0254f, q->e), spring);
-        AddCornerV(this, RVec3(q->a, q->c - 0.0254f, q->f), spring);
-        AddCornerV(this, RVec3(q->b, q->c - 0.0254f, q->f), spring);
-        AddCornerV(this, RVec3(q->a, q->d - 0.0254f, q->f + q->g), spring);
-        AddCornerV(this, RVec3(q->b, q->d - 0.0254f, q->f + q->g), spring);
+        AddBodyCorner(this, RVec3(q->a, q->c - 0.0254f, q->e), spring);
+        AddBodyCorner(this, RVec3(q->b, q->c - 0.0254f, q->e), spring);
+        AddBodyCorner(this, RVec3(q->a, q->c - 0.0254f, q->f), spring);
+        AddBodyCorner(this, RVec3(q->b, q->c - 0.0254f, q->f), spring);
+        AddBodyCorner(this, RVec3(q->a, q->d - 0.0254f, q->f + q->g), spring);
+        AddBodyCorner(this, RVec3(q->b, q->d - 0.0254f, q->f + q->g), spring);
         corners = 0;
         break;
     }
@@ -583,7 +544,7 @@ void Obstacle::Init(BodyDesc* d) {
     case 18:
         shape = new ("obs-tubevolume") TubeShape(this, ObFrameOf(this), 0.9f * k, skin, q->a, q->b / 2.0f - q->a);
         this->u238 = 0.016683351f * q->c / q->a;
-        AddCornerV(this, RVec3(q->a, q->a, 0.0f), spring / 2.0f);
+        AddBodyCorner(this, RVec3(q->a, q->a, 0.0f), spring / 2.0f);
         corners = 1;
         break;
     case 16: {
@@ -613,7 +574,7 @@ void Obstacle::Init(BodyDesc* d) {
             if (part->tag == 'MRJT') {
                 pt = (u8*)part;
                 for (j = 0; j < part->count; j++) {
-                    AddCornerV(this, *(ValVec3*)(pt + 0x50), spring);
+                    AddBodyCorner(this, *(ValVec3*)(pt + 0x50), spring);
                     pt += 0x50;
                 }
             }
@@ -674,8 +635,6 @@ void Obstacle::Init(BodyDesc* d) {
         }
     }
 }
-
-
 
 
 extern "C" {

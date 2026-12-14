@@ -6,7 +6,9 @@
 // effects, cars, physics init); UpdateWorld pulls the state packet each frame (cameras, poses, events);
 // DrawWorld / DrawWorldView draw each view.
 // Talks to: physics, carmodel, efxman, event, terchunk, camproj, cenvmap, trackobj, wheelmod.
+#include "game/matrixutil.h"
 #include <stdio.h>
+
 #include <string.h>
 #include "game/common.h"
 #include "game/res.h"
@@ -1068,18 +1070,7 @@ void DrawRaceWall(void) {
         f32 m[4][3];
         f32 a;
         f32 b;
-        m[0][0] = 1.0f;
-        m[0][1] = 0.0f;
-        m[0][2] = 0.0f;
-        m[1][0] = 0.0f;
-        m[1][1] = 1.0f;
-        m[1][2] = 0.0f;
-        m[2][0] = 0.0f;
-        m[2][1] = 0.0f;
-        m[2][2] = 1.0f;
-        m[3][0] = 0.0f;
-        m[3][1] = 0.0f;
-        m[3][2] = 0.0f;
+        SetIdentityMatrix(m);
         a = 1.0f - (f32)fmod(GetWorldTime(), 1.0);
         b = 0.0f;
         m[3][1] = GetPlayer(GetViewCar(gDrawnViewIndex))->frame.origin.y;

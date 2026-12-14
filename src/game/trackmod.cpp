@@ -7,7 +7,10 @@
 // byte-swapped on load. Names are guesses apart from the strings.
 // Also fog, ambient and shadow colours. TrackMod and TrackInst are the base classes other handlers
 // (fabric, drone) build on. Talks to: graf (creates them), mrender, mlist, model, sunflare, texture.
+#include "game/matrixutil.h"
 #include "game/common.h"
+
+
 #include "game/modeinl.h"
 #include "game/world.h"
 #include "game/log.h"
@@ -363,8 +366,6 @@ public:
 
 void Mat3RotY(Mat3* m, f32 a);
 void Mat3Mul(Mat3* out, const Mat3* a, const Mat3* b);
-f32 Dot(f32 a0, f32 b0, f32 a1, f32 b1, f32 a2, f32 b2);
-
 extern "C" {
 void SubtractVec3(TVec* out, const f32* a, const f32* b);
 void CopyMatrix34(TMtx* m, TCam* c);
@@ -1032,46 +1033,13 @@ inline void FacingTestTMH::Add(void* scene, const TObj* o, s32 id) {
 
 inline RotList::~RotList(void) { delete[] rots; }
 
-static inline void Mat3MulD(Mat3* out, const Mat3* l, const Mat3* r) {
-    if (out == l || out == r) {
-        f32 m00 = Dot(r->x.x, l->x.x, r->y.x, l->x.y, r->z.x, l->x.z);
-        f32 m10 = Dot(r->x.x, l->y.x, r->y.x, l->y.y, r->z.x, l->y.z);
-        f32 m20 = Dot(r->x.x, l->z.x, r->y.x, l->z.y, r->z.x, l->z.z);
-        f32 m01 = Dot(r->x.y, l->x.x, r->y.y, l->x.y, r->z.y, l->x.z);
-        f32 m11 = Dot(r->x.y, l->y.x, r->y.y, l->y.y, r->z.y, l->y.z);
-        f32 m21 = Dot(r->x.y, l->z.x, r->y.y, l->z.y, r->z.y, l->z.z);
-        f32 m02 = Dot(r->x.z, l->x.x, r->y.z, l->x.y, r->z.z, l->x.z);
-        f32 m12 = Dot(r->x.z, l->y.x, r->y.z, l->y.y, r->z.z, l->y.z);
-        f32 m22 = Dot(r->x.z, l->z.x, r->y.z, l->z.y, r->z.z, l->z.z);
-        out->x.x = m00;
-        out->y.x = m10;
-        out->z.x = m20;
-        out->x.y = m01;
-        out->y.y = m11;
-        out->z.y = m21;
-        out->x.z = m02;
-        out->y.z = m12;
-        out->z.z = m22;
-    } else {
-        out->x.x = Dot(r->x.x, l->x.x, r->y.x, l->x.y, r->z.x, l->x.z);
-        out->y.x = Dot(r->x.x, l->y.x, r->y.x, l->y.y, r->z.x, l->y.z);
-        out->z.x = Dot(r->x.x, l->z.x, r->y.x, l->z.y, r->z.x, l->z.z);
-        out->x.y = Dot(r->x.y, l->x.x, r->y.y, l->x.y, r->z.y, l->x.z);
-        out->y.y = Dot(r->x.y, l->y.x, r->y.y, l->y.y, r->z.y, l->y.z);
-        out->z.y = Dot(r->x.y, l->z.x, r->y.y, l->z.y, r->z.y, l->z.z);
-        out->x.z = Dot(r->x.z, l->x.x, r->y.z, l->x.y, r->z.z, l->x.z);
-        out->y.z = Dot(r->x.z, l->y.x, r->y.z, l->y.y, r->z.z, l->y.z);
-        out->z.z = Dot(r->x.z, l->z.x, r->y.z, l->z.y, r->z.z, l->z.z);
-    }
-}
-
 inline void RotList::Update(void* ctx) {
     for (int i = 0; i < count; i++) {
         Rot* r = &rots[i];
         TMtx m;
         f32 a = r->speed * GetWorldTime();
         m.r.SetRotY(a);
-        Mat3MulD(&m.r, &m.r, r->rot);
+        MultiplyMat3(&m.r, &m.r, r->rot);
         f32* pos = m.t;
         pos[0] = r->pos.values[0];
         pos[1] = r->pos.values[1];
@@ -1115,18 +1083,7 @@ inline void ScrollList::Draw2(void* ctx) {
     f32 uv[2];
     f32 m[4][3];
     f32 t = GetWorldTime();
-    m[0][0] = 1.0f;
-    m[0][1] = 0.0f;
-    m[0][2] = 0.0f;
-    m[1][0] = 0.0f;
-    m[1][1] = 1.0f;
-    m[1][2] = 0.0f;
-    m[2][0] = 0.0f;
-    m[2][1] = 0.0f;
-    m[2][2] = 1.0f;
-    m[3][0] = 0.0f;
-    m[3][1] = 0.0f;
-    m[3][2] = 0.0f;
+    SetIdentityMatrix(m);
     for (int i = 0; i < count; i++) {
         if (IsMListPieceVisible(ctx, scrolls[i].id)) {
             f32 v = scrolls[i].v;

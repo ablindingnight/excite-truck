@@ -6,6 +6,8 @@
 // out between 0.525 and 0.625) and the shadow pass, plus the preload job. Names are guesses apart from
 // the strings.
 // Talks to: treehit, gndtex, faninfo, surftype, mrender, texture, res.
+#include "game/texture.h"
+#include "game/res.h"
 #include <string.h>
 #include "game/common.h"
 #include "game/gndtex.h"
@@ -14,7 +16,7 @@
 #include "game/surftype.h"
 #include "game/groundvis.h"
 #include "game/world.h"
-#include "game/texture.h"
+
 #include "game/valtable.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -37,8 +39,6 @@ const f32 kTreeCellScale = 2;
 
 extern "C" {
 int ResourceExists(const char* name);       // resource exists
-void* ResourceGet(const char* name, u32 magic, u32* version, int a, int b, u8* swapped);  // load resource
-void ReleaseResource(void* p);                                                               // free resource
 void InitializeTreeHitSystem(void);
 void CleanUpTreeData(void);
 void InitializeTreeObstacles(void);
@@ -234,20 +234,10 @@ TreePreloader* gTreePreloaderPtr;
 TFixed<TreeType, 16> gTreeTypes;
 
 
-
-
 extern "C" {
 
-s32 CheckResourceExists(const char* name) {
-    int ok = 0;
-    if (name && ResourceExists(name)) {
-        ok = 1;
-    }
-    if (ok) {
-        return LoadTextureByName(name, 0);
-    }
-    return -2;
-}
+
+s32 CheckResourceExists(const char* name) { return LoadOptionalTexture(name); }
 
 int IsTreeDynoNode(ValueNode* n) { return strcasecmp("dyno", n->GetName()) == 0; }
 
@@ -526,7 +516,7 @@ static inline void LoadTreeSet(TListEntry* e, TreeType* t) {
 
 void LoadTreeListFile(void) {
     u32 version = 0;
-    u8 swapped;
+    bool swapped;
     gTreeListFile = (TListFile*)ResourceGet("treelist.trl", 'TLST', &version, 0, 0, &swapped);
     if (gTreeListFile) {
         if (version == 2) {

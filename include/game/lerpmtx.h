@@ -15,4 +15,17 @@ static inline void LerpMtx(RMtx* out, const RMtx* a, const RMtx* b, f32 t) {
     }
 }
 
+extern "C" f32 __float_epsilon[];
+
+// Use the current physics pose directly at the end of the tick.
+static inline void InterpolateDrawPose(RMtx& out, const RMtx& prev, const RMtx& world, f32 alpha) {
+    if (FAbs(alpha - 1.0f) <= __float_epsilon[0]) {
+        out = world;
+    } else {
+        RMtx m;
+        LerpMtx(&m, &prev, &world, alpha);
+        out = m;
+    }
+}
+
 #endif

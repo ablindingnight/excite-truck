@@ -5,6 +5,7 @@
 // model. Names are guesses apart from the strings.
 // Talks to: weather, efxman, mrender, partman, trkefx, model.
 #include <stdio.h>
+#include "game/vecmul.h"
 #include <string.h>
 #include "game/common.h"
 
@@ -210,22 +211,6 @@ DropSource gDropSources[8];
 
 
 
-// The vector in the frame's axes (multiply by the transpose).
-static inline void MulT(const PlainValMatrix* m, const ValVec3* v, ValVec3* out) {
-    if (out == v) {
-        f32 x = Dot3(v->x, m->basis.x.x, v->y, m->basis.x.y, v->z, m->basis.x.z);
-        f32 y = Dot3(v->x, m->basis.y.x, v->y, m->basis.y.y, v->z, m->basis.y.z);
-        f32 z = Dot3(v->x, m->basis.z.x, v->y, m->basis.z.y, v->z, m->basis.z.z);
-        out->x = x;
-        out->y = y;
-        out->z = z;
-    } else {
-        out->x = Dot3(v->x, m->basis.x.x, v->y, m->basis.x.y, v->z, m->basis.x.z);
-        out->y = Dot3(v->x, m->basis.y.x, v->y, m->basis.y.y, v->z, m->basis.y.z);
-        out->z = Dot3(v->x, m->basis.z.x, v->y, m->basis.z.y, v->z, m->basis.z.z);
-    }
-}
-
 // In place, with no alias test.
 static inline void MulTSelf(const void* basis, ValVec3* v) {
     const ValVec3* rows = static_cast<const ValVec3*>(basis);
@@ -235,22 +220,6 @@ static inline void MulTSelf(const void* basis, ValVec3* v) {
     v->x = x;
     v->y = y;
     v->z = z;
-}
-
-// The vector out of the frame's axes.
-static inline void Mul(const PlainValMatrix* m, const ValVec3* v, ValVec3* out) {
-    if (out == v) {
-        f32 x = Dot3(v->x, m->basis.x.x, v->y, m->basis.y.x, v->z, m->basis.z.x);
-        f32 y = Dot3(v->x, m->basis.x.y, v->y, m->basis.y.y, v->z, m->basis.z.y);
-        f32 z = Dot3(v->x, m->basis.x.z, v->y, m->basis.y.z, v->z, m->basis.z.z);
-        out->x = x;
-        out->y = y;
-        out->z = z;
-    } else {
-        out->x = Dot3(v->x, m->basis.x.x, v->y, m->basis.y.x, v->z, m->basis.z.x);
-        out->y = Dot3(v->x, m->basis.x.y, v->y, m->basis.y.y, v->z, m->basis.z.y);
-        out->z = Dot3(v->x, m->basis.x.z, v->y, m->basis.y.z, v->z, m->basis.z.z);
-    }
 }
 
 static inline int Alpha(f32 a) {
@@ -384,18 +353,7 @@ void DrawLightning(void) {
     if (!((f32)__fabs(s->lightning) <= __float_epsilon[0]) && gPrecipModel != -1) {
         PlainValMatrix m;
         m.origin = GetCameraMatrix()->origin;
-        f32 ang = s->ang;
-        f32 c = cos(ang);
-        f32 sn = sin(ang);
-        m.basis.x.x = c;
-        m.basis.x.y = 0.0f;
-        m.basis.x.z = -sn;
-        m.basis.y.x = 0.0f;
-        m.basis.y.y = 1.0f;
-        m.basis.y.z = 0.0f;
-        m.basis.z.x = sn;
-        m.basis.z.y = 0.0f;
-        m.basis.z.z = c;
+        m.basis.SetRotY(s->ang);
         SetDrawAlpha(MinF(1.0f, 2.0f * s->lightning));
         DrawWholeModel(gPrecipModel, &m);
         ResetTevAlpha();
@@ -508,7 +466,7 @@ void SplashRainOnCars(const DropHit* hits, int n) {
         int j = 0;
         if (s->count > 0) for (d = s->drops; j < s->count; d++, j++) {
             ValVec3 nrm;
-            Mul(&o->frame, &d->n, &nrm);
+            MulVecM(&nrm, &d->n, &o->frame.basis);
             f32 dot = PSVECDotProduct(&dir, &nrm);
             ValVec3 vel;
             PVec c;
@@ -528,7 +486,7 @@ void SplashRainOnCars(const DropHit* hits, int n) {
                     ValVec3 p;
                     TAddS(&p, &d->origin, &d->sv, a);
                     TAddSTo(&p, &d->tv, b);
-                    Mul(&o->frame, &p, &p);
+                    MulVecM(&p, &p, &o->frame.basis);
                     p.x = p.x + o->frame.origin.x;
                     p.y = p.y + o->frame.origin.y;
                     p.z = p.z + o->frame.origin.z;
@@ -632,7 +590,7 @@ void SnowSystem::Update(void) {
     g.x = 0.0f;
     g.y = -1.0f;
     g.z = 0.0f;
-    MulT(&cam, &g, &grav);
+    MulVecT(&grav, &g, &cam.basis);
     TScale(&vel, &grav, 0.05f);
     if (!DidViewCut(view)) {
         d.x = lastPos.x - cam.origin.x;
@@ -723,7 +681,7 @@ void SnowSystem::Move(f32 turn, const PlainValMatrix* cam, const PVec* d) {
     wind.y = wind.y * (0.1f * dt);
     wind.z = wind.z * (0.1f * dt);
     wind.y -= 1.2f * dt;
-    MulT(cam, &wind, &wind);
+    MulVecT(&wind, &wind, &cam->basis);
     wind.x = wind.x + d->x / 4.0f;
     wind.y = wind.y + d->y / 4.0f;
     wind.z = wind.z + d->z / 4.0f;
@@ -829,7 +787,7 @@ void RainSystem::Update(void) {
     g.x = 0.0f;
     g.y = 1.0f;
     g.z = 0.0f;
-    MulT(cam, &g, &dir);
+    MulVecT(&dir, &g, &cam->basis);
     if (!DidViewCut(view)) {
         d.x = lastPos.x - cam->origin.x;
         d.y = lastPos.y - cam->origin.y;

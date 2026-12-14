@@ -3,13 +3,17 @@
 // simulation (CreatePSysObj handle) and is re-fitted to the simulated corners every update. A body
 // is reused when free, else the oldest one is taken. Names are guesses apart from the strings.
 // Talks to: ppsys (cloth solver), rigid, sphcoll, collvol, ground.
+#include "game/lerpmtx.h"
+#include "game/matrixutil.h"
 #include <string.h>
+
+
 #include "game/common.h"
 #include "game/ground.h"
 #include "game/vecmul.h"
 #include "game/moduletag.h"
 #include "game/red.h"
-#include "game/lerpmtx.h"
+
 #include "game/units.h"
 #include <revolution/MTX/vec.h>
 #include "game/rvec.h"
@@ -120,7 +124,6 @@ extern const f32 kPanelV;
 extern const f32 kAxisTolerance;
 }
 
-f32 Dot(float, float, float, float, float, float);
 extern "C" {
 void CopyMatrix34(RMtx* dst, const RMtx* src);
 f32 SquareFloat(f32 x);
@@ -159,40 +162,6 @@ void CalculateVectorCrossProduct(ValVec3* out, const ValVec3* a, const ValVec3* 
 void SubtractVec3(ValVec3* out, const RVec3* a, const RVec3* b);
 }
 
-
-
-static inline void MulM(Mat3* out, const Mat3* a, const Mat3* b) {
-    if (out == a || out == b) {
-        f32 m0 = Dot(b->x.x, a->x.x, b->y.x, a->x.y, b->z.x, a->x.z);
-        f32 m3 = Dot(b->x.x, a->y.x, b->y.x, a->y.y, b->z.x, a->y.z);
-        f32 m6 = Dot(b->x.x, a->z.x, b->y.x, a->z.y, b->z.x, a->z.z);
-        f32 m1 = Dot(b->x.y, a->x.x, b->y.y, a->x.y, b->z.y, a->x.z);
-        f32 m4 = Dot(b->x.y, a->y.x, b->y.y, a->y.y, b->z.y, a->y.z);
-        f32 m7 = Dot(b->x.y, a->z.x, b->y.y, a->z.y, b->z.y, a->z.z);
-        f32 m2 = Dot(b->x.z, a->x.x, b->y.z, a->x.y, b->z.z, a->x.z);
-        f32 m5 = Dot(b->x.z, a->y.x, b->y.z, a->y.y, b->z.z, a->y.z);
-        f32 m8 = Dot(b->x.z, a->z.x, b->y.z, a->z.y, b->z.z, a->z.z);
-        out->x.x = m0;
-        out->y.x = m3;
-        out->z.x = m6;
-        out->x.y = m1;
-        out->y.y = m4;
-        out->z.y = m7;
-        out->x.z = m2;
-        out->y.z = m5;
-        out->z.z = m8;
-    } else {
-        out->x.x = Dot(b->x.x, a->x.x, b->y.x, a->x.y, b->z.x, a->x.z);
-        out->y.x = Dot(b->x.x, a->y.x, b->y.x, a->y.y, b->z.x, a->y.z);
-        out->z.x = Dot(b->x.x, a->z.x, b->y.x, a->z.y, b->z.x, a->z.z);
-        out->x.y = Dot(b->x.y, a->x.x, b->y.y, a->x.y, b->z.y, a->x.z);
-        out->y.y = Dot(b->x.y, a->y.x, b->y.y, a->y.y, b->z.y, a->y.z);
-        out->z.y = Dot(b->x.y, a->z.x, b->y.y, a->z.y, b->z.y, a->z.z);
-        out->x.z = Dot(b->x.z, a->x.x, b->y.z, a->x.y, b->z.z, a->x.z);
-        out->y.z = Dot(b->x.z, a->y.x, b->y.z, a->y.y, b->z.z, a->y.z);
-        out->z.z = Dot(b->x.z, a->z.x, b->y.z, a->z.y, b->z.z, a->z.z);
-    }
-}
 
 static inline void Sub(ValVec3* out, const RVec3* a, const RVec3* b) {
     out->x = a->x - b->x;
@@ -347,7 +316,7 @@ void CalculateRelativeTransform(RMtx* out, const RMtx* a, const RMtx* b) {
     RMat33 t = b->rot;
     t.Transpose();
     const Mat3* tp = &t;
-    MulM(&out->rot, &a->rot, tp);
+    MultiplyMat3(&out->rot, &a->rot, tp);
     RVec3* op = &out->pos;
     op->x = a->pos.x - b->pos.x;
     op->y = a->pos.y - b->pos.y;
@@ -596,7 +565,7 @@ void MulRigidMtx(RMtx* out, const RMtx* a, const RMtx* b) {
     out->pos.x += b->pos.x;
     out->pos.y += b->pos.y;
     out->pos.z += b->pos.z;
-    MulM(&out->rot, &a->rot, &b->rot);
+    MultiplyMat3(&out->rot, &a->rot, &b->rot);
 }
 
 void ResetMat3Scale(Mat3* m) { m->SetScale(1.0f); }
@@ -612,17 +581,9 @@ void SubtractVec3(ValVec3* out, const RVec3* a, const RVec3* b) { Sub(out, a, b)
 }  // extern "C"
 
 
-
-
 void PanelVol::FillDrawState(u8* buf) {
     PanelPose* out = (PanelPose*)(buf + a8);
-    if ((f32)__fabs(gPhysicsTickAlpha - 1.0f) <= __float_epsilon[0]) {
-        out->mtx = world;
-    } else {
-        RMtx t;
-        LerpMtx(&t, &prev, &world, gPhysicsTickAlpha);
-        out->mtx = t;
-    }
+    InterpolateDrawPose(out->mtx, prev, world, gPhysicsTickAlpha);
     out->hint = hint[0];
     PanelPose* q = (PanelPose*)(buf + a8);
     q->model = model;

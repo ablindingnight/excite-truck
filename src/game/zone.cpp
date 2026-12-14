@@ -834,7 +834,7 @@ void CenterArtElem(ArtElem* a) {
    scalar parameters passed by value (arguments evaluated right to left, each expression argument is its own
    object) for the sum of two products and for the squared length, and a V2C built from two differences inside
    the distance helper, as CheckGateCrossing uses it. */
-static inline f32 SumProd(f32 a, f32 b, f32 c, f32 d) { return a * b + c * d; }
+
 static inline f32 Dot(const V2& a, const V2& b) { return SumProd(a.x, b.x, a.y, b.y); }
 /* Dot of a turned a quarter (a.y, -a.x) with b. */
 static inline f32 Cross(const V2& a, const V2& b) { return SumProd(a.y, b.x, -a.x, b.y); }

@@ -6,6 +6,7 @@
 // IsCarInBoostArea is the wheel test.
 // Talks to: arenabnd (area shapes), ground, mrender and texture (drawing), the race rules (betarace).
 #include "game/common.h"
+#include "game/vecmul.h"
 #include "game/mem.h"
 #include "game/ground.h"
 #include "game/world.h"
@@ -200,21 +201,6 @@ inline void AddScaled(V2* r, const V2* a, f32 s, const V2* b);
 inline f32 Dot(const V2* a, const V2* b);
 inline Bound* NewBound(s32 n);
 
-static inline void MulVec(V3* out, const V3* in, const Mat3* m) {
-    if (out == in) {
-        f32 x = Dot3(in->x, m->x.x, in->y, m->y.x, in->z, m->z.x);
-        f32 y = Dot3(in->x, m->x.y, in->y, m->y.y, in->z, m->z.y);
-        f32 z = Dot3(in->x, m->x.z, in->y, m->y.z, in->z, m->z.z);
-        out->x = x;
-        out->y = y;
-        out->z = z;
-    } else {
-        out->x = Dot3(in->x, m->x.x, in->y, m->y.x, in->z, m->z.x);
-        out->y = Dot3(in->x, m->x.y, in->y, m->y.y, in->z, m->z.y);
-        out->z = Dot3(in->x, m->x.z, in->y, m->y.z, in->z, m->z.z);
-    }
-}
-
 static inline void SetVtx(BoostVtx* v, const V2* p) {
     v->pos.From((const Vec2&)*p);
     v->pos.y = GetUndeformedGroundHeight(v->pos.x, v->pos.z);
@@ -379,7 +365,7 @@ static inline int InArea(BoostMan* m, CarBody* rec) {
     for (i = 0; i < m->areas.count; i++) {
         for (j = 0; j < 4; j++) {
             V3 p = *(const V3*)ws[j].local;
-            MulVec(&p, &p, &rec->mtx.rot);
+            MulVecM(&p, &p, &rec->mtx.rot);
             p.x += rec->mtx.pos.x;
             p.y += rec->mtx.pos.y;
             p.z += rec->mtx.pos.z;

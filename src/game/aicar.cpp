@@ -1011,11 +1011,7 @@ void SetAiSteerDamping(AIDriver* d, int on) {
 }
 
 
-// a*b + c*d; the same helper as zone.cpp SumProd. Here: the car's sideways offset from a line
-// (direction y * offset x + -direction x * offset y). Name unproven.
-static inline f32 SumProd(f32 a, f32 b, f32 c, f32 d) {
-    return a * b + c * d;
-}
+
 
 void UpdateAiLostTime(AIDriver* d) {
     if (IsLoadingActive()) {

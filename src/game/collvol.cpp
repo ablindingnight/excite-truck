@@ -2,6 +2,7 @@
 // transform (and last frame's), plus the box volume ("box-volume" shapes). Some CollVolume virtuals live in
 // the neighbouring physics object unit. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/vecmul.h"
 #include "game/ground.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -132,24 +133,9 @@ void CollVolume::Update(void) { Transform(); }
 void CollVolume::PostUpdate(void) {}
 
 
-static inline void MulVec(const RMtx* m, const RVec3* in, RVec3* out) {
-    if (out == in) {
-        f32 x = Dot3(in->x, m->rot.x.x, in->y, m->rot.y.x, in->z, m->rot.z.x);
-        f32 y = Dot3(in->x, m->rot.x.y, in->y, m->rot.y.y, in->z, m->rot.z.y);
-        f32 z = Dot3(in->x, m->rot.x.z, in->y, m->rot.y.z, in->z, m->rot.z.z);
-        out->x = x;
-        out->y = y;
-        out->z = z;
-    } else {
-        out->x = Dot3(in->x, m->rot.x.x, in->y, m->rot.y.x, in->z, m->rot.z.x);
-        out->y = Dot3(in->x, m->rot.x.y, in->y, m->rot.y.y, in->z, m->rot.z.y);
-        out->z = Dot3(in->x, m->rot.x.z, in->y, m->rot.y.z, in->z, m->rot.z.z);
-    }
-}
-
 void CollVolume::Transform(void) {
     prev = world;
-    MulVec(&mtx, &offset, &world.pos);
+    MulVecM(&world.pos, &offset, &mtx.rot);
     world.pos.x += mtx.pos.x;
     world.pos.y += mtx.pos.y;
     world.pos.z += mtx.pos.z;
@@ -223,7 +209,7 @@ s32 CollVolume::FillPacket(RPacket* p) {
 }
 
 void CollVolume::Xform(RVec3* out, const RVec3* in) {
-    MulVec(&mtx, in, out);
+    MulVecM(out, in, &mtx.rot);
     out->x += mtx.pos.x;
     out->y += mtx.pos.y;
     out->z += mtx.pos.z;

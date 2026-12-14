@@ -5,7 +5,9 @@
 // direction. Names are guesses apart from the messages.
 // BeginRenderFrame / FinishRenderFrame bracket each frame.
 // Talks to: gx, options ("display_type"), texture, model, drsurf; used by all drawing code.
+#include "game/matrixutil.h"
 #include "game/common.h"
+
 #include "game/options.h"
 #include "game/tristrip.h"
 #include "game/mrender.h"
@@ -84,7 +86,6 @@ struct DrawListWrapper {
     f32 radius;  // offset 0x10
     s32 count;   // offset 0x14
 };
-
 
 
 s32 gRenderDepthMode;  // depth mode
@@ -182,18 +183,7 @@ s32 GetDisplayType(void) { return gDisplayType; }
 void InitializeRenderer(void) {
     int n = 10;
     VecP* b = (VecP*)&gRenderCamera;
-    b[0].x = 1.0f;
-    b[0].y = 0.0f;
-    b[0].z = 0.0f;
-    b[1].x = 0.0f;
-    b[1].y = 1.0f;
-    b[1].z = 0.0f;
-    b[2].x = 0.0f;
-    b[2].y = 0.0f;
-    b[2].z = 1.0f;
-    b[3].x = 0.0f;
-    b[3].y = 0.0f;
-    b[3].z = 0.0f;
+    SetIdentityMatrix(b, b[3]);
     gViewportX = 0;
     gViewportY = 0;
     gViewportWidth = n;

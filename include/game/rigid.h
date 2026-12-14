@@ -81,4 +81,23 @@ public:
     u8 b1E9;            // offset 0x1E9
 };
 
+#include "game/corner.h"
+
+extern "C" Corner* AllocateCornerFromPool(void);
+
+// Initialise and attach a spring contact for cars and obstacles.
+template<class Point>
+static inline void AddBodyCorner(RigidBody* body, const Point& pos, f32 spring) {
+    Corner* c = AllocateCornerFromPool();
+    c->pos = pos;
+    c->spring = spring;
+    c->friction = 0.5f;
+    c->vel.x = 0.0f;
+    c->vel.y = 0.0f;
+    c->vel.z = 0.0f;
+    c->damping = 0.0f;
+    c->next = body->contacts;
+    body->contacts = c;
+}
+
 #endif
