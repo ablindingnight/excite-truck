@@ -566,7 +566,7 @@ static inline void AdvanceMp3Frame(int& pos, int& off, s32 used, s32 pcm) {
 
 /* Helper name unproven */ // complete decode loop. Sets the caller's progress flag when a frame is used;
 // the scan scratch (skip, i) is still the caller's.
-static inline void PumpMp3Frames(int n, s32 pcm, MP3Info& info, int off, int& pos, int& errs, int& done,
+static inline void PumpMp3Frames(int n, s32 pcm, const MP3Info& info, int off, int& pos, int& errs, int& done,
                                  bool& decoded, s32 rp, int& skip, int& i) {
     s32 used = 0;
     while (off + 1 <= n) {
@@ -615,6 +615,11 @@ static inline void PumpMp3Frames(int n, s32 pcm, MP3Info& info, int off, int& po
     }
 }
 
+static inline void CopyMp3Field(char* dest, const char* text, int count) {
+    strncpy(dest, text, count);
+    dest[count] = 0;
+}
+
 static inline void CopyMp3Text(char* dest, int capacity, const char* text, int length) {
     ++length;  // Include the terminator.
     int size;
@@ -623,8 +628,7 @@ static inline void CopyMp3Text(char* dest, int capacity, const char* text, int l
     } else {
         size = capacity;
     }
-    strncpy(dest, text, size - 1);
-    dest[size - 1] = 0;
+    CopyMp3Field(dest, text, size - 1);
 }
 
 /* Helper name unproven */ // complete ID3v2.2 frame reader.
@@ -642,14 +646,11 @@ static inline void ReadMp3V22Frames(int n, int& p) {
         if (f[0] == 'T') {
             txt = f + 7;
             if (!strncmp(f, "TT2", 3)) {
-                strncpy(gMp3TagInfo.title, txt, 0x1F);
-                gMp3TagInfo.title[0x1F] = 0;
+                CopyMp3Field(gMp3TagInfo.title, txt, 0x1F);
             } else if (!strncmp(f, "TP1", 3)) {
-                strncpy(gMp3TagInfo.artist, txt, 0x1F);
-                gMp3TagInfo.artist[0x1F] = 0;
+                CopyMp3Field(gMp3TagInfo.artist, txt, 0x1F);
             } else if (!strncmp(f, "TAL", 3)) {
-                strncpy(gMp3TagInfo.album, txt, 0x1F);
-                gMp3TagInfo.album[0x1F] = 0;
+                CopyMp3Field(gMp3TagInfo.album, txt, 0x1F);
             }
         }
         p += fsz;
@@ -700,12 +701,9 @@ void* Mp3ThreadMain(void* arg) {
             if (r && r->Seek(r->Size() - 0x80) && r->Read(gMp3Id3Tag, 0x80) &&
                 strncmp((char*)gMp3Id3Tag, "TAG", 3) == 0) {
                 char* tag = (char*)gMp3Id3Tag;
-                strncpy(gMp3TagInfo.title, tag + 3, 0x1E);
-                gMp3TagInfo.title[0x1E] = 0;
-                strncpy(gMp3TagInfo.artist, tag + 0x21, 0x1E);
-                gMp3TagInfo.artist[0x1E] = 0;
-                strncpy(gMp3TagInfo.album, tag + 0x3F, 0x1E);
-                gMp3TagInfo.album[0x1E] = 0;
+                CopyMp3Field(gMp3TagInfo.title, tag + 3, 0x1E);
+                CopyMp3Field(gMp3TagInfo.artist, tag + 0x21, 0x1E);
+                CopyMp3Field(gMp3TagInfo.album, tag + 0x3F, 0x1E);
             }
             gRequestedMp3Track = -1;
         }
