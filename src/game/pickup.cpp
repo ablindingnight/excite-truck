@@ -135,11 +135,6 @@ struct PickupObjMan {
     u8 grouping;                        // offset 0x1E158
 };
 
-// Squared distance between planar points, shared by group bounds and camera-distance culling.
-template <class A, class B> static inline f32 DistSq(const A& a, const B& b) {
-    V2C d(a.x - b.x, a.y - b.y);
-    return d.x * d.x + d.y * d.y;
-}
 inline void PickupObjMan::BeginGroup(Bound* b, int id) {
     PickupGroup* g = groups.Next();
     if (b) {
@@ -148,7 +143,7 @@ inline void PickupObjMan::BeginGroup(Bound* b, int id) {
         g->c = CalculateBoundCenter(b);
         g->radius = 0.0f;
         for (i = 0; i < b->n; i++) {
-            f32 dd = DistSq(g->c, b->pts[i]);
+            f32 dd = DistanceSquared2D(g->c, b->pts[i]);
             g->radius = MAX(g->radius, dd);
         }
         g->radius = 1.1f * (f32)sqrt(g->radius);
@@ -576,7 +571,7 @@ void DrawPickups(void) {
         g = &gPickupObjManager->groups.data[i];
         if (g->enabled) {
             if (g->hasBound) {
-                f32 len = (f32)sqrt(DistSq(c, g->c));
+                f32 len = (f32)sqrt(DistanceSquared2D(c, g->c));
                 f32 r = g->radius;
                 if (!(len - r < 600.0f)) {
                     continue;

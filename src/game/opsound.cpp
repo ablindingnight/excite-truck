@@ -153,10 +153,7 @@ int InitializeSoundOptions(void) {
     return 0;
 }
 
-int SoundMenuForward(int) {
-    SetUiAnimeForward();
-    return 1;
-}
+int SoundMenuForward(int) { return AdvanceMenu(); }
 
 static const MenuDesc gImageTestMenu = {"imgtest.lyt", 0, 0, 0, 0};
 

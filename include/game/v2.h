@@ -63,4 +63,15 @@ static inline void Perpendicular(V2* v) {
     v->y = -t;
 }
 
+template <class A, class B>
+static inline f32 DistanceSquared2D(const A& a, const B& b) {
+    V2C d(a.x - b.x, a.y - b.y);
+    return d.x * d.x + d.y * d.y;
+}
+
+static inline f32 Distance2D(const V2* a, const V2* b) {
+    V2C d(a->x - b->x, a->y - b->y);
+    return sqrt(d.x * d.x + d.y * d.y);
+}
+
 #endif

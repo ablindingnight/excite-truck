@@ -1,6 +1,8 @@
 #ifndef GAME_BYTESWAP_H
 #define GAME_BYTESWAP_H
 
+#include <types.h>
+
 // Byte reversal of loaded file data. The game's data files are little-endian and the console is big-endian,
 // so every loader reverses the bytes of each 16- and 32-bit field in place after reading. Use SwapWord and
 // SwapHalf; SwapWordLocal is for the few places that only match with it. Helper names unproven.
@@ -90,6 +92,22 @@ static inline void SwapVectorPairs(unsigned char* p, int n) {
         for (int j = 0; j < 6; j++) {
             SwapWordLocal(p + j * 4);
         }
+    }
+}
+
+// A zero offset denotes a null reference in the loaded data.
+template <class T>
+static inline void RelocateOffset(T* p, T base) {
+    if (*p) {
+        *p += base;
+    }
+}
+
+// Convert a non-null file offset to a pointer into the loaded model.
+template <class T>
+void Relocate(T*& p, u32 base) {
+    if (p) {
+        p = (T*)((u8*)p + base);
     }
 }
 

@@ -5,6 +5,7 @@
 // apart from the strings.
 // Talks to: efxman, trkefx, texture, mrender, random.
 #include "game/common.h"
+#include "game/plainvec.h"
 #include "game/efxman.h"
 #include "game/random.h"
 #include "game/trkefx.h"
@@ -26,8 +27,6 @@ void* operator new[](size_t size, const char* tag);
 void operator delete(void* p);
 
 extern f32 __float_epsilon[];  // FLT_EPSILON
-
-typedef ValVec3 V3;
 
 // Camera: common.h's PlainValMatrix.
 
@@ -335,14 +334,6 @@ PartParams::PartParams(void) { memset(this, 0, sizeof(PartParams)); }
 
 extern "C" {
 
-struct V3c : V3 {
-    V3c(f32 a, f32 b, f32 c) {
-        x = a;
-        y = b;
-        z = c;
-    }
-};
-
 void LoadParticleParams(PartParams* p, ValueNode* vn) {
     memset(p, 0, sizeof(PartParams));
     p->type = FindParticleTypeIndex(vn->GetValue("Type"));
@@ -351,10 +342,10 @@ void LoadParticleParams(PartParams* p, ValueNode* vn) {
     p->spewRate = vn->GetFloat("Spew_rate");
     f32 xz = vn->GetFloat("Random_spread_(xz)", 0.0f);
     f32 y = vn->GetFloat("Random_spread_(y)", 0.0f);
-    p->spread = V3c(xz, y, xz);
+    p->spread = ValV3(xz, y, xz);
     xz = vn->GetFloat("Velocity_scale_(xz)", 0.0f);
     y = vn->GetFloat("Velocity_scale_(y)", 0.0f);
-    p->velScale = V3c(xz, y, xz);
+    p->velScale = ValV3(xz, y, xz);
     p->upKick = vn->GetFloat("Upwards_kick", 0.0f);
     p->angSpread = vn->GetFloat("Angular_spread", 0.0f);
     p->priority = vn->GetInt("Priority", 5);
@@ -375,8 +366,8 @@ void LoadParticleParams(PartParams* p, ValueNode* vn) {
         p->redRamp = p->greenRamp = p->blueRamp = vn->GetFloat("Bright_ramp", 0.0f);
         p->redConst = p->greenConst = p->blueConst = vn->GetFloat("Bright_constant", 0.0f);
     } else if (vn->Has("Start_color") || vn->Has("End_color")) {
-        ValVec3 start = vn->GetVec3Or("Start_color", V3c(0.0f, 0.0f, 0.0f));
-        ValVec3 end = vn->GetVec3Or("End_color", V3c(0.0f, 0.0f, 0.0f));
+        ValVec3 start = vn->GetVec3Or("Start_color", ValV3(0.0f, 0.0f, 0.0f));
+        ValVec3 end = vn->GetVec3Or("End_color", ValV3(0.0f, 0.0f, 0.0f));
         p->redRamp = end.x - start.x;
         p->redConst = start.x;
         p->greenRamp = end.y - start.y;
@@ -392,7 +383,7 @@ void LoadParticleParams(PartParams* p, ValueNode* vn) {
         p->blueConst = vn->GetFloat("Blue_constant", 0.0f);
     }
     if (vn->Has("tint_override")) {
-        ValVec3 tint = vn->GetVec3Or("tint_override", V3c(0.0f, 0.0f, 0.0f));
+        ValVec3 tint = vn->GetVec3Or("tint_override", ValV3(0.0f, 0.0f, 0.0f));
         p->redRamp = 0.0f;
         p->redConst = tint.x;
         p->greenRamp = 0.0f;

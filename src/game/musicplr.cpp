@@ -5,6 +5,7 @@
 // Talks to: sound, options, ident, bg.
 #include <stdio.h>
 #include "game/common.h"
+#include "game/sound.h"
 #include "game/res.h"
 #include "game/options.h"
 #include "game/musicplr.h"
@@ -14,53 +15,6 @@
 #include "game/mathutil.h"
 #include "game/identevent.h"
 
-class MusicVoice {
-public:
-    void SetVolume(f32 v) {
-        if (v != volume) {
-            volumeChanged = 1;
-            volume = v;
-        }
-    }
-    void SetUnk64(f32 v) {
-        if (v != unk64) {
-            unk64Changed = 1;
-            unk64 = v;
-        }
-    }
-    void SetUnk68(f32 v) {
-        if (v != unk68) {
-            unk68Changed = 1;
-            unk68 = v;
-        }
-    }
-    void Play(void) {
-        unk4A = 0;
-        unk4B = 1;
-        unk49 = 1;
-    }
-    void Stop(void) {
-        unk4A = 1;
-        unk4C = 0;
-    }
-
-    u8 pad0[0x4];
-    f32 pitch;   // offset 0x4
-    f32 volume;  // offset 0x8
-    u8 padC[0x3D];
-    u8 unk49;          // offset 0x49
-    u8 unk4A;          // offset 0x4A
-    u8 unk4B;          // offset 0x4B
-    u8 unk4C;          // offset 0x4C
-    u8 volumeChanged;  // offset 0x4D
-    u8 pitchChanged;   // offset 0x4E
-    u8 pad4F[0x15];
-    f32 unk64;         // offset 0x64
-    f32 unk68;         // offset 0x68
-    u8 unk64Changed;   // offset 0x6C
-    u8 unk68Changed;   // offset 0x6D
-};
-
 void* operator new[](size_t size, const char* tag);
 void IdentRegisterCallback(void (*cb)(int, int));
 
@@ -69,8 +23,8 @@ int RegisterOptionCallback(const char* name, void (*cb)(void));
 void RemoveOptionCallback(int handle, void (*cb)(void));
 void RegisterBackgroundTask(void (*fn)(void), const char* name);
 void RemoveBackgroundFunction(void (*fn)(void));
-MusicVoice* CreateSound2DInPlace(const char* name, int flags, u8* buf, int size);
-void DestroyGameSound(MusicVoice* v);
+Sound2D* CreateSound2DInPlace(const char* name, int cls, void* mem, int size);
+void DestroyGameSound(GameSound* s);
 }
 
 
@@ -80,7 +34,7 @@ static inline f32 FadeRamp(s32 dt, f32 a, f32 b) { return MIN(1.0f, ((f32)dt / 4
 // Unit-local (port ODR: other units define a different MusicTrack).
 namespace {
 struct MusicTrack {
-    MusicVoice* voice;  // offset 0x0
+    Sound2D* voice;     // offset 0x0
     u8* buf;            // offset 0x4
 };
 }  // namespace
@@ -147,20 +101,20 @@ void UpdateMusicFadeAndLoad(void) {
                     WaitForResourceSet(buf);
                     for (part = 0; part < 1; part++) {
                         sprintf(buf, "%s%s.sfx", gMusicPlayerSongNames[i], part == 1 ? ".2" : "");
-                        t->voice = CreateSound2DInPlace(buf, 0, t->buf, 0x70);
+                        t->voice = CreateSound2DInPlace(buf, 0, t->buf, sizeof(Sound2D));
                         DebugPrint("music: track %d.%d (%s) is loaded (%p)", i, part, buf, t->voice);
                     }
                     gMusicSongLoaded[i] = 1;
                 }
             }
             for (part = 0; part < 1; part++) {
-                MusicVoice* v = t->voice;
+                Sound2D* v = t->voice;
                 if (v) {
                     v->SetVolume(gMenuMusicVolume * fade);
-                    v->SetUnk64(0.0f);
-                    v->SetUnk68(0.0f);
+                    v->SetPan(0.0f);
+                    v->SetDepth(0.0f);
                     if (i == gCurrentSong && gMusicPlaying) {
-                        v->Play();
+                        v->PlayLoop();
                     } else {
                         v->Stop();
                     }
@@ -172,7 +126,7 @@ void UpdateMusicFadeAndLoad(void) {
 
 void InitializeMusicBuffer(void) {
     for (int i = 0; i < 2; i++) {
-        gMusicPlayerTracks[i].buf = new ("mus_buf") u8[0x70];
+        gMusicPlayerTracks[i].buf = new ("mus_buf") u8[sizeof(Sound2D)];
     }
     gMusicPlaying = 0;
     gMenuMusicVolume = 0.7f;

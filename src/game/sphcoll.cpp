@@ -3533,29 +3533,13 @@ u8* LoadSolFile(const char* name) {
     return l;
 }
 
-void fn_801A4768(s32* p, s32 base) {
-    if (*p) {
-        *p += base;
-    }
-}
+void fn_801A4768(s32* p, s32 base) { RelocateOffset(p, base); }
 
-void fn_801A4780(s32* p, s32 base) {
-    if (*p) {
-        *p += base;
-    }
-}
+void fn_801A4780(s32* p, s32 base) { RelocateOffset(p, base); }
 
-void fn_801A4798(s32* p, s32 base) {
-    if (*p) {
-        *p += base;
-    }
-}
+void fn_801A4798(s32* p, s32 base) { RelocateOffset(p, base); }
 
-void fn_801A47B0(s32* p, s32 base) {
-    if (*p) {
-        *p += base;
-    }
-}
+void fn_801A47B0(s32* p, s32 base) { RelocateOffset(p, base); }
 
 void EnableAllStaticColl(SolGroup* g) {
     for (int i = 0; i < g->count; i++) {

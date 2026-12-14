@@ -1138,12 +1138,6 @@ void BoostFireMan::Reset(void) {
 }
 
 
-// Helper names unproven.
-static inline void AddV(Vec* o, const Vec* a, const Vec* b) {
-    o->x = a->x + b->x;
-    o->y = a->y + b->y;
-    o->z = a->z + b->z;
-}
 void BoostFireMan::Update(int i, const FireCar* car, f32 dt, f32 dist) {
     BoostEntry* e = Entry(i);
     if (!((f32)__fabs(car->boost) <= __float_epsilon[0])) {
@@ -1164,7 +1158,7 @@ void BoostFireMan::Update(int i, const FireCar* car, f32 dt, f32 dist) {
                 SetVec(&off, vel->x * f, vel->y * f + -0.5f * Sq(f), vel->z * f);
                 for (u32 j = 0; j < 2; j++) {
                     Vec p;
-                    AddV(&p, &e->pts[j], &off);
+                    AddVec(&p, &e->pts[j], &off);
                     EmitParticles(emitter, &p, vel);
                 }
             }

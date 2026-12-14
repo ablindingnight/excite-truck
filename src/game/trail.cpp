@@ -184,12 +184,6 @@ typedef Mat3 TBasis;
 
 
 
-static inline void Scale(RVec3* o, const f32* v, f32 k) {
-    o->x = v[0] * k;
-    o->y = v[1] * k;
-    o->z = v[2] * k;
-}
-
 class TrailSys {
 public:
     virtual ~TrailSys(void);
@@ -897,7 +891,7 @@ void GrassTrail::Emit(const TRacer* r, int wheel) {
         ValVec3 p = wh->world;
         RVec3 v;
         f32 k;
-        Scale(&v, &b->m.y.x, 5.5f);
+        ScaleVec(&v, &b->m.y.x, 5.5f);
         TAddSTo(&v, &b->vel, 0.8f);
         k = 0.1f * b->speed;
         v.x = v.x + GetRandomFloatInRange(0, -k, k);
@@ -945,7 +939,7 @@ void SandTrail::Emit(const TRacer* r, int wheel) {
         f32 side = wh->local.x > 0.0f ? 1.0f : -1.0f;
         RVec3 v;
         f32 k;
-        Scale(&v, &r->body->vel.x, 0.8f);
+        ScaleVec(&v, &r->body->vel.x, 0.8f);
         k = 0.05f * (side * r->body->speed);
         v.x = v.x + r->body->m.x.x * k;
         v.y = v.y + r->body->m.x.y * k;

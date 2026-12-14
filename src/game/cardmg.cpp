@@ -350,12 +350,6 @@ struct DmgPose {
 extern f32 gPhysicsTickAlpha;    // tick alpha
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
-static inline void SetE(EVec* d, const EVec* s) {
-    d->x = s->x;
-    d->y = s->y;
-    d->z = s->z;
-}
-
 // Fills the model's damage pose: eases the wheel offsets toward their targets, bends the body points by the
 // lean/twist (when the deformation is on), hides the parts that are gone and lists the flying ones with their
 // frame interpolated to the tick.
@@ -412,7 +406,7 @@ void UpdateCarDamageModel(CarBody* p, CarDrawState* m) {
     EVec* e = car->ease;
     for (int i = 0; i < car->nPoints; i++) {
         EaseV(&car->ease[i], &car->goal[i], 0.8f, 1.0f - 0.8f);
-        SetE(&mdl->pt[i], e + i);
+        CopyVec(&mdl->pt[i], e + i);
     }
     if (p->f26E0) {
         f32 twist = 0.2f * p->f26E4.x;

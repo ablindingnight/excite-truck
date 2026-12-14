@@ -115,10 +115,7 @@ public:
 }  // namespace
 
 
-extern "C" int UnlockMenuForward(int) {
-    SetUiAnimeForward();
-    return 1;
-}
+extern "C" int UnlockMenuForward(int) { return AdvanceMenu(); }
 
 // Inline boundary supported by MWCC register allocation: capacity is created between the first item and caption operands (window 58.5..62.5); helper-free forms miss 14/16/120 rows.
 // Original helper structure and name unconfirmed.

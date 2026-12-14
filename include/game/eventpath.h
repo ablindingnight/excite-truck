@@ -2,6 +2,7 @@
 #define GAME_EVENTPATH_H
 // eventpath.cpp's functions that other files call, as it defines them. Names are guesses.
 #include "game/common.h"
+#include "game/gtime.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -51,6 +52,27 @@ public:
     virtual int AllDone(void) = 0;               // 0x28
     virtual int Gated(void) = 0;                 // 0x2C
     virtual const char* Text(void) = 0;          // 0x30
+};
+
+// Both career screens wait for the unlock flash before accepting input again.
+struct UnlockFlash {
+    UnlockFlash(void) { start = 0.0f; }
+
+    void Begin(void) {
+        start = GetElapsedSeconds();
+        done = 0;
+    }
+
+    bool Update(void) {
+        f32 now = GetElapsedSeconds();
+        if (now < start || now - start > 1.5f) {
+            done = 1;
+        }
+        return done != 0;
+    }
+
+    f32 start;
+    u8 done;
 };
 
 #endif

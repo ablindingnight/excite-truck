@@ -3,6 +3,7 @@
 // helpers. Names are guesses apart from the strings.
 #include <revolution/MTX/vec.h>
 #include "game/common.h"
+#include "game/vecmul.h"
 #include "game/achquery.h"
 #include "game/uiapi.h"
 #include "game/res.h"
@@ -783,14 +784,9 @@ inline void AchievementTrophyModel::Turn(f32 dt) {
     Mat3Mul((Mat3*)rot, (Mat3*)rot, GetCameraMatrix());
 }
 
-static inline void SetVec3(f32* v, f32 x, f32 y, f32 z) {
-    v[0] = x;
-    v[1] = y;
-    v[2] = z;
-}
 extern "C" {
 inline void LerpVec3(f32* out, const f32* a, const f32* b, f32 t) {
-    SetVec3(out, Lerp(a[0], b[0], t), Lerp(a[1], b[1], t), Lerp(a[2], b[2], t));
+    SetVec(out, Lerp(a[0], b[0], t), Lerp(a[1], b[1], t), Lerp(a[2], b[2], t));
 }
 
 inline f32 fn_8025AD88(const f32* a, const f32* b) { return PSVECDotProduct((const Vec*)a, (const Vec*)b); }

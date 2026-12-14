@@ -89,12 +89,10 @@ struct AnimName {
 // The "cup unlocked" flash shown in the unlock message box (menu item type 5).
 class EventUnlockFx : public MenuState {
 public:
-    EventUnlockFx(void) { start = 0.0f; }
     virtual void Enter(void);
     virtual void Update(void);
     virtual int Key(int key);
-    f32 start;  // offset 0x18
-    u8 done;    // offset 0x1C
+    UnlockFlash flash;  // offset 0x18
 };
 
 u8 gAchievementDemo;
@@ -1808,20 +1806,15 @@ inline void ScoreAccumulator::Enter(void) {
 
 
 inline void EventUnlockFx::Enter(void) {
-    start = GetElapsedSeconds();
-    done = 0;
+    flash.Begin();
     UIHideGroup(0x1D);
 }
 
 inline void EventUnlockFx::Update(void) {
-    f32 t = GetElapsedSeconds();
-    if (t < start || t - start > 1.5f) {
-        done = 1;
-    }
-    if (done) {
+    if (flash.Update()) {
         UIShowGroup(0x1D);
     }
 }
 
-inline int EventUnlockFx::Key(int key) { return done == 0; }
+inline int EventUnlockFx::Key(int key) { return flash.done == 0; }
 

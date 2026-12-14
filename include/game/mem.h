@@ -40,4 +40,10 @@ struct HeapGuard {
 
 #endif
 
+static inline void CopyBytesForward(u8* dst, const u8* src, int n) {
+    while (--n >= 0) {
+        *dst++ = *src++;
+    }
+}
+
 #endif

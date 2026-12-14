@@ -6,6 +6,7 @@
 #include "game/matrixutil.h"
 #include <math.h>
 #include "game/common.h"
+#include "game/vecmul.h"
 #include "game/modeinl.h"
 #include "game/moduletag.h"
 #include "game/red.h"
@@ -168,11 +169,7 @@ void SetScaleMtx33(Mtx33* m, f32 x, f32 y, f32 z) {
     m->z.z = z;
 }
 
-void CopyVec3(Vec3* d, const Vec3* s) {
-    d->x = s->x;
-    d->y = s->y;
-    d->z = s->z;
-}
+void CopyVec3(Vec3* d, const Vec3* s) { CopyVec(d, s); }
 
 CamFrame34::CamFrame34(void) {}
 

@@ -12,6 +12,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
+#include "game/vecmul.h"
 #include "game/replay.h"
 #include "game/tutorial.h"
 #include "game/awards.h"
@@ -137,12 +138,6 @@ static inline void SetLen(ValVec3* v, f32 len) {
         v->y *= k;
         v->z *= k;
     }
-}
-
-static inline void Add(ValVec3* out, const ValVec3* a, const ValVec3* b) {
-    out->x = a->x + b->x;
-    out->y = a->y + b->y;
-    out->z = a->z + b->z;
 }
 
 
@@ -423,13 +418,8 @@ static inline V2 LerpV(const V2* a, const V2* b, f32 t) {
     return V2C(Lerp(a->x, b->x, t), Lerp(a->y, b->y, t));
 }
 
-static inline f32 DistV(const V2* a, const V2* b) {
-    V2C d(a->x - b->x, a->y - b->y);
-    return sqrt(d.x * d.x + d.y * d.y);
-}
-
 int IsCrushPathClear(const V2* a, const V2* b) {
-    f32 len = DistV(a, b);
+    f32 len = Distance2D(a, b);
     f32 step = 3.0f / len;
     f32 t;
     for (t = step; t < 1.0f - step; t += step) {
@@ -492,7 +482,7 @@ void DrawArrowMarker(const ValVec3* at, u32 color, f32 size) {
         v[i].color = color;
         v[i].u = 0.1f * i;
         v[i].v = 0.1f * i;
-        Add(&v[i].pos, &v[i].pos, at);
+        AddVec(&v[i].pos, &v[i].pos, at);
     }
     v[0].color = dark;
     {

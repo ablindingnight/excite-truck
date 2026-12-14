@@ -156,10 +156,7 @@ static inline TextElem* FindResItem(const char* name) {
 }
 
 
-f32 Pulse(int period) {
-    f32 s = sin(6.2831855f * (f32)(gPhysicsFrame % period) / (f32)period);
-    return 0.5f + 0.5f * s;
-}
+f32 Pulse(int period) { return SinePulse(gPhysicsFrame, period); }
 
 f32 PulseFast(void) {
     return Pulse(64);

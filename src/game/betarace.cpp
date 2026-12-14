@@ -247,10 +247,7 @@ void FormatTimeDisplay(TextElem* e, f32 secs) {
     PrintTextElem(e, "%s", buf);
 }
 
-f32 GetSinePulse(int period) {
-    f32 s = sin(6.2831855f * (f32)(gPhysicsFrame % period) / (f32)period);
-    return 0.5f + 0.5f * s;
-}
+f32 GetSinePulse(int period) { return SinePulse(gPhysicsFrame, period); }
 
 f32 fn_80149650(void) { return GetSinePulse(64); }
 

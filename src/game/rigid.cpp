@@ -6,6 +6,7 @@
 // Base of trucks, obstacles, panels and debris. Talks to: collvol, sphcoll, phoblist.
 #include <string.h>
 #include "game/common.h"
+#include "game/mem.h"
 #include "game/vecmul.h"
 #include "game/moduletag.h"
 #include <revolution/MTX/vec.h>
@@ -467,11 +468,7 @@ void RigidBody::UpdateCell(void) {
     }
 }
 
-extern "C" void fn_8017D140(u8* dst, const u8* src, int n) {
-    while (--n >= 0) {
-        *dst++ = *src++;
-    }
-}
+extern "C" void fn_8017D140(u8* dst, const u8* src, int n) { CopyBytesForward(dst, src, n); }
 
 void RigidBody::ApplyPackets(f32 t, RPacket* a, const RPacket* b, s32* na, s32* nb) {
     RVec3 va;

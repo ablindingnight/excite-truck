@@ -4,6 +4,7 @@
 // relaxes the constraints and resets the accelerations to gravity. Names are guesses apart from the strings.
 // Talks to: panelvol (the user) and modeinl's shared helpers.
 #include "game/common.h"
+#include "game/vecmul.h"
 #include "game/dbgdraw.h"
 #include "game/moduletag.h"
 #include "game/red.h"
@@ -196,24 +197,10 @@ static inline void AddTo(RVec3* out, const RVec3* v) {
     out->z += v->z;
 }
 
-static inline void Set(RVec3* out, const RVec3* v) {
-    out->x = v->x;
-    out->y = v->y;
-    out->z = v->z;
-}
-
-
-static inline void Sub(RVec3* out, const RVec3* a, const RVec3* b) {
-    out->x = a->x - b->x;
-    out->y = a->y - b->y;
-    out->z = a->z - b->z;
-}
-
-
 static inline void AddPart(PSys* s, const RVec3* p, f32 b, f32 a) {
     int i = s->nPart++;
-    Set(&s->pos[i], p);
-    Set(&s->old[i], p);
+    CopyVec(&s->pos[i], p);
+    CopyVec(&s->old[i], p);
     RVec3* q = &s->acc[i];
     q->x = 0.0f;
     q->y = 0.0f;
@@ -237,7 +224,7 @@ static inline void AddAnchor(PSys* s, s32 idx, const RMtx* m, const RVec3* at) {
     a->on = 1;
     a->idx = idx;
     a->mtx = m;
-    Set(&a->local, at);
+    CopyVec(&a->local, at);
     s->free[idx] = 0;
 }
 
@@ -257,7 +244,7 @@ static inline void AddLink(PSys* s, s32 a, s32 b, f32 c, const RVec3* axis, cons
 // Anchors particle idx to frame m where it now is (at, in world space).
 static inline void AddAnchorAt(PSys* s, s32 idx, const RMtx* m, const RVec3* at) {
     RVec3 d;
-    Sub(&d, at, &m->pos);
+    SubVec(&d, at, &m->pos);
     // d = transpose of m's rotation applied to d.
     f32 x = Dot3(d.x, m->rot.x.x, d.y, m->rot.x.y, d.z, m->rot.x.z);
     f32 y = Dot3(d.x, m->rot.y.x, d.y, m->rot.y.y, d.z, m->rot.y.z);
@@ -297,7 +284,7 @@ void IntegratePSys(PSys* s) {
 
 void ResetPSysAccel(PSys* s) {
     for (int i = 0; i < s->nPart; i++) {
-        Set(&s->acc[i], &s->gravity);
+        CopyVec(&s->acc[i], &s->gravity);
     }
 }
 
@@ -357,7 +344,7 @@ void RelaxPhysicsConstraints(PSys* s) {
                 wa = 0.01f;
             }
             MulRot(&axis, l->d, (const RMtx*)l->g);
-            Sub(&d, pb, pa);
+            SubVec(&d, pb, pa);
             f32 dot = PSVECDotProduct(&axis, &d);
             TScale(&proj, &axis, dot);
             f32 len = PSVECMag(&proj);
@@ -379,7 +366,7 @@ void RelaxPhysicsConstraints(PSys* s) {
             if (!s->free[st->b]) {
                 wa = 0.01f;
             }
-            Sub(&d2, pb, pa);
+            SubVec(&d2, pb, pa);
             f32 len = PSVECMag(&d2);
             f32 den = len * (wb + wa);
             den = den > 0.0001f ? den : 0.0001f;
@@ -391,8 +378,8 @@ void RelaxPhysicsConstraints(PSys* s) {
         }
         for (i = 0; i < s->nPart; i++) {
             RVec3* p = &s->pos[i];
-            Sub(&v, p, &s->old[i]);
-            Sub(&r, p, &s->org);
+            SubVec(&v, p, &s->old[i]);
+            SubVec(&r, p, &s->org);
             f32 h = PSVECDotProduct(&r, &s->up) - s->w30[i];
             if (h < 0.0f) {
                 TAddS(p, p, &s->up, -h);
@@ -403,7 +390,7 @@ void RelaxPhysicsConstraints(PSys* s) {
                     f = 1.0f < f ? 1.0f : f;
                     TAddS(p, p, &v, -f);
                 } else {
-                    Sub(p, p, &v);
+                    SubVec(p, p, &v);
                 }
             }
         }
@@ -490,7 +477,7 @@ static inline void SetBodyVelocity(PSys* s, const RVec3* vel, const RVec3* at, c
     for (int i = 0; i < s->nPart; i++) {
         RVec3 r;
         RVec3 v;
-        Sub(&r, &s->pos[i], at);
+        SubVec(&r, &s->pos[i], at);
         PSVECCrossProduct(avel, &r, &v);
         AddTo(&v, vel);
         TAddS(&s->old[i], &s->pos[i], &v, -(1.0f / 60.0f));
@@ -517,7 +504,7 @@ void StepPSysAndGetPoints(PSys* s, RVec3* out, s32* n, const RVec3& org, const R
     StepPSys(s);
     s32 k = s->Count();
     for (int j = 0; j < s->nPart; j++) {
-        Set(out, &s->Pos(j));
+        CopyVec(out, &s->Pos(j));
         out++;
     }
     *n = k;

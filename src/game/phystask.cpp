@@ -8,6 +8,7 @@
 // Talks to: physics, carbody, deity, physcol, cammgr, physreplay, weather, interlude, amaster.
 #include <string.h>
 #include "game/common.h"
+#include "game/vecmul.h"
 #include "game/lerpmtx.h"
 #include "game/physreplay.h"
 #include "game/csreplay.h"
@@ -659,19 +660,13 @@ int CheckRayActivePhobs(const f32* a, const f32* b, f32* hit, f32* n, s32* tri, 
     return PhysCollideCheckRay(a, b, hit, n, tri, x, gActivePhobs, gActivePhobCount, g);
 }
 
-static inline void Set3(f32* v, f32 x, f32 y, f32 z) {
-    v[0] = x;
-    v[1] = y;
-    v[2] = z;
-}
-
 int GetGroundHeightAndNormal(const f32* pos, f32* outY, f32* outN, s32* outTri, int (*x)(s32)) {
     f32 below[3];
     f32 hit[3];
     f32 n[3];
     s32 tri;
     s32 tmp;
-    Set3(below, pos[0], pos[1] - 1000.0f, pos[2]);
+    SetVec(below, pos[0], pos[1] - 1000.0f, pos[2]);
     if (CheckRayActivePhobs(pos, below, hit, n, &tri, &tmp, x)) {
         *outY = hit[1];
         if (outN) {

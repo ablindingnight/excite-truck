@@ -9,6 +9,7 @@
 // (fabric, drone) build on. Talks to: graf (creates them), mrender, mlist, model, sunflare, texture.
 #include "game/matrixutil.h"
 #include "game/common.h"
+#include "game/vecmul.h"
 
 
 #include "game/modeinl.h"
@@ -63,7 +64,6 @@ struct TNode {
 extern "C" {
 TCam* GetCameraMatrix(void);
 void fn_802C7730(TFrame* f);
-void mrModelDraw(void* model);
 void* LoadTextureByName(const char* name, int a);
 void gxForgetTexture(void* tex);
 }
@@ -400,12 +400,6 @@ extern u16 lbl_802F9B20[6];
 }
 
 
-static inline void NegInto(PVec* o, const f32* v, f32 k) {
-    o->x = v[0] * k;
-    o->y = v[1] * k;
-    o->z = v[2] * k;
-}
-
 extern "C" {
 u8* GetTObjData(TObj* o);
 int IsFaceFacingCamera(const PlainValMatrix* d);
@@ -421,7 +415,7 @@ void CalculateBillboardFrame(TFrame* f) {
     f->y.x = 0.0f;
     f->y.y = 1.0f;
     f->y.z = 0.0f;
-    NegInto(&f->z, cam->dir, -1.0f);
+    ScaleVec(&f->z, cam->dir, -1.0f);
     PSVECCrossProduct(&f->y, &f->z, &f->x);
     if (PSVECDotProduct(&f->x, &f->x) > 0.0001f) {
         PSVECNormalize(&f->x, &f->x);
@@ -503,11 +497,7 @@ AxisFacingTMH::~AxisFacingTMH(void) {}
 
 GenericTMH::~GenericTMH(void) {}
 
-void GenericTMH::Draw(TObj* list) {
-    for (; list; list = list->next) {
-        mrModelDraw(list->model);
-    }
-}
+void GenericTMH::Draw(TObj* list) { DrawModels(list); }
 
 void AxisFacingTMH::DrawTree(TNode* tree) {
     TFrame f;
@@ -702,7 +692,7 @@ inline void SunTMH::Apply(void) {
     }
     SetRenderLightColor(color);
     SetSunColor(color);
-    NegInto(&d, dir, -1.0f);
+    ScaleVec(&d, dir, -1.0f);
     PSVECNormalize(&d, &d);
     h = sqrt(Sq(d.x) + Sq(d.z));
     f32 yy = d.y;

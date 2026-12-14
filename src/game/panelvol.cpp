@@ -163,12 +163,6 @@ void SubtractVec3(ValVec3* out, const RVec3* a, const RVec3* b);
 }
 
 
-static inline void Sub(ValVec3* out, const RVec3* a, const RVec3* b) {
-    out->x = a->x - b->x;
-    out->y = a->y - b->y;
-    out->z = a->z - b->z;
-}
-
 static inline void Orthonormalize(Mat3* m) {
     RVec3 a(m->x.x, m->x.y, m->x.z);
     RVec3 b;
@@ -333,8 +327,8 @@ void CalculateRelativeTransform(RMtx* out, const RMtx* a, const RMtx* b) {
 void CalculatePanelMatrix(PanelVol* p, RMtx* out, const RVec3* pts) {
     RMtx m;
     m.pos = pts[p->org];
-    Sub(&m.rot.x, &pts[p->e0b], &pts[p->e0a]);
-    Sub(&m.rot.y, &pts[p->e1b], &pts[p->e1a]);
+    SubVec(&m.rot.x, &pts[p->e0b], &pts[p->e0a]);
+    SubVec(&m.rot.y, &pts[p->e1b], &pts[p->e1a]);
     PSVECCrossProduct(&m.rot.x, &m.rot.y, &m.rot.z);
     if (PSVECDotProduct(&m.rot.z, &m.rot.z) > kAxisTolerance) {
         Orthonormalize(&m.rot);
@@ -352,21 +346,13 @@ void TransformPointByMtx(RVec3* out, const RVec3* v, const RMtx* m) {
     out->z += m->pos.z;
 }
 
-void AddVec3(RVec3* out, const RVec3* a, const RVec3* b) {
-    out->x = a->x + b->x;
-    out->y = a->y + b->y;
-    out->z = a->z + b->z;
-}
+void AddVec3(RVec3* out, const RVec3* a, const RVec3* b) { AddVec(out, a, b); }
 
 void fn_801BFEB0(PanelVert* v) {}
 
 s16* GetVolumeGroundHint(CollVolume* v) { return v->hint; }
 
-void SetVec3Xyz(RVec3* v, f32 x, f32 y, f32 z) {
-    v->x = x;
-    v->y = y;
-    v->z = z;
-}
+void SetVec3Xyz(RVec3* v, f32 x, f32 y, f32 z) { SetVec(v, x, y, z); }
 
 void SetCollVolumeMatrix(CollVolume* v, const RMtx* m) {
     v->mtx = *m;
@@ -576,7 +562,7 @@ f32 GetVec3SquaredLength(const ValVec3* v) { return PSVECDotProduct(v, v); }
 
 void CalculateVectorCrossProduct(ValVec3* out, const ValVec3* a, const ValVec3* b) { PSVECCrossProduct(a, b, out); }
 
-void SubtractVec3(ValVec3* out, const RVec3* a, const RVec3* b) { Sub(out, a, b); }
+void SubtractVec3(ValVec3* out, const RVec3* a, const RVec3* b) { SubVec(out, a, b); }
 
 }  // extern "C"
 

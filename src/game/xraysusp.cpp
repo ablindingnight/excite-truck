@@ -5,6 +5,7 @@
 // ends. Names are guesses apart from the strings.
 // Talks to: joint, model, carmodel.
 #include "game/common.h"
+#include "game/vecmul.h"
 #include "game/model.h"
 #include "game/rotvec.h"
 #include "game/moduletag.h"
@@ -131,12 +132,6 @@ XraySusp::~XraySusp(void) {
 }
 
 
-static inline void Sub(ValVec3* out, const ValVec3* a, const ValVec3* b) {
-    out->x = a->x - b->x;
-    out->y = a->y - b->y;
-    out->z = a->z - b->z;
-}
-
 extern "C" {
 
 // Poses side 's': its hub at the wheel and the suspension joints aimed at it.
@@ -164,27 +159,27 @@ void DrawXraySuspensionSide(XraySide* s, const ValMatrix* root, const ValMatrix*
     f32 quarter = DegToRad(45.0f);
     TAddS(&p, &w.origin, &w.basis.y, 0.3f);
     GetJointWorldPosition(&q, s->mountU, root);
-    Sub(&d, &p, &q);
+    SubVec(&d, &p, &q);
     PSVECNormalize(&d, &d);
     f32 a = Atan2F(PSVECDotProduct(&d, &root->basis.y), s->side * PSVECDotProduct(&d, &root->basis.x));
     SetJointRotationZ(s->mountU, s->side * a - s->side * quarter);
     TAddS(&p, &w.origin, &w.basis.y, -0.2f);
     GetJointWorldPosition(&q, s->mountL, root);
-    Sub(&d, &p, &q);
+    SubVec(&d, &p, &q);
     PSVECNormalize(&d, &d);
     a = (f32)atan2(PSVECDotProduct(&d, &root->basis.y), s->side * PSVECDotProduct(&d, &root->basis.x));
     f32 lower = s->side * a;
     SetJointRotationZ(s->mountL, lower);
     GetJointWorldPosition(&q, s->shaft, root);
     GetJointWorldPosition(&p, s->shock, root);
-    Sub(&d, &p, &q);
+    SubVec(&d, &p, &q);
     PSVECNormalize(&d, &d);
     f32 shock = -s->side * (f32)atan2(s->side * PSVECDotProduct(&d, &root->basis.x), PSVECDotProduct(&d, &root->basis.y));
     SetJointRotationZ(s->shaft, shock - lower);
     SetJointRotationZ(s->shock, shock);
     GetJointWorldPosition(&q, s->spring, root);
     GetJointWorldPosition(&p, s->springEnd, root);
-    Sub(&d, &p, &q);
+    SubVec(&d, &p, &q);
     f32 stretch = PSVECDotProduct(&d, &root->basis.y) / s->springLen;
     pr = &rot;
     rot.SetRotZ(-lower);

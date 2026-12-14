@@ -8,6 +8,7 @@
 
 #include "game/tscale.h"
 #include "game/common.h"
+#include "game/vecmul.h"
 #include "game/league.h"
 #include "game/cammgr.h"
 #include "game/keybd.h"
@@ -348,11 +349,6 @@ static __inline void CamScl(CamVec* v, f32 k) {
     v->y *= k;
     v->z *= k;
 }
-static __inline void CamCopy(CamVec* d, const CamVec* s) {
-    d->x = s->x;
-    d->y = s->y;
-    d->z = s->z;
-}
 static __inline int CamIsZero(const CamVec* v) {
     return 0.0f == v->x && 0.0f == v->y && 0.0f == v->z;
 }
@@ -408,9 +404,9 @@ static __inline void CamOrthonormal(CamRot& d) {
     PSVECNormalize((const Vec*)&a0, (Vec*)&a0);
     PSVECNormalize((const Vec*)&a1, (Vec*)&a1);
     PSVECCrossProduct((const Vec*)&a0, (const Vec*)&a1, (Vec*)&a2);
-    CamCopy(&d.axes[0], &a0);
-    CamCopy(&d.axes[1], &a1);
-    CamCopy(&d.axes[2], &a2);
+    CopyVec(&d.axes[0], &a0);
+    CopyVec(&d.axes[1], &a1);
+    CopyVec(&d.axes[2], &a2);
 }
 
 /* Helper name unproven */
@@ -554,10 +550,10 @@ void UpdateDebugCamera(int player) {
             gCameraFov = MaxF(MinF(hi, gCameraFov), lo);
         }
         if (!CamIsZero(&spin)) {
-            CamCopy(&gFreeCamSpin, &spin);
+            CopyVec(&gFreeCamSpin, &spin);
         }
         if (!CamIsZero(&move)) {
-            CamCopy(&gFreeCamVelocity, &move);
+            CopyVec(&gFreeCamVelocity, &move);
         }
         const CamRot* rot = &gFreeCamPose.rot;
         CamAddRotated(gFreeCamPose.pos, gFreeCamVelocity, rot);
@@ -766,7 +762,7 @@ void UpdateDebugCamera(int player) {
                 tgt.pos.y = p.y;
                 tgt.pos.z = p.z;
                 QuatCopy(&gBlimpCamState.rot, &qs);
-                CamCopy(&gBlimpCamState.pos, &p);
+                CopyVec(&gBlimpCamState.pos, &p);
             } else {
                 tgt = car->frame;
                 gBlimpCamState.rot = q;

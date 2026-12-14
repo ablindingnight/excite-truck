@@ -15,4 +15,9 @@ void StartSpecialUiAnime(const char* name);
 }
 #endif
 
+static inline int AdvanceMenu(void) {
+    SetUiAnimeForward();
+    return 1;
+}
+
 #endif

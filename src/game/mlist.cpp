@@ -180,9 +180,6 @@ f32 gLastCullDistance;      // last cull distance
 f32 gMListNearZ = 0.1f;
 f32 gMListFarZ = 1000.0f;
 
-template <class T>
-inline void Relocate(T*& p, u32 base);
-
 
 template <class T>
 static inline void SwapItems(T& a, T& b) {
@@ -620,18 +617,3 @@ void SwapAndRelocateMList(MList* m, u32 base) {
 }
 
 }  // extern "C"
-
-template <class T>
-inline void Relocate(T*& p, u32 base) {
-    if (p) {
-        p = (T*)((u8*)p + base);
-    }
-}
-
-template void Relocate<MLSphere>(MLSphere*&, u32);
-template void Relocate<MLBox>(MLBox*&, u32);
-template void Relocate<MLPiece>(MLPiece*&, u32);
-template void Relocate<MLStrip>(MLStrip*&, u32);
-template void Relocate<MLPrim>(MLPrim*&, u32);
-template void Relocate<MLBatch>(MLBatch*&, u32);
-template void Relocate<MLObj*>(MLObj**&, u32);

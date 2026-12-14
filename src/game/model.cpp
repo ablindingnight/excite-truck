@@ -187,13 +187,6 @@ u8 gTexNodesChanged;
 u32 gModelElementMask = 0xFFFFFFFF;  // element mask
 s32 lbl_8055D00C = 1;
 
-template <class T>
-void Relocate(T*& p, u32 base) {
-    if (p) {
-        p = (T*)((u8*)p + base);
-    }
-}
-
 
 // Surface types drawn through texture nodes.
 static inline int IsQueued(u32 type) {

@@ -833,10 +833,6 @@ void CenterArtElem(ArtElem* a) {
 static inline f32 Dot(const V2& a, const V2& b) { return SumProd(a.x, b.x, a.y, b.y); }
 /* Dot of a turned a quarter (a.y, -a.x) with b. */
 static inline f32 Cross(const V2& a, const V2& b) { return SumProd(a.y, b.x, -a.x, b.y); }
-static inline f32 DistSq(const V2& a, const V2& b) {
-    V2C d(a.x - b.x, a.y - b.y);
-    return d.x * d.x + d.y * d.y;
-}
 static inline void AddScaled(V2& d, const V2& v, f32 s) {
     d.x += v.x * s;
     d.y += v.y * s;
@@ -886,7 +882,7 @@ int CheckGateCrossing(ZoneCar* zm, int car) {
     b.y = g->b.z;
     ab.x = a.x - b.x;
     ab.y = a.y - b.y;
-    int nearA = DistSq(a, p) < DistSq(b, p);
+    int nearA = DistanceSquared2D(a, p) < DistanceSquared2D(b, p);
     f32 wa = nearA ? zm->gateWidth * 0.5f : 0.0f;
     f32 wb = !nearA ? zm->gateWidth * 0.5f : 0.0f;
     f32 len = sqrt(Len2(ab.x, ab.y));

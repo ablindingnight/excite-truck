@@ -75,10 +75,7 @@ void HideRivalsOption(void) {
     }
 }
 
-int AdjustMenuForward(int) {
-    SetUiAnimeForward();
-    return 1;
-}
+int AdjustMenuForward(int) { return AdvanceMenu(); }
 
 int UpdateDisplayAudioMenu(int* result) {
     if (result) {

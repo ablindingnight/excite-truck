@@ -296,27 +296,19 @@ void* operator new(size_t size, const char* tag);
 // members (and its table) come out after the unit's __sinit, which builds the static instance.
 class UnlockAnim : public MenuState {
 public:
-    UnlockAnim(void) { start = 0.0f; }
     virtual ~UnlockAnim(void) {}
     virtual void Enter(void) {
-        start = GetElapsedSeconds();
-        done = 0;
+        flash.Begin();
         UIHideGroup(0x1D);
     }
     virtual void Update(void) {
-        f32 now = GetElapsedSeconds();
-        f32 t0 = start;
-        if (now < t0 || now - t0 > 1.5f) {
-            done = 1;
-        }
-        if (done) {
+        if (flash.Update()) {
             UIShowGroup(0x1D);
         }
     }
-    virtual int Key(int key) { return done == 0; }
+    virtual int Key(int key) { return flash.done == 0; }
 
-    f32 start;  // offset 0x18
-    u8 done;    // offset 0x1C
+    UnlockFlash flash;  // offset 0x18
 };
 
 extern "C" int ResetPathFlags(int*);

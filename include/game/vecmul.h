@@ -64,6 +64,37 @@ static inline void SetVec(Vec* v, f32 x, f32 y, f32 z) {
     v->z = z;
 }
 
+static inline void SetVec(f32* v, f32 x, f32 y, f32 z) {
+    v[0] = x;
+    v[1] = y;
+    v[2] = z;
+}
+
+template <class V>
+static inline void CopyVec(V* d, const V* s) {
+    d->x = s->x;
+    d->y = s->y;
+    d->z = s->z;
+}
+
+static inline void AddVec(Vec* out, const Vec* a, const Vec* b) {
+    out->x = a->x + b->x;
+    out->y = a->y + b->y;
+    out->z = a->z + b->z;
+}
+
+static inline void SubVec(Vec* out, const Vec* a, const Vec* b) {
+    out->x = a->x - b->x;
+    out->y = a->y - b->y;
+    out->z = a->z - b->z;
+}
+
+static inline void ScaleVec(Vec* o, const f32* v, f32 k) {
+    o->x = v[0] * k;
+    o->y = v[1] * k;
+    o->z = v[2] * k;
+}
+
 // Row vector times a flat, row-major 3x3 rotation. The vector may be rotated in place.
 template <class V> static inline void RotateVector(V* out, const f32* m, const V* v) {
     if (out == v) {

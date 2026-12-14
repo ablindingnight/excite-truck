@@ -3,6 +3,7 @@
 // Talks to: sound, surftype.
 #include <string.h>
 #include "game/common.h"
+#include "game/sound.h"
 #include "game/valtable.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -10,39 +11,6 @@
 #include "game/mathutil.h"
 #include "game/units.h"
 #include "game/clamp01.h"
-
-
-
-class RoadSoundVoice {
-public:
-    void SetVolume(f32 x) {
-        if (x != volume) {
-            volumeChanged = 1;
-            volume = x;
-        }
-    }
-    void SetPitch(f32 x) {
-        if (x != pitch) {
-            pitchChanged = 1;
-            pitch = x;
-        }
-    }
-    void Silence(void) {
-        unk4A = 1;
-        unk4C = 0;
-    }
-    virtual ~RoadSoundVoice(void);
-
-    f32 pitch;   // offset 0x4
-    f32 volume;  // offset 0x8
-    u8 padC[0x3D];
-    u8 unk49;          // offset 0x49
-    u8 unk4A;          // offset 0x4A
-    u8 unk4B;          // offset 0x4B
-    u8 unk4C;          // offset 0x4C
-    u8 volumeChanged;  // offset 0x4D
-    u8 pitchChanged;   // offset 0x4E
-};
 
 struct SurfaceInfo {
     u8 pad0[0x10];
@@ -52,7 +20,7 @@ struct SurfaceInfo {
 void* operator new(size_t size, const char* tag);
 
 extern "C" {
-RoadSoundVoice* Create3DSound(const char* name, int flags, void* a, void* b);
+Sound3D* Create3DSound(const char* name, int cls, ValVec3* vel, ValVec3* pos);
 SurfaceInfo* GetSurfType(int surface);
 }
 
@@ -66,11 +34,11 @@ static char RoadSoundType[] = "sound";
 inline void RoadSound::AddSound(ValueNode* node) {
     RoadSoundEntry* e;
     const char* name;
-    char* c = car;
+    CarBody* c = (CarBody*)car;
     e = &entries[count++];
     name = node->GetValue("sound");
-    e->voice = Create3DSound(name, 4, c + 0x118, c + 0x60);
-    if (e->voice == NULL && ((CarBody*)c)->index == 0) {
+    e->voice = Create3DSound(name, kSndClassTireSqueal, &c->vel, &c->mtx.pos);
+    if (e->voice == NULL && c->index == 0) {
         DebugPrint("roadsnd: can't find %s", name);
     }
     e->surface = node->GetIntValue("surftype");
@@ -124,24 +92,24 @@ static inline f32 BlendRoadVolume(f32 speed, f32 lo, f32 hi, f32 firstVol, f32 l
 }
 
 void RoadSound::Update(void) {
-    char* c = car;
+    CarBody* c = (CarBody*)car;
     f32 hi;
     f32 speed;
     f32 gain;
     f32 lo;
     int surface = 0;
     for (int w = 0; w < 4; w++) {
-        s32 s = ((CarBody*)c)->wheels[w].groundH;
+        s32 s = c->wheels[w].groundH;
         surface = s > surface ? s : surface;
     }
-    gain = 0.25f * ((CarBody*)c)->airborne;
-    speed = ((CarBody*)c)->speed;
+    gain = 0.25f * c->airborne;
+    speed = c->speed;
     hi = 1.0f;
     lo = 0.0f;
     for (int i = 0; i < count; i++) {
         int type = GetSurfType(surface)->type;
         if (type == entries[i].surface) {
-            RoadSoundVoice* v = entries[i].voice;
+            GameSound* v = entries[i].voice;
             if (v) {
                 f32 vol = speed < entries[i].speed2
                               ? BlendRoadVolume(speed, lo, hi, 0.0f, entries[i].vol2,
@@ -149,14 +117,12 @@ void RoadSound::Update(void) {
                               : BlendRoadVolume(speed, lo, hi, entries[i].vol2, entries[i].vol3,
                                                 entries[i].speed2, entries[i].speed3);
                 f32 pitch = LerpRange(entries[i].speed1, entries[i].speed3, entries[i].pitch1, entries[i].pitch3, speed);
-                v->unk4A = 0;
-                v->unk4B = 1;
-                v->unk49 = 1;
+                v->PlayLoop();
                 entries[i].voice->SetVolume(gain * vol);
                 entries[i].voice->SetPitch(pitch);
             }
         } else if (entries[i].voice) {
-            entries[i].voice->Silence();
+            entries[i].voice->Stop();
         }
     }
 }

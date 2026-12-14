@@ -264,7 +264,6 @@ typedef DroneTMH<HermiteDroneMan, HermitePathData> HermiteDroneTMH;
 
 extern "C" {
 void DrawWholeModel(void* model, const PlainValMatrix* f);
-void mrModelDraw(void* model);
 void AddMListObject(void* scene, TrackInst* inst);
 }
 
@@ -724,11 +723,7 @@ void LinearPathTMH::Unk1C(void) {
     }
 }
 
-void LinearPathTMH::Draw(TObj* list) {
-    for (; list; list = list->next) {
-        mrModelDraw(list->model);
-    }
-}
+void LinearPathTMH::Draw(TObj* list) { DrawModels(list); }
 
 HermitePathTMH::HermitePathTMH(void) { count = 0; }
 

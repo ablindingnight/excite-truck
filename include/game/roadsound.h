@@ -5,10 +5,10 @@
 // roadsnd.cpp. Names unproven.
 #include "game/common.h"
 
-class RoadSoundVoice;
+class GameSound;
 
 struct RoadSoundEntry {
-    RoadSoundVoice* voice;  // offset 0x0
+    GameSound* voice;      // offset 0x0
     s32 surface;            // offset 0x4
     f32 speed1;             // offset 0x8
     f32 speed2;             // offset 0xC

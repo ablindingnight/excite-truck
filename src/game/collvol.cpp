@@ -2,6 +2,7 @@
 // transform (and last frame's), plus the box volume ("box-volume" shapes). Some CollVolume virtuals live in
 // the neighbouring physics object unit. Names are guesses apart from the strings.
 #include "game/common.h"
+#include "game/mem.h"
 #include "game/vecmul.h"
 #include "game/ground.h"
 #include "game/log.h"
@@ -97,11 +98,7 @@ void CollVolume::AddShape(CollShape* s) {
 
 void CollVolume::vf18(void) {}
 
-extern "C" void CopyBytes(u8* dst, const u8* src, int n) {
-    while (--n >= 0) {
-        *dst++ = *src++;
-    }
-}
+extern "C" void CopyBytes(u8* dst, const u8* src, int n) { CopyBytesForward(dst, src, n); }
 
 
 static inline f32 Deq(u16 u, f32 lo, f32 hi) { return LerpRange(0.0f, 65535.0f, lo, hi, u); }

@@ -1036,11 +1036,7 @@ void FixupSurfaceHeader(Surf* s, u32 base) {  // one surface: header swap, file 
     s->dlBlocks = size;
 }
 
-void RelocatePointer(u32* p, u32 base) {
-    if (*p) {
-        *p += base;
-    }
-}
+void RelocatePointer(u32* p, u32 base) { RelocateOffset(p, base); }
 
 // A surface vertex as far as the facing conversion goes: the word at 0xC holds the colour tag bytes (0x4C/0x4D,
 // 0, weight) until it is rewritten as the signed weight. Name unproven.
