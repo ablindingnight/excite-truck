@@ -602,12 +602,11 @@ static inline void PumpMp3Frames(int n, s32 pcm, MP3Info& info, int off, int& po
             DebugPrint("mp3: TMCCMP3Decode returns %d (%s) c=%d", rc, GetErrorString(rc), used);
             if (!used || errs > 30) {
                 done = 1;
-                break;
-            } else {
-                pos += used;
-                off += used;
-                gMp3WritePosition += pcm;
+                return;
             }
+            pos += used;
+            off += used;
+            gMp3WritePosition += pcm;
         }
         decoded = 1;
         CompactMp3Buffer();
@@ -664,15 +663,11 @@ static inline void ReadMp3V22Frames(int n, int& p) {
 #pragma global_optimizer off
 void* Mp3ThreadMain(void* arg) {
     OSReport("kerngc/mp3:thread begins!\n");
-    Mp3Reader* r;
-    int pos;
-    int errs;
-    bool decoded;
-    r = 0;
+    Mp3Reader* r = 0;
     s32 size = 0;
-    pos = 0;
-    errs = 0;
-    decoded = 0;
+    int pos = 0;
+    int errs = 0;
+    bool decoded = false;
     MP3Info info;
     while (gMp3ThreadRunning) {
         if (decoded) {
