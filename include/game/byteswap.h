@@ -84,4 +84,13 @@ static inline void ReverseWordBytes(unsigned char* p) {
     p[2] = a;
 }
 
+// Each record contains two three-component vectors.
+static inline void SwapVectorPairs(unsigned char* p, int n) {
+    for (int i = 0; i < n; i++, p += 0x18) {
+        for (int j = 0; j < 6; j++) {
+            SwapWordLocal(p + j * 4);
+        }
+    }
+}
+
 #endif

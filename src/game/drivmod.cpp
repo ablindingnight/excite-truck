@@ -390,18 +390,6 @@ static inline void MulM(f32* out, const f32* a, const f32* b) {
     }
 }
 
-static inline void SetIdentity(f32* m) {
-    m[0] = 1.0f;
-    m[1] = 0.0f;
-    m[2] = 0.0f;
-    m[3] = 0.0f;
-    m[4] = 1.0f;
-    m[5] = 0.0f;
-    m[6] = 0.0f;
-    m[7] = 0.0f;
-    m[8] = 1.0f;
-}
-
 extern "C" {
 
 // Poses the rider's bones on the skeleton points: each bone sits on its point (in the model's frame f)
@@ -454,7 +442,7 @@ void ComputeRiderBonePoses(PlainValMatrix* out, const BVec* pts, const BoneLink*
                 SetRotVec(r, axis);
                 MulM(&m.x.x, &b->x.x, &r.x.x);
             } else {
-                SetIdentity(&m.x.x);
+                m.Identity();
             }
             o->basis = m;
         } else {

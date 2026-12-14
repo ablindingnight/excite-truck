@@ -913,18 +913,10 @@ void AddFabricMesh(TObj* o, const void* data, void* scene, s32 id) {
 }
 }
 
-static inline void SwapKeys(u8* p, int n) {
-    for (int i = 0; i < n; i++, p += 0x18) {
-        for (int j = 0; j < 6; j++) {
-            SwapWordLocal(p + j * 4);
-        }
-    }
-}
-
 void FabricTMH::Swap(TObj* o) {
     u8* d = (u8*)o;
     SwapBytesN(d + 0x2C, 16);
-    SwapKeys(d + 0x3C, 3);
+    SwapVectorPairs(d + 0x3C, 3);
     SwapBytesN(d + 0x84, 12);
 }
 

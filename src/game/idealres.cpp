@@ -276,12 +276,6 @@ f32 GetLapDistanceFalloff(f32 a, f32 lap, f32 b, f32 radius) {
     return Ease(x);
 }
 
-static inline void Perp(V2* v) {
-    f32 t = v->x;
-    v->x = v->y;
-    v->y = -t;
-}
-
 static inline f32 NextDist(const IdealPoint* q) {
     V2C d(q->pos.x - q->next->pos.x, q->pos.y - q->next->pos.y);
     return sqrt(d.x * d.x + d.y * d.y);
@@ -303,7 +297,7 @@ int OffsetIdealLine(IdealLineRes* line, f32 at, f32 amount, f32 radius) {
             if (w > 0.0f) {
                 V2 m = V2C(Lerp(q->dir.x, p->dir.x, 0.5f), Lerp(q->dir.y, p->dir.y, 0.5f));
                 V2 n = m;
-                Perp(&n);
+                Perpendicular(&n);
                 p->height += w * step;
                 p->pos.x += n.x * (w * step);
                 p->pos.y += n.y * (w * step);
@@ -340,7 +334,7 @@ int OffsetIdealLine(IdealLineRes* line, f32 at, f32 amount, f32 radius) {
 
 int fn_801388F4(IdealPoint* p) {
     V2 d = p->dir;
-    Perp(&d);
+    Perpendicular(&d);
     return Dot2D(d.x, d.y, p->next->dir.x, p->next->dir.y) < 0.0f ? TRUE_ : FALSE_;
 }
 

@@ -56,4 +56,11 @@ static inline int LongestTriangleSide(const V2* points) {
     return k;
 }
 
+// Rotate clockwise by a quarter turn.
+static inline void Perpendicular(V2* v) {
+    f32 t = v->x;
+    v->x = v->y;
+    v->y = -t;
+}
+
 #endif

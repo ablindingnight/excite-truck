@@ -308,15 +308,6 @@ static inline void MtxToQuat(const Mtx33* f, Quat* q) {
     }
 }
 
-// Byte-swaps n vectors (two PVecs of 12 bytes each per step).
-static inline void SwapKeys(u8* p, int n) {
-    for (int i = 0; i < n; i++, p += 0x18) {
-        for (int j = 0; j < 6; j++) {
-            SwapWordLocal(p + j * 4);
-        }
-    }
-}
-
 extern "C" TrackMod* CreateLinearPathTMH(void) { return new ("LinearPathTMH") LinearPathTMH; }
 
 extern "C" TrackMod* CreateLinearDroneTMH(void) { return new ("LinearDroneTMH") LinearDroneTMH; }
@@ -474,31 +465,6 @@ void HermiteDrone::Draw(void) {
     }
 }
 
-// Helper name/API unproven; ordinary conversion body from newly retail-exact path donor.
-static inline void QuatToFrame(PlainValMatrix* f, const Quat* q) {
-    f32 x2 = q->x + q->x;
-    f32 y2 = q->y + q->y;
-    f32 z2 = q->z + q->z;
-    f32 xx = q->x * x2;
-    f32 yy = q->y * y2;
-    f32 zz = q->z * z2;
-    f32 wx = q->w * x2;
-    f32 yz = q->y * z2;
-    f32 wy = q->w * y2;
-    f32 wz = q->w * z2;
-    f32 xy = q->x * y2;
-    f32 xz = q->x * z2;
-    f->basis.x.x = 1.0f - (yy + zz);
-    f->basis.y.y = 1.0f - (xx + zz);
-    f->basis.y.x = xy - wz;
-    f->basis.z.x = xz + wy;
-    f->basis.x.y = xy + wz;
-    f->basis.z.y = yz - wx;
-    f->basis.x.z = xz - wy;
-    f->basis.y.z = yz + wx;
-    f->basis.z.z = 1.0f - (xx + yy);
-}
-
 void HermiteDrone::Start(const HermiteEntry* e) {
     entry = e;
     HermitePathData* d = e->data;
@@ -510,7 +476,7 @@ void HermiteDrone::Start(const HermiteEntry* e) {
     v1 = d->keys[1].v;
     v = v0;
     frame.origin = d->keys[0].pos;
-    QuatToFrame(&frame, &d->keys[0].rot);
+    WriteQuaternionMatrix(frame.basis, &d->keys[0].rot);
 }
 
 // PROVISIONAL: complete actual Hermite-position operation; original name/API unproven.
@@ -565,7 +531,7 @@ void HermiteDrone::Curve(const HermiteKey* k0, const HermiteKey* k1, const Hermi
 void HermiteDrone::Turn(f32 u) {
     Quat q;
     QuatSlerp(&q, &q0, &q1, u);
-    QuatToFrame(&frame, &q);
+    WriteQuaternionMatrix(frame.basis, &q);
 }
 
 // Path resource shared by looping and reversing traversal.
@@ -725,7 +691,7 @@ LinearPathTMH::LinearPathTMH(void) {
 void LinearPathTMH::Swap(TObj* o) {
     LinearPathData* d = (LinearPathData*)o->Data();
     SwapBytes16((u8*)d->name);
-    SwapKeys((u8*)d->keys, 32);
+    SwapVectorPairs((u8*)d->keys, 32);
     SwapWord(&d->count);
     SwapWord(&d->intervalMin);
     SwapWord(&d->intervalMax);
@@ -769,7 +735,7 @@ HermitePathTMH::HermitePathTMH(void) { count = 0; }
 void HermitePathTMH::Swap(TObj* o) {
     HermitePathData* d = (HermitePathData*)o->Data();
     SwapBytes16((u8*)d->name);
-    SwapKeys((u8*)d->keys, 72);
+    SwapVectorPairs((u8*)d->keys, 72);
     SwapWord(&d->count);
 }
 

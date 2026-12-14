@@ -153,7 +153,6 @@ public:
 };
 
 VehicleColor* GetVehicleColor(VehicleInfo* v, int slot);
-CarStats* CarStatsLookup(const char* chassis);
 
 
 static inline s32 Min(s32 a, s32 b) { return b < a ? b : a; }
@@ -322,25 +321,6 @@ struct StatPanel {
 
     StatPanel(void);
 
-    void SetCar(const char* chassis) {
-        CarStats* cs = CarStatsLookup(chassis);
-        if (cs) {
-            stats = *cs;
-            for (int i = 0; i < 5; i++) {
-                if (stats.stats[i].name) {
-                    SafeStrCopy(text[i], stats.stats[i].name, 0x64);
-                } else {
-                    text[i][0] = 0;
-                }
-                bars[i].Set(i, &stats.stats[i].value, &flag);
-            }
-        } else {
-            memset(this, 0, sizeof(CarStats));
-            for (int i = 0; i < sizeof(text) / sizeof(text[0]); i++) {
-                text[i][0] = 0;
-            }
-        }
-    }
 };
 
 // The car picker: steps through the car list and updates the colour chooser and stat panel.
@@ -376,7 +356,7 @@ public:
             item = list->v1C(index);
             screen->nextTint = item == 0;
             colors->SetVehicle(v);
-            stats->SetCar(chassis);
+            SetPanelCar(stats, chassis);
         }
     }
 };

@@ -116,11 +116,6 @@ struct Truck {
 extern "C" Truck* GetRaceCarRec(int index);
 
 static inline ValPoint GetPt(ValueNode* n, const char* k) { return n->GetPoint(k); }
-static inline void Perp(ValPoint* v) {
-    f32 t = v->x;
-    v->x = v->y;
-    v->y = -t;
-}
 static inline int ClampI(int x, int lo, int hi) {
     if (x > lo) {
         lo = x;
@@ -850,11 +845,6 @@ static inline void Scale(V2& v, f32 s) {
     v.x *= s;
     v.y *= s;
 }
-static inline void Perp(V2& v) {
-    f32 t = v.x;
-    v.x = v.y;
-    v.y = -t;
-}
 static inline void Offset(V2& q, const V2& p, const V2& d, f32 s) {
     q.x = p.x + d.x * s;
     q.y = p.y + d.y * s;
@@ -905,7 +895,7 @@ int CheckGateCrossing(ZoneCar* zm, int car) {
     AddScaled(a, ab, 0.65f + wa);
     AddScaled(b, ab, -(0.65f + wb));
     V2 n = ab;
-    Perp(n);
+    Perpendicular(&n);
     V2 pa;
     pa.x = p.x - a.x;
     pa.y = p.y - a.y;
@@ -1288,7 +1278,7 @@ void Gate::Init(ValueNode* node, f32 w) {
     ValPoint c = GetPt(node, "center");
     ValPoint n = GetPt(node, "tan");
     ValPoint q;
-    Perp(&n);
+    Perpendicular(&n);
     q.x = c.x + n.x * w;
     q.y = c.y + n.y * w;
     b.y = 0.0f;

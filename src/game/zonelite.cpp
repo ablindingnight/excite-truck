@@ -4,6 +4,7 @@
 // from the strings.
 // Talks to: sfline, ground, model, world.
 #include "game/common.h"
+#include "game/v2.h"
 #include "game/carinfo.h"
 #include "game/mathutil.h"
 #include "game/res.h"
@@ -64,12 +65,6 @@ static LapModel gLapModels[4] = {
 static PlainValMatrix gZoneLineMatrix;
 static LapState gLapDisplays[2];
 
-static inline void Perp(V2* v) {
-    f32 t = v->x;
-    v->x = v->y;
-    v->y = -t;
-}
-
 extern "C" {
 
 void ResetLapStates(void);
@@ -91,7 +86,7 @@ bool fn_802A9048(void) {
 
 void SetZoneLine(const V2* pos, const V2* dir) {
     V2 n = *dir;
-    Perp(&n);
+    Perpendicular(&n);
     f32 half;
     if (gLapModels[0].model != -1) {
         f32 box[6];
@@ -138,7 +133,7 @@ void InitLapBanner(void) {
     if ((gLapBannerOn = fn_802A9048()) != 0) {
         GetStartLine(&gZoneLinePos, &gZoneLineDir);
         gZoneLineNormal = gZoneLineDir;
-        Perp(&gZoneLineNormal);
+        Perpendicular(&gZoneLineNormal);
         LapModel* m = gLapModels;
         for (u32 i = 0; i < 4; i++, m++) {
             if (ResourceExists(m->name)) {

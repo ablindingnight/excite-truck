@@ -62,15 +62,6 @@ struct MorphGroup;
 
 struct GroupRefs : ArrayRef<MorphGroup*> {
     GroupRefs(void) : ArrayRef<MorphGroup*>(storage, 2) {}
-    int Find(MorphGroup* v) const {
-        int i;
-        for (i = 0; i < count; i++) {
-            if (data[i] == v) {
-                return i;
-            }
-        }
-        return -1;
-    }
     MorphGroup* storage[2];
 };
 

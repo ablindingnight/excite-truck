@@ -70,24 +70,6 @@ struct FixedList {
     FixedList(void) : a(storage, N) {}
     s32 Count(void) const { return a.count; }
     T* At(int i) { return &a.data[i]; }
-    int Find(const T& v) {
-        int i;
-        for (i = 0; i < a.count; i++) {
-            if (a.data[i] == v) {
-                return i;
-            }
-        }
-        return -1;
-    }
-    void Remove(int k) {
-        if (k >= 0 && k < Count()) {
-            int last = Count() - 1;
-            if (k != last) {
-                a.data[k] = a.data[last];
-            }
-            a.count--;
-        }
-    }
     T* Push(const T& v) {
         T* p = &a.data[a.count++];
         *p = v;
@@ -2003,11 +1985,11 @@ void AddStuntWatcher(StuntWatcher* w) {
 }
 
 void RemoveStuntWatcher(StuntWatcher* w) {
-    int k = gStuntWatchers.Find(w);
+    int k = gStuntWatchers.a.Find(w);
     if (k == -1) {
         return;
     }
-    gStuntWatchers.Remove(k);
+    gStuntWatchers.a.RemoveAt(k);
 }
 
 int FindStuntTypeByName(const char* name) {

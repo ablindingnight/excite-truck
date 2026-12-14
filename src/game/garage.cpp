@@ -169,7 +169,6 @@ struct CarEntry {
 #include "game/carstat.h"
 #include "game/keycode.h"
 
-CarStats* CarStatsLookup(const char* chassis);
 BOOL GetUnlockReq(const char* name, s32* races_run, s32* aaas);
 s32 AchievementsGetModelStat(int category, const char* model);
 
@@ -187,25 +186,6 @@ struct StatPanel {
         }
     }
 
-    void SetCar(const char* chassis) {
-        CarStats* cs = CarStatsLookup(chassis);
-        if (cs) {
-            stats = *cs;
-            for (int i = 0; i < 5; i++) {
-                if (stats.stats[i].name) {
-                    SafeStrCopy(text[i], stats.stats[i].name, 0x64);
-                } else {
-                    text[i][0] = 0;
-                }
-                bars[i].Set(i, &stats.stats[i].value, &flag);
-            }
-        } else {
-            memset(this, 0, sizeof(CarStats));
-            for (int i = 0; i < sizeof(text) / sizeof(text[0]); i++) {
-                text[i][0] = 0;
-            }
-        }
-    }
 };
 
 extern char lbl_8055C0C0[];  // "%d/%d"
@@ -578,7 +558,7 @@ static inline void ShowCar(CarSlotList* g, s32 sel) {
     g->icon = g->list->IsExtreme(sel) ? 5 : -1;
     *g->car = v->id;
     *g->color = v->unk9C;
-    g->panel->SetCar(v->chassis);
+    SetPanelCar(g->panel, v->chassis);
     g->ui->nextTint = g->list->Unlocked(sel) == 0;
     s32 races = -1;
     s32 aaas = -1;
@@ -768,7 +748,7 @@ public:
                 wait = 2.0f;
             }
         }
-        panel->SetCar(model);
+        SetPanelCar(panel, model);
         f32 t = wait - GetUIFrameTime();
         wait = 0.0f > t ? 0.0f : t;
         if (AbsFloat(wait) <= __float_epsilon[0]) {

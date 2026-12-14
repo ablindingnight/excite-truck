@@ -85,15 +85,6 @@ inline Trailer::Trailer(void) {
 }
 
 
-static inline void MulVecTSelf(RVec3* v, const PlainRVec3* m) {
-    f32 x = Dot3(v->x, m[0].x, v->y, m[0].y, v->z, m[0].z);
-    f32 y = Dot3(v->x, m[1].x, v->y, m[1].y, v->z, m[1].z);
-    f32 z = Dot3(v->x, m[2].x, v->y, m[2].y, v->z, m[2].z);
-    v->x = x;
-    v->y = y;
-    v->z = z;
-}
-
 // Puts the trailer behind its car with the hitch points together and reattaches the hitch.
 inline void Trailer::Reglue(void) {
     RVec3 d;

@@ -20,27 +20,8 @@ public:
     virtual void OnD(int a, int b);  // 0x14
 };
 
-// The lists' own lookup helpers (unit-local: their bodies differ from other units').
 struct CarListenerList : ArrayRef<CarListener*> {
     CarListenerList(void) : ArrayRef<CarListener*>(storage, 16) {}
-    int Find(CarListener* v) const {
-        int i;
-        for (i = 0; i < count; i++) {
-            if (data[i] == v) {
-                return i;
-            }
-        }
-        return -1;
-    }
-    void RemoveAt(int i) {
-        if (i >= 0 && i < count) {
-            int last = count - 1;
-            if (i != last) {
-                data[i] = data[last];
-            }
-            count--;
-        }
-    }
     void Remove(CarListener* v) {
         int i = Find(v);
         if (i != -1) {
@@ -52,24 +33,6 @@ struct CarListenerList : ArrayRef<CarListener*> {
 
 struct RaceListenerList : ArrayRef<RaceListener*> {
     RaceListenerList(void) : ArrayRef<RaceListener*>(storage, 16) {}
-    int Find(RaceListener* v) const {
-        int i;
-        for (i = 0; i < count; i++) {
-            if (data[i] == v) {
-                return i;
-            }
-        }
-        return -1;
-    }
-    void RemoveAt(int i) {
-        if (i >= 0 && i < count) {
-            int last = count - 1;
-            if (i != last) {
-                data[i] = data[last];
-            }
-            count--;
-        }
-    }
     void Remove(RaceListener* v) {
         int i = Find(v);
         if (i != -1) {

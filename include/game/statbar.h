@@ -1,7 +1,10 @@
 #ifndef GAME_STATBAR_H
 #define GAME_STATBAR_H
 
+#include <string.h>
 #include "game/common.h"
+#include "game/carstat.h"
+#include "game/strcopy.h"
 #include "game/locale.h"
 #include "game/strfunc.h"
 #include "game/menustate.h"
@@ -68,5 +71,29 @@ public:
     u8* flag;         // offset 0x20
     s32* value;       // offset 0x24
 };
+
+CarStats* CarStatsLookup(const char* chassis);
+
+// A chassis change refreshes all five bar bindings and captions.
+template <class Panel> static inline void SetPanelCar(Panel* panel, const char* chassis) {
+    CarStats* cs = CarStatsLookup(chassis);
+    if (cs) {
+        panel->stats = *cs;
+        for (int i = 0; i < 5; i++) {
+            if (panel->stats.stats[i].name) {
+                SafeStrCopy(panel->text[i], panel->stats.stats[i].name, 0x64);
+            } else {
+                panel->text[i][0] = 0;
+            }
+            panel->bars[i].Set(i, &panel->stats.stats[i].value, &panel->flag);
+        }
+    } else {
+        memset(&panel->stats, 0, sizeof(CarStats));
+        for (int i = 0; i < sizeof(panel->text) / sizeof(panel->text[0]); i++) {
+            panel->text[i][0] = 0;
+        }
+    }
+}
+
 
 #endif

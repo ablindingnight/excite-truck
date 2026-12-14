@@ -96,12 +96,6 @@ ConfigRoot* GetRaceEventInfo(void);
 
 extern "C" GameSound* CreateSound2D(const char* name, int a);
 
-static inline void Play(GameSound* s) {
-    if (s) {
-        s->Play();
-    }
-}
-
 
 
 
@@ -171,7 +165,7 @@ struct CrushTuning {
 };
 
 namespace {
-class CrushResults : public ResultsScreen {
+class CrushResults : public ChallengeResults {
 public:
     CrushResults(void) {
         layout = 0;
@@ -181,8 +175,8 @@ public:
         s24 = 0;
         s28 = 0;
         s2C = 0;
-        memset(killScore, '0', 3);
-        killScore[3] = 0;
+        memset(countText, '0', 3);
+        countText[3] = 0;
         memset(timeLeft, '0', 3);
         timeLeft[3] = 0;
         memset(bonusTitle, '0', 3);
@@ -203,65 +197,10 @@ public:
         complete[3] = 0;
     }
     ~CrushResults(void) { Unload(); }
-    void Unload(void) {
-        if (layout) {
-            delete layout;
-            layout = 0;
-        }
-        if (sBonus) {
-            delete sBonus;
-            sBonus = 0;
-        }
-        if (sNoBonus) {
-            delete sNoBonus;
-            sNoBonus = 0;
-        }
-        if (s1C) {
-            delete s1C;
-            s1C = 0;
-        }
-        if (s24) {
-            delete s24;
-            s24 = 0;
-        }
-        if (s28) {
-            delete s28;
-            s28 = 0;
-        }
-        if (s2C) {
-            delete s2C;
-            s2C = 0;
-        }
-    }
     void Update(int score, int kills, int bonus);
     void Reset(void);
     void Load(void);
     void Init(void);
-    GameSound* sBonus;    // offset 0x14
-    GameSound* sNoBonus;  // offset 0x18
-    GameSound* s1C;       // offset 0x1C
-    u8 b20;            // offset 0x20
-    u8 pad21[3];
-    GameSound* s24;       // offset 0x24
-    GameSound* s28;       // offset 0x28
-    GameSound* s2C;       // offset 0x2C
-    char killScore[0x14];   // offset 0x30
-    char timeLeft[0x14];    // offset 0x44
-    char bonusTitle[0x14];  // offset 0x58
-    char finalScore[0x14];  // offset 0x6C
-    char grade[0xA];        // offset 0x80
-    char noBonusScore[0x14];  // offset 0x8A
-    char timeBonus[0x14];   // offset 0x9E
-    char bB2[0x14];         // offset 0xB2
-    char bC6[0x14];         // offset 0xC6
-    char complete[0x14];    // offset 0xDA
-    u8 padEE[2];
-    s32 fF0;   // offset 0xF0
-    s32 fF4;   // offset 0xF4
-    s32 fF8;   // offset 0xF8
-    s32 fFC;   // offset 0xFC
-    s32 f100;  // offset 0x100
-    s32 f104;  // offset 0x104
 };
 }
 
@@ -624,7 +563,7 @@ void CrushResults::Update(int score, int kills, int bonus) {
     if (layout) {
         int shown;
         int n;
-        FormatIntegerBuffer(killScore, 0x14, kills);
+        FormatIntegerBuffer(countText, 0x14, kills);
         shown = bonus;
         n = 0;
         if (bonus && start > 0.0f) {
@@ -642,64 +581,7 @@ void CrushResults::Update(int score, int kills, int bonus) {
             FormatTime(timeBonus, 0x14, 2, shown);
             SafeStrCopy(bonusTitle, s.Get(), 0x14);
         }
-        FormatIntegerBuffer(finalScore, 0x14, score);
-        FormatIntegerBuffer(noBonusScore, 0x14, score - bonus);
-        {
-            int g = FindGradeForScore(score);
-            if (g != -1) {
-                SafeStrCopy(grade, GetGradeDisplayName(g), 0xA);
-            } else {
-                SafeStrCopy(grade, "-", 0xA);
-            }
-        }
-        if (fF8) {
-            b8 = 0;
-        }
-        switch (state) {
-        case 0:
-            layout->Start(fF4);
-            if (strlen(complete)) {
-                PlayIdle(s2C);
-            } else {
-                PlayIdle(s28);
-            }
-            if (bonus > 0) {
-                Play(sBonus);
-            } else {
-                Play(sNoBonus);
-            }
-            state = 1;
-            break;
-        case 1:
-            if (fFC && start < 0.0f) {
-                start = gPhysicsTime;
-            }
-            if (fFC == 2 && !b20) {
-                b20 = 1;
-                Play(s1C);
-            }
-            if (f100) {
-                layout->PauseAnim(fF4);
-                state = 2;
-            }
-            break;
-        case 2:
-            if (b9) {
-                layout->Resume(fF4);
-                Play(s24);
-                state = 3;
-            }
-            break;
-        case 3:
-            if (f104) {
-                layout->PauseAnim(fF4);
-                state = 4;
-            }
-            break;
-        case 4:
-            break;
-        }
-        layout->Update();
+        UpdateScore(score, bonus);
     }
 }
 
@@ -828,7 +710,7 @@ inline void CrushResults::Load(void) {
         Bind(3, "time_bonus", &fFC),
         Bind(3, "grade", &f100),
         Bind(3, "final_score", &f104),
-        Bind(1, "kill_score", killScore),
+        Bind(1, "kill_score", countText),
         Bind(1, "time_bonus", timeLeft),
         Bind(1, "time_bonus_title_caps", bonusTitle),
         Bind(1, "final_score", finalScore),
@@ -1285,19 +1167,7 @@ inline int CrushMaster::HandleKey(int p, int key) {
         }
         r = 1;
     } else if (results.Active()) {
-        f32 now = gPhysicsTime;
-        if (results.state == 1 && !results.noBonus && results.start > 0.0f && now - results.start < 1.0f) {
-            results.noBonus = 1;
-            if (results.layout) {
-                results.layout->SkipToEnd();
-            }
-            StopSound(results.sBonus);
-            StopSound(results.sNoBonus);
-            StopSound(results.s28);
-            StopSound(results.s2C);
-            results.start = gPhysicsTime - 1.0f;
-            results.b8 = 0;
-        }
+        results.SkipTimeBonus();
         r = 1;
     }
     return r;

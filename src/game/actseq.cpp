@@ -52,16 +52,8 @@ struct FixedArr : ArrayRef<T> {
         T* p = &this->data[this->count++];
         *p = v;
     }
-    int Find(T v) {
-        for (int i = 0; i < this->Count(); i++) {
-            if (this->data[i] == v) {
-                return i;
-            }
-        }
-        return -1;
-    }
     void Remove(T v) {
-        int i = Find(v);
+        int i = this->Find(v);
         if (i == -1) {
             return;
         }

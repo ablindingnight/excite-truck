@@ -112,16 +112,6 @@ struct HitMsg {
 
 
 
-// v = transpose(m) * v, in place.
-static inline void MulVecTSelf(SoVec* v, const SoVec* m) {
-    f32 x = Dot3(v->x, m[0].x, v->y, m[0].y, v->z, m[0].z);
-    f32 y = Dot3(v->x, m[1].x, v->y, m[1].y, v->z, m[1].z);
-    f32 z = Dot3(v->x, m[2].x, v->y, m[2].y, v->z, m[2].z);
-    v->x = x;
-    v->y = y;
-    v->z = z;
-}
-
 // A hit effect kept playing on a car, at a point in the car's frame, until 'time'.
 struct HeldEffect {
     u8 active;   // offset 0x0

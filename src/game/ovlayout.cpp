@@ -539,25 +539,7 @@ struct FixedList {
         T* p = &a.data[a.count++];
         *p = v;
     }
-    int IndexOf(T v) {
-        int i;
-        for (i = 0; i < a.count; i++) {
-            if (a.data[i] == v) {
-                return i;
-            }
-        }
-        return -1;
-    }
     s32 Count(void) const { return a.count; }
-    void RemoveAt(int i) {
-        if (i >= 0 && i < Count()) {
-            int last = Count() - 1;
-            if (i != last) {
-                a.data[i] = a.data[last];
-            }
-            a.count--;
-        }
-    }
     ArrayRef<T> a;  // offset 0x0
     T storage[N];   // offset 0xC
 };
@@ -863,9 +845,9 @@ void AddEditorLayout(Layout* l) {
 }
 
 void RemoveLayoutFromContainer(Layout* l) {
-    int i = gEditorLayouts.IndexOf(l);
+    int i = gEditorLayouts.a.Find(l);
     if (i >= 0) {
-        gEditorLayouts.RemoveAt(i);
+        gEditorLayouts.a.RemoveAt(i);
     }
 }
 

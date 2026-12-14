@@ -73,14 +73,6 @@ struct FixedArr : ArrayRef<T> {
     int Count(void);  // explicit specialisations below place the weak copies
     T* At(int i);
     int Size(void) const { return this->count; }  /* Helper name unproven */
-    void RemoveAt(int i) {
-        if (i >= 0 && i < this->count) {
-            if (i != this->count - 1) {
-                this->data[i] = this->data[this->count - 1];
-            }
-            this->count--;
-        }
-    }
     T storage[N];
 };
 

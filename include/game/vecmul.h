@@ -80,4 +80,14 @@ template <class V> static inline void RotateVector(V* out, const f32* m, const V
     }
 }
 
+// Dot the vector with each row before overwriting it.
+template <class V, class Row> static inline void MulVecTSelf(V* v, const Row* m) {
+    f32 x = Dot3(v->x, m[0].x, v->y, m[0].y, v->z, m[0].z);
+    f32 y = Dot3(v->x, m[1].x, v->y, m[1].y, v->z, m[1].z);
+    f32 z = Dot3(v->x, m[2].x, v->y, m[2].y, v->z, m[2].z);
+    v->x = x;
+    v->y = y;
+    v->z = z;
+}
+
 #endif

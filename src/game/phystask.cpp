@@ -8,6 +8,7 @@
 // Talks to: physics, carbody, deity, physcol, cammgr, physreplay, weather, interlude, amaster.
 #include <string.h>
 #include "game/common.h"
+#include "game/lerpmtx.h"
 #include "game/physreplay.h"
 #include "game/csreplay.h"
 #include "game/interlude.h"
@@ -1273,28 +1274,12 @@ struct PhobPose {
     s16 hint;            // offset 0x30
 };
 
-/* Helper name unproven: same as ball.cpp's LerpMtx */
-static inline void LerpMtx(PlainValMatrix* out, const PlainValMatrix* a, const PlainValMatrix* b, f32 t) {
-    f32* d = (f32*)out;
-    const f32* x = (const f32*)a;
-    const f32* y = (const f32*)b;
-    for (int i = 0; i < 12; i++) {
-        *d++ = Lerp(*x++, *y++, t);
-    }
-}
-
 // CollVolume::FillDrawState, by its linker name (the class is named Phob here; port: CollVolume::FillDrawState). The blend is the
 // same 12-float LerpMtx loop as Ball::FillDrawState (exact sibling); with it the old const-pointer crutch is gone.
 void FillDrawState__10CollVolumeFPUc(Phob* v, u8* buf) {  // writes the draw state
     u8* o = buf + v->a8;
     PlainValMatrix* out = (PlainValMatrix*)o;
-    if ((f32)__fabs(gPhysicsTickAlpha - 1.0f) <= __float_epsilon[0]) {
-        *out = v->world;
-    } else {
-        PlainValMatrix t;
-        LerpMtx(&t, &v->prev, &v->world, gPhysicsTickAlpha);
-        *out = t;
-    }
+    InterpolateDrawPose(*out, v->prev, v->world, gPhysicsTickAlpha);
     ((PhobPose*)o)->hint = v->hint[0];
 }
 
