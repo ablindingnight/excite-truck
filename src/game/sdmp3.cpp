@@ -574,7 +574,7 @@ static inline void PumpMp3Frames(int n, s32 pcm, const MP3Info& info, int off, i
         if (gMp3WritePosition < rp) space = rp - gMp3WritePosition;
         else space = gPcmBufferSize - (gMp3WritePosition - rp);
         if (space < pcm * 2) {
-            break;
+            return;
         }
         skip = -1;
         for (i = 0; i < Min(0x400, n); i++) {
@@ -620,21 +620,21 @@ static inline void CopyMp3Field(char* dest, const char* text, int count) {
     dest[count] = 0;
 }
 
-static inline void CopyMp3Text(char* dest, int capacity, const char* text, int length) {
+static inline void CopyMp3Text(char* dest, const char* text, int length) {
     ++length;  // Include the terminator.
     int size;
-    if (length < capacity) {
+    if (length < 0x20) {
         size = length;
     } else {
-        size = capacity;
+        size = 0x20;
     }
     CopyMp3Field(dest, text, size - 1);
 }
 
 /* Helper name unproven */ // complete ID3v2.2 frame reader.
 static inline void ReadMp3V22Frames(int n, int& p) {
-    char* f;
-    char* txt;
+    const char* f;
+    const char* txt;
     int fsz;
     while (p + 6 < n) {
         if (!gMp3Buffer[p]) {
@@ -642,7 +642,7 @@ static inline void ReadMp3V22Frames(int n, int& p) {
         }
         // Partial-sum name unproven.
         fsz = (gMp3Buffer[p + 5] + (gMp3Buffer[p + 4] << 7)) + (gMp3Buffer[p + 3] << 14) + 6;
-        f = (char*)&gMp3Buffer[p];
+        f = (const char*)&gMp3Buffer[p];
         if (f[0] == 'T') {
             txt = f + 7;
             if (!strncmp(f, "TT2", 3)) {
@@ -700,7 +700,7 @@ void* Mp3ThreadMain(void* arg) {
             errs = 0;
             if (r && r->Seek(r->Size() - 0x80) && r->Read(gMp3Id3Tag, 0x80) &&
                 strncmp((char*)gMp3Id3Tag, "TAG", 3) == 0) {
-                char* tag = (char*)gMp3Id3Tag;
+                const char* tag = (const char*)gMp3Id3Tag;
                 CopyMp3Field(gMp3TagInfo.title, tag + 3, 0x1E);
                 CopyMp3Field(gMp3TagInfo.artist, tag + 0x21, 0x1E);
                 CopyMp3Field(gMp3TagInfo.album, tag + 0x3F, 0x1E);
@@ -735,13 +735,9 @@ void* Mp3ThreadMain(void* arg) {
                 if (r->Read(gMp3Buffer, n)) {
                 done = 0;
                 int off = 0;
-                int hdr = 0;
+                bool hdr = false;
                 int tagSize;
                 int p;
-                int fsz;
-                char* f;
-                int tl;
-                char* payload;
                 if (!gMp3Decoder && strncmp((char*)gMp3Buffer, "ID3", 3) == 0) {
                     // Actual header workspace; original organization remains unproven.
                     int lowBytes;
@@ -749,7 +745,7 @@ void* Mp3ThreadMain(void* arg) {
                     int shiftedLow;
                     int lastOctet;
                     int shiftedMiddle;
-                    u8* b = gMp3Buffer;
+                    const u8* b = gMp3Buffer;
                     int lowThreeBytes;
                     u16 ver = (b[3] << 8) | b[4];
                     shiftedMiddle = b[7] << 14;
@@ -769,6 +765,9 @@ void* Mp3ThreadMain(void* arg) {
                                 if (!gMp3Buffer[p]) {
                                     break;
                                 }
+                                int fsz;
+                                const char* f;
+                                int tl;
                                 // Partial-sum names unproven.
                                 int shiftedLow;
                                 int shiftedMiddle;
@@ -783,17 +782,17 @@ void* Mp3ThreadMain(void* arg) {
                                 fsz = lowThreeBytes + shiftedHigh;
                                 tl = fsz - 1;
                                 fsz += 10;
-                                f = (char*)&gMp3Buffer[p];
+                                f = (const char*)&gMp3Buffer[p];
                                 if (f[0] == 'T' && tl > 0) {
-                                    payload = f + 11;
+                                    const char* payload = f + 11;
                                     if (!strncmp(f, "TIT2", 4)) {
-                                        CopyMp3Text(gMp3TagInfo.title, 0x20, payload, tl);
+                                        CopyMp3Text(gMp3TagInfo.title, payload, tl);
                                     }
                                     if (!strncmp(f, "TPE1", 4)) {
-                                        CopyMp3Text(gMp3TagInfo.artist, 0x20, payload, tl);
+                                        CopyMp3Text(gMp3TagInfo.artist, payload, tl);
                                     }
                                     if (!strncmp(f, "TALB", 4)) {
-                                        CopyMp3Text(gMp3TagInfo.album, 0x20, payload, tl);
+                                        CopyMp3Text(gMp3TagInfo.album, payload, tl);
                                     }
                                 }
                                 p += fsz;
@@ -809,7 +808,7 @@ void* Mp3ThreadMain(void* arg) {
                         DebugPrint("mp3: header is too big for us! (%d >= %d)", tagSize, n);
                     }
                     pos += tagSize;
-                    hdr = 1;
+                    hdr = true;
                 }
                 if (!hdr) {
                     int found = 0;
