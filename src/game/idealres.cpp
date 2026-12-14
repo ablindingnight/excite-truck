@@ -11,7 +11,7 @@
 #include "game/moduletag.h"
 #include "game/red.h"
 #include "game/halfblack.h"
-#include "game/centerline.h"
+#include "game/idealline.h"
 #include "game/v2.h"
 
 #include "game/ease.h"
@@ -30,49 +30,6 @@ static inline void SwapV2(V2* v) {
 }
 
 #include "game/resext.h"
-
-struct ILPos {
-    IdealPoint* seg;
-    f32 t;
-    s32 mode;
-};
-
-struct TimeArray {
-    ~TimeArray(void) {
-        if (data) {
-            delete[] data;
-        }
-        data = 0;
-    }
-    f32* data;
-    s32 n;
-    s32 cap;
-};
-
-class CenterLine;
-
-class LineFollower {
-public:
-    ~LineFollower(void);
-
-    void* vtbl;     // offset 0x0
-    ILPos il;       // offset 0x4
-    u8 pad10[0x30];
-};
-
-class IdealFollower : public LineFollower {
-public:
-    IdealFollower(int withTimes, CenterLine* line);
-    ~IdealFollower(void) {}
-    void Start(V2* pos, V2* dir, int resetTimes, IdealPoint* start);
-    int Track(V2* pos, f32* progress);
-
-    f32 lateral;    // offset 0x40
-    u8 pad44[0xC];
-    TimeArray times;  // offset 0x50
-    u8 pad5C[0xC];
-};
-
 
 enum { FALSE_, TRUE_ };
 

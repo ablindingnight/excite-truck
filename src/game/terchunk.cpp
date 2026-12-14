@@ -86,12 +86,7 @@ s32 CreateFarModelInstance(const char* name) {
     return inst;
 }
 
-void UnloadTerChunkModel(s32* inst) {
-    if (*inst != -1) {
-        mrModelUnload(*inst);
-        *inst = -1;
-    }
-}
+void UnloadTerChunkModel(s32* inst) { UnloadModelHandle(inst); }
 
 int FindNearestTerChunk(const ValVec3* pos) {
     f32 best = 1e8f;

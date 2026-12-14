@@ -12,20 +12,6 @@
 
 struct CamFrame34 : RMtx {
     CamFrame34(void);
-    void Identity(void) {
-        rot.x.x = 1.0f;
-        rot.x.y = 0.0f;
-        rot.x.z = 0.0f;
-        rot.y.x = 0.0f;
-        rot.y.y = 1.0f;
-        rot.y.z = 0.0f;
-        rot.z.x = 0.0f;
-        rot.z.y = 0.0f;
-        rot.z.z = 1.0f;
-        pos.x = 0.0f;
-        pos.y = 0.0f;
-        pos.z = 0.0f;
-    }
     RMtx* Mtx(void) { return this; }
 };
 

@@ -102,12 +102,7 @@ void LoadSkyModel(void) {
     SetCurrentSky(gLoadedSkyModel);
 }
 
-void UnloadModelInstance(s32* inst) {
-    if (*inst != -1) {
-        mrModelUnload(*inst);
-        *inst = -1;
-    }
-}
+void UnloadModelInstance(s32* inst) { UnloadModelHandle(inst); }
 
 void UnloadSky(void) { UnloadModelInstance(&gLoadedSkyModel); }
 

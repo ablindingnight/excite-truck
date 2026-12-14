@@ -246,38 +246,18 @@ Obstacle* CreateTrackObstacle(void) {
 Obstacle::Obstacle(void) {}
 
 
-// A contact corner (corners.cpp), kept in a body's list at 0xD0.
-extern "C" Corner* AllocateCornerFromPool(void);  // new corner
-
-static inline void AddCorner(RigidBody* body, f32 x, f32 y, f32 z, f32 spring) {
-    RVec3 pos;
-    pos.x = x;
-    pos.y = y;
-    pos.z = z;
-    Corner* c = AllocateCornerFromPool();
-    c->pos = pos;
-    c->spring = spring;
-    c->friction = 0.5f;
-    c->vel.x = 0.0f;
-    c->vel.y = 0.0f;
-    c->vel.z = 0.0f;
-    c->damping = 0.0f;
-    c->next = body->contacts;
-    body->contacts = c;
-}
-
 extern "C" {
 
 // Puts a contact corner at each of the eight corners of a box with half extents (x, y, z).
 void CreateBoxCollisionCorners(RigidBody* p, f32 x, f32 y, f32 z, f32 spring) {
-    AddCorner(p, -x, y, -z, spring);
-    AddCorner(p, x, y, -z, spring);
-    AddCorner(p, -x, y, z, spring);
-    AddCorner(p, x, y, z, spring);
-    AddCorner(p, -x, -y, -z, spring);
-    AddCorner(p, x, -y, -z, spring);
-    AddCorner(p, -x, -y, z, spring);
-    AddCorner(p, x, -y, z, spring);
+    AddBodyCorner(p, RVec3(-x, y, -z), spring);
+    AddBodyCorner(p, RVec3(x, y, -z), spring);
+    AddBodyCorner(p, RVec3(-x, y, z), spring);
+    AddBodyCorner(p, RVec3(x, y, z), spring);
+    AddBodyCorner(p, RVec3(-x, -y, -z), spring);
+    AddBodyCorner(p, RVec3(x, -y, -z), spring);
+    AddBodyCorner(p, RVec3(-x, -y, z), spring);
+    AddBodyCorner(p, RVec3(x, -y, z), spring);
 }
 
 }  // extern "C"

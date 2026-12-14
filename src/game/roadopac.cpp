@@ -24,12 +24,7 @@ extern "C" {
 
 s32 LoadTextureIfExists(const char* name) { return LoadOptionalTexture(name); }
 
-void ForgetRoadOpacityTexture(s32* tex) {
-    if (*tex != -2) {
-        gxForgetTexture(*tex);
-        *tex = -2;
-    }
-}
+void ForgetRoadOpacityTexture(s32* tex) { ForgetOptionalTexture(tex); }
 
 s16 WorldToRoadOpacityPixel(int x) { return (x << 8) / 1024 + 0x80; }
 

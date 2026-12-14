@@ -76,12 +76,7 @@ extern "C" {
 
 s32 LoadUMatRoadTexture(const char* name) { return LoadOptionalTexture(name); }
 
-void ForgetRoadTexture(s32* tex) {
-    if (*tex != -2) {
-        gxForgetTexture(*tex);
-        *tex = -2;
-    }
-}
+void ForgetRoadTexture(s32* tex) { ForgetOptionalTexture(tex); }
 
 int IsIncludeDirective(ValueNode* n) { return !strcasecmp("include", n->GetName()); }
 

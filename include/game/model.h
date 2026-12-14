@@ -22,4 +22,11 @@ void fn_802C7AD4(void);
 }
 #endif
 
+static inline void UnloadModelHandle(s32* inst) {
+    if (*inst != -1) {
+        mrModelUnload(*inst);
+        *inst = -1;
+    }
+}
+
 #endif

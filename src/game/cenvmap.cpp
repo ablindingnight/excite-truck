@@ -447,12 +447,7 @@ void LoadEnvironmentMaps(int mode) {
     gDrawEnvMapThisFrame = 1;
 }
 
-void ForgetEnvMapTexture(s32* tex) {
-    if (*tex != -2) {
-        gxForgetTexture(*tex);
-        *tex = -2;
-    }
-}
+void ForgetEnvMapTexture(s32* tex) { ForgetOptionalTexture(tex); }
 
 void FreeEnvMaps(void) {
     gEnvMapsLoaded = 0;

@@ -253,12 +253,7 @@ extern "C" {
 
 s32 LoadGroundTexture(const char* name) { return LoadOptionalTexture(name); }
 
-void ForgetGroundTexture(s32* tex) {
-    if (*tex != -2) {
-        gxForgetTexture(*tex);
-        *tex = -2;
-    }
-}
+void ForgetGroundTexture(s32* tex) { ForgetOptionalTexture(tex); }
 
 int GetCrystalMode(void) { return GetUMatGlobalParams()->GetBool("crystal_mode", 0); }
 
