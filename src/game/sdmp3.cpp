@@ -558,6 +558,12 @@ static inline int Min(int a, int b) {  // name unproven
 }
 
 
+static inline void AdvanceMp3Frame(int& pos, int& off, s32 used, s32 pcm) {
+    pos += used;
+    off += used;
+    gMp3WritePosition += pcm;
+}
+
 /* Helper name unproven */ // complete decode loop. Sets the caller's progress flag when a frame is used;
 // the scan scratch (skip, i) is still the caller's.
 static inline void PumpMp3Frames(int n, s32 pcm, MP3Info& info, int off, int& pos, int& errs, int& done,
@@ -594,9 +600,7 @@ static inline void PumpMp3Frames(int n, s32 pcm, MP3Info& info, int off, int& po
         s32 rc = TMCCMP3Decode(gMp3Decoder, (s16*)(gPcmBuffer + gMp3WritePosition), gMp3Buffer + off,
                                0x780, info.pcmBytes, &used, 0);
         if (rc == kMp3NoErr) {
-            pos += used;
-            off += used;
-            gMp3WritePosition += pcm;
+            AdvanceMp3Frame(pos, off, used, pcm);
         } else {
             errs++;
             DebugPrint("mp3: TMCCMP3Decode returns %d (%s) c=%d", rc, GetErrorString(rc), used);
@@ -604,9 +608,7 @@ static inline void PumpMp3Frames(int n, s32 pcm, MP3Info& info, int off, int& po
                 done = 1;
                 return;
             }
-            pos += used;
-            off += used;
-            gMp3WritePosition += pcm;
+            AdvanceMp3Frame(pos, off, used, pcm);
         }
         decoded = 1;
         CompactMp3Buffer();
