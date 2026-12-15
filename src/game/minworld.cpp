@@ -22,7 +22,6 @@
 // Ring radius (name unproven). A whole number, so MWCC keeps the load.
 const f32 kMWRingRadius = 325;
 
-// MWVec3: valvec3.h's ValVec3.
 struct MWVec4 {
     MWVec4(void) {}
     // PROVISIONAL real XYZ-vector conversion; W remains unspecified as before.
@@ -63,7 +62,6 @@ struct MWWheel {
     u8 padC[0x10 - 0xC];
 };
 
-// MWV3: rvec.h's RVec3.
 // Per-body wheel state (0x1F0).
 struct MWWheels {
     MVec4 drop;  // offset 0x0
@@ -128,11 +126,6 @@ static inline void Perp(V2* v) {
     v->y = t;
 }
 
-static inline void XZ(ValVec3* o, const V2* v) {
-    o->x = v->x;
-    o->y = 0.0f;
-    o->z = v->y;
-}
 
 static inline void Scale3(ValVec3* o, f32 k) {
     o->x *= k;
@@ -148,12 +141,12 @@ void GetRandomRingFrame(MWMtx* ring_frame) {
     d.x = 1.0f;
     d.y = 0.0f;
     Rotate2D(&d, a);
-    XZ(&ring_frame->pos, &d);
+    FromGround(&ring_frame->pos, &d);
     Scale3(&ring_frame->pos, kMWRingRadius);
     ring_frame->pos.y = 4.0f + GetHeightfieldHeight(0, ring_frame->pos.x, ring_frame->pos.z);
-    XZ(&ring_frame->x, &d);
+    FromGround(&ring_frame->x, &d);
     Perp(&d);
-    XZ(&ring_frame->z, &d);
+    FromGround(&ring_frame->z, &d);
     PSVECCrossProduct(&ring_frame->z, &ring_frame->x, &ring_frame->y);
 }
 

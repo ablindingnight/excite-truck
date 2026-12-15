@@ -29,7 +29,6 @@ struct SmokeEntry {
     u8 active;      // offset 0xC
 };
 
-// SmokePart: vecmatrix.h's VecMatrix.
 struct SmokeModel {
     u8 pad0[0x24];
     s32 nParts;  // offset 0x24

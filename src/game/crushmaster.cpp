@@ -105,7 +105,6 @@ extern "C" GameSound* CreateSound2D(const char* name, int a);
 
 extern "C" RaceCarRec* GetRaceCarRec(int id);
 
-// Camera: common.h's PlainValMatrix.
 extern "C" {
 void DetachWheelFromCar(RaceCarRec* car, int wheel_index);
 }
@@ -193,7 +192,6 @@ public:
     }
     ~CrushResults(void) { Unload(); }
     void Update(int score, int kills, int bonus);
-    void Reset(void);
     void Load(void);
     void Init(void);
 };
@@ -672,27 +670,6 @@ inline void CrushMaster::LoadOverlays(void) {
                 gCrushTuningValues.speedB / 0.44444445f, gCrushTuningValues.speedATime, gCrushTuningValues.speedBTime);
 }
 
-inline void CrushResults::Reset(void) {
-    state = 0;
-    start = -1.0f;
-    accept_skip = 1;
-    continue_pressed = 0;
-    noBonus = 0;
-    time_left_event = 0;
-    time_bonus_event = 0;
-    grade_event = 0;
-    final_score_event = 0;
-    if (layout) {
-        layout->StopAll();
-    }
-    StopSound(sBonus);
-    StopSound(sNoBonus);
-    StopSound(result_sound);
-    result_sound_played = 0;
-    StopSound(transition_sound);
-    StopSound(levelup_sound);
-    StopSound(timeout_sound);
-}
 
 inline void CrushResults::Load(void) {
     ValueBinding bindings[16] = {

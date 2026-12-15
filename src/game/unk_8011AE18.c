@@ -588,15 +588,11 @@ void RADCB_register_callback(void *handler, void *node, s32 tick_callback, s32 d
     OSRestoreInterrupts(level);
 }
 
-// The handler and request come in as integers (PtrInt): retail's register order needs int-typed formals copied to
-// pointer locals (pointer formals colour differently, tried 2026-11-16).
-s32 RADCB_unregister_callback(PtrInt handler, PtrInt callback_node, s32 flags) {
+s32 RADCB_unregister_callback(void *handler, void *callback_node, s32 flags) {
     s32 result = 0;
-    RadCbHandler *owner;
-    RadCbNode *node;
+    RadCbHandler *owner = (RadCbHandler *)handler;
+    RadCbNode *node = (RadCbNode *)callback_node;
     s32 level;
-    owner = (RadCbHandler *)handler;
-    node = (RadCbNode *)callback_node;
     if (handler != 0 && callback_node != 0 && node->done != 0 && node->tick != 0) {
         level = OSDisableInterrupts();
         if (remove_cb_from_list(owner, node) != 0) {
@@ -611,8 +607,8 @@ s32 RADCB_unregister_callback(PtrInt handler, PtrInt callback_node, s32 flags) {
     return result;
 }
 
-s32 RADCB_unregister_2_callbacks(s32 arg0, s32 arg1, void *arg2, s32 arg3, s32 arg4) {
-    s32 temp = RADCB_unregister_callback((PtrInt)arg2, arg3, arg4) << 1;
+s32 RADCB_unregister_2_callbacks(void *arg0, void *arg1, void *arg2, void *arg3, s32 arg4) {
+    s32 temp = RADCB_unregister_callback(arg2, arg3, arg4) << 1;
     s32 result = RADCB_unregister_callback(arg0, arg1, arg4);
     return result | temp;
 }

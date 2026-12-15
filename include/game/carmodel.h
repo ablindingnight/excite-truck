@@ -122,4 +122,9 @@ public:
     virtual int vf28(void);
 };
 
+extern CarModel* gCarModels[8];  // the race's cars
+
+// Car i's model, or 0 past the last one. Helper name unproven
+inline CarModel* CarAt(u32 i) { return i < 8 ? gCarModels[i] : 0; }
+
 #endif

@@ -475,7 +475,6 @@ f32 GetTvCameraFov(TvCamera* tv) {
 
 #include "game/words12.h"
 #include "game/ease.h"
-// CamFrame: common.h's PlainValMatrix.
 extern "C" {
 void UpdateChaseCameraUsingPreviousMode(int to, CamRec* cam);
 void TransformPointByMtx(u8* out, const f32* v, const u8* frame);

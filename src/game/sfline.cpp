@@ -56,7 +56,7 @@ void UpdateAndDrawLapBanner(void);
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
 
-static inline void SFCorner(V2* q, V2* o, V2* a, V2* b, f32 s, f32 t) {
+static inline void SFCorner(V2* q, V2* o, const V2* a, const V2* b, f32 s, f32 t) {
     q->x = o->x + a->x * s;
     q->y = o->y + a->y * s;
     q->x += b->x * t;
@@ -72,7 +72,7 @@ V2 gSFLineAcross;  // across the track
 
 extern "C" {
 
-void DrawSFLineSquare(s16* h, V2* o, V2* a, V2* __restrict b, f32 size, f32 alpha, int white) {
+void DrawSFLineSquare(s16* h, V2* o, const V2* a, const V2* b, f32 size, f32 alpha, int white) {
     if (white && !((f32)__fabs(alpha) <= __float_epsilon[0])) {
         int al = ClampByte(Round(255.0f * alpha));
         u32 c = (u8)-white;

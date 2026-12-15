@@ -335,7 +335,7 @@ void GotoFrame(struct StreamPlayer *player, s32 next);
 u32 dosilence(struct StreamTrack *track);
 s32 RADTimerRead(void);
 void close_audio_decoder(s32 decoder);
-s32 RADCB_unregister_2_callbacks(s32 arg0, s32 arg1, void *arg2, s32 arg3, s32 arg4);
+s32 RADCB_unregister_2_callbacks(void *arg0, void *arg1, void *arg2, void *arg3, s32 arg4);
 void RADCB_suspend_callback(void *handler, void *callback_node);
 void radfree(void *allocation);
 #ifndef __cplusplus  /* PORT: C++ units get the C library's void* memset */

@@ -12,6 +12,7 @@
 #include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/halfblack.h"
+#include "game/strcopy.h"
 #include <string.h>  // strlen as the intrinsic: the cursor read before it is reused after it (Key's delete loop)
 #include "game/menustate.h"
 #include "game/mathutil.h"
@@ -124,7 +125,6 @@ extern char gProfileSelectSlotNames[4][18];
 extern char gProfileSelectInfo[4][100];
 // Achievement result is retained as an opaque register-sized word: both this
 // build's producer and consumer are four-byte stubs, so no pointee type is inferred.
-static inline void ProfileCopyLabelNew(const char* src,int n,char* dst){while((*dst++=*src++)!=0){if(--n<=0){dst[-1]=0;break;}}}
 
 
 extern const char lbl_80344120[40];
@@ -301,14 +301,14 @@ void InitializePlayerProfiles(int emptyAvailable) {
         char* description = gProfileSelectInfo[slot];
         if (IdentIsSlotEmpty(slot)) {
             const char* src = GetLocalizedString("PlayerName:EMPTY");
-            ProfileCopyLabelNew(src,18,name);
+            SafeStrCopy(name, src, 18);
             memset(description, 0, 100);
             gProfileSlotAvailable[slot] = emptyAvailable;
         } else {
             char key[100];
             SafeSprintf(key, 100, "PlayerName:%d", slot + 1);
             const char* src = GetLocalizedString(key);
-            ProfileCopyLabelNew(src,18,name);
+            SafeStrCopy(name, src, 18);
             FormatIntegerBuffer(description, 100, AchievementsGetForSlot(0, slot));
             gProfileSlotAvailable[slot] = 1;
         }

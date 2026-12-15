@@ -10,7 +10,7 @@
 
 #include "game/common.h"
 #include "game/ground.h"
-#include "game/vecmul.h"
+#include "game/vec3_inl.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 
@@ -21,9 +21,7 @@
 #include "game/psys.h"
 #include "game/collvol.h"
 #include "game/rigid.h"
-#include "game/camframe34.h"
-#include "game/vpos.h"
-#include "game/math_types.h"
+#include "game/mat3_inl.h"
 #include "game/carbody.h"
 #include "game/mathutil.h"
 #include "game/tscale.h"
@@ -74,9 +72,7 @@ public:
     RVec3 dir;     // offset 0x26C
 };
 
-// CVec: rvec.h's RVec3.
 struct PanelVert {
-    PanelVert(void);
     RVec3 p;  // offset 0x0
     f32 u;    // offset 0xC
     f32 v;    // offset 0x10
@@ -115,19 +111,13 @@ void* operator new(size_t size, const char* name);
 void operator delete(void* p);
 
 namespace {
-extern const f32 kNegate;
 extern const f32 kPanelShapeRadius;
 // Radius query (name/API unproven), parsed before its initializer is visible.
 static inline f32 PanelShapeRadius() { return kPanelShapeRadius; }
-extern const f32 kPanelU;
-extern const f32 kPanelV;
-extern const f32 kAxisTolerance;
 }
 
 extern "C" {
-void CopyMatrix34(RMtx* dest, const RMtx* src);
-f32 SquareFloat(f32 x);
-void CopyVec3(RVec3* dst, const RVec3* src);
+inline f32 SquareFloat(f32 x) { return x * x; }
 void SetRMtxIdentity(RMtx* m);
 
 void* CreatePSysObj(int verts, int edges, int links);
@@ -136,30 +126,6 @@ void InitPSys(void* sys, int vertex_count, PanelVert* vertices, int edge_count, 
 void SetPanelVelocity(void* sys, const RVec3* vel, const RVec3* center, const RVec3* avel);
 int GetGroundAt(s16* h, RVec3* p, RVec3* n, s32* id);
 
-void AddVec3(RVec3* out, const RVec3* a, const RVec3* b);
-void fn_801BFEB0(PanelVert* v);
-s16* GetVolumeGroundHint(CollVolume* volume);
-void SetVec3Xyz(RVec3* v, f32 x, f32 y, f32 z);
-void SetCollVolumeMatrix(CollVolume* volume, const RMtx* m);
-void MoveFrameLocal(RMtx* m, const RVec3* v);
-void UpdateSphereCenter(CollShape* shape, const RVec3* center);
-u32 GetCollisionShapeType(CollShape* shape);
-CollShape* GetCollVolumeShape(CollVolume* volume, int i);
-void ScaleVector(RVec3* out, const RVec3* v, f32 s);
-void SetCollVolumeOffset(CollVolume* volume, const RVec3* off);
-s32 fn_801C0168(RigidBody* car);
-s32 GetPanelCarModel(RigidBody* car);
-f32 GetPanelTime(void);
-void CalculateRelativeTransform(RMtx* out, const RMtx* a, const RMtx* b);
-void CalculatePanelMatrix(PanelVol* panel, RMtx* out, const RVec3* pts);
-void TransformPointByMtx(RVec3* out, const RVec3* v, const RMtx* m);
-const RVec3* GetBodyAngVel(RigidBody* car);
-void MulRigidMtx(RMtx* out, const RMtx* a, const RMtx* b);
-void ResetMat3Scale(Mat3* m);
-void OrthonormalizeMatrix(Mat3* m);
-f32 GetVec3SquaredLength(const ValVec3* v);
-void CalculateVectorCrossProduct(ValVec3* out, const ValVec3* a, const ValVec3* b);
-void SubtractVec3(ValVec3* out, const RVec3* a, const RVec3* b);
 }
 
 
@@ -192,17 +158,92 @@ inline PanelVol::PanelVol(void) {
 
 extern "C" {
 
+// Stands in for a function the linker stripped: the unit's constant pool starts with 0 and 1, which nothing before
+// ShedPanel's -1 uses. What it did is unknown.
+int fn_panelvol_Consts(f32 x) { return (x == 0.0f) + (x == 1.0f); }
+
 PanelVol* CreatePanelVolume(void) { return new ("panel") PanelVol; }
 
-// The vector with retail's out-of-line empty default constructor (game/vec3_init.h's Vec3Storage), declared here on
-// the panel's RVec3.
-struct Vec3Storage : RVec3 {
-    Vec3Storage(void);
-};
 
-inline PanelVert::PanelVert(void) { fn_801BFEB0(this); }
+inline f32 GetPanelTime(void) { return gPhysicsTime; }
 
-static inline f32 PanelSurfaceOffset(void) { return kPanelV; }
+inline s32 GetPanelCarModel(RigidBody* car) { return ((CarBody*)car)->model; }
+
+inline s32 fn_801C0168(RigidBody* car) { return ((CarBody*)car)->f5A4; }
+
+inline void SetCollVolumeOffset(CollVolume* volume, const RVec3* off) {
+    volume->offset = *off;
+    volume->CollVolume::PostUpdate();
+}
+
+inline CollShape* GetCollVolumeShape(CollVolume* volume, int i) {
+    if (i >= 0 && i < volume->nAdded) {
+        return volume->sub[i];
+    }
+    return 0;
+}
+
+inline u32 GetCollisionShapeType(CollShape* shape) { return shape->type; }
+
+inline void UpdateSphereCenter(CollShape* shape, const RVec3* center) {
+    SphereShape* sphere = (SphereShape*)shape;
+    sphere->center.x = center->x;
+    sphere->center.y = center->y;
+    sphere->center.z = center->z;
+    if (sphere->owner) {
+        AddCollVolumeOffset((u8*)sphere->owner, &sphere->center);
+    }
+}
+
+inline void MoveFrameLocal(RMtx* m, const RVec3* v) {
+    RVec3 t;
+    MulVec(&t, v, &m->rot.x);
+    m->pos.x = m->pos.x + t.x;
+    m->pos.y = m->pos.y + t.y;
+    m->pos.z = m->pos.z + t.z;
+}
+
+inline void SetCollVolumeMatrix(CollVolume* volume, const RMtx* m) {
+    volume->mtx = *m;
+    volume->Transform();
+}
+
+inline s16* GetVolumeGroundHint(CollVolume* volume) { return volume->hint; }
+
+inline void CalculateVectorCrossProduct(ValVec3* out, const ValVec3* a, const ValVec3* b) { PSVECCrossProduct(a, b, out); }
+
+inline void OrthonormalizeMatrix(Mat3* m) { Orthonormalize(m); }
+
+inline void ResetMat3Scale(Mat3* m) { m->SetScale(1.0f); }
+
+inline void MulRigidMtx(RMtx* out, const RMtx* a, const RMtx* b) {
+    TransformPointByMtx(&out->pos, a->pos, b);
+    Mat3Mul(&out->rot, &a->rot, &b->rot);
+}
+
+inline void CalculatePanelMatrix(PanelVol* panel, RMtx* out, const RVec3* pts) {
+    RMtx m;
+    m.pos = pts[panel->org];
+    SubtractVec3(&m.rot.x, &pts[panel->e0b], &pts[panel->e0a]);
+    SubtractVec3(&m.rot.y, &pts[panel->e1b], &pts[panel->e1a]);
+    CalculateVectorCrossProduct(&m.rot.z, &m.rot.x, &m.rot.y);
+    if (GetVec3SquaredLength(&m.rot.z) > SquareFloat(0.01f)) {
+        OrthonormalizeMatrix(&m.rot);
+    } else {
+        ResetMat3Scale(&m.rot);
+    }
+    MulRigidMtx(out, &panel->rest, &m);
+}
+
+// out = a relative to b: a's basis times b's transposed basis, and a's position in b's frame.
+inline void CalculateRelativeTransform(RMtx* out, const RMtx* a, const RMtx* b) {
+    RMat33 t = b->rot;
+    t.Transpose();
+    MultiplyMat3(&out->rot, &a->rot, &t);
+    InverseTransformPoint(&out->pos, &a->pos, b);
+}
+
+inline const RVec3* GetBodyAngVel(RigidBody* car) { return &car->avel; }
 
 static inline void SetupPanel(PanelVol* panel, RigidBody* car, s32 part, const RVec3* off, const RVec3* lo, const RVec3* hi, int n, const s32*& ids) {
     int i;
@@ -212,25 +253,24 @@ static inline void SetupPanel(PanelVol* panel, RigidBody* car, s32 part, const R
     panel->part = part;
     panel->car = fn_801C0168(panel->owner);
     SetCollVolumeOffset(panel, off);
-    Vec3Storage neg;
-    ScaleVector(&neg, off, kNegate);
+    RVec3 neg;
+    ScaleVector(&neg, off, -1.0f);
     CollShape* shape = GetCollVolumeShape(panel, 0);
     if (shape && GetCollisionShapeType(shape) == 'SPHR') {
         UpdateSphereCenter(shape, &neg);
     }
-    RMtx m;
-    CopyMatrix34(&m, car->World());
+    RMtx m = *car->World();
     MoveFrameLocal(&m, &neg);
     SetCollVolumeMatrix(panel, &m);
-    SetVec3Xyz(&panel->vel, 0.0f, 0.0f, 0.0f);
-    SetVec3Xyz(&panel->avel, 0.0f, 0.0f, 0.0f);
+    panel->vel.Set(0.0f, 0.0f, 0.0f);
+    panel->avel.Set(0.0f, 0.0f, 0.0f);
     ResetGroundHint(GetVolumeGroundHint(panel));
     PanelVert verts[4];
     PanelEdge edges[6] = {
         {0, 1, 0, 0}, {1, 3, 0, 0}, {3, 2, 0, 0}, {2, 0, 0, 0}, {0, 3, 0, 0}, {1, 2, 0, 0},
     };
-    Vec3Storage a;
-    Vec3Storage b;
+    RVec3 a;
+    RVec3 b;
     AddVec3(&a, lo, off);
     AddVec3(&b, hi, off);
     panel->org = 0;
@@ -249,18 +289,18 @@ static inline void SetupPanel(PanelVol* panel, RigidBody* car, s32 part, const R
         xb = 4;
     }
     for (i = 0; i < 4; i++) {
-        VPos c((i & xb) ? a.x : b.x, (i & yb) ? a.y : b.y, (i & zb) ? a.z : b.z);
-        TransformPointByMtx(&verts[i].p, &c, &m);
-        verts[i].u = kPanelU;
-        verts[i].v = kPanelV;
+        RVec3 c((i & xb) ? a.x : b.x, (i & yb) ? a.y : b.y, (i & zb) ? a.z : b.z);
+        TransformPointByMtx(&verts[i].p, c, &m);
+        verts[i].u = Lb(10.0f);
+        verts[i].v = In(5.0f);
     }
-    Vec3Storage pts[4];
+    RVec3 pts[4];
     for (int k = 0; k < 4; k++) {
-        CopyVec3(&pts[k], &verts[k].p);
+        pts[k] = verts[k].p;
     }
-    CamFrame34 frame;
-    CalculatePanelMatrix(panel, frame.Mtx(), pts);
-    CalculateRelativeTransform(&panel->rest, &m, frame.Mtx());
+    RMtx frame;
+    CalculatePanelMatrix(panel, &frame, pts);
+    CalculateRelativeTransform(&panel->rest, &m, &frame);
     PanelLink links[2];
     for (i = 0; i < n; ids++, i++) {
         links[i].id = *ids;
@@ -303,106 +343,6 @@ int ShedPanel(RigidBody* car, s32 part, const RVec3* off, const RVec3* lo, const
     return 0;
 }
 
-const RVec3* GetBodyAngVel(RigidBody* car) { return &car->avel; }
-
-// out = a relative to b: a's basis times b's transposed basis, and a's position in b's frame.
-void CalculateRelativeTransform(RMtx* out, const RMtx* a, const RMtx* b) {
-    RMat33 t = b->rot;
-    t.Transpose();
-    const Mat3* tp = &t;
-    MultiplyMat3(&out->rot, &a->rot, tp);
-    RVec3* op = &out->pos;
-    op->x = a->pos.x - b->pos.x;
-    op->y = a->pos.y - b->pos.y;
-    op->z = a->pos.z - b->pos.z;
-    const ValVec3* r = &b->rot.x;
-    f32 x = Dot3(op->x, r[0].x, op->y, r[0].y, op->z, r[0].z);
-    f32 y = Dot3(op->x, r[1].x, op->y, r[1].y, op->z, r[1].z);
-    f32 z = Dot3(op->x, r[2].x, op->y, r[2].y, op->z, r[2].z);
-    op->x = x;
-    op->y = y;
-    op->z = z;
-}
-
-void CalculatePanelMatrix(PanelVol* panel, RMtx* out, const RVec3* pts) {
-    RMtx m;
-    m.pos = pts[panel->org];
-    SubVec(&m.rot.x, &pts[panel->e0b], &pts[panel->e0a]);
-    SubVec(&m.rot.y, &pts[panel->e1b], &pts[panel->e1a]);
-    PSVECCrossProduct(&m.rot.x, &m.rot.y, &m.rot.z);
-    if (PSVECDotProduct(&m.rot.z, &m.rot.z) > kAxisTolerance) {
-        Orthonormalize(&m.rot);
-    } else {
-        m.rot.SetScale(1.0f);
-    }
-    TransformPointByMtx(&out->pos, &panel->rest.pos, &m);
-    Mat3Mul(&out->rot, &panel->rest.rot, &m.rot);
-}
-
-void TransformPointByMtx(RVec3* out, const RVec3* v, const RMtx* m) {
-    MulVec(out, v, &m->rot.x);
-    out->x += m->pos.x;
-    out->y += m->pos.y;
-    out->z += m->pos.z;
-}
-
-void AddVec3(RVec3* out, const RVec3* a, const RVec3* b) { AddVec(out, a, b); }
-
-void fn_801BFEB0(PanelVert* v) {}
-
-s16* GetVolumeGroundHint(CollVolume* volume) { return volume->hint; }
-
-void SetVec3Xyz(RVec3* v, f32 x, f32 y, f32 z) { SetVec(v, x, y, z); }
-
-void SetCollVolumeMatrix(CollVolume* volume, const RMtx* m) {
-    volume->mtx = *m;
-    volume->Transform();
-}
-
-void MoveFrameLocal(RMtx* m, const RVec3* v) {
-    RVec3 t;
-    MulVec(&t, v, &m->rot.x);
-    m->pos.x = m->pos.x + t.x;
-    m->pos.y = m->pos.y + t.y;
-    m->pos.z = m->pos.z + t.z;
-}
-
-void UpdateSphereCenter(CollShape* shape, const RVec3* center) {
-    SphereShape* sphere = (SphereShape*)shape;
-    sphere->center.x = center->x;
-    sphere->center.y = center->y;
-    sphere->center.z = center->z;
-    if (sphere->owner) {
-        AddCollVolumeOffset((u8*)sphere->owner, &sphere->center);
-    }
-}
-
-u32 GetCollisionShapeType(CollShape* shape) { return shape->type; }
-
-CollShape* GetCollVolumeShape(CollVolume* volume, int i) {
-    if (i >= 0 && i < volume->nAdded) {
-        return volume->sub[i];
-    }
-    return 0;
-}
-
-void ScaleVector(RVec3* out, const RVec3* v, f32 s) {
-    out->x = v->x * s;
-    out->y = v->y * s;
-    out->z = v->z * s;
-}
-
-void SetCollVolumeOffset(CollVolume* volume, const RVec3* off) {
-    volume->offset = *off;
-    volume->CollVolume::PostUpdate();
-}
-
-s32 fn_801C0168(RigidBody* car) { return ((CarBody*)car)->f5A4; }
-
-s32 GetPanelCarModel(RigidBody* car) { return ((CarBody*)car)->model; }
-
-f32 GetPanelTime(void) { return gPhysicsTime; }
-
 }  // extern "C"
 
 PanelVol::~PanelVol(void) {
@@ -415,26 +355,17 @@ namespace {
 template <class T> struct PanelAllocTag {
     static char text[];
 };
-
-// Define these values in their emission order to match the float pool.
-const f32 kNegate = -1.0f;
-const f32 kPanelU = Lb(10.0f);
-const f32 kPanelV = In(5.0f);
-const f32 kAxisTolerance = 0.0001f;
 }
 
 void PanelVol::Init(BodyDesc* d) {
-    RVec3 c;
-    RVec3 b;
-    RVec3 a;
     RigidDesc desc;
     memset(&desc, 0, sizeof(desc));
     desc.size = sizeof(desc);
     desc.kind = d->kind;
     desc.mass = Lb(100.0f);
-    desc.ix = 4.227986812591553f;
-    desc.iy = 4.227986812591553f;
-    desc.iz = 4.227986812591553f;
+    desc.ix = Lb(100.0f) * Sq(Ft(1.0f));
+    desc.iy = Lb(100.0f) * Sq(Ft(1.0f));
+    desc.iz = Lb(100.0f) * Sq(Ft(1.0f));
     RigidBody::Init(&desc);
     f1FC = 0.0f;
     f200 = 0.0f;
@@ -442,9 +373,7 @@ void PanelVol::Init(BodyDesc* d) {
     f208 = 0.0f;
     f20C = 3.0f;
     f210 = -0.2f;
-    c.x = 0.0f;
-    a.y = 0.0f;
-    b.z = 0.0f;
+    RVec3 c(0.0f, 0.0f, 0.0f);
     CollShape* shape = new (PanelAllocTag<PanelVol>::text) RagdollShape(&mtx, strip, this, PanelShapeRadius());
     AddShape(shape);
     b1E8 = 0;
@@ -507,7 +436,7 @@ void PanelVol::Update(void) {
         return;
     }
     f32 xv = nrm.x;
-    const f32 k = PanelSurfaceOffset();
+    f32 k = In(5.0f);
     p.x += xv * k;
     p.y += nrm.y * k;
     p.z += nrm.z * k;
@@ -528,43 +457,11 @@ void PanelVol::Update(void) {
 
     }
     RMtx w;
-    CamFrame34 m;
-    CopyVec3(&m.Mtx()->pos, &pts[org]);
-    SubtractVec3(&m.Mtx()->rot.x, &pts[e0b], &pts[e0a]);
-    SubtractVec3(&m.Mtx()->rot.y, &pts[e1b], &pts[e1a]);
-    CalculateVectorCrossProduct(&m.Mtx()->rot.z, &m.Mtx()->rot.x, &m.Mtx()->rot.y);
-    f32 eps = SquareFloat(0.01f);
-    if (GetVec3SquaredLength(&m.Mtx()->rot.z) > eps) {
-        OrthonormalizeMatrix(&m.Mtx()->rot);
-    } else {
-        ResetMat3Scale(&m.Mtx()->rot);
-    }
-    MulRigidMtx(&w, &rest, m.Mtx());
+    CalculatePanelMatrix(this, &w, pts);
     mtx = w;
     Transform();
 }
 
-extern "C" {
-
-void MulRigidMtx(RMtx* out, const RMtx* a, const RMtx* b) {
-    MulVec(&out->pos, &a->pos, &b->rot.x);
-    out->pos.x += b->pos.x;
-    out->pos.y += b->pos.y;
-    out->pos.z += b->pos.z;
-    MultiplyMat3(&out->rot, &a->rot, &b->rot);
-}
-
-void ResetMat3Scale(Mat3* m) { m->SetScale(1.0f); }
-
-void OrthonormalizeMatrix(Mat3* m) { Orthonormalize(m); }
-
-f32 GetVec3SquaredLength(const ValVec3* v) { return PSVECDotProduct(v, v); }
-
-void CalculateVectorCrossProduct(ValVec3* out, const ValVec3* a, const ValVec3* b) { PSVECCrossProduct(a, b, out); }
-
-void SubtractVec3(ValVec3* out, const RVec3* a, const RVec3* b) { SubVec(out, a, b); }
-
-}  // extern "C"
 
 
 void PanelVol::FillDrawState(u8* buf) {

@@ -18,17 +18,19 @@
 #include "game/menu.h"
 #include "game/halfblack.h"
 #include "game/mathutil.h"
+#include "game/sqrtf.h"
+#include "game/trigf.h"
 #include "macros.h"
 #include "game/menustate.h"
 #include "game/buildquery.h"
 #include <string.h>
-#include "game/vec3_init.h"
-#include "game/vpos.h"
+#include "game/rvec.h"
 #include "game/math_types.h"
 #include "game/mat3_inl.h"
+#include "game/vec3_inl.h"
+#include "game/uicontext.h"
 #include <math.h>
 
-#define F32(p, o) (*(f32*)((u8*)(p) + (o)))
 
 // Interface of UIObjectsImpl (uiobjs.cpp).
 class UIObjects {
@@ -145,7 +147,7 @@ extern f32 __float_epsilon[];  // FLT_EPSILON
 extern "C" void StopSpecialUiAnime(const char* name);
 extern u8 gAchievementDemo;     // demo: show every category one step ahead
 extern f32 gTrophyAngle;     // trophy spin angle
-extern f32 gTrophyViewDir[3];  // smoothed view direction
+extern ValVec3 gTrophyViewDir;  // smoothed view direction
 
 // Fixed-capacity name buffer (original class name unknown).
 // CopyFrom is a bounded copy that always terminates.
@@ -173,15 +175,7 @@ class AchievementTrophyModel : public MenuCustomView {
 public:
     AchievementTrophyModel(void) {
         handle = -1;
-        rot[0] = 1.0f;
-        rot[1] = 0.0f;
-        rot[2] = 0.0f;
-        rot[3] = 0.0f;
-        rot[4] = 1.0f;
-        rot[5] = 0.0f;
-        rot[6] = 0.0f;
-        rot[7] = 0.0f;
-        rot[8] = 1.0f;
+        rot.Identity();
         model[0] = 0;
         level[0] = 0;
         env = LoadTextureByName("tr_env.tex", 0);
@@ -200,21 +194,9 @@ public:
     virtual void Load(const char* name);
     virtual void Update(int x, int y, int w, int h, f32 dt);
     virtual void Draw(void);
-    // Inline boundary supported by MWCC inline size budget: Turn and Mat3Mul return 513
-    // against 512 (capped results, not full sizes). Pasting with definitions loses Mat3Mul x2,
-    // LerpVec3 (53), fn_8025AD88 x2 (1), smooth_trophy_view_direction (60), fn_8025ADF4 (4).
-    // Distinct bodies/rows: visible_work 569, ordinary_methods 521, forward_math 566,
-    // budget_buttons_valid_first 574, budget_switch_named_geometry 593. ordinary_methods
-    // sees only Mat3Mul's definition and loses only its two calls. Evidence: REPORT_L.md, runs/L.
-    // Original helper structure and name unconfirmed.
+    // Name unproven.
     void Turn(f32 dt);
-    // Inline boundary supported by MWCC inline size budget: Place and Mat3Mul return 513
-    // against 512 (capped results, not full sizes). Pasting with definitions loses Mat3Mul,
-    // fn_8025B134 (0), fn_8025B0E8 (19), fn_8025B0C4 (4), GetRangeMidpoint x3 (17).
-    // Distinct bodies/rows: visible_work 302, ordinary_methods 253, forward_math 299,
-    // budget_buttons_valid_first 311, budget_switch_named_geometry 299 (different bytes).
-    // ordinary_methods sees only Mat3Mul's definition and loses only it. Evidence: REPORT_L.md, runs/L.
-    // Original helper structure and name unconfirmed.
+    // Name unproven.
     void Place(void);
 
     char model[50];    // offset 0x4
@@ -222,8 +204,8 @@ public:
     bool shown;        // offset 0x4A
     s32 levelNum;      // offset 0x4C
     s32 handle;        // offset 0x50
-    f32 xform[12];     // offset 0x54
-    f32 rot[9];        // offset 0x84
+    RMtx xform;        // offset 0x54
+    Mat3 rot;          // offset 0x84
     u8* env;           // offset 0xA8
 };
 
@@ -601,9 +583,9 @@ int DrawAchievementTrophyView(AchView* av);
 // Tally run: every category that changed since the last visit counts up in turn.
 void TallyRunAchievements(void) {
     LoadAchievementSounds();
-    gTrophyViewDir[0] = 0.0f;
-    gTrophyViewDir[1] = -1.0f;
-    gTrophyViewDir[2] = 0.0f;
+    gTrophyViewDir.x = 0.0f;
+    gTrophyViewDir.y = -1.0f;
+    gTrophyViewDir.z = 0.0f;
     gTrophyAngle = DegToRad(18.0f);
     int i = 0;
     /* PROVISIONAL (game/buildquery.h, FACTS 2026-11-17 02:20 and 13:40): retail scheduled the statements up to
@@ -626,9 +608,9 @@ void TallyRunAchievements(void) {
 // Browse run: left/right page through the categories until the player backs out.
 void MenuDoAchievementsViewer(void) {
     LoadAchievementSounds();
-    gTrophyViewDir[0] = 0.0f;
-    gTrophyViewDir[1] = -1.0f;
-    gTrophyViewDir[2] = 0.0f;
+    gTrophyViewDir.x = 0.0f;
+    gTrophyViewDir.y = -1.0f;
+    gTrophyViewDir.z = 0.0f;
     gTrophyAngle = DegToRad(18.0f);
     int i = 0;
     int run = 1;
@@ -660,24 +642,13 @@ void MenuDoAchievementsViewer(void) {
 
 }  // extern "C"
 
-#define IDENTITY(r)  \
-    (r)[0] = 1.0f;   \
-    (r)[1] = 0.0f;   \
-    (r)[2] = 0.0f;   \
-    (r)[3] = 0.0f;   \
-    (r)[4] = 1.0f;   \
-    (r)[5] = 0.0f;   \
-    (r)[6] = 0.0f;   \
-    (r)[7] = 0.0f;   \
-    (r)[8] = 1.0f
-
 inline void AchievementTrophyModel::Reset(void) {
-    IDENTITY(rot);
+    rot.Identity();
     Load(model);
 }
 
 inline void AchievementTrophyModel::Unk24(void) {
-    IDENTITY(rot);
+    rot.Identity();
     model[0] = 0;
     level[0] = 0;
 }
@@ -703,27 +674,20 @@ inline void AchievementTrophyModel::Load(const char* name) {
             handle = mrModelLoad(buf, 0, 0);
         }
     }
-    IDENTITY(rot);
+    rot.Identity();
 }
 
-f32 Max(f32 a, f32 b);
-f32 Remap(f32 lo, f32 hi, f32 a, f32 b, f32 x);
-
 extern f32 gTrophyAngle;     // trophy spin angle
-extern f32 gTrophyViewDir[3];  // smoothed view direction
+extern ValVec3 gTrophyViewDir;  // smoothed view direction
 
 extern "C" {
-void CopyVec3(f32* dst, const f32* src);
 f32 SquareFloat(f32 x);
-void SetVec3Xyz(f32* v, f32 x, f32 y, f32 z);
-void NormalizeVec3(f32* v);
-f32 GetAbsoluteValue(f32 x);
-void CalculateVectorCrossProduct(f32* out, const f32* a, const f32* b);
-Mat3* GetCameraMatrix(void);
-inline void LerpVec3(f32* out, const f32* a, const f32* b, f32 t);
-inline f32 fn_8025AD88(const f32* a, const f32* b);
-inline void smooth_trophy_view_direction(u8* self, f32* out, const f32* a, const f32* b, f32 t);
-inline f32 fn_8025ADF4(f32 x);
+void NormalizeVec3(ValVec3* v);
+void CalculateVectorCrossProduct(ValVec3* out, const ValVec3* a, const ValVec3* b);
+const RMtx* GetCameraMatrix(void);
+inline void LerpVec3(ValVec3* out, const ValVec3* a, const ValVec3* b, f32 t);
+inline f32 fn_8025AD88(const ValVec3* a, const ValVec3* b);
+inline void smooth_trophy_view_direction(Mat3* rot, ValVec3* out, const ValVec3* a, const ValVec3* b, f32 t);
 
 }  // extern "C"
 
@@ -747,83 +711,75 @@ inline void AchievementTrophyModel::Turn(f32 dt) {
         f32 plus = (pad.dir & 2) ? 1.0f : 0.0f;
         f32 minus = (pad.dir & 8) ? -1.0f : 0.0f;
         gTrophyAngle += dt * (3.1415927f * (minus + plus));
-        Vec3Storage v;
+        RVec3 v;
         if (pad.info.b & 0x20) {
-            CopyVec3(&v.x, pad.acc);
+            v = *(const RVec3*)pad.acc;
         } else {
-            SetVec3Xyz(&v.x, pad.x, -fn_8025ADF4(Max(0.0f, 1.0f - SquareFloat(pad.x) + SquareFloat(pad.y))), pad.y);
+            v.Set(pad.x, -SqrtF(MaxF(0.0f, 1.0f - SquareFloat(pad.x) + SquareFloat(pad.y))), pad.y);
         }
-        smooth_trophy_view_direction((u8*)rot, gTrophyViewDir, gTrophyViewDir, &v.x, dt);
-        SetVec3Xyz(&rot[3], gTrophyViewDir[0], -gTrophyViewDir[1], gTrophyViewDir[2]);
-        NormalizeVec3(&rot[3]);
+        smooth_trophy_view_direction(&rot, &gTrophyViewDir, &gTrophyViewDir, &v, dt);
+        rot.y.Set(gTrophyViewDir.x, -gTrophyViewDir.y, gTrophyViewDir.z);
+        NormalizeVec3(&rot.y);
     }
-    VPos side(1.0f, 0.0f, 0.0f);
-    VPos fwd(0.0f, 0.0f, 1.0f);
-    f32 tilt = GetAbsoluteValue(fn_8025AD88(&side.x, &rot[3]));
-    GetAbsoluteValue(fn_8025AD88(&rot[3], &fwd.x));
+    RVec3 side(1.0f, 0.0f, 0.0f);
+    RVec3 fwd(0.0f, 0.0f, 1.0f);
+    f32 tilt = AbsFloat(fn_8025AD88(&side, &rot.y));
+    AbsFloat(fn_8025AD88(&rot.y, &fwd));
     if (tilt > 0.707f) {
-        Vec3Storage a;
-        Vec3Storage b;
-        Vec3Storage c;
-        f32 r[3];
-        CalculateVectorCrossProduct(&c.x, &side.x, &rot[3]);
-        CalculateVectorCrossProduct(&a.x, &rot[3], &c.x);
-        CalculateVectorCrossProduct(&b.x, &rot[3], &fwd.x);
-        LerpVec3(r, &a.x, &b.x, Remap(0.707f, 0.996f, 0.0f, 1.0f, tilt));
-        CalculateVectorCrossProduct(&rot[6], r, &rot[3]);
-        NormalizeVec3(&rot[6]);
-        CalculateVectorCrossProduct(rot, &rot[3], &rot[6]);
+        RVec3 a;
+        RVec3 b;
+        RVec3 c;
+        ValVec3 r;
+        CalculateVectorCrossProduct(&c, &side, &rot.y);
+        CalculateVectorCrossProduct(&a, &rot.y, &c);
+        CalculateVectorCrossProduct(&b, &rot.y, &fwd);
+        LerpVec3(&r, &a, &b, LerpRange(0.707f, 0.996f, 0.0f, 1.0f, tilt));
+        CalculateVectorCrossProduct(&rot.z, &r, &rot.y);
+        NormalizeVec3(&rot.z);
+        CalculateVectorCrossProduct(&rot.x, &rot.y, &rot.z);
     } else {
-        CalculateVectorCrossProduct(&rot[6], &side.x, &rot[3]);
-        NormalizeVec3(&rot[6]);
-        CalculateVectorCrossProduct(rot, &rot[3], &rot[6]);
+        CalculateVectorCrossProduct(&rot.z, &side, &rot.y);
+        NormalizeVec3(&rot.z);
+        CalculateVectorCrossProduct(&rot.x, &rot.y, &rot.z);
     }
     Mat3 spin;
     Mat3RotY(&spin, gTrophyAngle);
-    Mat3Mul((Mat3*)rot, &spin, (Mat3*)rot);
-    Mat3Mul((Mat3*)rot, (Mat3*)rot, GetCameraMatrix());
+    Mat3Mul(&rot, &spin, &rot);
+    Mat3Mul(&rot, &rot, &GetCameraMatrix()->rot);
 }
 
 extern "C" {
-inline void LerpVec3(f32* out, const f32* a, const f32* b, f32 t) {
-    SetVec(out, Lerp(a[0], b[0], t), Lerp(a[1], b[1], t), Lerp(a[2], b[2], t));
+inline void LerpVec3(ValVec3* out, const ValVec3* a, const ValVec3* b, f32 t) {
+    SetVec(&out->x, Lerp(a->x, b->x, t), Lerp(a->y, b->y, t), Lerp(a->z, b->z, t));
 }
 
-inline f32 fn_8025AD88(const f32* a, const f32* b) { return PSVECDotProduct((const Vec*)a, (const Vec*)b); }
+inline f32 fn_8025AD88(const ValVec3* a, const ValVec3* b) { return PSVECDotProduct(a, b); }
 
-inline void smooth_trophy_view_direction(u8* self, f32* out, const f32* a, const f32* b, f32 t) {
+inline void smooth_trophy_view_direction(Mat3* rot, ValVec3* out, const ValVec3* a, const ValVec3* b, f32 t) {
     f32 s = 4.1f * t;
     f32 k = 1.0f < s ? 1.0f : s;
-    out[0] = Lerp(a[0], b[0], k);
-    out[1] = Lerp(a[1], b[1], k);
-    out[2] = Lerp(a[2], b[2], k);
+    out->x = Lerp(a->x, b->x, k);
+    out->y = Lerp(a->y, b->y, k);
+    out->z = Lerp(a->z, b->z, k);
 }
-
-inline f32 fn_8025ADF4(f32 x) { return (f32)sqrt(x); }
 
 }  // extern "C"
 
 #include "game/viewport.h"
 
-// LightDir: valvec3.h's ValVec3.
 UIObjects* gAchievementViewObjects;
 f32 gTrophyAngle;
 extern const f32 kTrophyViewFov = DegToRad(15.0f);  // trophy view field of view
 bool gAchViewShown;
 f32 gAchViewFade;
-f32 gTrophyViewDir[3];
+ValVec3 gTrophyViewDir;
 
 extern "C" {
-inline u8* fn_8025B134(u8* p);
+inline const Mat3* fn_8025B134(const Mat3* m);
 inline void fn_8025B0E8(Mat3* d, const Mat3* s);
 inline f32 GetRangeMidpoint(f32* r);
-inline f32 fn_8025B0C4(f32 x);
-u8* GetTopUIContext(void);
 void SetScaleMtx33(Mat3* m, f32 x, f32 y, f32 z);
-void AddScaledVec3(f32* out, const f32* pos, const f32* dir, f32 d);
-void RotateBoneVector(f32* out, const f32* v, const u8* m);
-void SubtractVec3(f32* out, const f32* a, const f32* b);
-void AddVec3(f32* out, const f32* a, const f32* b);
+void RotateBoneVector(ValVec3* out, const ValVec3* v, const RMtx* m);
 u32 SetRenderAmbientColor(u32 c);
 u32 SetRenderLightColor(u32 c);
 f32 SetRenderLightScale(f32 v);
@@ -832,7 +788,7 @@ void SetRenderLightDirection(const ValVec3* d);
 void SetEnvMapActive(int on);
 void* GetGxTexture(s32 tex);
 void LoadEnvironmentMapTexture(void*);
-void DrawWholeModel(s32 model, u8* frame);
+void DrawWholeModel(s32 model, const RMtx* frame);
 
 }  // extern "C"
 
@@ -842,10 +798,10 @@ void DrawWholeModel(s32 model, u8* frame);
 inline void AchievementTrophyModel::Place(void) {
     Mat3 scale;
     f32 bounds[6];
-    fn_8025B0E8((Mat3*)xform, (Mat3*)fn_8025B134((u8*)rot));
-    u8* cam = GetTopUIContext();
-    SetScaleMtx33(&scale, F32(cam, 0x38), F32(cam, 0x38), F32(cam, 0x38));
-    Mat3Mul((Mat3*)xform, (Mat3*)xform, &scale);
+    fn_8025B0E8(&xform.rot, fn_8025B134(&rot));
+    const UIContext* ui = GetTopUIContext();
+    SetScaleMtx33(&scale, ui->scale, ui->scale, ui->scale);
+    Mat3Mul(&xform.rot, &xform.rot, &scale);
     GetModelBox(handle, bounds);
     TrophySizes sizes = gTrophySizes;
     int level = levelNum;
@@ -853,15 +809,15 @@ inline void AchievementTrophyModel::Place(void) {
         DebugPrint("AchievementTrophyModel: bad level value %d", level);
     } else {
         f32 r = 4.3f * sizes.s[level - 1] / 2.0f;
-        f32 d = r / fn_8025B0C4(0.5f * kTrophyViewFov);
+        f32 d = r / SinF(0.5f * kTrophyViewFov);
         f32 nearD = 0.1f + r;
-        u8* m = (u8*)GetCameraMatrix();
-        AddScaledVec3(&xform[9], (f32*)(m + 0x24), (f32*)(m + 0x18), Max(d, nearD));
-        Vec3Storage c;
-        SetVec3Xyz(&c.x, GetRangeMidpoint(bounds), GetRangeMidpoint(bounds + 2), GetRangeMidpoint(bounds + 4));
-        RotateBoneVector(&c.x, &c.x, (u8*)xform);
-        SubtractVec3(&xform[9], &xform[9], &c.x);
-        AddVec3(&xform[9], &xform[9], (f32*)(cam + 0x24));
+        const RMtx* cam = GetCameraMatrix();
+        AddScaledVec3(&xform.pos, &cam->pos, &cam->rot.z, MaxF(d, nearD));
+        RVec3 c;
+        c.Set(GetRangeMidpoint(bounds), GetRangeMidpoint(bounds + 2), GetRangeMidpoint(bounds + 4));
+        RotateBoneVector(&c, &c, &xform);
+        SubtractVec3(&xform.pos, &xform.pos, &c);
+        AddVec3(&xform.pos, &xform.pos, &ui->xf.translation);
     }
 }
 
@@ -880,7 +836,7 @@ inline void AchievementTrophyModel::Draw(void) {
     SetEnvMapActive(1);
     LoadEnvironmentMapTexture(GetGxTexture((s32)env));
     Perspective persp(0.1f, 100.0f, kTrophyViewFov);
-    DrawWholeModel(handle, (u8*)xform);
+    DrawWholeModel(handle, &xform);
     SetEnvMapActive(0);
     SetRenderLightDirection(&saved);
     SetRenderLightScale(oldSpec);
@@ -896,11 +852,9 @@ inline f32 GetRangeMidpoint(f32* r) {
     return out;
 }
 
-inline f32 fn_8025B0C4(f32 x) { return (f32)sin(x); }
-
 inline void fn_8025B0E8(Mat3* d, const Mat3* s) { *d = *s; }
 
-inline u8* fn_8025B134(u8* p) { return p; }
+inline const Mat3* fn_8025B134(const Mat3* m) { return m; }
 
 }  // extern "C"
 

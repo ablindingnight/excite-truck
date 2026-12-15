@@ -57,7 +57,6 @@ public:
 extern s32 gPhysicsFrame;
 
 
-// ObVec3: valvec3.h's ValVec3.
 // A visitor called for each obstacle in a linked chain.
 
 namespace {
@@ -107,8 +106,8 @@ class ObstacleBody : public RigidBody {
 public:
     ObstacleBody(void) {}
     virtual ~ObstacleBody(void) {}
-    virtual s32 GetPacketSize(RPacket* p) { return 0; }
-    virtual void ApplyPackets(f32 t, RPacket* a, const RPacket* b, s32* na, s32* nb) {
+    virtual s32 GetPacketSize(const RPacket* p) { return 0; }
+    virtual void ApplyPackets(f32 t, const RPacket* a, const RPacket* b, s32* na, s32* nb) {
         *nb = 0;
         *na = 0;
     }

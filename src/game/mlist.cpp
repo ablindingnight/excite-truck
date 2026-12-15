@@ -19,7 +19,6 @@ extern "C" {
 void qsort(void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));
 }
 
-// MVec3: valvec3.h's ValVec3.
 struct MVec4 {
     f32 x, y, z, w;
 };
@@ -33,21 +32,10 @@ struct MMtx {
 #include "game/swap.h"
 
 
-// A projection row as two constructor-less pairs: CalcMList passes three of these BY VALUE, so each pair of the
-// argument copies moves as one 8-byte block (lfd/stfd) like retail. The last float is never written (retail copies
-// it uninitialised). Names unproven.
-struct F2Plain {
-    f32 a, b;
-};
-
 struct F4 {
     F4() {}
-    F4(f32 x, f32 y, f32 z) {
-        lo.a = x;
-        lo.b = y;
-        hi.a = z;
-    }
-    F2Plain lo, hi;
+    F4(f32 x_, f32 y_, f32 z_) : x(x_), y(y_), z(z_) {}
+    f32 x, y, z, w;
 };
 
 class MList;
@@ -122,6 +110,14 @@ struct MLRange {
 
 template <class T>
 struct MLArray {
+    void SwapEndian(void) {
+        u8* bytes = (u8*)this;
+        for (int word = 0; word < 2; word++) {
+            Swap(bytes[word * 4], bytes[word * 4 + 3]);
+            Swap(bytes[word * 4 + 1], bytes[word * 4 + 2]);
+        }
+    }
+
     s32 n;
     T* p;
 };
@@ -409,16 +405,15 @@ void CalcMList(MList* list, int unused, const MMtx* mats, int n, f32 a, f32 b) {
     GetProjectionParams(&gMListTanHalfFov, &gMListNearZ, &gMListFarZ, &aspect);
     f32 zn = gMListNearZ;
     f32 zf = gMListFarZ;
-    f32 s;  // declared before ar, filled after it; t stored first and divided from the read-back (FPR numbering, 2026-11-24)
+    f32 s = zf + zn;
     F4 p1;
     f32 t = gMListTanHalfFov;
-    p1.lo.a = t;
+    p1.x = t;
     f32 ar = aspect;
-    s = zf + zn;
     f32 c = s / (zf - zn);
-    p1.lo.a = 1.0f / p1.lo.a;
-    p1.lo.b = p1.lo.a;
-    p1.hi.a = c;
+    p1.x = 1.0f / p1.x;
+    p1.y = p1.x;
+    p1.z = c;
     F4 p2(0.0f, 0.0f, zf * (1.0f - c));
     F4 p3(0.0f, 0.0f, 1.0f / ar);
     MVec4 eye;
@@ -561,18 +556,12 @@ void SwapAndRelocateMList(MList* list, u32 base) {
     SwapItems3(h[5], h[6]);
     Swap(h[8], h[11]);
     SwapItems2(h[9], h[10]);
-    u32* w = (u32*)&list->a;
-    // Two loops (8 + 2): the next loop's preheader merges into the last fully unrolled loop before it, which puts retail's
-    // li/mtctr among words 9-10 (TC helper CFG-merge trace, 2026-11-24).
-    for (int i = 0; i < 8; i++) {
-        Swap(((u8*)&w[i])[0], ((u8*)&w[i])[3]);
-        Swap(((u8*)&w[i])[1], ((u8*)&w[i])[2]);
-    }
-    for (int i = 8; i < 10; i++) {
-        Swap(((u8*)&w[i])[0], ((u8*)&w[i])[3]);
-        Swap(((u8*)&w[i])[1], ((u8*)&w[i])[2]);
-    }
-    w = (u32*)list->ranges;
+    list->a.SwapEndian();
+    list->b.SwapEndian();
+    list->c.SwapEndian();
+    list->d.SwapEndian();
+    list->e.SwapEndian();
+    u32* w = (u32*)list->ranges;
     for (int i = 0; i < 20; i++) {
         SwapWord(&w[i]);
     }

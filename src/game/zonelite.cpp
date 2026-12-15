@@ -26,7 +26,6 @@ extern "C" {
 void DrawWholeModel(s32 model, const void* frame);
 }
 
-// ZFrame: common.h's PlainValMatrix (ZVec: valvec3.h's ValVec3).
 struct LapModel {
     LapModel(const char* n) : name(n), model(-1) {}
     ~LapModel(void) {

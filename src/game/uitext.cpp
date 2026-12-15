@@ -12,7 +12,6 @@
 #include "game/mathutil.h"
 #include <stdarg.h>
 
-// Camera: common.h's PlainValMatrix.
 extern "C" {
 int HasTextBuffer(void);
 void SetGTextDrawing(int drawing);

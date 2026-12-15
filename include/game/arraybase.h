@@ -32,10 +32,9 @@ public:
         }
         return -1;
     }
-    // MWCC: the key is a const REFERENCE. A destructor that passes `this` here gets a real object for `this`
-    // when it is inlined, so its `this != 0` tests survive for stack objects (evpath, FACTS 2026-11-17 G5).
+    // Remove a matching key; fill its slot with the last element.
     template <typename V>
-    void Remove(V* const& v) {
+    void Remove(const V& v) {
         int i = Find(v);
         if (i == -1) {
             return;

@@ -49,7 +49,6 @@
 void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
 
-// WVec: valvec3.h's ValVec3.
 struct WMtx {
     ValVec3 x;    // offset 0x0
     ValVec3 y;    // offset 0xC
@@ -274,10 +273,7 @@ struct Float4 {
     f32 v[4];
 };
 
-extern CarModel* gCarModels[8];
 extern const Float4 kSplitAspectScale = {{1.0f, 1.0f, 2.0f, 2.0f}};  // aspect scale per split count
-
-static inline CarModel* GetPlayer(u32 i) { return i < 8 ? gCarModels[i] : 0; }
 
 WorldState* gWorld;  // the world being run
 u8 lbl_8055EB08;
@@ -575,7 +571,7 @@ void UpdateWorld(void) {
         gWorldObjects[i]->Update();
     }
     if (gViewCount == 1) {
-        RequestTerChunkPrefetch((u8*)&GetPlayer(GetViewCar(0))->frame.origin);
+        RequestTerChunkPrefetch((u8*)&CarAt(GetViewCar(0))->frame.origin);
     }
     UpdateTerrainChunkStreaming();
     fn_80134994();
@@ -598,7 +594,7 @@ void DrawWorld(int unused, void (*cb)(void)) {
     gWorldFrameNumber++;
     ApplyWeatherFog();
     RenderSwlMap();
-    UpdateEnvMaps(gViewCameras, (u8*)&GetPlayer(GetViewCar(0))->frame.origin, gViewCount == 1);
+    UpdateEnvMaps(gViewCameras, (u8*)&CarAt(GetViewCar(0))->frame.origin, gViewCount == 1);
     fn_8001A1F0();
     SetWorldClearColor();
     SetRenderViewport(0, 0, gScreenWidth, gScreenHeight);
@@ -1073,7 +1069,7 @@ void DrawRaceWall(void) {
         SetIdentityMatrix(m);
         a = 1.0f - (f32)fmod(GetWorldTime(), 1.0);
         b = 0.0f;
-        m[3][1] = GetPlayer(GetViewCar(gDrawnViewIndex))->frame.origin.y;
+        m[3][1] = CarAt(GetViewCar(gDrawnViewIndex))->frame.origin.y;
         b -= m[3][1] / GetRaceWallTextureHeight();
         {
             u32 f = GetWorldRaceOpts()->flags;
@@ -1099,9 +1095,8 @@ void LoadRaceWalls(RaceSetup* setup) {
         while (node) {
             // PROVISIONAL comparison results, matching their actual bool-valued expressions.
             bool right = strncasecmp(node->GetName(), "Right", 5) == 0;
-            bool line;
             strncasecmp(node->GetName(), "Left", 4);
-            line = strstr(node->GetName(), "line") != 0;
+            bool line = strstr(node->GetName(), "line") != 0;
             if (strcmp(node->GetName(), "sfline") != 0 && node->Has("bound0")) {
                 BOOL done = 0;
                 int idx = 1;

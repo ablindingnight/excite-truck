@@ -26,6 +26,8 @@
 #include "game/v2.h"
 #include "game/arrayref.h"
 #include "game/dashhelper.h"
+#include "game/lerpv2.h"
+#include "game/dynarray.h"
 
 extern "C" {
 int IsLetterbox(void);
@@ -405,18 +407,6 @@ void DrawArcSegment(u32 color, int segs, s32 tex, f32 x, f32 y, f32 w, f32 h, f3
 
 void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
-
-template <typename T>
-struct DynArray {
-    DynArray(int n, const char* tag = "dsa_buf") : a(new (tag) T[n], n) {
-        mem = a.data;
-    }
-    ~DynArray(void) { delete[] mem; }
-    T* Add(void) { return &a.data[a.count++]; }
-    T* At(int i) { return &a.data[i]; }
-    ArrayRef<T> a;  // offset 0x0
-    T* mem;         // offset 0xC
-};
 
 class IOverlayCmd {
 public:
@@ -1210,10 +1200,6 @@ static inline V2 MakeLayoutPoint(f32 x, f32 y) {
     return p;
 }
 
-static inline V2 LayLerpV2(const V2& a, const V2& b, f32 t) { /* Helper name unproven */
-    return MakeLayoutPoint(Lerp(a.x, b.x, t), Lerp(a.y, b.y, t));
-}
-
 void InterpolateTextElement(TextElem* out, const TextElem* from, const TextElem* to, f32 t);
 void InterpolateArtElement(ArtElem* out, const ArtElem* from, const ArtElem* to, f32 t);
 
@@ -1261,7 +1247,7 @@ u32 LerpPackedColor(u32 a, u32 b, f32 t) {
 
 
 void InterpolateTextElement(TextElem* out, const TextElem* from, const TextElem* to, f32 t) {
-    V2 position = LayLerpV2(from->pos, to->pos, t);
+    V2 position = LerpV2(from->pos, to->pos, t);
     f32 scale = Lerp(from->scale, to->scale, t);
     *out = *from;
     out->pos = position;
@@ -1270,7 +1256,7 @@ void InterpolateTextElement(TextElem* out, const TextElem* from, const TextElem*
 }
 
 void InterpolateArtElement(ArtElem* out, const ArtElem* from, const ArtElem* to, f32 t) {
-    V2 position = LayLerpV2(from->pos, to->pos, t);
+    V2 position = LerpV2(from->pos, to->pos, t);
     *out = *from;
     out->pos = position;
     out->u0 = Lerp(from->u0, to->u0, t);

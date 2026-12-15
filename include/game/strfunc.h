@@ -2,6 +2,8 @@
 #define GAME_STRFUNC_H
 // strfunc.cpp's string helpers. Names are guesses.
 
+#include <string.h>
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -13,6 +15,11 @@ void CopyWithUnderscores(char* dst, int size, const char* src);
 
 #ifdef __cplusplus
 }
+#endif
+
+#ifdef __cplusplus
+// Whether two names are the same, ignoring case. Helper name unproven
+inline int SameName(const char* a, const char* b) { return strcasecmp(a, b) == 0; }
 #endif
 
 #endif

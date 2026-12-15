@@ -247,7 +247,6 @@ void CalculateEasedPosition(FunkyFov* f, f32* out, const f32* from, const f32* d
 
 inline f32 Dot(f32 a, f32 b, f32 c, f32 d, f32 e, f32 f);
 
-// ShakeVec: rvec.h's RVec3.
 extern "C" {
 
 struct CamTrackPos {
@@ -433,8 +432,6 @@ void SetViewClipPlanes(CamView* p) {
     p->nearZ = 3.0f + c * k;
     p->farZ = gCameraFarPlane * (GetPhysViewCount() == 1 ? 1.0f : 0.8f);
 }
-
-// KFrame: common.h's PlainValMatrix.
 
 
 f32 GetGroundHeightNoHint(f32 x, f32 z);  // ground height

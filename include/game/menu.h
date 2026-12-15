@@ -142,6 +142,12 @@ struct MenuDesc {
 
 extern "C" int UIDoMappedDialog(MenuDesc* desc, int x, int y, int modal);
 
+// A slider row (type 9): the int argument words carry the range's two floats as their bits. Retail stores each row's
+// lo and hi on the stack and reads them back as ints, so the cast is real. Helper name unproven
+inline MenuItem SliderRow(const char* label, f32* value, f32 lo, f32 hi) {
+    return MenuItem(label, 9, value, *(int*)&lo, *(int*)&hi);
+}
+
 static MenuItem sMenuEnd;  // the end row
 
 #endif

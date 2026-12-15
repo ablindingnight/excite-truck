@@ -212,9 +212,9 @@ void RenderWidgetWindows(void) {
             SetupCameraProjection(1.0f, 1000.0f, DegToRad(82.5f));
             v.Set(-(f32)w->x, (f32)w->y, 0.0f);
             XformVec(&m, &v, &t);
-            m.translation.v[0] += t.x;
-            m.translation.v[1] += t.y;
-            m.translation.v[2] += t.z;
+            m.translation.x += t.x;
+            m.translation.y += t.y;
+            m.translation.z += t.z;
             SetRenderCamera(&m);
             SetUIPulseEnabled(w == gActiveWindow);
             DrawWindowContent(w);

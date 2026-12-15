@@ -24,6 +24,7 @@ double sqrt(double x);
 // A sphere shape ('SPHR'; vtable __vt__11SphereShape): radius 0x24, local centre 0x28, world centre 0x34.
 class SphereShape : public CollShape {
 public:
+    f32 GetRadius(void) const { return radius; }
     SphereShape(u32 data, u32 swap);  // from file data, byte-swapped when `swap`
     // Parameter form, inlined into every builder (ball, mutphob, obstacles, trackobj, wheel). The owner test reads
     // the member: trackobj passes a null owner and retail still keeps the call.
@@ -125,7 +126,7 @@ struct SpherePart {
 };
 
 // A group of collision volumes ('GRUP', 0x184 bytes; vtable 0x803339B8): parts at 0x178 (count 0x174) and a
-// child set at 0x17C. Built by fn_8019FFD8, which carbody and obstacles call. Class name unproven.
+// child set at 0x17C. Built by the SphereGroup constructor (retail fn_8019FFD8), which carbody and obstacles call. Class name unproven.
 class SphereGroup : public CollShape {
 public:
     SphereGroup(const RMtx* frame, CollVolume* owner);
@@ -233,12 +234,7 @@ public:
     // Full sizes form, halved here (trackobj's object volumes).
     BoxShape(f32 k, f32 s, const f32* dims) : CollShape(0, 0, 'BOX ', k, s) {
         f32 h = 0.5f;
-        const f32 halfY = dims[1] * h;
-        const f32 halfX = dims[0] * h;
-        const f32 halfZ = dims[2] * h;
-        half.x = halfX;
-        half.y = halfY;
-        half.z = halfZ;
+        half.Set(dims[0] * h, dims[1] * h, dims[2] * h);
         linked_ends = 0;
         radius = 0.2f + (f32)sqrt(half.x * half.x + half.y * half.y + half.z * half.z);
     }
@@ -262,7 +258,7 @@ public:
 };
 
 // A box that keeps its own pose (0x44): a copy of the frame's rotation, and its world centre (0x68) (vtable
-// 0x80333868; built by fn_801A2354). Adds slot vf54 (that pose). Class name unproven.
+// 0x80333868; built by the constructor, retail fn_801A2354). Adds slot vf54 (that pose). Class name unproven.
 class OrientedBoxShape : public BoxShape {
 public:
     OrientedBoxShape(const RMtx* frame, const RVec3& c, CollVolume* owner, f32 k, f32 skin, f32 hx, f32 hy, f32 hz);
@@ -319,7 +315,7 @@ struct PolyCurve {
     f32 radius;    // offset 0x18
 };
 
-// A convex polygon volume ('POLY', 0xE0 bytes; vtable 0x80333778; built by fn_801A3190 / the named-table constructor at 0x801A324C). Class name
+// A convex polygon volume ('POLY', 0xE0 bytes; vtable 0x80333778; built by the constructor, retail fn_801A3190 / the named-table constructor at 0x801A324C). Class name
 // unproven.
 class PolyShape : public CollShape {
 public:

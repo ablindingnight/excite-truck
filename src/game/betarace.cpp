@@ -73,7 +73,7 @@
 #define COLLSHAPE_BASE_DECL  // NOTE (legitimate source): betarace owns the root shape table (see game/collshape.h)
 #include "game/shapes.h"
 #include "game/math_types.h"
-#include "game/vpos.h"
+#include "game/rvec.h"
 #include "game/carbody.h"
 #include "game/plainvec.h"
 
@@ -109,6 +109,7 @@ static inline void SafeDelete(T*& p) {
 #include "game/clamp01.h"
 #include "game/round.h"
 #include "game/hudtextelem.h"
+#include "game/layoutart.h"
 #include "game/cartypes.h"
 #include "game/stunttype.h"
 #include "game/idealline.h"
@@ -196,7 +197,11 @@ struct FixedList {
         T* p = &a.data[a.count++];
         *p = v;
     }
-    T* Add(const T& v);
+    T* Add(const T& v) {
+        T* p = &a.data[a.count++];
+        *p = v;
+        return p;
+    }
     T operator[](int i) const { return a.data[i]; }
     ArrayRef<T> a;  // offset 0x0
     T storage[N];   // offset 0xC
@@ -818,6 +823,7 @@ struct Pickup {
     void DrawModel(Color col, bool spin);  // Name unproven
     Palette* GetPalette(void);
     void Update(void);
+    PlainValMatrix* Frame(void) { return (PlainValMatrix*)solid_object; }
 
     f32 pos[3];            // offset 0x0
     void* objs[2];         // offset 0xC
@@ -1197,12 +1203,6 @@ struct StuntCIter {
     StuntEvent* prev;  // offset 0xC
 };
 
-inline f32 Remap(f32 lo, f32 hi, f32 a, f32 b, f32 x) { return Lerp(a, b, Clamp01((x - lo) / (hi - lo))); }
-inline f32 Clamp(f32 x, f32 lo, f32 hi) {
-    f32 r = hi < x ? hi : x;
-    r = r > lo ? r : lo;
-    return r;
-}
 inline int NearEq(f32 a, f32 b) { return (f32)__fabs(a - b) <= __float_epsilon[0]; }
 // The star meter counts as full in mode 1, never in mode 0, otherwise when it reads 1.
 inline int BetaCar::IsMeterFull(void) const { return mode == 0 ? 0 : mode == 1 ? 1 : NearEq(meter, 1.0f); }
@@ -1210,10 +1210,6 @@ inline u8 ColR(u32 color) { return color >> 24; }
 inline u8 ColA(u32 color) { return color; }
 inline u8 ColB(u32 color) { return color >> 8; }
 inline u8 ColG(u32 color) { return color >> 16; }
-inline void SetV2(V2& d, const V2& s) {
-    d.x = s.x;
-    d.y = s.y;
-}
 
 extern "C" {
 void SetOutlineColor(u32 color);
@@ -1288,7 +1284,7 @@ inline void DrawStunts(const BetaCar* beta_car, ILayout* layout, int view) {
                             for (j = 0.0f; j <= it->Value(); j += 1.0f) {
                                 f32 f = Clamp(it->Value() - j, 0.0f, 1.0f);
                                 ArtElem s = e;
-                                ScaleArtElemAroundCenter(&s, Remap(0.0f, 1.0f, 3.0f, 1.0f, f));
+                                ScaleArtElemAroundCenter(&s, LerpRange(0.0f, 1.0f, 3.0f, 1.0f, f));
                                 s.elemJust = 2;
                                 LerpPackedColor(0x00FFFFFF, 0x7FFFFFFF, f);
                                 if (NearEq(f, 1.0f)) {
@@ -1312,34 +1308,34 @@ inline void DrawStunts(const BetaCar* beta_car, ILayout* layout, int view) {
     if (cur) {
         f32 now = GetWorldTime();
         f32 age = (now - cur->GetStart()) * (GetPhysicsSpeedMode() == 2 ? GetSlowMotionScale() : 1.0f);
-        f32 fadeIn = Remap(0.5f, 1.1f, 0.0f, 1.0f, age);
-        f32 fadeOut = Remap(1.1f, 1.25f, 0.0f, 1.0f, age);
+        f32 fadeIn = LerpRange(0.5f, 1.1f, 0.0f, 1.0f, age);
+        f32 fadeOut = LerpRange(1.1f, 1.25f, 0.0f, 1.0f, age);
         s32 n = RoundToNearestInt(cur->Value());
         if (cur->Points() > 0) {
             f32 a = Clamp(fadeIn, 0.0f, 1.0f);
-            f32 sc = Remap(0.0f, 1.0f, 1.0f, 1.5f, a);
+            f32 sc = LerpRange(0.0f, 1.0f, 1.0f, 1.5f, a);
             const char* names[3] = {"hi_score_target", "big_hi_score_target", n >= 5 ? cur->GetText0() : cur->GetText1()};
             ArtElem* stars;
             if (n >= 5) {
-                f32 p = Remap(0.0f, 1.1f, 0.0f, 1.0f, age);
+                f32 p = LerpRange(0.0f, 1.1f, 0.0f, 1.0f, age);
                 u32 c0 = PackRgba(0xFF, 0xC1, 0, 0);
                 SetOutlineColor(PackRgba(0xFF, 0xFF, 0xFF, 0xFF));
                 if (p < 0.3f) {
                     TextElem* t;
-                    p = Remap(0.0f, 0.3f, 0.0f, 1.0f, p);
+                    p = LerpRange(0.0f, 0.3f, 0.0f, 1.0f, p);
                     t = layout->Find("hi_score_target");
                     if (t) {
                         TextElem te = *t;
                         f32 al;
-                        te.scale = Remap(0.0f, 1.0f, 3.0f * te.scale, te.scale, p);
-                        al = LerpFloat(0.0f, 1.0f, p);
+                        te.scale = LerpRange(0.0f, 1.0f, 3.0f * te.scale, te.scale, p);
+                        al = Lerp(0.0f, 1.0f, p);
                         te.color = PackRgba(255.0f * al, ColG(c0), ColB(c0), ColA(c0));
                         DrawTextElementf(&te, "%s", cur->GetText0());
                     }
                 } else {
                     TextElem* t1;
                     TextElem* t2;
-                    p = Remap(0.8f, 1.0f, 0.0f, 1.0f, p);
+                    p = LerpRange(0.8f, 1.0f, 0.0f, 1.0f, p);
                     t1 = layout->Find(names[0]);
                     t2 = layout->Find(names[1]);
                     if (t1 && t2) {
@@ -1362,7 +1358,7 @@ inline void DrawStunts(const BetaCar* beta_car, ILayout* layout, int view) {
             if (stars) {
                 ArtElem st;
                 if (NearZero(fadeOut)) {
-                    f32 p = Remap(0.0f, 0.2f, 0.0f, 1.0f, age);
+                    f32 p = LerpRange(0.0f, 0.2f, 0.0f, 1.0f, age);
                     ArtElem* sa = 0;
                     int i;
                     for (i = 0; i < ARRAY_COUNT(kinds); i++) {
@@ -1377,8 +1373,8 @@ inline void DrawStunts(const BetaCar* beta_car, ILayout* layout, int view) {
                     if (sa) {
                         ArtElem s2 = *sa;
                         s2.pos.x = s2.pos.x - s2.w / 2.0f - 4.0f * s2.w / 2.0f;
-                        st.w = sc * LerpFloat(s2.w, st.w, p);
-                        st.h = sc * LerpFloat(s2.h, st.h, p);
+                        st.w = sc * Lerp(s2.w, st.w, p);
+                        st.h = sc * Lerp(s2.h, st.h, p);
                         st.pos.x = st.pos.x - 0.5f * st.w * n;
                         st.pos.y = st.pos.y - 0.5f * st.h;
                         SetV2(st.pos, LerpV2(s2.pos, st.pos, p));
@@ -1391,11 +1387,11 @@ inline void DrawStunts(const BetaCar* beta_car, ILayout* layout, int view) {
                 } else {
                     ArtElem* sa = layout->FindArt("score_star_art");
                     if (sa) {
-                        f32 sc2 = Remap(0.0f, 1.0f, 1.5f, 1.0f, fadeOut);
+                        f32 sc2 = LerpRange(0.0f, 1.0f, 1.5f, 1.0f, fadeOut);
                         ArtElem s3 = *stars;
                         st = *sa;
-                        st.w = sc2 * LerpFloat(s3.w, st.w, fadeOut);
-                        st.h = sc2 * LerpFloat(s3.h, st.h, fadeOut);
+                        st.w = sc2 * Lerp(s3.w, st.w, fadeOut);
+                        st.h = sc2 * Lerp(s3.h, st.h, fadeOut);
                         s3.pos.x = s3.pos.x - st.w * n / 2.0f;
                         s3.pos.y = s3.pos.y - 0.5f * st.h;
                         SetV2(st.pos, LerpV2(s3.pos, st.pos, fadeOut));
@@ -1408,7 +1404,7 @@ inline void DrawStunts(const BetaCar* beta_car, ILayout* layout, int view) {
                     for (i = 0; i < n; i++) {
                         DrawArtElem(&base, col, tx);
                         if (n >= 5) {
-                            f32 r = Remap(0.0f, 0.7f, 0.0f, 1.0f, fadeIn);
+                            f32 r = LerpRange(0.0f, 0.7f, 0.0f, 1.0f, fadeIn);
                             ArtElem b2 = base;
                             f32 red;
                             u32 c2;
@@ -1665,21 +1661,11 @@ void BetaCar::Update(PickupList* stars, PuddleList* puddles) {
         int m = !((f32)__fabs(score - previousShown) <= __float_epsilon[0]);
         moving = m;
     }
-    {
-        f32 t;
-        t = flash[0] - 0.016683351f;
-        flash[0] = t > 0.0f ? t : 0.0f;
-        t = flash[1] - 0.016683351f;
-        flash[1] = t > 0.0f ? t : 0.0f;
-        t = flash[2] - 0.016683351f;
-        flash[2] = t > 0.0f ? t : 0.0f;
-        // PROVISIONAL earlier value range of the actual timer local.
-        f32 flashTime = flash[3] - 0.016683351f;
-        flash[3] = flashTime > 0.0f ? flashTime : 0.0f;
-        flashTime = flash[4];
-        t = flashTime - 0.016683351f;
-        flash[4] = t > 0.0f ? t : 0.0f;
-    }
+    flash[0] = MaxF(flash[0] - 0.016683351f, 0.0f);
+    flash[1] = MaxF(flash[1] - 0.016683351f, 0.0f);
+    flash[2] = MaxF(flash[2] - 0.016683351f, 0.0f);
+    flash[3] = MaxF(flash[3] - 0.016683351f, 0.0f);
+    flash[4] = MaxF(flash[4] - 0.016683351f, 0.0f);
     if (moving) {
         f32 t = (4.0f / 59.94f) + fade;
         fade = 1.0f < t ? 1.0f : t;
@@ -1890,8 +1876,6 @@ static inline int TimeArtIndex(void) {
     return art;
 }
 
-inline void DrawText(ILayout* layout, const char* name) { DrawTextElemDefault(layout->Find(name)); }
-
 namespace {
 
 // Draws the "bonanza" coin counter and the three stars that fly into it.
@@ -1920,7 +1904,7 @@ inline void DrawBonanza(Coins* coins, CoinCar* car) {
                     break;
                 }
             }
-            t = Remap(stage_times[seg], stage_times[seg + 1], 0.0f, 1.0f, u);
+            t = LerpRange(stage_times[seg], stage_times[seg + 1], 0.0f, 1.0f, u);
             GartElem star_elem;
             w = start_star->w;
             switch (seg) {
@@ -1929,14 +1913,14 @@ inline void DrawBonanza(Coins* coins, CoinCar* car) {
                 break;
             case 1:
                 star_elem = *start_star;
-                star_elem.pos.x = LerpFloat(start_star->pos.x, mid_star->pos.x, 2.0f * Ease(0.5f + 0.5f * t) - 1.0f);
-                star_elem.pos.y = LerpFloat(start_star->pos.y, mid_star->pos.y, t);
+                star_elem.pos.x = Lerp(start_star->pos.x, mid_star->pos.x, 2.0f * Ease(0.5f + 0.5f * t) - 1.0f);
+                star_elem.pos.y = Lerp(start_star->pos.y, mid_star->pos.y, t);
                 break;
             case 2:
                 star_elem = *end_star;
-                star_elem.pos.x = LerpFloat(mid_star->pos.x, end_star->pos.x, 2.0f * Ease(0.5f * t));
-                star_elem.pos.y = LerpFloat(mid_star->pos.y, end_star->pos.y, t);
-                w = LerpFloat(w, 0.0f, t);
+                star_elem.pos.x = Lerp(mid_star->pos.x, end_star->pos.x, 2.0f * Ease(0.5f * t));
+                star_elem.pos.y = Lerp(mid_star->pos.y, end_star->pos.y, t);
+                w = Lerp(w, 0.0f, t);
                 break;
             default:
                 star_elem = *end_star;
@@ -2548,14 +2532,6 @@ inline void FinishAnimation::Setup(void) {
     transitionSnd = CreateSound2D("pr_transition.sfx", 1);
 }
 
-template <typename T, int N>
-T* FixedList<T, N>::Add(const T& v) {
-    T* p = &a.data[a.count++];
-    *p = v;
-    return p;
-}
-template <> Pickup** FixedList<Pickup*, 0x80>::Add(Pickup* const& v);
-
 // A tuning table entry lookup (arenabnd.cpp).
 struct TableRef {
     TableRef(const char* what, const char* name);
@@ -2681,11 +2657,6 @@ inline void BetaMaster::LoadLevel(void) {
 }
 
 inline void BetaMaster::Load(void) { LoadLevel(); }
-template <> inline Pickup** FixedList<Pickup*, 0x80>::Add(Pickup* const& v) {
-    Pickup** p = &a.data[a.count++];
-    *p = v;
-    return p;
-}
 
 
 struct Model {
@@ -2939,8 +2910,6 @@ inline void BetaMaster::Reset(void) {
     prerace_started = 0;
 }
 
-// SpinBody: common.h's PlainValMatrix.
-
 
 extern "C" {
 #ifdef __MWERKS__
@@ -3013,13 +2982,13 @@ static inline void UpdateBump(Token* token) {
 }
 
 // The star loop body is an inline method called through stars.a.data[i] and the spin block a helper called with
-// the (PlainValMatrix*)hB8 expression: their parameters are inline objects, which puts the loop counter and its offset
+// the (PlainValMatrix*)solid_object expression: their parameters are inline objects, which puts the loop counter and its offset
 // in r30/r31 and the two body pointers in r23/r26 as in retail (2026-11-16 TC helper pushsim).
 
 inline void Pickup::Update(void) {  /* Helper name unproven */
     if (solid_object) {
         
-          PlainValMatrix* body = (PlainValMatrix*)this->solid_object;
+          PlainValMatrix* body = Frame();
           f32 ang;
           f32 w;
           f32 time = gPhysicsTime;
@@ -3029,8 +2998,7 @@ inline void Pickup::Update(void) {  /* Helper name unproven */
           body->origin.x = this->pos[0];
           body->origin.y = this->pos[1];
           body->origin.z = this->pos[2];
-          PlainValMatrix* object_frame = (PlainValMatrix*)this->solid_object;
-          object_frame->basis.SetRotY(ang);
+          Frame()->basis.SetRotY(ang);
     }
     if (ActSeqTriggerResets(objs[which]) || ActSeqOutsideActiveLaps(objs[which])) {
         f32 object_frame = respawn - 0.016683351f;
@@ -3274,8 +3242,8 @@ f32 GetPickupColorPulse(void);
 }
 
 inline Color LerpColor(Color a, Color b, f32 t);
-inline void DrawMorph(const VPos& pos, int a, int b);
-inline void DrawSpin(const VPos& pos, const Xform* m);
+inline void DrawMorph(const RVec3& pos, int a, int b);
+inline void DrawSpin(const RVec3& pos, const Xform* m);
 
 
 // Draws a big pickup while the player's meter is full. With Draw's body it is over the inline budget, so its calls stay
@@ -3308,9 +3276,9 @@ inline void Pickup::DrawModel(Color col, bool spin) {
     if (spin) {
         Color tmp = col;
         UseColor(tmp);
-        DrawSpin(VPos(pos[0], pos[1], pos[2]), (const Xform*)solid_object);
+        DrawSpin(RVec3(pos[0], pos[1], pos[2]), (const Xform*)solid_object);
     } else {
-        DrawMorph(VPos(pos[0], 1.25f + pos[1], pos[2]), 0, 0);
+        DrawMorph(RVec3(pos[0], 1.25f + pos[1], pos[2]), 0, 0);
     }
 }
 
@@ -3349,7 +3317,7 @@ inline void Pickup::Draw(Color col) {
 inline f32 Dot(f32 a, f32 b, f32 c, f32 d, f32 e, f32 f);
 
 // The morph gadget: two rings turning against each other, each step 0.75 times smaller.
-inline void DrawMorph(const VPos& pos, int tex, int realClock) {
+inline void DrawMorph(const RVec3& pos, int tex, int realClock) {
     V3 p;
     Mat3 sc;
     Xform b;
@@ -3438,7 +3406,7 @@ static inline void ScaleRot(Mat3* m, f32 s) {
     m->z.z *= s;
 }
 
-inline void DrawSpin(const VPos& pos, const Xform* src) {
+inline void DrawSpin(const RVec3& pos, const Xform* src) {
     Xform a;
     Xform b;
     f32 box[6];
@@ -3950,23 +3918,21 @@ inline void BetaMaster::InitCar(int i) {
             const char* trackName = GetTrack(GetEvent(GetPhysicsRaceOpts()->event)->track)->name;
             const char* star = "betatex2.tex";
             s32 set = 0;
-            struct IconLookupBuffers {
-                char key[0x40];
-                char file[0x40];
-            } text;
-            SafeSprintf(text.key, sizeof(text.key), "icon_set");
-            SyncOptionInt(IdentGetCurrentSlot() + 0xC, text.key, &set);
+            char key[0x40];
+            char file[0x40];
+            SafeSprintf(key, sizeof(key), "icon_set");
+            SyncOptionInt(IdentGetCurrentSlot() + 0xC, key, &set);
             if (!set) {
                 cars[i].tex[2] = LoadTextureByName(star, 0);
             } else {
                 char prefix[8];
                 memset(prefix, 0, sizeof(prefix));
                 strncpy(prefix, trackName, 3);
-                SafeSprintf(text.file, sizeof(text.file), "%sstar1.tex", prefix, set);
-                if (ResourceExists(text.file)) {
-                    cars[i].tex[2] = LoadTextureByName(text.file, 0);
+                SafeSprintf(file, sizeof(file), "%sstar1.tex", prefix, set);
+                if (ResourceExists(file)) {
+                    cars[i].tex[2] = LoadTextureByName(file, 0);
                 } else {
-                    DebugPrint("Couldn't find star icon texture %s!", text.file);
+                    DebugPrint("Couldn't find star icon texture %s!", file);
                     cars[i].tex[2] = LoadTextureByName(star, 0);
                 }
             }

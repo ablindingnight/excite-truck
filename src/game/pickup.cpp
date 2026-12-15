@@ -6,7 +6,7 @@
 // Talks to: betarace (scoring), arenabnd, ground, model, mrender.
 #include <stdio.h>
 #include <string.h>
-#include "game/camframe34.h"
+#include "game/rmtx.h"
 #include "game/lerpv2.h"
 #include "game/common.h"
 #include "game/mem.h"
@@ -37,15 +37,14 @@ void* operator new(size_t size, const char* tag);
 
 #include "game/bound.h"
 
-// Camera: common.h's PlainValMatrix.
 extern "C" {
 Bound* ParseBoundPoints(ValueNode* node);
-V2 CalculateBoundCenter(Bound* b);
+V2C CalculateBoundCenter(Bound* b);
 RaceCarRec* GetRaceCarRec(int id);
 }
 
 
-extern "C" void DrawWholeModel(s32 model, const CamFrame34* frame);
+extern "C" void DrawWholeModel(s32 model, const RMtx* frame);
 
 struct PickupType {
     s32 type;           // offset 0x0
@@ -230,7 +229,7 @@ public:
 
 PickupObjMan* gPickupObjManager;
 
-CamFrame34 gPickupSpinFrames[16];
+RMtx gPickupSpinFrames[16];
 PickupTrack gPickupTracks[8];
 
 extern s32 gPhysicsFrame;  // frame
@@ -426,7 +425,7 @@ inline int CoinStripPickupMaker::Make(ValueNode* node, PickupObjMan* manager, co
 extern "C" {
 
 void UpdatePickupSpinFrames(void) {
-    CamFrame34* m = gPickupSpinFrames;
+    RMtx* m = gPickupSpinFrames;
     int i;
     f32 sub = gPhysicsTickAlpha;
     f32 t = 0.016683351f * ((f32)gPhysicsFrame + sub);
@@ -531,7 +530,7 @@ static inline void DrawPickup(int k) {
         int o1 = SetRenderLightColor(col);
         u32 o2 = SetRenderAmbientColor(((col >> 24) >> 1) << 24 | (((col >> 16) & 0xFF) >> 1) << 16 |
                              (((col >> 8) & 0xFF) >> 1) << 8 | ((col & 0xFF) >> 1));
-        CamFrame34* x;
+        RMtx* x;
         SetDrawAlpha((f32)(col >> 24) / 255.0f);
         x = &gPickupSpinFrames[((s32)pickup->type / 12) & 15];
         x->pos.x = pickup->pos[0];

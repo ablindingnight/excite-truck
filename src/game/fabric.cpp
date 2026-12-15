@@ -15,7 +15,7 @@
 #include "game/tscale.h"
 #include "game/moduletag.h"
 #include "game/rmtx.h"
-#include "game/vec3_init.h"
+#include "game/rvec.h"
 #include "game/plainvec.h"
 #include "game/byteswap.h"
 #include "game/mathutil.h"
@@ -59,9 +59,9 @@ struct DrawVert {
 };
 
 struct Fabric {
-    Vec3Storage* verts;      // offset 0x0
-    Vec3Storage* cur;        // offset 0x4
-    Vec3Storage* prev;       // offset 0x8
+    RVec3* verts;      // offset 0x0
+    RVec3* cur;        // offset 0x4
+    RVec3* prev;       // offset 0x8
     DrawVert* draw;   // offset 0xC
     s32 count;        // offset 0x10
     Stick* sticks;    // offset 0x14
@@ -293,7 +293,7 @@ void ValidateAndSetupQuadCorners(Quad* quad, ValueNode* node, const RMtx* frame)
 }
 
 // Helper name unproven: one distance constraint between two particles.
-static inline void SetStick(Stick* stick, const Vec3Storage* vertices, int a, int b) {
+static inline void SetStick(Stick* stick, const RVec3* vertices, int a, int b) {
     stick->a = a;
     stick->b = b;
     stick->rest = PSVECSquareDistance(&vertices[a], &vertices[b]);
@@ -323,7 +323,7 @@ void BuildFabricSticks(Fabric* f) {
 }
 
 // PROVISIONAL: indexed point component ownership; helper name/type/layout remain unproven.
-static inline void SetAnchor(Anchor* anchor, const Vec3Storage* vertices, int vertex_index) {
+static inline void SetAnchor(Anchor* anchor, const RVec3* vertices, int vertex_index) {
     anchor->index = vertex_index;
     anchor->pos.x = vertices[vertex_index].x;
     anchor->pos.y = vertices[vertex_index].y;
@@ -435,7 +435,7 @@ static inline void LerpVert2(DrawVert* out, const DrawVert& a, const DrawVert& b
 extern "C" void AllocFabricVerts(Fabric* f, const Quad* quad) {
     int n = f->rows * f->cols;
     int r;
-    f->verts = new ("fabric verts") Vec3Storage[n * 2];
+    f->verts = new ("fabric verts") RVec3[n * 2];
     f->cur = f->verts;
     f->prev = f->verts + n;
     f->draw = (DrawVert*)new ("fabric draw tab") u8[n * sizeof(DrawVert)];
@@ -453,7 +453,7 @@ extern "C" void AllocFabricVerts(Fabric* f, const Quad* quad) {
             f32 s = (f32)c / (f32)(f->cols - 1);
             int i = r * f->cols + c;
             ValV3 p(Lerp(lp.x,rp.x,s), Lerp(lp.y,rp.y,s), Lerp(lp.z,rp.z,s));
-            Vec3Storage* prev_vertex = &f->prev[i];
+            RVec3* prev_vertex = &f->prev[i];
             *(PVec*)prev_vertex = p;
             f->cur[i] = *prev_vertex;
             LerpVert2(&f->draw[i], left_draw, right_draw, s);
@@ -519,8 +519,8 @@ void DeleteFabricResources(Fabric* f) {
 void IntegrateFabric(Fabric* f, const PVec* force, f32 drag) {
     f32 k1;
     PVec a;
-    Vec3Storage* cur_vertex;
-    Vec3Storage* prev_vertex;
+    RVec3* cur_vertex;
+    RVec3* prev_vertex;
     PVec t;
     f32 k2;
     int i;
@@ -528,7 +528,7 @@ void IntegrateFabric(Fabric* f, const PVec* force, f32 drag) {
     k1 = 2.0f - drag;
     TScale(&a, force, (1.0f / 60.0f) * (1.0f / 60.0f));
     for (i = 0; i < f->count; i++) {
-        Vec3Storage* cur_vertex;
+        RVec3* cur_vertex;
         cur_vertex = &f->cur[i];
         prev_vertex = &f->prev[i];
         t.x = a.x + cur_vertex->x * k1;
@@ -553,15 +553,15 @@ void IntegrateFabricVerlet(Fabric* f, const PVec* forces, f32 drag) {
     PVec t;
     int i;
     for (i = 0; i < f->count; i++, forces++) {
-        Vec3Storage* prev_vertex;
-        Vec3Storage* cur_vertex = &f->cur[i];
+        RVec3* prev_vertex;
+        RVec3* cur_vertex = &f->cur[i];
         prev_vertex = &f->prev[i];
         TScale(&t, cur_vertex, k1);
         TAddSTo(&t, prev_vertex, k2);
         TAddS(prev_vertex, &t, forces, step);
     }
     {
-        Vec3Storage* cur_vertex = f->cur;
+        RVec3* cur_vertex = f->cur;
         f->cur = f->prev;
         f->prev = cur_vertex;
     }
@@ -574,8 +574,8 @@ void RelaxFabricSticks(Fabric* f) {
     int i;
     for (i = 0; i < f->numSticks; i++) {
         Stick* stick = &f->sticks[i];
-        Vec3Storage* first_vertex = &f->cur[stick->a];
-        Vec3Storage* second_vertex = &f->cur[stick->b];
+        RVec3* first_vertex = &f->cur[stick->a];
+        RVec3* second_vertex = &f->cur[stick->b];
         PVec d;
         f32 k;
         f32 kb;
@@ -600,7 +600,7 @@ void UpdateFabricAnchors(Fabric* f) {
     int i;
     for (i = 0; i < f->numAnchors; i++) {
         Anchor* anchor = &f->anchors[i];
-        f->cur[anchor->index].Set(anchor->pos);
+        f->cur[anchor->index] = anchor->pos;
     }
 }
 
@@ -630,7 +630,7 @@ void GenerateFabricForces(PVec* out, int n, f32 gravity, f32 wind, const PVec* r
 }
 
 // Helper name unproven. Submit one vertex of the strip.
-static inline void SubmitVertex(const DrawVert& vertex, const Vec3Storage& position, int column) {
+static inline void SubmitVertex(const DrawVert& vertex, const RVec3& position, int column) {
     const f32 v = vertex.v;
     const f32 u = vertex.u;
     AddStripDrawVertex(position.x, position.y, position.z, u, v, vertex.color, column > 0);

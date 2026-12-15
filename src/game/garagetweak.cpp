@@ -20,7 +20,6 @@
 #include "game/round.h"
 #include "game/keycode.h"
 
-// Camera: common.h's PlainValMatrix.
 // A tunable value of the car.
 // Unit-local (port ODR: other units define a different Tweak).
 namespace {

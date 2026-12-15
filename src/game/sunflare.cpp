@@ -16,7 +16,6 @@
 #include <revolution/MTX/vec.h>
 #include <math.h>
 
-// Camera: common.h's PlainValMatrix.
 // WeatherDef: game/weather.h.
 struct VisTest;  // visibility handle defined by gx.cpp
 

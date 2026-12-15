@@ -54,6 +54,7 @@
 #include "game/racesetup.h"
 #include "game/raceprog.h"
 #include "game/gamedb.h"
+#include "game/nearzero.h"
 #include <revolution/MTX/vec.h>
 #include "game/strcopy.h"
 #include "game/mathutil.h"
@@ -125,8 +126,6 @@ static inline int ClampI(int x, int lo, int hi) {
     }
     return hi;
 }
-inline f32 Max(f32 a, f32 b) { return a > b ? a : b; }
-inline f32 Min(f32 a, f32 b) { return a < b ? a : b; }
 #include "game/floor.h"
 
 // One gate: two posts on the ground plane, an optional ring height.
@@ -249,9 +248,6 @@ struct Stats {
     s32 bonus;    // offset 0x18
 };
 
-inline int NearZero(f32 x) {
-    return FAbs(x) <= __float_epsilon[0];
-}
 
 
 extern "C" const f32 kGateTimeBonus;  // 5.0: seconds a gate adds
@@ -799,7 +795,7 @@ public:
         zone_car->hits[zone_car->stats.rating]++;
     }
     void SetTotal(int car) { cars[car].total = cars[car].score; }
-    void DrawHits(FixedArray<GateHit, 8>* hits);
+    void DrawHits(const FixedArray<GateHit, 8>* hits);
 
     s32 unk4;                                         // offset 0x4
     Wrap<Wrap<FixedArray<ILayout*, 16> > > layouts;  // offset 0x8
@@ -1989,7 +1985,7 @@ void ZoneMaster::DrawRing(const Gate* gate, int c) const {
     DrawModelMasked(ringModel, &m, -1, c);
 }
 
-void ZoneMaster::DrawHits(FixedArray<GateHit, 8>* __restrict hits) {
+void ZoneMaster::DrawHits(const FixedArray<GateHit, 8>* hits) {
     DrawNextGate();
     FixedArray<ZoneVec3, 32> pts;
     int i = hits->count - 1;
@@ -2199,7 +2195,7 @@ inline void ZoneMaster::UpdateCars(void) {
                         break;
                     case 1:
                         zone_car->Miss();
-                        zone_car->clock = Max(Min(zone_car->clock, 1.25f), zone_car->clock - gZoneTuning.gatePenalty);
+                        zone_car->clock = MaxF(MinF(zone_car->clock, 1.25f), zone_car->clock - gZoneTuning.gatePenalty);
                         zone_car->gate = NextGate(zone_car->gate);
                         zone_car->hits[0]++;
                         if (!zone_car->time_missed_timer.Active()) {
@@ -2252,7 +2248,7 @@ inline void ZoneMaster::UpdateCars(void) {
                     }
                     }
                 }
-                zone_car->clock = Max(Boosting(GetRaceCarRec(i)) ? 0.5f : 0.0f, zone_car->clock - 0.016683351f);
+                zone_car->clock = MaxF(Boosting(GetRaceCarRec(i)) ? 0.5f : 0.0f, zone_car->clock - 0.016683351f);
                 if (!zone_car->AddTime(-0.016683351f) && !missflag->Playing()) {
                     missflag->Play();
                 }
@@ -2306,7 +2302,7 @@ inline void ZoneMaster::Update(void) {
     if (!IsDone()) {
         UpdateCars();
     } else {
-        results_delay = Max(0.0f, results_delay - 0.016683351f);
+        results_delay = MaxF(0.0f, results_delay - 0.016683351f);
         if ((f32)__fabs(results_delay) <= __float_epsilon[0]) {
             int car = GetPlayerCarIndex(0);
             hud.Update(&cars[car]);

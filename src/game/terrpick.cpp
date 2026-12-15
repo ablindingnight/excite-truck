@@ -20,8 +20,6 @@ extern f32 gProjectionScale;  // projection scale
 // The track object class (trackobj.cpp); its default Props/Draw slots are defined here.
 #include "game/objdesc.h"
 
-// PickCam: common.h's PlainValMatrix.
-
 
 
 extern "C" {

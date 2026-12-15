@@ -187,7 +187,6 @@ int GetGroundAt(s16* slot, PVec* hit, PVec* n, s32* id);
 }
 
 extern f32 __float_epsilon[];
-extern CarModel* gCarModels[8];
 
 // Passed with the system name to BeginProfileZone, an empty stub in this build (ground.cpp), so
 // "owner" is read from the string itself (a developer's name), not from any use.
@@ -455,8 +454,6 @@ static inline int Dim(u32 c) {
     return v > 0xFF ? 0xFF : v;
 }
 
-
-static inline CarModel* CarAt(u32 i) { return i < 8 ? gCarModels[i] : 0; }
 
 void CarChunks::InitColors(void) {
     u32 i;

@@ -25,8 +25,6 @@ void* operator new[](size_t size, const char* tag);
 void operator delete(void* p);
 void operator delete[](void* p);
 
-// Camera: common.h's PlainValMatrix.
-
 struct FlipVert {
     V3 pos;     // offset 0x0
     u32 color;  // offset 0xC

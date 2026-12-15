@@ -6,6 +6,7 @@
 // animated surface rings. Names are guesses apart from the strings.
 // Talks to: world (reflection pass), mrender, gndtex, model, texture.
 #include <stdio.h>
+#include "game/mat3_inl.h"
 #include "game/common.h"
 #include "game/gndtex.h"
 #include "game/res.h"
@@ -27,14 +28,13 @@
 #include "game/plainvec.h"
 #include "game/mathutil.h"
 #include "game/units.h"
-#include "game/camframe34.h"
+#include "game/rmtx.h"
 #include "game/viewport.h"
 
 
 void* operator new(size_t size, const char* tag);
 
 
-// Frame: common.h's PlainValMatrix (x/y/z rows -> basis[0..2], pos -> origin).
 // A coloured, textured vertex (0x18).
 #include "game/wvert.h"
 
@@ -61,13 +61,12 @@ void ResetTevAlpha(void);
 int SetFogEnabled(int mode);
 s32 CreateRenderTargetTexture(int w, int h, int unused, int flags);
 void SetRenderToTexture(s32 target, int b);
-void GetRenderCamera(PlainValMatrix* cam);
-void SetRenderCamera(const PlainValMatrix* cam);
+void GetRenderCamera(RMtx* cam);
+void SetRenderCamera(const RMtx* cam);
 void ClearRenderScreen(int mode);
 void SkyDraw(void);
 void RenderFarTreeBatch(f32 dist);
-void CopyVec3(PVec* out, const PVec* in);
-void BeginTexturedDrawWithMatrix(s32 tex, const PlainValMatrix* light_set);
+void BeginTexturedDrawWithMatrix(s32 tex, const RMtx* light_set);
 void mrDrawIndexedColorTriangles(const WVert* vertices, int vertex_count, const u16* idx, int index_count);
 void EndTexturedDraw(void);
 void GetProjectionParams(f32* a, f32* b, f32* c, f32* d);
@@ -119,7 +118,7 @@ struct Skybox {
     void RenderSides(void);
     s32 faces[6];      // offset 0x0
     s32 sun;           // offset 0x18
-    PlainValMatrix frames[6];   // offset 0x1C
+    RMtx frames[6];   // offset 0x1C
     WVert quad[4];     // offset 0x13C
     u16 idx[6];        // offset 0x19C
     u8 drawn;          // offset 0x1A8
@@ -133,7 +132,7 @@ public:
     virtual s32 Target(void) = 0;
     virtual int IsValid(void) = 0;
     virtual f32 Scale(void) = 0;
-    virtual void Mirror(PlainValMatrix* out, const PlainValMatrix* in, const PVec& up);
+    virtual void Mirror(RMtx* out, const RMtx* in, const PVec& up);
 };
 
 class WaterBase {
@@ -146,7 +145,7 @@ public:
 
 class WaterEnvMap : public EnvBase {
 public:
-    void RenderFaces(f32 h, PlainValMatrix& m);
+    void RenderFaces(f32 h, RMtx& m);
 public:
     WaterEnvMap(void);
     virtual ~WaterEnvMap(void);
@@ -363,13 +362,13 @@ void ReflectWaterCamera(void* cam, f32 fov) {
 }
 }
 
-void EnvBase::Mirror(PlainValMatrix* out, const PlainValMatrix* in, const PVec& up) {
+void EnvBase::Mirror(RMtx* out, const RMtx* in, const PVec& up) {
     *out = *in;
-    out->basis.x.y *= -1.0f;
-    out->basis.y.y *= -1.0f;
-    out->basis.z.y *= -1.0f;
-    out->origin.y *= -1.0f;
-    out->origin.y = out->origin.y + 2.0f * waterHeight;
+    out->rot.x.y *= -1.0f;
+    out->rot.y.y *= -1.0f;
+    out->rot.z.y *= -1.0f;
+    out->pos.y *= -1.0f;
+    out->pos.y = out->pos.y + 2.0f * waterHeight;
 }
 
 extern "C" EnvBase* CreateWaterEnvMap(void) {
@@ -402,42 +401,42 @@ inline Skybox::Skybox(const char* sunTex) {
     }
     for (int i = 0; i < 6; i++) {
         faces[i] = CreateRenderTargetTexture(0x100, 0x100, 0, 0x60);
-        PlainValMatrix* f = &frames[i];
-        f->basis.Identity();
-        frames[i].origin.x = 0.0f;
-        frames[i].origin.y = 0.0f;
-        frames[i].origin.z = 0.0f;
+        RMtx* f = &frames[i];
+        f->rot.Identity();
+        frames[i].pos.x = 0.0f;
+        frames[i].pos.y = 0.0f;
+        frames[i].pos.z = 0.0f;
     }
-    frames[1].basis.z.x = 0.0f;
-    frames[1].basis.z.y = 0.0f;
-    frames[1].basis.z.z = -1.0f;
-    frames[1].basis.x.x = -1.0f;
-    frames[1].basis.x.y = 0.0f;
-    frames[1].basis.x.z = 0.0f;
-    frames[2].basis.x.x = 0.0f;
-    frames[2].basis.x.y = 0.0f;
-    frames[2].basis.x.z = -1.0f;
-    frames[2].basis.z.x = 1.0f;
-    frames[2].basis.z.y = 0.0f;
-    frames[2].basis.z.z = 0.0f;
-    frames[3].basis.x.x = 0.0f;
-    frames[3].basis.x.y = 0.0f;
-    frames[3].basis.x.z = 1.0f;
-    frames[3].basis.z.x = -1.0f;
-    frames[3].basis.z.y = 0.0f;
-    frames[3].basis.z.z = 0.0f;
-    frames[4].basis.y.x = 0.0f;
-    frames[4].basis.y.y = 0.0f;
-    frames[4].basis.y.z = -1.0f;
-    frames[4].basis.z.x = 0.0f;
-    frames[4].basis.z.y = 1.0f;
-    frames[4].basis.z.z = 0.0f;
-    frames[5].basis.y.x = 0.0f;
-    frames[5].basis.y.y = 0.0f;
-    frames[5].basis.y.z = 1.0f;
-    frames[5].basis.z.x = 0.0f;
-    frames[5].basis.z.y = -1.0f;
-    frames[5].basis.z.z = 0.0f;
+    frames[1].rot.z.x = 0.0f;
+    frames[1].rot.z.y = 0.0f;
+    frames[1].rot.z.z = -1.0f;
+    frames[1].rot.x.x = -1.0f;
+    frames[1].rot.x.y = 0.0f;
+    frames[1].rot.x.z = 0.0f;
+    frames[2].rot.x.x = 0.0f;
+    frames[2].rot.x.y = 0.0f;
+    frames[2].rot.x.z = -1.0f;
+    frames[2].rot.z.x = 1.0f;
+    frames[2].rot.z.y = 0.0f;
+    frames[2].rot.z.z = 0.0f;
+    frames[3].rot.x.x = 0.0f;
+    frames[3].rot.x.y = 0.0f;
+    frames[3].rot.x.z = 1.0f;
+    frames[3].rot.z.x = -1.0f;
+    frames[3].rot.z.y = 0.0f;
+    frames[3].rot.z.z = 0.0f;
+    frames[4].rot.y.x = 0.0f;
+    frames[4].rot.y.y = 0.0f;
+    frames[4].rot.y.z = -1.0f;
+    frames[4].rot.z.x = 0.0f;
+    frames[4].rot.z.y = 1.0f;
+    frames[4].rot.z.z = 0.0f;
+    frames[5].rot.y.x = 0.0f;
+    frames[5].rot.y.y = 0.0f;
+    frames[5].rot.y.z = 1.0f;
+    frames[5].rot.z.x = 0.0f;
+    frames[5].rot.z.y = -1.0f;
+    frames[5].rot.z.z = 0.0f;
     quad[0].pos.x = -1.0f;
     quad[0].pos.y = 1.0f;
     quad[0].pos.z = 1.0f;
@@ -511,22 +510,47 @@ WaterEnvMap::~WaterEnvMap(void) {
     }
 }
 
-extern "C" void fn_802C00A0(f32* fov);
-extern "C" void fn_802C0054(Mat3* out, const Mat3* in);
-extern "C" void DrawEnvMapSun(Skybox* skybox, const PlainValMatrix* view, f32 scale);
+
+extern "C" inline void fn_802C0054(Mat3* out, const Mat3* in) { *out = *in; }
+
+extern "C" inline void fn_802C00A0(f32* fov) {}
+
+extern "C" inline void DrawEnvMapSun(const Skybox* skybox, const RMtx* view, f32 scale) {
+    if (skybox->sun == -2) {
+        return;
+    }
+    IdxTable idx = {{0, 1, 2, 2, 1, 3}};
+    f32 r = 0.3f * scale;
+    WVert v[4];
+    for (int i = 0; i < 4; i++) {
+        v[i].pos.x = (i & 1) ? r : -r;
+        v[i].pos.y = (i & 2) ? r : -r;
+        v[i].pos.z = (0.9f * scale);
+        v[i].u = (i & 1) ? 1.0f : 0.0f;
+        v[i].v = (i & 2) ? 1.0f : 0.0f;
+        v[i].color = 0xFFFFFFFF;
+    }
+    RMtx m;
+    m.pos = view->pos;
+    m.rot.Identity();
+    TurnEuler(&m.rot, RVec3(-DegToRad(30.0f), 0.0f, 0.0f));
+    BeginTexturedDrawWithMatrix(skybox->sun, &m);
+    mrDrawIndexedColorTriangles(v, 4, idx.i, 6);
+    EndTexturedDraw();
+}
 
 /* Helper name unproven: renders the six cube faces of the environment map. */
-inline void WaterEnvMap::RenderFaces(f32 h, PlainValMatrix& m) {
+inline void WaterEnvMap::RenderFaces(f32 h, RMtx& m) {
     int i;
     f32 hf = h;
     Skybox* k = sky;
     fn_802C00A0(&hf);
     Perspective ps(0.1f, 2.0f, hf);
     for (i = 0; i < 6; i++) {
-        CamFrame34 f;
-        fn_802C0054(&f.rot, &k->frames[i].basis);
-        CopyVec3(&f.pos, &m.origin);
-        BeginTexturedDrawWithMatrix(k->faces[i], (const PlainValMatrix*)&f);
+        RMtx f;
+        fn_802C0054(&f.rot, &k->frames[i].rot);
+        f.pos = m.pos;
+        BeginTexturedDrawWithMatrix(k->faces[i], &f);
         mrDrawIndexedColorTriangles(k->quad, 4, k->idx, 6);
         EndTexturedDraw();
     }
@@ -541,7 +565,7 @@ inline void Skybox::RenderSides(void) {
             SetRenderToTexture(faces[i], 0);
             Perspective p(1.0f, 2000.0f, 1.5707964f);
             Viewport vp(0, 0, 0x100, 0x100);
-            PlainValMatrix save;
+            RMtx save;
             GetRenderCamera(&save);
             SetRenderCamera(&frames[i]);
             ClearRenderScreen(3);
@@ -558,9 +582,9 @@ void WaterEnvMap::Render(void* cam, f32 fov) {
     sky->RenderSides();
     BeginRenderTarget(target);
     SetRenderToTexture(target, 1);
-    PlainValMatrix m;
-    PlainValMatrix save;
-    Mirror(&m, (const PlainValMatrix*)cam, ValV3(0.0f, 1.0f, 0.0f));
+    RMtx m;
+    RMtx save;
+    Mirror(&m, (const RMtx*)cam, ValV3(0.0f, 1.0f, 0.0f));
     f32 h = 2.0f * (f32)atan(scale * (f32)tan(0.5f * fov));
     Perspective p(1.0f, 3000.0f, h);
     Viewport vp(0, 0, 0x100, 0x100);
@@ -582,38 +606,6 @@ void WaterEnvMap::Render(void* cam, f32 fov) {
 }
 
 extern "C" {
-
-void DrawEnvMapSun(Skybox* __restrict skybox, const PlainValMatrix* view, f32 scale) {
-    Mat3* mp;
-    if (skybox->sun == -2) {
-        return;
-    }
-    IdxTable idx = {{0, 1, 2, 2, 1, 3}};
-    f32 r = 0.3f * scale;
-    WVert v[4];
-    for (int i = 0; i < 4; i++) {
-        v[i].pos.x = (i & 1) ? r : -r;
-        v[i].pos.y = (i & 2) ? r : -r;
-        v[i].pos.z = (0.9f * scale);
-        v[i].u = (i & 1) ? 1.0f : 0.0f;
-        v[i].v = (i & 2) ? 1.0f : 0.0f;
-        v[i].color = 0xFFFFFFFF;
-    }
-    PlainValMatrix m;
-    mp = (Mat3*)&m;
-    m.origin = view->origin;
-    m.basis.Identity();
-    Mat3 r30;
-    Mat3FromEuler(&r30, RVec3(-DegToRad(30.0f), 0.0f, 0.0f));
-    Mat3Mul(mp, &r30, mp);
-    BeginTexturedDrawWithMatrix(skybox->sun, &m);
-    mrDrawIndexedColorTriangles(v, 4, idx.i, 6);
-    EndTexturedDraw();
-}
-
-void fn_802C0054(Mat3* out, const Mat3* in) { *out = *in; }
-
-void fn_802C00A0(f32* fov) {}
 
 WaterBase* CreateWaterSystem(void) {
     WaterBase* w = new ("water_quad") WaterSystem;
@@ -712,16 +704,16 @@ static inline void CrossUpR(PVec* out, const PVec* a) {
 static inline f32 WaterDot3(f32 a, f32 b, f32 c, f32 d, f32 e, f32 f) { f32 r = a * b + c * d + e * f; return r; }
 
 void WaterSystem::Draw(void) {
-    PlainValMatrix cam;
+    RMtx cam;
     GetRenderCamera(&cam);
-    f32 h = cam.origin.y - gWaterHeight;
+    f32 h = cam.pos.y - gWaterHeight;
     f32 sx;
     f32 farZ;
     f32 nearZ;
     f32 dz;
     GetProjectionParams(&sx, &nearZ, &farZ, &dz);
     f32 nd = nearZ;
-    f32 tilt = h * cam.basis.z.y;
+    f32 tilt = h * cam.rot.z.y;
     f32 far = 0.95f * farZ;
     sx = sx * (f32)sqrt(1.5625);
     WVert* verts = fn_802DD42C(0x6000);
@@ -732,10 +724,10 @@ void WaterSystem::Draw(void) {
     f32 vh = GetViewportWidth();
     k = 640.0f / (vh * env->Scale());
     PVec fwd;
-    if (FAbs(cam.basis.z.y) < 0.99f) {
-        fwd = cam.basis.z;
+    if (FAbs(cam.rot.z.y) < 0.99f) {
+        fwd = cam.rot.z;
     } else {
-        fwd = cam.basis.y;
+        fwd = cam.rot.y;
     }
     fwd.y = 0.0f;
     f32 inv = 1.0f / MaxF(0.01f, PSVECMag(&fwd));
@@ -746,10 +738,10 @@ void WaterSystem::Draw(void) {
     CrossUpR(&side, &fwd);
     for (int r = 0; r < 64; r++) {
         f32 t = (f32)r / 63.0f * ((f32)r / 63.0f);
-        PVec p = cam.origin;
+        PVec p = cam.pos;
         p.y = gWaterHeight;
         if (r == 63) {
-            p.y = cam.origin.y;
+            p.y = cam.pos.y;
         }
         f32 dist = Lerp(nd, far, t);
         dist += tilt;
@@ -758,19 +750,19 @@ void WaterSystem::Draw(void) {
         p.z += fwd.z * dist;
         // The row point in camera space: struct-lane deltas, named Dot3 results copied back (Sound3D::PreUpdate's shape).
         PVec lc;
-        lc.x = p.x - cam.origin.x;
-        lc.y = p.y - cam.origin.y;
-        lc.z = p.z - cam.origin.z;
-        f32 x = Dot3(lc.x, cam.basis.x.x, lc.y, cam.basis.x.y, lc.z, cam.basis.x.z);
-        f32 y = Dot3(lc.x, cam.basis.y.x, lc.y, cam.basis.y.y, lc.z, cam.basis.y.z);
-        f32 z = WaterDot3(lc.x, cam.basis.z.x, lc.y, cam.basis.z.y, lc.z, cam.basis.z.z);
+        lc.x = p.x - cam.pos.x;
+        lc.y = p.y - cam.pos.y;
+        lc.z = p.z - cam.pos.z;
+        f32 x = Dot3(lc.x, cam.rot.x.x, lc.y, cam.rot.x.y, lc.z, cam.rot.x.z);
+        f32 y = Dot3(lc.x, cam.rot.y.x, lc.y, cam.rot.y.y, lc.z, cam.rot.y.z);
+        f32 z = WaterDot3(lc.x, cam.rot.z.x, lc.y, cam.rot.z.y, lc.z, cam.rot.z.z);
         lc.x = x;
         lc.y = y;
         lc.z = z;
         PVec rel;
-        rel.x = p.x - cam.origin.x;
-        rel.y = p.y - cam.origin.y;
-        rel.z = p.z - cam.origin.z;
+        rel.x = p.x - cam.pos.x;
+        rel.y = p.y - cam.pos.y;
+        rel.z = p.z - cam.pos.z;
         f32 depth = lc.z;
         NormalizePVec(&rel);
         f32 f = MaxF(MinF(1.0f, 1.0f - -rel.y), 0.0f);
@@ -797,12 +789,12 @@ void WaterSystem::Draw(void) {
         }
     }
     // Built and never read: retail keeps the three constructor stores (sp+0xA4..). Name unproven.
-    RVec3 anchor(cam.origin.x, 0.0f, cam.origin.z);
+    RVec3 anchor(cam.pos.x, 0.0f, cam.pos.z);
     BeginGroundDraw();
     TexMtx m = {{{0.04f, 0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.04f, 0.0f}}};
     m.m[0][3] = WaterScrollOffset(GetWorldTime());
     LoadTextureMatrix(2, &m);
-    f32 sh = cam.origin.y;
+    f32 sh = cam.pos.y;
     sh = MaxF(0.25f * sh, 1.0f);
     u32 deepCol = LerpPackedColor(0, deepWaterSubColor, 1.0f / sh);
     BeginTexturedDrawWorld(env->Target());
@@ -811,18 +803,18 @@ void WaterSystem::Draw(void) {
     EndWaterMaterial();
     EndTexturedDraw();
     EndGroundDraw();
-    PlainValMatrix cam2;
+    RMtx cam2;
     GetRenderCamera(&cam2);
     f32 nz;
     f32 dummy;
     GetProjectionParams(&dummy, &nz, &dummy, &dummy);
     nz += 0.001f;
     PVec c;
-    TAddS(&c, &cam2.origin, &cam2.basis.z, nz);
-    f32 sc = (gWaterHeight - c.y) / MaxF(0.001f, cam2.basis.y.y);
+    TAddS(&c, &cam2.pos, &cam2.rot.z, nz);
+    f32 sc = (gWaterHeight - c.y) / MaxF(0.001f, cam2.rot.y.y);
     PVec q;
-    TAddS(&q, &c, &cam2.basis.y, sc);
-    PVec ax = cam2.basis.z;
+    TAddS(&q, &c, &cam2.rot.y, sc);
+    PVec ax = cam2.rot.z;
     ax.y = 0.0f;
     PVec fw;
     UpCross(&fw, &ax);
@@ -834,9 +826,9 @@ void WaterSystem::Draw(void) {
     WVert sv[4];
     for (int i = 0; i < 4; i++) {
         sv[i].pos = *((i & 1) ? &e1 : &e0);
-        sv[i].pos.x += cam2.basis.y.x * ((i & 2) ? -10.0f : 0.0f);
-        sv[i].pos.y += cam2.basis.y.y * ((i & 2) ? -10.0f : 0.0f);
-        sv[i].pos.z += cam2.basis.y.z * ((i & 2) ? -10.0f : 0.0f);
+        sv[i].pos.x += cam2.rot.y.x * ((i & 2) ? -10.0f : 0.0f);
+        sv[i].pos.y += cam2.rot.y.y * ((i & 2) ? -10.0f : 0.0f);
+        sv[i].pos.z += cam2.rot.y.z * ((i & 2) ? -10.0f : 0.0f);
         sv[i].v = 0.0f;
         sv[i].u = 0.0f;
         sv[i].color = shimWaterColor;

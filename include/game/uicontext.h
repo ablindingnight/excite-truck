@@ -3,8 +3,7 @@
 // The UI draw context (uictx.cpp produces it; widgets/gtext/uidraw/widgetwin read it). Layout from the matched
 // producer; the scalar at 0x34 is still unnamed and distinct from scale at 0x38.
 #include "game/math_types.h"
-struct UIVec3 {float v[3];};
-struct UIXform {Mat3 basis;UIVec3 translation;};
+struct UIXform {Mat3 basis;ValVec3 translation;};
 class UIContext {
 public:
  static void* operator new(unsigned long,const char*);

@@ -108,7 +108,7 @@ static inline f32 Deq(u16 u, f32 lo, f32 hi) { return LerpRange(0.0f, 65535.0f, 
 
 extern "C" void LerpRMtx(RMtx* out, const RMtx* a, const RMtx* b, f32 t);
 
-void CollVolume::ApplyPackets(f32 t, RPacket* cur, const RPacket* b, s32* cur_size, s32* prev_size) {
+void CollVolume::ApplyPackets(f32 t, const RPacket* cur, const RPacket* b, s32* cur_size, s32* prev_size) {
     RMtx cur_frame;
     RMtx prev_frame;
     RVec3 cur_rotation;
@@ -259,6 +259,6 @@ PhobStatic::~PhobStatic(void) {}
 
 void PhobStatic::FillDrawState(u8* buf) {}
 
-s32 CollVolume::GetPacketSize(RPacket* p) { return 0x14; }
+s32 CollVolume::GetPacketSize(const RPacket* p) { return 0x14; }
 
 void CollVolume::vf38(u8* out) { *out = 0; }

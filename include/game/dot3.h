@@ -1,0 +1,9 @@
+#ifndef GAME_DOT3_H
+#define GAME_DOT3_H
+
+#include "types.h"
+
+// three products summed (arguments in pairs: a*b + c*d + e*f)
+inline f32 Dot3(f32 a, f32 b, f32 c, f32 d, f32 e, f32 f) { return a * b + c * d + e * f; }
+
+#endif

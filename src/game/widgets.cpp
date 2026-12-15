@@ -36,11 +36,9 @@ void* GetBlinkerArt(long i);  // uiapi.cpp
 // Saves the viewport and sets a new one; the destructor restores it (mrender.cpp).
 #include "game/viewport.h"
 static inline void SetMat3Row(Mat3* m,int row,float x,float y,float z){(&m->x)[row].Set(x,y,z);}
-static inline void SetUIVec3(UIVec3* v,float x,float y,float z){v->v[0]=x;v->v[1]=y;v->v[2]=z;}
 
 struct RotatingChoiceDescriptorNew;
-static inline float MapSpanRatioNew(float value,float origin,float extent){return(value-origin)/extent;}
-static inline float MapScopeNew(float screen,float value,float span){float fraction=MapSpanRatioNew(value,0.0f,span);fraction=MinF(1.0f,fraction);fraction=MaxF(fraction,0.0f);return Lerp(0.0f,screen,fraction);}
+static inline float MapScopeNew(float screen,float value,float span){float fraction=InvLerp(0.0f,span,value);fraction=MinF(1.0f,fraction);fraction=MaxF(fraction,0.0f);return Lerp(0.0f,screen,fraction);}
 // Anonymous widget-class fragment; no recovered TU or data ownership claim.
 #include "game/binding.h"
 typedef char BindingSize16[sizeof(Binding)==16?1:-1];
@@ -281,7 +279,7 @@ static inline float ChoiceDotContractNew(float x,float y,float z,float a,float b
 static inline void ChoiceTransformVectorNew(const RotationMatrix* matrix,const Vec* input,RotationVec* out){const float (*m)[3]=(const float (*)[3])matrix;if(out==input){float first,second,third;first=ChoiceDotContractNew(input->x,input->y,input->z,m[0][0],m[1][0],m[2][0]);second=ChoiceDotContractNew(input->x,input->y,input->z,m[0][1],m[1][1],m[2][1]);third=ChoiceDotContractNew(input->x,input->y,input->z,m[0][2],m[1][2],m[2][2]);out->x=first;out->y=second;out->z=third;}else{out->x=ChoiceDotContractNew(input->x,input->y,input->z,m[0][0],m[1][0],m[2][0]);out->y=ChoiceDotContractNew(input->x,input->y,input->z,m[0][1],m[1][1],m[2][1]);out->z=ChoiceDotContractNew(input->x,input->y,input->z,m[0][2],m[1][2],m[2][2]);}}
 
 extern "C" {
-static inline void ChoiceApplyOffsetNew(ChoicePoseNew* pose,const Vec* input){RotationVec translated;ChoiceTransformVectorNew(&pose->basis,input,&translated);pose->translation.v[0]+=translated.x;pose->translation.v[1]+=translated.y;pose->translation.v[2]+=translated.z;}
+static inline void ChoiceApplyOffsetNew(ChoicePoseNew* pose,const Vec* input){RotationVec translated;ChoiceTransformVectorNew(&pose->basis,input,&translated);pose->translation.x+=translated.x;pose->translation.y+=translated.y;pose->translation.z+=translated.z;}
 }
 
 extern "C" {
@@ -1046,7 +1044,7 @@ CustomText::CustomText(int x, int y, const char* label, int* value, int width) :
 CustomText::CustomText(RotatingChoiceDescriptorNew* desc,const char* label,int* value) : StaticText(desc->x,desc->y,label,8,value,desc->width) {mode=(u32)desc->flags>>31;
 UIStyleInputFields spec={};spec.fontName=desc->name;spec.height=desc->scale;spec.alignment_flags=desc->flags;spec.words0C[0]=desc->option90;spec.words0C[1]=desc->option90;spec.words0C[4]=desc->option84;spec.words0C[7]=desc->option94;spec.words0C[8]=desc->option94;spec.on_text_effect=desc->option84;
 int resource=AllocUIStyle(&spec);this->resource=resource;textStyle=resource;UpdateWidgetBounds(this);
-ChoicePoseNew pose;pose.basis.x.x=(1.0f);pose.basis.x.y=(0.0f);pose.basis.x.z=(0.0f);pose.basis.y.x=(0.0f);pose.basis.y.y=(1.0f);pose.basis.y.z=(0.0f);pose.basis.z.x=(0.0f);pose.basis.z.y=(0.0f);pose.basis.z.z=(1.0f);pose.translation.v[0]=(0.0f);pose.translation.v[1]=(0.0f);pose.translation.v[2]=(0.0f);
+ChoicePoseNew pose;pose.basis.x.x=(1.0f);pose.basis.x.y=(0.0f);pose.basis.x.z=(0.0f);pose.basis.y.x=(0.0f);pose.basis.y.y=(1.0f);pose.basis.y.z=(0.0f);pose.basis.z.x=(0.0f);pose.basis.z.y=(0.0f);pose.basis.z.z=(1.0f);pose.translation.x=(0.0f);pose.translation.y=(0.0f);pose.translation.z=(0.0f);
 Vec input={(float)desc->x-(320.0f),(240.0f)-(float)desc->y,0.0f};ChoiceApplyOffsetNew(&pose,&input);
 float x,y,z;memcpy(&x,&desc->rx,4);memcpy(&y,&desc->ry,4);memcpy(&z,&desc->rz,4);
 if((0.0f)==x&&(0.0f)==y&&(0.0f)==z)this->pose=0;else{Vec rotation={(0.017453292f)*x,(0.017453292f)*y,(0.017453292f)*z};RotationMatrix matrix;Mat3FromEuler(&matrix,*(const RotationVec*)&rotation);Mat3Mul(&pose.basis,&matrix,&pose.basis);input.x=-input.x;input.y=-input.y;ChoiceApplyOffsetNew(&pose,&input);this->pose=CreateUIContext(&pose,(1.0f));}}
@@ -2298,10 +2296,10 @@ void MenuBtn::Slot40(int, int) {if(hovered){if(!callback||callback(context))SetW
 int MenuBtn::Slot64(int key) {if(!focus)return 0;if(token!=*focus)return 0;switch(key){case kKeyEnter:if(!callback||callback(context))SetWidgetWindowResult(reinterpret_cast<int>(context));return 1;case kKeyUp:UpdateWindowMenuSelection(window);UpdateUIPulse(0);return 1;case kKeyDown:UpdateMenuSelection(window);UpdateUIPulse(0);return 1;}return 0;}
 int MenuBtn::Slot6C(int key) {if(focus&&token!=*focus)return 0;return key==kKeyEnter||(unsigned int)key==kKeyUp||(unsigned int)key==kKeyDown;}
 int MenuBtn::Slot88(void) {if(!focus)return 0;int selected=token==*focus;unsigned int state;if(hovered)state=(selected!=0)+2;else state=selected!=0;if(child->Frames()==3&&state==3)state=1;if(!enabled)state=4;return state;}
-RotImage::RotImage(WidgetDesc* desc) : UIWidget(desc) {image=gxGetImage(desc->name);if(!image)DebugPrint("RotImage: couldn't find image %s!",desc->name);asset=CreateIdentityUIContext();CalculateScreenPosition(&x,&y,left,top);height=(float)(bottom-top);width=(float)Slot78();asset->xf.translation.v[0]=x+width/2.0f;asset->xf.translation.v[1]=y-height/2.0f;value=desc->field9c;}
+RotImage::RotImage(WidgetDesc* desc) : UIWidget(desc) {image=gxGetImage(desc->name);if(!image)DebugPrint("RotImage: couldn't find image %s!",desc->name);asset=CreateIdentityUIContext();CalculateScreenPosition(&x,&y,left,top);height=(float)(bottom-top);width=(float)Slot78();asset->xf.translation.x=x+width/2.0f;asset->xf.translation.y=y-height/2.0f;value=desc->field9c;}
 RotImage::~RotImage(void) {if(asset)DeleteUIContext(asset);asset=0;if(image)ReleaseImage(image);image=0;}
 void RotImage::Slot28(void) {
- FullDrawStatePrefix scope;float time=GetElapsedSeconds();UIContext* m=asset;float zero=(0.0f),one=(1.0f);SetMat3Row(&m->xf.basis,0,one,zero,zero);SetMat3Row(&m->xf.basis,1,zero,one,zero);SetMat3Row(&m->xf.basis,2,zero,zero,one);SetUIVec3(&m->xf.translation,zero,zero,zero);RotationVec rotation;rotation.Set(zero, zero, time/(30.0f)*value);RotationMatrix matrix;RotationMatrix* target=&asset->xf.basis;Mat3FromEuler(&matrix,rotation);Mat3Mul(target,&matrix,target);asset->xf.translation.v[0]=x+width/2.0f;asset->xf.translation.v[1]=y-height/2.0f;if(image){CombineUIContexts(&scope,asset,GetTopUIContext());AppendNodeToUIList(&scope);DrawImageWithParams(image,0,-width/2.0f,height/2.0f,(0.0f),width,height);PopUIContext();}}
+ FullDrawStatePrefix scope;float time=GetElapsedSeconds();UIContext* m=asset;float zero=(0.0f),one=(1.0f);SetMat3Row(&m->xf.basis,0,one,zero,zero);SetMat3Row(&m->xf.basis,1,zero,one,zero);SetMat3Row(&m->xf.basis,2,zero,zero,one);m->xf.translation.Set(zero,zero,zero);RotationVec rotation;rotation.Set(zero, zero, time/(30.0f)*value);RotationMatrix matrix;RotationMatrix* target=&asset->xf.basis;Mat3FromEuler(&matrix,rotation);Mat3Mul(target,&matrix,target);asset->xf.translation.x=x+width/2.0f;asset->xf.translation.y=y-height/2.0f;if(image){CombineUIContexts(&scope,asset,GetTopUIContext());AppendNodeToUIList(&scope);DrawImageWithParams(image,0,-width/2.0f,height/2.0f,(0.0f),width,height);PopUIContext();}}
 ControlButton::ControlButton(WidgetDesc* desc) : UIWidget(desc) {
  height=(float)(bottom-top);width=(float)Slot78();
  mode=desc->field9c;if(!(mode>=0&&mode<=15))DebugPrint("Invalid type for ControlButtonImg! %d",mode);
@@ -2369,16 +2367,16 @@ void ColorBackground::Slot28(void) {
         resetPose->xf.basis.z.x = (0.0f);
         resetPose->xf.basis.z.y = (0.0f);
         resetPose->xf.basis.z.z = (1.0f);
-        resetPose->xf.translation.v[0] = (0.0f);
-        resetPose->xf.translation.v[1] = (0.0f);
-        resetPose->xf.translation.v[2] = (0.0f);
+        resetPose->xf.translation.x = (0.0f);
+        resetPose->xf.translation.y = (0.0f);
+        resetPose->xf.translation.z = (0.0f);
         TimedImageInputVector transformInput(gLayoutWidth,gLayoutHeight);
         RotationVec translatedBeforeRotation,translatedAfterRotation;
         firstPose = image->pose;
         TransformTimedImageVector(firstPose,&transformInput,&translatedBeforeRotation);
-        firstPose->xf.translation.v[0] += translatedBeforeRotation.x;
-        firstPose->xf.translation.v[1] += translatedBeforeRotation.y;
-        firstPose->xf.translation.v[2] += translatedBeforeRotation.z;
+        firstPose->xf.translation.x += translatedBeforeRotation.x;
+        firstPose->xf.translation.y += translatedBeforeRotation.y;
+        firstPose->xf.translation.z += translatedBeforeRotation.z;
         if ((int) image->rotateBackward != 0) {
             image->rotationAngle -= (now - image->lastUpdateTime) / (30.0f);
         } else {
@@ -2393,9 +2391,9 @@ void ColorBackground::Slot28(void) {
         transformInput.SetZYX((0.0f),(float)gLayoutHeight/2.0f,(float)gLayoutWidth/2.0f);
         secondPose = image->pose;
         TransformTimedImageVector(secondPose,&transformInput,&translatedAfterRotation);
-        secondPose->xf.translation.v[0] += translatedAfterRotation.x;
-        secondPose->xf.translation.v[1] += translatedAfterRotation.y;
-        secondPose->xf.translation.v[2] += translatedAfterRotation.z;
+        secondPose->xf.translation.x += translatedAfterRotation.x;
+        secondPose->xf.translation.y += translatedAfterRotation.y;
+        secondPose->xf.translation.z += translatedAfterRotation.z;
         image->pose->alpha = (0.3f) + ((0.7f) * image->blend);
         AppendNodeToUIList(image->pose);
         DrawTexturedQuad(image->x, image->y, image->width, image->height, image->textureHandle, (0.0f), (0.0f), (1.0f), (1.0f), -1U);

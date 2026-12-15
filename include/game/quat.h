@@ -20,6 +20,13 @@ void QuatSlerp(Quat* out, const Quat* a, const Quat* b, f32 t);
 }
 #endif
 
+static inline void QuatScale(Quat* d, const Quat* s, f32 k) {
+    d->x = s->x * k;
+    d->y = s->y * k;
+    d->z = s->z * k;
+    d->w = s->w * k;
+}
+
 // Quaternion rotation shared by recorded paths and network-car poses.
 static inline void ToMatrix(RMtx* m, const Quat& q) {
     f32 x2 = q.x + q.x;

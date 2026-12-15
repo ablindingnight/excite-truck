@@ -21,7 +21,6 @@
 #include "game/rotvec.h"
 #include <math.h>
 
-// SparkMtx: vecmatrix.h's VecMatrix.
 struct SparkWheel {
     Vec pos;     // offset 0x0
     Vec v0C;     // offset 0xC
@@ -670,16 +669,8 @@ void SparkSys::DrawAll(const VecMatrix* cam, const VecMatrix* prev) {
     f32 now = GetWorldTime();
     f32 dt = GetWorldFrameTime();
     Mat3 m = *(const Mat3*)prev;
-    f32 t = m.x.y;
-    m.x.y = m.y.x;
-    m.y.x = t;
-    t = m.x.z;
-    m.x.z = m.z.x;
-    m.z.x = t;
-    t = m.y.z;
-    m.y.z = m.z.y;
-    m.z.y = t;
-    Mat3* pm = &m;  // one named address: retail forms it once, among the copy's words
+    m.Transpose();
+    Mat3* pm = &m;
     Mat3Mul(pm, (const Mat3*)cam, pm);
     for (int i = 0; i < count; i++) {
         Spark* s = &pts[i];

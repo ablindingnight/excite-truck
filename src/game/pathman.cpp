@@ -16,7 +16,6 @@
 #include "game/strcopy.h"
 #include "game/mathutil.h"
 
-// PathMtx: common.h's PlainValMatrix.
 struct PathFile;
 struct RMtx;
 struct RVec3;

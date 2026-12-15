@@ -45,7 +45,6 @@ int GetModelSlotState(ModelSlot* slot);
 
 void* operator new[](size_t size, const char* tag);
 
-// Camera: common.h's PlainValMatrix.
 // CarInfo: game/carinfo.h.
 
 struct TerrainChunk {

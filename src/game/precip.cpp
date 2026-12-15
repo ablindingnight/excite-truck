@@ -24,7 +24,7 @@ struct PartSys;
 #include "game/partparams.h"
 #include <revolution/MTX/vec.h>
 #include "game/dropsource.h"
-#include "game/vec3_init.h"
+#include "game/rvec.h"
 #include "game/plainvec.h"
 #include "game/mathutil.h"
 #include "game/tadds.h"
@@ -36,9 +36,8 @@ void* operator new[](size_t size, const char* tag);
 
 
 // A point in a particle array (constructed by new[]).
-typedef Vec3Storage WPt;
+typedef RVec3 WPt;
 
-// WFrame: common.h's PlainValMatrix.
 // A track object carrying droplet sources.
 struct DropObj {
     PlainValMatrix frame;  // offset 0x0
@@ -708,7 +707,7 @@ void SnowSystem::Move(f32 turn, const PlainValMatrix* cam, const PVec* d) {
 }
 
 void SnowSystem::Add(const PVec* p) {
-    pts[count].Set(*p);
+    pts[count] = *p;
     count++;
 }
 
@@ -867,7 +866,7 @@ void RainSystem::Move(const PVec* d) {
 }
 
 void RainSystem::Add(const PVec* p) {
-    pts[count].Set(*p);
+    pts[count] = *p;
     count++;
 }
 

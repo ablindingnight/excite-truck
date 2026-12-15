@@ -226,7 +226,6 @@ extern s32 gExternalImpulseCount;
 extern s32 gCarElemCount;
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
-// PMtx: common.h's PlainValMatrix.
 struct PhobMsg {
     u32 type;  // offset 0x0
     s32 size;  // offset 0x4

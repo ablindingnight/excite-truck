@@ -12,6 +12,7 @@
 #include "game/sound.h"
 #include "game/arrayref.h"
 #include "game/strcopy.h"
+#include "game/strfunc.h"
 
 void* operator new(size_t size, const char* tag);
 
@@ -30,8 +31,6 @@ struct FixedArr : ArrayRef<T> {
     ~FixedArr(void) {}
     T storage[N];
 };
-
-static inline BOOL NameEq(const char* a, const char* b) { return strcasecmp(a, b) == 0; }
 
 struct TextStyle {
     TextStyle(const char* file) {
@@ -93,7 +92,7 @@ public:
 
     int FindImage(const char* name) {
         for (int i = 0; i < images.count; i++) {
-            if (NameEq(images.data[i].name, name)) {
+            if (SameName(images.data[i].name, name)) {
                 return i;
             }
         }
@@ -103,7 +102,7 @@ public:
     UISound* Sound(int i) { return &sounds.data[i]; }
     int FindFont(const char* name) {
         for (int i = 0; i < fonts.count; i++) {
-            if (NameEq(fonts.data[i].name, name)) {
+            if (SameName(fonts.data[i].name, name)) {
                 return i;
             }
         }
@@ -111,7 +110,7 @@ public:
     }
     int FindSound(const char* name) {
         for (int i = 0; i < sounds.count; i++) {
-            if (NameEq(sounds.data[i].name, name)) {
+            if (SameName(sounds.data[i].name, name)) {
                 return i;
             }
         }
@@ -179,14 +178,7 @@ void UIObjectsImpl::DrawImage(const char* name, u32 flags, int color, f32 x, f32
         } else if (flags & 0x10) {
             y += 0.5f * h;
         }
-#ifdef __MWERKS__
-        // Retail: this unit's prototype put idx (frame) after the floats; on PowerPC it reaches
-        // DrawArtPictureRect(s, x, y, z, w, h, idx, color) unchanged (separate int/float registers).
-        ((void (*)(gArtSet*, f32, f32, f32, f32, f32, int, int))DrawArtPictureRect)(e->img, x, y, 0.0f, w, h, e->frame, color);
-#else
-        /* PORT: MWCC path keeps retail's argument order (registers), see the comment above */
         DrawArtPictureRect(e->img, x, y, 0.0f, w, h, e->frame, color);
-#endif
     }
 }
 
@@ -206,14 +198,7 @@ void UIObjectsImpl::DrawImageScaled(const char* name, u32 flags, int color, f32 
         } else if (flags & 0x10) {
             y += 0.5f * h;
         }
-#ifdef __MWERKS__
-        // Retail: this unit's prototype put idx (frame) after the floats; on PowerPC it reaches
-        // DrawArtPictureRect(s, x, y, z, w, h, idx, color) unchanged (separate int/float registers).
-        ((void (*)(gArtSet*, f32, f32, f32, f32, f32, int, int))DrawArtPictureRect)(e->img, x, y, 0.0f, w, h, e->frame, color);
-#else
-        /* PORT: MWCC path keeps retail's argument order (registers), see the comment above */
         DrawArtPictureRect(e->img, x, y, 0.0f, w, h, e->frame, color);
-#endif
     }
 }
 

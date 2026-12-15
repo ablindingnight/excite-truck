@@ -18,11 +18,13 @@
 #include "game/spot.h"
 #include "game/v2.h"
 #include "game/arrayref.h"
-#include "game/vec3_init.h"
+#include "game/rvec.h"
 #include "game/carbody.h"
 #include "game/shapes.h"
 #include "game/floatops.h"
 #include "game/math_types.h"
+#include "game/safedelete.h"
+#include "game/dynarray.h"
 #include <math.h>
 
 extern "C" {
@@ -39,23 +41,6 @@ void* operator new[](size_t size, const char* tag);
 struct Pt {
     f32 x;
     f32 y;
-};
-
-struct Vec2 {
-    Vec2(void) {}
-    Vec2(f32 a, f32 b) {
-        v.x = a;
-        v.y = b;
-    }
-    void Set(f32 a, f32 b) {
-        v.x = a;
-        v.y = b;
-    }
-    void SetXZ(const Vec3& p) {
-        v.x = p.x;
-        v.y = p.z;
-    }
-    Pt v;
 };
 
 // A difference of two points (kept in memory, like the original's temporaries).
@@ -85,43 +70,15 @@ public:
 inline RMtx* RaceCarRec::Mtx(void) { return &mtx; }
 
 extern "C" {
-ILPos LocateOnRacingLine(IdealFollower* trk, const Vec2* xz);  // idealline: returns the ILPos by value
+ILPos LocateOnRacingLine(IdealFollower* trk, const V2C* xz);  // idealline: returns the ILPos by value
 RaceCarRec* GetRaceCarRec(int id);
-void TransformPoint2DToWorld(Vec2* out, const Vec2* local, Frame* frame);
+void TransformPoint2DToWorld(V2C* out, const V2C* local, Frame* frame);
 }
-
-void SetV2(V2& d, const V2& s);
-
-template <class T>
-struct DynArray {
-    DynArray(int n, const char* tag = "dsa_buf") : a(new (tag) T[n], n) { alloc = a.data; }
-    ~DynArray(void) { delete[] alloc; }
-    T* Add(void) { return &a.data[a.count++]; }
-    void Push(T v) {
-        T* p = &a.data[a.count++];
-        *p = v;
-    }
-    int Count(void) { return a.count; }
-    // const reader: it forces count to be read again at each use. The name is ours.
-    int Size(void) const { return a.count; }
-    T* At(int i) { return &a.data[i]; }
-    void Remove(int k) {
-        if (k >= 0 && k < a.count) {
-            int last = a.count - 1;
-            if (k != last) {
-                a.data[k] = a.data[last];
-            }
-            a.count--;
-        }
-    }
-    ArrayRef<T> a;  // offset 0x0
-    T* alloc;       // offset 0xC
-};
 
 struct Obst {
     u16 seg;   // offset 0x0
     s16 type;  // offset 0x2 (0 circle, 1 left arrow, 2 right arrow)
-    Vec2 pos;  // offset 0x4
+    V2C pos;  // offset 0x4
     f32 rad;   // offset 0xC
 };
 
@@ -167,8 +124,8 @@ void SpawnObstaclesFromList(ValueNode* list, IdealFollower* trk) {
             if (IsCircleNode(node)) {
                 Obst* obstacle = gAiObstacles->Add();
                 ValPoint position = node->GetPoint("p");
-                obstacle->pos.v.x = position.x;
-                obstacle->pos.v.y = position.y;
+                obstacle->pos.x = position.x;
+                obstacle->pos.y = position.y;
                 AssignObstacleSegment(obstacle, trk);
                 const char* type = node->GetString("type", "");
                 if (strcmp(type, "left_arrow") == 0) {
@@ -204,10 +161,10 @@ void EraseCoveredObstacles(ValueNode* list) {
                 f32 radius_sq = node->GetFloat("rad");
                 radius_sq *= radius_sq;
                 s32 j = 0;
-                while (j < gAiObstacles->Size()) {
+                while (j < gAiObstacles->Count()) {
                     Obst* obstacle = gAiObstacles->At(j);
-                    Vec2 d(point.center.x - obstacle->pos.v.x, point.center.y - obstacle->pos.v.y);
-                    if (d.v.x * d.v.x + d.v.y * d.v.y < radius_sq) {
+                    V2C d(point.center.x - obstacle->pos.x, point.center.y - obstacle->pos.y);
+                    if (d.x * d.x + d.y * d.y < radius_sq) {
                         gAiObstacles->Remove(j);
                     } else {
                         j++;
@@ -257,8 +214,8 @@ void InitObstacleFromTube(Obst* obstacle, const TubeShape* tube) {
         center.y = tube->frame->pos.y + tube->frame->rot.z.y * k;
         center.z = tube->frame->pos.z + tube->frame->rot.z.z * k;
     }
-    obstacle->pos.v.x = center.x;
-    obstacle->pos.v.y = center.z;
+    obstacle->pos.x = center.x;
+    obstacle->pos.y = center.z;
     obstacle->type = 0;
 }
 
@@ -281,16 +238,16 @@ void AddTubeObstacles(SolGroup** groups, int n, IdealFollower* trk) {
 int CompareObstaclesBySegment(const void* a, const void* b) { return ((const Obst*)a)->seg - ((const Obst*)b)->seg; }
 
 void BuildObstacleSegmentIndex(IdealFollower* trk) {
-    if (gAiObstacles->Size() > 0) {
+    if (gAiObstacles->Count() > 0) {
         SortArray(gAiObstacles->a.data, gAiObstacles->a.count, sizeof(Obst), CompareObstaclesBySegment);
         int nseg = trk->line->Count();
         gAiObstacleIndex = new ("ai-obsindex") DynArray<Obst*>(nseg);
         int j = 0;
         for (int s = 0; s < nseg; s++) {
-            while (j < gAiObstacles->Size() - 1 && gAiObstacles->a.data[j].seg < s) {
+            while (j < gAiObstacles->Count() - 1 && gAiObstacles->a.data[j].seg < s) {
                 j++;
             }
-            if (j == gAiObstacles->Size() - 1 && gAiObstacles->a.data[j].seg < s) {
+            if (j == gAiObstacles->Count() - 1 && gAiObstacles->a.data[j].seg < s) {
                 gAiObstacleIndex->Push(gAiObstacles->a.data);
             } else {
                 gAiObstacleIndex->Push(&gAiObstacles->a.data[j]);
@@ -303,19 +260,11 @@ void fn_8015F554(void) {}
 
 }  // extern "C"
 
-template <class T>
-void Free(T*& p) {
-    if (p) {
-        delete p;
-        p = 0;
-    }
-}
-
 extern "C" {
 
 void FreeAiObstacles(void) {
-    Free(gAiObstacleIndex);
-    Free(gAiObstacles);
+    SafeDelete(gAiObstacleIndex);
+    SafeDelete(gAiObstacles);
 }
 
 void InitAiObstacles(SolGroup** groups, int n) {
@@ -451,8 +400,8 @@ void CopyFrameAhead(Frame* f, const Frame* m) {
 // The driver's view: forward and right in the ground plane, and where it is.
 struct View {
     View(const Frame& f);
-    f32 Ahead(const Vec2* p, const Pt& o) const;  // distance of p ahead of o
-    f32 Side(const Vec2* p, const Pt& o) const;   // distance of p beside o
+    f32 Ahead(const V2C* p, const Pt& o) const;  // distance of p ahead of o
+    f32 Side(const V2C* p, const Pt& o) const;   // distance of p beside o
     Pt fwd;    // offset 0x0
     Pt right;  // offset 0x8
     Pt at;     // offset 0x10
@@ -475,7 +424,7 @@ static inline void FinishCircleBins(f32 lowerFraction, f32 expandedRight, int& l
 struct Bins {
     // Marks the bins an obstacle covers with its distance ahead.
     void Add(Obst* obstacle, View* view, u8 side, f32 range) {
-        Vec2* position = &obstacle->pos;
+        V2C* position = &obstacle->pos;
         f32 forward_distance = view->Ahead(position, view->at) - obstacle->rad;
         if (forward_distance > 0.0f && forward_distance < range) {
             f32 side_distance = view->Side(position, view->at);
@@ -522,10 +471,10 @@ struct Bins {
 };
 
 // Spot: game/spot.h. Its From is defined here (retail's one copy, called by aiobst, ball and boostman).
-inline void Spot::From(const Vec2& v) {
-    x = v.v.x;
+inline void Spot::From(const V2C& v) {
+    x = v.x;
     y = 0.0f;
-    z = v.v.y;
+    z = v.y;
 }
 
 inline int Abs(int x) { return x < 0 ? -x : x; }
@@ -534,8 +483,8 @@ inline IdealFollower* GetTrack(RaceCarRec* rc) { return ((TrackPosOwner*)rc->src
 
 
 // Inline boundary supported by MWCC inline size budget: FindGap=513 (>512), expanded at pass 7.
-// Helper-free bodies inline Bins::Add x2, DynArray::At x2/Count, Mtx, Right, Vec2 constructors x4,
-// SetXZ, Vec2 assignment, Set x8, Abs x6, MinI and Spot::From: 29 retail call sites lost.
+// Helper-free bodies inline Bins::Add x2, DynArray::At x2/Count, Mtx, Right, V2C constructors x4,
+// SetXZ, V2C assignment, Set x8, Abs x6, MinI and Spot::From: 29 retail call sites lost.
 // Eight distinct bodies miss by 921/944/927/930/944/953/936/953 rows (raw words plus call sites).
 // Original helper structure and name unconfirmed.
 // Locals take stack slots in declaration order (target below dir). found and the actual velocity-input pointer
@@ -569,11 +518,10 @@ static inline void FindGap(RaceCarRec* race_car, void* steer, u8 side, int flatt
             }
         }
         for (i = 0; i < GetPhysPlayerCount(); i++) {
-            const Vec3& p = (const Vec3&)GetRaceCarRec(GetPlayerCarIndex(i))->Mtx()->pos;
-            Vec2 xz;
+            const Vec3& p = GetRaceCarRec(GetPlayerCarIndex(i))->Mtx()->pos;
+            V2C xz;
             xz.SetXZ(p);
-            Obst car = {};
-            car.pos = xz;
+            Obst car = {0, 0, xz};
             car.rad = 2.0f;
             bins.Add(&car, &v, opts.side, range);
         }
@@ -589,8 +537,8 @@ static inline void FindGap(RaceCarRec* race_car, void* steer, u8 side, int flatt
             }
         }
         {
-            Vec2 target(0.0f, 0.0f);
-            Vec2 dir(0.0f, 0.0f);
+            V2C target(0.0f, 0.0f);
+            V2C dir(0.0f, 0.0f);
             mid = GetLateralVelocityBin(64, vel, f.Right());
             center_bin = mid + 32;
             if (bins.bins[mid + 32].dist < range) {
@@ -627,12 +575,12 @@ static inline void FindGap(RaceCarRec* race_car, void* steer, u8 side, int flatt
                 }
             }
             if (found) {
-                Vec2 w;
+                V2C w;
                 TransformPoint2DToWorld(&w, &target, &f);
                 if (steer) {
                     SetV2(*(V2*)steer, (const V2&)w);
                 }
-                Vec3Storage spot;
+                RVec3 spot;
                 ((Spot*)&spot)->From(w);
             }
         }
@@ -655,19 +603,19 @@ int FindAIObstacleGap(RaceCarRec* race_car, void* steer, u8 side, int flatten) {
 
 }  // extern "C"
 
-inline f32 View::Ahead(const Vec2* p, const Pt& o) const {
+inline f32 View::Ahead(const V2C* p, const Pt& o) const {
     Delta d;
-    d.x = p->v.x - o.x;
-    d.z = p->v.y - o.y;
+    d.x = p->x - o.x;
+    d.z = p->y - o.y;
     f32 fx = fwd.x;
     f32 fy = fwd.y;
     return fx * d.x + fy * d.z;
 }
 
-inline f32 View::Side(const Vec2* p, const Pt& o) const {
+inline f32 View::Side(const V2C* p, const Pt& o) const {
     Delta d;
-    d.x = p->v.x - o.x;
-    d.z = p->v.y - o.y;
+    d.x = p->x - o.x;
+    d.z = p->y - o.y;
     f32 sx = fwd.y;
     f32 sz = -fwd.x;
     return sx * d.x + sz * d.z;

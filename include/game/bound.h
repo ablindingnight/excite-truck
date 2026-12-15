@@ -5,8 +5,8 @@
 #include "game/v2.h"
 
 // A ground-plane boundary polygon (arenabnd.cpp allocates them, tag "arenabnd", from .val nodes via ParseBoundPoints):
-// point count, capacity and the (x, z) points, as v2.h V2s. Names are guesses.
-typedef V2 BoundPt;
+// point count, capacity and the (x, z) points, as v2.h V2Cs. Names are guesses.
+typedef V2C BoundPt;
 
 struct Bound {
     s32 n;           // offset 0x0

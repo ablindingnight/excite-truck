@@ -34,12 +34,6 @@ void* operator new[](size_t size, const char* tag);
 #include "game/slideritem.h"
 #include "game/keycode.h"
 
-// Retail-proven cast (user 2026-11-16: genuine, spelling unproven): same form as tunemenu's Slider (see the aids audit note there); union locals and
-// the MenuItem(n, v, MenuRange) constructor both give 99.82, the cast on the parameters is exact.
-static inline MenuItem VolumeItem(const char* label, f32* volume, f32 lo, f32 hi) {
-    return MenuItem(label, 9, volume, *(int*)&lo, *(int*)&hi);
-}
-
 void IdentClearSlot(void);
 
 extern "C" {
@@ -612,9 +606,9 @@ extern "C" void ShowOptionsMenu(void) {
                         MenuItem items[] = {
                             MenuItem(0, 5, &sound, 0, 0),
                             MenuItem("cvideo", 5, &aspect, 0, 0),
-                            VolumeItem("music_volume", &sCur.music, 0.0f, 1.0f),
+                            SliderRow("music_volume", &sCur.music, 0.0f, 1.0f),
                             MenuItem("mvcustom", 5, &music, 0, 0),
-                            VolumeItem("sfx_volume", &sCur.sfx, 0.0f, 1.0f),
+                            SliderRow("sfx_volume", &sCur.sfx, 0.0f, 1.0f),
                             MenuItem("sfxcustom", 5, &sfx, 0, 0),
                             MenuItem("audio", 16, 0, (MenuArg)&track, 0),
                             MenuItem("ascustom", 5, &trackCap, 0, 0),

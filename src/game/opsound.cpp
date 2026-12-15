@@ -28,12 +28,6 @@ inline MenuItem::MenuItem(const char* label, f32* volume, const MenuRange& range
     arg1 = *(const int*)&range.hi;
 }
 
-// Helper name unproven; retail-proven cast (user 2026-11-16: genuine, spelling unproven) as in tunemenu/uioptions (aids audit 2026-11-16): each volume row reads
-// its own lo/hi stack slots back with lwz, the by-value inline form; 84.32 -> 84.84 over the MenuRange constructor.
-static inline MenuItem VolumeItem(const char* label, f32* volume, f32 lo, f32 hi) {
-    return MenuItem(label, 9, volume, *(int*)&lo, *(int*)&hi);
-}
-
 #include "game/stringlist.h"
 #include "game/keycode.h"
 
@@ -196,11 +190,11 @@ void ShowSoundMenu(const char* layout) {
                 MenuItem(HideSoundMenuGroups),
                 MenuItem(0, 5, &opts, 0, 0),
                 MenuItem("default", 0, (void*)InitializeSoundOptions, 0, 0),
-                VolumeItem("video_volume", &gOptionsVideoVolume, 0.0f, 1.0f),
-                VolumeItem("sfx_volume", &gOptionsEffectsVolume, 0.0f, 1.0f),
-                VolumeItem("announcer_volume", &gOptionsSpotterVolume, 0.0f, 1.0f),
-                VolumeItem("music_volume", &gOptionsMusicVolume, 0.0f, 1.0f),
-                VolumeItem("tire_volume", &gOptionsTireVolume, 0.0f, 1.0f),
+                SliderRow("video_volume", &gOptionsVideoVolume, 0.0f, 1.0f),
+                SliderRow("sfx_volume", &gOptionsEffectsVolume, 0.0f, 1.0f),
+                SliderRow("announcer_volume", &gOptionsSpotterVolume, 0.0f, 1.0f),
+                SliderRow("music_volume", &gOptionsMusicVolume, 0.0f, 1.0f),
+                SliderRow("tire_volume", &gOptionsTireVolume, 0.0f, 1.0f),
                 MenuItem("back", 0, 0, -1, 0),
                 MenuItem("quality", 7, &gOptionsSoundQuality, (MenuArg)qualityChoices, 0),
                 MenuItem("race_music", 7, &gOptionsRaceMusicEnabled, (MenuArg)musicChoices, 0),

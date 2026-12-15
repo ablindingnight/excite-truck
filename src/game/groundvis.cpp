@@ -21,7 +21,7 @@
 #include "game/groundvis.h"
 #include "game/raceopts.h"
 #include <revolution/MTX.h>
-#include "game/vec3_init.h"
+#include "game/rvec.h"
 #include <math.h>
 // Cell size in world units: retail's first .sdata2 entry. A whole number, so MWCC keeps the load.
 const f32 gGroundCellSize = 2;
@@ -223,21 +223,6 @@ static inline int MaskLevel(int n) {
     return 0;
 }
 
-void PushGroundNode(GroundStack* s, s16 x, s16 y, s16 size, int unk6, f32 scale, u16* e0, u16* e1, u16* e3, u16* e2);
-void PushGroundNodeSize(GroundStack* s, s16 size);
-u16* GetGroundEdgeBuffer(int n);
-int GetGroundListCount(GroundList* l);
-void* GetGroundListItem(GroundList* l, int item_index);
-void StoreGroundBufCount(GroundBuf* b);
-void AddGroundIndex(GroundBuf* b, u16 vertex_index);
-u16 AddGroundVertexAt(s16 x, s16 y);
-void InitGroundBuf(GroundBuf* b, u16 vertex_index);
-u16 AddGroundVertex(const ValVec3* p);
-void GroundCellToWorld(ValVec3* out, int a, s16 x, s16 y);
-void fn_802B0114(ValVec3* v);
-u32 GetFanCellMaterialIndex(const FanCell* c);
-u32 fn_802B0124(const FanCell* c);
-s16 GetGroundNodeHalfSize(const GroundNode* n);
 
 f32 fn_80203FF0(void);
 f32 GetViewportAspect(void);
@@ -249,19 +234,13 @@ void EndGroundBatch(GMat* t, FanCell* cell, GroundBuf* batch, s16 half, f32 alph
 void GetGMatVertex(GMat* t, ValVec3* out, int vertex_index);
 void SetFanCellTreeFade(FanCell* cell, s16 lod, f32 blend);
 GroundList* GetSkagBag(s32* used, s16 x, s16 y, s16 size, int lod);
-void CopyVec3(ValVec3* dst, const ValVec3* src);
 void LerpVec3(ValVec3* out, const ValVec3* a, const ValVec3* b, f32 t);
 void SubtractVec3(ValVec3* out, const ValVec3* a, const ValVec3* b);
 void AddScaledVec3(ValVec3* out, const ValVec3* a, const ValVec3* b, f32 t);
 void QueueObjLoc(void* list, const ValVec3* pos, u16 kind, f32 scale);
 }
 
-f32 Remap(f32 lo, f32 hi, f32 outLo, f32 outHi, f32 v);
-
 extern "C" {
-
-
-
 
 static inline int NodeVisible(const Vec* center, f32 radius, f32 k, f32* dist) {
     // Cone margins as locals, horizontal first: retail creates 40.0f before 18.0f although the vertical test comes first.
@@ -285,6 +264,68 @@ static inline int NodeVisible(const Vec* center, f32 radius, f32 k, f32* dist) {
         }
     }
     return 0;
+}
+
+inline s16 GetGroundNodeHalfSize(const GroundNode* n) { return n->size / 2; }
+
+inline u32 fn_802B0124(const FanCell* c) { return (c->bits >> 23) & 1; }
+
+inline u32 GetFanCellMaterialIndex(const FanCell* c) { return (c->bits >> 6) & 7; }
+
+inline void fn_802B0114(ValVec3* v) {}
+
+inline void GroundCellToWorld(ValVec3* out, int a, s16 x, s16 y) {
+    out->x = x * gGroundCellSize;
+    out->z = y * gGroundCellSize;
+    out->y = GetHeightfieldHeight(a, out->x, out->z);
+}
+
+inline u16 AddGroundVertex(const ValVec3* p) { return AddGMatVertex(gGroundMaterial, p); }
+
+inline void InitGroundBuf(GroundBuf* b, u16 vertex_index) {
+    b->count = 0;
+    b->Add(0);
+    b->Add(vertex_index);
+}
+
+inline u16 AddGroundVertexAt(s16 x, s16 y) {
+    ValVec3 p;
+    p.x = x * gGroundCellSize;
+    p.z = y * gGroundCellSize;
+    p.y = GetHeightfieldHeight(0, p.x, p.z);
+    return AddGMatVertex(gGroundMaterial, &p);
+}
+
+inline void AddGroundIndex(GroundBuf* b, u16 vertex_index) { b->Add(vertex_index); }
+
+inline void StoreGroundBufCount(GroundBuf* b) { b->data[0] = b->count - 1; }
+
+inline void* GetGroundListItem(GroundList* l, int item_index) { return (u8*)l->items + item_index * 0x24; }
+
+inline int GetGroundListCount(GroundList* l) { return l->count; }
+
+inline u16* GetGroundEdgeBuffer(int n) {
+    u16* p = gGroundWeightTable + gGroundMaskOffsets[MaskLevel(n)];
+    memset(p, -1, (n + 1) * 8);
+    return p;
+}
+
+inline void PushGroundNodeSize(GroundStack* s, s16 size) {
+    GroundNode* n = &s->nodes[s->count++];
+    n->size = size;
+}
+
+inline void PushGroundNode(GroundStack* s, s16 x, s16 y, s16 size, int unk6, f32 scale, u16* e0, u16* e1, u16* e3, u16* e2) {
+    GroundNode* n = &s->nodes[s->count++];
+    n->x = x;
+    n->y = y;
+    n->size = size;
+    n->morph_corner = unk6;
+    n->scale = scale;
+    n->edge[0] = e0;
+    n->edge[1] = e1;
+    n->edge[2] = e2;
+    n->edge[3] = e3;
 }
 
 // Builds the triangle fan of one visible node and places its scattered objects.
@@ -312,24 +353,24 @@ static inline void DrawNode(GroundNode* n, FanCell* cell) {
                 s16 by = n->y - step;
                 bag = GetSkagBag(&used, bx, by, step * 2, GetFanCellMaterialIndex(cell));
     }
-    f32 alpha = Remap(0.0f, 0.6f, 0.0f, 1.0f, n->scale);
+    f32 alpha = LerpRange(0.0f, 0.6f, 0.0f, 1.0f, n->scale);
     ValVec3 corner[5];
     fn_802B0114(&corner[0]);
     fn_802B0114(&corner[1]);
     fn_802B0114(&corner[2]);
     fn_802B0114(&corner[3]);
     fn_802B0114(&corner[4]);
-    ValVec3* centerp = bag ? &corner[4] : 0;
+    RVec3* centerp = bag ? (RVec3*)&corner[4] : 0;
 
-    Vec3Storage here;
+    RVec3 here;
     GroundCellToWorld(&here, 0, n->x, n->y);
     if (centerp) {
-        CopyVec3(centerp, &here);
+        *centerp = here;
     }
     u16 id;
     u16* e;
     if (1.0f != alpha) {
-        Vec3Storage from;
+        RVec3 from;
         e = n->edge[n->morph_corner];
         u16 at = n->morph_corner < 2 ? 0 : n->size;
         if (e[at] > 0xFFFD) {
@@ -378,13 +419,13 @@ static inline void DrawNode(GroundNode* n, FanCell* cell) {
             if (1.0f == alpha) {
                 *edge_mid = AddGroundVertexAt(mx, my);
             } else {
-                Vec3Storage a;
+                RVec3 a;
                 if (*first > 0xFFFD) {
                     GetGMatVertex(gGroundMaterial, &a, *first);
                 } else {
                     GroundCellToWorld(&a, 0, n->x + step * startX[i], n->y + step * startY[i]);
                 }
-                Vec3Storage b;
+                RVec3 b;
                 GroundCellToWorld(&b, 0, mx, my);
                 ValVec3 m;
                 LerpVec3(&m, &a, &b, alpha);
@@ -444,7 +485,7 @@ static inline void DrawNode(GroundNode* n, FanCell* cell) {
         for (int j = 0; j < GetGroundListCount(bag); j++) {
             GroundItem* ground_item = (GroundItem*)GetGroundListItem(bag, j);
             if (ground_item->lists[material_index]) {
-                Vec3Storage pos;
+                RVec3 pos;
                 AddScaledVec3(&pos, &corner[4], &corner[ground_item->corner], ground_item->t0);
                 AddScaledVec3(&pos, &pos, &corner[(ground_item->corner + 1) & 3], ground_item->t1);
                 if (j < used) {
@@ -612,10 +653,8 @@ void ApplyActiveGroundSet(void) {
     SetSkyOrDefault(gActiveGroundSet->sky);
 }
 
-// The node split as an inline helper: its locals are inline objects (BuildVisibleGround register numbering). Name unproven.
-static inline void SplitNode(GroundNode* n, f32 blend) {
-    GroundNode cur;
-    cur = *n;
+// Push a node's four children. Name unproven.
+static inline void SplitNode(const GroundNode& cur, f32 blend) {
     u16* m3;
     u16* m2;
     u16* m1;
@@ -770,72 +809,12 @@ void BuildVisibleGround(const PlainValMatrix* cam) {
             if (h == 4) {
                 SetFanCellTreeFade(cell, h, n->scale);
             }
-            SplitNode(n, blend);
+            GroundNode cur;
+            cur = *n;
+            SplitNode(cur, blend);
         }
     }
 }
-
-void PushGroundNode(GroundStack* s, s16 x, s16 y, s16 size, int unk6, f32 scale, u16* e0, u16* e1, u16* e3, u16* e2) {
-    GroundNode* n = &s->nodes[s->count++];
-    n->x = x;
-    n->y = y;
-    n->size = size;
-    n->morph_corner = unk6;
-    n->scale = scale;
-    n->edge[0] = e0;
-    n->edge[1] = e1;
-    n->edge[2] = e2;
-    n->edge[3] = e3;
-}
-
-void PushGroundNodeSize(GroundStack* s, s16 size) {
-    GroundNode* n = &s->nodes[s->count++];
-    n->size = size;
-}
-
-u16* GetGroundEdgeBuffer(int n) {
-    u16* p = gGroundWeightTable + gGroundMaskOffsets[MaskLevel(n)];
-    memset(p, -1, (n + 1) * 8);
-    return p;
-}
-
-int GetGroundListCount(GroundList* l) { return l->count; }
-
-void* GetGroundListItem(GroundList* l, int item_index) { return (u8*)l->items + item_index * 0x24; }
-
-void StoreGroundBufCount(GroundBuf* b) { b->data[0] = b->count - 1; }
-
-void AddGroundIndex(GroundBuf* b, u16 vertex_index) { b->Add(vertex_index); }
-
-u16 AddGroundVertexAt(s16 x, s16 y) {
-    ValVec3 p;
-    p.x = x * gGroundCellSize;
-    p.z = y * gGroundCellSize;
-    p.y = GetHeightfieldHeight(0, p.x, p.z);
-    return AddGMatVertex(gGroundMaterial, &p);
-}
-
-void InitGroundBuf(GroundBuf* b, u16 vertex_index) {
-    b->count = 0;
-    b->Add(0);
-    b->Add(vertex_index);
-}
-
-u16 AddGroundVertex(const ValVec3* p) { return AddGMatVertex(gGroundMaterial, p); }
-
-void GroundCellToWorld(ValVec3* out, int a, s16 x, s16 y) {
-    out->x = x * gGroundCellSize;
-    out->z = y * gGroundCellSize;
-    out->y = GetHeightfieldHeight(a, out->x, out->z);
-}
-
-void fn_802B0114(ValVec3* v) {}
-
-u32 GetFanCellMaterialIndex(const FanCell* c) { return (c->bits >> 6) & 7; }
-
-u32 fn_802B0124(const FanCell* c) { return (c->bits >> 23) & 1; }
-
-s16 GetGroundNodeHalfSize(const GroundNode* n) { return n->size / 2; }
 
 void BuildGroundForCurrentView(void) { BuildVisibleGround(GetViewCamera(-1)); }
 

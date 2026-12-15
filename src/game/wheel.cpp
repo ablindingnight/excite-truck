@@ -31,7 +31,6 @@ extern f32 gPhysicsTime;    // time
 extern f32 gPhysicsTickAlpha;    // tick alpha
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
-// GVec3: valvec3.h's ValVec3.
 struct RPacket;
 struct BodyDesc;
 class CollVolume;
@@ -225,7 +224,7 @@ extern "C" void InitLooseWheel(Wheel* wheel, const RMtx* pose, const RVec3* line
     wheel->hint[0] = *hint;
 }
 
-s32 Wheel::GetPacketSize(RPacket* packet) {
+s32 Wheel::GetPacketSize(const RPacket* packet) {
     s32 n = 1;
     if (*(u8*)packet) {
         n = 0x21;
@@ -242,14 +241,14 @@ s32 Wheel::FillPacket(RPacket* packet) {
     return 1;
 }
 
-void Wheel::ApplyPackets(f32 t, RPacket* a, const RPacket* b, s32* na, s32* __restrict nb) {
+void Wheel::ApplyPackets(f32 t, const RPacket* a, const RPacket* b, s32* na, s32* nb) {
     *na = GetPacketSize(a);
-    *nb = GetPacketSize((RPacket*)b);
-    if (*(u8*)a && *(u8*)b) {
+    *nb = GetPacketSize(b);
+    if (*(const u8*)a && *(const u8*)b) {
         s32 sa;
         s32 sb;
         live = 1;
-        RigidBody::ApplyPackets(t, (RPacket*)((u8*)a + 1), (const RPacket*)((const u8*)b + 1), &sa, &sb);
+        RigidBody::ApplyPackets(t, (const RPacket*)((const u8*)a + 1), (const RPacket*)((const u8*)b + 1), &sa, &sb);
     } else {
         live = 0;
         mtx.pos.y = -500.5f;

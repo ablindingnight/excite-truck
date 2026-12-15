@@ -28,7 +28,7 @@ static inline CallbackList *GetCallbackList(s32 id) {
     return 0;
 }
 
-// Calls every callback registered in list `arg0`.
+// Calls every callback registered in list `list_id`.
 void RunCallbackList(s32 list_id) {
     CallbackList *list = GetCallbackList(list_id);
     if (list != 0) {

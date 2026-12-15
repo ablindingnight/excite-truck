@@ -32,10 +32,7 @@ extern s32 gCarBodyCount;    // car count
 
 extern "C" void DrawArtElem(const ArtElem* art, u32 color, s32 tex);
 
-// Camera: common.h's PlainValMatrix.
 extern "C" PlainValMatrix* GetViewCamera(int);
-
-// Frame: common.h's PlainValMatrix.
 
 
 

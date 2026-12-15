@@ -6,7 +6,6 @@
 #include "game/matrixutil.h"
 #include <math.h>
 #include "game/common.h"
-#include "game/vecmul.h"
 #include "game/modeinl.h"
 #include "game/moduletag.h"
 #include "game/red.h"
@@ -14,19 +13,14 @@
 #include "game/halfblack.h"
 #include "game/mtx33.h"
 #include "game/rvec.h"
+#include "game/rmtx.h"
+#include "game/w3.h"
 #include "game/sound.h"
-#include "game/vpos.h"
-#include "game/camframe34.h"
-#include "game/math_types.h"
-#include "game/mathutil.h"
+#include "game/dot3.h"
 
-
-// These shared helpers keep retail weak binding through DECL_WEAK.
-// Their original inline/header declaration context remains unproven.
+// Nothing in this unit calls the shared helpers below, so their copies are written out here as weak functions.
+// Their original header context is unproven.
 f32 Dot(f32 a, f32 b, f32 c, f32 d, f32 e, f32 f);
-
-// Mtx33: mtx33.h.
-#include "game/mtx34.h"
 
 // The race and tree-hit listener interfaces: this is the first unit that emits their weak all-pure (zeroed)
 // vtables, so boostman/treehit and the rest link to these copies. The constructors below are stripped by the linker.
@@ -89,8 +83,9 @@ public:
 
 DECL_WEAK GameMode::GameMode(void) {}
 
-DECL_WEAK f32 Dot(f32 a, f32 b, f32 c, f32 d, f32 e, f32 f) { return e * f + (a * b + c * d); }
 
+
+DECL_WEAK f32 Dot(f32 a, f32 b, f32 c, f32 d, f32 e, f32 f) { return e * f + (a * b + c * d); }
 
 DECL_WEAK void Mat3::SetEuler(f32 y, f32 x, f32 z) {
     f32 t[9];
@@ -103,17 +98,13 @@ DECL_WEAK void Mat3::SetEuler(f32 y, f32 x, f32 z) {
     MultiplyMat3(this, rz, this);
 }
 
-
+// RVec3's and RMtx's own members. The compiler writes most of them itself, and the rest are inline in the class, so
+// they can only be given a body here under their link names.
 extern "C" {
 
+DECL_WEAK void __ct__5RVec3Ffff(RVec3* out, f32 x, f32 y, f32 z) { out->Set(x, y, z); }
 
-VPos::VPos(f32 x, f32 y, f32 z) {
-    this->x = x;
-    this->y = y;
-    this->z = z;
-}
-
-void CopyMatrix34(Mtx34* dest, const Mtx34* src) { *dest = *src; }
+DECL_WEAK void __ct__4RMtxFRC4RMtx(RMtx* out, const RMtx* m) { *out = *m; }
 
 }  // extern "C"
 
@@ -125,9 +116,9 @@ DECL_WEAK f32 Ease(f32 x) {
         return 1.0f;
     }
     if (x > 0.0f) {
-        return x * (x * -2.0f * x) + x * 3.0f * x;
+        return -2.0f * x * x * x + 3.0f * x * x;
     }
-    return x * (x * -2.0f * x) - x * 3.0f * x;
+    return -2.0f * x * x * x - 3.0f * x * x;
 }
 
 extern "C" {
@@ -139,14 +130,18 @@ void StopGameSound(GameSound* sound) {
 
 u32 PackRgba(u8 r, u8 g, u8 b, u8 a) { return (r << 24) | (g << 16) | (b << 8) | a; }
 
-f32 LerpFloat(f32 a, f32 b, f32 t) { return a + t * (b - a); }
+}  // extern "C"
+
+DECL_WEAK f32 Lerp(f32 a, f32 b, f32 t) { return a + t * (b - a); }
+
+extern "C" {
 
 int RoundToNearestInt(f32 x) { return x < 0.0f ? x - 0.5f : x + 0.5f; }
 
 f32 SquareFloat(f32 x) { return x * x; }
 
 // out = p in m's frame: subtract the origin, then dot with each axis. out may be p.
-void InverseTransformPoint(Vec3* out, const Vec3* p, const RMtx* m) {
+void InverseTransformPoint(ValVec3* out, const ValVec3* p, const RMtx* m) {
     out->x = p->x - m->pos.x;
     out->y = p->y - m->pos.y;
     out->z = p->z - m->pos.z;
@@ -158,8 +153,7 @@ void InverseTransformPoint(Vec3* out, const Vec3* p, const RMtx* m) {
     out->z = z;
 }
 
-#include "game/w3.h"
-void fn_80144D64(W3* dest, const W3* src) { *dest = *src; }
+DECL_WEAK void __ct__5RVec3FRC5RVec3(W3* out, const W3* v) { *out = *v; }
 
 void SetScaleMtx33(Mtx33* m, f32 x, f32 y, f32 z) {
     m->x.x = x;
@@ -173,9 +167,9 @@ void SetScaleMtx33(Mtx33* m, f32 x, f32 y, f32 z) {
     m->z.z = z;
 }
 
-void CopyVec3(Vec3* d, const Vec3* s) { CopyVec(d, s); }
+DECL_WEAK void __as__5RVec3FRC5RVec3(RVec3* out, const RVec3* v) { *out = *v; }
 
-CamFrame34::CamFrame34(void) {}
+DECL_WEAK void __ct__4RMtxFv(RMtx*) {}
 
 int GameMode::DrawIntro(int p) { return 0; }
 

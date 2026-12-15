@@ -28,8 +28,6 @@ public:
     virtual ~JointPool(void) {}
 };
 
-// Mtx33: math_types.h's Mat3 (the joint's rotation rows).
-
 
 extern "C" ModelData* GetModelInfo(int model);
 

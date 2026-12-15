@@ -13,7 +13,6 @@
 #include "game/mathutil.h"
 #include "game/tscale.h"
 
-// DVec3: valvec3.h's ValVec3.
 typedef Mat3 DBasis;
 
 // Three axes and a position.

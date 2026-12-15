@@ -41,7 +41,6 @@ void operator delete[](void* p);
 
 namespace {
 
-// OVec: valvec3.h's ValVec3.
 // One queued instance.
 struct ObjLoc {
     ObjLoc(void);

@@ -17,7 +17,8 @@
 #include "game/moduletag.h"
 #include "game/spot.h"
 #include "game/v2.h"
-#include "game/vec2.h"
+#include "game/v2ops.h"
+#include "game/lerpv2.h"
 #include "game/arrayref.h"
 #include "game/raceopts.h"
 #include "game/gamedb.h"
@@ -26,8 +27,6 @@
 #include "game/plainvec.h"
 #include "game/mathutil.h"
 #include <math.h>
-
-
 
 void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
@@ -45,9 +44,11 @@ struct BoostVtx {
 };
 
 struct BoostArea {
-    BoostArea(void);
+    BoostArea(void) {
+        bound = 0;
+        verts = 0;
+    }
     ~BoostArea(void) { Free(); }
-    void Build(Bound* b);
     int Index(int x, int y) const { return x * ny + y; }  // Grid index shared by construction and rendering.
     BoostVtx* Vtx(int x, int y) {
         return &verts[Index(x, y)];
@@ -69,7 +70,7 @@ struct BoostArea {
 
 template <typename T, int N>
 struct FixedArr : ArrayRef<T> {
-    FixedArr(void);
+    FixedArr(void) : ArrayRef<T>(storage, N) {}
     int Count(void);  // explicit specialisations below place the weak copies
     T* At(int i);
     int Size(void) const { return this->count; }  /* Helper name unproven */
@@ -78,14 +79,15 @@ struct FixedArr : ArrayRef<T> {
 
 // Explicit specialisations, defined further down (MWCC emits their bodies at the definition point).
 template <>
-inline FixedArr<BoostArea, 100>::FixedArr(void);
-template <>
 inline int FixedArr<BoostArea, 100>::Count(void);
 template <>
 inline BoostArea* FixedArr<BoostArea, 100>::At(int i);
 
 struct PlayerBoost {
-    void Reset(void);
+    void Reset(void) {
+        car = -1;
+        Clear();
+    }
     void Clear(void) {
         flag = 0;
         color0 = 0;
@@ -103,7 +105,7 @@ struct PlayerBoost {
 
 class IRaceListener {
 public:
-    IRaceListener(void);
+    IRaceListener(void) {}
     virtual void a0(void) = 0;
     virtual void a1(void) = 0;
     virtual void a2(void) = 0;
@@ -119,21 +121,32 @@ extern "C" {
 void AddPhysicsListener(IRaceListener* l);  // add race listener
 void RemovePhysicsListener(IRaceListener* l);  // remove race listener
 void fn_80160B14(void* p);
-void NormalizeVector(V2* v);
-void CalculateVectorDifference(V2* r, const V2* a, const V2* b);
-void ScaleVector2f(V2* r, const V2* a, f32 s);
-void AddVector2D(V2* r, const V2* a, const V2* b);
-f32 CalculateDistanceSquared(const V2* a, const V2* b);
 Bound* ParseBoundPoints(ValueNode* node);
 int IsPointInBound(const Bound* b, f32 x, f32 y);
-V2 CalculateBoundCenter(const Bound* b);
+V2C CalculateBoundCenter(const Bound* b);
 f32 GetUndeformedGroundHeight(f32 x, f32 z);  // ground height
 u8* GetRaceCarRec(int car);
-void LoadBoosterAreas(BoostMan* m);
 void RenderBoostArea(BoostArea* area, u32 color);
 }
 
-V2 LerpV2(const V2& a, const V2& b, f32 t);
+static inline void Vertex(u32 color, int idx, const Spot& position, f32 u, f32 v) { AddStripDrawVertex(position.x, position.y, position.z, u, v, color, idx); }
+
+
+inline void BoostVtx::Emit(u32 draw_color, int idx) {
+    color = draw_color;
+    Vertex(color, idx, pos, u, v);
+}
+
+inline int Max(int a, int b) { return b > a ? b : a; }
+
+inline f32 Dist(const V2* a, const V2* b) { return Distance2D(a, b); }
+
+inline Bound* NewBound(s32 n) {
+    Bound* bound = (Bound*)MemAlloc("arenabnd", n * sizeof(V2) + 8);
+    bound->cap = n;
+    bound->n = n;
+    return bound;
+}
 
 
 namespace {
@@ -143,15 +156,15 @@ public:
         int i;
         lines = LoadTextureByName("bstrlines.tex", 0);
         arrows = LoadTextureByName("bstrarrows.tex", 0);
-        LoadBoosterAreas(this);
-        // MATCHING-AID: through a pointer local the loop seeds pointers from the base; through this it indexes. The real form is unknown.
-        BoostMan* m = this;
+        LoadAreas();
         for (i = 0; i < 4; i++) {
-            m->cars[i] = -1;
-            m->players[i].Reset();
+            cars[i] = -1;
+            players[i].Reset();
         }
         AddPhysicsListener(this);
     }
+    void LoadAreas(void);
+    int AddArea(ValueNode* node);
     void Init(int i) {
         cars[i] = -1;
         players[i].Reset();
@@ -175,52 +188,12 @@ public:
     s32 cars[4];                        // offset 0x6C
     FixedArr<BoostArea, 100> areas;  // offset 0x7C
 };
-}  // namespace
-
-static inline void Vertex(u32 color, int idx, const Spot& position, f32 u, f32 v) { AddStripDrawVertex(position.x, position.y, position.z, u, v, color, idx); }
-
-
-inline void BoostVtx::Emit(u32 draw_color, int idx) {
-    color = draw_color;
-    Vertex(color, idx, pos, u, v);
-}
-
-BoostMan* gBoostManager;
-
-inline f32 Dist(const V2* a, const V2* b);
-inline int Max(int a, int b);
-inline void AddScaled(V2* r, const V2* a, f32 s, const V2* b);
-inline f32 Dot(const V2* a, const V2* b);
-inline Bound* NewBound(s32 n);
-
-static inline void SetVtx(BoostVtx* v, const V2* p) {
-    v->pos.From((const Vec2&)*p);
-    v->pos.y = GetUndeformedGroundHeight(v->pos.x, v->pos.z);
-    GetGroundHeightAt(v->pos.x, v->pos.z, &v->pos.y, 0);
-}
-
-
-extern "C" {
-
-void CreateBoostManager(void) {
-    if (GetPhysicsRaceOpts()->type & 0x200000) {
-        gBoostManager = new ("BoostMan") BoostMan();
-    }
-}
-
-}  // extern "C"
-
-inline void PlayerBoost::Reset(void) {
-    car = -1;
-    Clear();
-}
-
 /* Helper name unproven */
-static inline int AddArea(BoostMan* m, ValueNode* node) {  /* Helper name unproven */
+inline int BoostMan::AddArea(ValueNode* node) {
     BoostArea* area;
     Bound* b;
     int ok;
-    area = &m->areas.data[m->areas.count++];
+    area = &areas.data[areas.count++];
     b = ParseBoundPoints(node);
     ok = 0;
     if (b->n == 3) {
@@ -231,14 +204,14 @@ static inline int AddArea(BoostMan* m, ValueNode* node) {  /* Helper name unprov
                 best = k;
             }
         }
-        Vec2 tip(b->pts[(best + 2) % b->n]);
-        Vec2 mid;
+        V2C tip(b->pts[(best + 2) % b->n]);
+        V2C mid;
         AddVector2D(&mid, &b->pts[best], &b->pts[(best + 1) % b->n]);
         ScaleVector2f(&mid, &mid, 0.5f);
-        Vec2 dir;
+        V2C dir;
         CalculateVectorDifference(&dir, &tip, &mid);
         NormalizeVector(&dir);
-        Vec2 side;
+        V2C side;
         CalculateVectorDifference(&side, &b->pts[best], &mid);
         AddScaled(&side, &side, -Dot(&dir, &side), &dir);
         area->bound = NewBound(4);
@@ -254,14 +227,16 @@ static inline int AddArea(BoostMan* m, ValueNode* node) {  /* Helper name unprov
         for (x = 0; x < area->nx; x++) {
             f32 s = (f32)x / (f32)(area->nx - 1);
             f32 t;
-            Vec2 l(LerpV2(area->bound->pts[1], area->bound->pts[2], s));
-            Vec2 r(LerpV2(area->bound->pts[0], area->bound->pts[3], s));
+            V2C l(LerpV2(area->bound->pts[1], area->bound->pts[2], s));
+            V2C r(LerpV2(area->bound->pts[0], area->bound->pts[3], s));
             int y;
             for (y = 0; y < area->ny; y++) {
                 t = (f32)y / (f32)(area->ny - 1);
-                Vec2 p(LerpV2(l, r, t));
-                BoostVtx* vertex = &area->verts[area->Index(x, y)];
-                SetVtx(vertex, &p);
+                V2C p(LerpV2(l, r, t));
+                BoostVtx* vertex = &area->verts[x * area->ny + y];
+                vertex->pos.From(p);
+                vertex->pos.y = GetUndeformedGroundHeight(vertex->pos.x, vertex->pos.z);
+                GetGroundHeightAt(vertex->pos.x, vertex->pos.z, &vertex->pos.y, 0);
                 vertex->color = -1;
                 vertex->u = t;
                 vertex->v = 1.0f - s;
@@ -276,7 +251,7 @@ static inline int AddArea(BoostMan* m, ValueNode* node) {  /* Helper name unprov
         AddScaled(&area->bound->pts[2], &area->bound->pts[2], 2.0f, &dir);
         AddScaled(&area->bound->pts[3], &area->bound->pts[3], 1.0f, &side);
         AddScaled(&area->bound->pts[3], &area->bound->pts[3], 2.0f, &dir);
-        Vec2 c(CalculateBoundCenter(area->bound));
+        V2C c(CalculateBoundCenter(area->bound));
         area->center.From(c);
         area->center.y = GetUndeformedGroundHeight(area->center.x, area->center.z);
         ok = 1;
@@ -287,9 +262,7 @@ static inline int AddArea(BoostMan* m, ValueNode* node) {  /* Helper name unprov
     return ok;
 }
 
-extern "C" {
-
-void LoadBoosterAreas(BoostMan* m) {
+inline void BoostMan::LoadAreas(void) {
     ValueTable* table;
     int i;
     ValueNode* node;
@@ -297,51 +270,26 @@ void LoadBoosterAreas(BoostMan* m) {
     table = TryLoadValueTable(name);
     if (table) {
         for (i = 0; (node = table->GetChild(i)) != 0; i++) {
-            if (!AddArea(m, node)) {
-                m->areas.RemoveAt(m->areas.Size() - 1);
+            if (!AddArea(node)) {
+                areas.RemoveAt(areas.Size() - 1);
             }
         }
         FreeValueTable(table);
     }
 }
+}  // namespace
+
+BoostMan* gBoostManager;
+
+extern "C" {
+
+void CreateBoostManager(void) {
+    if (GetPhysicsRaceOpts()->type & 0x200000) {
+        gBoostManager = new ("BoostMan") BoostMan();
+    }
+}
 
 }  // extern "C"
-
-inline int Max(int a, int b) { return b > a ? b : a; }
-
-inline f32 Dist(const V2* a, const V2* b) { return Distance2D(a, b); }
-
-inline Bound* NewBound(s32 n) {
-    Bound* bound = (Bound*)MemAlloc("arenabnd", n * sizeof(V2) + 8);
-    bound->cap = n;
-    bound->n = n;
-    return bound;
-}
-
-inline void AddScaled(V2* r, const V2* a, f32 s, const V2* b) {
-    f32 x = a->x + b->x * s;
-    f32 y = a->y + b->y * s;
-    r->x = x;
-    r->y = y;
-}
-
-inline f32 Dot(const V2* a, const V2* b) {
-    f32 x;
-    f32 y;
-    y = b->y;
-    x = b->x;
-    return a->x * x + a->y * y;
-}
-
-template <>
-inline FixedArr<BoostArea, 100>::FixedArr(void) : ArrayRef<BoostArea>(storage, 100) {}
-
-inline BoostArea::BoostArea(void) {
-    bound = 0;
-    verts = 0;
-}
-
-inline IRaceListener::IRaceListener(void) {}
 
 extern "C" {
 
@@ -393,8 +341,6 @@ void SetPlayerBoostFlag(int car, u8 on) {
         }
     }
 }
-
-
 
 static inline void DrawView(BoostMan* m) {
     int view = GetCurrentViewIndex();
@@ -496,7 +442,7 @@ void BoostMan::a2(void) {
 
 static inline int Boosting(const CarBody* rec) {
     int r = 0;
-    bool fast = rec->boostTime > 0.001f;
+    bool fast = rec->IsBoosting();
     if (fast && rec->driveBoostActive) {
         r = 1;
     }
@@ -536,10 +482,3 @@ void BoostMan::a3(void) {
 }
 
 void BoostMan::a4(void) {}
-
-// Vec2's member-wise assignment, defined after its uses, so this unit calls the out-of-line weak copy (retail's kept
-// copy is aiobst's).
-inline Vec2& Vec2::operator=(const Vec2& v) {
-    *(V2*)this = v;  // the base struct's word copy
-    return *this;
-}

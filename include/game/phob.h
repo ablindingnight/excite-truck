@@ -21,7 +21,7 @@ public:
     virtual void PostUpdate(void);             // 0x20
     virtual void vf24(void);             // 0x24
     virtual void FillDrawState(u8* buf);          // 0x28
-    virtual s32 GetPacketSize(RPacket* p);        // 0x2C
+    virtual s32 GetPacketSize(const RPacket* p);        // 0x2C
     virtual void ApplyPackets(void);             // 0x30
     virtual void FillPacket(void);             // 0x34
     virtual void vf38(void);             // 0x38

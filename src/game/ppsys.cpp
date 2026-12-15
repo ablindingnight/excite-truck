@@ -4,21 +4,14 @@
 // relaxes the constraints and resets the accelerations to gravity. Names are guesses apart from the strings.
 // Talks to: panelvol (the user) and modeinl's shared helpers.
 #include "game/common.h"
-#include "game/vecmul.h"
+#include "game/vec3_inl.h"
 #include "game/dbgdraw.h"
 #include "game/moduletag.h"
 #include "game/red.h"
 #include "game/units.h"
 #include <revolution/MTX/vec.h>
 #include "game/rvec.h"
-#include "game/vpos.h"
 #include <math.h>
-
-// The vector with retail's out-of-line empty default constructor (game/vec3_init.h's Vec3Storage), declared here on
-// the particle system's RVec3.
-struct Vec3Storage : RVec3 {
-    Vec3Storage(void);
-};
 #include "game/rmtx.h"
 #include "game/psys.h"
 #include "game/mathutil.h"
@@ -131,17 +124,7 @@ void IntegratePSys(PSys* sys);
 void RelaxPhysicsConstraints(PSys* sys);
 void ResetPSysAccel(PSys* sys);
 void StepPSys(PSys* sys);
-void AddScaledVec3(RVec3* out, const RVec3* a, const RVec3* d, f32 k);
-void fn_80144D64(RVec3* dest, const RVec3* src);
-void InverseTransformPoint(ValVec3* out, const ValVec3* p, const RMtx* m);
-void CopyVec3(ValVec3* d, const ValVec3* s);
-f32 GetAbsoluteValue(f32 x);
-void TransformPointByMtx(RVec3* out, const RVec3* v, const RMtx* m);
-void SubtractVec3(ValVec3* out, const RVec3* a, const RVec3* b);
-f32 GetVec3SquaredLength(const ValVec3* v);
-void ScaleVector(RVec3* out, const RVec3* v, f32 s);
 }
-f32 Max(f32 a, f32 b);
 
 PSys::PSys(int nPart, int nStick, int nAnchor, int nLink) {
     int stick_bytes = nStick * sizeof(PStick);
@@ -529,8 +512,8 @@ static inline void BoxPush(PSys* sys, const RMtx* box_frame, const RVec3& half, 
     if (last < 0) {
         last = sys->nPart;
     }
-    VPos sum(0.0f, 0.0f, 0.0f);
-    VPos force(0.0f, 0.0f, 0.0f);
+    RVec3 sum(0.0f, 0.0f, 0.0f);
+    RVec3 force(0.0f, 0.0f, 0.0f);
     f32 total = 0.0f;
     for (int i = first; i < last; i++) {
         if (sys->free[i] == 0) {
@@ -540,60 +523,52 @@ static inline void BoxPush(PSys* sys, const RMtx* box_frame, const RVec3& half, 
         f32 ex = In(10.0f) + (half.x + w);
         f32 ey = In(10.0f) + (half.y + w);
         f32 ez = In(10.0f) + (half.z + w);
-        RVec3 was;
-        fn_80144D64(&was, &sys->pos[i]);
-        Vec3Storage p;
+        RVec3 was = sys->pos[i];
+        RVec3 p;
         InverseTransformPoint(&p, &was, box_frame);
-        Vec3Storage q;
-        Vec3Storage prev;
-        RVec3 v;
-        fn_80144D64(&v, &vel);
+        RVec3 q;
+        RVec3 prev;
+        RVec3 v = vel;
         AddScaledVec3(&prev, &sys->old[i], &v, 1.0f / 60.0f);
         InverseTransformPoint(&q, &prev, box_frame);
-        if (GetAbsoluteValue(p.x) < ex && GetAbsoluteValue(p.y) < ey && GetAbsoluteValue(p.z) < ez) {
-            if (GetAbsoluteValue(q.x) > -0.05f + ex) {
+        if (AbsFloat(p.x) < ex && AbsFloat(p.y) < ey && AbsFloat(p.z) < ez) {
+            if (AbsFloat(q.x) > -0.05f + ex) {
                 p.x = p.x >= 0.0f ? ex : -ex;
             }
-            if (GetAbsoluteValue(q.y) >= -0.05f + ey) {
+            if (AbsFloat(q.y) >= -0.05f + ey) {
                 if (p.y > 0.0f) {
                     p.y = ey;
                 } else {
                     p.y = -ey;
                 }
             }
-            if (GetAbsoluteValue(q.z) >= -0.05f + ez) {
+            if (AbsFloat(q.z) >= -0.05f + ez) {
                 if (p.z > 0.0f) {
                     p.z = ez;
                 } else {
                     p.z = -ez;
                 }
             }
-            TransformPointByMtx(&sys->pos[i], &p, box_frame);
-            Vec3Storage d;
+            TransformPointByMtx(&sys->pos[i], p, box_frame);
+            RVec3 d;
             SubtractVec3(&d, &was, &sys->pos[i]);
-            f32 k = Max(GetVec3SquaredLength(&d), 0.00001f);
+            f32 k = MaxF(GetVec3SquaredLength(&d), 0.00001f);
             AddScaledVec3(&force, &force, &d, 1000.0f * sys->w34[i]);
             AddScaledVec3(&sum, &sum, &sys->pos[i], k);
             total += k;
         }
     }
     if (center) {
-        ScaleVector(center, &sum, 1.0f / Max(total, 0.000001f));
+        ScaleVector(center, &sum, 1.0f / MaxF(total, 0.000001f));
     }
     if (push) {
-        CopyVec3(push, &force);
+        *push = force;
     }
 }
 
 void PushPSysFromBox(PSys* sys, const RMtx* box_frame, const RVec3& half, const RVec3& vel, const RVec3& spin, int first, int last,
                  RVec3* center, RVec3* push) {
     BoxPush(sys, box_frame, half, vel, first, last, center, push);
-}
-
-void AddScaledVec3(RVec3* out, const RVec3* a, const RVec3* d, f32 k) {
-    out->x = a->x + d->x * k;
-    out->y = a->y + d->y * k;
-    out->z = a->z + d->z * k;
 }
 
 void GetPSysParticles(PSys* sys, s32* part_count, RVec3** pos, RVec3** old) {

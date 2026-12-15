@@ -77,9 +77,9 @@ void InitializeUIDrawingContext(void) {
     UIContextBegin();
     UIXform xf;
     xf.basis.Identity();
-    xf.translation.v[0] = 0.0f;
-    xf.translation.v[1] = 0.0f;
-    xf.translation.v[2] = 0.0f;
+    xf.translation.x = 0.0f;
+    xf.translation.y = 0.0f;
+    xf.translation.z = 0.0f;
     gRootUIContext = CreateUIContext(&xf);
     AppendNodeToUIList(gRootUIContext);
     InitializeFontSystem();
@@ -314,9 +314,9 @@ void ResetTransformMatrix(UIXform* xform) {
     xform->basis.z.x = 0.0f;
     xform->basis.y.z = 0.0f;
     xform->basis.z.z = 1.0f;
-    xform->translation.v[0] = 0.0f;
-    xform->translation.v[1] = 0.0f;
-    xform->translation.v[2] = -365.0f;
+    xform->translation.x = 0.0f;
+    xform->translation.y = 0.0f;
+    xform->translation.z = -365.0f;
 }
 
 

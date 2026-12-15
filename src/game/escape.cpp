@@ -28,7 +28,6 @@
 #include "game/gart.h"
 #include "game/keycode.h"
 
-// Camera: common.h's PlainValMatrix.
 extern "C" {
 void PlayNextSound(void);
 void ResetTransformMatrix(PlainValMatrix* xform);

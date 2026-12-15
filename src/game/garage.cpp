@@ -905,18 +905,13 @@ static inline void UpdateSlotAnims(SlotStrip* cp) {
     }
 }
 
-// Same body as UpdateSlotAnims; the declaration order here (found by decomp-permuter) gives the target's registers.
 }  // extern "C"
 
 void SlotStrip::Update(void) {
-    SlotAnim* slot_anim;
     f32 dt = GetUIFrameTime();
-    int i;
-    SlotAnim* slot;
     pos = pos + 0.2f * ((f32)sel - pos);
-    for (i = 0; i < count; i++) {
-        slot = &slots[i];
-        slot_anim = slot;
+    for (int i = 0; i < count; i++) {
+        SlotAnim* slot_anim = &slots[i];
         if (slot_anim->sel != slot_anim->shown) {
             slot_anim->t = slot_anim->t + 6.0f * dt;
             if (slot_anim->t >= 1.0f) {
@@ -941,7 +936,6 @@ extern "C" {
 }  // extern "C"
 
 int CarPick::Key(int key) {
-    u8* p = (u8*)this;
     s32 sel = this->sel;
     CarEntry* entry = &entries[sel];
     u8* paint = (u8*)GetVehicleColor(entry->vehicle, 0);
@@ -1096,7 +1090,6 @@ static inline void ShowChangedColor(ColorPick* cp) {
 }  // extern "C"
 
 int ColorPick::Key(int key) {
-    u8* p = (u8*)this;
     switch (key) {
     case kKeyLeft:
         if (sel > 0) {
@@ -1125,18 +1118,15 @@ int ColorPick::Key(int key) {
 
 void CarSlotList::Update(void) {
     int on;
-    SlotAnim* slot_anim;
     int i;
-    u8* entry_bytes;
     fC0 = ui->tint == 0;
     for (i = 0; i < count; i++) {
-        entry_bytes = ((u8*)entries) + i * 0x14;
+        CarEntry* entry = &entries[i];
         on = 0;
-        if (((u8*)GetVehicleColor(*(VehicleInfo**)(entry_bytes + 8), 0))[8] && entry_bytes[0xC]) {
+        if (((u8*)GetVehicleColor(entry->vehicle, 0))[8] && entry->extreme) {
             on = 1;
         }
-        SlotAnim* slot = &slots[i];
-        slot_anim = slot;
+        SlotAnim* slot_anim = &slots[i];
         if (on != slot_anim->sel) {
             slot_anim->sel = on;
             slot_anim->t = (f32)__fabs(slot_anim->t);

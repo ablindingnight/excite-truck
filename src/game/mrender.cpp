@@ -67,8 +67,6 @@ extern f32 __float_epsilon[];  // FLT_EPSILON
 extern s32 gScreenWidth;  // screen width
 extern s32 gScreenHeight;  // screen height
 
-// MrVec: rvec.h's RVec3.
-// Camera: common.h's PlainValMatrix.
 #include "game/viewport.h"
 
 

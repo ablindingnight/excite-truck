@@ -15,7 +15,7 @@
 #include "game/gamedb.h"
 #include "game/highscore.h"
 #include "game/stattype.h"
-#include "game/vec3_init.h"
+#include "game/rvec.h"
 
 extern "C" {
 void AddMemCardChunk(u32 code, int unk, void* buf, u32 size, void (*cb)(int));

@@ -105,7 +105,7 @@ struct LinearDrone {
         path = 0;
     }
     ~LinearDrone(void);
-    void Init(TObj* track_obj, LinearPathData* path_data);
+    void Init(const TObj* track_obj, LinearPathData* path_data);
     void Update(f32 dt);
     void Draw(void);
     void Start(LinearPathData* path_data);
@@ -128,7 +128,7 @@ public:
         entry = 0;
     }
     ~HermiteDrone(void);
-    void Init(TObj* track_obj, HermitePathData* path_data);
+    void Init(const TObj* track_obj, HermitePathData* path_data);
     void Update(f32 dt);
     void Draw(void);
     void Start(const HermiteEntry* path_entry);
@@ -317,7 +317,7 @@ extern "C" TrackMod* CreateHermiteDroneTMH(void) { return new ("HermiteDroneTMH"
 
 LinearDrone::~LinearDrone(void) {}
 
-void LinearDrone::Init(TObj* __restrict track_obj, LinearPathData* path_data) {
+void LinearDrone::Init(const TObj* track_obj, LinearPathData* path_data) {
     name = path_data->name;
     path = 0;
     model = track_obj->model;
@@ -414,7 +414,7 @@ void LinearDrone::Advance(f32 dt) {
 
 HermiteDrone::~HermiteDrone(void) {}
 
-void HermiteDrone::Init(TObj* __restrict track_obj, HermitePathData* path_data) {
+void HermiteDrone::Init(const TObj* track_obj, HermitePathData* path_data) {
     name = path_data->name;
     entry = 0;
     model = track_obj->model;

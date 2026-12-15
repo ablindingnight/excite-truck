@@ -25,7 +25,6 @@
 #include "game/ilayout.h"
 #include "game/textelem.h"
 #include "game/v2.h"
-#include "game/vec2.h"
 #include "game/gart.h"
 #include "game/plainvec.h"
 #include <string.h>
@@ -658,8 +657,8 @@ void ApplyTerrainBrush(V3* pos, Brush* b, void (*cb)(s16, s16, int)) {
             int alignedZ = signedZ & ~maskZ;
             cz = (s16)alignedZ;
             if (mode == 5) {
-                Vec2 a(2.0f * (f32)GetBrushGridX(cx, 0, nw), 2.0f * (f32)GetBrushGridZ(cz, 0, nh));
-                Vec2 c(2.0f * (f32)GetBrushGridX(cx, nw - 1, nw), 2.0f * (f32)GetBrushGridZ(cz, nh - 1, nh));
+                V2C a(2.0f * (f32)GetBrushGridX(cx, 0, nw), 2.0f * (f32)GetBrushGridZ(cz, 0, nh));
+                V2C c(2.0f * (f32)GetBrushGridX(cx, nw - 1, nw), 2.0f * (f32)GetBrushGridZ(cz, nh - 1, nh));
                 fn_80204048(&a, &c);
             }
             for (u32 i = 0; i < nw; i++) {

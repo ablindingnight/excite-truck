@@ -21,35 +21,25 @@
 #include "game/tvtx.h"
 #include <revolution/MTX/vec.h>
 #include "game/math_types.h"
-#include "game/vec3_init.h"
+#include "game/rvec.h"
 #include "game/plainvec.h"
 #include "game/byteswap.h"
 #include "game/mathutil.h"
-#include "game/camframe34.h"
-#include "game/vpos.h"
+#include "game/rmtx.h"
+#include "game/mat3_inl.h"
+#include "game/vec3_inl.h"
 #include <math.h>
 
 void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
 
-typedef Vec3Storage TVec;
+typedef RVec3 TVec;
 
 struct TFrame {
     PVec x;    // offset 0x0
     PVec y;    // offset 0xC
     PVec z;    // offset 0x18
     PVec pos;  // offset 0x24
-};
-
-struct TMtx {
-    Mat3 r;   // offset 0x0
-    f32 t[3];  // offset 0x24
-};
-
-struct TCam {
-    u8 pad0[0x18];
-    f32 dir[3];  // offset 0x18
-    f32 pos[3];  // offset 0x24
 };
 
 // A track object instance handed to its handler.
@@ -62,7 +52,7 @@ struct TNode {
 };
 
 extern "C" {
-TCam* GetCameraMatrix(void);
+RMtx* GetCameraMatrix(void);
 void mrSetBillboardBoneVectors(TFrame* bone_vectors);
 void* LoadTextureByName(const char* name, int a);
 void gxForgetTexture(void* tex);
@@ -180,10 +170,10 @@ class SkyTMH : public TrackMod {
 public:
     SkyTMH(void) {
         obj = 0;
-        mtx.r.Identity();
-        mtx.t[0] = 0.0f;
-        mtx.t[1] = 0.0f;
-        mtx.t[2] = 0.0f;
+        mtx.basis.Identity();
+        mtx.origin.x = 0.0f;
+        mtx.origin.y = 0.0f;
+        mtx.origin.z = 0.0f;
         mode = 1;
     }
     virtual ~SkyTMH(void);
@@ -193,7 +183,7 @@ public:
 
     s32 visible;  // offset 0x4
     s32 mode;     // offset 0x8
-    TMtx mtx;     // offset 0xC
+    PlainValMatrix mtx;     // offset 0xC
     TObj* obj;    // offset 0x3C
 };
 
@@ -281,6 +271,7 @@ public:
     virtual ~RotatorTMH(void);
     RotatorTMH(void) { list = 0; }
     virtual void Swap(TObj* track_obj);
+    void DrawObject(TObj* track_obj);
     virtual void Draw(TObj* list);
     virtual void Add(void* scene, const TObj* o, s32 id);
 
@@ -367,10 +358,6 @@ public:
 void Mat3RotY(Mat3* m, f32 a);
 void Mat3Mul(Mat3* out, const Mat3* a, const Mat3* b);
 extern "C" {
-void SubtractVec3(TVec* out, const f32* a, const f32* b);
-void CopyMatrix34(TMtx* dest, TCam* src);
-void CopyVec3(f32* dst, const f32* src);
-void TransformPointByMtx(void* vtx, const PlainRVec3& p, TMtx* m);
 void BeginTexturedDrawWorld(void* tex);
 void mrDrawIndexedColorTriangles(void* vertices, int vertex_count, u16* idx, int index_count);
 void EndTexturedDraw(void);
@@ -384,7 +371,7 @@ u32 SetRenderAmbientColor(u32 color);
 void SetShadowColor(u32 color);
 void SetSunFlareIntensity(f32 intensity);
 u32 SetFogColor(u32 color);
-void DrawWholeModel(void* model, TMtx* frame);
+void DrawWholeModel(void* model, PlainValMatrix* frame);
 void AddMListObject(void* scene, TrackInst* inst);
 void SetMListPieceVisible(void* list, int piece_index, int on);
 f32 GetDistanceToCamera(const void* point);
@@ -392,7 +379,7 @@ void SetDrawAlpha(f32 alpha);
 void ResetTevAlpha(void);
 void GetModelBox(void* model, f32* bounds);
 ValueNode* FindTrackEffectNode(void* data);
-void UpdateMatrixSlot(void* ctx, s32 id, TMtx* m);
+void UpdateMatrixSlot(void* ctx, s32 id, PlainValMatrix* m);
 int IsMListPieceVisible(void* list, s32 piece_index);
 void HideMListPiece(void* list, s32 piece_index);
 void* fn_802C7A3C(f32 u, f32 v, f32 w);
@@ -404,18 +391,14 @@ extern "C" {
 u8* GetTObjData(TObj* track_obj);
 int IsFaceFacingCamera(const PlainValMatrix* face_frame);
 void DrawTrackModelTree(TNode* n);
-void CopyTrackVertex(void* dst, const void* src);
-void CopyVector3Components(f32* dst, const PlainRVec3& src);
-f32 TrackAtan2(f32 y, f32 x);
-void NormalizeVec3(TVec* v);
 
 // Billboard frame facing the camera, upright.
 void CalculateBillboardFrame(TFrame* billboard_frame) {
-    TCam* cam = GetCameraMatrix();
+    RMtx* cam = GetCameraMatrix();
     billboard_frame->y.x = 0.0f;
     billboard_frame->y.y = 1.0f;
     billboard_frame->y.z = 0.0f;
-    ScaleVec(&billboard_frame->z, cam->dir, -1.0f);
+    ScaleVec(&billboard_frame->z, &cam->rot.z.x, -1.0f);
     PSVECCrossProduct(&billboard_frame->y, &billboard_frame->z, &billboard_frame->x);
     if (PSVECDotProduct(&billboard_frame->x, &billboard_frame->x) > 0.0001f) {
         PSVECNormalize(&billboard_frame->x, &billboard_frame->x);
@@ -432,13 +415,13 @@ u8* GetTObjData(TObj* track_obj) { return (u8*)&track_obj->d2C; }
 // Whether the frame's forward normal points toward the camera.
 int IsFaceFacingCamera(const PlainValMatrix* face_frame) {
     PVec v;
-    TCam* cam = GetCameraMatrix();
+    RMtx* cam = GetCameraMatrix();
     f32 x = face_frame->origin.x;
     f32 y = face_frame->origin.y;
     f32 z = face_frame->origin.z;
-    v.x = x - cam->pos[0];
-    v.y = y - cam->pos[1];
-    v.z = z - cam->pos[2];
+    v.x = x - cam->pos.x;
+    v.y = y - cam->pos.y;
+    v.z = z - cam->pos.z;
     return PSVECDotProduct(&v, &face_frame->basis.z) < 0.0f;
 }
 
@@ -539,42 +522,41 @@ void PointFacingTMH::Draw(TObj* list) {
 MultiFacingTMH::~MultiFacingTMH(void) { gxForgetTexture(tex); }
 
 
-// Which of the 32 facings of the billboard atlas looks at the camera.
-static inline int FaceSeg(TObj* track_obj, f32*& pos, TCam* cam) {
+extern "C" {
+inline void CopyTrackVertex(TVtx* dst, const TVtx* src) { *dst = *src; }
+
+inline void CopyVector3Components(f32* dst, const PlainRVec3& src) {
+    dst[0] = src.x;
+    dst[1] = src.y;
+    dst[2] = src.z;
+}
+
+inline f32 TrackAtan2(f32 y, f32 x) { return atan2(y, x); }
+
+inline void NormalizeVec3(TVec* v) { PSVECNormalize(v, v); }
+}
+
+// One sprite, showing whichever of the atlas's 32 facings looks at the camera. Name unproven.
+inline void MultiFacingTMH::DrawFacing(TObj* track_obj) {
+    RMtx* cam = GetCameraMatrix();
     TVec dir;
-    int seg;
-    pos = track_obj->pos;
-    SubtractVec3(&dir, pos, cam->pos);
+    const RVec3& pos = track_obj->pos;
+    SubtractVec3(&dir, &pos, &cam->pos);
     NormalizeVec3(&dir);
-    seg = (int)(32.0f * (-TrackAtan2(dir.x, dir.z) / 6.2831855f));
+    int seg = (int)(32.0f * (-TrackAtan2(dir.x, dir.z) / 6.2831855f));
     if (seg < 0) {
         seg += 32;
     }
-    return seg;
-}
-
-// One facing sprite (inline member, name unproven). Its corner and base vectors are VPos temporaries passed by
-// reference; as the loop body of an inline, their slots ascend in construction order as in retail.
-inline void MultiFacingTMH::DrawFacing(TObj* track_obj) {
-    TCam* cam = GetCameraMatrix();
+    f32 u0 = 0.125f * (seg % 8);
+    f32 u1 = 0.125f + u0;
+    f32 v0 = 0.25f * (seg / 8);
+    f32 v1 = 0.25f + v0;
     TVtx base;
-    TMtx m;
-    TVtx v[4];
-    int seg;
-    f32 u0;
-    f32 u1;
-    f32 v0;
-    f32 v1;
-    f32* pos;
-    seg = FaceSeg(track_obj, pos, cam);
-    u0 = 0.125f * (seg % 8);
-    v0 = 0.25f * (seg / 8);
-    u1 = 0.125f + u0;
-    v1 = 0.25f + v0;
-    CopyVector3Components(&base.pos.x, VPos(0.0f, 0.0f, 0.0f));
+    CopyVector3Components(&base.pos.x, RVec3(0.0f, 0.0f, 0.0f));
     base.u = u0;
     base.v = v0;
     base.color = PackRgba(0xFF, 0xFF, 0xFF, 0xFF);
+    TVtx v[4];
     CopyTrackVertex(&v[0], &base);
     CopyTrackVertex(&v[1], &base);
     CopyTrackVertex(&v[2], &base);
@@ -584,12 +566,12 @@ inline void MultiFacingTMH::DrawFacing(TObj* track_obj) {
     v[1].u = u1;
     v[3].v = v1;
     v[2].v = v1;
-    CopyMatrix34(&m, cam);
-    CopyVec3(m.t, pos);
-    TransformPointByMtx(&v[0], VPos(-0.5f, 1.0f, 0.0f), &m);
-    TransformPointByMtx(&v[1], VPos(0.5f, 1.0f, 0.0f), &m);
-    TransformPointByMtx(&v[2], VPos(-0.5f, -1.0f, 0.0f), &m);
-    TransformPointByMtx(&v[3], VPos(0.5f, -1.0f, 0.0f), &m);
+    RMtx m = *cam;
+    m.pos = pos;
+    TransformPointByMtx(&v[0].pos, RVec3(-0.5f, 1.0f, 0.0f), &m);
+    TransformPointByMtx(&v[1].pos, RVec3(0.5f, 1.0f, 0.0f), &m);
+    TransformPointByMtx(&v[2].pos, RVec3(-0.5f, -1.0f, 0.0f), &m);
+    TransformPointByMtx(&v[3].pos, RVec3(0.5f, -1.0f, 0.0f), &m);
     BeginTexturedDrawWorld(tex);
     mrDrawIndexedColorTriangles(v, 4, idx, 6);
     EndTexturedDraw();
@@ -599,20 +581,6 @@ void MultiFacingTMH::Draw(TObj* list) {
     for (; list; list = list->next) {
         DrawFacing(list);
     }
-}
-
-extern "C" {
-void CopyTrackVertex(void* dst, const void* src) { *(TVtx*)dst = *(const TVtx*)src; }
-
-void CopyVector3Components(f32* dst, const PlainRVec3& src) {
-    dst[0] = src.x;
-    dst[1] = src.y;
-    dst[2] = src.z;
-}
-
-f32 TrackAtan2(f32 y, f32 x) { return atan2(y, x); }
-
-void NormalizeVec3(TVec* v) { PSVECNormalize(v, v); }
 }
 
 SkyTMH::~SkyTMH(void) { obj = 0; }
@@ -627,7 +595,7 @@ void SkyTMH::Swap(TObj* track_obj) {
 void SkyTMH::Init(TObj* track_obj) { obj = track_obj; }
 
 void SkyTMH::Draw(TObj* list) {
-    TCam* cam;
+    RMtx* cam;
     f32* c;
     f32* cone;
     f32 d;
@@ -635,9 +603,9 @@ void SkyTMH::Draw(TObj* list) {
     if (obj && mode) {
         cam = GetCameraMatrix();
         u32 mask;
-        mtx.t[0] = cam->pos[0];
-        mtx.t[1] = cam->pos[1];
-        mtx.t[2] = cam->pos[2];
+        mtx.origin.x = cam->pos.x;
+        mtx.origin.y = cam->pos.y;
+        mtx.origin.z = cam->pos.z;
         cone = (f32*)&obj->d2C;
         if (mode == 1) {
             f32 half;
@@ -646,7 +614,7 @@ void SkyTMH::Draw(TObj* list) {
             half = 0.5f * (1.25f * GetViewFov(-1));
             c = cone;
             for (i = 0; i < 32; i++, cone += 4, c += 4) {
-                d = PSVECDotProduct((const Vec*)cam->dir, (const Vec*)cone);
+                d = PSVECDotProduct(&cam->rot.z, (const Vec*)cone);
                 if (d > (f32)cos(half + c[3])) {
                     mask |= 1 << i;
                     visible++;
@@ -830,14 +798,18 @@ inline void RotatorTMH::Swap(TObj* track_obj) {
     SwapWord(&track_obj->slot);
 }
 
+inline void RotatorTMH::DrawObject(TObj* track_obj) {
+    f32 a = track_obj->d30 * GetWorldTime();
+    RMtx m;
+    Mat3RotY(&m.rot, a);
+    Mat3Mul(&m.rot, &m.rot, &track_obj->rot);
+    m.pos = track_obj->pos;
+    DrawWholeModel(track_obj->model, (PlainValMatrix*)&m);
+}
+
 inline void RotatorTMH::Draw(TObj* list) {
     for (; list; list = list->next) {
-        f32 a = list->d30 * GetWorldTime();
-        CamFrame34 m;
-        Mat3RotY(&m.rot, a);
-        Mat3Mul(&m.rot, &m.rot, &list->rot);
-        CopyVec3(&m.pos.x, list->pos);
-        DrawWholeModel(list->model, (TMtx*)&m);
+        DrawObject(list);
     }
 }
 
@@ -858,9 +830,9 @@ inline void RotatorTMH::Add(void* scene, const TObj* o, s32 id) {
     l->Check();
     r = &l->rots[l->count];
     r->id = rid;
-    r->pos.values[0] = o->pos[0];
-    r->pos.values[1] = o->pos[1];
-    r->pos.values[2] = o->pos[2];
+    r->pos.values[0] = o->pos.x;
+    r->pos.values[1] = o->pos.y;
+    r->pos.values[2] = o->pos.z;
     r->rot = &o->rot;
     r->speed = speed;
     l->count++;
@@ -932,9 +904,9 @@ inline void XFaderTMH::Add(void* scene, const TObj* o, s32 id) {
     }
     f = &l->fades[l->count];
     GetModelBox(o->model, b);
-    f->pos[0] = o->pos[0] + MidOf(b[0], b[1], 0.5f);
-    f->pos[1] = o->pos[1] + MidOf(b[2], b[3], 0.5f);
-    f->pos[2] = o->pos[2] + MidOf(b[4], b[5], 0.5f);
+    f->pos[0] = o->pos.x + MidOf(b[0], b[1], 0.5f);
+    f->pos[1] = o->pos.y + MidOf(b[2], b[3], 0.5f);
+    f->pos[2] = o->pos.z + MidOf(b[4], b[5], 0.5f);
     f->model = o->model;
     f->scale = 1.0f / (*(const f32*)&o->d2C - o->d30);
     f->start = o->d30;
@@ -1026,11 +998,11 @@ inline RotList::~RotList(void) { delete[] rots; }
 inline void RotList::Update(void* ctx) {
     for (int i = 0; i < count; i++) {
         Rot* r = &rots[i];
-        TMtx m;
+        PlainValMatrix m;
         f32 a = r->speed * GetWorldTime();
-        m.r.SetRotY(a);
-        MultiplyMat3(&m.r, &m.r, r->rot);
-        f32* pos = m.t;
+        m.basis.SetRotY(a);
+        Mat3Mul(&m.basis, &m.basis, r->rot);
+        f32* pos = &m.origin.x;
         pos[0] = r->pos.values[0];
         pos[1] = r->pos.values[1];
         pos[2] = r->pos.values[2];

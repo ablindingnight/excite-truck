@@ -55,7 +55,6 @@
 
 // GXRenderModeObj: the SDK's.
 
-// RMtx: common.h's PlainValMatrix.
 extern "C" {
 int memcmp(const void* a, const void* b, size_t n);
 f32 __cvt_sll_flt(s64 v);

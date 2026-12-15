@@ -25,7 +25,7 @@ public:
     u8 flag8;  // offset 0x8
 
     virtual u8 vf08(void);
-    virtual int vf0C(void);  // returns flag0 (mroll tests the result as an int)
+    virtual int vf0C(void);  // returns selected (mroll tests the result as an int)
     virtual int vf10(void) const;
     virtual int vf14(void);
 };

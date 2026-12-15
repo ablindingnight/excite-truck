@@ -14,7 +14,6 @@ void* operator new[](size_t size, const char* tag);
 
 #include "game/phobnode.h"
 
-// PhobPos: valvec3.h's ValVec3.
 static inline int CellIndex(f32 v) {
     int i;
     v += 1000.0f;

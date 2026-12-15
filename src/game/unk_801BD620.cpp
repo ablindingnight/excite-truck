@@ -1,40 +1,137 @@
-// The car's rigid-body + suspension/tyre step and its module tag: code 0x801BA088-0x801BD628, literal pool (.sdata2
-// 0x805627A8-0x80562838) and module tag (.sbss 0x8055E778). Unit name is provisional.
-// IntegrateCarDynamics (0x3598 bytes, 8 KB frame): 12 sub-steps of rigid-body integration (rows a+0..a+10) with a 4-contact
-// suspension/tyre pass (rows b/c, per-wheel parameters in rotating Vec4 lanes), then the force/torque accumulators
-// are rescaled. Written by KC (main loop) and Claude/TC (contact loop) from the target, in stages: every value the
-// loop body stores was checked symbolically against the target. Exact and linked 2026-12-07 (3430/3430 instructions).
-// CLEANUP: local names are inferred from the maths, not recovered; unused m2c temporaries (sp/temp) and real row types
-// remain for the PC port.
-// Called from masslist.cpp during StepCarBodies. Talks to: masslist, carbody.
+// Car rigid-body integration with four-wheel suspension, driveline and tyre forces.
+// Twelve substeps alternate body integration with contact-force updates.
+// Scratch row layouts also appear in masslist.cpp and carbody.cpp; names are inferred from their use.
 
 #include "game/common.h"
 #include "game/moduletag.h"
 
 #include "game/mvec4.h"
 #include "game/mathutil.h"
+#include "game/vecmul.h"
+#include <stddef.h>
 
-// The by-value vector the original was written with: the user copy constructor copies xyz only. The vector macros
-// below declare their result (no braces) so the locals keep the target's slot order.
-struct SolverVector {
-    f32 x, y, z, w;
-    SolverVector() {}
-    SolverVector(f32 s) : x(s) {}
-    SolverVector(f32 a, f32 b, f32 c) : x(a), y(b), z(c) {}
-    SolverVector(f32 a, f32 b, f32 c, f32 d) : x(a), y(b), z(c), w(d) {}
-    SolverVector(const SolverVector& o) : x(o.x), y(o.y), z(o.z) {}
-    SolverVector(const MVec4& m) : x(m.x), y(m.y), z(m.z) {}
+// Row offsets in masslist.cpp's MassSet, ContactSet and CrossSet scratch records.
+// Spatial rows use MVec4; SolverWheelRow lanes are front-left, front-right, rear-left, rear-right.
+enum SolverBodyRowIndex {
+    kBodyPositionRow = 0,
+    kBodyBasisXRow = 1,
+    kBodyBasisYRow = 2,
+    kBodyBasisZRow = 3,
+    kBodyQuaternionRow = 4,
+    kBodyVelocityRow = 5,
+    kBodyAngularVelocityRow = 6,
+    kBodyInverseMassRow = 8,
+    kBodyForceRow = 9,
+    kBodyTorqueRow = 10
 };
+
+enum SolverContactRowIndex {
+    kSuspensionTravelRow = 0,
+    kWheelAngleRow = 1,
+    kSuspensionVelocityRow = 2,
+    kWheelRateRow = 3,
+    kWheelPositionRow = 4,
+    kEngineStateRow = 8,
+    kWheelSlipRow = 9,
+    kWheelForceRow = 13,
+    kContactNormalRow = 17,
+    kContactReferenceRow = 21,
+    kControlsRow = 25,
+    kBrakeInputRow = 26
+};
+
+enum SolverWheelParamRowIndex {
+    kWheelAnchorRow = 0,
+    kInverseWheelMassRow = 4,
+    kInverseWheelInertiaRow = 5,
+    kDragParamsRow = 6,
+    kWheelRadiusRow = 7,
+    kContactStiffnessRow = 8,
+    kContactDampingRow = 9,
+    kTyreFitRow = 10,
+    kSpringRatesRow = 12,
+    kBumpDampingRow = 13,
+    kReboundDampingRow = 14,
+    kSwayRatesRow = 15,
+    kBumpStopHeightsRow = 16,
+    kBumpStopRatesRow = 17,
+    kSteeringLimitsRow = 18,
+    kToeAnglesRow = 19,
+    kDriveSplitRow = 21,
+    kBrakeTorqueRow = 22,
+    kRearCouplingRow = 23
+};
+
+struct SolverControlRow {
+    f32 steering, throttle, clutchEngagement, gearRatio;
+};
+
+struct SolverSlipRow {
+    ValVec3 slip;
+    f32 normalizedLength;
+};
+
+struct SolverTyreFitRow {
+    f32 frictionIntercept, frictionLoadSlope, stiffnessIntercept, stiffnessLoadSlope;
+};
+
+struct SolverContactPlaneRow {
+    f32 x, y, z, height;
+};
+
+struct SolverEngineRow {
+    f32 angularSpeed, drivenWheelSpeed, unusedZ, torque;
+};
+
+struct SolverDragRow {
+    f32 coefficient, unusedY, unusedZ, forceHeightOffset;
+};
+
+struct SolverInverseMassRow {
+    ValVec3 inverseInertia;
+    f32 inverseMass;
+};
+
+struct SolverWheelRow {
+    f32 frontLeft, frontRight, rearLeft, rearRight;
+};
+
+// Working vector: copies transfer xyz only; scalar construction initializes x only.
+struct SolverVector : ValVec3 {
+    f32 w;
+    SolverVector() {}
+    SolverVector(f32 scalar) { x = scalar; }
+    SolverVector(f32 x_, f32 y_, f32 z_) { x = x_; y = y_; z = z_; }
+    SolverVector(f32 x_, f32 y_, f32 z_, f32 w_) { x = x_; y = y_; z = z_; w = w_; }
+    SolverVector(const SolverVector& source) { x = source.x; y = source.y; z = source.z; }
+    SolverVector(const ValVec3& source) { x = source.x; y = source.y; z = source.z; }
+    SolverVector(const MVec4& source) { x = source.x; y = source.y; z = source.z; }
+};
+// These are float records, with no pointers or pointer bits in a float lane.
+typedef char SolverRowSizeCheck[
+    sizeof(MVec4) == 16 && sizeof(SolverVector) == 16 &&
+    sizeof(SolverControlRow) == 16 && sizeof(SolverSlipRow) == 16 &&
+    sizeof(SolverTyreFitRow) == 16 && sizeof(SolverContactPlaneRow) == 16 &&
+    sizeof(SolverEngineRow) == 16 && sizeof(SolverDragRow) == 16 &&
+    sizeof(SolverInverseMassRow) == 16 && sizeof(SolverWheelRow) == 16 ? 1 : -1];
+typedef char SolverRowLaneCheck[
+    offsetof(SolverControlRow, gearRatio) == 12 &&
+    offsetof(SolverSlipRow, normalizedLength) == 12 &&
+    offsetof(SolverTyreFitRow, stiffnessLoadSlope) == 12 &&
+    offsetof(SolverContactPlaneRow, height) == 12 &&
+    offsetof(SolverEngineRow, torque) == 12 &&
+    offsetof(SolverDragRow, forceHeightOffset) == 12 &&
+    offsetof(SolverInverseMassRow, inverseMass) == 12 &&
+    offsetof(SolverWheelRow, rearRight) == 12 ? 1 : -1];
+
 #define SCALE_ROW_XYZ_VALUE(m, s) { SolverVector k_(s); SolverVector v_(m); SolverVector a_(v_); \
     SolverVector r_; r_.x = a_.x * k_.x; r_.y = a_.y * k_.x; r_.z = a_.z * k_.x; SolverVector o_(r_); m.x = o_.x; m.y = o_.y; m.z = o_.z; }
 #define SCALE_ROW_XYZ_ASSIGN(m, s) { SolverVector k_; k_.x = (s); SolverVector v_(m); SolverVector a_(v_); \
     SolverVector r_; r_.x = a_.x * k_.x; r_.y = a_.y * k_.x; r_.z = a_.z * k_.x; SolverVector o_(r_); m.x = o_.x; m.y = o_.y; m.z = o_.z; }
-#define SOLVER_FLOAT_AT(p, o) (*(f32*)((u8*)(p) + (o)))
 #define CROSS_XYZ_PRODUCTS(a, b) vectorScratch.x = a.y * b.z; vectorScratch.y = a.z * b.x; vectorScratch.z = a.x * b.y
 #define DOT_XYZ_PRODUCTS(a, b) dotScratch.x = a.x * b.x; dotScratch.y = a.y * b.y; dotScratch.z = a.z * b.z
 #define BASIS_Z_SUM(o, c, v) SolverVector o; o.x = vectorScratch.x + c.x * v.z; o.y = vectorScratch.y + c.y * v.z; o.z = vectorScratch.z + c.z * v.z
 #define ADD_XYZ_LOCAL(o, a, b) SolverVector o; o.x = a.x + b.x; o.y = a.y + b.y; o.z = a.z + b.z
-#define LOAD_XYZ_LOCAL(o, p) SolverVector o; o.x = (p).x; o.y = (p).y; o.z = (p).z
 #define LOAD_XYZW_LOCAL(o, p) SolverVector o; o.x = (p).x; o.y = (p).y; o.z = (p).z; o.w = (p).w
 #define SCALE_XYZ_LOCAL(o, a, s) SolverVector o; o.x = a.x * (s); o.y = a.y * (s); o.z = a.z * (s)
 #define SUBTRACT_XYZ_LOCAL(o, a, b) SolverVector o; o.x = a.x - b.x; o.y = a.y - b.y; o.z = a.z - b.z
@@ -67,134 +164,26 @@ static inline void StoreBasisRows(MVec4& d0, MVec4& d1, MVec4& d2, const SolverV
     d2.y = s2.y;
     d2.z = s2.z;
 }  // whole 3x3 basis publication; provisional API name; w untouched
-// Setup shape (2026-11-30, measured against the target's block cuts and stack slots):
-// the row indices are s16 parameters copied into ints (the MR/EXTSH copies put the first 100-PCode block cut where the target
-// has it); every row pointer is declared at its first use inside the loop and hoisted by the compiler (target slot order =
-// first-use order); the contact-loop walkers and c10 start from the parameters themselves. masslist.cpp still declares
-// (MVec4*, int, int, s16).
+// Row bases index the shared 16-byte scratch table.
 void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStart, s16 wheelParamRowStart) {
     u8* solverBytes = (u8*)solverData;
     MVec4* solverRows = (MVec4*)solverData;
-    int bodyBase = bodyRowStart, contactBase = contactRowStart, wheelParamBase = wheelParamRowStart;
+    SolverSlipRow* slipRows = (SolverSlipRow*)solverData;
+    SolverTyreFitRow* tyreFitRows = (SolverTyreFitRow*)solverData;
+    SolverContactPlaneRow* contactPlaneRows = (SolverContactPlaneRow*)solverData;
+    int bodyRowBase = bodyRowStart, contactRowBase = contactRowStart, wheelParamRowBase = wheelParamRowStart;
 
-    s32 bodyIndexCopy = bodyRowStart;
-    s32 contactIndexCopy = contactRowStart;
-    // limit constants (zero + K) assigned in the pass where they are first used: MWCC hoists them and spills each
-    // once, before the loop, to its home slot (declaration order = slot order from 0x1D88 down), reloading per use
+    // Limits for body motion, the driveline and tyre contact.
     f32 maxLinearSpeed, minLinearSpeed, maxAngularSpeed, minAngularSpeed, maxInGearFactor, minClutchSlip, maxContactDistance, minContactDistance, maxNormalForce, minNormalForce, minSlipDecay, minFrictionCoefficient, minFrictionLimit, minNormalizedSlip, sqrtTwo;
-    SolverVector zeroOne;
+    SolverVector zeroAndOne;
     SolverVector vectorScratch;
-    s32 sp2038;
-    s32 sp2034;
-    s32 sp2030;
-    s32 sp202C;
-    s32 sp2028;
-    s32 sp2024;
-    s32 sp2020;
-    s32 sp201C;
-    s32 sp2018;
-    s32 sp2014;
-    s32 sp200C;
-    s32 sp2008;
-    s32 sp2004;
-    u8 * sp2000;
-    u8 * sp1FFC;
-    u8 * sp1FF8;
-    u8 * sp1FF4;
-    u8 * sp1FF0;
-    u8 * sp1FEC;
-    u8 * sp1FE8;
-    u8 * sp1FE4;
-    u8 * sp1FE0;
-    u8 * sp1FDC;
-    u8 * sp1FD8;
-    u8 * sp1FD4;
-    u8 * sp1FD0;
-    u8 * sp1FCC;
-    u8 * sp1FC8;
-    u8 * sp1FC4;
-    u8 * sp1FC0;
-    u8 * sp1FBC;
-    u8 * sp1FB8;
-    u8 * sp1FB4;
-    u8 * sp1FB0;
-    u8 * sp1FAC;
-    u8 * sp1FA8;
-    u8 * sp1F90;
-    u8 * sp1F8C;
-    s32 sp1F88;
-    s32 sp1F84;
-    f32 sp1F78;
-    f32 sp1F70;
-    f32 sp1F68;
-    f32 sp1F60;
-    f32 sp1F58;
-    f32 sp1F50;
-    f32 sp1F48;
-    f32 sp1F40;
-    f32 sp1F38;
-    f32 sp1F30;
-    f32 sp1F28;
-    f32 sp1F20;
-    f32 sp1F18;
-    f32 sp1F10;
-    f32 sp1F08;
-    f32 sp1F00;
-    f32 sp1EF8;
-    f32 sp1EF0;
-    f32 sp1EE8;
-    f32 sp1EE0;
-    f32 sp1ED8;
-    f32 sp1ED0;
-    f32 sp1EC8;
-    f32 sp1EC0;
-    f32 sp1EB8;
-    f32 sp1EB0;
-    f32 sp1EA8;
-    f32 sp1EA0;
-    f32 sp1E98;
-    f32 sp1E90;
-    f32 sp1E88;
-    f32 sp1E80;
-    f32 sp1E78;
-    f32 sp1E70;
-    f32 sp1E68;
-    f32 sp1E58;
-    f32 sp1E50;
-    f32 sp1E48;
-    f32 sp1E40;
-    f32 sp1E38;
-    f32 sp1E30;
-    f32 sp1E28;
-    f32 sp1E20;
-    f32 sp1E18;
-    f32 sp1E10;
-    f32 sp1E08;
-    f32 sp1E00;
-    f32 sp1DF8;
-    f32 sp1DF0;
-    f32 sp1DE8;
-    f32 sp1DE0;
-    f32 sp1DD8;
-    f32 sp1DD0;
-    f32 sp1DC8;
-    f32 sp1DC0;
-    f32 sp1DB8;
-    f32 sp1DB0;
-    f32 sp1DA8;
-    f32 sp1DA0;
-    f32 sp1D98;
-    f32 sp1D90;
-    f32 temp_f17_13;
-    f32 temp_f19_12;
-    f32 reductionResult;
-    f32 wheelReductionResult;
+
     f32 zero;
     f32 quaternionInvLength;
-    f32 wheelSumScratch;
+
     f32 firstBumpStopExcess;
     s16 wheelAnchorRowIndex;
-    int forceRowIndex = bodyBase + 9, torqueRowIndex = bodyBase + 10;  // declared last: lowest int spill slots (retail 8072/8068)
+    int forceRowIndex = bodyRowBase + kBodyForceRow, torqueRowIndex = bodyRowBase + kBodyTorqueRow;  // declared last: lowest int spill slots (retail 8072/8068)
     s16 substepsRemaining;
     s16 contactNormalRowIndex;
     s16 contactReferenceRowIndex;
@@ -203,21 +192,20 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
     s16 wheelForceRowIndex;
     s16 wheelsRemaining;
 
-
-
-    zeroOne.x = lbl_805627A8;
-    zeroOne.y = lbl_805627A8;
-    zeroOne.z = lbl_805627A8;
-    zeroOne.w = lbl_805627AC;
+    zeroAndOne.x = lbl_805627A8;
+    zeroAndOne.y = lbl_805627A8;
+    zeroAndOne.z = lbl_805627A8;
+    zeroAndOne.w = lbl_805627AC;
     vectorScratch.x = lbl_805627A8;
     vectorScratch.y = lbl_805627A8;
     vectorScratch.z = lbl_805627A8;
     vectorScratch.w = lbl_805627A8;
-    SCALE_ROW_XYZ_ASSIGN(solverRows[forceRowIndex], zeroOne.x + lbl_805627B0);
+    // Scale incoming force and torque for the twelve substeps.
+    SCALE_ROW_XYZ_ASSIGN(solverRows[forceRowIndex], zeroAndOne.x + lbl_805627B0);
     MVec4* torqueAccumulatorRow = &solverRows[torqueRowIndex];
     {  // SCALE_ROW_XYZ_ASSIGN of row a + 10, stored through its row pointer
         SolverVector k_;
-        k_.x = zeroOne.x + lbl_805627B0;
+        k_.x = zeroAndOne.x + lbl_805627B0;
         SolverVector v_(solverRows[torqueRowIndex]);
         SolverVector a_(v_);
         SolverVector r_;
@@ -233,30 +221,31 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
     MVec4* forceAccumulatorRow = &solverRows[forceRowIndex];
     {
     for (;;) {
-        // the zero is read from zeroOne.y every pass; MWCC hoists it (store-forwarded: the frsp f31 the target keeps
-        // for the whole loop). zeroOne.x is not read in the loop, so the epilogue reloads it, as in the target.
-        zero = zeroOne.y;
+        // the zero is read from zeroAndOne.y every pass; MWCC hoists it (store-forwarded: the frsp f31 the target keeps
+        // for the whole loop). zeroAndOne.x is not read in the loop, so the epilogue reloads it, as in the target.
+        zero = zeroAndOne.y;
         if (substepsRemaining == 0) break;
+        // Advance body motion under the accumulated force, torque and gravity.
         SolverVector fullStepDurationValue(zero + lbl_805627B4);
         SolverVector substepFractionValue(zero + lbl_805627B8);
         substepsRemaining = substepsRemaining - 1;
         SolverVector substepDurationValue((zero + lbl_805627B4) * (zero + lbl_805627B8));
         SolverVector substepDuration;
-        substepDuration.w = zeroOne.w * substepDurationValue.x;
+        substepDuration.w = zeroAndOne.w * substepDurationValue.x;
         SolverVector gravityValue(zero + lbl_805627BC);
         SolverVector gravityAcceleration;
         gravityAcceleration.y = zero + (zero + lbl_805627BC);
-        MVec4* positionRow = &solverRows[bodyBase];
+        MVec4* positionRow = &solverRows[bodyRowBase + kBodyPositionRow];
         SolverVector positionInput(*positionRow);
         SolverVector position(positionInput);
-        MVec4* velocityRow = &solverRows[bodyBase + 5];
+        MVec4* velocityRow = &solverRows[bodyRowBase + kBodyVelocityRow];
         SolverVector velocityInput(*velocityRow);
         SolverVector velocity(velocityInput);
-        MVec4* angularVelocityRow = &solverRows[bodyBase + 6];
+        MVec4* angularVelocityRow = &solverRows[bodyRowBase + kBodyAngularVelocityRow];
         SolverVector angularVelocityInput(*angularVelocityRow);
         SolverVector angularVelocity(angularVelocityInput);
         SolverVector quaternionInput;
-        MVec4* quaternionRow = &solverRows[bodyBase + 4];
+        MVec4* quaternionRow = &solverRows[bodyRowBase + kBodyQuaternionRow];
         quaternionInput.x = quaternionRow->x;
         quaternionInput.y = quaternionRow->y;
         quaternionInput.z = quaternionRow->z;
@@ -266,20 +255,20 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
         quaternion.y = quaternionInput.y;
         quaternion.z = quaternionInput.z;
         quaternion.w = quaternionInput.w;
-        MVec4* basisXRow = &solverRows[bodyBase + 1];
+        MVec4* basisXRow = &solverRows[bodyRowBase + kBodyBasisXRow];
         SolverVector basisXInput(*basisXRow);
         SolverVector basisX(basisXInput);
-        MVec4* basisYRow = &solverRows[bodyBase + 2];
+        MVec4* basisYRow = &solverRows[bodyRowBase + kBodyBasisYRow];
         SolverVector basisYInput(*basisYRow);
         SolverVector basisY(basisYInput);
-        MVec4* basisZRow = &solverRows[bodyBase + 3];
+        MVec4* basisZRow = &solverRows[bodyRowBase + kBodyBasisZRow];
         SolverVector basisZInput(*basisZRow);
         SolverVector basisZ(basisZInput);
         SolverVector forceInput(*forceAccumulatorRow);
         SolverVector bodyForce(forceInput);
         SolverVector inverseMassInput;
-        MVec4* inverseInertiaMassRow = &solverRows[bodyBase + 8];
-        inverseMassInput.w = inverseInertiaMassRow->w;
+        SolverInverseMassRow* inverseInertiaMassRow = (SolverInverseMassRow*)&solverRows[bodyRowBase + kBodyInverseMassRow];
+        inverseMassInput.w = inverseInertiaMassRow->inverseMass;
         SolverVector inverseMass;
         inverseMass.w = inverseMassInput.w;
         SolverVector forceAcceleration;
@@ -351,7 +340,7 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
         localTorque.x = dotScratch.x + torqueBasisXProducts.z;
         localTorque.y = dotScratch.y + torqueBasisYProducts.x;
         localTorque.z = dotScratch.z + torqueBasisZProducts.y;
-        SolverVector inverseInertiaInput(*inverseInertiaMassRow);
+        SolverVector inverseInertiaInput(inverseInertiaMassRow->inverseInertia);
         SolverVector inverseInertia(inverseInertiaInput);
         SolverVector localAngularAcceleration;
         localAngularAcceleration.x = inverseInertia.x * localTorque.x;
@@ -388,6 +377,7 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
         position.x = integratedPosition.x;
         position.y = integratedPosition.y;
         position.z = integratedPosition.z;
+        // Integrate and normalize the orientation quaternion, then rebuild its basis.
         SolverVector halfValue(zero + lbl_805627D0);
         SolverVector halfAngularVelocity;
         halfAngularVelocity.x = angularVelocity.x * halfValue.x;
@@ -395,7 +385,7 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
         halfAngularVelocity.z = angularVelocity.z * halfValue.x;
         SolverVector quaternionStep(halfAngularVelocity);
         SolverVector doubleZeroValue(zero + zero);
-        quaternionStep.w = zeroOne.w * doubleZeroValue.x;
+        quaternionStep.w = zeroAndOne.w * doubleZeroValue.x;
         SolverVector quaternionAndNormScratch;
         quaternionAndNormScratch.x = quaternion.x * quaternionStep.x;
         quaternionAndNormScratch.y = quaternion.y * quaternionStep.y;
@@ -414,8 +404,8 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
         quaternionAndReductionScratch.x = vectorScratch.x - (quaternionStep.y * quaternion.z);
         quaternionAndReductionScratch.y = vectorScratch.y - (quaternionStep.z * quaternion.x);
         quaternionAndReductionScratch.z = vectorScratch.z - (quaternionStep.x * quaternion.y);
-        vectorScratch.w = (quaternionAndNormScratch.w - quaternionAndNormScratch.z) - (zeroOne.w * quaternionAndNormScratch.y);
-        quaternionAndReductionScratch.w = vectorScratch.w - (zeroOne.w * quaternionAndNormScratch.x);
+        vectorScratch.w = (quaternionAndNormScratch.w - quaternionAndNormScratch.z) - (zeroAndOne.w * quaternionAndNormScratch.y);
+        quaternionAndReductionScratch.w = vectorScratch.w - (zeroAndOne.w * quaternionAndNormScratch.x);
         SolverVector quaternionDerivativeCopy;
         quaternionDerivativeCopy.x = quaternionAndReductionScratch.x;
         quaternionDerivativeCopy.y = quaternionAndReductionScratch.y;
@@ -442,8 +432,8 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
         quaternionAndNormScratch.x += quaternionAndNormScratch.y;
         quaternionAndNormScratch.x = quaternionAndNormScratch.x + quaternionAndNormScratch.z;
         quaternionAndNormScratch.x = quaternionAndNormScratch.x + quaternionAndNormScratch.w;
-        f32 quaternionDiagonalOne = zero + zeroOne.w;  // second instance of "one" for half of the diagonal (retail computes every diagonal term twice; the copies appear after colouring); name unproven
-        quaternionInvLength = zeroOne.w / SolverSqrt(quaternionAndNormScratch.x);
+        f32 quaternionDiagonalOne = zero + zeroAndOne.w;  // second instance of "one" for half of the diagonal (retail computes every diagonal term twice; the copies appear after colouring); name unproven
+        quaternionInvLength = zeroAndOne.w / SolverSqrt(quaternionAndNormScratch.x);
         SolverVector doubledQuaternionSquares;
         SolverVector diagonalOneValues;
         SolverVector quaternionCrossDifferences;
@@ -474,7 +464,7 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
         doubledQuaternionSquares.y += doubledQuaternionSquares.y;
         basisY.w = zero;
         basisZ.w = zero;
-        diagonalOneValues.x = zero + zeroOne.w;
+        diagonalOneValues.x = zero + zeroAndOne.w;
         diagonalOneValues.y = diagonalOneValues.x;
         diagonalOneValues.z = diagonalOneValues.y;
         quaternionCrossDifferences.x = quaternionAndNormScratch.y * quaternionAndNormScratch.z;
@@ -526,11 +516,11 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
         SetRowXYZ(*quaternionRow, quaternionOutput);
         quaternionRow->w = quaternionOutput.w;
         SolverVector forceClearValues;
-        forceClearValues.x = zeroOne.y;
+        forceClearValues.x = zeroAndOne.y;
         StoreBasisRows(*basisXRow, *basisYRow, *basisZRow, basisXOutput, basisYOutput, basisZOutput);
         forceClearValues.y = forceClearValues.x;
         SolverVector torqueClearValues;
-        forceClearValues.z = zeroOne.y;
+        forceClearValues.z = zeroAndOne.y;
         forceAccumulatorRow->x = forceClearValues.y;
         forceAccumulatorRow->y = forceClearValues.z;
         forceAccumulatorRow->z = zero;
@@ -541,8 +531,8 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
         SolverVector contactFullStepDuration;
         SolverVector contactSubstepFraction;
         SolverVector contactSubstepDuration;
-        SolverVector controlsInput;
-        SolverVector controls;
+        SolverControlRow controlsInput;
+        SolverControlRow controls;
         SolverVector contactForceInput;
         SolverVector accumulatedForce;
         SolverVector contactTorqueInput;
@@ -699,63 +689,64 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
         SolverVector swaySubtractedForceW;
         f32 fullStepDuration = zero + lbl_805627B4;
         f32 substepFraction = zero + lbl_805627B8;
+        // Load controls and wheel coefficients; apply drag, clutch torque and braking.
         contactFullStepDuration.x = fullStepDuration;
         contactSubstepFraction.x = substepFraction;
         contactSubstepDuration.x = fullStepDuration * substepFraction;
-        MVec4* controlsRow = &solverRows[contactBase + 25];
-        controlsInput.x = controlsRow->x;
-        substepDuration.w = zeroOne.w * (fullStepDuration * substepFraction);
-        controlsInput.y = controlsRow->y;
-        controlsInput.z = controlsRow->z;
-        controlsInput.w = controlsRow->w;
-        controls.x = controlsInput.x;
-        controls.y = controlsInput.y;
-        controls.z = controlsInput.z;
-        controls.w = controlsInput.w;
+        SolverControlRow* controlsRow = (SolverControlRow*)&solverRows[contactRowBase + kControlsRow];
+        controlsInput.steering = controlsRow->steering;
+        substepDuration.w = zeroAndOne.w * (fullStepDuration * substepFraction);
+        controlsInput.throttle = controlsRow->throttle;
+        controlsInput.clutchEngagement = controlsRow->clutchEngagement;
+        controlsInput.gearRatio = controlsRow->gearRatio;
+        controls.steering = controlsInput.steering;
+        controls.throttle = controlsInput.throttle;
+        controls.clutchEngagement = controlsInput.clutchEngagement;
+        controls.gearRatio = controlsInput.gearRatio;
         contactForceInput.x = forceAccumulatorRow->x;
         contactForceInput.y = forceAccumulatorRow->y;
-        MVec4* contactStiffnessRow = &solverRows[wheelParamBase + 8];
+        SolverWheelRow* contactStiffnessRow = (SolverWheelRow*)&solverRows[wheelParamRowBase + kContactStiffnessRow];
         contactForceInput.z = forceAccumulatorRow->z;
         accumulatedForce.x = contactForceInput.x;
         accumulatedForce.y = contactForceInput.y;
         accumulatedForce.z = contactForceInput.z;
         contactTorqueInput.x = torqueAccumulatorRow->x;
-        MVec4* contactDampingRow = &solverRows[wheelParamBase + 9];
+        SolverWheelRow* contactDampingRow = (SolverWheelRow*)&solverRows[wheelParamRowBase + kContactDampingRow];
         contactTorqueInput.y = torqueAccumulatorRow->y;
         contactTorqueInput.z = torqueAccumulatorRow->z;
         accumulatedTorque.x = contactTorqueInput.x;
         accumulatedTorque.y = contactTorqueInput.y;
         accumulatedTorque.z = contactTorqueInput.z;
-        MVec4* wheelRadiusRow = &solverRows[wheelParamBase + 7];
+        SolverWheelRow* wheelRadiusRow = (SolverWheelRow*)&solverRows[wheelParamRowBase + kWheelRadiusRow];
         contactBodyPositionInput.x = positionRow->x;
         contactBodyPositionInput.y = positionRow->y;
         contactBodyPositionInput.z = positionRow->z;
         position.x = contactBodyPositionInput.x;
         position.y = contactBodyPositionInput.y;
         position.z = contactBodyPositionInput.z;
-        contactStiffnessInput.x = contactStiffnessRow->x;
-        contactStiffnessInput.y = contactStiffnessRow->y;
-        contactStiffnessInput.z = contactStiffnessRow->z;
-        contactStiffnessInput.w = contactStiffnessRow->w;
+        contactStiffnessInput.x = contactStiffnessRow->frontLeft;
+        contactStiffnessInput.y = contactStiffnessRow->frontRight;
+        contactStiffnessInput.z = contactStiffnessRow->rearLeft;
+        contactStiffnessInput.w = contactStiffnessRow->rearRight;
         contactStiffness.x = contactStiffnessInput.x;
         contactStiffness.y = contactStiffnessInput.y;
         contactStiffness.z = contactStiffnessInput.z;
         contactStiffness.w = contactStiffnessInput.w;
-        contactDampingInput.x = contactDampingRow->x;
-        contactDampingInput.y = contactDampingRow->y;
-        contactDampingInput.z = contactDampingRow->z;
-        contactDampingInput.w = contactDampingRow->w;
+        contactDampingInput.x = contactDampingRow->frontLeft;
+        contactDampingInput.y = contactDampingRow->frontRight;
+        contactDampingInput.z = contactDampingRow->rearLeft;
+        contactDampingInput.w = contactDampingRow->rearRight;
         contactDamping.x = contactDampingInput.x;
         contactDamping.y = contactDampingInput.y;
-        reductionResult = (dotScratch.x + dotScratch.y) + dotScratch.z;
+
         contactDamping.z = contactDampingInput.z;
         contactDamping.w = contactDampingInput.w;
-        wheelRadiusInput.x = wheelRadiusRow->x;
-        wheelRadiusInput.y = wheelRadiusRow->y;
-        wheelRadiusInput.z = wheelRadiusRow->z;
-        wheelRadiusInput.w = wheelRadiusRow->w;
+        wheelRadiusInput.x = wheelRadiusRow->frontLeft;
+        wheelRadiusInput.y = wheelRadiusRow->frontRight;
+        wheelRadiusInput.z = wheelRadiusRow->rearLeft;
+        wheelRadiusInput.w = wheelRadiusRow->rearRight;
         wheelRadius.x = wheelRadiusInput.x;
-        MVec4* wheelRateRow = &solverRows[contactBase + 3];
+        MVec4* wheelRateRow = &solverRows[contactRowBase + kWheelRateRow];
         wheelRadius.y = wheelRadiusInput.y;
         wheelRadius.z = wheelRadiusInput.z;
         wheelRadius.w = wheelRadiusInput.w;
@@ -767,9 +758,9 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
         wheelRate.y = wheelRateInput.y;
         wheelRate.z = wheelRateInput.z;
         wheelRate.w = wheelRateInput.w;
-        MVec4* suspensionVelocityRow = &solverRows[contactBase + 2];
+        MVec4* suspensionVelocityRow = &solverRows[contactRowBase + kSuspensionVelocityRow];
         suspensionVelocityInput.x = suspensionVelocityRow->x;
-        MVec4* suspensionTravelRow = &solverRows[contactBase];
+        MVec4* suspensionTravelRow = &solverRows[contactRowBase + kSuspensionTravelRow];
         suspensionVelocityInput.y = suspensionVelocityRow->y;
         suspensionVelocityInput.z = suspensionVelocityRow->z;
         suspensionVelocityInput.w = suspensionVelocityRow->w;
@@ -783,7 +774,7 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
         suspensionTravelInput.w = suspensionTravelRow->w;
         suspensionTravel.x = suspensionTravelInput.x;
         suspensionTravel.y = suspensionTravelInput.y;
-        MVec4* dragParamsRow = &solverRows[wheelParamBase + 6];
+        SolverDragRow* dragParamsRow = (SolverDragRow*)&solverRows[wheelParamRowBase + kDragParamsRow];
         suspensionTravel.z = suspensionTravelInput.z;
         suspensionTravel.w = suspensionTravelInput.w;
         dragVelocityInput.x = velocityRow->x;
@@ -793,14 +784,14 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
         dragVelocity.y = dragVelocityInput.y;
         dragVelocity.z = dragVelocityInput.z;
         dotScratch.x = dragVelocity.x * dragVelocity.x;
-        MVec4* steeringLimitsRow = &solverRows[wheelParamBase + 18];
+        SolverWheelRow* steeringLimitsRow = (SolverWheelRow*)&solverRows[wheelParamRowBase + kSteeringLimitsRow];
         dotScratch.y = dragVelocity.y * dragVelocity.y;
         dotScratch.z = dragVelocity.z * dragVelocity.z;
         bodySpeedSquared.x = dotScratch.x;
         bodySpeedSquared.x += dotScratch.y;
         bodySpeedSquared.x += dotScratch.z;
         bodySpeed.x = zero + SolverSqrt(bodySpeedSquared.x);
-        dragCoefficientInput.x = dragParamsRow->x;
+        dragCoefficientInput.x = dragParamsRow->coefficient;
         dragCoefficient.x = dragCoefficientInput.x;
         dragScaleValue.x = bodySpeed.x * dragCoefficient.x;
         dragForce.x = dragVelocity.x * dragScaleValue.x;
@@ -811,25 +802,25 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
         dragAdjustedForce.z = accumulatedForce.z - dragForce.z;
         accumulatedForce.x = dragAdjustedForce.x;
         accumulatedForce.y = dragAdjustedForce.y;
-        MVec4* toeAnglesRow = &solverRows[wheelParamBase + 19];
+        SolverWheelRow* toeAnglesRow = (SolverWheelRow*)&solverRows[wheelParamRowBase + kToeAnglesRow];
         accumulatedForce.z = dragAdjustedForce.z;
-        steeringInput.x = steeringLimitsRow->x;
-        steeringInput.y = steeringLimitsRow->y;
-        steeringInput.z = steeringLimitsRow->z;
-        steeringInput.w = steeringLimitsRow->w;
+        steeringInput.x = steeringLimitsRow->frontLeft;
+        steeringInput.y = steeringLimitsRow->frontRight;
+        steeringInput.z = steeringLimitsRow->rearLeft;
+        steeringInput.w = steeringLimitsRow->rearRight;
         steering.x = steeringInput.x;
         steering.y = steeringInput.y;
         steering.z = steeringInput.z;
         steering.w = steeringInput.w;
-        steeringControlProducts.x = (steering.x * controls.x);
-        steeringControlProducts.y = steering.y * controls.x;
-        steeringControlProducts.z = steering.z * controls.x;
+        steeringControlProducts.x = (steering.x * controls.steering);
+        steeringControlProducts.y = steering.y * controls.steering;
+        steeringControlProducts.z = steering.z * controls.steering;
         steeringControlProducts.w = steering.w;
-        steeringControlProducts.w *= controls.x;
-        toeInput.x = toeAnglesRow->x;
-        toeInput.y = toeAnglesRow->y;
-        toeInput.z = toeAnglesRow->z;
-        toeInput.w = toeAnglesRow->w;
+        steeringControlProducts.w *= controls.steering;
+        toeInput.x = toeAnglesRow->frontLeft;
+        toeInput.y = toeAnglesRow->frontRight;
+        toeInput.z = toeAnglesRow->rearLeft;
+        toeInput.w = toeAnglesRow->rearRight;
         toe.x = toeInput.x;
         toe.y = toeInput.y;
         toe.z = toeInput.z;
@@ -842,15 +833,15 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
         wheelSteering.y = steeringValues.y;
         wheelSteering.z = steeringValues.z;
         wheelSteering.w = steeringValues.w;
-        gearedWheelRates.x = wheelRate.x * controls.w;
-        gearedWheelRates.y = wheelRate.y * controls.w;
-        gearedWheelRates.z = wheelRate.z * controls.w;
-        gearedWheelRates.w = wheelRate.w * controls.w;
-        MVec4* driveSplitRow = &solverRows[wheelParamBase + 21];
-        driveSplitInput.x = driveSplitRow->x;
-        driveSplitInput.y = driveSplitRow->y;
-        driveSplitInput.z = driveSplitRow->z;
-        driveSplitInput.w = driveSplitRow->w;
+        gearedWheelRates.x = wheelRate.x * controls.gearRatio;
+        gearedWheelRates.y = wheelRate.y * controls.gearRatio;
+        gearedWheelRates.z = wheelRate.z * controls.gearRatio;
+        gearedWheelRates.w = wheelRate.w * controls.gearRatio;
+        SolverWheelRow* driveSplitRow = (SolverWheelRow*)&solverRows[wheelParamRowBase + kDriveSplitRow];
+        driveSplitInput.x = driveSplitRow->frontLeft;
+        driveSplitInput.y = driveSplitRow->frontRight;
+        driveSplitInput.z = driveSplitRow->rearLeft;
+        driveSplitInput.w = driveSplitRow->rearRight;
         driveSplit.x = driveSplitInput.x;
         driveSplit.y = driveSplitInput.y;
         driveSplit.z = driveSplitInput.z;
@@ -863,8 +854,8 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
         drivelineSpeedPartsCopy.y = drivelineSpeedParts.y;
         drivelineSpeedPartsCopy.z = drivelineSpeedParts.z;
         drivelineSpeedPartsCopy.w = drivelineSpeedParts.w;
-        MVec4* engineStateRow = &solverRows[contactBase + 8];
-        engineSpeedInput.x = engineStateRow->x;
+        SolverEngineRow* engineStateRow = (SolverEngineRow*)&solverRows[contactRowBase + kEngineStateRow];
+        engineSpeedInput.x = engineStateRow->angularSpeed;
         engineSpeed.x = engineSpeedInput.x;
         wheelReductionRotation.x = drivelineSpeedPartsCopy.y;
         wheelReductionRotation.y = drivelineSpeedPartsCopy.z;
@@ -873,45 +864,44 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
         wheelReductionPairs.x = wheelReductionRotation.x + wheelReductionRotation.w;
         wheelReductionPairs.y = wheelReductionRotation.y + wheelReductionRotation.x;
         wheelReductionPairs.z = wheelReductionRotation.z + wheelReductionRotation.y;
-        wheelReductionResult = wheelReductionPairs.x + wheelReductionPairs.z;
-        maxInGearFactor = zeroOne.w * (zero + zeroOne.w);
+
+        maxInGearFactor = zeroAndOne.w * (zero + zeroAndOne.w);
         wheelReductionPairs.w = wheelReductionRotation.w + wheelReductionRotation.z;
-        quaternionAndReductionScratch.x = wheelReductionPairs.x + wheelReductionPairs.z;
         quaternionAndReductionScratch.x = wheelReductionPairs.x + wheelReductionPairs.z;
         drivelineSpeed.x = quaternionAndReductionScratch.x;
         clutchSlip.x = drivelineSpeed.x - engineSpeed.x;
-        clutchSlipScale.x = (zeroOne.y + zeroOne.w);  // retail splats f29 = zero + 1 into each of these, not a copy chain
+        clutchSlipScale.x = (zeroAndOne.y + zeroAndOne.w);  // retail splats f29 = zero + 1 into each of these, not a copy chain
         scaledClutchSlip.x = clutchSlip.x * clutchSlipScale.x;
-        clutchSlipUpper.x = (zeroOne.y + zeroOne.w);
+        clutchSlipUpper.x = (zeroAndOne.y + zeroAndOne.w);
         upperLimitedClutchSlip.x = MinF(scaledClutchSlip.x, clutchSlipUpper.x);
         minClutchSlip = zero + lbl_805627D8;
         clutchSlipLower.x = minClutchSlip;
         clampedClutchSlip.x = MaxF(upperLimitedClutchSlip.x, clutchSlipLower.x);  // retail frsp f2,f18 = store-forward of upperLimitedClutchSlip.x
         f32 clutchTorqueCoefficient = lbl_805627DC;
         clutchTorqueScale.x = zero + clutchTorqueCoefficient;
-        scaledGearRatio.w = controls.w * (zero + lbl_805627E0);
+        scaledGearRatio.w = controls.gearRatio * (zero + lbl_805627E0);
         gearRatioScale.x = ((zero + lbl_805627E0));
         absoluteGearRatio.w = ScalarAbs(scaledGearRatio.w);
-        inGearOne.x = (zeroOne.y + zeroOne.w);
+        inGearOne.x = (zeroAndOne.y + zeroAndOne.w);
         inGearLimit.w = maxInGearFactor;
         inGearFactor.w = MinF(absoluteGearRatio.w, inGearLimit.w);
-        clutchEngagement.w = inGearFactor.w * controls.z;
+        clutchEngagement.w = inGearFactor.w * controls.clutchEngagement;
         clutchTorqueLimit.x = (clutchTorqueScale.x * clutchEngagement.w);
         clutchTorqueValue.x = clampedClutchSlip.x * clutchTorqueLimit.x;
-        engineTorqueInput.w = engineStateRow->w;
+        engineTorqueInput.w = engineStateRow->torque;
         clutchTorque.x = clutchTorqueValue.x;
         engineTorque.w = engineTorqueInput.w;
         engineTorqueFactor.x = ((zero + lbl_805627E4));
         scaledEngineTorque.w = engineTorque.w * engineTorqueFactor.x;
         netEngineTorqueValue.w = (scaledEngineTorque.w + clutchTorque.x);
         negativeOneValue.x = (zero + lbl_805627D8);
-        netEngineTorque.x = zeroOne.y + netEngineTorqueValue.w;
-        negativeGearRatio.w = controls.w * negativeOneValue.x;
+        netEngineTorque.x = zeroAndOne.y + netEngineTorqueValue.w;
+        negativeGearRatio.w = controls.gearRatio * negativeOneValue.x;
         drivelineTorque.x = (clutchTorque.x * negativeGearRatio.w);
-        torqueSplitInput.x = driveSplitRow->x;
-        torqueSplitInput.y = driveSplitRow->y;
-        torqueSplitInput.z = driveSplitRow->z;
-        torqueSplitInput.w = driveSplitRow->w;
+        torqueSplitInput.x = driveSplitRow->frontLeft;
+        torqueSplitInput.y = driveSplitRow->frontRight;
+        torqueSplitInput.z = driveSplitRow->rearLeft;
+        torqueSplitInput.w = driveSplitRow->rearRight;
         torqueSplit.x = torqueSplitInput.x;
         torqueSplit.y = torqueSplitInput.y;
         torqueSplit.z = torqueSplitInput.z;
@@ -930,17 +920,17 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
         engineSpeedDelta.x *= engineSpeedStep.w;
         integratedEngineSpeed.x = engineSpeed.x + engineSpeedDelta.x;
         engineSpeed.x = integratedEngineSpeed.x;
-        engineStateRow->x = engineSpeed.x;
+        engineStateRow->angularSpeed = engineSpeed.x;
         engineSpeedCopy.x = engineSpeed.x;
         wheelSurfaceSpeeds.x = wheelRate.x * wheelRadius.x;
         wheelSurfaceSpeeds.y = wheelRate.y * wheelRadius.y;
         wheelSurfaceSpeeds.z = wheelRate.z * wheelRadius.z;
         wheelSurfaceSpeeds.w = wheelRate.w * wheelRadius.w;
-        surfaceSpeedSplitInput.x = driveSplitRow->x;
-        surfaceSpeedSplitInput.y = driveSplitRow->y;
-        wheelSumScratch = wheelReductionPairs.x + wheelReductionPairs.z;
-        surfaceSpeedSplitInput.z = driveSplitRow->z;
-        surfaceSpeedSplitInput.w = driveSplitRow->w;
+        surfaceSpeedSplitInput.x = driveSplitRow->frontLeft;
+        surfaceSpeedSplitInput.y = driveSplitRow->frontRight;
+
+        surfaceSpeedSplitInput.z = driveSplitRow->rearLeft;
+        surfaceSpeedSplitInput.w = driveSplitRow->rearRight;
         surfaceSpeedSplit.x = surfaceSpeedSplitInput.x;
         surfaceSpeedSplit.y = surfaceSpeedSplitInput.y;
         surfaceSpeedSplit.z = surfaceSpeedSplitInput.z;
@@ -962,14 +952,14 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
         wheelReductionPairs.z = wheelReductionRotation.z + wheelReductionRotation.y;
         wheelReductionPairs.w = wheelReductionRotation.w + wheelReductionRotation.z;
         quaternionAndReductionScratch.x = wheelReductionPairs.x + wheelReductionPairs.z;
-        drivenWheelSpeedOutput.y = zeroOne.y + quaternionAndReductionScratch.x;
-        engineStateRow->y = drivenWheelSpeedOutput.y;
+        drivenWheelSpeedOutput.y = zeroAndOne.y + quaternionAndReductionScratch.x;
+        engineStateRow->drivenWheelSpeed = drivenWheelSpeedOutput.y;
         brakeRateScale.x = ((zero + lbl_805627EC));
         scaledBrakeRates.x = wheelRate.x * (zero + lbl_805627EC);
         scaledBrakeRates.y = wheelRate.y * ((zero + lbl_805627EC));
         scaledBrakeRates.z = wheelRate.z * ((zero + lbl_805627EC));
         scaledBrakeRates.w = wheelRate.w * ((zero + lbl_805627EC));
-        brakeUpperLimit.x = (zeroOne.y + zeroOne.w);
+        brakeUpperLimit.x = (zeroAndOne.y + zeroAndOne.w);
         upperLimitedBrakeRates.x = MinF(scaledBrakeRates.x, brakeUpperLimit.x);
         upperLimitedBrakeRates.y = MinF(scaledBrakeRates.y, brakeUpperLimit.x);
         upperLimitedBrakeRates.z = MinF(scaledBrakeRates.z, brakeUpperLimit.x);
@@ -979,11 +969,11 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
         clampedBrakeRates.y = MaxF(upperLimitedBrakeRates.y, brakeLowerLimit.x);
         clampedBrakeRates.z = MaxF(upperLimitedBrakeRates.z, brakeLowerLimit.x);
         clampedBrakeRates.w = MaxF(upperLimitedBrakeRates.w, brakeLowerLimit.x);
-        MVec4* brakeSplitRow = &solverRows[wheelParamBase + 22];
-        brakeSplitInput.x = brakeSplitRow->x;
-        brakeSplitInput.y = brakeSplitRow->y;
-        brakeSplitInput.z = brakeSplitRow->z;
-        brakeSplitInput.w = brakeSplitRow->w;
+        SolverWheelRow* brakeSplitRow = (SolverWheelRow*)&solverRows[wheelParamRowBase + kBrakeTorqueRow];
+        brakeSplitInput.x = brakeSplitRow->frontLeft;
+        brakeSplitInput.y = brakeSplitRow->frontRight;
+        brakeSplitInput.z = brakeSplitRow->rearLeft;
+        brakeSplitInput.w = brakeSplitRow->rearRight;
         brakeSplit.x = brakeSplitInput.x;
         brakeSplit.y = brakeSplitInput.y;
         brakeSplit.z = brakeSplitInput.z;
@@ -996,7 +986,7 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
         fullBrakeTorquesCopy.y = fullBrakeTorques.y;
         fullBrakeTorquesCopy.z = fullBrakeTorques.z;
         fullBrakeTorquesCopy.w = fullBrakeTorques.w;
-        MVec4* brakeInputRow = &solverRows[contactBase + 26];
+        MVec4* brakeInputRow = &solverRows[contactRowBase + kBrakeInputRow];
         brakeInputValue.x = brakeInputRow->x;
         brakeInputValue.y = brakeInputRow->y;
         brakeInputValue.z = brakeInputRow->z;
@@ -1018,7 +1008,7 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
         wheelTorque.z = brakeAdjustedTorque.z;
         wheelTorque.w = brakeAdjustedTorque.w;
         rearRateDifference.w = wheelRate.w - wheelRate.z;
-        rearCouplingInput.x = SOLVER_FLOAT_AT(solverBytes + ((wheelParamBase + 23) * 16), 0);
+        rearCouplingInput.x = solverRows[wheelParamRowBase + kRearCouplingRow].x;
         rearCoupling.x = rearCouplingInput.x;
         rearCouplingTorque.w = (rearRateDifference.w * rearCoupling.x);
         rearCouplingTorqueCopy.w = rearCouplingTorque.w;
@@ -1035,7 +1025,7 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
         scaledSuspensionRatesCopy.y = scaledSuspensionRates.y;
         scaledSuspensionRatesCopy.z = scaledSuspensionRates.z;
         scaledSuspensionRatesCopy.w = scaledSuspensionRates.w;
-        suspensionRateUpper.x = (zeroOne.y + zeroOne.w);
+        suspensionRateUpper.x = (zeroAndOne.y + zeroAndOne.w);
         upperLimitedSuspensionRates.x = MinF(scaledSuspensionRatesCopy.x, suspensionRateUpper.x);
         upperLimitedSuspensionRates.y = MinF(scaledSuspensionRatesCopy.y, suspensionRateUpper.x);
         upperLimitedSuspensionRates.z = MinF(scaledSuspensionRatesCopy.z, suspensionRateUpper.x);
@@ -1057,11 +1047,12 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
         SET_XYZ(scaledSuspensionRatesCopy, negativeSuspensionMagnitudes);
         scaledSuspensionRatesCopy.w = negativeSuspensionMagnitudes.w;
         springNegativeOne.x = suspensionNegativeOne.x;
-        MVec4* springRatesRow = &solverRows[wheelParamBase + 12];
-        springRatesInput.x = springRatesRow->x;
-        springRatesInput.y = springRatesRow->y;
-        springRatesInput.z = springRatesRow->z;
-        springRatesInput.w = springRatesRow->w;
+        SolverWheelRow* springRatesRow = (SolverWheelRow*)&solverRows[wheelParamRowBase + kSpringRatesRow];
+        // Spring, bump/rebound damping, bump stops and axle sway forces.
+        springRatesInput.x = springRatesRow->frontLeft;
+        springRatesInput.y = springRatesRow->frontRight;
+        springRatesInput.z = springRatesRow->rearLeft;
+        springRatesInput.w = springRatesRow->rearRight;
         springRates.x = springRatesInput.x;
         springRates.y = springRatesInput.y;
         springRates.z = springRatesInput.z;
@@ -1078,16 +1069,16 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
         suspensionForce.y = springForces.y;
         suspensionForce.z = springForces.z;
         suspensionForce.w = springForces.w;
-        bumpZero.x = (zeroOne.y + zeroOne.y);  // retail splats zero+zero from f28 each time, not a copy
+        bumpZero.x = (zeroAndOne.y + zeroAndOne.y);  // retail splats zero+zero from f28 each time, not a copy
         positiveSuspensionRates.x = MaxF(scaledSuspensionRatesCopy.x, bumpZero.x);
         positiveSuspensionRates.y = MaxF(scaledSuspensionRatesCopy.y, bumpZero.x);
         positiveSuspensionRates.z = MaxF(scaledSuspensionRatesCopy.z, bumpZero.x);
         positiveSuspensionRates.w = MaxF(scaledSuspensionRatesCopy.w, bumpZero.x);
-        MVec4* bumpDampingRow = &solverRows[wheelParamBase + 13];
-        bumpDampingInput.x = bumpDampingRow->x;
-        bumpDampingInput.y = bumpDampingRow->y;
-        bumpDampingInput.z = bumpDampingRow->z;
-        bumpDampingInput.w = bumpDampingRow->w;
+        SolverWheelRow* bumpDampingRow = (SolverWheelRow*)&solverRows[wheelParamRowBase + kBumpDampingRow];
+        bumpDampingInput.x = bumpDampingRow->frontLeft;
+        bumpDampingInput.y = bumpDampingRow->frontRight;
+        bumpDampingInput.z = bumpDampingRow->rearLeft;
+        bumpDampingInput.w = bumpDampingRow->rearRight;
         bumpDamping.x = bumpDampingInput.x;
         bumpDamping.y = bumpDampingInput.y;
         bumpDamping.z = bumpDampingInput.z;
@@ -1096,16 +1087,16 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
         bumpDampingPart.y = bumpDamping.y * positiveSuspensionRates.y;
         bumpDampingPart.z = bumpDamping.z * positiveSuspensionRates.z;
         bumpDampingPart.w = bumpDamping.w * positiveSuspensionRates.w;
-        reboundZero.x = (zeroOne.y + zeroOne.y);
+        reboundZero.x = (zeroAndOne.y + zeroAndOne.y);
         negativeSuspensionRates.x = MinF(scaledSuspensionRatesCopy.x, reboundZero.x);
         negativeSuspensionRates.y = MinF(scaledSuspensionRatesCopy.y, reboundZero.x);
         negativeSuspensionRates.z = MinF(scaledSuspensionRatesCopy.z, reboundZero.x);
         negativeSuspensionRates.w = MinF(scaledSuspensionRatesCopy.w, reboundZero.x);
-        MVec4* reboundDampingRow = &solverRows[wheelParamBase + 14];
-        reboundDampingInput.x = reboundDampingRow->x;
-        reboundDampingInput.y = reboundDampingRow->y;
-        reboundDampingInput.z = reboundDampingRow->z;
-        reboundDampingInput.w = reboundDampingRow->w;
+        SolverWheelRow* reboundDampingRow = (SolverWheelRow*)&solverRows[wheelParamRowBase + kReboundDampingRow];
+        reboundDampingInput.x = reboundDampingRow->frontLeft;
+        reboundDampingInput.y = reboundDampingRow->frontRight;
+        reboundDampingInput.z = reboundDampingRow->rearLeft;
+        reboundDampingInput.w = reboundDampingRow->rearRight;
         reboundDamping.x = reboundDampingInput.x;
         reboundDamping.y = reboundDampingInput.y;
         reboundDamping.z = reboundDampingInput.z;
@@ -1134,11 +1125,11 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
         suspensionForce.y = dampedSuspensionForces.y;
         suspensionForce.z = dampedSuspensionForces.z;
         suspensionForce.w = dampedSuspensionForces.w;
-        MVec4* bumpStopHeightsRow = &solverRows[wheelParamBase + 16];
-        bumpStopHeightInput.x = bumpStopHeightsRow->x;
-        bumpStopHeightInput.y = bumpStopHeightsRow->y;
-        bumpStopHeightInput.z = bumpStopHeightsRow->z;
-        bumpStopHeightInput.w = bumpStopHeightsRow->w;
+        SolverWheelRow* bumpStopHeightsRow = (SolverWheelRow*)&solverRows[wheelParamRowBase + kBumpStopHeightsRow];
+        bumpStopHeightInput.x = bumpStopHeightsRow->frontLeft;
+        bumpStopHeightInput.y = bumpStopHeightsRow->frontRight;
+        bumpStopHeightInput.z = bumpStopHeightsRow->rearLeft;
+        bumpStopHeightInput.w = bumpStopHeightsRow->rearRight;
         bumpStopHeight.x = bumpStopHeightInput.x;
         bumpStopHeight.y = bumpStopHeightInput.y;
         bumpStopHeight.z = bumpStopHeightInput.z;
@@ -1148,16 +1139,16 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
         bumpStopExcess.y = suspensionTravel.y - bumpStopHeight.y;
         bumpStopExcess.z = suspensionTravel.z - bumpStopHeight.z;
         bumpStopExcess.w = (suspensionTravel.w) - bumpStopHeight.w;
-        bumpStopZero.x = (zeroOne.y + zeroOne.y);
+        bumpStopZero.x = (zeroAndOne.y + zeroAndOne.y);
         bumpStopCompression.x = MaxF(bumpStopExcess.x, bumpStopZero.x);
         bumpStopCompression.y = MaxF(bumpStopExcess.y, bumpStopZero.x);
         bumpStopCompression.z = MaxF(bumpStopExcess.z, bumpStopZero.x);
         bumpStopCompression.w = MaxF(bumpStopExcess.w, bumpStopZero.x);
-        MVec4* bumpStopRatesRow = &solverRows[wheelParamBase + 17];
-        bumpStopRateInput.x = bumpStopRatesRow->x;
-        bumpStopRateInput.y = bumpStopRatesRow->y;
-        bumpStopRateInput.z = bumpStopRatesRow->z;
-        bumpStopRateInput.w = bumpStopRatesRow->w;
+        SolverWheelRow* bumpStopRatesRow = (SolverWheelRow*)&solverRows[wheelParamRowBase + kBumpStopRatesRow];
+        bumpStopRateInput.x = bumpStopRatesRow->frontLeft;
+        bumpStopRateInput.y = bumpStopRatesRow->frontRight;
+        bumpStopRateInput.z = bumpStopRatesRow->rearLeft;
+        bumpStopRateInput.w = bumpStopRatesRow->rearRight;
         bumpStopRate.x = bumpStopRateInput.x;
         bumpStopRate.y = bumpStopRateInput.y;
         bumpStopRate.z = bumpStopRateInput.z;
@@ -1182,11 +1173,11 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
         swayAddedForces.z = bumpStopAdjustedForces.z;
         swaySubtractedForceY.y = bumpStopAdjustedForces.y;
         swaySubtractedForceW.w = bumpStopAdjustedForces.w;
-        MVec4* swayRatesRow = &solverRows[wheelParamBase + 15];
-        swayRatesInput.x = swayRatesRow->x;
-        swayRatesInput.y = swayRatesRow->y;
-        swayRatesInput.z = swayRatesRow->z;
-        swayRatesInput.w = swayRatesRow->w;
+        SolverWheelRow* swayRatesRow = (SolverWheelRow*)&solverRows[wheelParamRowBase + kSwayRatesRow];
+        swayRatesInput.x = swayRatesRow->frontLeft;
+        swayRatesInput.y = swayRatesRow->frontRight;
+        swayRatesInput.z = swayRatesRow->rearLeft;
+        swayRatesInput.w = swayRatesRow->rearRight;
         swayRates.x = swayRatesInput.x;
         swayRates.y = swayRatesInput.y;
         swayRates.z = swayRatesInput.z;
@@ -1207,22 +1198,22 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
         suspensionForce.y = swaySubtractedForceY.y;
         swaySubtractedForceW.w -= swayForceCopy.z;
         suspensionForce.w = swaySubtractedForceW.w;
-        wheelAnchorRowIndex = wheelParamRowStart;
-        contactNormalRowIndex = contactRowStart + 17;
-        contactReferenceRowIndex = contactRowStart + 21;
+        wheelAnchorRowIndex = wheelParamRowStart + kWheelAnchorRow;
+        contactNormalRowIndex = contactRowStart + kContactNormalRow;
+        contactReferenceRowIndex = contactRowStart + kContactReferenceRow;
         wheelsRemaining = 4;
-        wheelPositionRowIndex = contactRowStart + 4;
-        wheelSlipRowIndex = contactRowStart + 9;
-        wheelForceRowIndex = contactRowStart + 13;
-        int tyreFitRowIndex = wheelParamRowStart + 10;
+        wheelPositionRowIndex = contactRowStart + kWheelPositionRow;
+        wheelSlipRowIndex = contactRowStart + kWheelSlipRow;
+        wheelForceRowIndex = contactRowStart + kWheelForceRow;
+        int tyreFitRowIndex = wheelParamRowStart + kTyreFitRow;
         for (;;) {
             if (wheelsRemaining == 0) break;
             wheelsRemaining = wheelsRemaining - 1;
+            // Move this wheel into world space and project it onto its contact plane.
             SolverVector wheelBodyUp(basisY);
             SolverVector wheelAnchorInput(solverRows[wheelAnchorRowIndex]);
             SolverVector wheelAnchor(wheelAnchorInput);
-            f32 unusedAnchorX = wheelAnchor.x;
-            f32 unusedAnchorY = wheelAnchor.y;
+
             BASIS_XY_PRODUCTS(basisX, wheelBodyUp, wheelAnchor);
             BASIS_Z_SUM(rotatedWheelAnchor, basisZ, wheelAnchor);
             SCALE_XYZ_LOCAL(suspensionOffset, wheelBodyUp, suspensionTravel.x);
@@ -1238,16 +1229,23 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
             wheelWorldPositionValue.z = rotatedWheelAnchor.z;
             wheelWorldPositionValue.z += suspensionOrigin.z;
             SolverVector wheelWorldPosition(wheelWorldPositionValue);
-            int angularVelocityRowIndex = bodyBase + 6; LOAD_XYZ_LOCAL(bodyAngularVelocityInput, solverRows[angularVelocityRowIndex]);
+            int angularVelocityRowIndex = bodyRowBase + kBodyAngularVelocityRow;
+            SolverVector bodyAngularVelocityInput(solverRows[angularVelocityRowIndex]);
             SolverVector bodyAngularVelocity(bodyAngularVelocityInput);
             SUBTRACT_XYZ_LOCAL(wheelLeverArm, wheelWorldPosition, position);
             CROSS_XYZ_PRODUCTS(bodyAngularVelocity, wheelLeverArm);
-            SolverVector rotationalWheelVelocity; rotationalWheelVelocity.x = (vectorScratch.x - (wheelLeverArm.y * bodyAngularVelocity.z)); rotationalWheelVelocity.y = (vectorScratch.y - (wheelLeverArm.z * bodyAngularVelocity.x)); rotationalWheelVelocity.z = vectorScratch.z - (wheelLeverArm.x * bodyAngularVelocity.y);
-            int velocityRowIndex = bodyBase + 5; LOAD_XYZ_LOCAL(bodyLinearVelocityInput, solverRows[velocityRowIndex]);
+            SolverVector rotationalWheelVelocity;
+            rotationalWheelVelocity.x = (vectorScratch.x - (wheelLeverArm.y * bodyAngularVelocity.z));
+            rotationalWheelVelocity.y = (vectorScratch.y - (wheelLeverArm.z * bodyAngularVelocity.x));
+            rotationalWheelVelocity.z = vectorScratch.z - (wheelLeverArm.x * bodyAngularVelocity.y);
+            int velocityRowIndex = bodyRowBase + kBodyVelocityRow;
+            SolverVector bodyLinearVelocityInput(solverRows[velocityRowIndex]);
             SolverVector bodyLinearVelocity(bodyLinearVelocityInput);
-            ADD_XYZ_LOCAL(rigidWheelVelocity, bodyLinearVelocity, rotationalWheelVelocity);
+            SolverVector rigidWheelVelocity;
+            AddVec(&rigidWheelVelocity, &bodyLinearVelocity, &rotationalWheelVelocity);
             SCALE_XYZ_LOCAL(suspensionWheelVelocity, wheelBodyUp, suspensionVelocity.x);
-            ADD_XYZ_LOCAL(wheelVelocityValue, rigidWheelVelocity, suspensionWheelVelocity);
+            SolverVector wheelVelocityValue;
+            AddVec(&wheelVelocityValue, &rigidWheelVelocity, &suspensionWheelVelocity);
             SolverVector wheelVelocity(wheelVelocityValue);
             SCALE_XYZ_LOCAL(steeringAxleOffset, basisZ, wheelSteering.x);  // plain scale at its use: the products are late-numbered temps, so the allocator spills all three across the cross product as in the target
             SUBTRACT_XYZ_LOCAL(wheelAxleValue, basisX, steeringAxleOffset);
@@ -1257,20 +1255,25 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
             quaternionAndNormScratch.z = wheelAxle.z * wheelAxle.z;
             quaternionAndNormScratch.x += quaternionAndNormScratch.y;
             quaternionAndNormScratch.x += quaternionAndNormScratch.z;
-            f32 axleInvLength = zeroOne.w / SolverSqrt(quaternionAndNormScratch.x);
-            quaternionAndReductionScratch.w = (zeroOne.w - zeroOne.w);
+            f32 axleInvLength = zeroAndOne.w / SolverSqrt(quaternionAndNormScratch.x);
+            quaternionAndReductionScratch.w = (zeroAndOne.w - zeroAndOne.w);
             quaternionAndReductionScratch.x = (wheelAxle.x * axleInvLength);
             quaternionAndReductionScratch.y = (wheelAxle.y * axleInvLength);
             quaternionAndReductionScratch.z = (wheelAxle.z * axleInvLength);
             SET_XYZ(wheelAxle, quaternionAndReductionScratch);
-            LOAD_XYZW_LOCAL(contactPlaneNormalInput, solverRows[contactNormalRowIndex]);
+            SolverVector contactPlaneNormalInput;
+            contactPlaneNormalInput.x = contactPlaneRows[contactNormalRowIndex].x;
+            contactPlaneNormalInput.y = contactPlaneRows[contactNormalRowIndex].y;
+            contactPlaneNormalInput.z = contactPlaneRows[contactNormalRowIndex].z;
+            contactPlaneNormalInput.w = contactPlaneRows[contactNormalRowIndex].height;
             SolverVector contactPlaneNormalValue;
             SET_XYZ(contactPlaneNormalValue, contactPlaneNormalInput);
             contactPlaneNormalValue.w = contactPlaneNormalInput.w;
             SolverVector contactPlaneNormal(contactPlaneNormalValue);
-            LOAD_XYZ_LOCAL(contactPlaneAnchorInput, solverRows[contactReferenceRowIndex]);
+            SolverVector contactPlaneAnchorInput(solverRows[contactReferenceRowIndex]);
             SolverVector contactPlaneAnchor(contactPlaneAnchorInput);
-            SUBTRACT_XYZ_LOCAL(contactPlaneDisplacement, wheelWorldPosition, contactPlaneAnchor);
+            SolverVector contactPlaneDisplacement;
+            SubVec(&contactPlaneDisplacement, &wheelWorldPosition, &contactPlaneAnchor);
             DOT_XYZ_PRODUCTS(contactPlaneNormal, contactPlaneDisplacement);
             SolverVector contactPlaneDistance(dotScratch.x + dotScratch.y);
             contactPlaneDistance.x += dotScratch.z;
@@ -1311,11 +1314,11 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
             nonnegativeContactDepth.x = MaxF(wheelContactZero.x, contactDepthValue.x);
             SolverVector contactWeightUpper;
             SolverVector contactWeightScale;
-            contactWeightUpper.x = zero + zeroOne.w;
+            contactWeightUpper.x = zero + zeroAndOne.w;
             SolverVector scaledContactWeight;
             SolverVector contactWeightValue;
             SolverVector limitedContactWeight;
-            contactDepth.y = zeroOne.y + nonnegativeContactDepth.x;  // zero read straight from zeroOne.y: this late instance is hoisted first and becomes THE zero register (f31)
+            contactDepth.y = zeroAndOne.y + nonnegativeContactDepth.x;  // zero read straight from zeroAndOne.y: this late instance is hoisted first and becomes THE zero register (f31)
             contactWeightScale.x = zero + lbl_805627FC;
             scaledContactWeight.y = contactDepth.y * contactWeightScale.x;
             contactWeightValue.x = zero + scaledContactWeight.y;
@@ -1350,7 +1353,7 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
             normalForceUpper.y = maxNormalForce;
             upperLimitedNormalForce.y = (MinF(normalForceValue.y, normalForceUpper.y));
             SolverVector clampedNormalForce;
-            normalForceZeroValue.x = zeroOne.y + zeroOne.y;
+            normalForceZeroValue.x = zeroAndOne.y + zeroAndOne.y;
             normalForceLower.y = minNormalForce;
             clampedNormalForce.y = (MaxF(upperLimitedNormalForce.y, normalForceLower.y));
             SolverVector normalForce;
@@ -1393,17 +1396,19 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
             tangentialContactVelocity.x = tangentialVelocityValue.x;
             tangentialContactVelocity.y = tangentialVelocityValue.y;
             tangentialContactVelocity.z = tangentialVelocityValue.z;
-            LOAD_XYZ_LOCAL(slipInput, solverRows[wheelSlipRowIndex]);
+            // Relax tangential slip and evaluate the load-dependent tyre force.
+            SolverVector slipInput(slipRows[wheelSlipRowIndex].slip);
             SolverVector slip(slipInput);
             SolverVector wheelRollingSpeed((wheelRate.x * contactArm.y));
-            minSlipDecay = (zero + zeroOne.w) * (zero + lbl_80562804);
+            minSlipDecay = (zero + zeroAndOne.w) * (zero + lbl_80562804);
             SolverVector absoluteRollingSpeed(ScalarAbs(wheelRollingSpeed.x));
-            SolverVector slipDecayOne((zeroOne.y + zeroOne.w));
+            SolverVector slipDecayOne((zeroAndOne.y + zeroAndOne.w));
             SolverVector slipDecayFactor((zero + lbl_80562804));  // retail stack objects 0x0940/0x0930 (restored, see below)
             SolverVector slipDecayLower(minSlipDecay);
             SolverVector slipDecay((MaxF(absoluteRollingSpeed.x, slipDecayLower.x)));
             SCALE_XYZ_LOCAL(slipDecayVelocity, slip, slipDecay.x);
-            SUBTRACT_XYZ_LOCAL(slipRate, tangentialContactVelocity, slipDecayVelocity);
+            SolverVector slipRate;
+            SubVec(&slipRate, &tangentialContactVelocity, &slipDecayVelocity);
             SolverVector slipGain((zero + lbl_80562808));
             SolverVector slipGainFactor((zero + lbl_80562804));
             SolverVector slipResponseGain(((zero + lbl_80562808) * (zero + lbl_80562804)));
@@ -1418,25 +1423,31 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
             SCALE_XYZ_LOCAL(weightedSlip, integratedSlip, contactWeight.y);
             SET_XYZ(slip, weightedSlip);
             SolverVector slipOutput(slip);
-            solverRows[wheelSlipRowIndex].x = slipOutput.x;
-            solverRows[wheelSlipRowIndex].y = slipOutput.y;
-            solverRows[wheelSlipRowIndex].z = slipOutput.z;
-            LOAD_XYZW_LOCAL(tyreFitInput, solverRows[tyreFitRowIndex]);
-            SolverVector tyreFit;
-            SET_XYZ(tyreFit, tyreFitInput);
-            tyreFit.w = tyreFitInput.w;
+            slipRows[wheelSlipRowIndex].slip.x = slipOutput.x;
+            slipRows[wheelSlipRowIndex].slip.y = slipOutput.y;
+            slipRows[wheelSlipRowIndex].slip.z = slipOutput.z;
+            SolverTyreFitRow tyreFitInput;
+            tyreFitInput.frictionIntercept = tyreFitRows[tyreFitRowIndex].frictionIntercept;
+            tyreFitInput.frictionLoadSlope = tyreFitRows[tyreFitRowIndex].frictionLoadSlope;
+            tyreFitInput.stiffnessIntercept = tyreFitRows[tyreFitRowIndex].stiffnessIntercept;
+            tyreFitInput.stiffnessLoadSlope = tyreFitRows[tyreFitRowIndex].stiffnessLoadSlope;
+            SolverTyreFitRow tyreFit;
+            tyreFit.frictionIntercept = tyreFitInput.frictionIntercept;
+            tyreFit.frictionLoadSlope = tyreFitInput.frictionLoadSlope;
+            tyreFit.stiffnessIntercept = tyreFitInput.stiffnessIntercept;
+            tyreFit.stiffnessLoadSlope = tyreFitInput.stiffnessLoadSlope;
             SolverVector frictionLoadTerm;
-            frictionLoadTerm.y = (tyreFit.y * normalForce.y);
-            SolverVector frictionCoefficientValue((tyreFit.x + frictionLoadTerm.y));
+            frictionLoadTerm.y = (tyreFit.frictionLoadSlope * normalForce.y);
+            SolverVector frictionCoefficientValue((tyreFit.frictionIntercept + frictionLoadTerm.y));
             minFrictionCoefficient = zero + lbl_8056280C;
             SolverVector frictionCoefficientLower(minFrictionCoefficient);
             SolverVector limitedFrictionCoefficient((MaxF(frictionCoefficientValue.x, frictionCoefficientLower.x)));
             SolverVector frictionCoefficient;
             frictionCoefficient.y = (zero + limitedFrictionCoefficient.x);
             SolverVector tyreStiffnessLoadTerm;
-            tyreStiffnessLoadTerm.w = (tyreFit.w * normalForce.y);
+            tyreStiffnessLoadTerm.w = (tyreFit.stiffnessLoadSlope * normalForce.y);
             SolverVector tyreStiffnessValue;
-            tyreStiffnessValue.z = (tyreFit.z + tyreStiffnessLoadTerm.w);
+            tyreStiffnessValue.z = (tyreFit.stiffnessIntercept + tyreStiffnessLoadTerm.w);
             SolverVector tyreStiffness;
             tyreStiffness.z = tyreStiffnessValue.z;
             SolverVector frictionLimitValue;
@@ -1462,10 +1473,10 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
             SolverVector normalizedSlipLength;
             normalizedSlipLength.x = limitedNormalizedSlip.x;
             SolverVector normalizedSlipOutput;
-            normalizedSlipOutput.w = zeroOne.w * normalizedSlipLength.x;
-            solverRows[wheelSlipRowIndex].w = normalizedSlipOutput.w;
+            normalizedSlipOutput.w = zeroAndOne.w * normalizedSlipLength.x;
+            slipRows[wheelSlipRowIndex].normalizedLength = normalizedSlipOutput.w;
             SolverVector inverseSlipNumerator;
-            inverseSlipNumerator.x = zeroOne.y + zeroOne.w;
+            inverseSlipNumerator.x = zeroAndOne.y + zeroAndOne.w;
             SolverVector inverseSlipValue;
             inverseSlipValue.x = zero + (inverseSlipNumerator.x / normalizedSlipLength.x);
             SolverVector inverseSlip;
@@ -1519,22 +1530,22 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
             SolverVector lowSlipBlendOffset;
             lowSlipBlendOffset.x = normalizedSlipLength.x - lowSlipBlendThreshold.x;
             SolverVector lowSlipBlendValue((lowSlipBlendSlope.x * lowSlipBlendOffset.x));
-            SolverVector lowSlipBlendUpper((zeroOne.y + zeroOne.w));
+            SolverVector lowSlipBlendUpper((zeroAndOne.y + zeroAndOne.w));
             f32 upperLimitedBlend;
             if (lowSlipBlendValue.x < lowSlipBlendUpper.x)
                 upperLimitedBlend = lowSlipBlendValue.x;
             else
                 upperLimitedBlend = lowSlipBlendUpper.x;
             SolverVector upperLimitedBlendVector(upperLimitedBlend);
-            SolverVector lowSlipBlendLower((zeroOne.y + zeroOne.y));
+            SolverVector lowSlipBlendLower((zeroAndOne.y + zeroAndOne.y));
             SolverVector clampedLowSlipBlend((MaxF(upperLimitedBlendVector.x, lowSlipBlendLower.x)));
             SolverVector lowSlipBlend;
-            lowSlipBlend.w = zeroOne.w;
+            lowSlipBlend.w = zeroAndOne.w;
             lowSlipBlend.w *= clampedLowSlipBlend.x;
             SolverVector lowSlipForcePart;
             lowSlipForcePart.w = lowSlipBlend.w * lowSlipForce.y;
             SolverVector highSlipBlendOne;
-            highSlipBlendOne.x = zero + zeroOne.w;
+            highSlipBlendOne.x = zero + zeroAndOne.w;
             SolverVector highSlipBlend;
             highSlipBlend.x = highSlipBlendOne.x - lowSlipBlend.w;
             SolverVector highSlipForcePart;
@@ -1580,14 +1591,18 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
             dotScratch.x = (tyreTorque.x * wheelAxle.x);
             dotScratch.y = (tyreTorque.y * wheelAxle.y);
             dotScratch.z = (tyreTorque.z * wheelAxle.z);
-            SolverVector tyreTorqueProjection; tyreTorqueProjection.x = dotScratch.x + dotScratch.y; tyreTorqueProjection.x = tyreTorqueProjection.x + dotScratch.z;
+            SolverVector tyreTorqueProjection;
+            tyreTorqueProjection.x = dotScratch.x + dotScratch.y;
+            tyreTorqueProjection.x = tyreTorqueProjection.x + dotScratch.z;
             SolverVector updatedWheelTorque;
             updatedWheelTorque.x = wheelTorque.x + tyreTorqueProjection.x;
             wheelTorque.x = updatedWheelTorque.x;
             SolverVector contactForceOutput(contactForce);
             solverRows[wheelForceRowIndex].z = contactForceOutput.z;
             DOT_XYZ_PRODUCTS(contactForceOutput, wheelBodyUp);
-            SolverVector suspensionForceProjectionValue; suspensionForceProjectionValue.x = dotScratch.x + dotScratch.y; suspensionForceProjectionValue.x = suspensionForceProjectionValue.x + dotScratch.z;
+            SolverVector suspensionForceProjectionValue;
+            suspensionForceProjectionValue.x = dotScratch.x + dotScratch.y;
+            suspensionForceProjectionValue.x = suspensionForceProjectionValue.x + dotScratch.z;
             SolverVector suspensionForceProjection(suspensionForceProjectionValue.x);
             SCALE_XYZ_LOCAL(bodyUpContactForce, wheelBodyUp, suspensionForceProjection.x);
             SolverVector planarContactForce;
@@ -1595,6 +1610,7 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
             planarContactForce.y = contactForceOutput.y - bodyUpContactForce.y;
             planarContactForce.z = contactForceOutput.z - bodyUpContactForce.z;
             SCALE_XYZ_LOCAL(suspensionForceVector, wheelBodyUp, suspensionForce.x);
+            // Return tyre and suspension reactions to the body accumulators.
             SolverVector bodyContactForce;
             bodyContactForce.x = planarContactForce.x;
             bodyContactForce.x -= suspensionForceVector.x;
@@ -1611,7 +1627,8 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
             bodyUpProjection.x = dotScratch.x;
             bodyUpProjection.x += dotScratch.y;
             bodyUpProjection.x += dotScratch.z;
-            int dragParamRowIndex = wheelParamBase + 6; SolverVector forceHeightOffsetInput;
+            int dragParamRowIndex = wheelParamRowBase + kDragParamsRow;
+            SolverVector forceHeightOffsetInput;
             forceHeightOffsetInput.w = solverRows[dragParamRowIndex].w;
             SolverVector forceHeightOffset;
             forceHeightOffset.w = solverRows[dragParamRowIndex].w;
@@ -1678,7 +1695,8 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
             SolverVector suspensionTravelOutput;
             SolverVector forceAccumulatorOutput;
             SolverVector torqueAccumulatorOutput;
-        MVec4* inverseWheelMassRow = &solverRows[wheelParamBase + 4];
+        // Integrate suspension travel and wheel spin, then publish this substep.
+        MVec4* inverseWheelMassRow = &solverRows[wheelParamRowBase + kInverseWheelMassRow];
         inverseWheelMassInput.x = inverseWheelMassRow->x;
         inverseWheelMassInput.y = inverseWheelMassRow->y;
         inverseWheelMassInput.z = inverseWheelMassRow->z;
@@ -1703,7 +1721,7 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
         suspensionVelocity.y = integratedSuspensionVelocity.y;
         suspensionVelocity.z = integratedSuspensionVelocity.z;
         suspensionVelocity.w = integratedSuspensionVelocity.w;
-        MVec4* inverseWheelInertiaRow = &solverRows[wheelParamBase + 5];
+        MVec4* inverseWheelInertiaRow = &solverRows[wheelParamRowBase + kInverseWheelInertiaRow];
         inverseWheelInertiaInput.x = inverseWheelInertiaRow->x;
         inverseWheelInertiaInput.y = inverseWheelInertiaRow->y;
         inverseWheelInertiaInput.z = inverseWheelInertiaRow->z;
@@ -1744,7 +1762,7 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
         wheelAngleDelta.y = (wheelRate.y * substepDuration.w);
         wheelAngleDelta.z = (wheelRate.z * substepDuration.w);
         wheelAngleDelta.w = (wheelRate.w * substepDuration.w);
-        MVec4* wheelAngleRow = &solverRows[contactBase + 1];
+        MVec4* wheelAngleRow = &solverRows[contactRowBase + kWheelAngleRow];
         wheelAngleInput.x = wheelAngleRow->x;
         wheelAngleInput.y = wheelAngleRow->y;
         wheelAngleInput.z = wheelAngleRow->z;
@@ -1793,8 +1811,8 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
     }
         // retail recomputes each row address from the raw index here (slwi + add), byte-offset form
         f32 rowScale = lbl_805627B8;
-        SCALE_ROW_XYZ_VALUE((*(MVec4*)(solverBytes + forceRowIndex * 16)), zeroOne.x + rowScale);
-        SCALE_ROW_XYZ_VALUE((*(MVec4*)(solverBytes + torqueRowIndex * 16)), zeroOne.x + rowScale);
+        SCALE_ROW_XYZ_VALUE((*(MVec4*)(solverBytes + forceRowIndex * 16)), zeroAndOne.x + rowScale);
+        SCALE_ROW_XYZ_VALUE((*(MVec4*)(solverBytes + torqueRowIndex * 16)), zeroAndOne.x + rowScale);
     }
 }
 
@@ -1835,6 +1853,5 @@ const f32 lbl_80562828 = 0.79f;
 const f32 lbl_8056282C = 0.833f;
 const f32 lbl_80562830 = -1e+02f;
 const f32 lbl_80562834 = 2.68f;
-#undef SOLVER_FLOAT_AT
 
 }  // extern "C"

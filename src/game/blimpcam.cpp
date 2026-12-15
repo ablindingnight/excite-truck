@@ -431,7 +431,6 @@ static inline void RotReset(CamFrame* fr) {  // name unproven
     SetIdentityBasis(b);
 }
 static inline f32 ZeroN(void) { f32 r = 0.0f; return r; }  // name unproven
-static inline CamFrame* GF(void) { CamFrame* f = (CamFrame*)&gFreeCamPose; return f; }  // name unproven
 void UpdateDebugCamera(int player) {
     JoyStatus pad;
     JoyStatus keys;
@@ -735,9 +734,10 @@ void UpdateDebugCamera(int player) {
         gFreeCamPose.rot.axes[2].z = car->frame.pos.z - gFreeCamPose.pos.z;
         CamSet(&up, 0.0f, 1.0f, 0.0f);
         if (Sq(gFreeCamPose.rot.axes[2].x) + Sq(gFreeCamPose.rot.axes[2].z) > 0.01f) {
-            PSVECCrossProduct((const Vec*)&up, (const Vec*)&gFreeCamPose.rot.axes[2], (Vec*)&gFreeCamPose.rot.axes[0]);
-            PSVECCrossProduct((const Vec*)&gFreeCamPose.rot.axes[2], (const Vec*)&gFreeCamPose.rot.axes[0], (Vec*)&gFreeCamPose.rot.axes[1]);
-            CamOrthonormal(GF()->rot);
+            CamFrame* const frame = &gFreeCamPose;
+            PSVECCrossProduct((const Vec*)&up, (const Vec*)&frame->rot.axes[2], (Vec*)&frame->rot.axes[0]);
+            PSVECCrossProduct((const Vec*)&frame->rot.axes[2], (const Vec*)&frame->rot.axes[0], (Vec*)&frame->rot.axes[1]);
+            CamOrthonormal(frame->rot);
         }
     } else if ((s32)gBlimpCamMode == 2 && player) {
         const CamFrame* f;

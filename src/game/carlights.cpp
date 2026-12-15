@@ -10,6 +10,7 @@
 #include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/plainvec.h"
+#include "game/rvec.h"
 #include "game/vecmatrix.h"
 #include "game/carlights.h"
 #include "game/weather.h"
@@ -20,7 +21,6 @@
 
 struct EfxInfo;
 
-// LightFrame: vecmatrix.h's VecMatrix.
 struct LightCar {
     Vec axes[3];  // offset 0x0
     Vec pos;      // offset 0x24
@@ -366,14 +366,9 @@ void AddCarLight(LightSet* s, const VecMatrix* frame, const Vec* off, f32 w, f32
     s->count++;
 }
 
-// PROVISIONAL private default-colour value name/copy API; all three RGB fields are consumed.
-struct LightDefaultColor : ValVec3 {
-    LightDefaultColor(const ValVec3& v) : ValVec3(v) {}
-};
-
 void AddCarEfxLight(LightSet* s, EfxInfo* model, const char* name, ValVec3 color, int unused, Vec off, f32 rad) {
     const VecMatrix* frame;
-    const LightDefaultColor def(color);
+    const RVec3 def(color);
     // Start with the real width default; the property path updates it below.
     f32 w = rad;
     if (FindEfxCarJoint(model, name, &frame)) {

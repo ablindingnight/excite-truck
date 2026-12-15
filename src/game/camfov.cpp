@@ -131,7 +131,6 @@ extern f32 gReferenceFov;
 extern f32 gBoostFov;  // boost fov
 extern f32 gNormalFov;  // normal fov
 
-static inline int Boosting(CarBody* car) { return car->boostTime > 0.001f; }
 // Mul: a product whose constant arrives as an inline parameter (a literal written in a multiply is always the
 // first operand; retail has the variable first at these sites). AddScaledF: o = a + d * s; retail loads the scale once.
 static inline int Above(f32 v, f32 k) { return v > k; }
@@ -140,12 +139,12 @@ static inline int Above(f32 v, f32 k) { return v > k; }
 // toward the boost angle while boosting (not while an AI driver is in mode 1).
 f32 CalculateCameraFieldOfView(const CamRec* cr) {
     f32 fov;
-    f32 r = ScaleFovForSplitScreen(!Boosting(cr->car) ? gNormalFov : gBoostFov);
+    f32 r = ScaleFovForSplitScreen(!cr->car->IsBoosting() ? gNormalFov : gBoostFov);
     f32 lo = gLowSpeedFov;
     fov = ScaleFovForSplitScreen(Lerp(lo, gReferenceFov, cr->speedFrac));
     CarBody* car = cr->car;
     int boost = 0;
-    int on = Boosting(car) || car->usingBoost;
+    int on = car->IsBoosting() || car->usingBoost;
     if (on && Above(car->throttleInput, 0.5f)) {
         boost = 1;
     }
@@ -182,8 +181,7 @@ f32 CalculateViewAngleScale(const CamRec* p, f32* scale) {
 
 // Unit01: v mapped from lo..hi and clamped to 0..1 (retail keeps the subtraction of a zero lo).
 void ApplyCameraZoomOffsets(s32* cam, f32 lift, f32* pos, f32* target) {
-    CamRect* height_tracking = gCamRects;  // the base stays in r3 and the scaled index is added to it (retail); &lbl[*cam] swaps the two
-    height_tracking += *cam;
+    CamRect* height_tracking = &gCamRects[*cam];
     f32 e = Ease(height_tracking->v[3]);
     f32 t = Ramp(height_tracking->v[1], 0.0f, 20.0f);
     f32 k = Lerp(0.0f, 1.0f, t);

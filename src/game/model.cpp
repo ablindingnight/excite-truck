@@ -22,7 +22,6 @@ void qsort(void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));
 void DCStoreRangeNoSync(void* p, u32 n);
 }
 
-// MVec3: valvec3.h's ValVec3.
 struct MSphere {
     ValVec3 c;  // offset 0x0
     f32 r;    // offset 0xC
@@ -159,10 +158,10 @@ void SetShadowExtrusion(f32 f);
 void SetDrawMirrored(u8 on);
 struct BoneCmd;
 struct BVec;
-struct CamFrame34;
+struct RMtx;
 BoneCmd* NewBoneVectorCmdWithWords(int start, const BVec* v, int n, int wstart, const u32* w, int wn);
 BoneCmd* NewBoneVectorCmd(int start, const BVec* v, int n);
-BoneCmd* CreateCameraBoneCommand(int start, const CamFrame34* v, int n);
+BoneCmd* CreateCameraBoneCommand(int start, const RMtx* v, int n);
 BoneCmd* fn_802DA918(f32 a, f32 b, f32 c);
 void ApplyBoneCmd(u32 mat);
 void fn_802DABA4(const f32* p);
@@ -993,7 +992,7 @@ const char* GetModelName(s32 i) { return GetResourceName(GetModelInfoByIndex(i))
 
 BoneCmd* mrCreateBoneVectorCommand(int start, const BVec* bone_vectors, int n) { return NewBoneVectorCmd(start, bone_vectors, n); }
 
-BoneCmd* NewBoneFrameCmd(int start, const CamFrame34* bone_frames, int n) { return CreateCameraBoneCommand(start, bone_frames, n); }
+BoneCmd* NewBoneFrameCmd(int start, const RMtx* bone_frames, int n) { return CreateCameraBoneCommand(start, bone_frames, n); }
 
 BoneCmd* fn_802C7A3C(f32 a, f32 b, f32 c) { return fn_802DA918(a, b, c); }
 

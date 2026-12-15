@@ -11,6 +11,7 @@
 #include "game/mathutil.h"
 #include "game/moduletag.h"
 #include "game/v2.h"
+#include "game/safedelete.h"
 
 extern "C" {
 s32 GetPlacedObjectList(void* ctx, u16 id, int slot);
@@ -131,14 +132,6 @@ struct SkagCell {
     SkagBag* bag;  // offset 0x0
     s32 used;      // offset 0x4
 };
-
-template <class T>
-void SafeDelete(T*& p) {
-    if (p) {
-        delete p;
-        p = 0;
-    }
-}
 
 }  // namespace (C functions defined below must not be declared inside it)
 extern "C" SkagBag* GetRandomSkagBag(const SkagVec<SkagBag*>* v);

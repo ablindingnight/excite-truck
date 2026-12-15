@@ -209,14 +209,16 @@ public:
     virtual void PostUpdate(void);          // 0x20
     virtual void Notify(const RVec3* v, const RVec3* at, int kind, void* c, void* by);  // 0x24
     virtual void FillDrawState(u8* buf);       // 0x28
-    virtual s32 GetPacketSize(RPacket* pk);    // 0x2C: 0x44 bytes
-    virtual void ApplyPackets(f32 t, RPacket* a, const RPacket* b, s32* na, s32* nb);  // 0x30
+    virtual s32 GetPacketSize(const RPacket* pk);    // 0x2C: 0x44 bytes
+    virtual void ApplyPackets(f32 t, const RPacket* a, const RPacket* b, s32* na, s32* nb);  // 0x30
     virtual s32 FillPacket(RPacket* pk);    // 0x34
     virtual void OnHit(const RVec3* a, const RVec3* b, int c, void* d);  // 0x48
     virtual void OnImpulse(const RVec3* v, const RVec3* at, int kind, void* c, void* by);  // 0x4C
     virtual void SetState(const BodyState* s);  // 0x54: places the car at a pose
     virtual void vf58(void);          // 0x58
     virtual void PostStep(void);          // 0x5C
+
+    bool IsBoosting(void) const { return boostTime > 0.001f; }  // Name unproven
 
     s32 index;                   // offset 0x1EC
     s32 car_type;                    // offset 0x1F0
@@ -388,7 +390,7 @@ public:
 // Rings: ringchal; Speed/Air: stunts). Names unproven.
 struct RaceCarRec : CarBody {
     RMtx* Mtx(void);           // the car's frame (&mtx)
-    f32 F2690(void);           // f2690 (non-const in retail)
+    f32 F2690(void);           // damage, at 0x2690 (non-const in retail)
     f32 Speed(void) const;     // speed
     s32 Air(void) const;       // airborne (0 while airborne)
     s32 Rings(void);           // player index used by ring counters (ringchal)

@@ -8,8 +8,6 @@
 #include "game/tscale.h"
 #include "game/moduletag.h"
 
-// Camera: common.h's PlainValMatrix.
-
 
 extern "C" {
 

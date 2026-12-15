@@ -8,7 +8,6 @@ extern "C" {
 #endif
 
 u32 PackRgba(u8 r, u8 g, u8 b, u8 a);
-f32 LerpFloat(f32 a, f32 b, f32 t);
 
 #ifdef __cplusplus
 }

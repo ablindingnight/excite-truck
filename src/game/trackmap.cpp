@@ -3,6 +3,7 @@
 // placed markers, the player's truck and the start/finish marker on top. Names are guesses.
 // Talks to: idealline, sfline, mrender, texture, gart, world; drawn by racing.
 #include "game/matrixutil.h"
+#include "game/rvec.h"
 #include <string.h>
 
 #include <math.h>
@@ -34,13 +35,6 @@
 void* operator new(size_t size, const char* tag);
 
 // Vec2: the SDK's (revolution/MTX/mtxtypes.h, same x/y layout).
-
-// Retail's __sinit constructs the circle table with __ct__11Vec3StorageFv, the weak copy emitted at this TU's end
-// (dtk split it as the first function of stats). Same layout as game/vec3_init.h's Vec3Storage, whose header
-// declares the constructor out of line for the units that call it; here it is the inline original.
-struct Vec3Storage : public Vec3 {
-    Vec3Storage(void) {}
-};
 
 #include "game/mtx34.h"
 
@@ -171,7 +165,7 @@ public:
     s32 player;           // offset 0x44
 };
 
-Vec3Storage gTrackMapCircle[21];
+RVec3 gTrackMapCircle[21];
 MapMarker gTrackMapMarkers[16];
 TrackMap gTrackMaps[4];
 SFMarker* gStartFinishMarker;
@@ -335,37 +329,35 @@ static inline void PrepareTruckIcons(TruckDraw* draw, int me, int view) {
 }
 
 // Name unproven: render the actual placed-marker operation.
-static inline void DrawPlacedMarkers(PlainValMatrix* basis, f32 x, f32 y, f32 w, f32 h, f32 radius, s32& j) {
-    for (j = 0; j < sizeof(gTrackMapMarkers) / sizeof(gTrackMapMarkers[0]); j++) {
-        Vec2 c;
-        c.x = x + w / 2.0f;
-        c.y = y - h / 2.0f;
-        if (gTrackMapMarkers[j].active) {
-            Vec3 rel;
-            f32 size;
-            f32 my = gTrackMapMarkers[j].pos.y;
-            f32 mx = gTrackMapMarkers[j].pos.x;
-            rel.y = my - basis->origin.y;
-            rel.x = mx - basis->origin.x;
-            rel.z = 0.0f;
-            rel.z -= basis->origin.z;
-            MulVecT(&rel, &rel, &basis->basis);
-            {
-                f32 s = w / 2.0f / radius;
-                rel.x *= s;
-                rel.y *= s;
-                rel.z *= s;
-            }
-            if (PSVECDotProduct(&rel, &rel) > (w / 2.0f) * (w / 2.0f)) {
-                PSVECNormalize(&rel, &rel);
-                rel.x *= w / 2.0f;
-                rel.y *= w / 2.0f;
-                rel.z *= w / 2.0f;
-            }
-            size = GetPictureWidth(gTrackMapMarkers[j].art, gTrackMapMarkers[j].part);
-            f32 halfSize = size / 2.0f;
-            DrawArtPictureRect(gTrackMapMarkers[j].art, c.x + rel.x - halfSize, size * 0.5f + (c.y + rel.y), 0.0f, size, size, gTrackMapMarkers[j].part, -1);
+static inline void DrawPlacedMarker(const MapMarker& marker, PlainValMatrix* basis, f32 x, f32 y, f32 w, f32 h, f32 radius) {
+    Vec2 c;
+    c.x = x + w / 2.0f;
+    c.y = y - h / 2.0f;
+    if (marker.active) {
+        Vec3 rel;
+        f32 size;
+        f32 my = marker.pos.y;
+        f32 mx = marker.pos.x;
+        rel.y = my - basis->origin.y;
+        rel.x = mx - basis->origin.x;
+        rel.z = 0.0f;
+        rel.z -= basis->origin.z;
+        MulVecT(&rel, &rel, &basis->basis);
+        {
+            f32 s = w / 2.0f / radius;
+            rel.x *= s;
+            rel.y *= s;
+            rel.z *= s;
         }
+        if (PSVECDotProduct(&rel, &rel) > (w / 2.0f) * (w / 2.0f)) {
+            PSVECNormalize(&rel, &rel);
+            rel.x *= w / 2.0f;
+            rel.y *= w / 2.0f;
+            rel.z *= w / 2.0f;
+        }
+        size = GetPictureWidth(marker.art, marker.part);
+        f32 halfSize = size / 2.0f;
+        DrawArtPictureRect(marker.art, c.x + rel.x - halfSize, size * 0.5f + (c.y + rel.y), 0.0f, size, size, marker.part, -1);
     }
 }
 
@@ -426,7 +418,6 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
     int i;
     f32 scale;
     u32 color;
-    s32 j;  // placed-marker counter owned here, used by DrawPlacedMarkers by reference (ownership unproven)
 
     if (!map) {
         return;
@@ -574,7 +565,9 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
         }
     }
     Vec2 tp;  // Actual final truck-position workspace; writes remain at their original points.
-    DrawPlacedMarkers(&basis, x, y, w, h, radius, j);
+    for (int j = 0; j < sizeof(gTrackMapMarkers) / sizeof(gTrackMapMarkers[0]); j++) {
+        DrawPlacedMarker(gTrackMapMarkers[j], &basis, x, y, w, h, radius);
+    }
     DrawSelfIcon(map->trucks, view, x, y, w, h);
     {
         RaceCarRec* tr = GetRaceCarRec(GetViewCar(map->player));

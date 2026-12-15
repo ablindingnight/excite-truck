@@ -4,6 +4,7 @@
 // 2026-11-16): V2 (common.h) is the plain ctor-less form most units copy word by word; V2C adds the constructors the units
 // that build V2 values need (idealline, arenabnd), with the same layout.
 #include "game/common.h"
+#include "game/valvec3.h"
 #include <math.h>
 
 struct V2C : V2 {
@@ -16,7 +17,17 @@ struct V2C : V2 {
         x = ax;
         y = ay;
     }
+    void SetXZ(const ValVec3& v) {
+        x = v.x;
+        y = v.z;
+    }
 };
+
+// betarace.cpp holds the copy the linker kept. Helper name unproven
+inline void SetV2(V2& d, const V2& s) {
+    d.x = s.x;
+    d.y = s.y;
+}
 
 // Rotate a 2D vector in place, preserving x for the second component.
 static inline void Rotate2D(V2* v, f32 a) {
@@ -72,6 +83,13 @@ static inline f32 DistanceSquared2D(const A& a, const B& b) {
 static inline f32 Distance2D(const V2* a, const V2* b) {
     V2C d(a->x - b->x, a->y - b->y);
     return sqrt(d.x * d.x + d.y * d.y);
+}
+
+// The ground-plane point v as a 3D point at height 0 (minworld and placecar carried copies). Helper name unproven
+template <class O> inline void FromGround(O* o, const V2* v) {
+    o->x = v->x;
+    o->y = 0.0f;
+    o->z = v->y;
 }
 
 #endif

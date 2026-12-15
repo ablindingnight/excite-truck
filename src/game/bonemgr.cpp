@@ -7,8 +7,8 @@
 #include "game/common.h"
 #include "game/log.h"
 #include "game/moduletag.h"
-#include "game/vec3_init.h"
-#include "game/camframe34.h"
+#include "game/rvec.h"
+#include "game/rmtx.h"
 
 
 void* operator new(size_t size, const char* tag);
@@ -57,7 +57,7 @@ public:
     }
 };
 
-typedef Vec3Storage BVec;
+typedef RVec3 BVec;
 
 #include "game/mtx33.h"
 #include "game/mathutil.h"
@@ -126,7 +126,7 @@ public:
 u8 gBoneWordsChanged;
 BoneMgr* gBoneManager;
 BoneCmd* gLastBoneCmd;
-CamFrame34 gBoneMatrices[22];
+RMtx gBoneMatrices[22];
 BVec gBoneVectors[81];
 Mtx33 gBoneIdentityMatrix;
 u32 gBoneWords[4];
@@ -139,7 +139,7 @@ void CopyBoneVectors(int start, const BVec* src, int n) {
     }
 }
 
-void CopyBoneMatrices(int start, const CamFrame34* src, int n) {
+void CopyBoneMatrices(int start, const RMtx* src, int n) {
     for (int i = 0; i < n; i++) {
         gBoneMatrices[start + i] = src[i];
     }
@@ -195,9 +195,9 @@ BoneCmd* NewBoneVectorCmd(int start, const BVec* v, int n) {
     return m->NewCmd(start, v, n, sizeof(BVec), 0, 0);
 }
 
-BoneCmd* CreateCameraBoneCommand(int start, const CamFrame34* v, int n) {
+BoneCmd* CreateCameraBoneCommand(int start, const RMtx* v, int n) {
     BoneMgr* m = gBoneManager;
-    return m->NewCmd(start, v, n, sizeof(CamFrame34), 1, 0);
+    return m->NewCmd(start, v, n, sizeof(RMtx), 1, 0);
 }
 
 BoneCmd* fn_802DA918(f32 a, f32 b, f32 c) {

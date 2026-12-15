@@ -14,8 +14,6 @@
 #include <math.h>
 
 
-// CfVec: rvec.h's RVec3.
-
 
 // The camera record (cammgr/namedcam): game/camrec.h's CamRec (its pose at 0x58).
 #include "game/camrec.h"

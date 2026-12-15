@@ -178,7 +178,7 @@ int IsPointInBound(const Bound* b, f32 x, f32 y) {
     return crossings & 1;
 }
 
-V2 CalculateBoundCenter(const Bound* b) {
+V2C CalculateBoundCenter(const Bound* b) {
     V2C lo;
     V2C hi;
     const BoundPt* point = &b->pts[1];

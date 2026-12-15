@@ -29,11 +29,9 @@ struct PartSys;
 void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
 
-// TVec: rvec.h's RVec3.
 #include "game/mtx33.h"
 #include "game/tscale.h"
 
-// TPos: valvec3.h's ValVec3.
 struct TWheel {
     RVec3 local;  // offset 0x0
     ValVec3 world;  // offset 0xC

@@ -26,7 +26,6 @@ s32 mrCreateBoneVectorWordCommand(int a, void* buf, int size, int b, const void*
 extern const s16 lbl_80562E28;  // no flags
 extern u8 gAnimPointColorTexBuffer[];
 
-// Camera: vecmatrix.h's VecMatrix.
 extern "C" VecMatrix* GetCameraMatrix(void);
 
 #include "game/animslot.h"

@@ -74,7 +74,6 @@ struct Sw2 {
 #include "game/swfanim.h"
 
 
-// SwfPt: valvec3.h's ValVec3.
 void SwfAnim::DrawItem(const Sw2Item* item) {
     ValVec3 pts[4];
     SwfVtx v[4] __attribute__((aligned(16)));

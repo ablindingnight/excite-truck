@@ -62,7 +62,6 @@ void fn_801FFB70(void) {}
 
 }  // extern "C"
 
-// DMtx: common.h's PlainValMatrix (DVec3: valvec3.h's ValVec3).
 // One posed skeleton bone (CopyBoneSet output, 0x38 bytes).
 struct DBone {
     PlainValMatrix m;        // offset 0x0

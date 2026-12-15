@@ -59,6 +59,7 @@ struct ArtXform;  // artanim.cpp
 #include "game/artplayer.h"
 #include "game/resultscreen.h"
 #include "game/hudtextelem.h"
+#include "game/layoutart.h"
 
 extern f32 gPhysicsTime;  // time
 
@@ -93,15 +94,9 @@ extern "C" {
 void DrawBlendedTextElement(const TextElem* orig, const TextElem* item, const char* fmt, f32 t, ...);
 f32 GetTextElemWidth(const TextElem* item, const char* text);
 void DrawLayoutArtByName(ILayout* layout, const char* box, const char* set, int part);
-}  // extern "C"
-f32 Remap(float, float, float, float, float);
-extern "C" {
 void DrawLayoutArtPart(ILayout* layout, Box* item, const char* set, int part);
 void DrawTextElementf(TextElem* item, const char* fmt, ...);
 void DrawTextElemDefault(TextElem* item);
-}  // extern "C"
-void DrawText(ILayout*, const char*);
-extern "C" {
 void PrintLayoutText(ILayout* layout, const char* name, const char* fmt, ...);
 }
 
@@ -134,14 +129,7 @@ extern "C" {
 int CountPlayerRingEffects(int player);
 int CountRingsPassedByPlayer(const char* name, int player);
 s32 CountRingsNamed(const char* name);
-// Retail calls the out-of-line forms of GameSound::Playing and GameSound::Play here.
-#ifdef __MWERKS__
-int Playing__9GameSoundFv(GameSound* sound);
-void Play__9GameSoundFv(GameSound* sound);
-#else
-static inline int Playing__9GameSoundFv(GameSound* sound) { return sound->Playing(); }
-static inline void Play__9GameSoundFv(GameSound* sound) { sound->Play(); }
-#endif
+
 }
 
 static inline f32 Time(void);
@@ -170,12 +158,12 @@ extern "C" GameSound* CreateSound2D(const char* name, int a);
 
 template <class T>
 struct RArray : ArrayRef<T> {
-    RArray(int n, const char* tag);
+    RArray(int n, const char* tag) : ArrayRef<T>(new (tag) T[n], n) { buf = this->data; }
     ~RArray(void) { delete[] buf; }
-    T* Add(void);
-    void Push(const T& v);
-    int Count(void);
-    T* At(int i);
+    T* Add(void) { return &this->data[this->count++]; }
+    void Push(const T& v) { this->data[this->count++] = v; }
+    int Count(void) { return this->count; }
+    T* At(int i) { return &this->data[i]; }
     T* buf;     // offset 0xC
 };
 
@@ -302,7 +290,7 @@ public:
     virtual void Load(void);       // 0xC: spawns them
     virtual ~Arena(void);          // 0x10
     void Init(void);
-    void Setup(ValueNode* cfg);
+    void Setup(void);
     int CountFiles(ValueNode* cfg);
     int CountRingSets(void);
     void Step(PlayerData* player);
@@ -382,7 +370,6 @@ public:
     RingResults(void);
     ~RingResults(void) { Unload(); }
     void Update(int score, int rings, int bonus);
-    void Reset(void);
     void Load(void);
 };
 
@@ -518,92 +505,6 @@ inline Arena::~Arena(void) {
     delete stats;
 }
 
-
-// Declared before first use (standard C++: specialization before instantiation); defined after their first caller (emission order).
-template <> RArray<SetStat>::RArray(int n, const char* tag);
-template <> void RArray<SetStat>::Push(const SetStat& v);
-template <> int RArray<SetStat>::Count(void);
-template <> SetStat* RArray<SetStat>::At(int i);
-template <> RArray<ObjSet>::RArray(int n, const char* tag);
-template <> ObjSet* RArray<ObjSet>::Add(void);
-template <> int RArray<ObjSet>::Count(void);
-template <> ObjSet* RArray<ObjSet>::At(int i);
-
-// Loads every object file, counts the ring sets and builds the per-set stats. Name unproven.
-inline void Arena::Setup(ValueNode* cfg) {
-    char name[0x1E];
-    SafeSprintf(name, 0x1E, "object_file_0");
-    sets = new ("rc_object_sets") RArray<ObjSet>(CountFiles(cfg), "rc_object_files");
-    while (cfg->Has(name)) {
-        ValueTable* table = TryLoadValueTable(cfg->GetValue(name));
-        if (table) {
-            ValueNode* node;
-            for (int i = 0; (node = table->GetChild(i)) != 0; i++) {
-                sets->Add()->Load(node, &dynos.t);
-            }
-            FreeValueTable(table);
-        } else {
-            DebugPrint("FreestyleArenaMaster: can't load object file '%s'. Object load ceased.", name);
-            return;
-        }
-        SafeSprintf(name, 0x1E, "object_file_%d", ++nFiles);
-    }
-    nFiles = sets->Count();
-    nSets = CountRingSets();
-    stats = new ("rc_ringsetstats") RArray<SetStat>(nSets, "rc_ringsetstats");
-    for (int i = 0; i < nSets; i++) {
-        SetStat st;
-        st.done = 0;
-        st.best = -1;
-        st.time = -100.0f;
-        st.score = -100.0f;
-        stats->Push(st);
-    }
-}
-
-// Reads the time limit, then sets up the rings.
-void Arena::Init(void) {
-    ValueNode* cfg = GetRaceEventInfo()->vals;
-    if (cfg->Has("time_limit")) {
-        timer.Set(cfg->GetFloat("time_limit"));
-    } else {
-        timer.Set(120.0f);
-    }
-    Setup(cfg);
-}
-template <> inline void RArray<SetStat>::Push(const SetStat& v) { this->data[this->count++] = v; }
-template <> inline RArray<SetStat>::RArray(int n, const char* tag) : ArrayRef<SetStat>(new (tag) SetStat[n], n) { buf = this->data; }
-
-
-inline int Arena::CountRingSets(void) {
-    ValueNode* cfg = GetRaceEventInfo()->vals;
-    const char* key = (const char*)GetDifficultyTuningString("ring_file_key");
-    int found;
-    int n = 0;
-    if (cfg->Has(key)) {
-        ValueTable* table = TryLoadValueTable(cfg->GetValue(key));
-        if (table) {
-            do {
-                char prefix[0x1E];
-                int i;
-                found = 0;
-                SafeSprintf(prefix, 0x1E, "set_%i_", n);
-                for (i = 0; table->GetChild(i) != 0; i++) {
-                    if (!strcmp(table->GetChild(i)->GetName(), "ring_set") &&
-                        strstr(table->GetChild(i)->GetValue("name"), prefix)) {
-                        found = 1;
-                        n++;
-                        break;
-                    }
-                }
-            } while (found);
-            FreeValueTable(table);
-        }
-    }
-    return n;
-}
-template <> inline int RArray<ObjSet>::Count(void) { return this->count; }
-
 static inline int CountInfos(ValueNode* set) {
     ValueNode* node;
     int n = 0;
@@ -628,7 +529,7 @@ static inline int CountTeles(ValueNode* set) {
     return n;
 }
 
-u8 ObjSet::Load(ValueNode* set, ValueTable** dynos) {
+inline u8 ObjSet::Load(ValueNode* set, ValueTable** dynos) {
     ValueNode* node;
     infos = new ("ObjectInfo") IArray<ObjInfo>(CountInfos(set), "rc_object_info");
     teles = new ("ObjectTeleport") IArray<ObjTeleport>(CountTeles(set), "rc_object_teleport");
@@ -682,8 +583,6 @@ u8 ObjSet::Load(ValueNode* set, ValueTable** dynos) {
     loaded = ok;
     return ok;
 }
-template <> inline ObjSet* RArray<ObjSet>::Add(void) { return &this->data[this->count++]; }
-template <> inline RArray<ObjSet>::RArray(int n, const char* tag) : ArrayRef<ObjSet>(new (tag) ObjSet[n], n) { buf = this->data; }
 
 inline int Arena::CountFiles(ValueNode* cfg) {
     char name[0x1E];
@@ -696,7 +595,76 @@ inline int Arena::CountFiles(ValueNode* cfg) {
     return n;
 }
 
-void ArenaTimer::Set(f32 t) { limit = t; }
+inline int Arena::CountRingSets(void) {
+    ValueNode* cfg = GetRaceEventInfo()->vals;
+    const char* key = (const char*)GetDifficultyTuningString("ring_file_key");
+    int found;
+    int n = 0;
+    if (cfg->Has(key)) {
+        ValueTable* table = TryLoadValueTable(cfg->GetValue(key));
+        if (table) {
+            do {
+                char prefix[0x1E];
+                int i;
+                found = 0;
+                SafeSprintf(prefix, 0x1E, "set_%i_", n);
+                for (i = 0; table->GetChild(i) != 0; i++) {
+                    if (!strcmp(table->GetChild(i)->GetName(), "ring_set") &&
+                        strstr(table->GetChild(i)->GetValue("name"), prefix)) {
+                        found = 1;
+                        n++;
+                        break;
+                    }
+                }
+            } while (found);
+            FreeValueTable(table);
+        }
+    }
+    return n;
+}
+
+inline void ArenaTimer::Set(f32 t) { limit = t; }
+
+// Reads the time limit, loads every object file, counts the ring sets and builds the per-set stats. Name unproven.
+inline void Arena::Setup(void) {
+    char name[0x1E];
+    ValueNode* cfg = GetRaceEventInfo()->vals;
+    if (cfg->Has("time_limit")) {
+        timer.Set(cfg->GetFloat("time_limit"));
+    } else {
+        timer.Set(120.0f);
+    }
+    SafeSprintf(name, 0x1E, "object_file_0");
+    sets = new ("rc_object_sets") RArray<ObjSet>(CountFiles(cfg), "rc_object_files");
+    while (cfg->Has(name)) {
+        ValueTable* table = TryLoadValueTable(cfg->GetValue(name));
+        if (table) {
+            ValueNode* node;
+            for (int i = 0; (node = table->GetChild(i)) != 0; i++) {
+                sets->Add()->Load(node, &dynos.t);
+            }
+            FreeValueTable(table);
+        } else {
+            DebugPrint("FreestyleArenaMaster: can't load object file '%s'. Object load ceased.", name);
+            return;
+        }
+        SafeSprintf(name, 0x1E, "object_file_%d", ++nFiles);
+    }
+    nFiles = sets->Count();
+    nSets = CountRingSets();
+    stats = new ("rc_ringsetstats") RArray<SetStat>(nSets, "rc_ringsetstats");
+    for (int i = 0; i < nSets; i++) {
+        SetStat st;
+        st.done = 0;
+        st.best = -1;
+        st.time = -100.0f;
+        st.score = -100.0f;
+        stats->Push(st);
+    }
+}
+
+void Arena::Init(void) { Setup(); }
+
 
 PlayerData** PlayerList::Push(PlayerData* const& player) {
     PlayerData** slot = &data[count++];
@@ -954,20 +922,20 @@ inline void Arena::Step(PlayerData* player) {
                     difficulty = 2;
                 }
                 if (sRingHit) {
-                    if (Playing__9GameSoundFv(sRingHit)) {
+                    if (sRingHit->Playing()) {
                         StopGameSound(sRingHit);
                     }
-                    Play__9GameSoundFv(sRingHit);
+                    sRingHit->Play();
                 }
                 if (sCheerHit) {
-                    if (Playing__9GameSoundFv(sCheerHit)) {
+                    if (sCheerHit->Playing()) {
                         StopGameSound(sCheerHit);
                     }
-                    Play__9GameSoundFv(sCheerHit);
+                    sCheerHit->Play();
                 }
                 if (stats->At(curSet)->best == 10 || stats->At(curSet)->best == 15) {
                     if (sLongCheer) {
-                        Play__9GameSoundFv(sLongCheer);
+                        sLongCheer->Play();
                     }
                 }
             } else {
@@ -1155,8 +1123,6 @@ inline int Arena::PointValue(void) {
         return 0;
     }
 }
-template <> inline int RArray<SetStat>::Count(void) { return this->count; }
-template <> inline SetStat* RArray<SetStat>::At(int i) { return &this->data[i]; }
 
 
 inline void Arena::ShowSetGems(void) {
@@ -1219,7 +1185,6 @@ inline void ObjSet::Reset(void) {
         teles->data[i].b30 = 0;
     }
 }
-template <> inline ObjSet* RArray<ObjSet>::At(int i) { return &this->data[i]; }
 
 inline void Arena::Deactivate(int i) {
     char name[0x1E];
@@ -1267,27 +1232,6 @@ inline void RingChalMaster::LoadOverlays(void) {
     results.Open();
 }
 
-inline void RingResults::Reset(void) {
-    state = 0;
-    start = -1.0f;
-    accept_skip = 1;
-    continue_pressed = 0;
-    noBonus = 0;
-    time_left_event = 0;
-    time_bonus_event = 0;
-    grade_event = 0;
-    final_score_event = 0;
-    if (layout) {
-        layout->StopAll();
-    }
-    StopSound(sBonus);
-    StopSound(sNoBonus);
-    StopSound(result_sound);
-    result_sound_played = 0;
-    StopSound(transition_sound);
-    StopSound(levelup_sound);
-    StopSound(timeout_sound);
-}
 
 inline int RingChalMaster::DrawIntro(int view) {
     f32 t = GetRaceProgress()->time;
@@ -1704,17 +1648,17 @@ inline void RingChalMaster::DrawRings(void) const {
                         Box star;
                         star = *starScore;
                         if (dt < a) {
-                            f32 k = Remap(0.05f * j, 0.2f + 0.05f * j, 0.0f, 1.0f, dt);
-                            star.pos.x = LerpFloat(sx, x0 + j * star.w, Ease(k));
-                            star.pos.y = LerpFloat(sy, y0, Ease(k));
+                            f32 k = LerpRange(0.05f * j, 0.2f + 0.05f * j, 0.0f, 1.0f, dt);
+                            star.pos.x = Lerp(sx, x0 + j * star.w, Ease(k));
+                            star.pos.y = Lerp(sy, y0, Ease(k));
                             ALPHA(star.color, k);
                         } else if (dt > 0.3f + a + 0.05f * j && dt - (0.3f + a) < b) {
                             f32 u = dt - a - 0.3f;
                             if (u > 0.05f * j) {
-                                f32 k = Remap(0.0f, 0.25f, 0.0f, 1.0f, u - 0.05f * j);
-                                f32 k2 = Remap(0.0f, 0.2f, 0.0f, 1.0f, u - 0.05f * j);
-                                star.pos.x = LerpFloat(x0 + j * star.w, cx, k);
-                                star.pos.y = LerpFloat(y0, cy, k);
+                                f32 k = LerpRange(0.0f, 0.25f, 0.0f, 1.0f, u - 0.05f * j);
+                                f32 k2 = LerpRange(0.0f, 0.2f, 0.0f, 1.0f, u - 0.05f * j);
+                                star.pos.x = Lerp(x0 + j * star.w, cx, k);
+                                star.pos.y = Lerp(y0, cy, k);
                                 ALPHA(star.color, 1.0f - k2);
                             }
                         } else {
@@ -1726,8 +1670,8 @@ inline void RingChalMaster::DrawRings(void) const {
                     }
                 }
                 if (dt < 0.2f) {
-                    f32 k = Remap(0.0f, 0.2f, 0.0f, 1.0f, dt);
-                    txt.scale = LerpFloat(4.0f, txt.scale, k);
+                    f32 k = LerpRange(0.0f, 0.2f, 0.0f, 1.0f, dt);
+                    txt.scale = Lerp(4.0f, txt.scale, k);
                     ALPHA(txt.color, k);
                 }
             }
@@ -1736,11 +1680,11 @@ inline void RingChalMaster::DrawRings(void) const {
             Box hl;
             f32 k;
             hl = icon;
-            k = Remap(0.0f, 0.75f, 0.0f, 1.0f, arena.star_pulse_time);
-            hl.w = LerpFloat(icon.w, 2.5f * icon.w, k);
-            hl.h = LerpFloat(icon.h, 2.5f * icon.h, k);
-            hl.pos.x = LerpFloat(icon.pos.x, icon.pos.x - (2.5f * icon.w - icon.w) / 2.0f, k);
-            hl.pos.y = LerpFloat(icon.pos.y, icon.pos.y - (2.5f * icon.h - icon.h) / 2.0f, k);
+            k = LerpRange(0.0f, 0.75f, 0.0f, 1.0f, arena.star_pulse_time);
+            hl.w = Lerp(icon.w, 2.5f * icon.w, k);
+            hl.h = Lerp(icon.h, 2.5f * icon.h, k);
+            hl.pos.x = Lerp(icon.pos.x, icon.pos.x - (2.5f * icon.w - icon.w) / 2.0f, k);
+            hl.pos.y = Lerp(icon.pos.y, icon.pos.y - (2.5f * icon.h - icon.h) / 2.0f, k);
             ALPHA(hl.color, 1.0f - k);
             DrawLayoutArtPart(l, &hl, "star_art", 0);
         }
@@ -1756,14 +1700,14 @@ inline void RingChalMaster::DrawRings(void) const {
                 TextElem m = *msg;
                 if (dt < 0.1f) {
                     f32 k;
-                    if (!Playing__9GameSoundFv(arena.sMissFlag)) {
-                        Play__9GameSoundFv(arena.sMissFlag);
+                    if (!arena.sMissFlag->Playing()) {
+                        arena.sMissFlag->Play();
                     }
-                    k = Remap(0.0f, 0.1f, 0.0f, 1.0f, dt);
-                    m.scale = LerpFloat(10.0f, m.scale, k);
+                    k = LerpRange(0.0f, 0.1f, 0.0f, 1.0f, dt);
+                    m.scale = Lerp(10.0f, m.scale, k);
                     ALPHA(m.color, k);
                 } else if (dt > 1.6f) {
-                    f32 k = Remap(1.5f, 1.6f, 0.0f, 1.0f, dt);
+                    f32 k = LerpRange(1.5f, 1.6f, 0.0f, 1.0f, dt);
                     ALPHA(m.color, 1.0f - k);
                 }
                 DrawTextElemDefault(&m);
@@ -1773,15 +1717,15 @@ inline void RingChalMaster::DrawRings(void) const {
                 f32 d2 = dt - 1.7f;
                 if (d2 < 0.1f) {
                     f32 k;
-                    if (!Playing__9GameSoundFv(arena.sMissFlag)) {
-                        Play__9GameSoundFv(arena.sMissFlag);
+                    if (!arena.sMissFlag->Playing()) {
+                        arena.sMissFlag->Play();
                     }
-                    k = Remap(0.0f, 0.1f, 0.0f, 1.0f, d2);
-                    n.scale = LerpFloat(10.0f, n.scale, k);
+                    k = LerpRange(0.0f, 0.1f, 0.0f, 1.0f, d2);
+                    n.scale = Lerp(10.0f, n.scale, k);
                     ALPHA(n.color, k);
                 } else if (d2 > 1.6f) {
-                    f32 k = Remap(1.6f, 1.7f, 0.0f, 1.0f, d2);
-                    n.scale = LerpFloat(n.scale, 10.0f, k);
+                    f32 k = LerpRange(1.6f, 1.7f, 0.0f, 1.0f, d2);
+                    n.scale = Lerp(n.scale, 10.0f, k);
                     ALPHA(n.color, 1.0f - k);
                 }
                 DrawTextElemDefault(&n);
@@ -1792,8 +1736,8 @@ inline void RingChalMaster::DrawRings(void) const {
         Box arrow;
         arrow = *arrowIcon;
         if (arena.curSet > 0) {
-            f32 k = Remap(0.0f, 0.1f, 0.0f, 1.0f, Time() - arena.stats->At(arena.curSet - 1)->time);
-            arrow.pos.y = LerpFloat(arrowIcon->pos.y + (arena.curSet - 1) * 40, arrowIcon->pos.y + arena.curSet * 40, Ease(k));
+            f32 k = LerpRange(0.0f, 0.1f, 0.0f, 1.0f, Time() - arena.stats->At(arena.curSet - 1)->time);
+            arrow.pos.y = Lerp(arrowIcon->pos.y + (arena.curSet - 1) * 40, arrowIcon->pos.y + arena.curSet * 40, Ease(k));
         }
         DrawLayoutArtPart(l, &arrow, "arrow_art", 0);
     }
@@ -1820,26 +1764,26 @@ inline void RingChalMaster::DrawRings(void) const {
                 if (d <= 0.15f) {
                     f32 k;
                     if (arena.stats->At(arena.curSet - 1)->done) {
-                        if (!Playing__9GameSoundFv(arena.sLevelUp)) {
-                            Play__9GameSoundFv(arena.sLevelUp);
+                        if (!arena.sLevelUp->Playing()) {
+                            arena.sLevelUp->Play();
                         }
                     } else {
-                        if (!Playing__9GameSoundFv(arena.sFail)) {
-                            Play__9GameSoundFv(arena.sFail);
+                        if (!arena.sFail->Playing()) {
+                            arena.sFail->Play();
                         }
                     }
-                    k = Remap(0.0f, 0.15f, 0.0f, 1.0f, d);
+                    k = LerpRange(0.0f, 0.15f, 0.0f, 1.0f, d);
                     ALPHA(nx.color, k);
-                    nx.w = LerpFloat(10.0f * next->w, next->w, k);
-                    nx.h = LerpFloat(10.0f * next->h, next->h, k);
-                    nx.pos.x = LerpFloat(next->pos.x - 10.0f * next->w / 2.0f, next->pos.x, k);
-                    nx.pos.y = LerpFloat(next->pos.y - 10.0f * next->h / 2.0f, next->pos.y, k);
+                    nx.w = Lerp(10.0f * next->w, next->w, k);
+                    nx.h = Lerp(10.0f * next->h, next->h, k);
+                    nx.pos.x = Lerp(next->pos.x - 10.0f * next->w / 2.0f, next->pos.x, k);
+                    nx.pos.y = Lerp(next->pos.y - 10.0f * next->h / 2.0f, next->pos.y, k);
                 }
                 if (d > 1.35f) {
-                    f32 k = Remap(1.35f, 1.7f + 0.2f, 0.0f, 1.0f, d);
-                    nx.pos.x = LerpFloat(next->pos.x, target->pos.x, Ease(k));
-                    nx.pos.y = LerpFloat(next->pos.y, target->pos.y, Ease(k));
-                    ALPHA(tr.color, 1.0f - Remap(1.5f, 1.65f, 0.0f, 1.0f, d));
+                    f32 k = LerpRange(1.35f, 1.7f + 0.2f, 0.0f, 1.0f, d);
+                    nx.pos.x = Lerp(next->pos.x, target->pos.x, Ease(k));
+                    nx.pos.y = Lerp(next->pos.y, target->pos.y, Ease(k));
+                    ALPHA(tr.color, 1.0f - LerpRange(1.5f, 1.65f, 0.0f, 1.0f, d));
                 }
                 switch (arena.stats->At(arena.curSet)->best) {
                 case 15:

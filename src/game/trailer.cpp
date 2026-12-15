@@ -262,18 +262,12 @@ struct HitchMsg {
     u8 pad24[0x54 - 0x24];
 };
 
-// Helper name unproven.
-static inline void SubR(RVec3* o, const RVec3* a, const RVec3* b) {
-    o->x = a->x - b->x;
-    o->y = a->y - b->y;
-    o->z = a->z - b->z;
-}
 // inline: only the vtable refers to it, so it is generated after the table (retail's "regluing" string follows
 // __vt__7Trailer; FACTS 2026-11-16 deferred functions).
 inline void Trailer::Update(void) {
     RVec3 torque;
     RVec3 dav;
-    SubR(&dav, &avel, &car->avel);
+    SubVec(&dav, &avel, &car->avel);
     torque.y = dav.y;
     torque.y *= -Ft(Lbf(3000.0f));
     torque.z = 0.0f;

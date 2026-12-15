@@ -273,7 +273,7 @@ void CarSound::Update() {
     }
 
     if (boostSound != 0) {
-        int hit = vehicle->boostTime > 0.001f;
+        int hit = vehicle->IsBoosting();
         if (hit) {
             flashLevel = 1.0f;
         } else {

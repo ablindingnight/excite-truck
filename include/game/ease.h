@@ -9,13 +9,14 @@
 inline f32 Ease(f32 x) {
     if (x < -1.0f) {
         return -1.0f;
-    } else if (x > 1.0f) {
-        return 1.0f;
-    } else if (x > 0.0f) {
-        return x * (-2.0f * x * x) + 3.0f * x * x;
-    } else {
-        return x * (-2.0f * x * x) - 3.0f * x * x;
     }
+    if (x > 1.0f) {
+        return 1.0f;
+    }
+    if (x > 0.0f) {
+        return -2.0f * x * x * x + 3.0f * x * x;
+    }
+    return -2.0f * x * x * x - 3.0f * x * x;
 }
 
 #endif

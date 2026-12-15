@@ -5,6 +5,7 @@
 // Talks to: cammgr, camframe, phystask, loading, ground.
 #include <stdio.h>
 #include "game/common.h"
+#include "game/heading.h"
 #include "game/phystask.h"
 #include "game/ground.h"
 #include "game/log.h"
@@ -12,7 +13,7 @@
 #include "game/carbody.h"
 #include "game/camblend.h"
 #include <revolution/MTX/vec.h>
-#include "game/camframe34.h"
+#include "game/rmtx.h"
 #include <string.h>
 #include "game/camrec.h"
 #include "game/math_types.h"
@@ -75,7 +76,7 @@ static CamShot gNamedCamTransitions[4];
 static NamedCam gLiveNamedCam;
 static NamedCam gNamedCams[48];
 static CamRec gReturnCamRecords[4];
-static CamFrame34 lbl_804A1500[4];
+static RMtx lbl_804A1500[4];
 
 extern f32 gPhysicsTime;
 extern f32 __float_epsilon[];  // FLT_EPSILON
@@ -521,7 +522,7 @@ static inline void CalculateChaseCam(CamRec* camera, int slot, CamPose* frame, f
     frame->origin.x = camera->carFrame.origin.x;
     frame->origin.y = camera->carFrame.origin.y;
     frame->origin.z = camera->carFrame.origin.z;
-    f32 yaw = Atan2F(camera->carFrame.basis.z.x, camera->carFrame.basis.z.z);
+    f32 yaw = Heading(camera->carFrame);
     Mat3* rot = &frame->Mat();
     f32 cy = CosF(yaw);
     f32 sy = SinF(yaw);

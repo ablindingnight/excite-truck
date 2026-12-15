@@ -176,7 +176,6 @@ void EndStripDraw(void);
 int IsSphereOnScreen(const Vec* center, f32 radius);
 }
 
-// WaterFrame: vecmatrix.h's VecMatrix.
 void* operator new(size_t size, const char* name);
 void* operator new[](size_t size, const char* name);
 

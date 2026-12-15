@@ -3,7 +3,7 @@
 // A device sound: one voice a Mixer creates (mixer.cpp's NullSound, voicesnd's VoiceSound). sound.cpp's game
 // sounds drive one through this interface. One declaration for every unit (port ODR work, 2026-11-16). The vfXX
 // names are unproven; vf14 rebinds the voice to another sample (VoiceSound's "voicesnd: Can't rebind to %s"), the
-// base returns 0 (collisionsound.cpp's fn_801B3FD0). mixer.cpp and collisionsound.cpp still declare their own
+// base returns 0 (collisionsound.cpp's Sound::Rebind). mixer.cpp and collisionsound.cpp still declare their own
 // copies: retail's local __vt__5Sound in mixer needs every virtual inline there, while this declaration's
 // out-of-line vf14/vf44.. would make collisionsound emit the vtable (see handoff PORT_ODR_NAMES).
 //
@@ -49,7 +49,7 @@ public:
     virtual ~GameSound(void);
     virtual void Update(Listener* listeners, int n);
     virtual void Apply(Listener* l, int n);
-    virtual void PreUpdate(Listener* l, int n);
+    virtual void PreUpdate(const Listener* l, int n);
 
     void Cull(Listener* l, int n);
     void Step(Listener* l, int n);
@@ -121,7 +121,7 @@ public:
     Sound3D(const char* name, int cls, ValVec3* vel, ValVec3* pos);
     virtual ~Sound3D(void) {}
     virtual void Update(Listener* listeners, int n);
-    virtual void PreUpdate(Listener* listeners, int n);
+    virtual void PreUpdate(const Listener* listeners, int n);
     static void* operator new(size_t size, const char* tag);
     static void operator delete(void* p);
 

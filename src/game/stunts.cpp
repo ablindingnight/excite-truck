@@ -22,6 +22,7 @@
 #include "game/sound.h"
 #include "game/arrayref.h"
 #include "game/raceopts.h"
+#include "game/round.h"
 #include <revolution/MTX/vec.h>
 #include "game/carbody.h"
 #include "game/stopsound.h"
@@ -619,8 +620,6 @@ inline void TimedTracker::StopTimed(const RaceCarRec* race_car, int achievement)
 }
 inline void AirTracker::Stop(const RaceCarRec* race_car) { StopTimed(race_car, 3); }
 
-// RaceCarVec: valvec3.h's ValVec3.
-
 inline void PlaySound(GameSound* sound) {
     sound->start = 1;
     sound->loop = 0;
@@ -722,8 +721,6 @@ struct CloseCallSlot {
 
 extern f32 gPhysicsTime;  // race clock
 extern f32 gCloseCallSpeed;  // close-call speed
-
-f32 Max(f32 a, f32 b);  // out-of-line max (0x801429D0)
 
 // Near misses with other cars ("close call", "turbo close call" while boosting).
 namespace {
@@ -835,9 +832,9 @@ public:
 inline f32 CountTracker::RateCount(const RaceCarRec* race_car) {
     f32 r;
     int full;
-    timer = Max(0.0f, timer - 0.016683351f);
+    timer = MaxF(0.0f, timer - 0.016683351f);
     if (!race_car->Air() && !Grounded()) {
-        timer = Max(timer, 2.0f * 0.016683351f);
+        timer = MaxF(timer, 2.0f * 0.016683351f);
     }
     r = 0.0f;
     full = 0;
@@ -920,7 +917,7 @@ inline f32 CloseCallTracker::Rate(const RaceCarRec* race_car) {
         flags = 0;
         b2D0 = 1;
         boost = 1;
-        if ((race_car->boostTime > 0.001f) == 0 && race_car->usingBoost == 0) {
+        if (!race_car->IsBoosting() && race_car->usingBoost == 0) {
             boost = 0;
         }
         if (boost || race_car->airborne == 0) {
@@ -962,7 +959,7 @@ inline f32 CloseCallTracker::Rate(const RaceCarRec* race_car) {
     }
     if (n > 0) {
         int boost = 1;
-        if ((race_car->boostTime > 0.001f) == 0 && race_car->usingBoost == 0) {
+        if (!race_car->IsBoosting() && race_car->usingBoost == 0) {
             boost = 0;
         }
         if (!boost && race_car->airborne > 0) {
@@ -1029,8 +1026,6 @@ int FindGroundLayersAt(void* q, f32 x, f32 z, int* out, f32 min_height, int capa
 extern "C" {
 void RouteSoundToPlayer(GameSound* sound, int player, int on);
 }
-
-inline s32 Round(f32 x) { return x < 0.0f ? x - 0.5f : x + 0.5f; }
 
 // One-shot stunts reported with a value (crashes).
 struct ThrowTarget {

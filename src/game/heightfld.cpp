@@ -21,7 +21,6 @@ void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
 
 
-// GVec: valvec3.h's ValVec3.
 // A 32x32 tile of the ground (0x894).
 struct GTile {
     f32 base;        // offset 0x0

@@ -23,7 +23,6 @@ struct PartSys;
 
 void* operator new[](size_t size, const char* tag);
 
-// PartVec: rvec.h's RVec3.
 // What an emitter fires from: position, velocity, a sound/slot handle and the emitter id.
 struct Spawn {
     RVec3 pos;   // offset 0x0
@@ -105,7 +104,6 @@ struct SpawnParams {
     ValPoint v;     // offset 0x24
 };
 
-// ViewState: common.h's PlainValMatrix.
 #include "game/tarray.h"
 
 #include "game/tfixed.h"

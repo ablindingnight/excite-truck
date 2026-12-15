@@ -15,6 +15,7 @@
 struct RVec3;
 struct RMtx;  // game/rmtx.h (the shape's frame; was CFrame)
 class CollVolume;
+class RigidBody;
 
 // The all-pure interface the shape base derives from (its table is the 14 zero words after CollShape's, 0x80333BE8,
 // in sphcoll's .data). Every polymorphic base makes each unit that constructs a shape emit the base's table as weak
@@ -62,6 +63,7 @@ inline CollShapeIface::~CollShapeIface(void) {}
 
 class CollShape : public CollShapeIface {
 public:
+    RigidBody* Body(void) { return (RigidBody*)owner; }
     CollShape(void) {}  // fields set by the builder (betarace's spin box)
     CollShape(u32 data, u32 swap);  // from file data, byte-swapped when `swap`
     // Parameter form, inlined into every builder; store order as mutphob's copy (the only order that keeps

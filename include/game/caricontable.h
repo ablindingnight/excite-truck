@@ -5,6 +5,7 @@
 // for every unit (port ODR work, 2026-11-16). Class and helper names unproven; field names follow the .val keys.
 #include <string.h>
 #include "game/common.h"
+#include "game/strcopy.h"
 #include "game/valtable.h"
 #include "game/strcopy.h"
 
@@ -21,16 +22,11 @@ template <int N> struct IconName {
     char text[N];
     operator char*() { return text; }
     operator const char*() const { return text; }
-    static void CopyTail(const char* s, int n, char* d) {
-        while ((*d++ = *s++) != 0) {
-            if (--n <= 0) { d[-1] = 0; break; }
-        }
-    }
     void Append(const char* s) {
         char* d = text;
         int n = N;
         while (*d) { n--; d++; }
-        if (n > 0) { CopyTail(s, n, d); }
+        if (n > 0) { SafeStrCopy(d, s, n); }
     }
 };
 

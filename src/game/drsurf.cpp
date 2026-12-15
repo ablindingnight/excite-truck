@@ -32,7 +32,6 @@
 
 // GXVtxDescList: the SDK's.
 
-// SkinMtx: common.h's PlainValMatrix.
 extern "C" {
 int fn_802DAC64(void);
 void SetAlphaPassState(int pass);
@@ -1138,14 +1137,13 @@ void ShutdownVertexFormats(void) {
     DebugPrint("total ymorph verts = %d", gYMorphVertexCount);
 }
 
-// ColPos: valvec3.h's ValVec3.
 struct ColVtx {
     ValVec3 pos;  // offset 0x0
     u32 color;    // offset 0xC
     f32 u, v;     // offset 0x10
 };
 
-void DrawColVtxTriangles(ColVtx* __restrict verts, int unused, u16* __restrict idx, int n) {
+void DrawColVtxTriangles(const ColVtx* verts, int unused, const u16* idx, int n) {
     gGxLightingOn = 0;
     gGxTexState.lmap = 0;
     gGxTexState.mode = 0;

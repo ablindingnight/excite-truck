@@ -160,7 +160,6 @@ Task* gCurrentTutorialTask;  // current task
 s32 gTutorialChallengeIndex;    // current challenge index
 TaskList gTutorialChallenges;
 
-// TVec3: valvec3.h's ValVec3.
 typedef V2 TVec2; // Shared actual ParseBoundPoints point storage.
 
 typedef Bound TPath; // Shared actual producer: n at0, cap at4, points at8.
@@ -228,7 +227,6 @@ struct HelpPage {
 };
 
 // A token to collect: a point (coin) or a line to cross.
-// EVec3: rvec.h's RVec3.
 struct TutorialToken {
     TutorialToken(void) {}
     ValVec3 pos;      // offset 0x0

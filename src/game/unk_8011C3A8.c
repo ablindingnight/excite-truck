@@ -1210,7 +1210,7 @@ void FastmIDCT8x8WithMotion(u8 *dst, s32 stride, s16 *block, s32 q, u8 *src, s32
 // `step` is the block-map step per block (1 for luma, which shares map entries between block pairs, 2 for
 // chroma). Stores the number of skipped blocks whose map entry was clear in *skipped and returns the end of the
 // plane's data. Structure cross-checked against n100f's ExpandPlane (reference only).
-u32 *ExpandPlane(u8 *dstIn, u8 *prevIn, u32 width, u32 height, s32 pitch, u32 *data, s32 keyframe, u8 *blockMapIn,
+u32 *ExpandPlane(void *dstIn, void *prevIn, u32 width, u32 height, s32 pitch, u32 *data, s32 keyframe, void *blockMapIn,
                  s32 blocksWide, u32 step, void **bufs, u32 flags, u32 *skipped) {
     BinkColorTrees8011 trees;
     s16 block[64];
@@ -1227,8 +1227,6 @@ u32 *ExpandPlane(u8 *dstIn, u8 *prevIn, u32 width, u32 height, s32 pitch, u32 *d
     BitReader8011 bits;
     s32 x;
     u32 y;
-    /* Local copies unproven as text, proven as numbering: retail colours dst, blockMap and prev between y and
-       skipCount (r22, r21, r20), above bufs/step/pitch, which only locals declared here do (Bink session). */
     u8 *dst;
     u8 *blockMap;
     u8 *prev;

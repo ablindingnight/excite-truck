@@ -25,6 +25,11 @@
 #include "game/ilayout.h"
 #include "game/textelem.h"
 #include "game/v2.h"
+#include "game/lerpv2.h"
+#include "game/nearzero.h"
+#include "game/mathutil.h"
+#include "game/layoutart.h"
+#include "game/artelemcopy.h"
 #include "game/raceopts.h"
 #include "game/gart.h"
 #include <revolution/MTX/vec.h>
@@ -47,19 +52,7 @@ extern RaceCarRec* gCarBodies[8];
 extern s32 gCarBodyCount;  // number of cars
 extern f32 gPhysicsTime;  // race time
 extern s32 gScreenWidth;  // screen width
-extern f32 __float_epsilon[];
 }
-
-// Out-of-line copies of shared inline helpers (defined in other units; called, not inlined, by retail).
-int NearZero(f32 x);
-void DrawText(ILayout* layout, const char* name);
-void SetV2(V2& d, const V2& s);
-f32 Remap(f32 x0, f32 x1, f32 y0, f32 y1, f32 x);
-
-
-f32 Clamp(f32 x, f32 lo, f32 hi);
-f32 Max(f32 a, f32 b);
-V2 LerpV2(const V2& a, const V2& b, f32 t);
 
 void* operator new(size_t size, const char* tag);
 
@@ -151,6 +144,7 @@ public:
     virtual void Reset(void);
     virtual void Update(void);
     virtual void End(void);
+    int DrawGauge(int view);
 
     CrashState cars[8];      // offset 0x4
     ILayout* layout;         // offset 0xE4
@@ -176,113 +170,96 @@ f32 gCrashRecoveryWindow = 1.5f;   // crash recovery window
 
 static inline int IsTutorialCrash(void) { return GetPhysicsRaceOpts()->type == kEventZone; }
 
-inline RaceCarRec* Car(int i);
-inline void DrawArt(ArtElem* art_elem, s32 tex);
-inline void DrawArt(ILayout* layout, const char* name, s32 tex);
-inline f32 Fmod(f32 a, f32 b);
-inline void DrawArt(ILayout* l, const char* name, u32 color, s32 tex);
+inline void DrawArt(ArtElem* art_elem, s32 tex) { DrawArtElem(art_elem, -1, tex); }
+
+inline void DrawArt(ILayout* layout, const char* name, s32 tex) { DrawArtElem(layout->FindArt(name), -1, tex); }
+
+inline f32 Fmod(f32 a, f32 b) { return fmod(a, b); }
+
+inline RaceCarRec* Car(int i) { return gCarBodies[i]; }
 
 extern "C" {
 
 void InitializeCrashMode(void) { new ("crashmode") CrashMode(); }
-
-static inline void DrawFill(CrashMode* m, ArtElem* left_fill, ArtElem* right_fill, f32 fill) {
-    f32 split = left_fill->w / (left_fill->w + right_fill->w);
-    f32 left_fraction = Remap(0.0f, split, 0.0f, 1.0f, fill);
-    f32 right_fraction = Remap(split, 1.0f, 0.0f, 1.0f, fill);
-    ArtElem fill_elem(*left_fill);
-    fill_elem.w *= left_fraction;
-    fill_elem.u1 *= left_fraction;
-    DrawArtElem(&fill_elem, -1, m->boostTex);
-    fill_elem = *right_fill;
-    fill_elem.w *= right_fraction;
-    fill_elem.u1 *= right_fraction;
-    DrawArtElem(&fill_elem, -1, m->boostTex);
-}
 
 // Stripped helper (name unproven): retail pools 3.0f FIRST in .sdata2, before this unit's first float user below.
 // A never-called static function is dropped by the compiler but keeps its constant in creation order (FACTS:
 // strings/constants of linker-stripped functions, romfont); DrawWhiteout and Update compute the same window inline.
 static f32 PumpWindow(void) { return gCrashRecoveryWindow / 3.0f; }
 
-int DrawBoostGauge(int view) {
-    TextElem* out;
-    TextElem* text;
-    ArtElem* left_fill;
-    ArtElem* right_fill;
-    ArtElem* art_elem;
-    ArtElem* down_arrow;
-    int car;
-    CrashMode* m;
-    CrashState* crash_state;
-    f32 dur;
-    f32 left;
-    f32 fade;
-    f32 fill;
-    m = gCrashMode;
-    car = GetViewCar(view);
+inline int CrashMode::DrawGauge(int view) {
+    int car = GetViewCar(view);
     if (NearZero(Car(car)->F2690())) {
         return 0;
     }
     if (GetViewCount() > 1) {
-        DrawText(m->layout, "crashed");
+        DrawText(layout, "crashed");
         return 1;
     }
-    crash_state = &m->cars[car];
-    m->layout->Edit();
-    fill = Clamp(crash_state->pump, 0.0f, 1.0f);
-    dur = gCrashRecoveryWindow / GetSlowMotionScale();
-    fade = dur / 7.0f;
+    CrashState* crash_state = &cars[car];
+    layout->Edit();
+    f32 fill = Clamp(crash_state->pump, 0.0f, 1.0f);
+    f32 dur = gCrashRecoveryWindow / GetSlowMotionScale();
+    f32 fade = dur / 7.0f;
     f32 now = GetWorldTime();
-    left = Max(0.0f, dur - (now - crash_state->time));
+    f32 left = MaxF(0.0f, dur - (now - crash_state->time));
     if (left > dur - fade || !crash_state->boosted) {
         u32 c0 = PackRgba(0xFF, 0x1E, 0x64, 0xF0);
         u32 c1 = PackRgba(0xFF, 0xF0, 0x32, 0);
         LerpPackedColor(c0, c1, fill);
-        DrawArt(m->layout, "bar_left", -1, m->boostTex);
-        DrawArt(m->layout, "bar_right", -1, m->boostTex);
-        left_fill = m->layout->FindArt("bar_fill_left");
-        right_fill = m->layout->FindArt("bar_fill_right");
+        DrawArt(layout, "bar_left", -1, boostTex);
+        DrawArt(layout, "bar_right", -1, boostTex);
+        ArtElem* left_fill = layout->FindArt("bar_fill_left");
+        ArtElem* right_fill = layout->FindArt("bar_fill_right");
         if (left_fill && right_fill) {
-            DrawFill(m, left_fill, right_fill, fill);
+            f32 split = left_fill->w / (left_fill->w + right_fill->w);
+            f32 left_fraction = LerpRange(0.0f, split, 0.0f, 1.0f, fill);
+            f32 right_fraction = LerpRange(split, 1.0f, 0.0f, 1.0f, fill);
+            ArtElem fill_elem(*left_fill);
+            fill_elem.w *= left_fraction;
+            fill_elem.u1 *= left_fraction;
+            DrawArtElem(&fill_elem, -1, boostTex);
+            fill_elem = *right_fill;
+            fill_elem.w *= right_fraction;
+            fill_elem.u1 *= right_fraction;
+            DrawArtElem(&fill_elem, -1, boostTex);
         }
         PackRgba(255.0f * fill, 0xFF, 0xFF, 0xFF);
         if (!crash_state->boosted) {
-            DrawText(m->layout, "boost_text");
+            DrawText(layout, "boost_text");
         }
         if (NearZero(left)) {
-            f32 k;
             f32 t = Fmod(4.0f * GetWorldTime() * GetSlowMotionScale(), 1.0f);
+            f32 k;
             if (t < 0.5f) {
-                k = Remap(0.0f, 0.5f, 0.0f, 1.0f, t);
+                k = LerpRange(0.0f, 0.5f, 0.0f, 1.0f, t);
             } else {
-                k = Remap(0.5f, 1.0f, 1.0f, 0.0f, t);
+                k = LerpRange(0.5f, 1.0f, 1.0f, 0.0f, t);
             }
             u32 col = PackRgba(255.0f * k, 0xFF, 0xFF, 0xFF);
-            DrawArt(m->layout, "impact_left", col, m->tapTex);
-            DrawArt(m->layout, "impact_right", col, m->tapTex);
+            DrawArt(layout, "impact_left", col, tapTex);
+            DrawArt(layout, "impact_right", col, tapTex);
             if (t > 0.25f && t < 0.75f) {
-                DrawArt(m->layout, "button_dn", m->tapTex);
+                DrawArt(layout, "button_dn", tapTex);
             } else {
-                DrawArt(m->layout, "button_up", m->tapTex);
+                DrawArt(layout, "button_up", tapTex);
             }
             k = Ease(k);
-            art_elem = m->layout->FindArt("arrow_up");
-            down_arrow = m->layout->FindArt("arrow_dn");
-            if (art_elem && down_arrow) {
-                ArtElem e(*art_elem);
-                V2 p = LerpV2(art_elem->pos, down_arrow->pos, k);
-                SetV2(e.pos, p);
-                DrawArt(&e, m->tapTex);
+            ArtElem* up_arrow = layout->FindArt("arrow_up");
+            ArtElem* down_arrow = layout->FindArt("arrow_dn");
+            if (up_arrow && down_arrow) {
+                ArtElem arrow(*up_arrow);
+                SetV2(arrow.pos, LerpV2(up_arrow->pos, down_arrow->pos, k));
+                DrawArt(&arrow, tapTex);
             }
-            DrawText(m->layout, "press_text");
+            DrawText(layout, "press_text");
         }
     }
     if (!NearZero(left) && crash_state->boosted) {
         f32 d = gCrashRecoveryWindow / GetSlowMotionScale();
-        f32 k = Ease(Remap(d - fade, d - d / 2.0f, 0.0f, 1.0f, left));
-        text = m->layout->Find("boost_text");
-        out = m->layout->Find("boost_out");
+        f32 k = Ease(LerpRange(d - fade, d - d / 2.0f, 0.0f, 1.0f, left));
+        TextElem* text = layout->Find("boost_text");
+        TextElem* out = layout->Find("boost_out");
         if (text && out) {
             DrawBlendedTextElement(text, out, GetLocalizedString("Crash:BOOST"), k);
         }
@@ -291,26 +268,10 @@ int DrawBoostGauge(int view) {
     return 1;
 }
 
-}  // extern "C"
-
-inline void DrawArt(ArtElem* art_elem, s32 tex) { DrawArtElem(art_elem, -1, tex); }
-
-// ArtElem's copy, after its uses as DrawArt above, so this unit calls the out-of-line weak copy (retail's kept copy
-// is betarace's).
-#include "game/artelemcopy.h"
-#include "game/mathutil.h"
-
-
-
-inline void DrawArt(ILayout* layout, const char* name, s32 tex) { DrawArtElem(layout->FindArt(name), -1, tex); }
-
-inline f32 Fmod(f32 a, f32 b) { return fmod(a, b); }
-
-#include "game/layoutart.h"
-
-inline RaceCarRec* Car(int i) { return gCarBodies[i]; }
-
-extern "C" {
+int DrawBoostGauge(int view) {
+    CrashMode* m = gCrashMode;
+    return m->DrawGauge(view);
+}
 
 void InitCrashState(int car) {
     CrashState* crash_state = &gCrashMode->cars[car];

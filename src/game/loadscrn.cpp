@@ -12,7 +12,7 @@
 #include "game/gamedb.h"
 
 
-void LoadingBegin(EventInfo* info, long difficulty);
+void LoadingBegin(const EventInfo* info, long difficulty);
 void LoadingStop3(void);
 void LoadingFinish(void);
 void LoadingNop(void);

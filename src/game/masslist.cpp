@@ -16,12 +16,9 @@
 #include "game/rvec.h"
 #include "game/units.h"
 #include <revolution/MTX/vec.h>
-#include "game/vec3_init.h"
-#include "game/vpos.h"
 #include <math.h>
 
 
-// MVec3: valvec3.h's ValVec3.
 #include "game/mvec4.h"
 
 // Scalar accessor names and original operation/storage boundaries unproven.
@@ -32,8 +29,6 @@ static f32 MassListZero(void) { return 0.0f; }
 static f32 MassListOne(void) { return 1.0f; }
 static inline const f32& MassListMinusOne(void) { return kMassListMinusOne; }
 const f32 kMassListMinusOne = -1.0f;
-
-// MLV3: rvec.h's RVec3.
 
 // The solver-record 4-vector family (carbody CbVec4, minworld MWV4). Names unproven.
 struct MLVec4 {
@@ -374,8 +369,6 @@ void GetCarContactSet(int car, ContactSet** out) { *out = &gContactSetLists[car]
 void GetMassListCx(int car, CrossSet** out) { *out = &gCrossContactLists[car]; }
 
 // Post-update contact blending and solver passes.
-// A vector with a field-by-field copy (copied through float registers).
-// MassVec3: rvec.h's RVec3.
 
 // Blends the anchor and normal toward the new contact as its plane rises through the old plane.
 // For parallel normals, replacement is complete 0.2 above the old plane and zero 0.2 below it.
@@ -452,7 +445,7 @@ static inline void CarPostUpdate(int car) {
     CxEntry* cx = &gCxLists[car];
     ContactSet* cs = &gContactSetLists[car];
     MassSet* m = &gMassLists[car];
-    Vec3Storage p;
+    RVec3 p;
     fn_801BF198(&p, &m->pos);
     if (!IsPositionSane(&p)) {
         DebugPrint("CarPostUpdate: illegal mass position (%f %f %f)", p.x, p.y, p.z);
@@ -462,13 +455,13 @@ static inline void CarPostUpdate(int car) {
         cs->v0 = cs->v10 = cs->v20 = cs->v30 = MVec4(0.0f, 0.0f, 0.0f, 0.0f);
         fn_801BF198(&p, &m->pos);
     }
-    Vec3Storage up;
+    RVec3 up;
     fn_801BF198(&up, &m->rot[2]);
     for (i = 0; i < 4; i++) {
-        Vec3Storage pt;
+        RVec3 pt;
         fn_801BF198(&pt, &cs->wheel[i]);
         surface = 0xFF;
-        VPos n(0.0f, 1.0f, 0.0f);
+        RVec3 n(0.0f, 1.0f, 0.0f);
         GetGroundPointOrDefault(&pt, &n, cx, &surface);
         cx->surface[i] = surface;
         cs->nrm[i] = MVec4(n.x, n.y, n.z, pt.y);

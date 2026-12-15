@@ -40,8 +40,6 @@ void fn_80273B4C(CamRec* cr) {
     }
 }
 
-// CFrame: common.h's PlainValMatrix.
-
 
 int GetGroundAtXZ(const s16* hint, f32* pos, f32* normal, int* flags, f32 x, f32 z);
 
@@ -318,8 +316,6 @@ void UpdateTvCloseupCamera(CamRec* cr) {
     UpdateCameraOrientation(cr, -1.0f, 25.0f, 6.0f, 0.15f);
 }
 
-
-// CamVec: rvec.h's RVec3.
 
 struct CamPreset {
     Vec off;

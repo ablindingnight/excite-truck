@@ -173,9 +173,9 @@ void DeleteUIContext(UIContext* context) { delete context; }
 UIContext* CreateIdentityUIContext(void) {
     UIXform xf;
     xf.basis.Identity();
-    xf.translation.v[0] = 0.0f;
-    xf.translation.v[1] = 0.0f;
-    xf.translation.v[2] = 0.0f;
+    xf.translation.x = 0.0f;
+    xf.translation.y = 0.0f;
+    xf.translation.z = 0.0f;
     return CreateUIContext(&xf, 1.0f);
 }
 
@@ -213,9 +213,9 @@ void CombineUIContexts(UIContext* out, const UIContext* l, const UIContext* r) {
         out->xf.basis.y.z = Dot(r->xf.basis.x.z, l->xf.basis.y.x, r->xf.basis.y.z, l->xf.basis.y.y, r->xf.basis.z.z, l->xf.basis.y.z);
         out->xf.basis.z.z = Dot(r->xf.basis.x.z, l->xf.basis.z.x, r->xf.basis.y.z, l->xf.basis.z.y, r->xf.basis.z.z, l->xf.basis.z.z);
     }
-    out->xf.translation.v[0] = l->xf.translation.v[0] + r->xf.translation.v[0];
-    out->xf.translation.v[1] = l->xf.translation.v[1] + r->xf.translation.v[1];
-    out->xf.translation.v[2] = l->xf.translation.v[2] + r->xf.translation.v[2];
+    out->xf.translation.x = l->xf.translation.x + r->xf.translation.x;
+    out->xf.translation.y = l->xf.translation.y + r->xf.translation.y;
+    out->xf.translation.z = l->xf.translation.z + r->xf.translation.z;
 }
 
 }  // extern "C"

@@ -19,13 +19,12 @@
 
 #include "game/sqrtf.h"
 #include "game/spot.h"
-#include "game/vec2.h"
+#include "game/v2.h"
 #include "game/sound.h"
 #include "game/raceopts.h"
 #include "game/collshape.h"
 #include "game/rmtx.h"
-#include "game/camframe34.h"
-#include "game/vpos.h"
+#include "game/rvec.h"
 #include "game/collvol.h"
 #include "game/rigid.h"
 #include "game/shapes.h"
@@ -45,14 +44,18 @@ f32 PSVECDotProduct(const RVec3* a, const RVec3* b);
 void PSVECNormalize(const RVec3* src, RVec3* dst);
 }
 
-extern "C" void SetRMtxIdentity(RMtx* m);
+extern "C" inline void SetRMtxIdentity(RMtx* m) {
+    m->Identity();
+}
+
+extern "C" f32 GetBallPhysicsTime(void);
+RVec3 Home(int car);
 
 void* operator new(size_t size, const char* tag);
 
 extern f32 gPhysicsTime;    // time
 extern f32 gPhysicsTickAlpha;    // tick alpha
 extern f32 __float_epsilon[];  // FLT_EPSILON
-
 
 struct BRacerInfo {
     u8 pad0[0x24];
@@ -154,7 +157,6 @@ struct BallDesc : public RigidDesc {
 
 struct RPacket;
 
-
 class IBallListener {
 public:
     virtual void Input(RigidBody* src, u8* pressed) = 0;  /* NOTE (natural form, user-approved 2026-12-01): this unit emits a dead weak table the retail linker strips, as retail did; main.dol is byte-identical, only this object's .data score in objdiff drops. */
@@ -175,24 +177,117 @@ struct BallStrings {
 
 class Ball : public RigidBody, public IBallListener {
 public:
-public:
     Ball(void) {}
     virtual void Init(BodyDesc* d);
     virtual ~Ball(void);
     virtual void Reset(void);
-    void Rehome(void);
-    void CheckBounds(void);
-    void TryDrop(void);
-    void Drop(void);
+    void Rehome(void) {
+        mtx.pos = Home(car);
+        CollVolume::Transform();
+    }
+    void CheckBounds(void) {
+        RVec3 position = mtx.pos;
+        if (!SnapToGroundWithHint(hint, &position.x)) {
+            resetPending = 1;
+        }
+    }
+    void Drop(void) {
+        s16 h;
+        V2C xz;
+        f32 up;
+        PickDrop(&xz.x, &h);
+        RMtx frame;
+        SetRMtxIdentity(&frame);
+        ((Spot*)&frame.pos)->From(xz);
+        up = DropHeight();
+        f32 base = GetRaceCarRec(car)->Mtx()->pos.y;
+        frame.pos.y = base + up;
+        RVec3 v(0.0f, 0.0f, 0.0f);
+        Launch(&frame, &v, h, 0.0f);
+    }
     virtual void Update(void);
     virtual void FillDrawState(u8* buf);
     virtual void OnHit(const RVec3* force, const RVec3* at, int kind, void* contact);
     virtual void Status(const char** text, u8* flash);
     virtual void Input(RigidBody* src, u8* pressed);
     virtual bool GetPos(f32* xz, f32* vxz);
-    void Launch(const RMtx* m, const RVec3* v, s16 ground_hint, f32 speed_scale);
-    f32 DropHeight(void);
-    void PickDrop(f32* xz, s16* h);
+    void Launch(const RMtx* in, const RVec3* v, s16 ground_hint, f32 speed_scale) {
+        RVec3 p;
+        GetBallPhysicsTime();
+        avel.Set(0.0f, 0.0f, 0.0f);
+        hint[0] = ground_hint;
+        b1E9 = 1;
+        RMtx m = *in;
+        MulVecM(&p, &launch, &m.rot);
+        p += m.pos;
+        m.pos = p;
+        mtx = m;
+        CollVolume::Transform();
+        if (DbgFlag(0x80)) {
+            vel.Set(0.0f, -2.0f * 9.81f, 0.0f);
+        } else if (DbgFlag(0x10)) {
+            RVec3 d;
+            TScale(&d, &m.rot.z, 0.707f);
+            TAddSTo(&d, &m.rot.y, 0.707f * 0.7f);
+            TScale(&vel, &d, (128.0f / 3.6f) * speed_scale);
+            vel += *v;
+        } else {
+            f32 s = 40.0f * speed_scale;
+            vel.x = v->x + mtx.rot.z.x * s;
+            vel.y = v->y + mtx.rot.z.y * s;
+            vel.z = v->z + mtx.rot.z.z * s;
+            if (DbgFlag(8)) {
+                state = 0;
+                timer = GetBallPhysicsTime() + 1.5f;
+            }
+        }
+        active = 1;
+        resetPending = 0;
+        if (sndStart) {
+            startPos = p;
+            sndStart->SetVolume(1.0f);
+            sndStart->Play();
+        }
+        if (sndRoll) {
+            sndRoll->SetVolume(1.0f);
+            sndRoll->PlayLoop();
+        }
+    }
+    f32 DropHeight(void) { return 60.0f; }
+    void PickDrop(f32* xz, s16* h) {
+        if (GetPhysicsRaceOpts()->type & 0x10000) {
+            RigidBody* car_body = (RigidBody*)GetRaceCarRec(car);
+            RVec3 p;
+            TAddS(&p, &car_body->mtx.pos, &car_body->vel, 2.0f);
+            f32 spread = 10.0f;
+            p += RVec3(GetRandomFloatInRange(4, -spread, spread), 0.0f, GetRandomFloatInRange(4, -spread, spread));
+            xz[0] = p.x;
+            xz[1] = p.z;
+            ResetGroundHint(h);
+        } else {
+            BPath* path = GetDeityCarByIndex(car)->vf18();
+            f32 distance = GetRandomFloatInRange(4, 50.0f, 80.0f);
+            BPathPos pp = path->pos;
+            while (distance > pp.pt->len) {
+                distance -= pp.pt->len;
+                pp.pt = pp.pt->next;
+            }
+            f32 ppT = pp.t;
+            f32 w = pp.pt->width + ppT * (pp.pt->next->width - pp.pt->width);
+            f32 off = GetRandomFloatInRange(4, -w / 2.0f, w / 2.0f);
+            pp.Place(xz, off);
+            RVec3 p;
+            p.x = xz[0];
+            p.y = 0.0f;
+            p.z = xz[1];
+            ResetGroundHint(h);
+            if (!SnapToGroundWithHint(h, &p.x)) {
+                pp.Place(xz, 0.0f);
+                ResetGroundHint(h);
+            }
+        }
+    }
+    void LaunchFrom(RigidBody* src) { Launch(src->World(), src->Vel(), *src->Hint(), 1.0f); }
     s32 state;          // offset 0x1F0
     f32 timer;          // offset 0x1F4
     s32 car;            // offset 0x1F8
@@ -207,7 +302,6 @@ public:
     RVec3 launch;       // offset 0x224
 };
 
-
 extern "C" f32 GetBallPhysicsTime(void) { return gPhysicsTime; }
 
 RVec3 Home(int car) {
@@ -220,7 +314,6 @@ RVec3 Home(int car) {
     v.y = -1000.0f + (f32)(car * 2);
     return v;
 }
-
 
 extern "C" void PushNearbyBodies(f32 radius, f32 force, const RVec3* center, RigidBody* self, int car) {
     RaceCarRec* source_car = GetRaceCarRec(car);
@@ -355,41 +448,6 @@ void Ball::OnHit(const RVec3* force, const RVec3* at, int kind, void* contact) {
     RigidBody::OnHit(force, at, kind, contact);
 }
 
-inline void Ball::Drop(void) {
-    s16 h;
-    Vec2 xz;
-    f32 up;
-    PickDrop(&xz.x, &h);
-    CamFrame34 frame;
-    SetRMtxIdentity(&frame);
-    ((Spot*)&frame.pos)->From(xz);
-    up = DropHeight();
-    f32 base = GetRaceCarRec(car)->Mtx()->pos.y;
-    frame.pos.y = base + up;
-    VPos v(0.0f, 0.0f, 0.0f);
-    Launch(&frame, &v, h, 0.0f);
-}
-
-inline void Ball::TryDrop(void) {
-    if (!active && DbgFlag(0x80)) {
-        if (GetDeityCarByIndex(car)->vf10()->f24 == 0) {
-            Drop();
-        }
-    }
-}
-
-inline void Ball::CheckBounds(void) {
-    RVec3 position = mtx.pos;
-    if (!SnapToGroundWithHint(hint, &position.x)) {
-        resetPending = 1;
-    }
-}
-
-inline void Ball::Rehome(void) {
-    mtx.pos = Home(car);
-    CollVolume::Transform();
-}
-
 void Ball::Update(void) {
     if (resetPending) {
         RigidBody::Reset();
@@ -410,93 +468,13 @@ void Ball::Update(void) {
         CollVolume::Transform();
         vel.Set(0.0f, 0.0f, 0.0f);
     }
-    TryDrop();
+    if (!active && DbgFlag(0x80)) {
+        if (GetDeityCarByIndex(car)->vf10()->f24 == 0) {
+            Drop();
+        }
+    }
     CheckBounds();
     RigidBody::Update();
-}
-
-void Ball::Launch(const RMtx* in, const RVec3* v, s16 ground_hint, f32 speed_scale) {
-    RVec3 p;
-    GetBallPhysicsTime();
-    avel.Set(0.0f, 0.0f, 0.0f);
-    hint[0] = ground_hint;
-    b1E9 = 1;
-    RMtx m = *in;
-    MulVecM(&p, &launch, &m.rot);
-    p += m.pos;
-    m.pos = p;
-    mtx = m;
-    CollVolume::Transform();
-    if (DbgFlag(0x80)) {
-        vel.Set(0.0f, -2.0f * 9.81f, 0.0f);
-    } else if (DbgFlag(0x10)) {
-        RVec3 d;
-        TScale(&d, &m.rot.z, 0.707f);
-        TAddSTo(&d, &m.rot.y, 0.707f * 0.7f);
-        TScale(&vel, &d, (128.0f / 3.6f) * speed_scale);
-        vel += *v;
-    } else {
-        f32 s = 40.0f * speed_scale;
-        vel.x = v->x + mtx.rot.z.x * s;
-        vel.y = v->y + mtx.rot.z.y * s;
-        vel.z = v->z + mtx.rot.z.z * s;
-        if (DbgFlag(8)) {
-            state = 0;
-            timer = GetBallPhysicsTime() + 1.5f;
-        }
-    }
-    active = 1;
-    resetPending = 0;
-    if (sndStart) {
-        startPos = p;
-        sndStart->SetVolume(1.0f);
-        sndStart->Play();
-    }
-    if (sndRoll) {
-        sndRoll->SetVolume(1.0f);
-        sndRoll->PlayLoop();
-    }
-}
-
-f32 Ball::DropHeight(void) { return 60.0f; }
-
-extern "C" void SetRMtxIdentity(RMtx* m) {
-    m->Identity();
-}
-
-
-void Ball::PickDrop(f32* xz, s16* h) {
-    if (GetPhysicsRaceOpts()->type & 0x10000) {
-        RigidBody* car_body = (RigidBody*)GetRaceCarRec(car);
-        RVec3 p;
-        TAddS(&p, &car_body->mtx.pos, &car_body->vel, 2.0f);
-        f32 spread = 10.0f;
-        p += RVec3(GetRandomFloatInRange(4, -spread, spread), 0.0f, GetRandomFloatInRange(4, -spread, spread));
-        xz[0] = p.x;
-        xz[1] = p.z;
-        ResetGroundHint(h);
-    } else {
-        BPath* path = GetDeityCarByIndex(car)->vf18();
-        f32 distance = GetRandomFloatInRange(4, 50.0f, 80.0f);
-        BPathPos pp = path->pos;
-        while (distance > pp.pt->len) {
-            distance -= pp.pt->len;
-            pp.pt = pp.pt->next;
-        }
-        f32 ppT = pp.t;
-        f32 w = pp.pt->width + ppT * (pp.pt->next->width - pp.pt->width);
-        f32 off = GetRandomFloatInRange(4, -w / 2.0f, w / 2.0f);
-        pp.Place(xz, off);
-        RVec3 p;
-        p.x = xz[0];
-        p.y = 0.0f;
-        p.z = xz[1];
-        ResetGroundHint(h);
-        if (!SnapToGroundWithHint(h, &p.x)) {
-            pp.Place(xz, 0.0f);
-            ResetGroundHint(h);
-        }
-    }
 }
 
 // The ball's draw state in the frame buffer (Ball::FillDrawState writes it). Name unproven.
@@ -558,7 +536,7 @@ void Ball::Input(RigidBody* src, u8* pressed) {
         break;
     case 2:
         if (*pressed) {
-            Launch(src->World(), src->Vel(), *src->Hint(), 1.0f);
+            LaunchFrom(src);
             if (DbgFlag(8)) {
                 state = 0;
                 timer = GetBallPhysicsTime() + 1.5f;
@@ -568,6 +546,5 @@ void Ball::Input(RigidBody* src, u8* pressed) {
     }
 }
 
-inline const s16* CollVolume::Hint(void) { return hint; }
 inline const RVec3* RigidBody::Vel(void) { return &vel; }
 inline const RMtx* CollVolume::World(void) { return &world; }

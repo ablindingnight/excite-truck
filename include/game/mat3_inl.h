@@ -14,12 +14,16 @@
 // inline_max_size pragma is needed. See FACTS.md "2026-11-17 (fable-rules2)".
 //
 // Units that include this get a weak copy of Mat3Mul after its first caller; the linker drops it for racing.cpp's.
-// The PC build keeps the plain declaration in math_types.h (one definition, in racing.cpp).
+// The PC build gets it everywhere: math_types.h includes this file there.
 #include "game/math_types.h"
 
-#ifdef __MWERKS__
-// The 6-argument dot product: modeinl holds the kept weak copy (Dot__Fffffff).
-inline f32 Dot(f32 a, f32 b, f32 c, f32 d, f32 e, f32 f) { return a * b + c * d + e * f; }
+#include "game/dot.h"
+
+inline void Mat3RotX(Mat3* m, f32 a) { m->SetRotX(a); }
+
+inline void Mat3RotY(Mat3* m, f32 a) { m->SetRotY(a); }
+
+inline void Mat3RotZ(Mat3* m, f32 a) { m->SetRotZ(a); }
 
 inline void Mat3Mul(Mat3* out, const Mat3* a, const Mat3* b) {
     if (out == a || out == b) {
@@ -53,7 +57,6 @@ inline void Mat3Mul(Mat3* out, const Mat3* a, const Mat3* b) {
         out->z.z = Dot(b->x.z, a->z.x, b->y.z, a->z.y, b->z.z, a->z.z);
     }
 }
-#endif
 
 // Turns m by the euler angles e (applied first). Its Mat3Mul stays a call: this body is over the budget described
 // above, which is why units that expand Mat3Mul elsewhere still call it at their "FromEuler, then Mul" lines

@@ -44,7 +44,6 @@
 #include "game/eventtype.h"
 #include "game/keycode.h"
 
-// LdVec: rvec.h's RVec3.
 // One leg of the tips camera sequence.
 struct TipCam {
     RMtx start;  // offset 0x0
@@ -71,20 +70,7 @@ struct DrawContext {
     u8 unk0[0x38];
 };
 
-#ifdef __MWERKS__
-// game/grades.h's Grades as retail's loading saw it: no user destructor (with one, a weak
-// __dt__6GradesFv appears here that retail does not have).
-class Grades {
-public:
-    Grades(ValueNode* table);
-    int GetThreshold(int grade);
-
-    s32 thresholds[5];  // offset 0x0
-    s32 passing;        // offset 0x14
-};
-#else
 #include "game/grades.h"
-#endif
 
 class LocString;
 
@@ -601,7 +587,7 @@ int LoadingHandleKey(int key) {
 
 s32 gLastLoadingTip = -1;  // last tip shown
 
-void LoadingBegin(EventInfo* __restrict info, s32 difficulty) {
+void LoadingBegin(const EventInfo* info, s32 difficulty) {
     static char s_key[0x40];
     s32 type;
     EventInfo* ev;

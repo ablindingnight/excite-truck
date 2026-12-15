@@ -12,8 +12,6 @@
 #include <math.h>
 
 
-// LVec: valvec3.h's ValVec3.
-
 
 struct LSeg {
     LSeg(void) {}

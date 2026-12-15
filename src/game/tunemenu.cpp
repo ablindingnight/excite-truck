@@ -19,16 +19,6 @@ struct TuneScales {
     f32 slip;        // offset 0x20
 };
 
-// A slider item (type 9): the range travels as the two floats' bit patterns in the int argument words.
-// Retail-proven cast (user 2026-11-16: genuine, spelling unproven). Aids audit 2026-11-16: retail stores every row's lo/hi to its own stack slot and
-// reads them back with lwz (one float object per row = by-value parameters of an inline). Every non-cast pun
-// compiles to the same instructions with other registers: union locals 91.11, a union parameter with a float
-// constructor (by value or const&) 91.36, a MenuItem(n, v, f32 lo, f32 hi) constructor doing the cast 91.36;
-// only the pointer cast on the inline's own parameters is exact. JP build: identical code. opsound's volume rows
-// show the same stack-slot pattern (and rise with the same helper).
-/* Helper name unproven */
-static inline MenuItem Slider(const char* label, f32* setting, f32 lo, f32 hi) { return MenuItem(label, 9, setting, *(int*)&lo, *(int*)&hi); }
-
 extern "C" {
 TuneScales* FindOrAddTweakMultiplier(const char*);  // the current car's scales
 }
@@ -40,23 +30,23 @@ extern "C" void ShowCarTuneMenu(const char* chassis) {
     f32 lo = 0.25f;
     f32 hi = 1.75f;
     MenuItem items[] = {
-        Slider("mass", &t->mass, lo, hi),
+        SliderRow("mass", &t->mass, lo, hi),
         MenuItem("mass", 2, &steps, 0, 0),
-        Slider("mass_moment", &t->massMoment, lo, hi),
+        SliderRow("mass_moment", &t->massMoment, lo, hi),
         MenuItem("mass_moment", 2, &steps, 0, 0),
-        Slider("power", &t->power, lo, hi),
+        SliderRow("power", &t->power, lo, hi),
         MenuItem("power", 2, &steps, 0, 0),
-        Slider("gear_ratio", &t->gearRatio, lo, hi),
+        SliderRow("gear_ratio", &t->gearRatio, lo, hi),
         MenuItem("gear_ratio", 2, &steps, 0, 0),
-        Slider("spring", &t->spring, lo, hi),
+        SliderRow("spring", &t->spring, lo, hi),
         MenuItem("spring", 2, &steps, 0, 0),
-        Slider("bump", &t->bump, lo, hi),
+        SliderRow("bump", &t->bump, lo, hi),
         MenuItem("bump", 2, &steps, 0, 0),
-        Slider("rebound", &t->rebound, lo, hi),
+        SliderRow("rebound", &t->rebound, lo, hi),
         MenuItem("rebound", 2, &steps, 0, 0),
-        Slider("grip", &t->grip, lo, hi),
+        SliderRow("grip", &t->grip, lo, hi),
         MenuItem("grip", 2, &steps, 0, 0),
-        Slider("slip", &t->slip, lo, hi),
+        SliderRow("slip", &t->slip, lo, hi),
         MenuItem("slip", 2, &steps, 0, 0),
         MenuItem(kKeyEscape, -1),
         MenuItem(kKeyEnter, -2),

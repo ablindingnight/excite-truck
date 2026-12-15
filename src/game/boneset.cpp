@@ -9,8 +9,8 @@
 #include "game/vecmul.h"
 #include "game/moduletag.h"
 #include <string.h>
-#include "game/vec3_init.h"
-#include "game/math_types.h"
+#include "game/rvec.h"
+#include "game/mat3_inl.h"
 #include "game/plainvec.h"
 #include "game/mathutil.h"
 #include "game/valmatrix_mul.h"
@@ -48,7 +48,6 @@ void SubtractVec3(BVec* out, const BVec* a, const BVec* b);
 }
 
 
-f32 Dot(f32 a, f32 b, f32 c, f32 d, f32 e, f32 f);  // a*b + c*d + e*f (weak, 0x80144514)
 
 // d = a * b
 static inline void MtxMul(Mtx33& d, const Mtx33& a, const Mtx33& b) {
@@ -86,7 +85,6 @@ static inline void MtxMul(Mtx33& d, const Mtx33& a, const Mtx33& b) {
 
 extern "C" {
 
-void RotateBoneVector(BVec* out, const BVec* in, const ValMatrix* m);
 
 BoneSet* GetModelBoneSet(s32 model) {
     ModelChunks* model_info = GetModelInfo(model);
@@ -173,6 +171,22 @@ s32 ComputeBoneTransforms(const BoneSet* set, const Quat* pose, int n, ValMatrix
     return NewBoneFrameCmd(0, skin, nd);
 }
 
+inline void RotateBoneVector(BVec* out, const BVec* in, const ValMatrix* m) {
+    MulVecM(out, in, &m->basis);
+}
+
+// Carries a model vertex from its rest pose to the bone's world pose: out = inverse(rest) * world. Name unproven.
+static inline void MakeSkinPose(ValMatrix* out, ValMatrix world, const ValMatrix& rest) {
+    Mtx33 l = rest.basis;
+    TransposeMat3(&l);
+    Mat3Mul(&out->basis, &world.basis, &l);
+    RVec3 tmp;
+    RotateBoneVector(&tmp, &rest.origin, out);
+    SubtractVec3(&out->origin, &rest.origin, &tmp);
+    AddVec3(&out->origin, &out->origin, &world.origin);
+    SubtractVec3(&out->origin, &out->origin, &rest.origin);
+}
+
 s32 UpdateBoneTransforms(const BoneSet* set, const ValMatrix* world, int n, ValMatrix* root) {
     ValMatrix skin[32];
     if (root) {
@@ -184,25 +198,10 @@ s32 UpdateBoneTransforms(const BoneSet* set, const ValMatrix* world, int n, ValM
     for (int i = 0; i < n; bone++, world_pose++, i++) {
         s32 d = bone->dest;
         if (d >= 0) {
-            ValMatrix w = *world_pose;
-            Mtx33 l = bone->rest.basis;
-            TransposeMat3(&l);
-            ValMatrix* skin_pose = &skin[d];
-            Mat3Mul(&skin_pose->basis, &w.basis, &l);
-            Vec3Storage tmp;
-            RotateBoneVector(&tmp, &bone->rest.origin, skin_pose);
-            BVec* t = &skin_pose->origin;
-            SubtractVec3(t, &bone->rest.origin, &tmp);
-            const BVec* t2 = &skin_pose->origin;
-            AddVec3(t, t2, &w.origin);
-            SubtractVec3(t, t2, &bone->rest.origin);
+            MakeSkinPose(&skin[d], *world_pose, bone->rest);
         }
     }
     return NewBoneFrameCmd(0, skin, nd);
-}
-
-void RotateBoneVector(BVec* out, const BVec* in, const ValMatrix* m) {
-    MulVecM(out, in, &m->basis);
 }
 
 }  // extern "C"

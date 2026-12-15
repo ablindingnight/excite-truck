@@ -86,18 +86,14 @@ u8 gSlotPathsLoaded;
 Oracle* gEventPathOracle;
 s32 gEventPathOracleRefs;
 
-static inline bool StrEq(const char* a, const char* b);
-
 static inline int FindContestIdx(Oracle* o, const char* name) {
     for (int i = 0; i < o->contests.n; i++) {
-        if (StrEq(name, o->contests.data[i].name)) {
+        if (SameName(name, o->contests.data[i].name)) {
             return i;
         }
     }
     return -1;
 }
-
-static inline bool StrEq(const char* a, const char* b) { return strcasecmp(a, b) == 0; }
 
 #include "game/strcopy.h"
 
@@ -459,7 +455,7 @@ ContestRef* GetContestByString(Oracle* o, const char* name) {
 
 static inline int FindBracketIdx(Oracle* o, const char* name) {
     for (int i = 0; i < o->brackets.n; i++) {
-        if (StrEq(name, o->brackets.data[i].name)) {
+        if (SameName(name, o->brackets.data[i].name)) {
             return i;
         }
     }

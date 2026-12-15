@@ -13,7 +13,7 @@ struct QuadNode {
 };
 
 // A group of static world objects (track.sol, loaded by LoadSolFile, or a game-supplied one): the objects
-// (shapes.h StaticCollObject; b40 = active), a quadtree index over them and the function that frees the group.
+// (shapes.h StaticCollObject; enabled flag at 0x40), a quadtree index over them and the function that frees the group.
 // physcol collides against it, aiobst steers around it. Names are guesses.
 struct SolGroup {
     s32 count;                     // offset 0x0

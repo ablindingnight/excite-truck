@@ -48,8 +48,6 @@ struct FireCarEntry {
     u8 active;     // offset 0xC
 };
 
-// FireMtx: vecmatrix.h's VecMatrix.
-// TorchPart: common.h's PlainValMatrix.
 
 
 struct FireOpts {

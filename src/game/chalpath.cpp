@@ -320,7 +320,7 @@ u8 gChallengePickingEvent;  // event picking (not difficulty picking)
 u8 gChallengeUnlockSoundPlayed;
 static UnlockAnim sUnlockAnim;  // lbl_80498F20
 
-// Per-difficulty values (10, 6, 8), indexed by fn_802625D4.
+// Per-difficulty values (10, 6, 8), indexed by LevelNode::Draw (retail fn_802625D4).
 int gLevelNodePictures[3] = {10, 6, 8};
 
 namespace {
@@ -639,7 +639,7 @@ int ResetPathFlags(int*) {
 }  // extern "C"
 
 s32 gChallengeVehicleOverride = -1;
-// The difficulty node's highlight frame (used by fn_802625D4).
+// The difficulty node's highlight frame (used by LevelNode::Draw).
 static f32 sStart = -100.0f;
 static f32 kSmall = 0.05f;
 static f32 kBig = 0.1f;

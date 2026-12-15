@@ -174,7 +174,6 @@ public:
 
 }  // namespace
 
-// Camera: common.h's PlainValMatrix.
 extern "C" {
 void ResetTransformMatrix(PlainValMatrix* xform);
 }

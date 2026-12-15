@@ -195,8 +195,6 @@ static inline void MulVecT(Vec* out, const Vec* in, const Vec* m) {
 
 
 
-static inline CarModel* CarAt(u32 i) { return i < 8 ? gCarModels[i] : 0; }
-
 extern "C" {
 
 void SetDefaultCarLighting(void) {

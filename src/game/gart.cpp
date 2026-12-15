@@ -338,9 +338,9 @@ void DrawCroppedPicture(gArtSet* art_set, int idx, f32 x, f32 y, f32 w, f32 h, f
 void DrawRotatedPicture(gArtSet* art_set, int idx, u32 color, f32 x, f32 y, f32 z, f32 w, f32 h, f32 angle) {
     UIXform m;
     UIXform* xform = &m;
-    xform->translation.v[0] = x;
-    xform->translation.v[1] = y;
-    xform->translation.v[2] = z;
+    xform->translation.x = x;
+    xform->translation.y = y;
+    xform->translation.z = z;
     f32 c = cos(angle);
     f32 sn = sin(angle);
     f32 zero = 0.0f;

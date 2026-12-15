@@ -35,7 +35,6 @@ void operator delete(void* p);
 extern f32 gPhysicsTime;    // time
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
-// BirdVec: rvec.h's RVec3.
 // Struct boundary unproven: 16-byte copied movement configuration; position is separate.
 struct BoidDesc {
     f32 radius;    // offset 0x0
@@ -82,6 +81,8 @@ struct Flock {
     Flock(ValueNode* n);
     ~Flock(void);
     void Draw(void);
+    void Update(void);
+    void Init(void);
     void SetXZ(const ValPoint& r) {
         ValPoint p = r;
         pt.x = p.x;
@@ -146,9 +147,6 @@ static inline void InitBoid(Boid* bird, const BoidDesc* d, const RVec3& pos) {
 
 extern "C" {
 
-void UpdateBoid(Boid* bird, const RVec3* target);
-s32 GetFlockBirdCount(BoidVec* v);
-Boid* GetBoidAt(BoidVec* v, int i);
 
 inline Flock::Flock(ValueNode* node) {
     int i;
@@ -227,11 +225,6 @@ void FreeFlocks(void) {
 
 extern "C" {
 
-// Shared flock lookup for initialization, simulation and drawing.
-static inline Flock* FlockAt(int i) {
-    return gBirdFlocks.data[i];
-}
-
 // Helper name unproven: alias-safe vector sum, like MulM below.
 static inline void AddPosition(RVec3* out, const RVec3& p, const RVec3& off) {
     f32 x = p.x + off.x;
@@ -242,61 +235,45 @@ static inline void AddPosition(RVec3* out, const RVec3& p, const RVec3& off) {
     out->z = z;
 }
 
-void InitBirdFlocks(void) {
-    RVec3 off;
+}
+
+inline void Flock::Init(void) {
+    Boid* bird;
+    BoidDesc desc;
     RVec3 pos;
-    // Struct name/layout unproven: actual inner-loop index and current boid.
-    struct BirdCursor { int index; Boid* boid; } cursor;
-    f32 r;
-    int i;
-    for (i = 0; i < gBirdFlocks.n; i++) {
-        Flock* flock;
-        BoidDesc desc;
-        flock = FlockAt(i);
-        memset(&desc, 0, 0);
-        pos = flock->pt;
-        desc.turn = flock->flockTurn;
-        desc.radius = flock->flockRad;
-        desc.speedMax = flock->flockSpeed;
-        desc.speedMin = flock->flockSpeed;
-        InitBoid(&flock->lead, &desc, pos);
-        desc.turn = flock->birdTurn;
-        desc.radius = flock->birdRad;
-        desc.speedMax = flock->birdSpeedMax;
-        desc.speedMin = flock->birdSpeedMin;
-        r = flock->birdRad / 4.0f;
-        for (cursor.index = 0; cursor.index < flock->birds.n; cursor.index++) {
-            cursor.boid = &flock->birds.data[cursor.index];
-            off.Set(EfxRandomFloat(-r, r), EfxRandomFloat(-r, r), EfxRandomFloat(-r, r));
-            AddPosition(&pos, flock->lead.pos, off);
-            InitBoid(cursor.boid, &desc, pos);
-        }
+    memset(&desc, 0, 0);
+    pos = pt;
+    desc.turn = flockTurn;
+    desc.radius = flockRad;
+    desc.speedMax = flockSpeed;
+    desc.speedMin = flockSpeed;
+    InitBoid(&lead, &desc, pos);
+    desc.turn = birdTurn;
+    desc.radius = birdRad;
+    desc.speedMax = birdSpeedMax;
+    desc.speedMin = birdSpeedMin;
+    f32 r = birdRad / 4.0f;
+    for (int j = 0; j < birds.n; j++) {
+        bird = &birds.data[j];
+        RVec3 off(EfxRandomFloat(-r, r), EfxRandomFloat(-r, r), EfxRandomFloat(-r, r));
+        AddPosition(&pos, lead.pos, off);
+        InitBoid(bird, &desc, pos);
     }
 }
 
-void UpdateFlocks(void) {
-    struct { int j; Flock* f; } cur;  /* Struct unproven: j and f as fields of a small local (MWCC numbers the fields as temps) */
-    f32 now = gPhysicsTime;
-    gBirdFrameTime = now - gBirdLastTime;
-    if (now < gBirdLastTime) {
-        gBirdFrameTime = 1.0f / 59.94f;
-    }
-    gBirdLastTime = now;
+extern "C" {
+
+void InitBirdFlocks(void) {
     for (int i = 0; i < gBirdFlocks.n; i++) {
-        cur.f = FlockAt(i);
-        UpdateBoid(&cur.f->lead, &cur.f->pt);
-        for (cur.j = 0; cur.j < GetFlockBirdCount(&cur.f->birds); cur.j++) {
-            UpdateBoid(GetBoidAt(&cur.f->birds, cur.j), &cur.f->lead.pos);
-        }
+        gBirdFlocks.data[i]->Init();
     }
 }
 
-s32 GetFlockBirdCount(BoidVec* v) { return v->n; }
+inline s32 GetFlockBirdCount(BoidVec* v) { return v->n; }
 
-Boid* GetBoidAt(BoidVec* v, int i) { return &v->data[i]; }
+inline Boid* GetBoidAt(BoidVec* v, int i) { return &v->data[i]; }
 
-
-void UpdateBoid(Boid* bird, const RVec3* target) {
+inline void UpdateBoid(Boid* bird, const RVec3* target) {
     f32 dir[2];
     dir[0] = bird->vel.x;
     dir[1] = bird->vel.z;
@@ -352,6 +329,29 @@ void UpdateBoid(Boid* bird, const RVec3* target) {
     bird->pos.z += bird->vel.z * dt;
 }
 
+}  // extern "C"
+
+inline void Flock::Update(void) {
+    UpdateBoid(&lead, &pt);
+    for (int j = 0; j < GetFlockBirdCount(&birds); j++) {
+        UpdateBoid(GetBoidAt(&birds, j), &lead.pos);
+    }
+}
+
+extern "C" {
+
+void UpdateFlocks(void) {
+    f32 now = gPhysicsTime;
+    gBirdFrameTime = now - gBirdLastTime;
+    if (now < gBirdLastTime) {
+        gBirdFrameTime = 1.0f / 59.94f;
+    }
+    gBirdLastTime = now;
+    for (int i = 0; i < gBirdFlocks.n; i++) {
+        gBirdFlocks.data[i]->Update();
+    }
+}
+
 }
 inline void Flock::Draw(void) {
     Boid* bird;
@@ -381,7 +381,7 @@ inline void Flock::Draw(void) {
 extern "C" {
 void DrawBirds(void) {
     for (int i = 0; i < gBirdFlocks.n; i++) {
-        FlockAt(i)->Draw();
+        gBirdFlocks.data[i]->Draw();
     }
 }
 

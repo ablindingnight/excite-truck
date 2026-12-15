@@ -65,7 +65,7 @@ f32 gForceFeedbackOutbandSpring = 0.2f;
 extern "C" {
 
 f32 ApplyDeadzoneAndOvershoot(f32 x, f32 dead, f32 over) {
-    f32 t = (1.0f + dead + over) * FAbs(x) - dead;
+    f32 t = (1.0f + dead + over) * AbsFloat(x) - dead;
     t = MIN(1.0f, t);
     t = MAX(t, 0.0f);
     if (x >= 0.0f) {
@@ -100,19 +100,8 @@ void FreePhysDrivers(void) {
 
 PhysDriver::~PhysDriver(void) {}
 
-inline f32 Clamp(f32 x, f32 lo, f32 hi) {
-    x = MIN(hi, x);
-    x = MAX(x, lo);
-    return x;
-}
-
-inline f32 Max(f32 a, f32 b) { return a > b ? a : b; }
-
-inline f32 Min(f32 a, f32 b) { return a < b ? a : b; }
-
 extern "C" {
 f32 ApplyDeadzoneAndOvershoot(f32 x, f32 dead, f32 over);
-inline f32 GetAbsoluteValue(f32 x);
 inline void UpdateRumbleEffects(PhysDriver* driver);
 }
 
@@ -154,10 +143,10 @@ inline void PhysDriver::Update(f32 dt) {
             f32 ret = 1.9f * (rate = 2.5f * steerSpeed);
             f32 tot = ret + rate;
             if (steer > 0.0f) {
-                steer = Max(steer - ret * dt, 0.0f);
+                steer = MaxF(steer - ret * dt, 0.0f);
             }
             if (steer < 0.0f) {
-                steer = Min(steer + ret * dt, 0.0f);
+                steer = MinF(steer + ret * dt, 0.0f);
             }
             if (IsBindingPressed(&steerLeftButton)) {
                 steer -= tot * dt;
@@ -181,8 +170,8 @@ inline void PhysDriver::Update(f32 dt) {
             steer = ApplyDeadzoneAndOvershoot(v, steerDead, steerOver);
         } else if (!b343) {
             steer = ApplyDeadzoneAndOvershoot(v, steerDead, steerOver);
-            steer = steer * (1.0f + nonlin * GetAbsoluteValue(steer) - nonlin);
-            steer = steer * (1.0f + nonlin2 * GetAbsoluteValue(steer) - nonlin2);
+            steer = steer * (1.0f + nonlin * AbsFloat(steer) - nonlin);
+            steer = steer * (1.0f + nonlin2 * AbsFloat(steer) - nonlin2);
         } else {
             steer = v;
             if (b342) {
@@ -190,7 +179,7 @@ inline void PhysDriver::Update(f32 dt) {
             }
         }
         if (gDriverSmoothing) {
-            steer = LerpFloat(steer, prev, 0.4f);
+            steer = Lerp(steer, prev, 0.4f);
         }
     }
     {
@@ -198,10 +187,10 @@ inline void PhysDriver::Update(f32 dt) {
         f32 ret = 1.9f * (rate = 2.5f * steerSpeed);
         f32 tot = ret + rate;
         if (steerAdd > 0.0f) {
-            steerAdd = Max(steerAdd - ret * dt, 0.0f);
+            steerAdd = MaxF(steerAdd - ret * dt, 0.0f);
         }
         if (steerAdd < 0.0f) {
-            steerAdd = Min(steerAdd + ret * dt, 0.0f);
+            steerAdd = MinF(steerAdd + ret * dt, 0.0f);
         }
         if (IsBindingPressed(&steer2LeftButton)) {
             steerAdd -= tot * dt;
@@ -227,9 +216,9 @@ inline void PhysDriver::Update(f32 dt) {
             f32 up = 6.0f * thrSpeed;
             f32 down = 1.5f * up;
             if (IsBindingPressed(b)) {
-                throttle = Min(throttle + up * dt, 1.0f);
+                throttle = MinF(throttle + up * dt, 1.0f);
             } else {
-                throttle = Max(throttle - down * dt, 0.0f);
+                throttle = MaxF(throttle - down * dt, 0.0f);
             }
         }
     } else {
@@ -240,9 +229,9 @@ inline void PhysDriver::Update(f32 dt) {
             f32 up = 6.0f * thrSpeed;
             f32 down = 1.5f * up;
             if (IsBindingPressed(&throttle2Button)) {
-                throttleAdd = Min(throttleAdd + up * dt, 1.0f);
+                throttleAdd = MinF(throttleAdd + up * dt, 1.0f);
             } else {
-                throttleAdd = Max(throttleAdd - down * dt, 0.0f);
+                throttleAdd = MaxF(throttleAdd - down * dt, 0.0f);
             }
         }
     } else {
@@ -260,7 +249,7 @@ inline void PhysDriver::Update(f32 dt) {
             f32 up = 12.0f * brkSpeed;
             f32 down = 6.0f * brkSpeed;
             if (brake > 0.0f) {
-                brake = Max(brake - down * dt, 0.0f);
+                brake = MaxF(brake - down * dt, 0.0f);
             }
             if (IsBindingPressed(bb)) {
                 brake += up * dt;
@@ -278,7 +267,7 @@ inline void PhysDriver::Update(f32 dt) {
             f32 up = 12.0f * brkSpeed;
             f32 down = 6.0f * brkSpeed;
             if (brakeAdd > 0.0f) {
-                brakeAdd = Max(brakeAdd - down * dt, 0.0f);
+                brakeAdd = MaxF(brakeAdd - down * dt, 0.0f);
             }
             if (IsBindingPressed(&braking2Button)) {
                 brakeAdd += up * dt;
@@ -302,7 +291,7 @@ inline void PhysDriver::Update(f32 dt) {
         if (IsBindingPressed(&clutchButton)) {
             clutchInput += 10.0f * dt;
         } else if (clutchInput > 0.0f) {
-            clutchInput = Max(clutchInput - 5.0f * dt, 0.0f);
+            clutchInput = MaxF(clutchInput - 5.0f * dt, 0.0f);
         }
         if (clutchInput > 1.0f) {
             clutchInput = 1.0f;
@@ -408,9 +397,9 @@ inline void PhysDriver::Init(void) {
     b5E = 1;
     nonlin2 = Clamp(nonlin - 1.0f, 0.0f, 1.0f);
     nonlin = Clamp(nonlin, 0.0f, 1.0f);
-    steerSpeed = Max(steerSpeed, 0.02f);
-    thrSpeed = Max(thrSpeed, 0.02f);
-    brkSpeed = Max(brkSpeed, 0.02f);
+    steerSpeed = MaxF(steerSpeed, 0.02f);
+    thrSpeed = MaxF(thrSpeed, 0.02f);
+    brkSpeed = MaxF(brkSpeed, 0.02f);
     if (vf5C()) {
         nonlin = 0.0f;
     }
@@ -541,14 +530,10 @@ inline void UpdateRumbleEffects(PhysDriver* driver) {
         fn_802E85AC(driver->ch, driver->rumA[2] + driver->rumA[0] * k, driver->rumA[1] * k);
         f32 b1 = driver->rumB[1];
         fn_802E85A8(driver->ch, driver->rumB[0] * k, b1, driver->rumB[2] * k);
-        SetRemoteRumble(driver->ch, 0.4f * FAbs(driver->rumC[0] * k), FAbs(driver->rumC[1]));
+        SetRemoteRumble(driver->ch, 0.4f * AbsFloat(driver->rumC[0] * k), AbsFloat(driver->rumC[1]));
     } else {
         StopRumble(driver->ch);
     }
-}
-
-inline f32 GetAbsoluteValue(f32 x) {
-    return AbsD(x);
 }
 
 }  // extern "C"

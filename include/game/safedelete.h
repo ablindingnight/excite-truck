@@ -1,7 +1,7 @@
 #ifndef GAME_SAFEDELETE_H
 #define GAME_SAFEDELETE_H
-// Delete and clear a pointer. Seven units' own copies moved here (awards, gmat, objplace, ovlayout, tedash, tree,
-// xlobj); betarace and skagbag keep local ones.
+// Delete and clear a pointer. Eight units' own copies moved here (awards, gmat, objplace, ovlayout, skagbag, tedash, tree,
+// xlobj); betarace keeps a local one.
 
 template <class T>
 void SafeDelete(T*& p) {

@@ -35,6 +35,7 @@
 #include "game/rvec.h"
 #include "game/upcross.h"
 #include "game/corner.h"
+#include "game/nearzero.h"
 
 #include "game/raceopts.h"
 #include <revolution/MTX/vec.h>
@@ -128,8 +129,6 @@ struct F32Pair {
     f32 a;  // offset 0x0
     f32 b;  // offset 0x4
 };
-
-// CbVec: rvec.h's RVec3.
 
 struct CollShape;
 
@@ -254,9 +253,6 @@ u8 gEnableAirSpin = 1;
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
 static inline int Positive(f32 x) { return x > __float_epsilon[0]; }
-static inline int NearZero(f32 x) {
-    return FAbs(x) <= __float_epsilon[0];
-}
 
 s32 gCarBodyCount;
 s32 lbl_8055E4D4;
@@ -474,7 +470,6 @@ CarBody::CarBody(void) {
 
 extern "C" {
 
-// ValVec3C: valvec3.h's ValVec3.
 class CbValueNode {
 public:
     virtual const char* GetName(void);
@@ -1112,7 +1107,6 @@ static inline CbSolVec CbSolVec4(f32 x, f32 y, f32 z, f32 w) {
     return v;
 }
 
-// CbV3: rvec.h's RVec3.
 // The game-side 4-vector: built from a solver record through its xyz and w, written back through a temporary.
 // Names unproven (CbVec4, Set, Sol, CbFrame); the shapes come from the target copies.
 
@@ -1167,7 +1161,7 @@ s32 GetCarGear(CarBody* body);
 extern CarElem* gCarElems;  // carelem.cpp: one per car
 }
 
-static inline void AddScaled(f32* f, const ValVec3* dir, f32 k) {
+static inline void TAddS(f32* f, const ValVec3* dir, f32 k) {
     f[0] = f[0] + dir->x * k;
     f[1] = f[1] + dir->y * k;
     f[2] = f[2] + dir->z * k;
@@ -1234,7 +1228,6 @@ static inline void KickUp(CarBody* car, f32 k) {
 static inline void LiftUp(CarBody* car, f32 k) {
     car->AddForceAt(RVec3(0.0f, k, 0.0f), car->mtx.pos);
 }
-static inline bool CarHot(CarBody* car) { return car->boostTime > 0.001f; }
 static inline bool CarOnGas(CarBody* car) { return car->throttleInput > 0.5f; }
 /* Helper name unproven: the roll torque gain (speed ramp times the mass torque) */
 // PROVISIONAL: named roll-blend factor ownership is unproven.
@@ -1625,8 +1618,6 @@ void PreStepCarBody(CarBody* car) {
             ev.dive = nosedive;
             AppendPhysMsg(15, &ev, sizeof(ev));
         }
-        // PROVISIONAL: actual glide-force scale declaration scope is unproven.
-        f32 one;
         f32 target;
         if (lean < 0.0f) {
             target = LerpRange(0.0f, -0.35f, car->air_speed, 0.9f * car->air_speed, lean);
@@ -1639,18 +1630,15 @@ void PreStepCarBody(CarBody* car) {
         HVec dir = car->vel;
         dir.y = 0.0f;
         f32 m = MaxF(0.01f, PSVECMag(&dir));
-        one = 1.0f;
-        f32 inv = one / m;
+        f32 inv = 1.0f / m;
         dir.x = dir.x * inv;
         dir.y = dir.y * inv;
         dir.z = dir.z * inv;
-        if (want < flat) {
-            one = one + 4.0f * car->brake_input;
-        }
+        f32 forceScale = want < flat ? 1.0f + 4.0f * car->brake_input : 1.0f;
         // PROVISIONAL: named glide speed-error and mass input ownership is unproven.
         f32 speedError = want - flat;
         f32 glideMass = car->mass;
-        f32 k = one * (speedError * glideMass);
+        f32 k = forceScale * (speedError * glideMass);
         RVec3 f;
         f.x = dir.x * k;
         f.y = dir.y * k;
@@ -1806,7 +1794,7 @@ void PreStepCarBody(CarBody* car) {
         }
         if (car->airborne >= 3) {
             int boosting = 1;
-            if (!CarHot(car) && !car->usingBoost) {
+            if (!car->IsBoosting() && !car->usingBoost) {
                 boosting = 0;
             }
             if (!boosting || !CarOnGas(car)) {
@@ -1833,7 +1821,7 @@ void PreStepCarBody(CarBody* car) {
         }
     }
     f32 vol = GetCarRumbleLevel(car->index);
-    bool loud = CarOnGas(car) && CarHot(car);
+    bool loud = CarOnGas(car) && car->IsBoosting();
     f32 want = loud ? 1.0f : 0.0f;
     f32 dvc = MaxF(MinF(2.0f * 0.016683351f, want - vol), -2.0f * 0.016683351f);
     SetCarRumbleLevel(car->index, vol + dvc);
@@ -2046,12 +2034,6 @@ static inline f32 ForwardBrakingForce(f32 forward, f32 mass, f32 amount) {
 /* Helper name unproven: one solver vector from three floats. */
 static inline void SolSet(CbSolVec* d, f32 x, f32 y, f32 z) { *d = CbSolVec4(x, y, z); }
 
-/* Helper name unproven */
-static inline void CbSet3(f32* d, f32 x, f32 y, f32 z) {
-    d[0] = x;
-    d[1] = y;
-    d[2] = z;
-}
 
 static inline void CbMotion(u8* car, const RVec3& vel, const RVec3& avel, f32 ox, f32 oy, const HVec& o, f32 k, f32 nk) {  // name unproven
     f32 ax = vel.x * k + *(f32*)(car + 0x118) * nk;
@@ -2196,22 +2178,22 @@ void StepCarBodies(void) {
             force[2] = car->vel.z * drag;
             GetPhysicsRaceOpts();
             f32 top = Mph(GetCarTopSpeed(car));
-            if (CarHot(car) && car->speed < top && car->brake_input < 0.1f &&
+            if (car->IsBoosting() && car->speed < top && car->brake_input < 0.1f &&
                 GetCarGear(car) > 0) {
                 f32 weightScale = 9.81f * GetCarBoostStrength(car);
                 f32 k = weightScale * (car->throttleInput * car->Mass());
-                AddScaled(force, &car->mtx.rot.z, k);
+                TAddS(force, &car->mtx.rot.z, k);
             }
             if (car->f5EC > 0.01f && GetCarGear(car) > 0 && car->brake_input < 0.1f &&
                 car->throttleInput > 0.5f) {
                 f32 k = 9.81f * (lbl_8055E4E8[1] * (car->throttleInput * car->Mass()));
-                AddScaled(force, &car->mtx.rot.z, k);
+                TAddS(force, &car->mtx.rot.z, k);
             }
             if (car->boostTime > -2.0f || car->brake_input > 0.25f || car->f5EC > 0.01f) {
                 f32 fwd = PSVECDotProduct(RightOf(car), &car->vel);
                 f32 b = MaxF(2.0f + car->boostTime, car->brake_input);
                 f32 k = ForwardBrakingForce(fwd, car->mass, Clamp01(b));
-                AddScaled(force, &car->mtx.rot.x, k);
+                TAddS(force, &car->mtx.rot.x, k);
             }
             speed = PSVECMag(&car->vel);
             speed = speed > 1.0f ? speed : 1.0f;
@@ -2231,7 +2213,7 @@ void StepCarBodies(void) {
                 f32 t = InvLerp(Mph(60.0f), Mph(140.0f), car->speed);
                 f32 boostScale = LerpClamped(lo, hi, t);
                 k = boostScale * (car->throttleInput * car->Mass());
-                AddScaled(force, &car->mtx.rot.z, k);
+                TAddS(force, &car->mtx.rot.z, k);
             }
             car->AddForceAt(*(const RVec3*)force, car->mtx.pos);
         }
@@ -2310,20 +2292,18 @@ void StepCarBodies(void) {
             w->slip = w2[j];
             w->steer = asin(steer * w4[j] + w3[j]);
             w->v18 = w5[j];
-            CbSet3(w->contact, c->pts[j].x, c->pts[j].y, c->pts[j].z);
+            SetVec(w->contact, c->pts[j].x, c->pts[j].y, c->pts[j].z);
             f32 nrm[3];
-            CbSet3(nrm, c->pts[9 + j].x, c->pts[9 + j].y, c->pts[9 + j].z);
-            CbSet3(w->local, x->pts[j].x, x->pts[j].y, x->pts[j].z);
+            SetVec(nrm, c->pts[9 + j].x, c->pts[9 + j].y, c->pts[9 + j].z);
+            SetVec(w->local, x->pts[j].x, x->pts[j].y, x->pts[j].z);
             w->local[1] -= w6[j];
             u32 fl;
             f32 up = PSVECDotProduct((const Vec*)nrm, &car->mtx.rot.z);
-            // The pair is built in a stack object, then copied: retail forwards both stored values (frsp) into the
-            // plane fields (fwdsig FWDCOPY, G9).
-            f32 pl[2];
-            pl[0] = PSVECDotProduct((const Vec*)nrm, RightOf(car));
-            pl[1] = up;
-            w->plane.nRight = pl[0];
-            w->plane.nFwd = pl[1];
+            V2 pl;
+            pl.x = PSVECDotProduct((const Vec*)nrm, RightOf(car));
+            pl.y = up;
+            w->plane.nRight = pl.x;
+            w->plane.nFwd = pl.y;
             bool gr = nrm[1] > 0.01f;
             w->grounded = gr;
             f32 comp = c->pts[5 + j].W();
@@ -2433,7 +2413,7 @@ void StepCarBodies(void) {
         boosting = 1;
         car->f25FC = throttle;
         vmax = car->speed_limit;
-        if (!CarHot(car) && !car->usingBoost) {
+        if (!car->IsBoosting() && !car->usingBoost) {
             boosting = 0;
         }
         if (boosting && CarOnGas(car)) {
@@ -2459,7 +2439,7 @@ void StepCarBodies(void) {
                 out = throttle;
             }
             boosting = 1;
-            if (!CarHot(car) && !car->usingBoost) {
+            if (!car->IsBoosting() && !car->usingBoost) {
                 boosting = 0;
             }
             if (!boosting) {
@@ -2508,13 +2488,6 @@ void StepCarBodies(void) {
 }
 
 
-// o = a + b * k
-static inline void AddScaled(RVec3* o, const RVec3* a, const RVec3* b, f32 k) {
-    o->x = a->x + b->x * k;
-    o->y = a->y + b->y * k;
-    o->z = a->z + b->z * k;
-}
-
 // v times the body rotation (rows at 0x3C).
 static inline void SwayRotate(RVec3* out, const RVec3* v, const f32* m) {
     if (out == v) {
@@ -2561,13 +2534,13 @@ void CarBody::PostUpdate(void) {
     local_accel.x *= -1.0f;
     local_accel.y *= -1.0f;
     local_accel.z *= -1.0f;
-    AddScaled(&sway_accel, &local_accel, acc, -1.5f);
-    AddScaled(&sway_accel, &sway_accel, vel, -5.0f);
-    AddScaled(&sway_accel, &sway_accel, ang, -100.0f);
-    AddScaled(vel, vel, &sway_accel, 0.016683351f);
-    AddScaled(ang, ang, vel, 0.016683351f);
+    TAddS(&sway_accel, &local_accel, acc, -1.5f);
+    TAddS(&sway_accel, &sway_accel, vel, -5.0f);
+    TAddS(&sway_accel, &sway_accel, ang, -100.0f);
+    TAddS(vel, vel, &sway_accel, 0.016683351f);
+    TAddS(ang, ang, vel, 0.016683351f);
     TScale(acc, acc, 0.95f);
-    AddScaled(acc, acc, &local_accel, 1.0f - 0.95f);
+    TAddS(acc, acc, &local_accel, 1.0f - 0.95f);
     acc->z = 0.0f;
     acc->y = 0.0f;
     f32 hi = DegToRad(15.0f);  // upper pitch limit (15 deg): a named local, so retail loads it before the lower clamp
@@ -3423,12 +3396,12 @@ f32 fn_801E9DD0(s16* surface, f32 x, f32 z);
 // flags), then the ground lookup at prev's position. Both sizes read are 0x44 bytes.
 /* Real member body (2026-11-23): the descriptor parameter is used directly, `this` until the chassis node is found, the
    byte view p after it (numfit: p is numbered after table/chassis), and the name string as (char*)this + 0x234 at each use. */
-void ApplyPackets__7CarBodyFfP7RPacketPC7RPacketPlPl(CarBody* car, f32 t, const CbPacket* cur, const CbPacket* prev, s32* cur_size, s32* prev_size) {
+void ApplyPackets__7CarBodyFfPC7RPacketPC7RPacketPlPl(CarBody* car, f32 t, const CbPacket* cur, const CbPacket* prev, s32* cur_size, s32* prev_size) {
     int teleport = (prev->flags >> 9) & 1;
     if (teleport) {
-        car->RigidBody::ApplyPackets(t, (RPacket*)cur, (const RPacket*)cur, cur_size, prev_size);
+        car->RigidBody::ApplyPackets(t, (const RPacket*)cur, (const RPacket*)cur, cur_size, prev_size);
     } else {
-        car->RigidBody::ApplyPackets(t, (RPacket*)cur, (const RPacket*)prev, cur_size, prev_size);
+        car->RigidBody::ApplyPackets(t, (const RPacket*)cur, (const RPacket*)prev, cur_size, prev_size);
     }
     car->speed = car->f25CC = car->forwardSpeed = PSVECMag(&car->vel);
     f32 v0 = PkUnpack(prev->rpm, 65535.0f, -2000.0f, 12000.0f);
@@ -3615,4 +3588,4 @@ void CarBody::Update(void) {
     }
 
 
-s32 CarBody::GetPacketSize(RPacket* pk) { return 0x44; }
+s32 CarBody::GetPacketSize(const RPacket* pk) { return 0x44; }

@@ -12,6 +12,7 @@
 #include "game/kernel.h"
 #include "game/log.h"
 #include "game/moduletag.h"
+#include "game/clamp01.h"
 #include "game/mathutil.h"
 #include "game/identevent.h"
 
@@ -27,9 +28,6 @@ Sound2D* CreateSound2DInPlace(const char* name, int cls, void* mem, int size);
 void DestroyGameSound(GameSound* sound);
 }
 
-
-/* Helper name unproven */
-static inline f32 FadeRamp(s32 dt, f32 a, f32 b) { return MIN(1.0f, ((f32)dt / 400.0f - a) / (b - a)); }
 
 // Unit-local (port ODR: other units define a different MusicTrack).
 namespace {
@@ -87,8 +85,7 @@ void UpdateMusicFadeAndLoad(void) {
             if (dt >= 400 || dt < 0 || gCurrentSong == -1) {
                 gCurrentSong = gRequestedSong;
             } else {
-                f32 t = FadeRamp(dt, 0.0f, 0.7f);
-                fade = Lerp(1.0f, 0.0f, MaxF(t, 0.0f));
+                fade = Lerp(1.0f, 0.0f, Ramp(dt / 400.0f, 0.0f, 0.7f));
             }
         }
         for (int i = 0; i < 2; i++) {

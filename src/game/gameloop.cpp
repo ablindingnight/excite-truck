@@ -135,7 +135,7 @@ void FlushDashDrawing(void);
 
 // overlay.cpp / escape.cpp / replay.cpp / raceload.cpp (C++ linkage; this part of the file sits in an extern "C" block)
 extern "C++" {
-void CheckRaceWeather(RaceSetup* rs);
+void CheckRaceWeather(void);
 void ResetRaceOverlays(void);
 int PlayerOverlayAllowsEscapeMenu(int player);
 int SendOverlayKey(int player, u32 type, int key);
@@ -407,7 +407,7 @@ void gameloop_begin(RaceSetup* setup) {
     BeginWorld(setup);
     SetWorldCallback(OnWorldResetOverlays, "gameloop");
     WaitForResourceSet("overlays.res");
-    ((void (*)(void))CheckRaceWeather)();  // retail passes no argument (r3 is left over)
+    CheckRaceWeather();
     LoadUiFont();
     StartAwardRecordAnimation();
     LoadTutorialAssets();

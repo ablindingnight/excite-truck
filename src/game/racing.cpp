@@ -35,7 +35,7 @@
 #include "game/carinfo.h"
 #include "game/raceopts.h"
 #include "game/dashhelper.h"
-#include "game/math_types.h"
+#include "game/mat3_inl.h"
 #include "game/mathutil.h"
 
 // CarInfo: game/carinfo.h.
@@ -714,10 +714,7 @@ void RacingOverlay::DrawNeedle(f32 x, f32 y, f32 len, f32 width, f32 angle) {
     EndTexturedDraw();
 }
 
-void Mat3FromEuler(Mat3* m, const Vec3& r) {
-    f32 x = r.x;
-    f32 y = r.y;
-    f32 z = r.z;
+inline void Mat3SetEuler(Mat3* m, f32 x, f32 y, f32 z) {
     Mat3 t;
     Mat3RotY(m, y);
     Mat3RotX(&t, x);
@@ -726,51 +723,7 @@ void Mat3FromEuler(Mat3* m, const Vec3& r) {
     Mat3Mul(m, &t, m);
 }
 
-void Mat3RotZ(Mat3* m, f32 a) {
-    m->SetRotZ(a);
-}
-
-void Mat3Mul(Mat3* out, const Mat3* a, const Mat3* b) {
-    if (out == a || out == b) {
-        f32 m00 = Dot3(b->x.x, a->x.x, b->y.x, a->x.y, b->z.x, a->x.z);
-        f32 m10 = Dot3(b->x.x, a->y.x, b->y.x, a->y.y, b->z.x, a->y.z);
-        f32 m20 = Dot3(b->x.x, a->z.x, b->y.x, a->z.y, b->z.x, a->z.z);
-        f32 m01 = Dot3(b->x.y, a->x.x, b->y.y, a->x.y, b->z.y, a->x.z);
-        f32 m11 = Dot3(b->x.y, a->y.x, b->y.y, a->y.y, b->z.y, a->y.z);
-        f32 m21 = Dot3(b->x.y, a->z.x, b->y.y, a->z.y, b->z.y, a->z.z);
-        f32 m02 = Dot3(b->x.z, a->x.x, b->y.z, a->x.y, b->z.z, a->x.z);
-        f32 m12 = Dot3(b->x.z, a->y.x, b->y.z, a->y.y, b->z.z, a->y.z);
-        f32 m22 = Dot3(b->x.z, a->z.x, b->y.z, a->z.y, b->z.z, a->z.z);
-        out->x.x = m00;
-        out->y.x = m10;
-        out->z.x = m20;
-        out->x.y = m01;
-        out->y.y = m11;
-        out->z.y = m21;
-        out->x.z = m02;
-        out->y.z = m12;
-        out->z.z = m22;
-    } else {
-        out->x.x = Dot3(b->x.x, a->x.x, b->y.x, a->x.y, b->z.x, a->x.z);
-        out->y.x = Dot3(b->x.x, a->y.x, b->y.x, a->y.y, b->z.x, a->y.z);
-        out->z.x = Dot3(b->x.x, a->z.x, b->y.x, a->z.y, b->z.x, a->z.z);
-        out->x.y = Dot3(b->x.y, a->x.x, b->y.y, a->x.y, b->z.y, a->x.z);
-        out->y.y = Dot3(b->x.y, a->y.x, b->y.y, a->y.y, b->z.y, a->y.z);
-        out->z.y = Dot3(b->x.y, a->z.x, b->y.y, a->z.y, b->z.y, a->z.z);
-        out->x.z = Dot3(b->x.z, a->x.x, b->y.z, a->x.y, b->z.z, a->x.z);
-        out->y.z = Dot3(b->x.z, a->y.x, b->y.z, a->y.y, b->z.z, a->y.z);
-        out->z.z = Dot3(b->x.z, a->z.x, b->y.z, a->z.y, b->z.z, a->z.z);
-    }
-}
-
-void Mat3RotX(Mat3* m, f32 a) {
-    m->SetRotX(a);
-}
-
-void Mat3RotY(Mat3* m, f32 a) {
-    m->SetRotY(a);
-}
-
+void Mat3FromEuler(Mat3* m, const Vec3& r) { Mat3SetEuler(m, r.x, r.y, r.z); }
 
 void RacingOverlay::DrawHeat(void) {
     f32 heat;

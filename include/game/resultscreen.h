@@ -57,6 +57,28 @@ struct ChallengeResults : ResultsScreen {
     s32 grade_event;  // offset 0x100
     s32 final_score_event;  // offset 0x104
 
+    void Reset(void) {
+        state = 0;
+        start = -1.0f;
+        accept_skip = 1;
+        continue_pressed = 0;
+        noBonus = 0;
+        time_left_event = 0;
+        time_bonus_event = 0;
+        grade_event = 0;
+        final_score_event = 0;
+        if (layout) {
+            layout->StopAll();
+        }
+        StopSound(sBonus);
+        StopSound(sNoBonus);
+        StopSound(result_sound);
+        result_sound_played = 0;
+        StopSound(transition_sound);
+        StopSound(levelup_sound);
+        StopSound(timeout_sound);
+    }
+
     void Unload(void) {
         if (layout) {
             delete layout;

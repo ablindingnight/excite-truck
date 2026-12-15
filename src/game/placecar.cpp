@@ -205,8 +205,6 @@ const f32 kFirstSlotOffset = 10;
 
 /* Helper name unproven */
 static inline void Add2(V2* o, const V2* a, const V2* v, f32 k) { o->x = a->x + v->x * k; o->y = a->y + v->y * k; }
-/* Helper name unproven */
-static inline void Flat(V3* o, const V2* v) { o->x = v->x; o->y = 0.0f; o->z = v->y; }
 
 void PlaceCarOnGround(CarPlace* placement, const V2* pos, const V2* dir) {
     V2 n = *dir;
@@ -224,12 +222,12 @@ void PlaceCarOnGround(CarPlace* placement, const V2* pos, const V2* dir) {
     n.y = -tmp;
     V2 b;
     Add2(&b, pos, dir, -0.5f);
-    Flat(&pts[0], &b);
+    FromGround(&pts[0], &b);
     Add2(&b, pos, dir, 0.5f);
     Add2(&b, &b, &n, 0.5f);
-    Flat(&pts[1], &b);
+    FromGround(&pts[1], &b);
     Add2(&b, &b, &n, -1.0f);
-    Flat(&pts[2], &b);
+    FromGround(&pts[2], &b);
     GroundInfo info;
     ResetGroundHint(&placement->hint);
     int fail = 0;

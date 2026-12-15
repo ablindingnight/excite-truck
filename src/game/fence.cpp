@@ -11,7 +11,6 @@
 void* operator new[](size_t size, const char* tag);
 
 
-// FencePost: rvec.h's RVec3.
 struct FenceVtx {
     ValVec3 pos;  // offset 0x0
     u32 color;    // offset 0xC

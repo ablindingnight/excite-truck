@@ -21,12 +21,6 @@ static inline void QuatCopy(Quat* d, const Quat* s) {
     d->w = w;
 }
 
-static inline void QuatScale(Quat* d, const Quat* s, f32 k) {
-    d->x = s->x * k;
-    d->y = s->y * k;
-    d->z = s->z * k;
-    d->w = s->w * k;
-}
 
 static inline void QuatAdd(Quat* d, const Quat* a, const Quat* b) {
     d->x = a->x + b->x;

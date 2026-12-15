@@ -28,8 +28,6 @@ void operator delete(void* p);
 
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
-// Camera: common.h's PlainValMatrix.
-
 struct Particle {
     Particle(void);
     V3 pos;      // offset 0x0

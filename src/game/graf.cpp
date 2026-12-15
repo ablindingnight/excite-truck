@@ -88,8 +88,6 @@ struct GrafFactory {
     GModelHandler* (*create)(void);
 };
 
-// GFrame: common.h's PlainValMatrix.
-
 // The track-model handler base (trackmod.cpp's TrackMod, the same class as GModelHandler above): graf defines its
 // empty default slots in place. Declared here as far as those definitions need, without virtuals: retail graf emits
 // no TrackMod table (its copies are the linker-blanked weak tables in drone/fabric). Port: same member names.

@@ -10,7 +10,7 @@
 #include "game/valtable.h"
 #include "game/log.h"
 #include "game/strfunc.h"
-#include "game/vec2.h"
+#include "game/v2.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
 #include "game/strcopy.h"
@@ -251,14 +251,14 @@ u8 gPendingUiAnimeSkipOpen;
 // The 2D point class (retail weak __ct__4Vec2Fff): a plain ValPoint with an (x, y) constructor. Its arguments are
 // evaluated right to left, so the y lerp is computed first.
 static inline ValPoint Lerp2(const ValPoint& a, const ValPoint& b, f32 f) {
-    return Vec2(Lerp(a.x, b.x, f), Lerp(a.y, b.y, f));
+    return V2C(Lerp(a.x, b.x, f), Lerp(a.y, b.y, f));
 }
 
 static inline UIContext* MakeObj(ValPoint position, f32 scale, f32 alpha) {
     UIXform pose;
-    pose.translation.v[1] = position.y;
-    pose.translation.v[0] = position.x;
-    pose.translation.v[2] = 0.0f;
+    pose.translation.y = position.y;
+    pose.translation.x = position.x;
+    pose.translation.z = 0.0f;
     pose.basis.Identity();
     UIContext* context = CreateUIContext(&pose, alpha);
     context->scale = scale;

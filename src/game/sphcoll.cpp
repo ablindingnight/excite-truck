@@ -46,9 +46,6 @@ static inline void MulAdd(f32* o, const f32* c, const f32* d, f32 k) {
     o[2] = c[2] + d[2] * k;
 }
 
-// A box corner built component-wise (its constructor arguments are evaluated z, y, x).
-// BoxCorner: rvec.h's RVec3.
-
 static inline RVec3 VMin(const RVec3& a, const RVec3& b) {
     return RVec3(MinF(a.x, b.x), MinF(a.y, b.y), MinF(a.z, b.z));
 }
@@ -58,17 +55,12 @@ static inline RVec3 VMax(const RVec3& a, const RVec3& b) {
 }
 
 
-// CFrame: rmtx.h's RMtx.
-
 
 
 
 #include "game/w3.h"
 
 extern "C" void OnCarHitStaticObject(u8* p, const RVec3* contact_point, void* f, const RVec3* impulse);
-
-// A rotation plus a translation.
-// Xform: common.h's PlainValMatrix (it was Mat3x3 f32 m[9] + XVec3 f32 v[3]).
 
 class VEx;
 
@@ -1925,7 +1917,7 @@ void CollShape::vf1C(const RVec3* force, const RVec3* contact_point, int kind, v
 
 void CollShape::Push(void* a, const RVec3* b, const RVec3* c, int d, const RVec3* e, void* f, f32 g) {
     if (owner) {
-        ((RigidBody*)owner)->Push(this, a, b, c, d, e, f, g);
+        Body()->Push(this, a, b, c, d, e, f, g);
     } else if (data) {
         OnCarHitStaticObject(data, c, f, b);
     }
@@ -1935,7 +1927,7 @@ void CollShape::Push(void* a, const RVec3* b, const RVec3* c, int d, const RVec3
 // with the same arguments (the call passes them through untouched in r4-r8).
 void CollShape::OnImpulse(const RVec3* impulse, const RVec3* contact_point, int kind, void* c, void* by) {
     if (owner) {
-        ((RigidBody*)owner)->OnImpulse(impulse, contact_point, kind, c, by);
+        Body()->OnImpulse(impulse, contact_point, kind, c, by);
     }
 }
 
@@ -2196,16 +2188,11 @@ struct BoxSlip {
     RVec3 slip[8];  // offset 0x64
 };
 
-// The volume's owning body through a getter: its value is a late temporary, not a named local (CollideGround registers).
-static inline RigidBody* BodyOf(CollShape* shape) { return (RigidBody*)shape->owner; }  // name unproven
-// The sphere radius through a getter: keeps it the second operand of the water-depth sum (CollideGround).
-static inline f32 RadiusOf(const SphereShape* sphere) { return sphere->radius; }  // name unproven
-
 // Box (half extents at 0x58) on the ground: each of the eight corners below the track height gets a spring
 // impulse, clamped friction (with its own slip accumulator at 0x64) and the bounce event. In water (surface 7)
 // the box floats instead: buoyancy from the submerged depth on a bobbing water line, and drag.
 void BoxSphereShape::CollideGround(void) {
-    RigidBody* rb = BodyOf(this);
+    RigidBody* rb = Body();
     int i;
     RVec3 at;
     RVec3 pos;
@@ -2216,7 +2203,7 @@ void BoxSphereShape::CollideGround(void) {
     at.x = this->world_center.x;
     at.y = this->world_center.y;
     at.z = this->world_center.z;
-    if (ProjectPointToGround(rb->hint, &at.x, &pos, &nrm, &surf, RadiusOf(this) + 1.5f)) {
+    if (ProjectPointToGround(rb->hint, &at.x, &pos, &nrm, &surf, GetRadius() + 1.5f)) {
         if (surf == 7) {
             if (!this->in_water) {
                 rb->VelAt(&v, &pos);
@@ -2316,7 +2303,7 @@ void BoxSphereShape::CollideGround(void) {
         RVec3 bv;
         RVec3 drag;
         RVec3 up;
-        f32 sub = this->water_height - this->world_center.y + RadiusOf(this);
+        f32 sub = this->water_height - this->world_center.y + GetRadius();
         rb->VelAt(&bv, &this->world_center);
         f32 now = gPhysicsTime;
         f32 ph = fmod(this->world_center.x + 6.2831855f * now / 2.0f, 6.2831855f);
@@ -2333,7 +2320,7 @@ void BoxSphereShape::CollideGround(void) {
             drag.z = bv.z * dk;
             rb->AddForceAt(drag, this->world_center);
             f32 lift = 1000.0f + 0.1f * sub;
-            sub = MinF(sub, 2.0f * RadiusOf(this));
+            sub = MinF(sub, 2.0f * GetRadius());
             up.y = 9.81f * (lift * (vol * sub));
             up.x = 0.0f;
             up.z = 0.0f;
@@ -2773,10 +2760,6 @@ TubeBase::TubeBase(u32 a, u32 swap) : CollShape(a, swap) {
 
 // Ray from + t*dir against the capsule's side (axis clamped to +-half length 0x28, radius 0x24):
 // the hit if it lies in (0, *t), with its normal.
-static inline f32 ClampF(f32 v, f32 lo, f32 hi) {
-    v = hi < v ? hi : v;
-    return v > lo ? v : lo;
-}
 
 int TubeBase::IntersectRay(const RVec3* from, const RVec3* dir, f32* t, RVec3* n) {
     PVec3A hit;
@@ -2787,7 +2770,7 @@ int TubeBase::IntersectRay(const RVec3* from, const RVec3* dir, f32* t, RVec3* n
     f32* axis = &m->rot.z.x;
     f32* org = &m->pos.x;
     if (ClosestApproachOfLines((const f32*)from, (const f32*)dir, org, axis, &tr, &s)) {
-        s = ClampF(s, -this->half, this->half);
+        s = Clamp(s, -this->half, this->half);
         if (tr > 0.0f && tr < *t) {
             MulAdd(hit.v, (const f32*)from, (const f32*)dir, tr);
             MulAdd(on.v, org, axis, s);
@@ -3423,7 +3406,7 @@ void MeshShape::Collide(u8* other) {
     if (((CollShape*)other)->type == 'GRUP') {
         ((CollShape*)other)->Collide((u8*)this);
     } else if (((CollShape*)other)->type == 'SPHR') {
-        PlainRVec3 hits[64];  // plain storage: an array of the constructor type changes the registers
+        Vec hits[64];
         int n = 64;
         u8* sph = other;
         f32 r = ((SphereShape*)sph)->radius;

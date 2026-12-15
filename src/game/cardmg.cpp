@@ -203,7 +203,6 @@ struct RVec3;
 
 extern "C" {
 
-static inline f32 ClampF(f32 v, f32 lo, f32 hi) { return MaxF(MinF(hi, v), lo); }
 
 
 // Swings the hinged parts (hood, decklid, ...). A hanging part (2) is driven by the torque of the
@@ -253,10 +252,10 @@ void UpdateHingedParts(CarBody* car) {
             EVec axw;
             MulVecM(&axw, &ax, &car->mtx.rot);
             f32 t = -PSVECDotProduct(&torque, &axw);
-            t = ClampF(t, -5.0f, 5.0f);
+            t = Clamp(t, -5.0f, 5.0f);
             f32 w = joint_state->spin + t;
             joint_state->spin = w - 0.0002f * (0.016683351f * w);
-            joint_state->spin = ClampF(joint_state->spin, -20.0f, 20.0f);
+            joint_state->spin = Clamp(joint_state->spin, -20.0f, 20.0f);
             if (joint_state->angle > 1.0f) {
                 joint_state->angle = 1.0f;
                 joint_state->spin = MinF(joint_state->spin, 0.0f);
@@ -292,7 +291,7 @@ void UpdateHingedParts(CarBody* car) {
         } else if (joint_state->on && joint_state->state == 4) {
             joint_state->angle = joint_state->angle + 0.016683351f * joint_state->spin;
             if (joint_state->angle < 0.0f || joint_state->angle > joint_state->limit) {
-                joint_state->angle = 2.0f * ClampF(joint_state->angle, 0.0f, joint_state->limit) - joint_state->angle;
+                joint_state->angle = 2.0f * Clamp(joint_state->angle, 0.0f, joint_state->limit) - joint_state->angle;
                 joint_state->spin = -joint_state->spin;
             }
             DFrame m;
@@ -477,9 +476,9 @@ void DentBodyPoint(CarBody* car, int i, const DentVec* push, int from, int depth
         g->y += n.y * out;
         g->z += n.z * out;
     }
-    g->x = ClampF(g->x, pt->lo.x, pt->hi.x);
-    g->y = ClampF(g->y, pt->lo.y, pt->hi.y);
-    g->z = ClampF(g->z, pt->lo.z, pt->hi.z);
+    g->x = Clamp(g->x, pt->lo.x, pt->hi.x);
+    g->y = Clamp(g->y, pt->lo.y, pt->hi.y);
+    g->z = Clamp(g->z, pt->lo.z, pt->hi.z);
     if (depth <= 2) {
         int other;
         DentVec* point_goal = car->goal + i;
@@ -581,8 +580,6 @@ void CrashCar(CarBody* car) {
     car->f2628 = 0.0f;
 }
 
-// DVec: valvec3.h's ValVec3.
-
 // A vector as the collision code passes it around (copied word by word).
 struct AVec {
     f32 v[3];
@@ -680,9 +677,9 @@ static inline void PushGoal(u8* p, DentPoint* point, DentVec& nd, DentVec& c0, f
         g->x += nd.x * m;
         g->y += nd.y * m;
         g->z += nd.z * m;
-        g->x = ClampF(g->x, point->lo.x, point->hi.x);
-        g->y = ClampF(g->y, point->lo.y, point->hi.y);
-        g->z = ClampF(g->z, point->lo.z, point->hi.z);
+        g->x = Clamp(g->x, point->lo.x, point->hi.x);
+        g->y = Clamp(g->y, point->lo.y, point->hi.y);
+        g->z = Clamp(g->z, point->lo.z, point->hi.z);
     }
 }
 

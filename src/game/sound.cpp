@@ -42,7 +42,7 @@ class SoundDash : public Sound2D {
 public:
     SoundDash(const char* name, int cls, s32 player, int on);
     virtual void Update(Listener* listeners, int n);
-    virtual void PreUpdate(Listener* l, int n);
+    virtual void PreUpdate(const Listener* l, int n);
 
     bool heard;  // offset 0x6E
 };
@@ -191,7 +191,7 @@ extern "C" void UpdateSoundActive(GameSound* sound, Listener* listeners, int n) 
     }
 }
 
-void GameSound::PreUpdate(Listener* l, int n) {}
+void GameSound::PreUpdate(const Listener* l, int n) {}
 
 /* Helper name unproven */
 
@@ -314,11 +314,11 @@ static inline void Sub(ValVec3* out, const ValVec3& a, const ValVec3& b) {
     out->z = a.z - b.z;
 }
 
-void Sound3D::PreUpdate(Listener* listeners, int n) {
+void Sound3D::PreUpdate(const Listener* listeners, int n) {
     audible = 0;
     gain = 0.0f;
     if (active) {
-        Listener* listener = listeners;
+        const Listener* listener = listeners;
         for (int i = 0; i < n; listener++, i++) {
             ValMatrix* m = listener->mtx;
             ValVec3 d;
@@ -448,7 +448,7 @@ SoundDash::SoundDash(const char* name, int cls, s32 player, int on) : Sound2D(na
     RouteSoundToPlayer(this, player, on);
 }
 
-void SoundDash::PreUpdate(Listener* __restrict listeners, int n) {
+void SoundDash::PreUpdate(const Listener* listeners, int n) {
     heard = false;
     for (int i = 0; i < n; i++) {
         heard |= listeners[i].id == player;

@@ -280,22 +280,14 @@ void DrawUiArtItems(const UIXform* xform) {
             p.Set(art_item->x, art_item->y, art_item->z);
             if (xform) {
                 MulVecM(&p, &p, &xform->basis);
-                p.x += xform->translation.v[0];
-                p.y += xform->translation.v[1];
-                p.z += xform->translation.v[2];
+                p.x += xform->translation.x;
+                p.y += xform->translation.y;
+                p.z += xform->translation.z;
             }
             f32 context_scale = GetTopUIContext()->scale;
             context_scale = (context_scale > 0.001f) ? context_scale : 0.001f;
             f32 inv_scale = 1.0f / context_scale;
-#ifdef __MWERKS__
-            // Retail calls gArt's draw with the position before idx (this unit's own prototype; on PowerPC the floats and
-            // ints travel in separate registers, so it reaches DrawArtPictureRect(s, x, y, z, w, h, idx, color) unchanged).
-            ((void (*)(gArtSet*, f32, f32, f32, int, u32, f32, f32))DrawArtPictureRect)(escape->art, p.x - 0.5f * (inv_scale * art_item->w - art_item->w),
-                p.y + 0.5f * (inv_scale * art_item->h - art_item->h), p.z, escape->artIdx, color, inv_scale * art_item->w, inv_scale * art_item->h);
-#else
-            /* PORT: MWCC path keeps retail's argument order (registers), see the comment above */
             DrawArtPictureRect(escape->art, p.x - 0.5f * (inv_scale * art_item->w - art_item->w), p.y + 0.5f * (inv_scale * art_item->h - art_item->h), p.z, inv_scale * art_item->w, inv_scale * art_item->h, escape->artIdx, color);
-#endif
         } else {
             if (xform) {
                 BeginTexturedDrawWithMatrix(gTextEscapeSequences.data[art_item->esc].tex, xform);

@@ -29,8 +29,6 @@ struct PathKey {
     Quat rot;  // offset 0x10
 };
 
-// PathMtx: common.h's PlainValMatrix.
-
 // One 32-bit word byte-swapped through its own block temporary (macro name unproven). Expanded in the loader's own
 // body, so each word's temp is a NAMED local of LoadPathFile (numbered below the record walker); an inline SwapWord's
 // temp is an inline object numbered above it, which gave retail's registers to the wrong values.
@@ -204,12 +202,6 @@ static inline void SubV3(void* o_, const void* a_, const void* b_) {
 static inline void LerpPos(RMtx* m, const PathKey* a, const PathKey* b, f32 f) {
     m->pos = RVec3(Lerp(a->pos.x, b->pos.x, f), Lerp(a->pos.y, b->pos.y, f), Lerp(a->pos.z, b->pos.z, f));
 }
-static inline void ScaleQ(Quat* o, const Quat* a, f32 k) {
-    o->x = a->x * k;
-    o->y = a->y * k;
-    o->z = a->z * k;
-    o->w = a->w * k;
-}
 
 
 int EvalPathFollower(PathFollower* follower, RMtx* pose, V3* vel, V3* angvel) {
@@ -233,7 +225,7 @@ int EvalPathFollower(PathFollower* follower, RMtx* pose, V3* vel, V3* angvel) {
         vel->y = d.y * rate;
         vel->z = d.z * rate;
         Quat na;
-        ScaleQ(&na, &a->rot, -1.0f);
+        QuatScale(&na, &a->rot, -1.0f);
         Quat dq;
         AddV3(&dq.x, &b->rot.x, &na.x);
         dq.w = b->rot.w + na.w;

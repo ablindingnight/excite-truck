@@ -91,7 +91,7 @@ void FillCarDefs(RaceSetup* setup) {
     }
 }
 
-void FillCarsFromDavMap(RaceSetup* setup, DAVMap* __restrict map) {
+void FillCarsFromDavMap(RaceSetup* setup, const DAVMap* map) {
     CarDef* car_def;
     RaceCars* list = &setup->cars;
     car_def = list->defs;
@@ -215,7 +215,7 @@ void ReleaseCarResources(RaceSetup* setup) {
     }
 }
 
-void CheckRaceWeather(RaceSetup* rs) { CheckWeatherResource(); }
+void CheckRaceWeather(void) { CheckWeatherResource(); }
 
 void PreloadRace(RaceSetup* setup, DAVMap* map) {
     PreloadTrack(setup);

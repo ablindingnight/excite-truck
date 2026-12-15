@@ -148,7 +148,6 @@ struct InlineVec : VecBase<T> {
 
 namespace {
 
-// GVec: valvec3.h's ValVec3.
 struct GTex {
     s32 tex;    // offset 0x0
     f32 u;      // offset 0x4

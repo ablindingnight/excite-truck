@@ -23,6 +23,8 @@ extern "C" {
 
 void fn_80160B14(void* p) { MemFreeType1(p); }
 
+}  // extern "C"
+
 void NormalizeVector(V2* v) {
     f32 inv = 1.0f / Len(v->x, v->y);
     v->x *= inv;
@@ -54,6 +56,8 @@ f32 CalculateDistanceSquared(const V2* a, const V2* b) {
     V2C d(a->x - b->x, a->y - b->y);
     return d.x * d.x + d.y * d.y;
 }
+
+extern "C" {
 
 int GameMode::IsDone(void) const { return 0; }
 

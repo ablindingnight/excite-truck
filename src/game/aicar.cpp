@@ -981,19 +981,15 @@ void SetAiThrottle(AIDriver* driver, f32 throttle) {
 }
 
 static inline s32 SignBit(f32 x) { return *(s32*)&x & 0x80000000; }
-static inline f32 ClampS(f32 x, f32 lo, f32 hi) {
-    x = hi < x ? hi : x;
-    return x > lo ? x : lo;
-}
 void ApplySmoothedAiSteering(AIDriver* driver, f32 steer) {
-    f32 steer_delta = ClampS(steer - driver->ctl.steer, -0.2f, 0.2f);
+    f32 steer_delta = Clamp(steer - driver->ctl.steer, -0.2f, 0.2f);
     driver->ctl.steer += steer_delta;
     if (driver->steerDamp < 2.0f && SignBit(driver->body->steerAmount) != SignBit(driver->ctl.steer)) {
         driver->steerDamp += 0.1f;
     }
     f32 damping = Clamp01(driver->steerDamp);
     driver->ctl.steer = driver->ctl.steer * (1.0f - damping);
-    driver->ctl.steer = ClampS(driver->ctl.steer, -1.0f, 1.0f);
+    driver->ctl.steer = Clamp(driver->ctl.steer, -1.0f, 1.0f);
     SetCarSteerInput(driver->body, driver->ctl.steer);
 }
 
@@ -2647,7 +2643,7 @@ void SetAiPassTarget(AIDriver* driver, const NearCar* nearby_car, f32 distance, 
 
 // Lane blending while passing: eases the target lines towards the pass line (by how far into the pass zone the
 // car is) and, when the pass slows down, nudges the lateral offset away from the other car.
-/* Helper name unproven: the tail of UpdateAiPass; the boundary is needed (in place: UpdateAiPass 99.14 -> 98.84 with b as a local, 97.71 with d->pass.f134 written out) */
+/* Helper name unproven: the tail of UpdateAiPass; the boundary is needed (in place: UpdateAiPass 99.14 -> 98.84 with b as a local, 97.71 with d->pass.prediction_time written out) */
 // PROVISIONAL: original passing input query names/existence unproven.
 // Inline boundary supported by MWCC register allocation: exact replay; lo has
 // relative window 60.5..61.5 preserving every mapped definition's side.

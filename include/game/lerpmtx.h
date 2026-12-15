@@ -15,7 +15,7 @@ template <class Frame> static inline void LerpMtx(Frame* out, const Frame* a, co
     }
 }
 
-extern "C" f32 __float_epsilon[];
+extern f32 __float_epsilon[];  // FLT_EPSILON (MSL)
 
 // Use the current physics pose directly at the end of the tick.
 template <class Frame> static inline void InterpolateDrawPose(Frame& out, const Frame& prev, const Frame& world, f32 alpha) {

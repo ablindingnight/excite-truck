@@ -18,6 +18,7 @@
 #include "game/halfblack.h"
 #include "game/gart.h"
 #include "game/gamedb.h"
+#include "game/clamp01.h"
 
 // Stat level thresholds (defined first: its .rodata precedes the unit's initialiser templates).
 extern "C" const s32 kStatLevelThresholds[3] = {0, 4, 7};  // stat level thresholds
@@ -25,6 +26,7 @@ extern "C" const s32 kStatLevelThresholds[3] = {0, 4, 7};  // stat level thresho
 #include "game/menuwidget_inl.h"
 #include "game/menustate.h"
 #include "game/mathutil.h"
+#include "game/ease.h"
 #include <string.h>
 
 
@@ -114,7 +116,7 @@ void GetPlayerInfoByIndex(int id, u32* car, u32* color, s32* slot) {
 
 }  // extern "C"
 
-// One row of a player's car choice list: a menu value widget (sel = flag0, value = id).
+// One row of a player's car choice list: a menu value widget (selected flag, value = id).
 typedef MenuWidgetBase CarSelItem;
 
 
@@ -159,29 +161,6 @@ static inline s32 Min(s32 a, s32 b) { return b < a ? b : a; }
 
 // The body colour chooser of the car picker.
 
-static inline f32 Clamp01(f32 v) {
-    f32 t = 1.0f < v ? 1.0f : v;
-    return t > 0.0f ? t : 0.0f;
-}
-
-
-// Odd smoothstep over [-1, 1]: 3t^2 - 2t^3 mirrored for negative t.
-static inline f32 Ease(f32 t) {
-    if (t < -1.0f) {
-        return -1.0f;
-    }
-    if (t > 1.0f) {
-        return 1.0f;
-    }
-    if (t > 0.0f) {
-        const f32 cubic = -2.0f * t;
-        const f32 quadratic = 3.0f * t;
-        return cubic * t * t + quadratic * t;
-    }
-    const f32 cubic = -2.0f * t;
-    const f32 quadratic = 3.0f * t;
-    return cubic * t * t - quadratic * t;
-}
 
 // The body colour chooser of the car picker: a menu value widget (MenuWidgetBase at +0) that is also a menu
 // state (MenuState at +0x10); the compiler emits its this-0x10 thunks at the end of the unit (0x80243460).

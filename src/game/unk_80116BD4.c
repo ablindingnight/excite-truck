@@ -963,7 +963,7 @@ void BinkClose(StreamPlayer *player) {
     u32 i;
     if (player != 0) {
         BinkPause(player, 1);
-        switch (RADCB_unregister_2_callbacks(0, (s32)player->request, player->numTracks != 0 ? gBinkCallbackHandler : 0, (s32)player->queue, 1)) {
+        switch (RADCB_unregister_2_callbacks(0, player->request, player->numTracks != 0 ? gBinkCallbackHandler : 0, player->queue, 1)) {
         case 2:
             gBinkCallbackHandler = 0;
             break;

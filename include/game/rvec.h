@@ -29,11 +29,6 @@ struct RVec3 : PlainRVec3 {
         y = b;
         z = c;
     }
-    void Set(f32 a, f32 b, f32 c) {
-        x = a;
-        y = b;
-        z = c;
-    }
     RVec3& operator+=(const PlainRVec3& v) {
         x += v.x;
         y += v.y;

@@ -5,6 +5,7 @@
 // gInterludePlayer is still addressed by offsets in places. Names are guesses apart from the strings.
 // Talks to: phystask (car placement), cammgr (camera takeover), world, dashhelper, file.
 #include "game/matrixutil.h"
+#include "game/heading.h"
 #include <stdlib.h>
 
 #include <stdio.h>
@@ -174,7 +175,6 @@ struct CamEvent {
     f32 interpTime;  // offset 0x6C
 };
 
-// CamPose: common.h's PlainValMatrix (rotation rows + origin; Mat() for the Mat3 helpers).
 // The camera move being played (the player state starts with it).
 struct CamPlay {
     f32 start;       // offset 0x0
@@ -390,8 +390,6 @@ enum InterludeInterpType {
     kInterpLinear = 0,
     kInterpHermite = 1
 };
-
-// IFrame: common.h's PlainValMatrix.
 
 static inline void RotToQuat(const Mat3* r, Quat* q) {
     const f32(*m)[3] = (const f32(*)[3])r;
@@ -932,7 +930,6 @@ void SampleIdealLineAhead(LineFollower* follower, f32 distance, V2* outPos, V2* 
 f32 CalculateCatchupAcceleration(IMotion* m);
 }
 
-static inline f32 ClampSigned(f32 v) { return MaxF(MinF(1.0f, v), -1.0f); }
 
 struct RaceLen {
     u8 pad0[4];
@@ -1137,9 +1134,7 @@ void debug_event(void) {
                         f.origin.x += f.basis.z.x * oy;
                         f.origin.y += f.basis.z.y * oy;
                         f.origin.z += f.basis.z.z * oy;
-                        // Retail reads the two entries again for atan2: a const view is not merged with the reads above.
-                        const ValMatrix& cf = f;
-                        f32 yaw = Atan2F(cf.basis.z.x, cf.basis.z.z);
+                        f32 yaw = Heading(f);
                         IV2 pt = XZ(f.origin);
                         PlaceCarWithYaw(pl, &pt, yaw);
                     }
@@ -1249,7 +1244,7 @@ void UpdateInterludeAiOrders(void) {
                 to.y = 0.0f;
                 to.z = tgt.y;
                 f32 side = PSVECDotProduct(&to, &car->side);
-                SetCarSteerInput(car, ClampSigned(0.1f * side + 0.9f * -car->yawRate));
+                SetCarSteerInput(car, Clamp(0.1f * side + 0.9f * -car->yawRate, -1.0f, 1.0f));
                 if (order->kind == kIlHowFollow || order->kind == kIlHowLineFollow) {
                     ValVec3 rel;
                     rel.x = lead->pos.x - car->pos.x;
@@ -1282,7 +1277,7 @@ void UpdateInterludeAiOrders(void) {
             if (order->kind == kIlHowDonut) {
                 SetCarThrottle(car, 1.0f);
                 SetCarBrake(car, 0.0f);
-                SetCarSteerInput(car, ClampSigned(order->x));
+                SetCarSteerInput(car, Clamp(order->x, -1.0f, 1.0f));
             } else if (order->kind != kIlHowFollow && order->kind != kIlHowLineFollow) {
                 f32 cur = car->speed;
                 if (!((f32)__fabs(speed) <= __float_epsilon[0])) {
@@ -1429,10 +1424,7 @@ int ApplyInterludeCamera(CamView* view, int idx) {
             Mat3Mul(&view->pose.basis, &rel.basis, &f.basis);
         } else {
             view->pose.origin = f.origin;
-            // The frame's rotation is taken into a local first: retail forms its address before MulM's first
-            // alias test branches (an address written in the call is only formed where the second test needs it).
-            const Mat3* fm = &f.basis;
-            MultiplyMat3(&view->pose.basis, &rel.basis, fm);
+            MultiplyMat3(&view->pose.basis, &rel.basis, &f.basis);
             AddRotated(&view->pose.origin, &rel.origin, &view->pose.basis);
         }
     }
