@@ -633,13 +633,13 @@ static inline void CopyMp3Text(char* dest, const char* text, int length) {
 
 /* Helper name unproven */ // complete ID3v2.2 frame reader.
 static inline void ReadMp3V22Frames(int n, int& p) {
-    const char* f;
-    const char* txt;
-    int fsz;
     while (p + 6 < n) {
         if (!gMp3Buffer[p]) {
             break;
         }
+        const char* f;
+        const char* txt;
+        int fsz;
         // Partial-sum name unproven.
         fsz = (gMp3Buffer[p + 5] + (gMp3Buffer[p + 4] << 7)) + (gMp3Buffer[p + 3] << 14) + 6;
         f = (const char*)&gMp3Buffer[p];
@@ -736,8 +736,6 @@ void* Mp3ThreadMain(void* arg) {
                 done = 0;
                 int off = 0;
                 bool hdr = false;
-                int tagSize;
-                int p;
                 if (!gMp3Decoder && strncmp((char*)gMp3Buffer, "ID3", 3) == 0) {
                     // Actual header workspace; original organization remains unproven.
                     int lowBytes;
@@ -754,10 +752,10 @@ void* Mp3ThreadMain(void* arg) {
                     lowBytes = shiftedMiddle + lastOctet;
                     shiftedHigh = b[6] << 21;
                     lowThreeBytes = shiftedLow + lowBytes;
-                    tagSize = lowThreeBytes + shiftedHigh;
+                    int tagSize = lowThreeBytes + shiftedHigh;
                     tagSize += 10;
                     if (tagSize < n) {
-                        p = 10;
+                        int p = 10;
                         if (ver >= 0x200 && ver <= 0x2FF) {
                             ReadMp3V22Frames(n, p);
                         } else if (ver >= 0x300 && ver <= 0x3FF) {
@@ -767,7 +765,6 @@ void* Mp3ThreadMain(void* arg) {
                                 }
                                 int fsz;
                                 const char* f;
-                                int tl;
                                 // Partial-sum names unproven.
                                 int shiftedLow;
                                 int shiftedMiddle;
@@ -780,7 +777,7 @@ void* Mp3ThreadMain(void* arg) {
                                 shiftedHigh = gMp3Buffer[p + 4] << 21;
                                 lowThreeBytes = shiftedLow + lowBytes;
                                 fsz = lowThreeBytes + shiftedHigh;
-                                tl = fsz - 1;
+                                const int tl = fsz - 1;
                                 fsz += 10;
                                 f = (const char*)&gMp3Buffer[p];
                                 if (f[0] == 'T' && tl > 0) {
@@ -811,7 +808,7 @@ void* Mp3ThreadMain(void* arg) {
                     hdr = true;
                 }
                 if (!hdr) {
-                    int found = 0;
+                    bool found = false;
                     for (int i = 0; i < Min(0x400, n); i++) {
                         if (gMp3Buffer[i] == 0xFF && (gMp3Buffer[i + 1] & 0xE0) == 0xE0) {
                             if (i) {
@@ -819,7 +816,7 @@ void* Mp3ThreadMain(void* arg) {
                             }
                             off = i;
                             pos += i;
-                            found = 1;
+                            found = true;
                             break;
                         }
                     }
