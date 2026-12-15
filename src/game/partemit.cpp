@@ -32,13 +32,6 @@ struct Spawn {
     s32 id;     // offset 0x1C
 };
 
-struct SpawnEvent {
-    SpawnEvent(void) {}
-    s32 w[6];  // offset 0x0
-    s16 slot;  // offset 0x18
-    s32 id;    // offset 0x1C
-};
-
 class Chunks {
 public:
     virtual ~Chunks(void);
@@ -516,20 +509,20 @@ void ApplyEmitterFog(const EmitterDef* d, const Spawn* s) {
 }
 
 int HandleEmitterSpawnEvent(const void* ev) {
-    const SpawnEvent* e = (const SpawnEvent*)ev;
+    const Spawn* e = (const Spawn*)ev;
     EmitterDef* d = GetEmitterDefinition(e->id);
-    SpawnEvent se = *e;
+    Spawn se = *e;
     if (d) {
         for (int i = 0; i < d->repeat; i++) {
             if (d->part.enabled) {
-                SpawnParticleEffects(d, (Spawn*)&se);
+                SpawnParticleEffects(d, &se);
             }
             if (d->chunk.enabled) {
-                SpawnParticleChunks(d, (Spawn*)&se);
+                SpawnParticleChunks(d, &se);
             }
-            ((Spawn*)&se)->pos.x = ((Spawn*)&se)->pos.x + d->dpos.x;
-            ((Spawn*)&se)->pos.y = ((Spawn*)&se)->pos.y + d->dpos.y;
-            ((Spawn*)&se)->pos.z = ((Spawn*)&se)->pos.z + d->dpos.z;
+            se.pos.x = se.pos.x + d->dpos.x;
+            se.pos.y = se.pos.y + d->dpos.y;
+            se.pos.z = se.pos.z + d->dpos.z;
         }
     }
     return 0x20;

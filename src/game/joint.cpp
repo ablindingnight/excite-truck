@@ -6,6 +6,7 @@
 #include <string.h>
 #include "game/common.h"
 #include "game/joint.h"
+#include "game/jointdata.h"
 #include "game/res.h"
 #include "game/model.h"
 #include "game/log.h"
@@ -29,25 +30,6 @@ public:
 
 // Mtx33: math_types.h's Mat3 (the joint's rotation rows).
 
-
-// One joint record in a model's MRJT chunk: "name model" and the joint's transform.
-struct JointEntry {
-    char name[0x20];  // offset 0x0
-    ValMatrix mtx;    // offset 0x20
-};
-
-struct JointChunk {
-    u32 tag;               // offset 0x0, 'MRJT'
-    u32 unk4;              // offset 0x4
-    int count;             // offset 0x8
-    JointEntry entries[1]; // offset 0xC
-};
-
-struct ModelData {
-    u8 pad0[0x10];
-    int numChunks;         // offset 0x10
-    JointChunk** chunks;   // offset 0x14
-};
 
 extern "C" ModelData* GetModelInfo(int model);
 

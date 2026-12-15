@@ -22,7 +22,7 @@
 
 
 extern "C" {
-int FindJointMatrixByName(u8* skel, const char* name, u8** bone);
+int FindJointMatrixByName(u8* skel, const char* name, PlainValMatrix** bone);
 void FreeJoint(u8* p);
 void DeletePSysObj(u8* p);
 void fn_801E598C(u8* p);
@@ -48,12 +48,12 @@ ZeroPos gMissingHelperPos;
 extern "C" {
 
 f32* GetDriverHelperPos(u8* skel, const char* name) {
-    u8* bone;
+    PlainValMatrix* bone;
     if (!FindJointMatrixByName(skel, name, &bone)) {
         DebugPrint("drivmod: can't find helper %s in %s", name, gDriverModelName);
         return &gMissingHelperPos.x;
     }
-    return &((PlainValMatrix*)bone)->origin.x;
+    return &bone->origin.x;
 }
 
 void fn_801FFB6C(void) {}
@@ -178,13 +178,13 @@ DriverModel* CreateFullBodyDriverModel(const char* name, u8* skel, u8* opt) {
     DBone bones[32];
     int n = 32;
     CopyBoneSet(d->skel, bones, &n);
-    u8* butt;
+    PlainValMatrix* butt;
     if (!FindJointMatrixByName(skel, "butt", &butt)) {
         GamePanic("drivmod: can't get butt helper from %s", name);
     }
-    d->butt = ((PlainValMatrix*)butt)->origin;
-    f32 by = ((PlainValMatrix*)butt)->basis.y.y;
-    f32 bz = ((PlainValMatrix*)butt)->basis.y.z;
+    d->butt = butt->origin;
+    f32 by = butt->basis.y.y;
+    f32 bz = butt->basis.y.z;
     d->yaw = atan2(bz, by);
     d->butt.x -= bones[0].m.origin.x;
     d->butt.y -= bones[0].m.origin.y;

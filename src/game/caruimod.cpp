@@ -920,7 +920,7 @@ void CarUIScreen::LoadView(const char* view) {
             camOffset.x = v.x;
             camOffset.y = v.y;
             camOffset.z = v.z;
-            ValueNode* w = ((ValueNode*)node)->FindChild("wheels");
+            ValueNode* w = node->FindChild("wheels");
             if (w) {
                 gCarUIWheelHits[0].hit = w->GetFloat("lf_hit", 0.0f);
                 gCarUIWheelHits[0].angle = w->GetFloat("lf_angle", 0.0f);

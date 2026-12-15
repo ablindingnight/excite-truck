@@ -163,7 +163,7 @@ void InitializeCarDamage(CarBody* car, CarDesc* desc) {
         car->damage_factor = (f32)__fabs(car->f314);
     }
     if (car->car_type == kCarPlayer) {
-        ValueNode* node = ((EventInfo*)GetEvent(GetPhysicsRaceOpts()->event))->node;
+        ValueNode* node = GetEvent(GetPhysicsRaceOpts()->event)->node;
         car->damage_factor = car->damage_factor * node->GetFloat("player_damage_tweak", 1.0f);
     }
     car->damage_factor *= 0.5f;

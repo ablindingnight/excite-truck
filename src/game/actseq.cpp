@@ -189,7 +189,7 @@ void InitializeRumbleSound(void) {
         gRumbleSound.snd->radius = 100.0f;
     }
     LoadActionSequences("actseq.val");
-    ValueNode* node = ((EventInfo*)GetEvent(GetPhysicsRaceOpts()->event))->node;
+    ValueNode* node = GetEvent(GetPhysicsRaceOpts()->event)->node;
     if (node->Has("action_sequence_file")) {
         LoadActionSequences(node->GetValue("action_sequence_file"));
     }

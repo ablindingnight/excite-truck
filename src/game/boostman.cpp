@@ -293,7 +293,7 @@ void LoadBoosterAreas(BoostMan* m) {
     ValueTable* table;
     int i;
     ValueNode* node;
-    const char* name = ((EventInfo*)GetEvent(GetPhysicsRaceOpts()->event))->node->GetString("booster_file", "boosters.val");
+    const char* name = GetEvent(GetPhysicsRaceOpts()->event)->node->GetString("booster_file", "boosters.val");
     table = TryLoadValueTable(name);
     if (table) {
         for (i = 0; (node = table->GetChild(i)) != 0; i++) {

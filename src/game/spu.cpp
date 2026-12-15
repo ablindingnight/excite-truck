@@ -811,14 +811,16 @@ void FreeSpuVoice(void *arg0) {
 }
 
 void PlaySpuVoice(void *arg0) {
-    ((SpuVoice *)arg0)->loop = 0;
-    ((SpuVoice *)arg0)->play = 1;
+    SpuVoice *v = (SpuVoice *)arg0;
+    v->loop = 0;
+    v->play = 1;
 }
 
 void PlaySpuVoiceLooped(void *arg0) {
-    if (((SpuVoice *)arg0)->play == 0) {
-        ((SpuVoice *)arg0)->loop = 1;
-        ((SpuVoice *)arg0)->play = 1;
+    SpuVoice *v = (SpuVoice *)arg0;
+    if (v->play == 0) {
+        v->loop = 1;
+        v->play = 1;
     }
 }
 
@@ -831,19 +833,21 @@ void SetSpuVoiceVolume(void *arg0, float farg0) {
 }
 
 void SetSpuVoicePan(void *arg0, float farg0) {
+    SpuVoice *v = (SpuVoice *)arg0;
     if (gSpuOutputMode != 0) {
-        ((SpuVoice *)arg0)->pan = farg0;
+        v->pan = farg0;
         return;
     }
-    ((SpuVoice *)arg0)->pan = 0.0f;
+    v->pan = 0.0f;
 }
 
 void SetSpuVoiceDepth(void *arg0, float farg0) {
+    SpuVoice *v = (SpuVoice *)arg0;
     if (gSpuOutputMode == 2) {
-        ((SpuVoice *)arg0)->depth = farg0;
+        v->depth = farg0;
         return;
     }
-    ((SpuVoice *)arg0)->depth = 1.0f;
+    v->depth = 1.0f;
 }
 
 void SetSpuVoicePitch(void *arg0, float farg0) { ((SpuVoice *)arg0)->pitch = farg0; }

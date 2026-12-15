@@ -502,11 +502,10 @@ extern "C" void *FindMenuItemByName(void *entry, const char *name, s32 arg2) {
         name = name + 1;
     }
     sprintf(buf, "#%s", name);
-    while (((MenuItem *)entry)->type != 0x7B) {
-        if (((MenuItem *)entry)->type == arg2 && ((MenuItem *)entry)->name != 0 &&
-            (strcasecmp(((MenuItem *)entry)->name, name) == 0 ||
-             strcasecmp(((MenuItem *)entry)->name, buf) == 0)) return entry;
-        entry = (char *)entry + 0x14;
+    for (MenuItem* item = (MenuItem*)entry; item->type != 0x7B; item++) {
+        if (item->type == arg2 && item->name != 0 &&
+            (strcasecmp(item->name, name) == 0 ||
+             strcasecmp(item->name, buf) == 0)) return item;
     }
     return 0;
 }

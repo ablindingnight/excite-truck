@@ -427,7 +427,8 @@ public:
 // The name an event is listed under. The u8* parameter is retail's (the string label is
 // @STRING@EventFriendlyName__FPUc).
 inline const char* EventFriendlyName(u8* ev) {
-    return ((EventInfo*)ev)->node->GetString("friendly_name", GetEventDisplayName(((EventInfo*)ev)->id));
+    EventInfo* event = (EventInfo*)ev;
+    return event->node->GetString("friendly_name", GetEventDisplayName(event->id));
 }
 
 inline void MoviePath(char* buf, const char* env) { SafeSprintf(buf, 0x20, "%s/race.%s", env, "m2v"); }

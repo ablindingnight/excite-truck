@@ -1095,11 +1095,11 @@ ZoneMaster::ZoneMaster(RaceSetup* race) : level_timer(0.8f), perfect_level_timer
         }
     }
     triggers = 0;
-    if (((EventInfo*)GetEvent(GetPhysicsRaceOpts()->event))->node->GetBool("use_triggers", 1)) {
+    if (GetEvent(GetPhysicsRaceOpts()->event)->node->GetBool("use_triggers", 1)) {
         triggers = (Deletable*)CreateTriggerMaster();
     }
     {
-        file = ((EventInfo*)GetEvent(GetPhysicsRaceOpts()->event))->node->GetString("zonefile", "zones");
+        file = GetEvent(GetPhysicsRaceOpts()->event)->node->GetString("zonefile", "zones");
         SafeSprintf(buf, sizeof(buf), "*%s/%s.va0", GetTrackResourceFileName(), file);
     }
     t = TryLoadValueTable(buf);

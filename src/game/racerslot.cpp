@@ -106,7 +106,8 @@ static inline void Push(ValMatrix& f, f32 x, f32 y, f32 z) {
 struct MatRef { Mat3* m; };  // name unproven
 
 int UpdateCrashOrbitCamera(u8* p, int i) {
-    CarBody* car = ((CamRec*)p)->car;
+    CamRec* cam = (CamRec*)p;
+    CarBody* car = cam->car;
     CameraRacerSlot* s = &gCameraRacerSlots[i];
     int ok = 1;
     if (car->type == 'PCAR') {
@@ -115,7 +116,7 @@ int UpdateCrashOrbitCamera(u8* p, int i) {
             ok = 0;
         }
     }
-    if (IsReplayPlaying() || ((CamRec*)p)->mode == 0x11 || ((CamRec*)p)->mode == 0x15 || (GetPhysicsRaceOpts()->type & 0x4000) || ok) {
+    if (IsReplayPlaying() || cam->mode == 0x11 || cam->mode == 0x15 || (GetPhysicsRaceOpts()->type & 0x4000) || ok) {
         if (s->active) {
             SetPhysicsSpeedMode(1);
         }
@@ -125,7 +126,7 @@ int UpdateCrashOrbitCamera(u8* p, int i) {
     }
     int n = GetPhysViewCount();
     bool multi = n > 1;
-    CarBody* c = ((CamRec*)p)->car;
+    CarBody* c = cam->car;
     int done = 0;
     if (!((f32)__fabs(c->damage) <= __float_epsilon[0]) && IsCarRacing(c->index)) {
         done = 1;
@@ -135,7 +136,7 @@ int UpdateCrashOrbitCamera(u8* p, int i) {
         if (s->active) {
             s->active = 0;
             if (!multi) {
-                ((CamRec*)p)->reset = 1;
+                cam->reset = 1;
             }
             SetPhysicsSpeedMode(1);
         }
@@ -153,7 +154,7 @@ int UpdateCrashOrbitCamera(u8* p, int i) {
     if (!s->active) {
         f32 room[2] = {1000.0f, 1000.0f};
         for (int k = 0; k < 2; k++) {
-            ValVec3 from = ((CamRec*)p)->carFrame.origin;
+            ValVec3 from = cam->carFrame.origin;
             ValVec3 side;
             side.x = k ? -1.0f : 1.0f;
             side.y = 0.0f;
@@ -164,21 +165,20 @@ int UpdateCrashOrbitCamera(u8* p, int i) {
             ValVec3 hit;
             u32 a;
             u32 b;
-            MulVec(((CamRec*)p)->carFrame.basis, side, &dir);
+            MulVec(cam->carFrame.basis, side, &dir);
             TAddSTo(&from, &dir, -0.5f);
             TAddS(&to, &from, &dir, 5.0f);
             if (CheckRayActivePhobs(&from, &to, &hit, &nrm, &a, &b, 0)) {
                 room[k] = DistanceAlongAxis(&hit.x, &from.x, &dir.x);
             }
         }
-        ((CamRec*)p)->reset = 1;
+        cam->reset = 1;
         s->active = 1;
-        s->frame = ((CamRec*)p)->lastPose;
-        s->fov = ((CamRec*)p)->lastFov;
+        s->frame = cam->lastPose;
+        s->fov = cam->lastFov;
         s->yaw = atan2f(s->frame.basis.z.x, s->frame.basis.z.z);
         f32 turn = DegToRad(135.0f);
-        // p + 0xC0 = CamRec::carFrame (typed, together with the MulVec read above, it grows the frame by 16)
-        turn = PSVECDotProduct(&((CamRec*)p)->car->vel, (const Vec*)((f32*)(p + 0xC0))) > 0.0f ? turn : -turn;
+        turn = PSVECDotProduct(&cam->car->vel, &cam->carFrame.basis.x) > 0.0f ? turn : -turn;
         s->spin = turn;
         if (MinF(room[0], room[1]) < 10.0f) {
             if (room[0] > room[1]) {
@@ -194,21 +194,21 @@ int UpdateCrashOrbitCamera(u8* p, int i) {
             s->yaw -= swing;
         }
         s->spin *= -0.1f;
-        s->target.x = ((CamRec*)p)->carFrame.origin.x;
-        s->target.y = ((CamRec*)p)->carFrame.origin.y;
-        s->target.z = ((CamRec*)p)->carFrame.origin.z;
+        s->target.x = cam->carFrame.origin.x;
+        s->target.y = cam->carFrame.origin.y;
+        s->target.z = cam->carFrame.origin.z;
         s->pos = s->target;
         s->vel.x = 0.0f;
         s->vel.y = 0.0f;
         s->vel.z = 0.0f;
         s->frameNo = gPhysicsFrame;
     } else {
-        ((CamRec*)p)->reset = 0;
+        cam->reset = 0;
     }
     s->t += 0.016683351f * (f32)(gPhysicsFrame - s->frameNo);
     if (gPhysicsFrame != s->frameNo) {
-        ValVec3 at = ((CamRec*)p)->carFrame.origin;
-        TAddSTo(&at, &((CamRec*)p)->carFrame.basis.y, 0.7f);
+        ValVec3 at = cam->carFrame.origin;
+        TAddSTo(&at, &cam->carFrame.basis.y, 0.7f);
         ValVec3 d;
         d.x = at.x - s->pos.x;
         d.y = at.y - s->pos.y;
@@ -224,7 +224,7 @@ int UpdateCrashOrbitCamera(u8* p, int i) {
     Turn(fr.m, DegToRad(15.0f), 0.0f, 0.0f);
     Push(f, 0.0f, 0.0f, -6.0f);
     ValVec3 g = f.origin;
-    if (SnapToGroundKeepHint(((CamRec*)p)->car->hint, &g)) {
+    if (SnapToGroundKeepHint(cam->car->hint, &g)) {
         g.y += 1.0f;
         f32 up = MaxF(0.0f, g.y - f.origin.y);
         f.origin.y += up;
@@ -243,9 +243,9 @@ int UpdateCrashOrbitCamera(u8* p, int i) {
     } else {
         e = k * (-2.0f * k * k) - 3.0f * k * k;
     }
-    InterpolateCameraMatrix(&((CamRec*)p)->pose, &s->frame, &f, e);
-    ((CamRec*)p)->fov = s->fov + e * (DegToRad(75.0f) - s->fov);
-    ((CamRec*)p)->mode = 5;
+    InterpolateCameraMatrix(&cam->pose, &s->frame, &f, e);
+    cam->fov = s->fov + e * (DegToRad(75.0f) - s->fov);
+    cam->mode = 5;
     s->frameNo = gPhysicsFrame;
     return 1;
 }

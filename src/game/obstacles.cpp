@@ -29,6 +29,7 @@
 #include "game/tscale.h"
 #include <math.h>
 #include "game/lerpmtx.h"
+#include "game/jointdata.h"
 #include "game/obstshape.h"
 
 
@@ -268,25 +269,13 @@ struct ObPlane {
     f32 x, y, z, d;
 };
 
-// An obstacle mesh (LoadModelInfo) and its joint parts ('MRJT': corner points every 0x50 bytes from +0x50).
-struct ObMeshPart {
-    u32 tag;           // offset 0x0
-    u8 pad4[0x4];
-    s32 count;         // offset 0x8
-};
-struct ObMesh {
-    u8 pad0[0x10];
-    s32 count;         // offset 0x10
-    ObMeshPart** parts;  // offset 0x14
-};
-
 extern f32 __float_epsilon[];      // FLT_EPSILON
 
 // The other sphcoll shapes built here, likewise declared as far as their construction needs.
 struct PolyPlane;
 extern "C" {
-ObMesh* LoadModelInfo(const char* name);
-void ReleaseModelInfo(ObMesh* model);
+ModelData* LoadModelInfo(const char* name);
+void ReleaseModelInfo(ModelData* model);
 void RegisterPathClient(Obstacle* ob, const char* id, const char* path);
 }
 
@@ -542,20 +531,17 @@ void Obstacle::Init(BodyDesc* d) {
         break;
     }
     case 21: {
-        ObMeshPart* part;
-        u8* pt;
-        ObMesh* m;
+        JointChunk* chunk;
+        ModelData* m;
         int i;
         int j;
         corners = 0;
         m = LoadModelInfo((const char*)&q->f);
-        for (i = 0; i < m->count; i++) {
-            part = m->parts[i];
-            if (part->tag == 'MRJT') {
-                pt = (u8*)part;
-                for (j = 0; j < part->count; j++) {
-                    AddBodyCorner(this, *(ValVec3*)(pt + 0x50), spring);
-                    pt += 0x50;
+        for (i = 0; i < m->numChunks; i++) {
+            chunk = m->chunks[i];
+            if (chunk->tag == 'MRJT') {
+                for (j = 0; j < chunk->count; j++) {
+                    AddBodyCorner(this, chunk->entries[j].mtx.origin, spring);
                 }
             }
         }
@@ -1038,15 +1024,15 @@ struct FencePose {
 // Copies or blends the frame pose before writing its associated part ID.
 static inline void WriteFencePose(u8* buf, FencePole* p) {
     f32 f = gPhysicsTickAlpha;
-    u8* out = buf + p->a8;
+    FencePose* out = (FencePose*)(buf + p->a8);
     if ((f32)__fabs(f - 1.0f) <= __float_epsilon[0]) {
-        ((FencePose*)out)->pose = p->world;
+        out->pose = p->world;
     } else {
         RMtx t;
         LerpMtx(&t, &p->CollVolume::prev, &p->world, f);
-        ((FencePose*)out)->pose = t;
+        out->pose = t;
     }
-    ((FencePose*)out)->hint = p->hint[0];
+    out->hint = p->hint[0];
 }
 
 // Writes this obstacle's draw state into the frame buffer: its pose (blended from the previous one when the
