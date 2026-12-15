@@ -29,7 +29,7 @@ struct TTHeader {
     u8 wrapT;     // offset 0x7
     u8 prio;      // offset 0x8
     u8 prio2;     // offset 0x9
-    u8 unkA;      // offset 0xA
+    u8 alpha_ref;      // offset 0xA
     u8 mips;      // offset 0xB
     u16 zhint;    // offset 0xC
     u8 padE[6];
@@ -45,7 +45,7 @@ struct GXTexDesc {
     s32 wrapS;    // offset 0x10
     s32 wrapT;    // offset 0x14
     s32 mips;     // offset 0x18
-    u8 unk1C;     // offset 0x1C
+    u8 alpha_ref;     // offset 0x1C
     s32 fmt;      // offset 0x20
     s32 w;        // offset 0x24
     s32 h;        // offset 0x28
@@ -379,7 +379,7 @@ void InitializeTextureDescriptor(GXTexDesc* d, const TTHeader* h, s32 mode, u32 
     d->wrapS = h->wrapS;
     d->zhint = h->zhint;
     d->mips = h->mips;
-    d->unk1C = h->unkA;
+    d->alpha_ref = h->alpha_ref;
     d->mode = mode;
     d->fmt = h->fmt;
     d->w = h->w;
@@ -797,7 +797,7 @@ TTHeader* CreateTextureHeader(u16 w, u16 h, u8 fmt, u8 flags, u16 zhint, u8 wrap
     t->wrapT = wrapT;
     t->mips = 2;
     t->data = 0;
-    t->unkA = 0;
+    t->alpha_ref = 0;
     return t;
 }
 

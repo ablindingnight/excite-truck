@@ -675,7 +675,7 @@ f32 CalculateTextWidth(GTextFont* f, const char* s, f32 xs) {
 
 int GetGTextFontHeight(GTextFont* f) { return f->height; }
 
-int GetGTextFontAscent(GTextFont* f) { return f->b5; }
+int GetGTextFontAscent(GTextFont* f) { return f->ascent; }
 
 void SetTextTransform(XformFn fn) {
     gText3DTransform = fn;

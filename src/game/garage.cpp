@@ -96,10 +96,10 @@ struct GaragePair {
 // Garage-wide state.
 struct GarageFlags {
     GarageFlags(void) {
-        unk0 = -1;
+        profile_slot = -1;
         alt = 0;
     }
-    s32 unk0;              // offset 0x0, profile slot
+    s32 profile_slot;              // offset 0x0, profile slot
     bool alt;              // offset 0x4
     u8 pad5[0x3];
     GaragePair pairs[4];   // offset 0x8
@@ -370,8 +370,8 @@ inline ColorPick::ColorPick(GarageList* list, s32* color, s32* car, StatPanel* p
 
 int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, GarageList* screen, int bar) {
     int cur = IdentGetCurrentSlot();
-    if (gGarageSelections.unk0 != cur) {
-        gGarageSelections.unk0 = cur;
+    if (gGarageSelections.profile_slot != cur) {
+        gGarageSelections.profile_slot = cur;
         for (int i = 0; i < ARRAY_SIZE(gGarageSelections.pairs);) {
             gGarageSelections.pairs[i++].Clear();
         }

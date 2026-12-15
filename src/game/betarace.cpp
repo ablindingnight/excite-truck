@@ -500,7 +500,7 @@ public:
     FixedStr<0x14> stuntValue[9];  // offset 0x149
     FixedStr<0x28> title;   // offset 0x1FD
     FixedStr<0x14> count;   // offset 0x225
-    s32 x23C;               // offset 0x23C
+    s32 difficulty_level;               // offset 0x23C
 };
 }
 
@@ -524,7 +524,7 @@ public:
         next = 0;
         running = 0;
         age = 1000.0f;
-        t0C = 0.0f;
+        elapsed = 0.0f;
         start = 0.0f;
         hud = 0;
         type = -1;
@@ -562,7 +562,7 @@ public:
     virtual void SetReady(u8 r) { ready = r; }
     void Tick(void) {
         if (running) {
-            t0C += FrameDt();
+            elapsed += FrameDt();
         }
     }
     int IsRunning(void) { return running; }
@@ -580,7 +580,7 @@ public:
     u8 running;         // offset 0x4
     u8 ready;           // offset 0x5
     f32 age;            // offset 0x8
-    f32 t0C;            // offset 0xC
+    f32 elapsed;            // offset 0xC
     f32 start;          // offset 0x10
     char text0[0x50];   // offset 0x14
     char text1[0x50];   // offset 0x64
@@ -711,14 +711,14 @@ public:
         va_end(ap);
     }
     virtual void SetValue(f32 v) {}
-    virtual void SetPoints(s32 v) { xF4 = v; }
+    virtual void SetPoints(s32 v) { points = v; }
     virtual void SetType(s32 t) {}
     virtual void Stop(void) {}
     virtual void SetReady(u8 r) {}
     char label[0x50];  // offset 0x4
     char mid[0x50];    // offset 0x54
     char value[0x50];  // offset 0xA4
-    s32 xF4;           // offset 0xF4
+    s32 points;           // offset 0xF4
 };
 
 class StuntList : public StuntFactory {
@@ -833,9 +833,9 @@ struct Pickup {
     u8 pad78[0x8C - 0x78];
     u32 glow[10];          // offset 0x8C
     BoxShape* vol;  // offset 0xB4
-    s32 hB8;               // offset 0xB8
+    s32 solid_object;               // offset 0xB8
     f32 angle;             // offset 0xBC
-    s32 hC0;               // offset 0xC0
+    s32 object_handle;               // offset 0xC0
     u8 hit[8];             // offset 0xC4
     u8 big;                // offset 0xCC
     const char* name;      // offset 0xD0
@@ -848,11 +848,11 @@ struct Puddle {
         pos.y = p[1];
         pos.z = p[2];
         r = rad;
-        b10 = fromFile;
+        from_file = fromFile;
     }
     V3 pos;  // offset 0x0
     f32 r;   // offset 0xC
-    u8 b10;  // offset 0x10
+    u8 from_file;  // offset 0x10
 };
 
 struct PickupList {
@@ -1015,10 +1015,10 @@ struct RaceTimer {
     f32 finishTimeout;  // offset 0x4
     f32 limit;          // offset 0x8
     f32 limit0;         // offset 0xC
-    u8 b10;             // offset 0x10
+    u8 running;             // offset 0x10
     GameSound* tick;        // offset 0x14
     GameSound* timeout;     // offset 0x18
-    u8 b1C;             // offset 0x1C
+    u8 timeout_played;             // offset 0x1C
 
     int Finishing(void) const { return limit - now < finishTimeout; }
     f32 FinishTimeout(void) const { return finishTimeout; }
@@ -1045,10 +1045,10 @@ static inline void InitTimer(RaceTimer* t) {
     t->tick = CreateSound2D("clocktick.sfx", 1);
     t->timeout = CreateSound2D("timeout.sfx", 1);
     t->now = 0.0f;
-    t->b10 = 0;
+    t->running = 0;
         StopSound(t->tick);
         StopSound(t->timeout);
-    t->b1C = 0;
+    t->timeout_played = 0;
     t->limit = t->limit0;
 }
 
@@ -1130,7 +1130,7 @@ public:
     GameSound* coinSnd;                  // offset 0x444
     GameSound* starSnd;                  // offset 0x448
     GameSound* preraceSnd;               // offset 0x44C
-    u8 b450;                         // offset 0x450
+    u8 prerace_started;                         // offset 0x450
     FinishAnimation anims[2];        // offset 0x454
     RaceTimer timer;                 // offset 0x8D4
     Coins coins;                     // offset 0x8F4
@@ -1992,7 +1992,7 @@ void BetaCar::DrawHud(ILayout* l, int view) const {
         DrawBoostGauge(view);
     }
     if (!pal || GetPhysPlayerCount() > 1) {
-        if (master->timer.b10 && master->timer.Finishing()) {
+        if (master->timer.running && master->timer.Finishing()) {
             TextElem* t;
             DrawTextElemDefault(l->Find("finish_timer_title"));
             t = l->Find("finish_timer");
@@ -2276,7 +2276,7 @@ static inline void InitBeta(BetaMaster* m) {
     m->coinSnd = CreateSound2D("pickup_coin.sfx", 1);
     m->starSnd = CreateSound2D("pickup_star.sfx", 1);
     m->preraceSnd = CreateSound2D("prerace.sfx", 1);
-    m->b450 = 0;
+    m->prerace_started = 0;
     gBetaDigitFont = gTextGetFont("digiface.gtx");
     fn_80167834();
     InitRings();
@@ -2529,7 +2529,7 @@ inline void FinishAnimation::Setup(void) {
         Bind(1, "time_bonus_value", count.s),
         Bind(1, "finish_bonus_label", title.s),
         Bind(4, "background_box", multi ? "pr_box1_mp.mod" : "pr_box1.mod"),
-        Bind(2, "difficulty_level", &x23C),
+        Bind(2, "difficulty_level", &difficulty_level),
         gBindingEnd,
     };
     place.Set("1");
@@ -2544,7 +2544,7 @@ inline void FinishAnimation::Setup(void) {
         SafeStrCopy(stuntLabel[i].s, "BIG AIR!!!11", sizeof(stuntLabel[i].s));
         SafeStrCopy(stuntValue[i].s, "33", sizeof(stuntValue[i].s));
     }
-    x23C = GetDifficultyLevel() + 1;
+    difficulty_level = GetDifficultyLevel() + 1;
     animArg = anim->Add("a_beta_finish.val", (int)table);
     bonusSnd = CreateSound2D("pr_score.sfx", 1);
     noBonusSnd = CreateSound2D("pr_score_nobonus.sfx", 1);
@@ -2674,7 +2674,7 @@ inline void BetaMaster::LoadLevel(void) {
                 q->pos.y = pos[1];
                 q->pos.z = pos[2];
                 q->r = r;
-                q->b10 = 1;
+                q->from_file = 1;
             }
             Puddle** slot = &puddles.a.data[puddles.a.count++];
             *slot = q;
@@ -2846,8 +2846,8 @@ inline Pickup::Pickup(ValueNode* n) {
     glow[7] = 0x604000C4;
     glow[8] = 0xFF4064C4;
     glow[9] = 0xFF4000C4;
-    hB8 = 0;
-    hC0 = 0;
+    solid_object = 0;
+    object_handle = 0;
     for (int i = 0; i < 8; i++) {
         hit[i] = 0;
     }
@@ -2914,8 +2914,8 @@ inline Pickup::Pickup(ValueNode* n) {
         // PROVISIONAL existing owner/frame overload with actual null/zero base fields; original overload unproven.
         vol = new ("spinvol") BoxShape(0, 0, 0.0f, 0.0f, hx, hy, hx);
         vol->SetSurface(1000);
-        hC0 = AllocObjectHandles(1);
-        hB8 = AddSolObj(vol, &m, hC0);
+        object_handle = AllocObjectHandles(1);
+        solid_object = AddSolObj(vol, &m, object_handle);
         BoxShape* shape = vol;
         shape->half.x = hx;
         shape->half.y = hy;
@@ -2939,7 +2939,7 @@ inline void BetaMaster::Reset(void) {
     }
     ResetRingSystem();
     StopSound(preraceSnd);
-    b450 = 0;
+    prerace_started = 0;
 }
 
 // SpinBody: common.h's PlainValMatrix.
@@ -3020,9 +3020,9 @@ static inline void UpdateBump(Token* b) {
 // in r30/r31 and the two body pointers in r23/r26 as in retail (2026-11-16 TC helper pushsim).
 
 inline void Pickup::Update(void) {  /* Helper name unproven */
-    if (hB8) {
+    if (solid_object) {
         
-          PlainValMatrix* body = (PlainValMatrix*)this->hB8;
+          PlainValMatrix* body = (PlainValMatrix*)this->solid_object;
           f32 ang;
           f32 w;
           f32 time = gPhysicsTime;
@@ -3032,7 +3032,7 @@ inline void Pickup::Update(void) {  /* Helper name unproven */
           body->origin.x = this->pos[0];
           body->origin.y = this->pos[1];
           body->origin.z = this->pos[2];
-          PlainValMatrix* r = (PlainValMatrix*)this->hB8;
+          PlainValMatrix* r = (PlainValMatrix*)this->solid_object;
           r->basis.SetRotY(ang);
     }
     if (ActSeqTriggerResets(objs[which]) || ActSeqOutsideActiveLaps(objs[which])) {
@@ -3063,14 +3063,14 @@ inline void BetaMaster::Update(void) {
     }
     found = 0;
     lead = GetTimeToGreenFlag();
-    if (!b450 && lead < 8.0f) {
-        b450 = 1;
+    if (!prerace_started && lead < 8.0f) {
+        prerace_started = 1;
         if (preraceSnd && !IsTutorialTaskActive() && GetPhysPlayerCount() == 1 && !IsReplayScreenActive()) {
             preraceSnd->Play();
         }
     }
-    if (!timer.b10 && lead <= 0.0f && !IsTutorialTaskActive()) {
-        timer.b10 = 1;
+    if (!timer.running && lead <= 0.0f && !IsTutorialTaskActive()) {
+        timer.running = 1;
         StopSound(timer.tick);
     }
     if (coins.enabled) {
@@ -3127,21 +3127,21 @@ inline void BetaMaster::Update(void) {
         UpdateBump(bumps2.a.data[k]);
     }
     if (skipAt > 0.0f && gPhysicsTime > skipAt) {
-        timer.b10 = 1;
+        timer.running = 1;
         timer.now = timer.limit - 30.0f;
         skipAt = kBetaNegativeOne;
     }
     if (!found) {
-        timer.b10 = 0;
+        timer.running = 0;
         StopSound(timer.tick);
     }
-    if (timer.b10) {
+    if (timer.running) {
         timer.now += 0.016683351f;
         if (timer.Expired()) {
             StopSound(timer.tick);
-            if (timer.timeout && !timer.b1C) {
+            if (timer.timeout && !timer.timeout_played) {
                 timer.timeout->Play();
-                timer.b1C = 1;
+                timer.timeout_played = 1;
             }
         } else if (timer.tick && timer.Finishing() && !timer.tick->playing) {
             GameSound* tick = timer.tick;
@@ -3248,7 +3248,7 @@ inline void BetaMaster::DrawGround(void) {
     u32 col = kRed;
     for (int i = 0; i < puddles.a.count; i++) {
         Puddle* p = puddles.a.data[i];
-        if (p->b10) {
+        if (p->from_file) {
             V3 endpoints[2] = {p->pos, p->pos};
             endpoints[0].y -= 0.75f;
             endpoints[1].y += 0.75f;
@@ -3311,7 +3311,7 @@ inline void Pickup::DrawModel(Color col, bool spin) {
     if (spin) {
         Color tmp = col;
         UseColor(tmp);
-        DrawSpin(VPos(pos[0], pos[1], pos[2]), (const Xform*)hB8);
+        DrawSpin(VPos(pos[0], pos[1], pos[2]), (const Xform*)solid_object);
     } else {
         DrawMorph(VPos(pos[0], 1.25f + pos[1], pos[2]), 0, 0);
     }
@@ -3832,7 +3832,7 @@ inline void BetaCar::Reset(void) {
             StuntIter it(&h->pending, 0);
             for (; it.Valid(); it.Next()) {
                 it->age = 1000.0f;
-                it->t0C = 0.0f;
+                it->elapsed = 0.0f;
                 it.Remove();
                 h->free.PushBack(it.Get());
             }
@@ -3885,11 +3885,11 @@ inline void BetaMaster::a2(void) {
         t->start = -999.0f;
         t->Show();
     }
-    timer.b10 = 0;
+    timer.running = 0;
     timer.now = 0.0f;
     StopSound(timer.tick);
     StopSound(timer.timeout);
-    timer.b1C = 0;
+    timer.timeout_played = 0;
     timer.limit = timer.limit0;
     skipAt = GetEvent(GetPhysicsRaceOpts()->event)->node->GetFloat("early_finish_t", kBetaNegativeOne);
     for (i = 0; i < ARRAY_COUNT(anims); i++) {
@@ -4037,7 +4037,7 @@ inline void BetaMaster::b2Body(StuntEvt* e, int car) {
     s32 h;
     if (cars[car].IsMeterFull()) {
         for (i = 0; i < stars.a.count; i++) {
-            h = stars.a.data[i]->hC0;
+            h = stars.a.data[i]->object_handle;
             if (h == e->Id()) {
                 t = stars.a.data[i];
                 if ((f32)__fabs(t->respawn) <= __float_epsilon[0] &&
@@ -4151,7 +4151,7 @@ inline StuntEvent* CarHud::Alloc(void) {
         pending.PushBack(n);
         n->running = 1;
         n->start = gPhysicsTime;
-        n->t0C = 0.0f;
+        n->elapsed = 0.0f;
         n->age = 0.0f;
         n->text0[0] = 0;
         n->text1[0] = 0;

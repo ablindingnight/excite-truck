@@ -129,13 +129,13 @@ public:
     f32 sleepTime;      // offset 0x21C
     u8 asleep;          // offset 0x220
     u8 u221;            // offset 0x221
-    u8 u222;            // offset 0x222
+    u8 path_driven;            // offset 0x222
     u8 chainArmed;      // offset 0x223
     Obstacle* chain;    // offset 0x224
     RVec3 hitOffset;    // offset 0x228
-    u8 u234;            // offset 0x234
-    u8 u235;            // offset 0x235
-    f32 u238;           // offset 0x238
+    u8 upright;            // offset 0x234
+    u8 report_hit_point;            // offset 0x235
+    f32 spin_friction_limit;           // offset 0x238
 };
 
 /* Class name unproven */
@@ -149,7 +149,7 @@ public:
     virtual void Update(void);
     virtual void FillDrawState(u8* buf);
     FencePole* prev;    // offset 0x23C
-    u32 u240;           // offset 0x240
+    u32 ragdoll_shape;           // offset 0x240
     RVec3 anchor;       // offset 0x244
     s32 index;          // offset 0x250
     s32 ropeIndex;      // offset 0x254
@@ -322,16 +322,16 @@ void Obstacle::Init(BodyDesc* d) {
     RigidBody::Init(d);
     this->u221 = 0;
     this->asleep = 1;
-    this->u222 = 0;
+    this->path_driven = 0;
     this->sleepTime = 0.0f;
     this->chainArmed = 1;
     this->chain = 0;
     this->hitOffset.x = 0.0f;
     this->hitOffset.y = 0.0f;
     this->hitOffset.z = 0.0f;
-    this->u235 = 0;
-    this->u234 = 0;
-    this->u238 = 0.0f;
+    this->report_hit_point = 0;
+    this->upright = 0;
+    this->spin_friction_limit = 0.0f;
     InitializeObstacleData(this);
     mtx = q->mtx;
     CollVolume::Transform();
@@ -523,7 +523,7 @@ void Obstacle::Init(BodyDesc* d) {
     case 13:
     case 18:
         shape = new ("obs-tubevolume") TubeShape(this, ObFrameOf(this), 0.9f * k, skin, q->a, q->b / 2.0f - q->a);
-        this->u238 = 0.016683351f * q->c / q->a;
+        this->spin_friction_limit = 0.016683351f * q->c / q->a;
         AddBodyCorner(this, RVec3(q->a, q->a, 0.0f), spring / 2.0f);
         corners = 1;
         break;
@@ -536,8 +536,8 @@ void Obstacle::Init(BodyDesc* d) {
         this->hitOffset.x = q->d;
         this->hitOffset.y = q->e;
         this->hitOffset.z = q->f;
-        this->u235 = 1;
-        this->u234 = 1;
+        this->report_hit_point = 1;
+        this->upright = 1;
         corners = 0;
         break;
     }
@@ -609,7 +609,7 @@ void Obstacle::Init(BodyDesc* d) {
         path = q->extra->GetValue("path");
         id = q->extra->GetString("path_id", q->extra->GetString("dyno", ""));
         RegisterPathClient(this, id, path);
-        this->u222 = 1;
+        this->path_driven = 1;
         for (i = 0; i < nAdded; i++) {
             Shape(i)->SetSurface(0x72);
         }
@@ -623,7 +623,7 @@ void ApplyObstacleSpinFriction(Obstacle* ob) {
     f32 d = PSVECDotProduct(&ob->avel, &ob->mtx.rot.z);
     f32 imp = 0.0f;
     f32 ad = (f32)AbsD(d);
-    f32 lim = ob->u238;
+    f32 lim = ob->spin_friction_limit;
     if (ad > lim) {
         lim = lim < ad ? lim : ad;
         f32 sign = d > 0.0f ? 1.0f : (-1.0f);
@@ -651,7 +651,7 @@ void WakeObstacle(Obstacle* ob);
 
 // One frame of a sleeping/settled obstacle (rest pose at 0x1EC, rest timer at 0x21C).
 void Obstacle::Update(void) {
-    if (u222) {
+    if (path_driven) {
         RVec3 lin;
         RVec3 ang;
         b1E9 = 0;
@@ -681,14 +681,14 @@ void Obstacle::Update(void) {
             avel.x *= 1.0f - 0.01f * 0.016683351f;
             avel.y *= 1.0f - 0.01f * 0.016683351f;
             avel.z *= 1.0f - 0.01f * 0.016683351f;
-            if (u238 > 0.0f) {
+            if (spin_friction_limit > 0.0f) {
                 ApplyObstacleSpinFriction(this);
             }
             int up = 0;
-            if (u234 && mtx.rot.y.y > 0.5f) {
+            if (upright && mtx.rot.y.y > 0.5f) {
                 up = 1;
             }
-            u234 = up;
+            upright = up;
         } else {
             RigidBody::Update();
             avel.x = 0.0f;
@@ -704,11 +704,11 @@ void Obstacle::Update(void) {
             Reset();
         }
     }
-    if (u235) {
+    if (report_hit_point) {
         ObHitMsg m;
         ToWorld(&m.pos, &world, &hitOffset);
         m.obj = this;
-        m.flag = u234;
+        m.flag = upright;
         AppendPhysMsg(9, &m, sizeof(ObHitMsg));
     }
     nImp = 0;
@@ -842,7 +842,7 @@ void Obstacle::Reset(void) {
     CollVolume::Transform();
     RigidBody::Reset();
     chainArmed = 1;
-    u234 = u235;
+    upright = report_hit_point;
 }
 
 extern "C" {
@@ -886,7 +886,7 @@ FencePole::~FencePole(void) {
 
 void FencePole::Init(BodyDesc* d) {
     this->prev = 0;
-    u240 = 0;
+    ragdoll_shape = 0;
     Obstacle::Init(d);
     s32 idx = index;
     anchor.y = ((ObDesc*)d)->b;
@@ -919,8 +919,8 @@ void CreateObstacleParticles(void) {
 // Cloth setup records for ppsys.
 struct FenceVert {
     ValVec3 pos;  // offset 0x0
-    f32 w34;     // offset 0xC
-    f32 w30;     // offset 0x10
+    f32 mass;     // offset 0xC
+    f32 collision_radius;     // offset 0x10
 };
 
 struct FenceEdge {
@@ -960,8 +960,8 @@ void FencePole::Reset(void) {
             ToWorld(&a, &o->restPose, &o->anchor);
             if (o->prev) {
                 f32 r = 0.5f + 1.1f * PSVECDistance(&o->restPose.pos, &o->prev->restPose.pos);
-                if (o->u240) {
-                    SetRagdollShapeParams((u8*)o->u240, r, nv, nv + 5);
+                if (o->ragdoll_shape) {
+                    SetRagdollShapeParams((u8*)o->ragdoll_shape, r, nv, nv + 5);
                 }
                 ValVec3 b;
                 ToWorld(&b, &o->prev->restPose, &o->prev->anchor);
@@ -975,8 +975,8 @@ void FencePole::Reset(void) {
                         v->pos.x += a.x * t;
                         v->pos.y += a.y * t;
                         v->pos.z += a.z * t;
-                        v->w34 = 1.0f;
-                        v->w30 = 1.0f;
+                        v->mass = 1.0f;
+                        v->collision_radius = 1.0f;
                     }
                     FenceEdge* e = &edges[ne++];
                     e->a = nv;
@@ -994,8 +994,8 @@ void FencePole::Reset(void) {
             v->pos.x = a.x;
             v->pos.y = a.y;
             v->pos.z = a.z;
-            v->w34 = 1.0f;
-            v->w30 = 1.0f;
+            v->mass = 1.0f;
+            v->collision_radius = 1.0f;
         }
         for (int i = 0; i < ne; i++) {
             PSVECDistance((const Vec*)&verts[edges[i].a], (const Vec*)&verts[edges[i].b]);

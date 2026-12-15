@@ -66,7 +66,7 @@ struct Track {
 
 struct MyoTrack {
     Track track;   // offset 0x0
-    s32 unk84;     // offset 0x84
+    s32 num_contests;     // offset 0x84
 };
 
 // An entry of the last eve array, which nothing in ET refers to (names unproven).
@@ -440,7 +440,7 @@ void ParseEveTable(ValueTable* table, const char* file) {
                 }
                 if (IsEveAllowed(c)) {
                     ParseTrack(&gMakeYourOwnTracks[gMakeYourOwnTrackCount].track, -1 - gMakeYourOwnTrackCount, c, file);
-                    gMakeYourOwnTracks[gMakeYourOwnTrackCount].unk84 = 0;
+                    gMakeYourOwnTracks[gMakeYourOwnTrackCount].num_contests = 0;
                     gMakeYourOwnTrackCount++;
                 }
             } else if (strcasecmp(c->GetName(), "videotest_e3_vehicle_map") == 0) {
@@ -535,7 +535,7 @@ void FixupMyoEves(void) {
     {
         MyoTrack* t = gMakeYourOwnTracks;
         for (i = 0; i < gMakeYourOwnTrackCount; i++, t++) {
-            t->unk84 += t->track.num_contests;
+            t->num_contests += t->track.num_contests;
             t->track.num_contests = 0;
         }
     }

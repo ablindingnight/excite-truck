@@ -53,8 +53,8 @@ struct PLink {
 // Setup records.
 struct PVertDesc {
     RVec3 pos;  // offset 0x0
-    f32 w34;    // offset 0xC
-    f32 w30;    // offset 0x10
+    f32 mass;    // offset 0xC
+    f32 collision_radius;    // offset 0x10
 };
 
 struct PEdgeDesc {
@@ -422,7 +422,7 @@ void InitPSys(PSys* s, int nv, const PVertDesc* v, int ne, const PEdgeDesc* e, i
     s->nAnchor = 0;
     s->nLink = 0;
     for (i = 0; i < nv; i++, v++) {
-        AddPart(s, &v->pos, v->w34, v->w30);
+        AddPart(s, &v->pos, v->mass, v->collision_radius);
     }
     for (i = 0; i < ne; i++) {
         f32 stiff = e[i].stiff;
@@ -455,7 +455,7 @@ void InitPSysFromDesc(PSys* s, const PSysDesc* d, const void* owner) {
         const RMtx* m = (const RMtx*)owner;
         RVec3 p;
         Transform(&p, v->pos, m);
-        AddPart(s, &p, v->w34, v->w30);
+        AddPart(s, &p, v->mass, v->collision_radius);
     }
     for (i = 0; i < d->nEdges; i++) {
         const PEdgeDesc* e = &d->edges[i];

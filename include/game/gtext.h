@@ -4,7 +4,7 @@
 struct Glyph;
 struct GTextFont {
     long tex;
-    unsigned char height,b5,b6;
+    unsigned char height,ascent,b6;
     GTextFont* outline;
     unsigned short count;
     Glyph* glyphs;

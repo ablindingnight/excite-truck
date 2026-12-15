@@ -55,10 +55,10 @@ union WGPipe {
 // Two-bone weighted vertex.
 struct SkinVtx {
     f32 x, y, z;  // offset 0x0
-    u8 b0;        // offset 0xC
-    u8 b1;        // offset 0xD
-    u8 w0;        // offset 0xE
-    u8 w1;        // offset 0xF
+    u8 bone_vector_index_a;        // offset 0xC
+    u8 bone_vector_index_b;        // offset 0xD
+    u8 bone_weight_a;        // offset 0xE
+    u8 bone_weight_b;        // offset 0xF
 };
 
 // Bone-delta vertex with one weight.
@@ -99,10 +99,10 @@ struct DirYMorphVtx {
 
 struct SkinYMorphVtx {
     f32 x, y, z;  // offset 0x0
-    u8 b0;        // offset 0xC
-    u8 b1;        // offset 0xD
-    u8 w0;        // offset 0xE
-    u8 w1;        // offset 0xF
+    u8 bone_vector_index_a;        // offset 0xC
+    u8 bone_vector_index_b;        // offset 0xD
+    u8 bone_weight_a;        // offset 0xE
+    u8 bone_weight_b;        // offset 0xF
     s16 da;       // offset 0x10
     s16 db;       // offset 0x12
     u8 ia;        // offset 0x14
@@ -112,10 +112,10 @@ struct SkinYMorphVtx {
 
 struct SkinMorphVtx {
     f32 x, y, z;  // offset 0x0
-    u8 b0;        // offset 0xC
-    u8 b1;        // offset 0xD
-    u8 w0;        // offset 0xE
-    u8 w1;        // offset 0xF
+    u8 bone_vector_index_a;        // offset 0xC
+    u8 bone_vector_index_b;        // offset 0xD
+    u8 bone_weight_a;        // offset 0xE
+    u8 bone_weight_b;        // offset 0xF
     s16 a[3];     // offset 0x10
     s16 b[3];     // offset 0x16
     u8 ia;        // offset 0x1C
@@ -209,10 +209,10 @@ static inline int Queue(DeformQueue* q, int n, void* src, void* dst) {
 
 static inline void Skin2(const SkinVtx* v, V3* out, int n) {
     for (int i = n; i > 0; i--) {
-        const BVec* a = &gBoneVectors[v->b0];
-        const BVec* b = &gBoneVectors[v->b1];
-        f32 w0 = (1.0f / 255) * v->w0;
-        f32 w1 = (1.0f / 255) * v->w1;
+        const BVec* a = &gBoneVectors[v->bone_vector_index_a];
+        const BVec* b = &gBoneVectors[v->bone_vector_index_b];
+        f32 w0 = (1.0f / 255) * v->bone_weight_a;
+        f32 w1 = (1.0f / 255) * v->bone_weight_b;
         out->x = v->x + a->x * w0;
         out->y = v->y + a->y * w0;
         out->z = v->z + a->z * w0;
@@ -417,10 +417,10 @@ void DrawYMorphSurf(Surf* s) {
 
 static inline void SkinMorphVertex(V3* o, const SkinMorphVtx* v) {
 
-    const BVec* ba = &gBoneVectors[v->b0];
-    const BVec* bb = &gBoneVectors[v->b1];
-    f32 w0 = (1.0f / 255) * v->w0;
-    f32 w1 = (1.0f / 255) * v->w1;
+    const BVec* ba = &gBoneVectors[v->bone_vector_index_a];
+    const BVec* bb = &gBoneVectors[v->bone_vector_index_b];
+    f32 w0 = (1.0f / 255) * v->bone_weight_a;
+    f32 w1 = (1.0f / 255) * v->bone_weight_b;
     V3 p;
     p.x = v->x + ba->x * w0;
     p.y = v->y + ba->y * w0;
@@ -466,10 +466,10 @@ static inline void ApplySkinYMorph(V3* o, const V3& p, const SkinYMorphVtx* v) {
 // Inline boundary supported by MWCC register allocation: exact replay; w1 fits the window between the same definitions; five natural misses.
 // Original helper structure and name unconfirmed.
 static inline void SkinYMorphVertex(V3* o, const SkinYMorphVtx* v) {
-    const BVec* ba = &gBoneVectors[v->b0];
-    const BVec* bb = &gBoneVectors[v->b1];
-    f32 w0 = (1.0f / 255) * v->w0;
-    f32 w1 = (1.0f / 255) * v->w1;
+    const BVec* ba = &gBoneVectors[v->bone_vector_index_a];
+    const BVec* bb = &gBoneVectors[v->bone_vector_index_b];
+    f32 w0 = (1.0f / 255) * v->bone_weight_a;
+    f32 w1 = (1.0f / 255) * v->bone_weight_b;
     V3 p;
     p.x = v->x + ba->x * w0;
     p.y = v->y + ba->y * w0;
@@ -556,10 +556,10 @@ void DrawMatrixSkinnedSurf(Surf* s) {
             f32 w0;
             V3 b, a;
             const PlainValMatrix* mb;
-            ma = &gBoneMatrices[v->b0 >> 2];
-            mb = &gBoneMatrices[v->b1 >> 2];
-            w0 = v->w0 * (1.0f / 255);
-            w1 = v->w1 * (1.0f / 255);
+            ma = &gBoneMatrices[v->bone_vector_index_a >> 2];
+            mb = &gBoneMatrices[v->bone_vector_index_b >> 2];
+            w0 = v->bone_weight_a * (1.0f / 255);
+            w1 = v->bone_weight_b * (1.0f / 255);
             MulVec(&a, v, &ma->basis, position);
             a.x += ma->origin.x;
             a.y = a.y + ma->origin.y;
@@ -1237,10 +1237,10 @@ static inline void SkinJob(DeformJob* j) {
     for (int i = 0; i < n; i++) {
         const SkinVtx* v = &((const SkinVtx*)j->src)[i];
         V3* o = &((V3*)j->dst)[i];
-        const BVec* a = &gBoneVectors[v->b0];
-        const BVec* b = &gBoneVectors[v->b1];
-        f32 w0 = (1.0f / 255) * v->w0;
-        f32 w1 = (1.0f / 255) * v->w1;
+        const BVec* a = &gBoneVectors[v->bone_vector_index_a];
+        const BVec* b = &gBoneVectors[v->bone_vector_index_b];
+        f32 w0 = (1.0f / 255) * v->bone_weight_a;
+        f32 w1 = (1.0f / 255) * v->bone_weight_b;
         o->x = v->x + a->x * w0;
         o->y = v->y + a->y * w0;
         o->z = v->z + a->z * w0;

@@ -145,7 +145,7 @@ typedef struct SpuSampleRes {
 
 // One of the Spu's 32 voices.
 typedef struct SpuVoice {
-    int unk0;
+    int channel;
     AXVPB *vpb;            // 0x04 AXVPB
     float volume;         // 0x08
     float pan;            // 0x0C -1 (left) .. 1 (right)
@@ -494,7 +494,7 @@ void SpuBegin(void) {
         }
         AXSetVoiceState(vpb, 0);
         AXSetVoiceType(vpb, 0);
-        SPU_VOICES[i].unk0 = i;
+        SPU_VOICES[i].channel = i;
         SPU_VOICES[i].vpb = vpb;
     }
     gSpuZeroAram = (int)gSpuAramAllocation + (gSpuAramBufferSize - 0x20000);
@@ -803,7 +803,7 @@ SpuVoice *SpuAllocVoice(SpuSample *s) {
 void FreeSpuVoice(void *arg0) {
     SpuVoice *v = (SpuVoice *)arg0;
     if (v->play != 0) {
-        GamePanic("Spu: channel %d/%s is still playing", v->unk0, v->sample);
+        GamePanic("Spu: channel %d/%s is still playing", v->channel, v->sample);
     }
     v->sample->users -= 1;
     v->active = 0;

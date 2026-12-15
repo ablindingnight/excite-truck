@@ -13,7 +13,7 @@ struct EfxWheel {
     f32 f28;    // offset 0x28
     s32 i2C;    // offset 0x2C
     u8 b30;     // offset 0x30
-    f32 f34;    // offset 0x34
+    f32 tire_radius;    // offset 0x34
     s32 i38;    // offset 0x38
 };
 

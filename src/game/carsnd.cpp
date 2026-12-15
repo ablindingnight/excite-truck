@@ -70,7 +70,7 @@ public:
     float speedAlpha;        /* 0x68 */
     float boostLevel;        /* 0x6C */
     unsigned char underwater;/* 0x70 */
-    unsigned char b71;
+    unsigned char is_magical_car;
     unsigned char startPending; /* 0x72 */
 };
 }  // namespace
@@ -164,7 +164,7 @@ inline CarSound::CarSound(CarBody *vehicle) {
     this->boostLevel = 0.0f;
     this->started = 0;
     this->startPending = 0;
-    this->b71 = (FindVehicle(vehicle->ident.vehicle)->flags >> 2) & 1;
+    this->is_magical_car = (FindVehicle(vehicle->ident.vehicle)->flags >> 2) & 1;
 }
 
 extern "C" void *CreateCarSound(CarBody *vehicle) {
@@ -232,7 +232,7 @@ void CarSound::Update() {
 
     if (invulnerable != 0) {
         int begin = 0;
-        if (!b71 && startPending) {
+        if (!is_magical_car && startPending) {
             begin = 1;
         }
         if (begin) {

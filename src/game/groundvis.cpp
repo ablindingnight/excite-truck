@@ -31,7 +31,7 @@ struct GroundNode {
     s16 x;      // offset 0x0
     s16 y;      // offset 0x2
     s16 size;   // offset 0x4
-    s16 unk6;   // offset 0x6
+    s16 morph_corner;   // offset 0x6
     f32 scale;     // offset 0x8
     u16* edge[4];  // offset 0xC: vertex ids along each side (0xFFFF = not computed, 0xFFFE = skipped)
 };
@@ -330,13 +330,13 @@ static inline void DrawNode(GroundNode* n, FanCell* cell) {
     u16* e;
     if (1.0f != alpha) {
         Vec3Storage from;
-        e = n->edge[n->unk6];
-        u16 at = n->unk6 < 2 ? 0 : n->size;
+        e = n->edge[n->morph_corner];
+        u16 at = n->morph_corner < 2 ? 0 : n->size;
         if (e[at] > 0xFFFD) {
             s16 px[4] = {-1, 1, 1, -1};
             s16 py[4] = {-1, -1, 1, 1};
-            s16 fx = n->x + px[n->unk6] * GetGroundNodeHalfSize(n);
-                s16 fy = n->y + py[n->unk6] * GetGroundNodeHalfSize(n);
+            s16 fx = n->x + px[n->morph_corner] * GetGroundNodeHalfSize(n);
+                s16 fy = n->y + py[n->morph_corner] * GetGroundNodeHalfSize(n);
                 GroundCellToWorld(&from, 0, fx, fy);
         } else {
             GetGMatVertex(gGroundMaterial, &from, e[at]);
@@ -713,7 +713,7 @@ void BuildVisibleGround(const PlainValMatrix* cam) {
     top->x = 0;
     top->y = 0;
     top->size = 0x400;
-    top->unk6 = 0;
+    top->morph_corner = 0;
     top->scale = 1.0f;
     top->edge[0] = root;
     top->edge[1] = root + 0x401;
@@ -780,7 +780,7 @@ void PushGroundNode(GroundStack* s, s16 x, s16 y, s16 size, int unk6, f32 scale,
     n->x = x;
     n->y = y;
     n->size = size;
-    n->unk6 = unk6;
+    n->morph_corner = unk6;
     n->scale = scale;
     n->edge[0] = e0;
     n->edge[1] = e1;

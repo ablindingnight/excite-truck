@@ -163,10 +163,10 @@ Window::Window(const char* bg, s32 x, s32 y, s32 w, s32 h, s32 f) {
     focus = 0;
     disabledGroups = 0;
     hiddenGroups = 0;
-    SetCanvasSize(fC, 4, 4);
+    SetCanvasSize(canvas_storage, 4, 4);
     noSound = 0;
-    f0 = 0;
-    f4 = 0;
+    stamp = 0;
+    canvas = 0;
     image = 0;
     if (bg && *bg) {
         if (strstr(bg, ".img")) {
@@ -195,12 +195,12 @@ Window::~Window(void) {
     for (int i = count - 1; i >= 0; i--) {
         delete widgets[i];
     }
-    FreeCanvasPixels(fC);
-    if (f0) {
-        FreeStamp(f0);
+    FreeCanvasPixels(canvas_storage);
+    if (stamp) {
+        FreeStamp(stamp);
     }
-    if (f4) {
-        ReleaseCanvas(f4);
+    if (canvas) {
+        ReleaseCanvas(canvas);
     }
     if (image) {
         ReleaseImage(image);

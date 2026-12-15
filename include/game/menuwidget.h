@@ -20,7 +20,7 @@ public:
     MenuWidgetBase(void);
     MenuWidgetBase(u8 f8);  // mroll ColorPick starts with flag8 set
 
-    u8 flag0;  // offset 0x0
+    u8 selected;  // offset 0x0
     s32 id;    // offset 0x4
     u8 flag8;  // offset 0x8
 
@@ -43,7 +43,7 @@ public:
 };
 
 static inline void SetItem(MenuWidgetBase* w, u8 selected, s32 player) {
-    w->flag0 = selected;
+    w->selected = selected;
     w->id = player;
 }
 

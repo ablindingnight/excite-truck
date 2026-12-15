@@ -238,11 +238,11 @@ public:
     ValueFile(void) {
         nodes = (ValueFileNode*)data;
         SwapWord(&count);
-        SwapWord(&unk8);
+        SwapWord(&child_count);
         ResolveParents();
     }
     virtual ValueNode* GetChild(int index) {
-        if (index < unk8) {
+        if (index < child_count) {
             return &nodes[index];
         }
         return 0;
@@ -307,7 +307,7 @@ public:
 
 
     s32 count;              // offset 0x4
-    s32 unk8;
+    s32 child_count;
     ValueFileNode* nodes;   // offset 0xC
     u8 data[4];             // offset 0x10
 };

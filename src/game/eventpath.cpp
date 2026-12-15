@@ -61,10 +61,10 @@ struct PathEvent {
     s32 event;     // offset 0x0
     s32 bracket;   // offset 0x4
     s32 index;     // offset 0x8
-    s32 a0C;       // offset 0xC
-    s32 a10;       // offset 0x10
+    s32 track_name;       // offset 0xC
+    s32 friendly_name;       // offset 0x10
     u8 unlocked;   // offset 0x14
-    u8 b15;        // offset 0x15
+    u8 gated;        // offset 0x15
 };
 
 struct PathEventList {
@@ -397,14 +397,14 @@ void BuildPathEventList(PathEventList* list) {
                     e->event = c->EventId();
                     e->bracket = (s32)b->Name();
                     e->index = i;
-                    e->a0C = (s32)c->TrackName();
-                    e->a10 = (s32)c->FriendlyName();
+                    e->track_name = (s32)c->TrackName();
+                    e->friendly_name = (s32)c->FriendlyName();
                     int u = 0;
                     if (b->Open() && c->Open()) {
                         u = 1;
                     }
                     e->unlocked = u;
-                    e->b15 = b->Gated();
+                    e->gated = b->Gated();
                 } else {
                     PathEvent* e = &list->data[idx];
                     int u = 0;

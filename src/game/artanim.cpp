@@ -117,7 +117,7 @@ struct ArtAnimEntry {
     ArtAnim* anim;   // offset 0x64
     u8 active;       // offset 0x68
     u8 paused;       // offset 0x69
-    f32 t0;          // offset 0x6C
+    f32 start_time;          // offset 0x6C
     f32 tp;          // offset 0x70
 };
 
@@ -775,7 +775,7 @@ void ArtAnimManager::Start(int i) {
     if (!item->active) {
         item->active = 1;
         item->paused = 0;
-        item->t0 = gPhysicsTime;
+        item->start_time = gPhysicsTime;
     }
 }
 
@@ -785,7 +785,7 @@ void ArtAnimManager::PauseAnim(int i) {
         if (!item->active) {
             DebugPrint("ArtAnimManager: PauseAnim(%d) called, but %d is not running!", i, i);
             item->active = 1;
-            item->t0 = t;
+            item->start_time = t;
         }
         item->paused = 1;
         item->tp = t;
@@ -808,7 +808,7 @@ void ArtAnimManager::StopAll(void) {
 void ArtAnimManager::SkipToEnd(void) {
     for (int i = 0; i < list->count; i++) {
         if (list->items[i].active) {
-            list->items[i].t0 = t - list->items[i].anim->length;
+            list->items[i].start_time = t - list->items[i].anim->length;
         }
     }
 }
@@ -818,11 +818,11 @@ void ArtAnimManager::Update(void) {
     for (int i = 0; i < list->count; i++) {
         ArtAnimEntry* item = &list->items[i];
         if (item->paused) {
-            item->t0 += t - item->tp;
+            item->start_time += t - item->tp;
             item->tp = t;
         }
         if (item->active) {
-            UpdateArtAnimSignals(item->anim, t - item->t0);
+            UpdateArtAnimSignals(item->anim, t - item->start_time);
         }
     }
 }
@@ -831,7 +831,7 @@ void ArtAnimManager::Draw(ArtXform* xf) {
     for (int i = 0; i < list->count; i++) {
         ArtAnimEntry* item = &list->items[i];
         if (item->active) {
-            DrawArtAnim(item->anim, t - item->t0, xf);
+            DrawArtAnim(item->anim, t - item->start_time, xf);
         }
     }
 }

@@ -336,7 +336,7 @@ public:
 class ArenaPreRaceOverlay : public WaitOverlay {
 public:
     ArenaPreRaceOverlay(void) {
-        unk4 = 0;
+        done = 0;
         unk5 = 0;
         StartPhysicsMode(0x1000, 0);
     }
@@ -347,13 +347,13 @@ public:
     virtual int HandleKey(int player, u32 type, int key);
     virtual const char* GetName(void);
 
-    bool unk4;  // offset 0x4
+    bool done;  // offset 0x4
     bool unk5;  // offset 0x5
 };
 
 class ArenaPostRaceOverlay : public GameOverlay {
 public:
-    ArenaPostRaceOverlay(void) { unk4 = 0; }
+    ArenaPostRaceOverlay(void) { done = 0; }
     virtual void Reset(void);
     virtual int IsDone(void);
     virtual void ChooseCamera(void);
@@ -361,7 +361,7 @@ public:
     virtual int HandleKey(int player, u32 type, int key);
     virtual const char* GetName(void);
 
-    u8 unk4;  // offset 0x4
+    u8 done;  // offset 0x4
 };
 
 struct PlayerOverlays {
@@ -1262,13 +1262,13 @@ inline const char* KioskDeadDriverOverlay::GetName(void) { return "KioskDeadDriv
 inline const char* InterludeOverlay::GetName(void) { return "InterludeOverlay"; }
 
 inline void ArenaPreRaceOverlay::Reset(void) {
-    unk4 = !IsLongIntroMode();
+    done = !IsLongIntroMode();
     unk5 = 0;
 }
 
 inline void ArenaPreRaceOverlay::ChooseCamera(void) { SetRacingCamera(0xB, -1); }
 
-inline int ArenaPreRaceOverlay::IsDone(void) { return unk4; }
+inline int ArenaPreRaceOverlay::IsDone(void) { return done; }
 
 inline void ArenaPreRaceOverlay::Draw(void) {
     if (!DrawArenaPreRace()) {
@@ -1285,15 +1285,15 @@ inline int ArenaPreRaceOverlay::HandleKey(int player, u32 type, int key) {
 
 inline const char* ArenaPreRaceOverlay::GetName(void) { return "ArenaPreRaceOverlay"; }
 
-inline void ArenaPostRaceOverlay::Reset(void) { unk4 = 0; }
+inline void ArenaPostRaceOverlay::Reset(void) { done = 0; }
 
-inline int ArenaPostRaceOverlay::IsDone(void) { return unk4; }
+inline int ArenaPostRaceOverlay::IsDone(void) { return done; }
 
 inline void ArenaPostRaceOverlay::ChooseCamera(void) { SetRacingCamera(0xB, -1); }
 
 inline void ArenaPostRaceOverlay::Draw(void) {
     if (!DrawArenaPostRace()) {
-        unk4 = 1;
+        done = 1;
     }
 }
 

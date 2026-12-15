@@ -36,14 +36,14 @@ public:
     virtual void Slot2C(void) {}             // 0x2C
     virtual void Slot30(void) {}             // 0x30
     virtual void Slot34(void) {              // 0x34
-        flag19 = 1;
-        if (flag1a != 0) {
+        focused = 1;
+        if (shown != 0) {
             dirty = 1;
         }
     }
     virtual void Slot38(void) {              // 0x38
-        flag19 = 0;
-        if (flag1a != 0) {
+        focused = 0;
+        if (shown != 0) {
             dirty = 1;
         }
     }
@@ -54,8 +54,8 @@ public:
     virtual void Slot4C(int x, int y) {}     // 0x4C
     virtual void Slot50(void) {}             // 0x50
     virtual void Slot54(void) {}             // 0x54
-    virtual void Slot58(void) { flag18 = 1; }  // 0x58
-    virtual void Slot5C(void) { flag18 = 0; }  // 0x5C
+    virtual void Slot58(void) { hovered = 1; }  // 0x58
+    virtual void Slot5C(void) { hovered = 0; }  // 0x5C
     virtual void* Slot60(void) { return 0; }   // 0x60
     virtual int Slot64(int key);             // 0x64
     virtual int Slot68(void) { return 0; }   // 0x68
@@ -68,7 +68,7 @@ public:
         return hit;
     }
     virtual void Slot74(int key, void* value) {  // 0x74: property changed
-        if (flag1a != 0) {
+        if (shown != 0) {
             dirty = 1;
         }
     }
@@ -77,7 +77,7 @@ public:
     virtual void Slot80(void);               // 0x80
 
     int left, top, right, bottom, kind;           // 0x04
-    unsigned char flag18, flag19, flag1a, enabled;           // 0x18
+    unsigned char hovered, focused, shown, enabled;           // 0x18
     float fadeIn, fadeOut, speedIn, speedOut;       // 0x1C
     Window* window;                               // 0x2C
     UIWidgetProperty properties[32];              // 0x30
@@ -250,11 +250,11 @@ class CheckBox : public UILabel {  /* Class name unproven (allocation tag "Check
 public:
     CheckBox(int x, int y, const char* text, unsigned char* flag, int height);  // fn_80219870 (no dtor: implicit fn_802294F4)
     virtual void Slot3C(int a, int b) { *(bool*)flag = !*(bool*)flag; }   // inline: fn_8022984C
-    virtual void Slot58(void) { if (flag1a) dirty = 1; flag18 = 1; }      // inline: fn_80229864
-    virtual void Slot5C(void) { if (flag1a) dirty = 1; flag18 = 0; }      // inline: fn_80229884
+    virtual void Slot58(void) { if (shown) dirty = 1; hovered = 1; }      // inline: fn_80229864
+    virtual void Slot5C(void) { if (shown) dirty = 1; hovered = 0; }      // inline: fn_80229884
     virtual int Slot64(int key);                                           // fn_80219958
     virtual const char* Slot88(void) { return text; }                      // inline: fn_802298A4
-    virtual int Slot84(void) { int mode = 0; if (flag18) mode = 2; return (flag[0] != 0) | mode; }  // inline: fn_802298AC
+    virtual int Slot84(void) { int mode = 0; if (hovered) mode = 2; return (flag[0] != 0) | mode; }  // inline: fn_802298AC
     unsigned char* flag;         // 0x254
     char text[0x100];            // 0x258
 };
@@ -664,8 +664,8 @@ public:
     virtual void Slot3C(int x, int y) { dragging = 1; Slot4C(x, y); }  // inline: fn_80229FF0
     virtual void Slot40(int a, int b) { dragging = 0; }                // inline: fn_8022A008
     virtual void Slot4C(int x, int y);                // fn_8021FA98
-    virtual void Slot58(void) { if (flag1a) dirty = 1; flag18 = 1; }   // inline: fn_8022A014
-    virtual void Slot5C(void) { if (flag1a) dirty = 1; flag18 = 0; }   // inline: fn_8022A034
+    virtual void Slot58(void) { if (shown) dirty = 1; hovered = 1; }   // inline: fn_8022A014
+    virtual void Slot5C(void) { if (shown) dirty = 1; hovered = 0; }   // inline: fn_8022A034
     virtual int Slot64(int key);                      // fn_8021F848
     bool dragging;               // 0x244
     unsigned char gap245[3];

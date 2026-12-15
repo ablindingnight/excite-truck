@@ -261,8 +261,8 @@ extern "C" const f32 kGateTimeBonus;  // 5.0: seconds a gate adds
 struct ZoneCar {
     ZoneCar(void);
     f32 BonusScale(void) {
-        if (tC8.Active()) {
-            return LerpRange(0.5f, 1.0f, 0.0f, 1.0f, tC8.Progress());
+        if (gate_time_scale_timer.Active()) {
+            return LerpRange(0.5f, 1.0f, 0.0f, 1.0f, gate_time_scale_timer.Progress());
         }
         return 1.0f;
     }
@@ -289,7 +289,7 @@ struct ZoneCar {
             } else if (NearZero(timeLeft) && !(FAbs(old) <= __float_epsilon[0])) {
                 EndCombo();
                 EndStreak();
-                tA8.Start();
+                time_missed_timer.Start();
                 if (!gZoneSuddenDeath) {
                     refill = 1;
                 }
@@ -311,13 +311,13 @@ struct ZoneCar {
         for (int n = 0; n < 10; n++) {
             i20[n] = 4;
         }
-        tA0.start = -999.0f;
-        tA8.start = -999.0f;
+        miss_timer.start = -999.0f;
+        time_missed_timer.start = -999.0f;
         tB0.start = -999.0f;
         tB8.start = -999.0f;
-        t98.start = -999.0f;
-        tC8.start = -999.0f;
-        tD8.start = -999.0f;
+        bonus_timer.start = -999.0f;
+        gate_time_scale_timer.start = -999.0f;
+        score_star_timer.start = -999.0f;
         gainT = 0.0f;
         total = -1;
         i8C = -1;
@@ -358,7 +358,7 @@ struct ZoneCar {
         }
     }
     void Miss(void) {
-        tA0.Start();
+        miss_timer.Start();
         EndCombo();
         EndStreak();
         if (!gZoneSuddenDeath) {
@@ -386,15 +386,15 @@ struct ZoneCar {
     u8 b91;      // offset 0x91
     u8 b92;      // offset 0x92
     f32 timeLeft;  // offset 0x94
-    Timer t98;  // offset 0x98
-    Timer tA0;  // offset 0xA0
-    Timer tA8;  // offset 0xA8
+    Timer bonus_timer;  // offset 0x98
+    Timer miss_timer;  // offset 0xA0
+    Timer time_missed_timer;  // offset 0xA8
     Timer tB0;  // offset 0xB0
     Timer tB8;  // offset 0xB8
     Timer tC0;  // offset 0xC0
-    Timer tC8;  // offset 0xC8
+    Timer gate_time_scale_timer;  // offset 0xC8
     Timer tD0;  // offset 0xD0
-    Timer tD8;  // offset 0xD8
+    Timer score_star_timer;  // offset 0xD8
     s32 maxCombo;   // offset 0xE0
     s32 combo;      // offset 0xE4
     s32 gates;      // offset 0xE8
@@ -564,10 +564,10 @@ struct ZoneHud : public ResultsScreen {
         b8 = 1;
         b9 = 0;
         noBonus = 0;
-        i10C = 0;
-        i110 = 0;
-        i114 = 0;
-        i118 = 0;
+        show_time_left = 0;
+        show_time_bonus = 0;
+        show_grade = 0;
+        show_final_score = 0;
         if (layout) {
             layout->StopAll();
         }
@@ -607,10 +607,10 @@ struct ZoneHud : public ResultsScreen {
     u8 pad102[0x104 - 0x102];
     s32 level;   // offset 0x104
     s32 animId;  // offset 0x108
-    s32 i10C;    // offset 0x10C
-    s32 i110;    // offset 0x110
-    s32 i114;    // offset 0x114
-    s32 i118;    // offset 0x118
+    s32 show_time_left;    // offset 0x10C
+    s32 show_time_bonus;    // offset 0x110
+    s32 show_grade;    // offset 0x114
+    s32 show_final_score;    // offset 0x118
 };
 }
 
@@ -747,8 +747,8 @@ public:
         int r = 0;
         if (level < levels->n - 1) {
             level++;
-            t6C.Start();
-            i288 = GetZoneLevelColor(level);
+            level_timer.Start();
+            level_color = GetZoneLevelColor(level);
             r = 1;
         }
         return r;
@@ -791,10 +791,10 @@ public:
         c->stats.bonus = bonus;
         c->bonus = c->stats.mult * c->stats.one * (c->stats.score * c->stats.one2) + (bonus + c->stats.perfect);
         c->bonusT = GetZonePhysicsTime();
-        c->tD8.Start();
-        c->tC8.Start();
+        c->score_star_timer.Start();
+        c->gate_time_scale_timer.Start();
         c->score += c->bonus;
-        c->t98.Start();
+        c->bonus_timer.Start();
         c->AddTime(CurLevel()->timeScale);
         c->hits[c->stats.rating]++;
     }
@@ -811,14 +811,14 @@ public:
     Deletable* triggers;  // offset 0x60
     ZoneLevels* levels;  // offset 0x64
     s32 level;           // offset 0x68
-    Timer t6C;  // offset 0x6C
-    Timer t74;  // offset 0x74
-    Timer t7C;  // offset 0x7C
-    Timer t84;  // offset 0x84
-    Timer t8C;  // offset 0x8C
-    f32 f94;  // offset 0x94
-    f32 f98;  // offset 0x98
-    f32 f9C;  // offset 0x9C
+    Timer level_timer;  // offset 0x6C
+    Timer perfect_level_timer;  // offset 0x74
+    Timer time_gain_timer;  // offset 0x7C
+    Timer time_penalty_timer;  // offset 0x84
+    Timer expired_bonus_timer;  // offset 0x8C
+    f32 expired_bonus;  // offset 0x94
+    f32 time_gain;  // offset 0x98
+    f32 time_penalty;  // offset 0x9C
     s32 tex[5];      // offset 0xA0
     s32 ringModel;   // offset 0xB4
     ZoneCar* cars;  // offset 0xB8
@@ -826,18 +826,18 @@ public:
     Wrap<EventRing> events;  // offset 0xC0
     s32 nHumans;     // offset 0x130
     ZoneHud hud;     // offset 0x134
-    f32 f250;         // offset 0x250
+    f32 results_delay;         // offset 0x250
     GameSound* prerace;   // offset 0x254
-    u8 b258;          // offset 0x258
+    u8 prerace_started;          // offset 0x258
     u8 pad259[0x268 - 0x259];
     f32 volume;      // offset 0x268
-    u8 b26C;         // offset 0x26C
+    u8 results_locked;         // offset 0x26C
     GameSound* fcount;   // offset 0x270
     GameSound* ringhit;  // offset 0x274
     GameSound* levelup;  // offset 0x278
     GameSound* missflag;  // offset 0x27C
     Glow glow;       // offset 0x280
-    s32 i288;        // offset 0x288
+    s32 level_color;        // offset 0x288
     Gate* nextGate;  // offset 0x28C
     f32 nextT;       // offset 0x290
     u8 b294;         // offset 0x294
@@ -1063,7 +1063,7 @@ extern "C" CSubTaskMgr* CreateZoneSubTask(void) { return new ("zstm") ZoneSubTas
 extern Tune gZoneTuning;
 extern "C" void LoadZoneTuneParams(Tune* t, ValueNode* n);
 
-ZoneMaster::ZoneMaster(RaceSetup* race) : t6C(0.8f), t74(0.8f), t7C(1.0f), t84(1.0f), t8C(2.0f) {
+ZoneMaster::ZoneMaster(RaceSetup* race) : level_timer(0.8f), perfect_level_timer(0.8f), time_gain_timer(1.0f), time_penalty_timer(1.0f), expired_bonus_timer(2.0f) {
     ValueTable* conf;
     int i;
     int n;
@@ -1141,11 +1141,11 @@ ZoneMaster::ZoneMaster(RaceSetup* race) : t6C(0.8f), t74(0.8f), t7C(1.0f), t84(1
         const char* name = "ringhit.sfx";
         LoadSound(ringhit, name);
     }
-    i288 = -1;
-    b26C = 0;
+    level_color = -1;
+    results_locked = 0;
     ringModel = mrModelLoad("unitring.mod", 0, 0);
     prerace = CreateSound2D("chal_prerace.sfx", 1);
-    b258 = 0;
+    prerace_started = 0;
 }
 
 extern "C" {
@@ -1410,7 +1410,7 @@ void LoadZoneTuneParams(Tune* t, ValueNode* n) {
 }  // extern "C"
 
 ZoneCar::ZoneCar(void)
-    : t98(1.0f), tA0(1.25f), tA8(1.25f), tB0(1.25f), tB8(1.65f), tC0(1.0f), tC8(0.5f), tD0(0.5f), tD8(0.5f) {}
+    : bonus_timer(1.0f), miss_timer(1.25f), time_missed_timer(1.25f), tB0(1.25f), tB8(1.65f), tC0(1.0f), gate_time_scale_timer(0.5f), tD0(0.5f), score_star_timer(0.5f) {}
 
 ZoneMaster::~ZoneMaster(void) {
     int i;
@@ -1596,7 +1596,7 @@ extern "C" f32 ScreenToCenteredX(f32 x) { return x - 320.0f; }
 extern "C" f32 ScreenToCenteredY(f32 y) { return 240.0f - y; }
 
 int ZoneMaster::DrawClosure(int p) const {
-    if ((f32)__fabs(f250) <= __float_epsilon[0]) {
+    if ((f32)__fabs(results_delay) <= __float_epsilon[0]) {
         if (hud.b8) {
             DrawOverlay(p);
         }
@@ -1700,8 +1700,8 @@ extern "C" void fn_zone_LevelTitle(ILayout* l) {
 
 void ZoneMaster::DrawLevel(int p, ZoneCar* c) const {
     if (level > 0) {
-        if (t74.Active()) {
-            f32 a = LerpRange(0.6f, 1.0f, 0.0f, 1.0f, t74.Progress());
+        if (perfect_level_timer.Active()) {
+            f32 a = LerpRange(0.6f, 1.0f, 0.0f, 1.0f, perfect_level_timer.Progress());
             TextElem* it = mainLyt->Find("middle_message");
             if (it) {
                 TextElem m;
@@ -1724,8 +1724,8 @@ void ZoneMaster::DrawLevel(int p, ZoneCar* c) const {
                     }
                 }
             }
-        } else if (t6C.Active()) {
-            f32 a = LerpRange(0.6f, 1.0f, 0.0f, 1.0f, t6C.Progress());
+        } else if (level_timer.Active()) {
+            f32 a = LerpRange(0.6f, 1.0f, 0.0f, 1.0f, level_timer.Progress());
             TextElem* it = mainLyt->Find("middle_message");
             if (it) {
                 TextElem m;
@@ -1741,8 +1741,8 @@ void ZoneMaster::DrawLevel(int p, ZoneCar* c) const {
 extern const f32 kArcFullSegments;
 
 void ZoneMaster::DrawMissed(int p, ZoneCar* c) const {
-    if (c->tA8.Active()) {
-        f32 t = c->tA8.Progress();
+    if (c->time_missed_timer.Active()) {
+        f32 t = c->time_missed_timer.Progress();
         u32 col = (GetMissedTextAlpha(t) << 24) | 0xFF7F00;
         V2 a;
         V2 b;
@@ -1793,7 +1793,7 @@ int ZoneMaster::IsCarActive(int car) const {
     ZoneCar* c = &cars[car];
     int r = 1;
     if (c->done) {
-        if (!t74.Active()) {
+        if (!perfect_level_timer.Active()) {
             r = 0;
         }
     }
@@ -1856,19 +1856,19 @@ void ZoneMaster::DrawTimer(int p, ZoneCar* c) const {
         f32 now;
         EventRing::Entry* e;
         DrawClock(this, c->clock);
-        if (t7C.Active()) {
-            f32 t = Ease(t7C.Progress());
+        if (time_gain_timer.Active()) {
+            f32 t = Ease(time_gain_timer.Progress());
             TextElem* a = mainLyt->Find("timer_increase_0");
             TextElem item;
             InterpolateTextElement(&item, a, mainLyt->Find("timer_increase_1"), t);
-            PrintTextElem(&item, "+%.0f", f98);
+            PrintTextElem(&item, "+%.0f", time_gain);
         }
-        if (t84.Active()) {
-            f32 t = Ease(t84.Progress());
+        if (time_penalty_timer.Active()) {
+            f32 t = Ease(time_penalty_timer.Progress());
             TextElem* a = mainLyt->Find("timer_decrease_0");
             TextElem item;
             InterpolateTextElement(&item, a, mainLyt->Find("timer_decrease_1"), t);
-            PrintTextElem(&item, "-%.0f", f9C);
+            PrintTextElem(&item, "-%.0f", time_penalty);
         }
         now = GetZonePhysicsTime();
         for (i = 0; events.a.Get(i); i++) {
@@ -1896,28 +1896,28 @@ void ZoneMaster::DrawTimer(int p, ZoneCar* c) const {
 
 void ZoneMaster::DrawScore(int p, ZoneCar* c) const {
     int score = c->score - c->timeBonus;
-    if (c->t98.Active() && c->bonus > 50) {
-        f32 f = 1.0f - c->t98.Progress();
+    if (c->bonus_timer.Active() && c->bonus > 50) {
+        f32 f = 1.0f - c->bonus_timer.Progress();
         score = c->score - (int)(c->bonus * f);
     }
     DrawScoreOverlays(GetViewCar(p), score);
 }
 
 void ZoneMaster::DrawMissedFlag(int p, ZoneCar* c) const {
-    if (!c->tA8.Active() && c->tA0.Active()) {
+    if (!c->time_missed_timer.Active() && c->miss_timer.Active()) {
         TextElem* a = mainLyt->Find("missed_start");
         TextElem* b = mainLyt->Find("missed_end");
-        f32 t = c->tA0.Progress();
+        f32 t = c->miss_timer.Progress();
         DrawBlendedColoredTextElement(a, b, a->defText, t * t);
     }
 }
 
 void ZoneMaster::DrawGateBonus(int p, ZoneCar* c) const {
-    if (c->tD8.Active()) {
+    if (c->score_star_timer.Active()) {
         ArtElem* a0;
         ArtElem* a1;
         ArtElem* a2;
-        c->tD8.Progress();
+        c->score_star_timer.Progress();
         a0 = mainLyt->FindArt("bonus_star_art");
         a1 = mainLyt->FindArt("gate_star_art");
         a2 = mainLyt->FindArt("score_star_art");
@@ -1932,11 +1932,11 @@ void ZoneMaster::DrawGateBonus(int p, ZoneCar* c) const {
             CenterArtElem(&s0);
             if (c->stats.bonus > 0) {
                 DrawLerpedArtElem(&s0, &s2, -1, 0xFFFFFF, tex[3],
-                            LerpRange(0.0f, c->tD8.len / 2, 0.0f, 1.0f, GetZonePhysicsTime() - c->tD8.start));
+                            LerpRange(0.0f, c->score_star_timer.len / 2, 0.0f, 1.0f, GetZonePhysicsTime() - c->score_star_timer.start));
                 DrawLerpedArtElem(&s1, &s2, -1, 0xFFFFFF, tex[3],
-                            LerpRange(c->tD8.len / 2, c->tD8.len, 0.0f, 1.0f, GetZonePhysicsTime() - c->tD8.start));
+                            LerpRange(c->score_star_timer.len / 2, c->score_star_timer.len, 0.0f, 1.0f, GetZonePhysicsTime() - c->score_star_timer.start));
             } else {
-                DrawLerpedArtElem(&s1, &s2, -1, 0xFFFFFF, tex[3], Clamp01(c->tD8.Progress() * 2.0f));
+                DrawLerpedArtElem(&s1, &s2, -1, 0xFFFFFF, tex[3], Clamp01(c->score_star_timer.Progress() * 2.0f));
             }
         }
     }
@@ -1998,7 +1998,7 @@ void ZoneMaster::DrawHits(FixedArray<GateHit, 8>* __restrict hits) {
         Gate* g = data[i].gate;
         if (g->ring) {
             if (pts.count > 0) {
-                glow.Draw(pts.data, pts.count, i288);
+                glow.Draw(pts.data, pts.count, level_color);
                 pts.count = 0;
             }
             DrawRing(data[i].gate, 2);
@@ -2008,7 +2008,7 @@ void ZoneMaster::DrawHits(FixedArray<GateHit, 8>* __restrict hits) {
         }
     }
     if (pts.count > 0) {
-        glow.Draw(pts.data, pts.count, i288);
+        glow.Draw(pts.data, pts.count, level_color);
         pts.count = 0;
     }
     for (int j = 0; events.a.Get(j); j++) {
@@ -2065,7 +2065,7 @@ int ZoneHud::Update(ZoneCar* c) {
             SafeStrCopy(grade, "-", 10);
         }
     }
-    if (i10C) {
+    if (show_time_left) {
         b8 = 0;
     }
     switch (state) {
@@ -2084,14 +2084,14 @@ int ZoneHud::Update(ZoneCar* c) {
         state = 1;
         break;
     case 1:
-        if (i110 && start < 0.0f) {
+        if (show_time_bonus && start < 0.0f) {
             start = gPhysicsTime;
         }
-        if (i110 == 2 && !ringShown) {
+        if (show_time_bonus == 2 && !ringShown) {
             ringShown = 1;
             Play(ringAnim);
         }
-        if (i114) {
+        if (show_grade) {
             layout->PauseAnim(animId);
             state = 2;
         }
@@ -2104,7 +2104,7 @@ int ZoneHud::Update(ZoneCar* c) {
         }
         break;
     case 3:
-        if (i118) {
+        if (show_final_score) {
             layout->PauseAnim(animId);
             state = 4;
         }
@@ -2202,14 +2202,14 @@ inline void ZoneMaster::UpdateCars(void) {
                         c->clock = Max(Min(c->clock, 1.25f), c->clock - gZoneTuning.gatePenalty);
                         c->gate = NextGate(c->gate);
                         c->hits[0]++;
-                        if (!c->tA8.Active()) {
+                        if (!c->time_missed_timer.Active()) {
                             missflag->Play();
                         }
-                        if (t84.Active()) {
-                            f9C += gZoneTuning.gatePenalty;
+                        if (time_penalty_timer.Active()) {
+                            time_penalty += gZoneTuning.gatePenalty;
                         } else {
-                            t84.Start();
-                            f9C = gZoneTuning.gatePenalty;
+                            time_penalty_timer.Start();
+                            time_penalty = gZoneTuning.gatePenalty;
                         }
                         break;
                     case 2: {
@@ -2229,7 +2229,7 @@ inline void ZoneMaster::UpdateCars(void) {
                             finished = !NextLevel();
                             if (c->streak == gZoneTuning.levelupGates) {
                                 c->perfectLevels++;
-                                t74.Start();
+                                perfect_level_timer.Start();
                             }
                             c->prev = c->stats;
                             levelup->Play();
@@ -2242,11 +2242,11 @@ inline void ZoneMaster::UpdateCars(void) {
                         }
                         add = gZoneTuning.lifeBoostFactor * CurLevel()->timeScale;
                         c->clock += add;
-                        if (t7C.Active()) {
-                            f98 += add;
+                        if (time_gain_timer.Active()) {
+                            time_gain += add;
                         } else {
-                            t7C.Start();
-                            f98 = add;
+                            time_gain_timer.Start();
+                            time_gain = add;
                         }
                         break;
                     }
@@ -2261,18 +2261,18 @@ inline void ZoneMaster::UpdateCars(void) {
                 }
                 if (events.a.Get(0)) {
                     while (events.a.Get(0) && events.a.Get(0)->Expired(now)) {
-                        f94 += events.a.Get(0)->bonus;
+                        expired_bonus += events.a.Get(0)->bonus;
                         events.a.Pop();
                     }
-                    if (f94 > 0.0f) {
-                        t8C.Start();
+                    if (expired_bonus > 0.0f) {
+                        expired_bonus_timer.Start();
                     }
-                } else if (!t8C.Active()) {
-                    f94 = 0.0f;
+                } else if (!expired_bonus_timer.Active()) {
+                    expired_bonus = 0.0f;
                 }
             }
-            if (t74.Active() && t6C.Active()) {
-                t6C.Start();
+            if (perfect_level_timer.Active() && level_timer.Active()) {
+                level_timer.Start();
             }
             if (finished || NearZero(c->timeLeft) || gZoneTuning.highestLevel == level || c->lives < 0) {
                 if (NearZero(c->timeLeft)) {
@@ -2297,8 +2297,8 @@ inline void ZoneMaster::UpdateCars(void) {
 
 inline void ZoneMaster::Update(void) {
     f32 t = GetTimeToGreenFlag();
-    if (!b258 && t < 6.75f) {
-        b258 = 1;
+    if (!prerace_started && t < 6.75f) {
+        prerace_started = 1;
         if (prerace && !IsReplayScreenActive()) {
             prerace->Play();
         }
@@ -2306,8 +2306,8 @@ inline void ZoneMaster::Update(void) {
     if (!IsDone()) {
         UpdateCars();
     } else {
-        f250 = Max(0.0f, f250 - 0.016683351f);
-        if ((f32)__fabs(f250) <= __float_epsilon[0]) {
+        results_delay = Max(0.0f, results_delay - 0.016683351f);
+        if ((f32)__fabs(results_delay) <= __float_epsilon[0]) {
             int car = GetPlayerCarIndex(0);
             hud.Update(&cars[car]);
         }
@@ -2339,21 +2339,21 @@ inline void ZoneMaster::Reset(void) {
         qsort(l->gates, l->n, sizeof(Gate), (int (*)(const void*, const void*))CompareGateTimes);
     }
     level = 0;
-    t6C.start = -999.0f;
-    t74.start = -999.0f;
-    t7C.start = -999.0f;
-    t84.start = -999.0f;
-    t8C.start = -999.0f;
-    i288 = GetZoneLevelColor(0);
+    level_timer.start = -999.0f;
+    perfect_level_timer.start = -999.0f;
+    time_gain_timer.start = -999.0f;
+    time_penalty_timer.start = -999.0f;
+    expired_bonus_timer.start = -999.0f;
+    level_color = GetZoneLevelColor(0);
     for (int i = 0; i < nCars; i++) {
         cars[i].Reset();
     }
     events.a.tail = 0;
     events.a.head = 0;
     hud.ResetState();
-    f250 = 1.5f;
+    results_delay = 1.5f;
     StopSound(prerace);
-    b258 = 0;
+    prerace_started = 0;
 }
 
 inline void ZoneMaster::DrawReplayOverlay(int p) { DrawOverlay(p); }
@@ -2372,9 +2372,9 @@ inline void ZoneMaster::FillResults(ZoneResults* r) {
     }
 }
 
-inline void ZoneMaster::LockResults(void) { b26C = 1; }
+inline void ZoneMaster::LockResults(void) { results_locked = 1; }
 
-inline void ZoneMaster::UnlockResults(void) { b26C = 0; }
+inline void ZoneMaster::UnlockResults(void) { results_locked = 0; }
 
 inline int ZoneMaster::GetOverlayFlags(int p) { return 0x1008; }
 
@@ -2558,10 +2558,10 @@ extern const HudBinding gBindingEnd;  // list terminator
 
 inline void ZoneHud::Init(void) {
     HudBinding b[] = {
-        Bind(3, "time_left", &i10C),
-        Bind(3, "time_bonus", &i110),
-        Bind(3, "grade", &i114),
-        Bind(3, "final_score", &i118),
+        Bind(3, "time_left", &show_time_left),
+        Bind(3, "time_bonus", &show_time_bonus),
+        Bind(3, "grade", &show_grade),
+        Bind(3, "final_score", &show_final_score),
         Bind(1, "gate_count", score),
         Bind(1, "time_bonus", bonus),
         Bind(1, "time_bonus_title_caps", bonusTitle),

@@ -622,7 +622,7 @@ void UpdateEfxCarData(void) {
             c->wheels[j].i2C = phys->wheels[j].i60;
             c->wheels[j].b30 = phys->wheels[j].b64;
             c->wheels[j].i38 = phys->wheels[j].i68;
-            c->wheels[j].f34 = GetWheelTireRadius(model, j);
+            c->wheels[j].tire_radius = GetWheelTireRadius(model, j);
             all = all && phys->wheels[j].b64;
         }
         if (all) {

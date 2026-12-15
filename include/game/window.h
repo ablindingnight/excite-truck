@@ -31,10 +31,10 @@ public:
     Window(const char* bg, s32 x, s32 y, s32 w, s32 h, s32 f490);
     ~Window(void);
 
-    void* f0;                // offset 0x0
-    void* f4;                // offset 0x4
+    void* stamp;                // offset 0x0
+    void* canvas;                // offset 0x4
     void* image;             // offset 0x8
-    u8 fC[0x30 - 0xC];       // offset 0xC
+    u8 canvas_storage[0x30 - 0xC];       // offset 0xC
     Widget* widgets[256];    // offset 0x30
     s32 count;               // offset 0x430
     void (*update)(Window* w);  // offset 0x434

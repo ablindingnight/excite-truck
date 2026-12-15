@@ -392,19 +392,19 @@ inline void PhysDriver::Init(void) {
     brkOver = 0.1f;
     forced = 0;
     freeShift = 0;
-    GetOrSetOptionFloat(f34C, "steer_dead_spot", &steerDead);
-    GetOrSetOptionFloat(f34C, "throttle_dead_spot", &thrDead);
-    GetOrSetOptionFloat(f34C, "brake_dead_spot", &brkDead);
-    GetOrSetOptionFloat(f34C, "steer_overshoot", &steerOver);
-    GetOrSetOptionFloat(f34C, "throttle_overshoot", &thrOver);
-    GetOrSetOptionFloat(f34C, "brake_overshoot", &brkOver);
-    GetOrSetOptionFloat(f34C, "steer_speed", &steerSpeed);
-    GetOrSetOptionFloat(f34C, "throttle_speed", &thrSpeed);
-    GetOrSetOptionFloat(f34C, "brake_speed", &brkSpeed);
-    GetOrSetOptionFloat(f34C, "nonlinear_steering", &nonlin);
-    b5C = 1;
-    SyncOptionBool(f34C, "game_pad", &forced);
-    SyncOptionBool(f34C, "free_shift", &freeShift);
+    GetOrSetOptionFloat(option_section, "steer_dead_spot", &steerDead);
+    GetOrSetOptionFloat(option_section, "throttle_dead_spot", &thrDead);
+    GetOrSetOptionFloat(option_section, "brake_dead_spot", &brkDead);
+    GetOrSetOptionFloat(option_section, "steer_overshoot", &steerOver);
+    GetOrSetOptionFloat(option_section, "throttle_overshoot", &thrOver);
+    GetOrSetOptionFloat(option_section, "brake_overshoot", &brkOver);
+    GetOrSetOptionFloat(option_section, "steer_speed", &steerSpeed);
+    GetOrSetOptionFloat(option_section, "throttle_speed", &thrSpeed);
+    GetOrSetOptionFloat(option_section, "brake_speed", &brkSpeed);
+    GetOrSetOptionFloat(option_section, "nonlinear_steering", &nonlin);
+    force_feedback_enabled = 1;
+    SyncOptionBool(option_section, "game_pad", &forced);
+    SyncOptionBool(option_section, "free_shift", &freeShift);
     b5E = 1;
     nonlin2 = Clamp(nonlin - 1.0f, 0.0f, 1.0f);
     nonlin = Clamp(nonlin, 0.0f, 1.0f);
@@ -414,60 +414,60 @@ inline void PhysDriver::Init(void) {
     if (vf5C()) {
         nonlin = 0.0f;
     }
-    fn_802E8524(b5C, ch);
+    fn_802E8524(force_feedback_enabled, ch);
     {
         const char* sel[4] = {"sel_up", "sel_down", "sel_left", "sel_right"};
         const char* pov[4] = {"POV Front", "POV Back", "POV Left", "POV Right"};
         for (k = 0; k < 4; k++) {
-            BindInputKey(sel[k], pov[k], f34C);
-            SaveInputBinding(&dpad[k], sel[k], f34C);
+            BindInputKey(sel[k], pov[k], option_section);
+            SaveInputBinding(&dpad[k], sel[k], option_section);
         }
     }
-    SaveInputBinding((&steerLeftButton), "steer_left", f34C);
-    SaveInputBinding((&steerRightButton), "steer_right", f34C);
-    SaveInputBinding((&steer2LeftButton), "steer2_left", f34C);
-    SaveInputBinding((&steer2RightButton), "steer2_right", f34C);
-    SaveInputBinding((&throttleButton), "throttle", f34C);
-    SaveInputBinding((&brakingButton), "braking", f34C);
-    SaveInputBinding((&digThrottleButton), "dig_throttle", f34C);
-    SaveInputBinding((&digBrakingButton), "dig_braking", f34C);
-    SaveInputBinding((&throttle2Button), "throttle2", f34C);
-    SaveInputBinding((&braking2Button), "braking2", f34C);
-    SaveInputBinding((&viewButton), "view", f34C);
-    SaveInputBinding((&raceInfoButton), "race_info", f34C);
-    SaveInputBinding((&carInfoButton), "car_info", f34C);
-    SaveInputBinding((&mirrorControlButton), "mirror_control", f34C);
-    SaveInputBinding((&eBrakeButton), "e_brake", f34C);
-    SaveInputBinding((&reverseButton), "reverse", f34C);
-    SaveInputBinding((&altReverseButton), "alt_reverse", f34C);
-    SaveInputBinding((&clutchButton), "clutch", f34C);
-    SaveInputBinding((&upshiftButton), "upshift", f34C);
-    SaveInputBinding((&downshiftButton), "downshift", f34C);
-    SaveInputBinding((&helpButton), "help", f34C);
-    SaveInputBinding((&airliftButton), "airlift", f34C);
-    SaveInputBinding((&hornButton), "horn", f34C);
-    SaveInputBinding((&horn2Button), "horn2", f34C);
-    SaveInputBinding((&lookLeftButton), "look_left", f34C);
-    SaveInputBinding((&lookRightButton), "look_right", f34C);
-    SaveInputBinding((&lookBackButton), "look_back", f34C);
-    SaveInputBinding((&pitchUpButton), "pitch_up", f34C);
-    SaveInputBinding((&pitchDownButton), "pitch_down", f34C);
-    SaveInputBinding((&rollLeftButton), "roll_left", f34C);
-    SaveInputBinding((&rollRightButton), "roll_right", f34C);
-    GetOrSetOptionFloat(f34C, "ff_deadband_width", &gForceFeedbackDeadbandWidth);
-    GetOrSetOptionFloat(f34C, "ff_torque_gain", &gForceFeedbackTorqueGain);
-    GetOrSetOptionFloat(f34C, "ff_inband_damping", &gForceFeedbackInbandDamping);
-    GetOrSetOptionFloat(f34C, "ff_outband_damping", &gForceFeedbackOutbandDamping);
-    GetOrSetOptionFloat(f34C, "ff_inband_spring", &gForceFeedbackInbandSpring);
-    GetOrSetOptionFloat(f34C, "ff_outband_spring", &gForceFeedbackOutbandSpring);
+    SaveInputBinding((&steerLeftButton), "steer_left", option_section);
+    SaveInputBinding((&steerRightButton), "steer_right", option_section);
+    SaveInputBinding((&steer2LeftButton), "steer2_left", option_section);
+    SaveInputBinding((&steer2RightButton), "steer2_right", option_section);
+    SaveInputBinding((&throttleButton), "throttle", option_section);
+    SaveInputBinding((&brakingButton), "braking", option_section);
+    SaveInputBinding((&digThrottleButton), "dig_throttle", option_section);
+    SaveInputBinding((&digBrakingButton), "dig_braking", option_section);
+    SaveInputBinding((&throttle2Button), "throttle2", option_section);
+    SaveInputBinding((&braking2Button), "braking2", option_section);
+    SaveInputBinding((&viewButton), "view", option_section);
+    SaveInputBinding((&raceInfoButton), "race_info", option_section);
+    SaveInputBinding((&carInfoButton), "car_info", option_section);
+    SaveInputBinding((&mirrorControlButton), "mirror_control", option_section);
+    SaveInputBinding((&eBrakeButton), "e_brake", option_section);
+    SaveInputBinding((&reverseButton), "reverse", option_section);
+    SaveInputBinding((&altReverseButton), "alt_reverse", option_section);
+    SaveInputBinding((&clutchButton), "clutch", option_section);
+    SaveInputBinding((&upshiftButton), "upshift", option_section);
+    SaveInputBinding((&downshiftButton), "downshift", option_section);
+    SaveInputBinding((&helpButton), "help", option_section);
+    SaveInputBinding((&airliftButton), "airlift", option_section);
+    SaveInputBinding((&hornButton), "horn", option_section);
+    SaveInputBinding((&horn2Button), "horn2", option_section);
+    SaveInputBinding((&lookLeftButton), "look_left", option_section);
+    SaveInputBinding((&lookRightButton), "look_right", option_section);
+    SaveInputBinding((&lookBackButton), "look_back", option_section);
+    SaveInputBinding((&pitchUpButton), "pitch_up", option_section);
+    SaveInputBinding((&pitchDownButton), "pitch_down", option_section);
+    SaveInputBinding((&rollLeftButton), "roll_left", option_section);
+    SaveInputBinding((&rollRightButton), "roll_right", option_section);
+    GetOrSetOptionFloat(option_section, "ff_deadband_width", &gForceFeedbackDeadbandWidth);
+    GetOrSetOptionFloat(option_section, "ff_torque_gain", &gForceFeedbackTorqueGain);
+    GetOrSetOptionFloat(option_section, "ff_inband_damping", &gForceFeedbackInbandDamping);
+    GetOrSetOptionFloat(option_section, "ff_outband_damping", &gForceFeedbackOutbandDamping);
+    GetOrSetOptionFloat(option_section, "ff_inband_spring", &gForceFeedbackInbandSpring);
+    GetOrSetOptionFloat(option_section, "ff_outband_spring", &gForceFeedbackOutbandSpring);
     freeShift = 0;
-    SyncOptionBool(f34C, "free_shift", &freeShift);
+    SyncOptionBool(option_section, "free_shift", &freeShift);
     digBraking = 0;
     digThrottle = 1;
-    SyncOptionBool(f34C, "digital_braking", &digBraking);
-    SyncOptionBool(f34C, "digital_throttle", &digThrottle);
+    SyncOptionBool(option_section, "digital_braking", &digBraking);
+    SyncOptionBool(option_section, "digital_throttle", &digThrottle);
     pedals = 0;
-    SyncOptionBool(f34C, "has_pedals", &pedals);
+    SyncOptionBool(option_section, "has_pedals", &pedals);
     if (pedals) {
         DebugPrint("has_pedals");
         digBraking = 0;
@@ -484,10 +484,10 @@ inline void PhysDriver::Init(void) {
         int j;
         for (j = 0; j < 6; j++) {
             sprintf(buf, "free_g%d", j + 1);
-            SaveInputBinding((&freeG[j]), buf, f34C);
+            SaveInputBinding((&freeG[j]), buf, option_section);
         }
     }
-    SaveInputBinding((&freeRev), "free_reverse", f34C);
+    SaveInputBinding((&freeRev), "free_reverse", option_section);
     {
         s32 c = ch;
         steerLeftButton.ch = c;
@@ -537,7 +537,7 @@ extern "C" {
 
 inline void UpdateRumbleEffects(PhysDriver* d) {
     f32 k = gForceFeedbackTorqueGain;
-    if (!IsPhysicsPaused() && !IsPhysicsPacketPlayback() && !IsInterludePlaying() && d->b5C && d->rumble) {
+    if (!IsPhysicsPaused() && !IsPhysicsPacketPlayback() && !IsInterludePlaying() && d->force_feedback_enabled && d->rumble) {
         fn_802E85AC(d->ch, d->rumA[2] + d->rumA[0] * k, d->rumA[1] * k);
         f32 b1 = d->rumB[1];
         fn_802E85A8(d->ch, d->rumB[0] * k, b1, d->rumB[2] * k);
@@ -627,10 +627,10 @@ inline PhysDriver::PhysDriver(int i) {
     } else {
         f348 = i + 0xC;
     }
-    f34C = ch + 8;
+    option_section = ch + 8;
     f33C = 0.0f;
     helpHeld = 0;
-    b5C = 0;
+    force_feedback_enabled = 0;
     b5E = 1;
     nonlin = 1.0f;
     steerDead = 0.0f;
@@ -695,7 +695,7 @@ void DriverInterface::SetRumble(u8 on) {}
 
 void DriverInterface::PushTiltHistory(void) {}
 
-s32 PhysDriver::vf70(void) { return f34C; }
+s32 PhysDriver::vf70(void) { return option_section; }
 
 s32 PhysDriver::vf6C(void) { return f348; }
 

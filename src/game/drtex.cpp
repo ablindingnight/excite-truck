@@ -54,7 +54,7 @@ struct GXTexDesc {
     u32 wrap;        // offset 0x10
     u32 wrapT;       // offset 0x14
     u32 mips;        // offset 0x18
-    u8 unk1C;        // offset 0x1C
+    u8 alpha_ref;        // offset 0x1C
     s32 lods;        // offset 0x20
     s32 w;           // offset 0x24
     s32 h;           // offset 0x28
@@ -156,7 +156,7 @@ void InitializeTextureObject(GXTex* t, const GXTexDesc* d) {
         GXInitTexObjWrapMode((GXTexObj*)&t->obj2, (GXTexWrapMode)s, (GXTexWrapMode)tt);
     }
     t->zhint = d->zhint;
-    t->alphaRef = d->unk1C;
+    t->alphaRef = d->alpha_ref;
     t->flags = 0;
     if (d->wrapT & 1) {
         t->flags |= 4;

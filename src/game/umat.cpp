@@ -51,8 +51,8 @@ struct UMat {
         }
     }
     const char* name;  // offset 0x0
-    s32 x4;            // offset 0x4
-    s32 x8;            // offset 0x8
+    s32 material;            // offset 0x4
+    s32 set_placer;            // offset 0x8
     UMatTex road[4];   // offset 0xC
     s32 sky;           // offset 0x2C
 };
@@ -109,8 +109,8 @@ void InitUMatFromNode(UMat* m, ValueNode* n) {
     m->name = n->GetValue("name");
     CreateGMaterial(n, n->FindChild("ground_tex_params"));
     AddSetPlacer(n);
-    m->x4 = FindGMatByName(m->name);
-    m->x8 = FindSetPlacerByName(m->name);
+    m->material = FindGMatByName(m->name);
+    m->set_placer = FindSetPlacerByName(m->name);
     const char* def = n->GetString("road_tex", "");
     for (int k = 0; k < 4; k++) {
         char key[32];

@@ -113,7 +113,7 @@ public:
     u8 shiftHeld;         // offset 0x59
     u8 reverseHeld;         // offset 0x5A
     u8 helpHeld;         // offset 0x5B
-    u8 b5C;         // offset 0x5C
+    u8 force_feedback_enabled;         // offset 0x5C
     u8 throttleJustPressed;         // offset 0x5D
     u8 b5E;         // offset 0x5E
     u8 pad5F;
@@ -173,7 +173,7 @@ public:
     bool digBraking;  // offset 0x346
     u8 pad347;
     s32 f348;       // offset 0x348
-    s32 f34C;       // offset 0x34C
+    s32 option_section;       // offset 0x34C
     u8 rumble;      // offset 0x350
 };
 

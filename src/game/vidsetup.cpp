@@ -14,7 +14,7 @@ struct VidModeInfo {
     u32 width;
     u32 height;
     u32 bpp;
-    u8 field;
+    u8 canvas_format;
     u8 pad[3];
     u32 x10;
 };
@@ -70,7 +70,7 @@ void SetVideoMode(s32 mode) {
     VidModeInfo* info = VidGetVideoModeInfo(mode);
     gScreenWidth = info->width;
     gScreenHeight = info->height;
-    gCanvasDefaultFormat = info->field;
+    gCanvasDefaultFormat = info->canvas_format;
     u32 stride = (info->bpp >> 3) * info->width;
     gLayoutWidth = 640;
     gLayoutHeight = 480;

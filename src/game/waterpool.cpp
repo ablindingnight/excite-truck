@@ -58,7 +58,7 @@ struct PoolDesc {
     f32 rate;       // offset 0x8
     f32 damping;    // offset 0xC
     f32 amount;     // offset 0x10
-    f32 unk14;      // offset 0x14
+    f32 ripple_amplitude;      // offset 0x14
     u32 color;      // offset 0x18
     u8 minAlpha;    // offset 0x1C
     u8 maxAlpha;    // offset 0x1D
@@ -382,7 +382,7 @@ extern "C" void Load3DWaterPools(void) {
         d.rate = 0.0f;
         d.damping = 0.9875f;
         d.amount = 0.05f;
-        d.unk14 = 0.05f;
+        d.ripple_amplitude = 0.05f;
         d.color = -1;
         d.minAlpha = 0x20;
         d.maxAlpha = 0xE4;
@@ -631,7 +631,7 @@ void SetPoolVertex(WaterPool* p, PoolVtx* v, int x, int y);
 
 void UpdateWaterPool(WaterPool* p) {
     if (p->timer >= 1.0f - __float_epsilon[0]) {
-        f32 amount = EfxRandomFloat(-p->desc.unk14, p->desc.unk14);
+        f32 amount = EfxRandomFloat(-p->desc.ripple_amplitude, p->desc.ripple_amplitude);
         int y = EfxRandomInt(1, p->ny - 2);
         int x = EfxRandomInt(1, p->nx - 2);
         AddWaterPoolHeight(p, x, y, amount);
