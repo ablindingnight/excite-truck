@@ -295,13 +295,6 @@ const StripTable gCoinStripNames = {{
 }};
 
 
-
-
-/* Helper name unproven: lerp of two points given as components. */
-static inline V2 LerpC(f32 ax, f32 bx, f32 ay, f32 by, f32 t) {
-    return V2C(Lerp(ax, bx, t), Lerp(ay, by, t));
-}
-
 static inline f32 Dist(const BoundPt* a, const BoundPt* b) {
     V2C d(b->x - a->x, b->y - a->y);
     return sqrt(d.x * d.x + d.y * d.y);
@@ -829,7 +822,7 @@ inline int CoinBoxPickupMaker::Make(ValueNode* n, PickupObjMan* m, const f32* pa
         off = l - (f32)ny * params[0];
         for (j = 0; j <= ny; j++) {
             f32 s = (0.5f * off + (f32)j * params[0]) / l;
-            V2 pt = LerpC(pa.x, pb.x, pa.y, pb.y, s);
+            V2 pt = LerpV2(pa, pb, s);
             m->Add(pick(j, i, ny, nx), pt, 0.0f);
         }
     }

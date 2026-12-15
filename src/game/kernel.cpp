@@ -172,16 +172,6 @@ void FillVideoRampRows(u8* dst, u32 w, u32 pitch) {
     }
 }
 
-/* Helper name unproven */
-// Copies one 8-byte x 4-row tile.
-static inline void CopyTile(u32* d, const u8* s, u32 off, u32 pitch) {
-    for (int r = 0; r < 4; r++) {
-        const u32* p = (const u32*)(s + off + pitch * r);
-        d[r * 2] = p[0];
-        d[r * 2 + 1] = p[1];
-    }
-}
-
 // Swizzles linear rows into 4-row tiles of 8 bytes.
 void SwizzleRowsToTiles(u8* dst, const u8* src, int w, u32 h, int bpp) {
     u32 k;
@@ -197,7 +187,11 @@ void SwizzleRowsToTiles(u8* dst, const u8* src, int w, u32 h, int bpp) {
     for (y = 0; y < rows; y++) {
         const u32 row = y * 4;
         for (k = 0; k < cols; k++) {
-            CopyTile((u32*)(dst + out), src, row * pitch + k * 8, pitch);
+            for (int r = 0; r < 4; r++) {
+                const u32* p = (const u32*)(src + (row * pitch + k * 8) + pitch * r);
+                ((u32*)(dst + out))[r * 2] = p[0];
+                ((u32*)(dst + out))[r * 2 + 1] = p[1];
+            }
             out += 0x20;
         }
     }

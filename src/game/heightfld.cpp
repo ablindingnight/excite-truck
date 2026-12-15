@@ -566,9 +566,24 @@ f32 GetTerrainHeightOrDefault(f32 x, f32 z) {
     return h;
 }
 
-
-/* Helper name unproven: height and optional normal inside one tile; the boundary is needed (in place -19.0) */
-static inline f32 TileHeight(GroundHeader* g, int ix, int iz, ValVec3* normal) {
+static inline f32 GroundHeightAt(ValVec3* normal, f32 x, f32 z) {  // name unproven
+    GroundHeader* g = gTrackGround;
+    if (!g->tiled) {
+        f32 h = 0.0f;
+        if (!QueryGroundAtWorldPos(&h, 0, 0, normal, x, z)) {
+            h = 0.0f;
+            if (normal) {
+                normal->x = 0.0f;
+                normal->y = 1.0f;
+                normal->z = 0.0f;
+            }
+        }
+        return h;
+    }
+    f32 fx = g->scaleX * (x + g->offX);
+    f32 fz = g->scaleZ * (z + g->offZ);
+    int ix = Round(fx);
+    int iz = Round(fz);
     int tx = ix / 32;
     int tz = iz / 32;
     int lx = ix - tx * 32;
@@ -616,28 +631,6 @@ static inline f32 TileHeight(GroundHeader* g, int ix, int iz, ValVec3* normal) {
         }
     }
     return h;
-}
-
-static inline f32 GroundHeightAt(ValVec3* normal, f32 x, f32 z) {  // name unproven
-    GroundHeader* g = gTrackGround;
-    f32 h;
-    if (!g->tiled) {
-        h = 0.0f;
-        if (!QueryGroundAtWorldPos(&h, 0, 0, normal, x, z)) {
-            h = 0.0f;
-            if (normal) {
-                normal->x = 0.0f;
-                normal->y = 1.0f;
-                normal->z = 0.0f;
-            }
-        }
-        return h;
-    }
-    f32 fx = g->scaleX * (x + g->offX);
-    f32 fz = g->scaleZ * (z + g->offZ);
-    int ix = Round(fx);
-    int iz = Round(fz);
-    return TileHeight(g, ix, iz, normal);
 }
 
 f32 GetHeightfieldHeight(ValVec3* normal, f32 x, f32 z) {
