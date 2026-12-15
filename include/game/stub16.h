@@ -7,6 +7,8 @@
 extern "C" {
 #endif
 
+struct Blend;
+struct Blend* fn_80265D98(void);
 int IsNetworkSessionActive(void);
 
 #ifdef __cplusplus

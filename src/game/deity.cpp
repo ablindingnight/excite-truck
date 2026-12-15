@@ -668,7 +668,7 @@ void ResetDeityLineFollowers(DeityCar* c, int reset, IdealPoint* start) {
 
 void AttachDeityCarToLines(DeityCar* c) {
     DCar* car = c->car;
-    GetRacingLines()->Snap(car->il, (const f32*)((u8*)car + 0x60));
+    GetRacingLines()->Snap(car->car_index, (const f32*)((u8*)car + 0x60));
     DCar* k = c->car;
     f32 q[3];
     f32 a = k->ahead;
@@ -1228,7 +1228,7 @@ s32 GetLeaderLap(void) { return gLeaderLap; }
 
 void fn_801B3084(DCar* a, DCar* b, int c, int d) {
     if (gDeityAI) {
-        gDeityAI->v18(a->il, b->il, c, d);
+        gDeityAI->v18(a->car_index, b->car_index, c, d);
     }
 }
 

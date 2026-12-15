@@ -298,7 +298,7 @@ s32 gAnimObjectCount;  // animated objects
 WObj** gWorldObjects;
 AnimObj** gWorldAnimObjects;
 
-s32 gLastViewTextures[4];
+s32 gLastViewButtonEventCounts[4];
 s32 lbl_80487CF0[4];
 ViewState gViewCameras[4];
 RaceSetup gWorldRaceSetup;
@@ -368,7 +368,7 @@ void WorldBeginCommon(RaceSetup* s) {
     gWorld = 0;
     gWorldFrameNumber = 0;
     gWorldUpdated = 0;
-    memset(gLastViewTextures, 0, sizeof(gLastViewTextures));
+    memset(gLastViewButtonEventCounts, 0, sizeof(gLastViewButtonEventCounts));
     for (int i = 0; i < 4; i++) {
         lbl_80487CF0[i] = 0;
     }
@@ -736,14 +736,14 @@ int GetViewCar(int view) {
     return gWorld->views[view].player;
 }
 
-int PollWorldPlayerButtonEvent(int view, s32* w, s32* h) {
+int PollWorldPlayerButtonEvent(int view, s32* event_type, s32* event_arg) {
     WView* v = &gWorld->views[view];
-    u32 tex = v->tex;
-    if (tex != gLastViewTextures[view]) {
-        gLastViewTextures[view] = tex;
-        *w = v->size >> 16;
-        if (h) {
-            *h = v->size & 0xFFFF;
+    u32 event_count = v->button_event_count;
+    if (event_count != gLastViewButtonEventCounts[view]) {
+        gLastViewButtonEventCounts[view] = event_count;
+        *event_type = v->button_event_id >> 16;
+        if (event_arg) {
+            *event_arg = v->button_event_id & 0xFFFF;
         }
         return 1;
     }
@@ -939,7 +939,7 @@ void ResetWorldState(void) {
     ResetAllEfx();
     ResetTrackObjects();
     fn_802C1A08();
-    memset(gLastViewTextures, 0, sizeof(gLastViewTextures));
+    memset(gLastViewButtonEventCounts, 0, sizeof(gLastViewButtonEventCounts));
     gWorldFrameTime = gLastWorldTime = 0.0f;
 }
 

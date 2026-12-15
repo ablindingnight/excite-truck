@@ -329,23 +329,23 @@ u32 fn_80134D54(void) {
     return 0;
 }
 
-f32 GetGridStartDistance(void) {
+f32 GetGridStartLeadTime(void) {
     u32 x = fn_80134D54();
     int n = (gRacingCarCount + 1) / 2;
     return 4.0f + lbl_80560108 * x + n * lbl_8056010C;
 }
 
-f32 GetDefaultStartDistance(void) { return 4.0f; }
+f32 GetDefaultStartLeadTime(void) { return 4.0f; }
 
-f32 GetStartDistance(void) {
+f32 GetStartLeadTime(void) {
     if ((GetPhysicsFlags() >> 8) & 1) {
-        return GetGridStartDistance();
+        return GetGridStartLeadTime();
     }
-    return GetDefaultStartDistance();
+    return GetDefaultStartLeadTime();
 }
 
 f32 GetGridStartLongitude(f32 d) {
-    f32 t = d < 0.0f ? GetStartDistance() : d;
+    f32 t = d < 0.0f ? GetStartLeadTime() : d;
     f32 speed = GetAiPitSpeed();
     return GetGreenFlagLon() - t * speed;
 }

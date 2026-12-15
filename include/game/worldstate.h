@@ -42,8 +42,8 @@ struct WView {
     s32 player;    // offset 0x60
     u8 pad64[0x68 - 0x64];
     u32 flags;     // offset 0x68
-    u32 tex;       // offset 0x6C
-    u32 size;      // offset 0x70
+    u32 button_event_count;       // offset 0x6C
+    u32 button_event_id;      // offset 0x70
     WorldHitInfo hits[4]; // offset 0x74
     f32 lightning; // offset 0xD4
     f32 flash;     // offset 0xD8

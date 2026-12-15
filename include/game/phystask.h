@@ -7,6 +7,7 @@
 extern "C" {
 #endif
 
+void PhobPrintPlayer(s32 pad, const char* fmt, ...);
 s32 GetPlayerCarIndex(int i);
 void AppendPhysMsg(u8 type, const void* data, u32 n);
 s32 GetPhysPlayerCount(void);

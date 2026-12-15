@@ -641,21 +641,21 @@ void HandleMemcardAsyncError(void) {
     gMemcardSaveTask.w.err = 0;
 }
 
-void MemCardSetStatusCallback(void) {}
+void MemCardSetStatusCallback(void (*callback)(int)) {}
 
-void MemCardSetSaveMenuCallback(void) {}
+void MemCardSetSaveMenuCallback(void (*callback)(CardTask*)) {}
 
-void MemCardSetFormatPromptCallback(void) {}
+void MemCardSetFormatPromptCallback(int (*callback)(void)) {}
 
-void MemCardSetSavePromptCallback(void) {}
+void MemCardSetSavePromptCallback(int (*callback)(void)) {}
 
-void MemCardSetOverwritePromptCallback(void) {}
+void MemCardSetOverwritePromptCallback(int (*callback)(void)) {}
 
-void MemCardSetNotFoundCallback(void) {}
+void MemCardSetNotFoundCallback(int (*callback)(void)) {}
 
-void MemCardSetOutOfRoomCallback(void) {}
+void MemCardSetOutOfRoomCallback(int (*callback)(void)) {}
 
-void MemCardSetCorruptSettingsCallback(void) {}
+void MemCardSetCorruptSettingsCallback(void (*callback)(void)) {}
 
 }  // extern "C"
 

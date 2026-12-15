@@ -3,6 +3,7 @@
 // the message.
 // Talks to: kernel (init), homebtn, rjoy.
 #include "game/common.h"
+#include "game/file.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include <revolution/SC/scapi.h>
@@ -18,7 +19,7 @@ f32 gWpadSpeakerVolume;  // speaker volume
 
 extern "C" {
 
-int CreateSdFileSystem(void) { return 0; }
+FileSystem* CreateSdFileSystem(void) { return 0; }
 
 void UpdateWpadSettings(void);
 

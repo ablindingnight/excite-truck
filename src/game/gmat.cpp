@@ -13,6 +13,7 @@
 #include "game/groundvis.h"
 #include "game/heightfld.h"
 #include "game/umat.h"
+#include "game/gmat.h"
 #include "game/swlmap.h"
 #include "game/mrender.h"
 

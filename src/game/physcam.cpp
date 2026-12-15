@@ -477,7 +477,7 @@ f32 GetTvCameraFov(TvCamera* tv) {
 #include "game/ease.h"
 // CamFrame: common.h's PlainValMatrix.
 extern "C" {
-void CopyCameraFromPrevMode(int to, CamRec* cam);
+void UpdateChaseCameraUsingPreviousMode(int to, CamRec* cam);
 void TransformPointByMtx(u8* out, const f32* v, const u8* frame);
 extern u8 gTvCamInCar;
 extern f32 gFreeCamPose[12];    // last camera frame
@@ -651,7 +651,7 @@ void UpdateTvCamera(int mode, CamRec* r) {
                 break;
             }
             case kTvCamChase:
-                CopyCameraFromPrevMode(4, r);
+                UpdateChaseCameraUsingPreviousMode(4, r);
                 break;
             case kTvCamZoom:
                 UpdateTvZoomCamera(r);
@@ -1319,8 +1319,8 @@ void SetPrimaryCameraCycleRequest(int a, u8 b) {
 void TransformPointByMtx(u8* out, const f32* v, const u8* frame);
 void CalculateCameraPoseFromCar(CamRec* p);
 void UpdateCameraFrame(CamRec* p);
-void CopyCameraData(int to, int from, CamRec* cam);
-void CopyCameraFromPrevMode(int to, CamRec* cam);
+void UpdateChaseCameraForMode(int to, int from, CamRec* cam);
+void UpdateChaseCameraUsingPreviousMode(int to, CamRec* cam);
 
 
 // Applies the current view of camera cycle `ci` to camera `p`.
@@ -1352,15 +1352,15 @@ void camera_car(CamRec* r, int ci) {
         int t = CameraModeToCycleIndex(r->prevMode);
         if (!(t == 6 || t == 0 || t == ci)) {
             CamCycle* o = &gCamCycles[t];
-            CopyCameraData(v->type, gCamCycleViews[o->first + o->cur].type, r);
+            UpdateChaseCameraForMode(v->type, gCamCycleViews[o->first + o->cur].type, r);
         } else {
-            CopyCameraData(v->type, gCamCycleViews[cyc->first + (cyc->count + cyc->cur - 1) % cyc->count].type, r);
+            UpdateChaseCameraForMode(v->type, gCamCycleViews[cyc->first + (cyc->count + cyc->cur - 1) % cyc->count].type, r);
         }
         break;
     }
     default:
         DebugPrint("camera_car: unexpected camera type %d", v->type);
-        CopyCameraFromPrevMode(4, r);
+        UpdateChaseCameraUsingPreviousMode(4, r);
         break;
     }
 }

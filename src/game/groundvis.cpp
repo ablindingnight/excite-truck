@@ -10,6 +10,7 @@
 #include "game/res.h"
 #include "game/ground.h"
 #include "game/umat.h"
+#include "game/gmat.h"
 #include "game/model.h"
 #include "game/mrender.h"
 #include "game/log.h"
@@ -50,7 +51,7 @@ struct GroundLayer {
 
 struct GroundSet {
     u8 pad0[0x4];
-    u32 terrain;           // offset 0x4
+    GMat* terrain;           // offset 0x4
     u32 objects;           // offset 0x8
     GroundLayer layers[4];  // offset 0xC
     u32 sky;               // offset 0x2C
@@ -97,12 +98,11 @@ void DrawShadowVolumePass(int a);
 void InitGmat(void);
 void FreeGroundMaterials(void);
 #ifdef __MWERKS__
-u32 AddGMatVertex(u32 t, const ValVec3* p);  // defined u16 in gmat.cpp; MWCC callees extend r3, retail callers read it whole
+u32 AddGMatVertex(GMat* t, const ValVec3* p);  // defined u16 in gmat.cpp; MWCC callees extend r3, retail callers read it whole
 #else
-u16 AddGMatVertex(u32 t, const ValVec3* p);  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
+u16 AddGMatVertex(GMat* t, const ValVec3* p);  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
 #endif
-void DrawGMatLayers(u32 t);
-int GetGMatLayerSurface(u32 t, u32 a, u32 b);
+void DrawGMatLayers(GMat* t);
 void InitGroundObjects(void);
 void FreeObjectPlacerSets(void);
 void DrawSetPlacer(u32 o);
@@ -152,7 +152,7 @@ void* operator new[](size_t size, const char* name);
 
 
 GroundSet* gActiveGroundSet;   // active ground set
-u32 gGroundMaterial;          // terrain
+GMat* gGroundMaterial;          // terrain
 u32 gGroundSetPlacer;          // objects
 s32 gWaterLayerThreshold;
 u8 gHasSwellMap;           // has a swell map
@@ -235,18 +235,18 @@ void InitGroundBuf(GroundBuf* b, u16 v);
 u16 AddGroundVertex(const ValVec3* p);
 void GroundCellToWorld(ValVec3* out, int a, s16 x, s16 y);
 void fn_802B0114(ValVec3* v);
-u32 GetFanCellLod(const FanCell* c);
+u32 GetFanCellMaterialIndex(const FanCell* c);
 u32 fn_802B0124(const FanCell* c);
 s16 GetGroundNodeHalfSize(const GroundNode* n);
 
 f32 fn_80203FF0(void);
 f32 GetViewportAspect(void);
 f32 GetEffectiveFov(void);
-void ResetGMatGeometry(u32 t);
+void ResetGMatGeometry(GMat* t);
 void ResetSetPlacer(u32 o);
-int BeginGroundBatch(u32 t, GroundBuf* out, FanCell* cell, s16 half);
-void EndGroundBatch(u32 t, FanCell* cell, GroundBuf* b, s16 half, f32 alpha);
-void GetGMatVertex(u32 t, ValVec3* out, int i);
+int BeginGroundBatch(GMat* t, GroundBuf* out, FanCell* cell, s16 half);
+void EndGroundBatch(GMat* t, FanCell* cell, GroundBuf* b, s16 half, f32 alpha);
+void GetGMatVertex(GMat* t, ValVec3* out, int i);
 void SetFanCellTreeFade(FanCell* cell, s16 lod, f32 blend);
 GroundList* GetSkagBag(s32* used, s16 x, s16 y, s16 size, int lod);
 void CopyVec3(ValVec3* dst, const ValVec3* src);
@@ -310,7 +310,7 @@ static inline void DrawNode(GroundNode* n, FanCell* cell) {
     if (!fn_802B0124(cell)) {
         s16 bx = n->x - step;
                 s16 by = n->y - step;
-                bag = GetSkagBag(&used, bx, by, step * 2, GetFanCellLod(cell));
+                bag = GetSkagBag(&used, bx, by, step * 2, GetFanCellMaterialIndex(cell));
     }
     f32 alpha = Remap(0.0f, 0.6f, 0.0f, 1.0f, n->scale);
     ValVec3 corner[5];
@@ -440,17 +440,17 @@ static inline void DrawNode(GroundNode* n, FanCell* cell) {
     EndGroundBatch(gGroundMaterial, cell, &buf, GetGroundNodeHalfSize(n), alpha);
 
     if (bag && (GetGroundNodeHalfSize(n) < 8 || (GetGroundNodeHalfSize(n) == 8 && n->scale > 0.5f))) {
-        int lod = GetFanCellLod(cell);
+        int material_index = GetFanCellMaterialIndex(cell);
         for (int j = 0; j < GetGroundListCount(bag); j++) {
             GroundItem* it = (GroundItem*)GetGroundListItem(bag, j);
-            if (it->lists[lod]) {
+            if (it->lists[material_index]) {
                 Vec3Storage pos;
                 AddScaledVec3(&pos, &corner[4], &corner[it->corner], it->t0);
                 AddScaledVec3(&pos, &pos, &corner[(it->corner + 1) & 3], it->t1);
                 if (j < used) {
-                    QueueObjLoc(it->lists[lod], &pos, it->kind, 1.0f);
+                    QueueObjLoc(it->lists[material_index], &pos, it->kind, 1.0f);
                 } else {
-                    QueueObjLoc(it->lists[lod], &pos, it->kind, alpha);
+                    QueueObjLoc(it->lists[material_index], &pos, it->kind, alpha);
                 }
             }
         }
@@ -831,7 +831,7 @@ void GroundCellToWorld(ValVec3* out, int a, s16 x, s16 y) {
 
 void fn_802B0114(ValVec3* v) {}
 
-u32 GetFanCellLod(const FanCell* c) { return (c->bits >> 6) & 7; }
+u32 GetFanCellMaterialIndex(const FanCell* c) { return (c->bits >> 6) & 7; }
 
 u32 fn_802B0124(const FanCell* c) { return (c->bits >> 23) & 1; }
 

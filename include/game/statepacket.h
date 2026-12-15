@@ -32,7 +32,7 @@ struct StatePacket {
     PhysStats stats;           // offset 0x57C
     u8 pad590[0xDB0 - 0x590];
     s32 fade;                  // offset 0xDB0
-    f32 forces[75];            // offset 0xDB4
+    f32 morph_weights[75];            // offset 0xDB4
     u8 msgs[0x1004];           // offset 0xEE0
     u8 events[0x1004];         // offset 0x1EE4
     u8 phobs[1];               // offset 0x2EE8

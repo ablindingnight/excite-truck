@@ -4,9 +4,11 @@
 #include "game/common.h"
 
 #ifdef __cplusplus
+class FileSystem;
 extern "C" {
 #endif
 
+FileSystem* CreateSdFileSystem(void);
 void FileClose(int* id);
 int CreateFileFromName(const char* name);
 void FilePrintf(int id, const char* fmt, ...);

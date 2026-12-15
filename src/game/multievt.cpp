@@ -17,6 +17,7 @@
 #include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
+#include "game/menucaption.h"
 #include "game/halfblack.h"
 #include "game/gamedb.h"
 #include "game/menuwidget_inl.h"
@@ -555,12 +556,6 @@ inline void EvPairs::Trim() {
     }
 }
 
-/* Helper name unproven: binds a mutable caption and its actual buffer capacity. */
-static inline MenuItem StatsTitleItem(char (&text)[0x100]) {
-    const CaptionContext context(sizeof(text));
-    return MenuItem(context, "#title", text);
-}
-
 int ChooseMultiplayerEvent(s32* track, s32* eve, s32* diff, int testing) {
     if (testing && !AreFirstTwoControllersConnected()) {
         return 0;
@@ -611,7 +606,7 @@ int ChooseMultiplayerEvent(s32* track, s32* eve, s32* diff, int testing) {
         MenuItem("#ai_strength", 0x10, 0, (MenuArg)&level, 0),
         MenuItem(kKeyEscape, -1),
         MenuItem(kKeyEnter, -2),
-        StatsTitleItem(statsText),
+        CaptionItem("#title", statsText, sizeof(statsText)),
         MenuItem("#course_name", tex.name),
         MenuItem("#trackmap", 0x12, &tex, 0, 0),
         MenuItem("#trackmap", 2, &tex.id, 0, 0),

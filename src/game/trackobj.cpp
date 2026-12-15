@@ -126,7 +126,7 @@ struct StaticOb {
     FacingFn facing;   // offset 0x38
     s32 id;            // offset 0x3C
     u8 visible;        // offset 0x40
-    u8 hidden;         // offset 0x41
+    u8 one_sided;         // offset 0x41
     StaticOb* next;    // offset 0x44
 };
 
@@ -231,7 +231,7 @@ struct ShadowRef {
 class StaticObject : public AnimModel {
 public:
 public:
-    StaticObject(const char* msg, const char* model, FacingFn fn, const ShadowDesc* s, int vis);
+    StaticObject(const char* msg, const char* model, FacingFn fn, const ShadowDesc* s, int one_sided);
     virtual ~StaticObject(void);
     virtual void Draw(void);
     virtual void DrawShadow(void);
@@ -246,7 +246,7 @@ public:
     }
     FacingFn facing;      // offset 0x40
     ShadowRef shadow;     // offset 0x44
-    u8 noDraw;            // offset 0x50
+    u8 one_sided;            // offset 0x50
     StaticObject* next;   // offset 0x54
 };
 
@@ -1268,7 +1268,7 @@ void DrawTrackObjects(void) {
     StaticOb* o;
     TrackAnimObj* a;
     for (o = gStaticObjects; o; o = o->next) {
-        if (!o->hidden && o->visible && IsTrackObjDrawEnabled()) {
+        if (!o->one_sided && o->visible && IsTrackObjDrawEnabled()) {
             DrawModelMasked(o->model, o->vol ? o->vol : &o->frame, -1, -15);
         }
     }
@@ -1289,7 +1289,7 @@ void DrawOneSidedAnimObjects(void) {
     StaticObject* s;
     BeginModelQueue();
     for (s = gStaticObjectList; s; s = s->next) {
-        if (s->noDraw && IsTrackObjDrawEnabled()) {
+        if (s->one_sided && IsTrackObjDrawEnabled()) {
             DrawModelMasked(s->model, &s->frame, -1, -15);
         }
     }
@@ -1301,7 +1301,7 @@ void DrawOneSidedAnimObjects(void) {
 void DrawStaticObList(void) {
     StaticOb* o;
     for (o = gStaticObList; o; o = o->next) {
-        if (!o->hidden && o->visible && IsTrackObjDrawEnabled()) {
+        if (!o->one_sided && o->visible && IsTrackObjDrawEnabled()) {
             DrawModelMasked(o->model, o->vol ? o->vol : &o->frame, -1, -15);
         }
     }
@@ -1317,7 +1317,7 @@ void DrawOneSidedStaticObjects(void) {
     StaticOb* o;
     BeginModelQueue();
     for (o = gStaticObList; o; o = o->next) {
-        if (o->hidden && o->visible && IsTrackObjDrawEnabled()) {
+        if (o->one_sided && o->visible && IsTrackObjDrawEnabled()) {
             DrawModelMasked(o->model, o->vol ? o->vol : &o->frame, -1, -15);
         }
     }
@@ -1536,7 +1536,7 @@ inline StaticOb::StaticOb(ObstacleObjDesc* d, const PlainValMatrix* f, PlainValM
     u32 fl = d->flags;
     model = mrModelLoad(d->model, 0, 0);
     frame = *f;
-    hidden = (fl >> 9) & 1;
+    one_sided = (fl >> 9) & 1;
     vol = v;
     facing = fn;
     id = i;
@@ -1557,14 +1557,14 @@ inline StaticOb::StaticOb(ObstacleObjDesc* d, const PlainValMatrix* f, PlainValM
     }
 }
 
-inline StaticObject::StaticObject(const char* msg, const char* mdl, FacingFn fn, const ShadowDesc* s, int vis)
+inline StaticObject::StaticObject(const char* msg, const char* mdl, FacingFn fn, const ShadowDesc* s, int one_sided)
     : AnimModel(msg, mdl) {
     facing = fn;
     if (InitShadow(s)) {
         RegisterShadowCaster(this);
     }
-    noDraw = vis;
-    if (vis) {
+    this->one_sided = one_sided;
+    if (one_sided) {
         next = gStaticObjectList;
         gStaticObjectList = this;
     } else {
@@ -1655,9 +1655,9 @@ inline void ObstacleObjDesc::Create(const PlacedObj* o) {
             if (fl & 1) {
                 phys.flags = fl;
             }
-            bool vis = (flags >> 9) & 1;
+            bool one_sided = (flags >> 9) & 1;
             StaticObject* so =
-                new (EventObjectTag()) StaticObject((const char*)&phys, model, PickFacing(flags), &shadow, vis);
+                new (EventObjectTag()) StaticObject((const char*)&phys, model, PickFacing(flags), &shadow, one_sided);
             RegisterAnimObj(so);
         }
     } else {
@@ -1825,7 +1825,7 @@ static inline void Unlink(StaticObject** pp, StaticObject* o) {
 inline StaticObject::~StaticObject(void) { Unlink(&gStaticObjectList, this); }
 
 inline void StaticObject::Draw(void) {
-    if (!noDraw && IsTrackObjDrawEnabled()) {
+    if (!one_sided && IsTrackObjDrawEnabled()) {
         DrawModelMasked(model, &frame, -1, -15);
     }
 }

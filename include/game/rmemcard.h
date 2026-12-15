@@ -4,8 +4,18 @@
 #include "game/common.h"
 
 #ifdef __cplusplus
+class CardTask;
 extern "C" {
 #endif
+
+void MemCardSetStatusCallback(void (*callback)(int));
+void MemCardSetSaveMenuCallback(void (*callback)(CardTask*));
+void MemCardSetFormatPromptCallback(int (*callback)(void));
+void MemCardSetSavePromptCallback(int (*callback)(void));
+void MemCardSetOverwritePromptCallback(int (*callback)(void));
+void MemCardSetNotFoundCallback(int (*callback)(void));
+void MemCardSetOutOfRoomCallback(int (*callback)(void));
+void MemCardSetCorruptSettingsCallback(void (*callback)(void));
 
 int IsMemCardPresent(void);
 

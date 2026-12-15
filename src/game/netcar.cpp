@@ -23,6 +23,7 @@
 void* operator new[](size_t size, const char* tag);
 
 #include "game/netcar.h"
+#include "game/stub16.h"
 #include "game/mathutil.h"
 
 #pragma pack(push, 1)
@@ -98,7 +99,6 @@ Link* GetDeityCarByIndex(int car);
 void SetMassListMotion(int car, RMtx* m, RVec3* vel, RVec3* avel);
 void NetCarInit(CarBody* b, s32 i);
 void NetCarDestroy(CarBody* b);
-Blend* fn_80265D98(void);
 void Transform__10CollVolumeFv(CarBody* b);
 }
 

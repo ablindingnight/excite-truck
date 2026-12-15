@@ -479,7 +479,7 @@ s32 GetCarGear(CarBody* car);
 // Updates the chase camera, including its pose and field of view. Mode 4 has a separate
 // trailing-frame path when the view count exceeds four or the TV flag is set.
 
-void UpdateChaseCameraFOV(int mode, int prev, CamRec* c) {
+void UpdatePhysicsChaseCamera(int mode, int prev, CamRec* c) {
     int tv = (GetPhysicsRaceOpts()->type >> 17) & 1;
     if ((GetPhysViewCount() <= 4 && !tv) || mode != 4) {
         UpdateChaseCameraMode(mode, prev, c);
@@ -617,9 +617,9 @@ void ResetCameraHeightTracking(void) {
     }
 }
 
-void CopyCameraData(int to, int from, CamRec* cam) { UpdateChaseCameraFOV(to, from, cam); }
+void UpdateChaseCameraForMode(int to, int from, CamRec* cam) { UpdatePhysicsChaseCamera(to, from, cam); }
 
-void CopyCameraFromPrevMode(int to, CamRec* cam) { CopyCameraData(to, cam->prevMode, cam); }
+void UpdateChaseCameraUsingPreviousMode(int to, CamRec* cam) { UpdateChaseCameraForMode(to, cam->prevMode, cam); }
 
 f32 GetCameraPitchOffset(int mode, f32 t) { return CalculateCameraPitchOffset(mode, t); }
 

@@ -897,7 +897,7 @@ struct ICar {
     u8 pad124[0x128 - 0x124];
     f32 yawRate;  // offset 0x128
     u8 pad12C[0x1F0 - 0x12C];
-    s32 player;   // offset 0x1F0
+    s32 car_type;   // offset 0x1F0
     u8 pad1F4[0x274 - 0x1F4];
     Respawn pose;  // offset 0x274
     u8 pad2C4[0x25D4 - 0x2C4];
@@ -1093,7 +1093,7 @@ void debug_event(void) {
             int k = 0;
             int i;
             for (i = 0; i < gInterludeCarCount; i++) {
-                if (!IsInterludeCarInMask(tp->mask, i) || !CarTypeIsReal(((ICar*)GetRaceCarRec(i))->player, 0)) {
+                if (!IsInterludeCarInMask(tp->mask, i) || !CarTypeIsReal(((ICar*)GetRaceCarRec(i))->car_type, 0)) {
                     continue;
                 }
                 ICar* car = (ICar*)GetRaceCarRec(i);
@@ -1118,7 +1118,7 @@ void debug_event(void) {
                     ValPoint off = tp->pt;
                     if (GetPhysicsRaceOpts()->type & 0x100) {
                         Respawn pose = car->pose;
-                        InitCarStart(&pose, i, car->player);
+                        InitCarStart(&pose, i, car->car_type);
                         place = pose;
                     } else if (GetPhysicsRaceOpts()->type & 0x100) {
                         f32 spacing = 0.61f + (GetLeague(-1)->len + GetAiCarHalfLength());
@@ -1154,7 +1154,7 @@ void debug_event(void) {
                 place.vel.y = place.place.basis.z.y * spd;
                 place.vel.z = place.place.basis.z.z * spd;
                 ((CarBody*)car)->SetState((const BodyState*)&place);
-                if (CarTypeIsReal(car->player, 0) && (GetPhysicsRaceOpts()->type & 0x1400)) {
+                if (CarTypeIsReal(car->car_type, 0) && (GetPhysicsRaceOpts()->type & 0x1400)) {
                     ResetTrailer(i);
                 }
                 k++;

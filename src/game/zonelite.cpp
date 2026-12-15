@@ -166,7 +166,7 @@ static inline s32 LapShown(int view) {
     return gLapDisplays[view].shown;
 }
 
-void UpdateLapDisplay(void) {
+void UpdateAndDrawLapBanner(void) {
     if (!gLapBannerOn) {
         return;
     }

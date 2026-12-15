@@ -66,7 +66,7 @@ public:
     u8 pad60[0x94 - 0x60];
     f32 pos[3];  // offset 0x94
     u8 padA0[0x1EC - 0xA0];
-    s32 il;      // offset 0x1EC
+    s32 car_index;   // offset 0x1EC
     s32 car_type;    // offset 0x1F0
     u8 pad1F4[0x254 - 0x1F4];
     f32 qualTime;  // offset 0x254: the qualifying time (0 = none); name unproven

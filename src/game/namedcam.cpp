@@ -262,10 +262,9 @@ void ReadNamedCamera(CamReader* r, const char* def) {
 }
 
 void ClearNamedCamTransitions(void) {
-    u8* e = ((u8*)gNamedCamTransitions);
-    for (int i = 0; i < 4; i++) {
-        memset(e, 0, 0x50);
-        e += 0x50;
+    CamShot* shot = gNamedCamTransitions;
+    for (int i = 0; i < 4; i++, shot++) {
+        memset(shot, 0, sizeof(*shot));
     }
 }
 

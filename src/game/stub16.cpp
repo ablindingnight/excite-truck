@@ -51,6 +51,6 @@ void OnWorldEnd(void) {}
 
 void Stub16ModeDraw(void) {}
 
-int fn_80265D98(void) { return 0; }
+Blend* fn_80265D98(void) { return 0; }
 
 }  // extern "C"

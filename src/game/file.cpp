@@ -53,7 +53,6 @@ public:
 
 extern "C" {
 FileSystem* CreateFileDisk(void);  // disc file system
-FileSystem* CreateSdFileSystem(void);  // SD file system
 }
 
 struct FileEntry {

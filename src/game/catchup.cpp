@@ -104,7 +104,7 @@ f32 ComputeCatchupAcceleration(const Motion* m) {
     return r;
 }
 
-f32 GetCatchupTimeWithStop(const Motion* m) {
+f32 ComputeCatchupAccelerationWithStop(const Motion* m) {
     f32 t;
     f32 component;
     if ((component = m->v2) > 0.0f && (component = m->a2) < 0.0f && SolveQuadraticMotion(m, &t, 0)) {
@@ -128,7 +128,7 @@ f32 GetCatchupTimeWithStop(const Motion* m) {
 
 f32 CalculateCatchupAcceleration(Motion* m) {
     gCatchupCase = -6;
-    return GetCatchupTimeWithStop(m);
+    return ComputeCatchupAccelerationWithStop(m);
 }
 
 }  // extern "C"

@@ -1211,7 +1211,7 @@ f32 GetPhysicsTimeDeviation(void) { return 0.016683351f * (f32)GetPhysicsTickDev
 
 void PhobPrint(const char* fmt, ...) {}
 
-void PhobPrintPlayer(const char* fmt, ...) {}
+void PhobPrintPlayer(s32 pad, const char* fmt, ...) {}
 
 void PostPlayerButtonEvent(int i, u32 hi, u32 lo) {
     gPlayerButtonEvents[i].id = (hi << 16) | (u16)lo;
@@ -1250,7 +1250,7 @@ StatePacket* PackPhysicsState(void) {
     p->stats = gPhysStats;
     SetPlayerLightning(p);
     for (i = 0; i < 75; i++) {
-        p->forces[i] = gWorldMorphWeights[i];
+        p->morph_weights[i] = gWorldMorphWeights[i];
     }
     CopySizedBuffer(p->msgs, &gPhysMsgBuffer);
     CopySizedBuffer(p->events, &gPhysEventBuffer);

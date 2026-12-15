@@ -302,14 +302,6 @@ static inline V2 LerpC(f32 ax, f32 bx, f32 ay, f32 by, f32 t) {
     return V2C(Lerp(ax, bx, t), Lerp(ay, by, t));
 }
 
-/* Helper name unproven: distance between two points given as components. */
-static inline f32 DistC(f32 ax, f32 ay, f32 bx, f32 by) {
-    V2 d;
-    d.y = by - ay;
-    d.x = bx - ax;
-    return sqrt(d.x * d.x + d.y * d.y);
-}
-
 static inline f32 Dist(const BoundPt* a, const BoundPt* b) {
     V2C d(b->x - a->x, b->y - a->y);
     return sqrt(d.x * d.x + d.y * d.y);
@@ -824,9 +816,9 @@ inline int CoinBoxPickupMaker::Make(ValueNode* n, PickupObjMan* m, const f32* pa
         f32 l;
         int ny;
         int j;
-        V2 pa = LerpV2(b->pts[i0], b->pts[(a + 1) % 4], t);
-        V2 pb = LerpV2(b->pts[(a + 3) % 4], b->pts[i2], t);
-        l = DistC(pb.x, pb.y, pa.x, pa.y);
+        const V2C pa = LerpV2(b->pts[i0], b->pts[(a + 1) % 4], t);
+        const V2C pb = LerpV2(b->pts[(a + 3) % 4], b->pts[i2], t);
+        l = Dist(&pb, &pa);
         ny = 1;
         {
             int s = (int)(l / params[0]);

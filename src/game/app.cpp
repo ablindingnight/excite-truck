@@ -13,6 +13,7 @@
 #include "game/res.h"
 #include "game/eve.h"
 #include "game/mcsys.h"
+#include "game/rmemcard.h"
 #include "game/musicplr.h"
 #include "game/keybd.h"
 #include "game/random.h"
@@ -76,22 +77,13 @@ void fn_801AED54(void);
 void fn_802789A8(void);
 void RoadSoundInit(void);
 void UIBegin(void);
-void MemCardSetStatusCallback(void (*)(int));
-void MemCardSetSaveMenuCallback(void (*)(struct CardTask*));
-void MemCardSetFormatPromptCallback(void (*)(void));
-void MemCardSetSavePromptCallback(void (*)(void));
-void MemCardSetOverwritePromptCallback(void (*)(void));
-void MemCardSetNotFoundCallback(void (*)(void));
-void MemCardSetOutOfRoomCallback(void (*)(void));
-void MemCardSetCorruptSettingsCallback(void (*)(void));
 void ShowMemCardStatus(int status);
-struct CardTask;
 void InitializeSaveMenu(CardTask* task);
-void ShowFormatMemCardDialog(void);
-void ShowSaveToCardPrompt(void);
-void ShowOverwriteSaveDialog(void);
-void ShowOutOfRoomDialog(void);
-void ShowMemoryCardNotFoundDialog(void);
+int ShowFormatMemCardDialog(void);
+int ShowSaveToCardPrompt(void);
+int ShowOverwriteSaveDialog(void);
+int ShowOutOfRoomDialog(void);
+int ShowMemoryCardNotFoundDialog(void);
 void ShowSettingsCorruptDialog(void);
 void fn_802789AC(void);
 

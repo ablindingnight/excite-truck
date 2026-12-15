@@ -191,7 +191,7 @@ void UpdateNumericDisplay(IntNumeric* self);
 
 extern "C" {
 
-int fn_80129BC4(UIWidget*);int* UpdateMenuEntries(void*,int,UIWidget*);
+int fn_80129BC4(void);int* UpdateMenuEntries(void*,int,UIWidget*);
 }
 
 
@@ -1061,14 +1061,14 @@ Numeric::Numeric(int x,int y,float* value,float scale,const char* format,float b
 void UpdateFloatWidgetText(Numeric* self){sprintf(self->text,self->format,*self->value*self->scale+self->bias);ReplacePeriodsWithSeparator(self->text);UpdateWidgetBounds(self);WidgetMarkDirty(self);}
 void Numeric::Slot74(int, void*) {UpdateFloatWidgetText(this);}
 SpinCtl::SpinCtl(int x,int y,FullFormatDispatch* target,int height,int left,int right,int lineY) : UILabel(x,y,0,height,0,0), target(target) {this->left=left;this->right=right;this->lineY=lineY;void* buffer;int size;target->Bind(&buffer,&size);if(size>0)AddWidgetNotify(this,0,buffer,size);RefreshSpinCtlText(this);focus=0;token=MakeWidgetToken(x,y);}
-void SpinCtl::Slot14(void) {if(fn_80129BC4(this)){focus=UpdateMenuEntries(window,token,this);AddWidgetNotify(this,1,focus,4);}}
+void SpinCtl::Slot14(void) {if(fn_80129BC4()){focus=UpdateMenuEntries(window,token,this);AddWidgetNotify(this,1,focus,4);}}
 void SpinCtl::Slot28(void) {UILabel::Slot28();if(this->left!=this->right){int selected=0;if(focus&&token==*focus)selected=1;void* left=UIGetArrowImage(0,2);void* right=UIGetArrowImage(1,2);float zero=(0.0f);float x=zero,y=zero;CalculateScreenPosition(&x,&y,this->left,lineY);if(target->CanPrevious())DrawImageFrame(left,selected,x,y,zero);CalculateScreenPosition(&x,&y,this->right,lineY);if(target->CanNext())DrawImageFrame(right,selected,x,y,zero);}}
 void SpinCtl::Slot74(int, void*) {RefreshSpinCtlText(this);}
 void RefreshSpinCtlText(SpinCtl* self){self->target->Format(self->text,80);UpdateWidgetBounds(self);WidgetMarkDirty(self);}
 int SpinCtl::Slot64(int key) {if(!focus)return 0;if(token!=*focus)return 0;float old=target->Value();switch(key){case kKeyRight:target->Increase();if(FAbs(old-target->Value())<=__float_epsilon[0])SuppressKeySound();return 1;case kKeyLeft:target->Decrease();if(FAbs(old-target->Value())<=__float_epsilon[0])SuppressKeySound();return 1;case kKeyUp:if(window->menuCount>1){UpdateWindowMenuSelection(window);return 1;}break;case kKeyDown:if(window->menuCount>1){UpdateMenuSelection(window);return 1;}break;}return 0;}
 int SpinCtl::Slot84(void) {return !focus?0:*focus==token;}
 SpinText::SpinText(int x,int y,FullFormatDispatch* target,int height,int left,int right,int lineY,const char* label,int alignment) : UILabel(x,y,0,height,0,0), target(target) {this->left=left;this->right=right;this->lineY=lineY;this->label=label;if(alignment==1)side=0;else side=1;labelLeft=left;font=8;int labelEnd=right+GetImageWidth(UIGetArrowImage(1,2));labelRight=labelEnd-CalculateStyleTextWidth(font,label);showArrows=0;void* buffer;int size;target->Bind(&buffer,&size);if(size>0)AddWidgetNotify(this,0,buffer,size);UpdateFormatWidgetText(this);focus=0;token=MakeWidgetToken(x,y);}
-void SpinText::Slot14(void) {if(fn_80129BC4(this)){focus=UpdateMenuEntries(window,token,this);AddWidgetNotify(this,1,focus,4);}}
+void SpinText::Slot14(void) {if(fn_80129BC4()){focus=UpdateMenuEntries(window,token,this);AddWidgetNotify(this,1,focus,4);}}
 void SpinText::Slot28(void) {UILabel::Slot28();int selected=0;if(focus&&*focus==token)selected=1;unsigned int flags=selected!=0;if(side==0&&label)DrawStyledText(font,labelLeft,lineY-3,0,0,0,label,flags,1,(0.0f));else if(side==1&&label)DrawStyledText(font,labelRight,lineY-3,0,0,0,label,flags,1,(0.0f));if(this->left!=this->right&&showArrows){selected=0;if(focus&&token==*focus)selected=1;void* left=UIGetArrowImage(0,2);void* right=UIGetArrowImage(1,2);float x=(0.0f),y=(0.0f);CalculateScreenPosition(&x,&y,this->left,lineY);if(target->CanPrevious())DrawImageFrame(left,selected,x,y,(0.0f));CalculateScreenPosition(&x,&y,this->right,lineY);if(target->CanNext())DrawImageFrame(right,selected,x,y,(0.0f));}}
 void SpinText::Slot74(int, void*) {UpdateFormatWidgetText(this);}
 void UpdateFormatWidgetText(SpinText* self){self->target->Format(self->text,80);UpdateWidgetBounds(self);WidgetMarkDirty(self);}
@@ -1118,7 +1118,7 @@ Multi::Multi(int x,int y,int* value,const char* list,int height,int first,int se
  while(*list){choices[count++]=list;list+=strlen(list)+1;}
  AddWidgetNotify(this,0,value,4);UpdateChoiceWidgetText(this);focus=0;token=MakeWidgetToken(x,y);}
 void Multi::Slot14(void) {
- if(fn_80129BC4(this)){
+ if(fn_80129BC4()){
 
   focus=UpdateMenuEntries(window,token,this);
   AddWidgetNotify(this,1,focus,4);
@@ -1215,7 +1215,7 @@ MutableMulti::MutableMulti(int x,int y,int dx,int dy,int height,ChoiceProviderDi
  token=MakeWidgetToken(x,y);}
 const char* MutableMulti::Slot88(void) {return provider->Text();}
 void MutableMulti::Slot14(void) {
- if(fn_80129BC4(this)){
+ if(fn_80129BC4()){
   focus=UpdateMenuEntries(window,token,this);AddWidgetNotify(this,1,focus,4);
  }
 }
@@ -1531,7 +1531,7 @@ void CDetect::Slot40(int, int) {
 }
 Slider::Slider(int x,int y,int width,int height,float* value,float minimum,int rate,float maximum) : UIWidget(x,y,x+width,y+height,0) {this->value=value;this->minimum=minimum;this->maximum=maximum;dragging=0;this->rate=InlineWidgetAbsolute(rate);negative=rate<0;background=gxGetImage("slider1.img");marker=gxGetImage("slider2.img");oldX=left;oldY=top;oldWidth=Slot78();oldHeight=bottom-top;int newHeight=GetImageHeight(background);if(bottom-top>newHeight)newHeight=bottom-top;SetWidgetSize(this,Slot78()-1,newHeight);AddWidgetNotify(this,0,value,4);focus=0;token=MakeWidgetToken(x,y);}
 void Slider::Slot14(void) {
-    UIWidget* self=this;if(fn_80129BC4(self)){focus=UpdateMenuEntries(self->window,token,self);AddWidgetNotify(self,1,focus,4);}}
+    UIWidget* self=this;if(fn_80129BC4()){focus=UpdateMenuEntries(self->window,token,self);AddWidgetNotify(self,1,focus,4);}}
 int Slider::Slot64(int key) {
 if(!focus)return 0;if(token!=*focus)return 0;float old=*this->value;switch(key){case kKeyRight:{int index=(int)((0.005f)+(float)(rate-1)*(old-minimum)/(maximum-minimum));float value=minimum+(float)(index+1)*(maximum-minimum)/(float)(rate-1);if(value<minimum)value=minimum;if(value>maximum)value=maximum;*this->value=value;if(FAbs(*this->value-old)<=__float_epsilon[0])SuppressKeySound();return 1;}case kKeyLeft:{int index=(int)((0.005f)+(float)(rate-1)*(old-minimum)/(maximum-minimum));float value=minimum+(float)(index-1)*(maximum-minimum)/(float)(rate-1);if(value<minimum)value=minimum;if(value>maximum)value=maximum;*this->value=value;if(FAbs(*this->value-old)<=__float_epsilon[0])SuppressKeySound();return 1;}case kKeyUp:if(window->menuCount>1){UpdateWindowMenuSelection(window);return 1;}break;case kKeyDown:if(window->menuCount>1){UpdateMenuSelection(window);return 1;}break;}return 0;}
 void Slider::Slot4C(int x, int y) {
@@ -1609,10 +1609,10 @@ if(previousArrow){float arrowWidth=GetPictureWidth(previousArrow,previousFrame);
  DrawArtPictureRect(nextArrow, nextX, y+(arrowHeight-height)/2.0f, (0.0f), arrowWidth, arrowHeight, nextFrame, nextColor);
  }}
 int SimpleSlider::Slot64(int key) {if(!focus||*focus!=token)return 0;switch(key){case kKeyRight:if(value&&*value!=maximum){nextTime=GetElapsedSeconds();*value=MinF(*value+step,maximum);}break;case kKeyLeft:if(value&&*value!=minimum){previousTime=GetElapsedSeconds();*value=MaxF(*value-step,minimum);}break;case kKeyUp:if(window->menuCount>1){UpdateWindowMenuSelection(window);UpdateUIPulse(0);}else return 0;break;case kKeyDown:if(window->menuCount>1){UpdateMenuSelection(window);UpdateUIPulse(0);}else return 0;break;default:return 0;}return 1;}
-void SimpleSlider::Slot14(void) {if(fn_80129BC4(this)){focus=UpdateMenuEntries(window,token,this);AddWidgetNotify(this,1,focus,4);}}
+void SimpleSlider::Slot14(void) {if(fn_80129BC4()){focus=UpdateMenuEntries(window,token,this);AddWidgetNotify(this,1,focus,4);}}
 IntSlider::IntSlider(int x,int y,int width,int height,int* value,int minimum,int maximum) : UIWidget(x,y,x+width,y+height,0), value(value) {this->minimum=minimum;this->maximum=maximum;AddWidgetNotify(this,0,value,4);background=gxGetImage("slider1.img");marker=gxGetImage("slider2.img");if(background){int height=GetImageHeight(background);int width=Slot78();SetWidgetSize(this,width,height);}dragging=0;focus=0;token=MakeWidgetToken(x,y);}
 IntSlider::~IntSlider(void) {ReleaseImage(background);ReleaseImage(marker);}
-void IntSlider::Slot14(void) {if(fn_80129BC4(this)){focus=UpdateMenuEntries(window,token,this);AddWidgetNotify(this,1,focus,4);}}
+void IntSlider::Slot14(void) {if(fn_80129BC4()){focus=UpdateMenuEntries(window,token,this);AddWidgetNotify(this,1,focus,4);}}
 int IntSlider::Slot64(int key) {if(!focus)return 0;if(token!=*focus)return 0;switch(key){case kKeyRight:if(*value<maximum-1)++*value;else SuppressKeySound();return 1;case kKeyLeft:if(*value>minimum)--*value;else SuppressKeySound();return 1;case kKeyUp:if(window->menuCount>1){UpdateWindowMenuSelection(window);return 1;}break;case kKeyDown:if(window->menuCount>1){UpdateMenuSelection(window);return 1;}break;}return 0;}
 void IntSlider::Slot3C(int x, int unused) {dragging=1;int left=this->left;int minimum=this->minimum;int track=Slot78()-10;int value=minimum+(maximum-minimum)*(x-left-5)/track;if(value<minimum)value=minimum;int limit=Limit();if(value>=limit)value=limit;*this->value=value;}
 void IntSlider::Slot40(int x, int y) {Slot4C(x,y);dragging=0;}

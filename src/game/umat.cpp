@@ -15,11 +15,11 @@
 #include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/arrayref.h"
+#include "game/gmat.h"
 
 extern "C" {
 void CreateGMaterial(ValueNode* n, ValueNode* ground);
 void AddSetPlacer(ValueNode* n);
-s32 FindGMatByName(const char* name);
 s32 FindSetPlacerByName(const char* name);
 void* LoadModelInfo(const char* name);
 s32 GetOrCreateModelInstance(const char* name, void* model, int a, int b);
@@ -51,7 +51,7 @@ struct UMat {
         }
     }
     const char* name;  // offset 0x0
-    s32 material;            // offset 0x4
+    GMat* material;            // offset 0x4
     s32 set_placer;            // offset 0x8
     UMatTex road[4];   // offset 0xC
     s32 sky;           // offset 0x2C

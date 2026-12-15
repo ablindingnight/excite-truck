@@ -23,6 +23,7 @@
 #include "game/locale.h"
 #include "game/moduletag.h"
 #include "game/menu.h"
+#include "game/menucaption.h"
 #include "game/halfblack.h"
 #include "game/mathutil.h"
 #include "game/locstring.h"
@@ -190,13 +191,6 @@ PopWarnValue lbl_80498958;
 extern "C" {
 int BlinkKioskGroup(void);
 
-/* Helper name unproven */
-static inline MenuItem KioskVersionItem(void) {
-    const CaptionContext context(sizeof(gKioskVersionText));
-    return MenuItem(context, "version", gKioskVersionText);
-}
-
-
 int RunKioskMenu(void) {
     gKioskMenuStartTime = GetMilliseconds();
     MenuArt logo;
@@ -205,7 +199,7 @@ int RunKioskMenu(void) {
     const char* logoName = "excite_truck";
     MenuItem items[] = {
         MenuItem(logoName, 5, &logo, 0, 0),
-        KioskVersionItem(),
+        CaptionItem("version", gKioskVersionText, sizeof(gKioskVersionText)),
         MenuItem(kKeyEnter, -2, DisplayControllerTypeWarning),
         sMenuEnd,
     };

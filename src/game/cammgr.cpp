@@ -878,11 +878,10 @@ void UpdateIdealLineCamera(CamRec* c) {
     f32 t;
     f32 half = 0.5f;
     zero = 0.0f;
-    int wo = 0;
-    for (int i = 0; i < 2; i++, wo += sizeof(out[0])) {
+    for (int i = 0; i < 2; i++) {
         int j;
         int k;
-        MountView* o = (MountView*)((u8*)out + wo);
+        MountView* o = &out[i];
         o->a.x = zero;
         o->a.y = zero;
         o->a.z = zero;
@@ -1085,7 +1084,7 @@ void AdvanceCameraCycle(CamRec* c);
 void CalculateCameraPoseFromCar(CamRec* c);
 void fn_8027445C(CamRec* c);
 void UpdateCameraFrame(CamRec* c);
-void CopyCameraFromPrevMode(int type, CamRec* c);
+void UpdateChaseCameraUsingPreviousMode(int type, CamRec* c);
 int UpdateCrashOrbitCamera(CamRec* c, int idx);
 void UpdateCameraFrameFromCar(CamRec* c);
 void InterpolateCameraAnimation(CamRec* c);
@@ -1175,7 +1174,7 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
         case 7:
         case 8:
         case 0x17:
-            CopyCameraFromPrevMode(c->mode, c);
+            UpdateChaseCameraUsingPreviousMode(c->mode, c);
             if (gCrashCameraActive) {
                 HandleCrashCameraEffect(c);
             }
@@ -1254,13 +1253,13 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
             break;
         }
         case 0x1B:
-            CopyCameraFromPrevMode(7, c);
+            UpdateChaseCameraUsingPreviousMode(7, c);
             break;
         case 0x1C:
             OrbitCameraAroundCar(c, 9.0f, 2.6f, 0.9f);
             break;
         case 0x1D:
-            CopyCameraFromPrevMode(7, c);
+            UpdateChaseCameraUsingPreviousMode(7, c);
             break;
         case 0x20:
             CalculateNamedCameraBlend(c, idx);
@@ -1299,7 +1298,7 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
 void CalculateCameraPoseFromCar(CamRec* c);
 void fn_8027445C(CamRec* c);
 void UpdateCameraFrame(CamRec* c);
-void CopyCameraFromPrevMode(int type, CamRec* c);
+void UpdateChaseCameraUsingPreviousMode(int type, CamRec* c);
 
 // Where camera type `type` would put player idx's camera right now: runs it on a copy of the record and
 // returns the pose and fov, leaving the live camera alone.
@@ -1317,7 +1316,7 @@ void CalculateCameraPose(int idx, int type, CamPose* pose, f32* fov) {
         break;
     case 4:
     case 5:
-        CopyCameraFromPrevMode(type, &c);
+        UpdateChaseCameraUsingPreviousMode(type, &c);
         break;
     case 2:
         UpdateCameraFrame(&c);

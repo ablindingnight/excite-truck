@@ -199,9 +199,9 @@ void DrawTerrainFarModels(void) {
 void DrawTerChunks(void) {
     gVisibleTerChunks.count = 0;
     if (gTerChunksDisabled) {
-        int lap = GetCarInfo(GetViewTargetCar(-1))->draw->hint;
-        if (lap >= 0) {
-            fn_801DCEF0(lap);
+        int ground_hint = GetCarInfo(GetViewTargetCar(-1))->draw->hint;
+        if (ground_hint >= 0) {
+            fn_801DCEF0(ground_hint);
         }
         return;
     }

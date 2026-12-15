@@ -86,7 +86,6 @@ void InitPlayerTires(HybridDriver* p);
 int IsPhysicsPacketPlayback(HybridDriver* p);
 void SpotterSetCar(CarBody* car);
 void ResetPlayerTires(s32 pad);
-void PhobPrintPlayer(s32 pad, const char* fmt, ...);
 IDriver* GetHybridPlayerDriver(HybridDriver* p);
 void fn_801B6660(void);
 void SpotterReset(void);

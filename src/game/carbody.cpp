@@ -2651,9 +2651,9 @@ void CarBody::FillDrawState(u8* buf) {
     m->sway_angle_y = this->sway_angle_y;
     m->sway_angle_z = this->sway_angle_z;
     f32 sink = 0.0f;
-    u8* wheels = (u8*)&m->wheels;
+    CarDrawWheel* wheels = m->wheels;
     CbWheel* w = this->wheels;
-    u8* o = wheels;
+    CarDrawWheel* o = wheels;
     for (int i = 0; i < 4; i++) {
         HVec a = *(HVec*)w->local;
         a.x -= offset.x;
@@ -2671,36 +2671,36 @@ void CarBody::FillDrawState(u8* buf) {
         c.x = wheelX;
         c.y = wheelY;
         c.z = wheelZ;
-        ((CarDrawWheel*)o)->pos[0] = c.x;
-        ((CarDrawWheel*)o)->pos[1] = c.y;
-        ((CarDrawWheel*)o)->pos[2] = c.z;
+        o->pos[0] = c.x;
+        o->pos[1] = c.y;
+        o->pos[2] = c.z;
         sink = MaxF(sink, c.y - w->v40);
-        ((CarDrawWheel*)o)->ground[0] = w->plane.ground[0];
-        ((CarDrawWheel*)o)->ground[1] = w->plane.ground[1];
-        ((CarDrawWheel*)o)->ground[2] = w->plane.ground[2];
-        ((CarDrawWheel*)o)->normal[0] = w->normal[0];
-        ((CarDrawWheel*)o)->normal[1] = w->normal[1];
-        ((CarDrawWheel*)o)->normal[2] = w->normal[2];
-        ((CarDrawWheel*)o)->slip = w->slip;
-        ((CarDrawWheel*)o)->steer = w->steer;
-        ((CarDrawWheel*)o)->v18 = w->v18;
-        ((CarDrawWheel*)o)->load = w->load;
-        ((CarDrawWheel*)o)->spin = w->spin + 0.016683351f * (w->load * (gPhysicsTickAlpha - 1.0f));
-        ((CarDrawWheel*)o)->comp = w->comp;
-        ((CarDrawWheel*)o)->nRight = w->plane.nRight;
-        ((CarDrawWheel*)o)->nFwd = w->plane.nFwd;
-        ((CarDrawWheel*)o)->v10 = w->v10;
-        ((CarDrawWheel*)o)->f48[0] = 0.0f;
-        ((CarDrawWheel*)o)->f48[3] = 0.0f;
-        ((CarDrawWheel*)o)->f48[2] = 0.0f;
-        ((CarDrawWheel*)o)->f48[1] = 0.0f;
-        ((CarDrawWheel*)o)->f48[4] = 0.0f;
-        ((CarDrawWheel*)o)->f48[5] = 0.0f;
-        ((CarDrawWheel*)o)->flags = w->flags;
-        ((CarDrawWheel*)o)->grounded = w->grounded;
-        ((CarDrawWheel*)o)->groundH = w->groundH;
+        o->ground[0] = w->plane.ground[0];
+        o->ground[1] = w->plane.ground[1];
+        o->ground[2] = w->plane.ground[2];
+        o->normal[0] = w->normal[0];
+        o->normal[1] = w->normal[1];
+        o->normal[2] = w->normal[2];
+        o->slip = w->slip;
+        o->steer = w->steer;
+        o->v18 = w->v18;
+        o->load = w->load;
+        o->spin = w->spin + 0.016683351f * (w->load * (gPhysicsTickAlpha - 1.0f));
+        o->comp = w->comp;
+        o->nRight = w->plane.nRight;
+        o->nFwd = w->plane.nFwd;
+        o->v10 = w->v10;
+        o->f48[0] = 0.0f;
+        o->f48[3] = 0.0f;
+        o->f48[2] = 0.0f;
+        o->f48[1] = 0.0f;
+        o->f48[4] = 0.0f;
+        o->f48[5] = 0.0f;
+        o->flags = w->flags;
+        o->grounded = w->grounded;
+        o->groundH = w->groundH;
         w++;
-        o += 0x6C;
+        o++;
     }
     m->lapDist = this->src->Ideal()->travel;
     m->f2CC = this->f26CC;
@@ -2712,7 +2712,8 @@ void CarBody::FillDrawState(u8* buf) {
         m->pose.pos.y = m->pose.pos.y + m->pose.rot.y.y * sink;
         m->pose.pos.z = m->pose.pos.z + m->pose.rot.y.z * sink;
         for (int i = 0; i < 4; i++) {
-            F32(wheels + i * 0x6C, 0x4) = MaxF(F32(wheels + i * 0x6C, 0x4) - sink, -In(24.0f));
+            wheels->pos[1] = MaxF(wheels->pos[1] - sink, -In(24.0f));
+            wheels++;
         }
         CarDrawPoint* e = m->points;
         for (int i = 0; i < m->nPoints; i++) {
@@ -3604,9 +3605,9 @@ void SetCarBodyScale(CarBody* p, f32 s) {
 
 void SetDefaultCarModelMask(u32* p) { *p = 0x0FF807FF; }
 
-u32 fn_8018BF54(CarBody* p) { return 0; }
+int fn_8018BF54(int key) { return 0; }
 
-void fn_8018BF5C(CarBody* p) {}
+void fn_8018BF5C(void) {}
 
 }  // extern "C"
 

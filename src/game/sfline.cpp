@@ -50,7 +50,7 @@ void AddMrDrawListVertex(DrawList* d, u32 color, int flag, f32 x, f32 y, f32 z, 
 void DrawMrDrawList(DrawList* d);
 void InitLapBanner(void);
 void UnloadLapModels(void);
-void UpdateLapDisplay(void);
+void UpdateAndDrawLapBanner(void);
 }
 
 extern f32 __float_epsilon[];  // FLT_EPSILON
@@ -215,5 +215,5 @@ void DrawSFLine(void) {
     }
 }
 
-void DrawLapBanner(void) { UpdateLapDisplay(); }
+void DrawLapBanner(void) { UpdateAndDrawLapBanner(); }
 }
