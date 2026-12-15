@@ -832,7 +832,7 @@ void SetRenderLightDirection(const ValVec3* d);
 void SetEnvMapActive(int on);
 void* GetGxTexture(s32 tex);
 void LoadEnvironmentMapTexture(void*);
-void DrawWholeModel(s32 model, u8* m);
+void DrawWholeModel(s32 model, u8* frame);
 
 }  // extern "C"
 

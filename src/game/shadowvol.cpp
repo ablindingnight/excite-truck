@@ -16,7 +16,7 @@ extern "C" {
 int BeginShadowAlphaDraw(u32 color);
 void CopyScreenTexture(void);
 void SetModelMirrored(int flag);
-void DrawModelShadowVolume(s32 inst, const ValMatrix* m, u32 color, f32 alpha);
+void DrawModelShadowVolume(s32 inst, const ValMatrix* frame, u32 color, f32 alpha);
 s32 mrModelLoad(void* model, int a, int b);
 void mrModelUnload(s32 inst);
 extern f32 __float_epsilon[];  // FLT_EPSILON

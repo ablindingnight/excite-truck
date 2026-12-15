@@ -33,10 +33,10 @@ Schedule gGradeScores;
 
 extern "C" {
 
-void LoadGradeScheduleScores(ValueNode* t) {
-    gGradeSchedule = new ("gradeschedule") Grades(t);
+void LoadGradeScheduleScores(ValueNode* node) {
+    gGradeSchedule = new ("gradeschedule") Grades(node);
     for (int i = 0; i < 5; i++) {
-        gGradeScores.score[i] = t->GetInt(GetGradeDisplayName(i), -1);
+        gGradeScores.score[i] = node->GetInt(GetGradeDisplayName(i), -1);
     }
 }
 
@@ -69,15 +69,15 @@ void LoadGradeSchedule(void) {
         LoadGradeScheduleScores(ev->FindChild(name));
         ok = 1;
     } else {
-        ValueTable* vt = LoadValueTable(file);
-        if (vt) {
-            if (vt->HasChild(key)) {
-                LoadGradeScheduleScores(vt->FindChild(key));
+        ValueTable* table = LoadValueTable(file);
+        if (table) {
+            if (table->HasChild(key)) {
+                LoadGradeScheduleScores(table->FindChild(key));
                 ok = 1;
             } else {
                 DebugPrint("GradeSchedule: couldn't find the grade table (\"%s\") in %s", key, file);
             }
-            FreeValueTable(vt);
+            FreeValueTable(table);
         } else {
             DebugPrint("GradeSchedule: couldn't load %s", file);
         }

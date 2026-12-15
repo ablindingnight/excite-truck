@@ -47,9 +47,9 @@ void InitializeCarStateBlocks(const s32* ids, int n) {
     gCarStateBlockCount = n;
     gCarStateBlocks = new ("cs_block") CarStateBlock[n];
     for (int i = 0; i < gCarStateBlockCount; i++) {
-        CarStateBlock* b = &gCarStateBlocks[i];
-        memset(b, 0, sizeof(CarStateBlock));
-        b->id = ids[i];
+        CarStateBlock* state = &gCarStateBlocks[i];
+        memset(state, 0, sizeof(CarStateBlock));
+        state->id = ids[i];
     }
     ResetAllCarStates();
 }
@@ -69,7 +69,7 @@ CarStateBlock* FindVehicleBlockById(s32 id) {
     return 0;
 }
 
-f32 GetCarStateTime(CarStateBlock* b) { return b->state.time; }
+f32 GetCarStateTime(CarStateBlock* state) { return state->state.time; }
 
 u8 LerpColorByte(u32 from, u32 to, f32 t) {
     int v = ROUND(Lerp(from, to, t));
@@ -77,13 +77,13 @@ u8 LerpColorByte(u32 from, u32 to, f32 t) {
     return MIN(v, 255);
 }
 
-void FadeCarStateColors(CarStateBlock* b, f32 dt) {
+void FadeCarStateColors(CarStateBlock* state, f32 dt) {
     u8* c;
     CarState* s;
     int i;
-    s = &b->state;
-    f32 time = b->state.time;
-    f32 left = MAX(b->state.duration, time - dt);
+    s = &state->state;
+    f32 time = state->state.time;
+    f32 left = MAX(state->state.duration, time - dt);
     f32 total = MAX(time, 0.001f);
     f32 t = 1.0f - left / total;
     s->time = left;
@@ -99,22 +99,22 @@ void FadeCarStateColors(CarStateBlock* b, f32 dt) {
     }
 }
 
-void CopyCarStateBlock(const CarStateBlock* b, CarState* out) {
-    out->col = b->state.col;
-    out->time = b->state.time;
-    out->duration = b->state.duration;
-    out->damage_state = b->state.damage_state;
-    out->broken_parts = b->state.broken_parts;
-    out->flags = b->state.flags;
+void CopyCarStateBlock(const CarStateBlock* block, CarState* out) {
+    out->col = block->state.col;
+    out->time = block->state.time;
+    out->duration = block->state.duration;
+    out->damage_state = block->state.damage_state;
+    out->broken_parts = block->state.broken_parts;
+    out->flags = block->state.flags;
 }
 
-void StoreCarState(CarStateBlock* b, const CarState* in) {
-    b->state.col = in->col;
-    b->state.time = in->time;
-    b->state.duration = in->duration;
-    b->state.damage_state = in->damage_state;
-    b->state.broken_parts = in->broken_parts;
-    b->state.flags = in->flags;
+void StoreCarState(CarStateBlock* state, const CarState* in) {
+    state->state.col = in->col;
+    state->state.time = in->time;
+    state->state.duration = in->duration;
+    state->state.damage_state = in->damage_state;
+    state->state.broken_parts = in->broken_parts;
+    state->state.flags = in->flags;
 }
 
 void fn_80279CD8(CarState* s) { ResetCarStateStruct(s); }

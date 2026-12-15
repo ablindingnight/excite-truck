@@ -42,7 +42,7 @@ public:
 
 extern "C" {
 int GetLastKeyChannel(void);
-void ReleaseGTextFont(u8* p);
+void ReleaseGTextFont(u8* font);
 u8* gTextGetFont(const char* name);
 void __construct_array(void* p, void* ctor, void* dtor, u32 size, u32 n);
 }

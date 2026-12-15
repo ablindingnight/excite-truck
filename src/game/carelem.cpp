@@ -22,7 +22,7 @@ extern s32 gCarElemCount;  // number of cars
 
 #include "game/carelem.h"
 
-extern "C" void BuildTorqueCurveFromConfig(EngineCurve* out, const CbSetup* src, f32 a, f32 b, f32 c);
+extern "C" void BuildTorqueCurveFromConfig(EngineCurve* curve, const CbSetup* src, f32 a, f32 b, f32 c);
 
 class CarElemMgr : public Drawable {
 public:
@@ -43,9 +43,9 @@ extern "C" void CreateCarElemMgr(void) { new ("carelmgr") CarElemMgr; }
 void CarElem::Update(int car) { Fetch(car); }
 
 void CarElem::Fetch(int car) {
-    RaceCarRec* c = gCarBodies[car];
-    CbSetup* src = &c->setupA;
-    BuildTorqueCurveFromConfig(&curve, src, 1.25f * c->engine_power_factor, c->f2E4, c->f2E8);
+    RaceCarRec* race_car = gCarBodies[car];
+    CbSetup* src = &race_car->setupA;
+    BuildTorqueCurveFromConfig(&curve, src, 1.25f * race_car->engine_power_factor, race_car->f2E4, race_car->f2E8);
     f30 = src->redline;
 }
 
@@ -71,8 +71,8 @@ inline void CarElem::ApplyCurve(f32 x, f32 k) {
 }
 
 void CarElem::Compute(int car) {
-    RaceCarRec* c = gCarBodies[car];
-    ApplyCurve(c->engineRpm, c->drive_throttle);  // rpm, load
+    RaceCarRec* race_car = gCarBodies[car];
+    ApplyCurve(race_car->engineRpm, race_car->drive_throttle);  // rpm, load
 }
 
 CarElemMgr::~CarElemMgr(void) {}

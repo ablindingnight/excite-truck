@@ -51,19 +51,19 @@ void LoadCarDimensions(void) {
     char buf[0x100];
     League* l = GetActiveLeague();
     sprintf(buf, "%s.val", l->name);
-    ValueTable* t = LoadValueTable(buf);
+    ValueTable* table = LoadValueTable(buf);
     int i = 0;
     for (;;) {
-        ValueNode* n = t->GetChild(i++);
-        if (!n) {
+        ValueNode* node = table->GetChild(i++);
+        if (!node) {
             break;
         }
-        if (!strcasecmp(n->GetName(), "Info")) {
-            l->carWid = n->GetFloat("car_wid");
-            l->carLen = n->GetFloat("car_len");
+        if (!strcasecmp(node->GetName(), "Info")) {
+            l->carWid = node->GetFloat("car_wid");
+            l->carLen = node->GetFloat("car_len");
         }
     }
-    FreeValueTable(t);
+    FreeValueTable(table);
 }
 
 void SetCurrentLeagueIndex(s32 i) { gCurrentLeagueIndex = i; }

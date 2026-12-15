@@ -261,7 +261,7 @@ void ResetTrackObjects(void);
 void fn_802C1A08(void);
 f32 GetRaceWallTextureHeight(void);
 void mrDrawScrollingModelInRange(s32 h, f32 (*m)[3], int mode, f32 a, f32 b, f32 c);
-void AddSolObj(BoxShape* w, WMtx* m, int a);
+void AddSolObj(BoxShape* shape, WMtx* m, int a);
 }
 
 extern s32 gScreenWidth;
@@ -1092,24 +1092,24 @@ void LoadRaceWalls(RaceSetup* s) {
     EventInfo* ev = GetEvent(s->opts.event);
     const char* file = ev->node->GetString("wall_file", 0);
     if (file) {
-        ValueTable* t = LoadValueTable(file);
+        ValueTable* table = LoadValueTable(file);
         int n = 0;
         // PROVISIONAL current-node value begins at its actual resource acquisition.
-        ValueNode* nd = t->GetChild(0);
-        while (nd) {
+        ValueNode* node = table->GetChild(0);
+        while (node) {
             // PROVISIONAL comparison results, matching their actual bool-valued expressions.
-            bool right = strncasecmp(nd->GetName(), "Right", 5) == 0;
+            bool right = strncasecmp(node->GetName(), "Right", 5) == 0;
             bool line;
-            strncasecmp(nd->GetName(), "Left", 4);
-            line = strstr(nd->GetName(), "line") != 0;
-            if (strcmp(nd->GetName(), "sfline") != 0 && nd->Has("bound0")) {
+            strncasecmp(node->GetName(), "Left", 4);
+            line = strstr(node->GetName(), "line") != 0;
+            if (strcmp(node->GetName(), "sfline") != 0 && node->Has("bound0")) {
                 BOOL done = 0;
                 int idx = 1;
                 int count = 0;
                 ValVec3 prev;
                 // Through common.h's by-value copy: retail has this result slot above the two later GetPoint slots
                 // (statement order) and copies it with one 8-byte move; a returning helper put it at the bottom.
-                ValPoint p0 = CopyValPoint(nd->GetPoint("bound0"));
+                ValPoint p0 = CopyValPoint(node->GetPoint("bound0"));
                 prev.x = p0.x;
                 prev.y = 0.0f;
                 prev.z = p0.y;
@@ -1120,11 +1120,11 @@ void LoadRaceWalls(RaceSetup* s) {
                     ValPoint p;
                     SafeSprintf(name, sizeof(name), "bound%d", idx);
                     ok = 1;
-                    if (nd->Has(name)) {
-                        p = nd->GetPoint(name);
+                    if (node->Has(name)) {
+                        p = node->GetPoint(name);
                     } else {
                         if (!line) {
-                            p = nd->GetPoint("bound0");
+                            p = node->GetPoint("bound0");
                         } else {
                             ok = 0;
                         }
@@ -1135,7 +1135,7 @@ void LoadRaceWalls(RaceSetup* s) {
                         WMtx mtx;
                         ValVec3 c;
                         f32 len;
-                        BoxShape* wv;
+                        BoxShape* box;
                         cur.x = p.x;
                         cur.y = 0.0f;
                         cur.z = p.y;
@@ -1165,20 +1165,20 @@ void LoadRaceWalls(RaceSetup* s) {
                             mtx.z.y *= -1.0f;
                             mtx.z.z *= -1.0f;
                         }
-                        wv = new ("wallvol") BoxShape(BOX_WALL, 0.2f, 375.0f, len);
-                        wv->SetSurface(0x3EA);
-                        AddSolObj(wv, &mtx, -1);
+                        box = new ("wallvol") BoxShape(BOX_WALL, 0.2f, 375.0f, len);
+                        box->SetSurface(0x3EA);
+                        AddSolObj(box, &mtx, -1);
                         prev = cur;
                         idx++;
                         count++;
                     }
                     KeepSystemAlive();
                 } while (!done);
-                DebugPrint("Loaded %d walls from \"%s\"", count, nd->GetName());
+                DebugPrint("Loaded %d walls from \"%s\"", count, node->GetName());
             }
-            nd = t->GetChild(++n);
+            node = table->GetChild(++n);
         }
-        FreeValueTable(t);
+        FreeValueTable(table);
     }
     file = ev->node->GetString("wall_model", 0);
     if (file) {

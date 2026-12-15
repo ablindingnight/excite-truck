@@ -81,7 +81,7 @@ void ClearSoundPrimaryOnly(void);
 void SetPrimaryOnlyFlag(void);
 void UpdateWorld(void);
 void DrawWorld(int a, int b);
-void ResetTransformMatrix(PlainValMatrix* cam);
+void ResetTransformMatrix(PlainValMatrix* xform);
 int GetScriptMovieRange(f32* a, f32* b);
 int IsScriptMovieRunning(void);
 void FormatAndPrintText(f32 scale, u32 color, int flags, f32 x, f32 y, const char* fmt, ...);

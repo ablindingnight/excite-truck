@@ -86,12 +86,12 @@ CollVolume::~CollVolume(void) {
     }
 }
 
-void CollVolume::AddShape(CollShape* s) {
+void CollVolume::AddShape(CollShape* shape) {
     int n = nAdded;
-    sub[n] = s;
+    sub[n] = shape;
     nSub = nAdded = n + 1;
     {
-        f32 r = s->Radius();
+        f32 r = shape->Radius();
         radius = radius > r ? radius : r;
     }
 }
@@ -220,8 +220,8 @@ void PhobStatic::Init(BodyDesc* d) {
     Transform();
     switch (((BoxVolDesc*)d)->shape) {
     case 0: {
-        BoxShape* s = new ("box-volume") BoxShape(&mtx, ((BoxVolDesc*)d)->half.x, ((BoxVolDesc*)d)->half.y, ((BoxVolDesc*)d)->half.z);
-        AddShape(s);
+        BoxShape* box = new ("box-volume") BoxShape(&mtx, ((BoxVolDesc*)d)->half.x, ((BoxVolDesc*)d)->half.y, ((BoxVolDesc*)d)->half.z);
+        AddShape(box);
         break;
     }
     default:

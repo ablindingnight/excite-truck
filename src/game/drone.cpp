@@ -263,7 +263,7 @@ typedef DroneTMH<HermiteDroneMan, HermitePathData> HermiteDroneTMH;
 
 
 extern "C" {
-void DrawWholeModel(void* model, const PlainValMatrix* f);
+void DrawWholeModel(void* model, const PlainValMatrix* frame);
 void AddMListObject(void* scene, TrackInst* inst);
 }
 
@@ -773,17 +773,17 @@ extern "C" {
 void ReadHermitePathEntry(HermitePathTMH* t, HermiteEntry* e) {
     const char* starts = "init\0interval";
     const char* finishes = "loop\0reverse\0restock";
-    ValueNode* vn = FindTrackEffectNode(e->data->name);
-    if (!vn) {
+    ValueNode* node = FindTrackEffectNode(e->data->name);
+    if (!node) {
         GamePanic("path: hermite paths must have an entry in some trkefx file");
     }
-    strncpy(e->name, vn->GetValue("pool"), 0x10);
+    strncpy(e->name, node->GetValue("pool"), 0x10);
     e->name[15] = 0;
-    e->start = vn->GetEnum("start", starts);
-    e->finish = vn->GetEnum("finish", finishes);
+    e->start = node->GetEnum("start", starts);
+    e->finish = node->GetEnum("finish", finishes);
     if (e->start == kDroneStartInterval) {
-        e->intervalMin = vn->GetFloat("interval_min");
-        e->intervalMax = vn->GetFloat("interval_max");
+        e->intervalMin = node->GetFloat("interval_min");
+        e->intervalMax = node->GetFloat("interval_max");
         e->timer = 0.0f;
     }
 }

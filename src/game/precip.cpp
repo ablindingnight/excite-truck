@@ -158,7 +158,7 @@ void DrawTexturedScreenRect(int x0, int y0, int x1, int y1, f32 u0, f32 v0, f32 
 void EndWeatherDraw(void);
 const PlainValMatrix* GetCameraMatrix(void);
 void SetDrawAlpha(f32 a);
-void DrawWholeModel(s32 model, const PlainValMatrix* f);
+void DrawWholeModel(s32 model, const PlainValMatrix* frame);
 void ResetTevAlpha(void);
 void fn_8028E61C(PartParams* d);
 PartSys* CreateParticleSystem(const PartParams* d, const void* owner, const char* tex);
@@ -255,9 +255,9 @@ void InitializeWeatherEffects(void) {
     InitializeMistEffects();
     gPrecipWhiteTexture = LoadTextureByName("white_st.tex", 0);
     const char* model = "litening.mod";
-    ValueNode* w = FindTrackEffectNode("weather");
-    if (w) {
-        model = w->GetString("lightning_model", model);
+    ValueNode* node = FindTrackEffectNode("weather");
+    if (node) {
+        model = node->GetString("lightning_model", model);
     }
     gPrecipModel = mrModelLoad(model, 0, 0);
 }
@@ -366,12 +366,12 @@ static inline f32 Area(const ValVec3* a, const ValVec3* b) {
     return PSVECMag(&c);
 }
 
-int ReadDroplet(Droplet* d, ValueNode* vn) {
-    if (vn) {
-        d->n = vn->GetVec3("n");
-        d->origin = vn->GetVec3("origin");
-        d->sv = vn->GetVec3("sv");
-        d->tv = vn->GetVec3("tv");
+int ReadDroplet(Droplet* d, ValueNode* node) {
+    if (node) {
+        d->n = node->GetVec3("n");
+        d->origin = node->GetVec3("origin");
+        d->sv = node->GetVec3("sv");
+        d->tv = node->GetVec3("tv");
         if (2.5f * Area(&d->sv, &d->tv) < 2.0f) {
             GamePanic("weather: droplet source is too small");
         }
@@ -405,10 +405,10 @@ void InitializeRainEffects(void) {
     gRainDropletParticles = CreateParticleSystem(&pd, "droplets", "rain.tex");
     DropSource* s = gDropSources;
     for (int i = 0; i < GetEfxCarCount(); s++, i++) {
-        ValueNode* t = GetEffectInfo(i);
+        ValueNode* node = GetEffectInfo(i);
         s->count = 0;
-        if (CheckEffectKeyExists(t, "droplet")) {
-            ValueNode* d = FindEffectNode(t, "droplet");
+        if (CheckEffectKeyExists(node, "droplet")) {
+            ValueNode* d = FindEffectNode(node, "droplet");
             for (s->count = 0; s->count < 4; s->count++) {
                 sprintf(key, "source%d", s->count + 1);
                 if (!ReadDroplet(&s->drops[s->count], d->FindChild(key))) {
@@ -502,12 +502,12 @@ void InitializeMistEffects(void) {
     if (GetNumPlayers() > 1) {
         return;
     }
-    ValueTable* t;
-    for (int i = 0; (t = GetTrackEffectTable(i)) != 0; i++) {
-        for (int j = 0; t->GetChild(j); j++) {
-            ValueNode* c = t->GetChild(j);
-            if (strncmp(c->GetName(), "mist", 4) == 0) {
-                gMists[gMistCount] = new ("mist") Mist(c);
+    ValueTable* table;
+    for (int i = 0; (table = GetTrackEffectTable(i)) != 0; i++) {
+        for (int j = 0; table->GetChild(j); j++) {
+            ValueNode* node = table->GetChild(j);
+            if (strncmp(node->GetName(), "mist", 4) == 0) {
+                gMists[gMistCount] = new ("mist") Mist(node);
                 gMistCount++;
             }
         }
@@ -922,20 +922,20 @@ void RainSystem::Spawn(void) {
 // Original helper structure and name unconfirmed.
 static inline u32 MistColorV(const ValVec3& c) { return ARGB(0xFF, Alpha(c.x), Alpha(c.y), Alpha(c.z)); }
 
-Mist::Mist(ValueNode* vn) {
-    count = vn->GetIntValue("max");
+Mist::Mist(ValueNode* node) {
+    count = node->GetIntValue("max");
     pts = new ("mist pts") WPt[count];
-    size = vn->GetFloat("size");
-    center = vn->GetVec3("center");
-    rad = vn->GetFloat("rad");
-    hit = vn->GetFloat("hit");
-    v = vn->GetVec3("v");
-    tex = LoadTextureByName(vn->GetValue("texture"), 0);
+    size = node->GetFloat("size");
+    center = node->GetVec3("center");
+    rad = node->GetFloat("rad");
+    hit = node->GetFloat("hit");
+    v = node->GetVec3("v");
+    tex = LoadTextureByName(node->GetValue("texture"), 0);
     pointScale = log2(0.5f / size);
-    color = MistColorV(vn->GetVec3("color"));
-    density = vn->GetFloat("density");
+    color = MistColorV(node->GetVec3("color"));
+    density = node->GetFloat("density");
     if (!SnapToGround(&center)) {
-        GamePanic("weather: terrain lookup failed for '%s'", vn->GetName());
+        GamePanic("weather: terrain lookup failed for '%s'", node->GetName());
     }
 }
 

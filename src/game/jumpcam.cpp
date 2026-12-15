@@ -92,12 +92,12 @@ void ReleaseGameSound(GameSound** p) {
     }
 }
 
-void ParseJumpPointData(ValueNode* n) {
+void ParseJumpPointData(ValueNode* node) {
     JumpPt* j = &gJumpCamPoints[gJumpCamPointCount];
-    ValPoint pt = n->GetPoint("pt");
+    ValPoint pt = node->GetPoint("pt");
     j->x = pt.x;
     j->z = pt.y;
-    j->rad = n->GetFloat("rad", 1.0f);
+    j->rad = node->GetFloat("rad", 1.0f);
 }
 
 void LoadJumpCameraData(void) {
@@ -114,17 +114,17 @@ void LoadJumpCameraData(void) {
         if (!ResourceExists(name)) {
             DebugPrint("JumpCam: Could not open jump file %s!", name);
         } else {
-            ValueTable* t = LoadValueTable(name);
+            ValueTable* table = LoadValueTable(name);
             int i = 0;
-            ValueNode* n;
+            ValueNode* node;
             do {
-                n = t->GetChild(i++);
-                if (n && !strcasecmp(n->GetName(), "Jump")) {
-                    ParseJumpPointData(n);
+                node = table->GetChild(i++);
+                if (node && !strcasecmp(node->GetName(), "Jump")) {
+                    ParseJumpPointData(node);
                     gJumpCamPointCount++;
                 }
-            } while (n);
-            FreeValueTable(t);
+            } while (node);
+            FreeValueTable(table);
             DebugPrint("JumpCam: Loaded %d jumps from file %s", gJumpCamPointCount, name);
         }
     } else {

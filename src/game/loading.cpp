@@ -109,7 +109,7 @@ int IsVolumeDashOpen(void);  // defined char in voldash.cpp; MWCC callees extend
 #else
 char IsVolumeDashOpen(void);  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
 #endif
-void ResetTransformMatrix(DrawContext* ctx);
+void ResetTransformMatrix(DrawContext* xform);
 void DrawLoadingScreenElements(DrawContext* ctx);
 void FinishUIFrame(void);
 int GetCareerPassingGrade(void);

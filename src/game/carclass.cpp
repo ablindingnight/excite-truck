@@ -55,11 +55,11 @@ void LoadCarClassFile(void) {
     ClearCarClassNodes();
     gCarClassTable = LoadValueTable("carclass.val");
     if (gCarClassTable) {
-        ValueNode* n;
-        for (int i = 0; (n = gCarClassTable->GetChild(i)) != 0; i++) {
-            CarClass* c = FindCarClassByName(n->GetName());
+        ValueNode* node;
+        for (int i = 0; (node = gCarClassTable->GetChild(i)) != 0; i++) {
+            CarClass* c = FindCarClassByName(node->GetName());
             if (c->id != 6) {
-                c->node = n;
+                c->node = node;
             }
         }
     } else {
@@ -76,10 +76,10 @@ void FreeCarClassFile(void) {
 s32 FindCarClassByChassis(const char* chassis) {
     for (int i = 0; i < 5; i++) {
         CarClass* c = GetCarClassInfo(i);
-        ValueNode* n = c->node->FindChild("chassis");
+        ValueNode* node = c->node->FindChild("chassis");
         const char* key;
         const char* val;
-        for (int j = 0; n->GetPair(j, &key, &val); j++) {
+        for (int j = 0; node->GetPair(j, &key, &val); j++) {
             if (!strcasecmp(val, chassis)) {
                 return c->id;
             }

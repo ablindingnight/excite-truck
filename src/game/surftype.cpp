@@ -35,19 +35,19 @@ void LoadSurfaceTypes(void) {
         SurfType* s = &gSurfTypes[i];
         char key[64];
         sprintf(key, "surface_%d", i);
-        ValueNode* n = 0;
+        ValueNode* node = 0;
         if (trk && trk->HasChild(key)) {
-            n = trk->FindChild(key);
+            node = trk->FindChild(key);
         } else if (def->HasChild(key)) {
-            n = def->FindChild(key);
+            node = def->FindChild(key);
         }
-        if (n) {
-            s->grip = n->GetFloat("grip", s->grip);
-            s->slip = n->GetFloat("slip", s->slip);
-            s->drag = n->GetFloat("drag", s->drag);
-            s->sound = n->GetInt("sound", s->sound);
-            s->effect = n->GetInt("effect", s->effect);
-            s->soundType = n->GetInt("sound_surftype", i);
+        if (node) {
+            s->grip = node->GetFloat("grip", s->grip);
+            s->slip = node->GetFloat("slip", s->slip);
+            s->drag = node->GetFloat("drag", s->drag);
+            s->sound = node->GetInt("sound", s->sound);
+            s->effect = node->GetInt("effect", s->effect);
+            s->soundType = node->GetInt("sound_surftype", i);
         }
     }
     FreeValueTable(def);

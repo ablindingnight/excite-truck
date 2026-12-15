@@ -124,7 +124,7 @@ void CalculateVectorDifference(V2* r, const V2* a, const V2* b);
 void ScaleVector2f(V2* r, const V2* a, f32 s);
 void AddVector2D(V2* r, const V2* a, const V2* b);
 f32 CalculateDistanceSquared(const V2* a, const V2* b);
-Bound* ParseBoundPoints(ValueNode* n);
+Bound* ParseBoundPoints(ValueNode* node);
 int IsPointInBound(const Bound* b, f32 x, f32 y);
 V2 CalculateBoundCenter(const Bound* b);
 f32 GetUndeformedGroundHeight(f32 x, f32 z);  // ground height
@@ -216,12 +216,12 @@ inline void PlayerBoost::Reset(void) {
 }
 
 /* Helper name unproven */
-static inline int AddArea(BoostMan* m, ValueNode* n) {  /* Helper name unproven */
+static inline int AddArea(BoostMan* m, ValueNode* node) {  /* Helper name unproven */
     BoostArea* a;
     Bound* b;
     int ok;
     a = &m->areas.data[m->areas.count++];
-    b = ParseBoundPoints(n);
+    b = ParseBoundPoints(node);
     ok = 0;
     if (b->n == 3) {
         int best = -1;
@@ -281,7 +281,7 @@ static inline int AddArea(BoostMan* m, ValueNode* n) {  /* Helper name unproven 
         a->center.y = GetUndeformedGroundHeight(a->center.x, a->center.z);
         ok = 1;
     } else {
-        DebugPrint("BoostArea: table %s is not an ArenaBound with three points!", n->GetName());
+        DebugPrint("BoostArea: table %s is not an ArenaBound with three points!", node->GetName());
     }
     fn_80160B14(b);
     return ok;
@@ -290,18 +290,18 @@ static inline int AddArea(BoostMan* m, ValueNode* n) {  /* Helper name unproven 
 extern "C" {
 
 void LoadBoosterAreas(BoostMan* m) {
-    ValueTable* t;
+    ValueTable* table;
     int i;
-    ValueNode* n;
+    ValueNode* node;
     const char* name = ((EventInfo*)GetEvent(GetPhysicsRaceOpts()->event))->node->GetString("booster_file", "boosters.val");
-    t = TryLoadValueTable(name);
-    if (t) {
-        for (i = 0; (n = t->GetChild(i)) != 0; i++) {
-            if (!AddArea(m, n)) {
+    table = TryLoadValueTable(name);
+    if (table) {
+        for (i = 0; (node = table->GetChild(i)) != 0; i++) {
+            if (!AddArea(m, node)) {
                 m->areas.RemoveAt(m->areas.Size() - 1);
             }
         }
-        FreeValueTable(t);
+        FreeValueTable(table);
     }
 }
 

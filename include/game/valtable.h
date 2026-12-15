@@ -10,7 +10,7 @@ extern "C" {
 ValueTable* LoadValueTableFile(const char* name, int quiet);
 ValueTable* LoadValueTable(const char* name);     // load a .val table; stops the game if it is missing
 ValueTable* TryLoadValueTable(const char* name);  // the same, but quiet if it is missing
-void FreeValueTable(ValueTable* t);
+void FreeValueTable(ValueTable* table);
 ValueNode* GetEmptyValueNode(void);
 
 #ifdef __cplusplus

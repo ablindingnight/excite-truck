@@ -47,24 +47,24 @@ extern "C" {
 
 void LoadCatchupValues(Catchup* tbl, s32 n) {
     Catchup* out;
-    ValueTable* t;
-    ValueNode* c;
-    t = LoadValueTable("catchup.val");
-    if (t) {
-        for (int i = 0; (c = t->GetChild(i)) != 0; i++) {
-            const char* name = c->GetName();
+    ValueTable* table;
+    ValueNode* node;
+    table = LoadValueTable("catchup.val");
+    if (table) {
+        for (int i = 0; (node = table->GetChild(i)) != 0; i++) {
+            const char* name = node->GetName();
             const char* names[3] = {"Easy", "Medium", "Hard"};
             out = tbl;
             for (u32 j = 0; j < 3; j++, out++) {
                 if (!strcasecmp(names[j], name)) {
-                    out->begin = c->GetFloat("begin_t");
-                    out->effect = c->GetFloat("effect_t");
-                    out->speed = c->GetFloat("speed_factor");
-                    out->compare = n * c->GetFloat("compare_car_pct");
+                    out->begin = node->GetFloat("begin_t");
+                    out->effect = node->GetFloat("effect_t");
+                    out->speed = node->GetFloat("speed_factor");
+                    out->compare = n * node->GetFloat("compare_car_pct");
                 }
             }
         }
-        FreeValueTable(t);
+        FreeValueTable(table);
     } else {
         GamePanic("no catchup.val?");
     }

@@ -288,9 +288,9 @@ void Ball::Init(BodyDesc* desc) {
     CollVolume::Transform();
     explodable = d->explodable;
     launch = d->launch;
-    SphereShape* s = new (BallStrings::VolumeName()) SphereShape(this, &mtx, stiff, skin, radius, c);
-    s->SetSurface(1001);
-    AddShape(s);
+    SphereShape* sphere = new (BallStrings::VolumeName()) SphereShape(this, &mtx, stiff, skin, radius, c);
+    sphere->SetSurface(1001);
+    AddShape(sphere);
     b1E8 = 1;
     b1E9 = 0;
     resetPending = 1;

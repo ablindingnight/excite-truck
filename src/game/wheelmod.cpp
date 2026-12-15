@@ -28,8 +28,8 @@ void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
 
 extern "C" {
-void DrawModelMasked(int model, const ValMatrix* m, int a, u32 mask);
-void DrawModelShadowVolume(int model, const ValMatrix* m, int a, f32 height);  // shadow
+void DrawModelMasked(int model, const ValMatrix* mtx, int a, u32 mask);
+void DrawModelShadowVolume(int model, const ValMatrix* frame, int a, f32 height);  // shadow
 f32 GetSquaredDistanceToCamera(const ValVec3* p);  // squared distance to the camera
 int SnapToGroundKeepHint(s16* hint, ValVec3* p);  // ground below
 void RegisterShadowCaster(void* obj);
@@ -45,9 +45,9 @@ struct MatList {
 
 extern "C" {
 MatList* LoadModelInfo(const char* model);
-void ReleaseModelInfo(MatList* l);
+void ReleaseModelInfo(MatList* model);
 const char* GetImageRefName(const char* name);
-void AddModelRemaps(Remap* r, int n);
+void AddModelRemaps(Remap* r, int count);
 }
 
 // A ValueNode without inline bodies (no weak copies here).

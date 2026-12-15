@@ -54,8 +54,8 @@ static inline f32 Remap(f32 x, f32 inLo, f32 inHi, f32 outLo, f32 outHi) {
 
 extern "C" {
 
-void DrawRadarBlip(ILayout* l, V2* pos, V2* dir, int focus, f32 scale, f32 alpha) {
-    ArtElem* art = l->FindArt(focus ? "focus_blip" : "other_blip");
+void DrawRadarBlip(ILayout* layout, V2* pos, V2* dir, int focus, f32 scale, f32 alpha) {
+    ArtElem* art = layout->FindArt(focus ? "focus_blip" : "other_blip");
     f32 h = scale * art->h / 2;
     f32 w = scale * art->w / 2;
     V2 fwd;
@@ -106,7 +106,7 @@ static inline void MulVec(const PlainValMatrix& m, const V3& src, V3* dst) {
 extern "C" {
 
 
-void DrawRadar(ILayout* l, s32 tex, int self, f32 range) {
+void DrawRadar(ILayout* layout, s32 tex, int self, f32 range) {
     PlainValMatrix m;
     V3 v;
     V3 p;
@@ -118,8 +118,8 @@ void DrawRadar(ILayout* l, s32 tex, int self, f32 range) {
     f32 dist;
     f32 scale;
     f32 alpha;
-    DrawArtElem(l->FindArt("radar_bg_art"), -1, tex);
-    bg = l->FindArt("radar_rect");
+    DrawArtElem(layout->FindArt("radar_bg_art"), -1, tex);
+    bg = layout->FindArt("radar_rect");
     V2 origin = bg->pos;
     V2 corner;
     V2 h;
@@ -188,7 +188,7 @@ void DrawRadar(ILayout* l, s32 tex, int self, f32 range) {
             }
             screen.x = Remap(p.x, -range, range, origin.x, corner.x);
             screen.y = Remap(p.z, range, -range, origin.y, corner.y);
-            DrawRadarBlip(l, &screen, &d, i == self, scale, alpha);
+            DrawRadarBlip(layout, &screen, &d, i == self, scale, alpha);
         }
         EndStripDraw();
     }

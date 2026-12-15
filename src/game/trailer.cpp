@@ -47,9 +47,9 @@ struct BodyState;
 struct BodyDesc;
 
 extern "C" {
-void ClearCarStuck(CarBody* b);
-void MarkCarPlacementTime(CarBody* b);
-void SetCarSteering(CarBody* b, f32 steer);
+void ClearCarStuck(CarBody* car);
+void MarkCarPlacementTime(CarBody* car);
+void SetCarSteering(CarBody* car, f32 steer);
 CarBody* GetRaceCarRec(int index);
 }
 

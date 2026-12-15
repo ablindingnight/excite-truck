@@ -35,8 +35,8 @@
 extern "C" {
 ILayout* LoadOverlayLayout(const char* name);    // load layout
 Sound2D* CreateSound2D(const char* name, int flags);
-void DrawArtElem(const ArtElem* a, u32 color, s32 tex);
-void DrawBlendedTextElement(const TextElem* a, const TextElem* b, const char* fmt, f32 t, ...);  // t is named in ovlayout's definition
+void DrawArtElem(const ArtElem* art, u32 color, s32 tex);
+void DrawBlendedTextElement(const TextElem* orig, const TextElem* item, const char* fmt, f32 t, ...);  // t is named in ovlayout's definition
 void DrawGartElemSolid(const GartElem* e);
 void AwardBetaCar(int id, int kind, f32 v);
 int IsCarRacing(int car);
@@ -52,7 +52,7 @@ extern f32 __float_epsilon[];
 
 // Out-of-line copies of shared inline helpers (defined in other units; called, not inlined, by retail).
 int NearZero(f32 x);
-void DrawText(ILayout* l, const char* name);
+void DrawText(ILayout* layout, const char* name);
 void SetV2(V2& d, const V2& s);
 f32 Remap(f32 x0, f32 x1, f32 y0, f32 y1, f32 x);
 
@@ -128,11 +128,11 @@ public:
         pumpIdx = 0;
         failSnd = CreateSound2D("crashfail.sfx", 1);
         count = 0;
-        ValueTable* t = LoadValueTable("crash.val");
-        if (t) {
-            ValueNode* n = t->FindChild("crash_scores");
+        ValueTable* table = LoadValueTable("crash.val");
+        if (table) {
+            ValueNode* node = table->FindChild("crash_scores");
             ValueNode* c;
-            for (int i = 0; (c = n->GetChildAt(i)) != 0; i++) {
+            for (int i = 0; (c = node->GetChildAt(i)) != 0; i++) {
                 if (strcasecmp(c->GetName(), "score") == 0) {
                     f32 score = c->GetFloat("score");
                     const char* name = c->GetValue("name");
@@ -143,7 +143,7 @@ public:
                     s->score = score;
                 }
             }
-            FreeValueTable(t);
+            FreeValueTable(table);
         }
     }
     virtual ~CrashMode(void);
@@ -177,8 +177,8 @@ f32 gCrashRecoveryWindow = 1.5f;   // crash recovery window
 static inline int IsTutorialCrash(void) { return GetPhysicsRaceOpts()->type == kEventZone; }
 
 inline RaceCarRec* Car(int i);
-inline void DrawArt(ArtElem* e, s32 tex);
-inline void DrawArt(ILayout* l, const char* name, s32 tex);
+inline void DrawArt(ArtElem* art_elem, s32 tex);
+inline void DrawArt(ILayout* layout, const char* name, s32 tex);
 inline f32 Fmod(f32 a, f32 b);
 inline void DrawArt(ILayout* l, const char* name, u32 color, s32 tex);
 
@@ -210,7 +210,7 @@ int DrawBoostGauge(int view) {
     TextElem* text;
     ArtElem* fl;
     ArtElem* fr;
-    ArtElem* up;
+    ArtElem* art_elem;
     ArtElem* dn;
     int car;
     CrashMode* m;
@@ -267,11 +267,11 @@ int DrawBoostGauge(int view) {
                 DrawArt(m->layout, "button_up", m->tapTex);
             }
             k = SmoothStepSigned(k);
-            up = m->layout->FindArt("arrow_up");
+            art_elem = m->layout->FindArt("arrow_up");
             dn = m->layout->FindArt("arrow_dn");
-            if (up && dn) {
-                ArtElem e(*up);
-                V2 p = LerpV2(up->pos, dn->pos, k);
+            if (art_elem && dn) {
+                ArtElem e(*art_elem);
+                V2 p = LerpV2(art_elem->pos, dn->pos, k);
                 SetV2(e.pos, p);
                 DrawArt(&e, m->tapTex);
             }
@@ -293,7 +293,7 @@ int DrawBoostGauge(int view) {
 
 }  // extern "C"
 
-inline void DrawArt(ArtElem* e, s32 tex) { DrawArtElem(e, -1, tex); }
+inline void DrawArt(ArtElem* art_elem, s32 tex) { DrawArtElem(art_elem, -1, tex); }
 
 // ArtElem's copy, after its uses as DrawArt above, so this unit calls the out-of-line weak copy (retail's kept copy
 // is betarace's).
@@ -302,7 +302,7 @@ inline void DrawArt(ArtElem* e, s32 tex) { DrawArtElem(e, -1, tex); }
 
 
 
-inline void DrawArt(ILayout* l, const char* name, s32 tex) { DrawArtElem(l->FindArt(name), -1, tex); }
+inline void DrawArt(ILayout* layout, const char* name, s32 tex) { DrawArtElem(layout->FindArt(name), -1, tex); }
 
 inline f32 Fmod(f32 a, f32 b) { return fmod(a, b); }
 
@@ -314,12 +314,12 @@ extern "C" {
 
 void InitCrashState(int car) {
     CrashState* s = &gCrashMode->cars[car];
-    RaceCarRec* rc = gCarBodies[car];
+    RaceCarRec* race_car = gCarBodies[car];
     s->pump = 0.15f;
     s->elapsed = 0.0f;
     s->time = -100.0f;
     s->boosted = 0;
-    s->damage = 20.0f * (gCrashStartDamage * PSVECMag(&rc->vel)) / Mph(120.0f);
+    s->damage = 20.0f * (gCrashStartDamage * PSVECMag(&race_car->vel)) / Mph(120.0f);
     s->scored = 0;
     s->score = -1;
 }
@@ -389,22 +389,22 @@ void CrashMode::Reset(void) {
 
 void CrashMode::Update(void) {
     int i;
-    RaceCarRec* rc;
+    RaceCarRec* race_car;
     int done;
     CrashState* s;
     if (GetPhysicsRaceOpts()->type & 0x4000) {
         return;
     }
     for (i = 0; i < gCarBodyCount; i++) {
-        rc = Car(i);
+        race_car = Car(i);
         s = &cars[i];
-        if ((f32)__fabs(rc->damage) <= __float_epsilon[0]) {
+        if ((f32)__fabs(race_car->damage) <= __float_epsilon[0]) {
             continue;
         }
         s->elapsed += 0.016683352f;
         if (!s->scored) {
-            f32 spin = PSVECMag(&rc->avel);
-            f32 speed = PSVECMag(&rc->vel);
+            f32 spin = PSVECMag(&race_car->avel);
+            f32 speed = PSVECMag(&race_car->vel);
             s->damage += 0.016683352f * (gCrashSpeedDamage * speed + gCrashSpinDamage * spin);
             if (!IsTutorialCrash() && s->elapsed > gMinCrashScoreTime) {
                 s->score = -1;
@@ -419,18 +419,18 @@ void CrashMode::Update(void) {
                 s->scored = 1;
             }
         }
-        f32 speed = rc->speed;
+        f32 speed = race_car->speed;
         f32 now = gPhysicsTime;
-        f32 since = now - rc->crash_time;
+        f32 since = now - race_car->crash_time;
         f32 window = 1.5f;
-        if (speed > Mph(8.0f) || PSVECDotProduct(&rc->avel, &rc->avel) > 0.2f * 0.2f) {
+        if (speed > Mph(8.0f) || PSVECDotProduct(&race_car->avel, &race_car->avel) > 0.2f * 0.2f) {
             window *= 1.5f;
         }
         done = 0;
         if (s->time < 0.0f && !s->boosted) {
-            if (rc->throttle_pressed && since < window && GetPhysPlayerCount() == 1) {
+            if (race_car->throttle_pressed && since < window && GetPhysPlayerCount() == 1) {
                 s->pump += 0.1f;
-                if (pumpSnd[pumpIdx] && rc->car_type == kCarPlayer && !IsReplayScreenActive()) {
+                if (pumpSnd[pumpIdx] && race_car->car_type == kCarPlayer && !IsReplayScreenActive()) {
                     pumpSnd[pumpIdx]->Play();
                     pumpIdx = (pumpIdx + 1) % 3;
                 }
@@ -439,12 +439,12 @@ void CrashMode::Update(void) {
                 s->pump = 1.0f;
                 s->boosted = 1;
                 s->time = now;
-                if (boostSnd && rc->car_type == kCarPlayer && !IsReplayScreenActive()) {
+                if (boostSnd && race_car->car_type == kCarPlayer && !IsReplayScreenActive()) {
                     boostSnd->Play();
                 }
             } else if (since >= window) {
                 s->time = now;
-                if (failSnd && rc->car_type == kCarPlayer && !IsReplayScreenActive()) {
+                if (failSnd && race_car->car_type == kCarPlayer && !IsReplayScreenActive()) {
                     failSnd->Play();
                 }
             } else {
@@ -457,13 +457,13 @@ void CrashMode::Update(void) {
             if (now - s->time > gCrashRecoveryWindow / 3.0f) {
                 done = 1;
                 if (s->boosted) {
-                    rc->boostTime = 4.5f;
-                    rc->driveBoostActive = 0;
+                    race_car->boostTime = 4.5f;
+                    race_car->driveBoostActive = 0;
                 }
             }
         }
         if (done) {
-            GetGameMode()->RespawnCarNearPlace(i, rc->crash_place);
+            GetGameMode()->RespawnCarNearPlace(i, race_car->crash_place);
         }
     }
 }

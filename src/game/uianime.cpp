@@ -119,9 +119,9 @@ struct AnimState {
 inline void LoadTrack(UiAnimTrack* tr, ValueNode* sub) {
     if (sub) {
         UiAnimKey* k;
-        ValueNode* f;
-        for (int j = 0; (f = sub->GetChildAt(j)) != 0; j++) {
-            if (!strcasecmp(f->GetName(), "frame")) {
+        ValueNode* node;
+        for (int j = 0; (node = sub->GetChildAt(j)) != 0; j++) {
+            if (!strcasecmp(node->GetName(), "frame")) {
                 tr->n++;
             }
         }
@@ -134,14 +134,14 @@ inline void LoadTrack(UiAnimTrack* tr, ValueNode* sub) {
             def.p.x = 0.0f;
             def.p.y = 0.0f;
             tr->n = 0;
-            for (int j = 0; (f = sub->GetChildAt(j)) != 0; j++) {
-                if (!strcasecmp(f->GetName(), "frame")) {
+            for (int j = 0; (node = sub->GetChildAt(j)) != 0; j++) {
+                if (!strcasecmp(node->GetName(), "frame")) {
                     UiAnimKey* prev = j > 0 ? &tr->keys[j - 1] : &def;
                     k = &tr->keys[tr->n++];
-                    k->t = f->GetFloat("t");
-                    k->scale = f->GetFloat("scale", prev->scale);
-                    k->alpha = f->GetFloat("alpha", prev->alpha);
-                    k->p = f->GetPointOr("offset", prev->p);
+                    k->t = node->GetFloat("t");
+                    k->scale = node->GetFloat("scale", prev->scale);
+                    k->alpha = node->GetFloat("alpha", prev->alpha);
+                    k->p = node->GetPointOr("offset", prev->p);
                 }
             }
         } else {
@@ -154,14 +154,14 @@ inline void LoadTrack(UiAnimTrack* tr, ValueNode* sub) {
 
 static inline f32 LastTime(const UiAnimTrack* tr) { return tr->n > 0 ? tr->keys[tr->n - 1].t : 0.0f; }
 
-inline UiAnimList::UiAnimList(ValueTable* t, const char* key) {
+inline UiAnimList::UiAnimList(ValueTable* table, const char* key) {
     tracks = 0;
     n = 0;
     len = 0.0f;
-    if (t) {
-        ValueNode* c;
-        for (int i = 0; (c = t->GetChild(i)) != 0; i++) {
-            if (!strcasecmp(c->GetName(), "anim")) {
+    if (table) {
+        ValueNode* node;
+        for (int i = 0; (node = table->GetChild(i)) != 0; i++) {
+            if (!strcasecmp(node->GetName(), "anim")) {
                 n++;
             }
         }
@@ -170,10 +170,10 @@ inline UiAnimList::UiAnimList(ValueTable* t, const char* key) {
             UiAnimTrack* tr;
             tracks = new ("ui_anim") UiAnimTrack[n];
             n = 0;
-            for (int i = 0; (c = t->GetChild(i)) != 0; i++) {
-                if (!strcasecmp(c->GetName(), "anim") && HasChild(c, key)) {
-                    sub = c->FindChild(key);
-                    int id = c->GetIntValue("anim_index");
+            for (int i = 0; (node = table->GetChild(i)) != 0; i++) {
+                if (!strcasecmp(node->GetName(), "anim") && HasChild(node, key)) {
+                    sub = node->FindChild(key);
+                    int id = node->GetIntValue("anim_index");
                     tr = &tracks[n];
                     tr->id = id;
                     tr->n = 0;
@@ -191,16 +191,16 @@ inline UiAnimList::UiAnimList(ValueTable* t, const char* key) {
     }
 }
 
-inline UiSpecialList::UiSpecialList(ValueTable* t) {
+inline UiSpecialList::UiSpecialList(ValueTable* table) {
     items = 0;
     n = 0;
-    if (t) {
-        ValueNode* c;
+    if (table) {
+        ValueNode* node;
         int i;
-        for (i = 0; (c = t->GetChild(i)) != 0; i++) {
-            if (!strcasecmp(c->GetName(), "anim")) {
+        for (i = 0; (node = table->GetChild(i)) != 0; i++) {
+            if (!strcasecmp(node->GetName(), "anim")) {
                 ValueNode* s;
-                for (int j = 0; (s = c->GetChildAt(j)) != 0; j++) {
+                for (int j = 0; (s = node->GetChildAt(j)) != 0; j++) {
                     if (!strcasecmp(s->GetName(), "special")) {
                         n++;
                     }
@@ -210,16 +210,16 @@ inline UiSpecialList::UiSpecialList(ValueTable* t) {
         if (n > 0) {
             items = new ("ui_anim") UiSpecial[n];
             n = 0;
-            for (i = 0; (c = t->GetChild(i)) != 0; i++) {
-                if (!strcasecmp(c->GetName(), "anim")) {
+            for (i = 0; (node = table->GetChild(i)) != 0; i++) {
+                if (!strcasecmp(node->GetName(), "anim")) {
                     ValueNode* s;
-                    for (int j = 0; (s = c->GetChildAt(j)) != 0; j++) {
+                    for (int j = 0; (s = node->GetChildAt(j)) != 0; j++) {
                         if (!strcasecmp(s->GetName(), "special")) {
                             UiSpecial* sp = &items[n];
                             sp->autoEnd = s->GetBool("auto_end", 0);
                             SafeStrCopy(sp->name, s->GetValue("name"), 30);
                             sp->active = 0;
-                            sp->track.id = c->GetIntValue("anim_index");
+                            sp->track.id = node->GetIntValue("anim_index");
                             sp->track.n = 0;
                             LoadTrack(&sp->track, s);
                             n++;
@@ -406,13 +406,13 @@ void LoadPendingUiAnims(const char* name, const char* parent) {
     if (!gUiAnimFileName[0]) {
         FormatAnimationName(gUiAnimFileName, 100, name);
     }
-    ValueTable* t = TryLoadValueTable(gUiAnimFileName);
-    if (t) {
+    ValueTable* table = TryLoadValueTable(gUiAnimFileName);
+    if (table) {
         int any = 1;
         if (!strcasecmp(parent, "")) {
             any = 0;
-        } else if (t->HasChild("info")) {
-            ValueNode* info = t->FindChild("info");
+        } else if (table->HasChild("info")) {
+            ValueNode* info = table->FindChild("info");
             const char* key;
             const char* val;
             for (int i = 0; info->GetPair(i, &key, &val); i++) {
@@ -425,10 +425,10 @@ void LoadPendingUiAnims(const char* name, const char* parent) {
         if (any) {
             gPendingUiAnimeNoParentMatch = 1;
         }
-        gPendingPresentAnims = new ("ui_anim_list") UiAnimList(t, "present");
-        gPendingUnpresentAnims = new ("ui_anim_list") UiAnimList(t, "unpresent");
-        gPendingSpecialAnims = new ("ui_anim_list") UiSpecialList(t);
-        FreeValueTable(t);
+        gPendingPresentAnims = new ("ui_anim_list") UiAnimList(table, "present");
+        gPendingUnpresentAnims = new ("ui_anim_list") UiAnimList(table, "unpresent");
+        gPendingSpecialAnims = new ("ui_anim_list") UiSpecialList(table);
+        FreeValueTable(table);
     }
     gUiAnimFileName[0] = 0;
 }

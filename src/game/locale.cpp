@@ -126,11 +126,11 @@ static UnitSystem s_custom = gImperialUnits;
 
 
 
-static inline void ReadUnit(ValueNode* n, Unit* u) {
-    u->name = n->GetString("name", u->name);
-    u->sname = n->GetString("sname", u->name);
-    u->conv = n->GetFloat("conv", u->conv);
-    u->precis = n->GetInt("precis", u->precis);
+static inline void ReadUnit(ValueNode* node, Unit* u) {
+    u->name = node->GetString("name", u->name);
+    u->sname = node->GetString("sname", u->name);
+    u->conv = node->GetFloat("conv", u->conv);
+    u->precis = node->GetInt("precis", u->precis);
 }
 
 extern "C" {
@@ -149,34 +149,34 @@ void LoadUnitAbbreviations(const char* valName) {
     gImperialUnits.eng.name = s_ciAbbr.Get();
     gImperialUnits.mass.name = s_lbsAbbr.Get();
     if (valName) {
-        ValueTable* t = LoadValueTable(valName);
-        if (t) {
+        ValueTable* table = LoadValueTable(valName);
+        if (table) {
             int i = 0;
-            ValueNode* n;
-            for (n = t->GetChild(i++); n; n = t->GetChild(i++)) {
-                if (!strcasecmp("s_dist", n->GetName())) {
-                    ReadUnit(n, &s_custom.s_dist);
+            ValueNode* node;
+            for (node = table->GetChild(i++); node; node = table->GetChild(i++)) {
+                if (!strcasecmp("s_dist", node->GetName())) {
+                    ReadUnit(node, &s_custom.s_dist);
                 }
-                if (!strcasecmp("l_dist", n->GetName())) {
-                    ReadUnit(n, &s_custom.l_dist);
+                if (!strcasecmp("l_dist", node->GetName())) {
+                    ReadUnit(node, &s_custom.l_dist);
                 }
-                if (!strcasecmp("speed", n->GetName())) {
-                    ReadUnit(n, &s_custom.speed);
+                if (!strcasecmp("speed", node->GetName())) {
+                    ReadUnit(node, &s_custom.speed);
                 }
-                if (!strcasecmp("liquid_volume", n->GetName())) {
-                    ReadUnit(n, &s_custom.liquid);
+                if (!strcasecmp("liquid_volume", node->GetName())) {
+                    ReadUnit(node, &s_custom.liquid);
                 }
-                if (!strcasecmp("eng_disp", n->GetName())) {
-                    ReadUnit(n, &s_custom.eng);
+                if (!strcasecmp("eng_disp", node->GetName())) {
+                    ReadUnit(node, &s_custom.eng);
                 }
-                if (!strcasecmp("mass", n->GetName())) {
-                    ReadUnit(n, &s_custom.mass);
+                if (!strcasecmp("mass", node->GetName())) {
+                    ReadUnit(node, &s_custom.mass);
                 }
-                if (!strcasecmp("ui_width", n->GetName())) {
-                    ReadUnit(n, &s_custom.ui);
+                if (!strcasecmp("ui_width", node->GetName())) {
+                    ReadUnit(node, &s_custom.ui);
                 }
             }
-            FreeValueTable(t);
+            FreeValueTable(table);
         }
     }
 }

@@ -18,7 +18,7 @@ void PhysicsAddMessage(s32* data, s32* pos);  // physics.cpp: adds the block to 
 void* mrModelLoad(const char* name, int a, int b);  // load a model
 void mrModelUnload(void* model);
 void DrawWholeModel(void* model, const void* frame);
-void DrawModelMasked(s32 sprite, const void* frame, s32 tex, s32 size);
+void DrawModelMasked(s32 sprite, const void* mtx, s32 tex, s32 size);
 void MarkBoneMgrDirty(void);
 s32 mrCreateBoneVectorWordCommand(int a, void* buf, int size, int b, const void* src, int c);
 }

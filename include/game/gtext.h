@@ -31,7 +31,7 @@ extern "C" {
 #endif
 
 void SetDefaultOutlineColor(void);
-void PrintFormattedText(GTextFont* f, u32 color, int align, const char* fmt, f32 x, f32 y, f32 z, f32 scale, f32 xs, ...);
+void PrintFormattedText(GTextFont* font, u32 color, int align, const char* fmt, f32 x, f32 y, f32 z, f32 scale, f32 xs, ...);
 
 #ifdef __cplusplus
 }

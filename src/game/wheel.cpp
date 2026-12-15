@@ -82,9 +82,9 @@ void SpawnLooseWheel(int car, int index, const RMtx* m, const RVec3* v, const RV
         w->index = index;
         w->time = now;
         w->SetActive(1);
-        SphereShape* s = (SphereShape*)w->Shape();
+        SphereShape* sphere = (SphereShape*)w->Shape();
         f32 radiusv = c->wheels[index].radius;
-        s->radius = radiusv;
+        sphere->radius = radiusv;
         if (++gNextLooseWheel >= gLooseWheelCount) {
             gNextLooseWheel = 0;
         }
@@ -103,7 +103,7 @@ Wheel::~Wheel(void) {}
 
 void Wheel::Init(BodyDesc* bd) {
     WheelDesc* d = (WheelDesc*)bd;
-    SphereShape* s;
+    SphereShape* sphere;
     RigidBody::Init(bd);
     f32 kk = d->stiffK;
     f32 r = In(d->radius);
@@ -113,8 +113,8 @@ void Wheel::Init(BodyDesc* bd) {
     f32 skin = d->skin;
     mtx.pos = RVec3(0.0f, -200.0f, 0.0f);
     CollVolume::Transform();
-    s = new ("wheel-volume") SphereShape(this, &mtx, stiff, skin, r, c);
-    AddShape(s);
+    sphere = new ("wheel-volume") SphereShape(this, &mtx, stiff, skin, r, c);
+    AddShape(sphere);
     b1E8 = 1;
     time = 0.0f;
     gLooseWheels[gLooseWheelCount++] = this;
@@ -163,10 +163,10 @@ void Wheel::Reset(void) {
     mtx.pos = RVec3(0.0f, -500.0f, 0.0f);
     CollVolume::Transform();
     SetActive(1);
-    CollShape* s = Shape();
-    if (s) {
-        s->Reset();  // slot 0x28 (wakes the shape)
-        ((SphereShape*)s)->radius = 1.0f;
+    CollShape* shape = Shape();
+    if (shape) {
+        shape->Reset();  // slot 0x28 (wakes the shape)
+        ((SphereShape*)shape)->radius = 1.0f;
     }
     gNextLooseWheel = 0;
     SetActive(0);

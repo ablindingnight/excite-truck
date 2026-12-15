@@ -76,7 +76,7 @@ s32 fn_802B110C(s32 (*load)(const char*), const char* name);
 TModel* fn_802B2C34(void* (*load)(const char*), const char* name);
 struct ModelInfo;
 ModelInfo* LoadModelInfo(const char* name);
-void ReleaseModelInfo(TModel* m);
+void ReleaseModelInfo(TModel* model);
 s32 GetModelDataTriCount(s32 id);
 ValueTable* fn_802B561C(ValueTable* (*load)(const char*), const char* name);
 void DrawGroundModel(s32 model, const RMtx* m, f32 alpha);
@@ -210,7 +210,7 @@ struct TPos2 {
 extern "C" void* AddTreeShadow(ValueNode* cfg, const TPos2* p, f32 r);
 extern "C" void SetXLItemOn(void* p, u8 on);
 
-extern "C" TreeVol* AddSolObj(CollShape* s, const RMtx* m, u8* hit);
+extern "C" TreeVol* AddSolObj(CollShape* shape, const RMtx* m, u8* hit);
 
 #include "game/preload.h"
 #include "game/tscale.h"
@@ -239,9 +239,9 @@ extern "C" {
 
 s32 CheckResourceExists(const char* name) { return LoadOptionalTexture(name); }
 
-int IsTreeDynoNode(ValueNode* n) { return strcasecmp("dyno", n->GetName()) == 0; }
+int IsTreeDynoNode(ValueNode* node) { return strcasecmp("dyno", node->GetName()) == 0; }
 
-int IsTreeDyno(ValueNode* n) { return IsTreeDynoNode(n); }
+int IsTreeDyno(ValueNode* node) { return IsTreeDynoNode(node); }
 
 void AddTreeCellToFanCell(s16 x, s16 z, s16 size, TCell* c) {
     FanCell* f = GetFanCell(x, z, size);
@@ -382,9 +382,9 @@ static inline void SetV(RVec3& v, f32 x, f32 y, f32 z) {
     v.z = z;
 }
 
-static inline void ReadCyl(TreeType* t, ValueNode* n, RVec3& c) {
-    const ValVec3 p1 = n->GetVec3("cyl_p1");
-    const ValVec3 p2 = n->GetVec3("cyl_p2");
+static inline void ReadCyl(TreeType* t, ValueNode* node, RVec3& c) {
+    const ValVec3 p1 = node->GetVec3("cyl_p1");
+    const ValVec3 p2 = node->GetVec3("cyl_p2");
     SetV(c, Lerp(p1.x, p2.x, 0.5f), Lerp(p1.y, p2.y, 0.5f), Lerp(p1.z, p2.z, 0.5f));
     t->cyl.center = c;
     t->cyl.axis.x = p1.x - p2.x;
@@ -398,28 +398,28 @@ void LoadTreeClassData(void) {
     TreeType* t;
     gTreeClassTable = fn_802B561C(TryLoadValueTable, "treeclass.val");
     if (gTreeClassTable) {
-        ValueNode* n;
-        for (int i = 0; (n = gTreeClassTable->GetChild(i)) != 0; i++) {
-            if (IsTreeDyno(n)) {
+        ValueNode* node;
+        for (int i = 0; (node = gTreeClassTable->GetChild(i)) != 0; i++) {
+            if (IsTreeDyno(node)) {
                 t = &gTreeTypes.data[gTreeTypes.n++];
-                t->name = n->GetValue("name");
-                t->shadow = n->FindChild("tree_shadow");
-                t->far = fn_802B2C34((void* (*)(const char*))LoadModelInfo, n->GetValue("far_model"));
+                t->name = node->GetValue("name");
+                t->shadow = node->FindChild("tree_shadow");
+                t->far = fn_802B2C34((void* (*)(const char*))LoadModelInfo, node->GetValue("far_model"));
                 t->farId = GetModelId(t->far);
                 t->farTex = GetTreeTexture(t->far);
                 t->farTris = GetModelDataTriCount(t->farId);
-                t->near = fn_802B2C34((void* (*)(const char*))LoadModelInfo, n->GetValue("near_model"));
+                t->near = fn_802B2C34((void* (*)(const char*))LoadModelInfo, node->GetValue("near_model"));
                 t->nearId = GetModelId(t->near);
                 t->nearTex = GetTreeTexture(t->near);
                 t->nearTris = GetModelDataTriCount(t->nearId);
-                t->sway = n->GetFloat("sway_radius", 0.0f);
-                t->run = n->GetBool("tree_run", 1);
-                t->surf = GetSurfaceTypeId(n->GetString("surf_type", "tree"));
-                t->cls = InitializeTreeClass(n);
+                t->sway = node->GetFloat("sway_radius", 0.0f);
+                t->run = node->GetBool("tree_run", 1);
+                t->surf = GetSurfaceTypeId(node->GetString("surf_type", "tree"));
+                t->cls = InitializeTreeClass(node);
                 RVec3 c;
-                ReadCyl(t, n, c);
-                t->cyl.rad = n->GetFloat("rad");
-                t->baseRad = n->GetFloat("base_rad");
+                ReadCyl(t, node, c);
+                t->cyl.rad = node->GetFloat("rad");
+                t->baseRad = node->GetFloat("base_rad");
                 t->set = 0;
             }
         }

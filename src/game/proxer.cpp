@@ -206,11 +206,11 @@ void Proxer::UpdateAll(void) {
     }
     n = count * (count - 1) / 2;
     for (k = 0; k < n; k++) {
-        Pair* p = &pairs[k];
-        CarRec* a = Rec(p->a);
-        CarRec* b = Rec(p->b);
-        p->dvel.x = b->vel.x - a->vel.x;
-        p->dvel.y = b->vel.y - a->vel.y;
+        Pair* pair = &pairs[k];
+        CarRec* a = Rec(pair->a);
+        CarRec* b = Rec(pair->b);
+        pair->dvel.x = b->vel.x - a->vel.x;
+        pair->dvel.y = b->vel.y - a->vel.y;
         pairs[k].SetPos(a, b);
         pairs[k].UpdateDist();
     }
@@ -237,13 +237,13 @@ bool WillBeAhead(const ProxBody* a, const ProxBody* b, f32 ta, f32 tb) {
 }
 
 int DoCarsOverlap(int i, int j) {
-    CarBody* ca = (CarBody*)GetRaceCarRec(i);
+    CarBody* car = (CarBody*)GetRaceCarRec(i);
     CarBody* cb = (CarBody*)GetRaceCarRec(j);
-    const ModelInfo* ma = (const ModelInfo*)GetModelInfo(ca->model);
+    const ModelInfo* info = (const ModelInfo*)GetModelInfo(car->model);
     const ModelInfo* mb = (const ModelInfo*)GetModelInfo(cb->model);
     int r = 0;
-    if (WillBeAhead((ProxBody*)&ca->mtx, (ProxBody*)&cb->mtx, ma->box[5], mb->box[4]) &&
-        WillBeAhead((ProxBody*)&cb->mtx, (ProxBody*)&ca->mtx, mb->box[5], ma->box[4])) {
+    if (WillBeAhead((ProxBody*)&car->mtx, (ProxBody*)&cb->mtx, info->box[5], mb->box[4]) &&
+        WillBeAhead((ProxBody*)&cb->mtx, (ProxBody*)&car->mtx, mb->box[5], info->box[4])) {
         r = 1;
     }
     return r;
@@ -263,11 +263,11 @@ void Proxer::Process(void) {
     for (k = 0; k < n; k++) {
         CarRec* a = Rec(pairs[k].a);
         CarRec* b = Rec(pairs[k].b);
-        Pair* p = &pairs[k];
+        Pair* pair = &pairs[k];
         f32 dy;
         u8 close;
-        p->dvel.x = b->vel.x - a->vel.x;
-        p->dvel.y = b->vel.y - a->vel.y;
+        pair->dvel.x = b->vel.x - a->vel.x;
+        pair->dvel.y = b->vel.y - a->vel.y;
         pairs[k].SetPos(a, b);
         {
             f32 ay = a->pos.y;
@@ -349,22 +349,22 @@ void Proxer::Process(void) {
     }
 }
 
-int Proxer::Compare(Pair* p, Pair* q) {
-    if (p && q) {
-        u8 fp = key == p->a ? p->aFlag : p->bFlag;
-        u8 fq = key == q->a ? q->aFlag : q->bFlag;
+int Proxer::Compare(Pair* pair, Pair* other_pair) {
+    if (pair && other_pair) {
+        u8 fp = key == pair->a ? pair->aFlag : pair->bFlag;
+        u8 fq = key == other_pair->a ? other_pair->aFlag : other_pair->bFlag;
         if (fp ^ fq) {
             return fp ? -1 : 1;
         }
         if (fp && fq) {
-            u8 cp = p->close;
-            if (cp || q->close) {
-                if (cp ^ q->close) {
+            u8 cp = pair->close;
+            if (cp || other_pair->close) {
+                if (cp ^ other_pair->close) {
                     return !cp ? -1 : 1;
                 }
                 return 0;
             } else {
-                f32 d = p->time - q->time;
+                f32 d = pair->time - other_pair->time;
                 if ((f32)__fabs(d) < 0.01f) {
                     return 0;
                 }
@@ -376,7 +376,7 @@ int Proxer::Compare(Pair* p, Pair* q) {
         }
         return 0;
     } else {
-        return !p ? 1 : -1;
+        return !pair ? 1 : -1;
     }
 }
 
@@ -394,9 +394,9 @@ void Proxer::Sort(Pair** list, PairCmp cmp, int k) {
         done = true;
         for (j = lo + 1; j < hi; j++) {
             if ((this->*cmp)(list[j - 1], list[j]) > 0) {
-                Pair* t = list[j - 1];
+                Pair* pair = list[j - 1];
                 list[j - 1] = list[j];
-                list[j] = t;
+                list[j] = pair;
                 newHi = j + 1;
                 if (done) {
                     lo = j - 2 < 0 ? 0 : j - 2;
@@ -427,19 +427,19 @@ static inline void CopyV(V2* o, const V2& v) {
     o->y = y;
 }
 
-void GetPairRelativePos(Pair* p, int car, V2* out) {
-    if ((car == p->b) ^ gProxerPtr->Rec(car)->flipped) {
-        ReversePairVector(out, p->dpos);
+void GetPairRelativePos(Pair* pair, int car, V2* out) {
+    if ((car == pair->b) ^ gProxerPtr->Rec(car)->flipped) {
+        ReversePairVector(out, pair->dpos);
     } else {
-        CopyV(out, p->dpos);
+        CopyV(out, pair->dpos);
     }
 }
 
-void GetProxerPairVelocity(Pair* p, int car, V2* out) {
-    if ((car == p->b) ^ gProxerPtr->Rec(car)->flipped) {
-        ReversePairVector(out, p->dvel);
+void GetProxerPairVelocity(Pair* pair, int car, V2* out) {
+    if ((car == pair->b) ^ gProxerPtr->Rec(car)->flipped) {
+        ReversePairVector(out, pair->dvel);
     } else {
-        CopyV(out, p->dvel);
+        CopyV(out, pair->dvel);
     }
 }
 

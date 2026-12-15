@@ -55,11 +55,11 @@ void CarGear::Update(int car) { Fetch(car); }
 
 
 void CarGear::Fetch(int car) {
-    RaceCarRec* c = gCarBodies[car];
+    RaceCarRec* race_car = gCarBodies[car];
     CarElem* e = &gCarElems[car];
-    f28 = ((GearSrc*)&c->setupA)->wheel;
-    f24 = (6.2831855f / 60.0f) * Lerp(c->wheels[0].radius, c->wheels[3].radius, ((GearSrc*)&c->setupA)->f2C) / f28;
-    GearSrc* src = (GearSrc*)&c->setupA;  // the tuned setup (CbSetup)
+    f28 = ((GearSrc*)&race_car->setupA)->wheel;
+    f24 = (6.2831855f / 60.0f) * Lerp(race_car->wheels[0].radius, race_car->wheels[3].radius, ((GearSrc*)&race_car->setupA)->f2C) / f28;
+    GearSrc* src = (GearSrc*)&race_car->setupA;  // the tuned setup (CbSetup)
     f32 max = e->f30;
     memset(gears, 0, sizeof(gears));
     count = src->count;
@@ -112,8 +112,8 @@ void CarGear::Clear(int car) {
 }
 
 void CarGear::Compute(int car) {
-    RaceCarRec* c = gCarBodies[car];
-    f32 load = c->drive_throttle;
+    RaceCarRec* race_car = gCarBodies[car];
+    f32 load = race_car->drive_throttle;
     f4 = 0.0f;
     if (request == -10) {
         if (gear < 1) {
@@ -133,9 +133,9 @@ void CarGear::Compute(int car) {
             gear = 1;
         }
         Gear* cur = &gears[g - 1];
-        f32 hi = c->forwardSpeed;
+        f32 hi = race_car->forwardSpeed;
         f32 top = 1.12f * hi;
-        f32 lo = c->f25CC;
+        f32 lo = race_car->f25CC;
         f32 speed = (lo + 0.15f * (top - lo)) / f24;
         f32 down = Lerp(cur->down1, cur->down0, load);
         if (g > 0) {

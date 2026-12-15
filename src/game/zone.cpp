@@ -115,7 +115,7 @@ struct Truck {
 };
 extern "C" Truck* GetRaceCarRec(int index);
 
-static inline ValPoint GetPt(ValueNode* n, const char* k) { return n->GetPoint(k); }
+static inline ValPoint GetPt(ValueNode* node, const char* key) { return node->GetPoint(key); }
 static inline int ClampI(int x, int lo, int hi) {
     if (x > lo) {
         lo = x;
@@ -141,10 +141,10 @@ struct GateSeg {
 class Gate : public GateSeg {
 public:
     Gate(void);
-    void Init(ValueNode* node, f32 w);
-    void Scale(f32 f);
+    void Init(ValueNode* node, f32 width);
+    void Scale(f32 factor);
     void Settle(void) { GateSeg::Settle(&h); }
-    Gate& operator=(const Gate& o);
+    Gate& operator=(const Gate& gate);
     ZoneVec3 Center(void) const { return ZoneVec3(Lerp(a.x, b.x, 0.5f), Lerp(a.y, b.y, 0.5f), Lerp(a.z, b.z, 0.5f)); }
 
     f32 t;      // offset 0x18
@@ -365,8 +365,8 @@ struct ZoneCar {
             AddTime(kGateTimeBonus);
         }
     }
-    void SetWidth(Truck* t) {
-        Shape* s = (Shape*)GetModelInfo(t->model);
+    void SetWidth(Truck* truck) {
+        Shape* s = (Shape*)GetModelInfo(truck->model);
         gateWidth = s->right - s->left;
     }
 
@@ -547,7 +547,7 @@ struct ZoneHud : public ResultsScreen {
             it->stop = 0;
         }
     }
-    int Update(ZoneCar* c);
+    int Update(ZoneCar* zone_car);
     void SetComplete(void) {
         SafeStrCopy(textC6, GetLocalizedString("ResultsOverlay:CHALLENGE_COMPLETE_1"), 0x14);
         SafeStrCopy(textDA, GetLocalizedString("ResultsOverlay:CHALLENGE_COMPLETE_2"), 0x14);
@@ -667,7 +667,7 @@ struct Wrap {
 
 extern "C" int HasGreenFlagStarted(void);  // amaster.cpp: nonzero while the race is running
 
-extern "C" Gate* FindGateBefore(ZoneLevel* l, f32 x);
+extern "C" Gate* FindGateBefore(ZoneLevel* level_data, f32 x);
 extern "C" u32 GetZoneLevelColor(u32 i);
 
 
@@ -679,7 +679,7 @@ extern "C" u32 GetZoneLevelColor(u32 i);
 struct CenterLine;
 extern "C" void fn_801B8048(Respawn* r, LineFollower* it, f32 a, f32 b);  // placecar.cpp
 
-static inline int Boosting(Truck* t) { return !NearZero(t->boost); }
+static inline int Boosting(Truck* truck) { return !NearZero(truck->boost); }
 
 namespace {
 class ZoneMaster : public GameMode {
@@ -712,35 +712,35 @@ public:
     virtual void LoadOverlays(void);
     virtual void UnloadOverlays(void);
 
-    Gate* NextGate(Gate* g) const {
+    Gate* NextGate(Gate* gate) const {
         Gate* first = CurLevel()->gates;
-        if (g == CurLevel()->gates + CurLevel()->n - 1) {
-            g = first;
+        if (gate == CurLevel()->gates + CurLevel()->n - 1) {
+            gate = first;
         } else {
-            g++;
+            gate++;
         }
-        return g;
+        return gate;
     }
     void DrawGateBar(const PlainVec3& from, const PlainVec3& to, f32 t);
     void DrawNextGate(void);
-    void DrawBonus(int p, ZoneCar* c) const;
-    void DrawLevel(int p, ZoneCar* c) const;
-    void DrawMissed(int p, ZoneCar* c) const;
-    void DrawGateStar(int p, ZoneCar* c) const;
+    void DrawBonus(int p, ZoneCar* zone_car) const;
+    void DrawLevel(int p, ZoneCar* zone_car) const;
+    void DrawMissed(int p, ZoneCar* zone_car) const;
+    void DrawGateStar(int p, ZoneCar* zone_car) const;
     void DrawHud(int p) const;
     void DrawNothing(int p, ZoneCar* c) const;
-    void DrawTimer(int p, ZoneCar* c) const;
-    void DrawScore(int p, ZoneCar* c) const;
-    void DrawMissedFlag(int p, ZoneCar* c) const;
-    void DrawGateBonus(int p, ZoneCar* c) const;
-    void DrawRing(const Gate* g, int c) const;
+    void DrawTimer(int p, ZoneCar* zone_car) const;
+    void DrawScore(int p, ZoneCar* zone_car) const;
+    void DrawMissedFlag(int p, ZoneCar* zone_car) const;
+    void DrawGateBonus(int p, ZoneCar* zone_car) const;
+    void DrawRing(const Gate* gate, int c) const;
     ZoneCar* GetCar(int i) { return &cars[i]; }
     void UpdateCars(void);  /* Helper name unproven */
     int Paused(f32 now) { return 0; }
     ZoneLevel* CurLevel(void) const { return &levels->levels[level]; }
     Gate* FirstGate(int car) const {
-        Truck* t = GetRaceCarRec(car);
-        f32 d = t->path->GetPos()->dist;
+        Truck* truck = GetRaceCarRec(car);
+        f32 d = truck->path->GetPos()->dist;
         return NextGate(FindGateBefore(CurLevel(), d));
     }
     int NextLevel(void) {
@@ -757,46 +757,46 @@ public:
         f32 bonus = gZoneTuning.timeBonus * levels->levels[lvl].score;
         return Round(bonus * levels->levels[lvl].mult);
     }
-    int TimeBonusPoints(ZoneCar* c) {
-        if (gZoneTuning.BonusAt(GetZonePhysicsTime() - c->bonusT) > 0.0f) {
+    int TimeBonusPoints(ZoneCar* zone_car) {
+        if (gZoneTuning.BonusAt(GetZonePhysicsTime() - zone_car->bonusT) > 0.0f) {
             return Round(gZoneTuning.timeBonus);
         }
         return 0;
     }
-    void ScoreGate(ZoneCar* c) {
+    void ScoreGate(ZoneCar* zone_car) {
         int pts;
         int mx;
         int bonus;
-        c->tB0.Start();
-        pts = TimeBonusPoints(c);
+        zone_car->tB0.Start();
+        pts = TimeBonusPoints(zone_car);
         mx = MaxBonus(level);
         if (pts == mx) {
-            c->rating = 3;
+            zone_car->rating = 3;
         } else if (pts > 0) {
-            c->rating = 2;
+            zone_car->rating = 2;
         } else {
-            c->rating = 1;
+            zone_car->rating = 1;
         }
-        c->stats.score = CurLevel()->score;
-        c->stats.mult = CurLevel()->mult;
-        c->stats.one = 1;
-        if (c->streak == gZoneTuning.levelupGates) {
-            c->stats.perfect = (level + 1) * gZoneTuning.basePerfectScore;
+        zone_car->stats.score = CurLevel()->score;
+        zone_car->stats.mult = CurLevel()->mult;
+        zone_car->stats.one = 1;
+        if (zone_car->streak == gZoneTuning.levelupGates) {
+            zone_car->stats.perfect = (level + 1) * gZoneTuning.basePerfectScore;
         } else {
-            c->stats.perfect = 0;
+            zone_car->stats.perfect = 0;
         }
-        c->stats.one2 = 1;
-        c->stats.rating = c->rating;
-        bonus = TimeBonusPoints(c);
-        c->stats.bonus = bonus;
-        c->bonus = c->stats.mult * c->stats.one * (c->stats.score * c->stats.one2) + (bonus + c->stats.perfect);
-        c->bonusT = GetZonePhysicsTime();
-        c->score_star_timer.Start();
-        c->gate_time_scale_timer.Start();
-        c->score += c->bonus;
-        c->bonus_timer.Start();
-        c->AddTime(CurLevel()->timeScale);
-        c->hits[c->stats.rating]++;
+        zone_car->stats.one2 = 1;
+        zone_car->stats.rating = zone_car->rating;
+        bonus = TimeBonusPoints(zone_car);
+        zone_car->stats.bonus = bonus;
+        zone_car->bonus = zone_car->stats.mult * zone_car->stats.one * (zone_car->stats.score * zone_car->stats.one2) + (bonus + zone_car->stats.perfect);
+        zone_car->bonusT = GetZonePhysicsTime();
+        zone_car->score_star_timer.Start();
+        zone_car->gate_time_scale_timer.Start();
+        zone_car->score += zone_car->bonus;
+        zone_car->bonus_timer.Start();
+        zone_car->AddTime(CurLevel()->timeScale);
+        zone_car->hits[zone_car->stats.rating]++;
     }
     void SetTotal(int car) { cars[car].total = cars[car].score; }
     void DrawHits(FixedArray<GateHit, 8>* hits);
@@ -845,9 +845,9 @@ public:
 };
 }
 
-static inline void LoadSound(GameSound*& s, const char* name) {
-    s = CreateSound2D(name, 1);
-    if (!s) {
+static inline void LoadSound(GameSound*& sound, const char* name) {
+    sound = CreateSound2D(name, 1);
+    if (!sound) {
         GamePanic("%s does not exist", name);
     }
 }
@@ -864,11 +864,11 @@ int IsSlowMotionPhysics(int p) { return GetPhysicsSpeedMode() == 2; }
 
 f32 GetZonePhysicsTime(void) { return gPhysicsTime; }
 
-int IsZoneNodeNamed(const char* name, ValueNode* n) { return strcmp(n->GetName(), name) == 0; }
+int IsZoneNodeNamed(const char* name, ValueNode* node) { return strcmp(node->GetName(), name) == 0; }
 
-void CenterArtElem(ArtElem* a) {
-    a->pos.x -= a->w / 2;
-    a->pos.y -= a->h / 2;
+void CenterArtElem(ArtElem* art_elem) {
+    art_elem->pos.x -= art_elem->w / 2;
+    art_elem->pos.y -= art_elem->h / 2;
 }
 
 
@@ -893,8 +893,8 @@ static inline void Offset(V2& q, const V2& p, const V2& d, f32 s) {
     q.y = p.y + d.y * s;
 }
 /* The point a little behind the truck along its heading. */
-static inline void TailPoint(V2& q, const V2& p, Truck* t) {
-    V2C dir(t->dirX, t->dirZ);
+static inline void TailPoint(V2& q, const V2& p, Truck* truck) {
+    V2C dir(truck->dirX, truck->dirZ);
     Offset(q, p, dir, -0.083416760f);
 }
 
@@ -905,10 +905,10 @@ const f32 kGateTimeBonus = 5.0f;
 
 // Did the truck's step (p = predicted position, q = a little behind it) cross the car's gate line?
 // 0 = no, 1 = crossed the line outside the posts (or missed the ring), 2 = through the gate.
-int CheckGateCrossing(ZoneCar* zm, int car) {
-    Gate* g = zm->gate;
+int CheckGateCrossing(ZoneCar* zone_car, int car) {
+    Gate* gate = zone_car->gate;
     int r = 0;
-    Truck* t = GetRaceCarRec(car);
+    Truck* truck = GetRaceCarRec(car);
     ZoneVec3 mid;  // declared ahead of pos: retail's frame has it above
     ZoneVec3 pos;
     V2 p;
@@ -916,22 +916,22 @@ int CheckGateCrossing(ZoneCar* zm, int car) {
     V2 a;
     V2 b;
     V2 ab;
-    f32 dt = t->dt;
-    pos.x = t->pos.x + t->vel.x * dt;
-    pos.y = t->pos.y + t->vel.y * dt;
-    pos.z = t->pos.z + t->vel.z * dt;
+    f32 dt = truck->dt;
+    pos.x = truck->pos.x + truck->vel.x * dt;
+    pos.y = truck->pos.y + truck->vel.y * dt;
+    pos.z = truck->pos.z + truck->vel.z * dt;
     p.x = pos.x;
     p.y = pos.z;
-    TailPoint(q, p, t);
-    a.x = g->a.x;
-    a.y = g->a.z;
-    b.x = g->b.x;
-    b.y = g->b.z;
+    TailPoint(q, p, truck);
+    a.x = gate->a.x;
+    a.y = gate->a.z;
+    b.x = gate->b.x;
+    b.y = gate->b.z;
     ab.x = a.x - b.x;
     ab.y = a.y - b.y;
     int nearA = DistanceSquared2D(a, p) < DistanceSquared2D(b, p);
-    f32 wa = nearA ? zm->gateWidth * 0.5f : 0.0f;
-    f32 wb = !nearA ? zm->gateWidth * 0.5f : 0.0f;
+    f32 wa = nearA ? zone_car->gateWidth * 0.5f : 0.0f;
+    f32 wb = !nearA ? zone_car->gateWidth * 0.5f : 0.0f;
     f32 len = sqrt(Len2(ab.x, ab.y));
     len = 0.01f > len ? 0.01f : len;
     Scale(ab, 1.0f / len);
@@ -959,19 +959,19 @@ int CheckGateCrossing(ZoneCar* zm, int car) {
             }
         }
     }
-    if (r == 2 && g->ring) {
-        mid.Set(Lerp(g->a.x, g->b.x, 0.5f), Lerp(g->a.y, g->b.y, 0.5f), Lerp(g->a.z, g->b.z, 0.5f));
+    if (r == 2 && gate->ring) {
+        mid.Set(Lerp(gate->a.x, gate->b.x, 0.5f), Lerp(gate->a.y, gate->b.y, 0.5f), Lerp(gate->a.z, gate->b.z, 0.5f));
         ZoneVec3 at;
         ZoneVec3 ring;
-        f32 half = PSVECDistance(&g->a, &g->b) / 2.0f;
-        ring.y = g->ringY;
+        f32 half = PSVECDistance(&gate->a, &gate->b) / 2.0f;
+        ring.y = gate->ringY;
         f32 zv = mid.z;
         ring.x = mid.x;
         ring.z = zv;
-        f32 dtv = t->dt;
-        at.x = t->pos.x + t->vel.x * dtv;
-        at.y = t->pos.y + t->vel.y * dtv;
-        at.z = t->pos.z + t->vel.z * dtv;
+        f32 dtv = truck->dt;
+        at.x = truck->pos.x + truck->vel.x * dtv;
+        at.y = truck->pos.y + truck->vel.y * dtv;
+        at.z = truck->pos.z + truck->vel.z * dtv;
         if (PSVECSquareDistance(&at, &ring) > half * half) {
             r = 1;
         }
@@ -986,8 +986,8 @@ int CheckGateCrossing(ZoneCar* zm, int car) {
 
 
 
-int CheckGateProximity(const Gate* g, const PlainValMatrix* w, f32* out) {
-    ZoneVec3 mid = g->Center();
+int CheckGateProximity(const Gate* gate, const PlainValMatrix* w, f32* out) {
+    ZoneVec3 mid = gate->Center();
     ZoneVec3 d;
     d.x = mid.x - w->origin.x;
     d.y = mid.y - w->origin.y;
@@ -997,9 +997,9 @@ int CheckGateProximity(const Gate* g, const PlainValMatrix* w, f32* out) {
     if (dist2 < 525.0f * 525.0f) {
         r = PSVECDotProduct(&d, &w->basis.z) > -0.1f;
         if (!r) {
-            d.x = g->b.x - w->origin.x;
-            d.y = g->b.y - w->origin.y;
-            d.z = g->b.z - w->origin.z;
+            d.x = gate->b.x - w->origin.x;
+            d.y = gate->b.y - w->origin.y;
+            d.z = gate->b.z - w->origin.z;
             r = PSVECDotProduct(&d, &w->basis.z) > -0.1f;
         }
         if (r && out) {
@@ -1009,14 +1009,14 @@ int CheckGateProximity(const Gate* g, const PlainValMatrix* w, f32* out) {
     return r;
 }
 
-Gate* FindGateBefore(ZoneLevel* l, f32 x) {
-    Gate* r = l->gates + l->n - 1;
+Gate* FindGateBefore(ZoneLevel* level_data, f32 x) {
+    Gate* r = level_data->gates + level_data->n - 1;
     int i;
-    for (i = 0; i < l->n; i++) {
-        if (l->gates[i].t > x) {
+    for (i = 0; i < level_data->n; i++) {
+        if (level_data->gates[i].t > x) {
             return r;
         }
-        r = &l->gates[i];
+        r = &level_data->gates[i];
     }
     return r;
 }
@@ -1045,7 +1045,7 @@ int CompareFloats(f32 a, f32 b) {
     return d > 0.0f ? 1.0f : -1.0f;
 }
 
-int CompareGateTimes(Gate* a, Gate* b) { return CompareFloats(a->t, b->t); }
+int CompareGateTimes(Gate* gate, Gate* other_gate) { return CompareFloats(gate->t, other_gate->t); }
 
 }  // extern "C"
 
@@ -1061,7 +1061,7 @@ public:
 extern "C" CSubTaskMgr* CreateZoneSubTask(void) { return new ("zstm") ZoneSubTask; }
 
 extern Tune gZoneTuning;
-extern "C" void LoadZoneTuneParams(Tune* t, ValueNode* n);
+extern "C" void LoadZoneTuneParams(Tune* tuning, ValueNode* node);
 
 ZoneMaster::ZoneMaster(RaceSetup* race) : level_timer(0.8f), perfect_level_timer(0.8f), time_gain_timer(1.0f), time_penalty_timer(1.0f), expired_bonus_timer(2.0f) {
     ValueTable* conf;
@@ -1150,9 +1150,9 @@ ZoneMaster::ZoneMaster(RaceSetup* race) : level_timer(0.8f), perfect_level_timer
 
 extern "C" {
 
-int CountMatchingChildren(ValueTable* t, const char* name);
-int CountZoneChildren(ValueNode* t, const char* name);
-void ProjectGateOntoLine(Gate* g, Gate* prev, Gate* next);
+int CountMatchingChildren(ValueTable* table, const char* name);
+int CountZoneChildren(ValueNode* node, const char* name);
+void ProjectGateOntoLine(Gate* gate, Gate* prev, Gate* next);
 f32 V2Length(const V2* v);
 
 }  // extern "C"
@@ -1162,87 +1162,87 @@ f32 V2Length(const V2* v);
 
 /* Helper names unproven (BuildLevel, ReadScore): the level pointer is each helper's parameter, passed as
    &levels[lvl], so it is numbered as an inline object instead of a function local (retail r22 / r18). */
-static inline void BuildLevel(ZoneLevel* l, ZoneLevel* prev, ValueNode* child) {
+static inline void BuildLevel(ZoneLevel* level_data, ZoneLevel* prev, ValueNode* child) {
     if (prev) {
         s32 j;
-        l->n = prev->n;
-        l->gates = new ("zone[]") Gate[l->n];
+        level_data->n = prev->n;
+        level_data->gates = new ("zone[]") Gate[level_data->n];
         ValPoint pt = child->FindChild("Zone")->GetPoint("tan");
         f32 w = V2Length(&pt) * 2.0f * GetDifficultyFloat("zone_gate_scale");
-        for (j = 0; j < l->n; j++) {
-            l->gates[j] = prev->gates[j];
-            l->gates[j].Scale(w);
+        for (j = 0; j < level_data->n; j++) {
+            level_data->gates[j] = prev->gates[j];
+            level_data->gates[j].Scale(w);
         }
     } else {
         s32 j;
         int k;
         f32 w;
-        ValueNode* g;
-        l->n = CountZoneChildren(child, "Zone");
-        l->gates = new ("Zone[]") Gate[l->n];
+        ValueNode* node;
+        level_data->n = CountZoneChildren(child, "Zone");
+        level_data->gates = new ("Zone[]") Gate[level_data->n];
         w = GetDifficultyFloat("zone_gate_scale") * child->FindChild("config")->GetFloat("gate_scale", 1.0f);
         k = 0;
         for (j = 0; child->GetChildAt(j) != 0; j++) {
-            g = child->GetChildAt(j);
-            if (IsZoneNodeNamed("Zone", g)) {
-                l->gates[k].Init(g, w);
+            node = child->GetChildAt(j);
+            if (IsZoneNodeNamed("Zone", node)) {
+                level_data->gates[k].Init(node, w);
                 k++;
             }
         }
     }
     s32 j;
-    for (j = 0; j < l->n; j++) {
-        Gate* gt = &l->gates[j];
-        if (gt->ring) {
-            int nn = l->n;
+    for (j = 0; j < level_data->n; j++) {
+        Gate* gate = &level_data->gates[j];
+        if (gate->ring) {
+            int nn = level_data->n;
             Gate* a = 0;
             int k;
             for (k = 1; k < nn; k++) {
-                a = &l->gates[(nn + (j - k)) % nn];
+                a = &level_data->gates[(nn + (j - k)) % nn];
                 if (!a->ring) {
                     break;
                 }
             }
             Gate* b = 0;
             for (k = 1; k < nn; k++) {
-                b = &l->gates[(j + (nn + k)) % nn];
+                b = &level_data->gates[(j + (nn + k)) % nn];
                 if (!b->ring) {
                     break;
                 }
             }
-            ProjectGateOntoLine(gt, a, b);
+            ProjectGateOntoLine(gate, a, b);
         }
     }
-    l->timeScale = GetDifficultyFloat("zone_time_scale");
-    l->mult = 1;
-    l->score = 10;
+    level_data->timeScale = GetDifficultyFloat("zone_time_scale");
+    level_data->mult = 1;
+    level_data->score = 10;
 }
-static inline void ReadScore(ZoneLevel* l, ValueNode* sn, int lvl) {
-    if (sn) {
-        l->mult = sn->GetInt("m", lvl + 1);
-        l->score = sn->GetInt("flag", 10);
+static inline void ReadScore(ZoneLevel* level_data, ValueNode* node, int lvl) {
+    if (node) {
+        level_data->mult = node->GetInt("m", lvl + 1);
+        level_data->score = node->GetInt("flag", 10);
     } else {
-        l->mult = lvl + 1;
-        l->score = 10;
+        level_data->mult = lvl + 1;
+        level_data->score = 10;
     }
-    l->score = l->score * GetDifficultyFloat("score_scale");
+    level_data->score = level_data->score * GetDifficultyFloat("score_scale");
 }
-ZoneLevels::ZoneLevels(ValueTable* t) {
+ZoneLevels::ZoneLevels(ValueTable* table) {
     int i;
     int lvl;
     ValueNode* child;
-    n = CountMatchingChildren(t, "ZoneLevel");
+    n = CountMatchingChildren(table, "ZoneLevel");
     levels = new ("ZoneLevel[]") ZoneLevel[n];
     i = 0;
     lvl = 0;
-    for (; t->GetChild(i) != 0; i++) {
-        child = t->GetChild(i);
+    for (; table->GetChild(i) != 0; i++) {
+        child = table->GetChild(i);
         if (IsZoneNodeNamed("ZoneLevel", child)) {
             char buf[32];
             BuildLevel(&levels[lvl], lvl > 0 ? levels : 0, child);
             sprintf(buf, "scoring_level%d", lvl + 1);
-            if (t->HasChild(buf)) {
-                ReadScore(&levels[lvl], t->FindChild(buf), lvl);
+            if (table->HasChild(buf)) {
+                ReadScore(&levels[lvl], table->FindChild(buf), lvl);
             } else {
                 ReadScore(&levels[lvl], 0, lvl);
             }
@@ -1253,32 +1253,32 @@ ZoneLevels::ZoneLevels(ValueTable* t) {
 
 extern "C" {
 
-int CountMatchingChildren(ValueTable* t, const char* name) {
+int CountMatchingChildren(ValueTable* table, const char* name) {
     int n = 0;
     int i;
-    for (i = 0; t->GetChild(i) != 0; i++) {
-        if (IsZoneNodeNamed(name, t->GetChild(i))) {
+    for (i = 0; table->GetChild(i) != 0; i++) {
+        if (IsZoneNodeNamed(name, table->GetChild(i))) {
             n++;
         }
     }
     return n;
 }
 
-int CountZoneChildren(ValueNode* t, const char* name) {
+int CountZoneChildren(ValueNode* node, const char* name) {
     int n = 0;
     int i;
-    for (i = 0; t->GetChildAt(i) != 0; i++) {
-        if (IsZoneNodeNamed(name, t->GetChildAt(i))) {
+    for (i = 0; node->GetChildAt(i) != 0; i++) {
+        if (IsZoneNodeNamed(name, node->GetChildAt(i))) {
             n++;
         }
     }
     return n;
 }
 
-void ProjectGateOntoLine(Gate* g, Gate* prev, Gate* next) {
+void ProjectGateOntoLine(Gate* gate, Gate* prev, Gate* next) {
     ZoneVec3* a = &prev->a;
     ZoneVec3* b = &next->a;
-    ZoneVec3* p = &g->a;
+    ZoneVec3* p = &gate->a;
     u32 i;
     for (i = 0; i < 2; i++) {
         V2 pa;
@@ -1317,19 +1317,19 @@ void ProjectGateOntoLine(Gate* g, Gate* prev, Gate* next) {
 
 }  // extern "C"
 
-void Gate::Init(ValueNode* node, f32 w) {
+void Gate::Init(ValueNode* node, f32 width) {
     ValPoint c = GetPt(node, "center");
     ValPoint n = GetPt(node, "tan");
     ValPoint q;
     Perpendicular(&n);
-    q.x = c.x + n.x * w;
-    q.y = c.y + n.y * w;
+    q.x = c.x + n.x * width;
+    q.y = c.y + n.y * width;
     b.y = 0.0f;
     a.y = 0.0f;
     b.x = q.x;
     b.z = q.y;
-    q.x = c.x + n.x * -w;
-    q.y = c.y + n.y * -w;
+    q.x = c.x + n.x * -width;
+    q.y = c.y + n.y * -width;
     a.x = q.x;
     a.z = q.y;
     ResetGroundHint(&h);
@@ -1339,12 +1339,12 @@ void Gate::Init(ValueNode* node, f32 w) {
     }
 }
 
-void Gate::Scale(f32 f) {
+void Gate::Scale(f32 factor) {
     f32 d;
     b.y = 0.0f;
     a.y = 0.0f;
     d = PSVECDistance(&a, &b);
-    f32 s = f / d;
+    f32 s = factor / d;
     {
         f32 ay;
         f32 az;
@@ -1367,12 +1367,12 @@ void Gate::Scale(f32 f) {
     }
 }
 
-Gate& Gate::operator=(const Gate& o) {
-    GateSeg::operator=(o);
-    t = o.t;
-    h = o.h;
-    ring = o.ring;
-    ringY = o.ringY;
+Gate& Gate::operator=(const Gate& gate) {
+    GateSeg::operator=(gate);
+    t = gate.t;
+    h = gate.h;
+    ring = gate.ring;
+    ringY = gate.ringY;
     return *this;
 }
 
@@ -1387,24 +1387,24 @@ ZoneLevel::~ZoneLevel(void) {
 
 extern "C" {
 
-void LoadZoneTuneParams(Tune* t, ValueNode* n) {
-    t->awesomeComboX = n ? n->GetInt("awesome_combo_x", 25) : 25;
-    t->levelupGates = n ? n->GetInt("levelup_gates", 10) : 10;
-    t->wideOpenSpeedF = n ? n->GetFloat("wide_open_speed_f", 0.95f) : 0.95f;
-    t->lowTimeWarnT = n ? n->GetFloat("low_time_warn_t", 0.4f) : 0.4f;
-    t->wideOpenIncreaseT = n ? n->GetFloat("wide_open_increase_t", 5.0f) : 5.0f;
-    t->highestLevel = n ? n->GetInt("highest_level", 10) : 10;
-    t->bigLifeTimer = n ? n->GetFloat("big_life_timer", 40.0f) : 40.0f;
-    t->timeBonus = n ? n->GetFloat("time_bonus", 1.0f) : 1.0f;
-    t->timeBonusStartT = n ? n->GetFloat("time_bonus_start_t", 2.22f) : 2.22f;
-    t->timeBonusLen = n ? n->GetFloat("time_bonus_len", 1.0f) : 1.0f;
-    t->lifeBoostFactor = n ? n->GetFloat("life_boost_factor", 0.7f) : 0.7f;
-    t->secondaryTimerLen = n ? n->GetFloat("secondary_timer_len", 5.0f) : 5.0f;
-    t->basePerfectScore = n ? n->GetInt("base_perfect_score", 100000) : 100000;
-    t->ringTimeBonus = n ? n->GetFloat("ring_time_bonus", 1.0f) : 1.0f;
-    t->gatePenalty = GetDifficultyFloat("zone_gate_penalty");
-    t->basePerfectScore = t->basePerfectScore * GetDifficultyFloat("score_scale");
-    t->timeBonusStartT = -100.0f;
+void LoadZoneTuneParams(Tune* tuning, ValueNode* node) {
+    tuning->awesomeComboX = node ? node->GetInt("awesome_combo_x", 25) : 25;
+    tuning->levelupGates = node ? node->GetInt("levelup_gates", 10) : 10;
+    tuning->wideOpenSpeedF = node ? node->GetFloat("wide_open_speed_f", 0.95f) : 0.95f;
+    tuning->lowTimeWarnT = node ? node->GetFloat("low_time_warn_t", 0.4f) : 0.4f;
+    tuning->wideOpenIncreaseT = node ? node->GetFloat("wide_open_increase_t", 5.0f) : 5.0f;
+    tuning->highestLevel = node ? node->GetInt("highest_level", 10) : 10;
+    tuning->bigLifeTimer = node ? node->GetFloat("big_life_timer", 40.0f) : 40.0f;
+    tuning->timeBonus = node ? node->GetFloat("time_bonus", 1.0f) : 1.0f;
+    tuning->timeBonusStartT = node ? node->GetFloat("time_bonus_start_t", 2.22f) : 2.22f;
+    tuning->timeBonusLen = node ? node->GetFloat("time_bonus_len", 1.0f) : 1.0f;
+    tuning->lifeBoostFactor = node ? node->GetFloat("life_boost_factor", 0.7f) : 0.7f;
+    tuning->secondaryTimerLen = node ? node->GetFloat("secondary_timer_len", 5.0f) : 5.0f;
+    tuning->basePerfectScore = node ? node->GetInt("base_perfect_score", 100000) : 100000;
+    tuning->ringTimeBonus = node ? node->GetFloat("ring_time_bonus", 1.0f) : 1.0f;
+    tuning->gatePenalty = GetDifficultyFloat("zone_gate_penalty");
+    tuning->basePerfectScore = tuning->basePerfectScore * GetDifficultyFloat("score_scale");
+    tuning->timeBonusStartT = -100.0f;
 }
 
 }  // extern "C"
@@ -1443,10 +1443,10 @@ ZoneMaster::~ZoneMaster(void) {
     gZoneMaster = 0;
 }
 
-extern "C" void fn_8013EB0C(ZoneMaster* zm, int car) {
-    ZoneCar* c = &zm->cars[car];
-    if (c->human) {
-        c->rating = 1;
+extern "C" void fn_8013EB0C(ZoneMaster* master, int car) {
+    ZoneCar* zone_car = &master->cars[car];
+    if (zone_car->human) {
+        zone_car->rating = 1;
     }
 }
 
@@ -1456,11 +1456,11 @@ void SnapToGroundWithHint(s16* h, ZoneVec3* p);
 void SpawnFireAt(ZoneVec3* p);
 }  // extern "C"
 extern "C" {
-void ScaleArtElemAroundCenter(ArtElem* a, f32 s);
-void DrawArtElem(ArtElem* a, u32 color, s32 tex);
+void ScaleArtElemAroundCenter(ArtElem* art_elem, f32 s);
+void DrawArtElem(ArtElem* art, u32 color, s32 tex);
 void DrawTextElemDefault(TextElem* item);
 void DrawBlendedTextElement(TextElem* orig, TextElem* item, const char* fmt, f32 alpha, ...);
-void DrawLerpedArtElem(ArtElem* a, ArtElem* b, int c, int d, s32 tex, f32 alpha);
+void DrawLerpedArtElem(ArtElem* from, ArtElem* to, int c, int d, s32 tex, f32 alpha);
 void DrawFormattedString(u32 color, int size, const char* text, f32 scale, f32 x, f32 y, ...);
 }
 
@@ -1494,24 +1494,24 @@ inline void ZoneMaster::DrawGateBar(const PlainVec3& from, const PlainVec3& to, 
 
 void ZoneMaster::DrawNextGate(void) {
     f32 t = GetZonePhysicsTime() - nextT;
-    ZoneCar* c = GetCar(GetViewCar(0));
-    Gate* g = c->gate;
-    if (g && gZoneTuning.levelupGates - c->gates < 3) {
+    ZoneCar* zone_car = GetCar(GetViewCar(0));
+    Gate* gate = zone_car->gate;
+    if (gate && gZoneTuning.levelupGates - zone_car->gates < 3) {
         int i;
-        while (g->ring) {
-            g = NextGate(g);
+        while (gate->ring) {
+            gate = NextGate(gate);
         }
-        for (i = c->gates + 1; i < gZoneTuning.levelupGates; i++) {
+        for (i = zone_car->gates + 1; i < gZoneTuning.levelupGates; i++) {
             do {
-                g = NextGate(g);
-            } while (g->ring);
+                gate = NextGate(gate);
+            } while (gate->ring);
         }
-        if (g == nextGate || PSVECSquareDistance(&g->a, (WatcherPos())) < 40000.0f) {
-            if (nextGate != g) {
-                nextGate = g;
+        if (gate == nextGate || PSVECSquareDistance(&gate->a, (WatcherPos())) < 40000.0f) {
+            if (nextGate != gate) {
+                nextGate = gate;
                 nextT = GetZonePhysicsTime();
             }
-            DrawGateBar(g->a, g->b, t);
+            DrawGateBar(gate->a, gate->b, t);
         }
     }
 }
@@ -1539,20 +1539,20 @@ inline void ZoneMaster::MarkHitGates(FixedArray<GateHit, 8>& hits) {
 }
 
 void ZoneMaster::DrawEffects(void) {
-    ZoneCar* c;
+    ZoneCar* zone_car;
     int i;
     f32 d2;
     PlainValMatrix* w;
     int nRing;
     GateHit* h;
     int nPlain;
-    Gate* g;
+    Gate* gate;
 
     FixedArray<GateHit, 8> hits;
     int ci = GetViewCar(-1);
-    c = &cars[ci];
-    g = c->gate;
-    if (c->human && g) {
+    zone_car = &cars[ci];
+    gate = zone_car->gate;
+    if (zone_car->human && gate) {
 
         nPlain = 0;
         nRing = 0;
@@ -1560,7 +1560,7 @@ void ZoneMaster::DrawEffects(void) {
 
         for (i = 0; i < 10; i++) {
             int ok = 1;
-            u8 ring = g->ring;
+            u8 ring = gate->ring;
 
             if (ring && nRing < 5) {
                 nRing++;
@@ -1569,18 +1569,18 @@ void ZoneMaster::DrawEffects(void) {
             } else {
                 ok = 0;
             }
-            if (ok && CheckGateProximity(g, w, &d2)) {
+            if (ok && CheckGateProximity(gate, w, &d2)) {
                 if (hits.count + 1 > hits.max) {
                     break;
                 }
-                g->Settle();
+                gate->Settle();
                 {
                     h = &hits.AppendSlot();
-                    h->gate = g;
+                    h->gate = gate;
                     h->dist = sqrt(d2);
                 }
             }
-            g = NextGate(g);
+            gate = NextGate(gate);
         }
     }
     if (hits.count > 0) {
@@ -1616,14 +1616,14 @@ int ZoneMaster::CanContinue(void) const { return hud.state == 2; }
 
 void ZoneMaster::DrawOverlay(int p) const { DrawHud(p); }
 
-extern "C" void PrintLayoutText(ILayout* l, const char* name, const char* fmt, ...);
+extern "C" void PrintLayoutText(ILayout* layout, const char* name, const char* fmt, ...);
 
 // Stripped by the linker; keep their literals in place.
 extern "C" void fn_zone_TextElem(int len, const char* fmt) {
     GamePanic(" oversized text elem (len %d, fmt \"%s\")", len, fmt);
 }
 
-extern "C" void fn_zone_WideOpen(ILayout* l, int mode, int mult, f32* out) {
+extern "C" void fn_zone_WideOpen(ILayout* layout, int mode, int mult, f32* out) {
     out[0] = out[1] * 0.25f;
     out[2] = out[3] * 255.0f;
     const char* msg;
@@ -1634,14 +1634,14 @@ extern "C" void fn_zone_WideOpen(ILayout* l, int mode, int mult, f32* out) {
     } else {
         msg = "WIDE OPEN";
     }
-    PrintLayoutText(l, "wideopen_msg", "%s", msg);
-    PrintLayoutText(l, "wideopen_mult", "%d", mult);
+    PrintLayoutText(layout, "wideopen_msg", "%s", msg);
+    PrintLayoutText(layout, "wideopen_mult", "%d", mult);
 }
 
-void ZoneMaster::DrawBonus(int p, ZoneCar* c) const {
-    if (c->gate) {
-        f32 k = c->BonusScale();
-        f32 a = LerpRange(0.0f, gZoneTuning.timeBonusLen, 1.0f, 0.0f, GetZonePhysicsTime() - c->bonusT - gZoneTuning.timeBonusStartT);
+void ZoneMaster::DrawBonus(int p, ZoneCar* zone_car) const {
+    if (zone_car->gate) {
+        f32 k = zone_car->BonusScale();
+        f32 a = LerpRange(0.0f, gZoneTuning.timeBonusLen, 1.0f, 0.0f, GetZonePhysicsTime() - zone_car->bonusT - gZoneTuning.timeBonusStartT);
         ArtElem* pie = mainLyt->FindArt("bonus_pie");
         f32 r = pie->w * k;
         f32 x = pie->pos.x;
@@ -1671,7 +1671,7 @@ void ZoneMaster::DrawNothing(int p, ZoneCar* c) const {}
 
 extern "C" int GetMissedTextAlpha(f32 t) { return LerpRange(0.2f, 0.8f, 200.0f, 0.0f, t); }
 
-extern "C" void GetZoneGateEnds(f32 t, V2* a, V2* b) {
+extern "C" void GetZoneGateEnds(f32 t, V2* from, V2* to) {
     f32 s = LerpRange(0.0f, 1.0f, 150.0f, 50.0f, t);
     f32 h = s / 4;
     V2 c;
@@ -1683,22 +1683,22 @@ extern "C" void GetZoneGateEnds(f32 t, V2* a, V2* b) {
     d1.x = -s;
     d1.y = h;
     d2.x = s;
-    a->x = c.x + d1.x;
-    a->y = c.y + d1.y;
+    from->x = c.x + d1.x;
+    from->y = c.y + d1.y;
     d2.y = -h;
-    b->x = c.x + d2.x;
-    b->y = c.y + d2.y;
+    to->x = c.x + d2.x;
+    to->y = c.y + d2.y;
 }
 
 // Stripped by the linker; keeps its literals in place.
-extern "C" void fn_zone_LevelTitle(ILayout* l) {
-    l->Find("level_title");
-    l->Find("level_fade_in");
-    l->Find("level_number");
-    l->Find("level_fade_out");
+extern "C" void fn_zone_LevelTitle(ILayout* layout) {
+    layout->Find("level_title");
+    layout->Find("level_fade_in");
+    layout->Find("level_number");
+    layout->Find("level_fade_out");
 }
 
-void ZoneMaster::DrawLevel(int p, ZoneCar* c) const {
+void ZoneMaster::DrawLevel(int p, ZoneCar* zone_car) const {
     if (level > 0) {
         if (perfect_level_timer.Active()) {
             f32 a = LerpRange(0.6f, 1.0f, 0.0f, 1.0f, perfect_level_timer.Progress());
@@ -1717,8 +1717,8 @@ void ZoneMaster::DrawLevel(int p, ZoneCar* c) const {
                     ArtElem s;
                     int i;
                     s = *star;
-                    s.pos.x -= s.w / 2 * c->prev.perfect;
-                    for (i = 0; i < c->prev.perfect; i++) {
+                    s.pos.x -= s.w / 2 * zone_car->prev.perfect;
+                    for (i = 0; i < zone_car->prev.perfect; i++) {
                         DrawLerpedArtElem(&s, score, -1, -1, tex[3], a);
                         s.pos.x += s.w;
                     }
@@ -1740,9 +1740,9 @@ void ZoneMaster::DrawLevel(int p, ZoneCar* c) const {
 
 extern const f32 kArcFullSegments;
 
-void ZoneMaster::DrawMissed(int p, ZoneCar* c) const {
-    if (c->time_missed_timer.Active()) {
-        f32 t = c->time_missed_timer.Progress();
+void ZoneMaster::DrawMissed(int p, ZoneCar* zone_car) const {
+    if (zone_car->time_missed_timer.Active()) {
+        f32 t = zone_car->time_missed_timer.Progress();
         u32 col = (GetMissedTextAlpha(t) << 24) | 0xFF7F00;
         V2 a;
         V2 b;
@@ -1751,8 +1751,8 @@ void ZoneMaster::DrawMissed(int p, ZoneCar* c) const {
         s = LerpRange(0.4f, 0.9f, 1.8f, 1.0f, t);
         DrawFormattedString(col, 12, "TIME MISSED", s, 0.0f, ScreenToCenteredY(a.y));
     }
-    if (c->timeLeft < gZoneTuning.lowTimeWarnT) {
-        f32 f = 1.0f - c->timeLeft / gZoneTuning.lowTimeWarnT;
+    if (zone_car->timeLeft < gZoneTuning.lowTimeWarnT) {
+        f32 f = 1.0f - zone_car->timeLeft / gZoneTuning.lowTimeWarnT;
         DrawOverlayArc(320.0f, 160.0f, 50.0f, 0.0f, ((int)(255.0f * f) << 24) | 0xFFFFFF, kArcFullSegments * (1.0f - f),
                     1.5707964f, 6.2831855f / 100.0f, tex[2], 0.0f, 0.0f, 1.0f, 1.0f);
     }
@@ -1761,13 +1761,13 @@ void ZoneMaster::DrawMissed(int p, ZoneCar* c) const {
 // Emit the time-warning arc constants after the function, in retail pool order.
 const f32 kArcFullSegments = 100.0f;
 
-void ZoneMaster::DrawGateStar(int p, ZoneCar* c) const {
-    if (c->gate && !IsDone()) {
-        f32 k = c->BonusScale();
-        ArtElem* a = mainLyt->FindArt("gate_star_art");
-        if (a) {
+void ZoneMaster::DrawGateStar(int p, ZoneCar* zone_car) const {
+    if (zone_car->gate && !IsDone()) {
+        f32 k = zone_car->BonusScale();
+        ArtElem* art_elem = mainLyt->FindArt("gate_star_art");
+        if (art_elem) {
             ArtElem l;
-            l = *a;
+            l = *art_elem;
             CenterArtElem(&l);
             ScaleArtElemAroundCenter(&l, k);
             DrawArtElem(&l, -1, tex[3]);
@@ -1790,9 +1790,9 @@ int ZoneMaster::IsDone(void) const {
 }
 
 int ZoneMaster::IsCarActive(int car) const {
-    ZoneCar* c = &cars[car];
+    ZoneCar* zone_car = &cars[car];
     int r = 1;
-    if (c->done) {
+    if (zone_car->done) {
         if (!perfect_level_timer.Active()) {
             r = 0;
         }
@@ -1801,26 +1801,26 @@ int ZoneMaster::IsCarActive(int car) const {
 }
 
 extern "C" {
-void DrawLayoutArtByName(ILayout* l, const char* name, const char* set, int index);
-void InterpolateTextElement(TextElem* out, TextElem* a, TextElem* b, f32 t);
+void DrawLayoutArtByName(ILayout* layout, const char* name, const char* set, int index);
+void InterpolateTextElement(TextElem* out, TextElem* from, TextElem* to, f32 t);
 void PrintTextElem(TextElem* item, const char* fmt, ...);
 }  // extern "C"
 extern "C" {
-void DrawBlendedColoredTextElement(TextElem* a, TextElem* b, const char* fmt, f32 t, ...);
+void DrawBlendedColoredTextElement(TextElem* orig, TextElem* item, const char* fmt, f32 t, ...);
 void DrawModelMasked(int model, void* mtx, int a, int b);
 void DrawLightWall(ZoneVec3* pts, int n, int c, s32 lite, s32 glow);
 }
 
 
 
-static inline void DrawClock(const ZoneMaster* z, f32 t) {
+static inline void DrawClock(const ZoneMaster* master, f32 t) {
     char buf[0x14];
     FormatTime(buf, 0x14, 3, t);
-    PrintLayoutText(z->mainLyt, "big_timer", "%s", buf);
-    DrawLayoutArtByName(z->mainLyt, "stop_watch_art", "stop_watch_artset", 0);
+    PrintLayoutText(master->mainLyt, "big_timer", "%s", buf);
+    DrawLayoutArtByName(master->mainLyt, "stop_watch_art", "stop_watch_artset", 0);
 }
 
-void ZoneMaster::DrawTimer(int p, ZoneCar* c) const {
+void ZoneMaster::DrawTimer(int p, ZoneCar* zone_car) const {
     f32 age;
     if (gZoneSuddenDeath) {
         BeginTexturedDrawWorld(tex[0]);
@@ -1838,8 +1838,8 @@ void ZoneMaster::DrawTimer(int p, ZoneCar* c) const {
             col = gZoneTimerColor;
             AddStripDrawVertex(x, y, 0.0f, 119.0f / 256.0f, 253.0f / 256.0f, col, 0);
             AddStripDrawVertex(x, y - h, 0.0f, 119.0f / 256.0f, 253.0f / 256.0f, col, 0);
-            AddStripDrawVertex(x + w * c->timeLeft, y, 0.0f, 119.0f / 256.0f, 253.0f / 256.0f, col, 1);
-            AddStripDrawVertex(x + w * c->timeLeft, y - h, 0.0f, 119.0f / 256.0f, 253.0f / 256.0f, col, 1);
+            AddStripDrawVertex(x + w * zone_car->timeLeft, y, 0.0f, 119.0f / 256.0f, 253.0f / 256.0f, col, 1);
+            AddStripDrawVertex(x + w * zone_car->timeLeft, y - h, 0.0f, 119.0f / 256.0f, 253.0f / 256.0f, col, 1);
             AddStripDrawVertex(x, y, 0.0f, 232.0f / 256.0f, 237.0f / 256.0f, -1, 0);
             AddStripDrawVertex(x, y - h, 0.0f, 232.0f / 256.0f, 1.0f, -1, 0);
             AddStripDrawVertex(14.0f + x, y, 0.0f, 246.0f / 256.0f, 237.0f / 256.0f, -1, 1);
@@ -1855,7 +1855,7 @@ void ZoneMaster::DrawTimer(int p, ZoneCar* c) const {
         int i;
         f32 now;
         EventRing::Entry* e;
-        DrawClock(this, c->clock);
+        DrawClock(this, zone_car->clock);
         if (time_gain_timer.Active()) {
             f32 t = Ease(time_gain_timer.Progress());
             TextElem* a = mainLyt->Find("timer_increase_0");
@@ -1873,11 +1873,11 @@ void ZoneMaster::DrawTimer(int p, ZoneCar* c) const {
         now = GetZonePhysicsTime();
         for (i = 0; events.a.Get(i); i++) {
             age = events.a.Get(i)->Age(now, 1.0f);
-            ArtElem* s0 = mainLyt->FindArt("ring_bonus_star_0");
+            ArtElem* art_elem = mainLyt->FindArt("ring_bonus_star_0");
             ArtElem* s1 = mainLyt->FindArt("ring_bonus_star_1");
             ArtElem* s2 = mainLyt->FindArt("score_star_art");
             ArtElem* arts[3];
-            arts[0] = s0;
+            arts[0] = art_elem;
             arts[1] = s1;
             arts[2] = s2;
             f32 keys[3] = {0.0f, 0.7f, 1.0f};
@@ -1894,49 +1894,49 @@ void ZoneMaster::DrawTimer(int p, ZoneCar* c) const {
     }
 }
 
-void ZoneMaster::DrawScore(int p, ZoneCar* c) const {
-    int score = c->score - c->timeBonus;
-    if (c->bonus_timer.Active() && c->bonus > 50) {
-        f32 f = 1.0f - c->bonus_timer.Progress();
-        score = c->score - (int)(c->bonus * f);
+void ZoneMaster::DrawScore(int p, ZoneCar* zone_car) const {
+    int score = zone_car->score - zone_car->timeBonus;
+    if (zone_car->bonus_timer.Active() && zone_car->bonus > 50) {
+        f32 f = 1.0f - zone_car->bonus_timer.Progress();
+        score = zone_car->score - (int)(zone_car->bonus * f);
     }
     DrawScoreOverlays(GetViewCar(p), score);
 }
 
-void ZoneMaster::DrawMissedFlag(int p, ZoneCar* c) const {
-    if (!c->time_missed_timer.Active() && c->miss_timer.Active()) {
-        TextElem* a = mainLyt->Find("missed_start");
+void ZoneMaster::DrawMissedFlag(int p, ZoneCar* zone_car) const {
+    if (!zone_car->time_missed_timer.Active() && zone_car->miss_timer.Active()) {
+        TextElem* text_elem = mainLyt->Find("missed_start");
         TextElem* b = mainLyt->Find("missed_end");
-        f32 t = c->miss_timer.Progress();
-        DrawBlendedColoredTextElement(a, b, a->defText, t * t);
+        f32 t = zone_car->miss_timer.Progress();
+        DrawBlendedColoredTextElement(text_elem, b, text_elem->defText, t * t);
     }
 }
 
-void ZoneMaster::DrawGateBonus(int p, ZoneCar* c) const {
-    if (c->score_star_timer.Active()) {
-        ArtElem* a0;
+void ZoneMaster::DrawGateBonus(int p, ZoneCar* zone_car) const {
+    if (zone_car->score_star_timer.Active()) {
+        ArtElem* art_elem;
         ArtElem* a1;
         ArtElem* a2;
-        c->score_star_timer.Progress();
-        a0 = mainLyt->FindArt("bonus_star_art");
+        zone_car->score_star_timer.Progress();
+        art_elem = mainLyt->FindArt("bonus_star_art");
         a1 = mainLyt->FindArt("gate_star_art");
         a2 = mainLyt->FindArt("score_star_art");
-        if (a0 && a1 && a2) {
+        if (art_elem && a1 && a2) {
             ArtElem s0;
             ArtElem s1;
             ArtElem s2;
-            s0 = *a0;
+            s0 = *art_elem;
             s1 = *a1;
             s2 = *a2;
             CenterArtElem(&s1);
             CenterArtElem(&s0);
-            if (c->stats.bonus > 0) {
+            if (zone_car->stats.bonus > 0) {
                 DrawLerpedArtElem(&s0, &s2, -1, 0xFFFFFF, tex[3],
-                            LerpRange(0.0f, c->score_star_timer.len / 2, 0.0f, 1.0f, GetZonePhysicsTime() - c->score_star_timer.start));
+                            LerpRange(0.0f, zone_car->score_star_timer.len / 2, 0.0f, 1.0f, GetZonePhysicsTime() - zone_car->score_star_timer.start));
                 DrawLerpedArtElem(&s1, &s2, -1, 0xFFFFFF, tex[3],
-                            LerpRange(c->score_star_timer.len / 2, c->score_star_timer.len, 0.0f, 1.0f, GetZonePhysicsTime() - c->score_star_timer.start));
+                            LerpRange(zone_car->score_star_timer.len / 2, zone_car->score_star_timer.len, 0.0f, 1.0f, GetZonePhysicsTime() - zone_car->score_star_timer.start));
             } else {
-                DrawLerpedArtElem(&s1, &s2, -1, 0xFFFFFF, tex[3], Clamp01(c->score_star_timer.Progress() * 2.0f));
+                DrawLerpedArtElem(&s1, &s2, -1, 0xFFFFFF, tex[3], Clamp01(zone_car->score_star_timer.Progress() * 2.0f));
             }
         }
     }
@@ -1944,38 +1944,38 @@ void ZoneMaster::DrawGateBonus(int p, ZoneCar* c) const {
 
 void ZoneMaster::DrawHud(int p) const {
     int i = GetViewCar(p);
-    ZoneCar* c = &cars[i];
+    ZoneCar* zone_car = &cars[i];
     if (!IsSlowMotionPhysics(p)) {
-        DrawBonus(p, c);
-        DrawNothing(p, c);
-        DrawLevel(p, c);
-        DrawGateStar(p, c);
-        DrawTimer(p, c);
-        DrawMissed(p, c);
-        DrawScore(p, c);
-        DrawGateBonus(p, c);
-        DrawMissedFlag(p, c);
+        DrawBonus(p, zone_car);
+        DrawNothing(p, zone_car);
+        DrawLevel(p, zone_car);
+        DrawGateStar(p, zone_car);
+        DrawTimer(p, zone_car);
+        DrawMissed(p, zone_car);
+        DrawScore(p, zone_car);
+        DrawGateBonus(p, zone_car);
+        DrawMissedFlag(p, zone_car);
         if (gZoneSuddenDeath) {
-            ArtElem* a = mainLyt->FindArt("sudden_death");
-            if (a) {
-                DrawArtElem(a, -1, tex[0]);
+            ArtElem* art_elem = mainLyt->FindArt("sudden_death");
+            if (art_elem) {
+                DrawArtElem(art_elem, -1, tex[0]);
             }
         }
     }
 }
 
-void ZoneMaster::DrawRing(const Gate* g, int c) const {
+void ZoneMaster::DrawRing(const Gate* gate, int c) const {
     PlainValMatrix m;
     f32 s;
-    m.origin = g->Center();
-    m.basis.x.x = g->a.x - g->b.x;
-    m.basis.x.y = g->a.y - g->b.y;
-    m.basis.x.z = g->a.z - g->b.z;
+    m.origin = gate->Center();
+    m.basis.x.x = gate->a.x - gate->b.x;
+    m.basis.x.y = gate->a.y - gate->b.y;
+    m.basis.x.z = gate->a.z - gate->b.z;
     PSVECNormalize(&m.basis.x, &m.basis.x);
     m.basis.y.Set(0.0f, 1.0f, 0.0f);
     PSVECCrossProduct(&m.basis.x, &m.basis.y, &m.basis.z);
     f32 size = 20.0f;
-    s = PSVECDistance(&g->a, &g->b) / size;
+    s = PSVECDistance(&gate->a, &gate->b) / size;
     m.basis.x.x *= s;
     m.basis.x.y *= s;
     m.basis.x.z *= s;
@@ -1985,7 +1985,7 @@ void ZoneMaster::DrawRing(const Gate* g, int c) const {
     m.basis.z.x *= s;
     m.basis.z.y *= s;
     m.basis.z.z *= s;
-    m.origin.y = g->ringY;
+    m.origin.y = gate->ringY;
     DrawModelMasked(ringModel, &m, -1, c);
 }
 
@@ -2020,7 +2020,7 @@ void ZoneMaster::DrawHits(FixedArray<GateHit, 8>* __restrict hits) {
 class LocString;
 
 
-int ZoneHud::Update(ZoneCar* c) {
+int ZoneHud::Update(ZoneCar* zone_car) {
     int shown;
     int left;
     int final;
@@ -2029,14 +2029,14 @@ int ZoneHud::Update(ZoneCar* c) {
     if (!layout) {
         return 0;
     }
-    tb = c->timeBonus;
+    tb = zone_car->timeBonus;
     shown = 0;
-    final = c->finalScore;
+    final = zone_car->finalScore;
     left = tb;
-    total = c->total;
+    total = zone_car->total;
     int hits = 0;
     for (int k = 1; k < 4; k++) {
-        hits += c->hits[k];
+        hits += zone_car->hits[k];
     }
     SafeSprintf(score, 0x14, "%d", hits);
     if (tb && start > 0.0f) {
@@ -2160,33 +2160,33 @@ void Glow::Draw(ZoneVec3* pts, int n, int c) { DrawLightWall(pts, n, c, lite, gl
 // Original helper structure and name unconfirmed.
 inline void ZoneMaster::UpdateCars(void) {
     for (int i = 0; i < nCars; i++) {
-        ZoneCar* c = GetCar(i);
+        ZoneCar* zone_car = GetCar(i);
         f32 now = GetZonePhysicsTime();
-        if (c->human && c->done != 1 && GetTimeToGreenFlag() <= 0.0f) {
-            if (!Paused(now) && !c->gate && GetCarLap(i) > 0) {
-                c->gate = FirstGate(i);
-                c->SetWidth(GetRaceCarRec(i));
+        if (zone_car->human && zone_car->done != 1 && GetTimeToGreenFlag() <= 0.0f) {
+            if (!Paused(now) && !zone_car->gate && GetCarLap(i) > 0) {
+                zone_car->gate = FirstGate(i);
+                zone_car->SetWidth(GetRaceCarRec(i));
             }
             int finished = 0;
-            if (c->gate) {
-                if (c->bonusT < 0.0f) {
-                    c->bonusT = now;
+            if (zone_car->gate) {
+                if (zone_car->bonusT < 0.0f) {
+                    zone_car->bonusT = now;
                 }
-                if (c->gate->ring) {
-                    switch (CheckGateCrossing(c, i)) {
+                if (zone_car->gate->ring) {
+                    switch (CheckGateCrossing(zone_car, i)) {
                     case 0:
                         break;
                     case 1:
-                        c->gate = NextGate(c->gate);
+                        zone_car->gate = NextGate(zone_car->gate);
                         break;
                     case 2: {
                         EventRing::Entry* e = events.a.Push();
                         e->bonus = gZoneTuning.ringTimeBonus;
                         e->time = now;
-                        e->gate = c->gate;
-                        c->finalScore++;
-                        c->score++;
-                        c->gate = NextGate(c->gate);
+                        e->gate = zone_car->gate;
+                        zone_car->finalScore++;
+                        zone_car->score++;
+                        zone_car->gate = NextGate(zone_car->gate);
                         int k = ClampI(events.a.Count() - 1, 0, 4);
                         ringhit->SetPitch(gRingHitPitches[k]);
                         ringhit->Play();
@@ -2194,15 +2194,15 @@ inline void ZoneMaster::UpdateCars(void) {
                     }
                     }
                 } else {
-                    switch (CheckGateCrossing(c, i)) {
+                    switch (CheckGateCrossing(zone_car, i)) {
                     case 0:
                         break;
                     case 1:
-                        c->Miss();
-                        c->clock = Max(Min(c->clock, 1.25f), c->clock - gZoneTuning.gatePenalty);
-                        c->gate = NextGate(c->gate);
-                        c->hits[0]++;
-                        if (!c->time_missed_timer.Active()) {
+                        zone_car->Miss();
+                        zone_car->clock = Max(Min(zone_car->clock, 1.25f), zone_car->clock - gZoneTuning.gatePenalty);
+                        zone_car->gate = NextGate(zone_car->gate);
+                        zone_car->hits[0]++;
+                        if (!zone_car->time_missed_timer.Active()) {
                             missflag->Play();
                         }
                         if (time_penalty_timer.Active()) {
@@ -2214,34 +2214,34 @@ inline void ZoneMaster::UpdateCars(void) {
                         break;
                     case 2: {
                         f32 add;
-                        if (c->gates == c->streak && TimeBonusPoints(c) == MaxBonus(level)) {
-                            c->streak++;
+                        if (zone_car->gates == zone_car->streak && TimeBonusPoints(zone_car) == MaxBonus(level)) {
+                            zone_car->streak++;
                         } else {
-                            if (c->streak > 0) {
-                                c->tD0.Start();
+                            if (zone_car->streak > 0) {
+                                zone_car->tD0.Start();
                             }
-                            c->streak = 0;
+                            zone_car->streak = 0;
                         }
-                        c->OnGate();
-                        ScoreGate(c);
-                        if (c->gates == gZoneTuning.levelupGates) {
-                            int idx = c->gate - CurLevel()->gates;
+                        zone_car->OnGate();
+                        ScoreGate(zone_car);
+                        if (zone_car->gates == gZoneTuning.levelupGates) {
+                            int idx = zone_car->gate - CurLevel()->gates;
                             finished = !NextLevel();
-                            if (c->streak == gZoneTuning.levelupGates) {
-                                c->perfectLevels++;
+                            if (zone_car->streak == gZoneTuning.levelupGates) {
+                                zone_car->perfectLevels++;
                                 perfect_level_timer.Start();
                             }
-                            c->prev = c->stats;
+                            zone_car->prev = zone_car->stats;
                             levelup->Play();
-                            c->ResetGates();
-                            c->gate = &CurLevel()->gates[idx];
-                            c->gate = NextGate(c->gate);
+                            zone_car->ResetGates();
+                            zone_car->gate = &CurLevel()->gates[idx];
+                            zone_car->gate = NextGate(zone_car->gate);
                         } else {
-                            c->gate = NextGate(c->gate);
+                            zone_car->gate = NextGate(zone_car->gate);
                             fcount->Play();
                         }
                         add = gZoneTuning.lifeBoostFactor * CurLevel()->timeScale;
-                        c->clock += add;
+                        zone_car->clock += add;
                         if (time_gain_timer.Active()) {
                             time_gain += add;
                         } else {
@@ -2252,12 +2252,12 @@ inline void ZoneMaster::UpdateCars(void) {
                     }
                     }
                 }
-                c->clock = Max(Boosting(GetRaceCarRec(i)) ? 0.5f : 0.0f, c->clock - 0.016683351f);
-                if (!c->AddTime(-0.016683351f) && !missflag->Playing()) {
+                zone_car->clock = Max(Boosting(GetRaceCarRec(i)) ? 0.5f : 0.0f, zone_car->clock - 0.016683351f);
+                if (!zone_car->AddTime(-0.016683351f) && !missflag->Playing()) {
                     missflag->Play();
                 }
-                if (!gZoneSuddenDeath && NearZero(c->clock)) {
-                    c->timeLeft = 0.0f;
+                if (!gZoneSuddenDeath && NearZero(zone_car->clock)) {
+                    zone_car->timeLeft = 0.0f;
                 }
                 if (events.a.Get(0)) {
                     while (events.a.Get(0) && events.a.Get(0)->Expired(now)) {
@@ -2274,19 +2274,19 @@ inline void ZoneMaster::UpdateCars(void) {
             if (perfect_level_timer.Active() && level_timer.Active()) {
                 level_timer.Start();
             }
-            if (finished || NearZero(c->timeLeft) || gZoneTuning.highestLevel == level || c->lives < 0) {
-                if (NearZero(c->timeLeft)) {
+            if (finished || NearZero(zone_car->timeLeft) || gZoneTuning.highestLevel == level || zone_car->lives < 0) {
+                if (NearZero(zone_car->timeLeft)) {
                     hud.SetTimedOut();
                 } else {
                     hud.SetComplete();
                 }
-                c->done = 1;
-                c->doneT = now;
-                c->timeBonus = Floor(c->clock);
-                c->score += c->timeBonus;
-                PushRaceScoreAndGrade(i, c->score, FindGradeForScore(c->score));
-                RecordAwardRaceTime(i, 1, c->clock);
-                if (c->human) {
+                zone_car->done = 1;
+                zone_car->doneT = now;
+                zone_car->timeBonus = Floor(zone_car->clock);
+                zone_car->score += zone_car->timeBonus;
+                PushRaceScoreAndGrade(i, zone_car->score, FindGradeForScore(zone_car->score));
+                RecordAwardRaceTime(i, 1, zone_car->clock);
+                if (zone_car->human) {
                     SetTotal(i);
                 }
             }
@@ -2318,25 +2318,25 @@ inline void ZoneMaster::Update(void) {
 inline void ZoneMaster::Reset(void) {
     IdealFollower* tr;
     int lv;
-    ZoneLevel* l;
+    ZoneLevel* level_data;
     int j;
-    Gate* g;
+    Gate* gate;
     gZoneSuddenDeath = 0;
     b294 = 0;
     nextGate = 0;
     for (lv = 0; lv < levels->n; lv++) {
-        l = &levels->levels[lv];
-        for (j = 0; j < l->n; j++) {
-            g = &l->gates[j];
-            g->Settle();
+        level_data = &levels->levels[lv];
+        for (j = 0; j < level_data->n; j++) {
+            gate = &level_data->gates[j];
+            gate->Settle();
             {
-                ZoneVec3 mid = g->Center();
+                ZoneVec3 mid = gate->Center();
                 tr = GetUtilCenterline();
                 V2C q(mid.x, mid.z);
-                g->t = LocateOnRacingLine(tr, &q).Dist();
+                gate->t = LocateOnRacingLine(tr, &q).Dist();
             }
         }
-        qsort(l->gates, l->n, sizeof(Gate), (int (*)(const void*, const void*))CompareGateTimes);
+        qsort(level_data->gates, level_data->n, sizeof(Gate), (int (*)(const void*, const void*))CompareGateTimes);
     }
     level = 0;
     level_timer.start = -999.0f;
@@ -2392,11 +2392,11 @@ inline int ZoneMaster::GetStartPosition(Respawn* r, int idx, int c) {
 }
 
 inline void ZoneMaster::RespawnCar(int car) {
-    ZoneCar* c = &cars[car];
-    if (c->human && IsCarActive(car)) {
-        c->gate = 0;
-        c->EndCombo();
-        c->EndStreak();
+    ZoneCar* zone_car = &cars[car];
+    if (zone_car->human && IsCarActive(car)) {
+        zone_car->gate = 0;
+        zone_car->EndCombo();
+        zone_car->EndStreak();
     }
     GameMode::RespawnCar(car);
 }
@@ -2427,16 +2427,16 @@ inline int ZoneMaster::HandleKey(int p, int key) {
         b294 = 1;
     }
     if (key == 'r') {
-        Truck* t = GetRaceCarRec(0);
+        Truck* truck = GetRaceCarRec(0);
         V2 tan;
         f32 half;
         f32 len;
         DebugPrint(";;;ring loc @ %d", gPhysicsFrame);
         DebugPrint("table Zone");
-        DebugPrint("\tring_y %.2f", t->p60.y);
-        DebugPrint("\tcenter %.2f,%.2f", t->p60.x, t->p60.z);
-        tan.x = t->dirX;
-        tan.y = t->dirZ;
+        DebugPrint("\tring_y %.2f", truck->p60.y);
+        DebugPrint("\tcenter %.2f,%.2f", truck->p60.x, truck->p60.z);
+        tan.x = truck->dirX;
+        tan.y = truck->dirZ;
         half = PSVECDistance(&levels->levels->gates->a, &levels->levels->gates->b) * 0.5f;
         len = sqrt(Len2(tan.x, tan.y));
         f32 mag = (f32)__fabs(len);
@@ -2479,7 +2479,7 @@ inline int ZoneMaster::DrawIntro(int p) {
     f32 t3 = t2 - 0.15f;
     f32 t4 = t3 - 0.8f;
     f32 t5 = t4 - 0.3f;
-    TextElem* h0 = mainLyt->Find("intro_head_0");
+    TextElem* text_elem = mainLyt->Find("intro_head_0");
     TextElem* h1 = mainLyt->Find("intro_head_1");
     if (t < t5) {
         UpdateDashHelper();
@@ -2490,10 +2490,10 @@ inline int ZoneMaster::DrawIntro(int p) {
             TextElem* b0 = mainLyt->Find("star_body_0");
             TextElem* b1 = mainLyt->Find("star_body_1");
             DrawScoreOverlays(GetViewCar(p), 0);
-            if (h0 && h1 && b0 && b1) {
+            if (text_elem && h1 && b0 && b1) {
                 char buf[0x14];
                 TextElem it;
-                DrawBlendedTextElement(h0, h1, GetLocalizedString("PreRaceOverlay:STARS_NEEDED"), Ease(a));
+                DrawBlendedTextElement(text_elem, h1, GetLocalizedString("PreRaceOverlay:STARS_NEEDED"), Ease(a));
                 FormatIntegerBuffer(buf, 0x14, GetGradeScoreThreshold(GetPassingGrade()));
                 it = *b0;
                 it.pos.x -= GetTextElemWidth(&it, buf) * 0.5f;
@@ -2508,10 +2508,10 @@ inline int ZoneMaster::DrawIntro(int p) {
             a = LerpRange(t4, t5, 0.0f, 1.0f, t);
             tb = mainLyt->Find("time_body_0");
             bt = mainLyt->Find("big_timer");
-            if (h0 && h1 && tb && bt) {
+            if (text_elem && h1 && tb && bt) {
                 char buf[0x14];
                 TextElem it;
-                DrawBlendedTextElement(h0, h1, GetLocalizedString("PreRaceOverlay:TIME_LIMIT"), Ease(a));
+                DrawBlendedTextElement(text_elem, h1, GetLocalizedString("PreRaceOverlay:TIME_LIMIT"), Ease(a));
                 f32 t = GetCar(GetViewCar(0))->clock;
                 FormatRaceTime(buf, 0x14, t);
                 it = *tb;

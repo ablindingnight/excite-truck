@@ -72,11 +72,11 @@ f32 GetTireRadius(void* w);
 void LoadCarPhysicsValues(CarSetup* s, const char* name);
 s32 mrModelLoad(const char* name, s32 inst, const char* prefix);
 void mrModelUnload(s32 model);
-void DrawModelMasked(s32 model, const CarUIFrame* f, s32 mat, u32 mask);
+void DrawModelMasked(s32 model, const CarUIFrame* mtx, s32 mat, u32 mask);
 s32 mrCreateBoneVectorCommand(int a, Vec* p, s32 n);
 s32 mrCreateBoneVectorWordCommand(int a, Vec* p, s32 n, int b, s32* c, int d);
-void DrawModelShadowVolume(s32 model, const CarUIFrame* f, s32 mat, f32 t);
-u32 ParseHexMask(const char* s);
+void DrawModelShadowVolume(s32 model, const CarUIFrame* frame, s32 mat, f32 t);
+u32 ParseHexMask(const char* name);
 const CarUIFrame* GetCameraMatrix(void);
 void SetRenderLightDirection(const Vec* dir);
 }
@@ -217,9 +217,9 @@ void CarUIModel::Load(const char* carName) {
     SafeSprintf(file, 0x20, "%s/shadow1.mod", path);
     shadow = mrModelLoad(file, 0, path);
     SafeSprintf(file, 0x20, "%s/physics.val", path);
-    ValueTable* t = LoadValueTable(file);
-    fwheels = CreateWheelModIn(t->FindChild("front")->GetValue("wheel_class"), fwheelBuf);
-    rwheels = CreateWheelModIn(t->FindChild("rear")->GetValue("wheel_class"), rwheelBuf);
+    ValueTable* table = LoadValueTable(file);
+    fwheels = CreateWheelModIn(table->FindChild("front")->GetValue("wheel_class"), fwheelBuf);
+    rwheels = CreateWheelModIn(table->FindChild("rear")->GetValue("wheel_class"), rwheelBuf);
     LoadCarPhysicsValues(&setup, carName);
     int i;
     for (i = 0; i < 4; i++) {
@@ -230,7 +230,7 @@ void CarUIModel::Load(const char* carName) {
     f32 ftrack = setup.ftrack;
     f32 rtrack = setup.rtrack;
     rideHeight = setup.wheels[3].rideHeight;
-    FreeValueTable(t);
+    FreeValueTable(table);
     for (i = 0; i < 4; i++) {
         int left = IsLeft(i);
         int front = IsFront(i);
@@ -258,37 +258,37 @@ void CarUIModel::Unload(void) {
 
 void CarUIModel::LoadEfx(const char* path) {
     if (efx == -1) {
-        ValueNode* n;
+        ValueNode* node;
         char file[0x100];
         SafeSprintf(file, 0x100, "%s/efxmesh.val", path);
-        ValueTable* t = TryLoadValueTable(file);
-        if (!t) {
+        ValueTable* table = TryLoadValueTable(file);
+        if (!table) {
             efx = -1;
             numBones = 0;
             boneset = 0;
             return;
         }
         char bonesetName[0x100] = {0};
-        if (t->HasChild("boneset")) {
-            n = t->FindChild("boneset");
-            sprintf(bonesetName, "%s/%s", path, n->GetValue("mesh_name"));
+        if (table->HasChild("boneset")) {
+            node = table->FindChild("boneset");
+            sprintf(bonesetName, "%s/%s", path, node->GetValue("mesh_name"));
             char mod[0x100];
-            SafeSprintf(mod, 0x100, "%s/%s", path, n->GetValue("model_name"));
+            SafeSprintf(mod, 0x100, "%s/%s", path, node->GetValue("model_name"));
             efx = mrModelLoad(mod, 0, path);
-            facingPos = n->GetIntValue("facing_pos");
-            facingNeg = n->GetIntValue("facing_neg");
-            numBones = n->GetIntValue("num_bones");
-            if (n->Has("group_mask")) {
-                groupMask = ParseHexMask(n->GetValue("group_mask"));
+            facingPos = node->GetIntValue("facing_pos");
+            facingNeg = node->GetIntValue("facing_neg");
+            numBones = node->GetIntValue("num_bones");
+            if (node->Has("group_mask")) {
+                groupMask = ParseHexMask(node->GetValue("group_mask"));
             } else {
                 groupMask = -1;
             }
         } else {
             GamePanic("carmodelview: %s has no boneset table", file);
         }
-        if (t->HasChild("at_rest")) {
+        if (table->HasChild("at_rest")) {
             ValV3 zero(0.0f, 0.0f, 0.0f);
-            ValueNode* r = t->FindChild("at_rest");
+            ValueNode* r = table->FindChild("at_rest");
             for (int i = 0; i < numBones; i++) {
                 char key[0x20];
                 SafeSprintf(key, 0x20, "%d", i);
@@ -298,13 +298,13 @@ void CarUIModel::LoadEfx(const char* path) {
             memset(bones, sizeof(bones), 0);
         }
         const char* susp[4] = {"lf", "rf", "lr", "rr"};
-        if (t->HasChild("susp")) {
-            ValueNode* s = t->FindChild("susp");
+        if (table->HasChild("susp")) {
+            ValueNode* s = table->FindChild("susp");
             for (int j = 0; j < 4; j++) {
                 s->GetInt(susp[j], -1);
             }
         }
-        FreeValueTable(t);
+        FreeValueTable(table);
         if (bonesetName[0]) {
             boneset = (s32*)LoadCarMesh(bonesetName);
         } else {
@@ -462,7 +462,7 @@ void ShutdownGroundVis(void);
 void BuildVisibleGround(const CarUIFrame* f);
 void DrawUIGround(void);
 void GetFogRange(f32* a, f32* b, f32* c);
-void DrawWholeModel(s32 model, const CarUIFrame* f);
+void DrawWholeModel(s32 model, const CarUIFrame* frame);
 void mrSetBillboardBoneVectors(void* p);
 void GetModelBox(s32 model, Vec* box);
 f32 GetModelRadius(s32 model);
@@ -912,15 +912,15 @@ void CarUIScreen::Init(const char* view) {
 void CarUIScreen::LoadView(const char* view) {
     const char* file = "carview.val";
     if (ResourceExists(file)) {
-        ValueTable* t = LoadValueTable(file);
-        if (t->HasChild(view)) {
-            ValueNode* n = t->FindChild(view);
-            dist = n->GetFloat("camera_dist", 6.0f);
-            const ValVec3& v = n->GetVec3Or("camera_offset", ValV3(0.0f, 0.0f, 0.0f));
+        ValueTable* table = LoadValueTable(file);
+        if (table->HasChild(view)) {
+            ValueNode* node = table->FindChild(view);
+            dist = node->GetFloat("camera_dist", 6.0f);
+            const ValVec3& v = node->GetVec3Or("camera_offset", ValV3(0.0f, 0.0f, 0.0f));
             camOffset.x = v.x;
             camOffset.y = v.y;
             camOffset.z = v.z;
-            ValueNode* w = ((ValueNode*)n)->FindChild("wheels");
+            ValueNode* w = ((ValueNode*)node)->FindChild("wheels");
             if (w) {
                 gCarUIWheelHits[0].hit = w->GetFloat("lf_hit", 0.0f);
                 gCarUIWheelHits[0].angle = w->GetFloat("lf_angle", 0.0f);
@@ -934,7 +934,7 @@ void CarUIScreen::LoadView(const char* view) {
         } else {
             DebugPrint("CarUIModel: Can't find Val table %s in Val file %s!!!", view, file);
         }
-        FreeValueTable(t);
+        FreeValueTable(table);
     } else {
         DebugPrint("CarUIModel: Can't load Valfile %s!!!!", file);
     }

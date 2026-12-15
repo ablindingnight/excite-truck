@@ -64,16 +64,16 @@ void ResetWeatherConditions(void) {
 void InitializeWeatherSettings(void) {
     ResetWeatherConditions();
     if (FindTrackEffectNode("weather")) {
-        ValueNode* w = FindTrackEffectNode("weather");
-        ValueNode* fog = w->FindChild("fog");
-        const char* p = w->GetString("precip", "none");
+        ValueNode* node = FindTrackEffectNode("weather");
+        ValueNode* fog = node->FindChild("fog");
+        const char* p = node->GetString("precip", "none");
         if (!strcasecmp(p, "rain")) {
             gWeatherSettings.precip = 1;
         } else if (!strcasecmp(p, "snow")) {
             gWeatherSettings.precip = 2;
         }
-        gLightningEnabled = w->Has("lightning") ? w->GetBoolValue("lightning") : gWeatherSettings.precip == 1;
-        gWeatherSettings.night = w->GetBool("is_night", 0);
+        gLightningEnabled = node->Has("lightning") ? node->GetBoolValue("lightning") : gWeatherSettings.precip == 1;
+        gWeatherSettings.night = node->GetBool("is_night", 0);
         if (fog) {
             const ValVec3& c = fog->GetVec3("color");
             int r = ClampByte(255.0f * c.x);

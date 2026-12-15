@@ -30,7 +30,7 @@ void* operator new(size_t size, const char* tag);
 struct RaceCarRec;
 
 extern "C" {
-Bound* ParseBoundPoints(ValueNode* n);
+Bound* ParseBoundPoints(ValueNode* node);
 int IsCarInBound(RaceCarRec* car, Bound* b);  // inside bound
 RaceCarRec* GetRaceCarRec(int id);
 }
@@ -64,7 +64,7 @@ struct FixedArr : ArrayRef<T> {
 };
 
 struct ActZone {
-    void Load(ValueNode* n);
+    void Load(ValueNode* node);
     void Check(int c);
     void Free(void) {
         MemFreeType1(bound);
@@ -164,12 +164,12 @@ inline void TechDemoMaster::a1(void) {
     f32* p;
     ValueNode* vals = GetEvent(GetPhysicsRaceOpts()->event)->node;
     int i;
-    ValueNode* n;
-    for (i = 0; (n = vals->GetChildAt(i)) != 0; i++) {
-        if (strcmp(n->GetName(), ActZoneTag) == 0) {
+    ValueNode* node;
+    for (i = 0; (node = vals->GetChildAt(i)) != 0; i++) {
+        if (strcmp(node->GetName(), ActZoneTag) == 0) {
             zone = &zones.data[zones.count++];
             Bound* b;
-            zone->Load(n);
+            zone->Load(node);
             b = zone->bound;
             start = 2;
             zone->done = 0;
@@ -205,9 +205,9 @@ inline void TechDemoMaster::a1(void) {
     DebugPrint("TechDemoMaster: Loaded %d actzones", zones.count);
 }
 
-inline void ActZone::Load(ValueNode* n) {
-    seq = LoadActionSequence(n->GetValue(SequenceKey));
-    draw = n->GetBool("should_draw", 1);
-    lap = n->GetInt(LapKey, 0);
-    bound = ParseBoundPoints(n->FindChild(BoundsTag));
+inline void ActZone::Load(ValueNode* node) {
+    seq = LoadActionSequence(node->GetValue(SequenceKey));
+    draw = node->GetBool("should_draw", 1);
+    lap = node->GetInt(LapKey, 0);
+    bound = ParseBoundPoints(node->FindChild(BoundsTag));
 }

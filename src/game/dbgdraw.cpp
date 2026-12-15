@@ -33,7 +33,7 @@ struct DCam {
 };
 
 extern "C" {
-void DrawWholeModel(s32 model, const DbgFrame* m);
+void DrawWholeModel(s32 model, const DbgFrame* frame);
 void BeginTexturedDrawWorld(s32 tex);
 int BeginStripDraw(int prim);
 void AddStripDrawVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int a);

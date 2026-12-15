@@ -39,13 +39,13 @@ void* operator new(size_t size, const char* tag);
 
 // Camera: common.h's PlainValMatrix.
 extern "C" {
-Bound* ParseBoundPoints(ValueNode* n);
+Bound* ParseBoundPoints(ValueNode* node);
 V2 CalculateBoundCenter(Bound* b);
 RaceCarRec* GetRaceCarRec(int id);
 }
 
 
-extern "C" void DrawWholeModel(s32 model, const CamFrame34* m);
+extern "C" void DrawWholeModel(s32 model, const CamFrame34* frame);
 
 struct PickupType {
     s32 type;           // offset 0x0
@@ -162,18 +162,18 @@ inline void PickupObjMan::BeginGroup(Bound* b, int id) {
 }
 
 inline void PickupObjMan::Add(int type, const V2& pos, f32 hover) {
-    Pickup* p = &objs.data[objs.count++];
-    p->type = 0;
-    p->type = get_pickup_type_info(type);
-    p->pos[0] = pos.x;
-    p->pos[1] = 0.0f;
-    p->pos[2] = pos.y;
-    p->hover = hover;
-    SnapToGroundWithHint(0, p->pos);
-    p->pos[1] += p->type->yoff;
-    p->pos[1] += p->hover;
-    p->taken = 0;
-    GetGroundHeightAt(p->pos[0], p->pos[2], &p->pos[1], 1);
+    Pickup* pickup = &objs.data[objs.count++];
+    pickup->type = 0;
+    pickup->type = get_pickup_type_info(type);
+    pickup->pos[0] = pos.x;
+    pickup->pos[1] = 0.0f;
+    pickup->pos[2] = pos.y;
+    pickup->hover = hover;
+    SnapToGroundWithHint(0, pickup->pos);
+    pickup->pos[1] += pickup->type->yoff;
+    pickup->pos[1] += pickup->hover;
+    pickup->taken = 0;
+    GetGroundHeightAt(pickup->pos[0], pickup->pos[2], &pickup->pos[1], 1);
     get_pickup_type_info(type)->count++;
     if (grouping) {
         groups.Back().count++;
@@ -202,28 +202,28 @@ class CoinStripPickupMaker : public PickupMaker {
 public:
     virtual ~CoinStripPickupMaker(void) {}
     virtual int Match(const char* name);
-    virtual int Make(ValueNode* n, PickupObjMan* m, const f32* params);
+    virtual int Make(ValueNode* node, PickupObjMan* m, const f32* params);
 };
 
 class CoinBoxPickupMaker : public PickupMaker {
 public:
     virtual ~CoinBoxPickupMaker(void) {}
     virtual int Match(const char* name);
-    virtual int Make(ValueNode* n, PickupObjMan* m, const f32* params);
+    virtual int Make(ValueNode* node, PickupObjMan* m, const f32* params);
 };
 
 class SinglesPickupMaker : public PickupMaker {
 public:
     virtual ~SinglesPickupMaker(void) {}
     virtual int Match(const char* name);
-    virtual int Make(ValueNode* n, PickupObjMan* m, const f32* params);
+    virtual int Make(ValueNode* node, PickupObjMan* m, const f32* params);
 };
 
 class PoopPickupMaker : public PickupMaker {
 public:
     virtual ~PoopPickupMaker(void) {}
     virtual int Match(const char* name);
-    virtual int Make(ValueNode* n, PickupObjMan* m, const f32* params);
+    virtual int Make(ValueNode* node, PickupObjMan* m, const f32* params);
 };
 
 }  // namespace
@@ -305,7 +305,7 @@ inline int CoinStripPickupMaker::Match(const char* name) {
     return strncasecmp(name, p, strlen(p)) == 0;
 }
 
-inline int CoinStripPickupMaker::Make(ValueNode* n, PickupObjMan* m, const f32* params) {
+inline int CoinStripPickupMaker::Make(ValueNode* node, PickupObjMan* m, const f32* params) {
     const char* pre;
     StripName* s;
     BoundPt* seg;
@@ -321,17 +321,17 @@ inline int CoinStripPickupMaker::Make(ValueNode* n, PickupObjMan* m, const f32* 
     int limit;
     int k;
     int type;
-    if (!Match(n->GetName())) {
-        DebugPrint("CoinStripPickupMaker: table name \"%s\" is not a match", n->GetName());
+    if (!Match(node->GetName())) {
+        DebugPrint("CoinStripPickupMaker: table name \"%s\" is not a match", node->GetName());
         return 0;
     }
-    b = ParseBoundPoints(n);
+    b = ParseBoundPoints(node);
     if (b->n < 2) {
-        DebugPrint("CoinStripPickupMaker: bound for table \"%s\" has less than two points", n->GetName());
+        DebugPrint("CoinStripPickupMaker: bound for table \"%s\" has less than two points", node->GetName());
         MemFreeType1(b);
         return 0;
     }
-    rainbow = strcasecmp(n->GetName(), "coin_strip_rainbow") == 0;
+    rainbow = strcasecmp(node->GetName(), "coin_strip_rainbow") == 0;
     count = 1;
     id = -1;
     type = 6;
@@ -341,15 +341,15 @@ inline int CoinStripPickupMaker::Make(ValueNode* n, PickupObjMan* m, const f32* 
         StripTable names = gCoinStripNames;
         for (s = names.e; s->type != 6; s++) {
             pre = s->prefix;
-            if (strncasecmp(n->GetName(), pre, strlen(pre)) == 0) {
+            if (strncasecmp(node->GetName(), pre, strlen(pre)) == 0) {
                 break;
             }
         }
         if (!s) {
-            DebugPrint("CoinStrip: table name \"%s\" doesn't make much sense to me!", n->GetName());
+            DebugPrint("CoinStrip: table name \"%s\" doesn't make much sense to me!", node->GetName());
             type = 1;
         } else {
-            sscanf(n->GetName(), s->fmt, &count, &id);
+            sscanf(node->GetName(), s->fmt, &count, &id);
             type = s->type;
         }
     }
@@ -448,8 +448,8 @@ void InitPickups(void) {
     gPickupObjManager = new ("PickupObjMan") PickupObjMan;
     if (vals->Has("coin_file")) {
         f32 params[3] = {4.0f, 30.0f, 10.0f};
-        ValueNode* n;
-        ValueTable* t;
+        ValueNode* node;
+        ValueTable* table;
         bool has = vals->FindChild("coin_params") != 0;
         if (has) {
             ValueNode* p = vals->FindChild("coin_params");
@@ -457,19 +457,19 @@ void InitPickups(void) {
             params[1] = p->GetFloat("strip_step_size", params[1]);
             params[2] = p->GetFloat("strip_wid_step_size", params[2]);
         }
-        t = TryLoadValueTable(vals->GetValue("coin_file"));
-        if (t) {
+        table = TryLoadValueTable(vals->GetValue("coin_file"));
+        if (table) {
             int i;
-            for (i = 0; (n = t->GetChild(i)) != 0; i++) {
+            for (i = 0; (node = table->GetChild(i)) != 0; i++) {
                 PickupMaker** m;
                 for (m = makers; *m; m++) {
-                    if ((*m)->Match(n->GetName())) {
-                        (*m)->Make(n, gPickupObjManager, params);
+                    if ((*m)->Match(node->GetName())) {
+                        (*m)->Make(node, gPickupObjManager, params);
                         break;
                     }
                 }
             }
-            FreeValueTable(t);
+            FreeValueTable(table);
         }
     }
     ResetPickups();
@@ -504,13 +504,13 @@ extern "C" {
 void FreePickupObjMan(void) { delete gPickupObjManager; }
 
 inline void PickupObjMan::Reset(void) {
-    Pickup* p;
+    Pickup* pickup;
     for (int i = 0; i < objs.count; i++) {
-        p = &objs.data[i];
-        SnapToGroundWithHint(0, p->pos);
-        p->pos[1] += p->type->yoff;
-        p->pos[1] += p->hover;
-        p->taken = 0;
+        pickup = &objs.data[i];
+        SnapToGroundWithHint(0, pickup->pos);
+        pickup->pos[1] += pickup->type->yoff;
+        pickup->pos[1] += pickup->hover;
+        pickup->taken = 0;
     }
     ResetGroups();
 }
@@ -525,19 +525,19 @@ void ResetPickups(void) {
 
 /* Helper name unproven */
 static inline void DrawPickup(int k) {
-    Pickup* p = &gPickupObjManager->objs.data[k];
-    if (p->type && p->type->handle && !p->taken) {
-        u32 col = p->type ? p->type->color : 0xFFFFFFFF;
+    Pickup* pickup = &gPickupObjManager->objs.data[k];
+    if (pickup->type && pickup->type->handle && !pickup->taken) {
+        u32 col = pickup->type ? pickup->type->color : 0xFFFFFFFF;
         int o1 = SetRenderLightColor(col);
         u32 o2 = SetRenderAmbientColor(((col >> 24) >> 1) << 24 | (((col >> 16) & 0xFF) >> 1) << 16 |
                              (((col >> 8) & 0xFF) >> 1) << 8 | ((col & 0xFF) >> 1));
         CamFrame34* x;
         SetDrawAlpha((f32)(col >> 24) / 255.0f);
-        x = &gPickupSpinFrames[((s32)p->type / 12) & 15];
-        x->pos.x = p->pos[0];
-        x->pos.y = p->pos[1];
-        x->pos.z = p->pos[2];
-        DrawWholeModel(p->type->handle, x);
+        x = &gPickupSpinFrames[((s32)pickup->type / 12) & 15];
+        x->pos.x = pickup->pos[0];
+        x->pos.y = pickup->pos[1];
+        x->pos.z = pickup->pos[2];
+        DrawWholeModel(pickup->type->handle, x);
         SetRenderLightColor(o1);
         SetRenderAmbientColor(o2);
         ResetTevAlpha();
@@ -673,15 +673,15 @@ PickupCounts CollectPickups(int player) {
                 {
                     for (int j = 0; j < g->count; j++) {
                         if (gPickupObjManager->objs.data[gPickupObjManager->groups.data[i].first + j].Live()) {
-                            Pickup* p = &gPickupObjManager->objs.data[gPickupObjManager->groups.data[i].first + j];
+                            Pickup* pickup = &gPickupObjManager->objs.data[gPickupObjManager->groups.data[i].first + j];
                             f32 l[3];
                             f32 rad;
-                            SubVec(l, p->pos, &rec->mtx.pos.x);
+                            SubVec(l, pickup->pos, &rec->mtx.pos.x);
                             RotVec(l, &rec->mtx.rot.x.x, l);
-                            rad = p->type ? p->type->radius : 0.0f;
+                            rad = pickup->type ? pickup->type->radius : 0.0f;
                             if (l[0] + rad > lo.x && l[0] - rad < hi.x && l[2] + rad > lo.y && l[2] - rad < hi.y) {
-                                p->taken = 1;
-                                res.n[p->type ? p->type->type : 6]++;
+                                pickup->taken = 1;
+                                res.n[pickup->type ? pickup->type->type : 6]++;
                                 break;
                             }
                         }
@@ -759,7 +759,7 @@ static inline int PickCoinRingSquare(int j, int i, int ny, int nx) {
 
 }  // extern "C"
 
-inline int CoinBoxPickupMaker::Make(ValueNode* n, PickupObjMan* m, const f32* params) {
+inline int CoinBoxPickupMaker::Make(ValueNode* node, PickupObjMan* m, const f32* params) {
     f32 off;
     Bound* b;
     int np;
@@ -772,14 +772,14 @@ inline int CoinBoxPickupMaker::Make(ValueNode* n, PickupObjMan* m, const f32* pa
     f32 rest;
     int (*pick)(int, int, int, int);
     int i;
-    if (!Match(n->GetName())) {
-        DebugPrint("CoinBoxPickupMaker: table name \"%s\" is not a match", n->GetName());
+    if (!Match(node->GetName())) {
+        DebugPrint("CoinBoxPickupMaker: table name \"%s\" is not a match", node->GetName());
         return 0;
     }
-    b = ParseBoundPoints(n);
+    b = ParseBoundPoints(node);
     np = b->n;
     if (np < 4 || np > 4) {
-        DebugPrint("CoinBoxPickupMaker: bound %s has %d points, should have 4", n->GetName(), np);
+        DebugPrint("CoinBoxPickupMaker: bound %s has %d points, should have 4", node->GetName(), np);
         MemFreeType1(b);
         return 0;
     }
@@ -800,7 +800,7 @@ inline int CoinBoxPickupMaker::Make(ValueNode* n, PickupObjMan* m, const f32* pa
     }
     rest = w - (f32)nx * params[0];
     pick = PickCoinRingSquare;
-    if (strcasecmp(n->GetName(), "coin_box_2") == 0) {
+    if (strcasecmp(node->GetName(), "coin_box_2") == 0) {
         pick = PickCoinRingRound;
     }
     m->BeginGroup(b, -1);
@@ -835,30 +835,30 @@ inline int SinglesPickupMaker::Match(const char* name) {
     return strncasecmp(name, "star", 4) == 0 || strncasecmp(name, "coin", 4) == 0;
 }
 
-inline int SinglesPickupMaker::Make(ValueNode* n, PickupObjMan* m, const f32* params) {
+inline int SinglesPickupMaker::Make(ValueNode* node, PickupObjMan* m, const f32* params) {
     int type;
     int id;
     Bound* b;
     int i;
-    if (!Match(n->GetName())) {
-        DebugPrint("SinglesPickupMaker: table name \"%s\" is not a match!", n->GetName());
+    if (!Match(node->GetName())) {
+        DebugPrint("SinglesPickupMaker: table name \"%s\" is not a match!", node->GetName());
         return 0;
     }
-    if (strncasecmp("star", n->GetName(), 4) == 0) {
+    if (strncasecmp("star", node->GetName(), 4) == 0) {
         type = 4;
-    } else if (strncasecmp("coin", n->GetName(), 4) == 0) {
+    } else if (strncasecmp("coin", node->GetName(), 4) == 0) {
         type = 1;
     } else {
-        DebugPrint("SinglesPickupMaker: can't find CoinAreaPickupType for table %s", n->GetName());
+        DebugPrint("SinglesPickupMaker: can't find CoinAreaPickupType for table %s", node->GetName());
         return 0;
     }
     id = -1;
     if (type == 1) {
-        sscanf(n->GetName(), "coin%d", &id);
+        sscanf(node->GetName(), "coin%d", &id);
     } else if (type == 4) {
-        sscanf(n->GetName(), "star%d", &id);
+        sscanf(node->GetName(), "star%d", &id);
     }
-    b = ParseBoundPoints(n);
+    b = ParseBoundPoints(node);
     m->BeginGroup(0, id);
     for (i = 0; i < b->n; i++) {
         m->Add(type, b->pts[i], 0.0f);
@@ -873,13 +873,13 @@ inline int PoopPickupMaker::Match(const char* name) {
     return strncasecmp(name, p, strlen(p)) == 0;
 }
 
-inline int PoopPickupMaker::Make(ValueNode* n, PickupObjMan* m, const f32* params) {
+inline int PoopPickupMaker::Make(ValueNode* node, PickupObjMan* m, const f32* params) {
     int id = -1;
     int i;
     ValueNode* c;
-    sscanf(n->GetName(), "poop_%d", &id);
+    sscanf(node->GetName(), "poop_%d", &id);
     m->BeginGroup(0, id);
-    for (i = 0; (c = n->GetChildAt(i)) != 0; i++) {
+    for (i = 0; (c = node->GetChildAt(i)) != 0; i++) {
         f32 hit = c->GetFloat("hit");
         ValPoint loc = c->GetPoint("loc");
         m->Add(1, loc, hit);

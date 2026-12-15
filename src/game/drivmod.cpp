@@ -465,7 +465,7 @@ void SetJointRotationZ(u8* helper, f32 angle);
 void DrawJointModel(u8* helper, PlainValMatrix* m);
 void ComputeJointWorldMatrix(PlainValMatrix* out, u8* helper, const PlainValMatrix* frame);
 s32 UpdateBoneTransforms(u8* skel, PlainValMatrix* bones, int n, int x);
-void DrawModelMasked(s32 model, const PlainValMatrix* m, s32 a, int b);
+void DrawModelMasked(s32 model, const PlainValMatrix* mtx, s32 a, int b);
 
 // Per-frame rider update for car state `car`: steering lean, seat frame, the body twist from yaw and roll,
 // the ragdoll step, then the posed skeleton (legs aimed by the ragdoll, hands slid along the arms, upper body

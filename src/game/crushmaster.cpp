@@ -529,10 +529,10 @@ f32 CalculateSpeedInterpolation(f32 t) {
 }
 
 int CalculateKillRating(int killer, int victim) {
-    RaceCarRec* a = GetRaceCarRec(killer);
+    RaceCarRec* race_car = GetRaceCarRec(killer);
     RaceCarRec* b = GetRaceCarRec(victim);
-    f32 d = PSVECDistance(&a->vel, &b->vel);
-    f32 sp = a->speed;
+    f32 d = PSVECDistance(&race_car->vel, &b->vel);
+    f32 sp = race_car->speed;
     f32 f = gCrushTuningValues.killDist * d + gCrushTuningValues.killSpeed * sp;
     int r = 0;
     if (f >= gCrushTuningValues.awesome) {
@@ -621,7 +621,7 @@ inline void CrushResults::Init(void) {
 
 inline void CrushMaster::LoadOverlays(void) {
     int i;
-    ValueNode* t;
+    ValueNode* node;
     layout.p = (ILayout*)LoadOverlayLayout("crushlyt.val");
     nCars = GetHumanPlayerCount();
     for (i = 0; i < nCars; i++) {
@@ -633,20 +633,20 @@ inline void CrushMaster::LoadOverlays(void) {
         cars[i].bonus = 0;
         cars[i].ClearHist();
     }
-    t = FindTable("crush_table");
-    timeout = t->GetFloat("timeout", 180.0f);
-    gCrushTuningValues.speedA = Mph(t->GetFloat("ai_speed_a", 160.0f));
-    gCrushTuningValues.speedB = Mph(t->GetFloat("ai_speed_b", 100.0f));
-    gCrushTuningValues.speedATime = t->GetFloat("ai_speed_a_time", 60.0f);
-    gCrushTuningValues.speedBTime = t->GetFloat("ai_speed_b_time", 120.0f);
-    gCrushTuningValues.alwaysRadar = t->GetBool("always_show_radar", 0);
-    gCrushTuningValues.infTurbo = t->GetBool("infinite_turbo", 0);
-    gCrushTuningValues.pointsPerKill = t->GetInt("points_per_kill", 10);
-    gCrushTuningValues.timeInSeconds = t->GetBool("show_time_in_seconds", 0);
-    gCrushTuningValues.killOk = t->GetFloat("cr_kill_ok", 10.0f);
-    gCrushTuningValues.awesome = t->GetFloat("cr_awesome", 30.0f);
-    gCrushTuningValues.killDist = t->GetFloat("killfactor_dist", 1.0f);
-    gCrushTuningValues.killSpeed = t->GetFloat("killfactor_speed", 0.2f);
+    node = FindTable("crush_table");
+    timeout = node->GetFloat("timeout", 180.0f);
+    gCrushTuningValues.speedA = Mph(node->GetFloat("ai_speed_a", 160.0f));
+    gCrushTuningValues.speedB = Mph(node->GetFloat("ai_speed_b", 100.0f));
+    gCrushTuningValues.speedATime = node->GetFloat("ai_speed_a_time", 60.0f);
+    gCrushTuningValues.speedBTime = node->GetFloat("ai_speed_b_time", 120.0f);
+    gCrushTuningValues.alwaysRadar = node->GetBool("always_show_radar", 0);
+    gCrushTuningValues.infTurbo = node->GetBool("infinite_turbo", 0);
+    gCrushTuningValues.pointsPerKill = node->GetInt("points_per_kill", 10);
+    gCrushTuningValues.timeInSeconds = node->GetBool("show_time_in_seconds", 0);
+    gCrushTuningValues.killOk = node->GetFloat("cr_kill_ok", 10.0f);
+    gCrushTuningValues.awesome = node->GetFloat("cr_awesome", 30.0f);
+    gCrushTuningValues.killDist = node->GetFloat("killfactor_dist", 1.0f);
+    gCrushTuningValues.killSpeed = node->GetFloat("killfactor_speed", 0.2f);
     spawns.count = 0;
     {
         ValueNode* sp = GetRaceEventInfo()->vals->FindChild("spawns");
@@ -745,17 +745,17 @@ inline int CrushMaster::IsPlayerDriving(int car) { return AliveAI() != 0; }
 
 extern "C" {
 void UpdateDashHelper(void);
-void DrawBlendedTextElement(const TextElem* a, const TextElem* b, const char* fmt, f32 t, ...);
-f32 GetTextElemWidth(const TextElem* e, const char* text);
+void DrawBlendedTextElement(const TextElem* orig, const TextElem* item, const char* fmt, f32 t, ...);
+f32 GetTextElemWidth(const TextElem* item, const char* text);
 }  // extern "C"
 extern "C" {
-void DrawRadar(ILayout* l, s32 tex, int car, f32 size);  // radar
-void DrawLayoutArtPart(ILayout* l, Box* b, const char* art, int part);
-void DrawTextElementf(TextElem* e, const char* fmt, ...);
-void DrawTextElemDefault(TextElem* e);
-void InterpolateTextElement(TextElem* out, const TextElem* a, const TextElem* b, f32 t);
-void PrintLayoutText(ILayout* l, const char* name, const char* fmt, ...);
-void DrawLayoutArtByName(ILayout* l, const char* box, const char* set, int part);
+void DrawRadar(ILayout* layout, s32 tex, int car, f32 size);  // radar
+void DrawLayoutArtPart(ILayout* layout, Box* b, const char* art, int part);
+void DrawTextElementf(TextElem* item, const char* fmt, ...);
+void DrawTextElemDefault(TextElem* item);
+void InterpolateTextElement(TextElem* out, const TextElem* from, const TextElem* to, f32 t);
+void PrintLayoutText(ILayout* layout, const char* name, const char* fmt, ...);
+void DrawLayoutArtByName(ILayout* layout, const char* box, const char* set, int part);
 }  // extern "C"
 
 extern "C" {
@@ -1008,7 +1008,7 @@ inline int CrushMaster::GetStartPosition(Respawn* out, int idx, int c) {
 #include "game/ease.h"
 
 extern "C" {
-static inline void UpdateTextElementFormat(ILayout* l, const char* from, const char* to, f32 t, const char* fmt, ...);
+static inline void UpdateTextElementFormat(ILayout* layout, const char* from, const char* to, f32 t, const char* fmt, ...);
 }
 
 // Helper name unproven: the kill icon column (its locals colour as an inlined body).
@@ -1099,12 +1099,12 @@ inline void CrushMaster::DrawOverlay(int view) const {
     DrawScoreOverlays(GetViewCar(view), gCrushTuningValues.pointsPerKill * (cars[car].awesome_kills + cars[car].kill_count));
 }
 
-static inline void UpdateTextElementFormat(ILayout* l, const char* from, const char* to, f32 t, const char* fmt, ...) {
-    TextElem* a = l->Find(from);
-    TextElem* b = l->Find(to);
+static inline void UpdateTextElementFormat(ILayout* layout, const char* from, const char* to, f32 t, const char* fmt, ...) {
+    TextElem* text_elem = layout->Find(from);
+    TextElem* b = layout->Find(to);
     TextElem e;
-    if (a) {
-        InterpolateTextElement(&e, a, b, t);
+    if (text_elem) {
+        InterpolateTextElement(&e, text_elem, b, t);
     } else {
         e = *b;
     }
@@ -1172,7 +1172,7 @@ inline int CrushMaster::DrawIntro(int view) {
     f32 end1 = full0 - 0.15f;
     f32 in1 = end1 - 0.8f;
     f32 full1 = in1 - 0.3f;
-    TextElem* h0 = layout.p->Find("intro_head_0");
+    TextElem* text_elem = layout.p->Find("intro_head_0");
     TextElem* h1 = layout.p->Find("intro_head_1");
     if (t < full1) {
         UpdateDashHelper();
@@ -1183,9 +1183,9 @@ inline int CrushMaster::DrawIntro(int view) {
             TextElem* body = layout.p->Find("star_body_0");
             TextElem* denom = layout.p->Find("star_body_1");
             DrawScoreOverlays(GetViewCar(view), 0);
-            if (h0 && h1 && body && denom) {
+            if (text_elem && h1 && body && denom) {
                 char buf[0x14];
-                DrawBlendedTextElement(h0, h1, GetLocalizedString("PreRaceOverlay:STARS_NEEDED"), Ease(k));
+                DrawBlendedTextElement(text_elem, h1, GetLocalizedString("PreRaceOverlay:STARS_NEEDED"), Ease(k));
                 FormatIntegerBuffer(buf, sizeof(buf), GetGradeScoreThreshold(GetPassingGrade()));
                 {
                     TextElem e = *body;
@@ -1202,9 +1202,9 @@ inline int CrushMaster::DrawIntro(int view) {
             k = LerpRange(in1, full1, 0.0f, 1.0f, t);
             body = layout.p->Find("time_body_0");
             timer = layout.p->Find("timer");
-            if (h0 && h1 && body && timer) {
+            if (text_elem && h1 && body && timer) {
                 char buf[0x14];
-                DrawBlendedTextElement(h0, h1, GetLocalizedString("PreRaceOverlay:TIME_LIMIT"), Ease(k));
+                DrawBlendedTextElement(text_elem, h1, GetLocalizedString("PreRaceOverlay:TIME_LIMIT"), Ease(k));
                 {
                     f32 left = endTime - GetWorldTime();
                     left = 0.0f > left ? 0.0f : left;
@@ -1370,15 +1370,15 @@ inline int CrushSubTaskMgr::vf1C(void) { return 0; }
 static inline void Punt(int a, int victim) {
     ValVec3 tgt;
     RVec3 imp;
-    RaceCarRec* ka;
+    RaceCarRec* race_car;
     RaceCarRec* v;
     f32 len;
-    ka = GetRaceCarRec(a);
-    f32 xv = ka->mtx.rot.z.x;
+    race_car = GetRaceCarRec(a);
+    f32 xv = race_car->mtx.rot.z.x;
     f32 ahead = 50.0f;
-    tgt.x = ka->mtx.pos.x + xv * ahead;
-    tgt.y = ka->mtx.pos.y + ka->mtx.rot.z.y * ahead;
-    tgt.z = ka->mtx.pos.z + ka->mtx.rot.z.z * ahead;
+    tgt.x = race_car->mtx.pos.x + xv * ahead;
+    tgt.y = race_car->mtx.pos.y + race_car->mtx.rot.z.y * ahead;
+    tgt.z = race_car->mtx.pos.z + race_car->mtx.rot.z.z * ahead;
     v = GetRaceCarRec(victim);
     imp.x = tgt.x - v->mtx.pos.x;
     imp.y = tgt.y - v->mtx.pos.y;

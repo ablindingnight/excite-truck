@@ -679,86 +679,86 @@ void LoadInterlude(const char* name) {
     gInterludeDuration = root->GetFloat("duration");
     int order = 0;
     for (int i = 0;; i++) {
-        ValueNode* n = root->GetChildAt(i);
-        if (!n) {
+        ValueNode* node = root->GetChildAt(i);
+        if (!node) {
             break;
         }
-        if (strcmp(n->GetName(), "action") != 0) {
+        if (strcmp(node->GetName(), "action") != 0) {
             continue;
         }
         if (gInterludeEventCount >= 64) {
             GamePanic("intrlude: too many events!");
         }
         InterludeEvent* e = &gInterludeActionList[gInterludeEventCount++];
-        int type = n->GetEnum("type", gInterludeEventTypeNames);
+        int type = node->GetEnum("type", gInterludeEventTypeNames);
         e->type = type;
-        e->time = TruncateToHundredths(n->GetFloat("t", last));
-        e->time = TruncateToHundredths(e->time + n->GetFloat("dt", 0.0f));
+        e->time = TruncateToHundredths(node->GetFloat("t", last));
+        e->time = TruncateToHundredths(e->time + node->GetFloat("dt", 0.0f));
         if (!FloatsNearlyEqual(e->time, last)) {
             order = 0;
         }
-        order = e->order = n->GetInt("order", order + 1);
+        order = e->order = node->GetInt("order", order + 1);
         last = e->time;
         switch (type) {
         case kIlEventDebug:
-            strncpy(((DebugEvent*)e)->msg, n->GetValue("msg"), 0x17);
+            strncpy(((DebugEvent*)e)->msg, node->GetValue("msg"), 0x17);
             break;
         case kIlEventCamera: {
             CamEvent* c = (CamEvent*)e;
-            f32 fov = n->GetFloat("fov", 90.0f);
+            f32 fov = node->GetFloat("fov", 90.0f);
             c->fov = 0.017453292f * fov;
-            const ValVec3& o = n->GetVec3("origin");
+            const ValVec3& o = node->GetVec3("origin");
             c->origin.x = o.x;
             c->origin.y = o.y;
             c->origin.z = o.z;
             // Bound here, not in a helper: retail keeps this result right below o's on the stack.
-            const ValVec3& dir = n->GetVec3("dir");
+            const ValVec3& dir = node->GetVec3("dir");
             SetRotVec(&c->rot, dir);
-            c->v = n->GetVec3Or("v", ValV3(0.0f, 0.0f, 0.0f));
-            c->av = n->GetVec3Or("av", ValV3(0.0f, 0.0f, 0.0f));
-            c->end = TruncateToHundredths(c->time + n->GetFloat("duration", 9999.0f));
-            c->accel = n->GetBool("accel", 1);
-            c->target = GetSingleCarFromMask(ParseWhoList(n->GetString("who", "nobody")));
-            c->camType = GetEnumOr(n, "camera_type", gInterludeCameraTypeNames, 0);
-            c->interpType = GetEnumOr(n, "interp_type", gInterludeInterpTypeNames, 1);
-            c->interpTime = n->GetFloat("interp_time", 0.0f);
+            c->v = node->GetVec3Or("v", ValV3(0.0f, 0.0f, 0.0f));
+            c->av = node->GetVec3Or("av", ValV3(0.0f, 0.0f, 0.0f));
+            c->end = TruncateToHundredths(c->time + node->GetFloat("duration", 9999.0f));
+            c->accel = node->GetBool("accel", 1);
+            c->target = GetSingleCarFromMask(ParseWhoList(node->GetString("who", "nobody")));
+            c->camType = GetEnumOr(node, "camera_type", gInterludeCameraTypeNames, 0);
+            c->interpType = GetEnumOr(node, "interp_type", gInterludeInterpTypeNames, 1);
+            c->interpTime = node->GetFloat("interp_time", 0.0f);
             break;
         }
         case kIlEventEffect:  // no fields to read (retail's jump table sends 2 straight to the loop step, not to the default)
             break;
         case kIlEventSound: {
             SoundEvent* s = (SoundEvent*)e;
-            s->sample = n->GetInt("sample", -1);
-            s->soundType = GetEnumOr(n, "sound_type", gInterludeSoundTypeNames, 0);
-            s->overlap = n->GetBool("overlap", 1);
-            s->imm = n->GetBool("immediate", 0);
+            s->sample = node->GetInt("sample", -1);
+            s->soundType = GetEnumOr(node, "sound_type", gInterludeSoundTypeNames, 0);
+            s->overlap = node->GetBool("overlap", 1);
+            s->imm = node->GetBool("immediate", 0);
             break;
         }
         case kIlEventTeleport: {
             TeleportEvent* t = (TeleportEvent*)e;
-            t->speed = n->GetFloat("speed", 0.0f);
-            strcpy(t->who, n->GetString("who", "all"));
+            t->speed = node->GetFloat("speed", 0.0f);
+            strcpy(t->who, node->GetString("who", "all"));
             t->mask = ParseWhoList(t->who);
-            strcpy(t->except, n->GetString("except", "nobody"));
+            strcpy(t->except, node->GetString("except", "nobody"));
             t->mask &= ~ParseWhoList(t->except);
-            t->where = n->GetEnum("where", gInterludeWhereNames);
+            t->where = node->GetEnum("where", gInterludeWhereNames);
             switch (t->where) {
             case kIlWhereEntry:
-                t->pt.x = n->GetFloat("offset", 0.0f);
-                t->pt.y = n->GetFloat("spacing", 0.0f);
-                t->yaw = n->GetFloat("yaw", 0.0f);
+                t->pt.x = node->GetFloat("offset", 0.0f);
+                t->pt.y = node->GetFloat("spacing", 0.0f);
+                t->yaw = node->GetFloat("yaw", 0.0f);
                 break;
             case kIlWhereWorldPt: {
                 // The point objects are all temporaries, so retail's stack holds them in statement order:
                 // result, the by-value default (the `def` parameter of GetPointOr), then the default built in place.
-                CopyP(&t->pt, n->GetPoint("pt"));
-                t->yaw = n->GetFloat("yaw");
-                CopyP(&t->offset, n->GetPointOr("offset", ValPoint(V2C(0.0f, 0.0f))));
+                CopyP(&t->pt, node->GetPoint("pt"));
+                t->yaw = node->GetFloat("yaw");
+                CopyP(&t->offset, node->GetPointOr("offset", ValPoint(V2C(0.0f, 0.0f))));
                 break;
             }
             case kIlWhereStart: {
-                t->yaw = n->GetFloat("yaw", 0.0f);
-                CopyP(&t->pt, n->GetPointOr("offset", ValPoint(V2C(0.0f, 0.0f))));
+                t->yaw = node->GetFloat("yaw", 0.0f);
+                CopyP(&t->pt, node->GetPointOr("offset", ValPoint(V2C(0.0f, 0.0f))));
                 break;
             }
             default:
@@ -769,17 +769,17 @@ void LoadInterlude(const char* name) {
         }
         case kIlEventThink: {
             ThinkEvent* t = (ThinkEvent*)e;
-            strcpy(t->who, n->GetString("who", "all"));
+            strcpy(t->who, node->GetString("who", "all"));
             t->mask = ParseWhoList(t->who);
-            strcpy(t->except, n->GetString("except", "nobody"));
+            strcpy(t->except, node->GetString("except", "nobody"));
             t->mask &= ~ParseWhoList(t->except);
-            t->kind = n->GetEnum("how", gInterludeHowNames);
-            t->speed = n->GetFloat("speed", 0.0f);
-            t->x = n->GetFloat("lat", 0.0f);
-            t->z = n->GetFloat("lon", 0.0f);
-            t->param = n->GetInt("param", 0);
+            t->kind = node->GetEnum("how", gInterludeHowNames);
+            t->speed = node->GetFloat("speed", 0.0f);
+            t->x = node->GetFloat("lat", 0.0f);
+            t->z = node->GetFloat("lon", 0.0f);
+            t->param = node->GetInt("param", 0);
             if (t->kind == kIlHowTarget) {
-                ValPoint p = CopyValPoint(n->GetPoint("pt"));
+                ValPoint p = CopyValPoint(node->GetPoint("pt"));
                 t->x = p.x;
                 t->z = p.y;
             }
@@ -787,14 +787,14 @@ void LoadInterlude(const char* name) {
         }
         case kIlEventWait: {
             WaitEvent* w = (WaitEvent*)e;
-            w->kind = n->GetEnum("what", gInterludeWhatNames);
-            strcpy(w->who, n->GetString("who", "all"));
+            w->kind = node->GetEnum("what", gInterludeWhatNames);
+            strcpy(w->who, node->GetString("who", "all"));
             w->mask = ParseWhoList(w->who);
-            strcpy(w->except, n->GetString("except", "nobody"));
+            strcpy(w->except, node->GetString("except", "nobody"));
             w->mask &= ~ParseWhoList(w->except);
             switch (w->kind) {
             case kIlWhatCrossPt: {
-                w->pt = n->GetVec3("pt");  // a plain temporary (retail: below the bound results)
+                w->pt = node->GetVec3("pt");  // a plain temporary (retail: below the bound results)
                 break;
             }
             default:
@@ -805,8 +805,8 @@ void LoadInterlude(const char* name) {
         }
         case kIlEventText: {
             TextEvent* t = (TextEvent*)e;
-            strncpy(t->text, n->GetValue("msg"), 0x1FF);
-            strncpy(t->title, n->GetString("title", ""), 0xFF);
+            strncpy(t->text, node->GetValue("msg"), 0x1FF);
+            strncpy(t->title, node->GetString("title", ""), 0xFF);
             break;
         }
         default:
@@ -922,11 +922,11 @@ public:
 
 extern "C" {
 IRacer* GetDeityCar(int i);
-void SetCarSteerInput(ICar* car, f32 v);  // steer
-void SetCarThrottle(ICar* car, f32 v);  // gas
-void SetCarBrake(ICar* car, f32 v);  // brake
-void SetCarClutchEngagement(ICar* car, f32 v);
-void SetCarHandbrake(ICar* car, f32 v);
+void SetCarSteerInput(ICar* car, f32 steer);  // steer
+void SetCarThrottle(ICar* car, f32 throttle);  // gas
+void SetCarBrake(ICar* car, f32 brake);  // brake
+void SetCarClutchEngagement(ICar* car, f32 engagement);
+void SetCarHandbrake(ICar* car, f32 handbrake);
 void fn_8018ADEC(ICar* car);
 void SampleIdealLineAhead(LineFollower* f, f32 d, V2* outPos, V2* outDir, f32* outSpeed, void* outIl);
 f32 CalculateCatchupAcceleration(IMotion* m);

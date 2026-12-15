@@ -78,24 +78,24 @@ s32 LoadUMatRoadTexture(const char* name) { return LoadOptionalTexture(name); }
 
 void ForgetRoadTexture(s32* tex) { ForgetOptionalTexture(tex); }
 
-int IsIncludeDirective(ValueNode* n) { return !strcasecmp("include", n->GetName()); }
+int IsIncludeDirective(ValueNode* node) { return !strcasecmp("include", node->GetName()); }
 
-int IsGlobalParametersNode(ValueNode* n) { return !strcasecmp("global_parameters", n->GetName()); }
+int IsGlobalParametersNode(ValueNode* node) { return !strcasecmp("global_parameters", node->GetName()); }
 
-int IsUnifiedMaterialSet(ValueNode* n) { return !strcasecmp("unified_material_set", n->GetName()); }
+int IsUnifiedMaterialSet(ValueNode* node) { return !strcasecmp("unified_material_set", node->GetName()); }
 
 ValueTable* fn_802B561C(TableLoader f, const char* name);
 
 void LoadMaterialTable(const char* name) {
-    ValueTable* t = fn_802B561C(TryLoadValueTable, name);
-    if (t) {
-        ValueNode* n;
-        *gUMatTables.Next() = t;
-        for (int i = 0; (n = t->GetChild(i)) != 0; i++) {
-            if (IsIncludeDirective(n)) {
-                LoadMaterialTable(n->GetValue("name"));
-            } else if (IsGlobalParametersNode(n) && !gUMatGlobalParams) {
-                gUMatGlobalParams = n;
+    ValueTable* table = fn_802B561C(TryLoadValueTable, name);
+    if (table) {
+        ValueNode* node;
+        *gUMatTables.Next() = table;
+        for (int i = 0; (node = table->GetChild(i)) != 0; i++) {
+            if (IsIncludeDirective(node)) {
+                LoadMaterialTable(node->GetValue("name"));
+            } else if (IsGlobalParametersNode(node) && !gUMatGlobalParams) {
+                gUMatGlobalParams = node;
             }
         }
     } else {
@@ -105,20 +105,20 @@ void LoadMaterialTable(const char* name) {
 
 ValueTable* fn_802B561C(TableLoader f, const char* name) { return f(name); }
 
-void InitUMatFromNode(UMat* m, ValueNode* n) {
-    m->name = n->GetValue("name");
-    CreateGMaterial(n, n->FindChild("ground_tex_params"));
-    AddSetPlacer(n);
+void InitUMatFromNode(UMat* m, ValueNode* node) {
+    m->name = node->GetValue("name");
+    CreateGMaterial(node, node->FindChild("ground_tex_params"));
+    AddSetPlacer(node);
     m->material = FindGMatByName(m->name);
     m->set_placer = FindSetPlacerByName(m->name);
-    const char* def = n->GetString("road_tex", "");
+    const char* def = node->GetString("road_tex", "");
     for (int k = 0; k < 4; k++) {
         char key[32];
         SafeSprintf(key, sizeof(key), "road_tex%d", k + 1);
-        m->road[k].name = n->GetString(key, def);
+        m->road[k].name = node->GetString(key, def);
         m->road[k].tex = fn_802B110C(LoadUMatRoadTexture, m->road[k].name);
     }
-    const char* sky = n->GetString("sky_model", 0);
+    const char* sky = node->GetString("sky_model", 0);
     void* model = sky ? fn_802B2C34(LoadModelInfo, sky) : 0;
     if (model) {
         m->sky = GetOrCreateModelInstance(sky, model, 0, 0);
@@ -163,11 +163,11 @@ void FreeUMats(void) {
 
 void LoadUMats(void) {
     for (int i = 0; i < gUMatTables.count; i++) {
-        ValueTable* t = gUMatTables.data[i];
-        ValueNode* n;
-        for (int j = 0; (n = t->GetChild(j)) != 0; j++) {
-            if (IsUnifiedMaterialSet(n)) {
-                InitUMatFromNode(gUMats.Next(), n);
+        ValueTable* table = gUMatTables.data[i];
+        ValueNode* node;
+        for (int j = 0; (node = table->GetChild(j)) != 0; j++) {
+            if (IsUnifiedMaterialSet(node)) {
+                InitUMatFromNode(gUMats.Next(), node);
             }
         }
     }

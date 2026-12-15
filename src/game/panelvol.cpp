@@ -142,8 +142,8 @@ s16* GetVolumeGroundHint(CollVolume* v);
 void SetVec3Xyz(RVec3* v, f32 x, f32 y, f32 z);
 void SetCollVolumeMatrix(CollVolume* v, const RMtx* m);
 void MoveFrameLocal(RMtx* m, const RVec3* v);
-void UpdateSphereCenter(CollShape* s, const RVec3* c);
-u32 GetCollisionShapeType(CollShape* s);
+void UpdateSphereCenter(CollShape* shape, const RVec3* c);
+u32 GetCollisionShapeType(CollShape* shape);
 CollShape* GetCollVolumeShape(CollVolume* v, int i);
 void ScaleVector(RVec3* out, const RVec3* v, f32 s);
 void SetCollVolumeOffset(CollVolume* v, const RVec3* off);
@@ -214,9 +214,9 @@ static inline void SetupPanel(PanelVol* p, RigidBody* car, s32 part, const RVec3
     SetCollVolumeOffset(p, off);
     Vec3Storage neg;
     ScaleVector(&neg, off, kNegate);
-    CollShape* s = GetCollVolumeShape(p, 0);
-    if (s && GetCollisionShapeType(s) == 'SPHR') {
-        UpdateSphereCenter(s, &neg);
+    CollShape* shape = GetCollVolumeShape(p, 0);
+    if (shape && GetCollisionShapeType(shape) == 'SPHR') {
+        UpdateSphereCenter(shape, &neg);
     }
     RMtx m;
     CopyMatrix34(&m, car->World());
@@ -367,17 +367,17 @@ void MoveFrameLocal(RMtx* m, const RVec3* v) {
     m->pos.z = m->pos.z + t.z;
 }
 
-void UpdateSphereCenter(CollShape* s, const RVec3* c) {
-    SphereShape* sp = (SphereShape*)s;
-    sp->center.x = c->x;
-    sp->center.y = c->y;
-    sp->center.z = c->z;
-    if (sp->owner) {
-        AddCollVolumeOffset((u8*)sp->owner, &sp->center);
+void UpdateSphereCenter(CollShape* shape, const RVec3* c) {
+    SphereShape* sphere = (SphereShape*)shape;
+    sphere->center.x = c->x;
+    sphere->center.y = c->y;
+    sphere->center.z = c->z;
+    if (sphere->owner) {
+        AddCollVolumeOffset((u8*)sphere->owner, &sphere->center);
     }
 }
 
-u32 GetCollisionShapeType(CollShape* s) { return s->type; }
+u32 GetCollisionShapeType(CollShape* shape) { return shape->type; }
 
 CollShape* GetCollVolumeShape(CollVolume* v, int i) {
     if (i >= 0 && i < v->nAdded) {
@@ -445,8 +445,8 @@ void PanelVol::Init(BodyDesc* d) {
     c.x = 0.0f;
     a.y = 0.0f;
     b.z = 0.0f;
-    CollShape* s = new (PanelAllocTag<PanelVol>::text) RagdollShape(&mtx, strip, this, PanelShapeRadius());
-    AddShape(s);
+    CollShape* shape = new (PanelAllocTag<PanelVol>::text) RagdollShape(&mtx, strip, this, PanelShapeRadius());
+    AddShape(shape);
     b1E8 = 0;
 }
 

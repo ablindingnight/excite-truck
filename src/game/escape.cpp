@@ -31,7 +31,7 @@
 // Camera: common.h's PlainValMatrix.
 extern "C" {
 void PlayNextSound(void);
-void ResetTransformMatrix(PlainValMatrix* cam);
+void ResetTransformMatrix(PlainValMatrix* xform);
 void DrawDashSolidRect(u32 color, f32 x, f32 y, f32 w, f32 h);
 void DrawLayoutTextF(ILayout* layout, const char* name, const char* fmt, ...);
 void DrawLayoutArtPart(ILayout* layout, GartElem* item, const char* set, int index);

@@ -60,10 +60,10 @@ void InitializeLineParams(LineParams* p) {
     p->curvT = 0.0f;
 }
 
-void ParseLookaheadParams(LineParams* p, ValueNode* t) {
+void ParseLookaheadParams(LineParams* p, ValueNode* node) {
     ValueNode* n;
     InitializeLineParams(p);
-    n = t->FindChild("lookahead");
+    n = node->FindChild("lookahead");
     if (n) {
         p->minT = n->GetFloat("min_t", p->minT);
         p->maxT = n->GetFloat("max_t", p->maxT);
@@ -74,16 +74,16 @@ void ParseLookaheadParams(LineParams* p, ValueNode* t) {
 }
 
 // Stripped by the linker; keeps its literals in place.
-ValueNode* fn_8013BD5C_exit(ValueNode* t) {
-    ValueNode* n = t->FindChild("lineinfo");
+ValueNode* fn_8013BD5C_exit(ValueNode* node) {
+    ValueNode* n = node->FindChild("lineinfo");
     return n ? n->FindChild("exit_path") : 0;
 }
 
-LineInfo* CreateLineInfo(ValueNode* t, const char* name) {
+LineInfo* CreateLineInfo(ValueNode* node, const char* name) {
     LineInfo* li = new ("LineInfo") LineInfo;
     SafeStrCopy(li->name, name, 64);
-    li->exc.Load(t->FindChild("exceptions"));
-    ParseLookaheadParams(&li->params, t);
+    li->exc.Load(node->FindChild("exceptions"));
+    ParseLookaheadParams(&li->params, node);
     li->extra = 0;
     return li;
 }
@@ -117,18 +117,18 @@ extern "C" {
 /* Helper name unproven: builds a track's line info from lineinfo.val, or the default one. */
 static inline LineInfo* LoadLineInfo(const char* name) {
     LineInfo* li = 0;
-    ValueTable* t = TryLoadValueTable("lineinfo.val");
-    if (t) {
+    ValueTable* table = TryLoadValueTable("lineinfo.val");
+    if (table) {
         char buf[0x80];
         char* key = ExtractFilenameFromPath(buf, 0x80, name);
-        ValueNode* n = t->HasChild(key) ? t->FindChild(key) : 0;
-        if (n) {
+        ValueNode* node = table->HasChild(key) ? table->FindChild(key) : 0;
+        if (node) {
             DebugPrint("lineinfo: using table %s", key);
         } else {
-            n = GetEmptyValueNode();
+            node = GetEmptyValueNode();
         }
-        li = CreateLineInfo(n, name);
-        FreeValueTable(t);
+        li = CreateLineInfo(node, name);
+        FreeValueTable(table);
     }
     if (!li) {
         li = CreateLineInfoStruct(name);

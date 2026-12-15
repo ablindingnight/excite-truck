@@ -328,14 +328,14 @@ void InitializeTerrainTrails(void) {
     memset(gTerrainTrails, 0, sizeof(gTerrainTrails));
     for (i = 0; i < 8; i++) {
         char buf[32];
-        ValueNode* t;
+        ValueNode* node;
         SafeSprintf(buf, sizeof(buf), "terrain_%d", i);
-        t = FindTrackEffectNode(buf);
-        if (t) {
-            t = t->FindChild("trail");
+        node = FindTrackEffectNode(buf);
+        if (node) {
+            node = node->FindChild("trail");
         }
-        if (t) {
-            gTerrainTrails[i] = CreateTrailSystem(t);
+        if (node) {
+            gTerrainTrails[i] = CreateTrailSystem(node);
         }
     }
     RegisterEfxCallback(EmitWheelTrails);

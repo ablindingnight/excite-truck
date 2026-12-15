@@ -97,7 +97,7 @@ public:
 };
 
 extern "C" {
-void LoadPhobConfig(PhobConfig* c, ValueNode* t);
+void LoadPhobConfig(PhobConfig* c, ValueNode* node);
 void LoadPhobConfigByName(PhobConfig* c, const char* name);
 SpawnPhob* SpawnMutPhob(int model, int chunk, const SoXform* xf, const SoVec* offset, const PhobConfig* c, SObj* obj);
 }
@@ -228,24 +228,24 @@ void HandleCarHitSObj(SObj* obj, const SoVec* pos, CarBody* car) {
     }
 }
 
-int SetTriggerMinSpeed(SoTrigger* s, ValueNode* t) {
-    if (t) {
+int SetTriggerMinSpeed(SoTrigger* s, ValueNode* node) {
+    if (node) {
         s->enabled = 1;
-        s->minSpeed = t->GetFloat("min_speed", 0.0f);
+        s->minSpeed = node->GetFloat("min_speed", 0.0f);
     } else {
         s->enabled = 0;
     }
     return s->enabled;
 }
 
-void ParseEffectParameters(SoEffects* s, ValueNode* t) {
-    if (SetTriggerMinSpeed(s, t)) {
+void ParseEffectParameters(SoEffects* s, ValueNode* node) {
+    if (SetTriggerMinSpeed(s, node)) {
         s->count = 0;
         s->effects[s->count].id = -1;
         for (s->count++; s->count < 4; s->count++) {
             char key[0x20];
             SafeSprintf(key, 0x20, "effect%d", s->count);
-            ValueNode* e = t->FindChild(key);
+            ValueNode* e = node->FindChild(key);
             if (!e) {
                 break;
             }
@@ -255,22 +255,22 @@ void ParseEffectParameters(SoEffects* s, ValueNode* t) {
     }
 }
 
-void ParseSpawnConfig(SoSpawn* s, ValueNode* t) {
-    if (SetTriggerMinSpeed(s, t)) {
-        if (t->Has("phob_config")) {
-            LoadPhobConfigByName(&s->config, t->GetValue("phob_config"));
+void ParseSpawnConfig(SoSpawn* s, ValueNode* node) {
+    if (SetTriggerMinSpeed(s, node)) {
+        if (node->Has("phob_config")) {
+            LoadPhobConfigByName(&s->config, node->GetValue("phob_config"));
         } else {
-            LoadPhobConfig(&s->config, t);
+            LoadPhobConfig(&s->config, node);
         }
-        s->config.effect = t->GetInt("effect_id", -1);
-        s->model = mrModelLoad(t->GetValue("model"), 0, 0);
+        s->config.effect = node->GetInt("effect_id", -1);
+        s->model = mrModelLoad(node->GetValue("model"), 0, 0);
         for (s->count = 0; s->count < 12; s->count++) {
             char key[0x20];
             SafeSprintf(key, 0x20, "chunk%d", s->count + 1);
-            if (!t->FindChild(key)) {
+            if (!node->FindChild(key)) {
                 break;
             }
-            ValueNode* c = t->FindChild(key);
+            ValueNode* c = node->FindChild(key);
             SoChunk* k = &s->chunks[s->count];
             k->offset = c->GetVec3Or("offset", ValV3(0.0f, 0.0f, 0.0f));
             k->throwVel = c->GetVec3Or("throw", ValV3(0.0f, 0.0f, 0.0f));
@@ -300,11 +300,11 @@ void ParseSpawnConfig(SoSpawn* s, ValueNode* t) {
     }
 }
 
-void ProcessEventElement(ValueNode* t) {
+void ProcessEventElement(ValueNode* node) {
     SoEvent* e = &gSoEvents[gSoEventCount];
-    e->id = t->GetIntValue("id");
-    ParseEffectParameters(&e->effect, t->FindChild("effect"));
-    ParseSpawnConfig(&e->spawn, t->FindChild("spawn"));
+    e->id = node->GetIntValue("id");
+    ParseEffectParameters(&e->effect, node->FindChild("effect"));
+    ParseSpawnConfig(&e->spawn, node->FindChild("spawn"));
     gSoEventCount++;
 }
 
@@ -312,9 +312,9 @@ void ProcessSoEventEntries(const char* file) {
     ValueTable* table = TryLoadValueTable(file);
     if (table) {
         for (int i = 0; table->GetChild(i); i++) {
-            ValueNode* t = table->GetChild(i);
-            if (strncmp(t->GetName(), "soevent", 7) == 0) {
-                ProcessEventElement(t);
+            ValueNode* node = table->GetChild(i);
+            if (strncmp(node->GetName(), "soevent", 7) == 0) {
+                ProcessEventElement(node);
             }
         }
         FreeValueTable(table);

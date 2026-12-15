@@ -90,24 +90,24 @@ extern "C" {
 void UpdateDashHelper(void);
 }  // extern "C"
 extern "C" {
-void DrawBlendedTextElement(const TextElem* a, const TextElem* b, const char* fmt, f32 t, ...);
-f32 GetTextElemWidth(const TextElem* e, const char* text);
-void DrawLayoutArtByName(ILayout* l, const char* box, const char* set, int part);
+void DrawBlendedTextElement(const TextElem* orig, const TextElem* item, const char* fmt, f32 t, ...);
+f32 GetTextElemWidth(const TextElem* item, const char* text);
+void DrawLayoutArtByName(ILayout* layout, const char* box, const char* set, int part);
 }  // extern "C"
 f32 Remap(float, float, float, float, float);
 extern "C" {
-void DrawLayoutArtPart(ILayout* l, Box* b, const char* art, int part);
-void DrawTextElementf(TextElem* e, const char* fmt, ...);
-void DrawTextElemDefault(TextElem* e);
+void DrawLayoutArtPart(ILayout* layout, Box* b, const char* art, int part);
+void DrawTextElementf(TextElem* item, const char* fmt, ...);
+void DrawTextElemDefault(TextElem* item);
 }  // extern "C"
 void DrawText(ILayout*, const char*);
 extern "C" {
-void PrintLayoutText(ILayout* l, const char* name, const char* fmt, ...);
+void PrintLayoutText(ILayout* layout, const char* name, const char* fmt, ...);
 }
 
 // Respawn, CarPlace: game/respawn.h.
 extern "C" {
-void DrawWholeModel(s32 model, const ValMatrix* m);
+void DrawWholeModel(s32 model, const ValMatrix* frame);
 void UpdateRingSet(void);
 int HasGreenFlagStarted(void);
 }  // extern "C"
@@ -276,7 +276,7 @@ struct ArenaTimer {
     void Set(f32 t);
     void Reset(void);
     f32 Get(void);
-    void Draw(class ILayout* l) const;
+    void Draw(class ILayout* layout) const;
     int Expired(void) { return t <= 0.0f; }
     f32 t;      // offset 0x0
     f32 limit;  // offset 0x4
@@ -420,7 +420,7 @@ public:
     virtual void RespawnCarNearPlace(int car, int b);
     virtual int GetRespawn(int car, struct Respawn* r, int c);
     virtual int CheckCarStuck(int car, u8* out);
-    void PadStuck(int car, RaceCarRec* c);
+    void PadStuck(int car, RaceCarRec* race_car);
     void DrawRings(void) const;
     PlayerList players;       // offset 0x4
     Arena arena;              // offset 0x30
@@ -535,13 +535,13 @@ inline void Arena::Setup(ValueNode* cfg) {
     SafeSprintf(name, 0x1E, "object_file_0");
     sets = new ("rc_object_sets") RArray<ObjSet>(CountFiles(cfg), "rc_object_files");
     while (cfg->Has(name)) {
-        ValueTable* t = TryLoadValueTable(cfg->GetValue(name));
-        if (t) {
-            ValueNode* n;
-            for (int i = 0; (n = t->GetChild(i)) != 0; i++) {
-                sets->Add()->Load(n, &dynos.t);
+        ValueTable* table = TryLoadValueTable(cfg->GetValue(name));
+        if (table) {
+            ValueNode* node;
+            for (int i = 0; (node = table->GetChild(i)) != 0; i++) {
+                sets->Add()->Load(node, &dynos.t);
             }
-            FreeValueTable(t);
+            FreeValueTable(table);
         } else {
             DebugPrint("FreestyleArenaMaster: can't load object file '%s'. Object load ceased.", name);
             return;
@@ -581,23 +581,23 @@ inline int Arena::CountRingSets(void) {
     int found;
     int n = 0;
     if (cfg->Has(key)) {
-        ValueTable* t = TryLoadValueTable(cfg->GetValue(key));
-        if (t) {
+        ValueTable* table = TryLoadValueTable(cfg->GetValue(key));
+        if (table) {
             do {
                 char prefix[0x1E];
                 int i;
                 found = 0;
                 SafeSprintf(prefix, 0x1E, "set_%i_", n);
-                for (i = 0; t->GetChild(i) != 0; i++) {
-                    if (!strcmp(t->GetChild(i)->GetName(), "ring_set") &&
-                        strstr(t->GetChild(i)->GetValue("name"), prefix)) {
+                for (i = 0; table->GetChild(i) != 0; i++) {
+                    if (!strcmp(table->GetChild(i)->GetName(), "ring_set") &&
+                        strstr(table->GetChild(i)->GetValue("name"), prefix)) {
                         found = 1;
                         n++;
                         break;
                     }
                 }
             } while (found);
-            FreeValueTable(t);
+            FreeValueTable(table);
         }
     }
     return n;
@@ -605,11 +605,11 @@ inline int Arena::CountRingSets(void) {
 template <> inline int RArray<ObjSet>::Count(void) { return this->count; }
 
 static inline int CountInfos(ValueNode* set) {
-    ValueNode* c;
+    ValueNode* node;
     int n = 0;
     int i;
-    for (i = 0; (c = set->GetChildAt(i)) != 0; i++) {
-        if (!strcasecmp(c->GetName(), "object") && strcasecmp(c->GetValue("dyno"), "teleport")) {
+    for (i = 0; (node = set->GetChildAt(i)) != 0; i++) {
+        if (!strcasecmp(node->GetName(), "object") && strcasecmp(node->GetValue("dyno"), "teleport")) {
             n++;
         }
     }
@@ -617,11 +617,11 @@ static inline int CountInfos(ValueNode* set) {
 }
 
 static inline int CountTeles(ValueNode* set) {
-    ValueNode* c;
+    ValueNode* node;
     int n = 0;
     int i;
-    for (i = 0; (c = set->GetChildAt(i)) != 0; i++) {
-        if (!strcasecmp(c->GetName(), "object") && !strcasecmp(c->GetValue("dyno"), "teleport")) {
+    for (i = 0; (node = set->GetChildAt(i)) != 0; i++) {
+        if (!strcasecmp(node->GetName(), "object") && !strcasecmp(node->GetValue("dyno"), "teleport")) {
             n++;
         }
     }
@@ -629,18 +629,18 @@ static inline int CountTeles(ValueNode* set) {
 }
 
 u8 ObjSet::Load(ValueNode* set, ValueTable** dynos) {
-    ValueNode* c;
+    ValueNode* node;
     infos = new ("ObjectInfo") IArray<ObjInfo>(CountInfos(set), "rc_object_info");
     teles = new ("ObjectTeleport") IArray<ObjTeleport>(CountTeles(set), "rc_object_teleport");
     u8 ok = 1;
     {
-        for (int i = 0; (c = set->GetChildAt(i)) != 0; i++) {
-            if (strcmp(c->GetName(), "object")) {
+        for (int i = 0; (node = set->GetChildAt(i)) != 0; i++) {
+            if (strcmp(node->GetName(), "object")) {
                 continue;
             }
-            if (strcmp(c->GetValue("dyno"), "teleport")) {
+            if (strcmp(node->GetValue("dyno"), "teleport")) {
                 ObjInfo* o = infos->Add();
-                const char* dyno = c->GetValue("dyno");
+                const char* dyno = node->GetValue("dyno");
                 int j;
                 ValueNode* d;
                 for (j = 0; (d = (*dynos)->GetChild(j)) != 0; j++) {
@@ -660,18 +660,18 @@ u8 ObjSet::Load(ValueNode* set, ValueTable** dynos) {
                     o->type = 1;
                     o->model = mrModelLoad(d->GetValue("model"), 0, 0);
                 }
-                o->mtx = c->GetMatrix("unfloat_frame64");
+                o->mtx = node->GetMatrix("unfloat_frame64");
                 o->loaded = 1;
                 if (!o->loaded) {
                     ok = 0;
                 }
-            } else if (!strcmp(c->GetValue("dyno"), "teleport")) {
+            } else if (!strcmp(node->GetValue("dyno"), "teleport")) {
                 ObjTeleport* t = teles->Add();
-                if (strcmp(c->GetValue("dyno"), "teleport")) {
+                if (strcmp(node->GetValue("dyno"), "teleport")) {
                     GamePanic("Trying to load non-teleport object as teleport");
                 }
-                t->mtx = c->GetMatrix("unfloat_frame64");
-                t->radius = c->GetFloat("radius", 80.0f);
+                t->mtx = node->GetMatrix("unfloat_frame64");
+                t->radius = node->GetFloat("radius", 80.0f);
                 t->valid = 1;
                 if (!t->valid) {
                     ok = 0;
@@ -1297,7 +1297,7 @@ inline int RingChalMaster::DrawIntro(int view) {
     f32 end1 = full0 - 0.15f;
     f32 in1 = end1 - 0.8f;
     f32 full1 = in1 - 0.3f;
-    TextElem* h0 = layout->Find("intro_head_0");
+    TextElem* text_elem = layout->Find("intro_head_0");
     TextElem* h1 = layout->Find("intro_head_1");
     if (t < full1) {
         UpdateDashHelper();
@@ -1308,9 +1308,9 @@ inline int RingChalMaster::DrawIntro(int view) {
             TextElem* body = layout->Find("star_body_0");
             TextElem* denom = layout->Find("star_body_1");
             DrawScoreOverlays(GetViewCar(view), 0);
-            if (h0 && h1 && body && denom) {
+            if (text_elem && h1 && body && denom) {
                 char buf[0x14];
-                DrawBlendedTextElement(h0, h1, GetLocalizedString("PreRaceOverlay:STARS_NEEDED"), Ease(k));
+                DrawBlendedTextElement(text_elem, h1, GetLocalizedString("PreRaceOverlay:STARS_NEEDED"), Ease(k));
                 FormatIntegerBuffer(buf, sizeof(buf), GetGradeScoreThreshold(GetPassingGrade()));
                 {
                     TextElem e;
@@ -1327,9 +1327,9 @@ inline int RingChalMaster::DrawIntro(int view) {
             k = LerpRange(in1, full1, 0.0f, 1.0f, t);
             TextElem* body = layout->Find("time_body_0");
             timer = layout->Find("timer");
-            if (h0 && h1 && body && timer) {
+            if (text_elem && h1 && body && timer) {
                 char buf[0x14];
-                DrawBlendedTextElement(h0, h1, GetLocalizedString("PreRaceOverlay:TIME_LIMIT"), Ease(k));
+                DrawBlendedTextElement(text_elem, h1, GetLocalizedString("PreRaceOverlay:TIME_LIMIT"), Ease(k));
                 FormatRaceTime(buf, sizeof(buf), arena.timer.t);
                 {
                     TextElem e;
@@ -1513,7 +1513,7 @@ static inline int TeleCheck(Arena& arena, PlayerData* p, u8* out) {
     if (arena.curSet < arena.nFiles) {
         s = CurrentSet(&arena);
         if (s->teles && s->teles->count > 0 && s->teles->data[s->teleport_index].b30) {
-            RaceCarRec* c = GetRaceCarRec(p->index);
+            RaceCarRec* race_car = GetRaceCarRec(p->index);
             ObjTeleport* t = s->Current();
             V2 d;
             V2 a;
@@ -1522,8 +1522,8 @@ static inline int TeleCheck(Arena& arena, PlayerData* p, u8* out) {
             f32 dx;
             a.x = t->mtx.origin.x;
             a.y = t->mtx.origin.z;
-            b.x = c->mtx.pos.x;
-            b.y = c->mtx.pos.z;
+            b.x = race_car->mtx.pos.x;
+            b.y = race_car->mtx.pos.z;
             dx = a.x - b.x;
             dz = a.y - b.y;
             d.x = dx;
@@ -1532,7 +1532,7 @@ static inline int TeleCheck(Arena& arena, PlayerData* p, u8* out) {
             f32 radius = t->radius;
             f32 distance = (f32)wide;
             bool outside = distance > radius;
-            int behind = PSVECDotProduct(&t->mtx.basis.z, &c->mtx.rot.z) < 0.0f;
+            int behind = PSVECDotProduct(&t->mtx.basis.z, &race_car->mtx.rot.z) < 0.0f;
             if (s->teleport_index == s->teles->count - 1 && outside) {
                 s->teles->data[s->teleport_index].b30 = 0;
             } else {
@@ -1560,8 +1560,8 @@ static inline int TeleCheck(Arena& arena, PlayerData* p, u8* out) {
 
 // A parked player car: holding pad button 0x10 starts the player's stuck timer, letting go clears it.
 /* Helper name unproven */
-inline void RingChalMaster::PadStuck(int car, RaceCarRec* c) {
-    SpringCar* s = (SpringCar*)c;
+inline void RingChalMaster::PadStuck(int car, RaceCarRec* race_car) {
+    SpringCar* s = (SpringCar*)race_car;
     if ((s->ctl->Flags() & 0x10) && !players.data[car]->Stuck()) {
         players.data[car]->SetStuck();
     } else if (!(s->ctl->Flags() & 0x10) && players.data[car]->Stuck()) {
@@ -1605,10 +1605,10 @@ inline int RingChalMaster::GetStartPosition(Respawn* out, int idx, int c) {
     ValueNode* cfg = GetRaceEventInfo()->vals;
     if (cfg) {
         char name[0x10];
-        ValueNode* sp;
+        ValueNode* node;
         SafeSprintf(name, 0x10, "start_pos_%i", idx);
-        sp = cfg->FindChild(name);
-        if (sp) {
+        node = cfg->FindChild(name);
+        if (node) {
             V2 pts[3];
             V2 mid;
             V2 dir;
@@ -1618,13 +1618,13 @@ inline int RingChalMaster::GetStartPosition(Respawn* out, int idx, int c) {
             dir.y = 0.0f;
             w = pts;
             for (i = 0; i < 3; i++, w++) {
-                ReadBound(sp, i, w);
+                ReadBound(node, i, w);
             }
             k = LongestTriangleSide(pts);
             mid = LerpV2(pts[k], pts[(k + 1) % 3], 0.5f);
             Sub(dir, pts[(k + 2) % 3], mid);
             Normalize(dir);
-            if (sp->GetBool("on_racingline", 1)) {
+            if (node->GetBool("on_racingline", 1)) {
                 LineFollower lf;
                 lf.SetLine((CenterLine*)GetRacingLines()->GetRacingLine(0));
                 ILPos pos;
@@ -1640,7 +1640,7 @@ inline int RingChalMaster::GetStartPosition(Respawn* out, int idx, int c) {
             }
             PlaceCarOnGround(out, &mid, &dir);
             {
-                f32 s = (4.0f / 9.0f) * sp->GetFloat("speed", 0.0f);
+                f32 s = (4.0f / 9.0f) * node->GetFloat("speed", 0.0f);
                 TScale(&out->vel, &out->place.basis.z, s);
             }
             return 1;
@@ -1663,7 +1663,7 @@ inline void RingChalMaster::DrawRings(void) const {
     int i;
     int n;
     int j;
-    TextElem* nr;
+    TextElem* text_elem;
     ILayout* l = layout;
     arena.timer.Draw(l);
     setScore = l->Find("ring_set_score");
@@ -1745,7 +1745,7 @@ inline void RingChalMaster::DrawRings(void) const {
             DrawLayoutArtPart(l, &hl, "star_art", 0);
         }
         if (dt < 3.4f) {
-            nr = l->Find("next_ring");
+            text_elem = l->Find("next_ring");
             TextElem* msg;
             if (arena.stats->At(i)->done) {
                 msg = l->Find("ring_hit");
@@ -1768,8 +1768,8 @@ inline void RingChalMaster::DrawRings(void) const {
                 }
                 DrawTextElemDefault(&m);
             }
-            if (dt > 1.7f && nr && !arena.done) {
-                TextElem n = *nr;
+            if (dt > 1.7f && text_elem && !arena.done) {
+                TextElem n = *text_elem;
                 f32 d2 = dt - 1.7f;
                 if (d2 < 0.1f) {
                     f32 k;
@@ -1881,11 +1881,11 @@ inline void RingChalMaster::DrawOverlay(int view) const {
     DrawRings();
 }
 
-inline void ArenaTimer::Draw(ILayout* l) const {
+inline void ArenaTimer::Draw(ILayout* layout) const {
     char buf[0x20];
     FormatRaceTime(buf, 0x20, MaxF(0.0f, t));
-    DrawLayoutArtByName(l, "stop_watch_art", "stop_watch_artset", 0);
-    PrintLayoutText(l, "timer", "%s", buf);
+    DrawLayoutArtByName(layout, "stop_watch_art", "stop_watch_artset", 0);
+    PrintLayoutText(layout, "timer", "%s", buf);
 }
 
 inline void RingChalMaster::Update(void) {

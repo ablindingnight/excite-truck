@@ -81,12 +81,12 @@ int HasArenaFinishDelayElapsed(void);
 void SpotterUpdate(void);
 void fn_801B6664(HybridDriver* p);
 void SetCarBoostHeld(CarBody* car, int v);
-void SwitchActiveDriver(HybridDriver* p, IDriver* next);
-void InitPlayerTires(HybridDriver* p);
+void SwitchActiveDriver(HybridDriver* driver, IDriver* next);
+void InitPlayerTires(HybridDriver* driver);
 int IsPhysicsPacketPlayback(HybridDriver* p);
 void SpotterSetCar(CarBody* car);
 void ResetPlayerTires(s32 pad);
-IDriver* GetHybridPlayerDriver(HybridDriver* p);
+IDriver* GetHybridPlayerDriver(HybridDriver* driver);
 void fn_801B6660(void);
 void SpotterReset(void);
 int fn_801B6668(void);
@@ -422,8 +422,8 @@ struct Recorder : public RecorderIface {
     virtual f32 ClutchEngagement(void);
     virtual f32 EBrake(void);
     virtual int Gear(void);
-    virtual void SetGear(int v);
-    virtual void SetThrottle(f32 t);
+    virtual void SetGear(int gear);
+    virtual void SetThrottle(f32 throttle);
     virtual int Horn(void);
     virtual int ThrottlePressed(void);
     virtual int Reverse(void);
@@ -487,9 +487,9 @@ extern "C" {
 
 void HybridDriver::Init(void* car_, void* q_) {
     pad = ((CarBody*)car_)->ident.b6C & 3;
-    Recorder* r = new ("repl_di") Recorder(pad);
-    rec = r;
-    player->input = r;
+    Recorder* recorder = new ("repl_di") Recorder(pad);
+    rec = recorder;
+    player->input = recorder;
     f25 = S32(q_, 0x5C) == 0;
     f26 = S32(q_, 0x5C) != 0;
     body = (CarBody*)car_;
@@ -557,9 +557,9 @@ void HybridDriver::Stop(void) {
 // Surface types 0 and 1 suppress the off-road driver warning.
 enum PlayMode { PLAY_MODE_0, PLAY_MODE_1 };
 
-int is_road_surface(int x) {
+int is_road_surface(int surface) {
     int r = 0;
-    if ((PlayMode)x == PLAY_MODE_1 || (PlayMode)x == PLAY_MODE_0) {
+    if ((PlayMode)surface == PLAY_MODE_1 || (PlayMode)surface == PLAY_MODE_0) {
         r = 1;
     }
     return r;
@@ -586,20 +586,20 @@ struct ReplayPkt {
 
 extern "C" u32 GetRecorderPacket(u8* p);
 
-static inline ReplayPkt* CurPkt(Recorder* r) { return (ReplayPkt*)GetRecorderPacket((u8*)r); }
-static inline void SetThrottle(Recorder* r, int v) { CurPkt(r)->throttle = v; }
-static inline void SetV10(Recorder* r, int v) { CurPkt(r)->throttle_input = v; }
-static inline void SetV14(Recorder* r, int v) { CurPkt(r)->brake = v; }
-static inline void SetV18(Recorder* r, int v) { CurPkt(r)->clutch = v; }
-static inline void SetV1C(Recorder* r, int v) { CurPkt(r)->ebrake = v; }
-static inline void SetGear(Recorder* r, u8 v) { CurPkt(r)->gear = v; }
-static inline void SetV34(Recorder* r, u8 v) { CurPkt(r)->reverse = v; }
-static inline void SetV38(Recorder* r, u8 v) { CurPkt(r)->help = v; }
-static inline void SetV3C(Recorder* r, u8 v) { CurPkt(r)->airlift = v; }
-static inline void SetV2C(Recorder* r, u8 v) { CurPkt(r)->horn = v; }
-static inline void SetV30(Recorder* r, u8 v) { CurPkt(r)->throttle_pressed = v; }
-static inline void SetV44(Recorder* r, int v) { CurPkt(r)->pitch = v; }
-static inline void SetV48(Recorder* r, int v) { CurPkt(r)->roll = v; }
+static inline ReplayPkt* CurPkt(Recorder* recorder) { return (ReplayPkt*)GetRecorderPacket((u8*)recorder); }
+static inline void SetThrottle(Recorder* recorder, int v) { CurPkt(recorder)->throttle = v; }
+static inline void SetV10(Recorder* recorder, int v) { CurPkt(recorder)->throttle_input = v; }
+static inline void SetV14(Recorder* recorder, int v) { CurPkt(recorder)->brake = v; }
+static inline void SetV18(Recorder* recorder, int v) { CurPkt(recorder)->clutch = v; }
+static inline void SetV1C(Recorder* recorder, int v) { CurPkt(recorder)->ebrake = v; }
+static inline void SetGear(Recorder* recorder, u8 v) { CurPkt(recorder)->gear = v; }
+static inline void SetV34(Recorder* recorder, u8 v) { CurPkt(recorder)->reverse = v; }
+static inline void SetV38(Recorder* recorder, u8 v) { CurPkt(recorder)->help = v; }
+static inline void SetV3C(Recorder* recorder, u8 v) { CurPkt(recorder)->airlift = v; }
+static inline void SetV2C(Recorder* recorder, u8 v) { CurPkt(recorder)->horn = v; }
+static inline void SetV30(Recorder* recorder, u8 v) { CurPkt(recorder)->throttle_pressed = v; }
+static inline void SetV44(Recorder* recorder, int v) { CurPkt(recorder)->pitch = v; }
+static inline void SetV48(Recorder* recorder, int v) { CurPkt(recorder)->roll = v; }
 
 extern f32 gPhysicsTime;  // race time
 extern u8 lbl_8055E529;
@@ -775,10 +775,10 @@ int QuantizeTo16Bits(f32 x, f32 lo, f32 hi) { return (int)(0.5f + LerpRange(lo, 
 u32 GetRecorderPacket(u8* p) { return U32(p, 0x8); }
 
 void UpdateHybridDriverControls(void) {
-    HybridDriver** a = gHybridDrivers;
+    HybridDriver** driver_slot = gHybridDrivers;
     for (int i = 0; i < gHybridDriverCount; i++) {
-        (*a)->v48();
-        a++;
+        (*driver_slot)->v48();
+        driver_slot++;
     }
 }
 
@@ -797,12 +797,12 @@ void HybridDriver::Reset(void) {
     this->f25 = 0;
     this->f26 = !this->f25;
     gDriverWarningShown = 0;
-    Recorder* o = rec;
+    Recorder* recorder = rec;
     if (IsReplayRecording()) {
-        o->pos = 0;
+        recorder->pos = 0;
         gRecordedFrameCount = 0;
     }
-    o->buf = o->start;
+    recorder->buf = recorder->start;
     ai->Reset();
     player->Reset();
     SwitchActiveDriver(this, 0);
@@ -842,20 +842,20 @@ void HybridDriver::OnPlaced(void) {
 }
 
 // Makes `next` the active driver (offset 0x10): the old one stops, the new one connects.
-void SwitchActiveDriver(HybridDriver* p, IDriver* next) {
-    IDriver* cur = p->active;
+void SwitchActiveDriver(HybridDriver* driver, IDriver* next) {
+    IDriver* cur = driver->active;
     if (next != cur) {
         if (cur) {
             cur->Stop();
         }
-        p->active = next;
+        driver->active = next;
         if (next) {
             next->Connect();
         }
     }
 }
 
-IDriver* GetHybridPlayerDriver(HybridDriver* p) { return p->player; }
+IDriver* GetHybridPlayerDriver(HybridDriver* driver) { return driver->player; }
 
 int HybridDriver::GetPacketSize(int x) {
     int a = player->GetPacketSize(x);
@@ -933,12 +933,12 @@ void PlayerDriver::Connect(void) {
     memset(joltHist, 0, 0x10);
 }
 
-void Recorder::SetThrottle(f32 t) {
-    src->SetThrottle(t); }
+void Recorder::SetThrottle(f32 throttle) {
+    src->SetThrottle(throttle); }
 
-void Recorder::SetGear(int v) {
-    src->SetGear(v);
-    PF(buf)->lvl = v + 1;
+void Recorder::SetGear(int gear) {
+    src->SetGear(gear);
+    PF(buf)->lvl = gear + 1;
 }
 
 int Recorder::vf6C(void) {
@@ -1013,10 +1013,10 @@ static inline void ResetPart(PartXf* x) {
     x->b = 1.0f;
 }
 
-void InitPlayerTires(HybridDriver* p) {
-    strcpy(gPlayerTires[p->pad].name, p->body->ident.model);
+void InitPlayerTires(HybridDriver* driver) {
+    strcpy(gPlayerTires[driver->pad].name, driver->body->ident.model);
     for (int i = 0; i < 4; i++) {
-        ResetPart(&gPlayerTires[p->pad].parts[i]);
+        ResetPart(&gPlayerTires[driver->pad].parts[i]);
     }
 }
 
@@ -1047,36 +1047,36 @@ void PlayerDriver::vf4C(FieldSaver* s) {
     s->Save(f);
 }
 
-void UpdatePlayerAutoReverse(PlayerDriver* p) {
-    if (p->auto_reverse_state == 0) {
+void UpdatePlayerAutoReverse(PlayerDriver* driver) {
+    if (driver->auto_reverse_state == 0) {
         return;
     }
-    CarBody* body = p->body;
+    CarBody* body = driver->body;
     if (body->airTime > 1.0f) {
-        p->auto_reverse_state = 4;
+        driver->auto_reverse_state = 4;
         return;
     }
-    f32 speed = p->input->Brake();
-    int busy = p->input->Horn();
+    f32 speed = driver->input->Brake();
+    int busy = driver->input->Horn();
     bool moving = speed > 0.1f;
-    body = p->body;
+    body = driver->body;
     f32 d = PSVECDotProduct(&body->mtx.rot.z, &body->vel);
     int steady;
-    if (p->auto_reverse_state == 4) {
+    if (driver->auto_reverse_state == 4) {
         steady = moving && d < Mph(2.0f);
     } else {
         steady = moving && d < Mph(6.0f);
     }
     if (!steady || busy) {
-        p->auto_reverse_state = 4;
-    } else if (p->auto_reverse_state == 4) {
-        p->auto_reverse_state = 5;
-    } else if (p->auto_reverse_state >= 5) {
-        if (++p->auto_reverse_state - 5 == 29) {
-            p->auto_reverse_state = 3;
+        driver->auto_reverse_state = 4;
+    } else if (driver->auto_reverse_state == 4) {
+        driver->auto_reverse_state = 5;
+    } else if (driver->auto_reverse_state >= 5) {
+        if (++driver->auto_reverse_state - 5 == 29) {
+            driver->auto_reverse_state = 3;
         }
         if (d < -Mph(3.0f)) {
-            p->auto_reverse_state = 3;
+            driver->auto_reverse_state = 3;
         }
     }
 }
@@ -1107,15 +1107,15 @@ extern f32 __float_epsilon[];  // FLT_EPSILON
 extern "C" {
 f32* fn_8018AE5C(CarBody* car);
 int GetCarGearCount(CarBody* car);
-void SetCarSteering(CarBody* car, f32 v);
-void SetCarThrottle(CarBody* car, f32 v);
-void SetCarBrake(CarBody* car, f32 v);
-void SetCarClutchEngagement(CarBody* car, f32 v);
-void SetCarHandbrake(CarBody* car, f32 v);
-void RequestCarGear(CarBody* car, int v);
+void SetCarSteering(CarBody* car, f32 steer);
+void SetCarThrottle(CarBody* car, f32 throttle);
+void SetCarBrake(CarBody* car, f32 brake);
+void SetCarClutchEngagement(CarBody* car, f32 engagement);
+void SetCarHandbrake(CarBody* car, f32 handbrake);
+void RequestCarGear(CarBody* car, int gear);
 void fn_8018ADEC(CarBody* car);
-void SetCarPitchInput(CarBody* car, f32 v);
-void SetCarRollInput(CarBody* car, f32 v);
+void SetCarPitchInput(CarBody* car, f32 pitch);
+void SetCarRollInput(CarBody* car, f32 roll);
 f32 fn_8018AE54(CarBody* car);
 Rumble* FindAssocEntry(s32 car, int a);
 
@@ -1134,22 +1134,22 @@ Rumble* FindAssocEntry(s32 car, int a);
    declared here. The -3000 * air factor is written in each product: retail's factor is a code-generation temporary
    (f2), not a named value. Open: retail also keeps `air` alive up to the lean load (native
    compiler replay). */
-static inline void NoseDown(PlayerDriver* p, f32 air, f32 fwd, RVec3& f, RVec3& at2) {
+static inline void NoseDown(PlayerDriver* driver, f32 air, f32 fwd, RVec3& f, RVec3& at2) {
     // Coefficient name unproven: this named scale preserves retail's first-pass load order.
     f32 forceScale = -3000.0f;
     f32 lean;
     f32 q;
-    CarBody* c3;
-    c3 = p->body;
-    lean = c3->steerAmount;
+    CarBody* car;
+    car = driver->body;
+    lean = car->steerAmount;
     BuildKind build = BuildMode();
     if (build == kBuildRetail) {
-        PcAddScaled(&f, &c3->mtx.rot.z.x, &c3->mtx.rot.y.x, 0.0f);
+        PcAddScaled(&f, &car->mtx.rot.z.x, &car->mtx.rot.y.x, 0.0f);
         f32 b;
         f.x *= forceScale * air;
         f.y *= forceScale * air;
         f.z *= forceScale * air;
-        b = p->input->Brake();
+        b = driver->input->Brake();
         q = lean * lean;
         f.x *= b;
         f.y *= b;
@@ -1158,9 +1158,9 @@ static inline void NoseDown(PlayerDriver* p, f32 air, f32 fwd, RVec3& f, RVec3& 
         f.x *= q;
         f.y *= q;
         f.z *= q;
-        PcAddScaled(&at2, &c3->mtx.pos.x, &c3->mtx.rot.z.x, -2.0f);
+        PcAddScaled(&at2, &car->mtx.pos.x, &car->mtx.rot.z.x, -2.0f);
         if (fwd > -Mph(8.0f)) {
-            p->body->AddForceAt(f, at2);
+            driver->body->AddForceAt(f, at2);
         }
     }
 }

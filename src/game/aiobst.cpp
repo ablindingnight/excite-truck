@@ -87,7 +87,7 @@ inline RMtx* RaceCarRec::Mtx(void) { return &mtx; }
 extern "C" {
 ILPos LocateOnRacingLine(IdealFollower* trk, const Vec2* xz);  // idealline: returns the ILPos by value
 RaceCarRec* GetRaceCarRec(int id);
-void TransformPoint2DToWorld(Vec2* out, const Vec2* local, Frame* f);
+void TransformPoint2DToWorld(Vec2* out, const Vec2* local, Frame* frame);
 }
 
 void SetV2(V2& d, const V2& s);
@@ -139,20 +139,20 @@ void AssignObstacleSegment(Obst* o, IdealFollower* trk) {
 
 
 
-int IsVerticalTube(CollShape* o) {
-    return (o->surface < 1000 && o->type == 'TUBE') && FAbs(o->frame->rot.z.y) > 0.9f;
+int IsVerticalTube(CollShape* shape) {
+    return (shape->surface < 1000 && shape->type == 'TUBE') && FAbs(shape->frame->rot.z.y) > 0.9f;
 }
 
-int IsCircleNode(ValueNode* n) { return strcasecmp(n->GetName(), "circle") == 0; }
+int IsCircleNode(ValueNode* node) { return strcasecmp(node->GetName(), "circle") == 0; }
 
-int IsEraserNode(ValueNode* n) { return strcasecmp(n->GetName(), "eraser") == 0; }
+int IsEraserNode(ValueNode* node) { return strcasecmp(node->GetName(), "eraser") == 0; }
 
 int CountCircleNodes(ValueNode* list) {
     int count = 0;
     if (list) {
-        ValueNode* n;
-        for (int i = 0; (n = list->GetChildAt(i)) != 0; i++) {
-            if (IsCircleNode(n)) {
+        ValueNode* node;
+        for (int i = 0; (node = list->GetChildAt(i)) != 0; i++) {
+            if (IsCircleNode(node)) {
                 count++;
             }
         }
@@ -162,15 +162,15 @@ int CountCircleNodes(ValueNode* list) {
 
 void SpawnObstaclesFromList(ValueNode* list, IdealFollower* trk) {
     if (list) {
-        ValueNode* n;
-        for (int i = 0; (n = list->GetChildAt(i)) != 0; i++) {
-            if (IsCircleNode(n)) {
+        ValueNode* node;
+        for (int i = 0; (node = list->GetChildAt(i)) != 0; i++) {
+            if (IsCircleNode(node)) {
                 Obst* o = gAiObstacles->Add();
-                ValPoint p = n->GetPoint("p");
+                ValPoint p = node->GetPoint("p");
                 o->pos.v.x = p.x;
                 o->pos.v.y = p.y;
                 AssignObstacleSegment(o, trk);
-                const char* type = n->GetString("type", "");
+                const char* type = node->GetString("type", "");
                 if (strcmp(type, "left_arrow") == 0) {
                     o->type = 1;
                     o->rad = 0.0f;
@@ -179,7 +179,7 @@ void SpawnObstaclesFromList(ValueNode* list, IdealFollower* trk) {
                     o->rad = 0.0f;
                 } else {
                     o->type = 0;
-                    o->rad = n->GetFloat("rad");
+                    o->rad = node->GetFloat("rad");
                 }
             }
         }
@@ -196,12 +196,12 @@ struct EraserPoint {
 void EraseCoveredObstacles(ValueNode* list) {
     int erased = 0;
     if (list) {
-        ValueNode* n;
-        for (int i = 0; (n = list->GetChildAt(i)) != 0; i++) {
-            if (IsEraserNode(n)) {
+        ValueNode* node;
+        for (int i = 0; (node = list->GetChildAt(i)) != 0; i++) {
+            if (IsEraserNode(node)) {
                 erased++;
-                EraserPoint point(n, "p");
-                f32 r2 = n->GetFloat("rad");
+                EraserPoint point(node, "p");
+                f32 r2 = node->GetFloat("rad");
                 r2 *= r2;
                 s32 j = 0;
                 while (j < gAiObstacles->Size()) {
@@ -224,10 +224,10 @@ void EraseCoveredObstacles(ValueNode* list) {
 int CountTubeObstacles(SolGroup** groups, int n) {
     int count = 0;
     for (int i = 0; i < n; i++) {
-        SolGroup* g = groups[i];
-        if (g) {
-            for (int j = 0; j < g->count; j++) {
-                if (IsVerticalTube(g->items[j]->shape)) {
+        SolGroup* group = groups[i];
+        if (group) {
+            for (int j = 0; j < group->count; j++) {
+                if (IsVerticalTube(group->items[j]->shape)) {
                     count++;
                 }
             }
@@ -237,25 +237,25 @@ int CountTubeObstacles(SolGroup** groups, int n) {
 }
 
 
-void InitObstacleFromTube(Obst* o, const TubeShape* t) {
+void InitObstacleFromTube(Obst* o, const TubeShape* tube) {
 
-    f32 r = t->rad;
+    f32 r = tube->rad;
     Delta axis;
     Vec3 c;
-    axis.x = t->frame->rot.z.x;
-    axis.z = t->frame->rot.z.z;
+    axis.x = tube->frame->rot.z.x;
+    axis.z = tube->frame->rot.z.z;
     f32 projectedSpan = Ft(10.0f) * (f32)sqrt(axis.x * axis.x + axis.z * axis.z);
     o->rad = r + 0.5f * projectedSpan;
-    if (t->frame->rot.z.y < 0.0f) {
-        f32 k = t->half - Ft(5.0f);
-        c.x = t->frame->pos.x + t->frame->rot.z.x * k;
-        c.y = t->frame->pos.y + t->frame->rot.z.y * k;
-        c.z = t->frame->pos.z + t->frame->rot.z.z * k;
+    if (tube->frame->rot.z.y < 0.0f) {
+        f32 k = tube->half - Ft(5.0f);
+        c.x = tube->frame->pos.x + tube->frame->rot.z.x * k;
+        c.y = tube->frame->pos.y + tube->frame->rot.z.y * k;
+        c.z = tube->frame->pos.z + tube->frame->rot.z.z * k;
     } else {
-        f32 k = -(t->half - Ft(5.0f));
-        c.x = t->frame->pos.x + t->frame->rot.z.x * k;
-        c.y = t->frame->pos.y + t->frame->rot.z.y * k;
-        c.z = t->frame->pos.z + t->frame->rot.z.z * k;
+        f32 k = -(tube->half - Ft(5.0f));
+        c.x = tube->frame->pos.x + tube->frame->rot.z.x * k;
+        c.y = tube->frame->pos.y + tube->frame->rot.z.y * k;
+        c.z = tube->frame->pos.z + tube->frame->rot.z.z * k;
     }
     o->pos.v.x = c.x;
     o->pos.v.y = c.z;
@@ -264,13 +264,13 @@ void InitObstacleFromTube(Obst* o, const TubeShape* t) {
 
 void AddTubeObstacles(SolGroup** groups, int n, IdealFollower* trk) {
     for (int i = 0; i < n; i++) {
-        SolGroup* g = groups[i];
-        if (g) {
-            for (int j = 0; j < g->count; j++) {
-                CollShape* t = g->items[j]->shape;
-                if (IsVerticalTube(t)) {
+        SolGroup* group = groups[i];
+        if (group) {
+            for (int j = 0; j < group->count; j++) {
+                CollShape* shape = group->items[j]->shape;
+                if (IsVerticalTube(shape)) {
                     Obst* o = gAiObstacles->Add();
-                    InitObstacleFromTube(o, (TubeShape*)t);
+                    InitObstacleFromTube(o, (TubeShape*)shape);
                     AssignObstacleSegment(o, trk);
                 }
             }
@@ -320,8 +320,8 @@ void FreeAiObstacles(void) {
 
 void InitAiObstacles(SolGroup** groups, int n) {
     IdealFollower* trk = GetUtilCenterline();
-    ValueTable* vt = TryLoadValueTable("aiobst.val");
-    ValueNode* objs = vt ? vt->FindChild("objects") : 0;
+    ValueTable* table = TryLoadValueTable("aiobst.val");
+    ValueNode* objs = table ? table->FindChild("objects") : 0;
     int total = CountTubeObstacles(groups, n);
     total += CountCircleNodes(objs);
     if (total > 0) {
@@ -331,8 +331,8 @@ void InitAiObstacles(SolGroup** groups, int n) {
         SpawnObstaclesFromList(objs, trk);
         BuildObstacleSegmentIndex(trk);
     }
-    if (vt) {
-        FreeValueTable(vt);
+    if (table) {
+        FreeValueTable(table);
     }
 }
 
@@ -541,18 +541,18 @@ inline IdealFollower* GetTrack(RaceCarRec* rc) { return ((TrackPosOwner*)rc->src
 // Locals take stack slots in declaration order (target below dir). found and the actual velocity-input pointer
 // are caller-owned workspaces lent by reference; their original ownership remains PROVISIONAL.
 // Width / 2 keeps retail's actual width-then-half reference roles.
-static inline void FindGap(RaceCarRec* rc, void* steer, u8 side, int flatten, int seg, int& found, const Vec3*& vel) {
+static inline void FindGap(RaceCarRec* race_car, void* steer, u8 side, int flatten, int seg, int& found, const Vec3*& vel) {
     Frame f;
     Opts opts;
     Bins bins;
     int i;
-    CopyFrameAhead(&f, (Frame*)&rc->mtx);
-    f32 curSpeed = rc->speed;
+    CopyFrameAhead(&f, (Frame*)&race_car->mtx);
+    f32 curSpeed = race_car->speed;
     const f32 scaledSpeed = 0.6f * curSpeed;
     f32 range = MAX(20.0f, scaledSpeed);
     opts.side = side;
     Obst* o = gAiObstacleIndex->a.data[seg];
-    vel = &rc->vel;
+    vel = &race_car->vel;
     opts.Init();
     found = 0;
     for (i = 0; i < 64; i++) {
@@ -642,13 +642,13 @@ static inline void FindGap(RaceCarRec* rc, void* steer, u8 side, int flatten, in
 extern "C" {
 
 // Picks a gap for the car to steer into; returns whether it had to.
-int FindAIObstacleGap(RaceCarRec* rc, void* steer, u8 side, int flatten) {
+int FindAIObstacleGap(RaceCarRec* race_car, void* steer, u8 side, int flatten) {
     int found = 0;
     const Vec3* vel;
     if (gAiObstacleIndex) {
-        IdealFollower* trk = GetTrack(rc);
+        IdealFollower* trk = GetTrack(race_car);
         int seg = trk->il.seg - trk->line->points;
-        FindGap(rc, steer, side, flatten, seg, found, vel);
+        FindGap(race_car, steer, side, flatten, seg, found, vel);
     }
     return found;
 }

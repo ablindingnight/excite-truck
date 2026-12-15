@@ -55,8 +55,8 @@ struct PopupDef {
 
 extern "C" {
 ILayout* LoadOverlayLayout(const char* name);  // load layout
-void DrawLayoutTextF(ILayout* l, const char* name, const char* fmt, ...);
-void DrawArtElem(ArtElem* a, u32 color, s32 tex);
+void DrawLayoutTextF(ILayout* layout, const char* name, const char* fmt, ...);
+void DrawArtElem(ArtElem* art, u32 color, s32 tex);
 void DrawBetaPopupStub(int x, int y, int size);
 Sound2D* CreateSound2D(const char* name, int flags);
 s32 AllocateVolumeHandle(const char* name);
@@ -117,10 +117,10 @@ void DrawBuiltinPopup(int id) {
         break;
     case 2:
         if (GetMilliseconds() / 500 % 2) {
-            ArtElem* a = d->layout->FindArt("stuntbar_bg_circle");
-            if (a) {
-                DrawArtElem(a, -1, d->tex);
-                DrawRing(a->pos.y + a->h / 2.0f, a->pos.x + a->w / 2.0f, 0.78f * (a->w / 2.0f));
+            ArtElem* art_elem = d->layout->FindArt("stuntbar_bg_circle");
+            if (art_elem) {
+                DrawArtElem(art_elem, -1, d->tex);
+                DrawRing(art_elem->pos.y + art_elem->h / 2.0f, art_elem->pos.x + art_elem->w / 2.0f, 0.78f * (art_elem->w / 2.0f));
             }
         }
         break;
@@ -177,14 +177,14 @@ void LoadPopupDefinitions(void) {
     gPopupTable = TryLoadValueTable(file);
     if (gPopupTable) {
         int i = 0;
-        ValueNode* n = gPopupTable->GetChild(0);
-        while (n) {
-            if (strcasecmp(n->GetName(), "popup") == 0) {
-                d = &gPopupDefs[FindPopupIndex(n->GetValue("name"))];
-                d->text = n->GetValue("text");
-                d->repeat = n->GetBool("repeat", 0);
+        ValueNode* node = gPopupTable->GetChild(0);
+        while (node) {
+            if (strcasecmp(node->GetName(), "popup") == 0) {
+                d = &gPopupDefs[FindPopupIndex(node->GetValue("name"))];
+                d->text = node->GetValue("text");
+                d->repeat = node->GetBool("repeat", 0);
             }
-            n = gPopupTable->GetChild(++i);
+            node = gPopupTable->GetChild(++i);
         }
     } else {
         DebugPrint("Popup: Couldn't find file %s", file);

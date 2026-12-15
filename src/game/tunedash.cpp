@@ -20,10 +20,10 @@
 
 extern "C" {
 ILayout* LoadOverlayLayout(const char* name);
-void DrawTextElemDefault(TextElem* e);
-void DrawTextElementf(TextElem* e, const char* fmt, ...);
-void DrawLayoutTextF(ILayout* l, const char* name, const char* fmt, ...);
-void ResetTransformMatrix(PlainValMatrix* cam);
+void DrawTextElemDefault(TextElem* item);
+void DrawTextElementf(TextElem* item, const char* fmt, ...);
+void DrawLayoutTextF(ILayout* layout, const char* name, const char* fmt, ...);
+void ResetTransformMatrix(PlainValMatrix* xform);
 void FlushDashDrawing(void);
 }
 
@@ -74,7 +74,7 @@ void FreeTuneDash(void) {
 }
 
 int DrawTuneDash(void) {
-    TextElem* v1;
+    TextElem* text_elem;
     TextElem* n1;
     TuneItem* it;
     int end;
@@ -93,9 +93,9 @@ int DrawTuneDash(void) {
         if (gTuneDashSelection >= 0 && gTuneDashSelection < gTuneDashItemCount) {
             n1 = gTuneDashLayout->Find("name1");
             n2 = gTuneDashLayout->Find("name2");
-            v1 = gTuneDashLayout->Find("value1");
+            text_elem = gTuneDashLayout->Find("value1");
             list = gTuneDashLayout->FindBox("listbox");
-            if (n1 && n2 && v1 && list) {
+            if (n1 && n2 && text_elem && list) {
                 normal = n1->color;
                 u32 selected = n2->color;
                 FadeTuneDashColor(&normal);
@@ -104,7 +104,7 @@ int DrawTuneDash(void) {
                 rows = (int)(list->h / rowH);
                 int first = gTuneDashSelection - gTuneDashSelection % rows;
                 TextElem name = *n1;
-                TextElem value = *v1;
+                TextElem value = *text_elem;
                 end = first + rows;
                 it = &gTuneDashItems[first];
                 for (int i = first; i < end && i < gTuneDashItemCount; it++, i++) {

@@ -128,7 +128,7 @@ class RegionSphere {
 public:
     RegionSphere(void) { Reset(); }
     void Reset(void);
-    int Load(ValueNode* t);
+    int Load(ValueNode* node);
     f32 pos[3];       // offset 0x0, location_x/y/z
     f32 radius;       // offset 0xC
     u32 events[2];    // offset 0x10, event types the region applies to (bit per type)
@@ -142,7 +142,7 @@ class TvCamera {
 public:
     TvCamera(void) {}
     ~TvCamera(void) {}
-    int Load(ValueNode* t);
+    int Load(ValueNode* node);
     ValVec3 pos;      // offset 0x0, x/y/z
     ValVec3 ex;       // offset 0xC, ex_1..ex_3
     f32 fov;         // offset 0x18
@@ -751,34 +751,34 @@ u32 FindEventType(const char* name);
 
 #define REGION_MISSING "can't load region sphere - value '%s' is missing!"
 
-int RegionSphere::Load(ValueNode* t) {
+int RegionSphere::Load(ValueNode* node) {
     int j;
     int i;
     Reset();
-    if (!t->Has("location_x")) {
+    if (!node->Has("location_x")) {
         CamRegionPrint(REGION_MISSING, "location_x");
         return 0;
     }
-    pos[0] = t->GetFloat("location_x");
-    if (!t->Has("location_y")) {
+    pos[0] = node->GetFloat("location_x");
+    if (!node->Has("location_y")) {
         CamRegionPrint(REGION_MISSING, "location_y");
         return 0;
     }
-    pos[1] = t->GetFloat("location_y");
-    if (!t->Has("location_z")) {
+    pos[1] = node->GetFloat("location_y");
+    if (!node->Has("location_z")) {
         CamRegionPrint(REGION_MISSING, "location_z");
         return 0;
     }
-    pos[2] = t->GetFloat("location_z");
-    if (!t->Has("radius")) {
+    pos[2] = node->GetFloat("location_z");
+    if (!node->Has("radius")) {
         CamRegionPrint(REGION_MISSING, "radius");
         return 0;
     }
-    radius = t->GetFloat("radius");
-    group = t->GetInt("group", 2);
+    radius = node->GetFloat("radius");
+    group = node->GetInt("group", 2);
     const char* key;
     const char* value;
-    for (i = 0; t->GetPair(i, &key, &value); i++) {
+    for (i = 0; node->GetPair(i, &key, &value); i++) {
         if (!strncmp(key, "event", 5) && key[5] != '_') {
             int type = (u8)FindEventType(value);
             if (type < 32) {
@@ -788,19 +788,19 @@ int RegionSphere::Load(ValueNode* t) {
             }
         }
     }
-    if (!t->Has("camera_count")) {
+    if (!node->Has("camera_count")) {
         CamRegionPrint(REGION_MISSING, "camera_count");
         return 0;
     }
-    cameraCount = t->GetIntValue("camera_count");
+    cameraCount = node->GetIntValue("camera_count");
     for (j = 0; j < cameraCount; j++) {
         char name[16];
         sprintf(name, "camera%d", j);
-        if (!t->Has(name)) {
+        if (!node->Has(name)) {
             CamRegionPrint(REGION_MISSING, name);
             return 0;
         }
-        cameras[j] = t->GetIntValue(name);
+        cameras[j] = node->GetIntValue(name);
     }
     return 1;
 }
@@ -1123,24 +1123,24 @@ static inline int ComposeCameraEffects(int first, int shakey, int rumble, int bl
     int b = blur ? 8 : 0;
     return first | s | r | b;
 }
-int TvCamera::Load(ValueNode* t) {
-    if (t->Has("x") && t->Has("y") && t->Has("z") && (t->Has("fov") || t->Has("new_fov")) && t->Has("type")) {
-        pos.x = t->GetFloat("x");
-        pos.y = t->GetFloat("y");
-        pos.z = t->GetFloat("z");
-        if (t->Has("new_fov")) {
-            fov = t->GetFloat("new_fov");
+int TvCamera::Load(ValueNode* node) {
+    if (node->Has("x") && node->Has("y") && node->Has("z") && (node->Has("fov") || node->Has("new_fov")) && node->Has("type")) {
+        pos.x = node->GetFloat("x");
+        pos.y = node->GetFloat("y");
+        pos.z = node->GetFloat("z");
+        if (node->Has("new_fov")) {
+            fov = node->GetFloat("new_fov");
         } else {
-            fov = 0.75f * t->GetFloat("fov");
+            fov = 0.75f * node->GetFloat("fov");
         }
-        type = GetCameraTypeIndex(t->GetValue("type"));
-        ex.x = t->GetFloat("ex_1", 0.0f);
-        ex.y = t->GetFloat("ex_2", 0.0f);
-        ex.z = t->GetFloat("ex_3", 1.0f);
-        int funky = t->GetBool("funky_fov", 0);
-        int shakey = t->GetBool("shakey", 0);
-        int rumble = t->GetBool("rumble", 0);
-        int blur = t->GetBool("focus_blur", 0);
+        type = GetCameraTypeIndex(node->GetValue("type"));
+        ex.x = node->GetFloat("ex_1", 0.0f);
+        ex.y = node->GetFloat("ex_2", 0.0f);
+        ex.z = node->GetFloat("ex_3", 1.0f);
+        int funky = node->GetBool("funky_fov", 0);
+        int shakey = node->GetBool("shakey", 0);
+        int rumble = node->GetBool("rumble", 0);
+        int blur = node->GetBool("focus_blur", 0);
         flags = ComposeCameraEffects(CameraEffectValueOf(funky), shakey, rumble, blur);
         switch (type) {
         case kTvCamSPan:
@@ -1160,24 +1160,24 @@ int TvCamera::Load(ValueNode* t) {
             flags |= kTvCamRumble;
             break;
         }
-        if (t->Has("x_a") && t->Has("y_a") && t->Has("z_a")) {
+        if (node->Has("x_a") && node->Has("y_a") && node->Has("z_a")) {
             moves = 1;
             from = pos;
             exFrom = ex;
             fovFrom = fov;
-            to.x = t->GetFloat("x_a", pos.x);
-            to.y = t->GetFloat("y_a", 20.0f + pos.y);
-            to.z = t->GetFloat("z_a", pos.z);
-            if (t->Has("new_fov_a")) {
-                fovTo = t->GetFloat("new_fov_a");
-            } else if (t->Has("fov_a")) {
-                fovTo = 0.75f * t->GetFloat("fov_a");
+            to.x = node->GetFloat("x_a", pos.x);
+            to.y = node->GetFloat("y_a", 20.0f + pos.y);
+            to.z = node->GetFloat("z_a", pos.z);
+            if (node->Has("new_fov_a")) {
+                fovTo = node->GetFloat("new_fov_a");
+            } else if (node->Has("fov_a")) {
+                fovTo = 0.75f * node->GetFloat("fov_a");
             } else {
                 fovTo = fovFrom;
             }
-            exTo.x = t->GetFloat("ex_1_a", exFrom.x);
-            exTo.y = t->GetFloat("ex_2_a", exFrom.y);
-            exTo.z = t->GetFloat("ex_3_a", exFrom.z);
+            exTo.x = node->GetFloat("ex_1_a", exFrom.x);
+            exTo.y = node->GetFloat("ex_2_a", exFrom.y);
+            exTo.z = node->GetFloat("ex_3_a", exFrom.z);
         } else {
             moves = 0;
         }

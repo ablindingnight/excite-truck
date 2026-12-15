@@ -43,9 +43,9 @@ int GetCurrentGradeThreshold(void);
 void DrawLayoutTextF(ILayout* layout, const char* name, const char* fmt, ...);
 void DrawTextElementf(TextElem* item, const char* fmt, ...);
 RaceCarRec* GetRaceCarRec(int player);
-void InterpolateTextElement(TextElem* out, TextElem* a, TextElem* b, f32 t);
+void InterpolateTextElement(TextElem* out, TextElem* from, TextElem* to, f32 t);
 void SetOutlineColor(u32 color);
-void DrawBlendedColoredTextElement(TextElem* a, TextElem* b, const char* fmt, f32 t, ...);
+void DrawBlendedColoredTextElement(TextElem* orig, TextElem* item, const char* fmt, f32 t, ...);
 }
 
 
@@ -244,7 +244,7 @@ inline void ScoreOverlay::Draw(int player, int score) {
     ILayout* layout = GetLayout();
     int diff;
     int art;
-    TextElem* p;
+    TextElem* text_elem;
     TextElem item;
     char total[20];
     char text[20];
@@ -269,9 +269,9 @@ inline void ScoreOverlay::Draw(int player, int score) {
         DrawLayoutArtByName(layout, "score_art", "excite_artset", art);
         DrawArt(layout, "score_star_art", layout->Find("star_color_1")->color, tex);
         FindGradeForScore(score);
-        p = layout->Find("score");
-        if (p) {
-            item = *p;
+        text_elem = layout->Find("score");
+        if (text_elem) {
+            item = *text_elem;
             int multi = GetNumPlayers() > 1;
             if (!multi) {
                 DrawTextElemDefault(layout->Find("score_slash"));
@@ -288,7 +288,7 @@ inline OverheatOverlay::~OverheatOverlay(void) {}
 
 inline void OverheatOverlay::Draw(int player, int unused) {
     RaceCarRec* truck = GetRaceCarRec(player);
-    TextElem* a;
+    TextElem* text_elem;
     s32 alpha;
     TextElem warn;
     int hot;
@@ -311,24 +311,24 @@ inline void OverheatOverlay::Draw(int player, int unused) {
     if (layout) {
         if (s->level > 0.01f) {
             alpha = 255.0f * s->level;
-            a = layout->Find("overheat_text");
+            text_elem = layout->Find("overheat_text");
             b = layout->Find("overheat_text_end");
-            if (a && b) {
-                InterpolateTextElement(&item, a, b, LerpRange(1.0f, 1.4f, 0.0f, 1.0f, gPhysicsTime - s->start));
-                item.color = LerpPackedColor(a->color, b->color, PulseFast());
+            if (text_elem && b) {
+                InterpolateTextElement(&item, text_elem, b, LerpRange(1.0f, 1.4f, 0.0f, 1.0f, gPhysicsTime - s->start));
+                item.color = LerpPackedColor(text_elem->color, b->color, PulseFast());
                 item.color &= 0xFFFFFFu;
                 u32 aBits = (u32)alpha << 24;
                 item.color |= aBits;
-                u32 glowColor = LerpPackedColor(b->color, a->color, PulseFast());
+                u32 glowColor = LerpPackedColor(b->color, text_elem->color, PulseFast());
                 glowColor &= 0xFFFFFFu;
                 SetOutlineColor(glowColor | aBits);
                 DrawTextElementf(&item, "%s", GetLocalizedString("RaceOverlay:OVERHEAT"));
                 SetDefaultOutlineColor();
             }
         } else if (s->rate > 0.66f) {
-            a = layout->Find("overheat_warn");
-            if (a) {
-                warn = *a;
+            text_elem = layout->Find("overheat_warn");
+            if (text_elem) {
+                warn = *text_elem;
                 warn.color = LerpPackedColor(0xC0FFFFFF, 0xFFFF2020, PulseFast());
                 DrawTextElemDefault(&warn);
             }
@@ -354,7 +354,7 @@ inline void GradeOverlay::Draw(int player, int score) {
     int grade = FindGradeForScore(score);
     ILayout* layout = GetLayout();
     f32 scale;
-    TextElem* p;
+    TextElem* text_elem;
     const char* name;
     u32 color;
     TextElem title;
@@ -371,18 +371,18 @@ inline void GradeOverlay::Draw(int player, int score) {
                 }
             }
             scale = 2.0f - fadeTimer.Progress();
-            p = layout->Find("grade_title");
-            if (p) {
-                title = *p;
+            text_elem = layout->Find("grade_title");
+            if (text_elem) {
+                title = *text_elem;
                 title.scale *= scale;
                 color = title.color;
                 title.color = LerpPackedColor(color & 0xFFFFFF, color, fadeTimer.Progress());
                 DrawTextElemDefault(&title);
             }
             if (grade >= 0) {
-                p = layout->Find("grade");
-                if (p) {
-                    item = *p;
+                text_elem = layout->Find("grade");
+                if (text_elem) {
+                    item = *text_elem;
                     name = GetGradeDisplayName(grade);
                     if (popTimer.Running()) {
                         name = GetGradeDisplayName(grade);

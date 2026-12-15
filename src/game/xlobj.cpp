@@ -482,13 +482,13 @@ XScale* AddRoadScale(int i) {
     ValueNode* root = GetUMatGlobalParams();
     char name[32];
     SafeSprintf(name, 0x20, "road%d", i + 1);
-    ValueNode* n = root->FindChild(name);
-    if (!n) {
-        n = root->FindChild("road");
+    ValueNode* node = root->FindChild(name);
+    if (!node) {
+        node = root->FindChild("road");
     }
-    if (n) {
-        e->v = n->GetFloat("tex_scale_v", e->v);
-        e->prio = n->GetInt("prio", e->prio);
+    if (node) {
+        e->v = node->GetFloat("tex_scale_v", e->v);
+        e->prio = node->GetInt("prio", e->prio);
     }
     e->u = 0.5f;
     return e;

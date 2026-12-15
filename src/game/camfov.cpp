@@ -474,7 +474,7 @@ f32 EaseQuadratic(f32 t, f32 a) {
     return (1.0f - a) * t + a * Sq(t);
 }
 
-s32 GetCarGear(CarBody* car);
+s32 GetCarGear(CarBody* body);
 
 // Updates the chase camera, including its pose and field of view. Mode 4 has a separate
 // trailing-frame path when the view count exceeds four or the TV flag is set.

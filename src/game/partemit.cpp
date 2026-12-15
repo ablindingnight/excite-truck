@@ -373,17 +373,17 @@ void ReadEmitterInstance(ValueNode* node) {
 
 void LoadParticleEmitters(void) {
     gEmitterInsts.n = 0;
-    ValueTable* t = TryLoadValueTable("partemit.val");
-    if (t) {
+    ValueTable* table = TryLoadValueTable("partemit.val");
+    if (table) {
         int i = 0;
-        ValueNode* n = t->GetChild(i++);
-        while (n) {
-            if (strcasecmp(n->GetName(), "emitter") == 0) {
-                ReadEmitterInstance(n);
+        ValueNode* node = table->GetChild(i++);
+        while (node) {
+            if (strcasecmp(node->GetName(), "emitter") == 0) {
+                ReadEmitterInstance(node);
             }
-            n = t->GetChild(i++);
+            node = table->GetChild(i++);
         }
-        FreeValueTable(t);
+        FreeValueTable(table);
     }
 }
 
@@ -410,12 +410,12 @@ s32 FindParticleIdFromName(const char* name) {
 }
 
 void ProcessTrackEffects(void) {
-    ValueTable* t;
-    for (int i = 0; (t = GetTrackEffectTable(i)) != 0; i++) {
-        for (int j = 0; t->GetChild(j); j++) {
-            ValueNode* n = t->GetChild(j);
-            if (strncmp(n->GetName(), "trkeffect", 9) == 0) {
-                ParseTrackEffectDefinition(n);
+    ValueTable* table;
+    for (int i = 0; (table = GetTrackEffectTable(i)) != 0; i++) {
+        for (int j = 0; table->GetChild(j); j++) {
+            ValueNode* node = table->GetChild(j);
+            if (strncmp(node->GetName(), "trkeffect", 9) == 0) {
+                ParseTrackEffectDefinition(node);
             }
         }
     }

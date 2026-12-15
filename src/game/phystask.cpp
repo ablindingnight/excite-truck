@@ -470,9 +470,9 @@ void ApplyPendingCarSetups(void) {
     if (gCarSetupsPending) {
         int i;
         for (i = 0; i < 8; i++) {
-            RaceCarRec* r = GetRaceCarRec(i);
-            if (r) {
-                ApplyCarSetup(r);
+            RaceCarRec* race_car = GetRaceCarRec(i);
+            if (race_car) {
+                ApplyCarSetup(race_car);
             }
         }
         gCarSetupsPending = 0;
@@ -861,7 +861,7 @@ void SwapCarControllers(int a, int b) {
     int i;
     Controller* xb;
     s32* slot;
-    RaceCarRec* ra;
+    RaceCarRec* race_car;
     RaceCarRec* rb;
     s32 ka;
     s32 kb;
@@ -875,21 +875,21 @@ void SwapCarControllers(int a, int b) {
             SetCameraNextTarget(a, i);
         }
     }
-    ra = GetRaceCarRec(a);
+    race_car = GetRaceCarRec(a);
     rb = GetRaceCarRec(b);
-    ka = ra->car_type;
+    ka = race_car->car_type;
     kb = rb->car_type;
-    ma = ra->type;
+    ma = race_car->type;
     mb = rb->type;
     xb = ((SpringCar*)rb)->ctl;
-    xa = ((SpringCar*)ra)->ctl;
-    ((SpringCar*)ra)->SetController(0);
+    xa = ((SpringCar*)race_car)->ctl;
+    ((SpringCar*)race_car)->SetController(0);
     ((SpringCar*)rb)->SetController(0);
-    ((SpringCar*)ra)->SetController(xb);
+    ((SpringCar*)race_car)->SetController(xb);
     ((SpringCar*)rb)->SetController(xa);
-    ra->car_type = kb;
+    race_car->car_type = kb;
     rb->car_type = ka;
-    ra->type = mb;
+    race_car->type = mb;
     rb->type = ma;
     SetCarSetupType(a, kb);
     SetCarSetupType(b, ka);
@@ -1159,10 +1159,10 @@ void EndReplayAndResumeAwards(void) {
     UnlockRaceResults();
 }
 
-void RegisterRaceCar(RaceCarRec* r, int i) {
-    gRaceCarRecs[i] = r;
-    if (r->car_type == kCarPlayer) {
-        gPlayerCarIndices[r->ident.b6C & 3] = i;
+void RegisterRaceCar(RaceCarRec* race_car, int i) {
+    gRaceCarRecs[i] = race_car;
+    if (race_car->car_type == kCarPlayer) {
+        gPlayerCarIndices[race_car->ident.b6C & 3] = i;
     }
 }
 

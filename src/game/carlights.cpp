@@ -377,23 +377,23 @@ void AddCarEfxLight(LightSet* s, EfxInfo* model, const char* name, ValVec3 color
     // Start with the real width default; the property path updates it below.
     f32 w = rad;
     if (FindEfxCarJoint(model, name, &frame)) {
-        ValueNode* n;
+        ValueNode* node;
         f32 r;
         u32 c;
         f32 h;
         s32 type;
         if (CheckEffectKeyExists(model, name)) {
-            n = FindEffectNode(model, name);
-            const ValVec3& v = n->GetVec3Or("color", def);
+            node = FindEffectNode(model, name);
+            const ValVec3& v = node->GetVec3Or("color", def);
             c = ARGB(0xFF, ClampByte(255.0f * v.x), ClampByte(255.0f * v.y), ClampByte(255.0f * v.z));
-            r = n->GetFloat("rad", rad);
-            w = n->GetFloat("width", -1.0f);
-            h = n->GetFloat("height", -1.0f);
+            r = node->GetFloat("rad", rad);
+            w = node->GetFloat("width", -1.0f);
+            h = node->GetFloat("height", -1.0f);
             if (w <= 0.0f || h <= 0.0f) {
                 h = r;
                 w = r;
             }
-            type = n->GetInt("light_type", 0);
+            type = node->GetInt("light_type", 0);
         } else {
             c = ARGB(0xFF, ClampByte(255.0f * def.x), ClampByte(255.0f * def.y), ClampByte(255.0f * def.z));
             h = rad;

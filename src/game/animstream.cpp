@@ -80,7 +80,7 @@ void* GetModelBoneSet(s32 model);
 void fn_801E598C(void* skel);
 s32 GetBoneCount(void* skel);
 s32 ComputeBoneTransforms(void* skel, const AQuat* pose, s32 n, ValMatrix* out);
-void DrawModelMasked(s32 model, const ValMatrix* m, s32 a, int b);
+void DrawModelMasked(s32 model, const ValMatrix* mtx, s32 a, int b);
 }
 
 #define AMIN(a, b) ((a) < (b) ? (a) : (b))

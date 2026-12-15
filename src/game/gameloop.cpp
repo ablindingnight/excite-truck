@@ -129,7 +129,7 @@ int IsRaceAbortRequested(void);  // defined char in unk_80127398.cpp; MWCC calle
 char IsRaceAbortRequested(void);  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
 #endif
 void SubmitAwards(void);
-void ResetTransformMatrix(PlainValMatrix* cam);
+void ResetTransformMatrix(PlainValMatrix* xform);
 void DrawColoredTextWithShadow(u32 color, int flags, const char* fmt, f32 scale, f32 x, f32 y, ...);
 void FlushDashDrawing(void);
 

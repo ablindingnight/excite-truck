@@ -372,8 +372,8 @@ void UpdateTracksideCamera(CamRec* c, const f32* w, const f32* eye, f32 fov) {
     f32 best = gPassByRangeSq;
     CarBody* near = 0;
     for (int i = 0; i < n; i++) {
-        CarBody* r = (CarBody*)GetDeityCarByIndex(i)->GetCar();
-        rp = (const f32*)&r->mtx.pos;
+        CarBody* car = (CarBody*)GetDeityCarByIndex(i)->GetCar();
+        rp = (const f32*)&car->mtx.pos;
         CamXZ rxz(rp[0], rp[2]);
         CamTrackPos rat;
         LocateOnRacingLine(&rat, trk, &rxz);
@@ -386,7 +386,7 @@ void UpdateTracksideCamera(CamRec* c, const f32* w, const f32* eye, f32 fov) {
             f32 sq = PSVECSquareDistance((const Vec*)eye, (const Vec*)rp);
             if (sq < best) {
                 best = sq;
-                near = r;
+                near = car;
             }
         }
     }

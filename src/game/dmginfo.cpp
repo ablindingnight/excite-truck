@@ -133,10 +133,10 @@ void FillDamageInfo(DmgRace* r) {
             o->age = s->age;
             o->amount = s->amount;
             if (o->id >= 0) {
-                RaceCarRec* c = GetRaceCarRec(o->id);
-                o->x8 = c->damage;
-                o->xC = c->display_damage;
-                o->x14 = c->damage_state;
+                RaceCarRec* race_car = GetRaceCarRec(o->id);
+                o->x8 = race_car->damage;
+                o->xC = race_car->display_damage;
+                o->x14 = race_car->damage_state;
             } else {
                 o->x8 = 0.0f;
                 o->x14 = 0;

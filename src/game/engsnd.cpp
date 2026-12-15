@@ -61,12 +61,12 @@ struct FadeWindow {
 };
 
 /* Helper name unproven */
-static inline void LoadWindow(FadeWindow* w, ValueNode* n) {
-    f32 g = n->GetFloat("gain", 1.0f);
-    f32 t4 = n->GetFloat("t4", 110000.0f);
-    f32 t3 = n->GetFloat("t3", 100000.0f);
-    f32 t2 = n->GetFloat("t2", -100000.0f);
-    f32 t1 = n->GetFloat("t1", -110000.0f);
+static inline void LoadWindow(FadeWindow* w, ValueNode* node) {
+    f32 g = node->GetFloat("gain", 1.0f);
+    f32 t4 = node->GetFloat("t4", 110000.0f);
+    f32 t3 = node->GetFloat("t3", 100000.0f);
+    f32 t2 = node->GetFloat("t2", -100000.0f);
+    f32 t1 = node->GetFloat("t1", -110000.0f);
     w->lo = t2;
     w->hi = t3;
     w->invLo = 1.0f / (t2 - t1);

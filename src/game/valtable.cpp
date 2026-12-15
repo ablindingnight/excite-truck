@@ -337,7 +337,7 @@ ValueTable* LoadValueTable(const char* name) { return LoadValueTableFile(name, 0
 
 ValueTable* TryLoadValueTable(const char* name) { return LoadValueTableFile(name, 1); }
 
-void FreeValueTable(ValueTable* t) { ReleaseResource(t); }
+void FreeValueTable(ValueTable* table) { ReleaseResource(table); }
 
 ValueTable* ValueFileLoadHumanReadable(const char* name, const char*, const char*) {
     DebugPrint("Attempt to call ValueFileLoadHumanReadable() from non-PC platform???");

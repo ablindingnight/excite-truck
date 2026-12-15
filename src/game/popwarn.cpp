@@ -64,7 +64,7 @@ void UISetMenuIndex(s32 a);
 void UIDisableGroup(int i);
 void gArtForget(gArtSet* p);
 void ReleaseImage(u8* p);
-void ReleaseGTextFont(GTextFont* p);
+void ReleaseGTextFont(GTextFont* font);
 int IsChallengePathDone(int i);
 int IsCareerPathFullyUnlocked(int a);
 int IsCareerPathDone(int i);
@@ -325,10 +325,10 @@ f32 GetPictureWidth(gArtSet* art, int part);
 void DrawArtPictureAtPosition(gArtSet* art, int part, f32 x, f32 y, f32 z);
 void DrawArtPictureRect(u8* set, f32 x, f32 y, f32 z, f32 w, f32 h, int idx, u32 color);
 #ifdef __MWERKS__
-void DrawTextFormatted(CupText* st, f32 x, f32 y, const char* fmt, ...);
+void DrawTextFormatted(CupText* style, f32 x, f32 y, const char* fmt, ...);
 #else
 // PORT: gtext's definition takes (st, fmt, x, y, ...): reorder for the x86 stack (PPC floats ride in FPRs).
-void DrawTextFormatted(CupText* st, const char* fmt, f32 x, f32 y, ...);
+void DrawTextFormatted(CupText* style, const char* fmt, f32 x, f32 y, ...);
 #define DrawTextFormatted(st, x, y, fmt, ...) (DrawTextFormatted)(st, fmt, x, y, ##__VA_ARGS__)
 #endif
 

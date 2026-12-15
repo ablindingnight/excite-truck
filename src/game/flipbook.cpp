@@ -105,13 +105,13 @@ void DrawFlipbookQuad(const V3* p, u32 color, s32 tex, f32 size, f32 u1, f32 u2,
     EndTexturedDraw();
 }
 
-int IsFlipBookFrameNode(ValueNode* n) { return strcasecmp(n->GetName(), "frame") == 0; }
+int IsFlipBookFrameNode(ValueNode* node) { return strcasecmp(node->GetName(), "frame") == 0; }
 
-int IsFlipBookDefaultNode(ValueNode* n) { return strcasecmp(n->GetName(), "default") == 0; }
+int IsFlipBookDefaultNode(ValueNode* node) { return strcasecmp(node->GetName(), "default") == 0; }
 
-u32 ParseHexValueFromNode(ValueNode* n, const char* key, u32 def) {
+u32 ParseHexValueFromNode(ValueNode* node, const char* key, u32 def) {
     u32 v;
-    const char* s = n->GetString(key, "");
+    const char* s = node->GetString(key, "");
     if (s[0] == '0' && tolower(s[1]) == 'x') {
         sscanf(s + 2, "%x", &v);
     } else {
@@ -120,11 +120,11 @@ u32 ParseHexValueFromNode(ValueNode* n, const char* key, u32 def) {
     return v;
 }
 
-u32 ParseBlendFlags(ValueNode* n, u32 def) {
+u32 ParseBlendFlags(ValueNode* node, u32 def) {
     u32 r = def;
-    if (n->Has("blend")) {
+    if (node->Has("blend")) {
         BlendFlag flags[4] = {{1, "uv"}, {2, "color"}, {4, "tex"}, {8, "pos"}};
-        const char* s = n->GetValue("blend");
+        const char* s = node->GetValue("blend");
         r = 0;
         for (u32 i = 0; i < 4; i++) {
             if (strstr(s, flags[i].name)) {
@@ -135,41 +135,41 @@ u32 ParseBlendFlags(ValueNode* n, u32 def) {
     return r;
 }
 
-int ParseFlipFrameData(FlipFrame* f, ValueNode* n, const FlipFrame* def) {
-    f->t = n->GetFloat("t", def->t);
-    f->u1 = n->GetFloat("u1", def->u1);
-    f->u2 = n->GetFloat("u2", def->u2);
-    f->v1 = n->GetFloat("v1", def->v1);
-    f->v2 = n->GetFloat("v2", def->v2);
-    f->color = ParseHexValueFromNode(n, "color", def->color);
-    if (n->Has("alpha")) {
+int ParseFlipFrameData(FlipFrame* f, ValueNode* node, const FlipFrame* def) {
+    f->t = node->GetFloat("t", def->t);
+    f->u1 = node->GetFloat("u1", def->u1);
+    f->u2 = node->GetFloat("u2", def->u2);
+    f->v1 = node->GetFloat("v1", def->v1);
+    f->v2 = node->GetFloat("v2", def->v2);
+    f->color = ParseHexValueFromNode(node, "color", def->color);
+    if (node->Has("alpha")) {
         f->color &= 0x00FFFFFF;
-        f->color |= n->GetIntValue("alpha") << 24;
+        f->color |= node->GetIntValue("alpha") << 24;
     }
-    if (n->Has("red")) {
+    if (node->Has("red")) {
         f->color &= 0xFF00FFFF;
-        f->color |= n->GetIntValue("red") << 16;
+        f->color |= node->GetIntValue("red") << 16;
     }
-    if (n->Has("green")) {
+    if (node->Has("green")) {
         f->color &= 0xFFFF00FF;
-        f->color |= n->GetIntValue("green") << 8;
+        f->color |= node->GetIntValue("green") << 8;
     }
-    if (n->Has("blue")) {
+    if (node->Has("blue")) {
         f->color &= 0xFFFFFF00;
-        f->color |= n->GetIntValue("blue");
+        f->color |= node->GetIntValue("blue");
     }
-    if (n->Has("tex")) {
-        f->tex = LoadTextureByName(n->GetValue("tex"), 0);
+    if (node->Has("tex")) {
+        f->tex = LoadTextureByName(node->GetValue("tex"), 0);
     } else {
         f->tex = def->tex;
     }
-    if (n->Has("size")) {
-        f->size = n->GetFloat("size") / 2.0f / 1.414f;
+    if (node->Has("size")) {
+        f->size = node->GetFloat("size") / 2.0f / 1.414f;
     } else {
         f->size = def->size;
     }
-    (ValVec3&)f->offset = n->GetVec3Or("offset", def->offset);
-    f->blend = ParseBlendFlags(n, def->blend);
+    (ValVec3&)f->offset = node->GetVec3Or("offset", def->offset);
+    f->blend = ParseBlendFlags(node, def->blend);
     return 1;
 }
 
@@ -245,13 +245,13 @@ FlipBook* LoadFlipBookResource(const char* res, ValueNode* cfg) {
     if (!b) {
         int ok = 0;
         if (ResourceExists(res)) {
-            ValueTable* t = LoadValueTable(res);
+            ValueTable* table = LoadValueTable(res);
             FlipFrame def;
             frames = 0;
             InitializeFlipFrame(&def);
             int other = 0;
             for (;;) {
-                ValueNode* n = t->GetChild(frames + other);
+                ValueNode* n = table->GetChild(frames + other);
                 if (!n) {
                     break;
                 }
@@ -280,7 +280,7 @@ FlipBook* LoadFlipBookResource(const char* res, ValueNode* cfg) {
                 }
                 other = 0;
                 for (int i = 0; ok; i++) {
-                    ValueNode* n = t->GetChild(i);
+                    ValueNode* n = table->GetChild(i);
                     if (!n) {
                         break;
                     }
@@ -293,7 +293,7 @@ FlipBook* LoadFlipBookResource(const char* res, ValueNode* cfg) {
                     }
                 }
             }
-            FreeValueTable(t);
+            FreeValueTable(table);
         }
         if (!ok) {
             FreeFlipBookFrames(b);

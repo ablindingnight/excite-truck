@@ -76,7 +76,7 @@ class VEx;
 
 extern "C" {
 void FindSphereMeshContacts(u8* mesh, const RVec3* c, RVec3* hits, int* n, u32 mask, f32 r);
-void DropAttachedVolumeToGround(StaticCollObject* p);
+void DropAttachedVolumeToGround(StaticCollObject* obj);
 }
 
 extern "C" {
@@ -91,7 +91,7 @@ struct SphCache {
 };
 
 extern s32 gPhysicsFrame;
-extern "C" void SetRagdollShapeParams(RagdollShape* p, f32 r, u32 a, u32 b);
+extern "C" void SetRagdollShapeParams(RagdollShape* ragdoll, f32 r, u32 a, u32 b);
 
 // A collision shape (CollShape family: destructor at 0x08, Push friction, Radius 0x3C).
 class VEx {
@@ -132,17 +132,17 @@ int RaycastPMesh(u8* m, const RVec3* org, const RVec3* dir, f32* t, RVec3* nrm);
 int ReleaseResourceWithCallback(void* a, void (*fn)(void*, void*), void* b);
 void NotifyListenersObjectAdded(u8* p);
 void NotifyListenersObjectRemoved(u8* p);
-int CollideSphereWithPoint(CollShape* p, const f32* c, const RVec3* at, u32 a, u32 b, f32 r);
-int CollideSpheresAt(CollShape* p, const f32* cv, CollShape* q, const f32* dv, u32 a, u32 b, f32 r, f32 s);
-int CollideSphereCapsule(CollShape* p, u8* c, TubeShape* q, f32 r);
-void ResolveSphereGroundCollision(CollShape* p, const f32* c, f32* d, f32 r);
+int CollideSphereWithPoint(CollShape* shape, const f32* c, const RVec3* at, u32 a, u32 b, f32 r);
+int CollideSpheresAt(CollShape* shape, const f32* cv, CollShape* other_shape, const f32* dv, u32 a, u32 b, f32 r, f32 s);
+int CollideSphereCapsule(CollShape* shape, u8* c, TubeShape* tube, f32 r);
+void ResolveSphereGroundCollision(CollShape* shape, const f32* c, f32* d, f32 r);
 int IntersectRaySphere(const f32* from, const f32* dir, f32* t, f32* n, const f32* c, f32 r);
 // CollShape and its interface are declared in game/collshape.h.
 
-void NotifyStaticObjectRemoved(StaticCollObject* p);
-void NotifyStaticObjectAdded(StaticCollObject* p);
+void NotifyStaticObjectRemoved(StaticCollObject* obj);
+void NotifyStaticObjectAdded(StaticCollObject* obj);
 void NotifySolGroupRemoved(void* resource, void* user);
-void SetStaticCollEnabled(StaticCollObject* p, u32 v);
+void SetStaticCollEnabled(StaticCollObject* obj, u32 v);
 }
 
 void* operator new(size_t size, const char* tag);
@@ -287,14 +287,14 @@ int CollideSpherePolyhedron(const f32* c, u32 world, f32* hit, f32* depth, f32* 
 
 // Friction impulse at contact point pt (normal n) between volumes a and b: the opposing tangential
 // relative velocity, scaled by -1000 and clamped to half of mu * (a's + b's friction).
-void ComputeFrictionImpulse(RVec3* out, const RVec3* pt, const RVec3* n, CollShape* a, CollShape* b, f32 mu) {
+void ComputeFrictionImpulse(RVec3* out, const RVec3* pt, const RVec3* n, CollShape* shape, CollShape* other_shape, f32 mu) {
     RVec3 dn;
     RVec3 rel;
     RVec3 va;
     RVec3 vb;
     RVec3 f;
-    RigidBody* ra = (RigidBody*)a->owner;
-    RigidBody* rb = (RigidBody*)b->owner;
+    RigidBody* ra = (RigidBody*)shape->owner;
+    RigidBody* rb = (RigidBody*)other_shape->owner;
     if (ra) {
         ra->VelAt(&va, pt);
     } else {
@@ -326,8 +326,8 @@ void ComputeFrictionImpulse(RVec3* out, const RVec3* pt, const RVec3* n, CollSha
     f.y *= -1000.0f;
     f.z *= -1000.0f;
     f32 mag = PSVECMag(&f);
-    f32 fb = b->skin;
-    f32 fa = a->skin;
+    f32 fb = other_shape->skin;
+    f32 fa = shape->skin;
     f32 lim = 0.5f * mu * (fa + fb);
     if (mag > lim) {
         f32 k = lim / mag;
@@ -438,7 +438,7 @@ static inline f32 InvMass(f32 m) { return 1.0f / m; }
 
 static inline f32 VDot(const RVec3* a, const RVec3* b) { return PSVECDotProduct(a, b); }
 
-void ResolveShapeContact(CollShape* p, CollShape* q, const RVec3* pt, const RVec3* n, u32 a, u32 b, f32 s, f32 u, f32 v) {
+void ResolveShapeContact(CollShape* shape, CollShape* other_shape, const RVec3* pt, const RVec3* n, u32 a, u32 b, f32 s, f32 u, f32 v) {
     RVec3 pa;
     RVec3 pq;
     RVec3 imp;
@@ -468,24 +468,24 @@ void ResolveShapeContact(CollShape* p, CollShape* q, const RVec3* pt, const RVec
     RMtx* fq;
     RigidBody* pb;
     RigidBody* qb;
-    s32 pk = p->surface;
-    s32 qk = q->surface;
-    fp = p->frame;
-    fq = q->frame;
-    pb = (RigidBody*)p->owner;
-    qb = (RigidBody*)q->owner;
+    s32 pk = shape->surface;
+    s32 qk = other_shape->surface;
+    fp = shape->frame;
+    fq = other_shape->frame;
+    pb = (RigidBody*)shape->owner;
+    qb = (RigidBody*)other_shape->owner;
     if (qk == 0x3EA) {
-        NotifyCarHitWall((u8*)pb, q);
+        NotifyCarHitWall((u8*)pb, other_shape);
         return;
     }
     if (qk >= 1000 && pb && IsCarObj((u8*)pb)) {
-        GetGameMode()->CarHit((u8*)pb, qk, (u8*)q);
+        GetGameMode()->CarHit((u8*)pb, qk, (u8*)other_shape);
     }
     if (qk >= 1000 || pk >= 1000) {
-        VE(p)->v1C(RVec3(0.0f, 0.0f, 0.0f), *pt, qk, (u32)qb);
-        VE(q)->v1C(RVec3(0.0f, 0.0f, 0.0f), *pt, pk, (u32)pb);
-        VE(q)->v20((u32)p, RVec3(0.0f, 0.0f, 0.0f), *pt, qk, (u32)pt, (u32)pb, 0.001f);
-        VE(p)->v20((u32)q, RVec3(0.0f, 0.0f, 0.0f), *pt, pk, (u32)pt, (u32)qb, 0.001f);
+        VE(shape)->v1C(RVec3(0.0f, 0.0f, 0.0f), *pt, qk, (u32)qb);
+        VE(other_shape)->v1C(RVec3(0.0f, 0.0f, 0.0f), *pt, pk, (u32)pb);
+        VE(other_shape)->v20((u32)shape, RVec3(0.0f, 0.0f, 0.0f), *pt, qk, (u32)pt, (u32)pb, 0.001f);
+        VE(shape)->v20((u32)other_shape, RVec3(0.0f, 0.0f, 0.0f), *pt, pk, (u32)pt, (u32)qb, 0.001f);
         return;
     }
     pa.x = pt->x;
@@ -495,8 +495,8 @@ void ResolveShapeContact(CollShape* p, CollShape* q, const RVec3* pt, const RVec
     pq.y = pt->y;
     pq.z = pt->z;
     if (pb && qb) {
-        f32 ha = MaxF(MinF(In(60.0f), p->frame->pos.y - pt->y), -In(60.0f));
-        f32 hb = MaxF(MinF(In(60.0f), q->frame->pos.y - pt->y), -In(60.0f));
+        f32 ha = MaxF(MinF(In(60.0f), shape->frame->pos.y - pt->y), -In(60.0f));
+        f32 hb = MaxF(MinF(In(60.0f), other_shape->frame->pos.y - pt->y), -In(60.0f));
         pa.y = pt->y + 0.95f * ha;
         pq.y = pt->y + 0.95f * hb;
     }
@@ -518,7 +518,7 @@ void ResolveShapeContact(CollShape* p, CollShape* q, const RVec3* pt, const RVec
     rel.y = va.y - vb.y;
     rel.z = va.z - vb.z;
     f32 vn = PSVECDotProduct(&rel, n);
-    f32 st = MaxF(p->stiff, q->stiff);
+    f32 st = MaxF(shape->stiff, other_shape->stiff);
     if (vn > 0.0f) {
         st *= 0.8f;
     }
@@ -533,7 +533,7 @@ void ResolveShapeContact(CollShape* p, CollShape* q, const RVec3* pt, const RVec
     fr.x = 0.0f;
     fr.y = 0.0f;
     fr.z = 0.0f;
-    ComputeFrictionImpulse(&fr, pt, n, p, q, k);
+    ComputeFrictionImpulse(&fr, pt, n, shape, other_shape, k);
     RVec3* rp = &rel;
     imp.x += fr.x;
     imp.y += fr.y;
@@ -576,8 +576,8 @@ void ResolveShapeContact(CollShape* p, CollShape* q, const RVec3* pt, const RVec
         J.x = n->x * j;
         J.y = n->y * j;
         J.z = n->z * j;
-        f32 fq2 = q->skin;
-        f32 fp2 = p->skin;
+        f32 fq2 = other_shape->skin;
+        f32 fp2 = shape->skin;
         f32 mu = 0.5f * (fp2 + fq2);
         tv.x = rel.x + n->x * -vn;
         tv.y = rel.y + n->y * -vn;
@@ -625,38 +625,38 @@ void ResolveShapeContact(CollShape* p, CollShape* q, const RVec3* pt, const RVec
                 }
             }
             if ((fast || qk == 0x74) && PSVECDotProduct(&J, &J) >= 10000.0f &&
-                ((CarBody*)pb)->speed > Mph(15.0f) && q->GetData()) {
+                ((CarBody*)pb)->speed > Mph(15.0f) && other_shape->GetData()) {
                 f32 sc = GetTreeHitImpulseScale((u8*)pb);
                 J.x *= sc;
                 J.y *= sc;
                 J.z *= sc;
-                PlayerCtx* ctx = (PlayerCtx*)q->GetData();
+                PlayerCtx* ctx = (PlayerCtx*)other_shape->GetData();
                 int was = ctx->Get();
                 DestroyTree(ctx, ((CarBody*)pb)->index);
                 int now = ctx->Get();
                 if (was && !now) {
                     ctx->Set(was);
-                    OnCarHitStaticObject(q->data, pt, pb, &J);
+                    OnCarHitStaticObject(other_shape->data, pt, pb, &J);
                     ctx->Set(now);
                 }
             }
         }
-        VE(p)->v20((u32)q, J, pa, q->surface, (u32)pt, (u32)qb, w);
+        VE(shape)->v20((u32)other_shape, J, pa, other_shape->surface, (u32)pt, (u32)qb, w);
         J.x *= -1.0f;
         J.y *= -1.0f;
         J.z *= -1.0f;
-        VE(q)->v20((u32)p, J, pq, p->surface, (u32)pt, (u32)pb, w);
+        VE(other_shape)->v20((u32)shape, J, pq, shape->surface, (u32)pt, (u32)pb, w);
         if (a) {
-            ProcessCollisionResponse((u8*)a, (u8*)b, *pt, J, *n, q->surface);
+            ProcessCollisionResponse((u8*)a, (u8*)b, *pt, J, *n, other_shape->surface);
         } else {
-            ProcessCollisionResponse((u8*)p, (u8*)q, *pt, J, *n, q->surface);
+            ProcessCollisionResponse((u8*)shape, (u8*)other_shape, *pt, J, *n, other_shape->surface);
         }
     }
-    VE(p)->v1C(imp, pa, q->surface, (u32)qb);
+    VE(shape)->v1C(imp, pa, other_shape->surface, (u32)qb);
     imp.x *= -1.0f;
     imp.y *= -1.0f;
     imp.z *= -1.0f;
-    VE(q)->v1C(imp, pq, p->surface, (u32)pb);
+    VE(other_shape)->v1C(imp, pq, shape->surface, (u32)pb);
 }
 
 u32 CollShape::GetData(void) {
@@ -664,13 +664,13 @@ u32 CollShape::GetData(void) {
 
 
 // Contact between p and q along n; volumes without an owner hand the test to q with the normal flipped.
-void DispatchSphereContact(CollShape* p, CollShape* q, const RVec3* x, const RVec3* n, u32 a, u32 b, f32 s, f32 u, f32 v) {
-    if (p->owner || a) {
-        ResolveShapeContact(p, q, x, n, a, b, s, u, v);
+void DispatchSphereContact(CollShape* shape, CollShape* other_shape, const RVec3* x, const RVec3* n, u32 a, u32 b, f32 s, f32 u, f32 v) {
+    if (shape->owner || a) {
+        ResolveShapeContact(shape, other_shape, x, n, a, b, s, u, v);
     } else {
         RVec3 m;
         TScale(&m, n, -1.0f);
-        ResolveShapeContact(q, p, x, &m, b, a, s, v, u);
+        ResolveShapeContact(other_shape, shape, x, &m, b, a, s, v, u);
     }
 }
 
@@ -678,7 +678,7 @@ f32 CalculateContactImpulse(const u8* com, const RVec3* v, const u8* iinv, const
 void ProcessCollisionResponse(u8* p, u8* q, const PlainRVec3& at, const PlainRVec3& f, const PlainRVec3& n, u32 a);  // collision sound
 
 // Sphere (c, r) of p against the point at: a spring push along the normal, then friction from the body.
-int CollideSphereWithPoint(CollShape* p, const f32* c, const RVec3* at, u32 a, u32 b, f32 r) {
+int CollideSphereWithPoint(CollShape* shape, const f32* c, const RVec3* at, u32 a, u32 b, f32 r) {
     PVec3A d;
     PVec3A n;
     RVec3 vel;
@@ -688,7 +688,7 @@ int CollideSphereWithPoint(CollShape* p, const f32* c, const RVec3* at, u32 a, u
     d.v[1] = c[1] - at->y;
     d.v[2] = c[2] - at->z;
     f32 len = PSVECMag((const Vec*)d.v);
-    RigidBody* rb = (RigidBody*)p->owner;
+    RigidBody* rb = (RigidBody*)shape->owner;
     if (len > 0.001f && len < r) {
         f32 pen = r - len;
         f32 inv = 1.0f / len;
@@ -696,20 +696,20 @@ int CollideSphereWithPoint(CollShape* p, const f32* c, const RVec3* at, u32 a, u
         n.v[1] = d.v[1] * inv;
         n.v[2] = d.v[2] * inv;
         rb->VelAt(&vel, at);
-        f32 k = pen * p->stiff;
+        f32 k = pen * shape->stiff;
         PSVECDotProduct(&vel, (const Vec*)n.v);
         imp.x = n.v[0] * k;
         imp.y = n.v[1] * k;
         imp.z = n.v[2] * k;
-        VE(p)->v1C(imp, *at, a, 0);
+        VE(shape)->v1C(imp, *at, a, 0);
         f32 f = CalculateContactImpulse((u8*)&rb->mtx.pos, &vel, (u8*)&rb->worldInvI, at, n.v, ((RigidBody*)rb)->mass, 0.3f);
         if (f > 0.0f) {
             fr.x = n.v[0] * f;
             fr.y = n.v[1] * f;
             fr.z = n.v[2] * f;
             f32 w = MaxF(0.001f, pen);
-            VE(p)->v20(b, fr, *at, a, 0, 0, w);
-            ProcessCollisionResponse((u8*)p, 0, *at, fr, *(PlainRVec3*)n.v, a);
+            VE(shape)->v20(b, fr, *at, a, 0, 0, w);
+            ProcessCollisionResponse((u8*)shape, 0, *at, fr, *(PlainRVec3*)n.v, a);
         }
         return 1;
     }
@@ -723,7 +723,7 @@ extern f32 __float_epsilon[];  // FLT_EPSILON
 
 // Sphere (c, r) of p against sphere (d, s) of q: reports the contact (normal flattened in y) to the
 // volume that has an owner.
-int CollideSpheresAt(CollShape* p, const f32* cv, CollShape* q, const f32* dv, u32 a, u32 b, f32 r, f32 s) {
+int CollideSpheresAt(CollShape* shape, const f32* cv, CollShape* other_shape, const f32* dv, u32 a, u32 b, f32 r, f32 s) {
     PVec3A dd;
     PVec3A n;
     PVec3A at;
@@ -747,13 +747,13 @@ int CollideSpheresAt(CollShape* p, const f32* cv, CollShape* q, const f32* dv, u
                 at.v[0] = cv[0] + n.v[0] * k;
                 at.v[1] = cv[1] + n.v[1] * k;
                 at.v[2] = cv[2] + n.v[2] * k;
-                if (p->owner) {
-                    DispatchSphereContact(p, q, (const RVec3*)at.v, (RVec3*)n.v, a, b, pen, 0.0f, 0.0f);
+                if (shape->owner) {
+                    DispatchSphereContact(shape, other_shape, (const RVec3*)at.v, (RVec3*)n.v, a, b, pen, 0.0f, 0.0f);
                 } else {
                     n.v[0] *= -1.0f;
                     n.v[1] *= -1.0f;
                     n.v[2] *= -1.0f;
-                    DispatchSphereContact(q, p, (const RVec3*)at.v, (RVec3*)n.v, a, b, pen, 0.0f, 0.0f);
+                    DispatchSphereContact(other_shape, shape, (const RVec3*)at.v, (RVec3*)n.v, a, b, pen, 0.0f, 0.0f);
                 }
                 hit = 1;
             }
@@ -767,7 +767,7 @@ extern "C" int ProjectPointToGround(s16* hint, const f32* at, RVec3* pos, RVec3*
 // Sphere (centre c, radius r) on the ground: every track-mesh hit pushes via CollideSphereWithPoint; then the
 // ground contact gives a spring impulse, a clamped friction force (with d, the slip accumulator, nudged
 // by the tangential velocity), a spin damping torque and the bounce/sound events. Off the ground d is cleared.
-void ResolveSphereGroundCollision(CollShape* p, const f32* c, f32* d, f32 r) {
+void ResolveSphereGroundCollision(CollShape* shape, const f32* c, f32* d, f32 r) {
     RVec3 hits[64];
     RVec3 pt;
     RVec3 nrm;
@@ -780,13 +780,13 @@ void ResolveSphereGroundCollision(CollShape* p, const f32* c, f32* d, f32 r) {
     RVec3 fr;
     int n;
     int surf;
-    RigidBody* o = (RigidBody*)p->owner;
+    RigidBody* o = (RigidBody*)shape->owner;
     if (gTrackCollisionMesh) {
         n = 64;
         FindSphereMeshContacts(gTrackCollisionMesh, (const RVec3*)c, hits, &n, 0, r);
         RVec3* h = hits;
         for (int i = 0; i < n; h++, i++) {
-            CollideSphereWithPoint(p, c, h, 0x6E, 0, r);
+            CollideSphereWithPoint(shape, c, h, 0x6E, 0, r);
         }
     }
     if (ProjectPointToGround(o->hint, c, &pt, &nrm, &surf, r)) {
@@ -798,7 +798,7 @@ void ResolveSphereGroundCollision(CollShape* p, const f32* c, f32* d, f32 r) {
         dv.z = dz;
         f32 depth = r - PSVECDotProduct(&nrm, &dv);
         o->VelAt(&v, &pt);
-        f32 k = depth * p->stiff;
+        f32 k = depth * shape->stiff;
         f32 vn = -PSVECDotProduct(&v, &nrm);
         f32 ny = nrm.y;
         f32 nx = nrm.x;
@@ -824,7 +824,7 @@ void ResolveSphereGroundCollision(CollShape* p, const f32* c, f32* d, f32 r) {
         f.y = f.y + d[1] * m;
         f.z = f.z + d[2] * m;
         f32 fm = PSVECMag(&f);
-        f32 lim = k * p->skin;
+        f32 lim = k * shape->skin;
         lim = lim > 0.02f ? lim : 0.02f;
         if (fm > lim) {
             f32 s = lim / fm;
@@ -841,15 +841,15 @@ void ResolveSphereGroundCollision(CollShape* p, const f32* c, f32* d, f32 r) {
         t.y = nrm.y * w;
         t.z = nrm.z * w;
         o->AddTorque(t);
-        VE(p)->v1C(imp, pt, surf, 0);
+        VE(shape)->v1C(imp, pt, surf, 0);
         f32 e = 0.33f * CalculateContactImpulse((u8*)&o->mtx.pos, &v, (u8*)&o->worldInvI, &pt, &nrm.x, ((RigidBody*)o)->mass, 0.0f);
         if (e > 0.0f) {
             fr.x = nrm.x * e;
             fr.y = nrm.y * e;
             fr.z = nrm.z * e;
             f32 ww = MaxF(0.001f, depth);
-            VE(p)->v20(0, fr, pt, surf, 0, 0, ww);
-            ProcessCollisionResponse((u8*)p, 0, pt, fr, nrm, surf);
+            VE(shape)->v20(0, fr, pt, surf, 0, 0, ww);
+            ProcessCollisionResponse((u8*)shape, 0, pt, fr, nrm, surf);
         }
     } else {
         d[0] = 0.0f;
@@ -858,15 +858,15 @@ void ResolveSphereGroundCollision(CollShape* p, const f32* c, f32* d, f32 r) {
     }
 }
 
-int CollideSphereSphere(SphereShape* p, SphereShape* q, u32 a, u32 b) {
-    f32 s = q->radius;
-    return CollideSpheresAt(p, &p->world_center.x, q, &q->world_center.x, a, b, p->radius, s);
+int CollideSphereSphere(SphereShape* sphere, SphereShape* other_sphere, u32 a, u32 b) {
+    f32 s = other_sphere->radius;
+    return CollideSpheresAt(sphere, &sphere->world_center.x, other_sphere, &other_sphere->world_center.x, a, b, sphere->radius, s);
 }
 
 // Sphere (centre c, radius r) against the side of tube q: in tube space, within the half length and off
 // the axis, a contact at the tube surface with the radial normal.
-int CollideSphereTubeSide(CollShape* p, const f32* c, TubeShape* q, f32 r) {
-    RMtx* f = q->frame;
+int CollideSphereTubeSide(CollShape* shape, const f32* c, TubeShape* tube, f32 r) {
+    RMtx* f = tube->frame;
     RVec3 l;
     l.x = c[0] - f->pos.x;
     l.y = c[1] - f->pos.y;
@@ -877,11 +877,11 @@ int CollideSphereTubeSide(CollShape* p, const f32* c, TubeShape* q, f32 r) {
     l.x = x;
     l.y = y;
     l.z = z;
-    f32 len = q->half;
+    f32 len = tube->half;
     if (l.z < len && l.z > -len) {
         f32 dist = (f32)sqrt(Sq(l.x) + Sq(l.y));
         if (!((f32)__fabs(dist) <= __float_epsilon[0])) {
-            f32 R = q->rad;
+            f32 R = tube->rad;
             r += -dist + R;
             if (r > 0.0f) {
                 RVec3 cc;
@@ -900,11 +900,11 @@ int CollideSphereTubeSide(CollShape* p, const f32* c, TubeShape* q, f32 r) {
                 s.x = l.x;
                 s.y = l.y;
                 s.z = 0.0f;
-                f32 k = (q->rad - r) / dist;
+                f32 k = (tube->rad - r) / dist;
                 s.x *= k;
                 s.z = l.z;
                 s.y *= k;
-                RMtx* m = q->frame;
+                RMtx* m = tube->frame;
                 MulVecM(&w, &s, &m->rot);
                 w.x += m->pos.x;
                 w.y += m->pos.y;
@@ -913,9 +913,9 @@ int CollideSphereTubeSide(CollShape* p, const f32* c, TubeShape* q, f32 r) {
                 n.y = l.y;
                 n.z = 0.0f;
                 PSVECNormalize(&n, &n);
-                MulVecM(&nw, &n, &q->frame->rot);
+                MulVecM(&nw, &n, &tube->frame->rot);
                 nn = nw;
-                DispatchSphereContact(p, q, &w, &nn, 0, 0, r, 0.0f, 0.0f);
+                DispatchSphereContact(shape, tube, &w, &nn, 0, 0, r, 0.0f, 0.0f);
                 return 1;
             }
         }
@@ -944,9 +944,9 @@ static inline void ClampToBox(RVec3* l, const RVec3* ext) {
 // collide_explicit_sphere_box: sphere p (centre c, radius r) against box q (half extents at 0x24). The closest
 // box point gives the compression; a sphere centre already inside the box ("delta_length" ~ 0) is treated as
 // tunneling and pushed back along the box body's velocity when it moves fast enough.
-int collide_explicit_sphere_box(CollShape* p, BoxShape* q, const RVec3* c, u32 debug, f32 r) {
-    RMtx f = *(RMtx*)q->vf50();
-    const RVec3* ext = &q->half;
+int collide_explicit_sphere_box(CollShape* shape, BoxShape* box, const RVec3* c, u32 debug, f32 r) {
+    RMtx f = *(RMtx*)box->vf50();
+    const RVec3* ext = &box->half;
     RVec3 l;
     RVec3 cp;
     RVec3 d;
@@ -978,7 +978,7 @@ int collide_explicit_sphere_box(CollShape* p, BoxShape* q, const RVec3* c, u32 d
         if (debug) {
             DebugPrint("-collide_explicit_sphere_box: delta_length = %f", len);
         }
-        RigidBody* rb = (RigidBody*)q->owner;
+        RigidBody* rb = (RigidBody*)box->owner;
         if (rb) {
             TScale(&d, &((RigidBody*)rb)->vel, -1.0f);
             len = PSVECMag(&d);
@@ -1045,12 +1045,12 @@ int collide_explicit_sphere_box(CollShape* p, BoxShape* q, const RVec3* c, u32 d
         n.y = d.y * k;
         n.z = d.z * k;
         if (debug) {
-            DebugPrint("colliding! cylinder_box(%p, %p: %d)", p, q, p->surface);
-            RMtx* pf = p->frame;
+            DebugPrint("colliding! cylinder_box(%p, %p: %d)", shape, box, shape->surface);
+            RMtx* pf = shape->frame;
             DebugPrint("%f,%f,%f", pf->pos.x, pf->pos.y, pf->pos.z);
             DebugPrint("comp = %f!", r);
         }
-        DispatchSphereContact(p, q, &cp, &n, 0, 0, r, 0.0f, 0.0f);
+        DispatchSphereContact(shape, box, &cp, &n, 0, 0, r, 0.0f, 0.0f);
         if (debug) {
             DebugPrint("-collide_explicit_sphere_box: COLLIDE!");
         }
@@ -1094,7 +1094,7 @@ static inline void RotatePointInPlace(RVec3* v, const RMtx* m) {
     v->z = z;
 }
 
-int CollideSphereWithBox(SphereShape* p, BoxShape* q, const RVec3* off, const RVec3* dir) {
+int CollideSphereWithBox(SphereShape* sphere, BoxShape* box, const RVec3* off, const RVec3* dir) {
     RMtx f;
     RVec3 w;
     RVec3 cp;
@@ -1117,51 +1117,51 @@ int CollideSphereWithBox(SphereShape* p, BoxShape* q, const RVec3* off, const RV
     f32 fp;
     f32 fq;
     if (!off) {
-        const Vec* qpos = (const Vec*)(q->vf50() + 0x24);
-        d2 = PSVECSquareDistance(&p->world_center, qpos);
+        const Vec* qpos = (const Vec*)(box->vf50() + 0x24);
+        d2 = PSVECSquareDistance(&sphere->world_center, qpos);
     } else {
-        RMtx* m = (RMtx*)q->vf50();
+        RMtx* m = (RMtx*)box->vf50();
         MulVecM(&w, off, &m->rot);
         w.x = w.x + m->pos.x;
         w.y = w.y + m->pos.y;
         w.z = w.z + m->pos.z;
-        d2 = PSVECSquareDistance(&p->world_center, &w);
+        d2 = PSVECSquareDistance(&sphere->world_center, &w);
     }
-    f32 rr = LoadF(&q->radius) + LoadF(&p->radius);
+    f32 rr = LoadF(&box->radius) + LoadF(&sphere->radius);
     if (d2 > rr * rr) {
         return 0;
     }
-    f = *(RMtx*)q->vf50();
+    f = *(RMtx*)box->vf50();
     if (off) {
         MulVecM(&o, off, &f.rot);
         f.pos.x = f.pos.x + o.x;
         f.pos.y = f.pos.y + o.y;
         f.pos.z = f.pos.z + o.z;
     }
-    RigidBody* pb = (RigidBody*)p->owner;
-    RigidBody* qb = (RigidBody*)q->owner;
+    RigidBody* pb = (RigidBody*)sphere->owner;
+    RigidBody* qb = (RigidBody*)box->owner;
     u32 caps;
     u32 in = 0;
-    c.x = p->world_center.x;
-    c.y = p->world_center.y;
-    c.z = p->world_center.z;
+    c.x = sphere->world_center.x;
+    c.y = sphere->world_center.y;
+    c.z = sphere->world_center.z;
     l.x = c.x - f.pos.x;
     l.y = c.y - f.pos.y;
     l.z = c.z - f.pos.z;
     RotatePointInPlace(&l, &f);
-    if (!dir || l.x * dir->x > 0.0f || (f32)__fabs(dir->y) > LoadF(&q->half.y)) {
+    if (!dir || l.x * dir->x > 0.0f || (f32)__fabs(dir->y) > LoadF(&box->half.y)) {
         f32* localX = &l.x;
-        Clip(localX, q->half.x, &in, 1);
+        Clip(localX, box->half.x, &in, 1);
     }
-    Clip(&l.y, q->half.y, &in, 2);
-    caps = q->linked_ends;
-    if ((caps & 1) && l.z > LoadF(&q->half.z)) {
+    Clip(&l.y, box->half.y, &in, 2);
+    caps = box->linked_ends;
+    if ((caps & 1) && l.z > LoadF(&box->half.z)) {
         return 0;
     }
-    if ((caps & 2) && l.z < -q->half.z) {
+    if ((caps & 2) && l.z < -box->half.z) {
         return 0;
     }
-    Clip(&l.z, q->half.z, &in, 4);
+    Clip(&l.z, box->half.z, &in, 4);
     if (in == 7) {
         if (pb) {
             pb->VelAt(&va, &c);
@@ -1201,7 +1201,7 @@ int CollideSphereWithBox(SphereShape* p, BoxShape* q, const RVec3* off, const RV
     if (len < 0.05f) {
         return 0;
     }
-    comp = 0.2f + (-len + LoadF(&p->radius));
+    comp = 0.2f + (-len + LoadF(&sphere->radius));
     fq = 0.0f;
     if (comp > fq) {
         fp = fq;
@@ -1210,8 +1210,8 @@ int CollideSphereWithBox(SphereShape* p, BoxShape* q, const RVec3* off, const RV
         n.y = d.y * k;
         n.z = d.z * k;
         if (qb && pb) {
-            u32 qf = q->x1C;
-            u32 pf = p->x1C;
+            u32 qf = box->x1C;
+            u32 pf = sphere->x1C;
             u32 mask = ((~(qf ^ pf) >> 2 & 1) ? 2 : 0) | 1;
             bool qa = (qf & mask) != 0;
             bool pa = (pf & mask) != 0;
@@ -1228,10 +1228,10 @@ int CollideSphereWithBox(SphereShape* p, BoxShape* q, const RVec3* off, const RV
             }
         }
         if (pb) {
-            DispatchSphereContact(p, q, &cp, &n, 0, 0, comp, fp, fq);
+            DispatchSphereContact(sphere, box, &cp, &n, 0, 0, comp, fp, fq);
         } else {
             TScale(&n, &n, -1.0f);
-            DispatchSphereContact(q, p, &cp, &n, 0, 0, comp, fq, fp);
+            DispatchSphereContact(box, sphere, &cp, &n, 0, 0, comp, fq, fp);
         }
         return 1;
     }
@@ -1240,20 +1240,20 @@ int CollideSphereWithBox(SphereShape* p, BoxShape* q, const RVec3* off, const RV
 
 // Sphere p against ring q (major radius 0x24, tube radius 0x28): in ring space, within the slab, the
 // nearest point of the ring's centre circle gives the contact.
-int CollideSphereRing(SphereShape* p, RingVol* q) {
+int CollideSphereRing(SphereShape* sphere, RingVol* ring) {
     RVec3 l;
     RVec3 a;
     RVec3 n;
     RVec3 w;
     RVec3 nw;
-    RMtx* f = q->frame;
-    l.x = p->world_center.x - f->pos.x;
-    l.y = p->world_center.y - f->pos.y;
-    l.z = p->world_center.z - f->pos.z;
+    RMtx* f = ring->frame;
+    l.x = sphere->world_center.x - f->pos.x;
+    l.y = sphere->world_center.y - f->pos.y;
+    l.z = sphere->world_center.z - f->pos.z;
     RotatePointInPlace(&l, f);
-    f32 rs = p->radius;
-    f32 R = q->inner;
-    f32 tr = q->ring;
+    f32 rs = sphere->radius;
+    f32 R = ring->inner;
+    f32 tr = ring->ring;
     if (l.z < rs + tr && l.z > -(rs + tr)) {
         f32 dist = (f32)sqrt(Sq(l.x) + Sq(l.y));
         f32 pen = (rs + tr) - FAbs(dist - R);
@@ -1277,13 +1277,13 @@ int CollideSphereRing(SphereShape* p, RingVol* q) {
             n.z = l.z - a.z;
             PSVECNormalize(&n, &n);
             a.z = l.z;
-            RMtx* m = q->frame;
+            RMtx* m = ring->frame;
             MulVecM(&w, &a, &m->rot);
             w.x += m->pos.x;
             w.y += m->pos.y;
             w.z += m->pos.z;
-            MulVecM(&nw, &n, &q->frame->rot);
-            DispatchSphereContact(p, q, &w, &nw, 0, 0, pen, 0.0f, 0.0f);
+            MulVecM(&nw, &n, &ring->frame->rot);
+            DispatchSphereContact(sphere, ring, &w, &nw, 0, 0, pen, 0.0f, 0.0f);
             return 1;
         }
     }
@@ -1293,11 +1293,11 @@ int CollideSphereRing(SphereShape* p, RingVol* q) {
 // Capsule (q: frame at 0xC with axis at 0x18 and centre at 0x24, half length 0x28, radius 0x24):
 // the cylinder test, then a sphere test at each end.
 
-int CollideSphereCapsule(CollShape* p, u8* c, TubeShape* q, f32 r) {
-    if (CollideSphereTubeSide(p, (f32*)c, q, r)) {
+int CollideSphereCapsule(CollShape* shape, u8* c, TubeShape* tube, f32 r) {
+    if (CollideSphereTubeSide(shape, (f32*)c, tube, r)) {
         return 1;
     }
-    TubeShape* t = (TubeShape*)q;
+    TubeShape* t = (TubeShape*)tube;
     RMtx* m = t->frame;
     f32 h = LoadF(&t->half);
     RVec3 a;
@@ -1308,8 +1308,8 @@ int CollideSphereCapsule(CollShape* p, u8* c, TubeShape* q, f32 r) {
     MulAdd(&a.x, &org.x, &axis.x, h);
     MulAdd(&b.x, &org.x, &axis.x, -h);
     bool hit = false;
-    hit |= CollideSpheresAt(p, (f32*)c, q, &a.x, 0, 0, r, rad);
-    hit |= CollideSpheresAt(p, (f32*)c, q, &b.x, 0, 0, r, rad);
+    hit |= CollideSpheresAt(shape, (f32*)c, tube, &a.x, 0, 0, r, rad);
+    hit |= CollideSpheresAt(shape, (f32*)c, tube, &b.x, 0, 0, r, rad);
     return hit;
 }
 
@@ -1317,137 +1317,137 @@ void SphereCollideTube(u8* p, u32 a) { CollideSphereCapsule((CollShape*)p, (u8*)
 
 
 // Sets flat sphere q's radius from how edge-on it is to sphere p, then collides them.
-void CollideSphereFlatSphere(SphereShape* p, FlatSphereShape* q) {
-    RVec3* c = &p->world_center;
+void CollideSphereFlatSphere(SphereShape* sphere, FlatSphereShape* flat_sphere) {
+    RVec3* c = &sphere->world_center;
     RVec3 d;
-    d.x = c->x - q->world_center.x;
-    d.y = c->y - q->world_center.y;
-    d.z = c->z - q->world_center.z;
-    f32 sq = PSVECSquareDistance(c, &q->world_center);
+    d.x = c->x - flat_sphere->world_center.x;
+    d.y = c->y - flat_sphere->world_center.y;
+    d.z = c->z - flat_sphere->world_center.z;
+    f32 sq = PSVECSquareDistance(c, &flat_sphere->world_center);
     f32 r;
     if (sq > 0.1f) {
         f32 inv = 1.0f / (f32)sqrt(sq);
         d.x *= inv;
         d.y *= inv;
         d.z *= inv;
-        f32 k = (f32)__fabs(PSVECDotProduct(&d, &q->frame->rot.y));
-        r = q->across + k * (q->along - q->across);
+        f32 k = (f32)__fabs(PSVECDotProduct(&d, &flat_sphere->frame->rot.y));
+        r = flat_sphere->across + k * (flat_sphere->along - flat_sphere->across);
     } else {
-        f32 b = q->along;
-        f32 a = q->across;
+        f32 b = flat_sphere->along;
+        f32 a = flat_sphere->across;
         r = a > b ? a : b;
     }
-    q->radius = r;
-    CollideSphereSphere(p, q, 0, 0);
+    flat_sphere->radius = r;
+    CollideSphereSphere(sphere, flat_sphere, 0, 0);
 }
 
 
 // Sets flat sphere q's radius from how edge-on it is to p, then collides them.
-void CollideTubeFlatSphere(TubeShape* p, FlatSphereShape* q) {
-    RMtx* f = p->frame;
+void CollideTubeFlatSphere(TubeShape* tube, FlatSphereShape* flat_sphere) {
+    RMtx* f = tube->frame;
     RVec3 d;
-    d.x = f->pos.x - q->world_center.x;
-    d.y = f->pos.y - q->world_center.y;
-    d.z = f->pos.z - q->world_center.z;
-    f32 sq = PSVECSquareDistance(&f->pos, &q->world_center);
+    d.x = f->pos.x - flat_sphere->world_center.x;
+    d.y = f->pos.y - flat_sphere->world_center.y;
+    d.z = f->pos.z - flat_sphere->world_center.z;
+    f32 sq = PSVECSquareDistance(&f->pos, &flat_sphere->world_center);
     f32 r;
     if (sq > 0.1f) {
         f32 inv = 1.0f / (f32)sqrt(sq);
         d.x *= inv;
         d.y *= inv;
         d.z *= inv;
-        f32 c = (f32)__fabs(PSVECDotProduct(&d, &q->frame->rot.y));
-        r = q->across + c * (q->along - q->across);
+        f32 c = (f32)__fabs(PSVECDotProduct(&d, &flat_sphere->frame->rot.y));
+        r = flat_sphere->across + c * (flat_sphere->along - flat_sphere->across);
     } else {
-        f32 b = q->along;
-        f32 a = q->across;
+        f32 b = flat_sphere->along;
+        f32 a = flat_sphere->across;
         r = a > b ? a : b;
     }
-    q->radius = r;
-    SphereCollideTube((u8*)q, (u32)p);
+    flat_sphere->radius = r;
+    SphereCollideTube((u8*)flat_sphere, (u32)tube);
 }
 
-RVec3 GetShapePosition(BoxShape* q);
+RVec3 GetShapePosition(BoxShape* box);
 
 // Sets flat sphere p's radius from how edge-on it is to box q, then collides them.
-void CollideFlatSphereBox(FlatSphereShape* p, BoxShape* q, const RVec3* a, const RVec3* b) {
-    RVec3 c = GetShapePosition(q);
+void CollideFlatSphereBox(FlatSphereShape* flat_sphere, BoxShape* box, const RVec3* a, const RVec3* b) {
+    RVec3 c = GetShapePosition(box);
     RVec3 d;
-    d.x = c.x - p->world_center.x;
-    d.y = c.y - p->world_center.y;
-    d.z = c.z - p->world_center.z;
-    f32 sq = PSVECSquareDistance(&c, &p->world_center);
+    d.x = c.x - flat_sphere->world_center.x;
+    d.y = c.y - flat_sphere->world_center.y;
+    d.z = c.z - flat_sphere->world_center.z;
+    f32 sq = PSVECSquareDistance(&c, &flat_sphere->world_center);
     f32 r;
     if (sq > 0.1f) {
         f32 inv = 1.0f / (f32)sqrt(sq);
         d.x *= inv;
         d.y *= inv;
         d.z *= inv;
-        f32 k = (f32)__fabs(PSVECDotProduct(&d, &p->frame->rot.y));
-        r = p->across + k * (p->along - p->across);
+        f32 k = (f32)__fabs(PSVECDotProduct(&d, &flat_sphere->frame->rot.y));
+        r = flat_sphere->across + k * (flat_sphere->along - flat_sphere->across);
     } else {
-        f32 hi = p->along;
-        f32 lo = p->across;
+        f32 hi = flat_sphere->along;
+        f32 lo = flat_sphere->across;
         r = lo > hi ? lo : hi;
     }
-    p->radius = r;
-    CollideSphereWithBox(p, q, a, b);
+    flat_sphere->radius = r;
+    CollideSphereWithBox(flat_sphere, box, a, b);
 }
 
 // Flat sphere s takes a radius between its min (0x54) and max (0x58) by how edge-on it is to c.
-static inline void FlatRadius(FlatSphereShape* s, const RVec3* cp) {
+static inline void FlatRadius(FlatSphereShape* flat_sphere, const RVec3* cp) {
     const RVec3* c = cp;
     RVec3 d;
     f32 r;
-    d.x = c->x - s->world_center.x;
-    d.y = c->y - s->world_center.y;
-    d.z = c->z - s->world_center.z;
-    f32 sq = PSVECSquareDistance(c, &s->world_center);
+    d.x = c->x - flat_sphere->world_center.x;
+    d.y = c->y - flat_sphere->world_center.y;
+    d.z = c->z - flat_sphere->world_center.z;
+    f32 sq = PSVECSquareDistance(c, &flat_sphere->world_center);
     if (sq > 0.1f) {
         f32 inv = 1.0f / (f32)sqrt(sq);
         d.x *= inv;
         d.y *= inv;
         d.z *= inv;
-        f32 k = (f32)__fabs(PSVECDotProduct(&d, &s->frame->rot.y));
-        r = s->across + k * (s->along - s->across);
+        f32 k = (f32)__fabs(PSVECDotProduct(&d, &flat_sphere->frame->rot.y));
+        r = flat_sphere->across + k * (flat_sphere->along - flat_sphere->across);
     } else {
-        f32 hi = s->along;
-        f32 lo = s->across;
+        f32 hi = flat_sphere->along;
+        f32 lo = flat_sphere->across;
         r = lo > hi ? lo : hi;
     }
-    s->radius = r;
+    flat_sphere->radius = r;
 }
 
 // Sets both flat spheres' radii from how edge-on they are to each other, then collides them.
-void CollideFlatSpheres(FlatSphereShape* p, FlatSphereShape* q) {
-    FlatRadius(p, &q->world_center);
-    FlatRadius(q, &p->world_center);
-    CollideSphereSphere(p, q, 0, 0);
+void CollideFlatSpheres(FlatSphereShape* flat_sphere, FlatSphereShape* other_flat_sphere) {
+    FlatRadius(flat_sphere, &other_flat_sphere->world_center);
+    FlatRadius(other_flat_sphere, &flat_sphere->world_center);
+    CollideSphereSphere(flat_sphere, other_flat_sphere, 0, 0);
 }
 
 // Sets flat sphere p's radius from how edge-on it is to ring q, then collides them.
-void CollideFlatSphereRing(FlatSphereShape* p, RingVol* q) {
-    RVec3* c = &q->frame->pos;
+void CollideFlatSphereRing(FlatSphereShape* flat_sphere, RingVol* ring) {
+    RVec3* c = &ring->frame->pos;
     RVec3 d;
-    d.x = c->x - p->world_center.x;
-    d.y = c->y - p->world_center.y;
-    d.z = c->z - p->world_center.z;
-    f32 sq = PSVECSquareDistance(c, &p->world_center);
+    d.x = c->x - flat_sphere->world_center.x;
+    d.y = c->y - flat_sphere->world_center.y;
+    d.z = c->z - flat_sphere->world_center.z;
+    f32 sq = PSVECSquareDistance(c, &flat_sphere->world_center);
     f32 r;
     if (sq > 0.1f) {
         f32 inv = 1.0f / (f32)sqrt(sq);
         d.x *= inv;
         d.y *= inv;
         d.z *= inv;
-        f32 k = (f32)__fabs(PSVECDotProduct(&d, &p->frame->rot.y));
-        r = p->across + k * (p->along - p->across);
+        f32 k = (f32)__fabs(PSVECDotProduct(&d, &flat_sphere->frame->rot.y));
+        r = flat_sphere->across + k * (flat_sphere->along - flat_sphere->across);
     } else {
-        f32 b = p->along;
-        f32 a = p->across;
+        f32 b = flat_sphere->along;
+        f32 a = flat_sphere->across;
         r = a > b ? a : b;
     }
-    p->radius = r;
-    CollideSphereRing(p, q);
+    flat_sphere->radius = r;
+    CollideSphereRing(flat_sphere, ring);
 }
 
 
@@ -1502,7 +1502,7 @@ static inline RVec3 Midpoint(const RVec3& a, const RVec3& b) {
     return r;
 }
 
-int CollideTubes(TubeShape* p, TubeShape* q, int clamp, CollShape* who) {
+int CollideTubes(TubeShape* tube, TubeShape* other_tube, int clamp, CollShape* who) {
     f32 m[3][3];
     RVec3 ca;
     RVec3 cb;
@@ -1517,17 +1517,17 @@ int CollideTubes(TubeShape* p, TubeShape* q, int clamp, CollShape* who) {
     RVec3 diff;
     f32 s;
     f32 t;
-    ca = p->frame->pos;
-    cb = q->frame->pos;
-    da = p->frame->rot.z;
-    db = q->frame->rot.z;
+    ca = tube->frame->pos;
+    cb = other_tube->frame->pos;
+    da = tube->frame->rot.z;
+    db = other_tube->frame->rot.z;
     d.x = cb.x - ca.x;
     d.y = cb.y - ca.y;
     d.z = cb.z - ca.z;
     PSVECCrossProduct(&da, &db, &n);
     f32 nn = PSVECDotProduct(&n, &n);
-    f32 la = p->half;
-    f32 lb = q->half;
+    f32 la = tube->half;
+    f32 lb = other_tube->half;
     if (nn < 0.1f) {
         mid.x = ca.x + cb.x;
         mid.y = ca.y + cb.y;
@@ -1590,8 +1590,8 @@ int CollideTubes(TubeShape* p, TubeShape* q, int clamp, CollShape* who) {
     if ((f32)__fabs(dist) <= __float_epsilon[0]) {
         return 0;
     }
-    f32 rb = q->rad;
-    f32 ra = p->rad;
+    f32 rb = other_tube->rad;
+    f32 ra = tube->rad;
     f32 pen = ra + rb - dist;
     if (pen < 0.0f) {
         return 0;
@@ -1599,63 +1599,63 @@ int CollideTubes(TubeShape* p, TubeShape* q, int clamp, CollShape* who) {
     RVec3 at = Midpoint(pa, pb);
     RVec3 nrm;
     TScale(&nrm, &diff, -1.0f / dist);
-    DispatchSphereContact(who ? who : p, q, (const RVec3*)&at.x, &nrm, 0, 0, pen, 0.0f, 0.0f);
+    DispatchSphereContact(who ? who : tube, other_tube, (const RVec3*)&at.x, &nrm, 0, 0, pen, 0.0f, 0.0f);
     return 1;
 }
 
 // Tube p vs q: the cylinder first, then both end caps as spheres.
-int CollideTubeAndCaps(TubeShape* p, TubeShape* q) {
+int CollideTubeAndCaps(TubeShape* tube, TubeShape* other_tube) {
     bool hit = false;
-    hit |= CollideTubes(p, q, 0, 0);
+    hit |= CollideTubes(tube, other_tube, 0, 0);
     if (hit) {
         return 1;
     }
-    RMtx* m = p->frame;
-    f32 h = LoadF(&p->half);
+    RMtx* m = tube->frame;
+    f32 h = LoadF(&tube->half);
     RVec3 a;
     RVec3 b;
     RVec3 dir = m->rot.z;
     RVec3 mid = m->pos;
-    f32 r = LoadF(&p->rad);
+    f32 r = LoadF(&tube->rad);
     MulAdd(&a.x, &mid.x, &dir.x, h);
     MulAdd(&b.x, &mid.x, &dir.x, -h);
-    hit |= CollideSphereTubeSide(p, &a.x, q, r);
-    hit |= CollideSphereTubeSide(p, &b.x, q, r);
+    hit |= CollideSphereTubeSide(tube, &a.x, other_tube, r);
+    hit |= CollideSphereTubeSide(tube, &b.x, other_tube, r);
     return hit;
 }
 
 // Capsule p against capsule q: bounding spheres, then the axis segments, then p's end spheres.
-int CollideCapsuleCapsule(TubeShape* p, TubeShape* q) {
-    RMtx* fq = q->frame;
-    RMtx* fp = p->frame;
+int CollideCapsuleCapsule(TubeShape* tube, TubeShape* other_tube) {
+    RMtx* fq = other_tube->frame;
+    RMtx* fp = tube->frame;
     RVec3 d;
     d.x = fp->pos.x - fq->pos.x;
     d.y = fp->pos.y - fq->pos.y;
     d.z = fp->pos.z - fq->pos.z;
-    f32 rq = q->Radius();
-    f32 rp = p->Radius();
+    f32 rq = other_tube->Radius();
+    f32 rp = tube->Radius();
     f32 r = rp + rq;
     f32 r2 = r * r;
     if (PSVECDotProduct(&d, &d) < r2) {
         bool hit = false;
-        hit |= CollideTubeAndCaps(p, q);
+        hit |= CollideTubeAndCaps(tube, other_tube);
         if (hit) {
             return 1;
         }
-        RMtx* m = p->frame;
-        f32 h = LoadF(&p->half);
+        RMtx* m = tube->frame;
+        f32 h = LoadF(&tube->half);
         RVec3 a;
         RVec3 b;
         RVec3 axis = m->rot.z;
         RVec3 org = m->pos;
-        f32 rad = LoadF(&p->rad);
+        f32 rad = LoadF(&tube->rad);
         MulAdd(&a.x, &org.x, &axis.x, h);
         MulAdd(&b.x, &org.x, &axis.x, -h);
-        hit |= CollideSphereCapsule(p, (u8*)&a, q, rad);
+        hit |= CollideSphereCapsule(tube, (u8*)&a, other_tube, rad);
         if (hit) {
             return 1;
         }
-        hit |= CollideSphereCapsule(p, (u8*)&b, q, rad);
+        hit |= CollideSphereCapsule(tube, (u8*)&b, other_tube, rad);
         return hit;
     }
     return 0;
@@ -1811,12 +1811,12 @@ extern "C" {
 // Axis lookup shared by the edge direction and its two neighbouring half axes.
 static inline BoxAxis& BoxHalfAxisAt(BoxAxis* axes, u32 index) { return axes[index]; }
 
-int CollideTubeBoxEdges(TubeShape* p, BoxShape* q) {
+int CollideTubeBoxEdges(TubeShape* tube, BoxShape* box) {
     TubeShape* t;
-    RMtx fr = *(RMtx*)q->vf50();
-    const f32 halfX = q->half.x;
-    const f32 halfY = q->half.y;
-    const f32 halfZ = q->half.z;
+    RMtx fr = *(RMtx*)box->vf50();
+    const f32 halfX = box->half.x;
+    const f32 halfY = box->half.y;
+    const f32 halfZ = box->half.z;
     bool hit = false;
     BoxAxis ax[3] = {{fr.rot.x, halfX}, {fr.rot.y, halfY}, {fr.rot.z, halfZ}};
     int i;
@@ -1848,9 +1848,9 @@ int CollideTubeBoxEdges(TubeShape* p, BoxShape* q) {
             e.pos.x += ab->dir.x * k;
             e.pos.y += ab->dir.y * k;
             e.pos.z += ab->dir.z * k;
-            t = new (gBoxEdgeTube) TubeShape(q->owner, (const RMtx*)&e, LoadF(&q->stiff),
-                                             LoadF(&q->skin), 0.75f, LoadF(&ai.ext));
-            hit |= CollideTubes(t, p, 1, q);
+            t = new (gBoxEdgeTube) TubeShape(box->owner, (const RMtx*)&e, LoadF(&box->stiff),
+                                             LoadF(&box->skin), 0.75f, LoadF(&ai.ext));
+            hit |= CollideTubes(t, tube, 1, box);
         }
     }
     return hit;
@@ -1861,22 +1861,22 @@ int CollideTubeBoxEdges(TubeShape* p, BoxShape* q) {
 // Body type ids (0x20 of a body); the two values here take the edge-tube test.
 enum SphBodyType { SPH_TYPE_73 = 0x73, SPH_TYPE_74 = 0x74 };
 
-int CollideTubeWithBox(TubeShape* p, BoxShape* q) {
-    if ((SphBodyType)p->surface == SPH_TYPE_73 || (SphBodyType)p->surface == SPH_TYPE_74) {
-        return CollideTubeBoxEdges(p, q);
+int CollideTubeWithBox(TubeShape* tube, BoxShape* box) {
+    if ((SphBodyType)tube->surface == SPH_TYPE_73 || (SphBodyType)tube->surface == SPH_TYPE_74) {
+        return CollideTubeBoxEdges(tube, box);
     }
     RMtx oq;
     RMtx fp;
     RVec3 c;
     RVec3 d;
-    oq = *(RMtx*)q->vf50();
-    fp = *p->frame;
+    oq = *(RMtx*)box->vf50();
+    fp = *tube->frame;
     c = fp.pos;
     d.x = c.x - oq.pos.x;
     d.y = c.y - oq.pos.y;
     d.z = c.z - oq.pos.z;
     f32 nh;
-    f32 h = p->half;
+    f32 h = tube->half;
     nh = -h;
     f32 s = -PSVECDotProduct(&fp.rot.z, &d);
     f32 v = h < s ? h : s;
@@ -1884,19 +1884,19 @@ int CollideTubeWithBox(TubeShape* p, BoxShape* q) {
     c.x = c.x + fp.rot.z.x * v;
     c.y = c.y + fp.rot.z.y * v;
     c.z = c.z + fp.rot.z.z * v;
-    return collide_explicit_sphere_box(p, q, &c, 0, p->rad);
+    return collide_explicit_sphere_box(tube, box, &c, 0, tube->rad);
 }
 
 // Capsule p against q, with the centre offset kept for a debug view that is compiled out.
-int CollideTubeBox(TubeShape* p, BoxShape* q) {
-    RMtx* fq = (RMtx*)q->vf50();
-    RMtx* fp = p->frame;
+int CollideTubeBox(TubeShape* tube, BoxShape* box) {
+    RMtx* fq = (RMtx*)box->vf50();
+    RMtx* fp = tube->frame;
     f32 x = fp->pos.x - fq->pos.x;
     f32 y = fp->pos.y - fq->pos.y;
     f32 z = fp->pos.z - fq->pos.z;
     RVec3 d(x, y, z);
     bool hit = false;
-    hit |= CollideTubeWithBox(p, q);
+    hit |= CollideTubeWithBox(tube, box);
     return hit;
 }
 
@@ -2200,9 +2200,9 @@ struct BoxSlip {
 };
 
 // The volume's owning body through a getter: its value is a late temporary, not a named local (CollideGround registers).
-static inline RigidBody* BodyOf(CollShape* s) { return (RigidBody*)s->owner; }  // name unproven
+static inline RigidBody* BodyOf(CollShape* shape) { return (RigidBody*)shape->owner; }  // name unproven
 // The sphere radius through a getter: keeps it the second operand of the water-depth sum (CollideGround).
-static inline f32 RadiusOf(const SphereShape* s) { return s->radius; }  // name unproven
+static inline f32 RadiusOf(const SphereShape* sphere) { return sphere->radius; }  // name unproven
 
 // Box (half extents at 0x58) on the ground: each of the eight corners below the track height gets a spring
 // impulse, clamped friction (with its own slip accumulator at 0x64) and the bounce event. In water (surface 7)
@@ -2382,11 +2382,11 @@ OrientedBoxShape::~OrientedBoxShape(void) {}
 void SphereGroup::UpdatePosition(void) {
     ((CollShape*)this->child)->UpdatePosition(); }
 
-void UpdateSphereGroup(SphereGroup* p) {
-    if (gPhysicsFrame != p->last_update_frame) {
-        p->last_update_frame = gPhysicsFrame;
-        for (int i = 0; i < p->count; i++) {
-            p->vols[i]->UpdatePosition();
+void UpdateSphereGroup(SphereGroup* group) {
+    if (gPhysicsFrame != group->last_update_frame) {
+        group->last_update_frame = gPhysicsFrame;
+        for (int i = 0; i < group->count; i++) {
+            group->vols[i]->UpdatePosition();
         }
     }
 }
@@ -2406,45 +2406,45 @@ void SphereGroup::GetBounds(RVec3* lo, RVec3* hi) const {
     MulAdd(&hi->x, &c.x, &e.x, 1.0f);
 }
 
-void AddSphereToGroup(CollShape* p, SphereShape* s);
+void AddSphereToGroup(CollShape* shape, SphereShape* sphere);
 
 // Adds a sphere part (radius r) at c to the group.
 void AddSpherePart(CollShape* grp, const RVec3& c, const RVec3&, f32 r, f32 s0, f32 s1, f32, f32) {
-    SphereShape* s = new ("SphereGroupPart") SphereShape(grp->owner, grp->frame, s0, s1, r, c);
-    AddSphereToGroup(grp, s);
+    SphereShape* sphere = new ("SphereGroupPart") SphereShape(grp->owner, grp->frame, s0, s1, r, c);
+    AddSphereToGroup(grp, sphere);
 }
 
-void AddSphereToGroup(CollShape* p, SphereShape* s) {
-    SphereGroup* g = (SphereGroup*)p;
-    g->vols[g->count] = s;
-    SpherePart* e = &g->parts[g->count];
-    e->x = s->center.x;
-    e->y = s->center.y;
-    e->z = s->center.z;
-    e->radius = s->radius;
-    g->vols[g->count]->SetSurface(g->surface);
-    f32 m = PSVECMag(&s->center);
-    f32 r = 0.5f + (m + s->radius);
-    if (r > g->radius) {
-        g->radius = r;
-        g->base_radius = r;
+void AddSphereToGroup(CollShape* shape, SphereShape* sphere) {
+    SphereGroup* group = (SphereGroup*)shape;
+    group->vols[group->count] = sphere;
+    SpherePart* e = &group->parts[group->count];
+    e->x = sphere->center.x;
+    e->y = sphere->center.y;
+    e->z = sphere->center.z;
+    e->radius = sphere->radius;
+    group->vols[group->count]->SetSurface(group->surface);
+    f32 m = PSVECMag(&sphere->center);
+    f32 r = 0.5f + (m + sphere->radius);
+    if (r > group->radius) {
+        group->radius = r;
+        group->base_radius = r;
     }
-    g->count++;
+    group->count++;
 }
 
-void SetSphereGroupBox(CollShape* p, CollShape* q) {
-    ((SphereGroup*)p)->child = (u8*)q;
-    ((SphereGroup*)p)->box_half_x = ((BoxShape*)q)->half.x;
-    ((SphereGroup*)p)->box_half_y = ((BoxShape*)q)->half.y;
-    ((SphereGroup*)p)->box_half_z = ((BoxShape*)q)->half.z;
+void SetSphereGroupBox(CollShape* grp, CollShape* box) {
+    ((SphereGroup*)grp)->child = (u8*)box;
+    ((SphereGroup*)grp)->box_half_x = ((BoxShape*)box)->half.x;
+    ((SphereGroup*)grp)->box_half_y = ((BoxShape*)box)->half.y;
+    ((SphereGroup*)grp)->box_half_z = ((BoxShape*)box)->half.z;
 }
 
 
 // Squared distance between the frame centres of p and q.
-static inline f32 CentreDist2(SphereGroup* p, SphereGroup* q) {
+static inline f32 CentreDist2(SphereGroup* group, SphereGroup* other_group) {
     RVec3 d;
-    RMtx* fq = q->frame;
-    RMtx* fp = p->frame;
+    RMtx* fq = other_group->frame;
+    RMtx* fp = group->frame;
     d.x = fp->pos.x - fq->pos.x;
     d.y = fp->pos.y - fq->pos.y;
     d.z = fp->pos.z - fq->pos.z;
@@ -2452,9 +2452,9 @@ static inline f32 CentreDist2(SphereGroup* p, SphereGroup* q) {
 }
 
 // d = p's frame centre relative to box q's centre.
-static inline void FromBoxCentre(RVec3* d, SphereGroup* p, BoxShape* q) {
-    RVec3 c = GetShapePosition(q);
-    RMtx* fp = p->frame;
+static inline void FromBoxCentre(RVec3* d, SphereGroup* group, BoxShape* box) {
+    RVec3 c = GetShapePosition(box);
+    RMtx* fp = group->frame;
     d->x = fp->pos.x - c.x;
     d->y = fp->pos.y - c.y;
     d->z = fp->pos.z - c.z;
@@ -2465,19 +2465,19 @@ static inline void FromBoxCentre(RVec3* d, SphereGroup* p, BoxShape* q) {
 // volumes and polygon meshes (each member, then the car's wheels against the volume or mesh).
 
 static inline f32 GroupBodyMass(const u8* body) { return ((const RigidBody*)body)->mass; }
-static inline void HitGroup(SphereGroup* p, SphereGroup* q) {
+static inline void HitGroup(SphereGroup* group, SphereGroup* other_group) {
     u8* pb;
-    u8* qb = (u8*)q->owner;
-    if (qb && (pb = (u8*)p->owner) != 0 && GroupBodyMass(pb) < GroupBodyMass(qb)) {
-        ((CollShape*)q)->Collide((u8*)p);
+    u8* qb = (u8*)other_group->owner;
+    if (qb && (pb = (u8*)group->owner) != 0 && GroupBodyMass(pb) < GroupBodyMass(qb)) {
+        ((CollShape*)other_group)->Collide((u8*)group);
         return;
     }
-    f32 dd = CentreDist2(p, q);
-    f32 r = p->radius + q->radius;
+    f32 dd = CentreDist2(group, other_group);
+    f32 r = group->radius + other_group->radius;
     if (dd < r * r) {
-        UpdateSphereGroup(q);
-        for (int i = 0; i < q->count; i++) {
-            CollideSphereWithBox((SphereShape*)q->vols[i], (BoxShape*)p->child, 0, 0);
+        UpdateSphereGroup(other_group);
+        for (int i = 0; i < other_group->count; i++) {
+            CollideSphereWithBox((SphereShape*)other_group->vols[i], (BoxShape*)group->child, 0, 0);
         }
     }
 }
@@ -2700,8 +2700,8 @@ int SphereGroup::IntersectRay(const RVec3* from, const RVec3* dir, f32* t, RVec3
         UpdateSphereGroup(this);
         int hit = 0;
         for (int i = 0; i < this->count; i++) {
-            SphereShape* s = (SphereShape*)this->vols[i];
-            if (IntersectRaySphere((f32*)from, (f32*)dir, t, (f32*)out, &s->world_center.x, s->radius)) {
+            SphereShape* sphere = (SphereShape*)this->vols[i];
+            if (IntersectRaySphere((f32*)from, (f32*)dir, t, (f32*)out, &sphere->world_center.x, sphere->radius)) {
                 hit = 1;
             }
         }
@@ -2744,21 +2744,21 @@ void SphereGroup::DrawDebug(void) {
 }
 
 // Scales the group and its members by s.
-void ScaleSphereGroup(SphereGroup* g, f32 s) {
-    g->radius = g->base_radius * s;
-    for (int i = 0; i < g->count; i++) {
-        SpherePart* e = &g->parts[i];
+void ScaleSphereGroup(SphereGroup* group, f32 s) {
+    group->radius = group->base_radius * s;
+    for (int i = 0; i < group->count; i++) {
+        SpherePart* e = &group->parts[i];
         RVec3 t;
         t.x = e->x * s;
         t.y = e->y * s;
         t.z = e->z * s;
-        ((SphereShape*)g->vols[i])->center = t;
-        ((SphereShape*)g->vols[i])->radius = e->radius * s;
+        ((SphereShape*)group->vols[i])->center = t;
+        ((SphereShape*)group->vols[i])->radius = e->radius * s;
     }
-    f32 x = g->box_half_x * s;
-    f32 y = g->box_half_y * s;
-    f32 z = g->box_half_z * s;
-    u8* b = g->child;
+    f32 x = group->box_half_x * s;
+    f32 y = group->box_half_y * s;
+    f32 z = group->box_half_z * s;
+    u8* b = group->child;
     ((BoxShape*)b)->half.x = x;
     ((BoxShape*)b)->half.y = y;
     ((BoxShape*)b)->half.z = z;
@@ -2933,21 +2933,21 @@ void BoxShape::Collide(u8* obj) {
     }
 }
 
-int BoxShape::IntersectRay(const RVec3* a, const RVec3* b, f32* c, RVec3* out) {
+int BoxShape::IntersectRay(const RVec3* from, const RVec3* dir, f32* t, RVec3* n) {
     f32 z = this->half.z;
     f32 y = this->half.y;
     f32 x = this->half.x;
-    if (IntersectRayBox(a, b, (f32*)c, (RMtx*)this->vf50(), x, y, z)) {
-        out->x = 0.0f;
-        out->y = 1.0f;
-        out->z = 0.0f;
+    if (IntersectRayBox(from, dir, (f32*)t, (RMtx*)this->vf50(), x, y, z)) {
+        n->x = 0.0f;
+        n->y = 1.0f;
+        n->z = 0.0f;
         return 1;
     }
     return 0;
 }
 
-RVec3 GetShapePosition(BoxShape* q) {
-    RMtx* o = (RMtx*)q->vf50();
+RVec3 GetShapePosition(BoxShape* box) {
+    RMtx* o = (RMtx*)box->vf50();
     return o->pos;
 }
 
@@ -3023,10 +3023,10 @@ RagdollShape::RagdollShape(const RMtx* frame, void* strip, CollVolume* owner, f3
     SetRagdollShapeParams(this, r, 0, -1);
 }
 
-void SetRagdollShapeParams(RagdollShape* p, f32 r, u32 a, u32 b) {
-    p->radius = r;
-    p->f28 = a;
-    p->f2C = b;
+void SetRagdollShapeParams(RagdollShape* ragdoll, f32 r, u32 a, u32 b) {
+    ragdoll->radius = r;
+    ragdoll->f28 = a;
+    ragdoll->f2C = b;
 }
 
 void RagdollShape::GetBounds(RVec3* lo, RVec3* hi) const {
@@ -3062,16 +3062,16 @@ static inline void Shift(RMtx* x, const RVec3* c) {
 // Particle sphere against an object: a group collides its box-shaped body (moving with the car, if any), a
 // box itself; the particle system resolves the contact and a hard push plays the hit sound.
 // A box's half extents, read z first (from the load order). Name unproven.
-static inline RVec3 HalfExtents(BoxShape* o) {
+static inline RVec3 HalfExtents(BoxShape* box) {
     f32 x;
     f32 y;
     f32 z;
-    z = o->half.z;
-    y = o->half.y;
-    x = o->half.x;
+    z = box->half.z;
+    y = box->half.y;
+    x = box->half.x;
     return RVec3(x, y, z);
 }
-static inline f32 BoxRad(BoxShape* o) { return o->radius; }
+static inline f32 BoxRad(BoxShape* box) { return box->radius; }
 
 
 void RagdollShape::Collide(u8* o) {
@@ -3322,10 +3322,10 @@ f32 PolyShape::Radius(void) {
 // Sphere (and flat sphere 'FLSR') against the world: each point attached to the owner body
 // (lifted 0.25), then the sphere itself; contacts go to DispatchSphereContact.
 /* Helper name unproven: the radius a flat sphere shows to what is below it. */
-static inline void SetFlatRadiusDown(FlatSphereShape* s) {
+static inline void SetFlatRadiusDown(FlatSphereShape* flat_sphere) {
     RVec3 down(0.0f, -1.0f, 0.0f);
-    f32 k = (f32)__fabs(PSVECDotProduct(&down, &s->frame->rot.y));
-    s->radius = s->across + k * (s->along - s->across);
+    f32 k = (f32)__fabs(PSVECDotProduct(&down, &flat_sphere->frame->rot.y));
+    flat_sphere->radius = flat_sphere->across + k * (flat_sphere->along - flat_sphere->across);
 }
 
 void PolyShape::Collide(u8* p) {
@@ -3478,9 +3478,9 @@ void MeshShape::DrawDebug(void) {
     DrawPMeshWireframe(this->mesh, (u32)this->frame); }
 
 void NotifySolGroupRemoved(void* resource, void* user) {
-    SolGroup* g = (SolGroup*)resource;
-    for (int i = 0; i < g->count; i++) {
-        NotifyStaticObjectRemoved((StaticCollObject*)g->items[i]);
+    SolGroup* group = (SolGroup*)resource;
+    for (int i = 0; i < group->count; i++) {
+        NotifyStaticObjectRemoved((StaticCollObject*)group->items[i]);
     }
 }
 
@@ -3541,16 +3541,16 @@ void fn_801A4798(s32* p, s32 base) { RelocateOffset(p, base); }
 
 void fn_801A47B0(s32* p, s32 base) { RelocateOffset(p, base); }
 
-void EnableAllStaticColl(SolGroup* g) {
-    for (int i = 0; i < g->count; i++) {
-        g->items[i]->enabled = 1;
+void EnableAllStaticColl(SolGroup* group) {
+    for (int i = 0; i < group->count; i++) {
+        group->items[i]->enabled = 1;
     }
 }
 
-void NotifySolGroupAdded(SolGroup* g) {
-    if (g) {
-        for (int i = 0; i < g->count; i++) {
-            NotifyStaticObjectAdded((StaticCollObject*)g->items[i]);
+void NotifySolGroupAdded(SolGroup* group) {
+    if (group) {
+        for (int i = 0; i < group->count; i++) {
+            NotifyStaticObjectAdded((StaticCollObject*)group->items[i]);
         }
     }
 }
@@ -3560,13 +3560,13 @@ struct OnMsg {
     u8 on;
 };
 
-void SetStaticCollEnabled(StaticCollObject* p, u32 v) {
-    if (p->enabled != v) {
+void SetStaticCollEnabled(StaticCollObject* obj, u32 v) {
+    if (obj->enabled != v) {
         OnMsg m;
-        m.id = p->id;
+        m.id = obj->id;
         m.on = v;
         AppendPhysEvent(0xC, &m, 8);
-        p->enabled = v;
+        obj->enabled = v;
     }
 }
 
@@ -3575,36 +3575,36 @@ void StaticCollObject::vf0C(void) {
 
 
 // Refreshes the attached volume and drops it (and the anchor) onto the ground.
-void DropAttachedVolumeToGround(StaticCollObject* p) {
-    p->enabled = 1;
-    p->shape->UpdatePosition();
-    u8* o = (u8*)p->shape;
+void DropAttachedVolumeToGround(StaticCollObject* obj) {
+    obj->enabled = 1;
+    obj->shape->UpdatePosition();
+    u8* o = (u8*)obj->shape;
     s32 type = ((CollShape*)o)->type;
     if (type == 'SPHR') {
         GetGroundHeightAt(((SphereShape*)o)->world_center.x, ((SphereShape*)o)->world_center.z, &((SphereShape*)o)->world_center.y, 0);
-        GetGroundHeightAt(p->pose.origin.x, p->pose.origin.z, &p->pose.origin.y, 0);
+        GetGroundHeightAt(obj->pose.origin.x, obj->pose.origin.z, &obj->pose.origin.y, 0);
     }
     if (type == 'TUBE') {
-        f32 dir = p->pose.basis.z.y > 0.0f ? -1.0f : 1.0f;
-        f32 len = ((TubeShape*)p->shape)->half;
+        f32 dir = obj->pose.basis.z.y > 0.0f ? -1.0f : 1.0f;
+        f32 len = ((TubeShape*)obj->shape)->half;
         f32 r = dir * len;
         f32 end[3];
-        end[0] = p->pose.origin.x + p->pose.basis.z.x * r;
-        end[1] = p->pose.origin.y + p->pose.basis.z.y * r;
-        end[2] = p->pose.origin.z + p->pose.basis.z.z * r;
-        GetGroundHeightAt(end[0], end[2], &p->pose.origin.y, 0);
+        end[0] = obj->pose.origin.x + obj->pose.basis.z.x * r;
+        end[1] = obj->pose.origin.y + obj->pose.basis.z.y * r;
+        end[2] = obj->pose.origin.z + obj->pose.basis.z.z * r;
+        GetGroundHeightAt(end[0], end[2], &obj->pose.origin.y, 0);
     }
 }
 
-void NotifyStaticObjectAdded(StaticCollObject* p) {
-    if (p->vol) {
-        NotifyListenersObjectAdded((u8*)p);
+void NotifyStaticObjectAdded(StaticCollObject* obj) {
+    if (obj->vol) {
+        NotifyListenersObjectAdded((u8*)obj);
     }
 }
 
-void NotifyStaticObjectRemoved(StaticCollObject* p) {
-    if (p->vol) {
-        NotifyListenersObjectRemoved((u8*)p);
+void NotifyStaticObjectRemoved(StaticCollObject* obj) {
+    if (obj->vol) {
+        NotifyListenersObjectRemoved((u8*)obj);
     }
 }
 
@@ -3617,9 +3617,9 @@ void OnCarHitStaticObject(u8* p, const RVec3* c, void* f, const RVec3* b) {
     }
 }
 
-StaticCollObject::StaticCollObject(u32 a, u32 b, CollShape* s, const PlainValMatrix* f, ValueNode* c) {
+StaticCollObject::StaticCollObject(u32 a, u32 b, CollShape* s, const PlainValMatrix* f, ValueNode* node) {
     id = a;
-    vol = (u8*)c;
+    vol = (u8*)node;
     f34 = b;
     shape = s;
     pose = *f;
@@ -3675,8 +3675,8 @@ void UnloadTrackMesh(void) {
     }
 }
 
-int RaycastTrackMesh(const RVec3* a, const RVec3* b, f32* c, RVec3* d, s32* out) {
-    if (gTrackCollisionMesh && RaycastPMesh(gTrackCollisionMesh, a, b, c, d)) {
+int RaycastTrackMesh(const RVec3* from, const RVec3* dir, f32* t, RVec3* normal, s32* out) {
+    if (gTrackCollisionMesh && RaycastPMesh(gTrackCollisionMesh, from, dir, t, normal)) {
         *out = 0x6E;
         return 1;
     }

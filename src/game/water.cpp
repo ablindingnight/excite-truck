@@ -239,21 +239,21 @@ void LoadWaterGraphicsSettings(void) {
     nearWaterColor = 0xE0FFFFFF;
     deepWaterSubColor = 0x00202040;
     shimWaterColor = 0xE0001040;
-    ValueTable* t = LoadValueTable("track.val");
-    if (t) {
-        ValueNode* g = t->HasChild("Graphics") ? t->FindChild("Graphics") : 0;
-        if (g) {
-            waterHeight = g->GetFloat("water_height", waterHeight);
+    ValueTable* table = LoadValueTable("track.val");
+    if (table) {
+        ValueNode* node = table->HasChild("Graphics") ? table->FindChild("Graphics") : 0;
+        if (node) {
+            waterHeight = node->GetFloat("water_height", waterHeight);
             // The first colour global (0x8055FAE4) takes "near_water_color" and the second "far_water_color", as the
             // linked DOL shows (objdiff does not see this pairing); the global names are ours (unproven).
-            farWaterColor = ParseWaterColor(g->GetString("near_water_color", ""), farWaterColor);
-            nearWaterColor = ParseWaterColor(g->GetString("far_water_color", ""), nearWaterColor);
-            deepWaterSubColor = ParseWaterColor(g->GetString("deep_water_sub_color", ""), deepWaterSubColor);
-            shimWaterColor = ParseWaterColor(g->GetString("shim_water_color", ""), shimWaterColor);
+            farWaterColor = ParseWaterColor(node->GetString("near_water_color", ""), farWaterColor);
+            nearWaterColor = ParseWaterColor(node->GetString("far_water_color", ""), nearWaterColor);
+            deepWaterSubColor = ParseWaterColor(node->GetString("deep_water_sub_color", ""), deepWaterSubColor);
+            shimWaterColor = ParseWaterColor(node->GetString("shim_water_color", ""), shimWaterColor);
             DebugPrint("water colors: N %08x, F %08x DS %08x SH %08x", farWaterColor, nearWaterColor,
                         deepWaterSubColor, shimWaterColor);
         }
-        FreeValueTable(t);
+        FreeValueTable(table);
     }
     gWaterHeight = waterHeight;
 }

@@ -104,7 +104,7 @@ GameSound* CreateSound2D(const char* name, int flags);
 ILayout* LoadOverlayLayout(const char* name);
 void SetOutlineColor(u32 color);
 void SetDefaultOutlineColor(void);
-void DrawBlendedColoredTextElement(TextElem* a, TextElem* b, const char* fmt, f32 t, ...);
+void DrawBlendedColoredTextElement(TextElem* orig, TextElem* item, const char* fmt, f32 t, ...);
 void SetUIVertex(Vertex* v, u32 color, f32 x, f32 y, f32 z, f32 u, f32 w);
 int GetTopUIContext(void);
 void RenderTextWithOutline(void);
@@ -765,11 +765,11 @@ void DrawGoText(void) {
     }
     gLastCountdownNumber = num;
     if (gDashLapTitleLayout) {
-        TextElem* in = gDashLapTitleLayout->Find("321GO_in");
+        TextElem* text_elem = gDashLapTitleLayout->Find("321GO_in");
         TextElem* out = gDashLapTitleLayout->Find("321GO_out");
-        if (in && out) {
+        if (text_elem && out) {
             TextElem a;
-            a = *in;
+            a = *text_elem;
             TextElem b = *out;
             a.color = (alpha << 24) | (a.color & 0xFFFFFF);
             b.color = a.color;

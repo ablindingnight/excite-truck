@@ -154,7 +154,7 @@ public:
 };
 
 extern "C" {
-void AddBetaRacePuddle(const Vec* c, f32 r);
+void AddBetaRacePuddle(const Vec* c, f32 radius);
 s32 GetCarSecondLodModel(void* model);
 void RegisterEfxCallback(void (*cb)(const WaterCarEntry* e, int n));
 int EfxRandomInt(int lo, int hi);
@@ -201,15 +201,15 @@ void* gSplashParticles;         // splash emitter
 s32 lbl_8055F7FC;
 
 // Editing interface hooks; dead-stripped from the game but their strings remain.
-extern "C" void fn_8029C1C0(ValueNode* n, WaterIface* w) {
+extern "C" void fn_8029C1C0(ValueNode* node, WaterIface* w) {
     GamePanic("water iface");
     GamePanic("Flat Water");
-    n->GetReal("amplitude");
-    n->GetReal("viscosity");
-    n->GetReal("disturbance_rate");
-    n->GetReal("disturbance_amount");
-    n->GetReal("min_alpha");
-    n->GetReal("max_alpha");
+    node->GetReal("amplitude");
+    node->GetReal("viscosity");
+    node->GetReal("disturbance_rate");
+    node->GetReal("disturbance_amount");
+    node->GetReal("min_alpha");
+    node->GetReal("max_alpha");
     FindTrackEffectNode("flat_water");
 }
 
@@ -340,10 +340,10 @@ extern "C" void LoadFlatWaterModel(void) {
     } else {
         gFlatWaterModel = -1;
     }
-    ValueNode* n = FindTrackEffectNode(table);
-    if (n) {
-        period = n->GetReal("period");
-        amplitude = n->GetReal("amplitude");
+    ValueNode* node = FindTrackEffectNode(table);
+    if (node) {
+        period = node->GetReal("period");
+        amplitude = node->GetReal("amplitude");
     }
     mrSetWaterWavePeriod(period);
     mrSetWaterWaveAmplitude(amplitude);
@@ -373,8 +373,8 @@ extern "C" void CheckWaterPoolSpacing(void) {
 
 extern "C" void Load3DWaterPools(void) {
     gWaterPoolCount = 0;
-    ValueTable* t = TryLoadValueTable("water3d.val");
-    if (t) {
+    ValueTable* table = TryLoadValueTable("water3d.val");
+    if (table) {
         PoolDesc d;
         memset(&d, 0, sizeof(d));
         d.scale = 0.25f;
@@ -386,21 +386,21 @@ extern "C" void Load3DWaterPools(void) {
         d.color = -1;
         d.minAlpha = 0x20;
         d.maxAlpha = 0xE4;
-        for (int i = 0; t->GetChild(i); i++) {
+        for (int i = 0; table->GetChild(i); i++) {
             if (gWaterPoolCount >= 8) {
                 GamePanic("water: exceeded pool limit (%d)", 8);
             }
-            ValueNode* n = t->GetChild(i);
-            const char* tex = n->GetValue("texture_name");
+            ValueNode* node = table->GetChild(i);
+            const char* tex = node->GetValue("texture_name");
             PoolGeom g;
-            g.origin = n->GetVec3("origin");
-            g.right = n->GetPoint("right");
-            g.up = n->GetPoint("up");
+            g.origin = node->GetVec3("origin");
+            g.right = node->GetPoint("right");
+            g.up = node->GetPoint("up");
             WaterPool* p = new ("water pool") WaterPool(&d, &g, tex);
             gWaterPools[gWaterPoolCount] = p;
             gWaterPoolCount++;
         }
-        FreeValueTable(t);
+        FreeValueTable(table);
     }
 }
 
@@ -413,23 +413,23 @@ extern "C" void Free3DWaterPools(void) {
 
 extern "C" void LoadShallowWater(void) {
     gShallowWaterCount = 0;
-    ValueTable* t = TryLoadValueTable("water2d.val");
-    if (t) {
-        for (int i = 0; t->GetChild(i); i++) {
+    ValueTable* table = TryLoadValueTable("water2d.val");
+    if (table) {
+        for (int i = 0; table->GetChild(i); i++) {
             if (gShallowWaterCount >= 16) {
                 GamePanic("water: exceeded shallow limit (%d)", 16);
             }
-            ValueNode* n = t->GetChild(i);
-            const char* tex = n->GetValue("texture_name");
+            ValueNode* node = table->GetChild(i);
+            const char* tex = node->GetValue("texture_name");
             PoolGeom g;
-            g.origin = n->GetVec3("origin");
-            g.right = n->GetPoint("right");
-            g.up = n->GetPoint("up");
+            g.origin = node->GetVec3("origin");
+            g.right = node->GetPoint("right");
+            g.up = node->GetPoint("up");
             WaterShallow* s = new ("water shallow") WaterShallow(&g, tex);
             gWaterShallows[gShallowWaterCount] = s;
             gShallowWaterCount++;
         }
-        FreeValueTable(t);
+        FreeValueTable(table);
     }
 }
 
@@ -455,10 +455,10 @@ struct SplashColor {
 extern "C" void CreateWaterSplashParticles(void) {
     const char* tex = "splash.tex";
     f32 shading = 0.75f;
-    ValueNode* n = FindTrackEffectNode("water");
-    if (n) {
-        tex = n->GetString("splash_texture", tex);
-        shading = n->GetFloat("shading", shading);
+    ValueNode* node = FindTrackEffectNode("water");
+    if (node) {
+        tex = node->GetString("splash_texture", tex);
+        shading = node->GetFloat("shading", shading);
     }
     if (HasWater() || gWaterPoolCount > 0 || gShallowWaterCount > 0) {
         PartParams e;
@@ -686,14 +686,14 @@ void SplashCarInPool(WaterPool* p, const WaterCarEntry* e) {
             SplashWheelInPool(p, e->car, w);
         }
     }
-    ModelInfo* m = GetModelInfo(GetCarSecondLodModel(e->index < 8 ? gCarModels[e->index] : 0));
+    ModelInfo* info = GetModelInfo(GetCarSecondLodModel(e->index < 8 ? gCarModels[e->index] : 0));
     WaterCar* car = e->car;
     Vec c;
-    MulVec(&c, &m->center, car->axes);
+    MulVec(&c, &info->center, car->axes);
     c.x = c.x + car->pos.x;
     c.y = c.y + car->pos.y;
     c.z = c.z + car->pos.z;
-    SplashBodyInPool(p, &c, &e->car->vel, 0.8f * m->radius);
+    SplashBodyInPool(p, &c, &e->car->vel, 0.8f * info->radius);
 }
 
 void CalculateWaterNormal(WaterPool* p, Vec* n, int x, int y) {

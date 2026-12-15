@@ -274,7 +274,7 @@ struct ObjTweak {
 }  // namespace
 
 extern "C" {
-bool HasChildNode(ValueNode* n, const char* name);
+bool HasChildNode(ValueNode* node, const char* name);
 void* fn_802B2C34(void* (*f)(const char*), const char* a);
 }
 
@@ -302,7 +302,7 @@ s32 GetModelDataTriCount(s32* m) {
     return 1000;
 }
 
-bool IsObjectValueNode(ValueNode* n) { return strcasecmp("object", n->GetName()) == 0; }
+bool IsObjectValueNode(ValueNode* node) { return strcasecmp("object", node->GetName()) == 0; }
 
 void InitGroundObjects(void) {
     AddTedashStat("gobjects", &gGroundObjectsDrawn);
@@ -517,7 +517,7 @@ extern "C" {
 
 void* fn_802B2C34(void* (*f)(const char*), const char* a) { return f(a); }
 
-bool HasChildNode(ValueNode* n, const char* name) { return n->FindChild(name) != 0; }
+bool HasChildNode(ValueNode* node, const char* name) { return node->FindChild(name) != 0; }
 
 }  // extern "C"
 

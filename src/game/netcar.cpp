@@ -89,12 +89,12 @@ struct BodyDesc;
 
 
 extern "C" {
-void SetCarSteering(CarBody* b, f32 v);
-void SetCarThrottle(CarBody* b, f32 v);
-void SetCarBrake(CarBody* b, f32 v);
-void SetCarClutchEngagement(CarBody* b, f32 v);
-void SetCarHandbrake(CarBody* b, f32 v);
-void RequestCarGear(CarBody* b, s32 v);
+void SetCarSteering(CarBody* car, f32 steer);
+void SetCarThrottle(CarBody* car, f32 throttle);
+void SetCarBrake(CarBody* car, f32 brake);
+void SetCarClutchEngagement(CarBody* car, f32 engagement);
+void SetCarHandbrake(CarBody* car, f32 handbrake);
+void RequestCarGear(CarBody* car, s32 gear);
 Link* GetDeityCarByIndex(int car);
 void SetMassListMotion(int car, RMtx* m, RVec3* vel, RVec3* avel);
 void NetCarInit(CarBody* b, s32 i);

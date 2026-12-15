@@ -17,7 +17,7 @@
 extern "C" {
 void* LoadModelInfo(const char* name);
 s32 GetOrCreateModelInstance(const char* name, void* model, int a, int b);
-void DrawWholeModel(s32 inst, const ValMatrix* m);
+void DrawWholeModel(s32 inst, const ValMatrix* frame);
 void DrawLightning(void);
 }
 

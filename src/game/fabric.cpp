@@ -99,7 +99,7 @@ public:
     ~UniformFabricMan(void);
     void Update(void* ctx);
     void Draw(void);
-    void Add(Quad* q, void* tex, ValueNode* vn, s32 id);
+    void Add(Quad* q, void* tex, ValueNode* node, s32 id);
 
     Fabric fabrics[32];  // offset 0x0
     s32 count;           // offset 0x900
@@ -111,7 +111,7 @@ public:
     ~NonUniformFabricMan(void);
     void Update(void* ctx);
     void Draw(void);
-    void Add(Quad* q, void* tex, ValueNode* vn, s32 id);
+    void Add(Quad* q, void* tex, ValueNode* node, s32 id);
 
     WindFabric fabrics[8];  // offset 0x0
     s32 count;              // offset 0x2A0
@@ -123,7 +123,7 @@ public:
     ~ManualFabricMan(void);
     void Update(void);
     void Draw(void);
-    void Add(ValueNode* vn, RMtx* m);
+    void Add(ValueNode* node, RMtx* m);
 
     Fabric fabrics[4];  // offset 0x0
     s32 count;          // offset 0x120
@@ -218,11 +218,11 @@ void UpdateManualFabric(void) { gManualFabricManager->Update(); }
 void DrawManualFabric(void) { gManualFabricManager->Draw(); }
 
 void AddManualFabric(const char* table, RMtx* m) {
-    ValueNode* vn = FindTrackEffectNode(table);
-    if (!vn) {
+    ValueNode* node = FindTrackEffectNode(table);
+    if (!node) {
         GamePanic("mesh: could not find table %s", table);
     }
-    gManualFabricManager->Add(vn, m);
+    gManualFabricManager->Add(node, m);
 }
 
 int ValidateAnchorStyle(const char* name) {
@@ -236,15 +236,15 @@ int ValidateAnchorStyle(const char* name) {
     return 0;
 }
 
-u32 ParseFabricFlags(ValueNode* vn) {
+u32 ParseFabricFlags(ValueNode* node) {
     u32 flags = 0;
-    if (vn->GetBool("flag", 0)) {
+    if (node->GetBool("flag", 0)) {
         flags |= 1;
     }
-    if (vn->GetBool("career_win", 0)) {
+    if (node->GetBool("career_win", 0)) {
         flags |= 2;
     }
-    if (vn->GetBool("rigid", 0)) {
+    if (node->GetBool("rigid", 0)) {
         flags |= 4;
     }
     if ((flags & 1) && (flags & 4)) {
@@ -254,11 +254,11 @@ u32 ParseFabricFlags(ValueNode* vn) {
 }
 
 /* Helper name unproven: NodePoint (by-value wrapper, CalculateFabricCorner) */
-static inline ValPoint NodePoint(ValueNode* vn, const char* k) { return vn->GetPoint(k); }
-void CalculateFabricCorner(FabricCorner* out, ValueNode* vn, const RMtx* m) {
-    PVec p = vn->GetVec3("offset");
-    ValPoint uv = NodePoint(vn, "uv");
-    ValVec3 c = vn->GetVec3Or("color", ValV3(1.0f, 1.0f, 1.0f));
+static inline ValPoint NodePoint(ValueNode* node, const char* k) { return node->GetPoint(k); }
+void CalculateFabricCorner(FabricCorner* out, ValueNode* node, const RMtx* m) {
+    PVec p = node->GetVec3("offset");
+    ValPoint uv = NodePoint(node, "uv");
+    ValVec3 c = node->GetVec3Or("color", ValV3(1.0f, 1.0f, 1.0f));
     MulVecM(&out->pos, &p, &m->rot);
     out->pos.x += m->pos.x;
     out->pos.y += m->pos.y;
@@ -268,26 +268,26 @@ void CalculateFabricCorner(FabricCorner* out, ValueNode* vn, const RMtx* m) {
     out->color = ARGB(0xFF, ClampByte(255.0f * c.x), ClampByte(255.0f * c.y), ClampByte(255.0f * c.z));
 }
 
-int GetBase64Value(ValueNode* vn, const char* key, f32* out, int size) {
+int GetBase64Value(ValueNode* node, const char* key, f32* out, int size) {
     int r = 0;
-    if (vn->Has(key)) {
-        r = DecodeBase64String((u8*)out, size, vn->GetValue(key));
+    if (node->Has(key)) {
+        r = DecodeBase64String((u8*)out, size, node->GetValue(key));
     }
     return r;
 }
 
-void ValidateAndSetupQuadCorners(Quad* q, ValueNode* vn, const RMtx* m) {
-    if (!vn->FindChild("ul") || !vn->FindChild("ur") || !vn->FindChild("ll") || !vn->FindChild("lr")) {
+void ValidateAndSetupQuadCorners(Quad* q, ValueNode* node, const RMtx* m) {
+    if (!node->FindChild("ul") || !node->FindChild("ur") || !node->FindChild("ll") || !node->FindChild("lr")) {
         GamePanic("mesh: table %s is missing corner geometry");
     }
-    CalculateFabricCorner(&q->c[0], vn->FindChild("ul"), m);
-    CalculateFabricCorner(&q->c[1], vn->FindChild("ur"), m);
-    CalculateFabricCorner(&q->c[2], vn->FindChild("ll"), m);
-    CalculateFabricCorner(&q->c[3], vn->FindChild("lr"), m);
-    if (!GetBase64Value(vn, "col_density", &q->colDensity, 4)) {
+    CalculateFabricCorner(&q->c[0], node->FindChild("ul"), m);
+    CalculateFabricCorner(&q->c[1], node->FindChild("ur"), m);
+    CalculateFabricCorner(&q->c[2], node->FindChild("ll"), m);
+    CalculateFabricCorner(&q->c[3], node->FindChild("lr"), m);
+    if (!GetBase64Value(node, "col_density", &q->colDensity, 4)) {
         q->colDensity = 0.6f;
     }
-    if (!GetBase64Value(vn, "row_density", &q->rowDensity, 4)) {
+    if (!GetBase64Value(node, "row_density", &q->rowDensity, 4)) {
         q->rowDensity = 0.6f;
     }
 }
@@ -706,20 +706,20 @@ void UniformFabricMan::Draw(void) {
     }
 }
 
-void UniformFabricMan::Add(Quad* q, void* tex, ValueNode* vn, s32 id) {
+void UniformFabricMan::Add(Quad* q, void* tex, ValueNode* node, s32 id) {
     Fabric* f;
     int style;
     if (count >= 32) {
         GamePanic("mesh: exceeded uniform fabric limit");
     }
     f = &fabrics[count];
-    style = ValidateAnchorStyle(vn->GetValue("anchor"));
-    InitFabric(f, q, (const char*)tex, style, ParseFabricFlags(vn));
+    style = ValidateAnchorStyle(node->GetValue("anchor"));
+    InitFabric(f, q, (const char*)tex, style, ParseFabricFlags(node));
     f->id = id;
     f->visible = 1;
-    f->gravity = 9.81f * vn->GetFloat("gravity");
-    f->wind = vn->GetFloat("wind");
-    f->drag = vn->GetFloat("drag");
+    f->gravity = 9.81f * node->GetFloat("gravity");
+    f->wind = node->GetFloat("wind");
+    f->drag = node->GetFloat("drag");
     count++;
 }
 
@@ -761,22 +761,22 @@ void NonUniformFabricMan::Draw(void) {
     }
 }
 
-void NonUniformFabricMan::Add(Quad* q, void* tex, ValueNode* vn, s32 id) {
+void NonUniformFabricMan::Add(Quad* q, void* tex, ValueNode* node, s32 id) {
     WindFabric* f;
     int style;
     if (count >= 8) {
         GamePanic("mesh: exceeded non-uniform fabric limit");
     }
     f = &fabrics[count];
-    style = ValidateAnchorStyle(vn->GetValue("anchor"));
-    InitFabric(&f->f, q, (const char*)tex, style, ParseFabricFlags(vn));
+    style = ValidateAnchorStyle(node->GetValue("anchor"));
+    InitFabric(&f->f, q, (const char*)tex, style, ParseFabricFlags(node));
     f->f.id = id;
     f->f.visible = 1;
-    f->f.gravity = 9.81f * vn->GetFloat("gravity");
-    f->f.wind = vn->GetFloat("wind");
-    f->f.drag = vn->GetFloat("drag");
+    f->f.gravity = 9.81f * node->GetFloat("gravity");
+    f->f.wind = node->GetFloat("wind");
+    f->f.drag = node->GetFloat("drag");
     {
-        const ValVec3& r = vn->GetVec3("random_wind");
+        const ValVec3& r = node->GetVec3("random_wind");
         f->random.x = r.x;
         f->random.y = r.y;
         f->random.z = r.z;
@@ -825,7 +825,7 @@ void ManualFabricMan::Draw(void) {
     }
 }
 
-void ManualFabricMan::Add(ValueNode* vn, RMtx* m) {
+void ManualFabricMan::Add(ValueNode* node, RMtx* m) {
     u32 flags;
     Fabric* f;
     const char* tex;
@@ -834,20 +834,20 @@ void ManualFabricMan::Add(ValueNode* vn, RMtx* m) {
     if (count >= 4) {
         GamePanic("mesh: exceeded manual fabric limit");
     }
-    flags = ParseFabricFlags(vn);
+    flags = ParseFabricFlags(node);
     if (flags & 1) {
         GamePanic("mesh: only uniform meshes can be added manually");
     }
     f = &fabrics[count];
-    tex = vn->GetValue("texture");
-    style = ValidateAnchorStyle(vn->GetValue("anchor"));
-    ValidateAndSetupQuadCorners(&q, vn, m);
+    tex = node->GetValue("texture");
+    style = ValidateAnchorStyle(node->GetValue("anchor"));
+    ValidateAndSetupQuadCorners(&q, node, m);
     InitFabric(f, &q, tex, style, flags);
     f->id = -1;
     f->visible = 1;
-    f->gravity = 9.81f * vn->GetFloat("gravity");
-    f->wind = vn->GetFloat("wind");
-    f->drag = vn->GetFloat("drag");
+    f->gravity = 9.81f * node->GetFloat("gravity");
+    f->wind = node->GetFloat("wind");
+    f->drag = node->GetFloat("drag");
     count++;
 }
 
@@ -861,7 +861,7 @@ void NonUniformFabricInst::Draw2(void* ctx) { gNonUniformFabricManager->Draw(); 
 
 extern "C" {
 
-void ReadFabricQuad(Quad* q, const void* data, ValueNode* vn) {
+void ReadFabricQuad(Quad* q, const void* data, ValueNode* node) {
     const FabricData* mesh = (const FabricData*)data;
     const FabricCorner& c0 = mesh->corners[mesh->indices[0]];
     q->c[0] = c0;
@@ -878,32 +878,32 @@ void ReadFabricQuad(Quad* q, const void* data, ValueNode* vn) {
     q->c[3].u = q->c[1].u + q->c[2].u - q->c[0].u;
     q->c[3].v = q->c[1].v + q->c[2].v - q->c[0].v;
     q->c[3].color = c1.color;
-    if (!GetBase64Value(vn, "col_density", &q->colDensity, 4)) {
+    if (!GetBase64Value(node, "col_density", &q->colDensity, 4)) {
         q->colDensity = 0.6f;
     }
-    if (!GetBase64Value(vn, "row_density", &q->rowDensity, 4)) {
+    if (!GetBase64Value(node, "row_density", &q->rowDensity, 4)) {
         q->rowDensity = 0.6f;
     }
 }
 
 void AddFabricMesh(TObj* o, const void* data, void* scene, s32 id) {
-    ValueNode* vn = FindTrackEffectNode((const char*)data);
+    ValueNode* node = FindTrackEffectNode((const char*)data);
     void* tex;
     Quad q;
-    if (!vn) {
+    if (!node) {
         GamePanic("mesh: could not find table %s", data);
     }
     tex = GetImageRefName(o->models[1]);
-    ReadFabricQuad(&q, data, vn);
-    if (!(ParseFabricFlags(vn) & 1)) {
-        gUniformFabricManager->Add(&q, tex, vn, id);
+    ReadFabricQuad(&q, data, node);
+    if (!(ParseFabricFlags(node) & 1)) {
+        gUniformFabricManager->Add(&q, tex, node, id);
         if (scene && !gUniformFabricMLO) {
             UniformFabricInst* inst = new ("uniformfabricMLO") UniformFabricInst;
             gUniformFabricMLO = inst;
             AddMListObject(scene, inst);
         }
     } else {
-        gNonUniformFabricManager->Add(&q, tex, vn, id);
+        gNonUniformFabricManager->Add(&q, tex, node, id);
         if (scene && !gNonUniformFabricMLO) {
             NonUniformFabricInst* inst = new ("nonuniformMLO") NonUniformFabricInst;
             gNonUniformFabricMLO = inst;

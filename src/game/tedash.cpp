@@ -145,10 +145,10 @@ void SaveRoadOpacityTga(void);
 void SetRoadOpacityPixel(s32 x, s32 z, s32 v);
 f32 CalculateDashTextWidth(const char* text, f32 scale);
 f32 GetDashTextHeight(f32 scale);
-void DrawTextElementf(TextElem* e, const char* fmt, ...);
+void DrawTextElementf(TextElem* item, const char* fmt, ...);
 void DrawGartElemBox(GartElem* b, u32 color);
-void DrawTextElemDefault(TextElem* e);
-void DrawLayoutTextF(ILayout* l, const char* name, const char* fmt, ...);
+void DrawTextElemDefault(TextElem* item);
+void DrawLayoutTextF(ILayout* layout, const char* name, const char* fmt, ...);
 ILayout* LoadOverlayLayout(const char* name);
 void fn_80204048(V2* a, V2* b);
 void fn_8020404C(void);
@@ -158,7 +158,7 @@ void* GetCameraMatrix(void);
 void ComputeFanCellMaterial(s16 x, s16 z, s16 size);
 int PaintLayerWeight(s32 x, s32 z, s32 layer, s32 a, f32 t);
 s32 SetFlyCamGate(void* fn);
-void ResetTransformMatrix(void* m);
+void ResetTransformMatrix(void* xform);
 void SetRenderCamera(void* m);
 void SetupCameraProjection(f32 a, f32 b, f32 c);
 void DrawPlayerDashRows(int a);
@@ -375,11 +375,11 @@ static DashCmd gTedashHoverCommands[4] = {
     {0, IsBrushItemName, OpenBrushDropdown},
 };
 
-void RunTedashCommand(TextElem* e) {
+void RunTedashCommand(TextElem* text_elem) {
     const DashCmd* c = gTedashHoverCommands;
     for (u32 i = 0; i < 4; i++, c++) {
-        if ((c->name && strcmp(c->name, e->name) == 0) || (c->pred && c->pred(e->name))) {
-            gTedashHoverCommands[i].fn(e->name);
+        if ((c->name && strcmp(c->name, text_elem->name) == 0) || (c->pred && c->pred(text_elem->name))) {
+            gTedashHoverCommands[i].fn(text_elem->name);
             break;
         }
     }
@@ -399,22 +399,22 @@ static DashCmd gTedashCommands[11] = {
     {0, IsBrushItemName, SelectTedashBrush},
 };
 
-void ProcessCommandElement(TextElem* e) {
+void ProcessCommandElement(TextElem* text_elem) {
     const DashCmd* c = gTedashCommands;
     for (u32 i = 0; i < 11; i++, c++) {
-        if ((c->name && strcmp(c->name, e->name) == 0) || (c->pred && c->pred(e->name))) {
-            gTedashCommands[i].fn(e->name);
+        if ((c->name && strcmp(c->name, text_elem->name) == 0) || (c->pred && c->pred(text_elem->name))) {
+            gTedashCommands[i].fn(text_elem->name);
             break;
         }
     }
 }
 
-int CheckTextElementHover(const TextElem* e, const char* text) {
-    f32 w = CalculateDashTextWidth(text, e->scale);
-    f32 h = GetDashTextHeight(e->scale);
-    u32 just = e->just;
+int CheckTextElementHover(const TextElem* text_elem, const char* text) {
+    f32 w = CalculateDashTextWidth(text, text_elem->scale);
+    f32 h = GetDashTextHeight(text_elem->scale);
+    u32 just = text_elem->just;
     f32 off;
-    f32 x = e->pos.x;
+    f32 x = text_elem->pos.x;
     f32 right = x + w;
     if (just & 1) {
         off = 0.0f;
@@ -430,44 +430,44 @@ int CheckTextElementHover(const TextElem* e, const char* text) {
         inX = 1;
     }
     if (inX) {
-        if ((f32)gTedashCursor.s.y >= e->pos.y) {
+        if ((f32)gTedashCursor.s.y >= text_elem->pos.y) {
             inY = 1;
         }
     }
     if (inY) {
-        if ((f32)gTedashCursor.s.y < e->pos.y + h) {
+        if ((f32)gTedashCursor.s.y < text_elem->pos.y + h) {
             r = 1;
         }
     }
     return r;
 }
 
-void DrawTedashText(TextElem* e, const char* fmt, ...) {
+void DrawTedashText(TextElem* text_elem, const char* fmt, ...) {
     char buf[0x100];
     va_list args;
     va_start(args, fmt);
     vsprintf(buf, fmt, args);
-    e->color = 0xFFD8D8D8;
+    text_elem->color = 0xFFD8D8D8;
     Cursor* c = &gTedashCursor;
     if (c->clicked[0]) {
-        if (strcasecmp(c->clicked, e->name) == 0) {
-            e->color = 0xFFFFFF00;
+        if (strcasecmp(c->clicked, text_elem->name) == 0) {
+            text_elem->color = 0xFFFFFF00;
         }
     } else if (c->hover[0]) {
-        if (strcasecmp(c->hover, e->name) == 0) {
-            e->color = 0xFFFFFFFF;
+        if (strcasecmp(c->hover, text_elem->name) == 0) {
+            text_elem->color = 0xFFFFFFFF;
         }
-    } else if (CheckTextElementHover(e, buf)) {
-        SafeStrCopy(c->hover, e->name, sizeof(c->hover));
-        e->color = 0xFFFFFFFF;
-        RunTedashCommand(e);
+    } else if (CheckTextElementHover(text_elem, buf)) {
+        SafeStrCopy(c->hover, text_elem->name, sizeof(c->hover));
+        text_elem->color = 0xFFFFFFFF;
+        RunTedashCommand(text_elem);
         if (gTedashCursor.s.op == 0) {
-            ProcessCommandElement(e);
-            SafeStrCopy(gTedashCursor.clicked, e->name, sizeof(gTedashCursor.clicked));
+            ProcessCommandElement(text_elem);
+            SafeStrCopy(gTedashCursor.clicked, text_elem->name, sizeof(gTedashCursor.clicked));
             gTedashCursor.prev = gTedashCursor.s;
         }
     }
-    DrawTextElementf(e, "%s", buf);
+    DrawTextElementf(text_elem, "%s", buf);
 }
 
 void UpdateTedashMaterialText(void) {
@@ -1176,8 +1176,8 @@ void DrawTedash(void) {
 
 // Debug-dash key handler (keys arrive as unsigned codes).
 int HandleTedashKey(u32 key) {
-    ILayout* l = gTedashLayout;
-    if (l) {
+    ILayout* layout = gTedashLayout;
+    if (layout) {
         switch (key) {
         case kKeyLeft:
         case kKeyRight:
@@ -1190,13 +1190,13 @@ int HandleTedashKey(u32 key) {
             gTedashCursor.clicked[0] = 0;
             break;
         case 5:
-            l->ToggleEdit();
+            layout->ToggleEdit();
             break;
         case 'e':
             RotateCurrentBrush(6);
             break;
         case 's':
-            l->Save();
+            layout->Save();
             break;
         case 'n':
             gDebugGroundLayerDraw = !gDebugGroundLayerDraw;

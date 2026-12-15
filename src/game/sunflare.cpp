@@ -111,9 +111,9 @@ void ForgetFlareTextures(FlareSet* fs) {
 
 void InitializeSunSprite(void) {
     f32 radius = 300.0f;
-    ValueNode* n = FindTrackEffectNode("sun");
-    if (n != NULL) {
-        radius = n->GetFloat("radius", 300.0f);
+    ValueNode* node = FindTrackEffectNode("sun");
+    if (node != NULL) {
+        radius = node->GetFloat("radius", 300.0f);
     }
     Sprite* s = &gSunSprite;
     s->pos.x = 0.0f;
@@ -246,12 +246,12 @@ void InitializeSunFlare(void) {
     }
     gSunFlareEnabled = on;
     if (gSunFlareEnabled) {
-        ValueTable* t = TryLoadValueTable("flare.val");
-        if (t != NULL) {
-            if (t->HasChild("sun")) {
-                InitializeSunFlareSet(&gSunFlareSet, t->FindChild("sun"));
+        ValueTable* table = TryLoadValueTable("flare.val");
+        if (table != NULL) {
+            if (table->HasChild("sun")) {
+                InitializeSunFlareSet(&gSunFlareSet, table->FindChild("sun"));
             }
-            FreeValueTable(t);
+            FreeValueTable(table);
         } else {
             gSunFlareSet.count = 0;
         }

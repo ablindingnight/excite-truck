@@ -33,7 +33,7 @@ void SetGxFogColor(int r, int g, int b);
 void SetGxAmbientColor(int r, int g, int b);
 void SetGxLightColor(int r, int g, int b);
 void UseDefaultLightSet(void);
-void UseLightSetForFrame(int a);
+void UseLightSetForFrame(int frame);
 void ResetTextureCacheStats(void);
 void BeginGxFrame(void);
 void FinishGxFrame(void);

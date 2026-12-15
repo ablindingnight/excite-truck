@@ -32,7 +32,7 @@ const char* GetWorldRaceSetup(void);  // track name
 IdealLineRes* LoadIdealLineResource(const char* name);
 void FreeIdealLineResources(IdealLineRes** pr);
 void MapRacingLineToCenterLine(IdealLineRes* a, IdealLineRes* b);
-Region* ParseBoundPoints(ValueNode* n);
+Region* ParseBoundPoints(ValueNode* node);
 int IsPointInBound(Region* r, f32 x, f32 z);
 RaceCarRec* GetRaceCarRec(int id);
 f32 GetTimeToGreenFlag(void);
@@ -289,11 +289,11 @@ public:
         }
     }
 
-    int InRegion(RaceCarRec* rc) {
+    int InRegion(RaceCarRec* race_car) {
         int i;
         for (i = 0; i < regions.a.count; i++) {
-            f32 x = rc->mtx.pos.x;
-            f32 z = rc->mtx.pos.z;
+            f32 x = race_car->mtx.pos.x;
+            f32 z = race_car->mtx.pos.z;
             if (IsPointInBound(regions.a.data[i], x, z)) {
                 return 1;
             }
@@ -368,8 +368,8 @@ static inline void InitCenter(CenterSource* c) {
 }
 
 static inline void InitSingle(SingleLine* s, LineSource* center) {
-    ValueNode* v = GetLineEventNode();
-    s->line = LoadRacingLine(v->GetString("ghostline_basename", v->GetString("line_basename", "")), center);
+    ValueNode* node = GetLineEventNode();
+    s->line = LoadRacingLine(node->GetString("ghostline_basename", node->GetString("line_basename", "")), center);
 }
 
 static inline void InitSet(LineSet* s, ValueNode* set, LineSource* center) {
@@ -413,9 +413,9 @@ static inline void InitSet(LineSet* s, ValueNode* set, LineSource* center) {
     {
         ValueNode* regs = set->FindChild("legal_transition_regions");
         if (regs) {
-            ValueNode* r;
-            for (i = 0; (r = regs->GetChildAt(i)) != 0 && !RefFull(&s->regions.a); i++) {
-                s->regions.a.data[s->regions.a.count++] = ParseBoundPoints(r);
+            ValueNode* node;
+            for (i = 0; (node = regs->GetChildAt(i)) != 0 && !RefFull(&s->regions.a); i++) {
+                s->regions.a.data[s->regions.a.count++] = ParseBoundPoints(node);
             }
         }
     }

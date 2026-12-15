@@ -52,7 +52,7 @@ extern "C" {
 
 Window* GetWindowCursor(Window* w);
 void SetupCameraProjection(f32 nearPlane, f32 farPlane, f32 fov);
-void ResetTransformMatrix(UIXform* m);
+void ResetTransformMatrix(UIXform* xform);
 void SetRenderCamera(UIXform* m);
 void DrawImageFrame(Window* w, int a, f32 x, f32 y, f32 z);
 void ProcessWidgetWindowUpdate(void);
@@ -132,18 +132,18 @@ static inline f32 TransformCoordinate(const VecP& in, f32 x, f32 y, f32 z) {
     return in.x * x + in.y * y + in.z * z;
 }
 
-static inline void XformVec(const UIXform* m, const VecP* in, VecP* out) {
+static inline void XformVec(const UIXform* xform, const VecP* in, VecP* out) {
     if (out == in) {
-        f32 x = TransformCoordinate(*in, m->basis.x.x, m->basis.y.x, m->basis.z.x);
-        f32 y = TransformCoordinate(*in, m->basis.x.y, m->basis.y.y, m->basis.z.y);
-        f32 z = TransformCoordinate(*in, m->basis.x.z, m->basis.y.z, m->basis.z.z);
+        f32 x = TransformCoordinate(*in, xform->basis.x.x, xform->basis.y.x, xform->basis.z.x);
+        f32 y = TransformCoordinate(*in, xform->basis.x.y, xform->basis.y.y, xform->basis.z.y);
+        f32 z = TransformCoordinate(*in, xform->basis.x.z, xform->basis.y.z, xform->basis.z.z);
         out->x = x;
         out->y = y;
         out->z = z;
     } else {
-        out->x = TransformCoordinate(*in, m->basis.x.x, m->basis.y.x, m->basis.z.x);
-        out->y = TransformCoordinate(*in, m->basis.x.y, m->basis.y.y, m->basis.z.y);
-        out->z = TransformCoordinate(*in, m->basis.x.z, m->basis.y.z, m->basis.z.z);
+        out->x = TransformCoordinate(*in, xform->basis.x.x, xform->basis.y.x, xform->basis.z.x);
+        out->y = TransformCoordinate(*in, xform->basis.x.y, xform->basis.y.y, xform->basis.z.y);
+        out->z = TransformCoordinate(*in, xform->basis.x.z, xform->basis.y.z, xform->basis.z.z);
     }
 }
 

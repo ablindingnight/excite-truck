@@ -24,7 +24,7 @@
 
 extern "C" {
 void DrawModelWithMask(s32 inst, int a);
-void DrawModelMasked(s32 inst, const ValMatrix* m, s32 color, int flags);
+void DrawModelMasked(s32 inst, const ValMatrix* mtx, s32 color, int flags);
 s32 fn_802C7A3C(f32 a, f32 b, f32 c);
 void fn_801DCEF0(int a);
 }

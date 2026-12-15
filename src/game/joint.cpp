@@ -16,7 +16,7 @@
 #include <math.h>
 
 extern "C" {
-void DrawWholeModel(s32 inst, const ValMatrix* m);
+void DrawWholeModel(s32 inst, const ValMatrix* frame);
 }
 
 void* operator new(size_t size, const char* tag);

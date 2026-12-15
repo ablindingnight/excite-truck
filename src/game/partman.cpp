@@ -176,7 +176,7 @@ void fn_8028F5A4(void);
 void EmitSizedParticle(PartSys* s, const V3* pos, const V3* dir, f32 size);
 void EmitParticleEffect(PartSys* s, const V3* pos, const V3* dir, f32 scale);
 void EmitSpinningParticle(PartSys* s, const V3* pos, const V3* dir, f32 angVel);
-void LoadParticleParams(PartParams* p, ValueNode* vn);
+void LoadParticleParams(PartParams* p, ValueNode* node);
 
 void ResetParticleGlobals(void) {
     ClearPartSysList(&gPartSysList);
@@ -292,12 +292,12 @@ PartSys* LoadParticleSystem(const char* name) {
         return e->sys;
     }
     PartParams p;
-    ValueNode* vn = FindTrackEffectNode(name);
-    if (!vn) {
+    ValueNode* node = FindTrackEffectNode(name);
+    if (!node) {
         GamePanic("particle: could not find table %s", name);
     }
-    LoadParticleParams(&p, vn);
-    PartSys* s = new ("partman") PartSys(&p, vn->GetValue("texture"));
+    LoadParticleParams(&p, node);
+    PartSys* s = new ("partman") PartSys(&p, node->GetValue("texture"));
     gPartTypes.Add(s, name);
     AddToPartSysList(&gPartSysList, s);
     OnPartSysCreated(name, s);
@@ -334,40 +334,40 @@ PartParams::PartParams(void) { memset(this, 0, sizeof(PartParams)); }
 
 extern "C" {
 
-void LoadParticleParams(PartParams* p, ValueNode* vn) {
+void LoadParticleParams(PartParams* p, ValueNode* node) {
     memset(p, 0, sizeof(PartParams));
-    p->type = FindParticleTypeIndex(vn->GetValue("Type"));
-    p->maxParticles = vn->GetIntValue("Max_particles");
-    p->maxLife = vn->GetFloat("Max_life");
-    p->spewRate = vn->GetFloat("Spew_rate");
-    f32 xz = vn->GetFloat("Random_spread_(xz)", 0.0f);
-    f32 y = vn->GetFloat("Random_spread_(y)", 0.0f);
+    p->type = FindParticleTypeIndex(node->GetValue("Type"));
+    p->maxParticles = node->GetIntValue("Max_particles");
+    p->maxLife = node->GetFloat("Max_life");
+    p->spewRate = node->GetFloat("Spew_rate");
+    f32 xz = node->GetFloat("Random_spread_(xz)", 0.0f);
+    f32 y = node->GetFloat("Random_spread_(y)", 0.0f);
     p->spread = ValV3(xz, y, xz);
-    xz = vn->GetFloat("Velocity_scale_(xz)", 0.0f);
-    y = vn->GetFloat("Velocity_scale_(y)", 0.0f);
+    xz = node->GetFloat("Velocity_scale_(xz)", 0.0f);
+    y = node->GetFloat("Velocity_scale_(y)", 0.0f);
     p->velScale = ValV3(xz, y, xz);
-    p->upKick = vn->GetFloat("Upwards_kick", 0.0f);
-    p->angSpread = vn->GetFloat("Angular_spread", 0.0f);
-    p->priority = vn->GetInt("Priority", 5);
-    p->shading = vn->GetFloat("Shading", 0.0f);
-    p->gravity = vn->GetFloat("Gravity", 0.0f);
-    p->drag = vn->GetFloat("Drag", 0.0f);
-    p->randomRot = vn->GetBool("Random_init_rot", 1);
-    p->sizeAccel = vn->GetFloat("Size_acceleration", 0.0f);
-    p->sizeRamp = vn->GetFloat("Size_ramp", 0.0f);
-    p->sizeConst = vn->GetFloat("Size_constant", 0.0f);
-    p->alphaRamp = vn->GetFloat("Alpha_ramp", 0.0f);
-    p->alphaConst = vn->GetFloat("Alpha_constant", 0.0f);
-    p->angRamp = vn->GetFloat("Angular_ramp", 0.0f);
-    p->angConst = vn->GetFloat("Angular_constant", 0.0f);
-    p->farDist = vn->GetFloat("Far_distance", 1.0f);
-    p->nearAlpha = vn->GetFloat("Near_alpha", 0.0f);
-    if (vn->Has("Bright_ramp") || vn->Has("Bright_constant")) {
-        p->redRamp = p->greenRamp = p->blueRamp = vn->GetFloat("Bright_ramp", 0.0f);
-        p->redConst = p->greenConst = p->blueConst = vn->GetFloat("Bright_constant", 0.0f);
-    } else if (vn->Has("Start_color") || vn->Has("End_color")) {
-        ValVec3 start = vn->GetVec3Or("Start_color", ValV3(0.0f, 0.0f, 0.0f));
-        ValVec3 end = vn->GetVec3Or("End_color", ValV3(0.0f, 0.0f, 0.0f));
+    p->upKick = node->GetFloat("Upwards_kick", 0.0f);
+    p->angSpread = node->GetFloat("Angular_spread", 0.0f);
+    p->priority = node->GetInt("Priority", 5);
+    p->shading = node->GetFloat("Shading", 0.0f);
+    p->gravity = node->GetFloat("Gravity", 0.0f);
+    p->drag = node->GetFloat("Drag", 0.0f);
+    p->randomRot = node->GetBool("Random_init_rot", 1);
+    p->sizeAccel = node->GetFloat("Size_acceleration", 0.0f);
+    p->sizeRamp = node->GetFloat("Size_ramp", 0.0f);
+    p->sizeConst = node->GetFloat("Size_constant", 0.0f);
+    p->alphaRamp = node->GetFloat("Alpha_ramp", 0.0f);
+    p->alphaConst = node->GetFloat("Alpha_constant", 0.0f);
+    p->angRamp = node->GetFloat("Angular_ramp", 0.0f);
+    p->angConst = node->GetFloat("Angular_constant", 0.0f);
+    p->farDist = node->GetFloat("Far_distance", 1.0f);
+    p->nearAlpha = node->GetFloat("Near_alpha", 0.0f);
+    if (node->Has("Bright_ramp") || node->Has("Bright_constant")) {
+        p->redRamp = p->greenRamp = p->blueRamp = node->GetFloat("Bright_ramp", 0.0f);
+        p->redConst = p->greenConst = p->blueConst = node->GetFloat("Bright_constant", 0.0f);
+    } else if (node->Has("Start_color") || node->Has("End_color")) {
+        ValVec3 start = node->GetVec3Or("Start_color", ValV3(0.0f, 0.0f, 0.0f));
+        ValVec3 end = node->GetVec3Or("End_color", ValV3(0.0f, 0.0f, 0.0f));
         p->redRamp = end.x - start.x;
         p->redConst = start.x;
         p->greenRamp = end.y - start.y;
@@ -375,15 +375,15 @@ void LoadParticleParams(PartParams* p, ValueNode* vn) {
         p->blueRamp = end.z - start.z;
         p->blueConst = start.z;
     } else {
-        p->redRamp = vn->GetFloat("Red_ramp", 0.0f);
-        p->redConst = vn->GetFloat("Red_constant", 0.0f);
-        p->greenRamp = vn->GetFloat("Green_ramp", 0.0f);
-        p->greenConst = vn->GetFloat("Green_constant", 0.0f);
-        p->blueRamp = vn->GetFloat("Blue_ramp", 0.0f);
-        p->blueConst = vn->GetFloat("Blue_constant", 0.0f);
+        p->redRamp = node->GetFloat("Red_ramp", 0.0f);
+        p->redConst = node->GetFloat("Red_constant", 0.0f);
+        p->greenRamp = node->GetFloat("Green_ramp", 0.0f);
+        p->greenConst = node->GetFloat("Green_constant", 0.0f);
+        p->blueRamp = node->GetFloat("Blue_ramp", 0.0f);
+        p->blueConst = node->GetFloat("Blue_constant", 0.0f);
     }
-    if (vn->Has("tint_override")) {
-        ValVec3 tint = vn->GetVec3Or("tint_override", ValV3(0.0f, 0.0f, 0.0f));
+    if (node->Has("tint_override")) {
+        ValVec3 tint = node->GetVec3Or("tint_override", ValV3(0.0f, 0.0f, 0.0f));
         p->redRamp = 0.0f;
         p->redConst = tint.x;
         p->greenRamp = 0.0f;
@@ -391,9 +391,9 @@ void LoadParticleParams(PartParams* p, ValueNode* vn) {
         p->blueRamp = 0.0f;
         p->blueConst = tint.z;
     }
-    p->animRamp = vn->GetFloat("Animation_ramp", 0.0f);
-    p->frames = vn->GetInt("#Frames", 1);
-    p->randomFrame = vn->GetBool("Random_initial_frame", 0);
+    p->animRamp = node->GetFloat("Animation_ramp", 0.0f);
+    p->frames = node->GetInt("#Frames", 1);
+    p->randomFrame = node->GetBool("Random_initial_frame", 0);
 }
 
 void ClearPartSysList(SysList* l) { l->count = 0; }

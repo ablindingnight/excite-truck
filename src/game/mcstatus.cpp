@@ -32,7 +32,7 @@
 extern "C" {
 void UpdateUIPulse(int a);
 void ReleaseImage(u8* p);
-void ReleaseGTextFont(u8* p);
+void ReleaseGTextFont(u8* font);
 u8* gxGetImage(const char* name);
 u8* gTextGetFont(const char* name);
 void DrawImageWithParams(u8* img, int a, f32 x, f32 y, f32 z, f32 w, f32 h);
@@ -176,7 +176,7 @@ public:
 
 // Camera: common.h's PlainValMatrix.
 extern "C" {
-void ResetTransformMatrix(PlainValMatrix* cam);
+void ResetTransformMatrix(PlainValMatrix* xform);
 }
 
 void operator delete(void* p);

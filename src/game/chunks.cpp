@@ -177,10 +177,10 @@ struct TexRemap {
 
 extern "C" {
 ModelInfo* LoadModelInfo(const char* model);
-void ReleaseModelInfo(ModelInfo* m);
+void ReleaseModelInfo(ModelInfo* model);
 const char* GetImageRefName(const u8* tex);
-void AddModelRemaps(TexRemap* r, int n);
-void DrawWholeModel(s32 model, const Chunk* c);
+void AddModelRemaps(TexRemap* r, int count);
+void DrawWholeModel(s32 model, const Chunk* frame);
 void BeginProfileZone(const char* a, const char* b);
 void EndProfileZone(void);
 int GetGroundAt(s16* slot, PVec* hit, PVec* n, s32* id);
@@ -254,14 +254,14 @@ void DrawAllChunkSystems(void) {
     }
 }
 
-Chunks* CreateChunkSystem(ValueNode* vn, int type, const char* base, int inst, const char* remap) {
+Chunks* CreateChunkSystem(ValueNode* node, int type, const char* base, int inst, const char* remap) {
     switch (type) {
     case 1:
-        return new ("car chunk sys") CarChunks(vn, base);
+        return new ("car chunk sys") CarChunks(node, base);
     case 2:
-        return new ("ter chunk sys") TerrainChunks(vn, base, inst, remap);
+        return new ("ter chunk sys") TerrainChunks(node, base, inst, remap);
     case 3:
-        return new ("wood chunk sys") WoodChunks(vn, base, inst, remap);
+        return new ("wood chunk sys") WoodChunks(node, base, inst, remap);
     default:
         GamePanic("chunk: invalid chunk type %d", type);
         return 0;
@@ -280,14 +280,14 @@ Chunks* GetOrCreateChunkSystem(const char* name) {
         gChunkSystems.entries[idx].refs++;
         return gChunkSystems.entries[idx].sys;
     }
-    ValueNode* vn = FindTrackEffectNode(name);
-    if (!vn) {
+    ValueNode* node = FindTrackEffectNode(name);
+    if (!node) {
         GamePanic("chunk: could not find table %s", name);
     }
-    int type = ParseChunkTypeName(vn->GetValue("type"));
-    const char* base = vn->GetValue("model_base");
-    int inst = vn->GetInt("instance", 0);
-    Chunks* sys = CreateChunkSystem(vn, type, base, inst, vn->GetString("remap_texture", 0));
+    int type = ParseChunkTypeName(node->GetValue("type"));
+    const char* base = node->GetValue("model_base");
+    int inst = node->GetInt("instance", 0);
+    Chunks* sys = CreateChunkSystem(node, type, base, inst, node->GetString("remap_texture", 0));
     gChunkSystems.Add(sys, name);
     return sys;
 }
@@ -321,16 +321,16 @@ int BounceChunkOffPlane(PVec* pos, PVec* vel, const PVec* hit, const PVec* n) {
 }
 
 void RemapModelTexture(const char* model, int id, const char* tex) {
-    ModelInfo* m = LoadModelInfo(model);
+    ModelInfo* info = LoadModelInfo(model);
     TexRemap r;
     memset(&r, 0, sizeof(r));
     SafeStrCopy(r.newName, tex, 16);
     r.id = id;
-    for (int i = 0; i < m->nElems; i++) {
-        SafeStrCopy(r.name, GetImageRefName((u8*)m->elems + i * 0x10), 16);
+    for (int i = 0; i < info->nElems; i++) {
+        SafeStrCopy(r.name, GetImageRefName((u8*)info->elems + i * 0x10), 16);
         AddModelRemaps(&r, 1);
     }
-    ReleaseModelInfo(m);
+    ReleaseModelInfo(info);
 }
 
 int ParseChunkTypeName(const char* name) {
@@ -376,12 +376,12 @@ int Bucket::Release(Chunks* sys) {
     return 0;
 }
 
-CarChunks::CarChunks(ValueNode* vn, const char* base) {
+CarChunks::CarChunks(ValueNode* node, const char* base) {
     LoadModels(base);
     InitColors();
     grav = 1.0f;
-    if (vn) {
-        grav = vn->GetFloat("grav_f", grav);
+    if (node) {
+        grav = node->GetFloat("grav_f", grav);
     }
     count = 0;
 }
@@ -545,11 +545,11 @@ void CarChunks::Step(void) {
 
 extern "C" void RemapModelTexture(const char* model, int id, const char* tex);
 
-TerrainChunks::TerrainChunks(ValueNode* vn, const char* base, int inst, const char* remap) {
+TerrainChunks::TerrainChunks(ValueNode* node, const char* base, int inst, const char* remap) {
     LoadModels(base, inst, remap);
     grav = 2.1f;
-    if (vn) {
-        grav = vn->GetFloat("grav_f", grav);
+    if (node) {
+        grav = node->GetFloat("grav_f", grav);
     }
     count = 0;
 }
@@ -688,11 +688,11 @@ void TerrainChunks::Step(void) {
     EndProfileZone();
 }
 
-WoodChunks::WoodChunks(ValueNode* vn, const char* base, int inst, const char* remap) {
+WoodChunks::WoodChunks(ValueNode* node, const char* base, int inst, const char* remap) {
     LoadModels(base, inst, remap);
     grav = 1.0f;
-    if (vn) {
-        grav = vn->GetFloat("grav_f", grav);
+    if (node) {
+        grav = node->GetFloat("grav_f", grav);
     }
     count = 0;
 }

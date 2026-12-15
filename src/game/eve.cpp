@@ -416,36 +416,36 @@ s32 ValueNode::GetInt(const char* key, s32 def) {
 }
 
 void ParseEveTable(ValueTable* table, const char* file) {
-    ValueNode* c;
+    ValueNode* node;
     int i;
 
     if (table != NULL) {
-        for (i = 0; (c = table->GetChild(i)) != NULL; i++) {
-            if (strcasecmp(c->GetName(), "include") == 0) {
-                if (!ResourceExists(c->GetValue("name"))) {
-                    GamePanic("eve: Can't include \"%s\", no such resource", c->GetValue("name"));
+        for (i = 0; (node = table->GetChild(i)) != NULL; i++) {
+            if (strcasecmp(node->GetName(), "include") == 0) {
+                if (!ResourceExists(node->GetValue("name"))) {
+                    GamePanic("eve: Can't include \"%s\", no such resource", node->GetValue("name"));
                 }
-                LoadEveFile(c->GetString("name", NULL));
-            } else if (strcasecmp(c->GetName(), "eve") == 0) {
+                LoadEveFile(node->GetString("name", NULL));
+            } else if (strcasecmp(node->GetName(), "eve") == 0) {
                 if (gTrackCount >= MAX_TRACKS) {
                     GamePanic("Too many eves (more than %d) increase MAX_EVES", gTrackCount - 1);
                 }
-                if (IsEveAllowed(c)) {
-                    ParseTrack(&gTrackTable[gTrackCount], gTrackCount, c, file);
+                if (IsEveAllowed(node)) {
+                    ParseTrack(&gTrackTable[gTrackCount], gTrackCount, node, file);
                     gTrackCount++;
                 }
-            } else if (strcasecmp(c->GetName(), "myo_eve") == 0) {
+            } else if (strcasecmp(node->GetName(), "myo_eve") == 0) {
                 if (gMakeYourOwnTrackCount >= MAX_TRACKS) {
                     GamePanic("Too many make-your-own eves (more than %d) - increase MAX_EVES", gMakeYourOwnTrackCount - 1);
                 }
-                if (IsEveAllowed(c)) {
-                    ParseTrack(&gMakeYourOwnTracks[gMakeYourOwnTrackCount].track, -1 - gMakeYourOwnTrackCount, c, file);
+                if (IsEveAllowed(node)) {
+                    ParseTrack(&gMakeYourOwnTracks[gMakeYourOwnTrackCount].track, -1 - gMakeYourOwnTrackCount, node, file);
                     gMakeYourOwnTracks[gMakeYourOwnTrackCount].num_contests = 0;
                     gMakeYourOwnTrackCount++;
                 }
-            } else if (strcasecmp(c->GetName(), "videotest_e3_vehicle_map") == 0) {
+            } else if (strcasecmp(node->GetName(), "videotest_e3_vehicle_map") == 0) {
                 if (gVideotestVehicleMap == NULL) {
-                    gVideotestVehicleMap = c;
+                    gVideotestVehicleMap = node;
                 }
             }
         }

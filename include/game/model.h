@@ -15,7 +15,7 @@ void BeginModelQueue(void);
 void DrawAllTexPriorities(void);
 void mrSetBillboardBoneVectors(const f32* p);
 void GetModelBounds(s32 i, f32* a, f32* b, f32* c, f32* d, f32* e, f32* g);
-u32 ParseHexMask(char* s);
+u32 ParseHexMask(char* name);
 void fn_802C7AD4(void);
 
 #ifdef __cplusplus

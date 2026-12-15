@@ -16,7 +16,7 @@
 void* operator new[](size_t size, const char* tag);
 void operator delete[](void* p);
 
-extern "C" void NotifyStaticObjectRemoved(StaticCollObject* p);
+extern "C" void NotifyStaticObjectRemoved(StaticCollObject* obj);
 
 // An object in a quadtree cell (0xC).
 struct SolEntry {
@@ -81,21 +81,21 @@ SolFlatten gSolFlatten;
 
 extern "C" {
 
-int fn_801B53E4(CollShape* o) {
+int fn_801B53E4(CollShape* shape) {
     int r = 0;
-    if (o->type == 'BOX ' && o->surface == 0x6E) {
+    if (shape->type == 'BOX ' && shape->surface == 0x6E) {
         r = 1;
     }
     return r;
 }
 
-void GetBoxEndsOnGround(CollShape* o, RVec3* a, RVec3* b) {
-    const RMtx* m = o->frame;
-    f32 h = ((BoxShape*)o)->half.z;
+void GetBoxEndsOnGround(CollShape* shape, RVec3* a, RVec3* b) {
+    const RMtx* m = shape->frame;
+    f32 h = ((BoxShape*)shape)->half.z;
     a->x = m->pos.x + m->rot.z.x * h;
     a->y = m->pos.y + m->rot.z.y * h;
     a->z = m->pos.z + m->rot.z.z * h;
-    h = -((BoxShape*)o)->half.z;
+    h = -((BoxShape*)shape)->half.z;
     b->x = m->pos.x + m->rot.z.x * h;
     b->y = m->pos.y + m->rot.z.y * h;
     b->z = m->pos.z + m->rot.z.z * h;
@@ -103,15 +103,15 @@ void GetBoxEndsOnGround(CollShape* o, RVec3* a, RVec3* b) {
     a->y = 0.0f;
 }
 
-CollShape* GetStaticCollShape(StaticCollObject* p) { return p->shape; }
+CollShape* GetStaticCollShape(StaticCollObject* obj) { return obj->shape; }
 
 void LinkTouchingBoxEnds(StaticCollObject* list) {
-    for (StaticCollObject* p = list; p; p = p->next) {
-        if (fn_801B53E4(p->shape)) {
-            CollShape* s = GetStaticCollShape(p);
+    for (StaticCollObject* obj = list; obj; obj = obj->next) {
+        if (fn_801B53E4(obj->shape)) {
+            CollShape* shape = GetStaticCollShape(obj);
             RVec3 a0;
             RVec3 b0;
-            GetBoxEndsOnGround(p->shape, &a0, &b0);
+            GetBoxEndsOnGround(obj->shape, &a0, &b0);
             for (StaticCollObject* q = list; q; q = q->next) {
                 if (fn_801B53E4(q->shape)) {
                     CollShape* t = GetStaticCollShape(q);
@@ -119,19 +119,19 @@ void LinkTouchingBoxEnds(StaticCollObject* list) {
                     RVec3 b1;
                     GetBoxEndsOnGround(q->shape, &a1, &b1);
                     if (PSVECSquareDistance(&a0, &a1) < 0.1f * 0.1f) {
-                        ((BoxShape*)s)->linked_ends |= 1;
+                        ((BoxShape*)shape)->linked_ends |= 1;
                         ((BoxShape*)t)->linked_ends |= 1;
                     }
                     if (PSVECSquareDistance(&a0, &b1) < 0.1f * 0.1f) {
-                        ((BoxShape*)s)->linked_ends |= 1;
+                        ((BoxShape*)shape)->linked_ends |= 1;
                         ((BoxShape*)t)->linked_ends |= 2;
                     }
                     if (PSVECSquareDistance(&b0, &a1) < 0.1f * 0.1f) {
-                        ((BoxShape*)s)->linked_ends |= 2;
+                        ((BoxShape*)shape)->linked_ends |= 2;
                         ((BoxShape*)t)->linked_ends |= 1;
                     }
                     if (PSVECSquareDistance(&b0, &b1) < 0.1f * 0.1f) {
-                        ((BoxShape*)s)->linked_ends |= 2;
+                        ((BoxShape*)shape)->linked_ends |= 2;
                         ((BoxShape*)t)->linked_ends |= 2;
                     }
                 }
@@ -233,10 +233,10 @@ void InsertSolObjects(QuadTree* t, StaticCollObject** list, int n) {
     }
 }
 
-void CopyStaticCollObjectList(StaticCollObject** out, int n, StaticCollObject* p) {
+void CopyStaticCollObjectList(StaticCollObject** obj, int n, StaticCollObject* other_obj) {
     for (; n > 0; n--) {
-        *out++ = p;
-        p = p->next;
+        *obj++ = other_obj;
+        other_obj = other_obj->next;
     }
 }
 
@@ -249,10 +249,10 @@ void FreeSolTable(SolTable* t) {
     MemFreeType1(t);
 }
 
-int CountStaticCollObjects(StaticCollObject* p) {
+int CountStaticCollObjects(StaticCollObject* obj) {
     int n = 0;
-    while (p) {
-        p = p->next;
+    while (obj) {
+        obj = obj->next;
         n++;
     }
     return n;

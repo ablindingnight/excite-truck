@@ -32,8 +32,8 @@ struct RayQuery {
 extern "C" {
 void FindCellNeighbors(PhobCell** out, int* n, const RVec3* pos);
 SolGroup* LoadSolFile(const char* name);
-void NotifySolGroupAdded(SolGroup* g);
-void EnableAllStaticColl(SolGroup* g);
+void NotifySolGroupAdded(SolGroup* group);
+void EnableAllStaticColl(SolGroup* group);
 void InitAiObstacles(SolGroup** groups, int n);
 int RaycastTrackMesh(const RVec3* from, const RVec3* dir, f32* t, RVec3* normal, s32* surf);  // terrain
 extern s32 gPhysicsFrame;  // frame counter
@@ -45,15 +45,15 @@ SolGroup* gGameSolGroup;  // game-supplied
 
 extern "C" {
 
-static inline void CollideShapes(CollVolume* a, CollShape* s) {
+static inline void CollideShapes(CollVolume* a, CollShape* shape) {
     int j;
     for (j = 0; j < a->nAdded; j++) {
-        a->sub[j]->Collide((u8*)s);
+        a->sub[j]->Collide((u8*)shape);
     }
 }
 
 void CollideVolumes(CollVolume* a, CollVolume* b) {
-    CollShape* s;
+    CollShape* shape;
     int j;
     int i;
     if (a->nAdded && a->Shape(0)->surface == 0x72 && b->nAdded && b->Shape(0)->surface == 0x72) {
@@ -64,14 +64,14 @@ void CollideVolumes(CollVolume* a, CollVolume* b) {
     }
 }
 
-void collide_static_shape_with_volume(CollShape* s, CollVolume* p) {
-    CollideShapes(p, s);
+void collide_static_shape_with_volume(CollShape* shape, CollVolume* p) {
+    CollideShapes(p, shape);
 }
 
-void ProcessRayCollision(CollShape* s, RayQuery* q) {
-    if (!q->filter || q->filter(s->surface)) {
+void ProcessRayCollision(CollShape* shape, RayQuery* q) {
+    if (!q->filter || q->filter(shape->surface)) {
         RVec3 n;
-        if (s->IntersectRay(&q->from, &q->dir, q->t, &n)) {
+        if (shape->IntersectRay(&q->from, &q->dir, q->t, &n)) {
             q->hit = 1;
         }
     }
@@ -79,17 +79,17 @@ void ProcessRayCollision(CollShape* s, RayQuery* q) {
 
 void LoadTrackSolution(void) { gTrackSolGroup = LoadSolFile("track.sol"); }
 
-void SetGameSolGroup(SolGroup* g) { gGameSolGroup = g; }
+void SetGameSolGroup(SolGroup* group) { gGameSolGroup = group; }
 
 void StartTrackCollision(void) {
     gTrackCollisionActive = 1;
-    SolGroup* g[2];
-    g[0] = gTrackSolGroup;
-    g[1] = gGameSolGroup;
+    SolGroup* group[2];
+    group[0] = gTrackSolGroup;
+    group[1] = gGameSolGroup;
     for (u32 i = 0; i < 2; i++) {
-        NotifySolGroupAdded(g[i]);
+        NotifySolGroupAdded(group[i]);
     }
-    InitAiObstacles(g, 2);
+    InitAiObstacles(group, 2);
 }
 
 void ReleaseSolGroups(void) {
@@ -114,7 +114,7 @@ void EnableTrackCollision(void) {
 }
 
 
-static inline void QuadCollide(SolGroup* g, CollVolume* p, f32 scale) {
+static inline void QuadCollide(SolGroup* group, CollVolume* p, f32 scale) {
     int x = (int)(scale * p->mtx.pos.x);
     int z = (int)(scale * p->mtx.pos.z);
     int minX = -40000000;
@@ -123,12 +123,12 @@ static inline void QuadCollide(SolGroup* g, CollVolume* p, f32 scale) {
     int maxZ = 40000000;
     int node = 0;
     for (;;) {
-        QuadNode* nd = &g->nodes[node];
+        QuadNode* nd = &group->nodes[node];
         int end = nd->end;
         for (int k = nd->first; k < end; k++) {
-            StaticCollObject* it = g->items[g->index[k]];
-            if (it->enabled) {
-                collide_static_shape_with_volume(it->shape, p);
+            StaticCollObject* obj = group->items[group->index[k]];
+            if (obj->enabled) {
+                collide_static_shape_with_volume(obj->shape, p);
             }
         }
         node = nd->child;
@@ -192,7 +192,7 @@ void CollidePhobs(CollVolume** list, int n) {
     }
 }
 
-static inline void QuadRay(SolGroup* g, const RVec3* from, RayQuery* q, f32 scale) {
+static inline void QuadRay(SolGroup* group, const RVec3* from, RayQuery* q, f32 scale) {
     int x = (int)(scale * from->x);
     int z = (int)(scale * from->z);
     int minX = -40000000;
@@ -201,12 +201,12 @@ static inline void QuadRay(SolGroup* g, const RVec3* from, RayQuery* q, f32 scal
     int maxZ = 40000000;
     int node = 0;
     for (;;) {
-        QuadNode* nd = &g->nodes[node];
+        QuadNode* nd = &group->nodes[node];
         int end = nd->end;
         for (int k = nd->first; k < end; k++) {
-            StaticCollObject* it = g->items[g->index[k]];
-            if (it->enabled) {
-                ProcessRayCollision(it->shape, q);
+            StaticCollObject* obj = group->items[group->index[k]];
+            if (obj->enabled) {
+                ProcessRayCollision(obj->shape, q);
             }
         }
         node = nd->child;
@@ -255,20 +255,20 @@ int PhysCollideCheckRay(const RVec3* from, const RVec3* to, RVec3* outPos, RVec3
         int nc = 5;
         PhobCell* cells[5];
         FindCellNeighbors(cells, &nc, from);
-        PhobIter it(cells);
+        PhobIter obj(cells);
         int k;
-        for (k = 0; k < nc; it.w++, k++) {
-            for (it.nd = (*it.w)->head; it.nd; it.nd = it.nd->next) {
-                it.p = it.nd->phob;
-                if (it.p && it.p->IsActive()) {
-                    for (int j = 0; j < it.p->nAdded; j++) {
-                        CollShape* s = it.p->Shape(j);
+        for (k = 0; k < nc; obj.w++, k++) {
+            for (obj.nd = (*obj.w)->head; obj.nd; obj.nd = obj.nd->next) {
+                obj.p = obj.nd->phob;
+                if (obj.p && obj.p->IsActive()) {
+                    for (int j = 0; j < obj.p->nAdded; j++) {
+                        CollShape* s = obj.p->Shape(j);
                         s32 id = s->surface;
                         if (!filter || filter(id)) {
                             if (s->IntersectRay(from, &dir, &t, outNormal)) {
                                 *outSurf = id;
                                 hit = 1;
-                                *outBody = it.p;
+                                *outBody = obj.p;
                             }
                         }
                     }
@@ -315,11 +315,11 @@ int PhysCollideCheckRay(const RVec3* from, const RVec3* to, RVec3* outPos, RVec3
         for (u32 i = 0; i < 2; i++) {
             if (g[i]) {
                 for (int k = 0; k < g[i]->count; k++) {
-                    StaticCollObject* it = g[i]->items[k];
-                    if (it->enabled) {
-                        if (it->shape->IntersectRay(from, &dir, &t, outNormal)) {
+                    StaticCollObject* obj = g[i]->items[k];
+                    if (obj->enabled) {
+                        if (obj->shape->IntersectRay(from, &dir, &t, outNormal)) {
                             hit = 1;
-                            *outSurf = it->shape->surface;
+                            *outSurf = obj->shape->surface;
                             *outBody = 0;
                         }
                     }

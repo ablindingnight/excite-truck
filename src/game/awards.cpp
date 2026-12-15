@@ -600,8 +600,8 @@ StatHandler* StatHandler_Create(u32 type, const StatDesc* d) {
 
 extern "C" {
 void DrawOverlayBox(GartElem* box, u32 color, gArtSet* art);
-void DrawTextElementf(TextElem* e, const char* fmt, ...);
-void DrawTextElemDefault(TextElem* e);
+void DrawTextElementf(TextElem* item, const char* fmt, ...);
+void DrawTextElemDefault(TextElem* item);
 }
 
 // The live update element for the current difficulty.

@@ -248,7 +248,7 @@ inline SkagGrid::SkagGrid(ValueNode* node, int rad) {
 
 extern "C" {
 
-bool IsSkagbagNode(ValueNode* n) { return strcasecmp("skagbag", n->GetName()) == 0; }
+bool IsSkagbagNode(ValueNode* node) { return strcasecmp("skagbag", node->GetName()) == 0; }
 
 u16 GetNextSkagPointId(void) { return gNextSkagPointId++; }
 
@@ -285,8 +285,8 @@ void SkagDebug(SkagPoint* p) {
 }
 
 void LoadSkagBags(void) {
-    ValueTable* t = TryLoadValueTable("skagbag.val");
-    ValueNode* root = t->FindChild("skagbag_matrix");
+    ValueTable* table = TryLoadValueTable("skagbag.val");
+    ValueNode* root = table->FindChild("skagbag_matrix");
     if (root) {
         int n = root->GetIntValue("root_skagbags");
         gSkagBagTable = new ("skagbag-table") SkagVec<SkagBag*>(n);
@@ -297,17 +297,17 @@ void LoadSkagBags(void) {
             *slot = bag;
         }
         gSkagGrids[1] = new ("Root-SBDM") SkagGrid(gSkagBagTable);
-        ValueNode* c;
-        for (int i = 0; (c = root->GetChildAt(i)) != 0; i++) {
-            if (IsSkagbagNode(c)) {
-                int rad = c->GetIntValue("rad");
+        ValueNode* node;
+        for (int i = 0; (node = root->GetChildAt(i)) != 0; i++) {
+            if (IsSkagbagNode(node)) {
+                int rad = node->GetIntValue("rad");
                 if (rad >= 0 && (u32)rad < 128 && rad != 1) {
-                    gSkagGrids[rad] = new ("Child-SBDM") SkagGrid(c, rad);
+                    gSkagGrids[rad] = new ("Child-SBDM") SkagGrid(node, rad);
                 }
             }
         }
     }
-    FreeValueTable(t);
+    FreeValueTable(table);
     gSkagOwnerFilter = -1;
 }
 

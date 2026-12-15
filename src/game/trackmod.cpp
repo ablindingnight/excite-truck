@@ -384,7 +384,7 @@ u32 SetRenderAmbientColor(u32 color);
 void SetShadowColor(u32 color);
 void SetSunFlareIntensity(f32 v);
 u32 SetFogColor(u32 color);
-void DrawWholeModel(void* model, TMtx* m);
+void DrawWholeModel(void* model, TMtx* frame);
 void AddMListObject(void* scene, TrackInst* inst);
 void SetMListPieceVisible(void* a, int b, int c);
 f32 GetDistanceToCamera(const void* p);
@@ -984,7 +984,7 @@ inline void ScrollingTMH::Draw(TObj* list) {}
 inline void ScrollingTMH::Add(void* scene, const TObj* o, s32 id) {
     ScrollList* l;
     Scroll* s;
-    ValueNode* vn;
+    ValueNode* node;
     u8* data = (u8*)&o->d2C;
     if (!list) {
         ScrollList* nl = new ("ScrollingMLO") ScrollList;
@@ -997,10 +997,10 @@ inline void ScrollingTMH::Add(void* scene, const TObj* o, s32 id) {
     s->id = id;
     s->u = 0.0f;
     s->v = 0.0f;
-    vn = FindTrackEffectNode(data);
-    if (vn) {
-        s->u = vn->GetReal("u_speed");
-        s->v = vn->GetReal("v_speed");
+    node = FindTrackEffectNode(data);
+    if (node) {
+        s->u = node->GetReal("u_speed");
+        s->v = node->GetReal("v_speed");
     }
     l->count++;
 }

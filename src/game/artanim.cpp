@@ -153,13 +153,13 @@ extern f32 __float_epsilon[];  // FLT_EPSILON
 
 extern "C" {
 s32 SetFogEnabled(s32 mode);
-void DrawWholeModel(s32 model, f32 m[4][3]);
-void DrawModelMasked(s32 model, f32 m[4][3], s32 a, u32 mask);
+void DrawWholeModel(s32 model, f32 frame[4][3]);
+void DrawModelMasked(s32 model, f32 mtx[4][3], s32 a, u32 mask);
 // PROVISIONAL-GTEXT-CROSSCLASS-SOURCE-ORDER: actual callee whole-equal; original relative class order unproven.
-void PrintfGTextXform(s32 font, f32 x, f32 y, f32 z, u32 color, u32 justify, f32 m[4][3], const char* fmt, f32 scale,
+void PrintfGTextXform(s32 font, f32 x, f32 y, f32 z, u32 color, u32 justify, f32 xform[4][3], const char* fmt, f32 scale,
                  f32 xs, ...);
 s32 gTextGetFont(const char* name);
-void ReleaseGTextFont(s32 h);
+void ReleaseGTextFont(s32 font);
 void DrawUITextF(int x, int y, u32 color, const char* fmt, ...);
 }
 
@@ -312,15 +312,15 @@ ArtAnim* LoadArtAnim(const char* name, ArtMap* map) {
     memset(a, 0, sizeof(ArtAnim));
     a->refs = 1;
     SafeStrCopy(a->name, name, 0x18);
-    ValueTable* t = LoadValueTable(name);
-    ValueNode* named = t->HasChild("named_times") ? t->FindChild("named_times") : 0;
-    ValueNode* en;
+    ValueTable* table = LoadValueTable(name);
+    ValueNode* named = table->HasChild("named_times") ? table->FindChild("named_times") : 0;
+    ValueNode* node;
     int nPaths;
     ValueNode* n;
     int nElems = 0;
     nPaths = 0;
     int i;
-    for (i = 0; (n = t->GetChild(i)) != 0; i++) {
+    for (i = 0; (n = table->GetChild(i)) != 0; i++) {
         if (!strcmp(n->GetName(), "elem")) {
             elems[nElems++] = n;
         } else if (!strcmp(n->GetName(), "path")) {
@@ -332,31 +332,31 @@ ArtAnim* LoadArtAnim(const char* name, ArtMap* map) {
     a->nPaths = nPaths;
     a->paths = new ("animpath") ArtPath[nPaths];
     for (int i = 0; i < nElems; i++) {
-        en = elems[i];
+        node = elems[i];
         AnimElem* e = &a->elems[i];
-        const char* type = en->GetValue("type");
+        const char* type = node->GetValue("type");
         memset(e, 0, sizeof(AnimElem));
         if (!strcmp(type, "model")) {
             e->type = 2;
-            const char* model = en->GetValue("model");
+            const char* model = node->GetValue("model");
             ArtMap* m = FindArtMapEntry(map, model, 4);
             if (m) {
                 model = (const char*)m->value;
             }
             e->handle = mrModelLoad(model, 0, 0);
-            e->model.scale = en->GetFloat("scale", 1.0f);
-            const ValVec3& off = en->GetVec3Or("offset", ValV3(0.0f, 0.0f, 0.0f));
+            e->model.scale = node->GetFloat("scale", 1.0f);
+            const ValVec3& off = node->GetVec3Or("offset", ValV3(0.0f, 0.0f, 0.0f));
             e->model.off[0] = off.x;
             e->model.off[1] = off.y;
             e->model.off[2] = off.z;
             // The point objects are temporaries in statement order (retail stack: the default built in place, its
             // by-value copy, the result); each result is then copied into its named local.
-            ValPoint xy = CopyValPoint(en->GetPointOr("xy", ValPoint(ArtXY(0.0f, 0.0f))));
+            ValPoint xy = CopyValPoint(node->GetPointOr("xy", ValPoint(ArtXY(0.0f, 0.0f))));
             e->model.off[0] = e->model.off[0] + xy.x;
             e->model.off[1] = e->model.off[1] - xy.y;
-            e->model.group = en->GetInt("group", -1);
+            e->model.group = node->GetInt("group", -1);
             e->model.mapped = 0;
-            const char* gm = en->GetString("group_mapping", 0);
+            const char* gm = node->GetString("group_mapping", 0);
             if (gm) {
                 if ((m = FindArtMapEntry(map, gm, 3)) != 0) {
                     e->dst = (s32*)m->value;
@@ -372,16 +372,16 @@ ArtAnim* LoadArtAnim(const char* name, ArtMap* map) {
             }
         } else if (!strcmp(type, "text")) {
             e->type = 1;
-            if (strcmp("overlay.gtx", en->GetValue("font"))) {
-                e->handle = gTextGetFont(en->GetValue("font"));
-                e->text.scale = en->GetFloat("scale", 1.0f);
+            if (strcmp("overlay.gtx", node->GetValue("font"))) {
+                e->handle = gTextGetFont(node->GetValue("font"));
+                e->text.scale = node->GetFloat("scale", 1.0f);
             } else {
                 e->handle = gTextGetFont("uifnt_o.gtx");
-                e->text.scale = 0.73333335f * en->GetFloat("scale", 1.0f);
+                e->text.scale = 0.73333335f * node->GetFloat("scale", 1.0f);
             }
-            e->text.color = ParseHexColor(en->GetString("color", ""));
-            e->text.justify = ParseJustifyFlags(en->GetString("justify", "center_middle"));
-            e->text.text = en->GetValue("text");
+            e->text.color = ParseHexColor(node->GetString("color", ""));
+            e->text.justify = ParseJustifyFlags(node->GetString("justify", "center_middle"));
+            e->text.text = node->GetValue("text");
             if (e->text.text[0] == '#') {
                 ArtMap* m;
                 if ((m = FindArtMapEntry(map, e->text.text + 1, 3)) != 0) {
@@ -468,8 +468,8 @@ ArtAnim* LoadArtAnim(const char* name, ArtMap* map) {
             key->signal = n->GetInt("signal", prev ? prev->signal : 0);
         }
     }
-    if (t->HasChild("global_transform")) {
-        ValueNode* g = t->FindChild("global_transform");
+    if (table->HasChild("global_transform")) {
+        ValueNode* g = table->FindChild("global_transform");
         if (g->Has("xy")) {
             ValPoint v = CopyValPoint(g->GetPoint("xy"));
             off[0] = v.x;
@@ -506,7 +506,7 @@ ArtAnim* LoadArtAnim(const char* name, ArtMap* map) {
         a->length = lengthv > last ? lengthv : last;
     }
     ReadArtNodeFloat((ArtNode*)named, "__anim_end__", &a->length);
-    FreeValueTable(t);
+    FreeValueTable(table);
     gArtAnims[gArtAnimCount++] = a;
     return a;
 }

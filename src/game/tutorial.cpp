@@ -66,7 +66,7 @@ void RunEventByIndex(int event, void* out);
 void DrawOverlayBox(GartElem* elem, u32 color, gArtSet* art);
 void DrawFormattedText(f32 scale, u32 color, u32 flags, f32 x, f32 y, f32 w, const char* fmt, ...);
 void DrawLayoutTextF(void* layout, const char* elem, const char* fmt, ...);
-void DrawTextElemDefault(TextElem* elem);
+void DrawTextElemDefault(TextElem* item);
 }
 
 void* operator new(size_t size, const char* tag);
@@ -188,10 +188,10 @@ GameMode* GetGameMode(void);
 
 void SetChalListOpenRequest(int a);
 void SetNamedCamera(const char* name, int a);
-void DrawTextElementf(void* elem, const char* fmt, ...);
-void SetCarBrake(TCar* car, f32 v);
-void SetCarThrottle(TCar* car, f32 v);
-void SetCarSteering(TCar* car, f32 v);
+void DrawTextElementf(void* item, const char* fmt, ...);
+void SetCarBrake(TCar* car, f32 brake);
+void SetCarThrottle(TCar* car, f32 throttle);
+void SetCarSteering(TCar* car, f32 steer);
 void PlaceCarOnGround(TCar* car, TVec2* pos, TVec2* dir);
 }
 extern s32 gCarBodyCount;  // car count
@@ -209,13 +209,13 @@ void SnapToGround(void* p);
 void SetLapBannerLine(const void* a, const void* b);
 void SetZoneLiteFreeLaps(int a);
 void DrawArtElem(void* art, s32 color, s32 tex);
-void PrintLayoutText(ILayout* l, const char* elem, const char* fmt, ...);
+void PrintLayoutText(ILayout* layout, const char* elem, const char* fmt, ...);
 GameSound* CreateSound2D(const char* name, int flags);
-TPath* ParseBoundPoints(ValueNode* n);
+TPath* ParseBoundPoints(ValueNode* node);
 }  // extern "C"
 extern "C" {
 void DrawLightWall(void* pts, int n, u32 color, s32 tex, int a);
-ILayout* CreateOverlayLayoutCmd(ILayout* l, ValueNode* desc);
+ILayout* CreateOverlayLayoutCmd(ILayout* layout, ValueNode* desc);
 }
 
 void GetTipsCamera(RMtx* cam, f32* fov);
@@ -1116,7 +1116,7 @@ int HandleTutorialMenuChoice(int key) { return handle_tutorial_restart_key(key);
 }  // extern "C"
 
 extern "C" {
-void DrawLayoutArtPart(ILayout* l, GartElem* e, const char* set, int part);
+void DrawLayoutArtPart(ILayout* layout, GartElem* e, const char* set, int part);
 }
 namespace {
 

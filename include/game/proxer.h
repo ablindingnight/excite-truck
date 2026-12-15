@@ -58,7 +58,7 @@ public:
     void SortCar(int i);
     void UpdateAll(void);
     void Process(void);
-    int Compare(Pair* a, Pair* b);
+    int Compare(Pair* pair, Pair* other_pair);
     void Sort(Pair** list, PairCmp cmp, int key);
 
     CarRec* Rec(int i) { return (CarRec*)(recs + i * stride); }

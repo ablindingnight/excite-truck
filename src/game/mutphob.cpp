@@ -114,37 +114,37 @@ MutPhob* SpawnMutPhob(int model, int mask, const RMtx* xf, const RVec3* offset, 
     return p;
 }
 
-void LoadPhobConfig(PhobConfig* c, ValueNode* t) {
-    c->maxLife = t->GetFloat("max_life");
-    c->mass = t->GetFloat("mass");
-    c->mx = t->GetFloat("mx");
-    c->my = t->GetFloat("my");
-    c->mz = t->GetFloat("mz");
-    c->spring = t->GetFloat("spring", 1.5f * (9.81f * c->mass / 0.03f));
-    c->friction = t->GetFloat("friction", 1.0f);
-    if (t->Has("surf_type")) {
-        c->surf = GetSurfaceTypeId(t->GetValue("surf_type"));
+void LoadPhobConfig(PhobConfig* c, ValueNode* node) {
+    c->maxLife = node->GetFloat("max_life");
+    c->mass = node->GetFloat("mass");
+    c->mx = node->GetFloat("mx");
+    c->my = node->GetFloat("my");
+    c->mz = node->GetFloat("mz");
+    c->spring = node->GetFloat("spring", 1.5f * (9.81f * c->mass / 0.03f));
+    c->friction = node->GetFloat("friction", 1.0f);
+    if (node->Has("surf_type")) {
+        c->surf = GetSurfaceTypeId(node->GetValue("surf_type"));
     } else {
         c->surf = 100;
     }
-    c->groundTest = t->GetBool("ground_test", 1);
-    c->effect = t->GetInt("effect_id", -1);
-    int kind = ParseMutPhobType(t->GetValue("type"));
+    c->groundTest = node->GetBool("ground_test", 1);
+    c->effect = node->GetInt("effect_id", -1);
+    int kind = ParseMutPhobType(node->GetValue("type"));
     c->kind = kind;
     switch (kind) {
     case MP_SPHERE:
-        c->a = t->GetFloat("rad");
+        c->a = node->GetFloat("rad");
         break;
     case MP_TUBE:
-        c->a = t->GetFloat("rad");
-        c->b = t->GetFloat("len");
+        c->a = node->GetFloat("rad");
+        c->b = node->GetFloat("len");
         break;
     case MP_HINGED:
-        c->a = t->GetFloat("rad");
-        c->b = t->GetFloat("hit");
+        c->a = node->GetFloat("rad");
+        c->b = node->GetFloat("hit");
         break;
     case MP_CUBE:
-        c->a = t->GetFloat("len");
+        c->a = node->GetFloat("len");
         break;
     default:
         GamePanic("mut_phob: invalid type %d", kind);
@@ -155,14 +155,14 @@ void LoadPhobConfig(PhobConfig* c, ValueNode* t) {
 void LoadPhobConfigByName(PhobConfig* c, const char* name) {
     const char* files[2] = {"trk_sobj.val", "race.res/sobj.val"};
     for (u32 i = 0; i < 2; i++) {
-        ValueTable* t = (ValueTable*)TryLoadValueTable(files[i]);
-        if (t) {
-            if (t->HasChild(name)) {
-                LoadPhobConfig(c, t->FindChild(name));
-                FreeValueTable((ValueTable*)t);
+        ValueTable* table = (ValueTable*)TryLoadValueTable(files[i]);
+        if (table) {
+            if (table->HasChild(name)) {
+                LoadPhobConfig(c, table->FindChild(name));
+                FreeValueTable((ValueTable*)table);
                 return;
             }
-            FreeValueTable((ValueTable*)t);
+            FreeValueTable((ValueTable*)table);
         }
     }
     GamePanic("mut_phob: could not find config '%s'", name);

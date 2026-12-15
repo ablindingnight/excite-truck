@@ -307,16 +307,16 @@ void InitializeTreeObstacles(void) {
     int i;
     int n;
     const char* model;
-    ValueNode* d;
+    ValueNode* node;
 
     for (i = 0; i < gTreeClassCount; i++) {
         c = &gTreeClasses[i];
         c->wobble = !c->cfg->GetBool("no_wobble", 0);
-        d = c->cfg->FindChild("drop_model");
-        if (d) {
-            c->dropHit = d->GetFloat("drop_hit");
-            model = d->GetValue("model");
-            n = d->GetIntValue("count");
+        node = c->cfg->FindChild("drop_model");
+        if (node) {
+            c->dropHit = node->GetFloat("drop_hit");
+            model = node->GetValue("model");
+            n = node->GetIntValue("count");
             c->maxDrops = n;
             c->nDrops = 0;
             c->drops = new ("tc_obst") TreeObj*[c->maxDrops];

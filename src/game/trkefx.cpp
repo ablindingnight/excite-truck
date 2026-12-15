@@ -20,9 +20,9 @@ TableList gTrackEffectTables;
 extern "C" {
 
 void RegisterValueTable(const char* name) {
-    ValueTable* t = TryLoadValueTable(name);
-    if (t) {
-        *gTrackEffectTables.Next() = t;
+    ValueTable* table = TryLoadValueTable(name);
+    if (table) {
+        *gTrackEffectTables.Next() = table;
     }
 }
 

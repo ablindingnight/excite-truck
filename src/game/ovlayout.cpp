@@ -59,8 +59,8 @@ struct ArtElem;
 struct GartElem;
 struct GartSet;
 extern "C" {
-void ParseTextElem(TextElem* e, ValueNode* n);
-void ParseGartSet(GartSet* s, ValueNode* n);
+void ParseTextElem(TextElem* text_elem, ValueNode* node);
+void ParseGartSet(GartSet* s, ValueNode* node);
 }
 
 // Gart set (0xC): a named art resource.
@@ -75,7 +75,7 @@ struct GartSet {
             gArtForget(handle);
         }
     }
-    void Read(ValueNode* n) { ParseGartSet(this, n); }
+    void Read(ValueNode* node) { ParseGartSet(this, node); }
     const char* name;      // offset 0x0
     const char* resource;  // offset 0x4
     gArtSet* handle;            // offset 0x8
@@ -164,16 +164,16 @@ u8 InterpolateAndClampValue(u32 a, u32 b, f32 t) {
     return ClampByte(Round(f));
 }
 
-int CountNamedChildren(ValueTable* t, const char* name) {
+int CountNamedChildren(ValueTable* table, const char* name) {
     int n = 0;
     int i = 0;
-    ValueNode* c;
+    ValueNode* node;
     for (;;) {
-        c = t->GetChild(i);
-        if (!c) {
+        node = table->GetChild(i);
+        if (!node) {
             break;
         }
-        if (!strcasecmp(c->GetName(), name)) {
+        if (!strcasecmp(node->GetName(), name)) {
             n++;
         }
         i++;
@@ -228,8 +228,8 @@ f32 LayoutXToScreen(f32 x) { return x + 320.0f; }
 
 f32 LayoutYToScreen(f32 y) { return 240.0f - y; }
 
-f32 ParseFraction(ValueNode* n, const char* key) {
-    const char* s = n->GetValue(key);
+f32 ParseFraction(ValueNode* node, const char* key) {
+    const char* s = node->GetValue(key);
     if (strchr(s, '/')) {
         f64 d = atof(strchr(s, '/') + 1);
         return atof(s) / d;
@@ -237,53 +237,53 @@ f32 ParseFraction(ValueNode* n, const char* key) {
     return atof(s);
 }
 
-void ParseElementPosition(ElemBase* e, ValueNode* n) {
-    e->name = n->GetValue("name");
-    e->pos.x = n->GetFloat("x");
-    e->pos.y = n->GetFloat("y");
+void ParseElementPosition(ElemBase* e, ValueNode* node) {
+    e->name = node->GetValue("name");
+    e->pos.x = node->GetFloat("x");
+    e->pos.y = node->GetFloat("y");
     if (gCenterOverlayElems) {
         e->pos.x = LayoutXToScreen(e->pos.x);
         e->pos.y = LayoutYToScreen(e->pos.y);
     }
-    e->elemJust = n->GetInt("elem_just", 0);
+    e->elemJust = node->GetInt("elem_just", 0);
 }
 
-void LoadArtElementDimensions(ArtElem* e, ValueNode* n) {
-    ParseElementPosition((ElemBase*)e, n);
-    e->w = n->GetFloat("wid");
-    e->h = n->GetFloat("hit");
-    e->u0 = ParseFraction(n, "u0");
-    e->u1 = ParseFraction(n, "u1");
-    e->v0 = ParseFraction(n, "v0");
-    e->v1 = ParseFraction(n, "v1");
+void LoadArtElementDimensions(ArtElem* art_elem, ValueNode* node) {
+    ParseElementPosition((ElemBase*)art_elem, node);
+    art_elem->w = node->GetFloat("wid");
+    art_elem->h = node->GetFloat("hit");
+    art_elem->u0 = ParseFraction(node, "u0");
+    art_elem->u1 = ParseFraction(node, "u1");
+    art_elem->v0 = ParseFraction(node, "v0");
+    art_elem->v1 = ParseFraction(node, "v1");
 }
 
-u32 ParseColorHexValue(ValueNode* n, const char* key) {
+u32 ParseColorHexValue(ValueNode* node, const char* key) {
     u32 c;
-    if (sscanf(n->GetValue(key), "#%x", &c) != 1) {
+    if (sscanf(node->GetValue(key), "#%x", &c) != 1) {
         c = 0xFFFFFFFF;
     }
     return c;
 }
 
-void ParseGartElem(GartElem* e, ValueNode* n) {
-    ParseElementPosition((ElemBase*)e, n);
-    e->w = n->GetFloat("wid");
-    e->h = n->GetFloat("hit");
-    e->color = ParseColorHexValue(n, "color");
+void ParseGartElem(GartElem* e, ValueNode* node) {
+    ParseElementPosition((ElemBase*)e, node);
+    e->w = node->GetFloat("wid");
+    e->h = node->GetFloat("hit");
+    e->color = ParseColorHexValue(node, "color");
 }
 
-void ParseTextElem(TextElem* e, ValueNode* n) {
-    ParseElementPosition((ElemBase*)e, n);
-    e->just = ParseFlagNames(n->GetValue("just"), gJustNames);
-    e->scale = n->GetFloat("scale");
-    e->color = ParseColorHexValue(n, "color");
-    e->defText = n->GetString("default_text", "XXX BADTEXT XXX");
+void ParseTextElem(TextElem* text_elem, ValueNode* node) {
+    ParseElementPosition((ElemBase*)text_elem, node);
+    text_elem->just = ParseFlagNames(node->GetValue("just"), gJustNames);
+    text_elem->scale = node->GetFloat("scale");
+    text_elem->color = ParseColorHexValue(node, "color");
+    text_elem->defText = node->GetString("default_text", "XXX BADTEXT XXX");
 }
 
-void ParseGartSet(GartSet* s, ValueNode* n) {
-    s->name = n->GetValue("name");
-    s->resource = n->GetValue("resource_name");
+void ParseGartSet(GartSet* s, ValueNode* node) {
+    s->name = node->GetValue("name");
+    s->resource = node->GetValue("resource_name");
     s->handle = gArtGet(s->resource);
 }
 
@@ -366,22 +366,22 @@ void SetRectPosition(Rect* r, int n) {
     r->w = s;
 }
 
-void DrawTextElement(const TextElem* e, const char* text) {
-    f32 y = OverlayToScreenY(e->pos.y);
-    DrawFormattedString(e->scale, OverlayToScreenX(e->pos.x, e->elemJust), y, e->color, e->just, text);
+void DrawTextElement(const TextElem* text_elem, const char* text) {
+    f32 y = OverlayToScreenY(text_elem->pos.y);
+    DrawFormattedString(text_elem->scale, OverlayToScreenX(text_elem->pos.x, text_elem->elemJust), y, text_elem->color, text_elem->just, text);
 }
 
-void DrawColoredTextElem(const TextElem* e, const char* text) {
-    f32 y = OverlayToScreenY(e->pos.y);
-    DrawFormattedColoredText(e->scale, OverlayToScreenX(e->pos.x, e->elemJust), y, e->color, e->just, text);
+void DrawColoredTextElem(const TextElem* text_elem, const char* text) {
+    f32 y = OverlayToScreenY(text_elem->pos.y);
+    DrawFormattedColoredText(text_elem->scale, OverlayToScreenX(text_elem->pos.x, text_elem->elemJust), y, text_elem->color, text_elem->just, text);
 }
 
 
 static inline const char* LayoutTextFormat() { return "%s"; }
 
-void DrawTextElemString(const TextElem* e, const char* text) {
-    f32 y = OverlayToScreenY(e->pos.y);
-    DrawFormattedTextElement(e->scale, OverlayToScreenX(e->pos.x, e->elemJust), y, e->color, e->just, LayoutTextFormat(), text);
+void DrawTextElemString(const TextElem* text_elem, const char* text) {
+    f32 y = OverlayToScreenY(text_elem->pos.y);
+    DrawFormattedTextElement(text_elem->scale, OverlayToScreenX(text_elem->pos.x, text_elem->elemJust), y, text_elem->color, text_elem->just, LayoutTextFormat(), text);
 }
 
 void DrawGartElemPart(const GartElem* e, gArtSet* art, int part) {
@@ -474,11 +474,11 @@ class ResizeHandler : public EditHandler {
 public:
     virtual u32 Color(void) { return 0xFF0000FF; }
     virtual void Drag(const V2* d, void* target) {
-        ArtElem* e = (ArtElem*)target;
-        e->pos.x += d->x;
-        e->pos.y += d->y;
-        e->w -= d->x;
-        e->h -= d->y;
+        ArtElem* art_elem = (ArtElem*)target;
+        art_elem->pos.x += d->x;
+        art_elem->pos.y += d->y;
+        art_elem->w -= d->x;
+        art_elem->h -= d->y;
     }
     virtual const char* Label(void) { return kLayoutResize; }
 };
@@ -487,10 +487,10 @@ class ScaleHandler : public EditHandler {
 public:
     virtual u32 Color(void) { return 0xFFC0D9D9; }
     virtual void Drag(const V2* d, void* target) {
-        TextElem* e = (TextElem*)target;
-        f32 s = e->scale + 0.01f * d->x;
+        TextElem* text_elem = (TextElem*)target;
+        f32 s = text_elem->scale + 0.01f * d->x;
         s = 5.0f < s ? 5.0f : s;
-        e->scale = s > 0.05f ? s : 0.05f;
+        text_elem->scale = s > 0.05f ? s : 0.05f;
     }
     virtual const char* Label(void) { return kLayoutScale; }
 };
@@ -588,18 +588,18 @@ extern "C" void RemoveLayoutFromContainer(Layout* l);
 extern "C" Layout* CheckOverlayLayout(Layout* l);
 
 template <typename T>
-DynArray<T>* LoadElems(ValueTable* t, const char* name) {
-    int n = CountNamedChildren(t, name);
+DynArray<T>* LoadElems(ValueTable* table, const char* name) {
+    int n = CountNamedChildren(table, name);
     DynArray<T>* a = new ("overlay_dsa") DynArray<T>(n);
     int i;
-    ValueNode* c;
+    ValueNode* node;
     for (i = 0;; i++) {
-        c = t->GetChild(i);
-        if (!c) {
+        node = table->GetChild(i);
+        if (!node) {
             break;
         }
-        if (!strcasecmp(c->GetName(), name)) {
-            a->Add()->Read(c);
+        if (!strcasecmp(node->GetName(), name)) {
+            a->Add()->Read(node);
         }
     }
     return a;
@@ -993,12 +993,12 @@ public:
     DynArray<BoxCmd>* boxes;    // offset 0x14
 };
 
-static inline int CountChildAt(ValueNode* n, const char* name) {
+static inline int CountChildAt(ValueNode* node, const char* name) {
     int c = 0;
     int i;
     ValueNode* e;
     for (i = 0;; i++) {
-        e = n->GetChildAt(i);
+        e = node->GetChildAt(i);
         if (!e) {
             break;
         }
@@ -1029,13 +1029,13 @@ static inline void ReadCmd(BoxCmd* c, ValueNode* e) {
 
 // The list of a node's children called `name`, one record per child.
 template <class T>
-static inline DynArray<T>* ReadCommandArray(ValueNode* n, const char* name) {
+static inline DynArray<T>* ReadCommandArray(ValueNode* node, const char* name) {
     int i;
     ValueNode* e;
-    int c = CountChildAt(n, name);
+    int c = CountChildAt(node, name);
     DynArray<T>* items = new ("overlaycmd_dsa") DynArray<T>(c);
     for (i = 0;; i++) {
-        e = n->GetChildAt(i);
+        e = node->GetChildAt(i);
         if (!e) {
             break;
         }
@@ -1046,22 +1046,22 @@ static inline DynArray<T>* ReadCommandArray(ValueNode* n, const char* name) {
     return items;
 }
 
-static inline void ReadCmds(OverlayCmd* o, ValueNode* n) {
-    o->texts = ReadCommandArray<TextCmd>(n, "text_cmd");
-    o->garts = ReadCommandArray<GartCmd>(n, "gart_cmd");
-    o->boxes = ReadCommandArray<BoxCmd>(n, "box_cmd");
+static inline void ReadCmds(OverlayCmd* o, ValueNode* node) {
+    o->texts = ReadCommandArray<TextCmd>(node, "text_cmd");
+    o->garts = ReadCommandArray<GartCmd>(node, "gart_cmd");
+    o->boxes = ReadCommandArray<BoxCmd>(node, "box_cmd");
 }
 
-inline OverlayCmd::OverlayCmd(ILayout* l, ValueNode* n) {
+inline OverlayCmd::OverlayCmd(ILayout* l, ValueNode* node) {
     ownsLayout = 0;
     layout = l;
     texts = 0;
     garts = 0;
     boxes = 0;
-    ReadCmds(this, n);
+    ReadCmds(this, node);
 }
 
-extern "C" OverlayCmd* CreateOverlayLayoutCmd(ILayout* l, ValueNode* n) { return new ("OverlayLayoutCmd") OverlayCmd(l, n); }
+extern "C" OverlayCmd* CreateOverlayLayoutCmd(ILayout* layout, ValueNode* desc) { return new ("OverlayLayoutCmd") OverlayCmd(layout, desc); }
 
 extern "C" {
 
@@ -1080,18 +1080,18 @@ void DrawOverlayQuad(f32 x, f32 y, f32 w, f32 h, u32 color, s32 tex, int just, f
     EndTexturedDraw();
 }
 
-f32 GetTextElemWidth(const TextElem* e, const char* text) {
-    if (e) {
+f32 GetTextElemWidth(const TextElem* item, const char* text) {
+    if (item) {
         if ((u8)*text == 1) {
             text++;
         }
-        return CalculateDashTextWidth(text, e->scale);
+        return CalculateDashTextWidth(text, item->scale);
     }
     return 0.0f;
 }
 
-void DrawTextElementf(TextElem* e, const char* fmt, ...) {
-    if (e) {
+void DrawTextElementf(TextElem* item, const char* fmt, ...) {
+    if (item) {
         va_list args;
         char buf[0x200];
         va_start(args, fmt);
@@ -1100,12 +1100,12 @@ void DrawTextElementf(TextElem* e, const char* fmt, ...) {
         if (strlen(buf) >= 0x200) {
             GamePanic("ovedit: oversized text elem (len %d, fmt \"%s\")", strlen(buf), fmt);
         }
-        DrawTextElement(e, buf);
+        DrawTextElement(item, buf);
     }
 }
 
-void DrawColoredTextElementf(TextElem* e, const char* fmt, ...) {
-    if (e) {
+void DrawColoredTextElementf(TextElem* text_elem, const char* fmt, ...) {
+    if (text_elem) {
         va_list args;
         char buf[0x200];
         va_start(args, fmt);
@@ -1114,13 +1114,13 @@ void DrawColoredTextElementf(TextElem* e, const char* fmt, ...) {
         if (strlen(buf) >= 0x200) {
             GamePanic("ovedit: oversized text elem (len %d, fmt \"%s\")", strlen(buf), fmt);
         }
-        DrawColoredTextElem(e, buf);
+        DrawColoredTextElem(text_elem, buf);
     }
 }
 
-void DrawLayoutTextF(ILayout* l, const char* name, const char* fmt, ...) {
-    TextElem* e = l->Find(name);
-    if (e) {
+void DrawLayoutTextF(ILayout* layout, const char* name, const char* fmt, ...) {
+    TextElem* text_elem = layout->Find(name);
+    if (text_elem) {
         va_list args;
         char buf[0x200];
         va_start(args, fmt);
@@ -1129,12 +1129,12 @@ void DrawLayoutTextF(ILayout* l, const char* name, const char* fmt, ...) {
         if (strlen(buf) >= 0x200) {
             GamePanic("ovedit: oversized text elem (len %d, fmt \"%s\")", strlen(buf), fmt);
         }
-        DrawTextElement(e, buf);
+        DrawTextElement(text_elem, buf);
     }
 }
 
-void PrintTextElem(TextElem* e, const char* fmt, ...) {
-    if (e) {
+void PrintTextElem(TextElem* item, const char* fmt, ...) {
+    if (item) {
         va_list args;
         char buf[0x200];
         va_start(args, fmt);
@@ -1143,13 +1143,13 @@ void PrintTextElem(TextElem* e, const char* fmt, ...) {
         if (strlen(buf) >= 0x200) {
             GamePanic("ovedit: oversized text elem (len %d, fmt \"%s\")", strlen(buf), fmt);
         }
-        DrawTextElemString(e, buf);
+        DrawTextElemString(item, buf);
     }
 }
 
-void PrintLayoutText(ILayout* l, const char* name, const char* fmt, ...) {
-    TextElem* e = l->Find(name);
-    if (e) {
+void PrintLayoutText(ILayout* layout, const char* name, const char* fmt, ...) {
+    TextElem* text_elem = layout->Find(name);
+    if (text_elem) {
         va_list args;
         char buf[0x200];
         va_start(args, fmt);
@@ -1158,47 +1158,47 @@ void PrintLayoutText(ILayout* l, const char* name, const char* fmt, ...) {
         if (strlen(buf) >= 0x200) {
             GamePanic("ovedit: oversized text elem (len %d, fmt \"%s\")", strlen(buf), fmt);
         }
-        DrawTextElemString(e, buf);
+        DrawTextElemString(text_elem, buf);
     }
 }
 
-void DrawTextElemDefault(TextElem* e) {
-    if (e) {
-        DrawTextElement(e, e->defText);
+void DrawTextElemDefault(TextElem* item) {
+    if (item) {
+        DrawTextElement(item, item->defText);
     }
 }
 
-void DrawArtElem(const ArtElem* e, u32 color, s32 tex) {
-    if (e) {
+void DrawArtElem(const ArtElem* art, u32 color, s32 tex) {
+    if (art) {
         BeginTexturedDrawWorld(tex);
         if (BeginStripDraw(4)) {
-            AddStripDrawVertex(OverlayToScreenX(e->pos.x, e->elemJust), OverlayToScreenY(e->pos.y), 0.0f, e->u0, e->v0, color, 0);
-            AddStripDrawVertex(OverlayToScreenX(e->pos.x, e->elemJust) + ScaleOverlayWidth(e->w, e->elemJust), OverlayToScreenY(e->pos.y), 0.0f, e->u1, e->v0, color, 0);
-            AddStripDrawVertex(OverlayToScreenX(e->pos.x, e->elemJust), OverlayToScreenY(e->pos.y + e->h), 0.0f, e->u0, e->v1, color, 1);
-            AddStripDrawVertex(OverlayToScreenX(e->pos.x, e->elemJust) + ScaleOverlayWidth(e->w, e->elemJust), OverlayToScreenY(e->pos.y + e->h), 0.0f, e->u1, e->v1, color, 1);
+            AddStripDrawVertex(OverlayToScreenX(art->pos.x, art->elemJust), OverlayToScreenY(art->pos.y), 0.0f, art->u0, art->v0, color, 0);
+            AddStripDrawVertex(OverlayToScreenX(art->pos.x, art->elemJust) + ScaleOverlayWidth(art->w, art->elemJust), OverlayToScreenY(art->pos.y), 0.0f, art->u1, art->v0, color, 0);
+            AddStripDrawVertex(OverlayToScreenX(art->pos.x, art->elemJust), OverlayToScreenY(art->pos.y + art->h), 0.0f, art->u0, art->v1, color, 1);
+            AddStripDrawVertex(OverlayToScreenX(art->pos.x, art->elemJust) + ScaleOverlayWidth(art->w, art->elemJust), OverlayToScreenY(art->pos.y + art->h), 0.0f, art->u1, art->v1, color, 1);
             EndStripDraw();
         }
         EndTexturedDraw();
     }
 }
 
-void DrawLayoutArtByName(ILayout* l, const char* box, const char* set, int part) {
-    GartElem* b = l->FindBox(box);
-    gArtSet* art = l->FindSet(set);
+void DrawLayoutArtByName(ILayout* layout, const char* box, const char* set, int part) {
+    GartElem* b = layout->FindBox(box);
+    gArtSet* art = layout->FindSet(set);
     if (b && art) {
         DrawGartElemPart(b, art, part);
     }
 }
 
-void DrawLayoutArt(ILayout* l, const char* box, gArtSet* art, int part) {
-    GartElem* b = l->FindBox(box);
+void DrawLayoutArt(ILayout* layout, const char* box, gArtSet* art, int part) {
+    GartElem* b = layout->FindBox(box);
     if (b && art) {
         DrawGartElemPart(b, art, part);
     }
 }
 
-void DrawLayoutArtPart(ILayout* l, GartElem* b, const char* set, int part) {
-    gArtSet* art = l->FindSet(set);
+void DrawLayoutArtPart(ILayout* layout, GartElem* b, const char* set, int part) {
+    gArtSet* art = layout->FindSet(set);
     if (b && art) {
         DrawGartElemPart(b, art, part);
     }
@@ -1214,10 +1214,10 @@ static inline V2 LayLerpV2(const V2& a, const V2& b, f32 t) { /* Helper name unp
     return MakeLayoutPoint(Lerp(a.x, b.x, t), Lerp(a.y, b.y, t));
 }
 
-void InterpolateTextElement(TextElem* out, const TextElem* a, const TextElem* b, f32 t);
-void InterpolateArtElement(ArtElem* out, const ArtElem* a, const ArtElem* b, f32 t);
+void InterpolateTextElement(TextElem* out, const TextElem* from, const TextElem* to, f32 t);
+void InterpolateArtElement(ArtElem* out, const ArtElem* from, const ArtElem* to, f32 t);
 
-void DrawBlendedTextElement(const TextElem* a, const TextElem* b, const char* fmt, f32 t, ...) {
+void DrawBlendedTextElement(const TextElem* orig, const TextElem* item, const char* fmt, f32 t, ...) {
     va_list args;
     char buf[0x200];
     TextElem e;
@@ -1227,11 +1227,11 @@ void DrawBlendedTextElement(const TextElem* a, const TextElem* b, const char* fm
     if (strlen(buf) >= 0x200) {
         GamePanic("ovedit: oversized text elem (len %d, fmt \"%s\")", strlen(buf), fmt);
     }
-    InterpolateTextElement(&e, a, b, t);
+    InterpolateTextElement(&e, orig, item, t);
     DrawTextElementf(&e, LayoutTextFormat(), buf);
 }
 
-void DrawBlendedColoredTextElement(const TextElem* a, const TextElem* b, const char* fmt, f32 t, ...) {
+void DrawBlendedColoredTextElement(const TextElem* orig, const TextElem* item, const char* fmt, f32 t, ...) {
     va_list args;
     char buf[0x200];
     TextElem e;
@@ -1241,13 +1241,13 @@ void DrawBlendedColoredTextElement(const TextElem* a, const TextElem* b, const c
     if (strlen(buf) >= 0x200) {
         GamePanic("ovedit: oversized text elem (len %d, fmt \"%s\")", strlen(buf), fmt);
     }
-    InterpolateTextElement(&e, a, b, t);
+    InterpolateTextElement(&e, orig, item, t);
     DrawColoredTextElementf(&e, LayoutTextFormat(), buf);
 }
 
-void DrawLerpedArtElem(const ArtElem* a, const ArtElem* b, u32 c0, u32 c1, s32 tex, f32 t) {
+void DrawLerpedArtElem(const ArtElem* from, const ArtElem* to, u32 c0, u32 c1, s32 tex, f32 t) {
     ArtElem e;
-    InterpolateArtElement(&e, a, b, t);
+    InterpolateArtElement(&e, from, to, t);
     DrawArtElem(&e, LerpPackedColor(c0, c1, t), tex);
 }
 
@@ -1260,34 +1260,34 @@ u32 LerpPackedColor(u32 a, u32 b, f32 t) {
 }
 
 
-void InterpolateTextElement(TextElem* out, const TextElem* a, const TextElem* b, f32 t) {
-    V2 p = LayLerpV2(a->pos, b->pos, t);
-    f32 s = Lerp(a->scale, b->scale, t);
-    *out = *a;
+void InterpolateTextElement(TextElem* out, const TextElem* from, const TextElem* to, f32 t) {
+    V2 p = LayLerpV2(from->pos, to->pos, t);
+    f32 s = Lerp(from->scale, to->scale, t);
+    *out = *from;
     out->pos = p;
     out->scale = s;
-    out->color = LerpPackedColor(a->color, b->color, t);
+    out->color = LerpPackedColor(from->color, to->color, t);
 }
 
-void InterpolateArtElement(ArtElem* out, const ArtElem* a, const ArtElem* b, f32 t) {
-    V2 p = LayLerpV2(a->pos, b->pos, t);
-    *out = *a;
+void InterpolateArtElement(ArtElem* out, const ArtElem* from, const ArtElem* to, f32 t) {
+    V2 p = LayLerpV2(from->pos, to->pos, t);
+    *out = *from;
     out->pos = p;
-    out->u0 = Lerp(a->u0, b->u0, t);
-    out->u1 = Lerp(a->u1, b->u1, t);
-    out->v0 = Lerp(a->v0, b->v0, t);
-    out->v1 = Lerp(a->v1, b->v1, t);
-    out->w = Lerp(a->w, b->w, t);
-    out->h = Lerp(a->h, b->h, t);
+    out->u0 = Lerp(from->u0, to->u0, t);
+    out->u1 = Lerp(from->u1, to->u1, t);
+    out->v0 = Lerp(from->v0, to->v0, t);
+    out->v1 = Lerp(from->v1, to->v1, t);
+    out->w = Lerp(from->w, to->w, t);
+    out->h = Lerp(from->h, to->h, t);
 }
 
-void ScaleArtElemAroundCenter(ArtElem* e, f32 s) {
-    f32 cx = e->pos.x + e->w / 2.0f;
-    f32 cy = e->pos.y + e->h / 2.0f;
-    e->w *= s;
-    e->h *= s;
-    e->pos.x = cx - e->w / 2.0f;
-    e->pos.y = cy - e->h / 2.0f;
+void ScaleArtElemAroundCenter(ArtElem* art_elem, f32 s) {
+    f32 cx = art_elem->pos.x + art_elem->w / 2.0f;
+    f32 cy = art_elem->pos.y + art_elem->h / 2.0f;
+    art_elem->w *= s;
+    art_elem->h *= s;
+    art_elem->pos.x = cx - art_elem->w / 2.0f;
+    art_elem->pos.y = cy - art_elem->h / 2.0f;
 }
 
 void DrawOverlayArc(f32 x, f32 y, f32 w, f32 h, u32 color, int segs, f32 start, f32 step, s32 tex, f32 u0,

@@ -42,7 +42,7 @@ public:
 #include "game/bound.h"
 
 
-extern "C" Bound* ParseBoundPoints(ValueNode* n);
+extern "C" Bound* ParseBoundPoints(ValueNode* node);
 
 template <typename T, int N>
 struct ArrayWrap {
@@ -52,10 +52,10 @@ struct ArrayWrap {
 struct BoundSet {
     BoundSet(ValueTable* t) {
         int i;
-        ValueNode* n;
+        ValueNode* node;
         table = t;
-        for (i = 0; (n = t->GetChild(i)) != 0; i++) {
-            bounds.a.data[bounds.a.count++] = ParseBoundPoints(n);
+        for (i = 0; (node = t->GetChild(i)) != 0; i++) {
+            bounds.a.data[bounds.a.count++] = ParseBoundPoints(node);
         }
     }
     ~BoundSet(void) {
@@ -94,45 +94,45 @@ inline Bound* NewBound(s32 n) {
 
 extern "C" {
 
-int ValidateArenaBoundPoints(ValueNode* n) {
+int ValidateArenaBoundPoints(ValueNode* node) {
     char buf[0x10];
     int i = 0;
     const char* v;
     do {
         sprintf(buf, "bound%d", i++);
-        v = n->GetString(buf, 0);
+        v = node->GetString(buf, 0);
     } while (v && i < 10000);
     if (i > 0x400) {
-        DebugPrint("WARNING: ARENA_BOUND_MAX_POINTS is %d, table %s has %d points!", 0x400, n->GetName(), i);
+        DebugPrint("WARNING: ARENA_BOUND_MAX_POINTS is %d, table %s has %d points!", 0x400, node->GetName(), i);
     }
     if (v) {
-        DebugPrint("WARNING: More than 10000 points in bound table %s!!!! Are you insane?!?!?!", n->GetName());
+        DebugPrint("WARNING: More than 10000 points in bound table %s!!!! Are you insane?!?!?!", node->GetName());
     }
     return i;
 }
 
-Bound* ParseBoundPoints(ValueNode* n) {
+Bound* ParseBoundPoints(ValueNode* node) {
     char buf[0x10];
-    s32 cnt = ValidateArenaBoundPoints(n);
+    s32 cnt = ValidateArenaBoundPoints(node);
     Bound* b = NewBound(cnt);
     BoundPt* p = b->pts;
     int i = 0;
     const char* v;
     do {
         sprintf(buf, "bound%d", i);
-        v = n->GetString(buf, 0);
+        v = node->GetString(buf, 0);
         if (v) {
             if (sscanf(v, "%f, %f", &p->x, &p->y) == 2) {
                 p++;
                 i++;
             } else {
-                DebugPrint("arenabnd: table \"%s\": bad scan on \"%s\"", n->GetName(), v);
+                DebugPrint("arenabnd: table \"%s\": bad scan on \"%s\"", node->GetName(), v);
                 break;
             }
         }
     } while (v);
     if (i < 3) {
-        DebugPrint("arenabnd: table \"%s\": emptying bound, only had %d verts", n->GetName(), b->n);
+        DebugPrint("arenabnd: table \"%s\": emptying bound, only had %d verts", node->GetName(), b->n);
         i = 0;
     }
     ShrinkStackBlock(b, BoundBytes(b->n) - BoundBytes(i));
@@ -198,9 +198,9 @@ V2 CalculateBoundCenter(const Bound* b) {
 
 BoundSet* LoadBoundSet(const char* name) {
     BoundSet* s = 0;
-    ValueTable* t = TryLoadValueTable(name);
-    if (t) {
-        s = new ("bound_set") BoundSet(t);
+    ValueTable* table = TryLoadValueTable(name);
+    if (table) {
+        s = new ("bound_set") BoundSet(table);
     }
     return s;
 }

@@ -40,7 +40,7 @@
 extern "C" {
 void UpdateUIPulse(int a);
 void ShowEventRecordsMenu(int event, int difficulty);
-void ReleaseGTextFont(u8* p);
+void ReleaseGTextFont(u8* font);
 }
 
 void operator delete(void* p);

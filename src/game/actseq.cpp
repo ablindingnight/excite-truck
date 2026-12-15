@@ -114,13 +114,13 @@ public:
     virtual void Stop(void) = 0;                   // 0x34
 };
 
-extern "C" ActionSequenceEvent* CreateActionSequenceEvent(ValueNode* t);  // event factory
+extern "C" ActionSequenceEvent* CreateActionSequenceEvent(ValueNode* node);  // event factory
 
 class ActionSequence {
 public:
     ActionSequence(void);
     virtual ~ActionSequence(void);
-    int Load(ValueNode* t);
+    int Load(ValueNode* node);
     void Unload(void);
     void Reset(void);
     int Handles(const int* ids, int n);
@@ -189,9 +189,9 @@ void InitializeRumbleSound(void) {
         gRumbleSound.snd->radius = 100.0f;
     }
     LoadActionSequences("actseq.val");
-    ValueNode* t = ((EventInfo*)GetEvent(GetPhysicsRaceOpts()->event))->node;
-    if (t->Has("action_sequence_file")) {
-        LoadActionSequences(t->GetValue("action_sequence_file"));
+    ValueNode* node = ((EventInfo*)GetEvent(GetPhysicsRaceOpts()->event))->node;
+    if (node->Has("action_sequence_file")) {
+        LoadActionSequences(node->GetValue("action_sequence_file"));
     }
 }
 
@@ -307,14 +307,14 @@ ActionSequence::~ActionSequence(void) {
     SafeStrCopy(name, "UNLOADED_SEQUENCE", 0x14);
 }
 
-int ActionSequence::Load(ValueNode* t) {
-    if (!t->Has("name")) {
+int ActionSequence::Load(ValueNode* node) {
+    if (!node->Has("name")) {
         DebugPrint("ActionSequence: required value \"name\" is not present in the table");
         return 0;
     }
-    SafeStrCopy(name, t->GetValue("name"), 0x14);
+    SafeStrCopy(name, node->GetValue("name"), 0x14);
     ValueNode* c;
-    for (int i = 0; (c = t->GetChildAt(i)) != 0; i++) {
+    for (int i = 0; (c = node->GetChildAt(i)) != 0; i++) {
         if (strcasecmp(c->GetName(), "event") == 0) {
             ActionSequenceEvent* e = CreateActionSequenceEvent(c);
             if (e) {
@@ -324,12 +324,12 @@ int ActionSequence::Load(ValueNode* t) {
             DebugPrint("ActionSequence::Load: sequence \"%s\" has unknown sub-table \"%s\"", name, c->GetName());
         }
     }
-    autoReset = t->GetBool("auto_reset", 0);
-    resetTime = t->GetFloat("reset_time", 10.0f);
-    triggerResets = t->GetBool("trigger_resets", 1);
-    hasRumble = t->GetBool("has_rumble", 1);
-    firstLap = t->GetInt("first_active_lap", -1);
-    lastLap = t->GetInt("last_active_lap", -1);
+    autoReset = node->GetBool("auto_reset", 0);
+    resetTime = node->GetFloat("reset_time", 10.0f);
+    triggerResets = node->GetBool("trigger_resets", 1);
+    hasRumble = node->GetBool("has_rumble", 1);
+    firstLap = node->GetInt("first_active_lap", -1);
+    lastLap = node->GetInt("last_active_lap", -1);
     state = 1;
     return 1;
 }
@@ -458,23 +458,23 @@ void UpdateRumbleSound(void) {
 }
 
 void LoadActionSequences(const char* file) {
-    ValueTable* t = TryLoadValueTable(file);
-    if (!t) {
+    ValueTable* table = TryLoadValueTable(file);
+    if (!table) {
         DebugPrint("ActionSequence: can't load value file %s", file);
         return;
     }
-    ValueNode* n;
-    for (int i = 0; (n = t->GetChild(i)) != 0; i++) {
-        if (strcasecmp(n->GetName(), "action_sequence") == 0) {
+    ValueNode* node;
+    for (int i = 0; (node = table->GetChild(i)) != 0; i++) {
+        if (strcasecmp(node->GetName(), "action_sequence") == 0) {
             ActionSequence* s = new ("ActionSequence") ActionSequence;
-            if (s->Load(n)) {
+            if (s->Load(node)) {
                 gActionSequences.Push(s);
             } else {
                 delete s;
             }
         }
     }
-    FreeValueTable(t);
+    FreeValueTable(table);
 }
 
 void UpdateActionSequences(void) {
@@ -626,7 +626,7 @@ class Obstacle_ASE : public ActionSequenceEvent, public IPickupListener {
 public:
     Obstacle_ASE(void);
     virtual ~Obstacle_ASE(void);
-    virtual int Load(ValueNode* t);
+    virtual int Load(ValueNode* node);
     virtual const char* Name(void) { return "Obstacle_ASE"; }
     virtual int State(void) { return state; }
     virtual void Stop(void) {
@@ -635,17 +635,17 @@ public:
         }
     }
     virtual void Rearm(void) { Stop(); }
-    virtual void Added(Body* b);
-    virtual void Removed(Body* b);
+    virtual void Added(Body* body);
+    virtual void Removed(Body* body);
     virtual void Changed(void) {}
     virtual int Begin(int reverse);
     virtual void Update(void);
-    virtual void Hit(Body* b, const ValV3* pos);
+    virtual void Hit(Body* body, const ValV3* pos);
 
-    int Matches(Body* b) {
-        ValueNode* d = b->Desc();
-        if (groupId >= 0 && d) {
-            int g = d->GetInt("group_id", -1);
+    int Matches(Body* body) {
+        ValueNode* node = body->Desc();
+        if (groupId >= 0 && node) {
+            int g = node->GetInt("group_id", -1);
             if (g == groupId) {
                 return 1;
             }
@@ -666,18 +666,18 @@ public:
     FixedArr<Body*, 64> bodies;            // offset 0x70
 };
 
-inline void Obstacle_ASE::Removed(Body* b) { bodies.Remove(b); }
+inline void Obstacle_ASE::Removed(Body* body) { bodies.Remove(body); }
 
-inline void Obstacle_ASE::Added(Body* b) {
-    if (Matches(b)) {
-        bodies.Push(b);
+inline void Obstacle_ASE::Added(Body* body) {
+    if (Matches(body)) {
+        bodies.Push(body);
     }
 }
 
 }  // namespace
 
 extern "C" {
-void* ParseBoundPoints(ValueNode* t);  // load a bound volume
+void* ParseBoundPoints(ValueNode* node);  // load a bound volume
 int IsCarInBound(u8* car, void* bound);  // car inside bound
 void SetCameraShake(u8* car, f32 amount);  // shake the camera
 }
@@ -715,22 +715,22 @@ public:
         }
         return 0;
     }
-    virtual int Load(ValueNode* t) {
+    virtual int Load(ValueNode* node) {
         group = 0;
         index = -1;
-        if (t->Has("mgroup_name")) {
-            const char* n = t->GetValue("mgroup_name");
+        if (node->Has("mgroup_name")) {
+            const char* n = node->GetValue("mgroup_name");
             group = FindMorphGroupByName(n);
             if (!group) {
                 DebugPrint("WorldMorphActionSequenceEvent: MorphGroup \"%s\" does not exist!", n);
                 return 0;
             }
         } else {
-            if (!t->Has("morph_index")) {
+            if (!node->Has("morph_index")) {
                 DebugPrint("WorldMorphActionSequenceEvent: value morph_index was not found in the source table!");
                 return 0;
             }
-            index = t->GetIntValue("morph_index");
+            index = node->GetIntValue("morph_index");
             if (index < 0) {
                 DebugPrint("WorldMorphActionSequenceEvent: morph index should be non-negative, is %d", index);
                 return 0;
@@ -740,14 +740,14 @@ public:
                 return 0;
             }
         }
-        f32 len = t->GetFloat("length", -1.0f);
+        f32 len = node->GetFloat("length", -1.0f);
         if (len < 0.0f) {
             return 0;
         }
         length = (int)(59.94f * len);
-        delay = (int)(59.94f * t->GetFloat("delay", 0.0f));
-        pos1 = t->GetFloat("start_t", t->GetFloat("position_1", 0.0f));
-        pos2 = t->GetFloat("end_t", t->GetFloat("position_2", 1.0f));
+        delay = (int)(59.94f * node->GetFloat("delay", 0.0f));
+        pos1 = node->GetFloat("start_t", node->GetFloat("position_1", 0.0f));
+        pos2 = node->GetFloat("end_t", node->GetFloat("position_2", 1.0f));
         state = 1;
         Stop();
         return 1;
@@ -847,16 +847,16 @@ public:
             MemFreeType1(killBound);
         }
     }
-    virtual int Load(ValueNode* t) {
-        if (!t->Has("path")) {
+    virtual int Load(ValueNode* node) {
+        if (!node->Has("path")) {
             DebugPrint("PhysPathActionSequenceEvent: no \"path\" was found in the table!");
             return 0;
         }
-        SafeStrCopy(path, t->GetValue("path"), 0x14);
-        SafeStrCopy(object, t->GetString("object", "*"), 0x14);
-        ValueNode* kb = t->FindChild("kill_bound");
+        SafeStrCopy(path, node->GetValue("path"), 0x14);
+        SafeStrCopy(object, node->GetString("object", "*"), 0x14);
+        ValueNode* kb = node->FindChild("kill_bound");
         killBound = !kb ? 0 : ParseBoundPoints(kb);
-        delay = (int)(59.94f * t->GetFloat("delay", 0.0f));
+        delay = (int)(59.94f * node->GetFloat("delay", 0.0f));
         dir = 0;
         mover = 0;
         state = 1;
@@ -936,7 +936,7 @@ class CameraShake_ASE : public ActionSequenceEvent {
 public:
     CameraShake_ASE(void);
     virtual ~CameraShake_ASE(void);
-    virtual int Load(ValueNode* t);
+    virtual int Load(ValueNode* node);
     virtual const char* Name(void);
     virtual int State(void);
     virtual int IsTrigger(void) { return !runSolo; }
@@ -963,7 +963,7 @@ class TrackEffect_ASE : public ActionSequenceEvent {
 public:
     TrackEffect_ASE(void);
     virtual ~TrackEffect_ASE(void);
-    virtual int Load(ValueNode* t);
+    virtual int Load(ValueNode* node);
     virtual const char* Name(void);
     virtual int State(void);
     virtual int IsTrigger(void) { return !runSolo; }
@@ -993,12 +993,12 @@ class EmbeddedTrackEffect_ASE : public ActionSequenceEvent {
 public:
     EmbeddedTrackEffect_ASE(void) { state = 0; }
     virtual ~EmbeddedTrackEffect_ASE(void) { state = 0; }
-    virtual int Load(ValueNode* t) {
-        f32 len = t->GetFloat("length", 0.0f);
-        f32 dly = t->GetFloat("delay", 0.0f);
+    virtual int Load(ValueNode* node) {
+        f32 len = node->GetFloat("length", 0.0f);
+        f32 dly = node->GetFloat("delay", 0.0f);
         length = (int)(59.94f * len);
         delay = (int)(59.94f * dly);
-        effect = FindParticleIdByName(t->GetValue("effect"));
+        effect = FindParticleIdByName(node->GetValue("effect"));
         if (effect < 0) {
             return 0;
         }
@@ -1048,7 +1048,7 @@ class SoundEffect_ASE : public ActionSequenceEvent {
 public:
     SoundEffect_ASE(void);
     virtual ~SoundEffect_ASE(void);
-    virtual int Load(ValueNode* t);
+    virtual int Load(ValueNode* node);
     virtual void Unload(void);
     virtual const char* Name(void);
     virtual int State(void);
@@ -1083,7 +1083,7 @@ class Text_ASE : public ActionSequenceEvent {
 public:
     Text_ASE(void);
     virtual ~Text_ASE(void);
-    virtual int Load(ValueNode* t);
+    virtual int Load(ValueNode* node);
     virtual const char* Name(void);
     virtual int State(void);
     virtual int IsTrigger(void) { return 0; }
@@ -1139,11 +1139,11 @@ namespace {
 // Changes the surface of every body in a group after "delay" seconds, and back after "length".
 class SurfaceChange_ASE : public ActionSequenceEvent, public ISurfaceListener {
 public:
-    virtual int Load(ValueNode* t) {
-        delay = t->GetFloat("delay", 0.0f);
-        length = t->GetFloat("length");
-        groupId = t->GetIntValue("group_id");
-        surftype = GetSurfaceTypeId(t->GetValue("surftype"));
+    virtual int Load(ValueNode* node) {
+        delay = node->GetFloat("delay", 0.0f);
+        length = node->GetFloat("length");
+        groupId = node->GetIntValue("group_id");
+        surftype = GetSurfaceTypeId(node->GetValue("surftype"));
         AddCarListener(this);
         state = 1;
         start = 0.0f;
@@ -1211,9 +1211,9 @@ inline void SurfaceChange_ASE::Removed(SurfBody* b) {
 }
 // PROVISIONAL: descriptor-result and saved-state input ownership are inferred.
 inline void SurfaceChange_ASE::Added(SurfBody* b) {
-    ValueNode* d = b->Desc();
-    if (!d) { return; }
-    s32 group = d->GetInt("group_id", -1);
+    ValueNode* node = b->Desc();
+    if (!node) { return; }
+    s32 group = node->GetInt("group_id", -1);
     if (group == groupId) {
         // Only surf/mode are saved-state inputs; insertion supplies the body.
         SurfEntry e;
@@ -1233,7 +1233,7 @@ class RingMaster_ASE : public ActionSequenceEvent {
 public:
     RingMaster_ASE(void);
     virtual ~RingMaster_ASE(void);
-    virtual int Load(ValueNode* t);
+    virtual int Load(ValueNode* node);
     virtual void Unload(void);
     virtual const char* Name(void);
     virtual int State(void);
@@ -1262,11 +1262,11 @@ namespace {
 class TimedEvent_ASE : public ActionSequenceEvent {
 public:
     TimedEvent_ASE(void) { state = 0; }
-    virtual int Load(ValueNode* t) {
+    virtual int Load(ValueNode* node) {
         state = 1;
         start = 0.0f;
-        delay = t->GetFloat("delay", 0.0f);
-        length = t->GetFloat("length", 5.0f);
+        delay = node->GetFloat("delay", 0.0f);
+        length = node->GetFloat("length", 5.0f);
         return 1;
     }
     virtual int State(void) { return state; }
@@ -1318,9 +1318,9 @@ namespace {
 // Flashes lightning every "interval" seconds while running.
 class Lightning_ASE : public TimedEvent_ASE {
 public:
-    virtual int Load(ValueNode* t) {
-        interval = t->GetFloat("interval", 999.0f);
-        return TimedEvent_ASE::Load(t);
+    virtual int Load(ValueNode* node) {
+        interval = node->GetFloat("interval", 999.0f);
+        return TimedEvent_ASE::Load(node);
     }
     virtual void OnStart(void) { last = -1; }
     virtual void OnWait(void) {}
@@ -1347,13 +1347,13 @@ class Trigger_ASE : public ActionSequenceEvent {
 public:
     Trigger_ASE(void) { state = 0; }
     virtual ~Trigger_ASE(void) { state = 0; }
-    virtual int Load(ValueNode* t) {
-        SafeStrCopy(seq, t->GetString("actseq", ""), 0x14);
+    virtual int Load(ValueNode* node) {
+        SafeStrCopy(seq, node->GetString("actseq", ""), 0x14);
         if (!seq[0]) {
             DebugPrint("TriggerActionSequenceEvent: no actseq value found");
             return 0;
         }
-        delay = t->GetFloat("delay", 0.0f);
+        delay = node->GetFloat("delay", 0.0f);
         start = 0.0f;
         state = 1;
         return 1;
@@ -1405,29 +1405,29 @@ Obstacle_ASE::~Obstacle_ASE(void) {
     }
 }
 
-int Obstacle_ASE::Load(ValueNode* t) {
+int Obstacle_ASE::Load(ValueNode* node) {
     int ok = 0;
     ObstacleEffect* e;
     int i;
-    groupId = t->GetInt("group_id", -1);
+    groupId = node->GetInt("group_id", -1);
     if (groupId >= 0) {
         for (i = 0; i < 4; i++) {
             char key[0x14];
             SafeSprintf(key, 0x14, "effect_id_%d", i);
-            if (t->Has(key)) {
+            if (node->Has(key)) {
                 e = &effects.data[effects.count++];
-                e->id = t->GetIntValue(key);
+                e->id = node->GetIntValue(key);
                 SafeSprintf(key, 0x14, "effect_min_v_%d", i);
-                f32 v = t->GetFloat(key, 0.0f);
+                f32 v = node->GetFloat(key, 0.0f);
                 e->minV2 = v * v;
             }
         }
-        speed1 = t->GetFloat("speed1", 0.0f);
-        speed2 = t->GetFloat("speed2", speed1);
-        dir1.Set((t)->GetVec3Or("dir1", ValV3(0.0f, 0.0f, 0.0f)));
-        dir2.Set((t)->GetVec3Or("dir2", dir1));
-        throwPt.Set((t)->GetVec3Or("throw_pt", ValV3(0.0f, 0.0f, 0.0f)));
-        resetTimeout = (int)(59.94f * t->GetFloat("reset_timeout", -1.0f));
+        speed1 = node->GetFloat("speed1", 0.0f);
+        speed2 = node->GetFloat("speed2", speed1);
+        dir1.Set((node)->GetVec3Or("dir1", ValV3(0.0f, 0.0f, 0.0f)));
+        dir2.Set((node)->GetVec3Or("dir2", dir1));
+        throwPt.Set((node)->GetVec3Or("throw_pt", ValV3(0.0f, 0.0f, 0.0f)));
+        resetTimeout = (int)(59.94f * node->GetFloat("reset_timeout", -1.0f));
         AddRaceListener(this);
         state = 1;
         ok = 1;
@@ -1478,12 +1478,12 @@ void Obstacle_ASE::Update(void) {
     }
 }
 
-void Obstacle_ASE::Hit(Body* b, const ValV3* pos) {
-    if (effects.count > 0 && Matches(b)) {
+void Obstacle_ASE::Hit(Body* body, const ValV3* pos) {
+    if (effects.count > 0 && Matches(body)) {
         HitMsg m;
         m.pos = *pos;
-        m.vel = *(ValV3*)b->Vel();
-        m.surf = b->Surface();
+        m.vel = *(ValV3*)body->Vel();
+        m.surf = body->Surface();
         f32 v2 = PSVECDotProduct(&m.vel, &m.vel);
         for (int i = 0; i < effects.count; i++) {
             ObstacleEffect* e = &effects.data[i];
@@ -1507,33 +1507,33 @@ CameraShake_ASE::~CameraShake_ASE(void) {
     }
 }
 
-int CameraShake_ASE::Load(ValueNode* t) {
-    if (!t->Has("length")) {
+int CameraShake_ASE::Load(ValueNode* node) {
+    if (!node->Has("length")) {
         DebugPrint("CameraShakeActionSequenceEvent: required value \"length\" is missing");
         return 0;
     }
-    f32 len = t->GetFloat("length");
+    f32 len = node->GetFloat("length");
     if (len < 0.0f) {
         DebugPrint("CameraShakeActionSequenceEvent: value \"length\" should be non-negative, is %f", len);
         return 0;
     }
     length = (int)(59.94f * len);
-    delay = (int)(59.94f * t->GetFloat("delay", 0.0f));
-    if (!t->Has("amount")) {
+    delay = (int)(59.94f * node->GetFloat("delay", 0.0f));
+    if (!node->Has("amount")) {
         DebugPrint("CameraShakeActionSequenceEvent: required value \"amount\" is missing");
         return 0;
     }
-    amount = t->GetFloat("amount", 0.5f);
+    amount = node->GetFloat("amount", 0.5f);
     if (amount < 0.0f) {
         DebugPrint("CameraShakeActionSequenceEvent: value \"amount\" should be non-negative, is %f", amount);
         return 0;
     }
     bound = 0;
-    ValueNode* b = t->FindChild("bound");
+    ValueNode* b = node->FindChild("bound");
     if (b) {
         bound = ParseBoundPoints(b);
     }
-    runSolo = t->GetBool("run_solo", 0);
+    runSolo = node->GetBool("run_solo", 0);
     state = 1;
     return 1;
 }
@@ -1578,15 +1578,15 @@ TrackEffect_ASE::TrackEffect_ASE(void) : state(0) {}
 
 TrackEffect_ASE::~TrackEffect_ASE(void) { state = 0; }
 
-int TrackEffect_ASE::Load(ValueNode* t) {
-    f32 len = t->GetFloat("length", 0.0f);
-    f32 dly = t->GetFloat("delay", 0.0f);
+int TrackEffect_ASE::Load(ValueNode* node) {
+    f32 len = node->GetFloat("length", 0.0f);
+    f32 dly = node->GetFloat("delay", 0.0f);
     length = (int)(59.94f * len);
     delay = (int)(59.94f * dly);
-    loc.Set(t->GetVec3("loc"));
-    v.Set(t->GetVec3("v"));
-    effectId = t->GetIntValue("effect_id");
-    runSolo = t->GetBool("run_solo", 0);
+    loc.Set(node->GetVec3("loc"));
+    v.Set(node->GetVec3("v"));
+    effectId = node->GetIntValue("effect_id");
+    runSolo = node->GetBool("run_solo", 0);
     state = 1;
     return 1;
 }
@@ -1631,26 +1631,26 @@ SoundEffect_ASE::SoundEffect_ASE(void) : state(0) {}
 
 SoundEffect_ASE::~SoundEffect_ASE(void) { state = 0; }
 
-int SoundEffect_ASE::Load(ValueNode* t) {
-    f32 len = t->GetFloat("length", 0.0f);
-    f32 dly = t->GetFloat("delay", 0.0f);
+int SoundEffect_ASE::Load(ValueNode* node) {
+    f32 len = node->GetFloat("length", 0.0f);
+    f32 dly = node->GetFloat("delay", 0.0f);
     length = (int)(59.94f * len);
     delay = (int)(59.94f * dly);
-    loc.Set(t->GetVec3("loc"));
-    runSolo = t->GetBool("run_solo", 0);
-    looped = t->GetBool("looped", 1);
-    forceMaxVol = t->GetBool("force_max_vol", 1);
-    const char* name = t->GetString("sfx_name", 0);
+    loc.Set(node->GetVec3("loc"));
+    runSolo = node->GetBool("run_solo", 0);
+    looped = node->GetBool("looped", 1);
+    forceMaxVol = node->GetBool("force_max_vol", 1);
+    const char* name = node->GetString("sfx_name", 0);
     if (!name) {
         DebugPrint("SoundEffect_ASE: missing required field \"sfx_name\"!");
         return 0;
     }
-    v.Set((t)->GetVec3Or("v", ValV3(0.0f, 0.0f, 0.0f)));
-    if (t->GetBool("is_3d", 0)) {
+    v.Set((node)->GetVec3Or("v", ValV3(0.0f, 0.0f, 0.0f)));
+    if (node->GetBool("is_3d", 0)) {
         Sound3D* s = Create3DSound(name, 5, &v, &loc);
         snd = s;
         if (s) {
-            s->radius = t->GetFloat("near_distance", 50.0f);
+            s->radius = node->GetFloat("near_distance", 50.0f);
         }
     } else {
         snd = CreateSound2D(name, 1);
@@ -1716,10 +1716,10 @@ Text_ASE::Text_ASE(void) : state(0) {}
 
 Text_ASE::~Text_ASE(void) { state = 0; }
 
-int Text_ASE::Load(ValueNode* t) {
-    length = t->GetFloat("length", 5.0f);
-    SafeStrCopy(title, t->GetString("title", ""), 0x40);
-    SafeStrCopy(text, t->GetString("text", ""), 0x40);
+int Text_ASE::Load(ValueNode* node) {
+    length = node->GetFloat("length", 5.0f);
+    SafeStrCopy(title, node->GetString("title", ""), 0x40);
+    SafeStrCopy(text, node->GetString("text", ""), 0x40);
     state = 1;
     return 1;
 }
@@ -1762,14 +1762,14 @@ RingMaster_ASE::RingMaster_ASE(void) : state(0) {}
 
 RingMaster_ASE::~RingMaster_ASE(void) { state = 0; }
 
-int RingMaster_ASE::Load(ValueNode* t) {
-    if (!t->Has("name")) {
+int RingMaster_ASE::Load(ValueNode* node) {
+    if (!node->Has("name")) {
         DebugPrint("RingMasterActionSequenceEvent: required value \"name\" is missing");
         return 0;
     }
-    SafeStrCopy(name, t->GetValue("name"), 0x1E);
-    delay = t->GetFloat("delay", 0.0f);
-    length = t->GetFloat("length", -1.0f);
+    SafeStrCopy(name, node->GetValue("name"), 0x1E);
+    delay = node->GetFloat("delay", 0.0f);
+    length = node->GetFloat("length", -1.0f);
     state = 1;
     start = 0.0f;
     active = 0;
@@ -1824,8 +1824,8 @@ void RingMaster_ASE::Stop(void) {
     active = 0;
 }
 
-extern "C" ActionSequenceEvent* CreateActionSequenceEvent(ValueNode* t) {
-    const char* type = t->GetValue("type");
+extern "C" ActionSequenceEvent* CreateActionSequenceEvent(ValueNode* node) {
+    const char* type = node->GetValue("type");
     ActionSequenceEvent* e = 0;
     if (strcasecmp(type, "obstacle") == 0) {
         e = new ("Obstacle_ASE") Obstacle_ASE;
@@ -1853,7 +1853,7 @@ extern "C" ActionSequenceEvent* CreateActionSequenceEvent(ValueNode* t) {
         e = new ("Lightning_ASE") Lightning_ASE;
     }
     if (e) {
-        if (e->Load(t)) {
+        if (e->Load(node)) {
             return e;
         }
         delete e;

@@ -47,9 +47,9 @@ void TickCatchup(void);
 void UpdateOrbitPositions(void);
 u8* GetRaceCarRec(int i);
 u8* GetCurrentPhobMsg(void);
-void SetCarBrake(void* car, f32 v);
-void SetCarThrottle(void* car, f32 v);
-void SetCarSteering(void* car, f32 v);
+void SetCarBrake(void* car, f32 brake);
+void SetCarThrottle(void* car, f32 throttle);
+void SetCarSteering(void* car, f32 steer);
 }
 
 

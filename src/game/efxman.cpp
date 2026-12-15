@@ -146,7 +146,7 @@ void DrawArenaModels(void);
 void DrawArenaEffects(void);
 void DrawTutorial3D(void);
 EfxTable* LoadValueTable(const char* name);
-void FreeValueTable(EfxTable* t);
+void FreeValueTable(EfxTable* table);
 void CopyWithUnderscores(char* buf, int size, const char* s);
 void DrawBoostAreas(void);
 int FindJointMatrixByName(s32 model, const char* name, void** out);

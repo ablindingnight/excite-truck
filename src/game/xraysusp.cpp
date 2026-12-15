@@ -23,8 +23,8 @@ void* operator new(size_t size, const char* tag);
 struct Joint;
 
 extern "C" {
-void DrawWholeModel(int model, const ValMatrix* m);
-void DrawModelMasked(int model, const ValMatrix* m, int a, int b);
+void DrawWholeModel(int model, const ValMatrix* frame);
+void DrawModelMasked(int model, const ValMatrix* mtx, int a, int b);
 int mrCreateBoneVectorCommand(int a, const ValVec3* v, int n);
 Joint* CreateJoint(int model, const char* name, int flags);
 Joint* CreateChildJoint(Joint* parent, const char* name, int flags);

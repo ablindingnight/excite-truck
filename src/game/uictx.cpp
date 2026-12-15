@@ -159,9 +159,9 @@ UIContext* GetTopUIContext(void) {
     return NULL;
 }
 
-UIContext* CreateUIContext(const UIXform* xf, f32 alpha) {
+UIContext* CreateUIContext(const UIXform* xform, f32 alpha) {
     UIContext* c = new ("UIContext") UIContext;
-    c->xf = *xf;
+    c->xf = *xform;
     c->alpha = alpha;
     c->unk34 = 1.0f;
     c->scale = 1.0f;

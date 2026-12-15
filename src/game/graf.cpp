@@ -106,15 +106,15 @@ public:
 };
 
 extern "C" {
-void mrModelFixup(void* res, const char* name);
-s32 GetOrCreateModelInstance(const char* tag, void* res, int a, int b);
-void BuildModelDisplayLists(void* res);
-void FreeModelPrims(void* res);
+void mrModelFixup(void* info, const char* name);
+s32 GetOrCreateModelInstance(const char* tag, void* model, int a, int b);
+void BuildModelDisplayLists(void* model);
+void FreeModelPrims(void* model);
 void ReleaseModel(s32 h);
 s32 mrModelLoad(const char* name, int a, int b);
 void mrModelUnload(s32 model);
 int FindJointMatrixByName(s32 model, const char* name, f32** out);
-void DrawWholeModel(s32 model, const PlainValMatrix* m);
+void DrawWholeModel(s32 model, const PlainValMatrix* frame);
 void mrFullscreenAdd(u32 color);
 void SwapAndRelocateMList(void* l, void* base);
 void SortAndInitializeRenderBatches(void* l);

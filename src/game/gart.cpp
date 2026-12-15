@@ -337,22 +337,22 @@ void DrawCroppedPicture(gArtSet* s, int idx, f32 x, f32 y, f32 w, f32 h, f32 lef
 
 void DrawRotatedPicture(gArtSet* s, int idx, u32 color, f32 x, f32 y, f32 z, f32 w, f32 h, f32 angle) {
     UIXform m;
-    UIXform* mp = &m;
-    mp->translation.v[0] = x;
-    mp->translation.v[1] = y;
-    mp->translation.v[2] = z;
+    UIXform* xform = &m;
+    xform->translation.v[0] = x;
+    xform->translation.v[1] = y;
+    xform->translation.v[2] = z;
     f32 c = cos(angle);
     f32 sn = sin(angle);
     f32 zero = 0.0f;
-    mp->basis.x.x = c;
-    mp->basis.x.y = sn;
-    mp->basis.x.z = zero;
-    mp->basis.y.x = -sn;
-    mp->basis.y.y = c;
-    mp->basis.y.z = zero;
-    mp->basis.z.x = zero;
-    mp->basis.z.y = zero;
-    mp->basis.z.z = 1.0f;
+    xform->basis.x.x = c;
+    xform->basis.x.y = sn;
+    xform->basis.x.z = zero;
+    xform->basis.y.x = -sn;
+    xform->basis.y.y = c;
+    xform->basis.y.z = zero;
+    xform->basis.z.x = zero;
+    xform->basis.z.y = zero;
+    xform->basis.z.z = 1.0f;
     Picture* p = GetPictureAtIndex(s, idx);
     f32 hw = w / 2.0f;
     f32 hh = h / 2.0f;
@@ -363,7 +363,7 @@ void DrawRotatedPicture(gArtSet* s, int idx, u32 color, f32 x, f32 y, f32 z, f32
     SetUIVertex(&v[3], color, hw, -hh, zero, p->u1, p->v1);
     s32 tex = s->tex;
     u16 idx6[6] = {0, 1, 3, 0, 3, 2};
-    BeginTexturedDrawWithMatrix(tex, mp);
+    BeginTexturedDrawWithMatrix(tex, xform);
     mrDrawIndexedColorTriangles(v, 4, idx6, 6);
     EndTexturedDraw();
 }

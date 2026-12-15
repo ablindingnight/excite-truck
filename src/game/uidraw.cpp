@@ -27,7 +27,7 @@ void UIContextEnd(void);
 
 extern "C" {
 void ResetRandomGenerator(int a);
-UIContext* CreateUIContext(const UIXform* xf, f32 alpha = 1.0f);
+UIContext* CreateUIContext(const UIXform* xform, f32 alpha = 1.0f);
 
 
 
@@ -304,19 +304,19 @@ void FinishUIFrame(void) {
 // Stripped from ET; only its constant remains.
 f32 UIDrawStrippedPeriod(void) { return 2.0f; }
 
-void ResetTransformMatrix(UIXform* m) {
-    m->basis.x.x = 1.0f;
-    m->basis.y.x = 0.0f;
-    m->basis.x.z = 0.0f;
-    m->basis.x.y = 0.0f;
-    m->basis.y.y = 1.0f;
-    m->basis.z.y = 0.0f;
-    m->basis.z.x = 0.0f;
-    m->basis.y.z = 0.0f;
-    m->basis.z.z = 1.0f;
-    m->translation.v[0] = 0.0f;
-    m->translation.v[1] = 0.0f;
-    m->translation.v[2] = -365.0f;
+void ResetTransformMatrix(UIXform* xform) {
+    xform->basis.x.x = 1.0f;
+    xform->basis.y.x = 0.0f;
+    xform->basis.x.z = 0.0f;
+    xform->basis.x.y = 0.0f;
+    xform->basis.y.y = 1.0f;
+    xform->basis.z.y = 0.0f;
+    xform->basis.z.x = 0.0f;
+    xform->basis.y.z = 0.0f;
+    xform->basis.z.z = 1.0f;
+    xform->translation.v[0] = 0.0f;
+    xform->translation.v[1] = 0.0f;
+    xform->translation.v[2] = -365.0f;
 }
 
 

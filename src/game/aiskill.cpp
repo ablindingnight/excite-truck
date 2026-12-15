@@ -69,8 +69,8 @@ SkillTable gSkillOverrides;
 
 extern "C" {
 
-void CheckTableElementExists(ValueNode* t, const char* key, const char* table) {
-    if (!t->Has(key)) {
+void CheckTableElementExists(ValueNode* node, const char* key, const char* table) {
+    if (!node->Has(key)) {
         GamePanic("AI: Warning: table \"%s\" has no element \"%s\"", table, key);
     }
 }
@@ -96,60 +96,60 @@ char* BuildDifficultyKey(char* buf, int lvl, const char* key) {
     return buf;
 }
 
-int CheckHasKey(ValueNode* t, const char* key) {
+int CheckHasKey(ValueNode* node, const char* key) {
     char buf[32];
     for (int i = 0; i < 3; i++) {
-        if (t->Has(BuildDifficultyKey(buf, i, key))) {
+        if (node->Has(BuildDifficultyKey(buf, i, key))) {
             return 1;
         }
     }
     return 0;
 }
 
-void CheckDifficultyKeys(ValueNode* t, const char* key, const char* table) {
+void CheckDifficultyKeys(ValueNode* node, const char* key, const char* table) {
     char buf[32];
     for (int i = 0; i < 3; i++) {
-        CheckTableElementExists(t, BuildDifficultyKey(buf, i, key), table);
+        CheckTableElementExists(node, BuildDifficultyKey(buf, i, key), table);
     }
 }
 
-int ReadSpeedFactorRange(V2* out, ValueNode* t, const char* table) {
-    int r = t->Has("speed_factor");
+int ReadSpeedFactorRange(V2* out, ValueNode* node, const char* table) {
+    int r = node->Has("speed_factor");
     if (r) {
-        out->x = t->GetFloat("skill_range");
-        out->y = t->GetFloat("speed_factor");
+        out->x = node->GetFloat("skill_range");
+        out->y = node->GetFloat("speed_factor");
     }
     return r;
 }
 
-f32 InterpolateFloatValue(ValueNode* t, const char* key, int lvl, f32 frac) {
+f32 InterpolateFloatValue(ValueNode* node, const char* key, int lvl, f32 frac) {
     char lo[32];
     char hi[32];
-    return Lerp(t->GetFloat(BuildDifficultyKey(lo, lvl, key)), t->GetFloat(BuildDifficultyKey(hi, lvl + 1, key)), frac);
+    return Lerp(node->GetFloat(BuildDifficultyKey(lo, lvl, key)), node->GetFloat(BuildDifficultyKey(hi, lvl + 1, key)), frac);
 }
 
 void ParseAIStrength(s32* lvl, f32* frac, s32 strength);
 
-int GetSkillRangeValues(V2* out, ValueNode* t, RaceOpts* s, const char* table) {
-    int r = t->Has("easy_skill_range");
+int GetSkillRangeValues(V2* out, ValueNode* node, RaceOpts* s, const char* table) {
+    int r = node->Has("easy_skill_range");
     if (r) {
         s32 lvl;
         f32 frac;
         ParseAIStrength(&lvl, &frac, s->level);
-        out->x = InterpolateFloatValue(t, "skill_range", lvl, frac);
-        out->y = InterpolateFloatValue(t, "speed_factor", lvl, frac);
+        out->x = InterpolateFloatValue(node, "skill_range", lvl, frac);
+        out->y = InterpolateFloatValue(node, "speed_factor", lvl, frac);
     }
     return r;
 }
 
-f32 GetSkillTableValue(ValueNode* t, const char* key, const char* table, RaceOpts* s) {
+f32 GetSkillTableValue(ValueNode* node, const char* key, const char* table, RaceOpts* s) {
     f32 v = 0.0f;
-    if (CheckHasKey(t, key)) {
+    if (CheckHasKey(node, key)) {
         s32 lvl;
         f32 frac;
         ParseAIStrength(&lvl, &frac, s->level);
-        CheckDifficultyKeys(t, key, table);
-        v = InterpolateFloatValue(t, key, lvl, frac);
+        CheckDifficultyKeys(node, key, table);
+        v = InterpolateFloatValue(node, key, lvl, frac);
     }
     return v;
 }

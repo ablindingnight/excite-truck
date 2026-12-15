@@ -13,7 +13,7 @@
 #include <math.h>
 
 extern "C" {
-void DrawWholeModel(s32 model, const ValMatrix* m);
+void DrawWholeModel(s32 model, const ValMatrix* frame);
 }
 
 // Mtx33: mtx33.h.
@@ -36,11 +36,11 @@ BoatList gBoats;
 extern "C" {
 
 void LoadBoatData(void) {
-    ValueTable* t;
+    ValueTable* table;
     gBoats.count = 0;
-    t = TryLoadValueTable("_boat.val");
-    if (t) {
-        ValueNode* boats = t->FindChild("boats");
+    table = TryLoadValueTable("_boat.val");
+    if (table) {
+        ValueNode* boats = table->FindChild("boats");
         char name[32];
         int i = 0;
         ValueNode* node;
@@ -54,7 +54,7 @@ void LoadBoatData(void) {
             SafeSprintf(name, sizeof(name), "boat%d", i++);
             node = boats->FindChild(name);
         }
-        FreeValueTable(t);
+        FreeValueTable(table);
     }
 }
 

@@ -24,7 +24,7 @@
 #include "game/mathutil.h"
 
 extern "C" {
-void DrawModelMasked(s32 model, const ValMatrix* m, int a, int b);
+void DrawModelMasked(s32 model, const ValMatrix* mtx, int a, int b);
 }
 
 void* operator new[](size_t size, const char* tag);
@@ -102,7 +102,7 @@ struct Ring {
     s32 radius;      // offset 0x4
     RingType* type;  // offset 0x8
     ValMatrix frame;  // offset 0xC
-    void Load(ValueNode* c);
+    void Load(ValueNode* node);
     int FindType(void);
     void Start(void) {
         passed = 0;
@@ -133,7 +133,7 @@ struct Ring {
 struct RingSet {
     RingSet(void) { valid = 0; }
     ~RingSet(void) { valid = 0; }
-    void Load(ValueNode* n);
+    void Load(ValueNode* node);
     void Enable(void);
     void Disable(void);
     u8 valid;       // offset 0x0
@@ -182,12 +182,12 @@ inline int Ring::FindType(void) {
     return -1;
 }
 
-inline void Ring::Load(ValueNode* c) {
-    if (c->Has("radius")) {
-        if (c->Has("frame64")) {
+inline void Ring::Load(ValueNode* node) {
+    if (node->Has("radius")) {
+        if (node->Has("frame64")) {
             int idx;
-            radius = c->GetIntValue("radius");
-            frame = c->GetMatrix("frame64");
+            radius = node->GetIntValue("radius");
+            frame = node->GetMatrix("frame64");
             idx = FindType();
             if (idx >= 0) {
                 type = &gRingTypes.data[idx];
@@ -206,14 +206,14 @@ inline void Ring::Load(ValueNode* c) {
 }
 
 
-inline void RingSet::Load(ValueNode* n) {
-    if (n->Has("name")) {
+inline void RingSet::Load(ValueNode* node) {
+    if (node->Has("name")) {
         ValueNode* c;
         int j;
-        SafeStrCopy(name, n->GetValue("name"), sizeof(name));
+        SafeStrCopy(name, node->GetValue("name"), sizeof(name));
         first = gRings.count;
         count = 0;
-        for (j = 0; (c = n->GetChildAt(j)) != 0; j++) {
+        for (j = 0; (c = node->GetChildAt(j)) != 0; j++) {
             if (strcmp(c->GetName(), "ring") == 0) {
                 Ring* r = gRings.Add();
                 r->valid = 0;
@@ -473,21 +473,21 @@ void LoadRingSetsFromTable(void) {
     vals = GetRaceEventInfo()->node;
     key = GetDifficultyTuningString("ring_file_key");
     if (vals->Has(key)) {
-        ValueTable* t = TryLoadValueTable(vals->GetValue(key));
-        if (t) {
-            ValueNode* n;
+        ValueTable* table = TryLoadValueTable(vals->GetValue(key));
+        if (table) {
+            ValueNode* node;
             int i;
-            for (i = 0; (n = t->GetChild(i)) != 0; i++) {
-                if (strcmp(n->GetName(), "ring_set") == 0) {
+            for (i = 0; (node = table->GetChild(i)) != 0; i++) {
+                if (strcmp(node->GetName(), "ring_set") == 0) {
                     RingSet* s = gRingSets.Add();
                     s->valid = 0;
-                    s->Load(n);
+                    s->Load(node);
                     if (!s->valid) {
                         gRingSets.Remove(gRingSets.Count() - 1);
                     }
                 }
             }
-            FreeValueTable(t);
+            FreeValueTable(table);
         } else {
             DebugPrint("RingMaster: can't load ring_file '%s'", vals->GetValue("ring_file"));
         }

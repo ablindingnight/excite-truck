@@ -150,7 +150,7 @@ void UpdateBoid(Boid* b, const RVec3* target);
 s32 GetFlockBirdCount(BoidVec* v);
 Boid* GetBoidAt(BoidVec* v, int i);
 
-inline Flock::Flock(ValueNode* n) {
+inline Flock::Flock(ValueNode* node) {
     int i;
     models.data = modelBuf;
     models.cap = 4;
@@ -161,49 +161,49 @@ inline Flock::Flock(ValueNode* n) {
     for (i = 0; i < models.cap; i++) {
         char key[64];
         SafeSprintf(key, 64, "model%d", i);
-        if (n->Has(key)) {
-            models.data[models.n++] = mrModelLoad(n->GetValue(key), 0, 0);
+        if (node->Has(key)) {
+            models.data[models.n++] = mrModelLoad(node->GetValue(key), 0, 0);
         }
     }
     birds.n = 0;
-    int nb = n->GetIntValue("birds");
+    int nb = node->GetIntValue("birds");
     for (i = 0; i < nb; i++) {
         birds.n++;
     }
-    SetXZ(n->GetPoint("pt"));
-    f32 hit = n->GetFloat("hit");
+    SetXZ(node->GetPoint("pt"));
+    f32 hit = node->GetFloat("hit");
     s16 h[2];
     ResetGroundHint(h);
     SnapToGroundWithHint(h, &pt);
     pt.y = pt.y + hit;
-    flockRad = n->GetFloat("flock_rad", 100.0f);
-    birdRad = n->GetFloat("bird_rad", 30.0f);
-    flockSpeed = n->GetFloat("flock_speed", 20.0f);
-    birdSpeedMin = n->GetFloat("bird_speed_min", 30.0f);
-    birdSpeedMax = n->GetFloat("bird_speed_max", 70.0f);
-    flockTurn = n->GetFloat("flock_turn", 45.0f);
-    birdTurn = n->GetFloat("bird_turn", 180.0f);
+    flockRad = node->GetFloat("flock_rad", 100.0f);
+    birdRad = node->GetFloat("bird_rad", 30.0f);
+    flockSpeed = node->GetFloat("flock_speed", 20.0f);
+    birdSpeedMin = node->GetFloat("bird_speed_min", 30.0f);
+    birdSpeedMax = node->GetFloat("bird_speed_max", 70.0f);
+    flockTurn = node->GetFloat("flock_turn", 45.0f);
+    birdTurn = node->GetFloat("bird_turn", 180.0f);
 }
 
 void LoadBirdFlocks(void) {
     int i;
     gBirdFlocks.n = 0;
-    ValueTable* t = TryLoadValueTable("birds.val");
-    if (t) {
+    ValueTable* table = TryLoadValueTable("birds.val");
+    if (table) {
         int next = 0;
-        ValueNode* n = t->GetChild(next++);
+        ValueNode* node = table->GetChild(next++);
         int count = 0;
-        while (n) {
-            if (!strcasecmp(n->GetName(), "flock")) {
+        while (node) {
+            if (!strcasecmp(node->GetName(), "flock")) {
                 Flock** slot = &gBirdFlocks.data[gBirdFlocks.n++];
-                *slot = new ("flock") Flock(n);
+                *slot = new ("flock") Flock(node);
                 count++;
             }
-            n = t->GetChild(next);
+            node = table->GetChild(next);
             next++;
         }
         DebugPrint("Birds: loaded %d flocks", count);
-        FreeValueTable(t);
+        FreeValueTable(table);
     }
 }
 

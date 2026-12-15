@@ -260,12 +260,12 @@ void ApplyForceChassis(DAVMap* map, s32 track) {
 }
 
 void ApplyVehicleMap(DAVMap* map, s32 track) {
-    ValueNode* vm = GetTrack(track)->node->FindChild("vehicle_map");
+    ValueNode* node = GetTrack(track)->node->FindChild("vehicle_map");
 
-    if (vm != NULL) {
+    if (node != NULL) {
         DebugPrint("davmap: eve contains explicit vehicle map");
-        const char* def = vm->GetString("default_vehicle", NULL);
-        const char* player = vm->GetString("player_vehicle", NULL);
+        const char* def = node->GetString("default_vehicle", NULL);
+        const char* player = node->GetString("player_vehicle", NULL);
         for (int i = 0; i < map->num_vehicles; i++) {
             BOOL is_player = 0;
 
@@ -283,7 +283,7 @@ void ApplyVehicleMap(DAVMap* map, s32 track) {
                 char key[0x20];
 
                 SafeSprintf(key, sizeof(key), "car%d", i + 1);
-                const char* name = vm->GetString(key, def);
+                const char* name = node->GetString(key, def);
                 if (strcasecmp(name, "*") != 0) {
                     map->vehicles[i] = FindVehicleNamed(name, 0)->id;
                 }

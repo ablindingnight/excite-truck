@@ -113,24 +113,24 @@ void InitializeVehiclePhysicsParams(CarSetup* s) {
     s->wheelLock = DegToRad(30.0f);
 }
 
-void LoadCarChassisParams(CarSetup* s, ValueTable* t) {
+void LoadCarChassisParams(CarSetup* s, ValueTable* table) {
     InitializeVehiclePhysicsParams(s);
-    ValueNode* c = t->FindChild("Chassis");
-    s->mass = Lb(c->GetFloat("mass"));
-    s->mx = Ft(Ft(Lb(c->GetFloat("mx"))));
-    s->my = Ft(Ft(Lb(c->GetFloat("my"))));
-    s->mz = Ft(Ft(Lb(c->GetFloat("mz"))));
-    s->wheelbase = In(c->GetFloat("wheelbase"));
-    s->ftrack = In(c->GetFloat("ftrack"));
-    s->rtrack = In(c->GetFloat("rtrack"));
+    ValueNode* node = table->FindChild("Chassis");
+    s->mass = Lb(node->GetFloat("mass"));
+    s->mx = Ft(Ft(Lb(node->GetFloat("mx"))));
+    s->my = Ft(Ft(Lb(node->GetFloat("my"))));
+    s->mz = Ft(Ft(Lb(node->GetFloat("mz"))));
+    s->wheelbase = In(node->GetFloat("wheelbase"));
+    s->ftrack = In(node->GetFloat("ftrack"));
+    s->rtrack = In(node->GetFloat("rtrack"));
     s->balance = 0.5f;
-    s->cmHeight = In(c->GetFloat("cm_height"));
-    s->collideCmHeight = In(c->GetFloat("collide_cm_height", 29.999998f));
-    f32 drag = c->GetFloat("air_drag", 6.0f);
+    s->cmHeight = In(node->GetFloat("cm_height"));
+    s->collideCmHeight = In(node->GetFloat("collide_cm_height", 29.999998f));
+    f32 drag = node->GetFloat("air_drag", 6.0f);
     drag *= 0.305f * 0.305f;
     s->airDrag = drag;
 
-    ValueNode* tr = t->FindChild("Transmission");
+    ValueNode* tr = table->FindChild("Transmission");
     s->torqueBalance = tr->GetFloat("torque_balance");
     s->numGears = tr->GetIntValue("num_gears");
     for (int i = 0; i < s->numGears; i++) {
@@ -139,7 +139,7 @@ void LoadCarChassisParams(CarSetup* s, ValueTable* t) {
         s->gears[i] = tr->GetFloat(key);
     }
 
-    ValueNode* e = t->FindChild("EngineNormal");
+    ValueNode* e = table->FindChild("EngineNormal");
     s->torqueMax = Ft(Lbf(e->GetFloat("torque_max")));
     s->torqueRpm = e->GetFloat("torque_rpm");
     s->powerMax = Hp(e->GetFloat("power_max"));
@@ -151,50 +151,50 @@ void LoadCarChassisParams(CarSetup* s, ValueTable* t) {
     s->ebStrength = e->GetFloat("eb_strength_factor", 1.0f);
     s->jbTime = e->GetFloat("jb_time_factor", 1.0f);
 
-    s->grip = 1.5f * MaxF(MinF(1.2f, c->GetFloat("grip", 1.1f)), 0.05f);
-    s->slip = 2.0f * c->GetFloat("slip", 1.0f);
-    s->loadFactor = c->GetFloat("load_factor", 1.0f);
-    s->brake *= c->GetFloat("brake_factor", 1.0f);
-    s->fsway = Lbf(c->GetFloat("fsway", 120.0f)) / 0.0254f;
-    s->rsway = Lbf(c->GetFloat("rsway", 60.0f)) / 0.0254f;
-    f32 ride = In(c->GetFloat("ride_height", 5.0f));
+    s->grip = 1.5f * MaxF(MinF(1.2f, node->GetFloat("grip", 1.1f)), 0.05f);
+    s->slip = 2.0f * node->GetFloat("slip", 1.0f);
+    s->loadFactor = node->GetFloat("load_factor", 1.0f);
+    s->brake *= node->GetFloat("brake_factor", 1.0f);
+    s->fsway = Lbf(node->GetFloat("fsway", 120.0f)) / 0.0254f;
+    s->rsway = Lbf(node->GetFloat("rsway", 60.0f)) / 0.0254f;
+    f32 ride = In(node->GetFloat("ride_height", 5.0f));
     s->modelOffset.Set(0.0f, -s->collideCmHeight, -(s->balance - 0.5f) * s->wheelbase);
-    if (c->Has("model_offset")) {
-        const ValVec3& o = c->GetVec3("model_offset");
+    if (node->Has("model_offset")) {
+        const ValVec3& o = node->GetVec3("model_offset");
         TAddSTo(&s->modelOffset, &o, 0.0254f);
     }
 
-    t->FindChild("Front");
-    t->FindChild("Rear");
+    table->FindChild("Front");
+    table->FindChild("Rear");
     for (int i = 0; i < 4; i++) {
         WheelSetup* w = &s->wheels[i];
         int front = i == 0 || i == 1;
-        f32 spring = c->GetFloat("spring_factor", 1.0f);
-        f32 shock = c->GetFloat("shock_factor", spring);
-        f32 bump = c->GetFloat("bump_factor", shock);
-        f32 rebound = c->GetFloat("rebound_factor", shock);
-        rebound = c->GetFloat(front ? "frebound_factor" : "rrebound_factor", rebound);
+        f32 spring = node->GetFloat("spring_factor", 1.0f);
+        f32 shock = node->GetFloat("shock_factor", spring);
+        f32 bump = node->GetFloat("bump_factor", shock);
+        f32 rebound = node->GetFloat("rebound_factor", shock);
+        rebound = node->GetFloat(front ? "frebound_factor" : "rrebound_factor", rebound);
         w->radius = 2.0f;
         w->spring *= spring;
         w->bump *= bump;
         w->rebound *= rebound;
         w->rideHeight = ride;
-        w->bumpstopHeight = In(c->GetFloat("bumpstop_height", 11.0f));
-        w->bumpstopRate = Lbf(c->GetFloat("bumpstop_rate", 0.0f)) / 0.0254f;
+        w->bumpstopHeight = In(node->GetFloat("bumpstop_height", 11.0f));
+        w->bumpstopRate = Lbf(node->GetFloat("bumpstop_rate", 0.0f)) / 0.0254f;
     }
-    s->speedSteering = c->GetFloat("speed_sensitive_steering", 0.65f);
-    s->wheelLock = DegToRad(c->GetFloat("wheel_lock", 27.5f));
+    s->speedSteering = node->GetFloat("speed_sensitive_steering", 0.65f);
+    s->wheelLock = DegToRad(node->GetFloat("wheel_lock", 27.5f));
 }
 
 void LoadCarPhysicsValues(CarSetup* s, const char* name) {
     char path[0x100];
     sprintf(path, "%s.car/physics.val", name);
-    ValueTable* t = LoadValueTable(path);
-    if (!t) {
+    ValueTable* table = LoadValueTable(path);
+    if (!table) {
         GamePanic("carsetup: can't get %s", path);
     }
-    LoadCarChassisParams(s, t);
-    FreeValueTable(t);
+    LoadCarChassisParams(s, table);
+    FreeValueTable(table);
 }
 
 TweakMul* FindOrAddTweakMultiplier(const char* name) {

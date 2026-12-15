@@ -147,7 +147,7 @@ void ResetOverlays(void);
 extern "C" {
 void ClearDashDrawing(void);
 f32 GetWorldTime(void);
-void ResetTransformMatrix(PlainValMatrix* cam);
+void ResetTransformMatrix(PlainValMatrix* xform);
 void UpdateTutorialCamera(void);
 int DrawPopup(void);
 int DrawTutorial(void);

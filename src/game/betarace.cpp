@@ -93,7 +93,7 @@ static inline s32 NoModel(void) { return -1; }
 struct TextElem;
 extern "C" const f32 kBetaNegativeOne;
 
-extern "C" void PrintTextElem(TextElem* e, const char* fmt, ...);
+extern "C" void PrintTextElem(TextElem* item, const char* fmt, ...);
 
 
 template <typename T>
@@ -127,13 +127,13 @@ struct GartElem : BoxElem {
 };
 
 extern "C" {
-void DrawTextElemDefault(TextElem* e);
-void DrawArtElem(const ArtElem* e, u32 color, s32 tex);
-void DrawTextElementf(TextElem* e, const char* fmt, ...);
-void DrawLayoutTextF(ILayout* l, const char* name, const char* fmt, ...);
-void DrawLayoutArtByName(ILayout* l, const char* box, const char* set, int part);
-void DrawLayoutArtPart(ILayout* l, GartElem* b, const char* set, int part);
-void DrawBlendedTextElement(const TextElem* a, const TextElem* b, const char* fmt, f32 t, ...);
+void DrawTextElemDefault(TextElem* item);
+void DrawArtElem(const ArtElem* art, u32 color, s32 tex);
+void DrawTextElementf(TextElem* item, const char* fmt, ...);
+void DrawLayoutTextF(ILayout* layout, const char* name, const char* fmt, ...);
+void DrawLayoutArtByName(ILayout* layout, const char* box, const char* set, int part);
+void DrawLayoutArtPart(ILayout* layout, GartElem* b, const char* set, int part);
+void DrawBlendedTextElement(const TextElem* orig, const TextElem* item, const char* fmt, f32 t, ...);
 ILayout* LoadOverlayLayout(const char* name);
 }
 
@@ -241,10 +241,10 @@ f32 gAiMeterFillScale = 0.3f;
 f32 gAcarStartMeter = 0.3f;  // starting meter of the ACAR
 s32 gBetaTurboMode = 3;
 
-void FormatTimeDisplay(TextElem* e, f32 secs) {
+void FormatTimeDisplay(TextElem* text_elem, f32 secs) {
     char buf[0x20];
     FormatTime(buf, sizeof(buf), 3, secs);
-    PrintTextElem(e, "%s", buf);
+    PrintTextElem(text_elem, "%s", buf);
 }
 
 f32 GetSinePulse(int period) { return SinePulse(gPhysicsFrame, period); }
@@ -291,7 +291,7 @@ void* operator new[](size_t size, const char* tag);
 
 // Points for each finishing place, read from place_bonus.val (multiplayer: base + rate per second).
 struct PlaceBonus;
-static inline void LoadPlaceBonus(PlaceBonus* p);
+static inline void LoadPlaceBonus(PlaceBonus* place_bonus);
 
 struct PlaceBonus {
     PlaceBonus(void) {
@@ -323,53 +323,53 @@ struct PlaceBonus {
     s32 multiRate;  // offset 0x10
 };
 
-static inline void LoadPlaceBonus(PlaceBonus* p) {
-    ValueTable* t = LoadValueTable("place_bonus.val");
-    if (t) {
+static inline void LoadPlaceBonus(PlaceBonus* place_bonus) {
+    ValueTable* table = LoadValueTable("place_bonus.val");
+    if (table) {
         int ok = 0;
-        ValueNode* nd = t->FindChild("place_bonus");
-        if (nd) {
+        ValueNode* node = table->FindChild("place_bonus");
+        if (node) {
             int i;
             char buf[100];
             ok = 1;
-            p->n = 1;
+            place_bonus->n = 1;
             for (;;) {
-                SafeSprintf(buf, sizeof(buf), "bonus_%d", p->n);
-                if (!nd->Has(buf)) {
+                SafeSprintf(buf, sizeof(buf), "bonus_%d", place_bonus->n);
+                if (!node->Has(buf)) {
                     break;
                 }
-                p->n++;
+                place_bonus->n++;
             }
-            p->table = new ("bonus_values") s32[p->n + 1];
-            for (i = 0; i < p->n - 1; i++) {
+            place_bonus->table = new ("bonus_values") s32[place_bonus->n + 1];
+            for (i = 0; i < place_bonus->n - 1; i++) {
                 SafeSprintf(buf, sizeof(buf), "bonus_%d", i + 1);
-                p->table[i] = nd->GetIntValue(buf);
+                place_bonus->table[i] = node->GetIntValue(buf);
             }
             {
-                s32 last = p->n - 1;
-                p->table[last] = 0;
+                s32 last = place_bonus->n - 1;
+                place_bonus->table[last] = 0;
             }
-            p->multiBase = nd->GetInt("multi_base", p->multiBase);
-            p->multiRate = nd->GetInt("multi_rate", p->multiRate);
+            place_bonus->multiBase = node->GetInt("multi_base", place_bonus->multiBase);
+            place_bonus->multiRate = node->GetInt("multi_rate", place_bonus->multiRate);
         }
         if (ok) {
             DebugPrint("betarace: loading place bonus from place_bonus.val");
         }
-        FreeValueTable(t);
+        FreeValueTable(table);
     }
-    if (!p->table) {
+    if (!place_bonus->table) {
         DebugPrint("betarace: place bonus not loaded");
-        p->table = new ("bonus_values") s32[1];
-        p->table[0] = 0;
-        p->n = 1;
+        place_bonus->table = new ("bonus_values") s32[1];
+        place_bonus->table[0] = 0;
+        place_bonus->n = 1;
     }
 }
 
 // Final placing and score of one car, as shown on the results screen.
 struct CarResult {
-    void Finish(const BetaCar* c);
-    void Compute(const BetaCar* c);
-    f32 SinceFinish(const BetaCar* c);
+    void Finish(const BetaCar* beta_car);
+    void Compute(const BetaCar* beta_car);
+    f32 SinceFinish(const BetaCar* beta_car);
     void SetFinish(f32 t) {
         if (finishTime < 0.0f) {
             finishTime = t;
@@ -476,7 +476,7 @@ public:
         SafeDelete(noBonusSnd);
         SafeDelete(transitionSnd);
     }
-    int Update(const CarResult* r, const StuntList* s, s32 coins);
+    int Update(const CarResult* result, const StuntList* stunts, s32 coins);
     void Setup(void);
     void Create(void);
 
@@ -597,40 +597,40 @@ public:
 
 
 struct StuntQueue {
-    void PushFront(StuntEvent* n) {
-        n->prev = 0;
-        n->next = head;
+    void PushFront(StuntEvent* event) {
+        event->prev = 0;
+        event->next = head;
         if (head) {
-            head->prev = n;
+            head->prev = event;
         }
-        head = n;
+        head = event;
         if (!tail) {
-            tail = n;
+            tail = event;
         }
     }
-    void Unlink(StuntEvent* n) {
-        if (n->prev) {
-            n->prev->next = n->next;
+    void Unlink(StuntEvent* event) {
+        if (event->prev) {
+            event->prev->next = event->next;
         } else {
-            head = n->next;
+            head = event->next;
         }
-        if (n->next) {
-            n->next->prev = n->prev;
+        if (event->next) {
+            event->next->prev = event->prev;
         } else {
-            tail = n->prev;
+            tail = event->prev;
         }
-        n->prev = 0;
-        n->next = 0;
+        event->prev = 0;
+        event->next = 0;
     }
-    void PushBack(StuntEvent* n) {
-        n->next = 0;
-        n->prev = tail;
+    void PushBack(StuntEvent* event) {
+        event->next = 0;
+        event->prev = tail;
         if (tail) {
-            tail->next = n;
+            tail->next = event;
         }
-        tail = n;
+        tail = event;
         if (!head) {
-            head = n;
+            head = event;
         }
     }
     StuntEvent* head;  // offset 0x0
@@ -651,8 +651,8 @@ struct StuntIter {
         Set(next);
         return cur != 0;
     }
-    void Set(StuntEvent* e) {
-        cur = e;
+    void Set(StuntEvent* event) {
+        cur = event;
         if (cur) {
             next = cur->next;
             prev = cur->prev;
@@ -884,7 +884,7 @@ f32 ActSeqGetResetTime(void* obj);
 void StartActionSequenceWithRumble(void* obj, int a, int b, V3* pos);
 void AwardBetaCar(int id, int kind, f32 v);
 void SetPlayerBoostFlag(int id, int n);
-void StartCarDriveBoost(RaceCarRec* rc, f32 v);
+void StartCarDriveBoost(RaceCarRec* car, f32 duration);
 }
 
 extern f32 gAiMeterFillScale;
@@ -893,30 +893,30 @@ extern s32 gBetaTurboMode;
 // What the race keeps about one car (0xC0, eight of them in BetaMaster).
 class BetaCar {
 public:
-    void BankStunts(const RaceCarRec* rc);
+    void BankStunts(const RaceCarRec* race_car);
 public:
     void Update(PickupList* stars, PuddleList* puddles);
-    void DrawHud(ILayout* l, int view) const;
+    void DrawHud(ILayout* layout, int view) const;
     int IsMeterFull(void) const;
-    void DrawResults(ILayout* l, int view);
+    void DrawResults(ILayout* layout, int view);
     void DrawOutOfTime(void);
-    int Results(FinishAnimation* a);
-    void SetResultsView(FinishAnimation* a);
-    void DrawWinner(ILayout* l) const;
+    int Results(FinishAnimation* animation);
+    void SetResultsView(FinishAnimation* animation);
+    void DrawWinner(ILayout* layout) const;
     void Reset(void);
     void Wipe(void) {
         f32 add = 0.0f;
-        CarHud* h;
+        CarHud* car_hud;
         fullFlash = 0.0f;
         meter = 0.5f * meter;
         star = 0;
-        h = hud;
+        car_hud = hud;
         {
-            StuntIter it(&h->pending, 0);
+            StuntIter it(&car_hud->pending, 0);
             for (; it.Valid(); it.Next()) {
                 if (it->running) {
                     it.Remove();
-                    h->free.PushBack(it.Get());
+                    car_hud->free.PushBack(it.Get());
                 }
             }
         }
@@ -931,9 +931,9 @@ public:
         flash[2] = 0.0f;
         flash[1] = 0.0f;
     }
-    void DrawBonusStar(ILayout* l, int n);
+    void DrawBonusStar(ILayout* layout, int n);
     void Retire(void);
-    void Finish(const RaceCarRec* rc);
+    void Finish(const RaceCarRec* race_car);
 
     s32 id;              // offset 0x0
     s32 mode;            // offset 0x4
@@ -982,22 +982,22 @@ extern "C" {
 void InitPickups(void);
 }
 
-static inline void InitCoins(Coins* c) {
-    ValueNode* v;
-    c->enabled = 0;
-    v = GetRaceEventInfo()->vals;
-    if (v->Has("coin_file")) {
+static inline void InitCoins(Coins* coins) {
+    ValueNode* node;
+    coins->enabled = 0;
+    node = GetRaceEventInfo()->vals;
+    if (node->Has("coin_file")) {
         InitPickups();
-        c->obj = 0;
-        c->value = v->GetInt("coin_value", 3);
-        c->enabled = 1;
+        coins->obj = 0;
+        coins->value = node->GetInt("coin_value", 3);
+        coins->enabled = 1;
     }
 }
 
 inline Coins::Coins(void) { InitCoins(this); }
 
 struct RaceTimer;
-static inline void InitTimer(RaceTimer* t);
+static inline void InitTimer(RaceTimer* race_timer);
 
 // The race clock: time limit from the event, the finish timeout and the warning sounds.
 struct RaceTimer {
@@ -1038,18 +1038,18 @@ struct RaceTimer {
     }
 };
 
-static inline void InitTimer(RaceTimer* t) {
-    t->limit = GetEvent(GetPhysicsRaceOpts()->event)->node->GetFloat("time_limit", 300.0f);
-    t->limit0 = t->limit;
-    t->finishTimeout = GetDifficultyFloat("finish_timeout");
-    t->tick = CreateSound2D("clocktick.sfx", 1);
-    t->timeout = CreateSound2D("timeout.sfx", 1);
-    t->now = 0.0f;
-    t->running = 0;
-        StopSound(t->tick);
-        StopSound(t->timeout);
-    t->timeout_played = 0;
-    t->limit = t->limit0;
+static inline void InitTimer(RaceTimer* race_timer) {
+    race_timer->limit = GetEvent(GetPhysicsRaceOpts()->event)->node->GetFloat("time_limit", 300.0f);
+    race_timer->limit0 = race_timer->limit;
+    race_timer->finishTimeout = GetDifficultyFloat("finish_timeout");
+    race_timer->tick = CreateSound2D("clocktick.sfx", 1);
+    race_timer->timeout = CreateSound2D("timeout.sfx", 1);
+    race_timer->now = 0.0f;
+    race_timer->running = 0;
+        StopSound(race_timer->tick);
+        StopSound(race_timer->timeout);
+    race_timer->timeout_played = 0;
+    race_timer->limit = race_timer->limit0;
 }
 
 namespace {
@@ -1065,13 +1065,13 @@ public:
     virtual void Reset(void);
     virtual void Update(void);
     virtual int GetOverlayFlags(int p);
-    virtual void OnCarHitVolume(RaceCarRec* rc, int type, void* other);
-    virtual void OnCarCrash(RaceCarRec* rc);
-    virtual void OnCarContact(RaceCarRec* a, RaceCarRec* b, void* p, const f32* hit);
-    virtual void OnCarFinish(RaceCarRec* rc, int i);
+    virtual void OnCarHitVolume(RaceCarRec* race_car, int type, void* other);
+    virtual void OnCarCrash(RaceCarRec* race_car);
+    virtual void OnCarContact(RaceCarRec* race_car, RaceCarRec* other_race_car, void* p, const f32* hit);
+    virtual void OnCarFinish(RaceCarRec* race_car, int i);
     virtual int HandleKey(int p, int key);
     virtual void DrawGround(void);
-    void DrawBig(Pickup* p, int on);
+    void DrawBig(Pickup* pickup, int on);
     virtual void DrawEffects(void);
     virtual void DrawOverlay(int p) const;
     virtual void DrawReplayOverlay(int p);
@@ -1096,14 +1096,14 @@ public:
     virtual void a3(void);
     virtual void b0(void);
     virtual void b1(void);
-    virtual void b2(StuntEvt* e, int car);
-    void b2Body(StuntEvt* e, int car);
+    virtual void b2(StuntEvt* event, int car);
+    void b2Body(StuntEvt* event, int car);
     void InitCar(int i);  // name unproven: one car's HUD/stunt/texture setup (inline, its locals number after a1's)
-    virtual void c0(Body* b);
+    virtual void c0(Body* body);
     virtual void c1(void);
-    virtual void c2(Body* b, int car);
+    virtual void c2(Body* body, int car);
     virtual void c3(void);
-    BetaCar* CarFor(RaceCarRec* rc) { return &cars[rc->index]; }
+    BetaCar* CarFor(RaceCarRec* race_car) { return &cars[race_car->index]; }
     int AllDone(int n) const {
         int i;
         for (i = 0; i < n; i++) {
@@ -1206,10 +1206,10 @@ inline f32 Clamp(f32 x, f32 lo, f32 hi) {
 inline int NearEq(f32 a, f32 b) { return (f32)__fabs(a - b) <= __float_epsilon[0]; }
 // The star meter counts as full in mode 1, never in mode 0, otherwise when it reads 1.
 inline int BetaCar::IsMeterFull(void) const { return mode == 0 ? 0 : mode == 1 ? 1 : NearEq(meter, 1.0f); }
-inline u8 ColR(u32 c) { return c >> 24; }
-inline u8 ColA(u32 c) { return c; }
-inline u8 ColB(u32 c) { return c >> 8; }
-inline u8 ColG(u32 c) { return c >> 16; }
+inline u8 ColR(u32 color) { return color >> 24; }
+inline u8 ColA(u32 color) { return color; }
+inline u8 ColB(u32 color) { return color >> 8; }
+inline u8 ColG(u32 color) { return color >> 16; }
 inline void SetV2(V2& d, const V2& s) {
     d.x = s.x;
     d.y = s.y;
@@ -1219,7 +1219,7 @@ extern "C" {
 void SetOutlineColor(u32 color);
 void SetDefaultOutlineColor(void);
 int RoundToNearestInt(f32 x);
-void ScaleArtElemAroundCenter(ArtElem* e, f32 s);
+void ScaleArtElemAroundCenter(ArtElem* art_elem, f32 s);
 }  // extern "C"
 
 
@@ -1236,13 +1236,13 @@ s32 gPickupsAlive;  // pickups alive
 
 
 namespace {
-inline void DrawStunts(const BetaCar* c, ILayout* l, int view) {
+inline void DrawStunts(const BetaCar* beta_car, ILayout* layout, int view) {
     int i;
-    s32 tx = c->tex[2];
+    s32 tx = beta_car->tex[2];
     int pal;
     StuntEvent* cur;
-    CarHud* h = c->hud;
-    l->FindBox("stunt_column_info");
+    CarHud* car_hud = beta_car->hud;
+    layout->FindBox("stunt_column_info");
     {
         static LocString sAir("Stunt:AIR");
         static LocString sOffroad("Stunt:OFFROAD");
@@ -1263,14 +1263,14 @@ inline void DrawStunts(const BetaCar* c, ILayout* l, int view) {
         for (int j = 0; j < sizeof(done); j++) {
             done[j] = 0;
         }
-        StuntCIter it(&h->pending, 0);
+        StuntCIter it(&car_hud->pending, 0);
         for (; it.Valid(); it.Next()) {
             if (it->Value() > 0.5f) {
                 for (i = 0; i < ARRAY_COUNT(kinds); i++) {
                     char buf[0x20];
                     ArtElem* a;
                     SafeSprintf(buf, sizeof(buf), "%s_star", kinds[i].name);
-                    a = l->FindArt(buf);
+                    a = layout->FindArt(buf);
                     if (a) {
                         ArtElem e = *a;
                         e.pos.x = e.pos.x - e.w / 2.0f - 4.0f * e.w / 2.0f;
@@ -1279,7 +1279,7 @@ inline void DrawStunts(const BetaCar* c, ILayout* l, int view) {
                             TextElem* t;
                             f32 j;
                             SafeSprintf(name, sizeof(name), "stunt_%s", kinds[i].name);
-                            t = l->Find(name);
+                            t = layout->Find(name);
                             if (t) {
                                 TextElem te = *t;
                                 te.color = pal ? 0x70FFFF00 : 0xFFFFFF00;
@@ -1292,7 +1292,7 @@ inline void DrawStunts(const BetaCar* c, ILayout* l, int view) {
                                 s.elemJust = 2;
                                 LerpPackedColor(0x00FFFFFF, 0x7FFFFFFF, f);
                                 if (NearEq(f, 1.0f)) {
-                                    u32 col = l->Find("star_color_1")->color;
+                                    u32 col = layout->Find("star_color_1")->color;
                                     if (pal) {
                                         col &= 0xFFFFFF;
                                         col |= 0x70000000;
@@ -1308,7 +1308,7 @@ inline void DrawStunts(const BetaCar* c, ILayout* l, int view) {
             }
         }
     }
-    cur = h->current;
+    cur = car_hud->current;
     if (cur) {
         f32 now = GetWorldTime();
         f32 age = (now - cur->GetStart()) * (GetPhysicsSpeedMode() == 2 ? GetSlowMotionScale() : 1.0f);
@@ -1327,7 +1327,7 @@ inline void DrawStunts(const BetaCar* c, ILayout* l, int view) {
                 if (p < 0.3f) {
                     TextElem* t;
                     p = Remap(0.0f, 0.3f, 0.0f, 1.0f, p);
-                    t = l->Find("hi_score_target");
+                    t = layout->Find("hi_score_target");
                     if (t) {
                         TextElem te = *t;
                         f32 al;
@@ -1340,8 +1340,8 @@ inline void DrawStunts(const BetaCar* c, ILayout* l, int view) {
                     TextElem* t1;
                     TextElem* t2;
                     p = Remap(0.8f, 1.0f, 0.0f, 1.0f, p);
-                    t1 = l->Find(names[0]);
-                    t2 = l->Find(names[1]);
+                    t1 = layout->Find(names[0]);
+                    t2 = layout->Find(names[1]);
                     if (t1 && t2) {
                         TextElem e1 = *t1;
                         TextElem e2 = *t2;
@@ -1352,13 +1352,13 @@ inline void DrawStunts(const BetaCar* c, ILayout* l, int view) {
                 }
                 SetDefaultOutlineColor();
             } else {
-                TextElem* t1 = l->Find(names[0]);
-                TextElem* t2 = l->Find(names[1]);
+                TextElem* t1 = layout->Find(names[0]);
+                TextElem* t2 = layout->Find(names[1]);
                 if (t1 && t2) {
                     DrawBlendedTextElement(t1, t2, "%s", a, names[2]);
                 }
             }
-            stars = l->FindArt("hi_score_stars");
+            stars = layout->FindArt("hi_score_stars");
             if (stars) {
                 ArtElem st;
                 if (NearZero(fadeOut)) {
@@ -1369,7 +1369,7 @@ inline void DrawStunts(const BetaCar* c, ILayout* l, int view) {
                         if (kinds[i].Is(cur->Type())) {
                             char buf[0x20];
                             sprintf(buf, "%s_star", kinds[i].name);
-                            sa = l->FindArt(buf);
+                            sa = layout->FindArt(buf);
                             break;
                         }
                     }
@@ -1389,7 +1389,7 @@ inline void DrawStunts(const BetaCar* c, ILayout* l, int view) {
                         st.pos.y = st.pos.y - 0.5f * st.h;
                     }
                 } else {
-                    ArtElem* sa = l->FindArt("score_star_art");
+                    ArtElem* sa = layout->FindArt("score_star_art");
                     if (sa) {
                         f32 sc2 = Remap(0.0f, 1.0f, 1.5f, 1.0f, fadeOut);
                         ArtElem s3 = *stars;
@@ -1403,7 +1403,7 @@ inline void DrawStunts(const BetaCar* c, ILayout* l, int view) {
                 }
                 {
                     ArtElem base = st;
-                    u32 col = l->Find("star_color_1")->color;
+                    u32 col = layout->Find("star_color_1")->color;
                     int i;
                     for (i = 0; i < n; i++) {
                         DrawArtElem(&base, col, tx);
@@ -1424,7 +1424,7 @@ inline void DrawStunts(const BetaCar* c, ILayout* l, int view) {
             }
         }
     }
-    DrawLayoutArtByName(l, "stunts_art", "excite_artset", 6);
+    DrawLayoutArtByName(layout, "stunts_art", "excite_artset", 6);
 }
 }  // namespace
 
@@ -1433,7 +1433,7 @@ namespace {
 static char kCleanRaceName[] = "Clean Race";
 }  // namespace
 
-int FinishAnimation::Update(const CarResult* r, const StuntList* s, s32 coins) {
+int FinishAnimation::Update(const CarResult* result, const StuntList* stunts, s32 coins) {
     const StuntLine* l;
     int i;
     s32 b;
@@ -1442,18 +1442,18 @@ int FinishAnimation::Update(const CarResult* r, const StuntList* s, s32 coins) {
         return 0;
     }
     {
-        s32 p = r->place;
+        s32 p = result->place;
         SafeSprintf(place.s, sizeof(place.s), "%d", p);
         suffix.Set(GetOrdinalSuffix(p));
     }
     if (GetPhysPlayerCount() == 1) {
         char buf[0x32];
-        SafeSprintf(buf, sizeof(buf), "ResultsOverlay:FINISH_BONUS_%d", r->place);
+        SafeSprintf(buf, sizeof(buf), "ResultsOverlay:FINISH_BONUS_%d", result->place);
         title.Set(GetLocalizedString(buf));
     } else {
         title.Set(GetLocalizedString("ResultsOverlay:WINNING_BONUS"));
     }
-    b = r->bonus;
+    b = result->bonus;
     shown = 0;
     if (b && bonusStart > 0.0f) {
         f32 clockNow = gPhysicsTime;
@@ -1462,11 +1462,11 @@ int FinishAnimation::Update(const CarResult* r, const StuntList* s, s32 coins) {
     }
     FormatIntegerBuffer(bonus.s, sizeof(bonus.s), shown);
     {
-        s32 tot = r->total;
+        s32 tot = result->total;
         s32 basePts = tot - b;
         FormatIntegerBuffer(base.s, sizeof(base.s), basePts);
         FormatOutOfBoundsScore(total.s, sizeof(total.s), tot);
-        SafeSprintf(count.s, sizeof(count.s), r->timeLeft ? "%d" : "-", r->timeLeft);
+        SafeSprintf(count.s, sizeof(count.s), result->timeLeft ? "%d" : "-", result->timeLeft);
         int g = FindGradeForScore(basePts);
         if (g != -1) {
             grade.Set(GetGradeDisplayName(g));
@@ -1474,13 +1474,13 @@ int FinishAnimation::Update(const CarResult* r, const StuntList* s, s32 coins) {
             grade.Set("");
         }
     }
-    if (r->grade != -1) {
-        grade2.Set(GetGradeDisplayName(r->grade));
+    if (result->grade != -1) {
+        grade2.Set(GetGradeDisplayName(result->grade));
     } else {
         grade2.Set("");
     }
-    for (i = 0; i < s->lines.a.count; i++) {
-        l = s->Line(i);
+    for (i = 0; i < stunts->lines.a.count; i++) {
+        l = stunts->Line(i);
         stuntLabel[i].Set(l->label);
         stuntValue[i].Set(l->value);
     }
@@ -1536,40 +1536,40 @@ int FinishAnimation::Update(const CarResult* r, const StuntList* s, s32 coins) {
     return state != 4;
 }
 
-void CarResult::Finish(const BetaCar* c) {
+void CarResult::Finish(const BetaCar* beta_car) {
     s32 p;
-    clock = c->master->timer.now;
-    p = ((PlaceSource*)GetRaceCarRec(c->id)->src)->Get()->place;
+    clock = beta_car->master->timer.now;
+    p = ((PlaceSource*)GetRaceCarRec(beta_car->id)->src)->Get()->place;
     place = p;
     table.index = p - 1;
-    Compute(c);
+    Compute(beta_car);
 }
 
-void CarResult::Compute(const BetaCar* c) {
+void CarResult::Compute(const BetaCar* beta_car) {
     f32 left;
-    score = dnf ? 0 : Round(c->score);
+    score = dnf ? 0 : Round(beta_car->score);
     if (GetPhysPlayerCount() > 1) {
-        f32 t = SinceFinish(c);
+        f32 t = SinceFinish(beta_car);
         s32 b = table.index == 0 ? table.multiBase + (s32)(table.multiRate * t) : 0;
-        if (b != bonus && c->hud && c->hud->bonusSnd) {
-            c->hud->bonusSnd->Play();
+        if (b != bonus && beta_car->hud && beta_car->hud->bonusSnd) {
+            beta_car->hud->bonusSnd->Play();
         }
         bonus = b;
     } else {
         bonus = table.Get();
     }
-    left = c->master->timer.Left();
+    left = beta_car->master->timer.Left();
     total = score + bonus;
     timeLeft = left;
     grade = FindGradeForScore(total);
 }
 
-f32 CarResult::SinceFinish(const BetaCar* c) {
+f32 CarResult::SinceFinish(const BetaCar* beta_car) {
     f32 t = finishTime;
     if (t < 0.0f) {
         return 0.0f;
     }
-    f32 now = c->master->timer.now;
+    f32 now = beta_car->master->timer.now;
     t = now - t;
     if (0.0f > t) {
         return 0.0f;
@@ -1623,7 +1623,7 @@ inline f32 CarHud::Advance(void) {
 }
 
 /* Helper name unproven: where the car is. */
-static inline const RVec3& CarPos(const RaceCarRec* c) { return c->mtx.pos; }
+static inline const RVec3& CarPos(const RaceCarRec* race_car) { return race_car->mtx.pos; }
 
 void BetaCar::Update(PickupList* stars, PuddleList* puddles) {
     // PROVISIONAL actual enabled/result and captured-record workspace; original type/name/ownership unproven.
@@ -1632,13 +1632,13 @@ void BetaCar::Update(PickupList* stars, PuddleList* puddles) {
     f32 add;
     int boosting;
     int over;
-    RaceCarRec* rc;
+    RaceCarRec* race_car;
     V3 lastPos;
     f32 cur = shown > 0.0f ? shown : 0.0f;
-    Coins* co = &master->coins;
+    Coins* coins = &master->coins;
     int me = id;
-    work.gain = co->enabled;
-    if (work.gain && (work.record = &co->cars[me], work.record->active)) {
+    work.gain = coins->enabled;
+    if (work.gain && (work.record = &coins->cars[me], work.record->active)) {
         const CoinFrame& r = CollectPickups(me);
         CoinFrame f = r;
         int i;
@@ -1648,7 +1648,7 @@ void BetaCar::Update(PickupList* stars, PuddleList* puddles) {
             }
         }
         const s32 count = f.count;
-        work.gain = count * co->value;
+        work.gain = count * coins->value;
         work.record->count += work.gain;
         for (i = 0; i < count; i++) {
             work.record->flash[work.record->next] = 0.6f;
@@ -1704,7 +1704,7 @@ void BetaCar::Update(PickupList* stars, PuddleList* puddles) {
             snd->restart = 0;
         }
     }
-    rc = GetRaceCarRec(id);
+    race_car = GetRaceCarRec(id);
     if (HasGreenFlagStarted() && !master->IsCarActive(id)) {
         shown = score;
         result.Compute(this);
@@ -1717,14 +1717,14 @@ void BetaCar::Update(PickupList* stars, PuddleList* puddles) {
     int wasFull = IsMeterFull();
     boosting = 0;
     if (GetDeityCarByIndex(id)->State()->flags & 4) {
-        meterObj->Start(rc);
+        meterObj->Start(race_car);
         meterObj->Reset();
         boosting = 1;
     }
     meterObj->SetActive(!bAA && !boosting);
     if (!boosting && !bAA) {
-        f32 k = (u32)rc->type == 'ACAR' ? gAiMeterFillScale : 1.0f;
-        f32 rate = meterObj->Rate(rc);
+        f32 k = (u32)race_car->type == 'ACAR' ? gAiMeterFillScale : 1.0f;
+        f32 rate = meterObj->Rate(race_car);
         rate *= k;
         f32 m = meter + 0.0004f * rate;
         meter = 1.0f < m ? 1.0f : m;
@@ -1737,7 +1737,7 @@ void BetaCar::Update(PickupList* stars, PuddleList* puddles) {
         int busy;
         int i;
         if (!wasFull) {
-            if (rc->car_type == kCarPlayer) {
+            if (race_car->car_type == kCarPlayer) {
                 TryShowPopup(2, 1);
             }
             fullFlash = 2.0f;
@@ -1752,45 +1752,45 @@ void BetaCar::Update(PickupList* stars, PuddleList* puddles) {
         }
         for (j = 0; j < puddles->count; j++) {
             Puddle* p = puddles->items[j];
-            const RVec3& pos = CarPos(rc);
-            if (Sq(pos.x - p->pos.x) + Sq(pos.z - p->pos.z) < Sq(p->r) ? rc->airborne > 0 : 0) {
-                f32 v = rc->engineHeat - 0.1f;
-                rc->engineHeat = 0.0f > v ? 0.0f : v;
+            const RVec3& pos = CarPos(race_car);
+            if (Sq(pos.x - p->pos.x) + Sq(pos.z - p->pos.z) < Sq(p->r) ? race_car->airborne > 0 : 0) {
+                f32 v = race_car->engineHeat - 0.1f;
+                race_car->engineHeat = 0.0f > v ? 0.0f : v;
             }
         }
         for (i = 0; i < stars->count; i++) {
-            Pickup* e = stars->items[i];
+            Pickup* pickup = stars->items[i];
             int got;
-            if (e->kind == kPickupSpin) {
+            if (pickup->kind == kPickupSpin) {
                 // PROVISIONAL saved hit-index ownership; original spelling unproven.
                 int mineIndex;
-                if ((f32)__fabs(e->respawn) <= __float_epsilon[0] && (mineIndex = rc->index, e->hit[mineIndex])) {
-                    if (e->big) {
+                if ((f32)__fabs(pickup->respawn) <= __float_epsilon[0] && (mineIndex = race_car->index, pickup->hit[mineIndex])) {
+                    if (pickup->big) {
                         PickupEvent ev;
-                        ev.pos[0] = e->pos[0];
-                        ev.pos[1] = e->pos[1];
-                        ev.pos[2] = e->pos[2];
-                        ev.vel[0] = rc->vel.x;
-                        ev.vel[1] = rc->vel.y;
-                        ev.vel[2] = rc->vel.z;
-                        ev.heading = rc->hint[0];
+                        ev.pos[0] = pickup->pos[0];
+                        ev.pos[1] = pickup->pos[1];
+                        ev.pos[2] = pickup->pos[2];
+                        ev.vel[0] = race_car->vel.x;
+                        ev.vel[1] = race_car->vel.y;
+                        ev.vel[2] = race_car->vel.z;
+                        ev.heading = race_car->hint[0];
                         ev.sfx = 0x97;
                         AppendPhysEvent(10, &ev, sizeof(ev));
                     }
-                    e->respawn = ActSeqGetResetTime(e->objs[e->which]);
+                    pickup->respawn = ActSeqGetResetTime(pickup->objs[pickup->which]);
                     got = 1;
-                    e->hit[mineIndex] = 0;
+                    pickup->hit[mineIndex] = 0;
                 } else {
                     got = 0;
                 }
-            } else if ((f32)__fabs(e->respawn) <= __float_epsilon[0] && PSVECSquareDistance(&CarPos(rc), (const Vec*)e->pos) < 25.0f) {
-                e->respawn = ActSeqGetResetTime(e->objs[e->which]);
+            } else if ((f32)__fabs(pickup->respawn) <= __float_epsilon[0] && PSVECSquareDistance(&CarPos(race_car), (const Vec*)pickup->pos) < 25.0f) {
+                pickup->respawn = ActSeqGetResetTime(pickup->objs[pickup->which]);
                 got = 1;
             } else {
                 got = 0;
             }
             if (got) {
-                if (e->big) {
+                if (pickup->big) {
                     GameSound* snd = starSnd;
                     if (snd) {
                         snd->start = 1;
@@ -1798,10 +1798,10 @@ void BetaCar::Update(PickupList* stars, PuddleList* puddles) {
                         snd->stop = 0;
                     }
                 }
-                lastPos.x = e->pos[0];
-                lastPos.y = e->pos[1];
-                lastPos.z = e->pos[2];
-                star = e->objs[e->which];
+                lastPos.x = pickup->pos[0];
+                lastPos.y = pickup->pos[1];
+                lastPos.z = pickup->pos[2];
+                star = pickup->objs[pickup->which];
                 meter = 0.0f;
                 TutorialEvent(4, id, 0);
             }
@@ -1810,7 +1810,7 @@ void BetaCar::Update(PickupList* stars, PuddleList* puddles) {
         fullTime = 0.0f;
     }
     if (star) {
-        if (rc->car_type == kCarPlayer) {
+        if (race_car->car_type == kCarPlayer) {
             TryShowPopup(3, 1);
         }
         StartActionSequenceWithRumble(star, 1, 1, &lastPos);
@@ -1819,7 +1819,7 @@ void BetaCar::Update(PickupList* stars, PuddleList* puddles) {
         boosts++;
         maxBoosts = boosts > maxBoosts ? boosts : maxBoosts;
     }
-    if (GetDeityCarByIndex(id)->State()->mode == 0 && rc->car_type == kCarPlayer && rc->speed > Mph(100.0f)) {
+    if (GetDeityCarByIndex(id)->State()->mode == 0 && race_car->car_type == kCarPlayer && race_car->speed > Mph(100.0f)) {
         TryShowPopup(4, 1);
     }
     f58 = 0.0f;
@@ -1827,11 +1827,11 @@ void BetaCar::Update(PickupList* stars, PuddleList* puddles) {
     {
         f32 v = 0.0f;
         if (meterObj->Pending(&v)) {
-            StartCarDriveBoost(rc, v);
+            StartCarDriveBoost(race_car, v);
         }
     }
     {
-        int turbo = rc->turboTimeLeft > __float_epsilon[0];
+        int turbo = race_car->turboTimeLeft > __float_epsilon[0];
         if (gBetaTurboMode < 0 || gBetaTurboMode >= 4) {
             gBetaTurboMode = 0;
         }
@@ -1863,7 +1863,7 @@ int DrawBoostGauge(int view);
 }  // extern "C"
 void DrawLapTitleOverlay(int);
 extern "C" {
-void InterpolateTextElement(TextElem* out, const TextElem* a, const TextElem* b, f32 t);
+void InterpolateTextElement(TextElem* out, const TextElem* from, const TextElem* to, f32 t);
 }
 extern ILayout* gBetaLayout;
 extern ILayout* gBetaLayout2Player;
@@ -1890,23 +1890,23 @@ static inline int TimeArtIndex(void) {
     return art;
 }
 
-inline void DrawText(ILayout* l, const char* name) { DrawTextElemDefault(l->Find(name)); }
+inline void DrawText(ILayout* layout, const char* name) { DrawTextElemDefault(layout->Find(name)); }
 
 namespace {
 
 // Draws the "bonanza" coin counter and the three stars that fly into it.
-inline void DrawBonanza(Coins* co, CoinCar* car) {
+inline void DrawBonanza(Coins* coins, CoinCar* car) {
     char buf[0x14];
     GartElem* s0;
     GartElem* s1;
     GartElem* s2;
     int k;
-    DrawText(co->obj, "bonanza_title");
+    DrawText(coins->obj, "bonanza_title");
     FormatIntegerBuffer(buf, sizeof(buf), car->count);
-    DrawLayoutTextF(co->obj, "bonanza_score", buf);
-    s0 = co->obj->FindBox("star_0");
-    s1 = co->obj->FindBox("star_1");
-    s2 = co->obj->FindBox("star_2");
+    DrawLayoutTextF(coins->obj, "bonanza_score", buf);
+    s0 = coins->obj->FindBox("star_0");
+    s1 = coins->obj->FindBox("star_1");
+    s2 = coins->obj->FindBox("star_2");
     for (k = 0; k < ARRAY_COUNT(car->flash); k++) {
         if (car->flash[k] > -__float_epsilon[0]) {
             f32 u = 1.0f - car->flash[k] / 0.6f;
@@ -1943,10 +1943,10 @@ inline void DrawBonanza(Coins* co, CoinCar* car) {
                 w = 0.0f;
                 break;
             }
-            g.pos.x += w * co->value;
-            for (j = 0; j < co->value; j++) {
+            g.pos.x += w * coins->value;
+            for (j = 0; j < coins->value; j++) {
                 g.pos.x -= w;
-                DrawLayoutArtPart(co->obj, &g, "star_art", 0);
+                DrawLayoutArtPart(coins->obj, &g, "star_art", 0);
             }
         }
     }
@@ -1956,16 +1956,16 @@ inline void DrawBonanza(Coins* co, CoinCar* car) {
 
 #pragma inline_depth(1)
 
-void BetaCar::DrawHud(ILayout* l, int view) const {
-    RaceCarRec* rc = GetRaceCarRec(id);
-    PlaceInfo* info = ((PlaceSource*)rc->src)->Get();
-    PlaceDist* dist = ((PlaceSource*)rc->src)->Dist();
+void BetaCar::DrawHud(ILayout* layout, int view) const {
+    RaceCarRec* race_car = GetRaceCarRec(id);
+    PlaceInfo* info = ((PlaceSource*)race_car->src)->Get();
+    PlaceDist* dist = ((PlaceSource*)race_car->src)->Dist();
     int out = (info->flags >> 2) & 1;
     s32 pts = Round(shown);
     int grade = FindGradeForScore(pts);
     int pal;
     if (!IsTutorialTaskActive() && gCarBodyCount > 1 && pts > shownInt && grade <= GetPassingGrade() && grade >= 0) {
-        TextElem* t = l->Find("high_score_title");
+        TextElem* t = layout->Find("high_score_title");
         if (t) {
             f32 phase = 6.2831855f * countUp / 0.5f;
             TextElem e = *t;
@@ -1985,7 +1985,7 @@ void BetaCar::DrawHud(ILayout* l, int view) const {
         f32 x = GetTotalLaps();
     }
     if (!out || IsCameraRacerSlotActive(view)) {
-        DrawStunts(this, l, view);
+        DrawStunts(this, layout, view);
     }
     pal = IsCameraRacerSlotActive(view);
     if (pal) {
@@ -1994,8 +1994,8 @@ void BetaCar::DrawHud(ILayout* l, int view) const {
     if (!pal || GetPhysPlayerCount() > 1) {
         if (master->timer.running && master->timer.Finishing()) {
             TextElem* t;
-            DrawTextElemDefault(l->Find("finish_timer_title"));
-            t = l->Find("finish_timer");
+            DrawTextElemDefault(layout->Find("finish_timer_title"));
+            t = layout->Find("finish_timer");
             if (t) {
                 TextElem e = *t;
                 f32 left = 0.0f > master->timer.limit - master->timer.now ? 0.0f : master->timer.limit - master->timer.now;
@@ -2012,15 +2012,15 @@ void BetaCar::DrawHud(ILayout* l, int view) const {
         return;
     }
     {
-        Coins* co = &master->coins;
+        Coins* coins = &master->coins;
         int me = id;
         CoinCar* car;
-        if (co->enabled && co->obj && (car = &co->cars[me])->active) {
-            DrawBonanza(co, car);
+        if (coins->enabled && coins->obj && (car = &coins->cars[me])->active) {
+            DrawBonanza(coins, car);
         }
     }
     if (!out) {
-        TextElem* t = l->Find("nice_landing");
+        TextElem* t = layout->Find("nice_landing");
         if (t) {
             TextElem e = *t;
             e.color &= 0xFFFFFF;
@@ -2060,30 +2060,30 @@ void BetaCar::DrawHud(ILayout* l, int view) const {
         f32 limit = master->timer.limit;
         f32 elapsed = limit - (0.0f > master->timer.limit - master->timer.now ? 0.0f : master->timer.limit - master->timer.now);
         int art;
-        TextElem* tc;
+        TextElem* text_elem;
         TextElem* ft;
         TextElem* tl;
         art = TimeArtIndex();
         DrawLayoutArtByName(GetViewCount() == 2 ? gBetaLayout2Player : gBetaLayout, "time_limit_art", "excite_artset", art);
-        tl = l->Find("time_limit");
+        tl = layout->Find("time_limit");
         if (tl) {
             FormatTimeDisplay(tl, limit);
         }
         DrawLayoutArtByName(GetViewCount() == 2 ? gBetaLayout2Player : gBetaLayout, "stop_watch_art", "stop_watch_artset", 0);
-        tc = l->Find("time_counter");
-        ft = l->Find("finish_timer");
-        if (tc && ft && !master->timer.Finishing()) {
+        text_elem = layout->Find("time_counter");
+        ft = layout->Find("finish_timer");
+        if (text_elem && ft && !master->timer.Finishing()) {
             TextElem e;
-            InterpolateTextElement(&e, tc, ft, k);
+            InterpolateTextElement(&e, text_elem, ft, k);
             FormatTimeDisplay(&e, elapsed);
         }
     }
     DrawLapTitleOverlay(id);
 }
 
-void BetaCar::DrawResults(ILayout* l, int view) {
+void BetaCar::DrawResults(ILayout* layout, int view) {
     s32 pts = Round(shown);
-    DrawStunts(this, l, view);
+    DrawStunts(this, layout, view);
     if (master->IsCarActive(id)) {
         DrawScoreOverlays(id, pts);
     } else {
@@ -2099,21 +2099,21 @@ void BetaCar::DrawOutOfTime(void) {
     }
 }
 
-int BetaCar::Results(FinishAnimation* a) {
+int BetaCar::Results(FinishAnimation* animation) {
     stunts->lines.a.count = 0;
     meterObj->Fill(stunts);
-    Coins* c = &master->coins;
-    return a->Update(&result, stunts, c->Count(id));
+    Coins* coins = &master->coins;
+    return animation->Update(&result, stunts, coins->Count(id));
 }
 
 const f32 kBetaNegativeOne = -1;
 const f32 kBetaNegativeTwo = -2;
 
-void BetaCar::SetResultsView(FinishAnimation* a) {
+void BetaCar::SetResultsView(FinishAnimation* animation) {
     GetWorldTime();
     if (!result.dnf) {
         if (GetNumPlayers() == 2) {
-            ArtAnimManager* h = a->anim;
+            ArtAnimManager* h = animation->anim;
             f32 r[4];
             r[0] = 1.5f;
             r[1] = 8.5f;
@@ -2122,8 +2122,8 @@ void BetaCar::SetResultsView(FinishAnimation* a) {
             if (h) {
                 h->Draw((ArtXform*)r);
             }
-        } else if (a->anim) {
-            a->anim->Draw(0);
+        } else if (animation->anim) {
+            animation->anim->Draw(0);
         }
         if (overtime >= 0.0f) {
             return;
@@ -2131,35 +2131,35 @@ void BetaCar::SetResultsView(FinishAnimation* a) {
     }
 }
 
-void BetaCar::DrawWinner(ILayout* l) const {
+void BetaCar::DrawWinner(ILayout* layout) const {
     int i;
     int best;
     s32 total;
-    const BetaCar* c;
+    const BetaCar* beta_car;
     const BetaCar* b;
     best = -1;
-    for (i = 0, c = master->cars; i < master->nCars; c++, i++) {
+    for (i = 0, beta_car = master->cars; i < master->nCars; beta_car++, i++) {
         if (best < 0) {
             best = i;
         } else {
             b = &master->cars[best];
-            total = c->result.total;
+            total = beta_car->result.total;
             if (b->result.total < total) {
                 best = i;
-            } else if (b->result.total == total && b->result.place > c->result.place) {
+            } else if (b->result.total == total && b->result.place > beta_car->result.place) {
                 best = i;
             }
         }
     }
     if (id == best) {
-        DrawTextElemDefault(l->Find("winner"));
+        DrawTextElemDefault(layout->Find("winner"));
     } else {
-        DrawTextElemDefault(l->Find("loser"));
+        DrawTextElemDefault(layout->Find("loser"));
     }
 }
 
 
-void BetaCar::DrawBonusStar(ILayout* l, int n) {
+void BetaCar::DrawBonusStar(ILayout* layout, int n) {
     f32 left = master->timer.Left();
     if (!(left < 1.0f)) {
         char buf[100];
@@ -2167,9 +2167,9 @@ void BetaCar::DrawBonusStar(ILayout* l, int n) {
         GartElem* b;
         f32 t;
         SafeSprintf(buf, sizeof(buf), "bonus_star_start_%d", n);
-        a = l->FindBox(buf);
+        a = layout->FindBox(buf);
         SafeSprintf(buf, sizeof(buf), "bonus_star_end_%d", n);
-        b = l->FindBox(buf);
+        b = layout->FindBox(buf);
         t = result.SinceFinish(this);
         if (a && b) {
             GartElem e;
@@ -2188,7 +2188,7 @@ void BetaCar::DrawBonusStar(ILayout* l, int n) {
                 e.h = a->h + q * (b->h - a->h);
                 e.color = LerpPackedColor(a->color, b->color, f);
             }
-            DrawLayoutArtPart(l, &e, "star_art", 0);
+            DrawLayoutArtPart(layout, &e, "star_art", 0);
         }
     }
 }
@@ -2202,34 +2202,34 @@ void BetaCar::Retire(void) {
 }
 
 /* Helper name unproven: stops the meter and adds the points of finished stunts to the score. */
-inline void BetaCar::BankStunts(const RaceCarRec* rc) {
+inline void BetaCar::BankStunts(const RaceCarRec* race_car) {
     f32 add;
-    CarHud* h;
-    meterObj->Stop(rc);
-    h = hud;
+    CarHud* car_hud;
+    meterObj->Stop(race_car);
+    car_hud = hud;
     add = 0.0f;
-    if (h->current) {
-        add += h->current->points;
-        h->free.PushBack(h->current);
-        h->current = 0;
+    if (car_hud->current) {
+        add += car_hud->current->points;
+        car_hud->free.PushBack(car_hud->current);
+        car_hud->current = 0;
     }
     {
-        StuntIter it(&h->pending, 0);
+        StuntIter it(&car_hud->pending, 0);
         for (; it.Valid(); it.Next()) {
             if (!it->running) {
                 if (it->ready) {
                     add += it->points;
                 }
                 it.Remove();
-                h->free.PushBack(it.Get());
+                car_hud->free.PushBack(it.Get());
             }
         }
     }
     score += add;
 }
 
-void BetaCar::Finish(const RaceCarRec* rc) {
-    BankStunts(rc);
+void BetaCar::Finish(const RaceCarRec* race_car) {
+    BankStunts(race_car);
     overtime = gPhysicsTime;
     result.Finish(this);
     if (!result.dnf) {
@@ -2261,22 +2261,22 @@ extern ILayout* gBetaResultsLayout;
 extern ILayout* gBetaResultsLayout2Player;
 extern s32 gBetaDigitFont;
 
-static inline void InitBeta(BetaMaster* m) {
-    gBetaMaster = m;
+static inline void InitBeta(BetaMaster* master) {
+    gBetaMaster = master;
     gBetaLayout = LoadOverlayLayout("betalyt.val");
     gBetaLayout2Player = LoadOverlayLayout("betalyt_2.val");
     gBetaMultiLayout = LoadOverlayLayout(IsWidescreen() ? "beta_multi_fs_ws.val" : "beta_multi_fs.val");
     gBetaResultsLayout = LoadOverlayLayout("betares.val");
     gBetaResultsLayout2Player = LoadOverlayLayout("betares_2.val");
-    m->b9E0 = 0;
-    m->nCars = 0;
-    AddPhysicsListener(m);
-    AddCarListener(m);
-    AddRaceListener(m);
-    m->coinSnd = CreateSound2D("pickup_coin.sfx", 1);
-    m->starSnd = CreateSound2D("pickup_star.sfx", 1);
-    m->preraceSnd = CreateSound2D("prerace.sfx", 1);
-    m->prerace_started = 0;
+    master->b9E0 = 0;
+    master->nCars = 0;
+    AddPhysicsListener(master);
+    AddCarListener(master);
+    AddRaceListener(master);
+    master->coinSnd = CreateSound2D("pickup_coin.sfx", 1);
+    master->starSnd = CreateSound2D("pickup_star.sfx", 1);
+    master->preraceSnd = CreateSound2D("prerace.sfx", 1);
+    master->prerace_started = 0;
     gBetaDigitFont = gTextGetFont("digiface.gtx");
     fn_80167834();
     InitRings();
@@ -2291,23 +2291,23 @@ extern "C" GameMode* CreateBetaMaster(void*) { return new ("betamaster") BetaMas
 extern "C" {
 
 void AwardBetaCar(int id, int kind, f32 v) {
-    BetaMaster* m = gBetaMaster;
-    if (m) {
-        BetaCar* c = &m->cars[id];
-        if (c) {
+    BetaMaster* master = gBetaMaster;
+    if (master) {
+        BetaCar* beta_car = &master->cars[id];
+        if (beta_car) {
             f32 amount = v;
             switch (kind) {
             case 8:
-                c->flash[3] = 1.5f;
+                beta_car->flash[3] = 1.5f;
                 break;
             case 1:
-                c->flash[1] = 1.5f;
+                beta_car->flash[1] = 1.5f;
                 if (GetRaceCarRec(id)->car_type == kCarPlayer) {
                     TryShowPopup(1, 1);
                 }
                 break;
             case 6:
-                c->flash[2] = 1.5f;
+                beta_car->flash[2] = 1.5f;
                 break;
             case 0:
             case 2:
@@ -2318,23 +2318,23 @@ void AwardBetaCar(int id, int kind, f32 v) {
             case 9:
                 break;
             }
-            c->meterObj->Award(amount, GetRaceCarRec(id), kind);
+            beta_car->meterObj->Award(amount, GetRaceCarRec(id), kind);
         }
     }
 }
 
 s32 GetBetaMeterTotal(int id) {
-    BetaMaster* m = gBetaMaster;
-    if (m) {
-        return m->cars[id].meterObj->Total();
+    BetaMaster* master = gBetaMaster;
+    if (master) {
+        return master->cars[id].meterObj->Total();
     }
     return 0;
 }
 
-void AddBetaRacePuddle(const f32* pos, f32 r) {
-    BetaMaster* m = gBetaMaster;
-    if (m) {
-        m->puddles.Push(new ("puddle") Puddle(pos, r, 0));
+void AddBetaRacePuddle(const f32* pos, f32 radius) {
+    BetaMaster* master = gBetaMaster;
+    if (master) {
+        master->puddles.Push(new ("puddle") Puddle(pos, radius, 0));
     }
 }
 
@@ -2363,16 +2363,16 @@ f32 CalculateTimeLimit(int event, int a) {
     if (!e->node->Has(key)) {
         f32 lim = e->node->GetFloat("time_limit", 300.0f);
         const char* res = e->node->GetString("resource", "xxx");
-        ValueTable* vt;
+        ValueTable* table;
         WaitForResourceSet("ghostcar.res");
         SafeSprintf(buf, sizeof(buf), "%sa_%s.val", res, t->name);
         if (!ResourceExists(buf)) {
             SafeSprintf(buf, sizeof(buf), "%s_%s.val", res, t->name);
         }
-        vt = TryLoadValueTable(buf);
-        if (vt) {
-            f32 lap = vt->FindChild("info")->GetFloat("lap_time");
-            FreeValueTable(vt);
+        table = TryLoadValueTable(buf);
+        if (table) {
+            f32 lap = table->FindChild("info")->GetFloat("lap_time");
+            FreeValueTable(table);
             lim = 15.0f * (f32)ceil(gBetaTimeLimitScale * (lap * e->laps) / 15.0f);
         } else {
             DebugPrint("betarace: can't open %s", buf);
@@ -2616,8 +2616,8 @@ inline void BetaMaster::LoadLevel(void) {
         ValueNode* n;
         for (int fallbackIndex = 0; (n = ev->GetChildAt(fallbackIndex)) != 0; fallbackIndex++) {
             if (n->Has("bound0")) {
-                Pickup* p = new ("trigger") Pickup(n);
-                stars.Add(p);
+                Pickup* pickup = new ("trigger") Pickup(n);
+                stars.Add(pickup);
             }
         }
     }
@@ -2707,13 +2707,13 @@ extern "C" {
 void* LoadActionSequence(const char* name);
 Model* LoadModelInfo(const char* name);
 const char* GetImageRefName(void* mat);
-void AddModelRemaps(TexOverride* o, int on);
-void ReleaseModelInfo(Model* m);
+void AddModelRemaps(TexOverride* o, int count);
+void ReleaseModelInfo(Model* model);
 int SnapToGround(Pickup* p);
 int SnapToGroundWithHint(s16* h, f32* pos);
 ILPos LocateOnRacingLine(LineFollower* f, V2* p);  // idealline: where on the line p is
 s32 AllocObjectHandles(int a);
-s32 AddSolObj(BoxShape* v, const RMtx* m, s32 h);
+s32 AddSolObj(BoxShape* shape, const RMtx* m, s32 h);
 }
 
 static inline void SatModel(const char* name, const char* tex) {
@@ -2751,7 +2751,7 @@ static inline void SatModel(const char* name, const char* tex) {
 }
 
 
-inline Pickup::Pickup(ValueNode* n) {
+inline Pickup::Pickup(ValueNode* node) {
     f32 c[2];
     f32 dir[2];
     f32 fwd[2];
@@ -2759,22 +2759,22 @@ inline Pickup::Pickup(ValueNode* n) {
     int k;
     IdealFollower* trk;
     tex.h = LoadTextureByName("trigglow.tex", 0);
-    name = n->GetName();
-    objs[0] = LoadActionSequence(n->GetName());
+    name = node->GetName();
+    objs[0] = LoadActionSequence(node->GetName());
     const char* types = "bank\0jump\0misc\0spin\0multi";
     const char* const& key = "type";
-    kind = n->Has(key) ? n->GetEnum(key, types) : 2;
-    big = n->GetBool("visible", 1);
+    kind = node->Has(key) ? node->GetEnum(key, types) : 2;
+    big = node->GetBool("visible", 1);
     kind = kPickupSpin;
     if (kind == kPickupMulti) {
-        if (n->Has("second_actseq")) {
-            objs[1] = LoadActionSequence(n->GetValue("second_actseq"));
+        if (node->Has("second_actseq")) {
+            objs[1] = LoadActionSequence(node->GetValue("second_actseq"));
         } else {
             DebugPrint("!! Warning: Morph trigger %s is marked as a 'multi' trigger, but has no \"second_actseq\" value!",
-                        n->GetName());
+                        node->GetName());
             objs[1] = objs[0];
         }
-        switchTime = n->GetFloat("switch_time", 2.0f);
+        switchTime = node->GetFloat("switch_time", 2.0f);
     }
     if (gPickupsAlive++ == 0) {
         // PROVISIONAL real model-name declaration order; original order unproven.
@@ -2798,12 +2798,12 @@ inline Pickup::Pickup(ValueNode* n) {
     c[1] = 0.0f;
     for (k = 0;;) {
         sprintf(buf, "bound%d", k);
-        if (!n->Has(buf)) {
+        if (!node->Has(buf)) {
             break;
         }
         k++;
         {
-            ValPoint p = n->GetPoint(buf);
+            ValPoint p = node->GetPoint(buf);
             c[0] += p.x;
             c[1] += p.y;
         }
@@ -2968,30 +2968,30 @@ extern s32 gCarBodyCount;  // cars in the race
 extern f32 gSpinTriggerWobbleSpeed;  // spin trigger wobble speed
 
 
-static inline void LaunchBump(Token* b) {
+static inline void LaunchBump(Token* token) {
     RMtx m;
-    b->active = 1;
+    token->active = 1;
     m.rot.Identity();
     m.pos.Set(0.0f, 0.0f, 0.0f);
-    m.pos.x = b->pos[0];
-    m.pos.y = b->pos[1];
-    m.pos.z = b->pos[2];
-    b->body->SetState((&m), RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));
+    m.pos.x = token->pos[0];
+    m.pos.y = token->pos[1];
+    m.pos.z = token->pos[2];
+    token->body->SetState((&m), RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));
 }
 
 /* Helper name unproven */
 // One bump token per call; the two loops over the bump lists are in BetaMaster::Update with their own counters
 // (aids audit 2, 2026-11-17: replaces a list helper whose counter was the caller's local passed by reference).
-static inline void UpdateBump(Token* b) {
-    if (b->active) {
+static inline void UpdateBump(Token* token) {
+    if (token->active) {
         RMtx m;
         f32 a;
         f32 c;
         f32 s;
         m.Identity();
-        m.pos.x = b->pos[0];
-        m.pos.y = b->pos[1];
-        m.pos.z = b->pos[2];
+        m.pos.x = token->pos[0];
+        m.pos.y = token->pos[1];
+        m.pos.z = token->pos[2];
         a = BumpAngle(3.1415927f, gPhysicsTime);
         c = cosf(a);
         s = sin(a);
@@ -3009,9 +3009,9 @@ static inline void UpdateBump(Token* b) {
             m.rot.x.y = -m.rot.x.y;
             m.rot.x.z = -m.rot.x.z;
         }
-        b->body->SetState(&m, RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));
-    } else if (b->Ready() && gPhysicsTime > b->start) {
-        LaunchBump(b);
+        token->body->SetState(&m, RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));
+    } else if (token->Ready() && gPhysicsTime > token->start) {
+        LaunchBump(token);
     }
 }
 
@@ -3077,18 +3077,18 @@ inline void BetaMaster::Update(void) {
         UpdatePickups();
     }
     for (int i = 0; i < gCarBodyCount; i++) {
-        BetaCar* c = &cars[i];
-        c->Update((PickupList*)&stars.a, (PuddleList*)&puddles.a);
+        BetaCar* beta_car = &cars[i];
+        beta_car->Update((PickupList*)&stars.a, (PuddleList*)&puddles.a);
         if (!IsCarFinished(i)) {
             int over = timer.now > timer.limit;
             if (over) {
-                if (!c->result.dnf) {
-                    c->Retire();
+                if (!beta_car->result.dnf) {
+                    beta_car->Retire();
                 }
             } else if (GetRaceCarRec(i)->car_type == kCarPlayer) {
                 s32 n;
                 found = 1;
-                if (FindGradeForScore((s32)c->score) == 0 && coins.enabled) {
+                if (FindGradeForScore((s32)beta_car->score) == 0 && coins.enabled) {
                     EnablePickupGroups(1);
                     coins.cars[i].active = 1;
                 }
@@ -3104,16 +3104,16 @@ inline void BetaMaster::Update(void) {
             int j;
             for (j = 0; j < GetPhysPlayerCount(); j++) {
                 if (i == GetPlayerCarIndex(j)) {
-                    if (!c->result.dnf) {
-                        c->Results(&anims[j]);
+                    if (!beta_car->result.dnf) {
+                        beta_car->Results(&anims[j]);
                     }
                     if (anims[j].state == 2 && GetPhysPlayerCount() > 1) {
                         if (timer.Extend()) {
-                            c->result.SetFinish(timer.now);
+                            beta_car->result.SetFinish(timer.now);
                         } else {
                             f32 left = timer.limit - timer.now;
                             left = 0.0f > left ? 0.0f : left;
-                            c->result.SetFinish(timer.Limit() - (Floor(left) - 0.1f));
+                            beta_car->result.SetFinish(timer.Limit() - (Floor(left) - 0.1f));
                         }
                     }
                 }
@@ -3171,52 +3171,52 @@ inline int BetaMaster::GetOverlayFlags(int p) {
     return f;
 }
 
-inline void BetaMaster::OnCarHitVolume(RaceCarRec* rc, int type, void* other) {
+inline void BetaMaster::OnCarHitVolume(RaceCarRec* race_car, int type, void* other) {
     if (type == 1003) {
-        BetaCar* c = CarFor(rc);
-        if (c) {
-            c->meterObj->Bump(rc, type, other);
+        BetaCar* beta_car = CarFor(race_car);
+        if (beta_car) {
+            beta_car->meterObj->Bump(race_car, type, other);
         }
     }
 }
 
-inline void BetaMaster::OnCarCrash(RaceCarRec* rc) {
-    BetaCar* c = CarFor(rc);
-    if (c) {
-        c->Wipe();
+inline void BetaMaster::OnCarCrash(RaceCarRec* race_car) {
+    BetaCar* beta_car = CarFor(race_car);
+    if (beta_car) {
+        beta_car->Wipe();
     }
 }
 
-inline void BetaMaster::OnCarContact(RaceCarRec* a, RaceCarRec* b, void* p, const f32* hit) {
+inline void BetaMaster::OnCarContact(RaceCarRec* race_car, RaceCarRec* other_race_car, void* p, const f32* hit) {
     f32 mag = PSVECMag((const Vec*)hit);
     int fa = 1;
     int fb = 1;
-    if (a->car_type == kCarPlayer && b->car_type == kCarPlayer) {
-        f32 sb = b->speed;
-        f32 sa = a->speed;
+    if (race_car->car_type == kCarPlayer && other_race_car->car_type == kCarPlayer) {
+        f32 sb = other_race_car->speed;
+        f32 sa = race_car->speed;
         fa = sa > sb;
         fb = !fa;
     }
     if (fa) {
-        BetaCar* c = CarFor(a);
+        BetaCar* c = CarFor(race_car);
         if (c) {
-            c->meterObj->Hit(mag, b->index);
+            c->meterObj->Hit(mag, other_race_car->index);
         }
     }
     if (fb) {
-        BetaCar* c = CarFor(b);
+        BetaCar* c = CarFor(other_race_car);
         if (c) {
-            c->meterObj->Hit(mag, a->index);
+            c->meterObj->Hit(mag, race_car->index);
         }
     }
 }
 
-inline void BetaMaster::OnCarFinish(RaceCarRec* rc, int idx) {
-    BetaCar* c = CarFor(rc);
-    if (c) {
-        c->Finish(rc);
+inline void BetaMaster::OnCarFinish(RaceCarRec* race_car, int idx) {
+    BetaCar* beta_car = CarFor(race_car);
+    if (beta_car) {
+        beta_car->Finish(race_car);
     }
-    int i = rc->index;
+    int i = race_car->index;
     if (coins.enabled) {
         coins.cars[i].active = 0;
     }
@@ -3240,10 +3240,10 @@ inline int BetaMaster::HandleKey(int p, int key) {
 
 inline void BetaMaster::DrawGround(void) {
     int car = GetViewCar(GetCurrentViewIndex());
-    BetaCar* c = &cars[car];
-    if (c) {
+    BetaCar* beta_car = &cars[car];
+    if (beta_car) {
         // Unused in retail too: only the tests leading to it are left (what it fed is unproven; as in DrawEffects).
-        int on = c->IsMeterFull();
+        int on = beta_car->IsMeterFull();
     }
     u32 col = kRed;
     for (int i = 0; i < puddles.a.count; i++) {
@@ -3271,8 +3271,8 @@ struct Xform {
 };
 
 extern "C" {
-void DrawModelWithTexture(s32 model, const Xform* m, s32 tex);
-void DrawWholeModel(s32 model, const Xform* m);
+void DrawModelWithTexture(s32 model, const Xform* frame, s32 tex);
+void DrawWholeModel(s32 model, const Xform* frame);
 f32 GetPickupColorPulse(void);
 }
 
@@ -3283,18 +3283,18 @@ inline void DrawSpin(const VPos& pos, const Xform* m);
 
 // Draws a big pickup while the player's meter is full. With Draw's body it is over the inline budget, so its calls stay
 // calls. Name unproven.
-inline void BetaMaster::DrawBig(Pickup* p, int on) {
-    if (NearZero(p->respawn) && on && p->big) {
-        p->Draw(LerpColor(p->GetPalette()->c[1], p->GetPalette()->c[0], GetPickupColorPulse()));
+inline void BetaMaster::DrawBig(Pickup* pickup, int on) {
+    if (NearZero(pickup->respawn) && on && pickup->big) {
+        pickup->Draw(LerpColor(pickup->GetPalette()->c[1], pickup->GetPalette()->c[0], GetPickupColorPulse()));
     }
 }
 
 inline void BetaMaster::DrawEffects(void) {
     int car = GetViewCar(GetCurrentViewIndex());
     if (IsCarActive(car)) {
-        BetaCar* c = &cars[car];
-        if (c) {
-            int on = c->IsMeterFull();
+        BetaCar* beta_car = &cars[car];
+        if (beta_car) {
+            int on = beta_car->IsMeterFull();
             for (int i = 0; i < stars.a.count; i++) {
                 DrawBig(stars[i], on);
             }
@@ -3507,18 +3507,18 @@ inline void BetaMaster::DrawOverlay(int view) const {
     }
     (GetViewCount() == 2 ? gBetaLayout2Player : gBetaLayout)->Edit();
     {
-        const BetaCar* c = &cars[GetViewCar(view)];
-        if (c) {
-            c->DrawHud(GetViewCount() == 2 ? gBetaLayout2Player : gBetaLayout, view);
+        const BetaCar* beta_car = &cars[GetViewCar(view)];
+        if (beta_car) {
+            beta_car->DrawHud(GetViewCount() == 2 ? gBetaLayout2Player : gBetaLayout, view);
             DrawAwardPopup(0);
         }
     }
 }
 
 inline void BetaMaster::DrawReplayOverlay(int view) {
-    BetaCar* c = &cars[GetViewCar(view)];
-    if (c) {
-        c->DrawResults(GetViewCount() == 2 ? gBetaLayout2Player : gBetaLayout, view);
+    BetaCar* beta_car = &cars[GetViewCar(view)];
+    if (beta_car) {
+        beta_car->DrawResults(GetViewCount() == 2 ? gBetaLayout2Player : gBetaLayout, view);
     }
 }
 
@@ -3593,16 +3593,16 @@ TextElem* GetLapBody(int);
 TextElem* GetLapBody1(int);
 void DrawPlayerLapCounter(int, int, int);
 extern "C" {
-f32 GetTextElemWidth(const TextElem* e, const char* text);  // text width
+f32 GetTextElemWidth(const TextElem* item, const char* text);  // text width
 }
 
 
 static inline ILayout* Overlay(void) { return GetViewCount() == 2 ? gBetaLayout2Player : gBetaLayout; }
 
-static inline void Blend(const TextElem* a, const TextElem* b, const char* text, f32 t, ILayout* l) {
-    DrawBlendedTextElement(a, b, text, t);
+static inline void Blend(const TextElem* text_elem, const TextElem* other_text_elem, const char* text, f32 t, ILayout* l) {
+    DrawBlendedTextElement(text_elem, other_text_elem, text, t);
 }
-static inline f32 Width(TextElem* e, const char* text, ILayout* l) { return GetTextElemWidth(e, text); }
+static inline f32 Width(TextElem* text_elem, const char* text, ILayout* l) { return GetTextElemWidth(text_elem, text); }
 
 static inline f32 Ease(f32 t) {
     if (t < kBetaNegativeOne) {
@@ -3630,7 +3630,7 @@ inline int BetaMaster::DrawIntro(int view) {
     f32 end2 = full1 - 0.15f;
     f32 in2 = end2 - 0.8f;
     f32 full2 = in2 - 0.3f;
-    TextElem* h0 = Overlay()->Find("intro_head_0");
+    TextElem* text_elem = Overlay()->Find("intro_head_0");
     TextElem* h1 = Overlay()->Find("intro_head_1");
     if (t < full2) {
         UpdateDashHelper();
@@ -3641,9 +3641,9 @@ inline int BetaMaster::DrawIntro(int view) {
         TextElem* body = Overlay()->Find("star_body_0");
         TextElem* denom = Overlay()->Find("score_denominator");
         DrawScoreOverlays(GetViewCar(view), 0);
-        if (h0 && h1 && body && denom) {
+        if (text_elem && h1 && body && denom) {
             char buf[0x14];
-            Blend(h0, h1, GetLocalizedString("PreRaceOverlay:STARS_NEEDED"), Ease(k), Overlay());
+            Blend(text_elem, h1, GetLocalizedString("PreRaceOverlay:STARS_NEEDED"), Ease(k), Overlay());
             FormatIntegerBuffer(buf, sizeof(buf), GetCurrentGradeThreshold());
             {
                 TextElem e = *body;
@@ -3662,11 +3662,11 @@ inline int BetaMaster::DrawIntro(int view) {
         k = LerpRange(in1, full1, 0.0f, 1.0f, t);
         body = Overlay()->Find("time_body_0");
         limit = Overlay()->Find("time_limit");
-        if (h0 && h1 && body && limit) {
+        if (text_elem && h1 && body && limit) {
             f32 left = 0.0f > timer.limit - timer.now ? 0.0f : timer.limit - timer.now;
             TextElem e;
             InterpolateTextElement(&e, body, limit, Ease(k));
-            Blend(h0, h1, GetLocalizedString("PreRaceOverlay:TIME_LIMIT"), Ease(k), Overlay());
+            Blend(text_elem, h1, GetLocalizedString("PreRaceOverlay:TIME_LIMIT"), Ease(k), Overlay());
             FormatTimeDisplay(&e, left);
         }
     }
@@ -3677,7 +3677,7 @@ inline int BetaMaster::DrawIntro(int view) {
         if (h1 && h1 && body && unit) {
             s32 laps;
             char buf[0x14];
-            Blend(h0, h1, GetLocalizedString("PreRaceOverlay:NUMBER_OF_LAPS"), Ease(k), Overlay());
+            Blend(text_elem, h1, GetLocalizedString("PreRaceOverlay:NUMBER_OF_LAPS"), Ease(k), Overlay());
             laps = GetRaceProgress()->laps;
             FormatIntWithPrefix(buf, sizeof(buf), laps);
             {
@@ -3696,16 +3696,16 @@ inline f32 BetaMaster::GetIntroTime(void) { return GetNumPlayers() == 2 ? 5.0f :
 
 inline void BetaMaster::FillResults(ZoneResults* r) {
     RaceResults* res = (RaceResults*)r;
-    BetaCar* c;
+    BetaCar* beta_car;
     int i;
     GameMode::FillDefaultResults(r);
     DebugPrint("BetaRace: FillResults");
-    c = cars;
+    beta_car = cars;
     for (i = 0; i < gCarBodyCount; i++) {
-        s32 t = c->result.total;
+        s32 t = beta_car->result.total;
         res->e[i].score = t;
         DebugPrint("  car %d scored %d", i, t);
-        c++;
+        beta_car++;
     }
 }
 
@@ -3719,14 +3719,14 @@ void DrawPickups(void);
 }
 
 inline int BetaMaster::IsDone(void) const {
-    RaceCarRec** it = gCarBodies;
+    RaceCarRec** race_car_slot = gCarBodies;
     int r;
     int any = 0;
     for (int i = 0; i < GetRacerCount(); i++) {
-        if ((*it)->car_type == kCarPlayer && IsCarActive(i)) {
+        if ((*race_car_slot)->car_type == kCarPlayer && IsCarActive(i)) {
             any = 1;
         }
-        it++;
+        race_car_slot++;
     }
     r = 0;
     if (!any && HasGreenFlagStarted()) {
@@ -3773,7 +3773,7 @@ extern "C" {
 // Where a car's sound plays: shared mix (0) or routed to that player's own output (2); sound.cpp tests it as a flag.
 enum SoundRoute { SOUND_ROUTE_MIX = 0, SOUND_ROUTE_PLAYER = 2 };
 void RouteSoundToPlayer(GameSound* s, int car, SoundRoute route);
-void StartCarTurbo(RaceCarRec* rc);
+void StartCarTurbo(RaceCarRec* car);
 }
 
 
@@ -3826,24 +3826,24 @@ inline void BetaCar::Reset(void) {
     maxBoosts = 1;
     meterObj->vf0C();
     {
-        CarHud* h = hud;
+        CarHud* car_hud = hud;
         SoundRoute pan;
         {
-            StuntIter it(&h->pending, 0);
+            StuntIter it(&car_hud->pending, 0);
             for (; it.Valid(); it.Next()) {
                 it->age = 1000.0f;
                 it->elapsed = 0.0f;
                 it.Remove();
-                h->free.PushBack(it.Get());
+                car_hud->free.PushBack(it.Get());
             }
         }
-        if (h->current) {
-            h->free.PushBack(h->current);
-            h->current = 0;
+        if (car_hud->current) {
+            car_hud->free.PushBack(car_hud->current);
+            car_hud->current = 0;
         }
         pan = IsReplayScreenActive() ? SOUND_ROUTE_MIX : SOUND_ROUTE_PLAYER;
-        if (h->bigSnd) {
-            RouteSoundToPlayer(h->bigSnd, h->racer, pan);
+        if (car_hud->bigSnd) {
+            RouteSoundToPlayer(car_hud->bigSnd, car_hud->racer, pan);
         }
     }
     bA8 = 0;
@@ -3902,35 +3902,35 @@ GameSound* CreateSoundDash(const char* name, int flags, int car, int pan);  // 3
 Meter* CreateTrackerArray(CarHud* hud, int car, f32* hispeed);
 }
 
-static inline void InitCarHud(CarHud* h, int car, int acar) {
+static inline void InitCarHud(CarHud* car_hud, int car, int acar) {
     int i;
     const char* big;
     const char* bonus = "fcount.sfx";
     big = "cheerhit.sfx";
     for (i = 0; i < 16; i++) {
-        StuntEvent* e = &h->pool[i];
-        e->hud = h;
-        e->car = car;
-        h->free.PushFront(e);
+        StuntEvent* event = &car_hud->pool[i];
+        event->hud = car_hud;
+        event->car = car;
+        car_hud->free.PushFront(event);
     }
-    h->current = 0;
-    h->played = 0;
-    h->racer = car;
+    car_hud->current = 0;
+    car_hud->played = 0;
+    car_hud->racer = car;
     if (acar) {
-        h->bonusSnd = 0;
+        car_hud->bonusSnd = 0;
     } else {
-        h->bonusSnd = CreateSoundDash(bonus, 1, car, 0);
+        car_hud->bonusSnd = CreateSoundDash(bonus, 1, car, 0);
     }
-    if (h->bonusSnd) {
-        h->bonusSnd->SetVolume(1.0f);
+    if (car_hud->bonusSnd) {
+        car_hud->bonusSnd->SetVolume(1.0f);
     }
     if (acar) {
-        h->bigSnd = 0;
+        car_hud->bigSnd = 0;
     } else {
-        h->bigSnd = CreateSoundDash(big, 1, car, 2);
+        car_hud->bigSnd = CreateSoundDash(big, 1, car, 2);
     }
-    if (h->bigSnd) {
-        h->bigSnd->SetVolume(1.0f);
+    if (car_hud->bigSnd) {
+        car_hud->bigSnd->SetVolume(1.0f);
     }
 }
 
@@ -4028,31 +4028,31 @@ inline void BetaMaster::a1(void) {
     }
 }
 
-inline void BetaMaster::b2Body(StuntEvt* e, int car) {
+inline void BetaMaster::b2Body(StuntEvt* event, int car) {
     bool turbo;
     int i;
     u8* f;
-    Pickup* t;
-    BetaCar* bc;
+    Pickup* pickup;
+    BetaCar* beta_car;
     s32 h;
     if (cars[car].IsMeterFull()) {
         for (i = 0; i < stars.a.count; i++) {
             h = stars.a.data[i]->object_handle;
-            if (h == e->Id()) {
-                t = stars.a.data[i];
-                if ((f32)__fabs(t->respawn) <= __float_epsilon[0] &&
+            if (h == event->Id()) {
+                pickup = stars.a.data[i];
+                if ((f32)__fabs(pickup->respawn) <= __float_epsilon[0] &&
                     FAbs(gCarBodies[car]->damage) <= __float_epsilon[0] && !IsTutorialDone()) {
-                    t->hit[car] = 1;
+                    pickup->hit[car] = 1;
                 }
             }
         }
     }
-    if (e->Type() == 's') {
-        bc = &cars[car];
-        f = &bc->bA8;
+    if (event->Type() == 's') {
+        beta_car = &cars[car];
+        f = &beta_car->bA8;
         turbo = gCarBodies[car]->turboTimeLeft > __float_epsilon[0];
         if (f[0]) {
-            bc->meterObj->Crash(gCarBodies[bc->id]);
+            beta_car->meterObj->Crash(gCarBodies[beta_car->id]);
         }
         if (f[1]) {
             cars[car].Wipe();
@@ -4066,52 +4066,52 @@ inline void BetaMaster::b2Body(StuntEvt* e, int car) {
                 f[1] = 1;
             }
         }
-        cars[car].meterObj->Land(gCarBodies[bc->id]);
+        cars[car].meterObj->Land(gCarBodies[beta_car->id]);
     }
 }
 
-inline void BetaMaster::b2(StuntEvt* e, int car) { b2Body(e, car); }
+inline void BetaMaster::b2(StuntEvt* event, int car) { b2Body(event, car); }
 
 /* Helper name unproven */
-static inline f32 TakePoints(Token* t, Body* b) {
-    if (b == t->body && t->active) {
-        t->active = 0;
-        t->Hide();
-        return t->body->Desc()->GetFloat("points", 10.0f);
+static inline f32 TakePoints(Token* token, Body* body) {
+    if (body == token->body && token->active) {
+        token->active = 0;
+        token->Hide();
+        return token->body->Desc()->GetFloat("points", 10.0f);
     }
     return 0.0f;
 }
 
 /* Helper name unproven */
-static inline int TakeInv(Token* t, Body* b, int car) {
-    if (b == t->body && t->active) {
-        RaceCarRec* r2 = GetRaceCarRec(car);
-        if (r2) {
+static inline int TakeInv(Token* token, Body* body, int car) {
+    if (body == token->body && token->active) {
+        RaceCarRec* race_car = GetRaceCarRec(car);
+        if (race_car) {
             PickupEvent ev;
-            const f32* p = b->Pos();
+            const f32* p = body->Pos();
             ev.pos[0] = p[0];
             ev.pos[1] = p[1];
             ev.pos[2] = p[2];
-            ev.vel[0] = r2->vel.x;
-            ev.vel[1] = r2->vel.y;
-            ev.vel[2] = r2->vel.z;
-            ev.heading = r2->hint[0];
+            ev.vel[0] = race_car->vel.x;
+            ev.vel[1] = race_car->vel.y;
+            ev.vel[2] = race_car->vel.z;
+            ev.heading = race_car->hint[0];
             ev.sfx = 0x96;
             AppendPhysEvent(10, &ev, sizeof(ev));
         }
-        t->active = 0;
-        t->Hide();
+        token->active = 0;
+        token->Hide();
         return 1;
     }
     return 0;
 }
 
-inline void BetaMaster::c2(Body* b, int car) {
+inline void BetaMaster::c2(Body* body, int car) {
     int i;
-    RaceCarRec* rc = GetRaceCarRec(car);
-    if (rc && (f32)__fabs(rc->damage) <= __float_epsilon[0] && IsCarActive(car) && !IsTutorialDone() && rc->car_type == kCarPlayer) {
+    RaceCarRec* race_car = GetRaceCarRec(car);
+    if (race_car && (f32)__fabs(race_car->damage) <= __float_epsilon[0] && IsCarActive(car) && !IsTutorialDone() && race_car->car_type == kCarPlayer) {
         for (i = 0; i < bumps.a.count; i++) {
-            f32 pts = TakePoints(bumps.a.data[i], b);
+            f32 pts = TakePoints(bumps.a.data[i], body);
             if (pts > 0.5f) {
                 if (coinSnd) {
                     RouteSoundToPlayer(coinSnd, car, SOUND_ROUTE_MIX);
@@ -4122,23 +4122,23 @@ inline void BetaMaster::c2(Body* b, int car) {
         }
         int j;
         for (j = 0; j < bumps2.a.count; j++) {
-            if (TakeInv(bumps2.a.data[j], b, car)) {
+            if (TakeInv(bumps2.a.data[j], body, car)) {
                 if (starSnd) {
                     RouteSoundToPlayer(starSnd, car, IsReplayScreenActive() ? SOUND_ROUTE_MIX : SOUND_ROUTE_PLAYER);
                     starSnd->Play();
                 }
-                StartCarTurbo(rc);
+                StartCarTurbo(race_car);
                 TutorialEvent(3, car, 0);
             }
         }
     }
 }
 
-inline void BetaMaster::c0(Body* b) {
-    if (b->Desc()->Has("points")) {
-        bumps.Push(new ("pointtoken") PointToken(b));
-    } else if (b->Desc()->Has("invincibility")) {
-        bumps2.Push(new ("inv_token") InvToken(b));
+inline void BetaMaster::c0(Body* body) {
+    if (body->Desc()->Has("points")) {
+        bumps.Push(new ("pointtoken") PointToken(body));
+    } else if (body->Desc()->Has("invincibility")) {
+        bumps2.Push(new ("inv_token") InvToken(body));
     }
 }
 

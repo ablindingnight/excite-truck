@@ -41,7 +41,7 @@ public:
     virtual int IsRigidBody(void);          // 0x40
     virtual int IsActive(void);          // 0x44
     void Transform(void);  // the worker Update calls
-    void AddShape(CollShape* s);
+    void AddShape(CollShape* shape);
     void Xform(RVec3* out, const RVec3* in);
     // Inline accessors defined in ball.cpp after their first use (retail's weak copies sit there, 0x8017EAF4/0x8017EB04).
     const s16* Hint(void);

@@ -15,14 +15,14 @@
 // Camera: common.h's PlainValMatrix.
 extern "C" {
 int HasTextBuffer(void);
-void SetGTextDrawing(int on);
+void SetGTextDrawing(int drawing);
 void QueueText(const char* text, u32 color, int flags, int unk, f32 x, f32 y, f32 scale);
 void RenderTextWithOutline(void);
 void DrawColoredText(const char* text, int font, f32 x, f32 y, u32 color, int flags, f32 scale, f32 z, f32 alpha);
 s32 gTextGetFont(const char* name);  // load font
 void ReleaseGTextFont(s32 font);
 int GetGTextFontHeight(int font);
-void ResetTransformMatrix(PlainValMatrix* cam);
+void ResetTransformMatrix(PlainValMatrix* xform);
 }
 
 extern s32 gScreenWidth;  // screen width

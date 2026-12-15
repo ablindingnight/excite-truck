@@ -195,11 +195,11 @@ void LoadMorphAndRegionData(void) {
         ValueTable* morph = TryLoadValueTable("mmorph.val");
         if (morph) {
             CreateMorphGroupFromKey(&gMorphGroups, morph->FindChild("morph_groups"), "morph_group", regions);
-            ValueTable* wl = TryLoadValueTable("wlmodels.val");
-            if (wl) {
-                LoadOmlLists(&gOverlayModelLists, wl->FindChild("oml_lists"), kOverlay, 0);
+            ValueTable* table = TryLoadValueTable("wlmodels.val");
+            if (table) {
+                LoadOmlLists(&gOverlayModelLists, table->FindChild("oml_lists"), kOverlay, 0);
                 LinkGroupsToLists();
-                FreeValueTable(wl);
+                FreeValueTable(table);
             }
             FreeValueTable(morph);
         }

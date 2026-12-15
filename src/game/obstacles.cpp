@@ -286,7 +286,7 @@ extern f32 __float_epsilon[];      // FLT_EPSILON
 struct PolyPlane;
 extern "C" {
 ObMesh* LoadModelInfo(const char* name);
-void ReleaseModelInfo(ObMesh* m);
+void ReleaseModelInfo(ObMesh* model);
 void RegisterPathClient(Obstacle* ob, const char* id, const char* path);
 }
 
@@ -467,22 +467,22 @@ void Obstacle::Init(BodyDesc* d) {
     }
     case 10: {
         ObPlane* out;
-        ValueTable* t;
+        ValueTable* table;
         int n;
         int i;
-        ValueNode* e;
+        ValueNode* node;
         ValueNode* ext;
         ObPlane pl[8];
-        t = LoadValueTable((const char*)&q->a);
+        table = LoadValueTable((const char*)&q->a);
         n = 0;
-        ext = t->FindChild("extents");
+        ext = table->FindChild("extents");
         RVec3 lo = ext->GetVec3("min");
         RVec3 hi = ext->GetVec3("max");
         out = pl;
-        for (i = 0; (e = t->GetChild(i)) != 0; i++) {
-            if (strcmp(e->GetName(), "plane") == 0) {
-                ValVec3 nv = e->GetVec3("n");
-                f32 d = e->GetFloat("k");
+        for (i = 0; (node = table->GetChild(i)) != 0; i++) {
+            if (strcmp(node->GetName(), "plane") == 0) {
+                ValVec3 nv = node->GetVec3("n");
+                f32 d = node->GetFloat("k");
                 out->x = nv.x;
                 out->y = nv.y;
                 out->z = nv.z;
@@ -491,7 +491,7 @@ void Obstacle::Init(BodyDesc* d) {
                 out++;
             }
         }
-        FreeValueTable(t);
+        FreeValueTable(table);
         shape = (CollShape*)new ("polyvol") PolyShape(&mtx, (const PolyPlane*)pl, n, &lo, &hi, k, skin);
         this->u221 = 1;
         corners = 0;
@@ -937,7 +937,7 @@ struct FencePin {
 };
 
 extern "C" {
-void SetRagdollShapeParams(u8* p, f32 r, u32 a, u32 b);
+void SetRagdollShapeParams(u8* ragdoll, f32 r, u32 a, u32 b);
 void InitPSys(s32 sys, int nv, FenceVert* v, int ne, FenceEdge* e, int np, FencePin* pins);
 
 // Once the last fence pole of the course has registered, builds the rope cloth that joins them: one particle

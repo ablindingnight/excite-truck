@@ -261,13 +261,13 @@ f32 GetOrbitRaceLength(const void* race) {
 // Original helper structure and name unconfirmed.
 static inline void ReadRoles(ValueNode* table) {
     int i;
-    ValueNode* n;
-    for (i = 0; (n = table->GetChildAt(i)) != 0; i++) {
-        if (strcmp(n->GetName(), "role") == 0) {
+    ValueNode* node;
+    for (i = 0; (node = table->GetChildAt(i)) != 0; i++) {
+        if (strcmp(node->GetName(), "role") == 0) {
             Role* r = &gOrbitRoles.data[gOrbitRoles.count++];
-            f32 cycle = n->GetFloat("cycle_t");
-            f32 max = n->GetFloat("max_lon");
-            r->min = n->GetFloat("min_lon");
+            f32 cycle = node->GetFloat("cycle_t");
+            f32 max = node->GetFloat("max_lon");
+            r->min = node->GetFloat("min_lon");
             r->max = max;
             r->half = cycle / 2.0f;
             r->owner = -1;
@@ -284,7 +284,7 @@ void LoadOrbitRoles(ValueNode* table) {
 void LoadOrbitConfigParams(ValueNode* table) {
     const char* s;
     f32 v;
-    ValueNode* sf;
+    ValueNode* node;
     ValueNode* c = table->FindChild("config");
     gOrbitConfigParams.switchLon = c->GetFloat("switchline_lon");
     gOrbitConfigParams.crazyLon = c->GetFloat("crazyline_lon");
@@ -310,17 +310,17 @@ void LoadOrbitConfigParams(ValueNode* table) {
     gOrbitConfigParams.holdCycle = c->GetBool("hold_cycle_when_deviant", 1);
     gOrbitConfigParams.trackSpeed = c->GetBool("track_player_speed", 1);
     gOrbitConfigParams.turboTap = c->GetBool("turbo_tap_enabled", 0);
-    sf = c->FindChild("speedfactor");
-    gOrbitConfigParams.minLon = sf->GetFloat("min_lon");
-    gOrbitConfigParams.minSf = sf->GetFloat("min_sf");
-    gOrbitConfigParams.maxLon = sf->GetFloat("max_lon");
-    gOrbitConfigParams.maxSf = sf->GetFloat("max_sf");
-    gOrbitConfigParams.setFreq = sf->GetFloat("set_freq");
-    gOrbitConfigParams.setSpeed = sf->GetFloat("set_speed");
-    gOrbitConfigParams.minCloseLon = sf->GetFloat("min_close_lon", -100.0f);
-    gOrbitConfigParams.maxCloseLon = sf->GetFloat("max_close_lon", 300.0f);
-    gOrbitConfigParams.minCloseSf = sf->GetFloat("min_close_sf", 0.85f);
-    gOrbitConfigParams.maxCloseSf = sf->GetFloat("max_close_sf", 1.25f);
+    node = c->FindChild("speedfactor");
+    gOrbitConfigParams.minLon = node->GetFloat("min_lon");
+    gOrbitConfigParams.minSf = node->GetFloat("min_sf");
+    gOrbitConfigParams.maxLon = node->GetFloat("max_lon");
+    gOrbitConfigParams.maxSf = node->GetFloat("max_sf");
+    gOrbitConfigParams.setFreq = node->GetFloat("set_freq");
+    gOrbitConfigParams.setSpeed = node->GetFloat("set_speed");
+    gOrbitConfigParams.minCloseLon = node->GetFloat("min_close_lon", -100.0f);
+    gOrbitConfigParams.maxCloseLon = node->GetFloat("max_close_lon", 300.0f);
+    gOrbitConfigParams.minCloseSf = node->GetFloat("min_close_sf", 0.85f);
+    gOrbitConfigParams.maxCloseSf = node->GetFloat("max_close_sf", 1.25f);
     gOrbitConfigParams.speedAdjust = GetDifficultyFloat("orbit_speed_adjust");
     gOrbitConfigParams.distAdjust = GetDifficultyFloat("orbit_player_dist_adjust");
     gOrbitConfigParams.turtleTime = c->GetFloat("turtle_enable_time", 45.0f);
@@ -329,13 +329,13 @@ void LoadOrbitConfigParams(ValueNode* table) {
 }
 
 void LoadOrbitTable(void) {
-    ValueTable* t = LoadValueTable("orbit.val");
+    ValueTable* table = LoadValueTable("orbit.val");
     const char* name = GetDifficultyTuningString("orbit_table");
     DebugPrint("orbit: loading from subtable \"%s\"", name);
-    ValueNode* n = t->FindChild(name);
-    LoadOrbitRoles(n);
-    LoadOrbitConfigParams(n);
-    FreeValueTable(t);
+    ValueNode* node = table->FindChild(name);
+    LoadOrbitRoles(node);
+    LoadOrbitConfigParams(node);
+    FreeValueTable(table);
 }
 
 Role* AcquireOrbitRole(s32 id) {

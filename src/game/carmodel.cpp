@@ -142,9 +142,9 @@ void* GetPhysMessagePhobs(void);
 ModelInfo* GetModelInfo(s32 model);
 void mrModelUnload(s32 model);
 s32 mrModelLoad(const char* name, s32 inst, const char* prefix);
-void DrawModelMasked(s32 model, const VecMatrix* f, s32 mat, u32 mask);
-void DrawModelShadowVolume(s32 model, const VecMatrix* f, u32 mask, f32 t);
-u32 ParseHexMask(const char* s);
+void DrawModelMasked(s32 model, const VecMatrix* mtx, s32 mat, u32 mask);
+void DrawModelShadowVolume(s32 model, const VecMatrix* frame, u32 mask, f32 t);
+u32 ParseHexMask(const char* name);
 s32 mrCreateBoneVectorCommand(int a, void* p, s32 n);
 s32 mrCreateBoneVectorWordCommand(int a, void* p, s32 n, int b, BoneArg* c, int d);
 const VecMatrix* GetCameraMatrix(void);
@@ -210,15 +210,15 @@ u32* GetCarDiffuseLightColor(void) { return &gCarLighting.c1; }
 
 #include "game/trigf.h"
 
-void ParseGaugeDefinition(Gauge* g, ValueNode* n, s32 model, const char* name, f32 scale, f32 offset, const f32* src) {
+void ParseGaugeDefinition(Gauge* g, ValueNode* node, s32 model, const char* name, f32 scale, f32 offset, const f32* src) {
     g->src = src;
-    if (!n->Has(name)) {
+    if (!node->Has(name)) {
         g->bone = 0;
         return;
     }
     f32 cx = 0.0f;
     f32 cy = 0.0f;
-    if (sscanf(n->GetValue(name), "%f, %f", &cx, &cy) != 2) {
+    if (sscanf(node->GetValue(name), "%f, %f", &cx, &cy) != 2) {
         GamePanic("%s: bad format", name);
     }
     g->bone = CreateJoint(model, name, -1);
@@ -226,13 +226,13 @@ void ParseGaugeDefinition(Gauge* g, ValueNode* n, s32 model, const char* name, f
     for (; g->count < 8; g->count++) {
         char key[32];
         SafeSprintf(key, 32, "%s%d", name, g->count + 1);
-        if (!n->Has(key)) {
+        if (!node->Has(key)) {
             break;
         }
         GaugePair* p = &g->pairs[g->count];
         f32 x = 0.0f;
         f32 y = 0.0f;
-        if (sscanf(n->GetValue(key), "%f %f,%f", &p->val, &x, &y) != 3) {
+        if (sscanf(node->GetValue(key), "%f %f,%f", &p->val, &x, &y) != 3) {
             GamePanic("gauge %s: bad format", key);
         }
         p->angle = Atan2F(x - cx, -(y - cy));
@@ -277,9 +277,9 @@ void DrawGauge(Gauge* g, const VecMatrix* f) {
     }
 }
 
-void SetupNeedleSliderFromNodes(NeedleSlider* s, ValueNode* n, const char* name, const f32* src, f32 scale, f32 offset) {
+void SetupNeedleSliderFromNodes(NeedleSlider* s, ValueNode* node, const char* name, const f32* src, f32 scale, f32 offset) {
     s->src = src;
-    ValueNode* c = n->FindChild(name);
+    ValueNode* c = node->FindChild(name);
     if (c) {
         ValVec3 p0 = c->GetVec3("val1");
         ValVec3 p1 = c->GetVec3("val2");
@@ -824,22 +824,22 @@ f32 GetWheelTireRadius(CarModel* m, int i) { return GetTireRadius(m->wheels[i]);
 void LoadCarModelDetails(CarModel* m, const char* name, s32 x, s32 inst, const char* dir) {
     char path[256];
     SafeSprintf(path, 256, "%s.car/lod.val", name);
-    ValueTable* t = LoadValueTable(path);
-    ValueNode* n;
+    ValueTable* table = LoadValueTable(path);
+    ValueNode* node;
     int k = 4;
     do {
         char key[64];
         SafeSprintf(key, 64, "detail%d", k + 1);
-        n = t->FindChild(key);
+        node = table->FindChild(key);
         k--;
-    } while (!n && k >= 0);
-    if (!n) {
+    } while (!node && k >= 0);
+    if (!node) {
         GamePanic("Can't get detail table for %s", name);
     }
-    ValueNode* use = (ValueNode*)t->FindChild(n->GetValue("use"));
-    m->minLod = n->GetIntValue("min");
-    n->GetFloat("scale");
-    m->mirrorLod = n->GetIntValue("mirror");
+    ValueNode* use = (ValueNode*)table->FindChild(node->GetValue("use"));
+    m->minLod = node->GetIntValue("min");
+    node->GetFloat("scale");
+    m->mirrorLod = node->GetIntValue("mirror");
     if (m->mirrorLod < m->minLod) {
         m->minLod = m->mirrorLod;
     }
@@ -870,8 +870,8 @@ void LoadCarModelDetails(CarModel* m, const char* name, s32 x, s32 inst, const c
     if (m->mirrorLod >= m->numLods) {
         m->mirrorLod = m->numLods - 1;
     }
-    if (t->HasChild("shadow")) {
-        ValueNode* sh = t->FindChild("shadow");
+    if (table->HasChild("shadow")) {
+        ValueNode* sh = table->FindChild("shadow");
         const char* sm = sh->GetValue("model");
         int i;
         for (i = 0; i < 16; i++) {
@@ -887,8 +887,8 @@ void LoadCarModelDetails(CarModel* m, const char* name, s32 x, s32 inst, const c
         }
         m->numShadows = i;
         if (i > 0) {
-            ModelInfo* mi = GetModelInfo(m->shadows[0].model);
-            m->shadowRadius = mi->radius + PSVECMag(&mi->center);
+            ModelInfo* info = GetModelInfo(m->shadows[0].model);
+            m->shadowRadius = info->radius + PSVECMag(&info->center);
             RegisterShadowCaster(m);
         } else {
             m->shadowRadius = 0.0f;
@@ -896,7 +896,7 @@ void LoadCarModelDetails(CarModel* m, const char* name, s32 x, s32 inst, const c
     } else {
         m->numShadows = 0;
     }
-    FreeValueTable(t);
+    FreeValueTable(table);
     char cm[32];
     SafeSprintf(cm, 32, "%sc.mod", mdl);
     if (!ResourceExists(cm)) {
@@ -968,23 +968,23 @@ void CreateCarWheels(CarModel* m, Racer* r) {
 void LoadXrayModelData(CarModel* m, Racer* r, const char* name, const char* dir) {
     char p[256];
     SafeSprintf(p, 256, "%s.car/efxmesh.val", name);
-    ValueTable* t = TryLoadValueTable(p);
-    if (t && t->HasChild("boneset")) {
-        ValueNode* b = t->FindChild("boneset");
+    ValueTable* table = TryLoadValueTable(p);
+    if (table && table->HasChild("boneset")) {
+        ValueNode* node = table->FindChild("boneset");
         char mp[256];
-        SafeSprintf(mp, 256, "%s.car/%s", name, b->GetValue("model_name"));
+        SafeSprintf(mp, 256, "%s.car/%s", name, node->GetValue("model_name"));
         m->xray = mrModelLoad(mp, 0, dir);
-        m->facingPos = b->GetIntValue("facing_pos");
-        m->facingNeg = b->GetIntValue("facing_neg");
-        m->xrayBones = b->GetIntValue("num_bones");
-        if (b->Has("group_mask")) {
-            m->suspGroup = ParseHexMask(b->GetValue("group_mask"));
+        m->facingPos = node->GetIntValue("facing_pos");
+        m->facingNeg = node->GetIntValue("facing_neg");
+        m->xrayBones = node->GetIntValue("num_bones");
+        if (node->Has("group_mask")) {
+            m->suspGroup = ParseHexMask(node->GetValue("group_mask"));
         } else {
             m->suspGroup = 0xFFFFFFFF;
         }
-        m->xrayMask = 1 << b->GetIntValue("suspension_group");
-        SafeSprintf(r->xrayMesh, 32, "%s.car/%s", name, b->GetValue("mesh_name"));
-        FreeValueTable(t);
+        m->xrayMask = 1 << node->GetIntValue("suspension_group");
+        SafeSprintf(r->xrayMesh, 32, "%s.car/%s", name, node->GetValue("mesh_name"));
+        FreeValueTable(table);
     } else {
         m->xray = -1;
         m->xrayBones = 0;
@@ -1004,15 +1004,15 @@ f32 gVoltGaugeValue = 12.3f;  // battery volts
 void InitializeDashboardGauges(CarModel* m, u8* data) {
     m->car = (CarDrawView*)(data + m->offset);
     SetCarDrawState(m->index, (CarDrawState*)m->car);  // CarDrawView = carbody.h CarDrawState
-    ValueNode* ch = m->res->values->FindChild("Chassis");
-    ParseGaugeDefinition(&m->volts, ch, m->chassis, "volt_gauge", 1.0f, 0.0f, &gVoltGaugeValue);
-    ParseGaugeDefinition(&m->speedometer, ch, m->chassis, "speedometer", Mph(1.0f), Mph(0.0f), &m->car->speed);
-    SetupNeedleSliderFromNodes(&m->speedoSlider, ch, "speedo_slider", &m->car->speed, Mph(1.0f), Mph(0.0f));
-    ParseGaugeDefinition(&m->tachometer, ch, m->chassis, "tachometer", 1.0f, 0.0f, &m->car->rpm);
-    ParseGaugeDefinition(&m->oilPressure, ch, m->chassis, "oil_pressure_gauge", 1.0f, 0.0f, &m->car->oilPressure);
-    ParseGaugeDefinition(&m->oilTemp, ch, m->chassis, "oil_temp_gauge", FToK(1.0f), FToK(0.0f), &m->car->oilTemp);
-    ParseGaugeDefinition(&m->waterTemp, ch, m->chassis, "water_temp_gauge", FToK(1.0f), FToK(0.0f), &m->car->waterTemp);
-    ParseGaugeDefinition(&m->fuel, ch, m->chassis, "fuel_gauge", 1.0f, 0.0f, &m->car->fuel);
+    ValueNode* node = m->res->values->FindChild("Chassis");
+    ParseGaugeDefinition(&m->volts, node, m->chassis, "volt_gauge", 1.0f, 0.0f, &gVoltGaugeValue);
+    ParseGaugeDefinition(&m->speedometer, node, m->chassis, "speedometer", Mph(1.0f), Mph(0.0f), &m->car->speed);
+    SetupNeedleSliderFromNodes(&m->speedoSlider, node, "speedo_slider", &m->car->speed, Mph(1.0f), Mph(0.0f));
+    ParseGaugeDefinition(&m->tachometer, node, m->chassis, "tachometer", 1.0f, 0.0f, &m->car->rpm);
+    ParseGaugeDefinition(&m->oilPressure, node, m->chassis, "oil_pressure_gauge", 1.0f, 0.0f, &m->car->oilPressure);
+    ParseGaugeDefinition(&m->oilTemp, node, m->chassis, "oil_temp_gauge", FToK(1.0f), FToK(0.0f), &m->car->oilTemp);
+    ParseGaugeDefinition(&m->waterTemp, node, m->chassis, "water_temp_gauge", FToK(1.0f), FToK(0.0f), &m->car->waterTemp);
+    ParseGaugeDefinition(&m->fuel, node, m->chassis, "fuel_gauge", 1.0f, 0.0f, &m->car->fuel);
 }
 
 /* Helper name unproven: unused, so MWCC drops it but keeps its strings in .data */

@@ -9,7 +9,7 @@
 extern "C" {
 void FreeModelPrims(s32 model);
 void ReleaseModel(s32 inst);
-void mrModelFixup(u8* data, const char* name);
+void mrModelFixup(u8* info, const char* name);
 void BuildModelDisplayLists(s32 model);
 s32 GetOrCreateModelInstance(const char* name, s32 model, int a, int b);
 }

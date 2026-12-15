@@ -224,7 +224,7 @@ static inline void HudXform(HudVec *out, const HudVec *in, const float *m) {
 
 void CarSound::Update() {
     bool boosting;
-    CarBody *v;
+    CarBody *car;
     int underwater;
     CbWheel *wheel;
     bool single;
@@ -257,9 +257,9 @@ void CarSound::Update() {
         float base;
         float t;
         float step;
-        v = vehicle;
-        base = v->usingBoost == 0 ? 0.75f : 0.66f;
-        t = MaxF(MinF(1.0f, InvLerp(base, 0.05f + base, v->engineHeat)), 0.0f);
+        car = vehicle;
+        base = car->usingBoost == 0 ? 0.75f : 0.66f;
+        t = MaxF(MinF(1.0f, InvLerp(base, 0.05f + base, car->engineHeat)), 0.0f);
         step = Lerp(0.0f, 1.0f, t) - boostLevel;
         step = 0.1f < step ? 0.1f : step;
         step = step > -0.1f ? step : -0.1f;
@@ -297,11 +297,11 @@ void CarSound::Update() {
     }
 
     if (manualBoost != 0) {
-        v = vehicle;
-        int enabled = v->usingBoost;
+        car = vehicle;
+        int enabled = car->usingBoost;
         speedAlpha = 1.0f;
         if (enabled) {
-            float x = v->engineHeat;
+            float x = car->engineHeat;
             float level;
             manualBoost->PlayLoop();
             level = 0.75f + 0.75f * (x * x);
@@ -366,12 +366,12 @@ void CarSound::Update() {
     wheel = vehicle->wheels;
     for (k = 0; k < 4; k++) {
         HudVec p;
-        v = vehicle;
+        car = vehicle;
         HudVec *in = (HudVec *)wheel->local;
-        HudXform(&p, in, (float *)&v->mtx);
-        p.x += v->mtx.pos.x;
-        p.y += v->mtx.pos.y;
-        p.z += v->mtx.pos.z;
+        HudXform(&p, in, (float *)&car->mtx);
+        p.x += car->mtx.pos.x;
+        p.y += car->mtx.pos.y;
+        p.z += car->mtx.pos.z;
         if (p.y < GetWaterHeight()) {
             underwater = 1;
             break;
@@ -402,11 +402,11 @@ void CarSound::Update() {
     if (dirtSkid != 0) {
         int shown = 0;
         float spd;
-        v = vehicle;
-        spd = v->speed;
-        if (FAbs(v->damage) <= __float_epsilon[0] && spd > 5.0f && v->airborne > 1 &&
+        car = vehicle;
+        spd = car->speed;
+        if (FAbs(car->damage) <= __float_epsilon[0] && spd > 5.0f && car->airborne > 1 &&
             !underwater) {
-            float dot = FAbs(PSVECDotProduct(&v->vel, (HudVec *)&v->mtx));
+            float dot = FAbs(PSVECDotProduct(&car->vel, (HudVec *)&car->mtx));
             float lim = spd * (FAbs(driftTime) <= __float_epsilon[0] ? 0.35f : 0.15f);
             shown = dot > lim;
             if (shown) {
