@@ -2107,27 +2107,24 @@ void FlatSphereShape::Collide(u8* other) {
 
 void FlatSphereShape::CollideGround(void) {}
 
-// Complete vertical point correction; original helper boundary and name unproven.
-static inline void SetAttachedSphereY(f32* out, f32 radius, f32 attachmentHeight) {
-    *out = *out + (0.06f + radius + attachmentHeight);
-}
-
 // Nothing calls this, so the linker stripped it. It must exist: it is where SphereShape's inline destructor comes out.
 // The parameters are a guess (SphereShape's own).
 AttachedSphereShape::AttachedSphereShape(u32 data, u32 swap) : SphereShape(data, swap) {}
 
 // Re-centres the sphere on its attachment (offset by 0x58 / lift), then refreshes it.
 void AttachedSphereShape::UpdatePosition(void) {
+    f32 radius = this->radius;
     u8* m = this->attach;
+    f32 attachmentHeight = F32(m, 0xC);
     PVec3A t = *(PVec3A*)(m + 0x30);
     const RVec3& ownerOffset = this->owner->offset;
     // Express the attachment point relative to its owner's origin.
-    t.v[0] = t.v[0] - ownerOffset.x;
-    t.v[1] = t.v[1] - ownerOffset.y;
-    t.v[2] = t.v[2] - ownerOffset.z;
+    t.v[0] -= ownerOffset.x;
+    t.v[1] -= ownerOffset.y;
+    t.v[2] -= ownerOffset.z;
     // Apply the attachment lift and the sphere's actual lateral offset.
-    SetAttachedSphereY(&t.v[1], this->radius, F32(m, 0xC));
-    t.v[0] = t.v[0] + this->f58;
+    t.v[1] += 0.06f + radius + attachmentHeight;
+    t.v[0] += this->f58;
     this->center.Set(t.v[0], t.v[1], t.v[2]);
     if (this->owner) {
         AddCollVolumeOffset((u8*)this->owner, &this->center);

@@ -423,9 +423,9 @@ void ReleaseTexNode(TexNode* texture_node) {
     }
 }
 
-static inline u32 Twice(u32 x) { return x * 2; }
-
-u16 make_sorted_surface_priority(u32 a, u32 b) { return MakeTexturePriority(5, 100) + (u16)Twice(a) + (u16)b; }
+u16 make_sorted_surface_priority(u32 a, u32 b) {
+    return MakeTexturePriority(5, 100) + ((u16)(a << 1) + (u16)b);
+}
 
 void SetZOnlyTexture(MSurf* surface, s32 inst, MSurf* base) {
     u32 type = surface->type;

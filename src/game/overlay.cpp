@@ -402,29 +402,20 @@ static inline RaceInfo* GetRaceInfo(void) { return &gRaceInfoData; }
 RaceInfo* gRaceInfo = GetRaceInfo();
 void* gDashboardVolumeHandle;
 
-// Keep the Y-square accumulator identity through the X-first sum.
-// Helper name and original operation boundary unproven.
-#pragma push
-#pragma opt_lifetimes off
-
 static void DrawStickDebug(void) {
     JoyStatus v;
-    f32 r;
-    f32 x;
-    f32 y;
     if (ReadJoyStatus(&v, 0)) {
-        r = 10.0f;
-        x = 300.0f * v.x;
-        y = 200.0f * v.y;
-        f32 xx = v.x * v.x;
-        f32 mag = v.y * v.y;
-        mag = xx + mag;
+        f32 r = 10.0f;
+        f32 stickX = v.x;
+        f32 xScale = 300.0f;
+        f32 x = xScale * stickX;
+        f32 y = 200.0f * v.y;
+        f32 xx = stickX * stickX;
+        f32 mag = xx + Sq(v.y);
         f32 len = sqrt(mag);
         QueueColoredRectangle(x, y, r, r, 0x800000FF);
     }
 }
-
-#pragma pop
 
 static void fn_8000545C(void) {}
 
