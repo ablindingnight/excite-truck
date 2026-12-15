@@ -95,7 +95,7 @@ struct ContactSet {
 
 struct CrossSet {
     CrossSet(void);
-    MVec4 row[25];   // offset 0x0, the integrator's per-car parameter rows (fn_801BA088 t[]): 0-3 wheel anchors
+    MVec4 row[25];   // offset 0x0, the integrator's per-car parameter rows (IntegrateCarDynamics t[]): 0-3 wheel anchors
                      // (body space), 7-9 and 12-17 per-wheel suspension lanes, 10-11 tyre force fit, ...
 };
 
@@ -123,7 +123,7 @@ void InitCarPhysicsParams(CarSetup* out);
 void ApplyCarSetupToPhysics(int car, const CarSetup* out);
 int GetGroundAt(void* h, ValVec3* p, ValVec3* n, s32* surface);
 void InitializeVehiclePhysicsParams(CarSetup* out);
-void fn_801BA088(void* t, s16 a, s16 b, s16 c);
+void IntegrateCarDynamics(void* t, s16 a, s16 b, s16 c);
 s32 gMassListUpdatingCar = -1;
 }
 
@@ -443,7 +443,7 @@ static inline void CarPostUpdate(int car) {
     memcpy(&gMassListWork[0xB], &gContactSetLists[car], sizeof(ContactSet));
     memcpy(&gMassListWork[0x2A], &gCrossContactLists[car], sizeof(CrossSet));
     gMassListUpdatingCar = car;
-    fn_801BA088(gMassListWork, 0, 0xB, 0x2A);
+    IntegrateCarDynamics(gMassListWork, 0, 0xB, 0x2A);
     gMassListUpdatingCar = -1;
     if (!gMassListFlags[car]) {
         memcpy(&gMassLists[car], &gMassListWork[0], sizeof(MassSet));

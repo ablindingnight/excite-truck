@@ -84,8 +84,8 @@ void LoadTextureObject(GXTex* gx, int map);
 void BindLightmapTexture(GXTex* gx);
 void SetRenderTargetTexture(GXTex* gx);
 void CopyEfbToRenderTarget(void);
-void fn_802DB2C0(void* gx);
-void fn_802DB2C4(void* gx);
+void BeginTextureRenderTarget(void* gx);
+void EndTextureRenderTarget(void* gx);
 void SetGroundTextureSlot(int i, GXTex* gx);
 }
 
@@ -291,7 +291,7 @@ void UnlinkMipDiscardNode(MipDiscard** list, MipDiscard* d);
 void ForgetMipLoadInDiscards(TexCache* c, MipLoad* l);
 void LoadTextureMipmap(TexCache* c, MipLoad* l);
 void LoadTextureResource(TexCache* c, MipLoad* l, s32 id);
-static int fn_802CC10C(TexCache* c, s32 id, s32 frame, MipLoad* l);
+static int QueueTextureMipDiscard(TexCache* c, s32 id, s32 frame, MipLoad* l);
 SimpleHeap* GetTexCacheHeap(TexCache* c);
 
 // Stripped from the DOL; only their strings remain.
@@ -493,7 +493,7 @@ const char* GetMaterialTypeName(u32 type) {
     return "<unknown>";
 }
 
-int fn_802CA7D4(const char* name, s32 kind, s32 cur) { return 1; }
+int CanShareCachedTextureKind(const char* name, s32 kind, s32 cur) { return 1; }
 
 int IsSpecialTextureName(const char* name) { return *name == '*'; }
 
@@ -530,7 +530,7 @@ s32 LoadTextureFile(const char* name, s32 key, TTHeader* res, s32 kind) {
         TexListEntry* t = &gTextureList[i];
         if (t->refs > 0) {
             if (strcasecmp(t->name, GetTextureExtractName(name)) == 0 && t->key == key && !shared) {
-                if (!fn_802CA7D4(name, kind, gTextureList[i].kind)) {
+                if (!CanShareCachedTextureKind(name, kind, gTextureList[i].kind)) {
                     DebugPrint("texture: disabling caching on %s", name);
                     gTextureList[i].mip0Bytes = 0;
                     gTextureList[i].kind = 14;
@@ -770,9 +770,9 @@ void DestroyTextureEntry(s32 id) {
     t->refs = 0;
 }
 
-void BeginRenderTarget(s32 id) { fn_802DB2C0(gTextureList[id].gx); }
+void BeginRenderTarget(s32 id) { BeginTextureRenderTarget(gTextureList[id].gx); }
 
-void fn_802CB288(s32 id) { fn_802DB2C4(gTextureList[id].gx); }
+void EndRenderTarget(s32 id) { EndTextureRenderTarget(gTextureList[id].gx); }
 
 void SetRenderTexture(s32 id) {
     if (id != -1 && id != -2) {
@@ -1028,7 +1028,7 @@ void StartBestMipLoad(TexCache* c) {
                     if (l->mem || !victim) {
                         break;
                     }
-                    if (!fn_802CC10C(c, victim->tex, victim->frame + 2, l)) {
+                    if (!QueueTextureMipDiscard(c, victim->tex, victim->frame + 2, l)) {
                         break;
                     }
                     victim->state = 0;
@@ -1046,7 +1046,7 @@ void StartBestMipLoad(TexCache* c) {
                     l->wait = 0;
                 }
             } else if (victim && gTextureList[victim->tex].mip0Mem) {
-                if (fn_802CC10C(c, victim->tex, victim->frame + 2, 0)) {
+                if (QueueTextureMipDiscard(c, victim->tex, victim->frame + 2, 0)) {
                     victim->state = 0;
                 }
             }
@@ -1106,7 +1106,7 @@ static inline void DiscardMip(TexCache* c, s32 id, s32 frame, MipLoad* l, HeapBl
     }
 }
 
-static inline int fn_802CC10C(TexCache* c, s32 id, s32 frame, MipLoad* l) {
+static inline int QueueTextureMipDiscard(TexCache* c, s32 id, s32 frame, MipLoad* l) {
     HeapBlock** cursor;
     int ok;
     DiscardMip(c, id, frame, l, cursor, ok);

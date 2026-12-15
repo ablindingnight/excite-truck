@@ -205,6 +205,6 @@ void AddTuneSwitch(const char* name, u8* value) {
     }
 }
 
-void fn_80204A50(void) { TouchTuneDash(); }
+void EnterTuneDash(void) { TouchTuneDash(); }
 
 }  // extern "C"

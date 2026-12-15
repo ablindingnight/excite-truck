@@ -86,7 +86,7 @@ void ShowWindowGroup(Window* win, int g, f32 t);
 int IsWidgetGroupVisible(Window* win, int g);
 void EnableWidgetGroup(Window* win, int g);
 void DisableWidgetGroup(Window* win, int g);
-void fn_80218B88(Window* win, int g, int a, int b);
+void MoveWindowGroup(Window* win, int g, int a, int b);
 void AddWidgetToWindow(Window* w, Widget* widget, int group);
 #ifdef __MWERKS__
 int IsRaceAbortRequested(void);  // defined char in unk_80127398.cpp; MWCC callees extend r3, retail callers read it whole
@@ -101,7 +101,7 @@ void fn_801282E8(void);
 void UpdateGlobalTime(void);
 void RunWidgetWindowFrame(void);
 void SetUiAnimeReverse(void);
-void fn_80216194(void);
+void PresentWindowCloseFrames(void);
 void CloseWindowWidgets(Window* w);
 void fn_80217478(Window* w);
 void PopAnimState(void);
@@ -173,7 +173,7 @@ void DrawWindowCursor(void) {
     }
 }
 
-void fn_80216194(void) {
+void PresentWindowCloseFrames(void) {
     int i = 1;
     do {
         ProcessWidgetWindowUpdate();
@@ -311,7 +311,7 @@ void InitWidgetWindows(void) {
     gWindowUpdateCallback = 0;
 }
 
-void fn_8021676C(void) {}
+void WidgetWindowsEnd(void) {}
 
 Window* CreateWidgetWindow(const char* a, s32 b, s32 c, s32 d, s32 e, s32 f) {
     Window* w = new ("WidgetWindow") Window(a, b, c, d, e, f);
@@ -347,17 +347,17 @@ void HideWidgetGroup(Window* w, int g, f32 t) { HideWindowGroup(w, g, t); }
 
 void ShowWidgetGroup(Window* w, int g, f32 t) { ShowWindowGroup(w, g, t); }
 
-int fn_802168D4(Window* w, int g) { return IsWidgetGroupVisible(w, g); }
+int WidgetWindowIsGroupVisible(Window* w, int g) { return IsWidgetGroupVisible(w, g); }
 
-void fn_802168D8(Window* w, int g) { EnableWidgetGroup(w, g); }
+void WidgetWindowEnableGroup(Window* w, int g) { EnableWidgetGroup(w, g); }
 
-void fn_802168DC(Window* w, int g) { DisableWidgetGroup(w, g); }
+void WidgetWindowDisableGroup(Window* w, int g) { DisableWidgetGroup(w, g); }
 
-void fn_802168E0(Window* w, int g, int a, int b) { fn_80218B88(w, g, a, b); }
+void WidgetWindowMoveGroup(Window* w, int g, int a, int b) { MoveWindowGroup(w, g, a, b); }
 
 Window* GetActiveWidgetWindow(void) { return gActiveWindow; }
 
-void fn_802168EC(Window* w, Widget* widget, int group) { AddWidgetToWindow(w, widget, group); }
+void WidgetWindowAddWidget(Window* w, Widget* widget, int group) { AddWidgetToWindow(w, widget, group); }
 
 s32 RunWindow(Window* w) {
     Window* prev;
@@ -469,7 +469,7 @@ s32 RunWindow(Window* w) {
         tOut -= rateOut * GetUIFrameTime();
         UpdateUIFrameTime();
     }
-    fn_80216194();
+    PresentWindowCloseFrames();
     gWidgetWindowHasResult = 0;
     CloseWindowWidgets(w);
     gActiveWindow = prev;

@@ -147,7 +147,7 @@ void InitFanGround(void) {
     gDefaultFanCell.ground.bits |= 0x800000;
 }
 
-void fn_802BE840(void) { FreeFanGrids(); }
+void EndFanGround(void) { FreeFanGrids(); }
 
 FanCell* GetFanCell(short x, short z, int size) {
     if (x < -0x200 || x >= 0x200 || z < -0x200 || z >= 0x200) {

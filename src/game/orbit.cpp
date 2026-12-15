@@ -466,14 +466,14 @@ void DelayRoleStart(Role* r);
 void UpdateRampTarget(Ramp* r, f32 v);
 void SetOrbitTimer(f32* t, f32 lo, f32 hi);
 int IsOrbitTimePast(f32* t);
-f32 fn_80166F90(const Role* r);
+f32 get_role_target_distance(const Role* r);
 void UpdateOrbitRole(OrbitCarState* s, OrbitCar* car);
 
 static inline void UpdateCar(OrbitCarState* s, OrbitCar* car) {
     UpdateOrbitRole(s, car);
     if (s->role) {
         f32 d = s->dist = GetOrbitDistanceToPlayer(car);
-        f32 target = fn_80166F90(s->role);
+        f32 target = get_role_target_distance(s->role);
         f32 diff;
         int hold;
         bool crazy;
@@ -576,7 +576,7 @@ void SetOrbitTimer(f32* t, f32 lo, f32 hi) { *t = gOrbitTime + GetRandomFloatInR
 
 int IsOrbitTimePast(f32* t) { return gOrbitTime > *t; }
 
-f32 fn_80166F90(const Role* r) { return OscValue(r); }
+f32 get_role_target_distance(const Role* r) { return OscValue(r); }
 
 static inline void SetRole(OrbitCarState* s, Role* r) {
     if (s->role) {

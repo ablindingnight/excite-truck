@@ -236,7 +236,7 @@ void PhysicsUpdate(void);
 u8* GetRaceCarRec(int car);
 void PlaceCarOnGround(void* a, void* b, const f32* dir);
 void PlaceCarOnLine(CarPlace* p, LineFollower* f, f32 side, f32 dist);
-void fn_8020C8F8(void);
+void StopInterludeSong(void);
 void fn_8020C8FC(void);
 int GetUITextHeight(void);
 int FileCreate(const char* name);
@@ -841,8 +841,8 @@ void InitInterlude(void) {
 }
 
 void FreeInterludeActionList(void) {
-    void fn_801C98F0(void);
-    fn_801C98F0();
+    void EndInterludeEditorMenus(void);
+    EndInterludeEditorMenus();
     if (gInterludeActionList) {
         delete[] gInterludeActionList;
         gInterludeActionList = 0;
@@ -869,7 +869,7 @@ void ResetInterlude(void) {
     } else {
         if (gInterludeSongNonOverlapping) {
             fn_8020C8FC();
-            fn_8020C8F8();
+            StopInterludeSong();
             gInterludeSongNonOverlapping = 0;
         }
         if ((gInterludeActive = (GetPhysicsFlags() >> 14) & 1) != 0) {
@@ -925,11 +925,11 @@ IRacer* GetDeityCar(int i);
 void SetCarSteerInput(ICar* car, f32 v);  // steer
 void SetCarThrottle(ICar* car, f32 v);  // gas
 void SetCarBrake(ICar* car, f32 v);  // brake
-void fn_8018ADC4(ICar* car, f32 v);
+void SetCarClutchEngagement(ICar* car, f32 v);
 void SetCarHandbrake(ICar* car, f32 v);
 void fn_8018ADEC(ICar* car);
 void SampleIdealLineAhead(LineFollower* f, f32 d, V2* outPos, V2* outDir, f32* outSpeed, void* outIl);
-f32 fn_80139030(IMotion* m);
+f32 CalculateCatchupAcceleration(IMotion* m);
 }
 
 static inline f32 ClampSigned(f32 v) { return MaxF(MinF(1.0f, v), -1.0f); }
@@ -944,8 +944,8 @@ int CountLoadingTerChunks(void);
 void PhobPrint(const char* fmt, ...);
 s32 GetPhysMessageSerial(void);
 void PhysicsFadeOutResume(void);
-void fn_80129360(u32 sample, int a);
-void fn_8020C8F4(u32 sample);
+void SpuPlayBankSpeech(u32 sample, int a);
+void PlayInterludeSong(u32 sample);
 int CarTypeIsReal(int type, RaceOpts* car);
 void InitCarStart(Respawn* pose, int car, s32 player);
 RaceLen* GetLeague(int i);
@@ -1067,7 +1067,7 @@ void debug_event(void) {
             SoundEvent* snd = (SoundEvent*)e;
             switch (snd->soundType) {
             case kIlSoundSpeech:
-                fn_80129360(snd->sample, 0);
+                SpuPlayBankSpeech(snd->sample, 0);
                 break;
             case kIlSoundMusic:
                 DebugPrint("interlude: song %u (I:%d, O:%d)", snd->sample, snd->imm, snd->overlap);
@@ -1075,9 +1075,9 @@ void debug_event(void) {
                     fn_8020C8FC();
                 }
                 if (snd->sample == 0xFFFFFFFF) {
-                    fn_8020C8F8();
+                    StopInterludeSong();
                 } else {
-                    fn_8020C8F4(snd->sample);
+                    PlayInterludeSong(snd->sample);
                 }
                 if (!snd->overlap) {
                     gInterludeSongNonOverlapping = 1;
@@ -1206,7 +1206,7 @@ void UpdateInterludeAiOrders(void) {
             }
             f32 speed = o->speed;
             SetCarHandbrake(car, 0.0f);
-            fn_8018ADC4(car, 1.0f);
+            SetCarClutchEngagement(car, 1.0f);
             fn_8018ADEC(car);
             SetCarSteerInput(car, 0.0f);
             LineFollower* line = GetDeityCar(i)->Follower();
@@ -1266,7 +1266,7 @@ void UpdateInterludeAiOrders(void) {
                     m.p1 = -gap;
                     m.v1 = car->speed;
                     m.a1 = a;
-                    f32 r = fn_80139030(&m);
+                    f32 r = CalculateCatchupAcceleration(&m);
                     SetCarThrottle(car, Clamp01(10.0f * r));
                     SetCarBrake(car, Clamp01(-r));
                     orderSpeed = o->speed;
@@ -1294,7 +1294,7 @@ void UpdateInterludeAiOrders(void) {
                 }
             }
             SetCarHandbrake(car, 0.0f);
-            fn_8018ADC4(car, 1.0f);
+            SetCarClutchEngagement(car, 1.0f);
             fn_8018ADEC(car);
         }
     }
@@ -1509,7 +1509,7 @@ int FindCarNearPoint(const ValVec3* p) {
     return found;
 }
 
-void fn_801C6CB0(void) {}
+void interlude_no_action(void) {}
 
 void StartInterludeTextMessage(void) { SetInterludeTextInput(1); }
 
@@ -1762,7 +1762,7 @@ void SelectTeleportToStart(void) {
 
 void SelectTeleportToPoint(void) {
     gInterludePicking = 1;
-    gInterludePickCallback = fn_801C6CB0;
+    gInterludePickCallback = interlude_no_action;
     gInterludeTeleportWhere = 0;
 }
 
@@ -1778,14 +1778,14 @@ void SetInterludeTeleportPoint(void) {
 void SetInterludeTeleportFacePoint(void) {
     gInterludeTeleportFacePoint = gInterludeCursor;
     gInterludeAwaitingFacePoint = 0;
-    gInterludePickCallback = fn_801C6CB0;
+    gInterludePickCallback = interlude_no_action;
     lbl_8055E83D = 1;
 }
 
 void StartInterludeSecondCarPick(void) {
     gInterludeTeleportOffset = gInterludeCursor;
     gInterludePicking = 0;
-    gInterludePickCallback = fn_801C6CB0;
+    gInterludePickCallback = interlude_no_action;
     lbl_8055E83D = 0;
     StartInterludeCarPick();
 }
@@ -1809,7 +1809,7 @@ void SetInterludeWaitExcept(void) {
     if (!gInterludeWaitExcept[0]) {
         strcpy(gInterludeWaitExcept, "nobody");
     }
-    gInterludePickCallback = fn_801C6CB0;
+    gInterludePickCallback = interlude_no_action;
     gInterludePicking = 0;
 }
 
@@ -1818,7 +1818,7 @@ void ResetInterludeEntry(void) {
     gInterludeShowValidEntries = 0;
     gInterludeAwaitingFacePoint = 0;
     gInterludePicking = 0;
-    gInterludePickCallback = fn_801C6CB0;
+    gInterludePickCallback = interlude_no_action;
     strcpy(gInterludeWaitWho, "");
     strcpy(gInterludeWaitExcept, "");
     SetInterludeTextInput(0);
@@ -1907,7 +1907,7 @@ void SetWaitExcept(void) {
         strcpy(gInterludeWaitExcept, "nobody");
     }
     SetInterludeTextInput(0);
-    gInterludePickCallback = fn_801C6CB0;
+    gInterludePickCallback = interlude_no_action;
     gInterludePicking = 1;
 }
 
@@ -1934,7 +1934,7 @@ void SelectThinkPark(void) {
 
 void SetInterludeThinkMoveToPoint(void) {
     gInterludePicking = 1;
-    gInterludePickCallback = fn_801C6CB0;
+    gInterludePickCallback = interlude_no_action;
     gInterludeThinkKind = 2;
 }
 
@@ -1987,7 +1987,7 @@ void SetThinkExcept(void) {
         strcpy(gInterludeThinkExcept, "nobody");
     }
     gInterludePicking = 0;
-    gInterludePickCallback = fn_801C6CB0;
+    gInterludePickCallback = interlude_no_action;
     gInterludeShowValidEntries = 0;
 }
 
@@ -2072,15 +2072,15 @@ void BuildInterludeEditorMenus(void) {
     i = 0;
     SetItem(&m->items[i++], "Add text message...", StartInterludeTextMessage, 1, 0);
     SetItem(&m->items[i++], "Set camera here...", SetInterludeCameraHere, 2, 0);
-    SetItem(&m->items[i++], "Add effect...", fn_801C6CB0, 3, 0);
-    SetItem(&m->items[i++], "Add sound...", fn_801C6CB0, 4, 0);
-    SetItem(&m->items[i++], "Teleport cars...", fn_801C6CB0, 5, 0);
-    SetItem(&m->items[i++], "Set AI thinking...", fn_801C6CB0, 6, 0);
-    SetItem(&m->items[i++], "Wait until...", fn_801C6CB0, 7, 0);
+    SetItem(&m->items[i++], "Add effect...", interlude_no_action, 3, 0);
+    SetItem(&m->items[i++], "Add sound...", interlude_no_action, 4, 0);
+    SetItem(&m->items[i++], "Teleport cars...", interlude_no_action, 5, 0);
+    SetItem(&m->items[i++], "Set AI thinking...", interlude_no_action, 6, 0);
+    SetItem(&m->items[i++], "Wait until...", interlude_no_action, 7, 0);
     SetItem(&m->items[i++], "List events...", OpenInterludeEventList, 11, 0);
     SetItem(&m->items[i++], "Set duration", StartInterludeTextMessage, 12, 0);
-    SetItem(&m->items[i++], "Reload Interlude", fn_801C6CB0, 8, 0);
-    SetItem(&m->items[i++], "Global event time...", fn_801C6CB0, 9, 0);
+    SetItem(&m->items[i++], "Reload Interlude", interlude_no_action, 8, 0);
+    SetItem(&m->items[i++], "Global event time...", interlude_no_action, 9, 0);
     m = &gInterludeMenus[9];
     m->title = "GLOBAL EVENT TIME";
     m->count = 3;
@@ -2088,7 +2088,7 @@ void BuildInterludeEditorMenus(void) {
     i = 0;
     SetItem(&m->items[i++], "Set", StartInterludeTextMessage, 10, 0);
     SetItem(&m->items[i++], "Turn Off", DisableGlobalEventTime, 0, 0);
-    SetItem(&m->items[i++], "Cancel", fn_801C6CB0, 0, 0);
+    SetItem(&m->items[i++], "Cancel", interlude_no_action, 0, 0);
     m = &gInterludeMenus[10];
     m->title = "SET GLOBAL TIME";
     m->count = 2;
@@ -2101,7 +2101,7 @@ void BuildInterludeEditorMenus(void) {
     m->count = 2;
     m->items = new ("mi") DebugMenuEntry[2];
     i = 0;
-    SetItem(&m->items[i++], "No", fn_801C6CB0, 0, 0);
+    SetItem(&m->items[i++], "No", interlude_no_action, 0, 0);
     SetItem(&m->items[i++], "Yes, Reload", ReloadInterlude, 0, 0);
     m = &gInterludeMenus[12];
     m->title = "SET DURATION";
@@ -2123,7 +2123,7 @@ void BuildInterludeEditorMenus(void) {
     m->items = new ("mi") DebugMenuEntry[2];
     i = 0;
     SetItem(&m->items[i++], "Add Fadeout", AddInterludeFadeEvent, 0, 0);
-    SetItem(&m->items[i++], "Cancel", fn_801C6CB0, 0, 0);
+    SetItem(&m->items[i++], "Cancel", interlude_no_action, 0, 0);
     m = &gInterludeMenus[2];
     m->title = "MOVE CAM TO DEST";
     m->count = 2;
@@ -2149,7 +2149,7 @@ void BuildInterludeEditorMenus(void) {
     SetItem(&m->items[i++], "Immediate", ToggleInterludeSoundImmediate, 4, &gInterludeSoundImmediate);
     SetItem(&m->items[i++], "Set Sample...", StartInterludeTextMessage, 31, 0);
     SetItem(&m->items[i++], "Set Sound", AddInterludeSoundEvent, 0, 0);
-    SetItem(&m->items[i++], "Cancel", fn_801C6CB0, 0, 0);
+    SetItem(&m->items[i++], "Cancel", interlude_no_action, 0, 0);
     m = &gInterludeMenus[31];
     m->title = "SET SAMPLE ID";
     m->count = 2;
@@ -2224,7 +2224,7 @@ void BuildInterludeEditorMenus(void) {
     SetItem(&m->items[i++], "Use Line", SetInterludeThinkUseLine, 24, 0);
     SetItem(&m->items[i++], "Follow", SetInterludeThinkFollow, 27, 0);
     SetItem(&m->items[i++], "Follow with Line", SelectThinkFollowLine, 27, 0);
-    SetItem(&m->items[i++], "Cancel", fn_801C6CB0, 0, 0);
+    SetItem(&m->items[i++], "Cancel", interlude_no_action, 0, 0);
     m = &gInterludeMenus[23];
     m->title = "TO WHERE?";
     m->count = 2;
@@ -2266,7 +2266,7 @@ void BuildInterludeEditorMenus(void) {
     m->items = new ("mi") DebugMenuEntry[2];
     i = 0;
     SetItem(&m->items[i++], "Cross Point", SelectWaitCrossPoint, 20, 0);
-    SetItem(&m->items[i++], "Cancel", fn_801C6CB0, 0, 0);
+    SetItem(&m->items[i++], "Cancel", interlude_no_action, 0, 0);
     m = &gInterludeMenus[20];
     m->title = "WAIT FOR WHOM?";
     m->count = 2;
@@ -2297,14 +2297,14 @@ void BuildInterludeEditorMenus(void) {
     SetItem(&m->items[i++], "Move down", MoveInterludeEventDown, 11, 0);
     SetItem(&m->items[i++], "Change time", BeginInterludeTimeEdit, 29, 0);
     SetItem(&m->items[i++], "Insert/Del time", StartInterludeTextMessage, 30, 0);
-    SetItem(&m->items[i++], "Delete", fn_801C6CB0, 28, 0);
+    SetItem(&m->items[i++], "Delete", interlude_no_action, 28, 0);
     SetItem(&m->items[i++], "Cancel", CloseInterludeEventList, 0, 0);
     m = &gInterludeMenus[28];
     m->title = "REALLY DELETE?";
     m->count = 2;
     m->items = new ("mi") DebugMenuEntry[2];
     i = 0;
-    SetItem(&m->items[i++], "Cancel", fn_801C6CB0, 11, 0);
+    SetItem(&m->items[i++], "Cancel", interlude_no_action, 11, 0);
     SetItem(&m->items[i++], "Delete", DeleteSelInterludeEvent, 11, 0);
     m = &gInterludeMenus[29];
     m->title = "SET TIME";
@@ -2448,7 +2448,7 @@ void InitInterludeMenus(void) {
     gInterludeTextInputOn = 0;
 }
 
-void fn_801C98F0(void) { FreeInterludeMenus(); }
+void EndInterludeEditorMenus(void) { FreeInterludeMenus(); }
 
 const char* GetNthPackedString(const char* s, int n) {
     for (int i = 0; i < n; i++) {

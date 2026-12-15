@@ -380,9 +380,9 @@ void CalculateDifficultyScores(int difficulty, s32* total, s32* max, int clamp) 
     }
 }
 
-void fn_8027BCC0(int difficulty, s32* total, s32* max) { CalculateDifficultyScores(difficulty, total, max, 0); }
+void CalculateUncappedDifficultyScores(int difficulty, s32* total, s32* max) { CalculateDifficultyScores(difficulty, total, max, 0); }
 
-void fn_8027BCC8(int difficulty, s32* total, s32* max) { CalculateDifficultyScores(difficulty, total, max, 1); }
+void CalculateCappedDifficultyScores(int difficulty, s32* total, s32* max) { CalculateDifficultyScores(difficulty, total, max, 1); }
 
 void BuildPathEventList(PathEventList* list) {
     for (int k = 0; k < 3; k++) {
@@ -465,14 +465,14 @@ static inline int FindBracketIdx(Oracle* o, const char* name) {
     }
     return -1;
 }
-int fn_8027C1C8(Oracle* o, const char* name) {
+int FindEventPathBracketIndex(Oracle* o, const char* name) {
     return FindBracketIdx(o, name);
 }
 
 BracketRef* GetBracketRefByIndex(Oracle* o, int i) { return &o->brackets.data[i]; }
 
 BracketRef* FindBracketRefByName(Oracle* o, const char* name) {
-    int i = fn_8027C1C8(o, name);
+    int i = FindEventPathBracketIndex(o, name);
     if (i < 0) {
         return 0;
     }
@@ -569,14 +569,14 @@ int ValidateEventGoal(BracketRef* b) {
 
 int IsCareerBracketUnlocked(const BracketRef* b) {
     const char* name = b->name;
-    int i = fn_8027C1C8(gEventPathOracle, name);
+    int i = FindEventPathBracketIndex(gEventPathOracle, name);
     if (i == 0) {
         return 1;
     }
     return ValidateEventGoal(FindBracketRefByName(gEventPathOracle, GetBracketRefByIndex(gEventPathOracle, i - 1)->name));
 }
 
-int fn_8027C8B0(ContestRef* r) { return 1; }
+int IsCareerContestOpen(ContestRef* r) { return 1; }
 
 void GetCareerPathString(BracketRef* b, char* out, int n) {
     if (ValidateEventGoal(b)) {
@@ -612,7 +612,7 @@ int CheckEventCompleted(ContestRef* r) {
     return done;
 }
 
-int fn_8027CB20(ContestRef* r) { return 1; }
+int IsChallengeContestOpen(ContestRef* r) { return 1; }
 
 // NOTE (legitimate source: invented name and body, linker-stripped in retail): linker-stripped contest describer (the contest twin of GetEventPathCompletionString), reconstructed only so its
 // literals keep their .data pool slots; the body is a guess.
@@ -638,7 +638,7 @@ int AreBracketContestsPassed(BracketRef* b) {
     return 1;
 }
 
-int fn_8027CBF0(BracketRef* b) { return 1; }
+int IsChallengeBracketUnlocked(BracketRef* b) { return 1; }
 
 void GetEventPathCompletionString(BracketRef* b, char* out, int n) {
     if (AreBracketContestsPassed(b)) {
@@ -682,9 +682,9 @@ int IsContestOpen(const char* name) {
     ContestRef* r = GetContestByString(gEventPathOracle, name);
     switch (r->type) {
     case 0:
-        return fn_8027C8B0(r);
+        return IsCareerContestOpen(r);
     case 1:
-        return fn_8027CB20(r);
+        return IsChallengeContestOpen(r);
     default:
         GamePanic("eventpath: contest %s has unknown event-path type %d", name, r->type);
         return 1;
@@ -736,7 +736,7 @@ int IsBracketUnlocked(const char* name) {
     case 0:
         return IsCareerBracketUnlocked(b);
     case 1:
-        return fn_8027CBF0(b);
+        return IsChallengeBracketUnlocked(b);
     default:
         GamePanic("eventpath: bracket %s has unknown event-path type %d", name, b->type);
         return 1;

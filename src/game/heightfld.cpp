@@ -766,7 +766,7 @@ int FindGroundLayersAt(void* q, f32 x, f32 z, int* out, f32 thr, int max) {
     return n;
 }
 
-f32 fn_801DDC8C(void* q, f32 x, f32 z) {  // q: the caller passes body+0x6C (unused here; retail r3)
+f32 GetTerrainMorphSpeedAt(void* q, f32 x, f32 z) {  // q: the caller passes body+0x6C (unused here; retail r3)
     GroundHeader* g = gTrackGround;
     if (!g->tiled) {
         return 0.0f;

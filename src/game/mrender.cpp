@@ -146,7 +146,7 @@ int IsSphereOnScreen(const VecP* p, f32 r);
 
 extern "C" {
 
-void fn_802C82C0(void) {}
+void render_options_changed(void) {}
 
 void SetDisplayType(int type) {
     if (OptWidescreen() || GetSystemAspectRatio() == 1) {
@@ -199,13 +199,13 @@ void InitializeRenderer(void) {
     SwapCullMode(0);
     if (AreOptionsLoaded()) {
         SyncOptionInt(1, "display_type", &gDisplayType);
-        gRenderOptionCallback = RegisterOptionCallback("mr", fn_802C82C0);
+        gRenderOptionCallback = RegisterOptionCallback("mr", render_options_changed);
     }
 }
 
 void ShutdownRenderState(void) {
     if (AreOptionsLoaded()) {
-        RemoveOptionCallback(gRenderOptionCallback, fn_802C82C0);
+        RemoveOptionCallback(gRenderOptionCallback, render_options_changed);
         gRenderOptionCallback = -1;
     }
     mrModelEnd();
@@ -279,7 +279,7 @@ void SetRenderViewport(int x, int y, int w, int h) {
 
 void ClearRenderScreen(int a) { ClearGxScreen(gRenderClearColor, a & 1); }
 
-void fn_802C88CC(u32 color) { ClearGxScreen(color, 1); }
+void mrClearColorAndDepth(u32 color) { ClearGxScreen(color, 1); }
 
 f32 GetDistanceToCamera(const VecP* p) { return PSVECDistance(&gRenderCamera.origin, p); }
 
@@ -365,7 +365,7 @@ void EndTexturedDraw(void) {
     gRenderCameraSaved = 0;
 }
 
-void fn_802C8DB8(void* v, int nv, u16* idx, int ni) { DrawColVtxTriangles((ColVtx*)v, nv, idx, ni); }
+void mrDrawIndexedColorTriangles(void* v, int nv, u16* idx, int ni) { DrawColVtxTriangles((ColVtx*)v, nv, idx, ni); }
 
 int BeginStripDraw(int prim) {
     if (BeginTriStrip(prim)) {

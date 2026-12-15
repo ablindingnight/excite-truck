@@ -403,9 +403,9 @@ void StepPSys(PSys* s) {
     ResetPSysAccel(s);
 }
 
-void fn_801C1B9C(void) {}
+void PSysBegin(void) {}
 
-void fn_801C1BA0(void) {}
+void PSysEnd(void) {}
 
 PSysObj* CreatePSysObj(int nPart, int nStick, int nAnchor) {
     return new ("ppsys") PSysObj(nPart, nStick, nAnchor, 0);

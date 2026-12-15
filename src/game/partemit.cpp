@@ -121,7 +121,7 @@ typedef int (*EventHandler)(const void* e);
 
 extern "C" {
 void qsort(void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));
-void* fn_800241DC(const void* key, const void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));  // bsearch
+void* search_sorted_array(const void* key, const void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));  // bsearch
 PlainValMatrix* GetViewCamera(int i);
 void RegisterEventHandler(EventHandler h, u8 type);
 void EventUnInstallHandler(EventHandler h);
@@ -397,7 +397,7 @@ EmitterDef* GetEmitterDefinition(s32 id) {
     if (id <= 0) {
         return 0;
     }
-    return (EmitterDef*)fn_800241DC(&id, gEmitterDefs, gEmitterDefCount, sizeof(EmitterDef), CompareIntegers);
+    return (EmitterDef*)search_sorted_array(&id, gEmitterDefs, gEmitterDefCount, sizeof(EmitterDef), CompareIntegers);
 }
 
 s32 FindParticleIdFromName(const char* name) {

@@ -114,10 +114,10 @@ void FreeJoint(Joint* bone);
 void DrawJointModel(Joint* bone, const VecMatrix* f);
 void SetJointRotationZ(Joint* bone, f32 angle);
 s32 fn_801E7E2C(void);
-int fn_801E8954(s32 a);
-int fn_801E897C(s32 a);
-int fn_801E89A4(s32 a);
-int fn_801E89C8(s32 a);
+int ViewShowsCarBody(s32 a);
+int ViewShowsCarSuspension(s32 a);
+int ViewShowsTargetCarShadow(s32 a);
+int ViewShowsDashboard(s32 a);
 int GetGroundAt(void* a, Vec* p, Vec* n, s32* c);
 void InitializeCarInfo(s32 index, int a, CarDef* d);
 void SetCarDrawState(int idx, CarDrawState* draw);  // carinfo.cpp
@@ -145,15 +145,15 @@ s32 mrModelLoad(const char* name, s32 inst, const char* prefix);
 void DrawModelMasked(s32 model, const VecMatrix* f, s32 mat, u32 mask);
 void DrawModelShadowVolume(s32 model, const VecMatrix* f, u32 mask, f32 t);
 u32 ParseHexMask(const char* s);
-s32 fn_802C7A34(int a, void* p, s32 n);
-s32 fn_802C7A40(int a, void* p, s32 n, int b, BoneArg* c, int d);
+s32 mrCreateBoneVectorCommand(int a, void* p, s32 n);
+s32 mrCreateBoneVectorWordCommand(int a, void* p, s32 n, int b, BoneArg* c, int d);
 const VecMatrix* GetCameraMatrix(void);
 void ClearRenderScreen(int a);
 f32 GetDistanceToCamera(const Vec* p);
 f32 GetSquaredDistanceToCamera(const Vec* p);
 void BeginTexturedDrawWithMatrix(s32 tex, const VecMatrix* f);
 void EndTexturedDraw(void);
-void fn_802C8DB8(void* v, int nv, u16* idx, int ni);
+void mrDrawIndexedColorTriangles(void* v, int nv, u16* idx, int ni);
 void SetupCameraProjection(f32 a, f32 b, f32 c);
 u32 SetRenderAmbientColor(u32 c);
 u32 SetRenderLightColor(u32 c);
@@ -206,7 +206,7 @@ void SetDefaultCarLighting(void) {
 
 CarTint* GetCarLighting(void) { return &gCarLighting; }
 
-u32* fn_801EC204(void) { return &gCarLighting.c1; }
+u32* GetCarDiffuseLightColor(void) { return &gCarLighting.c1; }
 
 #include "game/trigf.h"
 
@@ -528,7 +528,7 @@ void DrawCarBoneSurfs(CarModel* m) {
         if (FAbs(m->car->x28C) <= __float_epsilon[0]) {
             MarkBoneMgrDirty();
         }
-        s32 h = fn_802C7A40(1, &m->car->bones[bs->first + 1], bs->last - bs->first, 1, &arg, 2);
+        s32 h = mrCreateBoneVectorWordCommand(1, &m->car->bones[bs->first + 1], bs->last - bs->first, 1, &arg, 2);
         for (int j = 0; j < m->car->numBoneFrames; j++) {
             BoneFrame* bf = &m->car->boneFrames[j];
             if (bf->mask & mask) {
@@ -571,7 +571,7 @@ void DrawCarWheels(CarModel* m) {
 void DrawCarXraySusp(CarModel* m);
 
 void fn_801ED354(CarModel* m) {
-    if (fn_801E8954(-1)) {
+    if (ViewShowsCarBody(-1)) {
         DrawCarRider(m);
         DrawCarBoneSurfs(m);
         if (m->lods[m->curLod].noMirror) {
@@ -579,7 +579,7 @@ void fn_801ED354(CarModel* m) {
                 DrawSpinningWheel(m->wheels[i], m->car->wheels[i].spin, 1);
             }
         }
-    } else if (fn_801E897C(-1) || gCarModelUpdateForced) {
+    } else if (ViewShowsCarSuspension(-1) || gCarModelUpdateForced) {
         ApplyCarLightScale(m);
         for (int i = 0; i < 4; i++) {
             UpdateWheelSpin(m->wheels[i], m->car->wheels[i].spin);
@@ -602,7 +602,7 @@ void DrawCarXrayMesh(CarModel* m) {
         e->x = v.x * neg;
         e->y = v.y * neg;
         e->z = v.z * neg;
-        s32 h = fn_802C7A34(1, &m->car->effect[1], m->xrayBones);
+        s32 h = mrCreateBoneVectorCommand(1, &m->car->effect[1], m->xrayBones);
         if (m->curLod <= 1 && !(m->car->flags6E & 0x20)) {
             DrawModelMasked(m->xray, &m->scaled, h, m->suspGroup);
         } else {
@@ -624,7 +624,7 @@ void CarModel::vf24(void) {
 extern "C" void DrawDashboardOverlay(CarModel* m);
 
 void CarModel::PostDraw(void) {
-    if (index == GetViewCar(-1) && fn_801E89C8(-1)) {
+    if (index == GetViewCar(-1) && ViewShowsDashboard(-1)) {
         gCarLighting.alpha = SetRenderLightScale(car->alpha);
         DrawDashboardOverlay(this);
         SetRenderLightScale(gCarLighting.alpha);
@@ -691,7 +691,7 @@ void DrawDashboardOverlay(CarModel* m) {
         f = m->frame;
         OffsetDashboardFrame(f);
         BeginTexturedDrawWithMatrix(tex, &f);
-        fn_802C8DB8(v, 4, idx, 6);
+        mrDrawIndexedColorTriangles(v, 4, idx, 6);
         EndTexturedDraw();
     }
     if (!gAnimateCockpit) {
@@ -724,7 +724,7 @@ void DrawDashboardOverlay(CarModel* m) {
         b[21] = b[21];  // the target loads and rewrites both
         b[22] = b[22];
         CalculateSliderPosition(&m->speedoSlider, &b[4].x, &b[5].x);
-        DrawModelMasked(m->chassis, &m->frame, fn_802C7A34(1, &b[1], 22), 0xFFFFFFFF);
+        DrawModelMasked(m->chassis, &m->frame, mrCreateBoneVectorCommand(1, &b[1], 22), 0xFFFFFFFF);
         DrawModelMasked(m->models[1], &m->frame, 0, m->car->groupMask & 0xFFFDFF9F);
     }
     DrawGauge(&m->speedometer, &m->frame);
@@ -788,7 +788,7 @@ void CarModel::DrawShadow(void) {
     while (i >= 0 && s < shadows[i].dist * shadows[i].dist) {
         i--;
     }
-    if (i < 0 || (index == GetViewCar(-1) && !fn_801E89A4(-1))) {
+    if (i < 0 || (index == GetViewCar(-1) && !ViewShowsTargetCarShadow(-1))) {
         return;
     }
     Vec p = frame.origin;

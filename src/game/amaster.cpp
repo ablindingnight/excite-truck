@@ -268,7 +268,7 @@ void UpdateArenaPage(void) { gCurrentArenaMaster->UpdatePage(); }
 
 int HandleArenaPageKey(int p) { return gCurrentArenaMaster->HandlePageKey(p); }
 
-int fn_801B89E0(void) { return gTimeSinceArenaDone > 4.0f; }
+int HasArenaFinishDelayElapsed(void) { return gTimeSinceArenaDone > 4.0f; }
 
 int IsArenaOver(void) { return gTimeSinceArenaDone > 4.0f; }
 

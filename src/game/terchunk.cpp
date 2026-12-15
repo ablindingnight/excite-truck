@@ -35,7 +35,7 @@ struct ModelSlot;
 extern "C" {
 ModelPool* CreateModelPool(s32 count, s32 max, s32 slotSize);
 void DeleteModelPool(ModelPool* p);
-void fn_802CE4F4(ModelPool* p);
+void UpdateModelPool(ModelPool* p);
 ModelSlot* AcquireModelSlot(ModelPool* p, const char* name, s32 arg);
 void ReleaseModelSlot(ModelSlot* s);
 s32 GetModelSlotInstance(ModelSlot* s);
@@ -261,7 +261,7 @@ void UpdateTerrainChunkStreaming(void) {
             }
         }
         gTerChunkPrefetchRequested = 0;
-        fn_802CE4F4(gTerrainChunkModels);
+        UpdateModelPool(gTerrainChunkModels);
     }
 }
 

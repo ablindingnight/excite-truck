@@ -167,7 +167,7 @@ void* LoadBoundSet(const char* name);
 void DeleteBoundSet(void* regions);
 void PlaceCarAtLinePos(TeleportInfo* t, ILPos* at, f32 a);
 int GetGroundHeightAndNormal(const f32* pos, f32* h, f32* outN, s32* outTri, int (*filter)(s32));
-void fn_8018A08C(DCar* car);
+void MarkCarPlacementTime(DCar* car);
 void RestoreCarDamage(DCar* car);
 void SetCarLink(DCar* car, int mode);
 s32* GetPhysicsSeed(void);  // physics.cpp: the race seed
@@ -287,7 +287,7 @@ static inline void CountCrossing(DeityCar* c, IdealPoint* from, IdealPoint* to) 
 void TeleportDeityCar(DeityCar* c, TeleportInfo* t) {
     IdealPoint* from = c->Ideal()->il.seg;
     c->Car()->Teleport(t);
-    fn_8018A08C(c->Car());
+    MarkCarPlacementTime(c->Car());
     IdealPoint* to = c->Ideal()->il.seg;
     CountCrossing(c, from, to);
     if (!(GetPhysicsRaceOpts()->type & 0x4000)) {
@@ -527,7 +527,7 @@ void SortAndAssignPlaces(void) {
 
 void OffsetCameraTarget(int slot, int car) {
     int base = GetCameraTarget(slot);
-    if (fn_801B526C()) {
+    if (IsPhysicsPacketPlayback()) {
         SetCameraNextTarget((gDeityCarCount + (car + base)) % gDeityCarCount, slot);
     } else {
         int k = 0;
@@ -883,7 +883,7 @@ void SetGreenFlagTime(f32 t) {
     gGreenFlagTimeSet = 1;
 }
 
-void fn_801B235C(void) { SetRaceState(3); }
+void FinishRaceState(void) { SetRaceState(3); }
 
 // Hand a car back to the AI and its HUD slot.
 static inline void ReleaseCar(DeityCar* c) {

@@ -77,7 +77,7 @@ void BeginTexturedDrawWithMatrix(s32 tex, const void* m);
 void Begin2DDraw(s32 tex);
 UIVertex CreateUIVertex(u32 color, f32 x, f32 y, f32 z, f32 u, f32 v);
 void SetUIVertex(UIVertex* v, u32 color, f32 x, f32 y, f32 z, f32 u, f32 w);
-void fn_802C8DB8(UIVertex* v, int nv, const u16* idx, int ni);
+void mrDrawIndexedColorTriangles(UIVertex* v, int nv, const u16* idx, int ni);
 void EndTexturedDraw(void);
 f32 SwapTexLodBias(f32 a);
 }
@@ -89,7 +89,7 @@ static inline void DrawRect(u32 c, f32 x, f32 y, f32 z, f32 w, f32 h, f32 u0, f3
     v[2] = CreateUIVertex(c, x, y - h, z, u0, v1);
     v[3] = CreateUIVertex(c, x + w, y - h, z, u1, v1);
     u16 idx[6] = {0, 1, 3, 0, 3, 2};
-    fn_802C8DB8(v, 4, idx, 6);
+    mrDrawIndexedColorTriangles(v, 4, idx, 6);
     EndTexturedDraw();
 }
 
@@ -364,7 +364,7 @@ void DrawRotatedPicture(gArtSet* s, int idx, u32 color, f32 x, f32 y, f32 z, f32
     s32 tex = s->tex;
     u16 idx6[6] = {0, 1, 3, 0, 3, 2};
     BeginTexturedDrawWithMatrix(tex, mp);
-    fn_802C8DB8(v, 4, idx6, 6);
+    mrDrawIndexedColorTriangles(v, 4, idx6, 6);
     EndTexturedDraw();
 }
 
@@ -386,7 +386,7 @@ void DrawGArtPictureAt(gArtSet* s, int idx, f32 x, f32 y, f32 z, f32 w, f32 h, i
             v[2] = CreateUIVertex(c, x, y - h, z, u0, v1);
             v[3] = CreateUIVertex(c, x + w, y - h, z, u1, v1);
             u16 idx6[6] = {0, 1, 3, 0, 3, 2};
-            fn_802C8DB8(v, 4, idx6, 6);
+            mrDrawIndexedColorTriangles(v, 4, idx6, 6);
             EndTexturedDraw();
         }
     }

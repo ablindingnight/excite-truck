@@ -25,7 +25,7 @@ u8 IsRumbleEnabled(void);
 void RegisterResetCallback(int (*cb)(int, int), const char* name);
 void RequestHomeMenu(void);
 void HandleHomeButtonActivation(void);
-void fn_802E6B44(s32 chan, s32 result);
+void SpuNotifyRemoteConnection(s32 chan, s32 result);
 
 typedef void (*WPADConnectCallback)(s32 chan, s32 result);
 typedef void (*WPADInfoCallback)(s32 chan, s32 result);
@@ -205,7 +205,7 @@ void HandleWpadConnect(s32 chan, s32 result) {
     } else if (result == 0) {
         r->present = 1;
     }
-    fn_802E6B44(chan, result);
+    SpuNotifyRemoteConnection(chan, result);
 }
 
 void OnRemoteInfoDone(s32 chan, s32 result) {
@@ -450,7 +450,7 @@ void PushRemoteTiltHistory(s32 chan) {
     r->histPos = (r->histPos + 1) % 16;
 }
 
-void fn_802E8664(int) {}
+void SetRemoteHorizontalGrip(int) {}
 
 KStatus* GetRemoteKpadStatus(s32 chan) {
     Remote* r = &gRemoteControllers[chan];

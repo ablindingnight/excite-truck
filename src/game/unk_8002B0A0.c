@@ -3,7 +3,7 @@
 // CLEANUP: automated-decompiler source with raw offsets and placeholder types; rewrite with real types
 // before the PC port. Tricks are tagged MATCHING-AID.
 
-float fn_8002B0A0(double arg0) {
+float abs_float_value(double arg0) {
     double temp = (float)arg0;
     temp = __fabs(temp);
     return temp;

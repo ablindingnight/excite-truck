@@ -157,7 +157,7 @@ void EmitParticles(PartSys* sys, const ValVec3* pos, const ValVec3* vel);
 void EmitDustTrail(PartSys* sys, const ValVec3* pos, const ValVec3* vel, f32 a);
 void EmitParticleTrail(PartSys* sys, const ValVec3* pos, const ValVec3* vel, f32 a);
 int BeginBillboards(int n);
-void fn_802CE868(void);
+void EndBillboards(void);
 void DrawBillboardQuad(u32 color, u32 flags, f32 size, f32 x, f32 y, f32 z);
 }
 
@@ -1191,7 +1191,7 @@ void Paint::Draw(void) {
                 color = (a << 24) | 0xFFFFFF;
                 DrawBillboardQuad(color, 0, sizeCurve.At(age), m->pos.x, m->pos.y, m->pos.z);
             }
-            fn_802CE868();
+            EndBillboards();
         }
         EndTexturedDraw();
         SwapTexLodBias(old);

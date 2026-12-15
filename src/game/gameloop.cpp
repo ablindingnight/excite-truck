@@ -68,7 +68,7 @@ extern f32 gDMADrawTime;  // last DMA draw time
 int DrawTuneDash(void);
 int HandleTuneInput(u32);
 void fn_80129374(int i, int x);
-int fn_80204024(void);
+int IsTerrainEditMode(void);
 void BeginWorld(RaceSetup* rs);
 void SetWorldCallback(void (*fn)(void), const char* name);
 void ClearWorldCallback(void (*fn)(void));
@@ -104,14 +104,14 @@ void DrawWhiteout(void);
 void fn_802D08C4(int unk);
 void SetVolumeDashCallbacks(int (*fn)(int, int), void (*draw)(void));
 int HandleTutorialMenuChoice(int);
-int fn_80265D6C(void);
+int IsNetworkHost(void);
 void fn_80265D54(int unk);
 void fn_80265D50(void);
 void DisableHumanAwards(void);
 void SetTrackMusicCallbacks(int (*fn)(int), int unk);
 int HandlePopupInput(int key);
 void SetViewTargetCar(int index, int player);
-int fn_801E868C(int player, s32* type, s32* arg);
+int PollWorldPlayerButtonEvent(int player, s32* type, s32* arg);
 int fn_801E7DF0(int player);
 void fn_801E7E04(int player, int unk);
 int TutorialAllowsPause(void);
@@ -189,7 +189,7 @@ int HandleVolumeDashKey(int key);
 void UpdateVolumeDash(void);
 void OpenVolumeDash(void);
 void CloseVolumeDash(void);
-void fn_80204A50(void);
+void EnterTuneDash(void);
 void DrawGarageTweaks(void);
 int HandleGarageInput(int key);
 void ResetTweakFadeTimer(void);
@@ -282,7 +282,7 @@ GameModeEntry gGameModeTable[25] = {
     {DrawArtAnimViewer, HandleArtTimingKey, NULL, NULL, NULL},
     {Stub16ModeDraw, NULL, NULL, NULL, NULL},
     {DrawVolumeDash, HandleVolumeDashKey, UpdateVolumeDash, OpenVolumeDash, CloseVolumeDash},
-    {DrawTuneMode, HandleTuneModeKey, NULL, fn_80204A50, NULL},
+    {DrawTuneMode, HandleTuneModeKey, NULL, EnterTuneDash, NULL},
     {DrawGarageTweaks, HandleGarageInput, NULL, ResetTweakFadeTimer, LeaveGarageTweaks},
     {DrawTedash, HandleTedashKey, UpdateTedash, EnterTedash, LeaveTedash},
     {OvEditModeDraw, OvEditModeKey, OvEditModeUpdate, OvEditModeEnter, OvEditModeLeave},
@@ -402,7 +402,7 @@ void gameloop_begin(RaceSetup* rs) {
 
     gLastInputTime = 0;
     gConsecutiveRaces = 0;
-    int terrEdit = fn_80204024();  // terrpick: start in the terrain editor (always 0)
+    int terrEdit = IsTerrainEditMode();  // terrpick: start in the terrain editor (always 0)
     gGameModeIndex = kModeRace;
     BeginWorld(rs);
     SetWorldCallback(OnWorldResetOverlays, "gameloop");
@@ -548,9 +548,9 @@ int HandleEscapeMenuChoice(int choice) {
         case 0:
             break;
         case 1:
-            if (!fn_80265D64()) {
+            if (!IsNetworkSessionActive()) {
                 RestartPhysics();
-            } else if (fn_80265D6C()) {
+            } else if (IsNetworkHost()) {
                 fn_80265D54(2);
             } else {
                 DebugPrint("gameloop: ignoring mp client 'restart' request");
@@ -559,10 +559,10 @@ int HandleEscapeMenuChoice(int choice) {
             AchievementsClearRace();
             break;
         case 3:
-            if (!fn_80265D64()) {
+            if (!IsNetworkSessionActive()) {
                 gRaceRunning = 0;
                 gRaceAborted = 1;
-            } else if (fn_80265D6C()) {
+            } else if (IsNetworkHost()) {
                 gRaceRunning = 0;
             } else {
                 fn_80265D50();
@@ -636,7 +636,7 @@ void HandleGameKey(int key, int pad) {
         break;
     case 'P':
     case 'p':
-        if (!fn_80265D64() && !IsEscapeMenuActive()) {
+        if (!IsNetworkSessionActive() && !IsEscapeMenuActive()) {
             if (IsPhysicsPaused()) {
                 ResumePhysics();
                 ClearSoundPrimaryOnly();
@@ -670,7 +670,7 @@ void fn_8000B838(void) {
         c = &gRacingCams[i];
         type = 0;
         s32 arg = 0;
-        if (fn_801E868C(i, &type, &arg)) {
+        if (PollWorldPlayerButtonEvent(i, &type, &arg)) {
             switch (type) {
             case 3:
                 if (GetCarInfo(GetViewTargetCar(i))->params.state != 3) {
@@ -858,7 +858,7 @@ int HandleCameraKey(int player, int key, s32* cam) {
 int HandlePlayer1CameraKey(int key, s32* cam) { return HandleCameraKey(0, key, cam); }
 
 void RunRace(RaceSetup* rs, GameListener* listener) {
-    int terrEdit = fn_80204024();  // terrpick: start in the terrain editor (always 0)
+    int terrEdit = IsTerrainEditMode();  // terrpick: start in the terrain editor (always 0)
     RaceStandings result;
 
     gameloop_begin(rs);

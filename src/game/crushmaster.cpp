@@ -488,7 +488,7 @@ void DrawArrowMarker(const ValVec3* at, u32 color, f32 size) {
     {
         u16 idx[6] = {0, 1, 2, 0, 4, 3};
         BeginTexturedDrawWorld(gCrushWhiteTexture);
-        fn_802C8DB8(v, 5, idx, 6);
+        mrDrawIndexedColorTriangles(v, 5, idx, 6);
         EndTexturedDraw();
         i = 5;
         MarkVtx* p = v;
@@ -497,7 +497,7 @@ void DrawArrowMarker(const ValVec3* at, u32 color, f32 size) {
             p++;
         }
         BeginTexturedDrawWorld(-1);
-        fn_802C8DB8(v, 5, idx, 6);
+        mrDrawIndexedColorTriangles(v, 5, idx, 6);
         EndTexturedDraw();
     }
 }

@@ -69,7 +69,7 @@ void MenuDoControlUnified(void);
 void* gTextGetFont(const char* font);
 void ReleaseGTextFont(void* font);
 int ConfirmEraseBody(int unused);
-int fn_802399AC(void);
+int AreSpecialIconsUnlocked(void);
 }
 
 // The options values behind the universal page, with the values on entry.
@@ -318,7 +318,7 @@ class IconCaption : public OptCaption {
 public:
     IconCaption(void) { special = 0; }
     virtual void Enter(void) {
-        if (fn_802399AC() || special) {
+        if (AreSpecialIconsUnlocked() || special) {
             UIEnableGroup(6);
             UIShowGroup(6);
         } else {
@@ -439,7 +439,7 @@ public:
 
 extern "C" {
 
-int fn_802399AC(void) { return IsChallengePathDone(1) != 0; }
+int AreSpecialIconsUnlocked(void) { return IsChallengePathDone(1) != 0; }
 
 int ConfirmEraseBody(int unused) {
     int a = UIGroupIsVisible(0x1E);

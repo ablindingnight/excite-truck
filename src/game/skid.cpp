@@ -156,7 +156,7 @@ void ResetSkidMarks(void) {
     }
 }
 
-void fn_8028CF64(void) {
+void CompactActiveSkidStrips(void) {
     if (gSkidMarksReady) {
         if (!((f32)__fabs(GetWorldFrameTime()) <= __float_epsilon[0])) {
             CompactSkidStrips();

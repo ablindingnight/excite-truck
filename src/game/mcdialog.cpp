@@ -45,8 +45,8 @@ extern "C" {
 
 const char* GetMemoryLayoutFile(void) { return "mem3line.lyt"; }
 
-void fn_8023F870(struct Window*);
-void fn_8023F874(void);
+void saving_dialog_exit(struct Window*);
+void saving_dialog_enter(void);
 int UpdateSavingDialog(int* result);
 void UpdateMemDialogLines(void);
 int IsMemCardMessageDone(int* result);
@@ -71,8 +71,8 @@ void InitializeSaveMenu(CardTask* task) {
         StringListAdd(strings.list, "SAVING", 0);
     }
     MenuItem items[] = {
-        MenuItem(fn_8023F874),
-        MenuItem(fn_8023F870),
+        MenuItem(saving_dialog_enter),
+        MenuItem(saving_dialog_exit),
         MakeSavingTitle(task),
         MenuItem("circle_list", 10, strings.list, 0, 0),
         MenuItem(UiAnimeTick),
@@ -411,9 +411,9 @@ int ShowOverwriteSaveDialog(void) {
     return UIDoMappedDialog(&desc, -999, -999, 1) == -2;
 }
 
-void fn_8023F870(struct Window*) {}
+void saving_dialog_exit(struct Window*) {}
 
-void fn_8023F874(void) {}
+void saving_dialog_enter(void) {}
 
 int UpdateSavingDialog(int* result) {
     if (gMemCardDialogPoll) {

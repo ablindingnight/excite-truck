@@ -6,7 +6,7 @@
 #include "game/moduletag.h"
 
 extern "C" {
-void fn_801EBEF4(f32 scale);
+void SetGrafCullDistanceBias(f32 scale);
 int LoadGrafResource(const char* name);
 void UnloadGrafResource(void);
 void PrepareGroundForView(void);
@@ -17,7 +17,7 @@ void DrawTrackGraf(void);
 extern "C" {
 
 void LoadTrackGraf(void) {
-    fn_801EBEF4(2.0f);
+    SetGrafCullDistanceBias(2.0f);
     LoadGrafResource("track.grf");
 }
 

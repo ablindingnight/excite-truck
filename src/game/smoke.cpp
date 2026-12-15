@@ -74,7 +74,7 @@ void RegisterEfxCallback(void (*cb)(const SmokeEntry* e, int n));
 int CheckEffectKeyExists(SmokeModel* model, const char* name);
 ValueNodeV* FindEffectNode(SmokeModel* model, const char* name);
 ValVec3 GetEffectNodeVector(SmokeModel* model, const char* node, const char* key);
-const VecMatrix* fn_80288060(SmokeModel* model, int i);
+const VecMatrix* GetCarExhaustFrame(SmokeModel* model, int i);
 SmokeModel* GetEffectInfo(s32 i);
 void* CreateParticleSystem(PartParams* desc, const char* name, const char* tex);
 void DestroyParticleSystem(void* e);
@@ -474,7 +474,7 @@ void ExhaustSmokeMan::InitDark(void) {
 
 void ExhaustSmokeMan::Emit(void* e, int car, int part) {
     const SmokeCar* c = GetEfxCar(car);
-    const VecMatrix* pt = fn_80288060(GetEffectInfo(car), part);
+    const VecMatrix* pt = GetCarExhaustFrame(GetEffectInfo(car), part);
     Vec p;
     Vec d;
     MulVec(&p, &pt->origin, c->axes);

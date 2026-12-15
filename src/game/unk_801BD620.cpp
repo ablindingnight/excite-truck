@@ -1,6 +1,6 @@
 // The car's rigid-body + suspension/tyre step and its module tag: code 0x801BA088-0x801BD628, literal pool (.sdata2
 // 0x805627A8-0x80562838) and module tag (.sbss 0x8055E778). Unit name is provisional.
-// fn_801BA088 (0x3598 bytes, 8 KB frame): 12 sub-steps of rigid-body integration (rows a+0..a+10) with a 4-contact
+// IntegrateCarDynamics (0x3598 bytes, 8 KB frame): 12 sub-steps of rigid-body integration (rows a+0..a+10) with a 4-contact
 // suspension/tyre pass (rows b/c, per-wheel parameters in rotating Vec4 lanes), then the force/torque accumulators
 // are rescaled. Written by KC (main loop) and Claude/TC (contact loop) from the target, in stages: every value the
 // loop body stores was checked symbolically against the target. Exact and linked 2026-12-07 (3430/3430 instructions).
@@ -43,18 +43,18 @@ struct SolverVector {
 #define BASIS_XY_PRODUCTS(a, b, v) vectorScratch.x = a.x * v.x + b.x * v.y; vectorScratch.y = a.y * v.x + b.y * v.y; vectorScratch.z = a.z * v.x + b.z * v.y
 
 
-// The unit's float constants are named objects defined after fn_801BA088 (in the target's .sdata2 order), so MWCC
+// The unit's float constants are named objects defined after IntegrateCarDynamics (in the target's .sdata2 order), so MWCC
 // does not fold them: the target adds 0 + 12 for real and keeps the zero first in every `zero + K`.
 extern "C" const f32 lbl_805627A8, lbl_805627AC, lbl_805627B0, lbl_805627B4, lbl_805627B8, lbl_805627BC, lbl_805627C0, lbl_805627C4, lbl_805627C8, lbl_805627CC, lbl_805627D0, lbl_805627D4, lbl_805627D8, lbl_805627DC, lbl_805627E0, lbl_805627E4, lbl_805627E8, lbl_805627EC, lbl_805627F0, lbl_805627F4, lbl_805627F8, lbl_805627FC, lbl_80562800, lbl_80562804, lbl_80562808, lbl_8056280C, lbl_80562810, lbl_80562814, lbl_80562818, lbl_8056281C, lbl_80562820, lbl_80562824, lbl_80562828, lbl_8056282C, lbl_80562830, lbl_80562834;
 extern "C" {
 
-float fn_8002B0A0(double x);  // fabsf wrapper
-float fn_8002B0B0(double x);  // sqrtf wrapper (out of line in the original)
+float abs_float_value(double x);  // fabsf wrapper
+float sqrt_float_value(double x);  // sqrtf wrapper (out of line in the original)
 
 // Absolute value through a by-value f32 parameter (helper name unproven): retail loads each lane into f0 and
 // copies it into f1 (fmr) only after storing the previous result, the parameter-object shape.
-static inline f32 ScalarAbs(f32 v) { return fn_8002B0A0(v); }  // by-value inline wrapper: shape retail-required (fmr f1,f0), name unproven
-static inline f32 SolverSqrt(f32 v) { return fn_8002B0B0(v); }  // same shape (name unproven); NOT game/sqrtf.h's SqrtF ((f32)sqrt) - port trap
+static inline f32 ScalarAbs(f32 v) { return abs_float_value(v); }  // by-value inline wrapper: shape retail-required (fmr f1,f0), name unproven
+static inline f32 SolverSqrt(f32 v) { return sqrt_float_value(v); }  // same shape (name unproven); NOT game/sqrtf.h's SqrtF ((f32)sqrt) - port trap
 static inline void SetRowXYZ(MVec4& d, const SolverVector& s) { d.x = s.x; d.y = s.y; d.z = s.z; }  // helper name unproven
 static inline void StoreBasisRows(MVec4& d0, MVec4& d1, MVec4& d2, const SolverVector& s0, const SolverVector& s1, const SolverVector& s2) {
     d0.x = s0.x;
@@ -72,7 +72,7 @@ static inline void StoreBasisRows(MVec4& d0, MVec4& d1, MVec4& d2, const SolverV
 // has it); every row pointer is declared at its first use inside the loop and hoisted by the compiler (target slot order =
 // first-use order); the contact-loop walkers and c10 start from the parameters themselves. masslist.cpp still declares
 // (MVec4*, int, int, s16).
-void fn_801BA088(void* solverData, s16 bodyRowStart, s16 contactRowStart, s16 wheelParamRowStart) {
+void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStart, s16 wheelParamRowStart) {
     u8* solverBytes = (u8*)solverData;
     MVec4* solverRows = (MVec4*)solverData;
     int bodyBase = bodyRowStart, contactBase = contactRowStart, wheelParamBase = wheelParamRowStart;

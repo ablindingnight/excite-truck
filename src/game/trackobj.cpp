@@ -1279,7 +1279,7 @@ void DrawTrackObjects(void) {
     }
 }
 
-void fn_801FA618(void) {
+void DrawOneSidedAnimObjects(void) {
     u32 flags = GetWorldRaceOpts()->flags;
     int mode = 2;
     if (flags & 2) {
@@ -1307,7 +1307,7 @@ void DrawStaticObList(void) {
     }
 }
 
-void fn_801FA738(void) {
+void DrawOneSidedStaticObjects(void) {
     u32 flags = GetWorldRaceOpts()->flags;
     int mode = 2;
     if (flags & 2) {

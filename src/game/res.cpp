@@ -30,7 +30,7 @@ void CopyStringWithLimit(char* dst, const char* src, s32 n);
 int LoadStreamFile(const char* path);
 void GetStreamFileOffsetAndSize(int h, s32* sector, s32* size);
 int ReadStreamSector(s32 sector, void* buf, s32 size);  // start read
-int fn_802E7544(int h);                            // read done
+int IsStreamReadDone(int h);                            // read done
 void CloseStreamFile(int h);                           // finish read
 char* strlwr(char* s);
 void* MemAllocPhys(const char* name, u32 size);
@@ -120,7 +120,7 @@ int FindResSector(const char* name);
 void ValidateResourceSetReferences(ResourceSet* set);
 void RemoveResourceSetFromList(ResourceSet** list, ResourceSet* set);
 ResourceSet* FindResourceByName(ResourceSet* list, const char* name);
-void fn_8012D908(const char* name);
+void CheckPendingResourceGet(const char* name);
 }
 
 /* Helper name unproven: the header swap uses a byte-swap loop (the target's code), unlike Swap4 . */
@@ -649,7 +649,7 @@ ResourceSet* FindResourceEntry(const char* name, int* idx, int flags) {
         found = 0;
     }
     if (!found && !quiet) {
-        fn_8012D908(name);
+        CheckPendingResourceGet(name);
     }
     return found;
 }
@@ -977,7 +977,7 @@ void AsyncResource::Load(u8* dst, s32 n, s32 offs) {
 u8* AsyncResource::Poll(s32* sizeOut) {
     ResEntry* e;
     u8* data = 0;
-    if (handle != -1 && fn_802E7544(handle)) {
+    if (handle != -1 && IsStreamReadDone(handle)) {
         CloseStreamFile(handle);
         handle = -1;
     }
@@ -1138,7 +1138,7 @@ ResourceSet::~ResourceSet(void) {
 extern "C" int RestartAsyncResourceSet(AsyncResourceSet* s, const char* name) { return s->Restart(name); }
 
 int AsyncResourceSet::Restart(const char* name) {
-    if (state == 2 && fn_802E7544(handle) && Ready()) {
+    if (state == 2 && IsStreamReadDone(handle) && Ready()) {
         int ok;
         CloseStreamFile(handle);
         handle = -1;
@@ -1213,7 +1213,7 @@ void AsyncResourceSet::Finish(void) {
 }
 
 void AsyncResourceSet::Update(void) {
-    if (state == 2 && fn_802E7544(handle)) {
+    if (state == 2 && IsStreamReadDone(handle)) {
         int ok;
         CloseStreamFile(handle);
         handle = -1;
@@ -1465,7 +1465,7 @@ static inline int TocHas(ResToc* toc, const char* name) {
     return in;
 }
 
-extern "C" void fn_8012D908(const char* name) {
+extern "C" void CheckPendingResourceGet(const char* name) {
     AsyncSetQueue* q = gAsyncSetQueuePtr;
     if (q) {
         q->CheckGet(name);

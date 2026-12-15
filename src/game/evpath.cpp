@@ -447,7 +447,7 @@ void ShowCupCompletionScreen(IBracket* cup, IBracket* next) {
     }
 }
 
-int fn_8024739C(int* item);
+int PollFrontEndSelectionMenu(int* item);
 int CanLeaveCupScreen(int);
 int ConfirmCup(int);
 int SelectUngatedCup(int);
@@ -505,7 +505,7 @@ int ShowCupSelectionScreen(s32* sel, EvPath* path) {
         MenuItem(EvPathTick),
         sMenuEnd,
     };
-    MenuDesc desc = {"ep_chcup.lyt", 0, (int (*)(int*))fn_8024739C, 0, 0};
+    MenuDesc desc = {"ep_chcup.lyt", 0, (int (*)(int*))PollFrontEndSelectionMenu, 0, 0};
     desc.items = items;
     if (gAdvanceToNextCup) {
         gAdvanceToNextCup = 0;
@@ -1119,7 +1119,7 @@ int ShowCupEventScreen(s32* event, IBracket* br, const EvResult* res, EvPath* pa
         sMenuEnd,
     };
     const char* layout = "ep_chevent.lyt";
-    MenuDesc desc = {layout, items, (int (*)(int*))fn_8024739C, 0, 0};
+    MenuDesc desc = {layout, items, (int (*)(int*))PollFrontEndSelectionMenu, 0, 0};
     if (res->improved) {
         SelectBar(*event, false);
     } else {

@@ -47,14 +47,14 @@ void CalculateCareerPoints(void) {
     s->points = 0;
     for (int i = 0; i < 3; i++) {
         s32 total, max;
-        fn_8027BCC0(i, &total, &max);
+        CalculateUncappedDifficultyScores(i, &total, &max);
         s->points += total;
     }
     int got = 0;
     int all = 0;
     for (int i = 0; i < 3; i++) {
         s32 total, max;
-        fn_8027BCC8(i, &total, &max);
+        CalculateCappedDifficultyScores(i, &total, &max);
         got += total;
         all += max;
     }

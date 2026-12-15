@@ -334,7 +334,7 @@ void endframe(void *arg0, s32 arg1);
 void GotoFrame(struct StreamPlayer *p, s32 next);
 u32 dosilence(struct StreamTrack *t);
 s32 RADTimerRead(void);
-void fn_8011BC48(s32 arg0);
+void close_audio_decoder(s32 arg0);
 s32 RADCB_unregister_2_callbacks(s32 arg0, s32 arg1, void *arg2, s32 arg3, s32 arg4);
 void RADCB_suspend_callback(void *arg0, void *arg1);
 void radfree(void *arg0);

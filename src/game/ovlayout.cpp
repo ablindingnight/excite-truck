@@ -579,7 +579,7 @@ struct EditContext {
     f32 lastY;                  // offset 0x14
 };
 
-extern "C" void fn_80146BD4(char* d, const char* s, int n, int pad);
+extern "C" void copy_overlay_layout_name(char* d, const char* s, int n, int pad);
 
 extern FixedList<Layout*, 40> gEditorLayouts;
 
@@ -644,7 +644,7 @@ public:
         rects = 0;
         ctx = 0;
         editing = 0;
-        fn_80146BD4(this->name, name, 0x20, 0);
+        copy_overlay_layout_name(this->name, name, 0x20, 0);
         table = TryLoadValueTable(name);
         if (table) {
             LoadLayout(this);
@@ -944,7 +944,7 @@ void Layout::BuildEditRects(void) {
     r->r.h = 15.0f;
 }
 
-extern "C" void fn_80146BD4(char* d, const char* s, int n, int pad) { StrCopyN(d, n, s); }
+extern "C" void copy_overlay_layout_name(char* d, const char* s, int n, int pad) { StrCopyN(d, n, s); }
 
 LayoutCmd::LayoutCmd(Layout* o) { owner = o; }
 

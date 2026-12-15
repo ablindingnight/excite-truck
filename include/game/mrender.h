@@ -11,7 +11,7 @@ void EndTexturedDraw(void);
 void BeginTexturedDrawWorld(int a);
 PlainValMatrix*GetCameraMatrix(void);
 void SetRenderCamera(const PlainValMatrix* cam);
-void fn_802C8DB8(void* v, int nv, u16* idx, int ni);
+void mrDrawIndexedColorTriangles(void* v, int nv, u16* idx, int ni);
 void SetupCameraProjection(f32 near, f32 far, f32 fov);
 void ResetTevAlpha(void);
 int BeginStripDraw(int prim);

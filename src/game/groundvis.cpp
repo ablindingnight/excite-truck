@@ -89,10 +89,10 @@ extern "C" {
 f32 GetHeightfieldHeight(int a, f32 x, f32 z);
 PlainValMatrix* GetViewCamera(s32 a);
 void DrawStaticObList(void);
-void fn_801FA738(void);
+void DrawOneSidedStaticObjects(void);
 void DrawTerChunks(void);
-void fn_802879E4(int a);
-void fn_80287A34(int a);
+void DrawTrackObjectEffects(int a);
+void DrawRaceGroundMarkings(int a);
 void DrawShadowVolumePass(int a);
 void InitGmat(void);
 void FreeGroundMaterials(void);
@@ -129,7 +129,7 @@ void FreeTrees(void);
 void DrawTrees(void);
 void UpdateAndDrawTrees(void);
 void InitFanGround(void);
-void fn_802BE840(void);
+void EndFanGround(void);
 void FillDefaultFanCells(void);
 void FanInfoSetVisibilityMasks(void);
 void InitWater(void);
@@ -207,7 +207,7 @@ void LoadXLObjects(void);
 void SetGroundLightColors(void);
 void InitGroundVis(void);
 void ShutdownGroundVis(void);
-void fn_802AEA44(void);
+void PrepareGroundSceneResources(void);
 void ApplyActiveGroundSet(void);
 
 // Mask level for a node of size n: log2(n) for powers of two, from the float exponent.
@@ -493,13 +493,13 @@ f32 GetHorizontalDistance(const Vec* a, const Vec* b) {
 void DrawGroundObjects(void) {
     BeginModelQueue();
     PushCameraDepthScale(1.1f);
-    fn_80287A34(0);
+    DrawRaceGroundMarkings(0);
     RestoreCameraProjection();
-    fn_802879E4(0);
+    DrawTrackObjectEffects(0);
     DrawStaticObList();
     DrawAllTexPriorities();
     ResetTevAlpha();
-    fn_801FA738();
+    DrawOneSidedStaticObjects();
 }
 
 
@@ -582,12 +582,12 @@ void ShutdownGroundVis(void) {
     FreeGroundMaterials();
     FreeSkagBags();
     ReleaseLayerWeightTextures();
-    fn_802BE840();
+    EndFanGround();
     FreeGroundWtab();
     gActiveGroundSet = 0;
 }
 
-void fn_802AEA44(void) {
+void PrepareGroundSceneResources(void) {
     InitSky();
     {
         ScopeTimer t("FanInfoSetVisibilityMasks");
@@ -596,7 +596,7 @@ void fn_802AEA44(void) {
     LoadXLObjects();
 }
 
-void fn_802AEAA8(void) { LoadTrees(); }
+void LoadGroundTrees(void) { LoadTrees(); }
 
 void SetCurrentGroundSet(GroundSet* g);
 
@@ -942,7 +942,7 @@ int IsOverWater(const ValVec3& p) {
     return 0;
 }
 
-void fn_802B05D8(void) { SkyDraw(); }
+void DrawGroundSky(void) { SkyDraw(); }
 
 s32 GetWaterLayer(void) { return waterLayer; }
 

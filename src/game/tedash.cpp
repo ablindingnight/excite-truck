@@ -127,7 +127,7 @@ struct Cmd2 {
 extern "C" {
 World* GetUMat(s32 i);
 void ExtractTweakersFromLayer(InlineVec<ObjItem, 16>* list, u8** clump, void* objs, s32 layer);
-s32 fn_802B3F0C(void* objs);
+s32 GetGroundObjectLayerCount(void* objs);
 void UpdateSetPlacer(void* objs);
 void ResolveSkagGrids(void* objs);
 void SetSkagOwnerFilter(s32 layer);
@@ -231,7 +231,7 @@ int GetTedashSelectedObject(ObjItem* out) {
 void CycleTedashObjectLayer(int d) {
     do {
         gTedashObjectLayer = (gTedashObjectLayer + d + 7) % 7;
-    } while (gTedashObjectLayer >= fn_802B3F0C(GetTedashMaterial()->objs) && gTedashObjectLayer != 6);
+    } while (gTedashObjectLayer >= GetGroundObjectLayerCount(GetTedashMaterial()->objs) && gTedashObjectLayer != 6);
 }
 
 void TedashObjectsCommand(const char* name) { CycleTedashObjectLayer(1); }
@@ -952,7 +952,7 @@ int AdjustItemDensity(int d, const char* s) {
     return changed;
 }
 
-f32 fn_802B822C(int d) { return 0.05f * (f32)d; }
+f32 get_object_scale_delta(int d) { return 0.05f * (f32)d; }
 
 int AdjustObjScaleMin(int d, const char* s) {
     ObjScale* sc;
@@ -964,7 +964,7 @@ int AdjustObjScaleMin(int d, const char* s) {
     if (GetTedashSelectedObject(&it)) {
         sc = it.scale;
         v = sc->max;
-        n = sc->min + fn_802B822C(d);
+        n = sc->min + get_object_scale_delta(d);
         v = v < n ? v : n;
         v = v > 0.05f ? v : 0.05f;
         if (v != sc->min) {
@@ -985,7 +985,7 @@ int AdjustObjScaleMax(int d, const char* s) {
     if (GetTedashSelectedObject(&it)) {
         sc = it.scale;
         lo = sc->min;
-        f32 n = sc->max + fn_802B822C(d);
+        f32 n = sc->max + get_object_scale_delta(d);
         v = v < n ? v : n;
         v = v > lo ? v : lo;
         if (v != sc->max) {
@@ -1103,13 +1103,13 @@ void ClearTedashHover(void) {
     }
 }
 
-int fn_802B8728(void) { return gTedashCursor.hover[0] == 0; }
+int CanFlyCameraFromTedash(void) { return gTedashCursor.hover[0] == 0; }
 
 void LoadTedashValues(void) {
     gTedashLayout = LoadOverlayLayout("tedash.val");
     gTedashObjectLayer = 6;
     gTedashBrushes.count = 0;
-    gTedashSavedFlyCamGate = SetFlyCamGate((void*)fn_802B8728);
+    gTedashSavedFlyCamGate = SetFlyCamGate((void*)CanFlyCameraFromTedash);
     gTedashWorldMapModel = -1;
 }
 

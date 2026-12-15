@@ -43,7 +43,7 @@ void ResetUiAnime(void);
 
 
 void BeginTexturedDrawWithMatrix(s32 tex, const void* m);
-void fn_802C8DB8(UIVertex* v, int nv, const u16* idx, int ni);
+void mrDrawIndexedColorTriangles(UIVertex* v, int nv, const u16* idx, int ni);
 void EndTexturedDraw(void);
 void SetRenderViewport(int x, int y, int w, int h);
 void ClearRenderScreen(int a);
@@ -168,7 +168,7 @@ void DrawScrollingRect(f32 x, u32 color, int flags, f32 y, f32 z, f32 w, f32 h, 
         SetUIVertex(&v[2], color, wx0, wy1, z, 0.0f, 1.0f);
         SetUIVertex(&v[3], color, wx1, wy1, z, 1.0f, 1.0f);
         u16 idx[6] = {0, 3, 1, 0, 2, 3};
-        fn_802C8DB8(v, 4, idx, 6);
+        mrDrawIndexedColorTriangles(v, 4, idx, 6);
     }
     UIVertex v[4] __attribute__((aligned(16)));
     SetUIVertex(&v[0], color, x0, y0, z, 0.0f, 0.0f);
@@ -176,7 +176,7 @@ void DrawScrollingRect(f32 x, u32 color, int flags, f32 y, f32 z, f32 w, f32 h, 
     SetUIVertex(&v[2], color, x0, y1, z, 0.0f, 1.0f);
     SetUIVertex(&v[3], color, x1, y1, z, 1.0f, 1.0f);
     u16 idx[6] = {0, 3, 1, 0, 2, 3};
-    fn_802C8DB8(v, 4, idx, 6);
+    mrDrawIndexedColorTriangles(v, 4, idx, 6);
     EndTexturedDraw();
 }
 
@@ -266,7 +266,7 @@ void DrawColoredQuad(u32 color, f32 x0, f32 y0, f32 x1, f32 y1, f32 z) {
     SetUIVertex(&v[2], c, x0, y1, z, 0.0f, 0.0f);
     SetUIVertex(&v[3], c, x1, y1, z, 0.0f, 0.0f);
     u16 idx[6] = {0, 1, 3, 0, 3, 2};
-    fn_802C8DB8(v, 4, idx, 6);
+    mrDrawIndexedColorTriangles(v, 4, idx, 6);
     EndTexturedDraw();
 }
 
@@ -406,7 +406,7 @@ f32 GetUIPulse(int real) {
     return GetUIPulseAt(GetElapsedSeconds(), 2.0f);
 }
 
-void fn_80230F6C(u32* color) { *color = 0xFFFFCA44; }
+void GetUIHighlightColor(u32* color) { *color = 0xFFFFCA44; }
 
 
 void GetUIPulseGlow(u8* alpha, f32* grow, u32* color, int real) {
@@ -415,7 +415,7 @@ void GetUIPulseGlow(u8* alpha, f32* grow, u32* color, int real) {
     a = (a > 0) ? a : 0;
     *alpha = (a < 255) ? a : 255;
     *grow = LerpRange(0.0f, 0.25f, 0.0f, 0.4f, p);
-    fn_80230F6C(color);
+    GetUIHighlightColor(color);
 }
 
 void SetUIPulseEnabled(u8 on) { gUIPulseEnabled = on; }
@@ -450,7 +450,7 @@ void DrawTexturedQuad(f32 x, f32 y, f32 w, f32 h, s32 tex, f32 u0, f32 v0, f32 u
     SetUIVertex(&v[2], c, x, y - h, z, u0, v1);
     SetUIVertex(&v[3], c, x + w, y - h, z, u1, v1);
     u16 idx[6] = {0, 1, 3, 0, 3, 2};
-    fn_802C8DB8(v, 4, idx, 6);
+    mrDrawIndexedColorTriangles(v, 4, idx, 6);
     EndTexturedDraw();
 }
 

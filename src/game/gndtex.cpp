@@ -196,7 +196,7 @@ void LoadGroundTexMatrices(void) {
     GXLoadTexMtxImm((const f32 (*)[4])(b), (u32)0x21, (GXMtxType)1);
 }
 
-void fn_802DB58C(void) {
+void LoadOceanTextureMatrix(void) {
     f32 s = gBoneVectors[1].x;
     f32 m[2][4] = {{0.0f, 0.0f, 0.0f, 0.5f}, {0.0f, 0.0f, 0.0f, 0.5f}};
     m[0][0] = s;
@@ -467,7 +467,7 @@ void DrawVertexStrip(void* verts, int nverts, const u16* idx, int n) {
 
 void BeginOceanMaterial(s32 tex) {
     BeginGroundTextureState();
-    fn_802DB58C();
+    LoadOceanTextureMatrix();
     SetGroundLayerTexture(tex, 1);
     GXLoadTexObj((const GXTexObj*)&gGroundTextures[0]->obj, (GXTexMapID)0);
     GXLoadTexObj((const GXTexObj*)&gGroundTextures[1]->obj, (GXTexMapID)1);
@@ -681,7 +681,7 @@ void DrawGroundModel(Surf* model, const GXf* xf, f32 alpha) {
 
 static inline f32 Log2(f32 x) { return log2(x); }
 
-void fn_802DCFCC(void* ctx, s32 ind, f32 scale, f32 uvScale, s32 tex, u32) {
+void BeginWaterMaterial(void* ctx, s32 ind, f32 scale, f32 uvScale, s32 tex, u32) {
     gGroundTexUvScale = uvScale;
     BeginGroundTextureState();
     if (tex != -2) {

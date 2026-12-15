@@ -18,11 +18,11 @@
 #include "game/strcopy.h"
 
 extern "C" {
-f32 fn_802091CC(void);
+f32 GetMasterVolumeModifier(void);
 void SetSpuOutputMode(int mode);
 void UpdateSpuVoices(void);
 void InitDtk(void);
-void fn_802E6B34(void);
+void DtkEnd(void);
 void LoadSpuSampleSet(int a);
 void SpuCacheSample(int a, int b);
 void LoadSpuPackage(void* a);
@@ -33,7 +33,7 @@ void* GetSpuSample(const char* name);
 void ReleaseSpuSample(void* stream);
 f32 GetSpuSampleLength(void* stream);
 void* SpuAllocVoice(void* stream);
-const char* fn_802E6ABC(void* stream);
+const char* SpuGetSampleName(void* stream);
 void LogSoundGrabFailure(const char*);
 void FreeSpuVoice(void* handle);
 void PlaySpuVoice(void* handle);
@@ -200,7 +200,7 @@ public:
         if (stream0 != 0 && handle0 == 0) {
             handle0 = SpuAllocVoice(stream0);
             if (handle0 == 0) {
-                LogSoundGrabFailure(fn_802E6ABC(stream0));
+                LogSoundGrabFailure(SpuGetSampleName(stream0));
             } else if (stream1 != 0) {
                 handle1 = SpuAllocVoice(stream1);
                 if (handle1 == 0) {
@@ -363,7 +363,7 @@ int VoiceSoundMixer::Begin(void) {
 }
 
 void VoiceSoundMixer::End(void) {
-    fn_802E6B34();
+    DtkEnd();
     for (int i = 0; i < 0x200; i++) {
         if (voices[i] != 0) {
             GamePanic("VoiceSoundMixer::End: unfreed sound! (%x)", voices[i]);
@@ -430,7 +430,7 @@ void VoiceSoundMixer::SetListeners(void* listeners) {
     void* handle;
     f32 volume, x, v;
     gEffectsVolume = GetEffectsVolume();
-    gVoiceMasterVolume = fn_802091CC();
+    gVoiceMasterVolume = GetMasterVolumeModifier();
     gVoiceUpdateCount++;
     int now = GetMilliseconds();
     gVoiceDeltaTime = now - lastTime;

@@ -28,7 +28,7 @@ u8 gKeysHeld[0x100];  // keys held
 
 extern "C" {
 
-void fn_802E4A2C(void);
+void PollKeyboardInput(void);
 
 void fn_802E46AC(void) {}
 
@@ -42,7 +42,7 @@ void KeyboardInit(void) {
 void ResetKeyboardChannel(void) { gKeyboardChannel[0] = -1; }
 
 int ReadKey(void) {
-    fn_802E4A2C();
+    PollKeyboardInput();
     u16 k = gKeyQueue[0];
     gLastKeyRead = k;
     u32 code = k & ~0xF000;
@@ -70,7 +70,7 @@ int ReadKey(void) {
 }
 
 int IsKeyWaiting(void) {
-    fn_802E4A2C();
+    PollKeyboardInput();
     return gKeyQueue[0] != 0;
 }
 
@@ -120,7 +120,7 @@ u32 GetLastKeyChannel(void) { return (gLastKeyRead >> 12) & 0xF; }
 
 int IsKeyDown(int key) { return gKeysHeld[key]; }
 
-void fn_802E4A2C(void) {
+void PollKeyboardInput(void) {
     if (gKeyboardChannel[0] >= 0) {
         u8 report[0x100] = {0};
     }

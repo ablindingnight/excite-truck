@@ -51,7 +51,7 @@ const VecMatrix* GetCameraMatrix(void);
 f32 GetSquaredDistanceToCamera(const Vec* p);
 void BeginTexturedDrawWorld(s32 tex);
 void EndTexturedDraw(void);
-void fn_802C8DB8(void* v, int nv, u16* idx, int ni);
+void mrDrawIndexedColorTriangles(void* v, int nv, u16* idx, int ni);
 }
 
 
@@ -125,13 +125,13 @@ void FreeCarLights(void) {
     }
 }
 
-void fn_80294CC0(void) {}
+void ResetCarLights(void) {}
 
-void fn_80294CC4(void) {}
+void UpdateCarLights(void) {}
 
 void DrawCarLights(void);
 
-void fn_80294CC8(int) { DrawCarLights(); }
+void DrawCarLightEffects(int) { DrawCarLights(); }
 
 void DrawCarLightQuad(const Vec* p, const Vec* r, const Vec* u, f32 w, f32 h, u32 color, s32 type) {
     QuadIdx idx = gCarLightQuadIndices;
@@ -258,7 +258,7 @@ void DrawCarLightQuad(const Vec* p, const Vec* r, const Vec* u, f32 w, f32 h, u3
         v[0].t = v[1].t = 0.0f;
         v[2].t = v[3].t = 1.0f;
     }
-    fn_802C8DB8(v, 4, idx.i, 6);
+    mrDrawIndexedColorTriangles(v, 4, idx.i, 6);
 }
 
 void DrawCarLights(void) {

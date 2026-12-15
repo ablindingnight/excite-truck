@@ -698,7 +698,7 @@ extern "C" {
 
 int CompareStrings(const char** a, const char** b) { return strcasecmp(*a, *b); }
 
-int fn_8024A4C4(s32* track, s32* eve, s32* diff) { return ChooseMultiplayerEvent(track, eve, diff, 0); }
+int ChooseSingleRaceEvent(s32* track, s32* eve, s32* diff) { return ChooseMultiplayerEvent(track, eve, diff, 0); }
 
 }  // extern "C"
 

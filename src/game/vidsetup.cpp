@@ -41,7 +41,7 @@ void ReleaseTextureCache(void);
 void fn_802CF5FC(void);
 void ResetGraphicsState(void);
 void UpdateSystemNow(void);
-void fn_801279B8(void);
+void ProfAdvanceRenderFrame(void);
 void fn_802E4C18(int x);
 void SetFogRange(f32 a, f32 b, f32 c);
 void InitGlareStreaks(int n);
@@ -101,7 +101,7 @@ void ShutdownVideo(void) {
 void FinishVideoFrame(void) {
     ResetGraphicsState();
     UpdateSystemNow();
-    fn_801279B8();
+    ProfAdvanceRenderFrame();
     fn_802E4C18(0);
 }
 

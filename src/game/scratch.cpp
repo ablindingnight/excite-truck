@@ -12,7 +12,7 @@ extern "C" {
 
 void InitScratchBuffer(void) { gScratchBuffer = gScratchMemory; }
 
-void fn_801293C4(void) {}
+void ScratchEnd(void) {}
 
 void SetScratchOwner(s32 owner) { gScratchOwner = owner; }
 

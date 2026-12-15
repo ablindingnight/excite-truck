@@ -62,7 +62,7 @@ struct QuadBatch {
     }
     void Add(const PVtx* q) {
         if (n >= 8) {
-            fn_802C8DB8(v, n * 4, idx, n * 6);
+            mrDrawIndexedColorTriangles(v, n * 4, idx, n * 6);
             n = 0;
         }
         for (int i = 0; i < 4; i++) {
@@ -72,7 +72,7 @@ struct QuadBatch {
     }
     void Flush(void) {
         if (n > 0) {
-            fn_802C8DB8(v, n * 4, idx, n * 6);
+            mrDrawIndexedColorTriangles(v, n * 4, idx, n * 6);
             n = 0;
         }
     }
@@ -195,7 +195,7 @@ void SortParticleSystems(void) {
     gPartSysNeedsSort = 0;
 }
 
-void fn_8028DFFC(void) {
+void BeginMenuParticles(void) {
     ResetParticleGlobals();
     lbl_8055F73D = 1;
 }

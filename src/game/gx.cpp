@@ -1879,7 +1879,7 @@ void UpdateFrameBuffer(void) {
     gExternalFrameBuffer.cur = gExternalFrameBuffer.buf;
 }
 
-void fn_802D3050(int on) { gGxRenderFlags = on ? gGxRenderFlags | 0x10 : gGxRenderFlags & ~0x10; }
+void SetGxAlphaUpdate(int on) { gGxRenderFlags = on ? gGxRenderFlags | 0x10 : gGxRenderFlags & ~0x10; }
 
 void SetDestinationAlpha(u8 a) {
     gGxDestinationAlpha = a;
@@ -1901,16 +1901,16 @@ void* fn_802D30FC(void) { return GetEnvMapTexObj(); }
 
 void* fn_802D3100(void) { return GetEnvMapTexObj(); }
 
-void* fn_802D3104(void) {
+void* PrepareIndirectEnvMapTexture(void) {
     SetHalfIndTexMtx();
     return &gBoundEnvMapTex->obj;
 }
 
-void* fn_802D312C(void) { return fn_802D3104(); }
+void* fn_802D312C(void) { return PrepareIndirectEnvMapTexture(); }
 
-void* fn_802D3130(void) { return fn_802D3104(); }
+void* fn_802D3130(void) { return PrepareIndirectEnvMapTexture(); }
 
-void* fn_802D3134(void) { return fn_802D3104(); }
+void* fn_802D3134(void) { return PrepareIndirectEnvMapTexture(); }
 
 void* fn_802D3138(void) { return &lbl_8055FD58->obj; }
 

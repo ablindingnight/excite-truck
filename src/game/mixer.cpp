@@ -340,7 +340,7 @@ void SetVolumeClamped(VolumeHandle* h, f32 v) {
     }
 }
 
-f32 fn_802091CC(void) { return ApplyVolumeModifiers(1.0f); }
+f32 GetMasterVolumeModifier(void) { return ApplyVolumeModifiers(1.0f); }
 
 }  // extern "C"
 

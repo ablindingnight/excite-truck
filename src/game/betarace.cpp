@@ -249,7 +249,7 @@ void FormatTimeDisplay(TextElem* e, f32 secs) {
 
 f32 GetSinePulse(int period) { return SinePulse(gPhysicsFrame, period); }
 
-f32 fn_80149650(void) { return GetSinePulse(64); }
+f32 GetPickupColorPulse(void) { return GetSinePulse(64); }
 
 }  // extern "C"
 
@@ -884,7 +884,7 @@ f32 ActSeqGetResetTime(void* obj);
 void StartActionSequenceWithRumble(void* obj, int a, int b, V3* pos);
 void AwardBetaCar(int id, int kind, f32 v);
 void SetPlayerBoostFlag(int id, int n);
-void fn_8018A098(RaceCarRec* rc, f32 v);
+void StartCarDriveBoost(RaceCarRec* rc, f32 v);
 }
 
 extern f32 gAiMeterFillScale;
@@ -1827,7 +1827,7 @@ void BetaCar::Update(PickupList* stars, PuddleList* puddles) {
     {
         f32 v = 0.0f;
         if (meterObj->Pending(&v)) {
-            fn_8018A098(rc, v);
+            StartCarDriveBoost(rc, v);
         }
     }
     {
@@ -2951,8 +2951,8 @@ int ActSeqTriggerResets(void* seq);  // defined u8 in actseq.cpp (its tail call 
 #else
 u8 ActSeqTriggerResets(void* seq);  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
 #endif
-int fn_801D4904(void* seq);
-int fn_801D4900(void* seq);
+int ActSeqOutsideActiveLaps(void* seq);
+int ActSeqCanStart(void* seq);
 f32 GetTimeToGreenFlag(void);
 }  // extern "C"
 extern "C" {
@@ -3035,14 +3035,14 @@ inline void Pickup::Update(void) {  /* Helper name unproven */
           PlainValMatrix* r = (PlainValMatrix*)this->hB8;
           r->basis.SetRotY(ang);
     }
-    if (ActSeqTriggerResets(objs[which]) || fn_801D4904(objs[which])) {
+    if (ActSeqTriggerResets(objs[which]) || ActSeqOutsideActiveLaps(objs[which])) {
         f32 r = respawn - 0.016683351f;
         if (0.0f > r) {
             r = 0.0f;
         }
         respawn = r;
     }
-    if (!fn_801D4900(objs[which])) {
+    if (!ActSeqCanStart(objs[which])) {
         f32 r = respawn;
         respawn = r > 0.016683351f ? r : 0.016683351f;
     }
@@ -3273,7 +3273,7 @@ struct Xform {
 extern "C" {
 void DrawModelWithTexture(s32 model, const Xform* m, s32 tex);
 void DrawWholeModel(s32 model, const Xform* m);
-f32 fn_80149650(void);
+f32 GetPickupColorPulse(void);
 }
 
 inline Color LerpColor(Color a, Color b, f32 t);
@@ -3285,7 +3285,7 @@ inline void DrawSpin(const VPos& pos, const Xform* m);
 // calls. Name unproven.
 inline void BetaMaster::DrawBig(Pickup* p, int on) {
     if (NearZero(p->respawn) && on && p->big) {
-        p->Draw(LerpColor(p->GetPalette()->c[1], p->GetPalette()->c[0], fn_80149650()));
+        p->Draw(LerpColor(p->GetPalette()->c[1], p->GetPalette()->c[0], GetPickupColorPulse()));
     }
 }
 

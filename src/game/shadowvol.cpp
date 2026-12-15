@@ -98,9 +98,9 @@ void DrawShadowVolumePass(int) {
     }
 }
 
-void fn_80297980(void) {}
+void UpdateShadowVolumes(void) {}
 
-void fn_80297984(void) {}
+void ResetShadowVolumes(void) {}
 
 void RegisterShadowCaster(ShadowCaster* c) { AddShadowCaster(c); }
 

@@ -106,7 +106,7 @@ int ParseMutPhobType(const char* name);
 
 void ClearMutPhobs(void) { gMutPhobCount = 0; }
 
-void fn_801D32DC(void) {}
+void MutPhobEnd(void) {}
 
 MutPhob* SpawnMutPhob(int model, int mask, const RMtx* xf, const RVec3* offset, const PhobConfig* c, void* src) {
     MutPhob* p = GetFreeOrOldestMutPhob();

@@ -92,7 +92,7 @@ extern "C++" void* operator new[](unsigned long size, const char* tag);
 void FocusNextWidget(void*);void UpdateWindowFocus(void*,void*);void FocusPrevWidget(void*);
 void SetWidgetSize(UIWidget* self,int width,int height);
 int AddWidgetNotify(UIWidget* self,int key,void* value,int bytes);
-void fn_802194F4(UIWidget* self);
+void FocusNextFromWidget(UIWidget* self);
 void ClearWidgetWindowFocus(UIWidget* self);
 void FocusPrevFromWidget(UIWidget* self);
 
@@ -213,7 +213,7 @@ void UpdateChoiceWidgetText(Multi* self);
 
 
 extern "C" {
-void* fn_8021165C(int,int);
+void* UIGetArrowImage(int,int);
 
 extern const u32 gColorBlack;
 void FillCanvasRect(int,int,int,int,int);
@@ -403,7 +403,7 @@ extern "C" {
 void GetBindingText(char*,int,Binding*);void BlitCanvasToScreen(gxCanvas*,int,int);void UpdateMovie(void*);void RenderMovieInfo(void*,float,float,float,float);
 void UnlockSelectionPrefix(BottomBar*);
 void MarkParentWidgetDirty(WidgetFragment* self);
-void fn_80221EA0(WidgetFragment* self,int key,void* value,int size);
+void MenuStateWatchValue(WidgetFragment* self,int key,void* value,int size);
 void LockSelectionPrefix(BottomBar* self);
 void UnlockSelectionPrefix(BottomBar* self);
 int GetSelectionCount(BottomBar* self);
@@ -488,7 +488,7 @@ void MoveMenuHorizontalBack(void*);void MoveMenuHorizontal(void*);void MoveMenuV
 }
 
 extern "C" {
-void* OpenMoviePlayInfo(const char*,int);int fn_802ED040(void*);int fn_802ECF90(void*,const char*);
+void* OpenMoviePlayInfo(const char*,int);int IsMoviePlaybackFinished(void*);int fn_802ECF90(void*,const char*);
 }
 
 extern "C" {
@@ -742,7 +742,7 @@ int AddWidgetNotify(UIWidget* self,int key,void* value,int bytes){
 // a never-called global function keeps its literal in creation order (the linker strips its code; helper name and body unproven).
 void WidgetNotifyRemoveUnknown(void) { GamePanic("Widget: Removing unknown notification"); }
 
-void fn_802194F4(UIWidget* self){FocusNextWidget(self->window);}
+void FocusNextFromWidget(UIWidget* self){FocusNextWidget(self->window);}
 void ClearWidgetWindowFocus(UIWidget* self){UpdateWindowFocus(self->window,0);}
 void FocusPrevFromWidget(UIWidget* self){FocusPrevWidget(self->window);}
 void UIDragArea::Slot3C(int x, int y) {
@@ -1062,14 +1062,14 @@ void UpdateFloatWidgetText(Numeric* self){sprintf(self->text,self->format,*self-
 void Numeric::Slot74(int, void*) {UpdateFloatWidgetText(this);}
 SpinCtl::SpinCtl(int x,int y,FullFormatDispatch* target,int height,int left,int right,int lineY) : UILabel(x,y,0,height,0,0), target(target) {this->left=left;this->right=right;this->lineY=lineY;void* buffer;int size;target->Bind(&buffer,&size);if(size>0)AddWidgetNotify(this,0,buffer,size);RefreshSpinCtlText(this);focus=0;token=MakeWidgetToken(x,y);}
 void SpinCtl::Slot14(void) {if(fn_80129BC4(this)){focus=UpdateMenuEntries(window,token,this);AddWidgetNotify(this,1,focus,4);}}
-void SpinCtl::Slot28(void) {UILabel::Slot28();if(this->left!=this->right){int selected=0;if(focus&&token==*focus)selected=1;void* left=fn_8021165C(0,2);void* right=fn_8021165C(1,2);float zero=(0.0f);float x=zero,y=zero;CalculateScreenPosition(&x,&y,this->left,lineY);if(target->CanPrevious())DrawImageFrame(left,selected,x,y,zero);CalculateScreenPosition(&x,&y,this->right,lineY);if(target->CanNext())DrawImageFrame(right,selected,x,y,zero);}}
+void SpinCtl::Slot28(void) {UILabel::Slot28();if(this->left!=this->right){int selected=0;if(focus&&token==*focus)selected=1;void* left=UIGetArrowImage(0,2);void* right=UIGetArrowImage(1,2);float zero=(0.0f);float x=zero,y=zero;CalculateScreenPosition(&x,&y,this->left,lineY);if(target->CanPrevious())DrawImageFrame(left,selected,x,y,zero);CalculateScreenPosition(&x,&y,this->right,lineY);if(target->CanNext())DrawImageFrame(right,selected,x,y,zero);}}
 void SpinCtl::Slot74(int, void*) {RefreshSpinCtlText(this);}
 void RefreshSpinCtlText(SpinCtl* self){self->target->Format(self->text,80);UpdateWidgetBounds(self);WidgetMarkDirty(self);}
 int SpinCtl::Slot64(int key) {if(!focus)return 0;if(token!=*focus)return 0;float old=target->Value();switch(key){case kKeyRight:target->Increase();if(FAbs(old-target->Value())<=__float_epsilon[0])SuppressKeySound();return 1;case kKeyLeft:target->Decrease();if(FAbs(old-target->Value())<=__float_epsilon[0])SuppressKeySound();return 1;case kKeyUp:if(window->menuCount>1){UpdateWindowMenuSelection(window);return 1;}break;case kKeyDown:if(window->menuCount>1){UpdateMenuSelection(window);return 1;}break;}return 0;}
 int SpinCtl::Slot84(void) {return !focus?0:*focus==token;}
-SpinText::SpinText(int x,int y,FullFormatDispatch* target,int height,int left,int right,int lineY,const char* label,int alignment) : UILabel(x,y,0,height,0,0), target(target) {this->left=left;this->right=right;this->lineY=lineY;this->label=label;if(alignment==1)side=0;else side=1;labelLeft=left;font=8;int labelEnd=right+GetImageWidth(fn_8021165C(1,2));labelRight=labelEnd-CalculateStyleTextWidth(font,label);showArrows=0;void* buffer;int size;target->Bind(&buffer,&size);if(size>0)AddWidgetNotify(this,0,buffer,size);UpdateFormatWidgetText(this);focus=0;token=MakeWidgetToken(x,y);}
+SpinText::SpinText(int x,int y,FullFormatDispatch* target,int height,int left,int right,int lineY,const char* label,int alignment) : UILabel(x,y,0,height,0,0), target(target) {this->left=left;this->right=right;this->lineY=lineY;this->label=label;if(alignment==1)side=0;else side=1;labelLeft=left;font=8;int labelEnd=right+GetImageWidth(UIGetArrowImage(1,2));labelRight=labelEnd-CalculateStyleTextWidth(font,label);showArrows=0;void* buffer;int size;target->Bind(&buffer,&size);if(size>0)AddWidgetNotify(this,0,buffer,size);UpdateFormatWidgetText(this);focus=0;token=MakeWidgetToken(x,y);}
 void SpinText::Slot14(void) {if(fn_80129BC4(this)){focus=UpdateMenuEntries(window,token,this);AddWidgetNotify(this,1,focus,4);}}
-void SpinText::Slot28(void) {UILabel::Slot28();int selected=0;if(focus&&*focus==token)selected=1;unsigned int flags=selected!=0;if(side==0&&label)DrawStyledText(font,labelLeft,lineY-3,0,0,0,label,flags,1,(0.0f));else if(side==1&&label)DrawStyledText(font,labelRight,lineY-3,0,0,0,label,flags,1,(0.0f));if(this->left!=this->right&&showArrows){selected=0;if(focus&&token==*focus)selected=1;void* left=fn_8021165C(0,2);void* right=fn_8021165C(1,2);float x=(0.0f),y=(0.0f);CalculateScreenPosition(&x,&y,this->left,lineY);if(target->CanPrevious())DrawImageFrame(left,selected,x,y,(0.0f));CalculateScreenPosition(&x,&y,this->right,lineY);if(target->CanNext())DrawImageFrame(right,selected,x,y,(0.0f));}}
+void SpinText::Slot28(void) {UILabel::Slot28();int selected=0;if(focus&&*focus==token)selected=1;unsigned int flags=selected!=0;if(side==0&&label)DrawStyledText(font,labelLeft,lineY-3,0,0,0,label,flags,1,(0.0f));else if(side==1&&label)DrawStyledText(font,labelRight,lineY-3,0,0,0,label,flags,1,(0.0f));if(this->left!=this->right&&showArrows){selected=0;if(focus&&token==*focus)selected=1;void* left=UIGetArrowImage(0,2);void* right=UIGetArrowImage(1,2);float x=(0.0f),y=(0.0f);CalculateScreenPosition(&x,&y,this->left,lineY);if(target->CanPrevious())DrawImageFrame(left,selected,x,y,(0.0f));CalculateScreenPosition(&x,&y,this->right,lineY);if(target->CanNext())DrawImageFrame(right,selected,x,y,(0.0f));}}
 void SpinText::Slot74(int, void*) {UpdateFormatWidgetText(this);}
 void UpdateFormatWidgetText(SpinText* self){self->target->Format(self->text,80);UpdateWidgetBounds(self);WidgetMarkDirty(self);}
 int SpinText::Slot64(int key) {if(!focus)return 0;if(token!=*focus)return 0;float old=target->Value();switch(key){case kKeyRight:if(showArrows){target->Increase();if(FAbs(old-target->Value())<=__float_epsilon[0])SuppressKeySound();return 1;}else if(window->menuCount>1){MoveMenuHorizontalBack(window);return 1;}break;case kKeyLeft:if(showArrows){target->Decrease();if(FAbs(old-target->Value())<=__float_epsilon[0])SuppressKeySound();return 1;}else if(window->menuCount>1){MoveMenuHorizontal(window);return 1;}break;case kKeyUp:if(!showArrows&&window->menuCount>1){MoveMenuVertical(window);return 1;}break;case kKeyDown:if(!showArrows&&window->menuCount>1){MoveMenuVerticalBack(window);return 1;}break;case kKeyEnter:showArrows=!showArrows;return 1;case kKeyEscape:if(showArrows){showArrows=0;return 1;}return 0;}return 0;}
@@ -1171,8 +1171,8 @@ void Multi::Slot28(void) {
         if ((focus != 0) && ((int) token == (int) *focus)) {
             selected = 1;
         }
-        firstImage = fn_8021165C(0, 2);
-        secondImage = fn_8021165C(1, 2);
+        firstImage = UIGetArrowImage(0, 2);
+        secondImage = UIGetArrowImage(1, 2);
         scale = GetTopUIContext()->unk34;
         zero = (0.0f);
         x = zero;
@@ -1491,7 +1491,7 @@ int Input::Slot64(int key) {
  case kKeyRight:if((unsigned int)cursor<strlen(buffer)){cursor++;WidgetMarkDirty(this);}break;
   case kKeyDelete:{text=buffer;if(strlen(text)!=0){int index=cursor;if((unsigned int)index<strlen(text)){while(buffer[index]){buffer[index]=buffer[index+1];index++;}}}WidgetMarkDirty(this);break;}
  case kKeyBackspace:if(strlen(buffer)!=0&&cursor>0){int i=--cursor;while(buffer[i]){buffer[i]=buffer[i+1];i++;}}WidgetMarkDirty(this);break;
- case kKeyTab:if(!IsKeyDown(0xfd))fn_802194F4(this);else FocusPrevFromWidget(this);break;
+ case kKeyTab:if(!IsKeyDown(0xfd))FocusNextFromWidget(this);else FocusPrevFromWidget(this);break;
  default:if(!(key&0x100)&&(unsigned int)key>31){text=buffer;if(strlen(text)<(unsigned int)(capacity-1)){int i=strlen(text)+1;while(i>cursor){buffer[i]=buffer[i-1];i--;}buffer[cursor++]=(char)key;}WidgetMarkDirty(this);}else return UIWidget::Slot64(key);break;
  }
  return 1;
@@ -1821,7 +1821,7 @@ void ScrollBar::Slot28(void) {
 }
 // In these two, self is a MenuState (game/menustate.h), not a widget: its unk14, the widget it runs, sits at kind.
 void MarkParentWidgetDirty(WidgetFragment* self){UIWidget* parent=(UIWidget*)self->kind;if(parent)WidgetMarkDirty(parent);}
-void fn_80221EA0(WidgetFragment* self,int key,void* value,int size){AddWidgetNotify((UIWidget*)self->kind,key,value,size);}
+void MenuStateWatchValue(WidgetFragment* self,int key,void* value,int size){AddWidgetNotify((UIWidget*)self->kind,key,value,size);}
 int GetControlGroup(GroupSearchProxyNew* self){GroupSearchWordNew group=self->context->group;for(int index=0;index<32;index++){if(group==(1u<<index))return index;}GamePanic("UICustomControl::GetGroup can't find group for %x!",group);return 0;}
 }  // extern "C"
 
@@ -2104,7 +2104,7 @@ MovieWidget::MovieWidget(WidgetDesc* desc,const char* name) : UIWidget(desc) {th
  CalculateScreenPosition(&this->x,&this->y,this->left,this->top);this->width=(float)Slot78();this->height=(float)(bottom-this->top);
  if(name)this->name=name;else this->name=desc->name;bool flag=desc->fielda4!=0;movie=0;notify=flag;}
 MovieWidget::~MovieWidget(void) {if(movie)FreeMovieInfo(movie);}
-void MovieWidget::Slot7C(void) {UIWidget::Slot7C();if(!movie){if(name){movie=OpenMoviePlayInfo(name,!notify);if(!movie&&notify){if(!callback||callback(context))SetWidgetWindowResult(reinterpret_cast<int>(context));}}}else{if(notify&&fn_802ED040(movie)){if(!callback||callback(context))SetWidgetWindowResult(reinterpret_cast<int>(context));}if(name&&!fn_802ECF90(movie,name)){FreeMovieInfo(movie);DebugPrint("MovieWidget: loading '%s'",name);movie=OpenMoviePlayInfo(name,!notify);}}if(movie)UpdateMovie(movie);}
+void MovieWidget::Slot7C(void) {UIWidget::Slot7C();if(!movie){if(name){movie=OpenMoviePlayInfo(name,!notify);if(!movie&&notify){if(!callback||callback(context))SetWidgetWindowResult(reinterpret_cast<int>(context));}}}else{if(notify&&IsMoviePlaybackFinished(movie)){if(!callback||callback(context))SetWidgetWindowResult(reinterpret_cast<int>(context));}if(name&&!fn_802ECF90(movie,name)){FreeMovieInfo(movie);DebugPrint("MovieWidget: loading '%s'",name);movie=OpenMoviePlayInfo(name,!notify);}}if(movie)UpdateMovie(movie);}
 void MovieWidget::Slot80(void) {UIWidget::Slot80();if(movie)UpdateMovie(movie);}
 void MovieWidget::Slot28(void) {if(movie)RenderMovieInfo(movie,x,y,width,height);}
 DynamicLoadBackground::DynamicLoadBackground(WidgetDesc* desc) : UIWidget(desc) {CalculateScreenPosition(&x,&y,desc->x,desc->y);width=(float)desc->dx;height=(float)desc->dy;char path[256];sprintf(path,"*uibig.res/%s",desc->name);image=gxGetImage(path);if(!image)DebugPrint("Couldn't load the image %s",path);}

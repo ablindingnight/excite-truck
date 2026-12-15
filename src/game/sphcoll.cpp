@@ -438,7 +438,7 @@ static inline f32 InvMass(f32 m) { return 1.0f / m; }
 
 static inline f32 VDot(const RVec3* a, const RVec3* b) { return PSVECDotProduct(a, b); }
 
-void fn_80199894(CollShape* p, CollShape* q, const RVec3* pt, const RVec3* n, u32 a, u32 b, f32 s, f32 u, f32 v) {
+void ResolveShapeContact(CollShape* p, CollShape* q, const RVec3* pt, const RVec3* n, u32 a, u32 b, f32 s, f32 u, f32 v) {
     RVec3 pa;
     RVec3 pq;
     RVec3 imp;
@@ -666,11 +666,11 @@ u32 CollShape::GetData(void) {
 // Contact between p and q along n; volumes without an owner hand the test to q with the normal flipped.
 void DispatchSphereContact(CollShape* p, CollShape* q, const RVec3* x, const RVec3* n, u32 a, u32 b, f32 s, f32 u, f32 v) {
     if (p->owner || a) {
-        fn_80199894(p, q, x, n, a, b, s, u, v);
+        ResolveShapeContact(p, q, x, n, a, b, s, u, v);
     } else {
         RVec3 m;
         TScale(&m, n, -1.0f);
-        fn_80199894(q, p, x, &m, b, a, s, v, u);
+        ResolveShapeContact(q, p, x, &m, b, a, s, v, u);
     }
 }
 

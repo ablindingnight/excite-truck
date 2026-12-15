@@ -15,7 +15,7 @@ extern "C" {
 f32 GetViewNearPlane(int cam);
 f32 GetViewFarPlane(int cam);
 void SetCameraFarPlane(f32 farPlane);
-void fn_801EBC2C(void);
+void PrepareTrackRenderResources(void);
 void ClearGrafLists(void);
 void UpdateModelHandlers(void);
 void PrepareTrackGrafView(void);
@@ -72,7 +72,7 @@ void InitRaceCameraProjection(s32* event) {
     gRaceProjectionActive = 1;
 }
 
-void InitWorldRenderBatches(void) { fn_801EBC2C(); }
+void InitWorldRenderBatches(void) { PrepareTrackRenderResources(); }
 
 void ReleaseTrackGrafLists(void) { ClearGrafLists(); }
 

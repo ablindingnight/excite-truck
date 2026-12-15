@@ -402,7 +402,7 @@ f32 fn_8015F92C(ObstBin* bins, f32 x) {
     return m;
 }
 
-int fn_8015FA44(ObstBin* bins, int i, f32 range) {
+int FindOpenBinRight(ObstBin* bins, int i, f32 range) {
     int r = -1;
     if (bins[i].type != 1) {
         for (int j = i + 1; j < 64; j++) {
@@ -594,7 +594,7 @@ static inline void FindGap(RaceCarRec* rc, void* steer, u8 side, int flatten, in
             mid = GetLateralVelocityBin(64, vel, f.Right());
             c = mid + 32;
             if (bins.bins[mid + 32].dist < range) {
-                int r = fn_8015FA44(bins.bins, c, range);
+                int r = FindOpenBinRight(bins.bins, c, range);
                 int l = FindOpenBinLeft(bins.bins, c, range);
                 if (r >= 0 && (l < 0 || Abs(r - c) < Abs(l - c))) {
                     target.Set(1.875f + (gObstBinWidth * (f32)r - kWidth / 2.0f), bins.bins[r - 1].dist);

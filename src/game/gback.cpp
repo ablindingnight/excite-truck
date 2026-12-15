@@ -26,7 +26,7 @@ extern "C" {
 const Mat3* GetTopUIContext(void);              // camera
 void TransformPointByMtx(ValVec3* out, const ValVec3* v, const Mat3* m);
 void BeginTexturedDrawWithMatrix(int tex, const PlainValMatrix* m);
-void fn_802C8DB8(const void* verts, int nv, const u16* idx, int ni);
+void mrDrawIndexedColorTriangles(const void* verts, int nv, const u16* idx, int ni);
 void EndTexturedDraw(void);
 }
 
@@ -254,7 +254,7 @@ void DrawBackgroundLayer(Background* bg) {
     PlainValMatrix* out = &cm;
     TransformCameraSpaceMatrix(out, in);
     BeginTexturedDrawWithMatrix(bg->tex, &cm);
-    fn_802C8DB8(verts, 4, idx, 6);
+    mrDrawIndexedColorTriangles(verts, 4, idx, 6);
     EndTexturedDraw();
 }
 

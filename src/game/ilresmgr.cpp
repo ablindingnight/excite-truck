@@ -31,7 +31,7 @@ extern "C" {
 const char* GetWorldRaceSetup(void);  // track name
 IdealLineRes* LoadIdealLineResource(const char* name);
 void FreeIdealLineResources(IdealLineRes** pr);
-void fn_80138BA0(IdealLineRes* a, IdealLineRes* b);
+void MapRacingLineToCenterLine(IdealLineRes* a, IdealLineRes* b);
 Region* ParseBoundPoints(ValueNode* n);
 int IsPointInBound(Region* r, f32 x, f32 z);
 RaceCarRec* GetRaceCarRec(int id);
@@ -352,7 +352,7 @@ IdealLineRes* LoadRacingLine(const char* name, LineSource* center) {
         DebugPrint("ilresmgr: Can't load racingline \"%s\", using centerline", buf);
         r = LoadIdealLineResource(BuildTrackFilename(buf, sizeof(buf)));
     } else {
-        fn_80138BA0(r, center->GetLine(0));
+        MapRacingLineToCenterLine(r, center->GetLine(0));
     }
     return r;
 }

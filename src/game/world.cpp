@@ -172,7 +172,7 @@ void fn_801DCE0C(int a);
 int LoadTrackGrafForRace(RaceSetup* s);
 void LoadEventTable(EventInfo* ev);
 void fn_801FA298(RaceSetup* s);
-void fn_801EC11C(void);
+void LoadTrackTrees(void);
 void LoadAllEffects(RaceSetup* s);
 void FinishPhysicsInit(void);
 void AssignRivalCars(void);
@@ -246,7 +246,7 @@ void SetRenderCamera(ViewState* s);
 void VidSetGlarePower(int view, f32 a);
 void DrawSkyAndTrack(ViewState* s, int a);
 void fn_80203EC0(void);
-void fn_801FA618(void);
+void DrawOneSidedAnimObjects(void);
 void DrawWater(void);
 void DrawBoats(void);
 void DrawWorldTrees(void);
@@ -254,13 +254,13 @@ void DrawGroundPlacers(void);
 void DrawEnvMapDebug(void);
 void fn_80203EC4(void);
 void DrawAllEfx(int a);
-void fn_80297984(void);
+void ResetShadowVolumes(void);
 void ResetSmoke(void);
 void ResetAllEfx(void);
 void ResetTrackObjects(void);
 void fn_802C1A08(void);
-f32 fn_80203FE0(void);
-void fn_802C7D54(s32 h, f32 (*m)[3], int mode, f32 a, f32 b, f32 c);
+f32 GetRaceWallTextureHeight(void);
+void mrDrawScrollingModelInRange(s32 h, f32 (*m)[3], int mode, f32 a, f32 b, f32 c);
 void AddSolObj(BoxShape* w, WMtx* m, int a);
 }
 
@@ -328,7 +328,7 @@ void DrawRaceWall(void);
 void LoadRaceWalls(RaceSetup* s);
 void UnloadRaceWallModel(void);
 void DrawWorldObjects(void);
-f32 fn_801E8854(int view);
+f32 GetViewGlarePower(int view);
 
 void AssignPlayerCarIndices(RaceSetup* s) {
     int n = GetNumPlayers();
@@ -349,7 +349,7 @@ void AssignPlayerCarIndices(RaceSetup* s) {
     }
 }
 
-void fn_801E797C(void) { SetSoundPlayerCount(0); }
+void ClearWorldSoundPlayers(void) { SetSoundPlayerCount(0); }
 
 void WorldBeginCommon(RaceSetup* s) {
     s32 t0;
@@ -415,7 +415,7 @@ void WorldBeginCommon(RaceSetup* s) {
     KeepSystemAlive();
     fn_801FA298(s);
     LoadRaceWalls(s);
-    fn_801EC11C();
+    LoadTrackTrees();
     CreateRaceObjects(s);
     KeepSystemAlive();
     LoadAllEffects(s);
@@ -452,7 +452,7 @@ void BeginWorld(RaceSetup* s) {
 void WorldEndCommon(RaceSetup* s) {
     int i;
     SetUIActive(0);
-    fn_801E797C();
+    ClearWorldSoundPlayers();
     fn_80203FE8();
     FreeTerChunks();
     VidClearGlare();
@@ -662,14 +662,14 @@ void DrawWorldView(void) {
         }
         SetRenderViewport(x, y, w, h);
         SetRenderCamera(s);
-        VidSetGlarePower(gDrawnViewIndex, fn_801E8854(-1));
+        VidSetGlarePower(gDrawnViewIndex, GetViewGlarePower(-1));
         DrawSkyAndTrack(s, 0);
         fn_80203EC0();
         BeginModelQueue();
         DrawWorldObjects();
         DrawAllTexPriorities();
         fn_802C7AD4();
-        fn_801FA618();
+        DrawOneSidedAnimObjects();
         {
             CarModel** pp = gCarModels;
             int i;
@@ -736,7 +736,7 @@ int GetViewCar(int view) {
     return gWorld->views[view].player;
 }
 
-int fn_801E868C(int view, s32* w, s32* h) {
+int PollWorldPlayerButtonEvent(int view, s32* w, s32* h) {
     WView* v = &gWorld->views[view];
     u32 tex = v->tex;
     if (tex != gLastViewTextures[view]) {
@@ -811,7 +811,7 @@ s32 GetWorldFadeAlpha(void) {
     return 0xFF;
 }
 
-f32 fn_801E8854(int view) {
+f32 GetViewGlarePower(int view) {
     if (view < 0) {
         view = gDrawnViewIndex;
     }
@@ -855,28 +855,28 @@ f32 GetViewAspectScale(int view) {
     return gWorld->views[view].aspect * k.v[n];
 }
 
-u32 fn_801E8954(int view) {
+u32 ViewShowsCarBody(int view) {
     if (view < 0) {
         view = gDrawnViewIndex;
     }
     return gViewCameras[view].flags & 1;
 }
 
-u32 fn_801E897C(int view) {
+u32 ViewShowsCarSuspension(int view) {
     if (view < 0) {
         view = gDrawnViewIndex;
     }
     return (gViewCameras[view].flags >> 1) & 1;
 }
 
-u32 fn_801E89A4(int view) {
+u32 ViewShowsTargetCarShadow(int view) {
     if (view < 0) {
         view = gDrawnViewIndex;
     }
     return (gWorld->views[view].flags >> 2) & 1;
 }
 
-u32 fn_801E89C8(int view) {
+u32 ViewShowsDashboard(int view) {
     if (view < 0) {
         view = gDrawnViewIndex;
     }
@@ -931,7 +931,7 @@ void GetWind(ValVec3* dir, f32* strength) {
 }
 
 void ResetWorldState(void) {
-    fn_80297984();
+    ResetShadowVolumes();
     ResetSmoke();
     if (gWorldCallback) {
         gWorldCallback();
@@ -1074,14 +1074,14 @@ void DrawRaceWall(void) {
         a = 1.0f - (f32)fmod(GetWorldTime(), 1.0);
         b = 0.0f;
         m[3][1] = GetPlayer(GetViewCar(gDrawnViewIndex))->frame.origin.y;
-        b -= m[3][1] / fn_80203FE0();
+        b -= m[3][1] / GetRaceWallTextureHeight();
         {
             u32 f = GetWorldRaceOpts()->flags;
             int mode = 2;
             if (f & 2) {
                 mode = 1;
             }
-            fn_802C7D54(gRaceWallModel, m, mode, a, b, 50.0f);
+            mrDrawScrollingModelInRange(gRaceWallModel, m, mode, a, b, 50.0f);
         }
     }
 }

@@ -792,4 +792,4 @@ void QueueObjLoc(ObjList* list, const ValVec3* pos, u16 kind, f32 scale) {
 }  // extern "C"
 
 
-extern "C" int fn_802B3F0C(InlineVec<SetPlacer*, 16>* v) { return v->count; }
+extern "C" int GetGroundObjectLayerCount(InlineVec<SetPlacer*, 16>* v) { return v->count; }

@@ -337,7 +337,7 @@ void BuildTorqueCurveFromConfig(EngineCurve* p, const CbSetup* cfg, f32 a, f32 b
 }
 static f32 SafeInv(f32 x) { return 1.0f / MaxF(x, 0.01f); } /* Helper name unproven */
 
-f32 fn_80181A14(CarBody* p) {
+f32 GetCarBoostStrength(CarBody* p) {
     f32 k;
     if (p->driveBoostActive) {
         k = driveTune.v[6];
@@ -359,7 +359,7 @@ f32 GetCarTopSpeed(CarBody* p) {
     return p->f2D0 + k;
 }
 
-f32 fn_80181A94(void) {
+f32 GetLandingAirTimeBoostFactor(void) {
     if (gHeatMode) {
         return heatTune.v[14];
     }
@@ -425,7 +425,7 @@ void RegisterCarBodyTunables(void) {
     firstTime = false;
 }
 
-void fn_80181EAC(CarStateBlock* p) {
+void FadePostRaceCarState(CarStateBlock* p) {
     f32 a = GetRandomFloatInRange(4, 0.6f, 0.85f);
     f32 b = GetRandomFloatInRange(4, 0.05f, 0.25f);
     f32 v = GetCarStateTime(p);
@@ -1022,7 +1022,7 @@ void CarBody::PostRace(void) {
         SaveDamageState(this, &state);
         StoreCarState(f328, &state);
         if (GetPostRaceMode() == 2 && type != 'PCAR' && !(ident.b6C & 4)) {
-            fn_80181EAC(f328);
+            FadePostRaceCarState(f328);
             CopyCarStateBlock(f328, &state);
         }
     }
@@ -1153,7 +1153,7 @@ struct CbVec4 {
 };
 
 extern "C" {
-void fn_80190E6C(void);
+void UpdatePlayerCarControls(void);
 void UpdateAiDriversHook(void);  // updates every AI driver
 void UpdateInterludeAiOrders(void);
 void GetMassListArrays(CbSolMass** m, CbSolContact** c, CbSolCross** x, CbSolCx** cx, s32* n);
@@ -1209,12 +1209,12 @@ static inline void ObRotateRows(RVec3* out, const f32* m, const f32* v) {
 
 extern "C" {
 void GetCarContactSet(s32 id, CbSolContact** c);
-f32 fn_80181A94(void);
+f32 GetLandingAirTimeBoostFactor(void);
 f32 GetLandingBoostTime(void);
 void AwardBetaCar(s32 id, int kind, f32 v);
-int fn_8018A100(CarBody* p);
+int HasCarReachedJumpAirTime(CarBody* p);
 int IsCarInBoostArea(s32 id);
-f32 fn_801DDC8C(void* q, f32 x, f32 z);  // heightfld; retail passes p + 0x6C first
+f32 GetTerrainMorphSpeedAt(void* q, f32 x, f32 z);  // heightfld; retail passes p + 0x6C first
 extern s32 gPhysicsFrame;
 int GetBetaMeterTotal(s32 id);
 f32 GetCarRumbleLevel(s32 id);
@@ -1481,7 +1481,7 @@ void PreStepCarBody(CarBody* p) {
                     p->driveBoostActive = 0;
                     f32 b2;
                     f32 boost = landingTune.v[0];
-                    b2 = p->f2CC * GetLandingBoostTime() + p->airTime * fn_80181A94();
+                    b2 = p->f2CC * GetLandingBoostTime() + p->airTime * GetLandingAirTimeBoostFactor();
                     boost = MinF(b2, boost);
                     p->boostTime = p->setupA.f74 * boost;
                     AwardBetaCar(p->index, 1, sink);
@@ -1491,7 +1491,7 @@ void PreStepCarBody(CarBody* p) {
                     ((CarSoundBase*)p->f2584)->Land(sink);
                 }
             }
-            if (jump && fn_8018A100(p) && IsCarInBoostArea(p->index)) {
+            if (jump && HasCarReachedJumpAirTime(p) && IsCarInBoostArea(p->index)) {
                 AwardBetaCar(p->index, 0, 0.0f);
                 if (bad) {
                     AwardBetaCar(p->index, 1, sink);
@@ -1660,7 +1660,7 @@ void PreStepCarBody(CarBody* p) {
     if (p->type == 'PCAR') {
         f32 x = p->mtx.pos.x;
         f32 z = p->mtx.pos.z;
-        f32 floor = MaxF(0.0f, fn_801DDC8C(p->hint, p->mtx.pos.x, p->mtx.pos.z));
+        f32 floor = MaxF(0.0f, GetTerrainMorphSpeedAt(p->hint, p->mtx.pos.x, p->mtx.pos.z));
         p->f2688 = MaxF(0.0f, p->f2688 - 2.0f * 0.016683351f);
         int high = floor > Mph(15.0f);
         if (high) {
@@ -2083,7 +2083,7 @@ void StepCarBodies(void) {
     CbSolCx* cx;
     s32 n;
     s32 i;
-    fn_80190E6C();
+    UpdatePlayerCarControls();
     if (IsInterludePlaying() == 0) {
         UpdateAiDriversHook();
     }
@@ -2198,7 +2198,7 @@ void StepCarBodies(void) {
             f32 top = Mph(GetCarTopSpeed(car));
             if (CarHot(car) && car->speed < top && car->f25E4 < 0.1f &&
                 GetCarGear(car) > 0) {
-                f32 weightScale = 9.81f * fn_80181A14(car);
+                f32 weightScale = 9.81f * GetCarBoostStrength(car);
                 f32 k = weightScale * (car->throttleInput * car->Mass());
                 AddScaled(force, &car->mtx.rot.z, k);
             }
@@ -2994,15 +2994,15 @@ void SetState__7CarBodyFPC9BodyState(CarBody* p, const BodyState* s) {
 // CollShape::vf48 (empty; slot 0x48 of the sphcoll shape tables), by its linker name: carbody only forward-declares CollShape.
 extern "C" void vf48__9CollShapeFv(void) {}
 
-void fn_8018A08C(CarBody* p) { p->f26D8 = gPhysicsTime; }
+void MarkCarPlacementTime(CarBody* p) { p->f26D8 = gPhysicsTime; }
 
-void fn_8018A098(CarBody* p, f32 t) {
+void StartCarDriveBoost(CarBody* p, f32 t) {
     p->driveBoostActive = 1;
     f32 m = p->f2CC * fn_80181AEC();
     p->boostTime = p->setupA.f74 * (Lerp(m, driveTune.v[0], t));
 }
 
-int fn_8018A100(CarBody* p) { return p->airTime > driveTune.v[1]; }
+int HasCarReachedJumpAirTime(CarBody* p) { return p->airTime > driveTune.v[1]; }
 
 void StartCarTurbo(CarBody* p) {
     if (!IsCarFinished(p->index)) {
@@ -3272,7 +3272,7 @@ void SetCarThrottle(CarBody* p, f32 v) { p->throttleInput = v; }
 
 void SetCarBrake(CarBody* p, f32 v) { p->f25E4 = v; }
 
-void fn_8018ADC4(CarBody* p, f32 v) { p->f25E8 = v; }
+void SetCarClutchEngagement(CarBody* p, f32 v) { p->f25E8 = v; }
 
 void SetCarHandbrake(CarBody* p, f32 v) { p->f25EC = v; }
 
@@ -3602,7 +3602,7 @@ void SetCarBodyScale(CarBody* p, f32 s) {
     ApplyCarSetup(p);
 }
 
-void fn_8018BF44(u32* p) { *p = 0x0FF807FF; }
+void SetDefaultCarModelMask(u32* p) { *p = 0x0FF807FF; }
 
 u32 fn_8018BF54(CarBody* p) { return 0; }
 

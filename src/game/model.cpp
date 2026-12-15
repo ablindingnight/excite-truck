@@ -166,8 +166,8 @@ BoneCmd* CreateCameraBoneCommand(int start, const CamFrame34* v, int n);
 BoneCmd* fn_802DA918(f32 a, f32 b, f32 c);
 void ApplyBoneCmd(u32 mat);
 void fn_802DABA4(const f32* p);
-void fn_802DB2B4(void);
-void fn_802DB2B8(void);
+void drSetWaterWavePeriod(void);
+void drSetWaterWaveAmplitude(void);
 void SetModelClip(u8 clip);
 f32 PSVECSquareDistance(const ValVec3* a, const ValVec3* b);
 f32 PSVECDistance(const ValVec3* a, const ValVec3* b);
@@ -425,7 +425,7 @@ void ReleaseTexNode(TexNode* t) {
 
 static inline u32 Twice(u32 x) { return x * 2; }
 
-u16 fn_802C5BEC(u32 a, u32 b) { return MakeTexturePriority(5, 100) + (u16)Twice(a) + (u16)b; }
+u16 make_sorted_surface_priority(u32 a, u32 b) { return MakeTexturePriority(5, 100) + (u16)Twice(a) + (u16)b; }
 
 void SetZOnlyTexture(MSurf* s, s32 inst, MSurf* base) {
     u32 type = s->type;
@@ -447,7 +447,7 @@ void LoadTextureWithPrefix(MSurf* s, s32 inst, int sorted, const char* prefix) {
     s32 tex = LoadTextureKind(name, type);
     u16 prio;
     if (sorted) {
-        prio = fn_802C5BEC(type, HasTextureZHint(tex));
+        prio = make_sorted_surface_priority(type, HasTextureZHint(tex));
     } else {
         prio = MakeTexturePriority(GetTexturePriority(tex), GetTexturePriority2(tex));
     }
@@ -944,7 +944,7 @@ void DrawModelWithTexture(s32 i, const MFrame* f, s32 tex) {
     }
 }
 
-void fn_802C7730(const f32* p) { fn_802DABA4(p); }
+void mrSetBillboardBoneVectors(const f32* p) { fn_802DABA4(p); }
 
 void UseLightSetForFrame(const MFrame* f) { UseGxLightSet(AddLightSet(f)); }
 
@@ -991,13 +991,13 @@ void ClearTextureRemaps(void) { gTextureRemaps.count = 0; }
 
 const char* GetModelName(s32 i) { return GetResourceName(GetModelInfoByIndex(i)); }
 
-BoneCmd* fn_802C7A34(int start, const BVec* v, int n) { return NewBoneVectorCmd(start, v, n); }
+BoneCmd* mrCreateBoneVectorCommand(int start, const BVec* v, int n) { return NewBoneVectorCmd(start, v, n); }
 
 BoneCmd* NewBoneFrameCmd(int start, const CamFrame34* v, int n) { return CreateCameraBoneCommand(start, v, n); }
 
 BoneCmd* fn_802C7A3C(f32 a, f32 b, f32 c) { return fn_802DA918(a, b, c); }
 
-BoneCmd* fn_802C7A40(int start, const BVec* v, int n, int wstart, const u32* w, int wn) { return NewBoneVectorCmdWithWords(start, v, n, wstart, w, wn); }
+BoneCmd* mrCreateBoneVectorWordCommand(int start, const BVec* v, int n, int wstart, const u32* w, int wn) { return NewBoneVectorCmdWithWords(start, v, n, wstart, w, wn); }
 
 void BeginModelQueue(void) {
     gModelQueueing = 1;
@@ -1047,7 +1047,7 @@ void DrawModelShadowVolume(s32 i, const MFrame* f, u32 mask, f32 t) {
 }
 
 
-void fn_802C7D54(s32 i, const MFrame* f, s32 v, f32 a, f32 b, f32 range) {
+void mrDrawScrollingModelInRange(s32 i, const MFrame* f, s32 v, f32 a, f32 b, f32 range) {
     u32 mat = (u32)fn_802C7A3C(a, b, range);
     s32 saved = SwapCullMode(v);
     u32 old = gModelElementMask;
@@ -1100,9 +1100,9 @@ void fn_802C8218(int on) {
     lbl_8055D00C = mode;
 }
 
-void fn_802C8230(f32) { fn_802DB2B4(); }
+void mrSetWaterWavePeriod(f32) { drSetWaterWavePeriod(); }
 
-void fn_802C8234(f32) { fn_802DB2B8(); }
+void mrSetWaterWaveAmplitude(f32) { drSetWaterWaveAmplitude(); }
 
 }  // extern "C"
 

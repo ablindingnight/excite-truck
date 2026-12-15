@@ -58,7 +58,7 @@ extern "C" {
 GameUI* GetGameMode(void);
 int DrawBoostGauge(int player);
 void UpdateDashHelper(void);
-int fn_801E89C8(int player);
+int ViewShowsDashboard(int player);
 }  // extern "C"
 void DrawOverheatOverlay(int);
 extern "C" {
@@ -498,7 +498,7 @@ void RacingOverlay::Draw(void) {
     {
         RaceInfo* ri = gRaceInfo;
         int hidden = 0;
-        if (ri->view == GetViewCar(ri->player) && fn_801E89C8(ri->player)) {
+        if (ri->view == GetViewCar(ri->player) && ViewShowsDashboard(ri->player)) {
             hidden = 1;
         }
         GetWorldRaceOpts();

@@ -22,7 +22,7 @@
 
 extern "C" {
 void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
-void* fn_800241DC(const void* key, const void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));  // bsearch
+void* search_sorted_array(const void* key, const void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));  // bsearch
 void SetStaticCollEnabled(void* obj, int a);
 int GetRacerCount(void);  // racer count
 int mrModelLoad(const char* name, int a, int b);  // load a model
@@ -182,7 +182,7 @@ void LoadSoEvents(void) {
     SortEventList();
 }
 
-void fn_801D2210(void) { UnloadSpawnedModels(); }
+void SoEventEnd(void) { UnloadSpawnedModels(); }
 
 // Replays the held effects at their points on each car.
 void ReplayHeldEffects(void) {
@@ -337,7 +337,7 @@ SoEvent* FindSoEvent(int id) {
     if (id <= 0) {
         return 0;
     }
-    return (SoEvent*)fn_800241DC(&id, gSoEvents, gSoEventCount, sizeof(SoEvent), CompareSoEventIds);
+    return (SoEvent*)search_sorted_array(&id, gSoEvents, gSoEventCount, sizeof(SoEvent), CompareSoEventIds);
 }
 
 // Plays the event's hit effects; the ones with a duration are held on the car.

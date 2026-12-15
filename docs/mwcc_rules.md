@@ -798,7 +798,7 @@ matters is the *kind* of each operand:
 - **Signature.** A function where even an empty constructor or a 2-instruction helper is a `bl`, followed by a run
   of tiny weak helpers in reverse first-use order: the function is one big inline body over the budget. Its stack
   slots ascend in order of use (an inlined body's locals) where a plain function's descend.
-- **A per-function total budget, too** (observation, one witness: `fn_801BA088`). Besides the 512 per-inline
+- **A per-function total budget, too** (observation, one witness: `IntegrateCarDynamics`). Besides the 512 per-inline
   limit, the whole function has a budget (`inline_max_total_size`, default 10,000 units). Nested expansions run
   after all first-level ones, so in a function already over the total, every inline that calls an inline stays a
   `bl` (even a forwarding one-liner or a constructor called from an operator); first-level calls still expand.
@@ -849,7 +849,7 @@ matters is the *kind* of each operand:
   non-constant ones.
 
 ---
-- **A `const T&` parameter copies only computed arguments** (observation, one witness: `fn_801BA088`). Passing a
+- **A `const T&` parameter copies only computed arguments** (observation, one witness: `IntegrateCarDynamics`). Passing a
   computed value (`f(a * b)`) to an inline that takes `const f32&` makes a hidden object and returns it by value:
   two register copies before the result is used. Passing a plain variable or field (`f(v.x)`) adds nothing. This
   matters when counting instructions against a block cut (2.2): each computed argument through

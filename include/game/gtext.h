@@ -18,7 +18,7 @@ void ReleaseGTextFont(GTextFont*);
 void SetOutlineColor(unsigned long);
 float CalculateTextWidth(GTextFont*,const char*,float);
 int GetGTextFontHeight(GTextFont*);
-int fn_80232B78(GTextFont*);
+int GetGTextFontAscent(GTextFont*);
 void DrawColoredText(const char*,GTextFont*,float,float,unsigned long,int,float,float,float);
 void DrawTextWithOutlineAndAlignment(const char*,GTextFont*,unsigned long,int,float,float,float,float);
 void DrawTextScaled1(const char*,GTextFont*,unsigned long,int,float,float,float);

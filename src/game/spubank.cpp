@@ -10,7 +10,7 @@
 extern "C" {
 s32 LoadStreamBank(const char* name);
 void UnloadAudioBank(s32 bank);
-void fn_802E765C(s32 bank, s32 a, s32 b);
+void StrmPlayBankSample(s32 bank, s32 a, s32 b);
 #ifdef __MWERKS__
 void fn_802E7684(f32 volume);
 #else
@@ -37,7 +37,7 @@ void UnloadAudioBankQueue(void*) {
     gSpuBank = 0;
 }
 
-void fn_80129360(s32 a, s32 b) { fn_802E765C(gSpuBank, a, b); }
+void SpuPlayBankSpeech(s32 a, s32 b) { StrmPlayBankSample(gSpuBank, a, b); }
 
 void fn_80129374(int mode, int on) {
     f32 v = mode == 1 ? 1.0f : 0.5f;

@@ -231,20 +231,20 @@ extern "C" {
 void DrawFormattedString(u32 color, int flags, const char* fmt, f32 scale, f32 x, f32 y, ...);
 f32 GetActionSequenceResetTime(ActionSequence* s);
 u8 GetActSeqTriggerResets(ActionSequence* s);
-int fn_801D5A14(ActionSequence* s);
-int fn_801D5A1C(ActionSequence* s);
-int fn_801D5A24(ActionSequence* s);
+int IsActionSequenceRunning(ActionSequence* s);
+int IsActionSequenceReady(ActionSequence* s);
+int IsActionSequenceOutsideActiveLaps(ActionSequence* s);
 int FindActionSequenceHandle(ActionSequence* s, const int* ids, int n);
 
 f32 ActSeqGetResetTime(ActionSequence* s) { return GetActionSequenceResetTime(s); }
 
 u8 ActSeqTriggerResets(ActionSequence* s) { return GetActSeqTriggerResets(s); }
 
-int fn_801D48FC(ActionSequence* s) { return fn_801D5A14(s); }
+int ActSeqIsRunning(ActionSequence* s) { return IsActionSequenceRunning(s); }
 
-int fn_801D4900(ActionSequence* s) { return fn_801D5A1C(s); }
+int ActSeqCanStart(ActionSequence* s) { return IsActionSequenceReady(s); }
 
-int fn_801D4904(ActionSequence* s) { return fn_801D5A24(s); }
+int ActSeqOutsideActiveLaps(ActionSequence* s) { return IsActionSequenceOutsideActiveLaps(s); }
 
 int ActSeqFindHandle(ActionSequence* s, const int* ids, int n) { return FindActionSequenceHandle(s, ids, n); }
 
@@ -567,11 +567,11 @@ int CheckActionSequenceState(ActionSequence* s, int state) {
     return 0;
 }
 
-int fn_801D5A14(ActionSequence* s) { return CheckActionSequenceState(s, 2); }
+int IsActionSequenceRunning(ActionSequence* s) { return CheckActionSequenceState(s, 2); }
 
-int fn_801D5A1C(ActionSequence* s) { return CheckActionSequenceState(s, 1); }
+int IsActionSequenceReady(ActionSequence* s) { return CheckActionSequenceState(s, 1); }
 
-int fn_801D5A24(ActionSequence* s) { return CheckActionSequenceState(s, 4); }
+int IsActionSequenceOutsideActiveLaps(ActionSequence* s) { return CheckActionSequenceState(s, 4); }
 
 int FindActionSequenceHandle(ActionSequence* s, const int* ids, int n) {
     for (int i = 0; i < gActionSequences.count; i++) {

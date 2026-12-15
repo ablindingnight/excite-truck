@@ -8,6 +8,6 @@
 
 extern "C" {
 
-void fn_801E78A0(void) {}
+void RunGxTest(void) {}
 
 }  // extern "C"

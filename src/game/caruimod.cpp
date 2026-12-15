@@ -60,7 +60,7 @@ struct CarUIFrame {
 #include "game/mat3_inl.h"
 
 extern "C" {
-void fn_8018BF44(u32* flags);
+void SetDefaultCarModelMask(u32* flags);
 void* LoadCarMesh(const char* name);
 void ReleaseCarMesh(void* p);
 void UnloadWheelMod(void* w);
@@ -73,8 +73,8 @@ void LoadCarPhysicsValues(CarSetup* s, const char* name);
 s32 mrModelLoad(const char* name, s32 inst, const char* prefix);
 void mrModelUnload(s32 model);
 void DrawModelMasked(s32 model, const CarUIFrame* f, s32 mat, u32 mask);
-s32 fn_802C7A34(int a, Vec* p, s32 n);
-s32 fn_802C7A40(int a, Vec* p, s32 n, int b, s32* c, int d);
+s32 mrCreateBoneVectorCommand(int a, Vec* p, s32 n);
+s32 mrCreateBoneVectorWordCommand(int a, Vec* p, s32 n, int b, s32* c, int d);
 void DrawModelShadowVolume(s32 model, const CarUIFrame* f, s32 mat, f32 t);
 u32 ParseHexMask(const char* s);
 const CarUIFrame* GetCameraMatrix(void);
@@ -366,9 +366,9 @@ void CarUIModel::Draw(void) {
     memset(tmp, 0, sizeof(tmp));
     f32 t = LerpRange(0.0f, 0.25f, 0.0f, 1.0f, GetElapsedSeconds() - start);
     s32 frameNo = LerpPackedColor(animSet, anim, Ease(t));
-    s32 mat = fn_802C7A40(1, tmp, 0x50, 1, &frameNo, 1);
+    s32 mat = mrCreateBoneVectorWordCommand(1, tmp, 0x50, 1, &frameNo, 1);
     u32 flags;
-    fn_8018BF44(&flags);
+    SetDefaultCarModelMask(&flags);
     flags |= 0x10000000;
     DrawModelMasked(model, &frame, mat, flags);
     for (int i = 0; i < 4; i++) {
@@ -407,7 +407,7 @@ void CarUIModel::DrawEfx(void) {
                 Lift(&bones[bs[0x33 + i]], wheelY[i] - offset.y);
             }
         }
-        DrawModelMasked(efx, f, fn_802C7A34(1, &bones[1], numBones), groupMask);
+        DrawModelMasked(efx, f, mrCreateBoneVectorCommand(1, &bones[1], numBones), groupMask);
     }
 }
 
@@ -455,7 +455,7 @@ void InitUIStuntEmitters(void);
 void FreeUIStuntEmitters(void);
 void EmitUIStuntSpin(const CarUIFrame* f, const Vec* off, f32 a, f32 b, f32 c);
 void DrawMenuParticles(void);
-void fn_802ABE58(f32* p, f32* a, u32* b, f32 dt);
+void UpdateMenuStuntFloorEffect(f32* p, f32* a, u32* b, f32 dt);
 void SetStuntFog(f32 b, u32 a);
 void RestoreUIStuntFog(void);
 void ShutdownGroundVis(void);
@@ -463,7 +463,7 @@ void BuildVisibleGround(const CarUIFrame* f);
 void DrawUIGround(void);
 void GetFogRange(f32* a, f32* b, f32* c);
 void DrawWholeModel(s32 model, const CarUIFrame* f);
-void fn_802C7730(void* p);
+void mrSetBillboardBoneVectors(void* p);
 void GetModelBox(s32 model, Vec* box);
 f32 GetModelRadius(s32 model);
 void ClearTextureRemaps(void);
@@ -473,7 +473,7 @@ void SetRenderViewport(int a, int b, s32 w, s32 h);
 void ClearRenderScreen(int a);
 void BeginTexturedDrawWorld(s32 tex);
 void EndTexturedDraw(void);
-void fn_802C8DB8(void* v, int nv, u16* idx, int ni);
+void mrDrawIndexedColorTriangles(void* v, int nv, u16* idx, int ni);
 void FillScreen(u32 a);
 f32 GetCameraFovAngle(void);
 void SetupCameraProjection(f32 a, f32 b, f32 c);
@@ -1330,7 +1330,7 @@ void CarUIScreen::DrawFloor(f32 a, u32 color) {
         }
     }
     BeginTexturedDrawWorld(tex);
-    fn_802C8DB8(v, 301, idx, 1350);
+    mrDrawIndexedColorTriangles(v, 301, idx, 1350);
     EndTexturedDraw();
 }
 
@@ -1365,10 +1365,10 @@ void CarUIScreen::Draw(void) {
     SetRenderLightColor(0xFFF5D9);
     u8 env[0x30];
     CalculateBillboardFrame(env);
-    fn_802C7730(env);
+    mrSetBillboardBoneVectors(env);
     f32 refl;
     u32 reflColor;
-    fn_802ABE58(&unk11C, &refl, &reflColor, gCarUIFrameTime);
+    UpdateMenuStuntFloorEffect(&unk11C, &refl, &reflColor, gCarUIFrameTime);
     if (model->loaded) {
         model->SetPose(&p.frame, p.wheelY, p.steer);
     }

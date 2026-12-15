@@ -537,7 +537,7 @@ extern "C" {
 
 inline void UpdateRumbleEffects(PhysDriver* d) {
     f32 k = gForceFeedbackTorqueGain;
-    if (!IsPhysicsPaused() && !fn_801B526C() && !IsInterludePlaying() && d->b5C && d->rumble) {
+    if (!IsPhysicsPaused() && !IsPhysicsPacketPlayback() && !IsInterludePlaying() && d->b5C && d->rumble) {
         fn_802E85AC(d->ch, d->rumA[2] + d->rumA[0] * k, d->rumA[1] * k);
         f32 b1 = d->rumB[1];
         fn_802E85A8(d->ch, d->rumB[0] * k, b1, d->rumB[2] * k);
@@ -573,7 +573,7 @@ int PhysDriver::vf5C(void) {
 
 extern "C" void UpdatePhysDrivers(f32 dt) {
     if (gDriverInputInitialized) {
-        if (!IsPhysicsPaused() && !fn_801B526C()) {
+        if (!IsPhysicsPaused() && !IsPhysicsPacketPlayback()) {
             PhysDriver* d;
             int i;
             InitializeJoyStatus(1);

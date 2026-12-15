@@ -49,7 +49,7 @@ CollVolume::CollVolume(void) {
     ResetGroundHint(hint);
 }
 
-extern "C" void fn_80179D8C(CollVolume* v, s32 a) { v->a8 = a; }
+extern "C" void SetPhobStatePacketOffset(CollVolume* v, s32 a) { v->a8 = a; }
 
 void CollVolume::Init(BodyDesc* d) {
     desc = d;

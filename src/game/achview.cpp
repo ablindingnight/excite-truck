@@ -202,7 +202,7 @@ public:
     virtual void Draw(void);
     // Inline boundary supported by MWCC inline size budget: Turn and Mat3Mul return 513
     // against 512 (capped results, not full sizes). Pasting with definitions loses Mat3Mul x2,
-    // LerpVec3 (53), fn_8025AD88 x2 (1), fn_8025AD8C (60), fn_8025ADF4 (4).
+    // LerpVec3 (53), fn_8025AD88 x2 (1), smooth_trophy_view_direction (60), fn_8025ADF4 (4).
     // Distinct bodies/rows: visible_work 569, ordinary_methods 521, forward_math 566,
     // budget_buttons_valid_first 574, budget_switch_named_geometry 593. ordinary_methods
     // sees only Mat3Mul's definition and loses only its two calls. Evidence: REPORT_L.md, runs/L.
@@ -722,7 +722,7 @@ void CalculateVectorCrossProduct(f32* out, const f32* a, const f32* b);
 Mat3* GetCameraMatrix(void);
 inline void LerpVec3(f32* out, const f32* a, const f32* b, f32 t);
 inline f32 fn_8025AD88(const f32* a, const f32* b);
-inline void fn_8025AD8C(u8* self, f32* out, const f32* a, const f32* b, f32 t);
+inline void smooth_trophy_view_direction(u8* self, f32* out, const f32* a, const f32* b, f32 t);
 inline f32 fn_8025ADF4(f32 x);
 
 }  // extern "C"
@@ -753,7 +753,7 @@ inline void AchievementTrophyModel::Turn(f32 dt) {
         } else {
             SetVec3Xyz(&v.x, pad.x, -fn_8025ADF4(Max(0.0f, 1.0f - SquareFloat(pad.x) + SquareFloat(pad.y))), pad.y);
         }
-        fn_8025AD8C((u8*)rot, gTrophyViewDir, gTrophyViewDir, &v.x, dt);
+        smooth_trophy_view_direction((u8*)rot, gTrophyViewDir, gTrophyViewDir, &v.x, dt);
         SetVec3Xyz(&rot[3], gTrophyViewDir[0], -gTrophyViewDir[1], gTrophyViewDir[2]);
         NormalizeVec3(&rot[3]);
     }
@@ -791,7 +791,7 @@ inline void LerpVec3(f32* out, const f32* a, const f32* b, f32 t) {
 
 inline f32 fn_8025AD88(const f32* a, const f32* b) { return PSVECDotProduct((const Vec*)a, (const Vec*)b); }
 
-inline void fn_8025AD8C(u8* self, f32* out, const f32* a, const f32* b, f32 t) {
+inline void smooth_trophy_view_direction(u8* self, f32* out, const f32* a, const f32* b, f32 t) {
     f32 s = 4.1f * t;
     f32 k = 1.0f < s ? 1.0f : s;
     out[0] = Lerp(a[0], b[0], k);

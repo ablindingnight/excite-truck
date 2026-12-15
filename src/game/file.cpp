@@ -53,7 +53,7 @@ public:
 
 extern "C" {
 FileSystem* CreateFileDisk(void);  // disc file system
-FileSystem* fn_802E98C8(void);  // SD file system
+FileSystem* CreateSdFileSystem(void);  // SD file system
 }
 
 struct FileEntry {
@@ -304,6 +304,6 @@ int CreateFileFromName(const char* name) {
     return -1;
 }
 
-void InitSdFileSystem(void) { gSdFileSystem = fn_802E98C8(); }
+void InitSdFileSystem(void) { gSdFileSystem = CreateSdFileSystem(); }
 
 }  // extern "C"

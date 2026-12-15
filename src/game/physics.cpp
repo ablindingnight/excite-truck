@@ -56,9 +56,9 @@ void fn_802E4C14(int a);
 void SwapCarControllers(s32 a, s32 b);
 void InitializeRacePhysics(s32 s);
 void RunPhysicsTicks(void);
-void fn_80179110(void);
+void EnterPostRacePhysics(void);
 void CleanupRaceSession(void);
-void fn_801B235C(void);
+void FinishRaceState(void);
 void PostRacePhobs(void);
 void BumpPhysMessageSerial(void);
 f32 __cvt_sll_flt(s64 v);
@@ -429,7 +429,7 @@ void UpdatePhysicsState(void) {
         ApplyNextPhysicsMode();
         break;
     case kPhysPostRaceStart:
-        fn_80179110();
+        EnterPostRacePhysics();
         RunPhysicsTicks();
         gPhysicsState = kPhysPostRace;
         break;
@@ -447,7 +447,7 @@ void UpdatePhysicsState(void) {
         break;
     }
     if (gRaceEndPending) {
-        fn_801B235C();
+        FinishRaceState();
         gRaceEndPending = 0;
     }
     if (gPostRacePending) {
@@ -456,7 +456,7 @@ void UpdatePhysicsState(void) {
     }
 }
 
-void fn_80176DD4(void) { gRaceEndPending = 1; }
+void request_race_end_after_fade(void) { gRaceEndPending = 1; }
 
 static inline void FadeIn(void) {
     gPhysFader.state = 1;
@@ -526,7 +526,7 @@ void FadeToPhysicsRestart(void) {
 }
 
 void FadeOutAndEndRace(void) {
-    FadeOut(fn_80176DD4);
+    FadeOut(request_race_end_after_fade);
     ResumePhysics();
 }
 

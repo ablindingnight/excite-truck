@@ -51,10 +51,10 @@ extern "C" s32 GetActiveWidgetWindow(void);
 class Window;
 extern "C" void HideWidgetGroup(Window* window, s32 group, f32 time);
 extern "C" void ShowWidgetGroup(Window* window, s32 group, f32 time);
-extern "C" s32 fn_802168D4(Window* window, s32 group);
-extern "C" void fn_802168D8(Window* window, s32 group);
-extern "C" void fn_802168DC(Window* window, s32 group);
-extern "C" void fn_802168E0(Window* window, s32 group, s32 x, s32 y);
+extern "C" s32 WidgetWindowIsGroupVisible(Window* window, s32 group);
+extern "C" void WidgetWindowEnableGroup(Window* window, s32 group);
+extern "C" void WidgetWindowDisableGroup(Window* window, s32 group);
+extern "C" void WidgetWindowMoveGroup(Window* window, s32 group, s32 x, s32 y);
 
 extern "C" s32 SetMenuIndex(s32, s32);
 
@@ -106,7 +106,7 @@ extern "C" void ConvertTextRect(int, const char*, int, int, int*, int*, int*, in
 extern "C" int gUISoundVoiceIndex;
 
 extern "C" s32 (*gUIDialogPoll)(s32 *);
-extern "C" void* fn_8021165C(int dir, int set) {
+extern "C" void* UIGetArrowImage(int dir, int set) {
     return GetUIArrowImage(dir, set);
 }
 
@@ -154,8 +154,8 @@ extern "C" UITable* gGenericUITable;
 extern "C" CycleList* gGenericButtonList;
 extern "C" NameList* gGenericTabList;
 extern "C" int gUIStartMemory;
-extern "C" void fn_8021676C(void);
-extern "C" void fn_8022A7D0(void);
+extern "C" void WidgetWindowsEnd(void);
+extern "C" void UIStyleEnd(void);
 extern "C" void ReleaseMusicPlayer(void);
 extern "C" void ReleaseImage(void*);
 extern "C" void FreeUIText(void);
@@ -341,8 +341,8 @@ extern "C" void UIEndMode(int mode) {
         delete gGenericTabList;
         gGenericTabList = 0;
     }
-    fn_8021676C();
-    fn_8022A7D0();
+    WidgetWindowsEnd();
+    UIStyleEnd();
     ReleaseMusicPlayer();
     if (!lite) {
         if (gBlinkerLeftArt) {
@@ -511,7 +511,7 @@ extern "C" void *FindMenuItemByName(void *entry, const char *name, s32 arg2) {
     return 0;
 }
 
-extern "C" s32 fn_80212338(void) { return 0; }
+extern "C" s32 default_button_action(void) { return 0; }
 
 extern "C" void FreeMappedLayouts(const void *arg0) {
     s32 *p = (s32 *)arg0;
@@ -579,7 +579,7 @@ void* operator new(unsigned long size, const char* tag);
 extern "C" void* GetUIArrowImage(int, int);
 extern "C" int fn_80129BC4(void);
 extern "C" unsigned int CountNullTerminatedStrings(const char*);
-extern "C" void fn_802168EC(void*, UIWidget*, int);
+extern "C" void WidgetWindowAddWidget(void*, UIWidget*, int);
 extern "C" void GetSpinCtlLayout(s32 *, s32 *, s32 *, s32 *, s32, s32, s32);
 // Float parameter positions follow the call site's evaluation order (scale is read after the value pointer).
 
@@ -762,7 +762,7 @@ extern "C" void CreateWidgetFromDesc(void* window, UIDesc* d, void* styles) {
         UIStyle* text = d->name[0] == '#' ? FindStyle(styles, d->name + 1, 3) : 0;
         void* image = button ? button->arg1 : 0;
         const char* label = text ? (const char*)text->value : d->name;
-        void* handler = button ? button->value : (void*)fn_80212338;
+        void* handler = button ? button->value : (void*)default_button_action;
         UIImage* ref = new ("StyleImage") UIImageRef(label, d->flags);
         if (d->field9c == 1 || !fn_80129BC4()) {
             p = new ("IButton") IButton(image, d->x, d->y, d->dx, d->dy, ref, (int (*)(void*))handler, 0, d->field9c != 0);
@@ -779,7 +779,7 @@ extern "C" void CreateWidgetFromDesc(void* window, UIDesc* d, void* styles) {
         void* image = button ? button->arg1 : 0;
         void* handler;
         if (button) handler = button->value;
-        else handler = (void*)fn_80212338;
+        else handler = (void*)default_button_action;
         void* watched = value ? value->value : 0;
         p = new ("FadeButton") FadeButton(image, (WidgetDesc*)d, (int (*)(void*))handler, (int*)watched);
         widgets[count++] = p;
@@ -1168,7 +1168,7 @@ extern "C" void CreateWidgetFromDesc(void* window, UIDesc* d, void* styles) {
         if (group) {
             ((UIWidgetView*)widgets[i])->style = group->value;
         }
-        fn_802168EC(window, widgets[i], d->window);
+        WidgetWindowAddWidget(window, widgets[i], d->window);
     }
     gUIWidgetGroup = (void*)-1;
 }
@@ -1265,7 +1265,7 @@ extern "C" void OpenMappedWindow(Window** out, const UIMapping* map, int x, int 
             if (s->name && !strcmp(s->name, "__first")) {
                 gUIWidgetGroup = 0;
                 UICustom* custom = new ("Custom") UICustom(0, 0, 0, 0, 0, (UICustomHandler*)s->value);
-                fn_802168EC(win, custom, -1);
+                WidgetWindowAddWidget(win, custom, -1);
                 gUIWidgetGroup = (void*)-1;
             }
             break;
@@ -1286,7 +1286,7 @@ extern "C" void OpenMappedWindow(Window** out, const UIMapping* map, int x, int 
         case 6: {
             gUIWidgetGroup = 0;
             UIHotKey* key = new ("HotKey") UIHotKey(s->arg1, (u16)(u32)s->arg2, s->value);
-            fn_802168EC(win, key, -1);
+            WidgetWindowAddWidget(win, key, -1);
             gUIWidgetGroup = (void*)-1;
             break;
         }
@@ -1314,7 +1314,7 @@ extern "C" void OpenMappedWindow(Window** out, const UIMapping* map, int x, int 
             if (!s->name) {
                 gUIWidgetGroup = 0;
                 UICustom* custom = new ("Custom") UICustom(0, 0, 0, 0, 0, (UICustomHandler*)s->value);
-                fn_802168EC(win, custom, -1);
+                WidgetWindowAddWidget(win, custom, -1);
                 gUIWidgetGroup = (void*)-1;
             }
             break;
@@ -1408,7 +1408,7 @@ extern "C" void UIPlayTransitionOut(s32 arg0) {
 extern "C" s32 UIGroupIsVisible(s32 arg0) {
     s32 result = 0;
     s32 check = GetActiveWidgetWindow();
-    if (check != 0) result = fn_802168D4((Window*)check, arg0);
+    if (check != 0) result = WidgetWindowIsGroupVisible((Window*)check, arg0);
     else GamePanic("UIGroupIsVisible(): No active window");
     return result;
 }
@@ -1433,7 +1433,7 @@ extern "C" void UIShowGroup(s32 arg0) {
 extern "C" void UIDisableGroup(s32 arg0) {
     s32 temp = GetActiveWidgetWindow();
     if (temp != 0) {
-        fn_802168DC((Window*)temp, arg0);
+        WidgetWindowDisableGroup((Window*)temp, arg0);
     } else {
         GamePanic("UIDisableGroup(): No active window");
     }
@@ -1441,7 +1441,7 @@ extern "C" void UIDisableGroup(s32 arg0) {
 extern "C" void UIEnableGroup(s32 arg0) {
     s32 temp = GetActiveWidgetWindow();
     if (temp != 0) {
-        fn_802168D8((Window*)temp, arg0);
+        WidgetWindowEnableGroup((Window*)temp, arg0);
     } else {
         GamePanic("UIEnableGroup(): No active window");
     }
@@ -1451,7 +1451,7 @@ extern "C" void UIEnableGroup(s32 arg0) {
 extern "C" void UIMoveGroup(s32 group, s32 x, s32 y) {
     s32 temp = GetActiveWidgetWindow();
     if (temp != 0) {
-        fn_802168E0((Window*)temp, group, x, y);
+        WidgetWindowMoveGroup((Window*)temp, group, x, y);
     } else {
         GamePanic("UIMoveGroup(): No active window");
     }
@@ -1526,7 +1526,7 @@ extern "C" void PlayUISound(s32 arg0) {
     }
 }
 
-extern "C" s32 fn_802152CC(void);
+extern "C" s32 default_ok_dialog_poll(void);
 
 // UIOkBox: title + message with a single OK button (group 31 is hidden while it shows).
 extern "C" void ShowOkDialogWithPoll(const char* title, const char* message, int (*poll)(int*)) {
@@ -1548,7 +1548,7 @@ extern "C" void ShowOkDialogWithPoll(const char* title, const char* message, int
     };
     MenuDesc desc = {"ok.lyt", items, NULL, 0, 0};
     if (!poll) {
-        poll = (int (*)(int*))fn_802152CC;
+        poll = (int (*)(int*))default_ok_dialog_poll;
     }
     desc.poll = poll;
     UIDoMappedDialog(&desc, -999, -999, 1);
@@ -1636,7 +1636,7 @@ extern "C" void fn_802152C8(void) {
 }
 
 extern "C" void fn_802152C8(void);
-extern "C" s32 fn_802152CC(void) {
+extern "C" s32 default_ok_dialog_poll(void) {
     fn_802152C8();
     return 0;
 }

@@ -126,7 +126,7 @@ f32 GetCatchupTimeWithStop(const Motion* m) {
     return ComputeCatchupAcceleration(m);
 }
 
-f32 fn_80139030(Motion* m) {
+f32 CalculateCatchupAcceleration(Motion* m) {
     gCatchupCase = -6;
     return GetCatchupTimeWithStop(m);
 }

@@ -101,7 +101,7 @@ void DrawFlipbookQuad(const V3* p, u32 color, s32 tex, f32 size, f32 u1, f32 u2,
     }
     BeginTexturedDrawWorld(tex);
     u16 idx[6] = {0, 1, 2, 2, 0, 3};
-    fn_802C8DB8(v, 4, idx, 6);
+    mrDrawIndexedColorTriangles(v, 4, idx, 6);
     EndTexturedDraw();
 }
 
@@ -306,7 +306,7 @@ FlipBook* LoadFlipBookResource(const char* res, ValueNode* cfg) {
     return b;
 }
 
-void fn_80296D28(FlipBook* b) { ReleaseFlipBook(b); }
+void ForgetFlipBook(FlipBook* b) { ReleaseFlipBook(b); }
 
 
 

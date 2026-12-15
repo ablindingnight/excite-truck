@@ -78,7 +78,7 @@ void FreeCarTags(void) {
     gCarTagGemArt = 0;
 }
 
-void fn_802A7C64(void) {}
+void ResetCarTags(void) {}
 
 void DrawCarPlaceTags(void);
 

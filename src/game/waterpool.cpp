@@ -163,8 +163,8 @@ void DestroyParticleSystem(void* e);
 void EmitParticles(void* e, const Vec* p, const Vec* v);
 void EmitParticleTrail(void* e, const Vec* p, const Vec* v, f32 spin);
 ModelInfo* GetModelInfo(s32 model);
-void fn_802C8230(f32 a);
-void fn_802C8234(f32 a);
+void mrSetWaterWavePeriod(f32 a);
+void mrSetWaterWaveAmplitude(f32 a);
 const VecMatrix* GetCameraMatrix(void);
 f32 GetDistanceToCamera(const Vec* p);
 f32 GetSquaredDistanceToCamera(const Vec* p);
@@ -345,8 +345,8 @@ extern "C" void LoadFlatWaterModel(void) {
         period = n->GetReal("period");
         amplitude = n->GetReal("amplitude");
     }
-    fn_802C8230(period);
-    fn_802C8234(amplitude);
+    mrSetWaterWavePeriod(period);
+    mrSetWaterWaveAmplitude(amplitude);
 }
 
 extern "C" void UnloadFlatWaterModel(void) {

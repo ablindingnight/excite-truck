@@ -52,7 +52,7 @@ void BeginTexturedDrawWithMatrix(s32 tex, const EFrame* m);
 void BeginTexturedDrawWorld(s32 tex);
 void Begin2DDraw(s32 tex);
 void EndTexturedDraw(void);
-void fn_802C8DB8(EVtx* v, int nv, const u16* idx, int ni);
+void mrDrawIndexedColorTriangles(EVtx* v, int nv, const u16* idx, int ni);
 int BeginStripDraw(int n);
 void AddStripDrawVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int a);
 void EndStripDraw(void);
@@ -62,9 +62,9 @@ ValVec3* GetLightDirection(void);
 void SetTextureName(s32 tex, const char* name);
 void SetTexturePriorities(s32 tex, int a, int b);
 s32 CreateRenderTargetTexture(int w, int h, int a, int b);
-void fn_802CB288(s32 rt);
+void EndRenderTarget(s32 rt);
 void SetGxAmbientMap(struct GXTex* tex);
-void fn_802D3050(int a);
+void SetGxAlphaUpdate(int a);
 void SetDestinationAlpha(int a);
 void SetBoundEnvMapTex(struct GXTex* tex);
 void SetGxBlendMode(u16 a);
@@ -130,7 +130,7 @@ void DrawEnvMapPreview(s32 rt) {
         v[2].color = c;
         v[1].color = c;
         v[0].color = c;
-        fn_802C8DB8(v, 4, idx, 6);
+        mrDrawIndexedColorTriangles(v, 4, idx, 6);
         EndTexturedDraw();
     }
 }
@@ -376,7 +376,7 @@ void DrawEnvMapTrees(const EFrame* cam, const EFrame* m) {
 
 void DrawEnvironmentRingsAtPosition(const ValVec3* v, const EFrame* cam, EFrame* m) {
     if (fn_80202BE4() == 0) {
-        fn_802D3050(1);
+        SetGxAlphaUpdate(1);
         SetDestinationAlpha(90);
         m->pos = *v;
         m->pos.y += 0.5f;
@@ -476,7 +476,7 @@ void fn_80203EC0(void) {}
 
 void fn_80203EC4(void) {
     if (fn_80202BE4() == 0) {
-        fn_802CB288(gEnvMapRenderTarget);
+        EndRenderTarget(gEnvMapRenderTarget);
     }
 }
 

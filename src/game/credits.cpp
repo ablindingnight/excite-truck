@@ -54,9 +54,9 @@ void* GetCreditBackground(void);
 void SetupCreditAnimeItem(CreditItemFields* self);
 void SetupCreditBackgroundItem(CreditItemFields* self);
 void SetupCreditFadeItem(CreditItemFields* self);
-int fn_802645C0(void);
-f32 fn_80264588(void);
-void fn_802645EC(void);
+int IsCreditsTextDelayOver(void);
+f32 GetCreditsTextElapsedTime(void);
+void ResetCreditsPageHoldTime(void);
 void StartCreditsFadeIn(void);
 void CreditsFadeInTick(int which, f32* out, f32 t);
 void StartCreditsFadeOut(void);
@@ -420,14 +420,14 @@ CreditsFade::~CreditsFade(void) { gCreditsFade = 0; }
 
 extern "C" void* GetCreditsFade(void) { return gCreditsFade; }
 
-extern "C" f32 fn_80264588(void) {
-    if (fn_802645C0()) return gCreditsFade->result;
+extern "C" f32 GetCreditsTextElapsedTime(void) {
+    if (IsCreditsTextDelayOver()) return gCreditsFade->result;
     return (-1.0f);
 }
 
-extern "C" int fn_802645C0(void) { return (f32)__fabs((f64)gCreditsFade->value) <= __float_epsilon[0]; }
+extern "C" int IsCreditsTextDelayOver(void) { return (f32)__fabs((f64)gCreditsFade->value) <= __float_epsilon[0]; }
 
-extern "C" void fn_802645EC(void) { gCreditsFade->saved = gCreditsHoldTime; }
+extern "C" void ResetCreditsPageHoldTime(void) { gCreditsFade->saved = gCreditsHoldTime; }
 
 void CreditsFade::Enter(void) {
     value = (0.5f);
@@ -442,7 +442,7 @@ void CreditsFade::Update(void) {
     }
     f32 next=value-GetUIFrameTime();
     value=(0.0f)>next?(0.0f):next;
-    if(fn_802645C0())result+=GetUIFrameTime();
+    if(IsCreditsTextDelayOver())result+=GetUIFrameTime();
     next=saved-GetUIFrameTime();
     saved=(0.0f)>next?(0.0f):next;
 }
@@ -489,7 +489,7 @@ void CreditsFireText::Set(void* f,const char* t,f32 delay) {
 
 struct CreditTextBoundsNew {f32 left,top,right,bottom;};
 void CreditsFireText::Draw(void) {
-    f32 elapsed=fn_80264588();
+    f32 elapsed=GetCreditsTextElapsedTime();
     if(elapsed<offset)return; {
         f32 progress=30.0f*(elapsed-offset);
         CreditTextBoundsNew full;
@@ -497,7 +497,7 @@ void CreditsFireText::Draw(void) {
         int cutoff=(int)progress;
         bool complete=cutoff>length;
         if(complete)cutoff=length;
-        else fn_802645EC();
+        else ResetCreditsPageHoldTime();
         char savedByte=text[cutoff];text[cutoff]=0;int saved=savedByte;
         CreditTextBoundsNew partial;
         CalculateTextBounds(font,text,(f32)x,(f32)y,&partial.left,&partial.top,&partial.right,&partial.bottom);
@@ -542,7 +542,7 @@ void CreditsKeyEnabler::SetDuration(f32 d) { duration = d; }
 void CreditsKeyEnabler::Enter(void) { done = 0; remaining = duration; }
 
 void CreditsKeyEnabler::Update(void) {
-    fn_802645EC();
+    ResetCreditsPageHoldTime();
     if (remaining > __float_epsilon[0]) remaining -= GetUIFrameTime();
     else done = 1;
 }

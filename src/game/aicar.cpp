@@ -535,7 +535,7 @@ int fn_80193184(AIDriver* d, int car) {
     return 0;
 }
 
-f32 fn_801931AC(f32 t, f32 a, f32 b, f32 len) {
+f32 CalculateAiLookaheadTime(f32 t, f32 a, f32 b, f32 len) {
     f32 k = Clamp01(1.0f - t / len);
     return a + k * (b - a);
 }
@@ -1126,7 +1126,7 @@ void UpdateAIExceptionBlend(AIDriver* d) {
 void UpdateAiDriverFlag(AIDriver* d);
 void UpdateAiLineState(AIDriver* d);
 
-void fn_80194844(AIDriver* d) {
+void RefreshAiDrivingState(AIDriver* d) {
     UpdateAiDriverFlag(d);
     d->onOffsetLine = 0;
     d->now.speed = d->body->speed;
@@ -1293,7 +1293,7 @@ f32 GetAiDriverSkill(AIDriver* d) { return GetAiRaceSkill(d->index); }
 
 }  // extern "C"
 
-f32 fn_801931AC(f32 t, f32 a, f32 b, f32 len);
+f32 CalculateAiLookaheadTime(f32 t, f32 a, f32 b, f32 len);
 f32 GetAiSideOffset(AIDriver* d, f32 t, int steer);
 f32 GetAiDriverSkill(AIDriver* d);
 CarBody* GetRaceCarRec(s32 car);
@@ -1328,7 +1328,7 @@ static inline f32 FollowerResourceSpan3(const LineFollower* follower) {
 static inline f32 InitialTargetDistance(AIDriver* d, AITarget* out) {
     LineInfo* prm = d->line;
     f32 curvature = InitialLineCurvature(d, prm);
-    out->k = d->tuning.cur.lookahead * fn_801931AC(curvature, prm->params.minT,
+    out->k = d->tuning.cur.lookahead * CalculateAiLookaheadTime(curvature, prm->params.minT,
                                                  prm->params.maxT, FollowerResourceSpan3(d->ideal));
     f32 ahead = out->k * d->now.speed;
     ahead = d->line->params.minDist > ahead ? d->line->params.minDist : ahead;
@@ -1453,7 +1453,7 @@ void ComputeAiOffsetTargetLine(AIDriver* d, AITarget* out, f32 t) {
 
 void BlendAiToPitLine(AIDriver* d, V2* io);
 void UpdateAiPass(AIDriver* d, AITarget* out);
-void fn_8019743C(AIDriver* d, AITarget* out);
+void ApplyAiSideClearance(AIDriver* d, AITarget* out);
 void SteerAroundFollowedCar(AIDriver* d, AITarget* out);
 void SteerAIAroundObstacles(AIDriver* d, V2* io);
 
@@ -1503,7 +1503,7 @@ void ComputeAiDriveTarget(AIDriver* d, AITarget* out) {
     BlendAiToPitLine(d, out);
     d->lineSpeed = out->speed;
     UpdateAiPass(d, out);
-    fn_8019743C(d, out);
+    ApplyAiSideClearance(d, out);
     SteerAroundFollowedCar(d, out);
     SteerAIAroundObstacles(d, out);
     if (GetOrbitPark(d->index)) {
@@ -1761,7 +1761,7 @@ void UpdateAiLineState(AIDriver* d) {
 
 void fn_801961F8(AIDriver* d, const char* why) {}
 
-void fn_801961FC(AIDriver* d) {
+void ApplyAiRaceSpeedPolicy(AIDriver* d) {
     d->drive.target.speed = d->drive.target.speed * GetOrbitSpeedFactor(d->index);
     if (IsArenaOver()) {
         d->flags |= 0x1150;
@@ -1796,7 +1796,7 @@ void IdleAiCar(AIDriver* d) {
     gProxerPtr->SetActive(d->index, 0);
 }
 
-void fn_8019639C(AIDriver* d) { fn_80194844(d); }
+void fn_8019639C(AIDriver* d) { RefreshAiDrivingState(d); }
 
 void UpdateActiveAiCar(AIDriver* d) {
     fn_801961F8(d, 0);
@@ -1812,7 +1812,7 @@ void ScanAiNearbyCars(AIDriver* d);
 
 void AiScanNearby(AIDriver* d) { ScanAiNearbyCars(d); }
 
-void fn_80196418(AIDriver* d) {
+void UpdateAiDriveTargetForState(AIDriver* d) {
     switch (d->step) {
     case 0:
         UpdateAiDriveTarget(d);
@@ -1894,7 +1894,7 @@ void UpdateAiTruckAttitude(AIDriver* d) {
 void UpdateAiCarControls(AIDriver* d);
 void UpdateAiStuckRecovery(AIDriver* d);
 
-void fn_801967A4(AIDriver* d) {
+void UpdateAiControlsForState(AIDriver* d) {
     switch (d->step) {
     case 0:
         UpdateAiCarControls(d);
@@ -1966,10 +1966,10 @@ void UpdateAiDrivers(void) {
         AiScanNearby(full.cars[k]);
     }
     for (k = 0; k < full.count; k++) {
-        fn_80196418(full.cars[k]);
+        UpdateAiDriveTargetForState(full.cars[k]);
     }
     for (k = 0; k < full.count; k++) {
-        fn_801967A4(full.cars[k]);
+        UpdateAiControlsForState(full.cars[k]);
     }
     for (k = 0; k < full.count; k++) {
         fn_801967FC(full.cars[k]);
@@ -1985,7 +1985,7 @@ void UpdateAiDriversHook(void) { UpdateAiDrivers(); }
 extern const f32 lbl_80562250[2];  // phase ends: 0.1 s, 1 s
 const f32 lbl_80562250[2] = {0.1f, 1.0f};
 void RequestCarGear(void* car, int v);
-void fn_8018ADC4(void* car, f32 v);
+void SetCarClutchEngagement(void* car, f32 v);
 
 // Start-line launch: a first push, then hold the line until the other car is ready.
 void UpdateAiStuckRecovery(AIDriver* d) {
@@ -2021,12 +2021,12 @@ void UpdateAiStuckRecovery(AIDriver* d) {
         SetCarSteerInput(d->body, s);
         RequestCarGear(d->body, -1);
         SetCarBrake(d->body, 0.0f);
-        fn_8018ADC4(d->body, 1.0f);
+        SetCarClutchEngagement(d->body, 1.0f);
         if ((f32)__fabs(d->now.speed) < Mph(10.0f)) {
             SetCarThrottle(d->body, 1.0f);
         }
         if (d->now.speed < Mph(10.0f)) {
-            fn_8018ADC4(d->body, 0.0f);
+            SetCarClutchEngagement(d->body, 0.0f);
             CarBody* car = d->body;
             RVec3 g;
             ScaleTo(&g.x, &car->world.rot.z.x, -Lbf(7000.0f));
@@ -2265,7 +2265,7 @@ static inline V2 BlendAvoidanceSnapshot(f32 k, f32 xv, f32 yv, const V2& b, f32 
     r.x = Lerp(xv, bx, k);
     return r;
 }
-void fn_8019743C(AIDriver* d, AITarget* out) {
+void ApplyAiSideClearance(AIDriver* d, AITarget* out) {
     f32 diff = 0.0f;
     int decay = 1;
     int any = 0;
@@ -2784,7 +2784,7 @@ void UpdateAiCarControls(AIDriver* d) {
         }
         d->flags |= 0x800;
     }
-    fn_801961FC(d);
+    ApplyAiRaceSpeedPolicy(d);
     if (d->pass.speed != 0.0f) {
         d->drive.target.speed = MIN(d->drive.target.speed, d->pass.speed);
     }
@@ -2849,7 +2849,7 @@ void UpdateAiCarControls(AIDriver* d) {
     } else {
         RequestCarGear(d->body, sign);
     }
-    fn_8018ADC4(d->body, full);
+    SetCarClutchEngagement(d->body, full);
     if (sign == -1) {
         CarBody* c = d->body;
         if (c->airborne >= 3 && c->speed < Mph(40.0f)) {

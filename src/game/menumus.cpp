@@ -265,9 +265,9 @@ void UpdateMusicState(void) {
     UpdateTrackMusic(0);
 }
 
-void fn_8020C8F4(u32) {}
+void PlayInterludeSong(u32) {}
 
-void fn_8020C8F8(void) {}
+void StopInterludeSong(void) {}
 
 void fn_8020C8FC(void) {}
 

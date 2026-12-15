@@ -37,7 +37,7 @@ s32 GetCarSecondLodModel(void* model);
 void RegisterEventHandler(int (*h)(const void* ev), u8 type);
 void EventUnInstallHandler(int (*h)(const void* ev));
 
-void fn_8028DFFC(void);
+void BeginMenuParticles(void);
 void SortPartSystems(void);
 void SetParticleTimeStep(f32 t);
 void UpdateAllItems(void);
@@ -624,7 +624,7 @@ void SetMenuParticleTimeStep(f32 t) { SetParticleTimeStep(t); }
 void UpdateMenuParticles(void) { UpdateAllItems(); }
 
 void InitUIStuntEmitters(void) {
-    fn_8028DFFC();
+    BeginMenuParticles();
     gStuntEmittersPtr = new ("uistuntpart") StuntEmitters;
     SortPartSystems();
 }
@@ -655,7 +655,7 @@ void EmitUIStuntSpin(const PlainValMatrix* m, const ValVec3* vel, f32 a, f32 b, 
 
 void DrawMenuParticles(void) { DrawParticleSystems(0); }
 
-void fn_802ABE58(f32* t, f32* out, u32* color, f32 dt) {
+void UpdateMenuStuntFloorEffect(f32* t, f32* out, u32* color, f32 dt) {
     *color = (ARGB(0xFF, RandomIntInRange(0, 240, 255), RandomIntInRange(0, 250, 255), RandomIntInRange(0, 140, 255)));
     f32 h = 10.0f;
     if (gStuntForceFogHeight) {

@@ -215,5 +215,5 @@ void DrawSFLine(void) {
     }
 }
 
-void fn_802A1584(void) { UpdateLapDisplay(); }
+void DrawLapBanner(void) { UpdateLapDisplay(); }
 }

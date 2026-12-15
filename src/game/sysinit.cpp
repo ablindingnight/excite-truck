@@ -6,20 +6,20 @@ extern "C" {
 void ResetAllRandomGenerators(void);
 int InitializeTocLib(void);
 void ResourceEnd(void);
-void fn_80129C60(void);
+void RandomEnd(void);
 }
 
 
 extern "C" {
 
-void fn_80129BD4(void) {
+void BeginAppResources(void) {
     ResetAllRandomGenerators();
     InitializeTocLib();
 }
 
 void CleanUpResources(void) {
     ResourceEnd();
-    fn_80129C60();
+    RandomEnd();
 }
 
 }  // extern "C"

@@ -855,7 +855,7 @@ public:
 };
 
 extern "C" {
-void fn_80230F6C(u32* color);
+void GetUIHighlightColor(u32* color);
 
 // Difficulty node: its tile and label; while selected a highlight frame grows and shrinks around it.
 }  // extern "C"
@@ -911,7 +911,7 @@ void LevelNode::Draw(void) {
                 fw = Lerp(sBigW + (f32)w, sSmallW + (f32)w, Ease(s));
                 fh = Lerp(sBigH + (f32)h, sSmallH + (f32)h, Ease(s));
             }
-            fn_80230F6C(&color);
+            GetUIHighlightColor(&color);
         } else {
             color = 0xFFFFCA44;
         }

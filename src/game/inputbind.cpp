@@ -42,7 +42,7 @@ struct NamePair {
 
 extern "C" {
 u8 ScanCodeToKey(int key);
-int fn_80129AE8(JoyStatus* out, int chan);
+int ReadBindingJoyStatus(JoyStatus* out, int chan);
 void LoadOptionString(int section, const char* key, char* out, int len);
 void SetOptionString(int section, const char* key, const char* s);
 extern s32 gScreenWidth;  // screen width
@@ -208,7 +208,7 @@ void InitializeJoyStatus(int reset) {
         JoyStatus* p = gCurrentPads;
         for (int i = 0; i < 4; i++, p++) {
             memset(p, 0, sizeof(*p));
-            fn_80129AE8(p, i);
+            ReadBindingJoyStatus(p, i);
         }
     }
     GetMouseState(&x, &y, &buttons);

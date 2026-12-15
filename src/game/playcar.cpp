@@ -77,22 +77,22 @@ class RecorderIface;
 struct Recorder;
 
 extern "C" {
-int fn_801B89E0(void);
-void fn_801B665C(void);
+int HasArenaFinishDelayElapsed(void);
+void SpotterUpdate(void);
 void fn_801B6664(HybridDriver* p);
 void SetCarBoostHeld(CarBody* car, int v);
 void SwitchActiveDriver(HybridDriver* p, IDriver* next);
 void InitPlayerTires(HybridDriver* p);
-int fn_801B526C(HybridDriver* p);
-void fn_801B6650(CarBody* car);
+int IsPhysicsPacketPlayback(HybridDriver* p);
+void SpotterSetCar(CarBody* car);
 void ResetPlayerTires(s32 pad);
-void fn_801797A8(s32 pad, const char* fmt, ...);
+void PhobPrintPlayer(s32 pad, const char* fmt, ...);
 IDriver* GetHybridPlayerDriver(HybridDriver* p);
 void fn_801B6660(void);
-void fn_801B6658(void);
+void SpotterReset(void);
 int fn_801B6668(void);
-void fn_801B6654(void);
-void fn_801B664C(void);
+void SpotterEnd(void);
+void SpotterBegin(void);
 s32 fn_801293A4(void);
 u8* GetPhysStats(void);
 s32 GetDeityCarLap(s32 car);
@@ -363,7 +363,7 @@ void FreeReplayPktBuffers(void) {
 
 int IsPlaybackFinished(void) {
     int r = 0;
-    if (gPhysicsFrame + 1 >= gRecordedFrameCount || fn_801B89E0()) {
+    if (gPhysicsFrame + 1 >= gRecordedFrameCount || HasArenaFinishDelayElapsed()) {
         r = 1;
     }
     return r;
@@ -388,7 +388,7 @@ HybridDriver::HybridDriver(u32 a, u32 b) {
     rec = 0;
     pad = 0x10000;
     if (!fn_801B6668()) {
-        fn_801B664C();
+        SpotterBegin();
     }
     f32 t = 0.001f * (f32)fn_801293A4();
     f32 v = t - 5.0f;
@@ -468,7 +468,7 @@ struct Recorder : public RecorderIface {
 
 HybridDriver::~HybridDriver(void) {
     if (fn_801B6668()) {
-        fn_801B6654();
+        SpotterEnd();
     }
     delete rec;
     rec = 0;
@@ -513,7 +513,7 @@ void HybridDriver::SetCar(void* car_) {
 }
 
 u32 HybridDriver::Flags(void) {
-    if (!fn_801B526C(this)) {
+    if (!IsPhysicsPacketPlayback(this)) {
         if (rec && IsPhysicsPaused()) {
             rec->SetRumble(0);
         }
@@ -537,7 +537,7 @@ void Recorder::SetRumble(int a) {
 
 void HybridDriver::Connect(void) {
     SwitchActiveDriver(this, 0);
-    fn_801B6650(body);
+    SpotterSetCar(body);
     IDriver* cur = GetHybridPlayerDriver(this);
     if (cur != ai) {
         SwitchActiveDriver(this, ai);
@@ -558,7 +558,7 @@ void HybridDriver::Stop(void) {
 // Modes 0 and 1 (meaning not known yet) are compared as an enum.
 enum PlayMode { PLAY_MODE_0, PLAY_MODE_1 };
 
-int fn_80190368(int x) {
+int is_road_surface(int x) {
     int r = 0;
     if ((PlayMode)x == PLAY_MODE_1 || (PlayMode)x == PLAY_MODE_0) {
         r = 1;
@@ -736,13 +736,13 @@ void HybridDriver::v48(void) {
     if (active == player && gShowDriverWarnings && !gDriverWarningShown) {
         int off = 0;
         for (int i = 0; i < 4; i++) {
-            if (!fn_80190368(body->wheels[i].groundH)) {
+            if (!is_road_surface(body->wheels[i].groundH)) {
                 off = 1;
             }
         }
         if (off) {
             gDriverWarningShown = 1;
-            fn_801797A8(pad, "\x01" "Don't leave the road!");
+            PhobPrintPlayer(pad, "\x01" "Don't leave the road!");
         }
     }
 }
@@ -775,7 +775,7 @@ int QuantizeTo16Bits(f32 x, f32 lo, f32 hi) { return (int)(0.5f + LerpRange(lo, 
 
 u32 GetRecorderPacket(u8* p) { return U32(p, 0x8); }
 
-void fn_80190E08(void) {
+void UpdateHybridDriverControls(void) {
     HybridDriver** a = gHybridDrivers;
     for (int i = 0; i < gHybridDriverCount; i++) {
         (*a)->v48();
@@ -783,14 +783,14 @@ void fn_80190E08(void) {
     }
 }
 
-void fn_80190E6C(void) { fn_80190E08(); }
+void UpdatePlayerCarControls(void) { UpdateHybridDriverControls(); }
 
 void HybridDriver::Update(void) {
     IDriver* o = active;
     if (o) {
         o->Update();
     }
-    fn_801B665C();
+    SpotterUpdate();
 }
 
 void HybridDriver::Reset(void) {
@@ -808,7 +808,7 @@ void HybridDriver::Reset(void) {
     player->Reset();
     SwitchActiveDriver(this, 0);
     SwitchActiveDriver(this, GetHybridPlayerDriver(this));
-    fn_801B6658();
+    SpotterReset();
     f34 = 0;
     f30 = 0.0f;
     f34 = 1;
@@ -827,7 +827,7 @@ void HybridDriver::OnImpulse(const RVec3* a_, RVec3* b_, int c, u8* d_) {
     }
     if (active == player && gShowDriverWarnings && !gDriverWarningShown && c != 1) {
         gDriverWarningShown = 1;
-        fn_801797A8(pad, "Hit object!");
+        PhobPrintPlayer(pad, "Hit object!");
     }
     active->OnImpulse(a_, b_, c, d_);
 }
@@ -1111,7 +1111,7 @@ int GetCarGearCount(CarBody* car);
 void SetCarSteering(CarBody* car, f32 v);
 void SetCarThrottle(CarBody* car, f32 v);
 void SetCarBrake(CarBody* car, f32 v);
-void fn_8018ADC4(CarBody* car, f32 v);
+void SetCarClutchEngagement(CarBody* car, f32 v);
 void SetCarHandbrake(CarBody* car, f32 v);
 void RequestCarGear(CarBody* car, int v);
 void fn_8018ADEC(CarBody* car);
@@ -1315,7 +1315,7 @@ void PlayerDriver::vf48(void) {
         input->SetGear(GetCarGear(body));
     }
     c = 1.0f - input->EBrake();
-    fn_8018ADC4(body, MaxF(cl, c));
+    SetCarClutchEngagement(body, MaxF(cl, c));
     if (gAirliftEnabled && input->Airlift()) {
         int calm;
         calm = (f32)__fabs(body->f2690) <= __float_epsilon[0];

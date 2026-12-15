@@ -68,7 +68,7 @@ void CleanupFenceResources(void) {
     gChainLinkFences = 0;
 }
 
-void fn_802A0B50(void) {}
+void UpdateFences(void) {}
 
 void DrawFences(void) {
     BeginTexturedDrawWorld(gFencePoleTexture);
@@ -102,7 +102,7 @@ void DrawFences(void) {
                     q[5] = b + 3;
                 }
             }
-            fn_802C8DB8(v, f->count * 2, idx, (f->count - 1) * 6);
+            mrDrawIndexedColorTriangles(v, f->count * 2, idx, (f->count - 1) * 6);
         }
     }
     EndTexturedDraw();

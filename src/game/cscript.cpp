@@ -181,7 +181,7 @@ void CancelScriptMovie(void) {
 
 int IsScriptMovieRunning(void) { return gCameraMovieRunning; }
 
-int fn_802787FC(void) {
+int UseScriptMovieTickRate(void) {
     int r = 0;
     if (gCameraMovieRunning || gForceCameraMovie) {
         r = 1;
@@ -189,7 +189,7 @@ int fn_802787FC(void) {
     return r;
 }
 
-int fn_80278820(void) {
+int ShouldFastForwardScriptPhysics(void) {
     if (GetCameraRec(0)->mode == 25 && gScriptMovieArmed && gPhysicsFrame < gScriptMovieStartFrame) {
         return 1;
     }

@@ -65,20 +65,20 @@ int GetDifficultyBool(const char* key, int track, int eve);
 void StartGxBlink(int x, int y, int w, int h);
 void ShowKioskLoadScreen(int track, int eve, int difficulty);
 void UIEnd(void);
-void fn_800126B4(RaceSetup* rs, DAVMap* dav, int a, int b);
-void fn_800126C0(RaceSetup* rs, DAVMap* dav);
+void BeginRaceCarStates(RaceSetup* rs, DAVMap* dav, int a, int b);
+void EndRaceCarStates(RaceSetup* rs, DAVMap* dav);
 void FinishLoadingScreen(void);
 void UIBegin(void);
 int HasPushedMovie(void);
 void ReplaceWithSingleMovie(void);
-int fn_80204024(void);
+int IsTerrainEditMode(void);
 void ReloadTocLibrary(void);
 int GetRollCallPlayerCount(void);
 void ResetRollCall(void);
 void GetRollCallPlayer(int i, u32* vehicle, u32* color, s32* pad);
 int MenuDoRollCall(int a);
 int ProcessMultiplayerEventChoice(s32* track, s32* eve, s32* difficulty);
-int fn_8024A4C4(s32* track, s32* eve, s32* difficulty);
+int ChooseSingleRaceEvent(s32* track, s32* eve, s32* difficulty);
 SessionScreen* FilterAvailableCars(int a);
 int SelectVehicleAndColor(s32* vehicle, u32* color, int a, SessionScreen* screen, int b);
 void LeagueClearPlayer(int slot);
@@ -122,7 +122,7 @@ void SetupGameDo(GameDoSetup* rs, int track, int eve, int difficulty) {
     UIEnd();
     SetRaceTrackFromEvent(rs, track, eve);
     BuildDAVMap(&rs->dav, track);
-    fn_800126B4(rs, &rs->dav, 0, 1);
+    BeginRaceCarStates(rs, &rs->dav, 0, 1);
     DAVMap rev;
     BuildReversedMap(&rev, rs->opts.event, &rs->dav);
     PreloadRace(rs, &rev);
@@ -130,7 +130,7 @@ void SetupGameDo(GameDoSetup* rs, int track, int eve, int difficulty) {
 
 void ReturnFromRace(GameDoSetup* rs) {
     UnloadRace(rs);
-    fn_800126C0(rs, &rs->dav);
+    EndRaceCarStates(rs, &rs->dav);
     FinishLoadingScreen();
     StartLoadingBlink();
     UIBegin();
@@ -159,7 +159,7 @@ void RunSinglePlayerEvent(int track, int eve, RaceStandings* out, int difficulty
     }
     do {
         HeapMark mark("msingle:do_event()");
-        if (fn_80204024()) {
+        if (IsTerrainEditMode()) {
             ReloadTocLibrary();
         }
         GameDoSetup rs;
@@ -172,7 +172,7 @@ void RunSinglePlayerEvent(int track, int eve, RaceStandings* out, int difficulty
         }
         RunRaceOrSolo(&rs, out, skip);
         ReturnFromRace(&rs);
-    } while (fn_80204024());
+    } while (IsTerrainEditMode());
     SetInputChannel(0);
     if (paused) {
         ReplaceWithSingleMovie();
@@ -224,7 +224,7 @@ void RunPlayerRace(void) {
     s32 track = 0;
     s32 eve = 0;
     s32 difficulty = 0;
-    while (fn_8024A4C4(&track, &eve, &difficulty)) {
+    while (ChooseSingleRaceEvent(&track, &eve, &difficulty)) {
         if (ChooseRaceVehicle(&id, &vehicle, &color, 0)) {
             u8 skip = gUseSoloRace;
             SetPlayerName(IdentGetSlotName(IdentGetCurrentSlot()), 0);
@@ -262,7 +262,7 @@ void LoadRaceModeEves(const char* name, int headToHead) {
 
 void StartHeadToHeadMode(void) { LoadRaceModeEves("GameDoHeadToHead", 1); }
 
-void fn_8023BEB8(int track, int eve, RaceStandings* out) { RunSinglePlayerEvent(track, eve, out, 0, 0); }
+void RunEventAtDefaultDifficulty(int track, int eve, RaceStandings* out) { RunSinglePlayerEvent(track, eve, out, 0, 0); }
 
 void RunEventByIndex(int index, RaceStandings* out) {
     s32 track = GetEvent(index)->track;
@@ -273,7 +273,7 @@ void RunEventByIndex(int index, RaceStandings* out) {
             eve = i;
         }
     }
-    fn_8023BEB8(track, eve, out);
+    RunEventAtDefaultDifficulty(track, eve, out);
 }
 
 struct EventStart {
@@ -308,7 +308,7 @@ void GameDoEve(int track, int eve) {
         }
         AssignPlayerDriver(GetDriver(i)->id, i);
     }
-    fn_8023BEB8(track, eve, NULL);
+    RunEventAtDefaultDifficulty(track, eve, NULL);
     for (int i = 0; i < n; i++) {
         LeagueClearPlayer(i);
     }

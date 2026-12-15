@@ -7,7 +7,7 @@
 extern "C" {
 #endif
 
-int fn_80265D64(void);
+int IsNetworkSessionActive(void);
 
 #ifdef __cplusplus
 }

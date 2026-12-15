@@ -801,7 +801,7 @@ void RenderBinkMovie(BinkMovie* r, f32 x, f32 y, f32 w, f32 h) {
         v[i].c = -1;
     }
     u16 ix[6] = {0, 1, 2, 2, 1, 3};
-    fn_802C8DB8(v, 4, ix, 6);
+    mrDrawIndexedColorTriangles(v, 4, ix, 6);
     EndTexturedDraw();
     u32* b = m->bink;
     x = 320.0f + x;
@@ -827,6 +827,6 @@ void RenderBinkMovie(BinkMovie* r, f32 x, f32 y, f32 w, f32 h) {
     GetMilliseconds();
 }
 
-int fn_802E1718(s32) { return 0; }
+int IsBinkPlaybackFinished(s32) { return 0; }
 
 }  // extern "C"

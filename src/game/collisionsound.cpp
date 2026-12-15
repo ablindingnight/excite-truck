@@ -90,7 +90,7 @@ void SetEventHandler(int,void*);
 void PhysReplayUninstallEventHandler(void*);
 void __construct_array(void*,void*,void*,int,int);
 
-void fn_801B3DBC(CollisionSoundManager*);
+void ResetCollisionSoundHistory(CollisionSoundManager*);
 void InitializeSoundPools(CollisionSoundManager*);
 void BuildCollisionSoundTree(CollisionSoundManager*);
 void InitializeCollisionSounds(CollisionSoundManager*);
@@ -146,7 +146,7 @@ extern const SoundInfo gCollisionSoundInfo[13]={
 };
 void InitializeCollisionSoundManager(){CollisionSoundManager* p=new ("CollisionSoundMan") CollisionSoundManager;gCollisionSoundManagerPtr=p;SetEventHandler(1,(void*)SkipCollisionSoundEvent);SetEventHandler(15,(void*)SendCollisionMessage);}
 
-void ResetCollisionSounds(){fn_801B3DBC(gCollisionSoundManagerPtr);memset(gCollisionEffectFrames,0,0x20);}
+void ResetCollisionSounds(){ResetCollisionSoundHistory(gCollisionSoundManagerPtr);memset(gCollisionEffectFrames,0,0x20);}
 
 void ProcessCollisionResponse(Contact* first,Contact* second,const RVec3& position,const RVec3& inputA,const RVec3& inputB,int kind){
  RVec3 vectorA=inputA;RVec3 vectorB=inputB;
@@ -222,7 +222,7 @@ CollisionSoundManager::CollisionSoundManager(void){InitializeSoundPools(this);Bu
 
 CollisionSoundManager::~CollisionSoundManager(void){for(int i=0;i<6;i++)operator delete[](pools[i].items);}
 
-void fn_801B3DBC(CollisionSoundManager* self){ClearCollisionEntries(self);}
+void ResetCollisionSoundHistory(CollisionSoundManager* self){ClearCollisionEntries(self);}
 
 int IsCollisionSoundRecent(CollisionSoundManager* self,u32 first,u32 second){
  CollisionSoundSlot* entry=self->entries;

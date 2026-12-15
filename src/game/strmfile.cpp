@@ -99,7 +99,7 @@ s32 ReadStreamSector(s32 sector, void* buf, s32 len) {
     return f;
 }
 
-int fn_802E7544(int id) { return IsFileReadDone(id); }
+int IsStreamReadDone(int id) { return IsFileReadDone(id); }
 
 void CloseStreamFile(int f) { FileClose(&f); }
 

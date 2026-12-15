@@ -45,7 +45,7 @@ Mixer* GetMixerByIndex(int i);
 void SetCurrentMixerIndex(s32 i);
 s32 GetCurrentMixerIndex(void);
 void SetSoundQuality(s32 q);
-void fn_80221EA0(MenuState* m, int item, void* value, int kind);
+void MenuStateWatchValue(MenuState* m, int item, void* value, int kind);
 }
 
 // GameSound options state behind the menu items.
@@ -124,7 +124,7 @@ void HideSoundMenuGroups(void) {
     UIHideGroup(1);
 }
 
-void fn_8023CA50(struct Window*) {}
+void sound_menu_exit(struct Window*) {}
 
 void LoadAudioSettings(void) {
     gOptionsMusicEnabled = 0;
@@ -208,7 +208,7 @@ void ShowSoundMenu(const char* layout) {
                 MenuItem("mixer_name", mixerName, CaptionContext(0x100)),
                 MenuItem("circle_list", 10, &list, 0, 0),
                 MenuItem(kKeyEscape, -1, SoundMenuForward),
-                MenuItem(fn_8023CA50),
+                MenuItem(sound_menu_exit),
                 MenuItem(UiAnimeTick),
                 sMenuEnd,
             };
@@ -237,13 +237,13 @@ extern "C" void ShowSoundOptions(void) {
 void SoundOptions::Unk24(gxCanvas*) {}
 
 void SoundOptions::Enter(void) {
-    fn_80221EA0(this, 2, mixer, 4);
-    fn_80221EA0(this, 0, fx, 4);
-    fn_80221EA0(this, 1, quality, 4);
-    fn_80221EA0(this, 3, music, 4);
-    fn_80221EA0(this, 4, announcer, 4);
-    fn_80221EA0(this, 5, tire, 4);
-    fn_80221EA0(this, 6, video, 4);
+    MenuStateWatchValue(this, 2, mixer, 4);
+    MenuStateWatchValue(this, 0, fx, 4);
+    MenuStateWatchValue(this, 1, quality, 4);
+    MenuStateWatchValue(this, 3, music, 4);
+    MenuStateWatchValue(this, 4, announcer, 4);
+    MenuStateWatchValue(this, 5, tire, 4);
+    MenuStateWatchValue(this, 6, video, 4);
     UpdateMixerName();
 }
 

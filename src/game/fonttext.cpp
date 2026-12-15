@@ -11,7 +11,7 @@ extern "C" {
 void FreeStamp(s32 tex);
 void DrawStampFrame(s32 tex, int x, int y, int glyph, u32 color);
 int GetDebugTextWidth(const char* s);  // debug text width
-int fn_802C501C(void);           // debug text height
+int GetDebugTextHeight(void);           // debug text height
 void GetStampOffset(s32 tex, int* a, int* b);
 int GetStampHeight(s32 tex);
 void DrawCanvasText(int x, int y, const char* s, u32 color);  // debug text
@@ -64,7 +64,7 @@ int GetFontAscentHeight(Font* f) {
         GetStampOffset(f->tex, &a, &b);
         return b;
     }
-    return fn_802C501C();
+    return GetDebugTextHeight();
 }
 
 int GetFontDescentHeight(Font* f) {

@@ -91,7 +91,7 @@ extern "C" {
 void SetCarSteering(CarBody* b, f32 v);
 void SetCarThrottle(CarBody* b, f32 v);
 void SetCarBrake(CarBody* b, f32 v);
-void fn_8018ADC4(CarBody* b, f32 v);
+void SetCarClutchEngagement(CarBody* b, f32 v);
 void SetCarHandbrake(CarBody* b, f32 v);
 void RequestCarGear(CarBody* b, s32 v);
 Link* GetDeityCarByIndex(int car);
@@ -211,7 +211,7 @@ void NetCar::Update(void) {
         avel.z = 0.0f;
         SetCarBrake(this, 0.0f);
         SetCarThrottle(this, 0.0f);
-        fn_8018ADC4(this, 0.0f);
+        SetCarClutchEngagement(this, 0.0f);
         linkObj->Ready();
         SetMassListMotion(index, &mtx, &vel, &avel);
     }
@@ -221,7 +221,7 @@ void NetCar::Update(void) {
         if (ptab[0].gear != -1) {
             RequestCarGear(this, ptab[0].gear);
         }
-        fn_8018ADC4(this, 0.0f);
+        SetCarClutchEngagement(this, 0.0f);
         SetCarBrake(this, ptab[0].steer);
         SetCarThrottle(this, ptab[0].brake);
         gProxerPtr->SortCar(index);

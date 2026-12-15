@@ -6,7 +6,7 @@
 // A binary search (bsearch-shaped: key, base, count, element size, compare), library-style code: built with the
 // runtime flags and exceptions on (-Cpp_exceptions on), since the original object has an exception table entry
 // (extab 8 + extabindex 12 bytes). compare(key, element) < 0 searches below, > 0 above; element 0 is tried first.
-int fn_800241DC(int arg0, int arg1, unsigned int arg2, unsigned int arg3, int (*arg4)(int, int *)) {
+int search_sorted_array(int arg0, int arg1, unsigned int arg2, unsigned int arg3, int (*arg4)(int, int *)) {
     int *candidate;
     unsigned int low;
     unsigned int high;

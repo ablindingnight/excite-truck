@@ -118,7 +118,7 @@ void ReleaseTexture(GXTex* t) {
     }
 }
 
-int fn_802D76DC(u32 fmt) {
+int TextureFormatUsesAlpha(u32 fmt) {
     switch (fmt) {
     case 0x3:
     case 0x40:
@@ -170,7 +170,7 @@ void InitializeTextureObject(GXTex* t, const GXTexDesc* d) {
     if (d->mips & 4) {
         t->flags |= 0x40;
     }
-    if (fn_802D76DC((u8)d->format)) {
+    if (TextureFormatUsesAlpha((u8)d->format)) {
         t->flags |= 0x100;
     }
 }

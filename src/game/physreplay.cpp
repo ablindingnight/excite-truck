@@ -319,7 +319,7 @@ void InterpolateHeaderPacket(Header* h, const HeaderPacket* a, const HeaderPacke
     h->z = LerpScaleFirst(Unpack(a->z, -4.0f, 4.0f), Unpack(b->z, -4.0f, 4.0f), t);
 }
 
-void fn_801B5060(const HeaderPacket* a, const HeaderPacket* b, f32 t) { InterpolateHeaderPacket(GetPhysStats(), a, b, t); }
+void ApplyReplayHeaderBlend(const HeaderPacket* a, const HeaderPacket* b, f32 t) { InterpolateHeaderPacket(GetPhysStats(), a, b, t); }
 
 void ProcessReplayData(ReplayObj** list, int n) {
     if (gPhysicsReplay == 0 || !HasReplayFrames(gPhysicsReplay)) {
@@ -330,7 +330,7 @@ void ProcessReplayData(ReplayObj** list, int n) {
     f32 t;
     if (LockReplayFrames(gPhysicsReplay, &a, &b, &t, gPhysicsFrame)) {
         u8* start = a;
-        fn_801B5060((HeaderPacket*)a, (HeaderPacket*)b, t);
+        ApplyReplayHeaderBlend((HeaderPacket*)a, (HeaderPacket*)b, t);
         a += sizeof(HeaderPacket);
         b += sizeof(HeaderPacket);
         for (int i = 0; i < n; i++) {
@@ -367,7 +367,7 @@ void ProcessReplayData(ReplayObj** list, int n) {
     }
 }
 
-int fn_801B526C(void) { return lbl_8055E6D0; }
+int IsPhysicsPacketPlayback(void) { return lbl_8055E6D0; }
 
 void ResetPhysReplay(void) {
     memset(gReplayEvents.handlers, 0, sizeof(gReplayEvents.handlers));

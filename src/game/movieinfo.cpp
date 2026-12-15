@@ -12,7 +12,7 @@ void UnloadBinkMovie(s32 h);                      // close movie
 void UpdateBinkMovie(s32 h);
 struct BinkMovie;
 void RenderBinkMovie(BinkMovie* r, f32 x, f32 y, f32 w, f32 h);
-int fn_802E1718(s32 h);
+int IsBinkPlaybackFinished(s32 h);
 }
 
 void* operator new(size_t size, const char* tag);
@@ -121,6 +121,6 @@ void FreeMovieInfo(MovieInfo* m) {
 
 void RenderMovieInfo(MovieInfo* m, f32 x, f32 y, f32 w, f32 h) { RenderBinkMovie((BinkMovie*)m->handle, x, y, w, h); }
 
-int fn_802ED040(MovieInfo* m) { return fn_802E1718(m->handle); }
+int IsMoviePlaybackFinished(MovieInfo* m) { return IsBinkPlaybackFinished(m->handle); }
 
 }  // extern "C"

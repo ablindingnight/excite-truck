@@ -17,7 +17,7 @@
 extern "C" {
 void* ResourceGet(const char* name, u32 tag, u32* version, u32* size, int flags, u8* swapped);
 int ReleaseResource(void* res);
-void fn_802DB2C8(void* src, int x, int y);
+void BlitCanvasToDisplay(void* src, int x, int y);
 }
 
 
@@ -71,7 +71,7 @@ extern "C" {
 
 void InitializeCanvasBuffer(gxCanvas* c, int w, int h, s8 fmt);
 void ResetCanvasClip(gxCanvas* c);
-void fn_802C5024(int x, int y, int ch, u32 color);
+void DrawDebugTextCharacter(int x, int y, int ch, u32 color);
 
 u32 ConvertRgb5ToRgba8(u16 c) { return 0xFF000000 | ((c & 0x7C00) << 9) | ((c & 0x3E0) << 6) | ((c & 0x1F) << 3); }
 
@@ -554,7 +554,7 @@ void CopyCanvas32To16(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* d
 
 void BlitCanvasToScreen(gxCanvas* src, int x, int y) {
     if (gCurrentCanvas->flags & 4) {
-        fn_802DB2C8(src, x, y);
+        BlitCanvasToDisplay(src, x, y);
         return;
     }
     CopyCanvasRegion(src, 0, 0, src->w, src->h, gCurrentCanvas, x, y);
@@ -897,9 +897,9 @@ void DrawCanvasText(int x, int y, const char* str, u32 color) {
     char ch;
     while ((ch = *str++) != 0) {
         if (ch < ' ' || (u8)ch > 0x7F) {
-            fn_802C5024(x, y, '#', color);
+            DrawDebugTextCharacter(x, y, '#', color);
         } else {
-            fn_802C5024(x, y, ch, color);
+            DrawDebugTextCharacter(x, y, ch, color);
         }
         x += 8;
     }
@@ -907,8 +907,8 @@ void DrawCanvasText(int x, int y, const char* str, u32 color) {
 
 int GetDebugTextWidth(const char* str) { return strlen(str) * 8; }
 
-int fn_802C501C(void) { return 8; }
+int GetDebugTextHeight(void) { return 8; }
 
-void fn_802C5024(int x, int y, int ch, u32 color) {}
+void DrawDebugTextCharacter(int x, int y, int ch, u32 color) {}
 
 }  // extern "C"

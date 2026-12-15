@@ -973,7 +973,7 @@ void BinkClose(StreamPlayer *p) {
         }
         for (i = 0; i < p->numTracks; i++) {
             p->tracks[i].Close(&p->tracks[i]);
-            fn_8011BC48(p->tracks[i].handle);
+            close_audio_decoder(p->tracks[i].handle);
             if (p->tracks[i].ringStart != 0) {
                 radfree(p->tracks[i].ringStart);
             }

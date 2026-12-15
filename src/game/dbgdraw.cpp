@@ -39,7 +39,7 @@ int BeginStripDraw(int prim);
 void AddStripDrawVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int a);
 void EndStripDraw(void);
 void EndTexturedDraw(void);
-void fn_802C8DB8(DVtx* v, int nv, const u16* idx, int ni);
+void mrDrawIndexedColorTriangles(DVtx* v, int nv, const u16* idx, int ni);
 void ResetTevAlpha(void);
 DCam* GetCameraMatrix(void);
 }
@@ -183,7 +183,7 @@ void DrawDebugArrow(const ValVec3* pos, const ValVec3* dir, f32 size, u32 color)
     v[0].color = dark;
     u16 idx[6] = {0, 1, 2, 0, 4, 3};
     BeginTexturedDrawWorld(gDebugWhiteTexture);
-    fn_802C8DB8(v, 5, idx, 6);
+    mrDrawIndexedColorTriangles(v, 5, idx, 6);
     EndTexturedDraw();
     ResetTevAlpha();
 }
@@ -253,7 +253,7 @@ void DrawCameraFacingTriangle(const ValVec3* pos, f32 size, u32 color) {
     v[2].pos.y += cam->right.y * (0.866f * -size);
     v[2].pos.z += cam->right.z * (0.866f * -size);
     BeginTexturedDrawWorld(gDebugWhiteTexture);
-    fn_802C8DB8(v, 3, idx, 3);
+    mrDrawIndexedColorTriangles(v, 3, idx, 3);
     EndTexturedDraw();
     ResetTevAlpha();
 }

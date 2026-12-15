@@ -110,9 +110,9 @@ void SwfAnim::DrawItem(const Sw2Item* it) {
     u16 tri[3] = {0, 1, 2};
     BeginTexturedDrawWithMatrix(data->textures[sh->tex].handle, ctx);
     if (sh->numPts == 4) {
-        fn_802C8DB8(v, 4, quad, 6);
+        mrDrawIndexedColorTriangles(v, 4, quad, 6);
     } else {
-        fn_802C8DB8(v, 3, tri, 3);
+        mrDrawIndexedColorTriangles(v, 3, tri, 3);
     }
     EndTexturedDraw();
 }

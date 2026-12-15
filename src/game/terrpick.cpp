@@ -26,7 +26,7 @@ extern f32 gProjectionScale;  // projection scale
 
 extern "C" {
 
-f32 fn_80203FE0(void) { return 16.0f; }
+f32 GetRaceWallTextureHeight(void) { return 16.0f; }
 void fn_80203FE8(void) {}
 void fn_80203FEC(void) {}
 f32 fn_80203FF0(void) { return 0.0f; }
@@ -40,7 +40,7 @@ void fn_80204014(void*, void*, void*) {}
 void OnObjectPlaced(void*, void*) {}
 void fn_8020401C(void*) {}
 void fn_80204020(void) {}
-int fn_80204024(void) { return 0; }
+int IsTerrainEditMode(void) { return 0; }
 int IsTrackObjectsLoaded(void) { return 0; }
 }  // extern "C"
 

@@ -13,16 +13,16 @@ u8* AllocMListDL(s32) { return 0; }
 
 void fn_802DB2B0(s32) {}
 
-void fn_802DB2B4(void) {}
+void drSetWaterWavePeriod(void) {}
 
-void fn_802DB2B8(void) {}
+void drSetWaterWaveAmplitude(void) {}
 
 void SetModelClip(u8) {}
 
-void fn_802DB2C0(void*) {}
+void BeginTextureRenderTarget(void*) {}
 
-void fn_802DB2C4(void*) {}
+void EndTextureRenderTarget(void*) {}
 
-void fn_802DB2C8(void*, int, int) {}
+void BlitCanvasToDisplay(void*, int, int) {}
 
 }  // extern "C"

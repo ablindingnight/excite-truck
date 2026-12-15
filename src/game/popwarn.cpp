@@ -514,7 +514,7 @@ void ShowWiiConfig(int type) {
     ShowBootLogoLayout(lyt);
 }
 
-u32 fn_8024739C(u8* p) { return 0; }
+u32 PollFrontEndSelectionMenu(u8* p) { return 0; }
 
 }  // extern "C"
 

@@ -48,7 +48,7 @@ extern void *LoadOverlayLayout(const char *);
 extern void FreeVolumeHandle(void *);
 extern int HasMp3Tracks(void);
 
-int fn_8020CF68(void) {
+int CanSelectSdMusicVolume(void) {
     return HasMp3Tracks();
 }
 
@@ -102,7 +102,7 @@ void SaveVolumeDashVolumes(void) {
 void MoveVolumeDashSelection(int arg0) {
     int value = (gVolumeDashSelection + arg0 + 3) % 3;
     gVolumeDashSelection = value;
-    if (value == 2 && fn_8020CF68() == 0)
+    if (value == 2 && CanSelectSdMusicVolume() == 0)
         gVolumeDashSelection = (gVolumeDashSelection + arg0 + 3) % 3;
     UpdateUIPulse(1);
     gVolumeDashRightTime = 0.0f;
@@ -131,7 +131,7 @@ void OpenVolumeDash(void) {
     gVolumeDashOpen = 1;
     gVolumeDashStartEffectsVolume = gVolumeDashEffectsVolume = GetEffectsVolume();
     gVolumeDashStartMusicVolume = gVolumeDashMusicVolume = GetMenuMusicVolume();
-    if (fn_80265D64() == 0)
+    if (IsNetworkSessionActive() == 0)
         PausePhysics();
     SetPrimaryOnlyFlag();
     SetVolumeClamped(gVolumeDashHandle, 0.0f);
@@ -262,7 +262,7 @@ void DrawVolumeDash(void) {
             if (pane != 0) {
                 LayoutPane back;
                 back = *pane;
-                if (i == 2 && fn_8020CF68() == 0) {
+                if (i == 2 && CanSelectSdMusicVolume() == 0) {
                     back.color = HalveAlpha(back.color);
                 }
                 DrawLayoutArtPart(gVolumeDashLayout, &back, "menu_artset", selected ? 1 : 2);
@@ -329,7 +329,7 @@ void DrawVolumeDash(void) {
                     DrawLayoutArtPart(gVolumeDashLayout, &a, "right_arrow_art", 1);
                 }
             }
-            if (i == 2 && fn_8020CF68() == 0) {
+            if (i == 2 && CanSelectSdMusicVolume() == 0) {
                 box.color = HalveAlpha(box.color);
             }
             DrawTextElementf(&box, "%s", value);
@@ -347,7 +347,7 @@ void UpdateVolumeDash(void) {
     SetMenuMusicVolume(gVolumeDashMusicVolume);
     SetEffectsVolume(gVolumeDashEffectsVolume);
     UpdateDashSoundVolume();
-    if (gVolumeDashSelection == 2 && fn_8020CF68() == 0)
+    if (gVolumeDashSelection == 2 && CanSelectSdMusicVolume() == 0)
         MoveVolumeDashSelection(-1);
 }
 

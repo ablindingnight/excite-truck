@@ -18,7 +18,7 @@ void* operator new[](size_t size, const char* tag);
 
 extern "C" {
 FlipBook* LoadFlipBookResource(const char* resource, ValueNode* config);
-void fn_80296D28(FlipBook* book);
+void ForgetFlipBook(FlipBook* book);
 int InterpolateFlipbookFrame(FlipBook* book, f32 t, const ValVec3* pos);
 f32 GetFlipBookDuration(FlipBook* book);
 }
@@ -43,7 +43,7 @@ public:
     FlipBookElem(ValueNode* node) { book = LoadBook(node); }
     virtual ~FlipBookElem(void) {
         if (book) {
-            fn_80296D28(book);
+            ForgetFlipBook(book);
         }
         book = NULL;
     }

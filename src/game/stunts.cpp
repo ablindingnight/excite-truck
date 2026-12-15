@@ -1020,10 +1020,10 @@ inline void CloseCallTracker::Bump(const RaceCarRec* rc, int kind, void* other) 
 extern "C" {
 RaceCarRec* GetRaceCarRec(int id);
 void OnAiCarThrown(int car);
-int fn_801D48FC(s32 handle);
+int ActSeqIsRunning(s32 handle);
 int ActSeqFindHandle(s32 handle, const int* ids, int n);
 void ResetGroundHint(void* q);
-f32 fn_801DDC8C(void* q, f32 x, f32 z);
+f32 GetTerrainMorphSpeedAt(void* q, f32 x, f32 z);
 int FindGroundLayersAt(void* q, f32 x, f32 z, int* out, f32 eps, int n);
 }  // extern "C"
 extern "C" {
@@ -1496,7 +1496,7 @@ inline void ThrowTracker::RateTarget(int i, int alive) {
                     targets[i].state = 2;
                     ResetGroundHint(q);
                     {
-                        f32 g = fn_801DDC8C(q, o->mtx.pos.x, o->mtx.pos.z);
+                        f32 g = GetTerrainMorphSpeedAt(q, o->mtx.pos.x, o->mtx.pos.z);
                         if (g > Mph(10.0f) && o->vel.y - g > Mph(1.0f)) {
                             int n;
                             ResetGroundHint(q);
@@ -1531,7 +1531,7 @@ inline f32 ThrowTracker::Rate(const RaceCarRec* rc) {
     int full;
     if (active) {
         int i;
-        int alive = fn_801D48FC(handle);
+        int alive = ActSeqIsRunning(handle);
         active = alive;
         for (i = 0; i < 8; i++) {
             RateTarget(i, alive);

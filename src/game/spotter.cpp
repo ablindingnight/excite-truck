@@ -126,15 +126,15 @@ Phrase gSpotterPhrases[129] = {
 
 extern "C" {
 
-void fn_801B664C(void) {}
+void SpotterBegin(void) {}
 
-void fn_801B6650(u8*) {}
+void SpotterSetCar(u8*) {}
 
-void fn_801B6654(void) {}
+void SpotterEnd(void) {}
 
-void fn_801B6658(void) {}
+void SpotterReset(void) {}
 
-void fn_801B665C(void) {}
+void SpotterUpdate(void) {}
 
 void fn_801B6660(void) {}
 

@@ -15,7 +15,7 @@ extern "C" {
 int IsTextureCacheEnabled(void);
 int HasFreeMipLoads(void);
 void GetCarLighting(void);
-void fn_801EC204(void);
+void GetCarDiffuseLightColor(void);
 void fn_802E4CDC(void);
 }
 
@@ -136,7 +136,7 @@ int HandleDebugInput(int key) {
         fn_802E4CDC();
         break;
     case 4:
-        fn_801EC204();
+        GetCarDiffuseLightColor();
         fn_802E4CDC();
         break;
     case 9:

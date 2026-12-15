@@ -64,7 +64,7 @@ void CollideVolumes(CollVolume* a, CollVolume* b) {
     }
 }
 
-void fn_801E2084(CollShape* s, CollVolume* p) {
+void collide_static_shape_with_volume(CollShape* s, CollVolume* p) {
     CollideShapes(p, s);
 }
 
@@ -128,7 +128,7 @@ static inline void QuadCollide(SolGroup* g, CollVolume* p, f32 scale) {
         for (int k = nd->first; k < end; k++) {
             StaticCollObject* it = g->items[g->index[k]];
             if (it->b40) {
-                fn_801E2084(it->shape, p);
+                collide_static_shape_with_volume(it->shape, p);
             }
         }
         node = nd->child;

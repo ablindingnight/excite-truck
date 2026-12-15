@@ -48,7 +48,7 @@ struct BodyDesc;
 
 extern "C" {
 void ClearCarStuck(CarBody* b);
-void fn_8018A08C(CarBody* b);
+void MarkCarPlacementTime(CarBody* b);
 void SetCarSteering(CarBody* b, f32 steer);
 CarBody* GetRaceCarRec(int index);
 }
@@ -151,7 +151,7 @@ void ResetTrailer(int slot) {
     Trailer* t = gTrailers[slot];
     ClearCarStuck(t);
     t->Reglue();
-    fn_8018A08C(t);
+    MarkCarPlacementTime(t);
 }
 
 // Same packed 0x18-byte damage-output layout used by the exact caller in dmginfo.cpp.

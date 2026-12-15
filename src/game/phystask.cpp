@@ -81,8 +81,8 @@ void fn_80265D88(void);
 void NotifyPhysicsPaused(void);
 void RestartPhysListeners(void);
 void SetPhysicsFrame(s32 frame);
-s32 fn_801279D0(void);
-void fn_80179D8C(void* p, s32 pos);
+s32 ProfAdvancePhysicsTick(void);
+void SetPhobStatePacketOffset(void* p, s32 pos);
 int PhysCollideCheckRay(const f32* a, const f32* b, f32* hit, f32* n, s32* tri, s32* x, void* list, int count, int (*g)(s32));
 void fn_801B5318(void* p);
 void MemStreamReadU32(s32 s, s32* pos);
@@ -92,8 +92,8 @@ void SetMemoryStreamPosition(s32 s, s32 pos);
 s32 CreateMemStream(s32 a);
 void ResetMemStreamPosition(s32 s);
 void DeleteMemStream(s32 s);
-int fn_80278820(void);
-int fn_802787FC(void);
+int ShouldFastForwardScriptPhysics(void);
+int UseScriptMovieTickRate(void);
 s64 __div2i(s64 a, s64 b);
 void SetCarSetupType(int car, s32 kind);
 void ResetWorldMorphs(void);
@@ -119,7 +119,7 @@ void InitDeity(EventDesc* d);  // deity.cpp
 void ClearInterludeState(void);
 void LoadGoalLineSound(void);
 void InitializeSoundEffects(void);
-void fn_801C1B9C(void);
+void PSysBegin(void);
 void LoadSoEvents(void);
 void ClearMutPhobs(void);
 void LoadMorphAndRegionData(void);
@@ -156,9 +156,9 @@ void ClearPopupResources(void);
 void ShutdownAwards(void);
 void ShutdownActionSequences(void);
 void UnloadMorphGroups(void);
-void fn_801D32DC(void);
-void fn_801D2210(void);
-void fn_801C1BA0(void);
+void MutPhobEnd(void);
+void SoEventEnd(void);
+void PSysEnd(void);
 void FreeJumpCams(void);
 void FreeDeity(void);
 void FreeTireList(void);
@@ -448,7 +448,7 @@ void NormalizeNextPhob(void) {
 
 void UpdatePhobs(void) {
     int i;
-    if (!fn_801B526C()) {
+    if (!IsPhysicsPacketPlayback()) {
         SampleFenceRopes();
         StepCarBodies();
         UpdateUpdatables();
@@ -506,7 +506,7 @@ void UpdatePhysicsTick(void) {
     if (paused) {
         UpdateHeightDeforms();
     }
-    net = fn_801B526C();
+    net = IsPhysicsPacketPlayback();
     if (net || !paused) {
         for (int i = 0; i < 75; i++) {
             SetHeightMorphSpeed(i, 59.94f * (gWorldMorphWeights[i] - gPrevWorldMorphWeights[i]));
@@ -558,7 +558,7 @@ void UpdatePhysicsTick(void) {
         NotifyPhysicsPaused();
         SetPhysicsFrame(gPhysicsFrame + 1);
     }
-    fn_801279D0();
+    ProfAdvancePhysicsTick();
     if (busy) {
         gPhysicsPaused = saved;
     }
@@ -566,7 +566,7 @@ void UpdatePhysicsTick(void) {
 
 RigidBody* CollVolume::GetRigidBody(void) { return 0; }
 
-int fn_801781C0(s32 x) {
+int IsSingleViewCameraMode(s32 x) {
     switch (x) {
     case 0x13:
     case 0x15:
@@ -636,7 +636,7 @@ Phob* CreatePhobOfType(PhobMsg* m, s32 pos) {
         if (t->create) {
             p = t->create();
             if (p) {
-                fn_80179D8C(p, pos);
+                SetPhobStatePacketOffset(p, pos);
                 p->Init(m);
             } else {
                 GamePanic("Can't create phobtype %s", FourCCToString(m->type));
@@ -738,10 +738,10 @@ int GetPhysicsTicksToRun(PhysClock* c) {
     if (OptProfile()) {
         return 1;
     }
-    if (fn_80278820()) {
+    if (ShouldFastForwardScriptPhysics()) {
         return 10;
     }
-    if (fn_802787FC()) {
+    if (UseScriptMovieTickRate()) {
         return 1;
     }
     if (GetPhysicsSpeedMode() == 2) {
@@ -793,13 +793,13 @@ int GetPhysicsTicksToRun(PhysClock* c) {
             c->resync = 0;
         } else {
             n = ((s32)GetPhysClockDeviation(c) + 8341) / 16683;
-            if (fn_801B526C()) {
+            if (IsPhysicsPacketPlayback()) {
                 if ((n < 0 ? -n : n) > 10) {
                     c->resync = 1;
                 }
                 n = n > 0 ? n : 0;
                 n = n < 4 ? n : 4;
-            } else if (fn_80265D64()) {
+            } else if (IsNetworkSessionActive()) {
                 if (n > 12) {
                     n = 12;
                 }
@@ -948,7 +948,7 @@ void InitializeRacePhysics(s32 stream) {
     ClearInterludeState();
     LoadGoalLineSound();
     InitializeSoundEffects();
-    fn_801C1B9C();
+    PSysBegin();
     LoadSoEvents();
     ClearMutPhobs();
     LoadMorphAndRegionData();
@@ -1008,7 +1008,7 @@ void InitializeRacePhysics(s32 stream) {
     ResetRacePhysics();
 }
 
-void fn_80179110(void) {
+void EnterPostRacePhysics(void) {
     fn_801B2C6C();
     EnablePhysicsReplay();
     gPhysMessageSerial++;
@@ -1044,9 +1044,9 @@ void CleanupRaceSession(void) {
     ShutdownAwards();
     ShutdownActionSequences();
     UnloadMorphGroups();
-    fn_801D32DC();
-    fn_801D2210();
-    fn_801C1BA0();
+    MutPhobEnd();
+    SoEventEnd();
+    PSysEnd();
     FreeJumpCams();
     FreeDeity();
     FreeTireList();
@@ -1123,7 +1123,7 @@ void ResetRacePhysics(void) {
     }
     fn_80265D60();
     InitializeDamageSlots();
-    if (!fn_80265D64()) {
+    if (!IsNetworkSessionActive()) {
         gPhysicsClock.Reset();
     }
     gPhysMessageSerial++;
@@ -1211,7 +1211,7 @@ f32 GetPhysicsTimeDeviation(void) { return 0.016683351f * (f32)GetPhysicsTickDev
 
 void PhobPrint(const char* fmt, ...) {}
 
-void fn_801797A8(const char* fmt, ...) {}
+void PhobPrintPlayer(const char* fmt, ...) {}
 
 void PostPlayerButtonEvent(int i, u32 hi, u32 lo) {
     gPlayerButtonEvents[i].id = (hi << 16) | (u16)lo;
@@ -1228,7 +1228,7 @@ StatePacket* PackPhysicsState(void) {
     for (i = 0; i < 4; i++) {
         p->views[i] = gPlayerCarIndices[i];
     }
-    if (!IsReplayRecording() || fn_801781C0(GetCameraMode(0)) || fn_801B526C()) {
+    if (!IsReplayRecording() || IsSingleViewCameraMode(GetCameraMode(0)) || IsPhysicsPacketPlayback()) {
         p->nViews = 1;
     }
     gPhysViewCount = p->nViews;

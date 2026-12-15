@@ -79,7 +79,7 @@ int CheckEffectKeyExists(EfxInfo* model, const char* name);
 ValueNode* FindEffectNode(EfxInfo* model, const char* name);
 ValVec3 GetEffectNodeVector(const EfxInfo* model, const char* node, const char* key);
 ValVec3 GetNodeVector3(const EfxInfo* model, const char* node, const char* key, ValVec3 def);
-const PlainValMatrix* fn_80288060(EfxInfo* model, int i);
+const PlainValMatrix* GetCarExhaustFrame(EfxInfo* model, int i);
 EfxInfo* GetEffectInfo(s32 i);
 void SpawnLargeFireSmoke(const Vec* p, const Vec* v);
 void SpawnSmallFireSmoke(const Vec* p, const Vec* v);
@@ -1327,7 +1327,7 @@ void ExhaustTorchMan::DrawEdges(void) {
             EfxInfo* model = GetEffectInfo(i);
             int n = model->n;
             for (int k = 0; k < n; k++) {
-                const PlainValMatrix* part = fn_80288060(model, k);
+                const PlainValMatrix* part = GetCarExhaustFrame(model, k);
                 TransformTorchPart(i, part);
                 Vec p;
                 TAddS(&p, &entries[i].pos, &entries[i].rot.y, entry->len);
@@ -1345,7 +1345,7 @@ void ExhaustTorchMan::DrawFaces(void) {
             EfxInfo* model = GetEffectInfo(i);
             int n = model->n;
             for (int k = 0; k < n; k++) {
-                const PlainValMatrix* part = fn_80288060(model, k);
+                const PlainValMatrix* part = GetCarExhaustFrame(model, k);
                 TransformTorchPart(i, part);
                 Vec p;
                 const f32 length = entry->len;
@@ -1410,13 +1410,13 @@ inline void BackfireMan::Fire(const BackfireEvt* ev) {
         e->a = ev->x;
         e->b = EfxRandomFloat(0.5f, 1.0f);
         e->c = EfxRandomMod(n);
-        e->d = fn_80288060(model, gBackfireFrameOrder[e->c] % n);
+        e->d = GetCarExhaustFrame(model, gBackfireFrameOrder[e->c] % n);
     } else {
         e->state = 0x12;
         e->a = ev->x;
         e->b = EfxRandomFloat(0.05f, 0.1f);
         e->c = 0;
-        e->d = fn_80288060(model, ev->mode % n);
+        e->d = GetCarExhaustFrame(model, ev->mode % n);
     }
 }
 
@@ -1443,7 +1443,7 @@ void BackfireMan::Tick(int i, int on) {
             EfxInfo* model = GetEffectInfo(i);
             int n = model->n;
             e->c = (e->c + 1) % 8;
-            e->d = fn_80288060(model, gBackfireFrameOrder[e->c] % n);
+            e->d = GetCarExhaustFrame(model, gBackfireFrameOrder[e->c] % n);
         }
     }
     torch->Set(i, e->d);

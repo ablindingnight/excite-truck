@@ -106,7 +106,7 @@ struct GarageFlags {
 };
 
 extern "C" {
-void fn_8024739C(u8* p);
+void PollFrontEndSelectionMenu(u8* p);
 int GetButtonState(u32 ch, int feature);
 void gxForgetTexture(u8* p);
 f32 GetWidgetWindowFade(void);  // menu fade-in (0..1)
@@ -210,9 +210,9 @@ static inline u32 GetSelColor(u8* p) {
 
 extern "C" {
 
-void CarChooseMenuCallback(u8* p) { fn_8024739C(p); }
+void CarChooseMenuCallback(u8* p) { PollFrontEndSelectionMenu(p); }
 
-void CarChoose2bMenuCallback(u8* p) { fn_8024739C(p); }
+void CarChoose2bMenuCallback(u8* p) { PollFrontEndSelectionMenu(p); }
 
 }  // extern "C"
 

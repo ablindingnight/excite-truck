@@ -76,14 +76,14 @@ void fn_801AED54(void);
 void fn_802789A8(void);
 void RoadSoundInit(void);
 void UIBegin(void);
-void fn_802E986C(void (*)(int));
-void fn_802E9870(void (*)(struct CardTask*));
-void fn_802E9874(void (*)(void));
-void fn_802E9878(void (*)(void));
-void fn_802E987C(void (*)(void));
-void fn_802E9880(void (*)(void));
-void fn_802E9884(void (*)(void));
-void fn_802E9888(void (*)(void));
+void MemCardSetStatusCallback(void (*)(int));
+void MemCardSetSaveMenuCallback(void (*)(struct CardTask*));
+void MemCardSetFormatPromptCallback(void (*)(void));
+void MemCardSetSavePromptCallback(void (*)(void));
+void MemCardSetOverwritePromptCallback(void (*)(void));
+void MemCardSetNotFoundCallback(void (*)(void));
+void MemCardSetOutOfRoomCallback(void (*)(void));
+void MemCardSetCorruptSettingsCallback(void (*)(void));
 void ShowMemCardStatus(int status);
 struct CardTask;
 void InitializeSaveMenu(CardTask* task);
@@ -112,8 +112,8 @@ void fn_8000D878(void);
 
 
 void fn_80265D48(void);
-void fn_80129BD4(void);
-void fn_801E78A0(void);
+void BeginAppResources(void);
+void RunGxTest(void);
 void RunModelTextureViewer(void);
 void RunFrontEnd(void);
 void CleanUpResources(void);
@@ -222,14 +222,14 @@ void AppInit(void) {
     KeepSystemAlive();
     LoadingInitHook();
     UIBegin();
-    fn_802E986C(ShowMemCardStatus);
-    fn_802E9870(InitializeSaveMenu);
-    fn_802E9874(ShowFormatMemCardDialog);
-    fn_802E9878(ShowSaveToCardPrompt);
-    fn_802E987C(ShowOverwriteSaveDialog);
-    fn_802E9884(ShowOutOfRoomDialog);
-    fn_802E9880(ShowMemoryCardNotFoundDialog);
-    fn_802E9888(ShowSettingsCorruptDialog);
+    MemCardSetStatusCallback(ShowMemCardStatus);
+    MemCardSetSaveMenuCallback(InitializeSaveMenu);
+    MemCardSetFormatPromptCallback(ShowFormatMemCardDialog);
+    MemCardSetSavePromptCallback(ShowSaveToCardPrompt);
+    MemCardSetOverwritePromptCallback(ShowOverwriteSaveDialog);
+    MemCardSetOutOfRoomCallback(ShowOutOfRoomDialog);
+    MemCardSetNotFoundCallback(ShowMemoryCardNotFoundDialog);
+    MemCardSetCorruptSettingsCallback(ShowSettingsCorruptDialog);
     fn_802789AC();
     KeepSystemAlive();
     ClearKeyQueue();
@@ -238,11 +238,11 @@ void AppInit(void) {
 
 void AppShutdown(void) {
     StopMusicTrack();
-    fn_802E9880(NULL);
-    fn_802E9884(NULL);
-    fn_802E9878(NULL);
-    fn_802E9874(NULL);
-    fn_802E986C(NULL);
+    MemCardSetNotFoundCallback(NULL);
+    MemCardSetOutOfRoomCallback(NULL);
+    MemCardSetSavePromptCallback(NULL);
+    MemCardSetFormatPromptCallback(NULL);
+    MemCardSetStatusCallback(NULL);
     UIEnd();
     LoadingShutdownHook();
     RoadSoundShutdown();
@@ -297,11 +297,11 @@ void DirectToTrackDefault(void);
 
 void AppMain(void) {
     fn_80265D48();
-    fn_80129BD4();
+    BeginAppResources();
     AppInit();
     DebugPrint("AppMain is 0x%x", AppMain);
     if (OptGxTest()) {
-        fn_801E78A0();
+        RunGxTest();
     } else if (OptModelTest()) {
         RunModelTextureViewer();
     } else if (OptPaTest()) {

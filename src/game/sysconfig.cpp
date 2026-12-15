@@ -18,7 +18,7 @@ f32 gWpadSpeakerVolume;  // speaker volume
 
 extern "C" {
 
-int fn_802E98C8(void) { return 0; }
+int CreateSdFileSystem(void) { return 0; }
 
 void UpdateWpadSettings(void);
 
@@ -56,7 +56,7 @@ void InitializeSystemConfig(void) {
     UpdateWpadSettings();
 }
 
-void fn_802E99A8(void) {}
+void SystemConfigEnd(void) {}
 
 void UpdateWpadSettings(void) {
     gRumbleEnabled = SCGetWpadMotorMode() == 1;

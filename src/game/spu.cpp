@@ -520,14 +520,14 @@ extern unsigned char gSpuRunning;
 extern void OSCancelAlarm(void *);
 extern void AXQuit(void);
 extern void AIReset(void);
-extern void fn_802E6B34(void);
+extern void DtkEnd(void);
 // Shuts the Spu down: stops its alarm, frees the 32 voices (reporting any still playing), reports samples still
 // referenced, frees the tables and quits AX.
 void SpuShutdown(void) {
     int i;
     OSCancelAlarm(gSpuAlarm);
     gSpuRunning = 0;
-    fn_802E6B34();
+    DtkEnd();
     for (i = 0; i < 0x20; i++) {
         if (SPU_VOICES[i].active != 0) {
             GamePanic("Spu: channel %s still in use", SPU_VOICES[i].sample);
@@ -1122,7 +1122,7 @@ void SpuStreamMessages(char *name) {
     GamePanic("spu: sound stream destroy timeout!");
 }
 
-const char* fn_802E6ABC(void*) {
+const char* SpuGetSampleName(void*) {
     return "!!";
 }
 
@@ -1141,14 +1141,14 @@ void InitDtk(void) {
     fn_802E7770();
     RegisterResetCallback(DtkResetHandler, "DTK");
 }
-void fn_802E6B34(void) {
+void DtkEnd(void) {
 }
 
 void fn_802E6B38(int arg0, char* arg1) {
     *arg1 = 0;
 }
 
-void fn_802E6B44(int arg0, int arg1) {
+void SpuNotifyRemoteConnection(int arg0, int arg1) {
     SpuHandleWpadConnect(arg0, arg1);
 }
 }

@@ -152,7 +152,7 @@ void DrawBoostAreas(void);
 int FindJointMatrixByName(s32 model, const char* name, void** out);
 int fn_801E7DF0(int a);
 const VecMatrix* GetViewCamera(int view);
-int fn_801E8954(int view);
+int ViewShowsCarBody(int view);
 EfxDriver* GetCarInfoByIndex(int i);
 s32 GetCarSecondLodModel(void* model);
 f32 GetWheelTireRadius(void* model, int wheel);
@@ -167,7 +167,7 @@ void DrawAllSystems(void);
 void InitSkidMarks(void);
 void ShutdownSkidMarks(void);
 void ResetSkidMarks(void);
-void fn_8028CF64(void);
+void CompactActiveSkidStrips(void);
 void DrawSkidMarks(void);
 void ResetParticleGlobals(void);
 void SortParticleSystems(void);
@@ -185,22 +185,22 @@ void FreeSunFlare(void);
 void HideSunFlares(void);
 void ClearChunkSystems(void);
 void InitChunkSpins(void);
-void fn_80292618(void);
+void EndChunkSpins(void);
 void ResetChunkSystemList(void);
 void ResetChunkSystems(void);
 void UpdateSpinRotations(void);
 void DrawAllChunkSystems(void);
 void InitializeCarLights(void);
 void FreeCarLights(void);
-void fn_80294CC0(void);
-void fn_80294CC4(void);
-void fn_80294CC8(int mode);
+void ResetCarLights(void);
+void UpdateCarLights(void);
+void DrawCarLightEffects(int mode);
 void fn_8029605C(void);
 void fn_80296060(void);
 void fn_80296064(void);
 void InitShadowVolumes(void* a);
 void FreeShadowVolumes(void);
-void fn_80297980(void);
+void UpdateShadowVolumes(void);
 void fn_80297ED4(void);
 void InitializeFireSystems(void);
 void ReleaseFireResources(void);
@@ -220,12 +220,12 @@ void UpdateParticleEmitters(void);
 void DrawScreenTints(void);
 void InitializeFenceArray(void);
 void CleanupFenceResources(void);
-void fn_802A0B50(void);
+void UpdateFences(void);
 void DrawFences(void);
 void InitSFLine(void);
 void FreeSFLine(void);
 void DrawSFLine(void);
-void fn_802A1584(void);
+void DrawLapBanner(void);
 void InitializeTerrainTrails(void);
 void FreeTerrainTrails(void);
 void ResetTerrainTrails(void);
@@ -237,7 +237,7 @@ void ResetRainEffects(void);
 void UpdatePrecip(void);
 void LoadUiFontAndMapGems(void);
 void FreeCarTags(void);
-void fn_802A7C64(void);
+void ResetCarTags(void);
 void DrawCarTags(void);
 void LoadBirdFlocks(void);
 void FreeFlocks(void);
@@ -335,7 +335,7 @@ void FreeAllEfx(void) {
     ShutdownPrecip();
     FreeSFLine();
     CleanupFenceResources();
-    fn_80292618();
+    EndChunkSpins();
     ForgetLineTexture();
     FreeWaterPools();
     fn_80296064();
@@ -357,13 +357,13 @@ void ResetAllEfx(void) {
     ResetSparkSystems();
     ResetSkidMarks();
     HideSunFlares();
-    fn_80294CC0();
+    ResetCarLights();
     fn_80296060();
     ResetEmittersAndTints();
     ResetChunkSystems();
     ResetTerrainTrails();
     ResetRainEffects();
-    fn_802A7C64();
+    ResetCarTags();
     ResetStuntParts();
     ResetLapStates();
     SetRandomSeed(0);
@@ -385,13 +385,13 @@ void UpdateAllEfx(void) {
     UpdateSmoke();
     UpdateTerrainTrails();
     UpdateSparkSystems();
-    fn_8028CF64();
-    fn_80297980();
-    fn_80294CC4();
+    CompactActiveSkidStrips();
+    UpdateShadowVolumes();
+    UpdateCarLights();
     UpdateWaterPools();
     UpdateParticleEmitters();
     UpdateSpinRotations();
-    fn_802A0B50();
+    UpdateFences();
     UpdatePrecip();
     UpdateStuntParts(GetWorldFrameTime());
     SortEfxCars();
@@ -399,7 +399,7 @@ void UpdateAllEfx(void) {
     fn_802885C0();
 }
 
-void fn_802879E4(int mode) {
+void DrawTrackObjectEffects(int mode) {
     if (mode == 1) {
         if (lbl_8055F6BC) {
             DrawSkidMarks();
@@ -414,7 +414,7 @@ void fn_802879E4(int mode) {
     }
 }
 
-void fn_80287A34(int) {
+void DrawRaceGroundMarkings(int) {
     DrawBoostAreas();
     DrawSFLine();
     GetGameMode()->Draw();
@@ -422,9 +422,9 @@ void fn_80287A34(int) {
 
 void DrawAllEfx(int mode) {
     if (mode != 1 || lbl_8055F6BC) {
-        fn_80294CC8(mode);
+        DrawCarLightEffects(mode);
         DrawArenaEffects();
-        fn_802A1584();
+        DrawLapBanner();
         DrawWaterPools();
         DrawSparkEffects(mode);
         DrawParticleSystems(mode);
@@ -534,7 +534,7 @@ ValVec3 GetNodeVector3(const EfxInfo* e, const char* node, const char* key, ValV
     return e->node->Find(node)->GetVec3Or(key, def);
 }
 
-void* fn_80288060(EfxInfo* e, int i) { return e->ex[i]; }
+void* GetCarExhaustFrame(EfxInfo* e, int i) { return e->ex[i]; }
 
 int FindEfxCarJoint(EfxInfo* e, const char* name, void** out) {
     u32 idx = e - gEfxCarTable;
@@ -662,7 +662,7 @@ void SortEfxCars(void) {
         f32 best = PSVECSquareDistance(pos, &cams[0].origin);
         best *= s;
         int vis = 0;
-        if (i != carOf[0] || fn_801E8954(0)) {
+        if (i != carOf[0] || ViewShowsCarBody(0)) {
             vis = 1;
         }
         for (int v = 1; vis && v < n; v++) {
@@ -672,7 +672,7 @@ void SortEfxCars(void) {
             d *= s;
             best = MIN(best, d);
             vis = 0;
-            if (i != carOf[v] || fn_801E8954(v)) {
+            if (i != carOf[v] || ViewShowsCarBody(v)) {
                 vis = 1;
             }
         }

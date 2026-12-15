@@ -233,7 +233,7 @@ void UpdateFlyCam(void) {
     Mat3Mul(rot, &pitchM, rot);
 }
 
-BOOL fn_8026BFF0(s32 x) {
+BOOL IsIndependentBlimpCameraMode(s32 x) {
     switch (x) { case 3: case 4: return TRUE; default: return FALSE; }
 }
 
@@ -801,7 +801,7 @@ static __inline void CopyFrame(CamFrame* d, const CamFrame* s) {
 }
 
 void UpdateBlimpCamera(CamView* c) {
-    if (c->track && !fn_8026BFF0((s32)gBlimpCamMode)) {
+    if (c->track && !IsIndependentBlimpCameraMode((s32)gBlimpCamMode)) {
         CopyFrame(&gFreeCamPose, &c->frame);
         gCameraFov = c->trackFov;
     }
@@ -900,10 +900,10 @@ void SetDebugCameraMode(s32 mode) {
             gBlimpCamState.pos.y = 0.0f;
             gBlimpCamState.pos.z = 0.0f;
         }
-    } else if (fn_8026BFF0(mode) && !fn_8026BFF0((s32)gBlimpCamMode)) {
+    } else if (IsIndependentBlimpCameraMode(mode) && !IsIndependentBlimpCameraMode((s32)gBlimpCamMode)) {
         CamVec* b = (CamVec*)&gFreeCamPose;
         SetIdentityMatrix(b, b[3]);
-    } else if (!fn_8026BFF0(mode) && fn_8026BFF0((s32)gBlimpCamMode)) {
+    } else if (!IsIndependentBlimpCameraMode(mode) && IsIndependentBlimpCameraMode((s32)gBlimpCamMode)) {
         CamCar* car = GetRaceCarRec(GetCameraTarget(0));
         if (car) {
             CopyFrame(&gFreeCamPose, &car->frame);

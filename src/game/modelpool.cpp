@@ -139,7 +139,7 @@ inline void ModelPool::Update(void) {
     PollLoadPool(loads);
 }
 
-void fn_802CE4F4(ModelPool* p) { p->Update(); }
+void UpdateModelPool(ModelPool* p) { p->Update(); }
 
 ModelSlot* AcquireModelSlot(ModelPool* p, const char* name, s32 arg) {
     ModelSlot* s;

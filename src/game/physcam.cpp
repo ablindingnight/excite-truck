@@ -232,7 +232,7 @@ void PrepareCameraRegions(LineFollower* line, u32 flags) {
     }
 }
 
-int fn_80270D1C(int x) {
+int camera_group_to_line_mode(int x) {
     switch (x) {
     case 0:
         return 1;
@@ -302,7 +302,7 @@ void TileCamRegionLongitudes(LineFollower* line, u32 id) {
             int n = 0;
             int i;
             for (i = 0; i < gCamRegionCount; i++) {
-                if (g == fn_80270D1C(gCamRegions[i].cam->group)) {
+                if (g == camera_group_to_line_mode(gCamRegions[i].cam->group)) {
                     refs[n].track = &gCamRegions[i];
                     refs[n].alt = 0;
                     if (gCamRegions[i].dual) {
@@ -352,7 +352,7 @@ int find_best_region(CarBody* car, int type) {
     if (gCamRegionsUseLongitude) {
         IdealFollower* track = ((DeityCar*)car->src)->Ideal();
         f32* heading = &gCamRegionLongitude;
-        if (fn_801B526C()) {
+        if (IsPhysicsPacketPlayback()) {
             ILPos pos = fn_80136414(track, car->f2678);
             *heading = pos.seg->dist + pos.seg->len * pos.t;
         } else {
@@ -490,14 +490,14 @@ void UpdateCameraRumble(u8* rumble, int a, f32* frame, u8* tv, CarBody* car);
 void UpdateTracksideCamera(CamRec* p, const f32* w, const f32* eye, f32 fov);
 void UpdateCameraOrientation(CamRec* p, f32 fov, f32 dist, f32 zoom, f32 stiff);
 void AdjustCameraForGround(CamRec* p, f32* move);
-void fn_80274E94(CamRec* p);
-void fn_80274EA8(CamRec* p);
+void UpdateTvZoomCamera(CamRec* p);
+void UpdateTvCloseupCamera(CamRec* p);
 void UpdateCameraPose(CamRec* p, const f32* w, f32 t);
 void AdjustCameraPosition(CamRec* p, f32 k, f32 dist);
 void SetupFixedCameraPose(CamRec* p);
-void fn_80275410(CamRec* p);
-void fn_802756A4(CamRec* p);
-void fn_80275938(CamRec* p);
+void SetupWheelCameraPose(CamRec* p);
+void SetupReverseWheelCameraPose(CamRec* p);
+void SetupButtCameraPose(CamRec* p);
 void OrbitCameraAroundCar(CamRec* p, f32 radius, f32 height, f32 speed);
 void CalculateCameraPoseFromCarFrame(CamRec* p);
 
@@ -654,10 +654,10 @@ void UpdateTvCamera(int mode, CamRec* r) {
                 CopyCameraFromPrevMode(4, r);
                 break;
             case kTvCamZoom:
-                fn_80274E94(r);
+                UpdateTvZoomCamera(r);
                 break;
             case kTvCamCloseup:
-                fn_80274EA8(r);
+                UpdateTvCloseupCamera(r);
                 break;
             case kTvCamRFixed: {
                 UpdateAimedTvCamera(r, GetTvCameraFov(tv), tv);
@@ -674,13 +674,13 @@ void UpdateTvCamera(int mode, CamRec* r) {
                 SetupFixedCameraPose(r);
                 break;
             case kTvCamWheel:
-                fn_80275410(r);
+                SetupWheelCameraPose(r);
                 break;
             case kTvCamRevWheel:
-                fn_802756A4(r);
+                SetupReverseWheelCameraPose(r);
                 break;
             case kTvCamButt:
-                fn_80275938(r);
+                SetupButtCameraPose(r);
                 break;
             case kTvCamTwirl:
                 OrbitCameraAroundCar(r, 6.0f, 1.9f, 1.0f);
@@ -726,7 +726,7 @@ void UpdateTvCamera(int mode, CamRec* r) {
             r->pose.origin.y = GetGroundHeightWithHint(&r->camGroundHint, r->carFrame.origin.x, r->carFrame.origin.z);
         }
         r->pose.origin.y += 1.5f;
-        fn_80274E94(r);
+        UpdateTvZoomCamera(r);
         *(CamPose*)gFreeCamPose = r->pose;
     }
 }
@@ -953,7 +953,7 @@ void CamRegion::Prepare(LineFollower* line) {
     f32 rad = cam->radius;
     wrap = line->line->len[0];
     f32 r2 = rad * rad;
-    line->il.mode = fn_80270D1C(cam->group);
+    line->il.mode = camera_group_to_line_mode(cam->group);
     IdealPoint* first = RegionRingHead(line);
     IdealPoint* seg;
     int k = 0;
@@ -1254,7 +1254,7 @@ void AdvanceCameraCycle(CamRec* r) {
     gCameraCycleRequested = 0;
 }
 
-void fn_80273490(int mode, CamRec* p) { UpdateTvCamera(mode, p); }
+void UpdateTvCameraMode(int mode, CamRec* p) { UpdateTvCamera(mode, p); }
 
 int CameraModeToCycleIndex(int x) {
     switch (x) {
@@ -1310,7 +1310,7 @@ u32 GetCameraModeFlags(int mode) {
     return f;
 }
 
-void fn_802735F4(int a, u8 b) {
+void SetPrimaryCameraCycleRequest(int a, u8 b) {
     if (a == 0) {
         gCameraCycleRequested = b;
     }

@@ -206,7 +206,7 @@ int ReadJoyStatus(JoyStatus* out, int chan) {
     return ok;
 }
 
-int fn_80129AE8(JoyStatus* out, int chan) { return ReadJoyStatus(out, chan); }
+int ReadBindingJoyStatus(JoyStatus* out, int chan) { return ReadJoyStatus(out, chan); }
 
 void SetInputChannel(s32 chan) { gInputChannel = chan; }
 

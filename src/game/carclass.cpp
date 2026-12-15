@@ -49,7 +49,7 @@ CarClass* FindCarClassById(s32 id) {
     return c;
 }
 
-CarClass* fn_8013C800(s32 id) { return FindCarClassById(id); }
+CarClass* GetCarClassInfo(s32 id) { return FindCarClassById(id); }
 
 void LoadCarClassFile(void) {
     ClearCarClassNodes();
@@ -75,7 +75,7 @@ void FreeCarClassFile(void) {
 
 s32 FindCarClassByChassis(const char* chassis) {
     for (int i = 0; i < 5; i++) {
-        CarClass* c = fn_8013C800(i);
+        CarClass* c = GetCarClassInfo(i);
         ValueNode* n = c->node->FindChild("chassis");
         const char* key;
         const char* val;
@@ -90,6 +90,6 @@ s32 FindCarClassByChassis(const char* chassis) {
 
 s32 GetCarClassIdByName(const char* name) { return FindCarClassByName(name)->id; }
 
-const char* GetCarClassNameById(s32 id) { return fn_8013C800(id)->name; }
+const char* GetCarClassNameById(s32 id) { return GetCarClassInfo(id)->name; }
 
 }  // extern "C"

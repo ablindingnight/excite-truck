@@ -750,7 +750,7 @@ void DisableWidgetGroup(Window* win, int g) {
     }
 }
 
-void fn_80218B88(Window* win, int g, int a, int b) {
+void MoveWindowGroup(Window* win, int g, int a, int b) {
     u32 m = GetWidgetGroupMask(g);
     for (int i = 0; i < win->count; i++) {
         if (m & win->widgets[i]->mask) {

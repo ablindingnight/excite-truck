@@ -142,7 +142,7 @@ void DrawColoredQuad(u32,f32,f32,f32,f32,f32);
 
 
 
-void fn_8022A7D0(void);
+void UIStyleEnd(void);
 int IsImgFileName(const char* s);
 int IsArtFileName(const char* s);
 u32 FixLowColorAlpha(u32 color);
@@ -180,7 +180,7 @@ void InitUIStyles(void) {
     LoadInputFieldStyles();
 }
 
-void fn_8022A7D0(void) {FreeUIStyles();}
+void UIStyleEnd(void) {FreeUIStyles();}
 
 int IsImgFileName(const char* s) {return strstr(s,".img")!=0;}
 
@@ -323,7 +323,7 @@ void CalculateTextBounds(int style,const char* text,f32 x,f32 y,f32* outLeft,f32
         else if(s->field38&32) {
             dy=0.0f;
             if(s->resource04)dy=-(f32)GetFontAscentHeight(s->resource04);
-            if(s->resource08)dy=-(f32)fn_80232B78(s->resource08);
+            if(s->resource08)dy=-(f32)GetGTextFontAscent(s->resource08);
         }
         width+=0.5f*(f32)(GetFontTextWidth(s->resource04,"X")+1);
         int b;
@@ -444,7 +444,7 @@ int CalculateStyleTextHeight(int style,const char* text) {
             if(s->height<1.0f) scale=1.0f;
             else scale=s->height/(f32)GetGTextFontHeight(s->resource08);
             if(s->field38&16) bottom=(int)(scale*(f32)GetGTextFontHeight(s->resource08) / 2.0f);
-            else if(s->field38&32) bottom=(int)(scale*(f32)fn_80232B78(s->resource08));
+            else if(s->field38&32) bottom=(int)(scale*(f32)GetGTextFontAscent(s->resource08));
             else if(s->field38&64) bottom=(int)(scale*(f32)GetGTextFontHeight(s->resource08));
             else bottom=0;
         }

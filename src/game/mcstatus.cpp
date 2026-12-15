@@ -38,7 +38,7 @@ u8* gTextGetFont(const char* name);
 void DrawImageWithParams(u8* img, int a, f32 x, f32 y, f32 z, f32 w, f32 h);
 void DrawColoredText(const char* text, u8* font, f32 x, f32 y, u32 color, int align, f32 scale, f32 z, f32 xs);
 f32 CalculateTextWidth(u8* font, const char* text, f32 scale);
-void fn_802335F0(const char* text, u8* font, f32 x, f32 y);
+void gTextDraw(const char* text, u8* font, f32 x, f32 y);
 extern s32 gScreenWidth;
 extern s32 gScreenHeight;
 extern s32 gLayoutWidth;  // screen width
@@ -474,7 +474,7 @@ static inline void DrawDialog(MemCardDialogBg* bg, const McMsg* m, char*& p, int
         for (n = 0; n < (int)(30.0f * frac); n++) {
             strcat(dots, ".");
         }
-        fn_802335F0(dots, bg->font2, -270.0f, -138.0f);
+        gTextDraw(dots, bg->font2, -270.0f, -138.0f);
     }
     DrawLetterboxBars(1);
     FinishRenderFrame();

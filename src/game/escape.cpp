@@ -259,7 +259,7 @@ void EnterEscapeMenu(void) {
         gPauseOnSound->SetVolume(GetEffectsVolume());
         gPauseOnSound->Play();
     }
-    if (!fn_80265D64()) {
+    if (!IsNetworkSessionActive()) {
         PausePhysics();
     }
     SetPrimaryOnlyFlag();

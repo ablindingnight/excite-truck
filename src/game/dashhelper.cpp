@@ -1000,7 +1000,7 @@ void DrawGradientRectangle(f32 x, f32 y, f32 w, f32 h, u32 color0, u32 color1) {
     SetUIVertex(&v[2], color0, x, y - h, 1.0f, 0.0f, 0.0f);
     SetUIVertex(&v[3], color1, x + w, y - h, 1.0f, 0.0f, 0.0f);
     u16 idx[6] = {0, 1, 3, 0, 3, 2};
-    fn_802C8DB8(v, 4, idx, 6);
+    mrDrawIndexedColorTriangles(v, 4, idx, 6);
 }
 
 void BeginDashTexDraw(void) { BeginTexturedDrawWorld(-1); }

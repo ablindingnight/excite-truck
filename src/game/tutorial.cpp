@@ -206,7 +206,7 @@ int GetRacerCount(void);
 int IsCarInBound(TCar* car, TPath* path);
 void StartReturnToCarCam(int a);
 void SnapToGround(void* p);
-void fn_802A95A8(const void* a, const void* b);
+void SetLapBannerLine(const void* a, const void* b);
 void SetZoneLiteFreeLaps(int a);
 void DrawArtElem(void* art, s32 color, s32 tex);
 void PrintLayoutText(ILayout* l, const char* elem, const char* fmt, ...);
@@ -399,7 +399,7 @@ public:
             }
             t->active = 1;
             if (t->path) {
-                fn_802A95A8(&t->mid, &t->dir);
+                SetLapBannerLine(&t->mid, &t->dir);
                 SetZoneLiteFreeLaps(1);
             }
         }
@@ -777,7 +777,7 @@ void CreateTutorialChallenges(void) {
 }
 
 
-int fn_801613E0(int key) {
+int handle_tutorial_restart_key(int key) {
     if (IsTutorialTaskActive()) {
         switch (key) {
         case 3:
@@ -1110,7 +1110,7 @@ int CountEventChallenges(int event) {
     return count;
 }
 
-int HandleTutorialMenuChoice(int key) { return fn_801613E0(key); }
+int HandleTutorialMenuChoice(int key) { return handle_tutorial_restart_key(key); }
 
 
 }  // extern "C"
@@ -1526,7 +1526,7 @@ inline void ChalList::Start(void) {
     b.y = 9999.0f;
     a.x = 1.0f;
     a.y = 0.0f;
-    fn_802A95A8(&b, &a);
+    SetLapBannerLine(&b, &a);
     SetNamedCamera("challist", 0);
     {
         QueuePopup(GetLocalizedString("Tutorial:FINISHED_HEAD"), (GetLocalizedString("Tutorial:FINISHED_BODY")), DrawTutorialPopup, 0);

@@ -205,7 +205,7 @@ extern "C" {
 
 
 void ResetPlayerPads(void);
-void fn_802E8664(int);
+void SetRemoteHorizontalGrip(int);
 
 
 // CaptionContext: game/menu.h.
@@ -286,7 +286,7 @@ extern "C" void ResetAllControls(void) {
         ResetControls(controller, 1, 0);
         switch (GetControllerConfig()) {
         case 0:
-            fn_802E8664(1);
+            SetRemoteHorizontalGrip(1);
             SetOptionString(controller + 8, "horn", "POV Any");
             SetOptionString(controller + 8, "horn2", "");
             SetOptionString(controller + 8, "roll_left", "");
@@ -294,7 +294,7 @@ extern "C" void ResetAllControls(void) {
             break;
         case 2:
             DebugPrint("MCM_NES_GRIP_DPAD_STEER is an obsolete controller configuration");
-            fn_802E8664(1);
+            SetRemoteHorizontalGrip(1);
             SetOptionString(controller + 8, "steer_left", "POV Left");
             SetOptionString(controller + 8, "steer_right", "POV Right");
             SetOptionString(controller + 8, "roll_left", "Joy Left");
@@ -304,7 +304,7 @@ extern "C" void ResetAllControls(void) {
             break;
         case 3:
             DebugPrint("MCM_REMOTE_GRIP_DPD_STEER is an obsolete controller configuration");
-            fn_802E8664(0);
+            SetRemoteHorizontalGrip(0);
             SetOptionString(controller + 8, "braking", "POV Back");
             SetOptionString(controller + 8, "horn", "Button 2");
             SetOptionString(controller + 8, "view", "Button 5");
@@ -312,7 +312,7 @@ extern "C" void ResetAllControls(void) {
             SetOptionString(controller + 8, "pitch_down", "JB Down");
             break;
         case 1:
-            fn_802E8664(0);
+            SetRemoteHorizontalGrip(0);
             SetOptionString(controller + 8, "steer_left", "JB Left");
             SetOptionString(controller + 8, "steer_right", "JB Right");
             SetOptionString(controller + 8, "pitch_up", "JB Up");

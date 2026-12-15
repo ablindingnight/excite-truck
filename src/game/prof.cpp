@@ -188,13 +188,13 @@ void ProfUpdate(void) {
     gProfLastTime = now;
 }
 
-void fn_801279B8(void) {
+void ProfAdvanceRenderFrame(void) {
     if (++gProfFrameCount == 0) {
         fn_80127954();
     }
 }
 
-s32 fn_801279D0(void) { return gPhysicsTickCounter++; }
+s32 ProfAdvancePhysicsTick(void) { return gPhysicsTickCounter++; }
 
 }  // extern "C"
 

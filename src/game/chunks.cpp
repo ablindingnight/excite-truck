@@ -223,7 +223,7 @@ void InitChunkSpins(void) {
     }
 }
 
-void fn_80292618(void) {}
+void EndChunkSpins(void) {}
 
 void ResetChunkSystemList(void) { gChunkSystems.Reset(); }
 
@@ -268,7 +268,7 @@ Chunks* CreateChunkSystem(ValueNode* vn, int type, const char* base, int inst, c
     }
 }
 
-Chunks* fn_802929D8(int type, const char* base, int inst, const char* remap) {
+Chunks* CreateDefaultChunkSystem(int type, const char* base, int inst, const char* remap) {
     return CreateChunkSystem(0, type, base, inst, remap);
 }
 

@@ -550,9 +550,9 @@ void EndMemoryCardOperation(void);
 void CheckForUnfreedHooks(void);
 void ResetKeyboardChannel(void);
 void StrmEnd(void);
-void fn_802E99A8(void);
+void SystemConfigEnd(void);
 void ShutdownMemorySystems(void);
-void fn_801293C4(void);
+void ScratchEnd(void);
 void FileShutdown(void);
 void fn_802E77AC(void);
 
@@ -601,11 +601,11 @@ void ShutdownSystems(void) {
     CheckForUnfreedHooks();
     ResetKeyboardChannel();
     StrmEnd();
-    fn_802E99A8();
+    SystemConfigEnd();
     ShutdownMemorySystems();
     fn_802E2A58();
     CloseLogFile();
-    fn_801293C4();
+    ScratchEnd();
     FileShutdown();
     fn_802E77AC();
 }

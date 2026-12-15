@@ -15,7 +15,7 @@ extern "C" {
 
 int BeginBillboards(int n) { return BeginTriStrip(n * 4); }
 
-void fn_802CE868(void) { EndTriStrip(); }
+void EndBillboards(void) { EndTriStrip(); }
 
 void DrawBillboardQuad(u32 color, u32 flags, f32 size, f32 x, f32 y, f32 z) {
     ValVec3 pos;

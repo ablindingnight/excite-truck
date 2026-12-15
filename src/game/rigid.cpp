@@ -468,15 +468,15 @@ void RigidBody::UpdateCell(void) {
     }
 }
 
-extern "C" void fn_8017D140(u8* dst, const u8* src, int n) { CopyBytesForward(dst, src, n); }
+extern "C" void copy_replay_velocity_bytes(u8* dst, const u8* src, int n) { CopyBytesForward(dst, src, n); }
 
 void RigidBody::ApplyPackets(f32 t, RPacket* a, const RPacket* b, s32* na, s32* nb) {
     RVec3 va;
     RVec3 vb;
     nImp = 0;
     CollVolume::ApplyPackets(t, a, b, na, nb);
-    fn_8017D140((u8*)&va, (u8*)&a->vel, 12);
-    fn_8017D140((u8*)&vb, (u8*)&b->vel, 12);
+    copy_replay_velocity_bytes((u8*)&va, (u8*)&a->vel, 12);
+    copy_replay_velocity_bytes((u8*)&vb, (u8*)&b->vel, 12);
     vel.Set(Lerp(va.x, vb.x, t), Lerp(va.y, vb.y, t), Lerp(va.z, vb.z, t));
     accel.x = vb.x - va.x;
     accel.y = vb.y - va.y;

@@ -73,7 +73,7 @@ RVec3 GetBannerGroundPoint(const V2& p) {
     return RVec3(p.x, GetGroundHeightNoHint(p.x, p.y), p.y);
 }
 
-bool fn_802A9048(void) {
+bool ShouldShowLapBanner(void) {
     u32 f = GetWorldRaceOpts()->type;
     bool r = false;
     if ((f & kEventRaceFlag) && f != kEventFreestyle && f != kEventCrush) {
@@ -130,7 +130,7 @@ void SetZoneLine(const V2* pos, const V2* dir) {
 }
 
 void InitLapBanner(void) {
-    if ((gLapBannerOn = fn_802A9048()) != 0) {
+    if ((gLapBannerOn = ShouldShowLapBanner()) != 0) {
         GetStartLine(&gZoneLinePos, &gZoneLineDir);
         gZoneLineNormal = gZoneLineDir;
         Perpendicular(&gZoneLineNormal);
@@ -213,7 +213,7 @@ void ResetLapStates(void) {
     }
 }
 
-void fn_802A95A8(const V2* pos, const V2* dir) { SetZoneLine(pos, dir); }
+void SetLapBannerLine(const V2* pos, const V2* dir) { SetZoneLine(pos, dir); }
 
 void SetZoneLiteFreeLaps(u8 on) { gZoneLiteFreeLaps = on; }
 

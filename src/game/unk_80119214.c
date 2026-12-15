@@ -71,7 +71,7 @@ static void set_both_state(void *arg0, s32 arg1) {
     }
 }
 
-static void fn_80119498(void *arg0) {
+static void resume_stream_voices(void *arg0) {
     set_both_state(arg0, 1);
     *(s32 *)((u8 *)arg0 + 0x38) = 0;
 }
@@ -97,12 +97,12 @@ static s32 GoodGetCurrentPosition(void *arg0) {
 
 static void start_streaming(void *arg0) {
     *(s32 *)((u8 *)arg0 + 0x34) = 1;
-    fn_80119498(arg0);
+    resume_stream_voices(arg0);
     *(s32 *)((u8 *)arg0 + 0x48) = GoodGetCurrentPosition(arg0);
     *(s32 *)((u8 *)arg0 + 0x50) = RADTimerRead();
 }
 
-static void fn_801195A0(void *arg0) {
+static void pause_stream_voices(void *arg0) {
     set_both_state(arg0, 0);
     *(s32 *)((u8 *)arg0 + 0x38) = 1;
 }
@@ -305,7 +305,7 @@ static s32 Pause(StreamTrack *t, s32 paused) {
     s32 *var_r3;
     if (paused != 0) {
         if (t->ending != 0) {
-            fn_801195A0(t->voices);
+            pause_stream_voices(t->voices);
         }
         var_r3 = &t->stopping;
         t->stopping = 1;
@@ -315,7 +315,7 @@ static s32 Pause(StreamTrack *t, s32 paused) {
                 start_streaming(t->voices);
             }
         } else {
-            fn_80119498(t->voices);
+            resume_stream_voices(t->voices);
         }
         var_r3 = &t->stopping;
         t->stopping = 0;

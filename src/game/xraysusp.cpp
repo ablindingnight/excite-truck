@@ -25,7 +25,7 @@ struct Joint;
 extern "C" {
 void DrawWholeModel(int model, const ValMatrix* m);
 void DrawModelMasked(int model, const ValMatrix* m, int a, int b);
-int fn_802C7A34(int a, const ValVec3* v, int n);
+int mrCreateBoneVectorCommand(int a, const ValVec3* v, int n);
 Joint* CreateJoint(int model, const char* name, int flags);
 Joint* CreateChildJoint(Joint* parent, const char* name, int flags);
 void FreeJoint(Joint* j);
@@ -230,7 +230,7 @@ extern "C" void DrawXraySusp(XraySusp* x, const ValMatrix* carMtx, void** __rest
     ends[1].x = -half;
     ends[1].y = 0.0f;
     ends[1].z = 0.0f;
-    DrawModelMasked(ctx->model, &m, fn_802C7A34(1, ends, 2), -1);
+    DrawModelMasked(ctx->model, &m, mrCreateBoneVectorCommand(1, ends, 2), -1);
     DrawXraySuspensionSide(&ctx->sides[0], &left, &((XrayWheel*)wheels[0])->mtx);
     DrawXraySuspensionSide(&ctx->sides[1], &right, &((XrayWheel*)wheels[1])->mtx);
 }

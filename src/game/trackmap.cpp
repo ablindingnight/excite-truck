@@ -62,8 +62,8 @@ CamRec* GetCameraRec(int player);
 ILPos convert_meters_to_ilpos(LineFollower* f, f32 m);  // idealline: returns the ILPos by value
 void SetUIVertex(Vertex* v, u32 color, f32 x, f32 y, f32 z, f32 u, f32 w);
 PathSet* GetRacingLines(void);
-void fn_802D3050(int pass);
-void fn_802C88CC(u32 color);
+void SetGxAlphaUpdate(int pass);
+void mrClearColorAndDepth(u32 color);
 int SetFogEnabled(int mode);
 }
 
@@ -528,7 +528,7 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
     } else {
         BeginTexturedDrawWorld(map->tex);
     }
-    fn_802C8DB8(verts, 41, idx, 180);
+    mrDrawIndexedColorTriangles(verts, 41, idx, 180);
     EndTexturedDraw();
     GetCarInfo(view);
     for (int truck = 0; truck < GetHumanPlayerCount(); truck++) {
@@ -697,7 +697,7 @@ void DrawRacingLinesOnMap(f32 width) {
     }
 }
 
-void SetTrackMapPass(int pass) { fn_802D3050(pass); }
+void SetTrackMapPass(int pass) { SetGxAlphaUpdate(pass); }
 
 void RenderTrackMapTexture(TrackMap* map) {
     PlainValMatrix cam;
@@ -712,7 +712,7 @@ void RenderTrackMapTexture(TrackMap* map) {
     dist = 0.5f * map->width / t;
     Perspective proj(dist - 1.0f, 1.0f + dist, fov);
     Viewport vp(0, 0, map->texSize, map->texSize);
-    fn_802C88CC(0xFFFFFF);
+    mrClearColorAndDepth(0xFFFFFF);
     old = SetFogEnabled(0);
     cam.origin.x = 0.0f;
     cam.origin.y = dist;

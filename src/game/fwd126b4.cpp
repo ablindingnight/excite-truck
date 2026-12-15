@@ -15,10 +15,10 @@ struct Unk_800126B4 {
 };
 
 
-extern "C" void fn_800126B4(void*, Unk_800126B4* obj, int, int) {
+extern "C" void BeginRaceCarStates(void*, Unk_800126B4* obj, int, int) {
     InitCarStateBlocks(obj->unk28, obj->unk24);
 }
 
-extern "C" void fn_800126C0(void*, void*) {
+extern "C" void EndRaceCarStates(void*, void*) {
     FreeCarStateBlocks();
 }

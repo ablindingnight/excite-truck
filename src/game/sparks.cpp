@@ -103,7 +103,7 @@ void fn_80288A70(const void* ev, const Vec* v, f32 x);
 void* CreateParticleSystem(PartParams* desc, const char* name, const char* tex);
 void DestroyParticleSystem(void* e);
 void EmitParticles(void* e, const void* p, const void* v);
-Chunks* fn_802929D8(int type, const char* base, int inst, const char* remap);
+Chunks* CreateDefaultChunkSystem(int type, const char* base, int inst, const char* remap);
 SparkNode* FindTrackEffectNode(const char* name);
 const Vec* GetLightDirection(void);
 }
@@ -227,7 +227,7 @@ void InitializeSparkEffects(void) {
     gShortSparks = new ("short sparks") SparkSys(0x80, 0.5f);
     gLongSparks = new ("long sparks") SparkSys(0x60, 1.0f);
     gGlassShards = new ("glass shards") ShardSys(0x60);
-    gDebrisChunks = fn_802929D8(1, "debris", 0, 0);
+    gDebrisChunks = CreateDefaultChunkSystem(1, "debris", 0, 0);
     gExplosionSequencePtr = FXSequence::Load("expseq.val");
     gExplosions.count = 0;
     LoadTerrainChunkData();
@@ -335,7 +335,7 @@ void LoadTerrainChunkData(void) {
             node = node->Find("chunk");
         }
         if (node) {
-            tc->sys = fn_802929D8(2, "terchunk", n, node->GetString("texture", ""));
+            tc->sys = CreateDefaultChunkSystem(2, "terchunk", n, node->GetString("texture", ""));
             tc->thresh = node->GetFloat("skid_thresh", 2.5f);
             int k = node->GetInt("skid_chance", 20);
             k = MAX(k, 0);

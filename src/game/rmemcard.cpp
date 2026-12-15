@@ -641,21 +641,21 @@ void HandleMemcardAsyncError(void) {
     gMemcardSaveTask.w.err = 0;
 }
 
-void fn_802E986C(void) {}
+void MemCardSetStatusCallback(void) {}
 
-void fn_802E9870(void) {}
+void MemCardSetSaveMenuCallback(void) {}
 
-void fn_802E9874(void) {}
+void MemCardSetFormatPromptCallback(void) {}
 
-void fn_802E9878(void) {}
+void MemCardSetSavePromptCallback(void) {}
 
-void fn_802E987C(void) {}
+void MemCardSetOverwritePromptCallback(void) {}
 
-void fn_802E9880(void) {}
+void MemCardSetNotFoundCallback(void) {}
 
-void fn_802E9884(void) {}
+void MemCardSetOutOfRoomCallback(void) {}
 
-void fn_802E9888(void) {}
+void MemCardSetCorruptSettingsCallback(void) {}
 
 }  // extern "C"
 

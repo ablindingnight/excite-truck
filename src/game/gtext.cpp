@@ -107,7 +107,7 @@ void BeginTexturedDrawWithMatrix(s32 tex, const void* m);
 void BeginTexturedDrawWorld(s32 tex);
 void Begin2DDraw(s32 tex);
 void EndTexturedDraw(void);
-void fn_802C8DB8(UIVert* v, int nv, const u16* idx, int ni);
+void mrDrawIndexedColorTriangles(UIVert* v, int nv, const u16* idx, int ni);
 int BeginStripDraw(int n);
 void AddStripDrawVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int row);
 void EndStripDraw(void);
@@ -195,7 +195,7 @@ void CalculateTextAlignmentOffset(const char* s, GTextFont* f, f32* x, f32* y, i
 void BeginFontUi(GTextFont* f, u32 color);
 void BindGTextFont(GTextFont* f, const UIXform* m, u32 color);
 void BeginFontWorld(GTextFont* f, u32 color);
-void fn_80233EBC(void);
+void EndGTextDraw(void);
 void DrawGlyphQuad(GTextFont* f, int c, f32 x0, f32 y0, f32 z0, f32 x1, f32 y1, f32 z1);
 
 void QueueText(const char* s, u32 color, int align, int wide, f32 x, f32 y, f32 scale);
@@ -475,7 +475,7 @@ void DrawOutlinedText(const char* s, GTextFont* f, u32 color, int align, const U
             BeginFontUi(ff, cc);
         }
         gTextDrawFn(str, ff, px, py, z, lh, scale * GetTopUIContext()->scale, xs, spacing);
-        fn_80233EBC();
+        EndGTextDraw();
         if (outline) {
             ClearEscArtQueue();
         } else {
@@ -675,7 +675,7 @@ f32 CalculateTextWidth(GTextFont* f, const char* s, f32 xs) {
 
 int GetGTextFontHeight(GTextFont* f) { return f->height; }
 
-int fn_80232B78(GTextFont* f) { return f->b5; }
+int GetGTextFontAscent(GTextFont* f) { return f->b5; }
 
 void SetTextTransform(XformFn fn) {
     gText3DTransform = fn;
@@ -748,7 +748,7 @@ void DrawTextWithOutline(const char* text, GTextFont* f, u32 color, int align, f
                 px += xs * (scale * ff->glyphs[ch].post);
                 i += next - (text + i);
             }
-            fn_80233EBC();
+            EndGTextDraw();
         }
     }
 }
@@ -854,7 +854,7 @@ void DrawTextWithOutlineAndAlignment(const char* text, GTextFont* f, u32 color, 
                 i += nx - (text + i);
                 y -= scale * (ff->glyphs[ch].width + ff->glyphs[ch].post);
             }
-            fn_80233EBC();
+            EndGTextDraw();
         }
     }
 }
@@ -862,7 +862,7 @@ void DrawTextWithOutlineAndAlignment(const char* text, GTextFont* f, u32 color, 
 
 
 
-void fn_802335F0(const char* text, GTextFont* f, f32 x, f32 y) { DrawTextScaled1(text, f, -1, 9, x, y, 0.0f); }
+void gTextDraw(const char* text, GTextFont* f, f32 x, f32 y) { DrawTextScaled1(text, f, -1, 9, x, y, 0.0f); }
 
 void DrawTextScaled1(const char* text, GTextFont* f, u32 color, int align, f32 x, f32 y, f32 z) {
     u32 c = color;
@@ -915,7 +915,7 @@ void DrawGlyphCharacter(GTextFont* f, u16 c, f32 x0, f32 y0, f32 x1, f32 y1, f32
         SetUIVertex(&v[2], color, x0, y1, z, f->glyphs[c].u0, f->glyphs[c].v1);
         SetUIVertex(&v[3], color, x1, y1, z, f->glyphs[c].u1, f->glyphs[c].v1);
         u16 idx[6] = {0, 1, 3, 0, 3, 2};
-        fn_802C8DB8(v, 4, idx, 6);
+        mrDrawIndexedColorTriangles(v, 4, idx, 6);
     }
 }
 
@@ -955,7 +955,7 @@ void BeginFontWorld(GTextFont* f, u32 color) {
     Begin2DDraw(f->tex);
 }
 
-void fn_80233EBC(void) { EndTexturedDraw(); }
+void EndGTextDraw(void) { EndTexturedDraw(); }
 
 void DrawGlyphQuad(GTextFont* f, int c, f32 x0, f32 y0, f32 z0, f32 x1, f32 y1, f32 z1) {
     if (c != ' ') {
@@ -966,7 +966,7 @@ void DrawGlyphQuad(GTextFont* f, int c, f32 x0, f32 y0, f32 z0, f32 x1, f32 y1, 
         SetUIVertex(&v[2], color, x0, y1, z1, f->glyphs[c].u1, f->glyphs[c].v1);
         SetUIVertex(&v[3], color, x1, y1, z1, f->glyphs[c].u1, f->glyphs[c].v0);
         u16 idx[6] = {0, 1, 3, 0, 3, 2};
-        fn_802C8DB8(v, 4, idx, 6);
+        mrDrawIndexedColorTriangles(v, 4, idx, 6);
     }
 }
 

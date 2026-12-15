@@ -45,7 +45,7 @@ struct MTMtx {
 
 extern "C" {
 void SetRenderCamera(MTMtx* m);
-void fn_802C8DB8(MTVtx* v, int nv, const u16* idx, int ni);
+void mrDrawIndexedColorTriangles(MTVtx* v, int nv, const u16* idx, int ni);
 }
 
 // Builds the view matrix in m and hands it back (0 for no matrix).
@@ -94,7 +94,7 @@ void RunModelTextureViewer(void) {
         v[3].u = 1.0f;
         const u16 idx[6] = {0, 1, 2, 1, 3, 2};
         BeginTexturedDrawWorld(tex);
-        fn_802C8DB8(v, 4, idx, 6);
+        mrDrawIndexedColorTriangles(v, 4, idx, 6);
         EndTexturedDraw();
         FinishRenderFrame();
         FinishVideoFrame();

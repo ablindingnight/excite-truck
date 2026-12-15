@@ -155,7 +155,7 @@ long SetAllTrackMusic(long arg0, long arg1) {
 #endif
 }
  
-void fn_8020F6E0(int arg0, int arg1) {
+void track_music_identity_changed(int arg0, int arg1) {
     if (arg1 != 0) {
         return;
     }
@@ -478,7 +478,7 @@ extern "C" {
 void RegisterTrackMusicSaveData(void) {
     memset(&gTrackMusicSaveData, 0, 0x6400);
     AddMemCardChunk('Tmus', 0, gTrackMusicSaveData, 0x6400, 0);
-    IdentRegisterCallback(&fn_8020F6E0);
+    IdentRegisterCallback(&track_music_identity_changed);
 }
  
 extern long CreateSound2D(const char *, long);
@@ -957,7 +957,7 @@ extern "C" void OpenTrackMusicMenu(void) {
     long r;
     EventInfo *object;
 
-    if (fn_80265D64() == 0) {
+    if (IsNetworkSessionActive() == 0) {
         PausePhysics();
     }
     SetPrimaryOnlyFlag();

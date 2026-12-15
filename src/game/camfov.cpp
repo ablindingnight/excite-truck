@@ -181,7 +181,7 @@ f32 CalculateViewAngleScale(const CamRec* p, f32* scale) {
 // the viewport's height, then pulls it toward the target by its vertical placement.
 
 // Unit01: v mapped from lo..hi and clamped to 0..1 (retail keeps the subtraction of a zero lo).
-void fn_8026ED64(s32* cam, f32 lift, f32* pos, f32* target) {
+void ApplyCameraZoomOffsets(s32* cam, f32 lift, f32* pos, f32* target) {
     CamRect* r = gCamRects;  // the base stays in r3 and the scaled index is added to it (retail); &lbl[*cam] swaps the two
     r += *cam;
     f32 e = Ease(r->v[3]);
@@ -247,7 +247,7 @@ static inline void EaseGroundHeight(f32 t, bool onGround, f32 h, CamRect* r) {
 }
 
 // Per-frame camera height tracking: averages the ground around the car into the player's rect
-// (gCamRects), eases the rect's lift/zoom terms, then lifts pos/target and applies fn_8026ED64.
+// (gCamRects), eases the rect's lift/zoom terms, then lifts pos/target and applies ApplyCameraZoomOffsets.
 void UpdateCameraHeightTracking(CamRec* cr, f32* pos, f32* target) {
     f32 avg;
     f32 v;
@@ -294,7 +294,7 @@ void UpdateCameraHeightTracking(CamRec* cr, f32* pos, f32* target) {
     k = LerpRange(gCamLiftParams[2], top, 0.0f, 1.0f, lift);
     pos[1] = pos[1] + gCamLiftParams[0] * k;
     target[1] = target[1] + gCamLiftParams[1] * k;
-    fn_8026ED64(&cr->w0, MinF(1.0f, 5.0f * k), pos, target);
+    ApplyCameraZoomOffsets(&cr->w0, MinF(1.0f, 5.0f * k), pos, target);
 }
 
 int IsCamGroundType(s32 n) { return n <= 8; }
@@ -598,14 +598,14 @@ void UpdateChaseCameraFOV(int mode, int prev, CamRec* c) {
     }
 }
 
-void fn_8027045C(void) {
+void ResetCameraHeightParameters(void) {
     gCamLiftParams[0] = 8.0f;
     gCamLiftParams[1] = 0.0f;
     gCamLiftParams[2] = 0.0f;
     gCamLiftParams[3] = 80.0f;
 }
 
-void fn_80270484(void) {
+void ResetCameraHeightTracking(void) {
     f32 z = 0.0f;
     f32* q = (f32*)gCamRects;
     for (int i = 0; i < 4; i++) {

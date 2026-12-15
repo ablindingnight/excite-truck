@@ -344,7 +344,7 @@ f32 GetStartDistance(void) {
     return GetDefaultStartDistance();
 }
 
-f32 fn_80134E34(f32 d) {
+f32 GetGridStartLongitude(f32 d) {
     f32 t = d < 0.0f ? GetStartDistance() : d;
     f32 speed = GetAiPitSpeed();
     return GetGreenFlagLon() - t * speed;

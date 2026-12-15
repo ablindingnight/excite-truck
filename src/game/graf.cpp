@@ -126,25 +126,25 @@ void BeginModelQueue(void);
 void DrawAllTexPriorities(void);
 void DrawModelPriority(int a);
 void fn_802C7AD4(void);
-void fn_802C7730(PlainValMatrix* f);
+void mrSetBillboardBoneVectors(PlainValMatrix* f);
 void DrawTerChunks(void);
 void CalculateBillboardFrame(PlainValMatrix* f);
 int IsFixedNearFar(void);
 void DrawStaticObList(void);
 void DrawShadowVolumePass(int a);
 void DrawManualFabric(void);
-void fn_80287A34(int a);
-void fn_802879E4(int a);
+void DrawRaceGroundMarkings(int a);
+void DrawTrackObjectEffects(int a);
 void* GetViewCamera(int i);
 void ReflectWaterCamera(void* cam, f32 a);
 
 void InitGroundVis(void);
 void ShutdownGroundVis(void);
-void fn_802AEA44(void);
-void fn_802AEAA8(void);
+void PrepareGroundSceneResources(void);
+void LoadGroundTrees(void);
 void BuildGroundForCurrentView(void);
 void DrawGround(void);
-void fn_802B05D8(void);
+void DrawGroundSky(void);
 }
 
 extern f32 __float_epsilon[];  // FLT_EPSILON
@@ -210,7 +210,7 @@ void fixup_display_list(GNode* n, u32 base);
 void FixupGrafPointer(void* p, u32 base);
 void FixupGrafModelPointer(void* p, u32 base);
 void init_display_list(GNode* n);
-void fn_801EB96C(GModelHandler** slot, GModelHandler* (*create)(void));
+void CreateGrafModelHandler(GModelHandler** slot, GModelHandler* (*create)(void));
 void DestroyGModelHandler(GModelHandler** slot);
 void FixupGrafListPointer(u32* p, u32 base);
 
@@ -254,7 +254,7 @@ int ValidateDisplayType(int type) { return type >= 0 && type < 24; }
 
 GModelHandler* GetModelHandler(GModel* m) { return gModelHandlers[m->type]; }
 
-void fn_801EB128(void) {
+void ResetGrafCullParameters(void) {
     gGrafBoxCullParams[0] = 1.0f;
     gGrafBoxCullParams[1] = 1.0f;
 }
@@ -408,7 +408,7 @@ void ReleaseGrafModels(GNode* root) {
 
 void CreateGrafModelHandlers(void) {
     for (u32 i = 0; i < 24; i++) {
-        fn_801EB96C(&gModelHandlers[i], gTrackModifierFactories[i].create);
+        CreateGrafModelHandler(&gModelHandlers[i], gTrackModifierFactories[i].create);
     }
 }
 
@@ -430,7 +430,7 @@ void TrackMod::Apply(void) {}
 
 extern "C" {
 
-void fn_801EB96C(GModelHandler** slot, GModelHandler* (*create)(void)) { *slot = create(); }
+void CreateGrafModelHandler(GModelHandler** slot, GModelHandler* (*create)(void)) { *slot = create(); }
 
 void DestroyGModelHandler(GModelHandler** slot) {
     if (*slot) {
@@ -447,7 +447,7 @@ int LoadGrafResource(const char* name) {
     gGrafResource = (GrafRes*)ResourceGet(name, 'GRAF', &ver, &size, &first, &swapped);
     if (gGrafResource) {
         if (ver == 0x15) {
-            fn_801EB128();
+            ResetGrafCullParameters();
             CreateGrafModelHandlers();
             if (swapped) {
                 FixupGrafPointer(gGrafResource, (u32)gGrafResource);
@@ -505,12 +505,12 @@ void UnloadGrafResource(void) {
     }
 }
 
-void fn_801EBC2C(void) {
+void PrepareTrackRenderResources(void) {
     if (gGrafResource) {
         SortAndInitializeRenderBatches(gGrafResource->list0);
         SortAndInitializeRenderBatches(gGrafResource->list1);
     } else {
-        fn_802AEA44();
+        PrepareGroundSceneResources();
     }
 }
 
@@ -556,7 +556,7 @@ void DrawTrackGraf(void) {
         BeginModelQueue();
         DrawTerChunks();
         CalculateBillboardFrame(&f);
-        fn_802C7730(&f);
+        mrSetBillboardBoneVectors(&f);
         int alt = IsFixedNearFar();
         CalcMList(alt ? gGrafResource->list1 : gGrafResource->list0, 0, 0, 0, gGrafBoxCullParams[0], gGrafBoxCullParams[1]);
         FlushRenderQueue(0);
@@ -566,14 +566,14 @@ void DrawTrackGraf(void) {
             FlushRenderQueue(1);
             DrawModelPriority(2);
             DrawModelPriority(3);
-            fn_80287A34(0);
+            DrawRaceGroundMarkings(0);
             RestoreCameraProjection();
             FlushRenderQueue(2);
-            fn_802879E4(0);
+            DrawTrackObjectEffects(0);
             DrawModelPriority(4);
         }
         DrawStaticObList();
-        fn_802C7730(&f);
+        mrSetBillboardBoneVectors(&f);
         FlushRenderQueue(3);
         DrawAllTexPriorities();
         if (!alt) {
@@ -588,7 +588,7 @@ void DrawTrackGraf(void) {
     }
 }
 
-void fn_801EBEF4(f32 v) { gGrafBoxCullParams[0] = v * v; }
+void SetGrafCullDistanceBias(f32 v) { gGrafBoxCullParams[0] = v * v; }
 
 
 void DrawSkyAndLightning(void) {
@@ -621,15 +621,15 @@ void DrawSkyAndLightning(void) {
             ResetTevAlpha();
         }
     } else {
-        fn_802B05D8();
+        DrawGroundSky();
     }
 }
 
 f32 GetSkyParallaxScale(void) { return gParallaxScale; }
 
-void fn_801EC11C(void) {
+void LoadTrackTrees(void) {
     if (!gGrafResource) {
-        fn_802AEAA8();
+        LoadGroundTrees();
     }
 }
 

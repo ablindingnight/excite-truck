@@ -35,7 +35,7 @@ void ResetAllRandomGenerators(void) {
     }
 }
 
-void fn_80129C60(void) {}
+void RandomEnd(void) {}
 
 void ResetRandomGenerator(int index) { InitializeRandomGenerator(&gRandomGenerators[index], 23234, 17371); }
 

@@ -301,9 +301,9 @@ void AdjustCameraForGround(CamRec* c, const CVec3* move) {
     Orthonormalize(&c->pose);
 }
 
-void fn_80274E94(CamRec* p) { UpdateCameraOrientation(p, -1.0f, -1.0f, -1.0f, 0.0f); }
+void UpdateTvZoomCamera(CamRec* p) { UpdateCameraOrientation(p, -1.0f, -1.0f, -1.0f, 0.0f); }
 
-void fn_80274EA8(CamRec* cr) {
+void UpdateTvCloseupCamera(CamRec* cr) {
     f32 d[3];
     d[0] = cr->pose.origin.x - cr->carFrame.origin.x;
     d[1] = cr->pose.origin.y - cr->carFrame.origin.y;
@@ -370,7 +370,7 @@ void SetupFixedCameraPose(CamRec* cr) {
 
 // As SetupFixedCameraPose, but the offset follows the car's first point (0x2450) instead of the preset's.
 // Snapshot the car point before changing the frame; the sum borrows that stable value.
-void fn_80275410(CamRec* cr) {
+void SetupWheelCameraPose(CamRec* cr) {
     const CamPreset k = {{1.7f, 0.4f, -0.3f}, {8.0f, -21.0f, 0.0f}, 65.25f};
     CamPreset c = k;
     RMtx f;  // rotation and offset are one 48-byte local, as in SetupFixedCameraPose (retail: offset right above the rotation)
@@ -386,7 +386,7 @@ void fn_80275410(CamRec* cr) {
 }
 
 // As SetupFixedCameraPose, but the offset follows the car's second point (0x2538) instead of the preset's.
-void fn_802756A4(CamRec* cr) {
+void SetupReverseWheelCameraPose(CamRec* cr) {
     const CamPreset k = {{1.9f, 0.7f, 0.1f}, {0.7f, 193.0f, -21.9f}, 64.3f};
     CamPreset c = k;
     RMtx f;  // rotation and offset are one 48-byte local, as in SetupFixedCameraPose (retail: offset right above the rotation)
@@ -401,7 +401,7 @@ void fn_802756A4(CamRec* cr) {
     cr->fov = 0.017453292f * fovv;
 }
 
-void fn_80275938(CamRec* cr) {
+void SetupButtCameraPose(CamRec* cr) {
     CamPreset c = {{-1.0f, 0.9f, -3.2f}, {5.8f, 63.6f, 1.8f}, 87.75f};
     cr->pose = cr->carFrame;
     RMtx f;
@@ -472,8 +472,8 @@ void RestoreSavedCameraPose(CamRec* cr) {
     cr->fov = cr->f1D4;
 }
 
-void fn_80276044(CamRec* p) { GetCurrentNamedCamPose(&p->pose, &p->fov); }
+void UpdateNamedCameraView(CamRec* p) { GetCurrentNamedCamPose(&p->pose, &p->fov); }
 
-void fn_80276054(u8* p) { CopyCameraFromPrevMode(4, p); }
+void UpdateChaseCameraFromPreviousMode(u8* p) { CopyCameraFromPrevMode(4, p); }
 
 }  // extern "C"

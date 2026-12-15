@@ -371,7 +371,7 @@ ResExt* FindNextIdealLineExtType2(IdealLineRes* res, ResExt* prev) {
     return r;
 }
 
-void fn_80138BA0(IdealLineRes* a, IdealLineRes* b) {
+void MapRacingLineToCenterLine(IdealLineRes* a, IdealLineRes* b) {
     if (a == b) {
         return;
     }

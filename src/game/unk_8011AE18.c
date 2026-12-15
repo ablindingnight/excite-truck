@@ -445,7 +445,7 @@ void BinkAudioDecompress(BinkAudio8011 *a, s16 **out, u32 *outLen, u8 *src, u8 *
     }
 }
 
-void fn_8011BC48(s32 arg0) {
+void close_audio_decoder(s32 arg0) {
     radfree((void *)arg0);
 }
 

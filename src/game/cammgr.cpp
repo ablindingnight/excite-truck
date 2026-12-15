@@ -48,7 +48,7 @@ class CenterLine;
 #include "game/ilpos.h"
 
 extern "C" {
-f32 fn_80134E34(f32 dist);  // aidriver: the ideal-line look-ahead distance (a negative dist takes the default)
+f32 GetGridStartLongitude(f32 dist);  // aidriver: the ideal-line look-ahead distance (a negative dist takes the default)
 ILPos convert_meters_to_ilpos(LineFollower* f, f32 m);  // idealline: returns the ILPos by value
 void BuildFixedCameraFrame(CamPose* rec, const IdealPoint* seg, f32 t, f32 k);
 }
@@ -64,7 +64,7 @@ void FreeCameraScript(void);
 void fn_802733F0(void);
 void FreeVolumeHandle(void* p);
 void ResetGroundHint(void* p);
-void fn_802735F4(int i, u8 b);
+void SetPrimaryCameraCycleRequest(int i, u8 b);
 int GetCameraModeFlags(int mode);
 int GetCamModeFlags(int mode);
 struct CamShake;
@@ -72,7 +72,7 @@ struct FunkyFov;
 void ResetCamShake(CamShake* s);
 void ResetFunkyFov(FunkyFov* f);
 CamRec* GetCameraRecord(int i);
-int fn_8026A554(s32* p);
+int HandleCameraZoomEvent(s32* p);
 }
 
 // One random shake sample.
@@ -474,11 +474,11 @@ void UpdateIdealFollower(void);
 void InitializeScriptNodeVariables(void);
 void ResetCameraManager(void);
 void InitCamCycles(void);
-void fn_8027045C(void);
+void ResetCameraHeightParameters(void);
 u32 AllocateVolumeHandle(const char* name);  // mixer volume handle
 GameSound* CreateSound2D(const char* file, int flags);  // load a sound
 void RegisterEventHandler(void* handler, int type);
-int fn_8026A554(s32* p);
+int HandleCameraZoomEvent(s32* p);
 
 // Camera manager start-up: initialises the four camera records, the named/fixed cameras, the crash
 /// volume handle and the cheer sound, then resets. phob's start-up passes the view count (the clamp result is built
@@ -525,18 +525,18 @@ void InitializeCameraManager(int /* nViews */) {
     UpdateIdealFollower();
     InitializeScriptNodeVariables();
     InitCamCycles();
-    fn_8027045C();
+    ResetCameraHeightParameters();
     gCrashVolumeHandle = AllocateVolumeHandle("crash_vol");
     gCameraCheerSound = CreateSound2D("cheer3.sfx", 0);
-    RegisterEventHandler((void*)fn_8026A554, 13);
+    RegisterEventHandler((void*)HandleCameraZoomEvent, 13);
     ResetCameraManager();
 }
 
 void ResetTvCamera(void);
 void GetCurrentNamedCamPose(CamPose* pose, f32* fov);
 void SetVolumeClamped(u32 handle, f32 vol);
-void fn_80270484(void);
-void fn_80268B94(s32 v);
+void ResetCameraHeightTracking(void);
+void ResetCameraMountSelection(s32 v);
 extern f32 gCrashCameraStartTime;
 
 // Resets the four players' camera records, the shake table, the split-screen rects and the shake levels.
@@ -584,8 +584,8 @@ void ResetCameraManager(void) {
     gCrashCameraStartTime = -999.0f;
     SetVolumeClamped(gCrashVolumeHandle, 1.0f);
     InitializeShakeEntries();
-    fn_80268B94(0);
-    fn_80270484();
+    ResetCameraMountSelection(0);
+    ResetCameraHeightTracking();
     f32* q = gCamZoomTimers;
     for (int i = 0; i < 8; i++) {
         *q++ = 0.0f;
@@ -593,7 +593,7 @@ void ResetCameraManager(void) {
 }
 
 void CleanupCameraManager(void) {
-    EventUnInstallHandler((void*)fn_8026A554);
+    EventUnInstallHandler((void*)HandleCameraZoomEvent);
     FreeCameraScript();
     fn_802733F0();
     if (gCameraCheerSound) {
@@ -960,7 +960,7 @@ void UpdateIdealLineCamera(CamRec* c) {
     AimCamera(bl, al, c, up);
 }
 
-void fn_80268B94(s32 v) {
+void ResetCameraMountSelection(s32 v) {
     gCamMountFrom = v;
     gCamMountTo = v;
     ResetGroundHint(&gCamGroundHint);
@@ -1031,7 +1031,7 @@ void InitFixedCameraFrame(void) {
 
 void UpdateIdealFollower(void) {
     IdealFollower f(0, 0);
-    ILPos pos = convert_meters_to_ilpos(&f, fn_80134E34(-1.0f));
+    ILPos pos = convert_meters_to_ilpos(&f, GetGridStartLongitude(-1.0f));
     if (!pos.seg) {
         pos.seg = f.line->points;
     }
@@ -1086,16 +1086,16 @@ void CalculateCameraPoseFromCar(CamRec* c);
 void fn_8027445C(CamRec* c);
 void UpdateCameraFrame(CamRec* c);
 void CopyCameraFromPrevMode(int type, CamRec* c);
-int fn_8026A698(CamRec* c, int idx);
+int UpdateCrashOrbitCamera(CamRec* c, int idx);
 void UpdateCameraFrameFromCar(CamRec* c);
 void InterpolateCameraAnimation(CamRec* c);
 void UpdateChaseCameraView(CamRec* c);
 void UpdateOverheadCamera(int type, CamRec* c);
 void UpdateBlimpCamera(CamRec* c);
 void RestoreSavedCameraPose(CamRec* c);
-void fn_80276044(CamRec* c);
-void fn_80276054(CamRec* c);
-void fn_80273490(int type, CamRec* c);
+void UpdateNamedCameraView(CamRec* c);
+void UpdateChaseCameraFromPreviousMode(CamRec* c);
+void UpdateTvCameraMode(int type, CamRec* c);
 void camera_car(CamRec* c, int which);
 void OrbitCameraAroundCar(CamRec* rec, f32 a, f32 b, f32 c);
 void CalculateNamedCameraBlend(CamRec* c, int idx);
@@ -1152,7 +1152,7 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
             c->speedFrac = r;
         }
     }
-    if (!fn_8026A698(c, idx)) {
+    if (!UpdateCrashOrbitCamera(c, idx)) {
         switch (c->mode) {
         case 0:
             CalculateCameraPoseFromCar(c);
@@ -1206,11 +1206,11 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
             break;
         }
         case 0x21:
-            fn_80276044(c);
+            UpdateNamedCameraView(c);
             *own = 1;
             break;
         case 0x16:
-            fn_80276054(c);
+            UpdateChaseCameraFromPreviousMode(c);
             break;
         case 0x18:
             if ((GetPhysicsFlags() >> 8) & 1) {
@@ -1220,7 +1220,7 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
             }
             break;
         case 0xB:
-            fn_80273490(c->mode, c);
+            UpdateTvCameraMode(c->mode, c);
             *own = 1;
             break;
         case 0xC:
@@ -1333,7 +1333,7 @@ void CalculateCameraPose(int idx, int type, CamPose* pose, f32* fov) {
 
 void SetCameraNextMode(s32 a, int i, u8 b) {
     GetCameraRecord(i)->nextMode = a;
-    fn_802735F4(i, b);
+    SetPrimaryCameraCycleRequest(i, b);
 }
 
 void SetCameraNextTarget(s32 a, int i) { GetCameraRecord(i)->nextTarget = a; }
@@ -1400,7 +1400,7 @@ f32 GetCamZoomTimer(int i) {
 
 void SetCameraFarPlane(f32 v) { gCameraFarPlane = v; }
 
-int fn_8026A554(s32* p) {
+int HandleCameraZoomEvent(s32* p) {
     s32 i = *p;
     if (i >= 0 && (u32)i < 8) {
         gCamZoomTimers[i] = 0.5f;

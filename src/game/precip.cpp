@@ -183,7 +183,7 @@ int SnapToGround(ValVec3* p);
 void BeginTexturedDrawWorld(s32 tex);
 int BeginBillboards(int n);
 void DrawBillboardQuad(u32 color, int i, f32 size, f32 x, f32 y, f32 z);
-void fn_802CE868(void);
+void EndBillboards(void);
 }
 
 extern f32 __float_epsilon[];
@@ -1012,7 +1012,7 @@ void Mist::Draw(void) {
                 f32 z = p->z;
                 DrawBillboardQuad((b < a ? b : a) << 24 | 0xFFFFFF, i, s, x, y, z);
             }
-            fn_802CE868();
+            EndBillboards();
         }
         EndTexturedDraw();
         SwapTexLodBias(old);

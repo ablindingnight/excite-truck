@@ -63,7 +63,7 @@ struct TNode {
 
 extern "C" {
 TCam* GetCameraMatrix(void);
-void fn_802C7730(TFrame* f);
+void mrSetBillboardBoneVectors(TFrame* f);
 void* LoadTextureByName(const char* name, int a);
 void gxForgetTexture(void* tex);
 }
@@ -372,7 +372,7 @@ void CopyMatrix34(TMtx* m, TCam* c);
 void CopyVec3(f32* dst, const f32* src);
 void TransformPointByMtx(void* vtx, const PlainRVec3& p, TMtx* m);
 void BeginTexturedDrawWorld(void* tex);
-void fn_802C8DB8(void* vtx, int n, u16* idx, int ni);
+void mrDrawIndexedColorTriangles(void* vtx, int n, u16* idx, int ni);
 void EndTexturedDraw(void);
 void DrawModelMasked(void* model, void* mtx, s32 a, u32 mask);
 u32 SetRenderLightColor(u32 color);
@@ -502,7 +502,7 @@ void GenericTMH::Draw(TObj* list) { DrawModels(list); }
 void AxisFacingTMH::DrawTree(TNode* tree) {
     TFrame f;
     CalculateBillboardFrame(&f);
-    fn_802C7730(&f);
+    mrSetBillboardBoneVectors(&f);
     if (tree) {
         DrawTrackModelTree(tree->left);
         mrModelDraw(tree->obj->model);
@@ -521,7 +521,7 @@ extern "C" inline void DrawTrackModelTree(TNode* n) {
 void AxisFacingTMH::Draw(TObj* list) {
     TFrame f;
     CalculateBillboardFrame(&f);
-    fn_802C7730(&f);
+    mrSetBillboardBoneVectors(&f);
     for (; list; list = list->next) {
         mrModelDraw(list->model);
     }
@@ -530,7 +530,7 @@ void AxisFacingTMH::Draw(TObj* list) {
 void PointFacingTMH::Draw(TObj* list) {
     TFrame f;
     CalculateBillboardFrame(&f);
-    fn_802C7730(&f);
+    mrSetBillboardBoneVectors(&f);
     for (; list; list = list->next) {
         mrModelDraw(list->model);
     }
@@ -591,7 +591,7 @@ inline void MultiFacingTMH::DrawFacing(TObj* o) {
     TransformPointByMtx(&v[2], VPos(-0.5f, -1.0f, 0.0f), &m);
     TransformPointByMtx(&v[3], VPos(0.5f, -1.0f, 0.0f), &m);
     BeginTexturedDrawWorld(tex);
-    fn_802C8DB8(v, 4, idx, 6);
+    mrDrawIndexedColorTriangles(v, 4, idx, 6);
     EndTexturedDraw();
 }
 

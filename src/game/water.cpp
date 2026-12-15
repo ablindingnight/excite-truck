@@ -68,7 +68,7 @@ void SkyDraw(void);
 void RenderFarTreeBatch(f32 dist);
 void CopyVec3(PVec* out, const PVec* in);
 void BeginTexturedDrawWithMatrix(s32 tex, const PlainValMatrix* m);
-void fn_802C8DB8(const WVert* v, int nv, const u16* idx, int ni);
+void mrDrawIndexedColorTriangles(const WVert* v, int nv, const u16* idx, int ni);
 void EndTexturedDraw(void);
 void GetProjectionParams(f32* a, f32* b, f32* c, f32* d);
 WVert* fn_802DD42C(int size);
@@ -78,7 +78,7 @@ int GetViewportHeight(void);
 int GetViewportWidth(void);
 void TransformWorldToScreen(const PVec* p, PVec* out);
 void BeginTexturedDrawWorld(s32 tex);
-void fn_802DCFCC(s32 target, s32 dtex, f32 a, f32 b, s32 mask, u32 color);
+void BeginWaterMaterial(s32 target, s32 dtex, f32 a, f32 b, s32 mask, u32 color);
 void DrawWaterGeometry(WVert* v, int nv, const u16* idx, int ni);
 void EndWaterMaterial(void);
 }
@@ -264,7 +264,7 @@ f32 GetWaterSpeedScale(void) {
     return LerpRange(Mph(50.0f), Mph(150.0f), 0.7f, 2.0f, h);
 }
 
-f32 fn_802BF02C(f32 x) {
+f32 get_surface_wave_alpha(f32 x) {
     PtTable t = {{
         {0.0f, 0.6f}, {0.2f * 3.1415927f, 0.4f}, {0.4f * 3.1415927f, 0.0f}, {3.1415927f, 0.0f},
         {1.7f * 3.1415927f, 1.0f}, {1.9f * 3.1415927f, 1.0f}, {6.2831855f, 0.6f},
@@ -299,7 +299,7 @@ void DrawSurfWaves(void) {
         m.m[0][3] = rings.r[i].y;
         m.m[1][1] = (1.0f + inv * (1.0f - top)) - off;
         m.m[1][3] = off;
-        SetDrawAlpha(fn_802BF02C(a));
+        SetDrawAlpha(get_surface_wave_alpha(a));
         LoadTextureMatrix(0, &m);
         mrModelDraw(gSurfWaveModel);
     }
@@ -527,7 +527,7 @@ inline void WaterEnvMap::RenderFaces(f32 h, PlainValMatrix& m) {
         fn_802C0054(&f.rot, &k->frames[i].basis);
         CopyVec3(&f.pos, &m.origin);
         BeginTexturedDrawWithMatrix(k->faces[i], (const PlainValMatrix*)&f);
-        fn_802C8DB8(k->quad, 4, k->idx, 6);
+        mrDrawIndexedColorTriangles(k->quad, 4, k->idx, 6);
         EndTexturedDraw();
     }
     DrawEnvMapSun(k, &m, 1.0f);
@@ -607,7 +607,7 @@ void DrawEnvMapSun(Skybox* __restrict s, const PlainValMatrix* view, f32 scale) 
     Mat3FromEuler(&r30, RVec3(-DegToRad(30.0f), 0.0f, 0.0f));
     Mat3Mul(mp, &r30, mp);
     BeginTexturedDrawWithMatrix(s->sun, &m);
-    fn_802C8DB8(v, 4, idx.i, 6);
+    mrDrawIndexedColorTriangles(v, 4, idx.i, 6);
     EndTexturedDraw();
 }
 
@@ -806,7 +806,7 @@ void WaterSystem::Draw(void) {
     sh = MaxF(0.25f * sh, 1.0f);
     u32 deepCol = LerpPackedColor(0, deepWaterSubColor, 1.0f / sh);
     BeginTexturedDrawWorld(env->Target());
-    fn_802DCFCC(env->Target(), deep, gWaterRippleScale, 1.0f / (1024.0f * kMapCellSize), mask, deepCol);
+    BeginWaterMaterial(env->Target(), deep, gWaterRippleScale, 1.0f / (1024.0f * kMapCellSize), mask, deepCol);
     DrawWaterGeometry(verts, 0x400, &idx[0][0][0], 0x1626);
     EndWaterMaterial();
     EndTexturedDraw();
@@ -842,7 +842,7 @@ void WaterSystem::Draw(void) {
         sv[i].color = shimWaterColor;
     }
     BeginTexturedDrawWorld(-1);
-    fn_802C8DB8(sv, 4, qi.i, 6);
+    mrDrawIndexedColorTriangles(sv, 4, qi.i, 6);
     EndTexturedDraw();
 }
 
