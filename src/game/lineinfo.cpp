@@ -114,32 +114,45 @@ static inline LineCacheEntry* CacheAdd(LineInfo* li, Name64 n) {
 
 extern "C" {
 
-/* Helper name unproven: loads the line info on a cache miss and returns the cached copy. */
-static inline LineInfo* LoadCached(LineCacheEntry* found, Name64& name) {
-    LineInfo* li;
-    ValueTable* t;
+/* Helper name unproven: builds a track's line info from lineinfo.val, or the default one. */
+static inline LineInfo* LoadLineInfo(const char* name) {
+    LineInfo* li = 0;
+    ValueTable* t = TryLoadValueTable("lineinfo.val");
+    if (t) {
+        char buf[0x80];
+        char* key = ExtractFilenameFromPath(buf, 0x80, name);
+        ValueNode* n = t->HasChild(key) ? t->FindChild(key) : 0;
+        if (n) {
+            DebugPrint("lineinfo: using table %s", key);
+        } else {
+            n = GetEmptyValueNode();
+        }
+        li = CreateLineInfo(n, name);
+        FreeValueTable(t);
+    }
+    if (!li) {
+        li = CreateLineInfoStruct(name);
+    }
+    if (li) {
+        fn_8013BFE0(li);
+        fn_8013BFE4(li);
+    }
+    return li;
+}
+
+LineInfo* GetLineInfoByName(const char* full) {
+    Name64 name;
+    SafeStrCopy(name.s, full, 64);
+    int n = gLineInfoCache.count;
+    LineCacheEntry* found = 0;
+    for (int i = 0; i < n; i++) {
+        if (StrEq(name.s, gLineInfoCache.e[i].name.s)) {
+            found = &gLineInfoCache.e[i];
+            break;
+        }
+    }
     if (!found) {
-        li = 0;
-        t = TryLoadValueTable("lineinfo.val");
-        if (t) {
-            char buf[0x80];
-            char* key = ExtractFilenameFromPath(buf, 0x80, name.s);
-            ValueNode* n = t->HasChild(key) ? t->FindChild(key) : 0;
-            if (n) {
-                DebugPrint("lineinfo: using table %s", key);
-            } else {
-                n = GetEmptyValueNode();
-            }
-            li = CreateLineInfo(n, name.s);
-            FreeValueTable(t);
-        }
-        if (!li) {
-            li = CreateLineInfoStruct(name.s);
-        }
-        if (li) {
-            fn_8013BFE0(li);
-            fn_8013BFE4(li);
-        }
+        LineInfo* li = LoadLineInfo(name.s);
         if (li) {
             found = CacheAdd(li, name);
         }
@@ -149,25 +162,6 @@ static inline LineInfo* LoadCached(LineCacheEntry* found, Name64& name) {
         return found->info;
     }
     return 0;
-}
-
-LineInfo* GetLineInfoByName(const char* full) {
-    int n;
-    int i;
-    Name64 name;
-    LineCacheEntry* found;
-    ValueTable* t;
-    LineInfo* li;
-    SafeStrCopy(name.s, full, 64);
-    n = gLineInfoCache.count;
-    found = 0;
-    for (i = 0; i < n; i++) {
-        if (StrEq(name.s, gLineInfoCache.e[i].name.s)) {
-            found = &gLineInfoCache.e[i];
-            break;
-        }
-    }
-    return LoadCached(found, name);
 }
 
 static inline void ReleaseLine(LineInfo* li) {

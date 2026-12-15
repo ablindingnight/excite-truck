@@ -4,6 +4,7 @@
 #include "game/physics.h"
 #include "game/ident.h"
 #include "game/random.h"
+#include "game/swap.h"
 #include "game/stub16.h"
 #include "game/kernel.h"
 #include "game/log.h"
@@ -172,17 +173,6 @@ long NextRandomSong(void) {
 }
 
 
-/* Helper name unproven */
-static inline void ShuffleEntry(long i) {
-    long index = RandomInt(6, gTrackMusicShuffle.m_count);
-    long *e = gTrackMusicShuffle.m_entries;
-    long *from = &e[i];
-    long *to = &e[index];
-    long temp = *from;
-    *from = *to;
-    *to = temp;
-}
-
 void ShuffleTrackMusic(void) {
     long count = gTrackMusicSongs.m_count;
     long i;
@@ -195,7 +185,8 @@ void ShuffleTrackMusic(void) {
         *slot = i;
     }
     for (i = 0; i < gTrackMusicShuffle.m_count; i++) {
-        ShuffleEntry(i);
+        long index = RandomInt(6, gTrackMusicShuffle.m_count);
+        Swap(gTrackMusicShuffle.m_entries[i], gTrackMusicShuffle.m_entries[index]);
     }
     gTrackMusicShuffleIndex = 0;
 }

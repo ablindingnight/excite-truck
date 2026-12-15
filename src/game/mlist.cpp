@@ -30,6 +30,7 @@ struct MMtx {
 
 #include "game/mtx33.h"
 #include "game/mathutil.h"
+#include "game/swap.h"
 
 
 // A projection row as two constructor-less pairs: CalcMList passes three of these BY VALUE, so each pair of the
@@ -181,19 +182,12 @@ f32 gMListNearZ = 0.1f;
 f32 gMListFarZ = 1000.0f;
 
 
-template <class T>
-static inline void SwapItems(T& a, T& b) {
-    T t = a;
-    a = b;
-    b = t;
-}
-
-// Helper name unproven: SwapItems one and two inline levels deeper. Nested inline calls are expanded after every
+// Helper name unproven: Swap one and two inline levels deeper. Nested inline calls are expanded after every
 // top-level one, so their temporaries are numbered later (SwapAndRelocateMList's header: retail colours the three outer-pair
 // temps first, then the inner pairs of words 0, 2, 1).
 template <class T>
 static inline void SwapItems2(T& a, T& b) {
-    SwapItems(a, b);
+    Swap(a, b);
 }
 
 template <class T>
@@ -296,7 +290,7 @@ void SortAndInitializeRenderBatches(MList* m) {
         int n = e->end - e->start;
         MLStrip* d = &m->d.p[e->start];
         for (int j = 0; j < n / 2; j++) {
-            SwapItems(d[j], d[n - j - 1]);
+            Swap(d[j], d[n - j - 1]);
         }
     }
     qsort(m->objs, m->numObjs, sizeof(MLObj*), SortByPriority);
@@ -561,22 +555,22 @@ void SwapAndRelocateMList(MList* m, u32 base) {
     // serialises them, FACTS ONE-SHARED-SWAP-TEMP-SERIALISES). The inner pairs go through deeper inlines so their
     // temps are created after the outer ones, word 1's last (retail colour order h0,h4,h8,h1,h9,h5).
     u8* h = (u8*)m;
-    SwapItems(h[0], h[3]);
+    Swap(h[0], h[3]);
     SwapItems2(h[1], h[2]);
-    SwapItems(h[4], h[7]);
+    Swap(h[4], h[7]);
     SwapItems3(h[5], h[6]);
-    SwapItems(h[8], h[11]);
+    Swap(h[8], h[11]);
     SwapItems2(h[9], h[10]);
     u32* w = (u32*)&m->a;
     // Two loops (8 + 2): the next loop's preheader merges into the last fully unrolled loop before it, which puts retail's
     // li/mtctr among words 9-10 (TC helper CFG-merge trace, 2026-11-24).
     for (int i = 0; i < 8; i++) {
-        SwapItems(((u8*)&w[i])[0], ((u8*)&w[i])[3]);
-        SwapItems(((u8*)&w[i])[1], ((u8*)&w[i])[2]);
+        Swap(((u8*)&w[i])[0], ((u8*)&w[i])[3]);
+        Swap(((u8*)&w[i])[1], ((u8*)&w[i])[2]);
     }
     for (int i = 8; i < 10; i++) {
-        SwapItems(((u8*)&w[i])[0], ((u8*)&w[i])[3]);
-        SwapItems(((u8*)&w[i])[1], ((u8*)&w[i])[2]);
+        Swap(((u8*)&w[i])[0], ((u8*)&w[i])[3]);
+        Swap(((u8*)&w[i])[1], ((u8*)&w[i])[2]);
     }
     w = (u32*)m->ranges;
     for (int i = 0; i < 20; i++) {

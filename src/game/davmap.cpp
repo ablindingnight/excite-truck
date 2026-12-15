@@ -10,6 +10,7 @@
 #include "game/driver.h"
 #include "game/carclass.h"
 #include "game/random.h"
+#include "game/swap.h"
 #include "game/log.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
@@ -67,13 +68,6 @@ public:
     s32 max;           // offset 0x8
     T storage[N];      // offset 0xC
 };
-
-template <class T>
-inline void Swap(T& a, T& b) {
-    T tmp = a;
-    a = b;
-    b = tmp;
-}
 
 typedef FixedArray<s32, MAX_LIST> IdList;
 typedef FixedArray<u32, MAX_LIST> ColorList;

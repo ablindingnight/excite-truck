@@ -497,51 +497,44 @@ int GetNamedCameraPose(const char* name, CamPose* out, f32* fov) {
 // Camera for slot `slot` in the chase modes: behind and above the car, swinging round with the
 // transition and pitched by the car's climb, blended from the slot's camera; the tips camera once the
 // race is over.
-// PROVISIONAL: helper name/signature and the caller's workspace ownership are
-// inferred from the matching compiler output; the original source boundary is
-// unproven. Every argument is an existing live value or camera scratch object.
-// The scoped inline budget preserves expansion of this helper's nested inlines.
-#pragma push
-#pragma inline_max_size(1024)
-static inline void BlendNamedCam(
-    CamRec* c,
-    int slot,
-    f32& tf,
-    CamPose& blend,
-    CamPose& frame,
-    Mat3& swingRot,
-    Vec3& swing,
-    Vec3& tilt,
-    CamVec3& back) {
+// Moves a camera by a step along its own axes. Helper name unproven.
+static inline void MoveCamLocal(CamPose* cam, const CamVec3* step) {
     CamVec3 offset;
+    MulVecM(&offset, step, &cam->basis);
+    cam->origin.x += offset.x;
+    cam->origin.y += offset.y;
+    cam->origin.z += offset.z;
+}
+
+// Points a camera at a target, level with the ground. Helper name unproven.
+static inline void AimCam(CamPose* cam, const CamVec3& eye, const CamVec3& target) {
+    CalculateCameraMatrix(cam, eye, target, RVec3(0.0f, 1.0f, 0.0f));
+}
+
+// The chase camera: behind and above the car, swung round by the transition `e` and pitched by the car's climb.
+// Helper name unproven.
+static inline void CalculateChaseCam(CamRec* c, int slot, CamPose* frame, f32 e) {
     Mat3 tiltRot;
-    u8 own;
-    gReturnCamRecords[slot].target = gReturnCamRecords[slot].nextTarget;
-    gReturnCamRecords[slot].mode = gReturnCamRecords[slot].nextMode;
-    gReturnCamRecords[slot].car = GetRaceCarRec(gReturnCamRecords[slot].target);
-    own = 0;
-    UpdateCamMode(&gReturnCamRecords[slot], &own, slot);
-    if (IsArenaOver()) {
-        GetTipsCamera((RMtx*)&c->pose, &c->fov);
-        return;
-    }
-    f32 e = Ease(Clamp01(GetCamTransitionProgress(slot)));
-    frame.origin.x = c->carFrame.origin.x;
-    frame.origin.y = c->carFrame.origin.y;
-    frame.origin.z = c->carFrame.origin.z;
+    Mat3 swingRot;
+    CamVec3 back;
+    Vec3 tilt;
+    Vec3 swing;
+    frame->origin.x = c->carFrame.origin.x;
+    frame->origin.y = c->carFrame.origin.y;
+    frame->origin.z = c->carFrame.origin.z;
     f32 yaw = Atan2F(c->carFrame.basis.z.x, c->carFrame.basis.z.z);
-    Mat3* rot = &frame.Mat();
+    Mat3* rot = &frame->Mat();
     f32 cy = CosF(yaw);
     f32 sy = SinF(yaw);
-    frame.basis.x.x = cy;
-    frame.basis.x.y = 0.0f;
-    frame.basis.x.z = -sy;
-    frame.basis.y.x = 0.0f;
-    frame.basis.y.y = 1.0f;
-    frame.basis.y.z = 0.0f;
-    frame.basis.z.x = sy;
-    frame.basis.z.y = 0.0f;
-    frame.basis.z.z = cy;
+    frame->basis.x.x = cy;
+    frame->basis.x.y = 0.0f;
+    frame->basis.x.z = -sy;
+    frame->basis.y.x = 0.0f;
+    frame->basis.y.y = 1.0f;
+    frame->basis.y.z = 0.0f;
+    frame->basis.z.x = sy;
+    frame->basis.z.y = 0.0f;
+    frame->basis.z.z = cy;
     swing.x = 0.0f;
     swing.y = e * DegToRad(150.0f);
     swing.z = 0.0f;
@@ -555,10 +548,7 @@ static inline void BlendNamedCam(
     back.x = 0.0f;
     back.y = 0.0f;
     back.z = -8.0f;
-    MulVecM(&offset, &back, &frame.basis);
-    frame.origin.x += offset.x;
-    frame.origin.y += offset.y;
-    frame.origin.z += offset.z;
+    MoveCamLocal(frame, &back);
     CamVec3* vel = &c->car->vel;
     f32 pitch = vel->y / MaxF(1.0f, PSVECMag(vel));
     if (c->car->airborne == 0 && vel->y < 0.0f) {
@@ -568,10 +558,26 @@ static inline void BlendNamedCam(
     f32 s = gNamedCamPitch[slot];
     s = Lerp(s, pitch, 0.1f);
     gNamedCamPitch[slot] = s;
-    frame.origin.y += 0.65f * (8.0f * s);
+    frame->origin.y += 0.65f * (8.0f * s);
+}
+
+void CalculateNamedCameraBlend(CamRec* c, int slot) {
+    CamPose blend;
+    CamPose frame;
+    gReturnCamRecords[slot].target = gReturnCamRecords[slot].nextTarget;
+    gReturnCamRecords[slot].mode = gReturnCamRecords[slot].nextMode;
+    gReturnCamRecords[slot].car = GetRaceCarRec(gReturnCamRecords[slot].target);
+    u8 own = 0;
+    UpdateCamMode(&gReturnCamRecords[slot], &own, slot);
+    if (IsArenaOver()) {
+        GetTipsCamera((RMtx*)&c->pose, &c->fov);
+        return;
+    }
+    f32 e = Ease(Clamp01(GetCamTransitionProgress(slot)));
+    CalculateChaseCam(c, slot, &frame, e);
     frame.origin.y = MaxF(frame.origin.y, GetGroundHeightNoHint(frame.origin.x, frame.origin.z) + 4.0f);
-    CalculateCameraMatrix(&frame, frame.origin, c->carFrame.origin, RVec3(0.0f, 1.0f, 0.0f));
-    tf = DegToRad(60.0f);
+    AimCam(&frame, frame.origin, c->carFrame.origin);
+    f32 tf = DegToRad(60.0f);
     InterpolateCameraMatrix(&blend, &gReturnCamRecords[slot].pose, &frame, e);
     f32 fov = Lerp(gReturnCamRecords[slot].fov, tf, e);
     if (GetPhysViewCount() == 2) {
@@ -579,20 +585,7 @@ static inline void BlendNamedCam(
     }
     c->pose = blend;
     c->fov = fov;
-
 }
-
-void CalculateNamedCameraBlend(CamRec* c, int slot) {
-    f32 tf;
-    CamPose blend;
-    CamPose frame;
-    Mat3 swingRot;
-    Vec3 swing;
-    Vec3 tilt;
-    CamVec3 back;
-    BlendNamedCam(c, slot, tf, blend, frame, swingRot, swing, tilt, back);
-}
-#pragma pop
 
 
 /* Helper name unproven: the camera-table writer is unused, so MWCC drops it but keeps its strings. */

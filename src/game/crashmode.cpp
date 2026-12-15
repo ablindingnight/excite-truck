@@ -200,24 +200,16 @@ static inline void DrawFill(CrashMode* m, ArtElem* fl, ArtElem* fr, f32 fill) {
     DrawArtElem(&e, -1, m->boostTex);
 }
 
-/* Helper name unproven */
-// The two elements arrive as arguments: MWCC evaluates them right to left (boost_text is looked up first) and binds
-// them as the inline's parameters (aids audit 2, 2026-11-17: replaces a parameter assigned before it was read).
-static inline void LayoutBoost(TextElem* out, TextElem* text, f32 k) {
-    if (text && out) {
-        DrawBlendedTextElement(text, out, GetLocalizedString("Crash:BOOST"), k);
-    }
-}
-
 // Stripped helper (name unproven): retail pools 3.0f FIRST in .sdata2, before this unit's first float user below.
 // A never-called static function is dropped by the compiler but keeps its constant in creation order (FACTS:
 // strings/constants of linker-stripped functions, romfont); DrawWhiteout and Update compute the same window inline.
 static f32 PumpWindow(void) { return gCrashRecoveryWindow / 3.0f; }
 
 int DrawBoostGauge(int view) {
+    TextElem* out;
+    TextElem* text;
     ArtElem* fl;
     ArtElem* fr;
-    TextElem* a;
     ArtElem* up;
     ArtElem* dn;
     int car;
@@ -289,7 +281,11 @@ int DrawBoostGauge(int view) {
     if (!NearZero(left) && s->boosted) {
         f32 d = gCrashRecoveryWindow / GetSlowMotionScale();
         f32 k = SmoothStepSigned(Remap(d - fade, d - d / 2.0f, 0.0f, 1.0f, left));
-        LayoutBoost(m->layout->Find("boost_out"), m->layout->Find("boost_text"), k);
+        text = m->layout->Find("boost_text");
+        out = m->layout->Find("boost_out");
+        if (text && out) {
+            DrawBlendedTextElement(text, out, GetLocalizedString("Crash:BOOST"), k);
+        }
     }
     GetPhysicsRaceOpts();
     return 1;

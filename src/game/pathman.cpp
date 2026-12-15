@@ -121,6 +121,8 @@ public:
     virtual void Update(void);
     virtual int Run(const char* args);
 
+    PathMover* CreateGroup(const char* object, const char* path);
+
     PathClient clients[0x200];  // offset 0x8
     s32 count;                  // offset 0x5808
 };
@@ -169,42 +171,28 @@ void RegisterPathClient(void* obj, const char* name, const char* file) {
     AttachEffectEmitter(name, obj);
 }
 
-// Inline boundary supported by MWCC register allocation: j expansion v44 is inside window 38.5..90.5; five helper-free forms miss (34-213 rows).
-// Original helper structure and name unconfirmed.
-static inline void AddAll(PathGroup* g, PathClient** found, int n) {
-    for (int j = 0; j < n; j++) {
-        g->Add(found[j]);
-    }
-}
-
-/* Helper name unproven */
-static inline int FindMatchingClients(PathMan* m, PathClient** found, const char* object, const char* path) {
-    int n;
-    PathClient* c;
-    bool any;
-    int i;
-    n = 0;
-    any = strcmp(object, "*") == 0;
-    c = m->clients;
-    for (i = 0; i < m->count; c++, i++) {
+// Method name unproven.
+inline PathMover* PathMan::CreateGroup(const char* object, const char* path) {
+    PathClient* found[0x200];
+    int n = 0;
+    bool any = strcmp(object, "*") == 0;
+    for (int i = 0; i < count; i++) {
+        PathClient* c = &clients[i];
         if ((any || strcmp(c->name, object) == 0) && PathFileHasPath(c->follower, path)) {
             found[n++] = c;
         }
     }
-    return n;
-}
-
-PathMover* CreatePathGroup(const char* object, const char* path) {
-    PathMan* m = gPathMan;
-    PathClient* found[0x200];
-    const int n = FindMatchingClients(m, found, object, path);
     PathGroup* g = 0;
     if (n > 0) {
         g = new ("pathmanpath") PathGroup(path, n);
-        AddAll(g, found, n);
+        for (int i = 0; i < n; i++) {
+            g->Add(found[i]);
+        }
     }
     return g;
 }
+
+PathMover* CreatePathGroup(const char* object, const char* path) { return gPathMan->CreateGroup(object, path); }
 
 }  // extern "C"
 

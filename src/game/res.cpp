@@ -1013,8 +1013,6 @@ extern "C" void DeleteAsyncResource(AsyncResource* r) {
 
 class AsyncResourceSet {
 public:
-    void Retry(void);
-public:
     AsyncResourceSet(s32 size, const char* name) {
         state = 1;
         handle = -1;
@@ -1050,37 +1048,40 @@ public:
         }
         state = 1;
     }
+    // Opens the file's sector into the buffer and starts the set.
+    int Open(const char* name, char* path) {
+        int ok = 0;
+        s32 size;
+        int sector = FindResourceSector(path, &size);
+        if (sector != -1) {
+            fileSize = bufSize;
+            if (fileSize <= bufSize) {
+                handle = ReadStreamSector(sector, buf, fileSize);
+                if (handle != -1) {
+                    state = 2;
+                    set.Init(name, path, 0, sector);
+                    ok = 1;
+                    deadline = GetMilliseconds() + 500 + fileSize / 3000;
+                }
+            }
+        }
+        return ok;
+    }
     int Begin(const char* name) {
         char path0[0x40];
         int ok = 0;
         do {
-            s32 size;
-            int sector;
             char* path = MakeResPath(name, path0, tries);
             if (!path) {
                 break;
             }
-            ok = 0;
-            sector = FindResourceSector(path, &size);
-            if (sector != -1) {
-                fileSize = bufSize;
-                if (fileSize <= bufSize) {
-                    handle = ReadStreamSector(sector, buf, fileSize);
-                    if (handle != -1) {
-                        state = 2;
-                        set.Init(name, path, 0, sector);
-                        ok = 1;
-                        deadline = GetMilliseconds() + 500 + fileSize / 3000;
-                    }
-                }
-            }
+            ok = Open(name, path);
             tries++;
         } while (!ok);
         return ok;
     }
 
     int Restart(const char* name);
-    int Open(const char* name, char* path);
     int StartLoad(const char* name);
     void Reset(void);
     static void CopyHeader(ResSetHeader* d, const ResSetHeader* s);
@@ -1185,26 +1186,6 @@ int AsyncResourceSet::Restart(const char* name) {
     return Begin(name);
 }
 
-/* Helper name unproven: opens the file's sector into the buffer and starts the set. */
-inline int AsyncResourceSet::Open(const char* name, char* path) {
-    int ok = 0;
-    s32 size;
-    int sector = FindResourceSector(path, &size);
-    if (sector != -1) {
-        fileSize = bufSize;
-        if (fileSize <= bufSize) {
-            handle = ReadStreamSector(sector, buf, fileSize);
-            if (handle != -1) {
-                state = 2;
-                set.Init(name, path, 0, sector);
-                ok = 1;
-                deadline = GetMilliseconds() + 500 + fileSize / 3000;
-            }
-        }
-    }
-    return ok;
-}
-
 int AsyncResourceSet::StartLoad(const char* name) {
     char path0[0x40];
     int ok = 0;
@@ -1229,13 +1210,6 @@ int AsyncResourceSet::Ready(void) { return 1; }
 void AsyncResourceSet::Finish(void) {
     Update();
     Reset();
-}
-
-/* Helper name unproven: reloads the set and starts it again. */
-inline void AsyncResourceSet::Retry(void) {
-    LoadAsyncResourceFile(set.path);
-    tries++;
-    Begin(set.name);
 }
 
 void AsyncResourceSet::Update(void) {
@@ -1263,7 +1237,9 @@ void AsyncResourceSet::Update(void) {
             state = 3;
         } else {
             Stop();
-            Retry();
+            LoadAsyncResourceFile(set.path);
+            tries++;
+            Begin(set.name);
         }
     }
 }

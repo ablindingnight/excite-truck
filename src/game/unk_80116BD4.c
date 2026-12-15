@@ -10,9 +10,8 @@
 
 // Returns a * b / d with a 64-bit intermediate (the quotient must fit in 32 bits): shifts for a power-of-two d,
 // divides directly when the product fits, else uses two-digit long division (Hacker's Delight divlu).
-#pragma push
-#pragma opt_lifetimes off
-u32 mult64anddiv(u32 a, u32 b, u32 d) {
+// The high product is one inline-assembly multiply, as in the Bink clamp and byte-swap code.
+u32 mult64anddiv(register u32 a, register u32 b, u32 d) {
     u32 p;
     u32 rhat;
     u32 q1;
@@ -25,10 +24,15 @@ u32 mult64anddiv(u32 a, u32 b, u32 d) {
     u32 p2;
     u32 r2;
     u32 rhat2;
-    u32 hi = __mulhwu(a, b);
+    register u32 hi;
     u32 lo = a * b;
     u32 s;
     u32 v;
+#ifdef __MWERKS__
+    asm { mulhwu hi, a, b }
+#else
+    hi = __mulhwu(a, b);
+#endif
     if ((d & (d - 1)) == 0) {
         s = __cntlzw(d);
 #ifdef __MWERKS__
@@ -78,7 +82,6 @@ u32 mult64anddiv(u32 a, u32 b, u32 d) {
     }
     return (q1 << 16) | q0;
 }
-#pragma pop
 
 // Fills `size` bytes at dst with the 16-bit value v.
 void radmemset16(u32 *dst, u16 v, u32 size) {

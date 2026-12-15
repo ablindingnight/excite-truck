@@ -40,6 +40,7 @@
 #include "game/springcar.h"
 #include "game/plainvec.h"
 #include "game/mathutil.h"
+#include "game/swap.h"
 #include <math.h>
 #include "game/cartypes.h"
 
@@ -354,12 +355,6 @@ MsgBuf gPhysEventBuffer;
 MsgBuf2 gPhysicsTickMessageBuffer;
 HistEntry gPhysMessageHistory[8];
 Phob* gActivePhobs[0x200];
-
-static inline void Swap(char& a, char& b) {
-    char t = a;
-    a = b;
-    b = t;
-}
 
 extern "C" {
 
