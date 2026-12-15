@@ -253,82 +253,11 @@ int RaycastPMesh(PMesh* mesh, const PVec3* org, const PVec3* dir, f32* t, PVec3*
 }
 
 
-/* Helper names unproven: per-element byte swaps. */
-/* Helper names unproven: one byte-swap scratch owned by the caller (meshswap FixMeshHeaders shape) */
-#if defined(__MWERKS__) || defined(GAME_FILE_DATA_NEEDS_SWAP)
-static inline void SwapWordS(void* p, u8& t) { u8* b = (u8*)p; t = b[0]; b[0] = b[3]; b[3] = t; t = b[1]; b[1] = b[2]; b[2] = t; }
-static inline void SwapHalfS(void* p, u8& t) { u8* b = (u8*)p; t = b[0]; b[0] = b[1]; b[1] = t; }
-#else  // PORT: file data is already in host byte order (game/byteswap.h)
-static inline void SwapWordS(void*, u8&) {}
-static inline void SwapHalfS(void*, u8&) {}
-#endif
-/* Helper name unproven: swaps the vector word by word. */
-static inline void SwapVec(PVec3* v, u8& sc) {
-    f32* f = &v->x;
-    for (int j = 0; j < sizeof(PVec3) / sizeof(f32); j++) {
-        SwapWordS(&f[j], sc);
-    }
-}
-
-static inline void SwapCell(PCell* c, u8& sc) {
-    SwapVec(&c->center, sc);
-    SwapWordS(&c->radius, sc);
-    SwapWordS(&c->first, sc);
-    SwapWordS(&c->end, sc);
-}
-
-/* The header is swapped as a loop over its six words (SwapWord per word; the trackmod FlareSourceTMH::Swap
-   spelling): before unrolling, the byte addresses have no known offset, so their alias is the whole object and the
-   scheduler keeps every byte load/store in order while still moving the field loads and loop counters (retail).
-   Written as six SwapWord(&m->field) calls the bytes get exact offsets and interleave. (TC 2026-11-22, schedray) */
-/* Helper name/ownership unproven: complete cell operation owns its actual record cursor and swap workspace. */
-static inline void SwapCells(PMesh* m) {
-    int i;
-    u8* p;
-    int off;
-    u8 sc;
-    for (i = 0, off = 0; i < m->numCells; off += sizeof(m->cells[0]), i++) {
-        p = (u8*)m->cells + off;
-        SwapCell((PCell*)p, sc);
-    }
-}
-/* Helper names unproven: per-table swap loops. The triangle record is swapped in place with the loop's own
-   v/e sub-pointers (locals declared between i and off, the record pointer before the counter). Their addi forms
-   live until register allocation and are folded into displacements only afterwards (post-RA ADDI_L_S), so they
-   take r6/r7 and push the counter/pointer to retail's r8/r9 (FACTS ADDPROP-ONE-LINK-PER-INVOCATION; Fable/TC 2026-11-30). */
-static inline void SwapTris(PMesh* m) {
-    u8* p;
-    int i;
-    s16* v;
-    PVec3* e;
-    int off;
-    u8 sc;
-    int k;
-    for (i = 0, off = 0; i < m->numTris; off += sizeof(m->tris[0]), i++) {
-        p = (u8*)m->tris + off;
-        SwapHalfS(&((PTri*)p)->flags, sc);
-        v = ((PTri*)p)->v;
-        e = ((PTri*)p)->edge;
-        for (k = 0; k < 3; k++, v++, e++) {
-            SwapHalfS(v, sc);
-            SwapVec(e, sc);
-        }
-        SwapVec(&((PTri*)p)->n, sc);
-        SwapWordS(&((PTri*)p)->d, sc);
-    }
-}
-/* Helper name unproven */
-// PROVISIONAL vertex operation: same real counted record/byte-stride ownership as the cell operation.
-static inline void SwapVerts(PMesh* m) {
-    int i;
-    u8* p;
-    int off;
-    u8 sc;
-    for (i = 0, off = 0; i < m->numVerts; off += sizeof(PVec3), i++) {
-        p = (u8*)m->verts + off;
-        SwapWordS(p, sc);
-        SwapWordS(p + 4, sc);
-        SwapWordS(p + 8, sc);
+/* Helper name unproven: byte-swaps a run of 32-bit fields in place. */
+static inline void SwapWords(void* p, int count) {
+    u32* w = (u32*)p;
+    for (int j = 0; j < count; j++) {
+        SwapWord(&w[j]);
     }
 }
 // PROVISIONAL resource-slice API: returned table starts and the updated cursor are all consumed.
@@ -337,20 +266,29 @@ static inline u8* TakeTableBytes(u8*& cursor, u32 bytes) {
     cursor += bytes;
     return start;
 }
-/* Header words indexed as a u32 array (spelling unproven): no constant propagation is needed for the six
-   addresses, so AddPropagation's third invocation never runs and the triangle sub-pointers survive to allocation. */
 void SwapPMesh(PMesh* m) {
     int i;
-    for (i = 0; i < 6; i++) {
-        SwapWord(&((u32*)m)[i]);
-    }
+    SwapWords(m, sizeof(PMesh) / sizeof(u32));
     u8* tableCursor = (u8*)(m + 1);
     m->cells = (PCell*)TakeTableBytes(tableCursor, m->numCells * sizeof(PCell));
     m->verts = (PVec3*)TakeTableBytes(tableCursor, m->numVerts * sizeof(PVec3));
     m->tris = (PTri*)tableCursor;
-    SwapCells(m);
-    SwapVerts(m);
-    SwapTris(m);
+    for (i = 0; i < m->numCells; i++) {
+        SwapWords(&m->cells[i], sizeof(PCell) / sizeof(u32));
+    }
+    for (i = 0; i < m->numVerts; i++) {
+        SwapWords(&m->verts[i], 3);
+    }
+    for (i = 0; i < m->numTris; i++) {
+        PTri* t = &m->tris[i];
+        SwapHalf(&t->flags);
+        for (int k = 0; k < 3; k++) {
+            SwapHalf(&t->v[k]);
+            SwapWords(&t->edge[k], 3);
+        }
+        SwapWords(&t->n, 3);
+        SwapWord(&t->d);
+    }
 }
 
 PMesh* LoadPMesh(const char* name) {

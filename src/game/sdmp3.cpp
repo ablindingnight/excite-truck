@@ -581,9 +581,8 @@ static inline void PumpMp3Frames(int n, s32 pcm, const MP3Info& info, int off, i
             s32 idx = off + i;
             if (gMp3Buffer[idx] == 0xFF && (gMp3Buffer[idx + 1] & 0xE0) == 0xE0) {
                 if (i) {
-                    const u8* buffer = gMp3Buffer;
                     DebugPrint("mp3: found inner frame sync at %d (%x,%x,%x,%x)", i,
-                               buffer[off], buffer[off + 1], buffer[off + 2], buffer[off + 3]);
+                               gMp3Buffer[off], gMp3Buffer[off + 1], gMp3Buffer[off + 2], gMp3Buffer[off + 3]);
                 }
                 skip = i;
                 off += i;
@@ -639,9 +638,7 @@ static inline void ReadMp3V22Frames(int n, int& p) {
         }
         const char* f;
         const char* txt;
-        int fsz;
-        // Partial-sum name unproven.
-        fsz = (gMp3Buffer[p + 5] + (gMp3Buffer[p + 4] << 7)) + (gMp3Buffer[p + 3] << 14) + 6;
+        const int fsz = (gMp3Buffer[p + 5] + (gMp3Buffer[p + 4] << 7)) + (gMp3Buffer[p + 3] << 14) + 6;
         f = (const char*)&gMp3Buffer[p];
         if (f[0] == 'T') {
             txt = f + 7;
@@ -744,14 +741,13 @@ void* Mp3ThreadMain(void* arg) {
                     int lastOctet;
                     int shiftedMiddle;
                     const u8* b = gMp3Buffer;
-                    int lowThreeBytes;
                     u16 ver = (b[3] << 8) | b[4];
                     shiftedMiddle = b[7] << 14;
                     shiftedLow = b[8] << 7;
                     lastOctet = b[9];
                     lowBytes = shiftedMiddle + lastOctet;
                     shiftedHigh = b[6] << 21;
-                    lowThreeBytes = shiftedLow + lowBytes;
+                    const int lowThreeBytes = shiftedLow + lowBytes;
                     int tagSize = lowThreeBytes + shiftedHigh;
                     tagSize += 10;
                     if (tagSize < n) {
@@ -763,23 +759,19 @@ void* Mp3ThreadMain(void* arg) {
                                 if (!gMp3Buffer[p]) {
                                     break;
                                 }
-                                int fsz;
-                                const char* f;
                                 // Partial-sum names unproven.
                                 int shiftedLow;
                                 int shiftedMiddle;
-                                int lowBytes;
                                 int lowThreeBytes;
-                                int shiftedHigh;
                                 shiftedMiddle = gMp3Buffer[p + 5] << 14;
                                 shiftedLow = gMp3Buffer[p + 6] << 7;
-                                lowBytes = shiftedMiddle + gMp3Buffer[p + 7];
-                                shiftedHigh = gMp3Buffer[p + 4] << 21;
+                                const int lowBytes = shiftedMiddle + gMp3Buffer[p + 7];
+                                const int shiftedHigh = gMp3Buffer[p + 4] << 21;
                                 lowThreeBytes = shiftedLow + lowBytes;
-                                fsz = lowThreeBytes + shiftedHigh;
+                                int fsz = lowThreeBytes + shiftedHigh;
+                                const char* f = (const char*)&gMp3Buffer[p];
                                 const int tl = fsz - 1;
                                 fsz += 10;
-                                f = (const char*)&gMp3Buffer[p];
                                 if (f[0] == 'T' && tl > 0) {
                                     const char* payload = f + 11;
                                     if (!strncmp(f, "TIT2", 4)) {

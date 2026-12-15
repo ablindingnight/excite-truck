@@ -1133,9 +1133,9 @@ struct CbVec4 {
         z = z_;
         w = w_;
     }
-    /* Helper name unproven */
-    void SetSol(CbSolPlain s) {
+    CbVec4& operator=(CbSolPlain s) {
         SetWP(s.W(), CbV3R(s.x, s.y, s.z));
+        return *this;
     }
     CbVec4(CbSolPlain s) {
         SetWP(s.W(), CbV3R(s.x, s.y, s.z));
@@ -2285,7 +2285,7 @@ void StepCarBodies(void) {
         CbVec4 w2(c->v0);
         CbVec4 w3;
         CbVec4 w4(x->v120);
-        w3.SetSol(x->v130);
+        w3 = x->v130;
         CbVec4 w5(x->v140);
         CbVec4 ctl(c->v190);  // never read: retail copies c->v190 here too (dead stores in its frame); name unproven
         CbVec4 rpm(c->pts[4]);

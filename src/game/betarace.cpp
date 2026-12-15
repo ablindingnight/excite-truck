@@ -1622,10 +1622,12 @@ inline f32 CarHud::Advance(void) {
     return add;
 }
 
+/* Helper name unproven: where the car is. */
+static inline const RVec3& CarPos(const RaceCarRec* c) { return c->mtx.pos; }
+
 void BetaCar::Update(PickupList* stars, PuddleList* puddles) {
     // PROVISIONAL actual enabled/result and captured-record workspace; original type/name/ownership unproven.
-    // PROVISIONAL actual wasFull/star-byte-offset ranges and position member; original type/name/ownership unproven.
-    struct UpdateWorkspace { s32 gain; CoinCar* record; f32* position; int slotBytes; };
+    struct UpdateWorkspace { s32 gain; CoinCar* record; };
     UpdateWorkspace work;
     f32 add;
     int boosting;
@@ -1712,7 +1714,7 @@ void BetaCar::Update(PickupList* stars, PuddleList* puddles) {
     if (over && overtime < 0.0f) {
         overtime = gPhysicsTime;
     }
-    work.slotBytes = IsMeterFull();
+    int wasFull = IsMeterFull();
     boosting = 0;
     if (GetDeityCarByIndex(id)->State()->flags & 4) {
         meterObj->Start(rc);
@@ -1734,7 +1736,7 @@ void BetaCar::Update(PickupList* stars, PuddleList* puddles) {
         int j;
         int busy;
         int i;
-        if (!work.slotBytes) {
+        if (!wasFull) {
             if (rc->f1F0 == kCarPlayer) {
                 TryShowPopup(2, 1);
             }
@@ -1750,15 +1752,14 @@ void BetaCar::Update(PickupList* stars, PuddleList* puddles) {
         }
         for (j = 0; j < puddles->count; j++) {
             Puddle* p = puddles->items[j];
-            const RVec3& pos = rc->mtx.pos;
+            const RVec3& pos = CarPos(rc);
             if (Sq(pos.x - p->pos.x) + Sq(pos.z - p->pos.z) < Sq(p->r) ? rc->airborne > 0 : 0) {
                 f32 v = rc->engineHeat - 0.1f;
                 rc->engineHeat = 0.0f > v ? 0.0f : v;
             }
         }
-        work.position = &rc->mtx.pos.x;
-        for (i = 0, work.slotBytes = 0; i < stars->count; work.slotBytes += sizeof(Pickup*), i++) {
-            Pickup* e = *(Pickup**)((u8*)stars->items + work.slotBytes);
+        for (i = 0; i < stars->count; i++) {
+            Pickup* e = stars->items[i];
             int got;
             if (e->kind == kPickupSpin) {
                 // PROVISIONAL saved hit-index ownership; original spelling unproven.
@@ -1782,7 +1783,7 @@ void BetaCar::Update(PickupList* stars, PuddleList* puddles) {
                 } else {
                     got = 0;
                 }
-            } else if ((f32)__fabs(e->respawn) <= __float_epsilon[0] && PSVECSquareDistance((const Vec*)work.position, (const Vec*)e->pos) < 25.0f) {
+            } else if ((f32)__fabs(e->respawn) <= __float_epsilon[0] && PSVECSquareDistance(&CarPos(rc), (const Vec*)e->pos) < 25.0f) {
                 e->respawn = ActSeqGetResetTime(e->objs[e->which]);
                 got = 1;
             } else {

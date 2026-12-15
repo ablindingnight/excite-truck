@@ -134,6 +134,8 @@ inline f32 Min(f32 a, f32 b) { return a < b ? a : b; }
 struct GateSeg {
     ZoneVec3 a;     // offset 0x0
     ZoneVec3 b;     // offset 0xC
+
+    void Settle(s16* h);  // name unproven: both posts onto the ground, half a unit up
 };
 
 class Gate : public GateSeg {
@@ -141,6 +143,7 @@ public:
     Gate(void);
     void Init(ValueNode* node, f32 w);
     void Scale(f32 f);
+    void Settle(void) { GateSeg::Settle(&h); }
     Gate& operator=(const Gate& o);
     ZoneVec3 Center(void) const { return ZoneVec3(Lerp(a.x, b.x, 0.5f), Lerp(a.y, b.y, 0.5f), Lerp(a.z, b.z, 0.5f)); }
 
@@ -214,6 +217,8 @@ public:
         T* p = &data[count++];
         *p = v;
     }
+    // Name from ArrayBase (arraybase.h).
+    T& AppendSlot(void) { return data[count++]; }
     void DeleteAll(void) {
         int i;
         for (i = 0; i < count; i++) {
@@ -292,6 +297,48 @@ struct ZoneCar {
             }
         }
         return r;
+    }
+    void Reset(void) {
+        memset(hits, 0, sizeof(hits));
+        tC0.start = -999.0f;
+        rating = 1;
+        i4 = 1;
+        f8 = 0.0f;
+        i1C = 0;
+        refill = 0;
+        bonus = 0;
+        bonusT = -999.9f;
+        for (int n = 0; n < 10; n++) {
+            i20[n] = 4;
+        }
+        tA0.start = -999.0f;
+        tA8.start = -999.0f;
+        tB0.start = -999.0f;
+        tB8.start = -999.0f;
+        t98.start = -999.0f;
+        tC8.start = -999.0f;
+        tD8.start = -999.0f;
+        gainT = 0.0f;
+        total = -1;
+        i8C = -1;
+        timeLeft = 1.0f;
+        combo = 0;
+        maxCombo = 0;
+        gates = 0;
+        gate = 0;
+        comboEndT = -999.9f;
+        streak = 0;
+        perfectLevels = 0;
+        clock = gZoneTuning.bigLifeTimer;
+        b92 = 0;
+        b91 = 0;
+        b90 = 0;
+        done = 0;
+        score = 0;
+        finalScore = 0;
+        timeBonus = 0;
+        lives = 3;
+        doneT = -999.9f;
     }
     void ResetGates(void) {
         gates = 0;
@@ -1417,6 +1464,15 @@ void DrawLerpedArtElem(ArtElem* a, ArtElem* b, int c, int d, s32 tex, f32 alpha)
 void DrawFormattedString(u32 color, int size, const char* text, f32 scale, f32 x, f32 y, ...);
 }
 
+/* Helper name unproven: puts both posts on the ground, half a unit up. */
+inline void GateSeg::Settle(s16* h) {
+    for (u32 k = 0; k < 2; k++) {
+        ZoneVec3* p = &a + k;
+        SnapToGroundWithHint(h, p);
+        p->y += 0.5f;
+    }
+}
+
 /* Helper name unproven: the bar drawn above the next gate (endpoints copied as plain vectors). */
 inline void ZoneMaster::DrawGateBar(const PlainVec3& from, const PlainVec3& to, f32 t) {
     PlainVec3 a = from;
@@ -1484,14 +1540,12 @@ inline void ZoneMaster::MarkHitGates(FixedArray<GateHit, 8>& hits) {
 
 void ZoneMaster::DrawEffects(void) {
     ZoneCar* c;
-    struct { u32 k; int ok; } sp_;  /* Struct unproven: fields of a small local (MWCC numbers struct fields as temps; structpair.py) */
     int i;
     f32 d2;
     PlainValMatrix* w;
     int nRing;
     GateHit* h;
     int nPlain;
-    ZoneVec3* p;
     Gate* g;
 
     FixedArray<GateHit, 8> hits;
@@ -1505,30 +1559,23 @@ void ZoneMaster::DrawEffects(void) {
         w = GetCameraMatrix();
 
         for (i = 0; i < 10; i++) {
-            sp_.ok = 1;
+            int ok = 1;
+            u8 ring = g->ring;
 
-            if (g->ring && nRing < 5) {
+            if (ring && nRing < 5) {
                 nRing++;
-            } else if (!g->ring && nPlain < 2) {
+            } else if (!ring && nPlain < 2) {
                 nPlain++;
             } else {
-                sp_.ok = 0;
+                ok = 0;
             }
-            if (sp_.ok && CheckGateProximity(g, w, &d2)) {
+            if (ok && CheckGateProximity(g, w, &d2)) {
                 if (hits.count + 1 > hits.max) {
                     break;
                 }
+                g->Settle();
                 {
-
-                    p = &g->a;
-                    for (sp_.k = 0; sp_.k < 2; sp_.k++) {
-                        SnapToGroundWithHint(&g->h, p);
-                        p->y += 0.5f;
-                        p++;
-                    }
-                }
-                {
-                    h = &hits.data[hits.count++];
+                    h = &hits.AppendSlot();
                     h->gate = g;
                     h->dist = sqrt(d2);
                 }
@@ -2269,28 +2316,19 @@ inline void ZoneMaster::Update(void) {
 
 
 inline void ZoneMaster::Reset(void) {
-    ZoneCar* c;
     IdealFollower* tr;
-    u32 k;
-    ZoneVec3* p;
     int lv;
     ZoneLevel* l;
     int j;
-    int loff;
     Gate* g;
     gZoneSuddenDeath = 0;
     b294 = 0;
     nextGate = 0;
-    for (lv = 0, loff = 0; lv < levels->n; loff += sizeof(ZoneLevel), lv++) {
-        l = (ZoneLevel*)((u8*)levels->levels + loff);
+    for (lv = 0; lv < levels->n; lv++) {
+        l = &levels->levels[lv];
         for (j = 0; j < l->n; j++) {
             g = &l->gates[j];
-            p = &g->a;
-            for (k = 0; k < 2; k++) {
-                SnapToGroundWithHint(&g->h, p);
-                p->y += 0.5f;
-                p++;
-            }
+            g->Settle();
             {
                 ZoneVec3 mid = g->Center();
                 tr = GetUtilCenterline();
@@ -2307,48 +2345,8 @@ inline void ZoneMaster::Reset(void) {
     t84.start = -999.0f;
     t8C.start = -999.0f;
     i288 = GetZoneLevelColor(0);
-    for (int i = 0, off = 0; i < nCars; off += sizeof(cars[0]), i++) {
-        c = (ZoneCar*)((u8*)cars + off);
-        memset(c->hits, 0, sizeof(c->hits));
-        c->tC0.start = -999.0f;
-        c->rating = 1;
-        c->i4 = 1;
-        c->f8 = 0.0f;
-        c->i1C = 0;
-        c->refill = 0;
-        c->bonus = 0;
-        c->bonusT = -999.9f;
-        for (int n = 0; n < 10; n++) {
-            c->i20[n] = 4;
-        }
-        c->tA0.start = -999.0f;
-        c->tA8.start = -999.0f;
-        c->tB0.start = -999.0f;
-        c->tB8.start = -999.0f;
-        c->t98.start = -999.0f;
-        c->tC8.start = -999.0f;
-        c->tD8.start = -999.0f;
-        c->gainT = 0.0f;
-        c->total = -1;
-        c->i8C = -1;
-        c->timeLeft = 1.0f;
-        c->combo = 0;
-        c->maxCombo = 0;
-        c->gates = 0;
-        c->gate = 0;
-        c->comboEndT = -999.9f;
-        c->streak = 0;
-        c->perfectLevels = 0;
-        c->clock = gZoneTuning.bigLifeTimer;
-        c->b92 = 0;
-        c->b91 = 0;
-        c->b90 = 0;
-        c->done = 0;
-        c->score = 0;
-        c->finalScore = 0;
-        c->timeBonus = 0;
-        c->lives = 3;
-        c->doneT = -999.9f;
+    for (int i = 0; i < nCars; i++) {
+        cars[i].Reset();
     }
     events.a.tail = 0;
     events.a.head = 0;
