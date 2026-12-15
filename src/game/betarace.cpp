@@ -514,7 +514,7 @@ public:
 static inline int SlowMotion(void) { return GetPhysicsSpeedMode() == 2; }
 static inline f32 FrameDt(void) { return (SlowMotion() ? GetSlowMotionScale() : 1.0f) * 0.016683351f; }
 
-inline f32 Floor(f32 x) { return floor(x); }
+#include "game/floor.h"
 extern f32 __float_epsilon[];  // FLT_EPSILON (MSL)
 
 class StuntEvent : public StuntDisplay {
@@ -3491,7 +3491,7 @@ inline Color LerpColor(Color a, Color b, f32 t) {
     return c;
 }
 
-inline f32 Dot(f32 a, f32 b, f32 c, f32 d, f32 e, f32 f) { return e * f + (a * b + c * d); }
+#include "game/dot.h"
 
 inline Palette* Pickup::GetPalette(void) { return &((Palette*)colors)[kind + which]; }
 

@@ -1413,7 +1413,7 @@ int fn_8026A554(s32* p) {
 // Folded degree/radian constants (the initialisers are dynamic in the original, so they load these).
 
 
-inline f32 Dot(f32 a, f32 b, f32 c, f32 d, f32 e, f32 f) { return e * f + (a * b + c * d); }
+#include "game/dot.h"
 
 // .sdata2 constants the start-up code reads (0x80563CF4-0x80563D08).
 

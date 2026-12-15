@@ -88,18 +88,7 @@ struct UIVert {
     f32 data[6];
 };
 
-#include "game/arraybase.h"
-
-template <class T, int N>
-class FixedArray : public ArrayBase<T> {
-public:
-    FixedArray(void) {
-        this->data = buf;
-        this->cap = N;
-        this->count = 0;
-    }
-    T buf[N];  // offset 0xC
-};
+#include "game/fixedarray.h"
 
 typedef void (*XformFn)(f32 x, f32 y, f32* ox, f32* oy);
 typedef void (*DrawFn)(const char* s, GTextFont* f, f32 x, f32 y, f32 z, f32 h, f32 scale, f32 xs, f32 spacing);

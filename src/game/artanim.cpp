@@ -301,10 +301,7 @@ static inline void AxisQuat(Quat* q, const ValVec3& axis) {
     }
 }
 
-// An enum field with a fallback when the key is missing (interlude.cpp has the same helper). Name unproven.
-static inline s32 GetEnumOr(ValueNode* n, const char* key, const char* names, s32 def) {
-    return n->Has(key) ? n->GetEnum(key, names) : def;
-}
+#include "game/getenum.h"
 
 ArtAnim* LoadArtAnim(const char* name, ArtMap* map) {
     ValueNode* elems[64];

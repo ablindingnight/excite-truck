@@ -633,10 +633,7 @@ InterludeEvent* AddInterludeEvent(void) {
 
 ValueNodeV* GetInterludeEventNode(void) { return (ValueNodeV*)GetEvent(GetPhysicsRaceOpts()->event)->node; }
 
-// An enum key, or def when the node does not have it.
-static inline int GetEnumOr(ValueNode* n, const char* key, const char* names, int def) {
-    return n->Has(key) ? n->GetEnum(key, names) : def;
-}
+#include "game/getenum.h"
 
 // Default point, a temporary built in place (the two-float twin of plainvec.h's ValV3).
 

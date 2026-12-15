@@ -54,21 +54,9 @@ public:
 };
 
 // A list with an inline buffer; the base destructor clears the header.
-#include "game/arraybase.h"
+#include "game/fixedarray.h"
 #include "game/eventtype.h"
 #include "game/keycode.h"
-
-template <typename T, int N>
-class FixedArray : public ArrayBase<T> {
-public:
-    FixedArray(void) {
-        this->data = buf;
-        this->cap = N;
-        this->count = 0;
-    }
-    T buf[N];  // offset 0xC
-};
-
 
 extern "C" {
 void ShowEventRecordsMenu(int event, int difficulty);
