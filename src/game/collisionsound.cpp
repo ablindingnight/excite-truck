@@ -5,6 +5,7 @@
 #include <revolution/MTX/vec.h>
 #include <string.h>
 #include "game/common.h"
+#include "game/trailevent.h"
 #include "game/phystask.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -100,7 +101,6 @@ Node* FindNodeByKey(CollisionSoundManager*,Node*,u32);
 
 struct CollisionMessage {RVec3 velocity,position,vectorA,vectorB;int car,kind;CollisionMessage(){}CollisionMessage(const CollisionMessage& other):velocity(other.velocity),position(other.position),vectorA(other.vectorA),vectorB(other.vectorB),car(other.car),kind(other.kind){}};
 struct SurfaceMessage {RVec3 velocity,position;short material,padding;int car;};
-struct EffectMessage {RVec3 position,velocity,vector;float impact;int car,kind;};
 struct SoundMessage {
     int type;
     RVec3 position;
@@ -112,7 +112,7 @@ struct SoundMessage {
 };
 typedef char CollisionMessageSize[(sizeof(CollisionMessage)==0x38)?1:-1];
 typedef char SurfaceMessageSize[(sizeof(SurfaceMessage)==0x20)?1:-1];
-typedef char EffectMessageSize[(sizeof(EffectMessage)==0x30)?1:-1];
+typedef char TrailEventSize[(sizeof(TrailEvent)==0x30)?1:-1];
 typedef char SoundMessageSize[(sizeof(SoundMessage)==0x14)?1:-1];
 void PhysReplayRecordMessage(int,const void*,int);
 void HandleCarContact(Body*,Body*,const RVec3*,const RVec3*);
@@ -194,7 +194,7 @@ void ProcessCollisionResponse(Contact* first,Contact* second,const RVec3& positi
   SurfaceMessage surface;surface.position=position;surface.velocity=firstVelocity;surface.material=first->body->material;surface.car=firstCar?firstCar->id:-1;AppendPhysMsg(0,&surface,0x20);
  }
  if(firstCar&&kind<8&&gCollisionEffectFrames[firstCar->id]<gPhysicsFrame){
-  EffectMessage effect;effect.position=position;effect.velocity=firstVelocity;effect.vector=vectorB;effect.impact=impact;effect.car=firstCar->id;effect.kind=kind;AppendPhysMsg(5,&effect,0x30);gCollisionEffectFrames[firstCar->id]=gPhysicsFrame;
+  TrailEvent effect;effect.pos=position;effect.vel=firstVelocity;effect.dir=vectorB;effect.force=impact;effect.who=firstCar->id;effect.surface=kind;AppendPhysMsg(5,&effect,0x30);gCollisionEffectFrames[firstCar->id]=gPhysicsFrame;
  }
  if(firstCar&&kind==109){Body* other=GetCarBodyFromContact(second);HandleCarContact(firstCar,other,&position,&vectorA);NotifyDeityCarContact(firstCar,other,&position,&vectorA);}
  RVec3 magnitudeVector;if(kind==110)ScaleVInto(vectorA,0.65f,magnitudeVector);else magnitudeVector=vectorA;

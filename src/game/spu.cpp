@@ -852,11 +852,11 @@ void SetSpuVoiceDepth(void *voice, float depth) {
 
 void SetSpuVoicePitch(void *voice, float pitch) { ((SpuVoice *)voice)->pitch = pitch; }
 
-void fn_802E6234(void*, f32) {}
+void SetSpuVoiceParam0(void*, f32) {}
 
-void fn_802E6238(void*, f32) {}
+void SetSpuVoiceParam1(void*, f32) {}
 
-void fn_802E623C(void*, f32) {}
+void SetSpuVoiceParam2(void*, f32) {}
 
 void SpuSetVoiceRemotes(void* voice, int remotes) {
     ((SpuVoice *)voice)->remotes = remotes;

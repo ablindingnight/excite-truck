@@ -8,6 +8,7 @@
 // Talks to: rigid, masslist, unk_801BD620 (integrator), aicar, cardmg, sphcoll, carsnd, playcar.
 #include "game/rigid.h"
 #include "game/common.h"
+#include "game/stuntpart.h"
 #include "game/rvec4.h"
 #include "game/carsetup.h"
 #include "game/csreplay.h"
@@ -144,8 +145,6 @@ void ResetCarBody(CarBody* car);
 void ScaleSphereGroup(CollShape* group, f32 s);
 void ApplyCarSetup(CarBody* car);
 CarMesh* LoadCarMesh(const char* name);
-s32 CreatePSysObjFromDesc(const void*);  // const PSysDesc*
-s32 CreatePSysObj(s32 a, s32 b, s32 c);
 }
 
 
@@ -207,10 +206,9 @@ void ClearLooseWheels(void);
 void FreeMassList(void);
 void SetMassListFlag(s32 car, u8 a);
 int IsCarFinished(s32 car);
-void DeletePSysObj(u8* p);
 void ReleaseCarMesh(CarMesh* p);
-void DrawPSysSticks(u8* p, f32* m);
 f32 GetDriveBoostScale(void);
+void DrawPSysSticks(PSys* sys, f32* frame);
 void UpdateFlappingParts(CarBody* car);
 void CreateCarElemMgr(void);
 f32 GetCarStateTime(CarStateBlock* state);
@@ -254,7 +252,7 @@ s32 gCarBodyCount;
 s32 lbl_8055E4D4;
 f32 gAirGravityScale;
 F32Pair gTurboTimes;
-f32 lbl_8055E4E8[2];
+f32 gExtraSpeedBoostTuning[2];
 f32 gBadLandingBounceTime;
 u8 gHeatMode;
 u8 gBlinkNonCollidingCars;
@@ -378,8 +376,8 @@ void RegisterCarBodyTunables(void) {
     if (firstTime) {
         landingTune.Reset();
         driveTune.Reset();
-        lbl_8055E4E8[0] = 30.0f;
-        lbl_8055E4E8[1] = 2.0f;
+        gExtraSpeedBoostTuning[0] = 30.0f;
+        gExtraSpeedBoostTuning[1] = 2.0f;
     }
     AddTuneFloat("Bad landing bounce time", &gBadLandingBounceTime, 0.0f, 5.0f, 0.25f);
     AddTuneFloat("Offroad speed factor", &gOffroadSpeedFactor, 0.1f, 1.0f, 0.1f);
@@ -1127,16 +1125,7 @@ struct CbEvent {
     s32 c;
 };
 
-struct CbLeanEvent {
-    s32 id;
-    f32 lean;
-    u8 dive;  // retail stores a byte (stb); the event stays 12 bytes
-};
 
-struct CbSpinEvent {
-    s32 id;
-    bool left;  // retail stores the compare result unmasked (srwi + stb)
-};
 
 static inline void ObRotateRows(RVec3* out, const f32* m, const f32* v) {
     if ((const f32*)out == v) {
@@ -1565,10 +1554,10 @@ void PreStepCarBody(CarBody* car) {
         f32 lean = MinF(1.0f, 6.0f * dive);
         lean = lean > -1.0f ? lean : -1.0f;
         if (car->airTime > 1.0f) {
-            CbLeanEvent ev;
-            ev.id = car->index;
-            ev.lean = lean;
-            ev.dive = nosedive;
+            StuntPowerEv ev;
+            ev.index = car->index;
+            ev.power = lean;
+            ev.hold = nosedive;
             AppendPhysMsg(15, &ev, sizeof(ev));
         }
         f32 target;
@@ -1822,9 +1811,9 @@ void PreStepCarBody(CarBody* car) {
             car->air_spin_count = 0;
         }
         if (car->air_spin_direction) {
-            CbSpinEvent ev;
-            ev.id = car->index;
-            ev.left = car->air_spin_direction == 1;
+            StuntSparkEv ev;
+            ev.index = car->index;
+            ev.flip = car->air_spin_direction == 1;
             AppendPhysMsg(17, &ev, sizeof(ev));
         }
         if (gEnableAirSpin && car->type == 'PCAR' && car->airTime > 0.5f && car->speed > Mph(30.0f) &&
@@ -2139,7 +2128,7 @@ void StepCarBodies(void) {
             }
             if (car->f5EC > 0.01f && GetCarGear(car) > 0 && car->brake_input < 0.1f &&
                 car->throttleInput > 0.5f) {
-                f32 k = 9.81f * (lbl_8055E4E8[1] * (car->throttleInput * car->Mass()));
+                f32 k = 9.81f * (gExtraSpeedBoostTuning[1] * (car->throttleInput * car->Mass()));
                 TAddS(force, &car->mtx.rot.z, k);
             }
             if (car->boostTime > -2.0f || car->brake_input > 0.25f || car->f5EC > 0.01f) {
@@ -2372,7 +2361,7 @@ void StepCarBodies(void) {
         if (boosting && CarOnGas(car)) {
             vmax = Mph(GetCarTopSpeed(car)) - Mph(10.0f);
         }
-        vmax += Mph(Mul(lbl_8055E4E8[0], car->f5EC));
+        vmax += Mph(Mul(gExtraSpeedBoostTuning[0], car->f5EC));
         off = IsPositionOffRoad(&car->mtx.pos);
         wet2 = 0;
         if (HasWater() && car->wheels[3].plane.ground[1] < GetWaterHeight()) {
@@ -2993,13 +2982,13 @@ void LoadCarBodyMesh(CarBody* car, const CarDesc* cfg) {
         CarMesh* m = LoadCarMesh(cfg->part);
         car->mesh = m;
         if (m->nVerts > 0) {
-            car->body_particle_system = (u8*)CreatePSysObjFromDesc(m);
+            car->body_particle_system = CreatePSysObjFromDesc(m);
         } else {
             car->body_particle_system = 0;
         }
         s32 n = car->mesh->nAerials;
         if (n > 0) {
-            car->aerialSys = (u8*)CreatePSysObj(n * 2, n, n);
+            car->aerialSys = CreatePSysObj(n * 2, n, n);
         } else {
             car->aerialSys = 0;
         }
@@ -3024,49 +3013,26 @@ void FreeCarFlappingParts(CarBody* car) {
 
 }  // extern "C"
 
-// The spring system descriptors (ppsys.cpp).
-struct SprPos {
-    f32 v[3];
-};
-
-struct SprVert {
-    SprPos pos;  // offset 0x0
-    f32 mass;     // offset 0xC
-    f32 collision_radius;     // offset 0x10
-};
-
-struct SprPin {
-    s32 idx;          // offset 0x0
-    const u8* mtx;    // offset 0x4
-    const f32* at;    // offset 0x8
-};
-
-extern "C" {
-void InitPSys(u8* sys, int nv, const SprVert* v, int ne, const PEdgeDesc* e, int np, const SprPin* pins);
-void InitPSysFromDesc(u8* sys, const CarMesh* desc, void* owner);
-}
-
-
 extern "C" {
 
 // Builds the body's spring system: per attachment point a pinned particle and a free one, joined by an edge.
 void BuildSpringSystem(CarBody* car) {
     if (car->body_particle_system) {
-        InitPSysFromDesc(car->body_particle_system, car->mesh, (u8*)&car->world);
+        InitPSysFromDesc(car->body_particle_system, car->mesh, &car->world);
     }
     if (car->aerialSys) {
-        SprVert verts[8];
+        PanelVert verts[8];
         PEdgeDesc edges[4];
-        SprPin pins[4];
+        PPinDesc pins[4];
         int n = car->mesh->nAerials;
         int pin_count = car->mesh->nAerials;  // edge count read on its own (retail keeps it in r8 across the loop)
         int vertex_count = n * 2;
         for (int i = 0; i < car->mesh->nAerials; i++) {
             const RVec3& pos = car->world.pos;
-            // indexed (not through a SprVert* local): the copy then re-rounds mass/collision_radius (retail frsp f3,f5 / f2,f4)
-            verts[i * 2].pos.v[0] = pos.x;
-            verts[i * 2].pos.v[1] = pos.y;
-            verts[i * 2].pos.v[2] = pos.z;
+            // indexed (not through a PanelVert* local): the copy then re-rounds mass/collision_radius (retail frsp f3,f5 / f2,f4)
+            verts[i * 2].pos.x = pos.x;
+            verts[i * 2].pos.y = pos.y;
+            verts[i * 2].pos.z = pos.z;
             verts[i * 2].mass = 1.0f;
             verts[i * 2].collision_radius = 0.5f;
             verts[i * 2 + 1] = verts[i * 2];
@@ -3075,7 +3041,7 @@ void BuildSpringSystem(CarBody* car) {
             edges[i].extra = 0.0f;
             edges[i].stiff = 1.0f - car->mesh->aerials[i].unkA8;
             pins[i].idx = i * 2;
-            pins[i].mtx = (u8*)&car->world;
+            pins[i].mtx = &car->world;
             pins[i].at = 0;
         }
         InitPSys(car->aerialSys, vertex_count, verts, n, edges, pin_count, pins);
@@ -3095,16 +3061,15 @@ void UpdateFlappingParts(CarBody* car) {
         f32 t = gPhysicsTime;
         RVec3 wind(1681.65f * (fmodf(t, 0.16f) - 0.08f), 1954.35f * (fmodf(t, 0.14f) - 0.07f),
                   1363.5f * (fmodf(t, 0.2f) - 0.1f));
-        StepPSysWithForce((PSys*)car->body_particle_system, gravity, up, wind, zero);
+        StepPSysWithForce(car->body_particle_system, gravity, up, wind, zero);
     }
     if (car->aerialSys) {
         RVec3 v;
         TScale(&v, &car->vel, -227.25f);
-        StepPSysWithForce((PSys*)car->aerialSys, gravity, up, v, zero);
+        StepPSysWithForce(car->aerialSys, gravity, up, v, zero);
     }
 }
 
-void GetPSysParticles(u8* sim, s32* n, RVec3** pos, RVec3** old);
 void GetMassListCx(s32 car, u8** out);
 
 

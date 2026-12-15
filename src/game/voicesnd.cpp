@@ -43,9 +43,9 @@ void SetSpuVoiceVolume(void* voice, f32 volume);
 void SetSpuVoicePan(void* voice, f32 pan);
 void SetSpuVoiceDepth(void* voice, f32 depth);
 void SetSpuVoicePitch(void* voice, f32 pitch);
-void fn_802E6234(void* handle, f32 v);
-void fn_802E6238(void* handle, f32 v);
-void fn_802E623C(void* handle, f32 v);
+void SetSpuVoiceParam0(void* handle, f32 v);
+void SetSpuVoiceParam1(void* handle, f32 v);
+void SetSpuVoiceParam2(void* handle, f32 v);
 void SpuSetVoiceRemotes(void* voice, int remotes);
 }
 
@@ -242,9 +242,9 @@ public:
             void* handle = i == 0 ? handle0 : handle1;
             if (handle != 0) {
                 SetSpuVoiceDepth(handle, depth);
-                fn_802E6234(handle, param2C);
-                fn_802E6238(handle, param30);
-                fn_802E623C(handle, param34);
+                SetSpuVoiceParam0(handle, param2C);
+                SetSpuVoiceParam1(handle, param30);
+                SetSpuVoiceParam2(handle, param34);
                 SetSpuVoicePitch(handle, pitch);
                 SpuSetVoiceRemotes(handle, remote_mask);
             }
@@ -478,9 +478,9 @@ void VoiceSoundMixer::SetListeners(void* listeners) {
                     else h = p->handle1;
                     if (h) {
                         SetSpuVoiceDepth(h, p->depth);
-                        fn_802E6234(h, p->param2C);
-                        fn_802E6238(h, p->param30);
-                        fn_802E623C(h, p->param34);
+                        SetSpuVoiceParam0(h, p->param2C);
+                        SetSpuVoiceParam1(h, p->param30);
+                        SetSpuVoiceParam2(h, p->param34);
                         SetSpuVoicePitch(h, p->pitch);
                         SpuSetVoiceRemotes(h, p->remote_mask);
                     }

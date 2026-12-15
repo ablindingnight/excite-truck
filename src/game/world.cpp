@@ -286,7 +286,7 @@ WObj** gWorldObjects;
 AnimObj** gWorldAnimObjects;
 
 s32 gLastViewButtonEventCounts[4];
-s32 lbl_80487CF0[4];
+s32 gWorldViewModes[4];
 ViewState gViewCameras[4];
 RaceSetup gWorldRaceSetup;
 f32 gWind[4];  // wind direction and strength
@@ -357,7 +357,7 @@ void WorldBeginCommon(RaceSetup* setup) {
     gWorldUpdated = 0;
     memset(gLastViewButtonEventCounts, 0, sizeof(gLastViewButtonEventCounts));
     for (int i = 0; i < 4; i++) {
-        lbl_80487CF0[i] = 0;
+        gWorldViewModes[i] = 0;
     }
     InitRandomWind();
     gWorldRunning = 1;
@@ -500,9 +500,9 @@ void WorldEndCommon(RaceSetup* setup) {
 
 void EndWorld(RaceSetup* setup) { WorldEndCommon(setup); }
 
-s32 fn_801E7DF0(int i) { return lbl_80487CF0[i]; }
+s32 GetWorldViewMode(int i) { return gWorldViewModes[i]; }
 
-void fn_801E7E04(int i, s32 v) { lbl_80487CF0[i] = v; }
+void SetWorldViewMode(int i, s32 v) { gWorldViewModes[i] = v; }
 
 f32 GetWorldTime(void) { return gWorld->time; }
 

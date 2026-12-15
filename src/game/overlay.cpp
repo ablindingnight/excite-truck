@@ -62,7 +62,7 @@ extern const f32 kGridRowStartDelay = 4.0f;
 struct FrameTimes {
     f32 values[128];  // offset 0x0
     s32 unk200;       // offset 0x200
-    s32 unk204;       // offset 0x204
+    s32 resetTime;    // offset 0x204
     s32 unk208;       // offset 0x208
 };
 
@@ -431,7 +431,7 @@ void ResetFrameTimes(void) {
         gFrameTimes.values[i] = 0.0f;
     }
     gFrameTimes.unk200 = 0;
-    gFrameTimes.unk204 = GetMilliseconds();
+    gFrameTimes.resetTime = GetMilliseconds();
     gFrameTimes.unk208 = 0;
 }
 

@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include "game/strcat.h"
 #include "game/common.h"
+#include "game/eventq.h"
 #include "game/mrender.h"
 #include "game/uidraw.h"
 #include "game/simpletga.h"
@@ -71,13 +72,6 @@ struct Stat {
 };
 
 
-struct CursorState {
-    s32 op;  // offset 0x0
-    s32 x;   // offset 0x4
-    s32 y;   // offset 0x8
-    u32 flags;  // offset 0xC
-    s32 w10;    // offset 0x10
-};
 
 struct Cursor {
     CursorState s;        // offset 0x0
@@ -154,7 +148,6 @@ s32 SetFlyCamGate(void* fn);
 void SetupCameraProjection(f32 a, f32 b, f32 c);
 void DrawPlayerDashRows(int a);
 void FlushDashDrawing(void);
-int PollQueuedEvent(CursorState* c);
 void __register_global_object(void* obj, void* dtor, void* chain);
 }
 

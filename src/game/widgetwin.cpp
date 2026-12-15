@@ -35,14 +35,6 @@ struct WinFade {
     f32 out;  // offset 0x4
 };
 
-struct PadPos {
-    s32 button;  // offset 0x0
-    s32 x;       // offset 0x4
-    s32 y;       // offset 0x8
-    s32 fC;      // offset 0xC
-    s32 f10;     // offset 0x10
-    s32 f14;     // offset 0x14
-};
 
 class Window;
 class Widget;
@@ -58,7 +50,6 @@ void TickWindowWidgets(Window* w);
 void DrawVisibleWidgets(Window* w);
 void SetUIPulseEnabled(int active);
 void DrawWindowContent(Window* win);
-int PollQueuedEvent(PadPos* p);
 void HandleWindowPressRelease(Window* win, s32 x, s32 y);
 void HandleWindowRelease(Window* win, s32 x, s32 y);
 void HandleWindowPress(Window* win, s32 x, s32 y);
@@ -217,12 +208,12 @@ void RenderWidgetWindows(void) {
 }
 
 void PollWindowInput(void) {
-    PadPos p;
+    CursorState p;
     if (PollQueuedEvent(&p)) {
         gPointerX = (s32)(640.0f * (f32)p.x / (f32)gScreenWidth);
         gPointerY = (s32)(480.0f * (f32)p.y / (f32)gScreenHeight);
         if (gActiveWindow) {
-            switch (p.button) {
+            switch (p.op) {
             case 1:
                 HandleWindowPressRelease(gActiveWindow, gPointerX, gPointerY);
                 break;

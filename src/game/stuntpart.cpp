@@ -3,6 +3,7 @@
 // the emitter setup. Names are guesses apart from the allocation tags and file names.
 // Registers world event handlers. Talks to: efxman, partman, event, mrender, world.
 #include "game/common.h"
+#include "game/stuntpart.h"
 #include "game/efxman.h"
 #include "game/efxcar.h"
 #include "game/carmodel.h"
@@ -180,16 +181,7 @@ struct SavedFog {
     f32 c;
 };
 
-struct StuntPowerEv {
-    s32 index;  // offset 0x0
-    f32 power;  // offset 0x4
-    u8 hold;    // offset 0x8
-};
 
-struct StuntSparkEv {
-    s32 index;  // offset 0x0
-    u8 flip;    // offset 0x4
-};
 
 StuntEmitters* gStuntEmittersPtr;
 StuntPart* gStuntParts;

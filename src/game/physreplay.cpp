@@ -116,7 +116,7 @@ struct ReplayEvents {
 
 ReplayEvents gReplayEvents;
 u8 gPhysicsPacketPlayback;
-s32 lbl_8055E6D4;
+s32 gReplayEventArgument;
 Replay* gPhysicsReplay;
 u8* gLastReplayData;
 
@@ -356,7 +356,7 @@ void ProcessReplayData(ReplayObj** list, int n) {
                 if (!h) {
                     break;
                 }
-                frame_before += h(frame_before + 1, lbl_8055E6D4) + 1;
+                frame_before += h(frame_before + 1, gReplayEventArgument) + 1;
             }
         }
         gLastReplayData = start;
@@ -375,7 +375,7 @@ void ResetPhysReplay(void) {
     gReplayEvents.unk204 = 0;
     gPhysicsReplay = 0;
     gPhysicsPacketPlayback = 0;
-    lbl_8055E6D4 = 3;
+    gReplayEventArgument = 3;
 }
 
 void CreateReplay(void) {

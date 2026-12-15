@@ -43,68 +43,6 @@ struct PLink {
     const ValMatrix* g;    // offset 0x18
 };
 
-// Setup records.
-struct PVertDesc {
-    RVec3 pos;  // offset 0x0
-    f32 mass;    // offset 0xC
-    f32 collision_radius;    // offset 0x10
-};
-
-struct PPinDesc {
-    s32 idx;           // offset 0x0
-    const ValMatrix* mtx;   // offset 0x4
-    const RVec3* at;   // offset 0x8: world point, or 0 = the particle's position
-};
-
-struct PSysDesc {
-    PVertDesc* verts;   // offset 0x0
-    PEdgeDesc* edges;   // offset 0x4
-    PPinDesc* pins;     // offset 0x8
-    PLink* links;       // offset 0xC
-    s32 nVerts;         // offset 0x10
-    s32 nEdges;         // offset 0x14
-    s32 nPins;          // offset 0x18
-    s32 nLinks;         // offset 0x1C
-};
-
-class PSys {
-public:
-    PSys(int nPart, int nStick, int nAnchor, int nLink);
-    ~PSys(void);
-    const RVec3& Pos(int i) const { return pos[i]; }  /* Helper name unproven */
-    s32 Count(void) const { return nPart; }
-    u8* mem;            // offset 0x0
-    s32 maxPart;        // offset 0x4
-    s32 maxStick;       // offset 0x8
-    s32 maxAnchor;      // offset 0xC
-    s32 maxLink;        // offset 0x10
-    s32 nPart;          // offset 0x14
-    s32 nStick;         // offset 0x18
-    s32 nAnchor;        // offset 0x1C
-    s32 nLink;          // offset 0x20
-    RVec3* pos;         // offset 0x24
-    RVec3* old;         // offset 0x28
-    RVec3* acc;         // offset 0x2C
-    f32* collision_radii;           // offset 0x30
-    f32* particle_masses;           // offset 0x34
-    s32* free;          // offset 0x38
-    RVec3 gravity;      // offset 0x3C
-    PStick* sticks;     // offset 0x48
-    PAnchor* anchors;   // offset 0x4C
-    PLink* links;       // offset 0x50
-    f32 dt;             // offset 0x54
-    RVec3 org;          // offset 0x58
-    RVec3 up;           // offset 0x64
-};
-
-// The handle panelvol holds: a PSys with nothing added.
-class PSysObj : public PSys {
-public:
-    PSysObj(int nPart, int nStick, int nAnchor, int nLink) : PSys(nPart, nStick, nAnchor, nLink) {}
-    ~PSysObj(void) {}
-};
-
-
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
 void* operator new(size_t size, const char* name);
@@ -195,12 +133,12 @@ static inline void AddStick(PSys* sys, s32 part_a, s32 part_b, f32 extra, f32 st
     stick->stiff = AbsFloat(stiff);
     stick->slack = stiff < -0.001f;
 }
-static inline void AddAnchor(PSys* sys, s32 part_index, const ValMatrix* anchor_frame, const RVec3* local_point) {
+static inline void AddAnchor(PSys* sys, s32 part_index, const ValMatrix* anchor_frame, const ValVec3* local_point) {
     PAnchor* anchor = &sys->anchors[sys->nAnchor++];
     anchor->on = 1;
     anchor->idx = part_index;
     anchor->mtx = anchor_frame;
-    CopyVec(&anchor->local, local_point);
+    CopyVec<ValVec3>(&anchor->local, local_point);
     sys->free[part_index] = 0;
 }
 
@@ -218,7 +156,7 @@ static inline void AddLink(PSys* sys, s32 part_a, s32 part_b, f32 c, const RVec3
 
 // Reconstructed from the target: the name and the split into a helper are unproven.
 // Anchors particle idx to frame m where it now is (at, in world space).
-static inline void AddAnchorAt(PSys* sys, s32 part_index, const ValMatrix* anchor_frame, const RVec3* world_point) {
+static inline void AddAnchorAt(PSys* sys, s32 part_index, const ValMatrix* anchor_frame, const ValVec3* world_point) {
     RVec3 d;
     SubVec(&d, world_point, &anchor_frame->pos);
     // d = transpose of m's rotation applied to d.
@@ -391,7 +329,7 @@ PSysObj* CreatePSysObjFromDesc(const PSysDesc* desc) { return new ("ppsys") PSys
 
 void DeletePSysObj(PSysObj* sys) { delete sys; }
 
-void InitPSys(PSys* sys, int vertex_count, const PVertDesc* vertices, int edge_count, const PEdgeDesc* edges, int pin_count, const PPinDesc* pins) {
+void InitPSys(PSys* sys, int vertex_count, const PanelVert* vertices, int edge_count, const PEdgeDesc* edges, int pin_count, const PPinDesc* pins) {
     int i;
     sys->nPart = 0;
     sys->nStick = 0;
@@ -427,7 +365,7 @@ void InitPSysFromDesc(PSys* sys, const PSysDesc* desc, const void* owner) {
     sys->nAnchor = 0;
     sys->nLink = 0;
     for (i = 0; i < desc->nVerts; i++) {
-        const PVertDesc* vertex = &desc->verts[i];
+        const PanelVert* vertex = &desc->verts[i];
         const ValMatrix* m = (const ValMatrix*)owner;
         RVec3 p;
         Transform(&p, vertex->pos, m);

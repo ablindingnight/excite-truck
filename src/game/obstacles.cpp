@@ -170,10 +170,8 @@ public:
 }  // namespace
 
 extern "C" {
-s32 CreatePSysObj(int nPart, int nStick, int nAnchor);  // ppsys.cpp: new PSysObj
 void NotifyAllListeners(DynamicLink* p);
 void NotifyObstacleImpulse(DynamicLink* p, int a);
-void DeletePSysObj(u8* sys);
 void InitializeObstacleData(Obstacle* ob);
 void VisitObstacleChain(Obstacle* ob, VVisit* visitor);
 void SampleFenceRopePoints(void);
@@ -190,7 +188,7 @@ extern f32 gPhysicsTime;
 Obstacle* gLastChainedObstacle;
 s32 gLastObstacleChainGroup;
 s32 gFencePoleCount;
-s32 gFenceRopeSystem;
+PSysObj* gFenceRopeSystem;
 
 
 // An obstacle placement record (the ".obs" entry the factory is given).
@@ -865,7 +863,7 @@ FencePole::FencePole(void) {
 
 FencePole::~FencePole(void) {
     if (--gFencePoleCount == 0 && gFenceRopeSystem) {
-        DeletePSysObj((u8*)gFenceRopeSystem);
+        DeletePSysObj(gFenceRopeSystem);
         gFenceRopeSystem = 0;
     }
 }
@@ -903,21 +901,10 @@ void CreateObstacleParticles(void) {
 
 
 // Cloth setup records for ppsys.
-struct FenceVert {
-    ValVec3 pos;  // offset 0x0
-    f32 mass;     // offset 0xC
-    f32 collision_radius;     // offset 0x10
-};
 
-struct FencePin {
-    s32 idx;       // offset 0x0
-    ValMatrix* mtx;     // offset 0x4
-    ValVec3* at;    // offset 0x8
-};
 
 extern "C" {
 void SetRagdollShapeParams(u8* ragdoll, f32 r, u32 a, u32 b);
-void InitPSys(s32 sys, int vertex_count, FenceVert* vertices, int edge_count, PEdgeDesc* edges, int pin_count, FencePin* pins);
 
 // Once the last fence pole of the course has registered, builds the rope cloth that joins them: one particle
 // pinned at each pole top, four free particles strung between neighbouring bound poles (slack sticks), and the
@@ -927,9 +914,9 @@ void InitPSys(s32 sys, int vertex_count, FenceVert* vertices, int edge_count, PE
 void FencePole::Reset(void) {
     Obstacle::Reset();
     if (index == gFencePoleCount - 1 && gFenceRopeSystem) {
-        FenceVert verts[320];
+        PanelVert verts[320];
         PEdgeDesc edges[320];
-        FencePin pins[64];
+        PPinDesc pins[64];
         int nv = 0;
         int ne = 0;
         int np = 0;
@@ -946,7 +933,7 @@ void FencePole::Reset(void) {
                 ToWorld(&b, &o->prev->restPose, &o->prev->anchor);
                 for (int j = 0; j < 5; j++) {
                     if (j > 0) {
-                        FenceVert* v = &verts[nv++];
+                        PanelVert* v = &verts[nv++];
                         f32 t = (f32)j / 5.0f;
                         v->pos.x = b.x * (1.0f - t);
                         v->pos.y = b.y * (1.0f - t);
@@ -964,12 +951,12 @@ void FencePole::Reset(void) {
                     e->stiff = -0.5f;
                 }
             }
-            FencePin* pin = &pins[np++];
+            PPinDesc* pin = &pins[np++];
             pin->idx = nv;
             pin->mtx = &o->mtx;
             pin->at = 0;
             o->ropeIndex = nv;
-            FenceVert* v = &verts[nv++];
+            PanelVert* v = &verts[nv++];
             v->pos.x = a.x;
             v->pos.y = a.y;
             v->pos.z = a.z;
@@ -1048,7 +1035,7 @@ void SampleFenceRopePoints(void) {
         RVec3 out[0x13C];
         Fence m;
         s32 n = 0x13C;
-        StepPSysAndGetPoints((PSys*)gFenceRopeSystem, out, &n, RVec3(0.0f, -10000.0f, 0.0f), RVec3(0.0f, 1.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));
+        StepPSysAndGetPoints(gFenceRopeSystem, out, &n, RVec3(0.0f, -10000.0f, 0.0f), RVec3(0.0f, 1.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));
         for (int i = 0; i < gFencePoleCount; i++) {
             FencePole* next;
             FencePole* post;

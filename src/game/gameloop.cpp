@@ -113,8 +113,8 @@ void SetTrackMusicCallbacks(int (*fn)(int), int unk);
 int HandlePopupInput(int key);
 void SetViewTargetCar(int index, int player);
 int PollWorldPlayerButtonEvent(int player, s32* type, s32* arg);
-int fn_801E7DF0(int player);
-void fn_801E7E04(int player, int unk);
+int GetWorldViewMode(int player);
+void SetWorldViewMode(int player, int unk);
 int TutorialAllowsPause(void);
 void ProcessPlayerInput(void);
 #ifdef __MWERKS__
@@ -674,10 +674,10 @@ void DispatchWorldPlayerButtonEvents(void) {
             switch (type) {
             case 3:
                 if (GetCarInfo(GetViewTargetCar(i))->params.state != 3) {
-                    if (fn_801E7DF0(i)) {
-                        fn_801E7E04(i, 0);
+                    if (GetWorldViewMode(i)) {
+                        SetWorldViewMode(i, 0);
                     } else {
-                        fn_801E7E04(i, 3);
+                        SetWorldViewMode(i, 3);
                     }
                 }
                 break;

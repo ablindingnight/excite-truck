@@ -8,6 +8,7 @@
 #include <string.h>
 #include <stdarg.h>
 #include "game/common.h"
+#include "game/eventq.h"
 #include "game/file.h"
 #include "game/ovlayout.h"
 #include "game/mrender.h"
@@ -396,7 +397,6 @@ void DrawGartElemPart(const GartElem* elem, gArtSet* art, int part) {
 }  // extern "C"
 
 extern "C" {
-int PollQueuedEvent(void* ev);               // next mouse event
 f32 CalculateDashTextWidth(const char* text, f32 scale);
 void QueueColoredRectangle(f32 x, f32 y, f32 w, f32 h, u32 color);
 void DrawNiceBox(u32 color, f32 x, f32 y, f32 w, f32 h);
@@ -592,13 +592,6 @@ T* FindIn(const char* name, DynamicSimpleArray<T>* a) {
 
 extern f32 __float_epsilon[];  // FLT_EPSILON (MSL)
 
-struct MouseEvent {
-    s32 type;   // offset 0x0
-    s32 x;      // offset 0x4
-    s32 y;      // offset 0x8
-    u32 flags;  // offset 0xC
-    s32 d;      // offset 0x10
-};
 
 
 // Unit-local (unnamed namespace): retail pools the literals of its in-class inline methods (Save, Edit) with the
@@ -739,7 +732,7 @@ public:
         EditContext* edit_context;
         if (editing) {
             {
-                MouseEvent ev;
+                CursorState ev;
                 while (PollQueuedEvent(&ev)) {
                     edit_context = ctx;
                     ValPoint t = ScreenToLayoutPoint((IPoint*)&ev);
@@ -754,7 +747,7 @@ public:
                             }
                             edit_context->active->handler->Drag(&drag_delta, edit_context->active->target);
                         } else {
-                            if (!edit_context->moved && ev.type == 1) {
+                            if (!edit_context->moved && ev.op == 1) {
                                 edit_context->active->handler->Click();
                             }
                             edit_context->active = 0;
@@ -762,7 +755,7 @@ public:
                     } else {
                         EditRect* top = edit_context->HitTest(p);
                         edit_context->hover = top;
-                        if (top && top->handler && ev.type == 0) {
+                        if (top && top->handler && ev.op == 0) {
                             edit_context->active = top;
                             edit_context->moved = 0;
                         }

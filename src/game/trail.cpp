@@ -5,6 +5,7 @@
 // Talks to: efxman, partman, event, trkefx, mrender, texture.
 #include <string.h>
 #include "game/common.h"
+#include "game/trailevent.h"
 #include "game/efxcar.h"
 
 struct PartSys;
@@ -33,14 +34,6 @@ void* operator new[](size_t size, const char* tag);
 #include "game/mtx33.h"
 #include "game/tscale.h"
 
-struct TrailEvent {
-    ValVec3 pos;     // offset 0x0
-    RVec3 vel;     // offset 0xC
-    RVec3 dir;     // offset 0x18
-    f32 force;    // offset 0x24
-    s32 who;      // offset 0x28
-    s32 surface;  // offset 0x2C
-};
 
 // Ground-mark particle system description.
 struct PaintDesc {

@@ -3,9 +3,46 @@
 
 #include "game/rmtx.h"
 
-// ppsys.cpp's particle systems (ropes, ragdolls, flapping parts). One declaration for every caller; each keeps its
-// system under its own handle type.
-class PSys;
+// Particle systems for ropes, ragdolls and flapping parts.
+struct PStick;
+struct PAnchor;
+struct PLink;
+
+class PSys {
+public:
+    PSys(int nPart, int nStick, int nAnchor, int nLink);
+    ~PSys(void);
+    const RVec3& Pos(int i) const { return pos[i]; }  /* Helper name unproven */
+    s32 Count(void) const { return nPart; }
+    u8* mem;            // offset 0x0
+    s32 maxPart;        // offset 0x4
+    s32 maxStick;       // offset 0x8
+    s32 maxAnchor;      // offset 0xC
+    s32 maxLink;        // offset 0x10
+    s32 nPart;          // offset 0x14
+    s32 nStick;         // offset 0x18
+    s32 nAnchor;        // offset 0x1C
+    s32 nLink;          // offset 0x20
+    RVec3* pos;         // offset 0x24
+    RVec3* old;         // offset 0x28
+    RVec3* acc;         // offset 0x2C
+    f32* collision_radii;           // offset 0x30
+    f32* particle_masses;           // offset 0x34
+    s32* free;          // offset 0x38
+    RVec3 gravity;      // offset 0x3C
+    PStick* sticks;     // offset 0x48
+    PAnchor* anchors;   // offset 0x4C
+    PLink* links;       // offset 0x50
+    f32 dt;             // offset 0x54
+    RVec3 org;          // offset 0x58
+    RVec3 up;           // offset 0x64
+};
+
+class PSysObj : public PSys {
+public:
+    PSysObj(int nPart, int nStick, int nAnchor, int nLink) : PSys(nPart, nStick, nAnchor, nLink) {}
+    ~PSysObj(void) {}
+};
 
 // A distance constraint between two particles in an InitPSys mesh.
 struct PEdgeDesc {
@@ -15,7 +52,42 @@ struct PEdgeDesc {
     f32 stiff;  // offset 0xC: negative = slack
 };
 
+// A particle's initial position, mass and collision radius.
+struct PanelVert {
+    PanelVert(void) {}
+    PanelVert(const ValVec3& p, f32 m, f32 r) : pos(p), mass(m), collision_radius(r) {}
+    RVec3 pos;
+    f32 mass;
+    f32 collision_radius;
+};
+
+// A particle anchored to a moving frame; a null point uses the particle position.
+struct PPinDesc {
+    s32 idx;
+    const ValMatrix* mtx;
+    const ValVec3* at;
+};
+
+// The descriptor prefix of a loaded CarMesh.
+struct PSysDesc {
+    PanelVert* verts;   // offset 0x0
+    PEdgeDesc* edges;   // offset 0x4
+    PPinDesc* pins;     // offset 0x8
+    PLink* links;       // offset 0xC
+    s32 nVerts;         // offset 0x10
+    s32 nEdges;         // offset 0x14
+    s32 nPins;          // offset 0x18
+    s32 nLinks;         // offset 0x1C
+};
+
 extern "C" {
+PSysObj* CreatePSysObj(int nPart, int nStick, int nAnchor);
+PSysObj* CreatePSysObjFromDesc(const PSysDesc* desc);
+void DeletePSysObj(PSysObj* sys);
+void InitPSys(PSys* sys, int vertex_count, const PanelVert* vertices, int edge_count, const PEdgeDesc* edges, int pin_count, const PPinDesc* pins);
+void InitPSysFromDesc(PSys* sys, const PSysDesc* desc, const void* owner);
+void SetPanelVelocity(PSys* sys, const RVec3* vel, const RVec3* center, const RVec3* avel);
+void GetPSysParticles(PSys* sys, s32* part_count, RVec3** pos, RVec3** old);
 // One step under gravity and a push; the last vector is unused. The first one also copies the points out.
 void StepPSysAndGetPoints(PSys* sys, RVec3* out, s32* point_count, const RVec3& org, const RVec3& up, const RVec3& push, const RVec3& unused);
 void StepPSysWithForce(PSys* sys, const RVec3& org, const RVec3& up, const RVec3& push, const RVec3& unused);

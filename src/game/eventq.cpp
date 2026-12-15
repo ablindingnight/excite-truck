@@ -5,16 +5,9 @@
 #include "game/eventq.h"
 #include "game/moduletag.h"
 
-struct QueuedEvent {
-    s32 type;
-    s32 a;
-    s32 b;
-    s32 c;
-    s32 d;
-};
 
 
-QueuedEvent gEventQueue[16];
+CursorState gEventQueue[16];
 s32 gEventQueueHead;  // head
 s32 gEventQueueTail;  // tail
 s32 gMouseX;
@@ -23,7 +16,7 @@ s32 gMouseButtons;
 
 extern "C" {
 
-int PopQueuedEvent(QueuedEvent* out);
+int PopQueuedEvent(CursorState* out);
 
 void ResetEventQueue(void) {
     KeepSystemAlive();
@@ -31,7 +24,7 @@ void ResetEventQueue(void) {
     gEventQueueHead = 0;
 }
 
-int PollQueuedEvent(QueuedEvent* out) {
+int PollQueuedEvent(CursorState* out) {
     KeepSystemAlive();
     return PopQueuedEvent(out);
 }
@@ -44,7 +37,7 @@ void GetMouseState(s32* mouse_x, s32* mouse_y, s32* buttons) {
 
 int IsEventQueueEmpty(void) { return gEventQueueHead == gEventQueueTail; }
 
-int PopQueuedEvent(QueuedEvent* out) {
+int PopQueuedEvent(CursorState* out) {
     if (!IsEventQueueEmpty()) {
         *out = gEventQueue[gEventQueueHead];
         gEventQueueHead = (gEventQueueHead + 1) % 16;

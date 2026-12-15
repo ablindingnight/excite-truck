@@ -7,6 +7,7 @@
 // mirror mode; its input always goes through a Recorder that stores each tick's input for replays.
 // Talks to: carbody, physdriver, aidriver, physics, amaster, options.
 #include "game/common.h"
+#include "game/playertires.h"
 #include "game/csreplay.h"
 #include "game/league.h"
 #include "game/phystask.h"
@@ -992,21 +993,11 @@ void PlayerDriver::Reset(void) {
 }
 
 // Per-player tires (gPlayerTires).
-struct PartXf {
-    f32 pos[3];  // offset 0x0
-    f32 scl[3];  // offset 0xC
-    f32 a;       // offset 0x18
-    f32 b;       // offset 0x1C
-};
 
-struct PlayerRec {
-    char name[0x20];   // offset 0x0
-    PartXf parts[4];   // offset 0x20
-};
 
-extern PlayerRec gPlayerTires[];
+extern PlayerTires gPlayerTires[];
 
-static inline void ResetPart(PartXf* x) {
+static inline void ResetPart(TireState* x) {
     x->pos[0] = x->pos[1] = x->pos[2] = 0.0f;
     x->scl[0] = x->scl[1] = x->scl[2] = 1.0f;
     x->a = 1.0f;

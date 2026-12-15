@@ -2,6 +2,7 @@
 #define GAME_CARBODY_H
 
 #include "game/common.h"
+#include "game/psys.h"
 #include "game/cardrawwheel.h"
 #include "game/respawn.h"
 #include "game/rigid.h"
@@ -350,8 +351,8 @@ public:
     s32 damaged_wheel;                   // offset 0x26B0
     RVec3 push;                  // offset 0x26B4
     CarMesh* mesh;               // offset 0x26C0
-    u8* body_particle_system;                   // offset 0x26C4
-    u8* aerialSys;                   // offset 0x26C8
+    PSysObj* body_particle_system;                   // offset 0x26C4
+    PSysObj* aerialSys;                   // offset 0x26C8
     f32 f26CC;                   // offset 0x26CC
     f32 f26D0;                   // offset 0x26D0
     s32 placement_serial;                   // offset 0x26D4

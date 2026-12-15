@@ -60,7 +60,7 @@ public:
     f32 f208;      // offset 0x208
     f32 f20C;      // offset 0x20C
     f32 f210;      // offset 0x210
-    void* strip;   // offset 0x214
+    PSysObj* strip; // offset 0x214
     f32 lastUsed;  // offset 0x218
     s32 org;       // offset 0x21C: corner indices: origin, then two edges
     s32 e0a;       // offset 0x220
@@ -72,24 +72,8 @@ public:
     RVec3 dir;     // offset 0x26C
 };
 
-struct PanelVert {
-    RVec3 p;  // offset 0x0
-    f32 u;    // offset 0xC
-    f32 v;    // offset 0x10
-};
 
-struct PanelEdge {
-    s32 a;
-    s32 b;
-    s32 c;
-    s32 d;
-};
 
-struct PanelLink {
-    s32 id;
-    const ValMatrix* mtx;
-    s32 c;
-};
 
 struct Vec3C {
     Vec3C(void);
@@ -104,7 +88,7 @@ extern f32 gPhysicsTickAlpha;    // tick alpha
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
 // DUMP_DATA kPanelEdges {s32,s32,s32,s32}
-static const PanelEdge kPanelEdges[6] = {
+static const PEdgeDesc kPanelEdges[6] = {
 #include "dumpdata/kPanelEdges.inc"
 };
 void* operator new(size_t size, const char* name);
@@ -120,10 +104,6 @@ extern "C" {
 inline f32 SquareFloat(f32 x) { return x * x; }
 void SetRMtxIdentity(ValMatrix* m);
 
-void* CreatePSysObj(int verts, int edges, int links);
-void DeletePSysObj(void* sys);
-void InitPSys(void* sys, int vertex_count, PanelVert* vertices, int edge_count, const PanelEdge* edges, int pin_count, PanelLink* pins);
-void SetPanelVelocity(void* sys, const RVec3* vel, const RVec3* center, const RVec3* avel);
 int GetGroundAt(s16* h, RVec3* p, RVec3* n, s32* id);
 
 }
@@ -266,7 +246,7 @@ static inline void SetupPanel(PanelVol* panel, RigidBody* car, s32 part, const R
     panel->avel.Set(0.0f, 0.0f, 0.0f);
     ResetGroundHint(GetVolumeGroundHint(panel));
     PanelVert verts[4];
-    PanelEdge edges[6] = {
+    PEdgeDesc edges[6] = {
         {0, 1, 0, 0}, {1, 3, 0, 0}, {3, 2, 0, 0}, {2, 0, 0, 0}, {0, 3, 0, 0}, {1, 2, 0, 0},
     };
     RVec3 a;
@@ -290,22 +270,22 @@ static inline void SetupPanel(PanelVol* panel, RigidBody* car, s32 part, const R
     }
     for (i = 0; i < 4; i++) {
         RVec3 c((i & xb) ? a.x : b.x, (i & yb) ? a.y : b.y, (i & zb) ? a.z : b.z);
-        TransformPointByMtx(&verts[i].p, c, &m);
-        verts[i].u = Lb(10.0f);
-        verts[i].v = In(5.0f);
+        TransformPointByMtx(&verts[i].pos, c, &m);
+        verts[i].mass = Lb(10.0f);
+        verts[i].collision_radius = In(5.0f);
     }
     RVec3 pts[4];
     for (int k = 0; k < 4; k++) {
-        pts[k] = verts[k].p;
+        pts[k] = verts[k].pos;
     }
     ValMatrix frame;
     CalculatePanelMatrix(panel, &frame, pts);
     CalculateRelativeTransform(&panel->rest, &m, &frame);
-    PanelLink links[2];
+    PPinDesc links[2];
     for (i = 0; i < n; ids++, i++) {
-        links[i].id = *ids;
+        links[i].idx = *ids;
         links[i].mtx = ((RaceCarRec*)car)->Mtx();
-        links[i].c = 0;
+        links[i].at = 0;
     }
     InitPSys(panel->strip, 4, verts, 6, edges, n, links);
     av = GetBodyAngVel(car);
@@ -448,7 +428,7 @@ void PanelVol::Update(void) {
     pos = p;
     dir = nrm;
     RVec3 pts[8];
-    StepPSysAndGetPoints((PSys*)strip, pts, &n, p, nrm, f, t);
+    StepPSysAndGetPoints(strip, pts, &n, p, nrm, f, t);
     int i;
     for (i = 0; i < n; i++) {
         RVec3 a = pts[i];

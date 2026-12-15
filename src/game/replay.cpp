@@ -70,7 +70,7 @@ ILayout* LoadOverlayLayout(const char* name);
 void StartReplayAndPauseAwards(void);
 void EndReplayAndResumeAwards(void);
 int HasEarnedGrade(void);
-void fn_801E7E04(int a, int b);
+void SetWorldViewMode(int a, int b);
 int IsPlaybackFinished(void);
 void SelectNextViewCar(int unk);
 void fn_801E882C(void);
@@ -621,7 +621,7 @@ void RunReplay(void) {
         selection = 1;
     }
     ResetOverlaysForReplay();
-    fn_801E7E04(0, 0);
+    SetWorldViewMode(0, 0);
     GetMilliseconds();
     while (!exiting || frames < 60) {
         BuildReplayActions();

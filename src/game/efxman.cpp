@@ -94,7 +94,7 @@ void FreeValueTable(EfxTable* table);
 void CopyWithUnderscores(char* buf, int size, const char* s);
 void DrawBoostAreas(void);
 int FindJointMatrixByName(s32 model, const char* name, void** out);
-int fn_801E7DF0(int a);
+int GetWorldViewMode(int a);
 int ViewShowsCarBody(int view);
 s32 GetCarSecondLodModel(CarModel* model);
 f32 GetWheelTireRadius(void* model, int wheel_index);
@@ -204,7 +204,7 @@ void* operator new[](size_t size, const char* name);
 extern f32 __float_epsilon[];    // FLT_EPSILON
 
 
-u8 lbl_8055F6BC;
+u8 gEfxSecondaryPassEnabled;
 s32 gEfxCallbackCount;      // callback count
 EfxInfo* gEfxCarTable;
 u32 gEfxRandomSeed;      // random seed
@@ -261,7 +261,7 @@ void LoadAllEffects(void* a) {
     InitializeParticleEffects();
     InitializeStuntEffects();
     SortParticleSystems();
-    lbl_8055F6BC = fn_801E7DF0(0) > 1;
+    gEfxSecondaryPassEnabled = GetWorldViewMode(0) > 1;
     SetRandomSeed(0);
 }
 
@@ -342,7 +342,7 @@ void UpdateAllEfx(void) {
 
 void DrawTrackObjectEffects(int mode) {
     if (mode == 1) {
-        if (lbl_8055F6BC) {
+        if (gEfxSecondaryPassEnabled) {
             DrawSkidMarks();
         }
     } else {
@@ -362,7 +362,7 @@ void DrawRaceGroundMarkings(int) {
 }
 
 void DrawAllEfx(int mode) {
-    if (mode != 1 || lbl_8055F6BC) {
+    if (mode != 1 || gEfxSecondaryPassEnabled) {
         DrawCarLightEffects(mode);
         DrawArenaEffects();
         DrawLapBanner();

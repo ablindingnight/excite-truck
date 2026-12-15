@@ -1904,7 +1904,7 @@ void UpdateAiControlsForState(AIDriver* driver) {
     }
 }
 
-void fn_801967FC(AIDriver* driver) {
+void FinishAiDriverUpdate(AIDriver* driver) {
     driver->talk.follower_count = 0;
     if (driver->onOffsetLine) {
         driver->f254 *= 0.98f * 0.98f;
@@ -1970,7 +1970,7 @@ void UpdateAiDrivers(void) {
         UpdateAiControlsForState(full.cars[k]);
     }
     for (k = 0; k < full.count; k++) {
-        fn_801967FC(full.cars[k]);
+        FinishAiDriverUpdate(full.cars[k]);
     }
     for (k = 0; k < gAiDriverList.count; k++) {
         gAiDriverList.items[k]->v48();

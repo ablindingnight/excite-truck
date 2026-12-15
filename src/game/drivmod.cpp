@@ -25,7 +25,6 @@
 extern "C" {
 int FindJointMatrixByName(u8* skel, const char* name, ValMatrix** bone);
 void FreeJoint(u8* p);
-void DeletePSysObj(u8* p);
 void ReleaseBoneSet(u8* p);
 }
 
@@ -69,23 +68,11 @@ struct DBone {
 };
 
 // Particle-system descriptors (ppsys.cpp).
-struct DVertDesc {
-    DVertDesc(void) {}
-    DVertDesc(const ValVec3& p, f32 a, f32 b) : pos(p), mass(a), collision_radius(b) {}
-    ValVec3 pos;  // offset 0x0
-    f32 mass;    // offset 0xC
-    f32 collision_radius;    // offset 0x10
-};
 
-struct DPinDesc {
-    s32 idx;           // offset 0x0
-    const ValMatrix* mtx;   // offset 0x4
-    const ValVec3* at;   // offset 0x8
-};
 
 // The driver model: its ragdoll, model, skeleton and the bike helpers it hangs from.
 struct DriverModel {
-    u8* sys;         // offset 0x0, the ragdoll particle system
+    PSysObj* sys;    // offset 0x0, the ragdoll particle system
     u8 active;       // offset 0x4
     s32 model;       // offset 0x8
     u8* skel;        // offset 0xC
@@ -112,8 +99,6 @@ u8* GetModelBoneSet(s32 model);
 void CopyBoneSet(u8* skel, DBone* out, int* n);
 void GetJointPosition(ValVec3* out, u8* helper);
 void GetJointMatrix(ValMatrix* out, u8* helper);
-u8* CreatePSysObj(int nPart, int nStick, int nAnchor);
-void InitPSys(u8* sys, int nv, const DVertDesc* v, int ne, const PEdgeDesc* e, int np, const DPinDesc* p);
 }
 void* operator new(size_t size, const char* name);
 
@@ -221,23 +206,23 @@ DriverModel* CreateFullBodyDriverModel(const char* name, u8* skel, u8* opt) {
     driver_model->body.pos.z = driver_model->body.pos.z + off.z;
     driver_model->rest = driver_model->body;
     GetJointMatrix(&driver_model->wheelMtx, driver_model->wheel);
-    DVertDesc verts[7] = {
-        DVertDesc(lhip, 1.0f, 1.0f),
-        DVertDesc(lknee, 1.0f, 1.0f),
-        DVertDesc(lfoot, 1.0f, 1.0f),
-        DVertDesc(rhip, 1.0f, 1.0f),
-        DVertDesc(rknee, 1.0f, 1.0f),
-        DVertDesc(rfoot, 1.0f, 1.0f),
-        DVertDesc(pelvis, 1.0f, 1.0f),
+    PanelVert verts[7] = {
+        PanelVert(lhip, 1.0f, 1.0f),
+        PanelVert(lknee, 1.0f, 1.0f),
+        PanelVert(lfoot, 1.0f, 1.0f),
+        PanelVert(rhip, 1.0f, 1.0f),
+        PanelVert(rknee, 1.0f, 1.0f),
+        PanelVert(rfoot, 1.0f, 1.0f),
+        PanelVert(pelvis, 1.0f, 1.0f),
     };
     PEdgeDesc edges[6] = {
         {0, 1, 0.0f, 0.0f}, {1, 2, 0.0f, 0.0f}, {3, 4, 0.0f, 0.0f},
         {4, 5, 0.0f, 0.0f}, {1, 6, -0.5f, 0.1f}, {4, 6, -0.5f, 0.1f},
     };
-    DPinDesc pins[5] = {
+    PPinDesc pins[5] = {
         {0, &driver_model->rest, 0}, {2, &driver_model->wheelMtx, &left_hand}, {3, &driver_model->rest, 0}, {5, &driver_model->wheelMtx, &right_hand}, {6, &driver_model->body, 0},
     };
-    u8* sys = CreatePSysObj(7, 6, 5);
+    PSysObj* sys = CreatePSysObj(7, 6, 5);
     InitPSys(sys, 7, verts, 6, edges, 5, pins);
     driver_model->sys = sys;
     driver_model->fC4 = 0.0f;
@@ -294,23 +279,23 @@ DriverModel* CreateDriverModel(const char* name, u8* skel, u8* opt) {
     driver_model->body.pos.z = driver_model->body.pos.z + off.z;
     driver_model->rest = driver_model->body;
     GetJointMatrix(&driver_model->wheelMtx, driver_model->wheel);
-    DVertDesc verts[7] = {
-        DVertDesc(left_shoulder, 1.0f, 1.0f),
-        DVertDesc(lmid, 1.0f, 1.0f),
-        DVertDesc(left_hand, 1.0f, 1.0f),
-        DVertDesc(right_shoulder, 1.0f, 1.0f),
-        DVertDesc(rmid, 1.0f, 1.0f),
-        DVertDesc(right_hand, 1.0f, 1.0f),
-        DVertDesc(chest, 1.0f, 1.0f),
+    PanelVert verts[7] = {
+        PanelVert(left_shoulder, 1.0f, 1.0f),
+        PanelVert(lmid, 1.0f, 1.0f),
+        PanelVert(left_hand, 1.0f, 1.0f),
+        PanelVert(right_shoulder, 1.0f, 1.0f),
+        PanelVert(rmid, 1.0f, 1.0f),
+        PanelVert(right_hand, 1.0f, 1.0f),
+        PanelVert(chest, 1.0f, 1.0f),
     };
     PEdgeDesc edges[6] = {
         {0, 1, 0.0f, 0.0f}, {1, 2, 0.0f, 0.0f}, {3, 4, 0.0f, 0.0f},
         {4, 5, 0.0f, 0.0f}, {1, 6, -0.5f, 0.1f}, {4, 6, -0.5f, 0.1f},
     };
-    DPinDesc pins[5] = {
+    PPinDesc pins[5] = {
         {0, &driver_model->rest, 0}, {2, &driver_model->wheelMtx, 0}, {3, &driver_model->rest, 0}, {5, &driver_model->wheelMtx, 0}, {6, &driver_model->body, 0},
     };
-    u8* sys = CreatePSysObj(7, 6, 5);
+    PSysObj* sys = CreatePSysObj(7, 6, 5);
     InitPSys(sys, 7, verts, 6, edges, 5, pins);
     driver_model->sys = sys;
     driver_model->fC4 = 0.0f;
@@ -552,7 +537,7 @@ void DrawDriverModel(DriverModel* d, const CarDrawState* car, int show) {
     MulM(&rest.rot.x.x, &body.rot.x.x, &rot.x.x);
     d->rest.pos = d->body.pos;
     ComputeJointWorldMatrix(&d->wheelMtx, d->wheel, &m);
-    StepPSysAndGetPoints((PSys*)d->sys, (RVec3*)pts, &cnt, RVec3(0.0f, -1000.0f, 0.0f), RVec3(0.0f, 1.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));
+    StepPSysAndGetPoints(d->sys, (RVec3*)pts, &cnt, RVec3(0.0f, -1000.0f, 0.0f), RVec3(0.0f, 1.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));
     n = 32;
     CopyBoneSet(d->skel, bones, &n);
     // Retail builds this pose and never reads it (its user was stripped): the compiler splits it into one home
