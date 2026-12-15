@@ -318,8 +318,8 @@ void AchClearSession(void) {
 }
 
 void AchMerge(AchStats* dst, const AchStats* src) {
-    const AchModelStat* s;
-    AchModelStat* d;
+    const AchModelStat* src_model;
+    AchModelStat* dst_model;
     u32 i;
     int found;
     int empty;
@@ -328,26 +328,26 @@ void AchMerge(AchStats* dst, const AchStats* src) {
     for (i = 0; i < NUM_CATEGORIES; i++) {
         dst->totals[i] += src->totals[i];
     }
-    for (i = 0, s = src->models; i < NUM_MODELS; i++, s++) {
+    for (i = 0, src_model = src->models; i < NUM_MODELS; i++, src_model++) {
         found = FALSE;
         empty = -1;
-        for (j = 0, d = dst->models; !found && j < NUM_MODELS; d++, j++) {
-            if (empty < 0 && d->name[0] == '\0') {
+        for (j = 0, dst_model = dst->models; !found && j < NUM_MODELS; dst_model++, j++) {
+            if (empty < 0 && dst_model->name[0] == '\0') {
                 empty = j;
-            } else if (strcasecmp(d->name, s->name) == 0) {
+            } else if (strcasecmp(dst_model->name, src_model->name) == 0) {
                 found = TRUE;
-                s32* out = d->values;
-                const s32* in = s->values;
+                s32* out = dst_model->values;
+                const s32* src_stat = src_model->values;
                 int n = 2;
                 while (n--) {
-                    *out += *in;
+                    *out += *src_stat;
                     ++out;
-                    ++in;
+                    ++src_stat;
                 }
             }
         }
         if (!found) {
-            memcpy(&dst->models[empty], s, sizeof(AchModelStat));
+            memcpy(&dst->models[empty], src_model, sizeof(AchModelStat));
         }
     }
 }
@@ -362,10 +362,10 @@ void AchClearRace(void) {
 }
 
 void AchCommitSession(void) {
-    AchStats* p = &s_profiles[IdentGetCurrentSlot()];
+    AchStats* profile = &s_profiles[IdentGetCurrentSlot()];
 
-    AchMerge(p, &s_session);
-    AchMerge(p, &s_race);
+    AchMerge(profile, &s_session);
+    AchMerge(profile, &s_race);
     AchClearSession();
     IdentMarkSlotUsed();
 }
@@ -449,11 +449,11 @@ s32 AchGetLevelCount(int category) {
 s32 AchGetModelStat(int category, const char* model) {
     const char* name = GetBaseChassisName(model);
     s32 total = 0;
-    AchStats* p = &s_profiles[IdentGetCurrentSlot()];
+    AchStats* profile = &s_profiles[IdentGetCurrentSlot()];
 
     for (u32 i = 0; i < NUM_MODELS; i++) {
-        if (strcasecmp(p->models[i].name, name) == 0) {
-            total += p->models[i].values[category];
+        if (strcasecmp(profile->models[i].name, name) == 0) {
+            total += profile->models[i].values[category];
         }
     }
     for (u32 i = 0; i < NUM_MODELS; i++) {

@@ -72,7 +72,7 @@ public:
     virtual int Key(int key) { return 0; }   // 0x58
     virtual int Unk5C(void) { return 0; }
 
-    void Finish(int r);
+    void Finish(int result);
 
     s32 x;      // offset 0x4
     s32 y;      // offset 0x8

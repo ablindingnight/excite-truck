@@ -178,7 +178,7 @@ class ImagePrefix : public UIImage {  /* Class name unproven */
 public:
     ImagePrefix(const char* path);  // "aimg"
     virtual ~ImagePrefix(void);
-    virtual void Draw(int x, int y, int unused, unsigned int frame);
+    virtual void Draw(int x, int y, int unused, unsigned int p_frame);
     virtual void Rect(int first, int second, int* left, int* top, int* right, int* bottom);
     virtual void Extra(void) {}  /* Helper name unproven */
     virtual int Frames(void) { return 1; }
@@ -190,7 +190,7 @@ class AnimationPrefix : public UIImage {  /* Class name unproven */
 public:
     AnimationPrefix(const char* path, int width, int height);  // "iimg"
     virtual ~AnimationPrefix(void);
-    virtual void Draw(int x, int y, int unused, unsigned int frame);
+    virtual void Draw(int x, int y, int unused, unsigned int p_frame);
     virtual void Rect(int first, int second, int* left, int* top, int* right, int* bottom);
     virtual int Hit(int x, int y, int testX, int testY);
     virtual int Frames(void);

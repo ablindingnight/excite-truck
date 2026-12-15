@@ -99,11 +99,11 @@ void SaveVolumeDashVolumes(void) {
     UpdateDashSoundVolume();
 }
 
-void MoveVolumeDashSelection(int arg0) {
-    int value = (gVolumeDashSelection + arg0 + 3) % 3;
+void MoveVolumeDashSelection(int step) {
+    int value = (gVolumeDashSelection + step + 3) % 3;
     gVolumeDashSelection = value;
     if (value == 2 && CanSelectSdMusicVolume() == 0)
-        gVolumeDashSelection = (gVolumeDashSelection + arg0 + 3) % 3;
+        gVolumeDashSelection = (gVolumeDashSelection + step + 3) % 3;
     UpdateUIPulse(1);
     gVolumeDashRightTime = 0.0f;
     gVolumeDashLeftTime = 0.0f;
@@ -351,10 +351,10 @@ void UpdateVolumeDash(void) {
         MoveVolumeDashSelection(-1);
 }
 
-int HandleVolumeDashKey(int arg0) {
+int HandleVolumeDashKey(int key) {
     int var_r31 = 1;
 
-    switch (arg0) {
+    switch (key) {
     case kKeyUp:
         MoveVolumeDashSelection(-1);
         break;
@@ -414,14 +414,14 @@ int HandleVolumeDashKey(int arg0) {
     case 0x58:
     case kKeyEnter:
         if (gVolumeDashKeyCallback != 0 && gVolumeDashSelection == 2) {
-            ((void (*)(int, int))gVolumeDashKeyCallback)(gVolumeDashSelection, arg0);
+            ((void (*)(int, int))gVolumeDashKeyCallback)(gVolumeDashSelection, key);
             SaveVolumeDashVolumes();
             break;
         }
         return 0;
     case 0x53:
         if (gVolumeDashKeyCallback != 0) {
-            ((void (*)(int, int))gVolumeDashKeyCallback)(gVolumeDashSelection, arg0);
+            ((void (*)(int, int))gVolumeDashKeyCallback)(gVolumeDashSelection, key);
             SaveVolumeDashVolumes();
         }
         break;
@@ -439,9 +439,9 @@ int HandleVolumeDashKey(int arg0) {
 }
 extern void *gVolumeDashKeyCallback;
 extern void *gVolumeDashDrawCallback;
-void SetVolumeDashCallbacks(void *arg0, void *arg1) {
-    gVolumeDashKeyCallback = arg0;
-    gVolumeDashDrawCallback = arg1;
+void SetVolumeDashCallbacks(void *key_callback, void *draw_callback) {
+    gVolumeDashKeyCallback = key_callback;
+    gVolumeDashDrawCallback = draw_callback;
 }
 
 extern char gVolumeDashOpen;

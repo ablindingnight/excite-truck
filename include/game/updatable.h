@@ -6,7 +6,7 @@
 #include "game/common.h"
 
 class Updatable;
-extern "C" void RegisterUpdatable(Updatable* u);  // register (updlist.cpp)
+extern "C" void RegisterUpdatable(Updatable* updatable);  // register (updlist.cpp)
 
 class Updatable {
 public:

@@ -234,8 +234,8 @@ void DrawCenteredText(const char* s);
 int ValueFileLoadHumanReadable(const char* txt, const char* val, const char* qrs);
 void PhysicsUpdate(void);
 u8* GetRaceCarRec(int car);
-void PlaceCarOnGround(void* a, void* b, const f32* dir);
-void PlaceCarOnLine(CarPlace* p, LineFollower* f, f32 side, f32 dist);
+void PlaceCarOnGround(void* placement, void* pos, const f32* dir);
+void PlaceCarOnLine(CarPlace* placement, LineFollower* follower, f32 side, f32 dist);
 void StopInterludeSong(void);
 void fn_8020C8FC(void);
 int GetUITextHeight(void);
@@ -442,10 +442,10 @@ void LoadInterlude(const char* name);
 void TransposeMat3(Mat3* m);
 void BuildInterludeEditorMenus(void);
 void SetInterludeTextInput(int on);
-void WriteInterludeEvent(const InterludeEvent* e, int fd);
-const char* GetNthPackedString(const char* s, int n);
-void DrawInterludeText(int x, int y, const char* s, int color);
-void DrawInterludeEventDetails(const InterludeEvent* e, int x, int y, int h);
+void WriteInterludeEvent(const InterludeEvent* event, int fd);
+const char* GetNthPackedString(const char* strings, int n);
+void DrawInterludeText(int x, int y, const char* text, int color);
+void DrawInterludeEventDetails(const InterludeEvent* event, int x, int y, int h);
 
 f32 PowInt(int n, f32 x) {
     f32 r = 1.0f;
@@ -481,7 +481,7 @@ int FloatsNearlyEqual(f32 a, f32 b) { return (f32)__fabs(a - b) <= __float_epsil
 
 f32 RadiansToDegrees(f32 x) { return 180.0f * x / 3.1415927f; }
 
-int IsInterludeCarInMask(u32 mask, int i) { return (mask & (1 << i)) != 0; }
+int IsInterludeCarInMask(u32 mask, int car) { return (mask & (1 << car)) != 0; }
 
 f32 gInterludeDuration = 30.0f;  // interlude duration
 
@@ -535,22 +535,22 @@ u32 ParseWhoList(const char* list) {
     char buf[256];
     strcpy(buf, list);
     char* start = buf;
-    char* p = start;
+    char* token_end = start;
     u32 mask = 0;
     for (;;) {
         int done = 0;
-        while (*p != ' ' && *p != '\0') {
-            p++;
+        while (*token_end != ' ' && *token_end != '\0') {
+            token_end++;
         }
-        if (*p == '\0') {
+        if (*token_end == '\0') {
             done = 1;
         }
-        *p = '\0';
+        *token_end = '\0';
         mask |= ParseWhoName(start);
         if (done) {
             break;
         }
-        start = ++p;
+        start = ++token_end;
     }
     return mask;
 }
@@ -564,16 +564,16 @@ int GetSingleCarFromMask(u32 mask) {
     return -1;
 }
 
-void PlaceInterludeCar(CarPlace* p, f32 h, f32 yaw) {
-    IdealFollower* t = GetUtilCenterline();
-    IdealPoint* n;
-    for (n = t->line->start; n && n->type; n = n->next) {
+void PlaceInterludeCar(CarPlace* placement, f32 line_offset, f32 yaw) {
+    IdealFollower* centerline = GetUtilCenterline();
+    IdealPoint* start_point;
+    for (start_point = centerline->line->start; start_point && start_point->type; start_point = start_point->next) {
     }
-    f32 y = n ? n->dist : 0.0f;
-    PlaceCarOnLine(p, t, 0.0f, y + h);
+    f32 y = start_point ? start_point->dist : 0.0f;
+    PlaceCarOnLine(placement, centerline, 0.0f, y + line_offset);
     Mat3 r;
     Mat3FromEuler(&r, RVec3(0.0f, yaw, 0.0f));
-    Mat3Mul(&p->place.basis, &r, &p->place.basis);
+    Mat3Mul(&placement->place.basis, &r, &placement->place.basis);
 }
 
 void PlaceCarWithYaw(void* a, void* b, f32 ang) {
@@ -607,28 +607,28 @@ int CompareInterludeEvents(const void* pa, const void* pb) {
     return 1;
 }
 
-void RemoveInterludeEvent(int i) {
-    memset(&gInterludeActionList[i], 0, sizeof(InterludeEvent));
-    gInterludeActionList[i].time = -999.0f;
+void RemoveInterludeEvent(int event_index) {
+    memset(&gInterludeActionList[event_index], 0, sizeof(InterludeEvent));
+    gInterludeActionList[event_index].time = -999.0f;
     qsort(gInterludeActionList, gInterludeEventCount, sizeof(InterludeEvent), CompareInterludeEvents);
     gInterludeEventCount--;
 }
 
 InterludeEvent* AddInterludeEvent(void) {
-    InterludeEvent* e = &gInterludeActionList[gInterludeEventCount++];
+    InterludeEvent* event = &gInterludeActionList[gInterludeEventCount++];
     if (gGlobalEventTimeOn) {
-        e->time = gInterludeGlobalEventTime;
+        event->time = gInterludeGlobalEventTime;
     } else {
-        e->time = TruncateToHundredths(GetInterludeTime());
+        event->time = TruncateToHundredths(GetInterludeTime());
     }
     int order = 0;
     for (int i = 0; i < gInterludeEventCount - 1; i++) {
-        if (FloatsNearlyEqual(e->time, gInterludeActionList[i].time) && gInterludeActionList[i].order > order) {
+        if (FloatsNearlyEqual(event->time, gInterludeActionList[i].time) && gInterludeActionList[i].order > order) {
             order = gInterludeActionList[i].order;
         }
     }
-    e->order = order + 1;
-    return e;
+    event->order = order + 1;
+    return event;
 }
 
 ValueNodeV* GetInterludeEventNode(void) { return (ValueNodeV*)GetEvent(GetPhysicsRaceOpts()->event)->node; }
@@ -661,21 +661,21 @@ void LoadInterlude(const char* name) {
         GamePanic("Interlude: Couldn't find interlude file %s!!!", name);
         return;
     }
-    ValueTable* vt = LoadValueTable(name);
+    ValueTable* value_table = LoadValueTable(name);
     const char* table = gInterludeNameOverride ? (const char*)gInterludeNameOverride
                         : GetInterludeEventNode()->Has("interlude_name") ? GetInterludeEventNode()->GetValue("interlude_name")
                                                                : GetEventTypeName(GetPhysicsRaceOpts()->type);
-    if (!vt->HasChild(table)) {
+    if (!value_table->HasChild(table)) {
         DebugPrint("interlude: can't find %s", table);
         table = "default";
     }
-    if (!vt->HasChild(table)) {
+    if (!value_table->HasChild(table)) {
         DebugPrint("interlude: can't find %s", table);
-        FreeValueTable(vt);
+        FreeValueTable(value_table);
         GamePanic("Interlude: Couldn't find interlude %s in val file %s!!!", table, name);
         return;
     }
-    ValueNode* root = vt->FindChild(table);
+    ValueNode* root = value_table->FindChild(table);
     gInterludeDuration = root->GetFloat("duration");
     int order = 0;
     for (int i = 0;; i++) {
@@ -689,53 +689,53 @@ void LoadInterlude(const char* name) {
         if (gInterludeEventCount >= 64) {
             GamePanic("intrlude: too many events!");
         }
-        InterludeEvent* e = &gInterludeActionList[gInterludeEventCount++];
+        InterludeEvent* event = &gInterludeActionList[gInterludeEventCount++];
         int type = node->GetEnum("type", gInterludeEventTypeNames);
-        e->type = type;
-        e->time = TruncateToHundredths(node->GetFloat("t", last));
-        e->time = TruncateToHundredths(e->time + node->GetFloat("dt", 0.0f));
-        if (!FloatsNearlyEqual(e->time, last)) {
+        event->type = type;
+        event->time = TruncateToHundredths(node->GetFloat("t", last));
+        event->time = TruncateToHundredths(event->time + node->GetFloat("dt", 0.0f));
+        if (!FloatsNearlyEqual(event->time, last)) {
             order = 0;
         }
-        order = e->order = node->GetInt("order", order + 1);
-        last = e->time;
+        order = event->order = node->GetInt("order", order + 1);
+        last = event->time;
         switch (type) {
         case kIlEventDebug:
-            strncpy(((DebugEvent*)e)->msg, node->GetValue("msg"), 0x17);
+            strncpy(((DebugEvent*)event)->msg, node->GetValue("msg"), 0x17);
             break;
         case kIlEventCamera: {
-            CamEvent* c = (CamEvent*)e;
+            CamEvent* camera_event = (CamEvent*)event;
             f32 fov = node->GetFloat("fov", 90.0f);
-            c->fov = 0.017453292f * fov;
+            camera_event->fov = 0.017453292f * fov;
             const ValVec3& o = node->GetVec3("origin");
-            c->origin.x = o.x;
-            c->origin.y = o.y;
-            c->origin.z = o.z;
+            camera_event->origin.x = o.x;
+            camera_event->origin.y = o.y;
+            camera_event->origin.z = o.z;
             // Bound here, not in a helper: retail keeps this result right below o's on the stack.
             const ValVec3& dir = node->GetVec3("dir");
-            SetRotVec(&c->rot, dir);
-            c->v = node->GetVec3Or("v", ValV3(0.0f, 0.0f, 0.0f));
-            c->av = node->GetVec3Or("av", ValV3(0.0f, 0.0f, 0.0f));
-            c->end = TruncateToHundredths(c->time + node->GetFloat("duration", 9999.0f));
-            c->accel = node->GetBool("accel", 1);
-            c->target = GetSingleCarFromMask(ParseWhoList(node->GetString("who", "nobody")));
-            c->camType = GetEnumOr(node, "camera_type", gInterludeCameraTypeNames, 0);
-            c->interpType = GetEnumOr(node, "interp_type", gInterludeInterpTypeNames, 1);
-            c->interpTime = node->GetFloat("interp_time", 0.0f);
+            SetRotVec(&camera_event->rot, dir);
+            camera_event->v = node->GetVec3Or("v", ValV3(0.0f, 0.0f, 0.0f));
+            camera_event->av = node->GetVec3Or("av", ValV3(0.0f, 0.0f, 0.0f));
+            camera_event->end = TruncateToHundredths(camera_event->time + node->GetFloat("duration", 9999.0f));
+            camera_event->accel = node->GetBool("accel", 1);
+            camera_event->target = GetSingleCarFromMask(ParseWhoList(node->GetString("who", "nobody")));
+            camera_event->camType = GetEnumOr(node, "camera_type", gInterludeCameraTypeNames, 0);
+            camera_event->interpType = GetEnumOr(node, "interp_type", gInterludeInterpTypeNames, 1);
+            camera_event->interpTime = node->GetFloat("interp_time", 0.0f);
             break;
         }
         case kIlEventEffect:  // no fields to read (retail's jump table sends 2 straight to the loop step, not to the default)
             break;
         case kIlEventSound: {
-            SoundEvent* s = (SoundEvent*)e;
-            s->sample = node->GetInt("sample", -1);
-            s->soundType = GetEnumOr(node, "sound_type", gInterludeSoundTypeNames, 0);
-            s->overlap = node->GetBool("overlap", 1);
-            s->imm = node->GetBool("immediate", 0);
+            SoundEvent* sound_event = (SoundEvent*)event;
+            sound_event->sample = node->GetInt("sample", -1);
+            sound_event->soundType = GetEnumOr(node, "sound_type", gInterludeSoundTypeNames, 0);
+            sound_event->overlap = node->GetBool("overlap", 1);
+            sound_event->imm = node->GetBool("immediate", 0);
             break;
         }
         case kIlEventTeleport: {
-            TeleportEvent* t = (TeleportEvent*)e;
+            TeleportEvent* t = (TeleportEvent*)event;
             t->speed = node->GetFloat("speed", 0.0f);
             strcpy(t->who, node->GetString("who", "all"));
             t->mask = ParseWhoList(t->who);
@@ -768,7 +768,7 @@ void LoadInterlude(const char* name) {
             break;
         }
         case kIlEventThink: {
-            ThinkEvent* t = (ThinkEvent*)e;
+            ThinkEvent* t = (ThinkEvent*)event;
             strcpy(t->who, node->GetString("who", "all"));
             t->mask = ParseWhoList(t->who);
             strcpy(t->except, node->GetString("except", "nobody"));
@@ -786,25 +786,25 @@ void LoadInterlude(const char* name) {
             break;
         }
         case kIlEventWait: {
-            WaitEvent* w = (WaitEvent*)e;
-            w->kind = node->GetEnum("what", gInterludeWhatNames);
-            strcpy(w->who, node->GetString("who", "all"));
-            w->mask = ParseWhoList(w->who);
-            strcpy(w->except, node->GetString("except", "nobody"));
-            w->mask &= ~ParseWhoList(w->except);
-            switch (w->kind) {
+            WaitEvent* wait_event = (WaitEvent*)event;
+            wait_event->kind = node->GetEnum("what", gInterludeWhatNames);
+            strcpy(wait_event->who, node->GetString("who", "all"));
+            wait_event->mask = ParseWhoList(wait_event->who);
+            strcpy(wait_event->except, node->GetString("except", "nobody"));
+            wait_event->mask &= ~ParseWhoList(wait_event->except);
+            switch (wait_event->kind) {
             case kIlWhatCrossPt: {
-                w->pt = node->GetVec3("pt");  // a plain temporary (retail: below the bound results)
+                wait_event->pt = node->GetVec3("pt");  // a plain temporary (retail: below the bound results)
                 break;
             }
             default:
-                GamePanic("interlude: unhandled wait type %d", w->kind);
+                GamePanic("interlude: unhandled wait type %d", wait_event->kind);
                 break;
             }
             break;
         }
         case kIlEventText: {
-            TextEvent* t = (TextEvent*)e;
+            TextEvent* t = (TextEvent*)event;
             strncpy(t->text, node->GetValue("msg"), 0x1FF);
             strncpy(t->title, node->GetString("title", ""), 0xFF);
             break;
@@ -815,7 +815,7 @@ void LoadInterlude(const char* name) {
         }
     }
     DebugPrint("intrlude: %d events", gInterludeEventCount);
-    FreeValueTable(vt);
+    FreeValueTable(value_table);
 }
 
 void ClearInterludeState(void) {
@@ -857,11 +857,11 @@ void ResetInterlude(void) {
     gInterludeDone = 0;
     gInterludeTimeOffset = 0.0f;
     memset(&gInterludePlayer, 0, sizeof(gInterludePlayer));
-    PlayerState* s = &gInterludePlayer;
-    s->play.rot.Identity();
-    s->play.fov = 1.5707964f;
-    s->prev.Identity();
-    s->prevFov = 1.5707964f;
+    PlayerState* player_state = &gInterludePlayer;
+    player_state->play.rot.Identity();
+    player_state->play.fov = 1.5707964f;
+    player_state->prev.Identity();
+    player_state->prevFov = 1.5707964f;
     gInterludeMessage.time = -999.0f;
     gInterludeMessage.title = 0;
     if (gInterludeEventCount == 0) {
@@ -928,7 +928,7 @@ void SetCarBrake(ICar* car, f32 brake);  // brake
 void SetCarClutchEngagement(ICar* car, f32 engagement);
 void SetCarHandbrake(ICar* car, f32 handbrake);
 void fn_8018ADEC(ICar* car);
-void SampleIdealLineAhead(LineFollower* f, f32 d, V2* outPos, V2* outDir, f32* outSpeed, void* outIl);
+void SampleIdealLineAhead(LineFollower* follower, f32 distance, V2* outPos, V2* outDir, f32* outSpeed, void* outIl);
 f32 CalculateCatchupAcceleration(IMotion* m);
 }
 
@@ -947,9 +947,9 @@ void PhysicsFadeOutResume(void);
 void SpuPlayBankSpeech(u32 sample, int a);
 void PlayInterludeSong(u32 sample);
 int CarTypeIsReal(int type, RaceOpts* car);
-void InitCarStart(Respawn* pose, int car, s32 player);
+void InitCarStart(Respawn* respawn, int car, s32 mode);
 RaceLen* GetLeague(int i);
-void fn_801B8048(CarPlace* p, LineFollower* line, f32 lat, f32 along);
+void fn_801B8048(CarPlace* placement, LineFollower* follower, f32 side, f32 dist);
 void ResetTrailer(int car);
 }
 
@@ -992,25 +992,25 @@ void debug_event(void) {
     }
     pl = &place;
     while (!blocked && gInterludeEventIndex < gInterludeEventCount) {
-        InterludeEvent* e = &gInterludeActionList[gInterludeEventIndex];
-        if (!(t >= e->time)) {
+        InterludeEvent* event = &gInterludeActionList[gInterludeEventIndex];
+        if (!(t >= event->time)) {
             break;
         }
         gInterludeEventIndex++;
-        switch (e->type) {
+        switch (event->type) {
         case kIlEventWait: {
-            WaitEvent* w = (WaitEvent*)e;
-            switch (w->kind) {
+            WaitEvent* wait_event = (WaitEvent*)event;
+            switch (wait_event->kind) {
             case kIlWhatCrossPt:
                 blocked = 1;
                 for (int i = 0; i < gInterludeCarCount; i++) {
-                    if (IsInterludeCarInMask(w->mask, i)) {
+                    if (IsInterludeCarInMask(wait_event->mask, i)) {
                         ICar* car = (ICar*)GetRaceCarRec(i);
                         if (car) {
                             ValVec3 d;
-                            d.x = car->frame.origin.x - w->pt.x;
-                            d.y = car->frame.origin.y - w->pt.y;
-                            d.z = car->frame.origin.z - w->pt.z;
+                            d.x = car->frame.origin.x - wait_event->pt.x;
+                            d.y = car->frame.origin.y - wait_event->pt.y;
+                            d.z = car->frame.origin.z - wait_event->pt.z;
                             if (PSVECDotProduct(&d, &car->heading) > 0.1f) {
                                 blocked = 0;
                             }
@@ -1019,38 +1019,38 @@ void debug_event(void) {
                 }
                 break;
             default:
-                GamePanic("intrlude: unhandled wait type %d", w->kind);
+                GamePanic("intrlude: unhandled wait type %d", wait_event->kind);
                 break;
             }
             break;
         }
         case kIlEventDebug: {
-            DebugEvent* d = (DebugEvent*)e;
+            DebugEvent* d = (DebugEvent*)event;
             DebugPrint("debug_event: %s", d->msg);
             PhobPrint("%s", d->msg);
             break;
         }
         case kIlEventCamera: {
-            CamEvent* c = (CamEvent*)e;
-            CamPlay* p = &gInterludePlayer.play;
-            p->start = c->time;
-            p->end = c->end;
-            p->origin.x = c->origin.x;
-            p->origin.y = c->origin.y;
-            p->origin.z = c->origin.z;
-            p->rot = c->rot;
-            p->v.x = c->v.x;
-            p->v.y = c->v.y;
-            p->v.z = c->v.z;
-            p->av.x = c->av.x;
-            p->av.y = c->av.y;
-            p->av.z = c->av.z;
-            p->fov = c->fov;
-            p->accel = c->accel;
-            p->target = c->target;
-            p->camType = c->camType;
-            p->interpType = c->interpType;
-            p->interpTime = c->interpTime;
+            CamEvent* camera_event = (CamEvent*)event;
+            CamPlay* camera_play = &gInterludePlayer.play;
+            camera_play->start = camera_event->time;
+            camera_play->end = camera_event->end;
+            camera_play->origin.x = camera_event->origin.x;
+            camera_play->origin.y = camera_event->origin.y;
+            camera_play->origin.z = camera_event->origin.z;
+            camera_play->rot = camera_event->rot;
+            camera_play->v.x = camera_event->v.x;
+            camera_play->v.y = camera_event->v.y;
+            camera_play->v.z = camera_event->v.z;
+            camera_play->av.x = camera_event->av.x;
+            camera_play->av.y = camera_event->av.y;
+            camera_play->av.z = camera_event->av.z;
+            camera_play->fov = camera_event->fov;
+            camera_play->accel = camera_event->accel;
+            camera_play->target = camera_event->target;
+            camera_play->camType = camera_event->camType;
+            camera_play->interpType = camera_event->interpType;
+            camera_play->interpTime = camera_event->interpTime;
             break;
         }
         case kIlEventEffect:
@@ -1064,7 +1064,7 @@ void debug_event(void) {
             }
             break;
         case kIlEventSound: {
-            SoundEvent* snd = (SoundEvent*)e;
+            SoundEvent* snd = (SoundEvent*)event;
             switch (snd->soundType) {
             case kIlSoundSpeech:
                 SpuPlayBankSpeech(snd->sample, 0);
@@ -1089,7 +1089,7 @@ void debug_event(void) {
             break;
         }
         case kIlEventTeleport: {
-            TeleportEvent* tp = (TeleportEvent*)e;
+            TeleportEvent* tp = (TeleportEvent*)event;
             int k = 0;
             int i;
             for (i = 0; i < gInterludeCarCount; i++) {
@@ -1162,32 +1162,32 @@ void debug_event(void) {
             break;
         }
         case kIlEventThink: {
-            ThinkEvent* th = (ThinkEvent*)e;
-            AIOrder* o = gInterludeCarOrders;
-            for (int i = 0; i < gInterludeCarCount; o++, i++) {
-                if (IsInterludeCarInMask(th->mask, i)) {
-                    o->kind = th->kind;
-                    o->param = th->param;
-                    o->speed = th->speed;
-                    o->x = th->x;
-                    o->z = th->z;
+            ThinkEvent* think_event = (ThinkEvent*)event;
+            AIOrder* order = gInterludeCarOrders;
+            for (int i = 0; i < gInterludeCarCount; order++, i++) {
+                if (IsInterludeCarInMask(think_event->mask, i)) {
+                    order->kind = think_event->kind;
+                    order->param = think_event->param;
+                    order->speed = think_event->speed;
+                    order->x = think_event->x;
+                    order->z = think_event->z;
                 }
             }
             break;
         }
         case kIlEventText: {
-            TextEvent* tx = (TextEvent*)e;
-            gInterludeMessage.title = tx->text;
-            gInterludeMessage.text = tx->title;
+            TextEvent* text_event = (TextEvent*)event;
+            gInterludeMessage.title = text_event->text;
+            gInterludeMessage.text = text_event->title;
             gInterludeMessage.time = gPhysicsTime;
             break;
         }
         default:
-            DebugPrint("interlude: unhandled event type %d", e->type);
+            DebugPrint("interlude: unhandled event type %d", event->type);
             break;
         }
         if (blocked) {
-            gInterludeTimeOffset -= t - e->time;
+            gInterludeTimeOffset -= t - event->time;
             gInterludeEventIndex--;
             return;
         }
@@ -1198,13 +1198,13 @@ void debug_event(void) {
 void UpdateInterludeAiOrders(void) {
     f32 orderSpeed;
     if (gInterludeActive) {
-        AIOrder* o = gInterludeCarOrders;
-        for (int i = 0; i < 8; i++, o++) {
+        AIOrder* order = gInterludeCarOrders;
+        for (int i = 0; i < 8; i++, order++) {
             ICar* car = (ICar*)GetRaceCarRec(i);
             if (!car) {
                 return;
             }
-            f32 speed = o->speed;
+            f32 speed = order->speed;
             SetCarHandbrake(car, 0.0f);
             SetCarClutchEngagement(car, 1.0f);
             fn_8018ADEC(car);
@@ -1214,31 +1214,31 @@ void UpdateInterludeAiOrders(void) {
             pos.x = car->pos.x;
             pos.y = car->pos.z;
             line->Update(&pos);
-            if (o->kind != kIlHowDonut && o->kind != kIlHowPark) {
+            if (order->kind != kIlHowDonut && order->kind != kIlHowPark) {
                 int ahead = 1;
                 IV2 tgt(0.0f, 0.0f);
-                if (o->param > 1) {
-                    ahead = o->param;
+                if (order->param > 1) {
+                    ahead = order->param;
                 }
                 ICar* lead = (ICar*)GetRaceCarRec((i + gInterludeCarCount - ahead) % gInterludeCarCount);
-                if (o->kind == kIlHowTarget) {
-                    tgt.x = o->x;
-                    tgt.y = o->z;
-                } else if (o->kind == kIlHowLine || o->kind == kIlHowLineFollow) {
-                    f32 d = o->z;
+                if (order->kind == kIlHowTarget) {
+                    tgt.x = order->x;
+                    tgt.y = order->z;
+                } else if (order->kind == kIlHowLine || order->kind == kIlHowLineFollow) {
+                    f32 d = order->z;
                     if (5.0f > d) {
                         d = 5.0f;
                     }
                     IV2 dir;
                     SampleIdealLineAhead(line, d, &tgt, &dir, 0, 0);
-                    f32 k = o->x;
+                    f32 k = order->x;
                     tgt.x += dir.x * k;
                     tgt.y += dir.y * k;
                 } else {
                     tgt.x = lead->pos.x;
                     tgt.y = lead->pos.z;
                     IV2 side(car->side.x, car->side.z);
-                    f32 k = o->x;
+                    f32 k = order->x;
                     tgt.x += side.x * k;
                     tgt.y += side.y * k;
                 }
@@ -1250,14 +1250,14 @@ void UpdateInterludeAiOrders(void) {
                 to.z = tgt.y;
                 f32 side = PSVECDotProduct(&to, &car->side);
                 SetCarSteerInput(car, ClampSigned(0.1f * side + 0.9f * -car->yawRate));
-                if (o->kind == kIlHowFollow || o->kind == kIlHowLineFollow) {
+                if (order->kind == kIlHowFollow || order->kind == kIlHowLineFollow) {
                     ValVec3 rel;
                     rel.x = lead->pos.x - car->pos.x;
                     rel.y = lead->pos.y - car->pos.y;
                     rel.z = lead->pos.z - car->pos.z;
-                    f32 gap = PSVECDotProduct(&rel, &car->fwd) - o->z;
+                    f32 gap = PSVECDotProduct(&rel, &car->fwd) - order->z;
                     f32 carSpeed = car->speed;
-                    f32 a = 0.5f + (o->speed - carSpeed);
+                    f32 a = 0.5f + (order->speed - carSpeed);
                     IMotion m;
                     m.p2 = 0.0f;
                     f32 leadSpeed = lead->speed;
@@ -1269,21 +1269,21 @@ void UpdateInterludeAiOrders(void) {
                     f32 r = CalculateCatchupAcceleration(&m);
                     SetCarThrottle(car, Clamp01(10.0f * r));
                     SetCarBrake(car, Clamp01(-r));
-                    orderSpeed = o->speed;
+                    orderSpeed = order->speed;
                     f32 leadNow = lead->speed;
                     f32 base = leadNow + 0.5f * (orderSpeed - leadNow);
                     if (gap > 0.0f) {
-                        speed = base + 0.5f * (gap * o->speed);
+                        speed = base + 0.5f * (gap * order->speed);
                     } else {
-                        speed = base + 2.0f * (gap * o->speed);
+                        speed = base + 2.0f * (gap * order->speed);
                     }
                 }
             }
-            if (o->kind == kIlHowDonut) {
+            if (order->kind == kIlHowDonut) {
                 SetCarThrottle(car, 1.0f);
                 SetCarBrake(car, 0.0f);
-                SetCarSteerInput(car, ClampSigned(o->x));
-            } else if (o->kind != kIlHowFollow && o->kind != kIlHowLineFollow) {
+                SetCarSteerInput(car, ClampSigned(order->x));
+            } else if (order->kind != kIlHowFollow && order->kind != kIlHowLineFollow) {
                 f32 cur = car->speed;
                 if (!((f32)__fabs(speed) <= __float_epsilon[0])) {
                     SetCarThrottle(car, Clamp01(0.5f * (speed - cur)));
@@ -1316,7 +1316,7 @@ struct CamListen {
 
 extern "C" {
 void TransformPointByMtx(ValVec3* out, const ValVec3* p, const ValMatrix* m);
-void SetSoundListener(CamListen* l, int a);
+void SetSoundListener(CamListen* listener, int i);
 }
 
 
@@ -1349,7 +1349,7 @@ static inline void AddRotated(ValVec3* acc, const ValVec3* in, Mat3* m) {
     acc->z += d.z;
 }
 
-int ApplyInterludeCamera(CamView* v, int idx) {
+int ApplyInterludeCamera(CamView* view, int idx) {
     if (idx == 0) {
         gInterludeResetFrames++;
     }
@@ -1369,13 +1369,13 @@ int ApplyInterludeCamera(CamView* v, int idx) {
     if (!lbl_8055E819) {
         lbl_8055E819 = 1;
     }
-    memset(v, 0, sizeof(CamView));
+    memset(view, 0, sizeof(CamView));
     int car = GetPlayerCarIndex(idx);
     if (gInterludePlayer.play.target >= 0) {
         car = gInterludePlayer.play.target;
     }
-    ICar* c = (ICar*)GetRaceCarRec(car);
-    v->flags |= 5;
+    ICar* camera_car = (ICar*)GetRaceCarRec(car);
+    view->flags |= 5;
     f32 dt;
     if (GetInterludeTime() > gInterludePlayer.play.end) {
         dt = gInterludePlayer.play.end - gInterludePlayer.play.start;
@@ -1390,50 +1390,50 @@ int ApplyInterludeCamera(CamView* v, int idx) {
             dt = e * len;
         }
     }
-    v->pose.origin.x = gInterludePlayer.play.origin.x;
-    v->pose.origin.y = gInterludePlayer.play.origin.y;
-    v->pose.origin.z = gInterludePlayer.play.origin.z;
-    v->pose.basis = gInterludePlayer.play.rot;
+    view->pose.origin.x = gInterludePlayer.play.origin.x;
+    view->pose.origin.y = gInterludePlayer.play.origin.y;
+    view->pose.origin.z = gInterludePlayer.play.origin.z;
+    view->pose.basis = gInterludePlayer.play.rot;
     ValVec3 move;
     move.x = gInterludePlayer.play.v.x * dt;
     move.y = gInterludePlayer.play.v.y * dt;
     move.z = gInterludePlayer.play.v.z * dt;
-    AddRotated(&v->pose.origin, &move, &v->pose.basis);
+    AddRotated(&view->pose.origin, &move, &view->pose.basis);
     ValVec3 turn;
     turn.x = gInterludePlayer.play.av.x * dt;
     turn.y = gInterludePlayer.play.av.y * dt;
     turn.z = gInterludePlayer.play.av.z * dt;
     Mat3 r;
     SetRotVec(&r, turn);
-    MultiplyMat3(&v->pose.basis, &r, &v->pose.basis);
+    MultiplyMat3(&view->pose.basis, &r, &view->pose.basis);
     if (gInterludePlayer.play.target >= 0) {
         PlainValMatrix rel;
-        rel = v->pose;
+        rel = view->pose;
         ValMatrix f;
         switch (gInterludePlayer.play.camType) {
         case kIlCamWorld:
             f.Identity();
             break;
         case kIlCamStart:
-            f = c->pose.place;
+            f = camera_car->pose.place;
             break;
         case kIlCamCar:
-            f = c->frame;
+            f = camera_car->frame;
             break;
         default:
             GamePanic("intrlude: unknown camtype %d", gInterludePlayer.play.camType);
             break;
         }
         if (gInterludePlayer.play.camType != kIlCamStart) {
-            TransformPointByMtx(&v->pose.origin, &rel.origin, &f);
-            Mat3Mul(&v->pose.basis, &rel.basis, &f.basis);
+            TransformPointByMtx(&view->pose.origin, &rel.origin, &f);
+            Mat3Mul(&view->pose.basis, &rel.basis, &f.basis);
         } else {
-            v->pose.origin = f.origin;
+            view->pose.origin = f.origin;
             // The frame's rotation is taken into a local first: retail forms its address before MulM's first
             // alias test branches (an address written in the call is only formed where the second test needs it).
             const Mat3* fm = &f.basis;
-            MultiplyMat3(&v->pose.basis, &rel.basis, fm);
-            AddRotated(&v->pose.origin, &rel.origin, &v->pose.basis);
+            MultiplyMat3(&view->pose.basis, &rel.basis, fm);
+            AddRotated(&view->pose.origin, &rel.origin, &view->pose.basis);
         }
     }
     if (!(FAbs(gInterludePlayer.play.interpTime) <= __float_epsilon[0]) && dt < gInterludePlayer.play.interpTime) {
@@ -1441,25 +1441,25 @@ int ApplyInterludeCamera(CamView* v, int idx) {
         if (gInterludePlayer.play.interpType == kInterpHermite) {
             u = Ease(u);
         }
-        BlendInterludeCameras(&v->pose, &gInterludePlayer.prev, &v->pose, u);
+        BlendInterludeCameras(&view->pose, &gInterludePlayer.prev, &view->pose, u);
         gInterludePlayer.play.fov = gInterludePlayer.prevFov + u * (gInterludePlayer.play.fov - gInterludePlayer.prevFov);
     } else {
-        gInterludePlayer.prev = v->pose;
+        gInterludePlayer.prev = view->pose;
         f32 fovv = gInterludePlayer.play.fov;
         gInterludePlayer.prevFov = fovv;
     }
-    v->fov = gInterludePlayer.play.fov;
-    gInterludeLastCamPoses[idx] = v->pose;
-    gInterludeCarHeadings[idx] = c->heading;
-    v->car = car;
-    v->modeA = 0xB;
-    v->modeB = 0xB;
-    v->carId = c->id;
-    CamListen l;
-    l.car = car;
-    l.pose = &gInterludeLastCamPoses[idx];
-    l.heading = &gInterludeCarHeadings[idx];
-    SetSoundListener(&l, 0);
+    view->fov = gInterludePlayer.play.fov;
+    gInterludeLastCamPoses[idx] = view->pose;
+    gInterludeCarHeadings[idx] = camera_car->heading;
+    view->car = car;
+    view->modeA = 0xB;
+    view->modeB = 0xB;
+    view->carId = camera_car->id;
+    CamListen listener;
+    listener.car = car;
+    listener.pose = &gInterludeLastCamPoses[idx];
+    listener.heading = &gInterludeCarHeadings[idx];
+    SetSoundListener(&listener, 0);
     return 1;
 }
 
@@ -1486,22 +1486,22 @@ void UpdateInterludeMessage(void) {
             gInterludeMessage.title = 0;
             gInterludeMessage.text = 0;
         } else {
-            const char* s = msg->text;
-            if (strlen(s)) {
-                DrawCenteredTextWithBackground(s);
+            const char* message_text = msg->text;
+            if (strlen(message_text)) {
+                DrawCenteredTextWithBackground(message_text);
             }
-            s = gInterludeMessage.title;
-            if (strlen(s)) {
-                DrawCenteredText(s);
+            message_text = gInterludeMessage.title;
+            if (strlen(message_text)) {
+                DrawCenteredText(message_text);
             }
         }
     }
 }
 
-int FindCarNearPoint(const ValVec3* p) {
+int FindCarNearPoint(const ValVec3* point) {
     int found = -1;
     for (int i = 0; i < gInterludeCarCount; i++) {
-        if (PSVECSquareDistance((const Vec*)(GetRaceCarRec(i) + 0x60), p) < 2.25f) {
+        if (PSVECSquareDistance((const Vec*)(GetRaceCarRec(i) + 0x60), point) < 2.25f) {
             found = i;
             break;
         }
@@ -1543,14 +1543,14 @@ static inline void RotToAxisAngle(const Mat3* m, ValVec3* out) {
     }
 }
 
-static inline void InitCameraEvent(CamEvent* e, PlainValMatrix* cur) {
-    e->fov = gInterludeCameraFov;
-    e->origin.x = cur->origin.x;
-    e->origin.y = cur->origin.y;
-    e->origin.z = cur->origin.z;
-    e->rot = cur->basis;
-    e->end = e->time + gInterludeCamTransitionTime;
-    e->accel = 1;
+static inline void InitCameraEvent(CamEvent* camera_event, PlainValMatrix* cur) {
+    camera_event->fov = gInterludeCameraFov;
+    camera_event->origin.x = cur->origin.x;
+    camera_event->origin.y = cur->origin.y;
+    camera_event->origin.z = cur->origin.z;
+    camera_event->rot = cur->basis;
+    camera_event->end = camera_event->time + gInterludeCamTransitionTime;
+    camera_event->accel = 1;
     if (gInterludeCamTransitionTime > 0.01f) {
         Mat3 inv;
         PlainValMatrix rel;  // the destination pose in the current camera's frame (one 0x30 object in retail)
@@ -1558,22 +1558,22 @@ static inline void InitCameraEvent(CamEvent* e, PlainValMatrix* cur) {
         TransposeMat3(&inv);
         Mat3Mul(&rel.basis, &gInterludeCameraEnd.basis, &inv);
         InverseTransformPoint(&rel.origin, &gInterludeCameraEnd.origin, (const f32*)cur);
-        RotToAxisAngle(&rel.basis, &e->av);
+        RotToAxisAngle(&rel.basis, &camera_event->av);
         f32 inv1 = 1.0f / gInterludeCamTransitionTime;
-        e->av.x *= inv1;
-        e->av.y *= inv1;
-        e->av.z *= inv1;
+        camera_event->av.x *= inv1;
+        camera_event->av.y *= inv1;
+        camera_event->av.z *= inv1;
         f32 inv2 = 1.0f / gInterludeCamTransitionTime;
-        e->v.x = rel.origin.x * inv2;
-        e->v.y = rel.origin.y * inv2;
-        e->v.z = rel.origin.z * inv2;
+        camera_event->v.x = rel.origin.x * inv2;
+        camera_event->v.y = rel.origin.y * inv2;
+        camera_event->v.z = rel.origin.z * inv2;
     } else {
-        e->av.x = 0.0f;
-        e->av.y = 0.0f;
-        e->av.z = 0.0f;
-        e->v.x = 0.0f;
-        e->v.y = 0.0f;
-        e->v.z = 0.0f;
+        camera_event->av.x = 0.0f;
+        camera_event->av.y = 0.0f;
+        camera_event->av.z = 0.0f;
+        camera_event->v.x = 0.0f;
+        camera_event->v.y = 0.0f;
+        camera_event->v.z = 0.0f;
     }
 }
 
@@ -1581,10 +1581,10 @@ static inline void InitCameraEvent(CamEvent* e, PlainValMatrix* cur) {
 // stored as linear and angular velocities in the current camera's frame.
 void AddInterludeCameraEvent(void) {
     gInterludeCamTransitionTime = atof(gInterludeInputLine);
-    CamEvent* e = (CamEvent*)AddInterludeEvent();
-    e->type = 1;
-    InitCameraEvent(e, &gInterludeCameraStart);
-    sprintf(gInterludeStatusLine, "Camera added at %.2f seconds", e->time);
+    CamEvent* camera_event = (CamEvent*)AddInterludeEvent();
+    camera_event->type = 1;
+    InitCameraEvent(camera_event, &gInterludeCameraStart);
+    sprintf(gInterludeStatusLine, "Camera added at %.2f seconds", camera_event->time);
     qsort(gInterludeActionList, gInterludeEventCount, sizeof(InterludeEvent), CompareInterludeEvents);
     SetInterludeTextInput(0);
 }
@@ -1605,17 +1605,17 @@ void TransposeMat3(Mat3* m) {
 void CancelInterludeEditorMenu(void) { SetInterludeTextInput(0); }
 
 void AddInterludeFadeEvent(void) {
-    InterludeEvent* e = AddInterludeEvent();
-    e->type = 2;
-    sprintf(gInterludeStatusLine, "Fadeout added at %.2f seconds", e->time);
+    InterludeEvent* fade_event = AddInterludeEvent();
+    fade_event->type = 2;
+    sprintf(gInterludeStatusLine, "Fadeout added at %.2f seconds", fade_event->time);
     qsort(gInterludeActionList, gInterludeEventCount, sizeof(InterludeEvent), CompareInterludeEvents);
 }
 
 void AddInterludeTextEvent(void) {
-    TextEvent* e = (TextEvent*)AddInterludeEvent();
-    e->type = 7;
-    strncpy(e->text, gInterludeInputLine, 0x1FF);
-    sprintf(gInterludeStatusLine, "Text message added at %.2f seconds", e->time);
+    TextEvent* text_event = (TextEvent*)AddInterludeEvent();
+    text_event->type = 7;
+    strncpy(text_event->text, gInterludeInputLine, 0x1FF);
+    sprintf(gInterludeStatusLine, "Text message added at %.2f seconds", text_event->time);
     qsort(gInterludeActionList, gInterludeEventCount, sizeof(InterludeEvent), CompareInterludeEvents);
     SetInterludeTextInput(0);
 }
@@ -1686,9 +1686,9 @@ void SetInterludeEventTime(void) {
         }
         InterludeEvent* events = gInterludeActionList;
         const int index = gSelectedInterludeEvent;
-        CamEvent* e = AsCameraEvent(events, index);
-        if (e->type == kIlEventCamera) {
-            e->end = t + (e->end - events[index].time);
+        CamEvent* camera_event = AsCameraEvent(events, index);
+        if (camera_event->type == kIlEventCamera) {
+            camera_event->end = t + (camera_event->end - events[index].time);
         }
         gInterludeActionList[gSelectedInterludeEvent].time = TruncateToHundredths(t);
         gInterludeActionList[gSelectedInterludeEvent].order = order + 1;
@@ -1699,13 +1699,13 @@ void SetInterludeEventTime(void) {
 
 void ShiftInterludeEventTimes(void) {
     if (gInterludeEventCount > 0) {
-        f32 d = atof(gInterludeInputLine);
+        f32 time_shift = atof(gInterludeInputLine);
         int i = gSelectedInterludeEvent;
-        if (d + gInterludeActionList[i].time < 0.0f) {
+        if (time_shift + gInterludeActionList[i].time < 0.0f) {
             sprintf(gInterludeStatusLine, "Invalid time change!!!");
         } else {
             for (; i < gInterludeEventCount; i++) {
-                gInterludeActionList[i].time = TruncateToHundredths(d + gInterludeActionList[i].time);
+                gInterludeActionList[i].time = TruncateToHundredths(time_shift + gInterludeActionList[i].time);
             }
             qsort(gInterludeActionList, gInterludeEventCount, sizeof(InterludeEvent), CompareInterludeEvents);
         }
@@ -1729,22 +1729,22 @@ void SetInterludeSample(void) {
 
 void AddInterludeSoundEvent(void) {
     char buf[16];
-    SoundEvent* e = (SoundEvent*)AddInterludeEvent();
-    e->type = 3;
-    e->imm = gInterludeSoundImmediate;
-    e->overlap = gInterludeSoundOverlap;
-    e->soundType = gInterludeSoundMusic != 0;
+    SoundEvent* sound_event = (SoundEvent*)AddInterludeEvent();
+    sound_event->type = 3;
+    sound_event->imm = gInterludeSoundImmediate;
+    sound_event->overlap = gInterludeSoundOverlap;
+    sound_event->soundType = gInterludeSoundMusic != 0;
     if (gInterludeSoundRandom) {
-        e->sample = -1;
+        sound_event->sample = -1;
     } else {
-        e->sample = gInterludeSoundSample;
+        sound_event->sample = gInterludeSoundSample;
     }
     if (gInterludeSoundRandom) {
         strcpy(buf, "RANDOM");
     } else {
         sprintf(buf, "%u", gInterludeSoundSample);
     }
-    sprintf(gInterludeStatusLine, "Sound sample %s added at %.2f seconds", buf, e->time);
+    sprintf(gInterludeStatusLine, "Sound sample %s added at %.2f seconds", buf, sound_event->time);
     qsort(gInterludeActionList, gInterludeEventCount, sizeof(InterludeEvent), CompareInterludeEvents);
 }
 
@@ -1855,34 +1855,34 @@ static inline f32 Angle(const IV2& b, const IV2& a) {
 void AddInterludeTeleportEvent(void) {
     gInterludeTeleportSpeed = Mph((f32)atof(gInterludeInputLine));
     SetInterludeTextInput(0);
-    TeleportEvent* e = (TeleportEvent*)AddInterludeEvent();
-    e->type = 4;
-    e->where = gInterludeTeleportWhere;
-    strcpy(e->who, gInterludeWaitWho);
-    strcpy(e->except, gInterludeWaitExcept);
-    e->mask = ParseWhoList(e->who);
-    e->mask &= ~ParseWhoList(e->except);
-    e->speed = gInterludeTeleportSpeed;
-    switch (e->where) {
+    TeleportEvent* teleport_event = (TeleportEvent*)AddInterludeEvent();
+    teleport_event->type = 4;
+    teleport_event->where = gInterludeTeleportWhere;
+    strcpy(teleport_event->who, gInterludeWaitWho);
+    strcpy(teleport_event->except, gInterludeWaitExcept);
+    teleport_event->mask = ParseWhoList(teleport_event->who);
+    teleport_event->mask &= ~ParseWhoList(teleport_event->except);
+    teleport_event->speed = gInterludeTeleportSpeed;
+    switch (teleport_event->where) {
     case kIlWhereStart:
-        e->yaw = 0.0f;
-        e->pt = XZ(gInterludeTeleportOffset);
+        teleport_event->yaw = 0.0f;
+        teleport_event->pt = XZ(gInterludeTeleportOffset);
         break;
     case kIlWhereWorldPt:
     {
-        e->pt = XZ(gInterludeTeleportPoint);
-        e->offset = XZ(gInterludeTeleportOffset);
-        e->offset -= e->pt;
+        teleport_event->pt = XZ(gInterludeTeleportPoint);
+        teleport_event->offset = XZ(gInterludeTeleportOffset);
+        teleport_event->offset -= teleport_event->pt;
         IV2 dir = XZ(gInterludeTeleportFacePoint) - XZ(gInterludeTeleportPoint);
-        e->yaw = Angle(IV2(0.0f, 1.0f), dir);
+        teleport_event->yaw = Angle(IV2(0.0f, 1.0f), dir);
         break;
     }
     case kIlWhereEntry:
     default:
-        GamePanic("Interlude Editor: I'm not set up to handle where type %d", e->where);
+        GamePanic("Interlude Editor: I'm not set up to handle where type %d", teleport_event->where);
         break;
     }
-    sprintf(gInterludeStatusLine, "Added teleport to (%.2f, %.2f) at %.2f", gInterludeTeleportPoint.x, gInterludeTeleportPoint.z, e->time);
+    sprintf(gInterludeStatusLine, "Added teleport to (%.2f, %.2f) at %.2f", gInterludeTeleportPoint.x, gInterludeTeleportPoint.z, teleport_event->time);
     ResetInterludeEntry();
     qsort(gInterludeActionList, gInterludeEventCount, sizeof(InterludeEvent), CompareInterludeEvents);
 }
@@ -1913,17 +1913,17 @@ void SetWaitExcept(void) {
 
 void AddInterludeWaitEvent(void) {
     gInterludePicking = 0;
-    WaitEvent* e = (WaitEvent*)AddInterludeEvent();
-    e->type = 6;
-    e->kind = gInterludeWaitKind;
-    strcpy(e->who, gInterludeWaitWho);
-    strcpy(e->except, gInterludeWaitExcept);
-    e->mask = ParseWhoList(e->who);
-    e->mask &= ~ParseWhoList(e->except);
-    e->pt.x = gInterludeCursor.x;
-    e->pt.y = gInterludeCursor.y;
-    e->pt.z = gInterludeCursor.z;
-    sprintf(gInterludeStatusLine, "Added wait at %.2f", e->time);
+    WaitEvent* wait_event = (WaitEvent*)AddInterludeEvent();
+    wait_event->type = 6;
+    wait_event->kind = gInterludeWaitKind;
+    strcpy(wait_event->who, gInterludeWaitWho);
+    strcpy(wait_event->except, gInterludeWaitExcept);
+    wait_event->mask = ParseWhoList(wait_event->who);
+    wait_event->mask &= ~ParseWhoList(wait_event->except);
+    wait_event->pt.x = gInterludeCursor.x;
+    wait_event->pt.y = gInterludeCursor.y;
+    wait_event->pt.z = gInterludeCursor.z;
+    sprintf(gInterludeStatusLine, "Added wait at %.2f", wait_event->time);
     qsort(gInterludeActionList, gInterludeEventCount, sizeof(InterludeEvent), CompareInterludeEvents);
 }
 
@@ -2000,26 +2000,26 @@ void CancelInterludeThink(void) {
 
 void AddInterludeThinkEvent(void) {
     gInterludeThinkSpeed = Mph((f32)atof(gInterludeInputLine));
-    ThinkEvent* e = (ThinkEvent*)AddInterludeEvent();
-    e->type = 5;
-    e->kind = gInterludeThinkKind;
-    strcpy(e->who, gInterludeThinkWho);
-    strcpy(e->except, gInterludeThinkExcept);
-    e->mask = ParseWhoList(e->who);
-    e->mask &= ~ParseWhoList(e->except);
-    e->x = gInterludeThinkX;
-    e->z = gInterludeThinkZ;
-    e->speed = gInterludeThinkSpeed;
-    e->param = gInterludeThinkParam;
-    sprintf(gInterludeStatusLine, "Added AI Think at %.2f", e->time);
+    ThinkEvent* think_event = (ThinkEvent*)AddInterludeEvent();
+    think_event->type = 5;
+    think_event->kind = gInterludeThinkKind;
+    strcpy(think_event->who, gInterludeThinkWho);
+    strcpy(think_event->except, gInterludeThinkExcept);
+    think_event->mask = ParseWhoList(think_event->who);
+    think_event->mask &= ~ParseWhoList(think_event->except);
+    think_event->x = gInterludeThinkX;
+    think_event->z = gInterludeThinkZ;
+    think_event->speed = gInterludeThinkSpeed;
+    think_event->param = gInterludeThinkParam;
+    sprintf(gInterludeStatusLine, "Added AI Think at %.2f", think_event->time);
     qsort(gInterludeActionList, gInterludeEventCount, sizeof(InterludeEvent), CompareInterludeEvents);
     CancelInterludeThink();
 }
 
 void SetInterludeDuration(void) {
-    f32 d = atof(gInterludeInputLine);
-    gInterludeDuration = d;
-    sprintf(gInterludeStatusLine, "Set interlude duration to %.2f", d);
+    f32 duration = atof(gInterludeInputLine);
+    gInterludeDuration = duration;
+    sprintf(gInterludeStatusLine, "Set interlude duration to %.2f", duration);
     SetInterludeTextInput(0);
 }
 
@@ -2338,7 +2338,7 @@ void FreeInterludeMenus(void) {
     gInterludeMenus = 0;
 }
 
-void DrawInterludeText(int x, int y, const char* s, int color) { DrawUIText(x, y, s, color); }
+void DrawInterludeText(int x, int y, const char* text, int color) { DrawUIText(x, y, text, color); }
 
 void DrawInterludeRect(int x0, int y0, int x1, int y1, u32 color) { DrawUIRect(x0, y0, x1, y1, color); }
 
@@ -2391,8 +2391,8 @@ void RunInterludeMenuItem(void) {
 }
 #pragma pop
 
-void MoveInterludeMenuCursor(int d) {
-    int i = gInterludeMenuItemIndex + d;
+void MoveInterludeMenuCursor(int step) {
+    int i = gInterludeMenuItemIndex + step;
     gInterludeMenuItemIndex = i;
     if (i < 0) {
         gInterludeMenuItemIndex = gInterludeMenus[gInterludeMenuIndex].count - 1;
@@ -2450,55 +2450,55 @@ void InitInterludeMenus(void) {
 
 void EndInterludeEditorMenus(void) { FreeInterludeMenus(); }
 
-const char* GetNthPackedString(const char* s, int n) {
+const char* GetNthPackedString(const char* strings, int n) {
     for (int i = 0; i < n; i++) {
-        while (*s) {
-            s++;
+        while (*strings) {
+            strings++;
         }
-        s++;
+        strings++;
     }
-    return s;
+    return strings;
 }
 
 // Writes one event as an "action" table of the interlude .val file.
-void WriteInterludeEvent(const InterludeEvent* e, int fd) {
+void WriteInterludeEvent(const InterludeEvent* event, int fd) {
     FilePrintf(fd, "\ttable action\r\n");
-    FilePrintf(fd, "\t\tt\t%.2f\r\n", e->time);
-    switch (e->type) {
+    FilePrintf(fd, "\t\tt\t%.2f\r\n", event->time);
+    switch (event->type) {
     case kIlEventDebug: {
-        const DebugEvent* d = (const DebugEvent*)e;
+        const DebugEvent* d = (const DebugEvent*)event;
         FilePrintf(fd, "\t\ttype\tdebug\r\n");
         FilePrintf(fd, "\t\tmsg\t%s\r\n", d->msg);
         break;
     }
     case kIlEventCamera: {
-        const CamEvent* c = (const CamEvent*)e;
+        const CamEvent* camera_event = (const CamEvent*)event;
         FilePrintf(fd, "\t\ttype\tcamera\r\n");
-        FilePrintf(fd, "\t\tfov\t%.2f\r\n", RadiansToDegrees(c->fov));
-        FilePrintf(fd, "\t\torigin\t%.2f, %.2f, %.2f\r\n", c->origin.x, c->origin.y, c->origin.z);
+        FilePrintf(fd, "\t\tfov\t%.2f\r\n", RadiansToDegrees(camera_event->fov));
+        FilePrintf(fd, "\t\torigin\t%.2f, %.2f, %.2f\r\n", camera_event->origin.x, camera_event->origin.y, camera_event->origin.z);
         ValVec3 dir;
-        RotToAxisAngle(&c->rot, &dir);
+        RotToAxisAngle(&camera_event->rot, &dir);
         FilePrintf(fd, "\t\tdir\t%.2f, %.2f, %.2f\r\n", dir.x, dir.y, dir.z);
-        FilePrintf(fd, "\t\tv\t%.2f, %.2f, %.2f\r\n", c->v.x, c->v.y, c->v.z);
-        FilePrintf(fd, "\t\tav\t%.2f, %.2f, %.2f\r\n", c->av.x, c->av.y, c->av.z);
-        FilePrintf(fd, "\t\tduration\t%.2f\r\n", c->end - c->time);
-        FilePrintf(fd, "\t\taccel\t%s\r\n", c->accel ? "yes" : "no");
+        FilePrintf(fd, "\t\tv\t%.2f, %.2f, %.2f\r\n", camera_event->v.x, camera_event->v.y, camera_event->v.z);
+        FilePrintf(fd, "\t\tav\t%.2f, %.2f, %.2f\r\n", camera_event->av.x, camera_event->av.y, camera_event->av.z);
+        FilePrintf(fd, "\t\tduration\t%.2f\r\n", camera_event->end - camera_event->time);
+        FilePrintf(fd, "\t\taccel\t%s\r\n", camera_event->accel ? "yes" : "no");
         break;
     }
     case kIlEventEffect:
         FilePrintf(fd, "\t\ttype\teffect\r\n");
         break;
     case kIlEventSound: {
-        const SoundEvent* s = (const SoundEvent*)e;
+        const SoundEvent* sound_event = (const SoundEvent*)event;
         FilePrintf(fd, "\t\ttype\tsound\r\n");
-        FilePrintf(fd, "\t\tsound_type\t%s\r\n", GetNthPackedString(gInterludeSoundTypeNames, s->soundType));
-        FilePrintf(fd, "\t\toverlap\t%s\r\n", s->overlap ? "yes" : "no");
-        FilePrintf(fd, "\t\timmediate\t%s\r\n", s->imm ? "yes" : "no");
-        FilePrintf(fd, "\t\tsample\t%u\r\n", s->sample);
+        FilePrintf(fd, "\t\tsound_type\t%s\r\n", GetNthPackedString(gInterludeSoundTypeNames, sound_event->soundType));
+        FilePrintf(fd, "\t\toverlap\t%s\r\n", sound_event->overlap ? "yes" : "no");
+        FilePrintf(fd, "\t\timmediate\t%s\r\n", sound_event->imm ? "yes" : "no");
+        FilePrintf(fd, "\t\tsample\t%u\r\n", sound_event->sample);
         break;
     }
     case kIlEventTeleport: {
-        const TeleportEvent* t = (const TeleportEvent*)e;
+        const TeleportEvent* t = (const TeleportEvent*)event;
         FilePrintf(fd, "\t\ttype\tteleport\r\n");
         FilePrintf(fd, "\t\tspeed\t%.2f\r\n", t->speed);
         FilePrintf(fd, "\t\twho\t%s\r\n", t->who);
@@ -2526,7 +2526,7 @@ void WriteInterludeEvent(const InterludeEvent* e, int fd) {
         break;
     }
     case kIlEventThink: {
-        const ThinkEvent* t = (const ThinkEvent*)e;
+        const ThinkEvent* t = (const ThinkEvent*)event;
         FilePrintf(fd, "\t\ttype\tthink\r\n");
         FilePrintf(fd, "\t\twho\t%s\r\n", t->who);
         FilePrintf(fd, "\t\texcept\t%s\r\n", t->except);
@@ -2541,30 +2541,30 @@ void WriteInterludeEvent(const InterludeEvent* e, int fd) {
         break;
     }
     case kIlEventWait: {
-        const WaitEvent* w = (const WaitEvent*)e;
+        const WaitEvent* wait_event = (const WaitEvent*)event;
         FilePrintf(fd, "\t\ttype\twait\r\n");
-        FilePrintf(fd, "\t\twhat\t%s\r\n", GetNthPackedString(gInterludeWhatNames, w->kind));
-        FilePrintf(fd, "\t\twho\t%s\r\n", w->who);
-        FilePrintf(fd, "\t\texcept\t%s\r\n", w->except);
-        switch (w->kind) {
+        FilePrintf(fd, "\t\twhat\t%s\r\n", GetNthPackedString(gInterludeWhatNames, wait_event->kind));
+        FilePrintf(fd, "\t\twho\t%s\r\n", wait_event->who);
+        FilePrintf(fd, "\t\texcept\t%s\r\n", wait_event->except);
+        switch (wait_event->kind) {
         case kIlWhatCrossPt:
-            FilePrintf(fd, "\t\tpt\t%.2f, %.2f, %.2f\r\n", w->pt.x, w->pt.y, w->pt.z);
+            FilePrintf(fd, "\t\tpt\t%.2f, %.2f, %.2f\r\n", wait_event->pt.x, wait_event->pt.y, wait_event->pt.z);
             break;
         default:
-            GamePanic("interlude: unhandled wait type %d in export", w->kind);
+            GamePanic("interlude: unhandled wait type %d in export", wait_event->kind);
             break;
         }
         break;
     }
     case kIlEventText: {
-        const TextEvent* t = (const TextEvent*)e;
+        const TextEvent* t = (const TextEvent*)event;
         FilePrintf(fd, "\t\ttype\ttext\r\n");
         FilePrintf(fd, "\t\tmsg\t%s\r\n", t->text);
         FilePrintf(fd, "\t\ttitle\t%s\r\n", t->title);
         break;
     }
     default:
-        GamePanic("interlude: unhandled event type %d in export", e->type);
+        GamePanic("interlude: unhandled event type %d in export", event->type);
         break;
     }
     FilePrintf(fd, "\tend\r\n");
@@ -2594,14 +2594,14 @@ void SaveInterludeToFile(const char* name) {
     }
 }
 
-void DrawInterludeEventDetails(const InterludeEvent* e, int x, int y, int h) {
+void DrawInterludeEventDetails(const InterludeEvent* event, int x, int y, int h) {
     char buf[256];
     if (gInterludeEventCount == 0 || gSelectedInterludeEvent >= gInterludeEventCount) {
         return;
     }
-    switch (e->type) {
+    switch (event->type) {
     case kIlEventDebug:
-        sprintf(buf, "Msg: %s", ((const DebugEvent*)e)->msg);
+        sprintf(buf, "Msg: %s", ((const DebugEvent*)event)->msg);
         DrawInterludeText(x, y, buf, -1);
         break;
     case kIlEventCamera:
@@ -2611,11 +2611,11 @@ void DrawInterludeEventDetails(const InterludeEvent* e, int x, int y, int h) {
         DrawInterludeText(x, y, buf, -1);
         break;
     case kIlEventSound:
-        sprintf(buf, "Sound type: %s", GetNthPackedString(gInterludeSoundTypeNames, ((const SoundEvent*)e)->soundType));
+        sprintf(buf, "Sound type: %s", GetNthPackedString(gInterludeSoundTypeNames, ((const SoundEvent*)event)->soundType));
         DrawInterludeText(x, y, buf, -1);
         break;
     case kIlEventTeleport: {
-        const TeleportEvent* t = (const TeleportEvent*)e;
+        const TeleportEvent* t = (const TeleportEvent*)event;
         sprintf(buf, "Teleport type: %s", GetNthPackedString(gInterludeWhereNames, t->where));
         DrawInterludeText(x, y, buf, -1);
         y += h;
@@ -2630,7 +2630,7 @@ void DrawInterludeEventDetails(const InterludeEvent* e, int x, int y, int h) {
         break;
     }
     case kIlEventThink: {
-        const ThinkEvent* t = (const ThinkEvent*)e;
+        const ThinkEvent* t = (const ThinkEvent*)event;
         sprintf(buf, "Think type: %s", GetNthPackedString(gInterludeHowNames, t->kind));
         DrawInterludeText(x, y, buf, -1);
         y += h;
@@ -2645,19 +2645,19 @@ void DrawInterludeEventDetails(const InterludeEvent* e, int x, int y, int h) {
         break;
     }
     case kIlEventWait: {
-        const WaitEvent* w = (const WaitEvent*)e;
-        sprintf(buf, "Wait type: %s", GetNthPackedString(gInterludeWhatNames, w->kind));
+        const WaitEvent* wait_event = (const WaitEvent*)event;
+        sprintf(buf, "Wait type: %s", GetNthPackedString(gInterludeWhatNames, wait_event->kind));
         DrawInterludeText(x, y, buf, -1);
         y += h;
-        sprintf(buf, "Who: %s", w->who);
+        sprintf(buf, "Who: %s", wait_event->who);
         DrawInterludeText(x, y, buf, -1);
         y += h;
-        sprintf(buf, "Except: %s", w->except);
+        sprintf(buf, "Except: %s", wait_event->except);
         DrawInterludeText(x, y, buf, -1);
         break;
     }
     case kIlEventText: {
-        const ShowEvent* t = (const ShowEvent*)e;
+        const ShowEvent* t = (const ShowEvent*)event;
         char line[50] = {0};
         strncpy(line, t->title, 0x31);
         sprintf(buf, "Title: %s", line);
@@ -2669,7 +2669,7 @@ void DrawInterludeEventDetails(const InterludeEvent* e, int x, int y, int h) {
         break;
     }
     default:
-        GamePanic("Unhandled event type %d in display_action()", e->type);
+        GamePanic("Unhandled event type %d in display_action()", event->type);
         break;
     }
 }
@@ -2678,11 +2678,11 @@ void DrawInterludeEventInfo(void) {
     char buf[256];
     if (gInterludeEventCount != 0) {
         int h = GetUITextHeight();
-        InterludeEvent* e = &gInterludeActionList[gSelectedInterludeEvent];
-        sprintf(buf, "type: %s", GetNthPackedString(gInterludeEventTypeNames, e->type));
+        InterludeEvent* event = &gInterludeActionList[gSelectedInterludeEvent];
+        sprintf(buf, "type: %s", GetNthPackedString(gInterludeEventTypeNames, event->type));
         DrawInterludeText(400, 180, buf, -1);
         int y = 180 + h;
-        sprintf(buf, "t: %.2f", e->time);
+        sprintf(buf, "t: %.2f", event->time);
         DrawInterludeText(400, y, buf, -1);
         DrawInterludeEventDetails(&gInterludeActionList[gSelectedInterludeEvent], 400, y + h, h);
     }

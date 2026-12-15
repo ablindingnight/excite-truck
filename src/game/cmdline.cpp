@@ -79,8 +79,8 @@ const char* FindOption(const char* cmdline, const char* opt) {
 void ParseOptions(const char* cmdline) {
     gCommandLineFlags = 0;
     for (Option* opt = gCommandLineOptions; opt->name != NULL; opt++) {
-        const char* p = FindOption(cmdline, opt->name);
-        if (p == NULL) {
+        const char* option_text = FindOption(cmdline, opt->name);
+        if (option_text == NULL) {
             continue;
         }
         gCommandLineFlags |= opt->flag;
@@ -90,8 +90,8 @@ void ParseOptions(const char* cmdline) {
         {
             char arg[0x100] = {0};
 
-            if (p[strlen(opt->name)] == ':') {
-                const char* src = p + strlen(opt->name) + 1;
+            if (option_text[strlen(opt->name)] == ':') {
+                const char* src = option_text + strlen(opt->name) + 1;
                 int n = sizeof(arg);
                 char* dst = arg;
 

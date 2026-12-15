@@ -105,7 +105,7 @@ struct PickupObjMan {
     PickupObjMan(void);
     void Reset(void);
     ~PickupObjMan(void);
-    void BeginGroup(Bound* b, int id);
+    void BeginGroup(Bound* bound, int id);
     void ResetGroups(void) {
         int i;
         for (i = 0; i < groups.count; i++) {
@@ -135,15 +135,15 @@ struct PickupObjMan {
     u8 grouping;                        // offset 0x1E158
 };
 
-inline void PickupObjMan::BeginGroup(Bound* b, int id) {
+inline void PickupObjMan::BeginGroup(Bound* bound, int id) {
     PickupGroup* g = groups.Next();
-    if (b) {
+    if (bound) {
         int i;
         g->hasBound = 1;
-        g->c = CalculateBoundCenter(b);
+        g->c = CalculateBoundCenter(bound);
         g->radius = 0.0f;
-        for (i = 0; i < b->n; i++) {
-            f32 dd = DistanceSquared2D(g->c, b->pts[i]);
+        for (i = 0; i < bound->n; i++) {
+            f32 dd = DistanceSquared2D(g->c, bound->pts[i]);
             g->radius = MAX(g->radius, dd);
         }
         g->radius = 1.1f * (f32)sqrt(g->radius);
@@ -202,28 +202,28 @@ class CoinStripPickupMaker : public PickupMaker {
 public:
     virtual ~CoinStripPickupMaker(void) {}
     virtual int Match(const char* name);
-    virtual int Make(ValueNode* node, PickupObjMan* m, const f32* params);
+    virtual int Make(ValueNode* node, PickupObjMan* manager, const f32* params);
 };
 
 class CoinBoxPickupMaker : public PickupMaker {
 public:
     virtual ~CoinBoxPickupMaker(void) {}
     virtual int Match(const char* name);
-    virtual int Make(ValueNode* node, PickupObjMan* m, const f32* params);
+    virtual int Make(ValueNode* node, PickupObjMan* manager, const f32* params);
 };
 
 class SinglesPickupMaker : public PickupMaker {
 public:
     virtual ~SinglesPickupMaker(void) {}
     virtual int Match(const char* name);
-    virtual int Make(ValueNode* node, PickupObjMan* m, const f32* params);
+    virtual int Make(ValueNode* node, PickupObjMan* manager, const f32* params);
 };
 
 class PoopPickupMaker : public PickupMaker {
 public:
     virtual ~PoopPickupMaker(void) {}
     virtual int Match(const char* name);
-    virtual int Make(ValueNode* node, PickupObjMan* m, const f32* params);
+    virtual int Make(ValueNode* node, PickupObjMan* manager, const f32* params);
 };
 
 }  // namespace
@@ -305,7 +305,7 @@ inline int CoinStripPickupMaker::Match(const char* name) {
     return strncasecmp(name, p, strlen(p)) == 0;
 }
 
-inline int CoinStripPickupMaker::Make(ValueNode* node, PickupObjMan* m, const f32* params) {
+inline int CoinStripPickupMaker::Make(ValueNode* node, PickupObjMan* manager, const f32* params) {
     const char* pre;
     StripName* s;
     BoundPt* seg;
@@ -363,7 +363,7 @@ inline int CoinStripPickupMaker::Make(ValueNode* node, PickupObjMan* m, const f3
         steps = s > 1 ? s : 1;
     }
     spacing = len / (f32)steps;
-    m->BeginGroup(b, id);
+    manager->BeginGroup(b, id);
     {
         s32 rainbowTypes[5] = {1, 2, 3, 2, 1};
         f32 along = 0.0f;
@@ -412,13 +412,13 @@ inline int CoinStripPickupMaker::Make(ValueNode* node, PickupObjMan* m, const f3
                 } else {
                     ty = type;
                 }
-                m->Add(ty, p, 0.0f);
+                manager->Add(ty, p, 0.0f);
                 rt++;
             }
             along += spacing;
         }
     }
-    m->grouping = 0;
+    manager->grouping = 0;
     MemFreeType1(b);
     return 1;
 }
@@ -574,12 +574,12 @@ void DrawPickups(void) {
 // of the loop index reproduces all 18 wanted colours, with defining-instruction
 // relative order preserved; five distinct natural helper-free bodies miss.
 // Original helper structure and name unconfirmed.
-static inline void RefreshPickupGroup(PickupObjMan* m, PickupGroup* g) {
+static inline void RefreshPickupGroup(PickupObjMan* manager, PickupGroup* group) {
     int j;
-    g->done = 1;
-    for (j = 0; j < g->count; j++) {
-        if (m->objs.data[g->first + j].Live()) {
-            g->done = 0;
+    group->done = 1;
+    for (j = 0; j < group->count; j++) {
+        if (manager->objs.data[group->first + j].Live()) {
+            group->done = 0;
             break;
         }
     }
@@ -759,7 +759,7 @@ static inline int PickCoinRingSquare(int j, int i, int ny, int nx) {
 
 }  // extern "C"
 
-inline int CoinBoxPickupMaker::Make(ValueNode* node, PickupObjMan* m, const f32* params) {
+inline int CoinBoxPickupMaker::Make(ValueNode* node, PickupObjMan* manager, const f32* params) {
     f32 off;
     Bound* b;
     int np;
@@ -803,7 +803,7 @@ inline int CoinBoxPickupMaker::Make(ValueNode* node, PickupObjMan* m, const f32*
     if (strcasecmp(node->GetName(), "coin_box_2") == 0) {
         pick = PickCoinRingRound;
     }
-    m->BeginGroup(b, -1);
+    manager->BeginGroup(b, -1);
     for (i = 0; i <= nx; i++) {
         f32 t = (0.5f * rest + (f32)i * params[0]) / w;
         f32 l;
@@ -823,10 +823,10 @@ inline int CoinBoxPickupMaker::Make(ValueNode* node, PickupObjMan* m, const f32*
         for (j = 0; j <= ny; j++) {
             f32 s = (0.5f * off + (f32)j * params[0]) / l;
             V2 pt = LerpV2(pa, pb, s);
-            m->Add(pick(j, i, ny, nx), pt, 0.0f);
+            manager->Add(pick(j, i, ny, nx), pt, 0.0f);
         }
     }
-    m->grouping = 0;
+    manager->grouping = 0;
     MemFreeType1(b);
     return 1;
 }
@@ -835,7 +835,7 @@ inline int SinglesPickupMaker::Match(const char* name) {
     return strncasecmp(name, "star", 4) == 0 || strncasecmp(name, "coin", 4) == 0;
 }
 
-inline int SinglesPickupMaker::Make(ValueNode* node, PickupObjMan* m, const f32* params) {
+inline int SinglesPickupMaker::Make(ValueNode* node, PickupObjMan* manager, const f32* params) {
     int type;
     int id;
     Bound* b;
@@ -859,11 +859,11 @@ inline int SinglesPickupMaker::Make(ValueNode* node, PickupObjMan* m, const f32*
         sscanf(node->GetName(), "star%d", &id);
     }
     b = ParseBoundPoints(node);
-    m->BeginGroup(0, id);
+    manager->BeginGroup(0, id);
     for (i = 0; i < b->n; i++) {
-        m->Add(type, b->pts[i], 0.0f);
+        manager->Add(type, b->pts[i], 0.0f);
     }
-    m->grouping = 0;
+    manager->grouping = 0;
     MemFreeType1(b);
     return 1;
 }
@@ -873,17 +873,17 @@ inline int PoopPickupMaker::Match(const char* name) {
     return strncasecmp(name, p, strlen(p)) == 0;
 }
 
-inline int PoopPickupMaker::Make(ValueNode* node, PickupObjMan* m, const f32* params) {
+inline int PoopPickupMaker::Make(ValueNode* node, PickupObjMan* manager, const f32* params) {
     int id = -1;
     int i;
     ValueNode* c;
     sscanf(node->GetName(), "poop_%d", &id);
-    m->BeginGroup(0, id);
+    manager->BeginGroup(0, id);
     for (i = 0; (c = node->GetChildAt(i)) != 0; i++) {
         f32 hit = c->GetFloat("hit");
         ValPoint loc = c->GetPoint("loc");
-        m->Add(1, loc, hit);
+        manager->Add(1, loc, hit);
     }
-    m->grouping = 0;
+    manager->grouping = 0;
     return 1;
 }

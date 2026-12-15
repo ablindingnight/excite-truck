@@ -103,11 +103,11 @@ void fn_80127C8C(void) {}
 void RegisterBackgroundTask(BgFunc fn, const char* name) {
     bool ok = gBackgroundTasks.count < 10;
     if (ok) {
-        BgTask* t = &gBackgroundTasks.tasks[gBackgroundTasks.count++];
-        t->fn = fn;
-        t->obj = 0;
-        t->name = name;
-        t->dead = 0;
+        BgTask* task = &gBackgroundTasks.tasks[gBackgroundTasks.count++];
+        task->fn = fn;
+        task->obj = 0;
+        task->name = name;
+        task->dead = 0;
     }
     if (!ok) {
         GamePanic("bg: too many tasks (adding %s)", name);
@@ -117,11 +117,11 @@ void RegisterBackgroundTask(BgFunc fn, const char* name) {
 void RegisterBgTaskObject(BgObject* obj, const char* name) {
     bool ok = gBackgroundTasks.count < 10;
     if (ok) {
-        BgTask* t = &gBackgroundTasks.tasks[gBackgroundTasks.count++];
-        t->fn = 0;
-        t->obj = obj;
-        t->name = name;
-        t->dead = 0;
+        BgTask* task = &gBackgroundTasks.tasks[gBackgroundTasks.count++];
+        task->fn = 0;
+        task->obj = obj;
+        task->name = name;
+        task->dead = 0;
     }
     if (!ok) {
         GamePanic("bg: too many task objects (adding %s)", name);

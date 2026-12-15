@@ -11,7 +11,7 @@ u8 gBase64DecodeTable[256];
 
 extern "C" {
 
-u8 DecodeBase64Char(char c) {
+u8 DecodeBase64Char(char character) {
     static u8 init = 1;
     if (init) {
         init = 0;
@@ -20,23 +20,23 @@ u8 DecodeBase64Char(char c) {
             gBase64DecodeTable[gBase64Chars[i]] = i;
         }
     }
-    return gBase64DecodeTable[c];
+    return gBase64DecodeTable[character];
 }
 
-u32 DecodeBase64Quad(const char* s) {
-    const char* p = s;
-    u32 v = 0;
-    for (int i = 0; i < 4; i++, p++) {
-        v <<= 6;
-        u8 d = DecodeBase64Char(*p);
-        if (!(d & 0xC0)) {
-            v |= d;
+u32 DecodeBase64Quad(const char* text) {
+    const char* character = text;
+    u32 decoded = 0;
+    for (int i = 0; i < 4; i++, character++) {
+        decoded <<= 6;
+        u8 sextet = DecodeBase64Char(*character);
+        if (!(sextet & 0xC0)) {
+            decoded |= sextet;
         } else {
-            v = 0xFF000000;
+            decoded = 0xFF000000;
             break;
         }
     }
-    return v;
+    return decoded;
 }
 
 int DecodeBase64String(u8* out, s32 size, const char* in) {
@@ -46,10 +46,10 @@ int DecodeBase64String(u8* out, s32 size, const char* in) {
         return 0;
     }
     for (s32 i = 0, n = 0; i < len && n < size; i += 4) {
-        u32 v = DecodeBase64Quad(in + i);
-        if (!(v & 0xFF000000)) {
+        u32 decoded = DecodeBase64Quad(in + i);
+        if (!(decoded & 0xFF000000)) {
             for (int shift = 16; n < size && shift >= 0; shift -= 8) {
-                out[n++] = v >> shift;
+                out[n++] = decoded >> shift;
             }
         } else {
             ok = 0;

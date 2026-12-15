@@ -80,15 +80,15 @@ public:
     virtual void Reset(void);
     virtual void PostRace(void);
     virtual void FillDrawState(u8* buf);
-    virtual s32 GetPacketSize(RPacket* pk);
+    virtual s32 GetPacketSize(RPacket* packet);
     virtual void ApplyPackets(f32 t, RPacket* a, const RPacket* b, s32* na, s32* nb);
-    virtual s32 FillPacket(RPacket* pk);
-    virtual void OnHit(const RVec3* a, const RVec3* b, int c, void* d);  // 0x48
-    virtual void OnImpulse(const RVec3* v, const RVec3* at, int kind, void* c, void* by);  // 0x4C
-    virtual void SetState(const BodyState* s);  // 0x54
+    virtual s32 FillPacket(RPacket* packet);
+    virtual void OnHit(const RVec3* applied_force, const RVec3* contact_point, int kind, void* c);  // 0x48
+    virtual void OnImpulse(const RVec3* impulse, const RVec3* contact_point, int kind, void* c, void* by);  // 0x4C
+    virtual void SetState(const BodyState* body_state);  // 0x54
     virtual void vf58(void);
     virtual void PostStep(void);  // 0x5C: one frame (the controller's update)
-    void SetController(Controller* c);
+    void SetController(Controller* controller);
     void CheckLost(void);
     void HitWall(WallObj* w);
     void ClearWalls(void) {

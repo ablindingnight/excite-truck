@@ -152,7 +152,7 @@ public:
     u8 pad118[0xC];
 };
 
-VehicleColor* GetVehicleColor(VehicleInfo* v, int slot);
+VehicleColor* GetVehicleColor(VehicleInfo* vehicle, int slot);
 
 
 static inline s32 Min(s32 a, s32 b) { return b < a ? b : a; }
@@ -240,10 +240,10 @@ public:
     }
 
     // Saves the colour chosen for the old car, then shows the saved colour of v.
-    void SetVehicle(VehicleInfo* v) {
+    void SetVehicle(VehicleInfo* vehicle_info) {
         SaveColor();
-        vehicle = v;
-        color = Min(color, v->num_colors - 1);
+        vehicle = vehicle_info;
+        color = Min(color, vehicle_info->num_colors - 1);
         color = GetVehicleColor(vehicle, slot)->trim;
         ShowColor();
         time = -250;
@@ -277,9 +277,9 @@ public:
             SetItem(items[i], active && i == cur, *slot);
         }
     }
-    void SetSlot(s32 s);
-    void SetCur(s32 c) {
-        cur = c;
+    void SetSlot(s32 controller_slot);
+    void SetCur(s32 selection) {
+        cur = selection;
         Refresh();
     }
     // True when the list is active and every row has been set.
@@ -293,15 +293,15 @@ public:
         }
         return active;
     }
-    void SetActive(u8 a) {
-        active = a;
+    void SetActive(u8 enabled) {
+        active = enabled;
         Refresh();
     }
 };
 
 // Shows controller slot s (no name when negative).
-inline void CarSel::SetSlot(s32 s) {
-    *slot = s;
+inline void CarSel::SetSlot(s32 controller_slot) {
+    *slot = controller_slot;
     car->slot = *slot;
     if (*slot < 0) {
         SafeStrCopy(name, "", 0x20);
@@ -775,10 +775,10 @@ int AreFirstTwoControllersConnected(void) {
 }  // extern "C"
 
 // Helper unproven (dead-stripped in retail): the StatBar virtuals' weak copies follow their first caller here.
-void StatBarRefresh(StatBar* b) {
-    b->Draw();
-    b->Update();
-    b->Exit();
+void StatBarRefresh(StatBar* stat_bar) {
+    stat_bar->Draw();
+    stat_bar->Update();
+    stat_bar->Exit();
 }
 
 

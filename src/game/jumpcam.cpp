@@ -85,10 +85,10 @@ void LoadSoundWithVolume(GameSound** out, const char* name) {
     }
 }
 
-void ReleaseGameSound(GameSound** p) {
-    if (*p) {
-        delete *p;
-        *p = 0;
+void ReleaseGameSound(GameSound** sound) {
+    if (*sound) {
+        delete *sound;
+        *sound = 0;
     }
 }
 

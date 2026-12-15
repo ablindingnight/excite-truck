@@ -183,8 +183,8 @@ void ReadHuffTable(BitReader8011 *bits, u8 **lookup, u32 *maxBits, u8 *syms) {
 }
 
 // Reads a bundle's Huffman tree.
-void StartReadHuff4Bundle(Bundle8011 *b, BitReader8011 *bits) {
-    ReadHuffTable(bits, &b->lookup, &b->maxBits, b->symbols);
+void StartReadHuff4Bundle(Bundle8011 *bundle, BitReader8011 *bits) {
+    ReadHuffTable(bits, &bundle->lookup, &bundle->maxBits, bundle->symbols);
 }
 
 // The 16 context trees used for colors (selected by the previous high nibble).
@@ -196,12 +196,12 @@ typedef struct BinkColorTrees8011 {
 } BinkColorTrees8011;
 
 // Reads the 16 color context trees, then the bundle's own tree.
-void StartReadHuff8Bundle(Bundle8011 *b, BitReader8011 *bits, BinkColorTrees8011 *trees) {
+void StartReadHuff8Bundle(Bundle8011 *bundle, BitReader8011 *bits, BinkColorTrees8011 *trees) {
     u32 i;
     for (i = 0; i < 16; i++) {
         ReadHuffTable(bits, &trees->lookup[i], &trees->maxBits[i], trees->symbols[i]);
     }
-    ReadHuffTable(bits, &b->lookup, &b->maxBits, b->symbols);
+    ReadHuffTable(bits, &bundle->lookup, &bundle->maxBits, bundle->symbols);
     trees->last = 0;
 }
 
@@ -321,7 +321,7 @@ void CheckReadRLEHuff4Bundle(void *arg0, void *arg1) {
 // Refills the colors bundle (newer format): each color is a high nibble from the context tree picked by the
 // previous high nibble and a low nibble from the bundle's tree, stored sign-magnitude around 128. A set first bit
 // means one color followed by a run of copies.
-void CheckReadHuff8Bundle(Bundle8011 *b, BitReader8011 *bits, BinkColorTrees8011 *trees) {
+void CheckReadHuff8Bundle(Bundle8011 *bundle, BitReader8011 *bits, BinkColorTrees8011 *trees) {
     u32 *next;
     u32 value;
     u32 count;
@@ -338,9 +338,9 @@ void CheckReadHuff8Bundle(Bundle8011 *b, BitReader8011 *bits, BinkColorTrees8011
     u8 *symbols;
     u32 ones;
 
-    if (b->cur != b->end) return;
+    if (bundle->cur != bundle->end) return;
     count = bits->count;
-    width = b->countBits;
+    width = bundle->countBits;
     next = bits->next;
     value = bits->value;
     if (count < width) {
@@ -355,12 +355,12 @@ void CheckReadHuff8Bundle(Bundle8011 *b, BitReader8011 *bits, BinkColorTrees8011
         count -= width;
     }
     if (len != 0) {
-        dst = b->data;
-        maxBits = b->maxBits;
-        symbols = b->symbols;
-        b->cur = dst;
-        lookup = b->lookup;
-        b->end = dst + len;
+        dst = bundle->data;
+        maxBits = bundle->maxBits;
+        symbols = bundle->symbols;
+        bundle->cur = dst;
+        lookup = bundle->lookup;
+        bundle->end = dst + len;
         last = trees->last;
         if (count == 0) {
             bit = *next;
@@ -430,12 +430,12 @@ void CheckReadHuff8Bundle(Bundle8011 *b, BitReader8011 *bits, BinkColorTrees8011
             *dst++ = v + 128;
         } while (len > 0);
         if (len < -22) {
-            memset(b->data, b->data[0], -(len + 21));
+            memset(bundle->data, bundle->data[0], -(len + 21));
         }
         trees->last = last;
     } else {
-        b->end = b->data;
-        b->cur = b->data + 4;
+        bundle->end = bundle->data;
+        bundle->cur = bundle->data + 4;
     }
     bits->next = next;
     bits->value = value;
@@ -443,7 +443,7 @@ void CheckReadHuff8Bundle(Bundle8011 *b, BitReader8011 *bits, BinkColorTrees8011
 }
 
 // Refills the colors bundle (older format): like CheckReadHuff8Bundle, with colors stored as plain bytes.
-void NewCheckReadHuff8Bundle(Bundle8011 *b, BitReader8011 *bits, BinkColorTrees8011 *trees) {
+void NewCheckReadHuff8Bundle(Bundle8011 *bundle, BitReader8011 *bits, BinkColorTrees8011 *trees) {
     u32 *next;
     u32 value;
     u32 count;
@@ -460,9 +460,9 @@ void NewCheckReadHuff8Bundle(Bundle8011 *b, BitReader8011 *bits, BinkColorTrees8
     u8 *symbols;
     u32 ones;
 
-    if (b->cur != b->end) return;
+    if (bundle->cur != bundle->end) return;
     count = bits->count;
-    width = b->countBits;
+    width = bundle->countBits;
     next = bits->next;
     value = bits->value;
     if (count < width) {
@@ -477,12 +477,12 @@ void NewCheckReadHuff8Bundle(Bundle8011 *b, BitReader8011 *bits, BinkColorTrees8
         count -= width;
     }
     if (len != 0) {
-        dst = b->data;
-        maxBits = b->maxBits;
-        symbols = b->symbols;
-        b->cur = dst;
-        lookup = b->lookup;
-        b->end = dst + len;
+        dst = bundle->data;
+        maxBits = bundle->maxBits;
+        symbols = bundle->symbols;
+        bundle->cur = dst;
+        lookup = bundle->lookup;
+        bundle->end = dst + len;
         last = trees->last;
         if (count == 0) {
             bit = *next;
@@ -545,12 +545,12 @@ void NewCheckReadHuff8Bundle(Bundle8011 *b, BitReader8011 *bits, BinkColorTrees8
             *dst++ = lo | (last << 4);
         } while (len > 0);
         if (len < -22) {
-            memset(b->data, b->data[0], -(len + 21));
+            memset(bundle->data, bundle->data[0], -(len + 21));
         }
         trees->last = last;
     } else {
-        b->end = b->data;
-        b->cur = b->data + 4;
+        bundle->end = bundle->data;
+        bundle->cur = bundle->data + 4;
     }
     bits->next = next;
     bits->value = value;
@@ -562,7 +562,7 @@ void NewCheckReadHuff8Bundle(Bundle8011 *b, BitReader8011 *bits, BinkColorTrees8
 // 4-bit value repeated.
 /* Helper name unproven */
 
-void CheckReadHuff4Bundle(Bundle8011 *b, BitReader8011 *bits) {
+void CheckReadHuff4Bundle(Bundle8011 *bundle, BitReader8011 *bits) {
     u32 *next;
     u32 value;
     u32 count;
@@ -570,9 +570,9 @@ void CheckReadHuff4Bundle(Bundle8011 *b, BitReader8011 *bits) {
     u8 *dst, *lookup, *symbols;
     BitWin8011 w;
 
-    if (b->cur != b->end) return;
+    if (bundle->cur != bundle->end) return;
     count = bits->count;
-    w.width = b->countBits;
+    w.width = bundle->countBits;
     next = bits->next;
     value = bits->value;
     if (count < w.width) {
@@ -587,8 +587,8 @@ void CheckReadHuff4Bundle(Bundle8011 *b, BitReader8011 *bits) {
         count -= w.width;
     }
     if (len != 0) {
-        b->cur = b->data;
-        b->end = b->data + len;
+        bundle->cur = bundle->data;
+        bundle->end = bundle->data + len;
         if (count == 0) {
             bit = *next;
             value = bit >> 1;
@@ -600,12 +600,12 @@ void CheckReadHuff4Bundle(Bundle8011 *b, BitReader8011 *bits) {
             count--;
         }
         if (!(bit & 1)) {
-            w.width = b->maxBits;
+            w.width = bundle->maxBits;
             w.mask = 0xFFFFFFFFU;
             w.mask >>= 32 - w.width;
-            dst = b->data;
-            lookup = b->lookup;
-            symbols = b->symbols;
+            dst = bundle->data;
+            lookup = bundle->lookup;
+            symbols = bundle->symbols;
             do {
                 len--;
                 if (count >= w.width) {
@@ -641,11 +641,11 @@ void CheckReadHuff4Bundle(Bundle8011 *b, BitReader8011 *bits) {
                 value >>= 4;
                 count -= 4;
             }
-            memset(b->data, fill, len);
+            memset(bundle->data, fill, len);
         }
     } else {
-        b->end = b->data;
-        b->cur = b->data + 4;
+        bundle->end = bundle->data;
+        bundle->cur = bundle->data + 4;
     }
     bits->next = next;
     bits->value = value;
@@ -654,7 +654,7 @@ void CheckReadHuff4Bundle(Bundle8011 *b, BitReader8011 *bits) {
 
 // Refills an exhausted bundle of nibble pairs: reads the count, then that many bytes, each two Huffman-coded
 // nibbles (low first).
-void CheckReadHuff4PairBundle(Bundle8011 *b, BitReader8011 *bits) {
+void CheckReadHuff4PairBundle(Bundle8011 *bundle, BitReader8011 *bits) {
     u32 len;
     u32 *next;
     u32 value;
@@ -663,9 +663,9 @@ void CheckReadHuff4PairBundle(Bundle8011 *b, BitReader8011 *bits) {
     u8 *dst, *lookup, *symbols;
     u32 width;
 
-    if (b->cur != b->end) return;
+    if (bundle->cur != bundle->end) return;
     count = bits->count;
-    width = b->countBits;
+    width = bundle->countBits;
     next = bits->next;
     value = bits->value;
     if (count < width) {
@@ -680,14 +680,14 @@ void CheckReadHuff4PairBundle(Bundle8011 *b, BitReader8011 *bits) {
         count -= width;
     }
     if (len != 0) {
-        mask = b->maxBits;
-        dst = b->data;
-        b->cur = dst;
-        b->end = dst + len;
+        mask = bundle->maxBits;
+        dst = bundle->data;
+        bundle->cur = dst;
+        bundle->end = dst + len;
         width = mask;
         mask = 0xFFFFFFFFU >> (32 - mask);
-        lookup = b->lookup;
-        symbols = b->symbols;
+        lookup = bundle->lookup;
+        symbols = bundle->symbols;
         do {
             len--;
             if (count >= width) {
@@ -733,15 +733,15 @@ void CheckReadHuff4PairBundle(Bundle8011 *b, BitReader8011 *bits) {
             *dst++ = lo | (hi << 4);
         } while (len != 0);
     } else {
-        b->end = b->data;
-        b->cur = b->data + 4;
+        bundle->end = bundle->data;
+        bundle->cur = bundle->data + 4;
     }
     bits->next = next;
     bits->value = value;
     bits->count = count;
 }
 
-void CheckReadHuff4SBundle(Bundle8011 *b, BitReader8011 *bits) {
+void CheckReadHuff4SBundle(Bundle8011 *bundle, BitReader8011 *bits) {
     u32 *next;
     u32 value;
     u32 count;
@@ -757,9 +757,9 @@ void CheckReadHuff4SBundle(Bundle8011 *b, BitReader8011 *bits) {
     u32 word;
     u32 ones;
 
-    if (b->cur != b->end) return;
+    if (bundle->cur != bundle->end) return;
     count = bits->count;
-    width = b->countBits;
+    width = bundle->countBits;
     next = bits->next;
     value = bits->value;
     if (count < width) {
@@ -774,8 +774,8 @@ void CheckReadHuff4SBundle(Bundle8011 *b, BitReader8011 *bits) {
         count -= width;
     }
     if (len != 0) {
-        b->cur = b->data;
-        b->end = b->data + len;
+        bundle->cur = bundle->data;
+        bundle->end = bundle->data + len;
         if (count == 0) {
             bit = *next;
             value = bit >> 1;
@@ -787,11 +787,11 @@ void CheckReadHuff4SBundle(Bundle8011 *b, BitReader8011 *bits) {
             count--;
         }
         if (!(bit & 1)) {
-            maxBits = b->maxBits;
+            maxBits = bundle->maxBits;
             ones = 0xFFFFFFFFU;
-            dst = b->data;
-            symbols = b->symbols;
-            lookup = b->lookup;
+            dst = bundle->data;
+            symbols = bundle->symbols;
+            lookup = bundle->lookup;
             do {
                 len--;
                 if (count >= maxBits) {
@@ -857,12 +857,12 @@ void CheckReadHuff4SBundle(Bundle8011 *b, BitReader8011 *bits) {
                     sym = -sym;
                 }
             }
-            memset(b->data, sym, len);
+            memset(bundle->data, sym, len);
         }
     } else {
-        dst = b->data;
-        b->end = dst;
-        b->cur = dst + 4;
+        dst = bundle->data;
+        bundle->end = dst;
+        bundle->cur = dst + 4;
     }
     bits->next = next;
     bits->value = value;
@@ -1103,8 +1103,8 @@ const u32 bink_smasks0[4] = {
 
 void ReadBPLossless(s16 *block, BitReader8011 *bits);
 void ReadBPLossyWithMotion(u8 *dst, s32 dstStride, BitReader8011 *bits, u32 limit, u8 *src, s32 srcStride);
-void IntraIdct8x8(void *dst, void *stride, void *block, s32 quant);
-void IntraIdct8x8d(void *dst, void *stride, void *block, s32 quant);
+void IntraIdct8x8(void *dest, void *stride, void *block, s32 quant_index);
+void IntraIdct8x8d(void *dest, void *stride, void *block, s32 quant_index);
 void FastmIDCT8x8WithMotion(u8 *dst, s32 stride, s16 *block, s32 q, u8 *src, s32 srcStride);
 
 // Reads `width` bits from reader *br into v.
@@ -1717,8 +1717,8 @@ u32 GetBinkPushedTotal(void) {
 
 extern u32 gPushedCount;
 // Allocates one block for all the pending buffers, hands each its slice and returns the block.
-void *popmalloc(s32 arg0) {
-    s32 size = (arg0 + 0x1F) & ~0x1F;
+void *popmalloc(s32 bytes) {
+    s32 size = (bytes + 0x1F) & ~0x1F;
     u32 i;
     u8 *block = radmalloc(gPushedTotal + size);
     u8 *p;
@@ -1734,9 +1734,9 @@ void *popmalloc(s32 arg0) {
     return block;
 }
 
-void RADSetMemory(void *arg0, void *arg1) {
-    gRadUserMalloc = arg0;
-    gRadUserFree = arg1;
+void RADSetMemory(void *malloc_callback, void *free_callback) {
+    gRadUserMalloc = malloc_callback;
+    gRadUserFree = free_callback;
 }
 
 extern void *gRadUserMalloc;
@@ -1747,21 +1747,21 @@ extern u32 *gPushedSizes;
 extern void *malloc(u32);
 extern void free(void *);
 extern void *radmalloc(s32);
-void *radmalloc(s32 arg0) {
+void *radmalloc(s32 bytes) {
     s32 base;
     u8 offset;
     u32 mode;
     s32 result;
-    if (arg0 == 0 || (u32)arg0 == 0xFFFFFFFF) return 0;
+    if (bytes == 0 || (u32)bytes == 0xFFFFFFFF) return 0;
     if (gRadUserMalloc != 0) {
-        result = ((s32 (*)(s32))gRadUserMalloc)(arg0 + 0x40);
+        result = ((s32 (*)(s32))gRadUserMalloc)(bytes + 0x40);
         if (result != 0) {
             if (result == -1) return 0;
             mode = 3;
             goto got_memory;
         }
     }
-    result = (s32)malloc(arg0 + 0x40);
+    result = (s32)malloc(bytes + 0x40);
     if (result == 0) return 0;
     mode = 0;
 got_memory:
@@ -1775,8 +1775,8 @@ got_memory:
 }
 
 // Frees a block from radmalloc: the bytes before it hold the alignment offset and which allocator made it.
-void radfree(void *arg0) {
-    u8 *ptr = arg0;
+void radfree(void *allocation) {
+    u8 *ptr = allocation;
     if (ptr == 0) return;
     if (ptr[-2] == 3) ((void (*)(void *))*(void **)(ptr - 8))(ptr - ptr[-1]);
     else free(ptr - ptr[-1]);
@@ -4090,12 +4090,12 @@ void fastidct8x8d(u8 *dst, s32 stride, s16 *block, s32 *quant) {
     }
 }
 
-void IntraIdct8x8(void *arg0, void *arg1, void *arg2, s32 arg3) {
-    fastidct8x8(arg0, (s32)arg1, arg2, (s32 *)((u8 *)&gBinkIntraQuant + (arg3 << 8)));
+void IntraIdct8x8(void *dest, void *stride, void *block, s32 quant_index) {
+    fastidct8x8(dest, (s32)stride, block, (s32 *)((u8 *)&gBinkIntraQuant + (quant_index << 8)));
 }
 
-void IntraIdct8x8d(void *arg0, void *arg1, void *arg2, s32 arg3) {
-    fastidct8x8d(arg0, (s32)arg1, arg2, (s32 *)((u8 *)&gBinkIntraQuant + (arg3 << 8)));
+void IntraIdct8x8d(void *dest, void *stride, void *block, s32 quant_index) {
+    fastidct8x8d(dest, (s32)stride, block, (s32 *)((u8 *)&gBinkIntraQuant + (quant_index << 8)));
 }
 
 extern const s32 gBinkInterQuant[];

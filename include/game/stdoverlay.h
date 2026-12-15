@@ -5,7 +5,7 @@
 #include <math.h>
 
 void DrawContinueOverlay(void);
-void DrawScoreOverlays(int a, int b);
+void DrawScoreOverlays(int view, int score);
 
 static inline f32 SinePulse(s32 frame, int period) {
     f32 s = sin(6.2831855f * (f32)(frame % period) / (f32)period);

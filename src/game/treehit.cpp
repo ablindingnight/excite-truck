@@ -19,7 +19,7 @@
 #include <math.h>
 
 extern "C" {
-s32 AllocObjectHandles(int n);
+s32 AllocObjectHandles(int count);
 }
 
 void* operator new[](size_t size, const char* tag);
@@ -50,7 +50,7 @@ public:
     virtual void Throw(const RMtx* m, const RVec3* vel, const RVec3* spin);  // 0x28
 };
 
-extern "C" void PlaceObjectWithLift(const char* model, const RMtx* m, ValueNode* cfg);
+extern "C" void PlaceObjectWithLift(const char* model, const RMtx* placement_frame, ValueNode* node);
 
 // A tree class (0x60).
 struct TreeClass {
@@ -122,7 +122,7 @@ void RemoveCarListener(IHitListener* l);
 void AddRaceListener(IPickupListener* l);
 void RemoveRaceListener(IPickupListener* l);
 TreeClass* FindTreeClassById(int id);
-void EndTreeShake(Shake* s);
+void EndTreeShake(Shake* shake);
 Shake* GetNextTreeShake(void);
 }
 
@@ -133,16 +133,16 @@ class TreeHit : public IHitListener, public IPickupListener {
 public:
     virtual void Added(void) {}
     virtual void Removed(void) {}
-    virtual void Hit(TreeObj* o, int car) {
-        int id = o->Handle() - (u8*)gTreeHandleBase;
+    virtual void Hit(TreeObj* tree, int car) {
+        int id = tree->Handle() - (u8*)gTreeHandleBase;
         if (id >= 0 && id < gTreeCount) {
             TreeClass* c = FindTreeClassById(id);
             RMtx** slot = &gTreesById[id];
             RMtx* t = *slot;
             if (t) {
-                if (o->Type() == 1003) {
+                if (tree->Type() == 1003) {
                     if (t->pos.y < -2000.0f) {
-                        o->Hide(0);
+                        tree->Hide(0);
                     }
                     return;
                 }
@@ -217,11 +217,11 @@ TreeClass* FindTreeClassById(int id) {
     return 0;
 }
 
-void EndTreeShake(Shake* s) {
-    if (s->tree) {
-        *s->tree = s->mtx;
-        gTreesById[s->index] = s->tree;
-        s->tree = 0;
+void EndTreeShake(Shake* shake) {
+    if (shake->tree) {
+        *shake->tree = shake->mtx;
+        gTreesById[shake->index] = shake->tree;
+        shake->tree = 0;
     }
 }
 
@@ -378,19 +378,19 @@ void ResetTreeHits(void) {
 
 void fn_802C1A08(void) {}
 
-static inline int ObjId(TreeObj* o) {
-    return o->Handle() - (u8*)gTreeHandleBase;
+static inline int ObjId(TreeObj* tree) {
+    return tree->Handle() - (u8*)gTreeHandleBase;
 }
 
-void DestroyTree(TreeObj* o, int car) {
+void DestroyTree(TreeObj* tree, int car) {
     Shake* s = gTreeShakes;
     for (int i = 0; i < 8; i++, s++) {
-        int id = ObjId(o);
+        int id = ObjId(tree);
         if (s->tree && s->index == id) {
             EndTreeShake(s);
         }
     }
-    int id = ObjId(o);
+    int id = ObjId(tree);
     if (id >= 0 && id < gTreeCount) {
         TreeClass* c = FindTreeClassById(id);
         RMtx** tbl = gTreesById;
@@ -408,7 +408,7 @@ void DestroyTree(TreeObj* o, int car) {
                 }
             }
             tbl[id]->pos.y += -9000.0f;
-            o->Hide(0);
+            tree->Hide(0);
             SetTreeShadowOn(tbl[id], 0);
         }
     }

@@ -31,7 +31,7 @@ struct TextElem : ElemBase {
 struct ArtElem;
 struct GartElem;
 extern "C" void LoadArtElementDimensions(ArtElem* art_elem, ValueNode* node);   // ovlayout: reads an art element
-extern "C" void ParseGartElem(GartElem* e, ValueNode* node);  // ovlayout: reads a gart element
+extern "C" void ParseGartElem(GartElem* elem, ValueNode* node);  // ovlayout: reads a gart element
 
 // Elements with a size (art and boxes).
 // Art element (0x28): a textured quad.

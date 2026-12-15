@@ -16,7 +16,7 @@ void ClearStringList(char* list, int) {
     list[0] = 0;
 }
 
-void AppendStringToList(char* list0, int size0, const char* s) {
+void AppendStringToList(char* list0, int size0, const char* text) {
     char* list = list0;
     int size = size0;
     while (*list != 0) {
@@ -27,7 +27,7 @@ void AppendStringToList(char* list0, int size0, const char* s) {
         size--;
     }
     if (size > 0) {
-        SafeStrCopy(list, s, size);
+        SafeStrCopy(list, text, size);
         int len = strlen(list) + 1;
         size -= len;
         if (size >= 1) {

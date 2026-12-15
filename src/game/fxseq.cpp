@@ -107,17 +107,17 @@ static FXElem* CreateElem(ValueNode* node) {
 }
 
 int FXSeqNode::Init(ValueNode* node) {
-    FXElem* e = CreateElem(node);
-    if (e) {
+    FXElem* effect = CreateElem(node);
+    if (effect) {
         start = node->GetFloat("start_t");
         const ValVec3& v = node->GetVec3Or("offset", ValV3(0.0f, 0.0f, 0.0f));
         offset.x = v.x;
         offset.y = v.y;
         offset.z = v.z;
-        elem = e;
-        end = start + e->GetLength();
+        elem = effect;
+        end = start + effect->GetLength();
     }
-    return e != NULL;
+    return effect != NULL;
 }
 
 static int IsSeqNode(ValueNode* node) { return strcasecmp(node->GetName(), "seq") == 0; }
@@ -125,8 +125,8 @@ static int IsSeqNode(ValueNode* node) { return strcasecmp(node->GetName(), "seq"
 f32 FXSequence::GetLength(void) {
     f32 len = 0.0f;
     for (int i = 0; i < count; i++) {
-        f32 e = nodes[i].end;
-        len = (len > e) ? len : e;
+        f32 end_time = nodes[i].end;
+        len = (len > end_time) ? len : end_time;
     }
     return len;
 }
@@ -162,9 +162,9 @@ FXSequence* FXSequence::Load(const char* name) {
             k = 0;
             ok = 1;
             for (i = 0; i < total; i++) {
-                ValueNode* e = table->GetChild(i);
-                if (IsSeqNode(e)) {
-                    if (!seq->nodes[k++].Init(e)) {
+                ValueNode* child = table->GetChild(i);
+                if (IsSeqNode(child)) {
+                    if (!seq->nodes[k++].Init(child)) {
                         ok = 0;
                         break;
                     }
@@ -201,11 +201,11 @@ int FXSequence::Play(f32 t, const ValVec3* pos) {
     for (int i = 0; i < count; i++) {
         FXSeqNode* n = &nodes[i];
         if (t >= n->start && t <= n->end) {
-            ValVec3 p;
-            p.x = pos->x + n->offset.x;
-            p.y = pos->y + n->offset.y;
-            p.z = pos->z + n->offset.z;
-            n->elem->Play(t - n->start, &p);
+            ValVec3 effect_pos;
+            effect_pos.x = pos->x + n->offset.x;
+            effect_pos.y = pos->y + n->offset.y;
+            effect_pos.z = pos->z + n->offset.z;
+            n->elem->Play(t - n->start, &effect_pos);
         }
     }
     return t < length;

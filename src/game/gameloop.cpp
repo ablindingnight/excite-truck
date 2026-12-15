@@ -396,15 +396,15 @@ void InitRacingCameras(u32 flags) {
     gRacingCameraCount = 1;
 }
 
-void gameloop_begin(RaceSetup* rs) {
-    ViewCam* c;
+void gameloop_begin(RaceSetup* setup) {
+    ViewCam* view_cam;
     int i;
 
     gLastInputTime = 0;
     gConsecutiveRaces = 0;
     int terrEdit = IsTerrainEditMode();  // terrpick: start in the terrain editor (always 0)
     gGameModeIndex = kModeRace;
-    BeginWorld(rs);
+    BeginWorld(setup);
     SetWorldCallback(OnWorldResetOverlays, "gameloop");
     WaitForResourceSet("overlays.res");
     ((void (*)(void))CheckRaceWeather)();  // retail passes no argument (r3 is left over)
@@ -418,10 +418,10 @@ void gameloop_begin(RaceSetup* rs) {
     InitTrackMusicDash();
     LoadTedashValues();
     ResumePhysics();
-    InitRacingCameras(rs->opts.type);
+    InitRacingCameras(setup->opts.type);
     for (i = 0; i < 4; i++) {
-        c = &gRacingCams[i];
-        memset(c, 0, sizeof(*c));
+        view_cam = &gRacingCams[i];
+        memset(view_cam, 0, sizeof(*view_cam));
         s32 cam = racing_camera_tab[0];
         SyncOptionInt(i + 12, "last_race_cam", &cam);
         if (cam >= 0x22 || cam < 0) {
@@ -431,8 +431,8 @@ void gameloop_begin(RaceSetup* rs) {
         } else if (!IsRacingCamera(cam)) {
             cam = racing_camera_tab[0];
         }
-        c->cam = cam;
-        c->next = 0x22;
+        view_cam->cam = cam;
+        view_cam->next = 0x22;
     }
     gRaceAborted = 0;
     gRaceRunning = 1;
@@ -445,7 +445,7 @@ void gameloop_begin(RaceSetup* rs) {
     SetScanlineEffect(0);
 }
 
-void gameloop_end(RaceSetup* rs) {
+void gameloop_end(RaceSetup* setup) {
     int i;
     fn_80127954();
     MemAllowWhenDisabled();
@@ -463,11 +463,11 @@ void gameloop_end(RaceSetup* rs) {
     ClearAwardDisplay();
     FreeUIText();
     ClearWorldCallback(OnWorldResetOverlays);
-    EndWorld(rs);
+    EndWorld(setup);
 }
 
 void gameloop_postrace(RaceStandings* res) {
-    RaceResultEntry* e;
+    RaceResultEntry* entry;
     int i;
     StartPostRacePhysics(1);
     FinalizeRaceResults();
@@ -479,8 +479,8 @@ void gameloop_postrace(RaceStandings* res) {
         }
         res->races = gConsecutiveRaces;
         DebugPrint("gameloop_postrace: Player ran %i consecutive races.", gConsecutiveRaces);
-        for (i = 0, e = (RaceResultEntry*)res; i < res->count; i++, e++) {
-            e->value = GetCarInfo(i)->setup.driver;
+        for (i = 0, entry = (RaceResultEntry*)res; i < res->count; i++, entry++) {
+            entry->value = GetCarInfo(i)->setup.driver;
         }
     }
 }
@@ -663,11 +663,11 @@ void HandleGameKey(int key, int pad) {
 }
 
 void DispatchWorldPlayerButtonEvents(void) {
-    ViewCam* c;
+    ViewCam* view_cam;
     int i;
     s32 type;
     for (i = 0; i < GetViewCount(); i++) {
-        c = &gRacingCams[i];
+        view_cam = &gRacingCams[i];
         type = 0;
         s32 arg = 0;
         if (PollWorldPlayerButtonEvent(i, &type, &arg)) {
@@ -683,7 +683,7 @@ void DispatchWorldPlayerButtonEvents(void) {
                 break;
             case 0:
                 if (GetCarInfo(GetViewTargetCar(i))->params.state != 3) {
-                    HandleCameraKey(i, 0, &c->cam);
+                    HandleCameraKey(i, 0, &view_cam->cam);
                 }
                 break;
             default:
@@ -695,11 +695,11 @@ void DispatchWorldPlayerButtonEvents(void) {
 }
 
 void UpdateGameInput(void) {
-    u32 q = IsHomeButtonActive();
-    if (q != gHomeButtonWasActive) {
-        gHomeButtonWasActive = q;
+    u32 home_active = IsHomeButtonActive();
+    if (home_active != gHomeButtonWasActive) {
+        gHomeButtonWasActive = home_active;
         if (!IsEscapeMenuActive() && !IsPopupActive() && gCurrentGameMode == gGameModeTable) {
-            if (!q) {
+            if (!home_active) {
                 ResumePhysics();
                 ClearSoundPrimaryOnly();
             } else {
@@ -710,11 +710,11 @@ void UpdateGameInput(void) {
     }
     if (!IsHomeButtonActive() && !IsPopupActive() && !IsLoadingActive() && TutorialAllowsPause() && !GetWorldFadeAlpha() &&
         gCurrentGameMode == gGameModeTable) {
-        int m = CheckForMissingController();
-        if (m != -1) {
+        int missing_controller = CheckForMissingController();
+        if (missing_controller != -1) {
             ShowMissingControllerMenu(HandleEscapeMenuChoice, DrawGameMode, 0);
             SetGameMode(kModeEscapeMenu);
-            gModeOwnerPad = m;
+            gModeOwnerPad = missing_controller;
         }
     }
     SetInputChannel(-1);
@@ -764,15 +764,15 @@ int IsPlayerSnoozing(void) {
 
 
 void game_loop(void) {
-    ViewCam* c;
+    ViewCam* view_cam;
     int i;
     for (i = 0; i < GetWorldNumPlayers(); i++) {
-        c = &gRacingCams[i];
-        if (c->next == 0x22) {
-            SetCameraNextMode(c->cam, i, 0);
+        view_cam = &gRacingCams[i];
+        if (view_cam->next == 0x22) {
+            SetCameraNextMode(view_cam->cam, i, 0);
         } else {
-            SetCameraNextMode(c->next, i, 0);
-            c->next = 0x22;
+            SetCameraNextMode(view_cam->next, i, 0);
+            view_cam->next = 0x22;
         }
     }
     LoadingUpdate();
@@ -857,11 +857,11 @@ int HandleCameraKey(int player, int key, s32* cam) {
 
 int HandlePlayer1CameraKey(int key, s32* cam) { return HandleCameraKey(0, key, cam); }
 
-void RunRace(RaceSetup* rs, GameListener* listener) {
+void RunRace(RaceSetup* setup, GameListener* listener) {
     int terrEdit = IsTerrainEditMode();  // terrpick: start in the terrain editor (always 0)
     RaceStandings result;
 
-    gameloop_begin(rs);
+    gameloop_begin(setup);
     StartPhysicsMode(0x1200, 0);
     if (listener) {
         listener->Begin();
@@ -912,18 +912,18 @@ void RunRace(RaceSetup* rs, GameListener* listener) {
     if (listener) {
         listener->Finish();
     }
-    gameloop_end(rs);
+    gameloop_end(setup);
 }
 
-void RunSoloRace(RaceSetup* rs) {
+void RunSoloRace(RaceSetup* setup) {
     RaceSetupData copy;  // no RaceSetup constructor call in retail
-    copy = *rs;
+    copy = *setup;
     copy.opts.flags = 0;
     copy.opts.flags |= 1;
     copy.cars.count = 1;
-    for (int i = 0; i < rs->cars.count; i++) {
-        if (rs->cars.defs[i].type == kCarPlayer) {
-            copy.cars.defs[0] = rs->cars.defs[i];
+    for (int i = 0; i < setup->cars.count; i++) {
+        if (setup->cars.defs[i].type == kCarPlayer) {
+            copy.cars.defs[0] = setup->cars.defs[i];
         }
     }
     RunRace((RaceSetup*)&copy, NULL);
@@ -945,8 +945,8 @@ void SetRacingCamera(s32 cam, int player) {
             SetRacingCamera(cam, i);
         }
     } else {
-        ViewCam* c = &gRacingCams[player];
-        c->next = cam;
+        ViewCam* view_cam = &gRacingCams[player];
+        view_cam->next = cam;
     }
 }
 

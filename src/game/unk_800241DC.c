@@ -6,25 +6,25 @@
 // A binary search (bsearch-shaped: key, base, count, element size, compare), library-style code: built with the
 // runtime flags and exceptions on (-Cpp_exceptions on), since the original object has an exception table entry
 // (extab 8 + extabindex 12 bytes). compare(key, element) < 0 searches below, > 0 above; element 0 is tried first.
-int search_sorted_array(int arg0, int arg1, unsigned int arg2, unsigned int arg3, int (*arg4)(int, int *)) {
+int search_sorted_array(int key, int base, unsigned int count, unsigned int size, int (*compare)(int, int *)) {
     int *candidate;
     unsigned int low;
     unsigned int high;
     unsigned int mid;
     int result;
-    if (arg0 == 0 || arg1 == 0 || arg2 == 0 || arg3 == 0 || arg4 == 0)
+    if (key == 0 || base == 0 || count == 0 || size == 0 || compare == 0)
         return 0;
-    result = arg4(arg0, (int *)arg1);
+    result = compare(key, (int *)base);
     if (result == 0)
-        return arg1;
+        return base;
     if (result < 0)
         return 0;
-    high = arg2 - 1;
+    high = count - 1;
     low = 1;
     while (low <= high) {
         mid = (low + high) >> 1;
-        candidate = (int *)(arg1 + arg3 * mid);
-        result = arg4(arg0, candidate);
+        candidate = (int *)(base + size * mid);
+        result = compare(key, candidate);
         if (result == 0)
             return (int)candidate;
         if (result < 0)

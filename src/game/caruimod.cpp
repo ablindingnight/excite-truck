@@ -128,7 +128,7 @@ public:
     void Unload(void);
     void LoadEfx(const char* path);
     void UnloadEfx(void);
-    void SetPose(const CarUIFrame* f, const f32* wheelY, const f32* steer);
+    void SetPose(const CarUIFrame* f, const f32* wheel_y, const f32* steer);
     void Draw(void);
     void DrawShadow(void);
     void DrawEfx(void);
@@ -288,11 +288,11 @@ void CarUIModel::LoadEfx(const char* path) {
         }
         if (table->HasChild("at_rest")) {
             ValV3 zero(0.0f, 0.0f, 0.0f);
-            ValueNode* r = table->FindChild("at_rest");
+            ValueNode* rest_node = table->FindChild("at_rest");
             for (int i = 0; i < numBones; i++) {
                 char key[0x20];
                 SafeSprintf(key, 0x20, "%d", i);
-                bones[i] = r->GetVec3Or(key, zero);
+                bones[i] = rest_node->GetVec3Or(key, zero);
             }
         } else {
             memset(bones, sizeof(bones), 0);
@@ -324,39 +324,39 @@ void CarUIModel::UnloadEfx(void) {
     }
 }
 
-void CarUIModel::SetPose(const CarUIFrame* f, const f32* wy, const f32* steer) {
+void CarUIModel::SetPose(const CarUIFrame* f, const f32* wheel_y, const f32* steer) {
     CarUIFrame w;
-    ValVec3 a;
-    ValVec3 b;
-    Vec o;
+    ValVec3 flip_rotation;
+    ValVec3 steer_rotation;
+    Vec world_offset;
     Vec t;
     frame = *f;
-    MulVecM(&o, &offset, &frame.b);
-    frame.pos.x = frame.pos.x + o.x;
-    frame.pos.y = frame.pos.y + o.y;
-    frame.pos.z = frame.pos.z + o.z;
+    MulVecM(&world_offset, &offset, &frame.b);
+    frame.pos.x = frame.pos.x + world_offset.x;
+    frame.pos.y = frame.pos.y + world_offset.y;
+    frame.pos.z = frame.pos.z + world_offset.z;
     for (int i = 0; i < 4; i++) {
-        wheelY[i] = wy[i];
+        wheelY[i] = wheel_y[i];
         int left = IsLeft(i);
         w = *f;
         MulVecM(&t, &wheelPos[i], &w.b);
         w.pos.x = w.pos.x + t.x;
         w.pos.y = w.pos.y + t.y;
         w.pos.z = w.pos.z + t.z;
-        f32 h = wy[i];
+        f32 h = wheel_y[i];
         w.pos.x = w.pos.x + w.b.y.x * h;
         w.pos.y = w.pos.y + w.b.y.y * h;
         w.pos.z = w.pos.z + w.b.y.z * h;
         if (!left) {
-            a.x = 0.0f;
-            a.y = 3.1415927f;
-            a.z = 0.0f;
-            TurnEuler(&w.b, a);
+            flip_rotation.x = 0.0f;
+            flip_rotation.y = 3.1415927f;
+            flip_rotation.z = 0.0f;
+            TurnEuler(&w.b, flip_rotation);
         }
-        b.x = steer[i] * (left ? 1.0f : -1.0f);
-        b.y = 0.0f;
-        b.z = 0.0f;
-        TurnEuler(&w.b, b);
+        steer_rotation.x = steer[i] * (left ? 1.0f : -1.0f);
+        steer_rotation.y = 0.0f;
+        steer_rotation.z = 0.0f;
+        TurnEuler(&w.b, steer_rotation);
         wheels[i] = w;
     }
 }
@@ -397,14 +397,14 @@ void CarUIModel::DrawEfx(void) {
     if (efx != -1) {
         const CarUIFrame* cam = GetCameraMatrix();
         Vec p = cam->b.x;
-        Vec* a = &bones[facingPos];
-        *a = p;
-        Vec* b = &bones[facingNeg];
-        TScale(b, &p, -1.0f);
-        s32* bs = boneset;
-        if (bs) {
+        Vec* positive_facing = &bones[facingPos];
+        *positive_facing = p;
+        Vec* negative_facing = &bones[facingNeg];
+        TScale(negative_facing, &p, -1.0f);
+        s32* bone_set = boneset;
+        if (bone_set) {
             for (int i = 0; i < sizeof(wheelY) / sizeof(wheelY[0]); i++) {
-                Lift(&bones[bs[0x33 + i]], wheelY[i] - offset.y);
+                Lift(&bones[bone_set[0x33 + i]], wheelY[i] - offset.y);
             }
         }
         DrawModelMasked(efx, f, mrCreateBoneVectorCommand(1, &bones[1], numBones), groupMask);
@@ -442,7 +442,7 @@ void FreeWheelMods(void);
 void CalculateBillboardFrame(void* p);
 void LoadEnvironmentMaps(int a);
 void FreeEnvMaps(void);
-void UpdateEnvMaps(const CarUIFrame* f, const Vec* target, int a);
+void UpdateEnvMaps(const CarUIFrame* f, const Vec* position, int a);
 void ShutdownMinWorld(void);
 void CreateMinWorldCar(void);
 void ReleaseMinWorld(void);
@@ -603,8 +603,8 @@ Vec gCarUICameraTarget;  // camera target
 CarUIScreen* gCarUIScreens[4];
 
 static inline void CreateLoader(void) {
-    ResourceLoader* l = new ("ResLoader") ResourceLoader("caruimod");
-    gResourceLoaders[gResourceLoaderCount] = l;
+    ResourceLoader* loader = new ("ResLoader") ResourceLoader("caruimod");
+    gResourceLoaders[gResourceLoaderCount] = loader;
     gResourceLoaderCount++;
 }
 
@@ -632,10 +632,10 @@ static inline void DestroyLoader(void) {
 static inline void ReleaseLoader(const char* name) {
     for (int i = 0; i < gResourceLoaderCount; i++) {
         if (!strcasecmp(gResourceLoaders[i]->name, name)) {
-            ResourceLoader* l = gResourceLoaders[i];
-            if (--l->refs == 0) {
-                l->set->Finish();
-                SafeStrCopy(l->name, "", 0x20);
+            ResourceLoader* loader = gResourceLoaders[i];
+            if (--loader->refs == 0) {
+                loader->set->Finish();
+                SafeStrCopy(loader->name, "", 0x20);
             }
             return;
         }
@@ -643,7 +643,7 @@ static inline void ReleaseLoader(const char* name) {
 }
 
 static inline int AcquireLoader(const char* name) {
-    ResourceLoader* l;
+    ResourceLoader* loader;
     int idle = -1;
     for (int i = 0; i < gResourceLoaderCount; i++) {
         if (gResourceLoaders[i]->IsIdle()) {
@@ -653,15 +653,15 @@ static inline int AcquireLoader(const char* name) {
             return 1;
         }
     }
-    l = gResourceLoaders[idle];
-    SafeStrCopy(l->name, name, 0x20);
-    if (RestartAsyncResourceSet(l->set, l->name)) {
-        l->refs = 1;
+    loader = gResourceLoaders[idle];
+    SafeStrCopy(loader->name, name, 0x20);
+    if (RestartAsyncResourceSet(loader->set, loader->name)) {
+        loader->refs = 1;
         return 1;
     }
-    DebugPrint("caruimod: failed to load %s (too big?)", l->name);
-    SafeStrCopy(l->name, "", 0x20);
-    l->refs = 0;
+    DebugPrint("caruimod: failed to load %s (too big?)", loader->name);
+    SafeStrCopy(loader->name, "", 0x20);
+    loader->refs = 0;
     return 0;
 }
 
@@ -682,9 +682,9 @@ static inline int LoaderReady(const char* name) {
 extern "C" {
 
 Vec GetFramePosition(s32 model, const char* name) {
-    ValMatrix* f = 0;
-    FindJointMatrixByName(model, name, &f);
-    return f->origin;
+    ValMatrix* joint_frame = 0;
+    FindJointMatrixByName(model, name, &joint_frame);
+    return joint_frame->origin;
 }
 
 }
@@ -699,55 +699,55 @@ inline const Vec& CarUIModel::WheelPosition(int index) const {
 
 extern "C" {
 
-void InitializeCarSlotView(CarUISlotView* p, s32 model, CarUIModel* m) {
-    memset(p, 0, sizeof(CarUISlotView));
-    p->valid = 1;
-    if (m->loaded) {
+void InitializeCarSlotView(CarUISlotView* slot_view, s32 model, CarUIModel* ui_model) {
+    memset(slot_view, 0, sizeof(CarUISlotView));
+    slot_view->valid = 1;
+    if (ui_model->loaded) {
         for (int i = 0; i < 4; i++) {
-            p->wheelY[i] = m->setup.modelOffset.y;
+            slot_view->wheelY[i] = ui_model->setup.modelOffset.y;
             if (model != -1) {
-                p->wheelY[i] -= In(8.0f);
+                slot_view->wheelY[i] -= In(8.0f);
             }
         }
     }
     if (model != -1) {
-        const Vec& r = GetFramePosition(model, "front_r");
-        const Vec& l = GetFramePosition(model, "front_l");
-        const Vec& c = GetFramePosition(model, "rear_c");
+        const Vec& front_right = GetFramePosition(model, "front_r");
+        const Vec& front_left = GetFramePosition(model, "front_l");
+        const Vec& rear_center = GetFramePosition(model, "rear_c");
         // PROVISIONAL: the original midpoint vector type and construction are unproven.
-        ValV3 mid(Lerp(l.x, r.x, 0.5f), Lerp(l.y, r.y, 0.5f), Lerp(l.z, r.z, 0.5f));
-        p->frame.b.z.x = mid.x - c.x;
-        p->frame.b.z.y = mid.y - c.y;
-        p->frame.b.z.z = mid.z - c.z;
-        p->frame.b.x.x = r.x - l.x;
-        p->frame.b.x.y = r.y - l.y;
-        p->frame.b.x.z = r.z - l.z;
-        PSVECCrossProduct(&p->frame.b.z, &p->frame.b.x, &p->frame.b.y);
-        PSVECCrossProduct(&p->frame.b.y, &p->frame.b.z, &p->frame.b.x);
-        PSVECNormalize(&p->frame.b.x, &p->frame.b.x);
-        PSVECNormalize(&p->frame.b.y, &p->frame.b.y);
-        PSVECNormalize(&p->frame.b.z, &p->frame.b.z);
-        TAddS(&gCarUICameraTarget, &mid, &p->frame.b.z, -1.5566f);
-        TAddS(&gCarUICameraTarget, &gCarUICameraTarget, &p->frame.b.y, 1.2283f);
-        if (m->loaded) {
-            f32 rad = GetTireRadius(m->fwheels);
+        ValV3 mid(Lerp(front_left.x, front_right.x, 0.5f), Lerp(front_left.y, front_right.y, 0.5f), Lerp(front_left.z, front_right.z, 0.5f));
+        slot_view->frame.b.z.x = mid.x - rear_center.x;
+        slot_view->frame.b.z.y = mid.y - rear_center.y;
+        slot_view->frame.b.z.z = mid.z - rear_center.z;
+        slot_view->frame.b.x.x = front_right.x - front_left.x;
+        slot_view->frame.b.x.y = front_right.y - front_left.y;
+        slot_view->frame.b.x.z = front_right.z - front_left.z;
+        PSVECCrossProduct(&slot_view->frame.b.z, &slot_view->frame.b.x, &slot_view->frame.b.y);
+        PSVECCrossProduct(&slot_view->frame.b.y, &slot_view->frame.b.z, &slot_view->frame.b.x);
+        PSVECNormalize(&slot_view->frame.b.x, &slot_view->frame.b.x);
+        PSVECNormalize(&slot_view->frame.b.y, &slot_view->frame.b.y);
+        PSVECNormalize(&slot_view->frame.b.z, &slot_view->frame.b.z);
+        TAddS(&gCarUICameraTarget, &mid, &slot_view->frame.b.z, -1.5566f);
+        TAddS(&gCarUICameraTarget, &gCarUICameraTarget, &slot_view->frame.b.y, 1.2283f);
+        if (ui_model->loaded) {
+            f32 rad = GetTireRadius(ui_model->fwheels);
             f32 back;
-            const Vec& wheel = m->WheelPosition(1);
-            f32 h = -p->wheelY[1];
+            const Vec& wheel = ui_model->WheelPosition(1);
+            f32 h = -slot_view->wheelY[1];
             back = -(In(6.0f) + wheel.z);
-            p->frame.pos.x = mid.x + p->frame.b.z.x * back;
-            p->frame.pos.y = mid.y + p->frame.b.z.y * back;
-            p->frame.pos.z = mid.z + p->frame.b.z.z * back;
+            slot_view->frame.pos.x = mid.x + slot_view->frame.b.z.x * back;
+            slot_view->frame.pos.y = mid.y + slot_view->frame.b.z.y * back;
+            slot_view->frame.pos.z = mid.z + slot_view->frame.b.z.z * back;
             f32 zero = 0.0f;
             f32 lift = zero + (h + (-wheel.y + rad));
-            p->frame.pos.x = p->frame.pos.x + p->frame.b.y.x * lift;
-            p->frame.pos.y = p->frame.pos.y + p->frame.b.y.y * lift;
-            p->frame.pos.z = p->frame.pos.z + p->frame.b.y.z * lift;
+            slot_view->frame.pos.x = slot_view->frame.pos.x + slot_view->frame.b.y.x * lift;
+            slot_view->frame.pos.y = slot_view->frame.pos.y + slot_view->frame.b.y.y * lift;
+            slot_view->frame.pos.z = slot_view->frame.pos.z + slot_view->frame.b.y.z * lift;
         } else {
-            p->frame.pos = gCarUICameraTarget;
+            slot_view->frame.pos = gCarUICameraTarget;
         }
     } else {
-        Identity(&p->frame);
+        Identity(&slot_view->frame);
     }
 }
 
@@ -942,12 +942,12 @@ void CarUIScreen::LoadView(const char* view) {
 
 extern "C" {
 
-void LoadCarUIResources(int a) {
+void LoadCarUIResources(int environment_maps) {
     WaitForResourceSet("hobbyset.res");
     WaitForResourceSet("part.res");
     WaitForResourceSet("race.res");
     WaitForAsyncResourceSet("swlmap.tex");
-    LoadEnvironmentMaps(a != 0);
+    LoadEnvironmentMaps(environment_maps != 0);
     InitWheelMods();
     gCarUITrackScene = 0;
     InitUIStuntEmitters();
@@ -1293,14 +1293,14 @@ void CarUIScreen::DrawFloor(f32 a, u32 color) {
     } else {
         y = 0.0f;
     }
-    FloorVtx v[301];
+    FloorVtx vertices[301];
     u16 idx[150 * 9];
-    v[0].pos.y = y;
-    v[0].pos.x = 0.0f;
-    v[0].pos.z = 0.0f;
-    v[0].s = 0.0f;
-    v[0].t = 0.0f;
-    v[0].color = 0x20FFFFFF;
+    vertices[0].pos.y = y;
+    vertices[0].pos.x = 0.0f;
+    vertices[0].pos.z = 0.0f;
+    vertices[0].s = 0.0f;
+    vertices[0].t = 0.0f;
+    vertices[0].color = 0x20FFFFFF;
     f32 step = 6.2831855f / 150.0f;
     int i;
     for (i = 0; i < 150; i++) {
@@ -1308,29 +1308,29 @@ void CarUIScreen::DrawFloor(f32 a, u32 color) {
         f32 c = 1.333f * (f32)cos(fi * step);
         f32 s = 1.333f * (f32)sin(fi * step);
         z0 = 2.5f * s;
-        SetFloorVertex(&v[1 + i * 2], 2.5f * c, y, z0, 0x20FFFFFF);
-        SetFloorVertex(&v[2 + i * 2], 5.0f * c, y, 5.0f * s, 0x00FFFFFF);
+        SetFloorVertex(&vertices[1 + i * 2], 2.5f * c, y, z0, 0x20FFFFFF);
+        SetFloorVertex(&vertices[2 + i * 2], 5.0f * c, y, 5.0f * s, 0x00FFFFFF);
     }
-    u16* q;
+    u16* triangle_indices;
     for (i = 0; i < 150; i++) {
-        q = &idx[i * 9];
-        q[0] = 0;
-        q[1] = i * 2 + 1;
-        q[2] = i * 2 + 3;
-        q[3] = i * 2 + 1;
-        q[4] = i * 2 + 2;
-        q[5] = i * 2 + 3;
-        q[6] = i * 2 + 3;
-        q[7] = i * 2 + 2;
-        q[8] = i * 2 + 4;
+        triangle_indices = &idx[i * 9];
+        triangle_indices[0] = 0;
+        triangle_indices[1] = i * 2 + 1;
+        triangle_indices[2] = i * 2 + 3;
+        triangle_indices[3] = i * 2 + 1;
+        triangle_indices[4] = i * 2 + 2;
+        triangle_indices[5] = i * 2 + 3;
+        triangle_indices[6] = i * 2 + 3;
+        triangle_indices[7] = i * 2 + 2;
+        triangle_indices[8] = i * 2 + 4;
         for (int k = 0; k < 9; k++) {
-            if (q[k] > 300) {
-                q[k] -= 300;
+            if (triangle_indices[k] > 300) {
+                triangle_indices[k] -= 300;
             }
         }
     }
     BeginTexturedDrawWorld(tex);
-    mrDrawIndexedColorTriangles(v, 301, idx, 1350);
+    mrDrawIndexedColorTriangles(vertices, 301, idx, 1350);
     EndTexturedDraw();
 }
 

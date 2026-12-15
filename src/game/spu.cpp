@@ -118,9 +118,9 @@ static inline void PortCopyDspAdpcm(DSPADPCMHeader* dst, const DSPADPCMHeader* s
     PortSwapDspAdpcm(dst);
 }
 
-static inline void PortFillDspAdpcm(SpuSample* s, DSPADPCMHeader* h) {
-    s->fill(h, sizeof(*h), s->fillArg);
-    PortSwapDspAdpcm(h);
+static inline void PortFillDspAdpcm(SpuSample* sample, DSPADPCMHeader* header) {
+    sample->fill(header, sizeof(*header), sample->fillArg);
+    PortSwapDspAdpcm(header);
 }
 #endif
 
@@ -198,7 +198,7 @@ extern void LoadSpuPackageSample(char *name);
 extern int LoadSpuSampleToCache(char *name);
 extern int gSpuActiveVoiceCount;
 extern void ReleaseResource(void *res);
-void ReleaseSpuSample(void *arg0);
+void ReleaseSpuSample(void *sample);
 extern void fn_8012BF24(void *);
 extern void DCFlushRange(void *, unsigned int);
 extern void DCInvalidateRange(void *, unsigned int);
@@ -357,7 +357,7 @@ void RefillStreamingVoiceBuffers(void) {
 
 // NOTE (legitimate source: invented name and body, linker-stripped in retail) (pool order): retail creates 1.0, 0.0 and 32768 together here; a never-called global volume clamp
 // creates the first two (the linker strips its code). Helper name and body unproven.
-float SpuClampVolume(float v) { return v > 1.0f ? 1.0f : (v < 0.0f ? 0.0f : v); }
+float SpuClampVolume(float volume) { return volume > 1.0f ? 1.0f : (volume < 0.0f ? 0.0f : volume); }
 // Converts a 0..1 volume to a remote-speaker mix level (0..0x8000), rounding to nearest.
 unsigned short ConvertVolumeToSpeakerMix(float volume) {
     float value = 32768.0f * volume;
@@ -377,15 +377,15 @@ void MarkRemoteSpeakerReady(int chan, int result) {
     }
 }
 
-void SpuRemotePlayCallback(int arg0, int arg1) {
-    if (arg1 == 0) WPADControlSpeaker(arg0, 4, (void (*)())MarkRemoteSpeakerReady);
+void SpuRemotePlayCallback(int channel, int result) {
+    if (result == 0) WPADControlSpeaker(channel, 4, (void (*)())MarkRemoteSpeakerReady);
 }
 
-void SpuHandleWpadConnect(int arg0, int arg1) {
-    DebugPrint("spu: WPAD connect callback(%d) : %s", arg0,
-                 arg1 < 0 ? "disconnect" : "connect");
-    gSpuRemotes[arg0 * 0x2C] = 0;
-    if (arg1 >= 0) WPADControlSpeaker(arg0, 1, (void (*)())SpuRemotePlayCallback);
+void SpuHandleWpadConnect(int channel, int result) {
+    DebugPrint("spu: WPAD connect callback(%d) : %s", channel,
+                 result < 0 ? "disconnect" : "connect");
+    gSpuRemotes[channel * 0x2C] = 0;
+    if (result >= 0) WPADControlSpeaker(channel, 1, (void (*)())SpuRemotePlayCallback);
 }
 
 extern int OSRestoreInterrupts(int);
@@ -434,7 +434,7 @@ int QuitSpu(int arg0) {
     return 0;
 }
 
-void SetRemoteSpeakerVolume(int arg0, float arg1);
+void SetRemoteSpeakerVolume(int channel, float volume);
 
 void SpuResetRemoteVolumes(void) {
     for (int i = 0; i < 4; i++) {
@@ -587,8 +587,8 @@ struct SpuSample *GetSpuSample(char *name);
 extern void LoadResourceSetNow(const char *name);
 extern void ForEachResourceInSet(void (*)(void), int, const char *name);
 extern int LoadSpuSampleToCache(char *name);
-int SpuResourceFilter(void *arg0, int arg1) {
-    if (arg1 == 0x53465830) return LoadSpuSampleToCache((char *)arg0);
+int SpuResourceFilter(void *name, int type) {
+    if (type == 0x53465830) return LoadSpuSampleToCache((char *)name);
     return 1;
 }
 
@@ -599,9 +599,9 @@ void LoadSpuSampleSet(char *name) {
 }
 
 // Caches the sample named by format "*%s/%s" with (arg0, arg1).
-void SpuCacheSample(int arg0, int arg1) {
+void SpuCacheSample(int package, int sample) {
     char name[0x100];
-    sprintf(name, "*%s/%s", arg0, arg1);
+    sprintf(name, "*%s/%s", package, sample);
     DebugPrint("Spu: caching %s", name);
     if (LoadSpuSampleToCache(name) == 0) {
         DebugPrint("Spu: couldn't cache %s", name);
@@ -706,8 +706,8 @@ SpuSample *GetSpuSample(char *name) {
 
 
 // Drops a reference to a cached sample, freeing its data with the last one.
-void ReleaseSpuSample(void *arg0) {
-    SpuSample *smp = (SpuSample *)arg0;
+void ReleaseSpuSample(void *sample) {
+    SpuSample *smp = (SpuSample *)sample;
     if (smp->refs == 1 && smp->users > 0) {
         GamePanic("Spu: sample %s still in use by %d channels", smp, smp->users);
     }
@@ -753,8 +753,8 @@ SpuSample *CreateSpuStream(char *name, unsigned int size, int format, int (*fill
 }
 
 // Free a stream's buffer (warns if channels still use it; the stream's name is at its start).
-void FreeSpuStream(void *arg0) {
-    SpuSample *smp = (SpuSample *)arg0;
+void FreeSpuStream(void *sample) {
+    SpuSample *smp = (SpuSample *)sample;
     if (smp->users > 0) {
         GamePanic("Spu: stream %s still in use by %d channels", smp, smp->users);
     }
@@ -764,8 +764,8 @@ void FreeSpuStream(void *arg0) {
 }
 
 
-float GetSpuSampleLength(void *arg0) {
-    if (arg0 != 0) return ((SpuSample *)arg0)->length;
+float GetSpuSampleLength(void *sample) {
+    if (sample != 0) return ((SpuSample *)sample)->length;
     return 0.0f;
 }
 
@@ -774,21 +774,21 @@ extern int OSDisableInterrupts(void);
 extern struct SpuVoice* gSpuVoices;
 // Starts a voice for sample `s` on the first free voice (stopped, centered, full volume); returns it, or 0 when
 // all 32 are busy.
-SpuVoice *SpuAllocVoice(SpuSample *s) {
+SpuVoice *SpuAllocVoice(SpuSample *sample) {
     for (int i = 0; i < 0x20; i++) {
         SpuVoice *v = &SPU_VOICES[i % 0x20];
         if (!v->active) {
             OSDisableInterrupts();
             v->active = 1;
-            v->sample = s;
+            v->sample = sample;
             v->volume = 1.0f;
             v->pan = 0.0f;
             v->depth = 1.0f;
             v->remotes = 0;
-            v->pitch = s->rate;
+            v->pitch = sample->rate;
             v->play = 0;
             v->loop = 0;
-            s->users++;
+            sample->users++;
             v->start = 1;
             v->startAck = 0;
             v->lastPos = 0;
@@ -800,8 +800,8 @@ SpuVoice *SpuAllocVoice(SpuSample *s) {
     return 0;
 }
 
-void FreeSpuVoice(void *arg0) {
-    SpuVoice *v = (SpuVoice *)arg0;
+void FreeSpuVoice(void *voice) {
+    SpuVoice *v = (SpuVoice *)voice;
     if (v->play != 0) {
         GamePanic("Spu: channel %d/%s is still playing", v->channel, v->sample);
     }
@@ -810,47 +810,47 @@ void FreeSpuVoice(void *arg0) {
     gSpuActiveVoiceCount -= 1;
 }
 
-void PlaySpuVoice(void *arg0) {
-    SpuVoice *v = (SpuVoice *)arg0;
+void PlaySpuVoice(void *voice) {
+    SpuVoice *v = (SpuVoice *)voice;
     v->loop = 0;
     v->play = 1;
 }
 
-void PlaySpuVoiceLooped(void *arg0) {
-    SpuVoice *v = (SpuVoice *)arg0;
+void PlaySpuVoiceLooped(void *voice) {
+    SpuVoice *v = (SpuVoice *)voice;
     if (v->play == 0) {
         v->loop = 1;
         v->play = 1;
     }
 }
 
-void SpuStopVoice(void *arg0) {
-    ((SpuVoice *)arg0)->play = 0;
+void SpuStopVoice(void *voice) {
+    ((SpuVoice *)voice)->play = 0;
 }
 
-void SetSpuVoiceVolume(void *arg0, float farg0) {
-    ((SpuVoice *)arg0)->volume = farg0;
+void SetSpuVoiceVolume(void *voice, float volume) {
+    ((SpuVoice *)voice)->volume = volume;
 }
 
-void SetSpuVoicePan(void *arg0, float farg0) {
-    SpuVoice *v = (SpuVoice *)arg0;
+void SetSpuVoicePan(void *voice, float pan) {
+    SpuVoice *v = (SpuVoice *)voice;
     if (gSpuOutputMode != 0) {
-        v->pan = farg0;
+        v->pan = pan;
         return;
     }
     v->pan = 0.0f;
 }
 
-void SetSpuVoiceDepth(void *arg0, float farg0) {
-    SpuVoice *v = (SpuVoice *)arg0;
+void SetSpuVoiceDepth(void *voice, float depth) {
+    SpuVoice *v = (SpuVoice *)voice;
     if (gSpuOutputMode == 2) {
-        v->depth = farg0;
+        v->depth = depth;
         return;
     }
     v->depth = 1.0f;
 }
 
-void SetSpuVoicePitch(void *arg0, float farg0) { ((SpuVoice *)arg0)->pitch = farg0; }
+void SetSpuVoicePitch(void *voice, float pitch) { ((SpuVoice *)voice)->pitch = pitch; }
 
 void fn_802E6234(void*, f32) {}
 
@@ -858,12 +858,12 @@ void fn_802E6238(void*, f32) {}
 
 void fn_802E623C(void*, f32) {}
 
-void SpuSetVoiceRemotes(void* arg0, int arg1) {
-    ((SpuVoice *)arg0)->remotes = arg1;
+void SpuSetVoiceRemotes(void* voice, int remotes) {
+    ((SpuVoice *)voice)->remotes = remotes;
 }
 
-void SetRemoteSpeakerVolume(int arg0, float arg1) {
-    gRemoteSpeakerVolumes[arg0] = arg1;
+void SetRemoteSpeakerVolume(int channel, float volume) {
+    gRemoteSpeakerVolumes[channel] = volume;
 }
 
 void SetSpuOutputMode(int mode) {
@@ -1152,8 +1152,8 @@ void fn_802E6B38(int arg0, char* arg1) {
     *arg1 = 0;
 }
 
-void SpuNotifyRemoteConnection(int arg0, int arg1) {
-    SpuHandleWpadConnect(arg0, arg1);
+void SpuNotifyRemoteConnection(int channel, int result) {
+    SpuHandleWpadConnect(channel, result);
 }
 }
 

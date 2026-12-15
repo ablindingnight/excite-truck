@@ -25,7 +25,7 @@ struct LoadView {
 
 extern "C" {
 void ResetTransformMatrix(LoadView* xform);
-void DrawLoadingScreenElements(LoadView* v);
+void DrawLoadingScreenElements(LoadView* camera_frame);
 void FinishUIFrame(void);
 }
 

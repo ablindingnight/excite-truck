@@ -37,24 +37,24 @@ public:
     virtual void Update(void);
     virtual s32 GetPacketSize(RPacket* p) { return 0x20; }
     virtual void ApplyPackets(f32 t, RPacket* a, const RPacket* b, s32* na, s32* nb);
-    virtual s32 FillPacket(RPacket* p);
+    virtual s32 FillPacket(RPacket* packet);
     virtual int IsRigidBody(void) { return 1; }
     virtual RigidBody* GetRigidBody(void) { return this; }
-    virtual void OnHit(const RVec3* f, const RVec3* at, int kind, void* c);  // 0x48
+    virtual void OnHit(const RVec3* applied_force, const RVec3* at, int kind, void* c);  // 0x48
     virtual void OnImpulse(const RVec3* v, const RVec3* at, int kind, void* c, void* by) {}  // 0x4C
     virtual void OnImpulses(RVec3* f, RVec3* t) {}  // 0x50
     void ResetState(void);
-    void SetMass(f32 m, f32 ix, f32 iy, f32 iz);
+    void SetMass(f32 mass_lb, f32 ix, f32 iy, f32 iz);
     void AddForceAt(const RVec3& f, const RVec3& at);
     void AddTorque(const RVec3& t);
     void AddImpulse(f32 w, const RVec3& v, const RVec3& at);
-    void Push(CollShape* obj, void* by, const RVec3* v, const RVec3* at, int kind, const RVec3* at2, void* c, f32 w);
+    void Push(CollShape* obj, void* by, const RVec3* impulse, const RVec3* at, int kind, const RVec3* at2, void* c, f32 weight);
     void ClearImpulses(void);
     void NotifyAll(void);  // inline, defined in rigid.cpp
-    void VelAt(RVec3* out, const RVec3* p);
-    void AccelAt(RVec3* out, const RVec3* p);
-    void Flush(RVec3* f, RVec3* t);
-    void SetState(const RMtx* m, const RVec3& v, const RVec3& w);
+    void VelAt(RVec3* out, const RVec3* point);
+    void AccelAt(RVec3* out, const RVec3* point);
+    void Flush(RVec3* out_force, RVec3* out_torque);
+    void SetState(const RMtx* pose, const RVec3& linear_velocity, const RVec3& angular_velocity);
     void UpdateCell(void);
     const RVec3* Vel(void);  // inline, defined in ball.cpp after its first use (weak copy 0x8017EAFC)
     f32 Mass(void) const { return mass; }

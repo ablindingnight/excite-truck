@@ -59,49 +59,49 @@ void* operator new(size_t size, const char* name);
 
 CornerPool* gCornerAllocator;
 
-void Corner::Hit(RigidBody* b) {
+void Corner::Hit(RigidBody* body) {
     const RVec3& c = pos;
     RVec3 hit;
     RVec3 n;
-    RVec3 p;
+    RVec3 world_pos;
     RVec3 d;
-    RVec3 v;
-    RVec3 vt;
+    RVec3 point_velocity;
+    RVec3 tangent_velocity;
     RVec3 imp;
     RVec3 fr;
-    RVec3 ji;
+    RVec3 normal_impulse;
     u32 flags;
-    if (Dot3(c.x, b->mtx.rot.x.y, c.y, b->mtx.rot.y.y, c.z, b->mtx.rot.z.y) > 0.0f) {
+    if (Dot3(c.x, body->mtx.rot.x.y, c.y, body->mtx.rot.y.y, c.z, body->mtx.rot.z.y) > 0.0f) {
         return;
     }
-    MulVecM(&p, &pos, &b->mtx.rot);
-    p.x = p.x + b->mtx.pos.x;
-    p.y = p.y + b->mtx.pos.y;
-    p.z = p.z + b->mtx.pos.z;
+    MulVecM(&world_pos, &pos, &body->mtx.rot);
+    world_pos.x = world_pos.x + body->mtx.pos.x;
+    world_pos.y = world_pos.y + body->mtx.pos.y;
+    world_pos.z = world_pos.z + body->mtx.pos.z;
     f32 depth = 0.0f;
     flags = 0;
-    int found = QueryGroundAt(b->hint, &hit, &n, &flags, p.x, p.z);
+    int found = QueryGroundAt(body->hint, &hit, &n, &flags, world_pos.x, world_pos.z);
     if (found) {
-        d.x = hit.x - p.x;
-        d.y = hit.y - p.y;
-        d.z = hit.z - p.z;
+        d.x = hit.x - world_pos.x;
+        d.y = hit.y - world_pos.y;
+        d.z = hit.z - world_pos.z;
         depth = PSVECDotProduct(&d, &n);
     }
     if (!found || depth > 0.15f) {
-        n.x = p.x - b->mtx.pos.x;
-        n.y = p.y - b->mtx.pos.y;
-        n.z = p.z - b->mtx.pos.z;
+        n.x = world_pos.x - body->mtx.pos.x;
+        n.y = world_pos.y - body->mtx.pos.y;
+        n.z = world_pos.z - body->mtx.pos.z;
         PSVECNormalize(&n, &n);
         TScale(&n, &n, -1.0f);
         depth = 0.2f;
     }
     if (depth > 0.0f) {
-        b->VelAt(&v, &p);
-        f32 vn = PSVECDotProduct(&v, &n);
-        vt.x = v.x + n.x * -vn;
-        vt.y = v.y + n.y * -vn;
-        vt.z = v.z + n.z * -vn;
-        TAddS(&vel, &vel, &vt, 1.0f / 59.94f);  // one NTSC frame
+        body->VelAt(&point_velocity, &world_pos);
+        f32 vn = PSVECDotProduct(&point_velocity, &n);
+        tangent_velocity.x = point_velocity.x + n.x * -vn;
+        tangent_velocity.y = point_velocity.y + n.y * -vn;
+        tangent_velocity.z = point_velocity.z + n.z * -vn;
+        TAddS(&vel, &vel, &tangent_velocity, 1.0f / 59.94f);  // one NTSC frame
         f32 mag = PSVECMag(&vel);
         if (mag > 0.02f) {
             f32 s = 0.02f / mag;
@@ -119,12 +119,12 @@ void Corner::Hit(RigidBody* b) {
         imp.x = n.x * k;
         imp.y = n.y * k;
         imp.z = n.z * k;
-        f32 massv = b->mass;
+        f32 massv = body->mass;
         f32 c = -3.0f * massv;
-        fr.x = vt.x * c;
-        fr.y = vt.y * c;
-        fr.z = vt.z * c;
-        f32 curMass = b->mass;
+        fr.x = tangent_velocity.x * c;
+        fr.y = tangent_velocity.y * c;
+        fr.z = tangent_velocity.z * c;
+        f32 curMass = body->mass;
         f32 c2 = -30.0f * curMass;
         fr.x = fr.x + vel.x * c2;
         fr.y = fr.y + vel.y * c2;
@@ -141,17 +141,17 @@ void Corner::Hit(RigidBody* b) {
         imp.x = imp.x + fr.x;
         imp.y = imp.y + fr.y;
         imp.z = imp.z + fr.z;
-        b->OnHit(&imp, &p, flags, 0);
-        f32 j = CalculateContactImpulse(&b->mtx.pos, &v, &b->worldInvI, &p, &n, b->mass, 0.0f);
+        body->OnHit(&imp, &world_pos, flags, 0);
+        f32 j = CalculateContactImpulse(&body->mtx.pos, &point_velocity, &body->worldInvI, &world_pos, &n, body->mass, 0.0f);
         if (j > 0.0f) {
-            ji.x = n.x * j;
-            ji.y = n.y * j;
-            ji.z = n.z * j;
-            CollShape* by = b->Shape();
+            normal_impulse.x = n.x * j;
+            normal_impulse.y = n.y * j;
+            normal_impulse.z = n.z * j;
+            CollShape* by = body->Shape();
             f32 w = 0.001f > depth ? 0.001f : depth;
-            b->Push(by, 0, &ji, &p, flags, 0, 0, w);
-            if (b->type == 'PCAR') {
-                DebugPrint("%08x: hit corner %f,%f,%f", gPhysicsFrame, p.x, p.y, p.z);
+            body->Push(by, 0, &normal_impulse, &world_pos, flags, 0, 0, w);
+            if (body->type == 'PCAR') {
+                DebugPrint("%08x: hit corner %f,%f,%f", gPhysicsFrame, world_pos.x, world_pos.y, world_pos.z);
             }
         }
     } else {
@@ -174,12 +174,12 @@ extern "C" {
 Corner* AllocateCornerFromPool(void) {
     CornerPool* pool = gCornerAllocator;
     if (!pool->head || pool->head->count == 64) {
-        CornerBlock* b = new (pool->name) CornerBlock;
-        b->next = pool->head;
-        pool->head = b;
+        CornerBlock* block = new (pool->name) CornerBlock;
+        block->next = pool->head;
+        pool->head = block;
     }
-    CornerBlock* b = pool->head;
-    return &b->corners[b->count++];
+    CornerBlock* block = pool->head;
+    return &block->corners[block->count++];
 }
 
 void InitializeCornerPool(void) { gCornerAllocator = new ("corner-alloc") CornerPool("corners"); }

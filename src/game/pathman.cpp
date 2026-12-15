@@ -24,20 +24,20 @@ struct RVec3;
 extern "C" {
 void PrintConsoleMessage(const char* fmt, ...);  // console print
 PathFile* LoadPathFile(const char* name);
-void ReleasePathFile(PathFile* f);
-void InitializePathFollower(PathFollower* p, PathFile* f);
-int PathFileHasPath(PathFollower* p, const char* name);
-RecPath* GetFollowerPath(PathFollower* p, int i);
-int SelectPathByName(PathFollower* p, const char* name);
-void StepPathFollower(PathFollower* p, f32 dt);
-void SetPathFollowerTime(PathFollower* p, f32 t);
-int EvalPathFollower(PathFollower* p, RMtx* m, V3* vel, V3* angvel);
-int IsPathFollowerAtEnd(PathFollower* p);
-int IsPathFollowerAtStart(PathFollower* p);
-f32 GetPathFollowerLength(PathFollower* p);
+void ReleasePathFile(PathFile* path_file);
+void InitializePathFollower(PathFollower* follower, PathFile* path_file);
+int PathFileHasPath(PathFollower* follower, const char* name);
+RecPath* GetFollowerPath(PathFollower* follower, int i);
+int SelectPathByName(PathFollower* follower, const char* name);
+void StepPathFollower(PathFollower* follower, f32 dt);
+void SetPathFollowerTime(PathFollower* follower, f32 t);
+int EvalPathFollower(PathFollower* follower, RMtx* pose, V3* vel, V3* angvel);
+int IsPathFollowerAtEnd(PathFollower* follower);
+int IsPathFollowerAtStart(PathFollower* follower);
+f32 GetPathFollowerLength(PathFollower* follower);
 f32 GetUndeformedGroundHeight(f32 x, f32 z);  // ground height
 void AttachEffectEmitter(const char* name, void* obj);
-void RegisterUpdatable(class Updatable* u);  // register
+void RegisterUpdatable(class Updatable* updatable);  // register
 void DecrementUpdatableCount(class Updatable* u);  // unregister
 }
 
@@ -305,12 +305,12 @@ inline void PathMan::Update(void) {
     }
 }
 
-static inline int Trigger(PathMan* m, const char* object, const char* path) {
+static inline int Trigger(PathMan* manager, const char* object, const char* path) {
     bool any;
     any = strcmp(object, "*") == 0;
     int found = 0;
-    for (int i = 0; i < m->count; i++) {
-        PathClient* c = &m->clients[i];
+    for (int i = 0; i < manager->count; i++) {
+        PathClient* c = &manager->clients[i];
         if ((any || strcmp(c->name, object) == 0) && SelectPathByName(c->follower, path)) {
             SetPathFollowerTime(c->follower, 0.0f);
             c->active = 1;

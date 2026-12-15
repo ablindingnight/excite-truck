@@ -45,11 +45,11 @@ u8 gHasTrackResource;               // resource track used
 u8 gHasTrackWeather;               // weather track used
 EventInfo* gRaceEventInfo;
 
-void FillCarDefs(RaceSetup* rs) {
+void FillCarDefs(RaceSetup* setup) {
     CarDef* s;
     CarDef tmp;
     int i;
-    RaceCars* list = &rs->cars;
+    RaceCars* list = &setup->cars;
     int n = list->count;
 
     for (i = 0, s = list->defs; i < n; s++, i++) {
@@ -68,12 +68,12 @@ void FillCarDefs(RaceSetup* rs) {
         }
         SafeStrCopy(s->driverName, d->name, sizeof(s->driverName));
     }
-    if (rs->opts.type & 0x1000) {
+    if (setup->opts.type & 0x1000) {
         for (i = list->count / 2; i < list->count; i++) {
             list->defs[i].type = kCarTrailer;
         }
     }
-    if (rs->opts.type & 0x400) {
+    if (setup->opts.type & 0x400) {
         tmp.type = kCarTrailer;
         SafeStrCopy(tmp.driverName, "Trailer", 64);
         SafeStrCopy(tmp.vehicleName, "", 32);
@@ -91,17 +91,17 @@ void FillCarDefs(RaceSetup* rs) {
     }
 }
 
-void FillCarsFromDavMap(RaceSetup* rs, DAVMap* __restrict map) {
-    CarDef* s;
-    RaceCars* list = &rs->cars;
-    s = list->defs;
+void FillCarsFromDavMap(RaceSetup* setup, DAVMap* __restrict map) {
+    CarDef* car_def;
+    RaceCars* list = &setup->cars;
+    car_def = list->defs;
 
-    rs->cars.count = map->num_vehicles;
-    for (int i = 0; i < list->count; i++, s++) {
-        s->driver = map->drivers[i];
-        s->vehicle = map->vehicles[i];
+    setup->cars.count = map->num_vehicles;
+    for (int i = 0; i < list->count; i++, car_def++) {
+        car_def->driver = map->drivers[i];
+        car_def->vehicle = map->vehicles[i];
     }
-    FillCarDefs(rs);
+    FillCarDefs(setup);
 }
 
 void ForCarResource(void (*fn)(const char* name), const char* car) {
@@ -155,22 +155,22 @@ void WaitForTrackResources(void) {
     }
 }
 
-void PreloadTrack(RaceSetup* rs) {
+void PreloadTrack(RaceSetup* setup) {
     fn_802E3D00();
-    SafeSprintf(gTrackFileName, sizeof(gTrackFileName), "%s.trk", rs->track);
-    gRaceEventInfo = GetEvent(rs->opts.event);
+    SafeSprintf(gTrackFileName, sizeof(gTrackFileName), "%s.trk", setup->track);
+    gRaceEventInfo = GetEvent(setup->opts.event);
     const char* res = gRaceEventInfo->node->GetString("resource", NULL);
     if (res) {
         gHasTrackResource = 1;
-        SafeSprintf(gRaceTrackResource, sizeof(gRaceTrackResource), "%s_%s.trk", rs->track, res);
+        SafeSprintf(gRaceTrackResource, sizeof(gRaceTrackResource), "%s_%s.trk", setup->track, res);
     } else {
         gHasTrackResource = 0;
-        SafeSprintf(gRaceTrackResource, sizeof(gRaceTrackResource), "%s.trk", rs->track);
+        SafeSprintf(gRaceTrackResource, sizeof(gRaceTrackResource), "%s.trk", setup->track);
     }
     const char* weather = gRaceEventInfo->node->GetValue("weather");
     gHasTrackWeather = strcasecmp(weather, "none") != 0;
     if (gHasTrackWeather) {
-        SafeSprintf(gTrackWeatherFileName, sizeof(gTrackWeatherFileName), "%s_%s.trk", rs->track, weather);
+        SafeSprintf(gTrackWeatherFileName, sizeof(gTrackWeatherFileName), "%s_%s.trk", setup->track, weather);
     } else {
         gTrackWeatherFileName[0] = 0;
     }
@@ -209,31 +209,31 @@ void QueueRaceTrackRes(RaceSetup* rs) { QueueTrackResources(); }
 
 void ReleaseRaceTrackRes(RaceSetup* rs) { ReleaseTrackResources(); }
 
-void ReleaseCarResources(RaceSetup* rs) {
-    for (int i = 0; i < rs->cars.count; i++) {
-        ReleaseCarResource(rs->cars.defs[i].vehicleName);
+void ReleaseCarResources(RaceSetup* setup) {
+    for (int i = 0; i < setup->cars.count; i++) {
+        ReleaseCarResource(setup->cars.defs[i].vehicleName);
     }
 }
 
 void CheckRaceWeather(RaceSetup* rs) { CheckWeatherResource(); }
 
-void PreloadRace(RaceSetup* rs, DAVMap* map) {
-    PreloadTrack(rs);
-    QueueRaceTrackRes(rs);
-    FillCarsFromDavMap(rs, map);
-    for (int i = 0; i < rs->cars.count; i++) {
-        QueueCarResource(rs->cars.defs[i].vehicleName);
+void PreloadRace(RaceSetup* setup, DAVMap* map) {
+    PreloadTrack(setup);
+    QueueRaceTrackRes(setup);
+    FillCarsFromDavMap(setup, map);
+    for (int i = 0; i < setup->cars.count; i++) {
+        QueueCarResource(setup->cars.defs[i].vehicleName);
     }
     QueueResourceSet("overlays.res");
-    LoadTrackMusic(rs);
-    MarkRaceMusicReady(rs);
+    LoadTrackMusic(setup);
+    MarkRaceMusicReady(setup);
 }
 
-void UnloadRace(RaceSetup* rs) {
+void UnloadRace(RaceSetup* setup) {
     ReleaseResourceSet("overlays.res");
-    ReleaseCarResources(rs);
-    ReleaseRaceTrackRes(rs);
-    UnloadTrackData(rs);
+    ReleaseCarResources(setup);
+    ReleaseRaceTrackRes(setup);
+    UnloadTrackData(setup);
 }
 
 char* GetTrackResourceFileName(void) { return gRaceTrackResource; }

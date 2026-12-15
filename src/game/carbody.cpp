@@ -325,12 +325,12 @@ void BuildEngineTorqueCurve(EngineCurve* curve, const f32* v) {
 static f32 RpmFromRad(f32 angular_speed) { return angular_speed / (6.2831855f / 60.0f); } /* Helper name unproven */
 
 
-void BuildTorqueCurveFromConfig(EngineCurve* curve, const CbSetup* cfg, f32 a, f32 b, f32 c) {
+void BuildTorqueCurveFromConfig(EngineCurve* curve, const CbSetup* cfg, f32 power_scale, f32 torque_rpm_scale, f32 power_rpm_scale) {
     f32 v[6];
-    v[0] = cfg->powerMax * a / 746.0f;
-    v[2] = cfg->torqueMax * a / (4.45f * 0.305f);
-    v[1] = cfg->powerRpm * c;
-    v[3] = cfg->torqueRpm * b;
+    v[0] = cfg->powerMax * power_scale / 746.0f;
+    v[2] = cfg->torqueMax * power_scale / (4.45f * 0.305f);
+    v[1] = cfg->powerRpm * power_rpm_scale;
+    v[3] = cfg->torqueRpm * torque_rpm_scale;
     v[4] = cfg->idleSpeed;
     v[5] = cfg->drag;
     BuildEngineTorqueCurve(curve, v);
@@ -338,25 +338,25 @@ void BuildTorqueCurveFromConfig(EngineCurve* curve, const CbSetup* cfg, f32 a, f
 static f32 SafeInv(f32 x) { return 1.0f / MaxF(x, 0.01f); } /* Helper name unproven */
 
 f32 GetCarBoostStrength(CarBody* car) {
-    f32 k;
+    f32 boost_strength;
     if (car->driveBoostActive) {
-        k = driveTune.v[6];
+        boost_strength = driveTune.v[6];
     } else {
-        k = landingTune.v[6];
+        boost_strength = landingTune.v[6];
     }
-    return car->f2D8 * k;
+    return car->f2D8 * boost_strength;
 }
 
 f32 GetCarTopSpeed(CarBody* car) {
-    f32 k;
+    f32 speed_offset;
     if (car->driveBoostActive) {
-        k = driveTune.v[7];
+        speed_offset = driveTune.v[7];
     } else if (gHeatMode) {
-        k = heatTune.v[13];
+        speed_offset = heatTune.v[13];
     } else {
-        k = landingTune.v[7];
+        speed_offset = landingTune.v[7];
     }
-    return car->f2D0 + k;
+    return car->f2D0 + speed_offset;
 }
 
 f32 GetLandingAirTimeBoostFactor(void) {
@@ -426,11 +426,11 @@ void RegisterCarBodyTunables(void) {
 }
 
 void FadePostRaceCarState(CarStateBlock* state) {
-    f32 a = GetRandomFloatInRange(4, 0.6f, 0.85f);
-    f32 b = GetRandomFloatInRange(4, 0.05f, 0.25f);
-    f32 v = GetCarStateTime(state);
-    if (v > a && v > b) {
-        FadeCarStateColors(state, v - b);
+    f32 fade_delay = GetRandomFloatInRange(4, 0.6f, 0.85f);
+    f32 fade_offset = GetRandomFloatInRange(4, 0.05f, 0.25f);
+    f32 state_time = GetCarStateTime(state);
+    if (state_time > fade_delay && state_time > fade_offset) {
+        FadeCarStateColors(state, state_time - fade_offset);
     }
 }
 
@@ -512,7 +512,7 @@ void LoadCarChassisParams(CbSetup* setup, CbValueTable* table);
 void* FindOrAddTweakMultiplier(const char* model);
 void ApplyTweakMultipliers(CbSetup* setup, void* tune);
 void ApplyDamageFactor(s32 car, void* look);
-u8* InitDeityCarSlot(s32 car, CarBody* body);
+u8* InitDeityCarSlot(s32 car_index, CarBody* body);
 void RegisterRaceCar(CarBody* race_car, s32 car);
 void ApplyCarSetupToPhysics(s32 car, u8* setup);
 void GetMassListCx(s32 car, u8** out);
@@ -539,8 +539,8 @@ extern "C" {
    The CarDesc view cd of the descriptor is passed to the four (p, desc) calls: those argument moves keep cd's copy alive into
    scheduling pass 1 as a user of d's entry copy, so d's copy (mr r28,r4) is scheduled before this's (mr r27,r3). */
 /* Helper name unproven (interlude has the same one for ValueNode) */
-static inline s32 GetEnumOr(CbValueNode* n, const char* key, const char* names, s32 def) {
-    return n->Has(key) ? n->GetEnum(key, names) : def;
+static inline s32 GetEnumOr(CbValueNode* node, const char* key, const char* names, s32 def) {
+    return node->Has(key) ? node->GetEnum(key, names) : def;
 }
 }  // extern "C"
 
@@ -710,19 +710,19 @@ void BuildCarBodyCollision(CarBody* car, CarDesc* desc) {
     GetModelBounds(car->model, &minX, &maxX, &minY, &maxY, &minZ, &maxZ);
     Joint* wheel = CreateJoint(car->model, "wheel", -1);
     if (wheel) {
-        ValVec3* o = GetJointBaseOrigin(wheel);
-        AddBodyCorner(car, RVec3(o->x, maxY + car->offset.y + In(4.0f), o->z), 2.0f * stiff);
-        AddBodyCorner(car, RVec3(-o->x, maxY + car->offset.y + In(4.0f), o->z), 2.0f * stiff);
+        ValVec3* wheel_origin = GetJointBaseOrigin(wheel);
+        AddBodyCorner(car, RVec3(wheel_origin->x, maxY + car->offset.y + In(4.0f), wheel_origin->z), 2.0f * stiff);
+        AddBodyCorner(car, RVec3(-wheel_origin->x, maxY + car->offset.y + In(4.0f), wheel_origin->z), 2.0f * stiff);
         FreeJoint(wheel);
     }
     minY = MaxF(minY, 0.2f);
-    RVec3 c = car->offset;
-    minX += c.x;
-    maxX += c.x;
-    minY += c.y;
-    maxY += c.y;
-    minZ += c.z;
-    maxZ += c.z;
+    RVec3 model_offset = car->offset;
+    minX += model_offset.x;
+    maxX += model_offset.x;
+    minY += model_offset.y;
+    maxY += model_offset.y;
+    minZ += model_offset.z;
+    maxZ += model_offset.z;
     if (car->car_type == 84 && !(GetPhysicsRaceOpts()->type & 0x1000)) {
         maxZ -= In(30.0f);
     }
@@ -1218,7 +1218,7 @@ f32 GetTerrainMorphSpeedAt(void* q, f32 x, f32 z);  // heightfld; retail passes 
 extern s32 gPhysicsFrame;
 int GetBetaMeterTotal(s32 id);
 f32 GetCarRumbleLevel(s32 id);
-void SetCarRumbleLevel(s32 id, f32 v);
+void SetCarRumbleLevel(s32 car_index, f32 rumble);
 void CrashCar(CarBody* car);
 f32 fn_801DCEC0(s16 id, f32 x, f32 z);  // heightfld.cpp defines it with the same parameters (unused)
 }
@@ -2537,8 +2537,8 @@ static inline void SwayRotate(RVec3* out, const RVec3* v, const f32* m) {
 }  // extern "C"
 
 void CarBody::PostUpdate(void) {
-    RVec3 a;
-    RVec3 f;
+    RVec3 local_accel;
+    RVec3 sway_accel;
     CollVolume::PostUpdate();
     if ((CbPart*)engineSound) {
         ((CbPart*)engineSound)->Update(src->IsImpaired());
@@ -2557,17 +2557,17 @@ void CarBody::PostUpdate(void) {
     RVec3* vel = (RVec3*)&sway_velocity_x;
     RVec3* ang = (RVec3*)&sway_angle_x;
     RVec3* acc = (RVec3*)&sway_accel_x;
-    SwayRotate(&a, &accel, (f32*)&mtx);
-    a.x *= -1.0f;
-    a.y *= -1.0f;
-    a.z *= -1.0f;
-    AddScaled(&f, &a, acc, -1.5f);
-    AddScaled(&f, &f, vel, -5.0f);
-    AddScaled(&f, &f, ang, -100.0f);
-    AddScaled(vel, vel, &f, 0.016683351f);
+    SwayRotate(&local_accel, &accel, (f32*)&mtx);
+    local_accel.x *= -1.0f;
+    local_accel.y *= -1.0f;
+    local_accel.z *= -1.0f;
+    AddScaled(&sway_accel, &local_accel, acc, -1.5f);
+    AddScaled(&sway_accel, &sway_accel, vel, -5.0f);
+    AddScaled(&sway_accel, &sway_accel, ang, -100.0f);
+    AddScaled(vel, vel, &sway_accel, 0.016683351f);
     AddScaled(ang, ang, vel, 0.016683351f);
     TScale(acc, acc, 0.95f);
-    AddScaled(acc, acc, &a, 1.0f - 0.95f);
+    AddScaled(acc, acc, &local_accel, 1.0f - 0.95f);
     acc->z = 0.0f;
     acc->y = 0.0f;
     f32 hi = DegToRad(15.0f);  // upper pitch limit (15 deg): a named local, so retail loads it before the lower clamp
@@ -2583,9 +2583,9 @@ extern "C" {
 
 extern f32 gPhysicsTickAlpha;  // render interpolation factor between the last two physics steps
 extern s32 gPhysicsFrame;  // frame counter
-void UpdateCarDamageModel(CarBody* p, CarDrawState* m);
+void UpdateCarDamageModel(CarBody* body, CarDrawState* draw_state);
 s32 GetCarGear(CarBody* body);
-void FillCarFlappingParts(CarBody* car, CarDrawState* m);
+void FillCarFlappingParts(CarBody* car, CarDrawState* draw_state);
 
 // Fills this car's render snapshot (0xFA8 bytes at buf + 0x8): the body pose interpolated between the last
 // two physics steps, state flags and gauges, and the four wheels (interpolated hub positions, suspension and
@@ -2594,8 +2594,8 @@ void FillCarFlappingParts(CarBody* car, CarDrawState* m);
 
 void CarBody::FillDrawState(u8* buf) {
     RMtx tmp;
-    CarDrawState* m = (CarDrawState*)(buf + this->a8);
-    memset(m, 0, sizeof(CarDrawState));
+    CarDrawState* draw_state = (CarDrawState*)(buf + this->a8);
+    memset(draw_state, 0, sizeof(CarDrawState));
     RMtx* pose = &((CarDrawState*)(buf + this->a8))->pose;
     if ((f32)__fabs(gPhysicsTickAlpha - 1.0f) <= __float_epsilon[0]) {
         *pose = this->world;
@@ -2611,57 +2611,57 @@ void CarBody::FillDrawState(u8* buf) {
     if (!NearZero(this->damage)) {
         flags |= 0x20;
     }
-    m->engine_rpm = this->engineRpm;
-    m->speedXZ = sqrt(Sq(vel.x) + Sq(vel.z));
-    m->steer_amount = this->steerAmount;
-    m->drive_throttle = this->drive_throttle;
-    m->brake_input = this->brake_input;
-    m->drive_brake = this->drive_brake;
-    m->gear = GetCarGear(this);
-    m->f50 = 100.0f;
+    draw_state->engine_rpm = this->engineRpm;
+    draw_state->speedXZ = sqrt(Sq(vel.x) + Sq(vel.z));
+    draw_state->steer_amount = this->steerAmount;
+    draw_state->drive_throttle = this->drive_throttle;
+    draw_state->brake_input = this->brake_input;
+    draw_state->drive_brake = this->drive_brake;
+    draw_state->gear = GetCarGear(this);
+    draw_state->f50 = 100.0f;
     if (lbl_8055E4F5 && this->nAdded == 0) {
-        m->blink = (gPhysicsFrame & 4) ? 0.0f : 1.0f;
+        draw_state->blink = (gPhysicsFrame & 4) ? 0.0f : 1.0f;
     } else {
-        m->blink = 1.0f;
+        draw_state->blink = 1.0f;
     }
-    m->flags = flags;
-    m->vel[0] = this->vel.x;
-    m->vel[1] = this->vel.y;
-    m->vel[2] = this->vel.z;
-    m->speed = this->speed;
-    m->overheat = this->overheatTime;
-    m->damage[0] = this->squishy ? MaxF(this->damage, 0.01f) : this->damage;
-    m->damage[1] = this->display_damage;
-    m->damage[2] = this->f2698;
-    m->damage_state = this->damage_state;
-    f32 v = this->turboTimeLeft;
-    if (Positive(v)) {
-        m->turbo_time_left = v;
+    draw_state->flags = flags;
+    draw_state->vel[0] = this->vel.x;
+    draw_state->vel[1] = this->vel.y;
+    draw_state->vel[2] = this->vel.z;
+    draw_state->speed = this->speed;
+    draw_state->overheat = this->overheatTime;
+    draw_state->damage[0] = this->squishy ? MaxF(this->damage, 0.01f) : this->damage;
+    draw_state->damage[1] = this->display_damage;
+    draw_state->damage[2] = this->f2698;
+    draw_state->damage_state = this->damage_state;
+    f32 turbo_time = this->turboTimeLeft;
+    if (Positive(turbo_time)) {
+        draw_state->turbo_time_left = turbo_time;
     } else {
-        m->turbo_time_left = 0.0f;
+        draw_state->turbo_time_left = 0.0f;
     }
-    m->heat = this->engineHeat;
-    m->model_flags = this->model_flags;
+    draw_state->heat = this->engineHeat;
+    draw_state->model_flags = this->model_flags;
     if (this->brake_input > 0.1f && !(flags & 0x20)) {
-        ((u32&)m->model_flags) |= 0x20000000;
+        ((u32&)draw_state->model_flags) |= 0x20000000;
     } else {
-        ((u32&)m->model_flags) |= 0x10000000;
+        ((u32&)draw_state->model_flags) |= 0x10000000;
     }
-    m->sway_angle_x = this->sway_angle_x;
-    m->sway_angle_y = this->sway_angle_y;
-    m->sway_angle_z = this->sway_angle_z;
+    draw_state->sway_angle_x = this->sway_angle_x;
+    draw_state->sway_angle_y = this->sway_angle_y;
+    draw_state->sway_angle_z = this->sway_angle_z;
     f32 sink = 0.0f;
-    CarDrawWheel* wheels = m->wheels;
-    CbWheel* w = this->wheels;
-    CarDrawWheel* o = wheels;
+    CarDrawWheel* wheels = draw_state->wheels;
+    CbWheel* wheel = this->wheels;
+    CarDrawWheel* draw_wheel = wheels;
     for (int i = 0; i < 4; i++) {
-        HVec a = *(HVec*)w->local;
+        HVec a = *(HVec*)wheel->local;
         a.x -= offset.x;
         a.y -= offset.y;
         a.z -= offset.z;
         HVec b = a;
-        a.y = a.y + w->slip;
-        b.y = b.y + w->prevSlip;
+        a.y = a.y + wheel->slip;
+        b.y = b.y + wheel->prevSlip;
         HVec c;
         f32 priorX = b.x;
         const f32 tWheel = gPhysicsTickAlpha;
@@ -2671,62 +2671,62 @@ void CarBody::FillDrawState(u8* buf) {
         c.x = wheelX;
         c.y = wheelY;
         c.z = wheelZ;
-        o->pos[0] = c.x;
-        o->pos[1] = c.y;
-        o->pos[2] = c.z;
-        sink = MaxF(sink, c.y - w->v40);
-        o->ground[0] = w->plane.ground[0];
-        o->ground[1] = w->plane.ground[1];
-        o->ground[2] = w->plane.ground[2];
-        o->normal[0] = w->normal[0];
-        o->normal[1] = w->normal[1];
-        o->normal[2] = w->normal[2];
-        o->slip = w->slip;
-        o->steer = w->steer;
-        o->v18 = w->v18;
-        o->load = w->load;
-        o->spin = w->spin + 0.016683351f * (w->load * (gPhysicsTickAlpha - 1.0f));
-        o->comp = w->comp;
-        o->nRight = w->plane.nRight;
-        o->nFwd = w->plane.nFwd;
-        o->v10 = w->v10;
-        o->f48[0] = 0.0f;
-        o->f48[3] = 0.0f;
-        o->f48[2] = 0.0f;
-        o->f48[1] = 0.0f;
-        o->f48[4] = 0.0f;
-        o->f48[5] = 0.0f;
-        o->flags = w->flags;
-        o->grounded = w->grounded;
-        o->groundH = w->groundH;
-        w++;
-        o++;
+        draw_wheel->pos[0] = c.x;
+        draw_wheel->pos[1] = c.y;
+        draw_wheel->pos[2] = c.z;
+        sink = MaxF(sink, c.y - wheel->v40);
+        draw_wheel->ground[0] = wheel->plane.ground[0];
+        draw_wheel->ground[1] = wheel->plane.ground[1];
+        draw_wheel->ground[2] = wheel->plane.ground[2];
+        draw_wheel->normal[0] = wheel->normal[0];
+        draw_wheel->normal[1] = wheel->normal[1];
+        draw_wheel->normal[2] = wheel->normal[2];
+        draw_wheel->slip = wheel->slip;
+        draw_wheel->steer = wheel->steer;
+        draw_wheel->v18 = wheel->v18;
+        draw_wheel->load = wheel->load;
+        draw_wheel->spin = wheel->spin + 0.016683351f * (wheel->load * (gPhysicsTickAlpha - 1.0f));
+        draw_wheel->comp = wheel->comp;
+        draw_wheel->nRight = wheel->plane.nRight;
+        draw_wheel->nFwd = wheel->plane.nFwd;
+        draw_wheel->v10 = wheel->v10;
+        draw_wheel->f48[0] = 0.0f;
+        draw_wheel->f48[3] = 0.0f;
+        draw_wheel->f48[2] = 0.0f;
+        draw_wheel->f48[1] = 0.0f;
+        draw_wheel->f48[4] = 0.0f;
+        draw_wheel->f48[5] = 0.0f;
+        draw_wheel->flags = wheel->flags;
+        draw_wheel->grounded = wheel->grounded;
+        draw_wheel->groundH = wheel->groundH;
+        wheel++;
+        draw_wheel++;
     }
-    m->lapDist = this->src->Ideal()->travel;
-    m->f2CC = this->f26CC;
-    m->scale = this->scale;
-    m->placement_serial = this->placement_serial;
-    UpdateCarDamageModel(this, m);
+    draw_state->lapDist = this->src->Ideal()->travel;
+    draw_state->f2CC = this->f26CC;
+    draw_state->scale = this->scale;
+    draw_state->placement_serial = this->placement_serial;
+    UpdateCarDamageModel(this, draw_state);
     if (sink > 0.01f) {
-        m->pose.pos.x = m->pose.pos.x + m->pose.rot.y.x * sink;
-        m->pose.pos.y = m->pose.pos.y + m->pose.rot.y.y * sink;
-        m->pose.pos.z = m->pose.pos.z + m->pose.rot.y.z * sink;
+        draw_state->pose.pos.x = draw_state->pose.pos.x + draw_state->pose.rot.y.x * sink;
+        draw_state->pose.pos.y = draw_state->pose.pos.y + draw_state->pose.rot.y.y * sink;
+        draw_state->pose.pos.z = draw_state->pose.pos.z + draw_state->pose.rot.y.z * sink;
         for (int i = 0; i < 4; i++) {
             wheels->pos[1] = MaxF(wheels->pos[1] - sink, -In(24.0f));
             wheels++;
         }
-        CarDrawPoint* e = m->points;
-        for (int i = 0; i < m->nPoints; i++) {
-            e->pos[0] = e->pos[0] + m->pose.rot.y.x * sink;
-            e->pos[1] = e->pos[1] + m->pose.rot.y.y * sink;
-            e->pos[2] = e->pos[2] + m->pose.rot.y.z * sink;
-            e++;
+        CarDrawPoint* draw_point = draw_state->points;
+        for (int i = 0; i < draw_state->nPoints; i++) {
+            draw_point->pos[0] = draw_point->pos[0] + draw_state->pose.rot.y.x * sink;
+            draw_point->pos[1] = draw_point->pos[1] + draw_state->pose.rot.y.y * sink;
+            draw_point->pos[2] = draw_point->pos[2] + draw_state->pose.rot.y.z * sink;
+            draw_point++;
         }
     }
     if (mesh) {
-        FillCarFlappingParts(this, m);
+        FillCarFlappingParts(this, draw_state);
     } else {
-        m->nMeshPoints = 0;
+        draw_state->nMeshPoints = 0;
     }
 }
 
@@ -2767,13 +2767,13 @@ void OnImpulse__7CarBodyFPC5RVec3PC5RVec3iPvPv(CarBody* car, const HVec* imp, co
             if (mag > 0.1f) {
                 PSVECNormalize(&dir, &dir);
             }
-            f32 a = AbsD(PSVECDotProduct(&dir, &car->vel));
-            f32 b = __fabs(PSVECDotProduct(&dir, &((CarBody*)other)->vel));
-            f32 d = b - a;
-            if (d > Mph(15.0f) && b > 1.5f * a) {
-                scale = MinF(b / MaxF(a, 0.001f), 5.0f);
-            } else if (d < -Mph(15.0f) && a > 1.5f * b) {
-                scale = MaxF(b / MaxF(a, 0.001f), 0.2f);
+            f32 car_speed = AbsD(PSVECDotProduct(&dir, &car->vel));
+            f32 other_speed = __fabs(PSVECDotProduct(&dir, &((CarBody*)other)->vel));
+            f32 speed_delta = other_speed - car_speed;
+            if (speed_delta > Mph(15.0f) && other_speed > 1.5f * car_speed) {
+                scale = MinF(other_speed / MaxF(car_speed, 0.001f), 5.0f);
+            } else if (speed_delta < -Mph(15.0f) && car_speed > 1.5f * other_speed) {
+                scale = MaxF(other_speed / MaxF(car_speed, 0.001f), 0.2f);
                 HVec local;
                 local.x = at->x - car->world.pos.x;
                 local.y = at->y - car->world.pos.y;
@@ -2834,30 +2834,30 @@ void OnImpulse__7CarBodyFPC5RVec3PC5RVec3iPvPv(CarBody* car, const HVec* imp, co
         fr.pos.z += org->z;
         // The hit point in the frame: struct-lane deltas, named Dot3 results copied back (the same shape as the
         // car-on-car local point above).
-        HVec lp;
-        lp.x = at->x - fr.pos.x;
-        lp.y = at->y - fr.pos.y;
-        lp.z = at->z - fr.pos.z;
-        f32 x = Dot3(lp.x, fr.rot.rows0.x, lp.y, fr.rot.rows0.y, lp.z, fr.rot.rows0.z);
-        f32 y = Dot3(lp.x, fr.rot.rows1.x, lp.y, fr.rot.rows1.y, lp.z, fr.rot.rows1.z);
-        f32 z = Dot3(lp.x, fr.rot.rows2.x, lp.y, fr.rot.rows2.y, lp.z, fr.rot.rows2.z);
-        lp.x = x;
-        lp.y = y;
-        lp.z = z;
-        HVec li;
-        if (&li == &hit) {
+        HVec local_point;
+        local_point.x = at->x - fr.pos.x;
+        local_point.y = at->y - fr.pos.y;
+        local_point.z = at->z - fr.pos.z;
+        f32 x = Dot3(local_point.x, fr.rot.rows0.x, local_point.y, fr.rot.rows0.y, local_point.z, fr.rot.rows0.z);
+        f32 y = Dot3(local_point.x, fr.rot.rows1.x, local_point.y, fr.rot.rows1.y, local_point.z, fr.rot.rows1.z);
+        f32 z = Dot3(local_point.x, fr.rot.rows2.x, local_point.y, fr.rot.rows2.y, local_point.z, fr.rot.rows2.z);
+        local_point.x = x;
+        local_point.y = y;
+        local_point.z = z;
+        HVec local_impulse;
+        if (&local_impulse == &hit) {
             f32 x = Dot3(hit.x, fr.rot.rows0.x, hit.y, fr.rot.rows0.y, hit.z, fr.rot.rows0.z);
             f32 y = Dot3(hit.x, fr.rot.rows1.x, hit.y, fr.rot.rows1.y, hit.z, fr.rot.rows1.z);
             f32 z = Dot3(hit.x, fr.rot.rows2.x, hit.y, fr.rot.rows2.y, hit.z, fr.rot.rows2.z);
-            li.x = x;
-            li.y = y;
-            li.z = z;
+            local_impulse.x = x;
+            local_impulse.y = y;
+            local_impulse.z = z;
         } else {
-            li.x = Dot3(hit.x, fr.rot.rows0.x, hit.y, fr.rot.rows0.y, hit.z, fr.rot.rows0.z);
-            li.y = Dot3(hit.x, fr.rot.rows1.x, hit.y, fr.rot.rows1.y, hit.z, fr.rot.rows1.z);
-            li.z = Dot3(hit.x, fr.rot.rows2.x, hit.y, fr.rot.rows2.y, hit.z, fr.rot.rows2.z);
+            local_impulse.x = Dot3(hit.x, fr.rot.rows0.x, hit.y, fr.rot.rows0.y, hit.z, fr.rot.rows0.z);
+            local_impulse.y = Dot3(hit.x, fr.rot.rows1.x, hit.y, fr.rot.rows1.y, hit.z, fr.rot.rows1.z);
+            local_impulse.z = Dot3(hit.x, fr.rot.rows2.x, hit.y, fr.rot.rows2.y, hit.z, fr.rot.rows2.z);
         }
-        ApplyCarImpactDamage(car, &li, &lp, 0, otherId, kind, other, c);
+        ApplyCarImpactDamage(car, &local_impulse, &local_point, 0, otherId, kind, other, c);
     }
 }
 
@@ -2907,9 +2907,9 @@ struct CbShapeList {
     CbShape* shapes[4];  // offset 0x14
 };
 
-static inline CbShape* ShapeAt(CarBody* car, int i) {
-    if (i >= 0 && i < car->nAdded) {
-        return ((CbShapeList*)car)->shapes[i];
+static inline CbShape* ShapeAt(CarBody* car, int shape_index) {
+    if (shape_index >= 0 && shape_index < car->nAdded) {
+        return ((CbShapeList*)car)->shapes[shape_index];
     }
     return 0;
 }
@@ -2927,7 +2927,7 @@ void BuildSpringSystem(CarBody* car);
 // 0x3C and the surface at 0x40) at rest: clears the impulses, wheel loads and gear state.
 /* Real member body (2026-11-23): the descriptor parameter is used directly, `this` until the chassis node is found, the
    byte view p after it (numfit: p is numbered after table/chassis), and the name string as (char*)this + 0x234 at each use. */
-void SetState__7CarBodyFPC9BodyState(CarBody* car, const BodyState* s) {
+void SetState__7CarBodyFPC9BodyState(CarBody* car, const BodyState* state) {
     RMtx frame;
     RVec3 off;
     RVec3 rotated;
@@ -2939,7 +2939,7 @@ void SetState__7CarBodyFPC9BodyState(CarBody* car, const BodyState* s) {
     car->torque.z = 0.0f;
     car->ClearImpulses();
     ClearCarStuck(car);
-    frame = s->mtx;
+    frame = state->mtx;
     TScale(&off, &car->offset, -1.0f);
     MulVecM(&rotated, &off, &frame.rot);
     frame.pos.x = frame.pos.x + rotated.x;
@@ -2950,9 +2950,9 @@ void SetState__7CarBodyFPC9BodyState(CarBody* car, const BodyState* s) {
     f32 vz;
     f32 vy;
     f32 vx;
-    vx = s->vel.x;
-    vy = s->vel.y;
-    vz = s->vel.z;
+    vx = state->vel.x;
+    vy = state->vel.y;
+    vz = state->vel.z;
     car->block.vel[0] = vx;
     car->block.vel[1] = vy;
     car->block.vel[2] = vz;
@@ -2970,12 +2970,12 @@ void SetState__7CarBodyFPC9BodyState(CarBody* car, const BodyState* s) {
     car->push.x = 0.0f;
     car->push.y = 0.0f;
     car->push.z = 0.0f;
-    *car->hint = ((BodyState*)s)->hint;
+    *car->hint = ((BodyState*)state)->hint;
     fn_801E9DD0(car->hint, frame.pos.x, frame.pos.z);
     gCarGears[car->index].Clear(car->index);
     f32 speed = car->f25CC;
     ResetMassListCar(car->index, &frame, speed);
-    ResetCarLineFollowers(car->index, 0, (void*)((BodyState*)s)->a3C);
+    ResetCarLineFollowers(car->index, 0, (void*)((BodyState*)state)->a3C);
     for (int i = 0; i < car->nAdded; i++) {
         ShapeAt(car, i)->Reset();
     }
@@ -3063,28 +3063,28 @@ struct TuneSink {
 // Registers the body's tunables (mass, moments, power, geometry, springs, damping, tires) with a tuning menu.
 void AddCarTuningEntries(CarBody* car, TuneSink* tune_sink) {
     CbSetup* body = &car->setupA;
-    const char* m = " m";
-    const char* kg = " kg";
-    const char* kgm2 = " kg m2";
-    const char* nm = " N/m";
-    const char* nsm = " N-s/m";
-    tune_sink->Add("Mass", &body->mass, kg, 100.0f, 5000.0f, 50.0f);
-    tune_sink->Add("Yaw Moment", &body->my, kgm2, 100.0f, 50000.0f, 50.0f);
-    tune_sink->Add("Pitch Moment", &body->mx, kgm2, 100.0f, 50000.0f, 50.0f);
-    tune_sink->Add("Roll Moment", &body->mz, kgm2, 100.0f, 50000.0f, 50.0f);
+    const char* meters = " m";
+    const char* kilograms = " kg";
+    const char* inertia_units = " kg m2";
+    const char* spring_units = " N/m";
+    const char* damping_units = " N-s/m";
+    tune_sink->Add("Mass", &body->mass, kilograms, 100.0f, 5000.0f, 50.0f);
+    tune_sink->Add("Yaw Moment", &body->my, inertia_units, 100.0f, 50000.0f, 50.0f);
+    tune_sink->Add("Pitch Moment", &body->mx, inertia_units, 100.0f, 50000.0f, 50.0f);
+    tune_sink->Add("Roll Moment", &body->mz, inertia_units, 100.0f, 50000.0f, 50.0f);
     tune_sink->Add("Engine Power", &car->engine_power_factor, "", 0.1f, 3.0f, 0.05f);
     tune_sink->Add("Final Drive", &body->finalDrive, "", 0.5f, 6.0f, 0.05f);
     tune_sink->Add("Speed Limiter", &car->speed_limit, " m/s", 10.0f, 200.0f, 1.0f);
-    tune_sink->Add("Wheelbase", &body->wheelbase, m, 0.1f, 5.0f, 0.01f);
-    tune_sink->Add("Front Track", &body->ftrack, m, 0.1f, 5.0f, 0.01f);
-    tune_sink->Add("Rear Track", &body->rtrack, m, 0.1f, 5.0f, 0.01f);
-    tune_sink->Add("CG Height", &body->collideCmHeight, m, -1.0f, 1.0f, 0.01f);
-    tune_sink->Add("Front Height", &body->wheels[0].rideHeight, m, 0.0f, 1.0f, 0.01f);
-    tune_sink->Add("Rear Height", &body->wheels[2].rideHeight, m, 0.0f, 1.0f, 0.01f);
-    tune_sink->Add("Front Springs", &body->wheels[0].spring, nm, 1000.0f, 50000.0f, 500.0f);
-    tune_sink->Add("Rear Springs", &body->wheels[2].spring, nm, 1000.0f, 50000.0f, 500.0f);
-    tune_sink->Add("Front Damping", &body->wheels[0].rebound, nsm, 500.0f, 10000.0f, 50.0f);
-    tune_sink->Add("Rear Damping", &body->wheels[2].rebound, nsm, 500.0f, 10000.0f, 50.0f);
+    tune_sink->Add("Wheelbase", &body->wheelbase, meters, 0.1f, 5.0f, 0.01f);
+    tune_sink->Add("Front Track", &body->ftrack, meters, 0.1f, 5.0f, 0.01f);
+    tune_sink->Add("Rear Track", &body->rtrack, meters, 0.1f, 5.0f, 0.01f);
+    tune_sink->Add("CG Height", &body->collideCmHeight, meters, -1.0f, 1.0f, 0.01f);
+    tune_sink->Add("Front Height", &body->wheels[0].rideHeight, meters, 0.0f, 1.0f, 0.01f);
+    tune_sink->Add("Rear Height", &body->wheels[2].rideHeight, meters, 0.0f, 1.0f, 0.01f);
+    tune_sink->Add("Front Springs", &body->wheels[0].spring, spring_units, 1000.0f, 50000.0f, 500.0f);
+    tune_sink->Add("Rear Springs", &body->wheels[2].spring, spring_units, 1000.0f, 50000.0f, 500.0f);
+    tune_sink->Add("Front Damping", &body->wheels[0].rebound, damping_units, 500.0f, 10000.0f, 50.0f);
+    tune_sink->Add("Rear Damping", &body->wheels[2].rebound, damping_units, 500.0f, 10000.0f, 50.0f);
     tune_sink->Add("Tire Grip", &body->grip, " G", 0.1f, 3.0f, 0.1f);
     tune_sink->Add("Tire Slip", &body->slip, "", 0.1f, 6.0f, 0.1f);
 }
@@ -3167,8 +3167,8 @@ void BuildSpringSystem(CarBody* car) {
         SprEdge edges[4];
         SprPin pins[4];
         int n = car->mesh->nAerials;
-        int ne = car->mesh->nAerials;  // edge count read on its own (retail keeps it in r8 across the loop)
-        int nv = n * 2;
+        int pin_count = car->mesh->nAerials;  // edge count read on its own (retail keeps it in r8 across the loop)
+        int vertex_count = n * 2;
         for (int i = 0; i < car->mesh->nAerials; i++) {
             const RVec3& pos = car->world.pos;
             // indexed (not through a SprVert* local): the copy then re-rounds w34/w30 (retail frsp f3,f5 / f2,f4)
@@ -3186,7 +3186,7 @@ void BuildSpringSystem(CarBody* car) {
             pins[i].mtx = (u8*)&car->world;
             pins[i].at = 0;
         }
-        InitPSys(car->aerialSys, nv, verts, n, edges, ne, pins);
+        InitPSys(car->aerialSys, vertex_count, verts, n, edges, pin_count, pins);
     }
 }
 
@@ -3231,7 +3231,7 @@ static inline void ToBody(const RMtx& frame, RVec3* o, const RVec3* v) {
 
 // Copies the flapping parts' simulated points (0x26C4 flag, 0x26C8 aerial) into the car model's point
 // list `m` (0xE24) in body space, then pins the four wheel points at the suspension heights.
-void FillCarFlappingParts(CarBody* car, CarDrawState* m) {
+void FillCarFlappingParts(CarBody* car, CarDrawState* draw_state) {
     if (car->body_particle_system) {
         RVec3* pos = 0;
         RVec3* old = 0;
@@ -3240,7 +3240,7 @@ void FillCarFlappingParts(CarBody* car, CarDrawState* m) {
         for (int i = 0; i < car->mesh->count; i++) {
             CarMesh* d = car->mesh;
             const RMtx& world = car->world;
-            ToBody(world, m->meshPoints + (d->first + i), &pos[d->vert[i]]);
+            ToBody(world, draw_state->meshPoints + (d->first + i), &pos[d->vert[i]]);
         }
     }
     if (car->aerialSys) {
@@ -3251,18 +3251,18 @@ void FillCarFlappingParts(CarBody* car, CarDrawState* m) {
         for (int i = 0; i < car->mesh->nAerials; i++) {
             CarMesh* d = car->mesh;
             const RMtx& world = car->world;
-            ToBody(world, m->meshPoints + d->aerials[i].point, &pos[i * 2 + 1]);
+            ToBody(world, draw_state->meshPoints + d->aerials[i].point, &pos[i * 2 + 1]);
         }
     }
     CbSolCross* x = 0;
     GetMassListCx(car->index, (u8**)&x);
     CbVec4 h(x->v70);
     for (int i = 0; i < sizeof(h) / sizeof(f32); i++) {
-        f32 y = car->suspension_y_offset + (m->wheels[i].pos[1] + h[i]);
-        RVec3* o = &m->meshPoints[car->mesh->wheelPoint[i]];
+        f32 y = car->suspension_y_offset + (draw_state->wheels[i].pos[1] + h[i]);
+        RVec3* o = &draw_state->meshPoints[car->mesh->wheelPoint[i]];
         o->Set(0.0f, y, 0.0f);
     }
-    m->nMeshPoints = car->mesh->nPoints;
+    draw_state->nMeshPoints = car->mesh->nPoints;
 }
 
 void SetCarSteering(CarBody* car, f32 steer) { car->steerInput = steer; }
@@ -3407,10 +3407,10 @@ struct CbPacket {
 static inline f32 PkUnpack(u32 v, f32 q, f32 lo, f32 hi) { return LerpRange(0.0f, q, lo, hi, v); }
 
 static inline void PkCopy(void* dst, const void* src, int n) {
-    u8* d = (u8*)dst;
-    const u8* s = (const u8*)src;
+    u8* dst_byte = (u8*)dst;
+    const u8* src_byte = (const u8*)src;
     while (--n >= 0) {
-        *d++ = *s++;
+        *dst_byte++ = *src_byte++;
     }
 }
 
@@ -3423,12 +3423,12 @@ f32 fn_801E9DD0(s16* surface, f32 x, f32 z);
 // flags), then the ground lookup at prev's position. Both sizes read are 0x44 bytes.
 /* Real member body (2026-11-23): the descriptor parameter is used directly, `this` until the chassis node is found, the
    byte view p after it (numfit: p is numbered after table/chassis), and the name string as (char*)this + 0x234 at each use. */
-void ApplyPackets__7CarBodyFfP7RPacketPC7RPacketPlPl(CarBody* car, f32 t, const CbPacket* cur, const CbPacket* prev, s32* na, s32* nb) {
+void ApplyPackets__7CarBodyFfP7RPacketPC7RPacketPlPl(CarBody* car, f32 t, const CbPacket* cur, const CbPacket* prev, s32* cur_size, s32* prev_size) {
     int teleport = (prev->flags >> 9) & 1;
     if (teleport) {
-        car->RigidBody::ApplyPackets(t, (RPacket*)cur, (const RPacket*)cur, na, nb);
+        car->RigidBody::ApplyPackets(t, (RPacket*)cur, (const RPacket*)cur, cur_size, prev_size);
     } else {
-        car->RigidBody::ApplyPackets(t, (RPacket*)cur, (const RPacket*)prev, na, nb);
+        car->RigidBody::ApplyPackets(t, (RPacket*)cur, (const RPacket*)prev, cur_size, prev_size);
     }
     car->speed = car->f25CC = car->forwardSpeed = PSVECMag(&car->vel);
     f32 v0 = PkUnpack(prev->rpm, 65535.0f, -2000.0f, 12000.0f);
@@ -3462,15 +3462,15 @@ void ApplyPackets__7CarBodyFfP7RPacketPC7RPacketPlPl(CarBody* car, f32 t, const 
     car->a4 = cur->flags | prev->flags;
     car->boostHeld = (cur->flags >> 8) & 1;
     CbWheel* w = car->wheels;
-    const u8* c = cur->wheel[0];
-    const u8* q = prev->wheel[0];
+    const u8* cur_wheel = cur->wheel[0];
+    const u8* prev_wheel = prev->wheel[0];
     for (int i = 0; i < 4; i++) {
-        f32 s0 = PkUnpack(q[2], 255.0f, 0.0f, 2.0f);
-        f32 s1 = PkUnpack(c[2], 255.0f, 0.0f, 2.0f);
+        f32 s0 = PkUnpack(prev_wheel[2], 255.0f, 0.0f, 2.0f);
+        f32 s1 = PkUnpack(cur_wheel[2], 255.0f, 0.0f, 2.0f);
         w->prevSlip = w->slip = Lerp(s1, s0, t);
         f32 a0;
-        f32 a1 = PkUnpack(c[0], 255.0f, -6.2831855f, 6.2831855f);
-        a0 = PkUnpack(q[0], 255.0f, -6.2831855f, 6.2831855f);
+        f32 a1 = PkUnpack(cur_wheel[0], 255.0f, -6.2831855f, 6.2831855f);
+        a0 = PkUnpack(prev_wheel[0], 255.0f, -6.2831855f, 6.2831855f);
         if (a0 > a1) {
             if (a0 - a1 > 3.1415927f) {
                 a1 += 6.2831855f;
@@ -3480,26 +3480,26 @@ void ApplyPackets__7CarBodyFfP7RPacketPC7RPacketPlPl(CarBody* car, f32 t, const 
         }
         w->spin = Lerp(a1, a0, t);
         f32 l1;
-        f32 l0 = PkUnpack(q[1], 255.0f, -100.0f, 100.0f);
-        l1 = PkUnpack(c[1], 255.0f, -100.0f, 100.0f);
+        f32 l0 = PkUnpack(prev_wheel[1], 255.0f, -100.0f, 100.0f);
+        l1 = PkUnpack(cur_wheel[1], 255.0f, -100.0f, 100.0f);
         w->load = Lerp(l1, l0, t);
-        f32 k0 = PkUnpack(q[3], 255.0f, 0.0f, 10.0f);
-        f32 k1 = PkUnpack(c[3], 255.0f, 0.0f, 10.0f);
-        u8 f = c[4];
+        f32 k0 = PkUnpack(prev_wheel[3], 255.0f, 0.0f, 10.0f);
+        f32 k1 = PkUnpack(cur_wheel[3], 255.0f, 0.0f, 10.0f);
+        u8 wheel_flags = cur_wheel[4];
         w->comp = Lerp(k1, k0, t);
-        w->flags = f;
+        w->flags = wheel_flags;
         w->sound = 1;
-        w->grounded = f & 1;
+        w->grounded = wheel_flags & 1;
         w++;
-        c += 5;
-        q += 5;
+        cur_wheel += 5;
+        prev_wheel += 5;
     }
     CarGear* rec = &gCarGears[car->index];
     rec->gear = cur->gear;
     rec->request = cur->gear;
     car->ilpos = cur->ilpos;
-    *nb = 0x44;
-    *na = 0x44;
+    *prev_size = 0x44;
+    *cur_size = 0x44;
     f32 x, z;
     PkCopy(&x, prev->x, 4);
     PkCopy(&z, prev->z, 4);

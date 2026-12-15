@@ -136,11 +136,11 @@ const char* GetResourceName(void* res);
 int ResourceExists(const char* name);
 const MFrame* GetCameraMatrix(void);
 void BeginTexturedDraw(s32 tex);
-void BeginTexturedDrawWithMatrix(s32 tex, const MFrame* m);
+void BeginTexturedDrawWithMatrix(s32 tex, const MFrame* light_set);
 void EndTexturedDraw(void);
 int IsOutsideScene(void);
-int TestPointVisibility(const ValVec3* c, u8* clip, f32* dist, f32 r);
-int TestSphereVisibility(const ValVec3* c, u8* clip, f32 r);
+int TestPointVisibility(const ValVec3* center, u8* visible, f32* depth, f32 radius);
+int TestSphereVisibility(const ValVec3* center, u8* visible, f32 radius);
 const ValVec3* GetLightDirection(void);
 s32 SwapCullMode(s32 v);
 s32 LoadTextureKind(const char* name, s32 kind);
@@ -944,7 +944,7 @@ void DrawModelWithTexture(s32 i, const MFrame* frame, s32 tex) {
     }
 }
 
-void mrSetBillboardBoneVectors(const f32* p) { fn_802DABA4(p); }
+void mrSetBillboardBoneVectors(const f32* bone_vectors) { fn_802DABA4(bone_vectors); }
 
 void UseLightSetForFrame(const MFrame* frame) { UseGxLightSet(AddLightSet(frame)); }
 
@@ -991,13 +991,13 @@ void ClearTextureRemaps(void) { gTextureRemaps.count = 0; }
 
 const char* GetModelName(s32 i) { return GetResourceName(GetModelInfoByIndex(i)); }
 
-BoneCmd* mrCreateBoneVectorCommand(int start, const BVec* v, int n) { return NewBoneVectorCmd(start, v, n); }
+BoneCmd* mrCreateBoneVectorCommand(int start, const BVec* bone_vectors, int n) { return NewBoneVectorCmd(start, bone_vectors, n); }
 
-BoneCmd* NewBoneFrameCmd(int start, const CamFrame34* v, int n) { return CreateCameraBoneCommand(start, v, n); }
+BoneCmd* NewBoneFrameCmd(int start, const CamFrame34* bone_frames, int n) { return CreateCameraBoneCommand(start, bone_frames, n); }
 
 BoneCmd* fn_802C7A3C(f32 a, f32 b, f32 c) { return fn_802DA918(a, b, c); }
 
-BoneCmd* mrCreateBoneVectorWordCommand(int start, const BVec* v, int n, int wstart, const u32* w, int wn) { return NewBoneVectorCmdWithWords(start, v, n, wstart, w, wn); }
+BoneCmd* mrCreateBoneVectorWordCommand(int start, const BVec* bone_vectors, int n, int wstart, const u32* words, int word_count) { return NewBoneVectorCmdWithWords(start, bone_vectors, n, wstart, words, word_count); }
 
 void BeginModelQueue(void) {
     gModelQueueing = 1;
@@ -1047,9 +1047,9 @@ void DrawModelShadowVolume(s32 i, const MFrame* frame, u32 mask, f32 t) {
 }
 
 
-void mrDrawScrollingModelInRange(s32 i, const MFrame* frame, s32 v, f32 a, f32 b, f32 range) {
+void mrDrawScrollingModelInRange(s32 i, const MFrame* frame, s32 cull_mode, f32 a, f32 b, f32 range) {
     u32 mat = (u32)fn_802C7A3C(a, b, range);
-    s32 saved = SwapCullMode(v);
+    s32 saved = SwapCullMode(cull_mode);
     u32 old = gModelElementMask;
     gModelElementMask = 8;
     ModelNode* slot = GetModelNodeSlot(i);

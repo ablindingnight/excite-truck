@@ -135,16 +135,16 @@ LocString gNoSoundName("Sound:NoSound");
 
 extern "C" {
 
-void SetSoundQuality(s32 q);
+void SetSoundQuality(s32 quality);
 
-f32 ApplyVolumeModifiers(f32 v) {
-    VolumeHandle* h = gMixerVolumeHandles.h;
-    for (int i = 0; i < gMixerVolumeHandles.count; i++, h++) {
-        if (h->owner) {
-            v *= h->volume;
+f32 ApplyVolumeModifiers(f32 volume) {
+    VolumeHandle* volume_handle = gMixerVolumeHandles.h;
+    for (int i = 0; i < gMixerVolumeHandles.count; i++, volume_handle++) {
+        if (volume_handle->owner) {
+            volume *= volume_handle->volume;
         }
     }
-    return v;
+    return volume;
 }
 
 void UpdateEffectsVolume(void) { gEffectiveEffectsVolume = ApplyVolumeModifiers(gMixerEffectsVolume); }
@@ -272,11 +272,11 @@ const char* MixerLocationName(int loc) {
     return "LOC_DONTCARE";
 }
 
-const char* MixerQualityName(int q) {
-    if (q == 0) {
+const char* MixerQualityName(int quality) {
+    if (quality == 0) {
         return "Sound:Quality:Great";
     }
-    if (q == 1) {
+    if (quality == 1) {
         return "Sound:Quality:Awesome";
     }
     return "Sound:Quality:Incredible";
@@ -284,16 +284,16 @@ const char* MixerQualityName(int q) {
 
 f32 GetEffectsVolume(void) { return gEffectiveEffectsVolume; }
 
-void SetEffectsVolume(f32 v) {
-    f32 t = MIN(1.0f, v);
+void SetEffectsVolume(f32 volume) {
+    f32 t = MIN(1.0f, volume);
     gMixerEffectsVolume = MAX(t, 0.0f);
     SetOptionFloatValue(4, "effects_volume", gMixerEffectsVolume);
     UpdateEffectsVolume();
 }
 
-void SetSoundQuality(s32 q) {
-    if (q >= 0 && q <= 2) {
-        gMixerSoundQuality = q;
+void SetSoundQuality(s32 quality) {
+    if (quality >= 0 && quality <= 2) {
+        gMixerSoundQuality = quality;
     } else {
         gMixerSoundQuality = 0;
     }
@@ -332,10 +332,10 @@ void FreeVolumeHandle(VolumeHandle** ph) {
     }
 }
 
-void SetVolumeClamped(VolumeHandle* h, f32 v) {
-    if (h) {
-        f32 t = MIN(1.0f, v);
-        h->volume = MAX(t, 0.0f);
+void SetVolumeClamped(VolumeHandle* volume_handle, f32 volume) {
+    if (volume_handle) {
+        f32 t = MIN(1.0f, volume);
+        volume_handle->volume = MAX(t, 0.0f);
         UpdateEffectsVolume();
     }
 }

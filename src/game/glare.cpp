@@ -83,9 +83,9 @@ Streaks gGlareStreaks;
 extern "C" {
 
 void InitializeBlurTexture(void) {
-    GXRenderModeObj* rm = GetGxRenderMode();
-    gBlurWidth = rm->fbWidth;
-    gBlurHeight = rm->efbHeight;
+    GXRenderModeObj* render_mode = GetGxRenderMode();
+    gBlurWidth = render_mode->fbWidth;
+    gBlurHeight = render_mode->efbHeight;
     gBlurTexture = new ("blur_tex") BlurTex(gBlurWidth, gBlurHeight, 1);
 }
 
@@ -101,44 +101,44 @@ void ClearBlurTexture(void) {
 void InitGlareStreaks(int n) {
     gGlareStreaks.count = n;
     int i;
-    Streak* s;
+    Streak* streak;
     int count;
-    s = gGlareStreaks.s;
+    streak = gGlareStreaks.s;
     for (i = 0; i < (count = gGlareStreaks.count); i++) {
         if (count < 3) {
-            s->x0 = -1.0f;
-            s->x1 = 1.0f;
-            s->u0 = 0.0f;
-            s->u1 = 1.0f;
+            streak->x0 = -1.0f;
+            streak->x1 = 1.0f;
+            streak->u0 = 0.0f;
+            streak->u1 = 1.0f;
         } else if (i % 2 == 0) {
-            s->x0 = -1.0f;
-            s->x1 = 0.0f;
-            s->u0 = 0.0f;
-            s->u1 = 0.5f;
+            streak->x0 = -1.0f;
+            streak->x1 = 0.0f;
+            streak->u0 = 0.0f;
+            streak->u1 = 0.5f;
         } else {
-            s->x0 = 0.0f;
-            s->x1 = 1.0f;
-            s->u0 = 0.5f;
-            s->u1 = 1.0f;
+            streak->x0 = 0.0f;
+            streak->x1 = 1.0f;
+            streak->u0 = 0.5f;
+            streak->u1 = 1.0f;
         }
         if (count == 1) {
-            s->y0 = 1.0f;
-            s->y1 = -1.0f;
-            s->v0 = 0.0f;
-            s->v1 = 1.0f;
+            streak->y0 = 1.0f;
+            streak->y1 = -1.0f;
+            streak->v0 = 0.0f;
+            streak->v1 = 1.0f;
         } else if (i < (count + 1) / 2) {
-            s->y0 = 1.0f;
-            s->y1 = 0.0f;
-            s->v0 = 0.0f;
-            s->v1 = 0.5f;
+            streak->y0 = 1.0f;
+            streak->y1 = 0.0f;
+            streak->v0 = 0.0f;
+            streak->v1 = 0.5f;
         } else {
-            s->y0 = 0.0f;
-            s->y1 = -1.0f;
-            s->v0 = 0.5f;
-            s->v1 = 1.0f;
+            streak->y0 = 0.0f;
+            streak->y1 = -1.0f;
+            streak->v0 = 0.5f;
+            streak->v1 = 1.0f;
         }
-        s->power = 0.0f;
-        s++;
+        streak->power = 0.0f;
+        streak++;
     }
     gBlurTexture->valid = 0;
 }
@@ -163,7 +163,7 @@ static inline int AnyGlare(void) {
 void DrawGlare(void) {
     BlurTex* t;
     int j;
-    Streak* s;
+    Streak* streak;
     if (AnyGlare()) {
         SetupGlareDraw();
         for (int pass = 0; pass < 5; pass++) {
@@ -173,10 +173,10 @@ void DrawGlare(void) {
             GXCopyTex(t->data, (GXBool)0);
             t->valid = 1;
             GXLoadTexObj(&gBlurTexture->obj, (GXTexMapID)0);
-            s = gGlareStreaks.s;
+            streak = gGlareStreaks.s;
             for (j = 0; j < gGlareStreaks.count; j++) {
-                DrawLightStreakEffect(s, pass, 1 << pass, 0.5f);
-                s++;
+                DrawLightStreakEffect(streak, pass, 1 << pass, 0.5f);
+                streak++;
             }
         }
         EndGlare();
@@ -187,21 +187,21 @@ void DrawGlare(void) {
 // One vertex of a streak quad: position and texture coordinate at fraction (fx, fy) of the streak,
 // with the texture inset by (du, dv).
 static inline void GlareVtx(GVtx* buf, int* n, Streak* s, f32 fx, f32 fy, u32 color, f32 du, f32 dv) {
-    GVtx* v = &buf[(*n)++];
-    v->x = Lerp(s->x0, s->x1, fx);
-    v->y = Lerp(s->y0, s->y1, fy);
-    v->z = 0.5f;
-    v->u = Lerp(s->u0 + du, s->u1 - du, fx);
-    v->v = Lerp(s->v0 + dv, s->v1 - dv, fy);
-    v->color = color;
+    GVtx* vertex = &buf[(*n)++];
+    vertex->x = Lerp(s->x0, s->x1, fx);
+    vertex->y = Lerp(s->y0, s->y1, fy);
+    vertex->z = 0.5f;
+    vertex->u = Lerp(s->u0 + du, s->u1 - du, fx);
+    vertex->v = Lerp(s->v0 + dv, s->v1 - dv, fy);
+    vertex->color = color;
 }
 
 // Draws one light streak as a framed quad: an outer ring (lit at the edge, faded inside) as a strip.
 void DrawLightStreakEffect(Streak* s, int pass, f32 scale, f32 k) {
     f32 powerv = s->power;
-    int a = (int)(k * (255.0f * powerv));
-    a = a > 0 ? a : 0;
-    u32 color = (a < 0xFF ? a : 0xFF) | 0xFFFFFF00;
+    int alpha = (int)(k * (255.0f * powerv));
+    alpha = alpha > 0 ? alpha : 0;
+    u32 color = (alpha < 0xFF ? alpha : 0xFF) | 0xFFFFFF00;
     f32 du = (0.01f * (0.5f * (scale * (s->u1 - s->u0)))) / 1.01f;
     f32 dv = (0.01f * (0.5f * (scale * (s->v1 - s->v0)))) / 1.01f;
     int n = 0;

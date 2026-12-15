@@ -101,14 +101,14 @@ void* AllocAnimStreamBuffer(void) {
     return 0;
 }
 
-void release_buffer(void* b) {
+void release_buffer(void* buffer) {
     for (int i = 0; i < 8; i++) {
-        if (gAnimStreamBuffers[i] == b) {
+        if (gAnimStreamBuffers[i] == buffer) {
             gAnimStreamBufferUsed[i] = 0;
             return;
         }
     }
-    GamePanic("anim: release_buffer: unknown buffer %p", b);
+    GamePanic("anim: release_buffer: unknown buffer %p", buffer);
 }
 
 void AllocAnimStreamBuffers(void) {
@@ -146,17 +146,17 @@ AnimInst* CreateAnimationInstance(const char* name, int streaming, int flags) {
     a->buf = 0;
     a->loop = 0;
     for (int i = 0; i < a->numBones + 1; i++) {
-        BoneKey* b = &a->bones[i];
-        b->q0.x = 0.0f;
-        b->q0.y = 0.0f;
-        b->q0.z = 0.0f;
-        b->q0.w = 1.0f;
-        b->q1.x = 0.0f;
-        b->q1.y = 0.0f;
-        b->q1.z = 0.0f;
-        b->q1.w = 1.0f;
-        b->t1 = 0.0f;
-        b->t0 = 0.0f;
+        BoneKey* bone_key = &a->bones[i];
+        bone_key->q0.x = 0.0f;
+        bone_key->q0.y = 0.0f;
+        bone_key->q0.z = 0.0f;
+        bone_key->q0.w = 1.0f;
+        bone_key->q1.x = 0.0f;
+        bone_key->q1.y = 0.0f;
+        bone_key->q1.z = 0.0f;
+        bone_key->q1.w = 1.0f;
+        bone_key->t1 = 0.0f;
+        bone_key->t0 = 0.0f;
         AQuat* p = &a->pose[i];
         p->x = 0.0f;
         p->y = 0.0f;
@@ -180,20 +180,20 @@ AnimRes* LoadAnimationResource(const char* name) {
     bool first = 0;
     bool swapped = 0;
     u32 ver;
-    AnimRes* r = (AnimRes*)ResourceGet(name, 'Anim', &ver, &size, &first, &swapped);
-    if (!r) {
+    AnimRes* resource = (AnimRes*)ResourceGet(name, 'Anim', &ver, &size, &first, &swapped);
+    if (!resource) {
         GamePanic("anim: can't get %s", name);
     }
     if (ver != 2) {
         GamePanic("anim: %s is wrong version (%x != %x)", name, ver, 2);
     }
-    strcpy(r->name, name);
-    char* dot = strrchr(r->name, '.');
+    strcpy(resource->name, name);
+    char* dot = strrchr(resource->name, '.');
     if (dot) {
         *dot = 0;
     }
-    strcat(r->name, ".an0");
-    return r;
+    strcat(resource->name, ".an0");
+    return resource;
 }
 
 void ReleaseAnimRes(AnimRes* r) { ReleaseResource(r); }
@@ -209,10 +209,10 @@ void InitializeAnimationInstance(AnimInst* a, AnimRes* r, f32 t) {
         GamePanic("anim: bone-count mismatch:  %d (model) != %d (stream)", a->numBones, r->numBones);
     }
     for (int i = 0; i < a->numBones + 1; i++) {
-        BoneKey* b = &a->bones[i];
-        b->q0 = b->q1 = a->pose[i];
-        b->t1 = -t;
-        b->t0 = -t;
+        BoneKey* bone_key = &a->bones[i];
+        bone_key->q0 = bone_key->q1 = a->pose[i];
+        bone_key->t1 = -t;
+        bone_key->t0 = -t;
     }
     if (r && r->numFrames > r->resident) {
         u32 ver;
@@ -264,13 +264,13 @@ void LoadAnimationFrameData(AnimInst* a, f32 dt) {
                     break;
                 }
                 u64 v = pk;
-                u32 b6 = (u32)v & 0x3F;
-                k.bone = b6 - 1;
-                u32 tv = ((u32)(v >> 6) & 0x3FF) << 6;
-                f32 c = AMIN(1.0f, Dequant(tv, 0.0f, 65535.0f));
+                u32 bone_code = (u32)v & 0x3F;
+                k.bone = bone_code - 1;
+                u32 time_code = ((u32)(v >> 6) & 0x3FF) << 6;
+                f32 c = AMIN(1.0f, Dequant(time_code, 0.0f, 65535.0f));
                 c = c > 0.0f ? c : 0.0f;
                 k.t = Lerp(0.0f, 17.05f, c);
-                if (b6 != 0) {
+                if (bone_code != 0) {
                     u32 qz = ((u32)(v >> 32) >> 4) & 0xFFF0;
                     u32 qy = ((u32)(v >> 28) & 0xFFF) << 4;
                     u32 qw = ((u32)(v >> 32) >> 16) & 0xFFF0;
@@ -306,15 +306,15 @@ void LoadAnimationFrameData(AnimInst* a, f32 dt) {
             } else {
                 k = a->cur;
             }
-            BoneKey* b = &a->bones[k.bone + 1];
-            if (!(time >= b->t1)) {
+            BoneKey* bone_key = &a->bones[k.bone + 1];
+            if (!(time >= bone_key->t1)) {
                 break;
             }
-            b->q0 = b->q1;
-            b->q1 = k.q;
-            f32 t1 = b->t1;
-            b->t0 = t1;
-            b->t1 = k.t + MaxF(t1, 0.0f);
+            bone_key->q0 = bone_key->q1;
+            bone_key->q1 = k.q;
+            f32 t1 = bone_key->t1;
+            bone_key->t0 = t1;
+            bone_key->t1 = k.t + MaxF(t1, 0.0f);
             a->frame++;
         }
         a->time = time + dt;
@@ -323,15 +323,15 @@ void LoadAnimationFrameData(AnimInst* a, f32 dt) {
         }
     }
     for (int i = 0; i < a->numBones + 1; i++) {
-        BoneKey* b = &a->bones[i];
-        f32 t0 = b->t0;
-        f32 t1 = b->t1;
+        BoneKey* bone_key = &a->bones[i];
+        f32 t0 = bone_key->t0;
+        f32 t1 = bone_key->t1;
         t0 = MinF(t0, t1 - 0.001f);
         f32 d = t1 - t0;
         f32 u = (time - t0) / d;
         u = Clamp01(u);
         if (i > 0) {
-            LerpQ(&a->pose[i], &b->q0, &b->q1, u);
+            LerpQ(&a->pose[i], &bone_key->q0, &bone_key->q1, u);
             f32 n = 1.0f / (f32)sqrt(a->pose[i].x * a->pose[i].x + (a->pose[i].y * a->pose[i].y + (a->pose[i].w * a->pose[i].w + a->pose[i].z * a->pose[i].z)));
             a->pose[i].x *= n;
             a->pose[i].y *= n;
@@ -339,9 +339,9 @@ void LoadAnimationFrameData(AnimInst* a, f32 dt) {
             a->pose[i].w *= n;
         } else {
             f32 s = 1.0f - u;
-            a->pose[i].x = b->q0.x * s + b->q1.x * u;
-            a->pose[i].y = b->q0.y * s + b->q1.y * u;
-            a->pose[i].z = b->q0.z * s + b->q1.z * u;
+            a->pose[i].x = bone_key->q0.x * s + bone_key->q1.x * u;
+            a->pose[i].y = bone_key->q0.y * s + bone_key->q1.y * u;
+            a->pose[i].z = bone_key->q0.z * s + bone_key->q1.z * u;
             a->pose[i].w = 0.0f;
         }
     }
@@ -350,15 +350,15 @@ void LoadAnimationFrameData(AnimInst* a, f32 dt) {
 void DrawAnimInst(AnimInst* a, const ValMatrix* m) {
     ValMatrix mat;
     ValMatrix out;
-    s32 r = ComputeBoneTransforms(a->skel, a->pose, a->numBones, &mat);
+    s32 bone_command = ComputeBoneTransforms(a->skel, a->pose, a->numBones, &mat);
     MulPose(&out, &mat, m);
-    DrawModelMasked(a->model, &out, r, -1);
+    DrawModelMasked(a->model, &out, bone_command, -1);
 }
 
 int IsAnimInstFinished(AnimInst* a) {
-    AnimRes* r = a->res;
-    if (r) {
-        return a->frame >= r->numFrames && a->time >= r->duration;
+    AnimRes* resource = a->res;
+    if (resource) {
+        return a->frame >= resource->numFrames && a->time >= resource->duration;
     }
     return 0;
 }

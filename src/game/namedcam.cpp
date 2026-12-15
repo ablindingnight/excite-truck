@@ -49,7 +49,7 @@ public:
 };
 
 extern "C" {
-void GetCameraPoseAndFov(int i, CamPose* pose, f32* fov);
+void GetCameraPoseAndFov(int view_index, CamPose* pose, f32* fov);
 }
 
 // A timed camera transition slot (0x50).
@@ -128,17 +128,17 @@ static inline void PoseToQuat(const CamPose* p, f32* q) {
 }
 
 // Starts transition `slot` from pose a to pose b over `dur` (nothing to do when they already match).
-void StartNamedCamTransition(const CamPose* a, const CamPose* b, int slot, int kind, f32 fovA, f32 fovB, f32 dur) {
+void StartNamedCamTransition(const CamPose* from, const CamPose* to, int slot, int kind, f32 fovA, f32 fovB, f32 dur) {
     if (FAbs(fovA - fovB) <= __float_epsilon[0]) {
-        int same = NearZero(PSVECSquareDistance(&a->origin, &b->origin));
+        int same = NearZero(PSVECSquareDistance(&from->origin, &to->origin));
         if (same) {
-            same = NearZero(PSVECSquareDistance(&a->basis.x, &b->basis.x));
+            same = NearZero(PSVECSquareDistance(&from->basis.x, &to->basis.x));
         }
         if (same) {
-            same = NearZero(PSVECSquareDistance(&a->basis.y, &b->basis.y));
+            same = NearZero(PSVECSquareDistance(&from->basis.y, &to->basis.y));
         }
         if (same) {
-            same = NearZero(PSVECSquareDistance(&a->basis.z, &b->basis.z));
+            same = NearZero(PSVECSquareDistance(&from->basis.z, &to->basis.z));
         }
         if (same) {
             return;
@@ -146,15 +146,15 @@ void StartNamedCamTransition(const CamPose* a, const CamPose* b, int slot, int k
     }
     gNamedCamTransitions[slot].dur = dur;
     gNamedCamTransitions[slot].start = gPhysicsTime;
-    PoseToQuat(a, gNamedCamTransitions[slot].q0);
-    gNamedCamTransitions[slot].p0.x = a->origin.x;
-    gNamedCamTransitions[slot].p0.y = a->origin.y;
-    gNamedCamTransitions[slot].p0.z = a->origin.z;
+    PoseToQuat(from, gNamedCamTransitions[slot].q0);
+    gNamedCamTransitions[slot].p0.x = from->origin.x;
+    gNamedCamTransitions[slot].p0.y = from->origin.y;
+    gNamedCamTransitions[slot].p0.z = from->origin.z;
     gNamedCamTransitions[slot].fov0 = fovA;
-    PoseToQuat(b, gNamedCamTransitions[slot].q1);
-    gNamedCamTransitions[slot].p1.x = b->origin.x;
-    gNamedCamTransitions[slot].p1.y = b->origin.y;
-    gNamedCamTransitions[slot].p1.z = b->origin.z;
+    PoseToQuat(to, gNamedCamTransitions[slot].q1);
+    gNamedCamTransitions[slot].p1.x = to->origin.x;
+    gNamedCamTransitions[slot].p1.y = to->origin.y;
+    gNamedCamTransitions[slot].p1.z = to->origin.z;
     gNamedCamTransitions[slot].fov1 = fovB;
     gNamedCamTransitions[slot].kind = kind;
     gNamedCamTransitions[slot].active = 1;
@@ -245,19 +245,19 @@ NamedCam* FindNamedCamera(const char* name) {
     return 0;
 }
 
-void LoadCameraPose(NamedCam* c, CamReader* r, int n);
+void LoadCameraPose(NamedCam* camera, CamReader* reader, int n);
 extern const char* gDefaultNamedCamName;
 
 // Reads one named camera and remembers the special "house" and default ones.
-void ReadNamedCamera(CamReader* r, const char* def) {
-    const char* name = r->GetString("name", def);
-    NamedCam* c = &gNamedCams[gNamedCamCount++];
-    LoadCameraPose(c, r, gNamedCamCount);
-    strncpy(c->name, name, 0x10);
+void ReadNamedCamera(CamReader* reader, const char* def) {
+    const char* name = reader->GetString("name", def);
+    NamedCam* camera = &gNamedCams[gNamedCamCount++];
+    LoadCameraPose(camera, reader, gNamedCamCount);
+    strncpy(camera->name, name, 0x10);
     if (!strcasecmp(name, "house")) {
-        gHouseNamedCam = c;
+        gHouseNamedCam = camera;
     } else if (!strcasecmp(name, gDefaultNamedCamName)) {
-        gDefaultCam = c;
+        gDefaultCam = camera;
     }
 }
 
@@ -436,13 +436,13 @@ void ClearNamedCams(void) {
 }
 
 // Handles one camera-file block; returns whether the tag was recognised.
-int ReadNamedCameraBlock(CamReader* r) {
-    if (!strcasecmp(r->Tag(), "raceday")) {
-        ReadNamedCamera(r, gDefaultNamedCamName);
-    } else if (!strcasecmp(r->Tag(), "house")) {
-        ReadNamedCamera(r, "house");
-    } else if (!strcasecmp(r->Tag(), "namedcam")) {
-        ReadNamedCamera(r, "def_name");
+int ReadNamedCameraBlock(CamReader* reader) {
+    if (!strcasecmp(reader->Tag(), "raceday")) {
+        ReadNamedCamera(reader, gDefaultNamedCamName);
+    } else if (!strcasecmp(reader->Tag(), "house")) {
+        ReadNamedCamera(reader, "house");
+    } else if (!strcasecmp(reader->Tag(), "namedcam")) {
+        ReadNamedCamera(reader, "def_name");
     } else {
         return 0;
     }
@@ -451,10 +451,10 @@ int ReadNamedCameraBlock(CamReader* r) {
 
 
 // Identity pose at the origin with the default fov.
-static inline void ResetCam(NamedCam* c) {
-    c->pose.Identity();
-    c->fov = 1.5707964f;
-    c->name[0] = 0;
+static inline void ResetCam(NamedCam* camera) {
+    camera->pose.Identity();
+    camera->fov = 1.5707964f;
+    camera->name[0] = 0;
 }
 
 // Makes sure the default and "house" cameras exist.
@@ -512,16 +512,16 @@ static inline void AimCam(CamPose* cam, const CamVec3& eye, const CamVec3& targe
 
 // The chase camera: behind and above the car, swung round by the transition `e` and pitched by the car's climb.
 // Helper name unproven.
-static inline void CalculateChaseCam(CamRec* c, int slot, CamPose* frame, f32 e) {
+static inline void CalculateChaseCam(CamRec* camera, int slot, CamPose* frame, f32 e) {
     Mat3 tiltRot;
     Mat3 swingRot;
     CamVec3 back;
     Vec3 tilt;
     Vec3 swing;
-    frame->origin.x = c->carFrame.origin.x;
-    frame->origin.y = c->carFrame.origin.y;
-    frame->origin.z = c->carFrame.origin.z;
-    f32 yaw = Atan2F(c->carFrame.basis.z.x, c->carFrame.basis.z.z);
+    frame->origin.x = camera->carFrame.origin.x;
+    frame->origin.y = camera->carFrame.origin.y;
+    frame->origin.z = camera->carFrame.origin.z;
+    f32 yaw = Atan2F(camera->carFrame.basis.z.x, camera->carFrame.basis.z.z);
     Mat3* rot = &frame->Mat();
     f32 cy = CosF(yaw);
     f32 sy = SinF(yaw);
@@ -548,10 +548,10 @@ static inline void CalculateChaseCam(CamRec* c, int slot, CamPose* frame, f32 e)
     back.y = 0.0f;
     back.z = -8.0f;
     MoveCamLocal(frame, &back);
-    CamVec3* vel = &c->car->vel;
+    CamVec3* vel = &camera->car->vel;
     f32 pitch = vel->y / MaxF(1.0f, PSVECMag(vel));
-    if (c->car->airborne == 0 && vel->y < 0.0f) {
-        f32 k = MaxF(MinF(1.0f, InvLerp(pitch, 0.0f, -(c->carFrame.origin.y - GetGroundHeightNoHint(c->carFrame.origin.x, c->carFrame.origin.z)) / vel->y)), 0.0f);
+    if (camera->car->airborne == 0 && vel->y < 0.0f) {
+        f32 k = MaxF(MinF(1.0f, InvLerp(pitch, 0.0f, -(camera->carFrame.origin.y - GetGroundHeightNoHint(camera->carFrame.origin.x, camera->carFrame.origin.z)) / vel->y)), 0.0f);
         pitch = Lerp(1.25f, 0.25f, k);
     }
     f32 s = gNamedCamPitch[slot];
@@ -560,7 +560,7 @@ static inline void CalculateChaseCam(CamRec* c, int slot, CamPose* frame, f32 e)
     frame->origin.y += 0.65f * (8.0f * s);
 }
 
-void CalculateNamedCameraBlend(CamRec* c, int slot) {
+void CalculateNamedCameraBlend(CamRec* camera, int slot) {
     CamPose blend;
     CamPose frame;
     gReturnCamRecords[slot].target = gReturnCamRecords[slot].nextTarget;
@@ -569,59 +569,59 @@ void CalculateNamedCameraBlend(CamRec* c, int slot) {
     u8 own = 0;
     UpdateCamMode(&gReturnCamRecords[slot], &own, slot);
     if (IsArenaOver()) {
-        GetTipsCamera((RMtx*)&c->pose, &c->fov);
+        GetTipsCamera((RMtx*)&camera->pose, &camera->fov);
         return;
     }
     f32 e = Ease(Clamp01(GetCamTransitionProgress(slot)));
-    CalculateChaseCam(c, slot, &frame, e);
+    CalculateChaseCam(camera, slot, &frame, e);
     frame.origin.y = MaxF(frame.origin.y, GetGroundHeightNoHint(frame.origin.x, frame.origin.z) + 4.0f);
-    AimCam(&frame, frame.origin, c->carFrame.origin);
+    AimCam(&frame, frame.origin, camera->carFrame.origin);
     f32 tf = DegToRad(60.0f);
     InterpolateCameraMatrix(&blend, &gReturnCamRecords[slot].pose, &frame, e);
     f32 fov = Lerp(gReturnCamRecords[slot].fov, tf, e);
     if (GetPhysViewCount() == 2) {
         fov = 2.0f * (f32)atan(Lerp(1.0f, 0.65f, e) * (f32)tan(fov / 2.0f));
     }
-    c->pose = blend;
-    c->fov = fov;
+    camera->pose = blend;
+    camera->fov = fov;
 }
 
 
 /* Helper name unproven: the camera-table writer is unused, so MWCC drops it but keeps its strings. */
-static void NamedCamWrite(const NamedCam* c) {
+static void NamedCamWrite(const NamedCam* camera) {
     DebugPrint("table namedcam\r\n");
-    DebugPrint("\tname\t%s\r\n", c->name);
-    DebugPrint("\tlocation_x\t%1.3f\r\n", c->pose.origin.x);
-    DebugPrint("\tlocation_y\t%1.3f\r\n", c->pose.origin.y);
-    DebugPrint("\tlocation_z\t%1.3f\r\n", c->pose.origin.z);
-    DebugPrint("\tbasis_x_x\t%1.3f\r\n", c->pose.basis.x.x);
-    DebugPrint("\tbasis_x_y\t%1.3f\r\n", c->pose.basis.x.y);
-    DebugPrint("\tbasis_x_z\t%1.3f\r\n", c->pose.basis.x.z);
-    DebugPrint("\tbasis_y_x\t%1.3f\r\n", c->pose.basis.y.x);
-    DebugPrint("\tbasis_y_y\t%1.3f\r\n", c->pose.basis.y.y);
-    DebugPrint("\tbasis_y_z\t%1.3f\r\n", c->pose.basis.y.z);
-    DebugPrint("\tbasis_z_x\t%1.3f\r\n", c->pose.basis.z.x);
-    DebugPrint("\tbasis_z_y\t%1.3f\r\n", c->pose.basis.z.y);
-    DebugPrint("\tbasis_z_z\t%1.3f\r\n", c->pose.basis.z.z);
-    DebugPrint("\tfov\t%1.3f\r\n", c->fov);
+    DebugPrint("\tname\t%s\r\n", camera->name);
+    DebugPrint("\tlocation_x\t%1.3f\r\n", camera->pose.origin.x);
+    DebugPrint("\tlocation_y\t%1.3f\r\n", camera->pose.origin.y);
+    DebugPrint("\tlocation_z\t%1.3f\r\n", camera->pose.origin.z);
+    DebugPrint("\tbasis_x_x\t%1.3f\r\n", camera->pose.basis.x.x);
+    DebugPrint("\tbasis_x_y\t%1.3f\r\n", camera->pose.basis.x.y);
+    DebugPrint("\tbasis_x_z\t%1.3f\r\n", camera->pose.basis.x.z);
+    DebugPrint("\tbasis_y_x\t%1.3f\r\n", camera->pose.basis.y.x);
+    DebugPrint("\tbasis_y_y\t%1.3f\r\n", camera->pose.basis.y.y);
+    DebugPrint("\tbasis_y_z\t%1.3f\r\n", camera->pose.basis.y.z);
+    DebugPrint("\tbasis_z_x\t%1.3f\r\n", camera->pose.basis.z.x);
+    DebugPrint("\tbasis_z_y\t%1.3f\r\n", camera->pose.basis.z.y);
+    DebugPrint("\tbasis_z_z\t%1.3f\r\n", camera->pose.basis.z.z);
+    DebugPrint("\tfov\t%1.3f\r\n", camera->fov);
 }
 
-void LoadCameraPose(NamedCam* c, CamReader* r, int n) {
-    c->pose.origin.x = r->GetFloat("location_x");
-    c->pose.origin.y = r->GetFloat("location_y");
-    c->pose.origin.z = r->GetFloat("location_z");
-    c->pose.basis.x.x = r->GetFloat("basis_x_x");
-    c->pose.basis.x.y = r->GetFloat("basis_x_y");
-    c->pose.basis.x.z = r->GetFloat("basis_x_z");
-    c->pose.basis.y.x = r->GetFloat("basis_y_x");
-    c->pose.basis.y.y = r->GetFloat("basis_y_y");
-    c->pose.basis.y.z = r->GetFloat("basis_y_z");
-    c->pose.basis.z.x = r->GetFloat("basis_z_x");
-    c->pose.basis.z.y = r->GetFloat("basis_z_y");
-    c->pose.basis.z.z = r->GetFloat("basis_z_z");
-    c->fov = r->GetFloat("fov");
-    strncpy(c->name, r->GetString("name", ""), 0x10);
-    c->valid = 1;
+void LoadCameraPose(NamedCam* camera, CamReader* reader, int n) {
+    camera->pose.origin.x = reader->GetFloat("location_x");
+    camera->pose.origin.y = reader->GetFloat("location_y");
+    camera->pose.origin.z = reader->GetFloat("location_z");
+    camera->pose.basis.x.x = reader->GetFloat("basis_x_x");
+    camera->pose.basis.x.y = reader->GetFloat("basis_x_y");
+    camera->pose.basis.x.z = reader->GetFloat("basis_x_z");
+    camera->pose.basis.y.x = reader->GetFloat("basis_y_x");
+    camera->pose.basis.y.y = reader->GetFloat("basis_y_y");
+    camera->pose.basis.y.z = reader->GetFloat("basis_y_z");
+    camera->pose.basis.z.x = reader->GetFloat("basis_z_x");
+    camera->pose.basis.z.y = reader->GetFloat("basis_z_y");
+    camera->pose.basis.z.z = reader->GetFloat("basis_z_z");
+    camera->fov = reader->GetFloat("fov");
+    strncpy(camera->name, reader->GetString("name", ""), 0x10);
+    camera->valid = 1;
 }
 
 }  // extern "C"

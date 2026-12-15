@@ -33,7 +33,7 @@ void GetRemoteStatus(JoyStatus* status, int chan);
 void QueueKey(int key);
 void InitializeWiiControllers(void);
 void ShutdownWpadControllers(void);
-void InitJoyButtonMap(s32* map);
+void InitJoyButtonMap(s32* button_map);
 void RegisterBackgroundTask(void (*fn)(void), const char* name);
 void RemoveBackgroundFunction(void (*fn)(void));
 }

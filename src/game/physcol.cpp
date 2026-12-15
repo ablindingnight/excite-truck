@@ -45,34 +45,34 @@ SolGroup* gGameSolGroup;  // game-supplied
 
 extern "C" {
 
-static inline void CollideShapes(CollVolume* a, CollShape* shape) {
+static inline void CollideShapes(CollVolume* volume, CollShape* shape) {
     int j;
-    for (j = 0; j < a->nAdded; j++) {
-        a->sub[j]->Collide((u8*)shape);
+    for (j = 0; j < volume->nAdded; j++) {
+        volume->sub[j]->Collide((u8*)shape);
     }
 }
 
-void CollideVolumes(CollVolume* a, CollVolume* b) {
+void CollideVolumes(CollVolume* volume, CollVolume* other_volume) {
     CollShape* shape;
     int j;
     int i;
-    if (a->nAdded && a->Shape(0)->surface == 0x72 && b->nAdded && b->Shape(0)->surface == 0x72) {
+    if (volume->nAdded && volume->Shape(0)->surface == 0x72 && other_volume->nAdded && other_volume->Shape(0)->surface == 0x72) {
         return;
     }
-    for (i = 0; i < b->nAdded; i++) {
-        CollideShapes(a, b->Shape(i));
+    for (i = 0; i < other_volume->nAdded; i++) {
+        CollideShapes(volume, other_volume->Shape(i));
     }
 }
 
-void collide_static_shape_with_volume(CollShape* shape, CollVolume* p) {
-    CollideShapes(p, shape);
+void collide_static_shape_with_volume(CollShape* shape, CollVolume* volume) {
+    CollideShapes(volume, shape);
 }
 
-void ProcessRayCollision(CollShape* shape, RayQuery* q) {
-    if (!q->filter || q->filter(shape->surface)) {
+void ProcessRayCollision(CollShape* shape, RayQuery* query) {
+    if (!query->filter || query->filter(shape->surface)) {
         RVec3 n;
-        if (shape->IntersectRay(&q->from, &q->dir, q->t, &n)) {
-            q->hit = 1;
+        if (shape->IntersectRay(&query->from, &query->dir, query->t, &n)) {
+            query->hit = 1;
         }
     }
 }
@@ -114,9 +114,9 @@ void EnableTrackCollision(void) {
 }
 
 
-static inline void QuadCollide(SolGroup* group, CollVolume* p, f32 scale) {
-    int x = (int)(scale * p->mtx.pos.x);
-    int z = (int)(scale * p->mtx.pos.z);
+static inline void QuadCollide(SolGroup* group, CollVolume* volume, f32 scale) {
+    int x = (int)(scale * volume->mtx.pos.x);
+    int z = (int)(scale * volume->mtx.pos.z);
     int minX = -40000000;
     int minZ = -40000000;
     int maxX = 40000000;
@@ -128,7 +128,7 @@ static inline void QuadCollide(SolGroup* group, CollVolume* p, f32 scale) {
         for (int k = nd->first; k < end; k++) {
             StaticCollObject* obj = group->items[group->index[k]];
             if (obj->enabled) {
-                collide_static_shape_with_volume(obj->shape, p);
+                collide_static_shape_with_volume(obj->shape, volume);
             }
         }
         node = nd->child;
@@ -192,7 +192,7 @@ void CollidePhobs(CollVolume** list, int n) {
     }
 }
 
-static inline void QuadRay(SolGroup* group, const RVec3* from, RayQuery* q, f32 scale) {
+static inline void QuadRay(SolGroup* group, const RVec3* from, RayQuery* query, f32 scale) {
     int x = (int)(scale * from->x);
     int z = (int)(scale * from->z);
     int minX = -40000000;
@@ -206,7 +206,7 @@ static inline void QuadRay(SolGroup* group, const RVec3* from, RayQuery* q, f32 
         for (int k = nd->first; k < end; k++) {
             StaticCollObject* obj = group->items[group->index[k]];
             if (obj->enabled) {
-                ProcessRayCollision(obj->shape, q);
+                ProcessRayCollision(obj->shape, query);
             }
         }
         node = nd->child;

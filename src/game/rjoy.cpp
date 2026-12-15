@@ -25,7 +25,7 @@ u8 IsRumbleEnabled(void);
 void RegisterResetCallback(int (*cb)(int, int), const char* name);
 void RequestHomeMenu(void);
 void HandleHomeButtonActivation(void);
-void SpuNotifyRemoteConnection(s32 chan, s32 result);
+void SpuNotifyRemoteConnection(s32 channel, s32 result);
 
 typedef void (*WPADConnectCallback)(s32 chan, s32 result);
 typedef void (*WPADInfoCallback)(s32 chan, s32 result);
@@ -164,15 +164,15 @@ void* AllocateWpadMemory(u32 size) {
     return p;
 }
 
-int FreeWpadMemory(void* p) {
+int FreeWpadMemory(void* allocation) {
     int k = -1;
     for (int i = 0; i < gWpadAllocCount; i++) {
-        if (gWpadAllocs[i] == p) {
+        if (gWpadAllocs[i] == allocation) {
             k = i;
         }
     }
     gWpadAllocs[k] = gWpadAllocs[--gWpadAllocCount];
-    MemFreeType1(p);
+    MemFreeType1(allocation);
     return 1;
 }
 
@@ -258,12 +258,12 @@ static inline f32 Clamp1(f32 x) {
     return MaxF(MinF(1.0f, x), kMinAxis);
 }
 
-void UpdateJoystickInput(Remote* r, const KStatus* k) {
-    u32 hold = k->hold;
-    r->status.lowBattery = r->info.lowBat != 0;
-    r->status.info.hold = 0x800F;
-    r->status.info.bits = 0xFF;
-    r->status.info.b |= 0x10;
+void UpdateJoystickInput(Remote* remote, const KStatus* status) {
+    u32 hold = status->hold;
+    remote->status.lowBattery = remote->info.lowBat != 0;
+    remote->status.info.hold = 0x800F;
+    remote->status.info.bits = 0xFF;
+    remote->status.info.b |= 0x10;
     u32 d = 0;
     // The remote is held sideways: its d-pad is turned a quarter.
     if (hold & WPAD_BUTTON_RIGHT) {
@@ -278,29 +278,29 @@ void UpdateJoystickInput(Remote* r, const KStatus* k) {
     if (hold & WPAD_BUTTON_DOWN) {
         d |= kJoyRight;
     }
-    f32 x = k->accX;
-    f32 y = -k->accY;
-    r->status.dir = d;
-    r->angle = -(f32)atan2(x, y);
-    f32 ang = r->angle;
+    f32 x = status->accX;
+    f32 y = -status->accY;
+    remote->status.dir = d;
+    remote->angle = -(f32)atan2(x, y);
+    f32 ang = remote->angle;
     if (ang > 3.1415927f) {
         ang -= 6.2831855f;
     } else if (ang < -3.1415927f) {
         ang += 6.2831855f;
     }
-    r->status.x = CalculateSteerResponse(Clamp1(-2.0f * k->accZ));
-    r->status.y = Clamp1((1.0f / 6.0f) * (-8.0f * ang / 3.1415927f));
-    r->status.buttons[1] = (hold >> 9) & 1;
-    r->status.buttons[0] = (hold >> 8) & 1;
-    r->status.buttons[4] = (hold >> 11) & 1;
-    r->status.buttons[2] = (hold >> 10) & 1;
-    r->status.buttons[7] = (hold >> 4) & 1;
-    r->status.buttons[3] = (hold >> 12) & 1;
-    r->status.buttons[5] = (hold >> 15) & 1;
-    r->status.info.b |= 0x20;
-    r->status.acc[0] = 0.01f * -k->accZ;
-    r->status.acc[1] = 0.01f * k->accY;
-    r->status.acc[2] = 0.01f * -k->accX;
+    remote->status.x = CalculateSteerResponse(Clamp1(-2.0f * status->accZ));
+    remote->status.y = Clamp1((1.0f / 6.0f) * (-8.0f * ang / 3.1415927f));
+    remote->status.buttons[1] = (hold >> 9) & 1;
+    remote->status.buttons[0] = (hold >> 8) & 1;
+    remote->status.buttons[4] = (hold >> 11) & 1;
+    remote->status.buttons[2] = (hold >> 10) & 1;
+    remote->status.buttons[7] = (hold >> 4) & 1;
+    remote->status.buttons[3] = (hold >> 12) & 1;
+    remote->status.buttons[5] = (hold >> 15) & 1;
+    remote->status.info.b |= 0x20;
+    remote->status.acc[0] = 0.01f * -status->accZ;
+    remote->status.acc[1] = 0.01f * status->accY;
+    remote->status.acc[2] = 0.01f * -status->accX;
 }
 
 s8 gLastRemoteErrors[8] = {6, 6, 6, 6};
@@ -393,19 +393,19 @@ void UpdateRemoteControllerStatus(void) {
     HandleHomeButtonActivation();
 }
 
-void InitJoyButtonMap(s32* m) {
-    m[0] = 3;
-    m[1] = 0;
-    m[2] = 2;
-    m[3] = 1;
-    m[4] = 7;
-    m[9] = -1;
-    m[12] = 4;
-    m[13] = -1;
-    m[10] = -1;
-    m[11] = -1;
-    m[5] = 5;
-    m[6] = 6;
+void InitJoyButtonMap(s32* button_map) {
+    button_map[0] = 3;
+    button_map[1] = 0;
+    button_map[2] = 2;
+    button_map[3] = 1;
+    button_map[4] = 7;
+    button_map[9] = -1;
+    button_map[12] = 4;
+    button_map[13] = -1;
+    button_map[10] = -1;
+    button_map[11] = -1;
+    button_map[5] = 5;
+    button_map[6] = 6;
 }
 
 u8 GetRemoteStatus(JoyStatus* out, s32 chan) {

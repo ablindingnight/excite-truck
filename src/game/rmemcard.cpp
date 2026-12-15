@@ -42,7 +42,7 @@ void RegisterBackgroundTask(void (*cb)(void), const char* name);
 void RemoveBackgroundFunction(void (*cb)(void));
 void ResetMemCardChunks(void);
 void fn_802E6B94(void);
-void ReleaseResource(void* p);
+void ReleaseResource(void* res);
 void WaitForResourceSet(const char* name);
 void* ResourceGet(const char* name, u32 type, void* a, s32* size, int b, int c);
 
@@ -173,15 +173,15 @@ void CloseNandDialogHost(void) {
     gNandDialogHostOpen = 0;
 }
 
-int RunTranslatedNandDialog(const Dialog* d) {
-    Dialog c = *d;
-    c.text = GetLocalizedString(c.text);
+int RunTranslatedNandDialog(const Dialog* dialog) {
+    Dialog translated_dialog = *dialog;
+    translated_dialog.text = GetLocalizedString(translated_dialog.text);
     for (int i = 0; i < 4; i++) {
-        if (d->btn[i].label) {
-            c.btn[i].label = GetLocalizedString(d->btn[i].label);
+        if (dialog->btn[i].label) {
+            translated_dialog.btn[i].label = GetLocalizedString(dialog->btn[i].label);
         }
     }
-    return gNandDialogHost->Run(&c);
+    return gNandDialogHost->Run(&translated_dialog);
 }
 
 void MemCardEndCallback(void) { KeepSystemAlive(); }

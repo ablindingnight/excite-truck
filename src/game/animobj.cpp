@@ -155,12 +155,12 @@ AnimPoint::~AnimPoint(void) {}
 void AnimObj::DrawShadow(void) {}
 
 f32 AnimObj::Depth(void) {
-    VecMatrix* c = GetCameraMatrix();
+    VecMatrix* camera = GetCameraMatrix();
     Vec d;
-    d.x = frame.origin.x - c->origin.x;
-    d.y = frame.origin.y - c->origin.y;
-    d.z = frame.origin.z - c->origin.z;
-    return PSVECDotProduct(&d, &c->basis[2]);
+    d.x = frame.origin.x - camera->origin.x;
+    d.y = frame.origin.y - camera->origin.y;
+    d.z = frame.origin.z - camera->origin.z;
+    return PSVECDotProduct(&d, &camera->basis[2]);
 }
 
 

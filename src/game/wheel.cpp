@@ -61,7 +61,7 @@ s32 gLooseWheelCount;  // wheels in the pool
 s32 gNextLooseWheel;  // next wheel to throw
 Wheel* gLooseWheels[16];
 
-extern "C" void InitLooseWheel(Wheel* w, const RMtx* m, const RVec3* v, const RVec3* av, const s16* hint);
+extern "C" void InitLooseWheel(Wheel* wheel, const RMtx* pose, const RVec3* linear_velocity, const RVec3* angular_velocity, const s16* hint);
 
 extern "C" {
 
@@ -72,11 +72,11 @@ void ResetLooseWheels(void) {
 
 void ClearLooseWheels(void) { gLooseWheelCount = 0; }
 
-void SpawnLooseWheel(int car, int index, const RMtx* m, const RVec3* v, const RVec3* av) {
+void SpawnLooseWheel(int car, int index, const RMtx* pose, const RVec3* linear_velocity, const RVec3* angular_velocity) {
     if (gLooseWheelCount >= 1) {
         Wheel* w = gLooseWheels[gNextLooseWheel];
         CarBody* c = GetRaceCarRec(car);
-        InitLooseWheel(w, m, v, av, &c->hint[0]);
+        InitLooseWheel(w, pose, linear_velocity, angular_velocity, &c->hint[0]);
         f32 now = gPhysicsTime;
         w->car = car;
         w->index = index;
@@ -217,24 +217,24 @@ void Wheel::Update(void) {
     }
 }
 
-extern "C" void InitLooseWheel(Wheel* w, const RMtx* m, const RVec3* v, const RVec3* av, const s16* hint) {
-    w->mtx = *m;
-    w->CollVolume::Transform();
-    w->vel = *v;
-    w->avel = *av;
-    w->hint[0] = *hint;
+extern "C" void InitLooseWheel(Wheel* wheel, const RMtx* pose, const RVec3* linear_velocity, const RVec3* angular_velocity, const s16* hint) {
+    wheel->mtx = *pose;
+    wheel->CollVolume::Transform();
+    wheel->vel = *linear_velocity;
+    wheel->avel = *angular_velocity;
+    wheel->hint[0] = *hint;
 }
 
-s32 Wheel::GetPacketSize(RPacket* p) {
+s32 Wheel::GetPacketSize(RPacket* packet) {
     s32 n = 1;
-    if (*(u8*)p) {
+    if (*(u8*)packet) {
         n = 0x21;
     }
     return n;
 }
 
-s32 Wheel::FillPacket(RPacket* p) {
-    u8* b = (u8*)p;
+s32 Wheel::FillPacket(RPacket* packet) {
+    u8* b = (u8*)packet;
     b[0] = live;
     if (live) {
         return RigidBody::FillPacket((RPacket*)(b + 1)) + 1;

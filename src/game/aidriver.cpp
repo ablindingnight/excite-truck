@@ -23,7 +23,7 @@
 #include "game/springcar.h"
 
 extern "C" {
-void SetDroneSpeedSettings(void* cars, void* race);
+void SetDroneSpeedSettings(void* grid, void* race);
 void CreateProxer(s32 count);
 void fn_80139044(int* p);
 void CalculateCatchupValues(s32 count);
@@ -215,14 +215,14 @@ void ResetRaceAi(void) {
 }
 
 void ActivateAiCars(void) {
-    AICarInfo* p;
+    AICarInfo* car_info;
     int i;
     for (i = 0; i < 8; i++) {
-        p = gAiCarInfos[i];
-        if (p) {
-            gProxer->Activate(p->idx);
-            OnAiCarActivated(p->idx);
-            p->active = 1;
+        car_info = gAiCarInfos[i];
+        if (car_info) {
+            gProxer->Activate(car_info->idx);
+            OnAiCarActivated(car_info->idx);
+            car_info->active = 1;
         }
     }
 }
@@ -245,18 +245,18 @@ int EvaluateBuildQueryCase(int i) {
 }
 
 void UpdateAICarStates(void) {
-    AICarInfo* p;
+    AICarInfo* car_info;
     int i;
     for (i = 0; i < gRacingCarCount; i++) {
-        p = gAiCarInfos[i];
-        if (p) {
-            if (p->active) {
-                gProxer->Activate(p->idx);
+        car_info = gAiCarInfos[i];
+        if (car_info) {
+            if (car_info->active) {
+                gProxer->Activate(car_info->idx);
             } else {
-                gProxer->Update(p->idx);
+                gProxer->Update(car_info->idx);
             }
-            p->active = 0;
-            fn_8013A204(p->idx);
+            car_info->active = 0;
+            fn_8013A204(car_info->idx);
         }
     }
     if (EvaluateBuildQueryCase(-1)) {
@@ -269,9 +269,9 @@ void UpdateAICarStates(void) {
 void UpdateProxer(void) { gProxer->UpdateAll(); }
 
 f32 GetAiTunable(const char* key, f32 def) {
-    const char* s = GetEventAiString(key, 0);
-    if (s) {
-        def = atof(s);
+    const char* text = GetEventAiString(key, 0);
+    if (text) {
+        def = atof(text);
     }
     return def;
 }
@@ -353,40 +353,40 @@ f32 GetGridStartLongitude(f32 d) {
 IDriver* CreateAIDriver(void) { return new ("AIDriver") AIDriver; }
 
 IDriver* GetArenaDriverByType(u32 type) {
-    IDriver* d = GetGameMode()->CreateDriver();
-    if (!d) {
+    IDriver* driver = GetGameMode()->CreateDriver();
+    if (!driver) {
         switch (type) {
         case kEventZone:
-            d = CreateAIDriver();
+            driver = CreateAIDriver();
             break;
         default:
             DebugPrint("WARNING: No arena driver for type 0x%x", type);
-            d = CreateNullDriver();
+            driver = CreateNullDriver();
             break;
         }
     }
-    return d;
+    return driver;
 }
 
 IDriver* GameMode::CreateDriver(void) { return 0; }
 
 void* CreateAICar(void) {
     EventDesc* desc = GetPhysicsRaceOpts();
-    IDriver* d;
+    IDriver* driver;
     bool park = false;
     if (GetCurrentPhobMsg()[0xD8] & 4) {
         park = true;
     }
     if (park) {
-        d = NewParkDriver();
+        driver = NewParkDriver();
     } else if (desc->type & 0x100) {
-        d = CreateAIDriver();
+        driver = CreateAIDriver();
     } else if (desc->type & 0x200) {
-        d = GetArenaDriverByType(desc->type);
+        driver = GetArenaDriverByType(desc->type);
     } else {
-        d = CreateNullDriver();
+        driver = CreateNullDriver();
     }
-    return new ("LocalCar (ai)") SpringCar((Controller*)d);
+    return new ("LocalCar (ai)") SpringCar((Controller*)driver);
 }
 
 IDriver* CreateNullDriver(void) { return new ("NullDriver") NullDriver; }

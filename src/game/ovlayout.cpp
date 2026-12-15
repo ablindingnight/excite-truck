@@ -60,7 +60,7 @@ struct GartElem;
 struct GartSet;
 extern "C" {
 void ParseTextElem(TextElem* text_elem, ValueNode* node);
-void ParseGartSet(GartSet* s, ValueNode* node);
+void ParseGartSet(GartSet* gart_set, ValueNode* node);
 }
 
 // Gart set (0xC): a named art resource.
@@ -108,25 +108,25 @@ f32 gOverlayOffsetX;  // x offset
 f32 gOverlayOffsetY;  // y offset
 u8 gCenterOverlayElems;   // element positions are centred
 
-static inline void StrCopyN(char* d, int n, const char* s) {
-    char* p = d;
-    int k = n;
-    const char* q = s;
-    while ((*p++ = *q++) != 0) {
+static inline void StrCopyN(char* dest, int capacity, const char* src) {
+    char* write_ptr = dest;
+    int k = capacity;
+    const char* read_ptr = src;
+    while ((*write_ptr++ = *read_ptr++) != 0) {
         if (--k <= 0) {
-            p[-1] = 0;
+            write_ptr[-1] = 0;
             break;
         }
     }
 }
 
-static inline void StrCat(char* d, int n, const char* s) {
-    while (*d) {
-        n--;
-        d++;
+static inline void StrCat(char* dest, int capacity, const char* src) {
+    while (*dest) {
+        capacity--;
+        dest++;
     }
-    if (n > 0) {
-        StrCopyN(d, n, s);
+    if (capacity > 0) {
+        StrCopyN(dest, capacity, src);
     }
 }
 
@@ -135,25 +135,25 @@ static inline void StrCat(char* d, int n, const char* s) {
 
 extern "C" {
 
-u32 ParseFlagNames(const char* s, const FlagName* tbl) {
-    const FlagName* p = tbl;
-    u32 r = 0;
-    for (; p->name; p++) {
-        if (strstr(s, p->name)) {
-            r |= p->flag;
+u32 ParseFlagNames(const char* text, const FlagName* tbl) {
+    const FlagName* flag_name = tbl;
+    u32 flags = 0;
+    for (; flag_name->name; flag_name++) {
+        if (strstr(text, flag_name->name)) {
+            flags |= flag_name->flag;
         }
     }
-    return r;
+    return flags;
 }
 
-char* FormatFlagNames(char* buf, int n, u32 flags, const FlagName* tbl) {
+char* FormatFlagNames(char* buf, int capacity, u32 flags, const FlagName* tbl) {
     buf[0] = 0;
     for (; tbl->name; tbl++) {
         if ((tbl->flag & flags) == tbl->flag) {
             if (buf[0]) {
-                StrCat(buf, n, "_");
+                StrCat(buf, capacity, "_");
             }
-            StrCat(buf, n, tbl->name);
+            StrCat(buf, capacity, tbl->name);
         }
     }
     return buf;
@@ -215,11 +215,11 @@ extern const f32 kLayoutLeftLimit = -180.0f;
 extern const f32 kLayoutWideOffset = 106.0f;
 
 
-f32 ScaleOverlayWidth(f32 v, u32 flags) {
+f32 ScaleOverlayWidth(f32 width, u32 flags) {
     if (flags & 0x20) {
-        v /= gWidescreenScale;
+        width /= gWidescreenScale;
     }
-    return v;
+    return width;
 }
 
 f32 OverlayToScreenY(f32 y) { return 240.0f - y + gOverlayOffsetY; }
@@ -229,23 +229,23 @@ f32 LayoutXToScreen(f32 x) { return x + 320.0f; }
 f32 LayoutYToScreen(f32 y) { return 240.0f - y; }
 
 f32 ParseFraction(ValueNode* node, const char* key) {
-    const char* s = node->GetValue(key);
-    if (strchr(s, '/')) {
-        f64 d = atof(strchr(s, '/') + 1);
-        return atof(s) / d;
+    const char* text = node->GetValue(key);
+    if (strchr(text, '/')) {
+        f64 denominator = atof(strchr(text, '/') + 1);
+        return atof(text) / denominator;
     }
-    return atof(s);
+    return atof(text);
 }
 
-void ParseElementPosition(ElemBase* e, ValueNode* node) {
-    e->name = node->GetValue("name");
-    e->pos.x = node->GetFloat("x");
-    e->pos.y = node->GetFloat("y");
+void ParseElementPosition(ElemBase* elem, ValueNode* node) {
+    elem->name = node->GetValue("name");
+    elem->pos.x = node->GetFloat("x");
+    elem->pos.y = node->GetFloat("y");
     if (gCenterOverlayElems) {
-        e->pos.x = LayoutXToScreen(e->pos.x);
-        e->pos.y = LayoutYToScreen(e->pos.y);
+        elem->pos.x = LayoutXToScreen(elem->pos.x);
+        elem->pos.y = LayoutYToScreen(elem->pos.y);
     }
-    e->elemJust = node->GetInt("elem_just", 0);
+    elem->elemJust = node->GetInt("elem_just", 0);
 }
 
 void LoadArtElementDimensions(ArtElem* art_elem, ValueNode* node) {
@@ -259,18 +259,18 @@ void LoadArtElementDimensions(ArtElem* art_elem, ValueNode* node) {
 }
 
 u32 ParseColorHexValue(ValueNode* node, const char* key) {
-    u32 c;
-    if (sscanf(node->GetValue(key), "#%x", &c) != 1) {
-        c = 0xFFFFFFFF;
+    u32 color;
+    if (sscanf(node->GetValue(key), "#%x", &color) != 1) {
+        color = 0xFFFFFFFF;
     }
-    return c;
+    return color;
 }
 
-void ParseGartElem(GartElem* e, ValueNode* node) {
-    ParseElementPosition((ElemBase*)e, node);
-    e->w = node->GetFloat("wid");
-    e->h = node->GetFloat("hit");
-    e->color = ParseColorHexValue(node, "color");
+void ParseGartElem(GartElem* elem, ValueNode* node) {
+    ParseElementPosition((ElemBase*)elem, node);
+    elem->w = node->GetFloat("wid");
+    elem->h = node->GetFloat("hit");
+    elem->color = ParseColorHexValue(node, "color");
 }
 
 void ParseTextElem(TextElem* text_elem, ValueNode* node) {
@@ -281,86 +281,86 @@ void ParseTextElem(TextElem* text_elem, ValueNode* node) {
     text_elem->defText = node->GetString("default_text", "XXX BADTEXT XXX");
 }
 
-void ParseGartSet(GartSet* s, ValueNode* node) {
-    s->name = node->GetValue("name");
-    s->resource = node->GetValue("resource_name");
-    s->handle = gArtGet(s->resource);
+void ParseGartSet(GartSet* gart_set, ValueNode* node) {
+    gart_set->name = node->GetValue("name");
+    gart_set->resource = node->GetValue("resource_name");
+    gart_set->handle = gArtGet(gart_set->resource);
 }
 
 // One row of the tabular text layout: element i of the list (name unproven).
-static inline void WriteElemLine(ElemList<TextElem>* l, int i, char* q, char* just, int f) {
-    TextElem* e = &l->data[i];
-    const char* dt = LocaleUnXlator(q, e->defText);
-    const char* js = FormatFlagNames(just, 0x40, e->just, gJustNames);
-    FilePrintf(f, "\t%5.1f %5.1f %d #%8.8X %4.2f %16.16s %s \"%s\"\r\n", e->pos.x, e->pos.y, e->elemJust, e->color,
-                e->scale, js, e->name, dt);
+static inline void WriteElemLine(ElemList<TextElem>* elements, int i, char* text_buf, char* just, int file) {
+    TextElem* elem = &elements->data[i];
+    const char* default_text = LocaleUnXlator(text_buf, elem->defText);
+    const char* just_names = FormatFlagNames(just, 0x40, elem->just, gJustNames);
+    FilePrintf(file, "\t%5.1f %5.1f %d #%8.8X %4.2f %16.16s %s \"%s\"\r\n", elem->pos.x, elem->pos.y, elem->elemJust, elem->color,
+                elem->scale, just_names, elem->name, default_text);
 }
 
-void WriteTabularTextLayout(ElemList<TextElem>* l, int f) {
-    char q[0x130];
+void WriteTabularTextLayout(ElemList<TextElem>* elements, int file) {
+    char text_buf[0x130];
     TextElem* e;
     char just[0x40];
     int i;
-    FilePrintf(f, "tabular text\r\n");
-    FilePrintf(f, "\tx y elem_just color scale just name default_text\r\n");
-    for (i = 0; i < l->count; i++) {
-        WriteElemLine(l, i, q, just, f);
+    FilePrintf(file, "tabular text\r\n");
+    FilePrintf(file, "\tx y elem_just color scale just name default_text\r\n");
+    for (i = 0; i < elements->count; i++) {
+        WriteElemLine(elements, i, text_buf, just, file);
     }
-    FilePrintf(f, "end\r\n");
+    FilePrintf(file, "end\r\n");
 }
 
-void WriteArtElementTable(ElemList<ArtElem>* l, int f) {
+void WriteArtElementTable(ElemList<ArtElem>* elements, int file) {
     int i;
-    FilePrintf(f, "tabular art\r\n");
-    FilePrintf(f, "\tx y wid hit u0 v0 u1 v1 elem_just name\r\n");
-    for (i = 0; i < l->count; i++) {
-        ArtElem* e = &l->data[i];
-        FilePrintf(f, "\t%5.1f %5.1f %5.1f %5.1f %f %f %f %f %d %s\r\n", e->pos.x, e->pos.y, e->w, e->h, e->u0, e->v0,
-                    e->u1, e->v1, e->elemJust, e->name);
+    FilePrintf(file, "tabular art\r\n");
+    FilePrintf(file, "\tx y wid hit u0 v0 u1 v1 elem_just name\r\n");
+    for (i = 0; i < elements->count; i++) {
+        ArtElem* elem = &elements->data[i];
+        FilePrintf(file, "\t%5.1f %5.1f %5.1f %5.1f %f %f %f %f %d %s\r\n", elem->pos.x, elem->pos.y, elem->w, elem->h, elem->u0, elem->v0,
+                    elem->u1, elem->v1, elem->elemJust, elem->name);
     }
-    FilePrintf(f, "end\r\n");
+    FilePrintf(file, "end\r\n");
 }
 
-void WriteGartTable(ElemList<GartElem>* l, int f) {
+void WriteGartTable(ElemList<GartElem>* elements, int file) {
     int i;
-    FilePrintf(f, "tabular gart\r\n");
-    FilePrintf(f, "\tx y wid hit color elem_just name\r\n");
-    for (i = 0; i < l->count; i++) {
-        GartElem* e = &l->data[i];
-        FilePrintf(f, "\t%5.1f %5.1f %5.1f %5.1f #%8.8X %d %s\r\n", e->pos.x, e->pos.y, e->w, e->h, e->color,
-                    e->elemJust, e->name);
+    FilePrintf(file, "tabular gart\r\n");
+    FilePrintf(file, "\tx y wid hit color elem_just name\r\n");
+    for (i = 0; i < elements->count; i++) {
+        GartElem* elem = &elements->data[i];
+        FilePrintf(file, "\t%5.1f %5.1f %5.1f %5.1f #%8.8X %d %s\r\n", elem->pos.x, elem->pos.y, elem->w, elem->h, elem->color,
+                    elem->elemJust, elem->name);
     }
-    FilePrintf(f, "end\r\n");
+    FilePrintf(file, "end\r\n");
 }
 
-void WriteGartSetTable(ElemList<GartSet>* l, int f) {
+void WriteGartSetTable(ElemList<GartSet>* elements, int file) {
     int i;
-    FilePrintf(f, "tabular gart_set\r\n");
-    FilePrintf(f, "\tresource_name name\r\n");
-    for (i = 0; i < l->count; i++) {
-        GartSet* s = &l->data[i];
-        FilePrintf(f, "\t%s %s\r\n", s->resource, s->name);
+    FilePrintf(file, "tabular gart_set\r\n");
+    FilePrintf(file, "\tresource_name name\r\n");
+    for (i = 0; i < elements->count; i++) {
+        GartSet* gart_set = &elements->data[i];
+        FilePrintf(file, "\t%s %s\r\n", gart_set->resource, gart_set->name);
     }
-    FilePrintf(f, "end\r\n");
+    FilePrintf(file, "end\r\n");
 }
 
 f32 RemapRange(f32 a, f32 b, f32 c, f32 d, f32 x) {
     return Lerp(c, d, InvLerp(a, b, x));
 }
 
-ValPoint ScreenToLayoutPoint(const IPoint* p) {
+ValPoint ScreenToLayoutPoint(const IPoint* screen_point) {
     ValPoint r;
-    f32 x = RemapRange(0.0f, GetViewportWidth(), 0.0f, 640.0f, p->x);
+    f32 x = RemapRange(0.0f, GetViewportWidth(), 0.0f, 640.0f, screen_point->x);
     f32 top = GetViewportHeight() / 2 - 0.75f * GetViewportWidth() / 2.0f;
-    f32 y = RemapRange(top, top + 0.75f * GetViewportWidth(), 0.0f, 480.0f, p->y);
+    f32 y = RemapRange(top, top + 0.75f * GetViewportWidth(), 0.0f, 480.0f, screen_point->y);
     r.x = x;
     r.y = y;
     return r;
 }
 
-void SetRectPosition(Rect* r, int n) {
+void SetRectPosition(Rect* r, int handle_index) {
     f32 s = 10.0f;
-    r->x = s * n;
+    r->x = s * handle_index;
     r->y = 0.0f;
     r->h = s;
     r->w = s;
@@ -384,12 +384,12 @@ void DrawTextElemString(const TextElem* text_elem, const char* text) {
     DrawFormattedTextElement(text_elem->scale, OverlayToScreenX(text_elem->pos.x, text_elem->elemJust), y, text_elem->color, text_elem->just, LayoutTextFormat(), text);
 }
 
-void DrawGartElemPart(const GartElem* e, gArtSet* art, int part) {
+void DrawGartElemPart(const GartElem* elem, gArtSet* art, int part) {
     f32 y;
     f32 w;
-    w = ScaleOverlayWidth(e->w, e->elemJust);
-    y = OverlayToScreenY(e->pos.y);
-    DrawArtPictureRect(art, OverlayToScreenX(e->pos.x, e->elemJust), y, 0.0f, w, e->h, part, e->color);
+    w = ScaleOverlayWidth(elem->w, elem->elemJust);
+    y = OverlayToScreenY(elem->pos.y);
+    DrawArtPictureRect(art, OverlayToScreenX(elem->pos.x, elem->elemJust), y, 0.0f, w, elem->h, part, elem->color);
 }
 
 }  // extern "C"
@@ -462,10 +462,10 @@ public:
 class MoveHandler : public EditHandler {
 public:
     virtual u32 Color(void) { return 0xFF00FF00; }
-    virtual void Drag(const V2* d, void* target) {
-        ElemBase* e = (ElemBase*)target;
-        e->pos.x += d->x;
-        e->pos.y += d->y;
+    virtual void Drag(const V2* drag_delta, void* target) {
+        ElemBase* elem = (ElemBase*)target;
+        elem->pos.x += drag_delta->x;
+        elem->pos.y += drag_delta->y;
     }
     virtual const char* Label(void) { return kLayoutMove; }
 };
@@ -473,12 +473,12 @@ public:
 class ResizeHandler : public EditHandler {
 public:
     virtual u32 Color(void) { return 0xFF0000FF; }
-    virtual void Drag(const V2* d, void* target) {
+    virtual void Drag(const V2* drag_delta, void* target) {
         ArtElem* art_elem = (ArtElem*)target;
-        art_elem->pos.x += d->x;
-        art_elem->pos.y += d->y;
-        art_elem->w -= d->x;
-        art_elem->h -= d->y;
+        art_elem->pos.x += drag_delta->x;
+        art_elem->pos.y += drag_delta->y;
+        art_elem->w -= drag_delta->x;
+        art_elem->h -= drag_delta->y;
     }
     virtual const char* Label(void) { return kLayoutResize; }
 };
@@ -486,11 +486,11 @@ public:
 class ScaleHandler : public EditHandler {
 public:
     virtual u32 Color(void) { return 0xFFC0D9D9; }
-    virtual void Drag(const V2* d, void* target) {
+    virtual void Drag(const V2* drag_delta, void* target) {
         TextElem* text_elem = (TextElem*)target;
-        f32 s = text_elem->scale + 0.01f * d->x;
-        s = 5.0f < s ? 5.0f : s;
-        text_elem->scale = s > 0.05f ? s : 0.05f;
+        f32 scale = text_elem->scale + 0.01f * drag_delta->x;
+        scale = 5.0f < scale ? 5.0f : scale;
+        text_elem->scale = scale > 0.05f ? scale : 0.05f;
     }
     virtual const char* Label(void) { return kLayoutScale; }
 };
@@ -505,12 +505,12 @@ public:
         return colors[idx];
     }
     virtual u32 HoverColor(void) { return Color() & 0xFF7F7F7F; }
-    virtual void Drag(const V2* d, void* target) {
-        u8* c = (u8*)&((T*)target)->color + idx;
-        f32 dx = d->x;
-        f32 v = dx + *c;
+    virtual void Drag(const V2* drag_delta, void* target) {
+        u8* channel = (u8*)&((T*)target)->color + idx;
+        f32 dx = drag_delta->x;
+        f32 v = dx + *channel;
         v = 255.0f < v ? 255.0f : v;
-        *c = v > 0.0f ? v : 0.0f;
+        *channel = v > 0.0f ? v : 0.0f;
     }
     virtual const char* Label(void) {
         const char* names[4] = {kLayoutBlue, kLayoutGreen, kLayoutRed, kLayoutAlpha};
@@ -523,7 +523,7 @@ struct EditRect {
     Rect r;                // offset 0x0
     void* target;          // offset 0x10
     EditHandler* handler;  // offset 0x14
-    void Set(int n) { SetRectPosition(&r, n); }
+    void Set(int handle_index) { SetRectPosition(&r, handle_index); }
 };
 
 template <typename T, int N>
@@ -550,19 +550,19 @@ struct EditContext {
         active = 0;
         rects = r;
     }
-    EditRect* HitTest(const ValPoint& p) {
+    EditRect* HitTest(const ValPoint& point) {
         ElemBase none;
         int i;
         none.pos.x = 0.0f;
         none.pos.y = 0.0f;
         FixedList<EditRect*, 10> hits;
         for (i = 0; i < rects->a.count; i++) {
-            EditRect* r = rects->At(i);
-            if (r->handler) {
-                const ElemBase* o = r->target ? (const ElemBase*)r->target : &none;
-                if (p.x >= r->r.x + o->pos.x && p.x < r->r.x + o->pos.x + r->r.w && p.y >= r->r.y + o->pos.y &&
-                    p.y < r->r.y + o->pos.y + r->r.h) {
-                    hits.Push(r);
+            EditRect* edit_rect = rects->At(i);
+            if (edit_rect->handler) {
+                const ElemBase* target_elem = edit_rect->target ? (const ElemBase*)edit_rect->target : &none;
+                if (point.x >= edit_rect->r.x + target_elem->pos.x && point.x < edit_rect->r.x + target_elem->pos.x + edit_rect->r.w && point.y >= edit_rect->r.y + target_elem->pos.y &&
+                    point.y < edit_rect->r.y + target_elem->pos.y + edit_rect->r.h) {
+                    hits.Push(edit_rect);
                 }
             }
         }
@@ -579,13 +579,13 @@ struct EditContext {
     f32 lastY;                  // offset 0x14
 };
 
-extern "C" void copy_overlay_layout_name(char* d, const char* s, int n, int pad);
+extern "C" void copy_overlay_layout_name(char* dest, const char* src, int capacity, int pad);
 
 extern FixedList<Layout*, 40> gEditorLayouts;
 
-extern "C" void AddEditorLayout(Layout* l);
-extern "C" void RemoveLayoutFromContainer(Layout* l);
-extern "C" Layout* CheckOverlayLayout(Layout* l);
+extern "C" void AddEditorLayout(Layout* layout);
+extern "C" void RemoveLayoutFromContainer(Layout* layout);
+extern "C" Layout* CheckOverlayLayout(Layout* layout);
 
 template <typename T>
 DynArray<T>* LoadElems(ValueTable* table, const char* name) {
@@ -606,7 +606,7 @@ DynArray<T>* LoadElems(ValueTable* table, const char* name) {
 }
 
 namespace { class Layout; }
-static inline void LoadLayout(Layout* l);
+static inline void LoadLayout(Layout* layout);
 
 template <typename T>
 T* FindIn(const char* name, DynArray<T>* a) {
@@ -656,72 +656,72 @@ public:
     virtual ArtElem* FindArt(const char* name) { return FindIn(name, arts); }
     virtual GartElem* FindBox(const char* name) { return FindIn(name, garts); }
     virtual gArtSet* FindSet(const char* name) {
-        GartSet* s = FindIn(name, sets);
-        return s ? s->handle : 0;
+        GartSet* gart_set = FindIn(name, sets);
+        return gart_set ? gart_set->handle : 0;
     }
     virtual void Save(void) {
-        int f;
+        int file;
         char* base;
         strcpy(strrchr(name, '.'), kLayoutExtension);
         base = name;
         if (strchr(base, '/')) {
             base = strchr(base, '/') + 1;
         }
-        f = CreateFileFromName(base);
-        if (f != -1) {
-            FilePrintf(f, "table info\r\n\tversion\t%d\r\nend\r\n", 1);
-            WriteArtElementTable((ElemList<ArtElem>*)arts, f);
-            WriteTabularTextLayout((ElemList<TextElem>*)texts, f);
-            WriteGartTable((ElemList<GartElem>*)garts, f);
-            WriteGartSetTable((ElemList<GartSet>*)sets, f);
-            FilePrintf(f, "end\r\n");
-            FileClose(&f);
+        file = CreateFileFromName(base);
+        if (file != -1) {
+            FilePrintf(file, "table info\r\n\tversion\t%d\r\nend\r\n", 1);
+            WriteArtElementTable((ElemList<ArtElem>*)arts, file);
+            WriteTabularTextLayout((ElemList<TextElem>*)texts, file);
+            WriteGartTable((ElemList<GartElem>*)garts, file);
+            WriteGartSetTable((ElemList<GartSet>*)sets, file);
+            FilePrintf(file, "end\r\n");
+            FileClose(&file);
         }
     }
-    static void DrawInfo(const BoxElem* e) {
-        QueueColoredRectangle(OverlayToScreenX(e->pos.x, 4), OverlayToScreenY(e->pos.y - 15.0f), 100.0f, 15.0f, 0x40000000);
-        DrawFormattedString(0.6f, OverlayToScreenX(e->pos.x, 4), OverlayToScreenY(e->pos.y - 15.0f), -1, 9, "%.0f, %.0f (%.0f, %.0f)",
-                    e->pos.x, e->pos.y, e->w, e->h);
+    static void DrawInfo(const BoxElem* elem) {
+        QueueColoredRectangle(OverlayToScreenX(elem->pos.x, 4), OverlayToScreenY(elem->pos.y - 15.0f), 100.0f, 15.0f, 0x40000000);
+        DrawFormattedString(0.6f, OverlayToScreenX(elem->pos.x, 4), OverlayToScreenY(elem->pos.y - 15.0f), -1, 9, "%.0f, %.0f (%.0f, %.0f)",
+                    elem->pos.x, elem->pos.y, elem->w, elem->h);
     }
     virtual void ToggleEdit(void) { editing = !editing; }
     virtual int IsEditing(void) { return editing; }
     // PROVISIONAL: original ownership/name of the complete Gart drawing operation.
     inline void DrawGartEditor(void) {
         u32 col;
-        EditContext* c;
+        EditContext* edit_context;
         int i;
-        GartElem* g;
+        GartElem* elem;
         int other;
         for (i = 0; i < garts->a.count; i++) {
-            g = &garts->a.data[i];
-            c = ctx;
-            other = !c->hover || g != c->hover->target;
+            elem = &garts->a.data[i];
+            edit_context = ctx;
+            other = !edit_context->hover || elem != edit_context->hover->target;
             if (other) {
-                col = (g->color & 0xFFFFFF) | 0x70000000;
+                col = (elem->color & 0xFFFFFF) | 0x70000000;
             } else {
                 col = 0xC0FFFFFF;
             }
-            QueueColoredRectangle(OverlayToScreenX(g->pos.x, 4), OverlayToScreenY(g->pos.y), g->w, g->h, col);
-            if (c->active && g == c->active->target) {
-                DrawInfo(g);
+            QueueColoredRectangle(OverlayToScreenX(elem->pos.x, 4), OverlayToScreenY(elem->pos.y), elem->w, elem->h, col);
+            if (edit_context->active && elem == edit_context->active->target) {
+                DrawInfo(elem);
             }
         }
     }
     // PROVISIONAL: original ownership/name of complete actual Art display loop.
     inline void DrawArtEditor(void) {
-        ArtElem* a;
-        EditContext* c;
+        ArtElem* elem;
+        EditContext* edit_context;
         int artIndex;
         u32 col;
         int other;
         for (artIndex = 0; artIndex < arts->a.count; artIndex++) {
-            a = &arts->a.data[artIndex];
-            c = ctx;
-            other = !c->hover || a != c->hover->target;
+            elem = &arts->a.data[artIndex];
+            edit_context = ctx;
+            other = !edit_context->hover || elem != edit_context->hover->target;
             col = other ? 0x70FFFFFF : 0xC0FFFFFF;
-            QueueColoredRectangle(OverlayToScreenX(a->pos.x, 4), OverlayToScreenY(a->pos.y), a->w, a->h, col);
-            if (c->active && a == c->active->target) {
-                DrawInfo(a);
+            QueueColoredRectangle(OverlayToScreenX(elem->pos.x, 4), OverlayToScreenY(elem->pos.y), elem->w, elem->h, col);
+            if (edit_context->active && elem == edit_context->active->target) {
+                DrawInfo(elem);
             }
         }
     }
@@ -730,15 +730,15 @@ public:
         const char* label;
         EditRect* selected;
         int i;
-        EditContext* c;
+        EditContext* edit_context;
         u32 col;
-        c = ctx;
-        for (i = 0; i < c->rects->a.count; i++) {
-            selected = &c->rects->a.data[i];
-            if (selected->target && c->active && selected->target == c->active->target) {
+        edit_context = ctx;
+        for (i = 0; i < edit_context->rects->a.count; i++) {
+            selected = &edit_context->rects->a.data[i];
+            if (selected->target && edit_context->active && selected->target == edit_context->active->target) {
                 continue;
             }
-            if (selected == c->hover) {
+            if (selected == edit_context->hover) {
                 col = selected->handler->HoverColor();
             } else {
                 col = selected->handler->Color();
@@ -753,7 +753,7 @@ public:
             if (label) {
                 if (!selected->target) {
                     DrawFormattedString(0.6f, OverlayToScreenX(selected->r.x, 4), OverlayToScreenY(selected->r.y), -1, 9, LayoutTextFormat(), label);
-                } else if (selected == c->hover) {
+                } else if (selected == edit_context->hover) {
                     DrawFormattedString(0.6f, OverlayToScreenX(selected->r.x + ((ElemBase*)selected->target)->pos.x, 4),
                                 OverlayToScreenY(selected->r.y + ((ElemBase*)selected->target)->pos.y - 10.0f), -1, 12,
                                 LayoutTextFormat(), label);
@@ -765,39 +765,39 @@ public:
         }
     }
     virtual void Edit(void) {
-        EditContext* c;
+        EditContext* edit_context;
         if (editing) {
             {
                 MouseEvent ev;
                 while (PollQueuedEvent(&ev)) {
-                    c = ctx;
+                    edit_context = ctx;
                     ValPoint t = ScreenToLayoutPoint((IPoint*)&ev);
-                    V2 d;
+                    V2 drag_delta;
                     ValPoint p = t;
-                    if (c->active) {
+                    if (edit_context->active) {
                         if (ev.flags & 1) {
-                            d.x = p.x - c->lastX;
-                            d.y = p.y - c->lastY;
-                            if (!(FAbs(d.x) <= __float_epsilon[0]) || !(FAbs(d.y) <= __float_epsilon[0])) {
-                                c->moved = 1;
+                            drag_delta.x = p.x - edit_context->lastX;
+                            drag_delta.y = p.y - edit_context->lastY;
+                            if (!(FAbs(drag_delta.x) <= __float_epsilon[0]) || !(FAbs(drag_delta.y) <= __float_epsilon[0])) {
+                                edit_context->moved = 1;
                             }
-                            c->active->handler->Drag(&d, c->active->target);
+                            edit_context->active->handler->Drag(&drag_delta, edit_context->active->target);
                         } else {
-                            if (!c->moved && ev.type == 1) {
-                                c->active->handler->Click();
+                            if (!edit_context->moved && ev.type == 1) {
+                                edit_context->active->handler->Click();
                             }
-                            c->active = 0;
+                            edit_context->active = 0;
                         }
                     } else {
-                        EditRect* top = c->HitTest(p);
-                        c->hover = top;
+                        EditRect* top = edit_context->HitTest(p);
+                        edit_context->hover = top;
                         if (top && top->handler && ev.type == 0) {
-                            c->active = top;
-                            c->moved = 0;
+                            edit_context->active = top;
+                            edit_context->moved = 0;
                         }
                     }
-                    c->lastX = p.x;
-                    c->lastY = p.y;
+                    edit_context->lastX = p.x;
+                    edit_context->lastY = p.y;
                 }
             }
             DrawRectangleEditor();
@@ -821,31 +821,31 @@ public:
 };
 }  // namespace
 
-static inline void LoadLayout(Layout* l) {
+static inline void LoadLayout(Layout* layout) {
     gCenterOverlayElems = 1;
-    if (l->table->HasChild("info")) {
-        gCenterOverlayElems = l->table->FindChild("info")->GetInt("version", 1) < 1;
+    if (layout->table->HasChild("info")) {
+        gCenterOverlayElems = layout->table->FindChild("info")->GetInt("version", 1) < 1;
     }
-    l->arts = LoadElems<ArtElem>(l->table, "art");
-    l->texts = LoadElems<TextElem>(l->table, "text");
-    l->garts = LoadElems<GartElem>(l->table, "gart");
-    l->sets = LoadElems<GartSet>(l->table, "gart_set");
-    l->BuildEditRects();
+    layout->arts = LoadElems<ArtElem>(layout->table, "art");
+    layout->texts = LoadElems<TextElem>(layout->table, "text");
+    layout->garts = LoadElems<GartElem>(layout->table, "gart");
+    layout->sets = LoadElems<GartSet>(layout->table, "gart_set");
+    layout->BuildEditRects();
 }
 
 
 extern "C" {
 
-void AddEditorLayout(Layout* l) {
+void AddEditorLayout(Layout* layout) {
     if (gEditorLayouts.CanAdd()) {
-        gEditorLayouts.Push(l);
+        gEditorLayouts.Push(layout);
     } else {
         DebugPrint("OVEdit: too many layouts!");
     }
 }
 
-void RemoveLayoutFromContainer(Layout* l) {
-    int i = gEditorLayouts.a.Find(l);
+void RemoveLayoutFromContainer(Layout* layout) {
+    int i = gEditorLayouts.a.Find(layout);
     if (i >= 0) {
         gEditorLayouts.a.RemoveAt(i);
     }
@@ -858,12 +858,12 @@ Layout* LoadOverlayLayout(const char* name) { return CheckOverlayLayout(new ("Ov
 
 extern "C" {
 
-Layout* CheckOverlayLayout(Layout* l) {
-    if (l && !l->table) {
-        delete l;
-        l = 0;
+Layout* CheckOverlayLayout(Layout* layout) {
+    if (layout && !layout->table) {
+        delete layout;
+        layout = 0;
     }
-    return l;
+    return layout;
 }
 
 }  // extern "C"
@@ -891,62 +891,62 @@ ChannelHandler<GartElem> gGartChannelHandler;
 FixedList<Layout*, 40> gEditorLayouts;
 
 void Layout::BuildEditRects(void) {
-    EditRect* r;
-    int na = arts->a.count * 2;
-    int nt = texts->a.count * 3;
-    int ng = garts->a.count * 3;
-    rects = new ("edit_oprects") DynArray<EditRect>(na + nt + ng + 1);
+    EditRect* edit_rect;
+    int art_rect_count = arts->a.count * 2;
+    int text_rect_count = texts->a.count * 3;
+    int gart_rect_count = garts->a.count * 3;
+    rects = new ("edit_oprects") DynArray<EditRect>(art_rect_count + text_rect_count + gart_rect_count + 1);
     ctx = new ("EditingContext") EditContext(rects);
     for (int i = 0; i < arts->a.count; i++) {
-        r = ctx->rects->Add();
-        r->Set(0);
-        r->target = &arts->a.data[i];
-        r->handler = &gMoveHandler;
-        r = ctx->rects->Add();
-        r->Set(1);
-        r->target = &arts->a.data[i];
-        r->handler = &gResizeHandler;
+        edit_rect = ctx->rects->Add();
+        edit_rect->Set(0);
+        edit_rect->target = &arts->a.data[i];
+        edit_rect->handler = &gMoveHandler;
+        edit_rect = ctx->rects->Add();
+        edit_rect->Set(1);
+        edit_rect->target = &arts->a.data[i];
+        edit_rect->handler = &gResizeHandler;
     }
     for (int i = 0; i < texts->a.count; i++) {
-        r = ctx->rects->Add();
-        r->Set(0);
-        r->target = &texts->a.data[i];
-        r->handler = &gMoveHandler;
-        r = ctx->rects->Add();
-        r->Set(1);
-        r->target = &texts->a.data[i];
-        r->handler = &gScaleHandler;
-        r = ctx->rects->Add();
-        r->Set(2);
-        r->target = &texts->a.data[i];
-        r->handler = &gTextChannelHandler;
+        edit_rect = ctx->rects->Add();
+        edit_rect->Set(0);
+        edit_rect->target = &texts->a.data[i];
+        edit_rect->handler = &gMoveHandler;
+        edit_rect = ctx->rects->Add();
+        edit_rect->Set(1);
+        edit_rect->target = &texts->a.data[i];
+        edit_rect->handler = &gScaleHandler;
+        edit_rect = ctx->rects->Add();
+        edit_rect->Set(2);
+        edit_rect->target = &texts->a.data[i];
+        edit_rect->handler = &gTextChannelHandler;
     }
     for (int i = 0; i < garts->a.count; i++) {
-        r = ctx->rects->Add();
-        r->Set(0);
-        r->target = &garts->a.data[i];
-        r->handler = &gMoveHandler;
-        r = ctx->rects->Add();
-        r->Set(1);
-        r->target = &garts->a.data[i];
-        r->handler = &gResizeHandler;
-        r = ctx->rects->Add();
-        r->Set(2);
-        r->target = &garts->a.data[i];
-        r->handler = &gGartChannelHandler;
+        edit_rect = ctx->rects->Add();
+        edit_rect->Set(0);
+        edit_rect->target = &garts->a.data[i];
+        edit_rect->handler = &gMoveHandler;
+        edit_rect = ctx->rects->Add();
+        edit_rect->Set(1);
+        edit_rect->target = &garts->a.data[i];
+        edit_rect->handler = &gResizeHandler;
+        edit_rect = ctx->rects->Add();
+        edit_rect->Set(2);
+        edit_rect->target = &garts->a.data[i];
+        edit_rect->handler = &gGartChannelHandler;
     }
-    r = ctx->rects->Add();
-    r->handler = &cmd;
-    r->target = 0;
-    r->r.x = 0.0f;
-    r->r.y = 0.0f;
-    r->r.w = 40.0f;
-    r->r.h = 15.0f;
+    edit_rect = ctx->rects->Add();
+    edit_rect->handler = &cmd;
+    edit_rect->target = 0;
+    edit_rect->r.x = 0.0f;
+    edit_rect->r.y = 0.0f;
+    edit_rect->r.w = 40.0f;
+    edit_rect->r.h = 15.0f;
 }
 
-extern "C" void copy_overlay_layout_name(char* d, const char* s, int n, int pad) { StrCopyN(d, n, s); }
+extern "C" void copy_overlay_layout_name(char* dest, const char* src, int capacity, int pad) { StrCopyN(dest, capacity, src); }
 
-LayoutCmd::LayoutCmd(Layout* o) { owner = o; }
+LayoutCmd::LayoutCmd(Layout* layout) { owner = layout; }
 
 ILayout::ILayout(void) {}
 
@@ -994,67 +994,67 @@ public:
 };
 
 static inline int CountChildAt(ValueNode* node, const char* name) {
-    int c = 0;
+    int child_count = 0;
     int i;
-    ValueNode* e;
+    ValueNode* child;
     for (i = 0;; i++) {
-        e = node->GetChildAt(i);
-        if (!e) {
+        child = node->GetChildAt(i);
+        if (!child) {
             break;
         }
-        if (!strcasecmp(e->GetName(), name)) {
-            c++;
+        if (!strcasecmp(child->GetName(), name)) {
+            child_count++;
         }
     }
-    return c;
+    return child_count;
 }
 
 // One record of each command list, read from its table (helper names unproven).
-static inline void ReadCmd(TextCmd* c, ValueNode* e) {
-    c->elem = e->GetValue("elem");
-    c->text = e->GetValue("text");
+static inline void ReadCmd(TextCmd* command, ValueNode* node) {
+    command->elem = node->GetValue("elem");
+    command->text = node->GetValue("text");
 }
 
-static inline void ReadCmd(GartCmd* c, ValueNode* e) {
-    c->elem = e->GetValue("elem");
-    c->art = e->GetValue("art");
-    c->idx = e->GetIntValue("idx");
+static inline void ReadCmd(GartCmd* command, ValueNode* node) {
+    command->elem = node->GetValue("elem");
+    command->art = node->GetValue("art");
+    command->idx = node->GetIntValue("idx");
 }
 
-static inline void ReadCmd(BoxCmd* c, ValueNode* e) {
-    c->elem = e->GetValue("elem");
-    c->art = e->GetValue("art");
-    c->color = ParseColorHexValue(e, "color");
+static inline void ReadCmd(BoxCmd* command, ValueNode* node) {
+    command->elem = node->GetValue("elem");
+    command->art = node->GetValue("art");
+    command->color = ParseColorHexValue(node, "color");
 }
 
 // The list of a node's children called `name`, one record per child.
 template <class T>
 static inline DynArray<T>* ReadCommandArray(ValueNode* node, const char* name) {
     int i;
-    ValueNode* e;
-    int c = CountChildAt(node, name);
-    DynArray<T>* items = new ("overlaycmd_dsa") DynArray<T>(c);
+    ValueNode* child;
+    int command_count = CountChildAt(node, name);
+    DynArray<T>* items = new ("overlaycmd_dsa") DynArray<T>(command_count);
     for (i = 0;; i++) {
-        e = node->GetChildAt(i);
-        if (!e) {
+        child = node->GetChildAt(i);
+        if (!child) {
             break;
         }
-        if (!strcasecmp(e->GetName(), name)) {
-            ReadCmd(items->Add(), e);
+        if (!strcasecmp(child->GetName(), name)) {
+            ReadCmd(items->Add(), child);
         }
     }
     return items;
 }
 
-static inline void ReadCmds(OverlayCmd* o, ValueNode* node) {
-    o->texts = ReadCommandArray<TextCmd>(node, "text_cmd");
-    o->garts = ReadCommandArray<GartCmd>(node, "gart_cmd");
-    o->boxes = ReadCommandArray<BoxCmd>(node, "box_cmd");
+static inline void ReadCmds(OverlayCmd* command, ValueNode* node) {
+    command->texts = ReadCommandArray<TextCmd>(node, "text_cmd");
+    command->garts = ReadCommandArray<GartCmd>(node, "gart_cmd");
+    command->boxes = ReadCommandArray<BoxCmd>(node, "box_cmd");
 }
 
-inline OverlayCmd::OverlayCmd(ILayout* l, ValueNode* node) {
+inline OverlayCmd::OverlayCmd(ILayout* source_layout, ValueNode* node) {
     ownsLayout = 0;
-    layout = l;
+    layout = source_layout;
     texts = 0;
     garts = 0;
     boxes = 0;
@@ -1197,10 +1197,10 @@ void DrawLayoutArt(ILayout* layout, const char* box, gArtSet* art, int part) {
     }
 }
 
-void DrawLayoutArtPart(ILayout* layout, GartElem* b, const char* set, int part) {
+void DrawLayoutArtPart(ILayout* layout, GartElem* item, const char* set, int part) {
     gArtSet* art = layout->FindSet(set);
-    if (b && art) {
-        DrawGartElemPart(b, art, part);
+    if (item && art) {
+        DrawGartElemPart(item, art, part);
     }
 }
 
@@ -1220,35 +1220,35 @@ void InterpolateArtElement(ArtElem* out, const ArtElem* from, const ArtElem* to,
 void DrawBlendedTextElement(const TextElem* orig, const TextElem* item, const char* fmt, f32 t, ...) {
     va_list args;
     char buf[0x200];
-    TextElem e;
+    TextElem blended_elem;
     va_start(args, t);
     vsprintf(buf, fmt, args);
     va_end(args);
     if (strlen(buf) >= 0x200) {
         GamePanic("ovedit: oversized text elem (len %d, fmt \"%s\")", strlen(buf), fmt);
     }
-    InterpolateTextElement(&e, orig, item, t);
-    DrawTextElementf(&e, LayoutTextFormat(), buf);
+    InterpolateTextElement(&blended_elem, orig, item, t);
+    DrawTextElementf(&blended_elem, LayoutTextFormat(), buf);
 }
 
 void DrawBlendedColoredTextElement(const TextElem* orig, const TextElem* item, const char* fmt, f32 t, ...) {
     va_list args;
     char buf[0x200];
-    TextElem e;
+    TextElem blended_elem;
     va_start(args, t);
     vsprintf(buf, fmt, args);
     va_end(args);
     if (strlen(buf) >= 0x200) {
         GamePanic("ovedit: oversized text elem (len %d, fmt \"%s\")", strlen(buf), fmt);
     }
-    InterpolateTextElement(&e, orig, item, t);
-    DrawColoredTextElementf(&e, LayoutTextFormat(), buf);
+    InterpolateTextElement(&blended_elem, orig, item, t);
+    DrawColoredTextElementf(&blended_elem, LayoutTextFormat(), buf);
 }
 
 void DrawLerpedArtElem(const ArtElem* from, const ArtElem* to, u32 c0, u32 c1, s32 tex, f32 t) {
-    ArtElem e;
-    InterpolateArtElement(&e, from, to, t);
-    DrawArtElem(&e, LerpPackedColor(c0, c1, t), tex);
+    ArtElem blended_elem;
+    InterpolateArtElement(&blended_elem, from, to, t);
+    DrawArtElem(&blended_elem, LerpPackedColor(c0, c1, t), tex);
 }
 
 u32 LerpPackedColor(u32 a, u32 b, f32 t) {
@@ -1261,18 +1261,18 @@ u32 LerpPackedColor(u32 a, u32 b, f32 t) {
 
 
 void InterpolateTextElement(TextElem* out, const TextElem* from, const TextElem* to, f32 t) {
-    V2 p = LayLerpV2(from->pos, to->pos, t);
-    f32 s = Lerp(from->scale, to->scale, t);
+    V2 position = LayLerpV2(from->pos, to->pos, t);
+    f32 scale = Lerp(from->scale, to->scale, t);
     *out = *from;
-    out->pos = p;
-    out->scale = s;
+    out->pos = position;
+    out->scale = scale;
     out->color = LerpPackedColor(from->color, to->color, t);
 }
 
 void InterpolateArtElement(ArtElem* out, const ArtElem* from, const ArtElem* to, f32 t) {
-    V2 p = LayLerpV2(from->pos, to->pos, t);
+    V2 position = LayLerpV2(from->pos, to->pos, t);
     *out = *from;
-    out->pos = p;
+    out->pos = position;
     out->u0 = Lerp(from->u0, to->u0, t);
     out->u1 = Lerp(from->u1, to->u1, t);
     out->v0 = Lerp(from->v0, to->v0, t);
@@ -1281,11 +1281,11 @@ void InterpolateArtElement(ArtElem* out, const ArtElem* from, const ArtElem* to,
     out->h = Lerp(from->h, to->h, t);
 }
 
-void ScaleArtElemAroundCenter(ArtElem* art_elem, f32 s) {
+void ScaleArtElemAroundCenter(ArtElem* art_elem, f32 scale) {
     f32 cx = art_elem->pos.x + art_elem->w / 2.0f;
     f32 cy = art_elem->pos.y + art_elem->h / 2.0f;
-    art_elem->w *= s;
-    art_elem->h *= s;
+    art_elem->w *= scale;
+    art_elem->h *= scale;
     art_elem->pos.x = cx - art_elem->w / 2.0f;
     art_elem->pos.y = cy - art_elem->h / 2.0f;
 }
@@ -1295,18 +1295,18 @@ void DrawOverlayArc(f32 x, f32 y, f32 w, f32 h, u32 color, int segs, f32 start, 
     DrawArcSegment(color, segs, tex, OverlayToScreenX(x, 0), OverlayToScreenY(y), w, h, start, step, u0, v0, u1, v1);
 }
 
-void DrawGartElemBox(const GartElem* e, u32 color) {
-    f32 w = ScaleOverlayWidth(e->w, e->elemJust);
-    DrawNiceBox(color, OverlayToScreenX(e->pos.x, e->elemJust), OverlayToScreenY(e->pos.y), w, e->h);
+void DrawGartElemBox(const GartElem* elem, u32 color) {
+    f32 w = ScaleOverlayWidth(elem->w, elem->elemJust);
+    DrawNiceBox(color, OverlayToScreenX(elem->pos.x, elem->elemJust), OverlayToScreenY(elem->pos.y), w, elem->h);
 }
 
-void DrawOverlayBox(const GartElem* e, u32 color, gArtSet* art) {
-    f32 w = ScaleOverlayWidth(e->w, e->elemJust);
-    DrawNineSliceBox(color, OverlayToScreenX(e->pos.x, e->elemJust), OverlayToScreenY(e->pos.y), w, e->h, art);
+void DrawOverlayBox(const GartElem* elem, u32 color, gArtSet* art) {
+    f32 w = ScaleOverlayWidth(elem->w, elem->elemJust);
+    DrawNineSliceBox(color, OverlayToScreenX(elem->pos.x, elem->elemJust), OverlayToScreenY(elem->pos.y), w, elem->h, art);
 }
 
-void DrawGartElemSolid(const GartElem* e) {
-    DrawOverlayQuad(e->pos.x, e->pos.y, e->w, e->h, e->color, -1, e->elemJust, 0.0f, 0.0f, 0.0f, 0.0f);
+void DrawGartElemSolid(const GartElem* elem) {
+    DrawOverlayQuad(elem->pos.x, elem->pos.y, elem->w, elem->h, elem->color, -1, elem->elemJust, 0.0f, 0.0f, 0.0f, 0.0f);
 }
 
 void LayoutToScreenPos(f32* ox, f32* oy, f32 x, f32 y, int just) {

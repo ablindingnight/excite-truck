@@ -68,10 +68,10 @@ void CarGear::Fetch(int car) {
         gears[i].ratio = src->ratio[i];
     }
     for (i = 0; i < count; i++) {
-        Gear* g = &gears[i];
-        f32 r = g->ratio;
+        Gear* gear_info = &gears[i];
+        f32 r = gear_info->ratio;
         if (i < count - 1) {
-            f32 next = g[1].ratio;
+            f32 next = gear_info[1].ratio;
             f32 x;
             for (x = 3500.0f; x < max; x += 50.0f) {
                 f32 s = x / r;
@@ -81,9 +81,9 @@ void CarGear::Fetch(int car) {
                     break;
                 }
             }
-            g->up = x / r;
+            gear_info->up = x / r;
         } else {
-            g->up = 100000.0f;
+            gear_info->up = 100000.0f;
         }
         if (i - 1 >= 0) {
             f32 v = gears[i - 1].up;
@@ -91,11 +91,11 @@ void CarGear::Fetch(int car) {
             if (v > top) {
                 v = top;
             }
-            g->down0 = 0.85f * v;
-            g->down1 = 0.9f * v;
+            gear_info->down0 = 0.85f * v;
+            gear_info->down1 = 0.9f * v;
         } else {
-            g->down0 = 0.0f;
-            g->down1 = 0.0f;
+            gear_info->down0 = 0.0f;
+            gear_info->down1 = 0.0f;
         }
     }
 }
@@ -123,63 +123,63 @@ void CarGear::Compute(int car) {
     } else {
         gear = request;
     }
-    int g = target;
+    int selected_gear = target;
     if (request != -10) {
         target = request;
-        g = request;
-    } else if (g == gear) {
-        if (g < 1) {
-            g = 1;
+        selected_gear = request;
+    } else if (selected_gear == gear) {
+        if (selected_gear < 1) {
+            selected_gear = 1;
             gear = 1;
         }
-        Gear* cur = &gears[g - 1];
+        Gear* cur = &gears[selected_gear - 1];
         f32 hi = race_car->forwardSpeed;
         f32 top = 1.12f * hi;
         f32 lo = race_car->f25CC;
         f32 speed = (lo + 0.15f * (top - lo)) / f24;
         f32 down = Lerp(cur->down1, cur->down0, load);
-        if (g > 0) {
+        if (selected_gear > 0) {
             if (speed > cur->up) {
-                if (g < count) {
-                    g++;
+                if (selected_gear < count) {
+                    selected_gear++;
                 }
             } else if (speed < down) {
-                if (g > 1) {
-                    g--;
+                if (selected_gear > 1) {
+                    selected_gear--;
                 }
             }
         }
-        target = g;
+        target = selected_gear;
     }
-    if (g != gear) {
+    if (selected_gear != gear) {
         int back = 0;
-        if (g == prev && g < gear) {
+        if (selected_gear == prev && selected_gear < gear) {
             back = 1;
         }
         f32 wait = back ? 2.5f : 0.5f;
-        if (g >= 1 && gear >= 1 && !(sinceShift > wait)) {
-            g = gear;
+        if (selected_gear >= 1 && gear >= 1 && !(sinceShift > wait)) {
+            selected_gear = gear;
             target = gear;
         }
     }
     sinceShift += 0.016683351f;
-    if (gear != g) {
+    if (gear != selected_gear) {
         shiftTime += 0.016683351f;
-        if (g < 1 || gear < 1 || shiftTime > 0.25f) {
+        if (selected_gear < 1 || gear < 1 || shiftTime > 0.25f) {
             prev = gear;
-            gear = g;
+            gear = selected_gear;
             shiftTime = 0.0f;
             sinceShift = 0.0f;
-        } else if (g > 1 && gear > g) {
+        } else if (selected_gear > 1 && gear > selected_gear) {
             f4 = 0.8f;
-        } else if (gear < g && gear != 0) {
+        } else if (gear < selected_gear && gear != 0) {
             f4 = -1.0f;
         }
     } else {
         shiftTime = 0.0f;
     }
-    f0 = g ? f28 * gears[abs(g) - 1].ratio : 0.0f;
-    if (g < 0) {
+    f0 = selected_gear ? f28 * gears[abs(selected_gear) - 1].ratio : 0.0f;
+    if (selected_gear < 0) {
         f0 *= -0.67f;
     }
 }

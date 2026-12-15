@@ -92,7 +92,7 @@ public:
     virtual ~CarIconWidget(void);
     virtual void Draw(void);
     void SetTable(IconTable* t);
-    void SetChoice(StatChoice c);
+    void SetChoice(StatChoice choice);
 
     IconTable* set;  // offset 0x18
     s32 index;       // offset 0x1C
@@ -119,8 +119,8 @@ CarPickScreen* gCarPickScreen;
 static inline int AnyShown(int i) {
     for (int j = 0; j < 3; j++) {
         if (i < gCarPickScreen->lists[j]->Count()) {
-            CupChoice* c = gCarPickScreen->lists[j]->Get(i);
-            if (c->Unlocked() || !c->Hidden()) {
+            CupChoice* cup = gCarPickScreen->lists[j]->Get(i);
+            if (cup->Unlocked() || !cup->Hidden()) {
                 return 1;
             }
         }
@@ -277,10 +277,10 @@ void RunTimeRecordsScreen(void) {
 CarIconWidget::~CarIconWidget(void) { gArtForget(art); }
 
 // Shows the car and colour a record was set with (an inline member: its `this` ranks above the loop walkers).
-inline void CarIconWidget::SetChoice(StatChoice c) {
-    color = c.color;
-    valid = c.flag;
-    VehicleInfo* v = GetVehicle(c.vehicle);
+inline void CarIconWidget::SetChoice(StatChoice choice) {
+    color = choice.color;
+    valid = choice.flag;
+    VehicleInfo* v = GetVehicle(choice.vehicle);
     index = FindIcon(set, v->chassis);
     tint = v->colors[color];
 }
@@ -458,7 +458,7 @@ void CarIconWidget::Draw(void) {
         return;
     }
     u32 c;
-    IconEntry* e;
+    IconEntry* icon;
     f32 sx;
     f32 sy;
     f32 x;
@@ -475,14 +475,14 @@ void CarIconWidget::Draw(void) {
     fh = (f32)h;
     f32 shadowY = 3.0f + sy;
     DrawArtPictureRect(art, sx - 3.0f, shadowY, 0.0f, 6.0f + fw, 6.0f + fh, c, -1);
-    e = &(*(IconEntry**)set)[index];
+    icon = &(*(IconEntry**)set)[index];
     y = sy;
     x = sx;
-    u0 = e->u0;
-    v0 = e->v0;
-    u1 = e->u1;
-    v1 = e->v1;
+    u0 = icon->u0;
+    v0 = icon->v0;
+    u1 = icon->u1;
+    v1 = icon->v1;
     c = tint;
-    DrawTexturedQuad(x, y, fw, fh, e->tex, u0, v0, u1, v1, -1);
-    DrawTexturedQuad(x, y, fw, fh, e->overlay, u0, v0, u1, v1, DimColor(c));
+    DrawTexturedQuad(x, y, fw, fh, icon->tex, u0, v0, u1, v1, -1);
+    DrawTexturedQuad(x, y, fw, fh, icon->overlay, u0, v0, u1, v1, DimColor(c));
 }

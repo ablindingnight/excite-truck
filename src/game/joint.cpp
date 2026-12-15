@@ -211,7 +211,7 @@ void DrawJointModel(const Joint* j, const ValMatrix* root) {
 
 s32 GetJointInstance(const Joint* j) { return j->inst; }
 
-void SetJointRotation(Joint* j, const Mat3* r);
+void SetJointRotation(Joint* joint, const Mat3* rotation);
 
 void SetJointRotationZ(Joint* j, f32 angle) {
     Mat3 r;
@@ -219,11 +219,11 @@ void SetJointRotationZ(Joint* j, f32 angle) {
     SetJointRotation(j, &r);
 }
 
-void SetJointRotation(Joint* j, const Mat3* r) {
-    j->local.origin.x = 0.0f;
-    j->local.origin.y = 0.0f;
-    j->local.origin.z = 0.0f;
-    j->local.basis = *r;
+void SetJointRotation(Joint* joint, const Mat3* rotation) {
+    joint->local.origin.x = 0.0f;
+    joint->local.origin.y = 0.0f;
+    joint->local.origin.z = 0.0f;
+    joint->local.basis = *rotation;
 }
 
 ValVec3* GetJointBaseOrigin(Joint* j) { return &j->base.origin; }

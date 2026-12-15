@@ -91,8 +91,8 @@ extern u8 gUseSoloRace;
 // gameloop.cpp / raceload.cpp (C++ linkage)
 void PreloadRace(RaceSetup* rs, DAVMap* dav);
 void UnloadRace(RaceSetup* rs);
-void RunRace(RaceSetup* rs, GameListener* listener);
-void RunSoloRace(RaceSetup* rs);
+void RunRace(RaceSetup* setup, GameListener* listener);
+void RunSoloRace(RaceSetup* setup);
 
 
 int gDirectToTrackPlayers = 1;  // players for direct-to-track starts
@@ -111,26 +111,26 @@ void StartLoadingBlink(void) {
     StartGxBlink(left * 640 / 512, 392, (right - left) * 640 / 512, 31);
 }
 
-void SetRaceTrackFromEvent(RaceSetup* rs, int track, int eve);
+void SetRaceTrackFromEvent(RaceSetup* setup, int track, int eve);
 
-void SetupGameDo(GameDoSetup* rs, int track, int eve, int difficulty) {
+void SetupGameDo(GameDoSetup* setup, int track, int eve, int difficulty) {
     SetUIActive(0);
     ShowKioskLoadScreen(track, eve, difficulty);
     StartLoadingBlink();
     StopMusicTrack();
     UnloadAllSlotPaths();
     UIEnd();
-    SetRaceTrackFromEvent(rs, track, eve);
-    BuildDAVMap(&rs->dav, track);
-    BeginRaceCarStates(rs, &rs->dav, 0, 1);
+    SetRaceTrackFromEvent(setup, track, eve);
+    BuildDAVMap(&setup->dav, track);
+    BeginRaceCarStates(setup, &setup->dav, 0, 1);
     DAVMap rev;
-    BuildReversedMap(&rev, rs->opts.event, &rs->dav);
-    PreloadRace(rs, &rev);
+    BuildReversedMap(&rev, setup->opts.event, &setup->dav);
+    PreloadRace(setup, &rev);
 }
 
-void ReturnFromRace(GameDoSetup* rs) {
-    UnloadRace(rs);
-    EndRaceCarStates(rs, &rs->dav);
+void ReturnFromRace(GameDoSetup* setup) {
+    UnloadRace(setup);
+    EndRaceCarStates(setup, &setup->dav);
     FinishLoadingScreen();
     StartLoadingBlink();
     UIBegin();
@@ -140,15 +140,15 @@ void ReturnFromRace(GameDoSetup* rs) {
     PlayMusicTrack();
 }
 
-void RunRaceOrSolo(GameDoSetup* rs, RaceStandings* out, int skip) {
+void RunRaceOrSolo(GameDoSetup* setup, RaceStandings* out, int skip) {
     if (!skip) {
         ResultListener listener;
-        RunRace(rs, &listener);
+        RunRace(setup, &listener);
         if (out) {
             *out = listener.result;
         }
     } else {
-        RunSoloRace(rs);
+        RunSoloRace(setup);
     }
 }
 
@@ -162,16 +162,16 @@ void RunSinglePlayerEvent(int track, int eve, RaceStandings* out, int difficulty
         if (IsTerrainEditMode()) {
             ReloadTocLibrary();
         }
-        GameDoSetup rs;
-        SetupGameDo(&rs, track, eve, difficulty);
-        rs.opts.level = 0;
-        rs.opts.difficulty = difficulty;
-        if (GetMirrorModeSetting(difficulty, rs.opts.event)) {
+        GameDoSetup setup;
+        SetupGameDo(&setup, track, eve, difficulty);
+        setup.opts.level = 0;
+        setup.opts.difficulty = difficulty;
+        if (GetMirrorModeSetting(difficulty, setup.opts.event)) {
             DebugPrint("Enabling Mirror Mode!!");
-            rs.opts.flags |= 2;
+            setup.opts.flags |= 2;
         }
-        RunRaceOrSolo(&rs, out, skip);
-        ReturnFromRace(&rs);
+        RunRaceOrSolo(&setup, out, skip);
+        ReturnFromRace(&setup);
     } while (IsTerrainEditMode());
     SetInputChannel(0);
     if (paused) {
@@ -210,9 +210,9 @@ void RunMultiplayerEvents(void) {
 
 int ChooseRaceVehicle(s32* id, s32* vehicle, u32* color, int unused) {
     SessionScreen* screen = FilterAvailableCars(1);
-    int r = SelectVehicleAndColor(vehicle, color, 0, screen, 0);
+    int dialog_result = SelectVehicleAndColor(vehicle, color, 0, screen, 0);
     delete screen;
-    return r;
+    return dialog_result;
 }
 
 void RunPlayerRace(void) {
@@ -294,10 +294,10 @@ void ValidatePlayerCount(const char* arg) {
 }
 
 void GameDoEve(int track, int eve) {
-    TrackInfo* t = GetTrack(track);
-    EventInfo* e = FindTrackEvent(track, eve);
-    DebugPrint("GameDoEve: eve [%s] contest [%s] at %s", t->title,
-                e->node->GetString("name", GetEventTypeDisplayName(e->type)), t->name);
+    TrackInfo* track_info = GetTrack(track);
+    EventInfo* event_info = FindTrackEvent(track, eve);
+    DebugPrint("GameDoEve: eve [%s] contest [%s] at %s", track_info->title,
+                event_info->node->GetString("name", GetEventTypeDisplayName(event_info->type)), track_info->name);
     int n = (gDirectToTrackPlayers < 0 ? -gDirectToTrackPlayers : gDirectToTrackPlayers);
     LeagueSetPlayerCount(n);
     for (int i = 0; i < n; i++) {
@@ -314,15 +314,15 @@ void GameDoEve(int track, int eve) {
     }
 }
 
-void SetRaceTrackFromEvent(RaceSetup* rs, int track, int eve) {
-    TrackInfo* t = GetTrack(track);
-    EventInfo* e = FindTrackEvent(track, eve);
-    if (e->node->Has("track")) {
-        SafeStrCopy(rs->track, e->node->GetValue("track"), sizeof(rs->track));
+void SetRaceTrackFromEvent(RaceSetup* setup, int track, int eve) {
+    TrackInfo* track_info = GetTrack(track);
+    EventInfo* event_info = FindTrackEvent(track, eve);
+    if (event_info->node->Has("track")) {
+        SafeStrCopy(setup->track, event_info->node->GetValue("track"), sizeof(setup->track));
     } else {
-        SafeStrCopy(rs->track, t->name, sizeof(rs->track));
+        SafeStrCopy(setup->track, track_info->name, sizeof(setup->track));
     }
-    SetEventRefFromId(&rs->opts.event, e->id);
+    SetEventRefFromId(&setup->opts.event, event_info->id);
 }
 
 }  // extern "C"

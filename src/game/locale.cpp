@@ -126,11 +126,11 @@ static UnitSystem s_custom = gImperialUnits;
 
 
 
-static inline void ReadUnit(ValueNode* node, Unit* u) {
-    u->name = node->GetString("name", u->name);
-    u->sname = node->GetString("sname", u->name);
-    u->conv = node->GetFloat("conv", u->conv);
-    u->precis = node->GetInt("precis", u->precis);
+static inline void ReadUnit(ValueNode* node, Unit* unit) {
+    unit->name = node->GetString("name", unit->name);
+    unit->sname = node->GetString("sname", unit->name);
+    unit->conv = node->GetFloat("conv", unit->conv);
+    unit->precis = node->GetInt("precis", unit->precis);
 }
 
 extern "C" {
@@ -188,19 +188,19 @@ void LocaleLoadGenesis(const char* name) {
     DebugPrint("genesis.res");
 }
 
-void LocaleFormatDate(char* buf, u32 size, int d, int m, int y) {
-    SafeSprintf(buf, size, "%d/%d/%d", d, m, y);
-    SafeSprintf(buf, size, "%d", y);
+void LocaleFormatDate(char* buf, u32 size, int day, int month, int year) {
+    SafeSprintf(buf, size, "%d/%d/%d", day, month, year);
+    SafeSprintf(buf, size, "%d", year);
 }
 
-void FixLanguageFileEntries(LangFile* f) {
+void FixLanguageFileEntries(LangFile* language_file) {
     int i;
-    SwapWord(&f->count);
-    for (i = 0; i < f->count; i++) {
-        SwapWord(&f->entries[i].key);
-        SwapWord(&f->entries[i].text);
-        f->entries[i].key += (u32)f;
-        f->entries[i].text += (u32)f;
+    SwapWord(&language_file->count);
+    for (i = 0; i < language_file->count; i++) {
+        SwapWord(&language_file->entries[i].key);
+        SwapWord(&language_file->entries[i].text);
+        language_file->entries[i].key += (u32)language_file;
+        language_file->entries[i].text += (u32)language_file;
     }
 }
 
@@ -239,29 +239,29 @@ void ResetLanguageData(void) {
     gLocaleInitialized = 0;
 }
 
-void ReplacePeriodsWithSeparator(char* s) {
+void ReplacePeriodsWithSeparator(char* text) {
     if (gCurrentUnits.sep != '.') {
-        char* p;
-        while ((p = strchr(s, '.')) != 0) {
-            *p = gCurrentUnits.sep;
+        char* period;
+        while ((period = strchr(text, '.')) != 0) {
+            *period = gCurrentUnits.sep;
         }
     }
 }
 
-void FormatUnitValueWithSuffix(char* buf, s32 size, const Unit* u, int mode, f32 value) {
-    if (u->precis == 0) {
-        SafeSprintf(buf, size, "%c%d", 1, (int)(value * u->conv));
+void FormatUnitValueWithSuffix(char* buf, s32 size, const Unit* unit, int mode, f32 value) {
+    if (unit->precis == 0) {
+        SafeSprintf(buf, size, "%c%d", 1, (int)(value * unit->conv));
     } else {
-        SafeSprintf(buf, size, "%c%.*f", 1, u->precis, value * u->conv);
+        SafeSprintf(buf, size, "%c%.*f", 1, unit->precis, value * unit->conv);
     }
     switch (mode) {
     case 0:
         break;
     case 1:
-        StrNCat(buf, u->sname + 1, size);
+        StrNCat(buf, unit->sname + 1, size);
         break;
     case 2:
-        StrNCat(buf, u->name + 1, size);
+        StrNCat(buf, unit->name + 1, size);
         break;
     }
 }
@@ -491,22 +491,22 @@ extern "C" {
 
 void BumpLocaleVersion(void) { gLocaleVersion++; }
 
-void ResolveLocString(LocString* s) {
-    s->text = LookupLocalizedString(s->key);
-    if (!s->text) {
-        s->text = s->key;
+void ResolveLocString(LocString* localized) {
+    localized->text = LookupLocalizedString(localized->key);
+    if (!localized->text) {
+        localized->text = localized->key;
     } else {
-        s->version = gLocaleVersion;
+        localized->version = gLocaleVersion;
     }
 }
 
-void SetLanguageFromString(const char* s) {
-    if (isdigit(*s)) {
-        gLanguageIndex = atoi(s);
+void SetLanguageFromString(const char* language) {
+    if (isdigit(*language)) {
+        gLanguageIndex = atoi(language);
     } else {
         u32 i;
         for (i = 0; i < sizeof(gLanguages) / sizeof(gLanguages[0]); i++) {
-            if (!strncasecmp(s, gLanguages[i].res, strlen(s))) {
+            if (!strncasecmp(language, gLanguages[i].res, strlen(language))) {
                 gLanguageIndex = i;
                 break;
             }

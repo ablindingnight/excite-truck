@@ -78,7 +78,7 @@ public:
 
 
 extern "C" {
-u32 GetWidgetGroupMask(int i);
+u32 GetWidgetGroupMask(int group);
 void AllowKeySound(void);
 void SetCanvasSize(void* p, int a, int b);
 void FreeCanvasPixels(void* p);
@@ -89,13 +89,13 @@ void FreeStamp(void* p);
 void ReleaseCanvas(void* p);
 void ReleaseImage(void* p);
 void fn_802368B4(s32 style);
-int FindWidgetAtPosition(Window* w, s32 x, s32 y);
-void UpdateWindowFocus(Window* w, Widget* wd);
+int FindWidgetAtPosition(Window* win, s32 x, s32 y);
+void UpdateWindowFocus(Window* win, Widget* widget);
 void PlayWindowKeySound(Window* w, int key);
-int FindWindowWidgetIndex(Window* w, Widget* wd);
-void UpdateMenuSelection(Window* w);
-void UpdateWindowMenuSelection(Window* w);
-void MoveWindowMenuCursor(Window* w, int horizontal, int negative);
+int FindWindowWidgetIndex(Window* win, Widget* widget);
+void UpdateMenuSelection(Window* win);
+void UpdateWindowMenuSelection(Window* win);
+void MoveWindowMenuCursor(Window* win, int horizontal, int negative);
 void CalculateScreenPosition(f32* x, f32* y, int a, int b);
 void DrawImageFrame(void* p, int a, f32 x, f32 y, f32 z);
 int IsFirstLayout(void);
@@ -108,24 +108,24 @@ void FadeInWidget(Widget* w, f32 t);
 
 u8 gKeySoundSuppressed;  // keys muted
 
-static inline BOOL Visible(const Widget* w) {
+static inline BOOL Visible(const Widget* widget) {
     BOOL r = FALSE;
-    if (w->shown || w->fadeOut >= 0.0f) {
+    if (widget->shown || widget->fadeOut >= 0.0f) {
         r = TRUE;
     }
     return r;
 }
 
-static inline s32 StyleOf(const Widget* w) { return w->stylePtr ? *w->stylePtr : w->style; }
+static inline s32 StyleOf(const Widget* widget) { return widget->stylePtr ? *widget->stylePtr : widget->style; }
 
-static inline f32 Alpha(const Widget* w) {
-    if (w->fadeOut >= 0.0f) {
-        return 1.0f - w->fadeOut;
+static inline f32 Alpha(const Widget* widget) {
+    if (widget->fadeOut >= 0.0f) {
+        return 1.0f - widget->fadeOut;
     }
-    if (w->fadeIn >= 0.0f) {
-        return w->fadeIn;
+    if (widget->fadeIn >= 0.0f) {
+        return widget->fadeIn;
     }
-    if (w->shown) {
+    if (widget->shown) {
         return 1.0f;
     }
     return 0.0f;
@@ -137,7 +137,7 @@ static inline int Max0(int x) { return x < 0 ? 0 : x; }
 
 extern "C" {
 
-u32 GetWidgetGroupMask(int i) { return i < 0 ? 0 : 1 << i; }
+u32 GetWidgetGroupMask(int group) { return group < 0 ? 0 : 1 << group; }
 
 void SuppressKeySound(void) { gKeySoundSuppressed = 1; }
 
@@ -244,30 +244,30 @@ void HandleWindowPress(Window* win, s32 x, s32 y) {
         s32 lx = x - win->x;
         s32 ly = y - win->y;
         int i = FindWidgetAtPosition(win, lx, ly);
-        Widget* wd = 0;
+        Widget* pressed_widget = 0;
         if (i >= 0) {
-            wd = win->widgets[i];
+            pressed_widget = win->widgets[i];
         }
-        win->pressed = wd;
-        if (wd && wd->Focusable()) {
-            if (win->focus != wd) {
-                UpdateWindowFocus(win, wd);
+        win->pressed = pressed_widget;
+        if (pressed_widget && pressed_widget->Focusable()) {
+            if (win->focus != pressed_widget) {
+                UpdateWindowFocus(win, pressed_widget);
             }
         } else {
             UpdateWindowFocus(win, 0);
         }
-        if (wd) {
-            wd->PressA(lx, ly);
+        if (pressed_widget) {
+            pressed_widget->PressA(lx, ly);
         }
     }
 }
 
 void HandleWindowPressRelease(Window* win, s32 x, s32 y) {
-    Widget* wd = win->pressed;
+    Widget* pressed_widget = win->pressed;
     x -= win->x;
     y -= win->y;
-    if (wd) {
-        wd->ReleaseA(x, y);
+    if (pressed_widget) {
+        pressed_widget->ReleaseA(x, y);
     }
     win->pressed = 0;
 }
@@ -277,26 +277,26 @@ void WindowPressB(Window* win, s32 x, s32 y) {
         s32 lx = x - win->x;
         s32 ly = y - win->y;
         int i = FindWidgetAtPosition(win, lx, ly);
-        Widget* wd = 0;
+        Widget* pressed_widget = 0;
         if (i >= 0) {
-            wd = win->widgets[i];
+            pressed_widget = win->widgets[i];
         }
-        win->pressed = wd;
-        if (wd && win->focus != wd && wd->Focusable()) {
-            UpdateWindowFocus(win, wd);
+        win->pressed = pressed_widget;
+        if (pressed_widget && win->focus != pressed_widget && pressed_widget->Focusable()) {
+            UpdateWindowFocus(win, pressed_widget);
         }
-        if (wd) {
-            wd->PressB(lx, ly);
+        if (pressed_widget) {
+            pressed_widget->PressB(lx, ly);
         }
     }
 }
 
 void HandleWindowRelease(Window* win, s32 x, s32 y) {
-    Widget* wd = win->pressed;
+    Widget* pressed_widget = win->pressed;
     x -= win->x;
     y -= win->y;
-    if (wd) {
-        wd->ReleaseB(x, y);
+    if (pressed_widget) {
+        pressed_widget->ReleaseB(x, y);
     }
     win->pressed = 0;
 }
@@ -305,27 +305,27 @@ void UpdateWindowPointer(Window* win, s32 x, s32 y) {
     s32 lx = x - win->x;
     s32 ly = y - win->y;
     int i = FindWidgetAtPosition(win, lx, ly);
-    Widget* wd = 0;
+    Widget* hover_widget = 0;
     if (i >= 0) {
-        wd = win->widgets[i];
+        hover_widget = win->widgets[i];
     }
-    if (win->pressed && wd != win->pressed) {
-        wd = 0;
+    if (win->pressed && hover_widget != win->pressed) {
+        hover_widget = 0;
     }
-    if (wd != win->hover) {
+    if (hover_widget != win->hover) {
         if (win->hover) {
             win->hover->Unhover();
         }
-        win->hover = wd;
-        if (wd) {
-            wd->Hover();
+        win->hover = hover_widget;
+        if (hover_widget) {
+            hover_widget->Hover();
         }
     }
-    if (!wd) {
-        wd = win->pressed;
+    if (!hover_widget) {
+        hover_widget = win->pressed;
     }
-    if (wd) {
-        wd->Move(lx, ly);
+    if (hover_widget) {
+        hover_widget->Move(lx, ly);
     }
 }
 
@@ -349,8 +349,8 @@ void ProcessWindowInput(Window* win, u32 key) {
             return;
         }
         for (int i = 0; i < win->count; i++) {
-            Widget* wd = win->widgets[i];
-            if (wd != win->focus && Visible(wd) && wd->enabled && wd->Key(key)) {
+            Widget* widget = win->widgets[i];
+            if (widget != win->focus && Visible(widget) && widget->enabled && widget->Key(key)) {
                 PlayWindowKeySound(win, key);
                 return;
             }
@@ -363,9 +363,9 @@ void FocusNextWidget(Window* win) {
     if (i >= 0) {
         for (int n = 0; n < win->count - 1; n++) {
             i++;
-            Widget* wd = win->widgets[i % win->count];
-            if (Visible(wd) && wd->Focusable() && wd->enabled) {
-                UpdateWindowFocus(win, wd);
+            Widget* widget = win->widgets[i % win->count];
+            if (Visible(widget) && widget->Focusable() && widget->enabled) {
+                UpdateWindowFocus(win, widget);
                 return;
             }
         }
@@ -378,9 +378,9 @@ void FocusPrevWidget(Window* win) {
     int i = win->focus ? FindWindowWidgetIndex(win, win->focus) : 0;
     for (int n = 0; n < win->count - 1; n++) {
         i--;
-        Widget* wd = win->widgets[(i + win->count) % win->count];
-        if (Visible(wd) && wd->Focusable() && wd->enabled) {
-            UpdateWindowFocus(win, wd);
+        Widget* widget = win->widgets[(i + win->count) % win->count];
+        if (Visible(widget) && widget->Focusable() && widget->enabled) {
+            UpdateWindowFocus(win, widget);
             return;
         }
     }
@@ -388,9 +388,9 @@ void FocusPrevWidget(Window* win) {
 
 int CompareMenuEntryIds(const void* a, const void* b) { return *(const s32*)a - *(const s32*)b; }
 
-s32* UpdateMenuEntries(Window* win, s32 id, Widget* wd) {
+s32* UpdateMenuEntries(Window* win, s32 id, Widget* widget) {
     win->menu[win->menuCount].id = id;
-    win->menu[win->menuCount].w = wd;
+    win->menu[win->menuCount].w = widget;
     win->menuCount++;
     qsort(win->menu, win->menuCount, sizeof(MenuEntry), CompareMenuEntryIds);
     win->menuCur = win->menu[0].id;
@@ -402,7 +402,7 @@ void UpdateMenuSelection(Window* win) {
     int next;
     int i;
     int cur;
-    Widget* wd;
+    Widget* widget;
     if (n < 1) {
         return;
     }
@@ -412,16 +412,16 @@ void UpdateMenuSelection(Window* win) {
         if (win->menuCur == win->menu[j].id) {
             cur = j;
         }
-        wd = win->menu[j].w;
-        if (Visible(wd) && wd->enabled) {
+        widget = win->menu[j].w;
+        if (Visible(widget) && widget->enabled) {
             vis++;
         }
     }
     next = -1;
     for (i = 1; i < n; i++) {
         int idx = (cur + i) % n;
-        Widget* wd = win->menu[idx].w;
-        if (Visible(wd) && wd->enabled) {
+        Widget* widget = win->menu[idx].w;
+        if (Visible(widget) && widget->enabled) {
             next = idx;
             break;
         }
@@ -436,7 +436,7 @@ void UpdateMenuSelection(Window* win) {
 }
 
 void UpdateWindowMenuSelection(Window* win) {
-    Widget* wd;
+    Widget* widget;
     int n = win->menuCount;
     if (n < 1) {
         return;
@@ -448,16 +448,16 @@ void UpdateWindowMenuSelection(Window* win) {
         if (win->menuCur == win->menu[i].id) {
             cur = i;
         }
-        wd = win->menu[i].w;
-        if (Visible(wd) && wd->enabled) {
+        widget = win->menu[i].w;
+        if (Visible(widget) && widget->enabled) {
             vis++;
         }
     }
     int next = -1;
     for (int j = 1; j < n; j++) {
         int idx = (cur + n - j) % n;
-        Widget* wd = win->menu[idx].w;
-        if (Visible(wd) && wd->enabled) {
+        Widget* widget = win->menu[idx].w;
+        if (Visible(widget) && widget->enabled) {
             next = idx;
             break;
         }
@@ -491,21 +491,21 @@ void MoveWindowMenuCursor(Window* win, int horizontal, int negative) {
             cur = first;
         }
     }
-    Widget* cw = win->menu[cur].w;
+    Widget* current_widget = win->menu[cur].w;
     best = cur;
-    s32 pos[2] = {cw->x, cw->y};
+    s32 pos[2] = {current_widget->x, current_widget->y};
     bestScore = 100000;
     for (i = 0; i < n; i++) {
 
         if (i == cur) {
             continue;
         }
-        Widget* wd = win->menu[i].w;
-        if (!Visible(wd) || !wd->enabled) {
+        Widget* widget = win->menu[i].w;
+        if (!Visible(widget) || !widget->enabled) {
             continue;
         }
-        dx = pos[0] - wd->x;
-        s32 dy = pos[1] - wd->y;
+        dx = pos[0] - widget->x;
+        s32 dy = pos[1] - widget->y;
         if (horizontal) {
             if (dx * Sign(negative) <= 10) {
                 continue;
@@ -558,31 +558,31 @@ int GetWindowMenuIndex(Window* win) {
 
 void ResetMenuCursor(Window* win) { win->menuCur = -1; }
 
-void UpdateWindowFocus(Window* win, Widget* wd) {
-    if (wd != win->focus) {
+void UpdateWindowFocus(Window* win, Widget* widget) {
+    if (widget != win->focus) {
         if (win->focus) {
             win->focus->Blur();
         }
-        win->focus = wd;
-        if (wd) {
-            wd->Focus();
+        win->focus = widget;
+        if (widget) {
+            widget->Focus();
         }
     }
 }
 
 int FindWidgetAtPosition(Window* win, s32 x, s32 y) {
     for (int i = win->count - 1; i >= 0; i--) {
-        Widget* wd = win->widgets[i];
-        if (wd->enabled && Visible(wd) && wd->Hit(x, y)) {
+        Widget* widget = win->widgets[i];
+        if (widget->enabled && Visible(widget) && widget->Hit(x, y)) {
             return i;
         }
     }
     return -1;
 }
 
-int FindWindowWidgetIndex(Window* win, Widget* wd) {
+int FindWindowWidgetIndex(Window* win, Widget* widget) {
     for (int i = 0; i < win->count; i++) {
-        if (win->widgets[i] == wd) {
+        if (win->widgets[i] == widget) {
             return i;
         }
     }
@@ -600,15 +600,15 @@ int GetWindowCursor(Window* win) {
 }
 
 void UpdateWindowWidgets(Window* win) {
-    Widget* wd;
+    Widget* widget;
     for (int i = 0; i < win->count; i++) {
         win->widgets[i]->Tick();
     }
     BOOL found = 0;
     for (int i = 0; i < win->menuCount; i++) {
         if (win->menuCur == win->menu[i].id) {
-            wd = win->menu[i].w;
-            if (wd->enabled && Visible(wd)) {
+            widget = win->menu[i].w;
+            if (widget->enabled && Visible(widget)) {
                 found = 1;
                 break;
             }
@@ -645,11 +645,11 @@ void DrawWindowContent(Window* win) {
     }
     int style = -1;
     for (int i = 0; i < win->count; i++) {
-        Widget* wd = win->widgets[i];
-        if (!Visible(wd)) {
+        Widget* widget = win->widgets[i];
+        if (!Visible(widget)) {
             continue;
         }
-        int s = StyleOf(wd);
+        int s = StyleOf(widget);
         if (s != style) {
             if (style != -1) {
                 PopUIContext();
@@ -657,24 +657,24 @@ void DrawWindowContent(Window* win) {
             style = s;
             AppendNodeToUIList(&win->styles[s]);
         }
-        f32 al = Alpha(wd);
+        f32 alpha = Alpha(widget);
         BOOL pushed = 0;
-        if (al < 0.9f && win->fadeStyle) {
+        if (alpha < 0.9f && win->fadeStyle) {
             pushed = 1;
             Style tmp = *GetTopUIContext();
-            f32 a = Alpha(wd);
+            f32 a = Alpha(widget);
             {
                 s32 x;
                 u32 mask;
                 s32 y;
-                y = wd->y;
-                x = wd->x;
-                mask = wd->mask;
-                win->fadeStyle(&tmp, mask, x, y, wd->Height(), wd->bottom - y, 0, a);
+                y = widget->y;
+                x = widget->x;
+                mask = widget->mask;
+                win->fadeStyle(&tmp, mask, x, y, widget->Height(), widget->bottom - y, 0, a);
             }
             AppendNodeToUIList(&tmp);
         }
-        wd->Draw();
+        widget->Draw();
         if (pushed) {
             PopUIContext();
         }
@@ -684,11 +684,11 @@ void DrawWindowContent(Window* win) {
     }
 }
 
-int IsWidgetGroupVisible(Window* win, int g) { return (win->hiddenGroups & GetWidgetGroupMask(g)) == 0; }
+int IsWidgetGroupVisible(Window* win, int group) { return (win->hiddenGroups & GetWidgetGroupMask(group)) == 0; }
 
-void HideWindowGroup(Window* win, int g, f32 t) {
-    if (!(win->hiddenGroups & GetWidgetGroupMask(g))) {
-        win->hiddenGroups |= GetWidgetGroupMask(g);
+void HideWindowGroup(Window* win, int group, f32 t) {
+    if (!(win->hiddenGroups & GetWidgetGroupMask(group))) {
+        win->hiddenGroups |= GetWidgetGroupMask(group);
         int n = 0;
         for (int i = 0; i < win->count; i++) {
             if (win->hiddenGroups & win->widgets[i]->mask) {
@@ -702,10 +702,10 @@ void HideWindowGroup(Window* win, int g, f32 t) {
     }
 }
 
-void ShowWindowGroup(Window* win, int g, f32 t) {
-    if (win->hiddenGroups & GetWidgetGroupMask(g)) {
+void ShowWindowGroup(Window* win, int group, f32 t) {
+    if (win->hiddenGroups & GetWidgetGroupMask(group)) {
         int n = 0;
-        win->hiddenGroups &= ~GetWidgetGroupMask(g);
+        win->hiddenGroups &= ~GetWidgetGroupMask(group);
         for (int i = 0; i < win->count; i++) {
             if (!(win->hiddenGroups & win->widgets[i]->mask)) {
                 FadeInWidget(win->widgets[i], t);
@@ -718,57 +718,57 @@ void ShowWindowGroup(Window* win, int g, f32 t) {
     }
 }
 
-void EnableWidgetGroup(Window* win, int g) {
-    if (win->disabledGroups & GetWidgetGroupMask(g)) {
-        Widget* wd;
-        win->disabledGroups &= ~GetWidgetGroupMask(g);
+void EnableWidgetGroup(Window* win, int group) {
+    if (win->disabledGroups & GetWidgetGroupMask(group)) {
+        Widget* widget;
+        win->disabledGroups &= ~GetWidgetGroupMask(group);
         for (int i = 0; i < win->count; i++) {
-            wd = win->widgets[i];
-            if (!(win->disabledGroups & wd->mask)) {
-                wd->enabled = 1;
-                if (wd->shown) {
-                    wd->dirty = 1;
+            widget = win->widgets[i];
+            if (!(win->disabledGroups & widget->mask)) {
+                widget->enabled = 1;
+                if (widget->shown) {
+                    widget->dirty = 1;
                 }
             }
         }
     }
 }
 
-void DisableWidgetGroup(Window* win, int g) {
-    if (!(win->disabledGroups & GetWidgetGroupMask(g))) {
-        Widget* wd;
-        win->disabledGroups |= GetWidgetGroupMask(g);
+void DisableWidgetGroup(Window* win, int group) {
+    if (!(win->disabledGroups & GetWidgetGroupMask(group))) {
+        Widget* widget;
+        win->disabledGroups |= GetWidgetGroupMask(group);
         for (int i = 0; i < win->count; i++) {
-            wd = win->widgets[i];
-            if (win->disabledGroups & wd->mask) {
-                wd->enabled = 0;
-                if (wd->shown) {
-                    wd->dirty = 1;
+            widget = win->widgets[i];
+            if (win->disabledGroups & widget->mask) {
+                widget->enabled = 0;
+                if (widget->shown) {
+                    widget->dirty = 1;
                 }
             }
         }
     }
 }
 
-void MoveWindowGroup(Window* win, int g, int a, int b) {
-    u32 m = GetWidgetGroupMask(g);
+void MoveWindowGroup(Window* win, int group, int a, int b) {
+    u32 group_mask = GetWidgetGroupMask(group);
     for (int i = 0; i < win->count; i++) {
-        if (m & win->widgets[i]->mask) {
+        if (group_mask & win->widgets[i]->mask) {
             win->widgets[i]->Group(a, b);
         }
     }
 }
 
-void SetWindowStyle(Window* win, int i, const Style* s) { win->styles[i] = *s; }
+void SetWindowStyle(Window* win, int style_index, const Style* style) { win->styles[style_index] = *style; }
 
-void AddWidgetToWindow(Window* win, Widget* wd, int g) {
-    win->widgets[win->count++] = wd;
-    if (wd->Focusable() && !win->focus && win->noSound) {
-        UpdateWindowFocus(win, wd);
+void AddWidgetToWindow(Window* win, Widget* widget, int group) {
+    win->widgets[win->count++] = widget;
+    if (widget->Focusable() && !win->focus && win->noSound) {
+        UpdateWindowFocus(win, widget);
     }
-    wd->mask = GetWidgetGroupMask(g);
-    wd->window = win;
-    wd->Attach();
+    widget->mask = GetWidgetGroupMask(group);
+    widget->window = win;
+    widget->Attach();
 }
 
 void FocusWindowWidgetById(Window* win, int id) {

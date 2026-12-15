@@ -36,8 +36,8 @@ struct GroundInfo {
 
 // Respawn, CarPlace: game/respawn.h.
 extern "C" {
-ILPos GetILPosAtDistance(const LineFollower* f, f32 m);
-ILPos convert_meters_to_ilpos(LineFollower* f, f32 m);
+ILPos GetILPosAtDistance(const LineFollower* follower, f32 distance);
+ILPos convert_meters_to_ilpos(LineFollower* follower, f32 distance);
 DeityCar* GetDeityCar(int id);
 int GetCarStartSlot(int car);
 PathSet* GetRacingLines(void);
@@ -45,8 +45,8 @@ f32 GetAiPitSpeed(void);
 int SnapToGroundWithHint(s16* h, const V3* pos);
 int GetGroundAt(s16* h, V3* pos, V3* normal, GroundInfo* info);
 int HandleCarRespawn(Respawn* r, int car, int mode);
-void PlaceCarOnGround(CarPlace* r, const V2* pos, const V2* dir);
-void PlaceCarOnLine(CarPlace* r, LineFollower* f, f32 side, f32 dist);
+void PlaceCarOnGround(CarPlace* placement, const V2* pos, const V2* dir);
+void PlaceCarOnLine(CarPlace* placement, LineFollower* follower, f32 side, f32 dist);
 }
 
 
@@ -89,16 +89,16 @@ int GetCarStartMode(int mode) {
 }
 
 
-void CalculateCarPositionAndDirection(CarPlace* r, const ILPos* p, f32 side, f32 angle) {
+void CalculateCarPositionAndDirection(CarPlace* placement, const ILPos* line_pos, f32 side, f32 angle) {
     f32 nx;
-    IdealPoint* s = p->seg;
-    f32 t = p->t;
+    IdealPoint* segment = line_pos->seg;
+    f32 t = line_pos->t;
     V2 pos;
-    pos.x = Lerp(s->pos.x, s->next->pos.x, t);
-    pos.y = Lerp(s->pos.y, s->next->pos.y, t);
+    pos.x = Lerp(segment->pos.x, segment->next->pos.x, t);
+    pos.y = Lerp(segment->pos.y, segment->next->pos.y, t);
     V2 dir;
-    dir.x = Lerp(s->dir.x, s->next->dir.x, t);
-    dir.y = Lerp(s->dir.y, s->next->dir.y, t);
+    dir.x = Lerp(segment->dir.x, segment->next->dir.x, t);
+    dir.y = Lerp(segment->dir.y, segment->next->dir.y, t);
     f32 inv = 1.0f / (f32)sqrt(dir.x * dir.x + dir.y * dir.y);
     nx = dir.x * inv;
     dir.x = nx;
@@ -114,24 +114,24 @@ void CalculateCarPositionAndDirection(CarPlace* r, const ILPos* p, f32 side, f32
     f32 x = dir.x * c - dir.y * sn;
     dir.y = nx * sn + dir.y * c;
     dir.x = x;
-    PlaceCarOnGround(r, &pos, &dir);
-    r->unk3C = 0;
+    PlaceCarOnGround(placement, &pos, &dir);
+    placement->unk3C = 0;
 }
 
-void PlaceCarAlongLine(CarPlace* r, LineFollower* f, int byIlpos, f32 side, f32 dist, f32 angle) {
+void PlaceCarAlongLine(CarPlace* placement, LineFollower* follower, int byIlpos, f32 side, f32 dist, f32 angle) {
     ILPos p;
     if (byIlpos) {
-        p = GetILPosAtDistance(f, dist);
+        p = GetILPosAtDistance(follower, dist);
     } else {
-        p = convert_meters_to_ilpos(f, dist);
+        p = convert_meters_to_ilpos(follower, dist);
     }
-    CalculateCarPositionAndDirection(r, &p, side, angle);
+    CalculateCarPositionAndDirection(placement, &p, side, angle);
 }
 
 f32 GetLeagueCarLength(void) { return GetLeague(-1)->carLen; }
 
 
-void PlaceCarOnGrid(Respawn* r, int car, int mode) {
+void PlaceCarOnGrid(Respawn* respawn, int car, int mode) {
     LineFollower* f = GetDeityCar(car)->Line();
     f32 row = GetAiCarHalfLength();
     f32 len = GetLeagueCarLength();
@@ -158,28 +158,28 @@ void PlaceCarOnGrid(Respawn* r, int car, int mode) {
     } while (p != first);
     f32 start = best->dist - back;
     row = (GetPhysicsRaceOpts()->flags & 1) ? row : start + row;
-    PlaceCarAlongLine(r, f, 0, side, row, 0.0f);
-    if (r->mode == 1) {
+    PlaceCarAlongLine(respawn, f, 0, side, row, 0.0f);
+    if (respawn->mode == 1) {
         f32 v = GetAiPitSpeed();
-        r->vel.x = r->place.basis.z.x * v;
-        r->vel.y = r->place.basis.z.y * v;
-        r->vel.z = r->place.basis.z.z * v;
+        respawn->vel.x = respawn->place.basis.z.x * v;
+        respawn->vel.y = respawn->place.basis.z.y * v;
+        respawn->vel.z = respawn->place.basis.z.z * v;
     } else {
-        r->vel.x = 0.0f;
-        r->vel.y = 0.0f;
-        r->vel.z = 0.0f;
+        respawn->vel.x = 0.0f;
+        respawn->vel.y = 0.0f;
+        respawn->vel.z = 0.0f;
     }
 }
 
-void BuildOrthonormalBasis(ValMatrix* m, const V3* up, const V2* d) {
+void BuildOrthonormalBasis(ValMatrix* m, const V3* up, const V2* direction) {
     V3 u;
     u.x = up->x;
     u.y = up->y;
     u.z = up->z;
     V3 f;
-    f.x = d->x;
+    f.x = direction->x;
     f.y = 0.0f;
-    f.z = d->y;
+    f.z = direction->y;
     V3 rt;
     PSVECCrossProduct(&u, &f, &rt);
     PSVECCrossProduct(&rt, &u, &f);
@@ -208,7 +208,7 @@ static inline void Add2(V2* o, const V2* a, const V2* v, f32 k) { o->x = a->x + 
 /* Helper name unproven */
 static inline void Flat(V3* o, const V2* v) { o->x = v->x; o->y = 0.0f; o->z = v->y; }
 
-void PlaceCarOnGround(CarPlace* r, const V2* pos, const V2* dir) {
+void PlaceCarOnGround(CarPlace* placement, const V2* pos, const V2* dir) {
     V2 n = *dir;
     ValMatrix m;
     V3 up;
@@ -231,16 +231,16 @@ void PlaceCarOnGround(CarPlace* r, const V2* pos, const V2* dir) {
     Add2(&b, &b, &n, -1.0f);
     Flat(&pts[2], &b);
     GroundInfo info;
-    ResetGroundHint(&r->hint);
+    ResetGroundHint(&placement->hint);
     int fail = 0;
     for (int i = 0; i < 3; i++) {
-        if (!SnapToGroundWithHint(&r->hint, &pts[i])) {
+        if (!SnapToGroundWithHint(&placement->hint, &pts[i])) {
             fail = 1;
             break;
         }
     }
     if (!fail) {
-        GetGroundAt(&r->hint, &m.origin, &up, &info);
+        GetGroundAt(&placement->hint, &m.origin, &up, &info);
         V3 e1;
         e1.x = pts[1].x - pts[0].x;
         e1.y = pts[1].y - pts[0].y;
@@ -252,63 +252,63 @@ void PlaceCarOnGround(CarPlace* r, const V2* pos, const V2* dir) {
         PSVECCrossProduct(&e2, &e1, &up);
         PSVECNormalize(&up, &up);
     } else {
-        ResetGroundHint(&r->hint);
-        GetGroundAt(&r->hint, &m.origin, &up, &info);
+        ResetGroundHint(&placement->hint);
+        GetGroundAt(&placement->hint, &m.origin, &up, &info);
     }
     BuildOrthonormalBasis(&m, &up, dir);
     TAddS(&m.origin, &m.origin, &m.basis.y, 0.6286f);
-    r->place = m;
-    r->unk3C = 0;
-    r->vel.x = 0.0f;
-    r->vel.y = 0.0f;
-    r->vel.z = 0.0f;
+    placement->place = m;
+    placement->unk3C = 0;
+    placement->vel.x = 0.0f;
+    placement->vel.y = 0.0f;
+    placement->vel.z = 0.0f;
 }
 
-void PlaceCarInStartSlot(Respawn* r, int slot, int mode) {
+void PlaceCarInStartSlot(Respawn* respawn, int slot, int mode) {
     f32 spacing = 20.0f;
     if (GetUtilCenterline()->line->start) {
         IdealPoint* st = GetUtilCenterline()->line->start;
         f32 base = 200.0f + st->dist;
-        PlaceCarOnLine(r, GetUtilCenterline(), 0.0f, (kFirstSlotOffset + base) + (f32)slot * spacing);
+        PlaceCarOnLine(respawn, GetUtilCenterline(), 0.0f, (kFirstSlotOffset + base) + (f32)slot * spacing);
     } else {
-        PlaceCarAlongLine(r, GetUtilCenterline(), 0, 0.0f, (f32)slot * spacing, 0.0f);
+        PlaceCarAlongLine(respawn, GetUtilCenterline(), 0, 0.0f, (f32)slot * spacing, 0.0f);
     }
 }
 
-void PlaceCarAtLinePos(CarPlace* r, const ILPos* p, f32 side) { CalculateCarPositionAndDirection(r, p, side, 0.0f); }
+void PlaceCarAtLinePos(CarPlace* placement, const ILPos* line_pos, f32 side) { CalculateCarPositionAndDirection(placement, line_pos, side, 0.0f); }
 
-void fn_801B8048(CarPlace* r, LineFollower* f, f32 side, f32 dist) { PlaceCarAlongLine(r, f, 0, side, dist, 0.0f); }
+void fn_801B8048(CarPlace* placement, LineFollower* follower, f32 side, f32 dist) { PlaceCarAlongLine(placement, follower, 0, side, dist, 0.0f); }
 
-void PlaceCarOnLine(CarPlace* r, LineFollower* f, f32 side, f32 dist) { PlaceCarAlongLine(r, f, 1, side, dist, 0.0f); }
+void PlaceCarOnLine(CarPlace* placement, LineFollower* follower, f32 side, f32 dist) { PlaceCarAlongLine(placement, follower, 1, side, dist, 0.0f); }
 
 
-void PlaceCarAtTeleport(CarPlace* r, const ObjTeleport* t) {
+void PlaceCarAtTeleport(CarPlace* placement, const ObjTeleport* teleport) {
     V2 pos;
     V2 dir;
-    pos.x = t->mtx.origin.x;
-    pos.y = t->mtx.origin.z;
-    dir.x = t->mtx.basis.z.x;
-    dir.y = t->mtx.basis.z.z;
+    pos.x = teleport->mtx.origin.x;
+    pos.y = teleport->mtx.origin.z;
+    dir.x = teleport->mtx.basis.z.x;
+    dir.y = teleport->mtx.basis.z.z;
     f32 inv = 1.0f / MaxF(0.01f, (f32)sqrt(dir.x * dir.x + dir.y * dir.y));
     dir.x *= inv;
     dir.y *= inv;
-    PlaceCarOnGround(r, &pos, &dir);
+    PlaceCarOnGround(placement, &pos, &dir);
 }
 
-void InitCarStart(Respawn* r, int car, int mode) {
-    memset(r, 0, sizeof(Respawn));
-    if (IsPhysicsFrozen() || !HandleCarRespawn(r, car, mode)) {
+void InitCarStart(Respawn* respawn, int car, int mode) {
+    memset(respawn, 0, sizeof(Respawn));
+    if (IsPhysicsFrozen() || !HandleCarRespawn(respawn, car, mode)) {
         int m = GetCarStartMode(mode);
-        r->mode = m;
+        respawn->mode = m;
         switch (m) {
         case 0:
         case 3:
         case 4:
-            PlaceCarInStartSlot(r, car, mode);
+            PlaceCarInStartSlot(respawn, car, mode);
             break;
         case 1:
         case 2:
-            PlaceCarOnGrid(r, car, mode);
+            PlaceCarOnGrid(respawn, car, mode);
             break;
         default:
             GamePanic("physics/PlaceCar: unknown start mode %d", m);

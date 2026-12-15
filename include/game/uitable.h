@@ -8,10 +8,10 @@ public:
     void Clear(void);
     char* At(int row, int col);
     char* Get(int row, int col, int* flag);
-    void Set(int row, int col, const char* s, char flag);
+    void Set(int row, int col, const char* text, char flag);
     void SetVisible(int n);
-    void SetPage(int p);
-    void SetSel(int s);
+    void SetPage(int page_index);
+    void SetSel(int selection);
     int Rows(void) const { return used; }
 
     char* buf;     // offset 0x0

@@ -39,7 +39,7 @@ s32 fn_802B110C(s32 (*load)(const char*), const char* name);
 extern "C++" f32 Floor(f32 x);  // weak (C++ linkage; this part of the file sits in an extern "C" block)
 void ScaleVector2f(struct V2* r, const struct V2* a, f32 s);
 void NormalizeVector(struct V2* v);
-void fn_80144D64(Vec3* d, const Vec3* s);
+void fn_80144D64(Vec3* dest, const Vec3* src);
 const Vec3* GetLightDirection(void);
 }  // extern "C"
 f32 Remap(float, float, float, float, float);
@@ -279,23 +279,23 @@ struct XScale {
 struct Obj : Item {
     s16 X(void);
     s16 Y(void);
-    void Init(int x, int y, XScale* s) {
+    void Init(int x, int y, XScale* tex_scale) {
         type = 2;
         this->x = x;
         this->y = y;
-        scale = s;
+        scale = tex_scale;
     }
-    void SetMtx(V2 p, V2 d) {
+    void SetMtx(V2 position, V2 direction) {
         f32 su = scale->u;
         f32 sv = scale->v;
-        mtx[0][0] = d.y * su;
+        mtx[0][0] = direction.y * su;
         mtx[0][1] = 0.0f;
-        mtx[0][2] = -d.x * su;
-        mtx[0][3] = 0.5f + su * (-p.x * d.y + p.y * d.x);
-        mtx[1][0] = d.x * sv;
+        mtx[0][2] = -direction.x * su;
+        mtx[0][3] = 0.5f + su * (-position.x * direction.y + position.y * direction.x);
+        mtx[1][0] = direction.x * sv;
         mtx[1][1] = 0.0f;
-        mtx[1][2] = d.y * sv;
-        mtx[1][3] = v + sv * (-p.x * d.x - p.y * d.y);
+        mtx[1][2] = direction.y * sv;
+        mtx[1][3] = v + sv * (-position.x * direction.x - position.y * direction.y);
     }
     s32 x;          // offset 0x14
     s32 y;          // offset 0x18
@@ -313,20 +313,20 @@ static inline s32 LoadTex(const char* name) { return *name ? fn_802B110C(LoadXLO
 // FillA/FillB are (non-static) inlines defined before Grid: retail's weak strings come out in reverse creation
 // order, FillA ("size", "rot"), FillB ("size"), then Grid's ctor ("tmp"), each function its own "size" (G9).
 extern "C" {
-void SetXLShadowFrame(Shadow* s, const V2* c, const V2* b, const V2* a);
+void SetXLShadowFrame(Shadow* shadow, const V2* side, const V2* along, const V2* origin);
 void RotateV2By90(V2* v);
 
 void RotateVector2D(V2* v, f32 a);
 f32 ConvertDegreesToRadians(f32 deg);
-inline void FillA(Shadow* s, ValueNode* node, const ValMatrix* m) {
+inline void FillA(Shadow* shadow, ValueNode* node, const ValMatrix* object_frame) {
     Vec2 org;
     Vec2 along;
     Vec2 side;
-    along.SetXZ(m->basis.z);
+    along.SetXZ(object_frame->basis.z);
     NormalizeVector(&along);
-    side.SetXZ(m->basis.x);
+    side.SetXZ(object_frame->basis.x);
     NormalizeVector(&side);
-    org.SetXZ(m->origin);
+    org.SetXZ(object_frame->origin);
     Vec2 size = node->GetPoint("size");
     ScaleVector2f(&along, &along, size.y);
     ScaleVector2f(&side, &side, size.y);
@@ -336,11 +336,11 @@ inline void FillA(Shadow* s, ValueNode* node, const ValMatrix* m) {
     RotateVector2D(&side, rot);
     AddScaled(&org, &org, -0.5f, &side);
     AddScaled(&org, &org, -0.5f, &along);
-    SetXLShadowFrame(s, &side, &along, &org);
-    s->type = 0;
+    SetXLShadowFrame(shadow, &side, &along, &org);
+    shadow->type = 0;
 }
 
-inline void FillB(Shadow* s, ValueNode* node, const V2* pos, f32 scale) {
+inline void FillB(Shadow* shadow, ValueNode* node, const V2* pos, f32 scale) {
     Vec2 org;
     Vec2 along;
     Vec2 side;
@@ -364,15 +364,15 @@ inline void FillB(Shadow* s, ValueNode* node, const V2* pos, f32 scale) {
         f32 k = Remap(-0.6f, -0.1f, 0.4f, 1.0f, Dot(&n2, &dir));
         ScaleVector2f(&along, &along, k);
     }
-    SetXLShadowFrame(s, &side, &along, &org);
-    s->type = 1;
+    SetXLShadowFrame(shadow, &side, &along, &org);
+    shadow->type = 1;
 }
 }  // extern "C"
 
 struct Grid {
     // The cell count comes from the caller (its k/cnt are FillFanCellItems locals: numbering of the pool's this copy).
-    Grid(s16 s, int cnt) {
-        size = s;
+    Grid(s16 cell_size, int cnt) {
+        size = cell_size;
         n = cnt;
         cells = new ("tmp") Cell<Item*>[cnt];
         pool = new ("tmpalloc") BufPool<Item*>(cnt * 6 / 4);
@@ -401,14 +401,14 @@ struct Grid {
 // Defined after Grid, constructor above SetName: with this order the two pooled warning strings land where retail
 // has them (constructor-path copy first, SetName's second).
 struct TexEntry {
-    TexEntry(const char* n, int p) {
-        name = n;
-        tex = LoadTex(n);
-        if (tex == -2 && *n) {
-            GamePanic("XLFanEmitter: Can't find texture %s", n);
+    TexEntry(const char* texture_name, int priority) {
+        name = texture_name;
+        tex = LoadTex(texture_name);
+        if (tex == -2 && *texture_name) {
+            GamePanic("XLFanEmitter: Can't find texture %s", texture_name);
         }
         head = 0;
-        prio = p;
+        prio = priority;
     }
     void SetName(const char* n) {
         tex = -2;
@@ -460,12 +460,12 @@ FanCell* GetFanChildCell(s16 x, s16 y, int size, int corner) {
     return GetFanCell(cx, cy, h);
 }
 
-TexEntry* GetRacingLineTexEntry(int slot, const XScale* sc) {
+TexEntry* GetRacingLineTexEntry(int slot, const XScale* tex_scale) {
     if (!gRacingLineTexEntries[slot]) {
         const char* name = "";
-        TexEntry* e = new ("xlte") TexEntry(name, sc->prio);
-        gRacingLineTexEntries[slot] = e;
-        gXLTexEntries.Next() = e;
+        TexEntry* entry = new ("xlte") TexEntry(name, tex_scale->prio);
+        gRacingLineTexEntries[slot] = entry;
+        gXLTexEntries.Next() = entry;
     }
     return gRacingLineTexEntries[slot];
 }
@@ -499,39 +499,39 @@ int fn_802B9100(FanCell* c) { return 0; }
 inline f32 Ceil(f32 x);
 inline s16 LowBit(s16 v);
 
-static inline void BinShadows(Grid& g, TexEntry* te) {
-    f32 h = g.size * kMapCellSize;
+static inline void BinShadows(Grid& grid, TexEntry* texture_entry) {
+    f32 h = grid.size * kMapCellSize;
     f32 step = 2.0f * h;
-    for (Item* it = te->head; it; it = it->next) {
+    for (Item* it = texture_entry->head; it; it = it->next) {
         Vec2 lo, hi;
         it->AsShadow()->GetBounds(&lo, &hi);
         int x0 = (h + step * Floor(lo.x / step)) / kMapCellSize;
         int y0 = (h + step * Floor(lo.y / step)) / kMapCellSize;
         int x1 = (step * Ceil(hi.x / step) - h) / kMapCellSize;
         int y1 = (step * Ceil(hi.y / step) - h) / kMapCellSize;
-        for (s16 x = x0; x <= (s16)x1; x += g.size * 2) {
-            for (s16 y = y0; y <= (s16)y1; y += g.size * 2) {
-                g.Add(it, x, y);
+        for (s16 x = x0; x <= (s16)x1; x += grid.size * 2) {
+            for (s16 y = y0; y <= (s16)y1; y += grid.size * 2) {
+                grid.Add(it, x, y);
             }
         }
     }
 }
 
 // One level above BinShadows: its locals are created after the coarse-grid pass's (FillFanCellItems registers).
-static inline void BinTex(Grid& g, TexEntry* te) { BinShadows(g, te); }  // name unproven
+static inline void BinTex(Grid& grid, TexEntry* texture_entry) { BinShadows(grid, texture_entry); }  // name unproven
 
 /* Helper name unproven: the coarse-grid pass over the neighbour cells; the boundary is needed (in place -1.00) */
-static inline void FillCoarseGrid(s16 sz, Grid& g) {
-    for (int x = sz - 0x200; x < 0x200; x += sz * 2) {
-        int y = sz;
-        for (y -= 0x200; y < 0x200; y += sz * 2) {
+static inline void FillCoarseGrid(s16 cell_size, Grid& grid) {
+    for (int x = cell_size - 0x200; x < 0x200; x += cell_size * 2) {
+        int y = cell_size;
+        for (y -= 0x200; y < 0x200; y += cell_size * 2) {
             InlineVec<Item*, 64> near;
             for (int k = 0; k < 4; k++) {
-                for (Item** pp = GetFanChildCell(x, y, sz, k)->items; *pp; pp++) {
+                for (Item** pp = GetFanChildCell(x, y, cell_size, k)->items; *pp; pp++) {
                     u32 t = (*pp)->Kind();
                     if (t <= 1) {
                         if (near.Find(*pp) == -1 && near.CanAdd()) {
-                            if (t != 1 || g.size <= 4) {
+                            if (t != 1 || grid.size <= 4) {
                                 near.Next() = *pp;
                             }
                         }
@@ -539,7 +539,7 @@ static inline void FillCoarseGrid(s16 sz, Grid& g) {
                 }
             }
             for (int j = 0; j < near.count; j++) {
-                g.Put(near.data[j], x, y);
+                grid.Put(near.data[j], x, y);
             }
         }
     }
@@ -670,13 +670,13 @@ void InitXLObjects(void) {
 template <> inline Chunk<u16*>::~Chunk(void) {}
 template <> inline Chunk<u16*>::Chunk(void) {}
 
-static inline void FreeTexEntry(TexEntry* e) {
-    if (e) {
-        e->head = 0;
-        if (e->tex != -2) {
-            gxForgetTexture(e->tex);
+static inline void FreeTexEntry(TexEntry* entry) {
+    if (entry) {
+        entry->head = 0;
+        if (entry->tex != -2) {
+            gxForgetTexture(entry->tex);
         }
-        delete e;
+        delete entry;
     }
 }
 
@@ -771,7 +771,7 @@ void XLAddRacingLines(void) {
     }
 }
 
-void SetXLShadowFrame(Shadow* s, const V2* c, const V2* b, const V2* a);
+void SetXLShadowFrame(Shadow* shadow, const V2* side, const V2* along, const V2* origin);
 void RotateV2By90(V2* v);
 
 
@@ -789,31 +789,31 @@ Shadow* AddTreeShadow(ValueNode* node, const V2* pos, f32 scale) {
 // Inline boundary supported by MWCC register allocation: the plain paste numbers ax/ay first
 // (26 rows off); retail needs them created where the matrix math starts (colwhy window scan).
 // Original helper structure and name unconfirmed.
-static inline void SetShadowMatrix(Shadow* s, const V2* c, const V2* b, const V2* a) {
-    f32 ax = a->x;
-    f32 ay = a->y;
-    f32 det = c->x * b->y - b->x * c->y;
-    s->mtx[0][0] = b->y / det;
-    s->mtx[0][1] = 0.0f;
-    s->mtx[0][2] = -b->x / det;
-    s->mtx[1][0] = -c->y / det;
-    s->mtx[1][1] = 0.0f;
-    s->mtx[1][2] = c->x / det;
-    s->mtx[0][3] = -(ax * s->mtx[0][0] + ay * s->mtx[0][2]);
-    s->mtx[1][3] = -(ay * s->mtx[1][2] + ax * s->mtx[1][0]);
-    s->mtx[1][0] *= -1.0f;
-    s->mtx[1][1] *= -1.0f;
-    s->mtx[1][2] *= -1.0f;
-    s->mtx[1][3] *= -1.0f;
-    s->mtx[1][3] += 1.0f;
+static inline void SetShadowMatrix(Shadow* shadow, const V2* side, const V2* along, const V2* origin) {
+    f32 ax = origin->x;
+    f32 ay = origin->y;
+    f32 det = side->x * along->y - along->x * side->y;
+    shadow->mtx[0][0] = along->y / det;
+    shadow->mtx[0][1] = 0.0f;
+    shadow->mtx[0][2] = -along->x / det;
+    shadow->mtx[1][0] = -side->y / det;
+    shadow->mtx[1][1] = 0.0f;
+    shadow->mtx[1][2] = side->x / det;
+    shadow->mtx[0][3] = -(ax * shadow->mtx[0][0] + ay * shadow->mtx[0][2]);
+    shadow->mtx[1][3] = -(ay * shadow->mtx[1][2] + ax * shadow->mtx[1][0]);
+    shadow->mtx[1][0] *= -1.0f;
+    shadow->mtx[1][1] *= -1.0f;
+    shadow->mtx[1][2] *= -1.0f;
+    shadow->mtx[1][3] *= -1.0f;
+    shadow->mtx[1][3] += 1.0f;
 }
 
-void SetXLShadowFrame(Shadow* s, const V2* c, const V2* b, const V2* a) {
-    SetShadowMatrix(s, c, b, a);
-    s->lo.x = MinF(a->x, MinF(a->x + c->x, MinF(a->x + b->x, b->x + (a->x + c->x))));
-    s->lo.y = MinF(a->y, MinF(a->y + c->y, MinF(a->y + b->y, b->y + (a->y + c->y))));
-    s->hi.x = MaxF(a->x, MaxF(a->x + c->x, MaxF(a->x + b->x, b->x + (a->x + c->x))));
-    s->hi.y = MaxF(a->y, MaxF(a->y + c->y, MaxF(a->y + b->y, b->y + (a->y + c->y))));
+void SetXLShadowFrame(Shadow* shadow, const V2* side, const V2* along, const V2* origin) {
+    SetShadowMatrix(shadow, side, along, origin);
+    shadow->lo.x = MinF(origin->x, MinF(origin->x + side->x, MinF(origin->x + along->x, along->x + (origin->x + side->x))));
+    shadow->lo.y = MinF(origin->y, MinF(origin->y + side->y, MinF(origin->y + along->y, along->y + (origin->y + side->y))));
+    shadow->hi.x = MaxF(origin->x, MaxF(origin->x + side->x, MaxF(origin->x + along->x, along->x + (origin->x + side->x))));
+    shadow->hi.y = MaxF(origin->y, MaxF(origin->y + side->y, MaxF(origin->y + along->y, along->y + (origin->y + side->y))));
 }
 
 void RotateV2By90(V2* v) {
@@ -826,15 +826,15 @@ void RotateVector2D(V2* v, f32 a);
 f32 ConvertDegreesToRadians(f32 deg);
 
 
-Shadow* CreateShadowEntry(ValueNode* node, const ValMatrix* m) {
-    Shadow* s = &gTreeShadowList->data[gTreeShadowList->count++];
-    FillA(s, node, m);
+Shadow* CreateShadowEntry(ValueNode* node, const ValMatrix* object_frame) {
+    Shadow* shadow = &gTreeShadowList->data[gTreeShadowList->count++];
+    FillA(shadow, node, object_frame);
     const char* tex = node->GetValue("texture");
-    TexEntry* te = FindTex(tex, node->GetInt("prio", 888));
-    s->next = te->head;
-    te->head = s;
+    TexEntry* texture_entry = FindTex(tex, node->GetInt("prio", 888));
+    shadow->next = texture_entry->head;
+    texture_entry->head = shadow;
     gXLObjectCount++;
-    return s;
+    return shadow;
 }
 
 #include "game/trigf.h"

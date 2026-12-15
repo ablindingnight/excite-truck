@@ -155,10 +155,10 @@ void GetGroundLayerTextures(GXTex** out, int mode) {
     }
 }
 
-int GetGroundTevChannel(int mode, int i) {
+int GetGroundTevChannel(int mode, int layer_index) {
     int r = 0xFF;
     if (mode == 2) {
-        if (i == 0) {
+        if (layer_index == 0) {
             r = 4;
         }
     }
@@ -186,14 +186,14 @@ void SetupTextureEnvironment(void) {
 }
 
 void LoadGroundTexMatrices(void) {
-    f32 a[2][4] = {0};
-    a[0][0] = gBoneVectors[1].x;
-    a[1][2] = gBoneVectors[1].y;
-    f32 b[2][4] = {0};
-    b[0][0] = gBoneVectors[2].x;
-    b[1][2] = gBoneVectors[2].y;
-    GXLoadTexMtxImm((const f32 (*)[4])(a), (u32)0x1E, (GXMtxType)1);
-    GXLoadTexMtxImm((const f32 (*)[4])(b), (u32)0x21, (GXMtxType)1);
+    f32 first_matrix[2][4] = {0};
+    first_matrix[0][0] = gBoneVectors[1].x;
+    first_matrix[1][2] = gBoneVectors[1].y;
+    f32 second_matrix[2][4] = {0};
+    second_matrix[0][0] = gBoneVectors[2].x;
+    second_matrix[1][2] = gBoneVectors[2].y;
+    GXLoadTexMtxImm((const f32 (*)[4])(first_matrix), (u32)0x1E, (GXMtxType)1);
+    GXLoadTexMtxImm((const f32 (*)[4])(second_matrix), (u32)0x21, (GXMtxType)1);
 }
 
 void LoadOceanTextureMatrix(void) {
@@ -212,12 +212,12 @@ void LoadGroundTexMatrix(void) {
 }
 
 int SetupGroundLayerStages(GXTex** layers, int mode) {
-    GXTex** p = layers;
+    GXTex** layer_slot = layers;
     int stage = 0;
     int map = 0;
     GXTex* t;
     for (int i = 0; i < gBoundGroundLayers; i++) {
-        t = *p;
+        t = *layer_slot;
         int base = map;
         GXLoadTexObj((const GXTexObj*)&t->obj, (GXTexMapID)(map++));
         if (t->hasAlpha) {
@@ -225,9 +225,9 @@ int SetupGroundLayerStages(GXTex** layers, int mode) {
             GXLoadTexObj((const GXTexObj*)&t->obj2, (GXTexMapID)(map++));
             GXSetTevOrder((GXTevStageID)(stage++), (GXTexCoordID)i, (GXTexMapID)amap, (GXChannelID)0xFF);
         }
-        int s = stage++;
-        GXSetTevOrder((GXTevStageID)s, (GXTexCoordID)i, (GXTexMapID)base, (GXChannelID)(GetGroundTevChannel(mode, i)));
-        p++;
+        int color_stage = stage++;
+        GXSetTevOrder((GXTevStageID)color_stage, (GXTexCoordID)i, (GXTexMapID)base, (GXChannelID)(GetGroundTevChannel(mode, i)));
+        layer_slot++;
     }
     GXSetNumTexGens((u8)gBoundGroundLayers);
     return stage;
@@ -404,10 +404,10 @@ void EndGroundMaterial(void) {
 
 void DrawGroundFans(const u16* idx, int n) {
     while (n > 0) {
-        u16 c = *idx++;
-        GXBegin((GXPrimitive)0xA0, (GXVtxFmt)0, (u16)c);
-        n -= c + 1;
-        for (int i = 0; i < c; i++) {
+        u16 vertex_count = *idx++;
+        GXBegin((GXPrimitive)0xA0, (GXVtxFmt)0, (u16)vertex_count);
+        n -= vertex_count + 1;
+        for (int i = 0; i < vertex_count; i++) {
             WGPIPE.us = *idx++;
         }
     }
@@ -434,14 +434,14 @@ void EndXLObjectFans(void) { ClearGroundVertexArray(); }
 void DrawXLObjectFans(void* verts, int nverts, const u16* idx, int n) {
     SetupGroundTextureRendering(0);
     BindGroundFanVerts(verts, nverts);
-    const u16* p = idx;
+    const u16* index_cursor = idx;
     int left = n;
     while (left > 0) {
-        u16 c = *p++;
-        GXBegin((GXPrimitive)0xA0, (GXVtxFmt)0, (u16)c);
-        left -= c + 1;
-        for (int i = 0; i < c; i++) {
-            WGPIPE.us = *p++;
+        u16 vertex_count = *index_cursor++;
+        GXBegin((GXPrimitive)0xA0, (GXVtxFmt)0, (u16)vertex_count);
+        left -= vertex_count + 1;
+        for (int i = 0; i < vertex_count; i++) {
+            WGPIPE.us = *index_cursor++;
         }
     }
 }
@@ -453,14 +453,14 @@ void EndVertexStrips(void) { ClearGroundVertexArray(); }
 void DrawVertexStrip(void* verts, int nverts, const u16* idx, int n) {
     SetupGroundTextureRendering(1);
     BindGroundStripVerts(verts, nverts);
-    const u16* p = idx;
+    const u16* index_cursor = idx;
     int left = n;
     while (left > 0) {
-        u16 c = *p++;
-        GXBegin((GXPrimitive)0xA0, (GXVtxFmt)0, (u16)c);
-        left -= c + 1;
-        for (int i = 0; i < c; i++) {
-            WGPIPE.us = *p++;
+        u16 vertex_count = *index_cursor++;
+        GXBegin((GXPrimitive)0xA0, (GXVtxFmt)0, (u16)vertex_count);
+        left -= vertex_count + 1;
+        for (int i = 0; i < vertex_count; i++) {
+            WGPIPE.us = *index_cursor++;
         }
     }
 }
@@ -493,14 +493,14 @@ void DrawGroundFansAlpha(void* verts, int nverts, const u16* idx, int n) {
         gLastGroundTevAlpha = a;
         GXSetTevColor((GXTevRegID)1, (GXColor)c);
     }
-    const u16* p = idx;
+    const u16* index_cursor = idx;
     int left = n;
     while (left > 0) {
-        u16 c = *p++;
+        u16 c = *index_cursor++;
         GXBegin((GXPrimitive)0xA0, (GXVtxFmt)0, (u16)c);
         left -= c + 1;
         for (int i = 0; i < c; i++) {
-            WGPIPE.us = *p++;
+            WGPIPE.us = *index_cursor++;
         }
     }
 }

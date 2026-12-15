@@ -118,7 +118,7 @@ f32 GetCenterX(void);
 f32 GetScreenCenterY(void);
 void DrawDashSolidRect(u32 color, f32 x, f32 y, f32 w, f32 h);
 void DrawLayoutArtByName(ILayout* layout, const char* name, const char* set, int index);
-void DrawLayoutArtPart(ILayout* layout, GartElem* item, const char* set, int index);
+void DrawLayoutArtPart(ILayout* layout, GartElem* item, const char* set, int part);
 void DrawTextElemDefault(TextElem* item);
 }  // extern "C"
 extern "C" {
@@ -141,7 +141,7 @@ void FreeVolumeHandle(void** p);
 void FreeDashHelper(void);
 void DeleteDashSoundPlayer(void);
 void FreeDashText(void);
-void SetVolumeClamped(void* p, f32 value);
+void SetVolumeClamped(void* volume_handle, f32 volume);
 }  // extern "C"
 void ResetOverlays(void);
 extern "C" {

@@ -63,10 +63,10 @@ void LoadGradeSchedule(void) {
     file = "grades.val";
     ok = 0;
     const char* key = "grades";
-    ValueNode* ev = GetEvent(GetPhysicsRaceOpts()->event)->node;
+    ValueNode* event_node = GetEvent(GetPhysicsRaceOpts()->event)->node;
     const char* name = GetDifficultyTuningString("grade_table");
-    if (HasChild(ev, name)) {
-        LoadGradeScheduleScores(ev->FindChild(name));
+    if (HasChild(event_node, name)) {
+        LoadGradeScheduleScores(event_node->FindChild(name));
         ok = 1;
     } else {
         ValueTable* table = LoadValueTable(file);
@@ -119,8 +119,8 @@ int GetNeededGrade(void);
 int GetCurrentGradeThreshold(void) { return GetGradeScoreThreshold(GetNeededGrade()); }
 
 int GetNeededGrade(void) {
-    int g = GetCareerPassingGrade();
-    return g != -1 ? g : GetPassingGrade();
+    int career_grade = GetCareerPassingGrade();
+    return career_grade != -1 ? career_grade : GetPassingGrade();
 }
 
 void fn_80160AE4(void) { ShutdownGradeSchedule(); }

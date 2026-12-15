@@ -162,14 +162,14 @@ const char* gAppResources[] = {
 };
 
 void LoadResidentRes(void) {
-    for (const char** p = gAppResources; *p != NULL; p++) {
-        QueueResourceSet(ResolveResName(*p));
+    for (const char** resource_name = gAppResources; *resource_name != NULL; resource_name++) {
+        QueueResourceSet(ResolveResName(*resource_name));
     }
 }
 
 void FreeResidentRes(void) {
-    for (const char** p = gAppResources; *p != NULL; p++) {
-        ReleaseResourceSet(ResolveResName(*p));
+    for (const char** resource_name = gAppResources; *resource_name != NULL; resource_name++) {
+        ReleaseResourceSet(ResolveResName(*resource_name));
     }
 }
 

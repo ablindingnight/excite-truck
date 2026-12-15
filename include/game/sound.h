@@ -47,7 +47,7 @@ class GameSound {
 public:
     GameSound(const char* name, int cls);
     virtual ~GameSound(void);
-    virtual void Update(Listener* l, int n);
+    virtual void Update(Listener* listeners, int n);
     virtual void Apply(Listener* l, int n);
     virtual void PreUpdate(Listener* l, int n);
 
@@ -120,8 +120,8 @@ class Sound3D : public GameSound {
 public:
     Sound3D(const char* name, int cls, ValVec3* vel, ValVec3* pos);
     virtual ~Sound3D(void) {}
-    virtual void Update(Listener* l, int n);
-    virtual void PreUpdate(Listener* l, int n);
+    virtual void Update(Listener* listeners, int n);
+    virtual void PreUpdate(Listener* listeners, int n);
     static void* operator new(size_t size, const char* tag);
     static void operator delete(void* p);
 
@@ -137,7 +137,7 @@ class Sound2D : public GameSound {
 public:
     Sound2D(const char* name, int cls);
     virtual ~Sound2D(void) {}
-    virtual void Update(Listener* l, int n);
+    virtual void Update(Listener* listeners, int n);
 
     void SetPan(f32 v) {
         if (v != pan) {

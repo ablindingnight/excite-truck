@@ -29,7 +29,7 @@ Updatable::~Updatable(void) { DecrementUpdatableCount(); }
 
 extern "C" {
 
-void RegisterUpdatable(Updatable* u) { gUpdateList[gUpdateListCount++] = u; }
+void RegisterUpdatable(Updatable* updatable) { gUpdateList[gUpdateListCount++] = updatable; }
 
 void DecrementUpdatableCount(void) { gUpdateListCount--; }
 

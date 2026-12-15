@@ -155,7 +155,7 @@ const VecMatrix* GetViewCamera(int view);
 int ViewShowsCarBody(int view);
 EfxDriver* GetCarInfoByIndex(int i);
 s32 GetCarSecondLodModel(void* model);
-f32 GetWheelTireRadius(void* model, int wheel);
+f32 GetWheelTireRadius(void* model, int wheel_index);
 void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
 
 void InitializeSparkEffects(void);
@@ -505,39 +505,39 @@ void SetupExhaustEffects(EfxInfo* e, s32 model, u32 flags) {
     }
 }
 
-int CheckEffectKeyExists(EfxInfo* e, const char* key) {
+int CheckEffectKeyExists(EfxInfo* model, const char* key) {
     char buf[64];
     CopyWithUnderscores(buf, 64, key);
-    if (e->node) {
-        return e->node->Has(buf);
+    if (model->node) {
+        return model->node->Has(buf);
     }
     return 0;
 }
 
-ValueNodeV* FindEffectNode(EfxInfo* e, const char* key) {
+ValueNodeV* FindEffectNode(EfxInfo* model, const char* key) {
     char buf[64];
     CopyWithUnderscores(buf, 64, key);
-    return e->node->Find(buf);
+    return model->node->Find(buf);
 }
 
-ValVec3 GetEffectNodeVector(const EfxInfo* e, const char* node, const char* key) {
-    if (!e->node || !e->node->Find(node)) {
+ValVec3 GetEffectNodeVector(const EfxInfo* model, const char* node, const char* key) {
+    if (!model->node || !model->node->Find(node)) {
         GamePanic("efx: this model doesn't support '%s'", node);
     }
-    return e->node->Find(node)->GetVec3(key);
+    return model->node->Find(node)->GetVec3(key);
 }
 
-ValVec3 GetNodeVector3(const EfxInfo* e, const char* node, const char* key, ValVec3 def) {
-    if (!e->node || !e->node->Find(node)) {
+ValVec3 GetNodeVector3(const EfxInfo* model, const char* node, const char* key, ValVec3 def) {
+    if (!model->node || !model->node->Find(node)) {
         GamePanic("efx: this model doesn't support '%s'", node);
     }
-    return e->node->Find(node)->GetVec3Or(key, def);
+    return model->node->Find(node)->GetVec3Or(key, def);
 }
 
-void* GetCarExhaustFrame(EfxInfo* e, int i) { return e->ex[i]; }
+void* GetCarExhaustFrame(EfxInfo* model, int exhaust_index) { return model->ex[exhaust_index]; }
 
-int FindEfxCarJoint(EfxInfo* e, const char* name, void** out) {
-    u32 idx = e - gEfxCarTable;
+int FindEfxCarJoint(EfxInfo* model, const char* name, void** out) {
+    u32 idx = model - gEfxCarTable;
     return FindJointMatrixByName(GetCarSecondLodModel(idx < 8 ? gCarModels[idx] : 0), name, out);
 }
 
@@ -545,9 +545,9 @@ void LoadPlayerCarEffects(void) {
     int n = GetHumanPlayerCount();
     gEfxCarTable = new ("efx car tab") EfxInfo[n];
     for (int i = 0; i < GetHumanPlayerCount(); i++) {
-        CarInfo* d = GetCarInfo(i);
+        CarInfo* car_info = GetCarInfo(i);
         s32 model = GetCarSecondLodModel((u32)i < 8 ? gCarModels[i] : 0);
-        LoadEffectFile(&gEfxCarTable[i], d->setup.paint, model, d->setup.flags);
+        LoadEffectFile(&gEfxCarTable[i], car_info->setup.paint, model, car_info->setup.flags);
     }
 }
 
@@ -579,50 +579,50 @@ void FreeEfxCars(void) {
 }
 
 void UpdateEfxCarData(void) {
-    EfxCar* c = gEfxCars.cars;
+    EfxCar* effect_car = gEfxCars.cars;
     gEfxCars.flag = 0;
-    for (int i = 0; i < gEfxCars.count; c++, i++) {
-        EfxDriver* d = GetCarInfoByIndex(i);
-        PhysCar* phys = d->phys;
+    for (int i = 0; i < gEfxCars.count; effect_car++, i++) {
+        EfxDriver* driver = GetCarInfoByIndex(i);
+        PhysCar* phys = driver->phys;
         EfxModel* model = (EfxModel*)((u32)i < 8 ? gCarModels[i] : 0);
-        c->m = model->m;
-        c->hint = phys->hint;
-        c->vel.x = phys->vel.x;
-        c->vel.y = phys->vel.y;
-        c->vel.z = phys->vel.z;
+        effect_car->m = model->m;
+        effect_car->hint = phys->hint;
+        effect_car->vel.x = phys->vel.x;
+        effect_car->vel.y = phys->vel.y;
+        effect_car->vel.z = phys->vel.z;
         if (!((f32)__fabs(PSVECDotProduct(&phys->vel, &phys->vel)) <= __float_epsilon[0])) {
-            TScale(&c->dir, &phys->vel, 1.0f / (f32)sqrt(PSVECDotProduct(&phys->vel, &phys->vel)));
+            TScale(&effect_car->dir, &phys->vel, 1.0f / (f32)sqrt(PSVECDotProduct(&phys->vel, &phys->vel)));
         } else {
-            c->dir.x = 0.0f;
-            c->dir.y = 0.0f;
-            c->dir.z = 0.0f;
+            effect_car->dir.x = 0.0f;
+            effect_car->dir.y = 0.0f;
+            effect_car->dir.z = 0.0f;
         }
-        c->height = phys->f2D4;
-        c->speed = phys->f64;
-        c->f54 = phys->f38;
-        c->boost = phys->f28C;
-        c->state = phys->i298;
-        c->i60 = phys->i29C;
-        c->i64 = phys->i2D8;
-        c->i6C = model->i3EC;
-        u32 flags = d->b0 != 0;
+        effect_car->height = phys->f2D4;
+        effect_car->speed = phys->f64;
+        effect_car->f54 = phys->f38;
+        effect_car->boost = phys->f28C;
+        effect_car->state = phys->i298;
+        effect_car->i60 = phys->i29C;
+        effect_car->i64 = phys->i2D8;
+        effect_car->i6C = model->i3EC;
+        u32 flags = driver->b0 != 0;
         int all = 1;
         for (int j = 0; j < 4; j++) {
-            c->wheels[j].pos.x = phys->wheels[j].pos.x;
-            c->wheels[j].pos.y = phys->wheels[j].pos.y;
-            c->wheels[j].pos.z = phys->wheels[j].pos.z;
-            c->wheels[j].v0C.x = phys->wheels[j].v0C.x;
-            c->wheels[j].v0C.y = phys->wheels[j].v0C.y;
-            c->wheels[j].v0C.z = phys->wheels[j].v0C.z;
-            c->wheels[j].v18.x = phys->wheels[j].v18.x;
-            c->wheels[j].v18.y = phys->wheels[j].v18.y;
-            c->wheels[j].v18.z = phys->wheels[j].v18.z;
-            c->wheels[j].f24 = phys->wheels[j].f30;
-            c->wheels[j].f28 = phys->wheels[j].f38;
-            c->wheels[j].i2C = phys->wheels[j].i60;
-            c->wheels[j].b30 = phys->wheels[j].b64;
-            c->wheels[j].i38 = phys->wheels[j].i68;
-            c->wheels[j].tire_radius = GetWheelTireRadius(model, j);
+            effect_car->wheels[j].pos.x = phys->wheels[j].pos.x;
+            effect_car->wheels[j].pos.y = phys->wheels[j].pos.y;
+            effect_car->wheels[j].pos.z = phys->wheels[j].pos.z;
+            effect_car->wheels[j].v0C.x = phys->wheels[j].v0C.x;
+            effect_car->wheels[j].v0C.y = phys->wheels[j].v0C.y;
+            effect_car->wheels[j].v0C.z = phys->wheels[j].v0C.z;
+            effect_car->wheels[j].v18.x = phys->wheels[j].v18.x;
+            effect_car->wheels[j].v18.y = phys->wheels[j].v18.y;
+            effect_car->wheels[j].v18.z = phys->wheels[j].v18.z;
+            effect_car->wheels[j].f24 = phys->wheels[j].f30;
+            effect_car->wheels[j].f28 = phys->wheels[j].f38;
+            effect_car->wheels[j].i2C = phys->wheels[j].i60;
+            effect_car->wheels[j].b30 = phys->wheels[j].b64;
+            effect_car->wheels[j].i38 = phys->wheels[j].i68;
+            effect_car->wheels[j].tire_radius = GetWheelTireRadius(model, j);
             all = all && phys->wheels[j].b64;
         }
         if (all) {
@@ -635,7 +635,7 @@ void UpdateEfxCarData(void) {
         if (bits & 0x20) {
             flags |= 8;
         }
-        c->flags = flags;
+        effect_car->flags = flags;
     }
 }
 
@@ -655,8 +655,8 @@ void SortEfxCars(void) {
         carOf[i] = GetViewCar(i);
     }
     for (i = 0; i < gEfxCars.count; i++) {
-        EfxCar* c = GetEfxCar(i);
-        const Vec* pos = &c->m.origin;
+        EfxCar* effect_car = GetEfxCar(i);
+        const Vec* pos = &effect_car->m.origin;
         f32 s = GetViewAspectScale(0);
         s *= s;
         f32 best = PSVECSquareDistance(pos, &cams[0].origin);
@@ -676,11 +676,11 @@ void SortEfxCars(void) {
                 vis = 1;
             }
         }
-        EfxEntry* e = &gEfxEntries[i];
-        e->car = c;
-        e->index = i;
-        e->dist = best;
-        e->active = vis;
+        EfxEntry* entry = &gEfxEntries[i];
+        entry->car = effect_car;
+        entry->index = i;
+        entry->dist = best;
+        entry->active = vis;
     }
     qsort(gEfxEntries, gEfxCars.count, sizeof(EfxEntry), CompareEfxEntries);
 }

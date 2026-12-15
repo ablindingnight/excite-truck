@@ -109,7 +109,7 @@ void CheckDuplicateNumbers(void);
 void LoadDriverList(ValueTable* table);
 void LoadDriver(ValueNode* node);
 void LoadVehicle(ValueNode* node);
-void PickVehicleColor(const VehicleInfo* v, int slot, VehicleColor* out);
+void PickVehicleColor(const VehicleInfo* vehicle, int slot, VehicleColor* out);
 
 // Stripped from ET; only its strings remain.
 void GetDriverResPath(char* buf, u32 size) {
@@ -231,12 +231,12 @@ VehicleInfo* FindVehicleNamed(const char* chassis, int n) {
 }
 
 const char* GetBaseChassisName(const char* chassis) {
-    VehicleInfo* v = FindVehicleNamed(chassis, 0);
+    VehicleInfo* vehicle = FindVehicleNamed(chassis, 0);
 
-    if (v->flags & VEHICLE_EXTREME) {
-        v = FindVehicle(v->base);
+    if (vehicle->flags & VEHICLE_EXTREME) {
+        vehicle = FindVehicle(vehicle->base);
     }
-    return v->chassis;
+    return vehicle->chassis;
 }
 
 VehicleInfo* FindVehicleByFlags(u32 mask, int n) {
@@ -279,11 +279,11 @@ int IsPlayerDriver(s32 id, int slot) {
 
 void SetPlayerDriver(s32 id, int slot) {
     DriverInfo* src = FindDriver(id);
-    DriverInfo* p = &gPlayerDrivers[slot];
+    DriverInfo* player_driver = &gPlayerDrivers[slot];
 
-    p->id = id;
-    p->vehicle = src->vehicle;
-    p->color = src->color;
+    player_driver->id = id;
+    player_driver->vehicle = src->vehicle;
+    player_driver->color = src->color;
     gPlayerVehicles[slot].id = PLAYER_ID;
 }
 
@@ -345,11 +345,11 @@ void GetPlayerLook(PlayerLook* out, s32 vehicle) {
     }
 }
 
-VehicleColor* GetVehicleColor(VehicleInfo* v, int slot) {
-    if (v->flags & VEHICLE_EXTREME) {
-        v = FindVehicle(v->base);
+VehicleColor* GetVehicleColor(VehicleInfo* vehicle, int slot) {
+    if (vehicle->flags & VEHICLE_EXTREME) {
+        vehicle = FindVehicle(vehicle->base);
     }
-    return &gVehicleColors[v->index + slot * MAX_VEHICLES];
+    return &gVehicleColors[vehicle->index + slot * MAX_VEHICLES];
 }
 
 // Stripped from ET; only its strings remain.
@@ -374,20 +374,20 @@ void LoadDriverLists(void) {
         GamePanic("driver: No vehicles.");
     }
     for (i = 0; i < gDriverCount; i++) {
-        DriverInfo* d = &gDriverInfoList[i];
+        DriverInfo* driver = &gDriverInfoList[i];
         int found = 0;
         int j;
 
         for (j = 0; j < gVehicleCount; j++) {
             VehicleInfo* v = &gVehicleInfoList[j];
-            if (v->id == d->vehicle) {
-                d->vehicle = j;
+            if (v->id == driver->vehicle) {
+                driver->vehicle = j;
                 found = 1;
                 break;
             }
         }
         if (!found) {
-            d->vehicle = i % gVehicleCount;
+            driver->vehicle = i % gVehicleCount;
         }
     }
     CheckDuplicateNumbers();
@@ -407,19 +407,19 @@ void LoadDriverList(ValueTable* table) {
     }
 }
 
-u32 ParseColor(const char* s) {
+u32 ParseColor(const char* text) {
     u32 color = DEFAULT_COLOR;
 
-    if (s[0] == '0' && tolower(s[1]) == 'x') {
+    if (text[0] == '0' && tolower(text[1]) == 'x') {
         u32 value;
-        if (sscanf(s + 2, "%x", &value) == 1) {
+        if (sscanf(text + 2, "%x", &value) == 1) {
             color = value;
         }
-    } else if (s[0] >= '0' && s[0] <= '9') {
+    } else if (text[0] >= '0' && text[0] <= '9') {
         int r;
         int g;
         int b;
-        if (sscanf(s, "%d, %d, %d", &r, &g, &b) == 3) {
+        if (sscanf(text, "%d, %d, %d", &r, &g, &b) == 3) {
             color = ARGB(0xFF, r, g, b);
         }
     }
@@ -427,29 +427,29 @@ u32 ParseColor(const char* s) {
 }
 
 void LoadDriver(ValueNode* node) {
-    DriverInfo* d = &gDriverInfoList[gDriverCount];
+    DriverInfo* driver = &gDriverInfoList[gDriverCount];
     s32 id;
     const char* name;
 
-    d->node = node;
-    d->index = gDriverCount;
+    driver->node = node;
+    driver->index = gDriverCount;
     id = node->GetInt("number", gDriverCount);
     name = node->GetString("name", NULL);
     if (name != NULL) {
-        COPY_STRING(d->name, name, sizeof(d->name));
+        COPY_STRING(driver->name, name, sizeof(driver->name));
     } else {
-        SafeSprintf(d->name, sizeof(d->name), "defname-%d", d->index);
+        SafeSprintf(driver->name, sizeof(driver->name), "defname-%d", driver->index);
     }
-    d->id = id;
-    d->unk54 = -1;
-    d->rank = node->GetInt("rank", id);
-    d->vehicle = -1;
-    d->color = DEFAULT_COLOR;
+    driver->id = id;
+    driver->unk54 = -1;
+    driver->rank = node->GetInt("rank", id);
+    driver->vehicle = -1;
+    driver->color = DEFAULT_COLOR;
     gDriverCount++;
 }
 
 void LoadVehicle(ValueNode* node) {
-    VehicleInfo* v = &gVehicleInfoList[gVehicleCount];
+    VehicleInfo* vehicle = &gVehicleInfoList[gVehicleCount];
     int extreme;
     int magical;
     int no_ai;
@@ -458,77 +458,77 @@ void LoadVehicle(ValueNode* node) {
     int j;
     const char* base_name;
 
-    v->index = gVehicleCount;
-    v->id = gVehicleCount | 0x40000000;
-    COPY_STRING(v->chassis, node->GetValue("chassis"), sizeof(v->chassis));
-    v->chassis[0] = toupper(v->chassis[0]);
+    vehicle->index = gVehicleCount;
+    vehicle->id = gVehicleCount | 0x40000000;
+    COPY_STRING(vehicle->chassis, node->GetValue("chassis"), sizeof(vehicle->chassis));
+    vehicle->chassis[0] = toupper(vehicle->chassis[0]);
     extreme = node->GetBool("is_extreme_car", 0);
     magical = node->GetBool("is_magical_car", 0);
     no_ai = node->GetBool("no_ai", 0);
     base_name = NULL;
     if (extreme) {
         char base[0x40];
-        char* p;
+        char* suffix;
 
-        v->base = 0;
-        COPY_STRING(base, v->chassis, sizeof(base));
-        p = strrchr(base, '_');
-        if (p != NULL) {
-            *p = '\0';
+        vehicle->base = 0;
+        COPY_STRING(base, vehicle->chassis, sizeof(base));
+        suffix = strrchr(base, '_');
+        if (suffix != NULL) {
+            *suffix = '\0';
             for (i = 0; i < gVehicleCount; i++) {
                 if (strcasecmp(base, gVehicleInfoList[i].chassis) == 0) {
-                    v->base = gVehicleInfoList[i].id;
-                    gVehicleInfoList[i].base = v->id;
+                    vehicle->base = gVehicleInfoList[i].id;
+                    gVehicleInfoList[i].base = vehicle->id;
                     base_name = gVehicleInfoList[i].chassis;
                     break;
                 }
             }
-            if (v->base == 0) {
-                GamePanic("driver: Can't find non-extreme version of %s", v->chassis);
+            if (vehicle->base == 0) {
+                GamePanic("driver: Can't find non-extreme version of %s", vehicle->chassis);
             }
         } else {
-            GamePanic("driver: 'Extreme' chassis does not contain '_e'? (%s)", v->chassis);
+            GamePanic("driver: 'Extreme' chassis does not contain '_e'? (%s)", vehicle->chassis);
         }
     } else {
-        v->base = v->id;
+        vehicle->base = vehicle->id;
     }
-    COPY_STRING(v->display_name, node->GetString("display_name", base_name != NULL ? base_name : v->chassis),
-                sizeof(v->display_name));
-    COPY_STRING(v->texture, "invalid.tex", sizeof(v->texture));
+    COPY_STRING(vehicle->display_name, node->GetString("display_name", base_name != NULL ? base_name : vehicle->chassis),
+                sizeof(vehicle->display_name));
+    COPY_STRING(vehicle->texture, "invalid.tex", sizeof(vehicle->texture));
     {
         char key[0x40];
-        SafeSprintf(key, sizeof(key), "CarName:%s", v->display_name);
-        COPY_STRING(v->display_name, GetLocalizedString(key), sizeof(v->display_name));
+        SafeSprintf(key, sizeof(key), "CarName:%s", vehicle->display_name);
+        COPY_STRING(vehicle->display_name, GetLocalizedString(key), sizeof(vehicle->display_name));
     }
-    for (v->num_colors = 0; v->num_colors < MAX_BODY_COLORS; v->num_colors++) {
+    for (vehicle->num_colors = 0; vehicle->num_colors < MAX_BODY_COLORS; vehicle->num_colors++) {
         char key[0x20];
-        SafeSprintf(key, sizeof(key), "body_color%d", v->num_colors + 1);
+        SafeSprintf(key, sizeof(key), "body_color%d", vehicle->num_colors + 1);
         str = node->GetString(key, NULL);
         if (str != NULL) {
-            v->colors[v->num_colors] = ParseColor(str);
+            vehicle->colors[vehicle->num_colors] = ParseColor(str);
         } else {
-            if (v->num_colors == 0) {
-                v->colors[v->num_colors++] = DEFAULT_COLOR;
+            if (vehicle->num_colors == 0) {
+                vehicle->colors[vehicle->num_colors++] = DEFAULT_COLOR;
             }
             break;
         }
     }
-    v->default_color = node->GetInt("default_body_color_idx", 0) - 1;
-    v->unk9C = FindCarClassByChassis(v->chassis);
-    v->flags = 0;
+    vehicle->default_color = node->GetInt("default_body_color_idx", 0) - 1;
+    vehicle->unk9C = FindCarClassByChassis(vehicle->chassis);
+    vehicle->flags = 0;
     if (node->GetBool("is_trailer", 0)) {
-        v->flags |= VEHICLE_TRAILER;
+        vehicle->flags |= VEHICLE_TRAILER;
     }
     if (extreme) {
-        v->flags |= VEHICLE_EXTREME;
+        vehicle->flags |= VEHICLE_EXTREME;
     }
     if (magical) {
-        v->flags |= VEHICLE_MAGICAL;
+        vehicle->flags |= VEHICLE_MAGICAL;
     }
     if (no_ai) {
-        v->flags |= VEHICLE_NO_AI;
+        vehicle->flags |= VEHICLE_NO_AI;
     }
-    v->groups = 0x0FF807FF;
+    vehicle->groups = 0x0FF807FF;
     for (j = 0;; j++) {
         char key[0x20];
         int group;
@@ -538,12 +538,12 @@ void LoadVehicle(ValueNode* node) {
             break;
         }
         if (group >= 0) {
-            v->groups |= 1 << group;
+            vehicle->groups |= 1 << group;
         } else {
-            v->groups &= ~(1 << -group);
+            vehicle->groups &= ~(1 << -group);
         }
     }
-    SafeSprintf(v->number, sizeof(v->number), "%d", v->id & ~0x40000000);
+    SafeSprintf(vehicle->number, sizeof(vehicle->number), "%d", vehicle->id & ~0x40000000);
     gVehicleCount++;
 }
 
@@ -578,20 +578,20 @@ void ResetPlayer(int slot) {
     gPlayerLooks[slot].valid = 0;
 }
 
-void PickVehicleColor(const VehicleInfo* v, int slot, VehicleColor* out) {
-    int c;
+void PickVehicleColor(const VehicleInfo* vehicle, int slot, VehicleColor* out) {
+    int color_index;
 
     memset(out, 0, sizeof(VehicleColor));
-    c = v->default_color;
+    color_index = vehicle->default_color;
     out->unk8 = 0;
-    if (c >= 0) {
-        c = (c + slot) % v->num_colors;
-        out->body = c;
-        out->trim = c;
+    if (color_index >= 0) {
+        color_index = (color_index + slot) % vehicle->num_colors;
+        out->body = color_index;
+        out->trim = color_index;
     } else {
-        c = (v->id + slot * v->num_colors / 4) % v->num_colors;
-        out->body = c;
-        out->trim = c;
+        color_index = (vehicle->id + slot * vehicle->num_colors / 4) % vehicle->num_colors;
+        out->body = color_index;
+        out->trim = color_index;
     }
 }
 
@@ -601,12 +601,12 @@ void ResetVehicleColors(void) {
 
     memset(gVehicleColors, 0, sizeof(VehicleColor) * MAX_PLAYERS * MAX_VEHICLES);
     for (i = 0; i < gVehicleCount; i++) {
-        VehicleInfo* v = &gVehicleInfoList[i];
+        VehicleInfo* vehicle = &gVehicleInfoList[i];
         int slot;
 
-        if (!(v->flags & VEHICLE_EXTREME)) {
+        if (!(vehicle->flags & VEHICLE_EXTREME)) {
             for (slot = 0; slot < MAX_PLAYERS; slot++) {
-                PickVehicleColor(v, slot, GetVehicleColor(v, slot));
+                PickVehicleColor(vehicle, slot, GetVehicleColor(vehicle, slot));
             }
         }
     }

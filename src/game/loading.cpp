@@ -100,7 +100,7 @@ void DrawWrappedText(const char* text, void* font, u32 color, int align, int unk
 void DrawTexturedQuad(f32 x, f32 y, f32 w, f32 h, s32 tex, f32 u0, f32 v0, f32 u1, f32 v1, u32 color);
 int GetNamedCameraPose(const char* name, RMtx* frame, f32* fov);
 void GetStartLine(f32* center, f32* dir);
-void SetSavedCameraPose(RMtx* cam, int unk, f32 fov);
+void SetSavedCameraPose(RMtx* pose, int view_index, f32 fov);
 }  // extern "C"
 void EnterVolumeDash(unsigned char);
 extern "C" {
@@ -110,7 +110,7 @@ int IsVolumeDashOpen(void);  // defined char in voldash.cpp; MWCC callees extend
 char IsVolumeDashOpen(void);  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
 #endif
 void ResetTransformMatrix(DrawContext* xform);
-void DrawLoadingScreenElements(DrawContext* ctx);
+void DrawLoadingScreenElements(DrawContext* camera_frame);
 void FinishUIFrame(void);
 int GetCareerPassingGrade(void);
 f32 CalculateTimeLimit(s32 event, s32 difficulty);

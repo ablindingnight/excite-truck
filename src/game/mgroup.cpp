@@ -27,7 +27,7 @@ extern char kMorphRegion[];
 }
 
 extern "C" {
-void SetWorldMorphWeight(int region, f32 t);
+void SetWorldMorphWeight(int region, f32 weight);
 }
 
 void* operator new(size_t size, const char* tag);
@@ -292,7 +292,7 @@ void ClearOmlList(OmlList** head) {
     *head = NULL;
 }
 
-void SetMorphGroupPosition(MorphGroup* g, f32 t);
+void SetMorphGroupPosition(MorphGroup* group, f32 t);
 
 void ResetAllMorphGroups(void) {
     for (MorphGroup* g = gMorphGroups; g; g = g->next) {
@@ -310,17 +310,17 @@ MorphGroup* FindMorphGroupByName(const char* name) {
     return NULL;
 }
 
-void SetMorphGroupPosition(MorphGroup* g, f32 t) {
+void SetMorphGroupPosition(MorphGroup* group, f32 t) {
     if (!gMGroupsLocked) {
-        g->t = t;
-        for (MorphRegion* r = g->regions; r; r = r->next) {
+        group->t = t;
+        for (MorphRegion* r = group->regions; r; r = r->next) {
             SetWorldMorphWeight(r->index, r->start + t * (r->stop - r->start));
         }
     }
 }
 
-int CheckRegionExists(MorphGroup* g, int region) {
-    for (MorphRegion* r = g->regions; r; r = r->next) {
+int CheckRegionExists(MorphGroup* group, int region) {
+    for (MorphRegion* r = group->regions; r; r = r->next) {
         if (r->index == region) {
             return 1;
         }

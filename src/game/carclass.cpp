@@ -24,29 +24,29 @@ CarClass gCarClasses[] = {
 extern "C" {
 
 void ClearCarClassNodes(void) {
-    for (CarClass* c = gCarClasses; c->name; c++) {
-        c->node = 0;
+    for (CarClass* car_class = gCarClasses; car_class->name; car_class++) {
+        car_class->node = 0;
     }
 }
 
 CarClass* FindCarClassByName(const char* name) {
-    CarClass* c;
-    for (c = gCarClasses; c->name; c++) {
-        if (!strcasecmp(name, c->name)) {
+    CarClass* car_class;
+    for (car_class = gCarClasses; car_class->name; car_class++) {
+        if (!strcasecmp(name, car_class->name)) {
             break;
         }
     }
-    return c;
+    return car_class;
 }
 
 CarClass* FindCarClassById(s32 id) {
-    CarClass* c;
-    for (c = gCarClasses; c->name; c++) {
-        if (id == c->id) {
+    CarClass* car_class;
+    for (car_class = gCarClasses; car_class->name; car_class++) {
+        if (id == car_class->id) {
             break;
         }
     }
-    return c;
+    return car_class;
 }
 
 CarClass* GetCarClassInfo(s32 id) { return FindCarClassById(id); }
@@ -57,9 +57,9 @@ void LoadCarClassFile(void) {
     if (gCarClassTable) {
         ValueNode* node;
         for (int i = 0; (node = gCarClassTable->GetChild(i)) != 0; i++) {
-            CarClass* c = FindCarClassByName(node->GetName());
-            if (c->id != 6) {
-                c->node = node;
+            CarClass* car_class = FindCarClassByName(node->GetName());
+            if (car_class->id != 6) {
+                car_class->node = node;
             }
         }
     } else {
@@ -75,13 +75,13 @@ void FreeCarClassFile(void) {
 
 s32 FindCarClassByChassis(const char* chassis) {
     for (int i = 0; i < 5; i++) {
-        CarClass* c = GetCarClassInfo(i);
-        ValueNode* node = c->node->FindChild("chassis");
+        CarClass* car_class = GetCarClassInfo(i);
+        ValueNode* node = car_class->node->FindChild("chassis");
         const char* key;
         const char* val;
         for (int j = 0; node->GetPair(j, &key, &val); j++) {
             if (!strcasecmp(val, chassis)) {
-                return c->id;
+                return car_class->id;
             }
         }
     }

@@ -20,18 +20,18 @@
 
 // The slider range lives in the item's two int argument words: the float bits are copied as ints (the target
 // builds the range on the stack and reads it back with lwz, 2026-11-08).
-inline MenuItem::MenuItem(const char* n, f32* v, const MenuRange& r) {
-    name = n;
+inline MenuItem::MenuItem(const char* label, f32* volume, const MenuRange& range) {
+    name = label;
     type = 9;
-    data = v;
-    arg0 = *(const int*)&r.lo;
-    arg1 = *(const int*)&r.hi;
+    data = volume;
+    arg0 = *(const int*)&range.lo;
+    arg1 = *(const int*)&range.hi;
 }
 
 // Helper name unproven; retail-proven cast (user 2026-11-16: genuine, spelling unproven) as in tunemenu/uioptions (aids audit 2026-11-16): each volume row reads
 // its own lo/hi stack slots back with lwz, the by-value inline form; 84.32 -> 84.84 over the MenuRange constructor.
-static inline MenuItem VolumeItem(const char* n, f32* v, f32 lo, f32 hi) {
-    return MenuItem(n, 9, v, *(int*)&lo, *(int*)&hi);
+static inline MenuItem VolumeItem(const char* label, f32* volume, f32 lo, f32 hi) {
+    return MenuItem(label, 9, volume, *(int*)&lo, *(int*)&hi);
 }
 
 #include "game/stringlist.h"
@@ -44,7 +44,7 @@ s32 GetMixerCount(void);  // mixer count
 Mixer* GetMixerByIndex(int i);
 void SetCurrentMixerIndex(s32 i);
 s32 GetCurrentMixerIndex(void);
-void SetSoundQuality(s32 q);
+void SetSoundQuality(s32 quality);
 void MenuStateWatchValue(MenuState* m, int item, void* value, int kind);
 }
 

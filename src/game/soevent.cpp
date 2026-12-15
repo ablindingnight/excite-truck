@@ -22,8 +22,8 @@
 
 extern "C" {
 void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
-void* search_sorted_array(const void* key, const void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));  // bsearch
-void SetStaticCollEnabled(void* obj, int a);
+void* search_sorted_array(const void* key, const void* base, u32 count, u32 size, int (*compare)(const void*, const void*));  // bsearch
+void SetStaticCollEnabled(void* obj, int enabled);
 int GetRacerCount(void);  // racer count
 int mrModelLoad(const char* name, int a, int b);  // load a model
 void mrModelUnload(int model);
@@ -97,9 +97,9 @@ public:
 };
 
 extern "C" {
-void LoadPhobConfig(PhobConfig* c, ValueNode* node);
-void LoadPhobConfigByName(PhobConfig* c, const char* name);
-SpawnPhob* SpawnMutPhob(int model, int chunk, const SoXform* xf, const SoVec* offset, const PhobConfig* c, SObj* obj);
+void LoadPhobConfig(PhobConfig* config, ValueNode* node);
+void LoadPhobConfigByName(PhobConfig* config, const char* name);
+SpawnPhob* SpawnMutPhob(int model, int mask, const SoXform* xf, const SoVec* offset, const PhobConfig* config, SObj* src);
 }
 
 struct HitMsg {
@@ -171,8 +171,8 @@ void ProcessSoEventEntries(const char* file);
 void UnloadSpawnedModels(void);
 void SortEventList(void);
 SoEvent* FindSoEvent(int id);
-void PlayHitEffects(const SoEffects* s, const SoVec* pos, CarBody* car, int id);
-void SpawnEventChunks(SoSpawn* s, SObj* obj, const SoVec* pos, const SoVec* vel, f32 mass);
+void PlayHitEffects(const SoEffects* effects, const SoVec* pos, CarBody* car, int id);
+void SpawnEventChunks(SoSpawn* spawn_config, SObj* obj, const SoVec* pos, const SoVec* vel, f32 mass);
 
 void LoadSoEvents(void) {
     gSoEventCount = 0;
@@ -228,75 +228,75 @@ void HandleCarHitSObj(SObj* obj, const SoVec* pos, CarBody* car) {
     }
 }
 
-int SetTriggerMinSpeed(SoTrigger* s, ValueNode* node) {
+int SetTriggerMinSpeed(SoTrigger* trigger, ValueNode* node) {
     if (node) {
-        s->enabled = 1;
-        s->minSpeed = node->GetFloat("min_speed", 0.0f);
+        trigger->enabled = 1;
+        trigger->minSpeed = node->GetFloat("min_speed", 0.0f);
     } else {
-        s->enabled = 0;
+        trigger->enabled = 0;
     }
-    return s->enabled;
+    return trigger->enabled;
 }
 
-void ParseEffectParameters(SoEffects* s, ValueNode* node) {
-    if (SetTriggerMinSpeed(s, node)) {
-        s->count = 0;
-        s->effects[s->count].id = -1;
-        for (s->count++; s->count < 4; s->count++) {
+void ParseEffectParameters(SoEffects* effects, ValueNode* node) {
+    if (SetTriggerMinSpeed(effects, node)) {
+        effects->count = 0;
+        effects->effects[effects->count].id = -1;
+        for (effects->count++; effects->count < 4; effects->count++) {
             char key[0x20];
-            SafeSprintf(key, 0x20, "effect%d", s->count);
+            SafeSprintf(key, 0x20, "effect%d", effects->count);
             ValueNode* e = node->FindChild(key);
             if (!e) {
                 break;
             }
-            s->effects[s->count].id = e->GetIntValue("id");
-            s->effects[s->count].dur = e->GetFloat("dur", 0.0f);
+            effects->effects[effects->count].id = e->GetIntValue("id");
+            effects->effects[effects->count].dur = e->GetFloat("dur", 0.0f);
         }
     }
 }
 
-void ParseSpawnConfig(SoSpawn* s, ValueNode* node) {
-    if (SetTriggerMinSpeed(s, node)) {
+void ParseSpawnConfig(SoSpawn* spawn_config, ValueNode* node) {
+    if (SetTriggerMinSpeed(spawn_config, node)) {
         if (node->Has("phob_config")) {
-            LoadPhobConfigByName(&s->config, node->GetValue("phob_config"));
+            LoadPhobConfigByName(&spawn_config->config, node->GetValue("phob_config"));
         } else {
-            LoadPhobConfig(&s->config, node);
+            LoadPhobConfig(&spawn_config->config, node);
         }
-        s->config.effect = node->GetInt("effect_id", -1);
-        s->model = mrModelLoad(node->GetValue("model"), 0, 0);
-        for (s->count = 0; s->count < 12; s->count++) {
+        spawn_config->config.effect = node->GetInt("effect_id", -1);
+        spawn_config->model = mrModelLoad(node->GetValue("model"), 0, 0);
+        for (spawn_config->count = 0; spawn_config->count < 12; spawn_config->count++) {
             char key[0x20];
-            SafeSprintf(key, 0x20, "chunk%d", s->count + 1);
+            SafeSprintf(key, 0x20, "chunk%d", spawn_config->count + 1);
             if (!node->FindChild(key)) {
                 break;
             }
             ValueNode* c = node->FindChild(key);
-            SoChunk* k = &s->chunks[s->count];
-            k->offset = c->GetVec3Or("offset", ValV3(0.0f, 0.0f, 0.0f));
-            k->throwVel = c->GetVec3Or("throw", ValV3(0.0f, 0.0f, 0.0f));
+            SoChunk* chunk = &spawn_config->chunks[spawn_config->count];
+            chunk->offset = c->GetVec3Or("offset", ValV3(0.0f, 0.0f, 0.0f));
+            chunk->throwVel = c->GetVec3Or("throw", ValV3(0.0f, 0.0f, 0.0f));
             if (c->Has("mask")) {
-                k->mask = ParseHexMask(c->GetValue("mask"));
+                chunk->mask = ParseHexMask(c->GetValue("mask"));
             } else {
-                k->mask = -1;
+                chunk->mask = -1;
             }
             bool own = c->FindChild("phob_config") != 0;
             if (own) {
-                LoadPhobConfig(&k->config, c->FindChild("phob_config"));
-                k->ownConfig = 1;
+                LoadPhobConfig(&chunk->config, c->FindChild("phob_config"));
+                chunk->ownConfig = 1;
             } else {
-                k->ownConfig = 0;
+                chunk->ownConfig = 0;
             }
-            k->forceScale = c->GetFloat("f_scale", 1.0f);
-            k->randScale = c->GetFloat("rand_f_scale", 0.0f);
+            chunk->forceScale = c->GetFloat("f_scale", 1.0f);
+            chunk->randScale = c->GetFloat("rand_f_scale", 0.0f);
         }
-        if (s->count < 1) {
-            s->chunks[0].mask = -1;
-            s->chunks[0].offset.Set(0.0f, 0.0f, 0.0f);
-            s->count = 1;
+        if (spawn_config->count < 1) {
+            spawn_config->chunks[0].mask = -1;
+            spawn_config->chunks[0].offset.Set(0.0f, 0.0f, 0.0f);
+            spawn_config->count = 1;
         }
     } else {
-        s->model = -1;
-        s->count = 0;
+        spawn_config->model = -1;
+        spawn_config->count = 0;
     }
 }
 
@@ -341,13 +341,13 @@ SoEvent* FindSoEvent(int id) {
 }
 
 // Plays the event's hit effects; the ones with a duration are held on the car.
-void PlayHitEffects(const SoEffects* s, const SoVec* pos, CarBody* car, int id) {
+void PlayHitEffects(const SoEffects* effects, const SoVec* pos, CarBody* car, int id) {
     HitMsg m;
     m.pos = *pos;
     m.vel = car->vel;
     m.surf = car->hint[0];
-    for (int i = 0; i < s->count; i++) {
-        int effect = s->effects[i].id;
+    for (int i = 0; i < effects->count; i++) {
+        int effect = effects->effects[i].id;
         if (effect < 0) {
             effect = id;
         }
@@ -356,7 +356,7 @@ void PlayHitEffects(const SoEffects* s, const SoVec* pos, CarBody* car, int id) 
         if (IsCar(car)) {
             HeldEffect* held = &gHeldEffects[car->index];
             f32 now = gPhysicsTime;
-            const SoEffect* e = &s->effects[i];
+            const SoEffect* e = &effects->effects[i];
             held->active = 1;
             held->effect = m.effect;
             held->time = e->dur + now;
@@ -369,35 +369,35 @@ void PlayHitEffects(const SoEffects* s, const SoVec* pos, CarBody* car, int id) 
 }
 
 // Spawns the event's chunks at the object and throws them.
-void SpawnEventChunks(SoSpawn* s, SObj* obj, const SoVec* pos, const SoVec* vel, f32 mass) {
+void SpawnEventChunks(SoSpawn* spawn_config, SObj* obj, const SoVec* pos, const SoVec* vel, f32 mass) {
     SoXform xf(obj->xf.rot);
     SoVec v = *vel;
     TScale(&v, &v, mass / 0.016683351f);
-    for (int i = 0; i < s->count; i++) {
-        SoChunk* c = &s->chunks[i];
+    for (int i = 0; i < spawn_config->count; i++) {
+        SoChunk* chunk = &spawn_config->chunks[i];
         SoVec at;
-        TScale(&at, &c->offset, -1.0f);
-        MulVec(&xf.pos, &c->offset, (const SoVec*)&obj->xf.rot);
+        TScale(&at, &chunk->offset, -1.0f);
+        MulVec(&xf.pos, &chunk->offset, (const SoVec*)&obj->xf.rot);
         const SoVec& origin = obj->xf.pos;
         xf.pos.x += origin.x;
         xf.pos.y += origin.y;
         xf.pos.z += origin.z;
-        const PhobConfig* cfg = c->ownConfig ? &c->config : &s->config;
-        int surf = c->ownConfig ? c->config.surf : s->config.surf;
-        SpawnPhob* p = SpawnMutPhob(s->model, c->mask, &xf, &at, cfg, obj);
+        const PhobConfig* cfg = chunk->ownConfig ? &chunk->config : &spawn_config->config;
+        int surf = chunk->ownConfig ? chunk->config.surf : spawn_config->config.surf;
+        SpawnPhob* p = SpawnMutPhob(spawn_config->model, chunk->mask, &xf, &at, cfg, obj);
         SoVec f;
-        TScale(&f, &v, c->forceScale);
+        TScale(&f, &v, chunk->forceScale);
         ValVec3 hit = *(const ValVec3*)pos;
         p->Push(&f, (const SoVec*)&hit, surf, 0);
         f32 pm = p->mass / 0.016683351f;
-        f.x = c->throwVel.x * pm;
-        f.y = c->throwVel.y * pm;
-        f.z = c->throwVel.z * pm;
+        f.x = chunk->throwVel.x * pm;
+        f.y = chunk->throwVel.y * pm;
+        f.z = chunk->throwVel.z * pm;
         p->Push(&f, &xf.pos, surf, 0);
         f.Set(GetRandomFloatInRange(4, 0.0f, 1.0f), GetRandomFloatInRange(4, 0.0f, 1.0f), GetRandomFloatInRange(4, 0.0f, 1.0f));
         if (!((f32)__fabs(PSVECDotProduct((const Vec*)&f, (const Vec*)&f)) <= __float_epsilon[0])) {
             PSVECNormalize((const Vec*)&f, (Vec*)&f);
-            f32 r = GetRandomFloatInRange(4, 0.0f, c->randScale);
+            f32 r = GetRandomFloatInRange(4, 0.0f, chunk->randScale);
             f.x *= r;
             f.y *= r;
             f.z *= r;

@@ -35,14 +35,14 @@ struct EntryList {
 class IntValue : public OptionValue {
 public:
     virtual ~IntValue(void);
-    virtual void GetPtr(void** p, int* size);
+    virtual void GetPtr(void** target, int* size);
     virtual void Format(char* buf);
     virtual void Inc(void);
     virtual void Dec(void);
     virtual int CanInc(void);
     virtual int CanDec(void);
     virtual f32 GetFrac(void);
-    virtual void SetFrac(f32 f);
+    virtual void SetFrac(f32 fraction);
 
     s32* value;       // offset 0x4
     s32 min;          // offset 0x8
@@ -65,13 +65,13 @@ static inline int NearEq(f32 a, f32 b) {
 }
 
 
-StringList::StringList(int n, int l) {
-    count = n;
-    len = l;
+StringList::StringList(int capacity, int item_length) {
+    count = capacity;
+    len = item_length;
     used = 0;
-    items = new ("StringList") char*[n];
-    for (int i = 0; i < n; i++) {
-        items[i] = new ("StringListItem") char[l + 1];
+    items = new ("StringList") char*[capacity];
+    for (int i = 0; i < capacity; i++) {
+        items[i] = new ("StringListItem") char[item_length + 1];
     }
 }
 
@@ -82,14 +82,14 @@ StringList::~StringList(void) {
     delete[] items;
 }
 
-extern "C" void StringListAdd(StringList* sl, const char* s, int flag) {
-    if (sl->used < sl->count) {
-        strncpy(sl->items[sl->used], s, sl->len);
-        int last = sl->len - 1;
-        sl->items[sl->used][last] = 0;
-        sl->items[sl->used][sl->len] = flag;
-        sl->used++;
-        sl->added++;
+extern "C" void StringListAdd(StringList* list, const char* text, int flag) {
+    if (list->used < list->count) {
+        strncpy(list->items[list->used], text, list->len);
+        int last = list->len - 1;
+        list->items[list->used][last] = 0;
+        list->items[list->used][list->len] = flag;
+        list->used++;
+        list->added++;
     }
 }
 
@@ -108,29 +108,29 @@ char* StringList::Get(int i, int* flag) const {
 
 
 // Not in the shipped game (stripped by the linker); kept for its string.
-extern "C" void StringListCheck(StringList* l, int i) {
-    if (i >= l->used) {
+extern "C" void StringListCheck(StringList* list, int i) {
+    if (i >= list->used) {
         DebugPrint("Entry %d does not exist", i);
     }
 }
 
-UITable::UITable(int r, int c, const int* w) {
-    rows = r;
+UITable::UITable(int row_count, int column_count, const int* column_widths) {
+    rows = row_count;
     used = 0;
-    cols = c;
-    widths = new ("column_wids") s32[c];
-    offsets = new ("column_offs") s32[c];
-    visible = r;
+    cols = column_count;
+    widths = new ("column_wids") s32[column_count];
+    offsets = new ("column_offs") s32[column_count];
+    visible = row_count;
     sel = -1;
     changes = 0;
     magic = 'UITB';
     rowSize = 0;
-    for (int i = 0; i < c; i++) {
-        widths[i] = w[i];
+    for (int i = 0; i < column_count; i++) {
+        widths[i] = column_widths[i];
         offsets[i] = rowSize;
         rowSize += widths[i] + 1;
     }
-    buf = new ("UITable:buf") char[r * rowSize];
+    buf = new ("UITable:buf") char[row_count * rowSize];
     Clear();
 }
 
@@ -157,15 +157,15 @@ char* UITable::Get(int row, int col, int* flag) {
     return p + 1;
 }
 
-void UITable::Set(int row, int col, const char* s, char flag) {
-    char* p = At(row, col);
+void UITable::Set(int row, int col, const char* text, char flag) {
+    char* cell = At(row, col);
     if (row + 1 > used) {
         used = row + 1;
     }
     int w = widths[col];
-    *p = flag;
-    strncpy(p + 1, s, w);
-    p[w] = 0;
+    *cell = flag;
+    strncpy(cell + 1, text, w);
+    cell[w] = 0;
     changes++;
 }
 
@@ -177,41 +177,41 @@ void UITable::SetVisible(int n) {
     }
 }
 
-void UITable::SetPage(int p) {
-    page = p;
+void UITable::SetPage(int page_index) {
+    page = page_index;
     changes++;
 }
 
-void UITable::SetSel(int s) {
-    sel = s;
+void UITable::SetSel(int selection) {
+    sel = selection;
     changes++;
-    SetPage(s / visible);
+    SetPage(selection / visible);
 }
 
-extern "C" TableEntry* GetTableEntry(EntryList* l, int i) { return &l->entries[i]; }
+extern "C" TableEntry* GetTableEntry(EntryList* list, int i) { return &list->entries[i]; }
 
-FloatValue::FloatValue(f32* v, f32 l, f32 h, f32 s, f32 mn, f32 mx) {
-    value = v;
-    lo = l;
-    hi = h;
-    min = mn;
-    max = mx;
+FloatValue::FloatValue(f32* target, f32 low, f32 high, f32 step_size, f32 minimum, f32 maximum) {
+    value = target;
+    lo = low;
+    hi = high;
+    min = minimum;
+    max = maximum;
     decimals = 0;
-    f32 x = s;
+    f32 x = step_size;
     while (x - (f32)(int)x > 0.001f && decimals < 4) {
         x *= 10.0f;
         decimals++;
     }
-    step = s / (h - l);
+    step = step_size / (high - low);
 }
 
 void FloatValue::Format(char* buf) { sprintf(buf, "%1.*f", decimals, 0.0004f + (lo + *value * (hi - lo))); }
 
 f32 FloatValue::GetFrac(void) { return (*value - min) / (max - min); }
 
-void FloatValue::SetFrac(f32 f) {
+void FloatValue::SetFrac(f32 fraction) {
     f32 s = step;
-    *value = s * (f32)(int)(0.5f + (min + f * (max - min)) / s);
+    *value = s * (f32)(int)(0.5f + (min + fraction * (max - min)) / s);
 }
 
 void IntValue::Format(char* buf) { sprintf(buf, fmt, *value); }
@@ -278,8 +278,8 @@ int NameList::Unk44(void) { return unk44; }
 
 char* NameList::Name(int i) { return names[i]; }
 
-void FloatValue::GetPtr(void** p, int* size) {
-    *p = value;
+void FloatValue::GetPtr(void** target, int* size) {
+    *target = value;
     *size = 4;
 }
 
@@ -307,8 +307,8 @@ int FloatValue::CanDec(void) {
     return 1;
 }
 
-void IntValue::GetPtr(void** p, int* size) {
-    *p = value;
+void IntValue::GetPtr(void** target, int* size) {
+    *target = value;
     *size = 4;
 }
 
@@ -352,7 +352,7 @@ int IntValue::CanDec(void) { return min != *value; }
 
 f32 IntValue::GetFrac(void) { return (f32)(*value - min) / (f32)(max - min); }
 
-void IntValue::SetFrac(f32 f) { *value = min + (int)(f * (f32)(max - min)); }
+void IntValue::SetFrac(f32 fraction) { *value = min + (int)(fraction * (f32)(max - min)); }
 
 IntValue::~IntValue(void) {}
 

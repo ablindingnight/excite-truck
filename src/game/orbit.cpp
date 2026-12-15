@@ -106,8 +106,8 @@ struct Ramp {
     f32 to;    // offset 0x4
     f32 t0;    // offset 0x8
     f32 t1;    // offset 0xC
-    Ramp(f32 r) {
-        rate = r;
+    Ramp(f32 change_rate) {
+        rate = change_rate;
         from = to = 0.0f;
         t0 = t1 = 0.0f;
     }
@@ -227,27 +227,27 @@ struct OrbitCarState {
 
 #define NearEq(a, b) ((f32)__fabs((a) - (b)) <= __float_epsilon[0])
 
-static inline f32 RampValue(const Ramp* r) {
-    f32 t1 = r->t1;
-    f32 t0 = r->t0;
+static inline f32 RampValue(const Ramp* ramp) {
+    f32 t1 = ramp->t1;
+    f32 t0 = ramp->t0;
     if (NearEq(t0, t1)) {
-        return r->from;
+        return ramp->from;
     } else {
-        return LerpRange(t0, t1, r->from, r->to, gOrbitTime);
+        return LerpRange(t0, t1, ramp->from, ramp->to, gOrbitTime);
     }
 }
 
 
-static inline f32 OscValue(const Osc* o) {
-    const f32 period = o->Period();
-    const f32 elapsed = gOrbitTime - o->start;
+static inline f32 OscValue(const Osc* oscillator) {
+    const f32 period = oscillator->Period();
+    const f32 elapsed = gOrbitTime - oscillator->start;
     f32 t = fmod(elapsed, period);
-    if (t > o->half) {
-        t = 2.0f * o->half - t;
+    if (t > oscillator->half) {
+        t = 2.0f * oscillator->half - t;
     }
-    t /= o->half;
+    t /= oscillator->half;
     f32 factor = Ease(t);
-    return Lerp(o->min, o->max, factor);
+    return Lerp(oscillator->min, oscillator->max, factor);
 }
 
 extern "C" {
@@ -461,72 +461,72 @@ void ResetOrbit(void) {
     }
 }
 
-f32 fn_80166DD4(Ramp* r);
-void DelayRoleStart(Role* r);
-void UpdateRampTarget(Ramp* r, f32 v);
+f32 fn_80166DD4(Ramp* ramp);
+void DelayRoleStart(Role* role);
+void UpdateRampTarget(Ramp* ramp, f32 target);
 void SetOrbitTimer(f32* t, f32 lo, f32 hi);
 int IsOrbitTimePast(f32* t);
-f32 get_role_target_distance(const Role* r);
-void UpdateOrbitRole(OrbitCarState* s, OrbitCar* car);
+f32 get_role_target_distance(const Role* role);
+void UpdateOrbitRole(OrbitCarState* car_state, OrbitCar* car);
 
-static inline void UpdateCar(OrbitCarState* s, OrbitCar* car) {
-    UpdateOrbitRole(s, car);
-    if (s->role) {
-        f32 d = s->dist = GetOrbitDistanceToPlayer(car);
-        f32 target = get_role_target_distance(s->role);
+static inline void UpdateCar(OrbitCarState* car_state, OrbitCar* car) {
+    UpdateOrbitRole(car_state, car);
+    if (car_state->role) {
+        f32 d = car_state->dist = GetOrbitDistanceToPlayer(car);
+        f32 target = get_role_target_distance(car_state->role);
         f32 diff;
         int hold;
         bool crazy;
-        if (s->frozen) {
-            target = s->frozenDist;
+        if (car_state->frozen) {
+            target = car_state->frozenDist;
         }
         diff = d - target;
-        if (IsOrbitTimePast(&s->setTime)) {
+        if (IsOrbitTimePast(&car_state->setTime)) {
             f32 f;
-            SetOrbitTimer(&s->setTime, Max(0.0f, gOrbitConfigParams.setFreq - 0.5f),
+            SetOrbitTimer(&car_state->setTime, Max(0.0f, gOrbitConfigParams.setFreq - 0.5f),
                         gOrbitConfigParams.setFreq + 0.5f);
             f = Remap(gOrbitConfigParams.minLon, gOrbitConfigParams.maxLon, gOrbitConfigParams.maxSf, gOrbitConfigParams.minSf,
                             diff);
-            if (s->close = d > gOrbitConfigParams.minCloseLon && d < gOrbitConfigParams.maxCloseLon) {
+            if (car_state->close = d > gOrbitConfigParams.minCloseLon && d < gOrbitConfigParams.maxCloseLon) {
                 f = Clamp(f, gOrbitConfigParams.minCloseSf, gOrbitConfigParams.maxCloseSf);
             }
-            UpdateRampTarget(&s->sf, gOrbitConfigParams.speedAdjust + f * gOrbitSpeedFactor);
+            UpdateRampTarget(&car_state->sf, gOrbitConfigParams.speedAdjust + f * gOrbitSpeedFactor);
         }
         hold = 0;
         if (gOrbitConfigParams.holdCycle && (diff < gOrbitConfigParams.minLon || diff > gOrbitConfigParams.maxLon)) {
             hold = 1;
         }
         if (hold) {
-            DelayRoleStart(s->role);
+            DelayRoleStart(car_state->role);
         }
         crazy = diff > gOrbitConfigParams.crazyLon;
-        if (diff > gOrbitConfigParams.switchLon && IsOrbitTimePast(&s->laneTime)) {
+        if (diff > gOrbitConfigParams.switchLon && IsOrbitTimePast(&car_state->laneTime)) {
             if (crazy) {
-                GetRacingLines()->Switch(s->id, 1);
+                GetRacingLines()->Switch(car_state->id, 1);
             } else {
-                GetRacingLines()->Switch(s->id, 0);
+                GetRacingLines()->Switch(car_state->id, 0);
             }
-            SetOrbitTimer(&s->laneTime, 7.0f, 15.0f);
+            SetOrbitTimer(&car_state->laneTime, 7.0f, 15.0f);
         }
         if (crazy) {
-            UpdateRampTarget(&s->lane, 1.0f);
+            UpdateRampTarget(&car_state->lane, 1.0f);
         } else {
-            UpdateRampTarget(&s->lane, 0.0f);
+            UpdateRampTarget(&car_state->lane, 0.0f);
         }
-        s->factor = fn_80166DD4(&s->sf);
-        s->park = diff > gOrbitConfigParams.parkLon;
-        s->suicide = diff > gOrbitConfigParams.suicideLon;
-        s->infTurbo = diff < gOrbitConfigParams.infTurboLon;
-        s->tree = diff < gOrbitConfigParams.treeLon;
-        s->lowGrav = diff < gOrbitConfigParams.lowGravLon;
+        car_state->factor = fn_80166DD4(&car_state->sf);
+        car_state->park = diff > gOrbitConfigParams.parkLon;
+        car_state->suicide = diff > gOrbitConfigParams.suicideLon;
+        car_state->infTurbo = diff < gOrbitConfigParams.infTurboLon;
+        car_state->tree = diff < gOrbitConfigParams.treeLon;
+        car_state->lowGrav = diff < gOrbitConfigParams.lowGravLon;
     } else {
-        s->suicide = 0;
-        s->infTurbo = 0;
-        s->park = 0;
-        s->tree = 0;
-        s->lowGrav = 0;
-        s->factor = 1.0f;
-        memset(s->x64, 0, 0x24);
+        car_state->suicide = 0;
+        car_state->infTurbo = 0;
+        car_state->park = 0;
+        car_state->tree = 0;
+        car_state->lowGrav = 0;
+        car_state->factor = 1.0f;
+        memset(car_state->x64, 0, 0x24);
     }
 }
 
@@ -558,17 +558,17 @@ void UpdateOrbitPositions(void) {
     }
 }
 
-f32 fn_80166DD4(Ramp* r) { return RampValue(r); }
+f32 fn_80166DD4(Ramp* ramp) { return RampValue(ramp); }
 
-void DelayRoleStart(Role* r) { r->start += 0.016683351f; }
+void DelayRoleStart(Role* role) { role->start += 0.016683351f; }
 
-void UpdateRampTarget(Ramp* r, f32 v) {
-    if (!NearEq(v, r->to)) {
-        f32 cur = RampValue(r);
-        r->to = v;
-        r->from = cur;
-        r->t0 = gOrbitTime;
-        r->t1 = gOrbitTime + FAbs(r->from - r->to) / r->rate;
+void UpdateRampTarget(Ramp* ramp, f32 target) {
+    if (!NearEq(target, ramp->to)) {
+        f32 cur = RampValue(ramp);
+        ramp->to = target;
+        ramp->from = cur;
+        ramp->t0 = gOrbitTime;
+        ramp->t1 = gOrbitTime + FAbs(ramp->from - ramp->to) / ramp->rate;
     }
 }
 
@@ -576,23 +576,23 @@ void SetOrbitTimer(f32* t, f32 lo, f32 hi) { *t = gOrbitTime + GetRandomFloatInR
 
 int IsOrbitTimePast(f32* t) { return gOrbitTime > *t; }
 
-f32 get_role_target_distance(const Role* r) { return OscValue(r); }
+f32 get_role_target_distance(const Role* role) { return OscValue(role); }
 
-static inline void SetRole(OrbitCarState* s, Role* r) {
-    if (s->role) {
-        s->role->owner = -1;
+static inline void SetRole(OrbitCarState* car_state, Role* new_role) {
+    if (car_state->role) {
+        car_state->role->owner = -1;
     }
-    s->role = r;
-    s->setTime = gOrbitTime + GetRandomFloatInRange(3, 2.0f, 5.0f);
-    s->laneTime = gOrbitTime + GetRandomFloatInRange(3, 8.0f, 15.0f);
+    car_state->role = new_role;
+    car_state->setTime = gOrbitTime + GetRandomFloatInRange(3, 2.0f, 5.0f);
+    car_state->laneTime = gOrbitTime + GetRandomFloatInRange(3, 8.0f, 15.0f);
 }
 
-void UpdateOrbitRole(OrbitCarState* s, OrbitCar* car) {
-    if (!s->human) {
+void UpdateOrbitRole(OrbitCarState* car_state, OrbitCar* car) {
+    if (!car_state->human) {
         if (!IsCarRacing(GetPlayerCarIndex(-1))) {
-            SetRole(s, 0);
-        } else if (!s->role && !car->Progress()->done) {
-            SetRole(s, AcquireOrbitRole(s->id));
+            SetRole(car_state, 0);
+        } else if (!car_state->role && !car->Progress()->done) {
+            SetRole(car_state, AcquireOrbitRole(car_state->id));
         }
     }
 }

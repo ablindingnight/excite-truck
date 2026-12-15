@@ -227,11 +227,11 @@ void PushGroundNode(GroundStack* s, s16 x, s16 y, s16 size, int unk6, f32 scale,
 void PushGroundNodeSize(GroundStack* s, s16 size);
 u16* GetGroundEdgeBuffer(int n);
 int GetGroundListCount(GroundList* l);
-void* GetGroundListItem(GroundList* l, int i);
+void* GetGroundListItem(GroundList* l, int item_index);
 void StoreGroundBufCount(GroundBuf* b);
-void AddGroundIndex(GroundBuf* b, u16 v);
+void AddGroundIndex(GroundBuf* b, u16 vertex_index);
 u16 AddGroundVertexAt(s16 x, s16 y);
-void InitGroundBuf(GroundBuf* b, u16 v);
+void InitGroundBuf(GroundBuf* b, u16 vertex_index);
 u16 AddGroundVertex(const ValVec3* p);
 void GroundCellToWorld(ValVec3* out, int a, s16 x, s16 y);
 void fn_802B0114(ValVec3* v);
@@ -245,8 +245,8 @@ f32 GetEffectiveFov(void);
 void ResetGMatGeometry(GMat* t);
 void ResetSetPlacer(u32 o);
 int BeginGroundBatch(GMat* t, GroundBuf* out, FanCell* cell, s16 half);
-void EndGroundBatch(GMat* t, FanCell* cell, GroundBuf* b, s16 half, f32 alpha);
-void GetGMatVertex(GMat* t, ValVec3* out, int i);
+void EndGroundBatch(GMat* t, FanCell* cell, GroundBuf* batch, s16 half, f32 alpha);
+void GetGMatVertex(GMat* t, ValVec3* out, int vertex_index);
 void SetFanCellTreeFade(FanCell* cell, s16 lod, f32 blend);
 GroundList* GetSkagBag(s32* used, s16 x, s16 y, s16 size, int lod);
 void CopyVec3(ValVec3* dst, const ValVec3* src);
@@ -263,14 +263,14 @@ extern "C" {
 
 
 
-static inline int NodeVisible(const Vec* c, f32 radius, f32 k, f32* dist) {
+static inline int NodeVisible(const Vec* center, f32 radius, f32 k, f32* dist) {
     // Cone margins as locals, horizontal first: retail creates 40.0f before 18.0f although the vertical test comes first.
     f32 padH = 40.0f;
     f32 padV = 18.0f;
     Vec d;
-    d.x = c->x - gGroundView.cam.origin.x;
-    d.y = c->y - gGroundView.cam.origin.y;
-    d.z = c->z - gGroundView.cam.origin.z;
+    d.x = center->x - gGroundView.cam.origin.x;
+    d.y = center->y - gGroundView.cam.origin.y;
+    d.z = center->z - gGroundView.cam.origin.z;
     f32 depth = PSVECDotProduct(&d, &gGroundView.cam.basis.z);
     f32 r = radius * k;
     if (depth + r < gGroundView.znear || depth - r > gGroundView.zfar) {
@@ -280,7 +280,7 @@ static inline int NodeVisible(const Vec* c, f32 radius, f32 k, f32* dist) {
     if (gGroundView.coneV.Holds(ax, depth, padV, radius, k)) {
         f32 ay = AbsD(PSVECDotProduct(&d, &gGroundView.cam.basis.y));
         if (gGroundView.coneH.Holds(ay, depth, padH, radius, k)) {
-            *dist = GetHorizontalDistance(c, &gGroundView.cam.origin);
+            *dist = GetHorizontalDistance(center, &gGroundView.cam.origin);
             return 1;
         }
     }
@@ -354,7 +354,7 @@ static inline void DrawNode(GroundNode* n, FanCell* cell) {
         e = n->edge[i];
         u16* first = i < 2 ? e : e + n->size;
         u16* last = i >= 2 ? e : e + n->size;
-        u16* em = e + n->size / 2;
+        u16* edge_mid = e + n->size / 2;
         if (*first == 0xFFFF) {
             if (prev < 0xFFFD) {
                 *first = prev;
@@ -372,11 +372,11 @@ static inline void DrawNode(GroundNode* n, FanCell* cell) {
                 SubtractVec3(&corner[i], &corner[i], &corner[4]);
             }
         }
-        if (*em == 0xFFFF) {
+        if (*edge_mid == 0xFFFF) {
             s16 mx = n->x + step * midX[i];
             s16 my = n->y + step * midY[i];
             if (1.0f == alpha) {
-                *em = AddGroundVertexAt(mx, my);
+                *edge_mid = AddGroundVertexAt(mx, my);
             } else {
                 Vec3Storage a;
                 if (*first > 0xFFFD) {
@@ -388,7 +388,7 @@ static inline void DrawNode(GroundNode* n, FanCell* cell) {
                 GroundCellToWorld(&b, 0, mx, my);
                 ValVec3 m;
                 LerpVec3(&m, &a, &b, alpha);
-                *em = AddGroundVertex(&m);
+                *edge_mid = AddGroundVertex(&m);
             }
         }
         if (*last == 0xFFFF) {
@@ -442,15 +442,15 @@ static inline void DrawNode(GroundNode* n, FanCell* cell) {
     if (bag && (GetGroundNodeHalfSize(n) < 8 || (GetGroundNodeHalfSize(n) == 8 && n->scale > 0.5f))) {
         int material_index = GetFanCellMaterialIndex(cell);
         for (int j = 0; j < GetGroundListCount(bag); j++) {
-            GroundItem* it = (GroundItem*)GetGroundListItem(bag, j);
-            if (it->lists[material_index]) {
+            GroundItem* ground_item = (GroundItem*)GetGroundListItem(bag, j);
+            if (ground_item->lists[material_index]) {
                 Vec3Storage pos;
-                AddScaledVec3(&pos, &corner[4], &corner[it->corner], it->t0);
-                AddScaledVec3(&pos, &pos, &corner[(it->corner + 1) & 3], it->t1);
+                AddScaledVec3(&pos, &corner[4], &corner[ground_item->corner], ground_item->t0);
+                AddScaledVec3(&pos, &pos, &corner[(ground_item->corner + 1) & 3], ground_item->t1);
                 if (j < used) {
-                    QueueObjLoc(it->lists[material_index], &pos, it->kind, 1.0f);
+                    QueueObjLoc(ground_item->lists[material_index], &pos, ground_item->kind, 1.0f);
                 } else {
-                    QueueObjLoc(it->lists[material_index], &pos, it->kind, alpha);
+                    QueueObjLoc(ground_item->lists[material_index], &pos, ground_item->kind, alpha);
                 }
             }
         }
@@ -665,18 +665,18 @@ static inline f32 GroundCellRadius(int half) {
 }
 
 // PROVISIONAL: original complete node center/vertical-scale query unproven.
-static inline f32 GroundNodeCenterScale(GroundNode* n, FanCell* cell, int half, Vec& c) {
+static inline f32 GroundNodeCenterScale(GroundNode* n, FanCell* cell, int half, Vec& center) {
     f32 k;
     if (half > 64) {
-        c.x = n->x * gGroundCellSize;
-        c.z = n->y * gGroundCellSize;
-        c.y = GetHeightfieldHeight(0, c.x, c.z);
+        center.x = n->x * gGroundCellSize;
+        center.z = n->y * gGroundCellSize;
+        center.y = GetHeightfieldHeight(0, center.x, center.z);
         k = 2.1213f;
     } else {
-        c.x = n->x * gGroundCellSize;
+        center.x = n->x * gGroundCellSize;
         int h = n->size / 2;
-        c.z = n->y * gGroundCellSize;
-        c.y = -12.0f + (f32)((cell->bits >> 14) & 0x1FF);
+        center.z = n->y * gGroundCellSize;
+        center.y = -12.0f + (f32)((cell->bits >> 14) & 0x1FF);
         k = Mul((f32)(((cell->bits >> 10) & 0xF) + 1), 1.5f);
         if (h < 4) {
             k *= (f32)(4 / h);
@@ -733,11 +733,11 @@ void BuildVisibleGround(const PlainValMatrix* cam) {
         f32 dist = 0.0f;
         half = n->size / 2;
         f32 radius = GroundCellRadius(half);
-        Vec c;
+        Vec center;
         f32 blend;
         f32 k;
-        k = GroundNodeCenterScale(n, cell, half, c);
-        if (!NodeVisible(&c, radius, k, &dist)) {
+        k = GroundNodeCenterScale(n, cell, half, center);
+        if (!NodeVisible(&center, radius, k, &dist)) {
             continue;
         }
 
@@ -801,11 +801,11 @@ u16* GetGroundEdgeBuffer(int n) {
 
 int GetGroundListCount(GroundList* l) { return l->count; }
 
-void* GetGroundListItem(GroundList* l, int i) { return (u8*)l->items + i * 0x24; }
+void* GetGroundListItem(GroundList* l, int item_index) { return (u8*)l->items + item_index * 0x24; }
 
 void StoreGroundBufCount(GroundBuf* b) { b->data[0] = b->count - 1; }
 
-void AddGroundIndex(GroundBuf* b, u16 v) { b->Add(v); }
+void AddGroundIndex(GroundBuf* b, u16 vertex_index) { b->Add(vertex_index); }
 
 u16 AddGroundVertexAt(s16 x, s16 y) {
     ValVec3 p;
@@ -815,10 +815,10 @@ u16 AddGroundVertexAt(s16 x, s16 y) {
     return AddGMatVertex(gGroundMaterial, &p);
 }
 
-void InitGroundBuf(GroundBuf* b, u16 v) {
+void InitGroundBuf(GroundBuf* b, u16 vertex_index) {
     b->count = 0;
     b->Add(0);
-    b->Add(v);
+    b->Add(vertex_index);
 }
 
 u16 AddGroundVertex(const ValVec3* p) { return AddGMatVertex(gGroundMaterial, p); }
@@ -850,9 +850,9 @@ void DrawUIGround(void) {
 
 void DrawGround(void) {
     BeginGroundDraw();
-    RaceOpts* v = GetWorldRaceOpts();
+    RaceOpts* race_opts = GetWorldRaceOpts();
     int mode = 1;
-    if ((v->flags >> 1) & 1) {
+    if ((race_opts->flags >> 1) & 1) {
         mode = 2;
     }
     int old = SwapCullMode(mode);

@@ -6,7 +6,7 @@
 #include "game/moduletag.h"
 
 extern "C" {
-void SetGrafCullDistanceBias(f32 scale);
+void SetGrafCullDistanceBias(f32 distance_bias);
 int LoadGrafResource(const char* name);
 void UnloadGrafResource(void);
 void PrepareGroundForView(void);

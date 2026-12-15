@@ -113,7 +113,7 @@ VPos::VPos(f32 x, f32 y, f32 z) {
     this->z = z;
 }
 
-void CopyMatrix34(Mtx34* d, const Mtx34* s) { *d = *s; }
+void CopyMatrix34(Mtx34* dest, const Mtx34* src) { *dest = *src; }
 
 f32 SmoothStepSigned(f32 x) {
     if (x < -1.0f) {
@@ -128,9 +128,9 @@ f32 SmoothStepSigned(f32 x) {
     return x * (x * -2.0f * x) - x * 3.0f * x;
 }
 
-void StopGameSound(GameSound* s) {
-    s->stop = 1;
-    s->restart = 0;
+void StopGameSound(GameSound* sound) {
+    sound->stop = 1;
+    sound->restart = 0;
 }
 
 u32 PackRgba(u8 r, u8 g, u8 b, u8 a) { return (r << 24) | (g << 16) | (b << 8) | a; }
@@ -155,7 +155,7 @@ void InverseTransformPoint(Vec3* out, const Vec3* p, const RMtx* m) {
 }
 
 #include "game/w3.h"
-void fn_80144D64(W3* d, const W3* s) { *d = *s; }
+void fn_80144D64(W3* dest, const W3* src) { *dest = *src; }
 
 void SetScaleMtx33(Mtx33* m, f32 x, f32 y, f32 z) {
     m->x.x = x;

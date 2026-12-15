@@ -29,7 +29,7 @@ struct SkidSpline {
 
 extern "C" {
 void DrawColVtxTriangles(TVtx* v, int nv, const u16* idx, int ni);
-f32 GetDistanceToCamera(const SkidSpline* s);
+f32 GetDistanceToCamera(const SkidSpline* point);
 }
 
 s32 gTriStripVertexCount;  // vertices

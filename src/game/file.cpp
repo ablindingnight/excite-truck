@@ -155,12 +155,12 @@ void ReportOpenFiles(void) {
     }
 }
 
-int AddFileEntry(const char* name, File* f) {
+int AddFileEntry(const char* name, File* file) {
     for (int i = 0; i < 0x10; i++) {
         if (!gOpenFiles.e[i].used) {
             gOpenFiles.e[i].used = 1;
             strncpy(gOpenFiles.e[i].name, name, sizeof(gOpenFiles.e[i].name));
-            gOpenFiles.e[i].f = f;
+            gOpenFiles.e[i].f = file;
             return i;
         }
     }
@@ -169,27 +169,27 @@ int AddFileEntry(const char* name, File* f) {
 }
 
 int FileCreate(const char* name) {
-    File* f = GetFileSystem(name)->Create(name);
-    if (f) {
-        return AddFileEntry(name, f);
+    File* file = GetFileSystem(name)->Create(name);
+    if (file) {
+        return AddFileEntry(name, file);
     }
     return -1;
 }
 
 int LoadFileWithName(const char* name) {
-    File* f = GetFileSystem(name)->Open(name);
-    if (f) {
-        return AddFileEntry(name, f);
+    File* file = GetFileSystem(name)->Open(name);
+    if (file) {
+        return AddFileEntry(name, file);
     }
     return -1;
 }
 
 void FileClose(int* id) {
-    FileEntry* e = ValidateFileEntry(*id, "file.cpp", 228);
-    File* f = e->f;
-    f->Disk()->Close(f);
-    e->f = NULL;
-    e->used = 0;
+    FileEntry* entry = ValidateFileEntry(*id, "file.cpp", 228);
+    File* file = entry->f;
+    file->Disk()->Close(file);
+    entry->f = NULL;
+    entry->used = 0;
     *id = -1;
 }
 
@@ -198,29 +198,29 @@ s32 GetFileSize(int id) { return ValidateFileEntry(id, "file.cpp", 293)->f->Size
 void FileReadBytes(int id, void* buf, s32* len);
 
 void ReadFileBuffer(int id, void* buf, s32 len) {
-    FileEntry* e = ValidateFileEntry(id, "file.cpp", 304);
+    FileEntry* entry = ValidateFileEntry(id, "file.cpp", 304);
     s32 n = len;
     FileReadBytes(id, buf, &n);
     if (n != len) {
-        GamePanic("file: can't read %d bytes from %s", len, e->name);
+        GamePanic("file: can't read %d bytes from %s", len, entry->name);
     }
 }
 
 void FileReadBytes(int id, void* buf, s32* len) {
-    FileEntry* e = ValidateFileEntry(id, "file.cpp", 322);
+    FileEntry* entry = ValidateFileEntry(id, "file.cpp", 322);
     s32 want = *len;
     s32 got = 0;
     while (want > 0) {
-        s32 r = e->f->Read(buf, want - got);
-        if (r < 0) {
-            got = r;
+        s32 read_count = entry->f->Read(buf, want - got);
+        if (read_count < 0) {
+            got = read_count;
             break;
         }
-        if (r <= 0) {
+        if (read_count <= 0) {
             break;
         }
-        got += r;
-        buf = (u8*)buf + r;
+        got += read_count;
+        buf = (u8*)buf + read_count;
     }
     *len = got;
 }
@@ -254,26 +254,26 @@ void FilePrintf(int id, const char* fmt, ...) {
 }
 
 s32 FindFirstFile(void* a, void* b, void* c) {
-    FileFinder* f = GetDefaultFileFinder();
-    if (f) {
-        return f->FindFirst(a, b, c);
+    FileFinder* finder = GetDefaultFileFinder();
+    if (finder) {
+        return finder->FindFirst(a, b, c);
     }
     return -1;
 }
 
 s32 FileFindNext(void* a, void* b, void* c) {
-    FileFinder* f = GetDefaultFileFinder();
-    if (f) {
-        return f->FindNext(a, b, c);
+    FileFinder* finder = GetDefaultFileFinder();
+    if (finder) {
+        return finder->FindNext(a, b, c);
     }
     GamePanic("FileFindNext: not supported");
     return 0;
 }
 
 void FileFindClose(void* a) {
-    FileFinder* f = GetDefaultFileFinder();
-    if (f) {
-        f->FindClose(a);
+    FileFinder* finder = GetDefaultFileFinder();
+    if (finder) {
+        finder->FindClose(a);
     } else {
         GamePanic("FileFindClose: not supported");
     }
@@ -284,9 +284,9 @@ void fn_802E3D00(void) {}
 int LoadFileFromSystem(const char* name) {
     FileSystem* fs = GetFileSystemForPath(name);
     if (fs) {
-        File* f = fs->Open(name);
-        if (f) {
-            return AddFileEntry(name, f);
+        File* file = fs->Open(name);
+        if (file) {
+            return AddFileEntry(name, file);
         }
     }
     return -1;
@@ -295,9 +295,9 @@ int LoadFileFromSystem(const char* name) {
 int CreateFileFromName(const char* name) {
     FileSystem* fs = GetFileSystemForPath(name);
     if (fs) {
-        File* f = fs->Create(name);
-        if (f) {
-            return AddFileEntry(name, f);
+        File* file = fs->Create(name);
+        if (file) {
+            return AddFileEntry(name, file);
         }
     }
     return -1;

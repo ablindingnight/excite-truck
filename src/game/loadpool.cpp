@@ -9,7 +9,7 @@
 
 extern "C" {
 AsyncResource* ResourceGetStream(const char* name, u32 type, u32* info);  // ResourceGetStream
-void DeleteAsyncResource(AsyncResource* r);                                 // ResourceStreamClose
+void DeleteAsyncResource(AsyncResource* resource);                                 // ResourceStreamClose
 }
 
 void* operator new[](size_t size, const char* tag);

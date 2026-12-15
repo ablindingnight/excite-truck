@@ -18,9 +18,9 @@ public:
     virtual void Update(void);
     virtual void PostUpdate(void);
     virtual void FillDrawState(u8* buf);
-    virtual s32 GetPacketSize(RPacket* p);
+    virtual s32 GetPacketSize(RPacket* packet);
     virtual void ApplyPackets(f32 t, RPacket* a, const RPacket* b, s32* na, s32* nb);
-    virtual s32 FillPacket(RPacket* p);
+    virtual s32 FillPacket(RPacket* packet);
     f32 time;   // offset 0x1EC
     s32 car;    // offset 0x1F0
     s32 index;  // offset 0x1F4

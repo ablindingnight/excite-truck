@@ -128,14 +128,14 @@ void InterpolateCameraAnimation(ScriptCam* cam) {
         }
     }
     if (i >= 0 && i + 1 < gScriptCamNodeCount) {
-        ScriptNode* a = &gScriptCamNodes[i];
-        ScriptNode* b = &gScriptCamNodes[i + 1];
-        f32 span = MAX((f32)(b->tick - a->tick), 0.001f);
-        f32 t = (f32)(gPhysicsFrame - a->tick) / span;
+        ScriptNode* from_node = &gScriptCamNodes[i];
+        ScriptNode* to_node = &gScriptCamNodes[i + 1];
+        f32 span = MAX((f32)(to_node->tick - from_node->tick), 0.001f);
+        f32 t = (f32)(gPhysicsFrame - from_node->tick) / span;
         t = MIN(1.0f, t);
         t = MAX(t, 0.0f);
-        InterpolateCameraMatrix(&cam->frame, &a->frame, &b->frame, t);
-        cam->fov = a->fov + t * (b->fov - a->fov);
+        InterpolateCameraMatrix(&cam->frame, &from_node->frame, &to_node->frame, t);
+        cam->fov = from_node->fov + t * (to_node->fov - from_node->fov);
         if (gScriptMovieArmed && !gCameraMovieRunning && gPhysicsFrame >= gScriptMovieStartFrame && gPhysicsFrame < gScriptMovieStartFrame + 10) {
             gScriptMovieArmed = 0;
             gCameraMovieRunning = 1;

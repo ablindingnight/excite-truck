@@ -56,19 +56,19 @@ void RestoreCameraProjection(void);
 void EnableTextureMatrix(void);
 void DisableTextureMatrix(void);
 void LoadTextureMatrix(int slot, const TexMtx* m);
-void SetDrawAlpha(f32 a);
+void SetDrawAlpha(f32 alpha);
 void ResetTevAlpha(void);
 int SetFogEnabled(int mode);
-s32 CreateRenderTargetTexture(int w, int h, int a, int b);
-void SetRenderToTexture(s32 target, int a);
+s32 CreateRenderTargetTexture(int w, int h, int unused, int flags);
+void SetRenderToTexture(s32 target, int b);
 void GetRenderCamera(PlainValMatrix* cam);
 void SetRenderCamera(const PlainValMatrix* cam);
 void ClearRenderScreen(int mode);
 void SkyDraw(void);
 void RenderFarTreeBatch(f32 dist);
 void CopyVec3(PVec* out, const PVec* in);
-void BeginTexturedDrawWithMatrix(s32 tex, const PlainValMatrix* m);
-void mrDrawIndexedColorTriangles(const WVert* v, int nv, const u16* idx, int ni);
+void BeginTexturedDrawWithMatrix(s32 tex, const PlainValMatrix* light_set);
+void mrDrawIndexedColorTriangles(const WVert* vertices, int vertex_count, const u16* idx, int index_count);
 void EndTexturedDraw(void);
 void GetProjectionParams(f32* a, f32* b, f32* c, f32* d);
 WVert* fn_802DD42C(int size);
@@ -76,7 +76,7 @@ int GetViewportX(void);
 int GetViewportY(void);
 int GetViewportHeight(void);
 int GetViewportWidth(void);
-void TransformWorldToScreen(const PVec* p, PVec* out);
+void TransformWorldToScreen(const PVec* world_point, PVec* out);
 void BeginTexturedDrawWorld(s32 tex);
 void BeginWaterMaterial(s32 target, s32 dtex, f32 a, f32 b, s32 mask, u32 color);
 void DrawWaterGeometry(WVert* v, int nv, const u16* idx, int ni);
@@ -213,15 +213,15 @@ WaterBase* gWaterSystems[4];
 
 extern "C" {
 
-u32 ParseWaterColor(const char* s, u32 def) {
+u32 ParseWaterColor(const char* text, u32 def) {
     int r = 0;
     int g = 0;
     int b = 0;
     int a = 0;
-    if (sscanf(s, "%d,%d,%d,%d", &r, &g, &b, &a) == 4) {
+    if (sscanf(text, "%d,%d,%d,%d", &r, &g, &b, &a) == 4) {
         def = (r & 0xFF) << 24 | (g & 0xFF) << 16 | (b & 0xFF) << 8 | (a & 0xFF);
     } else {
-        sscanf(s, "0x%x", &def);
+        sscanf(text, "0x%x", &def);
     }
     return def;
 }
@@ -513,7 +513,7 @@ WaterEnvMap::~WaterEnvMap(void) {
 
 extern "C" void fn_802C00A0(f32* fov);
 extern "C" void fn_802C0054(Mat3* out, const Mat3* in);
-extern "C" void DrawEnvMapSun(Skybox* s, const PlainValMatrix* view, f32 scale);
+extern "C" void DrawEnvMapSun(Skybox* skybox, const PlainValMatrix* view, f32 scale);
 
 /* Helper name unproven: renders the six cube faces of the environment map. */
 inline void WaterEnvMap::RenderFaces(f32 h, PlainValMatrix& m) {
@@ -583,9 +583,9 @@ void WaterEnvMap::Render(void* cam, f32 fov) {
 
 extern "C" {
 
-void DrawEnvMapSun(Skybox* __restrict s, const PlainValMatrix* view, f32 scale) {
+void DrawEnvMapSun(Skybox* __restrict skybox, const PlainValMatrix* view, f32 scale) {
     Mat3* mp;
-    if (s->sun == -2) {
+    if (skybox->sun == -2) {
         return;
     }
     IdxTable idx = {{0, 1, 2, 2, 1, 3}};
@@ -606,7 +606,7 @@ void DrawEnvMapSun(Skybox* __restrict s, const PlainValMatrix* view, f32 scale) 
     Mat3 r30;
     Mat3FromEuler(&r30, RVec3(-DegToRad(30.0f), 0.0f, 0.0f));
     Mat3Mul(mp, &r30, mp);
-    BeginTexturedDrawWithMatrix(s->sun, &m);
+    BeginTexturedDrawWithMatrix(skybox->sun, &m);
     mrDrawIndexedColorTriangles(v, 4, idx.i, 6);
     EndTexturedDraw();
 }
@@ -692,11 +692,11 @@ void WaterSystem::Reflect(void* cam, f32 fov) {
     }
 }
 
-extern "C" u32 ArgbToRgba(u32 c) {
-    u32 a = (c >> 24) & 0xFF;
-    u32 r = (c >> 16) & 0xFF;
-    u32 g = (c >> 8) & 0xFF;
-    u32 b = c & 0xFF;
+extern "C" u32 ArgbToRgba(u32 color) {
+    u32 a = (color >> 24) & 0xFF;
+    u32 r = (color >> 16) & 0xFF;
+    u32 g = (color >> 8) & 0xFF;
+    u32 b = color & 0xFF;
     return (g << 16 | b << 8) | (r << 24 | a);
 }
 

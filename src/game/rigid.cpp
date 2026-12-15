@@ -24,7 +24,7 @@
 f32 Dot(float, float, float, float, float, float);
 extern "C" {
 void* GetPhobCell(const void* pos, f32 r);                            // grid cell at
-void RemovePhobFromCell(void* cell, void* body);                             // cell remove
+void RemovePhobFromCell(void* cell, void* phob);                             // cell remove
 void AddPhobNodeToCell(void* cell, void* body);                             // cell add
 }
 
@@ -112,11 +112,11 @@ void RigidBody::ResetState(void) {
     }
 }
 
-void RigidBody::SetMass(f32 m, f32 ix, f32 iy, f32 iz) {
+void RigidBody::SetMass(f32 mass_lb, f32 ix, f32 iy, f32 iz) {
     f32 siZ;
     f32 siY;
     f32 siX;
-    f32 kilogramMass = Lb(m);
+    f32 kilogramMass = Lb(mass_lb);
     mass = kilogramMass;
     siX = Ft(Ft(Lb(ix)));
     siY = Ft(Ft(Lb(iy)));
@@ -180,16 +180,16 @@ static inline ImpRec* AllocImp(void) {
     return 0;
 }
 
-void RigidBody::Push(CollShape* obj, void* by, const RVec3* v, const RVec3* at, int kind, const RVec3* at2, void* c,
-                     f32 w) {
+void RigidBody::Push(CollShape* obj, void* by, const RVec3* impulse, const RVec3* at, int kind, const RVec3* at2, void* c,
+                     f32 weight) {
     if (nImp < 16) {
         ImpRec* p = AllocImp();
         if (p) {
             p->obj = obj;
             p->by = by;
-            p->v.x = v->x * w;
-            p->v.y = v->y * w;
-            p->v.z = v->z * w;
+            p->v.x = impulse->x * weight;
+            p->v.y = impulse->y * weight;
+            p->v.z = impulse->z * weight;
             if (at2) {
                 p->at = *at2;
             } else {
@@ -200,7 +200,7 @@ void RigidBody::Push(CollShape* obj, void* by, const RVec3* v, const RVec3* at, 
             imps[nImp++] = p;
         }
     }
-    AddImpulse(w, *v, *at);
+    AddImpulse(weight, *impulse, *at);
 }
 
 void RigidBody::ClearImpulses(void) {
@@ -214,22 +214,22 @@ void RigidBody::ClearImpulses(void) {
     impW = 0.0f;
 }
 
-void RigidBody::VelAt(RVec3* out, const RVec3* p) {
+void RigidBody::VelAt(RVec3* out, const RVec3* point) {
     RVec3 r;
-    r.x = p->x - mtx.pos.x;
-    r.y = p->y - mtx.pos.y;
-    r.z = p->z - mtx.pos.z;
+    r.x = point->x - mtx.pos.x;
+    r.y = point->y - mtx.pos.y;
+    r.z = point->z - mtx.pos.z;
     PSVECCrossProduct(&avel, &r, out);
     out->x += vel.x;
     out->y += vel.y;
     out->z += vel.z;
 }
 
-void RigidBody::AccelAt(RVec3* out, const RVec3* p) {
+void RigidBody::AccelAt(RVec3* out, const RVec3* point) {
     RVec3 r;
-    r.x = p->x - mtx.pos.x;
-    r.y = p->y - mtx.pos.y;
-    r.z = p->z - mtx.pos.z;
+    r.x = point->x - mtx.pos.x;
+    r.y = point->y - mtx.pos.y;
+    r.z = point->z - mtx.pos.z;
     PSVECCrossProduct(&aaccel, &r, out);
     out->x += accel.x;
     out->y += accel.y;
@@ -390,7 +390,7 @@ void RigidBody::Update(void) {
 
 
 
-void RigidBody::Flush(RVec3* f, RVec3* t) {
+void RigidBody::Flush(RVec3* out_force, RVec3* out_torque) {
     RMat33* ii;
     RMat33* wi;
     RMat33* rr;
@@ -419,8 +419,8 @@ void RigidBody::Flush(RVec3* f, RVec3* t) {
     }
     nImp = 0;
     impW = 0.0f;
-    *f = force;
-    *t = torque;
+    *out_force = force;
+    *out_torque = torque;
     force.x = 0.0f;
     force.y = 0.0f;
     force.z = 0.0f;
@@ -448,11 +448,11 @@ void RigidBody::Flush(RVec3* f, RVec3* t) {
     UpdateCell();
 }
 
-void RigidBody::SetState(const RMtx* m, const RVec3& v, const RVec3& w) {
-    mtx = *m;
+void RigidBody::SetState(const RMtx* pose, const RVec3& linear_velocity, const RVec3& angular_velocity) {
+    mtx = *pose;
     Transform();
-    vel = v;
-    avel = w;
+    vel = linear_velocity;
+    avel = angular_velocity;
 }
 
 void RigidBody::UpdateCell(void) {
@@ -488,13 +488,13 @@ void RigidBody::ApplyPackets(f32 t, RPacket* a, const RPacket* b, s32* na, s32* 
     *na = 0x20;
 }
 
-s32 RigidBody::FillPacket(RPacket* p) {
-    CollVolume::FillPacket(p);
-    p->vel = vel;
+s32 RigidBody::FillPacket(RPacket* packet) {
+    CollVolume::FillPacket(packet);
+    packet->vel = vel;
     return 0x20;
 }
 
-void RigidBody::OnHit(const RVec3* f, const RVec3* at, int kind, void* c) { AddForceAt(*f, *at); }
+void RigidBody::OnHit(const RVec3* applied_force, const RVec3* at, int kind, void* c) { AddForceAt(*applied_force, *at); }
 
 extern "C" void AllocExternalImpulseTable(int n) {
     gMaxExternalImpulses = n;

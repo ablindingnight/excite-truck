@@ -14,7 +14,7 @@ typedef char UIStyleInputSize88[sizeof(UIStyleInputFields)==0x58?1:-1];
 extern "C" {
 #endif
 
-void DrawStyledText(int style,int x,int y,int w,int h,int z,const char* p,u32 q,u8 flag,f32 scale);
+void DrawStyledText(int style,int x,int y,int w,int h,int z,const char* text,u32 q,u8 flag,f32 scale);
 
 #ifdef __cplusplus
 }

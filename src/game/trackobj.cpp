@@ -235,11 +235,11 @@ public:
     virtual ~StaticObject(void);
     virtual void Draw(void);
     virtual void DrawShadow(void);
-    int InitShadow(const ShadowDesc* s) {
-        if (s->model) {
-            shadow.h = (s32)mrModelLoad(s->model, 0, 0);
-            shadow.extend = s->extend;
-            shadow.cutoff = s->cutoff;
+    int InitShadow(const ShadowDesc* shadow_desc) {
+        if (shadow_desc->model) {
+            shadow.h = (s32)mrModelLoad(shadow_desc->model, 0, 0);
+            shadow.extend = shadow_desc->extend;
+            shadow.cutoff = shadow_desc->cutoff;
             return 1;
         }
         return 0;
@@ -268,11 +268,11 @@ inline ObjDesc::ObjDesc(int) {
 // The physical description of an obstacle (0x84).
 struct ObstacleDesc {
     ObstacleDesc(void);
-    void Place(ValueNode* n, PlainValMatrix f, u32 fl) {
-        frame = f;
-        node = n;
-        if (fl & 1) {
-            flags = fl;
+    void Place(ValueNode* properties, PlainValMatrix placement_frame, u32 placement_flags) {
+        frame = placement_frame;
+        node = properties;
+        if (placement_flags & 1) {
+            flags = placement_flags;
         }
     }
     u32 tag;          // offset 0x0
@@ -297,9 +297,9 @@ public:
 public:
     ObstacleObjDesc(ValueNode* vn);
     virtual ~ObstacleObjDesc(void);
-    virtual void Read(PlacedObj* o, ValueNode* node);
-    virtual void Create(const PlacedObj* o);
-    virtual void Draw(const PlainValMatrix* f) const;
+    virtual void Read(PlacedObj* placed_obj, ValueNode* node);
+    virtual void Create(const PlacedObj* placed_obj);
+    virtual void Draw(const PlainValMatrix* object_frame) const;
     virtual void Props(void* p, PlacedObj* o);
     ObstacleDesc phys;   // offset 0x10C
     u32 flags;           // offset 0x190
@@ -313,7 +313,7 @@ class AnimDesc : public ObjDesc {
 public:
     AnimDesc(ValueNode* vn);
     virtual ~AnimDesc(void);
-    virtual void Create(const PlacedObj* o);
+    virtual void Create(const PlacedObj* placed_obj);
     bool HasModel(void) const { return animModel != 0; }
     PlainValMatrix place;            // offset 0x10C
     const char* animModel;   // offset 0x13C
@@ -328,7 +328,7 @@ class SoundDesc : public ObjDesc {
 public:
     SoundDesc(void) : ObjDesc(0) {}
     virtual ~SoundDesc(void);
-    virtual void Create(const PlacedObj* o);
+    virtual void Create(const PlacedObj* placed_obj);
     virtual void Props(void* p, PlacedObj* o);
 };
 
@@ -395,25 +395,25 @@ int IsAnimInstFinished(void* anim);
 void DrawAnimInst(void* anim, TrackAnimObj* a);
 const VecMatrix* GetViewCamera(int view);  // the view camera (world.cpp's ViewState)
 int GetMaxStreamedAnims(void);
-void RegisterAnimObj(AnimObj* o);
+void RegisterAnimObj(AnimObj* anim_obj);
 void BeginModelQueue(void);
 void DrawAllTexPriorities(void);
 void fn_802C7AD4(void);
 PVec* GetLightDirection(void);
-f32 GetSquaredDistanceToCamera(const PVec* p);
+f32 GetSquaredDistanceToCamera(const PVec* point);
 void* BuildStaticCollisionTable(SolBuilder* b);
 void PhysTaskSetSolGroup(void*);
 SolFile* LoadSolFile(const char* name);
 void AddStaticShadow(const char* model, const PlainValMatrix* f, u32 mask, f32 extend, f32 cutoff);
-void RegisterShadowCaster(StaticObject* o);
+void RegisterShadowCaster(StaticObject* caster);
 void SpawnBigRing(const PlacedObj* o, f32 a);
-void AddManualFabric(const char* table, const PlacedObj* o);
+void AddManualFabric(const char* table, const PlacedObj* frame);
 Sound3D* Create3DSound(const char* name, int cls, const RVec3* vel, const PVec* pos);
 }
 
 // A new solid object, tagged for the allocator.
-inline StaticCollObject* NewSolObj(s32 id, s32 event, CollShape* shape, const PlainValMatrix* f, ValueNode* node) {
-    return new ("StaticObject") StaticCollObject(id, event, shape, f, node);
+inline StaticCollObject* NewSolObj(s32 id, s32 event, CollShape* shape, const PlainValMatrix* placement_frame, ValueNode* node) {
+    return new ("StaticObject") StaticCollObject(id, event, shape, placement_frame, node);
 }
 
 extern f32 __float_epsilon[];
@@ -440,10 +440,10 @@ SolBuilder* gTrackSolBuilder;
 s32 gNextSolObjectId;
 u8 gPlacedObjectAlternate;
 
-static inline void Lift(PlainValMatrix* f, f32 h) {
-    f->origin.x += f->basis.y.x * h;
-    f->origin.y += f->basis.y.y * h;
-    f->origin.z += f->basis.y.z * h;
+static inline void Lift(PlainValMatrix* placement_frame, f32 h) {
+    placement_frame->origin.x += placement_frame->basis.y.x * h;
+    placement_frame->origin.y += placement_frame->basis.y.y * h;
+    placement_frame->origin.z += placement_frame->basis.y.z * h;
 }
 
 static inline int IsSkipType(ValueNode* node) {
@@ -458,21 +458,21 @@ static inline int IsSkipType(ValueNode* node) {
     return 0;
 }
 
-static inline void StartAnim(TrackAnimObj* a) {
-    if (a->state != 1) {
-        int i = RandomIntInRange(0, 0, a->count);
-        InitializeAnimationInstance(a->anim, a->streams[i], 0.0f);
+static inline void StartAnim(TrackAnimObj* anim_obj) {
+    if (anim_obj->state != 1) {
+        int i = RandomIntInRange(0, 0, anim_obj->count);
+        InitializeAnimationInstance(anim_obj->anim, anim_obj->streams[i], 0.0f);
     } else {
-        InitializeAnimationInstance(a->anim, 0, 0.0f);
+        InitializeAnimationInstance(anim_obj->anim, 0, 0.0f);
     }
 }
 
-static inline int FacingMode(const PlainValMatrix* f, const PVec* axis) {
+static inline int FacingMode(const PlainValMatrix* object_frame, const PVec* axis) {
     PlainValMatrix* cam = GetCameraMatrix();
     PVec d;
-    d.x = f->origin.x - cam->origin.x;
-    d.y = f->origin.y - cam->origin.y;
-    d.z = f->origin.z - cam->origin.z;
+    d.x = object_frame->origin.x - cam->origin.x;
+    d.y = object_frame->origin.y - cam->origin.y;
+    d.z = object_frame->origin.z - cam->origin.z;
     int behind = PSVECDotProduct(&d, axis) < 0.0f;
     return (behind ? 0x10 : 0x20) | 1;
 }
@@ -482,13 +482,13 @@ extern "C" {
 int IsTrackObjDrawEnabled(void) { return 1; }
 
 // Make the basis right-handed.
-void FixRightHandedBasis(PlainValMatrix* f) {
+void FixRightHandedBasis(PlainValMatrix* object_frame) {
     PVec c;
-    PSVECCrossProduct(&f->basis.x, &f->basis.y, &c);
-    if (PSVECDotProduct(&c, &f->basis.z) < 0.0f) {
-        f->basis.x.x *= -1.0f;
-        f->basis.x.y *= -1.0f;
-        f->basis.x.z *= -1.0f;
+    PSVECCrossProduct(&object_frame->basis.x, &object_frame->basis.y, &c);
+    if (PSVECDotProduct(&c, &object_frame->basis.z) < 0.0f) {
+        object_frame->basis.x.x *= -1.0f;
+        object_frame->basis.x.y *= -1.0f;
+        object_frame->basis.x.z *= -1.0f;
     }
 }
 
@@ -500,77 +500,77 @@ int ReadValueForKey(ValueNode* node, const char* key, void* out, int size) {
     return r;
 }
 
-void ReadOFrameTransform(PlainValMatrix* f, ValueNode* node, const char* key) {
-    if (ReadValueForKey(node, key, f, sizeof(PlainValMatrix))) {
+void ReadOFrameTransform(PlainValMatrix* object_frame, ValueNode* node, const char* key) {
+    if (ReadValueForKey(node, key, object_frame, sizeof(PlainValMatrix))) {
         int i;
-        u32* w = (u32*)f;
+        u32* w = (u32*)object_frame;
         for (i = 0; i < 12; i++) {
             SwapWord(&w[i]);
         }
     } else {
-        f->basis.x.Set(node->GetVec3("basis_x"));
-        f->basis.y.Set(node->GetVec3("basis_y"));
-        f->basis.z.Set(node->GetVec3("basis_z"));
-        f->origin.Set(node->GetVec3("origin"));
+        object_frame->basis.x.Set(node->GetVec3("basis_x"));
+        object_frame->basis.y.Set(node->GetVec3("basis_y"));
+        object_frame->basis.z.Set(node->GetVec3("basis_z"));
+        object_frame->origin.Set(node->GetVec3("origin"));
     }
-    FixRightHandedBasis(f);
+    FixRightHandedBasis(object_frame);
 }
 }
 
-void ObjDesc::Read(PlacedObj* o, ValueNode* node) {
+void ObjDesc::Read(PlacedObj* placed_obj, ValueNode* node) {
     if (node->Has("unfloat_frame64")) {
-        ReadOFrameTransform(&o->frame, node, "unfloat_frame64");
-        Lift(&o->frame, drop);
+        ReadOFrameTransform(&placed_obj->frame, node, "unfloat_frame64");
+        Lift(&placed_obj->frame, drop);
     }
     if (node->Has("difficulty_level")) {
-        o->level = GetDifficultyLevelIndex(node->GetValue("difficulty_level"));
+        placed_obj->level = GetDifficultyLevelIndex(node->GetValue("difficulty_level"));
     } else {
-        o->level = GetDifficultyLevel();
+        placed_obj->level = GetDifficultyLevel();
     }
-    o->node = node;
+    placed_obj->node = node;
 }
 
 extern "C" {
 
-void CalculateDropHeight(ValueNode* node, ObjDesc* d) {
-    if (d->model[0]) {
-        ModelInfo* info = (ModelInfo*)LoadModelInfo(d->model);
-        d->drop = 0.0254f + -info->box[2];
+void CalculateDropHeight(ValueNode* node, ObjDesc* object_desc) {
+    if (object_desc->model[0]) {
+        ModelInfo* info = (ModelInfo*)LoadModelInfo(object_desc->model);
+        object_desc->drop = 0.0254f + -info->box[2];
         ReleaseModelInfo(info);
     } else {
-        d->drop = 0.0f;
+        object_desc->drop = 0.0f;
     }
-    d->drop = node->GetFloat("drop_height", d->drop);
+    object_desc->drop = node->GetFloat("drop_height", object_desc->drop);
 }
 
-int InitializeFrameFromLocal(PlainValMatrix* f, ValueNode* node, const PlainValMatrix* parent) {
-    ValueNode* lf = node->FindChild("local_frame");
-    if (lf) {
-        ReadOFrameTransform(f, lf, "frame64");
+int InitializeFrameFromLocal(PlainValMatrix* object_frame, ValueNode* node, const PlainValMatrix* parent) {
+    ValueNode* local_frame = node->FindChild("local_frame");
+    if (local_frame) {
+        ReadOFrameTransform(object_frame, local_frame, "frame64");
     } else {
-        f->Identity();
+        object_frame->Identity();
     }
     if (parent) {
-        TransformPointByMtx(&f->origin, &f->origin, parent);
-        Mat3Mul(&f->basis, &f->basis, &parent->basis);
+        TransformPointByMtx(&object_frame->origin, &object_frame->origin, parent);
+        Mat3Mul(&object_frame->basis, &object_frame->basis, &parent->basis);
     }
-    return lf || parent;
+    return local_frame || parent;
 }
 
-void ParseShadowDescriptor(ShadowDesc* s, ValueNode* node) {
-    s->model = node->GetValue("model");
-    s->extend = node->GetFloat("extend_dist");
-    s->cutoff = node->GetFloat("cutoff_dist");
+void ParseShadowDescriptor(ShadowDesc* shadow_desc, ValueNode* node) {
+    shadow_desc->model = node->GetValue("model");
+    shadow_desc->extend = node->GetFloat("extend_dist");
+    shadow_desc->cutoff = node->GetFloat("cutoff_dist");
     int n = 0;
     for (int i = 0; node->GetChildAt(i); i++) {
-        ValueNode* c = node->GetChildAt(i);
-        if (strcasecmp(c->GetName(), "group") == 0) {
-            s->groups[n].normal.Set(c->GetVec3("normal"));
-            s->groups[n].id = c->GetIntValue("id");
+        ValueNode* group_node = node->GetChildAt(i);
+        if (strcasecmp(group_node->GetName(), "group") == 0) {
+            shadow_desc->groups[n].normal.Set(group_node->GetVec3("normal"));
+            shadow_desc->groups[n].id = group_node->GetIntValue("id");
             n++;
         }
     }
-    s->count = n;
+    shadow_desc->count = n;
 }
 
 int IsCompositeType(const char* type) { return strcasecmp(type, "composite") == 0; }
@@ -596,29 +596,29 @@ static const ReaderList sReaders = {{
 ObjDesc* ParseObjectDescription(ValueNode* node, const PlainValMatrix* parent, int named) {
     const char* type = node->GetValue("type");
     ReaderList readers = sReaders;
-    ObjDesc* d = 0;
+    ObjDesc* object_desc = 0;
     u32 i;
     for (i = 0; i < 4; i++) {
         if (!readers.r[i].match || readers.r[i].match(type)) {
-            d = readers.r[i].read(node);
+            object_desc = readers.r[i].read(node);
             break;
         }
     }
     if (!IsCompositeType(type)) {
-        SafeStrCopy(d->model, node->GetValue("model"), sizeof(d->model));
-        d->hasFrame = InitializeFrameFromLocal(&d->frame, node, parent);
-        CalculateDropHeight(node, d);
-        d->forbidden = node->GetBool("forbidden_in_objects_file", 0);
+        SafeStrCopy(object_desc->model, node->GetValue("model"), sizeof(object_desc->model));
+        object_desc->hasFrame = InitializeFrameFromLocal(&object_desc->frame, node, parent);
+        CalculateDropHeight(node, object_desc);
+        object_desc->forbidden = node->GetBool("forbidden_in_objects_file", 0);
         if (node->FindChild("shadow")) {
-            ParseShadowDescriptor(&d->shadow, node->FindChild("shadow"));
+            ParseShadowDescriptor(&object_desc->shadow, node->FindChild("shadow"));
         }
     } else {
-        d->drop = node->GetFloat("drop_height", d->drop);
+        object_desc->drop = node->GetFloat("drop_height", object_desc->drop);
     }
     if (named) {
-        SafeStrCopy(d->name, node->GetValue("name"), sizeof(d->name));
+        SafeStrCopy(object_desc->name, node->GetValue("name"), sizeof(object_desc->name));
     }
-    return d;
+    return object_desc;
 }
 
 inline AnimDesc::AnimDesc(ValueNode* vn) : ObjDesc(0) {
@@ -642,38 +642,38 @@ ObjDesc* CreateAnimDesc(ValueNode* node) { return new ("AnimDI") AnimDesc(node);
 ObjDesc* CreateSoundDescriptor(ValueNode* vn) { return new ("SoundDI") SoundDesc; }
 
 int IsTypeInSkipList(ValueNode* node);
-int ParseObstacleData(ObstacleDesc* d, ValueNode* node);
+int ParseObstacleData(ObstacleDesc* obstacle_desc, ValueNode* node);
 
-static inline void ReadObstacle(ObstacleObjDesc* d, ValueNode* node) {
-    d->flags = 0;
-    d->phys.tag = 0;
-    ParseObstacleData(&d->phys, node);
+static inline void ReadObstacle(ObstacleObjDesc* obstacle_desc, ValueNode* node) {
+    obstacle_desc->flags = 0;
+    obstacle_desc->phys.tag = 0;
+    ParseObstacleData(&obstacle_desc->phys, node);
     if (!IsTypeInSkipList(node)) {
-        d->flags |= 4;
+        obstacle_desc->flags |= 4;
     }
     if (node->GetBool("facing_test", 0)) {
-        d->flags |= 1;
+        obstacle_desc->flags |= 1;
     }
     if (node->GetBool("refloat_on_load", 0)) {
-        d->flags |= 0x100;
+        obstacle_desc->flags |= 0x100;
     }
     if (node->GetBool("facing_x_test", 0)) {
-        d->flags |= 0x20;
+        obstacle_desc->flags |= 0x20;
     }
     if (node->GetBool("fabric", 0)) {
-        d->flags |= 0x40;
-        d->effect = node->GetValue("effect");
+        obstacle_desc->flags |= 0x40;
+        obstacle_desc->effect = node->GetValue("effect");
     } else {
-        d->effect = "";
+        obstacle_desc->effect = "";
     }
     if (node->GetBool("draw_last", 0)) {
-        d->flags |= 0x80;
+        obstacle_desc->flags |= 0x80;
     }
     if (node->GetBool("onesided", 0)) {
-        d->flags |= 0x200;
+        obstacle_desc->flags |= 0x200;
     }
-    d->event = node->GetInt("sobj_event", -1);
-    d->props = node->FindChild("default_properties");
+    obstacle_desc->event = node->GetInt("sobj_event", -1);
+    obstacle_desc->props = node->FindChild("default_properties");
 }
 
 inline ObstacleObjDesc::ObstacleObjDesc(ValueNode* node) { ReadObstacle(this, node); }
@@ -707,98 +707,98 @@ static inline u32 FindShape(ValueNode* node) {
     return i;
 }
 
-static inline void ReadShape(ObstacleDesc* d, ValueNode* node) {
+static inline void ReadShape(ObstacleDesc* obstacle_desc, ValueNode* node) {
     u32 i = FindShape(node);
-    d->kind = i;
+    obstacle_desc->kind = i;
     switch (i) {
     case kObstBall:
     case kObstSoBall:
     case kObstDoBall:
     case kObstStaticSphere:
-        d->shape.f[0] = node->GetFloat("rad");
+        obstacle_desc->shape.f[0] = node->GetFloat("rad");
         break;
     case kObstBox1:
     case kObstBox2:
     case kObstWedge:
     case kObstWall:
     case kObstSoWall:
-        d->shape.f[0] = node->GetFloat("dx");
-        d->shape.f[1] = node->GetFloat("dy");
-        d->shape.f[2] = node->GetFloat("dz");
+        obstacle_desc->shape.f[0] = node->GetFloat("dx");
+        obstacle_desc->shape.f[1] = node->GetFloat("dy");
+        obstacle_desc->shape.f[2] = node->GetFloat("dz");
         break;
     case kObstCone:
-        d->shape.f[0] = node->GetFloat("bottom_rad");
-        d->shape.f[1] = node->GetFloat("top_rad");
-        d->shape.f[2] = node->GetFloat("hit");
+        obstacle_desc->shape.f[0] = node->GetFloat("bottom_rad");
+        obstacle_desc->shape.f[1] = node->GetFloat("top_rad");
+        obstacle_desc->shape.f[2] = node->GetFloat("hit");
         break;
     case kObstHorse:
-        d->shape.f[0] = node->GetFloat("hit");
-        d->shape.f[1] = node->GetFloat("wid");
-        d->shape.f[2] = node->GetFloat("len");
+        obstacle_desc->shape.f[0] = node->GetFloat("hit");
+        obstacle_desc->shape.f[1] = node->GetFloat("wid");
+        obstacle_desc->shape.f[2] = node->GetFloat("len");
         break;
     case kObstBarrel:
     case kObstPost:
-        d->shape.f[0] = node->GetFloat("rad");
-        d->shape.f[1] = node->GetFloat("hit");
+        obstacle_desc->shape.f[0] = node->GetFloat("rad");
+        obstacle_desc->shape.f[1] = node->GetFloat("hit");
         break;
     case kObstRing:
-        d->shape.f[0] = node->GetFloat("inner_rad");
-        d->shape.f[1] = node->GetFloat("ring_rad");
+        obstacle_desc->shape.f[0] = node->GetFloat("inner_rad");
+        obstacle_desc->shape.f[1] = node->GetFloat("ring_rad");
         break;
     case kObstPolyhedra:
-        SafeStrCopy(d->shape.name, node->GetString("phys_model", ""), 16);
-        if (!d->shape.name[0]) {
+        SafeStrCopy(obstacle_desc->shape.name, node->GetString("phys_model", ""), 16);
+        if (!obstacle_desc->shape.name[0]) {
             char* dot;
-            SafeStrCopy(d->shape.name, node->GetString("model", ""), 16);
-            dot = strrchr(d->shape.name, '.');
+            SafeStrCopy(obstacle_desc->shape.name, node->GetString("model", ""), 16);
+            dot = strrchr(obstacle_desc->shape.name, '.');
             if (dot) {
                 *dot = 0;
-                StrNCat(d->shape.name, ".pln", 16);
+                StrNCat(obstacle_desc->shape.name, ".pln", 16);
             }
         }
         break;
     case kObstPhysMesh:
-        SafeStrCopy(d->shape.name, node->GetString("phys_model", ""), 16);
-        if (!d->shape.name[0]) {
+        SafeStrCopy(obstacle_desc->shape.name, node->GetString("phys_model", ""), 16);
+        if (!obstacle_desc->shape.name[0]) {
             char* dot;
-            SafeStrCopy(d->shape.name, node->GetString("model", ""), 16);
-            dot = strrchr(d->shape.name, '.');
+            SafeStrCopy(obstacle_desc->shape.name, node->GetString("model", ""), 16);
+            dot = strrchr(obstacle_desc->shape.name, '.');
             if (dot) {
                 *dot = 0;
-                StrNCat(d->shape.name, ".msh", 16);
+                StrNCat(obstacle_desc->shape.name, ".msh", 16);
             }
         }
         break;
     case kObstBarrier: {
         u8* m = (u8*)LoadModelInfo(node->GetValue("model"));
-        memcpy(&d->shape, m + 0x2C, 0x1C);
-        d->shape.f[6] = node->GetFloat("front_top_z_adjust", 0.0f);
+        memcpy(&obstacle_desc->shape, m + 0x2C, 0x1C);
+        obstacle_desc->shape.f[6] = node->GetFloat("front_top_z_adjust", 0.0f);
         ReleaseModelInfo(m);
         break;
     }
     case kObstWobble:
-        d->shape.f[0] = node->GetFloat("rad");
-        d->shape.f[1] = node->GetFloat("hit");
+        obstacle_desc->shape.f[0] = node->GetFloat("rad");
+        obstacle_desc->shape.f[1] = node->GetFloat("hit");
         break;
     case kObstTube:
     case kObstDoTube:
     case kObstSoTube:
-        d->shape.f[0] = node->GetFloat("rad");
-        d->shape.f[1] = node->GetFloat("len");
-        d->shape.f[2] = 9.81f * node->GetFloat("rolling_linear_decel_g", 0.0f);
+        obstacle_desc->shape.f[0] = node->GetFloat("rad");
+        obstacle_desc->shape.f[1] = node->GetFloat("len");
+        obstacle_desc->shape.f[2] = 9.81f * node->GetFloat("rolling_linear_decel_g", 0.0f);
         break;
     case kObstTorch: {
-        d->shape.f[0] = node->GetFloat("dx");
-        d->shape.f[1] = node->GetFloat("dy");
-        d->shape.f[2] = node->GetFloat("dz");
-        ((PVec*)&d->shape.f[3])->Set(node->GetVec3("fire_offset"));
+        obstacle_desc->shape.f[0] = node->GetFloat("dx");
+        obstacle_desc->shape.f[1] = node->GetFloat("dy");
+        obstacle_desc->shape.f[2] = node->GetFloat("dz");
+        ((PVec*)&obstacle_desc->shape.f[3])->Set(node->GetVec3("fire_offset"));
         break;
     }
     case kObstCornerBall: {
-        SafeStrCopy(&d->shape.name[0x14], node->GetValue("model"), 16);
-        d->shape.f[0] = node->GetFloat("rad");
-        d->shape.f[1] = node->GetFloat("y_rad", d->shape.f[0]);
-        ((PVec*)&d->shape.f[2])->Set(node->GetVec3("offset"));
+        SafeStrCopy(&obstacle_desc->shape.name[0x14], node->GetValue("model"), 16);
+        obstacle_desc->shape.f[0] = node->GetFloat("rad");
+        obstacle_desc->shape.f[1] = node->GetFloat("y_rad", obstacle_desc->shape.f[0]);
+        ((PVec*)&obstacle_desc->shape.f[2])->Set(node->GetVec3("offset"));
         break;
     }
     }
@@ -806,29 +806,29 @@ static inline void ReadShape(ObstacleDesc* d, ValueNode* node) {
 
 extern "C" {
 
-int ParseObstacleData(ObstacleDesc* d, ValueNode* node) {
+int ParseObstacleData(ObstacleDesc* obstacle_desc, ValueNode* node) {
     if (!IsSkipType(node)) {
-        d->tag = 'OBST';
-        d->size = sizeof(ObstacleDesc);
-        d->flags = 0;
+        obstacle_desc->tag = 'OBST';
+        obstacle_desc->size = sizeof(ObstacleDesc);
+        obstacle_desc->flags = 0;
         if (node->Has("collide_ground")) {
             if (node->GetBoolValue("collide_ground")) {
-                d->flags |= 4;
+                obstacle_desc->flags |= 4;
             } else {
-                d->flags |= 8;
+                obstacle_desc->flags |= 8;
             }
         }
-        d->node = 0;
-        d->mass = node->GetFloat("mass", 1000.0f);
-        d->inertia[0] = node->GetFloat("mx", 10000.0f);
-        d->inertia[1] = node->GetFloat("my", 10000.0f);
-        d->inertia[2] = node->GetFloat("mz", 10000.0f);
-        d->surface = node->Has("surf_type") ? GetSurfaceTypeId(node->GetValue("surf_type")) : 100;
-        d->friction = node->GetFloat("friction", 1.0f);
-        ReadShape(d, node);
+        obstacle_desc->node = 0;
+        obstacle_desc->mass = node->GetFloat("mass", 1000.0f);
+        obstacle_desc->inertia[0] = node->GetFloat("mx", 10000.0f);
+        obstacle_desc->inertia[1] = node->GetFloat("my", 10000.0f);
+        obstacle_desc->inertia[2] = node->GetFloat("mz", 10000.0f);
+        obstacle_desc->surface = node->Has("surf_type") ? GetSurfaceTypeId(node->GetValue("surf_type")) : 100;
+        obstacle_desc->friction = node->GetFloat("friction", 1.0f);
+        ReadShape(obstacle_desc, node);
         return 1;
     }
-    d->tag = 0;
+    obstacle_desc->tag = 0;
     return 0;
 }
 }
@@ -852,38 +852,38 @@ ObjDesc::ObjDesc(void) {
 extern "C" {
 
 ObjDesc* ParseObjectChildren(ValueNode* node) {
-    PlainValMatrix f;
+    PlainValMatrix parent_frame;
     const PlainValMatrix* parent = 0;
     ObjDesc* list;
-    ValueNode* c;
+    ValueNode* child;
     int i;
-    if (InitializeFrameFromLocal(&f, node, 0)) {
-        parent = &f;
+    if (InitializeFrameFromLocal(&parent_frame, node, 0)) {
+        parent = &parent_frame;
     }
     list = 0;
     i = 0;
-    while ((c = node->GetChildAt(i)) != 0) {
-        if (strcmp(c->GetName(), "object") == 0) {
-            ObjDesc* d = ParseObjectDescription(c, parent, 0);
-            d->sibling = list;
-            list = d;
+    while ((child = node->GetChildAt(i)) != 0) {
+        if (strcmp(child->GetName(), "object") == 0) {
+            ObjDesc* object_desc = ParseObjectDescription(child, parent, 0);
+            object_desc->sibling = list;
+            list = object_desc;
         }
         i++;
     }
     return list;
 }
 
-void AddObjDesc(ObjDesc** list, ObjDesc* d);
+void AddObjDesc(ObjDesc** list, ObjDesc* object_desc);
 
 ObjDesc* RegisterObjDesc(ValueNode* node) {
-    ObjDesc* d = ParseObjectDescription(node, 0, 1);
-    AddObjDesc(&gObjDescs, d);
-    return d;
+    ObjDesc* object_desc = ParseObjectDescription(node, 0, 1);
+    AddObjDesc(&gObjDescs, object_desc);
+    return object_desc;
 }
 
-void AddObjDesc(ObjDesc** list, ObjDesc* d) {
-    d->next = *list;
-    *list = d;
+void AddObjDesc(ObjDesc** list, ObjDesc* object_desc) {
+    object_desc->next = *list;
+    *list = object_desc;
 }
 
 int IsDynoNode(ValueNode* node) { return strcasecmp(node->GetName(), "dyno") == 0; }
@@ -895,12 +895,12 @@ void LoadClassFile(const char* fmt, ...) {
     va_list ap;
     va_start(ap, fmt);
     vsprintf(buf, fmt, ap);
-    ClassFile* e = new ("class_file") ClassFile(buf);
-    if (e->table) {
-        e->next = gClassFiles;
-        gClassFiles = e;
+    ClassFile* class_file = new ("class_file") ClassFile(buf);
+    if (class_file->table) {
+        class_file->next = gClassFiles;
+        gClassFiles = class_file;
     } else {
-        delete e;
+        delete class_file;
     }
 }
 
@@ -928,87 +928,87 @@ ValueNode* FindDynoNode(const char* name) { return FindNamedValueNode(IsDynoNode
 ValueNode* FindObjectPropertiesNode(const char* name) { return FindNamedValueNode(IsObjectPropertiesNode, name); }
 
 ObjDesc* FindOrCreateObjDesc(const char* name) {
-    ObjDesc* d;
-    for (d = gObjDescs; d; d = d->next) {
-        if (strcasecmp(name, d->name) == 0) {
+    ObjDesc* object_desc;
+    for (object_desc = gObjDescs; object_desc; object_desc = object_desc->next) {
+        if (strcasecmp(name, object_desc->name) == 0) {
             break;
         }
     }
-    if (!d) {
-        d = RegisterObjDesc(FindDynoNode(name));
+    if (!object_desc) {
+        object_desc = RegisterObjDesc(FindDynoNode(name));
     }
-    return d;
+    return object_desc;
 }
 
-void CreatePlacedObject(ObjDesc* d, const PlacedObj* parent, u32 flags) {
+void CreatePlacedObject(ObjDesc* object_desc, const PlacedObj* parent, u32 flags) {
     if (flags & 2) {
-        u32 f;
-        ObjDesc* c;
-        f = d->sibling != 0;
+        u32 placement_flags;
+        ObjDesc* sibling_desc;
+        placement_flags = object_desc->sibling != 0;
         bool odd = !gPlacedObjectAlternate;
         gPlacedObjectAlternate = odd;
         if (odd) {
-            f |= 2;
+            placement_flags |= 2;
         }
-        for (c = d; c; c = c->sibling) {
-            PlacedObj p;
-            TransformPointByMtx(&p.frame.origin, &c->frame.origin, &parent->frame);
-            Mat3Mul(&p.frame.basis, &c->frame.basis, (const Mat3*)parent);
+        for (sibling_desc = object_desc; sibling_desc; sibling_desc = sibling_desc->sibling) {
+            PlacedObj placed_obj;
+            TransformPointByMtx(&placed_obj.frame.origin, &sibling_desc->frame.origin, &parent->frame);
+            Mat3Mul(&placed_obj.frame.basis, &sibling_desc->frame.basis, (const Mat3*)parent);
             ValueNode* node = parent->node;
-            p.flags = f;
-            p.node = node;
-            c->Create(&p);
+            placed_obj.flags = placement_flags;
+            placed_obj.node = node;
+            sibling_desc->Create(&placed_obj);
         }
     }
     if (flags & 1) {
-        OnObjectPlaced(d, (PlacedObj*)parent);
+        OnObjectPlaced(object_desc, (PlacedObj*)parent);
     }
 }
 
 void CreateDynamicObject(ValueNode* node, u32 flags) {
     const char* name = node->GetValue("dyno");
-    ObjDesc* d = FindOrCreateObjDesc(name);
-    PlacedObj p;
-    d->Read(&p, node);
-    if (d->forbidden && !(flags & 4)) {
-        GamePanic("eventwob: Someone tried to create a \"%s\", which is not allowed.", d);
+    ObjDesc* object_desc = FindOrCreateObjDesc(name);
+    PlacedObj placed_obj;
+    object_desc->Read(&placed_obj, node);
+    if (object_desc->forbidden && !(flags & 4)) {
+        GamePanic("eventwob: Someone tried to create a \"%s\", which is not allowed.", object_desc);
     }
-    if (p.level != GetDifficultyLevel()) {
+    if (placed_obj.level != GetDifficultyLevel()) {
         DebugPrint("eventwob: rejecting a \"%s\" based on difficulty level", name);
     } else if (gInvincibilityTokensDisabled && strcmp(name, "Star") == 0) {
         DebugPrint("eventwob: rejecting \"%s\" because invincibility tokens are disabled", name);
     } else {
-        CreatePlacedObject(d, &p, flags);
+        CreatePlacedObject(object_desc, &placed_obj, flags);
     }
 }
 
 void ProcessObjectChildren(ValueNode* node, u32 flags) {
-    ValueNode* c;
+    ValueNode* child;
     int i = 0;
-    while ((c = node->GetChildAt(i)) != 0) {
-        if (strcasecmp(c->GetName(), "object") == 0) {
-            CreateDynamicObject(c, flags);
+    while ((child = node->GetChildAt(i)) != 0) {
+        if (strcasecmp(child->GetName(), "object") == 0) {
+            CreateDynamicObject(child, flags);
         }
         i++;
     }
 }
 
-void DeleteSiblingObjects(ObjDesc* d) {
-    ObjDesc* c = d->sibling;
-    while (c) {
-        ObjDesc* n = c->sibling;
-        delete c;
-        c = n;
+void DeleteSiblingObjects(ObjDesc* object_desc) {
+    ObjDesc* sibling_desc = object_desc->sibling;
+    while (sibling_desc) {
+        ObjDesc* next_sibling = sibling_desc->sibling;
+        delete sibling_desc;
+        sibling_desc = next_sibling;
     }
 }
 
 void FreeObjDescs(ObjDesc** list) {
-    ObjDesc* c = *list;
-    while (c) {
-        DeleteSiblingObjects(c);
-        ObjDesc* n = c->next;
-        delete c;
-        c = n;
+    ObjDesc* object_desc = *list;
+    while (object_desc) {
+        DeleteSiblingObjects(object_desc);
+        ObjDesc* next_desc = object_desc->next;
+        delete object_desc;
+        object_desc = next_desc;
     }
     *list = 0;
 }
@@ -1067,19 +1067,19 @@ void CountAndSortStaticObjects(void) {
     }
 }
 
-int UpdateStaticObjectVisibility(ObjMsg* m) {
+int UpdateStaticObjectVisibility(ObjMsg* visibility_msg) {
     if (gSortedStaticObjects) {
         int lo = 0;
         int hi = gStaticObjectCount - 1;
         while (lo <= hi) {
             int mid = (lo + hi) / 2;
-            StaticOb* o = gSortedStaticObjects[mid];
-            if (m->id > o->id) {
+            StaticOb* object = gSortedStaticObjects[mid];
+            if (visibility_msg->id > object->id) {
                 lo = mid + 1;
-            } else if (m->id < o->id) {
+            } else if (visibility_msg->id < object->id) {
                 hi = mid - 1;
             } else {
-                o->visible = m->visible;
+                object->visible = visibility_msg->visible;
                 return 8;
             }
         }
@@ -1087,15 +1087,15 @@ int UpdateStaticObjectVisibility(ObjMsg* m) {
     return 8;
 }
 
-int AllPlayerVehiclesFlagged(RaceDesc* r) {
-    RaceSlot* s;
+int AllPlayerVehiclesFlagged(RaceDesc* race) {
+    RaceSlot* slot;
     int found = 0;
-    RaceSlotList* list = &r->list;
-    s = list->slots;
-    for (int i = 0; i < list->count; s++, i++) {
-        if (s->type == kCarPlayer) {
+    RaceSlotList* list = &race->list;
+    slot = list->slots;
+    for (int i = 0; i < list->count; slot++, i++) {
+        if (slot->type == kCarPlayer) {
             found = 1;
-            if (!(FindVehicle(s->vehicle)->flags & 4)) {
+            if (!(FindVehicle(slot->vehicle)->flags & 4)) {
                 return 0;
             }
         }
@@ -1103,10 +1103,10 @@ int AllPlayerVehiclesFlagged(RaceDesc* r) {
     return found;
 }
 
-void InitTrackObjects(RaceDesc* r) {
+void InitTrackObjects(RaceDesc* race) {
     gObjDescs = 0;
     LoadClassFile("race.res/obstacle.val");
-    LoadClassFile("%s.trk/obstacle.val", r);
+    LoadClassFile("%s.trk/obstacle.val", race);
     LoadClassFile("trackwob.val");
     LoadClassFile("treeclass.val");
     gStaticObList = 0;
@@ -1114,14 +1114,14 @@ void InitTrackObjects(RaceDesc* r) {
     gStaticObjects = 0;
     gSortedStaticObjects = 0;
     gStaticObjectCount = 0;
-    gInvincibilityTokensDisabled = AllPlayerVehiclesFlagged(r);
+    gInvincibilityTokensDisabled = AllPlayerVehiclesFlagged(race);
     gNextObjectHandle = -20000;
     gTrackSolBuilder = new ("SolBuilder") SolBuilder;
     gNextSolObjectId = 10000;
     gStreamedAnimCount = 0;
     gAnimObjectProperties = FindObjectPropertiesNode("anim");
     gObstacleSoundProps = FindObjectPropertiesNode(ObstacleSoundKey());
-    fn_8020401C(r);
+    fn_8020401C(race);
     RegisterEventHandler(UpdateStaticObjectVisibility, 0xC);
 }
 
@@ -1149,57 +1149,57 @@ void ShutdownTrackObjects(void) {
 }
 
 void DeleteStaticObList(StaticOb** list) {
-    StaticOb* c = *list;
-    while (c) {
-        StaticOb* n = c->next;
-        delete c;
-        c = n;
+    StaticOb* object = *list;
+    while (object) {
+        StaticOb* next_object = object->next;
+        delete object;
+        object = next_object;
     }
     *list = 0;
 }
 
 void ClearAnimationObjectList(TrackAnimObj** list) {
-    TrackAnimObj* c = *list;
-    while (c) {
-        TrackAnimObj* n = c->next;
-        delete c;
-        c = n;
+    TrackAnimObj* anim_obj = *list;
+    while (anim_obj) {
+        TrackAnimObj* next_object = anim_obj->next;
+        delete anim_obj;
+        anim_obj = next_object;
     }
     *list = 0;
 }
 
 void DeleteClassFileList(ClassFile** list) {
-    ClassFile* c = *list;
-    while (c) {
-        ClassFile* n = c->next;
-        delete c;
-        c = n;
+    ClassFile* class_file = *list;
+    while (class_file) {
+        ClassFile* next_file = class_file->next;
+        delete class_file;
+        class_file = next_file;
     }
     *list = 0;
 }
 
 void ClearSoundList(EWSound** list) {
-    EWSound* c = *list;
-    while (c) {
-        EWSound* n = c->next;
-        delete c;
-        c = n;
+    EWSound* sound = *list;
+    while (sound) {
+        EWSound* next_sound = sound->next;
+        delete sound;
+        sound = next_sound;
     }
     *list = 0;
 }
 
 void ResetTrackObjects(void) {
-    StaticOb* o;
-    TrackAnimObj* a;
-    for (o = gStaticObList; o; o = o->next) {
-        o->visible = 1;
+    StaticOb* object;
+    TrackAnimObj* anim_obj;
+    for (object = gStaticObList; object; object = object->next) {
+        object->visible = 1;
     }
-    for (o = gStaticObjects; o; o = o->next) {
-        o->visible = 1;
+    for (object = gStaticObjects; object; object = object->next) {
+        object->visible = 1;
     }
-    for (a = gTrackAnimObjects; a; a = a->next) {
-        if (a->count > 0) {
-            StartAnim(a);
+    for (anim_obj = gTrackAnimObjects; anim_obj; anim_obj = anim_obj->next) {
+        if (anim_obj->count > 0) {
+            StartAnim(anim_obj);
         }
     }
 }
@@ -1210,48 +1210,48 @@ void fn_801FA298(void*) {
     }
 }
 
-static inline int IsLive(TrackAnimObj* a, int near) { return a->live && near; }
+static inline int IsLive(TrackAnimObj* anim_obj, int near) { return anim_obj->live && near; }
 
 void UpdateTrackAnimsAndSounds(void) {
     Sound3D* snd;
     f32 dt = GetWorldFrameTime();
-    TrackAnimObj* a;
-    EWSound* s;
-    for (a = gTrackAnimObjects; a; a = a->next) {
-        int near = PSVECSquareDistance(&GetViewCamera(0)->origin, &a->frame.origin) < a->liveRad2;
+    TrackAnimObj* anim_obj;
+    EWSound* event_sound;
+    for (anim_obj = gTrackAnimObjects; anim_obj; anim_obj = anim_obj->next) {
+        int near = PSVECSquareDistance(&GetViewCamera(0)->origin, &anim_obj->frame.origin) < anim_obj->liveRad2;
         int act;
-        int state = a->state;
+        int state = anim_obj->state;
         if (state != 2) {
             act = 0;
-            if (IsLive(a, near) && a->tag == gTrackObjectViewTags.view) {
+            if (IsLive(anim_obj, near) && anim_obj->tag == gTrackObjectViewTags.view) {
                 act = 1;
             }
             switch (state) {
             case 0:
                 if (!act) {
                     gStreamedAnimCount--;
-                    a->state = 1;
-                    StartAnim(a);
+                    anim_obj->state = 1;
+                    StartAnim(anim_obj);
                 }
                 break;
             case 1:
                 if (act && gStreamedAnimCount < GetMaxStreamedAnims()) {
                     gStreamedAnimCount++;
-                    a->state = 0;
-                    StartAnim(a);
+                    anim_obj->state = 0;
+                    StartAnim(anim_obj);
                 }
                 break;
             }
         }
-        LoadAnimationFrameData(a->anim, dt);
-        if (a->count > 1 && IsAnimInstFinished(a->anim)) {
-            StartAnim(a);
+        LoadAnimationFrameData(anim_obj->anim, dt);
+        if (anim_obj->count > 1 && IsAnimInstFinished(anim_obj->anim)) {
+            StartAnim(anim_obj);
         }
     }
-    for (s = gEWSounds; s; s = s->next) {
-        snd = s->snd;
+    for (event_sound = gEWSounds; event_sound; event_sound = event_sound->next) {
+        snd = event_sound->snd;
         if (snd) {
-            if (s->tag == gTrackObjectViewTags.view) {
+            if (event_sound->tag == gTrackObjectViewTags.view) {
                 snd->stop = 0;
                 snd->loop = 1;
                 snd->start = 1;
@@ -1265,16 +1265,16 @@ void UpdateTrackAnimsAndSounds(void) {
 }
 
 void DrawTrackObjects(void) {
-    StaticOb* o;
-    TrackAnimObj* a;
-    for (o = gStaticObjects; o; o = o->next) {
-        if (!o->one_sided && o->visible && IsTrackObjDrawEnabled()) {
-            DrawModelMasked(o->model, o->vol ? o->vol : &o->frame, -1, -15);
+    StaticOb* object;
+    TrackAnimObj* anim_obj;
+    for (object = gStaticObjects; object; object = object->next) {
+        if (!object->one_sided && object->visible && IsTrackObjDrawEnabled()) {
+            DrawModelMasked(object->model, object->vol ? object->vol : &object->frame, -1, -15);
         }
     }
-    for (a = gTrackAnimObjects; a; a = a->next) {
-        if (IsTrackObjDrawEnabled() && a->tag == gTrackObjectViewTags.view) {
-            DrawAnimInst(a->anim, a);
+    for (anim_obj = gTrackAnimObjects; anim_obj; anim_obj = anim_obj->next) {
+        if (IsTrackObjDrawEnabled() && anim_obj->tag == gTrackObjectViewTags.view) {
+            DrawAnimInst(anim_obj->anim, anim_obj);
         }
     }
 }
@@ -1286,11 +1286,11 @@ void DrawOneSidedAnimObjects(void) {
         mode = 1;
     }
     int old = SwapCullMode(mode);
-    StaticObject* s;
+    StaticObject* object;
     BeginModelQueue();
-    for (s = gStaticObjectList; s; s = s->next) {
-        if (s->one_sided && IsTrackObjDrawEnabled()) {
-            DrawModelMasked(s->model, &s->frame, -1, -15);
+    for (object = gStaticObjectList; object; object = object->next) {
+        if (object->one_sided && IsTrackObjDrawEnabled()) {
+            DrawModelMasked(object->model, &object->frame, -1, -15);
         }
     }
     DrawAllTexPriorities();
@@ -1299,10 +1299,10 @@ void DrawOneSidedAnimObjects(void) {
 }
 
 void DrawStaticObList(void) {
-    StaticOb* o;
-    for (o = gStaticObList; o; o = o->next) {
-        if (!o->one_sided && o->visible && IsTrackObjDrawEnabled()) {
-            DrawModelMasked(o->model, o->vol ? o->vol : &o->frame, -1, -15);
+    StaticOb* object;
+    for (object = gStaticObList; object; object = object->next) {
+        if (!object->one_sided && object->visible && IsTrackObjDrawEnabled()) {
+            DrawModelMasked(object->model, object->vol ? object->vol : &object->frame, -1, -15);
         }
     }
 }
@@ -1314,11 +1314,11 @@ void DrawOneSidedStaticObjects(void) {
         mode = 1;
     }
     int old = SwapCullMode(mode);
-    StaticOb* o;
+    StaticOb* object;
     BeginModelQueue();
-    for (o = gStaticObList; o; o = o->next) {
-        if (o->one_sided && o->visible && IsTrackObjDrawEnabled()) {
-            DrawModelMasked(o->model, o->vol ? o->vol : &o->frame, -1, -15);
+    for (object = gStaticObList; object; object = object->next) {
+        if (object->one_sided && object->visible && IsTrackObjDrawEnabled()) {
+            DrawModelMasked(object->model, object->vol ? object->vol : &object->frame, -1, -15);
         }
     }
     DrawAllTexPriorities();
@@ -1326,23 +1326,23 @@ void DrawOneSidedStaticObjects(void) {
     SwapCullMode(old);
 }
 
-void PlaceObjectWithLift(const char* name, const PlainValMatrix* f, ValueNode* node) {
-    PlacedObj p;
-    p.frame = *f;
-    p.node = node;
-    ObjDesc* d = FindOrCreateObjDesc(name);
-    Lift(&p.frame, d->drop);
-    CreatePlacedObject(d, &p, 2);
+void PlaceObjectWithLift(const char* name, const PlainValMatrix* placement_frame, ValueNode* node) {
+    PlacedObj placed_obj;
+    placed_obj.frame = *placement_frame;
+    placed_obj.node = node;
+    ObjDesc* object_desc = FindOrCreateObjDesc(name);
+    Lift(&placed_obj.frame, object_desc->drop);
+    CreatePlacedObject(object_desc, &placed_obj, 2);
 }
 
-PlainValMatrix* AddSolObj(CollShape* shape, const PlainValMatrix* f, s32 event) {
+PlainValMatrix* AddSolObj(CollShape* shape, const PlainValMatrix* placement_frame, s32 event) {
     s32 id = gNextSolObjectId++;
-    SolBuilder* b;
+    SolBuilder* builder;
     ValueNode* node = GetEmptyValueNode();
-    b = gTrackSolBuilder;
-    StaticCollObject* obj = NewSolObj(id, event, shape, f, node);
-    obj->next = b->head;
-    b->head = obj;
+    builder = gTrackSolBuilder;
+    StaticCollObject* obj = NewSolObj(id, event, shape, placement_frame, node);
+    obj->next = builder->head;
+    builder->head = obj;
     return &obj->pose;
 }
 
@@ -1353,207 +1353,207 @@ void FinishTrackObjects(void) {
 }
 
 void LoadTrackObjectVolumes(void) {
-    SolFile* f = LoadSolFile("track.sol");
-    StaticOb* o;
-    if (f) {
+    SolFile* sol_file = LoadSolFile("track.sol");
+    StaticOb* object;
+    if (sol_file) {
         for (int i = 0; i < gStaticObjectCount; i++) {
-            StaticOb* s = gSortedStaticObjects[i];
-            for (int j = 0; j < f->count; j++) {
-                StaticCollObject* obj = f->ents[j];
-                if ((s32)obj->id == s->id) {
-                    s->vol = &obj->pose;
+            StaticOb* static_object = gSortedStaticObjects[i];
+            for (int j = 0; j < sol_file->count; j++) {
+                StaticCollObject* obj = sol_file->ents[j];
+                if ((s32)obj->id == static_object->id) {
+                    static_object->vol = &obj->pose;
                     break;
                 }
             }
         }
-        f->done(f);
+        sol_file->done(sol_file);
     }
     fn_80204050();
-    for (o = gStaticObList; o; o = o->next) {
-        if (!o->vol) {
-            GetGroundHeightAt(o->frame.origin.x, o->frame.origin.z, &o->frame.origin.y, 0);
+    for (object = gStaticObList; object; object = object->next) {
+        if (!object->vol) {
+            GetGroundHeightAt(object->frame.origin.x, object->frame.origin.z, &object->frame.origin.y, 0);
         }
     }
-    for (o = gStaticObjects; o; o = o->next) {
-        if (!o->vol) {
-            GetGroundHeightAt(o->frame.origin.x, o->frame.origin.z, &o->frame.origin.y, 0);
+    for (object = gStaticObjects; object; object = object->next) {
+        if (!object->vol) {
+            GetGroundHeightAt(object->frame.origin.x, object->frame.origin.z, &object->frame.origin.y, 0);
         }
     }
 }
 
 // Same body as ReadShape, not a call to it: an inline's temporaries ascend on the stack, these descend, so this copy was
 // the plain function the compiler also inlined into ParseObstacleData (-inline auto). Source order forces the second copy here.
-void ParseObstacleShapeData(ObstacleDesc* d, ValueNode* node) {
+void ParseObstacleShapeData(ObstacleDesc* obstacle_desc, ValueNode* node) {
     u32 i = FindShape(node);
-    d->kind = i;
+    obstacle_desc->kind = i;
     switch (i) {
     case kObstBall:
     case kObstSoBall:
     case kObstDoBall:
     case kObstStaticSphere:
-        d->shape.f[0] = node->GetFloat("rad");
+        obstacle_desc->shape.f[0] = node->GetFloat("rad");
         break;
     case kObstBox1:
     case kObstBox2:
     case kObstWedge:
     case kObstWall:
     case kObstSoWall:
-        d->shape.f[0] = node->GetFloat("dx");
-        d->shape.f[1] = node->GetFloat("dy");
-        d->shape.f[2] = node->GetFloat("dz");
+        obstacle_desc->shape.f[0] = node->GetFloat("dx");
+        obstacle_desc->shape.f[1] = node->GetFloat("dy");
+        obstacle_desc->shape.f[2] = node->GetFloat("dz");
         break;
     case kObstCone:
-        d->shape.f[0] = node->GetFloat("bottom_rad");
-        d->shape.f[1] = node->GetFloat("top_rad");
-        d->shape.f[2] = node->GetFloat("hit");
+        obstacle_desc->shape.f[0] = node->GetFloat("bottom_rad");
+        obstacle_desc->shape.f[1] = node->GetFloat("top_rad");
+        obstacle_desc->shape.f[2] = node->GetFloat("hit");
         break;
     case kObstHorse:
-        d->shape.f[0] = node->GetFloat("hit");
-        d->shape.f[1] = node->GetFloat("wid");
-        d->shape.f[2] = node->GetFloat("len");
+        obstacle_desc->shape.f[0] = node->GetFloat("hit");
+        obstacle_desc->shape.f[1] = node->GetFloat("wid");
+        obstacle_desc->shape.f[2] = node->GetFloat("len");
         break;
     case kObstBarrel:
     case kObstPost:
-        d->shape.f[0] = node->GetFloat("rad");
-        d->shape.f[1] = node->GetFloat("hit");
+        obstacle_desc->shape.f[0] = node->GetFloat("rad");
+        obstacle_desc->shape.f[1] = node->GetFloat("hit");
         break;
     case kObstRing:
-        d->shape.f[0] = node->GetFloat("inner_rad");
-        d->shape.f[1] = node->GetFloat("ring_rad");
+        obstacle_desc->shape.f[0] = node->GetFloat("inner_rad");
+        obstacle_desc->shape.f[1] = node->GetFloat("ring_rad");
         break;
     case kObstPolyhedra:
-        SafeStrCopy(d->shape.name, node->GetString("phys_model", ""), 16);
-        if (!d->shape.name[0]) {
+        SafeStrCopy(obstacle_desc->shape.name, node->GetString("phys_model", ""), 16);
+        if (!obstacle_desc->shape.name[0]) {
             char* dot;
-            SafeStrCopy(d->shape.name, node->GetString("model", ""), 16);
-            dot = strrchr(d->shape.name, '.');
+            SafeStrCopy(obstacle_desc->shape.name, node->GetString("model", ""), 16);
+            dot = strrchr(obstacle_desc->shape.name, '.');
             if (dot) {
                 *dot = 0;
-                StrNCat(d->shape.name, ".pln", 16);
+                StrNCat(obstacle_desc->shape.name, ".pln", 16);
             }
         }
         break;
     case kObstPhysMesh:
-        SafeStrCopy(d->shape.name, node->GetString("phys_model", ""), 16);
-        if (!d->shape.name[0]) {
+        SafeStrCopy(obstacle_desc->shape.name, node->GetString("phys_model", ""), 16);
+        if (!obstacle_desc->shape.name[0]) {
             char* dot;
-            SafeStrCopy(d->shape.name, node->GetString("model", ""), 16);
-            dot = strrchr(d->shape.name, '.');
+            SafeStrCopy(obstacle_desc->shape.name, node->GetString("model", ""), 16);
+            dot = strrchr(obstacle_desc->shape.name, '.');
             if (dot) {
                 *dot = 0;
-                StrNCat(d->shape.name, ".msh", 16);
+                StrNCat(obstacle_desc->shape.name, ".msh", 16);
             }
         }
         break;
     case kObstBarrier: {
         u8* m = (u8*)LoadModelInfo(node->GetValue("model"));
-        memcpy(&d->shape, m + 0x2C, 0x1C);
-        d->shape.f[6] = node->GetFloat("front_top_z_adjust", 0.0f);
+        memcpy(&obstacle_desc->shape, m + 0x2C, 0x1C);
+        obstacle_desc->shape.f[6] = node->GetFloat("front_top_z_adjust", 0.0f);
         ReleaseModelInfo(m);
         break;
     }
     case kObstWobble:
-        d->shape.f[0] = node->GetFloat("rad");
-        d->shape.f[1] = node->GetFloat("hit");
+        obstacle_desc->shape.f[0] = node->GetFloat("rad");
+        obstacle_desc->shape.f[1] = node->GetFloat("hit");
         break;
     case kObstTube:
     case kObstDoTube:
     case kObstSoTube:
-        d->shape.f[0] = node->GetFloat("rad");
-        d->shape.f[1] = node->GetFloat("len");
-        d->shape.f[2] = 9.81f * node->GetFloat("rolling_linear_decel_g", 0.0f);
+        obstacle_desc->shape.f[0] = node->GetFloat("rad");
+        obstacle_desc->shape.f[1] = node->GetFloat("len");
+        obstacle_desc->shape.f[2] = 9.81f * node->GetFloat("rolling_linear_decel_g", 0.0f);
         break;
     case kObstTorch: {
-        d->shape.f[0] = node->GetFloat("dx");
-        d->shape.f[1] = node->GetFloat("dy");
-        d->shape.f[2] = node->GetFloat("dz");
-        ((PVec*)&d->shape.f[3])->Set(node->GetVec3("fire_offset"));
+        obstacle_desc->shape.f[0] = node->GetFloat("dx");
+        obstacle_desc->shape.f[1] = node->GetFloat("dy");
+        obstacle_desc->shape.f[2] = node->GetFloat("dz");
+        ((PVec*)&obstacle_desc->shape.f[3])->Set(node->GetVec3("fire_offset"));
         break;
     }
     case kObstCornerBall: {
-        SafeStrCopy(&d->shape.name[0x14], node->GetValue("model"), 16);
-        d->shape.f[0] = node->GetFloat("rad");
-        d->shape.f[1] = node->GetFloat("y_rad", d->shape.f[0]);
-        ((PVec*)&d->shape.f[2])->Set(node->GetVec3("offset"));
+        SafeStrCopy(&obstacle_desc->shape.name[0x14], node->GetValue("model"), 16);
+        obstacle_desc->shape.f[0] = node->GetFloat("rad");
+        obstacle_desc->shape.f[1] = node->GetFloat("y_rad", obstacle_desc->shape.f[0]);
+        ((PVec*)&obstacle_desc->shape.f[2])->Set(node->GetVec3("offset"));
         break;
     }
     }
 }
 
-s32 AllocObjectHandles(s32 n) { return gNextObjectHandle -= n; }
+s32 AllocObjectHandles(s32 count) { return gNextObjectHandle -= count; }
 }
 
 SoundDesc::~SoundDesc(void) {}
 
 ObstacleObjDesc::~ObstacleObjDesc(void) {}
 
-void ObstacleObjDesc::Read(PlacedObj* o, ValueNode* node) {
-    ObjDesc::Read(o, node);
+void ObstacleObjDesc::Read(PlacedObj* placed_obj, ValueNode* node) {
+    ObjDesc::Read(placed_obj, node);
     if (flags & 0x100) {
-        Lift(&o->frame, -drop);
-        o->frame.origin.y = GetGroundHeightNoHint(o->frame.origin.x, o->frame.origin.z);
-        Lift(&o->frame, drop);
+        Lift(&placed_obj->frame, -drop);
+        placed_obj->frame.origin.y = GetGroundHeightNoHint(placed_obj->frame.origin.x, placed_obj->frame.origin.z);
+        Lift(&placed_obj->frame, drop);
     }
 }
 
-void ObstacleObjDesc::Draw(const PlainValMatrix* f) const {
+void ObstacleObjDesc::Draw(const PlainValMatrix* object_frame) const {
     int mode;
     if (flags & 1) {
-        mode = FacingMode(f, &f->basis.z);
+        mode = FacingMode(object_frame, &object_frame->basis.z);
     } else {
         mode = -15;
     }
-    DrawModelMasked(handle, f, -1, mode);
+    DrawModelMasked(handle, object_frame, -1, mode);
 }
 
 void ObstacleObjDesc::Props(void* p, PlacedObj* o) { fn_80204014(p, o->node, props); }
 
 static int FacingNone(const PlainValMatrix* f);
-static int FacingZ(const PlainValMatrix* f);
-static int FacingX(const PlainValMatrix* f);
+static int FacingZ(const PlainValMatrix* object_frame);
+static int FacingX(const PlainValMatrix* object_frame);
 extern "C" {
-PlainValMatrix* CreateCollisionFrame(SolBuilder* b, s32 id, s32 event, CollShape* shape, const PlainValMatrix* f, ValueNode* node);
-CollShape* CreateTubeCollisionShape(const ObstacleDesc* d);
-CollShape* CreateRingVol(const ObstacleDesc* d);
-CollShape* CreatePolyShapeCollision(ObstacleDesc* d);
-CollShape* CreateObstacleCollisionShape(const ObstacleDesc* d);
-CollShape* CreateWallCollisionShape(const ObstacleDesc* d);
+PlainValMatrix* CreateCollisionFrame(SolBuilder* builder, s32 id, s32 event, CollShape* shape, const PlainValMatrix* placement_frame, ValueNode* node);
+CollShape* CreateTubeCollisionShape(const ObstacleDesc* obstacle_desc);
+CollShape* CreateRingVol(const ObstacleDesc* obstacle_desc);
+CollShape* CreatePolyShapeCollision(ObstacleDesc* obstacle_desc);
+CollShape* CreateObstacleCollisionShape(const ObstacleDesc* obstacle_desc);
+CollShape* CreateWallCollisionShape(const ObstacleDesc* obstacle_desc);
 }
 
-static inline FacingFn PickFacing(u32 fl) {
-    if (fl & 0x20) {
+static inline FacingFn PickFacing(u32 flags) {
+    if (flags & 0x20) {
         return FacingX;
     }
-    if (fl & 1) {
+    if (flags & 1) {
         return FacingZ;
     }
     return FacingNone;
 }
 
 
-inline StaticOb::StaticOb(ObstacleObjDesc* d, const PlainValMatrix* f, PlainValMatrix* v, s32 i) {
-    FacingFn fn = PickFacing(d->flags);
-    u32 fl = d->flags;
-    model = mrModelLoad(d->model, 0, 0);
-    frame = *f;
-    one_sided = (fl >> 9) & 1;
-    vol = v;
+inline StaticOb::StaticOb(ObstacleObjDesc* obstacle_desc, const PlainValMatrix* placement_frame, PlainValMatrix* collision_frame, s32 object_id) {
+    FacingFn fn = PickFacing(obstacle_desc->flags);
+    u32 object_flags = obstacle_desc->flags;
+    model = mrModelLoad(obstacle_desc->model, 0, 0);
+    frame = *placement_frame;
+    one_sided = (object_flags >> 9) & 1;
+    vol = collision_frame;
     facing = fn;
-    id = i;
-    if (d->shadow.model) {
+    id = object_id;
+    if (obstacle_desc->shadow.model) {
         PVec* light = GetLightDirection();
         u32 mask = -1;
         int j = 0;
-        if (d->shadow.count > 0) {
-            for (; j < d->shadow.count; j++) {
+        if (obstacle_desc->shadow.count > 0) {
+            for (; j < obstacle_desc->shadow.count; j++) {
                 PVec n;
-                MulVecM(&n, &d->shadow.groups[j].normal, &frame.basis);
+                MulVecM(&n, &obstacle_desc->shadow.groups[j].normal, &frame.basis);
                 if (PSVECDotProduct(light, &n) < 0.0f) {
-                    mask &= ~(1 << d->shadow.groups[j].id);
+                    mask &= ~(1 << obstacle_desc->shadow.groups[j].id);
                 }
             }
         }
-        AddStaticShadow(d->shadow.model, &frame, mask, d->shadow.extend, d->shadow.cutoff);
+        AddStaticShadow(obstacle_desc->shadow.model, &frame, mask, obstacle_desc->shadow.extend, obstacle_desc->shadow.cutoff);
     }
 }
 
@@ -1572,9 +1572,9 @@ inline StaticObject::StaticObject(const char* msg, const char* mdl, FacingFn fn,
     }
 }
 
-template <class T> void PushObject(T** list, T* o) {
-    o->next = *list;
-    *list = o;
+template <class T> void PushObject(T** list, T* object) {
+    object->next = *list;
+    *list = object;
 }
 /* Helper name unproven: creates the static obstacle for a placed object. */
 static inline StaticOb* CreateWallGob(ObstacleObjDesc* desc, const PlainValMatrix* frame, PlainValMatrix* solid, s32 id) {
@@ -1585,45 +1585,45 @@ static inline const char* EventObjectTag(void) { return "EWObject"; }
 static inline const char* ObstaclePathKey(void) { return "path"; }
 static inline const char* SolidIdKey(void) { return "sol_id"; }
 
-static inline PlainValMatrix* MakeVolume(ObstacleObjDesc* d, const PlacedObj* o, s32 id) {
+static inline PlainValMatrix* MakeVolume(ObstacleObjDesc* obstacle_desc, const PlacedObj* placed_obj, s32 id) {
     PlainValMatrix* vol = 0;
     CollShape* shape;
-    switch (d->phys.kind) {
+    switch (obstacle_desc->phys.kind) {
     case kObstWall:
     case kObstSoWall:
-        shape = CreateWallCollisionShape(&d->phys);
+        shape = CreateWallCollisionShape(&obstacle_desc->phys);
         break;
     case kObstSoBall:
     case kObstStaticSphere:
-        shape = CreateObstacleCollisionShape(&d->phys);
+        shape = CreateObstacleCollisionShape(&obstacle_desc->phys);
         break;
     case kObstPolyhedra:
-        shape = CreatePolyShapeCollision(&d->phys);
+        shape = CreatePolyShapeCollision(&obstacle_desc->phys);
         break;
     case kObstRing:
-        shape = CreateRingVol(&d->phys);
+        shape = CreateRingVol(&obstacle_desc->phys);
         break;
     case kObstSoTube:
-        shape = CreateTubeCollisionShape(&d->phys);
+        shape = CreateTubeCollisionShape(&obstacle_desc->phys);
         break;
     default:
-        GamePanic("eventwob: unhandled static object subtype %x", static_cast<unsigned int>(d->phys.kind));
+        GamePanic("eventwob: unhandled static object subtype %x", static_cast<unsigned int>(obstacle_desc->phys.kind));
         shape = 0;
         break;
     }
     if (shape) {
-        shape->SetSurface(d->phys.surface);
-        vol = CreateCollisionFrame(gTrackSolBuilder, id, d->event, shape, &o->frame, o->node);
+        shape->SetSurface(obstacle_desc->phys.surface);
+        vol = CreateCollisionFrame(gTrackSolBuilder, id, obstacle_desc->event, shape, &placed_obj->frame, placed_obj->node);
     }
     return vol;
 }
 
-inline void ObstacleObjDesc::Create(const PlacedObj* o) {
+inline void ObstacleObjDesc::Create(const PlacedObj* placed_obj) {
     s32 sol = -1;
     phys.solId = sol;
     if (flags & 4) {
         int vol;
-        if (o->node && o->node->Has(ObstaclePathKey())) {
+        if (placed_obj->node && placed_obj->node->Has(ObstaclePathKey())) {
             vol = 0;
         } else {
             vol = 0;
@@ -1633,27 +1633,27 @@ inline void ObstacleObjDesc::Create(const PlacedObj* o) {
             }
         }
         if (vol) {
-            PlainValMatrix* sx;
+            PlainValMatrix* collision_frame;
             s32 id = gNextSolObjectId++;
-            sx = MakeVolume(this, o, id);
-            StaticOb* so = CreateWallGob(this, &o->frame, sx, id);
+            collision_frame = MakeVolume(this, placed_obj, id);
+            StaticOb* so = CreateWallGob(this, &placed_obj->frame, collision_frame, id);
             if (flags & 0x80) {
                 PushObject(&gStaticObjects, so);
             } else {
                 PushObject(&gStaticObList, so);
             }
             if (flags & 2) {
-                SpawnBigRing(o, phys.shape.f[0]);
+                SpawnBigRing(placed_obj, phys.shape.f[0]);
             }
             if (flags & 0x40) {
-                AddManualFabric(effect, o);
+                AddManualFabric(effect, placed_obj);
             }
         } else {
-            u32 fl = o->flags;
-            phys.frame = o->frame;
-            phys.node = o->node;
-            if (fl & 1) {
-                phys.flags = fl;
+            u32 placement_flags = placed_obj->flags;
+            phys.frame = placed_obj->frame;
+            phys.node = placed_obj->node;
+            if (placement_flags & 1) {
+                phys.flags = placement_flags;
             }
             bool one_sided = (flags >> 9) & 1;
             StaticObject* so =
@@ -1661,18 +1661,18 @@ inline void ObstacleObjDesc::Create(const PlacedObj* o) {
             RegisterAnimObj(so);
         }
     } else {
-        sol = o->node ? o->node->GetInt(SolidIdKey(), -1) : -1;
-        StaticOb* so = CreateWallGob(this, &o->frame, 0, sol);
+        sol = placed_obj->node ? placed_obj->node->GetInt(SolidIdKey(), -1) : -1;
+        StaticOb* so = CreateWallGob(this, &placed_obj->frame, 0, sol);
         if (flags & 0x80) {
             PushObject(&gStaticObjects, so);
         } else {
             PushObject(&gStaticObList, so);
         }
         if (flags & 2) {
-            SpawnBigRing(o, phys.shape.f[0]);
+            SpawnBigRing(placed_obj, phys.shape.f[0]);
         }
         if (flags & 0x40) {
-            AddManualFabric(effect, o);
+            AddManualFabric(effect, placed_obj);
         }
     }
 }
@@ -1680,50 +1680,50 @@ inline void ObstacleObjDesc::Create(const PlacedObj* o) {
 
 static inline int FacingNone(const PlainValMatrix* f) { return -15; }
 
-static inline int FacingZ(const PlainValMatrix* f) { return FacingMode(f, &f->basis.z); }
+static inline int FacingZ(const PlainValMatrix* object_frame) { return FacingMode(object_frame, &object_frame->basis.z); }
 
-static inline int FacingX(const PlainValMatrix* f) { return FacingMode(f, &f->basis.x); }
+static inline int FacingX(const PlainValMatrix* object_frame) { return FacingMode(object_frame, &object_frame->basis.x); }
 
 extern "C" {
 
-inline PlainValMatrix* CreateCollisionFrame(SolBuilder* b, s32 id, s32 event, CollShape* shape, const PlainValMatrix* f, ValueNode* node) {
-    StaticCollObject* obj = NewSolObj(id, event, shape, f, node);
-    obj->next = b->head;
-    b->head = obj;
+inline PlainValMatrix* CreateCollisionFrame(SolBuilder* builder, s32 id, s32 event, CollShape* shape, const PlainValMatrix* placement_frame, ValueNode* node) {
+    StaticCollObject* obj = NewSolObj(id, event, shape, placement_frame, node);
+    obj->next = builder->head;
+    builder->head = obj;
     return &obj->pose;
 }
 
 static inline const char* AllocTubeVolume(void) { return "ewcv:tubevol"; }
 
-inline CollShape* CreateTubeCollisionShape(const ObstacleDesc* d) {
-    return new (AllocTubeVolume()) TubeShape(50000.0f, 1.0f, d->shape.f[0], d->shape.f[1]);
+inline CollShape* CreateTubeCollisionShape(const ObstacleDesc* obstacle_desc) {
+    return new (AllocTubeVolume()) TubeShape(50000.0f, 1.0f, obstacle_desc->shape.f[0], obstacle_desc->shape.f[1]);
 }
 
 static inline const char* AllocRingVolume(void) { return "ewcv:ringvol"; }
 
-inline CollShape* CreateRingVol(const ObstacleDesc* d) {
-    return new (AllocRingVolume()) RingVol(50000.0f, 1.0f, d->shape.f[0], d->shape.f[1]);
+inline CollShape* CreateRingVol(const ObstacleDesc* obstacle_desc) {
+    return new (AllocRingVolume()) RingVol(50000.0f, 1.0f, obstacle_desc->shape.f[0], obstacle_desc->shape.f[1]);
 }
 
 static inline const char* AllocPolyVolume(void) { return "ewcv:polyvol"; }
 
-inline CollShape* CreatePolyShapeCollision(ObstacleDesc* d) {
+inline CollShape* CreatePolyShapeCollision(ObstacleDesc* obstacle_desc) {
     f32 k = 50000.0f;
-    return new (AllocPolyVolume()) PolyShape(0, d->shape.name, k, d->friction);
+    return new (AllocPolyVolume()) PolyShape(0, obstacle_desc->shape.name, k, obstacle_desc->friction);
 }
 
 static inline const char* AllocSphereVolume(void) { return "ewcv:spherevol"; }
 
-inline CollShape* CreateObstacleCollisionShape(const ObstacleDesc* d) {
+inline CollShape* CreateObstacleCollisionShape(const ObstacleDesc* obstacle_desc) {
     f32 k = 50000.0f;
-    return new (AllocSphereVolume()) SphereShape(0, 0, k, 0.2f, d->shape.f[0], RVec3(0.0f, 0.0f, 0.0f));
+    return new (AllocSphereVolume()) SphereShape(0, 0, k, 0.2f, obstacle_desc->shape.f[0], RVec3(0.0f, 0.0f, 0.0f));
 }
 
 static inline const char* AllocWallVolume(void) { return "ewcv:wallvol"; }
 
-inline CollShape* CreateWallCollisionShape(const ObstacleDesc* d) {
+inline CollShape* CreateWallCollisionShape(const ObstacleDesc* obstacle_desc) {
     f32 k = 50000.0f;
-    return new (AllocWallVolume()) BoxShape(k, 0.2f, d->shape.f);
+    return new (AllocWallVolume()) BoxShape(k, 0.2f, obstacle_desc->shape.f);
 }
 }
 
@@ -1740,40 +1740,40 @@ inline AnimDesc::~AnimDesc(void) {
 
 
 namespace {
-static inline void AnimSetup(TrackAnimObj* a, AnimDesc* d, ValueNode* node) {
-    a->name = "unknown";
-    a->anim = CreateAnimationInstance(d->animModel, d->streaming != 0, 0);
-    a->count = d->numStreams;
-    for (int i = 0; i < a->count; i++) {
-        a->streams[i] = LoadAnimationResource(d->streams[i]);
+static inline void AnimSetup(TrackAnimObj* anim_obj, AnimDesc* anim_desc, ValueNode* node) {
+    anim_obj->name = "unknown";
+    anim_obj->anim = CreateAnimationInstance(anim_desc->animModel, anim_desc->streaming != 0, 0);
+    anim_obj->count = anim_desc->numStreams;
+    for (int i = 0; i < anim_obj->count; i++) {
+        anim_obj->streams[i] = LoadAnimationResource(anim_desc->streams[i]);
     }
-    SetAnimationLoopMode(a->anim, a->count <= 1);
-    if (d->streaming) {
-        a->state = 1;
-        a->live = 1;
+    SetAnimationLoopMode(anim_obj->anim, anim_obj->count <= 1);
+    if (anim_desc->streaming) {
+        anim_obj->state = 1;
+        anim_obj->live = 1;
         if (node && gAnimObjectProperties) {
-            a->liveRad2 = node->GetFloat("live_radius", gAnimObjectProperties->GetFloat("live_radius"));
+            anim_obj->liveRad2 = node->GetFloat("live_radius", gAnimObjectProperties->GetFloat("live_radius"));
         } else {
-            a->liveRad2 = 100.0f;
+            anim_obj->liveRad2 = 100.0f;
         }
-        a->liveRad2 = a->liveRad2 * a->liveRad2;
+        anim_obj->liveRad2 = anim_obj->liveRad2 * anim_obj->liveRad2;
     } else {
-        a->state = 2;
-        StartAnim(a);
+        anim_obj->state = 2;
+        StartAnim(anim_obj);
     }
-    a->f5A = 0;
-    a->frame = d->place;
-    a->next = 0;
-    a->tag = gTrackObjectViewTags.cur;
+    anim_obj->f5A = 0;
+    anim_obj->frame = anim_desc->place;
+    anim_obj->next = 0;
+    anim_obj->tag = gTrackObjectViewTags.cur;
 }
 }  // namespace
-inline void AnimDesc::Create(const PlacedObj* o) {
-    place = o->frame;
-    TrackAnimObj* a = new ("val-gob") TrackAnimObj;
-    if (a) {
-        AnimSetup(a, this, o->node);
+inline void AnimDesc::Create(const PlacedObj* placed_obj) {
+    place = placed_obj->frame;
+    TrackAnimObj* anim_obj = new ("val-gob") TrackAnimObj;
+    if (anim_obj) {
+        AnimSetup(anim_obj, this, placed_obj->node);
     }
-    PushObject(&gTrackAnimObjects, a);
+    PushObject(&gTrackAnimObjects, anim_obj);
 }
 
 
@@ -1797,9 +1797,9 @@ inline EWSound::EWSound(const PlacedObj* o) : pos(o->frame.origin) {
 
 static inline const char* EventSoundTag(void) { return "EWSound"; }
 
-inline void SoundDesc::Create(const PlacedObj* o) {
-    EWSound* s = new (EventSoundTag()) EWSound(o);
-    PushObject(&gEWSounds, s);
+inline void SoundDesc::Create(const PlacedObj* placed_obj) {
+    EWSound* event_sound = new (EventSoundTag()) EWSound(placed_obj);
+    PushObject(&gEWSounds, event_sound);
 }
 
 
@@ -1811,14 +1811,14 @@ inline void ObjDesc::vf20(void) {}
 
 inline void ObjDesc::vf24(void) {}
 
-static inline void Unlink(StaticObject** pp, StaticObject* o) {
-    StaticObject* s;
-    while ((s = *pp) != 0) {
-        if (s == o) {
-            *pp = o->next;
+static inline void Unlink(StaticObject** pp, StaticObject* object) {
+    StaticObject* cursor;
+    while ((cursor = *pp) != 0) {
+        if (cursor == object) {
+            *pp = object->next;
             break;
         }
-        pp = &s->next;
+        pp = &cursor->next;
     }
 }
 

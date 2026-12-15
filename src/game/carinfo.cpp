@@ -60,12 +60,12 @@ void FreeCarInfo(void) {
 }
 
 void InitializeCarInfo(int idx, CarDrawState* draw, const CarSetup* setup) {
-    CarInfo* c = &gCarManager->cars[idx];
+    CarInfo* car_info = &gCarManager->cars[idx];
     s32 type = setup->type;
-    c->setup = *setup;
-    c->active = IsDriven(idx, type);
-    c->draw = draw;
-    c->index = idx;
+    car_info->setup = *setup;
+    car_info->active = IsDriven(idx, type);
+    car_info->draw = draw;
+    car_info->index = idx;
     if (idx >= gCarManager->count) {
         gCarManager->count = idx + 1;
     }
@@ -95,9 +95,9 @@ void SetCarParamsAndOrder(int idx, const CarParams* p) {
 }
 
 void SetCarSetupType(int idx, s32 type) {
-    CarInfo* c = &gCarManager->cars[idx];
-    c->setup.type = type;
-    c->active = IsDriven(idx, type);
+    CarInfo* car_info = &gCarManager->cars[idx];
+    car_info->setup.type = type;
+    car_info->active = IsDriven(idx, type);
 }
 
 void SetCarDrawState(int idx, CarDrawState* draw) { gCarManager->cars[idx].draw = draw; }

@@ -17,7 +17,7 @@ public:
 };
 
 extern u32 gLocaleVersion;  // localisation version (locale.cpp)
-extern "C" void ResolveLocString(LocString* s);  // fetches the text again
+extern "C" void ResolveLocString(LocString* localized);  // fetches the text again
 
 inline void LocString::Refresh(void) { ResolveLocString(this); }
 

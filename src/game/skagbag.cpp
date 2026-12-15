@@ -91,25 +91,25 @@ static inline int RootCount(ValueNode* node) {
 
 struct SkagBag : SkagVec<SkagPoint> {
     // One random point, kept apart from the others (name unproven).
-    void Scatter(SkagPoint* p, int j) {
+    void Scatter(SkagPoint* point, int j) {
         int tries = 0;
         while (Retry(tries, 500)) {
-            p->x = GetRandomFloatInRange(0, 0.0f, kSkagRootSpan);
-            p->y = GetRandomFloatInRange(0, 0.0f, kSkagRootSpan);
+            point->x = GetRandomFloatInRange(0, 0.0f, kSkagRootSpan);
+            point->y = GetRandomFloatInRange(0, 0.0f, kSkagRootSpan);
             bool far = false;
             for (int k = 0; !far && k < count - 1; k++) {
                 f32 d[2];
                 SkagPoint* q = &data[j];
-                d[1] = q->y - p->y;
-                d[0] = q->x - p->x;
+                d[1] = q->y - point->y;
+                d[0] = q->x - point->x;
                 far = d[0] * d[0] + d[1] * d[1] > 0.25f;
             }
             if (!far) {
                 break;
             }
         }
-        p->id = GetNextSkagPointId();
-        memset(p->slots, 0, sizeof(p->slots));
+        point->id = GetNextSkagPointId();
+        memset(point->slots, 0, sizeof(point->slots));
     }
     // A root bag: random points in a 2x2 square, kept apart.
     SkagBag(ValueNode* node)
@@ -274,13 +274,13 @@ SkagGrid* GetSkagGrid(int rad, int owner) {
 
 // Debug round trip of one point through Place and Unplace; stripped from the game, only its strings survive
 // (body and name unproven).
-void SkagDebug(SkagPoint* p) {
-    DebugPrint("%.2f,%.2f", p->x, p->y);
-    p->Place(&p->x, kSkagRootSpan, 0.5f);
-    DebugPrint("quadrant %d", p->quad);
-    DebugPrint("to-quadpoint %.2f,%.2f", p->x, p->y);
+void SkagDebug(SkagPoint* point) {
+    DebugPrint("%.2f,%.2f", point->x, point->y);
+    point->Place(&point->x, kSkagRootSpan, 0.5f);
+    DebugPrint("quadrant %d", point->quad);
+    DebugPrint("to-quadpoint %.2f,%.2f", point->x, point->y);
     f32 out[2];
-    p->Unplace(out, kSkagRootSpan);
+    point->Unplace(out, kSkagRootSpan);
     DebugPrint("back-to-skagpoint %.2f,%.2f", out[0], out[1]);
 }
 
@@ -382,11 +382,11 @@ static inline void ResolveBag(SkagBag* bag, void* ctx) {
     }
 }
 
-static inline void ResolveGrid(SkagGrid* g, void* ctx) {
-    SkagCell* c = g->cells[0];
-    for (u32 k = 0; k < 1024; k++, c++) {
-        if (c->bag) {
-            ResolveBag(c->bag, ctx);
+static inline void ResolveGrid(SkagGrid* grid, void* ctx) {
+    SkagCell* cell = grid->cells[0];
+    for (u32 k = 0; k < 1024; k++, cell++) {
+        if (cell->bag) {
+            ResolveBag(cell->bag, ctx);
         }
     }
 }

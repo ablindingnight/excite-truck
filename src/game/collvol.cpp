@@ -49,7 +49,7 @@ CollVolume::CollVolume(void) {
     ResetGroundHint(hint);
 }
 
-extern "C" void SetPhobStatePacketOffset(CollVolume* v, s32 a) { v->a8 = a; }
+extern "C" void SetPhobStatePacketOffset(CollVolume* v, s32 offset) { v->a8 = offset; }
 
 void CollVolume::Init(BodyDesc* d) {
     desc = d;
@@ -108,21 +108,21 @@ static inline f32 Deq(u16 u, f32 lo, f32 hi) { return LerpRange(0.0f, 65535.0f, 
 
 extern "C" void LerpRMtx(RMtx* out, const RMtx* a, const RMtx* b, f32 t);
 
-void CollVolume::ApplyPackets(f32 t, RPacket* a, const RPacket* b, s32* na, s32* nb) {
-    RMtx ma;
-    RMtx mb;
-    RVec3 va;
-    RVec3 vb;
-    CopyBytes((u8*)&ma.pos, (u8*)&a->pos, 12);
-    CopyBytes((u8*)&mb.pos, (u8*)&b->pos, 12);
-    va.Set(Deq(a->rot[0], -6.2831855f, 6.2831855f), Deq(a->rot[1], -6.2831855f, 6.2831855f), Deq(a->rot[2], -6.2831855f, 6.2831855f));
-    vb.Set(Deq(b->rot[0], -6.2831855f, 6.2831855f), Deq(b->rot[1], -6.2831855f, 6.2831855f), Deq(b->rot[2], -6.2831855f, 6.2831855f));
-    SetRotVec(ma.rot, va);
-    SetRotVec(mb.rot, vb);
-    LerpRMtx(&mtx, &ma, &mb, t);
+void CollVolume::ApplyPackets(f32 t, RPacket* cur, const RPacket* b, s32* cur_size, s32* prev_size) {
+    RMtx cur_frame;
+    RMtx prev_frame;
+    RVec3 cur_rotation;
+    RVec3 prev_rotation;
+    CopyBytes((u8*)&cur_frame.pos, (u8*)&cur->pos, 12);
+    CopyBytes((u8*)&prev_frame.pos, (u8*)&b->pos, 12);
+    cur_rotation.Set(Deq(cur->rot[0], -6.2831855f, 6.2831855f), Deq(cur->rot[1], -6.2831855f, 6.2831855f), Deq(cur->rot[2], -6.2831855f, 6.2831855f));
+    prev_rotation.Set(Deq(b->rot[0], -6.2831855f, 6.2831855f), Deq(b->rot[1], -6.2831855f, 6.2831855f), Deq(b->rot[2], -6.2831855f, 6.2831855f));
+    SetRotVec(cur_frame.rot, cur_rotation);
+    SetRotVec(prev_frame.rot, prev_rotation);
+    LerpRMtx(&mtx, &cur_frame, &prev_frame, t);
     Transform();
-    *nb = 0x14;
-    *na = 0x14;
+    *prev_size = 0x14;
+    *cur_size = 0x14;
 }
 
 void CollVolume::Update(void) { Transform(); }

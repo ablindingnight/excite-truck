@@ -89,13 +89,13 @@ void DrawCarTags(void) {
 }
 
 void DrawCarGemIcon(int car, int gem, f32 t) {
-    TagObj* o = GetCarInfo(car)->obj;
-    ValVec3 p = o->pos;
+    TagObj* car_obj = GetCarInfo(car)->obj;
+    ValVec3 position = car_obj->pos;
     ValVec3 scr;
     u32 color;
     f32 size;
-    p.y += 2.5f;
-    TransformWorldToScreen(&p, &scr);
+    position.y += 2.5f;
+    TransformWorldToScreen(&position, &scr);
     color = AlphaRGB(LerpRange(1.0f, 0.0f, 1.0f, 0.0f, t), 0xFFFFFF);
     size = LerpRange(1.0f, 0.0f, 24.0f, 14.0f, t);
     if (IsScreenPointVisible(&scr, 0.0f)) {
@@ -138,38 +138,38 @@ void DrawCarPlaceTags(void) {
     int j;
     for (j = 0, q = order; j < GetHumanPlayerCount(); q++, j++) {
         car = *q;
-        TagCar* c;
-        TagObj* o;
-        f32 d;
+        TagCar* car_info;
+        TagObj* car_obj;
+        f32 distance_sq;
         if (car == GetViewCar(-1)) {
             continue;
         }
-        c = GetCarInfo(car);
-        o = c->obj;
-        if (o->flags & 0x40) {
+        car_info = GetCarInfo(car);
+        car_obj = car_info->obj;
+        if (car_obj->flags & 0x40) {
             continue;
         }
-        if (c->hidden) {
+        if (car_info->hidden) {
             continue;
         }
         {
-            ValVec3 p = o->pos;
+            ValVec3 p = car_obj->pos;
             ValVec3 scr;
             p.y += lift;
             TransformWorldToScreen(&p, &scr);
-            d = PSVECSquareDistance(&p, (&GetCameraPose(GetCurrentViewIndex())->origin));
+            distance_sq = PSVECSquareDistance(&p, (&GetCameraPose(GetCurrentViewIndex())->origin));
             if (IsScreenPointVisible(&scr, 0.0f)) {
                 char buf[8];
-                u32 color = AlphaRGB(LerpRange(nearDist, farDist, 1.0f, 0.0f, d), 0xFFFFFF);
+                u32 color = AlphaRGB(LerpRange(nearDist, farDist, 1.0f, 0.0f, distance_sq), 0xFFFFFF);
                 DrawOutlinedTextF(gCarTagFont, color, 0x44, "%s", scr.x, scr.y, 0.0f, 0.42000002f, 1.0f,
-                            FormatIntegerWithSuffix(c->place, buf));
+                            FormatIntegerWithSuffix(car_info->place, buf));
             }
         }
         if (AreRivalsEnabled()) {
-            f32 b = LerpRange(farDist, 3.0f * farDist, 1.0f, 0.0f, d);
+            f32 b = LerpRange(farDist, 3.0f * farDist, 1.0f, 0.0f, distance_sq);
             s32 id;
             s32 me;
-            id = c->regId;
+            id = car_info->regId;
             me = GetCarInfo(GetViewCar(-1))->regId;
             if (IsRegUserActive(FindCarRegEntry(me))) {
                 if (id == GetRegUserSlot(FindCarRegEntry(me))) {

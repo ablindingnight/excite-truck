@@ -34,46 +34,46 @@ f32 fxptof(s32 arg0) {
 }
 
 // Scales float samples by `gain` into clamped 16-bit PCM.
-void quanttos16s(s16 *arg0, f32 *arg1, u32 arg2, f32 farg0) {
+void quanttos16s(s16 *samples, f32 *input_samples, u32 sample_count, f32 scale) {
     register u32 lo = 0x7FFF8000;
-    register s16 *out = arg0 - 1;
+    register s16 *out = samples - 1;
     register u32 hi = 0x80007FFF;
     u32 i;
     register u32 v;
     register u32 d;
-    for (i = 0; i < arg2; i++) {
-        v = (s32)(*arg1 * farg0);
+    for (i = 0; i < sample_count; i++) {
+        v = (s32)(*input_samples * scale);
         BINK_CLAMP16(v, d, lo, hi);
-        arg1++;
+        input_samples++;
         *++out = v;
     }
 }
 
 // Interleaves two float channels (left at arg1, right after it) into clamped 16-bit stereo PCM.
-void quanttos16chans2(s16 *arg0, f32 *arg1, u32 arg2, f32 farg0) {
+void quanttos16chans2(s16 *samples, f32 *input_samples, u32 sample_count, f32 scale) {
     register u32 l;
     register f32 *right;
     register u32 d;
-    register s16 *out = arg0 - 1;
+    register s16 *out = samples - 1;
     register u32 lo = 0x7FFF8000;
     register u32 hi = 0x80007FFF;
     register u32 r;
     u32 i;
-    right = (f32 *)((arg2 << 2) + (u32)arg1);
-    for (i = 0; i < arg2; i++) {
-        l = (s32)(*arg1 * farg0);
-        r = (s32)(farg0 * *right);
+    right = (f32 *)((sample_count << 2) + (u32)input_samples);
+    for (i = 0; i < sample_count; i++) {
+        l = (s32)(*input_samples * scale);
+        r = (s32)(scale * *right);
         BINK_CLAMP16(l, d, lo, hi);
         BINK_CLAMP16(r, d, lo, hi);
         out[1] = l;
         right++;
-        arg1++;
+        input_samples++;
         out += 2;
         *out = r;
     }
 }
 
-void read_rle_samples(f32 *arg0, s32 arg1, void *arg2, f32 *arg3, s32 arg4) {
+void read_rle_samples(f32 *arg0, s32 arg1, void *reader, f32 *arg3, s32 arg4) {
     u32 var_r29;
     s32 var_r28;
     f32 *var_r27;
@@ -109,9 +109,9 @@ void read_rle_samples(f32 *arg0, s32 arg1, void *arg2, f32 *arg3, s32 arg4) {
     u32 var_r4_3;
 
     var_f28 = var_f29 = 0.0f;
-    var_r26 = ((BitReader8011 *)arg2)->next;
-    var_r25 = ((BitReader8011 *)arg2)->value;
-    var_r24 = ((BitReader8011 *)arg2)->count;
+    var_r26 = ((BitReader8011 *)reader)->next;
+    var_r25 = ((BitReader8011 *)reader)->value;
+    var_r24 = ((BitReader8011 *)reader)->count;
     rd.a = arg3;
     var_r5 = (u32 *)arg4;
     var_r28 = 0;
@@ -235,9 +235,9 @@ void read_rle_samples(f32 *arg0, s32 arg1, void *arg2, f32 *arg3, s32 arg4) {
             }
         }
     }
-    ((BitReader8011 *)arg2)->next = var_r26;
-    ((BitReader8011 *)arg2)->value = var_r25;
-    ((BitReader8011 *)arg2)->count = var_r24;
+    ((BitReader8011 *)reader)->next = var_r26;
+    ((BitReader8011 *)reader)->value = var_r25;
+    ((BitReader8011 *)reader)->count = var_r24;
 }
 
 s32 Unquant(s32 size, f32 gain, u32 channels, s32 flags, s32 arg3, s32 arg4, s32 output, u32 *input, u32 bands, s32 arg8) {
@@ -421,32 +421,32 @@ BinkAudio8011 *BinkAudioDecompressOpen(u32 rate, u32 channels, u32 flags) {
 
 // Decodes one Bink audio frame from `src`: returns the output samples (cross-faded with the previous frame's tail)
 // and their size, saves the new tail, and sets *next past the frame's data.
-void BinkAudioDecompress(BinkAudio8011 *a, s16 **out, u32 *outLen, u8 *src, u8 **next) {
-    s32 used = Unquant(a->frameSize, a->scale, a->channels, a->flags, (s32)a->quant, (s32)a->transform,
-                           (s32)a->output, (u32 *)src, a->numBands, (s32)a->bands);
-    if (a->first) {
-        a->first = 0;
+void BinkAudioDecompress(BinkAudio8011 *decoder, s16 **out, u32 *outLen, u8 *src, u8 **next) {
+    s32 used = Unquant(decoder->frameSize, decoder->scale, decoder->channels, decoder->flags, (s32)decoder->quant, (s32)decoder->transform,
+                           (s32)decoder->output, (u32 *)src, decoder->numBands, (s32)decoder->bands);
+    if (decoder->first) {
+        decoder->first = 0;
     } else {
         u32 i;
-        u32 count = a->overlapBytes >> 1;
+        u32 count = decoder->overlapBytes >> 1;
         for (i = 0; i < count; i++) {
-            a->output[i] = (i * a->output[i] + a->previous[i] * (count - i)) / count;
+            decoder->output[i] = (i * decoder->output[i] + decoder->previous[i] * (count - i)) / count;
         }
     }
-    memcpy(a->previous, (u8 *)a->output + (a->frameBytes - a->overlapBytes), a->overlapBytes);
+    memcpy(decoder->previous, (u8 *)decoder->output + (decoder->frameBytes - decoder->overlapBytes), decoder->overlapBytes);
     if (outLen) {
-        *outLen = a->frameBytes - a->overlapBytes;
+        *outLen = decoder->frameBytes - decoder->overlapBytes;
     }
     if (out) {
-        *out = a->output;
+        *out = decoder->output;
     }
     if (next) {
         *next = src + used;
     }
 }
 
-void close_audio_decoder(s32 arg0) {
-    radfree((void *)arg0);
+void close_audio_decoder(s32 decoder) {
+    radfree((void *)decoder);
 }
 
 // RAD's callback handler: a periodic alarm that ticks a list of registered requests (0x40 bytes). Names unproven.
@@ -519,19 +519,19 @@ void add_sorted(RadCbNode **head, RadCbNode *node) {
 }
 
 // Ticks every active request of the queue; finished ones are collected and then told so.
-void call_callbacks(RadCbHandler *h) {
+void call_callbacks(RadCbHandler *handler) {
     RadCbNode *done;
     RadCbNode *n;
-    h->ticks += 1;
-    if (h->state == 1) {
-        n = h->list;
+    handler->ticks += 1;
+    if (handler->state == 1) {
+        n = handler->list;
         done = 0;
         while (n != 0) {
-            if (h->state != 1) {
+            if (handler->state != 1) {
                 return;
             }
             if (n->state == 1) {
-                n->result = n->tick(n, h->ticks);
+                n->result = n->tick(n, handler->ticks);
                 if (n->result != 0) {
                     add_sorted(&done, n);
                 }
@@ -539,7 +539,7 @@ void call_callbacks(RadCbHandler *h) {
             n = n->next;
         }
         for (n = done; n != 0; n = n->doneNext) {
-            n->done(n, h->ticks);
+            n->done(n, handler->ticks);
         }
     }
 }
@@ -574,13 +574,13 @@ void *RADCB_allocate_handler(s32 count) {
 }
 
 // Queues request `arg1` (callbacks arg2/arg3) on `arg0` with interrupts disabled.
-void RADCB_register_callback(void *arg0, void *arg1, s32 arg2, s32 arg3) {
-    RadCbHandler *h = (RadCbHandler *)arg0;
-    RadCbNode *n = (RadCbNode *)arg1;
+void RADCB_register_callback(void *handler, void *node, s32 tick_callback, s32 done_callback) {
+    RadCbHandler *h = (RadCbHandler *)handler;
+    RadCbNode *n = (RadCbNode *)node;
     s32 level = OSDisableInterrupts();
     n->state = 1;
-    n->tick = (RadCbTick)arg2;
-    n->done = (RadCbDone)arg3;
+    n->tick = (RadCbTick)tick_callback;
+    n->done = (RadCbDone)done_callback;
     n->suspends = 0;
     n->next = h->list;
     h->list = n;
@@ -590,14 +590,14 @@ void RADCB_register_callback(void *arg0, void *arg1, s32 arg2, s32 arg3) {
 
 // The handler and request come in as integers (PtrInt): retail's register order needs int-typed formals copied to
 // pointer locals (pointer formals colour differently, tried 2026-11-16).
-s32 RADCB_unregister_callback(PtrInt arg0, PtrInt arg1, s32 flags) {
+s32 RADCB_unregister_callback(PtrInt handler, PtrInt callback_node, s32 flags) {
     s32 result = 0;
     RadCbHandler *owner;
     RadCbNode *node;
     s32 level;
-    owner = (RadCbHandler *)arg0;
-    node = (RadCbNode *)arg1;
-    if (arg0 != 0 && arg1 != 0 && node->done != 0 && node->tick != 0) {
+    owner = (RadCbHandler *)handler;
+    node = (RadCbNode *)callback_node;
+    if (handler != 0 && callback_node != 0 && node->done != 0 && node->tick != 0) {
         level = OSDisableInterrupts();
         if (remove_cb_from_list(owner, node) != 0) {
             owner->count -= 1;
@@ -617,8 +617,8 @@ s32 RADCB_unregister_2_callbacks(s32 arg0, s32 arg1, void *arg2, s32 arg3, s32 a
     return result | temp;
 }
 
-u32 RADCB_try_to_suspend_handler(void *arg0) {
-    RadCbHandler *h = (RadCbHandler *)arg0;
+u32 RADCB_try_to_suspend_handler(void *handler) {
+    RadCbHandler *h = (RadCbHandler *)handler;
     s32 oldInterrupts;
     s32 value;
     if (h != NULL) {
@@ -635,15 +635,15 @@ u32 RADCB_try_to_suspend_handler(void *arg0) {
 }
 
 // Waits (yielding) until RADCB_try_to_suspend_handler reports the request finished.
-void RADCB_suspend_handler(void *arg0) {
-    while (RADCB_try_to_suspend_handler(arg0) == 0) {
+void RADCB_suspend_handler(void *handler) {
+    while (RADCB_try_to_suspend_handler(handler) == 0) {
         OSYieldThread();
     }
 }
 
 // Releases one hold on the queue; the last release starts its periodic tick (`rate` per second).
-void RADCB_resume_handler(void *arg0) {
-    RadCbHandler *h = (RadCbHandler *)arg0;
+void RADCB_resume_handler(void *handler) {
+    RadCbHandler *h = (RadCbHandler *)handler;
     s32 level;
     if (h != 0) {
         level = OSDisableInterrupts();
@@ -661,9 +661,9 @@ void RADCB_resume_handler(void *arg0) {
     }
 }
 
-u32 RADCB_try_to_suspend_callback(void *arg0, void *arg1) {
-    RadCbNode *n = (RadCbNode *)arg1;
-    if (arg0 != 0 && n != 0 &&
+u32 RADCB_try_to_suspend_callback(void *handler, void *callback_node) {
+    RadCbNode *n = (RadCbNode *)callback_node;
+    if (handler != 0 && n != 0 &&
         n->done != 0 &&
         n->tick != 0) {
         s32 level = OSDisableInterrupts();
@@ -677,20 +677,20 @@ u32 RADCB_try_to_suspend_callback(void *arg0, void *arg1) {
 }
 
 // Waits (yielding) until RADCB_try_to_suspend_callback reports the request finished.
-void RADCB_suspend_callback(void *arg0, void *arg1) {
-    RadCbNode *n = (RadCbNode *)arg1;
-    if (arg0 != 0 && n != 0 &&
+void RADCB_suspend_callback(void *handler, void *callback_node) {
+    RadCbNode *n = (RadCbNode *)callback_node;
+    if (handler != 0 && n != 0 &&
         n->done != 0 &&
         n->tick != 0) {
-        while (RADCB_try_to_suspend_callback(arg0, arg1) == 0) {
+        while (RADCB_try_to_suspend_callback(handler, callback_node) == 0) {
             OSYieldThread();
         }
     }
 }
 
-void RADCB_resume_callback(void *arg0, void *arg1) {
-    RadCbNode *n = (RadCbNode *)arg1;
-    if (arg0 != 0 && n != 0 &&
+void RADCB_resume_callback(void *handler, void *callback_node) {
+    RadCbNode *n = (RadCbNode *)callback_node;
+    if (handler != 0 && n != 0 &&
         n->done != 0 &&
         n->tick != 0) {
         s32 level = OSDisableInterrupts();
@@ -702,8 +702,8 @@ void RADCB_resume_callback(void *arg0, void *arg1) {
     }
 }
 
-void RADCB_free_handler(void *arg0) {
-    RadCbHandler *h = (RadCbHandler *)arg0;
+void RADCB_free_handler(void *handler) {
+    RadCbHandler *h = (RadCbHandler *)handler;
     if (h != 0) {
         RADCB_suspend_handler(h);
         OSCancelAlarm((OSAlarm *)h->alarm);

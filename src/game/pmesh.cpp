@@ -59,15 +59,15 @@ extern "C" {
 
 // Contact points of a sphere (pos, radius) with the mesh placed at xf (or untransformed). Writes up to
 // *count points to out and returns the number written in *count.
-void FindSphereMeshContacts(PMesh* mesh, const PVec3* pos, PVec3* out, int* count, const PFrame* xf, f32 radius) {
+void FindSphereMeshContacts(PMesh* mesh, const PVec3* pos, PVec3* out, int* count, const PFrame* mesh_frame, f32 radius) {
     PVec3 lp;
-    if (xf) {
-        lp.x = pos->x - xf->pos.x;
-        lp.y = pos->y - xf->pos.y;
-        lp.z = pos->z - xf->pos.z;
-        f32 x = Dot3(lp.x, xf->x.x, lp.y, xf->x.y, lp.z, xf->x.z);
-        f32 y = Dot3(lp.x, xf->y.x, lp.y, xf->y.y, lp.z, xf->y.z);
-        f32 z = Dot3(lp.x, xf->z.x, lp.y, xf->z.y, lp.z, xf->z.z);
+    if (mesh_frame) {
+        lp.x = pos->x - mesh_frame->pos.x;
+        lp.y = pos->y - mesh_frame->pos.y;
+        lp.z = pos->z - mesh_frame->pos.z;
+        f32 x = Dot3(lp.x, mesh_frame->x.x, lp.y, mesh_frame->x.y, lp.z, mesh_frame->x.z);
+        f32 y = Dot3(lp.x, mesh_frame->y.x, lp.y, mesh_frame->y.y, lp.z, mesh_frame->y.z);
+        f32 z = Dot3(lp.x, mesh_frame->z.x, lp.y, mesh_frame->z.y, lp.z, mesh_frame->z.z);
         lp.x = x;
         lp.y = y;
         lp.z = z;
@@ -168,11 +168,11 @@ void FindSphereMeshContacts(PMesh* mesh, const PVec3* pos, PVec3* out, int* coun
                 }
                 if (PSVECSquareDistance(&cp, &lp) < radius * radius && n < max) {
                     PVec3 w;
-                    if (xf) {
-                        MulVecM(&w, &cp, xf);
-                        w.x += xf->pos.x;
-                        w.y += xf->pos.y;
-                        w.z += xf->pos.z;
+                    if (mesh_frame) {
+                        MulVecM(&w, &cp, mesh_frame);
+                        w.x += mesh_frame->pos.x;
+                        w.y += mesh_frame->pos.y;
+                        w.z += mesh_frame->pos.z;
                     } else {
                         w.x = cp.x;
                         w.y = cp.y;
@@ -188,11 +188,11 @@ void FindSphereMeshContacts(PMesh* mesh, const PVec3* pos, PVec3* out, int* coun
 }
 
 // Squared distance of p from the line through o along dir (unit).
-f32 GetSquaredDistanceToLine(const PVec3* p, const PVec3* o, const PVec3* dir) {
+f32 GetSquaredDistanceToLine(const PVec3* point, const PVec3* origin, const PVec3* dir) {
     PVec3 d;
-    d.x = p->x - o->x;
-    d.y = p->y - o->y;
-    d.z = p->z - o->z;
+    d.x = point->x - origin->x;
+    d.y = point->y - origin->y;
+    d.z = point->z - origin->z;
     f32 t = -PSVECDotProduct(&d, dir);
     d.x += dir->x * t;
     d.y += dir->y * t;
@@ -201,8 +201,8 @@ f32 GetSquaredDistanceToLine(const PVec3* p, const PVec3* o, const PVec3* dir) {
 }
 
 // Ray against the mesh; *t holds the current best distance and is lowered on a hit.
-static inline PVec3* TriNormal(PTri* tr) {
-    return &tr->n;
+static inline PVec3* TriNormal(PTri* triangle) {
+    return &triangle->n;
 }
 
 int RaycastPMesh(PMesh* mesh, const PVec3* org, const PVec3* dir, f32* t, PVec3* nrm) {
@@ -266,21 +266,21 @@ static inline u8* TakeTableBytes(u8*& cursor, u32 bytes) {
     cursor += bytes;
     return start;
 }
-void SwapPMesh(PMesh* m) {
+void SwapPMesh(PMesh* mesh) {
     int i;
-    SwapWords(m, sizeof(PMesh) / sizeof(u32));
-    u8* tableCursor = (u8*)(m + 1);
-    m->cells = (PCell*)TakeTableBytes(tableCursor, m->numCells * sizeof(PCell));
-    m->verts = (PVec3*)TakeTableBytes(tableCursor, m->numVerts * sizeof(PVec3));
-    m->tris = (PTri*)tableCursor;
-    for (i = 0; i < m->numCells; i++) {
-        SwapWords(&m->cells[i], sizeof(PCell) / sizeof(u32));
+    SwapWords(mesh, sizeof(PMesh) / sizeof(u32));
+    u8* tableCursor = (u8*)(mesh + 1);
+    mesh->cells = (PCell*)TakeTableBytes(tableCursor, mesh->numCells * sizeof(PCell));
+    mesh->verts = (PVec3*)TakeTableBytes(tableCursor, mesh->numVerts * sizeof(PVec3));
+    mesh->tris = (PTri*)tableCursor;
+    for (i = 0; i < mesh->numCells; i++) {
+        SwapWords(&mesh->cells[i], sizeof(PCell) / sizeof(u32));
     }
-    for (i = 0; i < m->numVerts; i++) {
-        SwapWords(&m->verts[i], 3);
+    for (i = 0; i < mesh->numVerts; i++) {
+        SwapWords(&mesh->verts[i], 3);
     }
-    for (i = 0; i < m->numTris; i++) {
-        PTri* t = &m->tris[i];
+    for (i = 0; i < mesh->numTris; i++) {
+        PTri* t = &mesh->tris[i];
         SwapHalf(&t->flags);
         for (int k = 0; k < 3; k++) {
             SwapHalf(&t->v[k]);
@@ -301,10 +301,10 @@ PMesh* LoadPMesh(const char* name) {
     return m;
 }
 
-void ReleasePMesh(PMesh* m) { ReleaseResource(m); }
+void ReleasePMesh(PMesh* mesh) { ReleaseResource(mesh); }
 
 // Wireframe of the mesh's front faces.
-void DrawPMeshWireframe(PMesh* m, const PFrame* xf) {
+void DrawPMeshWireframe(PMesh* mesh, const PFrame* xf) {
     PFrame f;
     if (xf) {
         f = *xf;
@@ -324,11 +324,11 @@ void DrawPMeshWireframe(PMesh* m, const PFrame* xf) {
     }
     PFrame cam;
     GetRenderCamera(&cam);
-    for (int i = 0; i < m->numTris; i++) {
-        PTri* t = &m->tris[i];
+    for (int i = 0; i < mesh->numTris; i++) {
+        PTri* t = &mesh->tris[i];
         PVec3 v[3];
         for (int k = 0; k < 3; k++) {
-            MulVecM(&v[k], &m->verts[t->v[k]], &f);
+            MulVecM(&v[k], &mesh->verts[t->v[k]], &f);
             v[k].x += f.pos.x;
             v[k].y += f.pos.y;
             v[k].z += f.pos.z;

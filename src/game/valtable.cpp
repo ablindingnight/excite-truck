@@ -27,7 +27,7 @@ class ValueFile;
 
 class ValueNodeImpl : public ValueNode {
 public:
-    ValuePair* OrInherited(ValuePair* p, const char* key);
+    ValuePair* OrInherited(ValuePair* pair, const char* key);
 public:
     ValueNodeImpl(void) { parent = 0; }
     virtual const char* GetName(void) {
@@ -182,11 +182,11 @@ public:
 };
 
 /* Helper name unproven: falls back to the parent tables when this one has no entry. */
-inline ValuePair* ValueNodeImpl::OrInherited(ValuePair* p, const char* key) {
-    if (!p && parent) {
-        p = parent->FindPairInherited(key);
+inline ValuePair* ValueNodeImpl::OrInherited(ValuePair* pair, const char* key) {
+    if (!pair && parent) {
+        pair = parent->FindPairInherited(key);
     }
-    return p;
+    return pair;
 }
 
 inline const char* ValueNodeImpl::GetValue(const char* key) {

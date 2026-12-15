@@ -119,7 +119,7 @@ public:
     virtual void OnCarHitVolume(RaceCarRec* rc, int type, void* other) {}
     virtual int GetStartPosition(Respawn* out, int idx, int c) { return 0; }
     virtual void OnCarCrash(RaceCarRec* rc) {}
-    virtual void RespawnCarNearPlace(int a, int b);
+    virtual void RespawnCarNearPlace(int car_index, int place);
     virtual void RespawnCar(int car);
     virtual int GetRespawn(int car, Respawn* r, int c) { return 0; }
     virtual void AdjustDamage(int car, Damage* d) {}
@@ -146,7 +146,7 @@ public:
     virtual int vfF0(void) { return 0; }
     virtual void Load(void) {}
 
-    void FillDefaultResults(void* r);
+    void FillDefaultResults(void* results);
     void* CreateSubTaskMgr(void);
 };
 

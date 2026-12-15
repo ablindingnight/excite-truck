@@ -57,15 +57,15 @@ public:
     PhysDriver(int i);
     void Init(void);
     void Update(f32 dt);
-    virtual void SetMaxGear(int g);
+    virtual void SetMaxGear(int gear_limit);
     virtual f32 Steer(void);
     virtual f32 Throttle(void);
     virtual f32 Brake(void);
     virtual f32 ClutchEngagement(void);
     virtual f32 EBrake(void);
     virtual s32 Gear(void);
-    virtual void SetGear(s32 g);
-    virtual void SetThrottle(f32 v);
+    virtual void SetGear(s32 requested_gear);
+    virtual void SetThrottle(f32 throttle_input);
     virtual u8 Horn(void);
     virtual u8 ThrottlePressed(void);
     virtual u8 Reverse(void);

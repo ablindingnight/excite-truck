@@ -8,8 +8,8 @@ extern "C" {
 #endif
 
 u32 GetCameraTarget(int i);
-void SetCameraNextMode(s32 a, int i, u8 b);
-void SetCameraNextTarget(s32 a, int i);
+void SetCameraNextMode(s32 mode, int view_index, u8 cycle_request);
+void SetCameraNextTarget(s32 target, int view_index);
 
 #ifdef __cplusplus
 }

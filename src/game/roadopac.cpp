@@ -51,9 +51,9 @@ void SaveRoadOpacityTga(void) {
     }
 }
 
-void SetRoadOpacityPixel(int x, int z, u32 v) {
+void SetRoadOpacityPixel(int x, int z, u32 opacity) {
     if (gRoadOpacityImage) {
-        u32 c = ARGB(v, v, v, v);
+        u32 c = ARGB(opacity, opacity, opacity, opacity);
         s16 px = WorldToRoadOpacityPixel(x);
         s16 pz = WorldToRoadOpacityPixel(z);
         SimpleTGA* im = gRoadOpacityImage;

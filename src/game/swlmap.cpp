@@ -11,8 +11,8 @@
 
 extern "C" {
 
-int CreateRenderTargetTexture(int w, int h, int a, int b);
-void SetRenderToTexture(int rt, int unk);
+int CreateRenderTargetTexture(int w, int h, int unused, int flags);
+void SetRenderToTexture(int tex, int b);
 void SetRenderCamera(ValMatrix* cam);
 void SetRenderViewport(int x, int y, int w, int h);
 void SetupCameraProjection(f32 a, f32 b, f32 c);

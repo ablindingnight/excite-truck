@@ -92,7 +92,7 @@ void BuildBasisFromDirection(const ValVec3* dir, DBasis* out) {
     PSVECCrossProduct(&out->z, &out->x, &out->y);
 }
 
-u32 HalveColor(u32 c) { return ((c >> 1) & 0x7F7F7F) | (c & 0xFF000000); }
+u32 HalveColor(u32 color) { return ((color >> 1) & 0x7F7F7F) | (color & 0xFF000000); }
 
 // Wire box of the unit cube [-1,1]^3 placed by the frame: c0 for the -z face, c1 for the edges along z
 // and the +z face.
@@ -159,31 +159,31 @@ static inline void AddV(DVtx* o, const DVtx* a, const ValVec3* b) {
 }
 
 void DrawDebugArrow(const ValVec3* pos, const ValVec3* dir, f32 size, u32 color) {
-    DBasis b;
-    DVtx v[5];
-    BuildBasisFromDirection(dir, &b);
+    DBasis basis;
+    DVtx vertices[5];
+    BuildBasisFromDirection(dir, &basis);
     f32 w = 0.66f * size;
-    SetLength(&b.z, -size);
-    SetLength(&b.x, w / 2);
-    SetLength(&b.y, w / 2);
-    v[0].pos.x = 0.0f;
-    v[0].pos.y = 0.0f;
-    v[0].pos.z = 0.0f;
-    AddScaled(&v[1], &b.z, &b.x, -1.0f);
-    AddScaled(&v[2], &b.z, &b.x, 1.0f);
-    AddScaled(&v[3], &b.z, &b.y, -1.0f);
-    AddScaled(&v[4], &b.z, &b.y, 1.0f);
+    SetLength(&basis.z, -size);
+    SetLength(&basis.x, w / 2);
+    SetLength(&basis.y, w / 2);
+    vertices[0].pos.x = 0.0f;
+    vertices[0].pos.y = 0.0f;
+    vertices[0].pos.z = 0.0f;
+    AddScaled(&vertices[1], &basis.z, &basis.x, -1.0f);
+    AddScaled(&vertices[2], &basis.z, &basis.x, 1.0f);
+    AddScaled(&vertices[3], &basis.z, &basis.y, -1.0f);
+    AddScaled(&vertices[4], &basis.z, &basis.y, 1.0f);
     u32 dark = HalveColor(color);
     for (int i = 0; i < 5; i++) {
-        v[i].color = color;
-        v[i].u = 0.1f * (f32)i;
-        v[i].v = 0.1f * (f32)i;
-        AddV(&v[i], &v[i], pos);
+        vertices[i].color = color;
+        vertices[i].u = 0.1f * (f32)i;
+        vertices[i].v = 0.1f * (f32)i;
+        AddV(&vertices[i], &vertices[i], pos);
     }
-    v[0].color = dark;
+    vertices[0].color = dark;
     u16 idx[6] = {0, 1, 2, 0, 4, 3};
     BeginTexturedDrawWorld(gDebugWhiteTexture);
-    mrDrawIndexedColorTriangles(v, 5, idx, 6);
+    mrDrawIndexedColorTriangles(vertices, 5, idx, 6);
     EndTexturedDraw();
     ResetTevAlpha();
 }
@@ -196,12 +196,12 @@ static inline void ScaleFrame(DbgFrame* m, f32 s) {
 }
 
 void DrawDebugSphere(const ValVec3* pos, f32 radius, u32) {
-    DbgFrame m;
-    ScaleFrame(&m, radius / gDebugSphereRadius);
-    m.pos.x = pos->x;
-    m.pos.y = pos->y;
-    m.pos.z = pos->z;
-    DrawWholeModel(gDebugSphereModel, &m);
+    DbgFrame frame;
+    ScaleFrame(&frame, radius / gDebugSphereRadius);
+    frame.pos.x = pos->x;
+    frame.pos.y = pos->y;
+    frame.pos.z = pos->z;
+    DrawWholeModel(gDebugSphereModel, &frame);
 }
 
 // Box of the given width from a to b.
@@ -228,32 +228,32 @@ void DrawLineSegment(const ValVec3* a, const ValVec3* b, u32 color, f32 width) {
 // Camera-facing triangle around pos.
 void DrawCameraFacingTriangle(const ValVec3* pos, f32 size, u32 color) {
     DVtx t;
-    DVtx v[3];
+    DVtx vertices[3];
     t.v = 0.0f;
     t.u = 0.0f;
     t.color = color;
-    v[0] = t;
-    v[1] = t;
-    v[2] = t;
+    vertices[0] = t;
+    vertices[1] = t;
+    vertices[2] = t;
     u16 idx[3] = {0, 1, 2};
     DCam* cam = GetCameraMatrix();
-    v[0].pos.x = pos->x + cam->up.x * size;
-    v[0].pos.y = pos->y + cam->up.y * size;
-    v[0].pos.z = pos->z + cam->up.z * size;
-    v[1].pos.x = pos->x + cam->up.x * (0.5f * -size);
-    v[1].pos.y = pos->y + cam->up.y * (0.5f * -size);
-    v[1].pos.z = pos->z + cam->up.z * (0.5f * -size);
-    v[1].pos.x += cam->right.x * (0.866f * size);
-    v[1].pos.y += cam->right.y * (0.866f * size);
-    v[1].pos.z += cam->right.z * (0.866f * size);
-    v[2].pos.x = pos->x + cam->up.x * (0.5f * -size);
-    v[2].pos.y = pos->y + cam->up.y * (0.5f * -size);
-    v[2].pos.z = pos->z + cam->up.z * (0.5f * -size);
-    v[2].pos.x += cam->right.x * (0.866f * -size);
-    v[2].pos.y += cam->right.y * (0.866f * -size);
-    v[2].pos.z += cam->right.z * (0.866f * -size);
+    vertices[0].pos.x = pos->x + cam->up.x * size;
+    vertices[0].pos.y = pos->y + cam->up.y * size;
+    vertices[0].pos.z = pos->z + cam->up.z * size;
+    vertices[1].pos.x = pos->x + cam->up.x * (0.5f * -size);
+    vertices[1].pos.y = pos->y + cam->up.y * (0.5f * -size);
+    vertices[1].pos.z = pos->z + cam->up.z * (0.5f * -size);
+    vertices[1].pos.x += cam->right.x * (0.866f * size);
+    vertices[1].pos.y += cam->right.y * (0.866f * size);
+    vertices[1].pos.z += cam->right.z * (0.866f * size);
+    vertices[2].pos.x = pos->x + cam->up.x * (0.5f * -size);
+    vertices[2].pos.y = pos->y + cam->up.y * (0.5f * -size);
+    vertices[2].pos.z = pos->z + cam->up.z * (0.5f * -size);
+    vertices[2].pos.x += cam->right.x * (0.866f * -size);
+    vertices[2].pos.y += cam->right.y * (0.866f * -size);
+    vertices[2].pos.z += cam->right.z * (0.866f * -size);
     BeginTexturedDrawWorld(gDebugWhiteTexture);
-    mrDrawIndexedColorTriangles(v, 3, idx, 3);
+    mrDrawIndexedColorTriangles(vertices, 3, idx, 3);
     EndTexturedDraw();
     ResetTevAlpha();
 }

@@ -241,7 +241,7 @@ static inline double PositionSlope(double t, double t2, f32 p2, double t1, f32 p
     return w0 + (w2 + w1);
 }
 
-void NetCar::Extrapolate(Blend* b) {
+void NetCar::Extrapolate(Blend* blend) {
     s32 now = gPhysicsFrame;
     f32 s = fn_801A63C4(now, ptab[0].frame);
     RVec3 p;
@@ -257,9 +257,9 @@ void NetCar::Extrapolate(Blend* b) {
         d.y = PositionSlope(tn, 0.0, ptab[2].pose.pos.v[1], t1, ptab[1].pose.pos.v[1], t0, ptab[0].pose.pos.v[1]);
         d.z = PositionSlope(tn, 0.0, ptab[2].pose.pos.v[2], t1, ptab[1].pose.pos.v[2], t0, ptab[0].pose.pos.v[2]);
     }
-    mtx.pos = InterpolatePosition(mtx.pos, p, b->at);
+    mtx.pos = InterpolatePosition(mtx.pos, p, blend->at);
     Transform__10CollVolumeFv(this);
-    vel = InterpolatePosition(vel, d, b->at);
+    vel = InterpolatePosition(vel, d, blend->at);
 }
 
 
@@ -298,10 +298,10 @@ void NetCar::Snap(void) {
     }
 }
 
-extern "C" f32 InterpolatePacketRotation(Quat* out, const Packet* a, const Packet* b, s32 frame) {
-    f32 d = fn_801A63C4(b->frame, a->frame);
-    f32 k = fn_801A63C4(frame, a->frame) / d;
-    QuatSlerp(out, (const Quat*)&a->pose.rot, (const Quat*)&b->pose.rot, k);
+extern "C" f32 InterpolatePacketRotation(Quat* out, const Packet* from_packet, const Packet* to_packet, s32 frame) {
+    f32 d = fn_801A63C4(to_packet->frame, from_packet->frame);
+    f32 k = fn_801A63C4(frame, from_packet->frame) / d;
+    QuatSlerp(out, (const Quat*)&from_packet->pose.rot, (const Quat*)&to_packet->pose.rot, k);
     return k;
 }
 
@@ -329,7 +329,7 @@ static inline void NetMtxToQuatAxis(const f32 (*m)[3], Quat* q) {
     c[l] = s * (m[i][l] + m[l][i]);
 }
 
-void NetCar::Rotate(Blend* b) {
+void NetCar::Rotate(Blend* blend) {
     s32 now = gPhysicsFrame;
     Quat q1;
     Quat q2;
@@ -340,7 +340,7 @@ void NetCar::Rotate(Blend* b) {
     InterpolatePacketRotation(&q1, &ptab[1], &ptab[0], now);
     InterpolatePacketRotation(&q2, &ptab[2], &ptab[1], now);
     QuatSlerp(&q, &q2, &q1, t);
-    k = b->k;
+    k = blend->k;
     t += dt;
     f32(*m)[3] = (f32(*)[3])&mtx;
     tr = m[0][0] + m[1][1] + m[2][2];
@@ -378,13 +378,13 @@ void NetCar::Predict(void) {
     }
 }
 
-void NetCar::GetBlend(Blend* b) {
+void NetCar::GetBlend(Blend* blend) {
     if (link == 0 || first) {
-        b->at.x = 1.0f;
-        b->at.y = 1.0f;
-        b->at.z = 1.0f;
-        b->k = 1.0f;
+        blend->at.x = 1.0f;
+        blend->at.y = 1.0f;
+        blend->at.z = 1.0f;
+        blend->k = 1.0f;
     } else {
-        *b = *fn_80265D98();
+        *blend = *fn_80265D98();
     }
 }

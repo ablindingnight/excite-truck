@@ -1830,10 +1830,10 @@ int GetControlGroup(GroupSearchProxyNew* self){GroupSearchWordNew group=self->co
 // common.h), so the member is declared here on its own. Same mangled name, same class.
 class MenuState {
 public:
-    void Finish(int r);
+    void Finish(int result);
 };
 
-void MenuState::Finish(int r) { SetWidgetWindowResult(r); }
+void MenuState::Finish(int result) { SetWidgetWindowResult(result); }
 
 extern "C" {
 extern const u32 gColorBlue;
@@ -1911,15 +1911,15 @@ void UIImageButton::Slot84(void) {WidgetMarkDirty(this);}
 void UIImageButton::Slot1C(int x, int y) {UIWidget::Slot1C(x,y);posX=x;posY=y;}
 IButton::IButton(void* context,int x,int y,int dx,int dy,UIImage* child,int (*callback)(void*),unsigned char a,unsigned char b) : UIImageButton(x,y,0,dx,dy,child) {
  this->context=context;this->callback=callback;flag256=a;flag257=b;unknown255=0;active=0;}
-ResourcePrefix::ResourcePrefix(const char* path, const char* t) {
- resource=gTextGetFont(path);text=t;
+ResourcePrefix::ResourcePrefix(const char* path, const char* label) {
+ resource=gTextGetFont(path);text=label;
 }
 inline UIImage::~UIImage(void) {}
 ResourcePrefix::~ResourcePrefix(void) {
  ReleaseGTextFont(resource);
 }
 void ResourcePrefix::Draw(int x, int y, int, unsigned int) {
- float a,b;CalculateScreenPosition(&a,&b,x,y);float zero=(0.0f);PrintfGText(resource,-1,9,"%s",a,b,zero,text);
+ float screen_x,screen_y;CalculateScreenPosition(&screen_x,&screen_y,x,y);float zero=(0.0f);PrintfGText(resource,-1,9,"%s",screen_x,screen_y,zero,text);
 }
 void ResourcePrefix::Rect(int first, int second, int* left, int* top, int* right, int* bottom) {
  *left=first;*top=second;*right=first+(int)CalculateTextWidth(resource,text,(1.0f));*bottom=first+GetGTextFontHeight(resource);
@@ -1930,7 +1930,7 @@ ImagePrefix::~ImagePrefix(void) {
 }
 void ImagePrefix::Draw(int x, int y, int unused, unsigned int p_frame) {
     int frame = p_frame;
- if(image){float zero=(0.0f);float a,b;CalculateScreenPosition(&a,&b,x,y);DrawArtPictureAtPosition(image,frame,a,b,zero);}
+ if(image){float zero=(0.0f);float screen_x,screen_y;CalculateScreenPosition(&screen_x,&screen_y,x,y);DrawArtPictureAtPosition(image,frame,screen_x,screen_y,zero);}
 }
 void ImagePrefix::Rect(int first, int second, int* left, int* top, int* right, int* bottom) {
  *left=first;*top=second;
@@ -1950,8 +1950,8 @@ int result=GetImagePictureCount(handle);if(result)result=GetImagePictureCount(ha
 void AnimationPrefix::Draw(int x, int y, int unused, unsigned int p_frame) {
     u32 frame = (u32)p_frame;
  if(GetImagePictureCount(handle)){
-  float zero=(0.0f);float a=zero,b=zero;CalculateScreenPosition(&a,&b,x,y);
-  if(frame!=0xFFFFFFFFu){int selected=(int)frame%GetImagePictureCount(handle);DrawImageWithParams(handle,selected,a,b,zero,width,height);}
+  float zero=(0.0f);float screen_x=zero,b=zero;CalculateScreenPosition(&screen_x,&b,x,y);
+  if(frame!=0xFFFFFFFFu){int selected=(int)frame%GetImagePictureCount(handle);DrawImageWithParams(handle,selected,screen_x,b,zero,width,height);}
  }
 }
 void AnimationPrefix::Rect(int first, int second, int* left, int* top, int* right, int* bottom) {
@@ -2129,7 +2129,7 @@ TextBox::TextBox(int context, WidgetDesc* desc) : UIWidget(desc) {strcpy(text,""
 TextBox::~TextBox(void) {if(owned)DeleteUIContext(asset);ReleaseGTextFont(font);font=0;context=0;strcpy(text,"");}
 void InitTextBoxRotation(TextBox* self,float x,float y,float z){self->owned=1;self->asset=CreateIdentityUIContext();Vec rotation={DegToRad(x),DegToRad(y),DegToRad(z)};RotationMatrix matrix;RotationMatrix* target=&self->asset->xf.basis;Mat3FromEuler(&matrix,*(const RotationVec*)&rotation);Mat3Mul(target,&matrix,target);}
 extern "C" void DrawTextJustified(const char*,GTextFont*,unsigned int,int,float,float,float,float,float,float);
-static inline const char* NextResourceTextGlyphNew(const char* p){const unsigned char* u=(const unsigned char*)p;if((*u&0xf0)==0xe0)return p+3;if((*u&0xe0)==0xc0)return p+2;return p+1;}
+static inline const char* NextResourceTextGlyphNew(const char* text){const unsigned char* utf8=(const unsigned char*)text;if((*utf8&0xf0)==0xe0)return text+3;if((*utf8&0xe0)==0xc0)return text+2;return text+1;}
 /* Helper name unproven */
 struct ResourceOrigin{float y;};
 void TextBox::Slot28(void) {
@@ -2428,7 +2428,7 @@ void TabBox::Slot28(void) {
  float x,y;CalculateScreenPosition(&x,&y,left,top);float width=(float)Slot78();DrawTabBox(image,x,y,width,(float)(bottom-top));}
 TopTabDisplay::TopTabDisplay(void* list,WidgetDesc* desc,void* title) : UIWidget(desc), list((NameList*)list) {this->title=(const char*)title;fixedOrigin=*(const int*)((const char*)desc+0xb0)==1;font=gTextGetFont("uifnt.gtx");if(!font)DebugPrint("TopTabDisplay: unable to load font");frame=gArtGet("top_tab.art");if(!frame)DebugPrint("TopTabDisplay: unable to load tab artwork");panel=gArtGet("tab_box.art");if(!panel)DebugPrint("TabItemBox: unable to load box artwork");}
 TopTabDisplay::~TopTabDisplay(void) {if(font)ReleaseGTextFont(font);font=0;if(frame)gArtForget(frame);frame=0;if(panel)gArtForget(panel);panel=0;}
-static inline const char* NameTabsTitleShared(const TopTabDisplay* f,int selected){if(f->title)return f->title;return f->list->Name(selected);}
+static inline const char* NameTabsTitleShared(const TopTabDisplay* tabs,int selected){if(tabs->title)return tabs->title;return tabs->list->Name(selected);}
 void TopTabDisplay::Slot28(void) {
  float bottom;
  float firstWidth;

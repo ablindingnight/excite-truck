@@ -11,21 +11,21 @@ static const u32 gCrcTable[256] = {
 };
 
 extern "C" u32 ComputeCrc32(const void* data, s32 len) {
-    const u8* p = (const u8*)data;
+    const u8* src_byte = (const u8*)data;
     u32 crc;
     if (len >= 4) {
-        crc = p[0] << 24;
-        crc |= p[1] << 16;
-        crc |= p[2] << 8;
-        crc |= p[3];
+        crc = src_byte[0] << 24;
+        crc |= src_byte[1] << 16;
+        crc |= src_byte[2] << 8;
+        crc |= src_byte[3];
         crc = ~crc;
-        p += 4;
+        src_byte += 4;
         len -= 4;
     } else {
         crc = gCrcTable[128];
     }
     for (int i = 0; i < len; i++) {
-        crc = (crc << 8 | *p++) ^ gCrcTable[crc >> 24];
+        crc = (crc << 8 | *src_byte++) ^ gCrcTable[crc >> 24];
     }
     return ~crc;
 }

@@ -33,46 +33,46 @@ extern "C" {
 
 void DeleteFont(Font* f) { delete f; }
 
-int GetFontTextWidth(Font* f, const char* s) {
+int GetFontTextWidth(Font* f, const char* text) {
     if (f) {
-        const u8* p = (const u8*)s;
+        const u8* character = (const u8*)text;
         int w = 0;
-        for (; *p; p++) {
-            w += f->advance[*p];
+        for (; *character; character++) {
+            w += f->advance[*character];
         }
         return w;
     }
-    return GetDebugTextWidth(s);
+    return GetDebugTextWidth(text);
 }
 
-int CalculateFontStringWidth(Font* f, const char* s, int n) {
+int CalculateFontStringWidth(Font* f, const char* text, int n) {
     if (f) {
-        const u8* p = (const u8*)s;
+        const u8* character = (const u8*)text;
         int w = 0;
-        for (; *p && n > 0; n--, p++) {
-            w += f->advance[*p];
+        for (; *character && n > 0; n--, character++) {
+            w += f->advance[*character];
         }
         return w;
     }
-    return GetDebugTextWidth(s);
+    return GetDebugTextWidth(text);
 }
 
 int GetFontAscentHeight(Font* f) {
     if (f) {
-        int a;
-        int b = 0;
-        GetStampOffset(f->tex, &a, &b);
-        return b;
+        int offset_x;
+        int offset_y = 0;
+        GetStampOffset(f->tex, &offset_x, &offset_y);
+        return offset_y;
     }
     return GetDebugTextHeight();
 }
 
 int GetFontDescentHeight(Font* f) {
     if (f) {
-        int a;
-        int b = 0;
-        GetStampOffset(f->tex, &a, &b);
-        return GetStampHeight(f->tex) - b;
+        int offset_x;
+        int offset_y = 0;
+        GetStampOffset(f->tex, &offset_x, &offset_y);
+        return GetStampHeight(f->tex) - offset_y;
     }
     return 0;
 }
@@ -98,12 +98,12 @@ void DrawTextWithFormatting(Font* f, u32 color, u32 flags, int x, int y, const c
         y -= GetFontDescentHeight(f);
     }
     if (f) {
-        for (const u8* p = (const u8*)buf; *p;) {
-            int g = f->glyph[*p];
-            if (g >= 0) {
-                DrawStampFrame(f->tex, x + f->xOffset[*p], y, g, color);
+        for (const u8* character = (const u8*)buf; *character;) {
+            int glyph_index = f->glyph[*character];
+            if (glyph_index >= 0) {
+                DrawStampFrame(f->tex, x + f->xOffset[*character], y, glyph_index, color);
             }
-            x += f->advance[*p++];
+            x += f->advance[*character++];
         }
     } else {
         DrawCanvasText(x + 1, y + 1, buf, gColorBlack);
@@ -111,9 +111,9 @@ void DrawTextWithFormatting(Font* f, u32 color, u32 flags, int x, int y, const c
     }
 }
 
-void FormatAndDrawText(Font* f, u32 color, u32 flags, int x, int y, const char* s, int n) {
+void FormatAndDrawText(Font* f, u32 color, u32 flags, int x, int y, const char* text, int n) {
     char buf[0x100];
-    strncpy(buf, s, n);
+    strncpy(buf, text, n);
     buf[n] = 0;
     DrawTextWithFormatting(f, color, flags, x, y, "%s", buf);
 }

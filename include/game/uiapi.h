@@ -7,13 +7,13 @@
 extern "C" {
 #endif
 
-void UIHideGroup(s32 arg0);
-void UIShowGroup(s32 arg0);
-void PlayUISound(s32 arg0);
+void UIHideGroup(s32 group);
+void UIShowGroup(s32 group);
+void PlayUISound(s32 sound_index);
 f32 GetUIFrameTime(void);
-void UISetMenuIndex(s32 arg0);
+void UISetMenuIndex(s32 menu_index);
 s32 UIGetMenuIndex(void);
-void UIDisableGroup(s32 arg0);
+void UIDisableGroup(s32 group);
 
 #ifdef __cplusplus
 }

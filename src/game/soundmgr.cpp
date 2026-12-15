@@ -30,8 +30,8 @@ void RemoveBgObject(BgObject* obj);
 }
 
 extern "C" {
-void UpdateSoundActive(GameSound* s, void* listeners, s32 n);
-void UpdateGameSound(GameSound* s, void* listeners, s32 n);
+void UpdateSoundActive(GameSound* sound, void* listeners, s32 n);
+void UpdateGameSound(GameSound* sound, void* listeners, s32 n);
 }
 
 #include "game/listener.h"
@@ -132,7 +132,7 @@ void Mixer::vf40(void) {}
 
 void Mixer::vf44(void) {}
 
-void SoundManager::SetListener(const Listener& l, int i) { listeners[i] = l; }
+void SoundManager::SetListener(const Listener& listener, int i) { listeners[i] = listener; }
 
 void SoundManager::SetListenerCount(s32 n) { numListeners = n; }
 
@@ -271,11 +271,11 @@ static int Louder(GameSound* a, GameSound* b) {
     return gt;
 }
 
-void SoundManager::SortClass(SoundList* l) {
+void SoundManager::SortClass(SoundList* sound_list) {
     int n;
     GameSound** a;
-    a = l->first;
-    n = l->count;
+    a = sound_list->first;
+    n = sound_list->count;
     for (int i = 1; i < n; i++) {
         GameSound* x = a[i];
         int j = i;
@@ -340,11 +340,11 @@ int SoundManager::IsPositional(int cls) {
     return 0;
 }
 
-void SoundManager::Remove(GameSound* s) {
-    const struct { int index; } cls = { s->cls };
+void SoundManager::Remove(GameSound* sound) {
+    const struct { int index; } cls = { sound->cls };
     GameSound** p = NULL;
     for (int i = 0; i < classes[cls.index].count; i++) {
-        if (classes[cls.index].first[i] == s) {
+        if (classes[cls.index].first[i] == sound) {
             p = &classes[cls.index].first[i];
             break;
         }
@@ -357,7 +357,7 @@ void SoundManager::Remove(GameSound* s) {
             classes[c].first--;
         }
     } else {
-        GamePanic("SoundManager::Remove(): Can't find sound (%s).", s->name);
+        GamePanic("SoundManager::Remove(): Can't find sound (%s).", sound->name);
     }
 }
 
@@ -390,4 +390,4 @@ Sound* SoundManager::Create2(void* desc, int cls) { return Create(desc, cls); }
 
 Sound* SoundManager::Create3(void* desc, int cls) { return Create(desc, cls); }
 
-void SoundManager::ReleaseSound(Sound* s) { s->Destroy(); }
+void SoundManager::ReleaseSound(Sound* sound) { sound->Destroy(); }

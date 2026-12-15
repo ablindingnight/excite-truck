@@ -365,14 +365,14 @@ void CarSound::Update() {
     underwater = 0;
     wheel = vehicle->wheels;
     for (k = 0; k < 4; k++) {
-        HudVec p;
+        HudVec world_point;
         car = vehicle;
         HudVec *in = (HudVec *)wheel->local;
-        HudXform(&p, in, (float *)&car->mtx);
-        p.x += car->mtx.pos.x;
-        p.y += car->mtx.pos.y;
-        p.z += car->mtx.pos.z;
-        if (p.y < GetWaterHeight()) {
+        HudXform(&world_point, in, (float *)&car->mtx);
+        world_point.x += car->mtx.pos.x;
+        world_point.y += car->mtx.pos.y;
+        world_point.z += car->mtx.pos.z;
+        if (world_point.y < GetWaterHeight()) {
             underwater = 1;
             break;
         }

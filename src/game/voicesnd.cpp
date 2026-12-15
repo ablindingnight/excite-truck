@@ -24,29 +24,29 @@ void UpdateSpuVoices(void);
 void InitDtk(void);
 void DtkEnd(void);
 void LoadSpuSampleSet(int a);
-void SpuCacheSample(int a, int b);
+void SpuCacheSample(int package, int sample);
 void LoadSpuPackage(void* a);
 void ReleaseSpuSamplesAndPackages(void);
 void fn_802E5824(void);
 void fn_802E5828(void);
 void* GetSpuSample(const char* name);
-void ReleaseSpuSample(void* stream);
-f32 GetSpuSampleLength(void* stream);
-void* SpuAllocVoice(void* stream);
+void ReleaseSpuSample(void* sample);
+f32 GetSpuSampleLength(void* sample);
+void* SpuAllocVoice(void* sample);
 const char* SpuGetSampleName(void* stream);
 void LogSoundGrabFailure(const char*);
-void FreeSpuVoice(void* handle);
-void PlaySpuVoice(void* handle);
-void PlaySpuVoiceLooped(void* handle);
-void SpuStopVoice(void* handle);
-void SetSpuVoiceVolume(void* handle, f32 v);
-void SetSpuVoicePan(void* handle, f32 v);
-void SetSpuVoiceDepth(void* handle, f32 v);
-void SetSpuVoicePitch(void* handle, f32 v);
+void FreeSpuVoice(void* voice);
+void PlaySpuVoice(void* voice);
+void PlaySpuVoiceLooped(void* voice);
+void SpuStopVoice(void* voice);
+void SetSpuVoiceVolume(void* voice, f32 volume);
+void SetSpuVoicePan(void* voice, f32 pan);
+void SetSpuVoiceDepth(void* voice, f32 depth);
+void SetSpuVoicePitch(void* voice, f32 pitch);
 void fn_802E6234(void* handle, f32 v);
 void fn_802E6238(void* handle, f32 v);
 void fn_802E623C(void* handle, f32 v);
-void SpuSetVoiceRemotes(void* handle, int v);
+void SpuSetVoiceRemotes(void* voice, int remotes);
 }
 
 int OptNoSound(void);
@@ -89,8 +89,8 @@ public:
     virtual void End(void);
     virtual void StopAll(void);
     virtual void LoadSamples(int a);
-    virtual void CacheSample(int a, int b);
-    virtual void LoadPackage(void* a);
+    virtual void CacheSample(int package, int sample);
+    virtual void LoadPackage(void* package);
     virtual void ReleaseSamples(void);
     virtual void vf40(void) { fn_802E5824(); }
     virtual void vf44(void) { fn_802E5828(); }
@@ -415,9 +415,9 @@ void VoiceSoundMixer::LoadSamples(int arg1) {
     LoadSpuSampleSet(arg1);
 }
 
-void VoiceSoundMixer::CacheSample(int a, int b) { SpuCacheSample(a, b); }
+void VoiceSoundMixer::CacheSample(int package, int sample) { SpuCacheSample(package, sample); }
 
-void VoiceSoundMixer::LoadPackage(void* a) { LoadSpuPackage(a); }
+void VoiceSoundMixer::LoadPackage(void* package) { LoadSpuPackage(package); }
 
 void VoiceSoundMixer::ReleaseSamples(void) {
     gSoundSampleCount = 0;

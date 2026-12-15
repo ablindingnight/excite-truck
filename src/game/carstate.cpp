@@ -72,13 +72,13 @@ CarStateBlock* FindVehicleBlockById(s32 id) {
 f32 GetCarStateTime(CarStateBlock* state) { return state->state.time; }
 
 u8 LerpColorByte(u32 from, u32 to, f32 t) {
-    int v = ROUND(Lerp(from, to, t));
-    v = MAX(v, 0);
-    return MIN(v, 255);
+    int channel = ROUND(Lerp(from, to, t));
+    channel = MAX(channel, 0);
+    return MIN(channel, 255);
 }
 
 void FadeCarStateColors(CarStateBlock* state, f32 dt) {
-    u8* c;
+    u8* dent_bytes;
     CarState* s;
     int i;
     s = &state->state;
@@ -88,11 +88,11 @@ void FadeCarStateColors(CarStateBlock* state, f32 dt) {
     f32 t = 1.0f - left / total;
     s->time = left;
     s->damage_state = 0;
-    for (i = 0, c = s->col.c[0]; i < 164; i++, c += 4) {
-        c[0] = LerpColorByte(c[0], 0x80, t);
-        c[1] = LerpColorByte(c[1], 0x80, t);
-        c[2] = LerpColorByte(c[2], 0x80, t);
-        c[3] = LerpColorByte(c[3], 0, t);
+    for (i = 0, dent_bytes = s->col.c[0]; i < 164; i++, dent_bytes += 4) {
+        dent_bytes[0] = LerpColorByte(dent_bytes[0], 0x80, t);
+        dent_bytes[1] = LerpColorByte(dent_bytes[1], 0x80, t);
+        dent_bytes[2] = LerpColorByte(dent_bytes[2], 0x80, t);
+        dent_bytes[3] = LerpColorByte(dent_bytes[3], 0, t);
     }
     for (i = 0; i < 18; i++) {
         s->flags.f[i] = 0;

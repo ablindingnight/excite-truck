@@ -30,19 +30,19 @@ public:
     void ReapOneShots(void);
     void Allocate(void);
     void CheckPlaying(void);
-    void SortClass(SoundList* l);
+    void SortClass(SoundList* sound_list);
     void SortClasses(void);
     void Check(void);
     void Add(GameSound* s);
     void Add2(GameSound* s);
     void Add3(GameSound* s);
     int IsPositional(int cls);
-    void Remove(GameSound* s);
+    void Remove(GameSound* sound);
     Sound* Create(void* desc, int cls);
     Sound* Create2(void* desc, int cls);
     Sound* Create3(void* desc, int cls);
-    void ReleaseSound(Sound* s);
-    void SetListener(const Listener& l, int i);
+    void ReleaseSound(Sound* sound);
+    void SetListener(const Listener& listener, int i);
     void SetListenerCount(s32 n);
 
     u8 enabled;                 // offset 0x4

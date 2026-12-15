@@ -49,7 +49,7 @@ int AreRivalsEnabled(void) { return gRivalsEnabled; }
 void AssignRivalCars(void) {
     if (gRivalsEnabled) {
         for (int i = 0; i < gRivalRace.setup.cars.count; i++) {
-            RegUser* u = FindCarRegEntry(gRivalRace.setup.cars.defs[i].driver);
+            RegUser* reg_user = FindCarRegEntry(gRivalRace.setup.cars.defs[i].driver);
             s32 best = -1;
             int bestIdx = -1;
             for (int j = 0; j < gRivalRace.setup.cars.count; j++) {
@@ -57,12 +57,12 @@ void AssignRivalCars(void) {
                     continue;
                 }
                 s32 id = gRivalRace.setup.cars.defs[j].driver;
-                if (best == -1 || GetRegUserRating(u, id) < GetRegUserRating(u, best)) {
+                if (best == -1 || GetRegUserRating(reg_user, id) < GetRegUserRating(reg_user, best)) {
                     best = id;
                     bestIdx = j;
                 }
             }
-            if (best != -1 && GetRegUserRating(u, best) > gRivalRatingThreshold) {
+            if (best != -1 && GetRegUserRating(reg_user, best) > gRivalRatingThreshold) {
                 fn_8013CA3C(bestIdx, i);
             }
         }

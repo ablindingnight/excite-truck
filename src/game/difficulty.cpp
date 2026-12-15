@@ -140,8 +140,8 @@ int GetDifficultyLevelIndex(const char* name) { return FindDifficultyLevelIndex(
 void InitializeDifficulty(void) {
     gDifficultyInitialized = 1;
     gCurrentDifficulty = NULL;
-    RaceOpts* f = GetWorldRaceOpts();
-    gCurrentDifficulty = new ("difficulty") Difficulty(f->difficulty, f->event);
+    RaceOpts* race_opts = GetWorldRaceOpts();
+    gCurrentDifficulty = new ("difficulty") Difficulty(race_opts->difficulty, race_opts->event);
 }
 
 int GetDifficultyLevel(void) { return gCurrentDifficulty->level; }
@@ -151,8 +151,8 @@ f32 GetDifficultyFloat(const char* key) { return atof(gCurrentDifficulty->Get(ke
 const char* GetDifficultyTuningString(const char* key) { return gCurrentDifficulty->Get(key); }
 
 int GetDifficultyTuningBool(const char* key) {
-    const char* v = gCurrentDifficulty->Get(key);
-    return strcasecmp(v, "yes") == 0 || strcasecmp(v, "true") == 0;
+    const char* text = gCurrentDifficulty->Get(key);
+    return strcasecmp(text, "yes") == 0 || strcasecmp(text, "true") == 0;
 }
 
 void FreeDifficulty(void) {
@@ -167,12 +167,12 @@ const char* GetDifficultyString(const char* key, int level, int event) {
 
 int GetDifficultyBool(const char* key, int level, int event) {
     Difficulty d(level, event);
-    const char* v = d.Get(key);
-    int b = 1;
-    if (strcasecmp(v, "yes") && strcasecmp(v, "true")) {
-        b = 0;
+    const char* text = d.Get(key);
+    int enabled = 1;
+    if (strcasecmp(text, "yes") && strcasecmp(text, "true")) {
+        enabled = 0;
     }
-    return b;
+    return enabled;
 }
 
 }  // extern "C"

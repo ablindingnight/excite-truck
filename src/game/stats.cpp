@@ -37,7 +37,7 @@ struct Units {
 extern "C" Units* gCurrentUnits;
 
 VehicleInfo* GetPlayerVehicle(int slot);
-VehicleColor* GetVehicleColor(VehicleInfo* v, int slot);
+VehicleColor* GetVehicleColor(VehicleInfo* vehicle, int slot);
 void IdentMarkSlotUsed(void);
 typedef void (*IdentCallback)(int slot, int event);
 void IdentRegisterCallback(IdentCallback cb);
@@ -109,8 +109,8 @@ struct StatsChunk {
 
 class StatList {
 public:
-    StatList(StatEntry* e, int n) {
-        entries = e;
+    StatList(StatEntry* storage, int n) {
+        entries = storage;
         max = n;
         count = 0;
     }
@@ -135,12 +135,12 @@ public:
         data = buf;
         size = n;
     }
-    char* Intern(const char* s) {
+    char* Intern(const char* text) {
         char* p;
 
         unk8 = 0;
         for (p = data; *p != '\0' && p - data < size; p++) {
-            if (strcasecmp(p, s) == 0) {
+            if (strcasecmp(p, text) == 0) {
                 return p;
             }
             while (*p != '\0') {
@@ -149,7 +149,7 @@ public:
         }
         {
             char* dst = p;
-            const char* src = s;
+            const char* src = text;
             int n = size - (p - data) - 1;
             while ((*dst++ = *src++) != '\0') {
                 if (--n <= 0) {

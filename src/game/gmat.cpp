@@ -277,15 +277,15 @@ void InitGmat(void) {
 }
 
 inline GMat::~GMat(void) {
-    GLayer* l;
+    GLayer* layer;
     int k;
     for (int j = 0; j < layers.count; j++) {
-        l = &layers.data[j];
-        ForgetGroundTexture(&l->detail);
-        for (k = 0; k < l->texs.count; k++) {
-            ForgetGroundTexture(&l->texs.data[k].tex);
+        layer = &layers.data[j];
+        ForgetGroundTexture(&layer->detail);
+        for (k = 0; k < layer->texs.count; k++) {
+            ForgetGroundTexture(&layer->texs.data[k].tex);
         }
-        l->texs.count = 0;
+        layer->texs.count = 0;
     }
     layers.count = 0;
     if (oceanmap == worldmap) {
@@ -305,12 +305,12 @@ void FreeGroundMaterials(void) {
 
 inline void GLayer::Load(ValueNode* ground, const char* mname, ValueNode* tune) {
     f32 u[2] = {0.2f, 0.05f};
-    f32 v[2] = {0.2f, 0.05f};
+    f32 vertical_scale[2] = {0.2f, 0.05f};
     if (tune) {
         u[0] = tune->GetFloat("tex1_uscale");
         u[1] = tune->GetFloat("tex2_uscale");
-        v[0] = tune->GetFloat("tex1_vscale");
-        v[1] = tune->GetFloat("tex2_vscale");
+        vertical_scale[0] = tune->GetFloat("tex1_vscale");
+        vertical_scale[1] = tune->GetFloat("tex2_vscale");
     }
     detail = LoadGroundTexture(ground->GetString("detail_tex", "potato.tex"));
     for (int k = 1;; k++) {
@@ -321,7 +321,7 @@ inline void GLayer::Load(ValueNode* ground, const char* mname, ValueNode* tune) 
         }
         const char* file = ground->GetValue(tname);
         GTex* t = texs.Next();
-        t->Set(u[k - 1], v[k - 1], k - 1);
+        t->Set(u[k - 1], vertical_scale[k - 1], k - 1);
         t->tex = fn_802B110C(LoadGroundTexture, file);
         if (t->tex == -2) {
             GamePanic("gmat: Texture %s does not exist.", file);
@@ -403,9 +403,9 @@ extern "C" {
 GMat* FindGMatByName(const char* name) {
     GMat* g = 0;
     for (int i = 0; i < gGroundMaterials.count; i++) {
-        GMat* m = gGroundMaterials.data[i];
-        if (strcasecmp(name, m->name) == 0) {
-            g = m;
+        GMat* material = gGroundMaterials.data[i];
+        if (strcasecmp(name, material->name) == 0) {
+            g = material;
             break;
         }
     }
@@ -452,48 +452,48 @@ int BeginGroundBatch(GMat* g, GBatch* out, GBatch* in, int layer) {
     } else {
         key = 0;
     }
-    GAllocator* a = gGmatAllocator;
-    s16* p = 0;
+    GAllocator* allocator = gGmatAllocator;
+    s16* indices = 0;
     GList* list = &g->lists[key];
     GBlock* head = list->head;
     if (!head || !head->Fits(24)) {
-        GBlock* b = a->Get();
-        if (b) {
-            b->next = list->head;
-            list->head = b;
-            p = b->Take(24);
+        GBlock* block = allocator->Get();
+        if (block) {
+            block->next = list->head;
+            list->head = block;
+            indices = block->Take(24);
         }
     } else {
-        p = head->Take(24);
+        indices = head->Take(24);
     }
-    if (p) {
-        out->idx = (u16*)p;
+    if (indices) {
+        out->idx = (u16*)indices;
         out->count = 24;
     }
-    bool ok = p != 0;
+    bool ok = indices != 0;
     if (ok) {
         g->pending = list;
     }
     return ok;
 }
 
-void EndGroundBatch(GMat* g, void* ctx, GBatch* b, int layer, f32 alpha) {
+void EndGroundBatch(GMat* g, void* ctx, GBatch* batch, int layer, f32 alpha) {
     if (!g) {
         return;
     }
-    u16* idx = b->idx;
-    GList* l = g->pending;
-    u16 used = b->used;
-    GBlock* head = l->head;
+    u16* idx = batch->idx;
+    GList* pending_list = g->pending;
+    u16 used = batch->used;
+    GBlock* head = pending_list->head;
     head->count -= 24 - used;
     g->pending = 0;
     int fade = layer == 4 && alpha < 1.0f;
     if (fade) {
         if (g->strips.Fits(1)) {
             f32 a = 1.0f - alpha;
-            GStrip* s = &g->strips.data[g->strips.count++];
-            s->alpha = a;
-            s->idx = idx;
+            GStrip* strip = &g->strips.data[g->strips.count++];
+            strip->alpha = a;
+            strip->idx = idx;
         }
     }
     AddStripToCellItems(ctx, &idx);
@@ -504,8 +504,8 @@ void DrawWorldMapAndOcean(GMat* g);
 void fn_802B1BEC(void);
 
 void DrawGMatLayers(GMat* g) {
-    int c;
-    GBlock* b;
+    int index_count;
+    GBlock* block;
     bool first;
     u32 m;
     int bit;
@@ -539,14 +539,14 @@ void DrawGMatLayers(GMat* g) {
             verts = g->verts.At(0);
             n = g->verts.Count();
             bit = 1 << i;
-            GList* lp = &g->lists[bit];
-            for (m = bit; m < 65; lp++, m++) {
-                if ((m & bit) && !lp->Empty()) {
+            GList* draw_list = &g->lists[bit];
+            for (m = bit; m < 65; draw_list++, m++) {
+                if ((m & bit) && !draw_list->Empty()) {
                     first = ((bit - 1) & m) == 0;
-                    for (b = lp->Head(); b; b = b->next) {
-                        c = b->Count();
-                        if (c > 0) {
-                            DrawGroundLayer(verts, n, (u16*)b->At(0), c, first, i);
+                    for (block = draw_list->Head(); block; block = block->next) {
+                        index_count = block->Count();
+                        if (index_count > 0) {
+                            DrawGroundLayer(verts, n, (u16*)block->At(0), index_count, first, i);
                         }
                     }
                 }
@@ -571,7 +571,7 @@ void DrawGMatLayers(GMat* g) {
 }
 
 static inline void DrawWorldMap(GMat* g) {
-    GStrip* s;
+    GStrip* strip;
     ValVec3* verts;
     int n;
     int i;
@@ -585,14 +585,14 @@ static inline void DrawWorldMap(GMat* g) {
     BeginOceanMaterial(tex);
     verts = g->verts.data;
     n = g->verts.count;
-    for (GBlock* b = g->lists[0].head; b; b = b->next) {
-        DrawGroundFansAlpha(verts, n, (u16*)b->data, b->count);
+    for (GBlock* block = g->lists[0].head; block; block = block->next) {
+        DrawGroundFansAlpha(verts, n, (u16*)block->data, block->count);
     }
     for (i = 0; i < g->strips.count; ++i) {
-        s = &g->strips.data[i];
-        m.z = s->alpha;
+        strip = &g->strips.data[i];
+        m.z = strip->alpha;
         ApplyBoneCmd(NewBoneVectorCmd(1, &m, 1));
-        DrawGroundFansAlpha(verts, n, s->idx, s->idx[0] + 1);
+        DrawGroundFansAlpha(verts, n, strip->idx, strip->idx[0] + 1);
     }
     EndOceanMaterial();
     EndTexturedDraw();
@@ -709,15 +709,15 @@ extern "C" {
 
 void fn_802B1BEC(void) {}
 
-void GetGMatVertex(GMat* g, ValVec3* out, int i) { *out = g->verts.data[i]; }
+void GetGMatVertex(GMat* g, ValVec3* out, int vertex_index) { *out = g->verts.data[vertex_index]; }
 
 int GetLayerCount(GMat* g) { return g->layers.count; }
 
-const char* GetGMatLayerName(GMat* g, int i) { return g->LayerName(i); }
+const char* GetGMatLayerName(GMat* g, int layer_index) { return g->LayerName(layer_index); }
 
-s32 GetGMatLayerSurface(GMat* g, int i, int offroad) {
-    if (i >= 0 && i < g->layers.count) {
-        return g->layers.data[i].surface[offroad];
+s32 GetGMatLayerSurface(GMat* g, int layer, int offroad) {
+    if (layer >= 0 && layer < g->layers.count) {
+        return g->layers.data[layer].surface[offroad];
     }
     return 0;
 }

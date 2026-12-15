@@ -78,10 +78,10 @@ static inline u8* ClearScreen(void) {
     return pixels;
 }
 
-static inline void Replace(char* s, char from, char to) {
-    for (; *s; s++) {
-        if (*s == from) {
-            *s = to;
+static inline void Replace(char* text, char from, char to) {
+    for (; *text; text++) {
+        if (*text == from) {
+            *text = to;
         }
     }
 }

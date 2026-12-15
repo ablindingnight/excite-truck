@@ -98,7 +98,7 @@ extern f32 __float_epsilon[];  // FLT_EPSILON
 static f32 PlaneDist(const RVec3* n, const RVec3* p, const RVec3* o);
 
 
-SpringCar::SpringCar(Controller* c) { ctl = c; }
+SpringCar::SpringCar(Controller* controller) { ctl = controller; }
 
 void SpringCar::Init(BodyDesc* desc) {
     CarBody::Init(desc);
@@ -112,13 +112,13 @@ void SpringCar::Init(BodyDesc* desc) {
     lifting = 0;
 }
 
-void SpringCar::SetController(Controller* c) {
+void SpringCar::SetController(Controller* controller) {
     if (ctl) {
         ctl->Detach();
     }
-    ctl = c;
-    if (c) {
-        c->Attach(this);
+    ctl = controller;
+    if (controller) {
+        controller->Attach(this);
         ctl->Reset();
     }
 }
@@ -325,17 +325,17 @@ void SpringCar::HitWall(WallObj* w) {
     }
 }
 
-void SpringCar::OnHit(const RVec3* a, const RVec3* b, int kind, void* c) {
-    CarBody::OnHit(a, b, kind, c);
-    ctl->OnHit(a, b, kind, (int)c);
+void SpringCar::OnHit(const RVec3* applied_force, const RVec3* contact_point, int kind, void* c) {
+    CarBody::OnHit(applied_force, contact_point, kind, c);
+    ctl->OnHit(applied_force, contact_point, kind, (int)c);
     if (kind == 0x6D) {
         lift.Reset();
     }
 }
 
-void SpringCar::OnImpulse(const RVec3* a, const RVec3* b, int kind, void* c, void* by) {
-    CarBody::OnImpulse(a, b, kind, c, by);
-    ctl->OnImpulse(a, b, kind, (int)c);
+void SpringCar::OnImpulse(const RVec3* impulse, const RVec3* contact_point, int kind, void* c, void* by) {
+    CarBody::OnImpulse(impulse, contact_point, kind, c, by);
+    ctl->OnImpulse(impulse, contact_point, kind, (int)c);
     if (kind == 0x6D) {
         lift.Reset();
     }
@@ -346,9 +346,9 @@ void SpringCar::vf58(void) {
     ctl->vf40();
 }
 
-void SpringCar::SetState(const BodyState* s) {
+void SpringCar::SetState(const BodyState* body_state) {
     int i;
-    CarBody::SetState(s);
+    CarBody::SetState(body_state);
     dead = 1;
     ctl->OnPlaced();
     for (i = 0; i < 8; i++) {
@@ -356,7 +356,7 @@ void SpringCar::SetState(const BodyState* s) {
     }
 }
 
-s32 SpringCar::GetPacketSize(RPacket* pk) { return ctl->GetPacketSize((u8*)pk + 0x44) + 0x44; }
+s32 SpringCar::GetPacketSize(RPacket* packet) { return ctl->GetPacketSize((u8*)packet + 0x44) + 0x44; }
 
 void SpringCar::ApplyPackets(f32 t, RPacket* a, const RPacket* b, s32* na, s32* nb) {
     s32 x, y;
@@ -367,9 +367,9 @@ void SpringCar::ApplyPackets(f32 t, RPacket* a, const RPacket* b, s32* na, s32* 
     *nb = y + y2;
 }
 
-s32 SpringCar::FillPacket(RPacket* pk) {
-    u8* p = (u8*)pk;
-    u8* q = p + CarBody::FillPacket(pk);
+s32 SpringCar::FillPacket(RPacket* packet) {
+    u8* p = (u8*)packet;
+    u8* q = p + CarBody::FillPacket(packet);
     q += ctl->FillPacket(q);
     return q - p;
 }

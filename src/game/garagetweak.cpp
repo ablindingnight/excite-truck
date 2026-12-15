@@ -111,9 +111,9 @@ void CollectCarTweaks(void) {
     RaceCarRec* car = GetLocalRaceCar();
     if (car != gGarageTweakCar) {
         gGarageTweakCar = car;
-        Collector c;
+        Collector collector;
         gGarageTweakCount = 0;
-        AddCarTuningEntries(car, &c);
+        AddCarTuningEntries(car, &collector);
         for (int i = 0; i < gGarageTweakCount; i++) {
             Tweak* t = &gGarageTweaks[i];
             *t->value = t->step * (f32)Round(*t->value / t->step);
@@ -159,12 +159,12 @@ void DrawGarageTweaks(void) {
     TextElem value = *gGarageLayout->Find("value");
     int t = GetMilliseconds() - gTweakInputTime;
     if (t >= 5000) {
-        int a = (t - 5000) * 0xC0 / 1000;
-        a = MAX(a, 0);
-        a = MIN(a, 0xC0);
+        int alpha = (t - 5000) * 0xC0 / 1000;
+        alpha = MAX(alpha, 0);
+        alpha = MIN(alpha, 0xC0);
         TextElem* elems[3] = {&name, &name2, &value};
         for (int k = 0; k < 3; k++) {
-            elems[k]->color -= a << 24;
+            elems[k]->color -= alpha << 24;
         }
     }
     for (int i = -1; i < gGarageTweakCount; i++) {
@@ -178,17 +178,17 @@ void DrawGarageTweaks(void) {
             v.color = n.color = name2.color;
         }
         if (i >= 0) {
-            Tweak* tw = &gGarageTweaks[i];
-            DrawTextElementf(&n, "%s", tw->name);
+            Tweak* tweak = &gGarageTweaks[i];
+            DrawTextElementf(&n, "%s", tweak->name);
             const char* mark;
-            if (Round(*tw->value / tw->step) == Round(tw->def / tw->step)) {
+            if (Round(*tweak->value / tweak->step) == Round(tweak->def / tweak->step)) {
                 mark = "";
-            } else if (*tw->value > tw->def) {
+            } else if (*tweak->value > tweak->def) {
                 mark = " +";
             } else {
                 mark = " -";
             }
-            DrawTextElementf(&v, "%1.*f%s%s", tw->step > 0.99f ? 0 : 2, *tw->value, tw->unit, mark);
+            DrawTextElementf(&v, "%1.*f%s%s", tweak->step > 0.99f ? 0 : 2, *tweak->value, tweak->unit, mark);
         } else {
             DrawTextElementf(&n, "RESTORE DEFAULTS");
             if (i == gGarageTweakSelection) {

@@ -157,21 +157,21 @@ void BeginWeatherDraw(s32 tex);
 void DrawTexturedScreenRect(int x0, int y0, int x1, int y1, f32 u0, f32 v0, f32 u1, f32 v1, u32 color);
 void EndWeatherDraw(void);
 const PlainValMatrix* GetCameraMatrix(void);
-void SetDrawAlpha(f32 a);
+void SetDrawAlpha(f32 alpha);
 void DrawWholeModel(s32 model, const PlainValMatrix* frame);
 void ResetTevAlpha(void);
 void fn_8028E61C(PartParams* d);
-PartSys* CreateParticleSystem(const PartParams* d, const void* owner, const char* tex);
+PartSys* CreateParticleSystem(const PartParams* params, const void* owner, const char* tex);
 ValueNode* GetEffectInfo(int i);
-int CheckEffectKeyExists(ValueNode* vn, const char* key);
-ValueNode* FindEffectNode(ValueNode* vn, const char* key);
-void EmitParticles(PartSys* sys, const PVec* pos, const ValVec3* vel);
+int CheckEffectKeyExists(ValueNode* model, const char* key);
+ValueNode* FindEffectNode(ValueNode* model, const char* key);
+void EmitParticles(PartSys* sys, const PVec* pos, const ValVec3* dir);
 ValueTable* GetTrackEffectTable(int i);
 const PlainValMatrix* GetViewCamera(int view);
 int DidViewCut(int view);
 f32 SwapTexLodBias(f32 size);
 f32 GetWidescreenScale(void);
-void BeginTexturedDrawWithMatrix(s32 tex, const PlainValMatrix* m);
+void BeginTexturedDrawWithMatrix(s32 tex, const PlainValMatrix* light_set);
 int BeginPrecipStrip(int n, const ValVec3* vel, f32 a, u8 alpha);
 void AddTriStripQuad(f32 x, f32 y, f32 z);
 void EndTriStripSprites(void);
@@ -242,7 +242,7 @@ f32 CalculateDeltaTime(void) {
 
 f32 GetPrecipDeltaTime(void) { return gPrecipDeltaTime; }
 
-void InitPrecipitation(WeatherCfg* c);
+void InitPrecipitation(WeatherCfg* config);
 void SplashRainOnCars(const DropHit* hits, int n);
 void InitializeMistEffects(void);
 
@@ -366,13 +366,13 @@ static inline f32 Area(const ValVec3* a, const ValVec3* b) {
     return PSVECMag(&c);
 }
 
-int ReadDroplet(Droplet* d, ValueNode* node) {
+int ReadDroplet(Droplet* droplet, ValueNode* node) {
     if (node) {
-        d->n = node->GetVec3("n");
-        d->origin = node->GetVec3("origin");
-        d->sv = node->GetVec3("sv");
-        d->tv = node->GetVec3("tv");
-        if (2.5f * Area(&d->sv, &d->tv) < 2.0f) {
+        droplet->n = node->GetVec3("n");
+        droplet->origin = node->GetVec3("origin");
+        droplet->sv = node->GetVec3("sv");
+        droplet->tv = node->GetVec3("tv");
+        if (2.5f * Area(&droplet->sv, &droplet->tv) < 2.0f) {
             GamePanic("weather: droplet source is too small");
         }
         return 1;
@@ -432,8 +432,8 @@ void InitializeSnowSystem(f32 density) {
     gSnowSystemPtr = new ("snow system") SnowSystem(n, 0);
 }
 
-void InitPrecipitation(WeatherCfg* c) {
-    switch (c->type) {
+void InitPrecipitation(WeatherCfg* config) {
+    switch (config->type) {
     case 1:
         InitializeRainSystem(1.0f);
         break;
@@ -540,12 +540,12 @@ void DrawMists(void) {
 }
 }
 
-SnowSystem::SnowSystem(int n, int v) {
+SnowSystem::SnowSystem(int n, int view_index) {
     pts = new ("snowflakes") WPt[n];
     max = n;
     flakeTex = LoadTextureByName(gSnowTexName, 0);
     quadTex = LoadTextureByName(gSnowQuadTexName, 0);
-    view = v;
+    view = view_index;
     Reset();
 }
 
@@ -751,11 +751,11 @@ void SnowSystem::Spawn(void) {
     }
 }
 
-RainSystem::RainSystem(int n, int v) {
+RainSystem::RainSystem(int n, int view_index) {
     pts = new ("raindrops") WPt[n];
     max = n;
     tex = LoadTextureByName(gRainTexName, 0);
-    view = v;
+    view = view_index;
     Reset();
 }
 

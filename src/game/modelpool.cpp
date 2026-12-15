@@ -68,9 +68,9 @@ struct ModelSlot {
 };
 
 struct ModelPool {
-    ModelPool(s32 n, s32 m, s32 slotSize) {
+    ModelPool(s32 n, s32 max_loads, s32 slotSize) {
         count = n;
-        max = m;
+        max = max_loads;
         LoadPool* lp = (LoadPool*)operator new(0x10, kLoadPoolTag);
         loads = lp ? InitializeLoadPool(lp, max, slotSize) : lp;
         slots = new (kModelPoolTag) ModelSlot[count];
@@ -102,7 +102,7 @@ extern "C" {
 // Create matches with the null-or-init ternary in the ctor.
 ModelPool* CreateModelPool(s32 count, s32 max, s32 slotSize) { return new ("modpool") ModelPool(count, max, slotSize); }
 
-void DeleteModelPool(ModelPool* p) { delete p; }
+void DeleteModelPool(ModelPool* pool) { delete pool; }
 
 inline void ModelPool::Update(void) {
     int i;
@@ -139,15 +139,15 @@ inline void ModelPool::Update(void) {
     PollLoadPool(loads);
 }
 
-void UpdateModelPool(ModelPool* p) { p->Update(); }
+void UpdateModelPool(ModelPool* pool) { pool->Update(); }
 
-ModelSlot* AcquireModelSlot(ModelPool* p, const char* name, s32 arg) {
+ModelSlot* AcquireModelSlot(ModelPool* pool, const char* name, s32 arg) {
     ModelSlot* s;
-    for (int i = 0; i < p->count; i++) {
-        s = &p->slots[i];
+    for (int i = 0; i < pool->count; i++) {
+        s = &pool->slots[i];
         if (!s->used && s->state == 0) {
             s->used = 1;
-            s->pool = p;
+            s->pool = pool;
             strcpy(s->name, name);
             s->arg = arg;
             goto found;
@@ -158,31 +158,31 @@ found:
     return s;
 }
 
-void ReleaseModelSlot(ModelSlot* s) {
-    if (s->state == 2) {
-        s->Unload();
+void ReleaseModelSlot(ModelSlot* slot) {
+    if (slot->state == 2) {
+        slot->Unload();
     }
-    s->used = 0;
+    slot->used = 0;
 }
 
-s32 GetModelSlotInstance(ModelSlot* s) {
-    if (s->state == 2) {
-        return s->inst;
+s32 GetModelSlotInstance(ModelSlot* slot) {
+    if (slot->state == 2) {
+        return slot->inst;
     }
     return -1;
 }
 
 void OnModelSlotLoaded(u8* data, s32 size, void* arg);
 
-void RequestModelSlot(ModelSlot* s, int) {
-    ModelPool* p = s->pool;
-    s->stamp = p->time++;
-    if (s->state == 0) {
+void RequestModelSlot(ModelSlot* slot, int) {
+    ModelPool* pool = slot->pool;
+    slot->stamp = pool->time++;
+    if (slot->state == 0) {
         u32 info = 0;
-        int h = StartPoolLoad(p->loads, s->name, 'MODL', &info, OnModelSlotLoaded, s, 0, -1);
+        int h = StartPoolLoad(pool->loads, slot->name, 'MODL', &info, OnModelSlotLoaded, slot, 0, -1);
         if (h >= 0) {
-            s->handle = h;
-            s->state = 1;
+            slot->handle = h;
+            slot->state = 1;
         }
     }
 }
@@ -201,6 +201,6 @@ void OnModelSlotLoaded(u8* data, s32 size, void* arg) {
     }
 }
 
-s32 GetModelSlotState(ModelSlot* s) { return s->state; }
+s32 GetModelSlotState(ModelSlot* slot) { return slot->state; }
 
 }  // extern "C"

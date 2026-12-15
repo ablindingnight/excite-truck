@@ -55,8 +55,8 @@
 extern "C" {
 int FindStuntTypeByName(const char* name);  // stunt type by name
 void AddStuntWatcher(void* w);          // add stunt watcher
-void SyncOptionInt(void* slot, const char* key, s32* value);
-void SetOptionInt(void* slot, const char* key, s32 value);
+void SyncOptionInt(void* section, const char* name, s32* setting);
+void SetOptionInt(void* section, const char* name, s32 setting);
 void PlayDashSounds(void);
 void LeagueSetPlayerCount(int a);
 void* GetLastKeyChannel(void);
@@ -186,13 +186,13 @@ void RemoveStuntWatcher(class StuntWatcher* w);  // remove stunt watcher
 void StartRingChalSet(int a, int b, int c);
 GameMode* GetGameMode(void);
 
-void SetChalListOpenRequest(int a);
+void SetChalListOpenRequest(int requested);
 void SetNamedCamera(const char* name, int a);
 void DrawTextElementf(void* item, const char* fmt, ...);
 void SetCarBrake(TCar* car, f32 brake);
 void SetCarThrottle(TCar* car, f32 throttle);
 void SetCarSteering(TCar* car, f32 steer);
-void PlaceCarOnGround(TCar* car, TVec2* pos, TVec2* dir);
+void PlaceCarOnGround(TCar* placement, TVec2* pos, TVec2* dir);
 }
 extern s32 gCarBodyCount;  // car count
 
@@ -219,7 +219,7 @@ ILayout* CreateOverlayLayoutCmd(ILayout* layout, ValueNode* desc);
 }
 
 void GetTipsCamera(RMtx* cam, f32* fov);
-extern "C" void SetSavedCameraPose(RMtx* cam, int a, f32 fov);
+extern "C" void SetSavedCameraPose(RMtx* pose, int view_index, f32 fov);
 
 // A help page: its text and its optional overlay layout.
 struct HelpPage {
@@ -1116,7 +1116,7 @@ int HandleTutorialMenuChoice(int key) { return handle_tutorial_restart_key(key);
 }  // extern "C"
 
 extern "C" {
-void DrawLayoutArtPart(ILayout* layout, GartElem* e, const char* set, int part);
+void DrawLayoutArtPart(ILayout* layout, GartElem* item, const char* set, int part);
 }
 namespace {
 

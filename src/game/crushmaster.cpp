@@ -107,7 +107,7 @@ extern "C" RaceCarRec* GetRaceCarRec(int id);
 
 // Camera: common.h's PlainValMatrix.
 extern "C" {
-void DetachWheelFromCar(RaceCarRec* car, int wheel);
+void DetachWheelFromCar(RaceCarRec* car, int wheel_index);
 }
 
 // Interval timer on the race clock (0x8001DAE0..), shared with zone and stdoverlay.
@@ -300,11 +300,11 @@ public:
     virtual void DrawEffects(void);
     virtual int GetStartPosition(Respawn* out, int idx, int c);
     virtual void DrawOverlay(int p) const;
-    virtual void DrawReplayOverlay(int p);
+    virtual void DrawReplayOverlay(int view);
     virtual int DrawIntro(int view);
     virtual f32 GetIntroTime(void);
     virtual int HasClosure(void);
-    virtual int DrawClosure(int p) const;
+    virtual int DrawClosure(int view) const;
     virtual int CanContinue(void) const;
     virtual int HandleKey(int p, int key);
     virtual void* CreateDeityTaskMgr(void);
@@ -377,9 +377,9 @@ static inline void Rotate(V2* v, f32 a) {
 }
 
 int IsTurboButtonPressed(int chan) {
-    JoyStatus s;
+    JoyStatus joy_status;
     int r = 0;
-    if (ReadJoyStatus(&s, chan) && s.buttons[GetJoyButtonMap()[12]]) {
+    if (ReadJoyStatus(&joy_status, chan) && joy_status.buttons[GetJoyButtonMap()[12]]) {
         r = 1;
     }
     return r;
@@ -430,31 +430,31 @@ int IsCrushPathClear(const V2* a, const V2* b) {
     return 1;
 }
 
-V2 FindClearCrushSpot(const V2* c, int tries, f32 r0, f32 dr) {
+V2 FindClearCrushSpot(const V2* center, int tries, f32 start_radius, f32 radius_step) {
     V2 p;
-    f32 r = r0;
+    f32 r = start_radius;
     while (tries-- > 0) {
         V2 o;
         o.x = r;
         o.y = 0.0f;
         Rotate(&o, GetRandomFloatInRange(3, 0.0f, 6.2831855f));
-        p.x = c->x + o.x;
-        p.y = c->y + o.y;
+        p.x = center->x + o.x;
+        p.y = center->y + o.y;
         if (IsCrushPositionClear(p)) {
             break;
         }
-        r += dr;
+        r += radius_step;
     }
     return p;
 }
 
-u32 DarkenColor(u32 c) { return ((c >> 1) & 0x7F7F7F) | (c & 0xFF000000); }
+u32 DarkenColor(u32 color) { return ((color >> 1) & 0x7F7F7F) | (color & 0xFF000000); }
 
 void DrawArrowMarker(const ValVec3* at, u32 color, f32 size) {
     ValVec3 up;
     ValVec3 fwd;
     ValVec3 side;
-    MarkVtx v[5];
+    MarkVtx vertices[5];
     f32 w = 0.66f * size;
     u32 dark;
     int i;
@@ -470,34 +470,34 @@ void DrawArrowMarker(const ValVec3* at, u32 color, f32 size) {
     SetLen(&up, -size);
     SetLen(&side, w / 2.0f);
     SetLen(&fwd, w / 2.0f);
-    v[0].pos.x = 0.0f;
-    v[0].pos.y = 0.0f;
-    v[0].pos.z = 0.0f;
-    TAddS(&v[1].pos, &up, &side, -1.0f);
-    TAddS(&v[2].pos, &up, &side, 1.0f);
-    TAddS(&v[3].pos, &up, &fwd, -1.0f);
-    TAddS(&v[4].pos, &up, &fwd, 1.0f);
+    vertices[0].pos.x = 0.0f;
+    vertices[0].pos.y = 0.0f;
+    vertices[0].pos.z = 0.0f;
+    TAddS(&vertices[1].pos, &up, &side, -1.0f);
+    TAddS(&vertices[2].pos, &up, &side, 1.0f);
+    TAddS(&vertices[3].pos, &up, &fwd, -1.0f);
+    TAddS(&vertices[4].pos, &up, &fwd, 1.0f);
     dark = DarkenColor(color);
     for (i = 0; i < 5; i++) {
-        v[i].color = color;
-        v[i].u = 0.1f * i;
-        v[i].v = 0.1f * i;
-        AddVec(&v[i].pos, &v[i].pos, at);
+        vertices[i].color = color;
+        vertices[i].u = 0.1f * i;
+        vertices[i].v = 0.1f * i;
+        AddVec(&vertices[i].pos, &vertices[i].pos, at);
     }
-    v[0].color = dark;
+    vertices[0].color = dark;
     {
         u16 idx[6] = {0, 1, 2, 0, 4, 3};
         BeginTexturedDrawWorld(gCrushWhiteTexture);
-        mrDrawIndexedColorTriangles(v, 5, idx, 6);
+        mrDrawIndexedColorTriangles(vertices, 5, idx, 6);
         EndTexturedDraw();
         i = 5;
-        MarkVtx* p = v;
+        MarkVtx* vertex = vertices;
         while (i--) {
-            p->color &= 0x3FFFFFFF;
-            p++;
+            vertex->color &= 0x3FFFFFFF;
+            vertex++;
         }
         BeginTexturedDrawWorld(-1);
-        mrDrawIndexedColorTriangles(v, 5, idx, 6);
+        mrDrawIndexedColorTriangles(vertices, 5, idx, 6);
         EndTexturedDraw();
     }
 }
@@ -530,14 +530,14 @@ f32 CalculateSpeedInterpolation(f32 t) {
 
 int CalculateKillRating(int killer, int victim) {
     RaceCarRec* race_car = GetRaceCarRec(killer);
-    RaceCarRec* b = GetRaceCarRec(victim);
-    f32 d = PSVECDistance(&race_car->vel, &b->vel);
-    f32 sp = race_car->speed;
-    f32 f = gCrushTuningValues.killDist * d + gCrushTuningValues.killSpeed * sp;
+    RaceCarRec* victim_car = GetRaceCarRec(victim);
+    f32 relative_speed = PSVECDistance(&race_car->vel, &victim_car->vel);
+    f32 killer_speed = race_car->speed;
+    f32 rating = gCrushTuningValues.killDist * relative_speed + gCrushTuningValues.killSpeed * killer_speed;
     int r = 0;
-    if (f >= gCrushTuningValues.awesome) {
+    if (rating >= gCrushTuningValues.awesome) {
         r = 2;
-    } else if (f >= gCrushTuningValues.killOk) {
+    } else if (rating >= gCrushTuningValues.killOk) {
         r = 1;
     }
     return r;
@@ -649,20 +649,20 @@ inline void CrushMaster::LoadOverlays(void) {
     gCrushTuningValues.killSpeed = node->GetFloat("killfactor_speed", 0.2f);
     spawns.count = 0;
     {
-        ValueNode* sp = GetRaceEventInfo()->vals->FindChild("spawns");
-        if (sp) {
+        ValueNode* spawn_node = GetRaceEventInfo()->vals->FindChild("spawns");
+        if (spawn_node) {
             int k;
             for (k = 0;; k++) {
                 char name[0x20];
                 SafeSprintf(name, 0x20, "point%d", k);
-                if (!sp->Has(name) || spawns.count + 1 > spawns.cap) {
+                if (!spawn_node->Has(name) || spawns.count + 1 > spawns.cap) {
                     break;
                 }
                 {
-                    ValPoint pt = sp->GetPoint(name);
-                    V2* d = &spawns.data[spawns.count++];
-                    d->x = pt.x;
-                    d->y = pt.y;
+                    ValPoint pt = spawn_node->GetPoint(name);
+                    V2* spawn_pos = &spawns.data[spawns.count++];
+                    spawn_pos->x = pt.x;
+                    spawn_pos->y = pt.y;
                 }
             }
         }
@@ -695,7 +695,7 @@ inline void CrushResults::Reset(void) {
 }
 
 inline void CrushResults::Load(void) {
-    ValueBinding b[16] = {
+    ValueBinding bindings[16] = {
         Bind(3, "time_left", &time_left_event),
         Bind(3, "time_bonus", &time_bonus_event),
         Bind(3, "grade", &grade_event),
@@ -718,7 +718,7 @@ inline void CrushResults::Load(void) {
     SafeStrCopy(finalScore, "150", 0x14);
     FormatTime(timeBonus, 0x14, 2, 75.0f);
     difficulty_level = GetDifficultyLevel() + 1;
-    finish_animation = layout->Add("a_crush_finish.val", (int)(b));
+    finish_animation = layout->Add("a_crush_finish.val", (int)(bindings));
     sBonus = CreateSound2D("pr_crushchal1.sfx", 1);
     sNoBonus = CreateSound2D("pr_crushchal1_nobonus.sfx", 1);
     result_sound = CreateSound2D("pr_crushchal2.sfx", 1);
@@ -769,15 +769,15 @@ inline s32 CrushCar::Score(void) { return bonus + gCrushTuningValues.pointsPerKi
 inline void CrushMaster::Finish(f32 now) {
     int i;
     for (i = 0; i < nCars; i++) {
-        CrushCar* c = &cars[i];
-        if (c->active) {
-            c->active = 0;
-            c->deactivation_time = now;
+        CrushCar* crush_car = &cars[i];
+        if (crush_car->active) {
+            crush_car->active = 0;
+            crush_car->deactivation_time = now;
         }
-        if (c->human) {
-            s32 g = FindGradeForScore(c->Score());
-            PushRaceScoreAndGrade(i, c->Score(), g);
-            RecordAwardRaceTime(i, 1, c->bonus);
+        if (crush_car->human) {
+            s32 grade_index = FindGradeForScore(crush_car->Score());
+            PushRaceScoreAndGrade(i, crush_car->Score(), grade_index);
+            RecordAwardRaceTime(i, 1, crush_car->bonus);
         }
     }
     finishTime = now;
@@ -827,9 +827,9 @@ inline void CrushMaster::Update(void) {
             }
         }
     } else if (!kill_message_timer.Running()) {
-        CrushCar* c = &cars[GetPlayerCarIndex(0)];
-        int kills = c->kill_count + c->awesome_kills;
-        results.Update(c->Score(), gCrushTuningValues.pointsPerKill * kills, c->bonus);
+        CrushCar* player_car = &cars[GetPlayerCarIndex(0)];
+        int kills = player_car->kill_count + player_car->awesome_kills;
+        results.Update(player_car->Score(), gCrushTuningValues.pointsPerKill * kills, player_car->bonus);
     }
 }
 
@@ -870,15 +870,15 @@ inline int CrushMaster::GetOverlayFlags(int p) { return 8; }
 
 // Helper name unproven: a free spot near p, dropped onto the ground. The spot is copied out of the call's
 // temporary (the target keeps the returned pair above both locals and block-copies it).
-static inline void SpotDst(ValVec3* dst, const ValVec3* p) {
+static inline void SpotDst(ValVec3* dst, const ValVec3* position) {
     V2 c;
-    c.x = p->x;
-    c.y = p->z;
-    V2 np = (const V2&)FindClearCrushSpot(&c, 99, 15.0f, 5.0f);
-    dst->x = np.x;
+    c.x = position->x;
+    c.y = position->z;
+    V2 clear_pos = (const V2&)FindClearCrushSpot(&c, 99, 15.0f, 5.0f);
+    dst->x = clear_pos.x;
     dst->y = 0.0f;
-    dst->z = np.y;
-    dst->y = GetHeightfieldHeight(0, np.x, np.y);
+    dst->z = clear_pos.y;
+    dst->y = GetHeightfieldHeight(0, clear_pos.x, clear_pos.y);
 }
 
 static inline void NormV2(V2* d) {
@@ -896,7 +896,7 @@ inline void CrushMaster::RespawnCarNearPlace(int car, int b) {
     RaceCarRec* rec;
     ValVec3* pos;
     if (cars[car].active) {
-        CarPlace r;
+        CarPlace placement;
         ValVec3 dst;
         ValVec3 v;
         V2 at;
@@ -905,14 +905,14 @@ inline void CrushMaster::RespawnCarNearPlace(int car, int b) {
         V2 fwd;
         rec = GetRaceCarRec(car);
         RestoreCarDamage(rec);
-        r.hint = -1;
-        ResetGroundHint(&r.hint);
-        r.unk3C = 0;
+        placement.hint = -1;
+        ResetGroundHint(&placement.hint);
+        placement.unk3C = 0;
         pos = &rec->mtx.pos;
-        r.place = *(ValMatrix*)&rec->mtx;
-        r.vel.x = 0.0f;
-        r.vel.y = 0.0f;
-        r.vel.z = 0.0f;
+        placement.place = *(ValMatrix*)&rec->mtx;
+        placement.vel.x = 0.0f;
+        placement.vel.y = 0.0f;
+        placement.vel.z = 0.0f;
         at.x = rec->mtx.pos.x;
         at.y = rec->mtx.pos.z;
         if (IsOverWater(*pos) || !IsCrushPositionClear(at)) {
@@ -930,49 +930,49 @@ inline void CrushMaster::RespawnCarNearPlace(int car, int b) {
                 v.z = dst.z - pos->z;
                 TScale(&v, &v, 1.0f / t);
                 v.y += 9.81f * t;
-                r.place.origin.x = rec->mtx.pos.x;
-                r.place.origin.y = rec->mtx.pos.y;
-                r.place.origin.z = rec->mtx.pos.z;
-                r.place.basis.y.x = 0.0f;
-                r.place.basis.y.y = 1.0f;
-                r.place.basis.y.z = 0.0f;
-                r.place.basis.z.x = v.x;
-                r.place.basis.z.y = 0.0f;
-                r.place.basis.z.z = v.z;
-                PSVECNormalize(&r.place.basis.z, &r.place.basis.z);
-                r.place.basis.x.Set(r.place.basis.z.z, 0.0f, -r.place.basis.z.x);
-                r.vel = v;
+                placement.place.origin.x = rec->mtx.pos.x;
+                placement.place.origin.y = rec->mtx.pos.y;
+                placement.place.origin.z = rec->mtx.pos.z;
+                placement.place.basis.y.x = 0.0f;
+                placement.place.basis.y.y = 1.0f;
+                placement.place.basis.y.z = 0.0f;
+                placement.place.basis.z.x = v.x;
+                placement.place.basis.z.y = 0.0f;
+                placement.place.basis.z.z = v.z;
+                PSVECNormalize(&placement.place.basis.z, &placement.place.basis.z);
+                placement.place.basis.x.Set(placement.place.basis.z.z, 0.0f, -placement.place.basis.z.x);
+                placement.vel = v;
             } else {
                 to.x = dst.x;
                 to.y = dst.z;
                 d.x = dst.x - at.x;
                 d.y = dst.z - at.y;
                 NormV2(&d);
-                PlaceCarOnGround(&r, &to, &d);
-                r.place.origin.y += 3.0f;
-                TScale(&r.vel, &r.place.basis.z, Mph(20.0f));
+                PlaceCarOnGround(&placement, &to, &d);
+                placement.place.origin.y += 3.0f;
+                TScale(&placement.vel, &placement.place.basis.z, Mph(20.0f));
             }
         } else if (rec->mtx.rot.y.y < 0.2f) {
             fwd.x = rec->mtx.rot.z.x;
             fwd.y = rec->mtx.rot.z.z;
             NormV2(&fwd);
-            PlaceCarOnGround(&r, &at, &fwd);
+            PlaceCarOnGround(&placement, &at, &fwd);
         }
-        rec->SetState((const BodyState*)&r);  // slot 0x54
+        rec->SetState((const BodyState*)&placement);  // slot 0x54
     }
 }
 
 inline void CrushMaster::FillResults(ZoneResults* r) {
-    ZoneResults::Entry* e;
+    ZoneResults::Entry* entry;
     int i;
     r->nCars = nCars;
     r->nHumans = 1;
     r->done = IsDone();
     r->bC = 0;
-    for (i = 0, e = r->entries; i < r->nCars; e++, i++) {
-        e->b10 = IsPlayerCar(i) == 0;
-        e->place = i;
-        e->score = cars[i].Score();
+    for (i = 0, entry = r->entries; i < r->nCars; entry++, i++) {
+        entry->b10 = IsPlayerCar(i) == 0;
+        entry->place = i;
+        entry->score = cars[i].Score();
     }
 }
 
@@ -1101,12 +1101,12 @@ inline void CrushMaster::DrawOverlay(int view) const {
 
 static inline void UpdateTextElementFormat(ILayout* layout, const char* from, const char* to, f32 t, const char* fmt, ...) {
     TextElem* text_elem = layout->Find(from);
-    TextElem* b = layout->Find(to);
-    TextElem e;
+    TextElem* to_elem = layout->Find(to);
+    TextElem draw_elem;
     if (text_elem) {
-        InterpolateTextElement(&e, text_elem, b, t);
+        InterpolateTextElement(&draw_elem, text_elem, to_elem, t);
     } else {
-        e = *b;
+        draw_elem = *to_elem;
     }
     if (fmt) {
         va_list args;
@@ -1117,25 +1117,25 @@ static inline void UpdateTextElementFormat(ILayout* layout, const char* from, co
         if (strlen(buf) >= 0x80) {
             GamePanic(" oversized text elem (len %d, fmt \"%s\")", strlen(buf), fmt);
         }
-        DrawTextElementf(&e, "%s", buf);
+        DrawTextElementf(&draw_elem, "%s", buf);
     } else {
-        DrawTextElemDefault(&e);
+        DrawTextElemDefault(&draw_elem);
     }
 }
 
-inline void CrushMaster::DrawReplayOverlay(int p) { DrawOverlay(p); }
+inline void CrushMaster::DrawReplayOverlay(int view) { DrawOverlay(view); }
 
 inline f32 CrushMaster::GetIntroTime(void) { return 7.75f; }
 
 inline int CrushMaster::HasClosure(void) { return 1; }
 
-inline int CrushMaster::DrawClosure(int p) const {
-    GetViewCar(p);
+inline int CrushMaster::DrawClosure(int view) const {
+    GetViewCar(view);
     if (kill_message_timer.Running()) {
-        DrawOverlay(p);
+        DrawOverlay(view);
     } else {
         if (results.accept_skip) {
-            DrawOverlay(p);
+            DrawOverlay(view);
         }
         if (results.layout) {
             results.layout->Draw(0);
@@ -1173,7 +1173,7 @@ inline int CrushMaster::DrawIntro(int view) {
     f32 in1 = end1 - 0.8f;
     f32 full1 = in1 - 0.3f;
     TextElem* text_elem = layout.p->Find("intro_head_0");
-    TextElem* h1 = layout.p->Find("intro_head_1");
+    TextElem* heading = layout.p->Find("intro_head_1");
     if (t < full1) {
         UpdateDashHelper();
     }
@@ -1183,9 +1183,9 @@ inline int CrushMaster::DrawIntro(int view) {
             TextElem* body = layout.p->Find("star_body_0");
             TextElem* denom = layout.p->Find("star_body_1");
             DrawScoreOverlays(GetViewCar(view), 0);
-            if (text_elem && h1 && body && denom) {
+            if (text_elem && heading && body && denom) {
                 char buf[0x14];
-                DrawBlendedTextElement(text_elem, h1, GetLocalizedString("PreRaceOverlay:STARS_NEEDED"), Ease(k));
+                DrawBlendedTextElement(text_elem, heading, GetLocalizedString("PreRaceOverlay:STARS_NEEDED"), Ease(k));
                 FormatIntegerBuffer(buf, sizeof(buf), GetGradeScoreThreshold(GetPassingGrade()));
                 {
                     TextElem e = *body;
@@ -1202,9 +1202,9 @@ inline int CrushMaster::DrawIntro(int view) {
             k = LerpRange(in1, full1, 0.0f, 1.0f, t);
             body = layout.p->Find("time_body_0");
             timer = layout.p->Find("timer");
-            if (text_elem && h1 && body && timer) {
+            if (text_elem && heading && body && timer) {
                 char buf[0x14];
-                DrawBlendedTextElement(text_elem, h1, GetLocalizedString("PreRaceOverlay:TIME_LIMIT"), Ease(k));
+                DrawBlendedTextElement(text_elem, heading, GetLocalizedString("PreRaceOverlay:TIME_LIMIT"), Ease(k));
                 {
                     f32 left = endTime - GetWorldTime();
                     left = 0.0f > left ? 0.0f : left;
@@ -1231,7 +1231,7 @@ void BreakOffDetachedParts(RaceCarRec* car);
 
 
 
-static inline void PickTarget(CrushTarget* t, int car, f32 base, f32 a1, f32 a0) {
+static inline void PickTarget(CrushTarget* t, int car, f32 base, f32 max_angle, f32 min_angle) {
     f32 dur = 10.0f;
     f32 speed = base;
     f32 dist = 220.0f;
@@ -1253,7 +1253,7 @@ static inline void PickTarget(CrushTarget* t, int car, f32 base, f32 a1, f32 a0)
                 dir.y *= k;
             }
         }
-        Rotate(&dir, GetRandomFloatInRange(3, DegToRad(a0), DegToRad(a1)));
+        Rotate(&dir, GetRandomFloatInRange(3, DegToRad(min_angle), DegToRad(max_angle)));
         tgt.x = rec->mtx.pos.x;
         tgt.y = rec->mtx.pos.z;
         tgt.x += dir.x;
@@ -1261,8 +1261,8 @@ static inline void PickTarget(CrushTarget* t, int car, f32 base, f32 a1, f32 a0)
         if (IsCrushPathClear(&pos, &tgt)) {
             break;
         }
-        a0 -= 10.0f;
-        a1 += 10.0f;
+        min_angle -= 10.0f;
+        max_angle += 10.0f;
         dur = 0.7f * dur;
         dur = MAX(dur, 2.0f);
         speed = 0.7f * speed;
@@ -1367,22 +1367,22 @@ inline int CrushSubTaskMgr::vf1C(void) { return 0; }
 // Inline boundary supported by MWCC stack allocation: tgt/imp/at use 8/20/32;
 // a plain paste uses 32/20/8 (12 words), as in the independent three-vector control.
 // Original helper structure and name unconfirmed.
-static inline void Punt(int a, int victim) {
+static inline void Punt(int attacker, int victim) {
     ValVec3 tgt;
     RVec3 imp;
     RaceCarRec* race_car;
-    RaceCarRec* v;
+    RaceCarRec* victim_car;
     f32 len;
-    race_car = GetRaceCarRec(a);
+    race_car = GetRaceCarRec(attacker);
     f32 xv = race_car->mtx.rot.z.x;
     f32 ahead = 50.0f;
     tgt.x = race_car->mtx.pos.x + xv * ahead;
     tgt.y = race_car->mtx.pos.y + race_car->mtx.rot.z.y * ahead;
     tgt.z = race_car->mtx.pos.z + race_car->mtx.rot.z.z * ahead;
-    v = GetRaceCarRec(victim);
-    imp.x = tgt.x - v->mtx.pos.x;
-    imp.y = tgt.y - v->mtx.pos.y;
-    imp.z = tgt.z - v->mtx.pos.z;
+    victim_car = GetRaceCarRec(victim);
+    imp.x = tgt.x - victim_car->mtx.pos.x;
+    imp.y = tgt.y - victim_car->mtx.pos.y;
+    imp.z = tgt.z - victim_car->mtx.pos.z;
     len = PSVECMag(&imp);
     len = 0.01f > len ? 0.01f : len;
     {
@@ -1392,18 +1392,18 @@ static inline void Punt(int a, int victim) {
         imp.z *= inv;
     }
     {
-        f32 curFD4 = v->mass;
+        f32 curFD4 = victim_car->mass;
         f32 kk = 40.0f * curFD4 / 0.0166833512f;
         imp.x *= kk;
         imp.y *= kk;
         imp.z *= kk;
     }
-    f32 fD4v = v->mass;
+    f32 fD4v = victim_car->mass;
     imp.y = Mph(40.0f) * fD4v / 0.0166833512f;
-    RVec3 at = v->mtx.pos;
+    RVec3 at = victim_car->mtx.pos;
     at.y += 0.5f;
-    ((RigidBody*)v)->AddForceAt(imp, at);
-    BreakOffDetachedParts(v);
+    ((RigidBody*)victim_car)->AddForceAt(imp, at);
+    BreakOffDetachedParts(victim_car);
 }
 
 inline void CrushSubTaskMgr::vf18(int a, int b) {

@@ -97,9 +97,9 @@ f32 CalculateCameraPitchOffset(int mode, f32 t) {
     case 6:
         return -18.0f;
     case 23: {
-        f32 v = -18.0f + 5.0f * t;
-        if (v < -5.5f) {
-            return v;
+        f32 pitch_offset = -18.0f + 5.0f * t;
+        if (pitch_offset < -5.5f) {
+            return pitch_offset;
         }
         return -5.5f;
     }
@@ -182,20 +182,20 @@ f32 CalculateViewAngleScale(const CamRec* p, f32* scale) {
 
 // Unit01: v mapped from lo..hi and clamped to 0..1 (retail keeps the subtraction of a zero lo).
 void ApplyCameraZoomOffsets(s32* cam, f32 lift, f32* pos, f32* target) {
-    CamRect* r = gCamRects;  // the base stays in r3 and the scaled index is added to it (retail); &lbl[*cam] swaps the two
-    r += *cam;
-    f32 e = Ease(r->v[3]);
-    f32 t = Ramp(r->v[1], 0.0f, 20.0f);
+    CamRect* height_tracking = gCamRects;  // the base stays in r3 and the scaled index is added to it (retail); &lbl[*cam] swaps the two
+    height_tracking += *cam;
+    f32 e = Ease(height_tracking->v[3]);
+    f32 t = Ramp(height_tracking->v[1], 0.0f, 20.0f);
     f32 k = Lerp(0.0f, 1.0f, t);
     pos[1] = pos[1] + lift * (-4.0f * (k * e));
-    CsVec d;
-    d.x = target[0] - pos[0];
-    d.y = target[1] - pos[1];
-    d.z = target[2] - pos[2];
-    f32 s = -1.0f - 0.5f * Ease(r->v[3]);
-    pos[0] = target[0] + d.x * s;
-    pos[1] = target[1] + d.y * s;
-    pos[2] = target[2] + d.z * s;
+    CsVec look_dir;
+    look_dir.x = target[0] - pos[0];
+    look_dir.y = target[1] - pos[1];
+    look_dir.z = target[2] - pos[2];
+    f32 s = -1.0f - 0.5f * Ease(height_tracking->v[3]);
+    pos[0] = target[0] + look_dir.x * s;
+    pos[1] = target[1] + look_dir.y * s;
+    pos[2] = target[2] + look_dir.z * s;
 }
 
 int GetGroundHeightAndNormal(const f32* pos, f32* h, f32* outN, s32* outTri, int (*filter)(s32));
@@ -365,9 +365,9 @@ void UpdateChaseCameraMode(int mode, int prev, CamRec* c) {
     tgt.y = c->carFrame.origin.y;
     tgt.z = c->carFrame.origin.z;
     c->fov = CalculateViewAngleScale(c, &dist);
-    f32 a = GetCamModeTargetHeight(mode);
-    f32 b = GetCamModeTargetHeight(c->blendFromMode);
-    tgt.y = tgt.y + CarScale(c->car) * (lift + Lerp(b, a, ease));
+    f32 target_height = GetCamModeTargetHeight(mode);
+    f32 previous_height = GetCamModeTargetHeight(c->blendFromMode);
+    tgt.y = tgt.y + CarScale(c->car) * (lift + Lerp(previous_height, target_height, ease));
     c->pose = c->trailPose;
     SetupCameraLookAt(c->pose.origin, tgt, c, RVec3(0.0f, 1.0f, 0.0f));
     d.Set(0.0f, 0.0f, 0.0f);
@@ -399,20 +399,20 @@ void UpdateChaseCameraMode(int mode, int prev, CamRec* c) {
     }
     SetupCameraLookAt(c->pose.origin, tgt, c, RVec3(0.0f, 1.0f, 0.0f));
     f32 k;
-    f32 sf = c->speedFrac;
+    f32 speed_fraction = c->speedFrac;
     switch (mode) {
     case 8:
-        k = 1.0f - 0.25f * sf;
+        k = 1.0f - 0.25f * speed_fraction;
         break;
     default:
-        k = 1.0f - 0.35f * sf;
+        k = 1.0f - 0.35f * speed_fraction;
         break;
     }
     f32 y;
     f32 scale = c->car->scale;
-    f32 pa = CalculateCameraPitchOffset(mode, c->zoomTime);
-    f32 pb = CalculateCameraPitchOffset(c->blendFromMode, c->zoomTime);
-    f32 pitch = Lerp(pb, pa, ease);
+    f32 target_pitch = CalculateCameraPitchOffset(mode, c->zoomTime);
+    f32 previous_pitch = CalculateCameraPitchOffset(c->blendFromMode, c->zoomTime);
+    f32 pitch = Lerp(previous_pitch, target_pitch, ease);
     f32 back = pitch * (k * scale) - dist;
     c->pose.origin.x = tgt.x + c->pose.basis.z.x * back;
     c->pose.origin.y = tgt.y + c->pose.basis.z.y * back;

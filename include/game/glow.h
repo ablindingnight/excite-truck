@@ -28,7 +28,7 @@ class Glow {
 public:
     Glow(void);
     ~Glow(void);
-    void Draw(ZoneVec3* pts, int n, int c);
+    void Draw(ZoneVec3* pts, int n, int color);
     s32 lite;  // offset 0x0
     s32 glow;  // offset 0x4
 };

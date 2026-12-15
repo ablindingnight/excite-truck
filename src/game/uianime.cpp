@@ -25,7 +25,7 @@ void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
 
 extern "C" {
-void UIUpdateAnimeContext(s32 id, void* obj);
+void UIUpdateAnimeContext(s32 style_index, void* style);
 const char* GetLastLayoutName(void);
 }
 
@@ -116,28 +116,28 @@ struct AnimState {
 
 
 
-inline void LoadTrack(UiAnimTrack* tr, ValueNode* sub) {
+inline void LoadTrack(UiAnimTrack* track, ValueNode* sub) {
     if (sub) {
         UiAnimKey* k;
         ValueNode* node;
         for (int j = 0; (node = sub->GetChildAt(j)) != 0; j++) {
             if (!strcasecmp(node->GetName(), "frame")) {
-                tr->n++;
+                track->n++;
             }
         }
-        if (tr->n > 0) {
-            tr->keys = new ("ui_anim_frame") UiAnimKey[tr->n];
+        if (track->n > 0) {
+            track->keys = new ("ui_anim_frame") UiAnimKey[track->n];
             UiAnimKey def;
             def.t = 0.0f;
             def.scale = 1.0f;
             def.alpha = 1.0f;
             def.p.x = 0.0f;
             def.p.y = 0.0f;
-            tr->n = 0;
+            track->n = 0;
             for (int j = 0; (node = sub->GetChildAt(j)) != 0; j++) {
                 if (!strcasecmp(node->GetName(), "frame")) {
-                    UiAnimKey* prev = j > 0 ? &tr->keys[j - 1] : &def;
-                    k = &tr->keys[tr->n++];
+                    UiAnimKey* prev = j > 0 ? &track->keys[j - 1] : &def;
+                    k = &track->keys[track->n++];
                     k->t = node->GetFloat("t");
                     k->scale = node->GetFloat("scale", prev->scale);
                     k->alpha = node->GetFloat("alpha", prev->alpha);
@@ -145,14 +145,14 @@ inline void LoadTrack(UiAnimTrack* tr, ValueNode* sub) {
                 }
             }
         } else {
-            DebugPrint("ValFileAnim: anim table %d contains no frames", tr->id);
+            DebugPrint("ValFileAnim: anim table %d contains no frames", track->id);
         }
     } else {
-        DebugPrint("ValFileAnim: no anim table for %d!", tr->id);
+        DebugPrint("ValFileAnim: no anim table for %d!", track->id);
     }
 }
 
-static inline f32 LastTime(const UiAnimTrack* tr) { return tr->n > 0 ? tr->keys[tr->n - 1].t : 0.0f; }
+static inline f32 LastTime(const UiAnimTrack* track) { return track->n > 0 ? track->keys[track->n - 1].t : 0.0f; }
 
 inline UiAnimList::UiAnimList(ValueTable* table, const char* key) {
     tracks = 0;
@@ -254,33 +254,33 @@ static inline ValPoint Lerp2(const ValPoint& a, const ValPoint& b, f32 f) {
     return Vec2(Lerp(a.x, b.x, f), Lerp(a.y, b.y, f));
 }
 
-static inline UIContext* MakeObj(ValPoint p, f32 s, f32 a) {
+static inline UIContext* MakeObj(ValPoint position, f32 scale, f32 alpha) {
     UIXform pose;
-    pose.translation.v[1] = p.y;
-    pose.translation.v[0] = p.x;
+    pose.translation.v[1] = position.y;
+    pose.translation.v[0] = position.x;
     pose.translation.v[2] = 0.0f;
     pose.basis.Identity();
-    UIContext* o = CreateUIContext(&pose, a);
-    o->scale = s;
-    return o;
+    UIContext* context = CreateUIContext(&pose, alpha);
+    context->scale = scale;
+    return context;
 }
 
-static inline UIContext* EvalTrack(UiAnimTrack* tr, f32 time) {
+static inline UIContext* EvalTrack(UiAnimTrack* track, f32 time) {
     UIContext* obj;
-    if (tr->n > 0) {
+    if (track->n > 0) {
         int k = -1;
-        for (int j = 0; j < tr->n; j++) {
-            if (time >= tr->keys[j].t) {
+        for (int j = 0; j < track->n; j++) {
+            if (time >= track->keys[j].t) {
                 k = j;
             }
         }
         if (k == -1) {
-            obj = MakeObj(tr->keys[0].p, tr->keys[0].scale, tr->keys[0].alpha);
-        } else if (k == tr->n - 1) {
-            obj = MakeObj(tr->keys[tr->n - 1].p, tr->keys[tr->n - 1].scale, tr->keys[tr->n - 1].alpha);
+            obj = MakeObj(track->keys[0].p, track->keys[0].scale, track->keys[0].alpha);
+        } else if (k == track->n - 1) {
+            obj = MakeObj(track->keys[track->n - 1].p, track->keys[track->n - 1].scale, track->keys[track->n - 1].alpha);
         } else {
-            UiAnimKey* a = &tr->keys[k];
-            UiAnimKey* b = &tr->keys[k + 1];
+            UiAnimKey* a = &track->keys[k];
+            UiAnimKey* b = &track->keys[k + 1];
             f32 dt = b->t - a->t;
             dt = dt > 0.0001f ? dt : 0.0001f;
             f32 f = (time - a->t) / dt;
@@ -301,7 +301,7 @@ inline void UiAnimTrack::Apply(f32 time) {
 extern "C" {
 
 AnimState* CreateAnimSetState(void);
-void FreeAnimationState(AnimState* s);
+void FreeAnimationState(AnimState* state);
 void SetUiAnimFileName(const char* name);
 void UiAnimeWindowCallback(int which, f32* out, f32 t);
 void LoadPendingUiAnims(const char* name, const char* parent);
@@ -485,17 +485,17 @@ AnimState* CreateAnimSetState(void) {
     return s;
 }
 
-void FreeAnimationState(AnimState* s) {
-    if (s->present) {
-        delete s->present;
+void FreeAnimationState(AnimState* state) {
+    if (state->present) {
+        delete state->present;
     }
-    if (s->unpresent) {
-        delete s->unpresent;
+    if (state->unpresent) {
+        delete state->unpresent;
     }
-    if (s->special) {
-        delete s->special;
+    if (state->special) {
+        delete state->special;
     }
-    delete s;
+    delete state;
 }
 
 // Stops the other specials that animate the same track as special i.

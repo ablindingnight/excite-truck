@@ -132,9 +132,9 @@ DynArray<Obst*>* gAiObstacleIndex;  // per segment: the first obstacle at or aft
 
 extern "C" {
 
-void AssignObstacleSegment(Obst* o, IdealFollower* trk) {
-    const ILPos& ts = LocateOnRacingLine(trk, &o->pos);
-    o->seg = ts.seg - trk->line->points;
+void AssignObstacleSegment(Obst* obstacle, IdealFollower* trk) {
+    const ILPos& ts = LocateOnRacingLine(trk, &obstacle->pos);
+    obstacle->seg = ts.seg - trk->line->points;
 }
 
 
@@ -165,21 +165,21 @@ void SpawnObstaclesFromList(ValueNode* list, IdealFollower* trk) {
         ValueNode* node;
         for (int i = 0; (node = list->GetChildAt(i)) != 0; i++) {
             if (IsCircleNode(node)) {
-                Obst* o = gAiObstacles->Add();
-                ValPoint p = node->GetPoint("p");
-                o->pos.v.x = p.x;
-                o->pos.v.y = p.y;
-                AssignObstacleSegment(o, trk);
+                Obst* obstacle = gAiObstacles->Add();
+                ValPoint position = node->GetPoint("p");
+                obstacle->pos.v.x = position.x;
+                obstacle->pos.v.y = position.y;
+                AssignObstacleSegment(obstacle, trk);
                 const char* type = node->GetString("type", "");
                 if (strcmp(type, "left_arrow") == 0) {
-                    o->type = 1;
-                    o->rad = 0.0f;
+                    obstacle->type = 1;
+                    obstacle->rad = 0.0f;
                 } else if (strcmp(type, "right_arrow") == 0) {
-                    o->type = 2;
-                    o->rad = 0.0f;
+                    obstacle->type = 2;
+                    obstacle->rad = 0.0f;
                 } else {
-                    o->type = 0;
-                    o->rad = node->GetFloat("rad");
+                    obstacle->type = 0;
+                    obstacle->rad = node->GetFloat("rad");
                 }
             }
         }
@@ -201,13 +201,13 @@ void EraseCoveredObstacles(ValueNode* list) {
             if (IsEraserNode(node)) {
                 erased++;
                 EraserPoint point(node, "p");
-                f32 r2 = node->GetFloat("rad");
-                r2 *= r2;
+                f32 radius_sq = node->GetFloat("rad");
+                radius_sq *= radius_sq;
                 s32 j = 0;
                 while (j < gAiObstacles->Size()) {
-                    Obst* o = gAiObstacles->At(j);
-                    Vec2 d(point.center.x - o->pos.v.x, point.center.y - o->pos.v.y);
-                    if (d.v.x * d.v.x + d.v.y * d.v.y < r2) {
+                    Obst* obstacle = gAiObstacles->At(j);
+                    Vec2 d(point.center.x - obstacle->pos.v.x, point.center.y - obstacle->pos.v.y);
+                    if (d.v.x * d.v.x + d.v.y * d.v.y < radius_sq) {
                         gAiObstacles->Remove(j);
                     } else {
                         j++;
@@ -237,29 +237,29 @@ int CountTubeObstacles(SolGroup** groups, int n) {
 }
 
 
-void InitObstacleFromTube(Obst* o, const TubeShape* tube) {
+void InitObstacleFromTube(Obst* obstacle, const TubeShape* tube) {
 
-    f32 r = tube->rad;
+    f32 radius = tube->rad;
     Delta axis;
-    Vec3 c;
+    Vec3 center;
     axis.x = tube->frame->rot.z.x;
     axis.z = tube->frame->rot.z.z;
     f32 projectedSpan = Ft(10.0f) * (f32)sqrt(axis.x * axis.x + axis.z * axis.z);
-    o->rad = r + 0.5f * projectedSpan;
+    obstacle->rad = radius + 0.5f * projectedSpan;
     if (tube->frame->rot.z.y < 0.0f) {
         f32 k = tube->half - Ft(5.0f);
-        c.x = tube->frame->pos.x + tube->frame->rot.z.x * k;
-        c.y = tube->frame->pos.y + tube->frame->rot.z.y * k;
-        c.z = tube->frame->pos.z + tube->frame->rot.z.z * k;
+        center.x = tube->frame->pos.x + tube->frame->rot.z.x * k;
+        center.y = tube->frame->pos.y + tube->frame->rot.z.y * k;
+        center.z = tube->frame->pos.z + tube->frame->rot.z.z * k;
     } else {
         f32 k = -(tube->half - Ft(5.0f));
-        c.x = tube->frame->pos.x + tube->frame->rot.z.x * k;
-        c.y = tube->frame->pos.y + tube->frame->rot.z.y * k;
-        c.z = tube->frame->pos.z + tube->frame->rot.z.z * k;
+        center.x = tube->frame->pos.x + tube->frame->rot.z.x * k;
+        center.y = tube->frame->pos.y + tube->frame->rot.z.y * k;
+        center.z = tube->frame->pos.z + tube->frame->rot.z.z * k;
     }
-    o->pos.v.x = c.x;
-    o->pos.v.y = c.z;
-    o->type = 0;
+    obstacle->pos.v.x = center.x;
+    obstacle->pos.v.y = center.z;
+    obstacle->type = 0;
 }
 
 void AddTubeObstacles(SolGroup** groups, int n, IdealFollower* trk) {
@@ -269,9 +269,9 @@ void AddTubeObstacles(SolGroup** groups, int n, IdealFollower* trk) {
             for (int j = 0; j < group->count; j++) {
                 CollShape* shape = group->items[j]->shape;
                 if (IsVerticalTube(shape)) {
-                    Obst* o = gAiObstacles->Add();
-                    InitObstacleFromTube(o, (TubeShape*)shape);
-                    AssignObstacleSegment(o, trk);
+                    Obst* obstacle = gAiObstacles->Add();
+                    InitObstacleFromTube(obstacle, (TubeShape*)shape);
+                    AssignObstacleSegment(obstacle, trk);
                 }
             }
         }
@@ -376,10 +376,10 @@ int FillNarrowObstacleGaps(ObstBin* bins, f32 range) {
             if (last > 0) {
                 f32 half = range / 2.0f;
                 if (FAbs(bins[last].dist - d) < half && gObstBinWidth * (f32)(i - last) < kGap) {
-                    ObstBin* a = &bins[last];
-                    ObstBin* b = &bins[i];
+                    ObstBin* left_bin = &bins[last];
+                    ObstBin* right_bin = &bins[i];
                     for (; last <= i; last++) {
-                        bins[last].dist = MinF(a->dist, b->dist);
+                        bins[last].dist = MinF(left_bin->dist, right_bin->dist);
                     }
                 }
             }
@@ -402,10 +402,10 @@ f32 fn_8015F92C(ObstBin* bins, f32 x) {
     return m;
 }
 
-int FindOpenBinRight(ObstBin* bins, int i, f32 range) {
+int FindOpenBinRight(ObstBin* bins, int start_bin, f32 range) {
     int r = -1;
-    if (bins[i].type != 1) {
-        for (int j = i + 1; j < 64; j++) {
+    if (bins[start_bin].type != 1) {
+        for (int j = start_bin + 1; j < 64; j++) {
             if (bins[j].dist > range) {
                 r = j;
                 break;
@@ -421,10 +421,10 @@ int FindOpenBinRight(ObstBin* bins, int i, f32 range) {
     return r;
 }
 
-int FindOpenBinLeft(ObstBin* bins, int i, f32 range) {
+int FindOpenBinLeft(ObstBin* bins, int start_bin, f32 range) {
     int r = -1;
-    if (bins[i].type != 2) {
-        for (int j = i - 1; j >= 0; j--) {
+    if (bins[start_bin].type != 2) {
+        for (int j = start_bin - 1; j >= 0; j--) {
             if (bins[j].dist > range) {
                 r = j;
                 break;
@@ -474,31 +474,31 @@ static inline void FinishCircleBins(f32 lowerFraction, f32 expandedRight, int& l
 }
 struct Bins {
     // Marks the bins an obstacle covers with its distance ahead.
-    void Add(Obst* o, View* v, u8 side, f32 range) {
-        Vec2* p = &o->pos;
-        f32 d = v->Ahead(p, v->at) - o->rad;
-        if (d > 0.0f && d < range) {
-            f32 s = v->Side(p, v->at);
-            if (s + o->rad > -kWidth / 2.0f && s - o->rad < kWidth / 2.0f) {
+    void Add(Obst* obstacle, View* view, u8 side, f32 range) {
+        Vec2* position = &obstacle->pos;
+        f32 forward_distance = view->Ahead(position, view->at) - obstacle->rad;
+        if (forward_distance > 0.0f && forward_distance < range) {
+            f32 side_distance = view->Side(position, view->at);
+            if (side_distance + obstacle->rad > -kWidth / 2.0f && side_distance - obstacle->rad < kWidth / 2.0f) {
                 int lo;
                 int hi;
                 int k;
-                switch (o->type) {
+                switch (obstacle->type) {
                 case 0: {
-                    f32 t = (s - o->rad - -kWidth / 2.0f) / (kWidth / 2.0f - -kWidth / 2.0f);
+                    f32 t = (side_distance - obstacle->rad - -kWidth / 2.0f) / (kWidth / 2.0f - -kWidth / 2.0f);
                     CLAMP01(t);
-                    FinishCircleBins(t, gObstBinWidth + (s + o->rad), lo, hi);
+                    FinishCircleBins(t, gObstBinWidth + (side_distance + obstacle->rad), lo, hi);
                     break;
                 }
                 case 2: {
-                    f32 t = (s + gObstBinWidth - -kWidth / 2.0f) / (kWidth / 2.0f - -kWidth / 2.0f);
+                    f32 t = (side_distance + gObstBinWidth - -kWidth / 2.0f) / (kWidth / 2.0f - -kWidth / 2.0f);
                     lo = 0;
                     CLAMP01(t);
                     hi = Lerp(0.0f, 64.0f, t);
                     break;
                 }
                 case 1: {
-                    f32 t = (s - -kWidth / 2.0f) / (kWidth / 2.0f - -kWidth / 2.0f);
+                    f32 t = (side_distance - -kWidth / 2.0f) / (kWidth / 2.0f - -kWidth / 2.0f);
                     CLAMP01(t);
                     hi = 64;
                     lo = Lerp(0.0f, 64.0f, t);
@@ -510,9 +510,9 @@ struct Bins {
                     break;
                 }
                 for (k = lo; k < hi; k++) {
-                    if (d < bins[k].dist) {
-                        bins[k].dist = d;
-                        bins[k].type = o->type;
+                    if (forward_distance < bins[k].dist) {
+                        bins[k].dist = forward_distance;
+                        bins[k].type = obstacle->type;
                     }
                 }
             }
@@ -551,7 +551,7 @@ static inline void FindGap(RaceCarRec* race_car, void* steer, u8 side, int flatt
     const f32 scaledSpeed = 0.6f * curSpeed;
     f32 range = MAX(20.0f, scaledSpeed);
     opts.side = side;
-    Obst* o = gAiObstacleIndex->a.data[seg];
+    Obst* obstacle = gAiObstacleIndex->a.data[seg];
     vel = &race_car->vel;
     opts.Init();
     found = 0;
@@ -562,10 +562,10 @@ static inline void FindGap(RaceCarRec* race_car, void* steer, u8 side, int flatt
     {
         View v(f);
         for (i = 0; i < 50; i++) {
-            bins.Add(o, &v, opts.side, range);
-            o++;
-            if (o > gAiObstacles->At(gAiObstacles->Count() - 1)) {
-                o = gAiObstacles->At(0);
+            bins.Add(obstacle, &v, opts.side, range);
+            obstacle++;
+            if (obstacle > gAiObstacles->At(gAiObstacles->Count() - 1)) {
+                obstacle = gAiObstacles->At(0);
             }
         }
         for (i = 0; i < GetPhysPlayerCount(); i++) {
@@ -581,7 +581,7 @@ static inline void FindGap(RaceCarRec* race_car, void* steer, u8 side, int flatt
     int any = FillNarrowObstacleGaps(bins.bins, range);
     f32 nearest = fn_8015F92C(bins.bins, range);
     if (any) {
-        int c;
+        int center_bin;
         int mid;
         if (flatten) {
             for (int j = 0; j < 64; j++) {
@@ -592,16 +592,16 @@ static inline void FindGap(RaceCarRec* race_car, void* steer, u8 side, int flatt
             Vec2 target(0.0f, 0.0f);
             Vec2 dir(0.0f, 0.0f);
             mid = GetLateralVelocityBin(64, vel, f.Right());
-            c = mid + 32;
+            center_bin = mid + 32;
             if (bins.bins[mid + 32].dist < range) {
-                int r = FindOpenBinRight(bins.bins, c, range);
-                int l = FindOpenBinLeft(bins.bins, c, range);
-                if (r >= 0 && (l < 0 || Abs(r - c) < Abs(l - c))) {
-                    target.Set(1.875f + (gObstBinWidth * (f32)r - kWidth / 2.0f), bins.bins[r - 1].dist);
+                int right_bin = FindOpenBinRight(bins.bins, center_bin, range);
+                int left_bin = FindOpenBinLeft(bins.bins, center_bin, range);
+                if (right_bin >= 0 && (left_bin < 0 || Abs(right_bin - center_bin) < Abs(left_bin - center_bin))) {
+                    target.Set(1.875f + (gObstBinWidth * (f32)right_bin - kWidth / 2.0f), bins.bins[right_bin - 1].dist);
                     dir.Set(1.875f, 0.0f);
                     found = 1;
-                } else if (l >= 0 && (r < 0 || Abs(r - c) > Abs(l - c))) {
-                    target.Set(gObstBinWidth * (f32)l - kWidth / 2.0f - 1.875f, bins.bins[l + 1].dist);
+                } else if (left_bin >= 0 && (right_bin < 0 || Abs(right_bin - center_bin) > Abs(left_bin - center_bin))) {
+                    target.Set(gObstBinWidth * (f32)left_bin - kWidth / 2.0f - 1.875f, bins.bins[left_bin + 1].dist);
                     dir.Set(-1.875f, 0.0f);
                     found = 1;
                 }
@@ -610,16 +610,16 @@ static inline void FindGap(RaceCarRec* race_car, void* steer, u8 side, int flatt
                 int n = MinI(left, gObstBinsPerCar / 2 + Abs(mid) + 1);
                 int k;
                 for (k = 1; k < n; k++) {
-                    if (bins.bins[c + k].dist < range) {
-                        target.Set(gObstBinWidth * (f32)(c + k - 1) - kWidth / 2.0f - 1.875f,
-                                   bins.bins[c + k].dist);
+                    if (bins.bins[center_bin + k].dist < range) {
+                        target.Set(gObstBinWidth * (f32)(center_bin + k - 1) - kWidth / 2.0f - 1.875f,
+                                   bins.bins[center_bin + k].dist);
                         dir.Set(-1.875f, 0.0f);
                         found = 1;
                         break;
                     }
-                    if (bins.bins[c - k].dist < range) {
-                        target.Set(1.875f + (gObstBinWidth * (f32)(c - k + 1) - kWidth / 2.0f),
-                                   bins.bins[c - k].dist);
+                    if (bins.bins[center_bin - k].dist < range) {
+                        target.Set(1.875f + (gObstBinWidth * (f32)(center_bin - k + 1) - kWidth / 2.0f),
+                                   bins.bins[center_bin - k].dist);
                         dir.Set(1.875f, 0.0f);
                         found = 1;
                         break;

@@ -308,13 +308,13 @@ StatsModule* gStatsModule;
 #define Disabled() (OptE3Demo() || IsTutorialTaskActive())
 
 static inline int CarSlot(int car) {
-    CarInfo* c = GetCarInfo(car);
-    return c->active ? (c->setup.slot & 3) : -1;
+    CarInfo* car_info = GetCarInfo(car);
+    return car_info->active ? (car_info->setup.slot & 3) : -1;
 }
 
 static inline u8 CarOff(StatsModule* m, int car) {
-    int s = CarSlot(car);
-    return s >= 0 ? m->off[s] : 1;
+    int slot = CarSlot(car);
+    return slot >= 0 ? m->off[slot] : 1;
 }
 
 extern "C" {
@@ -495,20 +495,20 @@ void ClearAwardDisplay(void) {
 
 int HasEarnedGrade(void) { return HasEarnedRequiredGrade(); }
 
-int IsStatHandlerOfType(StatHandler* h, StatType type) {
+int IsStatHandlerOfType(StatHandler* handler, StatType type) {
     int r = 0;
-    if (h && type == (StatType)h->stat->GetType()) {
+    if (handler && type == (StatType)handler->stat->GetType()) {
         r = 1;
     }
     return r;
 }
 
-static inline IntStatistic* NewIntStatAt(u32 type, int ev, int diff) {
-    return new ("int_stat") IntStatistic(IdentGetCurrentSlot(), type, ev, diff);
+static inline IntStatistic* NewIntStatAt(u32 type, int event, int diff) {
+    return new ("int_stat") IntStatistic(IdentGetCurrentSlot(), type, event, diff);
 }
 
-static inline IntStatistic* NewIntStat(u32 type, const StatDesc* d) {
-    return new ("int_stat") IntStatistic(IdentGetCurrentSlot(), type, d->event, d->difficulty);
+static inline IntStatistic* NewIntStat(u32 type, const StatDesc* desc) {
+    return new ("int_stat") IntStatistic(IdentGetCurrentSlot(), type, desc->event, desc->difficulty);
 }
 
 inline IntStatHandler::IntStatHandler(u32 type, const StatDesc* d)
@@ -543,12 +543,12 @@ inline IntStatHandler::IntStatHandler(u32 type, const StatDesc* d)
     }
 }
 
-static inline RealStatistic* NewRealStatAt(u32 type, int ev, int diff) {
-    return new ("real_stat") RealStatistic(IdentGetCurrentSlot(), type, ev, diff);
+static inline RealStatistic* NewRealStatAt(u32 type, int event, int diff) {
+    return new ("real_stat") RealStatistic(IdentGetCurrentSlot(), type, event, diff);
 }
 
-static inline RealStatistic* NewRealStat(u32 type, const StatDesc* d) {
-    return new ("real_stat") RealStatistic(IdentGetCurrentSlot(), type, d->event, d->difficulty);
+static inline RealStatistic* NewRealStat(u32 type, const StatDesc* desc) {
+    return new ("real_stat") RealStatistic(IdentGetCurrentSlot(), type, desc->event, desc->difficulty);
 }
 
 inline RealStatHandler::RealStatHandler(u32 type, const StatDesc* d)
@@ -583,14 +583,14 @@ inline RealStatHandler::RealStatHandler(u32 type, const StatDesc* d)
     }
 }
 
-StatHandler* StatHandler_Create(u32 type, const StatDesc* d) {
+StatHandler* StatHandler_Create(u32 type, const StatDesc* desc) {
     switch (type & 0x300) {
     default:
         GamePanic("StatHandler::Create: stat type %x has invalid data type flag %x", type, type & 0x300);
     case 0x200:
-        return new ("award_int") IntStatHandler(type, d);
+        return new ("award_int") IntStatHandler(type, desc);
     case 0x100:
-        return new ("award_real") RealStatHandler(type, d);
+        return new ("award_real") RealStatHandler(type, desc);
     }
 }
 
@@ -693,18 +693,18 @@ void UpdateRecordAnimation(Results* r, StatsModule* m) {
         break;
     case 1:
         if (r->n) {
-            LayoutObj* o = r->moveSfx;
-            if (o) {
-                o->b4A = 0;
-                o->b4B = 1;
-                o->b49 = 1;
+            LayoutObj* move_sound = r->moveSfx;
+            if (move_sound) {
+                move_sound->b4A = 0;
+                move_sound->b4B = 1;
+                move_sound->b49 = 1;
             }
             if (gStatsModule->rank < 0 || r->n - 1 <= gStatsModule->rank) {
                 r->anim->PauseAnim(r->animId);
-                o = r->moveSfx;
-                if (o) {
-                    o->b4A = 1;
-                    o->b4C = 0;
+                move_sound = r->moveSfx;
+                if (move_sound) {
+                    move_sound->b4A = 1;
+                    move_sound->b4C = 0;
                 }
                 if (ranked) {
                     LayoutObj* land = r->landSfx;
@@ -768,16 +768,16 @@ inline StatsModule::StatsModule(void) {
     layout = (ILayout*)LoadOverlayLayout("awards_lyt.val");
     recLayout = (ILayout*)LoadOverlayLayout("awards_pr.val");
     paused = 0;
-    EventDesc* s = GetPhysicsRaceOpts();
-    event = s->event;
-    difficulty = s->difficulty;
+    EventDesc* race_opts = GetPhysicsRaceOpts();
+    event = race_opts->event;
+    difficulty = race_opts->difficulty;
     for (int i = 0; i < sizeof(off) / sizeof(off[0]); i++) {
         off[i] = 1;
     }
     for (int i = 1; i <= 7; i++) {
         StatDesc* d = (StatDesc*)this;
-        StatHandler* h = StatHandler_Create(StatsGetTypeFromIndex(i), d);
-        *PushHandler(&handlers) = h;
+        StatHandler* handler = StatHandler_Create(StatsGetTypeFromIndex(i), d);
+        *PushHandler(&handlers) = handler;
     }
     sfx = (LayoutObj*)CreateSound2D("levelup.sfx", 1);
     if (sfx) {
@@ -856,17 +856,17 @@ void ResetStatsModule(void) {
 
 void DisableCarAwards(int car) {
     StatsModule* m = gStatsModule;
-    int s = CarSlot(car);
-    if (s >= 0) {
-        m->off[s] = 1;
+    int slot = CarSlot(car);
+    if (slot >= 0) {
+        m->off[slot] = 1;
     }
 }
 
 void EnableCarAwards(int car) {
     StatsModule* m = gStatsModule;
-    int s = CarSlot(car);
-    if (s >= 0) {
-        m->off[s] = 0;
+    int slot = CarSlot(car);
+    if (slot >= 0) {
+        m->off[slot] = 0;
     }
 }
 
@@ -938,25 +938,25 @@ static inline int FindHandler(StatsModule* m, StatType type) {
 }
 
 static inline Popup* PopQueue(StatsModule* m) {
-    Popup* r = 0;
+    Popup* popup = 0;
     if (m->q.head) {
-        r = m->q.head;
-        m->q.head = r->next;
+        popup = m->q.head;
+        m->q.head = popup->next;
         if (!m->q.head) {
             m->q.tail = &m->q.head;
         }
-        r->next = 0;
+        popup->next = 0;
     }
-    return r;
+    return popup;
 }
 
-static inline void ShowPopup(StatsModule* m, StatHandler* h) {
+static inline void ShowPopup(StatsModule* m, StatHandler* handler) {
     Popup* found = 0;
     Popup* free = 0;
     for (int i = 0; i < 30; i++) {
         if (!m->popups[i].used) {
             free = &m->popups[i];
-        } else if (m->popups[i].h == h) {
+        } else if (m->popups[i].h == handler) {
             found = &m->popups[i];
             break;
         }
@@ -973,7 +973,7 @@ static inline void ShowPopup(StatsModule* m, StatHandler* h) {
         free->used = 1;
         free->shown = 0;
         free->time = 3.0f;
-        free->h = h;
+        free->h = handler;
         LayoutObj* fx = m->sfx;
         if (fx) {
             fx->b49 = 1;
@@ -997,9 +997,9 @@ void PushAwardIntStat(StatType type, int car, long v) {
     if (CarOff(m, car)) {
         return;
     }
-    StatHandler* h = m->handlers.data[FindHandler(m, type)];
-    if (h && h->PushInt(v)) {
-        ShowPopup(m, h);
+    StatHandler* handler = m->handlers.data[FindHandler(m, type)];
+    if (handler && handler->PushInt(v)) {
+        ShowPopup(m, handler);
     }
 }
 
@@ -1023,9 +1023,9 @@ void PushStatReal(StatType type, int car, f32 v) {
     if (CarOff(m, car)) {
         return;
     }
-    StatHandler* h = m->handlers.data[FindHandler(m, type)];
-    if (h && h->PushReal(v)) {
-        ShowPopup(m, h);
+    StatHandler* handler = m->handlers.data[FindHandler(m, type)];
+    if (handler && handler->PushReal(v)) {
+        ShowPopup(m, handler);
     }
 }
 
@@ -1158,26 +1158,26 @@ void PushCarRaceTime(int car, int valid, f32 t) {
 
 static inline Popup* NextPopup(StatsModule* m, int car, f32 dt) {
     while (m->q.head) {
-        Popup* p = m->q.head;
+        Popup* popup = m->q.head;
         if (IsCameraRacerSlotActive(car)) {
-            if (p->shown) {
-                if (p->time < 0.25f) {
+            if (popup->shown) {
+                if (popup->time < 0.25f) {
                     PopQueue(m);
-                    p->time = -1.0f;
-                    p->used = 0;
+                    popup->time = -1.0f;
+                    popup->used = 0;
                 } else {
-                    p->time = 2.75f;
+                    popup->time = 2.75f;
                 }
             }
             return 0;
         }
-        p->shown = 1;
-        p->time -= dt;
-        if (p->time < 0.0f) {
+        popup->shown = 1;
+        popup->time -= dt;
+        if (popup->time < 0.0f) {
             PopQueue(m);
-            p->used = 0;
+            popup->used = 0;
         } else {
-            return p;
+            return popup;
         }
     }
     return 0;
@@ -1196,24 +1196,24 @@ void DrawLivePopup(int car) {
         return;
     }
     f32 dt = GetWorldFrameTime();
-    Popup* p = NextPopup(m, car, dt);
-    if (!p) {
+    Popup* popup = NextPopup(m, car, dt);
+    if (!popup) {
         return;
     }
-    TextElem e;
+    TextElem draw_text;
     GartElem* box = m->layout->FindBox("live_update_box");
     if (!box) {
         return;
     }
-    f32 t = p->time < 0.25f ? p->time : 3.0f - p->time;
+    f32 t = popup->time < 0.25f ? popup->time : 3.0f - popup->time;
     f32 out = box->w + (640.0f - (box->pos.x + box->w));
     f32 k = Ramp(t, 0.0f, 0.25f);
     f32 slide = Lerp(out, 0.0f, k);
     if (box) {
-        GartElem b;
-        b = *box;
-        b.pos.x += slide;
-        DrawOverlayBox(&b, -1, m->art);
+        GartElem draw_box;
+        draw_box = *box;
+        draw_box.pos.x += slide;
+        DrawOverlayBox(&draw_box, -1, m->art);
     }
     TextElem* msg = m->layout->Find("live_update_message");
     TextElem* val = m->layout->Find(LiveValueName());
@@ -1222,19 +1222,19 @@ void DrawLivePopup(int car) {
         char num[0x14];
         char label[0x40];
         char value[0x10];
-        e = *msg;
-        e.pos.x += slide;
-        StatHandler* h = p->h;
+        draw_text = *msg;
+        draw_text.pos.x += slide;
+        StatHandler* h = popup->h;
         h->stat->Format(num, sizeof(num));
         SafeSprintf(label, sizeof(label), "%s", StatsGetLabel(h->stat->GetType()));
         SafeSprintf(value, sizeof(value), "%s", num);
-        DrawTextElementf(&e, "%s", label);
-        e = *val;
-        e.pos.x += slide;
-        DrawTextElementf(&e, "%s", value);
-        e = *title;
-        e.pos.x += slide;
-        DrawTextElemDefault(&e);
+        DrawTextElementf(&draw_text, "%s", label);
+        draw_text = *val;
+        draw_text.pos.x += slide;
+        DrawTextElementf(&draw_text, "%s", value);
+        draw_text = *title;
+        draw_text.pos.x += slide;
+        DrawTextElemDefault(&draw_text);
     }
 }
 
@@ -1247,7 +1247,7 @@ void StartRecordAnimation(void) {
 
 // Binds the record texts and scales to a_records.val; returns the animation id.
 static inline int BindRecords(Results* r, int diff) {
-    Cmd b[36] = {
+    Cmd bindings[36] = {
         MakeIntCmd("player_score", &r->n),
         CreateCommandWithText("record_score_1", GetFieldStr(&r->rows[0].score)),
         CreateCommandWithText("record_grade_1", GetFieldStr(&r->rows[0].grade)),
@@ -1285,7 +1285,7 @@ static inline int BindRecords(Results* r, int diff) {
         MakeVec4Cmd("5", &r->scales[8]),
         gBindingEnd,
     };
-    return r->anim->Add("a_records.val", (int)b);
+    return r->anim->Add("a_records.val", (int)bindings);
 }
 
 // Records animation setup: binds the layout, loads the sounds and resets.
@@ -1300,11 +1300,11 @@ void SetupRecordAnimation(Results* r) {
 }
 
 Cmd MakeVec4Cmd(const char* name, Vec4* v) {
-    Cmd c;
-    c.op = 5;
-    c.name = name;
-    c.ptr = v;
-    return c;
+    Cmd command;
+    command.op = 5;
+    command.name = name;
+    command.ptr = v;
+    return command;
 }
 
 const char* GetNameStr(FixedStr<18>* s) { return s->s; }
@@ -1314,21 +1314,21 @@ const char* GetHeadingStr(FixedStr<64>* s) { return s->s; }
 const char* GetTitleStr(FixedStr<100>* s) { return s->s; }
 
 Cmd CreateCommandWithText(const char* name, const char* text) {
-    Cmd c;
-    c.op = 1;
-    c.name = name;
-    c.ptr = (void*)text;
-    return c;
+    Cmd command;
+    command.op = 1;
+    command.name = name;
+    command.ptr = (void*)text;
+    return command;
 }
 
 const char* GetFieldStr(FixedStr<20>* s) { return s->s; }
 
 Cmd MakeIntCmd(const char* name, s32* v) {
-    Cmd c;
-    c.op = 3;
-    c.name = name;
-    c.ptr = v;
-    return c;
+    Cmd command;
+    command.op = 3;
+    command.name = name;
+    command.ptr = v;
+    return command;
 }
 
 void DrawAwardResults(void) {

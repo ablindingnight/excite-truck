@@ -140,7 +140,7 @@ void LinkTouchingBoxEnds(StaticCollObject* list) {
     }
 }
 
-void add_object(StaticCollObject* phob, s32 index, QuadTree* t, int depth, f32 x0, f32 z0, f32 x1, f32 z1) {
+void add_object(StaticCollObject* phob, s32 index, QuadTree* tree, int depth, f32 x0, f32 z0, f32 x1, f32 z1) {
     f32 cx = 0.5f * (x0 + x1);
     f32 cz = 0.5f * (z0 + z1);
     SolRect rects[4] = {{x0, z0, cx, cz}, {cx, z0, x1, cz}, {x0, cz, cx, z1}, {cx, cz, x1, z1}};
@@ -158,10 +158,10 @@ void add_object(StaticCollObject* phob, s32 index, QuadTree* t, int depth, f32 x
     if (n == 0) {
         GamePanic("sol:add_object(): Object not in any square");
     } else if (n == 1) {
-        if (!t->children) {
-            t->children = new ("QuadTree::children") QuadTree[4];
+        if (!tree->children) {
+            tree->children = new ("QuadTree::children") QuadTree[4];
         }
-        add_object(phob, index, &t->children[last], depth + 1, rects[last].x0, rects[last].z0, rects[last].x1,
+        add_object(phob, index, &tree->children[last], depth + 1, rects[last].x0, rects[last].z0, rects[last].x1,
                     rects[last].z1);
     } else {
         f32 dx = x1 - x0;
@@ -170,17 +170,17 @@ void add_object(StaticCollObject* phob, s32 index, QuadTree* t, int depth, f32 x
             SolEntry* e = &gSolEntries[gSolEntriesUsed++];
             e->phob = phob;
             e->index = index;
-            e->next = t->head;
-            t->head = e;
-            t->count++;
+            e->next = tree->head;
+            tree->head = e;
+            tree->count++;
             gSolEntryCount++;
         } else {
-            if (!t->children) {
-                t->children = new ("QuadTree::children") QuadTree[4];
+            if (!tree->children) {
+                tree->children = new ("QuadTree::children") QuadTree[4];
             }
             for (int i = 0; i < 4; i++) {
                 if (hit[i]) {
-                    add_object(phob, index, &t->children[i], depth + 1, rects[i].x0, rects[i].z0, rects[i].x1,
+                    add_object(phob, index, &tree->children[i], depth + 1, rects[i].x0, rects[i].z0, rects[i].x1,
                                 rects[i].z1);
                 }
             }

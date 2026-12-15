@@ -73,9 +73,9 @@ void InitializeCanvasBuffer(gxCanvas* c, int w, int h, s8 fmt);
 void ResetCanvasClip(gxCanvas* c);
 void DrawDebugTextCharacter(int x, int y, int ch, u32 color);
 
-u32 ConvertRgb5ToRgba8(u16 c) { return 0xFF000000 | ((c & 0x7C00) << 9) | ((c & 0x3E0) << 6) | ((c & 0x1F) << 3); }
+u32 ConvertRgb5ToRgba8(u16 color) { return 0xFF000000 | ((color & 0x7C00) << 9) | ((color & 0x3E0) << 6) | ((color & 0x1F) << 3); }
 
-u32 ConvertRgb565ToArgb8888(u16 c) { return 0xFF000000 | ((c & 0xF800) << 8) | ((c & 0x7E0) << 5) | ((c & 0x1F) << 3); }
+u32 ConvertRgb565ToArgb8888(u16 color) { return 0xFF000000 | ((color & 0xF800) << 8) | ((color & 0x7E0) << 5) | ((color & 0x1F) << 3); }
 
 void SetCanvasSize(gxCanvas* c, int w, int h) { InitializeCanvasBuffer(c, w, h, gCanvasDefaultFormat.fmt); }
 
@@ -110,12 +110,12 @@ gxCanvas* gxCanvasGet(const char* name) {
                 SwapWord(&c->cy0);
                 SwapWord(&c->cx1);
                 SwapWord(&c->cy1);
-                u32* p = (u32*)(c + 1);
-                c->data = p;
+                u32* pixels = (u32*)(c + 1);
+                c->data = pixels;
                 for (int y = 0; y < c->h; y++) {
                     for (int x = 0; x < c->w; x++) {
-                        *p = (*p >> 8) | (*p << 24);
-                        p++;
+                        *pixels = (*pixels >> 8) | (*pixels << 24);
+                        pixels++;
                     }
                 }
             }
@@ -201,15 +201,15 @@ int ClipBlitToCanvas(gxCanvas* c, int* dx, int* dy, int* sx, int* sy, int* w, in
         return 0;
     }
     if (*dx < c->cx0) {
-        int d = c->cx0 - *dx;
-        *sx += d;
-        *w -= d;
+        int clip_delta = c->cx0 - *dx;
+        *sx += clip_delta;
+        *w -= clip_delta;
         *dx = c->cx0;
     }
     if (*dy < c->cy0) {
-        int d = c->cy0 - *dy;
-        *sy += d;
-        *h -= d;
+        int clip_delta = c->cy0 - *dy;
+        *sy += clip_delta;
+        *h -= clip_delta;
         *dy = c->cy0;
     }
     if (*dx + *w > c->cx1) {
@@ -244,20 +244,20 @@ void gxPoint(int x, int y, u32 color) {
 
 void SetCanvasPixel16(int x, int y, u32 color) {
     if (IsPointInCanvas(gCurrentCanvas, x, y)) {
-        u16 v = color >> 16;
+        u16 pixel_color = color >> 16;
         if (gCurrentCanvas->fmt == 3) {
-            v = color;
+            pixel_color = color;
         }
-        *GetPixelAddress(gCurrentCanvas, x, y) = v;
+        *GetPixelAddress(gCurrentCanvas, x, y) = pixel_color;
     }
 }
 
-static inline u32 gx565To8888(u32 c) { return 0xFF000000 | ((c & 0xF800) << 8) | ((c & 0x7E0) << 5) | ((c & 0x1F) << 3); }
+static inline u32 gx565To8888(u32 color) { return 0xFF000000 | ((color & 0xF800) << 8) | ((color & 0x7E0) << 5) | ((color & 0x1F) << 3); }
 
 void SetPixelColor(int x, int y, u32 color) {
     if (IsPointInCanvas(gCurrentCanvas, x, y)) {
-        u32* p = GetCanvasPixel32(gCurrentCanvas, x, y);
-        *p = gx565To8888(color >> 16);
+        u32* dst_pixel = GetCanvasPixel32(gCurrentCanvas, x, y);
+        *dst_pixel = gx565To8888(color >> 16);
     }
 }
 
@@ -285,20 +285,20 @@ void FillCanvasRect16(int x0, int y0, int x1, int y1, u32 color) {
     if (!ClipRectCoordinates(gCurrentCanvas, &x0, &y0, &x1, &y1)) {
         return;
     }
-    u16 v = color >> 16;
+    u16 pixel_color = color >> 16;
     int w = x1 - x0;
     int h = y1 - y0;
     if (gCurrentCanvas->fmt == 3) {
-        v = color;
+        pixel_color = color;
     }
-    u16* p = GetPixelAddress(gCurrentCanvas, x0, y0);
+    u16* dst_pixel = GetPixelAddress(gCurrentCanvas, x0, y0);
     int skip = (gCurrentCanvas->stride - w * 2) / 2;
     do {
         int n = w;
         do {
-            *p++ = v;
+            *dst_pixel++ = pixel_color;
         } while (--n > 0);
-        p += skip;
+        dst_pixel += skip;
     } while (--h > 0);
 }
 
@@ -309,18 +309,18 @@ void FillCanvasRect32(int x0, int y0, int x1, int y1, u32 color) {
     if (!ClipRectCoordinates(gCurrentCanvas, &x0, &y0, &x1, &y1)) {
         return;
     }
-    u32 v;
+    u32 pixel_color;
     int w = x1 - x0;
     int h = y1 - y0;
-    v = gx565To8888(color >> 16);
-    u32* p = GetCanvasPixel32(gCurrentCanvas, x0, y0);
+    pixel_color = gx565To8888(color >> 16);
+    u32* dst_pixel = GetCanvasPixel32(gCurrentCanvas, x0, y0);
     int skip = (gCurrentCanvas->stride - w * 4) / 4;
     do {
         int n = w;
         do {
-            *p++ = v;
+            *dst_pixel++ = pixel_color;
         } while (--n > 0);
-        p += skip;
+        dst_pixel += skip;
     } while (--h > 0);
 }
 
@@ -332,20 +332,20 @@ void FillCanvasRect4444(int x0, int y0, int x1, int y1, u32 color) {
     if (!ClipRectCoordinates(gCurrentCanvas, &x0, &y0, &x1, &y1)) {
         return;
     }
-    u16 v;
+    u16 pixel_color;
     int w = x1 - x0;
     int h = y1 - y0;
     int b = (color & 0x1F) << 3;
-    v = (b >> 4) | (((color >> 2) & 0xF0) | ((color >> 3) & 0xF00));
-    u16* p = GetPixelAddress(gCurrentCanvas, x0, y0);
+    pixel_color = (b >> 4) | (((color >> 2) & 0xF0) | ((color >> 3) & 0xF00));
+    u16* dst_pixel = GetPixelAddress(gCurrentCanvas, x0, y0);
     int skip = (gCurrentCanvas->stride - w * 2) / 2;
     do {
         int n = w;
         do {
-            *p = v | (*p & 0xF000);
-            p++;
+            *dst_pixel = pixel_color | (*dst_pixel & 0xF000);
+            dst_pixel++;
         } while (--n > 0);
-        p += skip;
+        dst_pixel += skip;
     } while (--h > 0);
 }
 
@@ -389,70 +389,70 @@ void copy_16_to_16(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* dst,
     if (!ClipBlitToCanvas(dst, &dx, &dy, &x0, &y0, &w, &h)) {
         return;
     }
-    u16* s = GetPixelAddress(src, x0, y0);
-    u16* d = GetPixelAddress(dst, dx, dy);
-    int cw = w;
-    int ch = h;
-    int sskip = (src->stride - cw * 2) / 2;
-    int dskip = (dst->stride - cw * 2) / 2;
+    u16* src_pixel = GetPixelAddress(src, x0, y0);
+    u16* dst_pixel = GetPixelAddress(dst, dx, dy);
+    int copy_width = w;
+    int copy_height = h;
+    int sskip = (src->stride - copy_width * 2) / 2;
+    int dskip = (dst->stride - copy_width * 2) / 2;
     do {
         int n = w;
         do {
-            *d++ = *s++;
+            *dst_pixel++ = *src_pixel++;
         } while (--n > 0);
-        s += sskip;
-        d += dskip;
+        src_pixel += sskip;
+        dst_pixel += dskip;
     } while (--h > 0);
     if (src->fmt == dst->fmt) {
         return;
     }
     if (src->fmt == 4 && dst->fmt == 3) {
-        s = GetPixelAddress(src, x0, y0);
-        d = GetPixelAddress(dst, dx, dy);
-        w = cw;
-        h = ch;
-        sskip = (src->stride - cw * 2) / 2;
-        dskip = (dst->stride - cw * 2) / 2;
+        src_pixel = GetPixelAddress(src, x0, y0);
+        dst_pixel = GetPixelAddress(dst, dx, dy);
+        w = copy_width;
+        h = copy_height;
+        sskip = (src->stride - copy_width * 2) / 2;
+        dskip = (dst->stride - copy_width * 2) / 2;
         do {
             int n = w;
             do {
-                u16 p = *s++;
-                *d++ = (p & 0x1F) | ((p >> 1) & 0x7FE0);
+                u16 pixel = *src_pixel++;
+                *dst_pixel++ = (pixel & 0x1F) | ((pixel >> 1) & 0x7FE0);
             } while (--n > 0);
-            s += sskip;
-            d += dskip;
+            src_pixel += sskip;
+            dst_pixel += dskip;
         } while (--h > 0);
     } else if (src->fmt == 3 && dst->fmt == 4) {
-        s = GetPixelAddress(src, x0, y0);
-        d = GetPixelAddress(dst, dx, dy);
-        w = cw;
-        h = ch;
-        sskip = (src->stride - cw * 2) / 2;
-        dskip = (dst->stride - cw * 2) / 2;
+        src_pixel = GetPixelAddress(src, x0, y0);
+        dst_pixel = GetPixelAddress(dst, dx, dy);
+        w = copy_width;
+        h = copy_height;
+        sskip = (src->stride - copy_width * 2) / 2;
+        dskip = (dst->stride - copy_width * 2) / 2;
         do {
             int n = w;
             do {
-                u16 p = *s++;
-                *d++ = ((p << 1) & 0xFFC0) | (((p << 1) & 0x400) >> 5) | (p & 0x1F);
+                u16 pixel = *src_pixel++;
+                *dst_pixel++ = ((pixel << 1) & 0xFFC0) | (((pixel << 1) & 0x400) >> 5) | (pixel & 0x1F);
             } while (--n > 0);
-            s += sskip;
-            d += dskip;
+            src_pixel += sskip;
+            dst_pixel += dskip;
         } while (--h > 0);
     } else if (src->fmt == 1 && dst->fmt == 4) {
-        s = GetPixelAddress(src, x0, y0);
-        d = GetPixelAddress(dst, dx, dy);
-        w = cw;
-        h = ch;
-        sskip = (src->stride - cw * 2) / 2;
-        dskip = (dst->stride - cw * 2) / 2;
+        src_pixel = GetPixelAddress(src, x0, y0);
+        dst_pixel = GetPixelAddress(dst, dx, dy);
+        w = copy_width;
+        h = copy_height;
+        sskip = (src->stride - copy_width * 2) / 2;
+        dskip = (dst->stride - copy_width * 2) / 2;
         do {
             int n = w;
             do {
-                u16 p = *s++;
-                *d++ = ((p & 0xF) << 1) | ((p << 3) & 0x780) | ((p << 4) & 0xF000);
+                u16 pixel = *src_pixel++;
+                *dst_pixel++ = ((pixel & 0xF) << 1) | ((pixel << 3) & 0x780) | ((pixel << 4) & 0xF000);
             } while (--n > 0);
-            s += sskip;
-            d += dskip;
+            src_pixel += sskip;
+            dst_pixel += dskip;
         } while (--h > 0);
     } else {
         GamePanic("copy_16_to_16: can't convert from %d to %d", src->fmt, dst->fmt);
@@ -465,17 +465,17 @@ void BlitCanvasRegion(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* d
     if (!ClipBlitToCanvas(dst, &dx, &dy, &x0, &y0, &w, &h)) {
         return;
     }
-    u32* s = GetCanvasPixel32(src, x0, y0);
-    u32* d = GetCanvasPixel32(dst, dx, dy);
+    u32* src_pixel = GetCanvasPixel32(src, x0, y0);
+    u32* dst_pixel = GetCanvasPixel32(dst, dx, dy);
     int sskip = (src->stride - w * 4) / 4;
     int dskip = (dst->stride - w * 4) / 4;
     do {
         int n = w;
         do {
-            *d++ = *s++;
+            *dst_pixel++ = *src_pixel++;
         } while (--n > 0);
-        s += sskip;
-        d += dskip;
+        src_pixel += sskip;
+        dst_pixel += dskip;
     } while (--h > 0);
 }
 
@@ -485,27 +485,27 @@ void CopyCanvasRegionWithFormatConversion(gxCanvas* src, int x0, int y0, int x1,
     if (!ClipBlitToCanvas(dst, &dx, &dy, &x0, &y0, &w, &h)) {
         return;
     }
-    u16* s = GetPixelAddress(src, x0, y0);
-    u32* d = GetCanvasPixel32(dst, dx, dy);
+    u16* src_pixel = GetPixelAddress(src, x0, y0);
+    u32* dst_pixel = GetCanvasPixel32(dst, dx, dy);
     int sskip = (src->stride - w * 2) / 2;
     int dskip = (dst->stride - w * 4) / 4;
     if (src->fmt == 4) {
         do {
             int n = w;
             do {
-                *d++ = ConvertRgb565ToArgb8888(*s++);
+                *dst_pixel++ = ConvertRgb565ToArgb8888(*src_pixel++);
             } while (--n > 0);
-            s += sskip;
-            d += dskip;
+            src_pixel += sskip;
+            dst_pixel += dskip;
         } while (--h > 0);
     } else if (src->fmt == 3) {
         do {
             int n = w;
             do {
-                *d++ = ConvertRgb5ToRgba8(*s++);
+                *dst_pixel++ = ConvertRgb5ToRgba8(*src_pixel++);
             } while (--n > 0);
-            s += sskip;
-            d += dskip;
+            src_pixel += sskip;
+            dst_pixel += dskip;
         } while (--h > 0);
     } else {
         GamePanic("Can't copy from %d to %d", src->fmt, dst->fmt);
@@ -520,32 +520,32 @@ void CopyCanvas32To16(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* d
     if (!ClipBlitToCanvas(dst, &dx, &dy, &x0, &y0, &w, &h)) {
         return;
     }
-    u32* s = GetCanvasPixel32(src, x0, y0);
-    u16* d = GetPixelAddress(dst, dx, dy);
+    u32* src_pixel = GetCanvasPixel32(src, x0, y0);
+    u16* dst_pixel = GetPixelAddress(dst, dx, dy);
     int sskip = (src->stride - w * 4) / 4;
     int dskip = (dst->stride - w * 2) / 2;
     if (dst->fmt == 3) {
         do {
             int n = w;
             do {
-                u32 p = gxReadPixel32(s++);
-                int r = (p >> 16) & 0xFF;
-                int g = (p >> 8) & 0xFF;
-                int b = p & 0xFF;
-                *d++ = ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3);
+                u32 pixel = gxReadPixel32(src_pixel++);
+                int r = (pixel >> 16) & 0xFF;
+                int g = (pixel >> 8) & 0xFF;
+                int b = pixel & 0xFF;
+                *dst_pixel++ = ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3);
             } while (--n > 0);
-            s += sskip;
-            d += dskip;
+            src_pixel += sskip;
+            dst_pixel += dskip;
         } while (--h > 0);
     } else if (dst->fmt == 4) {
         do {
             int n = w;
             do {
-                u32 p = gxReadPixel32(s++);
-                *d++ = gxPack565((p >> 16) & 0xFF, (p >> 8) & 0xFF, p & 0xFF);
+                u32 pixel = gxReadPixel32(src_pixel++);
+                *dst_pixel++ = gxPack565((pixel >> 16) & 0xFF, (pixel >> 8) & 0xFF, pixel & 0xFF);
             } while (--n > 0);
-            s += sskip;
-            d += dskip;
+            src_pixel += sskip;
+            dst_pixel += dskip;
         } while (--h > 0);
     } else {
         GamePanic("Unsupported copy format: %d -> %d", src->fmt, dst->fmt);
@@ -569,40 +569,40 @@ void BlitAlphaSourceOver(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas
     if (!ClipBlitToCanvas(dst, &dx, &dy, &x0, &y0, &w, &h)) {
         return;
     }
-    u16* s = GetPixelAddress(src, x0, y0);
-    u16* d = GetPixelAddress(dst, dx, dy);
+    u16* src_pixel = GetPixelAddress(src, x0, y0);
+    u16* dst_pixel = GetPixelAddress(dst, dx, dy);
     int sskip = (src->stride - w * 2) / 2;
     int dskip = (dst->stride - w * 2) / 2;
     if (dst->fmt == 3) {
         do {
             int n = w;
             do {
-                u16 p = *s++;
-                int a = ((p >> 8) & 0xF0) >> 4;
-                u32 ia = 15 - a;
-                u8 b = (ia * ((*d & 0x1F) << 3) + a * ((p & 0xF) << 4)) / 15;
-                u8 r = (ia * ((*d >> 7) & 0xF8) + a * ((p >> 4) & 0xF0)) / 15;
-                u8 g = (ia * ((*d >> 2) & 0xF8) + a * (p & 0xF0)) / 15;
-                *d++ = gxPack555(r, g, b);
+                u16 pixel = *src_pixel++;
+                int alpha = ((pixel >> 8) & 0xF0) >> 4;
+                u32 inv_alpha = 15 - alpha;
+                u8 b = (inv_alpha * ((*dst_pixel & 0x1F) << 3) + alpha * ((pixel & 0xF) << 4)) / 15;
+                u8 r = (inv_alpha * ((*dst_pixel >> 7) & 0xF8) + alpha * ((pixel >> 4) & 0xF0)) / 15;
+                u8 g = (inv_alpha * ((*dst_pixel >> 2) & 0xF8) + alpha * (pixel & 0xF0)) / 15;
+                *dst_pixel++ = gxPack555(r, g, b);
             } while (--n > 0);
-            s += sskip;
-            d += dskip;
+            src_pixel += sskip;
+            dst_pixel += dskip;
         } while (--h > 0);
     } else if (dst->fmt == 4) {
         do {
             int n = w;
             do {
-                u16 p = *s++;
-                u32 ia;
-                int a = ((p >> 8) & 0xF0) >> 4;
-                ia = 15 - a;
-                u8 b = (ia * ((*d & 0x1F) << 3) + a * ((p & 0xF) << 4)) / 15;
-                u8 r = (ia * ((*d >> 8) & 0xF8) + a * ((p >> 4) & 0xF0)) / 15;
-                u8 g = (ia * ((*d >> 3) & 0xFC) + a * (p & 0xF0)) / 15;
-                *d++ = gxPack565(r, g, b);
+                u16 pixel = *src_pixel++;
+                u32 inv_alpha;
+                int alpha = ((pixel >> 8) & 0xF0) >> 4;
+                inv_alpha = 15 - alpha;
+                u8 b = (inv_alpha * ((*dst_pixel & 0x1F) << 3) + alpha * ((pixel & 0xF) << 4)) / 15;
+                u8 r = (inv_alpha * ((*dst_pixel >> 8) & 0xF8) + alpha * ((pixel >> 4) & 0xF0)) / 15;
+                u8 g = (inv_alpha * ((*dst_pixel >> 3) & 0xFC) + alpha * (pixel & 0xF0)) / 15;
+                *dst_pixel++ = gxPack565(r, g, b);
             } while (--n > 0);
-            s += sskip;
-            d += dskip;
+            src_pixel += sskip;
+            dst_pixel += dskip;
         } while (--h > 0);
     } else {
         GamePanic("unsupported alpha blit format");
@@ -619,71 +619,71 @@ void AlphaBlitCanvasTo16(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas
     if (!ClipBlitToCanvas(dst, &dx, &dy, &x0, &y0, &w, &h)) {
         return;
     }
-    u32* s = GetCanvasPixel32(src, x0, y0);
-    u16* d = GetPixelAddress(dst, dx, dy);
+    u32* src_pixel = GetCanvasPixel32(src, x0, y0);
+    u16* dst_pixel = GetPixelAddress(dst, dx, dy);
     int sskip = (src->stride - w * 4) / 4;
     int dskip = (dst->stride - w * 2) / 2;
-    u32 p;
-    u32 a;
+    u32 pixel;
+    u32 alpha;
     if (dst->fmt == 3) {
         do {
             int n = w;
             do {
-                p = *s++;
-                a = p >> 24;
-                u32 ia = 0xFF - a;
-                u8 b = (ia * ((*d & 0x1F) << 3) + a * (p & 0xFF)) / 0xFF;
-                u8 r = (ia * ((*d >> 7) & 0xF8) + a * ((p >> 16) & 0xFF)) / 0xFF;
-                u8 g = (ia * ((*d >> 2) & 0xF8) + a * ((p >> 8) & 0xFF)) / 0xFF;
-                *d++ = gxPack555(r, g, b);
+                pixel = *src_pixel++;
+                alpha = pixel >> 24;
+                u32 inv_alpha = 0xFF - alpha;
+                u8 b = (inv_alpha * ((*dst_pixel & 0x1F) << 3) + alpha * (pixel & 0xFF)) / 0xFF;
+                u8 r = (inv_alpha * ((*dst_pixel >> 7) & 0xF8) + alpha * ((pixel >> 16) & 0xFF)) / 0xFF;
+                u8 g = (inv_alpha * ((*dst_pixel >> 2) & 0xF8) + alpha * ((pixel >> 8) & 0xFF)) / 0xFF;
+                *dst_pixel++ = gxPack555(r, g, b);
             } while (--n > 0);
-            s += sskip;
-            d += dskip;
+            src_pixel += sskip;
+            dst_pixel += dskip;
         } while (--h > 0);
     } else if (dst->fmt == 4) {
         int sourceRowBytes = sskip * 4;
         int destinationRowBytes = dskip * 2;
         do {
-            u32 ia;
+            u32 inv_alpha;
             int remaining = w;
             do {
-                p = *s++;
-                u8 qb = ((*d & 0x1F) << 3) + 1;
-                u8 qr = ((*d >> 8) & 0xF8) + 1;
-                u8 qg = ((*d >> 3) & 0xFC) + 1;
-                a = p >> 24;
-                ia = RemainingOpacity(a);
-                u32 b = ((ia * qb + a * (p & 0xFF)) * 0x10101) >> 24;
-                u32 r = ((ia * qr + a * ((p >> 16) & 0xFF)) * 0x10101) >> 24;
-                u32 g = ((ia * qg + a * ((p >> 8) & 0xFF)) * 0x10101) >> 24;
-                *d++ = ((r & 0xF8) << 8) | ((g & 0xFC) << 3) | ((b & 0xF8) >> 3);
+                pixel = *src_pixel++;
+                u8 dst_blue = ((*dst_pixel & 0x1F) << 3) + 1;
+                u8 dst_red = ((*dst_pixel >> 8) & 0xF8) + 1;
+                u8 dst_green = ((*dst_pixel >> 3) & 0xFC) + 1;
+                alpha = pixel >> 24;
+                inv_alpha = RemainingOpacity(alpha);
+                u32 b = ((inv_alpha * dst_blue + alpha * (pixel & 0xFF)) * 0x10101) >> 24;
+                u32 r = ((inv_alpha * dst_red + alpha * ((pixel >> 16) & 0xFF)) * 0x10101) >> 24;
+                u32 g = ((inv_alpha * dst_green + alpha * ((pixel >> 8) & 0xFF)) * 0x10101) >> 24;
+                *dst_pixel++ = ((r & 0xF8) << 8) | ((g & 0xFC) << 3) | ((b & 0xF8) >> 3);
             } while (--remaining > 0);
-            s = (u32*)((u8*)s + sourceRowBytes);
-            d = (u16*)((u8*)d + destinationRowBytes);
+            src_pixel = (u32*)((u8*)src_pixel + sourceRowBytes);
+            dst_pixel = (u16*)((u8*)dst_pixel + destinationRowBytes);
         } while (--h > 0);
     } else {
         GamePanic("unsupported alpha blit format");
     }
 }
 
-static inline u32 BlendCanvasARGBPixel(u32 p, u32 q) {
-    u32 a = p >> 24;
+static inline u32 BlendCanvasARGBPixel(u32 src_pixel, u32 dst_pixel) {
+    u32 alpha = src_pixel >> 24;
     u32 out;
-    if (a == 0) {
-        out = q;
-    } else if (a == 0xFF) {
-        out = (p & 0xFFFFFF) | (q & 0xFF000000);
+    if (alpha == 0) {
+        out = dst_pixel;
+    } else if (alpha == 0xFF) {
+        out = (src_pixel & 0xFFFFFF) | (dst_pixel & 0xFF000000);
     } else {
-        u32 ia = RemainingOpacity(a);
-        u8 r = q >> 16;
-        r = (ia * r + a * ((p >> 16) & 0xFF)) >> 8;
-        u8 g = q >> 8;
-        g = (ia * g + a * ((p >> 8) & 0xFF)) >> 8;
-        u8 b = (ia * (q & 0xFF) + a * (p & 0xFF)) >> 8;
+        u32 inv_alpha = RemainingOpacity(alpha);
+        u8 r = dst_pixel >> 16;
+        r = (inv_alpha * r + alpha * ((src_pixel >> 16) & 0xFF)) >> 8;
+        u8 g = dst_pixel >> 8;
+        g = (inv_alpha * g + alpha * ((src_pixel >> 8) & 0xFF)) >> 8;
+        u8 b = (inv_alpha * (dst_pixel & 0xFF) + alpha * (src_pixel & 0xFF)) >> 8;
         r += r >> 7;
         g += g >> 7;
         b += b >> 7;
-        out = (b | (q & 0xFF000000)) | (g << 8 | r << 16);
+        out = (b | (dst_pixel & 0xFF000000)) | (g << 8 | r << 16);
     }
     return out;
 }
@@ -695,18 +695,18 @@ void AlphaBlitCanvas32(gxCanvas* src, int x0, int y0, int x1, int y1, gxCanvas* 
     if (!ClipBlitToCanvas(dst, &dx, &dy, &x0, &y0, &w, &h)) {
         return;
     }
-    u32* s = GetCanvasPixel32(src, x0, y0);
-    u32* d = GetCanvasPixel32(dst, dx, dy);
+    u32* src_pixel = GetCanvasPixel32(src, x0, y0);
+    u32* dst_pixel = GetCanvasPixel32(dst, dx, dy);
     int sskip = (src->stride - w * 4) / 4;
     int dskip = (dst->stride - w * 4) / 4;
     do {
         int n = w;
         do {
-            u32 pixel = BlendCanvasARGBPixel(*s++, *d);
-            *d++ = pixel;
+            u32 pixel = BlendCanvasARGBPixel(*src_pixel++, *dst_pixel);
+            *dst_pixel++ = pixel;
         } while (--n > 0);
-        s += sskip;
-        d += dskip;
+        src_pixel += sskip;
+        dst_pixel += dskip;
     } while (--h > 0);
 }
 
@@ -826,7 +826,7 @@ void DrawStampFrame(gxStamp* st, int x, int y, int frame, u16* pal) {
     }
     for (; row < rowEnd; row++) {
         run = st->rows[st->h * frame + row];
-        u16* d = GetPixelAddress(gCurrentCanvas, ox, row + oy);
+        u16* dst_pixel = GetPixelAddress(gCurrentCanvas, ox, row + oy);
     col = 0;
     while (col < colEnd) {
         n = *run++;
@@ -846,17 +846,17 @@ void DrawStampFrame(gxStamp* st, int x, int y, int frame, u16* pal) {
             }
             n -= skip;
             run += skip;
-            d += skip;
+            dst_pixel += skip;
             col += skip;
         }
         if (opaque) {
             for (k = n; k != 0; k--) {
-                *d++ = lut[*run++];
+                *dst_pixel++ = lut[*run++];
                 col++;
             }
         } else {
             col += n;
-            d += n;
+            dst_pixel += n;
         }
     }
     }

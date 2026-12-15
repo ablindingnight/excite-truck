@@ -27,18 +27,18 @@ void SetRemoteRumble(int ch, f32 a, f32 b);
 void fn_802E85A8(int ch, f32 a, f32 b, f32 c);
 void fn_802E85AC(int ch, f32 a, f32 b);
 void PushRemoteTiltHistory(int ch);
-int IsDigitalBinding(void* b);  // button held
-int IsBindingJustPressed(void* b);  // button pressed
+int IsDigitalBinding(void* binding);  // button held
+int IsBindingJustPressed(void* binding);  // button pressed
 void PostPlayerButtonEvent(int car, u32 kind, u32 idx);
 s32 GetCameraMode(int car);
 void InitDriverInput(void);
 void BindInputKey(const char* a, const char* b, int section);
-void SaveInputBinding(DButton* b, const char* name, int section);
-void BindInputToDevice(DButton* b, const char* name);
+void SaveInputBinding(DButton* binding, const char* key, int section);
+void BindInputToDevice(DButton* binding, const char* name);
 void InitializeJoyStatus(int a);
-int IsBindingPressed(void* b);  // button down
-int ControlExists(void* b);  // button bound
-f32 GetJoystickAxisValue(void* b);  // button analog value
+int IsBindingPressed(void* binding);  // button down
+int ControlExists(void* binding);  // button bound
+f32 GetJoystickAxisValue(void* binding);  // button analog value
 int fn_802E85B0(s32 ch);
 int GetFramesSincePause(void);
 }
@@ -113,7 +113,7 @@ inline f32 Min(f32 a, f32 b) { return a < b ? a : b; }
 extern "C" {
 f32 ApplyDeadzoneAndOvershoot(f32 x, f32 dead, f32 over);
 inline f32 GetAbsoluteValue(f32 x);
-inline void UpdateRumbleEffects(PhysDriver* d);
+inline void UpdateRumbleEffects(PhysDriver* driver);
 }
 
 inline void PhysDriver::Update(f32 dt) {
@@ -535,15 +535,15 @@ inline void PhysDriver::Init(void) {
 
 extern "C" {
 
-inline void UpdateRumbleEffects(PhysDriver* d) {
+inline void UpdateRumbleEffects(PhysDriver* driver) {
     f32 k = gForceFeedbackTorqueGain;
-    if (!IsPhysicsPaused() && !IsPhysicsPacketPlayback() && !IsInterludePlaying() && d->force_feedback_enabled && d->rumble) {
-        fn_802E85AC(d->ch, d->rumA[2] + d->rumA[0] * k, d->rumA[1] * k);
-        f32 b1 = d->rumB[1];
-        fn_802E85A8(d->ch, d->rumB[0] * k, b1, d->rumB[2] * k);
-        SetRemoteRumble(d->ch, 0.4f * FAbs(d->rumC[0] * k), FAbs(d->rumC[1]));
+    if (!IsPhysicsPaused() && !IsPhysicsPacketPlayback() && !IsInterludePlaying() && driver->force_feedback_enabled && driver->rumble) {
+        fn_802E85AC(driver->ch, driver->rumA[2] + driver->rumA[0] * k, driver->rumA[1] * k);
+        f32 b1 = driver->rumB[1];
+        fn_802E85A8(driver->ch, driver->rumB[0] * k, b1, driver->rumB[2] * k);
+        SetRemoteRumble(driver->ch, 0.4f * FAbs(driver->rumC[0] * k), FAbs(driver->rumC[1]));
     } else {
-        StopRumble(d->ch);
+        StopRumble(driver->ch);
     }
 }
 
@@ -682,8 +682,8 @@ extern "C" PhysDriver* GetOrCreatePhysDriver(int i) {
     return gPhysDrivers[i];
 }
 
-DButton::DButton(s32 c) {
-    ch = c;
+DButton::DButton(s32 channel) {
+    ch = channel;
     bC = 0;
 }
 
@@ -716,10 +716,10 @@ void PhysDriver::SetRumbleC(f32 a, f32 b) {
     rumC[1] = b;
 }
 
-void PhysDriver::SetMaxGear(int g) {
-    maxGear = g;
-    if (gear > g) {
-        gear = g;
+void PhysDriver::SetMaxGear(int gear_limit) {
+    maxGear = gear_limit;
+    if (gear > gear_limit) {
+        gear = gear_limit;
     }
 }
 
@@ -748,12 +748,12 @@ f32 PhysDriver::EBrake(void) { return eBrakeInput; }
 
 s32 PhysDriver::Gear(void) { return gear; }
 
-void PhysDriver::SetGear(s32 g) { gear = g; }
+void PhysDriver::SetGear(s32 requested_gear) { gear = requested_gear; }
 
-void PhysDriver::SetThrottle(f32 v) {
-    v = MIN(1.0f, v);
-    v = MAX(v, 0.0f);
-    throttle = v;
+void PhysDriver::SetThrottle(f32 throttle_input) {
+    throttle_input = MIN(1.0f, throttle_input);
+    throttle_input = MAX(throttle_input, 0.0f);
+    throttle = throttle_input;
 }
 
 void PhysDriver::Buttons(void) {

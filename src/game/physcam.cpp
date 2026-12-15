@@ -33,7 +33,7 @@
 #include "game/ilpos.h"
 
 extern "C" {
-ILPos convert_meters_to_ilpos(LineFollower* f, f32 m);  // idealline: returns the ILPos by value
+ILPos convert_meters_to_ilpos(LineFollower* follower, f32 distance);  // idealline: returns the ILPos by value
 void TileCamRegionLongitudes(LineFollower* line, u32 id);
 void LoadCameraFile(const char* path);
 void UpdateTvCamera(int mode, CamRec* p);
@@ -266,8 +266,8 @@ int CompareAngleRefs(const void* a, const void* b) {
     return (s32)(*pa - *pb);
 }
 
-static inline f32* AngleLo(AngleRef* r) { return r->alt ? &r->track->longitudes[2] : &r->track->longitudes[0]; }
-static inline f32* AngleHi(AngleRef* r) { return r->alt ? &r->track->longitudes[3] : &r->track->longitudes[1]; }
+static inline f32* AngleLo(AngleRef* angle_ref) { return angle_ref->alt ? &angle_ref->track->longitudes[2] : &angle_ref->track->longitudes[0]; }
+static inline f32* AngleHi(AngleRef* angle_ref) { return angle_ref->alt ? &angle_ref->track->longitudes[3] : &angle_ref->track->longitudes[1]; }
 
 
 // Meets two adjacent windows halfway: a's end and b's start become their midpoint (mod wrap).
@@ -335,8 +335,8 @@ void TileCamRegionLongitudes(LineFollower* line, u32 id) {
     }
 }
 
-ILPos DecodePackedLinePosition(const LineFollower* f, u32 x);  // idealline: returns the ILPos by value
-u32 GetAbsoluteIlpos(LineFollower* f, const ILPos* p);
+ILPos DecodePackedLinePosition(const LineFollower* follower, u32 packed_position);  // idealline: returns the ILPos by value
+u32 GetAbsoluteIlpos(LineFollower* follower, const ILPos* position);
 
 // find_best_region: the camera record (index into gCamRegionSpheres) whose region suits `car` best for
 // camera group `type` (-1 = any); regions that do not apply still win over nothing if their camera
@@ -402,7 +402,7 @@ int find_best_region(CarBody* car, int type) {
 }
 
 void ClearNamedCams(void);
-int ReadNamedCameraBlock(ValueNode* t);  // named camera table (namedcam.cpp)
+int ReadNamedCameraBlock(ValueNode* reader);  // named camera table (namedcam.cpp)
 void InitDefaultNamedCams(void);
 
 // Loads the camera file: TV cameras ("cam"), region spheres ("region_sphere") and named cameras.
@@ -492,7 +492,7 @@ void UpdateCameraOrientation(CamRec* p, f32 fov, f32 dist, f32 zoom, f32 stiff);
 void AdjustCameraForGround(CamRec* p, f32* move);
 void UpdateTvZoomCamera(CamRec* p);
 void UpdateTvCloseupCamera(CamRec* p);
-void UpdateCameraPose(CamRec* p, const f32* w, f32 t);
+void UpdateCameraPose(CamRec* p, const f32* rotation, f32 t);
 void AdjustCameraPosition(CamRec* p, f32 k, f32 dist);
 void SetupFixedCameraPose(CamRec* p);
 void SetupWheelCameraPose(CamRec* p);
@@ -511,9 +511,9 @@ static inline int PitMode(LineFollower* track) {
 // along the car's progress through the region, applies shake/funky fov/rumble/focus, then runs the
 // camera's type. Without TV cameras it uses a grid-snapped default; with no region, an overhead view.
 
-static inline void UpdateFixedTvCamera(CamRec* p, f32 fov, TvCamera* tv) {
+static inline void UpdateFixedTvCamera(CamRec* camera, f32 fov, TvCamera* tv) {
     RVec3 w = GetTvCameraAngles(tv);
-    UpdateCameraPose(p, &w.x, fov);
+    UpdateCameraPose(camera, &w.x, fov);
 }
 
 // Helper name unproven: out = a + e * (b - a) per component. Retail keeps the blended position and aim each in a stack
@@ -527,9 +527,9 @@ static inline void TvLerp3(ValVec3* out, const ValVec3& a, const ValVec3& b, f32
 
 // Inline boundary supported by MWCC stack allocation: exact 12-word slot replay, unique six-record insertion, three predeclared controls and five natural misses.
 // Original helper structure and name unconfirmed.
-static inline void UpdateAimedTvCamera(CamRec* p, f32 fov, TvCamera* tv) {
+static inline void UpdateAimedTvCamera(CamRec* camera, f32 fov, TvCamera* tv) {
     RVec3 w = GetTvCameraAngles(tv);
-    UpdateTracksideCamera(p, &w.x, &tv->pos.x, fov);
+    UpdateTracksideCamera(camera, &w.x, &tv->pos.x, fov);
 }
 
 void UpdateTvCamera(int mode, CamRec* r) {
@@ -809,23 +809,23 @@ int RegionSphere::Load(ValueNode* node) {
 void WriteText(void* f, const char* fmt, ...);
 const char* EventTypeName(int type);
 
-static void SaveRegionSphere(void* f, const RegionSphere* r) {
-    WriteText(f, "table region_sphere\r\n");
-    WriteText(f, "\tlocation_x\t%.3f\r\n", r->pos[0]);
-    WriteText(f, "\tlocation_y\t%.3f\r\n", r->pos[1]);
-    WriteText(f, "\tlocation_z\t%.3f\r\n", r->pos[2]);
-    WriteText(f, "\tradius\t%.3f\r\n", r->radius);
-    WriteText(f, "\tgroup\t%d\r\n", r->group);
+static void SaveRegionSphere(void* file, const RegionSphere* region) {
+    WriteText(file, "table region_sphere\r\n");
+    WriteText(file, "\tlocation_x\t%.3f\r\n", region->pos[0]);
+    WriteText(file, "\tlocation_y\t%.3f\r\n", region->pos[1]);
+    WriteText(file, "\tlocation_z\t%.3f\r\n", region->pos[2]);
+    WriteText(file, "\tradius\t%.3f\r\n", region->radius);
+    WriteText(file, "\tgroup\t%d\r\n", region->group);
     int n = 0;
     for (int i = 0; i < 64; i++) {
-        if (r->events[i >> 5] & (1 << (i & 31))) {
-            WriteText(f, "\tevent%d\t%s\r\n", n++, EventTypeName(i));
+        if (region->events[i >> 5] & (1 << (i & 31))) {
+            WriteText(file, "\tevent%d\t%s\r\n", n++, EventTypeName(i));
         }
     }
-    WriteText(f, "\tevent_type_sanity\t%08x%08x\r\n", r->events[0], r->events[1]);
-    WriteText(f, "\tcamera_count\t%d\r\n", r->cameraCount);
-    for (int j = 0; j < r->cameraCount; j++) {
-        WriteText(f, "\tcamera%d\t%d\r\n", j, r->cameras[j]);
+    WriteText(file, "\tevent_type_sanity\t%08x%08x\r\n", region->events[0], region->events[1]);
+    WriteText(file, "\tcamera_count\t%d\r\n", region->cameraCount);
+    for (int j = 0; j < region->cameraCount; j++) {
+        WriteText(file, "\tcamera%d\t%d\r\n", j, region->cameras[j]);
     }
 }
 
@@ -854,7 +854,7 @@ void GetLinePointAt(LineFollower* src, f32* out, f32 at) {
 // Finds where the looping path `track` crosses the circle of squared radius `r2` around `c`, between
 // path positions a and b (b may have wrapped past the loop end), by bisection.
 
-f32 FindTrackCircleIntersection(LineFollower* track, const f32* c, f32 a, f32 b, f32 r2) {
+f32 FindTrackCircleIntersection(LineFollower* track, const f32* center, f32 a, f32 b, f32 radius_squared) {
     V2 qa;
     V2 qb;
     V2 da;
@@ -874,18 +874,18 @@ f32 FindTrackCircleIntersection(LineFollower* track, const f32* c, f32 a, f32 b,
     const ILPos& pa = convert_meters_to_ilpos(track, a);
     qa.x = ILerpT(pa.t, pa.seg->pos.x, pa.seg->next->pos.x);
     qa.y = ILerpT(pa.t, pa.seg->pos.y, pa.seg->next->pos.y);
-    da.y = qa.y - c[1];
-    da.x = qa.x - c[0];
-    f32 ea = (f32)AbsD(r2 - (da.x * da.x + da.y * da.y));
+    da.y = qa.y - center[1];
+    da.x = qa.x - center[0];
+    f32 ea = (f32)AbsD(radius_squared - (da.x * da.x + da.y * da.y));
     if (ea < kRegionEpsilonSq) {
         return a;
     }
     const ILPos& pb = convert_meters_to_ilpos(track, b);
     qb.x = ILerpT(pb.t, pb.seg->pos.x, pb.seg->next->pos.x);
     qb.y = ILerpT(pb.t, pb.seg->pos.y, pb.seg->next->pos.y);
-    db.y = qb.y - c[1];
-    db.x = qb.x - c[0];
-    f32 eb = (f32)AbsD(r2 - (db.x * db.x + db.y * db.y));
+    db.y = qb.y - center[1];
+    db.x = qb.x - center[0];
+    f32 eb = (f32)AbsD(radius_squared - (db.x * db.x + db.y * db.y));
     if (eb < kRegionEpsilonSq) {
         return b;
     }
@@ -899,9 +899,9 @@ f32 FindTrackCircleIntersection(LineFollower* track, const f32* c, f32 a, f32 b,
         mid = (a + b) / 2.0f;
     }
     if (ea < eb) {
-        return FindTrackCircleIntersection(track, c, a, mid, r2);
+        return FindTrackCircleIntersection(track, center, a, mid, radius_squared);
     }
-    return FindTrackCircleIntersection(track, c, mid, b, r2);
+    return FindTrackCircleIntersection(track, center, mid, b, radius_squared);
 }
 
 void LogCamLongitude(const char* name, LineFollower* src, f32 x) {
@@ -1191,30 +1191,30 @@ int TvCamera::Load(ValueNode* node) {
 const char* CamTypeName(int type);
 const char* BoolName(int v);
 
-static void SaveTvCamera(void* f, const TvCamera* c) {
-    WriteText(f, "table cam\r\n");
-    WriteText(f, "\ttype\t\t%s\r\n", CamTypeName(c->type));
-    WriteText(f, "\tfunky_fov\t\t%s\r\n", BoolName(c->flags & kTvCamFunkyFov));
-    WriteText(f, "\tshakey\t\t%s\r\n", BoolName(c->flags & kTvCamShakey));
-    WriteText(f, "\trumble\t\t%s\r\n", BoolName(c->flags & kTvCamRumble));
-    WriteText(f, "\tfocus_blur\t\t%s\r\n", BoolName(c->flags & kTvCamFocusBlur));
-    WriteText(f, "\tx\t\t%1.1f\r\n", c->pos.x);
-    WriteText(f, "\ty\t\t%1.1f\r\n", c->pos.y);
-    WriteText(f, "\tz\t\t%1.1f\r\n", c->pos.z);
-    WriteText(f, "\tex_1\t\t%1.1f\r\n", c->ex.x);
-    WriteText(f, "\tex_2\t\t%1.1f\r\n", c->ex.y);
-    WriteText(f, "\tex_3\t\t%1.1f\r\n", c->ex.z);
-    WriteText(f, "\tnew_fov\t\t%1.1f\r\n", c->fov);
-    if (c->moves) {
-        WriteText(f, "\tx_a\t\t%1.1f\r\n", c->to.x);
-        WriteText(f, "\ty_a\t\t%1.1f\r\n", c->to.y);
-        WriteText(f, "\tz_a\t\t%1.1f\r\n", c->to.z);
-        WriteText(f, "\tex_1_a\t\t%1.1f\r\n", c->exTo.x);
-        WriteText(f, "\tex_2_a\t\t%1.1f\r\n", c->exTo.y);
-        WriteText(f, "\tex_3_a\t\t%1.1f\r\n", c->exTo.z);
-        WriteText(f, "\tnew_fov_a\t\t%1.1f\r\n", c->fovTo);
+static void SaveTvCamera(void* file, const TvCamera* camera) {
+    WriteText(file, "table cam\r\n");
+    WriteText(file, "\ttype\t\t%s\r\n", CamTypeName(camera->type));
+    WriteText(file, "\tfunky_fov\t\t%s\r\n", BoolName(camera->flags & kTvCamFunkyFov));
+    WriteText(file, "\tshakey\t\t%s\r\n", BoolName(camera->flags & kTvCamShakey));
+    WriteText(file, "\trumble\t\t%s\r\n", BoolName(camera->flags & kTvCamRumble));
+    WriteText(file, "\tfocus_blur\t\t%s\r\n", BoolName(camera->flags & kTvCamFocusBlur));
+    WriteText(file, "\tx\t\t%1.1f\r\n", camera->pos.x);
+    WriteText(file, "\ty\t\t%1.1f\r\n", camera->pos.y);
+    WriteText(file, "\tz\t\t%1.1f\r\n", camera->pos.z);
+    WriteText(file, "\tex_1\t\t%1.1f\r\n", camera->ex.x);
+    WriteText(file, "\tex_2\t\t%1.1f\r\n", camera->ex.y);
+    WriteText(file, "\tex_3\t\t%1.1f\r\n", camera->ex.z);
+    WriteText(file, "\tnew_fov\t\t%1.1f\r\n", camera->fov);
+    if (camera->moves) {
+        WriteText(file, "\tx_a\t\t%1.1f\r\n", camera->to.x);
+        WriteText(file, "\ty_a\t\t%1.1f\r\n", camera->to.y);
+        WriteText(file, "\tz_a\t\t%1.1f\r\n", camera->to.z);
+        WriteText(file, "\tex_1_a\t\t%1.1f\r\n", camera->exTo.x);
+        WriteText(file, "\tex_2_a\t\t%1.1f\r\n", camera->exTo.y);
+        WriteText(file, "\tex_3_a\t\t%1.1f\r\n", camera->exTo.z);
+        WriteText(file, "\tnew_fov_a\t\t%1.1f\r\n", camera->fovTo);
     }
-    WriteText(f, "NICE_CAMERA_NAME");
+    WriteText(file, "NICE_CAMERA_NAME");
 }
 extern "C" {
 
@@ -1238,23 +1238,23 @@ void ResetTvCamera(void) {
 
 void fn_802733F0(void) {}
 
-void AdvanceCameraCycle(CamRec* r) {
-    if (!r->reset && gCameraCycleRequested) {
-        int t = CameraModeToCycleIndex(r->mode);
+void AdvanceCameraCycle(CamRec* camera) {
+    if (!camera->reset && gCameraCycleRequested) {
+        int t = CameraModeToCycleIndex(camera->mode);
         if (t != 6) {
             CamCycle* c = &gCamCycles[t];
             if (++c->cur >= c->count) {
                 c->cur = 0;
             }
             if (c->count > 1) {
-                r->reset = 1;
+                camera->reset = 1;
             }
         }
     }
     gCameraCycleRequested = 0;
 }
 
-void UpdateTvCameraMode(int mode, CamRec* p) { UpdateTvCamera(mode, p); }
+void UpdateTvCameraMode(int mode, CamRec* camera) { UpdateTvCamera(mode, camera); }
 
 int CameraModeToCycleIndex(int x) {
     switch (x) {
@@ -1310,9 +1310,9 @@ u32 GetCameraModeFlags(int mode) {
     return f;
 }
 
-void SetPrimaryCameraCycleRequest(int a, u8 b) {
-    if (a == 0) {
-        gCameraCycleRequested = b;
+void SetPrimaryCameraCycleRequest(int view, u8 requested) {
+    if (view == 0) {
+        gCameraCycleRequested = requested;
     }
 }
 
@@ -1324,43 +1324,43 @@ void UpdateChaseCameraUsingPreviousMode(int to, CamRec* cam);
 
 
 // Applies the current view of camera cycle `ci` to camera `p`.
-void camera_car(CamRec* r, int ci) {
+void camera_car(CamRec* camera, int ci) {
     CamCycle* cyc = &gCamCycles[ci];
     CamView* v = &gCamCycleViews[cyc->first + cyc->cur];
     switch (v->type) {
     case 34: {
-        r->pose = r->carFrame;
+        camera->pose = camera->carFrame;
         PlainValMatrix f;
         f.origin.x = v->off[0];
         f.origin.y = v->off[1];
         f.origin.z = v->off[2];
         SetRotVec(&f.basis, RVec3(DegToRad(v->rot[0]), DegToRad(v->rot[1]), DegToRad(v->rot[2])));
-        TransformPointByMtx((u8*)&r->pose.origin, (f32*)&f.origin, (u8*)&r->carFrame);
-        Mat3Mul(&r->pose.basis, &f.basis, &r->carFrame.basis);
-        r->fov = DegToRad(v->fov);
+        TransformPointByMtx((u8*)&camera->pose.origin, (f32*)&f.origin, (u8*)&camera->carFrame);
+        Mat3Mul(&camera->pose.basis, &f.basis, &camera->carFrame.basis);
+        camera->fov = DegToRad(v->fov);
         break;
     }
     case 0:
-        CalculateCameraPoseFromCar(r);
+        CalculateCameraPoseFromCar(camera);
         break;
     case 2:
-        UpdateCameraFrame(r);
+        UpdateCameraFrame(camera);
         break;
     case 4:
     case 5:
     case 7: {
-        int t = CameraModeToCycleIndex(r->prevMode);
+        int t = CameraModeToCycleIndex(camera->prevMode);
         if (!(t == 6 || t == 0 || t == ci)) {
             CamCycle* o = &gCamCycles[t];
-            UpdateChaseCameraForMode(v->type, gCamCycleViews[o->first + o->cur].type, r);
+            UpdateChaseCameraForMode(v->type, gCamCycleViews[o->first + o->cur].type, camera);
         } else {
-            UpdateChaseCameraForMode(v->type, gCamCycleViews[cyc->first + (cyc->count + cyc->cur - 1) % cyc->count].type, r);
+            UpdateChaseCameraForMode(v->type, gCamCycleViews[cyc->first + (cyc->count + cyc->cur - 1) % cyc->count].type, camera);
         }
         break;
     }
     default:
         DebugPrint("camera_car: unexpected camera type %d", v->type);
-        UpdateChaseCameraUsingPreviousMode(4, r);
+        UpdateChaseCameraUsingPreviousMode(4, camera);
         break;
     }
 }

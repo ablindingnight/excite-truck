@@ -45,19 +45,19 @@ struct MTMtx {
 
 extern "C" {
 void SetRenderCamera(MTMtx* m);
-void mrDrawIndexedColorTriangles(MTVtx* v, int nv, const u16* idx, int ni);
+void mrDrawIndexedColorTriangles(MTVtx* vertices, int vertex_count, const u16* idx, int index_count);
 }
 
 // Builds the view matrix in m and hands it back (0 for no matrix).
 /* Helper name unproven: the guard is what retail shows. Its result has two definitions (0 or m), so the pointer
    stays a variable set at the top of the loop body and its address is hoisted behind the index table address;
    &view assigned to a local is propagated away or scheduled a slot early (FACTS 2026-11-17 14:00). */
-static inline MTMtx* ViewAt(MTMtx* m, f32 dist) {
-    if (!m) {
+static inline MTMtx* ViewAt(MTMtx* matrix, f32 dist) {
+    if (!matrix) {
         return 0;
     }
-    m->SetView(dist);
-    return m;
+    matrix->SetView(dist);
+    return matrix;
 }
 
 

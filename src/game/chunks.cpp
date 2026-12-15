@@ -207,8 +207,8 @@ void ClearChunkSystems(void) { gChunkSystems.Clear(); }
 static inline f64 Rest(f32 x, f32 used) { return sqrt(1.0f - x * x - used); }
 
 void InitChunkSpins(void) {
-    Spin* s = gChunkSpins;
-    for (int i = 0; i < 6; i++, s++) {
+    Spin* spin = gChunkSpins;
+    for (int i = 0; i < 6; i++, spin++) {
         f32 x = Rand(-1.0f, 1.0f);
         f32 r = Rest(x, 0.0f);
         f32 y = Rand(-(f32)Rest(x, 0.0f), r);
@@ -218,8 +218,8 @@ void InitChunkSpins(void) {
         a.x = x;
         a.y = y;
         a.z = z * sign;
-        s->axis = a;
-        s->speed = Rand(3.0f, 10.0f);
+        spin->axis = a;
+        spin->speed = Rand(3.0f, 10.0f);
     }
 }
 
@@ -235,13 +235,13 @@ void ResetChunkSystems(void) {
 
 void UpdateSpinRotations(void) {
     f32 t = GetWorldTime();
-    Spin* s = gChunkSpins;
-    for (int i = 0; i < 6; i++, s++) {
+    Spin* spin = gChunkSpins;
+    for (int i = 0; i < 6; i++, spin++) {
         PVec v;
-        v.x = s->axis.x * (t * s->speed);
-        v.y = s->axis.y * (t * s->speed);
-        v.z = s->axis.z * (t * s->speed);
-        SetRotVec(s->rot, v);
+        v.x = spin->axis.x * (t * spin->speed);
+        v.y = spin->axis.y * (t * spin->speed);
+        v.z = spin->axis.z * (t * spin->speed);
+        SetRotVec(spin->rot, v);
     }
     for (int j = 0; j < gChunkSystems.count; j++) {
         gChunkSystems.entries[j].sys->Update();
@@ -298,23 +298,23 @@ void ReleaseChunkSystem(Chunks* sys) {
     }
 }
 
-int BounceChunkOffPlane(PVec* pos, PVec* vel, const PVec* hit, const PVec* n) {
+int BounceChunkOffPlane(PVec* pos, PVec* vel, const PVec* hit, const PVec* normal) {
     PVec d;
     d.x = pos->x - hit->x;
     d.y = pos->y - hit->y;
     d.z = pos->z - hit->z;
-    f32 dist = PSVECDotProduct(&d, n);
+    f32 dist = PSVECDotProduct(&d, normal);
     if (dist < 0.0f) {
-        f32 vn = PSVECDotProduct(vel, n);
+        f32 vn = PSVECDotProduct(vel, normal);
         f32 back = -dist;
-        pos->x = pos->x + n->x * back;
-        pos->y = pos->y + n->y * back;
-        pos->z = pos->z + n->z * back;
+        pos->x = pos->x + normal->x * back;
+        pos->y = pos->y + normal->y * back;
+        pos->z = pos->z + normal->z * back;
         f32 a = AbsD(vn);
         f32 k = 0.4f * a - vn;
-        vel->x = vel->x + n->x * k;
-        vel->y = vel->y + n->y * k;
-        vel->z = vel->z + n->z * k;
+        vel->x = vel->x + normal->x * k;
+        vel->y = vel->y + normal->y * k;
+        vel->z = vel->z + normal->z * k;
         return 1;
     }
     return 0;
@@ -322,13 +322,13 @@ int BounceChunkOffPlane(PVec* pos, PVec* vel, const PVec* hit, const PVec* n) {
 
 void RemapModelTexture(const char* model, int id, const char* tex) {
     ModelInfo* info = LoadModelInfo(model);
-    TexRemap r;
-    memset(&r, 0, sizeof(r));
-    SafeStrCopy(r.newName, tex, 16);
-    r.id = id;
+    TexRemap remap;
+    memset(&remap, 0, sizeof(remap));
+    SafeStrCopy(remap.newName, tex, 16);
+    remap.id = id;
     for (int i = 0; i < info->nElems; i++) {
-        SafeStrCopy(r.name, GetImageRefName((u8*)info->elems + i * 0x10), 16);
-        AddModelRemaps(&r, 1);
+        SafeStrCopy(remap.name, GetImageRefName((u8*)info->elems + i * 0x10), 16);
+        AddModelRemaps(&remap, 1);
     }
     ReleaseModelInfo(info);
 }
@@ -398,34 +398,34 @@ void CarChunks::Update(void) {
 }
 
 void CarChunks::Draw(void) {
-    Chunk* c;
-    u32 c0 = SetRenderAmbientColor(0);
-    u32 c1 = SetRenderLightColor(0);
-    c = chunks;
-    for (int i = 0; i < count; c++, i++) {
-        SetRenderAmbientColor(colors[c->color].dim);
-        SetRenderLightColor(colors[c->color].full);
-        DrawWholeModel(models[c->model], c);
+    Chunk* chunk;
+    u32 old_ambient = SetRenderAmbientColor(0);
+    u32 old_light = SetRenderLightColor(0);
+    chunk = chunks;
+    for (int i = 0; i < count; chunk++, i++) {
+        SetRenderAmbientColor(colors[chunk->color].dim);
+        SetRenderLightColor(colors[chunk->color].full);
+        DrawWholeModel(models[chunk->model], chunk);
     }
-    SetRenderLightColor(c1);
-    SetRenderAmbientColor(c0);
+    SetRenderLightColor(old_light);
+    SetRenderAmbientColor(old_ambient);
 }
 
 void CarChunks::Spawn(const PVec* pos, const PVec* vel, int slot, int color) {
     if (count >= 160 || !numModels) {
         return;
     }
-    Chunk* c = &chunks[count];
-    int s = RandomInt(0, 6);
-    c->pos = *pos;
-    c->rot = gChunkSpins[s].rot;
-    c->vel = *vel;
-    c->age = 0.0f;
-    c->slot = slot;
-    c->state = EfxRandomMod(3) ? CHUNK_BOUNCING : CHUNK_FALLING;
-    c->model = EfxRandomMod(numModels);
-    c->spin = s;
-    c->color = color;
+    Chunk* chunk = &chunks[count];
+    int spin_index = RandomInt(0, 6);
+    chunk->pos = *pos;
+    chunk->rot = gChunkSpins[spin_index].rot;
+    chunk->vel = *vel;
+    chunk->age = 0.0f;
+    chunk->slot = slot;
+    chunk->state = EfxRandomMod(3) ? CHUNK_BOUNCING : CHUNK_FALLING;
+    chunk->model = EfxRandomMod(numModels);
+    chunk->spin = spin_index;
+    chunk->color = color;
     count++;
 }
 
@@ -471,38 +471,38 @@ void CarChunks::Step(void) {
     f32 dt = GetWorldFrameTime();
     f32 drag = 1.0f - 0.2f * dt;
     BeginProfileZone(gChunkOwnerName, lbl_8055C964);
-    Chunk* in = chunks;
+    Chunk* src_chunk = chunks;
     Chunk* out = chunks;
     int n = 0;
-    for (int i = 0; i < count; i++, in++) {
-        f32 age = in->age;
+    for (int i = 0; i < count; i++, src_chunk++) {
+        f32 age = src_chunk->age;
         if (age < 0.0f || age >= 5.0f) {
             continue;
         }
         f32 nage = age + dt;
-        u8 spin = in->spin;
-        s32 state = in->state;
-        PVec v;
-        v.x = in->vel.x * drag;
-        v.y = in->vel.y * drag;
-        v.z = in->vel.z * drag;
-        v.y = v.y - 9.81f * dt * grav;
-        PVec p = in->pos;
-        s16 slot = in->slot;
+        u8 spin = src_chunk->spin;
+        s32 state = src_chunk->state;
+        PVec velocity;
+        velocity.x = src_chunk->vel.x * drag;
+        velocity.y = src_chunk->vel.y * drag;
+        velocity.z = src_chunk->vel.z * drag;
+        velocity.y = velocity.y - 9.81f * dt * grav;
+        PVec position = src_chunk->pos;
+        s16 slot = src_chunk->slot;
         if (state == 2) {
-            p.x = p.x + v.x * dt;
-            p.y = p.y + v.y * dt;
-            p.z = p.z + v.z * dt;
-            PVec hit = p;
+            position.x = position.x + velocity.x * dt;
+            position.y = position.y + velocity.y * dt;
+            position.z = position.z + velocity.z * dt;
+            PVec hit = position;
             PVec nrm;
             nrm.x = 0.0f;
             nrm.y = 1.0f;
             nrm.z = 0.0f;
             s32 id = 0;
             if (GetGroundAt(&slot, &hit, &nrm, &id)) {
-                if (BounceChunkOffPlane(&p, &v, &hit, &nrm)) {
+                if (BounceChunkOffPlane(&position, &velocity, &hit, &nrm)) {
                     spin = EfxRandomMod(6);
-                    if (v.y < 0.2f) {
+                    if (velocity.y < 0.2f) {
                         nage = 0.0f;
                         state = 1;
                     }
@@ -511,31 +511,31 @@ void CarChunks::Step(void) {
                 state = 3;
             }
         } else if (state == 3) {
-            p.x = p.x + v.x * dt;
-            p.y = p.y + v.y * dt;
-            p.z = p.z + v.z * dt;
+            position.x = position.x + velocity.x * dt;
+            position.y = position.y + velocity.y * dt;
+            position.z = position.z + velocity.z * dt;
         } else {
             if (!(nage < 2.0f)) {
                 continue;
             }
             if (nage > 0.0f) {
-                p.y = p.y - 0.0762f * dt;
+                position.y = position.y - 0.0762f * dt;
             }
-            v.x = 0.0f;
-            v.y = 0.0f;
-            v.z = 0.0f;
+            velocity.x = 0.0f;
+            velocity.y = 0.0f;
+            velocity.z = 0.0f;
         }
-        out->pos = p;
+        out->pos = position;
         int fly = state == 2 || state == 3;
-        const RMat33* rot = fly ? &gChunkSpins[spin].rot : &in->rot;
+        const RMat33* rot = fly ? &gChunkSpins[spin].rot : &src_chunk->rot;
         out->rot = *rot;
-        out->vel = v;
+        out->vel = velocity;
         out->age = nage;
         out->slot = slot;
         out->state = state;
-        out->model = in->model;
+        out->model = src_chunk->model;
         out->spin = spin;
-        out->color = in->color;
+        out->color = src_chunk->color;
         out++;
         n++;
     }
@@ -566,9 +566,9 @@ void TerrainChunks::Update(void) {
 }
 
 void TerrainChunks::Draw(void) {
-    Chunk* c = chunks;
-    for (int i = 0; i < count; c++, i++) {
-        DrawWholeModel(models[c->model], c);
+    Chunk* chunk = chunks;
+    for (int i = 0; i < count; chunk++, i++) {
+        DrawWholeModel(models[chunk->model], chunk);
     }
 }
 
@@ -576,16 +576,16 @@ void TerrainChunks::Spawn(const PVec* pos, const PVec* vel, int slot, int a) {
     if (count >= 256) {
         return;
     }
-    Chunk* c = &chunks[count];
-    int s = RandomInt(0, 6);
-    c->pos = *pos;
-    c->rot = gChunkSpins[s].rot;
-    c->vel = *vel;
-    c->age = 0.0f;
-    c->slot = slot;
-    c->state = 2;
-    c->model = RandomInt(0, numModels);
-    c->spin = s;
+    Chunk* chunk = &chunks[count];
+    int spin_index = RandomInt(0, 6);
+    chunk->pos = *pos;
+    chunk->rot = gChunkSpins[spin_index].rot;
+    chunk->vel = *vel;
+    chunk->age = 0.0f;
+    chunk->slot = slot;
+    chunk->state = 2;
+    chunk->model = RandomInt(0, numModels);
+    chunk->spin = spin_index;
     count++;
 }
 
@@ -617,38 +617,38 @@ void TerrainChunks::Step(void) {
     f32 dt = GetWorldFrameTime();
     f32 drag = 1.0f - 0.2f * dt;
     BeginProfileZone(gChunkOwnerName, lbl_8055C964);
-    Chunk* in = chunks;
+    Chunk* src_chunk = chunks;
     Chunk* out = chunks;
     int n = 0;
-    for (int i = 0; i < count; i++, in++) {
-        f32 age = in->age;
+    for (int i = 0; i < count; i++, src_chunk++) {
+        f32 age = src_chunk->age;
         if (age < 0.0f || age >= 5.0f) {
             continue;
         }
         f32 nage = age + dt;
-        u8 spin = in->spin;
-        s32 state = in->state;
-        PVec v;
-        v.x = in->vel.x * drag;
-        v.y = in->vel.y * drag;
-        v.z = in->vel.z * drag;
-        v.y = v.y - 9.81f * dt * grav;
-        PVec p = in->pos;
-        s16 slot = in->slot;
+        u8 spin = src_chunk->spin;
+        s32 state = src_chunk->state;
+        PVec velocity;
+        velocity.x = src_chunk->vel.x * drag;
+        velocity.y = src_chunk->vel.y * drag;
+        velocity.z = src_chunk->vel.z * drag;
+        velocity.y = velocity.y - 9.81f * dt * grav;
+        PVec position = src_chunk->pos;
+        s16 slot = src_chunk->slot;
         if (state == 2) {
-            p.x = p.x + v.x * dt;
-            p.y = p.y + v.y * dt;
-            p.z = p.z + v.z * dt;
-            PVec hit = p;
+            position.x = position.x + velocity.x * dt;
+            position.y = position.y + velocity.y * dt;
+            position.z = position.z + velocity.z * dt;
+            PVec hit = position;
             PVec nrm;
             nrm.x = 0.0f;
             nrm.y = 1.0f;
             nrm.z = 0.0f;
             s32 id = 0;
             if (GetGroundAt(&slot, &hit, &nrm, &id)) {
-                if (BounceChunkOffPlane(&p, &v, &hit, &nrm)) {
+                if (BounceChunkOffPlane(&position, &velocity, &hit, &nrm)) {
                     spin = EfxRandomMod(6);
-                    if (v.y < 0.2f) {
+                    if (velocity.y < 0.2f) {
                         nage = 0.0f;
                         state = 1;
                     }
@@ -657,29 +657,29 @@ void TerrainChunks::Step(void) {
                 state = 3;
             }
         } else if (state == 3) {
-            p.x = p.x + v.x * dt;
-            p.y = p.y + v.y * dt;
-            p.z = p.z + v.z * dt;
+            position.x = position.x + velocity.x * dt;
+            position.y = position.y + velocity.y * dt;
+            position.z = position.z + velocity.z * dt;
         } else {
             if (!(nage < 2.0f)) {
                 continue;
             }
             if (nage > 0.0f) {
-                p.y = p.y - 0.0762f * dt;
+                position.y = position.y - 0.0762f * dt;
             }
-            v.x = 0.0f;
-            v.y = 0.0f;
-            v.z = 0.0f;
+            velocity.x = 0.0f;
+            velocity.y = 0.0f;
+            velocity.z = 0.0f;
         }
-        out->pos = p;
+        out->pos = position;
         int fly = state == 2 || state == 3;
-        const RMat33* rot = fly ? &gChunkSpins[spin].rot : &in->rot;
+        const RMat33* rot = fly ? &gChunkSpins[spin].rot : &src_chunk->rot;
         out->rot = *rot;
-        out->vel = v;
+        out->vel = velocity;
         out->age = nage;
         out->slot = slot;
         out->state = state;
-        out->model = in->model;
+        out->model = src_chunk->model;
         out->spin = spin;
         out++;
         n++;
@@ -709,9 +709,9 @@ void WoodChunks::Update(void) {
 }
 
 void WoodChunks::Draw(void) {
-    WoodChunk* c = chunks;
-    for (int i = 0; i < count; c++, i++) {
-        DrawWholeModel(models[c->model], (const Chunk*)c);
+    WoodChunk* chunk = chunks;
+    for (int i = 0; i < count; chunk++, i++) {
+        DrawWholeModel(models[chunk->model], (const Chunk*)chunk);
     }
 }
 
@@ -719,14 +719,14 @@ void WoodChunks::Spawn(const PVec* pos, const PVec* vel, int slot, int a) {
     if (count >= 128 || !numModels) {
         return;
     }
-    WoodChunk* c = &chunks[count];
-    int s = RandomInt(0, 6);
-    c->pos = *pos;
-    c->rot = gChunkSpins[s].rot;
-    c->vel = *vel;
-    c->age = 0.0f;
-    c->model = EfxRandomMod(numModels);
-    c->spin = s;
+    WoodChunk* chunk = &chunks[count];
+    int spin_index = RandomInt(0, 6);
+    chunk->pos = *pos;
+    chunk->rot = gChunkSpins[spin_index].rot;
+    chunk->vel = *vel;
+    chunk->age = 0.0f;
+    chunk->model = EfxRandomMod(numModels);
+    chunk->spin = spin_index;
     count++;
 }
 
@@ -757,25 +757,25 @@ void WoodChunks::FreeModels(void) {
 void WoodChunks::Step(void) {
     f32 dt = GetWorldFrameTime();
     f32 drag = 1.0f - 1.5f * dt;
-    WoodChunk* in = chunks;
+    WoodChunk* src_chunk = chunks;
     WoodChunk* out = chunks;
-    for (int i = 0; i < count; i++, in++) {
-        if (in->age < 0.0f || in->age >= 5.0f) {
+    for (int i = 0; i < count; i++, src_chunk++) {
+        if (src_chunk->age < 0.0f || src_chunk->age >= 5.0f) {
             continue;
         }
-        PVec v;
-        v.x = in->vel.x * drag;
-        v.y = in->vel.y * drag;
-        v.z = in->vel.z * drag;
-        v.y -= 9.81f * dt * grav;
-        out->pos.x = in->pos.x + v.x * dt;
-        out->pos.y = in->pos.y + v.y * dt;
-        out->pos.z = in->pos.z + v.z * dt;
-        out->rot = gChunkSpins[in->spin].rot;
-        out->vel = v;
-        out->age = in->age + dt;
-        out->model = in->model;
-        out->spin = in->spin;
+        PVec velocity;
+        velocity.x = src_chunk->vel.x * drag;
+        velocity.y = src_chunk->vel.y * drag;
+        velocity.z = src_chunk->vel.z * drag;
+        velocity.y -= 9.81f * dt * grav;
+        out->pos.x = src_chunk->pos.x + velocity.x * dt;
+        out->pos.y = src_chunk->pos.y + velocity.y * dt;
+        out->pos.z = src_chunk->pos.z + velocity.z * dt;
+        out->rot = gChunkSpins[src_chunk->spin].rot;
+        out->vel = velocity;
+        out->age = src_chunk->age + dt;
+        out->model = src_chunk->model;
+        out->spin = src_chunk->spin;
         out++;
     }
     count = out - chunks;

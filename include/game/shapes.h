@@ -14,7 +14,7 @@
 class CollVolume;
 
 extern "C" {
-void AddCollVolumeOffset(u8* owner, RVec3* c);  // adds the owner's offset (CollVolume 0x30) to a centre (sphcoll)
+void AddCollVolumeOffset(u8* owner, RVec3* position);  // adds the owner's offset (CollVolume 0x30) to a centre (sphcoll)
 double sqrt(double x);
 }
 
@@ -49,7 +49,7 @@ public:
     virtual void UpdatePosition(void);
     virtual void Collide(u8* other);
     virtual void CollideGround(void);
-    virtual int IntersectRay(const RVec3* from, const RVec3* dir, f32* t, RVec3* n);
+    virtual int IntersectRay(const RVec3* from, const RVec3* dir, f32* t, RVec3* normal);
     virtual void Reset(void);
     virtual void GetBounds(RVec3* lo, RVec3* hi) const;
     virtual f32 Radius(void);
@@ -87,7 +87,7 @@ public:
     AttachedSphereShape(u32 data, u32 swap);
     virtual void UpdatePosition(void);
     virtual void CollideGround(void);
-    virtual void OnImpulse(const RVec3* v, const RVec3* at, int kind, void* c, void* by);
+    virtual void OnImpulse(const RVec3* impulse, const RVec3* contact_point, int kind, void* ctx, void* by);
     virtual ~AttachedSphereShape(void);
     u8* attach;  // offset 0x54: the attachment
     f32 f58;     // offset 0x58
@@ -110,7 +110,7 @@ public:
 // Class name unproven.
 class OffsetSphereShape : public SphereShape {
 public:
-    virtual void vf1C(const RVec3* f, const RVec3* at, int kind, void* c);
+    virtual void vf1C(const RVec3* force, const RVec3* contact_point, int kind, void* c);
     virtual void Reset(void);
     virtual ~OffsetSphereShape(void);
     PlainRVec3 localOffset;  // offset 0x54: the local centre is reset from here
@@ -346,7 +346,7 @@ public:
     MeshShape(u32 data, u32 inPlace);  // from file data; the mesh is built in place at 0x40 when `inPlace`
     virtual ~MeshShape(void);
     virtual void Collide(u8* other);
-    virtual int IntersectRay(const RVec3* from, const RVec3* dir, f32* t, RVec3* n);
+    virtual int IntersectRay(const RVec3* from, const RVec3* dir, f32* t, RVec3* normal);
     virtual void GetBounds(RVec3* lo, RVec3* hi) const;
     virtual f32 Radius(void);
     virtual void DrawDebug(void);
@@ -383,7 +383,7 @@ public:
 };
 
 extern "C" {
-void AddSpherePart(CollShape* grp, const RVec3& c, const RVec3& mat, f32 r, f32 k, f32 skin, f32 m, f32 im);  // adds a sphere to a group
+void AddSpherePart(CollShape* grp, const RVec3& center, const RVec3& mat, f32 sphere_radius, f32 stiffness, f32 skin, f32 m, f32 im);  // adds a sphere to a group
 void SetSphereGroupBox(CollShape* grp, CollShape* box);  // sets the group's box
 }
 

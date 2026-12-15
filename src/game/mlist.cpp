@@ -154,7 +154,7 @@ void ClearScratchOwner(void);
 void CopyFromScratchBuffer(void* buf);
 void CopyToScratchBuffer(void* buf);
 void BeginTexturedDraw(s32 tex);
-int TestPointVisibility(const ValVec3* c, u8* clip, f32* dist, f32 r);
+int TestPointVisibility(const ValVec3* center, u8* visible, f32* depth, f32 radius);
 s32 GetTexturePriority(s32 id);
 s32 GetTexturePriority2(s32 id);
 void NoteTextureDrawSize(s32 id, f32 dist, f32 scale);
@@ -197,21 +197,21 @@ static inline void SwapItems3(T& a, T& b) {
 
 // Cull is two inlines: retail's frame has both ValVec3 c objects below every other 16-byte local, i.e. created by
 // a nested inline expanded after the first level (stackfit 2026-11-24). Names unproven.
-static inline u8 CullPoint(const ValVec3& p, f32 r) {  // name unproven
+static inline u8 CullPoint(const ValVec3& center, f32 radius) {  // name unproven
     ValVec3 c;
     u8 clip;
-    c.x = p.x;
-    c.y = p.y;
-    c.z = p.z;
-    if (TestPointVisibility(&c, &clip, &gLastCullDistance, r)) {
+    c.x = center.x;
+    c.y = center.y;
+    c.z = center.z;
+    if (TestPointVisibility(&c, &clip, &gLastCullDistance, radius)) {
         gLastCullResult = clip ? 0x81 : 1;
     } else {
         gLastCullResult = 0;
     }
     return gLastCullResult;
 }
-static inline u8 Cull(const MLSphere* sp) {
-    MLSphere s = *sp;
+static inline u8 Cull(const MLSphere* sphere) {
+    MLSphere s = *sphere;
     return CullPoint(s.c, s.r);
 }
 
@@ -219,14 +219,14 @@ extern "C" {
 
 void DebugDrawMListBox(const Mtx33* r, F4 a, F4 b, F4 c) {}
 
-u8 CheckBoxFrustumCull(const MLBox* e, MVec4 eye, f32 a, f32 b) {
+u8 CheckBoxFrustumCull(const MLBox* box, MVec4 eye, f32 a, f32 b) {
     MLBoxExt w;
     ValVec3 d;
-    MLBoxExt v = e->ext;
+    MLBoxExt v = box->ext;
     memcpy(&w, &v, sizeof(w));
-    d.x = eye.x - e->c.x;
-    d.y = eye.y - e->c.y;
-    d.z = eye.z - e->c.z;
+    d.x = eye.x - box->c.x;
+    d.y = eye.y - box->c.y;
+    d.z = eye.z - box->c.z;
     f32 r = b * (a + PSVECDotProduct(&d, &d));
     MLBoxExt u = w;
     u32 code = 0;
@@ -279,44 +279,44 @@ int SortByPriority(const void* pa, const void* pb) {
     return a->Priority() - b->Priority();
 }
 
-void SortAndInitializeRenderBatches(MList* m) {
-    for (int i = 0; i < m->e.n; i++) {
-        MLBatch* e = &m->e.p[i];
-        e->tex = LoadTextureByName(e->name, 0);
+void SortAndInitializeRenderBatches(MList* list) {
+    for (int i = 0; i < list->e.n; i++) {
+        MLBatch* batch = &list->e.p[i];
+        batch->tex = LoadTextureByName(batch->name, 0);
     }
-    qsort(m->e.p, m->e.n, sizeof(MLBatch), CompareMLBatches);
-    for (int i = 0; i < m->e.n; i++) {
-        MLBatch* e = &m->e.p[i];
-        int n = e->end - e->start;
-        MLStrip* d = &m->d.p[e->start];
+    qsort(list->e.p, list->e.n, sizeof(MLBatch), CompareMLBatches);
+    for (int i = 0; i < list->e.n; i++) {
+        MLBatch* batch = &list->e.p[i];
+        int n = batch->end - batch->start;
+        MLStrip* strip = &list->d.p[batch->start];
         for (int j = 0; j < n / 2; j++) {
-            Swap(d[j], d[n - j - 1]);
+            Swap(strip[j], strip[n - j - 1]);
         }
     }
-    qsort(m->objs, m->numObjs, sizeof(MLObj*), SortByPriority);
-    memset(m->ranges, 0, sizeof(m->ranges));
+    qsort(list->objs, list->numObjs, sizeof(MLObj*), SortByPriority);
+    memset(list->ranges, 0, sizeof(list->ranges));
     for (int p = 0; p < 5; p++) {
-        m->ranges[p].lo = m->e.n;
-        m->ranges[p].hi = -1;
-        m->ranges[p].first = 0;
-        m->ranges[p].end = 0;
-        for (int j = 0; j < m->numObjs; j++) {
-            if (m->objs[j]->Priority() == p) {
-                m->ranges[p].first = j;
+        list->ranges[p].lo = list->e.n;
+        list->ranges[p].hi = -1;
+        list->ranges[p].first = 0;
+        list->ranges[p].end = 0;
+        for (int j = 0; j < list->numObjs; j++) {
+            if (list->objs[j]->Priority() == p) {
+                list->ranges[p].first = j;
                 j++;
-                m->ranges[p].end = j;
-                for (; j < m->numObjs; j++) {
-                    if (m->objs[j]->Priority() != p) {
+                list->ranges[p].end = j;
+                for (; j < list->numObjs; j++) {
+                    if (list->objs[j]->Priority() != p) {
                         break;
                     }
-                    m->ranges[p].end++;
+                    list->ranges[p].end++;
                 }
                 break;
             }
         }
     }
-    for (int i = 0; i < m->e.n; i++) {
-        s32 pr = GetTexturePriority(m->e.p[i].tex);
+    for (int i = 0; i < list->e.n; i++) {
+        s32 pr = GetTexturePriority(list->e.p[i].tex);
         int cls = 0;
         if (pr == 1) {
             cls = 0;
@@ -331,33 +331,33 @@ void SortAndInitializeRenderBatches(MList* m) {
         } else {
             GamePanic("mlist: unhandled priority %d", pr);
         }
-        m->ranges[cls].Add(i);
+        list->ranges[cls].Add(i);
     }
-    m->flags |= 2;
+    list->flags |= 2;
 }
 
-void ReleaseMList(MList* m) {
+void ReleaseMList(MList* list) {
     int i;
-    for (i = 0; i < m->e.n; i++) {
-        MLBatch* e = &m->e.p[i];
-        gxForgetTexture(e->tex);
-        e->tex = -2;
+    for (i = 0; i < list->e.n; i++) {
+        MLBatch* batch = &list->e.p[i];
+        gxForgetTexture(batch->tex);
+        batch->tex = -2;
     }
-    for (i = 0; i < m->numObjs; i++) {
-        delete m->objs[i];
-        m->objs[i] = 0;
+    for (i = 0; i < list->numObjs; i++) {
+        delete list->objs[i];
+        list->objs[i] = 0;
     }
-    m->numObjs = 0;
-    m->flags &= ~2;
+    list->numObjs = 0;
+    list->flags &= ~2;
 }
 
 void AddMListObject(MList* m, MLObj* o) { m->objs[m->numObjs++] = o; }
 
-void SetMListPieceVisible(MList* m, int i, int on) {
+void SetMListPieceVisible(MList* list, int piece_index, int on) {
     if (on) {
-        m->c.p[i].flags &= ~0x40;
+        list->c.p[piece_index].flags &= ~0x40;
     } else {
-        m->c.p[i].flags |= 0x40;
+        list->c.p[piece_index].flags |= 0x40;
     }
 }
 
@@ -383,13 +383,13 @@ static inline void Invert(PlainValMatrix* out, const PlainValMatrix* m) {
     out->origin.z *= -1.0f;
 }
 
-static inline u8 CullBox(const MLBox* e, const u8* vis, const MVec4& eye, f32 a, f32 b) {  // name unproven
-    return vis[e->ext.sphere] ? CheckBoxFrustumCull(e, eye, a, b) : 0;
+static inline u8 CullBox(const MLBox* box, const u8* vis, const MVec4& eye, f32 a, f32 b) {  // name unproven
+    return vis[box->ext.sphere] ? CheckBoxFrustumCull(box, eye, a, b) : 0;
 }
-void CalcMList(MList* m, int unused, const MMtx* mats, int n, f32 a, f32 b) {
+void CalcMList(MList* list, int unused, const MMtx* mats, int n, f32 a, f32 b) {
     SetScratchOwner("mlist: calc");
     PlainValMatrix ident;
-    gDrawnMList = m;
+    gDrawnMList = list;
     ident.Identity();
     RenderCtx* ctx = gScratchBuffer;
     s32 id = AddLightSet(&ident);
@@ -401,7 +401,7 @@ void CalcMList(MList* m, int unused, const MMtx* mats, int n, f32 a, f32 b) {
     for (int j = n; j < 256; j++) {
         ctx->mtx[j] = id;
     }
-    MLArray<MLSphere> sa = m->a;
+    MLArray<MLSphere> sa = list->a;
     PlainValMatrix cam = gMListCamera = *GetCameraMatrix();
     PlainValMatrix inv;
     Invert(&inv, &cam);
@@ -433,11 +433,11 @@ void CalcMList(MList* m, int unused, const MMtx* mats, int n, f32 a, f32 b) {
     eye.y = cam.origin.y;
     eye.z = cam.origin.z;
     eye.w = 0.0f;
-    MLArray<MLBox> ba = m->b;
+    MLArray<MLBox> ba = list->b;
     for (int i = 0; i < ba.n; i++, k++) {
         vis[k] = CullBox(&ba.p[i], vis, eye, a, b);
     }
-    MLArray<MLPiece> ca = m->c;
+    MLArray<MLPiece> ca = list->c;
     const MLPiece* cp = ca.p;
     for (int i = 0; i < ca.n; i++) {
         if (cp->flags == (vis[cp->ref] & 0x7F)) {
@@ -449,8 +449,8 @@ void CalcMList(MList* m, int unused, const MMtx* mats, int n, f32 a, f32 b) {
         }
         cp++;
     }
-    for (int i = 0; i < m->numObjs; i++) {
-        m->objs[i]->Calc(m);
+    for (int i = 0; i < list->numObjs; i++) {
+        list->objs[i]->Calc(list);
     }
     CopyFromScratchBuffer(gMListScratch);
     ClearScratchOwner();
@@ -463,16 +463,16 @@ void UpdateMatrixSlot(MList* m, int i, const MMtx* mtx) {
     ctx->mtx[i] = AddLightSet(mtx);
 }
 
-void HideMListPiece(MList* m, int i) {
-    int k = m->b.n + m->a.n + i + 1;
+void HideMListPiece(MList* list, int piece_index) {
+    int k = list->b.n + list->a.n + piece_index + 1;
     gScratchBuffer->vis[k] = 0;
 }
 
-int IsMListPieceVisible(MList* m, int i) {
-    if (i < 0) {
+int IsMListPieceVisible(MList* list, int piece_index) {
+    if (piece_index < 0) {
         return 0;
     }
-    int k = m->b.n + m->a.n + i + 1;
+    int k = list->b.n + list->a.n + piece_index + 1;
     return gScratchBuffer->vis[k] != 0;
 }
 
@@ -550,18 +550,18 @@ void FlushRenderQueue(int pri) {
     }
 }
 
-void SwapAndRelocateMList(MList* m, u32 base) {
+void SwapAndRelocateMList(MList* list, u32 base) {
     // Header words: one temporary per byte pair (retail loads all twelve bytes before any store; SwapWord's one t
     // serialises them, FACTS ONE-SHARED-SWAP-TEMP-SERIALISES). The inner pairs go through deeper inlines so their
     // temps are created after the outer ones, word 1's last (retail colour order h0,h4,h8,h1,h9,h5).
-    u8* h = (u8*)m;
+    u8* h = (u8*)list;
     Swap(h[0], h[3]);
     SwapItems2(h[1], h[2]);
     Swap(h[4], h[7]);
     SwapItems3(h[5], h[6]);
     Swap(h[8], h[11]);
     SwapItems2(h[9], h[10]);
-    u32* w = (u32*)&m->a;
+    u32* w = (u32*)&list->a;
     // Two loops (8 + 2): the next loop's preheader merges into the last fully unrolled loop before it, which puts retail's
     // li/mtctr among words 9-10 (TC helper CFG-merge trace, 2026-11-24).
     for (int i = 0; i < 8; i++) {
@@ -572,23 +572,23 @@ void SwapAndRelocateMList(MList* m, u32 base) {
         Swap(((u8*)&w[i])[0], ((u8*)&w[i])[3]);
         Swap(((u8*)&w[i])[1], ((u8*)&w[i])[2]);
     }
-    w = (u32*)m->ranges;
+    w = (u32*)list->ranges;
     for (int i = 0; i < 20; i++) {
         SwapWord(&w[i]);
     }
     for (int word = 0; word < 3; word++) {
-        SwapWord((u8*)&m->numObjs + word * 4);
+        SwapWord((u8*)&list->numObjs + word * 4);
     }
-    Relocate(m->a.p, base);
-    Relocate(m->b.p, base);
-    Relocate(m->c.p, base);
-    Relocate(m->d.p, base);
+    Relocate(list->a.p, base);
+    Relocate(list->b.p, base);
+    Relocate(list->c.p, base);
+    Relocate(list->d.p, base);
     // s declared before the strip counter (named locals number in reverse declaration order: retail's strip i takes
     // r31); the batch loop has its own counter (retail r6, not the strip loop's r31).
     MLStrip* s;
     int i;
-    for (i = 0; i < m->d.n; i++) {
-        s = &m->d.p[i];
+    for (i = 0; i < list->d.n; i++) {
+        s = &list->d.p[i];
         SwapHalf(&s->ref);
         SwapHalf(&s->flags);
         SwapHalf(&s->mtx);
@@ -596,18 +596,18 @@ void SwapAndRelocateMList(MList* m, u32 base) {
         SwapWord(&s->prim);
         Relocate(s->prim, base);
     }
-    Relocate(m->e.p, base);
-    for (int i = 0; i < m->e.n; i++) {
-        MLBatch* e = &m->e.p[i];
+    Relocate(list->e.p, base);
+    for (int i = 0; i < list->e.n; i++) {
+        MLBatch* e = &list->e.p[i];
         SwapWord(&e->start);
         SwapWord(&e->end);
         e->tex = -2;
     }
-    Relocate(m->objs, base);
-    for (int i = 0; i < m->numObjs; i++) {
-        SwapWord(&m->objs[i]);
+    Relocate(list->objs, base);
+    for (int i = 0; i < list->numObjs; i++) {
+        SwapWord(&list->objs[i]);
     }
-    m->flags |= 1;
+    list->flags |= 1;
 }
 
 }  // extern "C"

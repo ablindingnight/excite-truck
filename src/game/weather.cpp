@@ -167,24 +167,24 @@ void UpdateWeatherEffects(void) {
     }
 }
 
-void SetPlayerLightning(WeatherRace* r) {
-    for (int i = 0; i < r->numPlayers; i++) {
-        WeatherPlayer* p = &r->players[i];
+void SetPlayerLightning(WeatherRace* race) {
+    for (int i = 0; i < race->numPlayers; i++) {
+        WeatherPlayer* player = &race->players[i];
         switch (gWeatherStateData.lightning) {
         case 2:
-            p->flashA = 0.25f * gWeatherStateData.flash;
-            p->flashB = 0.1f * gWeatherStateData.flash;
-            p->angle = gWeatherStateData.angle;
+            player->flashA = 0.25f * gWeatherStateData.flash;
+            player->flashB = 0.1f * gWeatherStateData.flash;
+            player->angle = gWeatherStateData.angle;
             break;
         case 3:
-            p->flashA = 0.0f;
-            p->flashB = 0.15f * gWeatherStateData.flash;
-            p->angle = 0.0f;
+            player->flashA = 0.0f;
+            player->flashB = 0.15f * gWeatherStateData.flash;
+            player->angle = 0.0f;
             break;
         default:
-            p->flashA = 0.0f;
-            p->flashB = 0.0f;
-            p->angle = 0.0f;
+            player->flashA = 0.0f;
+            player->flashB = 0.0f;
+            player->angle = 0.0f;
             break;
         }
     }

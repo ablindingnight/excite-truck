@@ -17,7 +17,7 @@
 
 extern "C" {
 s32 LoadActionSequence(const char* name);      // sequence by name
-void StartActionSequenceWithRumble(s32 seq, int a, int b, const f32* pos);
+void StartActionSequenceWithRumble(s32 seq, int forward, int b, const f32* pos);
 int GetRacerCount(void);                  // car count
 int GetDeityCarLap(int car);               // lap
 void SnapToGroundWithHint(s16* h, f32* pos);
@@ -47,7 +47,7 @@ public:
 
 extern "C" {
 void AddPhysicsListener(IRaceListener* l);
-void RemovePhysicsListener(IRaceListener* l);
+void RemovePhysicsListener(IRaceListener* listener);
 }
 
 // NOTE (natural form, user-approved 2026-12-01): this unit emits a dead weak table the retail linker strips, as retail did; main.dol is byte-identical, only this object's .data score in objdiff drops.
@@ -65,7 +65,7 @@ struct FixedArr : ArrayRef<T> {
 
 struct ActZone {
     void Load(ValueNode* node);
-    void Check(int c);
+    void Check(int car);
     void Free(void) {
         MemFreeType1(bound);
         bound = 0;
@@ -117,8 +117,8 @@ inline void TechDemoMaster::Draw(void) {
 
 inline void TechDemoMaster::a4(void) {}
 
-inline void ActZone::Check(int c) {
-    if (!done && GetDeityCarLap(c) >= lap && IsCarInBound(GetRaceCarRec(c), bound)) {
+inline void ActZone::Check(int car) {
+    if (!done && GetDeityCarLap(car) >= lap && IsCarInBound(GetRaceCarRec(car), bound)) {
         f32 m[3];
         m[0] = pt[0].x + pt[1].x;
         m[1] = pt[0].y + pt[1].y;

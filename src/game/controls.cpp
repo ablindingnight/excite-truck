@@ -368,8 +368,8 @@ extern "C" void SaveControllerAssignments(void) {
 
 extern "C" void RestoreControllerAssignments(void) {
     LeagueSetPlayerCount(gSavedControllerCount);
-    int* in = gSavedPlayerControllers;
-    for (int i = 0; i < gSavedControllerCount; in++, i++) SetPlayerController(*in, i);
+    int* controller_slot = gSavedPlayerControllers;
+    for (int i = 0; i < gSavedControllerCount; controller_slot++, i++) SetPlayerController(*controller_slot, i);
     gSavedControllerCount = -1;
 }
 

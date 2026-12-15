@@ -287,7 +287,7 @@ void ParseTrack(Track* t, int index, ValueNode* node, const char* file) {
     const char* chassis;
     const char* value;
     u32 terrain;
-    ValueNode* c;
+    ValueNode* child;
     int i;
     int j;
 
@@ -344,9 +344,9 @@ void ParseTrack(Track* t, int index, ValueNode* node, const char* file) {
         }
     }
     terrain = node->GetInt("terrain_mask", 0);
-    for (j = 0; (c = node->GetChildAt(j)) != NULL; j++) {
-        if (strcasecmp(c->GetName(), "contest") == 0) {
-            Event* e;
+    for (j = 0; (child = node->GetChildAt(j)) != NULL; j++) {
+        if (strcasecmp(child->GetName(), "contest") == 0) {
+            Event* event;
 
             if (gEventCount >= MAX_EVENTS) {
                 GamePanic("Eve: too many overall contests (%d), ask a programmer to increase", gEventCount);
@@ -355,49 +355,49 @@ void ParseTrack(Track* t, int index, ValueNode* node, const char* file) {
                 GamePanic("Eve: %s has too many contests (%d), ask a programmer to increase", t->name,
                             t->num_contests);
             }
-            e = &gEventTable[gEventCount];
-            e->index = gEventCount;
-            e->track = t->index;
-            e->enabled = 1;
-            if (c->Has("event_type")) {
-                e->type = FindEventType(c->GetValue("event_type"));
-                if (e->type == 0) {
+            event = &gEventTable[gEventCount];
+            event->index = gEventCount;
+            event->track = t->index;
+            event->enabled = 1;
+            if (child->Has("event_type")) {
+                event->type = FindEventType(child->GetValue("event_type"));
+                if (event->type == 0) {
                     GamePanic("Eve %s, contest %d has bad event_type", t->name, gEventCount + 1);
                 }
             } else {
                 GamePanic("Eve %s, contest %d has no event_type", t->name, gEventCount + 1);
             }
-            sprintf(title, "%s: %s", t->name, GetEventTypeDisplayName(e->type));
-            e->laps = c->GetInt("laps", 0);
-            e->drivers = c->GetInt("max_cars", MAX_CARS);
-            if (e->drivers > MAX_CARS) {
-                GamePanic("Eve: %s has %d cars, %d is max", title, e->drivers, MAX_CARS);
+            sprintf(title, "%s: %s", t->name, GetEventTypeDisplayName(event->type));
+            event->laps = child->GetInt("laps", 0);
+            event->drivers = child->GetInt("max_cars", MAX_CARS);
+            if (event->drivers > MAX_CARS) {
+                GamePanic("Eve: %s has %d cars, %d is max", title, event->drivers, MAX_CARS);
             }
-            e->terrain = c->GetInt("terrain_mask", -1);
-            if (e->terrain == 0xFFFFFFFF) {
-                s32 opt = c->GetInt("opt_terrain", 0);
+            event->terrain = child->GetInt("terrain_mask", -1);
+            if (event->terrain == 0xFFFFFFFF) {
+                s32 opt = child->GetInt("opt_terrain", 0);
                 if (opt != 0) {
-                    e->terrain = 1 << (opt - 1);
+                    event->terrain = 1 << (opt - 1);
                 } else {
-                    e->terrain = 0;
+                    event->terrain = 0;
                 }
             }
-            e->terrain |= terrain;
-            e->terrain &= ~c->GetInt("terrain_disable_mask", 0);
-            e->rounds = c->GetInt("rounds", 1);
-            e->purse = c->GetInt("purse", 1000);
-            e->node = c;
-            CheckNoField("league", c, title);
-            CheckNoField("date", c, title);
-            CheckNoField("time", c, title);
-            if (c->Has("speed_factor") || c->Has("skill_range")) {
-                if (!c->Has("speed_factor") || !c->Has("skill_range")) {
+            event->terrain |= terrain;
+            event->terrain &= ~child->GetInt("terrain_disable_mask", 0);
+            event->rounds = child->GetInt("rounds", 1);
+            event->purse = child->GetInt("purse", 1000);
+            event->node = child;
+            CheckNoField("league", child, title);
+            CheckNoField("date", child, title);
+            CheckNoField("time", child, title);
+            if (child->Has("speed_factor") || child->Has("skill_range")) {
+                if (!child->Has("speed_factor") || !child->Has("skill_range")) {
                     GamePanic("Eve: %s must have both speed_factor and skill_range or neither", title);
                 }
             }
-            if ((e->type & 0x400) && e->drivers * 2 > MAX_CARS) {
-                GamePanic("Eve: %s has too many vehicles (%d cars + %d trailers > %d max)", title, e->drivers,
-                            e->drivers, MAX_CARS);
+            if ((event->type & 0x400) && event->drivers * 2 > MAX_CARS) {
+                GamePanic("Eve: %s has too many vehicles (%d cars + %d trailers > %d max)", title, event->drivers,
+                            event->drivers, MAX_CARS);
             }
             gEventCount++;
             t->num_contests++;
@@ -540,10 +540,10 @@ void FixupMyoEves(void) {
         }
     }
     for (i = 0; i < gEventCount; i++) {
-        Event* e = &gEventTable[i];
+        Event* event = &gEventTable[i];
         for (j = 0; j < gMakeYourOwnTrackCount; j++) {
-            if (e->track == gMakeYourOwnTracks[j].track.index) {
-                e->enabled = 0;
+            if (event->track == gMakeYourOwnTracks[j].track.index) {
+                event->enabled = 0;
             }
         }
     }

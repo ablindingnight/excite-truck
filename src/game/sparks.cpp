@@ -100,9 +100,9 @@ const SparkCar* GetEfxCar(s32 i);
 void RegisterEfxCallback(void (*cb)(const SparkEntry* e, int n));
 int EfxRandomInt(int lo, int hi);
 void fn_80288A70(const void* ev, const Vec* v, f32 x);
-void* CreateParticleSystem(PartParams* desc, const char* name, const char* tex);
-void DestroyParticleSystem(void* e);
-void EmitParticles(void* e, const void* p, const void* v);
+void* CreateParticleSystem(PartParams* params, const char* owner, const char* tex);
+void DestroyParticleSystem(void* sys);
+void EmitParticles(void* sys, const void* pos, const void* dir);
 Chunks* CreateDefaultChunkSystem(int type, const char* base, int inst, const char* remap);
 SparkNode* FindTrackEffectNode(const char* name);
 const Vec* GetLightDirection(void);
@@ -322,7 +322,7 @@ void UpdateExplosions(void) {
     }
 }
 
-void EmitTerrainChunks(const SparkEntry* e, int n);
+void EmitTerrainChunks(const SparkEntry* car_entry, int n);
 
 void LoadTerrainChunkData(void) {
     int n = 0;
@@ -361,15 +361,15 @@ void FreeTerChunkSystems(void) {
     }
 }
 
-void EmitTerrainChunks(const SparkEntry* e, int n) {
+void EmitTerrainChunks(const SparkEntry* car_entry, int n) {
     const SparkWheel* w;
     if ((f32)__fabs(GetWorldFrameTime()) <= __float_epsilon[0]) {
         return;
     }
     f32 maxDist = 2500.0f;
-    for (int i = 0; i < n; e++, i++) {
-        const SparkCar* car = e->car;
-        if (!e->active || e->dist > maxDist) {
+    for (int i = 0; i < n; car_entry++, i++) {
+        const SparkCar* car = car_entry->car;
+        if (!car_entry->active || car_entry->dist > maxDist) {
             continue;
         }
         w = car->wheels;
@@ -565,12 +565,12 @@ int HandlePaintSplatEvent(const void* evp) {
 
 }  // extern "C"
 
-SparkSys::SparkSys(int n, f32 l) {
+SparkSys::SparkSys(int n, f32 lifetime) {
     pts = new ("sparks") Spark[n];
     count = 0;
     max = n;
-    life = l;
-    invLife = 1.0f / l;
+    life = lifetime;
+    invLife = 1.0f / lifetime;
     tex = LoadTextureByName("spark.tex", 0);
     lod = log2(40.0f / 3.0f);
 }

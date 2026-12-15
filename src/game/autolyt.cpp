@@ -68,37 +68,37 @@ LytFile* LoadLayoutFile(const char* name) {
             GamePanic("Wrong layout version in %s: %x != %x", name, version, 5);
         }
         if (swapped) {
-            LytElem* e = f->elems = (LytElem*)(f + 1);
+            LytElem* elem = f->elems = (LytElem*)(f + 1);
             SwapWord(&f->unk0);
             for (;;) {
-                SwapWord(&e->type);
-                SwapWord(&e->flags);
-                SwapWord(&e->x);
-                SwapWord(&e->y);
-                SwapWord(&e->kind);
-                SwapWord(&e->w);
-                SwapWord(&e->h);
-                SwapWord(&e->size);
-                SwapWord(&e->unk80);
-                SwapWord(&e->unk84);
-                SwapWord(&e->window);
-                SwapWord(&e->group);
-                SwapWord(&e->unk90);
-                SwapWord(&e->unk94);
-                SwapWord(&e->unk98);
-                SwapWord(&e->color);
-                SwapWord(&e->unkA0);
-                SwapWord(&e->unkA4);
-                SwapWord(&e->unkA8);
-                SwapWord(&e->unkAC);
-                SwapWord(&e->unkB0);
-                if (e->type == 0) {
+                SwapWord(&elem->type);
+                SwapWord(&elem->flags);
+                SwapWord(&elem->x);
+                SwapWord(&elem->y);
+                SwapWord(&elem->kind);
+                SwapWord(&elem->w);
+                SwapWord(&elem->h);
+                SwapWord(&elem->size);
+                SwapWord(&elem->unk80);
+                SwapWord(&elem->unk84);
+                SwapWord(&elem->window);
+                SwapWord(&elem->group);
+                SwapWord(&elem->unk90);
+                SwapWord(&elem->unk94);
+                SwapWord(&elem->unk98);
+                SwapWord(&elem->color);
+                SwapWord(&elem->unkA0);
+                SwapWord(&elem->unkA4);
+                SwapWord(&elem->unkA8);
+                SwapWord(&elem->unkAC);
+                SwapWord(&elem->unkB0);
+                if (elem->type == 0) {
                     break;
                 }
-                if (e->text[0] == '|') {
-                    SafeStrCopy(e->text, GetLocalizedString(e->text + 1), sizeof(e->text));
+                if (elem->text[0] == '|') {
+                    SafeStrCopy(elem->text, GetLocalizedString(elem->text + 1), sizeof(elem->text));
                 }
-                e++;
+                elem++;
             }
         }
     } else {
@@ -120,138 +120,138 @@ LytFile* BuildMenuLayout(const MenuDesc* desc) {
     f->elems = new ("autoitem") LytElem[0x100];
     memset(f->elems, 0, sizeof(LytElem) * 0x100);
     int n = 0;
-    LytElem* e = NextElem(f, n);
-    e->type = 0x21;
-    e->flags = 6;
-    e->x = 0;
-    e->y = 0;
-    e->w = 640;
-    e->h = 480;
-    strcpy(e->text, "savebkg1.img");
-    e = NextElem(f, n);
-    e->type = 0x1C;
-    strcpy(e->text, desc->layout);
-    e->x = 320;
-    e->y = 30;
-    e->w = 32;
-    e->h = 32;
-    e->flags = 12;
-    e->size = 40.0f;
-    strcpy(e->res, "uifnt.gtx");
-    e->unk90 = -1;
-    e->color = 0xFF000000;
-    e->unkB0 = 26;
-    e->unk84 = 2;
+    LytElem* elem = NextElem(f, n);
+    elem->type = 0x21;
+    elem->flags = 6;
+    elem->x = 0;
+    elem->y = 0;
+    elem->w = 640;
+    elem->h = 480;
+    strcpy(elem->text, "savebkg1.img");
+    elem = NextElem(f, n);
+    elem->type = 0x1C;
+    strcpy(elem->text, desc->layout);
+    elem->x = 320;
+    elem->y = 30;
+    elem->w = 32;
+    elem->h = 32;
+    elem->flags = 12;
+    elem->size = 40.0f;
+    strcpy(elem->res, "uifnt.gtx");
+    elem->unk90 = -1;
+    elem->color = 0xFF000000;
+    elem->unkB0 = 26;
+    elem->unk84 = 2;
     int y = 90;
-    for (MenuItem* it = desc->items; it->type != 0x7B; it++) {
-        int dy = 30;
+    for (MenuItem* item = desc->items; item->type != 0x7B; item++) {
+        int row_step = 30;
         int label = 1;
-        int t = it->type;
+        int t = item->type;
         if (t == 6) {
             continue;
         }
         if (t == 9) {
-            e = NextElem(f, n);
-            e->type = 0x32;
-            e->x = 270;
-            e->y = y;
-            e->w = 138;
-            e->h = 14;
-            strcpy(e->res, it->name);
+            elem = NextElem(f, n);
+            elem->type = 0x32;
+            elem->x = 270;
+            elem->y = y;
+            elem->w = 138;
+            elem->h = 14;
+            strcpy(elem->res, item->name);
         } else if (t == 3) {
-            e = NextElem(f, n);
-            e->type = 0x1C;
-            sprintf(e->text, "#%s", it->name);
-            e->x = 300;
-            e->y = y;
-            e->w = 32;
-            e->h = 32;
-            e->flags = 12;
-            e->size = 20.0f;
-            strcpy(e->res, "uifnt.gtx");
-            e->unk90 = -1;
-            e->color = 0xFF000000;
-            e->unkB0 = 26;
-            e->unk84 = 2;
+            elem = NextElem(f, n);
+            elem->type = 0x1C;
+            sprintf(elem->text, "#%s", item->name);
+            elem->x = 300;
+            elem->y = y;
+            elem->w = 32;
+            elem->h = 32;
+            elem->flags = 12;
+            elem->size = 20.0f;
+            strcpy(elem->res, "uifnt.gtx");
+            elem->unk90 = -1;
+            elem->color = 0xFF000000;
+            elem->unkB0 = 26;
+            elem->unk84 = 2;
         } else if (t == 16 || t == 7) {
-            e = NextElem(f, n);
-            e->type = (t == 16) ? 0x31 : 10;
-            e->x = 300;
-            e->y = y;
-            e->w = 114;
-            e->h = 35;
-            strcpy(e->res, it->name);
-            strcpy(e->text, "Multi");
+            elem = NextElem(f, n);
+            elem->type = (t == 16) ? 0x31 : 10;
+            elem->x = 300;
+            elem->y = y;
+            elem->w = 114;
+            elem->h = 35;
+            strcpy(elem->res, item->name);
+            strcpy(elem->text, "Multi");
         } else if (t == 0) {
             label = 0;
-            e = NextElem(f, n);
-            e->type = 2;
-            e->flags = 25;
-            e->x = 200;
-            e->y = y;
-            e->w = 114;
-            e->h = 35;
-            strcpy(e->res, it->name);
-            strcpy(e->text, it->name);
+            elem = NextElem(f, n);
+            elem->type = 2;
+            elem->flags = 25;
+            elem->x = 200;
+            elem->y = y;
+            elem->w = 114;
+            elem->h = 35;
+            strcpy(elem->res, item->name);
+            strcpy(elem->text, item->name);
         } else if (t == 2) {
-            if (it != desc->items && it[-1].type == 9 && strcmp(it->name, it[-1].name) == 0) {
+            if (item != desc->items && item[-1].type == 9 && strcmp(item->name, item[-1].name) == 0) {
                 continue;
             }
-            e = NextElem(f, n);
-            e->type = 7;
-            e->x = 200;
-            e->y = y;
-            e->w = 114;
-            e->h = 35;
-            strcpy(e->res, it->name);
-            strcpy(e->text, "%d");
+            elem = NextElem(f, n);
+            elem->type = 7;
+            elem->x = 200;
+            elem->y = y;
+            elem->w = 114;
+            elem->h = 35;
+            strcpy(elem->res, item->name);
+            strcpy(elem->text, "%d");
         } else if (t == 12) {
-            e = NextElem(f, n);
-            e->type = 9;
-            e->x = 200;
-            e->y = y;
-            e->w = 114;
-            e->h = 35;
-            strcpy(e->res, it->name);
-            strcpy(e->text, "text");
+            elem = NextElem(f, n);
+            elem->type = 9;
+            elem->x = 200;
+            elem->y = y;
+            elem->w = 114;
+            elem->h = 35;
+            strcpy(elem->res, item->name);
+            strcpy(elem->text, "text");
         } else if (t == 10) {
-            e = NextElem(f, n);
-            e->type = 0x17;
-            e->x = 200;
-            e->y = y;
-            e->w = 200;
-            e->h = 80;
-            strcpy(e->res, it->name);
-            dy = e->h + 5;
+            elem = NextElem(f, n);
+            elem->type = 0x17;
+            elem->x = 200;
+            elem->y = y;
+            elem->w = 200;
+            elem->h = 80;
+            strcpy(elem->res, item->name);
+            row_step = elem->h + 5;
         } else if (t == 5) {
-            if (it->name) {
-                e = NextElem(f, n);
-                e->type = 26;
-                e->x = 200;
-                e->y = y;
-                e->w = 200;
-                e->h = 50;
-                strcpy(e->res, it->name);
-                dy = 50;
+            if (item->name) {
+                elem = NextElem(f, n);
+                elem->type = 26;
+                elem->x = 200;
+                elem->y = y;
+                elem->w = 200;
+                elem->h = 50;
+                strcpy(elem->res, item->name);
+                row_step = 50;
             }
         }
-        if (label && it->name) {
-            e = NextElem(f, n);
-            e->type = 0x1C;
-            strcpy(e->text, it->name);
-            e->x = 100;
-            e->y = y;
-            e->w = 32;
-            e->h = 32;
-            e->flags = 12;
-            e->size = 20.0f;
-            strcpy(e->res, "uifnt.gtx");
-            e->unk90 = -1;
-            e->color = 0xFF000000;
-            e->unkB0 = 26;
-            e->unk84 = 2;
+        if (label && item->name) {
+            elem = NextElem(f, n);
+            elem->type = 0x1C;
+            strcpy(elem->text, item->name);
+            elem->x = 100;
+            elem->y = y;
+            elem->w = 32;
+            elem->h = 32;
+            elem->flags = 12;
+            elem->size = 20.0f;
+            strcpy(elem->res, "uifnt.gtx");
+            elem->unk90 = -1;
+            elem->color = 0xFF000000;
+            elem->unkB0 = 26;
+            elem->unk84 = 2;
         }
-        y += dy;
+        y += row_step;
     }
     return f;
 }

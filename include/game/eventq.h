@@ -7,7 +7,7 @@
 extern "C" {
 #endif
 
-void GetMouseState(s32* a, s32* b, s32* c);
+void GetMouseState(s32* mouse_x, s32* mouse_y, s32* buttons);
 
 #ifdef __cplusplus
 }

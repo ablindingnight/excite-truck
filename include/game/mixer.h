@@ -43,7 +43,7 @@ extern "C" {
 
 f32 GetEffectsVolume(void);
 s32 GetSoundMode(void);
-void SetEffectsVolume(f32 v);
+void SetEffectsVolume(f32 volume);
 
 #ifdef __cplusplus
 }

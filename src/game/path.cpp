@@ -16,7 +16,7 @@
 
 extern "C" {
 void* ResourceGet(const char* name, u32 magic, s32* version, int a, int b, u8* swapped);  // load resource
-void ReleaseResource(void* p);                                                               // free resource
+void ReleaseResource(void* res);                                                               // free resource
 extern f32 __float_epsilon[];
 }
 
@@ -78,7 +78,7 @@ PathFile* LoadPathFile(const char* name) {
     return f;
 }
 
-void ReleasePathFile(PathFile* f) { ReleaseResource(f); }
+void ReleasePathFile(PathFile* path_file) { ReleaseResource(path_file); }
 
 }  // extern "C"
 
@@ -91,93 +91,93 @@ PathFollower::PathFollower(void) {
 
 PathFollower::~PathFollower(void) {}
 
-static inline PathKey* Last(RecPath* p) { return &p->keys[p->count - 1]; }
+static inline PathKey* Last(RecPath* path) { return &path->keys[path->count - 1]; }
 
 
 extern "C" {
 
-void InitializePathFollower(PathFollower* p, PathFile* f) {
-    p->file = f;
-    p->idx = 0;
-    p->t = 0.0f;
-    if (f && f->count > 0) {
-        p->path = &f->paths[0];
+void InitializePathFollower(PathFollower* follower, PathFile* path_file) {
+    follower->file = path_file;
+    follower->idx = 0;
+    follower->t = 0.0f;
+    if (path_file && path_file->count > 0) {
+        follower->path = &path_file->paths[0];
     } else {
-        p->path = 0;
+        follower->path = 0;
     }
 }
 
-int PathFileHasPath(PathFollower* p, const char* name) {
+int PathFileHasPath(PathFollower* follower, const char* name) {
     int n;
-    PathFile* f = p->file;
-    n = f->count;
+    PathFile* path_file = follower->file;
+    n = path_file->count;
     for (int i = 0; i < n; i++) {
-        if (strcmp((char*)f + i * (int)sizeof(RecPath) + 4, name) == 0) {  // signed stride from the file, then the header
+        if (strcmp((char*)path_file + i * (int)sizeof(RecPath) + 4, name) == 0) {  // signed stride from the file, then the header
             return 1;
         }
     }
     return 0;
 }
 
-RecPath* GetFollowerPath(PathFollower* p, int i) {
-    PathFile* f = p->file;
-    if (i < f->count) {
-        return &f->paths[i];
+RecPath* GetFollowerPath(PathFollower* follower, int i) {
+    PathFile* path_file = follower->file;
+    if (i < path_file->count) {
+        return &path_file->paths[i];
     }
     return 0;
 }
 
-int SelectPathByName(PathFollower* p, const char* name) {
-    PathFile* f = p->file;
-    int n = f->count;
-    RecPath* paths = f->paths;
+int SelectPathByName(PathFollower* follower, const char* name) {
+    PathFile* path_file = follower->file;
+    int n = path_file->count;
+    RecPath* paths = path_file->paths;
     for (int i = 0; i < n; i++) {
         if (strcmp((char*)paths + i * (int)sizeof(RecPath), name) == 0) {  // signed stride: a plain paths[i] walks a pointer instead of an offset
-            p->path = &paths[i];
+            follower->path = &paths[i];
             return 1;
         }
     }
     return 0;
 }
 
-void StepPathFollower(PathFollower* p, f32 dt) {
-    if (p->path) {
-        p->t += dt;
+void StepPathFollower(PathFollower* follower, f32 dt) {
+    if (follower->path) {
+        follower->t += dt;
         if (dt >= 0.0f) {
-            while (p->idx + 1 < p->path->count && p->t > p->path->keys[p->idx + 1].t) {
-                p->idx++;
+            while (follower->idx + 1 < follower->path->count && follower->t > follower->path->keys[follower->idx + 1].t) {
+                follower->idx++;
             }
         } else {
-            while (p->idx > 0 && p->path->keys[p->idx].t > p->t) {
-                p->idx--;
+            while (follower->idx > 0 && follower->path->keys[follower->idx].t > follower->t) {
+                follower->idx--;
             }
         }
     }
 }
 
-void SetPathFollowerTime(PathFollower* p, f32 t) {
-    p->t = t;
-    p->idx = 0;
-    if (p->path) {
-        while (p->idx + 1 < p->path->count) {
-            if (p->path->keys[p->idx + 1].t > p->t) {
+void SetPathFollowerTime(PathFollower* follower, f32 t) {
+    follower->t = t;
+    follower->idx = 0;
+    if (follower->path) {
+        while (follower->idx + 1 < follower->path->count) {
+            if (follower->path->keys[follower->idx + 1].t > follower->t) {
                 return;
             }
-            p->idx++;
+            follower->idx++;
         }
     }
 }
 
-int GetPathFollowerSegment(PathFollower* p, PathKey** a, PathKey** b, f32* frac) {
-    if (p->path) {
-        int i = MinI(p->path->count - 2, p->idx);
-        PathKey* k1 = &p->path->keys[i + 1];
-        PathKey* k0 = &p->path->keys[i];
-        f32 t = MinF(p->t, k1->t);
+int GetPathFollowerSegment(PathFollower* follower, PathKey** from, PathKey** to, f32* frac) {
+    if (follower->path) {
+        int i = MinI(follower->path->count - 2, follower->idx);
+        PathKey* k1 = &follower->path->keys[i + 1];
+        PathKey* k0 = &follower->path->keys[i];
+        f32 t = MinF(follower->t, k1->t);
         f32 len = MaxF(k1->t - k0->t, 0.0001f);
         f32 d = t - k0->t;
-        *a = k0;
-        *b = k1;
+        *from = k0;
+        *to = k1;
         *frac = d / len;
         return 1;
     }
@@ -212,12 +212,12 @@ static inline void ScaleQ(Quat* o, const Quat* a, f32 k) {
 }
 
 
-int EvalPathFollower(PathFollower* p, RMtx* m, V3* vel, V3* angvel) {
+int EvalPathFollower(PathFollower* follower, RMtx* pose, V3* vel, V3* angvel) {
     PathKey* a = 0;
     PathKey* b = 0;
     f32 f = 0.0f;
-    if (GetPathFollowerSegment(p, &a, &b, &f)) {
-        LerpPos(m, a, b, f);
+    if (GetPathFollowerSegment(follower, &a, &b, &f)) {
+        LerpPos(pose, a, b, f);
         Quat q;
         LerpQ(&q, &a->rot, &b->rot, f);
         f32 inv = 1.0f / (f32)sqrt(q.x * q.x + (q.y * q.y + (q.w*q.w + q.z*q.z)));
@@ -225,7 +225,7 @@ int EvalPathFollower(PathFollower* p, RMtx* m, V3* vel, V3* angvel) {
         q.y *= inv;
         q.z *= inv;
         q.w *= inv;
-        ToMatrix(m, q);
+        ToMatrix(pose, q);
         f32 rate = 1.0f / MaxF(0.00001f, b->t - a->t);
         V3 d;
         SubV3(&d.x, &b->pos.x, &a->pos.x);
@@ -258,23 +258,23 @@ int EvalPathFollower(PathFollower* p, RMtx* m, V3* vel, V3* angvel) {
     return 0;
 }
 
-int IsPathFollowerAtEnd(PathFollower* p) {
-    if (p->path) {
-        return p->t >= Last(p->path)->t;
+int IsPathFollowerAtEnd(PathFollower* follower) {
+    if (follower->path) {
+        return follower->t >= Last(follower->path)->t;
     }
     return 0;
 }
 
-int IsPathFollowerAtStart(PathFollower* p) {
-    if (p->path) {
-        return p->t <= 0.0f;
+int IsPathFollowerAtStart(PathFollower* follower) {
+    if (follower->path) {
+        return follower->t <= 0.0f;
     }
     return 0;
 }
 
-f32 GetPathFollowerLength(PathFollower* p) {
-    if (p->path) {
-        return Last(p->path)->t;
+f32 GetPathFollowerLength(PathFollower* follower) {
+    if (follower->path) {
+        return Last(follower->path)->t;
     }
     return 0.0f;
 }

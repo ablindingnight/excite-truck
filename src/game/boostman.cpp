@@ -37,7 +37,7 @@ void* operator new[](size_t size, const char* tag);
 
 // One grid vertex of a boost area.
 struct BoostVtx {
-    void Emit(u32 c, int idx);
+    void Emit(u32 draw_color, int idx);
     Spot pos;   // offset 0x0
     u32 color;  // offset 0xC
     f32 u;      // offset 0x10
@@ -130,7 +130,7 @@ V2 CalculateBoundCenter(const Bound* b);
 f32 GetUndeformedGroundHeight(f32 x, f32 z);  // ground height
 u8* GetRaceCarRec(int car);
 void LoadBoosterAreas(BoostMan* m);
-void RenderBoostArea(BoostArea* a, u32 color);
+void RenderBoostArea(BoostArea* area, u32 color);
 }
 
 V2 LerpV2(const V2& a, const V2& b, f32 t);
@@ -177,11 +177,11 @@ public:
 };
 }  // namespace
 
-static inline void Vertex(u32 c, int idx, const Spot& p, f32 u, f32 v) { AddStripDrawVertex(p.x, p.y, p.z, u, v, c, idx); }
+static inline void Vertex(u32 color, int idx, const Spot& position, f32 u, f32 v) { AddStripDrawVertex(position.x, position.y, position.z, u, v, color, idx); }
 
 
-inline void BoostVtx::Emit(u32 c, int idx) {
-    color = c;
+inline void BoostVtx::Emit(u32 draw_color, int idx) {
+    color = draw_color;
     Vertex(color, idx, pos, u, v);
 }
 
@@ -217,10 +217,10 @@ inline void PlayerBoost::Reset(void) {
 
 /* Helper name unproven */
 static inline int AddArea(BoostMan* m, ValueNode* node) {  /* Helper name unproven */
-    BoostArea* a;
+    BoostArea* area;
     Bound* b;
     int ok;
-    a = &m->areas.data[m->areas.count++];
+    area = &m->areas.data[m->areas.count++];
     b = ParseBoundPoints(node);
     ok = 0;
     if (b->n == 3) {
@@ -241,44 +241,44 @@ static inline int AddArea(BoostMan* m, ValueNode* node) {  /* Helper name unprov
         Vec2 side;
         CalculateVectorDifference(&side, &b->pts[best], &mid);
         AddScaled(&side, &side, -Dot(&dir, &side), &dir);
-        a->bound = NewBound(4);
-        AddVector2D(&a->bound->pts[0], &mid, &side);
-        AddScaled(&a->bound->pts[1], &mid, -1.0f, &side);
-        AddScaled(&a->bound->pts[2], &tip, -1.0f, &side);
-        AddVector2D(&a->bound->pts[3], &tip, &side);
-        a->bound->n = 4;
-        a->ny = Max(2, (int)((2.5f + Dist(&a->bound->pts[0], &a->bound->pts[1])) / 5.0f));
-        a->nx = Max(2, (int)((2.5f + Dist(&a->bound->pts[1], &a->bound->pts[2])) / 5.0f));
-        a->verts = new ("BoostArea_v") BoostVtx[a->ny * a->nx];
+        area->bound = NewBound(4);
+        AddVector2D(&area->bound->pts[0], &mid, &side);
+        AddScaled(&area->bound->pts[1], &mid, -1.0f, &side);
+        AddScaled(&area->bound->pts[2], &tip, -1.0f, &side);
+        AddVector2D(&area->bound->pts[3], &tip, &side);
+        area->bound->n = 4;
+        area->ny = Max(2, (int)((2.5f + Dist(&area->bound->pts[0], &area->bound->pts[1])) / 5.0f));
+        area->nx = Max(2, (int)((2.5f + Dist(&area->bound->pts[1], &area->bound->pts[2])) / 5.0f));
+        area->verts = new ("BoostArea_v") BoostVtx[area->ny * area->nx];
         int x;
-        for (x = 0; x < a->nx; x++) {
-            f32 s = (f32)x / (f32)(a->nx - 1);
+        for (x = 0; x < area->nx; x++) {
+            f32 s = (f32)x / (f32)(area->nx - 1);
             f32 t;
-            Vec2 l(LerpV2(a->bound->pts[1], a->bound->pts[2], s));
-            Vec2 r(LerpV2(a->bound->pts[0], a->bound->pts[3], s));
+            Vec2 l(LerpV2(area->bound->pts[1], area->bound->pts[2], s));
+            Vec2 r(LerpV2(area->bound->pts[0], area->bound->pts[3], s));
             int y;
-            for (y = 0; y < a->ny; y++) {
-                t = (f32)y / (f32)(a->ny - 1);
+            for (y = 0; y < area->ny; y++) {
+                t = (f32)y / (f32)(area->ny - 1);
                 Vec2 p(LerpV2(l, r, t));
-                BoostVtx* vt = &a->verts[a->Index(x, y)];
-                SetVtx(vt, &p);
-                vt->color = -1;
-                vt->u = t;
-                vt->v = 1.0f - s;
+                BoostVtx* vertex = &area->verts[area->Index(x, y)];
+                SetVtx(vertex, &p);
+                vertex->color = -1;
+                vertex->u = t;
+                vertex->v = 1.0f - s;
             }
         }
         NormalizeVector(&side);
-        AddScaled(&a->bound->pts[0], &a->bound->pts[0], 1.0f, &side);
-        AddScaled(&a->bound->pts[0], &a->bound->pts[0], -2.0f, &dir);
-        AddScaled(&a->bound->pts[1], &a->bound->pts[1], -1.0f, &side);
-        AddScaled(&a->bound->pts[1], &a->bound->pts[1], -2.0f, &dir);
-        AddScaled(&a->bound->pts[2], &a->bound->pts[2], -1.0f, &side);
-        AddScaled(&a->bound->pts[2], &a->bound->pts[2], 2.0f, &dir);
-        AddScaled(&a->bound->pts[3], &a->bound->pts[3], 1.0f, &side);
-        AddScaled(&a->bound->pts[3], &a->bound->pts[3], 2.0f, &dir);
-        Vec2 c(CalculateBoundCenter(a->bound));
-        a->center.From(c);
-        a->center.y = GetUndeformedGroundHeight(a->center.x, a->center.z);
+        AddScaled(&area->bound->pts[0], &area->bound->pts[0], 1.0f, &side);
+        AddScaled(&area->bound->pts[0], &area->bound->pts[0], -2.0f, &dir);
+        AddScaled(&area->bound->pts[1], &area->bound->pts[1], -1.0f, &side);
+        AddScaled(&area->bound->pts[1], &area->bound->pts[1], -2.0f, &dir);
+        AddScaled(&area->bound->pts[2], &area->bound->pts[2], -1.0f, &side);
+        AddScaled(&area->bound->pts[2], &area->bound->pts[2], 2.0f, &dir);
+        AddScaled(&area->bound->pts[3], &area->bound->pts[3], 1.0f, &side);
+        AddScaled(&area->bound->pts[3], &area->bound->pts[3], 2.0f, &dir);
+        Vec2 c(CalculateBoundCenter(area->bound));
+        area->center.From(c);
+        area->center.y = GetUndeformedGroundHeight(area->center.x, area->center.z);
         ok = 1;
     } else {
         DebugPrint("BoostArea: table %s is not an ArenaBound with three points!", node->GetName());
@@ -312,10 +312,10 @@ inline int Max(int a, int b) { return b > a ? b : a; }
 inline f32 Dist(const V2* a, const V2* b) { return Distance2D(a, b); }
 
 inline Bound* NewBound(s32 n) {
-    Bound* b = (Bound*)MemAlloc("arenabnd", n * sizeof(V2) + 8);
-    b->cap = n;
-    b->n = n;
-    return b;
+    Bound* bound = (Bound*)MemAlloc("arenabnd", n * sizeof(V2) + 8);
+    bound->cap = n;
+    bound->n = n;
+    return bound;
 }
 
 inline void AddScaled(V2* r, const V2* a, f32 s, const V2* b) {
@@ -358,9 +358,9 @@ static inline int InArea(BoostMan* m, CarBody* rec) {
             p.x += rec->mtx.pos.x;
             p.y += rec->mtx.pos.y;
             p.z += rec->mtx.pos.z;
-            BoostArea* a = &m->areas.data[i];
+            BoostArea* area = &m->areas.data[i];
             hit = 0;
-            if (a->bound && IsPointInBound(a->bound, p.x, p.z)) {
+            if (area->bound && IsPointInBound(area->bound, p.x, p.z)) {
                 hit = 1;
             }
             if (hit) {
@@ -427,24 +427,24 @@ inline int FixedArr<BoostArea, 100>::Count(void) {
 
 extern "C" {
 
-void RenderBoostArea(BoostArea* a, u32 color) {
-    if (a->bound) {
+void RenderBoostArea(BoostArea* area, u32 color) {
+    if (area->bound) {
         int x;
         int i;
-        BeginStripDraw(a->ny * ((a->nx - 1) * 2));
-        for (i = 1; i < a->nx; i++) {
+        BeginStripDraw(area->ny * ((area->nx - 1) * 2));
+        for (i = 1; i < area->nx; i++) {
             int j;
-            a->Vtx(i - 1, 0)->Emit(color, 0);
-            a->Vtx(i, 0)->Emit(color, 0);
+            area->Vtx(i - 1, 0)->Emit(color, 0);
+            area->Vtx(i, 0)->Emit(color, 0);
             x = i - 1;
-            for (j = 1; j < a->ny; j++) {
-                BoostVtx* vs = a->verts;
-                BoostVtx* p = &vs[x * a->ny + j];
-                int k = a->Index(x, j);
-                p->color = color;
-                p = &vs[k];
-                Vertex(p->color, 1, p->pos, p->u, p->v);
-                a->Vtx(i, j)->Emit(color, 1);
+            for (j = 1; j < area->ny; j++) {
+                BoostVtx* vertices = area->verts;
+                BoostVtx* vertex = &vertices[x * area->ny + j];
+                int k = area->Index(x, j);
+                vertex->color = color;
+                vertex = &vertices[k];
+                Vertex(vertex->color, 1, vertex->pos, vertex->u, vertex->v);
+                area->Vtx(i, j)->Emit(color, 1);
             }
         }
         EndStripDraw();
@@ -513,9 +513,9 @@ void BoostMan::a3(void) {
         }
         if (players[i].car != -1) {
             u8* rec = GetRaceCarRec(players[i].car);
-            int b = Boosting((CarBody*)rec);
+            int boosting = Boosting((CarBody*)rec);
             f32 speed = ((CarBody*)rec)->boostTime;
-            if (b && speed > players[i].last) {
+            if (boosting && speed > players[i].last) {
                 players[i].timer = 1.0f;
             } else {
                 players[i].timer -= 0.016683351f / 1.5f;

@@ -144,7 +144,7 @@ int SendCollisionMessage(const Message* input){Message message=*input;AppendPhys
 extern const SoundInfo gCollisionSoundInfo[13]={
 #include "dumpdata/gCollisionSoundInfo.inc"
 };
-void InitializeCollisionSoundManager(){CollisionSoundManager* p=new ("CollisionSoundMan") CollisionSoundManager;gCollisionSoundManagerPtr=p;SetEventHandler(1,(void*)SkipCollisionSoundEvent);SetEventHandler(15,(void*)SendCollisionMessage);}
+void InitializeCollisionSoundManager(){CollisionSoundManager* manager=new ("CollisionSoundMan") CollisionSoundManager;gCollisionSoundManagerPtr=manager;SetEventHandler(1,(void*)SkipCollisionSoundEvent);SetEventHandler(15,(void*)SendCollisionMessage);}
 
 void ResetCollisionSounds(){ResetCollisionSoundHistory(gCollisionSoundManagerPtr);memset(gCollisionEffectFrames,0,0x20);}
 

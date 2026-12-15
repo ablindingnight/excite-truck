@@ -48,8 +48,8 @@ struct FlareSet {
 extern "C" {
 f32 GetSkyParallaxScale(void);
 int SetFogEnabled(int on);
-void TransformWorldToScreen(const RVec3* p, RVec3* out);
-int IsScreenPointVisible(const RVec3* p, f32 r);
+void TransformWorldToScreen(const RVec3* world_point, RVec3* out);
+int IsScreenPointVisible(const RVec3* screen_point, f32 margin);
 VisTest* AllocateVisibilityTest(void* tex, f32 scale);
 void FreeVisTest(VisTest* obj);
 int UpdateVisTest(VisTest* obj, const ValVec3* p);
@@ -71,41 +71,41 @@ f32 GetSunFlareDepth(void) {
     return zfar - 1.0f;
 }
 
-void InitializeSunFlareSet(FlareSet* fs, ValueNode* node) {
+void InitializeSunFlareSet(FlareSet* flare_set, ValueNode* node) {
     f32 maxR = 0.0f;
-    fs->count = 0;
-    while (fs->count < 8) {
-        ValueNode* c = node->GetChildAt(fs->count);
-        if (c == NULL) {
+    flare_set->count = 0;
+    while (flare_set->count < 8) {
+        ValueNode* node_entry = node->GetChildAt(flare_set->count);
+        if (node_entry == NULL) {
             break;
         }
         f32 radius = GetRandomFloatInRange(0, 8.0f, 15.0f);
         f32 alpha = GetRandomFloatInRange(0, 0.1f, 0.5f);
         f32 slide = GetRandomFloatInRange(0, -0.5f, 0.5f);
-        alpha = c->GetFloat("alpha", alpha);
-        SunFlare* f = &fs->flares[fs->count];
-        f->pos.x = 0.0f;
-        f->pos.y = 0.0f;
-        f->pos.z = 0.0f;
-        f->tex = LoadTextureByName(c->GetValue("texture"), 0);
-        f->obj = NULL;
-        f->visible = 0;
-        f->color = AlphaRGB(alpha, 0xFFFFFF);
-        f->radius = c->GetFloat("radius", radius);
-        f->slide = c->GetFloat("slide", slide);
-        maxR = (maxR > f->radius) ? maxR : f->radius;
-        fs->count++;
+        alpha = node_entry->GetFloat("alpha", alpha);
+        SunFlare* flare = &flare_set->flares[flare_set->count];
+        flare->pos.x = 0.0f;
+        flare->pos.y = 0.0f;
+        flare->pos.z = 0.0f;
+        flare->tex = LoadTextureByName(node_entry->GetValue("texture"), 0);
+        flare->obj = NULL;
+        flare->visible = 0;
+        flare->color = AlphaRGB(alpha, 0xFFFFFF);
+        flare->radius = node_entry->GetFloat("radius", radius);
+        flare->slide = node_entry->GetFloat("slide", slide);
+        maxR = (maxR > flare->radius) ? maxR : flare->radius;
+        flare_set->count++;
     }
-    fs->pivotDepth = node->GetFloat("pivot_depth");
-    fs->rodLength = node->GetFloat("rod_length");
-    fs->maxRadius = maxR;
+    flare_set->pivotDepth = node->GetFloat("pivot_depth");
+    flare_set->rodLength = node->GetFloat("rod_length");
+    flare_set->maxRadius = maxR;
 }
 
-void ForgetFlareTextures(FlareSet* fs) {
-    SunFlare* f = fs->flares;
-    for (int i = 0; i < fs->count; f++, i++) {
-        gxForgetTexture(f->tex);
-        f->tex = -1;
+void ForgetFlareTextures(FlareSet* flare_set) {
+    SunFlare* flare = flare_set->flares;
+    for (int i = 0; i < flare_set->count; flare++, i++) {
+        gxForgetTexture(flare->tex);
+        flare->tex = -1;
     }
 }
 
@@ -134,8 +134,8 @@ void FreeSunSprite(void) {
     s->obj = NULL;
 }
 
-void UpdateSunVisibility(const RVec3* p, f32 depth) {
-    TransformWorldToScreen(p, &gSunSprite.pos);
+void UpdateSunVisibility(const RVec3* sun_position, f32 depth) {
+    TransformWorldToScreen(sun_position, &gSunSprite.pos);
     gSunSprite.pos.z = depth;
     u8 vis = 0;
     if (IsScreenPointVisible(&gSunSprite.pos, gSunSprite.radius) && UpdateVisTest(gSunSprite.obj, &gSunSprite.pos)) {
@@ -144,35 +144,35 @@ void UpdateSunVisibility(const RVec3* p, f32 depth) {
     gSunSprite.visible = vis;
 }
 
-void UpdateSunFlareVisibility(FlareSet* fs, const RVec3* p, f32 depth) {
-    fs->sunPos = *p;
-    TransformWorldToScreen(p, &fs->screen);
-    fs->screen.z = depth;
-    if (IsScreenPointVisible(&fs->screen, fs->maxRadius)) {
-        fs->visible = fs->count > 0;
-        SunFlare* f = fs->flares;
-        for (int i = 0; i < fs->count; f++, i++) {
-            f->visible = 1;
+void UpdateSunFlareVisibility(FlareSet* flare_set, const RVec3* sun_position, f32 depth) {
+    flare_set->sunPos = *sun_position;
+    TransformWorldToScreen(sun_position, &flare_set->screen);
+    flare_set->screen.z = depth;
+    if (IsScreenPointVisible(&flare_set->screen, flare_set->maxRadius)) {
+        flare_set->visible = flare_set->count > 0;
+        SunFlare* flare = flare_set->flares;
+        for (int i = 0; i < flare_set->count; flare++, i++) {
+            flare->visible = 1;
         }
     } else {
-        fs->visible = 0;
-        SunFlare* f = fs->flares;
-        for (int i = 0; i < fs->count; f++, i++) {
-            f->visible = 0;
+        flare_set->visible = 0;
+        SunFlare* flare = flare_set->flares;
+        for (int i = 0; i < flare_set->count; flare++, i++) {
+            flare->visible = 0;
         }
     }
 }
 
-void DrawFlareSprite(const Sprite* s, int sun) {
-    RVec3 p = s->pos;
+void DrawFlareSprite(const Sprite* sprite, int sun) {
+    RVec3 p = sprite->pos;
     RVec3 u;
     RVec3 v;
     p.z = 0.0f;
     f32 x = AbsD(p.x - 0.5f * gScreenWidth);
     f32 fade = LerpRange(0.2f * gScreenWidth, 0.5f * gScreenWidth, 1.0f, 0.25f, x);
-    int alpha = fade * (s->color >> 24);
+    int alpha = fade * (sprite->color >> 24);
     if (alpha > 0) {
-        u32 color = (alpha << 24) | (s->color & 0xFFFFFF);
+        u32 color = (alpha << 24) | (sprite->color & 0xFFFFFF);
         if (!sun) {
             f32 sn;
             f32 a = fmod((p.x - p.y) / 50.0f, 6.2831855f);
@@ -191,40 +191,40 @@ void DrawFlareSprite(const Sprite* s, int sun) {
             v.y = 0.70711f;
             v.z = 0.0f;
         }
-        DrawVisTestQuad(gSunSprite.obj, s->radius, &p, &u, &v, color);
+        DrawVisTestQuad(gSunSprite.obj, sprite->radius, &p, &u, &v, color);
     }
 }
 
-void DrawLensFlares(FlareSet* fs) {
+void DrawLensFlares(FlareSet* flare_set) {
     PlainValMatrix* c = GetCameraMatrix();
     RVec3 pivot;
     RVec3 dir;
-    TAddS(&pivot, &c->origin, &c->basis.z, fs->pivotDepth);
-    dir.x = pivot.x - fs->sunPos.x;
-    dir.y = pivot.y - fs->sunPos.y;
-    dir.z = pivot.z - fs->sunPos.z;
+    TAddS(&pivot, &c->origin, &c->basis.z, flare_set->pivotDepth);
+    dir.x = pivot.x - flare_set->sunPos.x;
+    dir.y = pivot.y - flare_set->sunPos.y;
+    dir.z = pivot.z - flare_set->sunPos.z;
     PSVECNormalize(&dir, &dir);
-    f32 back = -(fs->rodLength - fs->pivotDepth);
+    f32 back = -(flare_set->rodLength - flare_set->pivotDepth);
     RVec3 start;
     RVec3 end;
     start.x = pivot.x + dir.x * back;
     start.y = pivot.y + dir.y * back;
     start.z = pivot.z + dir.z * back;
-    end.x = start.x + dir.x * fs->rodLength;
-    end.y = start.y + dir.y * fs->rodLength;
-    end.z = start.z + dir.z * fs->rodLength;
-    f32 slideK = fs->screen.x / gScreenWidth;
-    f32 step = 1.0f / fs->count;
-    SunFlare* f = fs->flares;
-    for (int i = 0; i < fs->count; f++, i++) {
-        f32 t = i * step + f->slide * slideK;
+    end.x = start.x + dir.x * flare_set->rodLength;
+    end.y = start.y + dir.y * flare_set->rodLength;
+    end.z = start.z + dir.z * flare_set->rodLength;
+    f32 slideK = flare_set->screen.x / gScreenWidth;
+    f32 step = 1.0f / flare_set->count;
+    SunFlare* flare = flare_set->flares;
+    for (int i = 0; i < flare_set->count; flare++, i++) {
+        f32 t = i * step + flare->slide * slideK;
         t = (1.0f < t) ? 1.0f : t;
         t = (t > 0.0f) ? t : 0.0f;
         RVec3 p(Lerp(start.x, end.x, t), Lerp(start.y, end.y, t), Lerp(start.z, end.z, t));
-        TransformWorldToScreen(&p, &f->pos);
-        if (f->visible && IsScreenPointVisible(&f->pos, 0.0f)) {
-            Begin2DDraw(f->tex);
-            DrawFlareSprite(f, 0);
+        TransformWorldToScreen(&p, &flare->pos);
+        if (flare->visible && IsScreenPointVisible(&flare->pos, 0.0f)) {
+            Begin2DDraw(flare->tex);
+            DrawFlareSprite(flare, 0);
             EndTexturedDraw();
         }
     }
@@ -315,14 +315,14 @@ void SetSunColor(u32 rgb) {
     }
 }
 
-void SetSunFlareIntensity(f32 a) {
+void SetSunFlareIntensity(f32 intensity) {
     if (gSunFlareEnabled) {
-        a = (1.0f < a) ? 1.0f : a;
-        a = (a > 0.0f) ? a : 0.0f;
-        gSunSprite.color = ((int)(255.0f * a) << 24) | (gSunSprite.color & 0xFFFFFF);
-        SunFlare* f = gSunFlareSet.flares;
-        for (int i = 0; i < gSunFlareSet.count; f++, i++) {
-            f->color = ((int)(a * (f->color >> 24)) << 24) | (f->color & 0xFFFFFF);
+        intensity = (1.0f < intensity) ? 1.0f : intensity;
+        intensity = (intensity > 0.0f) ? intensity : 0.0f;
+        gSunSprite.color = ((int)(255.0f * intensity) << 24) | (gSunSprite.color & 0xFFFFFF);
+        SunFlare* flare = gSunFlareSet.flares;
+        for (int i = 0; i < gSunFlareSet.count; flare++, i++) {
+            flare->color = ((int)(intensity * (flare->color >> 24)) << 24) | (flare->color & 0xFFFFFF);
         }
     }
 }

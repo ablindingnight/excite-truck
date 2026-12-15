@@ -95,15 +95,15 @@ public:
         u8 flag = dirty;
         dirty = 0;
         s32 total = sizeof(BoneCmd) + size;
-        BoneCmd* c = (BoneCmd*)alloc.Alloc(total);
-        c->type = 7;
-        c->start = start;
-        c->count = n;
-        c->mtx = mtx;
-        c->words = words;
-        c->flag = flag;
-        memcpy(c->Data(), src, size);
-        return c;
+        BoneCmd* command = (BoneCmd*)alloc.Alloc(total);
+        command->type = 7;
+        command->start = start;
+        command->count = n;
+        command->mtx = mtx;
+        command->words = words;
+        command->flag = flag;
+        memcpy(command->Data(), src, size);
+        return command;
     }
     StackAlloc alloc;    // offset 0x0
     BoneCmd* Rest(void) {

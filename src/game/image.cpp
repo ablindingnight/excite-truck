@@ -12,8 +12,8 @@
 
 extern "C" {
 
-void DrawArtPictureRect(gArtSet* img, f32 x, f32 y, f32 z, f32 width, f32 height, int frame, int color);
-void DrawCroppedPicture(gArtSet* img, int frame, f32 x, f32 y, f32 width, f32 height,
+void DrawArtPictureRect(gArtSet* art_set, f32 x, f32 y, f32 z, f32 width, f32 height, int frame, int color);
+void DrawCroppedPicture(gArtSet* art_set, int frame, f32 x, f32 y, f32 width, f32 height,
                  f32 left, f32 top, f32 right, f32 bottom, int color);
 
 }  // extern "C"

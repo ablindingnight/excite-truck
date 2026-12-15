@@ -9,7 +9,7 @@ extern "C" {
 
 void ResetGroundHint(s16* hint);
 f32 GetGroundHeightNoHint(f32 x, f32 z);
-void GetGroundHeightAt(f32 x, f32 z, f32* y, int a);
+void GetGroundHeightAt(f32 x, f32 z, f32* y, int fixed);
 f32 GetGroundHeightKeepHint(const s16* hint, f32 x, f32 z);
 f32 GetGroundHeightWithHint(s16* hint, f32 x, f32 z);
 

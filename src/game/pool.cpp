@@ -11,14 +11,14 @@
 
 Pool::Pool(const char* name, s32 count, s32 size) { Init(name, count, size, 0); }
 
-void Pool::Init(const char* n, s32 c, s32 size, void* buffer) {
+void Pool::Init(const char* tag, s32 block_count, s32 size, void* buffer) {
     external = buffer != 0;
     panic = 1;
     elemSize = size;
-    count = c;
-    name = n;
+    count = block_count;
+    name = tag;
     if (!buffer) {
-        mem = (u8*)MemAlloc(n, c * size);
+        mem = (u8*)MemAlloc(tag, block_count * size);
     } else {
         mem = (u8*)buffer;
     }
@@ -62,8 +62,8 @@ void* Pool::Alloc(void) {
     return p;
 }
 
-void Pool::Free(void* p) {
-    *(void**)p = free;
-    free = (void**)p;
+void Pool::Free(void* block) {
+    *(void**)block = free;
+    free = (void**)block;
     used--;
 }

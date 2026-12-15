@@ -4,8 +4,8 @@
 // Unit name is provisional. CLEANUP: automated-decompiler source; rewrite with real types before the PC port.
 #include "game/bink_internal.h"
 
-void BinkSetMemory(void *arg0, void *arg1) {
-    RADSetMemory(arg0, arg1);
+void BinkSetMemory(void *malloc_callback, void *free_callback) {
+    RADSetMemory(malloc_callback, free_callback);
 }
 
 static void SetStreamVolumePan(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
@@ -61,13 +61,13 @@ static void clear(void *arg0, u32 arg1, u32 arg2) {
     }
 }
 
-static void set_both_state(void *arg0, s32 arg1) {
+static void set_both_state(void *arg0, s32 state) {
     void *v;
     if ((v = *(void **)arg0) != NULL) {
-        AXSetVoiceState(v, arg1);
+        AXSetVoiceState(v, state);
     }
     if ((v = *(void **)((u8 *)arg0 + 4)) != NULL) {
-        AXSetVoiceState(v, arg1);
+        AXSetVoiceState(v, state);
     }
 }
 
@@ -109,7 +109,7 @@ static void pause_stream_voices(void *arg0) {
 
 // Moves buffered data from a track's ring into its voice buffers, splitting interleaved stereo into the left and
 // right voices.
-static void try_a_mix(StreamTrack *t) {
+static void try_a_mix(StreamTrack *track) {
     u16 *src;
     u32 n;
     u16 *l;
@@ -119,21 +119,21 @@ static void try_a_mix(StreamTrack *t) {
     u32 i;
     u16 *dst;
     s32 level;
-    if (t->available > t->minimum) {
-        n = t->pending;
-        if (n > t->available) {
-            n = t->available;
+    if (track->available > track->minimum) {
+        n = track->pending;
+        if (n > track->available) {
+            n = track->available;
         }
-        if (n + t->writePos > t->bufSize) {
-            n = t->bufSize - t->writePos;
+        if (n + track->writePos > track->bufSize) {
+            n = track->bufSize - track->writePos;
         }
-        src = (u16 *)t->readPtr;
-        if ((u8 *)src + n > t->ringEnd) {
-            n = t->ringEnd - (u8 *)src;
+        src = (u16 *)track->readPtr;
+        if ((u8 *)src + n > track->ringEnd) {
+            n = track->ringEnd - (u8 *)src;
         }
-        if (t->channels != 1) {
-            l = l0 = (u16 *)((u8 *)t->bufL + (t->writePos >> 1));
-            r = r0 = (u16 *)((u8 *)t->bufR + (t->writePos >> 1));
+        if (track->channels != 1) {
+            l = l0 = (u16 *)((u8 *)track->bufL + (track->writePos >> 1));
+            r = r0 = (u16 *)((u8 *)track->bufR + (track->writePos >> 1));
             for (i = n >> 2; i != 0; i--) {
                 *l++ = *src++;
                 *r++ = *src++;
@@ -141,77 +141,77 @@ static void try_a_mix(StreamTrack *t) {
             DCFlushRange(l0, (l - l0) * sizeof(u16));
             DCFlushRange(r0, (r - r0) * sizeof(u16));
         } else {
-            dst = (u16 *)((u8 *)t->bufL + t->writePos);
+            dst = (u16 *)((u8 *)track->bufL + track->writePos);
             memcpy(dst, src, n);
             DCFlushRange(dst, n);
             src += n / 2;
         }
         level = OSDisableInterrupts();
-        t->available -= n;
+        track->available -= n;
         OSRestoreInterrupts(level);
-        if ((u32)src >= (u32)t->ringEnd) {
-            src = (u16 *)t->ringStart;
+        if ((u32)src >= (u32)track->ringEnd) {
+            src = (u16 *)track->ringStart;
         }
-        t->readPtr = (u8 *)src;
-        t->writePos += n;
-        if (t->writePos >= t->bufSize) {
-            t->writePos -= t->bufSize;
+        track->readPtr = (u8 *)src;
+        track->writePos += n;
+        if (track->writePos >= track->bufSize) {
+            track->writePos -= track->bufSize;
         }
-        t->pending -= n;
-        if (t->ending == 0 && t->pending == 0 && t->stopping == 0) {
-            start_streaming(t->voices);
+        track->pending -= n;
+        if (track->ending == 0 && track->pending == 0 && track->stopping == 0) {
+            start_streaming(track->voices);
         }
     }
 }
 
 // Keeps a track's voices fed: tops them up from the ring, or writes silence while the voices outrun the data.
-static s32 Ready(StreamTrack *t) {
+static s32 Ready(StreamTrack *track) {
     u32 pos;
     u32 now;
     u32 space;
-    if (t->stopping != 0 || t->playing == 0) {
+    if (track->stopping != 0 || track->playing == 0) {
         return 0;
     }
-    if (t->ending == 0) {
-        try_a_mix(t);
+    if (track->ending == 0) {
+        try_a_mix(track);
         return 0;
     }
-    pos = t->lastPos;
-    if (RADTimerRead() - t->lastTime <= 12) {
+    pos = track->lastPos;
+    if (RADTimerRead() - track->lastTime <= 12) {
         goto compute;
     }
     for (;;) {
-        pos = GoodGetCurrentPosition(t->voices);
+        pos = GoodGetCurrentPosition(track->voices);
         now = RADTimerRead();
-        t->lastPos = pos;
-        if (now - t->lastTime >= t->interval) {
-            t->lastTime = now;
+        track->lastPos = pos;
+        if (now - track->lastTime >= track->interval) {
+            track->lastTime = now;
             goto silence;
         }
-        t->lastTime = now;
+        track->lastTime = now;
     compute:
-        if (pos < t->writePos) {
-            space = pos + t->bufSize - t->writePos;
+        if (pos < track->writePos) {
+            space = pos + track->bufSize - track->writePos;
         } else {
-            space = pos - t->writePos;
+            space = pos - track->writePos;
         }
         space = space < 1024 ? 0 : (space - 1024) & ~3;
-        if (space < t->chunk && (t->pending == 0 || space == 0)) {
+        if (space < track->chunk && (track->pending == 0 || space == 0)) {
             goto done;
         }
-        if (space < t->threshold) {
+        if (space < track->threshold) {
             break;
         }
     silence:
-        t->dirty = 1;
-        clear(t->voices, t->writePos, t->chunk * 2);
-        t->writePos += t->chunk * 2;
-        if (t->writePos >= t->bufSize) {
-            t->writePos -= t->bufSize;
+        track->dirty = 1;
+        clear(track->voices, track->writePos, track->chunk * 2);
+        track->writePos += track->chunk * 2;
+        if (track->writePos >= track->bufSize) {
+            track->writePos -= track->bufSize;
         }
     }
-    t->pending = space;
-    try_a_mix(t);
+    track->pending = space;
+    try_a_mix(track);
 done:
     return 0;
 }
@@ -261,17 +261,17 @@ static void set_addrs(void* arg0, s32 arg1) {
     }
 }
 
-static void Volume(StreamTrack *t, s32 volume) {
+static void Volume(StreamTrack *track, s32 volume) {
     s32 value = volume;
     f32 temp;
     if (value < 0) value = 0;
     if (value > 0x7fff) value = 0x7fff;
     temp = (f32) pow((f32)value, 1.6666666f);
-    t->volume = (s32)(0.000976582407f * temp);
-    set_rate_volume_and_pan(t);
+    track->volume = (s32)(0.000976582407f * temp);
+    set_rate_volume_and_pan(track);
 }
 
-static void Pan(StreamTrack *t, s32 pan) {
+static void Pan(StreamTrack *track, s32 pan) {
     s32 value = pan;
     f32 temp_f31;
     f32 temp_f3;
@@ -280,45 +280,45 @@ static void Pan(StreamTrack *t, s32 pan) {
     if (value > 0x10000) value = 0x10000;
     temp_f31 = (f32)value / 65536.0f;
     temp_f3 = (f32)pow(1.0f - temp_f31, 0.3f);
-    t->panL = (s32)(32768.0f * temp_f3);
+    track->panL = (s32)(32768.0f * temp_f3);
     temp_f1 = (f32)pow(temp_f31, 0.3f);
-    t->panR = (s32)(32768.0f * temp_f1);
-    set_rate_volume_and_pan(t);
+    track->panR = (s32)(32768.0f * temp_f1);
+    set_rate_volume_and_pan(track);
 }
 
-static s32 SetOnOff(StreamTrack *t, s32 run) {
-    if (run != 0 && t->playing == 0) {
-        t->ending = 0;
-        t->playing = 1;
-        t->writePos = 0;
-        t->pending = t->prefill;
-    } else if (run == 0 && t->playing != 0) {
-        set_both_state(t->voices, 0);
-        set_addrs(t->voices, 1);
-        clear(t->voices, 0, t->bufSize);
-        t->playing = 0;
+static s32 SetOnOff(StreamTrack *track, s32 run) {
+    if (run != 0 && track->playing == 0) {
+        track->ending = 0;
+        track->playing = 1;
+        track->writePos = 0;
+        track->pending = track->prefill;
+    } else if (run == 0 && track->playing != 0) {
+        set_both_state(track->voices, 0);
+        set_addrs(track->voices, 1);
+        clear(track->voices, 0, track->bufSize);
+        track->playing = 0;
     }
-    return t->playing;
+    return track->playing;
 }
 
-static s32 Pause(StreamTrack *t, s32 paused) {
+static s32 Pause(StreamTrack *track, s32 paused) {
     s32 *var_r3;
     if (paused != 0) {
-        if (t->ending != 0) {
-            pause_stream_voices(t->voices);
+        if (track->ending != 0) {
+            pause_stream_voices(track->voices);
         }
-        var_r3 = &t->stopping;
-        t->stopping = 1;
+        var_r3 = &track->stopping;
+        track->stopping = 1;
     } else {
-        if (t->ending == 0) {
-            if (t->pending == 0) {
-                start_streaming(t->voices);
+        if (track->ending == 0) {
+            if (track->pending == 0) {
+                start_streaming(track->voices);
             }
         } else {
-            resume_stream_voices(t->voices);
+            resume_stream_voices(track->voices);
         }
-        var_r3 = &t->stopping;
-        t->stopping = 0;
+        var_r3 = &track->stopping;
+        track->stopping = 0;
     }
     return *var_r3;
 }
@@ -345,7 +345,7 @@ static void Close(void *arg0) {
 
 // Bink sound open for AX: sets up a track of `chans` 16-bit voices at `freq` Hz with a 600 ms buffer, prefilled with
 // up to the whole movie's sound, and installs the track callbacks. Returns 0 without an allocator or voices.
-static s32 Open(StreamTrack *t, u32 freq, s32 bits, s32 chans, u32 flags, BinkInfo8011 *bink) {
+static s32 Open(StreamTrack *track, u32 freq, s32 bits, s32 chans, u32 flags, BinkInfo8011 *bink) {
     u32 bps;
     u32 total;
     u32 n;
@@ -357,55 +357,55 @@ static s32 Open(StreamTrack *t, u32 freq, s32 bits, s32 chans, u32 flags, BinkIn
     if (gBinkAXMemoryFuncs[0] == 0) {
         return 0;
     }
-    memset(t, 0, sizeof(StreamTrack));
-    t->dirty = 0;
-    t->rate = freq;
-    t->bits = 16;
-    t->channels = chans;
-    t->voices[0] = AXAcquireVoice(31, 0, 0);
-    if (t->voices[0] == 0) {
+    memset(track, 0, sizeof(StreamTrack));
+    track->dirty = 0;
+    track->rate = freq;
+    track->bits = 16;
+    track->channels = chans;
+    track->voices[0] = AXAcquireVoice(31, 0, 0);
+    if (track->voices[0] == 0) {
         return 0;
     }
-    if (t->channels != 1) {
-        t->voices[1] = AXAcquireVoice(31, 0, 0);
-        if (t->voices[1] == 0) {
-            AXFreeVoice(t->voices[0]);
+    if (track->channels != 1) {
+        track->voices[1] = AXAcquireVoice(31, 0, 0);
+        if (track->voices[1] == 0) {
+            AXFreeVoice(track->voices[0]);
             return 0;
         }
     }
-    bps = t->channels * (t->rate * 2);
-    t->curRate = freq;
-    t->bufSize = (bps * 600 / 1000 + 0x3FF) & ~0x3FF;
-    t->chunk = (bps * 50 / 1000 + 0xFF) & ~0xFF;
-    t->threshold = t->bufSize * 90 / 100;
-    t->interval = 0x21C;
-    t->unk68 = 0;
+    bps = track->channels * (track->rate * 2);
+    track->curRate = freq;
+    track->bufSize = (bps * 600 / 1000 + 0x3FF) & ~0x3FF;
+    track->chunk = (bps * 50 / 1000 + 0xFF) & ~0xFF;
+    track->threshold = track->bufSize * 90 / 100;
+    track->interval = 0x21C;
+    track->unk68 = 0;
     if (bink->frameRate != 0 && bink->frameRateDiv != 0) {
         u64 len = (u64)bps * bink->frameRateDiv;
         total = len * bink->frames / bink->frameRate;
     } else {
-        total = t->chunk;
+        total = track->chunk;
     }
     if (chans != 1) {
-        vs = &t->voiceSize;
-        *vs = t->bufSize >> 1;
+        vs = &track->voiceSize;
+        *vs = track->bufSize >> 1;
     } else {
-        vs = &t->voiceSize;
-        *vs = t->bufSize;
+        vs = &track->voiceSize;
+        *vs = track->bufSize;
     }
-    buf = ((void *(*)(u32))gBinkAXMemoryFuncs[0])(t->bufSize);
-    t->bufL = (s16 *)buf;
-    t->bufR = (s16 *)(buf + *vs);
-    t->physL = (u32)buf - 0x80000000;
-    t->physR = t->physL + *vs;
-    t->minimum = t->chunk;
-    t->volume = 0x7FFF;
-    t->panL = 0x67F8;
-    t->panR = 0x67F8;
-    set_rate_volume_and_pan(t);
-    set_addrs(t->voices, 1);
-    voice = t->voices;
-    for (i = 0; i < t->channels; i++) {
+    buf = ((void *(*)(u32))gBinkAXMemoryFuncs[0])(track->bufSize);
+    track->bufL = (s16 *)buf;
+    track->bufR = (s16 *)(buf + *vs);
+    track->physL = (u32)buf - 0x80000000;
+    track->physR = track->physL + *vs;
+    track->minimum = track->chunk;
+    track->volume = 0x7FFF;
+    track->panL = 0x67F8;
+    track->panR = 0x67F8;
+    set_rate_volume_and_pan(track);
+    set_addrs(track->voices, 1);
+    voice = track->voices;
+    for (i = 0; i < track->channels; i++) {
         AXPBADPCM adpcm;
         AXPBSRC src;
         memset(&adpcm, 0, sizeof(adpcm));
@@ -419,28 +419,28 @@ static s32 Open(StreamTrack *t, u32 freq, s32 bits, s32 chans, u32 flags, BinkIn
         src.last_samples[3] = 0;
         AXSetVoiceSrcType(voice[i], 1);
         AXSetVoiceSrc(voice[i], &src);
-        AXSetVoiceSrcRatio(voice[i], t->rate / 32028.666666666668);
+        AXSetVoiceSrcRatio(voice[i], track->rate / 32028.666666666668);
         AXSetVoiceAdpcm(voice[i], &adpcm);
     }
-    clear(t->voices, 0, t->bufSize);
-    n = t->bufSize;
-    t->writePos = 0;
-    t->ending = 0;
+    clear(track->voices, 0, track->bufSize);
+    n = track->bufSize;
+    track->writePos = 0;
+    track->ending = 0;
     if (total < n) {
         n = total;
     }
-    t->prefill = n;
-    t->pending = n;
-    t->stopping = 0;
-    t->playing = 1;
-    t->IsActive = Ready;
-    t->GetBuffer = (s32 (*)(StreamTrack *, u8 **, u32 *))NullTrackGetBuffer;
-    t->Commit = (void (*)(StreamTrack *, u32))NullTrackCommit;
-    t->SetVolume = Volume;
-    t->SetPan = Pan;
-    t->SetPaused = (void (*)(StreamTrack *, s32))Pause;
-    t->Run = SetOnOff;
-    t->Close = (void (*)(StreamTrack *))Close;
+    track->prefill = n;
+    track->pending = n;
+    track->stopping = 0;
+    track->playing = 1;
+    track->IsActive = Ready;
+    track->GetBuffer = (s32 (*)(StreamTrack *, u8 **, u32 *))NullTrackGetBuffer;
+    track->Commit = (void (*)(StreamTrack *, u32))NullTrackCommit;
+    track->SetVolume = Volume;
+    track->SetPan = Pan;
+    track->SetPaused = (void (*)(StreamTrack *, s32))Pause;
+    track->Run = SetOnOff;
+    track->Close = (void (*)(StreamTrack *))Close;
     gBinkAXTrackCount++;
     return 1;
 }
@@ -481,18 +481,18 @@ void intelendian(u32 *data, u32 size) {
 
 // Reads `len` bytes at `offset` into `dst` through an aligned stack buffer, waiting for each chunk.
 // Returns the bytes read, or 0 when the drive reports an error.
-u32 radreadngc(void *arg0, u32 arg1, s32 arg2, u32 arg3) {
+u32 radreadngc(void *file, u32 offset, s32 dest, u32 bytes) {
     u8 buf[0x400 + 31];
     u8 *aligned = (u8 *)(((u32)buf + 31) & ~31);
     u32 cap = ((u32)(buf + sizeof(buf)) - (u32)aligned) & ~31;
     u32 total = 0;
     u32 chunk;
-    while (arg3 != 0) {
-        chunk = (arg3 + 31) & ~31;
-        if (arg3 >= cap) {
+    while (bytes != 0) {
+        chunk = (bytes + 31) & ~31;
+        if (bytes >= cap) {
             chunk = cap;
         }
-        DVDReadAsyncPrio((DVDFileInfo *)arg0, aligned, chunk, arg1, 0, 0);
+        DVDReadAsyncPrio((DVDFileInfo *)file, aligned, chunk, offset, 0, 0);
         while (1) {
             switch (DVDGetDriveStatus()) {
             case 0:
@@ -511,20 +511,20 @@ u32 radreadngc(void *arg0, u32 arg1, s32 arg2, u32 arg3) {
             }
         }
     done:
-        if (chunk > arg3) {
-            chunk = arg3;
+        if (chunk > bytes) {
+            chunk = bytes;
         }
-        memcpy((void *)arg2, aligned, chunk);
-        arg2 += chunk;
+        memcpy((void *)dest, aligned, chunk);
+        dest += chunk;
         total += chunk;
-        arg3 -= chunk;
-        arg1 += chunk;
+        bytes -= chunk;
+        offset += chunk;
     }
     return total;
 }
 
-void CancelReadRequests(void *arg0) {
-    BinkIO8011 *io = (BinkIO8011 *)arg0;
+void CancelReadRequests(void *io_state) {
+    BinkIO8011 *io = (BinkIO8011 *)io_state;
     s32 status;
     BINKFILE(io)->cancelling = 1;
     DVDCancel((DVDCommandBlock *)&BINKFILE(io)->fi);
@@ -535,13 +535,13 @@ void CancelReadRequests(void *arg0) {
     io->doingRead = 0;
 }
 
-u32 BinkFileReadHeader(BinkIO8011 *io, s32 arg1, s32 arg2, u32 arg3) {
+u32 BinkFileReadHeader(BinkIO8011 *io, s32 offset, s32 dest, u32 bytes) {
     u32 result, current, remaining;
-    if (arg1 != -1 && BINKFILE(io)->filePos != (u32)arg1) {
-        BINKFILE(io)->filePos = (u32)arg1;
+    if (offset != -1 && BINKFILE(io)->filePos != (u32)offset) {
+        BINKFILE(io)->filePos = (u32)offset;
     }
-    result = radreadngc(&BINKFILE(io)->fi, BINKFILE(io)->filePos + BINKFILE(io)->startOfs, arg2, arg3);
-    if (result != arg3) {
+    result = radreadngc(&BINKFILE(io)->fi, BINKFILE(io)->filePos + BINKFILE(io)->startOfs, dest, bytes);
+    if (result != bytes) {
         io->readError = 1;
         CancelReadRequests(io);
     }
@@ -550,7 +550,7 @@ u32 BinkFileReadHeader(BinkIO8011 *io, s32 arg1, s32 arg2, u32 arg3) {
     BINKFILE(io)->bufPos = current;
     remaining = BINKFILE(io)->fileSize - current;
     io->curBufSize = remaining < io->bufSize ? remaining : io->bufSize;
-    intelendian((u32 *)arg2, result);
+    intelendian((u32 *)dest, result);
     return result;
 }
 
@@ -582,7 +582,7 @@ void dosimulate(void *arg0, s32 arg1, s32 arg2) {
 // DVDReadCallback: an async read of the ring finished. Checks the length (a full 0x8000 block, or the rest
 // of the file plus the alignment skip), drops the skip bytes, advances the ring and the counters, then starts
 // the next read unless the reader is suspended.
-static __inline u32 BinkLeft(BinkFile8011 *f) { return f->fileSize - f->filePos; }
+static __inline u32 BinkLeft(BinkFile8011 *file) { return file->fileSize - file->filePos; }
 
 void DVDReadCallback(s32 result, DVDFileInfo *fi) {
     BinkIO8011 *io = ((BinkFile8011 *)fi)->io;
@@ -836,10 +836,10 @@ void BinkFileSetInfo(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     OSRestoreInterrupts(level);
 }
 
-void BinkFileClose(void *arg0) {
-    CancelReadRequests(arg0);
-    if (*(s32 *)((u8 *)arg0 + 0xB0) == 0) {
-        DVDClose((DVDFileInfo *)((u8 *)arg0 + 0x54));
+void BinkFileClose(void *io_state) {
+    CancelReadRequests(io_state);
+    if (*(s32 *)((u8 *)io_state + 0xB0) == 0) {
+        DVDClose((DVDFileInfo *)((u8 *)io_state + 0x54));
     }
 }
 

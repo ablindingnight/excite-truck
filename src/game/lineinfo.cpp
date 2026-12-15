@@ -52,24 +52,24 @@ char* ExtractFilenameFromPath(char* buf, s32 n, const char* src) {
     return p;
 }
 
-void InitializeLineParams(LineParams* p) {
-    p->minT = 0.5f;
-    p->maxT = 1.5f;
-    p->minDist = 13.0f;
-    p->curvDist = 60.0f;
-    p->curvT = 0.0f;
+void InitializeLineParams(LineParams* params) {
+    params->minT = 0.5f;
+    params->maxT = 1.5f;
+    params->minDist = 13.0f;
+    params->curvDist = 60.0f;
+    params->curvT = 0.0f;
 }
 
-void ParseLookaheadParams(LineParams* p, ValueNode* node) {
-    ValueNode* n;
-    InitializeLineParams(p);
-    n = node->FindChild("lookahead");
-    if (n) {
-        p->minT = n->GetFloat("min_t", p->minT);
-        p->maxT = n->GetFloat("max_t", p->maxT);
-        p->minDist = n->GetFloat("min_dist", p->minDist);
-        p->curvDist = n->GetFloat("curv_dist", p->curvDist);
-        p->curvT = n->GetFloat("curv_t", p->curvT);
+void ParseLookaheadParams(LineParams* params, ValueNode* node) {
+    ValueNode* lookahead;
+    InitializeLineParams(params);
+    lookahead = node->FindChild("lookahead");
+    if (lookahead) {
+        params->minT = lookahead->GetFloat("min_t", params->minT);
+        params->maxT = lookahead->GetFloat("max_t", params->maxT);
+        params->minDist = lookahead->GetFloat("min_dist", params->minDist);
+        params->curvDist = lookahead->GetFloat("curv_dist", params->curvDist);
+        params->curvT = lookahead->GetFloat("curv_t", params->curvT);
     }
 }
 
@@ -88,7 +88,7 @@ LineInfo* CreateLineInfo(ValueNode* node, const char* name) {
     return li;
 }
 
-void fn_8013BF3C(LineParams* p) { InitializeLineParams(p); }
+void fn_8013BF3C(LineParams* params) { InitializeLineParams(params); }
 
 LineInfo* CreateLineInfoStruct(const char* name) {
     LineInfo* li = new ("LineInfo") LineInfo;
@@ -104,12 +104,12 @@ void fn_8013BFE4(LineInfo* li) {}
 
 }  // extern "C"
 
-static inline LineCacheEntry* CacheAdd(LineInfo* li, Name64 n) {
-    LineCacheEntry* e = &gLineInfoCache.e[gLineInfoCache.count++];
-    e->info = li;
-    e->name = n;
-    e->refs = 0;
-    return e;
+static inline LineCacheEntry* CacheAdd(LineInfo* line_info, Name64 name) {
+    LineCacheEntry* entry = &gLineInfoCache.e[gLineInfoCache.count++];
+    entry->info = line_info;
+    entry->name = name;
+    entry->refs = 0;
+    return entry;
 }
 
 extern "C" {
@@ -164,15 +164,15 @@ LineInfo* GetLineInfoByName(const char* full) {
     return 0;
 }
 
-static inline void ReleaseLine(LineInfo* li) {
+static inline void ReleaseLine(LineInfo* line_info) {
     int i;
     for (i = 0; i < gLineInfoCache.count; i++) {
-        if (gLineInfoCache.e[i].info == li) {
+        if (gLineInfoCache.e[i].info == line_info) {
             if (--gLineInfoCache.e[i].refs == 0) {
-                if (li->extra) {
-                    MemFreeType1(li->extra);
+                if (line_info->extra) {
+                    MemFreeType1(line_info->extra);
                 }
-                delete li;
+                delete line_info;
                 gLineInfoCache.e[i] = gLineInfoCache.e[--gLineInfoCache.count];
             }
             return;
@@ -180,8 +180,8 @@ static inline void ReleaseLine(LineInfo* li) {
     }
 }
 
-void FreeLineInfo(LineInfo* li) {
-    ReleaseLine(li);
+void FreeLineInfo(LineInfo* line_info) {
+    ReleaseLine(line_info);
 }
 
 }  // extern "C"

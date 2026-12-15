@@ -36,12 +36,12 @@ void ShutdownMixer(int destroy);
 
 
 class GameSound;
-extern "C" void RouteSoundToPlayer(GameSound* s, s32 player, int on);
+extern "C" void RouteSoundToPlayer(GameSound* sound, s32 player, int on);
 
 class SoundDash : public Sound2D {
 public:
     SoundDash(const char* name, int cls, s32 player, int on);
-    virtual void Update(Listener* l, int n);
+    virtual void Update(Listener* listeners, int n);
     virtual void PreUpdate(Listener* l, int n);
 
     bool heard;  // offset 0x6E
@@ -100,7 +100,7 @@ void Mixer::LoadSamples(int a) {}
 
 void Mixer::CacheSample(int a, int b) {}
 
-extern "C" void LoadSoundPackage(int a) { GetMixerByIndex(GetCurrentMixerIndex())->LoadPackage((void*)a); }
+extern "C" void LoadSoundPackage(int package) { GetMixerByIndex(GetCurrentMixerIndex())->LoadPackage((void*)package); }
 
 void Mixer::LoadPackage(void* a) {}
 
@@ -112,7 +112,7 @@ extern "C" {
 
 void SetSoundListenerCount(s32 n) { gSoundManagerPtr->SetListenerCount(n); }
 
-void SetSoundListener(const Listener& l, int i) { gSoundManagerPtr->SetListener(l, i); }
+void SetSoundListener(const Listener& listener, int i) { gSoundManagerPtr->SetListener(listener, i); }
 
 const char* GetSoundClassName(int cls) {
     const char* names[10] = {
@@ -165,7 +165,7 @@ GameSound::~GameSound(void) {
     }
 }
 
-extern "C" void RouteSoundToPlayer(GameSound* s, s32 player, int on) {
+extern "C" void RouteSoundToPlayer(GameSound* sound, s32 player, int on) {
     int idx = -1;
     for (int i = 0; i < gSoundPlayerCount; i++) {
         if (player == gSoundPlayerIds[i]) {
@@ -174,20 +174,20 @@ extern "C" void RouteSoundToPlayer(GameSound* s, s32 player, int on) {
         }
     }
     if (idx >= 0 && on) {
-        s->maskDirty = 1;
-        s->mask = 1 << idx;
+        sound->maskDirty = 1;
+        sound->mask = 1 << idx;
     } else {
-        s->mask = 0;
-        s->maskDirty = 1;
+        sound->mask = 0;
+        sound->maskDirty = 1;
     }
 }
 
-extern "C" void UpdateSoundActive(GameSound* s, Listener* l, int n) {
-    int music = s->cls == 0;
-    int on = s->playing && (s->volume > 0.05f || music);
-    s->active = on;
+extern "C" void UpdateSoundActive(GameSound* sound, Listener* listeners, int n) {
+    int music = sound->cls == 0;
+    int on = sound->playing && (sound->volume > 0.05f || music);
+    sound->active = on;
     if (on) {
-        s->PreUpdate(l, n);
+        sound->PreUpdate(listeners, n);
     }
 }
 
@@ -195,51 +195,51 @@ void GameSound::PreUpdate(Listener* l, int n) {}
 
 /* Helper name unproven */
 
-extern "C" void UpdateGameSound(GameSound* s, Listener* l, int n) {
-    int state = s->dev->State();
-    s->playing = 1;
+extern "C" void UpdateGameSound(GameSound* sound, Listener* listeners, int n) {
+    int state = sound->dev->State();
+    sound->playing = 1;
     switch (state) {
     case 1:
-        if (s->stop) {
-            s->dev->Stop();
-        } else if (s->paused) {
-            s->dev->Pause();
-        } else if (s->restart) {
-            s->restart = 0;
-            s->dev->Stop();
+        if (sound->stop) {
+            sound->dev->Stop();
+        } else if (sound->paused) {
+            sound->dev->Pause();
+        } else if (sound->restart) {
+            sound->restart = 0;
+            sound->dev->Stop();
         }
         break;
     case 3:
-        if (s->start && (!DbgFlag(0x200) || s->cls == 0)) {
-            s->start = 0;
-            if (s->loop) {
-                s->dev->PlayLooped();
+        if (sound->start && (!DbgFlag(0x200) || sound->cls == 0)) {
+            sound->start = 0;
+            if (sound->loop) {
+                sound->dev->PlayLooped();
             } else {
-                s->dev->Play();
+                sound->dev->Play();
             }
         } else {
-            s->playing = 0;
+            sound->playing = 0;
         }
-        if (s->paused) {
-            s->dev->Pause();
+        if (sound->paused) {
+            sound->dev->Pause();
         }
         break;
     case 2:
-        if (!s->paused) {
-            if (s->stop) {
-                s->dev->Stop();
+        if (!sound->paused) {
+            if (sound->stop) {
+                sound->dev->Stop();
             } else {
-                s->dev->Resume();
+                sound->dev->Resume();
             }
         }
         break;
     }
-    if (s->event) {
-        s->dev->Event(&s->event);
-        s->event = 0;
+    if (sound->event) {
+        sound->dev->Event(&sound->event);
+        sound->event = 0;
     }
-    if (!s->paused) {
-        s->Update(l, n);
+    if (!sound->paused) {
+        sound->Update(listeners, n);
     }
 }
 
@@ -264,7 +264,7 @@ void Sound::vf48(f32 v) {}
 
 void Sound::vf44(f32 v) {}
 
-void GameSound::Update(Listener* l, int n) {
+void GameSound::Update(Listener* listeners, int n) {
     if (volumeDirty) {
         volumeDirty = 0;
         dev->SetVolume(volume);
@@ -277,7 +277,7 @@ void GameSound::Update(Listener* l, int n) {
         maskDirty = 0;
         dev->SetRemotes(mask);
     }
-    Apply(l, n);
+    Apply(listeners, n);
 }
 
 void Sound::SetRemotes(u32 mask) {}
@@ -301,10 +301,10 @@ void Sound3D::operator delete(void* p) {
     }
 }
 
-static f32 Attenuation(const ValVec3* d, f32 radius) {
-    f32 front = 0.75f * d->z;
+static f32 Attenuation(const ValVec3* listener_offset, f32 radius) {
+    f32 front = 0.75f * listener_offset->z;
     f32 ahead = (0.0f > front) ? 0.0f : front;
-    f32 dist = PSVECMag(d) - ahead;
+    f32 dist = PSVECMag(listener_offset) - ahead;
     return radius / ((dist > radius) ? dist : radius);
 }
 
@@ -314,13 +314,13 @@ static inline void Sub(ValVec3* out, const ValVec3& a, const ValVec3& b) {
     out->z = a.z - b.z;
 }
 
-void Sound3D::PreUpdate(Listener* l, int n) {
+void Sound3D::PreUpdate(Listener* listeners, int n) {
     audible = 0;
     gain = 0.0f;
     if (active) {
-        Listener* p = l;
-        for (int i = 0; i < n; p++, i++) {
-            ValMatrix* m = p->mtx;
+        Listener* listener = listeners;
+        for (int i = 0; i < n; listener++, i++) {
+            ValMatrix* m = listener->mtx;
             ValVec3 d;
             Sub(&d, *pos, m->origin);
             f32 nx = Dot3(d.x, m->basis.x.x, d.y, m->basis.x.y, d.z, m->basis.x.z);
@@ -345,29 +345,29 @@ void Sound3D::PreUpdate(Listener* l, int n) {
     }
 }
 
-void Sound3D::Update(Listener* l, int n) {
+void Sound3D::Update(Listener* listeners, int n) {
     int i;
     if (audible) {
         if (dev->Has3D()) {
-            GameSound::Update(l, n);
+            GameSound::Update(listeners, n);
             dev->Set3D(vel, pos);
         } else {
-            Apply(l, n);
+            Apply(listeners, n);
             dev->SetVolume(gain);
             if (playing) {
                 f32 wsum = 0.0f;
                 f32 pan = 0.0f;
                 f32 depth = 0.0f;
                 f32 doppler = 0.0f;
-                for (i = 0; i < n; l++, i++) {
-                    ValVec3 lp = l->mtx->origin;
-                    ValVec3 lv = *l->vel;
+                for (i = 0; i < n; listeners++, i++) {
+                    ValVec3 listener_position = listeners->mtx->origin;
+                    ValVec3 listener_velocity = *listeners->vel;
                     ValVec3 d;
-                    Sub(&d, *pos, lp);
+                    Sub(&d, *pos, listener_position);
                     f32 dist = PSVECMag(&d);
                     if (dist > 0.1f) {
                         f32 w = 1.0f / dist;
-                        const ValVec3* right = &l->mtx->basis.x;
+                        const ValVec3* right = &listeners->mtx->basis.x;
                         d.x *= w;
                         d.y *= w;
                         d.z *= w;
@@ -377,13 +377,13 @@ void Sound3D::Update(Listener* l, int n) {
                             p *= dist / 1.5f;
                         }
                         pan += p * w;
-                        f32 q = PSVECDotProduct(&d, &l->mtx->basis.z);
+                        f32 q = PSVECDotProduct(&d, &listeners->mtx->basis.z);
                         if (dist < 1.5f) {
                             q = 1.0f + (dist / 1.5f) * (q - 1.0f);
                         }
                         depth += q * w;
                         ValVec3 rv;
-                        Sub(&rv, *vel, lv);
+                        Sub(&rv, *vel, listener_velocity);
                         f32 r = 339.97f / (339.97f + PSVECDotProduct(&rv, &d));
                         doppler += r * w;
                     }
@@ -431,8 +431,8 @@ Sound2D::Sound2D(const char* name, int cls) : GameSound(name, cls) {
     length = dev ? dev->GetLength() : 0.0f;
 }
 
-void Sound2D::Update(Listener* l, int n) {
-    GameSound::Update(l, n);
+void Sound2D::Update(Listener* listeners, int n) {
+    GameSound::Update(listeners, n);
     if (panDirty) {
         panDirty = 0;
         dev->SetPan(pan);
@@ -448,25 +448,25 @@ SoundDash::SoundDash(const char* name, int cls, s32 player, int on) : Sound2D(na
     RouteSoundToPlayer(this, player, on);
 }
 
-void SoundDash::PreUpdate(Listener* __restrict l, int n) {
+void SoundDash::PreUpdate(Listener* __restrict listeners, int n) {
     heard = false;
     for (int i = 0; i < n; i++) {
-        heard |= l[i].id == player;
+        heard |= listeners[i].id == player;
     }
     active = (active & heard) != 0;
 }
 
-void SoundDash::Update(Listener* l, int n) { Sound2D::Update(l, n); }
+void SoundDash::Update(Listener* listeners, int n) { Sound2D::Update(listeners, n); }
 
 extern "C" {
 
 SoundDash* CreateSoundDash(const char* name, int cls, s32 player, int on) {
-    SoundDash* s = new ("SoundDash") SoundDash(name, cls, player, on);
-    if (s && !s->dev) {
-        delete s;
+    SoundDash* sound = new ("SoundDash") SoundDash(name, cls, player, on);
+    if (sound && !sound->dev) {
+        delete sound;
         return NULL;
     }
-    return s;
+    return sound;
 }
 
 Sound3D* Create3DSound(const char* name, int cls, ValVec3* vel, ValVec3* pos) {
@@ -500,7 +500,7 @@ Sound2D* CreateSound2DInPlace(const char* name, int cls, void* mem, int) {
     return NULL;
 }
 
-void DestroyGameSound(GameSound* s) { s->~GameSound(); }
+void DestroyGameSound(GameSound* sound) { sound->~GameSound(); }
 
 void LogSoundGrabFailure(const char* name) { DebugPrint("sound: %08d: grab failed (%s)", ++gSoundGrabFailures, name); }
 

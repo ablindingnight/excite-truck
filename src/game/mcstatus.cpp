@@ -73,8 +73,8 @@ public:
 // The save progress bar ("mem_bar.art").
 class MemBar : public MenuState {
 public:
-    MemBar(f32 f) {
-        frac = f;
+    MemBar(f32 fraction) {
+        frac = fraction;
         art = gArtGet("mem_bar.art");
     }
     virtual ~MemBar(void) {
@@ -137,7 +137,7 @@ public:
     virtual void Open(void);
     virtual void Close(void);
     virtual int Setup(const McDialogCfg* cfg);
-    virtual void ShowMsg(const McMsg* m);
+    virtual void ShowMsg(const McMsg* message);
     virtual ~MemCardDialogBg(void) {}
 
     u8* image;   // offset 0x4
@@ -161,7 +161,7 @@ public:
     virtual void Open(void);
     virtual void Close(void);
     virtual int Setup(const McDialogCfg* cfg);
-    virtual void ShowMsg(const McMsg* m);
+    virtual void ShowMsg(const McMsg* message);
     virtual ~MemCardDialogMgr(void);
 
     MemCardDialogBg bg;  // offset 0x4
@@ -391,7 +391,7 @@ inline int MemCardDialogBg::Setup(const McDialogCfg* cfg) {
 
 
 /* Helper name unproven */
-static inline void DrawDialog(MemCardDialogBg* bg, const McMsg* m, char*& p, int& n, f32& y, f32& frac) {
+static inline void DrawDialog(MemCardDialogBg* bg, const McMsg* message, char*& p, int& n, f32& y, f32& frac) {
     f32 w;
     char dots[0x40];
     PlainValMatrix cam;
@@ -416,8 +416,8 @@ static inline void DrawDialog(MemCardDialogBg* bg, const McMsg* m, char*& p, int
         DrawFilledRect(0, 0, (int)w, (int)h, 0xFF000000);
         End2DDraw();
     }
-    const char* msg = m->text;
-    const char* title = m->title;
+    const char* msg = message->text;
+    const char* title = message->title;
     y = 145.0f;
     if (strlen(title)) {
         DrawColoredText(title, bg->font, 2.0f + bg->fade, y - 2.0f, 0xFF000000, 0xC, 1.0f, 0.0f, 1.0f);
@@ -468,7 +468,7 @@ static inline void DrawDialog(MemCardDialogBg* bg, const McMsg* m, char*& p, int
         }
         y -= 20.0f;
     }
-    frac = m->frac;
+    frac = message->frac;
     if (!(FAbs(frac) <= __float_epsilon[0])) {
         strcpy(dots, "");
         for (n = 0; n < (int)(30.0f * frac); n++) {
@@ -482,12 +482,12 @@ static inline void DrawDialog(MemCardDialogBg* bg, const McMsg* m, char*& p, int
 }
 
 // Draws the plain dialog and its progress dots.
-inline void MemCardDialogBg::ShowMsg(const McMsg* m) {
+inline void MemCardDialogBg::ShowMsg(const McMsg* message) {
     char* p;
     int n;
     f32 y;
     f32 frac;
-    DrawDialog(this, m, p, n, y, frac);
+    DrawDialog(this, message, p, n, y, frac);
 }
 
 inline void MemCardDialogMgr::Open(void) {
@@ -510,15 +510,15 @@ inline void MemCardDialogMgr::Close(void) {
 extern "C" inline void SetupMemCardMenuItems(void);
 
 // Shows a memory card message with its progress bar (on the plain background without the layout).
-inline void MemCardDialogMgr::ShowMsg(const McMsg* m) {
+inline void MemCardDialogMgr::ShowMsg(const McMsg* message) {
     if (!layout) {
-        bg.ShowMsg(m);
+        bg.ShowMsg(message);
         return;
     }
-    MemBar bar(m->frac);
+    MemBar bar(message->frac);
     MenuItem items[] = {
-        MenuItem("#title", m->title, CaptionContext(strlen(m->title))),
-        MenuItem("#msg", m->text, CaptionContext(strlen(m->text))),
+        MenuItem("#title", message->title, CaptionContext(strlen(message->title))),
+        MenuItem("#msg", message->text, CaptionContext(strlen(message->text))),
         MenuItem("progress", 5, &bar, 0, 0),
         sMenuEnd,
     };

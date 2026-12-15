@@ -91,59 +91,59 @@ void FreeDamageInfo(void) {
 
 void InitializeDamageSlots(void) {
     for (int i = 0; i < 8; i++) {
-        DmgCar* c = &gDamageCarInfo[i];
+        DmgCar* car_info = &gDamageCarInfo[i];
         for (int j = 0; j < 4; j++) {
-            c->slots[j].id = -1;
-            c->slots[j].amount = 0.0f;
-            c->slots[j].age = 0.0f;
+            car_info->slots[j].id = -1;
+            car_info->slots[j].amount = 0.0f;
+            car_info->slots[j].age = 0.0f;
         }
     }
 }
 
 void UpdateDamageSlots(void) {
     for (int i = 0; i < 8; i++) {
-        DmgCar* c = &gDamageCarInfo[i];
+        DmgCar* car_info = &gDamageCarInfo[i];
         for (int j = 0; j < 4; j++) {
-            DmgInfoSlot* s = &c->slots[j];
-            if (s->id >= 0) {
-                s->age += 0.016683351f;
-                if (s->age > 1.5f) {
-                    s->id = -1;
-                } else if (s->age > 0.5f) {
-                    f32 a = s->amount - 0.5f * 0.016683351f;
+            DmgInfoSlot* slot = &car_info->slots[j];
+            if (slot->id >= 0) {
+                slot->age += 0.016683351f;
+                if (slot->age > 1.5f) {
+                    slot->id = -1;
+                } else if (slot->age > 0.5f) {
+                    f32 a = slot->amount - 0.5f * 0.016683351f;
                     if (0.0f > a) {
                         a = 0.0f;
                     }
-                    s->amount = a;
+                    slot->amount = a;
                 }
             }
         }
     }
 }
 
-void FillDamageInfo(DmgRace* r) {
-    DmgInfoSlot* s;
-    DmgOut* o;
-    for (int i = 0; i < r->numPlayers; i++) {
-        DmgPlayer* p = &r->players[i];
-        o = p->out;
-        s = gDamageCarInfo[p->car].slots;
-        for (int j = 0; j < 4; j++, s++, o++) {
-            o->id = s->id;
-            o->age = s->age;
-            o->amount = s->amount;
-            if (o->id >= 0) {
-                RaceCarRec* race_car = GetRaceCarRec(o->id);
-                o->x8 = race_car->damage;
-                o->xC = race_car->display_damage;
-                o->x14 = race_car->damage_state;
+void FillDamageInfo(DmgRace* race) {
+    DmgInfoSlot* slot;
+    DmgOut* out_slot;
+    for (int i = 0; i < race->numPlayers; i++) {
+        DmgPlayer* player = &race->players[i];
+        out_slot = player->out;
+        slot = gDamageCarInfo[player->car].slots;
+        for (int j = 0; j < 4; j++, slot++, out_slot++) {
+            out_slot->id = slot->id;
+            out_slot->age = slot->age;
+            out_slot->amount = slot->amount;
+            if (out_slot->id >= 0) {
+                RaceCarRec* race_car = GetRaceCarRec(out_slot->id);
+                out_slot->x8 = race_car->damage;
+                out_slot->xC = race_car->display_damage;
+                out_slot->x14 = race_car->damage_state;
             } else {
-                o->x8 = 0.0f;
-                o->x14 = 0;
+                out_slot->x8 = 0.0f;
+                out_slot->x14 = 0;
             }
         }
     }
-    FillTrailerDamageEntries(r);
+    FillTrailerDamageEntries(race);
 }
 
 }  // extern "C"

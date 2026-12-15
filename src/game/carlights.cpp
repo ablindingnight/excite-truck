@@ -77,10 +77,10 @@ extern "C" {
 void AddCarEfxLight(LightSet* s, EfxInfo* model, const char* name, ValVec3 color, int unused, Vec off, f32 rad);
 
 void InitializeCarLights(void) {
-    LightSet* s = gCarLightSets;
+    LightSet* light_set = gCarLightSets;
     int i;
-    for (i = 0; i < GetEfxCarCount(); s++, i++) {
-        s->count = 0;
+    for (i = 0; i < GetEfxCarCount(); light_set++, i++) {
+        light_set->count = 0;
     }
     gCarLightsTexture = LoadTextureByName("lights.tex", 0);
     gCarGlowTexture = LoadTextureByName("glowz.tex", 0);
@@ -133,9 +133,9 @@ void DrawCarLights(void);
 
 void DrawCarLightEffects(int) { DrawCarLights(); }
 
-void DrawCarLightQuad(const Vec* p, const Vec* r, const Vec* u, f32 w, f32 h, u32 color, s32 type) {
+void DrawCarLightQuad(const Vec* center, const Vec* right, const Vec* up, f32 w, f32 h, u32 color, s32 type) {
     QuadIdx idx = gCarLightQuadIndices;
-    LightVtx v[4];
+    LightVtx vertices[4];
     // PROVISIONAL coupled source reconstruction; every scalar and seed is consumed.
     f32 negativeHeight;
     f32 lowerRightZ;
@@ -177,88 +177,88 @@ void DrawCarLightQuad(const Vec* p, const Vec* r, const Vec* u, f32 w, f32 h, u3
     f32 negativeWidth;
     f32 leftEdgeX;
     negativeWidth = -w;
-    rightAxisX = r->x;
-    rightAxisY = r->y;
+    rightAxisX = right->x;
+    rightAxisY = right->y;
     leftScaledX = rightAxisX * negativeWidth;
     leftScaledY = rightAxisY * negativeWidth;
-    rightAxisZ = r->z;
-    centerZ = p->z;
+    rightAxisZ = right->z;
+    centerZ = center->z;
     rightAxisX *= w;
     leftScaledZ = rightAxisZ * negativeWidth;
     leftEdgeZ = centerZ + leftScaledZ;
-    v[0].pos.z = leftEdgeZ;
+    vertices[0].pos.z = leftEdgeZ;
     rightAxisY *= w;
     rightScaledZ = rightAxisZ * w;
     rightEdgeZ = centerZ + rightScaledZ;
     negativeHeight = -h;
-    upAxisY = u->y;
-    centerX = p->x;
+    upAxisY = up->y;
+    centerX = center->x;
     leftEdgeX = centerX + leftScaledX;
-    centerY = p->y;
+    centerY = center->y;
     leftEdgeY = centerY + leftScaledY;
-    v[0].pos.y = leftEdgeY;
-    v[0].pos.x = leftEdgeX;
-    upAxisX = u->x;
+    vertices[0].pos.y = leftEdgeY;
+    vertices[0].pos.x = leftEdgeX;
+    upAxisX = up->x;
     rightEdgeX = centerX + rightAxisX;
     upperOffsetY = upAxisY * h;
-    v[1].pos.x = rightEdgeX;
-    upAxisZ = u->z;
+    vertices[1].pos.x = rightEdgeX;
+    upAxisZ = up->z;
     rightEdgeY = centerY + rightAxisY;
     upperOffsetZ = upAxisZ * h;
-    upperLeftZ = v[0].pos.z + upperOffsetZ;
+    upperLeftZ = vertices[0].pos.z + upperOffsetZ;
     upperOffsetX = upAxisX * h;
-    upperRightX = v[1].pos.x + upperOffsetX;
+    upperRightX = vertices[1].pos.x + upperOffsetX;
     lowerOffsetX = upAxisX * negativeHeight;
     lowerOffsetY = upAxisY * negativeHeight;
     lowerOffsetZ = upAxisZ * negativeHeight;
-    v[1].pos.y = rightEdgeY;
-    upperRightY = v[1].pos.y + upperOffsetY;
-    v[1].pos.z = rightEdgeZ;
-    v[2].pos.x = v[0].pos.x;
-    lowerLeftX = v[2].pos.x + lowerOffsetX;
-    upperLeftX = v[0].pos.x + upperOffsetX;
-    upperLeftY = v[0].pos.y + upperOffsetY;
-    upperRightZ = v[1].pos.z + upperOffsetZ;
-    v[2].pos.y = v[0].pos.y;
-    lowerLeftY = v[2].pos.y + lowerOffsetY;
-    v[2].pos.z = v[0].pos.z;
-    lowerLeftZ = v[2].pos.z + lowerOffsetZ;
-    v[3].pos.x = v[1].pos.x;
-    lowerRightX = v[3].pos.x + lowerOffsetX;
-    v[3].pos.y = v[1].pos.y;
-    lowerRightY = v[3].pos.y + lowerOffsetY;
-    v[3].pos.z = v[1].pos.z;
-    lowerRightZ = v[3].pos.z + lowerOffsetZ;
-    v[0].pos.x = upperLeftX;
-    v[0].pos.y = upperLeftY;
-    v[0].pos.z = upperLeftZ;
-    v[1].pos.x = upperRightX;
-    v[1].pos.y = upperRightY;
-    v[1].pos.z = upperRightZ;
-    v[2].pos.x = lowerLeftX;
-    v[2].pos.y = lowerLeftY;
-    v[2].pos.z = lowerLeftZ;
-    v[3].pos.x = lowerRightX;
-    v[3].pos.y = lowerRightY;
-    v[3].pos.z = lowerRightZ;
-    v[3].color = color;
-    v[2].color = color;
-    v[1].color = color;
-    v[0].color = color;
+    vertices[1].pos.y = rightEdgeY;
+    upperRightY = vertices[1].pos.y + upperOffsetY;
+    vertices[1].pos.z = rightEdgeZ;
+    vertices[2].pos.x = vertices[0].pos.x;
+    lowerLeftX = vertices[2].pos.x + lowerOffsetX;
+    upperLeftX = vertices[0].pos.x + upperOffsetX;
+    upperLeftY = vertices[0].pos.y + upperOffsetY;
+    upperRightZ = vertices[1].pos.z + upperOffsetZ;
+    vertices[2].pos.y = vertices[0].pos.y;
+    lowerLeftY = vertices[2].pos.y + lowerOffsetY;
+    vertices[2].pos.z = vertices[0].pos.z;
+    lowerLeftZ = vertices[2].pos.z + lowerOffsetZ;
+    vertices[3].pos.x = vertices[1].pos.x;
+    lowerRightX = vertices[3].pos.x + lowerOffsetX;
+    vertices[3].pos.y = vertices[1].pos.y;
+    lowerRightY = vertices[3].pos.y + lowerOffsetY;
+    vertices[3].pos.z = vertices[1].pos.z;
+    lowerRightZ = vertices[3].pos.z + lowerOffsetZ;
+    vertices[0].pos.x = upperLeftX;
+    vertices[0].pos.y = upperLeftY;
+    vertices[0].pos.z = upperLeftZ;
+    vertices[1].pos.x = upperRightX;
+    vertices[1].pos.y = upperRightY;
+    vertices[1].pos.z = upperRightZ;
+    vertices[2].pos.x = lowerLeftX;
+    vertices[2].pos.y = lowerLeftY;
+    vertices[2].pos.z = lowerLeftZ;
+    vertices[3].pos.x = lowerRightX;
+    vertices[3].pos.y = lowerRightY;
+    vertices[3].pos.z = lowerRightZ;
+    vertices[3].color = color;
+    vertices[2].color = color;
+    vertices[1].color = color;
+    vertices[0].color = color;
     if (type >= 0) {
         f32 s0 = (type % 2) / 2.0f;
         f32 t0 = type / 2;
-        v[0].s = v[2].s = s0;
-        v[1].s = v[3].s = 0.5f + s0;
-        v[0].t = v[1].t = t0;
-        v[2].t = v[3].t = 1.0f + t0;
+        vertices[0].s = vertices[2].s = s0;
+        vertices[1].s = vertices[3].s = 0.5f + s0;
+        vertices[0].t = vertices[1].t = t0;
+        vertices[2].t = vertices[3].t = 1.0f + t0;
     } else {
-        v[0].s = v[2].s = 0.0f;
-        v[1].s = v[3].s = 1.0f;
-        v[0].t = v[1].t = 0.0f;
-        v[2].t = v[3].t = 1.0f;
+        vertices[0].s = vertices[2].s = 0.0f;
+        vertices[1].s = vertices[3].s = 1.0f;
+        vertices[0].t = vertices[1].t = 0.0f;
+        vertices[2].t = vertices[3].t = 1.0f;
     }
-    mrDrawIndexedColorTriangles(v, 4, idx.i, 6);
+    mrDrawIndexedColorTriangles(vertices, 4, idx.i, 6);
 }
 
 void DrawCarLights(void) {
@@ -266,33 +266,33 @@ void DrawCarLights(void) {
     const VecMatrix* cam = GetCameraMatrix();
     Vec right = cam->basis[0];
     Vec up = cam->basis[1];
-    LightSet* s;
+    LightSet* light_set;
     LightCar* car;
     int i;
     BeginTexturedDrawWorld(gCarLightsTexture);
     for (i = 0; i < GetEfxCarCount(); i++) {
-        s = &gCarLightSets[i];
+        light_set = &gCarLightSets[i];
         car = GetEfxCar(i);
         if (GetSquaredDistanceToCamera(&car->pos) * GetViewAspectScale(-1) > maxDist || (car->flags & 8)) {
             continue;
         }
         const Vec* axes = car->axes;
-        for (int j = 0; j < s->count; j++) {
-            CarLight* l = &s->lights[j];
-            Vec p;
-            MulVec(&p, &l->frame->origin, axes);
-            p.x = p.x + car->pos.x;
-            p.y = p.y + car->pos.y;
-            p.z = p.z + car->pos.z;
+        for (int j = 0; j < light_set->count; j++) {
+            CarLight* light = &light_set->lights[j];
+            Vec position;
+            MulVec(&position, &light->frame->origin, axes);
+            position.x = position.x + car->pos.x;
+            position.y = position.y + car->pos.y;
+            position.z = position.z + car->pos.z;
             Vec d;
             const Vec& eye = cam->origin;
-            d.x = p.x - eye.x;
-            d.y = p.y - eye.y;
-            d.z = p.z - eye.z;
+            d.x = position.x - eye.x;
+            d.y = position.y - eye.y;
+            d.z = position.z - eye.z;
             if (PSVECDotProduct(&d, &d) > 0.1f) {
                 PSVECNormalize(&d, &d);
                 Vec dir;
-                MulVec(&dir, &l->off, axes);
+                MulVec(&dir, &light->off, axes);
                 f32 t = PSVECDotProduct(&d, &dir);
                 t = MIN(1.0f, t);
                 t = MAX(t, 0.0f);
@@ -303,50 +303,50 @@ void DrawCarLights(void) {
                 Rotate(&b, axes, 1.0f, 0.0f, 0.0f);
                 int a1 = ClampByte(196.0f * (f32)__fabs(PSVECDotProduct(&d, &a)));
                 int a2 = ClampByte(196.0f * (f32)__fabs(PSVECDotProduct(&d, &b)));
-                u32 c1 = ARGB(a1, l->r, l->g, l->b);
-                u32 c2 = ARGB(a2, l->r, l->g, l->b);
+                u32 c1 = ARGB(a1, light->r, light->g, light->b);
+                u32 c2 = ARGB(a2, light->r, light->g, light->b);
                 Vec e;
                 Vec g;
                 Vec f;
                 Rotate(&e, axes, 1.0f, 0.0f, 0.0f);
                 Rotate(&f, axes, 0.0f, 0.0f, 1.0f);
                 Rotate(&g, axes, 0.0f, 1.0f, 0.0f);
-                DrawCarLightQuad(&p, &e, &g, (l->w + k * l->w) / 2.0f, (l->h + k * l->w) / 2.0f, c1, l->type);
-                DrawCarLightQuad(&p, &f, &g, (l->w + k * l->w) / 2.0f, (l->h + k * l->w) / 2.0f, c2, l->type);
+                DrawCarLightQuad(&position, &e, &g, (light->w + k * light->w) / 2.0f, (light->h + k * light->w) / 2.0f, c1, light->type);
+                DrawCarLightQuad(&position, &f, &g, (light->w + k * light->w) / 2.0f, (light->h + k * light->w) / 2.0f, c2, light->type);
             }
         }
     }
     EndTexturedDraw();
     BeginTexturedDrawWorld(gCarGlowTexture);
     for (i = 0; i < GetEfxCarCount(); i++) {
-        s = &gCarLightSets[i];
+        light_set = &gCarLightSets[i];
         LightCar* car = GetEfxCar(i);
         if (GetSquaredDistanceToCamera(&car->pos) * GetViewAspectScale(-1) > maxDist || (car->flags & 8)) {
             continue;
         }
         const Vec* axes = car->axes;
-        for (int j = 0; j < s->count; j++) {
-            CarLight* l = &s->lights[j];
-            Vec p;
-            MulVec(&p, &l->frame->origin, axes);
-            p.x = p.x + car->pos.x;
-            p.y = p.y + car->pos.y;
-            p.z = p.z + car->pos.z;
+        for (int j = 0; j < light_set->count; j++) {
+            CarLight* light = &light_set->lights[j];
+            Vec position;
+            MulVec(&position, &light->frame->origin, axes);
+            position.x = position.x + car->pos.x;
+            position.y = position.y + car->pos.y;
+            position.z = position.z + car->pos.z;
             Vec d;
             const Vec& eye = cam->origin;
-            d.x = p.x - eye.x;
-            d.y = p.y - eye.y;
-            d.z = p.z - eye.z;
+            d.x = position.x - eye.x;
+            d.y = position.y - eye.y;
+            d.z = position.z - eye.z;
             if (PSVECDotProduct(&d, &d) > 0.1f) {
                 PSVECNormalize(&d, &d);
                 Vec dir;
-                MulVec(&dir, &l->off, axes);
+                MulVec(&dir, &light->off, axes);
                 f32 t = PSVECDotProduct(&d, &dir);
                 t = MIN(1.0f, t);
                 t = MAX(t, 0.0f);
                 f32 k = 1.0f - t;
-                DrawCarLightQuad(&p, &right, &up, (l->w + k * l->w) / 2.0f, (l->h + k * l->h) / 2.0f,
-                            0x80000000 | l->r << 16 | l->g << 8 | l->b, -1);
+                DrawCarLightQuad(&position, &right, &up, (light->w + k * light->w) / 2.0f, (light->h + k * light->h) / 2.0f,
+                            0x80000000 | light->r << 16 | light->g << 8 | light->b, -1);
             }
         }
     }
@@ -354,15 +354,15 @@ void DrawCarLights(void) {
 }
 
 void AddCarLight(LightSet* s, const VecMatrix* frame, const Vec* off, f32 w, f32 h, u32 color, s32 type) {
-    CarLight* l = &s->lights[s->count];
-    l->frame = frame;
-    l->off = *off;
-    l->h = h;
-    l->w = w;
-    l->r = color >> 16;
-    l->g = color >> 8;
-    l->b = color;
-    l->type = type;
+    CarLight* light = &s->lights[s->count];
+    light->frame = frame;
+    light->off = *off;
+    light->h = h;
+    light->w = w;
+    light->r = color >> 16;
+    light->g = color >> 8;
+    light->b = color;
+    light->type = type;
     s->count++;
 }
 
@@ -378,28 +378,28 @@ void AddCarEfxLight(LightSet* s, EfxInfo* model, const char* name, ValVec3 color
     f32 w = rad;
     if (FindEfxCarJoint(model, name, &frame)) {
         ValueNode* node;
-        f32 r;
-        u32 c;
+        f32 radius;
+        u32 packed_color;
         f32 h;
         s32 type;
         if (CheckEffectKeyExists(model, name)) {
             node = FindEffectNode(model, name);
-            const ValVec3& v = node->GetVec3Or("color", def);
-            c = ARGB(0xFF, ClampByte(255.0f * v.x), ClampByte(255.0f * v.y), ClampByte(255.0f * v.z));
-            r = node->GetFloat("rad", rad);
+            const ValVec3& rgb = node->GetVec3Or("color", def);
+            packed_color = ARGB(0xFF, ClampByte(255.0f * rgb.x), ClampByte(255.0f * rgb.y), ClampByte(255.0f * rgb.z));
+            radius = node->GetFloat("rad", rad);
             w = node->GetFloat("width", -1.0f);
             h = node->GetFloat("height", -1.0f);
             if (w <= 0.0f || h <= 0.0f) {
-                h = r;
-                w = r;
+                h = radius;
+                w = radius;
             }
             type = node->GetInt("light_type", 0);
         } else {
-            c = ARGB(0xFF, ClampByte(255.0f * def.x), ClampByte(255.0f * def.y), ClampByte(255.0f * def.z));
+            packed_color = ARGB(0xFF, ClampByte(255.0f * def.x), ClampByte(255.0f * def.y), ClampByte(255.0f * def.z));
             h = rad;
             type = 0;
         }
-        AddCarLight(s, frame, &off, w, h, c, type);
+        AddCarLight(s, frame, &off, w, h, packed_color, type);
     }
 }
 

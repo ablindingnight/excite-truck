@@ -89,11 +89,11 @@ extern "C" {
 void RotateBoneVector(BVec* out, const BVec* in, const ValMatrix* m);
 
 BoneSet* GetModelBoneSet(s32 model) {
-    ModelChunks* d = GetModelInfo(model);
-    for (int i = 0; i < d->count; i++) {
-        u32* c = d->chunks[i];
-        if (*c == 'MRBN') {
-            return (BoneSet*)c;
+    ModelChunks* model_info = GetModelInfo(model);
+    for (int i = 0; i < model_info->count; i++) {
+        u32* chunk = model_info->chunks[i];
+        if (*chunk == 'MRBN') {
+            return (BoneSet*)chunk;
         }
     }
     return 0;
@@ -121,7 +121,7 @@ s32 ComputeBoneTransforms(const BoneSet* set, const Quat* pose, int n, ValMatrix
     Mtx33* product;
     const Bone* bone;
     const Quat* q;
-    ValMatrix* wa;
+    ValMatrix* world_pose;
     ValMatrix local;
     ValMatrix parent;
     Mtx33 rot;
@@ -134,7 +134,7 @@ s32 ComputeBoneTransforms(const BoneSet* set, const Quat* pose, int n, ValMatrix
         rotation = &rot;
         inverse = &m;
         product = &t.basis;
-        for (bone = set->bones, wa = world; i < n; bone++, q++, wa++, i++) {
+        for (bone = set->bones, world_pose = world; i < n; bone++, q++, world_pose++, i++) {
             const Bone* b = bone;
             local = b->rest;
             if (b->parent < 1) {
@@ -154,7 +154,7 @@ s32 ComputeBoneTransforms(const BoneSet* set, const Quat* pose, int n, ValMatrix
             t.origin.y *= -1.0f;
             t.origin.z *= -1.0f;
             MulPose(&a, &t, &local);
-            MulPose(wa, &a, &parent);
+            MulPose(world_pose, &a, &parent);
         }
     }
     world[0].origin.x = pose[0].x;
@@ -178,24 +178,24 @@ s32 UpdateBoneTransforms(const BoneSet* set, const ValMatrix* world, int n, ValM
     if (root) {
         *root = world[0];
     }
-    const Bone* b = set->bones;
-    const ValMatrix* p = world;
+    const Bone* bone = set->bones;
+    const ValMatrix* world_pose = world;
     s32 nd = set->numDest;
-    for (int i = 0; i < n; b++, p++, i++) {
-        s32 d = b->dest;
+    for (int i = 0; i < n; bone++, world_pose++, i++) {
+        s32 d = bone->dest;
         if (d >= 0) {
-            ValMatrix w = *p;
-            Mtx33 l = b->rest.basis;
+            ValMatrix w = *world_pose;
+            Mtx33 l = bone->rest.basis;
             TransposeMat3(&l);
-            ValMatrix* s = &skin[d];
-            Mat3Mul(&s->basis, &w.basis, &l);
+            ValMatrix* skin_pose = &skin[d];
+            Mat3Mul(&skin_pose->basis, &w.basis, &l);
             Vec3Storage tmp;
-            RotateBoneVector(&tmp, &b->rest.origin, s);
-            BVec* t = &s->origin;
-            SubtractVec3(t, &b->rest.origin, &tmp);
-            const BVec* t2 = &s->origin;
+            RotateBoneVector(&tmp, &bone->rest.origin, skin_pose);
+            BVec* t = &skin_pose->origin;
+            SubtractVec3(t, &bone->rest.origin, &tmp);
+            const BVec* t2 = &skin_pose->origin;
             AddVec3(t, t2, &w.origin);
-            SubtractVec3(t, t2, &b->rest.origin);
+            SubtractVec3(t, t2, &bone->rest.origin);
         }
     }
     return NewBoneFrameCmd(0, skin, nd);

@@ -132,7 +132,7 @@ void FreeSkidBuffers(void);
 void ResetSkidSlots(void);
 void CompactSkidStrips(void);
 void DrawSkidType(int i);
-void UpdateSkidMarks(const SkidEntry* e, int n);
+void UpdateSkidMarks(const SkidEntry* car_entry, int n);
 
 void InitSkidMarks(void) {
     if (LoadTerrainSkidData()) {
@@ -274,15 +274,15 @@ void ResetSkidSlots(void) {
     }
 }
 
-void CompactSkidStrip(SkidStrip* s) {
-    SkidPt* end = s->pts + s->n;
+void CompactSkidStrip(SkidStrip* strip) {
+    SkidPt* end = strip->pts + strip->n;
     SkidPt* p;
-    SkidPt* start = s->pts + MAX(s->n - s->len + 2, 0);
+    SkidPt* start = strip->pts + MAX(strip->n - strip->len + 2, 0);
     for (p = start; p < end; p++) {
         p->on = p > start && p->on &&
                 (p->alpha >= 0x100 || p[-1].alpha >= 0x100 || p + 1 >= end || (p[1].on && p[1].alpha >= 0x100));
     }
-    SkidPt* out = s->pts;
+    SkidPt* out = strip->pts;
     for (p = start; p < end; p++) {
         if (p->on || (p + 1 < end && p[1].on)) {
             out->pos = p->pos;
@@ -293,7 +293,7 @@ void CompactSkidStrip(SkidStrip* s) {
             out++;
         }
     }
-    s->n = out - s->pts;
+    strip->n = out - strip->pts;
 }
 
 void CompactSkidStrips(void) {
@@ -319,23 +319,23 @@ void DrawSkidType(int i) {
 }
 
 
-static inline void FillPoint(SkidPt* p, const SkidCar* car, const SkidWheel* w, const SkidType* t) {
+static inline void FillPoint(SkidPt* point, const SkidCar* car, const SkidWheel* wheel, const SkidType* skid_type) {
     Vec side;
-    p->pos.x = w->v0C.x;
-    p->pos.y = w->v0C.y;
-    p->pos.z = w->v0C.z;
-    TScale(&p->d1, &car->vel, 0.1f);
-    PSVECCrossProduct(&car->dir, &w->v18, &side);
-    if (!(w->flags & 8)) {
-        TScale(&p->d2, &side, 0.225f);
+    point->pos.x = wheel->v0C.x;
+    point->pos.y = wheel->v0C.y;
+    point->pos.z = wheel->v0C.z;
+    TScale(&point->d1, &car->vel, 0.1f);
+    PSVECCrossProduct(&car->dir, &wheel->v18, &side);
+    if (!(wheel->flags & 8)) {
+        TScale(&point->d2, &side, 0.225f);
     } else {
-        TScale(&p->d2, &side, 0.025f);
+        TScale(&point->d2, &side, 0.025f);
     }
-    f32 th = t->thresh;
-    f32 slip = w->slip;
-    int a = (int)(65535.0f * (t->bias + t->slope * (slip - MAX(0.0f, th))));
+    f32 th = skid_type->thresh;
+    f32 slip = wheel->slip;
+    int a = (int)(65535.0f * (skid_type->bias + skid_type->slope * (slip - MAX(0.0f, th))));
     a = MAX(a, 0);
-    p->alpha = MIN(a, 0xFFFF);
+    point->alpha = MIN(a, 0xFFFF);
 }
 
 // Inline boundary supported by MWCC register allocation: pasted plainly, s is numbered first (38 rows off);
@@ -378,14 +378,14 @@ static inline void Start_hm(SkidType* t, int idx, SkidCar* car, SkidWheel* w) {
     t->total += 2;
 }
 
-void UpdateWheelSkid(const SkidEntry* e, int wi, f32 now) {
+void UpdateWheelSkid(const SkidEntry* car_entry, int wi, f32 now) {
     SkidWheel* w;
     int type;
     SkidSlot* slot;
     SkidType* t;
-    SkidCar* car = e->car;
+    SkidCar* car = car_entry->car;
     w = &car->wheels[wi];
-    int idx = wi + e->index * 4;
+    int idx = wi + car_entry->index * 4;
     slot = &gSkidWheelSlots[idx];
     if (w->terrain < 8 && (type = gTerrainSkidTypes[w->terrain]) >= 0) {
         t = &gSkidTypes[type];
@@ -413,24 +413,24 @@ void UpdateWheelSkid(const SkidEntry* e, int wi, f32 now) {
     }
 }
 
-void UpdateSkidMarks(const SkidEntry* e, int n) {
+void UpdateSkidMarks(const SkidEntry* car_entry, int n) {
     if ((f32)__fabs(GetWorldFrameTime()) <= __float_epsilon[0]) {
         return;
     }
     f32 maxd = 40000.0f;
     f32 now = GetWorldTime();
-    for (int i = 0; i < n; i++, e++) {
-        if (e->dist < maxd && e->car->surface == gCarLastSurfaces[e->index] && e->active) {
+    for (int i = 0; i < n; i++, car_entry++) {
+        if (car_entry->dist < maxd && car_entry->car->surface == gCarLastSurfaces[car_entry->index] && car_entry->active) {
             for (int w = 0; w < 4; w++) {
-                UpdateWheelSkid(e, w, now);
+                UpdateWheelSkid(car_entry, w, now);
             }
         } else {
-            gSkidWheelSlots[e->index * 4 + 0].type = -1;
-            gSkidWheelSlots[e->index * 4 + 1].type = -1;
-            gSkidWheelSlots[e->index * 4 + 2].type = -1;
-            gSkidWheelSlots[e->index * 4 + 3].type = -1;
+            gSkidWheelSlots[car_entry->index * 4 + 0].type = -1;
+            gSkidWheelSlots[car_entry->index * 4 + 1].type = -1;
+            gSkidWheelSlots[car_entry->index * 4 + 2].type = -1;
+            gSkidWheelSlots[car_entry->index * 4 + 3].type = -1;
         }
-        gCarLastSurfaces[e->index] = e->car->surface;
+        gCarLastSurfaces[car_entry->index] = car_entry->car->surface;
     }
 }
 

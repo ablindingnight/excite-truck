@@ -45,7 +45,7 @@ extern RaceCarRec* gCarBodies[];
 #include "game/stunttype.h"
 
 extern "C" {
-GameSound* CreateSoundDash(const char* name, int flags, int car, int pan);
+GameSound* CreateSoundDash(const char* name, int cls, int player, int on);
 char* FormatNumberWithCommas(char* buf, int size, u32 value);  // format a score
 void AddAwardIntStat(u32 type, int car, long v);  // stop a rumble effect (awards.cpp)
 void RecordAwardStat(u32 type, int car, f32 v);  // awards.cpp
@@ -156,15 +156,15 @@ void NotifyAllRacers(s32 type, int car, int rank);
 // Method names unproven.
 namespace {
 struct RankTable : FixedList<struct Rank, 10> {
-    void Score(int r, f32 p) {
-        a.data[r].count++;
-        if (!NearZero(p)) {
-            a.data[r].scored++;
-            if (NearZero(p - a.data[r].pts)) {
-                a.data[r].natural++;
+    void Score(int rank_index, f32 points) {
+        a.data[rank_index].count++;
+        if (!NearZero(points)) {
+            a.data[rank_index].scored++;
+            if (NearZero(points - a.data[rank_index].pts)) {
+                a.data[rank_index].natural++;
             }
         }
-        a.data[r].total += p;
+        a.data[rank_index].total += points;
     }
     int NumScored(void) const {
         int n = 0;
@@ -232,10 +232,10 @@ struct CountSound;
 namespace {
 class Tracker : public Meter {
 public:
-    Tracker(StuntFactory* h, int c) {
+    Tracker(StuntFactory* factory, int car_index) {
         ranks.a.count = 0;
-        car = c;
-        hud = h;
+        car = car_index;
+        hud = factory;
         evt = 0;
     }
     virtual ~Tracker(void) {}
@@ -249,11 +249,11 @@ public:
         }
         return 0.0f;
     }
-    virtual int FindRank(s32 v) const { return Find(v); }  // 0x54
-    int Find(s32 v) const {
+    virtual int FindRank(s32 score) const { return Find(score); }  // 0x54
+    int Find(s32 score) const {
         for (int i = 0; i < ranks.a.count; i++) {
             s32 t = ranks.a.data[i].thresh;
-            if (v < t || t < 0) {
+            if (score < t || t < 0) {
                 return i;
             }
         }
@@ -325,9 +325,9 @@ public:
         DebugPrint("\r\n%s:", Label());
         ranks.Dump();
     }
-    virtual void Fill(StuntFactory* l) const {
+    virtual void Fill(StuntFactory* factory) const {
         int n = ranks.NumScored();
-        StuntDisplay* line = l->Alloc();
+        StuntDisplay* line = factory->Alloc();
         if (line) {
             char buf[0x10];
             line->Text0("%s", StatsLabel());
@@ -621,16 +621,16 @@ inline void AirTracker::Stop(const RaceCarRec* race_car) { StopTimed(race_car, 3
 
 // RaceCarVec: valvec3.h's ValVec3.
 
-inline void PlaySound(GameSound* s) {
-    s->start = 1;
-    s->loop = 0;
-    s->stop = 0;
+inline void PlaySound(GameSound* sound) {
+    sound->start = 1;
+    sound->loop = 0;
+    sound->stop = 0;
 }
 
-inline void LoopSound(GameSound* s) {
-    s->stop = 0;
-    s->loop = 1;
-    s->start = 1;
+inline void LoopSound(GameSound* sound) {
+    sound->stop = 0;
+    sound->loop = 1;
+    sound->start = 1;
 }
 
 // Drift time; plays the skid sound while sliding fast enough sideways.
@@ -1024,10 +1024,10 @@ int ActSeqIsRunning(s32 handle);
 int ActSeqFindHandle(s32 handle, const int* ids, int n);
 void ResetGroundHint(void* q);
 f32 GetTerrainMorphSpeedAt(void* q, f32 x, f32 z);
-int FindGroundLayersAt(void* q, f32 x, f32 z, int* out, f32 eps, int n);
+int FindGroundLayersAt(void* q, f32 x, f32 z, int* out, f32 min_height, int capacity);
 }  // extern "C"
 extern "C" {
-void RouteSoundToPlayer(GameSound* s, int car, int pan);
+void RouteSoundToPlayer(GameSound* sound, int player, int on);
 }
 
 inline s32 Round(f32 x) { return x < 0.0f ? x - 0.5f : x + 0.5f; }
@@ -1320,9 +1320,9 @@ public:
         f27C = 0.0f;
     }
     virtual f32 Rate(const RaceCarRec* race_car);
-    virtual void Award(f32 v, RaceCarRec* race_car, int kind) {
+    virtual void Award(f32 rotation, RaceCarRec* race_car, int kind) {
         if (car2 == race_car->index && (kind == 7 || kind == 9)) {
-            angle = v;
+            angle = rotation;
             if (kind == 7) {
                 rolls = Round(angle);
             }
@@ -1732,17 +1732,17 @@ inline DriftTracker::DriftTracker(StuntFactory* h, int c, CountSound* cs) : Time
 
 inline AirTracker::AirTracker(StuntFactory* h, int c, CountSound* cs) : TimedTracker(h, c, 30.5f, 0x40901) { car2 = c; }
 
-inline CountSound::CountSound(const char* a, const char* b, int car) {
+inline CountSound::CountSound(const char* loop_name, const char* end_name, int car) {
     int ok = !IsAiCar(car);
     count_end = 0;
     count_loop = 0;
     if (ok) {
-        count_loop = CreateSoundDash(a, 1, car, 0);
+        count_loop = CreateSoundDash(loop_name, 1, car, 0);
         if (count_loop) {
             count_loop->SetPitch(1.2f);
             count_loop->SetVolume(1.0f);
         }
-        count_end = CreateSoundDash(b, 1, car, 0);
+        count_end = CreateSoundDash(end_name, 1, car, 0);
         if (count_end) {
             count_end->SetPitch(1.2f);
             count_end->SetVolume(1.0f);
@@ -1801,24 +1801,24 @@ static inline void LoadStuntRankData(Tracker* t) {
 namespace {
 class TrackerArray : public Meter {
 public:
-    TrackerArray(StuntFactory* hud, int c, f32* hispeed) {
+    TrackerArray(StuntFactory* hud, int car_index, f32* hispeed) {
         int i;
         Unused2(&hispeed);
-        cnt = new ("cntsound") CountSound("counter.sfx", "fcount.sfx", c);
-        list.Push(new ("airtracker") AirTracker(hud, c, cnt));
-        list.Push(new ("drifttracker") DriftTracker(hud, c, cnt));
-        list.Push(new ("ccalltracker") CloseCallTracker(hud, c, cnt));
-        list.Push(new ("360tracker") SpinTracker(hud, c));
-        list.Push(new ("throwtracker") ThrowTracker(hud, c));
-        list.Push(new ("jmpcmbtracker") JumpComboTracker(hud, c));
-        list.Push(new ("carhittracker") CarHitTracker(hud, c));
-        list.Push(new ("crashtracker") CrashTracker(hud, c));
-        list.Push(new ("ringtracker") RingTracker(hud, c));
+        cnt = new ("cntsound") CountSound("counter.sfx", "fcount.sfx", car_index);
+        list.Push(new ("airtracker") AirTracker(hud, car_index, cnt));
+        list.Push(new ("drifttracker") DriftTracker(hud, car_index, cnt));
+        list.Push(new ("ccalltracker") CloseCallTracker(hud, car_index, cnt));
+        list.Push(new ("360tracker") SpinTracker(hud, car_index));
+        list.Push(new ("throwtracker") ThrowTracker(hud, car_index));
+        list.Push(new ("jmpcmbtracker") JumpComboTracker(hud, car_index));
+        list.Push(new ("carhittracker") CarHitTracker(hud, car_index));
+        list.Push(new ("crashtracker") CrashTracker(hud, car_index));
+        list.Push(new ("ringtracker") RingTracker(hud, car_index));
         for (i = 0; i < list.Count(); i++) {
             LoadStuntRankData(*list.At(i));
         }
         active = 1;
-        car = c;
+        car = car_index;
     }
     virtual ~TrackerArray(void) {
         int i;
@@ -1916,10 +1916,10 @@ public:
         }
         return 0;
     }
-    virtual void Fill(StuntFactory* l) const {
+    virtual void Fill(StuntFactory* factory) const {
         int i;
         for (i = 0; i < list.a.count; i++) {
-            list.a.data[i]->Fill(l);
+            list.a.data[i]->Fill(factory);
         }
     }
     virtual void Land(const RaceCarRec* race_car) {

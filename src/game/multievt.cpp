@@ -84,10 +84,10 @@ struct UnlockList {
 
 extern UnlockList* gEventUnlockList;
 
-static inline int FindUnlock(EventInfo* ev, const UnlockList* list) {
+static inline int FindUnlock(EventInfo* event, const UnlockList* list) {
     for (int i = 0; i < list->count; i++) {
         s32 id = list->entries[i].id;
-        if (id == ev->id) {
+        if (id == event->id) {
             return i;
         }
     }
@@ -112,13 +112,13 @@ extern "C" {
 // fn_802494F8..fn_80249588 are popwarn.cpp's ValueLabel/PopWarnValue inline methods (moved 2026-11-02).
 
 
-int CheckTrackUnlock(EventInfo* ev, const char* track) {
-    u32 ok = ev->type == kEventExcite;
+int CheckTrackUnlock(EventInfo* event, const char* track) {
+    u32 ok = event->type == kEventExcite;
     if (ok) {
-        ok = FindUnlock(ev, gEventUnlockList) != -1;
+        ok = FindUnlock(event, gEventUnlockList) != -1;
     }
     if (ok) {
-        ok = gEventUnlockList->entries[FindUnlock(ev, gEventUnlockList)].unlocked;
+        ok = gEventUnlockList->entries[FindUnlock(event, gEventUnlockList)].unlocked;
     }
     return ok;
 }
@@ -292,10 +292,10 @@ public:
 // Difficulty picker page.
 class DiffPicker : public MenuWidget {
 public:
-    DiffPicker(s32 d) {
+    DiffPicker(s32 difficulty) {
         cur = 0;
         for (int i = 0; i < 3; i++) {
-            if (d == gMultiDifficultyNames[i].id) {
+            if (difficulty == gMultiDifficultyNames[i].id) {
                 cur = i;
                 break;
             }
@@ -426,8 +426,8 @@ public:
 // Definition ownership/order unproven: preserve actual per-use literal addresses.
 // The name an event is listed under. The u8* parameter is retail's (the string label is
 // @STRING@EventFriendlyName__FPUc).
-inline const char* EventFriendlyName(u8* ev) {
-    EventInfo* event = (EventInfo*)ev;
+inline const char* EventFriendlyName(u8* info) {
+    EventInfo* event = (EventInfo*)info;
     return event->node->GetString("friendly_name", GetEventDisplayName(event->id));
 }
 
@@ -651,10 +651,10 @@ inline void EvPicker::Select(s32 track, s32 eve) {
 
 
 // The event's index within its track, or -1.
-static inline int EveIndex(EventInfo* ev) {
-    int n = GetTrack(ev->track)->events;
+static inline int EveIndex(EventInfo* event) {
+    int n = GetTrack(event->track)->events;
     for (int k = 0; k < n; k++) {
-        if (ev == FindTrackEvent(ev->track, k)) {
+        if (event == FindTrackEvent(event->track, k)) {
             return k;
         }
     }
@@ -742,9 +742,9 @@ int ProcessMultiplayerEventChoice(s32* track, s32* eve, s32* extra) {
     return 0;
 }
 
-int ExitIfControllerMissing(s32* p) {
+int ExitIfControllerMissing(s32* result) {
     if (AreFirstTwoControllersConnected() == 0) {
-        *p = -1;
+        *result = -1;
         return 1;
     }
     return 0;
@@ -866,8 +866,8 @@ int ChooseMultiplayerCourse(s32* key, const EvList* list) {
     return gMultiCourseChosen;
 }
 
-const char* LoadCareerEventTexture(int ev) {
-    const char* name = ((VN*)GetEvent(ev)->node)->v14("name");
+const char* LoadCareerEventTexture(int event_id) {
+    const char* name = ((VN*)GetEvent(event_id)->node)->v14("name");
     const char* prefix = "career_";
     if (!strncmp(name, prefix, strlen(prefix))) {
         name += strlen(prefix);
@@ -890,7 +890,7 @@ int CompareGroupEntries(const GroupEntry* a, const GroupEntry* b) {
 
 }  // extern "C"
 
-static inline EvEntry* EventAt(CountryScreen* s, int i) { return &s->list->items[i]; }
+static inline EvEntry* EventAt(CountryScreen* screen, int i) { return &screen->list->items[i]; }
 
 // Fills the five course rows of the selected location.
 void CountryScreen::Refresh(void) {
@@ -923,11 +923,11 @@ void CountryScreen::Refresh(void) {
 
 extern "C" int CompareGroupEntries(const GroupEntry* a, const GroupEntry* b);
 
-CountryScreen::CountryScreen(EvList* l) {
-    list = l;
+CountryScreen::CountryScreen(EvList* events) {
+    list = events;
     anyNew = 0;
-    for (int i = 0; i < l->count; i++) {
-        EvEntry* e = &l->At(i);
+    for (int i = 0; i < events->count; i++) {
+        EvEntry* e = &events->At(i);
         int isNew = 1;
         int j;
         for (j = 0; j < groups.Size(); j++) {

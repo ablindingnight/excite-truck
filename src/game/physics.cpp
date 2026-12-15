@@ -29,11 +29,11 @@ void PhysTaskResetMorphs(void);
 s32 CreateMemBuffer(s32 size);
 s32 CreateMemStream(s32);
 void ResetMemStreamPosition(s32);
-void DeleteMemoryBuffer(s32 s);
-void DeleteMemStream(s32 s);
-void WriteValueToStream(s32 s, s32 pos);
-s32 GetStreamPosition(s32 s);
-void MemStreamWrite(s32 s, void* data, s32 size);
+void DeleteMemoryBuffer(s32 buffer);
+void DeleteMemStream(s32 stream);
+void WriteValueToStream(s32 stream, s32 v);
+s32 GetStreamPosition(s32 stream);
+void MemStreamWrite(s32 stream, void* src, s32 bytes);
 void ResetPhysicsFlagsAndState(void);
 void FreePhysDrivers(void);
 void OnPhysicsInit(void);
@@ -44,7 +44,7 @@ void ResetAssocEntries(void);
 void ShutdownAssocTable(void);
 s32 AllocateVolumeHandle(const char* name);
 void FreeVolumeHandle(s32* h);
-void SetVolumeClamped(s32 h, f32 v);
+void SetVolumeClamped(s32 volume_handle, f32 volume);
 s32 GetMessageSizeOfType(s32 a);
 void OnAiPhysicsResumed(void);
 f32 GetPhysicsTimeDeviation(void);
@@ -155,10 +155,10 @@ void InitPhysListeners(void);
 void StartPhysListeners(void);
 void EndPhysListeners(void);
 
-void BeginPhysicsInit(const RaceOpts* s, const char* name, const s32* seed) {
+void BeginPhysicsInit(const RaceOpts* opts, const char* name, const s32* seed) {
     gPhysicsActive = 1;
     gPhysicsSeed = *seed;
-    (RaceOpts&)gPhysicsRaceOpts = *s;
+    (RaceOpts&)gPhysicsRaceOpts = *opts;
     strcpy(gPhysicsName, name);
     gPhysicsState = kPhysOff;
     gPhysicsPaused = 1;
@@ -176,7 +176,7 @@ void BeginPhysicsInit(const RaceOpts* s, const char* name, const s32* seed) {
     gNextPhysicsMode.Clear();
     gPhysicsMode.mode = 0;
     gPhysicsMode.flags = 0x2800;
-    if (!(s->flags & 1)) {
+    if (!(opts->flags & 1)) {
         gPhysicsMode.flags |= 0x400;
     }
     gPhysicsInitialized = 1;
@@ -332,8 +332,8 @@ void ResumePhysics(void) {
 
 int IsPhysicsPaused(void) { return gPhysicsPaused; }
 
-void SetPhysicsSpeedMode(s32 m) {
-    gPhysicsSpeedMode = m;
+void SetPhysicsSpeedMode(s32 mode) {
+    gPhysicsSpeedMode = mode;
     if (gPhysicsSpeedMode == 1) {
         gPhysicsTickAlpha = 1.0f;
     }
@@ -341,7 +341,7 @@ void SetPhysicsSpeedMode(s32 m) {
 
 s32 GetPhysicsSpeedMode(void) { return gPhysicsSpeedMode; }
 
-void SetSlowMotionScale(f32 v) { gSlowMotionScale = v; }
+void SetSlowMotionScale(f32 scale) { gSlowMotionScale = scale; }
 
 f32 GetSlowMotionScale(void) { return gSlowMotionScale; }
 
@@ -600,15 +600,15 @@ void SetPhysFaderOpaque(void) {
     gPhysFader.state = 3;
 }
 
-void InitPhysListener(PhysListener* l) { l->Init(); }
+void InitPhysListener(PhysListener* listener) { listener->Init(); }
 
-void StartPhysListener(PhysListener* l) { l->Start(); }
+void StartPhysListener(PhysListener* listener) { listener->Start(); }
 
-void RestartPhysListener(PhysListener* l) { l->Restart(); }
+void RestartPhysListener(PhysListener* listener) { listener->Restart(); }
 
-void PausePhysicsListener(PhysListener* l) { l->Pause(); }
+void PausePhysicsListener(PhysListener* listener) { listener->Pause(); }
 
-void EndPhysListener(PhysListener* l) { l->End(); }
+void EndPhysListener(PhysListener* listener) { listener->End(); }
 
 void InvokePhysicsListeners(void (*fn)(PhysListener*)) {
     for (int i = 0; i < gPhysicsListenerCount; i++) {
@@ -616,22 +616,22 @@ void InvokePhysicsListeners(void (*fn)(PhysListener*)) {
     }
 }
 
-void RegisterPhysicsListener(PhysListener* l) {
+void RegisterPhysicsListener(PhysListener* listener) {
     int n = gPhysicsListenerCount;
     for (int i = 0; i < n; i++) {
-        if (l == gPhysicsListeners[i]) {
+        if (listener == gPhysicsListeners[i]) {
             GamePanic("Physics: tried to register a state listener that was already registered!");
             return;
         }
     }
-    gPhysicsListeners[n] = l;
+    gPhysicsListeners[n] = listener;
     gPhysicsListenerCount++;
 }
 
-void UnregisterPhysicsListener(PhysListener* l) {
+void UnregisterPhysicsListener(PhysListener* listener) {
     int n = gPhysicsListenerCount;
     for (int i = 0; i < n; i++) {
-        if (l == gPhysicsListeners[i]) {
+        if (listener == gPhysicsListeners[i]) {
             gPhysicsListenerCount--;
             memmove(&gPhysicsListeners[i], &gPhysicsListeners[i] + 1, (gPhysicsListenerCount - i) * sizeof(gPhysicsListeners[0]));
             return;
@@ -652,6 +652,6 @@ void EndPhysListeners(void) { InvokePhysicsListeners(EndPhysListener); }
 
 void AddPhysicsListener(PhysListener* l) { RegisterPhysicsListener(l); }
 
-void RemovePhysicsListener(PhysListener* l) { UnregisterPhysicsListener(l); }
+void RemovePhysicsListener(PhysListener* listener) { UnregisterPhysicsListener(listener); }
 
 }  // extern "C"

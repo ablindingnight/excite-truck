@@ -505,8 +505,8 @@ struct PathScreenBuf {
         if (gChallengePickingEvent) {
             gShowingChallengeRecords = 1;
             UIHideGroup(0x1E);
-            s32 a = ((IContest*)gChallengeScreen->evObjs[gChallengeScreen->event])->Difficulty();
-            ShowEventRecordsMenu(((IContest*)gChallengeScreen->evObjs[gChallengeScreen->event])->EventId(), a);
+            s32 difficulty = ((IContest*)gChallengeScreen->evObjs[gChallengeScreen->event])->Difficulty();
+            ShowEventRecordsMenu(((IContest*)gChallengeScreen->evObjs[gChallengeScreen->event])->EventId(), difficulty);
             UIShowGroup(0x1E);
             UpdateUIPulse(0);
             gShowingChallengeRecords = 0;
@@ -651,7 +651,7 @@ GarageChassisList* CreateChassisList(int n);
 int SelectVehicleAndColor(u8* a, u8* b, int c, GarageChassisList* list, u32 d);
 
 // Challenge mode: picks the vehicle through the garage, limited to the track's default vehicle.
-int ChooseChallengeVehicle(u8* a, u8* b, int track, u32 d) {
+int ChooseChallengeVehicle(u8* vehicle, u8* color, int track, u32 bar) {
     if (gChallengeVehicleOverride >= 0) {
         return 1;
     }
@@ -670,7 +670,7 @@ int ChooseChallengeVehicle(u8* a, u8* b, int track, u32 d) {
     } else {
         GamePanic("MenuDoChallengeMode::ChooseVehicle - Default chassis is NULL!");
     }
-    int r = SelectVehicleAndColor(a, b, 0, list, d);
+    int r = SelectVehicleAndColor(vehicle, color, 0, list, bar);
     delete list;
     return r;
 }
@@ -815,10 +815,10 @@ void EventNode::Draw(void) {
         f32 half = 0.5f;
         f32 hw = half * (f32)w;
         f32 hh = half * (f32)h;
-        u32 c = ARGB(alpha, tile >> 16, tile >> 8, tile);
+        u32 draw_color = ARGB(alpha, tile >> 16, tile >> 8, tile);
         f32 nx = x - grow * hw;
         f32 ny = y + grow * hh;
-        DrawArtPictureRect(art, nx, ny, 0.0f, (1.0f + grow) * (f32)w, (1.0f + grow) * (f32)h, part, c);
+        DrawArtPictureRect(art, nx, ny, 0.0f, (1.0f + grow) * (f32)w, (1.0f + grow) * (f32)h, part, draw_color);
     }
     DrawColoredText(EV->Name(), font, 15.0f + x, y + sTextY, color, 0x11, 0.65f, 0.0f, 1.0f);
     const char* grade = EV->Grade() != -1 ? GetGradeDisplayName(EV->Grade()) : "-";

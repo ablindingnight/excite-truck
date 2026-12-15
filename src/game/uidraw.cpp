@@ -42,8 +42,8 @@ void ResetUiAnime(void);
 
 
 
-void BeginTexturedDrawWithMatrix(s32 tex, const void* m);
-void mrDrawIndexedColorTriangles(UIVertex* v, int nv, const u16* idx, int ni);
+void BeginTexturedDrawWithMatrix(s32 tex, const void* light_set);
+void mrDrawIndexedColorTriangles(UIVertex* vertices, int vertex_count, const u16* idx, int index_count);
 void EndTexturedDraw(void);
 void SetRenderViewport(int x, int y, int w, int h);
 void ClearRenderScreen(int a);
@@ -70,7 +70,7 @@ u8 gUIPulseEnabled = 1;      // pulsing enabled
 extern "C" {
 
 void WrapPairToRange(f32* a, f32* b, f32 lo, f32 hi, f32 range);
-void SetUIVertex(UIVertex* v, u32 color, f32 x, f32 y, f32 z, f32 u, f32 w);
+void SetUIVertex(UIVertex* vertex, u32 color, f32 x, f32 y, f32 z, f32 u, f32 w);
 
 void InitializeUIDrawingContext(void) {
     ResetRandomGenerator(2);
@@ -259,14 +259,14 @@ void DrawTextScrollingY(const char* text, GTextFont* font, f32 x, f32 y, f32 a, 
 
 void DrawColoredQuad(u32 color, f32 x0, f32 y0, f32 x1, f32 y1, f32 z) {
     BeginTexturedDrawWithMatrix(-1, GetTopUIContext());
-    u32 c = ApplyTopUIAlpha(color);
-    UIVertex v[4] __attribute__((aligned(16)));
-    SetUIVertex(&v[0], c, x0, y0, z, 0.0f, 0.0f);
-    SetUIVertex(&v[1], c, x1, y0, z, 0.0f, 0.0f);
-    SetUIVertex(&v[2], c, x0, y1, z, 0.0f, 0.0f);
-    SetUIVertex(&v[3], c, x1, y1, z, 0.0f, 0.0f);
+    u32 draw_color = ApplyTopUIAlpha(color);
+    UIVertex vertices[4] __attribute__((aligned(16)));
+    SetUIVertex(&vertices[0], draw_color, x0, y0, z, 0.0f, 0.0f);
+    SetUIVertex(&vertices[1], draw_color, x1, y0, z, 0.0f, 0.0f);
+    SetUIVertex(&vertices[2], draw_color, x0, y1, z, 0.0f, 0.0f);
+    SetUIVertex(&vertices[3], draw_color, x1, y1, z, 0.0f, 0.0f);
     u16 idx[6] = {0, 1, 3, 0, 3, 2};
-    mrDrawIndexedColorTriangles(v, 4, idx, 6);
+    mrDrawIndexedColorTriangles(vertices, 4, idx, 6);
     EndTexturedDraw();
 }
 
@@ -288,11 +288,11 @@ void ExtractColorComponents(u32 c, u8* a, u8* r, u8* g, u8* b) {
     *b = c;
 }
 
-void DrawLoadingScreenElements(const void* m) {
+void DrawLoadingScreenElements(const void* camera_frame) {
     SetRenderViewport(0, 0, gScreenWidth, gScreenHeight);
     ClearRenderScreen(3);
     BeginRenderFrame();
-    SetRenderCamera(m);
+    SetRenderCamera(camera_frame);
     SetupCameraProjection(1.0f, 1000.0f, DegToRad(82.5f));
 }
 
@@ -442,25 +442,25 @@ void CalculateScreenMargins(int* top, int* bottom, int* left, int* right) {
 
 void DrawTexturedQuad(f32 x, f32 y, f32 w, f32 h, s32 tex, f32 u0, f32 v0, f32 u1, f32 v1, u32 color) {
     BeginTexturedDrawWithMatrix(tex, GetTopUIContext());
-    u32 c = ApplyTopUIAlpha(color);
+    u32 draw_color = ApplyTopUIAlpha(color);
     f32 z = 0.0f;
-    UIVertex v[4] __attribute__((aligned(16)));
-    SetUIVertex(&v[0], c, x, y, z, u0, v0);
-    SetUIVertex(&v[1], c, x + w, y, z, u1, v0);
-    SetUIVertex(&v[2], c, x, y - h, z, u0, v1);
-    SetUIVertex(&v[3], c, x + w, y - h, z, u1, v1);
+    UIVertex vertices[4] __attribute__((aligned(16)));
+    SetUIVertex(&vertices[0], draw_color, x, y, z, u0, v0);
+    SetUIVertex(&vertices[1], draw_color, x + w, y, z, u1, v0);
+    SetUIVertex(&vertices[2], draw_color, x, y - h, z, u0, v1);
+    SetUIVertex(&vertices[3], draw_color, x + w, y - h, z, u1, v1);
     u16 idx[6] = {0, 1, 3, 0, 3, 2};
-    mrDrawIndexedColorTriangles(v, 4, idx, 6);
+    mrDrawIndexedColorTriangles(vertices, 4, idx, 6);
     EndTexturedDraw();
 }
 
-void SetUIVertex(UIVertex* v, u32 color, f32 x, f32 y, f32 z, f32 u, f32 w) {
-    v->position.x = x;
-    v->position.y = y;
-    v->position.z = z;
-    v->color = color;
-    v->u = u;
-    v->v = w;
+void SetUIVertex(UIVertex* vertex, u32 color, f32 x, f32 y, f32 z, f32 u, f32 w) {
+    vertex->position.x = x;
+    vertex->position.y = y;
+    vertex->position.z = z;
+    vertex->color = color;
+    vertex->u = u;
+    vertex->v = w;
 }
 
 char* FormatNumberWithCommas(char* buf, int size, u32 value) {
@@ -471,19 +471,19 @@ char* FormatNumberWithCommas(char* buf, int size, u32 value) {
         max *= 10;
     }
     value = MIN(value, max - 1);
-    char* p = buf + size;
-    *--p = 0;
+    char* write_ptr = buf + size;
+    *--write_ptr = 0;
     int group = 4;
-    --p;
+    --write_ptr;
     do {
         if (--group == 0) {
-            *p-- = ',';
+            *write_ptr-- = ',';
             group = 3;
         }
-        *p-- = '0' + value % 10;
+        *write_ptr-- = '0' + value % 10;
         value /= 10;
     } while (value);
-    return p + 1;
+    return write_ptr + 1;
 }
 
 }  // extern "C"

@@ -56,19 +56,19 @@ struct ModeEntry {
 };
 
 extern "C" {
-void gArtForget(gArtSet* p);
+void gArtForget(gArtSet* art_set);
 void ShowBootLogoLayout(const char* lyt);
-void UIShowGroup(int s);
-void UIHideGroup(int s);
-void UISetMenuIndex(s32 a);
-void UIDisableGroup(int i);
-void gArtForget(gArtSet* p);
+void UIShowGroup(int group);
+void UIHideGroup(int group);
+void UISetMenuIndex(s32 menu_index);
+void UIDisableGroup(int group);
+void gArtForget(gArtSet* art_set);
 void ReleaseImage(u8* p);
 void ReleaseGTextFont(GTextFont* font);
 int IsChallengePathDone(int i);
 int IsCareerPathFullyUnlocked(int a);
 int IsCareerPathDone(int i);
-void UIEnableGroup(int i);
+void UIEnableGroup(int group);
 s32 UIGetMenuIndex(void);
 int AreFirstTwoControllersConnected(void);
 int MatchKeySequence(u16* keys);
@@ -76,7 +76,7 @@ void fn_8020C918(int a);
 s32 GetControlGroup(u8* p);
 int HasNunchuk(s32 chan);
 f32 GetUIFrameTime(void);
-void PlayUISound(int s);
+void PlayUISound(int sound_index);
 void UIMoveGroup(int i, int dx, int dy);
 int IsMusicTrackPlaying(void);
 void ReplaceWithSingleMovie(void);
@@ -120,7 +120,7 @@ public:
 // Waits on a controller channel (or card) while a warning is shown, then counts down before closing.
 class PadWait : public MenuState {
 public:
-    PadWait(s32 c) { chan = c; }
+    PadWait(s32 channel) { chan = channel; }
     virtual ~PadWait(void) {}
     virtual void Enter(void);
     virtual void Update(void);
@@ -211,16 +211,16 @@ int RunKioskMenu(void) {
 }
 
 
-void SetMenuMusicScale(f32 v) { SetMusicPlayerVolume(v * gMenuMusicBaseVolume); }
+void SetMenuMusicScale(f32 scale) { SetMusicPlayerVolume(scale * gMenuMusicBaseVolume); }
 
 
 // Timed menu widget (vtable lbl_803436C0): closes the menu after dur ms.
 namespace {
 class MenuTimer : public MenuState {
 public:
-    MenuTimer(s32 ms, s32 m) {
+    MenuTimer(s32 ms, s32 timer_mode) {
         dur = ms;
-        mode = m;
+        mode = timer_mode;
         fade = 0;
         start = GetMilliseconds();
         kind = 1;
@@ -321,9 +321,9 @@ struct CupText {
 
 extern "C" {
 
-f32 GetPictureWidth(gArtSet* art, int part);
-void DrawArtPictureAtPosition(gArtSet* art, int part, f32 x, f32 y, f32 z);
-void DrawArtPictureRect(u8* set, f32 x, f32 y, f32 z, f32 w, f32 h, int idx, u32 color);
+f32 GetPictureWidth(gArtSet* art_set, int part);
+void DrawArtPictureAtPosition(gArtSet* art_set, int part, f32 x, f32 y, f32 z);
+void DrawArtPictureRect(u8* art_set, f32 x, f32 y, f32 z, f32 w, f32 h, int idx, u32 color);
 #ifdef __MWERKS__
 void DrawTextFormatted(CupText* style, f32 x, f32 y, const char* fmt, ...);
 #else
@@ -337,7 +337,7 @@ void DrawTextFormatted(CupText* style, const char* fmt, f32 x, f32 y, ...);
 // The E3 track picker: cup tiles, track images and their names.
 class CupSelect : public MenuState {
 public:
-    CupSelect(int s) {
+    CupSelect(int selection) {
         tileSel = gArtGet("tile_cup_s.art");
         tile = gArtGet("tile_cup.art");
         tracks = gxGetImage("e3_trks.img");
@@ -346,7 +346,7 @@ public:
         text->flags = (text->flags & ~7) | 4;
         text->flags = (text->flags & ~0x58) | 0x10;
         count = 2;
-        sel = s;
+        sel = selection;
         pos = (f32)sel;
     }
     virtual ~CupSelect(void) {
@@ -993,24 +993,24 @@ void CalculateAttractModeCursorDrift(f32 x, f32 y, f32* outX, f32* outY) {
 }  // extern "C"
 
 // Starts a {start, dur, on} ramp.
-static inline void SetRamp(u8* r, s32 start, s32 dur) {
-    U8(r, 0x8) = 1;
-    S32(r, 0x0) = start;
-    S32(r, 0x4) = dur;
+static inline void SetRamp(u8* ramp, s32 start, s32 dur) {
+    U8(ramp, 0x8) = 1;
+    S32(ramp, 0x0) = start;
+    S32(ramp, 0x4) = dur;
 }
 
 s32 gThankYouRampDelay = 0x352;
 f32 gThankYouLogoTime = 0.7f;
 
-static inline void RestartRamps(u8* o) {
+static inline void RestartRamps(u8* logo) {
     s32 b;
     s32 a;
-    a = S32(o, 0x4);
-    b = S32(o, 0x8);
-    SetRamp(o + 0x48, gThankYouRampDelay + a, b);
-    u8* q = gThankYouLogo;
-    SetRamp(q + 0x54, a, b);
-    U8(q, 0x44) = 0;
+    a = S32(logo, 0x4);
+    b = S32(logo, 0x8);
+    SetRamp(logo + 0x48, gThankYouRampDelay + a, b);
+    u8* logo_state = gThankYouLogo;
+    SetRamp(logo_state + 0x54, a, b);
+    U8(logo_state, 0x44) = 0;
 }
 
 extern "C" {
@@ -1100,8 +1100,8 @@ void MenuArt::Update(void) {
 }
 
 extern "C" void CalculateScreenPosition(f32* x, f32* y, s32 a, s32 b);
-extern "C" f32 GetArtHeight(gArtSet* text, int flag);
-extern "C" void DrawArtPictureAtPosition(gArtSet* text, int flag, f32 x, f32 y, f32 z);
+extern "C" f32 GetArtHeight(gArtSet* art_set, int flag);
+extern "C" void DrawArtPictureAtPosition(gArtSet* art_set, int flag, f32 x, f32 y, f32 z);
 
 // Draws the scrolling warning text, wrapping the scroll offset at the box width.
 void MenuArt::Draw(void) {

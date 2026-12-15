@@ -56,11 +56,11 @@ void FreeStreamBankManager(void) {
     }
 }
 
-int LoadStreamBank(s32 a) { return gStreamBank->LoadBank(a); }
+int LoadStreamBank(s32 bank) { return gStreamBank->LoadBank(bank); }
 
-void UnloadAudioBank(s32 a) {
+void UnloadAudioBank(s32 bank) {
     DebugPrint("+StrmUnloadBank");
-    gStreamBank->UnloadBank(a);
+    gStreamBank->UnloadBank(bank);
     DebugPrint("-StrmUnloadBank");
 }
 

@@ -63,7 +63,7 @@ struct ArtXform;  // artanim.cpp
 extern f32 gPhysicsTime;  // time
 
 extern "C" {
-void* CreateShadowEntry(void* xlo, const ValMatrix* m);
+void* CreateShadowEntry(void* node, const ValMatrix* object_frame);
 void InitRings(void);
 int ActivateRingSetByName(const char* name);  // activate ring set
 void FindAndDisableRingSet(const char* name);  // deactivate ring set
@@ -71,7 +71,7 @@ void ResetRingSystem(void);
 void ShutdownRings(void);
 void ResetTrackMapMarker(s32 h);
 void SetXLItemOn(void* obj, u8 on);
-void StopGameSound(GameSound* s);
+void StopGameSound(GameSound* sound);
 s32 LoadOverlayLayout(const char* name);
 }
 
@@ -96,7 +96,7 @@ void DrawLayoutArtByName(ILayout* layout, const char* box, const char* set, int 
 }  // extern "C"
 f32 Remap(float, float, float, float, float);
 extern "C" {
-void DrawLayoutArtPart(ILayout* layout, Box* b, const char* art, int part);
+void DrawLayoutArtPart(ILayout* layout, Box* item, const char* set, int part);
 void DrawTextElementf(TextElem* item, const char* fmt, ...);
 void DrawTextElemDefault(TextElem* item);
 }  // extern "C"
@@ -112,7 +112,7 @@ void UpdateRingSet(void);
 int HasGreenFlagStarted(void);
 }  // extern "C"
 extern "C" {
-void TeleportCarToTrack(int car);
+void TeleportCarToTrack(int car_index);
 }
 
 extern "C" RaceCarRec* GetRaceCarRec(int id);
@@ -124,7 +124,7 @@ struct CenterLine;
 
 extern "C" {
 PathSet* GetRacingLines(void);
-void PlaceCarOnGround(CarPlace* r, V2* pos, V2* dir);
+void PlaceCarOnGround(CarPlace* placement, V2* pos, V2* dir);
 }
 
 extern "C" {
@@ -136,11 +136,11 @@ int CountRingsPassedByPlayer(const char* name, int player);
 s32 CountRingsNamed(const char* name);
 // Retail calls the out-of-line forms of GameSound::Playing and GameSound::Play here.
 #ifdef __MWERKS__
-int Playing__9GameSoundFv(GameSound* s);
-void Play__9GameSoundFv(GameSound* s);
+int Playing__9GameSoundFv(GameSound* sound);
+void Play__9GameSoundFv(GameSound* sound);
 #else
-static inline int Playing__9GameSoundFv(GameSound* s) { return s->Playing(); }
-static inline void Play__9GameSoundFv(GameSound* s) { s->Play(); }
+static inline int Playing__9GameSoundFv(GameSound* sound) { return sound->Playing(); }
+static inline void Play__9GameSoundFv(GameSound* sound) { sound->Play(); }
 #endif
 }
 
@@ -153,7 +153,7 @@ struct GemRef {
 
 extern "C" GemRef FindRingPosition(const char* name, int n);
 extern "C" s32 AddTrackMapIcon(GemRef* g, void* art, int a);
-extern "C" void PlaceCarAtTeleport(CarPlace* r, struct ObjTeleport* t);
+extern "C" void PlaceCarAtTeleport(CarPlace* placement, struct ObjTeleport* teleport);
 
 void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
@@ -164,7 +164,7 @@ ConfigRoot* GetRaceEventInfo(void);
 
 extern f32 gPhysicsTime;  // time
 
-extern "C" GameSound* CreateSoundDash(const char* name, int a, int b, int c);
+extern "C" GameSound* CreateSoundDash(const char* name, int cls, int player, int on);
 extern "C" GameSound* CreateSound2D(const char* name, int a);
 
 
@@ -305,7 +305,7 @@ public:
     void Setup(ValueNode* cfg);
     int CountFiles(ValueNode* cfg);
     int CountRingSets(void);
-    void Step(PlayerData* pd);
+    void Step(PlayerData* player);
     void Tally(void);
     int PointValue(void);
     void SetName(char* buf, int n);
@@ -372,7 +372,7 @@ struct PlayerData {
 struct PlayerList : ArrayRef<PlayerData*> {
     PlayerList(void);
     void Clear(void);
-    PlayerData** Push(PlayerData* const& p);
+    PlayerData** Push(PlayerData* const& player);
     PlayerData* storage[8];   // offset 0xC
 };
 
@@ -401,11 +401,11 @@ public:
     virtual int IsCarActive(int car) const;
     virtual int DrawIntro(int view);
     virtual f32 GetIntroTime(void);
-    virtual void FillResults(ZoneResults* r);
+    virtual void FillResults(ZoneResults* out_results);
     virtual void LoadOverlays(void);
     virtual void UnloadOverlays(void);
     virtual void DrawOverlay(int p) const;
-    virtual void DrawReplayOverlay(int p);
+    virtual void DrawReplayOverlay(int view);
     virtual void DrawModels(void);
     virtual void DrawEffects(void);
     virtual int GetOverlayFlags(int p);
@@ -414,7 +414,7 @@ public:
     virtual int IsDone(void) const;
     virtual int CanContinue(void) const;
     virtual int HasClosure(void);
-    virtual int DrawClosure(int p) const;
+    virtual int DrawClosure(int view) const;
     virtual int HandleKey(int p, int key);
     virtual int IsPlayerDriving(int car);
     virtual void RespawnCarNearPlace(int car, int b);
@@ -698,10 +698,10 @@ inline int Arena::CountFiles(ValueNode* cfg) {
 
 void ArenaTimer::Set(f32 t) { limit = t; }
 
-PlayerData** PlayerList::Push(PlayerData* const& p) {
-    PlayerData** s = &data[count++];
-    *s = p;
-    return s;
+PlayerData** PlayerList::Push(PlayerData* const& player) {
+    PlayerData** slot = &data[count++];
+    *slot = player;
+    return slot;
 }
 
 PlayerData::PlayerData(int i) {
@@ -838,44 +838,44 @@ inline void Arena::Load(void) {
 
 
 /* Helper name unproven: shows every object of a set. */
-static inline void ShowSetObjs(ObjSet* os) {
+static inline void ShowSetObjs(ObjSet* object_set) {
     int i;
-    for (i = 0; i < os->infos->count; i++) {
-        if (os->infos->data[i].obj) {
-            SetXLItemOn(os->infos->data[i].obj, 1);
+    for (i = 0; i < object_set->infos->count; i++) {
+        if (object_set->infos->data[i].obj) {
+            SetXLItemOn(object_set->infos->data[i].obj, 1);
         }
     }
 }
 
 // Current arena set, shared by activation, respawn and teleport checks.
-static inline ObjSet* CurrentSet(Arena* ar) {
-    return &ar->sets->data[ar->curSet];
+static inline ObjSet* CurrentSet(Arena* arena) {
+    return &arena->sets->data[arena->curSet];
 }
 
-static inline void LoadGemArt(Arena* ar) {
+static inline void LoadGemArt(Arena* arena) {
     {
         char name[0x1E];
-        if (ar->map_marker != -1) {
-            if (ar->map_marker != -1) {
-                ResetTrackMapMarker(ar->map_marker);
-                ar->map_marker = -1;
+        if (arena->map_marker != -1) {
+            if (arena->map_marker != -1) {
+                ResetTrackMapMarker(arena->map_marker);
+                arena->map_marker = -1;
             }
         }
-        SET_NAME(ar, name, 0x1E);
-        switch (ar->difficulty) {
+        SET_NAME(arena, name, 0x1E);
+        switch (arena->difficulty) {
         case 0: {
             GemRef g = FindRingPosition(name, 12);
-            ar->map_marker = AddTrackMapIcon(&g, ar->art, 2);
+            arena->map_marker = AddTrackMapIcon(&g, arena->art, 2);
             break;
         }
         case 1: {
             GemRef g = FindRingPosition(name, 9);
-            ar->map_marker = AddTrackMapIcon(&g, ar->art, 2);
+            arena->map_marker = AddTrackMapIcon(&g, arena->art, 2);
             break;
         }
         case 2: {
             GemRef g = FindRingPosition(name, 6);
-            ar->map_marker = AddTrackMapIcon(&g, ar->art, 2);
+            arena->map_marker = AddTrackMapIcon(&g, arena->art, 2);
             break;
         }
         default:
@@ -925,11 +925,11 @@ inline RingChalMaster::~RingChalMaster(void) {
 // both RArray::At types (1+7), PlayerData::Car/Stuck, ArenaTimer::Get, Rings x2, CheckTeleport and Time:
 // 22 retail call sites lost. Nine distinct bodies miss (five: 1085/1091/1081/1087/1083 rows).
 // Original helper structure and name unconfirmed.
-inline void Arena::Step(PlayerData* pd) {
+inline void Arena::Step(PlayerData* player) {
     char name[0x1E];
     SetName(name, 0x1E);
-    if (!pd->Stuck() && !done) {
-        RaceCarRec* car = pd->Car();
+    if (!player->Stuck() && !done) {
+        RaceCarRec* car = player->Car();
         int hit;
         int left;
         stats->At(curSet)->score = timer.Get();
@@ -1238,18 +1238,18 @@ inline void ArenaTimer::Reset(void) { t = limit; }
 
 inline int RingChalMaster::IsCarActive(int car) const { return active; }
 
-inline void RingChalMaster::FillResults(ZoneResults* r) {
+inline void RingChalMaster::FillResults(ZoneResults* out_results) {
     int i;
-    r->nCars = players.count;
-    r->nHumans = GetPhysPlayerCount();
-    r->done = 1;
-    r->bE = 0;
+    out_results->nCars = players.count;
+    out_results->nHumans = GetPhysPlayerCount();
+    out_results->done = 1;
+    out_results->bE = 0;
     for (i = 0; i < players.count; i++) {
-        r->entries[i].car = i;
-        r->entries[i].b10 = 0;
-        r->entries[i].score = players.data[i]->score;
-        r->entries[i].place = 1;
-        r->bC = 1;
+        out_results->entries[i].car = i;
+        out_results->entries[i].b10 = 0;
+        out_results->entries[i].score = players.data[i]->score;
+        out_results->entries[i].place = 1;
+        out_results->bC = 1;
     }
 }
 
@@ -1429,7 +1429,7 @@ inline void RingChalMaster::DrawEffects(void) {
     }
 }
 
-inline void RingChalMaster::DrawReplayOverlay(int p) { DrawOverlay(p); }
+inline void RingChalMaster::DrawReplayOverlay(int view) { DrawOverlay(view); }
 
 inline int RingChalMaster::GetOverlayFlags(int p) { return 0x1408; }
 
@@ -1447,12 +1447,12 @@ inline int RingChalMaster::CanContinue(void) const {
 
 inline int RingChalMaster::HasClosure(void) { return 1; }
 
-inline int RingChalMaster::DrawClosure(int p) const {
+inline int RingChalMaster::DrawClosure(int view) const {
     if (gPhysicsTime - finish_time < 2.25f) {
-        DrawOverlay(p);
+        DrawOverlay(view);
     } else {
         if (results.accept_skip) {
-            DrawOverlay(p);
+            DrawOverlay(view);
         }
         if (results.layout) {
             results.layout->Draw(0);
@@ -1482,16 +1482,16 @@ inline int RingChalMaster::IsPlayerDriving(int car) { return !arena.done; }
 
 inline void RingChalMaster::RespawnCarNearPlace(int car, int b) { TeleportCarToTrack(car); }
 
-inline int RingChalMaster::GetRespawn(int car, Respawn* r, int c) {
+inline int RingChalMaster::GetRespawn(int car, Respawn* respawn, int c) {
     PlayerData* p = players.data[car];
     p->ClearStuck();
     if (arena.curSet < arena.nFiles) {
         ObjSet* s = CurrentSet(&arena);
         if (s->teles && s->teles->count > 0 && s->teles->data[s->teleport_index].b30) {
             ObjTeleport* t = s->Next();
-            PlaceCarAtTeleport(r, t);
-            TScale(&r->vel, &t->mtx.basis.z, Mph(60.0f));
-            r->place.origin.y += Ft(25.0f);
+            PlaceCarAtTeleport(respawn, t);
+            TScale(&respawn->vel, &t->mtx.basis.z, Mph(60.0f));
+            respawn->place.origin.y += Ft(25.0f);
             return 1;
         }
         return 0;
@@ -1508,12 +1508,12 @@ static inline int Stopped(f32 speed) { return NearZeroF(speed); }
 
 // The teleport test: 1 when the car is at or facing away from the current teleport (out = held long enough),
 // 0 otherwise; reaching the last teleport clears it. Its 'return 0' paths share one block in retail.
-static inline int TeleCheck(Arena& arena, PlayerData* p, u8* out) {
+static inline int TeleCheck(Arena& arena, PlayerData* player, u8* out) {
     ObjSet* s;
     if (arena.curSet < arena.nFiles) {
         s = CurrentSet(&arena);
         if (s->teles && s->teles->count > 0 && s->teles->data[s->teleport_index].b30) {
-            RaceCarRec* race_car = GetRaceCarRec(p->index);
+            RaceCarRec* race_car = GetRaceCarRec(player->index);
             ObjTeleport* t = s->Current();
             V2 d;
             V2 a;
@@ -1537,16 +1537,16 @@ static inline int TeleCheck(Arena& arena, PlayerData* p, u8* out) {
                 s->teles->data[s->teleport_index].b30 = 0;
             } else {
                 if (outside || behind) {
-                    if (!p->Stuck()) {
-                        p->SetStuck();
+                    if (!player->Stuck()) {
+                        player->SetStuck();
                     }
-                    if (p->stuck_time > 2.0f) {
+                    if (player->stuck_time > 2.0f) {
                         *out = 1;
                     } else {
                         *out = 0;
                     }
                 } else {
-                    p->ClearStuck();
+                    player->ClearStuck();
                     *out = 0;
                 }
                 return 1;

@@ -24,11 +24,11 @@ public:
     void Clear(void);
     int Lost(void) const;
     void Start(void);
-    void Extrapolate(Blend* b);
+    void Extrapolate(Blend* blend);
     void Snap(void);
-    void Rotate(Blend* b);
+    void Rotate(Blend* blend);
     void Predict(void);
-    void GetBlend(Blend* b);
+    void GetBlend(Blend* blend);
 
     Packet* ptab;     // offset 0x2700
     s32 state;        // offset 0x2704

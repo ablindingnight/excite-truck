@@ -28,7 +28,7 @@ extern s32 gPhysicsFrame;  // frame counter
 extern f32 __float_epsilon[];
 
 extern "C" {
-void SetSlowMotionScale(f32 t);
+void SetSlowMotionScale(f32 scale);
 int IsCarRacing(int car);
 int IsCrashCameraActive(void);
 int CheckRayActivePhobs(const ValVec3* from, const ValVec3* to, ValVec3* hit, ValVec3* n, void* a, void* b, int (*filter)(s32));
@@ -71,11 +71,11 @@ f32 DistanceAlongAxis(const f32* a, const f32* b, const f32* axis) {
 }
 extern "C" {
 
-static inline void FollowStep(CameraRacerSlot* s, const ValVec3& d) {  // name unproven
+static inline void FollowStep(CameraRacerSlot* slot, const ValVec3& target_velocity) {  // name unproven
     ValVec3 v;
-    v.Set(Lerp(s->vel.x, d.x, 0.2f), Lerp(s->vel.y, d.y, 0.2f), Lerp(s->vel.z, d.z, 0.2f));
-    s->vel = v;
-    TAddSTo(&s->pos, &v, 1.0f);
+    v.Set(Lerp(slot->vel.x, target_velocity.x, 0.2f), Lerp(slot->vel.y, target_velocity.y, 0.2f), Lerp(slot->vel.z, target_velocity.z, 0.2f));
+    slot->vel = v;
+    TAddSTo(&slot->pos, &v, 1.0f);
 }
 
 // name unproven
@@ -105,8 +105,8 @@ static inline void Push(ValMatrix& f, f32 x, f32 y, f32 z) {
 
 struct MatRef { Mat3* m; };  // name unproven
 
-int UpdateCrashOrbitCamera(u8* p, int i) {
-    CamRec* cam = (CamRec*)p;
+int UpdateCrashOrbitCamera(u8* camera, int i) {
+    CamRec* cam = (CamRec*)camera;
     CarBody* car = cam->car;
     CameraRacerSlot* s = &gCameraRacerSlots[i];
     int ok = 1;

@@ -60,13 +60,13 @@ struct QuadBatch {
         }
         n = 0;
     }
-    void Add(const PVtx* q) {
+    void Add(const PVtx* quad) {
         if (n >= 8) {
             mrDrawIndexedColorTriangles(v, n * 4, idx, n * 6);
             n = 0;
         }
         for (int i = 0; i < 4; i++) {
-            v[n * 4 + i] = q[i];
+            v[n * 4 + i] = quad[i];
         }
         n++;
     }
@@ -84,16 +84,16 @@ struct QuadBatch {
 struct PartSys : PartParams {
     PartSys(const PartParams* p, const char* tex);
     ~PartSys(void);
-    void SetParams(const PartParams* p);
+    void SetParams(const PartParams* params);
     void Reset(void);
-    void Update(f32 t);
+    void Update(f32 time);
     void Draw(void);
     void Add(const V3* pos, const V3* vel, f32 angVel, f32 size);
-    void Integrate(V3* out, const Particle* p, f32 age);
-    void DrawSprites(Particle* p, int n);
-    void DrawAnimated(Particle* p, int n);
+    void Integrate(V3* out, const Particle* particle, f32 age);
+    void DrawSprites(Particle* particle, int n);
+    void DrawAnimated(Particle* particle, int n);
     f32 CellOf(int n) { return (f32)n * cell; }
-    void DrawRotating(Particle* p, int n);
+    void DrawRotating(Particle* particle, int n);
     int CanEmit(void) { return accum >= 1.0f - __float_epsilon[0] && head != tail; }
     Particle* parts;  // offset 0x8C
     s32 head;         // offset 0x90
@@ -140,8 +140,8 @@ struct TypeTable {
     TypeTable(void) { count = 0; }
     TypeEntry e[64];  // offset 0x0
     s32 count;        // offset 0x600
-    virtual void Add(PartSys* s, const char* name);
-    virtual int Release(PartSys* s);
+    virtual void Add(PartSys* sys, const char* name);
+    virtual int Release(PartSys* sys);
 };
 
 typedef void (PartSys::*DrawFn)(Particle*, int);
@@ -163,20 +163,20 @@ u8 lbl_804B3CC0[0x200];
 
 extern "C" {
 
-void ClearPartSysList(SysList* l);
-void ClearSysList(SysList* l);
-void AddToPartSysList(SysList* l, PartSys* s);
-int RemoveParticleSystem(SysList* l, PartSys* s);
-void ResetTypeTableCount(TypeTable* t);
-void ClearTypeTable(TypeTable* t);
-int FindPartTypeByName(TypeTable* t, const char* name, s32* idx);
+void ClearPartSysList(SysList* systems);
+void ClearSysList(SysList* systems);
+void AddToPartSysList(SysList* systems, PartSys* sys);
+int RemoveParticleSystem(SysList* systems, PartSys* sys);
+void ResetTypeTableCount(TypeTable* types);
+void ClearTypeTable(TypeTable* types);
+int FindPartTypeByName(TypeTable* types, const char* name, s32* idx);
 void SortPartSysByPriority(SysList* l);
 void OnPartSysCreated(const void* owner, PartSys* s);
 void fn_8028F5A4(void);
-void EmitSizedParticle(PartSys* s, const V3* pos, const V3* dir, f32 size);
-void EmitParticleEffect(PartSys* s, const V3* pos, const V3* dir, f32 scale);
-void EmitSpinningParticle(PartSys* s, const V3* pos, const V3* dir, f32 angVel);
-void LoadParticleParams(PartParams* p, ValueNode* node);
+void EmitSizedParticle(PartSys* sys, const V3* pos, const V3* dir, f32 size);
+void EmitParticleEffect(PartSys* sys, const V3* pos, const V3* dir, f32 scale);
+void EmitSpinningParticle(PartSys* sys, const V3* pos, const V3* dir, f32 angVel);
+void LoadParticleParams(PartParams* params, ValueNode* node);
 
 void ResetParticleGlobals(void) {
     ClearPartSysList(&gPartSysList);
@@ -208,8 +208,8 @@ void SortPartSystems(void) {
     gPartSysNeedsSort = 0;
 }
 
-void SetParticleTimeStep(f32 t) {
-    gParticleTime = t;
+void SetParticleTimeStep(f32 time) {
+    gParticleTime = time;
     allow_particle_add = 1;
 }
 
@@ -246,7 +246,7 @@ void UpdateParticleSystems(void) {
     }
 }
 
-static inline s32 TexOf(const PartSys* p) { return p->tex; } // name unproven
+static inline s32 TexOf(const PartSys* sys) { return sys->tex; } // name unproven
 
 void DrawParticleSystems(int) {
     if (gFirstPartSys) {
@@ -269,53 +269,53 @@ void DrawParticleSystems(int) {
 
 static const char* gParticleTypeNames[3] = {"Simple", "Animated", "Rotating"};
 
-PartSys* CreateParticleSystem(const PartParams* p, const void* owner, const char* tex) {
-    PartSys* s = new ("partman") PartSys(p, tex);
-    AddToPartSysList(&gParamPartSysList, s);
-    AddToPartSysList(&gPartSysList, s);
-    OnPartSysCreated(owner, s);
-    return s;
+PartSys* CreateParticleSystem(const PartParams* params, const void* owner, const char* tex) {
+    PartSys* sys = new ("partman") PartSys(params, tex);
+    AddToPartSysList(&gParamPartSysList, sys);
+    AddToPartSysList(&gPartSysList, sys);
+    OnPartSysCreated(owner, sys);
+    return sys;
 }
 
-void DestroyParticleSystem(PartSys* s) {
-    if (RemoveParticleSystem(&gParamPartSysList, s)) {
-        RemoveParticleSystem(&gPartSysList, s);
-        delete s;
+void DestroyParticleSystem(PartSys* sys) {
+    if (RemoveParticleSystem(&gParamPartSysList, sys)) {
+        RemoveParticleSystem(&gPartSysList, sys);
+        delete sys;
     }
 }
 
 PartSys* LoadParticleSystem(const char* name) {
     s32 idx = -1;
     if (FindPartTypeByName(&gPartTypes, name, &idx)) {
-        TypeEntry* e = &gPartTypes.e[idx];
-        e->refs++;
-        return e->sys;
+        TypeEntry* entry = &gPartTypes.e[idx];
+        entry->refs++;
+        return entry->sys;
     }
-    PartParams p;
+    PartParams params;
     ValueNode* node = FindTrackEffectNode(name);
     if (!node) {
         GamePanic("particle: could not find table %s", name);
     }
-    LoadParticleParams(&p, node);
-    PartSys* s = new ("partman") PartSys(&p, node->GetValue("texture"));
-    gPartTypes.Add(s, name);
-    AddToPartSysList(&gPartSysList, s);
-    OnPartSysCreated(name, s);
-    return s;
+    LoadParticleParams(&params, node);
+    PartSys* sys = new ("partman") PartSys(&params, node->GetValue("texture"));
+    gPartTypes.Add(sys, name);
+    AddToPartSysList(&gPartSysList, sys);
+    OnPartSysCreated(name, sys);
+    return sys;
 }
 
-void ProcessPartSystemRelease(PartSys* s) {
-    if (gPartTypes.Release(s)) {
-        RemoveParticleSystem(&gPartSysList, s);
-        delete s;
+void ProcessPartSystemRelease(PartSys* sys) {
+    if (gPartTypes.Release(sys)) {
+        RemoveParticleSystem(&gPartSysList, sys);
+        delete sys;
     }
 }
 
-void EmitParticles(PartSys* s, const V3* pos, const V3* dir) { EmitParticleEffect(s, pos, dir, 1.0f); }
+void EmitParticles(PartSys* sys, const V3* pos, const V3* dir) { EmitParticleEffect(sys, pos, dir, 1.0f); }
 
-void EmitDustTrail(PartSys* s, const V3* pos, const V3* dir, f32 size) { EmitSizedParticle(s, pos, dir, size); }
+void EmitDustTrail(PartSys* sys, const V3* pos, const V3* dir, f32 size) { EmitSizedParticle(sys, pos, dir, size); }
 
-void EmitParticleTrail(PartSys* s, const V3* pos, const V3* dir, f32 angVel) { EmitSpinningParticle(s, pos, dir, angVel); }
+void EmitParticleTrail(PartSys* sys, const V3* pos, const V3* dir, f32 angVel) { EmitSpinningParticle(sys, pos, dir, angVel); }
 
 
 int FindParticleTypeIndex(const char* name) {
@@ -334,95 +334,95 @@ PartParams::PartParams(void) { memset(this, 0, sizeof(PartParams)); }
 
 extern "C" {
 
-void LoadParticleParams(PartParams* p, ValueNode* node) {
-    memset(p, 0, sizeof(PartParams));
-    p->type = FindParticleTypeIndex(node->GetValue("Type"));
-    p->maxParticles = node->GetIntValue("Max_particles");
-    p->maxLife = node->GetFloat("Max_life");
-    p->spewRate = node->GetFloat("Spew_rate");
+void LoadParticleParams(PartParams* params, ValueNode* node) {
+    memset(params, 0, sizeof(PartParams));
+    params->type = FindParticleTypeIndex(node->GetValue("Type"));
+    params->maxParticles = node->GetIntValue("Max_particles");
+    params->maxLife = node->GetFloat("Max_life");
+    params->spewRate = node->GetFloat("Spew_rate");
     f32 xz = node->GetFloat("Random_spread_(xz)", 0.0f);
     f32 y = node->GetFloat("Random_spread_(y)", 0.0f);
-    p->spread = ValV3(xz, y, xz);
+    params->spread = ValV3(xz, y, xz);
     xz = node->GetFloat("Velocity_scale_(xz)", 0.0f);
     y = node->GetFloat("Velocity_scale_(y)", 0.0f);
-    p->velScale = ValV3(xz, y, xz);
-    p->upKick = node->GetFloat("Upwards_kick", 0.0f);
-    p->angSpread = node->GetFloat("Angular_spread", 0.0f);
-    p->priority = node->GetInt("Priority", 5);
-    p->shading = node->GetFloat("Shading", 0.0f);
-    p->gravity = node->GetFloat("Gravity", 0.0f);
-    p->drag = node->GetFloat("Drag", 0.0f);
-    p->randomRot = node->GetBool("Random_init_rot", 1);
-    p->sizeAccel = node->GetFloat("Size_acceleration", 0.0f);
-    p->sizeRamp = node->GetFloat("Size_ramp", 0.0f);
-    p->sizeConst = node->GetFloat("Size_constant", 0.0f);
-    p->alphaRamp = node->GetFloat("Alpha_ramp", 0.0f);
-    p->alphaConst = node->GetFloat("Alpha_constant", 0.0f);
-    p->angRamp = node->GetFloat("Angular_ramp", 0.0f);
-    p->angConst = node->GetFloat("Angular_constant", 0.0f);
-    p->farDist = node->GetFloat("Far_distance", 1.0f);
-    p->nearAlpha = node->GetFloat("Near_alpha", 0.0f);
+    params->velScale = ValV3(xz, y, xz);
+    params->upKick = node->GetFloat("Upwards_kick", 0.0f);
+    params->angSpread = node->GetFloat("Angular_spread", 0.0f);
+    params->priority = node->GetInt("Priority", 5);
+    params->shading = node->GetFloat("Shading", 0.0f);
+    params->gravity = node->GetFloat("Gravity", 0.0f);
+    params->drag = node->GetFloat("Drag", 0.0f);
+    params->randomRot = node->GetBool("Random_init_rot", 1);
+    params->sizeAccel = node->GetFloat("Size_acceleration", 0.0f);
+    params->sizeRamp = node->GetFloat("Size_ramp", 0.0f);
+    params->sizeConst = node->GetFloat("Size_constant", 0.0f);
+    params->alphaRamp = node->GetFloat("Alpha_ramp", 0.0f);
+    params->alphaConst = node->GetFloat("Alpha_constant", 0.0f);
+    params->angRamp = node->GetFloat("Angular_ramp", 0.0f);
+    params->angConst = node->GetFloat("Angular_constant", 0.0f);
+    params->farDist = node->GetFloat("Far_distance", 1.0f);
+    params->nearAlpha = node->GetFloat("Near_alpha", 0.0f);
     if (node->Has("Bright_ramp") || node->Has("Bright_constant")) {
-        p->redRamp = p->greenRamp = p->blueRamp = node->GetFloat("Bright_ramp", 0.0f);
-        p->redConst = p->greenConst = p->blueConst = node->GetFloat("Bright_constant", 0.0f);
+        params->redRamp = params->greenRamp = params->blueRamp = node->GetFloat("Bright_ramp", 0.0f);
+        params->redConst = params->greenConst = params->blueConst = node->GetFloat("Bright_constant", 0.0f);
     } else if (node->Has("Start_color") || node->Has("End_color")) {
         ValVec3 start = node->GetVec3Or("Start_color", ValV3(0.0f, 0.0f, 0.0f));
         ValVec3 end = node->GetVec3Or("End_color", ValV3(0.0f, 0.0f, 0.0f));
-        p->redRamp = end.x - start.x;
-        p->redConst = start.x;
-        p->greenRamp = end.y - start.y;
-        p->greenConst = start.y;
-        p->blueRamp = end.z - start.z;
-        p->blueConst = start.z;
+        params->redRamp = end.x - start.x;
+        params->redConst = start.x;
+        params->greenRamp = end.y - start.y;
+        params->greenConst = start.y;
+        params->blueRamp = end.z - start.z;
+        params->blueConst = start.z;
     } else {
-        p->redRamp = node->GetFloat("Red_ramp", 0.0f);
-        p->redConst = node->GetFloat("Red_constant", 0.0f);
-        p->greenRamp = node->GetFloat("Green_ramp", 0.0f);
-        p->greenConst = node->GetFloat("Green_constant", 0.0f);
-        p->blueRamp = node->GetFloat("Blue_ramp", 0.0f);
-        p->blueConst = node->GetFloat("Blue_constant", 0.0f);
+        params->redRamp = node->GetFloat("Red_ramp", 0.0f);
+        params->redConst = node->GetFloat("Red_constant", 0.0f);
+        params->greenRamp = node->GetFloat("Green_ramp", 0.0f);
+        params->greenConst = node->GetFloat("Green_constant", 0.0f);
+        params->blueRamp = node->GetFloat("Blue_ramp", 0.0f);
+        params->blueConst = node->GetFloat("Blue_constant", 0.0f);
     }
     if (node->Has("tint_override")) {
         ValVec3 tint = node->GetVec3Or("tint_override", ValV3(0.0f, 0.0f, 0.0f));
-        p->redRamp = 0.0f;
-        p->redConst = tint.x;
-        p->greenRamp = 0.0f;
-        p->greenConst = tint.y;
-        p->blueRamp = 0.0f;
-        p->blueConst = tint.z;
+        params->redRamp = 0.0f;
+        params->redConst = tint.x;
+        params->greenRamp = 0.0f;
+        params->greenConst = tint.y;
+        params->blueRamp = 0.0f;
+        params->blueConst = tint.z;
     }
-    p->animRamp = node->GetFloat("Animation_ramp", 0.0f);
-    p->frames = node->GetInt("#Frames", 1);
-    p->randomFrame = node->GetBool("Random_initial_frame", 0);
+    params->animRamp = node->GetFloat("Animation_ramp", 0.0f);
+    params->frames = node->GetInt("#Frames", 1);
+    params->randomFrame = node->GetBool("Random_initial_frame", 0);
 }
 
-void ClearPartSysList(SysList* l) { l->count = 0; }
+void ClearPartSysList(SysList* systems) { systems->count = 0; }
 
-void ClearSysList(SysList* l) { l->count = 0; }
+void ClearSysList(SysList* systems) { systems->count = 0; }
 
-void AddToPartSysList(SysList* l, PartSys* s) {
-    l->items[l->count] = s;
-    l->count++;
+void AddToPartSysList(SysList* systems, PartSys* sys) {
+    systems->items[systems->count] = sys;
+    systems->count++;
 }
 
-int RemoveParticleSystem(SysList* l, PartSys* s) {
-    for (int i = 0; i < l->count; i++) {
-        if (l->items[i] == s) {
-            l->items[i] = 0;
+int RemoveParticleSystem(SysList* systems, PartSys* sys) {
+    for (int i = 0; i < systems->count; i++) {
+        if (systems->items[i] == sys) {
+            systems->items[i] = 0;
             return 1;
         }
     }
-    GamePanic("particle: could not find system %x in bucket", s);
+    GamePanic("particle: could not find system %x in bucket", sys);
     return 0;
 }
 
-void ResetTypeTableCount(TypeTable* t) { t->count = 0; }
+void ResetTypeTableCount(TypeTable* types) { types->count = 0; }
 
-void ClearTypeTable(TypeTable* t) { t->count = 0; }
+void ClearTypeTable(TypeTable* types) { types->count = 0; }
 
-int FindPartTypeByName(TypeTable* t, const char* name, s32* idx) {
-    for (int i = 0; i < t->count; i++) {
-        if (strncasecmp(name, t->e[i].name, 15) == 0) {
+int FindPartTypeByName(TypeTable* types, const char* name, s32* idx) {
+    for (int i = 0; i < types->count; i++) {
+        if (strncasecmp(name, types->e[i].name, 15) == 0) {
             *idx = i;
             return 1;
         }
@@ -432,71 +432,71 @@ int FindPartTypeByName(TypeTable* t, const char* name, s32* idx) {
 
 }  // extern "C"
 
-void TypeTable::Add(PartSys* s, const char* name) {
+void TypeTable::Add(PartSys* sys, const char* name) {
     strncpy(e[count].name, name, 16);
     e[count].name[15] = 0;
-    e[count].sys = s;
+    e[count].sys = sys;
     e[count].refs = 1;
     count++;
 }
 
-int TypeTable::Release(PartSys* s) {
+int TypeTable::Release(PartSys* sys) {
     for (int i = 0; i < count; i++) {
-        if (e[i].sys == s) {
+        if (e[i].sys == sys) {
             return --e[i].refs == 0;
         }
     }
-    GamePanic("particle: could not find system %x in bucket", s);
+    GamePanic("particle: could not find system %x in bucket", sys);
     return 0;
 }
 
 // The type table dump (dead in the shipped build; only its strings remain).
-static void DumpTypeTable(const char* name, const TypeTable* t) {
-    DebugPrint("%s: %d systems", name, t->count);
-    for (int i = 0; i < t->count; i++) {
-        DebugPrint("\t%2d: %d, %d", i, t->e[i].refs, t->e[i].sys);
+static void DumpTypeTable(const char* name, const TypeTable* types) {
+    DebugPrint("%s: %d systems", name, types->count);
+    for (int i = 0; i < types->count; i++) {
+        DebugPrint("\t%2d: %d, %d", i, types->e[i].refs, types->e[i].sys);
     }
 }
 
 extern "C" {
 
-void BucketPartSystems(SysList* buckets, SysList* l) {
-    for (int i = 0; i < l->count; i++) {
-        AddToPartSysList(&buckets[l->items[i]->priority - 1], l->items[i]);
+void BucketPartSystems(SysList* buckets, SysList* systems) {
+    for (int i = 0; i < systems->count; i++) {
+        AddToPartSysList(&buckets[systems->items[i]->priority - 1], systems->items[i]);
     }
 }
 
-s32 FindSharedParticleTexture(SysList* a, SysList* b, s32 tex) {
+s32 FindSharedParticleTexture(SysList* first_bucket, SysList* second_bucket, s32 tex) {
     int n;
     int found;
     int j;
     int i;
-    s32 t;
-    PartSys **q;
-    for (i = 0; i < a->count; i++) {
-        t = a->items[i]->tex;
-        if (t != tex) {
+    s32 texture;
+    PartSys **system_cursor;
+    for (i = 0; i < first_bucket->count; i++) {
+        texture = first_bucket->items[i]->tex;
+        if (texture != tex) {
             found = 0;
             j = 0;
-            n = b->count;
-            q = b->items;
+            n = second_bucket->count;
+            system_cursor = second_bucket->items;
             while (!found && j < n) {
-                found = t == (*q)->tex;
-                q++;
+                found = texture == (*system_cursor)->tex;
+                system_cursor++;
                 j++;
             }
             if (found) {
-                return t;
+                return texture;
             }
         }
     }
     return -2;
 }
 
-s32 FindNextBucketTexture(SysList* buckets, int i, s32 tex) {
-    for (int k = i + 1; k < 9; k++) {
+s32 FindNextBucketTexture(SysList* buckets, int bucket_index, s32 tex) {
+    for (int k = bucket_index + 1; k < 9; k++) {
         if (buckets[k].count > 0) {
-            return FindSharedParticleTexture(&buckets[i], &buckets[k], tex);
+            return FindSharedParticleTexture(&buckets[bucket_index], &buckets[k], tex);
         }
     }
     return -2;
@@ -510,7 +510,7 @@ static inline bool ContainsTexture(PartSys* const* items, int n, s32 tex) {
     return found;
 }
 
-void SortPartSysByTexture(SysList* l, s32 first, s32 last) {
+void SortPartSysByTexture(SysList* systems, s32 first, s32 last) {
     s32 t;
     PartSys** o;
     PartSys* p;
@@ -522,8 +522,8 @@ void SortPartSysByTexture(SysList* l, s32 first, s32 last) {
     int i;
     if (first != -2) {
         o = out;
-        for (i = 0; i < l->count; i++) {
-            p = l->items[i];
+        for (i = 0; i < systems->count; i++) {
+            p = systems->items[i];
             if (p->tex == first) {
                 *o++ = p;
                 nFirst++;
@@ -531,17 +531,17 @@ void SortPartSysByTexture(SysList* l, s32 first, s32 last) {
         }
     }
     if (last != -2) {
-        for (int j = 0; j < l->count; j++) {
-            const s32 tex = l->items[j]->tex;
+        for (int j = 0; j < systems->count; j++) {
+            const s32 tex = systems->items[j]->tex;
             if (tex == last) {
-                out[l->count - nLast - 1] = l->items[j];
+                out[systems->count - nLast - 1] = systems->items[j];
                 nLast++;
             }
         }
     }
     PartSys* s;
-    for (int j = 0; j < l->count; j++) {
-        s = l->items[j];
+    for (int j = 0; j < systems->count; j++) {
+        s = systems->items[j];
         t = TexOf(s);
         if (t != first && t != last) {
             bool found = ContainsTexture(out + nFirst, nMid, t);
@@ -549,8 +549,8 @@ void SortPartSysByTexture(SysList* l, s32 first, s32 last) {
                 PartSys* peer;
                 out[nFirst + nMid] = s;
                 nMid++;
-                for (int k = j + 1; k < l->count; ++k) {
-                    peer = l->items[k];
+                for (int k = j + 1; k < systems->count; ++k) {
+                    peer = systems->items[k];
                     if (peer->tex == t) {
                         out[nFirst + nMid] = peer;
                         nMid++;
@@ -559,7 +559,7 @@ void SortPartSysByTexture(SysList* l, s32 first, s32 last) {
             }
         }
     }
-    memcpy(l->items, out, l->count * sizeof(PartSys*));
+    memcpy(systems->items, out, systems->count * sizeof(PartSys*));
 }
 
 void SortPartSysByPriority(SysList* all) {
@@ -578,11 +578,11 @@ void SortPartSysByPriority(SysList* all) {
     }
 }
 
-void CalcParticleVelocity(V3* out, const V3* dir, const V3* spread, const V3* scale, f32 kick, f32 k) {
-    out->x = dir->x * scale->x + k * GetRandomFloatInRange(0, -spread->x, spread->x);
-    out->y = dir->y * scale->y + k * GetRandomFloatInRange(0, -spread->y, spread->y);
-    out->z = dir->z * scale->z + k * GetRandomFloatInRange(0, -spread->z, spread->z);
-    out->y += k * kick;
+void CalcParticleVelocity(V3* out, const V3* dir, const V3* spread, const V3* scale, f32 kick, f32 emission_scale) {
+    out->x = dir->x * scale->x + emission_scale * GetRandomFloatInRange(0, -spread->x, spread->x);
+    out->y = dir->y * scale->y + emission_scale * GetRandomFloatInRange(0, -spread->y, spread->y);
+    out->z = dir->z * scale->z + emission_scale * GetRandomFloatInRange(0, -spread->z, spread->z);
+    out->y += emission_scale * kick;
 }
 
 int PowerOf4Sqrt(int n) {
@@ -633,21 +633,21 @@ static inline f32 Wave(f32 a) {
     return -(1.0f - t * t);
 }
 
-extern "C" void RotateParticleAxes(V3* a, V3* b, f32 angle, const PlainValMatrix* m) {
+extern "C" void RotateParticleAxes(V3* right_axis, V3* up_axis, f32 angle, const PlainValMatrix* camera_frame) {
     f32 s = Wave(angle);
     f32 c = Wave(1.5707964f + angle);
-    a->x = c * m->basis.x.x + s * m->basis.y.x;
-    a->y = c * m->basis.x.y + s * m->basis.y.y;
-    a->z = c * m->basis.x.z + s * m->basis.y.z;
-    b->x = c * m->basis.y.x - s * m->basis.x.x;
-    b->y = c * m->basis.y.y - s * m->basis.x.y;
-    b->z = c * m->basis.y.z - s * m->basis.x.z;
+    right_axis->x = c * camera_frame->basis.x.x + s * camera_frame->basis.y.x;
+    right_axis->y = c * camera_frame->basis.x.y + s * camera_frame->basis.y.y;
+    right_axis->z = c * camera_frame->basis.x.z + s * camera_frame->basis.y.z;
+    up_axis->x = c * camera_frame->basis.y.x - s * camera_frame->basis.x.x;
+    up_axis->y = c * camera_frame->basis.y.y - s * camera_frame->basis.x.y;
+    up_axis->z = c * camera_frame->basis.y.z - s * camera_frame->basis.x.z;
 }
 
-PartSys::PartSys(const PartParams* p, const char* tex) {
-    SetParams(p);
-    parts = new ("particles") Particle[p->maxParticles];
-    cap = p->maxParticles;
+PartSys::PartSys(const PartParams* params, const char* tex) {
+    SetParams(params);
+    parts = new ("particles") Particle[params->maxParticles];
+    cap = params->maxParticles;
     this->tex = LoadTextureByName(tex, 0);
 }
 
@@ -664,7 +664,7 @@ void PartSys::Reset(void) {
     accum = 0.0f;
 }
 
-void PartSys::Update(f32 t) {
+void PartSys::Update(f32 time) {
     if (accum >= 1.0f - __float_epsilon[0]) {
         accum -= 1.0f;
     }
@@ -673,7 +673,7 @@ void PartSys::Update(f32 t) {
     if (i < 0) {
         return;
     }
-    f32 cutoff = t - maxLife;
+    f32 cutoff = time - maxLife;
     if (i < tail) {
         while (i < tail && parts[i].birth < cutoff) {
             i++;
@@ -721,36 +721,36 @@ void PartSys::Draw(void) {
 
 extern "C" {
 
-void EmitSizedParticle(PartSys* s, const V3* pos, const V3* dir, f32 size) {
-    if (s->CanEmit()) {
-        V3 v;
-        CalcParticleVelocity(&v, dir, &s->spread, &s->velScale, s->upKick, 1.0f);
-        s->Add(pos, &v, 0.0f, size);
+void EmitSizedParticle(PartSys* sys, const V3* pos, const V3* dir, f32 size) {
+    if (sys->CanEmit()) {
+        V3 velocity;
+        CalcParticleVelocity(&velocity, dir, &sys->spread, &sys->velScale, sys->upKick, 1.0f);
+        sys->Add(pos, &velocity, 0.0f, size);
     }
 }
 
-void EmitParticleEffect(PartSys* s, const V3* pos, const V3* dir, f32 scale) {
-    if (s->CanEmit()) {
-        V3 v;
-        CalcParticleVelocity(&v, dir, &s->spread, &s->velScale, s->upKick, scale);
-        s->Add(pos, &v, 0.0f, 1.0f);
+void EmitParticleEffect(PartSys* sys, const V3* pos, const V3* dir, f32 scale) {
+    if (sys->CanEmit()) {
+        V3 velocity;
+        CalcParticleVelocity(&velocity, dir, &sys->spread, &sys->velScale, sys->upKick, scale);
+        sys->Add(pos, &velocity, 0.0f, 1.0f);
     }
 }
 
-void EmitSpinningParticle(PartSys* s, const V3* pos, const V3* dir, f32 angVel) {
-    if (s->CanEmit()) {
-        V3 v;
-        CalcParticleVelocity(&v, dir, &s->spread, &s->velScale, s->upKick, 1.0f);
-        s->Add(pos, &v, angVel + EfxRandomFloat(-s->angSpread, s->angSpread), 1.0f);
+void EmitSpinningParticle(PartSys* sys, const V3* pos, const V3* dir, f32 angVel) {
+    if (sys->CanEmit()) {
+        V3 velocity;
+        CalcParticleVelocity(&velocity, dir, &sys->spread, &sys->velScale, sys->upKick, 1.0f);
+        sys->Add(pos, &velocity, angVel + EfxRandomFloat(-sys->angSpread, sys->angSpread), 1.0f);
     }
 }
 
 }  // extern "C"
 
-void PartSys::SetParams(const PartParams* p) {
-    *(PartParams*)this = *p;
-    invLife = 1.0f / p->maxLife;
-    switch (p->type) {
+void PartSys::SetParams(const PartParams* params) {
+    *(PartParams*)this = *params;
+    invLife = 1.0f / params->maxLife;
+    switch (params->type) {
     case 1:
         grid = PowerOf4Sqrt(frames);
         cell = 1.0f / (f32)grid;
@@ -772,32 +772,32 @@ void PartSys::Add(const V3* pos, const V3* vel, f32 angVel, f32 size) {
         gParticleAddWarned = 1;
         DebugPrint("%s", "particle: added particle outside of ParticlePreUpdate() and ParticlePostUpdate()");
     }
-    Particle p;
-    p.pos = *pos;
-    p.vel = *vel;
-    p.birth = gParticleTime;
-    p.size = size;
+    Particle particle;
+    particle.pos = *pos;
+    particle.vel = *vel;
+    particle.birth = gParticleTime;
+    particle.size = size;
     switch (type) {
     case 0:
-        p.rot = randomRot ? EfxRandomMod(4) : 0;
+        particle.rot = randomRot ? EfxRandomMod(4) : 0;
         break;
     case 1:
-        p.frame = randomFrame ? EfxRandomMod(frames) : 0;
+        particle.frame = randomFrame ? EfxRandomMod(frames) : 0;
         break;
     case 2:
-        p.spin = randomRot ? EfxRandomMod(0xFF) : 0;
-        p.angVel = angVel;
+        particle.spin = randomRot ? EfxRandomMod(0xFF) : 0;
+        particle.angVel = angVel;
         break;
     default:
         GamePanic("particle: invalid type %d", type);
         break;
     }
     if (head < 0) {
-        parts[0] = p;
+        parts[0] = particle;
         head = 0;
         tail = 1;
     } else {
-        parts[tail] = p;
+        parts[tail] = particle;
         tail = (tail + 1) % cap;
     }
 }
@@ -815,7 +815,7 @@ TweakBase* CreateEditInterface(int editMode) {
     return new ("partman") PartTweak;
 }
 
-void PartSys::Integrate(V3* out, const Particle* p, f32 age) {
+void PartSys::Integrate(V3* out, const Particle* particle, f32 age) {
     f32 damp;
     f32 a;
     a = age * invLife;
@@ -823,13 +823,13 @@ void PartSys::Integrate(V3* out, const Particle* p, f32 age) {
     f32 fall;
     V3 v;
     fall = 0.5f * age * (1.0f + (1.5f * drag * a) * (a * 0.33f - 8.0f / 9.0f));
-    v.x = p->vel.x * damp;
-    v.y = p->vel.y * damp;
-    v.z = p->vel.z * damp;
+    v.x = particle->vel.x * damp;
+    v.y = particle->vel.y * damp;
+    v.z = particle->vel.z * damp;
     v.y -= 9.81f * gravity * fall;
-    out->x = p->pos.x + v.x * age;
-    out->y = p->pos.y + v.y * age;
-    out->z = p->pos.z + v.z * age;
+    out->x = particle->pos.x + v.x * age;
+    out->y = particle->pos.y + v.y * age;
+    out->z = particle->pos.z + v.z * age;
 }
 
 
@@ -841,13 +841,13 @@ static inline u8 Byte(f32 x) {
 
 
 /* Helper name unproven */
-static inline void SetSpriteCorner(V3& out, f32 scale, const V3& d, const V3& p) {
-    out.x = p.x + d.x * scale;
-    out.y = p.y + d.y * scale;
-    out.z = p.z + d.z * scale;
+static inline void SetSpriteCorner(V3& out, f32 scale, const V3& corner_offset, const V3& center) {
+    out.x = center.x + corner_offset.x * scale;
+    out.y = center.y + corner_offset.y * scale;
+    out.z = center.z + corner_offset.z * scale;
 }
 
-void PartSys::DrawSprites(Particle* p, int n) {
+void PartSys::DrawSprites(Particle* particle, int n) {
     f32 t0;
     PlainValMatrix* cam;
     f32 age;
@@ -865,15 +865,15 @@ void PartSys::DrawSprites(Particle* p, int n) {
     d2.y = cam->basis.y.y + cam->basis.x.y;
     d2.z = cam->basis.y.z + cam->basis.x.z;
     QuadBatch batch;
-    for (i = 0; i < n; p++, i++) {
+    for (i = 0; i < n; particle++, i++) {
         f32 t;
         u8 a;
-        age = t0 - p->birth;
+        age = t0 - particle->birth;
         u8 g;
         t = age * invLife;
         size = 0.5f * (sizeConst + sizeRamp * age + 0.5f * sizeAccel * Sq(age));
         V3 pos;
-        Integrate(&pos, p, age);
+        Integrate(&pos, particle, age);
         f32 fade;
         u8 b;
         m = *GetCameraMatrix();
@@ -887,9 +887,9 @@ void PartSys::DrawSprites(Particle* p, int n) {
         b = Byte(255.0f * (blueConst + blueRamp * t));
         g = Byte(255.0f * (greenConst + greenRamp * t));
         const u32 r = Byte(255.0f * (redConst + redRamp * t));
-        a = Byte(p->size * (fade * (255.0f * (alphaConst + alphaRamp * t))));
+        a = Byte(particle->size * (fade * (255.0f * (alphaConst + alphaRamp * t))));
         color = ARGB(a, r, g, b);
-        int rot = p->rot;
+        int rot = particle->rot;
         const struct { int v, u; } uv = {(rot >> 1) & 1, ((rot + 1) & 2) >> 1};
         PVtx q[4];
         SetSpriteCorner(q[0].pos, size, d1, pos);
@@ -906,7 +906,7 @@ void PartSys::DrawSprites(Particle* p, int n) {
     batch.Flush();
 }
 
-void PartSys::DrawAnimated(Particle* p, int n) {
+void PartSys::DrawAnimated(Particle* particle, int n) {
     PlainValMatrix* cam = GetCameraMatrix();
     f32 t0 = gParticleTime;
     V3 d1;
@@ -918,13 +918,13 @@ void PartSys::DrawAnimated(Particle* p, int n) {
     d2.y = cam->basis.y.y + cam->basis.x.y;
     d2.z = cam->basis.y.z + cam->basis.x.z;
     QuadBatch batch;
-    for (int i = 0; i < n; p++, i++) {
-        f32 age = t0 - p->birth;
+    for (int i = 0; i < n; particle++, i++) {
+        f32 age = t0 - particle->birth;
         f32 t = age * invLife;
         f32 size = 0.5f * (sizeConst + sizeRamp * age + 0.5f * sizeAccel * Sq(age));
-        int frame = (p->frame + (int)(t * ((f32)frames * animRamp))) % frames;
+        int frame = (particle->frame + (int)(t * ((f32)frames * animRamp))) % frames;
         V3 pos;
-        Integrate(&pos, p, age);
+        Integrate(&pos, particle, age);
         PlainValMatrix m = *GetCameraMatrix();
         V3 d;
         d.x = m.origin.x - pos.x;
@@ -935,7 +935,7 @@ void PartSys::DrawAnimated(Particle* p, int n) {
         u8 b = Byte(255.0f * (blueConst + blueRamp * t));
         u8 g = Byte(255.0f * (greenConst + greenRamp * t));
         u8 r = Byte(255.0f * (redConst + redRamp * t));
-        u8 a = Byte(p->size * (fade * (255.0f * (alphaConst + alphaRamp * t))));
+        u8 a = Byte(particle->size * (fade * (255.0f * (alphaConst + alphaRamp * t))));
         u32 color = ARGB(a, r, g, b);
         PVtx q[4];
         q[0].pos.x = pos.x + d1.x * size;
@@ -966,24 +966,24 @@ static inline f32 ParticleLightFraction(const V3& v, const V3& origin, f32 inv, 
     return 1.0f - shade * (1.0f - inv * (v.y - origin.y));
 }
 
-void PartSys::DrawRotating(Particle* p, int n) {
+void PartSys::DrawRotating(Particle* particle, int n) {
     f32 size;
     PlainValMatrix* cam = GetCameraMatrix();
     f32 now = gParticleTime;
     f32 shade = 0.5f * shading;
     QuadBatch batch;
-    for (int i = 0; i < n; p++, i++) {
-        f32 age = now - p->birth;
+    for (int i = 0; i < n; particle++, i++) {
+        f32 age = now - particle->birth;
         f32 t = age * invLife;
         f32 inv;
         size = 0.5f * (sizeConst + sizeRamp * age + 0.5f * sizeAccel * Sq(age));
         size = size > 0.001f ? size : 0.001f;
         inv = 1.0f / (1.414f * size);
-        f32 ang = 6.2831855f * (f32)p->spin / 256.0f + p->angVel * age * (angConst + angRamp * t);
+        f32 ang = 6.2831855f * (f32)particle->spin / 256.0f + particle->angVel * age * (angConst + angRamp * t);
         ang = (f32)fmod(ang, 6.2831855f);
         ang = 6.2831855f + ang;
         V3 pos;
-        Integrate(&pos, p, age);
+        Integrate(&pos, particle, age);
         V3 a;
         V3 b;
         RotateParticleAxes(&a, &b, ang, cam);
@@ -1017,7 +1017,7 @@ void PartSys::DrawRotating(Particle* p, int n) {
         PVtx* v = q;
         for (int k = 0; k < 4; k++, v++) {
             f32 lit = 255.0f * ParticleLightFraction(v->pos, pos, inv, shade);
-            u8 al = MinI(MaxI((int)(p->size * (fade * (255.0f * (alphaConst + alphaRamp * t)))), 0), 0xFF);
+            u8 al = MinI(MaxI((int)(particle->size * (fade * (255.0f * (alphaConst + alphaRamp * t)))), 0), 0xFF);
             u8 r = Byte(lit * (redConst + redRamp * t));
             u8 g = Byte(lit * (greenConst + greenRamp * t));
             u8 bl = Byte(lit * (blueConst + blueRamp * t));

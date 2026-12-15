@@ -73,36 +73,36 @@ void UpdateFences(void) {}
 void DrawFences(void) {
     BeginTexturedDrawWorld(gFencePoleTexture);
     for (int i = 0; i < 64; i++) {
-        Fence* f = &gChainLinkFences[i];
-        if (f->count > 1) {
+        Fence* fence = &gChainLinkFences[i];
+        if (fence->count > 1) {
             u16 idx[32];
-            FenceVtx v[12];
-            f32 v0 = 0.25f * f->type;
-            f32 len = 1.0f + (f->type * 6);
-            for (int j = 0; j < f->count; j++) {
+            FenceVtx vertices[12];
+            f32 v0 = 0.25f * fence->type;
+            f32 len = 1.0f + (fence->type * 6);
+            for (int j = 0; j < fence->count; j++) {
                 int vertex = j * 2;
                 f32 tu = j / 5.0f;
-                v[vertex].pos.x = f->posts[j].x;
-                v[vertex].pos.y = f->posts[j].y;
-                v[vertex].pos.z = f->posts[j].z;
-                v[vertex].u = tu * len;
-                v[vertex].v = v0;
-                v[vertex].color = 0xFFFFFFFF;
-                v[vertex + 1] = v[vertex];
-                v[vertex + 1].pos.y += 0.15f;
-                v[vertex + 1].v = (0.25f + v0);
+                vertices[vertex].pos.x = fence->posts[j].x;
+                vertices[vertex].pos.y = fence->posts[j].y;
+                vertices[vertex].pos.z = fence->posts[j].z;
+                vertices[vertex].u = tu * len;
+                vertices[vertex].v = v0;
+                vertices[vertex].color = 0xFFFFFFFF;
+                vertices[vertex + 1] = vertices[vertex];
+                vertices[vertex + 1].pos.y += 0.15f;
+                vertices[vertex + 1].v = (0.25f + v0);
                 if (j > 0) {
-                    u16* q = &idx[(j - 1) * 6];
-                    int b = (j - 1) * 2;
-                    q[0] = b;
-                    q[1] = b + 2;
-                    q[2] = b + 1;
-                    q[3] = b + 1;
-                    q[4] = b + 2;
-                    q[5] = b + 3;
+                    u16* triangle_indices = &idx[(j - 1) * 6];
+                    int base_vertex = (j - 1) * 2;
+                    triangle_indices[0] = base_vertex;
+                    triangle_indices[1] = base_vertex + 2;
+                    triangle_indices[2] = base_vertex + 1;
+                    triangle_indices[3] = base_vertex + 1;
+                    triangle_indices[4] = base_vertex + 2;
+                    triangle_indices[5] = base_vertex + 3;
                 }
             }
-            mrDrawIndexedColorTriangles(v, f->count * 2, idx, (f->count - 1) * 6);
+            mrDrawIndexedColorTriangles(vertices, fence->count * 2, idx, (fence->count - 1) * 6);
         }
     }
     EndTexturedDraw();

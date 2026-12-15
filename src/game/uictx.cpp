@@ -168,7 +168,7 @@ UIContext* CreateUIContext(const UIXform* xform, f32 alpha) {
     return c;
 }
 
-void DeleteUIContext(UIContext* c) { delete c; }
+void DeleteUIContext(UIContext* context) { delete context; }
 
 UIContext* CreateIdentityUIContext(void) {
     UIXform xf;

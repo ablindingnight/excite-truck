@@ -113,9 +113,9 @@ int FindNearestDamagePoint(CarBody* car, const f32* pos) {
     f32 best = 10000000.0f;
     int idx = 0;
     for (int i = 1; i < car->layout->numBones; i++) {
-        f32 d = PSVECDistance((const Vec*)pos, &car->layout->bones[i].center);
-        if (d < best) {
-            best = d;
+        f32 distance = PSVECDistance((const Vec*)pos, &car->layout->bones[i].center);
+        if (distance < best) {
+            best = distance;
             idx = i;
         }
     }
@@ -139,20 +139,20 @@ extern "C" {
 // the paint state, and the body point each light, window and helper sits nearest to.
 void InitializeCarDamage(CarBody* car, CarDesc* desc) {
     memset(car->joints, 0, sizeof(car->joints));
-    DamagePart* d = gDamageParts;
-    CbJoint* s = car->joints;
-    for (int i = 0; i < 17; i++, d++, s++) {
-        if (FindJointMatrixByName(car->model, d->name, &s->on)) {
+    DamagePart* part_desc = gDamageParts;
+    CbJoint* joint_state = car->joints;
+    for (int i = 0; i < 17; i++, part_desc++, joint_state++) {
+        if (FindJointMatrixByName(car->model, part_desc->name, &joint_state->on)) {
             EVec v;
-            ToWorld(&v, &d->anchor, s->on);
-            s->point = FindNearestDamagePoint(car, &v.x);
+            ToWorld(&v, &part_desc->anchor, joint_state->on);
+            joint_state->point = FindNearestDamagePoint(car, &v.x);
             EVec o;
             o.x = 0.0f;
             o.y = 0.0f;
             o.z = 0.0f;
-            ToWorld(&v, &o, s->on);
-            s->hub = FindNearestDamagePoint(car, &v.x);
-            s->limit = 1.5707964f;
+            ToWorld(&v, &o, joint_state->on);
+            joint_state->hub = FindNearestDamagePoint(car, &v.x);
+            joint_state->limit = 1.5707964f;
         }
     }
     car->nPoints = car->layout->numBones;
@@ -176,18 +176,18 @@ void InitializeCarDamage(CarBody* car, CarDesc* desc) {
     for (int i = 0; i < 16; i++) {
         car->pad1E2C[i] = 0xFF;
     }
-    LightPart* l = gDamagePointHelpers;
-    for (int i = 0; i < 13; i++, l++) {
-        u8* const& point = &car->pad1E2C[l->index];
+    LightPart* point_helper = gDamagePointHelpers;
+    for (int i = 0; i < 13; i++, point_helper++) {
+        u8* const& point = &car->pad1E2C[point_helper->index];
         DFrame* bone = 0;
-        if (l->name[0] == '$') {
-            if (l->name[1] == 'W') {
-                *point = FindNearestDamagePoint(car, car->wheels[l->name[2] - '0'].local);
+        if (point_helper->name[0] == '$') {
+            if (point_helper->name[1] == 'W') {
+                *point = FindNearestDamagePoint(car, car->wheels[point_helper->name[2] - '0'].local);
             } else {
-                GamePanic("cardmg: unknown special helper %s", l->name);
+                GamePanic("cardmg: unknown special helper %s", point_helper->name);
             }
         }
-        if (FindJointMatrixByName(car->model, l->name, &bone)) {
+        if (FindJointMatrixByName(car->model, point_helper->name, &bone)) {
             *point = FindNearestDamagePoint(car, &bone->pos.x);
         }
     }
@@ -210,21 +210,21 @@ static inline f32 ClampF(f32 v, f32 lo, f32 hi) { return MaxF(MinF(hi, v), lo); 
 // wind and car motion about its hinge, damped and limited, and may snap shut and reattach; a bouncing
 // part (4) swings freely between its stops. Both rebuild the part frame on the car each tick.
 void UpdateHingedParts(CarBody* car) {
-    CbJoint* s = car->joints;
-    const DamagePart* d = gDamageParts;
-    for (int i = 0; i < 17; i++, s++, d++) {
-        if (s->on && s->state == 2) {
-            DFrame f = *s->on;
+    CbJoint* joint_state = car->joints;
+    const DamagePart* part_desc = gDamageParts;
+    for (int i = 0; i < 17; i++, joint_state++, part_desc++) {
+        if (joint_state->on && joint_state->state == 2) {
+            DFrame f = *joint_state->on;
             Vec3 ang;
-            TScale(&ang, &d->axis, s->angle);
+            TScale(&ang, &part_desc->axis, joint_state->angle);
             TurnEuler(&f.rot, ang);
             EVec hinge;
-            MulVecM(&hinge, &d->pivot, &f.rot);
+            MulVecM(&hinge, &part_desc->pivot, &f.rot);
             hinge.x += f.pos.x;
             hinge.y += f.pos.y;
             hinge.z += f.pos.z;
             EVec at;
-            MulVecM(&at, &s->on->pos, &car->mtx.rot);
+            MulVecM(&at, &joint_state->on->pos, &car->mtx.rot);
             at.x += car->mtx.pos.x;
             at.y += car->mtx.pos.y;
             at.z += car->mtx.pos.z;
@@ -233,95 +233,95 @@ void UpdateHingedParts(CarBody* car) {
             h.x += car->mtx.pos.x;
             h.y += car->mtx.pos.y;
             h.z += car->mtx.pos.z;
-            EVec v1;
-            car->VelAt((RVec3*)&v1, (RVec3*)&h);
-            EVec v2;
-            car->AccelAt((RVec3*)&v2, (RVec3*)&at);
+            EVec point_velocity;
+            car->VelAt((RVec3*)&point_velocity, (RVec3*)&h);
+            EVec point_accel;
+            car->AccelAt((RVec3*)&point_accel, (RVec3*)&at);
             EVec arm;
             arm.x = h.x - at.x;
             arm.y = h.y - at.y;
             arm.z = h.z - at.z;
-            v2.y += 0.5f * 9.81f;
-            TScale(&v2, &v2, 0.4f);
+            point_accel.y += 0.5f * 9.81f;
+            TScale(&point_accel, &point_accel, 0.4f);
             if (RandomInt(4, 4) < 3) {
-                TAddS(&v2, &v2, &v1, 0.3f);
+                TAddS(&point_accel, &point_accel, &point_velocity, 0.3f);
             }
             EVec torque;
-            PSVECCrossProduct(&arm, &v2, &torque);
+            PSVECCrossProduct(&arm, &point_accel, &torque);
             EVec ax;
-            MulVecM(&ax, &d->axis, &s->on->rot);
+            MulVecM(&ax, &part_desc->axis, &joint_state->on->rot);
             EVec axw;
             MulVecM(&axw, &ax, &car->mtx.rot);
             f32 t = -PSVECDotProduct(&torque, &axw);
             t = ClampF(t, -5.0f, 5.0f);
-            f32 w = s->spin + t;
-            s->spin = w - 0.0002f * (0.016683351f * w);
-            s->spin = ClampF(s->spin, -20.0f, 20.0f);
-            if (s->angle > 1.0f) {
-                s->angle = 1.0f;
-                s->spin = MinF(s->spin, 0.0f);
-            } else if (s->angle < 0.044999998f) {
-                if ((GetPhysicsRaceOpts()->type & 0x4000) && s->spin < 0.0f && RandomInt(4, 10) < 1) {
-                    s->angle = 0.0f;
-                    s->spin = 0.0f;
-                    s->state = 0;
+            f32 w = joint_state->spin + t;
+            joint_state->spin = w - 0.0002f * (0.016683351f * w);
+            joint_state->spin = ClampF(joint_state->spin, -20.0f, 20.0f);
+            if (joint_state->angle > 1.0f) {
+                joint_state->angle = 1.0f;
+                joint_state->spin = MinF(joint_state->spin, 0.0f);
+            } else if (joint_state->angle < 0.044999998f) {
+                if ((GetPhysicsRaceOpts()->type & 0x4000) && joint_state->spin < 0.0f && RandomInt(4, 10) < 1) {
+                    joint_state->angle = 0.0f;
+                    joint_state->spin = 0.0f;
+                    joint_state->state = 0;
                 } else {
-                    s->spin = s->spin + 0.016683351f * (2000.0f * (0.044999998f - s->angle));
+                    joint_state->spin = joint_state->spin + 0.016683351f * (2000.0f * (0.044999998f - joint_state->angle));
                 }
             }
-            s->angle = s->angle + 0.016683351f * s->spin;
-            s->angle = MaxF(s->angle, -0.044999998f);
+            joint_state->angle = joint_state->angle + 0.016683351f * joint_state->spin;
+            joint_state->angle = MaxF(joint_state->angle, -0.044999998f);
             DFrame m;
-            m.pos = s->on->pos;
-            EVec* hub = car->ease + s->hub;
+            m.pos = joint_state->on->pos;
+            EVec* hub = car->ease + joint_state->hub;
             m.pos.x += hub->x;
             m.pos.y += hub->y;
             m.pos.z += hub->z;
             EVec e;
-            TScale(&e, &d->axis, s->angle);
+            TScale(&e, &part_desc->axis, joint_state->angle);
             EVec er;
-            MulVecM(&er, &e, &s->on->rot);
+            MulVecM(&er, &e, &joint_state->on->rot);
             m.rot.SetEuler(er.y, er.x, er.z);
-            s->prev = s->cur;
-            ComposeFrameTransform(&s->cur, &car->world, &m);
-            if (!s->valid) {
-                s->valid = 1;
-                s->prev = s->cur;
+            joint_state->prev = joint_state->cur;
+            ComposeFrameTransform(&joint_state->cur, &car->world, &m);
+            if (!joint_state->valid) {
+                joint_state->valid = 1;
+                joint_state->prev = joint_state->cur;
             }
-            s->spin = 0.0f;
-        } else if (s->on && s->state == 4) {
-            s->angle = s->angle + 0.016683351f * s->spin;
-            if (s->angle < 0.0f || s->angle > s->limit) {
-                s->angle = 2.0f * ClampF(s->angle, 0.0f, s->limit) - s->angle;
-                s->spin = -s->spin;
+            joint_state->spin = 0.0f;
+        } else if (joint_state->on && joint_state->state == 4) {
+            joint_state->angle = joint_state->angle + 0.016683351f * joint_state->spin;
+            if (joint_state->angle < 0.0f || joint_state->angle > joint_state->limit) {
+                joint_state->angle = 2.0f * ClampF(joint_state->angle, 0.0f, joint_state->limit) - joint_state->angle;
+                joint_state->spin = -joint_state->spin;
             }
             DFrame m;
-            m.pos = s->on->pos;
-            EVec* hub = car->ease + s->hub;
+            m.pos = joint_state->on->pos;
+            EVec* hub = car->ease + joint_state->hub;
             m.pos.x += hub->x;
             m.pos.y += hub->y;
             m.pos.z += hub->z;
             EVec e;
-            TScale(&e, &d->axis, s->angle);
+            TScale(&e, &part_desc->axis, joint_state->angle);
             EVec er;
-            MulVecM(&er, &e, &s->on->rot);
+            MulVecM(&er, &e, &joint_state->on->rot);
             m.rot.SetEuler(er.y, er.x, er.z);
-            s->prev = s->cur;
+            joint_state->prev = joint_state->cur;
             if (GetPhysicsRaceOpts()->flags & 2) {
                 RMtx cf = car->world;
                 cf.rot.x.x *= -1.0f;
                 cf.rot.x.y *= -1.0f;
                 cf.rot.x.z *= -1.0f;
-                ComposeFrameTransform(&s->cur, &cf, &m);
-                s->cur.rot.x.x *= -1.0f;
-                s->cur.rot.x.y *= -1.0f;
-                s->cur.rot.x.z *= -1.0f;
+                ComposeFrameTransform(&joint_state->cur, &cf, &m);
+                joint_state->cur.rot.x.x *= -1.0f;
+                joint_state->cur.rot.x.y *= -1.0f;
+                joint_state->cur.rot.x.z *= -1.0f;
             } else {
-                ComposeFrameTransform(&s->cur, &car->world, &m);
+                ComposeFrameTransform(&joint_state->cur, &car->world, &m);
             }
-            if (!s->valid) {
-                s->valid = 1;
-                s->prev = s->cur;
+            if (!joint_state->valid) {
+                joint_state->valid = 1;
+                joint_state->prev = joint_state->cur;
             }
         }
     }
@@ -366,72 +366,72 @@ static inline void EaseV(EVec* e, const EVec* g, f32 a, f32 b) {
 
 /* Helper name unproven: hides the parts that are gone (state 3) and lists the flying ones (states 2, 4) with their frame
    interpolated to the tick. */
-static inline void ListDamageParts(CarBody* car, CarDrawState* m) {
+static inline void ListDamageParts(CarBody* car, CarDrawState* draw_state) {
     int i;
-    CbJoint* s = car->joints;
-    DamagePart* tp = gDamageParts;
+    CbJoint* joint_state = car->joints;
+    DamagePart* part_desc = gDamageParts;
     f32 t = gPhysicsTickAlpha;
-    m->nPoints = 0;
+    draw_state->nPoints = 0;
     for (i = 0; i < 17; i++) {
-        if (s->on && s->state != 0 && s->state != 1) {
-            if (s->state == 3) {
-                m->model_flags &= ~(1 << tp->bit);
+        if (joint_state->on && joint_state->state != 0 && joint_state->state != 1) {
+            if (joint_state->state == 3) {
+                draw_state->model_flags &= ~(1 << part_desc->bit);
             }
-            if (s->state == 2 || s->state == 4) {
-                DmgDraw* d = (DmgDraw*)m->points + m->nPoints++;
+            if (joint_state->state == 2 || joint_state->state == 4) {
+                DmgDraw* draw_part = (DmgDraw*)draw_state->points + draw_state->nPoints++;
                 f32 step = AbsD(t - 1.0f);
                 if (step <= __float_epsilon[0]) {
-                    d->frame = s->cur;
+                    draw_part->frame = joint_state->cur;
                 } else {
                     DFrame f;
                     f32* o = (f32*)&f;
-                    f32* a = (f32*)&s->prev;
-                    f32* b = (f32*)&s->cur;
+                    f32* a = (f32*)&joint_state->prev;
+                    f32* b = (f32*)&joint_state->cur;
                     for (int j = 0; j < 12; j++) {
                         *o++ = Lerp(*a++, *b++, t);
                     }
-                    d->frame = f;
+                    draw_part->frame = f;
                 }
-                d->mask = 1 << tp->bit;
+                draw_part->mask = 1 << part_desc->bit;
             }
         }
-        tp++;
-        s++;
+        part_desc++;
+        joint_state++;
     }
 }
 
-void UpdateCarDamageModel(CarBody* p, CarDrawState* m) {
-    DmgCarView* car = (DmgCarView*)p;
-    DmgPose* mdl = (DmgPose*)m;
-    EVec* e = car->ease;
+void UpdateCarDamageModel(CarBody* body, CarDrawState* draw_state) {
+    DmgCarView* car = (DmgCarView*)body;
+    DmgPose* mdl = (DmgPose*)draw_state;
+    EVec* eased_points = car->ease;
     for (int i = 0; i < car->nPoints; i++) {
         EaseV(&car->ease[i], &car->goal[i], 0.8f, 1.0f - 0.8f);
-        CopyVec(&mdl->pt[i], e + i);
+        CopyVec(&mdl->pt[i], eased_points + i);
     }
-    if (p->squishy) {
-        f32 twist = 0.2f * p->squish_offset.x;
-        f32 roll = 0.1f * p->squish_offset.z;
-        f32 lean = MaxF(p->squish_offset.y, -0.25f);
+    if (body->squishy) {
+        f32 twist = 0.2f * body->squish_offset.x;
+        f32 roll = 0.1f * body->squish_offset.z;
+        f32 lean = MaxF(body->squish_offset.y, -0.25f);
         f32 leanScale = 0.5f * lean;
         for (int i = 1; i < car->nPoints; i++) {
-            const LayoutBone* pt = &p->layout->bones[i];
+            const LayoutBone* bone = &body->layout->bones[i];
             EVec v;
             v.x = 0.0f;
             v.y = 0.0f;
             v.z = 0.0f;
-            f32 z = pt->center.z;
+            f32 z = bone->center.z;
             f32 az = AbsD(z);
-            v.x += roll * (-0.3f * (pt->center.x * (az - 0.7f)));
-            v.y += roll * (-0.3f * (pt->center.y * (az - 0.7f)));
+            v.x += roll * (-0.3f * (bone->center.x * (az - 0.7f)));
+            v.y += roll * (-0.3f * (bone->center.y * (az - 0.7f)));
             v.z += -0.5f * z * roll;
             f32 w = MaxF(0.0f, 3.0f - az);
-            v.y += leanScale * (pt->center.y * w);
-            v.x += twist * MaxF(0.0f, 3.0f - FAbs(pt->center.z));
+            v.y += leanScale * (bone->center.y * w);
+            v.x += twist * MaxF(0.0f, 3.0f - FAbs(bone->center.z));
             mdl->pt[i] = v;
         }
     }
-    ((u32&)m->model_flags) |= ((u32&)p->f1E40);
-    ListDamageParts(p, m);
+    ((u32&)draw_state->model_flags) |= ((u32&)body->f1E40);
+    ListDamageParts(body, draw_state);
 }
 
 // A deformable point of the car body (0x34 bytes, from the model at car + 0x26C).
@@ -482,28 +482,28 @@ void DentBodyPoint(CarBody* car, int i, const DentVec* push, int from, int depth
     g->z = ClampF(g->z, pt->lo.z, pt->hi.z);
     if (depth <= 2) {
         int other;
-        DentVec* gi = car->goal + i;
+        DentVec* point_goal = car->goal + i;
         DentVec at;
-        at.x = pt->pos.x + gi->x;
-        at.y = pt->pos.y + gi->y;
-        at.z = pt->pos.z + gi->z;
+        at.x = pt->pos.x + point_goal->x;
+        at.y = pt->pos.y + point_goal->y;
+        at.z = pt->pos.z + point_goal->z;
         for (int n = 0; n < car->layout->numLinks; n++) {
-            DentLink* l = (DentLink*)car->layout->links + n;
-            other = l->a;
-            if ((other == i && l->b != from) || (l->b == i && other != from)) {
+            DentLink* link = (DentLink*)car->layout->links + n;
+            other = link->a;
+            if ((other == i && link->b != from) || (link->b == i && other != from)) {
                 if (other == i) {
-                    other = l->b;
+                    other = link->b;
                 }
-                DentPoint* o = (DentPoint*)car->layout + other;
-                DentVec* go = car->goal + other;
+                DentPoint* other_point = (DentPoint*)car->layout + other;
+                DentVec* other_goal = car->goal + other;
                 DentVec op;
-                f32 positionY = o->pos.y + go->y;
-                f32 goalX = go->x;
-                f32 otherX = o->pos.x;
+                f32 positionY = other_point->pos.y + other_goal->y;
+                f32 goalX = other_goal->x;
+                f32 otherX = other_point->pos.x;
                 f32 positionX = otherX + goalX;
                 op.x = positionX;
                 op.y = positionY;
-                op.z = o->pos.z + go->z;
+                op.z = other_point->pos.z + other_goal->z;
                 DentVec dir;
                 dir.x = op.x - at.x;
                 dir.y = op.y - at.y;
@@ -519,11 +519,11 @@ void DentBodyPoint(CarBody* car, int i, const DentVec* push, int from, int depth
                     f.x = push->x + dir.x * t;
                     f.y = push->y + dir.y * t;
                     f.z = push->z + dir.z * t;
-                    f32 c = l->across;
+                    f32 c = link->across;
                     f.x *= c;
                     f.y *= c;
                     f.z *= c;
-                    f32 s = l->along * PSVECDotProduct(push, &dir);
+                    f32 s = link->along * PSVECDotProduct(push, &dir);
                     f.x += dir.x * s;
                     f.y += dir.y * s;
                     f.z += dir.z * s;
@@ -531,12 +531,12 @@ void DentBodyPoint(CarBody* car, int i, const DentVec* push, int from, int depth
                     up.x = 0.0f;
                     up.y = 1.0f;
                     up.z = 0.0f;
-                    f32 m = mag * l->lift;
+                    f32 m = mag * link->lift;
                     f.x += up.x * m;
                     f.y += up.y * m;
                     f.z += up.z * m;
                 } else {
-                    f32 a = l->along;
+                    f32 a = link->along;
                     f.x = push->x * a;
                     f.y = push->y * a;
                     f.z = push->z * a;
@@ -614,7 +614,7 @@ int CanCarBeDamaged(u8* car);
 u8* GetRaceCarRec(s32 car);
 void fn_8018A174(u8* car);
 void NotifyCarsCollided(s32 car, s32 by);
-void DetachWheelFromCar(CarBody* car, int i);
+void DetachWheelFromCar(CarBody* car, int wheel_index);
 
 static inline int Boosting(const u8* car) { return ((const CarBody*)car)->turboTimeLeft > __float_epsilon[0]; }
 // The delay is a variable: its constant is created on its own (FACTS 17:10), before the time read.
@@ -642,26 +642,26 @@ static inline int HitCorner(const AVec* at) {
 }
 
 // Breaks part t off at the centre of its bone box (helper name unproven).
-static inline void BreakAtBox(CarBody* car, DamagePart* t) {
-    LayoutBounds* b = &car->layout->bounds[t->bit];
-    ValVec3 c;
-    c.x = b->min.x + b->max.x;
-    c.y = b->min.y + b->max.y;
-    c.z = b->min.z + b->max.z;
-    c.x *= -0.5f;
-    c.y *= -0.5f;
-    c.z *= -0.5f;
-    ShedPanel(car, 1 << t->bit, &c, &b->min, &b->max, t->num_anchors, &t->x38);
+static inline void BreakAtBox(CarBody* car, DamagePart* part_desc) {
+    LayoutBounds* b = &car->layout->bounds[part_desc->bit];
+    ValVec3 center_offset;
+    center_offset.x = b->min.x + b->max.x;
+    center_offset.y = b->min.y + b->max.y;
+    center_offset.z = b->min.z + b->max.z;
+    center_offset.x *= -0.5f;
+    center_offset.y *= -0.5f;
+    center_offset.z *= -0.5f;
+    ShedPanel(car, 1 << part_desc->bit, &center_offset, &b->min, &b->max, part_desc->num_anchors, &part_desc->x38);
 }
 
 // Pushes one dent goal near c0 back along nd by up to `moved` (helper name unproven).
-static inline void PushGoal(u8* p, DentPoint* q, DentVec& nd, DentVec& c0, f32 moved) {
+static inline void PushGoal(u8* p, DentPoint* point, DentVec& nd, DentVec& c0, f32 moved) {
     DentVec r;
     DentVec w;
-    DentVec* g = (DentVec*)(p + 0x5FC) + q->goal;
-    w.x = q->pos.x + g->x;
-    w.y = q->pos.y + g->y;
-    w.z = q->pos.z + g->z;
+    DentVec* g = (DentVec*)(p + 0x5FC) + point->goal;
+    w.x = point->pos.x + g->x;
+    w.y = point->pos.y + g->y;
+    w.z = point->pos.z + g->z;
     r.x = w.x - c0.x;
     r.y = w.y - c0.y;
     r.z = w.z - c0.z;
@@ -680,9 +680,9 @@ static inline void PushGoal(u8* p, DentPoint* q, DentVec& nd, DentVec& c0, f32 m
         g->x += nd.x * m;
         g->y += nd.y * m;
         g->z += nd.z * m;
-        g->x = ClampF(g->x, q->lo.x, q->hi.x);
-        g->y = ClampF(g->y, q->lo.y, q->hi.y);
-        g->z = ClampF(g->z, q->lo.z, q->hi.z);
+        g->x = ClampF(g->x, point->lo.x, point->hi.x);
+        g->y = ClampF(g->y, point->lo.y, point->hi.y);
+        g->z = ClampF(g->z, point->lo.z, point->hi.z);
     }
 }
 
@@ -701,8 +701,8 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
     DentVec dg;
     DentVec c0;
     GlassMsg msg;
-    LightPart* l;
-    CbJoint* sl;
+    LightPart* point_helper;
+    CbJoint* joint_state;
     DamagePart* t;
     f32 mass = ((CarBody*)p)->mass;
     f32 inv = -0.1f / mass;
@@ -816,63 +816,63 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
         for (int i = 1; i < ((CarBody*)p)->nPoints; i++) {
             PushGoal(p, &((DentPoint*)((CarBody*)p)->layout)[i], nd, c0, moved);
         }
-        sl = ((CarBody*)p)->joints;
+        joint_state = ((CarBody*)p)->joints;
         t = gDamageParts;
         for (int i = 0; i < 17; i++) {
-            if ((sl->on && sl->point > 0 && !sl->state) || sl->state == 2) {
-                DentVec* g = (DentVec*)(p + 0x5FC) + sl->point;
+            if ((joint_state->on && joint_state->point > 0 && !joint_state->state) || joint_state->state == 2) {
+                DentVec* g = (DentVec*)(p + 0x5FC) + joint_state->point;
                 if (PSVECDotProduct(g, g) > t->size * t->size) {
                     if (!((f32)__fabs(PSVECDotProduct(&t->axis, &t->axis)) <= __float_epsilon[0])) {
                         if ((u32)t->kind <= 1) {
-                            if (sl->state != 2) {
-                                sl->state = 2;
-                                sl->valid = 0;
+                            if (joint_state->state != 2) {
+                                joint_state->state = 2;
+                                joint_state->valid = 0;
                             }
                         } else {
                             int roll = RandomInt(4, 10);
-                            if (sl->state == 2) {
+                            if (joint_state->state == 2) {
                                 if (roll < 2) {
-                                    sl->state = 3;
-                                    sl->valid = 0;
+                                    joint_state->state = 3;
+                                    joint_state->valid = 0;
                                 }
                             } else {
                                 if (roll < 7) {
-                                    sl->state = 2;
+                                    joint_state->state = 2;
                                 } else if (roll < 8) {
-                                    sl->state = 3;
+                                    joint_state->state = 3;
                                 } else {
-                                    sl->state = 1;
+                                    joint_state->state = 1;
                                 }
-                                sl->valid = 0;
+                                joint_state->valid = 0;
                             }
-                            if (sl->state == 2) {
-                                sl->angle = sl->angle > 0.01f ? sl->angle : 0.01f;
-                                sl->spin = sl->spin > 0.2f ? sl->spin : 0.2f;
+                            if (joint_state->state == 2) {
+                                joint_state->angle = joint_state->angle > 0.01f ? joint_state->angle : 0.01f;
+                                joint_state->spin = joint_state->spin > 0.2f ? joint_state->spin : 0.2f;
                             }
                         }
                     } else {
-                        sl->state = 3;
-                        sl->valid = 0;
+                        joint_state->state = 3;
+                        joint_state->valid = 0;
                     }
-                    if (sl->state == 3) {
+                    if (joint_state->state == 3) {
                         BreakAtBox((CarBody*)p, t);
                     }
                 }
             }
-            sl++;
+            joint_state++;
             t++;
         }
-        l = gDamagePointHelpers;
+        point_helper = gDamagePointHelpers;
         for (int i = 0; i < 13; i++) {
-            int idx = l->index;
+            int idx = point_helper->index;
             u32 bit = 1 << idx;
             u8 pt = *(u8*)(p + 0x1E2C + idx);
             if (pt != 0xFF && !(((u32&)((CarBody*)p)->broken_parts) & bit)) {
                 DentVec* g = (DentVec*)(p + 0x5FC) + pt;
-                if (PSVECDotProduct(g, g) > l->radius * l->radius) {
+                if (PSVECDotProduct(g, g) > point_helper->radius * point_helper->radius) {
                     ((u32&)((CarBody*)p)->broken_parts) |= bit;
-                    if (l->point > 0) {
-                        ((u32&)((CarBody*)p)->f1E40) |= 1 << l->point;
+                    if (point_helper->point > 0) {
+                        ((u32&)((CarBody*)p)->f1E40) |= 1 << point_helper->point;
                     }
                     if (idx >= 2 && idx <= 7) {
                         DentPoint* q = (DentPoint*)((u8*&)((CarBody*)p)->layout) + p[0x1E2C + idx];
@@ -900,7 +900,7 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
                     }
                 }
             }
-            l++;
+            point_helper++;
         }
     }
     f32 was = ((CarBody*)p)->damage;
@@ -1055,35 +1055,35 @@ void SpawnLooseWheel(int car, int index, const RMtx* m, const RVec3* v, const RV
 
 // Knocks wheel i off the car: dims its channel in the car's cross-link colour, then launches it from
 // the hub with the car's velocity plus its own spin.
-void DetachWheelFromCar(CarBody* car, int i) {
-    CbWheel* w = &car->wheels[i];
+void DetachWheelFromCar(CarBody* car, int wheel_index) {
+    CbWheel* w = &car->wheels[wheel_index];
     if (w->flags & 8) {
-        DebugPrint("cardmg: wheel %d is already missing from car %d", i, car->index);
+        DebugPrint("cardmg: wheel %d is already missing from car %d", wheel_index, car->index);
     }
     MVec4* x;  // the car's solver rows (masslist.cpp's CrossSet)
-    RMtx m;
+    RMtx frame;
     GetMassListCx(car->index, (u8**)&x);
     GVec4 c(x[7]);
-    c[i] *= 0.15f;
+    c[wheel_index] *= 0.15f;
     x[7] = MVec4(c.x, c.y, c.z, c.w);
-    m.rot = car->mtx.rot;
-    m.pos = *(RVec3*)w->contact;
-    TAddS(&m.pos, &m.pos, &m.rot.y, 0.3f);
+    frame.rot = car->mtx.rot;
+    frame.pos = *(RVec3*)w->contact;
+    TAddS(&frame.pos, &frame.pos, &frame.rot.y, 0.3f);
     RVec3 vel;
-    car->VelAt(&vel, &m.pos);
+    car->VelAt(&vel, &frame.pos);
     f32 s = w->load;
     if ((f32)__fabs(s) < 5.0f) {
         s = s < 0.0f ? -5.0f : 5.0f;
     }
     f32 spin = w->load;
     RVec3 imp;
-    imp.x = m.rot.x.x * spin;
-    imp.y = m.rot.x.y * spin;
-    imp.z = m.rot.x.z * spin;
+    imp.x = frame.rot.x.x * spin;
+    imp.y = frame.rot.x.y * spin;
+    imp.z = frame.rot.x.z * spin;
     imp.x += car->avel.x;
     imp.y += car->avel.y;
     imp.z += car->avel.z;
-    SpawnLooseWheel(car->index, i, &m, &vel, &imp);
+    SpawnLooseWheel(car->index, wheel_index, &frame, &vel, &imp);
     w->flags |= 8;
 }
 
@@ -1100,25 +1100,25 @@ struct PartState {
 
 // Breaks off every part that is detached (or flagged to break) at its bone box centre.
 void BreakOffDetachedParts(CarBody* car) {
-    PartState* w = (PartState*)car->joints;
-    DamagePart* t = gDamageParts;
+    PartState* part_state = (PartState*)car->joints;
+    DamagePart* part_desc = gDamageParts;
     for (int i = 0; i < 17; i++) {
-        if ((w->attached && w->hp > 0 && !w->state) || w->state == 2) {
-            s32 bone = t->bit;
+        if ((part_state->attached && part_state->hp > 0 && !part_state->state) || part_state->state == 2) {
+            s32 bone = part_desc->bit;
             LayoutBounds* b = &car->layout->bounds[bone];
-            ValVec3 c;
-            c.x = b->min.x + b->max.x;
-            c.y = b->min.y + b->max.y;
-            c.z = b->min.z + b->max.z;
-            c.x *= -0.5f;
-            c.y *= -0.5f;
-            c.z *= -0.5f;
-            ShedPanel(car, 1 << bone, &c, &b->min, &b->max, t->num_anchors, &t->x38);
-            w->state = 3;
-            w->valid = 0;
+            ValVec3 center_offset;
+            center_offset.x = b->min.x + b->max.x;
+            center_offset.y = b->min.y + b->max.y;
+            center_offset.z = b->min.z + b->max.z;
+            center_offset.x *= -0.5f;
+            center_offset.y *= -0.5f;
+            center_offset.z *= -0.5f;
+            ShedPanel(car, 1 << bone, &center_offset, &b->min, &b->max, part_desc->num_anchors, &part_desc->x38);
+            part_state->state = 3;
+            part_state->valid = 0;
         }
-        w++;
-        t++;
+        part_state++;
+        part_desc++;
     }
 }
 

@@ -8,7 +8,7 @@
 #include "game/moduletag.h"
 
 extern "C" {
-s32 LoadStreamBank(const char* name);
+s32 LoadStreamBank(const char* bank);
 void UnloadAudioBank(s32 bank);
 void StrmPlayBankSample(s32 bank, s32 a, s32 b);
 #ifdef __MWERKS__

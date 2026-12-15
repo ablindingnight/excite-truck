@@ -20,7 +20,7 @@
 
 extern "C" {
 void* GetLineInfoByName(const char* name);
-void FreeLineInfo(void* p);
+void FreeLineInfo(void* line_info);
 }
 
 // A V2 read from a big-endian file (was V2::Swap).
@@ -35,25 +35,25 @@ enum { FALSE_, TRUE_ };
 
 extern "C" {
 
-void SwapIdealPointData(IdealPoint* p, IdealLineRes* res) {
+void SwapIdealPointData(IdealPoint* point, IdealLineRes* res) {
     for (int i = 0; i < 2; i++) {
-        SwapV2(&(&p->pos)[i]);
+        SwapV2(&(&point->pos)[i]);
     }
-    SwapWord(&p->ilpos);
-    SwapWord(&p->len);
-    SwapWord(&p->dist);
-    SwapWord(&p->speed);
-    SwapWord(&p->unk24);
-    SwapWord(&p->width);
-    SwapWord(&p->height);
-    SwapWord(&p->lon);
+    SwapWord(&point->ilpos);
+    SwapWord(&point->len);
+    SwapWord(&point->dist);
+    SwapWord(&point->speed);
+    SwapWord(&point->unk24);
+    SwapWord(&point->width);
+    SwapWord(&point->height);
+    SwapWord(&point->lon);
 }
 
 void SwapIdealArrayImpl(void* p) {}
 
-void SwapResExtHeader(ResExt* e) {
-    SwapWord(&e->data[0]);
-    SwapWord(&e->data[1]);
+void SwapResExtHeader(ResExt* extension) {
+    SwapWord(&extension->data[0]);
+    SwapWord(&extension->data[1]);
 }
 
 void SwapThreeWords(u32* v) {
@@ -64,54 +64,54 @@ void SwapThreeWords(u32* v) {
 
 /* Record name unproven */
 struct IrRec { u16 a; u16 b; u32 c; };
-void SwapExtType2Data(ResExt* e) {
-    SwapWord(&e->data[0]);
-    SwapWord(&e->data[1]);
-    SwapWord(&e->data[2]);
-    for (int i = 0; i < (s32)e->data[0]; i++) {
-        IrRec* r = &((IrRec*)&e->data[3])[i];
+void SwapExtType2Data(ResExt* extension) {
+    SwapWord(&extension->data[0]);
+    SwapWord(&extension->data[1]);
+    SwapWord(&extension->data[2]);
+    for (int i = 0; i < (s32)extension->data[0]; i++) {
+        IrRec* r = &((IrRec*)&extension->data[3])[i];
         SwapHalf(&r->a);
         SwapHalf(&r->b);
         SwapWord(&r->c);
     }
 }
 
-void SwapExtensionData(ResExt* e) {
+void SwapExtensionData(ResExt* extension) {
 #if !defined(__MWERKS__) && !defined(GAME_FILE_DATA_NEEDS_SWAP)
     return;  // PORT: this extension's hand-written swap; the data is already native on a little-endian host
 #endif
-    u8* n = (u8*)&e->data[0];
+    u8* n = (u8*)&extension->data[0];
     u8 a = n[0];
-    u8* p = (u8*)&e->data[1];
+    u8* p = (u8*)&extension->data[1];
     u8 b = n[1];
     int i;
     n[0] = n[3];
     n[3] = a;
     n[1] = n[2];
     n[2] = b;
-    for (i = 0; i < (s32)(e->data[0] * e->data[0]); i++) {
+    for (i = 0; i < (s32)(extension->data[0] * extension->data[0]); i++) {
         ReverseWordBytes(p);
         p += 4;
     }
 }
 
-void ProcessResourceExtension(ResExt* e) {
-    SwapWord(&e->type);
-    switch (e->type) {
+void ProcessResourceExtension(ResExt* extension) {
+    SwapWord(&extension->type);
+    switch (extension->type) {
     case 0:
-        SwapResExtHeader(e);
+        SwapResExtHeader(extension);
         break;
     case 1:
-        SwapThreeWords(e->data);
+        SwapThreeWords(extension->data);
         break;
     case 2:
-        SwapExtType2Data(e);
+        SwapExtType2Data(extension);
         break;
     case 3:
-        SwapExtensionData(e);
+        SwapExtensionData(extension);
         break;
     default:
-        GamePanic("idealres: unhandled ext type %x", e->type);
+        GamePanic("idealres: unhandled ext type %x", extension->type);
         break;
     }
 }
@@ -213,7 +213,7 @@ void UpdateIdealLineFollower(IdealLineRes* line, IdealLineRes* ref) {
     } while (p != lo);
 }
 
-void ApplyIdealLineOffset(IdealLineRes* res, f32* v);
+void ApplyIdealLineOffset(IdealLineRes* res, f32* offset_params);
 
 void ProcessTypeOneExtensions(IdealLineRes* res) {
     for (ResExt* e = res->ext; e; e = e->next) {
@@ -233,8 +233,8 @@ f32 GetLapDistanceFalloff(f32 a, f32 lap, f32 b, f32 radius) {
     return Ease(x);
 }
 
-static inline f32 NextDist(const IdealPoint* q) {
-    V2C d(q->pos.x - q->next->pos.x, q->pos.y - q->next->pos.y);
+static inline f32 NextDist(const IdealPoint* point) {
+    V2C d(point->pos.x - point->next->pos.x, point->pos.y - point->next->pos.y);
     return sqrt(d.x * d.x + d.y * d.y);
 }
 
@@ -289,13 +289,13 @@ int OffsetIdealLine(IdealLineRes* line, f32 at, f32 amount, f32 radius) {
     return !fail;
 }
 
-int fn_801388F4(IdealPoint* p) {
-    V2 d = p->dir;
+int fn_801388F4(IdealPoint* point) {
+    V2 d = point->dir;
     Perpendicular(&d);
-    return Dot2D(d.x, d.y, p->next->dir.x, p->next->dir.y) < 0.0f ? TRUE_ : FALSE_;
+    return Dot2D(d.x, d.y, point->next->dir.x, point->next->dir.y) < 0.0f ? TRUE_ : FALSE_;
 }
 
-void ApplyIdealLineOffset(IdealLineRes* res, f32* v) { OffsetIdealLine(res, v[0], v[1], v[2]); }
+void ApplyIdealLineOffset(IdealLineRes* res, f32* offset_params) { OffsetIdealLine(res, offset_params[0], offset_params[1], offset_params[2]); }
 
 IdealLineRes* LoadIdealLineResource(const char* name) {
     u32 version;
@@ -336,10 +336,10 @@ IdealLineRes* LoadIdealLineResource(const char* name) {
     return r;
 }
 
-void FreeIdealLineResources(IdealLineRes** pr) {
-    FreeLineInfo((*pr)->blips);
-    ReleaseResource(*pr);
-    *pr = 0;
+void FreeIdealLineResources(IdealLineRes** line_resource) {
+    FreeLineInfo((*line_resource)->blips);
+    ReleaseResource(*line_resource);
+    *line_resource = 0;
 }
 
 ResExt* FindIdealLineExtType0(IdealLineRes* res) {

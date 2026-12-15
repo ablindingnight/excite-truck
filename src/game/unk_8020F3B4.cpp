@@ -85,16 +85,16 @@ unsigned char gTrackMusicMuted = 1;
 long fn_8020F3B4(long slot) { return -1; }
  
 // Builds a song's stream file name ("<name>.mp3") in buf.
-long FormatMp3FileName(long arg0, long arg1, long arg2) {
-    long result = arg1;
-    SafeSprintf((void *)arg1, arg2, "%s.mp3", arg0);
+long FormatMp3FileName(long stem, long dest, long capacity) {
+    long result = dest;
+    SafeSprintf((void *)dest, capacity, "%s.mp3", stem);
     return result;
 }
  
 // Builds a song's description file name ("<name>.sng") in buf.
-long FormatSongFileName(long arg0, long arg1, long arg2) {
-    long result = arg1;
-    SafeSprintf((void *)arg1, arg2, "%s.sng", arg0);
+long FormatSongFileName(long stem, long dest, long capacity) {
+    long result = dest;
+    SafeSprintf((void *)dest, capacity, "%s.sng", stem);
     return result;
 }
 
@@ -135,19 +135,19 @@ void ClearRaceMusicLoaded(void) {
     gRaceMusicLoaded = 0;
 }
  
-void *GetTrackMusicEntries(long arg0) {
-    long offset = (arg0 << 6) * 100;
+void *GetTrackMusicEntries(long identity) {
+    long offset = (identity << 6) * 100;
     return (void *)((char *)&gTrackMusicSaveData + offset);
 }
 
-long SetAllTrackMusic(long arg0, long arg1) {
+long SetAllTrackMusic(long mode, long identity) {
     long i;
     char *ptr;
 
-    ptr = (char *)GetTrackMusicEntries(arg1);
+    ptr = (char *)GetTrackMusicEntries(identity);
     memset(ptr, 0, 0x1900);
     for (i = 0; i < 64; i++) {
-        *(long *)(ptr + i * 100) = arg0;
+        *(long *)(ptr + i * 100) = mode;
     }
 #ifndef __MWERKS__
     /* PORT: retail falls off the end with r3 = memset's result (ptr); no caller uses it. */
@@ -155,11 +155,11 @@ long SetAllTrackMusic(long arg0, long arg1) {
 #endif
 }
  
-void track_music_identity_changed(int arg0, int arg1) {
+void track_music_identity_changed(int identity, int arg1) {
     if (arg1 != 0) {
         return;
     }
-    SetAllTrackMusic(0, arg0);
+    SetAllTrackMusic(0, identity);
 }
  
 long CountMp3Tracks(void) {
@@ -361,7 +361,7 @@ void ChangeTrackMusicPage(long dir) {
     }
 }
 
-void ChangeTrackMusicSelection(long arg0) {
+void ChangeTrackMusicSelection(long step) {
     long old = gTrackMusicSelection;
     long value = gTrackMusicSongCount;
     long digit;
@@ -369,10 +369,10 @@ void ChangeTrackMusicSelection(long arg0) {
     else {
         digit = 9;
         if ((gTrackMusicPage + 1) * 10 >= value) digit = (value - 1) % 10;
-        if (old == -2) { if (arg0 == 1) gTrackMusicSelection = 0; }
-        else if (old == -1) { if (arg0 == 1) gTrackMusicSelection = 0; }
+        if (old == -2) { if (step == 1) gTrackMusicSelection = 0; }
+        else if (old == -1) { if (step == 1) gTrackMusicSelection = 0; }
         else {
-            gTrackMusicSelection += arg0;
+            gTrackMusicSelection += step;
             if (gTrackMusicSelection < 0) gTrackMusicSelection = -2;
             if (gTrackMusicSelection > digit) gTrackMusicSelection = digit;
         }
@@ -443,26 +443,26 @@ public:
     virtual gArtSet* GetFont(const char* set);  // Layout::FindSet: the panel's art set by name (gart.h)
 };
 
-extern "C" void DrawThreePartBar(PanelWidget *arg0, long arg1, long arg2, void *arg3) {
-    PanelBox *src = (PanelBox *)arg3;
+extern "C" void DrawThreePartBar(PanelWidget *panel, long art_name, long first_picture, void *box) {
+    PanelBox *src = (PanelBox *)box;
     PanelBox b;
     gArtSet* font;
     long i;
 
-    if (arg0 == 0 || src == 0) return;
+    if (panel == 0 || src == 0) return;
     {
-        font = arg0->GetFont((const char*)arg1);  // retail leaves arg1 in r4
+        font = panel->GetFont((const char*)art_name);  // retail leaves arg1 in r4
         i = 0;
         b = *src;
         do {
-            long idx = arg2 + i;
+            long idx = first_picture + i;
             if (i == 1) {
-                float right = GetPictureWidth(font, arg2 + 2);
-                b.w = (src->w - GetPictureWidth(font, arg2)) - right;
+                float right = GetPictureWidth(font, first_picture + 2);
+                b.w = (src->w - GetPictureWidth(font, first_picture)) - right;
             } else {
                 b.w = GetPictureWidth(font, idx);
             }
-            DrawLayoutArtPart(arg0, &b, arg1, idx);
+            DrawLayoutArtPart(panel, &b, art_name, idx);
             i++;
             b.pos.x += b.w;
         } while (i < 3);
@@ -546,8 +546,8 @@ void SetTrackMusicVolume(float volume) {
     SetMp3Volume(volume);
 }
 
-void SetTrackMusicMode(long arg0) {
-    switch (arg0) {
+void SetTrackMusicMode(long mode) {
+    switch (mode) {
     case 0:
         SetAllTrackMusic(0, IdentGetCurrentSlot());
         break;
@@ -594,7 +594,7 @@ extern void DisableMp3(void);
 extern long gTrackMusicRequestWindowStartTime;
 
 }  // extern "C"
-extern "C" void UpdateTrackMusic(unsigned char arg0) {
+extern "C" void UpdateTrackMusic(unsigned char muted) {
     long count;
     long loading;
     long busy;
@@ -659,14 +659,14 @@ extern "C" void UpdateTrackMusic(unsigned char arg0) {
         }
     }
 
-    if (gTrackMusicMuted != arg0) {
-        if (arg0) {
+    if (gTrackMusicMuted != muted) {
+        if (muted) {
             DisableMp3();
         } else {
             EnableMp3();
         }
     }
-    gTrackMusicMuted = arg0;
+    gTrackMusicMuted = muted;
 }
 extern "C" {
 
@@ -686,9 +686,9 @@ extern "C" void FreeTrackMusicDash(void) {
 extern "C" {
 extern void *gTrackMusicKeyCallback;
 extern void *gTrackMusicDrawCallback;
-void SetTrackMusicCallbacks(void *arg0, void *arg1) {
-    gTrackMusicKeyCallback = arg0;
-    gTrackMusicDrawCallback = arg1;
+void SetTrackMusicCallbacks(void *key_callback, void *draw_callback) {
+    gTrackMusicKeyCallback = key_callback;
+    gTrackMusicDrawCallback = draw_callback;
 }
 
 // The menu layout object, read fresh from its global at every use.
@@ -882,8 +882,8 @@ extern "C" {
 extern void ChangeTrackMusicPage(long);
 extern void SaveTrackMusicChoice(void);
 extern long PlayNextSound(void);
-long HandleTrackMusicKey(long arg0) {
-    switch (arg0) {
+long HandleTrackMusicKey(long key) {
+    switch (key) {
     case kKeyUp:
         ChangeTrackMusicSelection(-1);
         break;
@@ -898,7 +898,7 @@ long HandleTrackMusicKey(long arg0) {
         break;
     case 0x53: {
         long (*hook)(long) = (long (*)(long))gTrackMusicKeyCallback;
-        hook(arg0 == 0x58);
+        hook(key == 0x58);
         SaveTrackMusicChoice();
         break;
     }

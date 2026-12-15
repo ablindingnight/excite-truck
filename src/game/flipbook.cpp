@@ -72,20 +72,20 @@ static inline void FlipCornerAdd(ValVec3* o, const ValVec3* a, const ValVec3* b)
     o->z = a->z + b->z;
 }
 
-void DrawFlipbookQuad(const V3* p, u32 color, s32 tex, f32 size, f32 u1, f32 u2, f32 v1, f32 v2) {
+void DrawFlipbookQuad(const V3* center, u32 color, s32 tex, f32 size, f32 u1, f32 u2, f32 v1, f32 v2) {
     V3 d;
     f32 uv[8];
     const PlainValMatrix* m = GetCameraMatrix();
-    FlipVert v[4];
+    FlipVert vertices[4];
     d.x = m->basis.x.x * -size;
     d.y = m->basis.x.y * -size;
     d.z = m->basis.x.z * -size;
     TAddSTo(&d, &m->basis.y, size);
-    FlipCornerAdd(&v[0].pos, p, &d);
-    TAddS(&v[2].pos, p, &d, -1.0f);
+    FlipCornerAdd(&vertices[0].pos, center, &d);
+    TAddS(&vertices[2].pos, center, &d, -1.0f);
     TAddSTo(&d, &m->basis.x, 2.0f * size);
-    FlipCornerAdd(&v[1].pos, p, &d);
-    TAddS(&v[3].pos, p, &d, -1.0f);
+    FlipCornerAdd(&vertices[1].pos, center, &d);
+    TAddS(&vertices[3].pos, center, &d, -1.0f);
     uv[0] = u1;
     uv[1] = v1;
     uv[2] = u2;
@@ -94,14 +94,14 @@ void DrawFlipbookQuad(const V3* p, u32 color, s32 tex, f32 size, f32 u1, f32 u2,
     uv[5] = v2;
     uv[6] = u1;
     uv[7] = v2;
-    for (int i = 0; i < ARRAY_SIZE(v); i++) {
-        v[i].color = color;
-        v[i].u = uv[i * 2];
-        v[i].v = uv[i * 2 + 1];
+    for (int i = 0; i < ARRAY_SIZE(vertices); i++) {
+        vertices[i].color = color;
+        vertices[i].u = uv[i * 2];
+        vertices[i].v = uv[i * 2 + 1];
     }
     BeginTexturedDrawWorld(tex);
     u16 idx[6] = {0, 1, 2, 2, 0, 3};
-    mrDrawIndexedColorTriangles(v, 4, idx, 6);
+    mrDrawIndexedColorTriangles(vertices, 4, idx, 6);
     EndTexturedDraw();
 }
 
@@ -111,9 +111,9 @@ int IsFlipBookDefaultNode(ValueNode* node) { return strcasecmp(node->GetName(), 
 
 u32 ParseHexValueFromNode(ValueNode* node, const char* key, u32 def) {
     u32 v;
-    const char* s = node->GetString(key, "");
-    if (s[0] == '0' && tolower(s[1]) == 'x') {
-        sscanf(s + 2, "%x", &v);
+    const char* text = node->GetString(key, "");
+    if (text[0] == '0' && tolower(text[1]) == 'x') {
+        sscanf(text + 2, "%x", &v);
     } else {
         v = def;
     }
@@ -124,10 +124,10 @@ u32 ParseBlendFlags(ValueNode* node, u32 def) {
     u32 r = def;
     if (node->Has("blend")) {
         BlendFlag flags[4] = {{1, "uv"}, {2, "color"}, {4, "tex"}, {8, "pos"}};
-        const char* s = node->GetValue("blend");
+        const char* text = node->GetValue("blend");
         r = 0;
         for (u32 i = 0; i < 4; i++) {
-            if (strstr(s, flags[i].name)) {
+            if (strstr(text, flags[i].name)) {
                 r |= flags[i].flag;
             }
         }
@@ -177,10 +177,10 @@ void FreeFlipBookFrames(FlipBook* b) {
     if (b) {
         if (b->frames) {
             for (int i = 0; i < b->count; i++) {
-                FlipFrame* f = &b->frames[i];
-                if (f->tex != -1 && f->tex != -2) {
-                    gxForgetTexture(f->tex);
-                    f->tex = -2;
+                FlipFrame* frame = &b->frames[i];
+                if (frame->tex != -1 && frame->tex != -2) {
+                    gxForgetTexture(frame->tex);
+                    frame->tex = -2;
                 }
             }
             delete[] b->frames;
@@ -335,28 +335,28 @@ int InterpolateFlipbookFrame(FlipBook* b, f32 t, const ValVec3* pos) {
     }
     if (fr[0]) {
     fr[1] = (fr[0] == b->frames + b->count - 1) ? fr[0] : fr[0] + 1;
-    FlipFrame* a = fr[0];
+    FlipFrame* from_frame = fr[0];
     FlipFrame* n = fr[1];
-    f32 s = (start - t) / a->t;
+    f32 s = (start - t) / from_frame->t;
     u32 flags = n->blend;
     f32 k = Ease(s);
-    f32 u1 = (flags & 1) ? Lerp(a->u1, n->u1, k) : a->u1;
-    f32 u2 = (flags & 1) ? Lerp(a->u2, n->u2, k) : a->u2;
-    f32 v1 = (flags & 1) ? Lerp(a->v1, n->v1, k) : a->v1;
-    f32 v2 = (flags & 1) ? Lerp(a->v2, n->v2, k) : a->v2;
-    u32 color = (flags & 2) ? LerpColorBytes(a->color, n->color, k) : a->color;
+    f32 u1 = (flags & 1) ? Lerp(from_frame->u1, n->u1, k) : from_frame->u1;
+    f32 u2 = (flags & 1) ? Lerp(from_frame->u2, n->u2, k) : from_frame->u2;
+    f32 v1 = (flags & 1) ? Lerp(from_frame->v1, n->v1, k) : from_frame->v1;
+    f32 v2 = (flags & 1) ? Lerp(from_frame->v2, n->v2, k) : from_frame->v2;
+    u32 color = (flags & 2) ? LerpColorBytes(from_frame->color, n->color, k) : from_frame->color;
     f32 size = (flags & 8) ? Lerp(fr[0]->size, fr[1]->size, k) : fr[0]->size;
-    const ValVec3* o = FrameOffset(flags, fr, k);
-    ValVec3 d = *o;
+    const ValVec3* frame_offset = FrameOffset(flags, fr, k);
+    ValVec3 d = *frame_offset;
     V3 p;
     FlipCornerAdd(&p, &d, pos);
     if (flags & 4) {
         u32 rgb;
         u32 alpha = color >> 24;
-        u8 a0 = LerpByte(alpha, 0, k);
+        u8 draw_alpha = LerpByte(alpha, 0, k);
         rgb = color & 0xFFFFFF;
-        DrawFlipbookQuad(&p, (a0 << 24) | rgb, fr[0]->tex, size, u1, u2, v1, v2);
-        DrawFlipbookQuad(&p, ((alpha - a0) << 24) | rgb, fr[1]->tex, size, u1, u2, v1, v2);
+        DrawFlipbookQuad(&p, (draw_alpha << 24) | rgb, fr[0]->tex, size, u1, u2, v1, v2);
+        DrawFlipbookQuad(&p, ((alpha - draw_alpha) << 24) | rgb, fr[1]->tex, size, u1, u2, v1, v2);
     } else {
         DrawFlipbookQuad(&p, color, fr[0]->tex, size, u1, u2, v1, v2);
     }

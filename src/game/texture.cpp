@@ -72,7 +72,7 @@ extern "C" {
 void* ResourceGet(const char* name, u32 type, u32* version, u32* size, u8* first, u8* swapped);
 int ReleaseResource(void* res);
 AsyncResource* ResourceGetStream(const char* name, u32 type, u32* version);
-void DeleteAsyncResource(AsyncResource* r);
+void DeleteAsyncResource(AsyncResource* resource);
 int IsOutsideScene(void);
 void SwizzlePalettedTexture(GXTexDesc* d, const char* name);
 GXTex* drCreateTexture(const GXTexDesc* d, const char* name);
@@ -99,15 +99,15 @@ struct HeapBlock {
 };
 
 struct SimpleHeap {
-    SimpleHeap(void* mem, s32 n, u32 alignment) {
+    SimpleHeap(void* mem, s32 heap_bytes, u32 alignment) {
         used = 0;
         align = alignment - 1;
-        HeapBlock* b = (HeapBlock*)mem;
-        b->magic = 0xABCFEED0;
-        b->next = 0;
-        b->size = n - ((align + 0x10) & ~align);
-        b->owner = this;
-        free = b;
+        HeapBlock* initial_block = (HeapBlock*)mem;
+        initial_block->magic = 0xABCFEED0;
+        initial_block->next = 0;
+        initial_block->size = heap_bytes - ((align + 0x10) & ~align);
+        initial_block->owner = this;
+        free = initial_block;
         strict = 1;
     }
     ~SimpleHeap(void) {
@@ -137,53 +137,53 @@ struct SimpleHeap {
         }
         DebugPrint("\t%dK total", total2 >> 10);
     }
-    void UnlinkUsedBlock(HeapBlock* b) {
-        HeapBlock* q;
-        for (HeapBlock** pp = &used; (q = *pp) != 0; pp = &q->next) {
-            if (q == b) {
-                *pp = b->next;
+    void UnlinkUsedBlock(HeapBlock* block) {
+        HeapBlock* used_block;
+        for (HeapBlock** used_link = &used; (used_block = *used_link) != 0; used_link = &used_block->next) {
+            if (used_block == block) {
+                *used_link = block->next;
                 break;
             }
         }
     }
-    HeapBlock** ReleaseBlock(void* p) {
-        HeapBlock* b = (HeapBlock*)((u8*)p - (align + 1));
-        UnlinkUsedBlock(b);
-        b->next = free;
-        free = b;
+    HeapBlock** ReleaseBlock(void* allocation) {
+        HeapBlock* block = (HeapBlock*)((u8*)allocation - (align + 1));
+        UnlinkUsedBlock(block);
+        block->next = free;
+        free = block;
         return &free;
     }
-    void CoalesceFreeBlocks(HeapBlock**& bp) {
+    void CoalesceFreeBlocks(HeapBlock**& block_link) {
         int merged;
         do {
             merged = 0;
-            HeapBlock* m;
-            HeapBlock* o;
-            for (HeapBlock** pp = &free; (o = *pp) != 0; pp = &o->next) {
-                m = *bp;
-                int adj = 1;
-                if ((1 + ((u8*)m + align) + m->size) != (u8*)o &&
-                    (1 + ((u8*)o + align) + o->size) != (u8*)m) {
-                    adj = 0;
+            HeapBlock* block;
+            HeapBlock* other_block;
+            for (HeapBlock** free_link = &free; (other_block = *free_link) != 0; free_link = &other_block->next) {
+                block = *block_link;
+                int adjacent = 1;
+                if ((1 + ((u8*)block + align) + block->size) != (u8*)other_block &&
+                    (1 + ((u8*)other_block + align) + other_block->size) != (u8*)block) {
+                    adjacent = 0;
                 }
-                if (adj) {
-                    HeapBlock** first = bp;
-                    if ((1 + ((u8*)o + align) + o->size) == (u8*)m) {
-                        first = pp;
-                        pp = bp;
+                if (adjacent) {
+                    HeapBlock** first = block_link;
+                    if ((1 + ((u8*)other_block + align) + other_block->size) == (u8*)block) {
+                        first = free_link;
+                        free_link = block_link;
                     }
-                    (*first)->size += (*pp)->size + ((align + 0x10) & ~align);
-                    *pp = (*pp)->next;
-                    bp = first;
+                    (*first)->size += (*free_link)->size + ((align + 0x10) & ~align);
+                    *free_link = (*free_link)->next;
+                    block_link = first;
                     merged = 1;
                     break;
                 }
             }
         } while (merged);
     }
-    void Free(void* p) {
-        HeapBlock** bp = ReleaseBlock(p);
-        CoalesceFreeBlocks(bp);
+    void Free(void* allocation) {
+        HeapBlock** block_link = ReleaseBlock(allocation);
+        CoalesceFreeBlocks(block_link);
     }
 
     u8 strict;         // offset 0x0
@@ -281,18 +281,18 @@ void DestroyTextureCache(void);
 void UnloadTextureMip(s32 id);
 void DropTextureRef(s32 id);
 TexListEntry* AllocTexListEntry(void);
-TTHeader* CreateTextureHeader(u16 w, u16 h, u8 a, u8 b, u16 c, u8 d);
+TTHeader* CreateTextureHeader(u16 w, u16 h, u8 fmt, u8 flags, u16 zhint, u8 wrapT);
 void ReleaseTexResources(GXTex* gx);
 void LogTextureEvent(const char* name, const char* what);
-void MoveMipLoad(MipLoad** to, MipLoad** from, MipLoad* l);
-void UnlinkMipLoadNode(MipLoad** list, MipLoad* l);
-void MoveMipDiscard(MipDiscard** to, MipDiscard** from, MipDiscard* d);
-void UnlinkMipDiscardNode(MipDiscard** list, MipDiscard* d);
-void ForgetMipLoadInDiscards(TexCache* c, MipLoad* l);
-void LoadTextureMipmap(TexCache* c, MipLoad* l);
-void LoadTextureResource(TexCache* c, MipLoad* l, s32 id);
-static int QueueTextureMipDiscard(TexCache* c, s32 id, s32 frame, MipLoad* l);
-SimpleHeap* GetTexCacheHeap(TexCache* c);
+void MoveMipLoad(MipLoad** to, MipLoad** from, MipLoad* load);
+void UnlinkMipLoadNode(MipLoad** list, MipLoad* load);
+void MoveMipDiscard(MipDiscard** to, MipDiscard** from, MipDiscard* discard);
+void UnlinkMipDiscardNode(MipDiscard** list, MipDiscard* discard);
+void ForgetMipLoadInDiscards(TexCache* cache, MipLoad* load);
+void LoadTextureMipmap(TexCache* cache, MipLoad* load);
+void LoadTextureResource(TexCache* cache, MipLoad* load, s32 id);
+static int QueueTextureMipDiscard(TexCache* cache, s32 id, s32 frame, MipLoad* load);
+SimpleHeap* GetTexCacheHeap(TexCache* cache);
 
 // Stripped from the DOL; only their strings remain.
 int TexBitsPerTexel(int fmt) {
@@ -340,18 +340,18 @@ void ReleaseTextureCache(void) {
 GXTex* GetGxTexture(s32 id) { return gTextureList[id].gx; }
 
 // name.ext -> name.tm0
-char* StripExtensionAndAddTm0(char* dst, int n, const char* name) {
-    SafeStrCopy(dst, name, n);
+char* StripExtensionAndAddTm0(char* dst, int capacity, const char* name) {
+    SafeStrCopy(dst, name, capacity);
     char* dot = strrchr(dst, '.');
     *dot = 0;
     const char* ext = ".tm0";
-    char* p = dst;
-    while (*p) {
-        n--;
-        p++;
+    char* write_ptr = dst;
+    while (*write_ptr) {
+        capacity--;
+        write_ptr++;
     }
-    if (n > 0) {
-        SafeStrCopy(p, ext, n);
+    if (capacity > 0) {
+        SafeStrCopy(write_ptr, ext, capacity);
     }
     return dst;
 }
@@ -363,58 +363,58 @@ s32 LoadTextureSpan(const char* name) {
     u32 ver;
     s32 span = 0;
     StripExtensionAndAddTm0(buf, 32, name);
-    AsyncResource* r = ResourceGetStream(buf, 'TEX ', &ver);
-    if (r) {
-        span = r->Span();
-        DeleteAsyncResource(r);
+    AsyncResource* stream = ResourceGetStream(buf, 'TEX ', &ver);
+    if (stream) {
+        span = stream->Span();
+        DeleteAsyncResource(stream);
     }
     return span;
 }
 
-void InitializeTextureDescriptor(GXTexDesc* d, const TTHeader* h, s32 mode, u32 data, s32 user) {
-    memset(d, 0, sizeof(GXTexDesc));
-    d->flags = h->mips & 1;
-    d->format = h->flags & 0x7F;
-    d->wrapT = h->wrapT;
-    d->wrapS = h->wrapS;
-    d->zhint = h->zhint;
-    d->mips = h->mips;
-    d->alpha_ref = h->alpha_ref;
-    d->mode = mode;
-    d->fmt = h->fmt;
-    d->w = h->w;
-    d->h = h->h;
-    d->data = (struct TexImage*)h->data;
-    d->user = (struct GXTex*)data;
+void InitializeTextureDescriptor(GXTexDesc* desc, const TTHeader* header, s32 mode, u32 data, s32 user) {
+    memset(desc, 0, sizeof(GXTexDesc));
+    desc->flags = header->mips & 1;
+    desc->format = header->flags & 0x7F;
+    desc->wrapT = header->wrapT;
+    desc->wrapS = header->wrapS;
+    desc->zhint = header->zhint;
+    desc->mips = header->mips;
+    desc->alpha_ref = header->alpha_ref;
+    desc->mode = mode;
+    desc->fmt = header->fmt;
+    desc->w = header->w;
+    desc->h = header->h;
+    desc->data = (struct TexImage*)header->data;
+    desc->user = (struct GXTex*)data;
     if (user == 2) {
-        d->flags |= 1;
+        desc->flags |= 1;
     } else if (user == 6) {
-        d->flags |= 2;
+        desc->flags |= 2;
     } else if (user == 5) {
-        d->flags |= 4;
+        desc->flags |= 4;
     }
 }
 
-GXTex* CreateSceneTexture(const TTHeader* h, const char* name, int rt, u32 data, s32 kind) {
-    GXTexDesc d;
+GXTex* CreateSceneTexture(const TTHeader* header, const char* name, int render_target, u32 data, s32 kind) {
+    GXTexDesc desc;
     if (!IsOutsideScene() && name != gMip0Name) {
         DebugPrint("texture: create %s in scene", name);
     }
-    InitializeTextureDescriptor(&d, h, rt == 1 ? 3 : 1, data, kind);
-    return drCreateTexture(&d, name);
+    InitializeTextureDescriptor(&desc, header, render_target == 1 ? 3 : 1, data, kind);
+    return drCreateTexture(&desc, name);
 }
 
-void FixupTextureHeader(TTHeader* h, const char* name, u32 data, s32 kind) {
-    if (!(h->flags & 0x80)) {
-        GXTexDesc d;
-        SwapWord(&h->data);
-        SwapHalf(&h->w);
-        SwapHalf(&h->h);
-        SwapHalf(&h->zhint);
-        h->data = (u32)((u8*)h + h->data);  // offset -> pointer
-        InitializeTextureDescriptor(&d, h, 0, data, kind);
-        SwizzlePalettedTexture(&d, name);
-        h->flags |= 0x80;
+void FixupTextureHeader(TTHeader* header, const char* name, u32 data, s32 kind) {
+    if (!(header->flags & 0x80)) {
+        GXTexDesc desc;
+        SwapWord(&header->data);
+        SwapHalf(&header->w);
+        SwapHalf(&header->h);
+        SwapHalf(&header->zhint);
+        header->data = (u32)((u8*)header + header->data);  // offset -> pointer
+        InitializeTextureDescriptor(&desc, header, 0, data, kind);
+        SwizzlePalettedTexture(&desc, name);
+        header->flags |= 0x80;
     }
 }
 
@@ -501,11 +501,11 @@ int HasPathSlash(const char* name) { return strchr(name, '/') != 0; }
 
 const char* GetTextureExtractName(const char* name) {
     if (IsSpecialTextureName(name)) {
-        const char* p = strchr(name, '/');
-        if (!p) {
+        const char* separator = strchr(name, '/');
+        if (!separator) {
             GamePanic("texture: bad extraction name %s", name);
         }
-        return p + 1;
+        return separator + 1;
     }
     return name;
 }
@@ -597,16 +597,16 @@ void gxForgetTexture(s32 id) {
     if (id >= 0 && id < 512 && gTextureList[id].refs <= 0) {
         GamePanic("gxForgetTexture: \"%s\" refcount = %d", gTextureList[id].name, gTextureList[id].refs);
     }
-    TexListEntry* t = &gTextureList[id];
-    if (t->shared) {
+    TexListEntry* entry = &gTextureList[id];
+    if (entry->shared) {
         DropTextureRef(id);
         return;
     }
-    if (--t->refs == 0 && t->res) {
+    if (--entry->refs == 0 && entry->res) {
         UnloadTextureMip(id);
-        ReleaseResource(t->res);
-        t->res = 0;
-        ReleaseTextureResources(t->gx);
+        ReleaseResource(entry->res);
+        entry->res = 0;
+        ReleaseTextureResources(entry->gx);
     }
 }
 
@@ -614,10 +614,10 @@ void DropTextureRef(s32 id) {
     if (id == -1) {
         return;
     }
-    TexListEntry* t = &gTextureList[id];
-    if (--t->refs == 0 && t->res) {
-        t->res = 0;
-        ReleaseTextureResources(t->gx);
+    TexListEntry* entry = &gTextureList[id];
+    if (--entry->refs == 0 && entry->res) {
+        entry->res = 0;
+        ReleaseTextureResources(entry->gx);
     }
 }
 
@@ -632,12 +632,12 @@ void BindTexture(s32 id) {
         BindTexture(gNullTexture);
         return;
     }
-    TexListEntry* t = &gTextureList[id];
-    t->uses++;
-    if (t->mip0) {
-        LoadTextureObject(t->mip0, 0);
+    TexListEntry* entry = &gTextureList[id];
+    entry->uses++;
+    if (entry->mip0) {
+        LoadTextureObject(entry->mip0, 0);
     } else {
-        LoadTextureObject(t->gx, 0);
+        LoadTextureObject(entry->gx, 0);
     }
 }
 
@@ -673,10 +673,10 @@ void SetTextureName(s32 id, const char* name) {
     }
 }
 
-void SetTexturePriorities(s32 id, u8 a, u8 b) {
+void SetTexturePriorities(s32 id, u8 priority, u8 priority2) {
     if (IsTextureIdInUse(id)) {
-        gTextureList[id].res->prio = a;
-        gTextureList[id].res->prio2 = b;
+        gTextureList[id].res->prio = priority;
+        gTextureList[id].res->prio2 = priority2;
     }
 }
 
@@ -746,28 +746,28 @@ s32 CreateRenderTargetTexture(u16 w, u16 h, int unused, u32 flags) {
         wrap &= ~2;
     }
     int fmt = (flags & 1) ? 3 : 2;
-    TexListEntry* t = AllocTexListEntry();
-    memset(t, 0, sizeof(TexListEntry));
-    t->refs = 1;
-    t->key = 0;
-    t->mip0Bytes = 0;
-    t->mip0 = 0;
-    t->mip0Mem = 0;
-    t->kind = 14;
-    strcpy(t->name, name);
-    t->res = CreateTextureHeader(w, h, 1, fmt, z, wrap);
-    t->gx = CreateSceneTexture(t->res, "<rt>", 1, 0, t->kind);
-    return t - gTextureList;
+    TexListEntry* entry = AllocTexListEntry();
+    memset(entry, 0, sizeof(TexListEntry));
+    entry->refs = 1;
+    entry->key = 0;
+    entry->mip0Bytes = 0;
+    entry->mip0 = 0;
+    entry->mip0Mem = 0;
+    entry->kind = 14;
+    strcpy(entry->name, name);
+    entry->res = CreateTextureHeader(w, h, 1, fmt, z, wrap);
+    entry->gx = CreateSceneTexture(entry->res, "<rt>", 1, 0, entry->kind);
+    return entry - gTextureList;
 }
 
 s32 gCurrentRenderTexture = -2;
 
 void DestroyTextureEntry(s32 id) {
-    TexListEntry* t = &gTextureList[id];
-    ReleaseTextureResources(t->gx);
-    delete t->res;
-    t->res = 0;
-    t->refs = 0;
+    TexListEntry* entry = &gTextureList[id];
+    ReleaseTextureResources(entry->gx);
+    delete entry->res;
+    entry->res = 0;
+    entry->refs = 0;
 }
 
 void BeginRenderTarget(s32 id) { BeginTextureRenderTarget(gTextureList[id].gx); }
@@ -785,20 +785,20 @@ void SetRenderTexture(s32 id) {
 }
 
 TTHeader* CreateTextureHeader(u16 w, u16 h, u8 fmt, u8 flags, u16 zhint, u8 wrapT) {
-    TTHeader* t = new ("tt tex") TTHeader;
-    t->w = w;
-    t->h = h;
-    t->fmt = fmt;
-    t->flags = flags;
-    t->zhint = zhint;
-    t->wrapS = 0;
-    t->prio = 5;
-    t->prio2 = 50;
-    t->wrapT = wrapT;
-    t->mips = 2;
-    t->data = 0;
-    t->alpha_ref = 0;
-    return t;
+    TTHeader* header = new ("tt tex") TTHeader;
+    header->w = w;
+    header->h = h;
+    header->fmt = fmt;
+    header->flags = flags;
+    header->zhint = zhint;
+    header->wrapS = 0;
+    header->prio = 5;
+    header->prio2 = 50;
+    header->wrapT = wrapT;
+    header->mips = 2;
+    header->data = 0;
+    header->alpha_ref = 0;
+    return header;
 }
 
 GXTex* LoadTextureMip0(void* res, u32 data, s32 kind) {
@@ -814,11 +814,11 @@ void LogTextureEvent(const char* name, const char* what) {}
 u8 gTextureCacheEnabled = 1;    // mip0 streaming on
 
 s32 GetTextureMaxDimension(s32 id) {
-    TTHeader* h = gTextureList[id].res;
-    s32 w = h->w;
-    s32 hh = h->h;
-    if (hh > w) {
-        return hh;
+    TTHeader* header = gTextureList[id].res;
+    s32 w = header->w;
+    s32 height = header->h;
+    if (height > w) {
+        return height;
     }
     return w;
 }
@@ -872,127 +872,127 @@ void InitTexCache(void) {
 
 
 void DestroyTextureCache(void) {
-    TexCache* c = gTextureCache;
-    if (c) {
-        c->~TexCache();
-        operator delete(c);
+    TexCache* cache = gTextureCache;
+    if (cache) {
+        cache->~TexCache();
+        operator delete(cache);
     }
     gTextureCache = 0;
 }
 
 // Inline boundary supported by MWCC register allocation: l expansion v54 is inside window 41.5..63.5; five helper-free forms miss (68-71 rows).
 // Original helper structure and name unconfirmed.
-static inline void CancelMipLoads(TexCache* c, s32 id, HeapBlock**& cursor) {
-    for (MipLoad* l = c->loads; l; l = l->next) {
-        if (l->tex == id) {
-            for (MipDiscard* d = c->discards; d; d = d->next) {
-                if (d->load == l) {
-                    d->load = 0;
+static inline void CancelMipLoads(TexCache* cache, s32 id, HeapBlock**& cursor) {
+    for (MipLoad* load = cache->loads; load; load = load->next) {
+        if (load->tex == id) {
+            for (MipDiscard* discard = cache->discards; discard; discard = discard->next) {
+                if (discard->load == load) {
+                    discard->load = 0;
                 }
             }
-            if (l->wait == -1) {
-                l->res->Cancel();
+            if (load->wait == -1) {
+                load->res->Cancel();
             }
-            DeleteAsyncResource(l->res);
-            l->res = 0;
-            drReleaseTexture(l->gx);
-            l->gx = 0;
-            SimpleHeap* heap = c->heapRef->heap;
-            cursor = c->heapRef->heap->ReleaseBlock(l->mem);
+            DeleteAsyncResource(load->res);
+            load->res = 0;
+            drReleaseTexture(load->gx);
+            load->gx = 0;
+            SimpleHeap* heap = cache->heapRef->heap;
+            cursor = cache->heapRef->heap->ReleaseBlock(load->mem);
             heap->CoalesceFreeBlocks(cursor);
-            l->mem = 0;
-            MoveMipLoad(&c->freeLoads, &c->loads, l);
+            load->mem = 0;
+            MoveMipLoad(&cache->freeLoads, &cache->loads, load);
             break;
         }
     }
 }
 
-static inline SimpleHeap* TextureHeap(TexCache* c) { return c->heapRef->heap; }
+static inline SimpleHeap* TextureHeap(TexCache* cache) { return cache->heapRef->heap; }
 
 void UnloadTextureMip(s32 id) {
     HeapBlock** cursor;
-    TexCache* c = gTextureCache;
-    MipSlot* s = &c->slots[id];
-    if (s->state == 2) {
-        TexListEntry* t = &gTextureList[id];
-        ReleaseTexResources(t->mip0);
-        t->mip0 = 0;
-        SimpleHeap* heap = TextureHeap(c);
-        cursor = heap->ReleaseBlock(t->mip0Mem);
+    TexCache* cache = gTextureCache;
+    MipSlot* slot = &cache->slots[id];
+    if (slot->state == 2) {
+        TexListEntry* entry = &gTextureList[id];
+        ReleaseTexResources(entry->mip0);
+        entry->mip0 = 0;
+        SimpleHeap* heap = TextureHeap(cache);
+        cursor = heap->ReleaseBlock(entry->mip0Mem);
         heap->CoalesceFreeBlocks(cursor);
-        t->mip0Mem = 0;
-        LogTextureEvent(t->name, "quick-unload");
-    } else if (s->state == 1) {
-        CancelMipLoads(c, id, cursor);
+        entry->mip0Mem = 0;
+        LogTextureEvent(entry->name, "quick-unload");
+    } else if (slot->state == 1) {
+        CancelMipLoads(cache, id, cursor);
     }
-    s->state = 0;
+    slot->state = 0;
 }
 
-void MoveMipLoad(MipLoad** to, MipLoad** from, MipLoad* l) {
-    UnlinkMipLoadNode(from, l);
-    l->next = *to;
-    *to = l;
+void MoveMipLoad(MipLoad** to, MipLoad** from, MipLoad* load) {
+    UnlinkMipLoadNode(from, load);
+    load->next = *to;
+    *to = load;
 }
 
-void UnlinkMipLoadNode(MipLoad** list, MipLoad* l) {
+void UnlinkMipLoadNode(MipLoad** list, MipLoad* load) {
     int found = 0;
-    MipLoad* p;
-    while ((p = *list) != 0) {
-        if (p == l) {
-            *list = l->next;
-            l->next = 0;
+    MipLoad* cursor;
+    while ((cursor = *list) != 0) {
+        if (cursor == load) {
+            *list = load->next;
+            load->next = 0;
             found = 1;
             break;
         }
-        list = &p->next;
+        list = &cursor->next;
     }
     if (!found) {
         GamePanic("tex:unlink_node: can't find node!");
     }
 }
 
-void ProcessTextureDiscards(TexCache* c, s32 frame) {
-    MipLoad* l;
-    MipDiscard* d = c->discards;
-    while (d) {
-        if (d->frame <= frame) {
-            LogTextureEvent(d->name, "DISCARDED");
-            ReleaseTexResources(d->gx);
-            d->gx = 0;
-            MoveMipDiscard(&c->freeDiscards, &c->discards, d);
-            l = d->load;
-            if (l) {
-                if (--l->wait == 0) {
-                    l->wait = -1;
-                    l->res->Load((u8*)l->mem, gTextureList[l->tex].mip0Bytes, 0);
-                    LogTextureEvent(gTextureList[l->tex].name, "LOADING");
+void ProcessTextureDiscards(TexCache* cache, s32 frame) {
+    MipLoad* load;
+    MipDiscard* discard = cache->discards;
+    while (discard) {
+        if (discard->frame <= frame) {
+            LogTextureEvent(discard->name, "DISCARDED");
+            ReleaseTexResources(discard->gx);
+            discard->gx = 0;
+            MoveMipDiscard(&cache->freeDiscards, &cache->discards, discard);
+            load = discard->load;
+            if (load) {
+                if (--load->wait == 0) {
+                    load->wait = -1;
+                    load->res->Load((u8*)load->mem, gTextureList[load->tex].mip0Bytes, 0);
+                    LogTextureEvent(gTextureList[load->tex].name, "LOADING");
                 }
-                d->load = 0;
+                discard->load = 0;
             }
-            d = c->discards;
+            discard = cache->discards;
         } else {
-            d = d->next;
+            discard = discard->next;
         }
     }
 }
 
-void MoveMipDiscard(MipDiscard** to, MipDiscard** from, MipDiscard* d) {
-    UnlinkMipDiscardNode(from, d);
-    d->next = *to;
-    *to = d;
+void MoveMipDiscard(MipDiscard** to, MipDiscard** from, MipDiscard* discard) {
+    UnlinkMipDiscardNode(from, discard);
+    discard->next = *to;
+    *to = discard;
 }
 
-void UnlinkMipDiscardNode(MipDiscard** list, MipDiscard* d) {
+void UnlinkMipDiscardNode(MipDiscard** list, MipDiscard* discard) {
     int found = 0;
-    MipDiscard* p;
-    while ((p = *list) != 0) {
-        if (p == d) {
-            *list = d->next;
-            d->next = 0;
+    MipDiscard* cursor;
+    while ((cursor = *list) != 0) {
+        if (cursor == discard) {
+            *list = discard->next;
+            discard->next = 0;
             found = 1;
             break;
         }
-        list = &p->next;
+        list = &cursor->next;
     }
     if (!found) {
         GamePanic("tex:unlink_node: can't find node!");
@@ -1003,118 +1003,118 @@ void UnlinkMipDiscardNode(MipDiscard** list, MipDiscard* d) {
 // Slot a scores lower than b (so a can be evicted for b).
 static inline int Below(MipSlot* a, MipSlot* b) { return a->score < b->score; }
 
-void StartBestMipLoad(TexCache* c) {
-    if (c->best && c->freeLoads) {
-        MipSlot* s;
-        MipSlot** pp;
-        for (pp = &c->resident; (s = *pp) != 0; pp = &s->next) {
-            if (Below(s, c->best)) {
-                c->cut = s;
-                *pp = 0;
+void StartBestMipLoad(TexCache* cache) {
+    if (cache->best && cache->freeLoads) {
+        MipSlot* slot;
+        MipSlot** resident_link;
+        for (resident_link = &cache->resident; (slot = *resident_link) != 0; resident_link = &slot->next) {
+            if (Below(slot, cache->best)) {
+                cache->cut = slot;
+                *resident_link = 0;
                 break;
             }
         }
-        s32 id = c->best->tex;
+        s32 id = cache->best->tex;
         int started = 0;
-        MipSlot* victim = c->resident;
+        MipSlot* victim = cache->resident;
         TexListEntry* t;
-        MipLoad* l = c->freeLoads;
-        if (l) {
+        MipLoad* load = cache->freeLoads;
+        if (load) {
             if (HasFreeTextureSlot()) {
                 t = &gTextureList[id];
-                l->wait = 0;
+                load->wait = 0;
                 for (;;) {
-                    l->mem = GetTexCacheHeap(c)->Alloc(t->mip0Bytes);
-                    if (l->mem || !victim) {
+                    load->mem = GetTexCacheHeap(cache)->Alloc(t->mip0Bytes);
+                    if (load->mem || !victim) {
                         break;
                     }
-                    if (!QueueTextureMipDiscard(c, victim->tex, victim->frame + 2, l)) {
+                    if (!QueueTextureMipDiscard(cache, victim->tex, victim->frame + 2, load)) {
                         break;
                     }
                     victim->state = 0;
                     victim = victim->next;
-                    l->wait++;
+                    load->wait++;
                 }
-                if (l->mem) {
-                    LoadTextureResource(c, l, id);
-                    if (l->wait == 0) {
-                        LoadTextureMipmap(c, l);
+                if (load->mem) {
+                    LoadTextureResource(cache, load, id);
+                    if (load->wait == 0) {
+                        LoadTextureMipmap(cache, load);
                     }
                     started = 1;
                 } else {
-                    ForgetMipLoadInDiscards(c, l);
-                    l->wait = 0;
+                    ForgetMipLoadInDiscards(cache, load);
+                    load->wait = 0;
                 }
             } else if (victim && gTextureList[victim->tex].mip0Mem) {
-                if (QueueTextureMipDiscard(c, victim->tex, victim->frame + 2, 0)) {
+                if (QueueTextureMipDiscard(cache, victim->tex, victim->frame + 2, 0)) {
                     victim->state = 0;
                 }
             }
         }
         if (started) {
-            c->best->state = 1;
+            cache->best->state = 1;
         }
     }
 }
 
-void ForgetMipLoadInDiscards(TexCache* c, MipLoad* l) {
-    for (MipDiscard* d = c->discards; d; d = d->next) {
-        if (d->load == l) {
-            d->load = 0;
+void ForgetMipLoadInDiscards(TexCache* cache, MipLoad* load) {
+    for (MipDiscard* discard = cache->discards; discard; discard = discard->next) {
+        if (discard->load == load) {
+            discard->load = 0;
         }
     }
 }
 
-void LoadTextureMipmap(TexCache* c, MipLoad* l) {
-    l->wait = -1;
-    l->res->Load((u8*)l->mem, gTextureList[l->tex].mip0Bytes, 0);
-    LogTextureEvent(gTextureList[l->tex].name, "LOADING");
+void LoadTextureMipmap(TexCache* cache, MipLoad* load) {
+    load->wait = -1;
+    load->res->Load((u8*)load->mem, gTextureList[load->tex].mip0Bytes, 0);
+    LogTextureEvent(gTextureList[load->tex].name, "LOADING");
 }
 
-void LoadTextureResource(TexCache* c, MipLoad* l, s32 id) {
+void LoadTextureResource(TexCache* cache, MipLoad* load, s32 id) {
     char buf[32];
     u32 ver;
-    l->res = ResourceGetStream(StripExtensionAndAddTm0(buf, 32, gTextureList[id].name), 'TEX ', &ver);
-    l->tex = id;
-    l->gx = LoadTextureHandle();
-    if (!l->res) {
+    load->res = ResourceGetStream(StripExtensionAndAddTm0(buf, 32, gTextureList[id].name), 'TEX ', &ver);
+    load->tex = id;
+    load->gx = LoadTextureHandle();
+    if (!load->res) {
         GamePanic("tex: Can't load %s...how did tm0_bytes get set to nonzero?", buf);
     }
     if (ver != 15) {
         GamePanic("tex: bad tex version on %s (%d != %d)", buf, ver, 15);
     }
-    MoveMipLoad(&c->loads, &c->freeLoads, l);
+    MoveMipLoad(&cache->loads, &cache->freeLoads, load);
 }
 
-static inline void DiscardMip(TexCache* c, s32 id, s32 frame, MipLoad* l, HeapBlock**& cursor, int& ok) {
+static inline void DiscardMip(TexCache* cache, s32 id, s32 frame, MipLoad* load, HeapBlock**& cursor, int& ok) {
     ok = 0;
-    MipDiscard* d = c->freeDiscards;
-    if (d) {
-        TexListEntry* t = &gTextureList[id];
-        d->gx = t->mip0;
-        d->frame = frame;
-        d->load = l;
-        d->name = t->name;
-        MoveMipDiscard(&c->discards, &c->freeDiscards, d);
-        t->mip0 = 0;
-        SimpleHeap* heap = TextureHeap(c);
-        cursor = heap->ReleaseBlock(t->mip0Mem);
+    MipDiscard* discard = cache->freeDiscards;
+    if (discard) {
+        TexListEntry* entry = &gTextureList[id];
+        discard->gx = entry->mip0;
+        discard->frame = frame;
+        discard->load = load;
+        discard->name = entry->name;
+        MoveMipDiscard(&cache->discards, &cache->freeDiscards, discard);
+        entry->mip0 = 0;
+        SimpleHeap* heap = TextureHeap(cache);
+        cursor = heap->ReleaseBlock(entry->mip0Mem);
         heap->CoalesceFreeBlocks(cursor);
-        t->mip0Mem = 0;
+        entry->mip0Mem = 0;
         ok = 1;
-        LogTextureEvent(t->name, "DISCARDING");
+        LogTextureEvent(entry->name, "DISCARDING");
     }
 }
 
-static inline int QueueTextureMipDiscard(TexCache* c, s32 id, s32 frame, MipLoad* l) {
+static inline int QueueTextureMipDiscard(TexCache* cache, s32 id, s32 frame, MipLoad* load) {
     HeapBlock** cursor;
     int ok;
-    DiscardMip(c, id, frame, l, cursor, ok);
+    DiscardMip(cache, id, frame, load, cursor, ok);
     return ok;
 }
 
 
-void TexCacheInflate(s32 k) { DebugPrint("texcache: won't inflate cache to %dK", k); }
+void TexCacheInflate(s32 kilobytes) { DebugPrint("texcache: won't inflate cache to %dK", kilobytes); }
 
 void TexZHint(s32 id) {
     DebugPrint("the z hint is %x", gTextureList[id].res->zhint);
@@ -1179,28 +1179,28 @@ inline void* SimpleHeap::Alloc(s32 size) {
 
 extern "C" {
 
-SimpleHeap* GetTexCacheHeap(TexCache* c) { return c->heapRef->heap; }
+SimpleHeap* GetTexCacheHeap(TexCache* cache) { return cache->heapRef->heap; }
 
-void ProcessTextureLoadCompletion(TexCache* c) {
+void ProcessTextureLoadCompletion(TexCache* cache) {
     for (;;) {
-        MipLoad* l;
+        MipLoad* load;
         s32 done = -2;
-        for (l = c->loads; l; l = l->next) {
-            if (l->wait == -1) {
+        for (load = cache->loads; load; load = load->next) {
+            if (load->wait == -1) {
                 s32 n;
-                TTHeader* h = (TTHeader*)l->res->Poll(&n);
-                if (h) {
-                    TexListEntry* t = &gTextureList[l->tex];
-                    t->mip0Mem = l->mem;
-                    t->mip0 = LoadTextureMip0(h, (u32)l->gx, gTextureList[l->tex].kind);
-                    l->gx = 0;
-                    DeleteAsyncResource(l->res);
-                    l->res = 0;
-                    l->mem = 0;
-                    MoveMipLoad(&c->freeLoads, &c->loads, l);
-                    LogTextureEvent(t->name, "LOADED");
-                    c->loadedBytes += t->mip0Bytes;
-                    done = l->tex;
+                TTHeader* header = (TTHeader*)load->res->Poll(&n);
+                if (header) {
+                    TexListEntry* entry = &gTextureList[load->tex];
+                    entry->mip0Mem = load->mem;
+                    entry->mip0 = LoadTextureMip0(header, (u32)load->gx, gTextureList[load->tex].kind);
+                    load->gx = 0;
+                    DeleteAsyncResource(load->res);
+                    load->res = 0;
+                    load->mem = 0;
+                    MoveMipLoad(&cache->freeLoads, &cache->loads, load);
+                    LogTextureEvent(entry->name, "LOADED");
+                    cache->loadedBytes += entry->mip0Bytes;
+                    done = load->tex;
                     break;
                 }
             }
@@ -1208,7 +1208,7 @@ void ProcessTextureLoadCompletion(TexCache* c) {
         if (done == -2) {
             break;
         }
-        c->slots[done].state = 2;
+        cache->slots[done].state = 2;
     }
 }
 
@@ -1218,16 +1218,16 @@ void NoteTextureDrawSize(s32 id, f32 dist, f32 scale) {
     if (id == -1) {
         return;
     }
-    TexListEntry* t = &gTextureList[id];
+    TexListEntry* entry = &gTextureList[id];
     if (!gTextureCacheEnabled) {
         return;
     }
-    if (!t->mip0Bytes) {
+    if (!entry->mip0Bytes) {
         return;
     }
     f32 d = 1.0f > dist ? 1.0f : dist;
     f32 v = scale * (gTextureSizeScale * d);
-    t->size = t->size < v ? t->size : v;
+    entry->size = entry->size < v ? entry->size : v;
 }
 
 void TouchTexture(s32 id) {
@@ -1243,12 +1243,12 @@ void ResetTextureCacheStats(void) {
         gTextureList[i].size = 1e12f;
         gTextureList[i].uses = 0;
     }
-    TexCache* c = gTextureCache;
-    c->best = 0;
-    c->resident = 0;
-    c->cut = 0;
+    TexCache* cache = gTextureCache;
+    cache->best = 0;
+    cache->resident = 0;
+    cache->cut = 0;
     if (!(u8)frame++) {
-        c->startTime = GetMilliseconds();
+        cache->startTime = GetMilliseconds();
     }
 }
 
@@ -1259,8 +1259,8 @@ void SetTextureCacheEnabled(u8 on) { gTextureCacheEnabled = on; }
 int IsTextureCacheEnabled(void) { return gTextureCacheEnabled; }
 
 int HasFreeMipLoads(void) {
-    TexCache* c = gTextureCache;
-    bool full = c && !c->freeLoads;
+    TexCache* cache = gTextureCache;
+    bool full = cache && !cache->freeLoads;
     if (full) {
         return 0;
     }
@@ -1269,56 +1269,56 @@ int HasFreeMipLoads(void) {
 
 static inline int ScoreLess(const MipSlot* a, const MipSlot* b) { return a->score < b->score; }
 
-static inline void Rank(TexCache* c, MipSlot* s, f32 score) {
-    if (s->state == 0 && score < 0.75f && (!c->best || ScoreLess(s, c->best))) {
-        c->best = s;
+static inline void Rank(TexCache* cache, MipSlot* slot, f32 score) {
+    if (slot->state == 0 && score < 0.75f && (!cache->best || ScoreLess(slot, cache->best))) {
+        cache->best = slot;
     }
-    if (s->state == 2) {
-        MipSlot* q;
-        MipSlot** pp = &c->resident;
-        while ((q = *pp) != 0) {
-            if (ScoreLess(q, s)) {
+    if (slot->state == 2) {
+        MipSlot* resident_slot;
+        MipSlot** resident_link = &cache->resident;
+        while ((resident_slot = *resident_link) != 0) {
+            if (ScoreLess(resident_slot, slot)) {
                 break;
             }
-            pp = &q->next;
+            resident_link = &resident_slot->next;
         }
-        s->next = q;
-        *pp = s;
+        slot->next = resident_slot;
+        *resident_link = slot;
     }
 }
 
 static inline void RankVisibleTexture(int i) {
-    TexListEntry* t = &gTextureList[i];
-    int stream = t->mip0Bytes != 0;
-    if (t->refs > 0 && stream) {
-        if (t->uses > 0) {
+    TexListEntry* entry = &gTextureList[i];
+    int stream = entry->mip0Bytes != 0;
+    if (entry->refs > 0 && stream) {
+        if (entry->uses > 0) {
             f32 dim = (f32)(GetTextureMaxDimension(i) * 2);
-            TexCache* c = gTextureCache;
-            MipSlot* s = &c->slots[i];
-            f32 score = dim * t->size - 1.0f;
-            s->score = score;
-            if (s->state == 2) {
-                s->frame = c->frame;
+            TexCache* cache = gTextureCache;
+            MipSlot* slot = &cache->slots[i];
+            f32 score = dim * entry->size - 1.0f;
+            slot->score = score;
+            if (slot->state == 2) {
+                slot->frame = cache->frame;
             }
-            Rank(c, s, score);
+            Rank(cache, slot, score);
         } else {
-            TexCache* c = gTextureCache;
-            MipSlot* s = &c->slots[i];
+            TexCache* cache = gTextureCache;
+            MipSlot* slot = &cache->slots[i];
             f32 score = 4.0f;
-            s->score = score;
-            Rank(c, s, score);
+            slot->score = score;
+            Rank(cache, slot, score);
         }
     }
 }
 
 // Inline boundary supported by MWCC register allocation: s expansion v68 is inside window 66.5..121.5; five helper-free forms miss (52-59 rows).
 // Original helper structure and name unconfirmed.
-static inline void DiscardOneResident(TexCache* c, HeapBlock**& cursor, int& ok) {
-    for (MipSlot* s = c->resident; s; s = s->next) {
-        if (s->state == 2) {
-            DiscardMip(c, s->tex, s->frame + 2, 0, cursor, ok);
+static inline void DiscardOneResident(TexCache* cache, HeapBlock**& cursor, int& ok) {
+    for (MipSlot* slot = cache->resident; slot; slot = slot->next) {
+        if (slot->state == 2) {
+            DiscardMip(cache, slot->tex, slot->frame + 2, 0, cursor, ok);
             if (ok) {
-                s->state = 0;
+                slot->state = 0;
             }
             break;
         }
@@ -1330,16 +1330,16 @@ void UpdateTextureCache(void) {
         RankVisibleTexture(i);
     }
     if (!gTextureCacheEnabled) {
-        TexCache* c = gTextureCache;
+        TexCache* cache = gTextureCache;
         HeapBlock** cursor;
         int ok;
-        DiscardOneResident(c, cursor, ok);
+        DiscardOneResident(cache, cursor, ok);
     }
-    TexCache* c = gTextureCache;
-    ProcessTextureLoadCompletion(c);
-    StartBestMipLoad(c);
-    ProcessTextureDiscards(c, c->frame);
-    c->frame++;
+    TexCache* cache = gTextureCache;
+    ProcessTextureLoadCompletion(cache);
+    StartBestMipLoad(cache);
+    ProcessTextureDiscards(cache, cache->frame);
+    cache->frame++;
     gBoundTexture = -2;
 }
 

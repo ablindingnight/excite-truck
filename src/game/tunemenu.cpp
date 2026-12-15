@@ -27,7 +27,7 @@ struct TuneScales {
 // only the pointer cast on the inline's own parameters is exact. JP build: identical code. opsound's volume rows
 // show the same stack-slot pattern (and rise with the same helper).
 /* Helper name unproven */
-static inline MenuItem Slider(const char* n, f32* v, f32 lo, f32 hi) { return MenuItem(n, 9, v, *(int*)&lo, *(int*)&hi); }
+static inline MenuItem Slider(const char* label, f32* setting, f32 lo, f32 hi) { return MenuItem(label, 9, setting, *(int*)&lo, *(int*)&hi); }
 
 extern "C" {
 TuneScales* FindOrAddTweakMultiplier(const char*);  // the current car's scales

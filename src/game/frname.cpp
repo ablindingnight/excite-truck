@@ -89,8 +89,8 @@ extern "C" void FindBestRecordLine(RecordLine* r, u32 type);
 static inline void HideOtherDifficulties(int line, RecordLine* l) {
     for (int d = 0; d < 3; d++) {
         if (d != l->difficulty) {
-            FriendlyNames* h = (FriendlyNames*)gFriendlyNames;
-            h->Next() = line + 1 + d * 10;
+            FriendlyNames* names = (FriendlyNames*)gFriendlyNames;
+            names->Next() = line + 1 + d * 10;
         }
     }
 }
@@ -229,16 +229,16 @@ void FindBestRecordLine(RecordLine* r, u32 type) {
     } else {
         Statistic s(IdentGetCurrentSlot(), type, bestEv, bestD);
         s.Format(r->value, 0x14);
-        EventInfo* e = GetEvent(bestEv);
-        if (e->node->Has("track")) {
-            r->track = GetTrackFriendlyName(e->node->GetValue("track"));
+        EventInfo* event_info = GetEvent(bestEv);
+        if (event_info->node->Has("track")) {
+            r->track = GetTrackFriendlyName(event_info->node->GetValue("track"));
         } else {
-            r->track = GetTrackFriendlyName(GetTrack(e->track)->name);
+            r->track = GetTrackFriendlyName(GetTrack(event_info->track)->name);
         }
-        r->name = e->node->GetValue("friendly_name");
+        r->name = event_info->node->GetValue("friendly_name");
         SafeSprintf(r->text, 1000, "%s - %s", r->track, r->name + 1);
-        StatChoice c = s.GetChoice();
-        ConfigureRecordChoice(&r->widget, c);
+        StatChoice choice = s.GetChoice();
+        ConfigureRecordChoice(&r->widget, choice);
         r->widget.visible = 1;
     }
     r->difficulty = bestD;

@@ -103,8 +103,8 @@ extern "C" {
 void FreeMassList(void);
 void AddMassListCar(void);
 void InitCarPhysicsParams(MWCar* c);
-void ApplyCarSetupToPhysics(int i, const MWCar* c);
-void ResetMassListCar(int i, MWMtx* m, f32 a);
+void ApplyCarSetupToPhysics(int car, const MWCar* setup);
+void ResetMassListCar(int car, MWMtx* mtx, f32 forward_speed);
 void GetMassListArrays(MWBody** bodies, MWWheels** wheels, MWContacts** contacts, void* d, int* n);
 void PostUpdateAllCars(void);
 void fn_801BF1B4(void);
@@ -142,24 +142,24 @@ static inline void Scale3(ValVec3* o, f32 k) {
 
 extern "C" {
 
-void GetRandomRingFrame(MWMtx* m) {
+void GetRandomRingFrame(MWMtx* ring_frame) {
     f32 a = GetRandomFloatInRange(0, 0.0f, 6.2831855f);
     V2 d;
     d.x = 1.0f;
     d.y = 0.0f;
     Rotate2D(&d, a);
-    XZ(&m->pos, &d);
-    Scale3(&m->pos, kMWRingRadius);
-    m->pos.y = 4.0f + GetHeightfieldHeight(0, m->pos.x, m->pos.z);
-    XZ(&m->x, &d);
+    XZ(&ring_frame->pos, &d);
+    Scale3(&ring_frame->pos, kMWRingRadius);
+    ring_frame->pos.y = 4.0f + GetHeightfieldHeight(0, ring_frame->pos.x, ring_frame->pos.z);
+    XZ(&ring_frame->x, &d);
     Perp(&d);
-    XZ(&m->z, &d);
-    PSVECCrossProduct(&m->z, &m->x, &m->y);
+    XZ(&ring_frame->z, &d);
+    PSVECCrossProduct(&ring_frame->z, &ring_frame->x, &ring_frame->y);
 }
 
 
-void KeepBodyOnRing(MWBody* b, f32 speed) {
-    MWVec4 p(b->pos.x, b->pos.y, b->pos.z);
+void KeepBodyOnRing(MWBody* body, f32 speed) {
+    MWVec4 p(body->pos.x, body->pos.y, body->pos.z);
     ValVec3 velocity;
     RVec3 a;
     // PROVISIONAL working-set declaration order and snapshot boundary.
@@ -184,7 +184,7 @@ void KeepBodyOnRing(MWBody* b, f32 speed) {
     }
     p.x = d.x;
     p.z = d.y;
-    b->pos = MWVec4(p.x, p.y, p.z);
+    body->pos = MWVec4(p.x, p.y, p.z);
     e = d;
     {
         f32 k = 1.0f / SqrtF(e.x * e.x + e.y * e.y);
@@ -202,17 +202,17 @@ void KeepBodyOnRing(MWBody* b, f32 speed) {
         t.y = t.y * k;
     }
     {
-        velocity.y = b->vel.y;
+        velocity.y = body->vel.y;
         velocity.x = t.x;
         velocity.z = t.y;
-        b->vel = MWVec4(velocity);
-        a.Set(b->accel.x, b->accel.y, b->accel.z);
+        body->vel = MWVec4(velocity);
+        a.Set(body->accel.x, body->accel.y, body->accel.z);
         f32 h;
         f32 depth;
         { // PROVISIONAL complete response snapshot, actual caller body root.
-            axisZ.Set(b->z.x, b->z.y, b->z.z);
-            axisY.Set(b->y.x, b->y.y, b->y.z);
-            axisX.Set(b->x.x, b->x.y, b->x.z);
+            axisZ.Set(body->z.x, body->z.y, body->z.z);
+            axisY.Set(body->y.x, body->y.y, body->y.z);
+            axisX.Set(body->x.x, body->x.y, body->x.z);
         }
         V2C zz(axisZ.x, axisZ.z);
         a.y = -2.5f * AddScaledF(zz.x * e.x, e.y, zz.y);
@@ -233,7 +233,7 @@ void KeepBodyOnRing(MWBody* b, f32 speed) {
             a.z = a.z + axisZ.z * v3;
             TScale(&a, &a, 0.98f);
         }
-        b->accel = MWVec4(a.x, a.y, a.z);
+        body->accel = MWVec4(a.x, a.y, a.z);
     }
 }
 

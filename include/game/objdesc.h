@@ -37,7 +37,7 @@ public:
     ObjDesc(void);
     ObjDesc(int);  // inline, defined in trackobj.cpp
     virtual ~ObjDesc(void) {}
-    virtual void Read(PlacedObj* o, ValueNode* node);
+    virtual void Read(PlacedObj* placed_obj, ValueNode* node);
     virtual void Create(const PlacedObj* o) = 0;
     virtual void Draw(const PlainValMatrix* f) const;
     virtual void Props(void* p, PlacedObj* o);

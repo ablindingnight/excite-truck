@@ -114,16 +114,16 @@ void AddPhobNodeToCell(PhobCell* c, CollVolume* p) {
     c->head = n;
 }
 
-void RemovePhobFromCell(PhobCell* c, CollVolume* p) {
-    PhobNode* prev = c->head;
+void RemovePhobFromCell(PhobCell* cell, CollVolume* phob) {
+    PhobNode* prev = cell->head;
     PhobNode* n;
-    if (prev->phob == p) {
-        c->head = prev->next;
+    if (prev->phob == phob) {
+        cell->head = prev->next;
         FreePhobNode(prev);
         return;
     }
     while ((n = prev->next) != 0) {
-        if (n->phob == p) {
+        if (n->phob == phob) {
             prev->next = n->next;
             FreePhobNode(n);
             return;

@@ -30,9 +30,9 @@ void* operator new[](size_t size, const char* tag);
 extern "C" {
 void DrawModelMasked(int model, const ValMatrix* mtx, int a, u32 mask);
 void DrawModelShadowVolume(int model, const ValMatrix* frame, int a, f32 height);  // shadow
-f32 GetSquaredDistanceToCamera(const ValVec3* p);  // squared distance to the camera
+f32 GetSquaredDistanceToCamera(const ValVec3* point);  // squared distance to the camera
 int SnapToGroundKeepHint(s16* hint, ValVec3* p);  // ground below
-void RegisterShadowCaster(void* obj);
+void RegisterShadowCaster(void* caster);
 }
 
 extern f32 __float_epsilon[];  // FLT_EPSILON
@@ -46,7 +46,7 @@ struct MatList {
 extern "C" {
 MatList* LoadModelInfo(const char* model);
 void ReleaseModelInfo(MatList* model);
-const char* GetImageRefName(const char* name);
+const char* GetImageRefName(const char* image_ref);
 void AddModelRemaps(Remap* r, int count);
 }
 
@@ -147,8 +147,8 @@ void RotateWheelForSpin(WheelMod* w, int lod, f32 spin);
 s32 GetWheelSlotIndex(s32 car, s32 index);
 u32 CreateModelMaskFromState(u32 state);
 f32 GetTireRadius(WheelMod* w);
-void DrawWheelModel(WheelMod* w, const ValMatrix* m);
-void DrawWheelGroundShadow(WheelMod* w, const ValMatrix* m, s16 hint);
+void DrawWheelModel(WheelMod* wheel, const ValMatrix* wheel_frame);
+void DrawWheelGroundShadow(WheelMod* wheel, const ValMatrix* wheel_frame, s16 hint);
 WheelMod* GetWheelMod(s32 car, s32 index);
 
 void InitWheelMods(void) {
@@ -199,38 +199,38 @@ void AddMaterialRemapsForModel(const char* model, s32 remap, WNode* t) {
     ReleaseModelInfo(l);
 }
 
-void InitializeWheelDimensions(WheelClass* c, WNode* t) {
-    c->tireRadius = In(t->GetFloat("tire_diameter")) / 2;
-    c->rimRadius = In(t->GetFloat("rim_diameter")) / 2;
-    c->width = In(t->GetFloat("width"));
-    c->scale = 1.0f;
+void InitializeWheelDimensions(WheelClass* wheel_class, WNode* node) {
+    wheel_class->tireRadius = In(node->GetFloat("tire_diameter")) / 2;
+    wheel_class->rimRadius = In(node->GetFloat("rim_diameter")) / 2;
+    wheel_class->width = In(node->GetFloat("width"));
+    wheel_class->scale = 1.0f;
 }
 
-void ParseWheelLodEntries(WheelClass* c, WNode* t, const char* file) {
-    WheelLod* lod = c->lods;
+void ParseWheelLodEntries(WheelClass* wheel_class, WNode* node, const char* file) {
+    WheelLod* lod = wheel_class->lods;
     int i;
     for (i = 0; i < 8; i++) {
         char key[0x20];
         sprintf(key, "lod%d", i);
-        if (!t->Has(key)) {
+        if (!node->Has(key)) {
             break;
         }
         f32 dist = 0.0f;
         char flags[0x20] = "n";
-        if (sscanf(t->GetValue(key), "%f %s", &dist, flags) != 2) {
-            GamePanic("wheelmod: bad lod entry in %s: %s", file, t->GetValue(key));
+        if (sscanf(node->GetValue(key), "%f %s", &dist, flags) != 2) {
+            GamePanic("wheelmod: bad lod entry in %s: %s", file, node->GetValue(key));
         }
         lod->dist2 = dist * dist;
         lod->spin = strchr(flags, 'y') != 0;
         lod++;
     }
-    c->numLods = i;
+    wheel_class->numLods = i;
 }
 
-void LoadWheelModelFiles(WheelClass* c, WNode* t) {
-    const char* base = t->GetValue("base");
+void LoadWheelModelFiles(WheelClass* wheel_class, WNode* node) {
+    const char* base = node->GetValue("base");
     int first = 0;
-    for (int i = 0; i < c->numLods; i++) {
+    for (int i = 0; i < wheel_class->numLods; i++) {
         for (int j = 0; j < 2; j++) {
             const char* sides[2] = {"L", "R"};
             char path[0x40];
@@ -246,66 +246,66 @@ void LoadWheelModelFiles(WheelClass* c, WNode* t) {
                 first = 1;
             }
             if (i != 1 || !first) {
-                if (t->FindChild("slow_remap")) {
-                    AddMaterialRemapsForModel(path, c->slowRemap, t->FindChild("slow_remap"));
+                if (node->FindChild("slow_remap")) {
+                    AddMaterialRemapsForModel(path, wheel_class->slowRemap, node->FindChild("slow_remap"));
                 }
-                if (t->FindChild("fast_remap")) {
-                    AddMaterialRemapsForModel(path, c->fastRemap, t->FindChild("fast_remap"));
+                if (node->FindChild("fast_remap")) {
+                    AddMaterialRemapsForModel(path, wheel_class->fastRemap, node->FindChild("fast_remap"));
                 }
             }
-            c->lods[i].slow[j] = mrModelLoad(path, c->slowRemap, 0);
-            c->lods[i].fast[j] = mrModelLoad(path, c->fastRemap, 0);
+            wheel_class->lods[i].slow[j] = mrModelLoad(path, wheel_class->slowRemap, 0);
+            wheel_class->lods[i].fast[j] = mrModelLoad(path, wheel_class->fastRemap, 0);
         }
     }
-    if (!((f32)__fabs(c->width) <= __float_epsilon[0])) {
+    if (!((f32)__fabs(wheel_class->width) <= __float_epsilon[0])) {
         f32 b[6];
-        GetModelBox(c->lods[0].slow[0], b);
-        c->scale = c->width / (b[1] - b[0]);
+        GetModelBox(wheel_class->lods[0].slow[0], b);
+        wheel_class->scale = wheel_class->width / (b[1] - b[0]);
     }
 }
 
-void LoadWheelShadowModels(WheelShadow* s, WNode* t) {
-    if (t->Has("model_base")) {
-        const char* base = t->GetValue("model_base");
-        for (s->count = 0; s->count < 8; s->count++) {
+void LoadWheelShadowModels(WheelShadow* shadow, WNode* node) {
+    if (node->Has("model_base")) {
+        const char* base = node->GetValue("model_base");
+        for (shadow->count = 0; shadow->count < 8; shadow->count++) {
             char path[0x40];
             char key[0x20];
-            SafeSprintf(path, 0x40, "%s%d.mod", base, s->count + 1);
-            SafeSprintf(key, 0x20, "lod%d", s->count);
+            SafeSprintf(path, 0x40, "%s%d.mod", base, shadow->count + 1);
+            SafeSprintf(key, 0x20, "lod%d", shadow->count);
             if (!ResourceExists(path)) {
                 break;
             }
-            s->lods[s->count].model = mrModelLoad(path, 0, 0);
-            f32 d = t->GetFloat(key);
-            s->lods[s->count].dist = d * d;
+            shadow->lods[shadow->count].model = mrModelLoad(path, 0, 0);
+            f32 d = node->GetFloat(key);
+            shadow->lods[shadow->count].dist = d * d;
         }
-        s->baseLen = t->GetFloat("base_len");
-        f32 off = t->GetFloat("off_dist", 500.0f);
-        s->offDist2 = off * off;
+        shadow->baseLen = node->GetFloat("base_len");
+        f32 off = node->GetFloat("off_dist", 500.0f);
+        shadow->offDist2 = off * off;
     } else {
-        s->lods[0].model = mrModelLoad(t->GetValue("model"), 0, 0);
-        s->lods[0].dist = 0.0f;
-        s->count = 1;
-        s->baseLen = t->GetFloat("dist");
+        shadow->lods[0].model = mrModelLoad(node->GetValue("model"), 0, 0);
+        shadow->lods[0].dist = 0.0f;
+        shadow->count = 1;
+        shadow->baseLen = node->GetFloat("dist");
     }
 }
 
-void LoadWheelClassData(WheelClass* c, const char* name) {
-    strncpy(c->name, name, 0x10);
-    c->name[0xF] = 0;
+void LoadWheelClassData(WheelClass* wheel_class, const char* name) {
+    strncpy(wheel_class->name, name, 0x10);
+    wheel_class->name[0xF] = 0;
     char file[0x20];
     sprintf(file, "%s.val", name);
     if (!ResourceExists(file)) {
         GamePanic("wheelmod: invalid wheel class '%s'", name);
     }
     WTable* t = (WTable*)LoadValueTable(file);
-    InitializeWheelDimensions(c, t->FindChild("dimensions"));
-    ParseWheelLodEntries(c, t->FindChild("lod"), file);
-    LoadWheelModelFiles(c, t->FindChild("model"));
+    InitializeWheelDimensions(wheel_class, t->FindChild("dimensions"));
+    ParseWheelLodEntries(wheel_class, t->FindChild("lod"), file);
+    LoadWheelModelFiles(wheel_class, t->FindChild("model"));
     if (t->HasChild("shadow")) {
-        LoadWheelShadowModels(&c->shadow, t->FindChild("shadow"));
+        LoadWheelShadowModels(&wheel_class->shadow, t->FindChild("shadow"));
     } else {
-        c->shadow.count = 0;
+        wheel_class->shadow.count = 0;
     }
     FreeValueTable((ValueTable*)t);
 }
@@ -370,11 +370,11 @@ void UnloadWheelLodModels(void) {
 
 }  // extern "C"
 
-WheelMod::WheelMod(const char* name, s32 c, s32 i) {
+WheelMod::WheelMod(const char* name, s32 car_index, s32 i) {
     cls = FindOrCreateWheel(name);
     int left = 0;
     state = left;
-    car = c;
+    car = car_index;
     index = i;
     if (i == 0 || i == 2) {
         left = 1;
@@ -407,45 +407,45 @@ extern "C" {
 
 
 // Poses wheel 'w' from its state 's' in the car frame 'm', scaled by 'scale'.
-void PoseWheelFromState(WheelMod* w, const CarDrawWheel* s, const ValMatrix* m, f32 scale) {
-    if (s->flags & 8) {
-        w->state = 3;
+void PoseWheelFromState(WheelMod* wheel, const CarDrawWheel* state, const ValMatrix* car_frame, f32 scale) {
+    if (state->flags & 8) {
+        wheel->state = 3;
         return;
-    } else if (s->flags & 2) {
-        w->state = 2;
-    } else if (s->flags & 4) {
-        w->state = 1;
+    } else if (state->flags & 2) {
+        wheel->state = 2;
+    } else if (state->flags & 4) {
+        wheel->state = 1;
     } else {
-        w->state = 0;
+        wheel->state = 0;
     }
-    if (s->load > 30.0f) {
-        w->state |= 0x10;
+    if (state->load > 30.0f) {
+        wheel->state |= 0x10;
     }
-    ValVec3 pos = *(const ValVec3*)s->pos;
-    pos.y += GetTireRadius(w);
-    w->spin = s->spin;
-    int left = w->index == 0 || w->index == 2;
-    MulVec(&w->mtx.origin, &pos, &m->basis.x);
-    w->mtx.origin.x += m->origin.x;
-    w->mtx.origin.y += m->origin.y;
-    w->mtx.origin.z += m->origin.z;
-    w->mtx.basis = m->basis;
+    ValVec3 pos = *(const ValVec3*)state->pos;
+    pos.y += GetTireRadius(wheel);
+    wheel->spin = state->spin;
+    int left = wheel->index == 0 || wheel->index == 2;
+    MulVec(&wheel->mtx.origin, &pos, &car_frame->basis.x);
+    wheel->mtx.origin.x += car_frame->origin.x;
+    wheel->mtx.origin.y += car_frame->origin.y;
+    wheel->mtx.origin.z += car_frame->origin.z;
+    wheel->mtx.basis = car_frame->basis;
     Mat3 r;
-    Mat3FromEuler(&r, RVec3(0.0f, 0.0f, s->v18));
-    Mat3Mul(&w->mtx.basis, &r, &w->mtx.basis);
+    Mat3FromEuler(&r, RVec3(0.0f, 0.0f, state->v18));
+    Mat3Mul(&wheel->mtx.basis, &r, &wheel->mtx.basis);
     Mat3 r2;
-    Mat3FromEuler(&r2, RVec3(0.0f, s->steer + (left ? 0.0f : 3.1415927f), 0.0f));
-    Mat3Mul(&w->mtx.basis, &r2, &w->mtx.basis);
+    Mat3FromEuler(&r2, RVec3(0.0f, state->steer + (left ? 0.0f : 3.1415927f), 0.0f));
+    Mat3Mul(&wheel->mtx.basis, &r2, &wheel->mtx.basis);
     if (!((f32)__fabs(scale - 1.0f) <= __float_epsilon[0])) {
-        w->mtx.basis.x.x *= scale;
-        w->mtx.basis.x.y *= scale;
-        w->mtx.basis.x.z *= scale;
-        w->mtx.basis.y.x *= scale;
-        w->mtx.basis.y.y *= scale;
-        w->mtx.basis.y.z *= scale;
-        w->mtx.basis.z.x *= scale;
-        w->mtx.basis.z.y *= scale;
-        w->mtx.basis.z.z *= scale;
+        wheel->mtx.basis.x.x *= scale;
+        wheel->mtx.basis.x.y *= scale;
+        wheel->mtx.basis.x.z *= scale;
+        wheel->mtx.basis.y.x *= scale;
+        wheel->mtx.basis.y.y *= scale;
+        wheel->mtx.basis.y.z *= scale;
+        wheel->mtx.basis.z.x *= scale;
+        wheel->mtx.basis.z.y *= scale;
+        wheel->mtx.basis.z.z *= scale;
     }
 }
 
@@ -461,44 +461,44 @@ void UpdateWheelSpin(WheelMod* w, f32 unused) {
     }
 }
 
-void DrawWheelModel(WheelMod* w, const ValMatrix* m) {
-    DrawModelMasked(w->cls->lods[0].slow[w->side], m, 0, CreateModelMaskFromState(0));
+void DrawWheelModel(WheelMod* wheel, const ValMatrix* wheel_frame) {
+    DrawModelMasked(wheel->cls->lods[0].slow[wheel->side], wheel_frame, 0, CreateModelMaskFromState(0));
 }
 
-void DrawWheelShadowLod(WheelMod* w, f32 d2, f32 height) {
-    WheelShadow* s = &w->cls->shadow;
-    if (d2 > s->offDist2 || w->state == 3) {
+void DrawWheelShadowLod(WheelMod* wheel, f32 d2, f32 height) {
+    WheelShadow* shadow = &wheel->cls->shadow;
+    if (d2 > shadow->offDist2 || wheel->state == 3) {
         return;
     }
     int i;
-    for (i = s->count - 1; i >= 0 && d2 < s->lods[i].dist; i--) {
+    for (i = shadow->count - 1; i >= 0 && d2 < shadow->lods[i].dist; i--) {
     }
     if (i < 0) {
         return;
     }
-    DrawModelShadowVolume(s->lods[i].model, &w->mtx, -1, s->baseLen + height);
+    DrawModelShadowVolume(shadow->lods[i].model, &wheel->mtx, -1, shadow->baseLen + height);
 }
 
-void DrawWheelShadow(WheelMod* w, const ValMatrix* m, f32 height) {
-    if (w->cls->shadow.count > 0) {
-        DrawModelShadowVolume(w->cls->shadow.lods[0].model, m, -1, height);
+void DrawWheelShadow(WheelMod* wheel, const ValMatrix* wheel_frame, f32 height) {
+    if (wheel->cls->shadow.count > 0) {
+        DrawModelShadowVolume(wheel->cls->shadow.lods[0].model, wheel_frame, -1, height);
     }
 }
 
 
-void DrawWheelGroundShadow(WheelMod* w, const ValMatrix* m, s16 hint) {
-    WheelShadow* s = &w->cls->shadow;
+void DrawWheelGroundShadow(WheelMod* wheel, const ValMatrix* wheel_frame, s16 hint) {
+    WheelShadow* s = &wheel->cls->shadow;
     f32 zoom = GetViewAspectScale(-1);
     zoom = zoom * zoom;
-    f32 d2 = GetSquaredDistanceToCamera(&w->mtx.origin);
+    f32 d2 = GetSquaredDistanceToCamera(&wheel->mtx.origin);
     d2 *= zoom;
     int i;
     for (i = s->count - 1; i >= 0 && d2 < s->lods[i].dist; i--) {
     }
     if (d2 < s->offDist2 && i >= 0) {
-        ValVec3 p = m->origin;
-        if (SnapToGroundKeepHint(&hint, &p) && m->origin.y > p.y) {
-            DrawModelShadowVolume(s->lods[i].model, m, -1, s->baseLen + m->origin.y - p.y);
+        ValVec3 p = wheel_frame->origin;
+        if (SnapToGroundKeepHint(&hint, &p) && wheel_frame->origin.y > p.y) {
+            DrawModelShadowVolume(s->lods[i].model, wheel_frame, -1, s->baseLen + wheel_frame->origin.y - p.y);
         }
     }
 }
@@ -639,7 +639,7 @@ public:
     virtual ~WheelAnim(void);
     virtual void Draw(void);
     virtual void DrawShadow(void);
-    virtual void Set(const AnimSlot* s);
+    virtual void Set(const AnimSlot* anim_slot);
     WheelSlot slot;  // offset 0x3C
     WheelMod* wheel;    // offset 0x80
 };
@@ -665,9 +665,9 @@ void WheelAnim::DrawShadow(void) {
     }
 }
 
-void WheelAnim::Set(const AnimSlot* s) {
-    AnimObj::Set(s);
-    slot = *(const WheelSlot*)s;
+void WheelAnim::Set(const AnimSlot* anim_slot) {
+    AnimObj::Set(anim_slot);
+    slot = *(const WheelSlot*)anim_slot;
     if (slot.attached) {
         wheel = GetWheelMod(slot.car, slot.index);
     } else {

@@ -13,7 +13,7 @@ class LineFollower {
 public:
     LineFollower(void);
     virtual ~LineFollower(void);
-    virtual int SetLine(CenterLine* line);
+    virtual int SetLine(CenterLine* centerline);
     virtual void Attach(CenterLine* line, V2* pos, V2* dir) {
         if (SetLine(line) == 1) {
             SetPosition(pos, dir, 0);
@@ -22,11 +22,11 @@ public:
 
     void Clear(void);
     void Init(void);
-    int Update(V2* pos);
-    void SetPosition(V2* pos, V2* dir, IdealPoint* start);
-    void Locate(V2* pos, V2* dir, ILPos* out, int unused) const;
-    f32 Project(IdealPoint* s, f32 t, V2* p);
-    int Step(V2* pos);
+    int Update(V2* position);
+    void SetPosition(V2* position, V2* input_dir, IdealPoint* start);
+    void Locate(V2* position, V2* input_dir, ILPos* out, int unused) const;
+    f32 Project(IdealPoint* segment, f32 t, V2* position);
+    int Step(V2* position);
 
     ILPos il;      // offset 0x4
     V2 dir;        // offset 0x10
@@ -61,7 +61,7 @@ public:
     IdealFollower(int withTimes, CenterLine* line);
     // No user destructor: retail's is implicit (no vptr store where it is inlined; emitted before the in-class
     // Attach pair at the end of idealline.cpp). Aids audit 2, 2026-11-17.
-    virtual int SetLine(CenterLine* line);
+    virtual int SetLine(CenterLine* centerline);
     virtual void Attach(CenterLine* line, V2* pos, V2* dir) {
         if (SetLine(line) == 1) {
             Start(pos, dir, 1, 0);
@@ -69,9 +69,9 @@ public:
     }
 
     void Reset(void);
-    void Start(V2* pos, V2* dir, int resetTimes, IdealPoint* start);
+    void Start(V2* position, V2* input_dir, int resetTimes, IdealPoint* start);
     void ClearFlag(void);
-    int Track(V2* pos, f32* progress);
+    int Track(V2* position, f32* progress);
     void UpdatePerp(void);
 
     u32 Rel(u32 x) const {

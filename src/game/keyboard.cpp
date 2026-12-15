@@ -140,17 +140,17 @@ int UpdateKeyboardSelection(int* col, int* row, int dx, int dy) {
     return 0;
 }
 
-void RemoveTrailingUnderscore(char* s) {
-    int n = strlen(s);
-    if (n > 0 && s[n - 1] == '_') {
-        s[n - 1] = 0;
+void RemoveTrailingUnderscore(char* text) {
+    int n = strlen(text);
+    if (n > 0 && text[n - 1] == '_') {
+        text[n - 1] = 0;
     }
 }
 
-void AppendUnderscoreIfNeeded(char* s, int max) {
-    int n = strlen(s);
-    if ((n == 0 || s[n - 1] != '_') && n + 1 < max) {
-        StrNCat(s, "_", max);
+void AppendUnderscoreIfNeeded(char* text, int max) {
+    int n = strlen(text);
+    if ((n == 0 || text[n - 1] != '_') && n + 1 < max) {
+        StrNCat(text, "_", max);
     }
 }
 

@@ -48,7 +48,7 @@ void DrawTextElemDefault(TextElem* item);
 void DrawLayoutTextF(ILayout* layout, const char* name, const char* fmt, ...);
 void DrawTextElementf(TextElem* item, const char* fmt, ...);
 f32 GetPlayerViewBoxRight(int player);
-void SyncOptionBool(int type, const char* name, bool* out);
+void SyncOptionBool(int section, const char* name, bool* setting);
 TrackMap* CreateTrackMap(int player);
 void FreeTrackMap(TrackMap* map);
 void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h);
@@ -132,15 +132,15 @@ void DrawLapCounter(ILayout* layout, int lap, int total, int showTotal) {
     }
 }
 
-void FadeIn(f32* v) {
+void FadeIn(f32* alpha) {
     if (GetWorldFrameTime() > 0.0f) {
-        *v = MinF(*v + GetWorldFrameTime() / 0.35f, 1.0f);
+        *alpha = MinF(*alpha + GetWorldFrameTime() / 0.35f, 1.0f);
     }
 }
 
-void FadeOut(f32* v) {
+void FadeOut(f32* alpha) {
     if (GetWorldFrameTime() > 0.0f) {
-        *v = MaxF(*v - GetWorldFrameTime() / 0.35f, 0.0f);
+        *alpha = MaxF(*alpha - GetWorldFrameTime() / 0.35f, 0.0f);
     }
 }
 

@@ -26,9 +26,9 @@
 extern "C" {
 void* LoadModelInfo(const char* name);  // load a model
 void ReleaseModelInfo(void* model);
-const char* GetImageRefName(void* info);  // texture name
+const char* GetImageRefName(void* image_ref);  // texture name
 s32 fn_802B110C(s32 (*load)(const char*), const char* name);
-void CalculateBillboardFrame(PlainValMatrix* m);                  // camera facing matrix
+void CalculateBillboardFrame(PlainValMatrix* billboard_frame);                  // camera facing matrix
 void BeginGroundModelBatch(void* info, s32 tex);
 void DrawGroundModel(void* info, const void* xf, f32 scale);
 void EndGroundModelBatch(void);
@@ -53,8 +53,8 @@ struct ObjLoc {
 struct ObjBlock {
     ObjBlock(void);
     ~ObjBlock(void);
-    void Init(ObjLoc* p, int n) {
-        data = p;
+    void Init(ObjLoc* storage, int n) {
+        data = storage;
         cap = n;
         count = 0;
     }
@@ -292,12 +292,12 @@ void ObjDebug(void) { DebugPrint("gmat_set"); }
 
 s32 LoadObjPlaceTexture(const char* name) { return LoadOptionalTexture(name); }
 
-s32 GetModelDataTriCount(s32* m) {
-    switch (m[0]) {
+s32 GetModelDataTriCount(s32* model) {
+    switch (model[0]) {
     case 'SIND':
-        return m[8];
+        return model[8];
     case 'NDL2':
-        return m[7] - 2;
+        return model[7] - 2;
     }
     return 1000;
 }
@@ -436,12 +436,12 @@ static inline void ScaleInstalledPlacerRow(ValVec3& row, f32 scale) {
 }
 
 // PROVISIONAL complete scaled Y-rotation operation from its consumed angle.
-static inline void InstallScaledPlacerRotation(ObjRot* r, f32 a) {
-    f32 c = cos(a);
-    f32 s = sin(a);
-    ScaleInstalledPlacerRow(InstallPlacerRotationRow((ValVec3*)&r->m[0], c, 0.0f, -s), r->scale);
-    ScaleInstalledPlacerRow(InstallPlacerRotationRow((ValVec3*)&r->m[3], 0.0f, 1.0f, 0.0f), r->scale);
-    ScaleInstalledPlacerRow(InstallPlacerRotationRow((ValVec3*)&r->m[6], s, 0.0f, c), r->scale);
+static inline void InstallScaledPlacerRotation(ObjRot* placement, f32 angle) {
+    f32 c = cos(angle);
+    f32 s = sin(angle);
+    ScaleInstalledPlacerRow(InstallPlacerRotationRow((ValVec3*)&placement->m[0], c, 0.0f, -s), placement->scale);
+    ScaleInstalledPlacerRow(InstallPlacerRotationRow((ValVec3*)&placement->m[3], 0.0f, 1.0f, 0.0f), placement->scale);
+    ScaleInstalledPlacerRow(InstallPlacerRotationRow((ValVec3*)&placement->m[6], s, 0.0f, c), placement->scale);
 }
 // PROVISIONAL complete output-bank initialization with its live range owner.
 static inline void InitializePlacerRotationBank(ObjRot* out, ObjectPlacer* owner) {

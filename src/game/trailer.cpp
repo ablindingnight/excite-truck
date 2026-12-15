@@ -36,9 +36,9 @@ void FreeJoint(Joint* j);
 class CarBody;
 
 extern "C" {
-void AttachHitchToBody(Hitch* h, const RVec3* at, CarBody* car, f32 k, f32 len);
-void AttachHitch(Hitch* h, const RVec3* at, CarBody* car, const RVec3* carAt, f32 k, f32 len);
-void ApplyJointSpringDamping(Hitch* h);
+void AttachHitchToBody(Hitch* hitch, const RVec3* at, CarBody* body, f32 k, f32 len);
+void AttachHitch(Hitch* hitch, const RVec3* at, CarBody* car, const RVec3* carAt, f32 k, f32 len);
+void ApplyJointSpringDamping(Hitch* hitch);
 }
 
 struct RVec3;
@@ -188,7 +188,7 @@ struct TrailerEntries {
 };
 
 // The packet's four damage records are one array, as in the exact dmginfo caller.
-void FillTrailerDamageEntries(TrailerEntries* r) {
+void FillTrailerDamageEntries(TrailerEntries* damage_entries) {
     Trailer* t;
     s32 id;
     TrailerEntry* e;
@@ -196,8 +196,8 @@ void FillTrailerDamageEntries(TrailerEntries* r) {
     int i;
     int j;
     if (GetPhysicsRaceOpts()->type & 0x400) {
-        e = r->entries;
-        for (i = 0; i < r->count; e++, i++) {
+        e = damage_entries->entries;
+        for (i = 0; i < damage_entries->count; e++, i++) {
             if (e->trailer >= 0 && e->trailer < gTrailerCount) {
                 t = gTrailers[e->trailer];
             } else {

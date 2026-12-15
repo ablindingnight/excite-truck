@@ -39,17 +39,17 @@ void EventUnInstallHandler(int (*h)(const void* ev));
 
 void BeginMenuParticles(void);
 void SortPartSystems(void);
-void SetParticleTimeStep(f32 t);
+void SetParticleTimeStep(f32 time);
 void UpdateAllItems(void);
 void DrawParticleSystems(int a);
-void* CreateParticleSystem(PartParams* desc, const char* name, const char* tex);
-void DestroyParticleSystem(void* e);
-void EmitParticles(void* e, const ValVec3* p, const ValVec3* v);
-void EmitParticleTrail(void* e, const ValVec3* p, const ValVec3* v, f32 spin);
+void* CreateParticleSystem(PartParams* params, const char* owner, const char* tex);
+void DestroyParticleSystem(void* sys);
+void EmitParticles(void* sys, const ValVec3* pos, const ValVec3* dir);
+void EmitParticleTrail(void* sys, const ValVec3* pos, const ValVec3* dir, f32 angVel);
 // The stunt effects hand the emitters copies of the position and velocity (the Wii passes them as
 // by-value aggregates); partman takes const pointers.
-static inline void EmitCopy(void* e, ValVec3 p, ValVec3 v) { EmitParticles(e, &p, &v); }
-static inline void EmitCopySpin(void* e, ValVec3 p, ValVec3 v, f32 spin) { EmitParticleTrail(e, &p, &v, spin); }
+static inline void EmitCopy(void* emitter, ValVec3 position, ValVec3 velocity) { EmitParticles(emitter, &position, &velocity); }
+static inline void EmitCopySpin(void* emitter, ValVec3 position, ValVec3 velocity, f32 spin) { EmitParticleTrail(emitter, &position, &velocity, spin); }
 void GetFogRange(f32* a, f32* b, f32* c);
 }
 
@@ -208,10 +208,10 @@ s32 gStuntTrailGreen = 150;
 extern "C" {
 
 int HandleStuntPowerEvent(const void* ev) {
-    const StuntPowerEv* e = (const StuntPowerEv*)ev;
-    gStuntParts[e->index].trig = 1;
-    gStuntParts[e->index].power = e->power;
-    gStuntParts[e->index].hold = e->hold;
+    const StuntPowerEv* event = (const StuntPowerEv*)ev;
+    gStuntParts[event->index].trig = 1;
+    gStuntParts[event->index].power = event->power;
+    gStuntParts[event->index].hold = event->hold;
     return 0xC;
 }
 
@@ -221,37 +221,37 @@ int StuntReentryHandler(const void* ev) {
 }
 
 int HandleStuntSparkEvent(const void* ev) {
-    const StuntSparkEv* e = (const StuntSparkEv*)ev;
-    gStuntParts[e->index].spark = 1;
-    gStuntParts[e->index].sparkFlip = e->flip;
+    const StuntSparkEv* event = (const StuntSparkEv*)ev;
+    gStuntParts[event->index].spark = 1;
+    gStuntParts[event->index].sparkFlip = event->flip;
     return 8;
 }
 
-void ResetStuntPartData(StuntPart* p) {
+void ResetStuntPartData(StuntPart* stunt_part) {
     for (int i = 0; i < 16; i++) {
-        p->pts[i].x = 0.0f;
-        p->pts[i].y = 0.0f;
-        p->pts[i].z = 0.0f;
+        stunt_part->pts[i].x = 0.0f;
+        stunt_part->pts[i].y = 0.0f;
+        stunt_part->pts[i].z = 0.0f;
     }
-    p->phase = 0.0f;
-    p->trig = 0;
-    p->alpha = 0.0f;
-    p->grow = 0.0f;
-    p->facing = 0.0f;
-    p->power = 0.0f;
-    p->hold = 0.0f;
+    stunt_part->phase = 0.0f;
+    stunt_part->trig = 0;
+    stunt_part->alpha = 0.0f;
+    stunt_part->grow = 0.0f;
+    stunt_part->facing = 0.0f;
+    stunt_part->power = 0.0f;
+    stunt_part->hold = 0.0f;
 }
 
-void InitStuntPart(StuntPart* p) {
-    p->reentry = 0;
-    p->reentryAmt = 0.0f;
-    p->fogT = 0.5f;
-    p->fogColor = -1;
+void InitStuntPart(StuntPart* stunt_part) {
+    stunt_part->reentry = 0;
+    stunt_part->reentryAmt = 0.0f;
+    stunt_part->fogT = 0.5f;
+    stunt_part->fogColor = -1;
 }
 
-void ClearStuntSparks(StuntPart* p) {
-    p->spark = 0;
-    p->sparkAmt = 0.0f;
+void ClearStuntSparks(StuntPart* stunt_part) {
+    stunt_part->spark = 0;
+    stunt_part->sparkAmt = 0.0f;
 }
 
 // Projects v onto the plane of a and b.
@@ -289,24 +289,24 @@ static f32 Smooth(f32 t) {
 }
 
 
-void UpdateStuntTrail(StuntPart* p, const EfxCar* car, f32 dt) {
-    p->phase = fmod(p->phase + 8.0f * dt, 1.0);
-    if (p->power >= 0.35f && !p->hold && p->trig) {
-        p->trig = 0;
-        f32 growth = MIN(p->grow + 2.0f * dt, 1.0f);
-        p->grow = growth;
-        p->alpha = LerpRange(0.35f, 1.0f, 0.0f, p->grow, p->power);
+void UpdateStuntTrail(StuntPart* stunt_part, const EfxCar* car, f32 dt) {
+    stunt_part->phase = fmod(stunt_part->phase + 8.0f * dt, 1.0);
+    if (stunt_part->power >= 0.35f && !stunt_part->hold && stunt_part->trig) {
+        stunt_part->trig = 0;
+        f32 growth = MIN(stunt_part->grow + 2.0f * dt, 1.0f);
+        stunt_part->grow = growth;
+        stunt_part->alpha = LerpRange(0.35f, 1.0f, 0.0f, stunt_part->grow, stunt_part->power);
     } else {
-        p->grow = MAX(p->grow - 5.0f * dt, 0.0f);
-        p->alpha = MAX(p->alpha - 5.0f * dt, 0.0f);
+        stunt_part->grow = MAX(stunt_part->grow - 5.0f * dt, 0.0f);
+        stunt_part->alpha = MAX(stunt_part->alpha - 5.0f * dt, 0.0f);
     }
     if (car->wheels[2].b30) {
-        p->alpha = 0.0f;
+        stunt_part->alpha = 0.0f;
     }
     if (car->flags & 8) {
-        p->alpha = 0.0f;
+        stunt_part->alpha = 0.0f;
     }
-    if (p->alpha >= 0.01f) {
+    if (stunt_part->alpha >= 0.01f) {
         Vec w[2];
         Vec s[2];
         Vec n;
@@ -320,7 +320,7 @@ void UpdateStuntTrail(StuntPart* p, const EfxCar* car, f32 dt) {
         if (PSVECDotProduct(&n, &n) > 0.1f * 0.1f) {
             PSVECNormalize(&n, &n);
             f32 facing = PSVECDotProduct(&n, &car->m.basis.z);
-            p->facing = MAX(0.0f, facing);
+            stunt_part->facing = MAX(0.0f, facing);
             f32 best = -9999.9f;
             PSVECCrossProduct(&n, &car->m.basis.y, &c);
             for (u32 j = 0; j < 2; j++) {
@@ -332,12 +332,12 @@ void UpdateStuntTrail(StuntPart* p, const EfxCar* car, f32 dt) {
                     TScale(&s[1], &w[j], -1.0f);
                 }
             }
-            p->pts[0].x = s[0].x + car->m.origin.x;
-            p->pts[0].y = s[0].y + car->m.origin.y;
-            p->pts[0].z = s[0].z + car->m.origin.z;
-            p->pts[1].x = s[1].x + car->m.origin.x;
-            p->pts[1].y = s[1].y + car->m.origin.y;
-            p->pts[1].z = s[1].z + car->m.origin.z;
+            stunt_part->pts[0].x = s[0].x + car->m.origin.x;
+            stunt_part->pts[0].y = s[0].y + car->m.origin.y;
+            stunt_part->pts[0].z = s[0].z + car->m.origin.z;
+            stunt_part->pts[1].x = s[1].x + car->m.origin.x;
+            stunt_part->pts[1].y = s[1].y + car->m.origin.y;
+            stunt_part->pts[1].z = s[1].z + car->m.origin.z;
             const f32 stepTime = (f32)AbsD(dt);
             for (int i = 1; i < 8; i++) {
                 Vec a = car->dir;
@@ -353,19 +353,19 @@ void UpdateStuntTrail(StuntPart* p, const EfxCar* car, f32 dt) {
                 sum.x = b.x + a.x;
                 sum.y = b.y + a.y;
                 sum.z = b.z + a.z;
-                TAddS(&p->pts[i * 2], &p->pts[i * 2 - 2], &sum, 0.125f);
-                TAddS(&p->pts[i * 2 + 1], &p->pts[i * 2 - 1], &sum, 0.125f);
-                if (!(stepTime <= __float_epsilon[0]) && EfxRandomFloat(0.0f, 1.0f) < p->alpha * p->facing &&
+                TAddS(&stunt_part->pts[i * 2], &stunt_part->pts[i * 2 - 2], &sum, 0.125f);
+                TAddS(&stunt_part->pts[i * 2 + 1], &stunt_part->pts[i * 2 - 1], &sum, 0.125f);
+                if (!(stepTime <= __float_epsilon[0]) && EfxRandomFloat(0.0f, 1.0f) < stunt_part->alpha * stunt_part->facing &&
                     EfxRandomFloat(0.0f, 1.0f) > t) {
                     f32 r = EfxRandomFloat(0.25f, 0.75f);
                     ValVec3 q;
-                    SetVec(&q, Lerp(p->pts[i * 2].x, p->pts[i * 2 + 1].x, r), Lerp(p->pts[i * 2].y, p->pts[i * 2 + 1].y, r), Lerp(p->pts[i * 2].z, p->pts[i * 2 + 1].z, r));
+                    SetVec(&q, Lerp(stunt_part->pts[i * 2].x, stunt_part->pts[i * 2 + 1].x, r), Lerp(stunt_part->pts[i * 2].y, stunt_part->pts[i * 2 + 1].y, r), Lerp(stunt_part->pts[i * 2].z, stunt_part->pts[i * 2 + 1].z, r));
                     TAddS(&q, &q, &car->m.basis.y, -1.0f);
                     EmitCopy(gStuntEmittersPtr->e1, q, car->vel);
                 }
             }
         } else {
-            p->facing = 0.0f;
+            stunt_part->facing = 0.0f;
         }
     }
 }
@@ -380,20 +380,20 @@ static inline RVec3 CarEllipsePoint(const EfxCar* car, f32 ang, f32 rx, f32 rz) 
     return pos;
 }
 
-void UpdateStuntReentry(StuntPart* p, const EfxCar* car, f32 dt) {
-    f32 hx = 0.5f * p->sizeX;
-    f32 hz = 0.5f * p->sizeZ;
-    f32 hy = 0.5f * p->sizeY;
-    if (p->reentry) {
-        p->reentry = 0;
-        p->reentryAmt = MIN(p->reentryAmt + 8.0f * dt, 1.0f);
+void UpdateStuntReentry(StuntPart* stunt_part, const EfxCar* car, f32 dt) {
+    f32 hx = 0.5f * stunt_part->sizeX;
+    f32 hz = 0.5f * stunt_part->sizeZ;
+    f32 hy = 0.5f * stunt_part->sizeY;
+    if (stunt_part->reentry) {
+        stunt_part->reentry = 0;
+        stunt_part->reentryAmt = MIN(stunt_part->reentryAmt + 8.0f * dt, 1.0f);
     } else {
-        p->reentryAmt = MAX(p->reentryAmt - 8.0f * dt, 0.0f);
+        stunt_part->reentryAmt = MAX(stunt_part->reentryAmt - 8.0f * dt, 0.0f);
     }
     if ((f32)__fabs(dt) <= __float_epsilon[0]) {
         return;
     }
-    if (EfxRandomFloat(0.0f, 1.0f) < p->reentryAmt) {
+    if (EfxRandomFloat(0.0f, 1.0f) < stunt_part->reentryAmt) {
         f32 ang = EfxRandomFloat(-3.1415927f, 3.1415927f);
         RVec3 pos = CarEllipsePoint(car, ang, hx, hz);
         TAddS(&pos, &pos, &car->m.basis.y, EfxRandomFloat(0.0f, 2.0f * hy));
@@ -404,32 +404,32 @@ void UpdateStuntReentry(StuntPart* p, const EfxCar* car, f32 dt) {
     }
 }
 
-void UpdateSparkAmount(StuntPart* p, const EfxCar* car, f32 dt) {
+void UpdateSparkAmount(StuntPart* stunt_part, const EfxCar* car, f32 dt) {
     GetViewTargetCar(0);
-    if (p->spark) {
-        p->spark = 0;
-        p->sparkAmt = MIN(p->sparkAmt + 2.0f * dt, 1.0f);
+    if (stunt_part->spark) {
+        stunt_part->spark = 0;
+        stunt_part->sparkAmt = MIN(stunt_part->sparkAmt + 2.0f * dt, 1.0f);
     } else if (car->wheels[2].b30) {
-        p->sparkAmt = 0.0f;
+        stunt_part->sparkAmt = 0.0f;
     } else {
-        p->sparkAmt = MAX(p->sparkAmt - 2.0f * dt, 0.0f);
+        stunt_part->sparkAmt = MAX(stunt_part->sparkAmt - 2.0f * dt, 0.0f);
     }
     if (car->flags & 8) {
-        p->sparkAmt = 0.0f;
+        stunt_part->sparkAmt = 0.0f;
     }
 }
 
-void DrawStuntTrail(void* cam, StuntPart* p, const EfxCar* car) {
+void DrawStuntTrail(void* cam, StuntPart* stunt_part, const EfxCar* car) {
     BeginTexturedDrawWorld(gStuntAirstreamTexture);
     GetViewCar(-1);
-    if (p->alpha > 0.01f) {
+    if (stunt_part->alpha > 0.01f) {
         BeginStripDraw(16);
-        f32 phase = p->phase;
+        f32 phase = stunt_part->phase;
         for (int i = 0; i < 16; i++) {
             Vec v;
-            v.x = p->pts[i].x;
-            v.y = p->pts[i].y;
-            v.z = p->pts[i].z;
+            v.x = stunt_part->pts[i].x;
+            v.y = stunt_part->pts[i].y;
+            v.z = stunt_part->pts[i].z;
             int k = 0;
             if (i > 1) {
                 k = (16 - (i + 1)) / 2;
@@ -438,7 +438,7 @@ void DrawStuntTrail(void* cam, StuntPart* p, const EfxCar* car) {
             u8 r = gStuntTrailRed;
             u8 g = gStuntTrailGreen;
             u8 b = gStuntTrailBlue;
-            u32 color = ARGB(Round(gStuntTrailAlpha * (f * (255.0f * (p->alpha * p->facing)))), r, g, b);
+            u32 color = ARGB(Round(gStuntTrailAlpha * (f * (255.0f * (stunt_part->alpha * stunt_part->facing)))), r, g, b);
             AddStripDrawVertex(v.x, v.y, v.z, (i % 2) ? 0.0f : 1.0f, phase - f, color, 1);
         }
         EndStripDraw();
@@ -448,20 +448,20 @@ void DrawStuntTrail(void* cam, StuntPart* p, const EfxCar* car) {
 
 void fn_802AAF00(void* cam, StuntPart* p, const EfxCar* car) {}
 
-void DrawStuntSparks(void* cam, const StuntPart* p, const EfxCar* car) {
+void DrawStuntSparks(void* cam, const StuntPart* stunt_part, const EfxCar* car) {
     PlainValMatrix m = *(const PlainValMatrix*)car;
-    if (p->sparkAmt > 0.001f) {
+    if (stunt_part->sparkAmt > 0.001f) {
         BeginTexturedDrawWorld(gStuntEntryPuffTexture);
         for (int k = 0; k < 2; k++) {
             BeginStripDraw(10);
             for (int j = 0; j < 5; j++) {
                 f32 fj = j;
                 f32 ang = 1.5707964f + 1.75f * ((fj - 1.0f) / 5.0f) + (k ? 3.1415927f : 0.0f);
-                if (p->sparkFlip) {
+                if (stunt_part->sparkFlip) {
                     ang *= -1.0f;
                 }
-                f32 cx = p->sizeZ * (f32)cos(ang) / 2.0f;
-                f32 sz = p->sizeZ * (f32)sin(ang) / 2.0f;
+                f32 cx = stunt_part->sizeZ * (f32)cos(ang) / 2.0f;
+                f32 sz = stunt_part->sizeZ * (f32)sin(ang) / 2.0f;
                 Vec v[2];
                 for (int i = 0; i < 2; i++) {
                     v[i].x = m.origin.x + m.basis.x.x * cx;
@@ -470,9 +470,9 @@ void DrawStuntSparks(void* cam, const StuntPart* p, const EfxCar* car) {
                     v[i].x = v[i].x + m.basis.z.x * sz;
                     v[i].y = v[i].y + m.basis.z.y * sz;
                     v[i].z = v[i].z + m.basis.z.z * sz;
-                    f32 h = i ? p->sizeY / 2.0f - 0.4f : 0.4f + p->sizeY / 2.0f;
+                    f32 h = i ? stunt_part->sizeY / 2.0f - 0.4f : 0.4f + stunt_part->sizeY / 2.0f;
                     TAddS(&v[i], &v[i], &m.basis.y, h);
-                    u32 color = Round(255.0f * p->sparkAmt) << 24 | 0xFFFFFF;
+                    u32 color = Round(255.0f * stunt_part->sparkAmt) << 24 | 0xFFFFFF;
                     AddStripDrawVertex(v[i].x, v[i].y, v[i].z, i ? 1.0f : 0.0f, 1.0f - fj / 4.0f, color, 1);
                 }
             }
@@ -646,10 +646,10 @@ static inline RVec3 MtxEllipsePoint(const PlainValMatrix* m, f32 ang, f32 rx, f3
     return pos;
 }
 
-void EmitUIStuntSpin(const PlainValMatrix* m, const ValVec3* vel, f32 a, f32 b, f32 c) {
+void EmitUIStuntSpin(const PlainValMatrix* frame, const ValVec3* vel, f32 radius_x, f32 radius_z, f32 half_height) {
     f32 ang = EfxRandomFloat(-3.1415927f, 3.1415927f);
-    RVec3 pos = MtxEllipsePoint(m, ang, a, b);
-    TAddS(&pos, &pos, &m->basis.y, EfxRandomFloat(0.0f, 2.0f * c));
+    RVec3 pos = MtxEllipsePoint(frame, ang, radius_x, radius_z);
+    TAddS(&pos, &pos, &frame->basis.y, EfxRandomFloat(0.0f, 2.0f * half_height));
     EmitCopySpin(gStuntEmittersPtr->e0, pos, *vel, 1.0f);
 }
 

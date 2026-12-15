@@ -40,20 +40,20 @@ GXTexObj* fn_802D3138(void);
 void ApplyGxBlendMode(void);
 void SetGxTevAlpha(f32 a);
 void* BinkOpen(const char* name, u32 flags);  // BinkOpen
-void BinkGetFrameBuffersInfo(void* bink, void* info);
-void BinkRegisterFrameBuffers(void* bink, void* info);
-void BinkClose(void* bink);  // BinkClose
-void BinkDoFrame(void* bink);  // BinkDoFrame
-void BinkNextFrame(void* bink);  // BinkNextFrame
-void BinkSetMemory(void* (*alloc)(u32), void (*free)(void*));
+void BinkGetFrameBuffersInfo(void* player, void* frame_buffers);
+void BinkRegisterFrameBuffers(void* player, void* frame_buffers);
+void BinkClose(void* player);  // BinkClose
+void BinkDoFrame(void* player);  // BinkDoFrame
+void BinkNextFrame(void* player);  // BinkNextFrame
+void BinkSetMemory(void* (*malloc_callback)(u32), void (*free_callback)(void*));
 void BinkSetSoundSystem(void* fn, void* arg);
 struct StreamAllocator;
 void* BinkOpenAX(StreamAllocator *allocator);
-void FreeVideoMemory(void* tex);
-int AllocateVideoFrames(void* tex);
-void ClearNextVideoBusy(void* tex);
-void FlushVideoLumaPlane(void* tex);
-void DrawVideoFrame(void* tex, u32 w, u32 h, f32 x, f32 y, f32 sx, f32 sy, f32 a);
+void FreeVideoMemory(void* video);
+int AllocateVideoFrames(void* video);
+void ClearNextVideoBusy(void* video);
+void FlushVideoLumaPlane(void* video);
+void DrawVideoFrame(void* video, u32 w, u32 h, f32 x, f32 y, f32 sx, f32 sy, f32 alpha);
 }
 
 void* operator new(size_t size, const char* tag);

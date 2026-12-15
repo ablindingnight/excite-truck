@@ -105,10 +105,10 @@ struct LinearDrone {
         path = 0;
     }
     ~LinearDrone(void);
-    void Init(TObj* o, LinearPathData* d);
+    void Init(TObj* track_obj, LinearPathData* path_data);
     void Update(f32 dt);
     void Draw(void);
-    void Start(LinearPathData* d);
+    void Start(LinearPathData* path_data);
     void Advance(f32 dt);
 
     const char* name;       // offset 0x0
@@ -128,10 +128,10 @@ public:
         entry = 0;
     }
     ~HermiteDrone(void);
-    void Init(TObj* o, HermitePathData* d);
+    void Init(TObj* track_obj, HermitePathData* path_data);
     void Update(f32 dt);
     void Draw(void);
-    void Start(const HermiteEntry* e);
+    void Start(const HermiteEntry* path_entry);
     void Curve(const HermiteKey* k0, const HermiteKey* k1, const HermiteKey* k2, const HermiteKey* k3, f32 t);
     void Turn(f32 t);
     void UpdateLoop(f32 dt);
@@ -222,8 +222,8 @@ class LinearPathTMH : public TrackMod {
 public:
     LinearPathTMH(void);
     virtual ~LinearPathTMH(void);
-    virtual void Swap(TObj* o);
-    virtual void Init(TObj* o);
+    virtual void Swap(TObj* track_obj);
+    virtual void Init(TObj* track_obj);
     virtual void Unk1C(void);
     virtual void Draw(TObj* list);
 
@@ -235,8 +235,8 @@ class HermitePathTMH : public TrackMod {
 public:
     HermitePathTMH(void);
     virtual ~HermitePathTMH(void);
-    virtual void Swap(TObj* o);
-    virtual void Init(TObj* o);
+    virtual void Swap(TObj* track_obj);
+    virtual void Init(TObj* track_obj);
     virtual void Apply(void);
     virtual void Unk1C(void);
     virtual void Draw(TObj* list) {}
@@ -317,10 +317,10 @@ extern "C" TrackMod* CreateHermiteDroneTMH(void) { return new ("HermiteDroneTMH"
 
 LinearDrone::~LinearDrone(void) {}
 
-void LinearDrone::Init(TObj* __restrict o, LinearPathData* d) {
-    name = d->name;
+void LinearDrone::Init(TObj* __restrict track_obj, LinearPathData* path_data) {
+    name = path_data->name;
     path = 0;
-    model = o->model;
+    model = track_obj->model;
     frame.Identity();
     seg = -1;
 }
@@ -337,11 +337,11 @@ void LinearDrone::Draw(void) {
     }
 }
 
-void LinearDrone::Start(LinearPathData* d) {
-    path = d;
+void LinearDrone::Start(LinearPathData* path_data) {
+    path = path_data;
     seg = 0;
     frame.Identity();
-    frame.origin = d->keys[0].pos;
+    frame.origin = path_data->keys[0].pos;
 }
 
 
@@ -360,14 +360,14 @@ void LinearDrone::Advance(f32 dt) {
     f32 inv = 1.0f / PSVECMag(&d);
     f32 s = inv * PSVECDistance(&frame.origin, p0);
     f32 step = inv * (dt * (k->speed0 + s * (k->speed1 - k->speed0)));
-    PVec np;
-    np.x = frame.origin.x + d.x * step;
-    np.y = frame.origin.y + d.y * step;
-    np.z = frame.origin.z + d.z * step;
+    PVec next_pos;
+    next_pos.x = frame.origin.x + d.x * step;
+    next_pos.y = frame.origin.y + d.y * step;
+    next_pos.z = frame.origin.z + d.z * step;
     PVec rem;
-    rem.x = p1->x - np.x;
-    rem.y = p1->y - np.y;
-    rem.z = p1->z - np.z;
+    rem.x = p1->x - next_pos.x;
+    rem.y = p1->y - next_pos.y;
+    rem.z = p1->z - next_pos.z;
     if (PSVECDotProduct(&d, &rem) <= 0.0f) {
         seg++;
         if (seg >= path->count - 1) {
@@ -387,7 +387,7 @@ void LinearDrone::Advance(f32 dt) {
         frame.origin.y = p0->y + d.y * over;
         frame.origin.z = p0->z + d.z * over;
     } else {
-        frame.origin = np;
+        frame.origin = next_pos;
     }
     if (seg + 2 < path->count) {
         const PVec* p2 = &path->keys[seg + 2].pos;
@@ -414,10 +414,10 @@ void LinearDrone::Advance(f32 dt) {
 
 HermiteDrone::~HermiteDrone(void) {}
 
-void HermiteDrone::Init(TObj* __restrict o, HermitePathData* d) {
-    name = d->name;
+void HermiteDrone::Init(TObj* __restrict track_obj, HermitePathData* path_data) {
+    name = path_data->name;
     entry = 0;
-    model = o->model;
+    model = track_obj->model;
     frame.Identity();
     seg = -1;
     t = 0.0f;
@@ -464,18 +464,18 @@ void HermiteDrone::Draw(void) {
     }
 }
 
-void HermiteDrone::Start(const HermiteEntry* e) {
-    entry = e;
-    HermitePathData* d = e->data;
+void HermiteDrone::Start(const HermiteEntry* path_entry) {
+    entry = path_entry;
+    HermitePathData* path_data = path_entry->data;
     seg = 0;
     t = 0.0f;
-    q0 = d->keys[0].rot;
-    q1 = d->keys[1].rot;
-    v0 = d->keys[0].v;
-    v1 = d->keys[1].v;
+    q0 = path_data->keys[0].rot;
+    q1 = path_data->keys[1].rot;
+    v0 = path_data->keys[0].v;
+    v1 = path_data->keys[1].v;
     v = v0;
-    frame.origin = d->keys[0].pos;
-    WriteQuaternionMatrix(frame.basis, &d->keys[0].rot);
+    frame.origin = path_data->keys[0].pos;
+    WriteQuaternionMatrix(frame.basis, &path_data->keys[0].rot);
 }
 
 // PROVISIONAL: complete actual Hermite-position operation; original name/API unproven.
@@ -541,10 +541,10 @@ inline HermitePathData* HermiteDrone::PathData(void) {
 void HermiteDrone::UpdateLoop(f32 dt) {
     HermitePathData* data = PathData();
     HermiteKey* k = data->Loop(seg);
-    f32 nt = t + dt;
-    f32 u = k->rate * nt;
+    f32 next_time = t + dt;
+    f32 u = k->rate * next_time;
     if (u < 1.0f) {
-        t = nt;
+        t = next_time;
     } else {
         t = t + (dt - 1.0f / k->rate);
         u = u - 1.0f;
@@ -557,9 +557,9 @@ void HermiteDrone::UpdateLoop(f32 dt) {
         nextPath = entry->data;
         v1 = nextPath->keys[(nextPath->count + (seg + 1)) % nextPath->count].v;
     }
-    HermitePathData* d = entry->data;
-    HermiteKey* keys = d->keys;
-    int count = d->count;
+    HermitePathData* path_data = entry->data;
+    HermiteKey* keys = path_data->keys;
+    int count = path_data->count;
     int n = count + seg;
     Curve(&keys[(n - 1) % count], k, &keys[(n + 1) % count], &keys[(n + 2) % count], u);
     Turn(u);
@@ -611,15 +611,15 @@ static inline void WriteYRotation(f32* dst, f32 angle) {
 }
 
 void HermiteDrone::UpdateReverse(f32 dt) {
-    HermitePathData* d = PathData();
-    HermiteKey* k = d->Ping(seg);
+    HermitePathData* path_data = PathData();
+    HermiteKey* k = path_data->Ping(seg);
     f32 u = k->rate * (t + dt);
     if (u < 1.0f) {
         t = t + dt;
     } else {
         t = t + (dt - 1.0f / k->rate);
         u = u - 1.0f;
-        seg = (seg + 1) % (d->count * 2);
+        seg = (seg + 1) % (path_data->count * 2);
         k = entry->data->Ping(seg);
         q0 = q1;
         v0 = v1;
@@ -630,7 +630,7 @@ void HermiteDrone::UpdateReverse(f32 dt) {
         nextPath = entry->data;
         v1 = nextPath->Ping(next)->v;
         next = seg + 1;
-        if (next >= d->count && next < d->count * 2) {
+        if (next >= path_data->count && next < path_data->count * 2) {
             Mtx33 m;
             Mtx33 r;
             WriteQuaternionMatrix((f32*)&m, &q1);
@@ -639,11 +639,11 @@ void HermiteDrone::UpdateReverse(f32 dt) {
             MtxToQuat(&m, &q1);
         }
     }
-    if (d->count - 1 != seg % d->count) {
-        HermitePathData* p = entry->data;
+    if (path_data->count - 1 != seg % path_data->count) {
+        HermitePathData* curve_path = entry->data;
         HermiteKey* keys;
-        int count = p->count;
-        HermiteKey* previous = FirstPingKey(p, count, seg - 1, keys);
+        int count = curve_path->count;
+        HermiteKey* previous = FirstPingKey(curve_path, count, seg - 1, keys);
         Curve(previous, k, PingK(keys, count, seg + 1), PingK(keys, count, seg + 2), u);
     }
     Turn(u);
@@ -653,12 +653,12 @@ void HermiteDrone::UpdateReverse(f32 dt) {
 
 void HermiteDrone::UpdateRestock(f32 dt) {
     HermiteKey* k = entry->data->Clamp(seg);
-    f32 nt;
+    f32 next_time;
     f32 priorTime = t;
-    nt = priorTime + dt;
-    f32 u = k->rate * nt;
+    next_time = priorTime + dt;
+    f32 u = k->rate * next_time;
     if (u < 1.0f) {
-        t = nt;
+        t = next_time;
     } else if (seg + 2 < entry->data->count) {
         t = priorTime + (dt - 1.0f / k->rate);
         u = u - 1.0f;
@@ -674,10 +674,10 @@ void HermiteDrone::UpdateRestock(f32 dt) {
         seg = -1;
         return;
     }
-    HermitePathData* d = entry->data;
+    HermitePathData* path_data = entry->data;
     int currentSegment = seg;
     int prev = currentSegment - 1;
-    Curve(d->Clamp(prev), k, d->Clamp(currentSegment + 1), d->Clamp(currentSegment + 2), u);
+    Curve(path_data->Clamp(prev), k, path_data->Clamp(currentSegment + 1), path_data->Clamp(currentSegment + 2), u);
     Turn(u);
     v = v0 + u * (v1 - v0);
 }
@@ -687,23 +687,23 @@ LinearPathTMH::LinearPathTMH(void) {
     count = 0;
 }
 
-void LinearPathTMH::Swap(TObj* o) {
-    LinearPathData* d = (LinearPathData*)o->Data();
-    SwapBytes16((u8*)d->name);
-    SwapVectorPairs((u8*)d->keys, 32);
-    SwapWord(&d->count);
-    SwapWord(&d->intervalMin);
-    SwapWord(&d->intervalMax);
+void LinearPathTMH::Swap(TObj* track_obj) {
+    LinearPathData* path_data = (LinearPathData*)track_obj->Data();
+    SwapBytes16((u8*)path_data->name);
+    SwapVectorPairs((u8*)path_data->keys, 32);
+    SwapWord(&path_data->count);
+    SwapWord(&path_data->intervalMin);
+    SwapWord(&path_data->intervalMax);
 }
 
-void LinearPathTMH::Init(TObj* o) {
-    const LinearPathData* d = (const LinearPathData*)o->Data();
+void LinearPathTMH::Init(TObj* track_obj) {
+    const LinearPathData* path_data = (const LinearPathData*)track_obj->Data();
     if (count >= 6) {
         GamePanic("exceeded limit of %d paths", 6);
     }
-    f32 lo = d->intervalMin;
-    f32 hi = d->intervalMax;
-    paths[count].data = d;
+    f32 lo = path_data->intervalMin;
+    f32 hi = path_data->intervalMax;
+    paths[count].data = path_data;
     paths[count].timer = GetRandomFloatInRange(0, lo, hi);
     count++;
 }
@@ -714,11 +714,11 @@ void LinearPathTMH::Unk1C(void) {
     if ((f32)__fabs(dt) <= __float_epsilon[0]) {
         return;
     }
-    LinearPathSlot* s = paths;
-    for (int i = 0; i < count; s++, i++) {
-        if ((s->timer = s->timer - dt) <= 0.0f) {
-            LinearPools::Take((LinearPathData*)s->data);
-            s->timer = GetRandomFloatInRange(0, s->data->intervalMin, s->data->intervalMax);
+    LinearPathSlot* path_slot = paths;
+    for (int i = 0; i < count; path_slot++, i++) {
+        if ((path_slot->timer = path_slot->timer - dt) <= 0.0f) {
+            LinearPools::Take((LinearPathData*)path_slot->data);
+            path_slot->timer = GetRandomFloatInRange(0, path_slot->data->intervalMin, path_slot->data->intervalMax);
         }
     }
 }
@@ -727,43 +727,43 @@ void LinearPathTMH::Draw(TObj* list) { DrawModels(list); }
 
 HermitePathTMH::HermitePathTMH(void) { count = 0; }
 
-void HermitePathTMH::Swap(TObj* o) {
-    HermitePathData* d = (HermitePathData*)o->Data();
-    SwapBytes16((u8*)d->name);
-    SwapVectorPairs((u8*)d->keys, 72);
-    SwapWord(&d->count);
+void HermitePathTMH::Swap(TObj* track_obj) {
+    HermitePathData* path_data = (HermitePathData*)track_obj->Data();
+    SwapBytes16((u8*)path_data->name);
+    SwapVectorPairs((u8*)path_data->keys, 72);
+    SwapWord(&path_data->count);
 }
 
 extern "C" void ReadHermitePathEntry(HermitePathTMH* t, HermiteEntry* e);
 
-void HermitePathTMH::Init(TObj* o) {
-    HermitePathData* d = (HermitePathData*)o->Data();
+void HermitePathTMH::Init(TObj* track_obj) {
+    HermitePathData* path_data = (HermitePathData*)track_obj->Data();
     if (count >= 4) {
         GamePanic("path: exceeded hermite path limit");
     }
-    HermiteEntry* e = &paths[count];
-    e->data = d;
-    ReadHermitePathEntry(this, e);
+    HermiteEntry* path_entry = &paths[count];
+    path_entry->data = path_data;
+    ReadHermitePathEntry(this, path_entry);
     count++;
 }
 
 
 void HermitePathTMH::Apply(void) {
-    HermiteEntry* e = paths;
-    for (int i = 0; i < count; e++, i++) {
-        if (e->start == kDroneStartInit) {
-            HermitePools::Take(e);
+    HermiteEntry* path_entry = paths;
+    for (int i = 0; i < count; path_entry++, i++) {
+        if (path_entry->start == kDroneStartInit) {
+            HermitePools::Take(path_entry);
         }
     }
 }
 
 void HermitePathTMH::Unk1C(void) {
-    HermiteEntry* e = paths;
-    for (int i = 0; i < count; e++, i++) {
-        if (e->start == kDroneStartInterval) {
-            if ((e->timer = e->timer - GetWorldFrameTime()) < 0.0f) {
-                HermitePools::Take(e);
-                e->timer = GetRandomFloatInRange(0, e->intervalMin, e->intervalMax);
+    HermiteEntry* path_entry = paths;
+    for (int i = 0; i < count; path_entry++, i++) {
+        if (path_entry->start == kDroneStartInterval) {
+            if ((path_entry->timer = path_entry->timer - GetWorldFrameTime()) < 0.0f) {
+                HermitePools::Take(path_entry);
+                path_entry->timer = GetRandomFloatInRange(0, path_entry->intervalMin, path_entry->intervalMax);
             }
         }
     }
@@ -793,52 +793,52 @@ HermitePathTMH::~HermitePathTMH(void) {}
 
 LinearPathTMH::~LinearPathTMH(void) {}
 
-template <class D, class E, int N> void Pools<D, E, N>::Restock(D* d) {
-    PoolT* p = sInst->Find(d->name);
-    if (!p) {
-        GamePanic("path: restocking object with invalid pool %s", d->name);
+template <class D, class E, int N> void Pools<D, E, N>::Restock(D* drone) {
+    PoolT* pool = sInst->Find(drone->name);
+    if (!pool) {
+        GamePanic("path: restocking object with invalid pool %s", drone->name);
     }
     int i;
-    int n = p->inUseCount;
+    int n = pool->inUseCount;
     for (i = 0; i < n; i++) {
-        if (p->inUse[i] == d) {
+        if (pool->inUse[i] == drone) {
             break;
         }
     }
     if (i >= n) {
-        GamePanic("path: object mismatch; in_use=%d, unused=%d", n, p->unusedCount);
+        GamePanic("path: object mismatch; in_use=%d, unused=%d", n, pool->unusedCount);
     }
-    for (int j = i + 1; j < p->inUseCount; j++) {
-        p->inUse[j - 1] = p->inUse[j];
+    for (int j = i + 1; j < pool->inUseCount; j++) {
+        pool->inUse[j - 1] = pool->inUse[j];
     }
-    p->inUseCount--;
-    p->unused[p->unusedCount++] = d;
+    pool->inUseCount--;
+    pool->unused[pool->unusedCount++] = drone;
 }
 
 template <class D, class E, int N> void Pools<D, E, N>::Take(E* data) {
-    PoolT* p = sInst->Find(data->name);
-    if (!p) {
+    PoolT* pool = sInst->Find(data->name);
+    if (!pool) {
         GamePanic("path: could not find pool %s", data->name);
     }
-    if (p->unusedCount > 0) {
-        int r = RandomInt(0, p->unusedCount);
-        D* d = p->unused[r];
-        for (r++; r < p->unusedCount; r++) {
-            p->unused[r - 1] = p->unused[r];
+    if (pool->unusedCount > 0) {
+        int r = RandomInt(0, pool->unusedCount);
+        D* drone = pool->unused[r];
+        for (r++; r < pool->unusedCount; r++) {
+            pool->unused[r - 1] = pool->unused[r];
         }
-        p->unusedCount--;
-        d->Start(data);
-        p->inUse[p->inUseCount++] = d;
+        pool->unusedCount--;
+        drone->Start(data);
+        pool->inUse[pool->inUseCount++] = drone;
     }
 }
 
-template <class MAN, class P> void DroneTMH<MAN, P>::Add(void* scene, const TObj* o, s32 id) {
-    P* d = (P*)o->Data();
+template <class MAN, class P> void DroneTMH<MAN, P>::Add(void* scene, const TObj* track_obj, s32 id) {
+    P* path_data = (P*)track_obj->Data();
     if (!man) {
         man = new ("DroneManager") MAN;
         AddMListObject(scene, man);
     }
-    man->AddDrone(const_cast<TObj*>(o), d);
+    man->AddDrone(const_cast<TObj*>(track_obj), path_data);
 }
 
 template <class MAN, class P> void DroneTMH<MAN, P>::Draw(TObj* list) {
@@ -874,11 +874,11 @@ template <class D, class P, class PL, int M> void DroneMan<D, P, PL, M>::Update(
 
 template <class D, class P, class PL, int M> int DroneMan<D, P, PL, M>::Kind(void) { return 3; }
 
-template <class D, class P, class PL, int M> void DroneMan<D, P, PL, M>::AddDrone(TObj* o, P* d) {
+template <class D, class P, class PL, int M> void DroneMan<D, P, PL, M>::AddDrone(TObj* track_obj, P* path_data) {
     if (count >= M) {
         GamePanic("path: exceeded total drone limit");
     }
-    drones[count].Init(o, d);
+    drones[count].Init(track_obj, path_data);
     pools.Add(&drones[count]);
     count++;
 }
@@ -902,37 +902,37 @@ template <class D, class E, int N> void Pools<D, E, N>::Draw(void) {
     }
 }
 
-template <class D, class E, int N> void Pools<D, E, N>::Add(D* d) {
-    PoolT* p = Find(d->name);
-    if (!p) {
+template <class D, class E, int N> void Pools<D, E, N>::Add(D* drone) {
+    PoolT* pool = Find(drone->name);
+    if (!pool) {
         if (count >= 8) {
             GamePanic("path: exceeded pool limit (%d)", 8);
         }
-        p = &pools[count];
-        InitPool(p, d->name);
+        pool = &pools[count];
+        InitPool(pool, drone->name);
         count++;
     }
-    if (p->unusedCount + 1 > N) {
+    if (pool->unusedCount + 1 > N) {
         GamePanic("path: exceeded pool_object limit of %d", N);
     }
-    p->unused[p->unusedCount++] = d;
+    pool->unused[pool->unusedCount++] = drone;
 }
 
-template <class D, class E, int N> void Pools<D, E, N>::InitPool(PoolT* p, const char* n) {
-    strncpy(p->name, n, 0x10);
-    p->name[15] = 0;
-    p->unusedCount = 0;
-    p->inUseCount = 0;
+template <class D, class E, int N> void Pools<D, E, N>::InitPool(PoolT* pool, const char* n) {
+    strncpy(pool->name, n, 0x10);
+    pool->name[15] = 0;
+    pool->unusedCount = 0;
+    pool->inUseCount = 0;
 }
 
-template <class D, class E, int N> void Pools<D, E, N>::UpdatePool(PoolT* p, f32 dt) {
-    for (int i = 0; i < p->inUseCount; i++) {
-        p->inUse[i]->Update(dt);
+template <class D, class E, int N> void Pools<D, E, N>::UpdatePool(PoolT* pool, f32 dt) {
+    for (int i = 0; i < pool->inUseCount; i++) {
+        pool->inUse[i]->Update(dt);
     }
 }
 
-template <class D, class E, int N> void Pools<D, E, N>::DrawPool(PoolT* p) {
-    for (int i = 0; i < p->inUseCount; i++) {
-        p->inUse[i]->Draw();
+template <class D, class E, int N> void Pools<D, E, N>::DrawPool(PoolT* pool) {
+    for (int i = 0; i < pool->inUseCount; i++) {
+        pool->inUse[i]->Draw();
     }
 }

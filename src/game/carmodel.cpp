@@ -229,15 +229,15 @@ void ParseGaugeDefinition(Gauge* g, ValueNode* node, s32 model, const char* name
         if (!node->Has(key)) {
             break;
         }
-        GaugePair* p = &g->pairs[g->count];
+        GaugePair* keyframe = &g->pairs[g->count];
         f32 x = 0.0f;
         f32 y = 0.0f;
-        if (sscanf(node->GetValue(key), "%f %f,%f", &p->val, &x, &y) != 3) {
+        if (sscanf(node->GetValue(key), "%f %f,%f", &keyframe->val, &x, &y) != 3) {
             GamePanic("gauge %s: bad format", key);
         }
-        p->angle = Atan2F(x - cx, -(y - cy));
-        p->val *= scale - offset;
-        p->val += offset;
+        keyframe->angle = Atan2F(x - cx, -(y - cy));
+        keyframe->val *= scale - offset;
+        keyframe->val += offset;
     }
     if (g->count < 2) {
         GamePanic("gauge %s: pair_count < 2", name);
@@ -270,19 +270,19 @@ void DrawGauge(Gauge* g, const VecMatrix* f) {
                 break;
             }
         }
-        GaugePair* a = &g->pairs[i];
-        GaugePair* b = &g->pairs[i + 1];
-        SetJointRotationZ(g->bone, -(a->angle + (b->angle - a->angle) * ((v - a->val) / (b->val - a->val))));
+        GaugePair* from_key = &g->pairs[i];
+        GaugePair* to_key = &g->pairs[i + 1];
+        SetJointRotationZ(g->bone, -(from_key->angle + (to_key->angle - from_key->angle) * ((v - from_key->val) / (to_key->val - from_key->val))));
         DrawJointModel(g->bone, f);
     }
 }
 
 void SetupNeedleSliderFromNodes(NeedleSlider* s, ValueNode* node, const char* name, const f32* src, f32 scale, f32 offset) {
     s->src = src;
-    ValueNode* c = node->FindChild(name);
-    if (c) {
-        ValVec3 p0 = c->GetVec3("val1");
-        ValVec3 p1 = c->GetVec3("val2");
+    ValueNode* slider_node = node->FindChild(name);
+    if (slider_node) {
+        ValVec3 p0 = slider_node->GetVec3("val1");
+        ValVec3 p1 = slider_node->GetVec3("val2");
         p0.x = p0.x * scale - offset;
         p1.x = p1.x * scale - offset;
         p0.y *= 0.0254f;
@@ -386,11 +386,11 @@ extern "C" {
 int fn_801ECB60(CarModel* m) { return m->car->x2D4 > __float_epsilon[0]; }
 
 void UpdateCarLodBasedOnDistance(CarModel* m) {
-    f32 d = GetDistanceToCamera(&m->frame.origin);
-    d *= GetViewAspectScale(-1);
+    f32 distance = GetDistanceToCamera(&m->frame.origin);
+    distance *= GetViewAspectScale(-1);
     m->curLod = *m->lodCount - 1;
     for (int i = 0; i < *m->lodCount; i++) {
-        if (d < m->lods[i].dist) {
+        if (distance < m->lods[i].dist) {
             m->curLod = i;
             break;
         }
@@ -426,60 +426,60 @@ void DrawCarModels(CarModel* m, u32 pass) {
     if (m->index != 0) {
         return;
     }
-    CarModel** p = gCarModels;
-    for (int i = 0; *p && i < 8; p++, i++) {
-        if (pass != GetCarModelDrawPass(*p)) {
-            UpdateCarLodBasedOnDistance(*p);
+    CarModel** model_slot = gCarModels;
+    for (int i = 0; *model_slot && i < 8; model_slot++, i++) {
+        if (pass != GetCarModelDrawPass(*model_slot)) {
+            UpdateCarLodBasedOnDistance(*model_slot);
         }
     }
     CarModel* mine = CarAt(GetViewCar(-1));
     CarModel* list[8];
     int n = 0;
-    p = gCarModels;
-    CarModel** q = list;
-    for (int i = 0; *p && i < 8; p++, i++) {
-        if (*p != mine) {
-            *q++ = *p;
+    model_slot = gCarModels;
+    CarModel** draw_slot = list;
+    for (int i = 0; *model_slot && i < 8; model_slot++, i++) {
+        if (*model_slot != mine) {
+            *draw_slot++ = *model_slot;
             n++;
         }
     }
     gCarLighting.alpha = SetRenderLightScale(1.0f);
-    u32 c0 = SetRenderAmbientColor(gCarLighting.c0);
-    u32 c1 = SetRenderLightColor(gCarLighting.c1);
+    u32 old_ambient = SetRenderAmbientColor(gCarLighting.c0);
+    u32 old_light = SetRenderLightColor(gCarLighting.c1);
     for (int i = 0; i < n; i++) {
-        CarModel* c = list[i];
-        u32 t = GetCarModelDrawPass(c);
+        CarModel* draw_model = list[i];
+        u32 t = GetCarModelDrawPass(draw_model);
         if (t != pass) {
             if (t) {
-                ApplyStuntFog(c->index);
+                ApplyStuntFog(draw_model->index);
             }
-            DrawCarRider(c);
+            DrawCarRider(draw_model);
             if (t) {
                 RestoreStuntFog();
             }
         }
     }
     for (int i = 0; i < n; i++) {
-        CarModel* c = list[i];
-        u32 t = GetCarModelDrawPass(c);
+        CarModel* draw_model = list[i];
+        u32 t = GetCarModelDrawPass(draw_model);
         if (t != pass) {
             if (t) {
-                ApplyStuntFog(c->index);
+                ApplyStuntFog(draw_model->index);
             }
-            DrawCarBoneSurfs(c);
+            DrawCarBoneSurfs(draw_model);
             if (t) {
                 RestoreStuntFog();
             }
         }
     }
     for (int i = 0; i < n; i++) {
-        CarModel* c = list[i];
-        u32 t = GetCarModelDrawPass(c);
+        CarModel* draw_model = list[i];
+        u32 t = GetCarModelDrawPass(draw_model);
         if (t != pass) {
             if (t) {
-                ApplyStuntFog(c->index);
+                ApplyStuntFog(draw_model->index);
             }
-            DrawCarWheels(c);
+            DrawCarWheels(draw_model);
             if (t) {
                 RestoreStuntFog();
             }
@@ -496,8 +496,8 @@ void DrawCarModels(CarModel* m, u32 pass) {
         }
     }
     SetRenderLightScale(gCarLighting.alpha);
-    SetRenderLightColor(c1);
-    SetRenderAmbientColor(c0);
+    SetRenderLightColor(old_light);
+    SetRenderAmbientColor(old_ambient);
 }
 
 void DrawCarRider(CarModel* m) {
@@ -517,31 +517,31 @@ void DrawCarBoneSurfs(CarModel* m) {
         return;
     }
     ApplyCarLightScale(m);
-    BoneSurf* bs;
+    BoneSurf* bone_surface;
     int mirror = (GetWorldRaceOpts()->flags >> 1) & 1;
     for (int i = 0; i < m->numBoneSurfs; i++) {
-        bs = &m->boneSurfs[i];
-        u32 mask = m->car->groupMask & bs->mask;
+        bone_surface = &m->boneSurfs[i];
+        u32 mask = m->car->groupMask & bone_surface->mask;
         BoneArg arg;
         arg.a = m->color;
         arg.b = lbl_8055EBC0;
         if (FAbs(m->car->x28C) <= __float_epsilon[0]) {
             MarkBoneMgrDirty();
         }
-        s32 h = mrCreateBoneVectorWordCommand(1, &m->car->bones[bs->first + 1], bs->last - bs->first, 1, &arg, 2);
+        s32 h = mrCreateBoneVectorWordCommand(1, &m->car->bones[bone_surface->first + 1], bone_surface->last - bone_surface->first, 1, &arg, 2);
         for (int j = 0; j < m->car->numBoneFrames; j++) {
-            BoneFrame* bf = &m->car->boneFrames[j];
-            if (bf->mask & mask) {
+            BoneFrame* bone_frame = &m->car->boneFrames[j];
+            if (bone_frame->mask & mask) {
                 if (mirror) {
-                    f = bf->frame;
+                    f = bone_frame->frame;
                     f.basis[0].x *= -1.0f;
                     f.basis[0].y *= -1.0f;
                     f.basis[0].z *= -1.0f;
-                    DrawModelMasked(m->models[m->curLod], &f, h, bf->mask);
+                    DrawModelMasked(m->models[m->curLod], &f, h, bone_frame->mask);
                 } else {
-                    DrawModelMasked(m->models[m->curLod], &bf->frame, h, bf->mask);
+                    DrawModelMasked(m->models[m->curLod], &bone_frame->frame, h, bone_frame->mask);
                 }
-                mask &= ~bf->mask;
+                mask &= ~bone_frame->mask;
             }
         }
         if (!gSkipLeftoverMaskedDraw) {
@@ -593,15 +593,15 @@ void DrawCarXrayMesh(CarModel* m) {
         CarDrawView* c = m->car;
         Vec v;
         MulVecT(&v, &GetCameraMatrix()->basis[0], c->frame.basis);
-        Vec* e = &m->car->effect[m->facingPos];
-        e->x = v.x;
-        e->y = v.y;
-        e->z = v.z;
-        e = &m->car->effect[m->facingNeg];
+        Vec* facing_vector = &m->car->effect[m->facingPos];
+        facing_vector->x = v.x;
+        facing_vector->y = v.y;
+        facing_vector->z = v.z;
+        facing_vector = &m->car->effect[m->facingNeg];
         f32 neg = -1.0f;
-        e->x = v.x * neg;
-        e->y = v.y * neg;
-        e->z = v.z * neg;
+        facing_vector->x = v.x * neg;
+        facing_vector->y = v.y * neg;
+        facing_vector->z = v.z * neg;
         s32 h = mrCreateBoneVectorCommand(1, &m->car->effect[1], m->xrayBones);
         if (m->curLod <= 1 && !(m->car->flags6E & 0x20)) {
             DrawModelMasked(m->xray, &m->scaled, h, m->suspGroup);
@@ -682,49 +682,49 @@ void DrawDashboardOverlay(CarModel* m) {
     s32 tex = fn_801E7E2C();
     if (tex != -1) {
         VecMatrix f;
-        P2 v[12] = {0};
-        SetVtx(&v[0], -0.09f, -0.0225f, 0.0f, 0.25f);
-        SetVtx(&v[3], 0.09f, -0.0225f, 1.0f, 0.25f);
-        SetVtx(&v[6], 0.09f, 0.0225f, 1.0f, 0.0f);
-        SetVtx(&v[9], -0.09f, 0.0225f, 0.0f, 0.0f);
+        P2 vertices[12] = {0};
+        SetVtx(&vertices[0], -0.09f, -0.0225f, 0.0f, 0.25f);
+        SetVtx(&vertices[3], 0.09f, -0.0225f, 1.0f, 0.25f);
+        SetVtx(&vertices[6], 0.09f, 0.0225f, 1.0f, 0.0f);
+        SetVtx(&vertices[9], -0.09f, 0.0225f, 0.0f, 0.0f);
         u16 idx[6] = {0, 3, 1, 1, 3, 2};
         f = m->frame;
         OffsetDashboardFrame(f);
         BeginTexturedDrawWithMatrix(tex, &f);
-        mrDrawIndexedColorTriangles(v, 4, idx, 6);
+        mrDrawIndexedColorTriangles(vertices, 4, idx, 6);
         EndTexturedDraw();
     }
     if (!gAnimateCockpit) {
         DrawModelMasked(m->chassis, &m->frame, 0, 5);
     } else {
         Vec k;
-        Vec b[23];
+        Vec bone_vectors[23];
         int i;
         for (i = 0; i < 23; i++) {
-            b[i].x = 0.0f;
-            b[i].y = 0.0f;
-            b[i].z = 0.0f;
+            bone_vectors[i].x = 0.0f;
+            bone_vectors[i].y = 0.0f;
+            bone_vectors[i].z = 0.0f;
         }
         k.x = 0.0f;
         k.y = 0.0254f;
         k.z = 0.127f;
         f32 s = m->car->x38;
-        b[1].x = k.x * s;
-        b[1].y = k.y * s;
-        b[1].z = k.z * s;
+        bone_vectors[1].x = k.x * s;
+        bone_vectors[1].y = k.y * s;
+        bone_vectors[1].z = k.z * s;
         s = m->car->x40;
-        b[2].x = k.x * s;
-        b[2].y = k.y * s;
-        b[2].z = k.z * s;
+        bone_vectors[2].x = k.x * s;
+        bone_vectors[2].y = k.y * s;
+        bone_vectors[2].z = k.z * s;
         s = 1.0f - m->car->x44;
-        b[3].x = k.x * s;
-        b[3].y = k.y * s;
-        b[3].z = k.z * s;
-        b[20] = b[1];
-        b[21] = b[21];  // the target loads and rewrites both
-        b[22] = b[22];
-        CalculateSliderPosition(&m->speedoSlider, &b[4].x, &b[5].x);
-        DrawModelMasked(m->chassis, &m->frame, mrCreateBoneVectorCommand(1, &b[1], 22), 0xFFFFFFFF);
+        bone_vectors[3].x = k.x * s;
+        bone_vectors[3].y = k.y * s;
+        bone_vectors[3].z = k.z * s;
+        bone_vectors[20] = bone_vectors[1];
+        bone_vectors[21] = bone_vectors[21];  // the target loads and rewrites both
+        bone_vectors[22] = bone_vectors[22];
+        CalculateSliderPosition(&m->speedoSlider, &bone_vectors[4].x, &bone_vectors[5].x);
+        DrawModelMasked(m->chassis, &m->frame, mrCreateBoneVectorCommand(1, &bone_vectors[1], 22), 0xFFFFFFFF);
         DrawModelMasked(m->models[1], &m->frame, 0, m->car->groupMask & 0xFFFDFF9F);
     }
     DrawGauge(&m->speedometer, &m->frame);
@@ -819,7 +819,7 @@ extern "C" {
 
 s32 GetCarSecondLodModel(CarModel* m) { return m->lodModels[1]; }
 
-f32 GetWheelTireRadius(CarModel* m, int i) { return GetTireRadius(m->wheels[i]); }
+f32 GetWheelTireRadius(CarModel* m, int wheel_index) { return GetTireRadius(m->wheels[wheel_index]); }
 
 void LoadCarModelDetails(CarModel* m, const char* name, s32 x, s32 inst, const char* dir) {
     char path[256];
@@ -862,28 +862,28 @@ void LoadCarModelDetails(CarModel* m, const char* name, s32 x, s32 inst, const c
             GamePanic("Lod table %s: bad value %s", name, use->GetValue(key));
         }
         char* y = strchr(mode, 'y');
-        LodEntry* e = &m->lods[m->numLods];
-        e->dist = dist;
-        e->noMirror = y != 0;
+        LodEntry* lod_entry = &m->lods[m->numLods];
+        lod_entry->dist = dist;
+        lod_entry->noMirror = y != 0;
         m->numLods++;
     }
     if (m->mirrorLod >= m->numLods) {
         m->mirrorLod = m->numLods - 1;
     }
     if (table->HasChild("shadow")) {
-        ValueNode* sh = table->FindChild("shadow");
-        const char* sm = sh->GetValue("model");
+        ValueNode* shadow_node = table->FindChild("shadow");
+        const char* shadow_model = shadow_node->GetValue("model");
         int i;
         for (i = 0; i < 16; i++) {
             char key[16];
             SafeSprintf(key, 16, "lod%d", i);
-            char p[64];
-            SafeSprintf(p, 64, "%s.car/%s%d.mod", name, sm, i + 1);
-            if (!sh->Has(key) || !ResourceExists(p)) {
+            char model_path[64];
+            SafeSprintf(model_path, 64, "%s.car/%s%d.mod", name, shadow_model, i + 1);
+            if (!shadow_node->Has(key) || !ResourceExists(model_path)) {
                 break;
             }
-            m->shadows[i].model = mrModelLoad(p, 0, dir);
-            m->shadows[i].dist = sh->GetFloat(key);
+            m->shadows[i].model = mrModelLoad(model_path, 0, dir);
+            m->shadows[i].dist = shadow_node->GetFloat(key);
         }
         m->numShadows = i;
         if (i > 0) {
@@ -903,9 +903,9 @@ void LoadCarModelDetails(CarModel* m, const char* name, s32 x, s32 inst, const c
         SafeSprintf(cm, 32, "%s0.mod", mdl);
     }
     for (int i = 0; i < m->numLods; i++) {
-        char p[64];
-        SafeSprintf(p, 64, "%s%d.mod", mdl, i);
-        m->lodModels[i] = mrModelLoad(p, inst, dir);
+        char model_path[64];
+        SafeSprintf(model_path, 64, "%s%d.mod", mdl, i);
+        m->lodModels[i] = mrModelLoad(model_path, inst, dir);
         m->drawModels[i] = m->lodModels[i];
         m->lods[i].rider = ModelHasJoint(m->lodModels[i], "neck") || ModelHasJoint(m->lodModels[i], "butt");
         m->lods[i].wheels = ModelHasJoint(m->lodModels[i], "wheel");
@@ -917,27 +917,27 @@ void LoadCarModelDetails(CarModel* m, const char* name, s32 x, s32 inst, const c
     m->rider = CreateDriverModel(name, m1, inst);
     const char* xm = use->GetString("xray_model", "xray.mod");
     m->xraySusp = new ("xray_model") XraySusp(xm);
-    char bp[256];
-    SafeSprintf(bp, 256, "%s.car/bone.mvl", name);
-    if (!ResourceExists(bp)) {
-        SafeSprintf(bp, 256, "%s.car/bone.val", name);
+    char bone_path[256];
+    SafeSprintf(bone_path, 256, "%s.car/bone.mvl", name);
+    if (!ResourceExists(bone_path)) {
+        SafeSprintf(bone_path, 256, "%s.car/bone.val", name);
     }
     m->numBoneSurfs = 0;
     BoneSurf* bs;
-    ValueTable* bt = LoadValueTable(bp);
+    ValueTable* bone_table = LoadValueTable(bone_path);
     bs = m->boneSurfs;
     u32 all = 0;
     for (int i = 0;; i++) {
         char key[256];
         SafeSprintf(key, 256, "bonesurf_%d", i + 1);
-        if (!bt->HasChild(key)) {
+        if (!bone_table->HasChild(key)) {
             break;
         }
-        ValueNode* b = bt->FindChild(key);
+        ValueNode* bone_node = bone_table->FindChild(key);
         m->numBoneSurfs = i + 1;
-        bs->first = b->GetIntValue("first_bone");
-        bs->last = b->GetIntValue("last_bone");
-        bs->mask = ParseHexMask(b->GetValue("group_mask"));
+        bs->first = bone_node->GetIntValue("first_bone");
+        bs->last = bone_node->GetIntValue("last_bone");
+        bs->mask = ParseHexMask(bone_node->GetValue("group_mask"));
         all |= bs->mask;
         bs++;
     }
@@ -948,7 +948,7 @@ void LoadCarModelDetails(CarModel* m, const char* name, s32 x, s32 inst, const c
         m->boneSurfs[0].first = 0;
         m->boneSurfs[0].last = m->res->numBones;
     }
-    FreeValueTable(bt);
+    FreeValueTable(bone_table);
 }
 
 void CreateCarWheels(CarModel* m, Racer* r) {
@@ -966,14 +966,14 @@ void CreateCarWheels(CarModel* m, Racer* r) {
 }
 
 void LoadXrayModelData(CarModel* m, Racer* r, const char* name, const char* dir) {
-    char p[256];
-    SafeSprintf(p, 256, "%s.car/efxmesh.val", name);
-    ValueTable* table = TryLoadValueTable(p);
+    char values_path[256];
+    SafeSprintf(values_path, 256, "%s.car/efxmesh.val", name);
+    ValueTable* table = TryLoadValueTable(values_path);
     if (table && table->HasChild("boneset")) {
         ValueNode* node = table->FindChild("boneset");
-        char mp[256];
-        SafeSprintf(mp, 256, "%s.car/%s", name, node->GetValue("model_name"));
-        m->xray = mrModelLoad(mp, 0, dir);
+        char model_path[256];
+        SafeSprintf(model_path, 256, "%s.car/%s", name, node->GetValue("model_name"));
+        m->xray = mrModelLoad(model_path, 0, dir);
         m->facingPos = node->GetIntValue("facing_pos");
         m->facingNeg = node->GetIntValue("facing_neg");
         m->xrayBones = node->GetIntValue("num_bones");

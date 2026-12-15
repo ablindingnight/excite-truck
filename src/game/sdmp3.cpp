@@ -34,14 +34,14 @@ void TMCCMP3GetInfo(void* d, void* info);
 s32 TMCCMP3Decode(void* d, s16* out, u8* buf, u32 n, s32 pcm, s32* used, s32 mode);
 void InitSdFileSystem(void);
 void* CreateSpuStream(const char* name, s32 size, s32 a, int (*fill)(void*, int, int), int ch);
-void FreeSpuStream(void* stream);
-void* SpuAllocVoice(void* stream);
+void FreeSpuStream(void* sample);
+void* SpuAllocVoice(void* sample);
 void FreeSpuVoice(void* voice);
 void PlaySpuVoiceLooped(void* voice);
 void SpuStopVoice(void* voice);
-void SetSpuVoiceVolume(void* voice, f32 vol);
+void SetSpuVoiceVolume(void* voice, f32 volume);
 void SetSpuVoicePan(void* voice, f32 pan);
-void SetSpuVoiceDepth(void* voice, f32 x);
+void SetSpuVoiceDepth(void* voice, f32 depth);
 void SetSpuVoicePitch(void* voice, f32 pitch);
 void RegisterResetCallback(int (*fn)(int), const char* name);
 void RegisterBackgroundTask(void (*fn)(void), const char* name);
@@ -256,7 +256,7 @@ FileReader::~FileReader(void) {
 
 extern "C" {
 
-void DeleteMp3Reader(Mp3Reader* r) { delete r; }
+void DeleteMp3Reader(Mp3Reader* reader) { delete reader; }
 
 volatile s32 gMp3SampleRate = -1;  // decoded sample rate
 volatile s32 gMp3PlayRate = -1;  // rate the voices play at
@@ -567,12 +567,12 @@ static inline void AdvanceMp3Frame(int& pos, int& off, s32 used, s32 pcm) {
 /* Helper name unproven */ // complete decode loop. Sets the caller's progress flag when a frame is used;
 // the scan scratch (skip, i) is still the caller's.
 static inline void PumpMp3Frames(int n, s32 pcm, const MP3Info& info, int off, int& pos, int& errs, int& done,
-                                 bool& decoded, s32 rp, int& skip, int& i) {
+                                 bool& decoded, s32 read_position, int& skip, int& i) {
     s32 used = 0;
     while (off + 1 <= n) {
         int space;
-        if (gMp3WritePosition < rp) space = rp - gMp3WritePosition;
-        else space = gPcmBufferSize - (gMp3WritePosition - rp);
+        if (gMp3WritePosition < read_position) space = read_position - gMp3WritePosition;
+        else space = gPcmBufferSize - (gMp3WritePosition - read_position);
         if (space < pcm * 2) {
             return;
         }
@@ -631,15 +631,15 @@ static inline void CopyMp3Text(char* dest, const char* text, int length) {
 }
 
 /* Helper name unproven */ // complete ID3v2.2 frame reader.
-static inline void ReadMp3V22Frames(int n, int& p) {
-    while (p + 6 < n) {
-        if (!gMp3Buffer[p]) {
+static inline void ReadMp3V22Frames(int n, int& position) {
+    while (position + 6 < n) {
+        if (!gMp3Buffer[position]) {
             break;
         }
         const char* f;
         const char* txt;
-        const int fsz = (gMp3Buffer[p + 5] + (gMp3Buffer[p + 4] << 7)) + (gMp3Buffer[p + 3] << 14) + 6;
-        f = (const char*)&gMp3Buffer[p];
+        const int fsz = (gMp3Buffer[position + 5] + (gMp3Buffer[position + 4] << 7)) + (gMp3Buffer[position + 3] << 14) + 6;
+        f = (const char*)&gMp3Buffer[position];
         if (f[0] == 'T') {
             txt = f + 7;
             if (!strncmp(f, "TT2", 3)) {
@@ -650,7 +650,7 @@ static inline void ReadMp3V22Frames(int n, int& p) {
                 CopyMp3Field(gMp3TagInfo.album, txt, 0x1F);
             }
         }
-        p += fsz;
+        position += fsz;
         if (!fsz) {
             break;
         }
@@ -925,73 +925,73 @@ rateWaitTest:
 #pragma pop
 
 static inline int SampleBytes(int n, int nch) { return n * nch; }  // name unproven
-int ReadMp3ChannelSamples(void* dst, int n, int ch) {
+int ReadMp3ChannelSamples(void* dst, int n, int channel) {
     u16* out;
     int avail;
     u16* src;
     s32 nch = gMp3RingChannels;
     s32 wr = gMp3WritePosition;
-    if (wr == gMp3ReadPositions[ch]) {
+    if (wr == gMp3ReadPositions[channel]) {
         memset(dst, 0, n);
-        gMp3Underruns[ch]++;
-    } else if (gMp3ReadPositions[ch] < wr) {
+        gMp3Underruns[channel]++;
+    } else if (gMp3ReadPositions[channel] < wr) {
         int want = SampleBytes(n, nch);
-        avail = wr - gMp3ReadPositions[ch];
+        avail = wr - gMp3ReadPositions[channel];
         if (want < avail) avail = want;
-        if (avail < want && gMp3Underruns[ch]) {
+        if (avail < want && gMp3Underruns[channel]) {
             memset(dst, 0, n);
-            gMp3Underruns[ch]++;
+            gMp3Underruns[channel]++;
             return n;
         }
         int cnt = avail / (nch * 2);
-        gMp3Underruns[ch] = 0;
-        src = (u16*)(gPcmBuffer + gMp3ReadPositions[ch]);
+        gMp3Underruns[channel] = 0;
+        src = (u16*)(gPcmBuffer + gMp3ReadPositions[channel]);
         out = (u16*)dst;
         if (nch == 2) {
             for (int i = 0; i < cnt; i++) {
-                out[i] = src[i * 2 + ch];
+                out[i] = src[i * 2 + channel];
             }
         } else {
             for (int i = 0; i < cnt; i++) {
                 out[i] = src[i];
             }
         }
-        gMp3ReadPositions[ch] += avail;
-        if (gMp3ReadPositions[ch] >= gPcmBufferSize) {
-            gMp3ReadPositions[ch] = 0;
+        gMp3ReadPositions[channel] += avail;
+        if (gMp3ReadPositions[channel] >= gPcmBufferSize) {
+            gMp3ReadPositions[channel] = 0;
         }
     } else {
         int want = SampleBytes(n, nch);
-        int used = gMp3ReadPositions[ch] - wr;
-        int toEnd = gPcmBufferSize - gMp3ReadPositions[ch];
+        int used = gMp3ReadPositions[channel] - wr;
+        int toEnd = gPcmBufferSize - gMp3ReadPositions[channel];
         int total = gPcmBufferSize - used;
         int got;
         u16* s;
         avail = want < toEnd ? want : toEnd;
-        if (total < want && gMp3Underruns[ch]) {
+        if (total < want && gMp3Underruns[channel]) {
             memset(dst, 0, n);
-            gMp3Underruns[ch]++;
+            gMp3Underruns[channel]++;
             return n;
         }
         got = avail / nch;
         int cnt = avail / (nch * 2);
-        gMp3Underruns[ch] = 0;
-        s = (u16*)(gPcmBuffer + gMp3ReadPositions[ch]);
+        gMp3Underruns[channel] = 0;
+        s = (u16*)(gPcmBuffer + gMp3ReadPositions[channel]);
         out = (u16*)dst;
         if (nch == 2) {
             for (int i = 0; i < cnt; i++) {
-                out[i] = s[i * 2 + ch];
+                out[i] = s[i * 2 + channel];
             }
         } else {
             for (int i = 0; i < cnt; i++) {
                 out[i] = s[i];
             }
         }
-        gMp3ReadPositions[ch] += avail;
-        if (gMp3ReadPositions[ch] >= gPcmBufferSize) {
-            gMp3ReadPositions[ch] = 0;
+        gMp3ReadPositions[channel] += avail;
+        if (gMp3ReadPositions[channel] >= gPcmBufferSize) {
+            gMp3ReadPositions[channel] = 0;
             if (n > got) {
-                ReadMp3ChannelSamples((u8*)dst + got, n - got, ch);
+                ReadMp3ChannelSamples((u8*)dst + got, n - got, channel);
             }
         }
     }

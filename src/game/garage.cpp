@@ -39,7 +39,7 @@ typedef SessionScreen GarageList;
 #include <string.h>
 
 
-u32* GetVehicleColor(VehicleInfo* v, int i);
+u32* GetVehicleColor(VehicleInfo* vehicle, int i);
 const char* GetSpecialChassis(const char* name);
 
 // The 3D car view (caruimod.cpp).
@@ -135,9 +135,9 @@ u8* gGarageCarPick;
 static inline void FreeIconPool(CarIconTable* pool) {
     if (pool) {
         for (int i = 0; i < pool->count; i++) {
-            CarIcon* e = &pool->icons[i];
-            gxForgetTexture(e->tex);
-            gxForgetTexture(e->overlay);
+            CarIcon* icon = &pool->icons[i];
+            gxForgetTexture(icon->tex);
+            gxForgetTexture(icon->overlay);
         }
         delete[] pool->icons;
         operator delete(pool);
@@ -200,11 +200,11 @@ struct GarageSel {
 
 // Selected paint index of the current vehicle.
 static inline u32 GetSelColor(u8* p) {
-    VehicleInfo* v = FindVehicleNamed((const char*)(p + 0x60), 0);
+    VehicleInfo* vehicle = FindVehicleNamed((const char*)(p + 0x60), 0);
     if (gGarageSelections.alt) {
-        return GetVehicleColor(v, 0)[0];
+        return GetVehicleColor(vehicle, 0)[0];
     }
-    return GetVehicleColor(v, 0)[1];
+    return GetVehicleColor(vehicle, 0)[1];
 }
 
 
@@ -222,8 +222,8 @@ void ShowCarTuneMenu(const char* chassis);
 int fn_80265D58(void);
 void ShowSelectionColor(u8* p);
 s32 GetCarSlotCount(u8* p);
-u8* GetCarSlotEntry(u8* p, int i);
-void SetCarSlotSelection(u8* p, s32 v, int set);
+u8* GetCarSlotEntry(u8* p, int entry_index);
+void SetCarSlotSelection(u8* p, s32 selection, int set);
 u32 fn_8024EBE4(u8* p);
 int ConfirmGarageCar(int);
 int PickRandomGarageCar(int);
@@ -337,9 +337,9 @@ inline const char* BarArt(int bar) {  // name unproven
 }
 
 static inline GarageList* MakeColorList(CarPick& cars) {  // name unproven
-    VehicleInfo* v = FindVehicleNamed(cars.Chassis(), 0);
-    GarageList* colors = (GarageList*)CreateChassisList(v->num_colors);
-    for (int i = 0; i < v->num_colors; i++) {
+    VehicleInfo* vehicle = FindVehicleNamed(cars.Chassis(), 0);
+    GarageList* colors = (GarageList*)CreateChassisList(vehicle->num_colors);
+    for (int i = 0; i < vehicle->num_colors; i++) {
         colors->Add(cars.Chassis(), 1, 0);
     }
     return colors;
@@ -379,7 +379,7 @@ int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, GarageList* screen
     gGarageSelections.alt = screen->Count() == 1;
     LoadCarClassFile();
     CarStatsInit();
-    int r = -1;
+    int dialog_result = -1;
     {
         CarUIScreen ui(0);
         ui.channel = GetLastKeyChannel();
@@ -418,9 +418,9 @@ int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, GarageList* screen
                 const char* lyt = gWidescreenDisplay ? "carchoose2a_w.lyt" : "carchoose2a.lyt";
                 MenuDesc desc = {lyt, items, (int (*)(int*))CarChooseMenuCallback, 0, 0};
                 HeapMark mark("choosevehicle1");
-                r = UIDoMappedDialog(&desc, -999, -999, 1);
+                dialog_result = UIDoMappedDialog(&desc, -999, -999, 1);
             }
-            if (gGarageSelections.alt || r == -2) {
+            if (gGarageSelections.alt || dialog_result == -2) {
                 HeapMark mark("choosevehicle2");
                 GarageList* colors = MakeColorList(cars);
                 s32* csel = gGarageSelections.alt ? &gGarageSelections.pairs[slot].d : &gGarageSelections.pairs[slot].b;
@@ -441,14 +441,14 @@ int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, GarageList* screen
                     sMenuEnd,
                 };
                 MenuDesc desc = {"carchoose2b.lyt", items, (int (*)(int*))CarChoose2bMenuCallback, 0, 0};
-                int r2 = UIDoMappedDialog(&desc, -999, -999, 1);
-                if (r2 == -2 && gGarageSelections.alt) {
-                    r = r2;
-                } else if (r2 == -1 && !gGarageSelections.alt) {
+                int color_result = UIDoMappedDialog(&desc, -999, -999, 1);
+                if (color_result == -2 && gGarageSelections.alt) {
+                    dialog_result = color_result;
+                } else if (color_result == -1 && !gGarageSelections.alt) {
                     continue;
                 }
             }
-            if (r != 3) {
+            if (dialog_result != 3) {
                 break;
             }
             ShowCarTuneMenu(cars.Chassis());
@@ -456,46 +456,46 @@ int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, GarageList* screen
     }
     CarStatsShutdown();
     FreeCarClassFile();
-    s32* pv = gGarageSelections.alt ? &gGarageSelections.pairs[slot].c : &gGarageSelections.pairs[slot].a;
-    *vehicle = *pv;
-    return r != -1;
+    s32* selected_vehicle = gGarageSelections.alt ? &gGarageSelections.pairs[slot].c : &gGarageSelections.pairs[slot].a;
+    *vehicle = *selected_vehicle;
+    return dialog_result != -1;
 }
 
 // Tints the car with the selected slot's animation, or its saved paint.
 static inline void ShowCarColor(u8* p) {
     ColorPick* cp = (ColorPick*)p;
-    VehicleInfo* v2 = FindVehicleNamed(cp->chassis, 0);
+    VehicleInfo* vehicle = FindVehicleNamed(cp->chassis, 0);
     u32 col = GetSelColor(p);
     u32 anim = cp->entries[cp->sel].value;
-    cp->ui->SetAnim(anim ? anim : v2->colors[col]);
+    cp->ui->SetAnim(anim ? anim : vehicle->colors[col]);
 }
 
 // Remembers colour c as the car's body (alt) or trim colour.
-static inline void SaveColor(ColorPick* cp, s32 c) {
-    VehicleInfo* v = FindVehicleNamed(cp->chassis, 0);
+static inline void SaveColor(ColorPick* cp, s32 color_index) {
+    VehicleInfo* vehicle = FindVehicleNamed(cp->chassis, 0);
     if (gGarageSelections.alt) {
-        GetVehicleColor(v, 0)[0] = c;
+        GetVehicleColor(vehicle, 0)[0] = color_index;
     } else {
-        GetVehicleColor(v, 0)[1] = c;
+        GetVehicleColor(vehicle, 0)[1] = color_index;
     }
 }
 
 // Saves the selected colour for the car and shows it (tint and "UICar:COLOR%d" label).
-static inline void DisplaySelectedColor(ColorPick* cp, VehicleInfo* v) {
-    *cp->out = v->colors[cp->sel];
+static inline void DisplaySelectedColor(ColorPick* cp, VehicleInfo* vehicle) {
+    *cp->out = vehicle->colors[cp->sel];
     ShowCarColor((u8*)cp);
     GetColorName(cp->colorText, sizeof(cp->colorText), cp->sel);
 }
 
 static inline void ShowSelColor(u8* p) {
     ColorPick* cp = (ColorPick*)p;
-    VehicleInfo* v = FindVehicleNamed(cp->chassis, 0);
+    VehicleInfo* vehicle = FindVehicleNamed(cp->chassis, 0);
     if (gGarageSelections.alt) {
-        GetVehicleColor(v, 0)[0] = cp->sel;
+        GetVehicleColor(vehicle, 0)[0] = cp->sel;
     } else {
-        GetVehicleColor(v, 0)[1] = cp->sel;
+        GetVehicleColor(vehicle, 0)[1] = cp->sel;
     }
-    DisplaySelectedColor(cp, v);
+    DisplaySelectedColor(cp, vehicle);
 }
 
 extern "C" {
@@ -507,16 +507,16 @@ s32 GetCarSlotCount(u8* p) {
     return cp->count;
 }
 
-u8* GetCarSlotEntry(u8* p, int i) {
+u8* GetCarSlotEntry(u8* p, int entry_index) {
     CarSlotList* cp = (CarSlotList*)p;
-    return (u8*)&cp->entries[i];
+    return (u8*)&cp->entries[entry_index];
 }
 
-void SetCarSlotSelection(u8* p, s32 v, int set) {
+void SetCarSlotSelection(u8* p, s32 selection, int set) {
     CarSlotList* cp = (CarSlotList*)p;
-    cp->sel = v;
+    cp->sel = selection;
     if (set) {
-        cp->pos = (f32)v;
+        cp->pos = (f32)selection;
     }
 }
 
@@ -541,47 +541,47 @@ int ConfirmGarageCar(int) {
 // Index of the car currently shown.
 static inline s32 SelectedCar(CarSlotList* g) { return g->sel; }
 
-static inline void ShowCar(CarSlotList* g, s32 sel) {
-    const char* name = g->list->Name(sel);
+static inline void ShowCar(CarSlotList* car_list, s32 sel) {
+    const char* name = car_list->list->Name(sel);
     VehicleInfo* info = FindVehicleNamed(name, 0);
     const char* base = name;
-    if (((u8*)GetVehicleColor(info, 0))[8] && g->list->IsExtreme(sel)) {
-        name = g->list->ExtremeName(sel);
+    if (((u8*)GetVehicleColor(info, 0))[8] && car_list->list->IsExtreme(sel)) {
+        name = car_list->list->ExtremeName(sel);
     }
-    VehicleInfo* v = FindVehicleNamed(name, 0);
-    SafeStrCopy(g->chassis, v->chassis, 0x20);
-    if (g->list->IsExtreme(sel)) {
-        SafeSprintf(g->name, 0x40, "\\extreme_star %s", v->display_name + 1);
+    VehicleInfo* vehicle = FindVehicleNamed(name, 0);
+    SafeStrCopy(car_list->chassis, vehicle->chassis, 0x20);
+    if (car_list->list->IsExtreme(sel)) {
+        SafeSprintf(car_list->name, 0x40, "\\extreme_star %s", vehicle->display_name + 1);
     } else {
-        SafeStrCopy(g->name, v->display_name, 0x40);
+        SafeStrCopy(car_list->name, vehicle->display_name, 0x40);
     }
-    g->icon = g->list->IsExtreme(sel) ? 5 : -1;
-    *g->car = v->id;
-    *g->color = v->unk9C;
-    SetPanelCar(g->panel, v->chassis);
-    g->ui->nextTint = g->list->Unlocked(sel) == 0;
+    car_list->icon = car_list->list->IsExtreme(sel) ? 5 : -1;
+    *car_list->car = vehicle->id;
+    *car_list->color = vehicle->unk9C;
+    SetPanelCar(car_list->panel, vehicle->chassis);
+    car_list->ui->nextTint = car_list->list->Unlocked(sel) == 0;
     s32 races = -1;
     s32 aaas = -1;
     if (!GetUnlockReq(base, &races, &aaas)) {
         aaas = -1;
         races = -1;
     }
-    if (!g->list->IsExtreme(sel) && races >= 0 && aaas >= 0) {
-        SafeSprintf(g->racesText, 0x10, "%d/%d", AchievementsGetModelStat(0, g->chassis), races);
-        SafeSprintf(g->aaaText, 0x10, "%d/%d", AchievementsGetModelStat(1, (char*)((u8*)g + 0x60)), aaas);
+    if (!car_list->list->IsExtreme(sel) && races >= 0 && aaas >= 0) {
+        SafeSprintf(car_list->racesText, 0x10, "%d/%d", AchievementsGetModelStat(0, car_list->chassis), races);
+        SafeSprintf(car_list->aaaText, 0x10, "%d/%d", AchievementsGetModelStat(1, (char*)((u8*)car_list + 0x60)), aaas);
     } else {
-        FormatIntWithPrefix(g->racesText, 0x10, AchievementsGetModelStat(0, g->chassis));
-        FormatIntWithPrefix(g->aaaText, 0x10, AchievementsGetModelStat(1, (char*)((u8*)g + 0x60)));
+        FormatIntWithPrefix(car_list->racesText, 0x10, AchievementsGetModelStat(0, car_list->chassis));
+        FormatIntWithPrefix(car_list->aaaText, 0x10, AchievementsGetModelStat(1, (char*)((u8*)car_list + 0x60)));
     }
-    ShowCarColor((u8*)g);
+    ShowCarColor((u8*)car_list);
 }
 
 // Picks a random car for the garage and shows it.
 int PickRandomGarageCar(int) {
     s32 sel = RandomInt(1, ((CarSlotList*)gGarageCarPick)->count - 1);
-    CarSlotList* g = (CarSlotList*)gGarageCarPick;
-    g->sel = sel;
-    ShowCar(g, SelectedCar(g));
+    CarSlotList* car_list = (CarSlotList*)gGarageCarPick;
+    car_list->sel = sel;
+    ShowCar(car_list, SelectedCar(car_list));
     return 0;
 }
 
@@ -589,10 +589,10 @@ inline SlotStrip::SlotStrip(int n) {
     count = n;
     slots = new ("icon") SlotAnim[count];
     for (int i = 0; i < count; i++) {
-        SlotAnim* s = &slots[i];
-        s->sel = 0;
-        s->shown = 0;
-        s->t = 0.0f;
+        SlotAnim* slot_anim = &slots[i];
+        slot_anim->sel = 0;
+        slot_anim->shown = 0;
+        slot_anim->t = 0.0f;
     }
     art = gArtGet("caricona.art");
     tex = LoadTextureByName("cariconb.tex", 0);
@@ -719,17 +719,17 @@ public:
                     objects->PlaySound("trophy_snd");
                 }
                 SafeStrCopy(model, list->Name(index), 0x20);
-                VehicleInfo* v = FindVehicleNamed(model, 0);
-                SafeStrCopy(name, v->display_name, 0x40);
-                if (!(v->flags & 2)) {
+                VehicleInfo* vehicle = FindVehicleNamed(model, 0);
+                SafeStrCopy(name, vehicle->display_name, 0x40);
+                if (!(vehicle->flags & 2)) {
                     SafeStrCopy(message, "EventPath:CAR_UNLOCKED", 0x80);
-                    ui->SetAnim(v->colors[v->default_color]);
+                    ui->SetAnim(vehicle->colors[vehicle->default_color]);
                 } else {
                     SafeStrCopy(message, "EventPath:EXTREME_UNLOCKED", 0x80);
                     if (color) {
                         ui->SetAnim(*color);
                     } else {
-                        ui->SetAnim(v->colors[v->default_color]);
+                        ui->SetAnim(vehicle->colors[vehicle->default_color]);
                     }
                 }
                 const char* text = GetLocalizedString((const char*)message);
@@ -737,7 +737,7 @@ public:
                     SafeStrCopy(message, text, 0x80);
                 }
                 SafeStrCopy(title, list->Title(index), 0x80);
-                ui->SetShine((v->flags >> 2) & 1);
+                ui->SetShine((vehicle->flags >> 2) & 1);
             }
             if (ui->ModelLoaded()) {
                 if (!revealed) {
@@ -853,18 +853,18 @@ class ChassisList : public GarageList {
 public:
     ChassisList(int n) : list(n), title("EventPath:CONGRATULATIONS") {}
     virtual ~ChassisList(void) {}
-    virtual void Add(const char* name, u8 a, u8 b) {
-        ChassisEntry* e = &list.data[list.count++];
-        SafeStrCopy(e->name, name, sizeof(e->name));
-        e->unlocked = a;
-        e->isExtreme = b;
-        if (b) {
-            const char* sp = GetSpecialChassis(name);
-            SafeStrCopy(e->extreme, sp, sizeof(e->extreme));
+    virtual void Add(const char* name, u8 a, u8 is_extreme) {
+        ChassisEntry* entry = &list.data[list.count++];
+        SafeStrCopy(entry->name, name, sizeof(entry->name));
+        entry->unlocked = a;
+        entry->isExtreme = is_extreme;
+        if (is_extreme) {
+            const char* special_chassis = GetSpecialChassis(name);
+            SafeStrCopy(entry->extreme, special_chassis, sizeof(entry->extreme));
         } else {
-            SafeStrCopy(e->extreme, "", sizeof(e->extreme));
+            SafeStrCopy(entry->extreme, "", sizeof(entry->extreme));
         }
-        e->value = (s32)title.Get();
+        entry->value = (s32)title.Get();
     }
     virtual void SetValue(int i, s32 v) { list.data[i].value = v; }
     virtual int Count(void) { return list.count; }
@@ -883,24 +883,24 @@ u8* CreateChassisList(int n) { return (u8*)new ("ChassisList") ChassisList(n); }
 
 static inline void UpdateSlotAnims(SlotStrip* cp) {
     int i;
-    SlotAnim* e;
+    SlotAnim* slot_anim;
     f32 dt;
     dt = GetUIFrameTime();
     cp->pos = cp->pos + 0.2f * ((f32)cp->sel - cp->pos);
     for (i = 0; i < cp->count; i++) {
-        e = &cp->slots[i];
-        if (e->sel != e->shown) {
-            e->t = e->t + 6.0f * dt;
-            if (e->t >= 1.0f) {
-                e->shown = e->sel;
-                e->t = e->t - 2.0f;
+        slot_anim = &cp->slots[i];
+        if (slot_anim->sel != slot_anim->shown) {
+            slot_anim->t = slot_anim->t + 6.0f * dt;
+            if (slot_anim->t >= 1.0f) {
+                slot_anim->shown = slot_anim->sel;
+                slot_anim->t = slot_anim->t - 2.0f;
             }
         } else {
-            f32 t = e->t + 6.0f * dt;
+            f32 t = slot_anim->t + 6.0f * dt;
             if (0.0f < t) {
                 t = 0.0f;
             }
-            e->t = t;
+            slot_anim->t = t;
         }
     }
 }
@@ -909,26 +909,26 @@ static inline void UpdateSlotAnims(SlotStrip* cp) {
 }  // extern "C"
 
 void SlotStrip::Update(void) {
-    SlotAnim* e;
+    SlotAnim* slot_anim;
     f32 dt = GetUIFrameTime();
     int i;
     SlotAnim* slot;
     pos = pos + 0.2f * ((f32)sel - pos);
     for (i = 0; i < count; i++) {
         slot = &slots[i];
-        e = slot;
-        if (e->sel != e->shown) {
-            e->t = e->t + 6.0f * dt;
-            if (e->t >= 1.0f) {
-                e->shown = e->sel;
-                e->t = e->t - 2.0f;
+        slot_anim = slot;
+        if (slot_anim->sel != slot_anim->shown) {
+            slot_anim->t = slot_anim->t + 6.0f * dt;
+            if (slot_anim->t >= 1.0f) {
+                slot_anim->shown = slot_anim->sel;
+                slot_anim->t = slot_anim->t - 2.0f;
             }
         } else {
-            f32 t = e->t + 6.0f * dt;
+            f32 t = slot_anim->t + 6.0f * dt;
             if (0.0f < t) {
                 t = 0.0f;
             }
-            e->t = t;
+            slot_anim->t = t;
         }
     }
 }
@@ -943,8 +943,8 @@ extern "C" {
 int CarPick::Key(int key) {
     u8* p = (u8*)this;
     s32 sel = this->sel;
-    CarEntry* e = &entries[sel];
-    u8* paint = (u8*)GetVehicleColor(e->vehicle, 0);
+    CarEntry* entry = &entries[sel];
+    u8* paint = (u8*)GetVehicleColor(entry->vehicle, 0);
     switch (key) {
     case kKeyLeft:
         if (sel > 0) {
@@ -969,7 +969,7 @@ int CarPick::Key(int key) {
     }
     case kKeyUp:
     case kKeyDown: {
-        u8 extreme = e->extreme;
+        u8 extreme = entry->extreme;
         if (extreme) {
             if (NearZero(fmod(AbsFloat(slots[sel].t), 1.0))) {
                 int on = 0;
@@ -997,23 +997,23 @@ void DrawTexturedQuad(f32 x, f32 y, f32 w, f32 h, u8* tex, f32 u0, f32 v0, f32 u
 }
 
 // A car's paint `i`, or white when out of range.
-static inline u32 PaintColor(CarEntry* e, s32 i) {
+static inline u32 PaintColor(CarEntry* entry, s32 color_index) {
     int ok = 0;
-    if (i >= 0 && i < e->vehicle->num_colors) {
+    if (color_index >= 0 && color_index < entry->vehicle->num_colors) {
         ok = 1;
     }
-    return ok ? e->vehicle->colors[i] : (u32)-1;
+    return ok ? entry->vehicle->colors[color_index] : (u32)-1;
 }
 
 // Scales `c` by the tint `t`, per channel.
-static inline u32 TintColor(u32 c, u32 t) {
-    int a = t >> 24;
-    int r = (t >> 16) & 0xFF;
-    int g = (t >> 8) & 0xFF;
-    s32 b = t & 0xFF;
-    b = (int)(c & 0xFF) * b * b / 256 / 256;
-    g = (int)((c >> 8) & 0xFF) * g * g / 256 / 256;
-    r = (int)((c >> 16) & 0xFF) * r * a / 256 / 256;
+static inline u32 TintColor(u32 color, u32 tint) {
+    int a = tint >> 24;
+    int r = (tint >> 16) & 0xFF;
+    int g = (tint >> 8) & 0xFF;
+    s32 b = tint & 0xFF;
+    b = (int)(color & 0xFF) * b * b / 256 / 256;
+    g = (int)((color >> 8) & 0xFF) * g * g / 256 / 256;
+    r = (int)((color >> 16) & 0xFF) * r * a / 256 / 256;
     return 0xFF000000 | ((r & 0xFF) << 16) | ((g & 0xFF) << 8) | (b & 0xFF);
 }
 
@@ -1028,11 +1028,11 @@ extern "C" {
 void CarSlotList::DrawSlot(int i, s32 shown, f32 x, f32 y, f32 w, f32 h, f32 alpha) {
     f32 s, pw;           // the star pulse and its width
     f32 v2, u2, v1, u1;  // the icon's texture rectangle
-    CarEntry* e = &entries[i];
-    u32* sel = GetVehicleColor(e->vehicle, 0);
-    u32 color = PaintColor(e, gGarageSelections.alt ? sel[0] : sel[1]);
-    if (e->value) {
-        color = e->value;
+    CarEntry* entry = &entries[i];
+    u32* sel = GetVehicleColor(entry->vehicle, 0);
+    u32 color = PaintColor(entry, gGarageSelections.alt ? sel[0] : sel[1]);
+    if (entry->value) {
+        color = entry->value;
     }
     int locked = list->Unlocked(i) == 0;
     int extreme = !locked && list->IsExtreme(i) ? 1 : 0;
@@ -1059,7 +1059,7 @@ void CarSlotList::DrawSlot(int i, s32 shown, f32 x, f32 y, f32 w, f32 h, f32 alp
     }
     int k = shown > 0 ? shown : 0;
     k = k >= 1 ? 1 : k;
-    CarIcon* ic = &icons->icons[e->icon[k]];
+    CarIcon* ic = &icons->icons[entry->icon[k]];
     u1 = ic->u1;
     v1 = ic->v1;
     u2 = ic->u2;
@@ -1071,10 +1071,10 @@ void CarSlotList::DrawSlot(int i, s32 shown, f32 x, f32 y, f32 w, f32 h, f32 alp
 
 
 void ColorPick::DrawSlot(int i, s32 shown, f32 x, f32 y, f32 w, f32 h, f32 alpha) {
-    s32 v = entries[i].value;
+    s32 paint_color = entries[i].value;
     DrawArtPictureRect(art, x, y, 0.0f, w, h, 0, -1);
     GetWidgetWindowFade();
-    DrawArtPictureRect(art, x, y, 0.0f, w, h, 3, v);
+    DrawArtPictureRect(art, x, y, 0.0f, w, h, 3, paint_color);
     DrawArtPictureRect(art, x, y, 0.0f, w, h, 6, -1);
 }
 
@@ -1082,15 +1082,15 @@ extern "C" {
 
 // Colour list input: left/right pick the previous/next colour; bumping an end plays the error cue.
 static inline void ShowChangedColor(ColorPick* cp) {
-    VehicleInfo* v = FindVehicleNamed(cp->chassis, 0);
+    VehicleInfo* vehicle = FindVehicleNamed(cp->chassis, 0);
     if (gGarageSelections.alt) {
         const struct { s32 selected; } paint = {cp->sel};
-        GetVehicleColor(v, 0)[0] = paint.selected;
+        GetVehicleColor(vehicle, 0)[0] = paint.selected;
     } else {
         const struct { s32 selected; } paint = {cp->sel};
-        GetVehicleColor(v, 0)[1] = paint.selected;
+        GetVehicleColor(vehicle, 0)[1] = paint.selected;
     }
-    DisplaySelectedColor(cp, v);
+    DisplaySelectedColor(cp, vehicle);
 }
 
 }  // extern "C"
@@ -1100,8 +1100,8 @@ int ColorPick::Key(int key) {
     switch (key) {
     case kKeyLeft:
         if (sel > 0) {
-            s32 c = --sel;
-            SaveColor(this, c);
+            s32 color_index = --sel;
+            SaveColor(this, color_index);
             ShowChangedColor(this);
         } else {
             SuppressKeySound();
@@ -1110,8 +1110,8 @@ int ColorPick::Key(int key) {
         return 1;
     case kKeyRight:
         if (sel < count - 1) {
-            s32 c = ++sel;
-            SaveColor(this, c);
+            s32 color_index = ++sel;
+            SaveColor(this, color_index);
             ShowChangedColor(this);
         } else {
             SuppressKeySound();
@@ -1125,21 +1125,21 @@ int ColorPick::Key(int key) {
 
 void CarSlotList::Update(void) {
     int on;
-    SlotAnim* e;
+    SlotAnim* slot_anim;
     int i;
-    u8* c;
+    u8* entry_bytes;
     fC0 = ui->tint == 0;
     for (i = 0; i < count; i++) {
-        c = ((u8*)entries) + i * 0x14;
+        entry_bytes = ((u8*)entries) + i * 0x14;
         on = 0;
-        if (((u8*)GetVehicleColor(*(VehicleInfo**)(c + 8), 0))[8] && c[0xC]) {
+        if (((u8*)GetVehicleColor(*(VehicleInfo**)(entry_bytes + 8), 0))[8] && entry_bytes[0xC]) {
             on = 1;
         }
         SlotAnim* slot = &slots[i];
-        e = slot;
-        if (on != e->sel) {
-            e->sel = on;
-            e->t = (f32)__fabs(e->t);
+        slot_anim = slot;
+        if (on != slot_anim->sel) {
+            slot_anim->sel = on;
+            slot_anim->t = (f32)__fabs(slot_anim->t);
         }
     }
     UpdateSlotAnims(this);
@@ -1168,8 +1168,8 @@ void SlotStrip::Draw(void) {
     DrawTexturedQuad(-0.5f * w, 225.0f, w, 66.0f, tex, 0.0f, 0.0f, 10.0f, 1.0f, -1);
     f32 fade = GetWidgetWindowFade();
     for (int i = 0; i < count; i++) {
-        SlotAnim* e = &slots[i];
-        f32 s = 1.0f - (f32)__fabs(e->t);
+        SlotAnim* slot_anim = &slots[i];
+        f32 s = 1.0f - (f32)__fabs(slot_anim->t);
         s = s < fade ? s : fade;
         f32 h = 48.0f * s;
         f32 x = 82.5f * (i - pos) - 41.25f;
@@ -1180,7 +1180,7 @@ void SlotStrip::Draw(void) {
         }
         d = d > 0.0f ? d : 0.0f;
         f32 alpha = 1.0f - d;
-        DrawSlot(i, e->shown, x, y + 5.0f * s, 82.5f, h + 10.0f * s, alpha);
+        DrawSlot(i, slot_anim->shown, x, y + 5.0f * s, 82.5f, h + 10.0f * s, alpha);
     }
     DrawArtPictureRect(art, -41.25f, 5.0f + top, 0.0f, 82.5f, 58.0f, 2, -1);
 }

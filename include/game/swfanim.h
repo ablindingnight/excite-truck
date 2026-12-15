@@ -11,7 +11,7 @@ public:
     void SwapShapeData(unsigned long i);
     SwfAnim();
     ~SwfAnim();
-    void DrawItem(const Sw2Item* it);
+    void DrawItem(const Sw2Item* item);
     void DrawFrame(unsigned long frame);
     void Reset();
     void LoadFile(const char* name);

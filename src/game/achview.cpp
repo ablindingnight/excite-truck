@@ -153,11 +153,11 @@ template<int N> struct NameBuffer {
     char text[N];
     operator char*() { return text; }
     operator const char*() const { return text; }
-    void CopyFrom(const char* s) {
-        char* d = text;
+    void CopyFrom(const char* src) {
+        char* dst = text;
         int n = N;
-        while ((*d++ = *s++) != 0) {
-            if (--n <= 0) { d[-1] = 0; break; }
+        while ((*dst++ = *src++) != 0) {
+            if (--n <= 0) { dst[-1] = 0; break; }
         }
     }
 };
@@ -433,9 +433,9 @@ int DrawAchievementTrophyView(AchView* av) {
     desc.items = items;
     SetPendingUiAnimeReverse();
     SkipWindowCloseSound();
-    int r = UIDoMappedDialog(&desc, -999, -999, 1);
+    int dialog_result = UIDoMappedDialog(&desc, -999, -999, 1);
     delete ctl;
-    return r;
+    return dialog_result;
 }
 
 void AchViewTick(int x, f32* out, f32 v) {
@@ -491,11 +491,11 @@ int RenderAchievementViewer(AchView* av) {
     s32* vals[7];
     // Form unproven: the level is written through one walker and its address is taken from a second.
     s32* out;
-    s32* lp;
+    s32* level_slot;
     u32 i;
     out = levels;
-    lp = levels;
-    for (i = 0; i < 7; i++, out++, lp++) {
+    level_slot = levels;
+    for (i = 0; i < 7; i++, out++, level_slot++) {
         s32 category = gAchievementCategories[i].category;
         cat = category;
         if (cat == av->q.category) {
@@ -509,7 +509,7 @@ int RenderAchievementViewer(AchView* av) {
             q.category = cat;
             AchievementsQuery(&q);
             *out = AchievementsGetLevel(cat, av->q.category > cat ? q.total : q.profile);
-            vals[i] = lp;
+            vals[i] = level_slot;
         }
     }
     if (av->counting && av->levelUp) {
@@ -571,10 +571,10 @@ int RenderAchievementViewer(AchView* av) {
     if (av->counting) {
         SkipWindowCloseSound();
     }
-    int r = UIDoMappedDialog(&desc, -999, -999, 1);
+    int dialog_result = UIDoMappedDialog(&desc, -999, -999, 1);
     int wait = 1;
     while (wait) {
-        switch (r) {
+        switch (dialog_result) {
         case -2: {
             int busy = av->tally < 1.5f && av->levelUp;
             if (!busy) {
@@ -587,7 +587,7 @@ int RenderAchievementViewer(AchView* av) {
             break;
         }
     }
-    return r;
+    return dialog_result;
 }
 
 }  // extern "C"
@@ -633,10 +633,10 @@ void MenuDoAchievementsViewer(void) {
     int i = 0;
     int run = 1;
     while (run) {
-        AchView v(i, gAchievementCategories[i].category, 0.0f);
-        v.counting = 0;
-        int r = RenderAchievementViewer(&v);
-        switch (r) {
+        AchView viewer(i, gAchievementCategories[i].category, 0.0f);
+        viewer.counting = 0;
+        int dialog_result = RenderAchievementViewer(&viewer);
+        switch (dialog_result) {
         case 1:
             i = (i + 6) % 7;
             break;
@@ -644,14 +644,14 @@ void MenuDoAchievementsViewer(void) {
             i = (i + 1) % 7;
             break;
         case 3:
-            while (DrawAchievementTrophyView(&v) != -1) {
+            while (DrawAchievementTrophyView(&viewer) != -1) {
             }
             break;
         case -1:
             run = 0;
             break;
         default:
-            GamePanic("MenuDoAchievementsViewer: bad return value %d from do_accumulate_single_achievement", r);
+            GamePanic("MenuDoAchievementsViewer: bad return value %d from do_accumulate_single_achievement", dialog_result);
             break;
         }
     }
@@ -931,9 +931,9 @@ inline void TrophyController::Update(void) {
 
 
 // Moves the shown level by d within [1, unlocked]; a bump sound when it can't move.
-static inline void StepLevel(TrophyController* tc, int d) {
+static inline void StepLevel(TrophyController* tc, int level_step) {
     int old = tc->shownLevel;
-    tc->shownLevel = old + d;
+    tc->shownLevel = old + level_step;
     tc->shownLevel = MinI(MaxI(tc->shownLevel, 1), tc->level);
     if (old != tc->shownLevel) {
         SetTrophy(tc->view, tc->category, tc->shownLevel);

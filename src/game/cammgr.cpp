@@ -72,7 +72,7 @@ struct FunkyFov;
 void ResetCamShake(CamShake* s);
 void ResetFunkyFov(FunkyFov* f);
 CamRec* GetCameraRecord(int i);
-int HandleCameraZoomEvent(s32* p);
+int HandleCameraZoomEvent(s32* car_index);
 }
 
 // One random shake sample.
@@ -141,12 +141,12 @@ void ResetCamShake(CamShake* s) {
 }
 
 void InitializeShakeEntries(void) {
-    ShakeEntry* e = gCamShakeTable;
+    ShakeEntry* entry = gCamShakeTable;
     for (int i = 0; i < 100; i++) {
-        e->x = 0.017453292f * GetRandomFloatInRange(6, -gCamShakeMaxX, gCamShakeMaxX);
-        e->y = 0.017453292f * GetRandomFloatInRange(6, -gCamShakeMaxY, gCamShakeMaxY);
-        e->n = RandomIntInRange(6, gCamShakeMinTime, gCamShakeMaxTime);
-        e++;
+        entry->x = 0.017453292f * GetRandomFloatInRange(6, -gCamShakeMaxX, gCamShakeMaxX);
+        entry->y = 0.017453292f * GetRandomFloatInRange(6, -gCamShakeMaxY, gCamShakeMaxY);
+        entry->n = RandomIntInRange(6, gCamShakeMinTime, gCamShakeMaxTime);
+        entry++;
     }
 }
 
@@ -165,10 +165,10 @@ void UpdateCamShake(CamShake* s, s32 now, int paused) {
         s->idx = (s->idx + 1) % 100;
     }
     s->t = Ease((f32)s->acc / (f32)gCamShakeTable[s->idx].n);
-    ShakeEntry* a = &gCamShakeTable[s->idx];
-    ShakeEntry* b = &gCamShakeTable[(s->idx + 1) % 100];
-    s->x = a->x + s->t * (b->x - a->x);
-    s->y = a->y + s->t * (b->y - a->y);
+    ShakeEntry* current_sample = &gCamShakeTable[s->idx];
+    ShakeEntry* next_sample = &gCamShakeTable[(s->idx + 1) % 100];
+    s->x = current_sample->x + s->t * (next_sample->x - current_sample->x);
+    s->y = current_sample->y + s->t * (next_sample->y - current_sample->y);
 }
 
 
@@ -217,12 +217,12 @@ void UpdateFunkyFov(FunkyFov* f, s32 now, int paused, int fresh, f32 fov) {
     }
     f->acc += now - f->last;
     f->last = now;
-    f32 e;
-    f32 a = f->acc;
-    e = gFunkyFovEaseEnd;
-    f32 st = gFunkyFovEaseStart;
+    f32 ease_end;
+    f32 elapsed = f->acc;
+    ease_end = gFunkyFovEaseEnd;
+    f32 ease_start = gFunkyFovEaseStart;
     f32 hi = 1.0f;
-    f32 x = (a - st) / (e - st);
+    f32 x = (elapsed - ease_start) / (ease_end - ease_start);
     x = hi < x ? hi : x;
     x = x > 0.0f ? x : 0.0f;
     f->t = Ease(Lerp(0.0f, 1.0f, x));
@@ -304,7 +304,7 @@ void UpdateCameraRumble(u8* self, int paused, CamPose* pose, const f32* eye, Car
     if (paused) {
         return;
     }
-    const f32* rp;
+    const f32* car_pos;
     IdealFollower* trk = ((DeityCar*)car->src)->Ideal();  // CarBody::src (0x270): the car's DeityCar
     CamXZ xz(pose->origin.x, pose->origin.z);
     CamTrackPos at;
@@ -314,9 +314,9 @@ void UpdateCameraRumble(u8* self, int paused, CamPose* pose, const f32* eye, Car
     f32 best = gPassByRangeSq;
     CarBody* near = 0;
     for (int i = 0; i < n; i++) {
-        CarBody* r = (CarBody*)GetDeityCarByIndex(i)->GetCar();
-        rp = (const f32*)&r->mtx.pos;
-        CamXZ rxz(rp[0], rp[2]);
+        CarBody* other_car = (CarBody*)GetDeityCarByIndex(i)->GetCar();
+        car_pos = (const f32*)&other_car->mtx.pos;
+        CamXZ rxz(car_pos[0], car_pos[2]);
         CamTrackPos rat;
         LocateOnRacingLine(&rat, trk, &rxz);
         f32 d = (rat.seg->dist + rat.seg->len * rat.t) - camDist;
@@ -325,10 +325,10 @@ void UpdateCameraRumble(u8* self, int paused, CamPose* pose, const f32* eye, Car
             d += trk->line->len[lap];
         }
         if (d * d < gPassByRangeSq) {
-            f32 sq = PSVECSquareDistance((const Vec*)eye, (const Vec*)rp);
+            f32 sq = PSVECSquareDistance((const Vec*)eye, (const Vec*)car_pos);
             if (sq < best) {
                 best = sq;
-                near = r;
+                near = other_car;
             }
         }
     }
@@ -354,7 +354,7 @@ void UpdateCameraRumble(u8* self, int paused, CamPose* pose, const f32* eye, Car
     }
 }
 
-void UpdateCameraPose(u8* p, const f32* w, f32 fov);
+void UpdateCameraPose(u8* p, const f32* rotation, f32 fov);
 
 // Trackside camera aimed by a rotation vector, with the same pass-by rumble as UpdateCameraRumble.
 void UpdateTracksideCamera(CamRec* c, const f32* w, const f32* eye, f32 fov) {
@@ -362,7 +362,7 @@ void UpdateTracksideCamera(CamRec* c, const f32* w, const f32* eye, f32 fov) {
     if (IsPhysicsPaused()) {
         return;
     }
-    const f32* rp;
+    const f32* car_pos;
     IdealFollower* trk = ((DeityCar*)c->car->src)->Ideal();
     CamXZ xz(c->pose.origin.x, c->pose.origin.z);
     CamTrackPos at;
@@ -373,8 +373,8 @@ void UpdateTracksideCamera(CamRec* c, const f32* w, const f32* eye, f32 fov) {
     CarBody* near = 0;
     for (int i = 0; i < n; i++) {
         CarBody* car = (CarBody*)GetDeityCarByIndex(i)->GetCar();
-        rp = (const f32*)&car->mtx.pos;
-        CamXZ rxz(rp[0], rp[2]);
+        car_pos = (const f32*)&car->mtx.pos;
+        CamXZ rxz(car_pos[0], car_pos[2]);
         CamTrackPos rat;
         LocateOnRacingLine(&rat, trk, &rxz);
         f32 d = (rat.seg->dist + rat.seg->len * rat.t) - camDist;
@@ -383,7 +383,7 @@ void UpdateTracksideCamera(CamRec* c, const f32* w, const f32* eye, f32 fov) {
             d += trk->line->len[lap];
         }
         if (d * d < gPassByRangeSq) {
-            f32 sq = PSVECSquareDistance((const Vec*)eye, (const Vec*)rp);
+            f32 sq = PSVECSquareDistance((const Vec*)eye, (const Vec*)car_pos);
             if (sq < best) {
                 best = sq;
                 near = car;
@@ -442,8 +442,8 @@ extern f32 gWidescreenScale;        // aspect
 
 // Keeps the camera's near plane above the ground: lifts it by the deepest corner (not in modes 17/21).
 void AdjustCameraNearPlane(CamView* p) {
-    ValVec3 v;
-    ValVec3 w;
+    ValVec3 near_corner;
+    ValVec3 world_corner;
     f32 nearZ = p->nearZ;
     f32 s = nearZ * p->tanHalf;
     f32 hx = s / gWidescreenScale;
@@ -452,14 +452,14 @@ void AdjustCameraNearPlane(CamView* p) {
     for (int i = 0; i < 4; i++) {
         f32 cx = (i & 1) ? hx : -hx;
         f32 cy = (i & 2) ? hy : -hy;
-        v.x = cx;
-        v.y = cy;
-        v.z = nearZ;
-        MulVecM(&w, &v, &p->pose.basis);
-        w.x += p->pose.origin.x;
-        w.y += p->pose.origin.y;
-        w.z += p->pose.origin.z;
-        f32 d = GetGroundHeightNoHint(w.x, w.z) - w.y;
+        near_corner.x = cx;
+        near_corner.y = cy;
+        near_corner.z = nearZ;
+        MulVecM(&world_corner, &near_corner, &p->pose.basis);
+        world_corner.x += p->pose.origin.x;
+        world_corner.y += p->pose.origin.y;
+        world_corner.z += p->pose.origin.z;
+        f32 d = GetGroundHeightNoHint(world_corner.x, world_corner.z) - world_corner.y;
         lift = lift > d ? lift : d;
     }
     if (p->modeB != 0x11 && p->modeB != 0x15) {
@@ -478,7 +478,7 @@ void ResetCameraHeightParameters(void);
 u32 AllocateVolumeHandle(const char* name);  // mixer volume handle
 GameSound* CreateSound2D(const char* file, int flags);  // load a sound
 void RegisterEventHandler(void* handler, int type);
-int HandleCameraZoomEvent(s32* p);
+int HandleCameraZoomEvent(s32* car_index);
 
 // Camera manager start-up: initialises the four camera records, the named/fixed cameras, the crash
 /// volume handle and the cheer sound, then resets. phob's start-up passes the view count (the clamp result is built
@@ -536,7 +536,7 @@ void ResetTvCamera(void);
 void GetCurrentNamedCamPose(CamPose* pose, f32* fov);
 void SetVolumeClamped(u32 handle, f32 vol);
 void ResetCameraHeightTracking(void);
-void ResetCameraMountSelection(s32 v);
+void ResetCameraMountSelection(s32 mount_index);
 extern f32 gCrashCameraStartTime;
 
 // Resets the four players' camera records, the shake table, the split-screen rects and the shake levels.
@@ -640,16 +640,16 @@ static inline void LerpPose(CamPose* out, const CamPose* a, const CamPose* b, f3
 
 /* Helper name unproven */
 static inline f32 CameraRumble(CamRec* c) {
-    f32 r;
+    f32 rumble;
     if (!IsPhysicsPaused()) {
-        if (GetJumpCamBlend(c->target, &r)) {
-            return r;
+        if (GetJumpCamBlend(c->target, &rumble)) {
+            return rumble;
         }
         int m = c->mode;
         bool chase = (m >= 0 && m < 10) || m == 0xE;
         if (chase) {
-            r = GetCarRumbleLevel(c->target);
-            return r * LerpRange(0.97f, 0.87f, 1.0f, 0.5f, (f32)__fabs(PSVECDotProduct(&c->pose.basis.z, &c->carFrame.basis.z)));
+            rumble = GetCarRumbleLevel(c->target);
+            return rumble * LerpRange(0.97f, 0.87f, 1.0f, 0.5f, (f32)__fabs(PSVECDotProduct(&c->pose.basis.z, &c->carFrame.basis.z)));
         }
     }
     return 0.0f;
@@ -695,8 +695,8 @@ void UpdateCameraTracking(CamView* view, int idx) {
         flags = GetCamModeFlags(c->mode);
     }
     UpdateChaseCameraShake(c, idx);
-    ListenerRef l = {c->target, &c->pose, &c->vel};
-    SetSoundListener(l, idx);
+    ListenerRef listener = {c->target, &c->pose, &c->vel};
+    SetSoundListener(listener, idx);
     if (c->mode != 0x11) {
         CamPose blend;
         LerpPose(&blend, &c->lastPose, &c->pose, gPhysicsTickAlpha);
@@ -959,9 +959,9 @@ void UpdateIdealLineCamera(CamRec* c) {
     AimCamera(bl, al, c, up);
 }
 
-void ResetCameraMountSelection(s32 v) {
-    gCamMountFrom = v;
-    gCamMountTo = v;
+void ResetCameraMountSelection(s32 mount_index) {
+    gCamMountFrom = mount_index;
+    gCamMountTo = mount_index;
     ResetGroundHint(&gCamGroundHint);
 }
 
@@ -1330,12 +1330,12 @@ void CalculateCameraPose(int idx, int type, CamPose* pose, f32* fov) {
     *fov = c.fov;
 }
 
-void SetCameraNextMode(s32 a, int i, u8 b) {
-    GetCameraRecord(i)->nextMode = a;
-    SetPrimaryCameraCycleRequest(i, b);
+void SetCameraNextMode(s32 mode, int view_index, u8 cycle_request) {
+    GetCameraRecord(view_index)->nextMode = mode;
+    SetPrimaryCameraCycleRequest(view_index, cycle_request);
 }
 
-void SetCameraNextTarget(s32 a, int i) { GetCameraRecord(i)->nextTarget = a; }
+void SetCameraNextTarget(s32 target, int view_index) { GetCameraRecord(view_index)->nextTarget = target; }
 
 s32 TakePendingCameraOffset(int i) {
     s32 v = gPendingCameraOffsets[i];
@@ -1349,10 +1349,10 @@ void QueueNextCameraTarget(int i) { gPendingCameraOffsets[i] = 1; }
 
 int GetCamPlayerCount(void) { return GetHumanPlayerCount(); }
 
-void SetSavedCameraPose(const CamPose* s, int i, f32 v) {
-    CamRec* e = &gCameraRecords[i];
-    e->saved = *s;
-    e->saved_fov = v;
+void SetSavedCameraPose(const CamPose* pose, int view_index, f32 fov) {
+    CamRec* record = &gCameraRecords[view_index];
+    record->saved = *pose;
+    record->saved_fov = fov;
 }
 
 u32 GetCameraTarget(int i) { return GetCameraRecord(i)->target; }
@@ -1382,10 +1382,10 @@ void StartCameraTransition(CarBody* car) {
 
 void GetCamPose(int idx, int type, CamPose* pose, f32* fov) { CalculateCameraPose(idx, type, pose, fov); }
 
-void GetCameraPoseAndFov(int i, CamPose* out, f32* fov) {
-    CamRec* e = &gCameraRecords[i];
-    *out = e->pose;
-    *fov = e->fov;
+void GetCameraPoseAndFov(int view_index, CamPose* out, f32* fov) {
+    CamRec* record = &gCameraRecords[view_index];
+    *out = record->pose;
+    *fov = record->fov;
 }
 
 void UpdateCamMode(CamRec* c, u8* own, int idx) { UpdateCameraMode(c, own, idx); }
@@ -1397,10 +1397,10 @@ f32 GetCamZoomTimer(int i) {
     return 0.0f;
 }
 
-void SetCameraFarPlane(f32 v) { gCameraFarPlane = v; }
+void SetCameraFarPlane(f32 farPlane) { gCameraFarPlane = farPlane; }
 
-int HandleCameraZoomEvent(s32* p) {
-    s32 i = *p;
+int HandleCameraZoomEvent(s32* car_index) {
+    s32 i = *car_index;
     if (i >= 0 && (u32)i < 8) {
         gCamZoomTimers[i] = 0.5f;
     }

@@ -9,10 +9,10 @@ public:
     Pool(const char* name, s32 count, s32 size);
     virtual ~Pool(void);
 
-    void Init(const char* name, s32 count, s32 size, void* buffer);
+    void Init(const char* tag, s32 block_count, s32 size, void* buffer);
     void Reset(void);
     void* Alloc(void);
-    void Free(void* p);
+    void Free(void* block);
     s32 ElemSize() const { return elemSize; }
 
     u8 panic;          // offset 0x4

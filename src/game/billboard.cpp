@@ -31,12 +31,12 @@ void DrawBillboardQuad(u32 color, u32 flags, f32 size, f32 x, f32 y, f32 z) {
     for (i = 0; i < 4; i++) {
         f32 u = (i & 1) ? 1.0f : 0.0f;
         f32 v = (i & 2) ? 1.0f : 0.0f;
-        f32 a = size * ((2.0f * u - 1.0f) * sign[flags & 1]);
-        ValVec3 p;
-        TAddS(&p, &pos, &right->basis.x, a);
-        f32 b = size * ((1.0f + -2.0f * v) * sign[flags & 2]);
-        TAddSTo(&p, &up->basis.y, b);
-        if (AddStripVertex(p.x, p.y, p.z, u, v, color, i >= 2)) {
+        f32 horizontal_offset = size * ((2.0f * u - 1.0f) * sign[flags & 1]);
+        ValVec3 corner;
+        TAddS(&corner, &pos, &right->basis.x, horizontal_offset);
+        f32 vertical_offset = size * ((1.0f + -2.0f * v) * sign[flags & 2]);
+        TAddSTo(&corner, &up->basis.y, vertical_offset);
+        if (AddStripVertex(corner.x, corner.y, corner.z, u, v, color, i >= 2)) {
             break;
         }
     }

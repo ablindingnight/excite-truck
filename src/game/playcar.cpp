@@ -291,10 +291,10 @@ public:
     virtual void Update(void);
     virtual void Reset(void);
     virtual void OnHit(const RVec3* dir, RVec3* b, int kind, u8* other);
-    virtual void OnImpulse(const RVec3* v, RVec3* imp_, int a_, u8* other_);
+    virtual void OnImpulse(const RVec3* impulse, RVec3* imp_, int a_, u8* other_);
     virtual void OnPlaced(void);
     virtual void vf48(void);
-    virtual void vf4C(FieldSaver* s);
+    virtual void vf4C(FieldSaver* saver);
     virtual void vf50(void);
     bool autoShift;    // offset 0x4
     bool autoClutch;   // offset 0x5
@@ -373,7 +373,7 @@ static f32 TickCountAsFloat(s32 ticks) { return (f32)ticks; }
 
 }  // extern "C"
 
-HybridDriver::HybridDriver(u32 a, u32 b) {
+HybridDriver::HybridDriver(u32 ai_driver, u32 player_driver) {
     if (gHybridDriverCount == 0) {
         AllocateReplayBuffers();
     }
@@ -381,8 +381,8 @@ HybridDriver::HybridDriver(u32 a, u32 b) {
     reset_tires_on_connect = 1;
     gDriverWarningShown = 0;
     gShowDriverWarnings = 0;
-    ai = (IDriver*)a;
-    player = (PlayerDriver*)b;
+    ai = (IDriver*)ai_driver;
+    player = (PlayerDriver*)player_driver;
     active = 0;
     rec = 0;
     pad = 0x10000;
@@ -587,19 +587,19 @@ struct ReplayPkt {
 extern "C" u32 GetRecorderPacket(u8* p);
 
 static inline ReplayPkt* CurPkt(Recorder* recorder) { return (ReplayPkt*)GetRecorderPacket((u8*)recorder); }
-static inline void SetThrottle(Recorder* recorder, int v) { CurPkt(recorder)->throttle = v; }
-static inline void SetV10(Recorder* recorder, int v) { CurPkt(recorder)->throttle_input = v; }
-static inline void SetV14(Recorder* recorder, int v) { CurPkt(recorder)->brake = v; }
-static inline void SetV18(Recorder* recorder, int v) { CurPkt(recorder)->clutch = v; }
-static inline void SetV1C(Recorder* recorder, int v) { CurPkt(recorder)->ebrake = v; }
-static inline void SetGear(Recorder* recorder, u8 v) { CurPkt(recorder)->gear = v; }
-static inline void SetV34(Recorder* recorder, u8 v) { CurPkt(recorder)->reverse = v; }
-static inline void SetV38(Recorder* recorder, u8 v) { CurPkt(recorder)->help = v; }
-static inline void SetV3C(Recorder* recorder, u8 v) { CurPkt(recorder)->airlift = v; }
-static inline void SetV2C(Recorder* recorder, u8 v) { CurPkt(recorder)->horn = v; }
-static inline void SetV30(Recorder* recorder, u8 v) { CurPkt(recorder)->throttle_pressed = v; }
-static inline void SetV44(Recorder* recorder, int v) { CurPkt(recorder)->pitch = v; }
-static inline void SetV48(Recorder* recorder, int v) { CurPkt(recorder)->roll = v; }
+static inline void SetThrottle(Recorder* recorder, int throttle) { CurPkt(recorder)->throttle = throttle; }
+static inline void SetV10(Recorder* recorder, int throttle_input) { CurPkt(recorder)->throttle_input = throttle_input; }
+static inline void SetV14(Recorder* recorder, int brake) { CurPkt(recorder)->brake = brake; }
+static inline void SetV18(Recorder* recorder, int clutch) { CurPkt(recorder)->clutch = clutch; }
+static inline void SetV1C(Recorder* recorder, int ebrake) { CurPkt(recorder)->ebrake = ebrake; }
+static inline void SetGear(Recorder* recorder, u8 gear) { CurPkt(recorder)->gear = gear; }
+static inline void SetV34(Recorder* recorder, u8 reverse) { CurPkt(recorder)->reverse = reverse; }
+static inline void SetV38(Recorder* recorder, u8 help) { CurPkt(recorder)->help = help; }
+static inline void SetV3C(Recorder* recorder, u8 airlift) { CurPkt(recorder)->airlift = airlift; }
+static inline void SetV2C(Recorder* recorder, u8 horn) { CurPkt(recorder)->horn = horn; }
+static inline void SetV30(Recorder* recorder, u8 throttle_pressed) { CurPkt(recorder)->throttle_pressed = throttle_pressed; }
+static inline void SetV44(Recorder* recorder, int pitch) { CurPkt(recorder)->pitch = pitch; }
+static inline void SetV48(Recorder* recorder, int roll) { CurPkt(recorder)->roll = roll; }
 
 extern f32 gPhysicsTime;  // race time
 extern u8 lbl_8055E529;
@@ -1037,14 +1037,14 @@ public:
 extern "C" {
 int GetCarGear(CarBody* body);
 
-void PlayerDriver::vf4C(FieldSaver* s) {
-    SaveField f[3] = {
+void PlayerDriver::vf4C(FieldSaver* saver) {
+    SaveField fields[3] = {
         {&autoShift, 1, "auto_shifting"},
         {&autoClutch, 1, "auto_clutch"},
         {0, 0, 0},
     };
     input->SetGear(GetCarGear(body));
-    s->Save(f);
+    saver->Save(fields);
 }
 
 void UpdatePlayerAutoReverse(PlayerDriver* driver) {
@@ -1544,8 +1544,8 @@ void PlayerDriver::Update(void) {
 
 u32 PlayerDriver::Flags(void) { return 0x20; }
 
-void PlayerDriver::OnImpulse(const RVec3* v, RVec3* imp_, int a_, u8* other_) {
-    jolt += *v;
+void PlayerDriver::OnImpulse(const RVec3* impulse, RVec3* imp_, int a_, u8* other_) {
+    jolt += *impulse;
 }
 
 void PlayerDriver::OnPlaced(void) {

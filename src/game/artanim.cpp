@@ -189,15 +189,15 @@ ArtMap* FindArtMapEntry(ArtMap* tab, const char* name, int id) {
     return 0;
 }
 
-int ParseHexColor(const char* s) {
-    int v = 0;
-    if (sscanf(s, "#%x", &v) == 1) {
-        return v;
+int ParseHexColor(const char* text) {
+    int color = 0;
+    if (sscanf(text, "#%x", &color) == 1) {
+        return color;
     }
     return -1;
 }
 
-u32 ParseJustifyFlags(const char* s) {
+u32 ParseJustifyFlags(const char* text) {
     u32 flags = 0;
     int hasH = 0;
     int hasV = 0;
@@ -205,12 +205,12 @@ u32 ParseJustifyFlags(const char* s) {
         {"left", 1, 1},   {"right", 2, 1},       {"center", 4, 1},  {"top", 8, 0},
         {"middle", 0x10, 0}, {"baseline", 0x20, 0}, {"bottom", 0x40, 0}, {0, 0, 0},
     };
-    for (ArtJustify* e = table; e->name; e++) {
-        if (strstr(s, e->name)) {
-            flags = (e->horiz ? flags & ~7 : flags & 7);
-            flags |= e->flag;
-            hasH = hasH || e->horiz;
-            hasV = hasV || !e->horiz;
+    for (ArtJustify* entry = table; entry->name; entry++) {
+        if (strstr(text, entry->name)) {
+            flags = (entry->horiz ? flags & ~7 : flags & 7);
+            flags |= entry->flag;
+            hasH = hasH || entry->horiz;
+            hasV = hasV || !entry->horiz;
         }
     }
     if (!hasH) {
@@ -233,22 +233,22 @@ int ReadArtNodeFloat(ArtNode* n, const char* key, f32* out) {
 }
 
 f32 GetArtNodeTime(ArtNode* n, ArtNode* named, const f32* base) {
-    f32 b = base ? *base : 0.0f;
+    f32 base_time = base ? *base : 0.0f;
     if (n->Has("t")) {
-        const char* s = n->GetValue("t");
+        const char* time_text = n->GetValue("t");
         f32 t = 0.0f;
-        if (s[0] == '+') {
-            t = b;
-            s++;
+        if (time_text[0] == '+') {
+            t = base_time;
+            time_text++;
         }
-        if (named && named->Has(s)) {
-            t += named->GetFloat(s);
+        if (named && named->Has(time_text)) {
+            t += named->GetFloat(time_text);
         } else {
-            t += (f32)atof(s);
+            t += (f32)atof(time_text);
         }
         return t;
     }
-    return b;
+    return base_time;
 }
 
 f32 fn_802AC454(ArtNode* n, ArtNode* named, const f32* base) { return GetArtNodeTime(n, named, base); }
@@ -356,18 +356,18 @@ ArtAnim* LoadArtAnim(const char* name, ArtMap* map) {
             e->model.off[1] = e->model.off[1] - xy.y;
             e->model.group = node->GetInt("group", -1);
             e->model.mapped = 0;
-            const char* gm = node->GetString("group_mapping", 0);
-            if (gm) {
-                if ((m = FindArtMapEntry(map, gm, 3)) != 0) {
+            const char* group_mapping = node->GetString("group_mapping", 0);
+            if (group_mapping) {
+                if ((m = FindArtMapEntry(map, group_mapping, 3)) != 0) {
                     e->dst = (s32*)m->value;
                 }
-                if ((m = FindArtMapEntry(map, gm, 5)) != 0) {
+                if ((m = FindArtMapEntry(map, group_mapping, 5)) != 0) {
                     e->xform = (ArtXform*)m->value;
                 }
-                if ((m = FindArtMapEntry(map, gm, 2)) != 0) {
+                if ((m = FindArtMapEntry(map, group_mapping, 2)) != 0) {
                     e->model.mapped = (s32*)m->value;
                 } else {
-                    DebugPrint("artanim: unmapped integer %s", gm);
+                    DebugPrint("artanim: unmapped integer %s", group_mapping);
                 }
             }
         } else if (!strcmp(type, "text")) {
@@ -403,26 +403,26 @@ ArtAnim* LoadArtAnim(const char* name, ArtMap* map) {
     // The path loops count with the local nPaths (retail CTR loop); possible once the 12-byte vectors became
     // helper temporaries (77f163d8c) and freed the register the earlier form spilled.
     for (int i = 0; i < nPaths; i++) {
-        ArtPath* p = &a->paths[i];
+        ArtPath* path = &a->paths[i];
         int nFrames;
-        ValueNode* pn = paths[i];
+        ValueNode* path_node = paths[i];
         int k;
-        p->elem = pn->GetIntValue("elem_idx");
-        const ValPoint pxy = CopyValPoint(pn->GetPointOr("xy", ValPoint(ArtXY(0.0f, 0.0f))));
-        f32 t0 = GetArtNodeTime((ArtNode*)pn, (ArtNode*)named, 0);
+        path->elem = path_node->GetIntValue("elem_idx");
+        const ValPoint pxy = CopyValPoint(path_node->GetPointOr("xy", ValPoint(ArtXY(0.0f, 0.0f))));
+        f32 t0 = GetArtNodeTime((ArtNode*)path_node, (ArtNode*)named, 0);
         nFrames = 0;
         ValueNode* c;
-        for (int j = 0; (c = pn->GetChildAt(j)) != 0; j++) {
+        for (int j = 0; (c = path_node->GetChildAt(j)) != 0; j++) {
             if (!strcmp(c->GetName(), "frame")) {
                 frames[nFrames++] = c;
             }
         }
-        p->nKeys = nFrames;
-        p->keys = new ("artframe") ArtKey[nFrames];
+        path->nKeys = nFrames;
+        path->keys = new ("artframe") ArtKey[nFrames];
         for (k = 0; k < nFrames; k++) {
             
-            ArtKey* key = &p->keys[k];
-            ArtKey* prev = k > 0 ? &p->keys[k - 1] : 0;
+            ArtKey* key = &path->keys[k];
+            ArtKey* prev = k > 0 ? &path->keys[k - 1] : 0;
             n = frames[k];
             key->t = t0 + fn_802AC454((ArtNode*)n, (ArtNode*)named, &prev->t);
             if (n->Has("spin")) {
@@ -469,25 +469,25 @@ ArtAnim* LoadArtAnim(const char* name, ArtMap* map) {
         }
     }
     if (table->HasChild("global_transform")) {
-        ValueNode* g = table->FindChild("global_transform");
-        if (g->Has("xy")) {
-            ValPoint v = CopyValPoint(g->GetPoint("xy"));
+        ValueNode* global_node = table->FindChild("global_transform");
+        if (global_node->Has("xy")) {
+            ValPoint v = CopyValPoint(global_node->GetPoint("xy"));
             off[0] = v.x;
             off[1] = -v.y;
             off[2] = 0.0f;
-        } else if (g->Has("offset")) {
-            CopyF3(off, g->GetVec3("offset"));
+        } else if (global_node->Has("offset")) {
+            CopyF3(off, global_node->GetVec3("offset"));
         } else {
             off[0] = 0.0f;
             off[1] = 0.0f;
             off[2] = 0.0f;
         }
-        f32 scale = g->GetFloat("scale", 1.0f);
-        f32 alpha = g->GetFloat("alpha", 1.0f);
+        f32 scale = global_node->GetFloat("scale", 1.0f);
+        f32 alpha = global_node->GetFloat("alpha", 1.0f);
         for (int i = 0; i < nPaths; i++) {
-            ArtPath* p = &a->paths[i];
-            for (int k = 0; k < p->nKeys; k++) {
-                ArtKey* key = &p->keys[k];
+            ArtPath* path = &a->paths[i];
+            for (int k = 0; k < path->nKeys; k++) {
+                ArtKey* key = &path->keys[k];
                 key->pos[0] = key->pos[0] + off[0];
                 key->pos[1] = key->pos[1] + off[1];
                 key->pos[2] = key->pos[2] + off[2];
@@ -500,8 +500,8 @@ ArtAnim* LoadArtAnim(const char* name, ArtMap* map) {
     }
     a->length = 0.0f;
     for (int i = 0; i < a->nPaths; i++) {
-        ArtPath* p = &a->paths[i];
-        f32 last = p->keys[p->nKeys - 1].t;
+        ArtPath* path = &a->paths[i];
+        f32 last = path->keys[path->nKeys - 1].t;
         f32 lengthv = a->length;
         a->length = lengthv > last ? lengthv : last;
     }
@@ -524,11 +524,11 @@ void ReleaseArtAnim(ArtAnim* a) {
     gArtAnimCount--;
     int i;
     for (i = 0; i < a->nElems; i++) {
-        AnimElem* e = &a->elems[i];
-        if (e->type == 1) {
-            ReleaseGTextFont(e->handle);
-        } else if (e->type == 2) {
-            mrModelUnload(e->handle);
+        AnimElem* elem = &a->elems[i];
+        if (elem->type == 1) {
+            ReleaseGTextFont(elem->handle);
+        } else if (elem->type == 2) {
+            mrModelUnload(elem->handle);
         }
     }
     for (i = 0; i < a->nPaths; i++) {
@@ -546,15 +546,15 @@ void ReleaseArtAnim(ArtAnim* a) {
 void UpdateArtAnimSignals(ArtAnim* a, f32 t) {
     int i;
     s32* dst;
-    ArtPath* p;
+    ArtPath* path;
     int k;
     for (i = 0; i < a->nPaths; i++) {
-        p = &a->paths[i];
-        for (k = 0; k < p->nKeys - 1; k++) {
-            ArtKey* key = &p->keys[k];
-            ArtKey* next = &p->keys[k + 1];
+        path = &a->paths[i];
+        for (k = 0; k < path->nKeys - 1; k++) {
+            ArtKey* key = &path->keys[k];
+            ArtKey* next = &path->keys[k + 1];
             if (t >= key->t && t <= 0.001f + next->t) {
-                dst = a->elems[p->elem].dst;
+                dst = a->elems[path->elem].dst;
                 if (dst) {
                     *dst = key->signal;
                 }
@@ -592,61 +592,61 @@ void DrawArtAnim(const ArtAnim* a, f32 t, ArtXform* parent) {
     f32 off[3];
     s32 save = SetFogEnabled(0);
     for (int i = 0; i < a->nPaths; i++) {
-        ArtPath* p = &a->paths[i];
-        for (int k = 0; k < p->nKeys - 1; k++) {
-            ArtKey* k0 = &p->keys[k];
-            ArtKey* k1 = &p->keys[k + 1];
-            if (t >= k0->t && t <= 0.001f + k1->t) {
-                f32 u = LerpRange(k0->t, k1->t, 0.0f, 1.0f, t);
-                if (k0->curve == 1) {
+        ArtPath* path = &a->paths[i];
+        for (int k = 0; k < path->nKeys - 1; k++) {
+            ArtKey* from_key = &path->keys[k];
+            ArtKey* to_key = &path->keys[k + 1];
+            if (t >= from_key->t && t <= 0.001f + to_key->t) {
+                f32 u = LerpRange(from_key->t, to_key->t, 0.0f, 1.0f, t);
+                if (from_key->curve == 1) {
                     u = Ease(u);
-                } else if (k0->curve == 2) {
+                } else if (from_key->curve == 2) {
                     u = u * u;
-                } else if (k0->curve == 3) {
+                } else if (from_key->curve == 3) {
                     u = 1.0f - (1.0f - u) * (1.0f - u);
                 }
-                QuatSlerp(&q, &k0->q, &k1->q, u);
+                QuatSlerp(&q, &from_key->q, &to_key->q, u);
                 // Existing complete Vec3 interpolation installation, as exact Path LerpPos.
-                pos.Set(Lerp(k0->pos[0], k1->pos[0], u),
-                        Lerp(k0->pos[1], k1->pos[1], u),
-                        Lerp(k0->pos[2], k1->pos[2], u));
-                f32 ps = parent ? parent->scale : 1.0f;
+                pos.Set(Lerp(from_key->pos[0], to_key->pos[0], u),
+                        Lerp(from_key->pos[1], to_key->pos[1], u),
+                        Lerp(from_key->pos[2], to_key->pos[2], u));
+                f32 parent_scale = parent ? parent->scale : 1.0f;
                 if (parent) {
                     pos.x = pos.x + parent->pos[0];
                     pos.y = pos.y + parent->pos[1];
                     pos.z = pos.z + parent->pos[2];
                 }
                 WriteQuaternionMatrix(&m[0][0], &q);
-                m[3][0] = pos.x * ps;
-                m[3][1] = pos.y * ps;
-                m[3][2] = pos.z * ps;
-                f32 alpha = Lerp(k0->alpha, k1->alpha, u);
-                scale.Set(Lerp(k0->scale[0], k1->scale[0], u),
-                          Lerp(k0->scale[1], k1->scale[1], u),
-                          Lerp(k0->scale[2], k1->scale[2], u));
-                AnimElem* e = &a->elems[p->elem];
-                f32 es = 1.0f;
+                m[3][0] = pos.x * parent_scale;
+                m[3][1] = pos.y * parent_scale;
+                m[3][2] = pos.z * parent_scale;
+                f32 alpha = Lerp(from_key->alpha, to_key->alpha, u);
+                scale.Set(Lerp(from_key->scale[0], to_key->scale[0], u),
+                          Lerp(from_key->scale[1], to_key->scale[1], u),
+                          Lerp(from_key->scale[2], to_key->scale[2], u));
+                AnimElem* e = &a->elems[path->elem];
+                f32 elem_scale = 1.0f;
                 if (e->xform) {
-                    ArtXform* xf = e->xform;
-                    m[3][0] = m[3][0] + xf->pos[0] * ps;
-                    m[3][1] = m[3][1] + xf->pos[1] * ps;
-                    m[3][2] = m[3][2] + xf->pos[2] * ps;
-                    es *= e->xform->scale;
+                    ArtXform* elem_xform = e->xform;
+                    m[3][0] = m[3][0] + elem_xform->pos[0] * parent_scale;
+                    m[3][1] = m[3][1] + elem_xform->pos[1] * parent_scale;
+                    m[3][2] = m[3][2] + elem_xform->pos[2] * parent_scale;
+                    elem_scale *= e->xform->scale;
                 }
                 if (e->type == 2) {
                     MulVec(off, e->model.off, m);
                     m[3][0] = m[3][0] + off[0];
                     m[3][1] = m[3][1] + off[1];
                     m[3][2] = m[3][2] + off[2];
-                    f32 sx = es * (ps * (scale.x * e->model.scale));
+                    f32 sx = elem_scale * (parent_scale * (scale.x * e->model.scale));
                     m[0][0] = m[0][0] * sx;
                     m[0][1] = m[0][1] * sx;
                     m[0][2] = m[0][2] * sx;
-                    f32 sy = es * (ps * (scale.y * e->model.scale));
+                    f32 sy = elem_scale * (parent_scale * (scale.y * e->model.scale));
                     m[1][0] = m[1][0] * sy;
                     m[1][1] = m[1][1] * sy;
                     m[1][2] = m[1][2] * sy;
-                    f32 sz = es * (ps * (scale.z * e->model.scale));
+                    f32 sz = elem_scale * (parent_scale * (scale.z * e->model.scale));
                     m[2][0] = m[2][0] * sz;
                     m[2][1] = m[2][1] * sz;
                     m[2][2] = m[2][2] * sz;
@@ -659,12 +659,12 @@ void DrawArtAnim(const ArtAnim* a, f32 t, ArtXform* parent) {
                     }
                     ResetTevAlpha();
                 } else if (e->type == 1) {
-                    u32 c = e->text.color;
-                    f32 av = alpha * (f32)(c >> 24);
-                    int al = ClampByte(Round(av));
+                    u32 text_color = e->text.color;
+                    f32 av = alpha * (f32)(text_color >> 24);
+                    int text_alpha = ClampByte(Round(av));
                     PrintfGTextXform(e->handle, 0.0f, 0.0f, 0.0f,
-                                ARGB(al, c >> 16, c >> 8, c),
-                                e->text.justify, m, "%s", es * (ps * (scale.x * e->text.scale)), 1.0f,
+                                ARGB(text_alpha, text_color >> 16, text_color >> 8, text_color),
+                                e->text.justify, m, "%s", elem_scale * (parent_scale * (scale.x * e->text.scale)), 1.0f,
                                 e->text.text);
                 }
                 break;
@@ -751,14 +751,14 @@ int ArtAnimManager::Add(const char* name, int map) {
     ArtAnim* anim = LoadArtAnim(name, (ArtMap*)map);
     if (anim) {
         int k;
-        char* d;
+        char* dst_name;
         ArtAnimEntry* item;
         item = &list->items[list->count++];
-        d = item->name;
+        dst_name = item->name;
         k = 100;
-        while ((*d++ = *name++) != 0) {
+        while ((*dst_name++ = *name++) != 0) {
             if (--k <= 0) {
-                d[-1] = 0;
+                dst_name[-1] = 0;
                 break;
             }
         }

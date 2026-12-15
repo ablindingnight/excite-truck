@@ -68,7 +68,7 @@ public:
     virtual File* OpenWrite(const char* name);
     virtual File* OpenAppend(const char* name);
     virtual void Close(File* f) { delete f; }
-    virtual void Print(const char* s) { OSReport("%s", s); }
+    virtual void Print(const char* text) { OSReport("%s", text); }
     static void* operator new(size_t size, const char* tag);
     static void operator delete(void* p);
     FileCD* OpenCD(const char* name);
@@ -104,9 +104,9 @@ public:
         }
     }
     virtual inline ~FileCD(void);
-    virtual int Seek(s32 p) {
-        if (p >= 0 && p <= size) {
-            pos = p;
+    virtual int Seek(s32 position) {
+        if (position >= 0 && position <= size) {
+            pos = position;
             return 1;
         }
         return 0;
@@ -143,11 +143,11 @@ public:
             if (got >= 0) {
                 break;
             }
-            s32 st = DVDGetDriveStatus();
-            if (st == 0) {
+            s32 drive_status = DVDGetDriveStatus();
+            if (drive_status == 0) {
                 break;
             }
-            OSReport(("filecd: DVD status = %d\n"), st);
+            OSReport(("filecd: DVD status = %d\n"), drive_status);
             VIFlush();
             VIWaitForRetrace();
         }
@@ -231,20 +231,20 @@ void FileCD::operator delete(void* p) {
 }
 
 extern "C" FileDisk* CreateFileDisk(void) {
-    FileDisk* d = new ("fds") FileDisk;
-    if (d->ok) {
-        return d;
+    FileDisk* disk = new ("fds") FileDisk;
+    if (disk->ok) {
+        return disk;
     }
-    delete d;
+    delete disk;
     return NULL;
 }
 
 inline FileCD* FileDisk::OpenCD(const char* name) {
-    FileCD* f = new ("fdo") FileCD(this, name);
-    if (f->open) {
-        return f;
+    FileCD* file = new ("fdo") FileCD(this, name);
+    if (file->open) {
+        return file;
     }
-    delete f;
+    delete file;
     return NULL;
 }
 
@@ -280,9 +280,9 @@ inline File* FileDisk::OpenWrite(const char* name) {
 }
 
 inline File* FileDisk::OpenAppend(const char* name) {
-    FileCD* f = OpenCD(name);
-    if (f) {
-        f->Seek(f->Size());
+    FileCD* file = OpenCD(name);
+    if (file) {
+        file->Seek(file->Size());
     }
     return NULL;
 }

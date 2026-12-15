@@ -26,8 +26,8 @@ Ranmar gRandomGenerators[7];
 extern "C" {
 
 void ResetRandomGenerator(int index);
-void InitializeRandomGenerator(Ranmar* r, int ij, int kl);
-f32 RanmarNextFloat(Ranmar* r);
+void InitializeRandomGenerator(Ranmar* generator, int ij, int kl);
+f32 RanmarNextFloat(Ranmar* generator);
 
 void ResetAllRandomGenerators(void) {
     for (int i = 0; i < 7; i++) {
@@ -65,7 +65,7 @@ f32 GetRandomFloatInRange(int index, f32 lo, f32 hi) {
 // Stripped from ET; only its constant remains.
 f32 RandomZero(void) { return 0.0f; }
 
-void InitializeRandomGenerator(Ranmar* r, int ij, int kl) {
+void InitializeRandomGenerator(Ranmar* generator, int ij, int kl) {
     int i = (int)(f32)fmod(ij / 177.0f, 177.0) + 2;
     int j = (int)(f32)fmod((f32)ij, 177.0) + 2;
     int k = (int)(f32)fmod(kl / 169.0f, 178.0) + 1;
@@ -86,34 +86,34 @@ void InitializeRandomGenerator(Ranmar* r, int ij, int kl) {
             t = 0.5f * t;
             jj++;
         } while (jj <= 23);
-        r->u[ii] = s;
+        generator->u[ii] = s;
     }
-    r->c = 362436.0f / 16777216.0f;
-    r->cd = 7654321.0f / 16777216.0f;
-    r->cm = 16777213.0f / 16777216.0f;
-    r->i97 = 96;
-    r->j97 = 32;
-    r->ready = 1;
+    generator->c = 362436.0f / 16777216.0f;
+    generator->cd = 7654321.0f / 16777216.0f;
+    generator->cm = 16777213.0f / 16777216.0f;
+    generator->i97 = 96;
+    generator->j97 = 32;
+    generator->ready = 1;
 }
 
-f32 RanmarNextFloat(Ranmar* r) {
-    f32 uni = r->u[r->i97] - r->u[r->j97];
+f32 RanmarNextFloat(Ranmar* generator) {
+    f32 uni = generator->u[generator->i97] - generator->u[generator->j97];
     if (uni < 0.0f) {
         uni = 1.0f + uni;
     }
-    r->u[r->i97] = uni;
-    if (--r->i97 < 0) {
-        r->i97 = 96;
+    generator->u[generator->i97] = uni;
+    if (--generator->i97 < 0) {
+        generator->i97 = 96;
     }
-    if (--r->j97 < 0) {
-        r->j97 = 96;
+    if (--generator->j97 < 0) {
+        generator->j97 = 96;
     }
-    r->c -= r->cd;
-    if (r->c < 0.0f) {
-        r->c += r->cm;
+    generator->c -= generator->cd;
+    if (generator->c < 0.0f) {
+        generator->c += generator->cm;
     }
     {
-        f32 res = uni - r->c;
+        f32 res = uni - generator->c;
         if (res < 0.0f) {
             res = 1.0f + res;
         }

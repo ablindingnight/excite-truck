@@ -43,14 +43,14 @@ void CopyMovieBaseName(char* dst, const char* src, int n) {
     dst[n - 1] = 0;
 }
 
-int OpenMovieInfo(MovieInfo* m, const char* name, int flag) {
-    memset(m, 0, sizeof(MovieInfo));
-    CopyMovieBaseName(m->name, name, 0x40);
-    s32 h = OpenBinkMovie(m->name, flag);
+int OpenMovieInfo(MovieInfo* movie, const char* name, int flag) {
+    memset(movie, 0, sizeof(MovieInfo));
+    CopyMovieBaseName(movie->name, name, 0x40);
+    s32 h = OpenBinkMovie(movie->name, flag);
     if (!h) {
         h = OpenBinkMovie("missing", flag);
     }
-    m->handle = h;
+    movie->handle = h;
     return h != 0;
 }
 
@@ -110,17 +110,17 @@ int fn_802ECF90(const char* want, const char* name) {
     return strcasecmp(buf, want) == 0;
 }
 
-void UpdateMovie(MovieInfo* m) { UpdateBinkMovie(m->handle); }
+void UpdateMovie(MovieInfo* movie) { UpdateBinkMovie(movie->handle); }
 
-void FreeMovieInfo(MovieInfo* m) {
+void FreeMovieInfo(MovieInfo* movie) {
     if (!gMovieStack) {
-        UnloadBinkMovie(m->handle);
-        delete m;
+        UnloadBinkMovie(movie->handle);
+        delete movie;
     }
 }
 
-void RenderMovieInfo(MovieInfo* m, f32 x, f32 y, f32 w, f32 h) { RenderBinkMovie((BinkMovie*)m->handle, x, y, w, h); }
+void RenderMovieInfo(MovieInfo* movie, f32 x, f32 y, f32 w, f32 h) { RenderBinkMovie((BinkMovie*)movie->handle, x, y, w, h); }
 
-int IsMoviePlaybackFinished(MovieInfo* m) { return IsBinkPlaybackFinished(m->handle); }
+int IsMoviePlaybackFinished(MovieInfo* movie) { return IsBinkPlaybackFinished(movie->handle); }
 
 }  // extern "C"

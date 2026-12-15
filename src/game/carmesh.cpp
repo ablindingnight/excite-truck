@@ -77,31 +77,31 @@ void FixMeshHeaders(MeshHeader* m, u32 base) {
     Fix((void**)&m->faces, base);
     Fix((void**)&m->strips, base);
     Fix((void**)&m->bones, base);
-    MeshVert* v;
+    MeshVert* vertex;
     int iv;
-    MeshFace* f;
+    MeshFace* face;
     int jf;
-    MeshStrip* s;
+    MeshStrip* strip;
     int ks;
-    MeshBone* b;
+    MeshBone* bone;
     int lb;
     for (iv = 0; iv < m->numVerts; iv++) {
-        v = &m->verts[iv];
-        v->Swap();
+        vertex = &m->verts[iv];
+        vertex->Swap();
     }
     for (jf = 0; jf < m->numFaces; jf++) {
-        f = &m->faces[jf];
-        f->Swap();
+        face = &m->faces[jf];
+        face->Swap();
     }
     for (ks = 0; ks < m->numStrips; ks++) {
-        s = &m->strips[ks];
-        s->Swap();
+        strip = &m->strips[ks];
+        strip->Swap();
         m->strips[ks].vert = &m->verts[(u32)m->strips[ks].vert];
     }
     for (lb = 0; lb < m->numBones; lb++) {
-        b = &m->bones[lb];
-        for (int i = 0; i < sizeof(b->w) / sizeof(b->w[0]); i++) {
-            SwapWord(&b->w[i]);
+        bone = &m->bones[lb];
+        for (int i = 0; i < sizeof(bone->w) / sizeof(bone->w[0]); i++) {
+            SwapWord(&bone->w[i]);
         }
     }
 }

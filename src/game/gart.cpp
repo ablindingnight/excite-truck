@@ -82,14 +82,14 @@ void EndTexturedDraw(void);
 f32 SwapTexLodBias(f32 a);
 }
 
-static inline void DrawRect(u32 c, f32 x, f32 y, f32 z, f32 w, f32 h, f32 u0, f32 v0, f32 u1, f32 v1) {
-    UIVertex v[4] __attribute__((aligned(16)));
-    v[0] = CreateUIVertex(c, x, y, z, u0, v0);
-    v[1] = CreateUIVertex(c, x + w, y, z, u1, v0);
-    v[2] = CreateUIVertex(c, x, y - h, z, u0, v1);
-    v[3] = CreateUIVertex(c, x + w, y - h, z, u1, v1);
+static inline void DrawRect(u32 color, f32 x, f32 y, f32 z, f32 w, f32 h, f32 u0, f32 v0, f32 u1, f32 v1) {
+    UIVertex vertices[4] __attribute__((aligned(16)));
+    vertices[0] = CreateUIVertex(color, x, y, z, u0, v0);
+    vertices[1] = CreateUIVertex(color, x + w, y, z, u1, v0);
+    vertices[2] = CreateUIVertex(color, x, y - h, z, u0, v1);
+    vertices[3] = CreateUIVertex(color, x + w, y - h, z, u1, v1);
     u16 idx[6] = {0, 1, 3, 0, 3, 2};
-    mrDrawIndexedColorTriangles(v, 4, idx, 6);
+    mrDrawIndexedColorTriangles(vertices, 4, idx, 6);
     EndTexturedDraw();
 }
 
@@ -98,14 +98,14 @@ TrackNode* gArtSetTrackerList;  // the open art sets
 extern "C" {
 
 
-void DrawArtPictureRect(gArtSet* s, f32 x, f32 y, f32 z, f32 w, f32 h, int idx, int color);
+void DrawArtPictureRect(gArtSet* art_set, f32 x, f32 y, f32 z, f32 w, f32 h, int idx, int color);
 
-void TrackArtSet(gArtSet* s) {
-    if (s) {
+void TrackArtSet(gArtSet* art_set) {
+    if (art_set) {
         TrackNode* n = gArtSetTrackerList;
         if (n == NULL) {
             gArtSetTrackerList = (TrackNode*)operator new(8, "gArt tracker");
-            gArtSetTrackerList->set = s;
+            gArtSetTrackerList->set = art_set;
             gArtSetTrackerList->next = NULL;
         } else {
             while (n->next != NULL) {
@@ -113,18 +113,18 @@ void TrackArtSet(gArtSet* s) {
             }
             TrackNode* t = (TrackNode*)operator new(8, "gArt tracker");
             n->next = t;
-            t->set = s;
+            t->set = art_set;
             t->next = NULL;
         }
     }
 }
 
-void UntrackArtSet(gArtSet* s) {
+void UntrackArtSet(gArtSet* art_set) {
     TrackNode* prev = NULL;
     TrackNode* n = gArtSetTrackerList;
-    while (n->set != s) {
+    while (n->set != art_set) {
         if (n == NULL) {
-            GamePanic("Asked to forget art %s that I don't remeber.", s->name);
+            GamePanic("Asked to forget art %s that I don't remeber.", art_set->name);
         }
         prev = n;
         n = n->next;
@@ -150,25 +150,25 @@ gArtSet* FindArtSetByName(const char* name) {
     return n->set;
 }
 
-void LoadArtSetFromTable(gArtSet* s, const char* file) {
+void LoadArtSetFromTable(gArtSet* art_set, const char* file) {
     if (ResourceExists(file)) {
         StringTable* t = LoadStringTable(file);
         int rows = GetStringTableCount(t);
         Picture* prev = NULL;
         for (int i = 0; i < rows; i++) {
-            Picture* p = (Picture*)operator new(sizeof(Picture), "gArt");
-            p->u0 = atof(GetStringTableEntry(t, i, 0));
-            p->v0 = atof(GetStringTableEntry(t, i, 1));
-            p->u1 = atof(GetStringTableEntry(t, i, 2));
-            p->v1 = atof(GetStringTableEntry(t, i, 3));
-            p->width = atof(GetStringTableEntry(t, i, 4));
-            p->height = atof(GetStringTableEntry(t, i, 5));
+            Picture* picture = (Picture*)operator new(sizeof(Picture), "gArt");
+            picture->u0 = atof(GetStringTableEntry(t, i, 0));
+            picture->v0 = atof(GetStringTableEntry(t, i, 1));
+            picture->u1 = atof(GetStringTableEntry(t, i, 2));
+            picture->v1 = atof(GetStringTableEntry(t, i, 3));
+            picture->width = atof(GetStringTableEntry(t, i, 4));
+            picture->height = atof(GetStringTableEntry(t, i, 5));
             if (prev == NULL) {
-                s->pictures = p;
+                art_set->pictures = picture;
             } else {
-                prev->next = p;
+                prev->next = picture;
             }
-            prev = p;
+            prev = picture;
         }
         ReleaseStringTable(t);
         prev->next = NULL;
@@ -177,20 +177,20 @@ void LoadArtSetFromTable(gArtSet* s, const char* file) {
     }
 }
 
-Picture* GetPictureAtIndex(gArtSet* s, int idx) {
+Picture* GetPictureAtIndex(gArtSet* art_set, int idx) {
     if (idx == 0) {
-        return s->pictures;
+        return art_set->pictures;
     }
-    Picture* p = s->pictures;
+    Picture* picture = art_set->pictures;
     int i = 0;
-    while (p != NULL && i <= idx) {
+    while (picture != NULL && i <= idx) {
         if (i == idx) {
-            return p;
+            return picture;
         }
-        p = p->next;
+        picture = picture->next;
         i++;
     }
-    return p;
+    return picture;
 }
 
 void gArtStartCheck(void) {
@@ -243,55 +243,55 @@ gArtSet* gArtGet(const char* name) {
     return s;
 }
 
-void gArtForget(gArtSet* s) {
-    if (--s->refs <= 0) {
-        Picture* p = s->pictures;
-        while (p != NULL) {
-            Picture* next = p->next;
-            operator delete(p);
-            p = next;
+void gArtForget(gArtSet* art_set) {
+    if (--art_set->refs <= 0) {
+        Picture* picture = art_set->pictures;
+        while (picture != NULL) {
+            Picture* next = picture->next;
+            operator delete(picture);
+            picture = next;
         }
-        gxForgetTexture(s->tex);
-        UntrackArtSet(s);
-        operator delete(s);
+        gxForgetTexture(art_set->tex);
+        UntrackArtSet(art_set);
+        operator delete(art_set);
     }
 }
 
-void DrawArtPictureAtPosition(gArtSet* s, int idx, f32 x, f32 y, f32 z) {
+void DrawArtPictureAtPosition(gArtSet* art_set, int idx, f32 x, f32 y, f32 z) {
     if (idx >= 0) {
-        Picture* p = GetPictureAtIndex(s, idx);
-        if (p == NULL) {
-            DebugPrint("gArt: Picture #%d not found in gArtSet %s", idx, s->name);
+        Picture* picture = GetPictureAtIndex(art_set, idx);
+        if (picture == NULL) {
+            DebugPrint("gArt: Picture #%d not found in gArtSet %s", idx, art_set->name);
         } else {
-            DrawArtPictureRect(s, x, y, z, p->width, p->height, idx, -1);
+            DrawArtPictureRect(art_set, x, y, z, picture->width, picture->height, idx, -1);
         }
     }
 }
 
-void DrawArtPictureRect(gArtSet* s, f32 x, f32 y, f32 z, f32 w, f32 h, int idx, int color) {
+void DrawArtPictureRect(gArtSet* art_set, f32 x, f32 y, f32 z, f32 w, f32 h, int idx, int color) {
     if (idx >= 0) {
-        Picture* p = GetPictureAtIndex(s, idx);
-        if (p == NULL) {
-            DebugPrint("gArt: Picture #%d not found in gArtSet %s", idx, s->name);
+        Picture* picture = GetPictureAtIndex(art_set, idx);
+        if (picture == NULL) {
+            DebugPrint("gArt: Picture #%d not found in gArtSet %s", idx, art_set->name);
         } else {
             f32 sw, sh, u0, v0, u1, v1;
             sh = h;
-            v1 = p->v1;
+            v1 = picture->v1;
             sw = w;
-            u1 = p->u1;
-            v0 = p->v0;
-            u0 = p->u0;
-            s32 tex = s->tex;
+            u1 = picture->u1;
+            v0 = picture->v0;
+            u0 = picture->u0;
+            s32 tex = art_set->tex;
             const UIContext* cam = GetTopUIContext();
             BeginTexturedDrawWithMatrix(tex, cam);
-            u32 c = ApplyTopUIAlpha(color);
+            u32 draw_color = ApplyTopUIAlpha(color);
             if (!NearZero(cam->scale - 1.0f)) {
                 sw = w * cam->scale;
                 sh = h * cam->scale;
                 x += 0.5f * (w * (1.0f - cam->scale));
                 y -= 0.5f * (h * (1.0f - cam->scale));
             }
-            DrawRect(c, x, y, z, sw, sh, u0, v0, u1, v1);
+            DrawRect(draw_color, x, y, z, sw, sh, u0, v0, u1, v1);
         }
     }
 }
@@ -305,37 +305,37 @@ static inline void SetCroppedUV(f32& ul, f32& vt, f32& ur, f32& vb,
     vb = bottomV;
 }
 
-void DrawCroppedPicture(gArtSet* s, int idx, f32 x, f32 y, f32 w, f32 h, f32 left, f32 top, f32 right, f32 bottom,
+void DrawCroppedPicture(gArtSet* art_set, int idx, f32 x, f32 y, f32 w, f32 h, f32 left, f32 top, f32 right, f32 bottom,
                  int color) {
     if (idx >= 0) {
-        Picture* p = GetPictureAtIndex(s, idx);
-        if (p == NULL) {
-            DebugPrint("gArt: Picture #%d not found in gArtSet %s", idx, s->name);
+        Picture* picture = GetPictureAtIndex(art_set, idx);
+        if (picture == NULL) {
+            DebugPrint("gArt: Picture #%d not found in gArtSet %s", idx, art_set->name);
         } else {
             f32 sw, sh, vb, ur, vt, ul;
             SetCroppedUV(ul, vt, ur, vb,
-                         LerpClamped(p->u0, p->u1, left),
-                         LerpClamped(p->v0, p->v1, top),
-                         LerpClamped(p->u0, p->u1, right),
-                         LerpClamped(p->v0, p->v1, bottom));
-            s32 tex = s->tex;
+                         LerpClamped(picture->u0, picture->u1, left),
+                         LerpClamped(picture->v0, picture->v1, top),
+                         LerpClamped(picture->u0, picture->u1, right),
+                         LerpClamped(picture->v0, picture->v1, bottom));
+            s32 tex = art_set->tex;
             sh = h;
             sw = w;
             const UIContext* cam = GetTopUIContext();
             BeginTexturedDrawWithMatrix(tex, cam);
-            u32 c = ApplyTopUIAlpha(color);
+            u32 draw_color = ApplyTopUIAlpha(color);
             if (!NearZero(cam->scale - 1.0f)) {
                 sw = w * cam->scale;
                 sh = h * cam->scale;
                 x += 0.5f * (w * (1.0f - cam->scale));
                 y -= 0.5f * (h * (1.0f - cam->scale));
             }
-            DrawRect(c, x, y, 0.0f, sw, sh, ul, vt, ur, vb);
+            DrawRect(draw_color, x, y, 0.0f, sw, sh, ul, vt, ur, vb);
         }
     }
 }
 
-void DrawRotatedPicture(gArtSet* s, int idx, u32 color, f32 x, f32 y, f32 z, f32 w, f32 h, f32 angle) {
+void DrawRotatedPicture(gArtSet* art_set, int idx, u32 color, f32 x, f32 y, f32 z, f32 w, f32 h, f32 angle) {
     UIXform m;
     UIXform* xform = &m;
     xform->translation.v[0] = x;
@@ -353,75 +353,75 @@ void DrawRotatedPicture(gArtSet* s, int idx, u32 color, f32 x, f32 y, f32 z, f32
     xform->basis.z.x = zero;
     xform->basis.z.y = zero;
     xform->basis.z.z = 1.0f;
-    Picture* p = GetPictureAtIndex(s, idx);
+    Picture* picture = GetPictureAtIndex(art_set, idx);
     f32 hw = w / 2.0f;
     f32 hh = h / 2.0f;
-    UIVertex v[4] __attribute__((aligned(16)));
-    SetUIVertex(&v[0], color, -hw, hh, zero, p->u0, p->v0);
-    SetUIVertex(&v[1], color, hw, hh, zero, p->u1, p->v0);
-    SetUIVertex(&v[2], color, -hw, -hh, zero, p->u0, p->v1);
-    SetUIVertex(&v[3], color, hw, -hh, zero, p->u1, p->v1);
-    s32 tex = s->tex;
+    UIVertex vertices[4] __attribute__((aligned(16)));
+    SetUIVertex(&vertices[0], color, -hw, hh, zero, picture->u0, picture->v0);
+    SetUIVertex(&vertices[1], color, hw, hh, zero, picture->u1, picture->v0);
+    SetUIVertex(&vertices[2], color, -hw, -hh, zero, picture->u0, picture->v1);
+    SetUIVertex(&vertices[3], color, hw, -hh, zero, picture->u1, picture->v1);
+    s32 tex = art_set->tex;
     u16 idx6[6] = {0, 1, 3, 0, 3, 2};
     BeginTexturedDrawWithMatrix(tex, xform);
-    mrDrawIndexedColorTriangles(v, 4, idx6, 6);
+    mrDrawIndexedColorTriangles(vertices, 4, idx6, 6);
     EndTexturedDraw();
 }
 
-void DrawGArtPictureAt(gArtSet* s, int idx, f32 x, f32 y, f32 z, f32 w, f32 h, int color) {
+void DrawGArtPictureAt(gArtSet* art_set, int idx, f32 x, f32 y, f32 z, f32 w, f32 h, int color) {
     if (idx >= 0) {
-        Picture* p = GetPictureAtIndex(s, idx);
-        if (p == NULL) {
-            DebugPrint("gArt: Picture #%d not found in gArtSet %s", idx, s->name);
+        Picture* picture = GetPictureAtIndex(art_set, idx);
+        if (picture == NULL) {
+            DebugPrint("gArt: Picture #%d not found in gArtSet %s", idx, art_set->name);
         } else {
-            f32 u0 = p->u0;
-            f32 v0 = p->v0;
-            f32 u1 = p->u1;
-            f32 v1 = p->v1;
-            Begin2DDraw(s->tex);
-            u32 c = ApplyTopUIAlpha(color);
-            UIVertex v[4] __attribute__((aligned(16)));
-            v[0] = CreateUIVertex(c, x, y, z, u0, v0);
-            v[1] = CreateUIVertex(c, x + w, y, z, u1, v0);
-            v[2] = CreateUIVertex(c, x, y - h, z, u0, v1);
-            v[3] = CreateUIVertex(c, x + w, y - h, z, u1, v1);
+            f32 u0 = picture->u0;
+            f32 v0 = picture->v0;
+            f32 u1 = picture->u1;
+            f32 v1 = picture->v1;
+            Begin2DDraw(art_set->tex);
+            u32 draw_color = ApplyTopUIAlpha(color);
+            UIVertex vertices[4] __attribute__((aligned(16)));
+            vertices[0] = CreateUIVertex(draw_color, x, y, z, u0, v0);
+            vertices[1] = CreateUIVertex(draw_color, x + w, y, z, u1, v0);
+            vertices[2] = CreateUIVertex(draw_color, x, y - h, z, u0, v1);
+            vertices[3] = CreateUIVertex(draw_color, x + w, y - h, z, u1, v1);
             u16 idx6[6] = {0, 1, 3, 0, 3, 2};
-            mrDrawIndexedColorTriangles(v, 4, idx6, 6);
+            mrDrawIndexedColorTriangles(vertices, 4, idx6, 6);
             EndTexturedDraw();
         }
     }
 }
 
-f32 GetPictureWidth(gArtSet* s, int idx) {
-    if (s == NULL) {
+f32 GetPictureWidth(gArtSet* art_set, int idx) {
+    if (art_set == NULL) {
         return 0.0f;
     }
-    Picture* p = GetPictureAtIndex(s, idx);
-    if (p == NULL) {
-        DebugPrint("gArt: width requested on art that's not part of this set(%s, %d)", s->name, idx);
+    Picture* picture = GetPictureAtIndex(art_set, idx);
+    if (picture == NULL) {
+        DebugPrint("gArt: width requested on art that's not part of this set(%s, %d)", art_set->name, idx);
         return 0.0f;
     }
-    return p->width;
+    return picture->width;
 }
 
-f32 GetArtHeight(gArtSet* s, int idx) {
-    if (s == NULL) {
+f32 GetArtHeight(gArtSet* art_set, int idx) {
+    if (art_set == NULL) {
         return 0.0f;
     }
-    Picture* p = GetPictureAtIndex(s, idx);
-    if (p == NULL) {
-        DebugPrint("gArt: height requested on art that's not part of this set(%s, %d)", s->name, idx);
+    Picture* picture = GetPictureAtIndex(art_set, idx);
+    if (picture == NULL) {
+        DebugPrint("gArt: height requested on art that's not part of this set(%s, %d)", art_set->name, idx);
         return 0.0f;
     }
-    return p->height;
+    return picture->height;
 }
 
-int CountArtSetPictures(gArtSet* s) {
-    if (s == NULL) {
+int CountArtSetPictures(gArtSet* art_set) {
+    if (art_set == NULL) {
         return 0;
     }
     int n = 0;
-    for (Picture* p = s->pictures; p != NULL; p = p->next) {
+    for (Picture* picture = art_set->pictures; picture != NULL; picture = picture->next) {
         n++;
     }
     return n;
@@ -461,20 +461,20 @@ DynoTex::~DynoTex(void) {
 void DynoTex::Add(int id, const char* name) {
     if (ResourceExists(name)) {
         s32 tex = LoadTextureByName(name, 0);
-        Entry* e = &entries[count++];
-        SafeStrCopy(e->name, name, 33);
-        e->id = id;
-        e->tex = tex;
+        Entry* entry = &entries[count++];
+        SafeStrCopy(entry->name, name, 33);
+        entry->id = id;
+        entry->tex = tex;
     }
 }
 
 void DynoTex::Draw(int id, int x, int y, int w, int h) {
     s32 tex = current;
     for (int i = 0; i < count; i++) {
-        Entry* e = &entries[i];
-        if (e->id == id) {
-            TouchTexture(e->tex);
-            tex = e->tex;
+        Entry* entry = &entries[i];
+        if (entry->id == id) {
+            TouchTexture(entry->tex);
+            tex = entry->tex;
             break;
         }
     }
@@ -489,14 +489,14 @@ void DynoTex::Draw(int id, int x, int y, int w, int h) {
         fx = x;
         const UIContext* cam = GetTopUIContext();
         BeginTexturedDrawWithMatrix(tex, cam);
-        u32 c = ApplyTopUIAlpha(-1);
+        u32 draw_color = ApplyTopUIAlpha(-1);
         if (!NearZero(cam->scale - 1.0f)) {
             fx += 0.5f * (fw * (1.0f - cam->scale));
             fy -= 0.5f * (fh * (1.0f - cam->scale));
             fw *= cam->scale;
             fh *= cam->scale;
         }
-        DrawRect(c, fx, fy, 0.0f, fw, fh, ul, 0.0f, ur, 1.0f);
+        DrawRect(draw_color, fx, fy, 0.0f, fw, fh, ul, 0.0f, ur, 1.0f);
         SwapTexLodBias(old);
     }
 }

@@ -56,10 +56,10 @@ void HandleIdentityClear(int slot, int cleared);
 int ParseOptionsFile(const char* name, int quiet, int section);
 const char* GetSectionName(int section);
 int FindOrCreateOptionItem(OptItem** out, int section, const char* name);
-void SetOptionString(int section, const char* name, const char* s);
-bool ParseOptionBool(const char* s);
-s32 ParseOptionInt(const char* s);
-f32 ParseOptionFloat(const char* s);
+void SetOptionString(int section, const char* name, const char* text);
+bool ParseOptionBool(const char* text);
+s32 ParseOptionInt(const char* text);
+f32 ParseOptionFloat(const char* text);
 }
 
 
@@ -111,60 +111,60 @@ void CheckForLeakedCallbacks(void) {
     gOptionsFilePtr = 0;
 }
 
-void GetOrSetOptionFloat(int section, const char* name, f32* v) {
+void GetOrSetOptionFloat(int section, const char* name, f32* setting) {
     OptItem* it;
     if (FindOrCreateOptionItem(&it, section, name)) {
-        *v = it->value.f;
+        *setting = it->value.f;
     } else {
-        SetOptionFloatValue(section, name, *v);
+        SetOptionFloatValue(section, name, *setting);
     }
 }
 
-void SetOptionFloatValue(int section, const char* name, f32 v) {
+void SetOptionFloatValue(int section, const char* name, f32 setting) {
     OptItem* it;
     FindOrCreateOptionItem(&it, section, name);
-    it->value.f = v;
-    it->value.i = (int)v;
-    it->value.b = 0.0f != v;
-    sprintf(it->value.s, "%f", v);
+    it->value.f = setting;
+    it->value.i = (int)setting;
+    it->value.b = 0.0f != setting;
+    sprintf(it->value.s, "%f", setting);
     it->type = 4;
 }
 
-void SyncOptionInt(int section, const char* name, s32* v) {
+void SyncOptionInt(int section, const char* name, s32* setting) {
     OptItem* it;
     if (FindOrCreateOptionItem(&it, section, name)) {
-        *v = it->value.i;
+        *setting = it->value.i;
     } else {
-        SetOptionInt(section, name, *v);
+        SetOptionInt(section, name, *setting);
     }
 }
 
-void SetOptionInt(int section, const char* name, s32 v) {
+void SetOptionInt(int section, const char* name, s32 setting) {
     OptItem* it;
     FindOrCreateOptionItem(&it, section, name);
-    it->value.i = v;
-    it->value.f = v;
-    it->value.b = v != 0;
-    sprintf(it->value.s, "%d", v);
+    it->value.i = setting;
+    it->value.f = setting;
+    it->value.b = setting != 0;
+    sprintf(it->value.s, "%d", setting);
     it->type = 2;
 }
 
-void SyncOptionBool(int section, const char* name, bool* v) {
+void SyncOptionBool(int section, const char* name, bool* setting) {
     OptItem* it;
     if (FindOrCreateOptionItem(&it, section, name)) {
-        *v = it->value.b;
+        *setting = it->value.b;
     } else {
-        SetOptionBooleanValue(section, name, *v);
+        SetOptionBooleanValue(section, name, *setting);
     }
 }
 
-void SetOptionBooleanValue(int section, const char* name, bool v) {
+void SetOptionBooleanValue(int section, const char* name, bool setting) {
     OptItem* it;
     FindOrCreateOptionItem(&it, section, name);
-    it->value.b = v;
-    it->value.i = v;
-    it->value.f = v;
-    strcpy(it->value.s, v ? "yes" : "no");
+    it->value.b = setting;
+    it->value.i = setting;
+    it->value.f = setting;
+    strcpy(it->value.s, setting ? "yes" : "no");
     it->type = 1;
 }
 
@@ -178,17 +178,17 @@ void LoadOptionString(int section, const char* name, char* buf, int size) {
     }
 }
 
-void SetOptionString(int section, const char* name, const char* s) {
+void SetOptionString(int section, const char* name, const char* text) {
     OptItem* it;
     FindOrCreateOptionItem(&it, section, name);
-    strncpy(it->value.s, s, sizeof(it->value.s));
+    strncpy(it->value.s, text, sizeof(it->value.s));
     it->value.s[sizeof(it->value.s) - 1] = 0;
     it->value.i = ParseOptionInt(it->value.s);
     it->value.f = ParseOptionFloat(it->value.s);
     it->value.b = ParseOptionBool(it->value.s);
     it->type = 3;
-    if (strlen(s) > 15) {
-        DebugPrint("OPTIONS WARNING: truncating \"%s\" ->\"%s\"", s, it->value.s);
+    if (strlen(text) > 15) {
+        DebugPrint("OPTIONS WARNING: truncating \"%s\" ->\"%s\"", text, it->value.s);
     }
 }
 
@@ -232,35 +232,35 @@ int CompareOptionItems(const void* a, const void* b) {
 
 void SortOptionItems(void) { qsort(gOptionsFilePtr->items, gOptionsFilePtr->count, sizeof(OptItem), CompareOptionItems); }
 
-const char* SkipWhitespace(const char* s) {
-    while (*s && isspace(*s)) {
-        s++;
+const char* SkipWhitespace(const char* text) {
+    while (*text && isspace(*text)) {
+        text++;
     }
-    return s;
+    return text;
 }
 
-bool ParseOptionBool(const char* s) {
-    s = SkipWhitespace(s);
-    if (isdigit(*s)) {
-        return atoi(s) != 0;
+bool ParseOptionBool(const char* text) {
+    text = SkipWhitespace(text);
+    if (isdigit(*text)) {
+        return atoi(text) != 0;
     }
-    return !strcasecmp(s, "yes");
+    return !strcasecmp(text, "yes");
 }
 
-s32 ParseOptionInt(const char* s) {
-    s = SkipWhitespace(s);
-    if (isdigit(*s) || *s == '-') {
-        return atoi(s);
+s32 ParseOptionInt(const char* text) {
+    text = SkipWhitespace(text);
+    if (isdigit(*text) || *text == '-') {
+        return atoi(text);
     }
-    return ParseOptionBool(s);
+    return ParseOptionBool(text);
 }
 
-f32 ParseOptionFloat(const char* s) {
-    s = SkipWhitespace(s);
-    if (isdigit(*s) || *s == '-' || *s == '.') {
-        return atof(s);
+f32 ParseOptionFloat(const char* text) {
+    text = SkipWhitespace(text);
+    if (isdigit(*text) || *text == '-' || *text == '.') {
+        return atof(text);
     }
-    return ParseOptionBool(s);
+    return ParseOptionBool(text);
 }
 
 int ReadOptionsLine(const char** pp, s32 avail, char* buf, s32 size) {

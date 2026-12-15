@@ -213,9 +213,9 @@ void ResetOverlays(void) {
 
 void Overlay::Reset(void) {}
 
-void DrawScoreOverlays(int a, int b) {
-    gStandardOverlays[0]->Draw(a, b);
-    gStandardOverlays[2]->Draw(a, b);
+void DrawScoreOverlays(int view, int score) {
+    gStandardOverlays[0]->Draw(view, score);
+    gStandardOverlays[2]->Draw(view, score);
 }
 
 void DrawOverheatOverlay(int player) {

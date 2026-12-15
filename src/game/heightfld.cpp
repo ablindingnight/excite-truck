@@ -105,7 +105,7 @@ s32 gGroundTileOriginZ;              // tile origin z
 u8 gHeightFieldLoaded;               // loaded
 s32 gHeightDeformCount[2];           // deform count
 
-static inline GTile* TileAt(GroundHeader* g, int tx, int tz) {
+static inline GTile* TileAt(GroundHeader* ground, int tx, int tz) {
     int ix = tx - gGroundTileOriginX;
     int iz = tz - gGroundTileOriginZ;
     if (ix < 0 || iz < 0) {
@@ -118,13 +118,13 @@ static inline GTile* TileAt(GroundHeader* g, int tx, int tz) {
     if (i == 0xFFFF) {
         return 0;
     }
-    return &g->tiles[i];
+    return &ground->tiles[i];
 }
 
 extern "C" int SampleFakeHeightfield(int x, int z, f32* out, s32* mat, u16* unused);
 
 // TileH: name unproven.
-static inline u16 TileH(const GTile* t, int lx, int lz) { return t->h[lx][lz]; }
+static inline u16 TileH(const GTile* t, int local_x, int local_z) { return t->h[local_x][local_z]; }
 
 static inline int Sample(int x, int z, f32* out, s32* mat, u16* unused) {
     if (x < 0 || z < 0) {
@@ -136,38 +136,38 @@ static inline int Sample(int x, int z, f32* out, s32* mat, u16* unused) {
     }
     int tx = x / 32;
     int tz = z / 32;
-    int lx = x - tx * 32;
-    int lz = z - tz * 32;
+    int local_x = x - tx * 32;
+    int local_z = z - tz * 32;
     GTile* t = TileAt(g, tx, tz);
     if (!t) {
         return 0;
     }
-    f32 h = t->base + t->scale * TileH(t, lx, lz);
-    s32 li = t->layer;
-    if (li >= 0) {
+    f32 h = t->base + t->scale * TileH(t, local_x, local_z);
+    s32 layer_index = t->layer;
+    if (layer_index >= 0) {
         GroundHeader* gg = gTrackGround;
-        for (GLayer* l = &gg->layers[li]; l; l = l->next >= 0 ? &gg->layers[l->next] : 0) {
-            f32 v = l->scale * l->h[lx][lz];
+        for (GLayer* l = &gg->layers[layer_index]; l; l = l->next >= 0 ? &gg->layers[l->next] : 0) {
+            f32 v = l->scale * l->h[local_x][local_z];
             h += gHeightMorphWeights[l->weight] * (l->base + v);
         }
     }
-    u8* r = g->runs + t->rows[lz];
+    u8* run = g->runs + t->rows[local_z];
     int n = 0;
-    int m;
+    int material;
     for (;;) {
         // PROVISIONAL: run-length local ownership and spelling.
-        u8 span = r[1];
-        if (n + span > lx) {
-            m = r[0];
+        u8 span = run[1];
+        if (n + span > local_x) {
+            material = run[0];
             break;
         }
         n += span;
-        r += 2;
+        run += 2;
     }
-    if (m != 0xFF) {
+    if (material != 0xFF) {
         *out = h;
         if (mat) {
-            *mat = m;
+            *mat = material;
         }
         return 1;
     }
@@ -226,10 +226,10 @@ int SampleFakeHeightfield(int x, int z, f32* out, s32* mat, u16* unused) {
 }
 
 /* Helper name unproven */
-static inline f32 SplineP(const f32* p, int s, f32 t) {
+static inline f32 SplineP(const f32* p, int stride, f32 t) {
     f32 d, t2, t3, p3, p2, p1, p0, k, m1, m2, c3, c2;
     k = 0.5f;
-    p2 = p[s * 2]; p0 = p[0]; p1 = p[s]; p3 = p[s * 3];
+    p2 = p[stride * 2]; p0 = p[0]; p1 = p[stride]; p3 = p[stride * 3];
     d = p2 - p1;
     t2 = t * t;
     t3 = t2 * t;
@@ -249,10 +249,10 @@ f32 EvalHeightPatch(const f32 g[4][4], f32 fx, f32 fz) {
 }
 
 /* Helper name unproven */
-static inline f32 SplinePD(const f32* p, int s, f32 t, f32* deriv) {
+static inline f32 SplinePD(const f32* p, int stride, f32 t, f32* deriv) {
     f32 d, t2, t3, p3, p2, p1, p0, k, m1, m2, c3, c2;
     k = 0.5f;
-    p2 = p[s * 2]; p0 = p[0]; p1 = p[s]; p3 = p[s * 3];
+    p2 = p[stride * 2]; p0 = p[0]; p1 = p[stride]; p3 = p[stride * 3];
     d = p2 - p1;
     t2 = Sq(t);
     t3 = HeightCube(t);
@@ -271,10 +271,10 @@ static inline f32 SplinePD(const f32* p, int s, f32 t, f32* deriv) {
 
 
 // PROVISIONAL: complete signed X/Z normal query; name/API unproven.
-static inline f32 HeightNormalXZ(const f32* p, int s, f32 t, const f32& zSlope, f32& normalZ) {
+static inline f32 HeightNormalXZ(const f32* p, int stride, f32 t, const f32& zSlope, f32& normalZ) {
     f32 d, t2, t3, p3, p2, p1, p0, k, m1, m2, c3, c2;
     k = 0.5f;
-    p2 = p[s * 2]; p0 = p[0]; p1 = p[s]; p3 = p[s * 3];
+    p2 = p[stride * 2]; p0 = p[0]; p1 = p[stride]; p3 = p[stride * 3];
     d = p2 - p1;
     t2 = t * t;
     t3 = t2 * t;
@@ -330,24 +330,24 @@ f32 EvalSplineHeightNormal(const f32 g[4][4], ValVec3* normal, f32 fx, f32 fz) {
 }
 
 int SampleHeightPatch(int x, int z, f32* out, s32* mat, u16* unused, ValVec3* normal, f32 fx, f32 fz) {
-    f32 h0;
-    if (!Sample(x, z, &h0, mat, unused) && !Sample(x + 1, z, &h0, mat, unused) && !Sample(x, z + 1, &h0, mat, unused) &&
-        !Sample(x + 1, z + 1, &h0, mat, unused)) {
+    f32 fallback_height;
+    if (!Sample(x, z, &fallback_height, mat, unused) && !Sample(x + 1, z, &fallback_height, mat, unused) && !Sample(x, z + 1, &fallback_height, mat, unused) &&
+        !Sample(x + 1, z + 1, &fallback_height, mat, unused)) {
         return 0;
     }
-    f32 g[4][4];
+    f32 height_grid[4][4];
     for (int j = 0; j < 4; j++) {
         int i;
         for (i = 0; i < 4; i++) {
-            if (!Sample(x + i - 1, z + j - 1, &g[i][j], 0, 0)) {
-                g[i][j] = h0;
+            if (!Sample(x + i - 1, z + j - 1, &height_grid[i][j], 0, 0)) {
+                height_grid[i][j] = fallback_height;
             }
         }
     }
     if (normal) {
-        *out = EvalSplineHeightNormal(g, normal, fx, fz);
+        *out = EvalSplineHeightNormal(height_grid, normal, fx, fz);
     } else {
-        *out = EvalHeightPatch(g, fx, fz);
+        *out = EvalHeightPatch(height_grid, fx, fz);
     }
     return 1;
 }
@@ -535,12 +535,12 @@ int ProjectToGround(u16* flags, const ValVec3* in, ValVec3* out, ValVec3* normal
         *flags = 0;
     }
     f32 h;
-    s32 m = 0xFF;
+    s32 material = 0xFF;
     f32 x = in->x;
     f32 z = in->z;
-    if (QueryGroundAtWorldPos(&h, &m, flags, normal, x, z)) {
+    if (QueryGroundAtWorldPos(&h, &material, flags, normal, x, z)) {
         if (mat) {
-            *mat = m;
+            *mat = material;
         }
         out->Set(in->x, h, in->z);
         return 1;
@@ -639,8 +639,8 @@ f32 GetHeightfieldHeight(ValVec3* normal, f32 x, f32 z) {
 
 
 void AddHeightDeform(f32* out, int fixed, f32 x, f32 z) {
-    Deform* d = &gHeightDeforms[gHeightDeformCount[0]++];
-    d->out = out;
+    Deform* deform = &gHeightDeforms[gHeightDeformCount[0]++];
+    deform->out = out;
     f32 base = GetTerrainHeightOrDefault(x, z);
     f32 saved[75];
     for (int i = 0; i < 75; i++) {
@@ -652,10 +652,10 @@ void AddHeightDeform(f32* out, int fixed, f32 x, f32 z) {
         base = h0;
     }
     int n = 0;
-    d->base = h0 + (*out - base);
+    deform->base = h0 + (*out - base);
     for (int i = 0; i < 3; i++) {
-        d->terms[i].weight = 0;
-        d->terms[i].k = 0.0f;
+        deform->terms[i].weight = 0;
+        deform->terms[i].k = 0.0f;
     }
     for (int i = 0; i < 75; i++) {
         gHeightMorphWeights[i] = 1.0f;
@@ -665,18 +665,18 @@ void AddHeightDeform(f32* out, int fixed, f32 x, f32 z) {
                 int k = -1;
                 f32 m = 0.0f;
                 for (int j = 0; j < 3; j++) {
-                    if (k < 0 || (f32)AbsD(d->terms[j].k) < (f32)AbsD(m)) {
+                    if (k < 0 || (f32)AbsD(deform->terms[j].k) < (f32)AbsD(m)) {
                         k = j;
-                        m = d->terms[j].k;
+                        m = deform->terms[j].k;
                     }
                 }
-                if (FAbs(d->terms[k].k) < FAbs(dh)) {
-                    d->terms[k].k = dh;
-                    d->terms[k].weight = i;
+                if (FAbs(deform->terms[k].k) < FAbs(dh)) {
+                    deform->terms[k].k = dh;
+                    deform->terms[k].weight = i;
                 }
             } else if (n < 3) {
-                d->terms[n].weight = i;
-                d->terms[n].k = dh;
+                deform->terms[n].weight = i;
+                deform->terms[n].k = dh;
                 n++;
             }
         }
@@ -687,7 +687,7 @@ void AddHeightDeform(f32* out, int fixed, f32 x, f32 z) {
     }
     int any = 0;
     for (int i = 0; i < 3; i++) {
-        f32 a = AbsD(d->terms[i].k);
+        f32 a = AbsD(deform->terms[i].k);
         if (!(a <= __float_epsilon[0])) {
             any = 1;
         }
@@ -698,13 +698,13 @@ void AddHeightDeform(f32* out, int fixed, f32 x, f32 z) {
 }
 
 void ApplyHeightDeforms(void) {
-    Deform* d = gHeightDeforms;
-    for (int i = 0; i < gHeightDeformCount[0]; i++, d++) {
-        f32 v = d->base;
+    Deform* deform = gHeightDeforms;
+    for (int i = 0; i < gHeightDeformCount[0]; i++, deform++) {
+        f32 height = deform->base;
         for (int j = 0; j < 3; j++) {
-            v += d->terms[j].k * gHeightMorphWeights[d->terms[j].weight];
+            height += deform->terms[j].k * gHeightMorphWeights[deform->terms[j].weight];
         }
-        *d->out = v;
+        *deform->out = height;
     }
 }
 
@@ -722,7 +722,7 @@ f32 GetUndeformedGroundHeight(f32 x, f32 z) {
     return h;
 }
 
-int FindGroundLayersAt(void* q, f32 x, f32 z, int* out, f32 thr, int max) {
+int FindGroundLayersAt(void* q, f32 x, f32 z, int* out, f32 min_height, int capacity) {
     GroundHeader* g = gTrackGround;
     if (!g->tiled) {
         return 0;
@@ -747,7 +747,7 @@ int FindGroundLayersAt(void* q, f32 x, f32 z, int* out, f32 thr, int max) {
     if (li >= 0) {
         GLayer* l = &gTrackGround->layers[li];
         for (;;) {
-            if ((f32)__fabs(l->base + l->scale * l->h[lx][lz]) > thr && n < max) {
+            if ((f32)__fabs(l->base + l->scale * l->h[lx][lz]) > min_height && n < capacity) {
                 out[n++] = l->weight;
             }
             if (l->next < 0) {
@@ -784,8 +784,8 @@ f32 GetTerrainMorphSpeedAt(void* q, f32 x, f32 z) {  // q: the caller passes bod
     if (li >= 0) {
         GLayer* l = &gTrackGround->layers[li];
         for (;;) {
-            f32 v = l->base + l->scale * l->h[lx][lz];
-            h += v * gHeightMorphSpeeds[l->weight];
+            f32 layer_height = l->base + l->scale * l->h[lx][lz];
+            h += layer_height * gHeightMorphSpeeds[l->weight];
             if (l->next < 0) {
                 break;
             }

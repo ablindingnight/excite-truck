@@ -99,7 +99,7 @@ public:
     ~UniformFabricMan(void);
     void Update(void* ctx);
     void Draw(void);
-    void Add(Quad* q, void* tex, ValueNode* node, s32 id);
+    void Add(Quad* quad, void* tex, ValueNode* node, s32 id);
 
     Fabric fabrics[32];  // offset 0x0
     s32 count;           // offset 0x900
@@ -111,7 +111,7 @@ public:
     ~NonUniformFabricMan(void);
     void Update(void* ctx);
     void Draw(void);
-    void Add(Quad* q, void* tex, ValueNode* node, s32 id);
+    void Add(Quad* quad, void* tex, ValueNode* node, s32 id);
 
     WindFabric fabrics[8];  // offset 0x0
     s32 count;              // offset 0x2A0
@@ -123,7 +123,7 @@ public:
     ~ManualFabricMan(void);
     void Update(void);
     void Draw(void);
-    void Add(ValueNode* node, RMtx* m);
+    void Add(ValueNode* node, RMtx* frame);
 
     Fabric fabrics[4];  // offset 0x0
     s32 count;          // offset 0x120
@@ -152,10 +152,10 @@ public:
 class FabricTMH : public TrackMod {
 public:
     virtual ~FabricTMH(void);
-    virtual void Swap(TObj* o);
+    virtual void Swap(TObj* track_obj);
     virtual void Init(TObj* o);
     virtual void Draw(TObj* list);
-    virtual void Add(void* scene, const TObj* o, s32 id);
+    virtual void Add(void* scene, const TObj* track_obj, s32 id);
 };
 
 extern "C" {
@@ -217,12 +217,12 @@ void UpdateManualFabric(void) { gManualFabricManager->Update(); }
 
 void DrawManualFabric(void) { gManualFabricManager->Draw(); }
 
-void AddManualFabric(const char* table, RMtx* m) {
+void AddManualFabric(const char* table, RMtx* frame) {
     ValueNode* node = FindTrackEffectNode(table);
     if (!node) {
         GamePanic("mesh: could not find table %s", table);
     }
-    gManualFabricManager->Add(node, m);
+    gManualFabricManager->Add(node, frame);
 }
 
 int ValidateAnchorStyle(const char* name) {
@@ -255,14 +255,14 @@ u32 ParseFabricFlags(ValueNode* node) {
 
 /* Helper name unproven: NodePoint (by-value wrapper, CalculateFabricCorner) */
 static inline ValPoint NodePoint(ValueNode* node, const char* k) { return node->GetPoint(k); }
-void CalculateFabricCorner(FabricCorner* out, ValueNode* node, const RMtx* m) {
-    PVec p = node->GetVec3("offset");
+void CalculateFabricCorner(FabricCorner* out, ValueNode* node, const RMtx* frame) {
+    PVec offset = node->GetVec3("offset");
     ValPoint uv = NodePoint(node, "uv");
     ValVec3 c = node->GetVec3Or("color", ValV3(1.0f, 1.0f, 1.0f));
-    MulVecM(&out->pos, &p, &m->rot);
-    out->pos.x += m->pos.x;
-    out->pos.y += m->pos.y;
-    out->pos.z += m->pos.z;
+    MulVecM(&out->pos, &offset, &frame->rot);
+    out->pos.x += frame->pos.x;
+    out->pos.y += frame->pos.y;
+    out->pos.z += frame->pos.z;
     out->u = uv.x;
     out->v = uv.y;
     out->color = ARGB(0xFF, ClampByte(255.0f * c.x), ClampByte(255.0f * c.y), ClampByte(255.0f * c.z));
@@ -276,27 +276,27 @@ int GetBase64Value(ValueNode* node, const char* key, f32* out, int size) {
     return r;
 }
 
-void ValidateAndSetupQuadCorners(Quad* q, ValueNode* node, const RMtx* m) {
+void ValidateAndSetupQuadCorners(Quad* quad, ValueNode* node, const RMtx* frame) {
     if (!node->FindChild("ul") || !node->FindChild("ur") || !node->FindChild("ll") || !node->FindChild("lr")) {
         GamePanic("mesh: table %s is missing corner geometry");
     }
-    CalculateFabricCorner(&q->c[0], node->FindChild("ul"), m);
-    CalculateFabricCorner(&q->c[1], node->FindChild("ur"), m);
-    CalculateFabricCorner(&q->c[2], node->FindChild("ll"), m);
-    CalculateFabricCorner(&q->c[3], node->FindChild("lr"), m);
-    if (!GetBase64Value(node, "col_density", &q->colDensity, 4)) {
-        q->colDensity = 0.6f;
+    CalculateFabricCorner(&quad->c[0], node->FindChild("ul"), frame);
+    CalculateFabricCorner(&quad->c[1], node->FindChild("ur"), frame);
+    CalculateFabricCorner(&quad->c[2], node->FindChild("ll"), frame);
+    CalculateFabricCorner(&quad->c[3], node->FindChild("lr"), frame);
+    if (!GetBase64Value(node, "col_density", &quad->colDensity, 4)) {
+        quad->colDensity = 0.6f;
     }
-    if (!GetBase64Value(node, "row_density", &q->rowDensity, 4)) {
-        q->rowDensity = 0.6f;
+    if (!GetBase64Value(node, "row_density", &quad->rowDensity, 4)) {
+        quad->rowDensity = 0.6f;
     }
 }
 
 // Helper name unproven: one distance constraint between two particles.
-static inline void SetStick(Stick* s, const Vec3Storage* v, int a, int b) {
-    s->a = a;
-    s->b = b;
-    s->rest = PSVECSquareDistance(&v[a], &v[b]);
+static inline void SetStick(Stick* stick, const Vec3Storage* vertices, int a, int b) {
+    stick->a = a;
+    stick->b = b;
+    stick->rest = PSVECSquareDistance(&vertices[a], &vertices[b]);
 }
 // PROVISIONAL: row-base scope and direct endpoint input ownership; exact code does not prove original source.
 void BuildFabricSticks(Fabric* f) {
@@ -305,17 +305,17 @@ void BuildFabricSticks(Fabric* f) {
     n = (f->rows - 1) * f->cols + f->rows * (f->cols - 1);
     s = new ("fabric sticks") Stick[n];
     int k = 0;
-    for (int r = 0; r < f->rows; r++) {
-        int row = r * f->cols;
-        for (int c = 1; c < f->cols; c++) {
-            int b = row + c;
+    for (int row_index = 0; row_index < f->rows; row_index++) {
+        int row = row_index * f->cols;
+        for (int column = 1; column < f->cols; column++) {
+            int b = row + column;
             int a = b - 1;
             SetStick(&s[k++], f->cur, a, b);
         }
     }
-    for (int c = 0; c < f->cols; c++) {
-        for (int r = 1; r < f->rows; r++) {
-            SetStick(&s[k++], f->cur, c + (r - 1) * f->cols, c + r * f->cols);
+    for (int column = 0; column < f->cols; column++) {
+        for (int row_index = 1; row_index < f->rows; row_index++) {
+            SetStick(&s[k++], f->cur, column + (row_index - 1) * f->cols, column + row_index * f->cols);
         }
     }
     f->sticks = s;
@@ -323,11 +323,11 @@ void BuildFabricSticks(Fabric* f) {
 }
 
 // PROVISIONAL: indexed point component ownership; helper name/type/layout remain unproven.
-static inline void SetAnchor(Anchor* a, const Vec3Storage* v, int i) {
-    a->index = i;
-    a->pos.x = v[i].x;
-    a->pos.y = v[i].y;
-    a->pos.z = v[i].z;
+static inline void SetAnchor(Anchor* anchor, const Vec3Storage* vertices, int vertex_index) {
+    anchor->index = vertex_index;
+    anchor->pos.x = vertices[vertex_index].x;
+    anchor->pos.y = vertices[vertex_index].y;
+    anchor->pos.z = vertices[vertex_index].z;
 }
 
 /* Helper name unproven */
@@ -432,7 +432,7 @@ static inline void LerpVert2(DrawVert* out, const DrawVert& a, const DrawVert& b
 
 // PROVISIONAL: direct position values and row-position construction order; original ownership unproven.
 // PROVISIONAL: row vector declarations own storage before draw locals; source scopes unproven.
-extern "C" void AllocFabricVerts(Fabric* f, const Quad* q) {
+extern "C" void AllocFabricVerts(Fabric* f, const Quad* quad) {
     int n = f->rows * f->cols;
     int r;
     f->verts = new ("fabric verts") Vec3Storage[n * 2];
@@ -443,28 +443,28 @@ extern "C" void AllocFabricVerts(Fabric* f, const Quad* q) {
     for (r = 0; r < f->rows; r++) {
         f32 t = (f32)r / (f32)(f->rows - 1);
         int c;
-        const ValV3 lp(Lerp(q->c[0].pos.x,q->c[2].pos.x,t), Lerp(q->c[0].pos.y,q->c[2].pos.y,t), Lerp(q->c[0].pos.z,q->c[2].pos.z,t));
-        const ValV3 rp(Lerp(q->c[1].pos.x,q->c[3].pos.x,t), Lerp(q->c[1].pos.y,q->c[3].pos.y,t), Lerp(q->c[1].pos.z,q->c[3].pos.z,t));
-        DrawVert ld;
-        DrawVert rd;
-        LerpVert(&ld, q->c[0], q->c[2], t);
-        LerpVert(&rd, q->c[1], q->c[3], t);
+        const ValV3 lp(Lerp(quad->c[0].pos.x,quad->c[2].pos.x,t), Lerp(quad->c[0].pos.y,quad->c[2].pos.y,t), Lerp(quad->c[0].pos.z,quad->c[2].pos.z,t));
+        const ValV3 rp(Lerp(quad->c[1].pos.x,quad->c[3].pos.x,t), Lerp(quad->c[1].pos.y,quad->c[3].pos.y,t), Lerp(quad->c[1].pos.z,quad->c[3].pos.z,t));
+        DrawVert left_draw;
+        DrawVert right_draw;
+        LerpVert(&left_draw, quad->c[0], quad->c[2], t);
+        LerpVert(&right_draw, quad->c[1], quad->c[3], t);
         for (c = 0; c < f->cols; c++) {
             f32 s = (f32)c / (f32)(f->cols - 1);
             int i = r * f->cols + c;
             ValV3 p(Lerp(lp.x,rp.x,s), Lerp(lp.y,rp.y,s), Lerp(lp.z,rp.z,s));
-            Vec3Storage* pv = &f->prev[i];
-            *(PVec*)pv = p;
-            f->cur[i] = *pv;
-            LerpVert2(&f->draw[i], ld, rd, s);
+            Vec3Storage* prev_vertex = &f->prev[i];
+            *(PVec*)prev_vertex = p;
+            f->cur[i] = *prev_vertex;
+            LerpVert2(&f->draw[i], left_draw, right_draw, s);
         }
     }
 }
 
 extern "C" {
 
-void InitFabric(Fabric* f, const Quad* q, const char* tex, int style, u32 flags) {
-    f32 w = PSVECDistance(&q->c[2].pos, &q->c[3].pos);
+void InitFabric(Fabric* f, const Quad* quad, const char* tex, int style, u32 flags) {
+    f32 w = PSVECDistance(&quad->c[2].pos, &quad->c[3].pos);
     f32 h;
     f32 d;
     f32 umin;
@@ -472,12 +472,12 @@ void InitFabric(Fabric* f, const Quad* q, const char* tex, int style, u32 flags)
     f32 vmin;
     f32 vmax;
     f32 span;
-    d = PSVECDistance(&q->c[0].pos, &q->c[1].pos);
+    d = PSVECDistance(&quad->c[0].pos, &quad->c[1].pos);
     if (d > w) {
         w = d;
     }
-    h = PSVECDistance(&q->c[1].pos, &q->c[3].pos);
-    d = PSVECDistance(&q->c[0].pos, &q->c[2].pos);
+    h = PSVECDistance(&quad->c[1].pos, &quad->c[3].pos);
+    d = PSVECDistance(&quad->c[0].pos, &quad->c[2].pos);
     if (d > h) {
         h = d;
     }
@@ -485,20 +485,20 @@ void InitFabric(Fabric* f, const Quad* q, const char* tex, int style, u32 flags)
         f->cols = 2;
         f->rows = 2;
     } else if (!(flags & 1)) {
-        f->cols = ClampI((int)(w * q->colDensity), 2, 8);
-        f->rows = ClampI((int)(h * q->rowDensity), 2, 4);
+        f->cols = ClampI((int)(w * quad->colDensity), 2, 8);
+        f->rows = ClampI((int)(h * quad->rowDensity), 2, 4);
     } else {
-        f->cols = ClampI((int)(3.0f * (w * q->colDensity)), 2, 8);
-        f->rows = ClampI((int)(3.0f * (h * q->rowDensity)), 2, 4);
+        f->cols = ClampI((int)(3.0f * (w * quad->colDensity)), 2, 8);
+        f->rows = ClampI((int)(3.0f * (h * quad->rowDensity)), 2, 4);
     }
-    umin = MinF(q->c[0].u, MinF(q->c[1].u, MinF(q->c[2].u, q->c[3].u)));
-    umax = MaxF(q->c[0].u, MaxF(q->c[1].u, MaxF(q->c[2].u, q->c[3].u)));
-    vmin = MinF(q->c[0].v, MinF(q->c[1].v, MinF(q->c[2].v, q->c[3].v)));
-    vmax = MaxF(q->c[0].v, MaxF(q->c[1].v, MaxF(q->c[2].v, q->c[3].v)));
+    umin = MinF(quad->c[0].u, MinF(quad->c[1].u, MinF(quad->c[2].u, quad->c[3].u)));
+    umax = MaxF(quad->c[0].u, MaxF(quad->c[1].u, MaxF(quad->c[2].u, quad->c[3].u)));
+    vmin = MinF(quad->c[0].v, MinF(quad->c[1].v, MinF(quad->c[2].v, quad->c[3].v)));
+    vmax = MaxF(quad->c[0].v, MaxF(quad->c[1].v, MaxF(quad->c[2].v, quad->c[3].v)));
     f->tex = LoadTextureByName(tex, 0);
     span = MaxF(AbsD(umax - umin), AbsD(vmax - vmin));
     f->lod = log2(span / MaxF(w, h));
-    AllocFabricVerts(f, q);
+    AllocFabricVerts(f, quad);
     BuildFabricSticks(f);
     InitializeFabricAnchors(f, style);
 }
@@ -519,8 +519,8 @@ void DeleteFabricResources(Fabric* f) {
 void IntegrateFabric(Fabric* f, const PVec* force, f32 drag) {
     f32 k1;
     PVec a;
-    Vec3Storage* c;
-    Vec3Storage* p;
+    Vec3Storage* cur_vertex;
+    Vec3Storage* prev_vertex;
     PVec t;
     f32 k2;
     int i;
@@ -528,20 +528,20 @@ void IntegrateFabric(Fabric* f, const PVec* force, f32 drag) {
     k1 = 2.0f - drag;
     TScale(&a, force, (1.0f / 60.0f) * (1.0f / 60.0f));
     for (i = 0; i < f->count; i++) {
-        Vec3Storage* c;
-        c = &f->cur[i];
-        p = &f->prev[i];
-        t.x = a.x + c->x * k1;
-        t.y = a.y + c->y * k1;
-        t.z = a.z + c->z * k1;
-        p->x = t.x + p->x * k2;
-        p->y = t.y + p->y * k2;
-        p->z = t.z + p->z * k2;
+        Vec3Storage* cur_vertex;
+        cur_vertex = &f->cur[i];
+        prev_vertex = &f->prev[i];
+        t.x = a.x + cur_vertex->x * k1;
+        t.y = a.y + cur_vertex->y * k1;
+        t.z = a.z + cur_vertex->z * k1;
+        prev_vertex->x = t.x + prev_vertex->x * k2;
+        prev_vertex->y = t.y + prev_vertex->y * k2;
+        prev_vertex->z = t.z + prev_vertex->z * k2;
     }
     {
-        c = f->cur;
+        cur_vertex = f->cur;
         f->cur = f->prev;
-        f->prev = c;
+        f->prev = cur_vertex;
     }
 }
 
@@ -553,17 +553,17 @@ void IntegrateFabricVerlet(Fabric* f, const PVec* forces, f32 drag) {
     PVec t;
     int i;
     for (i = 0; i < f->count; i++, forces++) {
-        Vec3Storage* p;
-        Vec3Storage* c = &f->cur[i];
-        p = &f->prev[i];
-        TScale(&t, c, k1);
-        TAddSTo(&t, p, k2);
-        TAddS(p, &t, forces, step);
+        Vec3Storage* prev_vertex;
+        Vec3Storage* cur_vertex = &f->cur[i];
+        prev_vertex = &f->prev[i];
+        TScale(&t, cur_vertex, k1);
+        TAddSTo(&t, prev_vertex, k2);
+        TAddS(prev_vertex, &t, forces, step);
     }
     {
-        Vec3Storage* c = f->cur;
+        Vec3Storage* cur_vertex = f->cur;
         f->cur = f->prev;
-        f->prev = c;
+        f->prev = cur_vertex;
     }
 }
 
@@ -573,39 +573,39 @@ void RelaxFabricSticks(Fabric* f) {
     f32 negativeHalf = -0.5f;
     int i;
     for (i = 0; i < f->numSticks; i++) {
-        Stick* s = &f->sticks[i];
-        Vec3Storage* a = &f->cur[s->a];
-        Vec3Storage* b = &f->cur[s->b];
+        Stick* stick = &f->sticks[i];
+        Vec3Storage* first_vertex = &f->cur[stick->a];
+        Vec3Storage* second_vertex = &f->cur[stick->b];
         PVec d;
         f32 k;
         f32 kb;
         f32 ka;
-        d.x = b->x - a->x;
-        d.y = b->y - a->y;
-        d.z = b->z - a->z;
-        k = half - s->rest / (s->rest + PSVECDotProduct(&d, &d));
+        d.x = second_vertex->x - first_vertex->x;
+        d.y = second_vertex->y - first_vertex->y;
+        d.z = second_vertex->z - first_vertex->z;
+        k = half - stick->rest / (stick->rest + PSVECDotProduct(&d, &d));
         ka = half * k;
         kb = negativeHalf * k;
         dx = d.x;
-        a->x += dx * ka;
-        a->y += d.y * ka;
-        a->z += d.z * ka;
-        b->x += d.x * kb;
-        b->y += d.y * kb;
-        b->z += d.z * kb;
+        first_vertex->x += dx * ka;
+        first_vertex->y += d.y * ka;
+        first_vertex->z += d.z * ka;
+        second_vertex->x += d.x * kb;
+        second_vertex->y += d.y * kb;
+        second_vertex->z += d.z * kb;
     }
 }
 
 void UpdateFabricAnchors(Fabric* f) {
     int i;
     for (i = 0; i < f->numAnchors; i++) {
-        Anchor* a = &f->anchors[i];
-        f->cur[a->index].Set(a->pos);
+        Anchor* anchor = &f->anchors[i];
+        f->cur[anchor->index].Set(anchor->pos);
     }
 }
 
 void GenerateFabricForces(PVec* out, int n, f32 gravity, f32 wind, const PVec* random) {
-    f32 s = 0.0f;
+    f32 wind_speed = 0.0f;
     PVec dir;
     f32 wx;
     f32 wy;
@@ -614,14 +614,14 @@ void GenerateFabricForces(PVec* out, int n, f32 gravity, f32 wind, const PVec* r
     f32 ry;
     f32 rz;
     int i;
-    GetWind(&dir, &s);
-    s *= wind;
-    wx = dir.x * s;
-    wy = dir.y * s - gravity;
-    wz = dir.z * s;
-    rx = random->x * s;
-    ry = random->y * s;
-    rz = random->z * s;
+    GetWind(&dir, &wind_speed);
+    wind_speed *= wind;
+    wx = dir.x * wind_speed;
+    wy = dir.y * wind_speed - gravity;
+    wz = dir.z * wind_speed;
+    rx = random->x * wind_speed;
+    ry = random->y * wind_speed;
+    rz = random->z * wind_speed;
     for (i = 0; i < n; i++, out++) {
         out->x = wx + EfxRandomFloat(-rx, rx);
         out->y = wy + EfxRandomFloat(-ry, ry);
@@ -630,24 +630,24 @@ void GenerateFabricForces(PVec* out, int n, f32 gravity, f32 wind, const PVec* r
 }
 
 // Helper name unproven. Submit one vertex of the strip.
-static inline void SubmitVertex(const DrawVert& vertex, const Vec3Storage& position, int c) {
+static inline void SubmitVertex(const DrawVert& vertex, const Vec3Storage& position, int column) {
     const f32 v = vertex.v;
     const f32 u = vertex.u;
-    AddStripDrawVertex(position.x, position.y, position.z, u, v, vertex.color, c > 0);
+    AddStripDrawVertex(position.x, position.y, position.z, u, v, vertex.color, column > 0);
 }
 
 void DrawFabricMesh(const Fabric* f) {
     f32 old = SwapTexLodBias(f->lod);
     BeginTexturedDrawWorld(f->tex);
     if (BeginStripDraw((f->rows - 1) * (f->cols * 2))) {
-        int r;
-        for (r = 1; r < f->rows; r++) {
-            int c;
-            for (c = 0; c < f->cols; c++) {
-                int i = c + (r - 1) * f->cols;
-                SubmitVertex(f->draw[i], f->cur[i], c);
-                i = c + r * f->cols;
-                SubmitVertex(f->draw[i], f->cur[i], c);
+        int row_index;
+        for (row_index = 1; row_index < f->rows; row_index++) {
+            int column;
+            for (column = 0; column < f->cols; column++) {
+                int i = column + (row_index - 1) * f->cols;
+                SubmitVertex(f->draw[i], f->cur[i], column);
+                i = column + row_index * f->cols;
+                SubmitVertex(f->draw[i], f->cur[i], column);
             }
         }
         EndStripDraw();
@@ -706,7 +706,7 @@ void UniformFabricMan::Draw(void) {
     }
 }
 
-void UniformFabricMan::Add(Quad* q, void* tex, ValueNode* node, s32 id) {
+void UniformFabricMan::Add(Quad* quad, void* tex, ValueNode* node, s32 id) {
     Fabric* f;
     int style;
     if (count >= 32) {
@@ -714,7 +714,7 @@ void UniformFabricMan::Add(Quad* q, void* tex, ValueNode* node, s32 id) {
     }
     f = &fabrics[count];
     style = ValidateAnchorStyle(node->GetValue("anchor"));
-    InitFabric(f, q, (const char*)tex, style, ParseFabricFlags(node));
+    InitFabric(f, quad, (const char*)tex, style, ParseFabricFlags(node));
     f->id = id;
     f->visible = 1;
     f->gravity = 9.81f * node->GetFloat("gravity");
@@ -761,7 +761,7 @@ void NonUniformFabricMan::Draw(void) {
     }
 }
 
-void NonUniformFabricMan::Add(Quad* q, void* tex, ValueNode* node, s32 id) {
+void NonUniformFabricMan::Add(Quad* quad, void* tex, ValueNode* node, s32 id) {
     WindFabric* f;
     int style;
     if (count >= 8) {
@@ -769,7 +769,7 @@ void NonUniformFabricMan::Add(Quad* q, void* tex, ValueNode* node, s32 id) {
     }
     f = &fabrics[count];
     style = ValidateAnchorStyle(node->GetValue("anchor"));
-    InitFabric(&f->f, q, (const char*)tex, style, ParseFabricFlags(node));
+    InitFabric(&f->f, quad, (const char*)tex, style, ParseFabricFlags(node));
     f->f.id = id;
     f->f.visible = 1;
     f->f.gravity = 9.81f * node->GetFloat("gravity");
@@ -825,12 +825,12 @@ void ManualFabricMan::Draw(void) {
     }
 }
 
-void ManualFabricMan::Add(ValueNode* node, RMtx* m) {
+void ManualFabricMan::Add(ValueNode* node, RMtx* frame) {
     u32 flags;
     Fabric* f;
     const char* tex;
     int style;
-    Quad q;
+    Quad quad;
     if (count >= 4) {
         GamePanic("mesh: exceeded manual fabric limit");
     }
@@ -841,8 +841,8 @@ void ManualFabricMan::Add(ValueNode* node, RMtx* m) {
     f = &fabrics[count];
     tex = node->GetValue("texture");
     style = ValidateAnchorStyle(node->GetValue("anchor"));
-    ValidateAndSetupQuadCorners(&q, node, m);
-    InitFabric(f, &q, tex, style, flags);
+    ValidateAndSetupQuadCorners(&quad, node, frame);
+    InitFabric(f, &quad, tex, style, flags);
     f->id = -1;
     f->visible = 1;
     f->gravity = 9.81f * node->GetFloat("gravity");
@@ -861,49 +861,49 @@ void NonUniformFabricInst::Draw2(void* ctx) { gNonUniformFabricManager->Draw(); 
 
 extern "C" {
 
-void ReadFabricQuad(Quad* q, const void* data, ValueNode* node) {
+void ReadFabricQuad(Quad* quad, const void* data, ValueNode* node) {
     const FabricData* mesh = (const FabricData*)data;
     const FabricCorner& c0 = mesh->corners[mesh->indices[0]];
-    q->c[0] = c0;
+    quad->c[0] = c0;
     const FabricCorner& c1 = mesh->corners[mesh->indices[1]];
-    q->c[1] = c1;
+    quad->c[1] = c1;
     const FabricCorner& c2 = mesh->corners[mesh->indices[2]];
-    q->c[2] = c2;
-    q->c[3].pos.x = q->c[2].pos.x + q->c[1].pos.x;
-    q->c[3].pos.y = q->c[2].pos.y + q->c[1].pos.y;
-    q->c[3].pos.z = q->c[2].pos.z + q->c[1].pos.z;
-    q->c[3].pos.x -= q->c[0].pos.x;
-    q->c[3].pos.y -= q->c[0].pos.y;
-    q->c[3].pos.z -= q->c[0].pos.z;
-    q->c[3].u = q->c[1].u + q->c[2].u - q->c[0].u;
-    q->c[3].v = q->c[1].v + q->c[2].v - q->c[0].v;
-    q->c[3].color = c1.color;
-    if (!GetBase64Value(node, "col_density", &q->colDensity, 4)) {
-        q->colDensity = 0.6f;
+    quad->c[2] = c2;
+    quad->c[3].pos.x = quad->c[2].pos.x + quad->c[1].pos.x;
+    quad->c[3].pos.y = quad->c[2].pos.y + quad->c[1].pos.y;
+    quad->c[3].pos.z = quad->c[2].pos.z + quad->c[1].pos.z;
+    quad->c[3].pos.x -= quad->c[0].pos.x;
+    quad->c[3].pos.y -= quad->c[0].pos.y;
+    quad->c[3].pos.z -= quad->c[0].pos.z;
+    quad->c[3].u = quad->c[1].u + quad->c[2].u - quad->c[0].u;
+    quad->c[3].v = quad->c[1].v + quad->c[2].v - quad->c[0].v;
+    quad->c[3].color = c1.color;
+    if (!GetBase64Value(node, "col_density", &quad->colDensity, 4)) {
+        quad->colDensity = 0.6f;
     }
-    if (!GetBase64Value(node, "row_density", &q->rowDensity, 4)) {
-        q->rowDensity = 0.6f;
+    if (!GetBase64Value(node, "row_density", &quad->rowDensity, 4)) {
+        quad->rowDensity = 0.6f;
     }
 }
 
-void AddFabricMesh(TObj* o, const void* data, void* scene, s32 id) {
+void AddFabricMesh(TObj* track_obj, const void* data, void* scene, s32 id) {
     ValueNode* node = FindTrackEffectNode((const char*)data);
     void* tex;
-    Quad q;
+    Quad quad;
     if (!node) {
         GamePanic("mesh: could not find table %s", data);
     }
-    tex = GetImageRefName(o->models[1]);
-    ReadFabricQuad(&q, data, node);
+    tex = GetImageRefName(track_obj->models[1]);
+    ReadFabricQuad(&quad, data, node);
     if (!(ParseFabricFlags(node) & 1)) {
-        gUniformFabricManager->Add(&q, tex, node, id);
+        gUniformFabricManager->Add(&quad, tex, node, id);
         if (scene && !gUniformFabricMLO) {
             UniformFabricInst* inst = new ("uniformfabricMLO") UniformFabricInst;
             gUniformFabricMLO = inst;
             AddMListObject(scene, inst);
         }
     } else {
-        gNonUniformFabricManager->Add(&q, tex, node, id);
+        gNonUniformFabricManager->Add(&quad, tex, node, id);
         if (scene && !gNonUniformFabricMLO) {
             NonUniformFabricInst* inst = new ("nonuniformMLO") NonUniformFabricInst;
             gNonUniformFabricMLO = inst;
@@ -913,16 +913,16 @@ void AddFabricMesh(TObj* o, const void* data, void* scene, s32 id) {
 }
 }
 
-void FabricTMH::Swap(TObj* o) {
-    u8* d = (u8*)o;
-    SwapBytesN(d + 0x2C, 16);
-    SwapVectorPairs(d + 0x3C, 3);
-    SwapBytesN(d + 0x84, 12);
+void FabricTMH::Swap(TObj* track_obj) {
+    u8* bytes = (u8*)track_obj;
+    SwapBytesN(bytes + 0x2C, 16);
+    SwapVectorPairs(bytes + 0x3C, 3);
+    SwapBytesN(bytes + 0x84, 12);
 }
 
 void FabricTMH::Init(TObj* o) {}
 
-void FabricTMH::Add(void* scene, const TObj* o, s32 id) { AddFabricMesh(const_cast<TObj*>(o), o->Data(), scene, id); }
+void FabricTMH::Add(void* scene, const TObj* track_obj, s32 id) { AddFabricMesh(const_cast<TObj*>(track_obj), track_obj->Data(), scene, id); }
 
 extern "C" TrackMod* CreateFabricTMH(void) { return new ("FabricTMH") FabricTMH; }
 

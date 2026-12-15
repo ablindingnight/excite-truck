@@ -30,7 +30,7 @@ struct Region;
 extern "C" {
 const char* GetWorldRaceSetup(void);  // track name
 IdealLineRes* LoadIdealLineResource(const char* name);
-void FreeIdealLineResources(IdealLineRes** pr);
+void FreeIdealLineResources(IdealLineRes** line_resource);
 void MapRacingLineToCenterLine(IdealLineRes* a, IdealLineRes* b);
 Region* ParseBoundPoints(ValueNode* node);
 int IsPointInBound(Region* r, f32 x, f32 z);
@@ -38,7 +38,7 @@ RaceCarRec* GetRaceCarRec(int id);
 f32 GetTimeToGreenFlag(void);
 int GetRacerCount(void);
 DeityCar* GetDeityCar(int i);
-V2* FindClosestIdealPoint(V2* p, int a, IdealLineRes* line);  // closest point on a line
+V2* FindClosestIdealPoint(V2* position, int d, IdealLineRes* line);  // closest point on a line
 }
 
 void* operator new(size_t size, const char* tag);
@@ -46,15 +46,15 @@ void* operator new(size_t size, const char* tag);
 extern f32 gPhysicsTime;  // race clock
 
 
-static inline void StrCatN(char* d, int n, const char* s) {
-    char* p = d;
-    int k = n;
+static inline void StrCatN(char* dest, int capacity, const char* src) {
+    char* p = dest;
+    int k = capacity;
     while (*p != 0) {
         k--;
         p++;
     }
     if (k > 0) {
-        const char* q = s;
+        const char* q = src;
         while ((*p++ = *q++) != 0) {
             if (--k <= 0) {
                 p[-1] = 0;
@@ -80,10 +80,10 @@ struct FixedList {
 
 extern "C" {
 
-void RemoveFileExtension(char* s) {
-    char* p = strrchr(s, '.');
-    if (p) {
-        *p = 0;
+void RemoveFileExtension(char* filename) {
+    char* extension = strrchr(filename, '.');
+    if (extension) {
+        *extension = 0;
     }
 }
 
@@ -124,7 +124,7 @@ public:
 extern "C" IdealLineRes* LoadRacingLine(const char* name, LineSource* center);
 
 class CenterSource;
-static inline void InitCenter(CenterSource* c);
+static inline void InitCenter(CenterSource* source);
 
 class CenterSource : public LineSource {
 public:
@@ -138,7 +138,7 @@ public:
 };
 
 class SingleLine;
-static inline void InitSingle(SingleLine* s, LineSource* center);
+static inline void InitSingle(SingleLine* source, LineSource* center);
 
 class SingleLine : public LineSource {
 public:
@@ -169,7 +169,7 @@ struct CarLine {
 };
 
 class LineSet;
-static inline void InitSet(LineSet* s, ValueNode* set, LineSource* center);
+static inline void InitSet(LineSet* line_set, ValueNode* set, LineSource* center);
 
 class LineSet : public LineSource {
 public:
@@ -311,9 +311,9 @@ public:
 // The manager behind GetRacingLines: forwards to the centre line and the racing line source.
 class RacingLines : public PathSet {
 public:
-    RacingLines(LineSource* r, LineSource* c) {
-        center = c;
-        racing = r;
+    RacingLines(LineSource* racing_source, LineSource* center_source) {
+        center = center_source;
+        racing = racing_source;
     }
     virtual ~RacingLines(void) {
         delete center;
@@ -359,20 +359,20 @@ IdealLineRes* LoadRacingLine(const char* name, LineSource* center) {
 
 }  // extern "C"
 
-static inline void InitCenter(CenterSource* c) {
+static inline void InitCenter(CenterSource* source) {
     char buf[0x40];
-    c->line = LoadIdealLineResource(BuildTrackFilename(buf, sizeof(buf)));
-    if (!c->line) {
+    source->line = LoadIdealLineResource(BuildTrackFilename(buf, sizeof(buf)));
+    if (!source->line) {
         GamePanic("ilresmgr: Can't load \"%s\"", buf);
     }
 }
 
-static inline void InitSingle(SingleLine* s, LineSource* center) {
+static inline void InitSingle(SingleLine* source, LineSource* center) {
     ValueNode* node = GetLineEventNode();
-    s->line = LoadRacingLine(node->GetString("ghostline_basename", node->GetString("line_basename", "")), center);
+    source->line = LoadRacingLine(node->GetString("ghostline_basename", node->GetString("line_basename", "")), center);
 }
 
-static inline void InitSet(LineSet* s, ValueNode* set, LineSource* center) {
+static inline void InitSet(LineSet* line_set, ValueNode* set, LineSource* center) {
     int i;
     const char* prefix = "line";
     for (i = 1;; i++) {
@@ -383,10 +383,10 @@ static inline void InitSet(LineSet* s, ValueNode* set, LineSource* center) {
         const char* side;
         SafeSprintf(key, sizeof(key), "%s%d", prefix, i);
         name = set->GetString(key, 0);
-        if (!name || RefFull(&s->lines.a)) {
+        if (!name || RefFull(&line_set->lines.a)) {
             break;
         }
-        e = RefAdd(&s->lines.a);
+        e = RefAdd(&line_set->lines.a);
         e->line = LoadRacingLine(name, center);
         SafeStrCopy(sideKey, key, sizeof(sideKey));
         StrCatN(sideKey, sizeof(sideKey), "_side");
@@ -407,23 +407,23 @@ static inline void InitSet(LineSet* s, ValueNode* set, LineSource* center) {
             e->side = sd;
         }
     }
-    if (s->lines.a.count == 0) {
+    if (line_set->lines.a.count == 0) {
         GamePanic("ilresmgr: I expected at least \"line1\" in the racing line set");
     }
     {
         ValueNode* regs = set->FindChild("legal_transition_regions");
         if (regs) {
             ValueNode* node;
-            for (i = 0; (node = regs->GetChildAt(i)) != 0 && !RefFull(&s->regions.a); i++) {
-                s->regions.a.data[s->regions.a.count++] = ParseBoundPoints(node);
+            for (i = 0; (node = regs->GetChildAt(i)) != 0 && !RefFull(&line_set->regions.a); i++) {
+                line_set->regions.a.data[line_set->regions.a.count++] = ParseBoundPoints(node);
             }
         }
     }
-    s->minT = set->GetFloat("min_change_t", 15.0f);
-    s->maxT = set->GetFloat("max_change_t", 60.0f);
-    DebugPrint("ilresmgr: %d line%s, %d region%s, on (%.1f->%.1f) cycle", s->lines.a.count,
-                s->lines.a.count == 1 ? "" : "s", s->regions.a.count, s->regions.a.count == 1 ? "" : "s", s->minT, s->maxT);
-    s->Reset();
+    line_set->minT = set->GetFloat("min_change_t", 15.0f);
+    line_set->maxT = set->GetFloat("max_change_t", 60.0f);
+    DebugPrint("ilresmgr: %d line%s, %d region%s, on (%.1f->%.1f) cycle", line_set->lines.a.count,
+                line_set->lines.a.count == 1 ? "" : "s", line_set->regions.a.count, line_set->regions.a.count == 1 ? "" : "s", line_set->minT, line_set->maxT);
+    line_set->Reset();
 }
 
 extern "C" {

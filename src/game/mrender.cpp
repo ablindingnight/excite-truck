@@ -141,7 +141,7 @@ FovState gCameraProjection;
 
 extern "C" {
 void ApplyRenderLightScale(void);
-int IsSphereOnScreen(const VecP* p, f32 r);
+int IsSphereOnScreen(const VecP* center, f32 radius);
 }
 
 extern "C" {
@@ -281,9 +281,9 @@ void ClearRenderScreen(int a) { ClearGxScreen(gRenderClearColor, a & 1); }
 
 void mrClearColorAndDepth(u32 color) { ClearGxScreen(color, 1); }
 
-f32 GetDistanceToCamera(const VecP* p) { return PSVECDistance(&gRenderCamera.origin, p); }
+f32 GetDistanceToCamera(const VecP* point) { return PSVECDistance(&gRenderCamera.origin, point); }
 
-f32 GetSquaredDistanceToCamera(const VecP* p) { return PSVECSquareDistance(&gRenderCamera.origin, p); }
+f32 GetSquaredDistanceToCamera(const VecP* point) { return PSVECSquareDistance(&gRenderCamera.origin, point); }
 
 }  // extern "C"
 
@@ -324,37 +324,37 @@ void Get2DViewMatrix(PlainValMatrix* m) {
 
 void GetRenderCamera(PlainValMatrix* out) { *out = gRenderCamera; }
 
-void BeginTexturedDraw(int a) {
-    BindTexture(a);
+void BeginTexturedDraw(int tex) {
+    BindTexture(tex);
     gRenderDrawState = 2;
 }
 
-void BeginTexturedDrawWithMatrix(int a, int b) {
-    UseLightSetForFrame(b);
-    BeginTexturedDraw(a);
+void BeginTexturedDrawWithMatrix(int tex, int light_set) {
+    UseLightSetForFrame(light_set);
+    BeginTexturedDraw(tex);
 }
 
-void BeginTexturedDrawWorld(int a) {
+void BeginTexturedDrawWorld(int tex) {
     UseDefaultLightSet();
-    BeginTexturedDraw(a);
+    BeginTexturedDraw(tex);
 }
 
-void Begin2DDraw(int a) {
+void Begin2DDraw(int tex) {
     PlainValMatrix m;
     gSavedRenderCamera = gRenderCamera;
     gRenderCameraSaved = 1;
     Get2DViewMatrix(&m);
     SetRenderCamera(&m);
-    BeginTexturedDrawWorld(a);
+    BeginTexturedDrawWorld(tex);
 }
 
-void Begin2DDrawUnscaled(int a) {
+void Begin2DDrawUnscaled(int tex) {
     PlainValMatrix m;
     gSavedRenderCamera = gRenderCamera;
     gRenderCameraSaved = 1;
     GetScreenCameraFrame(&m);
     SetRenderCamera(&m);
-    BeginTexturedDrawWorld(a);
+    BeginTexturedDrawWorld(tex);
 }
 
 void EndTexturedDraw(void) {
@@ -365,7 +365,7 @@ void EndTexturedDraw(void) {
     gRenderCameraSaved = 0;
 }
 
-void mrDrawIndexedColorTriangles(void* v, int nv, u16* idx, int ni) { DrawColVtxTriangles((ColVtx*)v, nv, idx, ni); }
+void mrDrawIndexedColorTriangles(void* vertices, int vertex_count, u16* idx, int index_count) { DrawColVtxTriangles((ColVtx*)vertices, vertex_count, idx, index_count); }
 
 int BeginStripDraw(int prim) {
     if (BeginTriStrip(prim)) {
@@ -395,15 +395,15 @@ void EndStripDraw(void) {
 
 // World point to screen: camera space first (the camera read as twelve floats: three axes, then the position),
 // then the viewport mapping.
-void TransformWorldToScreen(const VecP* p, VecP* out) {
+void TransformWorldToScreen(const VecP* world_point, VecP* out) {
     const f32* m = (const f32*)&gRenderCamera;
     f32 z;
     f32 y;
-    f32 x = p->x - m[9];
+    f32 x = world_point->x - m[9];
     out->x = x;
-    y = p->y - m[10];
+    y = world_point->y - m[10];
     out->y = y;
-    z = p->z - m[11];
+    z = world_point->z - m[11];
     out->z = z;
     f32 ry = m[1];
     f32 rz = m[2];
@@ -427,11 +427,11 @@ void TransformWorldToScreen(const VecP* p, VecP* out) {
 
 f32 GetViewportAspect(void) { return gViewportAspect; }
 
-int IsScreenPointVisible(const VecP* p, f32 r) {
+int IsScreenPointVisible(const VecP* screen_point, f32 margin) {
     int in = 0;
-    if (p->z > gCameraNear + __float_epsilon[0] && p->z < gCameraFar - __float_epsilon[0] && p->x >= gViewportX - r &&
-        p->x < r + (gViewportX + gViewportWidth) && p->y >= gViewportY - r &&
-        p->y < r + (gViewportY + gViewportHeight)) {
+    if (screen_point->z > gCameraNear + __float_epsilon[0] && screen_point->z < gCameraFar - __float_epsilon[0] && screen_point->x >= gViewportX - margin &&
+        screen_point->x < margin + (gViewportX + gViewportWidth) && screen_point->y >= gViewportY - margin &&
+        screen_point->y < margin + (gViewportY + gViewportHeight)) {
         in = 1;
     }
     return in;
@@ -439,8 +439,8 @@ int IsScreenPointVisible(const VecP* p, f32 r) {
 
 int IsOutsideScene(void) { return gRenderDrawState == 0; }
 
-void BeginWeatherDraw(int a) {
-    Begin2DDraw(a);
+void BeginWeatherDraw(int tex) {
+    Begin2DDraw(tex);
     gRenderDrawState = 3;
 }
 
@@ -459,15 +459,15 @@ void DrawTexturedScreenRect(int x0, int y0, int x1, int y1, f32 u0, f32 v0, f32 
     }
 }
 
-void SetRenderToTexture(int a, int b) {
-    if (a != -1 && a != -2) {
+void SetRenderToTexture(int tex, int b) {
+    if (tex != -1 && tex != -2) {
         gRenderTextureWidescreenFov = b == 1;
         gIgnoreScreenScale = 1;
     } else {
         gIgnoreScreenScale = 0;
         gRenderTextureWidescreenFov = 0;
     }
-    SetRenderTexture(a);
+    SetRenderTexture(tex);
 }
 
 void Begin2DUntexturedDraw(void) { Begin2DDraw(-1); }
@@ -498,43 +498,43 @@ void mrFullscreenAdd(u32) {
     DebugPrint("%s", "mrFullscreenAdd NOT SUPPORTED!  ANDREW_H IS LAME!");
 }
 
-int TestPointVisibility(const VecP* p, u8* visible, f32* depth, f32 r) {
+int TestPointVisibility(const VecP* center, u8* visible, f32* depth, f32 radius) {
     if (visible) {
         *visible = 1;
     }
     PlainValMatrix* c = &gRenderCamera;
     VecP d;
-    d.x = p->x - c->origin.x;
-    d.y = p->y - c->origin.y;
-    d.z = p->z - c->origin.z;
+    d.x = center->x - c->origin.x;
+    d.y = center->y - c->origin.y;
+    d.z = center->z - c->origin.z;
     f32 z = PSVECDotProduct(&d, &c->basis.z);
-    if (z < gCameraNear - r || z > gCameraFar + r) {
+    if (z < gCameraNear - radius || z > gCameraFar + radius) {
         return 0;
     }
-    if (z - r > gCameraFar - 0.15f * gCameraFar) {
+    if (z - radius > gCameraFar - 0.15f * gCameraFar) {
         return 0;
     }
     f32 x = FAbs(PSVECDotProduct(&d, &c->basis.x));
     f32 lim = z * gCameraTanHalfFov;
     f32 m = MaxF(0.0f, lim);
-    if (x > m + r * gCameraSecHalfFov) {
+    if (x > m + radius * gCameraSecHalfFov) {
         return 0;
     }
     f32 y = FAbs(PSVECDotProduct(&d, &gRenderCamera.basis.y));
     lim = z * gCameraTanHalfFovY;
     m = MaxF(0.0f, lim);
-    if (y > m + r * gCameraSecHalfFovY) {
+    if (y > m + radius * gCameraSecHalfFovY) {
         return 0;
     }
     if (depth) {
-        *depth = z - r;
+        *depth = z - radius;
     }
     return 1;
 }
 
-int TestSphereVisibility(const VecP* p, u8* visible, f32 r) { return TestPointVisibility(p, visible, NULL, r); }
+int TestSphereVisibility(const VecP* center, u8* visible, f32 radius) { return TestPointVisibility(center, visible, NULL, radius); }
 
-int IsSphereOnScreen(const VecP* p, f32 r) { return TestSphereVisibility(p, NULL, r); }
+int IsSphereOnScreen(const VecP* center, f32 radius) { return TestSphereVisibility(center, NULL, radius); }
 
 void PushCameraDepthScale(f32 scale) {
     f32 near = gCameraNear;
@@ -604,7 +604,7 @@ void GetProjectionParams(f32* tanHalf, f32* near, f32* far, f32* sinHalf) {
     *sinHalf = gCameraSinHalfFov;
 }
 
-void SetDrawAlpha(f32 a) { SetGxTevAlpha(a); }
+void SetDrawAlpha(f32 alpha) { SetGxTevAlpha(alpha); }
 
 void ResetTevAlpha(void) { SetGxTevAlpha(1.0f); }
 
@@ -631,9 +631,9 @@ u32 SetRenderLightColor(u32 color) {
 
 void ApplyRenderLightScale(void) { SetGxLightDirection(&gRenderLightDir, gRenderLightScale); }
 
-f32 SetRenderLightScale(f32 v) {
+f32 SetRenderLightScale(f32 scale) {
     f32 old = gRenderLightScale;
-    gRenderLightScale = v;
+    gRenderLightScale = scale;
     ApplyRenderLightScale();
     return old;
 }
@@ -693,7 +693,7 @@ struct ImageRef {
     ImageData* img;  // offset 0x8
 };
 
-u8* GetImageRefName(ImageRef* r) { return *r->img->data + 4; }
+u8* GetImageRefName(ImageRef* image_ref) { return *image_ref->img->data + 4; }
 
 s32 GetViewportHeight(void) { return gViewportHeight; }
 
@@ -710,10 +710,10 @@ s32 SwapCullMode(s32 mode) {
     return old;
 }
 
-int BeginShadowAlphaDraw(int a) {
+int BeginShadowAlphaDraw(int color) {
     ClearBoundTexture();
     if (BeginShadowAlphaPass(1)) {
-        gShadowAlphaColor = a;
+        gShadowAlphaColor = color;
         gRenderDrawState = 4;
         return 1;
     }
@@ -797,11 +797,11 @@ extern "C" {
 
 DrawListWrapper* CreateMrDrawList(int id) { return new ("mrDrawList") DrawListWrapper(id); }
 
-void DeleteMrDrawList(DrawListWrapper* f) { delete f; }
+void DeleteMrDrawList(DrawListWrapper* draw_list) { delete draw_list; }
 
-void AddMrDrawListVertex(DrawListWrapper* f, int a, int b, f32 x, f32 y, f32 z, f32 s, f32 t) { f->Add(a, b, x, y, z, s, t); }
+void AddMrDrawListVertex(DrawListWrapper* draw_list, int a, int b, f32 x, f32 y, f32 z, f32 s, f32 t) { draw_list->Add(a, b, x, y, z, s, t); }
 
-void DrawMrDrawList(DrawListWrapper* f) { f->Draw(); }
+void DrawMrDrawList(DrawListWrapper* draw_list) { draw_list->Draw(); }
 
 }  // extern "C"
 

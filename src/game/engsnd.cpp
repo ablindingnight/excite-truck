@@ -91,7 +91,7 @@ s32 gEngineSoundCount;  // engine sounds
 
 class EngineSound {
 public:
-    void UpdateSample(f32 r, EngineSample* e, f32 t, f32 vol);
+    void UpdateSample(f32 engine_rpm, EngineSample* sample, f32 t, f32 vol);
     EngineSound(Car* car) {
         if (gEngineSoundCount == 0) {
             StartFadeTask();
@@ -108,34 +108,34 @@ public:
         otherVolume = 0.9f * focusVolume;
         for (int i = 0; (child = table->GetChild(i)) != NULL; i++) {
             if (strcmp(child->GetName(), "sample") == 0) {
-                EngineSample* e = &samples[count++];
-                memset(e, 0, sizeof(EngineSample));
+                EngineSample* sample = &samples[count++];
+                memset(sample, 0, sizeof(EngineSample));
                 const char* name = child->GetValue("sound");
                 if (this->car->kind != kCarPlayer) {
-                    e->snd = Create3DSound(name, 3, this->car->vel, car->pos);
+                    sample->snd = Create3DSound(name, 3, this->car->vel, car->pos);
                 } else {
-                    Sound2D* s = CreateSound2D(name, 2);
-                    if (s) {
+                    Sound2D* sound = CreateSound2D(name, 2);
+                    if (sound) {
                         if (LeagueGetPlayerCount() == 2) {
                             if (!(this->car->flags & 3)) {
-                                s->SetPan(-1.0f);
+                                sound->SetPan(-1.0f);
                             } else {
-                                s->SetPan(1.0f);
+                                sound->SetPan(1.0f);
                             }
                         }
-                        s->SetDepth(0.0f);
+                        sound->SetDepth(0.0f);
                     }
-                    e->snd = s;
+                    sample->snd = sound;
                 }
-                e->level = 0.0f;
-                if (!e->snd) {
+                sample->level = 0.0f;
+                if (!sample->snd) {
                     DebugPrint("engsnd: skipping %s", name);
                     count--;
                 } else {
-                    e->snd->player = car->player;
-                    LoadWindow(&e->throttle, child->FindChild("throttle"));
-                    LoadWindow(&e->rpm, child->FindChild("rpm"));
-                    e->invRpm = 1.0f / child->GetFloat("sample_rpm");
+                    sample->snd->player = car->player;
+                    LoadWindow(&sample->throttle, child->FindChild("throttle"));
+                    LoadWindow(&sample->rpm, child->FindChild("rpm"));
+                    sample->invRpm = 1.0f / child->GetFloat("sample_rpm");
                 }
             }
         }
@@ -211,36 +211,36 @@ static inline f32 RangeGain(const FadeWindow& w, f32 x) {
 }
 
 /* Helper name unproven */
-inline void EngineSound::UpdateSample(f32 r, EngineSample* e, f32 t, f32 vol) {
-    f32 level = gEngineSoundFade * RangeGain(e->rpm, r) * RangeGain(e->throttle, t);
-    e->snd->PlayLoop();
-    f32 pitch = r * e->invRpm;
-    e->snd->SetPitch(pitch);
-    f32 d = level - e->level;
-    if (0.2f < d) {
-        d = 0.2f;
+inline void EngineSound::UpdateSample(f32 engine_rpm, EngineSample* sample, f32 t, f32 vol) {
+    f32 level = gEngineSoundFade * RangeGain(sample->rpm, engine_rpm) * RangeGain(sample->throttle, t);
+    sample->snd->PlayLoop();
+    f32 pitch = engine_rpm * sample->invRpm;
+    sample->snd->SetPitch(pitch);
+    f32 level_delta = level - sample->level;
+    if (0.2f < level_delta) {
+        level_delta = 0.2f;
     }
-    d = (d > -0.2f) ? d : -0.2f;
-    e->level += d;
-    e->snd->SetVolume((0.5f + 0.5f * fadeIn) * (e->level * vol));
+    level_delta = (level_delta > -0.2f) ? level_delta : -0.2f;
+    sample->level += level_delta;
+    sample->snd->SetVolume((0.5f + 0.5f * fadeIn) * (sample->level * vol));
 }
 
 void EngineSound::Update(int muted) {
-    f32 r;
+    f32 engine_rpm;
     f32 t;
-    s32 me;
+    s32 car_index;
     f32 rpmv = car->rpm;
     f32 rScaled = rpmFactor * rpmv;
     rpm = rScaled;
     fadeIn = Lerp(fadeIn, 1.0f, 0.05f);
-    r = rpm;
+    engine_rpm = rpm;
     t = car->throttle;
     int local = 0;
     int n = GetPhysViewCount();
     for (int i = 0; i < n; i++) {
-        me = car->player;
+        car_index = car->player;
         int owner = GetCameraTarget(i);
-        if (owner == me) {
+        if (owner == car_index) {
             local = 1;
             break;
         }
@@ -249,8 +249,8 @@ void EngineSound::Update(int muted) {
     if (muted) {
         vol = 0.0f;
     }
-    EngineSample* e = samples;
-    for (int i = 0; i < count; e++, i++) {
-        UpdateSample(r, e, t, vol);
+    EngineSample* sample = samples;
+    for (int i = 0; i < count; sample++, i++) {
+        UpdateSample(engine_rpm, sample, t, vol);
     }
 }

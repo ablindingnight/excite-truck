@@ -132,19 +132,19 @@ extern const f32 kReplayXSpan;
 
 }  // namespace
 
-static inline f32 ReplayFraction(u32 v) {
-    f32 f = RP_MIN(kUnitMax, InvLerp(0.0f, 65535.0f, v));
+static inline f32 ReplayFraction(u32 packed_fraction) {
+    f32 f = RP_MIN(kUnitMax, InvLerp(0.0f, 65535.0f, packed_fraction));
     f = (f > 0.0f) ? f : 0.0f;
     return f;
 }
 
-static inline f32 Unpack(u32 v, f32 lo, f32 hi) {
-    const f32 f = ReplayFraction(v);
+static inline f32 Unpack(u32 packed_fraction, f32 lo, f32 hi) {
+    const f32 f = ReplayFraction(packed_fraction);
     return lo + f * (hi - lo);
 }
 
-static inline f32 UnpackX(u32 v) {
-    const f32 f = ReplayFraction(v);
+static inline f32 UnpackX(u32 packed_fraction) {
+    const f32 f = ReplayFraction(packed_fraction);
     return kReplayXMin + f * kReplayXSpan;
 }
 
@@ -172,52 +172,52 @@ FramePool::~FramePool(void) {
 
 extern "C" {
 
-void ResetFramePool(FramePool* p);
+void ResetFramePool(FramePool* pool);
 
-void InitializeFramePool(FramePool* p, u32 n, s32 size) {
-    p->count = n;
-    p->frames = new ("FramePool::mFrames") ReplayFrame[n];
-    p->size = size;
-    p->heap = fn_802E4CA4(size);
-    ResetFramePool(p);
+void InitializeFramePool(FramePool* pool, u32 frame_count, s32 size) {
+    pool->count = frame_count;
+    pool->frames = new ("FramePool::mFrames") ReplayFrame[frame_count];
+    pool->size = size;
+    pool->heap = fn_802E4CA4(size);
+    ResetFramePool(pool);
 }
 
-void ResetFramePool(FramePool* p) {
-    for (u32 i = 0; i < p->count; i++) {
-        p->frames[i].time = -1;
-        p->frames[i].unk4 = 0;
-        p->frames[i].handle = 0;
+void ResetFramePool(FramePool* pool) {
+    for (u32 i = 0; i < pool->count; i++) {
+        pool->frames[i].time = -1;
+        pool->frames[i].unk4 = 0;
+        pool->frames[i].handle = 0;
     }
-    p->unk8 = 0;
-    p->unkC = p->size;
-    p->unk10 = p->size;
-    p->unk14 = 0;
-    p->head = 0;
-    p->tail = 0;
-    p->heap->Reset();
+    pool->unk8 = 0;
+    pool->unkC = pool->size;
+    pool->unk10 = pool->size;
+    pool->unk14 = 0;
+    pool->head = 0;
+    pool->tail = 0;
+    pool->heap->Reset();
 }
 
-ReplayFrame* GetReplayFrameAt(FramePool* p, u32 i) { return &p->frames[i]; }
+ReplayFrame* GetReplayFrameAt(FramePool* pool, u32 i) { return &pool->frames[i]; }
 
-u32 GetFirstReplayFrameIndex(FramePool* p) { return p->head; }
+u32 GetFirstReplayFrameIndex(FramePool* pool) { return pool->head; }
 
-u32 GetPrevReplayFrameIndex(FramePool* p, u32 i);
+u32 GetPrevReplayFrameIndex(FramePool* pool, u32 i);
 
-u32 GetLastReplayFrameIndex(FramePool* p) { return GetPrevReplayFrameIndex(p, p->tail); }
+u32 GetLastReplayFrameIndex(FramePool* pool) { return GetPrevReplayFrameIndex(pool, pool->tail); }
 
-u32 GetNextReplayFrame(FramePool* p, u32 i) {
-    return (i + 1 < p->count) ? i + 1 : 0;
+u32 GetNextReplayFrame(FramePool* pool, u32 i) {
+    return (i + 1 < pool->count) ? i + 1 : 0;
 }
 
-u32 GetPrevReplayFrameIndex(FramePool* p, u32 i) {
-    return (i != 0) ? i - 1 : p->count - 1;
+u32 GetPrevReplayFrameIndex(FramePool* pool, u32 i) {
+    return (i != 0) ? i - 1 : pool->count - 1;
 }
 
-u32 GetReplayFrameCount(FramePool* p) {
-    if (p->head < p->tail) {
-        return p->tail - p->head;
+u32 GetReplayFrameCount(FramePool* pool) {
+    if (pool->head < pool->tail) {
+        return pool->tail - pool->head;
     }
-    return p->tail + (p->count - p->head);
+    return pool->tail + (pool->count - pool->head);
 }
 
 s32 GetMaxReplaySize(Replay* r) { return 0x100000; }
@@ -242,65 +242,65 @@ Replay::Replay(void) {
 
 Replay::~Replay(void) {}
 
-void EnableReplay(Replay* r) { r->enabled = 1; }
+void EnableReplay(Replay* replay) { replay->enabled = 1; }
 
-int HasReplayFrames(Replay* r);
-int IsReplayAtEnd(Replay* r, s32 time);
-ReplayFrame* GetReplayFrame(Replay* r, u32 i);
-ReplayFrame* GetReplayFrameAfter(Replay* r, u32 i);
-u32 GetReplayFrameIndexAt(Replay* r, s32 time);
-f32 GetReplayFrameFraction(Replay* r, s32 time);
+int HasReplayFrames(Replay* replay);
+int IsReplayAtEnd(Replay* replay, s32 time);
+ReplayFrame* GetReplayFrame(Replay* replay, u32 i);
+ReplayFrame* GetReplayFrameAfter(Replay* replay, u32 i);
+u32 GetReplayFrameIndexAt(Replay* replay, s32 time);
+f32 GetReplayFrameFraction(Replay* replay, s32 time);
 
-int LockReplayFrames(Replay* r, u8** a, u8** b, f32* t, s32 time) {
-    if (!HasReplayFrames(r)) {
+int LockReplayFrames(Replay* replay, u8** frame_before, u8** frame_after, f32* t, s32 time) {
+    if (!HasReplayFrames(replay)) {
         return 0;
     }
-    u32 i = GetReplayFrameIndexAt(r, time);
-    s32 h = GetReplayFrame(r, i)->handle;
-    *a = r->pool.heap->Lock(h, 0x2200);
-    if (IsReplayAtEnd(r, time)) {
-        *b = *a;
+    u32 i = GetReplayFrameIndexAt(replay, time);
+    s32 h = GetReplayFrame(replay, i)->handle;
+    *frame_before = replay->pool.heap->Lock(h, 0x2200);
+    if (IsReplayAtEnd(replay, time)) {
+        *frame_after = *frame_before;
     } else {
-        h = GetReplayFrameAfter(r, i)->handle;
-        *b = r->pool.heap->Lock(h, 0x2200);
+        h = GetReplayFrameAfter(replay, i)->handle;
+        *frame_after = replay->pool.heap->Lock(h, 0x2200);
     }
-    *t = GetReplayFrameFraction(r, time);
+    *t = GetReplayFrameFraction(replay, time);
     return 1;
 }
 
-void UnlockReplayHandles(Replay* r, s32 time) {
-    u32 i = GetReplayFrameIndexAt(r, time);
-    s32 h = GetReplayFrame(r, i)->handle;
-    r->pool.heap->Unlock(h);
-    h = GetReplayFrameAfter(r, i)->handle;
-    r->pool.heap->Unlock(h);
+void UnlockReplayHandles(Replay* replay, s32 time) {
+    u32 i = GetReplayFrameIndexAt(replay, time);
+    s32 handle = GetReplayFrame(replay, i)->handle;
+    replay->pool.heap->Unlock(handle);
+    handle = GetReplayFrameAfter(replay, i)->handle;
+    replay->pool.heap->Unlock(handle);
 }
 
-int HasReplayFrames(Replay* r) {
-    return GetReplayFrameCount(&r->pool) && r->enabled;
+int HasReplayFrames(Replay* replay) {
+    return GetReplayFrameCount(&replay->pool) && replay->enabled;
 }
 
-s32 GetReplayStartTime(Replay* r) { return GetReplayFrameAt(&r->pool, GetFirstReplayFrameIndex(&r->pool))->time; }
+s32 GetReplayStartTime(Replay* replay) { return GetReplayFrameAt(&replay->pool, GetFirstReplayFrameIndex(&replay->pool))->time; }
 
-s32 GetReplayEndTime(Replay* r) { return GetReplayFrameAt(&r->pool, GetLastReplayFrameIndex(&r->pool))->time; }
+s32 GetReplayEndTime(Replay* replay) { return GetReplayFrameAt(&replay->pool, GetLastReplayFrameIndex(&replay->pool))->time; }
 
-int IsReplayAtEnd(Replay* r, s32 time) { return time >= GetReplayEndTime(r); }
+int IsReplayAtEnd(Replay* replay, s32 time) { return time >= GetReplayEndTime(replay); }
 
-ReplayFrame* GetReplayFrame(Replay* r, u32 i) { return GetReplayFrameAt(&r->pool, i); }
+ReplayFrame* GetReplayFrame(Replay* replay, u32 i) { return GetReplayFrameAt(&replay->pool, i); }
 
-ReplayFrame* GetReplayFrameAfter(Replay* r, u32 i) { return GetReplayFrameAt(&r->pool, GetNextReplayFrame(&r->pool, i)); }
+ReplayFrame* GetReplayFrameAfter(Replay* replay, u32 i) { return GetReplayFrameAt(&replay->pool, GetNextReplayFrame(&replay->pool, i)); }
 
-u32 GetReplayFrameIndexAt(Replay* r, s32 time) {
-    int d = time - GetReplayStartTime(r);
-    u32 i = GetFirstReplayFrameIndex(&r->pool);
-    int n = d / 6;
+u32 GetReplayFrameIndexAt(Replay* replay, s32 time) {
+    int elapsed_frames = time - GetReplayStartTime(replay);
+    u32 i = GetFirstReplayFrameIndex(&replay->pool);
+    int n = elapsed_frames / 6;
     while (n--) {
-        i = GetNextReplayFrame(&r->pool, i);
+        i = GetNextReplayFrame(&replay->pool, i);
     }
     return i;
 }
 
-f32 GetReplayFrameFraction(Replay* r, s32 time) { return (f32)((time - GetReplayStartTime(r)) % 6) / 6.0f; }
+f32 GetReplayFrameFraction(Replay* replay, s32 time) { return (f32)((time - GetReplayStartTime(replay)) % 6) / 6.0f; }
 
 // Replay X spans [-300, 300]. Keep its constants in the retail pool order.
 namespace {
@@ -311,52 +311,52 @@ const f32 kReplayXSpan = 600.0f;
 
 }  // namespace
 
-void InterpolateHeaderPacket(Header* h, const HeaderPacket* a, const HeaderPacket* b, f32 t) {
-    h->unk0 = a->unk0;
-    h->unk4 = a->unk4;
-    h->x = LerpScaleFirst(UnpackX(a->x), UnpackX(b->x), t);
-    h->y = LerpScaleFirst(Unpack(a->y, -4.0f, 4.0f), Unpack(b->y, -4.0f, 4.0f), t);
-    h->z = LerpScaleFirst(Unpack(a->z, -4.0f, 4.0f), Unpack(b->z, -4.0f, 4.0f), t);
+void InterpolateHeaderPacket(Header* header, const HeaderPacket* from, const HeaderPacket* to, f32 t) {
+    header->unk0 = from->unk0;
+    header->unk4 = from->unk4;
+    header->x = LerpScaleFirst(UnpackX(from->x), UnpackX(to->x), t);
+    header->y = LerpScaleFirst(Unpack(from->y, -4.0f, 4.0f), Unpack(to->y, -4.0f, 4.0f), t);
+    header->z = LerpScaleFirst(Unpack(from->z, -4.0f, 4.0f), Unpack(to->z, -4.0f, 4.0f), t);
 }
 
-void ApplyReplayHeaderBlend(const HeaderPacket* a, const HeaderPacket* b, f32 t) { InterpolateHeaderPacket(GetPhysStats(), a, b, t); }
+void ApplyReplayHeaderBlend(const HeaderPacket* from, const HeaderPacket* to, f32 t) { InterpolateHeaderPacket(GetPhysStats(), from, to, t); }
 
 void ProcessReplayData(ReplayObj** list, int n) {
     if (gPhysicsReplay == 0 || !HasReplayFrames(gPhysicsReplay)) {
         return;
     }
-    u8* a;
-    u8* b;
+    u8* frame_before;
+    u8* frame_after;
     f32 t;
-    if (LockReplayFrames(gPhysicsReplay, &a, &b, &t, gPhysicsFrame)) {
-        u8* start = a;
-        ApplyReplayHeaderBlend((HeaderPacket*)a, (HeaderPacket*)b, t);
-        a += sizeof(HeaderPacket);
-        b += sizeof(HeaderPacket);
+    if (LockReplayFrames(gPhysicsReplay, &frame_before, &frame_after, &t, gPhysicsFrame)) {
+        u8* start = frame_before;
+        ApplyReplayHeaderBlend((HeaderPacket*)frame_before, (HeaderPacket*)frame_after, t);
+        frame_before += sizeof(HeaderPacket);
+        frame_after += sizeof(HeaderPacket);
         for (int i = 0; i < n; i++) {
-            ReplayObj* o = list[i];
-            if (o && o->Replays()) {
+            ReplayObj* replay_obj = list[i];
+            if (replay_obj && replay_obj->Replays()) {
                 s32 sizeA = -1;
                 s32 sizeB = -1;
 #ifdef __MWERKS__
-                o->Play(a, b, t, &sizeA, &sizeB);
+                replay_obj->Play(frame_before, frame_after, t, &sizeA, &sizeB);
 #else
-                o->Play(t, a, b, &sizeA, &sizeB);
+                replay_obj->Play(t, frame_before, frame_after, &sizeA, &sizeB);
 #endif
-                a += sizeA;
-                b += sizeB;
+                frame_before += sizeA;
+                frame_after += sizeB;
             }
         }
         if (gLastReplayData != start) {
             for (;;) {
-                if (*a >= 16) {
+                if (*frame_before >= 16) {
                     break;
                 }
-                EventHandler h = gReplayEvents.handlers[*a];
+                EventHandler h = gReplayEvents.handlers[*frame_before];
                 if (!h) {
                     break;
                 }
-                a += h(a + 1, lbl_8055E6D4) + 1;
+                frame_before += h(frame_before + 1, lbl_8055E6D4) + 1;
             }
         }
         gLastReplayData = start;
@@ -398,16 +398,16 @@ void fn_801B535C(void* list, int n) {}
 
 void fn_801B5360(int, const void*, int) {}
 
-void SetEventHandler(int type, EventHandler h) { gReplayEvents.handlers[type] = h; }
+void SetEventHandler(int type, EventHandler handler) { gReplayEvents.handlers[type] = handler; }
 
-void PhysReplayUninstallEventHandler(EventHandler h) {
+void PhysReplayUninstallEventHandler(EventHandler handler) {
     for (int i = 0; i < 16; i++) {
-        if (gReplayEvents.handlers[i] == h) {
+        if (gReplayEvents.handlers[i] == handler) {
             gReplayEvents.handlers[i] = 0;
             return;
         }
     }
-    GamePanic("PhysReplayUninstallEventHandler: couldn't find handler 0x%x!", h);
+    GamePanic("PhysReplayUninstallEventHandler: couldn't find handler 0x%x!", handler);
 }
 
 }  // extern "C"

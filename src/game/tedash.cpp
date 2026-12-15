@@ -95,9 +95,9 @@ struct Cursor {
 // A rate limiter on the wall clock: waits period seconds after each Reset (not timer.h's one-shot Timer).
 // Name unproven.
 struct Cooldown {
-    Cooldown(f32 p) {
+    Cooldown(f32 interval) {
         last = -100.0f;
-        period = p;
+        period = interval;
     }
     static f32 Now(void);
     int Waiting(void) { return Now() - period < last; }
@@ -134,7 +134,7 @@ void SetSkagOwnerFilter(s32 layer);
 s32 GetWaterLayer(void);
 void SetCurrentGroundSet(void*);  // GroundSet*
 s32 GetLayerCount(void* layers);
-const char* GetGMatLayerName(void* layers, s32 i);
+const char* GetGMatLayerName(void* layers, s32 layer_index);
 ObjSrc* GetRacingLines(void);
 void WriteRacingLine(int fd, void* obj);
 int FindFirstFile(const char* pattern, char* name, int n);
@@ -142,11 +142,11 @@ int FileFindNext(int h, char* name, int n);
 void FileFindClose(int h);
 void SaveMaterialMapTgas(void);
 void SaveRoadOpacityTga(void);
-void SetRoadOpacityPixel(s32 x, s32 z, s32 v);
+void SetRoadOpacityPixel(s32 x, s32 z, s32 opacity);
 f32 CalculateDashTextWidth(const char* text, f32 scale);
 f32 GetDashTextHeight(f32 scale);
 void DrawTextElementf(TextElem* item, const char* fmt, ...);
-void DrawGartElemBox(GartElem* b, u32 color);
+void DrawGartElemBox(GartElem* elem, u32 color);
 void DrawTextElemDefault(TextElem* item);
 void DrawLayoutTextF(ILayout* layout, const char* name, const char* fmt, ...);
 ILayout* LoadOverlayLayout(const char* name);
@@ -208,10 +208,10 @@ Cursor gTedashCursor;
 
 extern "C" {
 
-const char* GetTedashModeName(int i) {
+const char* GetTedashModeName(int mode) {
     const char* names[4] = {"Objects", "Advanced", "Material-Map", "Road-Opacity"};
-    if (i >= 0 && (u32)i < 4) {
-        return names[i];
+    if (mode >= 0 && (u32)mode < 4) {
+        return names[mode];
     }
     return "<unk>";
 }
@@ -228,15 +228,15 @@ int GetTedashSelectedObject(ObjItem* out) {
     return ok;
 }
 
-void CycleTedashObjectLayer(int d) {
+void CycleTedashObjectLayer(int step) {
     do {
-        gTedashObjectLayer = (gTedashObjectLayer + d + 7) % 7;
+        gTedashObjectLayer = (gTedashObjectLayer + step + 7) % 7;
     } while (gTedashObjectLayer >= GetGroundObjectLayerCount(GetTedashMaterial()->objs) && gTedashObjectLayer != 6);
 }
 
 void TedashObjectsCommand(const char* name) { CycleTedashObjectLayer(1); }
 
-void ChangeTedashMaterial(int d) { gTedashMaterialIndex += d; }
+void ChangeTedashMaterial(int step) { gTedashMaterialIndex += step; }
 
 void TedashCurMaterialCommand(const char* name) { ChangeTedashMaterial(1); }
 
@@ -248,22 +248,22 @@ void ToggleClumpFlag(const char* name) {
     ResolveSkagGrids(GetTedashMaterial()->objs);
 }
 
-int ParsePrefixedInteger(const char* prefix, const char* s) {
+int ParsePrefixedInteger(const char* prefix, const char* text) {
     char fmt[0x40];
-    int v;
+    int parsed_index;
     SafeSprintf(fmt, 0x40, "%s:%%d", prefix);
-    if (sscanf(s, fmt, &v) != 1) {
-        v = -1;
+    if (sscanf(text, fmt, &parsed_index) != 1) {
+        parsed_index = -1;
     }
-    return v;
+    return parsed_index;
 }
 
-int ParseObjectIndex(const char* s) { return ParsePrefixedInteger("object", s); }
+int ParseObjectIndex(const char* name) { return ParsePrefixedInteger("object", name); }
 
-int IsObjectItemName(const char* s) { return ParseObjectIndex(s) != -1; }
+int IsObjectItemName(const char* name) { return ParseObjectIndex(name) != -1; }
 
-int IsOtherLayerItemName(const char* s) {
-    int i = ParsePrefixedInteger("layer", s);
+int IsOtherLayerItemName(const char* name) {
+    int i = ParsePrefixedInteger("layer", name);
     int cur = GetWaterLayer();
     int r = 0;
     if (i != -1 && i != cur) {
@@ -276,19 +276,19 @@ int IsOtherLayerItemName(const char* s) {
    function with a 2.0f literal was compiled here (dead static functions keep their constants). */
 static f32 CellToWorld(f32 c) { return c * 2.0f; }
 
-void LoadLayerData(const char* s) {
-    gTedashLayer = ParsePrefixedInteger("layer", s);
+void LoadLayerData(const char* name) {
+    gTedashLayer = ParsePrefixedInteger("layer", name);
     gLayerListCooldown.last = -100.0f;
 }
 
-void SelectTedashBrush(const char* s) {
-    gTedashBrush = ParsePrefixedInteger("brush", s);
+void SelectTedashBrush(const char* name) {
+    gTedashBrush = ParsePrefixedInteger("brush", name);
     gBrushListCooldown.last = -100.0f;
 }
 
-int IsBrushItemName(const char* s) { return ParsePrefixedInteger("brush", s) != -1; }
+int IsBrushItemName(const char* name) { return ParsePrefixedInteger("brush", name) != -1; }
 
-void SelectTedashObject(const char* s) { gTedashSelection = ParseObjectIndex(s); }
+void SelectTedashObject(const char* name) { gTedashSelection = ParseObjectIndex(name); }
 
 void NextTedashMode(const char* s) {
     gBrushRescanCooldown.last = -100.0f;
@@ -376,9 +376,9 @@ static DashCmd gTedashHoverCommands[4] = {
 };
 
 void RunTedashCommand(TextElem* text_elem) {
-    const DashCmd* c = gTedashHoverCommands;
-    for (u32 i = 0; i < 4; i++, c++) {
-        if ((c->name && strcmp(c->name, text_elem->name) == 0) || (c->pred && c->pred(text_elem->name))) {
+    const DashCmd* command = gTedashHoverCommands;
+    for (u32 i = 0; i < 4; i++, command++) {
+        if ((command->name && strcmp(command->name, text_elem->name) == 0) || (command->pred && command->pred(text_elem->name))) {
             gTedashHoverCommands[i].fn(text_elem->name);
             break;
         }
@@ -400,9 +400,9 @@ static DashCmd gTedashCommands[11] = {
 };
 
 void ProcessCommandElement(TextElem* text_elem) {
-    const DashCmd* c = gTedashCommands;
-    for (u32 i = 0; i < 11; i++, c++) {
-        if ((c->name && strcmp(c->name, text_elem->name) == 0) || (c->pred && c->pred(text_elem->name))) {
+    const DashCmd* command = gTedashCommands;
+    for (u32 i = 0; i < 11; i++, command++) {
+        if ((command->name && strcmp(command->name, text_elem->name) == 0) || (command->pred && command->pred(text_elem->name))) {
             gTedashCommands[i].fn(text_elem->name);
             break;
         }
@@ -448,17 +448,17 @@ void DrawTedashText(TextElem* text_elem, const char* fmt, ...) {
     va_start(args, fmt);
     vsprintf(buf, fmt, args);
     text_elem->color = 0xFFD8D8D8;
-    Cursor* c = &gTedashCursor;
-    if (c->clicked[0]) {
-        if (strcasecmp(c->clicked, text_elem->name) == 0) {
+    Cursor* cursor = &gTedashCursor;
+    if (cursor->clicked[0]) {
+        if (strcasecmp(cursor->clicked, text_elem->name) == 0) {
             text_elem->color = 0xFFFFFF00;
         }
-    } else if (c->hover[0]) {
-        if (strcasecmp(c->hover, text_elem->name) == 0) {
+    } else if (cursor->hover[0]) {
+        if (strcasecmp(cursor->hover, text_elem->name) == 0) {
             text_elem->color = 0xFFFFFFFF;
         }
     } else if (CheckTextElementHover(text_elem, buf)) {
-        SafeStrCopy(c->hover, text_elem->name, sizeof(c->hover));
+        SafeStrCopy(cursor->hover, text_elem->name, sizeof(cursor->hover));
         text_elem->color = 0xFFFFFFFF;
         RunTedashCommand(text_elem);
         if (gTedashCursor.s.op == 0) {
@@ -481,22 +481,22 @@ void DrawTedashBox(const char* name) {
 }
 
 void DrawTedashStats(void) {
-    Stat* s;
+    Stat* stat;
     DrawTedashBox("stats_box");
     TextElem* num = gTedashLayout->Find("stats_colnumber");
     TextElem* name = gTedashLayout->Find("stats_colname");
     f32 row = (gTedashLayout->FindBox("stats_col"))->h;
     for (int i = 0; i < gTedashStats.count; i++) {
-        s = &gTedashStats.At(i);
-        if (s->peak < *s->value) {
-            s->peak = *s->value;
+        stat = &gTedashStats.At(i);
+        if (stat->peak < *stat->value) {
+            stat->peak = *stat->value;
         }
         TextElem t = *num;
         t.pos.y += row * (f32)i;
-        DrawTextElementf(&t, "%d", gTedashShowPeaks ? s->peak : *s->value);
+        DrawTextElementf(&t, "%d", gTedashShowPeaks ? stat->peak : *stat->value);
         TextElem t2 = *name;
         t2.pos.y += row * (f32)i;
-        DrawTextElementf(&t2, "%s", s);
+        DrawTextElementf(&t2, "%s", stat);
     }
 }
 
@@ -520,8 +520,8 @@ const char* GetBrushPath(int mode) {
 // PROVISIONAL: image-pixel getter boundary, inputs, row local, and returned-value ownership are inferred.
 
 // PROVISIONAL: column-worker inputs/boundary and column-owned borrowed row-counter lifetime are inferred.
-static inline void CopyBrushColumn(Brush* b, SimpleTGA* img, u32 x, u32& y) {
-    for (y = 0; y < b->h; y++) {
+static inline void CopyBrushColumn(Brush* brush, SimpleTGA* img, u32 x, u32& y) {
+    for (y = 0; y < brush->h; y++) {
         u32 row = img->height - 1 - y;
         u32 px = img->pixels[row * img->width + x];
         u32 m = (px >> 8) & 0xFF;
@@ -537,46 +537,46 @@ static inline void CopyBrushColumn(Brush* b, SimpleTGA* img, u32 x, u32& y) {
         if (c3 > m) {
             m = c3;
         }
-        b->data[y * b->w + x] = m;
+        brush->data[y * brush->w + x] = m;
     }
 }
 
 // Load the brush directory while temporarily allowing image allocation.
-static inline void LoadBrushFiles(char* name, char* path, const char* dir, int h) {
+static inline void LoadBrushFiles(char* name, char* path, const char* dir, int find_handle) {
     do {
-        Brush* b = &gTedashBrushes.data[gTedashBrushes.count++];
-        SafeStrCopy(b->name, name, 0x20);
-        if (strchr(b->name, '.')) {
-            *strchr(b->name, '.') = 0;
+        Brush* brush = &gTedashBrushes.data[gTedashBrushes.count++];
+        SafeStrCopy(brush->name, name, 0x20);
+        if (strchr(brush->name, '.')) {
+            *strchr(brush->name, '.') = 0;
         }
-        b->h = 0;
-        b->w = 0;
+        brush->h = 0;
+        brush->w = 0;
         {
             HeapGuard guard;
             SafeSprintf(path, 0x40, "%s%s", dir, name);
             SimpleTGA* img = LoadTextureImage(path);
             if (img) {
-                b->w = img->width;
-                b->h = img->height;
-                if (b->w * b->h > 0x100) {
-                    b->w = b->w > 16 ? 16 : b->w;
-                    b->h = b->h > 16 ? 16 : b->h;
+                brush->w = img->width;
+                brush->h = img->height;
+                if (brush->w * brush->h > 0x100) {
+                    brush->w = brush->w > 16 ? 16 : brush->w;
+                    brush->h = brush->h > 16 ? 16 : brush->h;
                 }
-                for (u32 x = 0; x < b->w; x++) {
+                for (u32 x = 0; x < brush->w; x++) {
                     u32 y;
-                    CopyBrushColumn(b, img, x, y);
+                    CopyBrushColumn(brush, img, x, y);
                 }
                 FreeSimpleTGA(img);
             }
         }
-        if (b->w == 0) {
-            StrNCat(b->name, "-BAD", 0x20);
+        if (brush->w == 0) {
+            StrNCat(brush->name, "-BAD", 0x20);
         }
         if (gTedashBrushes.count + 1 > gTedashBrushes.cap) {
             break;
         }
-    } while (FileFindNext(h, name, 0x20));
-    FileFindClose(h);
+    } while (FileFindNext(find_handle, name, 0x20));
+    FileFindClose(find_handle);
 }
 
 void RescanBrushes(void) {
@@ -706,7 +706,7 @@ void ApplyTerrainBrush(V3* pos, Brush* b, void (*cb)(s16, s16, int)) {
 // Centre of cell c in world units.
 static inline f32 CellCentre(int c, f32 scale) { return lbl_80564C88 + (f32)c * scale; }
 
-void DrawBrushCellLine(int x, int z, int v, u32 color, f32 h) {
+void DrawBrushCellLine(int x, int z, int alpha, u32 color, f32 h) {
     V3 p;
     p.x = CellCentre(x, 2.0f);
     p.y = 0.0f;
@@ -715,16 +715,16 @@ void DrawBrushCellLine(int x, int z, int v, u32 color, f32 h) {
     V3 q = p;
     p.y += h;
     f32 w = lbl_80564C88 * (f32)(s16)GetBrushGridSpacing();
-    if (v == 0) {
+    if (alpha == 0) {
         color = 0xFF000000;
-        v = 0x20;
+        alpha = 0x20;
     }
-    DrawLineSegment(&p, &q, (color & 0xFFFFFF) | (v << 24), w);
+    DrawLineSegment(&p, &q, (color & 0xFFFFFF) | (alpha << 24), w);
 }
 
 const f32 lbl_80564C88 = 2.0f;
 
-void DrawBrushCell(s16 x, s16 z, int v) { DrawBrushCellLine(x, z, v, 0xFFFFFFFF, 0.2f); }
+void DrawBrushCell(s16 x, s16 z, int alpha) { DrawBrushCellLine(x, z, alpha, 0xFFFFFFFF, 0.2f); }
 
 void RefreshPaintedFanCells(void) {
     if (gTedashMode != kTedashMaterialMap) {
@@ -742,27 +742,27 @@ void RefreshPaintedFanCells(void) {
     }
 }
 
-void PaintBrushCell(s16 x, s16 z, int v) {
+void PaintBrushCell(s16 x, s16 z, int brush_weight) {
     switch (gTedashMode) {
     case kTedashMaterialMap:
-        if (v) {
-            if (PaintLayerWeight(x, z, gTedashLayer, 0xFF, (f32)(u32)v / 255.0f)) {
+        if (brush_weight) {
+            if (PaintLayerWeight(x, z, gTedashLayer, 0xFF, (f32)(u32)brush_weight / 255.0f)) {
                 gTedashDirtyRect[0] = gTedashDirtyRect[0] < x ? gTedashDirtyRect[0] : x;
                 gTedashDirtyRect[1] = gTedashDirtyRect[1] > x ? gTedashDirtyRect[1] : x;
                 gTedashDirtyRect[2] = gTedashDirtyRect[2] < z ? gTedashDirtyRect[2] : z;
                 gTedashDirtyRect[3] = gTedashDirtyRect[3] > z ? gTedashDirtyRect[3] : z;
             } else {
-                DrawBrushCellLine(x, z, v, 0xFFFF0000, 3.0f);
+                DrawBrushCellLine(x, z, brush_weight, 0xFFFF0000, 3.0f);
             }
         }
         break;
     case kTedashRoadOpacity:
-        SetRoadOpacityPixel(x, z, v);
+        SetRoadOpacityPixel(x, z, brush_weight);
         break;
     case 5: {
         f32 fx = GridToWorld(x, 2.0f);
         f32 fz = GridToWorld(z, 2.0f);
-        fn_80204044(v, fx, fz);
+        fn_80204044(brush_weight, fx, fz);
         break;
     }
     }
@@ -832,14 +832,14 @@ void UpdateBrushSelector(void) {
     t.just = src->just;
     t.color = src->color;
     t.defText = src->defText;
-    char nm[0x20];
+    char item_name[0x20];
     DrawTedashText(gTedashLayout->Find("brush_dropdown"), "Brushes");
     if (gBrushListCooldown.Waiting()) {
         RescanBrushes();
         if (gTedashBrushes.count > 0) {
             for (int i = 0; i < gTedashBrushes.count; i++) {
-                SafeSprintf(nm, 0x20, "brush:%d", i);
-                t.name = nm;
+                SafeSprintf(item_name, 0x20, "brush:%d", i);
+                t.name = item_name;
                 DrawTedashText(&t, "%s", &gTedashBrushes.data[i]);
                 t.pos.y += row;
             }
@@ -847,11 +847,11 @@ void UpdateBrushSelector(void) {
             DrawTextElementf(&t, "No Brushes");
         }
     } else {
-        const char* s = "<no brush>";
+        const char* brush_name = "<no brush>";
         if (gTedashBrush >= 0 && gTedashBrush < gTedashBrushes.count) {
-            s = gTedashBrushes.data[gTedashBrush].name;
+            brush_name = gTedashBrushes.data[gTedashBrush].name;
         }
-        DrawTextElementf(&t, "%s", s);
+        DrawTextElementf(&t, "%s", brush_name);
     }
 }
 
@@ -859,13 +859,13 @@ void PopulateLayerDropdown(void) {
     f32 row = (gTedashLayout->FindBox("matmap_col"))->h;
     DrawTedashText(gTedashLayout->Find("layer_dropdown"), "Layers");
     TextElem t = *gTedashLayout->Find("layer_col");
-    char nm[0x20];
+    char item_name[0x20];
     if (gLayerListCooldown.Waiting()) {
         void* layers = GetTedashMaterial()->layers;
         if (GetLayerCount(layers) > 0) {
             for (int i = 0; i < GetLayerCount(layers); i++) {
-                SafeSprintf(nm, 0x20, "layer:%d", i);
-                t.name = nm;
+                SafeSprintf(item_name, 0x20, "layer:%d", i);
+                t.name = item_name;
                 DrawTedashText(&t, "%s", GetGMatLayerName(layers, i));
                 t.pos.y += row;
             }
@@ -895,28 +895,28 @@ void UpdateObjectStatistics(void) {
         DrawTedashText(gTedashLayout->Find("objects"), "All Objects");
         return;
     }
-    World* w = GetTedashMaterial();
+    World* world = GetTedashMaterial();
     InlineVec<ObjItem, 16> list;
     u8* clump = 0;
-    ExtractTweakersFromLayer(&list, &clump, w->objs, gTedashObjectLayer);
-    const char* cl = "Dispersed";
+    ExtractTweakersFromLayer(&list, &clump, world->objs, gTedashObjectLayer);
+    const char* clump_name = "Dispersed";
     if (*clump) {
-        cl = "Clumpy";
+        clump_name = "Clumpy";
     }
-    DrawTedashText(gTedashLayout->Find("object_clump"), "%s", cl);
+    DrawTedashText(gTedashLayout->Find("object_clump"), "%s", clump_name);
     TextElem num = *gTedashLayout->Find("objcolnumber");
     TextElem name = *gTedashLayout->Find("objcolname");
     f32 row = (gTedashLayout->FindBox("stats_col"))->h;
-    char nm[0x20];
+    char item_name[0x20];
     for (int i = 0; i < list.count; i++) {
         ObjItem* it = &list.data[i];
-        SafeSprintf(nm, 0x20, "object:%d", i);
+        SafeSprintf(item_name, 0x20, "object:%d", i);
         TextElem t = num;
-        t.name = nm;
+        t.name = item_name;
         t.pos.y += row * (f32)i;
         DrawTedashText(&t, "%d", *it->density);
         TextElem t2 = name;
-        t2.name = nm;
+        t2.name = item_name;
         t2.pos.y += row * (f32)i;
         DrawTedashText(&t2, "%s", it->name);
     }
@@ -932,43 +932,43 @@ void UpdateObjectStatistics(void) {
 }
 #pragma pop
 
-int AdjustItemDensity(int d, const char* s) {
+int AdjustItemDensity(int drag_delta, const char* name) {
     int changed = 0;
-    int idx = ParseObjectIndex(s);
-    World* w = GetTedashMaterial();
+    int idx = ParseObjectIndex(name);
+    World* world = GetTedashMaterial();
     InlineVec<ObjItem, 16> list;
-    ExtractTweakersFromLayer(&list, 0, w->objs, gTedashObjectLayer);
+    ExtractTweakersFromLayer(&list, 0, world->objs, gTedashObjectLayer);
     int v;
-    s32* dp = list.data[idx].density;
-    v = *dp + d / 2;
+    s32* density = list.data[idx].density;
+    v = *density + drag_delta / 2;
     int c = v > 0 ? v : 0;
-    if (*dp != (c < 0x80 ? c : 0x80)) {
+    if (*density != (c < 0x80 ? c : 0x80)) {
         c = v > 0 ? v : 0;
-        *dp = c < 0x80 ? c : 0x80;
-        UpdateSetPlacer(w->objs);
-        ResolveSkagGrids(w->objs);
+        *density = c < 0x80 ? c : 0x80;
+        UpdateSetPlacer(world->objs);
+        ResolveSkagGrids(world->objs);
         changed = 1;
     }
     return changed;
 }
 
-f32 get_object_scale_delta(int d) { return 0.05f * (f32)d; }
+f32 get_object_scale_delta(int drag_delta) { return 0.05f * (f32)drag_delta; }
 
-int AdjustObjScaleMin(int d, const char* s) {
-    ObjScale* sc;
+int AdjustObjScaleMin(int drag_delta, const char* s) {
+    ObjScale* scale_range;
     int changed;
     f32 v;
     f32 n;
     changed = 0;
     ObjItem it;
     if (GetTedashSelectedObject(&it)) {
-        sc = it.scale;
-        v = sc->max;
-        n = sc->min + get_object_scale_delta(d);
+        scale_range = it.scale;
+        v = scale_range->max;
+        n = scale_range->min + get_object_scale_delta(drag_delta);
         v = v < n ? v : n;
         v = v > 0.05f ? v : 0.05f;
-        if (v != sc->min) {
-            sc->min = v;
+        if (v != scale_range->min) {
+            scale_range->min = v;
             it.scale->dirty = 1;
             changed = 1;
         }
@@ -976,20 +976,20 @@ int AdjustObjScaleMin(int d, const char* s) {
     return changed;
 }
 
-int AdjustObjScaleMax(int d, const char* s) {
-    ObjScale* sc;
+int AdjustObjScaleMax(int drag_delta, const char* s) {
+    ObjScale* scale_range;
     f32 lo;
     int changed = 0;
     f32 v = 10.0f;
     ObjItem it;
     if (GetTedashSelectedObject(&it)) {
-        sc = it.scale;
-        lo = sc->min;
-        f32 n = sc->max + get_object_scale_delta(d);
+        scale_range = it.scale;
+        lo = scale_range->min;
+        f32 n = scale_range->max + get_object_scale_delta(drag_delta);
         v = v < n ? v : n;
         v = v > lo ? v : lo;
-        if (v != sc->max) {
-            sc->max = v;
+        if (v != scale_range->max) {
+            scale_range->max = v;
             it.scale->dirty = 1;
             changed = 1;
         }
@@ -1007,14 +1007,14 @@ void HandleTedashDrag(void) {
     if (!gTedashCursor.clicked[0]) {
         return;
     }
-    int d = gTedashCursor.s.x - gTedashCursor.prev.x;
-    if (!d) {
+    int drag_delta = gTedashCursor.s.x - gTedashCursor.prev.x;
+    if (!drag_delta) {
         return;
     }
-    const Cmd2* m = gTedashDragCommands;
-    for (u32 i = 0; i < 3; i++, m++) {
-        if ((m->name && strcmp(m->name, gTedashCursor.clicked) == 0) || (m->pred && m->pred(gTedashCursor.clicked))) {
-            if (gTedashDragCommands[i].fn(d, gTedashCursor.clicked)) {
+    const Cmd2* command = gTedashDragCommands;
+    for (u32 i = 0; i < 3; i++, command++) {
+        if ((command->name && strcmp(command->name, gTedashCursor.clicked) == 0) || (command->pred && command->pred(gTedashCursor.clicked))) {
+            if (gTedashDragCommands[i].fn(drag_delta, gTedashCursor.clicked)) {
                 gTedashCursor.prev = gTedashCursor.s;
             }
             break;
@@ -1022,9 +1022,9 @@ void HandleTedashDrag(void) {
     }
 }
 
-void ScaleCursorTo640x480(CursorState* c) {
-    c->x = c->x * 640 / gScreenWidth;
-    c->y = c->y * 480 / gScreenHeight;
+void ScaleCursorTo640x480(CursorState* cursor) {
+    cursor->x = cursor->x * 640 / gScreenWidth;
+    cursor->y = cursor->y * 480 / gScreenHeight;
 }
 
 #pragma push
@@ -1033,25 +1033,25 @@ void ScaleCursorTo640x480(CursorState* c) {
 struct BrushNextColumn { u32 value; };
 static inline BrushNextColumn NextBrushColumn(u32 x) { BrushNextColumn v = { x + 1 }; return v; }
 
-static inline void RotateBrushSized(Brush* b, const Brush& tmp, int op, u32 h, u32 w) {
+static inline void RotateBrushSized(Brush* brush, const Brush& tmp, int op, u32 h, u32 w) {
     u8* destination;
     u32 x;
     u32 y;
     int r;
     int l;
     const u8* pixels = tmp.data;
-    for (x = 0; x < b->w; x++) {
+    for (x = 0; x < brush->w; x++) {
         BrushNextColumn next = NextBrushColumn(x);
         u32 rowLast = h - x - 1;
         l = rowLast * w;
-        destination = (u8*)b + x;
+        destination = (u8*)brush + x;
         r = w * next.value - 1;
-        for (y = 0; y < b->h; y++) {
+        for (y = 0; y < brush->h; y++) {
             if (op == 6) {
-                destination[offsetof(Brush, data) + y * b->w] = pixels[(int)(r - y)];
+                destination[offsetof(Brush, data) + y * brush->w] = pixels[(int)(r - y)];
             } else {
                 const u8* const sourceBytes = tmp.data;
-                destination[offsetof(Brush, data) + y * b->w] = sourceBytes[(int)(y + l)];
+                destination[offsetof(Brush, data) + y * brush->w] = sourceBytes[(int)(y + l)];
             }
         }
     }
@@ -1062,23 +1062,23 @@ void RotateCurrentBrush(int op) {
         return;
     }
     if (gTedashBrush >= 0 && gTedashBrush < gTedashBrushes.count) {
-        Brush* b = &gTedashBrushes.data[gTedashBrush];
-        Brush tmp = *b;
+        Brush* brush = &gTedashBrushes.data[gTedashBrush];
+        Brush tmp = *brush;
         u32 w;
         u32 h;
         h = tmp.h;
-        b->w = h;
+        brush->w = h;
         w = tmp.w;
-        b->h = w;
-        RotateBrushSized(b, tmp, op, h, w);
+        brush->h = w;
+        RotateBrushSized(brush, tmp, op, h, w);
     }
 }
 #pragma pop
 
-void UpdateTedashCursor(CursorState* in) {
+void UpdateTedashCursor(CursorState* cursor) {
     gTedashCursor.s.op = 8;
-    if (in) {
-        gTedashCursor.s = *in;
+    if (cursor) {
+        gTedashCursor.s = *cursor;
         ScaleCursorTo640x480(&gTedashCursor.s);
         HandleTedashDrag();
         RotateCurrentBrush(gTedashCursor.s.op);
@@ -1087,9 +1087,9 @@ void UpdateTedashCursor(CursorState* in) {
 
 void PollTedashCursor(void) {
     if (gTedashLayout->IsEditing() == 0) {
-        CursorState c;
-        if (PollQueuedEvent(&c)) {
-            UpdateTedashCursor(&c);
+        CursorState cursor;
+        if (PollQueuedEvent(&cursor)) {
+            UpdateTedashCursor(&cursor);
         } else {
             UpdateTedashCursor(0);
         }
@@ -1218,11 +1218,11 @@ void AddTedashStat(const char* name, u32* value) {
     if (HasSwlmap()) {
         return;
     }
-    Stat s;
-    SafeStrCopy(s.name, name, 0x20);
-    s.value = value;
-    s.peak = 0;
-    gTedashStats.data[gTedashStats.count++] = s;
+    Stat stat;
+    SafeStrCopy(stat.name, name, 0x20);
+    stat.value = value;
+    stat.peak = 0;
+    gTedashStats.data[gTedashStats.count++] = stat;
 }
 
 void EnterTedash(void) {

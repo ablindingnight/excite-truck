@@ -130,26 +130,26 @@ void LoadCarChassisParams(CarSetup* s, ValueTable* table) {
     drag *= 0.305f * 0.305f;
     s->airDrag = drag;
 
-    ValueNode* tr = table->FindChild("Transmission");
-    s->torqueBalance = tr->GetFloat("torque_balance");
-    s->numGears = tr->GetIntValue("num_gears");
+    ValueNode* transmission = table->FindChild("Transmission");
+    s->torqueBalance = transmission->GetFloat("torque_balance");
+    s->numGears = transmission->GetIntValue("num_gears");
     for (int i = 0; i < s->numGears; i++) {
         char key[0x20];
         sprintf(key, "g%d", i + 1);
-        s->gears[i] = tr->GetFloat(key);
+        s->gears[i] = transmission->GetFloat(key);
     }
 
-    ValueNode* e = table->FindChild("EngineNormal");
-    s->torqueMax = Ft(Lbf(e->GetFloat("torque_max")));
-    s->torqueRpm = e->GetFloat("torque_rpm");
-    s->powerMax = Hp(e->GetFloat("power_max"));
-    s->powerRpm = e->GetFloat("power_rpm");
-    s->drag = Ft(Lbf(e->GetFloat("drag")));
-    s->idleSpeed = e->GetFloat("idle_speed");
-    s->redline = e->GetFloat("redline");
-    s->ebHeat = e->GetFloat("eb_heat_factor", 1.0f);
-    s->ebStrength = e->GetFloat("eb_strength_factor", 1.0f);
-    s->jbTime = e->GetFloat("jb_time_factor", 1.0f);
+    ValueNode* engine = table->FindChild("EngineNormal");
+    s->torqueMax = Ft(Lbf(engine->GetFloat("torque_max")));
+    s->torqueRpm = engine->GetFloat("torque_rpm");
+    s->powerMax = Hp(engine->GetFloat("power_max"));
+    s->powerRpm = engine->GetFloat("power_rpm");
+    s->drag = Ft(Lbf(engine->GetFloat("drag")));
+    s->idleSpeed = engine->GetFloat("idle_speed");
+    s->redline = engine->GetFloat("redline");
+    s->ebHeat = engine->GetFloat("eb_heat_factor", 1.0f);
+    s->ebStrength = engine->GetFloat("eb_strength_factor", 1.0f);
+    s->jbTime = engine->GetFloat("jb_time_factor", 1.0f);
 
     s->grip = 1.5f * MaxF(MinF(1.2f, node->GetFloat("grip", 1.1f)), 0.05f);
     s->slip = 2.0f * node->GetFloat("slip", 1.0f);
@@ -160,8 +160,8 @@ void LoadCarChassisParams(CarSetup* s, ValueTable* table) {
     f32 ride = In(node->GetFloat("ride_height", 5.0f));
     s->modelOffset.Set(0.0f, -s->collideCmHeight, -(s->balance - 0.5f) * s->wheelbase);
     if (node->Has("model_offset")) {
-        const ValVec3& o = node->GetVec3("model_offset");
-        TAddSTo(&s->modelOffset, &o, 0.0254f);
+        const ValVec3& model_offset = node->GetVec3("model_offset");
+        TAddSTo(&s->modelOffset, &model_offset, 0.0254f);
     }
 
     table->FindChild("Front");

@@ -31,11 +31,11 @@ int LoadStreamFile(const char* path);
 void GetStreamFileOffsetAndSize(int h, s32* sector, s32* size);
 int ReadStreamSector(s32 sector, void* buf, s32 size);  // start read
 int IsStreamReadDone(int h);                            // read done
-void CloseStreamFile(int h);                           // finish read
+void CloseStreamFile(int file);                           // finish read
 char* strlwr(char* s);
 void* MemAllocPhys(const char* name, u32 size);
 void MemFreeType2(void* p);                      // MemFree
-void ExitWithCallbacks(int code);
+void ExitWithCallbacks(int exit_code);
 }
 
 void* operator new(size_t size, const char* tag);
@@ -111,9 +111,9 @@ const char* gResourcePathPrefix = "\\";
 extern "C" {
 void fn_8012A46C(void* p, const char* what);
 void NoteResourceReadError(void);
-void FixResourceEntryHeader(ResEntry* e);
+void FixResourceEntryHeader(ResEntry* entry);
 void SwapResSetHeader(ResSetHeader* h);
-int ValidateResourceChecksum(ResourceSet* set, int idx, ResEntry* e, u8* base);
+int ValidateResourceChecksum(ResourceSet* set, int idx, ResEntry* entry, u8* base);
 int ValidateResourceSet(ResourceSet* set, s32 size);
 int ValidateResourceToc(ResourceSet* set, u8* base, s32 size);
 int FindResSector(const char* name);
@@ -124,10 +124,10 @@ void CheckPendingResourceGet(const char* name);
 }
 
 /* Helper name unproven: the header swap uses a byte-swap loop (the target's code), unlike Swap4 . */
-static inline void FourCC(char* s, u32 v) {
-    *(u32*)s = v;
-    SwapWord(s);
-    s[4] = 0;
+static inline void FourCC(char* text, u32 type) {
+    *(u32*)text = type;
+    SwapWord(text);
+    text[4] = 0;
 }
 
 
@@ -226,25 +226,25 @@ inline void TocLib::Reload(void) {
 class ResourceSet {
 public:
     ResourceSet(void) { loaded = 0; }
-    ResourceSet(const char* n, const char* p, ResSetHeader* h, int f) {
+    ResourceSet(const char* set_name, const char* set_path, ResSetHeader* header, int file) {
         loaded = 0;
-        Init(n, p, h, f);
+        Init(set_name, set_path, header, file);
     }
     ~ResourceSet(void);
 
-    void Init(const char* n, const char* p, ResSetHeader* h, int f) {
-        SafeStrCopy(name, n, sizeof(name));
-        SafeStrCopy(path, p, sizeof(path));
+    void Init(const char* set_name, const char* set_path, ResSetHeader* header, int file) {
+        SafeStrCopy(name, set_name, sizeof(name));
+        SafeStrCopy(path, set_path, sizeof(path));
         next = 0;
         entries = 0;
-        if (h != 0) {
-            hdr = *h;
+        if (header != 0) {
+            hdr = *header;
         } else {
             memset(&hdr, 0, sizeof(hdr));
         }
         refs = 1;
         mem = 0;
-        fd = f;
+        fd = file;
         loaded = 1;
         toc = 0;
         pending = 0;
@@ -295,35 +295,35 @@ Pool* gAsyncResourcePool;
 
 extern "C" {
 
-void FixResourceEntryHeader(ResEntry* e) {
-    SwapWord(&e->type);
-    SwapWord(&e->info);
-    SwapWord(&e->size);
-    SwapWord(&e->offset);
-    SwapWord(&e->crc);
-    e->refs = 0;
-    e->flags = 0;
-    e->info &= 0xFFFF;
+void FixResourceEntryHeader(ResEntry* entry) {
+    SwapWord(&entry->type);
+    SwapWord(&entry->info);
+    SwapWord(&entry->size);
+    SwapWord(&entry->offset);
+    SwapWord(&entry->crc);
+    entry->refs = 0;
+    entry->flags = 0;
+    entry->info &= 0xFFFF;
 }
 
 void fn_8012A46C(void* p, const char* what) {}
 
-int ValidateResourceChecksum(ResourceSet* set, int idx, ResEntry* e, u8* base) {
+int ValidateResourceChecksum(ResourceSet* set, int idx, ResEntry* entry, u8* base) {
     int ok;
-    e->data = (ResData*)(base + e->offset - 8);
-    fn_8012A46C(e->data->body, "toc fixup");
-    ok = (e->crc - ComputeCrc32(e->data->body, e->size)) == 0;
+    entry->data = (ResData*)(base + entry->offset - 8);
+    fn_8012A46C(entry->data->body, "toc fixup");
+    ok = (entry->crc - ComputeCrc32(entry->data->body, entry->size)) == 0;
     if (ok) {
-        if (e->flags & 8) {
+        if (entry->flags & 8) {
             DebugPrint("*************************************");
             DebugPrint("** DID YOU KNOW? Only non-resident **");
             DebugPrint("**   resources may be extracted!   **");
             DebugPrint("*************************************");
-            GamePanic("%s[%d]/%s was already resident!", set, idx, e);
+            GamePanic("%s[%d]/%s was already resident!", set, idx, entry);
         }
-        e->flags |= 8;
+        entry->flags |= 8;
     } else {
-        DebugPrint("res: crc failure on %s[%d]/%s", set, idx, e);
+        DebugPrint("res: crc failure on %s[%d]/%s", set, idx, entry);
     }
     return ok;
 }
@@ -425,11 +425,11 @@ int ValidateResourceSet(ResourceSet* set, s32 size) {
     return ok;
 }
 
-int LoadResourceHeader(int fd, ResSetHeader* h, const char* name, u32 fileSize) {
+int LoadResourceHeader(int fd, ResSetHeader* header, const char* name, u32 fileSize) {
     int ok = 0;
-    if (FileReadExact(fd, h, sizeof(ResSetHeader))) {
-        SwapResSetHeader(h);
-        ok = ValidateResourceSetHeader(h, name, fileSize);
+    if (FileReadExact(fd, header, sizeof(ResSetHeader))) {
+        SwapResSetHeader(header);
+        ok = ValidateResourceSetHeader(header, name, fileSize);
     }
     return ok;
 }
@@ -901,7 +901,7 @@ void ForEachResourceInSet(int (*cb)(ResEntry*, u32, ResourceSet*, void*), void* 
     }
 }
 
-int ReleaseResource(void* p) { return DecrementResourceReference(p, 0, 0); }
+int ReleaseResource(void* res) { return DecrementResourceReference(res, 0, 0); }
 
 int ReleaseResourceWithCallback(void* p, void (*cb)(void*, void*), void* arg) { return DecrementResourceReference(p, cb, arg); }
 
@@ -1004,11 +1004,11 @@ void AsyncResource::Cancel(void) {
     }
 }
 
-extern "C" void DeleteAsyncResource(AsyncResource* r) {
-    if (r->handle != -1) {
-        r->Cancel();
+extern "C" void DeleteAsyncResource(AsyncResource* resource) {
+    if (resource->handle != -1) {
+        resource->Cancel();
     }
-    delete r;
+    delete resource;
 }
 
 class AsyncResourceSet {
@@ -1084,7 +1084,7 @@ public:
     int Restart(const char* name);
     int StartLoad(const char* name);
     void Reset(void);
-    static void CopyHeader(ResSetHeader* d, const ResSetHeader* s);
+    static void CopyHeader(ResSetHeader* dest, const ResSetHeader* src);
     int Ready(void);
     void Finish(void);
     void Update(void);
@@ -1135,7 +1135,7 @@ ResourceSet::~ResourceSet(void) {
     }
 }
 
-extern "C" int RestartAsyncResourceSet(AsyncResourceSet* s, const char* name) { return s->Restart(name); }
+extern "C" int RestartAsyncResourceSet(AsyncResourceSet* resource_set, const char* name) { return resource_set->Restart(name); }
 
 int AsyncResourceSet::Restart(const char* name) {
     if (state == 2 && IsStreamReadDone(handle) && Ready()) {
@@ -1203,7 +1203,7 @@ int AsyncResourceSet::StartLoad(const char* name) {
 
 void AsyncResourceSet::Reset(void) { Stop(); }
 
-void AsyncResourceSet::CopyHeader(ResSetHeader* d, const ResSetHeader* s) { *d = *s; }
+void AsyncResourceSet::CopyHeader(ResSetHeader* dest, const ResSetHeader* src) { *dest = *src; }
 
 int AsyncResourceSet::Ready(void) { return 1; }
 
@@ -1257,7 +1257,7 @@ int AsyncResourceSet::Status(void) {
     return 0;
 }
 
-extern "C" void DeleteAsyncResourceSet(AsyncResourceSet* s) { delete s; }
+extern "C" void DeleteAsyncResourceSet(AsyncResourceSet* resource_set) { delete resource_set; }
 
 struct QueueNode {
     QueueNode* link;          // offset 0x0 (pool lists)
@@ -1746,7 +1746,7 @@ struct StreamBuf {
     s32 pos;              // offset 0x28
 };
 
-extern "C" void UpdateStreamBuf(StreamBuf* b);
+extern "C" void UpdateStreamBuf(StreamBuf* stream);
 
 extern "C" StreamBuf* CreateResourceStreamBuf(s32 size) {
     StreamBuf* b = (StreamBuf*)operator new(sizeof(StreamBuf), "resbuf");
@@ -1766,23 +1766,23 @@ extern "C" StreamBuf* CreateResourceStreamBuf(s32 size) {
     return b;
 }
 
-extern "C" void FreeResourceStreamBuf(StreamBuf* b) {
-    StreamSlot* s = b->slots;
+extern "C" void FreeResourceStreamBuf(StreamBuf* stream) {
+    StreamSlot* slot = stream->slots;
     int i;
-    for (i = 0; i < 2; i++, s++) {
-        if (s->res) {
-            s->res->Cancel();
-            DeleteAsyncResource(s->res);
-            s->res = 0;
+    for (i = 0; i < 2; i++, slot++) {
+        if (slot->res) {
+            slot->res->Cancel();
+            DeleteAsyncResource(slot->res);
+            slot->res = 0;
         }
     }
-    delete[] b->slots[0].buf;
-    operator delete(b);
+    delete[] stream->slots[0].buf;
+    operator delete(stream);
 }
 
-extern "C" int OpenStreamBuf(StreamBuf* b, const char* name, u32 type, u32* info) {
+extern "C" int OpenStreamBuf(StreamBuf* stream, const char* name, u32 type, u32* info) {
     StreamSlot* s;
-    StreamSlot* slots = b->slots;
+    StreamSlot* slots = stream->slots;
     int j;
     int i;
     for (s = slots, i = 0; i < 2; i++, s++) {
@@ -1793,33 +1793,33 @@ extern "C" int OpenStreamBuf(StreamBuf* b, const char* name, u32 type, u32* info
             s->state = 0;
         }
     }
-    b->pos = 0;
+    stream->pos = 0;
     for (j = 0; j < 2; j++, slots++) {
         slots->res = ResourceGetStream(name, type, info);
         if (!slots->res) {
             return 0;
         }
-        b->total = slots->res->Span();
+        stream->total = slots->res->Span();
     }
-    UpdateStreamBuf(b);
+    UpdateStreamBuf(stream);
     return 1;
 }
 
-extern "C" s32 GetStreamBufPosition(StreamBuf* b) { return b->pos; }
+extern "C" s32 GetStreamBufPosition(StreamBuf* stream) { return stream->pos; }
 
-extern "C" void UpdateStreamBuf(StreamBuf* b) {
+extern "C" void UpdateStreamBuf(StreamBuf* stream) {
     StreamSlot* s;
     const struct {
         StreamSlot* first;
-    } slots = {b->slots};
+    } slots = {stream->slots};
     s = slots.first;
-    s32 streamEnd = b->pos;
+    s32 streamEnd = stream->pos;
     for (int i = 0; i < 2; i++, s++) {
         if (s->state) {
             if (s->state == 1 && s->res->Poll(0)) {
                 s->state = 2;
             }
-            const s32 slotEnd = s->pos + b->size;
+            const s32 slotEnd = s->pos + stream->size;
             if (slotEnd > streamEnd) {
                 streamEnd = slotEnd;
             }
@@ -1827,15 +1827,15 @@ extern "C" void UpdateStreamBuf(StreamBuf* b) {
     }
     s = slots.first;
     for (int i = 0; i < 2; i++, s++) {
-        if ((s->state == 0 && s->res) || (s->state == 2 && s->pos + b->size < b->pos)) {
+        if ((s->state == 0 && s->res) || (s->state == 2 && s->pos + stream->size < stream->pos)) {
             s32 start;
             s32 n;
             s->pos = streamEnd;
             start = streamEnd;
-            n = b->size;
+            n = stream->size;
             streamEnd += n;
-            if (start + n > b->total) {
-                n = b->total - start;
+            if (start + n > stream->total) {
+                n = stream->total - start;
             }
             if (n > 0) {
                 s->res->Load(s->buf, n, start);
@@ -1847,16 +1847,16 @@ extern "C" void UpdateStreamBuf(StreamBuf* b) {
     }
 }
 
-extern "C" int ReadStreamBuf(StreamBuf* b, void* dst, s32 n) {
+extern "C" int ReadStreamBuf(StreamBuf* stream, void* dst, s32 bytes) {
     int i;
-    if (b->pos + n >= b->total) {
+    if (stream->pos + bytes >= stream->total) {
         return 0;
     }
     for (i = 0; i < 2; i++) {
-        StreamSlot* s = &b->slots[i];
-        if (s->state == 2 && b->pos >= s->pos && b->pos < s->pos + b->size) {
-            memcpy(dst, s->buf + (b->pos - s->pos), n);
-            b->pos += n;
+        StreamSlot* slot = &stream->slots[i];
+        if (slot->state == 2 && stream->pos >= slot->pos && stream->pos < slot->pos + stream->size) {
+            memcpy(dst, slot->buf + (stream->pos - slot->pos), bytes);
+            stream->pos += bytes;
             return 1;
         }
     }

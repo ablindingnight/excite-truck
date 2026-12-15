@@ -416,22 +416,22 @@ public:
     f32 pos[3];      // offset 0x8
     f32 start;       // offset 0x14
     void Hide(void) {
-        RMtx m;
-        m.rot.Identity();
-        m.pos.Set(0.0f, 0.0f, 0.0f);
-        m.pos.y = -9999.0f;
-        body->SetState(&m, RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));
+        RMtx frame;
+        frame.rot.Identity();
+        frame.pos.Set(0.0f, 0.0f, 0.0f);
+        frame.pos.y = -9999.0f;
+        body->SetState(&frame, RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));
         body->SetActive(0);
         start = gPhysicsTime + 10.0f;
     }
     void Show(void) {
-        RMtx m;
-        m.rot.Identity();
-        m.pos.Set(0.0f, 0.0f, 0.0f);
-        m.pos.x = pos[0];
-        m.pos.y = pos[1];
-        m.pos.z = pos[2];
-        body->SetState(&m, RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));
+        RMtx frame;
+        frame.rot.Identity();
+        frame.pos.Set(0.0f, 0.0f, 0.0f);
+        frame.pos.x = pos[0];
+        frame.pos.y = pos[1];
+        frame.pos.z = pos[2];
+        body->SetState(&frame, RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));
     }
     virtual int Ready(void) { return 0; }  // vptr at 0x18
 };
@@ -638,12 +638,12 @@ struct StuntQueue {
 };
 
 struct StuntIter {
-    StuntIter(StuntQueue* l, int rev) {
-        list = l;
-        if (!rev) {
-            Set(l->head);
+    StuntIter(StuntQueue* queue, int reverse) {
+        list = queue;
+        if (!reverse) {
+            Set(queue->head);
         } else {
-            Set(l->tail);
+            Set(queue->tail);
         }
     }
     StuntEvent* Valid(void) { return cur; }
@@ -752,8 +752,8 @@ public:
 };
 
 // Still in the race: not finished (state 3) and not knocked out.
-static inline bool StillRacing(DState* s) {
-    return s->mode != 3 && !s->impaired;
+static inline bool StillRacing(DState* state) {
+    return state->mode != 3 && !state->impaired;
 }
 
 
@@ -843,10 +843,10 @@ struct Pickup {
 }
 
 struct Puddle {
-    Puddle(const f32* p, f32 rad, u8 fromFile) {
-        pos.x = p[0];
-        pos.y = p[1];
-        pos.z = p[2];
+    Puddle(const f32* position, f32 rad, u8 fromFile) {
+        pos.x = position[0];
+        pos.y = position[1];
+        pos.z = position[2];
         r = rad;
         from_file = fromFile;
     }
@@ -881,7 +881,7 @@ int HasGreenFlagStarted(void);
 DeityCar* GetDeityCarByIndex(int id);
 DeityCar* GetDeityCar(int id);
 f32 ActSeqGetResetTime(void* obj);
-void StartActionSequenceWithRumble(void* obj, int a, int b, V3* pos);
+void StartActionSequenceWithRumble(void* obj, int forward, int b, V3* pos);
 void AwardBetaCar(int id, int kind, f32 v);
 void SetPlayerBoostFlag(int id, int n);
 void StartCarDriveBoost(RaceCarRec* car, f32 duration);
@@ -1083,11 +1083,11 @@ public:
     virtual int DrawTimesPage(void) const;
     virtual int DrawIntro(int p);
     virtual f32 GetIntroTime(void);
-    virtual void FillResults(ZoneResults* r);
+    virtual void FillResults(ZoneResults* results);
     virtual int IsDone(void) const;
     virtual void* CreateDeityTaskMgr(void);
     virtual int UsesStuckTimer(void);
-    virtual void RespawnCarNearPlace(int a, int b);
+    virtual void RespawnCarNearPlace(int car_index, int place);
     virtual void DrawModels(void);
     virtual void a0(void);
     virtual void a4(void);
@@ -1114,9 +1114,9 @@ public:
         return 1;
     }
     virtual int IsCarActive(int car) const {
-        DState* s = GetDeityCar(car)->State();
+        DState* state = GetDeityCar(car)->State();
         int r = 0;
-        if (StillRacing(s) && !(timer.now > timer.limit)) {
+        if (StillRacing(state) && !(timer.now > timer.limit)) {
             r = 1;
         }
         return r;
@@ -1155,10 +1155,10 @@ struct StuntKind {
 
 
 struct StuntCIter {
-    StuntCIter(StuntQueue* l, int rev) {
-        list = l;
-        if (!rev) {
-            cur = l->head;
+    StuntCIter(StuntQueue* queue, int reverse) {
+        list = queue;
+        if (!reverse) {
+            cur = queue->head;
             if (cur) {
                 next = cur->next;
                 prev = cur->prev;
@@ -1167,7 +1167,7 @@ struct StuntCIter {
                 next = 0;
             }
         } else {
-            cur = l->tail;
+            cur = queue->tail;
             if (cur) {
                 next = cur->next;
                 prev = cur->prev;
@@ -1434,17 +1434,17 @@ static char kCleanRaceName[] = "Clean Race";
 }  // namespace
 
 int FinishAnimation::Update(const CarResult* result, const StuntList* stunts, s32 coins) {
-    const StuntLine* l;
+    const StuntLine* stunt_line;
     int i;
-    s32 b;
+    s32 place_bonus;
     s32 shown;
     if (!anim) {
         return 0;
     }
     {
-        s32 p = result->place;
-        SafeSprintf(place.s, sizeof(place.s), "%d", p);
-        suffix.Set(GetOrdinalSuffix(p));
+        s32 finish_place = result->place;
+        SafeSprintf(place.s, sizeof(place.s), "%d", finish_place);
+        suffix.Set(GetOrdinalSuffix(finish_place));
     }
     if (GetPhysPlayerCount() == 1) {
         char buf[0x32];
@@ -1453,23 +1453,23 @@ int FinishAnimation::Update(const CarResult* result, const StuntList* stunts, s3
     } else {
         title.Set(GetLocalizedString("ResultsOverlay:WINNING_BONUS"));
     }
-    b = result->bonus;
+    place_bonus = result->bonus;
     shown = 0;
-    if (b && bonusStart > 0.0f) {
+    if (place_bonus && bonusStart > 0.0f) {
         f32 clockNow = gPhysicsTime;
         f32 t = Ramp(clockNow - bonusStart, 0.0f, 1.0f);
-        shown = Lerp(0.0f, 0.5f + b, t);
+        shown = Lerp(0.0f, 0.5f + place_bonus, t);
     }
     FormatIntegerBuffer(bonus.s, sizeof(bonus.s), shown);
     {
         s32 tot = result->total;
-        s32 basePts = tot - b;
+        s32 basePts = tot - place_bonus;
         FormatIntegerBuffer(base.s, sizeof(base.s), basePts);
         FormatOutOfBoundsScore(total.s, sizeof(total.s), tot);
         SafeSprintf(count.s, sizeof(count.s), result->timeLeft ? "%d" : "-", result->timeLeft);
-        int g = FindGradeForScore(basePts);
-        if (g != -1) {
-            grade.Set(GetGradeDisplayName(g));
+        int grade_index = FindGradeForScore(basePts);
+        if (grade_index != -1) {
+            grade.Set(GetGradeDisplayName(grade_index));
         } else {
             grade.Set("");
         }
@@ -1480,9 +1480,9 @@ int FinishAnimation::Update(const CarResult* result, const StuntList* stunts, s3
         grade2.Set("");
     }
     for (i = 0; i < stunts->lines.a.count; i++) {
-        l = stunts->Line(i);
-        stuntLabel[i].Set(l->label);
-        stuntValue[i].Set(l->value);
+        stunt_line = stunts->Line(i);
+        stuntLabel[i].Set(stunt_line->label);
+        stuntValue[i].Set(stunt_line->value);
     }
     for (; i < ARRAY_COUNT(stuntLabel); i++) {
         SafeStrCopy(stuntLabel[i].s, "", sizeof(stuntLabel[i].s));
@@ -1493,7 +1493,7 @@ int FinishAnimation::Update(const CarResult* result, const StuntList* stunts, s3
     case 0:
         LOG_STATE(this, "initial state - starting animation");
         anim->Start(animArg);
-        if (b > 0) {
+        if (place_bonus > 0) {
             if (bonusSnd) {
                 bonusSnd->Play();
             }
@@ -1537,11 +1537,11 @@ int FinishAnimation::Update(const CarResult* result, const StuntList* stunts, s3
 }
 
 void CarResult::Finish(const BetaCar* beta_car) {
-    s32 p;
+    s32 finish_place;
     clock = beta_car->master->timer.now;
-    p = ((PlaceSource*)GetRaceCarRec(beta_car->id)->src)->Get()->place;
-    place = p;
-    table.index = p - 1;
+    finish_place = ((PlaceSource*)GetRaceCarRec(beta_car->id)->src)->Get()->place;
+    place = finish_place;
+    table.index = finish_place - 1;
     Compute(beta_car);
 }
 
@@ -1550,11 +1550,11 @@ void CarResult::Compute(const BetaCar* beta_car) {
     score = dnf ? 0 : Round(beta_car->score);
     if (GetPhysPlayerCount() > 1) {
         f32 t = SinceFinish(beta_car);
-        s32 b = table.index == 0 ? table.multiBase + (s32)(table.multiRate * t) : 0;
-        if (b != bonus && beta_car->hud && beta_car->hud->bonusSnd) {
+        s32 place_bonus = table.index == 0 ? table.multiBase + (s32)(table.multiRate * t) : 0;
+        if (place_bonus != bonus && beta_car->hud && beta_car->hud->bonusSnd) {
             beta_car->hud->bonusSnd->Play();
         }
-        bonus = b;
+        bonus = place_bonus;
     } else {
         bonus = table.Get();
     }
@@ -1751,9 +1751,9 @@ void BetaCar::Update(PickupList* stars, PuddleList* puddles) {
             maxBoosts = boosts > maxBoosts ? boosts : maxBoosts;
         }
         for (j = 0; j < puddles->count; j++) {
-            Puddle* p = puddles->items[j];
+            Puddle* puddle = puddles->items[j];
             const RVec3& pos = CarPos(race_car);
-            if (Sq(pos.x - p->pos.x) + Sq(pos.z - p->pos.z) < Sq(p->r) ? race_car->airborne > 0 : 0) {
+            if (Sq(pos.x - puddle->pos.x) + Sq(pos.z - puddle->pos.z) < Sq(puddle->r) ? race_car->airborne > 0 : 0) {
                 f32 v = race_car->engineHeat - 0.1f;
                 race_car->engineHeat = 0.0f > v ? 0.0f : v;
             }
@@ -1871,8 +1871,8 @@ extern ILayout* gBetaLayout2Player;
 // Which time-limit picture goes with the difficulty.
 static inline int TimeArtIndex(void) {
     int art;
-    int d = GetDifficultyLevel();
-    switch (d) {
+    int difficulty = GetDifficultyLevel();
+    switch (difficulty) {
     case 0:
         art = 1;
         break;
@@ -1883,7 +1883,7 @@ static inline int TimeArtIndex(void) {
         art = 5;
         break;
     default:
-        DebugPrint("betarace: Couldn't find time art idx for difficulty %d, returning 1", d);
+        DebugPrint("betarace: Couldn't find time art idx for difficulty %d, returning 1", difficulty);
         art = 1;
         break;
     }
@@ -1897,56 +1897,56 @@ namespace {
 // Draws the "bonanza" coin counter and the three stars that fly into it.
 inline void DrawBonanza(Coins* coins, CoinCar* car) {
     char buf[0x14];
-    GartElem* s0;
-    GartElem* s1;
-    GartElem* s2;
+    GartElem* start_star;
+    GartElem* mid_star;
+    GartElem* end_star;
     int k;
     DrawText(coins->obj, "bonanza_title");
     FormatIntegerBuffer(buf, sizeof(buf), car->count);
     DrawLayoutTextF(coins->obj, "bonanza_score", buf);
-    s0 = coins->obj->FindBox("star_0");
-    s1 = coins->obj->FindBox("star_1");
-    s2 = coins->obj->FindBox("star_2");
+    start_star = coins->obj->FindBox("star_0");
+    mid_star = coins->obj->FindBox("star_1");
+    end_star = coins->obj->FindBox("star_2");
     for (k = 0; k < ARRAY_COUNT(car->flash); k++) {
         if (car->flash[k] > -__float_epsilon[0]) {
             f32 u = 1.0f - car->flash[k] / 0.6f;
-            f32 st[4] = {0.0f, 0.166f, 0.416f, 1.0f};
+            f32 stage_times[4] = {0.0f, 0.166f, 0.416f, 1.0f};
             int seg;
             f32 t;
             f32 w;
             int j;
             for (seg = 0; seg < 3; seg++) {
-                if (st[seg] - __float_epsilon[0] < u && st[seg + 1] > u) {
+                if (stage_times[seg] - __float_epsilon[0] < u && stage_times[seg + 1] > u) {
                     break;
                 }
             }
-            t = Remap(st[seg], st[seg + 1], 0.0f, 1.0f, u);
-            GartElem g;
-            w = s0->w;
+            t = Remap(stage_times[seg], stage_times[seg + 1], 0.0f, 1.0f, u);
+            GartElem star_elem;
+            w = start_star->w;
             switch (seg) {
             case 0:
-                g = *s0;
+                star_elem = *start_star;
                 break;
             case 1:
-                g = *s0;
-                g.pos.x = LerpFloat(s0->pos.x, s1->pos.x, 2.0f * SmoothStepSigned(0.5f + 0.5f * t) - 1.0f);
-                g.pos.y = LerpFloat(s0->pos.y, s1->pos.y, t);
+                star_elem = *start_star;
+                star_elem.pos.x = LerpFloat(start_star->pos.x, mid_star->pos.x, 2.0f * SmoothStepSigned(0.5f + 0.5f * t) - 1.0f);
+                star_elem.pos.y = LerpFloat(start_star->pos.y, mid_star->pos.y, t);
                 break;
             case 2:
-                g = *s2;
-                g.pos.x = LerpFloat(s1->pos.x, s2->pos.x, 2.0f * SmoothStepSigned(0.5f * t));
-                g.pos.y = LerpFloat(s1->pos.y, s2->pos.y, t);
+                star_elem = *end_star;
+                star_elem.pos.x = LerpFloat(mid_star->pos.x, end_star->pos.x, 2.0f * SmoothStepSigned(0.5f * t));
+                star_elem.pos.y = LerpFloat(mid_star->pos.y, end_star->pos.y, t);
                 w = LerpFloat(w, 0.0f, t);
                 break;
             default:
-                g = *s2;
+                star_elem = *end_star;
                 w = 0.0f;
                 break;
             }
-            g.pos.x += w * coins->value;
+            star_elem.pos.x += w * coins->value;
             for (j = 0; j < coins->value; j++) {
-                g.pos.x -= w;
-                DrawLayoutArtPart(coins->obj, &g, "star_art", 0);
+                star_elem.pos.x -= w;
+                DrawLayoutArtPart(coins->obj, &star_elem, "star_art", 0);
             }
         }
     }
@@ -2061,20 +2061,20 @@ void BetaCar::DrawHud(ILayout* layout, int view) const {
         f32 elapsed = limit - (0.0f > master->timer.limit - master->timer.now ? 0.0f : master->timer.limit - master->timer.now);
         int art;
         TextElem* text_elem;
-        TextElem* ft;
-        TextElem* tl;
+        TextElem* finish_timer;
+        TextElem* time_limit;
         art = TimeArtIndex();
         DrawLayoutArtByName(GetViewCount() == 2 ? gBetaLayout2Player : gBetaLayout, "time_limit_art", "excite_artset", art);
-        tl = layout->Find("time_limit");
-        if (tl) {
-            FormatTimeDisplay(tl, limit);
+        time_limit = layout->Find("time_limit");
+        if (time_limit) {
+            FormatTimeDisplay(time_limit, limit);
         }
         DrawLayoutArtByName(GetViewCount() == 2 ? gBetaLayout2Player : gBetaLayout, "stop_watch_art", "stop_watch_artset", 0);
         text_elem = layout->Find("time_counter");
-        ft = layout->Find("finish_timer");
-        if (text_elem && ft && !master->timer.Finishing()) {
+        finish_timer = layout->Find("finish_timer");
+        if (text_elem && finish_timer && !master->timer.Finishing()) {
             TextElem e;
-            InterpolateTextElement(&e, text_elem, ft, k);
+            InterpolateTextElement(&e, text_elem, finish_timer, k);
             FormatTimeDisplay(&e, elapsed);
         }
     }
@@ -2113,14 +2113,14 @@ void BetaCar::SetResultsView(FinishAnimation* animation) {
     GetWorldTime();
     if (!result.dnf) {
         if (GetNumPlayers() == 2) {
-            ArtAnimManager* h = animation->anim;
-            f32 r[4];
-            r[0] = 1.5f;
-            r[1] = 8.5f;
-            r[2] = 39.0f;
-            r[3] = 0.0f;
-            if (h) {
-                h->Draw((ArtXform*)r);
+            ArtAnimManager* anim_manager = animation->anim;
+            f32 anim_xform[4];
+            anim_xform[0] = 1.5f;
+            anim_xform[1] = 8.5f;
+            anim_xform[2] = 39.0f;
+            anim_xform[3] = 0.0f;
+            if (anim_manager) {
+                anim_manager->Draw((ArtXform*)anim_xform);
             }
         } else if (animation->anim) {
             animation->anim->Draw(0);
@@ -2136,17 +2136,17 @@ void BetaCar::DrawWinner(ILayout* layout) const {
     int best;
     s32 total;
     const BetaCar* beta_car;
-    const BetaCar* b;
+    const BetaCar* best_car;
     best = -1;
     for (i = 0, beta_car = master->cars; i < master->nCars; beta_car++, i++) {
         if (best < 0) {
             best = i;
         } else {
-            b = &master->cars[best];
+            best_car = &master->cars[best];
             total = beta_car->result.total;
-            if (b->result.total < total) {
+            if (best_car->result.total < total) {
                 best = i;
-            } else if (b->result.total == total && b->result.place > beta_car->result.place) {
+            } else if (best_car->result.total == total && best_car->result.place > beta_car->result.place) {
                 best = i;
             }
         }
@@ -2163,32 +2163,32 @@ void BetaCar::DrawBonusStar(ILayout* layout, int n) {
     f32 left = master->timer.Left();
     if (!(left < 1.0f)) {
         char buf[100];
-        GartElem* a;
-        GartElem* b;
+        GartElem* from_star;
+        GartElem* to_star;
         f32 t;
         SafeSprintf(buf, sizeof(buf), "bonus_star_start_%d", n);
-        a = layout->FindBox(buf);
+        from_star = layout->FindBox(buf);
         SafeSprintf(buf, sizeof(buf), "bonus_star_end_%d", n);
-        b = layout->FindBox(buf);
+        to_star = layout->FindBox(buf);
         t = result.SinceFinish(this);
-        if (a && b) {
-            GartElem e;
-            f32 ph = fmod(t, 1.0);
-            if (ph < 0.5f) {
-                e = *a;
-                e.color = LerpPackedColor(e.color & 0xFFFFFF, e.color, Lerp(0.0f, 1.0f, Ramp(ph, 0.0f, 0.25f)));
+        if (from_star && to_star) {
+            GartElem star_elem;
+            f32 phase = fmod(t, 1.0);
+            if (phase < 0.5f) {
+                star_elem = *from_star;
+                star_elem.color = LerpPackedColor(star_elem.color & 0xFFFFFF, star_elem.color, Lerp(0.0f, 1.0f, Ramp(phase, 0.0f, 0.25f)));
             } else {
-                f32 f = 2.0f * ph - 1.0f;
+                f32 f = 2.0f * phase - 1.0f;
                 f32 q = f * f;
                 f32 s = 1.0f - Sq(1.0f - f);
-                e = *a;
-                e.pos.x = a->pos.x + s * (b->pos.x - a->pos.x);
-                e.pos.y = a->pos.y + q * (b->pos.y - a->pos.y);
-                e.w = a->w + q * (b->w - a->w);
-                e.h = a->h + q * (b->h - a->h);
-                e.color = LerpPackedColor(a->color, b->color, f);
+                star_elem = *from_star;
+                star_elem.pos.x = from_star->pos.x + s * (to_star->pos.x - from_star->pos.x);
+                star_elem.pos.y = from_star->pos.y + q * (to_star->pos.y - from_star->pos.y);
+                star_elem.w = from_star->w + q * (to_star->w - from_star->w);
+                star_elem.h = from_star->h + q * (to_star->h - from_star->h);
+                star_elem.color = LerpPackedColor(from_star->color, to_star->color, f);
             }
-            DrawLayoutArtPart(layout, &e, "star_art", 0);
+            DrawLayoutArtPart(layout, &star_elem, "star_art", 0);
         }
     }
 }
@@ -2351,18 +2351,18 @@ namespace {
 static char kHomeTrack[] = "scotland";
 }  // namespace
 
-f32 CalculateTimeLimit(int event, int a) {
+f32 CalculateTimeLimit(int event, int difficulty) {
     char buf[0x104];
-    EventInfo* e;
+    EventInfo* event_info;
     TrackInfo* t;
     const char* key;
     WaitForResourceSet("ghostcar.res");
-    e = GetEvent(event);
-    t = GetTrack(e->track);
-    key = GetDifficultyString("time_limit_override_key", a, event);
-    if (!e->node->Has(key)) {
-        f32 lim = e->node->GetFloat("time_limit", 300.0f);
-        const char* res = e->node->GetString("resource", "xxx");
+    event_info = GetEvent(event);
+    t = GetTrack(event_info->track);
+    key = GetDifficultyString("time_limit_override_key", difficulty, event);
+    if (!event_info->node->Has(key)) {
+        f32 lim = event_info->node->GetFloat("time_limit", 300.0f);
+        const char* res = event_info->node->GetString("resource", "xxx");
         ValueTable* table;
         WaitForResourceSet("ghostcar.res");
         SafeSprintf(buf, sizeof(buf), "%sa_%s.val", res, t->name);
@@ -2373,13 +2373,13 @@ f32 CalculateTimeLimit(int event, int a) {
         if (table) {
             f32 lap = table->FindChild("info")->GetFloat("lap_time");
             FreeValueTable(table);
-            lim = 15.0f * (f32)ceil(gBetaTimeLimitScale * (lap * e->laps) / 15.0f);
+            lim = 15.0f * (f32)ceil(gBetaTimeLimitScale * (lap * event_info->laps) / 15.0f);
         } else {
             DebugPrint("betarace: can't open %s", buf);
         }
         return lim;
     }
-    return e->node->GetFloat(key);
+    return event_info->node->GetFloat(key);
 }
 
 }  // extern "C"
@@ -2463,11 +2463,11 @@ static inline const char* OptNot(int off, const char* str) { return off ? "" : s
 static inline const char* Opt(int on, const char* str) { return on ? str : ""; }
 
 static inline AnimBinding Bind(s32 t, const char* n, const void* p) {
-    AnimBinding b;
-    b.type = t;
-    b.name = n;
-    b.ptr = p;
-    return b;
+    AnimBinding binding;
+    binding.type = t;
+    binding.name = n;
+    binding.ptr = p;
+    return binding;
 }
 
 
@@ -2601,8 +2601,8 @@ inline void BetaMaster::LoadLevel(void) {
         ValueNode* n;
         for (int triggerIndex = 0; (n = triggerFile->GetChild(triggerIndex)) != 0; triggerIndex++) {
             int d = GetDifficultyLevel();
-            int nd = n->Has("difficulty_level") ? GetDifficultyLevelIndex(n->GetValue("difficulty_level")) : d;
-            if (nd == d) {
+            int node_difficulty = n->Has("difficulty_level") ? GetDifficultyLevelIndex(n->GetValue("difficulty_level")) : d;
+            if (node_difficulty == d) {
                 stars.Add(new ("trigger") Pickup(n));
             }
         }
@@ -2668,16 +2668,16 @@ inline void BetaMaster::LoadLevel(void) {
             pos[2] = z;
             // Puddle's constructor and Push are written out: inside this big inlined body they would stay calls,
             // and the target has them expanded here.
-            Puddle* q = (Puddle*)operator new(sizeof(Puddle), "puddle");
-            if (q) {
-                q->pos.x = pos[0];
-                q->pos.y = pos[1];
-                q->pos.z = pos[2];
-                q->r = r;
-                q->from_file = 1;
+            Puddle* puddle = (Puddle*)operator new(sizeof(Puddle), "puddle");
+            if (puddle) {
+                puddle->pos.x = pos[0];
+                puddle->pos.y = pos[1];
+                puddle->pos.z = pos[2];
+                puddle->r = r;
+                puddle->from_file = 1;
             }
             Puddle** slot = &puddles.a.data[puddles.a.count++];
-            *slot = q;
+            *slot = puddle;
         }
         FreeValueTable(puddleFile);
     }
@@ -2969,14 +2969,14 @@ extern f32 gSpinTriggerWobbleSpeed;  // spin trigger wobble speed
 
 
 static inline void LaunchBump(Token* token) {
-    RMtx m;
+    RMtx frame;
     token->active = 1;
-    m.rot.Identity();
-    m.pos.Set(0.0f, 0.0f, 0.0f);
-    m.pos.x = token->pos[0];
-    m.pos.y = token->pos[1];
-    m.pos.z = token->pos[2];
-    token->body->SetState((&m), RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));
+    frame.rot.Identity();
+    frame.pos.Set(0.0f, 0.0f, 0.0f);
+    frame.pos.x = token->pos[0];
+    frame.pos.y = token->pos[1];
+    frame.pos.z = token->pos[2];
+    token->body->SetState((&frame), RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));
 }
 
 /* Helper name unproven */
@@ -2984,32 +2984,32 @@ static inline void LaunchBump(Token* token) {
 // (aids audit 2, 2026-11-17: replaces a list helper whose counter was the caller's local passed by reference).
 static inline void UpdateBump(Token* token) {
     if (token->active) {
-        RMtx m;
-        f32 a;
+        RMtx frame;
+        f32 angle;
         f32 c;
         f32 s;
-        m.Identity();
-        m.pos.x = token->pos[0];
-        m.pos.y = token->pos[1];
-        m.pos.z = token->pos[2];
-        a = BumpAngle(3.1415927f, gPhysicsTime);
-        c = cosf(a);
-        s = sin(a);
-        m.rot.x.x = c;
-        m.rot.x.y = 0.0f;
-        m.rot.x.z = -s;
-        m.rot.y.x = 0.0f;
-        m.rot.y.y = 1.0f;
-        m.rot.y.z = 0.0f;
-        m.rot.z.x = s;
-        m.rot.z.y = 0.0f;
-        m.rot.z.z = c;
+        frame.Identity();
+        frame.pos.x = token->pos[0];
+        frame.pos.y = token->pos[1];
+        frame.pos.z = token->pos[2];
+        angle = BumpAngle(3.1415927f, gPhysicsTime);
+        c = cosf(angle);
+        s = sin(angle);
+        frame.rot.x.x = c;
+        frame.rot.x.y = 0.0f;
+        frame.rot.x.z = -s;
+        frame.rot.y.x = 0.0f;
+        frame.rot.y.y = 1.0f;
+        frame.rot.y.z = 0.0f;
+        frame.rot.z.x = s;
+        frame.rot.z.y = 0.0f;
+        frame.rot.z.z = c;
         if (GetWorldRaceOpts()->flags & 2) {
-            m.rot.x.x = -m.rot.x.x;
-            m.rot.x.y = -m.rot.x.y;
-            m.rot.x.z = -m.rot.x.z;
+            frame.rot.x.x = -frame.rot.x.x;
+            frame.rot.x.y = -frame.rot.x.y;
+            frame.rot.x.z = -frame.rot.x.z;
         }
-        token->body->SetState(&m, RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));
+        token->body->SetState(&frame, RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));
     } else if (token->Ready() && gPhysicsTime > token->start) {
         LaunchBump(token);
     }
@@ -3032,19 +3032,19 @@ inline void Pickup::Update(void) {  /* Helper name unproven */
           body->origin.x = this->pos[0];
           body->origin.y = this->pos[1];
           body->origin.z = this->pos[2];
-          PlainValMatrix* r = (PlainValMatrix*)this->solid_object;
-          r->basis.SetRotY(ang);
+          PlainValMatrix* object_frame = (PlainValMatrix*)this->solid_object;
+          object_frame->basis.SetRotY(ang);
     }
     if (ActSeqTriggerResets(objs[which]) || ActSeqOutsideActiveLaps(objs[which])) {
-        f32 r = respawn - 0.016683351f;
-        if (0.0f > r) {
-            r = 0.0f;
+        f32 object_frame = respawn - 0.016683351f;
+        if (0.0f > object_frame) {
+            object_frame = 0.0f;
         }
-        respawn = r;
+        respawn = object_frame;
     }
     if (!ActSeqCanStart(objs[which])) {
-        f32 r = respawn;
-        respawn = r > 0.016683351f ? r : 0.016683351f;
+        f32 object_frame = respawn;
+        respawn = object_frame > 0.016683351f ? object_frame : 0.016683351f;
     }
     if (kind == kPickupMulti) {
         switchLeft -= 0.016683351f;
@@ -3192,9 +3192,9 @@ inline void BetaMaster::OnCarContact(RaceCarRec* race_car, RaceCarRec* other_rac
     int fa = 1;
     int fb = 1;
     if (race_car->car_type == kCarPlayer && other_race_car->car_type == kCarPlayer) {
-        f32 sb = other_race_car->speed;
-        f32 sa = race_car->speed;
-        fa = sa > sb;
+        f32 other_speed = other_race_car->speed;
+        f32 car_speed = race_car->speed;
+        fa = car_speed > other_speed;
         fb = !fa;
     }
     if (fa) {
@@ -3247,12 +3247,12 @@ inline void BetaMaster::DrawGround(void) {
     }
     u32 col = kRed;
     for (int i = 0; i < puddles.a.count; i++) {
-        Puddle* p = puddles.a.data[i];
-        if (p->from_file) {
-            V3 endpoints[2] = {p->pos, p->pos};
+        Puddle* puddle = puddles.a.data[i];
+        if (puddle->from_file) {
+            V3 endpoints[2] = {puddle->pos, puddle->pos};
             endpoints[0].y -= 0.75f;
             endpoints[1].y += 0.75f;
-            DrawLineSegment(&endpoints[0], &endpoints[1], col, p->r);
+            DrawLineSegment(&endpoints[0], &endpoints[1], col, puddle->r);
         }
     }
 }
@@ -3321,31 +3321,31 @@ inline void Pickup::Draw(Color col) {
     if (kind == kPickupSpin) {
         DrawModel(col, true);
     } else if (kind == kPickupMulti) {
-        int ot;
-        Color oc;
+        int old_light;
+        Color old_ambient;
         V3 p;
-        oc = SetRenderAmbientColor(col);
-        ot = SetRenderLightColor(0);
+        old_ambient = SetRenderAmbientColor(col);
+        old_light = SetRenderLightColor(0);
         V3 at;
         Xform m;
         p.Set(pos[0], 1.25f + pos[1], pos[2]);
         at = p;
         const f32& angle = 6.2831855f * (f32)fmod(0.5f * GetWorldTime(), 1.0);
-        Mat3* mr = (Mat3*)&m;
+        Mat3* rotation = (Mat3*)&m;
         m.t.y = at.y;
         m.t.x = at.x;
         m.t.z = at.z;
-        mr->SetRotY(angle);
+        rotation->SetRotY(angle);
         DrawWholeModel(gMorphQstModel, &m);
-        SetRenderLightColor(ot);
-        SetRenderAmbientColor(oc);
+        SetRenderLightColor(old_light);
+        SetRenderAmbientColor(old_ambient);
     } else {
-        int ot;
-        Color oc = SetRenderAmbientColor(col);
-        ot = SetRenderLightColor(0);
+        int old_light;
+        Color old_ambient = SetRenderAmbientColor(col);
+        old_light = SetRenderLightColor(0);
         DrawModel(col, false);
-        SetRenderLightColor(ot);
-        SetRenderAmbientColor(oc);
+        SetRenderLightColor(old_light);
+        SetRenderAmbientColor(old_ambient);
     }
 }
 
@@ -3631,7 +3631,7 @@ inline int BetaMaster::DrawIntro(int view) {
     f32 in2 = end2 - 0.8f;
     f32 full2 = in2 - 0.3f;
     TextElem* text_elem = Overlay()->Find("intro_head_0");
-    TextElem* h1 = Overlay()->Find("intro_head_1");
+    TextElem* heading = Overlay()->Find("intro_head_1");
     if (t < full2) {
         UpdateDashHelper();
     }
@@ -3641,9 +3641,9 @@ inline int BetaMaster::DrawIntro(int view) {
         TextElem* body = Overlay()->Find("star_body_0");
         TextElem* denom = Overlay()->Find("score_denominator");
         DrawScoreOverlays(GetViewCar(view), 0);
-        if (text_elem && h1 && body && denom) {
+        if (text_elem && heading && body && denom) {
             char buf[0x14];
-            Blend(text_elem, h1, GetLocalizedString("PreRaceOverlay:STARS_NEEDED"), Ease(k), Overlay());
+            Blend(text_elem, heading, GetLocalizedString("PreRaceOverlay:STARS_NEEDED"), Ease(k), Overlay());
             FormatIntegerBuffer(buf, sizeof(buf), GetCurrentGradeThreshold());
             {
                 TextElem e = *body;
@@ -3662,11 +3662,11 @@ inline int BetaMaster::DrawIntro(int view) {
         k = LerpRange(in1, full1, 0.0f, 1.0f, t);
         body = Overlay()->Find("time_body_0");
         limit = Overlay()->Find("time_limit");
-        if (text_elem && h1 && body && limit) {
+        if (text_elem && heading && body && limit) {
             f32 left = 0.0f > timer.limit - timer.now ? 0.0f : timer.limit - timer.now;
             TextElem e;
             InterpolateTextElement(&e, body, limit, Ease(k));
-            Blend(text_elem, h1, GetLocalizedString("PreRaceOverlay:TIME_LIMIT"), Ease(k), Overlay());
+            Blend(text_elem, heading, GetLocalizedString("PreRaceOverlay:TIME_LIMIT"), Ease(k), Overlay());
             FormatTimeDisplay(&e, left);
         }
     }
@@ -3674,10 +3674,10 @@ inline int BetaMaster::DrawIntro(int view) {
         f32 k = LerpRange(in2, full2, 0.0f, 1.0f, t);
         TextElem* body = GetLapBody(view);
         TextElem* unit = GetLapBody1(view);
-        if (h1 && h1 && body && unit) {
+        if (heading && heading && body && unit) {
             s32 laps;
             char buf[0x14];
-            Blend(text_elem, h1, GetLocalizedString("PreRaceOverlay:NUMBER_OF_LAPS"), Ease(k), Overlay());
+            Blend(text_elem, heading, GetLocalizedString("PreRaceOverlay:NUMBER_OF_LAPS"), Ease(k), Overlay());
             laps = GetRaceProgress()->laps;
             FormatIntWithPrefix(buf, sizeof(buf), laps);
             {
@@ -3694,11 +3694,11 @@ inline int BetaMaster::DrawIntro(int view) {
 
 inline f32 BetaMaster::GetIntroTime(void) { return GetNumPlayers() == 2 ? 5.0f : 9.0f; }
 
-inline void BetaMaster::FillResults(ZoneResults* r) {
-    RaceResults* res = (RaceResults*)r;
+inline void BetaMaster::FillResults(ZoneResults* results) {
+    RaceResults* res = (RaceResults*)results;
     BetaCar* beta_car;
     int i;
-    GameMode::FillDefaultResults(r);
+    GameMode::FillDefaultResults(results);
     DebugPrint("BetaRace: FillResults");
     beta_car = cars;
     for (i = 0; i < gCarBodyCount; i++) {
@@ -3714,7 +3714,7 @@ extern RaceCarRec* gCarBodies[];  // race cars
 extern "C" {
 int GetRacerCount(void);
 void* CreateChallengeSubTaskMgr(void);
-void TeleportCarNearPlace(int a, int b);
+void TeleportCarNearPlace(int car_index, int b);
 void DrawPickups(void);
 }
 
@@ -3745,7 +3745,7 @@ inline void* BetaMaster::CreateDeityTaskMgr(void) {
 
 inline int BetaMaster::UsesStuckTimer(void) { return 1; }
 
-inline void BetaMaster::RespawnCarNearPlace(int a, int b) { TeleportCarNearPlace(a, b); }
+inline void BetaMaster::RespawnCarNearPlace(int car_index, int place) { TeleportCarNearPlace(car_index, place); }
 
 inline void BetaMaster::DrawModels(void) {
     if (coins.enabled) {
@@ -3808,9 +3808,9 @@ inline void BetaCar::Reset(void) {
     {
         EventDesc* d = GetPhysicsRaceOpts();
         EventDesc* e = GetPhysicsRaceOpts();
-        HighScore* hs = StatsGetHighScore(IdentGetCurrentSlot(), e->event, d->difficulty, 0);
-        if (hs) {
-            shownInt = hs->score;
+        HighScore* high_score = StatsGetHighScore(IdentGetCurrentSlot(), e->event, d->difficulty, 0);
+        if (high_score) {
+            shownInt = high_score->score;
         } else {
             shownInt = 0;
         }
@@ -4088,10 +4088,10 @@ static inline int TakeInv(Token* token, Body* body, int car) {
         RaceCarRec* race_car = GetRaceCarRec(car);
         if (race_car) {
             PickupEvent ev;
-            const f32* p = body->Pos();
-            ev.pos[0] = p[0];
-            ev.pos[1] = p[1];
-            ev.pos[2] = p[2];
+            const f32* position = body->Pos();
+            ev.pos[0] = position[0];
+            ev.pos[1] = position[1];
+            ev.pos[2] = position[2];
             ev.vel[0] = race_car->vel.x;
             ev.vel[1] = race_car->vel.y;
             ev.vel[2] = race_car->vel.z;

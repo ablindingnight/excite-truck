@@ -116,8 +116,8 @@ void *bpopmalloc(void *p, s32 size) {
     return popmalloc(size);
 }
 
-void BinkSetError(const u8 *arg0) {
-    const u8 *src = arg0;
+void BinkSetError(const u8 *message) {
+    const u8 *src = message;
     u8 *dst = gBinkError;
     u8 c;
     do {
@@ -163,26 +163,26 @@ s8 *conv16to8(s8 *dst, s16 *src, u32 bytes) {
 
 // Tops a track's buffered data up to its fill target by inserting silence before the read position; returns the
 // milliseconds of silence added.
-u32 dosilence(StreamTrack *t) {
+u32 dosilence(StreamTrack *track) {
     u32 need;
     u32 ms;
     u32 wrap;
     u8 *start;
     u8 *ring;
-    if (t->available < t->fillTarget) {
-        need = t->fillTarget - t->available;
-        ms = need * 1000 / ((t->channels * (t->rate * t->bits)) >> 3);
-        start = t->readPtr -= need;
-        ring = t->ringStart;
+    if (track->available < track->fillTarget) {
+        need = track->fillTarget - track->available;
+        ms = need * 1000 / ((track->channels * (track->rate * track->bits)) >> 3);
+        start = track->readPtr -= need;
+        ring = track->ringStart;
         if (start < ring) {
             wrap = ring - start;
-            t->readPtr = start + t->ringSize;
+            track->readPtr = start + track->ringSize;
             memset(ring, 0, need - wrap);
-            memset(t->readPtr, 0, wrap);
+            memset(track->readPtr, 0, wrap);
         } else {
             memset(start, 0, need);
         }
-        t->available += need;
+        track->available += need;
         return ms;
     }
     return 0;
@@ -192,61 +192,61 @@ extern s32 RADTimerRead(void);
 // copies the next block out of its ring buffer into the buffer it hands out.
 // Feeds every stream track: while a track is playing and has enough data buffered (or its deadline passed),
 // copies the next block out of its ring buffer into the buffer it hands out.
-void checksound(StreamPlayer *p) {
+void checksound(StreamPlayer *player) {
     u32 i;
     u8 *dst;
     u32 len;
     u32 first;
 
-    if (p->tracks[p->numTracks - 1].IsActive != 0 && RADCB_try_to_suspend_callback(gBinkCallbackHandler, p->queue) != 0) {
-        for (i = 0; i < p->numTracks; i++) {
-            while (p->tracks[i].IsActive(&p->tracks[i]) &&
-                   (p->tracks[i].available > p->tracks[i].minimum ||
-                    (p->curSet > p->tracks[i].deadline && p->tracks[i].available != 0))) {
-                if (p->tracks[i].GetBuffer(&p->tracks[i], &dst, &len) == 0) {
+    if (player->tracks[player->numTracks - 1].IsActive != 0 && RADCB_try_to_suspend_callback(gBinkCallbackHandler, player->queue) != 0) {
+        for (i = 0; i < player->numTracks; i++) {
+            while (player->tracks[i].IsActive(&player->tracks[i]) &&
+                   (player->tracks[i].available > player->tracks[i].minimum ||
+                    (player->curSet > player->tracks[i].deadline && player->tracks[i].available != 0))) {
+                if (player->tracks[i].GetBuffer(&player->tracks[i], &dst, &len) == 0) {
                     break;
                 }
-                if (p->tracks[i].eightBit) {
+                if (player->tracks[i].eightBit) {
                     len *= 2;
                 }
-                if (len > p->tracks[i].available) {
-                    len = p->tracks[i].available;
+                if (len > player->tracks[i].available) {
+                    len = player->tracks[i].available;
                 }
-                if (p->curSet <= p->tracks[i].deadline) {
-                    len &= p->tracks[i].blockMask << p->tracks[i].eightBit;
+                if (player->curSet <= player->tracks[i].deadline) {
+                    len &= player->tracks[i].blockMask << player->tracks[i].eightBit;
                 }
-                p->tracks[i].available -= len;
-                first = p->tracks[i].ringEnd - p->tracks[i].readPtr;
+                player->tracks[i].available -= len;
+                first = player->tracks[i].ringEnd - player->tracks[i].readPtr;
                 if (first < len) {
                     if (first != 0) {
-                        if (p->tracks[i].eightBit) {
-                            dst = (u8 *)conv16to8((s8 *)dst, (s16 *)p->tracks[i].readPtr, first);
+                        if (player->tracks[i].eightBit) {
+                            dst = (u8 *)conv16to8((s8 *)dst, (s16 *)player->tracks[i].readPtr, first);
                         } else {
-                            memcpy(dst, p->tracks[i].readPtr, first);
+                            memcpy(dst, player->tracks[i].readPtr, first);
                             dst += first;
                         }
                     }
-                    if (p->tracks[i].eightBit) {
-                        conv16to8((s8 *)dst, (s16 *)p->tracks[i].ringStart, len - first);
+                    if (player->tracks[i].eightBit) {
+                        conv16to8((s8 *)dst, (s16 *)player->tracks[i].ringStart, len - first);
                     } else {
-                        memcpy(dst, p->tracks[i].ringStart, len - first);
+                        memcpy(dst, player->tracks[i].ringStart, len - first);
                     }
-                    p->tracks[i].readPtr = p->tracks[i].ringStart + (len - first);
+                    player->tracks[i].readPtr = player->tracks[i].ringStart + (len - first);
                 } else {
-                    if (p->tracks[i].eightBit) {
-                        conv16to8((s8 *)dst, (s16 *)p->tracks[i].readPtr, len);
+                    if (player->tracks[i].eightBit) {
+                        conv16to8((s8 *)dst, (s16 *)player->tracks[i].readPtr, len);
                     } else {
-                        memcpy(dst, p->tracks[i].readPtr, len);
+                        memcpy(dst, player->tracks[i].readPtr, len);
                     }
-                    p->tracks[i].readPtr += len;
+                    player->tracks[i].readPtr += len;
                 }
-                if (p->tracks[i].eightBit) {
+                if (player->tracks[i].eightBit) {
                     len >>= 1;
                 }
-                p->tracks[i].Commit(&p->tracks[i], len);
+                player->tracks[i].Commit(&player->tracks[i], len);
             }
         }
-        RADCB_resume_callback(gBinkCallbackHandler, p->queue);
+        RADCB_resume_callback(gBinkCallbackHandler, player->queue);
     }
 }
 
@@ -262,33 +262,33 @@ void inittimer(void* arg0) {
 
 // Moves a stream player to set `next` (1-based; 0 restarts the first): feeds the tracks, notes when the first set
 // starts (flagging a stall after 300000 ticks), and points the data at the set, in memory or through the reader.
-void GotoFrame(StreamPlayer *p, s32 next) {
+void GotoFrame(StreamPlayer *player, s32 next) {
     int set;
     s32 now;
     s32 base;
     set = next;
     if (next != 0) set = next - 1;
-    p->unk2F8 = 0;
-    if (p->numTracks != 0) checksound(p);
-    p->prevSet = p->curSet;
+    player->unk2F8 = 0;
+    if (player->numTracks != 0) checksound(player);
+    player->prevSet = player->curSet;
     if (set == 0) {
         now = RADTimerRead();
-        if (p->firstTime == 0) p->firstTime = now;
-        if ((u32)(now - p->firstTime) > 300000) {
-            p->firstTime = now;
-            p->stalled = 1;
+        if (player->firstTime == 0) player->firstTime = now;
+        if ((u32)(now - player->firstTime) > 300000) {
+            player->firstTime = now;
+            player->stalled = 1;
         }
     }
-    base = (s32)p->memoryData;
+    base = (s32)player->memoryData;
     if (base != 0) {
-        p->setData = base + ((p->setIndex[set] & ~1) - (p->setIndex[0] & ~1));
+        player->setData = base + ((player->setIndex[set] & ~1) - (player->setIndex[0] & ~1));
     } else {
-        s32 a = p->setIndex[set] & ~1;
-        s32 b = p->setIndex[set + 1] & ~1;
-        p->readerSeek(&p->readerRead, set, a, p->setData, b - a);
+        s32 a = player->setIndex[set] & ~1;
+        s32 b = player->setIndex[set + 1] & ~1;
+        player->readerSeek(&player->readerRead, set, a, player->setData, b - a);
     }
-    if (p->numTracks != 0) checksound(p);
-    p->curSet = set + 1;
+    if (player->numTracks != 0) checksound(player);
+    player->curSet = set + 1;
 }
 
 u32 mult64anddiv(u32 a, u32 b, u32 d);
@@ -333,23 +333,23 @@ void bink_sound_callback(s32 arg0, s32 arg1) {
     p->tick = arg1;
 }
 
-void BinkGetFrameBuffersInfo(void *arg0, void *arg1) {
-    s32 *out = (s32 *)arg1;
+void BinkGetFrameBuffersInfo(void *player, void *frame_buffers) {
+    s32 *out = (s32 *)frame_buffers;
     s32 temp_r5;
     u32 half;
 
     out[5] = 0;
-    out[1] = (*(s32 *)((u8 *)arg0 + 0x23C) + 7) & ~7;
-    out[2] = (*(s32 *)((u8 *)arg0 + 0x240) + 7) & ~7;
-    half = (u32)(*(s32 *)((u8 *)arg0 + 0x23C) + 1);
+    out[1] = (*(s32 *)((u8 *)player + 0x23C) + 7) & ~7;
+    out[2] = (*(s32 *)((u8 *)player + 0x240) + 7) & ~7;
+    half = (u32)(*(s32 *)((u8 *)player + 0x23C) + 1);
     out[3] = ((half >> 1) + 7) & ~7;
-    half = (u32)(*(s32 *)((u8 *)arg0 + 0x240) + 1);
+    half = (u32)(*(s32 *)((u8 *)player + 0x240) + 1);
     out[6] = 1;
     temp_r5 = ((half >> 1) + 7) & ~7;
     out[9] = 1;
     out[4] = temp_r5;
     out[12] = 1;
-    temp_r5 = (*(u32 *)((u8 *)arg0 + 0x20) >> 20) & 1;
+    temp_r5 = (*(u32 *)((u8 *)player + 0x20) >> 20) & 1;
     out[7] = 0;
     out[15] = temp_r5;
     out[10] = 0;
@@ -359,14 +359,14 @@ void BinkGetFrameBuffersInfo(void *arg0, void *arg1) {
     out[11] = 0;
     out[14] = 0;
     out[17] = 0;
-    if (*(s32 *)((u8 *)arg0 + 0x380) != 0) { out[0] = 1; return; }
+    if (*(s32 *)((u8 *)player + 0x380) != 0) { out[0] = 1; return; }
     out[18] = 1; out[0] = 2;
     out[19] = 0; out[20] = 0; out[21] = 1; out[22] = 0;
     out[23] = 0; out[24] = 1; out[25] = 0; out[26] = 0;
     out[27] = temp_r5; out[28] = 0; out[29] = 0;
 }
 
-void BinkRegisterFrameBuffers(void* arg0,s32 arg1){if(arg0)*(s32*)((u8*)arg0+0xb8)=arg1;}
+void BinkRegisterFrameBuffers(void* player,s32 frame_buffers){if(player)*(s32*)((u8*)player+0xb8)=frame_buffers;}
 // BinkOpen: opens `name` (or a file image in memory with flag 0x04000000) and sets up the player, its frame
 // buffers, frame index, read buffer and sound tracks. Returns 0 on failure (the reason is in gBinkError).
 StreamPlayer *BinkOpen(void *name, u32 flags) {
@@ -737,7 +737,7 @@ StreamPlayer *BinkOpen(void *name, u32 flags) {
 // Decodes the current frame of a stream player: updates the timing history, copies each audio track's decoded
 // packets into its ring (dropping the oldest data on overflow), then decodes the video. Returns 1 when playback is
 // done, otherwise 0.
-s32 BinkDoFrame(StreamPlayer *p) {
+s32 BinkDoFrame(StreamPlayer *player) {
     s32 i;
     s32 old;
     u8 *data;
@@ -754,62 +754,62 @@ s32 BinkDoFrame(StreamPlayer *p) {
     s32 level;
     StreamTrack *t;
 
-    if (p == 0) {
+    if (player == 0) {
         return 0;
     }
-    if (p->unk2D4 == p->curSet) {
+    if (player->unk2D4 == player->curSet) {
         return 0;
     }
-    if (p->stalled) {
-        p->stalled = 0;
-        if (p->running) {
-            BinkSetSoundOnOff(p, 0);
-            BinkSetSoundOnOff(p, 1);
+    if (player->stalled) {
+        player->stalled = 0;
+        if (player->running) {
+            BinkSetSoundOnOff(player, 0);
+            BinkSetSoundOnOff(player, 1);
         }
-        p->startTime = 0;
-        p->pauseTime = 0;
-        p->unk328 = 0;
+        player->startTime = 0;
+        player->pauseTime = 0;
+        player->unk328 = 0;
     }
-    if (p->paused) {
-        p->startTime = 0;
-        p->pauseTime = 0;
-        p->unk328 = 0;
+    if (player->paused) {
+        player->startTime = 0;
+        player->pauseTime = 0;
+        player->unk328 = 0;
     }
-    p->unk2F8 = 0;
-    p->busy = 1;
-    p->frameStart = RADTimerRead();
-    old = p->histPos;
-    if (--p->histPos < 0) {
-        p->histPos = p->histSize - 1;
+    player->unk2F8 = 0;
+    player->busy = 1;
+    player->frameStart = RADTimerRead();
+    old = player->histPos;
+    if (--player->histPos < 0) {
+        player->histPos = player->histSize - 1;
     }
-    p->histFrameStart[p->histPos] = p->frameStart;
-    p->histDecode[p->histPos] = p->decodeTime;
-    p->histIdle[p->histPos] = p->idleTime;
-    p->hist29C[p->histPos] = p->unk29C;
-    p->histRead[p->histPos] = p->readTime;
-    p->hist128[p->histPos] = p->unk128;
-    p->hist12C[p->histPos] = p->unk12C;
-    if (p->unk25C == 0) {
-        p->histFrameStart[old] = p->frameStart - mult64anddiv(1000, p->rateDen, p->rateNum);
-        p->unk25C = p->frameStart;
-        p->unk12C = 0;
-        p->unk128 = 0;
-    } else if (p->numTracks != 0) {
-        checksound(p);
+    player->histFrameStart[player->histPos] = player->frameStart;
+    player->histDecode[player->histPos] = player->decodeTime;
+    player->histIdle[player->histPos] = player->idleTime;
+    player->hist29C[player->histPos] = player->unk29C;
+    player->histRead[player->histPos] = player->readTime;
+    player->hist128[player->histPos] = player->unk128;
+    player->hist12C[player->histPos] = player->unk12C;
+    if (player->unk25C == 0) {
+        player->histFrameStart[old] = player->frameStart - mult64anddiv(1000, player->rateDen, player->rateNum);
+        player->unk25C = player->frameStart;
+        player->unk12C = 0;
+        player->unk128 = 0;
+    } else if (player->numTracks != 0) {
+        checksound(player);
     }
-    data = (u8 *)p->setData;
-    p->unk274 = p->frameStart;
-    if (p->unk110) {
-        p->done = 1;
+    data = (u8 *)player->setData;
+    player->unk274 = player->frameStart;
+    if (player->unk110) {
+        player->done = 1;
     }
-    if (p->done) {
+    if (player->done) {
         return 1;
     }
-    for (i = 0; i < p->numAudio; i++) {
+    for (i = 0; i < player->numAudio; i++) {
         size = *(u32 *)data;
         data += 4;
-        for (j = 0; j < p->numTracks; j++) {
-            if (i == p->trackIds[j]) {
+        for (j = 0; j < player->numTracks; j++) {
+            if (i == player->trackIds[j]) {
                 goto found;
             }
         }
@@ -821,12 +821,12 @@ s32 BinkDoFrame(StreamPlayer *p) {
             src += 4;
             if (!locked) {
                 locked = 1;
-                RADCB_suspend_callback(gBinkCallbackHandler, p->queue);
+                RADCB_suspend_callback(gBinkCallbackHandler, player->queue);
             }
             while (remaining != 0) {
                 uintptr_t writeOffset;
                 uintptr_t decodeOffset = (uintptr_t)j * sizeof(StreamTrack);
-                t = (StreamTrack *)(decodeOffset + (uintptr_t)p->tracks);
+                t = (StreamTrack *)(decodeOffset + (uintptr_t)player->tracks);
                 room = t->ringSize - t->available;
                 BinkAudioDecompress((BinkAudio8011 *)t->handle, &out, &len, src, &src);
                 if (len > remaining) {
@@ -836,23 +836,23 @@ s32 BinkDoFrame(StreamPlayer *p) {
                 if (len > room) {
                     uintptr_t readOffset;
                     over = len - room;
-                    p->tracks[j].readPtr += over;
+                    player->tracks[j].readPtr += over;
                     level = OSDisableInterrupts();
-                    t = &p->tracks[j];
+                    t = &player->tracks[j];
                     t->available -= over;
                     OSRestoreInterrupts(level);
                     readOffset = (uintptr_t)j * sizeof(StreamTrack);
-                    t = (StreamTrack *)(readOffset + (uintptr_t)p->tracks);
+                    t = (StreamTrack *)(readOffset + (uintptr_t)player->tracks);
                     if (t->readPtr >= t->ringEnd) {
                         t->readPtr -= t->ringSize;
                     }
                 }
                 level = OSDisableInterrupts();
-                t = &p->tracks[j];
+                t = &player->tracks[j];
                 t->available += len;
                 OSRestoreInterrupts(level);
                 writeOffset = (uintptr_t)j * sizeof(StreamTrack);
-                t = (StreamTrack *)(writeOffset + (uintptr_t)p->tracks);
+                t = (StreamTrack *)(writeOffset + (uintptr_t)player->tracks);
                 room = t->ringEnd - t->writePtr;
                 if (room < len) {
                     if (room != 0) {
@@ -860,48 +860,48 @@ s32 BinkDoFrame(StreamPlayer *p) {
                         len -= room;
                         out = (s16 *)((u8 *)out + room);
                     }
-                    memcpy(p->tracks[j].ringStart, out, len);
-                    p->tracks[j].writePtr = p->tracks[j].ringStart + len;
+                    memcpy(player->tracks[j].ringStart, out, len);
+                    player->tracks[j].writePtr = player->tracks[j].ringStart + len;
                 } else {
                     memcpy(t->writePtr, out, len);
-                    p->tracks[j].writePtr += len;
+                    player->tracks[j].writePtr += len;
                 }
             }
         }
         data += size;
     }
     if (locked) {
-        RADCB_resume_callback(gBinkCallbackHandler, p->queue);
+        RADCB_resume_callback(gBinkCallbackHandler, player->queue);
     }
     now = RADTimerRead();
-    if (p->unk28C && p->video) {
-        if (p->unk2F4 == 0) {
-            memset(p->frameBuffer, 0, p->frameBufferSize);
+    if (player->unk28C && player->video) {
+        if (player->unk2F4 == 0) {
+            memset(player->frameBuffer, 0, player->frameBufferSize);
         }
-        if (p->memoryData == 0 && p->unk114 == 0) {
-            u32 n = p->maxFrameSize < p->readerCapacity ? p->maxFrameSize : p->readerCapacity;
-            if (p->readerFilled < (n * 4 - n) >> 2) {
-                p->readerFill(&p->readerRead);
+        if (player->memoryData == 0 && player->unk114 == 0) {
+            u32 n = player->maxFrameSize < player->readerCapacity ? player->maxFrameSize : player->readerCapacity;
+            if (player->readerFilled < (n * 4 - n) >> 2) {
+                player->readerFill(&player->readerRead);
             }
         }
         {
-            u32 set = p->curSet - 1;
-            p->videoResult = ExpandBink(p->video, (s32)p->frameBuffer, (s32)p->blocksWide, (s32 *)data,
-                                         p->setIndex[set] & 1, (s32)p->planeSizes, p->flags, p->videoFlags);
+            u32 set = player->curSet - 1;
+            player->videoResult = ExpandBink(player->video, (s32)player->frameBuffer, (s32)player->blocksWide, (s32 *)data,
+                                         player->setIndex[set] & 1, (s32)player->planeSizes, player->flags, player->videoFlags);
         }
     }
-    if (p->numTracks != 0) {
-        checksound(p);
+    if (player->numTracks != 0) {
+        checksound(player);
     }
-    p->unkB4 = -1;
-    p->unk258++;
-    inittimer(p);
-    p->frameEnd = RADTimerRead();
-    p->idleTime += now - p->frameStart;
-    p->decodeTime += p->frameEnd - now;
-    p->unk2D4 = p->curSet;
-    p->prevSet = p->curSet;
-    p->busy = 0;
+    player->unkB4 = -1;
+    player->unk258++;
+    inittimer(player);
+    player->frameEnd = RADTimerRead();
+    player->idleTime += now - player->frameStart;
+    player->decodeTime += player->frameEnd - now;
+    player->unk2D4 = player->curSet;
+    player->prevSet = player->curSet;
+    player->busy = 0;
     return 0;
 }
 
@@ -916,54 +916,54 @@ void timeframe(void *arg0, s32 arg1) {
 
 // Per-frame update of a stream player: catches up tracks whose dirty flag is set, refills buffers and steps the
 // playback state.
-void BinkNextFrame(StreamPlayer *p) {
+void BinkNextFrame(StreamPlayer *player) {
     s32 resync = 0;
     u32 i;
-    if (p != 0) {
-        p->busy = 1;
-        p->unk2F8 = 0;
-        p->busy = 0;
-        for (i = 0; i < p->numTracks; i++) {
-            if (p->tracks[i].dirty != 0) {
-                p->tracks[i].dirty = 0;
-                if (p->curSet > 1U && p->curSet <= p->tracks[i].deadline) {
+    if (player != 0) {
+        player->busy = 1;
+        player->unk2F8 = 0;
+        player->busy = 0;
+        for (i = 0; i < player->numTracks; i++) {
+            if (player->tracks[i].dirty != 0) {
+                player->tracks[i].dirty = 0;
+                if (player->curSet > 1U && player->curSet <= player->tracks[i].deadline) {
                     resync = 1;
                 }
             }
         }
         if (resync) {
-            p->resyncs++;
-            RADCB_suspend_callback(gBinkCallbackHandler, p->queue);
-            BinkSetSoundOnOff(p, 0);
+            player->resyncs++;
+            RADCB_suspend_callback(gBinkCallbackHandler, player->queue);
+            BinkSetSoundOnOff(player, 0);
             for (;;) {
-                u32 lim = (p->readerCapacity * 29) >> 5;
-                if (p->readerFilled >= lim || p->readerFill(&p->readerRead) == 0) {
+                u32 lim = (player->readerCapacity * 29) >> 5;
+                if (player->readerFilled >= lim || player->readerFill(&player->readerRead) == 0) {
                     break;
                 }
             }
-            p->startTime = 0;
-            p->unk328 = 0;
-            p->pauseTime = 0;
-            BinkSetSoundOnOff(p, 1);
-            RADCB_resume_callback(gBinkCallbackHandler, p->queue);
+            player->startTime = 0;
+            player->unk328 = 0;
+            player->pauseTime = 0;
+            BinkSetSoundOnOff(player, 1);
+            RADCB_resume_callback(gBinkCallbackHandler, player->queue);
         }
-        p->busy = 1;
-        if (p->numTracks != 0) {
-            checksound(p);
+        player->busy = 1;
+        if (player->numTracks != 0) {
+            checksound(player);
         }
-        timeframe(p, RADTimerRead());
-        GotoFrame(p, p->curSet < p->numSets ? p->curSet + 1 : 1);
-        p->busy = 0;
+        timeframe(player, RADTimerRead());
+        GotoFrame(player, player->curSet < player->numSets ? player->curSet + 1 : 1);
+        player->busy = 0;
     }
 }
 
 // Destroys a stream player: closes its tracks, releases its file and buffers, and frees it.
 // Destroys a stream player: closes its tracks, releases its file and buffers, and frees it.
-void BinkClose(StreamPlayer *p) {
+void BinkClose(StreamPlayer *player) {
     u32 i;
-    if (p != 0) {
-        BinkPause(p, 1);
-        switch (RADCB_unregister_2_callbacks(0, (s32)p->request, p->numTracks != 0 ? gBinkCallbackHandler : 0, (s32)p->queue, 1)) {
+    if (player != 0) {
+        BinkPause(player, 1);
+        switch (RADCB_unregister_2_callbacks(0, (s32)player->request, player->numTracks != 0 ? gBinkCallbackHandler : 0, (s32)player->queue, 1)) {
         case 2:
             gBinkCallbackHandler = 0;
             break;
@@ -971,26 +971,26 @@ void BinkClose(StreamPlayer *p) {
             gBinkCallbackHandler = 0;
             break;
         }
-        for (i = 0; i < p->numTracks; i++) {
-            p->tracks[i].Close(&p->tracks[i]);
-            close_audio_decoder(p->tracks[i].handle);
-            if (p->tracks[i].ringStart != 0) {
-                radfree(p->tracks[i].ringStart);
+        for (i = 0; i < player->numTracks; i++) {
+            player->tracks[i].Close(&player->tracks[i]);
+            close_audio_decoder(player->tracks[i].handle);
+            if (player->tracks[i].ringStart != 0) {
+                radfree(player->tracks[i].ringStart);
             }
         }
-        if (p->memoryData != 0) {
-            if (!(p->flags & 0x04000000)) {
-                radfree(p->memoryData);
+        if (player->memoryData != 0) {
+            if (!(player->flags & 0x04000000)) {
+                radfree(player->memoryData);
             }
         } else {
-            p->readerClose(&p->readerRead);
-            radfree(p->readBuffer);
+            player->readerClose(&player->readerRead);
+            radfree(player->readBuffer);
         }
-        if (p->extra != 0) {
-            radfree(p->extra);
+        if (player->extra != 0) {
+            radfree(player->extra);
         }
-        memset(p, 0, sizeof(StreamPlayer));
-        radfree(p);
+        memset(player, 0, sizeof(StreamPlayer));
+        radfree(player);
     }
 }
 
@@ -1014,78 +1014,78 @@ void endframe(void *arg0, s32 arg1) {
 
 // Pauses (arg1 != 0) or resumes a stream player and all its tracks; returns the new paused state.
 // Pauses (arg1 != 0) or resumes a stream player and all its tracks; returns the new paused state.
-s32 BinkPause(StreamPlayer *p, s32 arg1) {
+s32 BinkPause(StreamPlayer *player, s32 paused) {
     s32 now;
     u32 i;
     s32 resumed = 0;
-    if (p == 0) {
+    if (player == 0) {
         return 0;
     }
     now = RADTimerRead();
-    timeframe(p, now);
-    endframe(p, now);
-    if (arg1 == 0) {
-        if (p->paused != 0) {
+    timeframe(player, now);
+    endframe(player, now);
+    if (paused == 0) {
+        if (player->paused != 0) {
             resumed = 1;
         }
-    } else if (p->paused == 0) {
-        if (p->startTime != 0) {
-            p->pauseTime = now - p->startTime;
+    } else if (player->paused == 0) {
+        if (player->startTime != 0) {
+            player->pauseTime = now - player->startTime;
         } else {
-            p->pauseTime = 0;
+            player->pauseTime = 0;
         }
     }
-    p->paused = arg1;
-    RADCB_suspend_callback(gBinkCallbackHandler, p->queue);
-    for (i = 0; i < p->numTracks; i++) {
-        p->tracks[i].SetPaused(&p->tracks[i], arg1);
+    player->paused = paused;
+    RADCB_suspend_callback(gBinkCallbackHandler, player->queue);
+    for (i = 0; i < player->numTracks; i++) {
+        player->tracks[i].SetPaused(&player->tracks[i], paused);
     }
-    RADCB_resume_callback(gBinkCallbackHandler, p->queue);
-    if (p->unk258 != 0 && p->numTracks != 0) {
-        checksound(p);
+    RADCB_resume_callback(gBinkCallbackHandler, player->queue);
+    if (player->unk258 != 0 && player->numTracks != 0) {
+        checksound(player);
     }
     if (resumed) {
-        p->startTime = RADTimerRead() - p->pauseTime;
+        player->startTime = RADTimerRead() - player->pauseTime;
     }
-    return p->paused;
+    return player->paused;
 }
 
 // Stops (arg1 == 0) or restarts every track; when a stop empties the tracks their rings are reset.
-s32 BinkSetSoundOnOff(StreamPlayer *p, s32 arg1) {
+s32 BinkSetSoundOnOff(StreamPlayer *player, s32 enabled) {
     s32 any = 0;
     s32 locked;
     u32 i;
     u32 r;
-    if (p != 0) {
+    if (player != 0) {
         locked = 0;
-        for (i = 0; i < p->numTracks; i++) {
-            if (p->tracks[i].Run != 0) {
+        for (i = 0; i < player->numTracks; i++) {
+            if (player->tracks[i].Run != 0) {
                 if (!locked) {
                     locked = 1;
-                    RADCB_suspend_callback(gBinkCallbackHandler, p->queue);
+                    RADCB_suspend_callback(gBinkCallbackHandler, player->queue);
                 }
-                r = p->tracks[i].Run(&p->tracks[i], arg1 ? 1 : 0);
+                r = player->tracks[i].Run(&player->tracks[i], enabled ? 1 : 0);
                 if (r != 0) {
                     any = 1;
                 }
-                if (r == 0 && p->running != 0) {
-                    p->tracks[i].writePtr = p->tracks[i].ringStart;
-                    p->tracks[i].readPtr = p->tracks[i].ringStart;
-                    p->tracks[i].available = 0;
-                    if (p->curSet != 1U || p->unk2D4 == p->curSet) {
-                        dosilence(&p->tracks[i]);
+                if (r == 0 && player->running != 0) {
+                    player->tracks[i].writePtr = player->tracks[i].ringStart;
+                    player->tracks[i].readPtr = player->tracks[i].ringStart;
+                    player->tracks[i].available = 0;
+                    if (player->curSet != 1U || player->unk2D4 == player->curSet) {
+                        dosilence(&player->tracks[i]);
                     }
-                    p->running = 0;
-                } else if (r != 0 && p->running == 0) {
-                    p->running = 1;
-                    p->startTime = 0;
-                    p->unk328 = 0;
-                    p->pauseTime = 0;
+                    player->running = 0;
+                } else if (r != 0 && player->running == 0) {
+                    player->running = 1;
+                    player->startTime = 0;
+                    player->unk328 = 0;
+                    player->pauseTime = 0;
                 }
             }
         }
         if (locked) {
-            RADCB_resume_callback(gBinkCallbackHandler, p->queue);
+            RADCB_resume_callback(gBinkCallbackHandler, player->queue);
         }
     }
     return any;

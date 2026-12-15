@@ -130,49 +130,49 @@ f32 InterpolateFloatValue(ValueNode* node, const char* key, int lvl, f32 frac) {
 
 void ParseAIStrength(s32* lvl, f32* frac, s32 strength);
 
-int GetSkillRangeValues(V2* out, ValueNode* node, RaceOpts* s, const char* table) {
+int GetSkillRangeValues(V2* out, ValueNode* node, RaceOpts* race_opts, const char* table) {
     int r = node->Has("easy_skill_range");
     if (r) {
         s32 lvl;
         f32 frac;
-        ParseAIStrength(&lvl, &frac, s->level);
+        ParseAIStrength(&lvl, &frac, race_opts->level);
         out->x = InterpolateFloatValue(node, "skill_range", lvl, frac);
         out->y = InterpolateFloatValue(node, "speed_factor", lvl, frac);
     }
     return r;
 }
 
-f32 GetSkillTableValue(ValueNode* node, const char* key, const char* table, RaceOpts* s) {
+f32 GetSkillTableValue(ValueNode* node, const char* key, const char* table, RaceOpts* race_opts) {
     f32 v = 0.0f;
     if (CheckHasKey(node, key)) {
         s32 lvl;
         f32 frac;
-        ParseAIStrength(&lvl, &frac, s->level);
+        ParseAIStrength(&lvl, &frac, race_opts->level);
         CheckDifficultyKeys(node, key, table);
         v = InterpolateFloatValue(node, key, lvl, frac);
     }
     return v;
 }
 
-void CalculateSkillTableValues(V2* out, RaceOpts* s) {
-    EventInfo* ev = GetEvent(s->event);
+void CalculateSkillTableValues(V2* out, RaceOpts* race_opts) {
+    EventInfo* ev = GetEvent(race_opts->event);
     TrackInfo* trk = GetTrack(ev->track);
     if (!ReadSpeedFactorRange(out, ev->node, "Contest Table") &&
         !ReadSpeedFactorRange(out, trk->node, "Eve Table") &&
-        !GetSkillRangeValues(out, ev->node, s, "Contest Table") &&
-        !GetSkillRangeValues(out, trk->node, s, "Eve Table")) {
+        !GetSkillRangeValues(out, ev->node, race_opts, "Contest Table") &&
+        !GetSkillRangeValues(out, trk->node, race_opts, "Eve Table")) {
         out->x = 0.05f;
         out->y = 1.5f;
         DebugPrint("skill: !! !! no skill for this contest !! !!");
     }
     if (!AreRivalsEnabled()) {
-        out->x += GetSkillTableValue(ev->node, "srd", "Contest Table", s);
-        out->y += GetSkillTableValue(ev->node, "sfd", "Contest Table", s);
+        out->x += GetSkillTableValue(ev->node, "srd", "Contest Table", race_opts);
+        out->y += GetSkillTableValue(ev->node, "sfd", "Contest Table", race_opts);
     }
 }
 
-f32 GetRaceTrackSpeedFactor(const RaceOpts* s) {
-    EventInfo* ev = GetEvent(s->event);
+f32 GetRaceTrackSpeedFactor(const RaceOpts* race_opts) {
+    EventInfo* ev = GetEvent(race_opts->event);
     TrackInfo* trk = GetTrack(ev->track);
     return trk->node->GetFloat("rtt_speed_factor", 1.0f);
 }
@@ -181,18 +181,18 @@ void InitializeSkillOverrides(V2* ovr, const s32* cars) {
     DriverBonus bonus[50];
     SkillSlot slots[8];
     V2 sk;
-    RaceOpts* s = GetWorldRaceOpts();
+    RaceOpts* race_opts = GetWorldRaceOpts();
     s32 n = GetRacingCarCount();
     int nd;
     int i;
     GetWorldRaceSetup();
     if (!ovr) {
-        CalculateSkillTableValues(&sk, s);
+        CalculateSkillTableValues(&sk, race_opts);
     } else {
         DebugPrint("skill: override %.2f/%.2f", ovr->y, ovr->x);
         sk = *ovr;
     }
-    gSkillOverrides.rtt = GetRaceTrackSpeedFactor(s);
+    gSkillOverrides.rtt = GetRaceTrackSpeedFactor(race_opts);
     gSkillOverrides.base = sk.y;
     int num = GetNumDrivers();
     for (nd = 0; nd < num; nd++) {
@@ -201,13 +201,13 @@ void InitializeSkillOverrides(V2* ovr, const s32* cars) {
         bonus[nd].bonus = d->rank;
     }
     for (i = 0; i < n; i++) {
-        SkillSlot* e = &slots[i];
-        e->idx = i;
-        e->driver = cars[i];
-        e->score = RandomIntInRange(3, -2, 2);
+        SkillSlot* slot = &slots[i];
+        slot->idx = i;
+        slot->driver = cars[i];
+        slot->score = RandomIntInRange(3, -2, 2);
         for (int j = 0; j < nd; j++) {
-            if (e->driver == bonus[j].id) {
-                e->score += bonus[j].bonus;
+            if (slot->driver == bonus[j].id) {
+                slot->score += bonus[j].bonus;
                 break;
             }
         }
@@ -230,15 +230,15 @@ void InitializeSkillOverrides(V2* ovr, const s32* cars) {
         gSkillOverrides.entries[slots[i].idx].race = gSkillOverrides.base - t * sk.x;
     }
     for (i = 0; i < n; i++) {
-        SkillSlot* e = &slots[i];
+        SkillSlot* slot = &slots[i];
         DriverInfo* d = 0;
         for (int j = 0; j < nd; j++) {
             s32 id = bonus[j].id;
-            if (id == e->driver) {
+            if (id == slot->driver) {
                 d = GetDriver(j);
             }
         }
-        int idx = e->idx;
+        int idx = slot->idx;
         int hasStart = d->node->Has("override_start_skill");
         if (hasStart) {
             gSkillOverrides.entries[idx].start = sk.y * d->node->GetFloat("override_start_skill");
@@ -256,11 +256,11 @@ void PrintConsoleMessage(const char* fmt, ...) {}
 
 // Stripped by the linker (the "skill" debug command); keeps its messages in place.
 void fn_8013B490_cmd(const char* arg) {
-    f32 a;
-    f32 b;
+    f32 speed_factor;
+    f32 skill_range;
     int on;
-    if (sscanf(arg, "set %f %f", &a, &b) == 2) {
-        DebugPrint("skill: set to %.2f / %.2f", a, b);
+    if (sscanf(arg, "set %f %f", &speed_factor, &skill_range) == 2) {
+        DebugPrint("skill: set to %.2f / %.2f", speed_factor, skill_range);
     } else if (sscanf(arg, "attract %d", &on) == 1) {
         DebugPrint("skill: attract mode is %s", arg);
     } else {
@@ -272,10 +272,10 @@ void fn_8013B490_cmd(const char* arg) {
 
 #include "game/aigrid.h"
 
-void SetDroneSpeedSettings(AIGrid* g, void*) {
+void SetDroneSpeedSettings(AIGrid* grid, void*) {
     s32 cars[8];
-    for (int i = 0; i < g->count; i++) {
-        cars[i] = g->cars[i].driver;
+    for (int i = 0; i < grid->count; i++) {
+        cars[i] = grid->cars[i].driver;
     }
     InitializeSkillOverrides(0, cars);
     gDroneSpeed = 1.0f;
@@ -289,16 +289,16 @@ void ClearAiSkillActive(void) { gAiSkillActive = 0; }
 SkillEntry* GetSkillEntry(int i) { return &gSkillOverrides.entries[i]; }
 
 f32 GetCarRaceLineTime(int car) {
-    ResExt* e = FindIdealLineExtType0(GetDeityCar(car)->Line()->line);
-    if (e) {
-        return e->fdata[1];
+    ResExt* line_ext = FindIdealLineExtType0(GetDeityCar(car)->Line()->line);
+    if (line_ext) {
+        return line_ext->fdata[1];
     }
     return 60.0f;
 }
 
 f32 PickAiRaceLineTime(int car, int seed) {
-    SkillEntry* e = GetSkillEntry(car);
-    f32 v = GetCarRaceLineTime(car) / e->race;
+    SkillEntry* skill = GetSkillEntry(car);
+    f32 v = GetCarRaceLineTime(car) / skill->race;
     return v + v * GetRandomFloatInRange(seed, -0.005f, 0.005f);
 }
 
@@ -308,7 +308,7 @@ f32 GetAiQualifyValue(int car) {
     return v + bias;
 }
 
-void SetAISpeedFactor(int car, f32 v) { gSkillOverrides.entries[car].start = gSkillOverrides.entries[car].race = v; }
+void SetAISpeedFactor(int car, f32 speed_factor) { gSkillOverrides.entries[car].start = gSkillOverrides.entries[car].race = speed_factor; }
 
 void ParseAIStrength(s32* lvl, f32* frac, s32 strength) {
     static const StrengthDef defs[5] = {{0, 0.0f}, {0, 0.5f}, {0, 1.0f}, {1, 0.5f}, {1, 1.0f}};

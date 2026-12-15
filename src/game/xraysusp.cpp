@@ -25,7 +25,7 @@ struct Joint;
 extern "C" {
 void DrawWholeModel(int model, const ValMatrix* frame);
 void DrawModelMasked(int model, const ValMatrix* mtx, int a, int b);
-int mrCreateBoneVectorCommand(int a, const ValVec3* v, int n);
+int mrCreateBoneVectorCommand(int start, const ValVec3* bone_vectors, int n);
 Joint* CreateJoint(int model, const char* name, int flags);
 Joint* CreateChildJoint(Joint* parent, const char* name, int flags);
 void FreeJoint(Joint* j);
@@ -33,7 +33,7 @@ void GetJointWorldPosition(ValVec3* out, const Joint* j, const ValMatrix* root);
 void DrawJointModel(const Joint* j, const ValMatrix* root);
 int GetJointInstance(const Joint* j);
 void SetJointRotationZ(Joint* j, f32 angle);
-void SetJointRotation(Joint* j, const Mat3* r);
+void SetJointRotation(Joint* joint, const Mat3* rotation);
 f32 GetTireRadius(void* w);
 }  // extern "C"
 f32 Dot(float, float, float, float, float, float);
@@ -84,7 +84,7 @@ f32 GetModelHeight(int model) {
     return y1 - y0;
 }
 
-void DrawXraySuspensionSide(XraySide* s, const ValMatrix* root, const ValMatrix* wheel);
+void DrawXraySuspensionSide(XraySide* suspension_side, const ValMatrix* root, const ValMatrix* wheel);
 
 }  // extern "C"
 
@@ -136,7 +136,7 @@ extern "C" {
 
 // Poses side 's': its hub at the wheel and the suspension joints aimed at it.
 
-void DrawXraySuspensionSide(XraySide* s, const ValMatrix* root, const ValMatrix* wheel) {
+void DrawXraySuspensionSide(XraySide* suspension_side, const ValMatrix* root, const ValMatrix* wheel) {
     ValMatrix w;
     ValMatrix hub;
     Mat3 rot;
@@ -147,40 +147,40 @@ void DrawXraySuspensionSide(XraySide* s, const ValMatrix* root, const ValMatrix*
     ValVec3 p;
     Mat3* pr;
     w = *wheel;
-    f32 k = In(8.5f) * -s->side;
+    f32 k = In(8.5f) * -suspension_side->side;
     w.origin.x += root->basis.x.x * k;
     w.origin.y += root->basis.x.y * k;
     w.origin.z += root->basis.x.z * k;
     hub = w;
-    if (s->side > 0.0f) {
+    if (suspension_side->side > 0.0f) {
         TurnEuler(&hub.basis, RVec3(0.0f, 3.1415927f, 0.0f));
     }
-    DrawWholeModel(s->hub, &hub);
+    DrawWholeModel(suspension_side->hub, &hub);
     f32 quarter = DegToRad(45.0f);
     TAddS(&p, &w.origin, &w.basis.y, 0.3f);
-    GetJointWorldPosition(&q, s->mountU, root);
+    GetJointWorldPosition(&q, suspension_side->mountU, root);
     SubVec(&d, &p, &q);
     PSVECNormalize(&d, &d);
-    f32 a = Atan2F(PSVECDotProduct(&d, &root->basis.y), s->side * PSVECDotProduct(&d, &root->basis.x));
-    SetJointRotationZ(s->mountU, s->side * a - s->side * quarter);
+    f32 a = Atan2F(PSVECDotProduct(&d, &root->basis.y), suspension_side->side * PSVECDotProduct(&d, &root->basis.x));
+    SetJointRotationZ(suspension_side->mountU, suspension_side->side * a - suspension_side->side * quarter);
     TAddS(&p, &w.origin, &w.basis.y, -0.2f);
-    GetJointWorldPosition(&q, s->mountL, root);
+    GetJointWorldPosition(&q, suspension_side->mountL, root);
     SubVec(&d, &p, &q);
     PSVECNormalize(&d, &d);
-    a = (f32)atan2(PSVECDotProduct(&d, &root->basis.y), s->side * PSVECDotProduct(&d, &root->basis.x));
-    f32 lower = s->side * a;
-    SetJointRotationZ(s->mountL, lower);
-    GetJointWorldPosition(&q, s->shaft, root);
-    GetJointWorldPosition(&p, s->shock, root);
+    a = (f32)atan2(PSVECDotProduct(&d, &root->basis.y), suspension_side->side * PSVECDotProduct(&d, &root->basis.x));
+    f32 lower = suspension_side->side * a;
+    SetJointRotationZ(suspension_side->mountL, lower);
+    GetJointWorldPosition(&q, suspension_side->shaft, root);
+    GetJointWorldPosition(&p, suspension_side->shock, root);
     SubVec(&d, &p, &q);
     PSVECNormalize(&d, &d);
-    f32 shock = -s->side * (f32)atan2(s->side * PSVECDotProduct(&d, &root->basis.x), PSVECDotProduct(&d, &root->basis.y));
-    SetJointRotationZ(s->shaft, shock - lower);
-    SetJointRotationZ(s->shock, shock);
-    GetJointWorldPosition(&q, s->spring, root);
-    GetJointWorldPosition(&p, s->springEnd, root);
+    f32 shock = -suspension_side->side * (f32)atan2(suspension_side->side * PSVECDotProduct(&d, &root->basis.x), PSVECDotProduct(&d, &root->basis.y));
+    SetJointRotationZ(suspension_side->shaft, shock - lower);
+    SetJointRotationZ(suspension_side->shock, shock);
+    GetJointWorldPosition(&q, suspension_side->spring, root);
+    GetJointWorldPosition(&p, suspension_side->springEnd, root);
     SubVec(&d, &p, &q);
-    f32 stretch = PSVECDotProduct(&d, &root->basis.y) / s->springLen;
+    f32 stretch = PSVECDotProduct(&d, &root->basis.y) / suspension_side->springLen;
     pr = &rot;
     rot.SetRotZ(-lower);
     scale.x.x = 1.0f;
@@ -195,12 +195,12 @@ void DrawXraySuspensionSide(XraySide* s, const ValMatrix* root, const ValMatrix*
     Mat3* ps = &scale;
     Mat3* pm = &m;
     Mat3Mul(pm, ps, pr);
-    SetJointRotation(s->spring, &m);
-    DrawJointModel(s->mountU, root);
-    DrawJointModel(s->mountL, root);
-    DrawJointModel(s->shaft, root);
-    DrawJointModel(s->spring, root);
-    DrawJointModel(s->shock, root);
+    SetJointRotation(suspension_side->spring, &m);
+    DrawJointModel(suspension_side->mountU, root);
+    DrawJointModel(suspension_side->mountL, root);
+    DrawJointModel(suspension_side->shaft, root);
+    DrawJointModel(suspension_side->spring, root);
+    DrawJointModel(suspension_side->shock, root);
 }
 
 }  // extern "C"

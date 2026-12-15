@@ -84,7 +84,7 @@ int IsGlobalParametersNode(ValueNode* node) { return !strcasecmp("global_paramet
 
 int IsUnifiedMaterialSet(ValueNode* node) { return !strcasecmp("unified_material_set", node->GetName()); }
 
-ValueTable* fn_802B561C(TableLoader f, const char* name);
+ValueTable* fn_802B561C(TableLoader loader, const char* name);
 
 void LoadMaterialTable(const char* name) {
     ValueTable* table = fn_802B561C(TryLoadValueTable, name);
@@ -103,27 +103,27 @@ void LoadMaterialTable(const char* name) {
     }
 }
 
-ValueTable* fn_802B561C(TableLoader f, const char* name) { return f(name); }
+ValueTable* fn_802B561C(TableLoader loader, const char* name) { return loader(name); }
 
-void InitUMatFromNode(UMat* m, ValueNode* node) {
-    m->name = node->GetValue("name");
+void InitUMatFromNode(UMat* material, ValueNode* node) {
+    material->name = node->GetValue("name");
     CreateGMaterial(node, node->FindChild("ground_tex_params"));
     AddSetPlacer(node);
-    m->material = FindGMatByName(m->name);
-    m->set_placer = FindSetPlacerByName(m->name);
+    material->material = FindGMatByName(material->name);
+    material->set_placer = FindSetPlacerByName(material->name);
     const char* def = node->GetString("road_tex", "");
     for (int k = 0; k < 4; k++) {
         char key[32];
         SafeSprintf(key, sizeof(key), "road_tex%d", k + 1);
-        m->road[k].name = node->GetString(key, def);
-        m->road[k].tex = fn_802B110C(LoadUMatRoadTexture, m->road[k].name);
+        material->road[k].name = node->GetString(key, def);
+        material->road[k].tex = fn_802B110C(LoadUMatRoadTexture, material->road[k].name);
     }
     const char* sky = node->GetString("sky_model", 0);
     void* model = sky ? fn_802B2C34(LoadModelInfo, sky) : 0;
     if (model) {
-        m->sky = GetOrCreateModelInstance(sky, model, 0, 0);
+        material->sky = GetOrCreateModelInstance(sky, model, 0, 0);
     } else {
-        m->sky = -1;
+        material->sky = -1;
     }
 }
 

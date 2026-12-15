@@ -14,7 +14,7 @@ s32 GetPhysicsFlags(void);
 void FadeOutAndEndRaceIfIdle(void);
 s32 GetPhysicsMode(void);
 void RestartPhysics(void);
-void SetPhysicsSpeedMode(s32 m);
+void SetPhysicsSpeedMode(s32 mode);
 void StartPhysicsMode(int mode, const u8* extra);
 s32 GetPhysicsSpeedMode(void);
 f32 GetSlowMotionScale(void);

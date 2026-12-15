@@ -31,9 +31,9 @@ int QueryTutorialTask(int a, int b, int c);
 int IsTutorialTaskActive(void);
 void fn_8027DED8(int car, struct Damage* d);
 int fn_801CB6B4(int a, int b, int c);
-void TeleportCarToTrack(int car);
-void TeleportCarNearPlace(int a, int b);
-int InitializeDeitySnapshot(void* r);
+void TeleportCarToTrack(int car_index);
+void TeleportCarNearPlace(int car_index, int b);
+int InitializeDeitySnapshot(void* snapshot);
 CSubTaskMgr* CreateSubTaskManager(int a);
 }
 
@@ -88,31 +88,31 @@ f32 gCarRumbleLevels[8];
 
 extern "C" {
 
-GameMode* CreateArenaMaster(const RaceSetup* s) {
-    switch (s->opts.type) {
+GameMode* CreateArenaMaster(const RaceSetup* setup) {
+    switch (setup->opts.type) {
     case kEventZone:
-        return CreateZoneMaster(s);
+        return CreateZoneMaster(setup);
     case kEventFreestyle:
-        return CreateRingChalMaster(s);
+        return CreateRingChalMaster(setup);
     case kEventExcite:
-        return CreateBetaMaster(s);
+        return CreateBetaMaster(setup);
     case kEventCrush:
-        return CreateCrushMaster(s);
+        return CreateCrushMaster(setup);
     default:
-        GamePanic("Can't create master for arena event 0x%x", s->opts.type);
+        GamePanic("Can't create master for arena event 0x%x", setup->opts.type);
         return NULL;
     }
 }
 
-void InitializeArenaMaster(const RaceSetup* s) {
-    u32 type = s->opts.type;
+void InitializeArenaMaster(const RaceSetup* setup) {
+    u32 type = setup->opts.type;
     gArenaEventType = type;
     if (type & 0x200) {
-        gCurrentArenaMaster = CreateArenaMaster(s);
+        gCurrentArenaMaster = CreateArenaMaster(setup);
     } else {
         gCurrentArenaMaster = new ("null_amaster") NullArenaMaster;
     }
-    damageFactor = GetEvent(s->opts.event)->node->GetFloat("damage_factor", 1.0f);
+    damageFactor = GetEvent(setup->opts.event)->node->GetFloat("damage_factor", 1.0f);
     gGreenFlagStarted = 0;
     InitTutorial();
     gTimeSinceArenaDone = 0.0f;
@@ -157,13 +157,13 @@ void GameMode::Update(void) {}
 
 void FillArenaStatus(int p) { gCurrentArenaMaster->FillStatus(p); }
 
-void DrawArenaOverlay(int p) { gCurrentArenaMaster->DrawOverlay(p); }
+void DrawArenaOverlay(int player) { gCurrentArenaMaster->DrawOverlay(player); }
 
 void GameMode::DrawOverlay(int p) const {}
 
-void DrawArenaReplayOverlay(int p) { gCurrentArenaMaster->DrawReplayOverlay(p); }
+void DrawArenaReplayOverlay(int player) { gCurrentArenaMaster->DrawReplayOverlay(player); }
 
-int GetArenaOverlayFlags(int p) { return gCurrentArenaMaster->GetOverlayFlags(p); }
+int GetArenaOverlayFlags(int player) { return gCurrentArenaMaster->GetOverlayFlags(player); }
 
 int GameMode::GetOverlayFlags(int p) { return 0; }
 
@@ -185,7 +185,7 @@ int IsCarRacing(int car) { return gCurrentArenaMaster->IsCarRacing(car) && !GetT
 
 int IsArenaDone(void) { return gCurrentArenaMaster->IsDone(); }
 
-void HandleCarContact(int a, int b, int c, int d) { gCurrentArenaMaster->OnCarContact((RaceCarRec*)a, (RaceCarRec*)b, (void*)c, (const f32*)d); }
+void HandleCarContact(int car, int other_car, int contact, int hit) { gCurrentArenaMaster->OnCarContact((RaceCarRec*)car, (RaceCarRec*)other_car, (void*)contact, (const f32*)hit); }
 
 void NotifyCarsCollided(int a, int b) { gCurrentArenaMaster->Collide(a, b); }
 
@@ -204,8 +204,8 @@ void ApplyDamageFactor(int car, Damage* d) {
     fn_8027DED8(car, d);
 }
 
-int FillArenaResults(int p) {
-    gCurrentArenaMaster->FillResults((ZoneResults*)p);
+int FillArenaResults(int results) {
+    gCurrentArenaMaster->FillResults((ZoneResults*)results);
     return gCurrentArenaMaster->UsesDefaultResults() == 0;
 }
 
@@ -230,7 +230,7 @@ void DrawArenaEffects(void) { gCurrentArenaMaster->DrawEffects(); }
 
 int DrawArenaPreRace(void) { return gCurrentArenaMaster->DrawPreRace(); }
 
-int DrawArenaIntro(int p) { return gCurrentArenaMaster->DrawIntro(p); }
+int DrawArenaIntro(int player) { return gCurrentArenaMaster->DrawIntro(player); }
 
 int DrawArenaTimesPage(void) {
     if (IsTutorialTaskActive()) {
@@ -256,7 +256,7 @@ int GetMasterRespawn(int a, int b, int c) { return gCurrentArenaMaster->GetRespa
 
 f32 GetCarRumbleLevel(int i) { return gCarRumbleLevels[i]; }
 
-void SetCarRumbleLevel(int i, f32 v) { gCarRumbleLevels[i] = v; }
+void SetCarRumbleLevel(int car_index, f32 rumble) { gCarRumbleLevels[car_index] = rumble; }
 
 void DrawArenaPage(void) { gCurrentArenaMaster->DrawPage(); }
 
@@ -292,8 +292,8 @@ int GameMode::IsCarRacing(int car) {
 
 void GameMode::RespawnCar(int car) { TeleportCarToTrack(car); }
 
-void GameMode::RespawnCarNearPlace(int a, int b) { TeleportCarNearPlace(a, b); }
+void GameMode::RespawnCarNearPlace(int car_index, int place) { TeleportCarNearPlace(car_index, place); }
 
-void GameMode::FillDefaultResults(void* r) { InitializeDeitySnapshot(r); }
+void GameMode::FillDefaultResults(void* results) { InitializeDeitySnapshot(results); }
 
 void* GameMode::CreateSubTaskMgr(void) { return CreateSubTaskManager(0); }

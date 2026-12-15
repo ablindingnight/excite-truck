@@ -36,10 +36,10 @@ int PollQueuedEvent(QueuedEvent* out) {
     return PopQueuedEvent(out);
 }
 
-void GetMouseState(s32* a, s32* b, s32* c) {
-    *a = gMouseX;
-    *b = gMouseY;
-    *c = gMouseButtons;
+void GetMouseState(s32* mouse_x, s32* mouse_y, s32* buttons) {
+    *mouse_x = gMouseX;
+    *mouse_y = gMouseY;
+    *buttons = gMouseButtons;
 }
 
 int IsEventQueueEmpty(void) { return gEventQueueHead == gEventQueueTail; }

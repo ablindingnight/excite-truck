@@ -50,19 +50,19 @@ done:
 }
 
 void DispatchEventQueue(EventQueue* q) {
-    EventHandler* h;
-    u8* p;
+    EventHandler* handler;
+    u8* payload;
     int pos = 0;
     while (pos < q->size) {
         u8* ev = &q->data[pos];
-        h = gEventHandlers[(s8)ev[0]];
-        p = ev + 1;
+        handler = gEventHandlers[(s8)ev[0]];
+        payload = ev + 1;
         int len = -1;
-        for (u32 i = 0; i < 4; i++, h++) {
-            if (*h) {
+        for (u32 i = 0; i < 4; i++, handler++) {
+            if (*handler) {
                 u8 buf[0x400];
-                memcpy(buf, p, 0x400);
-                len = (*h)(buf);
+                memcpy(buf, payload, 0x400);
+                len = (*handler)(buf);
             }
         }
         if (len != -1) {

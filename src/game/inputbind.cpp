@@ -44,7 +44,7 @@ extern "C" {
 u8 ScanCodeToKey(int key);
 int ReadBindingJoyStatus(JoyStatus* out, int chan);
 void LoadOptionString(int section, const char* key, char* out, int len);
-void SetOptionString(int section, const char* key, const char* s);
+void SetOptionString(int section, const char* name, const char* text);
 extern s32 gScreenWidth;  // screen width
 extern s32 gScreenHeight;  // screen height
 }
@@ -133,16 +133,16 @@ static LocString s_unknown("ControlStrings:Unknown\0");
 extern "C" {
 
 void InitializeInputBindings(void);
-f32 GetJoystickAxisValue(const Binding* b);
-f32 GetPrevBindingAxis(const Binding* b);
-int WasBindingPressed(const Binding* b);
-int IsBindingPressed(const Binding* b);
-int IsDigitalBinding(Binding* b);
-int ControlExists(const Binding* b);
-void GetBindingName(char* out, int len, Binding* b);
-void BindInputToDevice(Binding* b, const char* name);
-void CopyBindingEntry(Binding* b, BindEntry* e);
-BindEntry* FindMatchingBindingEntry(Binding* b);
+f32 GetJoystickAxisValue(const Binding* binding);
+f32 GetPrevBindingAxis(const Binding* binding);
+int WasBindingPressed(const Binding* binding);
+int IsBindingPressed(const Binding* binding);
+int IsDigitalBinding(Binding* binding);
+int ControlExists(const Binding* binding);
+void GetBindingName(char* out, int len, Binding* binding);
+void BindInputToDevice(Binding* binding, const char* name);
+void CopyBindingEntry(Binding* binding, BindEntry* entry);
+BindEntry* FindMatchingBindingEntry(Binding* binding);
 
 const NamePair* FindInputBindingByName(const char* name) {
     const NamePair* p = gBindingNameAliases;
@@ -220,16 +220,16 @@ void InitializeJoyStatus(int reset) {
     gMouse.b2 = (buttons >> 2) & 1;
 }
 
-void SaveInputBinding(Binding* b, const char* key, int section) {
+void SaveInputBinding(Binding* binding, const char* key, int section) {
     char buf[32] = {0};
-    GetBindingName(buf, sizeof(buf), b);
+    GetBindingName(buf, sizeof(buf), binding);
     LoadOptionString(section, key, buf, sizeof(buf));
-    BindInputToDevice(b, buf);
+    BindInputToDevice(binding, buf);
 }
 
-void SaveBinding(Binding* b, const char* key, int section) {
+void SaveBinding(Binding* binding, const char* key, int section) {
     char buf[32];
-    GetBindingName(buf, sizeof(buf), b);
+    GetBindingName(buf, sizeof(buf), binding);
     SetOptionString(section, key, buf);
 }
 
@@ -282,14 +282,14 @@ void BindInputKey(const char* key, const char* name, int section) {
     SaveBinding(&b, key, section);
 }
 
-void GetBindingText(char* out, int len, Binding* b) {
-    BindEntry* e = FindMatchingBindingEntry(b);
-    if (e) {
-        const NamePair* p = FindInputBindingByName(e->name);
+void GetBindingText(char* out, int len, Binding* binding) {
+    BindEntry* entry = FindMatchingBindingEntry(binding);
+    if (entry) {
+        const NamePair* p = FindInputBindingByName(entry->name);
         if (p) {
             SafeStrCopy(out, p->text, len);
         } else {
-            SafeStrCopy(out, e->label ? e->label : (const char*)&e->key, len);
+            SafeStrCopy(out, entry->label ? entry->label : (const char*)&entry->key, len);
         }
     } else {
         SafeStrCopy(out, "Unknown", len);
@@ -299,89 +299,89 @@ void GetBindingText(char* out, int len, Binding* b) {
 
 void EnableKeyboardBindings(void) { gKeyboardBindingsDisabled = 0; }
 
-f32 GetJoystickAxisValue(const Binding* b) {
-    if (!ControlExists(b)) {
+f32 GetJoystickAxisValue(const Binding* binding) {
+    if (!ControlExists(binding)) {
         return 0.0f;
     }
-    JoyStatus* p = &gCurrentPads[b->pad];
-    switch (b->type) {
+    JoyStatus* pad_state = &gCurrentPads[binding->pad];
+    switch (binding->type) {
     case 2:
-        switch (b->code) {
+        switch (binding->code) {
         case 0:
-            return MaxF(0.0f, -p->x);
+            return MaxF(0.0f, -pad_state->x);
         case 1:
-            return MaxF(0.0f, p->x);
+            return MaxF(0.0f, pad_state->x);
         case 2:
-            return MaxF(0.0f, -p->y);
+            return MaxF(0.0f, -pad_state->y);
         case 3:
-            return MaxF(0.0f, p->y);
+            return MaxF(0.0f, pad_state->y);
         case 4:
-            return MaxF(0.0f, -p->ax3);
+            return MaxF(0.0f, -pad_state->ax3);
         case 5:
-            return MaxF(0.0f, p->ax3);
+            return MaxF(0.0f, pad_state->ax3);
         case 6:
-            return MaxF(0.0f, -p->ax2);
+            return MaxF(0.0f, -pad_state->ax2);
         case 7:
-            return MaxF(0.0f, p->ax2);
+            return MaxF(0.0f, pad_state->ax2);
         case 8:
-            return MaxF(0.0f, -p->ax4);
+            return MaxF(0.0f, -pad_state->ax4);
         case 9:
-            return MaxF(0.0f, p->ax4);
+            return MaxF(0.0f, pad_state->ax4);
         case 10:
-            return MaxF(0.0f, -p->ax5);
+            return MaxF(0.0f, -pad_state->ax5);
         case 11:
-            return MaxF(0.0f, p->ax5);
+            return MaxF(0.0f, pad_state->ax5);
         case 12:
-            return MaxF(0.0f, -p->ax6);
+            return MaxF(0.0f, -pad_state->ax6);
         case 13:
-            return MaxF(0.0f, p->ax6);
+            return MaxF(0.0f, pad_state->ax6);
         case 14:
-            return MaxF(0.0f, -p->ax7);
+            return MaxF(0.0f, -pad_state->ax7);
         case 15:
-            return MaxF(0.0f, p->ax7);
+            return MaxF(0.0f, pad_state->ax7);
         case 16:
-            return 0.5f * (1.0f - p->x);
+            return 0.5f * (1.0f - pad_state->x);
         case 17:
-            return 0.5f * (1.0f - p->y);
+            return 0.5f * (1.0f - pad_state->y);
         case 18:
-            return 0.5f * (1.0f - p->ax3);
+            return 0.5f * (1.0f - pad_state->ax3);
         case 19:
-            return 0.5f * (1.0f - p->ax2);
+            return 0.5f * (1.0f - pad_state->ax2);
         case 20:
-            return 0.5f * (1.0f - p->ax4);
+            return 0.5f * (1.0f - pad_state->ax4);
         case 21:
-            return 0.5f * (1.0f - p->ax5);
+            return 0.5f * (1.0f - pad_state->ax5);
         case 22:
-            return 0.5f * (1.0f - p->ax6);
+            return 0.5f * (1.0f - pad_state->ax6);
         case 23:
-            return 0.5f * (1.0f - p->ax7);
+            return 0.5f * (1.0f - pad_state->ax7);
         case 24:
-            return 0.5f * (1.0f + p->x);
+            return 0.5f * (1.0f + pad_state->x);
         case 25:
-            return 0.5f * (1.0f + p->y);
+            return 0.5f * (1.0f + pad_state->y);
         case 26:
-            return 0.5f * (1.0f + p->ax3);
+            return 0.5f * (1.0f + pad_state->ax3);
         case 27:
-            return 0.5f * (1.0f + p->ax2);
+            return 0.5f * (1.0f + pad_state->ax2);
         case 28:
-            return 0.5f * (1.0f + p->ax4);
+            return 0.5f * (1.0f + pad_state->ax4);
         case 29:
-            return 0.5f * (1.0f + p->ax5);
+            return 0.5f * (1.0f + pad_state->ax5);
         case 30:
-            return 0.5f * (1.0f + p->ax6);
+            return 0.5f * (1.0f + pad_state->ax6);
         case 31:
-            return 0.5f * (1.0f + p->ax7);
+            return 0.5f * (1.0f + pad_state->ax7);
         }
         break;
     case 3:
-        if (b->code >= 0 && (u32)b->code < 32) {
-            return p->buttons[b->code] ? 1.0f : 0.0f;
+        if (binding->code >= 0 && (u32)binding->code < 32) {
+            return pad_state->buttons[binding->code] ? 1.0f : 0.0f;
         }
         break;
     case 4:
-        return (p->dir & b->code) ? 1.0f : 0.0f;
+        return (pad_state->dir & binding->code) ? 1.0f : 0.0f;
     case 5:
-        switch (b->code) {
+        switch (binding->code) {
         case 0:
             return MaxF(0.0f, -gMouse.x);
         case 1:
@@ -401,7 +401,7 @@ f32 GetJoystickAxisValue(const Binding* b) {
         }
         break;
     case 6:
-        switch (b->code) {
+        switch (binding->code) {
         case 0:
             return gMouse.b0 ? 1.0f : 0.0f;
         case 2:
@@ -412,62 +412,62 @@ f32 GetJoystickAxisValue(const Binding* b) {
         break;
     case 1:
         if (!gKeyboardBindingsDisabled) {
-            return IsKeyDown(b->key) ? 1.0f : 0.0f;
+            return IsKeyDown(binding->key) ? 1.0f : 0.0f;
         }
         break;
     }
     return 0.0f;
 }
 
-f32 GetPrevBindingAxis(const Binding* b) {
-    if (b->type == 1) {
+f32 GetPrevBindingAxis(const Binding* binding) {
+    if (binding->type == 1) {
         return 0.0f;
     }
 
-    int pad = b->pad;
+    int pad = binding->pad;
     JoyStatus saved = gCurrentPads[pad];
     Mouse m = gMouse;
     gCurrentPads[pad] = gPreviousPads[pad];
     gMouse = gLastMouseState;
-    f32 result = GetJoystickAxisValue(b);
+    f32 result = GetJoystickAxisValue(binding);
     gCurrentPads[pad] = saved;
     gMouse = m;
     return result;
 }
 
-int WasBindingPressed(const Binding* b) {
-    if (b->type == 1) {
+int WasBindingPressed(const Binding* binding) {
+    if (binding->type == 1) {
         return 0;
     }
 
-    int pad = b->pad;
+    int pad = binding->pad;
     JoyStatus saved = gCurrentPads[pad];
     Mouse m = gMouse;
     gCurrentPads[pad] = gPreviousPads[pad];
     gMouse = gLastMouseState;
-    int result = IsBindingPressed(b);
+    int result = IsBindingPressed(binding);
     gCurrentPads[pad] = saved;
     gMouse = m;
     return result;
 }
 
-int IsBindingPressed(const Binding* b) { return GetJoystickAxisValue(b) > 0.2f; }
+int IsBindingPressed(const Binding* binding) { return GetJoystickAxisValue(binding) > 0.2f; }
 
-int IsBindingJustPressed(Binding* b) {
-    switch (b->type) {
+int IsBindingJustPressed(Binding* binding) {
+    switch (binding->type) {
     case 1:
     case 2:
     case 3:
     case 4:
     case 5:
     case 6:
-        if (IsBindingPressed(b)) {
-            if (!b->latched) {
-                b->latched = 1;
+        if (IsBindingPressed(binding)) {
+            if (!binding->latched) {
+                binding->latched = 1;
                 return 1;
             }
         } else {
-            b->latched = 0;
+            binding->latched = 0;
             return 0;
         }
         break;
@@ -475,21 +475,21 @@ int IsBindingJustPressed(Binding* b) {
     return 0;
 }
 
-int IsDigitalBinding(Binding* b) {
-    return b->type == 1 || b->type == 3 || b->type == 4 || b->type == 6;
+int IsDigitalBinding(Binding* binding) {
+    return binding->type == 1 || binding->type == 3 || binding->type == 4 || binding->type == 6;
 }
 
-int ControlExists(const Binding* b) {
-    s32 type = b->type;
-    JoyInfo info = gCurrentPads[b->pad].info;
+int ControlExists(const Binding* binding) {
+    s32 type = binding->type;
+    JoyInfo info = gCurrentPads[binding->pad].info;
     if (type == 4) {
         return (info.hold >> 15) & 1;
     }
     if (type == 3) {
-        return (info.bits & (1 << b->code)) != 0;
+        return (info.bits & (1 << binding->code)) != 0;
     }
     if (type == 2) {
-        switch (b->code) {
+        switch (binding->code) {
         case 0:
         case 1:
         case 16:
@@ -531,7 +531,7 @@ int ControlExists(const Binding* b) {
         case 31:
             return (info.hold >> 7) & 1;
         default:
-            GamePanic("ControlExists: unhandled axis %d", b->code);
+            GamePanic("ControlExists: unhandled axis %d", binding->code);
             return 0;
         }
     }
@@ -543,90 +543,90 @@ int GetControlCount(void*) {
     return 21;
 }
 
-void BindInputByIndex(Binding* b, int i) {
+void BindInputByIndex(Binding* binding, int i) {
     char unused[32] = {0};
-    BindInputToDevice(b, gBindingNameAliases[i].name);
+    BindInputToDevice(binding, gBindingNameAliases[i].name);
 }
 
-void GetBindingName(char* out, int len, Binding* b) {
-    BindEntry* e = FindMatchingBindingEntry(b);
-    if (e) {
-        strncpy(out, e->name, len);
+void GetBindingName(char* out, int len, Binding* binding) {
+    BindEntry* entry = FindMatchingBindingEntry(binding);
+    if (entry) {
+        strncpy(out, entry->name, len);
     } else {
         out[0] = 0;
     }
     out[len - 1] = 0;
 }
 
-void BindInputToDevice(Binding* b, const char* name) {
+void BindInputToDevice(Binding* binding, const char* name) {
     InitializeInputBindings();
     for (int i = 0; i < gBindEntryCount; i++) {
         if (!strcasecmp(gBindableControls[i].name, name)) {
-            CopyBindingEntry(b, &gBindableControls[i]);
+            CopyBindingEntry(binding, &gBindableControls[i]);
             return;
         }
     }
-    b->type = 0;
+    binding->type = 0;
 }
 
-void CopyBindingEntry(Binding* b, BindEntry* e) {
-    b->type = e->type;
-    switch (b->type) {
+void CopyBindingEntry(Binding* binding, BindEntry* entry) {
+    binding->type = entry->type;
+    switch (binding->type) {
     case 2:
-        b->code = e->code;
+        binding->code = entry->code;
         break;
     case 3:
-        b->code = e->code;
+        binding->code = entry->code;
         break;
     case 5:
-        b->code = e->code;
+        binding->code = entry->code;
         break;
     case 6:
-        b->code = e->code;
+        binding->code = entry->code;
         break;
     case 4:
-        b->code = e->code;
+        binding->code = entry->code;
         break;
     case 1:
-        b->key = e->code;
+        binding->key = entry->code;
         break;
     }
 }
 
-BindEntry* FindMatchingBindingEntry(Binding* b) {
+BindEntry* FindMatchingBindingEntry(Binding* binding) {
     InitializeInputBindings();
     int n = gBindEntryCount;
     for (int i = 0; i < n; i++) {
         BindEntry* e = &gBindableControls[i];
-        if (b->type == e->type) {
-            switch (b->type) {
+        if (binding->type == e->type) {
+            switch (binding->type) {
             case 2:
-                if (b->code == e->code) {
+                if (binding->code == e->code) {
                     return &gBindableControls[i];
                 }
                 break;
             case 4:
-                if (b->code == e->code) {
+                if (binding->code == e->code) {
                     return &gBindableControls[i];
                 }
                 break;
             case 3:
-                if (b->code == e->code) {
+                if (binding->code == e->code) {
                     return &gBindableControls[i];
                 }
                 break;
             case 5:
-                if (b->code == e->code) {
+                if (binding->code == e->code) {
                     return &gBindableControls[i];
                 }
                 break;
             case 6:
-                if (b->code == e->code) {
+                if (binding->code == e->code) {
                     return &gBindableControls[i];
                 }
                 break;
             case 1:
-                if (b->key == (u8)e->code) {
+                if (binding->key == (u8)e->code) {
                     return &gBindableControls[i];
                 }
                 break;

@@ -732,31 +732,31 @@ void FreeNiceBoxArt(void) {
 
 void DrawGoText(void) {
     Viewport vp(0, 0, gScreenWidth, gScreenHeight);
-    f32 t;
+    f32 countdown_time;
     int num;
 
-    t = GetRaceProgress()->time;
+    countdown_time = GetRaceProgress()->time;
     num = -1;
     char text[32] = {0};
     u8 alpha = 255;
     f32 phase = 0.0f;
-    if (t > 3.0f) {
-    } else if (t > 0.01f && t <= 3.0f) {
+    if (countdown_time > 3.0f) {
+    } else if (countdown_time > 0.01f && countdown_time <= 3.0f) {
         char key[20];
-        num = (f32)ceil(t);
+        num = (f32)ceil(countdown_time);
         if (num != gLastCountdownNumber) {
             gDashCountdownLowSound->Play();
         }
-        phase = num - t;
+        phase = num - countdown_time;
         SafeSprintf(key, sizeof(key), "BigText:321_GO_%d", num);
         SafeStrCopy(text, LocaleGetString(key), sizeof(text));
-    } else if (-t < 1.5f) {
+    } else if (-countdown_time < 1.5f) {
         num = 0;
         if (gLastCountdownNumber != 0) {
             gDashCountdownHighSound->Play();
         }
-        phase = LerpRange(0.5f, 1.5f, 0.0f, 1.0f, -t);
-        f32 left = 1.5f - -t;
+        phase = LerpRange(0.5f, 1.5f, 0.0f, 1.0f, -countdown_time);
+        f32 left = 1.5f - -countdown_time;
         if (left < 0.7f) {
             f32 fade = left / 0.7f;
             alpha *= fade;
@@ -768,13 +768,13 @@ void DrawGoText(void) {
         TextElem* text_elem = gDashLapTitleLayout->Find("321GO_in");
         TextElem* out = gDashLapTitleLayout->Find("321GO_out");
         if (text_elem && out) {
-            TextElem a;
-            a = *text_elem;
-            TextElem b = *out;
-            a.color = (alpha << 24) | (a.color & 0xFFFFFF);
-            b.color = a.color;
+            TextElem in_elem;
+            in_elem = *text_elem;
+            TextElem out_elem = *out;
+            in_elem.color = (alpha << 24) | (in_elem.color & 0xFFFFFF);
+            out_elem.color = in_elem.color;
             SetOutlineColor(-1);
-            DrawBlendedColoredTextElement(&a, &b, "%s", phase, text);
+            DrawBlendedColoredTextElement(&in_elem, &out_elem, "%s", phase, text);
             SetDefaultOutlineColor();
         }
     }
@@ -994,13 +994,13 @@ void DrawDashSolidRect(u32 color, f32 x, f32 y, f32 w, f32 h) {
 }
 
 void DrawGradientRectangle(f32 x, f32 y, f32 w, f32 h, u32 color0, u32 color1) {
-    Vertex v[4] __attribute__((aligned(16)));
-    SetUIVertex(&v[0], color0, x, y, 1.0f, 0.0f, 0.0f);
-    SetUIVertex(&v[1], color1, x + w, y, 1.0f, 0.0f, 0.0f);
-    SetUIVertex(&v[2], color0, x, y - h, 1.0f, 0.0f, 0.0f);
-    SetUIVertex(&v[3], color1, x + w, y - h, 1.0f, 0.0f, 0.0f);
+    Vertex vertices[4] __attribute__((aligned(16)));
+    SetUIVertex(&vertices[0], color0, x, y, 1.0f, 0.0f, 0.0f);
+    SetUIVertex(&vertices[1], color1, x + w, y, 1.0f, 0.0f, 0.0f);
+    SetUIVertex(&vertices[2], color0, x, y - h, 1.0f, 0.0f, 0.0f);
+    SetUIVertex(&vertices[3], color1, x + w, y - h, 1.0f, 0.0f, 0.0f);
     u16 idx[6] = {0, 1, 3, 0, 3, 2};
-    mrDrawIndexedColorTriangles(v, 4, idx, 6);
+    mrDrawIndexedColorTriangles(vertices, 4, idx, 6);
 }
 
 void BeginDashTexDraw(void) { BeginTexturedDrawWorld(-1); }
@@ -1008,15 +1008,15 @@ void BeginDashTexDraw(void) { BeginTexturedDrawWorld(-1); }
 void EndDashTexDraw(void) { EndTexturedDraw(); }
 
 void QueueColoredRectangle(f32 x, f32 y, f32 w, f32 h, u32 color) {
-    QueuedRect r;
-    r.x = x;
-    r.y = y;
-    r.w = w;
-    r.h = h;
-    r.color0 = color;
-    r.color1 = color;
+    QueuedRect rect;
+    rect.x = x;
+    rect.y = y;
+    rect.w = w;
+    rect.h = h;
+    rect.color0 = color;
+    rect.color1 = color;
     if (gQueuedRectangleCount < 256) {
-        gQueuedRectangles[gQueuedRectangleCount++] = r;
+        gQueuedRectangles[gQueuedRectangleCount++] = rect;
     }
 }
 
@@ -1024,8 +1024,8 @@ void DrawQueuedRectangles(void) {
     if (gQueuedRectangleCount > 0) {
         BeginDashTexDraw();
         for (int i = 0; i < gQueuedRectangleCount; i++) {
-            QueuedRect* r = &gQueuedRectangles[i];
-            DrawGradientRectangle(r->x, r->y, r->w, r->h, r->color0, r->color1);
+            QueuedRect* rect = &gQueuedRectangles[i];
+            DrawGradientRectangle(rect->x, rect->y, rect->w, rect->h, rect->color0, rect->color1);
         }
         EndDashTexDraw();
         gQueuedRectangleCount = 0;
@@ -1034,19 +1034,19 @@ void DrawQueuedRectangles(void) {
 
 void QueueDashHorizontalLine(f32 x, f32 y, f32 w) {
     if (gQueuedRectangleCount < 255) {
-        QueuedRect a = {x, y, w, 1.0f, gDashBevelLight, gDashBevelLight};
-        gQueuedRectangles[gQueuedRectangleCount++] = a;
-        QueuedRect b = {1.0f + x, y - 1.0f, w, 1.0f, gDashBevelDark, gDashBevelDark};
-        gQueuedRectangles[gQueuedRectangleCount++] = b;
+        QueuedRect light_rect = {x, y, w, 1.0f, gDashBevelLight, gDashBevelLight};
+        gQueuedRectangles[gQueuedRectangleCount++] = light_rect;
+        QueuedRect dark_rect = {1.0f + x, y - 1.0f, w, 1.0f, gDashBevelDark, gDashBevelDark};
+        gQueuedRectangles[gQueuedRectangleCount++] = dark_rect;
     }
 }
 
 void QueueVerticalBevelLine(f32 x, f32 y, f32 h) {
     if (gQueuedRectangleCount < 255) {
-        QueuedRect a = {x, y, 1.0f, h, gDashBevelLight, gDashBevelLight};
-        gQueuedRectangles[gQueuedRectangleCount++] = a;
-        QueuedRect b = {1.0f + x, y - 1.0f, 1.0f, h, gDashBevelDark, gDashBevelDark};
-        gQueuedRectangles[gQueuedRectangleCount++] = b;
+        QueuedRect light_rect = {x, y, 1.0f, h, gDashBevelLight, gDashBevelLight};
+        gQueuedRectangles[gQueuedRectangleCount++] = light_rect;
+        QueuedRect dark_rect = {1.0f + x, y - 1.0f, 1.0f, h, gDashBevelDark, gDashBevelDark};
+        gQueuedRectangles[gQueuedRectangleCount++] = dark_rect;
     }
 }
 
@@ -1158,63 +1158,63 @@ void DrawPlayerDashRows(int player) {
 void DrawNiceBox(u32 color, f32 x, f32 y, f32 w, f32 h) { DrawNineSliceBox(color, x, y, w, h, gNiceBoxArt); }
 
 void DrawNineSliceBox(u32 color, f32 x, f32 y, f32 w, f32 h, gArtSet* art) {
-    V2 p;
+    V2 pos;
 
     f32 pw = GetPictureWidth(art, 0);
     f32 b = GetArtHeight(art, 0);
-    p.x = x;
-    p.y = y;
-    DrawArtPictureRect(art, p.x, p.y, 0.0f, pw, b, 0, color);
+    pos.x = x;
+    pos.y = y;
+    DrawArtPictureRect(art, pos.x, pos.y, 0.0f, pw, b, 0, color);
 
     pw = GetPictureWidth(art, 1);
-    p.y = y;
-    p.x = x + w - pw;
-    DrawArtPictureRect(art, p.x, p.y, 0.0f, pw, GetArtHeight(art, 1), 1, color);
+    pos.y = y;
+    pos.x = x + w - pw;
+    DrawArtPictureRect(art, pos.x, pos.y, 0.0f, pw, GetArtHeight(art, 1), 1, color);
 
     pw = GetPictureWidth(art, 2);
     b = GetArtHeight(art, 2);
-    p.x = x;
-    p.y = b + (y - h);
-    DrawArtPictureRect(art, p.x, p.y, 0.0f, pw, GetArtHeight(art, 2), 2, color);
+    pos.x = x;
+    pos.y = b + (y - h);
+    DrawArtPictureRect(art, pos.x, pos.y, 0.0f, pw, GetArtHeight(art, 2), 2, color);
 
     pw = GetPictureWidth(art, 3);
-    p.x = x + w - pw;
+    pos.x = x + w - pw;
     b = GetArtHeight(art, 3);
-    p.y = b + (y - h);
-    DrawArtPictureRect(art, p.x, p.y, 0.0f, pw, GetArtHeight(art, 3), 3, color);
+    pos.y = b + (y - h);
+    DrawArtPictureRect(art, pos.x, pos.y, 0.0f, pw, GetArtHeight(art, 3), 3, color);
 
     f32 a = GetPictureWidth(art, 0);
-    p.y = y;
-    p.x = x + a;
+    pos.y = y;
+    pos.x = x + a;
     pw = w - (a + GetPictureWidth(art, 1));
-    DrawArtPictureRect(art, p.x, p.y, 0.0f, pw, GetArtHeight(art, 0), 4, color);
+    DrawArtPictureRect(art, pos.x, pos.y, 0.0f, pw, GetArtHeight(art, 0), 4, color);
 
     a = GetPictureWidth(art, 2);
-    p.x = x + a;
+    pos.x = x + a;
     pw = w - (a + GetPictureWidth(art, 3));
     b = GetArtHeight(art, 2);
-    p.y = b + (y - h);
+    pos.y = b + (y - h);
     f32 height = b;
-    DrawArtPictureRect(art, p.x, p.y, 0.0f, pw, height, 5, color);
+    DrawArtPictureRect(art, pos.x, pos.y, 0.0f, pw, height, 5, color);
 
     pw = GetPictureWidth(art, 0);
     a = GetArtHeight(art, 0);
-    p.x = x;
-    p.y = y - a;
-    DrawArtPictureRect(art, p.x, p.y, 0.0f, pw, h - (a + GetArtHeight(art, 2)), 6, color);
+    pos.x = x;
+    pos.y = y - a;
+    DrawArtPictureRect(art, pos.x, pos.y, 0.0f, pw, h - (a + GetArtHeight(art, 2)), 6, color);
 
     pw = GetPictureWidth(art, 1);
-    p.x = x + w - pw;
+    pos.x = x + w - pw;
     a = GetArtHeight(art, 1);
-    p.y = y - a;
-    DrawArtPictureRect(art, p.x, p.y, 0.0f, pw, h - (a + GetArtHeight(art, 3)), 7, color);
+    pos.y = y - a;
+    DrawArtPictureRect(art, pos.x, pos.y, 0.0f, pw, h - (a + GetArtHeight(art, 3)), 7, color);
 
     a = GetPictureWidth(art, 0);
-    p.x = x + a;
+    pos.x = x + a;
     pw = w - a - GetPictureWidth(art, 1);
     b = GetArtHeight(art, 0);
-    p.y = y - b;
-    DrawArtPictureRect(art, p.x, p.y, 0.0f, pw, h - b - GetArtHeight(art, 2), 8, color);
+    pos.y = y - b;
+    DrawArtPictureRect(art, pos.x, pos.y, 0.0f, pw, h - b - GetArtHeight(art, 2), 8, color);
 }
 
 static inline void ApplyRotation(V2* v, f32 x, f32 c, f32 s) {
@@ -1413,9 +1413,9 @@ void DeleteDashSoundPlayer(void) {
 
 void PlayNextSound(void) {
     DashSoundPlayer* p = gDashSoundPlayerPtr;
-    GameSound* s = p->sounds[0][p->index];
-    if (s) {
-        s->Play();
+    GameSound* sound = p->sounds[0][p->index];
+    if (sound) {
+        sound->Play();
         if (++p->index >= 3) {
             p->index = 0;
         }
@@ -1424,9 +1424,9 @@ void PlayNextSound(void) {
 
 void PlayDashSounds(void) {
     DashSoundPlayer* p = gDashSoundPlayerPtr;
-    GameSound* s = p->sounds[1][p->index];
-    if (s) {
-        s->Play();
+    GameSound* sound = p->sounds[1][p->index];
+    if (sound) {
+        sound->Play();
         if (++p->index >= 3) {
             p->index = 0;
         }

@@ -15,7 +15,7 @@ const char* GetLanguageResName(void);
 void InitializeLanguageSettings(void);
 void ResetLanguageData(void);
 void LoadLanguageFile(int lang);
-void SetLanguageFromString(const char* s);
+void SetLanguageFromString(const char* language);
 void BumpLocaleVersion(void);
 
 // Localized strings by key.
@@ -26,8 +26,8 @@ const char* LocaleGetString(const char* key);
 char* LocaleUnXlator(char* dst, const char* src);
 
 // Formatters: each writes at most size bytes into buf.
-void LocaleFormatDate(char* buf, u32 size, int d, int m, int y);
-void ReplacePeriodsWithSeparator(char* s);
+void LocaleFormatDate(char* buf, u32 size, int day, int month, int year);
+void ReplacePeriodsWithSeparator(char* text);
 char* FormatIntegerWithCommas(char* buf, s32 size, s32 value);
 char* FormatIntegerBuffer(char* buf, s32 size, s32 value);
 void FormatDistanceValue(char* buf, s32 size, int mode, f32 value);

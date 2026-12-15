@@ -199,10 +199,10 @@ static inline int CupSlot(EvCupBar* b) { return b->still ? 5 : gCupBars.Find(b);
 static inline void SelectEvent(int i) {
     gEvPathCupHelp[0] = 0;
     if (i >= 0 && i < gCupBars.count) {
-        EvCupBar* e = (EvCupBar*)gCupBars.data[i];
-        gSelectedCupBar = (PtrInt)e;
-        if (e && e->Cup()) {
-            SafeStrCopy(gEvPathCupHelp, e->cup->Text(), 100);
+        EvCupBar* cup_bar = (EvCupBar*)gCupBars.data[i];
+        gSelectedCupBar = (PtrInt)cup_bar;
+        if (cup_bar && cup_bar->Cup()) {
+            SafeStrCopy(gEvPathCupHelp, cup_bar->cup->Text(), 100);
         }
     } else {
         gSelectedCupBar = 0;
@@ -291,29 +291,29 @@ int CheckCareerUnlockSound(void) {
 extern "C" {
 
 // Per-difficulty (excite, super, mirror) names and art.
-static inline const char* NewModeLayout(int d) {
+static inline const char* NewModeLayout(int difficulty) {
     const char* names[3] = {"newmode1.lyt", "newmode2.lyt", "newmode3.lyt"};
-    return names[d];
+    return names[difficulty];
 }
 
-static inline const char* EventTitle(int d) {
+static inline const char* EventTitle(int difficulty) {
     const char* names[3] = {"EventPath:EXCITE_EVENT", "EventPath:SUPER_EVENT", "EventPath:MIRROR_EVENT"};
-    return names[d];
+    return names[difficulty];
 }
 
-static inline const char* CupTitle(int d) {
+static inline const char* CupTitle(int difficulty) {
     const char* names[3] = {"EventPath:EXCITE_CUP", "EventPath:SUPER_CUP", "EventPath:MIRROR_CUP"};
-    return names[d];
+    return names[difficulty];
 }
 
-static inline const char* BarBottom(int d) {
+static inline const char* BarBottom(int difficulty) {
     const char* names[3] = {"bar4_bot_e.art", "bar4_bot_s.art", "bar4_bot_m.art"};
-    return names[d];
+    return names[difficulty];
 }
 
-static inline const char* BarTop(int d) {
+static inline const char* BarTop(int difficulty) {
     const char* names[3] = {"bar4_top_e.art", "bar4_top_s.art", "bar4_top_m.art"};
-    return names[d];
+    return names[difficulty];
 }
 
 enum CareerLevel { CAREER_EXCITE, CAREER_SUPER, CAREER_MIRROR };  /* Names unproven */
@@ -550,9 +550,9 @@ int ConfirmCup(int) {
     int i = gCupBars.Find((u8*)gSelectedCupBar);
     if (i >= 0) {
         int ok;
-        EvCupBar* e = (EvCupBar*)gCupBars.data[i];
+        EvCupBar* cup_bar = (EvCupBar*)gCupBars.data[i];
         ok = 0;
-        if (e->Cup() && (IsUnlockAll() || e->cup->Open())) {
+        if (cup_bar->Cup() && (IsUnlockAll() || cup_bar->cup->Open())) {
             ok = 1;
         }
         if (ok) {
@@ -583,9 +583,9 @@ int SelectUngatedCup(int) {
         gLastGatedCupBar = gSelectedCupBar;
         if (!gLastUngatedCupBar) {
             for (int i = 0; i < gCupBars.count; i++) {
-                EvCupBar* e = (EvCupBar*)gCupBars.data[i];
-                if (e->cup && !e->cup->Gated()) {
-                    gLastUngatedCupBar = (PtrInt)e;
+                EvCupBar* cup_bar = (EvCupBar*)gCupBars.data[i];
+                if (cup_bar->cup && !cup_bar->cup->Gated()) {
+                    gLastUngatedCupBar = (PtrInt)cup_bar;
                     break;
                 }
             }
@@ -594,10 +594,10 @@ int SelectUngatedCup(int) {
             int i = BarIndex(gLastUngatedCupBar);
             gEvPathCupHelp[0] = 0;
             if (i >= 0 && i < gCupBars.count) {
-                EvCupBar* e = (EvCupBar*)gCupBars.data[i];
-                gSelectedCupBar = (PtrInt)e;
-                if (e && e->Cup()) {
-                    SafeStrCopy(gEvPathCupHelp, e->cup->Text(), 100);
+                EvCupBar* cup_bar = (EvCupBar*)gCupBars.data[i];
+                gSelectedCupBar = (PtrInt)cup_bar;
+                if (cup_bar && cup_bar->Cup()) {
+                    SafeStrCopy(gEvPathCupHelp, cup_bar->cup->Text(), 100);
                 }
             } else {
                 gSelectedCupBar = 0;
@@ -619,9 +619,9 @@ int SelectGatedCup(int) {
         gLastUngatedCupBar = gSelectedCupBar;
         if (!gLastGatedCupBar) {
             for (int i = 0; i < gCupBars.count; i++) {
-                EvCupBar* e = (EvCupBar*)gCupBars.data[i];
-                if (e->cup && e->cup->Gated()) {
-                    gLastGatedCupBar = (PtrInt)e;
+                EvCupBar* cup_bar = (EvCupBar*)gCupBars.data[i];
+                if (cup_bar->cup && cup_bar->cup->Gated()) {
+                    gLastGatedCupBar = (PtrInt)cup_bar;
                     break;
                 }
             }
@@ -642,8 +642,8 @@ int SelectNextCupOfSameState(int) {
             u32 done = cur->cup->Gated();
             int k;
             for (k = i + 1; k < gCupBars.count; k++) {
-                EvCupBar* e = (EvCupBar*)gCupBars.data[k];
-                IBracket* c = e->Cup();
+                EvCupBar* cup_bar = (EvCupBar*)gCupBars.data[k];
+                IBracket* c = cup_bar->Cup();
                 if (c && c->Gated() == done) {
                     break;
                 }
@@ -667,8 +667,8 @@ int SelectPrevCupOfSameState(int) {
             u32 done = cur->cup->Gated();
             int k;
             for (k = i - 1; k >= 0; k--) {
-                EvCupBar* e = (EvCupBar*)gCupBars.data[k];
-                IBracket* c = e->Cup();
+                EvCupBar* cup_bar = (EvCupBar*)gCupBars.data[k];
+                IBracket* c = cup_bar->Cup();
                 if (c && c->Gated() == done) {
                     break;
                 }
@@ -727,20 +727,20 @@ static inline void SelectBar(int i, bool select = true) {
             gSelectedEventBar = 0;
         }
     }
-    EvEventBar* e;
-    if (i >= 0 && i < gEventBars.Count() && (e = (EvEventBar*)gEventBars.data[i])->contest) {
-        if (e) {
-            SafeStrCopy(sBrowseTitle, e->contest->TrackName(), 32);
-            SafeStrCopy(sBrowseDesc, e->contest->FriendlyName(), 32);
-            int difficulty = e->contest->Difficulty();
-            s32 event = e->contest->EventId();
+    EvEventBar* event_bar;
+    if (i >= 0 && i < gEventBars.Count() && (event_bar = (EvEventBar*)gEventBars.data[i])->contest) {
+        if (event_bar) {
+            SafeStrCopy(sBrowseTitle, event_bar->contest->TrackName(), 32);
+            SafeStrCopy(sBrowseDesc, event_bar->contest->FriendlyName(), 32);
+            int difficulty = event_bar->contest->Difficulty();
+            s32 event = event_bar->contest->EventId();
             RealStatistic best(IdentGetCurrentSlot(), 0x20507, event, difficulty);
             if (best.HasValue()) {
                 FormatTime(sBrowseBest, 20, 3, best.GetValue());
             } else {
                 SafeStrCopy(sBrowseBest, GetLocalizedString("EventPath:NO_BEST_TIME"), 20);
             }
-            gEvPathTrackMapEvent = e->contest->EventId();
+            gEvPathTrackMapEvent = event_bar->contest->EventId();
         } else {
             sBrowseDesc[0] = 0;
             sBrowseTitle[0] = 0;
@@ -764,20 +764,20 @@ static inline void ReselectBar(int i) {
     }
     int difficulty;
     s32 event;
-    EvEventBar* e;
-    if (i >= 0 && i < gEventBars.Count() && (e = (EvEventBar*)gEventBars.data[i])->contest) {
-        if (e) {
-            SafeStrCopy(sBrowseTitle, e->contest->TrackName(), 32);
-            SafeStrCopy(sBrowseDesc, e->contest->FriendlyName(), 32);
-            difficulty = e->contest->Difficulty();
-            event = e->contest->EventId();
+    EvEventBar* event_bar;
+    if (i >= 0 && i < gEventBars.Count() && (event_bar = (EvEventBar*)gEventBars.data[i])->contest) {
+        if (event_bar) {
+            SafeStrCopy(sBrowseTitle, event_bar->contest->TrackName(), 32);
+            SafeStrCopy(sBrowseDesc, event_bar->contest->FriendlyName(), 32);
+            difficulty = event_bar->contest->Difficulty();
+            event = event_bar->contest->EventId();
             RealStatistic best(IdentGetCurrentSlot(), 0x20507, event, difficulty);
             if (best.HasValue()) {
                 FormatTime(sBrowseBest, 20, 3, best.GetValue());
             } else {
                 SafeStrCopy(sBrowseBest, GetLocalizedString("EventPath:NO_BEST_TIME"), 20);
             }
-            gEvPathTrackMapEvent = e->contest->EventId();
+            gEvPathTrackMapEvent = event_bar->contest->EventId();
         } else {
             sBrowseDesc[0] = 0;
             sBrowseTitle[0] = 0;
@@ -858,13 +858,13 @@ public:
     virtual int Passing(void) { return inner->Passing(); }
     virtual int PassScore(void) { return inner->PassScore(); }
     virtual int Unlocked(void) {
-        int a = PassScore();
-        return a <= Best();
+        int pass_score = PassScore();
+        return pass_score <= Best();
     }
     virtual int Open(void) { return inner->Open(); }
     virtual int Done(void) {
-        int a = MaxGrade();
-        return a <= Best();
+        int max_grade = MaxGrade();
+        return max_grade <= Best();
     }
     virtual int MaxGrade(void) { return inner->MaxGrade(); }
     virtual void Enter(void);
@@ -901,9 +901,9 @@ inline void EvEventBar::Reset(void) {
         } else {
             unlocked = 0;
         }
-        int g = contest->BestGrade();
-        if (g >= 0 && g < 5) {
-            SafeStrCopy(grade, GetGradeDisplayName(g), 10);
+        int grade_index = contest->BestGrade();
+        if (grade_index >= 0 && grade_index < 5) {
+            SafeStrCopy(grade, GetGradeDisplayName(grade_index), 10);
         }
         current = (u8*)this == (u8*)gSelectedEventBar;
     } else {
@@ -991,9 +991,9 @@ int SelectPreviousEventBar(int);
 // marker, the selected event's title, best time and map; after a result the improved event's score counts
 // up first. Returns 1 when an event was picked (its index in *event).
 // The improved event counts up from its old best (helper name unproven).
-static inline void StartTally(ScoreAccumulator& acc, IContest* c, int delta) {
+static inline void StartTally(ScoreAccumulator& acc, IContest* contest, int delta) {
     if (delta > 0) {
-        int best = c->Best();
+        int best = contest->Best();
         ScoreTally* t = new ("ScoreAccumulator") ScoreTally(best - delta, best);
         acc.tally = t;
         t->acc = 0.0f;
@@ -1138,8 +1138,8 @@ int ShowCupEventScreen(s32* event, IBracket* br, const EvResult* res, EvPath* pa
 
 int ShowSelectedEventRecords(int) {
     if (gEvPathScreenShown && gSelectedEventBar) {
-        s32 a = ((EvEventBar*)gSelectedEventBar)->contest->Difficulty();
-        ShowEventRecordsMenu(((EvEventBar*)gSelectedEventBar)->contest->EventId(), a);
+        s32 difficulty = ((EvEventBar*)gSelectedEventBar)->contest->Difficulty();
+        ShowEventRecordsMenu(((EvEventBar*)gSelectedEventBar)->contest->EventId(), difficulty);
     } else {
         SuppressKeySound();
     }
@@ -1242,17 +1242,17 @@ void ShowUnlockedCarsBetweenPoints(int lo, int hi, ExtraVehicles* extra, u32 arg
 // chosen event in *sel, 0 when backed out.
 int BrowseCareerEvent(s32* sel, EvPath* path, const EvResult* res) {
     gAchievementDemo = 0;
-    EvResult r = *res;
+    EvResult result = *res;
     int fresh = *sel == -1;
     s32 b = -1;
     s32 e = -1;
     if (fresh) {
         for (int i = 0; i < path->Count(); i++) {
-            IBracket* br = path->Get(i);
-            if (!br->Unlocked()) {
+            IBracket* cup = path->Get(i);
+            if (!cup->Unlocked()) {
                 b = i;
-                for (int j = 0; j < br->Count(); j++) {
-                    if (!br->Get(j)->Unlocked()) {
+                for (int j = 0; j < cup->Count(); j++) {
+                    if (!cup->Get(j)->Unlocked()) {
                         e = j;
                         break;
                     }
@@ -1268,9 +1268,9 @@ int BrowseCareerEvent(s32* sel, EvPath* path, const EvResult* res) {
         }
     } else {
         for (int i = 0; i < path->Count(); i++) {
-            IBracket* br = path->Get(i);
-            for (int j = 0; j < br->Count(); j++) {
-                if (*sel == br->Get(j)->EventId()) {
+            IBracket* cup = path->Get(i);
+            for (int j = 0; j < cup->Count(); j++) {
+                if (*sel == cup->Get(j)->EventId()) {
                     b = i;
                     e = j;
                 }
@@ -1280,35 +1280,35 @@ int BrowseCareerEvent(s32* sel, EvPath* path, const EvResult* res) {
     int ok = 0;
     s32 prev = b;
     for (int skip = !fresh; skip || ShowCupSelectionScreen(&b, path); skip = 0) {
-        IBracket* br = path->Get(b);
+        IBracket* cup = path->Get(b);
         if (b != prev) {
             e = 0;
         }
         prev = b;
-        int go = ShowCupEventScreen(&e, br, &r, path);
-        if (r.newly[5]) {
-            ShowCareerDifficultyUnlocked(br->Difficulty() + 1);
+        int go = ShowCupEventScreen(&e, cup, &result, path);
+        if (result.newly[5]) {
+            ShowCareerDifficultyUnlocked(cup->Difficulty() + 1);
         }
-        if (r.newly[6]) {
+        if (result.newly[6]) {
             VehicleList* list = CreateChassisList(1);
             list->Add(GetCareerCompletedChassis(), 1, 0);
             list->SetReason(0, GetCareerCompletedReason());
             ShowUnlockedCarsBetweenPoints(0, 0, (ExtraVehicles*)list, 0);
             delete list;
         }
-        if ((r.newly[4] && br->Difficulty() == 1) || (r.newly[5] && br->Difficulty() == 2)) {
-            int last = !r.newly[6];
-            ShowCredits(last, br->Difficulty() == 2, 1);
+        if ((result.newly[4] && cup->Difficulty() == 1) || (result.newly[5] && cup->Difficulty() == 2)) {
+            int last = !result.newly[6];
+            ShowCredits(last, cup->Difficulty() == 2, 1);
         }
-        if (r.newly[5]) {
+        if (result.newly[5]) {
             return 0;
         }
-        if (r.newly[4] && br->Difficulty() < 2) {
-            ShowCareerDifficultyUnlockMessage(br->Difficulty() + 1);
+        if (result.newly[4] && cup->Difficulty() < 2) {
+            ShowCareerDifficultyUnlockMessage(cup->Difficulty() + 1);
         }
-        memset(&r, 0, sizeof(r));
+        memset(&result, 0, sizeof(result));
         if (go) {
-            *sel = br->Get(e)->EventId();
+            *sel = cup->Get(e)->EventId();
             ok = 1;
             break;
         }
@@ -1408,37 +1408,37 @@ void StopSpecialUiAnime(const char* name);
 // Menu slot of a cup marker: the bonus slot (5) or its place in the registry.
 
 // Can the event be picked: it has a bracket that is open (or everything is unlocked).
-static inline int Selectable(EvCupBar* e) { return e->Cup() && (IsUnlockAll() || e->cup->Open()); }
+static inline int Selectable(EvCupBar* cup_bar) { return cup_bar->Cup() && (IsUnlockAll() || cup_bar->cup->Open()); }
 
 // Refreshes the cup's caption: the "perfected" animation once, its style (6 when current), its "done/total"
 // progress when it is open, and its icon.
-static inline void RefreshCup(EvCupBar* b) {
-    if (b->cup) {
-        if (b->cup->AllDone() && !b->perfect) {
+static inline void RefreshCup(EvCupBar* cup_bar) {
+    if (cup_bar->cup) {
+        if (cup_bar->cup->AllDone() && !cup_bar->perfect) {
             StartSpecialUiAnime("cup_perfected");
             add_anim_to_wait_for("cup_perfected");
         }
-        b->style = (u8*)b == (u8*)gSelectedCupBar ? 6 : 7;
-        int show = b->cup->Open() && (!b->cup->AllDone() || GetSpecialUiAnimeState("cup_perfected"));
-        b->showStars = show;
+        cup_bar->style = (u8*)cup_bar == (u8*)gSelectedCupBar ? 6 : 7;
+        int show = cup_bar->cup->Open() && (!cup_bar->cup->AllDone() || GetSpecialUiAnimeState("cup_perfected"));
+        cup_bar->showStars = show;
         if (show) {
-            int n = b->cup->Count();
+            int n = cup_bar->cup->Count();
             int done = 0;
             for (int i = 0; i < n; i++) {
-                if (b->cup->Get(i)->Unlocked()) {
+                if (cup_bar->cup->Get(i)->Unlocked()) {
                     done++;
                 }
             }
-            SafeSprintf(b->progress, 10, "%d/%d", done, n);
+            SafeSprintf(cup_bar->progress, 10, "%d/%d", done, n);
         } else {
-            b->progress[0] = 0;
+            cup_bar->progress[0] = 0;
         }
     }
-    const char* title = GetUIObjects()->GetFile(b->cup->Id());
+    const char* title = GetUIObjects()->GetFile(cup_bar->cup->Id());
     if (title) {
-        SafeStrCopy(b->title, title, 50);
+        SafeStrCopy(cup_bar->title, title, 50);
     }
-    b->frame = GetUIObjects()->GetFrame(b->cup->Id());
+    cup_bar->frame = GetUIObjects()->GetFrame(cup_bar->cup->Id());
 }
 
 // The cup marker's frame: motion (unless still), caption, its menu items' visibility, the stars easing
@@ -1542,55 +1542,55 @@ extern "C" {
 
 
 // Plays the bar's animation `<anim><slot>` and waits for it.
-static inline void PlayBarAnim(EvEventBar* b, const char* anim) {
+static inline void PlayBarAnim(EvEventBar* event_bar, const char* anim) {
     char buf[100];
-    SafeSprintf(buf, 100, "%s%d", anim, gEventBars.Find(b) + 1);
+    SafeSprintf(buf, 100, "%s%d", anim, gEventBars.Find(event_bar) + 1);
     StartSpecialUiAnime(buf);
     add_anim_to_wait_for(buf);
 }
 
 // Refreshes the bar: "best/pass", the passed / perfected / grade-up animations, the grade.
-static inline void RefreshEvent(EvEventBar* b) {
-    if (b->contest) {
-        FormatIntegerBuffer(b->text, 30, b->contest->Best());
-        StrNCat(b->text, "/", 30);
+static inline void RefreshEvent(EvEventBar* event_bar) {
+    if (event_bar->contest) {
+        FormatIntegerBuffer(event_bar->text, 30, event_bar->contest->Best());
+        StrNCat(event_bar->text, "/", 30);
         char pass[20];
-        FormatIntegerBuffer(pass, 20, b->contest->PassScore());
-        StrNCat(b->text, pass + 1, 30);
-        if (!b->passed && b->contest->Unlocked()) {
+        FormatIntegerBuffer(pass, 20, event_bar->contest->PassScore());
+        StrNCat(event_bar->text, pass + 1, 30);
+        if (!event_bar->passed && event_bar->contest->Unlocked()) {
             GetUIObjects()->PlaySound("scoreup_passevent");
-            PlayBarAnim(b, "event_passed_");
+            PlayBarAnim(event_bar, "event_passed_");
         }
-        if (!b->perfected && b->contest->Done()) {
+        if (!event_bar->perfected && event_bar->contest->Done()) {
             GetUIObjects()->PlaySound("scoreup_perfectevent");
-            PlayBarAnim(b, "event_perfected_");
+            PlayBarAnim(event_bar, "event_perfected_");
         }
-        if (b->contest->Unlocked()) {
-            b->unlocked = 1;
+        if (event_bar->contest->Unlocked()) {
+            event_bar->unlocked = 1;
         } else {
-            b->unlocked = 0;
+            event_bar->unlocked = 0;
         }
-        int grade = b->contest->BestGrade();
+        int grade = event_bar->contest->BestGrade();
         if (grade >= 0 && grade < 5) {
             const char* name = GetGradeDisplayName(grade);
-            if (strcasecmp(name, b->grade) != 0) {
+            if (strcasecmp(name, event_bar->grade) != 0) {
                 if (grade == 0) {
                     GetUIObjects()->PlaySound("scoreup_AAA");
-                    PlayBarAnim(b, "gradeup_S_");
+                    PlayBarAnim(event_bar, "gradeup_S_");
                 } else {
                     GetUIObjects()->PlaySound("scoreup_gradeup");
-                    PlayBarAnim(b, "gradeup_");
+                    PlayBarAnim(event_bar, "gradeup_");
                 }
             }
-            SafeStrCopy(b->grade, name, 10);
+            SafeStrCopy(event_bar->grade, name, 10);
         }
-        b->current = (u8*)b == (u8*)gSelectedEventBar;
+        event_bar->current = (u8*)event_bar == (u8*)gSelectedEventBar;
     } else {
-        b->text[0] = 0;
-        b->grade[0] = 0;
-        b->current = 0;
-        b->passed = 0;
-        b->perfected = 0;
+        event_bar->text[0] = 0;
+        event_bar->grade[0] = 0;
+        event_bar->current = 0;
+        event_bar->passed = 0;
+        event_bar->perfected = 0;
     }
 }
 
@@ -1658,10 +1658,10 @@ inline void EvEventBar::Update(void) {
 
 
 inline int ScoreAccumulator::Best(void) const {
-    ScoreTally* o = tally;
-    if (o) {
-        s32 v = (s32)((f32)o->from + o->acc);
-        s32 m = o->to;
+    ScoreTally* score_tally = tally;
+    if (score_tally) {
+        s32 v = (s32)((f32)score_tally->from + score_tally->acc);
+        s32 m = score_tally->to;
         return v < m ? v : m;
     }
     return inner->Best();
@@ -1671,9 +1671,9 @@ inline int ScoreAccumulator::Best(void) const {
 inline int ScoreAccumulator::Key(int key) {
     switch (key) {
     case 0xD: {
-        ScoreTally* o = tally;
-        if (o && !counted) {
-            o->acc = (f32)(o->to - o->from);
+        ScoreTally* score_tally = tally;
+        if (score_tally && !counted) {
+            score_tally->acc = (f32)(score_tally->to - score_tally->from);
             return 1;
         }
         break;
@@ -1686,16 +1686,16 @@ extern "C" {
 
 
 // While any of the queued animations still plays (or for a moment after), waits.
-static inline int AnimsBusy(ScoreAccumulator* a) {
-    for (int i = 0; i < a->anims.count; i++) {
-        if (GetSpecialUiAnimeState(a->anims.data[i].name)) {
-            a->wait = 1.0f;
+static inline int AnimsBusy(ScoreAccumulator* accumulator) {
+    for (int i = 0; i < accumulator->anims.count; i++) {
+        if (GetSpecialUiAnimeState(accumulator->anims.data[i].name)) {
+            accumulator->wait = 1.0f;
             return 1;
         }
     }
-    f32 t = a->wait - GetUIFrameTime();
-    a->wait = 0.0f > t ? 0.0f : t;
-    return a->wait > __float_epsilon[0];
+    f32 t = accumulator->wait - GetUIFrameTime();
+    accumulator->wait = 0.0f > t ? 0.0f : t;
+    return accumulator->wait > __float_epsilon[0];
 }
 
 void ShowEventUnlockedMessage(const char* title, const char* msg);
@@ -1728,22 +1728,22 @@ static inline void ShowPassedUnlocks(ScoreTally* t, s32 lo) {
 }
 
 // Once the animations are done, selects the event and shows what the result opened (name unproven).
-static inline void ShowResultsWhenIdle(ScoreAccumulator* a) {
-    if (!a->shown && !AnimsBusy(a)) {
+static inline void ShowResultsWhenIdle(ScoreAccumulator* accumulator) {
+    if (!accumulator->shown && !AnimsBusy(accumulator)) {
         UIShowGroup(0x1F);
-        if (a->next >= 0) {
-            SelectBar(a->next);
+        if (accumulator->next >= 0) {
+            SelectBar(accumulator->next);
         } else {
-            ReselectBar(a->sel);
+            ReselectBar(accumulator->sel);
         }
-        a->shown = 1;
-        if (a->showCup) {
-            ShowCupCompletionScreen(a->cup, a->nextCup);
+        accumulator->shown = 1;
+        if (accumulator->showCup) {
+            ShowCupCompletionScreen(accumulator->cup, accumulator->nextCup);
         }
-        if (a->showUnlock) {
-            ShowCareerDifficultyUnlockMessage(a->unlockLevel);
+        if (accumulator->showUnlock) {
+            ShowCareerDifficultyUnlockMessage(accumulator->unlockLevel);
         }
-        if (a->quit) {
+        if (accumulator->quit) {
             SetWidgetWindowResult(-1);
         }
     }
@@ -1776,9 +1776,9 @@ inline void ScoreAccumulator::Update(void) {
 
 
 inline void ScoreAccumulator::Enter(void) {
-    ScoreTally* o = tally;
-    if (o) {
-        o->acc = 0.0f;
+    ScoreTally* score_tally = tally;
+    if (score_tally) {
+        score_tally->acc = 0.0f;
         counted = 0;
         shown = 0;
         perfect = Unlocked();

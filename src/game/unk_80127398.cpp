@@ -29,8 +29,8 @@ static inline CallbackList *GetCallbackList(s32 id) {
 }
 
 // Calls every callback registered in list `arg0`.
-void RunCallbackList(s32 arg0) {
-    CallbackList *list = GetCallbackList(arg0);
+void RunCallbackList(s32 list_id) {
+    CallbackList *list = GetCallbackList(list_id);
     if (list != 0) {
         for (s32 i = 0; i < list->count; i++) {
             list->fns[i]();
@@ -61,9 +61,9 @@ void UpdateSystemNow(void) {
     UpdateBackgroundTasksNow();
 }
 
-void ExitWithCallbacks(s32 arg0) {
-    RunCallbackList(arg0);
-    PlatExitProcess(arg0);
+void ExitWithCallbacks(s32 exit_code) {
+    RunCallbackList(exit_code);
+    PlatExitProcess(exit_code);
 }
 
 

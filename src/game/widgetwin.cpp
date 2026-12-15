@@ -62,18 +62,18 @@ void SetRenderClearColor(u32 color);
 void SetRenderViewport(s32 x, s32 y, s32 w, s32 h);
 void ClearRenderScreen(int a);
 void SetUIPulseEnabled(int active);
-void DrawWindowContent(Window* w);
+void DrawWindowContent(Window* win);
 int PollQueuedEvent(PadPos* p);
-void HandleWindowPressRelease(Window* w, s32 x, s32 y);
-void HandleWindowRelease(Window* w, s32 x, s32 y);
-void HandleWindowPress(Window* w, s32 x, s32 y);
-void WindowPressB(Window* w, s32 x, s32 y);
-void UpdateWindowPointer(Window* w, s32 x, s32 y);
+void HandleWindowPressRelease(Window* win, s32 x, s32 y);
+void HandleWindowRelease(Window* win, s32 x, s32 y);
+void HandleWindowPress(Window* win, s32 x, s32 y);
+void WindowPressB(Window* win, s32 x, s32 y);
+void UpdateWindowPointer(Window* win, s32 x, s32 y);
 void fn_80217834(Window* w, s32 x, s32 y);
 void ForwardPointerToHover(Window* w, s32 x, s32 y);
-void ProcessWindowInput(Window* w, u16 key);
+void ProcessWindowInput(Window* win, u16 key);
 void UpdateUIFrameTime(void);
-void UpdateWindowWidgets(Window* w);
+void UpdateWindowWidgets(Window* win);
 void HandleMemcardAsyncError(void);
 void BeginRenderFrame(void);
 void RenderWidgetWindows(void);
@@ -81,13 +81,13 @@ void DrawWindowCursor(void);
 int UIIsLite(void);
 void fn_80230DA0(void);
 void FinishRenderFrame(void);
-void HideWindowGroup(Window* win, int g, f32 t);
-void ShowWindowGroup(Window* win, int g, f32 t);
-int IsWidgetGroupVisible(Window* win, int g);
-void EnableWidgetGroup(Window* win, int g);
-void DisableWidgetGroup(Window* win, int g);
-void MoveWindowGroup(Window* win, int g, int a, int b);
-void AddWidgetToWindow(Window* w, Widget* widget, int group);
+void HideWindowGroup(Window* win, int group, f32 t);
+void ShowWindowGroup(Window* win, int group, f32 t);
+int IsWidgetGroupVisible(Window* win, int group);
+void EnableWidgetGroup(Window* win, int group);
+void DisableWidgetGroup(Window* win, int group);
+void MoveWindowGroup(Window* win, int group, int a, int b);
+void AddWidgetToWindow(Window* win, Widget* widget, int group);
 #ifdef __MWERKS__
 int IsRaceAbortRequested(void);  // defined char in unk_80127398.cpp; MWCC callees extend r3, retail callers read it whole
 #else
@@ -313,13 +313,13 @@ void InitWidgetWindows(void) {
 
 void WidgetWindowsEnd(void) {}
 
-Window* CreateWidgetWindow(const char* a, s32 b, s32 c, s32 d, s32 e, s32 f) {
-    Window* w = new ("WidgetWindow") Window(a, b, c, d, e, f);
+Window* CreateWidgetWindow(const char* background, s32 x, s32 y, s32 width, s32 height, s32 f) {
+    Window* window = new ("WidgetWindow") Window(background, x, y, width, height, f);
     int i;
     for (i = 0; i < 16; i++) {
         if (!gOpenWindows[i]) {
-            gOpenWindows[i] = w;
-            return w;
+            gOpenWindows[i] = window;
+            return window;
         }
     }
     GamePanic("Can't allocate another window (increase MAX_WINDOWS)");
@@ -343,17 +343,17 @@ void SetWidgetWindowResult(s32 result) {
     gWidgetWindowHasResult = 1;
 }
 
-void HideWidgetGroup(Window* w, int g, f32 t) { HideWindowGroup(w, g, t); }
+void HideWidgetGroup(Window* window, int group, f32 t) { HideWindowGroup(window, group, t); }
 
-void ShowWidgetGroup(Window* w, int g, f32 t) { ShowWindowGroup(w, g, t); }
+void ShowWidgetGroup(Window* window, int group, f32 t) { ShowWindowGroup(window, group, t); }
 
-int WidgetWindowIsGroupVisible(Window* w, int g) { return IsWidgetGroupVisible(w, g); }
+int WidgetWindowIsGroupVisible(Window* window, int group) { return IsWidgetGroupVisible(window, group); }
 
-void WidgetWindowEnableGroup(Window* w, int g) { EnableWidgetGroup(w, g); }
+void WidgetWindowEnableGroup(Window* window, int group) { EnableWidgetGroup(window, group); }
 
-void WidgetWindowDisableGroup(Window* w, int g) { DisableWidgetGroup(w, g); }
+void WidgetWindowDisableGroup(Window* window, int group) { DisableWidgetGroup(window, group); }
 
-void WidgetWindowMoveGroup(Window* w, int g, int a, int b) { MoveWindowGroup(w, g, a, b); }
+void WidgetWindowMoveGroup(Window* window, int group, int a, int b) { MoveWindowGroup(window, group, a, b); }
 
 Window* GetActiveWidgetWindow(void) { return gActiveWindow; }
 

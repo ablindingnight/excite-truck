@@ -114,15 +114,15 @@ typedef int (*EventHandler)(const void* e);
 
 extern "C" {
 void qsort(void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));
-void* search_sorted_array(const void* key, const void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));  // bsearch
+void* search_sorted_array(const void* key, const void* base, u32 count, u32 size, int (*compare)(const void*, const void*));  // bsearch
 PlainValMatrix* GetViewCamera(int i);
 void RegisterEventHandler(EventHandler h, u8 type);
 void EventUnInstallHandler(EventHandler h);
 void DrawVisibleTerChunks(void);
 PartSys* LoadParticleSystem(const char* name);
 void ProcessPartSystemRelease(PartSys* sys);
-void EmitParticles(PartSys* sys, const ValVec3* pos, const ValVec3* vel);
-void EmitParticleTrail(PartSys* sys, const ValVec3* pos, const ValVec3* vel, f32 a);
+void EmitParticles(PartSys* sys, const ValVec3* pos, const ValVec3* dir);
+void EmitParticleTrail(PartSys* sys, const ValVec3* pos, const ValVec3* dir, f32 angVel);
 Chunks* GetOrCreateChunkSystem(const char* name);
 void ReleaseChunkSystem(Chunks* c);
 ValueTable* GetTrackEffectTable(int i);
@@ -159,9 +159,9 @@ void LoadParticleEmitters(void);
 void ClearEmitterInsts(void);
 void ReleaseEmitterDefSystems(void);
 void UpdateEmitterSystems(void);
-int HandleEmitterSpawnEvent(const void* e);
-int HandleEmitterFxEvent(const void* e);
-void FireEmitterInst(EmitterInst* in);
+int HandleEmitterSpawnEvent(const void* ev);
+int HandleEmitterFxEvent(const void* ev);
+void FireEmitterInst(EmitterInst* instance);
 s32 FindParticleIdFromName(const char* name);
 
 void InitializeParticleEffects(void) {
@@ -275,21 +275,21 @@ int SetNodePresentFlag(u8* flag, void* node) {
     return *flag;
 }
 
-void LoadParticleRef(ParticleRef* p, ValueNode* node) {
-    if (SetNodePresentFlag(&p->enabled, node)) {
-        p->sys = LoadParticleSystem(node->GetValue("sys_name"));
-        p->rotating = node->GetBool("rotating", 0);
+void LoadParticleRef(ParticleRef* particle_ref, ValueNode* node) {
+    if (SetNodePresentFlag(&particle_ref->enabled, node)) {
+        particle_ref->sys = LoadParticleSystem(node->GetValue("sys_name"));
+        particle_ref->rotating = node->GetBool("rotating", 0);
     } else {
-        p->sys = 0;
+        particle_ref->sys = 0;
     }
 }
 
-void ParseEmitterChunk(ChunkRef* c, ValueNode* node) {
-    if (SetNodePresentFlag(&c->enabled, node)) {
-        c->sys = GetOrCreateChunkSystem(node->GetValue("sys_name"));
-        c->upwards = node->GetFloat("upwards", 0.0f);
+void ParseEmitterChunk(ChunkRef* chunk_ref, ValueNode* node) {
+    if (SetNodePresentFlag(&chunk_ref->enabled, node)) {
+        chunk_ref->sys = GetOrCreateChunkSystem(node->GetValue("sys_name"));
+        chunk_ref->upwards = node->GetFloat("upwards", 0.0f);
     } else {
-        c->sys = 0;
+        chunk_ref->sys = 0;
     }
 }
 
@@ -436,62 +436,62 @@ void UpdateEmitterSystems(void) {
 }
 
 
-void CalculateSpawnParameters(SpawnParams* p, const EmitterDef* d, const Spawn* s) {
-    f32 k = d->speedScale * PSVECMag(&s->vel);
+void CalculateSpawnParameters(SpawnParams* params, const EmitterDef* emitter, const Spawn* spawn) {
+    f32 k = emitter->speedScale * PSVECMag(&spawn->vel);
     k = 1.0f < k ? 1.0f : k;
-    p->count = d->spewK + d->spewM * k;
-    p->pos.x = s->pos.x + d->offset.x;
-    p->pos.y = s->pos.y + d->offset.y;
-    p->pos.z = s->pos.z + d->offset.z;
-    p->vel.Set(s->vel.x * d->vScale.x, s->vel.y * d->vScale.y, s->vel.z * d->vScale.x);
-    p->pt.x = d->ptK.x + d->ptM.x * k;
-    p->pt.y = d->ptK.y + d->ptM.y * k;
-    p->v.x = d->vK.x + d->vM.x * k;
-    p->v.y = d->vK.y + d->vM.y * k;
+    params->count = emitter->spewK + emitter->spewM * k;
+    params->pos.x = spawn->pos.x + emitter->offset.x;
+    params->pos.y = spawn->pos.y + emitter->offset.y;
+    params->pos.z = spawn->pos.z + emitter->offset.z;
+    params->vel.Set(spawn->vel.x * emitter->vScale.x, spawn->vel.y * emitter->vScale.y, spawn->vel.z * emitter->vScale.x);
+    params->pt.x = emitter->ptK.x + emitter->ptM.x * k;
+    params->pt.y = emitter->ptK.y + emitter->ptM.y * k;
+    params->v.x = emitter->vK.x + emitter->vM.x * k;
+    params->v.y = emitter->vK.y + emitter->vM.y * k;
 }
 
 static inline f32 Rand(f32 r) { return EfxRandomFloat(-r, r); }
 
-void SpawnParticleEffects(const EmitterDef* d, const Spawn* s) {
-    SpawnParams p;
-    CalculateSpawnParameters(&p, d, s);
-    for (int i = 0; i < p.count; i++) {
-        RVec3 pos(p.pos.x + Rand(p.pt.x), p.pos.y + Rand(p.pt.y), p.pos.z + Rand(p.pt.x));
-        RVec3 vel(p.vel.x + Rand(p.v.x), p.vel.y + Rand(p.v.y), p.vel.z + Rand(p.v.x));
-        if (d->part.rotating) {
-            EmitParticleTrail(d->part.sys, &pos, &vel, 5.0f);
+void SpawnParticleEffects(const EmitterDef* emitter, const Spawn* spawn) {
+    SpawnParams params;
+    CalculateSpawnParameters(&params, emitter, spawn);
+    for (int i = 0; i < params.count; i++) {
+        RVec3 pos(params.pos.x + Rand(params.pt.x), params.pos.y + Rand(params.pt.y), params.pos.z + Rand(params.pt.x));
+        RVec3 vel(params.vel.x + Rand(params.v.x), params.vel.y + Rand(params.v.y), params.vel.z + Rand(params.v.x));
+        if (emitter->part.rotating) {
+            EmitParticleTrail(emitter->part.sys, &pos, &vel, 5.0f);
         } else {
-            EmitParticles(d->part.sys, &pos, &vel);
+            EmitParticles(emitter->part.sys, &pos, &vel);
         }
     }
 }
 
-void SpawnParticleChunks(const EmitterDef* d, const Spawn* s) {
-    SpawnParams p;
-    CalculateSpawnParameters(&p, d, s);
-    p.vel.y += d->chunk.upwards;
-    for (int i = 0; i < p.count; i++) {
-        RVec3 pos(p.pos.x + Rand(p.pt.x), p.pos.y + Rand(p.pt.y), p.pos.z + Rand(p.pt.x));
-        RVec3 vel(p.vel.x + Rand(p.v.x), p.vel.y + Rand(p.v.y), p.vel.z + Rand(p.v.x));
-        d->chunk.sys->Spawn(&pos, &vel, s->slot, -1);
+void SpawnParticleChunks(const EmitterDef* emitter, const Spawn* spawn) {
+    SpawnParams params;
+    CalculateSpawnParameters(&params, emitter, spawn);
+    params.vel.y += emitter->chunk.upwards;
+    for (int i = 0; i < params.count; i++) {
+        RVec3 pos(params.pos.x + Rand(params.pt.x), params.pos.y + Rand(params.pt.y), params.pos.z + Rand(params.pt.x));
+        RVec3 vel(params.vel.x + Rand(params.v.x), params.vel.y + Rand(params.v.y), params.vel.z + Rand(params.v.x));
+        emitter->chunk.sys->Spawn(&pos, &vel, spawn->slot, -1);
     }
 }
 
 // Fogs each player view by its distance to the emitter.
 
-void ApplyEmitterFog(const EmitterDef* d, const Spawn* s) {
+void ApplyEmitterFog(const EmitterDef* emitter, const Spawn* spawn) {
     f32 a;
     for (int i = 0; i < GetViewCount(); i++) {
         PlainValMatrix v = *GetViewCamera(i);
         RVec3 p;
         RVec3 diff;
-        p.x = s->pos.x + d->offset.x;
-        p.y = s->pos.y + d->offset.y;
-        p.z = s->pos.z + d->offset.z;
+        p.x = spawn->pos.x + emitter->offset.x;
+        p.y = spawn->pos.y + emitter->offset.y;
+        p.z = spawn->pos.z + emitter->offset.z;
         diff.x = p.x - v.origin.x;
         diff.y = p.y - v.origin.y;
         diff.z = p.z - v.origin.z;
-        f32 r2 = Sq(d->radius);
+        f32 r2 = Sq(emitter->radius);
         f32 d2 = PSVECDotProduct(&diff, &diff);
         if (d2 < r2) {
             f32 t = d2 / r2;
@@ -499,19 +499,19 @@ void ApplyEmitterFog(const EmitterDef* d, const Spawn* s) {
                 t = 1.0f;
             }
             t = t > 0.0f ? t : 0.0f;
-            a = 255.0f * d->fogDensity;
+            a = 255.0f * emitter->fogDensity;
             f32 f = Lerp(a, 0.0f, t);
             int add = f < 0.0f ? f - 0.5f : f + 0.5f;
             int c = ClampByte(add + (gFullScreenTints[i] >> 24));
-            gFullScreenTints[i] = ARGB(c, d->fogColor >> 16, d->fogColor >> 8, d->fogColor);
+            gFullScreenTints[i] = ARGB(c, emitter->fogColor >> 16, emitter->fogColor >> 8, emitter->fogColor);
         }
     }
 }
 
 int HandleEmitterSpawnEvent(const void* ev) {
-    const Spawn* e = (const Spawn*)ev;
-    EmitterDef* d = GetEmitterDefinition(e->id);
-    Spawn se = *e;
+    const Spawn* event = (const Spawn*)ev;
+    EmitterDef* d = GetEmitterDefinition(event->id);
+    Spawn se = *event;
     if (d) {
         for (int i = 0; i < d->repeat; i++) {
             if (d->part.enabled) {
@@ -529,26 +529,26 @@ int HandleEmitterSpawnEvent(const void* ev) {
 }
 
 int HandleEmitterFxEvent(const void* ev) {
-    const s32* e = (const s32*)ev;
+    const s32* effect_id = (const s32*)ev;
     for (int i = 0; i < gEmitterInsts.n; i++) {
-        EmitterInst* in = &gEmitterInsts.data[i];
-        if (in->fx == *e) {
-            FireEmitterInst(in);
+        EmitterInst* instance = &gEmitterInsts.data[i];
+        if (instance->fx == *effect_id) {
+            FireEmitterInst(instance);
         }
     }
     return 4;
 }
 
-void FireEmitterInst(EmitterInst* in) {
+void FireEmitterInst(EmitterInst* instance) {
     Spawn s;
-    s.slot = in->slot;
-    s.pos.x = in->pos.x;
-    s.pos.y = in->pos.y;
-    s.pos.z = in->pos.z;
-    s.vel.x = in->vel.x;
-    s.vel.y = in->vel.y;
-    s.vel.z = in->vel.z;
-    s.id = in->emitter;
+    s.slot = instance->slot;
+    s.pos.x = instance->pos.x;
+    s.pos.y = instance->pos.y;
+    s.pos.z = instance->pos.z;
+    s.vel.x = instance->vel.x;
+    s.vel.y = instance->vel.y;
+    s.vel.z = instance->vel.z;
+    s.id = instance->emitter;
     EmitterDef* d = GetEmitterDefinition(s.id);
     if (d) {
         ApplyEmitterFog(d, &s);
@@ -561,7 +561,7 @@ void FireEmitterInst(EmitterInst* in) {
     } else {
         DebugPrint("Hey DUDE!  I can't find an effect with id %d.", s.id);
     }
-    in->slot = s.slot;
+    instance->slot = s.slot;
 }
 
 }  // extern "C"

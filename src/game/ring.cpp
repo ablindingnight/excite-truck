@@ -144,7 +144,7 @@ struct RingSet {
 };
 
 struct RingMaster {
-    static void CheckOrder(RingSet* s);
+    static void CheckOrder(RingSet* set);
 };
 
 u8 radiusScoreMode;  // radius_score_mode
@@ -170,7 +170,7 @@ inline void RingType::Make(int i) {
     }
 }
 
-inline int RingType::Fits(const Ring* r) { return radius == r->radius; }
+inline int RingType::Fits(const Ring* ring) { return radius == ring->radius; }
 
 inline int Ring::FindType(void) {
     int k;
@@ -233,16 +233,16 @@ inline void RingSet::Load(ValueNode* node) {
     }
 }
 
-inline void RingMaster::CheckOrder(RingSet* s) {
-    if (s->count > 2) {
+inline void RingMaster::CheckOrder(RingSet* set) {
+    if (set->count > 2) {
         V3 d0;
         int k;
-        Ring* a = &gRings.data[s->first];
-        Ring* b = &gRings.data[s->first + 1];
+        Ring* a = &gRings.data[set->first];
+        Ring* b = &gRings.data[set->first + 1];
         d0.x = b->frame.origin.x - a->frame.origin.x;
         d0.y = b->frame.origin.y - a->frame.origin.y;
         d0.z = b->frame.origin.z - a->frame.origin.z;
-        for (k = s->first + 2; k < s->first + s->count; k++) {
+        for (k = set->first + 2; k < set->first + set->count; k++) {
             V3 d;
             Ring* p = &gRings.data[k - 1];
             Ring* q = &gRings.data[k];
@@ -251,7 +251,7 @@ inline void RingMaster::CheckOrder(RingSet* s) {
             d.z = q->frame.origin.z - p->frame.origin.z;
             if (PSVECDotProduct(&d, &d0) < 0.0f) {
                 DebugPrint("----------------------------------------------------");
-                DebugPrint("rings(%s): THESE RINGS ARE OUT OF ORDER", s->name);
+                DebugPrint("rings(%s): THESE RINGS ARE OUT OF ORDER", set->name);
                 DebugPrint("----------------------------------------------------");
                 break;
             }

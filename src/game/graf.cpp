@@ -224,22 +224,22 @@ s32 fn_801EAFD4(GNode* n) {
     return 0;
 }
 
-void TraverseGrafTree(GNode* root, GrafVisitor* v) {
+void TraverseGrafTree(GNode* root, GrafVisitor* visitor) {
     GNode* n = root;
     while (n) {
         if (n->type & 0x100) {
             fn_801EAFD4(n);
-            TraverseGrafTree(n->sub.child, v);
+            TraverseGrafTree(n->sub.child, visitor);
         } else {
             switch (n->type) {
             case 0:
                 for (int i = 0; i < n->group.count; i++) {
-                    TraverseGrafTree(n->group.kids[i].node, v);
+                    TraverseGrafTree(n->group.kids[i].node, visitor);
                 }
                 break;
             case 4:
                 if (n->model) {
-                    v->Visit(n->model, n->model->res, n->model->handle);
+                    visitor->Visit(n->model, n->model->res, n->model->handle);
                 }
                 break;
             }
@@ -402,8 +402,8 @@ void TrackMod::Init(TObj* o) {}
 extern "C" {
 
 void ReleaseGrafModels(GNode* root) {
-    GrafReleaser v;
-    TraverseGrafTree(root, &v);
+    GrafReleaser releaser;
+    TraverseGrafTree(root, &releaser);
 }
 
 void CreateGrafModelHandlers(void) {
@@ -468,11 +468,11 @@ int LoadGrafResource(const char* name) {
     gParallaxScale = 0.5f;
     const char* sky = "psky.mod";
     if (ResourceExists(sky)) {
-        f32* p;
-        s32 m = gSkyModel = mrModelLoad(sky, 0, 0);
-        p = 0;
-        if (FindJointMatrixByName(m, "parallax_scale", &p)) {
-            gParallaxScale = *p;
+        f32* parallax_scale;
+        s32 model = gSkyModel = mrModelLoad(sky, 0, 0);
+        parallax_scale = 0;
+        if (FindJointMatrixByName(model, "parallax_scale", &parallax_scale)) {
+            gParallaxScale = *parallax_scale;
         }
     } else {
         gSkyModel = -1;
@@ -588,7 +588,7 @@ void DrawTrackGraf(void) {
     }
 }
 
-void SetGrafCullDistanceBias(f32 v) { gGrafBoxCullParams[0] = v * v; }
+void SetGrafCullDistanceBias(f32 distance_bias) { gGrafBoxCullParams[0] = distance_bias * distance_bias; }
 
 
 void DrawSkyAndLightning(void) {
@@ -605,17 +605,17 @@ void DrawSkyAndLightning(void) {
             DrawWholeModel(gSkyModel, &cam);
         }
         gModelHandlers[6]->Draw(0);
-        WView* o = &GetWorld()->views[GetCurrentViewIndex()];
-        if (!(FAbs(o->lightning) <= __float_epsilon[0])) {
-            int c = ClampByte(255.0f * o->lightning);
-            mrFullscreenAdd(ARGB(0xFF, c, c, c));
-            PlainValMatrix* cf = GetCameraMatrix();
+        WView* view = &GetWorld()->views[GetCurrentViewIndex()];
+        if (!(FAbs(view->lightning) <= __float_epsilon[0])) {
+            int brightness = ClampByte(255.0f * view->lightning);
+            mrFullscreenAdd(ARGB(0xFF, brightness, brightness, brightness));
+            PlainValMatrix* camera_frame = GetCameraMatrix();
             PlainValMatrix m;
-            m.origin.x = cf->origin.x;
-            m.origin.y = cf->origin.y;
-            m.origin.z = cf->origin.z;
-            m.basis.SetRotY(o->ang);
-            f32 k = 2.0f * o->lightning;
+            m.origin.x = camera_frame->origin.x;
+            m.origin.y = camera_frame->origin.y;
+            m.origin.z = camera_frame->origin.z;
+            m.basis.SetRotY(view->ang);
+            f32 k = 2.0f * view->lightning;
             SetDrawAlpha(1.0f < k ? 1.0f : k);
             DrawWholeModel(gLightningModel, &m);
             ResetTevAlpha();

@@ -54,8 +54,8 @@ void ParseCarBoneLayout(CarLayout* l, ValueTable* boneTable, ValueTable* modTabl
         for (i = 1; i < 162; i++) {
             ValueNode* node;
             char key[0x20];
-            LayoutBone* b = &l->bones[i];
-            b->id = i;
+            LayoutBone* bone = &l->bones[i];
+            bone->id = i;
             sprintf(key, "bone_%d", i);
             if (!boneTable->HasChild(key)) {
                 break;
@@ -67,15 +67,15 @@ void ParseCarBoneLayout(CarLayout* l, ValueTable* boneTable, ValueTable* modTabl
                 mod = modTable->FindChild(key);
             }
             if (node) {
-                SetInches(&b->min, mod->GetVec3("travel_min"));
-                SetInches(&b->max, mod->GetVec3("travel_max"));
-                SetInches(&b->center, mod->GetVec3("link_center"));
-                b->welded = node->GetBool("is_welded", 0);
-                b->weakness = node->GetFloat("weakness");
-                b->dmgDist = node->GetFloat("dmg_dist", In(8.0f));
+                SetInches(&bone->min, mod->GetVec3("travel_min"));
+                SetInches(&bone->max, mod->GetVec3("travel_max"));
+                SetInches(&bone->center, mod->GetVec3("link_center"));
+                bone->welded = node->GetBool("is_welded", 0);
+                bone->weakness = node->GetFloat("weakness");
+                bone->dmgDist = node->GetFloat("dmg_dist", In(8.0f));
             } else {
                 DebugPrint("layout: WARNING: Car \"%s\" using bad bone info for bone %d", car, i);
-                SetBoneDefaultBounds(b);
+                SetBoneDefaultBounds(bone);
             }
         }
         ValueNode* child;
@@ -115,13 +115,13 @@ void ParseCarBoneLayout(CarLayout* l, ValueTable* boneTable, ValueTable* modTabl
             } else {
                 node = NULL;
             }
-            LayoutWheel* wh = &l->wheels[w];
-            memset(wh, 0, sizeof(LayoutWheel));
+            LayoutWheel* wheel = &l->wheels[w];
+            memset(wheel, 0, sizeof(LayoutWheel));
             if (node) {
-                wh->boneId = node->GetIntValue("bone_id");
-                wh->xScale = node->GetFloat("x_scale", 0.0f);
-                wh->yScale = node->GetFloat("y_scale", 0.0f);
-                wh->zScale = node->GetFloat("z_scale", 0.0f);
+                wheel->boneId = node->GetIntValue("bone_id");
+                wheel->xScale = node->GetFloat("x_scale", 0.0f);
+                wheel->yScale = node->GetFloat("y_scale", 0.0f);
+                wheel->zScale = node->GetFloat("z_scale", 0.0f);
             }
         }
     } else {
@@ -196,13 +196,13 @@ CarLayout* GetCarLayout(const char* car) { return FindOrLoadCarLayout(car, 0); }
 
 void DecrementLayoutReference(CarLayout* l) {
     if (--l->refs == 0) {
-        CarLayout** pp = &gCarLayouts;
-        while (*pp) {
-            if (*pp == l) {
-                *pp = (*pp)->next;
+        CarLayout** layout_link = &gCarLayouts;
+        while (*layout_link) {
+            if (*layout_link == l) {
+                *layout_link = (*layout_link)->next;
                 break;
             }
-            pp = &(*pp)->next;
+            layout_link = &(*layout_link)->next;
         }
         FreeValueTable(l->physicsTable);
         delete[] l->links;

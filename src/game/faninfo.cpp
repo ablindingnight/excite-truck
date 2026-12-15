@@ -38,8 +38,8 @@ struct DefaultFanCellData {
 typedef char AssertDefaultCellSize[sizeof(DefaultFanCellData) == sizeof(FanCell) ? 1 : -1];
 DefaultFanCellData gDefaultFanCell;        // cell outside the map (a FanCell)
 
-static inline void SetMaterial(FanCell* c, u32 mask, int best) {
-    c->bits = (((c->bits & ~0x3F) | mask) & ~0x1C0) | ((best << 6) & 0x1C0);
+static inline void SetMaterial(FanCell* c, u32 mask, int material_index) {
+    c->bits = (((c->bits & ~0x3F) | mask) & ~0x1C0) | ((material_index << 6) & 0x1C0);
 }
 
 extern "C" {
@@ -77,15 +77,15 @@ void LoadFanInfoFile(void) {
 #else
             if (0 && swapped) {  // PORT: FINF data is little-endian on disc: already native on a little-endian host
 #endif
-                u8* p = (u8*)data;
+                u8* bytes = (u8*)data;
                 for (u32 i = 0; i < size / 4; i++) {
-                    u8 t = p[0];
-                    p[0] = p[3];
-                    p[3] = t;
-                    t = p[1];
-                    p[1] = p[2];
-                    p[2] = t;
-                    p += 4;
+                    u8 t = bytes[0];
+                    bytes[0] = bytes[3];
+                    bytes[3] = t;
+                    t = bytes[1];
+                    bytes[1] = bytes[2];
+                    bytes[2] = t;
+                    bytes += 4;
                 }
             }
             while (*rec != 0) {
@@ -93,8 +93,8 @@ void LoadFanInfoFile(void) {
                 int n = rec[1];
                 rec += 2;
                 for (int i = 0; i < n; i++) {
-                    FanCell* c = &gFanInfoGrids[grid][i];
-                    c->bits = (c->bits & 0xFF800200) | (*rec++ & 0x7FFDFF);
+                    FanCell* cell = &gFanInfoGrids[grid][i];
+                    cell->bits = (cell->bits & 0xFF800200) | (*rec++ & 0x7FFDFF);
                 }
             }
             gFanInfoLoaded = 1;
@@ -235,11 +235,11 @@ void FanInfoSetVisibilityMasks(void) {
         for (short s = 4; s <= 0x40; s *= 2) {
             for (short x = s - 0x200; x < 0x200; x += s * 2) {
                 for (short z = s - 0x200; z < 0x200; z += s * 2) {
-                    FanCell* c = GetFanCell(x, z, s);
+                    FanCell* cell = GetFanCell(x, z, s);
                     f32 h = GetHeightfieldHeight(0, (f32)x * kMapCellSize, (f32)z * kMapCellSize) - -12.0f;
-                    int ih = (int)((h < 0.0f) ? h - 0.5f : 0.5f + h);
-                    c->bits = (c->bits & ~0x7FC000) | (ih << 14);
-                    c->bits = (c->bits & ~0x3C00) | ((int)((f32)ceil(4.0f / 3.0f) - 1.0f) << 10);
+                    int height_index = (int)((h < 0.0f) ? h - 0.5f : 0.5f + h);
+                    cell->bits = (cell->bits & ~0x7FC000) | (height_index << 14);
+                    cell->bits = (cell->bits & ~0x3C00) | ((int)((f32)ceil(4.0f / 3.0f) - 1.0f) << 10);
                 }
             }
         }

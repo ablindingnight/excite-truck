@@ -7,7 +7,7 @@
 extern "C" {
 #endif
 
-void SetMusicPlayerVolume(f32 v);
+void SetMusicPlayerVolume(f32 volume);
 f32 GetMenuMusicVolume(void);
 void StopMusicTrack(void);
 void PlayMusicTrack(void);

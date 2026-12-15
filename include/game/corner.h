@@ -22,7 +22,7 @@ struct Corner {
         vel.z = 0.0f;
         next = 0;
     }
-    void Hit(RigidBody* b);
+    void Hit(RigidBody* body);
     void Stop(void);
 
     Corner* next;  // offset 0x0: the body's list (RigidBody::contacts)

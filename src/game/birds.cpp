@@ -128,25 +128,25 @@ f32 gBirdFrameTime;  // frame time
 f32 gBirdLastTime;  // last time
 
 // Helper signature/name unproven: independent configuration and position input.
-static inline void InitBoid(Boid* b, const BoidDesc* d, const RVec3& pos) {
-    memcpy(&b->desc, d, sizeof(b->desc));
-    b->pos.x = pos.x;
-    b->pos.y = pos.y;
-    b->pos.z = pos.z;
-    b->vel.Set(EfxRandomFloat(-10.0f, 10.0f), 0.0f, EfxRandomFloat(-10.0f, 10.0f));
-    if ((f32)__fabs(PSVECDotProduct(&b->vel, &b->vel)) <= __float_epsilon[0]) {
-        b->vel.x = 1.0f;
+static inline void InitBoid(Boid* bird, const BoidDesc* d, const RVec3& pos) {
+    memcpy(&bird->desc, d, sizeof(bird->desc));
+    bird->pos.x = pos.x;
+    bird->pos.y = pos.y;
+    bird->pos.z = pos.z;
+    bird->vel.Set(EfxRandomFloat(-10.0f, 10.0f), 0.0f, EfxRandomFloat(-10.0f, 10.0f));
+    if ((f32)__fabs(PSVECDotProduct(&bird->vel, &bird->vel)) <= __float_epsilon[0]) {
+        bird->vel.x = 1.0f;
     }
-    PSVECNormalize(&b->vel, &b->vel);
-    f32 s = b->desc.speedMin;
-    b->vel.x *= s;
-    b->vel.y *= s;
-    b->vel.z *= s;
+    PSVECNormalize(&bird->vel, &bird->vel);
+    f32 speed = bird->desc.speedMin;
+    bird->vel.x *= speed;
+    bird->vel.y *= speed;
+    bird->vel.z *= speed;
 }
 
 extern "C" {
 
-void UpdateBoid(Boid* b, const RVec3* target);
+void UpdateBoid(Boid* bird, const RVec3* target);
 s32 GetFlockBirdCount(BoidVec* v);
 Boid* GetBoidAt(BoidVec* v, int i);
 
@@ -166,8 +166,8 @@ inline Flock::Flock(ValueNode* node) {
         }
     }
     birds.n = 0;
-    int nb = node->GetIntValue("birds");
-    for (i = 0; i < nb; i++) {
+    int bird_count = node->GetIntValue("birds");
+    for (i = 0; i < bird_count; i++) {
         birds.n++;
     }
     SetXZ(node->GetPoint("pt"));
@@ -250,26 +250,26 @@ void InitBirdFlocks(void) {
     f32 r;
     int i;
     for (i = 0; i < gBirdFlocks.n; i++) {
-        Flock* f;
-        BoidDesc d;
-        f = FlockAt(i);
-        memset(&d, 0, 0);
-        pos = f->pt;
-        d.turn = f->flockTurn;
-        d.radius = f->flockRad;
-        d.speedMax = f->flockSpeed;
-        d.speedMin = f->flockSpeed;
-        InitBoid(&f->lead, &d, pos);
-        d.turn = f->birdTurn;
-        d.radius = f->birdRad;
-        d.speedMax = f->birdSpeedMax;
-        d.speedMin = f->birdSpeedMin;
-        r = f->birdRad / 4.0f;
-        for (cursor.index = 0; cursor.index < f->birds.n; cursor.index++) {
-            cursor.boid = &f->birds.data[cursor.index];
+        Flock* flock;
+        BoidDesc desc;
+        flock = FlockAt(i);
+        memset(&desc, 0, 0);
+        pos = flock->pt;
+        desc.turn = flock->flockTurn;
+        desc.radius = flock->flockRad;
+        desc.speedMax = flock->flockSpeed;
+        desc.speedMin = flock->flockSpeed;
+        InitBoid(&flock->lead, &desc, pos);
+        desc.turn = flock->birdTurn;
+        desc.radius = flock->birdRad;
+        desc.speedMax = flock->birdSpeedMax;
+        desc.speedMin = flock->birdSpeedMin;
+        r = flock->birdRad / 4.0f;
+        for (cursor.index = 0; cursor.index < flock->birds.n; cursor.index++) {
+            cursor.boid = &flock->birds.data[cursor.index];
             off.Set(EfxRandomFloat(-r, r), EfxRandomFloat(-r, r), EfxRandomFloat(-r, r));
-            AddPosition(&pos, f->lead.pos, off);
-            InitBoid(cursor.boid, &d, pos);
+            AddPosition(&pos, flock->lead.pos, off);
+            InitBoid(cursor.boid, &desc, pos);
         }
     }
 }
@@ -296,22 +296,22 @@ s32 GetFlockBirdCount(BoidVec* v) { return v->n; }
 Boid* GetBoidAt(BoidVec* v, int i) { return &v->data[i]; }
 
 
-void UpdateBoid(Boid* b, const RVec3* target) {
+void UpdateBoid(Boid* bird, const RVec3* target) {
     f32 dir[2];
-    dir[0] = b->vel.x;
-    dir[1] = b->vel.z;
+    dir[0] = bird->vel.x;
+    dir[1] = bird->vel.z;
     f32 inv = 1.0f / (f32)sqrt(dir[0] * dir[0] + dir[1] * dir[1]);
     dir[0] *= inv;
     dir[1] *= inv;
     f32 to[2];
     f32 p[2];
-    f32 g[2];
-    p[0] = b->pos.x;
-    p[1] = b->pos.z;
-    g[0] = target->x;
-    g[1] = target->z;
-    to[0] = g[0] - p[0];
-    to[1] = g[1] - p[1];
+    f32 goal[2];
+    p[0] = bird->pos.x;
+    p[1] = bird->pos.z;
+    goal[0] = target->x;
+    goal[1] = target->z;
+    to[0] = goal[0] - p[0];
+    to[1] = goal[1] - p[1];
     f32 d2 = to[0] * to[0] + to[1] * to[1];
     if (!((f32)__fabs(d2) <= __float_epsilon[0])) {
         f32 k = 1.0f / (f32)sqrt(d2);
@@ -323,11 +323,11 @@ void UpdateBoid(Boid* b, const RVec3* target) {
     f32 directionX = dir[0];
     f32 dot = to[0] * directionX + to[1] * directionZ;
     steer = EfxRandomFloat(0.0f, 1.0f);
-    f32 half = b->desc.radius / 2.0f;
+    f32 half = bird->desc.radius / 2.0f;
     if (d2 > half * half && dot > (f32)cos(DegToRad(3.0f))) {
         steer = 0.0f;
     }
-    steer = gBirdFrameTime * (LerpRange(Sq(b->desc.radius / 3.0f), Sq(b->desc.radius), 0.0f, steer, d2) * (DegToRad(b->desc.turn)));
+    steer = gBirdFrameTime * (LerpRange(Sq(bird->desc.radius / 3.0f), Sq(bird->desc.radius), 0.0f, steer, d2) * (DegToRad(bird->desc.turn)));
     f32 c = cos(steer);
     f32 s = sin(steer);
     f32 m[9];
@@ -340,41 +340,41 @@ void UpdateBoid(Boid* b, const RVec3* target) {
     m[6] = s;
     m[7] = 0.0f;
     m[8] = c;
-    RotateVector(&b->vel, m, &b->vel);
-    PSVECNormalize(&b->vel, &b->vel);
-    f32 spd = LerpClamped(b->desc.speedMin, b->desc.speedMax, InvLerp(0.0f, Sq(b->desc.radius), d2));
-    b->vel.x *= spd;
-    b->vel.y *= spd;
-    b->vel.z *= spd;
+    RotateVector(&bird->vel, m, &bird->vel);
+    PSVECNormalize(&bird->vel, &bird->vel);
+    f32 spd = LerpClamped(bird->desc.speedMin, bird->desc.speedMax, InvLerp(0.0f, Sq(bird->desc.radius), d2));
+    bird->vel.x *= spd;
+    bird->vel.y *= spd;
+    bird->vel.z *= spd;
     f32 dt = gBirdFrameTime;
-    b->pos.x += b->vel.x * dt;
-    b->pos.y += b->vel.y * dt;
-    b->pos.z += b->vel.z * dt;
+    bird->pos.x += bird->vel.x * dt;
+    bird->pos.y += bird->vel.y * dt;
+    bird->pos.z += bird->vel.z * dt;
 }
 
 }
 inline void Flock::Draw(void) {
-    Boid* b;
+    Boid* bird;
     for (int j = 0; j < birds.n; j++) {
-        b = &birds.data[j];
-        RMtx m;
-        m.pos.x = b->pos.x;
-        m.pos.y = b->pos.y;
-        m.pos.z = b->pos.z;
-        m.rot.z.x = b->vel.x;
-        m.rot.z.y = b->vel.y;
-        m.rot.z.z = b->vel.z;
-        if ((f32)__fabs(PSVECDotProduct(&m.rot.z, &m.rot.z)) <= __float_epsilon[0]) {
-            m.rot.z.x = 0.0f;
-            m.rot.z.y = 0.0f;
-            m.rot.z.z = 1.0f;
+        bird = &birds.data[j];
+        RMtx frame;
+        frame.pos.x = bird->pos.x;
+        frame.pos.y = bird->pos.y;
+        frame.pos.z = bird->pos.z;
+        frame.rot.z.x = bird->vel.x;
+        frame.rot.z.y = bird->vel.y;
+        frame.rot.z.z = bird->vel.z;
+        if ((f32)__fabs(PSVECDotProduct(&frame.rot.z, &frame.rot.z)) <= __float_epsilon[0]) {
+            frame.rot.z.x = 0.0f;
+            frame.rot.z.y = 0.0f;
+            frame.rot.z.z = 1.0f;
         }
-        PSVECNormalize(&m.rot.z, &m.rot.z);
-        m.rot.y.x = 0.0f;
-        m.rot.y.y = 1.0f;
-        m.rot.y.z = 0.0f;
-        PSVECCrossProduct(&m.rot.y, &m.rot.z, &m.rot.x);
-        DrawWholeModel(models.data[j % models.n], &m);
+        PSVECNormalize(&frame.rot.z, &frame.rot.z);
+        frame.rot.y.x = 0.0f;
+        frame.rot.y.y = 1.0f;
+        frame.rot.y.z = 0.0f;
+        PSVECCrossProduct(&frame.rot.y, &frame.rot.z, &frame.rot.x);
+        DrawWholeModel(models.data[j % models.n], &frame);
     }
 }
 

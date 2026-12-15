@@ -102,7 +102,7 @@ void UpdateShadowVolumes(void) {}
 
 void ResetShadowVolumes(void) {}
 
-void RegisterShadowCaster(ShadowCaster* c) { AddShadowCaster(c); }
+void RegisterShadowCaster(ShadowCaster* caster) { AddShadowCaster(caster); }
 
 void AddStaticShadow(void* model, const ValMatrix* mtx, u32 color, f32 alpha, f32 radius) {
     StoreStaticShadow(model, mtx, color, alpha, radius);

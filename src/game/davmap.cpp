@@ -155,12 +155,12 @@ void ShuffleIds(IdList* list) {
 
 void CollectVehicles(IdList* list, DAVMap* map) {
     for (int i = 0; i < GetNumVehicles(); i++) {
-        VehicleInfo* v = GetVehicle(i);
-        s32 id = v->id;
-        s32 base = v->base;
-        bool extreme = (v->flags & 2) != 0;
-        bool magical = (v->flags & 4) != 0;
-        bool no_ai = (v->flags & 8) != 0;
+        VehicleInfo* vehicle = GetVehicle(i);
+        s32 id = vehicle->id;
+        s32 base = vehicle->base;
+        bool extreme = (vehicle->flags & 2) != 0;
+        bool magical = (vehicle->flags & 4) != 0;
+        bool no_ai = (vehicle->flags & 8) != 0;
         BOOL skip = extreme || magical || no_ai;
 
         if (!skip && !MapHasVehicle(id, map) && !MapHasVehicle(base, map)) {
@@ -171,10 +171,10 @@ void CollectVehicles(IdList* list, DAVMap* map) {
 }
 
 void CollectColors(ColorList* list, DAVMap* map) {
-    VehicleInfo* v = GetVehicle(0);
+    VehicleInfo* vehicle = GetVehicle(0);
 
-    for (int i = 0; i < v->num_colors; i++) {
-        *list->Alloc() = v->colors[i];
+    for (int i = 0; i < vehicle->num_colors; i++) {
+        *list->Alloc() = vehicle->colors[i];
     }
     for (int i = 0; i < map->num_drivers; i++) {
         u32 c = FindDriver(map->drivers[i])->color;
@@ -239,9 +239,9 @@ int GetNumRacers(s32 track) {
         TrackInfo* t = GetTrack(track);
 
         for (int i = 0; i < t->events; i++) {
-            EventInfo* e = FindTrackEvent(track, i);
-            if (e->drivers > best) {
-                best = e->drivers;
+            EventInfo* event = FindTrackEvent(track, i);
+            if (event->drivers > best) {
+                best = event->drivers;
             }
         }
         return best;

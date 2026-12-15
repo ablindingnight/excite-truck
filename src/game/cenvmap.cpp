@@ -104,33 +104,33 @@ void DrawEnvMapPreview(s32 rt) {
     for (u32 i = 0; i < 2; i++) {
         Begin2DDraw(tex[i]);
         u16 idx[6] = {0, 1, 2, 1, 2, 3};
-        EVtx v[4];
-        v[0].x = 50.0f;
-        v[0].y = 50.0f;
-        v[0].z = 0.0f;
-        v[1].x = 306.0f;
-        v[1].y = 50.0f;
-        v[1].z = 0.0f;
-        v[2].x = 50.0f;
-        v[2].y = 306.0f;
-        v[2].z = 0.0f;
-        v[3].x = 306.0f;
-        v[3].y = 306.0f;
-        v[3].z = 0.0f;
-        v[2].u = 0.0f;
-        v[0].u = 0.0f;
-        v[3].u = 1.0f;
-        v[1].u = 1.0f;
-        v[1].v = 0.0f;
-        v[0].v = 0.0f;
-        v[3].v = 1.0f;
-        v[2].v = 1.0f;
+        EVtx vertices[4];
+        vertices[0].x = 50.0f;
+        vertices[0].y = 50.0f;
+        vertices[0].z = 0.0f;
+        vertices[1].x = 306.0f;
+        vertices[1].y = 50.0f;
+        vertices[1].z = 0.0f;
+        vertices[2].x = 50.0f;
+        vertices[2].y = 306.0f;
+        vertices[2].z = 0.0f;
+        vertices[3].x = 306.0f;
+        vertices[3].y = 306.0f;
+        vertices[3].z = 0.0f;
+        vertices[2].u = 0.0f;
+        vertices[0].u = 0.0f;
+        vertices[3].u = 1.0f;
+        vertices[1].u = 1.0f;
+        vertices[1].v = 0.0f;
+        vertices[0].v = 0.0f;
+        vertices[3].v = 1.0f;
+        vertices[2].v = 1.0f;
         u32 c = colors[i];
-        v[3].color = c;
-        v[2].color = c;
-        v[1].color = c;
-        v[0].color = c;
-        mrDrawIndexedColorTriangles(v, 4, idx, 6);
+        vertices[3].color = c;
+        vertices[2].color = c;
+        vertices[1].color = c;
+        vertices[0].color = c;
+        mrDrawIndexedColorTriangles(vertices, 4, idx, 6);
         EndTexturedDraw();
     }
 }
@@ -148,14 +148,14 @@ void SelectSkyTextureByElevation(ValVec3 dir) {
     f32 y = -dir.y;
     f32 elev = 180.0f * (f32)asin(0.0f > y ? 0.0f : y) / 3.1415927f;
     GXTex* result = 0;
-    EnvTex* e = gEnvTextures.data + 1;
-    for (int i = 1; i < gEnvTextures.n; e++, i++) {
-        if (e->idx > elev) {
-            EnvTex* b = &gEnvTextures.data[i];
-            EnvTex* a = &gEnvTextures.data[i - 1];
-            f32 t = LerpRange(a->idx, b->idx, 0.0f, 1.0f, elev);
-            void* tb = GetGxTexture(b->tex);
-            void* ta = GetGxTexture(a->tex);
+    EnvTex* texture_entry = gEnvTextures.data + 1;
+    for (int i = 1; i < gEnvTextures.n; texture_entry++, i++) {
+        if (texture_entry->idx > elev) {
+            EnvTex* to_texture = &gEnvTextures.data[i];
+            EnvTex* from_texture = &gEnvTextures.data[i - 1];
+            f32 t = LerpRange(from_texture->idx, to_texture->idx, 0.0f, 1.0f, elev);
+            void* tb = GetGxTexture(to_texture->tex);
+            void* ta = GetGxTexture(from_texture->tex);
             BlendTextures(GetGxTexture(gImapTexture), ta, tb, t);
             result = GetGxTexture(gImapTexture);
             break;
@@ -213,10 +213,10 @@ void DrawEnvMapSky(const ValVec3* v, const EFrame* f, EFrame* out) {
         out->pos.z = 0.0f;
     }
     if (BeginStripDraw(4)) {
-        ValVec3* c = GetLightDirection();
+        ValVec3* light_dir = GetLightDirection();
         V2 h;
-        h.x = c->x;
-        h.y = c->z;
+        h.x = light_dir->x;
+        h.y = light_dir->z;
         f32 len = sqrt(h.x * h.x + h.y * h.y);
         len = 0.01f > len ? 0.01f : len;
         f32 s = 1.0f / len;
@@ -224,11 +224,11 @@ void DrawEnvMapSky(const ValVec3* v, const EFrame* f, EFrame* out) {
         h.y *= s;
         h.x *= -1.0f;
         h.y *= -1.0f;
-        f32 a = -(f32)atan2(-h.x, h.y);
+        f32 angle = -(f32)atan2(-h.x, h.y);
         V2 p;
         p.x = -181.01926f;
         p.y = 181.01926f;
-        Rotate2D(&p, a);
+        Rotate2D(&p, angle);
         AddStripDrawVertex(p.x, 0.0f, p.y, -0.20710647f, -0.20710647f, -1, 0);
         Rotate2D(&p, -1.5707964f);
         AddStripDrawVertex(p.x, 0.0f, p.y, 1.2071065f, -0.20710647f, -1, 0);
@@ -325,12 +325,12 @@ void DrawEnvMapTreeBatch(s32 tex, ValVec3* pts, u32 stride, int n, f32 w, f32 h)
         int hi;
         int lo;
         for (int i = 0; i < n; i++) {
-            ValVec3* p = (ValVec3*)((u8*)pts + i * stride);
-            ValVec3 q;
+            ValVec3* tree_pos = (ValVec3*)((u8*)pts + i * stride);
+            ValVec3 corner;
             ValVec3 d;
-            d.x = p->x - (&gEnvMapFrame)->pos.x;
-            d.y = p->y - (&gEnvMapFrame)->pos.y;
-            d.z = p->z - (&gEnvMapFrame)->pos.z;
+            d.x = tree_pos->x - (&gEnvMapFrame)->pos.x;
+            d.y = tree_pos->y - (&gEnvMapFrame)->pos.y;
+            d.z = tree_pos->z - (&gEnvMapFrame)->pos.z;
             V2 side;
             side.x = d.z;
             side.y = -d.x;
@@ -340,22 +340,22 @@ void DrawEnvMapTreeBatch(s32 tex, ValVec3* pts, u32 stride, int n, f32 w, f32 h)
                 side.x *= s;
                 side.y *= s;
                 for (k = 0; k < 4; k++) {
-                    q = *p;
+                    corner = *tree_pos;
                     f32 sx, sy;
                     lo = k & 1;
                     if (lo) {
-                        q.x += side.x * w;
-                        q.z += side.y * w;
+                        corner.x += side.x * w;
+                        corner.z += side.y * w;
                     } else {
-                        q.x -= side.x * w;
-                        q.z -= side.y * w;
+                        corner.x -= side.x * w;
+                        corner.z -= side.y * w;
                     }
                     hi = k & 2;
                     if (hi) {
-                        q.y += h;
+                        corner.y += h;
                     }
                     ValVec3 e;
-                    EnvProject(m, q, e, sx, sy);
+                    EnvProject(m, corner, e, sx, sy);
                     f32 u = hi ? 1.0f : 0.0f;
                     f32 v = lo ? 1.0f : 0.0f;
                     AddStripDrawVertex(sx, 0.0f, sy, u, v, 0xFF404040, k >= 2);
@@ -374,11 +374,11 @@ void DrawEnvMapTrees(const EFrame* cam, const EFrame* m) {
     EndTexturedDraw();
 }
 
-void DrawEnvironmentRingsAtPosition(const ValVec3* v, const EFrame* cam, EFrame* m) {
+void DrawEnvironmentRingsAtPosition(const ValVec3* position, const EFrame* cam, EFrame* m) {
     if (fn_80202BE4() == 0) {
         SetGxAlphaUpdate(1);
         SetDestinationAlpha(90);
-        m->pos = *v;
+        m->pos = *position;
         m->pos.y += 0.5f;
         DrawEnvMapTrees(cam, m);
         DrawEnvironmentRings(m);
@@ -386,7 +386,7 @@ void DrawEnvironmentRingsAtPosition(const ValVec3* v, const EFrame* cam, EFrame*
     }
 }
 
-void RenderEnvMap(const EFrame* cam, const ValVec3* v, int objects) {
+void RenderEnvMap(const EFrame* cam, const ValVec3* position, int objects) {
     BeginRenderTarget(gEnvMapRenderTarget);
     if (gDrawEnvMapThisFrame) {
         SetRenderToTexture(gEnvMapRenderTarget, 0);
@@ -409,9 +409,9 @@ void RenderEnvMap(const EFrame* cam, const ValVec3* v, int objects) {
         SetRenderClearColor(0xFF00FF00);
         ClearRenderScreen(-1);
         EFrame out;
-        DrawEnvMapSky(v, cam, &out);
+        DrawEnvMapSky(position, cam, &out);
         if (fn_80202BE4() == 0 && objects) {
-            DrawEnvironmentRingsAtPosition(v, cam, &out);
+            DrawEnvironmentRingsAtPosition(position, cam, &out);
         }
         SetRenderToTexture(-1, 0);
     }
@@ -423,20 +423,20 @@ void LoadEnvironmentMaps(int mode) {
     gEnvMapMode = mode;
     gEnvMapsLoaded = 1;
     const char* name = "cenvmap.tex";
-    const char* tn = name;
+    const char* texture_name = name;
     if (mode == 1) {
-        tn = "shwenv.tex";
+        texture_name = "shwenv.tex";
     }
-    gCarEnvMapTexture = LoadTextureByName(tn, 0);
+    gCarEnvMapTexture = LoadTextureByName(texture_name, 0);
     gAmbientMapTexture = LoadTextureByName("ambmap.tex", 0);
     gImapTexture = LoadTextureByName("imap.tex", 0);
     for (int i = 0; i < 90; i++) {
         SafeSprintf(buf, 32, "imap%d.tex", i);
         if (ResourceExists(buf)) {
-            EnvTex e;
-            e.tex = LoadTextureByName(buf, 0);
-            e.idx = i;
-            gEnvTextures.Push(e);
+            EnvTex texture_entry;
+            texture_entry.tex = LoadTextureByName(buf, 0);
+            texture_entry.idx = i;
+            gEnvTextures.Push(texture_entry);
         }
     }
     gEnvMapRenderTarget = CreateRenderTargetTexture(0x100, 0x100, 0, 1);
@@ -466,8 +466,8 @@ void FreeEnvMaps(void) {
     gEnvTextures.n = 0;
 }
 
-void UpdateEnvMaps(const EFrame* cam, const ValVec3* v, int objects) {
-    RenderEnvMap(cam, v, objects);
+void UpdateEnvMaps(const EFrame* cam, const ValVec3* position, int objects) {
+    RenderEnvMap(cam, position, objects);
     LoadEnvironmentMapTexture(GetGxTexture(gEnvMapRenderTarget));
     SetGxAmbientMap(GetGxTexture(gAmbientMapTexture));
 }

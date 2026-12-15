@@ -190,7 +190,7 @@ public:
     virtual void Status(const char** text, u8* flash);
     virtual void Input(RigidBody* src, u8* pressed);
     virtual bool GetPos(f32* xz, f32* vxz);
-    void Launch(const RMtx* m, const RVec3* v, s16 h, f32 k);
+    void Launch(const RMtx* m, const RVec3* v, s16 ground_hint, f32 speed_scale);
     f32 DropHeight(void);
     void PickDrop(f32* xz, s16* h);
     s32 state;          // offset 0x1F0
@@ -212,60 +212,60 @@ extern "C" f32 GetBallPhysicsTime(void) { return gPhysicsTime; }
 
 RVec3 Home(int car) {
     IdealFollower* t = GetUtilCenterline();
-    IdealPoint* p = t->line->points;
+    IdealPoint* point = t->line->points;
     RVec3 v;
-    v.x = p->pos.x;
+    v.x = point->pos.x;
     v.y = 0.0f;
-    v.z = p->pos.y;
+    v.z = point->pos.y;
     v.y = -1000.0f + (f32)(car * 2);
     return v;
 }
 
 
-extern "C" void PushNearbyBodies(f32 r, f32 force, const RVec3* c, RigidBody* self, int car) {
-    RaceCarRec* by = GetRaceCarRec(car);
+extern "C" void PushNearbyBodies(f32 radius, f32 force, const RVec3* center, RigidBody* self, int car) {
+    RaceCarRec* source_car = GetRaceCarRec(car);
     PhobCell* cells[5];
     int n = 5;
-    void FindCellNeighbors(PhobCell** out, int* n, const RVec3* c);
-    FindCellNeighbors(cells, &n, c);
+    void FindCellNeighbors(PhobCell** out, int* n, const RVec3* center);
+    FindCellNeighbors(cells, &n, center);
     PhobIter it(cells);
     for (int i = 0; i < n; it.w++, i++) {
         for (it.nd = (*it.w)->head; it.nd; it.nd = it.nd->next) {
-            RigidBody* b = it.nd->phob->IsRigidBody() ? (RigidBody*)it.nd->phob : 0;
-            if (b) {
+            RigidBody* other_body = it.nd->phob->IsRigidBody() ? (RigidBody*)it.nd->phob : 0;
+            if (other_body) {
                 RVec3 d;
-                d.x = c->x - b->mtx.pos.x;
-                d.y = c->y - b->mtx.pos.y;
-                d.z = c->z - b->mtx.pos.z;
+                d.x = center->x - other_body->mtx.pos.x;
+                d.y = center->y - other_body->mtx.pos.y;
+                d.z = center->z - other_body->mtx.pos.z;
                 f32 d2 = PSVECDotProduct(&d, &d);
-                if (d2 < r * r && d2 > 0.0001f) {
+                if (d2 < radius * radius && d2 > 0.0001f) {
                     f32 fall;
                     RVec3 at;
                     RVec3 imp;
                     f32 k;
-                    if (b == self) {
+                    if (other_body == self) {
                         fall = 1.0f;
                     } else {
-                        fall = 1.0f - SqrtF(d2) / r;
+                        fall = 1.0f - SqrtF(d2) / radius;
                     }
                     PSVECNormalize(&d, &d);
-                    at.x = b->mtx.pos.x + d.x;
-                    at.y = b->mtx.pos.y + d.y;
-                    at.z = b->mtx.pos.z + d.z;
+                    at.x = other_body->mtx.pos.x + d.x;
+                    at.y = other_body->mtx.pos.y + d.y;
+                    at.z = other_body->mtx.pos.z + d.z;
                     f32 rnd = GetRandomFloatInRange(3, -0.2f, 0.2f);
-                    at.x += b->mtx.rot.x.x * rnd;
-                    at.y += b->mtx.rot.x.y * rnd;
-                    at.z += b->mtx.rot.x.z * rnd;
+                    at.x += other_body->mtx.rot.x.x * rnd;
+                    at.y += other_body->mtx.rot.x.y * rnd;
+                    at.z += other_body->mtx.rot.x.z * rnd;
                     rnd = GetRandomFloatInRange(3, -0.2f, 0.2f);
-                    at.x += b->mtx.rot.z.x * rnd;
-                    at.y += b->mtx.rot.z.y * rnd;
-                    at.z += b->mtx.rot.z.z * rnd;
+                    at.x += other_body->mtx.rot.z.x * rnd;
+                    at.y += other_body->mtx.rot.z.y * rnd;
+                    at.z += other_body->mtx.rot.z.z * rnd;
                     d.y -= 0.15f;
                     imp.x = d.x * (-fall * force);
                     f32 yv = d.y;
                     imp.y = (-fall * force) * yv;
                     imp.z = d.z * (-fall * force);
-                    b->Push(0, 0, &imp, &at, 1001, 0, by, 1.0f);
+                    other_body->Push(0, 0, &imp, &at, 1001, 0, source_car, 1.0f);
                 }
             }
         }
@@ -275,19 +275,19 @@ extern "C" void PushNearbyBodies(f32 r, f32 force, const RVec3* c, RigidBody* se
 extern "C" Ball* CreateBall(void) { return new ("Ball") Ball; }
 
 void Ball::Init(BodyDesc* desc) {
-    BallDesc* d = static_cast<BallDesc*>(desc);
+    BallDesc* ball_desc = static_cast<BallDesc*>(desc);
     RigidBody::Init(desc);
-    f32 kk = d->stiffK;
-    f32 skin = d->skin;
-    f32 radius = In(d->radius);
-    f32 k = Lbf(d->stiff) / 0.0254f;
+    f32 kk = ball_desc->stiffK;
+    f32 skin = ball_desc->skin;
+    f32 radius = In(ball_desc->radius);
+    f32 k = Lbf(ball_desc->stiff) / 0.0254f;
     f32 stiff = k * (kk * kk);
     RVec3 c(0.0f, 0.0f, 0.0f);
-    car = d->car;
+    car = ball_desc->car;
     mtx.pos = Home(car);
     CollVolume::Transform();
-    explodable = d->explodable;
-    launch = d->launch;
+    explodable = ball_desc->explodable;
+    launch = ball_desc->launch;
     SphereShape* sphere = new (BallStrings::VolumeName()) SphereShape(this, &mtx, stiff, skin, radius, c);
     sphere->SetSurface(1001);
     AddShape(sphere);
@@ -360,14 +360,14 @@ inline void Ball::Drop(void) {
     Vec2 xz;
     f32 up;
     PickDrop(&xz.x, &h);
-    CamFrame34 m;
-    SetRMtxIdentity(&m);
-    ((Spot*)&m.pos)->From(xz);
+    CamFrame34 frame;
+    SetRMtxIdentity(&frame);
+    ((Spot*)&frame.pos)->From(xz);
     up = DropHeight();
     f32 base = GetRaceCarRec(car)->Mtx()->pos.y;
-    m.pos.y = base + up;
+    frame.pos.y = base + up;
     VPos v(0.0f, 0.0f, 0.0f);
-    Launch(&m, &v, h, 0.0f);
+    Launch(&frame, &v, h, 0.0f);
 }
 
 inline void Ball::TryDrop(void) {
@@ -379,8 +379,8 @@ inline void Ball::TryDrop(void) {
 }
 
 inline void Ball::CheckBounds(void) {
-    RVec3 p = mtx.pos;
-    if (!SnapToGroundWithHint(hint, &p.x)) {
+    RVec3 position = mtx.pos;
+    if (!SnapToGroundWithHint(hint, &position.x)) {
         resetPending = 1;
     }
 }
@@ -415,11 +415,11 @@ void Ball::Update(void) {
     RigidBody::Update();
 }
 
-void Ball::Launch(const RMtx* in, const RVec3* v, s16 h, f32 k) {
+void Ball::Launch(const RMtx* in, const RVec3* v, s16 ground_hint, f32 speed_scale) {
     RVec3 p;
     GetBallPhysicsTime();
     avel.Set(0.0f, 0.0f, 0.0f);
-    hint[0] = h;
+    hint[0] = ground_hint;
     b1E9 = 1;
     RMtx m = *in;
     MulVecM(&p, &launch, &m.rot);
@@ -433,10 +433,10 @@ void Ball::Launch(const RMtx* in, const RVec3* v, s16 h, f32 k) {
         RVec3 d;
         TScale(&d, &m.rot.z, 0.707f);
         TAddSTo(&d, &m.rot.y, 0.707f * 0.7f);
-        TScale(&vel, &d, (128.0f / 3.6f) * k);
+        TScale(&vel, &d, (128.0f / 3.6f) * speed_scale);
         vel += *v;
     } else {
-        f32 s = 40.0f * k;
+        f32 s = 40.0f * speed_scale;
         vel.x = v->x + mtx.rot.z.x * s;
         vel.y = v->y + mtx.rot.z.y * s;
         vel.z = v->z + mtx.rot.z.z * s;
@@ -467,20 +467,20 @@ extern "C" void SetRMtxIdentity(RMtx* m) {
 
 void Ball::PickDrop(f32* xz, s16* h) {
     if (GetPhysicsRaceOpts()->type & 0x10000) {
-        RigidBody* b = (RigidBody*)GetRaceCarRec(car);
+        RigidBody* car_body = (RigidBody*)GetRaceCarRec(car);
         RVec3 p;
-        TAddS(&p, &b->mtx.pos, &b->vel, 2.0f);
-        f32 c = 10.0f;
-        p += RVec3(GetRandomFloatInRange(4, -c, c), 0.0f, GetRandomFloatInRange(4, -c, c));
+        TAddS(&p, &car_body->mtx.pos, &car_body->vel, 2.0f);
+        f32 spread = 10.0f;
+        p += RVec3(GetRandomFloatInRange(4, -spread, spread), 0.0f, GetRandomFloatInRange(4, -spread, spread));
         xz[0] = p.x;
         xz[1] = p.z;
         ResetGroundHint(h);
     } else {
         BPath* path = GetDeityCarByIndex(car)->vf18();
-        f32 d = GetRandomFloatInRange(4, 50.0f, 80.0f);
+        f32 distance = GetRandomFloatInRange(4, 50.0f, 80.0f);
         BPathPos pp = path->pos;
-        while (d > pp.pt->len) {
-            d -= pp.pt->len;
+        while (distance > pp.pt->len) {
+            distance -= pp.pt->len;
             pp.pt = pp.pt->next;
         }
         f32 ppT = pp.t;
@@ -507,9 +507,9 @@ struct BallPose {
 };
 
 void Ball::FillDrawState(u8* buf) {
-    BallPose* o = (BallPose*)(buf + a8);
-    InterpolateDrawPose(o->mtx, prev, world, gPhysicsTickAlpha);
-    o->hint = hint[0];
+    BallPose* draw_state = (BallPose*)(buf + a8);
+    InterpolateDrawPose(draw_state->mtx, prev, world, gPhysicsTickAlpha);
+    draw_state->hint = hint[0];
     ((BallPose*)(buf + a8))->active = active;
 }
 

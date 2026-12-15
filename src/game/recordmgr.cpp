@@ -22,8 +22,8 @@ int GetHumanPlayerCount(void);           // human count
 u8* GetCarInfo(int i);          // car info (first byte: still racing)
 void* GetLeagueIndex(void);
 int CarTypeIsReal(s32 type, void* car);
-int FillArenaResults(void* s);
-int InitializeDeitySnapshot(void* s);
+int FillArenaResults(void* results);
+int InitializeDeitySnapshot(void* snapshot);
 void LockArenaResults(void);
 void UnlockArenaResults(void);
 }
@@ -205,7 +205,7 @@ int fn_801AE610(void* p, int place) { return 0; }
 
 int HasFinishedFlag(u32 flags) { return flags & 1; }
 
-int IsRaceResultFinished(RaceResult* r) { return HasFinishedFlag(r->flags); }
+int IsRaceResultFinished(RaceResult* result) { return HasFinishedFlag(result->flags); }
 
 void CalculateRaceBonuses(void* p) {
     Leaders l;
@@ -239,7 +239,7 @@ void CalculateRaceBonuses(void* p) {
     }
 }
 
-int GetEntryPlayerIndex(RaceEntry* e) { return e->driver.x70 & 3; }
+int GetEntryPlayerIndex(RaceEntry* entry) { return entry->driver.x70 & 3; }
 
 RaceResult* GetFinishedRaceResult(int i);
 
@@ -274,12 +274,12 @@ void MarkResultFinished(u16* flags, int b) {
    here (dead static functions keep their constants). */
 static f32 NoTime(void) { return 86400.0f; }
 
-void CalculateRaceRate(RaceResult* r) {
-    if (r->laps > 0 && r->time > 1.0f) {
-        r->rate = gRecordTimeScale * r->laps / r->time;
-        r->rate *= (f32)r->laps / gRecordTotalLaps;
+void CalculateRaceRate(RaceResult* result) {
+    if (result->laps > 0 && result->time > 1.0f) {
+        result->rate = gRecordTimeScale * result->laps / result->time;
+        result->rate *= (f32)result->laps / gRecordTotalLaps;
     } else {
-        r->rate = -1.0f;
+        result->rate = -1.0f;
     }
 }
 
@@ -398,20 +398,20 @@ void ResetRecordManagers(void) {
 
 RecordMgr* CreateRecordManager(RecordSetup* s);
 
-void BeginRaceResults(const RecordSetup* s) {
+void BeginRaceResults(const RecordSetup* setup) {
     int i;
     gRaceResultsActive = 1;
     gCarLapTable = new ("CarLapTable") CarLapTable;
     gRaceResults = new ("RaceResultTable") RaceResultTable;
-    gRecordManager = CreateRecordManager((RecordSetup*)s);
+    gRecordManager = CreateRecordManager((RecordSetup*)setup);
     gRaceEntries.n = 0;
-    for (i = 0; i < s->n; i++) {
-        s32 type = s->e[i].type;
-        if (!CarTypeIsReal(type, (void*)s->car)) {
+    for (i = 0; i < setup->n; i++) {
+        s32 type = setup->e[i].type;
+        if (!CarTypeIsReal(type, (void*)setup->car)) {
             break;
         }
-        gRaceEntries.e[i].type = s->e[i].type;
-        gRaceEntries.e[i].driver = s->e[i].driver;
+        gRaceEntries.e[i].type = setup->e[i].type;
+        gRaceEntries.e[i].driver = setup->e[i].driver;
         sRaceOrder[i] = i;
         gRaceEntries.n++;
         if (IsHumanDriverType(type)) {
@@ -430,7 +430,7 @@ void BeginRaceResults(const RecordSetup* s) {
     }
 }
 
-void DeleteRecordManager(RecordMgr* m);
+void DeleteRecordManager(RecordMgr* manager);
 
 void EndRaceResults(void) {
     gRaceResultsActive = 0;
@@ -520,15 +520,15 @@ struct Standings {
     StandingRow rows[8];  // offset 0x10
 };
 
-void FillRaceStandings(Standings* s) {
-    if (FillArenaResults(s) == 0 && InitializeDeitySnapshot(s) == 0) {
+void FillRaceStandings(Standings* standings) {
+    if (FillArenaResults(standings) == 0 && InitializeDeitySnapshot(standings) == 0) {
         int n = gRaceEntries.n;
-        s->n = n;
-        s->x4 = 0;
-        s->xC = 0;
-        s->xD = 1;
+        standings->n = n;
+        standings->x4 = 0;
+        standings->xC = 0;
+        standings->xD = 1;
         for (int i = 0; i < n; i++) {
-            StandingRow* row = &s->rows[i];
+            StandingRow* row = &standings->rows[i];
             RaceResult* r = GetFinishedRaceResult(i);
             if (r) {
                 row->place = r->place;
@@ -552,7 +552,7 @@ f32 GetRaceEntryBestLap(int i, f32* b) {
 
 RecordMgr* CreateRecordManager(RecordSetup* s) { return new ("RecordMgr") RecordMgr(-1); }
 
-void DeleteRecordManager(RecordMgr* m) { delete m; }
+void DeleteRecordManager(RecordMgr* manager) { delete manager; }
 
 }  // extern "C"
 

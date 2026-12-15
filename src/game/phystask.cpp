@@ -66,7 +66,7 @@ void ReplayHeldEffects(void);
 void UpdateMusicState(void);
 void UpdatePopupPause(void);
 void UpdateHeightDeforms(void);
-void SetWorldMorphWeight(int i, f32 v);
+void SetWorldMorphWeight(int i, f32 weight);
 void ProcessAlarmEvents(void);
 void UpdateArenaMaster(void);
 void debug_event(void);
@@ -82,16 +82,16 @@ void NotifyPhysicsPaused(void);
 void RestartPhysListeners(void);
 void SetPhysicsFrame(s32 frame);
 s32 ProfAdvancePhysicsTick(void);
-void SetPhobStatePacketOffset(void* p, s32 pos);
+void SetPhobStatePacketOffset(void* p, s32 offset);
 int PhysCollideCheckRay(const f32* a, const f32* b, f32* hit, f32* n, s32* tri, s32* x, void* list, int count, int (*g)(s32));
 void fn_801B5318(void* p);
-void MemStreamReadU32(s32 s, s32* pos);
-s32 GetStreamPosition(s32 s);
-void MemStreamMap(s32 s, void* dst, s32 n);
-void SetMemoryStreamPosition(s32 s, s32 pos);
-s32 CreateMemStream(s32 a);
-void ResetMemStreamPosition(s32 s);
-void DeleteMemStream(s32 s);
+void MemStreamReadU32(s32 stream, s32* out);
+s32 GetStreamPosition(s32 stream);
+void MemStreamMap(s32 stream, void* out, s32 bytes);
+void SetMemoryStreamPosition(s32 stream, s32 pos);
+s32 CreateMemStream(s32 buffer);
+void ResetMemStreamPosition(s32 stream);
+void DeleteMemStream(s32 stream);
 int ShouldFastForwardScriptPhysics(void);
 int UseScriptMovieTickRate(void);
 s64 __div2i(s64 a, s64 b);
@@ -115,7 +115,7 @@ void InitializeAlarmEvents(void);
 void InitializeDamageInfo(void);
 void InitCarBodyModule(void);
 void LoadGarageValues(void);
-void InitDeity(EventDesc* d);  // deity.cpp
+void InitDeity(EventDesc* race_desc);  // deity.cpp
 void ClearInterludeState(void);
 void LoadGoalLineSound(void);
 void InitializeSoundEffects(void);
@@ -140,12 +140,12 @@ void StoreCenterLineLength(void);
 void InitInterlude(void);
 void InitializeWeatherSounds(void);
 void ActSeqResetAll(void);
-void SetEventHandler(int type, s32 (*fn)(void*));
+void SetEventHandler(int type, s32 (*handler)(void*));
 void ResetRacePhysics(void);
 void fn_801B2C6C(void);
 void EnablePhysicsReplay(void);
 void StopAllRumble(void);
-void PhysReplayUninstallEventHandler(s32 (*fn)(void*));
+void PhysReplayUninstallEventHandler(s32 (*handler)(void*));
 void ClearWeatherEffects(void);
 void CleanupCameraManager(void);
 void FreeExternalImpulseTable(void);
@@ -207,10 +207,10 @@ void EndReplayPlayback(void);
 void ResumeAwards(void);
 s32 GetCameraMode(int a);
 void UpdateCameraTracking(void* car, int i);
-void FillDeityStatus(void* p);
-void FillDamageInfo(void* p);
+void FillDeityStatus(void* status);
+void FillDamageInfo(void* race);
 void FillArenaStatus(void* p);
-void SetPlayerLightning(void* p);
+void SetPlayerLightning(void* race);
 void* CopySizedBuffer(void* dst, const void* src);
 }
 
@@ -578,9 +578,9 @@ int IsSingleViewCameraMode(s32 x) {
     return 0;
 }
 
-char* FourCCToString(u32 v) {
+char* FourCCToString(u32 type) {
     static char text[5];  // the four characters and the terminator (the callers print it with %s)
-    *(u32*)text = v;
+    *(u32*)text = type;
     Swap(text[0], text[3]);
     Swap(text[1], text[2]);
     return text;
@@ -627,25 +627,25 @@ PhobType* FindPhobType(u32 type) {
     return 0;
 }
 
-Phob* CreatePhobOfType(PhobMsg* m, s32 pos) {
+Phob* CreatePhobOfType(PhobMsg* message, s32 pos) {
     Phob* p = 0;
     PhobType* t;
-    gCurrentPhobMsg = m;
-    t = FindPhobType(m->type);
+    gCurrentPhobMsg = message;
+    t = FindPhobType(message->type);
     if (t) {
         if (t->create) {
             p = t->create();
             if (p) {
                 SetPhobStatePacketOffset(p, pos);
-                p->Init(m);
+                p->Init(message);
             } else {
-                GamePanic("Can't create phobtype %s", FourCCToString(m->type));
+                GamePanic("Can't create phobtype %s", FourCCToString(message->type));
             }
         } else {
-            GamePanic("Creating phobtype %s is forbidden", FourCCToString(m->type));
+            GamePanic("Creating phobtype %s is forbidden", FourCCToString(message->type));
         }
     } else {
-        GamePanic("Can't find phobtype %s", FourCCToString(m->type));
+        GamePanic("Can't find phobtype %s", FourCCToString(message->type));
     }
     gCurrentPhobMsg = 0;
     return p;
@@ -684,34 +684,34 @@ void AddPhob(Phob* p) {
     }
 }
 
-int HandlePhobMessageType(PhobMsg* m) {
+int HandlePhobMessageType(PhobMsg* message) {
     int car = 0;
-    u32 t = m->type;
+    u32 t = message->type;
     if (t == 'CAR ' || t == 'PCAR' || t == 'ACAR' || t == 'NCAR') {
         car = 1;
     }
     if (car) {
         return 0;
     }
-    if (t == 'OBST' && m->f50 == 0x14) {
+    if (t == 'OBST' && message->f50 == 0x14) {
         return 2;
     }
     return 1;
 }
 
-int ReadNextPhob(s32 s, Phob** out, int pass) {
+int ReadNextPhob(s32 stream, Phob** out, int pass) {
     s32 pos;
     PhobMsg* m = 0;
     s32 at;
     Phob* r;
-    MemStreamReadU32(s, &pos);
+    MemStreamReadU32(stream, &pos);
     if (pos < 0) {
         return 0;
     }
-    at = GetStreamPosition(s);
-    MemStreamMap(s, &m, 8);
-    SetMemoryStreamPosition(s, at);
-    MemStreamMap(s, &m, m->size);
+    at = GetStreamPosition(stream);
+    MemStreamMap(stream, &m, 8);
+    SetMemoryStreamPosition(stream, at);
+    MemStreamMap(stream, &m, m->size);
     if (pass == HandlePhobMessageType(m)) {
         r = CreatePhobOfType(m, pos);
     } else {
@@ -721,17 +721,17 @@ int ReadNextPhob(s32 s, Phob** out, int pass) {
     return 1;
 }
 
-void AppendMessageData(MsgBuf* b, u8 type, const void* data, u32 n) {
-    if (n + b->len + 1 < 0x1000) {
-        b->data[b->len] = type;
-        memcpy(b->data + b->len + 1, data, n);
-        b->len = n + b->len + 1;
+void AppendMessageData(MsgBuf* message_buf, u8 type, const void* data, u32 bytes) {
+    if (bytes + message_buf->len + 1 < 0x1000) {
+        message_buf->data[message_buf->len] = type;
+        memcpy(message_buf->data + message_buf->len + 1, data, bytes);
+        message_buf->len = bytes + message_buf->len + 1;
     }
 }
 
-s64 GetPhysClockDeviation(PhysClock* c);
+s64 GetPhysClockDeviation(PhysClock* clock);
 
-int GetPhysicsTicksToRun(PhysClock* c) {
+int GetPhysicsTicksToRun(PhysClock* clock) {
     int n;
     int fixed;
     s32 mode;
@@ -747,13 +747,13 @@ int GetPhysicsTicksToRun(PhysClock* c) {
     if (GetPhysicsSpeedMode() == 2) {
         f32 speed = GetSlowMotionScale();
         s64 now = GetMicroseconds();
-        s32 d = (s32)(now - c->last);
+        s32 d = (s32)(now - clock->last);
         f32 tick;
         int ti;
         d = d > 0 ? d : 0;
         d = d < 50000 ? d : 50000;
         tick = 16683.0f * speed;
-        c->last = now;
+        clock->last = now;
         ti = (int)(tick < 0.0f ? tick - 0.5f : 0.5f + tick);
         if (!gPhysicsPaused) {
             gPhysicsTickAlpha += (f32)d / (f32)(ti < 1 ? 1 : ti);
@@ -763,13 +763,13 @@ int GetPhysicsTicksToRun(PhysClock* c) {
             n = (int)acc;
             gPhysicsTickAlpha = acc - (f32)n;
         }
-        c->resync = 1;
+        clock->resync = 1;
         return gPhysicsPaused ? 1 : n;
     }
     gPhysicsTickAlpha = 1.0f;
     {
         if (DbgFlag(0x600)) {
-            c->resync = 1;
+            clock->resync = 1;
             return 3;
         }
     }
@@ -787,15 +787,15 @@ int GetPhysicsTicksToRun(PhysClock* c) {
         }
     }
     if (!fixed) {
-        if (c->resync) {
-            c->frame = gPhysicsFrame;
-            c->base = (GetMicroseconds() + 0x2000) & ~(s64)0x3FFF;
-            c->resync = 0;
+        if (clock->resync) {
+            clock->frame = gPhysicsFrame;
+            clock->base = (GetMicroseconds() + 0x2000) & ~(s64)0x3FFF;
+            clock->resync = 0;
         } else {
-            n = ((s32)GetPhysClockDeviation(c) + 8341) / 16683;
+            n = ((s32)GetPhysClockDeviation(clock) + 8341) / 16683;
             if (IsPhysicsPacketPlayback()) {
                 if ((n < 0 ? -n : n) > 10) {
-                    c->resync = 1;
+                    clock->resync = 1;
                 }
                 n = n > 0 ? n : 0;
                 n = n < 4 ? n : 4;
@@ -805,40 +805,40 @@ int GetPhysicsTicksToRun(PhysClock* c) {
                 }
             } else {
                 if (n > 8) {
-                    c->resync = 1;
+                    clock->resync = 1;
                 }
                 if (n < -8) {
                     if (n < -16) {
                         DebugPrint("phystask: hey, I needed to do %d ticks. ", n);
-                        DebugPrint("phystask: deviation is %I64d usec", GetPhysClockDeviation(c));
+                        DebugPrint("phystask: deviation is %I64d usec", GetPhysClockDeviation(clock));
                         DebugPrint("phystask: tick->usec is %I64d usec",
-                                    c->base + (s64)(gPhysicsFrame - c->frame) * 16683);
+                                    clock->base + (s64)(gPhysicsFrame - clock->frame) * 16683);
                         DebugPrint("phystask: hires time is %I64d usec", GetMicroseconds());
                     }
-                    c->resync = 1;
+                    clock->resync = 1;
                 }
                 n = n > 0 ? n : 0;
                 n = n < 8 ? n : 8;
             }
         }
     } else {
-        c->resync = 1;
+        clock->resync = 1;
     }
     return n;
 }
 
-s64 GetPhysClockDeviation(PhysClock* c) {
-    s64 e = c->base + (s64)(gPhysicsFrame - c->frame) * 16683;
+s64 GetPhysClockDeviation(PhysClock* clock) {
+    s64 e = clock->base + (s64)(gPhysicsFrame - clock->frame) * 16683;
     return GetMicroseconds() - e;
 }
 
-s32 GetPhysicsTickDeviation(PhysClock* c) { return GetPhysClockDeviation(c) / 16683; }
+s32 GetPhysicsTickDeviation(PhysClock* clock) { return GetPhysClockDeviation(clock) / 16683; }
 
 void PhobPrint(const char* fmt, ...);
 
-s32 HandlePhobPrintEvent(u16* m) {
-    PhobPrint((const char*)(m + 2));
-    return m[0] + 4;
+s32 HandlePhobPrintEvent(u16* message) {
+    PhobPrint((const char*)(message + 2));
+    return message[0] + 4;
 }
 
 // CollShape::DrawDebug (slot 0x4C of the sphcoll shape tables), by its linker name. Empty in retail; the dead debug
@@ -895,9 +895,9 @@ void SwapCarControllers(int a, int b) {
     SetCarSetupType(b, ka);
 }
 
-void SetWorldMorphWeight(int i, f32 v) {
-    gWorldMorphWeights[i] = v;
-    SetHeightMorphWeight(i, v);
+void SetWorldMorphWeight(int i, f32 weight) {
+    gWorldMorphWeights[i] = weight;
+    SetHeightMorphWeight(i, weight);
 }
 
 void PhysTaskResetMorphs(void) { ResetWorldMorphs(); }
@@ -1070,7 +1070,7 @@ void CleanupRaceSession(void) {
     DeleteAllUpdatables();
 }
 
-void PhysTaskSetSolGroup(void* g) { SetGameSolGroup(g); }
+void PhysTaskSetSolGroup(void* group) { SetGameSolGroup(group); }
 
 PhobMsg* GetCurrentPhobMsg(void) { return gCurrentPhobMsg; }
 
@@ -1193,7 +1193,7 @@ s32 GetMessageSizeOfType(u32 type) {
 
 int IsPhysicsFrozen(void) { return gPhysFrozen; }
 
-void SetChalListOpenRequest(u8 v) { gChalListOpenRequest = v; }
+void SetChalListOpenRequest(u8 requested) { gChalListOpenRequest = requested; }
 
 int IsChalListOpen(void) { return gChalListOpen; }
 
@@ -1266,11 +1266,11 @@ struct PhobPose {
 
 // CollVolume::FillDrawState, by its linker name (the class is named Phob here; port: CollVolume::FillDrawState). The blend is the
 // same 12-float LerpMtx loop as Ball::FillDrawState (exact sibling); with it the old const-pointer crutch is gone.
-void FillDrawState__10CollVolumeFPUc(Phob* v, u8* buf) {  // writes the draw state
-    u8* o = buf + v->a8;
-    PlainValMatrix* out = (PlainValMatrix*)o;
-    InterpolateDrawPose(*out, v->prev, v->world, gPhysicsTickAlpha);
-    ((PhobPose*)o)->hint = v->hint[0];
+void FillDrawState__10CollVolumeFPUc(Phob* phob, u8* buf) {  // writes the draw state
+    u8* draw_state = buf + phob->a8;
+    PlainValMatrix* out = (PlainValMatrix*)draw_state;
+    InterpolateDrawPose(*out, phob->prev, phob->world, gPhysicsTickAlpha);
+    ((PhobPose*)draw_state)->hint = phob->hint[0];
 }
 
 u8* GetPhysMessagePhobs(void) { return gPhysMessage->phobs; }

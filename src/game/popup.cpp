@@ -61,7 +61,7 @@ void DrawBetaPopupStub(int x, int y, int size);
 Sound2D* CreateSound2D(const char* name, int flags);
 s32 AllocateVolumeHandle(const char* name);
 void FreeVolumeHandle(s32* h);
-void SetVolumeClamped(s32 h, f32 v);
+void SetVolumeClamped(s32 volume_handle, f32 volume);
 void DrawNiceBox(u32 color, f32 x, f32 y, f32 w, f32 h);
 void DrawFormattedText(f32 scale, u32 color, u32 flags, f32 x, f32 y, f32 w, const char* fmt, ...);
 void DrawFormattedString(u32 color, int flags, const char* fmt, f32 scale, f32 x, f32 y, ...);
@@ -110,16 +110,16 @@ void LoadPopupLayouts(int id) {
 void fn_801DE88C(int id) {}
 
 void DrawBuiltinPopup(int id) {
-    PopupDef* d = &gPopupDefs[id];
+    PopupDef* popup = &gPopupDefs[id];
     switch (id) {
     case 1:
-        DrawLayoutTextF(d->layout, "morphs_enabled", "Nice Landing!");
+        DrawLayoutTextF(popup->layout, "morphs_enabled", "Nice Landing!");
         break;
     case 2:
         if (GetMilliseconds() / 500 % 2) {
-            ArtElem* art_elem = d->layout->FindArt("stuntbar_bg_circle");
+            ArtElem* art_elem = popup->layout->FindArt("stuntbar_bg_circle");
             if (art_elem) {
-                DrawArtElem(art_elem, -1, d->tex);
+                DrawArtElem(art_elem, -1, popup->tex);
                 DrawRing(art_elem->pos.y + art_elem->h / 2.0f, art_elem->pos.x + art_elem->w / 2.0f, 0.78f * (art_elem->w / 2.0f));
             }
         }

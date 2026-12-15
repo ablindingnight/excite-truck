@@ -315,29 +315,29 @@ typedef struct BinkAudio8011 {
     s16 *previous;     // 0x2C overlap from the last frame
     u32 flags;         // 0x30 bit 0: DCT (per channel) instead of RDFT (interleaved)
 } BinkAudio8011;
-void BinkAudioDecompress(BinkAudio8011 *a, s16 **out, u32 *outLen, u8 *src, u8 **next);
+void BinkAudioDecompress(BinkAudio8011 *decoder, s16 **out, u32 *outLen, u8 *src, u8 **next);
 u32 ExpandBink(void *arg0, s32 arg1, s32 arg2, s32 *arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7);
 void inittimer(void *arg0);
-void checksound(StreamPlayer *p);
+void checksound(StreamPlayer *player);
 
 extern void *gBinkCallbackHandler;
-u32 RADCB_try_to_suspend_callback(void *arg0, void *arg1);
-void RADCB_resume_callback(void *arg0, void *arg1);
+u32 RADCB_try_to_suspend_callback(void *handler, void *callback_node);
+void RADCB_resume_callback(void *handler, void *callback_node);
 s8 *conv16to8(s8 *dst, s16 *src, u32 bytes);
-void checksound(StreamPlayer *p);
-void BinkNextFrame(StreamPlayer *p);
-void BinkClose(StreamPlayer *p);
-s32 BinkPause(StreamPlayer *p, s32 arg1);
-s32 BinkSetSoundOnOff(StreamPlayer *p, s32 arg1);
+void checksound(StreamPlayer *player);
+void BinkNextFrame(StreamPlayer *player);
+void BinkClose(StreamPlayer *player);
+s32 BinkPause(StreamPlayer *player, s32 paused);
+s32 BinkSetSoundOnOff(StreamPlayer *player, s32 enabled);
 void timeframe(void *arg0, s32 arg1);
 void endframe(void *arg0, s32 arg1);
-void GotoFrame(struct StreamPlayer *p, s32 next);
-u32 dosilence(struct StreamTrack *t);
+void GotoFrame(struct StreamPlayer *player, s32 next);
+u32 dosilence(struct StreamTrack *track);
 s32 RADTimerRead(void);
-void close_audio_decoder(s32 arg0);
+void close_audio_decoder(s32 decoder);
 s32 RADCB_unregister_2_callbacks(s32 arg0, s32 arg1, void *arg2, s32 arg3, s32 arg4);
-void RADCB_suspend_callback(void *arg0, void *arg1);
-void radfree(void *arg0);
+void RADCB_suspend_callback(void *handler, void *callback_node);
+void radfree(void *allocation);
 #ifndef __cplusplus  /* PORT: C++ units get the C library's void* memset */
 #endif
 
@@ -385,7 +385,7 @@ extern void RunHomeMenu(void);
 extern void *radmalloc(s32);
 extern f32 gBinkFxpScales[];
 extern void CancelReadRequests(void *);
-void RADSetMemory(void *arg0, void *arg1);
+void RADSetMemory(void *malloc_callback, void *free_callback);
 extern void *gRadUserMalloc;
 extern void *gRadUserFree;
 extern void ***gPushedSlots;
@@ -434,9 +434,9 @@ BinkAudio8011 *BinkAudioDecompressOpen(u32 rate, u32 channels, u32 flags);
 void pushmalloc(void **slot, u32 amount);
 void ExpandBundleSizes(void *arg0, u32 arg1);
 void *RADCB_allocate_handler(s32 arg0);
-void RADCB_resume_handler(void *arg0);
-void RADCB_register_callback(void *arg0, void *arg1, s32 arg2, s32 arg3);
-void radfree(void *p);
+void RADCB_resume_handler(void *handler);
+void RADCB_register_callback(void *handler, void *node, s32 tick_callback, s32 done_callback);
+void radfree(void *allocation);
 
 // Bink file header.
 typedef struct BinkHeader8011 {

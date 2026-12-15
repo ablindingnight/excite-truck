@@ -45,9 +45,9 @@ extern "C" {
 SFPathSet* GetRacingLines(void);
 int SnapToGroundWithHint(s16* h, ValVec3* pos);
 DrawList* CreateMrDrawList(int n);
-void DeleteMrDrawList(DrawList* d);
-void AddMrDrawListVertex(DrawList* d, u32 color, int flag, f32 x, f32 y, f32 z, f32 u, f32 v);
-void DrawMrDrawList(DrawList* d);
+void DeleteMrDrawList(DrawList* draw_list);
+void AddMrDrawListVertex(DrawList* draw_list, u32 color, int flag, f32 x, f32 y, f32 z, f32 u, f32 v);
+void DrawMrDrawList(DrawList* draw_list);
 void InitLapBanner(void);
 void UnloadLapModels(void);
 void UpdateAndDrawLapBanner(void);

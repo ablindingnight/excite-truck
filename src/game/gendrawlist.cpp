@@ -35,10 +35,10 @@ GenericDrawList::GenericDrawList(s32 n) {
     verts = new ("DrawList verts") DrawVtx[n];
     max = n;
     count = 0;
-    s32 m = (n - 2) * 3;
-    idx = new ("DrawList idxs") u16[m];
+    s32 index_capacity = (n - 2) * 3;
+    idx = new ("DrawList idxs") u16[index_capacity];
     nidx = 0;
-    maxIdx = m;
+    maxIdx = index_capacity;
 }
 
 GenericDrawList::~GenericDrawList(void) {
@@ -47,13 +47,13 @@ GenericDrawList::~GenericDrawList(void) {
 }
 
 void GenericDrawList::Add(f32 x, f32 y, f32 z, u32 color, f32 u, f32 v, int strip) {
-    DrawVtx* p = &verts[count];
-    p->x = x;
-    p->y = y;
-    p->z = z;
-    p->color = color;
-    p->u = u;
-    p->v = v;
+    DrawVtx* vertex = &verts[count];
+    vertex->x = x;
+    vertex->y = y;
+    vertex->z = z;
+    vertex->color = color;
+    vertex->u = u;
+    vertex->v = v;
     count++;
     if (strip && count > 1) {
         idx[nidx++] = count - 3;

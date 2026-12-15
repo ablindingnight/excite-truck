@@ -164,7 +164,7 @@ class HitVisitBase : public VVisit {};
 // Wakes each obstacle of a chain.
 class WakeVisit : public VVisit {
 public:
-    virtual void Visit(Obstacle* o) { InitializeObstacleData(o); }
+    virtual void Visit(Obstacle* obstacle) { InitializeObstacleData(obstacle); }
 };
 
 }  // namespace
@@ -173,9 +173,9 @@ extern "C" {
 s32 CreatePSysObj(int nPart, int nStick, int nAnchor);  // ppsys.cpp: new PSysObj
 void NotifyAllListeners(DynamicLink* p);
 void NotifyObstacleImpulse(DynamicLink* p, int a);
-void DeletePSysObj(u8* p);
+void DeletePSysObj(u8* sys);
 void InitializeObstacleData(Obstacle* ob);
-void VisitObstacleChain(Obstacle* ob, VVisit* f);
+void VisitObstacleChain(Obstacle* ob, VVisit* visitor);
 void SampleFenceRopePoints(void);
 void NotifyObstacleHitByCar(DynamicLink* p, s32 id);
 }
@@ -250,15 +250,15 @@ Obstacle::Obstacle(void) {}
 extern "C" {
 
 // Puts a contact corner at each of the eight corners of a box with half extents (x, y, z).
-void CreateBoxCollisionCorners(RigidBody* p, f32 x, f32 y, f32 z, f32 spring) {
-    AddBodyCorner(p, RVec3(-x, y, -z), spring);
-    AddBodyCorner(p, RVec3(x, y, -z), spring);
-    AddBodyCorner(p, RVec3(-x, y, z), spring);
-    AddBodyCorner(p, RVec3(x, y, z), spring);
-    AddBodyCorner(p, RVec3(-x, -y, -z), spring);
-    AddBodyCorner(p, RVec3(x, -y, -z), spring);
-    AddBodyCorner(p, RVec3(-x, -y, z), spring);
-    AddBodyCorner(p, RVec3(x, -y, z), spring);
+void CreateBoxCollisionCorners(RigidBody* body, f32 x, f32 y, f32 z, f32 spring) {
+    AddBodyCorner(body, RVec3(-x, y, -z), spring);
+    AddBodyCorner(body, RVec3(x, y, -z), spring);
+    AddBodyCorner(body, RVec3(-x, y, z), spring);
+    AddBodyCorner(body, RVec3(x, y, z), spring);
+    AddBodyCorner(body, RVec3(-x, -y, -z), spring);
+    AddBodyCorner(body, RVec3(x, -y, -z), spring);
+    AddBodyCorner(body, RVec3(-x, -y, z), spring);
+    AddBodyCorner(body, RVec3(x, -y, z), spring);
 }
 
 }  // extern "C"
@@ -283,7 +283,7 @@ void RegisterPathClient(Obstacle* ob, const char* id, const char* path);
 static inline f32 ObAbsDiff(f32 a, f32 b) { return (f32)__fabs(a - b); }
 
 // The frame (pose matrix) a body's collision shapes hang off.
-static inline const RMtx* ObFrameOf(const CollVolume* v) { return &v->mtx; }
+static inline const RMtx* ObFrameOf(const CollVolume* volume) { return &volume->mtx; }
 
 
 // out = v carried into the world by m.
@@ -704,13 +704,13 @@ void Obstacle::PostUpdate(void) { CollVolume::PostUpdate(); }
 
 extern "C" {
 
-void VisitObstacleChain(Obstacle* ob, VVisit* f) {
-    Obstacle* o = ob->chain;
-    if (o && ob->chainArmed && gPhysicsFrame > 1) {
-        while (o != ob) {
-            o->chainArmed = 0;
-            f->Visit(o);
-            o = o->chain;
+void VisitObstacleChain(Obstacle* ob, VVisit* visitor) {
+    Obstacle* chain_obstacle = ob->chain;
+    if (chain_obstacle && ob->chainArmed && gPhysicsFrame > 1) {
+        while (chain_obstacle != ob) {
+            chain_obstacle->chainArmed = 0;
+            visitor->Visit(chain_obstacle);
+            chain_obstacle = chain_obstacle->chain;
         }
         ob->chainArmed = 0;
     }
@@ -729,7 +729,7 @@ struct HitVisit : HitVisitBase {
         force = force_;
         extra = extra_;
     }
-    virtual void Visit(Obstacle* o);
+    virtual void Visit(Obstacle* obstacle);
     RVec3 v;
     RVec3 at;
     s32 force;
@@ -783,23 +783,23 @@ public:
             asleep = 0;
         }
     }
-    virtual void Push(f32* v, f32* off) {
+    virtual void Push(f32* velocity_delta, f32* local_offset) {
         RVec3 push;
         RVec3 at;
         f32 s = mass / (1.0f / 59.94f);
-        push.x = v[0] * s;
-        push.y = v[1] * s;
-        push.z = v[2] * s;
-        at.x = mtx.pos.x + off[0];
-        at.y = mtx.pos.y + off[1];
-        at.z = mtx.pos.z + off[2];
+        push.x = velocity_delta[0] * s;
+        push.y = velocity_delta[1] * s;
+        push.z = velocity_delta[2] * s;
+        at.x = mtx.pos.x + local_offset[0];
+        at.y = mtx.pos.y + local_offset[1];
+        at.z = mtx.pos.z + local_offset[2];
         OnHit(&push, &at, 100, 0);
     }
-    virtual void SetState(const RMtx* pose, const RVec3& v, const RVec3& w) {
+    virtual void SetState(const RMtx* pose, const RVec3& linear_velocity, const RVec3& angular_velocity) {
         mtx = *pose;
         CollVolume::Transform();
-        vel = v;
-        avel = w;
+        vel = linear_velocity;
+        avel = angular_velocity;
         InitializeObstacleData(this);
     }
     virtual void Rest(void) {
@@ -924,7 +924,7 @@ struct FencePin {
 
 extern "C" {
 void SetRagdollShapeParams(u8* ragdoll, f32 r, u32 a, u32 b);
-void InitPSys(s32 sys, int nv, FenceVert* v, int ne, FenceEdge* e, int np, FencePin* pins);
+void InitPSys(s32 sys, int vertex_count, FenceVert* vertices, int edge_count, FenceEdge* edges, int pin_count, FencePin* pins);
 
 // Once the last fence pole of the course has registered, builds the rope cloth that joins them: one particle
 // pinned at each pole top, four free particles strung between neighbouring bound poles (slack sticks), and the
@@ -1022,17 +1022,17 @@ struct FencePose {
 };
 
 // Copies or blends the frame pose before writing its associated part ID.
-static inline void WriteFencePose(u8* buf, FencePole* p) {
+static inline void WriteFencePose(u8* buf, FencePole* pole) {
     f32 f = gPhysicsTickAlpha;
-    FencePose* out = (FencePose*)(buf + p->a8);
+    FencePose* out = (FencePose*)(buf + pole->a8);
     if ((f32)__fabs(f - 1.0f) <= __float_epsilon[0]) {
-        out->pose = p->world;
+        out->pose = pole->world;
     } else {
         RMtx t;
-        LerpMtx(&t, &p->CollVolume::prev, &p->world, f);
+        LerpMtx(&t, &pole->CollVolume::prev, &pole->world, f);
         out->pose = t;
     }
-    out->hint = p->hint[0];
+    out->hint = pole->hint[0];
 }
 
 // Writes this obstacle's draw state into the frame buffer: its pose (blended from the previous one when the
@@ -1085,28 +1085,28 @@ void SampleFenceRopePoints(void) {
     }
 }
 
-void InitHitch(Hitch* p, const RVec3* a, CollVolume* other, const RVec3* b, f32 x, f32 y) {
+void InitHitch(Hitch* hitch, const RVec3* other_point, CollVolume* other, const RVec3* local_point, f32 x, f32 y) {
     f32 t = 0.02f * x;
-    p->other = 0;
-    p->stretch = 0.0f;
-    p->load = 0.0f;
-    p->at.x = a->x;
-    p->at.y = a->y;
-    p->at.z = a->z;
-    p->other = other;
-    p->local.x = b->x;
-    p->local.y = b->y;
-    p->local.z = b->z;
-    p->k = x;
-    p->limit = y;
-    p->damp = 0.1f * t;
+    hitch->other = 0;
+    hitch->stretch = 0.0f;
+    hitch->load = 0.0f;
+    hitch->at.x = other_point->x;
+    hitch->at.y = other_point->y;
+    hitch->at.z = other_point->z;
+    hitch->other = other;
+    hitch->local.x = local_point->x;
+    hitch->local.y = local_point->y;
+    hitch->local.z = local_point->z;
+    hitch->k = x;
+    hitch->limit = y;
+    hitch->damp = 0.1f * t;
 }
 
 // Links this joint between a point on our volume and the same point in `body`'s local frame.
-void AttachHitchToBody(Hitch* p, const RVec3* a, CollVolume* body, f32 x, f32 y) {
+void AttachHitchToBody(Hitch* hitch, const RVec3* a, CollVolume* body, f32 x, f32 y) {
     RVec3 w;
     RVec3 l;
-    p->owner->Xform(&w, a);
+    hitch->owner->Xform(&w, a);
     if (body) {
         l.x = w.x - body->mtx.pos.x;
         l.y = w.y - body->mtx.pos.y;
@@ -1121,16 +1121,16 @@ void AttachHitchToBody(Hitch* p, const RVec3* a, CollVolume* body, f32 x, f32 y)
     } else {
         l = w;
     }
-    InitHitch(p, &l, body, a, x, y);
+    InitHitch(hitch, &l, body, a, x, y);
 }
 
 
 // Links this joint between a point on our volume and one on `other` (or a world point).
-void AttachHitch(Hitch* p, const RVec3* a, CollVolume* other, const RVec3* b, f32 x, f32 y) {
+void AttachHitch(Hitch* hitch, const RVec3* a, CollVolume* other, const RVec3* b, f32 x, f32 y) {
     RVec3 wa;
     RVec3 wb;
     RVec3 d;
-    p->owner->Xform(&wa, a);
+    hitch->owner->Xform(&wa, a);
     if (other) {
         other->Xform(&wb, b);
     } else {
@@ -1139,10 +1139,10 @@ void AttachHitch(Hitch* p, const RVec3* a, CollVolume* other, const RVec3* b, f3
     d.x = wb.x - wa.x;
     d.y = wb.y - wa.y;
     d.z = wb.z - wa.z;
-    p->stretch = PSVECMag(&d);
-    f32 len = p->stretch;
-    InitHitch(p, b, other, a, x, y);
-    p->stretch = len;
+    hitch->stretch = PSVECMag(&d);
+    f32 len = hitch->stretch;
+    InitHitch(hitch, b, other, a, x, y);
+    hitch->stretch = len;
 }
 
 
@@ -1150,24 +1150,24 @@ void AttachHitch(Hitch* p, const RVec3* a, CollVolume* other, const RVec3* b, f3
 static const struct { f32 value; u32 reserved; } MinJointLength = { 0.001f, 0 };
 
 // Applies the joint's spring (beyond the rest length) and damping between the two attachment points.
-void ApplyJointSpringDamping(Hitch* p) {
+void ApplyJointSpringDamping(Hitch* hitch) {
     RVec3 wa;
     RVec3 wb;
     RVec3 d;
-    p->owner->Xform(&wa, &p->local);
-    if (p->other) {
-        p->other->Xform(&wb, &p->at);
+    hitch->owner->Xform(&wa, &hitch->local);
+    if (hitch->other) {
+        hitch->other->Xform(&wb, &hitch->at);
     } else {
-        wb = p->at;
+        wb = hitch->at;
     }
     d.x = wb.x - wa.x;
     d.y = wb.y - wa.y;
     d.z = wb.z - wa.z;
     f32 len = PSVECMag(&d);
-    p->f30 = (f32)sqrt(Sq(d.x) + Sq(d.z));
-    f32 stretch = len - p->stretch;
-    p->load = stretch;
-    if (len > MinJointLength.value && len < p->stretch + p->limit) {
+    hitch->f30 = (f32)sqrt(Sq(d.x) + Sq(d.z));
+    f32 stretch = len - hitch->stretch;
+    hitch->load = stretch;
+    if (len > MinJointLength.value && len < hitch->stretch + hitch->limit) {
         RVec3 dir;
         RVec3 force;
         RVec3 va;
@@ -1181,9 +1181,9 @@ void ApplyJointSpringDamping(Hitch* p) {
         dir.x = d.x * inv;
         dir.y = d.y * inv;
         dir.z = d.z * inv;
-        ((RigidBody*)p->owner)->VelAt(&va, &wa);
-        if (p->other) {
-            ((RigidBody*)p->other)->VelAt(&vb, &wb);
+        ((RigidBody*)hitch->owner)->VelAt(&va, &wa);
+        if (hitch->other) {
+            ((RigidBody*)hitch->other)->VelAt(&vb, &wb);
         } else {
             vb.x = 0.0f;
             vb.y = 0.0f;
@@ -1192,22 +1192,22 @@ void ApplyJointSpringDamping(Hitch* p) {
         dv.x = vb.x - va.x;
         dv.y = vb.y - va.y;
         dv.z = vb.z - va.z;
-        f32 c = p->damp;
+        f32 c = hitch->damp;
         force.x = dv.x * c;
         force.y = dv.y * c;
         force.z = dv.z * c;
-        if (len > p->stretch) {
-            f32 k = p->k * (len - p->stretch);
+        if (len > hitch->stretch) {
+            f32 k = hitch->k * (len - hitch->stretch);
             force.x = force.x + dir.x * k;
             force.y = force.y + dir.y * k;
             force.z = force.z + dir.z * k;
         }
-        ((RigidBody*)p->owner)->AddForceAt(force, wa);
-        if (p->other) {
+        ((RigidBody*)hitch->owner)->AddForceAt(force, wa);
+        if (hitch->other) {
             force.x *= -1.0f;
             force.y *= -1.0f;
             force.z *= -1.0f;
-            ((RigidBody*)p->other)->AddForceAt(force, wa);
+            ((RigidBody*)hitch->other)->AddForceAt(force, wa);
         }
     }
 }
@@ -1219,14 +1219,14 @@ void SampleFenceRopes(void) { SampleFenceRopePoints(); }
 }  // extern "C"
 
 
-void HitVisit::Visit(Obstacle* q) {
+void HitVisit::Visit(Obstacle* obstacle) {
 
     RVec3 push;
     f32 scale = 5.0f;
     push.x = v.x * scale;
     push.y = v.y * scale;
     push.z = v.z * scale;
-    RVec3 adjusted(Lerp(at.x, q->mtx.pos.x, 0.8f), Lerp(at.y, q->mtx.pos.y, 0.8f), Lerp(at.z, q->mtx.pos.z, 0.8f));
+    RVec3 adjusted(Lerp(at.x, obstacle->mtx.pos.x, 0.8f), Lerp(at.y, obstacle->mtx.pos.y, 0.8f), Lerp(at.z, obstacle->mtx.pos.z, 0.8f));
 
-    q->OnHit(&push, &adjusted, force, extra);
+    obstacle->OnHit(&push, &adjusted, force, extra);
 }

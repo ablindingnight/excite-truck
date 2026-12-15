@@ -453,10 +453,10 @@ struct ProxQuery {
 };
 
 
-f32 GetPredictedLineX(ProxQuery* q) {
-    CarRec* r = gProxerPtr->Rec(q->car);
-    f32 t = q->when->t;
-    return r->pos.x + r->vel.x * t;
+f32 GetPredictedLineX(ProxQuery* query) {
+    CarRec* car_record = gProxerPtr->Rec(query->car);
+    f32 t = query->when->t;
+    return car_record->pos.x + car_record->vel.x * t;
 }
 
 void CreateProxer(s32 n) { gProxerPtr = gProxer = new ("Proxer") Proxer(n); }

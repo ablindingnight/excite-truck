@@ -147,7 +147,7 @@ public:
     CreditsFireText(void);
     virtual ~CreditsFireText(void);
     virtual void Draw(void);
-    void Set(void* f, const char* t, f32 delay);
+    void Set(void* f, const char* src_text, f32 delay);
 
     void* font;      // offset 0x18
     char text[150];  // offset 0x1C
@@ -176,7 +176,7 @@ public:
     virtual ~CreditsKeyEnabler(void);
     virtual void Enter(void);
     virtual void Update(void);
-    void SetDuration(f32 d);
+    void SetDuration(f32 duration_seconds);
 
     f32 remaining;  // offset 0x18
     f32 duration;   // offset 0x1C
@@ -481,9 +481,9 @@ CreditsFireText::CreditsFireText(void) {
     text[0]=0;length=0;offset=(0.0f);
 }
 
-void CreditsFireText::Set(void* f,const char* t,f32 delay) {
+void CreditsFireText::Set(void* f,const char* src_text,f32 delay) {
     font=f;int n=150;char* dst=text;
-    while((*dst++=*t++)!=0) {if(--n<=0){dst[-1]=0;break;}}
+    while((*dst++=*src_text++)!=0) {if(--n<=0){dst[-1]=0;break;}}
     length=strlen(text);offset=delay;
 }
 
@@ -537,7 +537,7 @@ CreditsKeyEnabler::CreditsKeyEnabler(void) {
 
 CreditsKeyEnabler::~CreditsKeyEnabler(void) { gCreditsKeyEnabler = 0; }
 
-void CreditsKeyEnabler::SetDuration(f32 d) { duration = d; }
+void CreditsKeyEnabler::SetDuration(f32 duration_seconds) { duration = duration_seconds; }
 
 void CreditsKeyEnabler::Enter(void) { done = 0; remaining = duration; }
 

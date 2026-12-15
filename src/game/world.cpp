@@ -151,8 +151,8 @@ void InitializeDifficulty(void);
 void LoadEnvironmentMaps(int a);
 void InitWheelMods(void);
 void InitializeCarManager(void);
-void BeginRaceResults(RaceSetup* s);
-void BeginPhysicsInit(s32* ev, RaceSetup* s, StartOpts* o);
+void BeginRaceResults(RaceSetup* setup);
+void BeginPhysicsInit(s32* opts, RaceSetup* name, StartOpts* seed);
 void OnWorldSetup(RaceSetup* s);
 void BeginHeightDeforms(void);
 void InitEfxSystems(RaceSetup* s);
@@ -163,10 +163,10 @@ void fn_801FFB6C(void);
 }  // extern "C"
 void WaitForTrackResources(void);
 extern "C" {
-void InitializeArenaMaster(RaceSetup* s);
+void InitializeArenaMaster(RaceSetup* setup);
 void BeginRacingLines(void);
 void InitRaceAi(RaceSetup* s);
-void InitTrackObjects(RaceSetup* s);
+void InitTrackObjects(RaceSetup* race);
 void OnWorldBegin(RaceSetup* s);
 void fn_801DCE0C(int a);
 int LoadTrackGrafForRace(RaceSetup* s);
@@ -231,7 +231,7 @@ void fn_80134994(void);
 void fn_8000D7FC(void);
 void ApplyWeatherFog(void);
 void RenderSwlMap(void);
-void UpdateEnvMaps(ViewState* v, u8* p, BOOL single);
+void UpdateEnvMaps(ViewState* v, u8* position, BOOL single);
 void fn_8001A1F0(void);
 void SetRenderViewport(s32 x, s32 y, s32 w, s32 h);
 void SetTextureCacheEnabled(BOOL a);
@@ -260,8 +260,8 @@ void ResetAllEfx(void);
 void ResetTrackObjects(void);
 void fn_802C1A08(void);
 f32 GetRaceWallTextureHeight(void);
-void mrDrawScrollingModelInRange(s32 h, f32 (*m)[3], int mode, f32 a, f32 b, f32 c);
-void AddSolObj(BoxShape* shape, WMtx* m, int a);
+void mrDrawScrollingModelInRange(s32 i, f32 (*frame)[3], int cull_mode, f32 a, f32 b, f32 range);
+void AddSolObj(BoxShape* shape, WMtx* placement_frame, int event);
 }
 
 extern s32 gScreenWidth;
@@ -311,26 +311,26 @@ s32 gRaceWallModel = -1;
 
 extern "C" {
 
-void WorldBeginCommon(RaceSetup* s);
-void WorldEndCommon(RaceSetup* s);
+void WorldBeginCommon(RaceSetup* setup);
+void WorldEndCommon(RaceSetup* setup);
 void ReflectWaterForDrawnView(void);
 void DrawWorldView(void);
-void RegisterAnimObj(AnimObj* o);
+void RegisterAnimObj(AnimObj* anim_obj);
 void InitRandomWind(void);
 void UpdateWind(void);
 void ResetWorldState(void);
 void CreateWheelAnim(void);
 void AddPanelAnimPoint(void);
 void CreateMutableWob(void);
-void CreateRaceCars(const RaceSetup* s);
-void CreateRaceObjects(RaceSetup* s);
+void CreateRaceCars(const RaceSetup* setup);
+void CreateRaceObjects(RaceSetup* setup);
 void DrawRaceWall(void);
-void LoadRaceWalls(RaceSetup* s);
+void LoadRaceWalls(RaceSetup* setup);
 void UnloadRaceWallModel(void);
 void DrawWorldObjects(void);
 f32 GetViewGlarePower(int view);
 
-void AssignPlayerCarIndices(RaceSetup* s) {
+void AssignPlayerCarIndices(RaceSetup* setup) {
     int n = GetNumPlayers();
     int i;
     SetSoundPlayerCount(n);
@@ -338,10 +338,10 @@ void AssignPlayerCarIndices(RaceSetup* s) {
         SetSoundPlayerId(i, -1);
     }
     {
-        RaceCars* c = &s->cars;
-        CarDef* d = c->defs;
+        RaceCars* race_cars = &setup->cars;
+        CarDef* d = race_cars->defs;
         int j;
-        for (j = 0; j < c->count; d++, j++) {
+        for (j = 0; j < race_cars->count; d++, j++) {
             if (d->type == kCarPlayer) {
                 SetSoundPlayerId(d->flags & 3, j);
             }
@@ -351,13 +351,13 @@ void AssignPlayerCarIndices(RaceSetup* s) {
 
 void ClearWorldSoundPlayers(void) { SetSoundPlayerCount(0); }
 
-void WorldBeginCommon(RaceSetup* s) {
+void WorldBeginCommon(RaceSetup* setup) {
     s32 t0;
     StartOpts o;
-    AssignPlayerCarIndices(s);
+    AssignPlayerCarIndices(setup);
     t0 = GetMilliseconds();
     WaitForResourceSet("race.res");
-    memcpy(&gWorldRaceSetup, s, sizeof(RaceSetup));
+    memcpy(&gWorldRaceSetup, setup, sizeof(RaceSetup));
     gWorldActive = 1;
     gWorldPlayerCount = GetNumPlayers();
     gViewCount = -1;
@@ -384,41 +384,41 @@ void WorldBeginCommon(RaceSetup* s) {
     LoadTimerMark("bar", 200.0f);
     ClearEventHandlers();
     memset(&o, 0, sizeof(o));
-    o.f0 = s->cars.count;
+    o.f0 = setup->cars.count;
     KeepSystemAlive();
     InitializeDifficulty();
     LoadEnvironmentMaps(2);
     InitWheelMods();
     InitializeCarManager();
-    BeginRaceResults(s);
+    BeginRaceResults(setup);
     KeepSystemAlive();
-    BeginPhysicsInit(&s->opts.event, s, &o);
+    BeginPhysicsInit(&setup->opts.event, setup, &o);
     if (!gSkipWorldLifecycleHooks) {
-        OnWorldSetup(s);
+        OnWorldSetup(setup);
     }
     BeginHeightDeforms();
-    InitEfxSystems(s);
+    InitEfxSystems(setup);
     InitFabricManagers();
-    InitRaceCameraProjection(&s->opts.event);
+    InitRaceCameraProjection(&setup->opts.event);
     SetWorldClearColor();
     fn_801FFB6C();
     WaitForTrackResources();
-    InitializeArenaMaster(s);
+    InitializeArenaMaster(setup);
     BeginRacingLines();
-    InitRaceAi(s);
-    InitTrackObjects(s);
-    OnWorldBegin(s);
+    InitRaceAi(setup);
+    InitTrackObjects(setup);
+    OnWorldBegin(setup);
     LoadTimerMark("load track", 500.0f);
     fn_801DCE0C(0);
-    LoadTrackGrafForRace(s);
-    LoadEventTable(GetEvent(s->opts.event));
+    LoadTrackGrafForRace(setup);
+    LoadEventTable(GetEvent(setup->opts.event));
     KeepSystemAlive();
-    fn_801FA298(s);
-    LoadRaceWalls(s);
+    fn_801FA298(setup);
+    LoadRaceWalls(setup);
     LoadTrackTrees();
-    CreateRaceObjects(s);
+    CreateRaceObjects(setup);
     KeepSystemAlive();
-    LoadAllEffects(s);
+    LoadAllEffects(setup);
     KeepSystemAlive();
     FinishPhysicsInit();
     KeepSystemAlive();
@@ -444,12 +444,12 @@ void WorldBeginCommon(RaceSetup* s) {
     KeepSystemAlive();
 }
 
-void BeginWorld(RaceSetup* s) {
+void BeginWorld(RaceSetup* setup) {
     gSkipWorldLifecycleHooks = 0;
-    WorldBeginCommon(s);
+    WorldBeginCommon(setup);
 }
 
-void WorldEndCommon(RaceSetup* s) {
+void WorldEndCommon(RaceSetup* setup) {
     int i;
     SetUIActive(0);
     ClearWorldSoundPlayers();
@@ -494,7 +494,7 @@ void WorldEndCommon(RaceSetup* s) {
     UnloadTrackGrafForRace();
     ShutdownEfxSystems();
     if (!gSkipWorldLifecycleHooks) {
-        OnWorldTeardown(s);
+        OnWorldTeardown(setup);
     }
     EndRacingLines();
     LoadTimerMark("+physics end", 100.0f);
@@ -511,7 +511,7 @@ void WorldEndCommon(RaceSetup* s) {
     fn_8000D878();
 }
 
-void EndWorld(RaceSetup* s) { WorldEndCommon(s); }
+void EndWorld(RaceSetup* setup) { WorldEndCommon(setup); }
 
 s32 fn_801E7DF0(int i) { return lbl_80487CF0[i]; }
 
@@ -793,9 +793,9 @@ RaceOpts* GetWorldRaceOpts(void) { return &gWorldRaceSetup.opts; }
 
 void AddWorldObject(WObj* o) { gWorldObjects[gWorldObjectCount++] = o; }
 
-void RegisterAnimObj(AnimObj* o) {
-    AddWorldObject((WObj*)o);
-    gWorldAnimObjects[gAnimObjectCount++] = o;
+void RegisterAnimObj(AnimObj* anim_obj) {
+    AddWorldObject((WObj*)anim_obj);
+    gWorldAnimObjects[gAnimObjectCount++] = anim_obj;
 }
 
 void SetWorldCallback(void (*f)(void)) { gWorldCallback = f; }
@@ -885,7 +885,7 @@ u32 ViewShowsDashboard(int view) {
 
 s32 GetRaceState(void) { return gRaceState; }
 
-void SetRaceState(s32 v) { gRaceState = v; }
+void SetRaceState(s32 state) { gRaceState = state; }
 
 void InitRandomWind(void) {
     gWind[0] = GetRandomFloatInRange(0, -1.0f, 1.0f);
@@ -1009,7 +1009,7 @@ CarTypeMap* FindCarTypeMap(int type) {
 // &r is formed before d in both CarModel calls. Built in place with the inline ctor, &r + k folds to one offset; a
 // pointer assigned inside the loop is hoisted by LICM and adds a guarded preheader; placement new adds a null check.
 
-void CreateRaceCars(const RaceSetup* s) {
+void CreateRaceCars(const RaceSetup* setup) {
     const RaceCars* cars;
     const CarDef* d;
     int i;
@@ -1017,7 +1017,7 @@ void CreateRaceCars(const RaceSetup* s) {
     Racer* rp = &racer;
     WaitForResourceSet("hobbyset.res");
     WaitForResourceSet("part.res");
-    cars = &s->cars;
+    cars = &setup->cars;
     DebugPrint("+create_cars: num_cars = %d", cars->count);
     d = cars->defs;
     for (i = 0; i < cars->count; d++, i++) {
@@ -1050,13 +1050,13 @@ RaceSetup::RaceSetup(void) {
     memset(this, 0, sizeof(*this));
 }
 
-void CreateRaceObjects(RaceSetup* s) {
+void CreateRaceObjects(RaceSetup* setup) {
     int i;
     for (i = 0; i < 5; i++) {
         CreateWheelAnim();
     }
     KeepSystemAlive();
-    CreateRaceCars(s);
+    CreateRaceCars(setup);
     for (i = 0; i < 12; i++) {
         AddPanelAnimPoint();
     }
@@ -1088,8 +1088,8 @@ void DrawRaceWall(void) {
 
 static inline f32 GroundY(const ValPoint& p) { return GetHeightfieldHeight(0, p.x, p.y); }
 
-void LoadRaceWalls(RaceSetup* s) {
-    EventInfo* ev = GetEvent(s->opts.event);
+void LoadRaceWalls(RaceSetup* setup) {
+    EventInfo* ev = GetEvent(setup->opts.event);
     const char* file = ev->node->GetString("wall_file", 0);
     if (file) {
         ValueTable* table = LoadValueTable(file);
@@ -1186,9 +1186,9 @@ void LoadRaceWalls(RaceSetup* s) {
     }
 }
 
-static void FsBlendReport(const char* s, int a, int r, int g, int b, int n) {
-    DebugPrint(s, "%d %d %d %d");
-    if (n == 4) {
+static void FsBlendReport(const char* format, int a, int r, int g, int b, int component_count) {
+    DebugPrint(format, "%d %d %d %d");
+    if (component_count == 4) {
         DebugPrint("fsblend: Set (%d,%d,%d,%d)", a, r, g, b);
     } else {
         DebugPrint("fsblend: Expected AAA RRR GGG BBB");

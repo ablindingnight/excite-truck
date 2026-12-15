@@ -74,11 +74,11 @@ void RegisterEfxCallback(void (*cb)(const SmokeEntry* e, int n));
 int CheckEffectKeyExists(SmokeModel* model, const char* name);
 ValueNodeV* FindEffectNode(SmokeModel* model, const char* name);
 ValVec3 GetEffectNodeVector(SmokeModel* model, const char* node, const char* key);
-const VecMatrix* GetCarExhaustFrame(SmokeModel* model, int i);
+const VecMatrix* GetCarExhaustFrame(SmokeModel* model, int exhaust_index);
 SmokeModel* GetEffectInfo(s32 i);
-void* CreateParticleSystem(PartParams* desc, const char* name, const char* tex);
-void DestroyParticleSystem(void* e);
-void EmitParticles(void* e, const Vec* p, const Vec* v);
+void* CreateParticleSystem(PartParams* params, const char* owner, const char* tex);
+void DestroyParticleSystem(void* sys);
+void EmitParticles(void* sys, const Vec* pos, const Vec* dir);
 }
 
 void* operator new(size_t size, const char* name);
@@ -123,7 +123,7 @@ public:
     void Clear(void);
     void InitLight(void);
     void InitDark(void);
-    void Emit(void* e, int car, int part);
+    void Emit(void* emitter, int car, int part);
 
     ExhaustState cars[8];  // offset 0x0
     void* light;           // offset 0xA0
@@ -180,7 +180,7 @@ static const int gExhaustSmokeOrder[8] = {0, 7, 3, 2, 5, 4, 6, 1};
 
 extern "C" {
 
-void UpdateSmokeEffects(const SmokeEntry* e, int n);
+void UpdateSmokeEffects(const SmokeEntry* car_entry, int n);
 
 void InitializeSmokeSystems(void) {
     gEngineSmokeManager = new ("engine smoke man") EngineSmokeMan;
@@ -214,23 +214,23 @@ void UpdateSmoke(void) {
     }
 }
 
-void SpawnLargeFireSmoke(const Vec* p, const Vec* v) { EmitParticles(gMiscSmokeManager->large, p, v); }
+void SpawnLargeFireSmoke(const Vec* position, const Vec* velocity) { EmitParticles(gMiscSmokeManager->large, position, velocity); }
 
-void SpawnSmallFireSmoke(const Vec* p, const Vec* v) { EmitParticles(gMiscSmokeManager->small, p, v); }
+void SpawnSmallFireSmoke(const Vec* position, const Vec* velocity) { EmitParticles(gMiscSmokeManager->small, position, velocity); }
 
 void fn_80288A70(const void*, const Vec*, f32) {}
 
-void UpdateSmokeEffects(const SmokeEntry* e, int n) {
+void UpdateSmokeEffects(const SmokeEntry* car_entry, int n) {
     if ((f32)__fabs(GetWorldFrameTime()) <= __float_epsilon[0]) {
         return;
     }
-    const SmokeEntry* p = e;
-    for (int i = 0; i < n; e++, p++, i++) {
+    const SmokeEntry* p = car_entry;
+    for (int i = 0; i < n; car_entry++, p++, i++) {
         if (p->active && p->dist < 10000.0f) {
             int state = p->car->state;
-            gEngineSmokeManager->Update(e->index, state);
-            gExhaustSmokeManager->Update(e->index);
-            gRadiatorSmokeManager->Update(e->index, state);
+            gEngineSmokeManager->Update(car_entry->index, state);
+            gExhaustSmokeManager->Update(car_entry->index);
+            gRadiatorSmokeManager->Update(car_entry->index, state);
         }
     }
 }
@@ -472,18 +472,18 @@ void ExhaustSmokeMan::InitDark(void) {
     dark = CreateParticleSystem(&e, "dark exhaust", gSmokeTextureName);
 }
 
-void ExhaustSmokeMan::Emit(void* e, int car, int part) {
-    const SmokeCar* c = GetEfxCar(car);
-    const VecMatrix* pt = GetCarExhaustFrame(GetEffectInfo(car), part);
+void ExhaustSmokeMan::Emit(void* emitter, int car, int part) {
+    const SmokeCar* smoke_car = GetEfxCar(car);
+    const VecMatrix* exhaust_frame = GetCarExhaustFrame(GetEffectInfo(car), part);
     Vec p;
     Vec d;
-    MulVec(&p, &pt->origin, c->axes);
-    p.x = p.x + c->pos.x;
-    p.y = p.y + c->pos.y;
-    p.z = p.z + c->pos.z;
-    MulVec(&d, &pt->basis[1], c->axes);
-    TAddS(&d, &c->vel, &d, 1.75f);
-    EmitParticles(e, &p, &d);
+    MulVec(&p, &exhaust_frame->origin, smoke_car->axes);
+    p.x = p.x + smoke_car->pos.x;
+    p.y = p.y + smoke_car->pos.y;
+    p.z = p.z + smoke_car->pos.z;
+    MulVec(&d, &exhaust_frame->basis[1], smoke_car->axes);
+    TAddS(&d, &smoke_car->vel, &d, 1.75f);
+    EmitParticles(emitter, &p, &d);
 }
 
 MiscSmokeMan::MiscSmokeMan(void) {

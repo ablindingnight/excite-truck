@@ -25,8 +25,8 @@ public:
 
 class MemStream {
 public:
-    MemStream(MemBuffer* b) {
-        buf = b;
+    MemStream(MemBuffer* buffer) {
+        buf = buffer;
         pos = 0;
     }
     ~MemStream(void) {
@@ -43,36 +43,36 @@ extern "C" {
 
 MemBuffer* CreateMemBuffer(s32 size) { return new ("MemStream") MemBuffer(size); }
 
-void DeleteMemoryBuffer(MemBuffer* b) { delete b; }
+void DeleteMemoryBuffer(MemBuffer* buffer) { delete buffer; }
 
-MemStream* CreateMemStream(MemBuffer* b) { return new ("MemStreamPtr") MemStream(b); }
+MemStream* CreateMemStream(MemBuffer* buffer) { return new ("MemStreamPtr") MemStream(buffer); }
 
-void DeleteMemStream(MemStream* s) { delete s; }
+void DeleteMemStream(MemStream* stream) { delete stream; }
 
-void ResetMemStreamPosition(MemStream* s) { s->pos = 0; }
+void ResetMemStreamPosition(MemStream* stream) { stream->pos = 0; }
 
-void SetMemoryStreamPosition(MemStream* s, s32 pos) { s->pos = pos; }
+void SetMemoryStreamPosition(MemStream* stream, s32 pos) { stream->pos = pos; }
 
-s32 GetStreamPosition(MemStream* s) { return s->pos; }
+s32 GetStreamPosition(MemStream* stream) { return stream->pos; }
 
-void WriteValueToStream(MemStream* s, u32 v) {
-    memcpy(s->buf->data + s->pos, &v, sizeof(v));
-    s->pos += sizeof(v);
+void WriteValueToStream(MemStream* stream, u32 v) {
+    memcpy(stream->buf->data + stream->pos, &v, sizeof(v));
+    stream->pos += sizeof(v);
 }
 
-void MemStreamWrite(MemStream* s, const void* src, s32 n) {
-    memcpy(s->buf->data + s->pos, src, n);
-    s->pos += n;
+void MemStreamWrite(MemStream* stream, const void* src, s32 bytes) {
+    memcpy(stream->buf->data + stream->pos, src, bytes);
+    stream->pos += bytes;
 }
 
-void MemStreamReadU32(MemStream* s, u32* out) {
-    memcpy(out, s->buf->data + s->pos, sizeof(*out));
-    s->pos += sizeof(*out);
+void MemStreamReadU32(MemStream* stream, u32* out) {
+    memcpy(out, stream->buf->data + stream->pos, sizeof(*out));
+    stream->pos += sizeof(*out);
 }
 
-void MemStreamMap(MemStream* s, void** out, s32 n) {
-    *out = s->buf->data + s->pos;
-    s->pos += n;
+void MemStreamMap(MemStream* stream, void** out, s32 bytes) {
+    *out = stream->buf->data + stream->pos;
+    stream->pos += bytes;
 }
 
 }  // extern "C"

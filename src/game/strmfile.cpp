@@ -101,6 +101,6 @@ s32 ReadStreamSector(s32 sector, void* buf, s32 len) {
 
 int IsStreamReadDone(int id) { return IsFileReadDone(id); }
 
-void CloseStreamFile(int f) { FileClose(&f); }
+void CloseStreamFile(int file) { FileClose(&file); }
 
 }  // extern "C"

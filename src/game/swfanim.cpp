@@ -25,7 +25,7 @@ struct SwfVtx {
 };
 
 extern "C" {
-void SetUIVertex(SwfVtx* v, u32 color, f32 x, f32 y, f32 z, f32 u, f32 w);
+void SetUIVertex(SwfVtx* vertex, u32 color, f32 x, f32 y, f32 z, f32 u, f32 w);
 }
 
 struct Sw2Texture {
@@ -75,16 +75,16 @@ struct Sw2 {
 
 
 // SwfPt: valvec3.h's ValVec3.
-void SwfAnim::DrawItem(const Sw2Item* it) {
+void SwfAnim::DrawItem(const Sw2Item* item) {
     ValVec3 pts[4];
     SwfVtx v[4] __attribute__((aligned(16)));
-    Sw2Shape* sh = &data->shapes[it->shape];
-    const Sw2Cxform* cx = &data->cxforms[it->cxform];
+    Sw2Shape* sh = &data->shapes[item->shape];
+    const Sw2Cxform* cx = &data->cxforms[item->cxform];
     for (int i = 0; i < sh->numPts; i++) {
         f32 x = sh->pts[i][0];
         f32 y = sh->pts[i][1];
-        pts[i].x = x * it->m[0] + y * it->m[2] + it->m[4];
-        pts[i].y = x * it->m[1] + y * it->m[3] + it->m[5];
+        pts[i].x = x * item->m[0] + y * item->m[2] + item->m[4];
+        pts[i].y = x * item->m[1] + y * item->m[3] + item->m[5];
         pts[i].z = 0.0f;
         pts[i].x -= 320.0f;
         pts[i].y = -(pts[i].y - 240.0f);

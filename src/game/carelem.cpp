@@ -22,7 +22,7 @@ extern s32 gCarElemCount;  // number of cars
 
 #include "game/carelem.h"
 
-extern "C" void BuildTorqueCurveFromConfig(EngineCurve* curve, const CbSetup* src, f32 a, f32 b, f32 c);
+extern "C" void BuildTorqueCurveFromConfig(EngineCurve* curve, const CbSetup* src, f32 power_scale, f32 torque_rpm_scale, f32 power_rpm_scale);
 
 class CarElemMgr : public Drawable {
 public:

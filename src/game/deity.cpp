@@ -193,17 +193,17 @@ f32 CalculateTimeDifference(const IdealFollower* a, const IdealFollower* b);
 int GetCarIdByPlace(int place);
 int IsDeityCarPlayer(int car);
 void AttachCarToLines(int car);
-void ResetLineFollowerPosition(int car);
+void ResetLineFollowerPosition(int car_index);
 
 int IsTeleportSpotBlocked(const V2* pos, const V2* dir) {
-    for (f32 s = 0.0f; s < 33.333332f; s += 6.0f) {
-        V2 p;
-        p.x = pos->x + dir->x * s;
-        p.y = pos->y + dir->y * s;
-        if (IsOverWater(RVec3(p.x, 0.0f, p.y))) {
+    for (f32 distance = 0.0f; distance < 33.333332f; distance += 6.0f) {
+        V2 probe_pos;
+        probe_pos.x = pos->x + dir->x * distance;
+        probe_pos.y = pos->y + dir->y * distance;
+        if (IsOverWater(RVec3(probe_pos.x, 0.0f, probe_pos.y))) {
             return 1;
         }
-        if (gBadTeleportBounds && IsPointInBoundSet(gBadTeleportBounds, p.x, p.y)) {
+        if (gBadTeleportBounds && IsPointInBoundSet(gBadTeleportBounds, probe_pos.x, probe_pos.y)) {
             return 1;
         }
     }
@@ -230,39 +230,39 @@ void GetTeleportSpot(TeleportInfo* t, const ILPos* at) {
     t->vel.y = -0.5f * 9.81f;
 }
 
-u32 GetForwardTrackDistance(u32 a, u32 b, u32 n) {
-    if (b < a) {
-        b += n;
+u32 GetForwardTrackDistance(u32 from, u32 to, u32 length) {
+    if (to < from) {
+        to += length;
     }
-    return b - a;
+    return to - from;
 }
 
-static inline void RecordCrossing(s32 car, f32 tm) {
+static inline void RecordCrossing(s32 car, f32 crossing_time) {
     if ((u32)gCrossingQueue.n < 8) {
-        Crossing e;
-        e.car = car;
-        e.time = tm;
+        Crossing crossing;
+        crossing.car = car;
+        crossing.time = crossing_time;
         int i;
         for (i = 0; i < gCrossingQueue.n; i++) {
-            if (gCrossingQueue.e[i].time > tm) {
+            if (gCrossingQueue.e[i].time > crossing_time) {
                 break;
             }
         }
         memmove(&gCrossingQueue.e[i] + 1, &gCrossingQueue.e[i], (gCrossingQueue.n - i) * 8);
-        gCrossingQueue.e[i] = e;
+        gCrossingQueue.e[i] = crossing;
         gCrossingQueue.n++;
     }
 }
 
 static inline void CountCrossing(DeityCar* c, IdealPoint* from, IdealPoint* to) {  /* Helper name unproven */
-    u32 n2;
+    u32 forward_length;
     s32 idx;
-    u32 n1;
+    u32 back_length;
     idx = c->index;
-    n1 = c->Ideal()->line->total;
-    n2 = c->Ideal()->line->total;
-    u32 back = GetForwardTrackDistance(to->ilpos, from->ilpos, n1);
-    u32 fwd = GetForwardTrackDistance(from->ilpos, to->ilpos, n2);
+    back_length = c->Ideal()->line->total;
+    forward_length = c->Ideal()->line->total;
+    u32 back = GetForwardTrackDistance(to->ilpos, from->ilpos, back_length);
+    u32 fwd = GetForwardTrackDistance(from->ilpos, to->ilpos, forward_length);
     int backward = back < fwd;
     if (backward != 0) {
         for (IdealPoint* p = to->next, *e = from->next; p != e; p = p->next) {
@@ -317,18 +317,18 @@ struct LinePlace {
     s32 mode;
 };
 
-void GetSafeLinePlace(LinePlace* out, LineFollower* f) {
-    IdealPoint* seg = f->il.seg;
+void GetSafeLinePlace(LinePlace* out, LineFollower* follower) {
+    IdealPoint* seg = follower->il.seg;
     out->seg = seg;
-    out->t = f->il.t;
-    out->mode = f->il.mode;
-    f32 lim = f->line->len[0] - 100.0f;
-    if (seg->dist > lim) {
+    out->t = follower->il.t;
+    out->mode = follower->il.mode;
+    f32 max_distance = follower->line->len[0] - 100.0f;
+    if (seg->dist > max_distance) {
         DebugPrint("deity: would have teleported too close to sfline, rewinding");
-        IdealPoint* p = f->line->points;
+        IdealPoint* p = follower->line->points;
         IdealPoint* found = 0;
         int i = 0;
-        while (p->dist < lim) {
+        while (p->dist < max_distance) {
             found = p;
             if (i++ > 3000) {
                 found = 0;
@@ -342,34 +342,34 @@ void GetSafeLinePlace(LinePlace* out, LineFollower* f) {
     }
 }
 
-void TeleportCarToTrack(int i) {
-    DeityCar* c = &gDeityProxyList[i];
-    TeleportInfo t;
-    t.a40 = -1;
+void TeleportCarToTrack(int car_index) {
+    DeityCar* c = &gDeityProxyList[car_index];
+    TeleportInfo teleport;
+    teleport.a40 = -1;
     bool isPlayer = c->Car()->type == 'PCAR';
     if (isPlayer) {
-        AttachCarToLines(i);
-        ResetLineFollowerPosition(i);
+        AttachCarToLines(car_index);
+        ResetLineFollowerPosition(car_index);
     }
-    if (!GetMasterRespawn(i, &t, 0)) {
-        if (!gDeityAI || !gDeityAI->v28(&t, i, gDeityProxyList->ai, 0)) {
-            LinePlace p;
-            p.seg = 0;
-            p.mode = 10000;
-            p.t = 0.0f;
+    if (!GetMasterRespawn(car_index, &teleport, 0)) {
+        if (!gDeityAI || !gDeityAI->v28(&teleport, car_index, gDeityProxyList->ai, 0)) {
+            LinePlace line_place;
+            line_place.seg = 0;
+            line_place.mode = 10000;
+            line_place.t = 0.0f;
             if (isPlayer) {
-                LinePlace q;
-                GetSafeLinePlace(&q, c->Line());
-                p = q;
+                LinePlace safe_place;
+                GetSafeLinePlace(&safe_place, c->Line());
+                line_place = safe_place;
             } else {
-                p.seg = c->racing.seg;
-                p.t = c->racing.t;
-                p.mode = c->racing.mode;
+                line_place.seg = c->racing.seg;
+                line_place.t = c->racing.t;
+                line_place.mode = c->racing.mode;
             }
-            GetTeleportSpot(&t, (ILPos*)&p);
+            GetTeleportSpot(&teleport, (ILPos*)&line_place);
         }
     }
-    TeleportDeityCar(c, &t);
+    TeleportDeityCar(c, &teleport);
 }
 
 }  // extern "C"
@@ -382,15 +382,15 @@ extern "C" {
 
 int IsDeityCarPlayer(int i) { return gDeityProxyList[i].Car()->type == 'PCAR'; }
 
-int CanTeleportToPlace(int i, s32* place) {
+int CanTeleportToPlace(int car_index, s32* place) {
     int k;
-    int p = gDeityProxyList[i].State()->place;
-    for (k = p; k <= gDeityCarCount; k++) {
+    int current_place = gDeityProxyList[car_index].State()->place;
+    for (k = current_place; k <= gDeityCarCount; k++) {
         if (IsDeityCarPlayer(GetCarIdByPlace(k - 1))) {
             return 0;
         }
     }
-    k = p - 1;
+    k = current_place - 1;
     int lo = *place > 1 ? *place : 1;
     for (; k >= lo; k--) {
         if (IsDeityCarPlayer(GetCarIdByPlace(k - 1))) {
@@ -411,8 +411,8 @@ int IsIlposNear(u32 a, u32 b) {
     return d < 0x20000;
 }
 
-void TeleportCarNearPlace(int i, s32 place) {
-    DeityCar* c = &gDeityProxyList[i];
+void TeleportCarNearPlace(int car_index, s32 place) {
+    DeityCar* c = &gDeityProxyList[car_index];
     DCar* car = c->Car();
     bool isPlayer = car->type == 'PCAR';
     LinePlace p;
@@ -420,8 +420,8 @@ void TeleportCarNearPlace(int i, s32 place) {
     p.t = 0.0f;
     p.mode = 10000;
     if (isPlayer) {
-        AttachCarToLines(i);
-        ResetLineFollowerPosition(i);
+        AttachCarToLines(car_index);
+        ResetLineFollowerPosition(car_index);
         LinePlace q;
         GetSafeLinePlace(&q, c->Line());
         p = q;
@@ -432,12 +432,12 @@ void TeleportCarNearPlace(int i, s32 place) {
     }
     int quick = 0;
     if (!isPlayer) {
-        if (CanTeleportToPlace(i, &place)) {
+        if (CanTeleportToPlace(car_index, &place)) {
             int near = 0;
-            u32 il = GetViewedCarSegment(0)->ilpos;
+            u32 view_ilpos = GetViewedCarSegment(0)->ilpos;
             IdealPoint* s = p.seg;
             while (IsTeleportSpotBlocked(&s->pos, &s->dir)) {
-                if (IsIlposNear(s->ilpos, il)) {
+                if (IsIlposNear(s->ilpos, view_ilpos)) {
                     near = 1;
                     break;
                 }
@@ -445,7 +445,7 @@ void TeleportCarNearPlace(int i, s32 place) {
             }
             p.seg = s;
             if (near) {
-                DebugPrint("deity: bad-teleport AI is quick-repairing, not teleporting. (%d@%d)", i,
+                DebugPrint("deity: bad-teleport AI is quick-repairing, not teleporting. (%d@%d)", car_index,
                             gPhysicsFrame);
                 quick = 1;
             }
@@ -463,10 +463,10 @@ void TeleportCarNearPlace(int i, s32 place) {
     }
 }
 
-int CanCountCarLapCrossings(int i) {
+int CanCountCarLapCrossings(int car_index) {
     int ok = 1;
     int busy = 0;
-    if (gDeityAI && gDeityAI->v14(i, gDeityProxyList[i].ai)) {
+    if (gDeityAI && gDeityAI->v14(car_index, gDeityProxyList[car_index].ai)) {
         busy = 1;
     }
     if (!busy) {
@@ -540,9 +540,9 @@ void OffsetCameraTarget(int slot, int car) {
 
 void ApplyPendingCameraOffsets(void) {
     for (int i = 0; i < 4; i++) {
-        int c = TakePendingCameraOffset(i);
-        if (c) {
-            OffsetCameraTarget(i, c);
+        int car_offset = TakePendingCameraOffset(i);
+        if (car_offset) {
+            OffsetCameraTarget(i, car_offset);
         }
     }
 }
@@ -811,13 +811,13 @@ void DeityCar::v2C(void* a, void* b, s32* out) {
 
 extern "C" {
 
-void InitDeity(EventDesc* r) {
+void InitDeity(EventDesc* race_desc) {
     gBadTeleportBounds = LoadBoundSet("bad_teleport.val");
     gBridgeTeleportBounds = LoadBoundSet("bridge_teleport.val");
     AddTuneSwitch("Unlimited Laps", &gUnlimitedLaps);
-    u32 f = r->type;
-    gDeityRaceEvent = (f >> 8) & 1;
-    gAutoStartGreenFlag = (f >> 9) & 1;
+    u32 event_type = race_desc->type;
+    gDeityRaceEvent = (event_type >> 8) & 1;
+    gAutoStartGreenFlag = (event_type >> 9) & 1;
     s32 n = *GetPhysicsSeed();
     gDeityCarCount = n;
     gDeityPlayerCount = 0;
@@ -897,7 +897,7 @@ void ProcessGreenFlagActivation(void) {
     if (IsPhysicsPaused()) {
         return;
     }
-    int r = GetRaceState();
+    int race_state = GetRaceState();
     f32 now = gPhysicsTime;
     if (!gGreenFlagTimeSet) {
         return;
@@ -905,7 +905,7 @@ void ProcessGreenFlagActivation(void) {
     if (!(now >= gGreenFlagTime)) {
         return;
     }
-    if (!r) {
+    if (!race_state) {
         SetRaceState(1);
         for (int i = 0; i < gDeityCarCount; i++) {
             ReleaseCar(&gDeityProxyList[i]);
@@ -930,18 +930,18 @@ void ProcessLapCrossings(void) {
     if (IsPhysicsPaused()) {
         return;
     }
-    Crossing* p = gCrossingQueue.e;
-    CrossQueue* q = &gCrossingQueue;
-    for (int i = 0; i < q->n; p++, i++) {
+    Crossing* crossing = gCrossingQueue.e;
+    CrossQueue* queue = &gCrossingQueue;
+    for (int i = 0; i < queue->n; crossing++, i++) {
         int rank = gCenterLineLength - i + 9;
-        if (!gDeityProxyList[p->car].locked) {
-            gDeityProxyList[p->car].rank = rank;
+        if (!gDeityProxyList[crossing->car].locked) {
+            gDeityProxyList[crossing->car].rank = rank;
         }
     }
     SortAndAssignPlaces();
     for (int i = 0; i < gCrossingQueue.n; i++) {
-        Crossing* p = &q->e[i];
-        RecordLapCrossing(&gDeityProxyList[p->car], p->time);
+        Crossing* crossing = &queue->e[i];
+        RecordLapCrossing(&gDeityProxyList[crossing->car], crossing->time);
     }
     gCrossingQueue.n = 0;
     if (gDeityAI) {
@@ -1108,18 +1108,18 @@ struct DeitySnap {
     DeitySnapCar car[8];  // offset 0x10
 };
 
-int InitializeDeitySnapshot(DeitySnap* s) {
-    memset(s, 0, sizeof(DeitySnap));
-    s->cars = gDeityCarCount;
-    s->players = gDeityPlayerCount;
-    s->bC = 0;
-    s->leaderDone = gLeaderDone;
-    s->anyRacing = gPlayerCarsFinished < gDeityPlayerCount;
+int InitializeDeitySnapshot(DeitySnap* snapshot) {
+    memset(snapshot, 0, sizeof(DeitySnap));
+    snapshot->cars = gDeityCarCount;
+    snapshot->players = gDeityPlayerCount;
+    snapshot->bC = 0;
+    snapshot->leaderDone = gLeaderDone;
+    snapshot->anyRacing = gPlayerCarsFinished < gDeityPlayerCount;
     for (int i = 0; i < gDeityCarCount; i++) {
-        DeitySnapCar* c = &s->car[i];
-        c->place = gDeityProxyList[i].state.place;
-        c->a8 = 0;
-        c->b10 = 0;
+        DeitySnapCar* snap_car = &snapshot->car[i];
+        snap_car->place = gDeityProxyList[i].state.place;
+        snap_car->a8 = 0;
+        snap_car->b10 = 0;
     }
     return 1;
 }
@@ -1140,31 +1140,31 @@ struct DeityStatus {
     s32 a578;       // offset 0x578
 };
 
-void FillDeityStatus(DeityStatus* s) {
-    memset(&s->leaderLap, 0, 0x1C);
-    s->leaderLap = GetLeaderLap();
-    s->first = GetCarIdByPlace(0);
+void FillDeityStatus(DeityStatus* status) {
+    memset(&status->leaderLap, 0, 0x1C);
+    status->leaderLap = GetLeaderLap();
+    status->first = GetCarIdByPlace(0);
     s32 m = gWaitingForGreenFlag;
     if (gAutoStartGreenFlag) {
         m = 0;
     }
-    s->a574 = m;
-    s->a578 = m;
-    s->green = gGreenFlagTime;
-    s->left = GetTimeToGreenFlag();
-    s->laps = gTotalLaps;
+    status->a574 = m;
+    status->a578 = m;
+    status->green = gGreenFlagTime;
+    status->left = GetTimeToGreenFlag();
+    status->laps = gTotalLaps;
     for (int i = 0; i < gDeityCarCount; i++) {
-        s->cars[i] = *gDeityProxyList[i].State();
+        status->cars[i] = *gDeityProxyList[i].State();
     }
     if (!GetRaceState()) {
         if (gGreenFlagTimeSet) {
             f32 now = gPhysicsTime;
-            s->countdown = (int)(gGreenFlagTime - now) + 1;
+            status->countdown = (int)(gGreenFlagTime - now) + 1;
         } else {
-            s->countdown = -1;
+            status->countdown = -1;
         }
     } else {
-        s->countdown = 0;
+        status->countdown = 0;
     }
 }
 
@@ -1174,9 +1174,9 @@ DeityCar* GetDeityCar(int i) { return GetDeityCarByIndex(i); }
 
 s32 GetTotalLaps(void) { return gTotalLaps; }
 
-DeityCar* InitDeityCarSlot(int i, DCar* car) {
-    DeityCar* c = &gDeityProxyList[i];
-    InitializeDeityCar(c, i, car);
+DeityCar* InitDeityCarSlot(int car_index, DCar* car) {
+    DeityCar* c = &gDeityProxyList[car_index];
+    InitializeDeityCar(c, car_index, car);
     return c;
 }
 
@@ -1236,8 +1236,8 @@ void ResetCarLineFollowers(int i, int reset, IdealPoint* start) { ResetDeityLine
 
 void AttachCarToLines(int i) { AttachDeityCarToLines(&gDeityProxyList[i]); }
 
-void ResetLineFollowerPosition(int i) {
-    DeityCar* c = &gDeityProxyList[i];
+void ResetLineFollowerPosition(int car_index) {
+    DeityCar* c = &gDeityProxyList[car_index];
     LineFollower* l = c->Line();
     IdealPoint* best;
     if (c->ideal.seg) {

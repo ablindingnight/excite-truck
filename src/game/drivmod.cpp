@@ -154,41 +154,41 @@ DriverModel* CreateFullBodyDriverModel(const char* name, u8* skel, u8* opt) {
         DebugPrint("drivmod: %s has no butt!", name);
         return 0;
     }
-    DriverModel* d = new ("drivrmod") DriverModel;
-    memset(d, 0, sizeof(DriverModel));
-    d->active = 1;
-    d->wheel = CreateJoint(skel, "wheel", -1);
-    d->lhand = CreateChildJoint(d->wheel, "Lhand", -1);
-    d->rhand = CreateChildJoint(d->wheel, "Rhand", -1);
-    d->hand = CreateJoint(skel, "hand", -1);
-    d->model = mrModelLoad("driver01.mod", 0, 0);
-    d->skel = GetModelBoneSet(d->model);
-    ValVec3 lh;
-    GetJointPosition(&lh, d->lhand);
+    DriverModel* driver_model = new ("drivrmod") DriverModel;
+    memset(driver_model, 0, sizeof(DriverModel));
+    driver_model->active = 1;
+    driver_model->wheel = CreateJoint(skel, "wheel", -1);
+    driver_model->lhand = CreateChildJoint(driver_model->wheel, "Lhand", -1);
+    driver_model->rhand = CreateChildJoint(driver_model->wheel, "Rhand", -1);
+    driver_model->hand = CreateJoint(skel, "hand", -1);
+    driver_model->model = mrModelLoad("driver01.mod", 0, 0);
+    driver_model->skel = GetModelBoneSet(driver_model->model);
+    ValVec3 left_hand;
+    GetJointPosition(&left_hand, driver_model->lhand);
     ValVec3 lfoot;
-    lfoot.x = lh.x;
-    lfoot.y = lh.y;
-    lfoot.z = lh.z;
-    ValVec3 rh;
-    GetJointPosition(&rh, d->rhand);
+    lfoot.x = left_hand.x;
+    lfoot.y = left_hand.y;
+    lfoot.z = left_hand.z;
+    ValVec3 right_hand;
+    GetJointPosition(&right_hand, driver_model->rhand);
     ValVec3 rfoot;
-    rfoot.x = rh.x;
-    rfoot.y = rh.y;
-    rfoot.z = rh.z;
+    rfoot.x = right_hand.x;
+    rfoot.y = right_hand.y;
+    rfoot.z = right_hand.z;
     DBone bones[32];
     int n = 32;
-    CopyBoneSet(d->skel, bones, &n);
+    CopyBoneSet(driver_model->skel, bones, &n);
     PlainValMatrix* butt;
     if (!FindJointMatrixByName(skel, "butt", &butt)) {
         GamePanic("drivmod: can't get butt helper from %s", name);
     }
-    d->butt = butt->origin;
+    driver_model->butt = butt->origin;
     f32 by = butt->basis.y.y;
     f32 bz = butt->basis.y.z;
-    d->yaw = atan2(bz, by);
-    d->butt.x -= bones[0].m.origin.x;
-    d->butt.y -= bones[0].m.origin.y;
-    d->butt.z -= bones[0].m.origin.z;
+    driver_model->yaw = atan2(bz, by);
+    driver_model->butt.x -= bones[0].m.origin.x;
+    driver_model->butt.y -= bones[0].m.origin.y;
+    driver_model->butt.z -= bones[0].m.origin.z;
     // The four joints are copied from their bones first, then each is offset by the seat; the foot positions are
     // copied from their bones and then replaced by the foot-knee midpoints.
     ValVec3 lhip;
@@ -199,37 +199,37 @@ DriverModel* CreateFullBodyDriverModel(const char* name, u8* skel, u8* opt) {
     rhip = bones[4].m.origin;
     lknee = bones[8].m.origin;
     rknee = bones[5].m.origin;
-    lhip.x += d->butt.x;
-    lhip.y += d->butt.y;
-    lhip.z += d->butt.z;
-    rhip.x += d->butt.x;
-    rhip.y += d->butt.y;
-    rhip.z += d->butt.z;
-    lknee.x += d->butt.x;
-    lknee.y += d->butt.y;
-    lknee.z += d->butt.z;
-    rknee.x += d->butt.x;
-    rknee.y += d->butt.y;
-    rknee.z += d->butt.z;
+    lhip.x += driver_model->butt.x;
+    lhip.y += driver_model->butt.y;
+    lhip.z += driver_model->butt.z;
+    rhip.x += driver_model->butt.x;
+    rhip.y += driver_model->butt.y;
+    rhip.z += driver_model->butt.z;
+    lknee.x += driver_model->butt.x;
+    lknee.y += driver_model->butt.y;
+    lknee.z += driver_model->butt.z;
+    rknee.x += driver_model->butt.x;
+    rknee.y += driver_model->butt.y;
+    rknee.z += driver_model->butt.z;
     lfoot = bones[9].m.origin;
     ValVec3 pelvis;
-    ValVec3 m1;
-    LerpS(&m1, lfoot, lknee, 0.5f);
-    lfoot = m1;
-    ValVec3 m2;
+    ValVec3 left_leg_mid;
+    LerpS(&left_leg_mid, lfoot, lknee, 0.5f);
+    lfoot = left_leg_mid;
+    ValVec3 right_leg_mid;
     rfoot = bones[6].m.origin;
-    LerpS(&m2, rfoot, rknee, 0.5f);
-    rfoot = m2;
+    LerpS(&right_leg_mid, rfoot, rknee, 0.5f);
+    rfoot = right_leg_mid;
     MidPoint(&pelvis, &lhip, &rhip);
     pelvis.y -= In(50.0f);
-    d->body.Identity();
+    driver_model->body.Identity();
     ValVec3 off;
-    MulVecM(&off, &d->butt, &d->body.basis);
-    d->body.origin.x = d->body.origin.x + off.x;
-    d->body.origin.y = d->body.origin.y + off.y;
-    d->body.origin.z = d->body.origin.z + off.z;
-    d->rest = d->body;
-    GetJointMatrix(&d->wheelMtx, d->wheel);
+    MulVecM(&off, &driver_model->butt, &driver_model->body.basis);
+    driver_model->body.origin.x = driver_model->body.origin.x + off.x;
+    driver_model->body.origin.y = driver_model->body.origin.y + off.y;
+    driver_model->body.origin.z = driver_model->body.origin.z + off.z;
+    driver_model->rest = driver_model->body;
+    GetJointMatrix(&driver_model->wheelMtx, driver_model->wheel);
     DVertDesc verts[7] = {
         DVertDesc(lhip, 1.0f, 1.0f),
         DVertDesc(lknee, 1.0f, 1.0f),
@@ -244,15 +244,15 @@ DriverModel* CreateFullBodyDriverModel(const char* name, u8* skel, u8* opt) {
         {4, 5, 0.0f, 0.0f}, {1, 6, -0.5f, 0.1f}, {4, 6, -0.5f, 0.1f},
     };
     DPinDesc pins[5] = {
-        {0, &d->rest, 0}, {2, &d->wheelMtx, &lh}, {3, &d->rest, 0}, {5, &d->wheelMtx, &rh}, {6, &d->body, 0},
+        {0, &driver_model->rest, 0}, {2, &driver_model->wheelMtx, &left_hand}, {3, &driver_model->rest, 0}, {5, &driver_model->wheelMtx, &right_hand}, {6, &driver_model->body, 0},
     };
     u8* sys = CreatePSysObj(7, 6, 5);
     InitPSys(sys, 7, verts, 6, edges, 5, pins);
-    d->sys = sys;
-    d->fC4 = 0.0f;
-    d->fCC = 0.0f;
-    d->fC8 = 0.0f;
-    return d;
+    driver_model->sys = sys;
+    driver_model->fC4 = 0.0f;
+    driver_model->fCC = 0.0f;
+    driver_model->fC8 = 0.0f;
+    return driver_model;
 }
 
 // The upper-body driver (skeletons with a "neck" and no "butt"; others use CreateFullBodyDriverModel): shoulders, hands and the
@@ -265,51 +265,51 @@ DriverModel* CreateDriverModel(const char* name, u8* skel, u8* opt) {
     if (!ModelHasJoint(skel, "neck")) {
         return 0;
     }
-    DriverModel* d = new ("drivrmod") DriverModel;
-    memset(d, 0, sizeof(DriverModel));
-    d->wheel = CreateJoint(skel, "wheel", -1);
-    d->lhand = CreateChildJoint(d->wheel, "Lhand", -1);
-    d->rhand = CreateChildJoint(d->wheel, "Rhand", -1);
-    d->hand = CreateJoint(skel, "hand", -1);
-    d->model = mrModelLoad("driver01.mod", 0, 0);
-    d->skel = GetModelBoneSet(d->model);
-    ValVec3 ls = *(ValVec3*)GetDriverHelperPos(skel, "lshoulder");
-    ValVec3 lh;
-    GetJointPosition(&lh, d->lhand);
+    DriverModel* driver_model = new ("drivrmod") DriverModel;
+    memset(driver_model, 0, sizeof(DriverModel));
+    driver_model->wheel = CreateJoint(skel, "wheel", -1);
+    driver_model->lhand = CreateChildJoint(driver_model->wheel, "Lhand", -1);
+    driver_model->rhand = CreateChildJoint(driver_model->wheel, "Rhand", -1);
+    driver_model->hand = CreateJoint(skel, "hand", -1);
+    driver_model->model = mrModelLoad("driver01.mod", 0, 0);
+    driver_model->skel = GetModelBoneSet(driver_model->model);
+    ValVec3 left_shoulder = *(ValVec3*)GetDriverHelperPos(skel, "lshoulder");
+    ValVec3 left_hand;
+    GetJointPosition(&left_hand, driver_model->lhand);
     ValVec3 lmid;
-    MidPoint(&lmid, &lh, &ls);
+    MidPoint(&lmid, &left_hand, &left_shoulder);
     lmid.y -= In(8.0f);
-    ValVec3 rs = *(ValVec3*)GetDriverHelperPos(skel, "rshoulder");
-    ValVec3 rh;
-    GetJointPosition(&rh, d->rhand);
+    ValVec3 right_shoulder = *(ValVec3*)GetDriverHelperPos(skel, "rshoulder");
+    ValVec3 right_hand;
+    GetJointPosition(&right_hand, driver_model->rhand);
     ValVec3 rmid;
-    MidPoint(&rmid, &rh, &rs);
+    MidPoint(&rmid, &right_hand, &right_shoulder);
     rmid.y -= In(8.0f);
     ValVec3 chest;
-    MidPoint(&chest, &ls, &rs);
+    MidPoint(&chest, &left_shoulder, &right_shoulder);
     chest.y -= In(50.0f);
     DBone bones[32];
     int n = 32;
-    CopyBoneSet(d->skel, bones, &n);
-    d->butt.x = rs.x - bones[4].m.origin.x;
-    d->butt.y = rs.y - bones[4].m.origin.y;
-    d->butt.z = rs.z - bones[4].m.origin.z;
-    d->butt.y += In(3.0f);
-    d->body.Identity();
+    CopyBoneSet(driver_model->skel, bones, &n);
+    driver_model->butt.x = right_shoulder.x - bones[4].m.origin.x;
+    driver_model->butt.y = right_shoulder.y - bones[4].m.origin.y;
+    driver_model->butt.z = right_shoulder.z - bones[4].m.origin.z;
+    driver_model->butt.y += In(3.0f);
+    driver_model->body.Identity();
     ValVec3 off;
-    MulVecM(&off, &d->butt, &d->body.basis);
-    d->body.origin.x = d->body.origin.x + off.x;
-    d->body.origin.y = d->body.origin.y + off.y;
-    d->body.origin.z = d->body.origin.z + off.z;
-    d->rest = d->body;
-    GetJointMatrix(&d->wheelMtx, d->wheel);
+    MulVecM(&off, &driver_model->butt, &driver_model->body.basis);
+    driver_model->body.origin.x = driver_model->body.origin.x + off.x;
+    driver_model->body.origin.y = driver_model->body.origin.y + off.y;
+    driver_model->body.origin.z = driver_model->body.origin.z + off.z;
+    driver_model->rest = driver_model->body;
+    GetJointMatrix(&driver_model->wheelMtx, driver_model->wheel);
     DVertDesc verts[7] = {
-        DVertDesc(ls, 1.0f, 1.0f),
+        DVertDesc(left_shoulder, 1.0f, 1.0f),
         DVertDesc(lmid, 1.0f, 1.0f),
-        DVertDesc(lh, 1.0f, 1.0f),
-        DVertDesc(rs, 1.0f, 1.0f),
+        DVertDesc(left_hand, 1.0f, 1.0f),
+        DVertDesc(right_shoulder, 1.0f, 1.0f),
         DVertDesc(rmid, 1.0f, 1.0f),
-        DVertDesc(rh, 1.0f, 1.0f),
+        DVertDesc(right_hand, 1.0f, 1.0f),
         DVertDesc(chest, 1.0f, 1.0f),
     };
     DEdgeDesc edges[6] = {
@@ -317,15 +317,15 @@ DriverModel* CreateDriverModel(const char* name, u8* skel, u8* opt) {
         {4, 5, 0.0f, 0.0f}, {1, 6, -0.5f, 0.1f}, {4, 6, -0.5f, 0.1f},
     };
     DPinDesc pins[5] = {
-        {0, &d->rest, 0}, {2, &d->wheelMtx, 0}, {3, &d->rest, 0}, {5, &d->wheelMtx, 0}, {6, &d->body, 0},
+        {0, &driver_model->rest, 0}, {2, &driver_model->wheelMtx, 0}, {3, &driver_model->rest, 0}, {5, &driver_model->wheelMtx, 0}, {6, &driver_model->body, 0},
     };
     u8* sys = CreatePSysObj(7, 6, 5);
     InitPSys(sys, 7, verts, 6, edges, 5, pins);
-    d->sys = sys;
-    d->fC4 = 0.0f;
-    d->fCC = 0.0f;
-    d->fC8 = 0.0f;
-    return d;
+    driver_model->sys = sys;
+    driver_model->fC4 = 0.0f;
+    driver_model->fCC = 0.0f;
+    driver_model->fC8 = 0.0f;
+    return driver_model;
 }
 
 void FreeDriverModel(DriverModel* p) {
@@ -400,12 +400,12 @@ extern "C" {
 
 void ComputeRiderBonePoses(PlainValMatrix* out, const BVec* pts, const BoneLink* links, int n, const u8* bind, const PlainValMatrix* f) {
     for (int i = 0; i < n; i++) {
-        const BoneLink* p = &links[i];
-        PlainValMatrix* o = &out[p->index];
-        const BRot* b = (const BRot*)(bind + p->index * 0x38);
+        const BoneLink* link = &links[i];
+        PlainValMatrix* bone_pose = &out[link->index];
+        const BRot* bind_rotation = (const BRot*)(bind + link->index * 0x38);
         BVec v;
         const ValVec3* origin = &f->origin;
-        TSub(&v, &pts[p->point], origin);
+        TSub(&v, &pts[link->point], origin);
         {
             f32 x = Dot3(v.x, f->basis.x.x, v.y, f->basis.x.y, v.z, f->basis.x.z);
             f32 y = Dot3(v.x, f->basis.y.x, v.y, f->basis.y.y, v.z, f->basis.y.z);
@@ -414,10 +414,10 @@ void ComputeRiderBonePoses(PlainValMatrix* out, const BVec* pts, const BoneLink*
             v.y = y;
             v.z = z;
         }
-        o->origin = v;
-        if (p->child >= 0) {
+        bone_pose->origin = v;
+        if (link->child >= 0) {
             BVec c;
-            TSub(&c, &pts[p->child], &f->origin);
+            TSub(&c, &pts[link->child], &f->origin);
             {
                 f32 x = Dot3(c.x, f->basis.x.x, c.y, f->basis.x.y, c.z, f->basis.x.z);
                 f32 y = Dot3(c.x, f->basis.y.x, c.y, f->basis.y.y, c.z, f->basis.y.z);
@@ -437,16 +437,16 @@ void ComputeRiderBonePoses(PlainValMatrix* out, const BVec* pts, const BoneLink*
                 m.x.y = d.y * k;
                 m.x.z = d.z * k;
                 BVec axis;
-                PSVECCrossProduct(&b->x, &m.x, &axis);
+                PSVECCrossProduct(&bind_rotation->x, &m.x, &axis);
                 RMat33 r;
                 SetRotVec(r, axis);
-                MulM(&m.x.x, &b->x.x, &r.x.x);
+                MulM(&m.x.x, &bind_rotation->x.x, &r.x.x);
             } else {
                 m.Identity();
             }
-            o->basis = m;
+            bone_pose->basis = m;
         } else {
-            o->basis = *b;
+            bone_pose->basis = *bind_rotation;
         }
     }
 }
@@ -571,21 +571,21 @@ void DrawDriverModel(DriverModel* d, const CarDrawState* car, int show) {
     rm.origin.x = 0.0f;
     rm.origin.y = 0.0f;
     rm.origin.z = 0.0f;
-    PlainValMatrix* pp = pose;
+    PlainValMatrix* bone_pose = pose;
     DBone* bone = bones;
-    for (int k = 0; k < n; bone++, pp++, k++) {
+    for (int k = 0; k < n; bone++, bone_pose++, k++) {
         if (k) {
-            MulM(&pp->basis.x.x, &bone->m.basis.x.x, &rot.x.x);
-            MulVecM(&pp->origin, &bone->m.origin, &rot);
+            MulM(&bone_pose->basis.x.x, &bone->m.basis.x.x, &rot.x.x);
+            MulVecM(&bone_pose->origin, &bone->m.origin, &rot);
         } else {
-            *pp = bone->m;
+            *bone_pose = bone->m;
         }
-        f32 xv = pp->origin.x;
-        pp->origin.x = xv + d->butt.x;
-        f32 yv = pp->origin.y;
-        pp->origin.y = yv + d->butt.y;
-        f32 zv = pp->origin.z;
-        pp->origin.z = zv + d->butt.z;
+        f32 xv = bone_pose->origin.x;
+        bone_pose->origin.x = xv + d->butt.x;
+        f32 yv = bone_pose->origin.y;
+        bone_pose->origin.y = yv + d->butt.y;
+        f32 zv = bone_pose->origin.z;
+        bone_pose->origin.z = zv + d->butt.z;
     }
     f32 z = 2.5f * -car->sway_angle_x;
     z += car->steer_amount * DegToRad(-10.0f);
@@ -605,10 +605,10 @@ void DrawDriverModel(DriverModel* d, const CarDrawState* car, int show) {
         pose[i].origin.y -= root.y;
         pose[i].origin.z -= root.z;
     }
-    s32 r = UpdateBoneTransforms(d->skel, pose, n, 0);
+    s32 bone_command = UpdateBoneTransforms(d->skel, pose, n, 0);
     m2 = m;
     OffsetOrigin(&m2, &root);
-    DrawModelMasked(d->model, &m2, r, -1);
+    DrawModelMasked(d->model, &m2, bone_command, -1);
 }
 
 }  // extern "C"

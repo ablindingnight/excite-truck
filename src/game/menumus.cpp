@@ -25,11 +25,11 @@ void InitTrackMusic(void);
 void ShutdownTrackMusic(void);
 void ResetTrackMusic(void);
 u8 HasTrackMusic(void);
-void UpdateTrackMusic(int a);
+void UpdateTrackMusic(int muted);
 }  // extern "C"
 extern "C" {
 int IsArenaDone(void);   // race over
-void LoadSoundPackage(const char* name);
+void LoadSoundPackage(const char* package);
 }
 
 extern "C" Sound2D* CreateSound2D(const char* name, int flags);

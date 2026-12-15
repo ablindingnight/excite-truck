@@ -36,11 +36,11 @@ void ClearAlarmEvents(void) { gAlarmEventCount = 0; }
 void ProcessAlarmEvents(void) {
     s32 now = gPhysicsFrame;
     while (gAlarmEventCount > 0) {
-        AlarmEvent* e = gAlarmEvents;
-        if (now < e->time) {
+        AlarmEvent* event = gAlarmEvents;
+        if (now < event->time) {
             break;
         }
-        e->fn(e->a, e->b, e->c);
+        event->fn(event->a, event->b, event->c);
         gAlarmEventCount--;
         for (int i = 0; i < gAlarmEventCount; i++) {
             gAlarmEvents[i] = gAlarmEvents[i + 1];

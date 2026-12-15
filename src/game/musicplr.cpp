@@ -24,7 +24,7 @@ void RemoveOptionCallback(int handle, void (*cb)(void));
 void RegisterBackgroundTask(void (*fn)(void), const char* name);
 void RemoveBackgroundFunction(void (*fn)(void));
 Sound2D* CreateSound2DInPlace(const char* name, int cls, void* mem, int size);
-void DestroyGameSound(GameSound* s);
+void DestroyGameSound(GameSound* sound);
 }
 
 
@@ -181,7 +181,7 @@ void ReleaseMusicPlayer(void) {
 
 f32 GetMenuMusicVolume(void) { return gMenuMusicVolume; }
 
-void SetMusicPlayerVolume(f32 v) { gMenuMusicVolume = v; }
+void SetMusicPlayerVolume(f32 volume) { gMenuMusicVolume = volume; }
 
 void PlayMusicTrack(void) {
     DebugPrint("music: play!");

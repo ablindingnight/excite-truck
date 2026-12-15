@@ -115,11 +115,11 @@ void CalculateCatchupValues(s32 n) {
     // The four settings are blended as an array of floats: a counted-down loop the compiler unrolls.
     const f32* lo = (const f32*)&tbl[lvl];
     f32 t = frac;
-    f32* d = (f32*)&gCatchupSettings;
+    f32* setting = (f32*)&gCatchupSettings;
     int k = 4;
     while (k--) {
         const f32 value = lo[0] + t * (lo[4] - lo[0]);
-        *d++ = value;
+        *setting++ = value;
         lo++;
     }
     int cnt = Round(gCatchupSettings.compare);

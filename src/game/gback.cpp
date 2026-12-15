@@ -111,11 +111,11 @@ void InitializeBackgroundTracker(Background* bg) {
         while (n->next) {
             n = n->next;
         }
-        BackNode* m = (BackNode*)operator new(sizeof(BackNode), "gBack tracker");
-        n->next = m;
-        m->bg = bg;
-        m->refs = 1;
-        m->next = 0;
+        BackNode* new_node = (BackNode*)operator new(sizeof(BackNode), "gBack tracker");
+        n->next = new_node;
+        new_node->bg = bg;
+        new_node->refs = 1;
+        new_node->next = 0;
     }
 }
 
@@ -145,25 +145,25 @@ void SaveBackgroundState(Background* bg) {
 
 // Restores the remembered state into bg.
 void RestoreBackgroundState(Background* bg) {
-    const Background* c = &gSavedBackground;
-    bg->mtx = c->mtx;
-    bg->color = c->color;
-    bg->tint = c->tint;
-    bg->dist = c->dist;
-    bg->texScale = c->texScale;
-    bg->width = c->width;
-    bg->height = c->height;
-    bg->spin = c->spin;
-    *(f32*)bg->pad90 = *(f32*)c->pad90;
-    bg->vx = c->vx;
-    bg->vy = c->vy;
-    bg->spins = c->spins;
-    bg->drifts = c->drifts;
-    bg->driftLimit = c->driftLimit;
-    bg->spinJitter = c->spinJitter;
-    bg->spinMax = c->spinMax;
-    bg->driftJitter = c->driftJitter;
-    bg->driftMax = c->driftMax;
+    const Background* saved = &gSavedBackground;
+    bg->mtx = saved->mtx;
+    bg->color = saved->color;
+    bg->tint = saved->tint;
+    bg->dist = saved->dist;
+    bg->texScale = saved->texScale;
+    bg->width = saved->width;
+    bg->height = saved->height;
+    bg->spin = saved->spin;
+    *(f32*)bg->pad90 = *(f32*)saved->pad90;
+    bg->vx = saved->vx;
+    bg->vy = saved->vy;
+    bg->spins = saved->spins;
+    bg->drifts = saved->drifts;
+    bg->driftLimit = saved->driftLimit;
+    bg->spinJitter = saved->spinJitter;
+    bg->spinMax = saved->spinMax;
+    bg->driftJitter = saved->driftJitter;
+    bg->driftMax = saved->driftMax;
 }
 
 Background* CreateBackgroundWithTexture(const char* tex, u8 spins, u8 drifts, s32 texScale, f32 dist) {
@@ -248,12 +248,12 @@ void DrawBackgroundLayer(Background* bg) {
     verts[2] = CreateUIVertex(color, -w, -h, dist, 0.0f, scale);
     verts[3] = CreateUIVertex(color, w, -h, dist, scale, scale);
     u16 idx[6] = {0, 1, 3, 0, 3, 2};
-    PlainValMatrix cm;
+    PlainValMatrix camera_matrix;
     PlainValMatrix m = bg->mtx;
     const PlainValMatrix* in = &m;
-    PlainValMatrix* out = &cm;
+    PlainValMatrix* out = &camera_matrix;
     TransformCameraSpaceMatrix(out, in);
-    BeginTexturedDrawWithMatrix(bg->tex, &cm);
+    BeginTexturedDrawWithMatrix(bg->tex, &camera_matrix);
     mrDrawIndexedColorTriangles(verts, 4, idx, 6);
     EndTexturedDraw();
 }
@@ -327,14 +327,14 @@ void UpdateBackgroundMatrix(Background* bg, f32 dt) {
         ApplyEulerAngles(&r, &turn);
         Mat3Mul(&bg->mtx.basis, &bg->mtx.basis, &r);
     }
-    ValVec3 v;
-    v.x = bg->vx * dt;
-    v.y = bg->vy * dt;
-    v.z = 0.0f;
+    ValVec3 drift;
+    drift.x = bg->vx * dt;
+    drift.y = bg->vy * dt;
+    drift.z = 0.0f;
     if (bg->drifts) {
-        bg->mtx.origin.x += v.x;
-        bg->mtx.origin.y += v.y;
-        bg->mtx.origin.z += v.z;
+        bg->mtx.origin.x += drift.x;
+        bg->mtx.origin.y += drift.y;
+        bg->mtx.origin.z += drift.z;
     }
     Orthonormalize(&bg->mtx.basis);
 }

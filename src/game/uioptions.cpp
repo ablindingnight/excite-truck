@@ -36,16 +36,16 @@ void* operator new[](size_t size, const char* tag);
 
 // Retail-proven cast (user 2026-11-16: genuine, spelling unproven): same form as tunemenu's Slider (see the aids audit note there); union locals and
 // the MenuItem(n, v, MenuRange) constructor both give 99.82, the cast on the parameters is exact.
-static inline MenuItem VolumeItem(const char* n, f32* v, f32 lo, f32 hi) {
-    return MenuItem(n, 9, v, *(int*)&lo, *(int*)&hi);
+static inline MenuItem VolumeItem(const char* label, f32* volume, f32 lo, f32 hi) {
+    return MenuItem(label, 9, volume, *(int*)&lo, *(int*)&hi);
 }
 
 void IdentClearSlot(void);
 
 extern "C" {
 int IsChallengePathDone(int a);
-int UIGroupIsVisible(int sound);
-void UIEnableGroup(int sound);
+int UIGroupIsVisible(int group);
+void UIEnableGroup(int group);
 int ShowYesNoDialogSimple(const char* head, const char* body, int a);
 void EditDefaultPlayerName(int slot);
 void ShowSoundOptions(void);
@@ -90,24 +90,24 @@ struct OptValues {
 // A choice list drawn with its own font (the aspect ratio).
 class VideoList : public MenuState {
 public:
-    VideoList(s32* v, const char* s, ...) {
+    VideoList(s32* selection, const char* label, ...) {
         va_list ap;
         int i;
         font = gTextGetFont("uifnt_o.gtx");
         dirty = 0;
-        va_start(ap, s);
+        va_start(ap, label);
         count = 0;
         do {
             count++;
         } while (va_arg(ap, const char*));
         strs = new ("VideoListCustom") const char*[count];
-        va_start(ap, s);
+        va_start(ap, label);
         i = 0;
         do {
-            strs[i++] = s;
-            s = va_arg(ap, const char*);
-        } while (s);
-        value = v;
+            strs[i++] = label;
+            label = va_arg(ap, const char*);
+        } while (label);
+        value = selection;
     }
     virtual ~VideoList(void) {
         delete[] strs;
@@ -137,22 +137,22 @@ public:
 // A list of localized choices for one value.
 class ChoiceList : public MenuWidget {
 public:
-    ChoiceList(s32* v, const char* s, ...) {
+    ChoiceList(s32* selection, const char* label, ...) {
         va_list ap;
         int i;
-        va_start(ap, s);
+        va_start(ap, label);
         count = 0;
         do {
             count++;
         } while (va_arg(ap, const char*));
         strs = new ("StringMultiCustom") const char*[count];
-        va_start(ap, s);
+        va_start(ap, label);
         i = 0;
         do {
-            strs[i++] = s;
-            s = va_arg(ap, const char*);
-        } while (s);
-        value = v;
+            strs[i++] = label;
+            label = va_arg(ap, const char*);
+        } while (label);
+        value = selection;
     }
     virtual ~ChoiceList(void) { delete[] strs; }
     virtual void Prev(void) { *value = (count + *value - 1) % count; }
@@ -169,23 +169,23 @@ public:
 // A choice list whose visible length can be cut down (the track music list).
 class ChoiceListVar : public MenuWidget {
 public:
-    ChoiceListVar(s32* v, const char* s, ...) {
+    ChoiceListVar(s32* selection, const char* label, ...) {
         va_list ap;
         int i;
-        va_start(ap, s);
+        va_start(ap, label);
         count = 0;
         do {
             count++;
         } while (va_arg(ap, const char*));
         strs = new ("StringMultiCustom") const char*[count];
-        va_start(ap, s);
+        va_start(ap, label);
         i = 0;
         do {
-            strs[i++] = s;
-            s = va_arg(ap, const char*);
-        } while (s);
+            strs[i++] = label;
+            label = va_arg(ap, const char*);
+        } while (label);
         total = count;
-        value = v;
+        value = selection;
     }
     virtual ~ChoiceListVar(void) { delete[] strs; }
     virtual void Prev(void) { *value = (count + *value - 1) % count; }
@@ -352,8 +352,8 @@ public:
 // The race music caption: hides the track music choice while custom soundtracks are off.
 class TrackCaption : public MenuState {
 public:
-    TrackCaption(ChoiceListVar* l) {
-        list = l;
+    TrackCaption(ChoiceListVar* choices) {
+        list = choices;
         enabled = 1;
     }
     virtual void Enter(void) {
@@ -550,15 +550,15 @@ int ConfirmTrackMusicChange(int) {
     return 1;
 }
 
-void ApplyOptionValues(const OptValues* v, int force) {
-    SetEffectsVolume(v->sfx);
-    SetMusicPlayerVolume(v->music);
-    if (force || v->aspect != v->aspectOld) {
-        DebugPrint("WSM: %d", v->aspect);
-        SetDisplayType(v->aspect);
+void ApplyOptionValues(const OptValues* settings, int force) {
+    SetEffectsVolume(settings->sfx);
+    SetMusicPlayerVolume(settings->music);
+    if (force || settings->aspect != settings->aspectOld) {
+        DebugPrint("WSM: %d", settings->aspect);
+        SetDisplayType(settings->aspect);
     }
-    if (force || v->audio != v->audioOld) {
-        MixerSetSoundMode(v->audio);
+    if (force || settings->audio != settings->audioOld) {
+        MixerSetSoundMode(settings->audio);
     }
 }
 

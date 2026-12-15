@@ -97,15 +97,15 @@ extern "C" {
 int ValidateArenaBoundPoints(ValueNode* node) {
     char buf[0x10];
     int i = 0;
-    const char* v;
+    const char* point_text;
     do {
         sprintf(buf, "bound%d", i++);
-        v = node->GetString(buf, 0);
-    } while (v && i < 10000);
+        point_text = node->GetString(buf, 0);
+    } while (point_text && i < 10000);
     if (i > 0x400) {
         DebugPrint("WARNING: ARENA_BOUND_MAX_POINTS is %d, table %s has %d points!", 0x400, node->GetName(), i);
     }
-    if (v) {
+    if (point_text) {
         DebugPrint("WARNING: More than 10000 points in bound table %s!!!! Are you insane?!?!?!", node->GetName());
     }
     return i;
@@ -114,31 +114,31 @@ int ValidateArenaBoundPoints(ValueNode* node) {
 Bound* ParseBoundPoints(ValueNode* node) {
     char buf[0x10];
     s32 cnt = ValidateArenaBoundPoints(node);
-    Bound* b = NewBound(cnt);
-    BoundPt* p = b->pts;
+    Bound* bound = NewBound(cnt);
+    BoundPt* point = bound->pts;
     int i = 0;
-    const char* v;
+    const char* point_text;
     do {
         sprintf(buf, "bound%d", i);
-        v = node->GetString(buf, 0);
-        if (v) {
-            if (sscanf(v, "%f, %f", &p->x, &p->y) == 2) {
-                p++;
+        point_text = node->GetString(buf, 0);
+        if (point_text) {
+            if (sscanf(point_text, "%f, %f", &point->x, &point->y) == 2) {
+                point++;
                 i++;
             } else {
-                DebugPrint("arenabnd: table \"%s\": bad scan on \"%s\"", node->GetName(), v);
+                DebugPrint("arenabnd: table \"%s\": bad scan on \"%s\"", node->GetName(), point_text);
                 break;
             }
         }
-    } while (v);
+    } while (point_text);
     if (i < 3) {
-        DebugPrint("arenabnd: table \"%s\": emptying bound, only had %d verts", node->GetName(), b->n);
+        DebugPrint("arenabnd: table \"%s\": emptying bound, only had %d verts", node->GetName(), bound->n);
         i = 0;
     }
-    ShrinkStackBlock(b, BoundBytes(b->n) - BoundBytes(i));
-    b->cap = i;
-    b->n = i;
-    return b;
+    ShrinkStackBlock(bound, BoundBytes(bound->n) - BoundBytes(i));
+    bound->cap = i;
+    bound->n = i;
+    return bound;
 }
 
 int IsPointInBound(const Bound* b, f32 x, f32 y);
@@ -146,52 +146,52 @@ int IsPointInBound(const Bound* b, f32 x, f32 y);
 int IsCarInBound(CarBody* car, Bound* b) { return IsPointInBound(b, car->mtx.pos.x, car->mtx.pos.z); }
 
 int IsPointInBound(const Bound* b, f32 x, f32 y) {
-    const BoundPt* p = b->pts;
+    const BoundPt* from_point = b->pts;
     int n = b->n;
-    int c = 0;
-    for (int i = 0; i < n; p++, i++) {
-        const BoundPt* q = &b->pts[(i + 1) % n];
-        bool up = p->y < q->y;
+    int crossings = 0;
+    for (int i = 0; i < n; from_point++, i++) {
+        const BoundPt* to_point = &b->pts[(i + 1) % n];
+        bool up = from_point->y < to_point->y;
         if (up) {
-            if (y < p->y || y > q->y) {
+            if (y < from_point->y || y > to_point->y) {
                 continue;
             }
         } else {
-            if (y < q->y || y > p->y) {
+            if (y < to_point->y || y > from_point->y) {
                 continue;
             }
         }
         {
             V2 e;
-            e.x = q->x - p->x;
-            e.y = q->y - p->y;
+            e.x = to_point->x - from_point->x;
+            e.y = to_point->y - from_point->y;
             const f32 perp_x = e.y;
             e.y = -e.x;
             e.x = perp_x;
-            V2C a(x - p->x, y - p->y);
+            V2C a(x - from_point->x, y - from_point->y);
             const f32 side = e.y;
             if ((e.x * a.x + side * a.y < 0.0f) == up) {
-                c++;
+                crossings++;
             }
         }
     }
-    return c & 1;
+    return crossings & 1;
 }
 
 V2 CalculateBoundCenter(const Bound* b) {
     V2C lo;
     V2C hi;
-    const BoundPt* p = &b->pts[1];
+    const BoundPt* point = &b->pts[1];
     hi.x = b->pts[0].x;
     hi.y = b->pts[0].y;
     lo.x = b->pts[0].x;
     lo.y = b->pts[0].y;
     int limit = b->n;
-    for (int i = 1; i < limit; i++, p++) {
-        lo.x = MinF(p->x, lo.x);
-        lo.y = MinF(p->y, lo.y);
-        hi.x = MaxF(p->x, hi.x);
-        hi.y = MaxF(p->y, hi.y);
+    for (int i = 1; i < limit; i++, point++) {
+        lo.x = MinF(point->x, lo.x);
+        lo.y = MinF(point->y, lo.y);
+        hi.x = MaxF(point->x, hi.x);
+        hi.y = MaxF(point->y, hi.y);
     }
     return V2C(Lerp(lo.x, hi.x, 0.5f), Lerp(lo.y, hi.y, 0.5f));
 }

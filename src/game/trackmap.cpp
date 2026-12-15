@@ -55,12 +55,12 @@ struct Vec3Storage : public Vec3 {
 struct CenterLine;
 extern "C" {
 void GetStartLine(Vec2* pos, Vec2* dir);
-int CreateRenderTargetTexture(int w, int h, int a, int b);
+int CreateRenderTargetTexture(int w, int h, int unused, int flags);
 Mtx34* GetViewCamera(int player);
 RaceCarRec* GetRaceCarRec(int index);
 CamRec* GetCameraRec(int player);
-ILPos convert_meters_to_ilpos(LineFollower* f, f32 m);  // idealline: returns the ILPos by value
-void SetUIVertex(Vertex* v, u32 color, f32 x, f32 y, f32 z, f32 u, f32 w);
+ILPos convert_meters_to_ilpos(LineFollower* follower, f32 distance);  // idealline: returns the ILPos by value
+void SetUIVertex(Vertex* vertex, u32 color, f32 x, f32 y, f32 z, f32 u, f32 w);
 PathSet* GetRacingLines(void);
 void SetGxAlphaUpdate(int pass);
 void mrClearColorAndDepth(u32 color);
@@ -123,12 +123,12 @@ public:
         art = 0;
         part = -1;
     }
-    int Set(const Vec2* p, gArtSet* a, int pt) {
+    int Set(const Vec2* position, gArtSet* marker_art, int picture) {
         if (!active) {
-            art = a;
-            part = pt;
-            pos.x = p->x;
-            pos.y = p->y;
+            art = marker_art;
+            part = picture;
+            pos.x = position->x;
+            pos.y = position->y;
             active = 1;
             return 1;
         }
@@ -300,8 +300,8 @@ void fn_8001A1F0(void) {}
 
 
 // Name unproven: consumed map texture projection; parameter order unproven (hs after value numbers it below value; origin.y read through the map pointer inside, found by TC block-1 helper).
-static inline f32 MapTextureV(f32 one, f32 half, f32 value, f32 hs, const TrackMap* m, f32 texSize) {
-    return one - (half + hs * value) + m->origin.y / texSize;
+static inline f32 MapTextureV(f32 one, f32 half, f32 value, f32 hs, const TrackMap* map, f32 texSize) {
+    return one - (half + hs * value) + map->origin.y / texSize;
 }
 
 // Name unproven: initialize the real right row via its first float member.
@@ -370,15 +370,15 @@ static inline void DrawPlacedMarkers(PlainValMatrix* basis, f32 x, f32 y, f32 w,
 }
 
 // Name unproven: project and draw the actual final start/finish marker.
-static inline void DrawFinalMarker(SFMarker* m, PlainValMatrix* basis, const Vec2& tp, f32 centerX, f32 centerY, f32 w, f32 radius, f32& mx) {
+static inline void DrawFinalMarker(SFMarker* marker, PlainValMatrix* basis, const Vec2& tp, f32 centerX, f32 centerY, f32 w, f32 radius, f32& mx) {
     Vec2 delta;
     Vec2 c;
     Vec3 rel;
     c.x = centerX;
     c.y = centerY;
     f32 rx;
-    f32 ry = m->pos.y - basis->origin.y;
-    mx = m->pos.x;
+    f32 ry = marker->pos.y - basis->origin.y;
+    mx = marker->pos.x;
     rx = mx - basis->origin.x;
     f32 z = 0.0f;
     SetVec(&rel, rx, ry, z);
@@ -394,23 +394,23 @@ static inline void DrawFinalMarker(SFMarker* m, PlainValMatrix* basis, const Vec
         f32 size;
         f32 fade;
         f32 a;
-        delta.x = tp.x - m->pos.x;
-        delta.y = tp.y - m->pos.y;
-        size = GetPictureWidth(m->art, 0);
+        delta.x = tp.x - marker->pos.x;
+        delta.y = tp.y - marker->pos.y;
+        size = GetPictureWidth(marker->art, 0);
         fade = Ease(1.0f - PSVECDotProduct(&rel, &rel) / ((w / 2.0f) * (w / 2.0f)));
         a = 255.0f * fade;
-        DrawRotatedPicture(m->art, 0, ARGB((int)(a < 0.0f ? a - 0.5f : 0.5f + a), 0xFF, 0xFF, 0xFF),
-                    c.x + rel.x, c.y + rel.y, 0.0f, size, size, m->angle + m->unk10);
+        DrawRotatedPicture(marker->art, 0, ARGB((int)(a < 0.0f ? a - 0.5f : 0.5f + a), 0xFF, 0xFF, 0xFF),
+                    c.x + rel.x, c.y + rel.y, 0.0f, size, size, marker->angle + marker->unk10);
     }
 }
 
 // Name unproven: draw the viewing truck's own icon at the map centre.
-static inline void DrawSelfIcon(TruckDraw* d, int view, f32 x, f32 y, f32 w, f32 h) {
-    int part = view == d->self ? 1 : 3;
-    f32 size = GetPictureWidth(d->art, part);
+static inline void DrawSelfIcon(TruckDraw* truck_draw, int view, f32 x, f32 y, f32 w, f32 h) {
+    int part = view == truck_draw->self ? 1 : 3;
+    f32 size = GetPictureWidth(truck_draw->art, part);
     f32 one = 1.0f;
     size = one * size;  // retail keeps the 1.0f multiply (fmuls after the call)
-    DrawRotatedPicture(d->art, part, -1, x + w / 2.0f, y - h / 2.0f, 0.0f, size, size, d->icons[view].angle);
+    DrawRotatedPicture(truck_draw->art, part, -1, x + w / 2.0f, y - h / 2.0f, 0.0f, size, size, truck_draw->icons[view].angle);
 }
 
 void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
@@ -611,11 +611,11 @@ void ResetTrackMapMarker(int index) { gTrackMapMarkers[index].Reset(); }
 // block in aicar UpdateAiLineState and LineFollower::Locate).
 // Squared length (name unproven): retail evaluates the squares inside an inline, which is what orders them
 // against the caller's other float work.
-static inline void NodeAt(const IdealPoint* n, f32 t, Vec2* p, Vec2* d) {
-    p->x = Lerp(n->pos.x, n->next->pos.x, t);
-    p->y = Lerp(n->pos.y, n->next->pos.y, t);
-    d->x = Lerp(n->dir.x, n->next->dir.x, t);
-    d->y = Lerp(n->dir.y, n->next->dir.y, t);
+static inline void NodeAt(const IdealPoint* segment, f32 t, Vec2* position, Vec2* direction) {
+    position->x = Lerp(segment->pos.x, segment->next->pos.x, t);
+    position->y = Lerp(segment->pos.y, segment->next->pos.y, t);
+    direction->x = Lerp(segment->dir.x, segment->next->dir.x, t);
+    direction->y = Lerp(segment->dir.y, segment->next->dir.y, t);
 }
 
 void DrawIdealLineStrip(int index, f32 width) {
