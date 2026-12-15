@@ -559,15 +559,15 @@ static inline u32 RelativeIdealPosition(const IdealFollower* follower, CenterLin
 f32 CalculateTimeDifference(const IdealFollower* follower, const IdealFollower* other_follower) {
     IdealPoint* own;
     IdealPoint* theirs;
-    const struct { CenterLine* value; } line = {follower->line};
+    CenterLine* line = follower->GetLine();
     f32 b;
-    if (!line.value || !(theirs = other_follower->il.seg) || !(own = follower->il.seg) || other_follower->times.n != follower->times.n) {
+    if (!line || !(theirs = other_follower->il.seg) || !(own = follower->il.seg) || other_follower->times.n != follower->times.n) {
         return 0.0f;
     }
     s32 n = follower->times.n;
     bool same = own == theirs;
     int back = same ? -2 : -1;
-    int i = (((s32)RelativeIdealPosition(follower, line.value, own->ilpos) >> 16) + (n + back)) % n;
+    int i = (((s32)RelativeIdealPosition(follower, line, own->ilpos) >> 16) + (n + back)) % n;
     int j = (i + 1) % n;
     f32 a = Lerp(other_follower->times.data[i], other_follower->times.data[j], follower->il.t);
     if (same) {

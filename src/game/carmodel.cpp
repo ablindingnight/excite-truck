@@ -448,7 +448,7 @@ void DrawCarBoneSurfs(CarModel* m) {
         bone_surface = &m->boneSurfs[i];
         u32 mask = m->car->model_flags & bone_surface->mask;
         BoneArg arg;
-        arg.a = m->color;
+        arg.a = m->GetColor();
         arg.b = lbl_8055EBC0;
         if (FAbs(m->car->damage[0]) <= __float_epsilon[0]) {
             MarkBoneMgrDirty();

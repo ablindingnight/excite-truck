@@ -1740,6 +1740,7 @@ struct StreamSlot {
 };
 
 struct StreamBuf {
+    StreamSlot* Slots(void) { return slots; }  // name unproven
     s32 size;             // offset 0x0
     StreamSlot slots[2];  // offset 0x4
     s32 total;            // offset 0x24
@@ -1767,7 +1768,7 @@ extern "C" StreamBuf* CreateResourceStreamBuf(s32 size) {
 }
 
 extern "C" void FreeResourceStreamBuf(StreamBuf* stream) {
-    StreamSlot* slot = stream->slots;
+    StreamSlot* slot = stream->Slots();
     int i;
     for (i = 0; i < 2; i++, slot++) {
         if (slot->res) {
@@ -1809,10 +1810,8 @@ extern "C" s32 GetStreamBufPosition(StreamBuf* stream) { return stream->pos; }
 
 extern "C" void UpdateStreamBuf(StreamBuf* stream) {
     StreamSlot* s;
-    const struct {
-        StreamSlot* first;
-    } slots = {stream->slots};
-    s = slots.first;
+    StreamSlot* slots = stream->Slots();
+    s = slots;
     s32 streamEnd = stream->pos;
     for (int i = 0; i < 2; i++, s++) {
         if (s->state) {
@@ -1825,7 +1824,7 @@ extern "C" void UpdateStreamBuf(StreamBuf* stream) {
             }
         }
     }
-    s = slots.first;
+    s = slots;
     for (int i = 0; i < 2; i++, s++) {
         if ((s->state == 0 && s->res) || (s->state == 2 && s->pos + stream->size < stream->pos)) {
             s32 start;

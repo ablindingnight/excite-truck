@@ -20,6 +20,7 @@ public:
         }
     }
 
+    CenterLine* GetLine(void) const { return line; }  // name unproven
     void Clear(void);
     void Init(void);
     int Update(V2* position);

@@ -455,9 +455,9 @@ static inline int Dim(u32 c) {
 void CarChunks::InitColors(void) {
     int i;
     for (i = 0; CarAt(i) != 0; i++) {
-        const struct { u32 value; } full = {(u32)CarAt(i)->color};
-        colors[i].dim = ARGB(0xFF, Dim(full.value >> 16), Dim(full.value >> 8), Dim(full.value));
-        colors[i].full = full.value;
+        const u32 full = CarAt(i)->GetColor();
+        colors[i].dim = ARGB(0xFF, Dim(full >> 16), Dim(full >> 8), Dim(full));
+        colors[i].full = full;
     }
 }
 

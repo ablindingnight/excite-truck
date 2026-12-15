@@ -94,6 +94,7 @@ public:
     Gauge fuel;             // offset 0x330
     Gauge volts;            // offset 0x384
     NeedleSlider speedoSlider;    // offset 0x3D8
+    u32 GetColor(void) const { return color; }  // name unproven
     s32 color;              // offset 0x3EC
     struct XraySusp* xraySusp;  // offset 0x3F0
     u8 drawWheel;           // offset 0x3F4

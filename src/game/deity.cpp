@@ -1242,7 +1242,7 @@ void ResetLineFollowerPosition(int car_index) {
     IdealPoint* best;
     if (c->ideal.seg) {
         u32 want = c->ideal.seg->ilpos;
-        IdealPoint* p = l->line->points;
+        IdealPoint* p = l->GetLine()->points;
         struct { IdealPoint* point; } start = { p };
         s32 bestD = 0x7FFFFFFF;
         best = 0;

@@ -760,7 +760,6 @@ int CompareGroupEntries(const GroupEntry* a, const GroupEntry* b) {
 
 }  // extern "C"
 
-static inline PathEvent* EventAt(CountryScreen* screen, int i) { return &screen->list->data[i]; }
 
 // Fills the five course rows of the selected location.
 void CountryScreen::Refresh(void) {
@@ -769,13 +768,13 @@ void CountryScreen::Refresh(void) {
     int i;
     int k;
     sel = UIGetMenuIndex();
-    group = groups.data[sel].name;
+    group = groups[sel].name;
     memset(slots, 0, 5 * sizeof(CourseSlot));
     for (k = 0; k < 5; k++) {
         slots[k].open = 1;
     }
-    for (i = 0; i < list->count; i++) {
-        e = EventAt(this, i);
+    for (i = 0; i < list->Count(); i++) {
+        e = list->At(i);
         if (!strcasecmp(group, e->track)) {
             CourseSlot* c = &slots[e->index];
             SafeStrCopy(c->name, e->bracket, 50);
