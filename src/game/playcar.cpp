@@ -113,11 +113,11 @@ s32 gHybridDriverCount;
 f32 lbl_8055E51C;
 u8 gDriverWarningShown;
 u8 lbl_8055E521;
-u8 gPlayerStuckDetectionEnabled;
+u8 lbl_8055E522;
 u8 gShowDriverWarnings;
 s32 gRecordedFrameCount;
 u8 gForceAiDriver;
-u8 gForcePlayerDriver;
+u8 lbl_8055E529;
 u8 gDisableLowSpeedSteeringAssist;
 u8 gAirliftEnabled;
 u8 gAirliftHeld;
@@ -325,9 +325,9 @@ SpringCar* BuildLocalPlayerCar(void) {
     u8* hyb;
     RaceOpts* prof = GetPhysicsRaceOpts();
     u32 ctl = GetGameMode()->PlayerController();
-    gPlayerStuckDetectionEnabled = (prof->type >> 8) & 1;
+    lbl_8055E522 = (prof->type >> 8) & 1;
     if (prof->type == kEventCrush) {
-        gPlayerStuckDetectionEnabled = 0;
+        lbl_8055E522 = 0;
     }
     if (!ctl) {
         if (prof->type & kEventRaceFlag) {
@@ -603,7 +603,7 @@ static inline void SetV44(Recorder* r, int v) { CurPkt(r)->v44 = v; }
 static inline void SetV48(Recorder* r, int v) { CurPkt(r)->v48 = v; }
 
 extern f32 gPhysicsTime;  // race time
-extern u8 gForcePlayerDriver;
+extern u8 lbl_8055E529;
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
 extern "C" {
@@ -655,7 +655,7 @@ void HybridDriver::v48(void) {
     if (body->airborne) {
         this->rec->PushTiltHistory();
     }
-    if (!gForcePlayerDriver) {
+    if (!lbl_8055E529) {
         bool late = gPhysicsTime - body->f26D8 < 0.4f;
         if (info->mode == 3 || gForceAiDriver || OptPaTest() || late) {
             SwitchActiveDriver(this, ai);
@@ -717,7 +717,7 @@ void HybridDriver::v48(void) {
             f30 = Mph(40.0f) + (dist - kSix * Mph(40.0f));
         }
     }
-    if (IsChalListOpen() || !gPlayerStuckDetectionEnabled) {
+    if (IsChalListOpen() || !lbl_8055E522) {
         f2C = now;
         f34 = 1;
     }
