@@ -167,7 +167,7 @@ struct TrailerDamageOut {
 
 // PROVISIONAL: accessor name/ownership for the real attachment input.
 static inline f32 TrailerAttachmentValue(const CarBody& body) {
-    return body.f2694;
+    return body.display_damage;
 }
 
 // Per-player packet row (0xE0), matching the exact dmginfo caller's DmgPlayer layout.
@@ -213,10 +213,10 @@ void FillTrailerDamageEntries(TrailerEntries* r) {
                 }
                 e->damage[0].id = id;
                 e->damage[0].age = 0.5f;
-                e->damage[0].x8 = t->f2690;
+                e->damage[0].x8 = t->damage;
                 e->damage[0].xC = TrailerAttachmentValue(*t);
                 e->damage[0].amount = e->damage[0].x8 - e->damage[0].xC;
-                e->damage[0].x14 = t->a268C;
+                e->damage[0].x14 = t->damage_state;
             }
         }
     }

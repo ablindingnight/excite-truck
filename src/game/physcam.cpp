@@ -353,7 +353,7 @@ int find_best_region(CarBody* car, int type) {
         IdealFollower* track = ((DeityCar*)car->src)->Ideal();
         f32* heading = &gCamRegionLongitude;
         if (IsPhysicsPacketPlayback()) {
-            ILPos pos = fn_80136414(track, car->f2678);
+            ILPos pos = fn_80136414(track, car->ilpos);
             *heading = pos.seg->dist + pos.seg->len * pos.t;
         } else {
             ILPos pos = fn_80136414(track, GetAbsoluteIlpos(track, &track->il));
@@ -559,9 +559,9 @@ void UpdateTvCamera(int mode, CamRec* r) {
         if (mode == 11) {
             idx = find_best_region(r->car, group);
             if (idx >= 0) {
-                r->w14C = idx;
-                if (idx != r->w150) {
-                    r->w150 = idx;
+                r->region_index = idx;
+                if (idx != r->last_region_index) {
+                    r->last_region_index = idx;
                     RegionSphere* rs = &gCamRegionSpheres[idx];
                     fresh = 1;
                     r->tvCameraIndex = rs->cameras[RandomIntInRange(6, 0, rs->cameraCount)];
@@ -627,11 +627,11 @@ void UpdateTvCamera(int mode, CamRec* r) {
             }
             if (tv->flags & kTvCamShakey) {
                 UpdateCamShake((u8*)&r->shakeState, GetMilliseconds(), IsPhysicsPaused());
-                ApplyCamShake((u8*)&r->shakeState, (f32*)&r->v4C, (f32*)&r->carFrame.origin, (f32*)&r->carVel);
+                ApplyCamShake((u8*)&r->shakeState, (f32*)&r->look_at, (f32*)&r->carFrame.origin, (f32*)&r->carVel);
             } else {
-                r->v4C.x = r->carFrame.origin.x;
-                r->v4C.y = r->carFrame.origin.y;
-                r->v4C.z = r->carFrame.origin.z;
+                r->look_at.x = r->carFrame.origin.x;
+                r->look_at.y = r->carFrame.origin.y;
+                r->look_at.z = r->carFrame.origin.z;
             }
             if (tv->flags & kTvCamFunkyFov) {
                 UpdateFunkyFov((u8*)&r->funkyFov, GetMilliseconds(), IsPhysicsPaused(), fresh, r->fov);
@@ -694,7 +694,7 @@ void UpdateTvCamera(int mode, CamRec* r) {
             }
             gLastTvCameraType = tv->type;
             if (tv->flags & kTvCamFunkyFov) {
-                CalculateEasedPosition((u8*)&r->funkyFov, (f32*)&r->pose.origin, (f32*)&r->pose.origin, (f32*)&r->pose.basis.z.x, (f32*)&r->v4C);
+                CalculateEasedPosition((u8*)&r->funkyFov, (f32*)&r->pose.origin, (f32*)&r->pose.origin, (f32*)&r->pose.basis.z.x, (f32*)&r->look_at);
             }
             if (tv->flags & kTvCamRumble) {
                 UpdateCameraRumble((u8*)&r->link, IsPhysicsPaused(), (f32*)&r->pose, (u8*)tv, r->car);
@@ -706,7 +706,7 @@ void UpdateTvCamera(int mode, CamRec* r) {
                 d[2] = r->carFrame.origin.z - r->pose.origin.z;
                 f32 focus = PSVECDotProduct((const Vec*)d, &r->pose.basis.z);
                 focus = gCamFocusDistance < 0.0f ? focus : gCamFocusDistance;
-                r->f1A0 = focus > 5.0f ? focus : 5.0f;
+                r->focus_distance = focus > 5.0f ? focus : 5.0f;
             }
         } else if (idx != -10) {
             CamPose top;  // looking straight down from 1000 above the car (one 0x30 object in retail)

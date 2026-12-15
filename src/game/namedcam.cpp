@@ -348,7 +348,7 @@ static inline void BuildCameraOffset(CamPose& rel, CamVec3& axis, CamRec* src,
     rel.origin.x = px;
     rel.origin.y = py;
     rel.origin.z = pz;
-    f32 scale = src->car->f5E4;
+    f32 scale = src->car->scale;
     rel.origin.x *= scale;
     rel.origin.y *= scale;
     rel.origin.z *= scale;

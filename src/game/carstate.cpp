@@ -27,7 +27,7 @@ extern "C" {
 
 void ResetCarStateStruct(CarState* s) {
     memset(s, 0, 0x2B4);
-    s->x298 = 0;
+    s->damage_state = 0;
     s->time = 0.0f;
     s->duration = 0.0f;
     for (int i = 0; i < 164; i++) {
@@ -87,7 +87,7 @@ void FadeCarStateColors(CarStateBlock* b, f32 dt) {
     f32 total = MAX(time, 0.001f);
     f32 t = 1.0f - left / total;
     s->time = left;
-    s->x298 = 0;
+    s->damage_state = 0;
     for (i = 0, c = s->col.c[0]; i < 164; i++, c += 4) {
         c[0] = LerpColorByte(c[0], 0x80, t);
         c[1] = LerpColorByte(c[1], 0x80, t);
@@ -103,8 +103,8 @@ void CopyCarStateBlock(const CarStateBlock* b, CarState* out) {
     out->col = b->state.col;
     out->time = b->state.time;
     out->duration = b->state.duration;
-    out->x298 = b->state.x298;
-    out->x29C = b->state.x29C;
+    out->damage_state = b->state.damage_state;
+    out->broken_parts = b->state.broken_parts;
     out->flags = b->state.flags;
 }
 
@@ -112,8 +112,8 @@ void StoreCarState(CarStateBlock* b, const CarState* in) {
     b->state.col = in->col;
     b->state.time = in->time;
     b->state.duration = in->duration;
-    b->state.x298 = in->x298;
-    b->state.x29C = in->x29C;
+    b->state.damage_state = in->damage_state;
+    b->state.broken_parts = in->broken_parts;
     b->state.flags = in->flags;
 }
 

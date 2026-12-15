@@ -452,7 +452,7 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
         CamRec* cam = GetCameraRec(map->player);
         dir.x = cam->pose.basis.z.x;
         dir.y = cam->pose.basis.z.z;
-        if (cam->car->f260C) {
+        if (cam->car->look_back) {
             dir.x *= -1.0f;
             dir.y *= -1.0f;
         }

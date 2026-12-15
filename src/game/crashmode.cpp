@@ -398,7 +398,7 @@ void CrashMode::Update(void) {
     for (i = 0; i < gCarBodyCount; i++) {
         rc = Car(i);
         s = &cars[i];
-        if ((f32)__fabs(rc->f2690) <= __float_epsilon[0]) {
+        if ((f32)__fabs(rc->damage) <= __float_epsilon[0]) {
             continue;
         }
         s->elapsed += 0.016683352f;
@@ -421,16 +421,16 @@ void CrashMode::Update(void) {
         }
         f32 speed = rc->speed;
         f32 now = gPhysicsTime;
-        f32 since = now - rc->f26A0;
+        f32 since = now - rc->crash_time;
         f32 window = 1.5f;
         if (speed > Mph(8.0f) || PSVECDotProduct(&rc->avel, &rc->avel) > 0.2f * 0.2f) {
             window *= 1.5f;
         }
         done = 0;
         if (s->time < 0.0f && !s->boosted) {
-            if (rc->f260E && since < window && GetPhysPlayerCount() == 1) {
+            if (rc->throttle_pressed && since < window && GetPhysPlayerCount() == 1) {
                 s->pump += 0.1f;
-                if (pumpSnd[pumpIdx] && rc->f1F0 == kCarPlayer && !IsReplayScreenActive()) {
+                if (pumpSnd[pumpIdx] && rc->car_type == kCarPlayer && !IsReplayScreenActive()) {
                     pumpSnd[pumpIdx]->Play();
                     pumpIdx = (pumpIdx + 1) % 3;
                 }
@@ -439,12 +439,12 @@ void CrashMode::Update(void) {
                 s->pump = 1.0f;
                 s->boosted = 1;
                 s->time = now;
-                if (boostSnd && rc->f1F0 == kCarPlayer && !IsReplayScreenActive()) {
+                if (boostSnd && rc->car_type == kCarPlayer && !IsReplayScreenActive()) {
                     boostSnd->Play();
                 }
             } else if (since >= window) {
                 s->time = now;
-                if (failSnd && rc->f1F0 == kCarPlayer && !IsReplayScreenActive()) {
+                if (failSnd && rc->car_type == kCarPlayer && !IsReplayScreenActive()) {
                     failSnd->Play();
                 }
             } else {
@@ -463,7 +463,7 @@ void CrashMode::Update(void) {
             }
         }
         if (done) {
-            GetGameMode()->RespawnCarNearPlace(i, rc->f26A4);
+            GetGameMode()->RespawnCarNearPlace(i, rc->crash_place);
         }
     }
 }

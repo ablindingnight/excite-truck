@@ -263,7 +263,7 @@ void UpdateCameraHeightTracking(CamRec* cr, f32* pos, f32* target) {
     f32 rv;
     CamRect* r;
     car = cr->car;
-    r = &gCamRects[cr->w0];
+    r = &gCamRects[cr->view_index];
     if (!IsPhysicsPaused()) {
         hint = car->hint;
         onGround = car->airborne > 0;
@@ -294,7 +294,7 @@ void UpdateCameraHeightTracking(CamRec* cr, f32* pos, f32* target) {
     k = LerpRange(gCamLiftParams[2], top, 0.0f, 1.0f, lift);
     pos[1] = pos[1] + gCamLiftParams[0] * k;
     target[1] = target[1] + gCamLiftParams[1] * k;
-    ApplyCameraZoomOffsets(&cr->w0, MinF(1.0f, 5.0f * k), pos, target);
+    ApplyCameraZoomOffsets(&cr->view_index, MinF(1.0f, 5.0f * k), pos, target);
 }
 
 int IsCamGroundType(s32 n) { return n <= 8; }
@@ -317,15 +317,15 @@ static inline f32 BackOffset(int mode, int wide) {
 // Places a follow camera (mode, previous mode): resets the trailing frame on a mode change or in the air,
 // blends the target height and the eye distance between the two modes, side-steps the eye when the car
 // moves sideways, keeps it above the ground and aims it.
-static inline f32 CarHeight(CarBody* car) { return car->f5B8; }  /* Helper name unproven */
-static inline f32 CarScale(CarBody* car) { return car->f5E4; }  /* Helper name unproven */
+static inline f32 CarHeight(CarBody* car) { return car->chase_camera_height; }  /* Helper name unproven */
+static inline f32 CarScale(CarBody* car) { return car->scale; }  /* Helper name unproven */
 void UpdateChaseCameraMode(int mode, int prev, CamRec* c) {
     int wide = GetPhysViewCount() > 1;
     f32 off = BackOffset(mode, wide);
     int seven = mode == 7;
-    f32 carDistance = c->car->f5B4;
+    f32 carDistance = c->car->chase_camera_dist;
     f32 dist = carDistance + off;
-    f32 lift = c->car->f5B8;
+    f32 lift = c->car->chase_camera_height;
     int air = c->car->f2688 > 0.0f;
     if (c->reset || air) {
         c->blendTime = 0.0f;
@@ -409,7 +409,7 @@ void UpdateChaseCameraMode(int mode, int prev, CamRec* c) {
         break;
     }
     f32 y;
-    f32 scale = c->car->f5E4;
+    f32 scale = c->car->scale;
     f32 pa = CalculateCameraPitchOffset(mode, c->zoomTime);
     f32 pb = CalculateCameraPitchOffset(c->blendFromMode, c->zoomTime);
     f32 pitch = Lerp(pb, pa, ease);
@@ -419,7 +419,7 @@ void UpdateChaseCameraMode(int mode, int prev, CamRec* c) {
     c->pose.origin.z = tgt.z + c->pose.basis.z.z * back;
     c->trailPose = c->pose;
     c->pose.origin.y = c->pose.origin.y - 0.1f;
-    if (seven || c->car->f260C) {
+    if (seven || c->car->look_back) {
         TScale(&c->pose.origin, &c->carFrame.origin, 2.0f);
         c->pose.origin.x = c->pose.origin.x - c->trailPose.origin.x;
         c->pose.origin.y = c->pose.origin.y - c->trailPose.origin.y;
@@ -493,7 +493,7 @@ void UpdateChaseCameraFOV(int mode, int prev, CamRec* c) {
             k = 1.0f - 0.35f * k;
             break;
         }
-        f32 radius = c->car->f5B4;
+        f32 radius = c->car->chase_camera_dist;
         f32 dist = 7.0f + radius * k;
         f32 lift = CarHeight(c->car) + 2.7f;
         c->fov = CalculateViewAngleScale(c, &dist);
@@ -511,7 +511,7 @@ void UpdateChaseCameraFOV(int mode, int prev, CamRec* c) {
             dir = along > 0.0f ? 1.0f : -1.0f;
         }
         f32 on = GetCarGear(c->car) < 0 ? -1.0f : 1.0f;
-        if (c->car->f260C) {
+        if (c->car->look_back) {
             on *= -1.0f;
         }
         c->f19C = c->f19C + 0.1f * (on - c->f19C);
@@ -630,13 +630,13 @@ void UpdateChaseCameraView(CamRec* c) {
     f32 s;
     f32 lift;
     int wide = GetPhysViewCount() > 1;
-    f32 dist = AddScaledF(wide ? 8.0f : 4.0f, 1.0f - Mul(0.35f, c->speedFrac), c->car->f5B4);
+    f32 dist = AddScaledF(wide ? 8.0f : 4.0f, 1.0f - Mul(0.35f, c->speedFrac), c->car->chase_camera_dist);
     lift = CarHeight(c->car) + 2.1f;
     if (c->prevMode != 9) {
         c->trailPose = c->carFrame;
         TAddS(&c->trailPose.origin, &c->trailPose.origin, &c->carFrame.basis.z, -10.0f);
     }
-    on = c->car->f260C ? 1.0f : 0.0f;
+    on = c->car->look_back ? 1.0f : 0.0f;
     c->fov = CalculateViewAngleScale(c, &dist);
     CVec3 target = c->carFrame.origin;
     target.y += (wide ? 2.5f : 2.0f) * CarScale(c->car);
@@ -692,7 +692,7 @@ void UpdateChaseCameraView(CamRec* c) {
     c->pose.origin.x = c->carFrame.origin.x + c->trailPose.basis.z.x * out;
     c->pose.origin.y = c->carFrame.origin.y + c->trailPose.basis.z.y * out;
     c->pose.origin.z = c->carFrame.origin.z + c->trailPose.basis.z.z * out;
-    c->pose.origin.y = c->pose.origin.y + lift * c->car->f5E4;
+    c->pose.origin.y = c->pose.origin.y + lift * c->car->scale;
     CVec3 eye = c->pose.origin;
     if (SnapToGroundKeepHint(c->car->hint, &eye.x)) {
         f32 g = (0.5f + eye.y) * CarScale(c->car);

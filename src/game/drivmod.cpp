@@ -500,7 +500,7 @@ void DrawDriverModel(DriverModel* d, const CarDrawState* car, int show) {
     f32 oldy = d->fCC;
     d->fC8 = 0.0f;
     d->fCC = 0.0f;
-    switch ((s32)car->f48) {
+    switch ((s32)car->gear) {
     case -1:
         d->fC8 = 1.0f;
         d->fCC = -1.0f;
@@ -537,25 +537,25 @@ void DrawDriverModel(DriverModel* d, const CarDrawState* car, int show) {
     f32 ny = d->fCC;
     d->fCC = 0.5f * ny + 0.5f * oldy;
     if ((f32)AbsD(d->fCC) < 0.1f || ny * oldy > 0.0f) {
-        if (car->f48 == 0) {
+        if (car->gear == 0) {
             d->fC8 = 0.9f * oldx;
         }
     } else {
         d->fC8 = oldx;
     }
     f32 lock = DegToRad(60.0f);  // pi/3; a local, so the negation stays at run time (retail pools +pi/3 only)
-    SetJointRotationZ(d->wheel, -lock * car->f3C);
+    SetJointRotationZ(d->wheel, -lock * car->steer_amount);
     DrawJointModel(d->wheel, &m);
     cnt = 32;
     d->body = m;
     OffsetOrigin(&d->body, &d->butt);
-    f32 roll = -car->f238;
+    f32 roll = -car->sway_angle_x;
     f32 lim = DegToRad(10.0f);
     if (lim < roll) {
         roll = lim;
     }
     roll = MaxF(roll, -lim);
-    SetRotVec(rot, RVec3(car->f240 + d->yaw, 0.0f, roll));
+    SetRotVec(rot, RVec3(car->sway_angle_z + d->yaw, 0.0f, roll));
     // Named references: retail keeps both matrix addresses in saved registers through MulM's Dot calls.
     const PlainValMatrix& body = d->body;
     PlainValMatrix& rest = d->rest;
@@ -587,11 +587,11 @@ void DrawDriverModel(DriverModel* d, const CarDrawState* car, int show) {
         f32 zv = pp->origin.z;
         pp->origin.z = zv + d->butt.z;
     }
-    f32 z = 2.5f * -car->f238;
-    z += car->f3C * DegToRad(-10.0f);
-    f32 y = car->f3C * DegToRad(15.0f);
-    f32 lean = MaxF(MinF(DegToRad(15.0f), 8.0f * car->f23C), -DegToRad(15.0f));
-    Mat3FromEuler(&tilt, RVec3(1.5f * car->f240 - lean, y, z));
+    f32 z = 2.5f * -car->sway_angle_x;
+    z += car->steer_amount * DegToRad(-10.0f);
+    f32 y = car->steer_amount * DegToRad(15.0f);
+    f32 lean = MaxF(MinF(DegToRad(15.0f), 8.0f * car->sway_angle_y), -DegToRad(15.0f));
+    Mat3FromEuler(&tilt, RVec3(1.5f * car->sway_angle_z - lean, y, z));
     Mat3Mul(&pose[3].basis, &tilt, &pose[3].basis);
     links = gRiderLinks;
     ComputeRiderBonePoses(pose, pts, links.l, 6, (u8*)bones, &m);

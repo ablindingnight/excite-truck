@@ -34,10 +34,10 @@ struct WView {
     s32 vy;        // offset 0x3C
     s32 vw;        // offset 0x40
     s32 vh;        // offset 0x44
-    f32 f4C;       // offset 0x48
-    f32 f50;       // offset 0x4C
-    f32 f54;       // offset 0x50
-    f32 f58;       // offset 0x54
+    f32 nearZ;       // offset 0x48
+    f32 farZ;       // offset 0x4C
+    f32 rumble;       // offset 0x50
+    f32 focus_distance;       // offset 0x54
     u8 pad58[0x60 - 0x58];
     s32 player;    // offset 0x60
     u8 pad64[0x68 - 0x64];
@@ -55,15 +55,15 @@ struct WorldState {
     WView views[4];     // offset 0x4
     s32 cams[4];         // offset 0x384
     s32 numViews;        // offset 0x394
-    s32 f398;            // offset 0x398
+    s32 serial;            // offset 0x398
     u8 pad39C[0x3A0 - 0x39C];
     u8 racers[8][0x38];  // offset 0x3A0
     RaceProgress progress; // offset 0x560: the race progress (GetRaceProgress)
     u8 pad574[0xDB0 - 0x574];
     s32 menuState;      // offset 0xDB0: tutorial menu gate            // offset 0xDB0
-    f32 fDB4[75];        // offset 0xDB4
-    u8 bufEE0[0x1004];   // offset 0xEE0
-    u8 buf1EE4[0x1004];  // offset 0x1EE4
+    f32 morph_weights[75];        // offset 0xDB4
+    u8 msgs[0x1004];   // offset 0xEE0
+    u8 events[0x1004];  // offset 0x1EE4
     u8 anim[4];          // offset 0x2EE8
 };
 

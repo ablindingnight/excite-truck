@@ -38,7 +38,7 @@ struct CbWheel {
     u8 grounded;     // offset 0x20
     f32 contact[3];  // offset 0x24
     f32 local[3];    // offset 0x30, body-space mount point
-    f32 v3C;         // offset 0x3C
+    f32 radius;         // offset 0x3C
     f32 v40;         // offset 0x40
     CbPlane plane;   // offset 0x44
     f32 normal[3];   // offset 0x58, contact plane normal
@@ -55,12 +55,12 @@ typedef ValVec3 HVec;
 // Tuned car setup (0x138 bytes): read from the car's physics tables, kept twice in the body (0x32C, 0x464).
 struct CbSetup {
     f32 mass;                                                           // 0x00
-    f32 f04, f08, f0C, f10, f14, f18, f1C, f20, f24, f28, f2C, f30;    // 0x04
-    s32 i34;                                                            // 0x34
+    f32 mx, my, mz, ftrack, rtrack, wheelbase, balance, collideCmHeight, cmHeight, airDrag, torqueBalance, finalDrive;    // 0x04
+    s32 numGears;                                                            // 0x34
     s32 i38[6];                                                         // 0x38
-    f32 f50, f54, f58, f5C, f60, f64, f68, f6C, f70, f74, f78, f7C;    // 0x50
+    f32 torqueMax, powerMax, torqueRpm, powerRpm, drag, redline, idleSpeed, ebHeat, ebStrength, jbTime, fsway, rsway;    // 0x50
     WheelSetup wheels[4];                                             // 0x80
-    f32 f110, f114, f118, f11C, f120, f124, f128;                       // 0x110
+    f32 grip, slip, loadFactor, f11C, brake, speedSteering, wheelLock;                       // 0x110
     HVec modelOffset;                                                   // 0x12C
 };
 
@@ -112,12 +112,12 @@ struct CarDrawState {
     RMtx pose;                // offset 0x0
     s16 hint;                 // offset 0x30
     u8 pad32[0x34 - 0x32];
-    f32 f34;                  // offset 0x34
-    f32 f38;                  // offset 0x38
-    f32 f3C;                  // offset 0x3C
-    f32 f40;                  // offset 0x40
-    f32 f44;                  // offset 0x44
-    u32 f48;                  // offset 0x48
+    f32 engine_rpm;                  // offset 0x34
+    f32 drive_throttle;                  // offset 0x38
+    f32 steer_amount;                  // offset 0x3C
+    f32 brake_input;                  // offset 0x40
+    f32 drive_brake;                  // offset 0x44
+    u32 gear;                  // offset 0x48
     f32 speedXZ;              // offset 0x4C
     f32 f50;                  // offset 0x50
     u8 pad54[0x64 - 0x54];
@@ -128,13 +128,13 @@ struct CarDrawState {
     CarDrawWheel wheels[4];   // offset 0x7C
     f32 blink;                // offset 0x22C
     u8 pad230[0x238 - 0x230];
-    f32 f238;                 // offset 0x238
-    f32 f23C;                 // offset 0x23C
-    f32 f240;                 // offset 0x240
+    f32 sway_angle_x;                 // offset 0x238
+    f32 sway_angle_y;                 // offset 0x23C
+    f32 sway_angle_z;                 // offset 0x240
     u8 pad244[0x28C - 0x244];
     f32 damage[3];            // offset 0x28C (racing: the dashboard damage colours)
-    s32 f298;                 // offset 0x298
-    s32 f29C;                 // offset 0x29C (flag bits 0x10000000/0x20000000)
+    s32 damage_state;                 // offset 0x298
+    s32 model_flags;                 // offset 0x29C (flag bits 0x10000000/0x20000000)
     u8 pad2A0[0x2A8 - 0x2A0];
     f32 heat;                 // offset 0x2A8
     u8 pad2AC[0x2C0 - 0x2AC];
@@ -142,9 +142,9 @@ struct CarDrawState {
     f32 overheat;             // offset 0x2C4
     f32 lapDist;              // offset 0x2C8: distance along this lap
     f32 f2CC;                 // offset 0x2CC
-    f32 f2D0;                 // offset 0x2D0
-    f32 f2D4;                 // offset 0x2D4
-    s32 f2D8;                 // offset 0x2D8
+    f32 scale;                 // offset 0x2D0
+    f32 turbo_time_left;                 // offset 0x2D4
+    s32 placement_serial;                 // offset 0x2D8
     u8 pad2DC[0xA78 - 0x2DC];
     s32 nPoints;              // offset 0xA78
     CarDrawPoint points[18];  // offset 0xA7C
@@ -161,7 +161,7 @@ struct CbIdent {
     s32 w64;           // 0x64
     s32 vehicle;       // 0x68 (0x25C)
     u8 b6C;            // 0x6C
-    s32 w70;           // 0x70
+    s32 model_flags;           // 0x70
 };
 
 // A block of the car's description (0x18) kept in the body (0x274).
@@ -169,7 +169,7 @@ struct CbDescBlock {
     s32 w[12];   // 0x00
     f32 vel[3];  // 0x30: the body velocity at SetState
     s32 w3C;    // 0x3C
-    s16 h40;    // 0x40
+    s16 hint;    // 0x40
     s32 w44;    // 0x44
     s32 w48;    // 0x48
     s32 w4C;    // 0x4C
@@ -179,7 +179,7 @@ struct CbDescBlock {
 // Names unproven.
 struct CarDesc : RigidDesc {
     CbDescBlock block;  // offset 0x18 (copied to the body's 0x274)
-    s32 f68;            // offset 0x68
+    s32 car_type;            // offset 0x68
     CbIdent ident;      // offset 0x6C (copied to the body's 0x1F4)
     s32 index;          // offset 0xE0
     s32 model;          // offset 0xE4
@@ -219,80 +219,80 @@ public:
     virtual void PostStep(void);          // 0x5C
 
     s32 index;                   // offset 0x1EC
-    s32 f1F0;                    // offset 0x1F0
+    s32 car_type;                    // offset 0x1F0
     CbIdent ident;               // offset 0x1F4
-    CollShape* f268;             // offset 0x268
+    CollShape* body_shape;             // offset 0x268
     CarLayout* layout;           // offset 0x26C (carlayout.cpp; cardmg walks its deformable points)
     DeityBlob* src;              // offset 0x270
     CbDescBlock block;           // offset 0x274
     u8 pad2C4[0x2C8 - 0x2C4];
-    f32 f2C8;                    // offset 0x2C8
+    f32 speed_limiter_offset;                    // offset 0x2C8
     f32 f2CC;                    // offset 0x2CC
     f32 f2D0;                    // offset 0x2D0
-    f32 f2D4;                    // offset 0x2D4
+    f32 boost_heat_factor;                    // offset 0x2D4
     f32 f2D8;                    // offset 0x2D8
-    f32 f2DC;                    // offset 0x2DC
+    f32 engine_power_factor;                    // offset 0x2DC
     u8 pad2E0[0x2E4 - 0x2E0];
     f32 f2E4;                    // offset 0x2E4
     f32 f2E8;                    // offset 0x2E8
-    f32 f2EC;                    // offset 0x2EC
+    f32 mass_factor;                    // offset 0x2EC
     u8 pad2F0[0x2F4 - 0x2F0];
     f32 f2F4;                    // offset 0x2F4
     f32 f2F8;                    // offset 0x2F8
-    f32 f2FC;                    // offset 0x2FC
+    f32 tire_slip_factor;                    // offset 0x2FC
     u8 pad300[0x314 - 0x300];
     f32 f314;                    // offset 0x314
     f32 f318;                    // offset 0x318
     u8 pad31C[0x328 - 0x31C];
-    CarStateBlock* f328;                    // offset 0x328
+    CarStateBlock* state_block;                    // offset 0x328
     CbSetup setupA;              // offset 0x32C
     CbSetup setupB;              // offset 0x464
     s32 model;                   // offset 0x59C
-    s32 f5A0;                    // offset 0x5A0
+    s32 model_flags;                    // offset 0x5A0
     s32 f5A4;                    // offset 0x5A4
-    f32 f5A8;                    // offset 0x5A8
-    f32 f5AC;                    // offset 0x5AC
-    f32 f5B0;                    // offset 0x5B0
-    f32 f5B4;                    // offset 0x5B4
-    f32 f5B8;                    // offset 0x5B8
+    f32 speed_limit;                    // offset 0x5A8
+    f32 suspension_y_offset;                    // offset 0x5AC
+    f32 wheel_lock;                    // offset 0x5B0
+    f32 chase_camera_dist;                    // offset 0x5B4
+    f32 chase_camera_height;                    // offset 0x5B8
     f32 f5BC;                    // offset 0x5BC
-    f32 f5C0;                    // offset 0x5C0
-    f32 f5C4;                    // offset 0x5C4
-    f32 f5C8;                    // offset 0x5C8
-    f32 f5CC;                    // offset 0x5CC
-    f32 f5D0;                    // offset 0x5D0
-    f32 f5D4;                    // offset 0x5D4
-    f32 f5D8;                    // offset 0x5D8
-    f32 f5DC;                    // offset 0x5DC
-    f32 f5E0;                    // offset 0x5E0
-    f32 f5E4;                    // offset 0x5E4
-    s32 f5E8;                    // offset 0x5E8
+    f32 head_pitch;                    // offset 0x5C0
+    f32 head_pos_x;                    // offset 0x5C4
+    f32 head_pos_y;                    // offset 0x5C8
+    f32 head_pos_z;                    // offset 0x5CC
+    f32 lookback_head_pos_x;                    // offset 0x5D0
+    f32 lookback_head_pos_y;                    // offset 0x5D4
+    f32 lookback_head_pos_z;                    // offset 0x5D8
+    f32 gravity_boost;                    // offset 0x5DC
+    f32 down_gravity_boost;                    // offset 0x5E0
+    f32 scale;                    // offset 0x5E4
+    s32 treehit_class;                    // offset 0x5E8
     f32 f5EC;                    // offset 0x5EC
-    f32 f5F0;                    // offset 0x5F0
-    f32 f5F4;                    // offset 0x5F4
-    s32 f5F8;                    // offset 0x5F8
+    f32 air_gravity_blend;                    // offset 0x5F0
+    f32 damage_factor;                    // offset 0x5F4
+    s32 nPoints;                    // offset 0x5F8
     DentVec goal[162];           // offset 0x5FC: spring goals (cardmg)
     DentVec ease[162];           // offset 0xD94: eased points (names unproven)
     CbJoint joints[18];          // offset 0x152C
     u8 pad1E2C[0x1E3C - 0x1E2C];
-    s32 f1E3C;                   // offset 0x1E3C
+    s32 broken_parts;                   // offset 0x1E3C
     s32 f1E40;                   // offset 0x1E40
     CarState state;              // offset 0x1E44: live damage snapshot
     CarState saved;              // offset 0x20F8: saved copy (cardmg)
     CbWheel wheels[4];           // offset 0x23AC
     u8* engineSound;                   // offset 0x257C
     u8* tireSound;                   // offset 0x2580
-    u8* f2584;                   // offset 0x2584
+    u8* car_sound;                   // offset 0x2584
     f32 overheatTime;                   // offset 0x2588
     f32 boostTime;                   // offset 0x258C
-    f32 f2590;                   // offset 0x2590
+    f32 bad_landing_bounce_time;                   // offset 0x2590
     f32 f2594;                   // offset 0x2594
     f32 boostHeldTime;                   // offset 0x2598
     u8 usingBoost;                    // offset 0x259C
     u8 driveBoostActive;              // offset 0x259D
     u8 pad259E[0x25A0 - 0x259E];
     f32 engineHeat;                   // offset 0x25A0
-    RVec3 f25A4;                 // offset 0x25A4
+    RVec3 ground_normal;                 // offset 0x25A4
     u8 pad25B0[0x25BC - 0x25B0];
     f32 turboTimeLeft;                   // offset 0x25BC
     u8 f25C0;                    // offset 0x25C0
@@ -306,24 +306,24 @@ public:
     f32 forwardSpeed;                   // offset 0x25D8
     f32 steerInput;                   // offset 0x25DC
     f32 throttleInput;                   // offset 0x25E0
-    f32 f25E4;                   // offset 0x25E4
+    f32 brake_input;                   // offset 0x25E4
     f32 f25E8;                   // offset 0x25E8
-    f32 f25EC;                   // offset 0x25EC
+    f32 handbrake_input;                   // offset 0x25EC
     f32 steerAmount;                   // offset 0x25F0
-    f32 f25F4;                   // offset 0x25F4
-    f32 f25F8;                   // offset 0x25F8
+    f32 drive_throttle;                   // offset 0x25F4
+    f32 drive_brake;                   // offset 0x25F8
     f32 f25FC;                   // offset 0x25FC
     f32 pitchInput;                   // offset 0x2600
     f32 rollInput;                   // offset 0x2604
-    f32 f2608;                   // offset 0x2608
-    u8 f260C;                    // offset 0x260C
+    f32 smoothed_throttle;                   // offset 0x2608
+    u8 look_back;                    // offset 0x260C
     u8 boostHeld;                    // offset 0x260D
-    u8 f260E;                    // offset 0x260E
+    u8 throttle_pressed;                    // offset 0x260E
     u8 pad260F[0x2610 - 0x260F];
     s32 link;                    // offset 0x2610
     f32 f2614;                   // offset 0x2614
     f32 airTime;                   // offset 0x2618
-    f32 f261C;                   // offset 0x261C
+    f32 air_speed;                   // offset 0x261C
     s32 airborne;                // offset 0x2620
     u8 f2624;                    // offset 0x2624
     u8 f2625;                    // offset 0x2625
@@ -340,45 +340,45 @@ public:
     s32 f2648;                   // offset 0x2648
     f32 stallTime;                   // offset 0x264C
     f32 f2650;                   // offset 0x2650
-    f32 f2654;                   // offset 0x2654
-    f32 f2658;                   // offset 0x2658
-    f32 f265C;                   // offset 0x265C
-    f32 f2660;                   // offset 0x2660
-    f32 f2664;                   // offset 0x2664
-    f32 f2668;                   // offset 0x2668
-    f32 f266C;                   // offset 0x266C
-    f32 f2670;                   // offset 0x2670
-    f32 f2674;                   // offset 0x2674
-    s32 f2678;                   // offset 0x2678
+    f32 sway_velocity_x;                   // offset 0x2654
+    f32 sway_velocity_y;                   // offset 0x2658
+    f32 sway_velocity_z;                   // offset 0x265C
+    f32 sway_angle_x;                   // offset 0x2660
+    f32 sway_angle_y;                   // offset 0x2664
+    f32 sway_angle_z;                   // offset 0x2668
+    f32 sway_accel_x;                   // offset 0x266C
+    f32 sway_accel_y;                   // offset 0x2670
+    f32 sway_accel_z;                   // offset 0x2674
+    s32 ilpos;                   // offset 0x2678
     s32 steerYawDamping;         // offset 0x267C
     u8 f2680;                    // offset 0x2680
     u8 pad2681[0x2684 - 0x2681];
-    f32 f2684;                   // offset 0x2684
+    f32 air_gravity;                   // offset 0x2684
     f32 f2688;                   // offset 0x2688
-    s32 a268C;                   // offset 0x268C
-    f32 f2690;                   // offset 0x2690
-    f32 f2694;                   // offset 0x2694
+    s32 damage_state;                   // offset 0x268C
+    f32 damage;                   // offset 0x2690
+    f32 display_damage;                   // offset 0x2694
     f32 f2698;                   // offset 0x2698
-    f32 f269C;                   // offset 0x269C
-    f32 f26A0;                   // offset 0x26A0
-    s32 f26A4;                   // offset 0x26A4
+    f32 damage_display_delay;                   // offset 0x269C
+    f32 crash_time;                   // offset 0x26A0
+    s32 crash_place;                   // offset 0x26A4
     f32 stuckTime;                   // offset 0x26A8
-    u8 f26AC;                    // offset 0x26AC
+    u8 stuck;                    // offset 0x26AC
     u8 pad26AD[0x26B0 - 0x26AD];
-    s32 f26B0;                   // offset 0x26B0
+    s32 damaged_wheel;                   // offset 0x26B0
     RVec3 push;                  // offset 0x26B4
     CarMesh* mesh;               // offset 0x26C0
-    u8* f26C4;                   // offset 0x26C4
+    u8* body_particle_system;                   // offset 0x26C4
     u8* aerialSys;                   // offset 0x26C8
     f32 f26CC;                   // offset 0x26CC
     f32 f26D0;                   // offset 0x26D0
-    s32 f26D4;                   // offset 0x26D4
+    s32 placement_serial;                   // offset 0x26D4
     f32 f26D8;                   // offset 0x26D8
-    f32 f26DC;                   // offset 0x26DC
-    u8 f26E0;                    // offset 0x26E0
+    f32 last_hit_time;                   // offset 0x26DC
+    u8 squishy;                    // offset 0x26E0
     u8 pad26E1[0x26E4 - 0x26E1];
-    RVec3 f26E4;                 // offset 0x26E4
-    RVec3 f26F0;                 // offset 0x26F0
+    RVec3 squish_offset;                 // offset 0x26E4
+    RVec3 squish_velocity;                 // offset 0x26F0
     f32 f26FC;                   // offset 0x26FC
 };
 

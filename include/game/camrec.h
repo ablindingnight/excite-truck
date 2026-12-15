@@ -52,7 +52,7 @@ struct CamFovPulse {
 // One player's camera record.
 struct CamRec {
     CamRec(void);  // fn_8026A600 (inline definition below)
-    s32 w0;             // offset 0x0
+    s32 view_index;             // offset 0x0
     s32 prevMode;       // offset 0x4, the mode last frame
     f32 zoomTime;       // offset 0x8, how long mode 23 has been moving closer
     f32 blendTime;      // offset 0xC, time since the mode changed
@@ -62,10 +62,10 @@ struct CamRec {
     s32 w1C;            // offset 0x1C
     s32 target;         // offset 0x20
     s32 nextTarget;     // offset 0x24
-    CamVec3 v28;        // offset 0x28
-    CamVec3 v34;        // offset 0x34
+    CamVec3 smoothed_up;        // offset 0x28
+    CamVec3 smoothed_bounce;        // offset 0x34
     CamVec3 eye;        // offset 0x40
-    CamVec3 v4C;        // offset 0x4C
+    CamVec3 look_at;        // offset 0x4C
     CamPose pose;       // offset 0x58
     CamPose lastPose;   // offset 0x88
     s32 lastFrame;      // offset 0xB8
@@ -80,9 +80,9 @@ struct CamRec {
     CarBody* car;       // offset 0x140
     CarBody* lastCar;   // offset 0x144
     s32 tvCameraIndex;           // offset 0x148
-    s32 w14C;           // offset 0x14C (-1 = none)
-    s32 w150;           // offset 0x150 (-1 = none)
-    f32 f154;           // offset 0x154
+    s32 region_index;           // offset 0x14C (-1 = none)
+    s32 last_region_index;           // offset 0x150 (-1 = none)
+    f32 shake_strength;           // offset 0x154
     f32 shakeStartTime;           // offset 0x158
     f32 orbitAngle;           // offset 0x15C
     CamShakeState shakeState; // offset 0x160
@@ -93,9 +93,9 @@ struct CamRec {
     f32 lastFov;           // offset 0x194
     f32 headingEase;    // offset 0x198, eased weight for turning the trailing frame
     f32 f19C;           // offset 0x19C
-    f32 f1A0;           // offset 0x1A0
+    f32 focus_distance;           // offset 0x1A0
     CamPose saved;      // offset 0x1A4, the saved pose (GetCurrentNamedCamPose)
-    f32 f1D4;           // offset 0x1D4
+    f32 saved_fov;           // offset 0x1D4
     CamMountTime mount; // offset 0x1D8
     s16 camGroundHint;           // offset 0x1EC
     CamPrev prev;       // offset 0x1F0

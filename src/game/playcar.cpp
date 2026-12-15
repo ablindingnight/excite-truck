@@ -41,11 +41,11 @@
 
 struct PFlags {
     u8 lvl : 3;
-    u8 b4 : 1;
-    u8 b3 : 1;
-    u8 b2 : 1;
-    u8 b1 : 1;
-    u8 b0 : 1;
+    u8 reverse : 1;
+    u8 help : 1;
+    u8 airlift : 1;
+    u8 horn : 1;
+    u8 throttle_pressed : 1;
 };
 
 #define PF(p) ((PFlags*)((u8*)(p) + 7))
@@ -266,17 +266,17 @@ public:
     IdealFollower* ideal;   // offset 0x18
     s32 index;              // offset 0x1C
     CarBody* body;          // offset 0x20
-    u8 f24;                 // offset 0x24
+    u8 help_held;                 // offset 0x24
     bool f25;               // offset 0x25
     bool f26;               // offset 0x26
     s32 pad;                // offset 0x28
-    f32 f2C;                // offset 0x2C
-    f32 f30;                // offset 0x30
+    f32 progress_time;                // offset 0x2C
+    f32 progress_distance;                // offset 0x30
     // Volatile (form provisional; user-approved 2026-11-17): retail keeps a store that MWCC's post-schedule peephole
     // deletes unless volatile.
-    volatile bool f34;      // offset 0x34
+    volatile bool can_progress;      // offset 0x34
     u8 pad35[3];
-    u8 f38;                 // offset 0x38
+    u8 reset_tires_on_connect;                 // offset 0x38
 };
 
 // The player's own driver (retail lbl_80332FC4, "PlayerDriver" new tag).
@@ -300,11 +300,11 @@ public:
     bool autoShift;    // offset 0x4
     bool autoClutch;   // offset 0x5
     s32 padIndex;      // offset 0x8
-    s32 f0C;           // offset 0xC: the frame of the last OnHit
+    s32 last_hit_frame;           // offset 0xC: the frame of the last OnHit
     RVec3 jolt;        // offset 0x10
     f32 joltScale;     // offset 0x1C ("ff_jolt")
     f32 joltHist[4];   // offset 0x20
-    s32 f30;           // offset 0x30: 0 without automatic shifting, 3 reversing, 4 driving, 5 and up about to reverse
+    s32 auto_reverse_state;           // offset 0x30: 0 without automatic shifting, 3 reversing, 4 driving, 5 and up about to reverse
     CarBody* body;     // offset 0x34
     RecorderIface* input;    // offset 0x38
     s32 index;         // offset 0x3C
@@ -379,7 +379,7 @@ HybridDriver::HybridDriver(u32 a, u32 b) {
         AllocateReplayBuffers();
     }
     gHybridDrivers[gHybridDriverCount++] = this;
-    f38 = 1;
+    reset_tires_on_connect = 1;
     gDriverWarningShown = 0;
     gShowDriverWarnings = 0;
     ai = (IDriver*)a;
@@ -519,7 +519,7 @@ u32 HybridDriver::Flags(void) {
         }
         if (active) {
             u32 f = active->Flags();
-            if (!f34) {
+            if (!can_progress) {
                 f |= 0x10;
             }
             if (lbl_8055E521) {
@@ -545,8 +545,8 @@ void HybridDriver::Connect(void) {
         SwitchActiveDriver(this, player);
     }
     SwitchActiveDriver(this, cur);
-    if (f38) {
-        f38 = 0;
+    if (reset_tires_on_connect) {
+        reset_tires_on_connect = 0;
         ResetPlayerTires(pad);
     }
     Reset();
@@ -571,36 +571,36 @@ int is_road_surface(int x) {
 // One recorded replay frame (8 bytes).
 struct ReplayPkt {
     u16 throttle;
-    u8 v10;
-    u8 v14;
-    u8 v44;
-    u8 v48;
-    u8 v18 : 4;
-    u8 v1C : 4;
+    u8 throttle_input;
+    u8 brake;
+    u8 pitch;
+    u8 roll;
+    u8 clutch : 4;
+    u8 ebrake : 4;
     u8 gear : 3;
-    u8 v34 : 1;
-    u8 v38 : 1;
-    u8 v3C : 1;
-    u8 v2C : 1;
-    u8 v30 : 1;
+    u8 reverse : 1;
+    u8 help : 1;
+    u8 airlift : 1;
+    u8 horn : 1;
+    u8 throttle_pressed : 1;
 };
 
 extern "C" u32 GetRecorderPacket(u8* p);
 
 static inline ReplayPkt* CurPkt(Recorder* r) { return (ReplayPkt*)GetRecorderPacket((u8*)r); }
 static inline void SetThrottle(Recorder* r, int v) { CurPkt(r)->throttle = v; }
-static inline void SetV10(Recorder* r, int v) { CurPkt(r)->v10 = v; }
-static inline void SetV14(Recorder* r, int v) { CurPkt(r)->v14 = v; }
-static inline void SetV18(Recorder* r, int v) { CurPkt(r)->v18 = v; }
-static inline void SetV1C(Recorder* r, int v) { CurPkt(r)->v1C = v; }
+static inline void SetV10(Recorder* r, int v) { CurPkt(r)->throttle_input = v; }
+static inline void SetV14(Recorder* r, int v) { CurPkt(r)->brake = v; }
+static inline void SetV18(Recorder* r, int v) { CurPkt(r)->clutch = v; }
+static inline void SetV1C(Recorder* r, int v) { CurPkt(r)->ebrake = v; }
 static inline void SetGear(Recorder* r, u8 v) { CurPkt(r)->gear = v; }
-static inline void SetV34(Recorder* r, u8 v) { CurPkt(r)->v34 = v; }
-static inline void SetV38(Recorder* r, u8 v) { CurPkt(r)->v38 = v; }
-static inline void SetV3C(Recorder* r, u8 v) { CurPkt(r)->v3C = v; }
-static inline void SetV2C(Recorder* r, u8 v) { CurPkt(r)->v2C = v; }
-static inline void SetV30(Recorder* r, u8 v) { CurPkt(r)->v30 = v; }
-static inline void SetV44(Recorder* r, int v) { CurPkt(r)->v44 = v; }
-static inline void SetV48(Recorder* r, int v) { CurPkt(r)->v48 = v; }
+static inline void SetV34(Recorder* r, u8 v) { CurPkt(r)->reverse = v; }
+static inline void SetV38(Recorder* r, u8 v) { CurPkt(r)->help = v; }
+static inline void SetV3C(Recorder* r, u8 v) { CurPkt(r)->airlift = v; }
+static inline void SetV2C(Recorder* r, u8 v) { CurPkt(r)->horn = v; }
+static inline void SetV30(Recorder* r, u8 v) { CurPkt(r)->throttle_pressed = v; }
+static inline void SetV44(Recorder* r, int v) { CurPkt(r)->pitch = v; }
+static inline void SetV48(Recorder* r, int v) { CurPkt(r)->roll = v; }
 
 extern f32 gPhysicsTime;  // race time
 extern u8 lbl_8055E529;
@@ -682,48 +682,48 @@ void HybridDriver::v48(void) {
     }
     int landed = 0;
     if (this->rec->Help()) {
-        if (!f24) {
+        if (!help_held) {
             landed = 1;
         }
-        f24 = 1;
+        help_held = 1;
     } else {
-        f24 = 0;
+        help_held = 0;
     }
     bool off = false;
     if (GetGameMode()->vE0(index, &off)) {
-        if ((f34 = !off)) {
-            f2C = MaxF(f2C, now);
+        if ((can_progress = !off)) {
+            progress_time = MaxF(progress_time, now);
         }
     } else {
         CarBody* car = body;
         f32 dist = car->src->Ideal()->travel;
-        f32 moved = dist - f30;
+        f32 moved = dist - progress_distance;
         int stopped;
         int lap = (body->src->State()->flags >> 2) & 1;
         car = body;
-        stopped = NearZero(car->f2690);
+        stopped = NearZero(car->damage);
         if (stopped) {
             stopped = now - car->f26D8 >= 5.0f;
         }
         if (lap && stopped) {
-            f34 = 0;
+            can_progress = 0;
         } else if (moved > kSix * Mph(40.0f) || moved < -500.0f || !stopped || !fn_802B02C8(&car->mtx.pos)) {
-            f30 = dist;
-            f2C = MaxF(f2C, now);
-            f34 = 1;
-        } else if (now - f2C > kSix) {
-            f34 = 0;
-            f2C = 1.0f + (now - kSix);
-            f30 = Mph(40.0f) + (dist - kSix * Mph(40.0f));
+            progress_distance = dist;
+            progress_time = MaxF(progress_time, now);
+            can_progress = 1;
+        } else if (now - progress_time > kSix) {
+            can_progress = 0;
+            progress_time = 1.0f + (now - kSix);
+            progress_distance = Mph(40.0f) + (dist - kSix * Mph(40.0f));
         }
     }
     if (IsChalListOpen() || !lbl_8055E522) {
-        f2C = now;
-        f34 = 1;
+        progress_time = now;
+        can_progress = 1;
     }
-    if (!f34 && landed) {
-        f34 = 1;
-        f2C = MaxF(f2C, now);
+    if (!can_progress && landed) {
+        can_progress = 1;
+        progress_time = MaxF(progress_time, now);
         RespawnArenaCar(index);
     }
     if (!f26) {
@@ -748,7 +748,7 @@ void HybridDriver::v48(void) {
 }
 
 int Recorder::Reverse(void) {
-    return PF(buf)->b4 != 0; }
+    return PF(buf)->reverse != 0; }
 
 f32 Recorder::Throttle(void) {
     return PadRange(buf[2], 0.0f, 255.0f, 0.0f, 1.0f);
@@ -759,7 +759,7 @@ f32 Recorder::Brake(void) {
 }
 
 int Recorder::Help(void) {
-    return PF(buf)->b3 != 0; }
+    return PF(buf)->help != 0; }
 
 void Recorder::PushTiltHistory(void) {
     src->PushTiltHistory(); }
@@ -794,7 +794,7 @@ void HybridDriver::Update(void) {
 }
 
 void HybridDriver::Reset(void) {
-    this->f24 = 1;
+    this->help_held = 1;
     this->f25 = 0;
     this->f26 = !this->f25;
     gDriverWarningShown = 0;
@@ -809,10 +809,10 @@ void HybridDriver::Reset(void) {
     SwitchActiveDriver(this, 0);
     SwitchActiveDriver(this, GetHybridPlayerDriver(this));
     SpotterReset();
-    f34 = 0;
-    f30 = 0.0f;
-    f34 = 1;
-    f2C = 10.0f;
+    can_progress = 0;
+    progress_distance = 0.0f;
+    can_progress = 1;
+    progress_time = 10.0f;
 }
 
 void HybridDriver::PostRace(void) {
@@ -873,7 +873,7 @@ void HybridDriver::ApplyPackets(int x, int y, int* outx, int* outy, f32 t) {
     *outx = ax + bx;
     *outy = ay + by;
     fn_801B6660();
-    body->f260C = 0;
+    body->look_back = 0;
 }
 
 int HybridDriver::FillPacket(int x) {
@@ -895,7 +895,7 @@ void PlayerDriver::Connect(void) {
     RecorderIface* gb = input;
     body->f2680 = gb->vf68();
     body->steerYawDamping = 0;
-    body->f5F0 = 1.0f;
+    body->air_gravity_blend = 1.0f;
     bool shift = true;
     autoShift = shift;
     SyncOptionBool(input->vf6C(), "auto_shifting", &autoShift);
@@ -911,7 +911,7 @@ void PlayerDriver::Connect(void) {
     if (shift) {
         mode = 4;
     }
-    f30 = mode;
+    auto_reverse_state = mode;
     bool stability = true;
     bool braking = true;
     bool hardcore = false;
@@ -926,7 +926,7 @@ void PlayerDriver::Connect(void) {
         braking = false;
     }
     input->SetGear(GetCarGear(body));
-    input->SetThrottle(body->f25F4);
+    input->SetThrottle(body->drive_throttle);
     padIndex = ((Recorder*)input)->id;
     jolt.x = 0.0f;
     jolt.y = 0.0f;
@@ -951,9 +951,9 @@ u8 Recorder::vf68(void) {
 void PlayerDriver::Stop(void) {
     body->f2680 = 0;
     SetCarBoostHeld(body, 0);
-    body->f260E = 0;
+    body->throttle_pressed = 0;
     input->SetRumble(0);
-    body->f260C = 0;
+    body->look_back = 0;
     padIndex = -1;
 }
 
@@ -985,10 +985,10 @@ PlayerDriver::~PlayerDriver(void) {
 
 void PlayerDriver::Reset(void) {
     input->SetGear(0);
-    if (f30) {
-        f30 = 4;
+    if (auto_reverse_state) {
+        auto_reverse_state = 4;
     }
-    f0C = -1;
+    last_hit_frame = -1;
     f40 = 0.0f;
 }
 
@@ -1049,12 +1049,12 @@ void PlayerDriver::vf4C(FieldSaver* s) {
 }
 
 void fn_80191928(PlayerDriver* p) {
-    if (p->f30 == 0) {
+    if (p->auto_reverse_state == 0) {
         return;
     }
     CarBody* body = p->body;
     if (body->airTime > 1.0f) {
-        p->f30 = 4;
+        p->auto_reverse_state = 4;
         return;
     }
     f32 speed = p->input->Brake();
@@ -1063,27 +1063,27 @@ void fn_80191928(PlayerDriver* p) {
     body = p->body;
     f32 d = PSVECDotProduct(&body->mtx.rot.z, &body->vel);
     int steady;
-    if (p->f30 == 4) {
+    if (p->auto_reverse_state == 4) {
         steady = moving && d < Mph(2.0f);
     } else {
         steady = moving && d < Mph(6.0f);
     }
     if (!steady || busy) {
-        p->f30 = 4;
-    } else if (p->f30 == 4) {
-        p->f30 = 5;
-    } else if (p->f30 >= 5) {
-        if (++p->f30 - 5 == 29) {
-            p->f30 = 3;
+        p->auto_reverse_state = 4;
+    } else if (p->auto_reverse_state == 4) {
+        p->auto_reverse_state = 5;
+    } else if (p->auto_reverse_state >= 5) {
+        if (++p->auto_reverse_state - 5 == 29) {
+            p->auto_reverse_state = 3;
         }
         if (d < -Mph(3.0f)) {
-            p->f30 = 3;
+            p->auto_reverse_state = 3;
         }
     }
 }
 
 int Recorder::Horn(void) {
-    return PF(buf)->b1 != 0; }
+    return PF(buf)->horn != 0; }
 
 }  // extern "C"
 
@@ -1224,13 +1224,13 @@ void PlayerDriver::vf48(void) {
     } else {
         SetCarThrottle(body, 0.0f);
     }
-    body->f260E = input->ThrottlePressed();
+    body->throttle_pressed = input->ThrottlePressed();
     if (GetPhysicsRaceOpts()->type & 0x20000) {
         air = 1.0f;
     } else {
         air = 0.5f;
     }
-    if (gPhysicsFrame - f0C > 10 && (car = body)->f25F4 > 0.9f && fwd < Mph(10.0f) &&
+    if (gPhysicsFrame - last_hit_frame > 10 && (car = body)->drive_throttle > 0.9f && fwd < Mph(10.0f) &&
         car->airborne >= 3 && !gDisableLowSpeedSteeringAssist) {
         f32 roll;
         f32 boost;
@@ -1261,7 +1261,7 @@ void PlayerDriver::vf48(void) {
         rx.x += car->mtx.rot.x.x * g;
         rx.y = rx.y + car->mtx.rot.x.y * g;
         rx.z = rx.z + car->mtx.rot.x.z * g;
-        f32 tr = body->f25F8;
+        f32 tr = body->drive_brake;
         m = 30000.0f * air * tr;
         rx.x *= m;
         rx.y *= m;
@@ -1283,7 +1283,7 @@ void PlayerDriver::vf48(void) {
     if (body->airborne >= 3 && input->Brake() > 0.1f) {
         NoseDown(this, air, fwd, f, at2);
     }
-    if (f30 != 3) {
+    if (auto_reverse_state != 3) {
         SetCarBrake(body, input->Brake());
     } else {
         SetCarBrake(body, 0.0f);
@@ -1292,7 +1292,7 @@ void PlayerDriver::vf48(void) {
     SetCarPitchInput(body, input->Pitch());
     SetCarRollInput(body, dir * input->Roll());
     cl = input->ClutchEngagement();
-    if (input->Reverse() || f30 == 3) {
+    if (input->Reverse() || auto_reverse_state == 3) {
         RequestCarGear(body, -1);
         car = body;
         if (PSVECDotProduct(&car->vel, &car->mtx.rot.z) < Mph(15.0f) ||
@@ -1318,7 +1318,7 @@ void PlayerDriver::vf48(void) {
     SetCarClutchEngagement(body, MaxF(cl, c));
     if (gAirliftEnabled && input->Airlift()) {
         int calm;
-        calm = (f32)__fabs(body->f2690) <= __float_epsilon[0];
+        calm = (f32)__fabs(body->damage) <= __float_epsilon[0];
         if (!gAirliftHeld && (gAirliftEnabled || calm)) {
             RespawnArenaCar(index);
         }
@@ -1390,7 +1390,7 @@ void PlayerDriver::vf48(void) {
     fn_8018AE54(body);
     odd = (gPhysicsFrame >> 1) & 1;
     if (!IsPhysicsFrozen() && IsReplayRecording() && !IsChalListOpen() &&
-        NearZero(body->f2690)) {
+        NearZero(body->damage)) {
         const Vec* v;
         f32 buzz;
         f32 str;
@@ -1464,7 +1464,7 @@ void PlayerDriver::vf48(void) {
         input->SetRumble(0);
     }
     input->Look();
-    body->f260C = input->LookBack();
+    body->look_back = input->LookBack();
     jolt.x = 0.0f;
     jolt.y = 0.0f;
     jolt.z = 0.0f;
@@ -1492,7 +1492,7 @@ void Recorder::SetRumbleA(f32 a, f32 b, f32 c) {
     src->SetRumbleA(a, b, c); }
 
 int Recorder::Airlift(void) {
-    return PF(buf)->b2 != 0; }
+    return PF(buf)->airlift != 0; }
 
 int Recorder::Gear(void) {
     return PF(buf)->lvl - 1; }
@@ -1511,7 +1511,7 @@ f32 Recorder::Pitch(void) {
 }
 
 int Recorder::ThrottlePressed(void) {
-    return PF(buf)->b0 != 0; }
+    return PF(buf)->throttle_pressed != 0; }
 
 f32 Recorder::EBrake(void) {
     u8 b = buf[6];
@@ -1529,7 +1529,7 @@ int Recorder::vf64(void) {
     return cfg[1]; }
 
 void PlayerDriver::OnHit(const RVec3* dir, RVec3* b, int kind, u8* other) {
-    f0C = gPhysicsFrame; }
+    last_hit_frame = gPhysicsFrame; }
 
 void PlayerDriver::Update(void) {
     U32(GetPhysStats(), 0x0) = 0;

@@ -488,19 +488,19 @@ void InitializeCameraManager(int /* nViews */) {
     CamRec* c = gCameraRecords;
     for (int i = 0; i < 4;) {
         memset(c, 0, 0x228);
-        c->w0 = i++;
+        c->view_index = i++;
         c->zoomTime = 0.0f;
         c->blendTime = 0.0f;
         c->nextTarget = 0;
         c->target = 0;
         c->nextMode = 10;
         c->mode = 10;
-        c->v28.x = 0.0f;
-        c->v28.y = 1.0f;
-        c->v28.z = 0.0f;
-        c->v34.x = 0.0f;
-        c->v34.y = 0.0f;
-        c->v34.z = 0.0f;
+        c->smoothed_up.x = 0.0f;
+        c->smoothed_up.y = 1.0f;
+        c->smoothed_up.z = 0.0f;
+        c->smoothed_bounce.x = 0.0f;
+        c->smoothed_bounce.y = 0.0f;
+        c->smoothed_bounce.z = 0.0f;
         c->reset = 1;
         c->pose.Identity();
         c->lastPose = c->pose;
@@ -517,7 +517,7 @@ void InitializeCameraManager(int /* nViews */) {
         c->prevMode = 10;
         c->w1C = 10;
         c->saved.Identity();
-        c->f1D4 = DegToRad(67.5f);
+        c->saved_fov = DegToRad(67.5f);
         c++;
     }
     ClearNamedCamTransitions();
@@ -554,9 +554,9 @@ void ResetCameraManager(void) {
         c->eye.x = 0.0f;
         c->eye.y = 0.0f;
         c->eye.z = 0.0f;
-        c->v28.x = 0.0f;
-        c->v28.y = 1.0f;
-        c->v28.z = 0.0f;
+        c->smoothed_up.x = 0.0f;
+        c->smoothed_up.y = 1.0f;
+        c->smoothed_up.z = 0.0f;
         c->tvCameraIndex = 0;
         c->lastFov = DegToRad(67.5f);
         ResetCamShake((CamShake*)&c->shakeState);
@@ -565,13 +565,13 @@ void ResetCameraManager(void) {
         c->orbitAngle = i;
         c->headingEase = 0.0f;
         c->f19C = 0.0f;
-        c->w14C = -1;
-        c->w150 = -1;
+        c->region_index = -1;
+        c->last_region_index = -1;
         if (!IsPhysicsFrozen()) {
             CamPose id;
             id.basis.Identity();
             id.origin.Set(0.0f, 0.0f, 0.0f);
-            GetCurrentNamedCamPose(&c->saved, &c->f1D4);
+            GetCurrentNamedCamPose(&c->saved, &c->saved_fov);
         }
         ResetGroundHint((u8*)&c->camGroundHint);
         c->prev.pose.basis.Identity();
@@ -664,7 +664,7 @@ void UpdateCameraTracking(CamView* view, int idx) {
         return;
     }
     CamRec* c = GetCameraRecord(idx);
-    c->f1A0 = -1.0f;
+    c->focus_distance = -1.0f;
     SelectJumpCam(c->target, idx);
     if (gPhysicsFrame != c->lastFrame) {
         c->lastPose = c->pose;
@@ -688,7 +688,7 @@ void UpdateCameraTracking(CamView* view, int idx) {
     if (c->car) {
         UpdateCameraMode(c, &own, idx);
         flags = GetCamModeFlags(c->mode);
-        if (c->car->f260C) {
+        if (c->car->look_back) {
             flags |= 0x20;
         }
     } else {
@@ -707,7 +707,7 @@ void UpdateCameraTracking(CamView* view, int idx) {
     view->fov = c->fov;
     view->tanHalf = tan(0.5f * c->fov);
     view->rumble = CameraRumble(c);
-    view->f54 = c->f1A0;
+    view->focus_distance = c->focus_distance;
     if (c->reset) {
         flags |= 0x10;
     }
@@ -735,9 +735,9 @@ void SetCameraShake(u32 id, f32 strength) {
     f32 now = gPhysicsTime;
     for (int i = 0; i < 4; i++) {
         CamRec* c = GetCameraRecord(i);
-        if ((u32)c->car == id && strength > c->f154 * (1.0f - (now - c->shakeStartTime) / 0.5f)) {
+        if ((u32)c->car == id && strength > c->shake_strength * (1.0f - (now - c->shakeStartTime) / 0.5f)) {
             c->shakeStartTime = now;
-            c->f154 = strength;
+            c->shake_strength = strength;
             return;
         }
     }
@@ -1066,7 +1066,7 @@ void UpdateChaseCameraShake(CamRec* c, int idx) {
         if (chase) {
             t = gPhysicsTime - c->shakeStartTime;
             if (t < 0.5f) {
-                amp = c->f154 * Ease((0.5f - t) / 0.5f);
+                amp = c->shake_strength * Ease((0.5f - t) / 0.5f);
                 if (amp > 0.05f) {
                     f32 sample;
                     twoPi = 9.0f;
@@ -1285,14 +1285,14 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
         f32 bump = w * s;
         f32 curF158 = c->shakeStartTime;
         f32 e = Ease((0.5f - (now - curF158)) / 0.5f);
-        f32 currentShake = c->f154 * e;
+        f32 currentShake = c->shake_strength * e;
         if (bump > 0.04f && bump > currentShake) {
             c->shakeStartTime = now;
-            c->f154 = bump;
+            c->shake_strength = bump;
         }
     } else {
         c->shakeStartTime = 0.0f;
-        c->f154 = 0.0f;
+        c->shake_strength = 0.0f;
     }
 }
 
@@ -1353,7 +1353,7 @@ int GetCamPlayerCount(void) { return GetHumanPlayerCount(); }
 void SetSavedCameraPose(const CamPose* s, int i, f32 v) {
     CamRec* e = &gCameraRecords[i];
     e->saved = *s;
-    e->f1D4 = v;
+    e->saved_fov = v;
 }
 
 u32 GetCameraTarget(int i) { return GetCameraRecord(i)->target; }
@@ -1371,7 +1371,7 @@ void StartCameraTransition(CarBody* car) {
             c->carReset = 1;
             c->reset = 1;
             c->speedFrac = RumbleForSpeed(c->car->speed);
-            c->f154 = 0.0f;
+            c->shake_strength = 0.0f;
             c->shakeStartTime = 0.0f;
             c->prev.pose = c->pose;
             c->prev.fov = c->fov;

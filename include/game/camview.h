@@ -16,7 +16,7 @@ struct CamView {
     f32 nearZ;       // offset 0x48
     f32 farZ;        // offset 0x4C
     f32 rumble;      // offset 0x50
-    f32 f54;         // offset 0x54
+    f32 focus_distance;         // offset 0x54
     s32 modeB;       // offset 0x58
     s32 modeA;       // offset 0x5C
     s32 car;         // offset 0x60

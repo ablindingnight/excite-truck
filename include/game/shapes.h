@@ -31,14 +31,14 @@ public:
         : CollShape(m, o, 'SPHR', k, s) {
         center = c;
         radius = r;
-        f34.x = 0.0f;
-        f34.y = 0.0f;
-        f34.z = 0.0f;
+        world_center.x = 0.0f;
+        world_center.y = 0.0f;
+        world_center.z = 0.0f;
         f40.x = 0.0f;
         f40.y = 0.0f;
         f40.z = 0.0f;
-        b4C = 0;
-        f50 = 0.0f;
+        in_water = 0;
+        water_height = 0.0f;
         center.x = c.x;
         center.y = c.y;
         center.z = c.z;
@@ -57,10 +57,10 @@ public:
     virtual ~SphereShape(void) {}
     f32 radius;    // offset 0x24
     RVec3 center;  // offset 0x28
-    RVec3 f34;     // offset 0x34: world centre
+    RVec3 world_center;     // offset 0x34: world centre
     RVec3 f40;     // offset 0x40
-    u8 b4C;        // offset 0x4C
-    f32 f50;       // offset 0x50
+    u8 in_water;        // offset 0x4C
+    f32 water_height;       // offset 0x50
 };
 
 // A flat sphere ('FLSR', 0x5C bytes; vtable __vt__15FlatSphereShape): radius `across` across its axis, `along`
@@ -143,14 +143,14 @@ public:
     virtual void DrawDebug(void);
     CollShape* vols[16];  // offset 0x24: the spheres
     SpherePart parts[16];  // offset 0x64: each sphere, unscaled
-    f32 f164;   // offset 0x164
-    f32 f168;   // offset 0x168
-    f32 f16C;   // offset 0x16C
-    f32 f170;   // offset 0x170
+    f32 box_half_x;   // offset 0x164
+    f32 box_half_y;   // offset 0x168
+    f32 box_half_z;   // offset 0x16C
+    f32 base_radius;   // offset 0x170
     s32 count;  // offset 0x174: parts
-    f32 f178;   // offset 0x178
+    f32 radius;   // offset 0x178
     u8* child;  // offset 0x17C: the child set
-    s32 f180;   // offset 0x180
+    s32 last_update_frame;   // offset 0x180
 };
 
 // The capsule base of TubeShape (vtable 0x80333968): radius 0x24, half length 0x28 along the frame's axis.
@@ -203,7 +203,7 @@ public:
         half.x = x;
         half.y = y;
         half.z = z;
-        a34 = 0;
+        linked_ends = 0;
         radius = 0.2f + (f32)sqrt(z * z + (x * x + y * y));
     }
     // Frame-only form with the default stiffness and skin (collvol's box volume).
@@ -211,7 +211,7 @@ public:
         half.x = x;
         half.y = y;
         half.z = z;
-        a34 = 0;
+        linked_ends = 0;
         radius = 0.2f + (f32)sqrt(x * x + y * y + z * z);
     }
     // Half sizes form with every field written here (betarace's spin volume; store order as retail).
@@ -227,7 +227,7 @@ public:
         half.x = x;
         half.y = y;
         half.z = z;
-        a34 = 0;
+        linked_ends = 0;
         radius = 0.2f + (f32)sqrt(x * x + (y * y + z * z));
     }
     // Full sizes form, halved here (trackobj's object volumes).
@@ -239,14 +239,14 @@ public:
         half.x = halfX;
         half.y = halfY;
         half.z = halfZ;
-        a34 = 0;
+        linked_ends = 0;
         radius = 0.2f + (f32)sqrt(half.x * half.x + half.y * half.y + half.z * half.z);
     }
     // Track wall form (world's "wallvol" boxes): width, height, length; the radius pads by the width.
     BoxShape(BoxWallForm, f32 w, f32 h, f32 l) : CollShape(0, 0, 'BOX ', 0.0f, 0.0f) {
         // PROVISIONAL actual complete half-dimensions installation.
         half.Set(w, h, l);
-        a34 = 0;
+        linked_ends = 0;
         radius = w + (f32)sqrt(half.x * half.x + half.y * half.y + half.z * half.z);
     }
     virtual void Collide(u8* other);
@@ -258,7 +258,7 @@ public:
     virtual u32 vf50(void);
     RVec3 half;  // offset 0x24
     f32 radius;  // offset 0x30
-    s32 a34;     // offset 0x34
+    s32 linked_ends;     // offset 0x34
 };
 
 // A box that keeps its own pose (0x44): a copy of the frame's rotation, and its world centre (0x68) (vtable
@@ -335,7 +335,7 @@ public:
     PolyPlane planes[8];  // offset 0x3C
     s32 n;           // offset 0xBC: planes
     PolyCurve curves[1];  // offset 0xC0
-    s32 fDC;         // offset 0xDC: curves
+    s32 num_curves;         // offset 0xDC: curves
 };
 
 // A mesh volume ('PMSH'; vtable 0x80333728; built from a named mesh by obstacles, or from file data); owns its mesh
@@ -374,9 +374,9 @@ public:
     virtual ~StaticCollObject(void);
     PlainValMatrix pose;     // offset 0x4
     u32 f34;                 // offset 0x34
-    u32 f38;                 // offset 0x38
+    u32 id;                 // offset 0x38
     CollShape* shape;        // offset 0x3C
-    u8 b40;                  // offset 0x40
+    u8 enabled;                  // offset 0x40
     u8 pad41[0x44 - 0x41];
     StaticCollObject* next;  // offset 0x44
     u8* vol;                 // offset 0x48: its volume, built in place

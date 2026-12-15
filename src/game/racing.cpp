@@ -360,7 +360,7 @@ void RacingOverlay::Enter(void) { speed = gRaceInfo->truck->speedXZ; }
 
 void RacingOverlay::UpdateSpeed(void) {
     f32 k;
-    unkC = gRaceInfo->truck->f34;
+    unkC = gRaceInfo->truck->engine_rpm;
     k = 0.44444445f * ((f32)fabs(speed - gRaceInfo->truck->speedXZ) / 10.0f);
     k = MinF(1.0f, k);
     k = MaxF(k, 0.05f);

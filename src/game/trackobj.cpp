@@ -1360,7 +1360,7 @@ void LoadTrackObjectVolumes(void) {
             StaticOb* s = gSortedStaticObjects[i];
             for (int j = 0; j < f->count; j++) {
                 StaticCollObject* e = f->ents[j];
-                if ((s32)e->f38 == s->id) {
+                if ((s32)e->id == s->id) {
                     s->vol = &e->pose;
                     break;
                 }

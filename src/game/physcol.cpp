@@ -127,7 +127,7 @@ static inline void QuadCollide(SolGroup* g, CollVolume* p, f32 scale) {
         int end = nd->end;
         for (int k = nd->first; k < end; k++) {
             StaticCollObject* it = g->items[g->index[k]];
-            if (it->b40) {
+            if (it->enabled) {
                 collide_static_shape_with_volume(it->shape, p);
             }
         }
@@ -205,7 +205,7 @@ static inline void QuadRay(SolGroup* g, const RVec3* from, RayQuery* q, f32 scal
         int end = nd->end;
         for (int k = nd->first; k < end; k++) {
             StaticCollObject* it = g->items[g->index[k]];
-            if (it->b40) {
+            if (it->enabled) {
                 ProcessRayCollision(it->shape, q);
             }
         }
@@ -316,7 +316,7 @@ int PhysCollideCheckRay(const RVec3* from, const RVec3* to, RVec3* outPos, RVec3
             if (g[i]) {
                 for (int k = 0; k < g[i]->count; k++) {
                     StaticCollObject* it = g[i]->items[k];
-                    if (it->b40) {
+                    if (it->enabled) {
                         if (it->shape->IntersectRay(from, &dir, &t, outNormal)) {
                             hit = 1;
                             *outSurf = it->shape->surface;

@@ -166,10 +166,10 @@ public:
         layout = 0;
         sBonus = 0;
         sNoBonus = 0;
-        s1C = 0;
-        s24 = 0;
-        s28 = 0;
-        s2C = 0;
+        result_sound = 0;
+        transition_sound = 0;
+        levelup_sound = 0;
+        timeout_sound = 0;
         memset(countText, '0', 3);
         countText[3] = 0;
         memset(timeLeft, '0', 3);
@@ -184,10 +184,10 @@ public:
         noBonusScore[3] = 0;
         memset(timeBonus, '0', 3);
         timeBonus[3] = 0;
-        memset(bB2, '0', 3);
-        bB2[3] = 0;
-        memset(bC6, '0', 3);
-        bC6[3] = 0;
+        memset(challenge_complete_1, '0', 3);
+        challenge_complete_1[3] = 0;
+        memset(challenge_complete_2, '0', 3);
+        challenge_complete_2[3] = 0;
         memset(complete, '0', 3);
         complete[3] = 0;
     }
@@ -266,15 +266,15 @@ struct CrushTarget {
 // Per-car crush state.
 struct CrushCar {
     s32 Score(void);
-    void ClearHist(void) { memset(f10, 0, 8); }
+    void ClearHist(void) { memset(awesome_kill, 0, 8); }
     u8 active;    // offset 0x0
     u8 human;     // offset 0x1
     u8 pad2[2];
     s32 bonus;    // offset 0x4
-    s32 f8;       // offset 0x8
-    s32 fC;       // offset 0xC
-    bool f10[8];  // offset 0x10
-    f32 f18;      // offset 0x18
+    s32 kill_count;       // offset 0x8
+    s32 awesome_kills;       // offset 0xC
+    bool awesome_kill[8];  // offset 0x10
+    f32 deactivation_time;      // offset 0x18
 };
 
 struct SpawnList : ArrayRef<V2> {
@@ -324,11 +324,11 @@ public:
     SpawnList spawns;          // offset 0x4
     CrushCar cars[8];          // offset 0x90
     s32 nCars;                 // offset 0x170
-    Timer t174;                // offset 0x174
-    Timer t17C;                // offset 0x17C
-    Timer t184;                // offset 0x184
-    Timer t18C;                // offset 0x18C
-    u8 b194;                   // offset 0x194
+    Timer win_message_timer;                // offset 0x174
+    Timer kill_message_timer;                // offset 0x17C
+    Timer lame_kill_message_timer;                // offset 0x184
+    Timer awesome_kill_message_timer;                // offset 0x18C
+    u8 complete;                   // offset 0x194
     u8 pad195[3];
     s32 radarTex;              // offset 0x198
     f32 endTime;               // offset 0x19C
@@ -337,7 +337,7 @@ public:
     LayoutRef layout;          // offset 0x1A8
     CrushResults results;    // offset 0x1AC
     GameSound* sPreRace;          // offset 0x2B4
-    u8 b2B8;                   // offset 0x2B8
+    u8 prerace_sound_started;                   // offset 0x2B8
 };
 
 class CrushSubTaskMgr : public CSubTaskMgr {
@@ -585,10 +585,10 @@ static inline void CrushSetup(CrushMaster* m) {
         DebugPrint("crush: Loaded forbidden zones from %s", nogo);
     }
     m->sPreRace = CreateSound2D("chal_prerace.sfx", 1);
-    m->b2B8 = 0;
+    m->prerace_sound_started = 0;
 }
 
-inline CrushMaster::CrushMaster(void) : t174(0.0f), t17C(2.0f), t184(1.5f), t18C(1.5f) { CrushSetup(this); }
+inline CrushMaster::CrushMaster(void) : win_message_timer(0.0f), kill_message_timer(2.0f), lame_kill_message_timer(1.5f), awesome_kill_message_timer(1.5f) { CrushSetup(this); }
 
 extern "C" CrushMaster* CreateCrushMaster(void*) { return new ("crushmaster") CrushMaster; }
 
@@ -627,9 +627,9 @@ inline void CrushMaster::LoadOverlays(void) {
     for (i = 0; i < nCars; i++) {
         cars[i].human = IsPlayerCar(i);
         cars[i].active = 1;
-        cars[i].f18 = -1.0f;
-        cars[i].fC = 0;
-        cars[i].f8 = 0;
+        cars[i].deactivation_time = -1.0f;
+        cars[i].awesome_kills = 0;
+        cars[i].kill_count = 0;
         cars[i].bonus = 0;
         cars[i].ClearHist();
     }
@@ -675,31 +675,31 @@ inline void CrushMaster::LoadOverlays(void) {
 inline void CrushResults::Reset(void) {
     state = 0;
     start = -1.0f;
-    b8 = 1;
-    b9 = 0;
+    accept_skip = 1;
+    continue_pressed = 0;
     noBonus = 0;
-    fF8 = 0;
-    fFC = 0;
-    f100 = 0;
-    f104 = 0;
+    time_left_event = 0;
+    time_bonus_event = 0;
+    grade_event = 0;
+    final_score_event = 0;
     if (layout) {
         layout->StopAll();
     }
     StopSound(sBonus);
     StopSound(sNoBonus);
-    StopSound(s1C);
-    b20 = 0;
-    StopSound(s24);
-    StopSound(s28);
-    StopSound(s2C);
+    StopSound(result_sound);
+    result_sound_played = 0;
+    StopSound(transition_sound);
+    StopSound(levelup_sound);
+    StopSound(timeout_sound);
 }
 
 inline void CrushResults::Load(void) {
     ValueBinding b[16] = {
-        Bind(3, "time_left", &fF8),
-        Bind(3, "time_bonus", &fFC),
-        Bind(3, "grade", &f100),
-        Bind(3, "final_score", &f104),
+        Bind(3, "time_left", &time_left_event),
+        Bind(3, "time_bonus", &time_bonus_event),
+        Bind(3, "grade", &grade_event),
+        Bind(3, "final_score", &final_score_event),
         Bind(1, "kill_score", countText),
         Bind(1, "time_bonus", timeLeft),
         Bind(1, "time_bonus_title_caps", bonusTitle),
@@ -707,24 +707,24 @@ inline void CrushResults::Load(void) {
         Bind(1, "grade", grade),
         Bind(1, "final_score_no_time_bonus", noBonusScore),
         Bind(1, "time_left", timeBonus),
-        Bind(1, "challenge_complete_1", bB2),
-        Bind(1, "challenge_complete_2", bC6),
+        Bind(1, "challenge_complete_1", challenge_complete_1),
+        Bind(1, "challenge_complete_2", challenge_complete_2),
         Bind(1, "out_of_time_message", complete),
-        Bind(2, "difficulty_level", &fF0),
+        Bind(2, "difficulty_level", &difficulty_level),
         gBindingEnd,
     };
     SafeStrCopy(noBonusScore, "100", 0x14);
     SafeStrCopy(timeLeft, "50", 0x14);
     SafeStrCopy(finalScore, "150", 0x14);
     FormatTime(timeBonus, 0x14, 2, 75.0f);
-    fF0 = GetDifficultyLevel() + 1;
-    fF4 = layout->Add("a_crush_finish.val", (int)(b));
+    difficulty_level = GetDifficultyLevel() + 1;
+    finish_animation = layout->Add("a_crush_finish.val", (int)(b));
     sBonus = CreateSound2D("pr_crushchal1.sfx", 1);
     sNoBonus = CreateSound2D("pr_crushchal1_nobonus.sfx", 1);
-    s1C = CreateSound2D("pr_crushchal2.sfx", 1);
-    s24 = CreateSound2D("pr_transition.sfx", 1);
-    s28 = CreateSound2D("levelup.sfx", 1);
-    s2C = CreateSound2D("timeout.sfx", 1);
+    result_sound = CreateSound2D("pr_crushchal2.sfx", 1);
+    transition_sound = CreateSound2D("pr_transition.sfx", 1);
+    levelup_sound = CreateSound2D("levelup.sfx", 1);
+    timeout_sound = CreateSound2D("timeout.sfx", 1);
 }
 
 template <class T> void FreeRef(T& r) {
@@ -764,7 +764,7 @@ void PlaceCarOnGround(CarPlace* r, const V2* pos, const V2* dir);
 f32 GetTimeToGreenFlag(void);  // race time
 }  // extern "C"
 
-inline s32 CrushCar::Score(void) { return bonus + gCrushTuningValues.pointsPerKill * (fC + f8); }
+inline s32 CrushCar::Score(void) { return bonus + gCrushTuningValues.pointsPerKill * (awesome_kills + kill_count); }
 
 inline void CrushMaster::Finish(f32 now) {
     int i;
@@ -772,7 +772,7 @@ inline void CrushMaster::Finish(f32 now) {
         CrushCar* c = &cars[i];
         if (c->active) {
             c->active = 0;
-            c->f18 = now;
+            c->deactivation_time = now;
         }
         if (c->human) {
             s32 g = FindGradeForScore(c->Score());
@@ -786,8 +786,8 @@ inline void CrushMaster::Finish(f32 now) {
 inline void CrushMaster::Update(void) {
     f32 now = gPhysicsTime;
     int i;
-    if (!b2B8 && GetTimeToGreenFlag() < 6.75f) {
-        b2B8 = 1;
+    if (!prerace_sound_started && GetTimeToGreenFlag() < 6.75f) {
+        prerace_sound_started = 1;
         if (sPreRace && !IsTutorialTaskActive() && GetPhysPlayerCount() == 1 && !IsReplayScreenActive()) {
             sPreRace->Play();
         }
@@ -804,15 +804,15 @@ inline void CrushMaster::Update(void) {
         }
     }
     if (!IsDone()) {
-        if (AliveAI() == 0 && !t174.Running()) {
-            if (b194) {
+        if (AliveAI() == 0 && !win_message_timer.Running()) {
+            if (complete) {
                 Finish(now);
             } else {
-                t174.Start();
+                win_message_timer.Start();
             }
-            b194 = 1;
-            SafeStrCopy(results.bB2, GetLocalizedString("ResultsOverlay:CHALLENGE_COMPLETE_1"), 0x14);
-            SafeStrCopy(results.bC6, GetLocalizedString("ResultsOverlay:CHALLENGE_COMPLETE_2"), 0x14);
+            complete = 1;
+            SafeStrCopy(results.challenge_complete_1, GetLocalizedString("ResultsOverlay:CHALLENGE_COMPLETE_1"), 0x14);
+            SafeStrCopy(results.challenge_complete_2, GetLocalizedString("ResultsOverlay:CHALLENGE_COMPLETE_2"), 0x14);
             SafeStrCopy(results.complete, "", 0x14);
         }
         {
@@ -821,38 +821,38 @@ inline void CrushMaster::Update(void) {
             f32 mag = __fabs(left);
             if (mag <= __float_epsilon[0] && AliveAI() > 0) {
                 SafeStrCopy(results.complete, GetLocalizedString("ResultsOverlay:TIMED_OUT"), 0x14);
-                SafeStrCopy(results.bB2, "", 0x14);
-                SafeStrCopy(results.bC6, "", 0x14);
+                SafeStrCopy(results.challenge_complete_1, "", 0x14);
+                SafeStrCopy(results.challenge_complete_2, "", 0x14);
                 Finish(now);
             }
         }
-    } else if (!t17C.Running()) {
+    } else if (!kill_message_timer.Running()) {
         CrushCar* c = &cars[GetPlayerCarIndex(0)];
-        int kills = c->f8 + c->fC;
+        int kills = c->kill_count + c->awesome_kills;
         results.Update(c->Score(), gCrushTuningValues.pointsPerKill * kills, c->bonus);
     }
 }
 
 inline void CrushMaster::Reset(void) {
     int i;
-    b194 = 0;
+    complete = 0;
     endTime = timeout;
     finishTime = -1.0f;
     for (i = 0; i < nCars; i++) {
         cars[i].active = 1;
-        cars[i].f18 = -1.0f;
-        cars[i].fC = 0;
-        cars[i].f8 = 0;
+        cars[i].deactivation_time = -1.0f;
+        cars[i].awesome_kills = 0;
+        cars[i].kill_count = 0;
         cars[i].bonus = 0;
         cars[i].ClearHist();
     }
-    t17C.Clear();
-    t184.Clear();
-    t18C.Clear();
-    t174.Clear();
+    kill_message_timer.Clear();
+    lame_kill_message_timer.Clear();
+    awesome_kill_message_timer.Clear();
+    win_message_timer.Clear();
     results.Reset();
     StopSound(sPreRace);
-    b2B8 = 0;
+    prerace_sound_started = 0;
 }
 
 inline int CrushMaster::IsCarActive(int car) const {
@@ -1031,19 +1031,19 @@ inline void CrushMaster::DrawKills(int car) const {
         int pts;
         Box b = *icon;
         b.pos.y += i * hit->h;
-        bool killed = i < cc->f8;
+        bool killed = i < cc->kill_count;
         if (!killed) {
             b.color = 0x66FFFFFF;
         }
         DrawLayoutArtPart(layout.p, &b, "star_art", 0);
-        if (cc->f10[i]) {
+        if (cc->awesome_kill[i]) {
             V2 save = b.pos;
             b.pos.x += 5.0f;
             b.pos.y += 4.0f;
             DrawLayoutArtPart(layout.p, &b, "star_art", 0);
             b.pos = save;
         }
-        pts = killed ? gCrushTuningValues.pointsPerKill * (cc->f10[i] + 1) : 0;
+        pts = killed ? gCrushTuningValues.pointsPerKill * (cc->awesome_kill[i] + 1) : 0;
         if (pts) {
             TextElem t = *col;
             f32 xv = b.pos.x;
@@ -1083,20 +1083,20 @@ inline void CrushMaster::DrawOverlay(int view) const {
                 DrawLayoutArtByName(layout.p, "stop_watch_art", "stop_watch_artset", 0);
             }
         }
-        if (t184.Running()) {
-            UpdateTextElementFormat(layout.p, "lame_kill_msg_0", "lame_kill_msg", Ease(t184.Progress()), 0);
+        if (lame_kill_message_timer.Running()) {
+            UpdateTextElementFormat(layout.p, "lame_kill_msg_0", "lame_kill_msg", Ease(lame_kill_message_timer.Progress()), 0);
         }
-        if (t17C.Running()) {
-            UpdateTextElementFormat(layout.p, "kill_msg_0", "kill_msg", Ease(t17C.Progress()), 0);
+        if (kill_message_timer.Running()) {
+            UpdateTextElementFormat(layout.p, "kill_msg_0", "kill_msg", Ease(kill_message_timer.Progress()), 0);
         }
-        if (t18C.Running()) {
-            UpdateTextElementFormat(layout.p, "awesome_kill_msg_0", "awesome_kill_msg", Ease(t18C.Progress()), 0);
+        if (awesome_kill_message_timer.Running()) {
+            UpdateTextElementFormat(layout.p, "awesome_kill_msg_0", "awesome_kill_msg", Ease(awesome_kill_message_timer.Progress()), 0);
         }
-        if (t174.Running()) {
-            UpdateTextElementFormat(layout.p, "player_wins_msg_0", "player_wins_msg", Ease(t174.Progress()), 0);
+        if (win_message_timer.Running()) {
+            UpdateTextElementFormat(layout.p, "player_wins_msg_0", "player_wins_msg", Ease(win_message_timer.Progress()), 0);
         }
     }
-    DrawScoreOverlays(GetViewCar(view), gCrushTuningValues.pointsPerKill * (cars[car].fC + cars[car].f8));
+    DrawScoreOverlays(GetViewCar(view), gCrushTuningValues.pointsPerKill * (cars[car].awesome_kills + cars[car].kill_count));
 }
 
 static inline void UpdateTextElementFormat(ILayout* l, const char* from, const char* to, f32 t, const char* fmt, ...) {
@@ -1131,10 +1131,10 @@ inline int CrushMaster::HasClosure(void) { return 1; }
 
 inline int CrushMaster::DrawClosure(int p) const {
     GetViewCar(p);
-    if (t17C.Running()) {
+    if (kill_message_timer.Running()) {
         DrawOverlay(p);
     } else {
-        if (results.b8) {
+        if (results.accept_skip) {
             DrawOverlay(p);
         }
         if (results.layout) {
@@ -1153,7 +1153,7 @@ inline int CrushMaster::HandleKey(int p, int key) {
     int r = 0;
     if (CanContinue() && key == 'X') {
         if (results.state == 2) {
-            results.b9 = 1;
+            results.continue_pressed = 1;
         }
         r = 1;
     } else if (results.Active()) {
@@ -1422,20 +1422,20 @@ inline void CrushSubTaskMgr::vf18(int a, int b) {
             }
             grade = CalculateKillRating(a, victim);
             m = master;
-            m->t17C.Clear();
-            m->t18C.Clear();
+            m->kill_message_timer.Clear();
+            m->awesome_kill_message_timer.Clear();
             if (grade >= 1) {
                 f32 now;
-                m->t184.Clear();
+                m->lame_kill_message_timer.Clear();
                 GetDeityCarByIndex(victim)->Impair(a);
                 DetachAllWheels(victim);
                 now = gPhysicsTime;
                 m->cars[victim].active = 0;
-                m->cars[victim].f18 = now;
-                m->t17C.Start();
-                m->cars[a].f10[m->cars[a].f8++] = grade == 2;
+                m->cars[victim].deactivation_time = now;
+                m->kill_message_timer.Start();
+                m->cars[a].awesome_kill[m->cars[a].kill_count++] = grade == 2;
                 if (grade == 2) {
-                    m->cars[a].fC++;
+                    m->cars[a].awesome_kills++;
                 }
                 if (m->AliveAI() == 0) {
                     f32 left = m->endTime - now;
@@ -1444,11 +1444,11 @@ inline void CrushSubTaskMgr::vf18(int a, int b) {
                     m->cars[a].bonus = Round(v);
                 }
                 if (grade == 2) {
-                    m->t18C.Start();
+                    m->awesome_kill_message_timer.Start();
                     Punt(a, victim);
                 }
-            } else if (!m->t184.Running()) {
-                m->t184.Start();
+            } else if (!m->lame_kill_message_timer.Running()) {
+                m->lame_kill_message_timer.Start();
             }
         }
     }

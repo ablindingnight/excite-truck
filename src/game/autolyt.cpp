@@ -22,10 +22,10 @@ void* operator new[](size_t size, const char* tag);
 // One element of a layout.
 struct LytElem {
     int type;        // offset 0x0
-    int unk4;        // offset 0x4
+    int flags;        // offset 0x4
     int x;           // offset 0x8
     int y;           // offset 0xC
-    int unk10;       // offset 0x10
+    int kind;       // offset 0x10
     int w;           // offset 0x14
     int h;           // offset 0x18
     f32 size;        // offset 0x1C
@@ -33,8 +33,8 @@ struct LytElem {
     char text[0x40]; // offset 0x40
     int unk80;       // offset 0x80
     int unk84;       // offset 0x84
-    int unk88;       // offset 0x88
-    int unk8C;       // offset 0x8C
+    int window;       // offset 0x88
+    int group;       // offset 0x8C
     int unk90;       // offset 0x90
     int unk94;       // offset 0x94
     int unk98;       // offset 0x98
@@ -72,17 +72,17 @@ LytFile* LoadLayoutFile(const char* name) {
             SwapWord(&f->unk0);
             for (;;) {
                 SwapWord(&e->type);
-                SwapWord(&e->unk4);
+                SwapWord(&e->flags);
                 SwapWord(&e->x);
                 SwapWord(&e->y);
-                SwapWord(&e->unk10);
+                SwapWord(&e->kind);
                 SwapWord(&e->w);
                 SwapWord(&e->h);
                 SwapWord(&e->size);
                 SwapWord(&e->unk80);
                 SwapWord(&e->unk84);
-                SwapWord(&e->unk88);
-                SwapWord(&e->unk8C);
+                SwapWord(&e->window);
+                SwapWord(&e->group);
                 SwapWord(&e->unk90);
                 SwapWord(&e->unk94);
                 SwapWord(&e->unk98);
@@ -122,7 +122,7 @@ LytFile* BuildMenuLayout(const MenuDesc* desc) {
     int n = 0;
     LytElem* e = NextElem(f, n);
     e->type = 0x21;
-    e->unk4 = 6;
+    e->flags = 6;
     e->x = 0;
     e->y = 0;
     e->w = 640;
@@ -135,7 +135,7 @@ LytFile* BuildMenuLayout(const MenuDesc* desc) {
     e->y = 30;
     e->w = 32;
     e->h = 32;
-    e->unk4 = 12;
+    e->flags = 12;
     e->size = 40.0f;
     strcpy(e->res, "uifnt.gtx");
     e->unk90 = -1;
@@ -166,7 +166,7 @@ LytFile* BuildMenuLayout(const MenuDesc* desc) {
             e->y = y;
             e->w = 32;
             e->h = 32;
-            e->unk4 = 12;
+            e->flags = 12;
             e->size = 20.0f;
             strcpy(e->res, "uifnt.gtx");
             e->unk90 = -1;
@@ -186,7 +186,7 @@ LytFile* BuildMenuLayout(const MenuDesc* desc) {
             label = 0;
             e = NextElem(f, n);
             e->type = 2;
-            e->unk4 = 25;
+            e->flags = 25;
             e->x = 200;
             e->y = y;
             e->w = 114;
@@ -243,7 +243,7 @@ LytFile* BuildMenuLayout(const MenuDesc* desc) {
             e->y = y;
             e->w = 32;
             e->h = 32;
-            e->unk4 = 12;
+            e->flags = 12;
             e->size = 20.0f;
             strcpy(e->res, "uifnt.gtx");
             e->unk90 = -1;

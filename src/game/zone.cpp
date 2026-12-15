@@ -561,8 +561,8 @@ struct ZoneHud : public ResultsScreen {
     void ResetState(void) {
         state = 0;
         start = -1.0f;
-        b8 = 1;
-        b9 = 0;
+        accept_skip = 1;
+        continue_pressed = 0;
         noBonus = 0;
         show_time_left = 0;
         show_time_bonus = 0;
@@ -1597,7 +1597,7 @@ extern "C" f32 ScreenToCenteredY(f32 y) { return 240.0f - y; }
 
 int ZoneMaster::DrawClosure(int p) const {
     if ((f32)__fabs(results_delay) <= __float_epsilon[0]) {
-        if (hud.b8) {
+        if (hud.accept_skip) {
             DrawOverlay(p);
         }
         if (hud.layout) {
@@ -2066,7 +2066,7 @@ int ZoneHud::Update(ZoneCar* c) {
         }
     }
     if (show_time_left) {
-        b8 = 0;
+        accept_skip = 0;
     }
     switch (state) {
     case 0:
@@ -2097,7 +2097,7 @@ int ZoneHud::Update(ZoneCar* c) {
         }
         break;
     case 2:
-        if (b9) {
+        if (continue_pressed) {
             layout->Resume(animId);
             Play(outro);
             state = 3;
@@ -2450,7 +2450,7 @@ inline int ZoneMaster::HandleKey(int p, int key) {
     if (key == 'X') {
         if (CanContinue()) {
             if (hud.State() == 2) {
-                hud.b9 = 1;
+                hud.continue_pressed = 1;
             }
         } else if (hud.state != 0) {
             f32 now = gPhysicsTime;
@@ -2464,7 +2464,7 @@ inline int ZoneMaster::HandleKey(int p, int key) {
                 StopSound(hud.complete1);
                 StopSound(hud.complete2);
                 hud.start = gPhysicsTime - 1.0f;
-                hud.b8 = 0;
+                hud.accept_skip = 0;
             }
         }
     }

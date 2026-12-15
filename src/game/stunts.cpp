@@ -440,7 +440,7 @@ public:
     }
     virtual f32 Rate(const RaceCarRec* rc) {
         f32 r = 0.0f;
-        if (NearZero(rc->f2690) && Airborne(rc)) {
+        if (NearZero(rc->damage) && Airborne(rc)) {
             if (dur > minT) {
                 Show();
             }
@@ -613,7 +613,7 @@ inline void TimedTracker::StopTimed(const RaceCarRec* rc, int achievement) {
         int last = ranks.a.count - 1;
         n = ranks.a.data[last].scored;
     }
-    if (n > 0 && GetPhysPlayerCount() == 1 && rc->f1F0 == kCarPlayer && !IsReplayPlaying()) {
+    if (n > 0 && GetPhysPlayerCount() == 1 && rc->car_type == kCarPlayer && !IsReplayPlaying()) {
         AchievementsAdd(achievement, n);
     }
 }
@@ -699,7 +699,7 @@ public:
     }
 
     int Sliding(const RaceCarRec* rc, u8 was, f32 spd) {
-        if (NearZero(rc->f2690) && spd > 5.0f && ground < 0.5f) {
+        if (NearZero(rc->damage) && spd > 5.0f && ground < 0.5f) {
             f32 side = AbsD(PSVECDotProduct(&rc->vel, &rc->mtx.rot.x));
             return side > spd * (was ? 0.15f : 0.35f);
         }
@@ -985,7 +985,7 @@ inline void CloseCallTracker::Stop(const RaceCarRec* rc) {
     CountTracker::Stop(rc);
     int last = ranks.a.count - 1;
     s32 n = ranks.a.data[last].scored;
-    if (n > 0 && GetPhysPlayerCount() == 1 && rc->f1F0 == kCarPlayer && !IsReplayPlaying()) {
+    if (n > 0 && GetPhysPlayerCount() == 1 && rc->car_type == kCarPlayer && !IsReplayPlaying()) {
         AchievementsAdd(4, n);
     }
 }
@@ -1201,7 +1201,7 @@ public:
             int last = ranks.a.count - 1;
             n = ranks.a.data[last].scored;
         }
-        if (n > 0 && GetPhysPlayerCount() == 1 && rc->f1F0 == kCarPlayer && !IsReplayPlaying()) {
+        if (n > 0 && GetPhysPlayerCount() == 1 && rc->car_type == kCarPlayer && !IsReplayPlaying()) {
             AchievementsAdd(7, n);
         }
     }
@@ -1224,7 +1224,7 @@ public:
 
     int Wrecked(int i) {
         RaceCarRec* o = GetRaceCarRec(i);
-        return o ? !NearZero(o->f2690) : 0;
+        return o ? !NearZero(o->damage) : 0;
     }
 
     CarHit hits[8];  // offset 0x24C
@@ -1632,7 +1632,7 @@ inline void RingTracker::Stop(const RaceCarRec* rc) {
     CountTracker::Stop(rc);
     int last = ranks.a.count - 1;
     s32 n = ranks.a.data[last].scored;
-    if (n > 0 && GetPhysPlayerCount() == 1 && rc->f1F0 == kCarPlayer && !IsReplayPlaying()) {
+    if (n > 0 && GetPhysPlayerCount() == 1 && rc->car_type == kCarPlayer && !IsReplayPlaying()) {
         AchievementsAdd(6, n);
     }
 }
@@ -1846,7 +1846,7 @@ public:
         if (active && !IsCarFinished(rc->index) && IsCarRacing(rc->index) && !IsTutorialDone() && TutorialAllowsStunts()) {
             int i;
             for (i = 0; i < list.a.count; i++) {
-                if (NearZero(rc->f2690) || list.a.data[i]->InAir()) {
+                if (NearZero(rc->damage) || list.a.data[i]->InAir()) {
                     sum += list.a.data[i]->Rate(rc);
                 }
             }

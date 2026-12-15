@@ -877,8 +877,8 @@ void SwapCarControllers(int a, int b) {
     }
     ra = GetRaceCarRec(a);
     rb = GetRaceCarRec(b);
-    ka = ra->f1F0;
-    kb = rb->f1F0;
+    ka = ra->car_type;
+    kb = rb->car_type;
     ma = ra->type;
     mb = rb->type;
     xb = ((SpringCar*)rb)->ctl;
@@ -887,8 +887,8 @@ void SwapCarControllers(int a, int b) {
     ((SpringCar*)rb)->SetController(0);
     ((SpringCar*)ra)->SetController(xb);
     ((SpringCar*)rb)->SetController(xa);
-    ra->f1F0 = kb;
-    rb->f1F0 = ka;
+    ra->car_type = kb;
+    rb->car_type = ka;
     ra->type = mb;
     rb->type = ma;
     SetCarSetupType(a, kb);
@@ -1161,7 +1161,7 @@ void EndReplayAndResumeAwards(void) {
 
 void RegisterRaceCar(RaceCarRec* r, int i) {
     gRaceCarRecs[i] = r;
-    if (r->f1F0 == kCarPlayer) {
+    if (r->car_type == kCarPlayer) {
         gPlayerCarIndices[r->ident.b6C & 3] = i;
     }
 }

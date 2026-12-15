@@ -119,20 +119,20 @@ void LinkTouchingBoxEnds(StaticCollObject* list) {
                     RVec3 b1;
                     GetBoxEndsOnGround(q->shape, &a1, &b1);
                     if (PSVECSquareDistance(&a0, &a1) < 0.1f * 0.1f) {
-                        ((BoxShape*)s)->a34 |= 1;
-                        ((BoxShape*)t)->a34 |= 1;
+                        ((BoxShape*)s)->linked_ends |= 1;
+                        ((BoxShape*)t)->linked_ends |= 1;
                     }
                     if (PSVECSquareDistance(&a0, &b1) < 0.1f * 0.1f) {
-                        ((BoxShape*)s)->a34 |= 1;
-                        ((BoxShape*)t)->a34 |= 2;
+                        ((BoxShape*)s)->linked_ends |= 1;
+                        ((BoxShape*)t)->linked_ends |= 2;
                     }
                     if (PSVECSquareDistance(&b0, &a1) < 0.1f * 0.1f) {
-                        ((BoxShape*)s)->a34 |= 2;
-                        ((BoxShape*)t)->a34 |= 1;
+                        ((BoxShape*)s)->linked_ends |= 2;
+                        ((BoxShape*)t)->linked_ends |= 1;
                     }
                     if (PSVECSquareDistance(&b0, &b1) < 0.1f * 0.1f) {
-                        ((BoxShape*)s)->a34 |= 2;
-                        ((BoxShape*)t)->a34 |= 2;
+                        ((BoxShape*)s)->linked_ends |= 2;
+                        ((BoxShape*)t)->linked_ends |= 2;
                     }
                 }
             }

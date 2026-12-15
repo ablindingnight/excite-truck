@@ -83,7 +83,7 @@ void SpawnLooseWheel(int car, int index, const RMtx* m, const RVec3* v, const RV
         w->time = now;
         w->SetActive(1);
         SphereShape* s = (SphereShape*)w->Shape();
-        f32 radiusv = c->wheels[index].v3C;
+        f32 radiusv = c->wheels[index].radius;
         s->radius = radiusv;
         if (++gNextLooseWheel >= gLooseWheelCount) {
             gNextLooseWheel = 0;

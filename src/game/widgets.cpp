@@ -53,7 +53,7 @@ struct WidgetDispatch {virtual ~WidgetDispatch();virtual void Slot0c();virtual v
 struct WidgetDesc {
  u32 type;int flags;int x,y,kind,dx,dy;float scale;
  char style[0x20];char name[1];char unknown41[0x47];
- int field88,field8c;
+ int window,group;
  int style90,field94,field98,field9c,fielda0,fielda4;
 };
 // Observed canvas member only; this prefix does not establish the complete widget size.

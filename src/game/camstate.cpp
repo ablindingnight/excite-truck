@@ -31,7 +31,7 @@ extern "C" {
 void fn_80273B4C(CamRec* cr) {
     CarBody* car = cr->car;
     if (car) {
-        f32 side = car->f260C ? -1.0f : 1.0f;
+        f32 side = car->look_back ? -1.0f : 1.0f;
         f32 zero = 0.0f;
         f32 ang = zero * DegToRad(45.0f);
         Mat3 rot;
@@ -62,16 +62,16 @@ void CalculateCameraPoseFromCar(CamRec* c) {
     Vec3 flipEuler;
     CVec3 w;
     if (c->reset) {
-        c->v28.x = 0.0f;
-        c->v28.y = 1.0f;
-        c->v28.z = 0.0f;
-        c->v34.x = 0.0f;
-        c->v34.y = 0.0f;
-        c->v34.z = 0.0f;
+        c->smoothed_up.x = 0.0f;
+        c->smoothed_up.y = 1.0f;
+        c->smoothed_up.z = 0.0f;
+        c->smoothed_bounce.x = 0.0f;
+        c->smoothed_bounce.y = 0.0f;
+        c->smoothed_bounce.z = 0.0f;
     }
     c->pose = c->carFrame;
     CarBody* car = c->car;
-    MulVecM(&w, car->f260C ? (const CVec3*)&car->f5D0 : (const CVec3*)&car->f5C4, &c->pose.basis);
+    MulVecM(&w, car->look_back ? (const CVec3*)&car->lookback_head_pos_x : (const CVec3*)&car->head_pos_x, &c->pose.basis);
     c->pose.origin.x = c->pose.origin.x + w.x;
     c->pose.origin.y = c->pose.origin.y + w.y;
     c->pose.origin.z = c->pose.origin.z + w.z;
@@ -92,37 +92,37 @@ void CalculateCameraPoseFromCar(CamRec* c) {
         n.z = n.z + c->carFrame.basis.y.z * (1.0f - s);
     }
     f32 k = c->reset ? 0.0f : 0.95f;
-    c->v28.x = c->v28.x * k;
-    c->v28.y = c->v28.y * k;
-    c->v28.z = c->v28.z * k;
-    c->v28.x = c->v28.x + n.x * (1.0f - k);
-    c->v28.y = c->v28.y + n.y * (1.0f - k);
-    c->v28.z = c->v28.z + n.z * (1.0f - k);
-    TScale(&c->pose.basis.y, &c->v28, 0.5f);
+    c->smoothed_up.x = c->smoothed_up.x * k;
+    c->smoothed_up.y = c->smoothed_up.y * k;
+    c->smoothed_up.z = c->smoothed_up.z * k;
+    c->smoothed_up.x = c->smoothed_up.x + n.x * (1.0f - k);
+    c->smoothed_up.y = c->smoothed_up.y + n.y * (1.0f - k);
+    c->smoothed_up.z = c->smoothed_up.z + n.z * (1.0f - k);
+    TScale(&c->pose.basis.y, &c->smoothed_up, 0.5f);
     TAddSTo(&c->pose.basis.y, &c->carFrame.basis.y, 0.5f);
     PSVECCrossProduct(&c->pose.basis.y, &c->pose.basis.z, &c->pose.basis.x);
     PSVECCrossProduct(&c->pose.basis.x, &c->pose.basis.y, &c->pose.basis.z);
     Orthonormalize(&c->pose);
     if (!c->reset) {
-        TScale(&c->v34, &c->v34, 0.96f);
+        TScale(&c->smoothed_bounce, &c->smoothed_bounce, 0.96f);
         bounce.Set(fn_8018AE3C(c->car), fn_8018AE44(c->car), fn_8018AE4C(c->car));
-        TAddSTo(&c->v34, &bounce, 1.0f - 0.96f);
+        TAddSTo(&c->smoothed_bounce, &bounce, 1.0f - 0.96f);
         f32 f = 5.0f * (-0.005f * fn_8018AE4C(c->car));
         c->pose.origin.x = c->pose.origin.x + c->carFrame.basis.z.x * f;
         c->pose.origin.y = c->pose.origin.y + c->carFrame.basis.z.y * f;
         c->pose.origin.z = c->pose.origin.z + c->carFrame.basis.z.z * f;
-        f32 g = 2.0f * (5.0f * (-0.005f * (fn_8018AE44(c->car) - 0.9f * c->v34.y)));
+        f32 g = 2.0f * (5.0f * (-0.005f * (fn_8018AE44(c->car) - 0.9f * c->smoothed_bounce.y)));
         c->pose.origin.x = c->pose.origin.x + c->carFrame.basis.y.x * g;
         c->pose.origin.y = c->pose.origin.y + c->carFrame.basis.y.y * g;
         c->pose.origin.z = c->pose.origin.z + c->carFrame.basis.y.z * g;
     }
     fn_80273B4C(c);
-    euler.x = c->car->f5C0;
+    euler.x = c->car->head_pitch;
     euler.y = 0.0f;
     euler.z = 0.0f;
     Mat3FromEuler(&rot, euler);
     Mat3Mul(&c->pose.basis, &rot, &c->pose.basis);
-    if (c->car->f260C) {
+    if (c->car->look_back) {
         flipEuler.x = 0.0f;
         flipEuler.y = 3.1415927f;
         flipEuler.z = 0.0f;
@@ -138,7 +138,7 @@ void UpdateCameraFrameFromCar(CamRec* p);
 // flag 0x260C on the car takes UpdateCameraFrameFromCar instead.
 void UpdateCameraFrame(CamRec* cr) {
     CarBody* car = cr->car;
-    if (car->f260C) {
+    if (car->look_back) {
         UpdateCameraFrameFromCar(cr);
         return;
     }
@@ -203,9 +203,9 @@ extern f32 __float_epsilon[];  // epsilon
 // distance by `stiff`; the fov follows from `width` / `zoom` and the remaining distance unless `fov` is
 // given.
 void UpdateCameraOrientation(CamRec* cr, f32 fov, f32 dist, f32 zoom, f32 stiff) {
-    f32 dx = cr->v4C.x - cr->pose.origin.x;
-    f32 dy = cr->v4C.y - cr->pose.origin.y;
-    f32 dz = cr->v4C.z - cr->pose.origin.z;
+    f32 dx = cr->look_at.x - cr->pose.origin.x;
+    f32 dy = cr->look_at.y - cr->pose.origin.y;
+    f32 dz = cr->look_at.z - cr->pose.origin.z;
     cr->pose.basis.z.x = dx;
     cr->pose.basis.z.y = dy;
     cr->pose.basis.z.z = dz;
@@ -221,14 +221,14 @@ void UpdateCameraOrientation(CamRec* cr, f32 fov, f32 dist, f32 zoom, f32 stiff)
     PSVECCrossProduct(&up, &cr->pose.basis.z, &cr->pose.basis.x);
     PSVECCrossProduct(&cr->pose.basis.z, &cr->pose.basis.x, &cr->pose.basis.y);
     Orthonormalize(&cr->pose);
-    f32 d = PSVECDistance(&cr->pose.origin, &cr->v4C);
+    f32 d = PSVECDistance(&cr->pose.origin, &cr->look_at);
     if (dist > 0.0f) {
         f32 k = (1.0f - stiff) * (d - dist);
         cr->pose.origin.x = cr->pose.origin.x + cr->pose.basis.z.x * k;
         cr->pose.origin.y = cr->pose.origin.y + cr->pose.basis.z.y * k;
         cr->pose.origin.z = cr->pose.origin.z + cr->pose.basis.z.z * k;
     }
-    d = PSVECDistance(&cr->pose.origin, &cr->v4C);
+    d = PSVECDistance(&cr->pose.origin, &cr->look_at);
     f32 lo = DegToRad(18.75f);
     f32 v = DegToRad(112.5f);
     f32 half = DegToRad(67.5f);
@@ -256,12 +256,12 @@ void UpdateCameraOrientation(CamRec* cr, f32 fov, f32 dist, f32 zoom, f32 stiff)
 // normal below the target (or the car's up axis), and rebuilds the frame around it.
 void AdjustCameraForGround(CamRec* c, const CVec3* move) {
     if (c->reset) {
-        c->v28.x = 0.0f;
-        c->v28.y = 1.0f;
-        c->v28.z = 0.0f;
-        c->v34.x = 0.0f;
-        c->v34.y = 0.0f;
-        c->v34.z = 0.0f;
+        c->smoothed_up.x = 0.0f;
+        c->smoothed_up.y = 1.0f;
+        c->smoothed_up.z = 0.0f;
+        c->smoothed_bounce.x = 0.0f;
+        c->smoothed_bounce.y = 0.0f;
+        c->smoothed_bounce.z = 0.0f;
     }
     CVec3 n;
     CVec3 pos;
@@ -288,13 +288,13 @@ void AdjustCameraForGround(CamRec* c, const CVec3* move) {
         n.z = n.z + c->carFrame.basis.y.z * (1.0f - s);
     }
     f32 k = c->reset ? 0.0f : 0.9f;
-    c->v28.x = c->v28.x * k;
-    c->v28.y = c->v28.y * k;
-    c->v28.z = c->v28.z * k;
-    c->v28.x = c->v28.x + n.x * (1.0f - k);
-    c->v28.y = c->v28.y + n.y * (1.0f - k);
-    c->v28.z = c->v28.z + n.z * (1.0f - k);
-    TScale(&c->pose.basis.y, &c->v28, 0.5f);
+    c->smoothed_up.x = c->smoothed_up.x * k;
+    c->smoothed_up.y = c->smoothed_up.y * k;
+    c->smoothed_up.z = c->smoothed_up.z * k;
+    c->smoothed_up.x = c->smoothed_up.x + n.x * (1.0f - k);
+    c->smoothed_up.y = c->smoothed_up.y + n.y * (1.0f - k);
+    c->smoothed_up.z = c->smoothed_up.z + n.z * (1.0f - k);
+    TScale(&c->pose.basis.y, &c->smoothed_up, 0.5f);
     TAddSTo(&c->pose.basis.y, &c->carFrame.basis.y, 0.5f);
     PSVECCrossProduct(&c->pose.basis.y, &c->pose.basis.z, &c->pose.basis.x);
     PSVECCrossProduct(&c->pose.basis.x, &c->pose.basis.y, &c->pose.basis.z);
@@ -469,7 +469,7 @@ void CalculateCameraPoseFromCarFrame(CamRec* cr) {
 
 void RestoreSavedCameraPose(CamRec* cr) {
     cr->pose = cr->saved;
-    cr->fov = cr->f1D4;
+    cr->fov = cr->saved_fov;
 }
 
 void UpdateNamedCameraView(CamRec* p) { GetCurrentNamedCamPose(&p->pose, &p->fov); }

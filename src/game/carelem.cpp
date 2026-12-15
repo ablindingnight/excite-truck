@@ -45,8 +45,8 @@ void CarElem::Update(int car) { Fetch(car); }
 void CarElem::Fetch(int car) {
     RaceCarRec* c = gCarBodies[car];
     CbSetup* src = &c->setupA;
-    BuildTorqueCurveFromConfig(&curve, src, 1.25f * c->f2DC, c->f2E4, c->f2E8);
-    f30 = src->f64;
+    BuildTorqueCurveFromConfig(&curve, src, 1.25f * c->engine_power_factor, c->f2E4, c->f2E8);
+    f30 = src->redline;
 }
 
 void CarElem::Clear(int car) { f0 = 0.0f; }
@@ -72,7 +72,7 @@ inline void CarElem::ApplyCurve(f32 x, f32 k) {
 
 void CarElem::Compute(int car) {
     RaceCarRec* c = gCarBodies[car];
-    ApplyCurve(c->engineRpm, c->f25F4);  // rpm, load
+    ApplyCurve(c->engineRpm, c->drive_throttle);  // rpm, load
 }
 
 CarElemMgr::~CarElemMgr(void) {}

@@ -75,7 +75,7 @@ struct StartOpts {
 struct CarTypeMap {
     s32 tag;
     s32 type;
-    s32 f8;
+    s32 model;
 };
 
 extern "C" CarTypeMap* FindCarTypeMap(int type);
@@ -552,8 +552,8 @@ void UpdateWorld(void) {
         gViewCameras[i].prev = gViewCameras[i].flags;
         gViewCameras[i].flags = v.flags;
     }
-    if (lbl_8055EB0C != gWorld->f398) {
-        lbl_8055EB0C = gWorld->f398;
+    if (lbl_8055EB0C != gWorld->serial) {
+        lbl_8055EB0C = gWorld->serial;
         ResetWorldState();
     }
     for (i = 0; i < gAnimObjectCount; i++) {
@@ -566,8 +566,8 @@ void UpdateWorld(void) {
     EfxResetParticleTime();
     UpdateAllEfx();
     UpdateTrackModels();
-    DispatchEventQueue(w->bufEE0);
-    DispatchEventQueue(w->buf1EE4);
+    DispatchEventQueue(w->msgs);
+    DispatchEventQueue(w->events);
     UpdateWind();
     UpdateTrackAnimsAndSounds();
     UpdateManualFabric();
@@ -623,7 +623,7 @@ void DrawWorld(int unused, void (*cb)(void)) {
         f32 k;
         DrawSunAndFlares();
         DrawWeatherEffects();
-        k = OptPaTest() ? 0.5f : gWorld->views[0].f58;
+        k = OptPaTest() ? 0.5f : gWorld->views[0].focus_distance;
         if (k > 0.1f) {
             fn_802DB2A4();
         }
@@ -639,7 +639,7 @@ void DrawWorld(int unused, void (*cb)(void)) {
 void ApplyWorldMorphWeights(void) {
     int i;
     for (i = 0; i < 75; i++) {
-        SetMorphWeight(i, gWorld->fDB4[i]);
+        SetMorphWeight(i, gWorld->morph_weights[i]);
     }
 }
 
@@ -815,21 +815,21 @@ f32 GetViewGlarePower(int view) {
     if (view < 0) {
         view = gDrawnViewIndex;
     }
-    return gWorld->views[view].f54;
+    return gWorld->views[view].rumble;
 }
 
 f32 GetViewNearPlane(int view) {
     if (view < 0) {
         view = gDrawnViewIndex;
     }
-    return gWorld->views[view].f4C;
+    return gWorld->views[view].nearZ;
 }
 
 f32 GetViewFarPlane(int view) {
     if (view < 0) {
         view = gDrawnViewIndex;
     }
-    return gWorld->views[view].f50;
+    return gWorld->views[view].farZ;
 }
 
 void GetViewRect(s32* x, s32* y, s32* w, s32* h, int view) {
@@ -1029,7 +1029,7 @@ void CreateRaceCars(const RaceSetup* s) {
             rp->def = *d;
             rp->index = i;
             CarTypeMap* typeMap = FindCarTypeMap(d->type);
-            rp->model = typeMap->f8;
+            rp->model = typeMap->model;
             rp->tag = typeMap->tag;
             memset(rp->zero, 0, sizeof(rp->zero));
             ResetGroundHint(rp->zero + 0x40);

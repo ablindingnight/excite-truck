@@ -17,8 +17,8 @@ namespace {
 struct ResultsScreen {
     s32 state;               // offset 0x0
     f32 start;               // offset 0x4
-    u8 b8;                   // offset 0x8
-    u8 b9;                   // offset 0x9
+    u8 accept_skip;                   // offset 0x8
+    u8 continue_pressed;                   // offset 0x9
     u8 padA[2];
     ArtAnimManager* layout;  // offset 0xC
     u8 noBonus;              // offset 0x10
@@ -33,12 +33,12 @@ struct ResultsScreen {
 struct ChallengeResults : ResultsScreen {
     GameSound* sBonus;    // offset 0x14
     GameSound* sNoBonus;  // offset 0x18
-    GameSound* s1C;       // offset 0x1C
-    u8 b20;            // offset 0x20
+    GameSound* result_sound;       // offset 0x1C
+    u8 result_sound_played;            // offset 0x20
     u8 pad21[3];
-    GameSound* s24;       // offset 0x24
-    GameSound* s28;       // offset 0x28
-    GameSound* s2C;       // offset 0x2C
+    GameSound* transition_sound;       // offset 0x24
+    GameSound* levelup_sound;       // offset 0x28
+    GameSound* timeout_sound;       // offset 0x2C
     char countText[0x14];   // offset 0x30
     char timeLeft[0x14];    // offset 0x44
     char bonusTitle[0x14];  // offset 0x58
@@ -46,16 +46,16 @@ struct ChallengeResults : ResultsScreen {
     char grade[0xA];        // offset 0x80
     char noBonusScore[0x14];  // offset 0x8A
     char timeBonus[0x14];   // offset 0x9E
-    char bB2[0x14];         // offset 0xB2
-    char bC6[0x14];         // offset 0xC6
+    char challenge_complete_1[0x14];         // offset 0xB2
+    char challenge_complete_2[0x14];         // offset 0xC6
     char complete[0x14];    // offset 0xDA
     u8 padEE[2];
-    s32 fF0;   // offset 0xF0
-    s32 fF4;   // offset 0xF4
-    s32 fF8;   // offset 0xF8
-    s32 fFC;   // offset 0xFC
-    s32 f100;  // offset 0x100
-    s32 f104;  // offset 0x104
+    s32 difficulty_level;   // offset 0xF0
+    s32 finish_animation;   // offset 0xF4
+    s32 time_left_event;   // offset 0xF8
+    s32 time_bonus_event;   // offset 0xFC
+    s32 grade_event;  // offset 0x100
+    s32 final_score_event;  // offset 0x104
 
     void Unload(void) {
         if (layout) {
@@ -70,21 +70,21 @@ struct ChallengeResults : ResultsScreen {
             delete sNoBonus;
             sNoBonus = 0;
         }
-        if (s1C) {
-            delete s1C;
-            s1C = 0;
+        if (result_sound) {
+            delete result_sound;
+            result_sound = 0;
         }
-        if (s24) {
-            delete s24;
-            s24 = 0;
+        if (transition_sound) {
+            delete transition_sound;
+            transition_sound = 0;
         }
-        if (s28) {
-            delete s28;
-            s28 = 0;
+        if (levelup_sound) {
+            delete levelup_sound;
+            levelup_sound = 0;
         }
-        if (s2C) {
-            delete s2C;
-            s2C = 0;
+        if (timeout_sound) {
+            delete timeout_sound;
+            timeout_sound = 0;
         }
     }
 
@@ -103,10 +103,10 @@ struct ChallengeResults : ResultsScreen {
             }
             StopSound(sBonus);
             StopSound(sNoBonus);
-            StopSound(s28);
-            StopSound(s2C);
+            StopSound(levelup_sound);
+            StopSound(timeout_sound);
             start = gPhysicsTime - 1.0f;
-            b8 = 0;
+            accept_skip = 0;
         }
     }
 
@@ -121,16 +121,16 @@ struct ChallengeResults : ResultsScreen {
                 SafeStrCopy(grade, "-", 0xA);
             }
         }
-        if (fF8) {
-            b8 = 0;
+        if (time_left_event) {
+            accept_skip = 0;
         }
         switch (state) {
         case 0:
-            layout->Start(fF4);
+            layout->Start(finish_animation);
             if (strlen(complete)) {
-                PlayIdle(s2C);
+                PlayIdle(timeout_sound);
             } else {
-                PlayIdle(s28);
+                PlayIdle(levelup_sound);
             }
             if (bonus > 0) {
                 Play(sBonus);
@@ -140,28 +140,28 @@ struct ChallengeResults : ResultsScreen {
             state = 1;
             break;
         case 1:
-            if (fFC && start < 0.0f) {
+            if (time_bonus_event && start < 0.0f) {
                 start = gPhysicsTime;
             }
-            if (fFC == 2 && !b20) {
-                b20 = 1;
-                Play(s1C);
+            if (time_bonus_event == 2 && !result_sound_played) {
+                result_sound_played = 1;
+                Play(result_sound);
             }
-            if (f100) {
-                layout->PauseAnim(fF4);
+            if (grade_event) {
+                layout->PauseAnim(finish_animation);
                 state = 2;
             }
             break;
         case 2:
-            if (b9) {
-                layout->Resume(fF4);
-                Play(s24);
+            if (continue_pressed) {
+                layout->Resume(finish_animation);
+                Play(transition_sound);
                 state = 3;
             }
             break;
         case 3:
-            if (f104) {
-                layout->PauseAnim(fF4);
+            if (final_score_event) {
+                layout->PauseAnim(finish_animation);
                 state = 4;
             }
             break;

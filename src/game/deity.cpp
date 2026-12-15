@@ -979,7 +979,7 @@ int CompareCarQualities(const s32* pa, const s32* pb);
 // starting order from the qualifying times.
 static inline void SetQual(DeityCar* c) { /* Helper name unproven */
     f32 v = -1.0f;
-    if (c->car->f1F0 == kCarComputer) {
+    if (c->car->car_type == kCarComputer) {
         v = GetAiQualifyValue(c->index);
     }
     f32 q = c->car->qualTime;

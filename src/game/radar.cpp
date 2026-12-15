@@ -80,7 +80,7 @@ void DrawRadarBlip(ILayout* l, V2* pos, V2* dir, int focus, f32 scale, f32 alpha
 }
 
 int GetCarPlayerIndex(RaceCarRec* car) {
-    if (car->f1F0 == kCarPlayer) {
+    if (car->car_type == kCarPlayer) {
         return car->ident.b6C & 3;
     }
     return 0;

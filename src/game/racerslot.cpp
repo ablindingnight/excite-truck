@@ -127,7 +127,7 @@ int UpdateCrashOrbitCamera(u8* p, int i) {
     bool multi = n > 1;
     CarBody* c = ((CamRec*)p)->car;
     int done = 0;
-    if (!((f32)__fabs(c->f2690) <= __float_epsilon[0]) && IsCarRacing(c->index)) {
+    if (!((f32)__fabs(c->damage) <= __float_epsilon[0]) && IsCarRacing(c->index)) {
         done = 1;
     }
     if (!done) {
