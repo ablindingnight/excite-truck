@@ -92,7 +92,7 @@ void ResetSurfaceTypes(void);
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
 f32 gHeightMorphWeights[75];          // layer weights
-f32 gHeightMorphSpeeds[75];          // layer weights for the second query
+f32 gHeightMorphSpeeds[75];          // Layer-weight changes per second, used to calculate vertical terrain speed.
 u16 gHeightTileMap[96][96];      // tile index (0xFFFF: none)
 FakeField gFakeHeightfield;
 Deform gHeightDeforms[0x2000];

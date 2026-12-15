@@ -65,8 +65,8 @@ f32 DistanceAlongAxis(const f32* a, const f32* b, const f32* axis) {
     return PSVECDotProduct((const Vec*)d, (const Vec*)axis);
 }
 
-// The racer-slot (finish orbit) camera: when the race is over for this car, record its frame, find how far
-// the camera can swing left and right before hitting scenery, then orbit the car and blend into the orbit.
+// Crash orbit camera: while the player car is crashed and still racing, save the camera frame,
+// check scenery on both sides, then orbit the car and blend into that view.
 // Returns 1 while it owns the camera.
 }
 extern "C" {

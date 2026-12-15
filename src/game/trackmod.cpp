@@ -429,7 +429,7 @@ void CalculateBillboardFrame(TFrame* f) {
 
 u8* GetTObjData(TObj* o) { return (u8*)&o->d2C; }
 
-// Whether the data's normal faces away from the camera.
+// Whether the frame's forward normal points toward the camera.
 int IsFaceFacingCamera(const PlainValMatrix* d) {
     PVec v;
     TCam* cam = GetCameraMatrix();

@@ -555,7 +555,7 @@ void HybridDriver::Connect(void) {
 void HybridDriver::Stop(void) {
     SwitchActiveDriver(this, 0); }
 
-// Modes 0 and 1 (meaning not known yet) are compared as an enum.
+// Surface types 0 and 1 suppress the off-road driver warning.
 enum PlayMode { PLAY_MODE_0, PLAY_MODE_1 };
 
 int is_road_surface(int x) {

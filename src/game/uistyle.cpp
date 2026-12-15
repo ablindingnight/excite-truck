@@ -1,5 +1,4 @@
-// Unified research draft. Four bodies remain provisional; no Matching promotion.
-// Partial UIStyle research source. No unit registration or promotion claim.
+// Loads menu text and box styles and measures styled text.
 // What it holds: UI styles ("styles.val") - text and box styles for menus, their margins and text width
 // measuring, including multi-line text ("UIStyle: too many styles").
 // Talks to: gtext, fonttext, gart, image, gxcanvas, uidraw.

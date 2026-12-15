@@ -1,8 +1,8 @@
 // Deity (0x801B06D8-0x801B32C8): the race overseer. One DeityCar (0x80 bytes) per car tracks its centre-line
 // and racing-line followers, laps and finish; it teleports cars back onto the track (avoiding the start/finish
 // line and the "bad_teleport" regions, lifting cars onto bridges), queues lap crossings in time order, ranks the
-// cars and locks the finish order, and runs the race intro countdown ("green flag"). The per-car update, the
-// lap-crossing scan and the qualify helper are placeholders. Names are guesses apart from the strings.
+// cars and locks the finish order, and runs the race intro countdown ("green flag").
+// Names are guesses apart from the strings.
 // Talks to: idealline, phystask, amaster, awards, arenabnd, carbody.
 #include <string.h>
 #include "game/common.h"

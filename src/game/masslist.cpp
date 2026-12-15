@@ -373,12 +373,12 @@ void GetCarContactSet(int car, ContactSet** out) { *out = &gContactSetLists[car]
 
 void GetMassListCx(int car, CrossSet** out) { *out = &gCrossContactLists[car]; }
 
-// Post-update passes (placeholders).
+// Post-update contact blending and solver passes.
 // A vector with a field-by-field copy (copied through float registers).
 // MassVec3: rvec.h's RVec3.
 
-// Blends contact i's surface normal and anchor towards a new contact (point pt, normal n) when it lies close
-// to the old plane: fully replaced from 0.2 below the plane, unchanged above it.
+// Blends the anchor and normal toward the new contact as its plane rises through the old plane.
+// For parallel normals, replacement is complete 0.2 above the old plane and zero 0.2 below it.
 }
 extern "C" {
 

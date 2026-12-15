@@ -1,5 +1,4 @@
-// Track B2 full-body draft from original assembly; data qualification incomplete. External declarations identify
-// unresolved code and storage; this TU is not registered or linked into the game.
+// Driving controls menu, action bindings and controller defaults.
 // What it holds: the driving controls menu and bindings - the control actions table (airlift, alternate
 // reverse, braking...), defaults and per-controller resets, and the ControlsTable menu that shows them.
 // Main functions: ShowControlsMenu, InitDrivingOptions, ResetControls.

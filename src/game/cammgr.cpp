@@ -48,7 +48,7 @@ class CenterLine;
 #include "game/ilpos.h"
 
 extern "C" {
-f32 GetGridStartLongitude(f32 dist);  // aidriver: the ideal-line look-ahead distance (a negative dist takes the default)
+f32 GetGridStartLongitude(f32 dist);  // Start longitude on the ideal line; a negative argument selects the default lead time.
 ILPos convert_meters_to_ilpos(LineFollower* f, f32 m);  // idealline: returns the ILPos by value
 void BuildFixedCameraFrame(CamPose* rec, const IdealPoint* seg, f32 t, f32 k);
 }

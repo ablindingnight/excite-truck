@@ -1,7 +1,7 @@
 // Tutorial challenges (0x80160CE4-0x801659D0): the challenge list for a tutorial event ("challenge" entries:
 // stunt challenges with a list of required stunts, freestyle challenges with a score threshold), their HUD
 // pop-ups and results screen, and the save-slot progress through the tutorial events. Names are guesses
-// apart from the strings. FIRST DRAFT: the challenge classes' methods are not written yet.
+// apart from the strings.
 // Talks to: amaster (race rules), stunts, physics, ovlayout, dashhelper, eve, ident.
 #include "game/v2.h"
 #include <string.h>

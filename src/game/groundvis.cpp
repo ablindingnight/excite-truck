@@ -67,7 +67,7 @@ struct GroundItem {
     f32 t1;           // offset 0x4
     u16 kind;         // offset 0x8
     u16 corner;       // offset 0xA
-    void* lists[6];   // offset 0xC, per detail level
+    void* lists[6];   // offset 0xC, one object list per terrain material layer
 };
 
 struct GroundBuf {

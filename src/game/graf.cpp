@@ -193,7 +193,7 @@ const GrafFactory gTrackModifierFactories[25] = {
 s32 gSkyModel = -1;  // psky.mod
 s32 gLightningModel = -1;  // litening.mod
 
-f32 gGrafBoxCullParams[2];  // CalcMList a, b: passed to CheckBoxFrustumCull; [0] = scale squared
+f32 gGrafBoxCullParams[2];  // Box-cull distance parameters: squared distance bias, then distance multiplier.
 GrafRes* gGrafResource;
 f32 gParallaxScale;      // parallax scale
 

@@ -152,8 +152,7 @@ ProfileMenuShown gProfileMenuShown;
 u8 gProfileSlotAvailable[8];
 
 
-// Menu records preserve five-word physical layout; callback source types remain
-// provisional. The current source is a compiling first draft, not a linked unit.
+// Menu records preserve five-word physical layout; callback source types remain provisional.
 void UIPlayTransitionIn(const char*);
 void UIPlayTransitionOut(const char*);
 

@@ -1,5 +1,5 @@
-// Two forwarding wrappers (0x800126B4-0x800126CC); the first ignores its first argument (probably
-// a member function's this). Purpose unknown.
+// Begin and end the race's vehicle-state blocks. The begin wrapper takes the count and ID array
+// from the vehicle map; both wrappers ignore the race-setup argument.
 #include "game/common.h"
 #include "game/moduletag.h"
 

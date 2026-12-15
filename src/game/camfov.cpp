@@ -174,11 +174,11 @@ f32 CalculateViewAngleScale(const CamRec* p, f32* scale) {
 }
 
 
-// Cubic ease of a 0..1 screen fraction (mirrored below the midpoint).
+// Shared easing for the camera height and zoom terms.
 #include "game/ease.h"
 
-// Adjusts the camera position for the player's split-screen viewport: lifts it by `lift` scaled with
-// the viewport's height, then pulls it toward the target by its vertical placement.
+// Applies the player's event zoom: lowers the eye according to the tracked height,
+// then increases its distance from the target as the zoom eases in.
 
 // Unit01: v mapped from lo..hi and clamped to 0..1 (retail keeps the subtraction of a zero lo).
 void ApplyCameraZoomOffsets(s32* cam, f32 lift, f32* pos, f32* target) {
@@ -246,8 +246,8 @@ static inline void EaseGroundHeight(f32 t, bool onGround, f32 h, CamRect* r) {
     }
 }
 
-// Per-frame camera height tracking: averages the ground around the car into the player's rect
-// (gCamRects), eases the rect's lift/zoom terms, then lifts pos/target and applies ApplyCameraZoomOffsets.
+// Tracks the ground height and event zoom for each player, eases those values,
+// then adjusts the eye and target before applying the event zoom.
 void UpdateCameraHeightTracking(CamRec* cr, f32* pos, f32* target) {
     f32 avg;
     f32 v;
@@ -476,8 +476,8 @@ f32 EaseQuadratic(f32 t, f32 a) {
 
 s32 GetCarGear(CarBody* car);
 
-// The physics camera (mode 4 on a split screen or the TV output): trails the car like the chase camera
-// but swings the trailing frame round when the car drives backwards; other modes use UpdateChaseCameraMode.
+// Updates the chase camera, including its pose and field of view. Mode 4 has a separate
+// trailing-frame path when the view count exceeds four or the TV flag is set.
 
 void UpdateChaseCameraFOV(int mode, int prev, CamRec* c) {
     int tv = (GetPhysicsRaceOpts()->type >> 17) & 1;

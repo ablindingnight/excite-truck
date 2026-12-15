@@ -1,6 +1,6 @@
-// Catch-up time solver (0x80138BE4-0x80139044): given two bodies moving along a line with constant
-// acceleration (position, speed, acceleration each), solves the quadratic for when the second reaches
-// the first, with fallbacks for equal accelerations, and records which case applied. Names are guesses.
+// Catch-up acceleration control for two bodies moving along a line. A quadratic intersection-time
+// solver feeds the acceleration correction, including when the leading body stops before interception.
+// Names are guesses.
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/mathutil.h"
