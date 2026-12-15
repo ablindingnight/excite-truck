@@ -45,7 +45,7 @@
 #include "game/gamemodector.h"
 #include "game/ilayout.h"
 #include "game/v2.h"
-#include "game/arrayref.h"
+#include "game/simplearray.h"
 #include "game/locstring.h"
 #include "game/raceprog.h"
 #include "game/joy.h"
@@ -275,11 +275,6 @@ struct CrushCar {
     f32 deactivation_time;      // offset 0x18
 };
 
-struct SpawnList : ArrayRef<V2> {
-    SpawnList(void) : ArrayRef<V2>(storage, 16) {}
-    V2 storage[16];  // offset 0xC
-};
-
 namespace {
 class CrushMaster : public GameMode {
 public:
@@ -319,7 +314,7 @@ public:
     }
     void Finish(f32 now);
     f32 TimeLeft(f32 now) const { return endTime - now; }
-    SpawnList spawns;          // offset 0x4
+    FixedSimpleArray<V2, 16> spawns; // offset 0x4
     CrushCar cars[8];          // offset 0x90
     s32 nCars;                 // offset 0x170
     Timer win_message_timer;                // offset 0x174
@@ -886,7 +881,7 @@ inline void CrushMaster::RespawnCarNearPlace(int car, int b) {
         ResetGroundHint(&placement.hint);
         placement.unk3C = 0;
         pos = &rec->mtx.pos;
-        placement.place = *(ValMatrix*)&rec->mtx;
+        placement.place = rec->mtx;
         placement.vel.x = 0.0f;
         placement.vel.y = 0.0f;
         placement.vel.z = 0.0f;
@@ -907,17 +902,17 @@ inline void CrushMaster::RespawnCarNearPlace(int car, int b) {
                 v.z = dst.z - pos->z;
                 TScale(&v, &v, 1.0f / t);
                 v.y += 9.81f * t;
-                placement.place.origin.x = rec->mtx.pos.x;
-                placement.place.origin.y = rec->mtx.pos.y;
-                placement.place.origin.z = rec->mtx.pos.z;
-                placement.place.basis.y.x = 0.0f;
-                placement.place.basis.y.y = 1.0f;
-                placement.place.basis.y.z = 0.0f;
-                placement.place.basis.z.x = v.x;
-                placement.place.basis.z.y = 0.0f;
-                placement.place.basis.z.z = v.z;
-                PSVECNormalize(&placement.place.basis.z, &placement.place.basis.z);
-                placement.place.basis.x.Set(placement.place.basis.z.z, 0.0f, -placement.place.basis.z.x);
+                placement.place.pos.x = rec->mtx.pos.x;
+                placement.place.pos.y = rec->mtx.pos.y;
+                placement.place.pos.z = rec->mtx.pos.z;
+                placement.place.rot.y.x = 0.0f;
+                placement.place.rot.y.y = 1.0f;
+                placement.place.rot.y.z = 0.0f;
+                placement.place.rot.z.x = v.x;
+                placement.place.rot.z.y = 0.0f;
+                placement.place.rot.z.z = v.z;
+                PSVECNormalize(&placement.place.rot.z, &placement.place.rot.z);
+                placement.place.rot.x.Set(placement.place.rot.z.z, 0.0f, -placement.place.rot.z.x);
                 placement.vel = v;
             } else {
                 to.x = dst.x;
@@ -926,8 +921,8 @@ inline void CrushMaster::RespawnCarNearPlace(int car, int b) {
                 d.y = dst.z - at.y;
                 NormV2(&d);
                 PlaceCarOnGround(&placement, &to, &d);
-                placement.place.origin.y += 3.0f;
-                TScale(&placement.vel, &placement.place.basis.z, Mph(20.0f));
+                placement.place.pos.y += 3.0f;
+                TScale(&placement.vel, &placement.place.rot.z, Mph(20.0f));
             }
         } else if (rec->mtx.rot.y.y < 0.2f) {
             fwd.x = rec->mtx.rot.z.x;
@@ -935,7 +930,7 @@ inline void CrushMaster::RespawnCarNearPlace(int car, int b) {
             NormV2(&fwd);
             PlaceCarOnGround(&placement, &at, &fwd);
         }
-        rec->SetState((const BodyState*)&placement);  // slot 0x54
+        rec->SetState(&placement);  // slot 0x54
     }
 }
 

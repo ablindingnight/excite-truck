@@ -4,7 +4,7 @@
 #include "game/common.h"
 #include "game/tobj.h"
 
-extern "C" void mrModelDraw(void* model);
+#include "game/model.h"
 
 // The track-model handler base (trackmod.cpp), shared by trackmod, drone and fabric, which each had their own copy.
 // Every slot is inline or pure (no key function): trackmod emits the table the linker keeps, and fabric and drone

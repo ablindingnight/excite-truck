@@ -43,7 +43,7 @@ int IsTrackObjectsLoaded(void) { return 0; }
 }  // extern "C"
 
 void ObjDesc::Props(void* p, PlacedObj* o) {}
-void ObjDesc::Draw(const PlainValMatrix* f) const {}
+void ObjDesc::Draw(const ValMatrix* f) const {}
 
 extern "C" {
 int AreTreesEnabled(void) { return 1; }
@@ -53,7 +53,7 @@ void fn_8020404C(void) {}
 void fn_80204050(void) {}
 
 // Finds the terrain under screen point (sx, sy); returns 0 when there is none.
-int PickTerrainAtScreen(ValVec3* out, ValVec3* outNormal, s16* hint, const PlainValMatrix* cam, int sx, int sy) {
+int PickTerrainAtScreen(ValVec3* out, ValVec3* outNormal, s16* hint, const ValMatrix* cam, int sx, int sy) {
     ValVec3 dir;
     ValVec3 hit;
     ValVec3 normal;
@@ -62,17 +62,17 @@ int PickTerrainAtScreen(ValVec3* out, ValVec3* outNormal, s16* hint, const Plain
     s16 localHint[2];
     int halfW = gScreenWidth / 2;
     f32 depth = halfW / gProjectionScale;
-    dir.x = cam->basis.z.x * depth;
-    dir.y = cam->basis.z.y * depth;
-    dir.z = cam->basis.z.z * depth;
+    dir.x = cam->rot.z.x * depth;
+    dir.y = cam->rot.z.y * depth;
+    dir.z = cam->rot.z.z * depth;
     f32 dx = sx - halfW;
-    dir.x += cam->basis.x.x * dx;
-    dir.y += cam->basis.x.y * dx;
-    dir.z += cam->basis.x.z * dx;
+    dir.x += cam->rot.x.x * dx;
+    dir.y += cam->rot.x.y * dx;
+    dir.z += cam->rot.x.z * dx;
     f32 dy = -(f32)(sy - gScreenHeight / 2);
-    dir.x += cam->basis.y.x * dy;
-    dir.y += cam->basis.y.y * dy;
-    dir.z += cam->basis.y.z * dy;
+    dir.x += cam->rot.y.x * dy;
+    dir.y += cam->rot.y.y * dy;
+    dir.z += cam->rot.y.z * dy;
     PSVECNormalize(&dir, &dir);
     if (hint == NULL) {
         hint = localHint;
@@ -82,9 +82,9 @@ int PickTerrainAtScreen(ValVec3* out, ValVec3* outNormal, s16* hint, const Plain
     int fail;
     int halved = 0;
     do {
-        p.x = cam->origin.x + dir.x * dist;
-        p.y = cam->origin.y + dir.y * dist;
-        p.z = cam->origin.z + dir.z * dist;
+        p.x = cam->pos.x + dir.x * dist;
+        p.y = cam->pos.y + dir.y * dist;
+        p.z = cam->pos.z + dir.z * dist;
         hit = p;
         int back = 0;
         ResetGroundHint(hint);

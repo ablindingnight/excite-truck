@@ -8,10 +8,12 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
+#include "game/simplearray.h"
 #include "game/common.h"
 #include "game/kernel.h"
 #include "game/uitext.h"
 #include "game/model.h"
+#include "game/vecmul.h"
 #include "game/mrender.h"
 #include "game/valtable.h"
 #include "game/log.h"
@@ -71,7 +73,7 @@ struct AnimElem {
     union {
         struct {
             f32 scale;   // offset 0x10
-            f32 off[3];  // offset 0x14
+            Vec off;       // offset 0x14
             s32 group;   // offset 0x20
             s32* mapped;  // offset 0x24, group override
         } model;
@@ -121,28 +123,9 @@ struct ArtAnimEntry {
     f32 tp;          // offset 0x70
 };
 
-struct ArtListBase {
-    ~ArtListBase(void) {
-        items = 0;
-        count = 0;
-        max = 0;
-    }
-    int Count(void) const { return count; }
-    ArtAnimEntry* At(int i) { return &items[i]; }
-    ArtAnimEntry* items;  // offset 0x0
-    s32 count;       // offset 0x4
-    s32 max;         // offset 0x8
-};
-
-struct ArtList : public ArtListBase {
-    ArtList(int n) {
-        items = new ("dsa_buf") ArtAnimEntry[n];
-        max = n;
-        count = 0;
-        buf = items;
-    }
-    ~ArtList(void) { delete[] buf; }
-    ArtAnimEntry* buf;  // offset 0xC
+// A manager's animations. A class of its own: retail's delete has one more level than the shared array's (class name unproven).
+struct ArtList : DynamicSimpleArray<ArtAnimEntry> {
+    ArtList(int n) : DynamicSimpleArray<ArtAnimEntry>(n) {}
 };
 
 #include "game/artplayer.h"
@@ -153,10 +136,8 @@ extern f32 __float_epsilon[];  // FLT_EPSILON
 
 extern "C" {
 s32 SetFogEnabled(s32 mode);
-void DrawWholeModel(s32 model, f32 frame[4][3]);
-void DrawModelMasked(s32 model, f32 mtx[4][3], s32 a, u32 mask);
 // PROVISIONAL-GTEXT-CROSSCLASS-SOURCE-ORDER: actual callee whole-equal; original relative class order unproven.
-void PrintfGTextXform(s32 font, f32 x, f32 y, f32 z, u32 color, u32 justify, f32 xform[4][3], const char* fmt, f32 scale,
+void PrintfGTextXform(s32 font, f32 x, f32 y, f32 z, u32 color, u32 justify, const ValMatrix* xform, const char* fmt, f32 scale,
                  f32 xs, ...);
 s32 gTextGetFont(const char* name);
 void ReleaseGTextFont(s32 font);
@@ -346,14 +327,14 @@ ArtAnim* LoadArtAnim(const char* name, ArtMap* map) {
             e->handle = mrModelLoad(model, 0, 0);
             e->model.scale = node->GetFloat("scale", 1.0f);
             const ValVec3& off = node->GetVec3Or("offset", ValV3(0.0f, 0.0f, 0.0f));
-            e->model.off[0] = off.x;
-            e->model.off[1] = off.y;
-            e->model.off[2] = off.z;
+            e->model.off.x = off.x;
+            e->model.off.y = off.y;
+            e->model.off.z = off.z;
             // The point objects are temporaries in statement order (retail stack: the default built in place, its
             // by-value copy, the result); each result is then copied into its named local.
             ValPoint xy = CopyValPoint(node->GetPointOr("xy", ValPoint(ArtXY(0.0f, 0.0f))));
-            e->model.off[0] = e->model.off[0] + xy.x;
-            e->model.off[1] = e->model.off[1] - xy.y;
+            e->model.off.x = e->model.off.x + xy.x;
+            e->model.off.y = e->model.off.y - xy.y;
             e->model.group = node->GetInt("group", -1);
             e->model.mapped = 0;
             const char* group_mapping = node->GetString("group_mapping", 0);
@@ -566,30 +547,15 @@ void UpdateArtAnimSignals(ArtAnim* a, f32 t) {
 
 
 
-// out = in * m (row vector; m's first three rows), safe when out aliases in.
-static inline void MulVec(f32* out, const f32* in, f32 m[4][3]) {
-    if (out == in) {
-        f32 x = Dot3(in[0], m[0][0], in[1], m[1][0], in[2], m[2][0]);
-        f32 y = Dot3(in[0], m[0][1], in[1], m[1][1], in[2], m[2][1]);
-        f32 z = Dot3(in[0], m[0][2], in[1], m[1][2], in[2], m[2][2]);
-        out[0] = x;
-        out[1] = y;
-        out[2] = z;
-    } else {
-        out[0] = Dot3(in[0], m[0][0], in[1], m[1][0], in[2], m[2][0]);
-        out[1] = Dot3(in[0], m[0][1], in[1], m[1][1], in[2], m[2][1]);
-        out[2] = Dot3(in[0], m[0][2], in[1], m[1][2], in[2], m[2][2]);
-    }
-}
 
 // Draws every path's element at time t: the two keys around t are blended along the key's curve (position, scale
 // and alpha linearly, rotation by slerp) into a matrix, under the optional parent transform.
 void DrawArtAnim(const ArtAnim* a, f32 t, ArtXform* parent) {
-    f32 m[4][3];
+    ValMatrix m;
     Quat q;
     ValVec3 pos;
     ValVec3 scale;
-    f32 off[3];
+    ValVec3 off;
     s32 save = SetFogEnabled(0);
     for (int i = 0; i < a->nPaths; i++) {
         ArtPath* path = &a->paths[i];
@@ -616,10 +582,10 @@ void DrawArtAnim(const ArtAnim* a, f32 t, ArtXform* parent) {
                     pos.y = pos.y + parent->pos[1];
                     pos.z = pos.z + parent->pos[2];
                 }
-                WriteQuaternionMatrix(&m[0][0], &q);
-                m[3][0] = pos.x * parent_scale;
-                m[3][1] = pos.y * parent_scale;
-                m[3][2] = pos.z * parent_scale;
+                WriteQuaternionMatrix(m.rot, &q);
+                m.pos.x = pos.x * parent_scale;
+                m.pos.y = pos.y * parent_scale;
+                m.pos.z = pos.z * parent_scale;
                 f32 alpha = Lerp(from_key->alpha, to_key->alpha, u);
                 scale.Set(Lerp(from_key->scale[0], to_key->scale[0], u),
                           Lerp(from_key->scale[1], to_key->scale[1], u),
@@ -628,34 +594,34 @@ void DrawArtAnim(const ArtAnim* a, f32 t, ArtXform* parent) {
                 f32 elem_scale = 1.0f;
                 if (e->xform) {
                     ArtXform* elem_xform = e->xform;
-                    m[3][0] = m[3][0] + elem_xform->pos[0] * parent_scale;
-                    m[3][1] = m[3][1] + elem_xform->pos[1] * parent_scale;
-                    m[3][2] = m[3][2] + elem_xform->pos[2] * parent_scale;
+                    m.pos.x = m.pos.x + elem_xform->pos[0] * parent_scale;
+                    m.pos.y = m.pos.y + elem_xform->pos[1] * parent_scale;
+                    m.pos.z = m.pos.z + elem_xform->pos[2] * parent_scale;
                     elem_scale *= e->xform->scale;
                 }
                 if (e->type == 2) {
-                    MulVec(off, e->model.off, m);
-                    m[3][0] = m[3][0] + off[0];
-                    m[3][1] = m[3][1] + off[1];
-                    m[3][2] = m[3][2] + off[2];
+                    MulVecM(&off, &e->model.off, &m.rot);
+                    m.pos.x = m.pos.x + off.x;
+                    m.pos.y = m.pos.y + off.y;
+                    m.pos.z = m.pos.z + off.z;
                     f32 sx = elem_scale * (parent_scale * (scale.x * e->model.scale));
-                    m[0][0] = m[0][0] * sx;
-                    m[0][1] = m[0][1] * sx;
-                    m[0][2] = m[0][2] * sx;
+                    m.rot.x.x = m.rot.x.x * sx;
+                    m.rot.x.y = m.rot.x.y * sx;
+                    m.rot.x.z = m.rot.x.z * sx;
                     f32 sy = elem_scale * (parent_scale * (scale.y * e->model.scale));
-                    m[1][0] = m[1][0] * sy;
-                    m[1][1] = m[1][1] * sy;
-                    m[1][2] = m[1][2] * sy;
+                    m.rot.y.x = m.rot.y.x * sy;
+                    m.rot.y.y = m.rot.y.y * sy;
+                    m.rot.y.z = m.rot.y.z * sy;
                     f32 sz = elem_scale * (parent_scale * (scale.z * e->model.scale));
-                    m[2][0] = m[2][0] * sz;
-                    m[2][1] = m[2][1] * sz;
-                    m[2][2] = m[2][2] * sz;
+                    m.rot.z.x = m.rot.z.x * sz;
+                    m.rot.z.y = m.rot.z.y * sz;
+                    m.rot.z.z = m.rot.z.z * sz;
                     SetDrawAlpha(alpha);
                     s32 group = e->model.mapped ? *e->model.mapped : e->model.group;
                     if (group < 0) {
-                        DrawWholeModel(e->handle, m);
+                        DrawWholeModel(e->handle, &m);
                     } else {
-                        DrawModelMasked(e->handle, m, -1, 1 << group);
+                        DrawModelMasked(e->handle, &m, -1, 1 << group);
                     }
                     ResetTevAlpha();
                 } else if (e->type == 1) {
@@ -664,7 +630,7 @@ void DrawArtAnim(const ArtAnim* a, f32 t, ArtXform* parent) {
                     int text_alpha = ClampByte(Round(av));
                     PrintfGTextXform(e->handle, 0.0f, 0.0f, 0.0f,
                                 ARGB(text_alpha, text_color >> 16, text_color >> 8, text_color),
-                                e->text.justify, m, "%s", elem_scale * (parent_scale * (scale.x * e->text.scale)), 1.0f,
+                                e->text.justify, &m, "%s", elem_scale * (parent_scale * (scale.x * e->text.scale)), 1.0f,
                                 e->text.text);
                 }
                 break;
@@ -728,40 +694,19 @@ ArtAnimManager::ArtAnimManager(int n) {
     t = gPhysicsTime;
 }
 
-// Releases the animations, last entry first, and empties the list. It has to be an inline with the count read
-// through the list's accessor: that keeps the counter an object of its own, numbered above the loop's offset walker
-// (helper and accessor names unproven).
-inline void ArtAnimManager::FreeAnims(void) {
+ArtAnimManager::~ArtAnimManager(void) {
     for (int i = list->Count(); i-- > 0;) {
         ReleaseArtAnim(list->At(i)->anim);
     }
-    list->count = 0;
-}
-
-ArtAnimManager::~ArtAnimManager(void) {
-    FreeAnims();
-    ArtList* l = list;
-    if (l) {
-        l->~ArtList();
-        operator delete(l);
-    }
+    list->Clear();
+    delete list;
 }
 
 int ArtAnimManager::Add(const char* name, int map) {
     ArtAnim* anim = LoadArtAnim(name, (ArtMap*)map);
     if (anim) {
-        int k;
-        char* dst_name;
-        ArtAnimEntry* item;
-        item = &list->items[list->count++];
-        dst_name = item->name;
-        k = 100;
-        while ((*dst_name++ = *name++) != 0) {
-            if (--k <= 0) {
-                dst_name[-1] = 0;
-                break;
-            }
-        }
+        ArtAnimEntry* item = list->Add();
+        SafeStrCopy(item->name, name, 100);
         item->anim = anim;
         item->active = 0;
         item->paused = 0;
@@ -771,7 +716,7 @@ int ArtAnimManager::Add(const char* name, int map) {
 }
 
 void ArtAnimManager::Start(int i) {
-    ArtAnimEntry* item = &list->items[i];
+    ArtAnimEntry* item = &list->data[i];
     if (!item->active) {
         item->active = 1;
         item->paused = 0;
@@ -780,7 +725,7 @@ void ArtAnimManager::Start(int i) {
 }
 
 void ArtAnimManager::PauseAnim(int i) {
-    ArtAnimEntry* item = &list->items[i];
+    ArtAnimEntry* item = &list->data[i];
     if (!item->paused) {
         if (!item->active) {
             DebugPrint("ArtAnimManager: PauseAnim(%d) called, but %d is not running!", i, i);
@@ -793,7 +738,7 @@ void ArtAnimManager::PauseAnim(int i) {
 }
 
 void ArtAnimManager::Resume(int i) {
-    ArtAnimEntry* item = &list->items[i];
+    ArtAnimEntry* item = &list->data[i];
     if (item->paused) {
         item->paused = 0;
     }
@@ -801,14 +746,14 @@ void ArtAnimManager::Resume(int i) {
 
 void ArtAnimManager::StopAll(void) {
     for (int i = 0; i < list->count; i++) {
-        list->items[i].active = 0;
+        list->data[i].active = 0;
     }
 }
 
 void ArtAnimManager::SkipToEnd(void) {
     for (int i = 0; i < list->count; i++) {
-        if (list->items[i].active) {
-            list->items[i].start_time = t - list->items[i].anim->length;
+        if (list->data[i].active) {
+            list->data[i].start_time = t - list->data[i].anim->length;
         }
     }
 }
@@ -816,7 +761,7 @@ void ArtAnimManager::SkipToEnd(void) {
 void ArtAnimManager::Update(void) {
     t = gPhysicsTime;
     for (int i = 0; i < list->count; i++) {
-        ArtAnimEntry* item = &list->items[i];
+        ArtAnimEntry* item = &list->data[i];
         if (item->paused) {
             item->start_time += t - item->tp;
             item->tp = t;
@@ -829,7 +774,7 @@ void ArtAnimManager::Update(void) {
 
 void ArtAnimManager::Draw(ArtXform* xf) {
     for (int i = 0; i < list->count; i++) {
-        ArtAnimEntry* item = &list->items[i];
+        ArtAnimEntry* item = &list->data[i];
         if (item->active) {
             DrawArtAnim(item->anim, t - item->start_time, xf);
         }

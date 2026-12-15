@@ -7,7 +7,9 @@
 // Handlers: IntStatHandler / RealStatHandler.
 // Talks to: stats, achieve, betarace, ovlayout and artanim (pop-ups), ident.
 #include <string.h>
+#include "game/simplearray.h"
 #include "game/common.h"
+#include "game/valvec4.h"
 #include "game/tutorial.h"
 #include "game/awards.h"
 #include "game/stats.h"
@@ -59,7 +61,6 @@ HighScore* StatsGetHighScore(int slot, long event, long difficulty, int a);
 // CarInfo: game/carinfo.h.
 
 #include "game/statistic.h"
-
 
 
 struct ArtXform;  // artanim.cpp
@@ -156,28 +157,9 @@ public:
     virtual ~VObj(void);
 };
 
-// The handler list; its storage follows it in StatsModule (handlerBuf).
-struct HandlerVec {
-    HandlerVec(void);
-    ~HandlerVec(void) {
-        if (this) {
-            data = 0;
-            n = 0;
-            cap = 0;
-        }
-    }
-    StatHandler** data;  // offset 0x0
-    s32 n;               // offset 0x4
-    s32 cap;             // offset 0x8
-};
-
-
 #include "game/fixedstr.h"
 #include "game/cartypes.h"
 
-struct Vec4 {
-    f32 x, y, z, w;
-};
 
 // One high-score table row as shown.
 struct RecordRow {
@@ -195,7 +177,7 @@ struct Cmd {
 
 // The records animation (awards_pr.val, "records_anim").
 struct Results {
-    Results(void);
+    Results(void) : anim(0), moveSfx(0), landSfx(0), failSfx(0) {}
     void Reset(void);
     s32 state;                  // offset 0x0
     f32 t;                      // offset 0x4
@@ -214,8 +196,8 @@ struct Results {
     FixedStr<100> newRecordTitle;  // offset 0x200
     FixedStr<18> name;          // offset 0x264
     FixedStr<64> timeHeading;   // offset 0x276
-    Vec4 scales[9];             // offset 0x2B8: bar, score, grade, time, then the five rows
-    Vec4 nameScale;             // offset 0x348
+    ValVec4 scales[9];             // offset 0x2B8: bar, score, grade, time, then the five rows
+    ValVec4 nameScale;             // offset 0x348
 };
 
 static inline void StopSfx(LayoutObj* o) {
@@ -229,35 +211,16 @@ inline void Results::Reset(void) {
     state = 0;
     t = 0.0f;
     n = 0;
-    scales[0].x = 1.0f;
-    scales[0].y = 0.0f;
-    scales[0].z = 0.0f;
-    scales[0].w = 0.0f;
-    scales[1].x = 1.0f;
-    scales[1].y = 0.0f;
-    scales[1].z = 0.0f;
-    scales[1].w = 0.0f;
-    scales[2].x = 1.0f;
-    scales[2].y = 0.0f;
-    scales[2].z = 0.0f;
-    scales[2].w = 0.0f;
-    scales[3].x = 1.0f;
-    scales[3].y = 0.0f;
-    scales[3].z = 0.0f;
-    scales[3].w = 0.0f;
-    Vec4* recordScale = scales + 4;
+    scales[0].Set(1.0f, 0.0f, 0.0f, 0.0f);
+    scales[1].Set(1.0f, 0.0f, 0.0f, 0.0f);
+    scales[2].Set(1.0f, 0.0f, 0.0f, 0.0f);
+    scales[3].Set(1.0f, 0.0f, 0.0f, 0.0f);
+    ValVec4* recordScale = scales + 4;
     int remaining = 5;
     while (remaining--) {
-        recordScale->x = 1.0f;
-        recordScale->y = 0.0f;
-        recordScale->z = 0.0f;
-        recordScale->w = 0.0f;
-        ++recordScale;
+        (recordScale++)->Set(1.0f, 0.0f, 0.0f, 0.0f);
     }
-    nameScale.x = 1.0f;
-    nameScale.y = 0.0f;
-    nameScale.z = 0.0f;
-    nameScale.w = 0.0f;
+    nameScale.Set(1.0f, 0.0f, 0.0f, 0.0f);
     if (anim) {
         anim->StopAll();
     }
@@ -268,7 +231,10 @@ inline void Results::Reset(void) {
 
 // The popup queue: head and the link to append at.
 struct PopupQueue {
-    PopupQueue(void);
+    PopupQueue(void) {
+        tail = &head;
+        head = 0;
+    }
     Popup* head;   // offset 0x0
     Popup** tail;  // offset 0x4
 };
@@ -277,6 +243,7 @@ namespace {
 
 struct StatsModule {
     StatsModule(void);
+    void Reset(void);
     ~StatsModule(void);
     s32 event;                // offset 0x0
     s32 difficulty;           // offset 0x4
@@ -284,8 +251,7 @@ struct StatsModule {
     gArtSet* art;                // offset 0xC
     u8 paused;                // offset 0x10
     u8 off[4];                // offset 0x11
-    HandlerVec handlers;      // offset 0x18
-    StatHandler* handlerBuf[7];  // offset 0x24
+    FixedSimpleArray<StatHandler*, 7> handlers;  // offset 0x18
     ILayout* layout;          // offset 0x40
     Popup popups[30];         // offset 0x44
     PopupQueue q;             // offset 0x29C
@@ -597,7 +563,6 @@ StatHandler* StatHandler_Create(u32 type, const StatDesc* desc) {
 }  // extern "C"
 
 
-
 extern "C" {
 void DrawOverlayBox(GartElem* box, u32 color, gArtSet* art);
 void DrawTextElementf(TextElem* item, const char* fmt, ...);
@@ -619,7 +584,7 @@ static inline const char* LiveValueName(void) {
 extern "C" {
 
 
-Cmd MakeVec4Cmd(const char* name, Vec4* v);
+Cmd MakeVec4Cmd(const char* name, ValVec4* v);
 const char* GetNameStr(FixedStr<18>* s);
 const char* GetHeadingStr(FixedStr<64>* s);
 const char* GetTitleStr(FixedStr<100>* s);
@@ -760,9 +725,34 @@ void UpdateRecordAnimation(Results* r, StatsModule* m) {
     r->anim->Update();
 }
 
-void RevertAllStats(StatsModule* m);
-void SetGameSoundVolume(LayoutObj* l, f32 speed);
-StatHandler** PushHandler(HandlerVec* v);
+
+inline void SetGameSoundVolume(LayoutObj* l, f32 speed) {
+    if (speed != l->speed) {
+        l->speed = speed;
+        l->dirty = 1;
+    }
+}
+
+// Empties the popups and the race result (name unproven).
+inline void StatsModule::Reset(void) {
+    if (!paused) {
+        for (int i = 0; i < handlers.count; i++) {
+            if (handlers.data[i]) {
+                handlers.data[i]->stat->Revert();
+            }
+        }
+        q.head = 0;
+        q.tail = &q.head;
+        memset(popups, 0, sizeof(popups));
+        place = 0;
+        score = 0;
+        grade = -1;
+        rank = -1;
+        time = -999.0f;
+        hasTime = 0;
+        results.Reset();
+    }
+}
 
 inline StatsModule::StatsModule(void) {
     layout = (ILayout*)LoadOverlayLayout("awards_lyt.val");
@@ -777,82 +767,21 @@ inline StatsModule::StatsModule(void) {
     for (int i = 1; i <= 7; i++) {
         StatDesc* d = (StatDesc*)this;
         StatHandler* handler = StatHandler_Create(StatsGetTypeFromIndex(i), d);
-        *PushHandler(&handlers) = handler;
+        *handlers.Add() = handler;
     }
     sfx = (LayoutObj*)CreateSound2D("levelup.sfx", 1);
     if (sfx) {
         SetGameSoundVolume(sfx, 0.5f);
     }
     art = gArtGet("awardsart.art");
-    RevertAllStats(this);
+    Reset();
 }
 
 void CreateStatsModule(void) {
     gStatsModule = new ("StatsModule") StatsModule;
 }
 
-/* Helper name unproven */
-static inline void ResetAwardState(StatsModule* m) {
-    m->q.head = 0;
-    m->q.tail = &m->q.head;
-    memset(m->popups, 0, sizeof(m->popups));
-    m->place = 0;
-    m->score = 0;
-    m->grade = -1;
-    m->rank = -1;
-    m->time = -999.0f;
-    m->hasTime = 0;
-    m->results.Reset();
-}
-
-static inline void ResetAwards(StatsModule* m) {
-    if (!m->paused) {
-        for (int i = 0; i < m->handlers.n; i++) {
-            if (m->handlers.data[i]) {
-                m->handlers.data[i]->stat->Revert();
-            }
-        }
-        ResetAwardState(m);
-    }
-}
-
-void RevertAllStats(StatsModule* m) {
-    if (!m->paused) {
-        for (int i = 0; i < m->handlers.n; i++) {
-            if (m->handlers.data[i]) {
-                m->handlers.data[i]->stat->Revert();
-            }
-        }
-        ResetAwardState(m);
-    }
-}
-
-void SetGameSoundVolume(LayoutObj* l, f32 speed) {
-    if (speed != l->speed) {
-        l->speed = speed;
-        l->dirty = 1;
-    }
-}
-
-StatHandler** PushHandler(HandlerVec* v) { return &v->data[v->n++]; }
-
-Results::Results(void) : anim(0), moveSfx(0), landSfx(0), failSfx(0) {}
-
-PopupQueue::PopupQueue(void) {
-    tail = &head;
-    head = 0;
-}
-
-HandlerVec::HandlerVec(void) {
-    data = (StatHandler**)(this + 1);
-    cap = 7;
-    n = 0;
-}
-
-void ResetStatsModule(void) {
-    StatsModule* m = gStatsModule;
-    ResetAwards(m);
-}
+void ResetStatsModule(void) { gStatsModule->Reset(); }
 
 void DisableCarAwards(int car) {
     StatsModule* m = gStatsModule;
@@ -875,7 +804,7 @@ void PauseGame(void) { gStatsModule->paused = 1; }
 void ResumeStatsModule(void) { gStatsModule->paused = 0; }
 
 static inline void CommitAndRecordScore(StatsModule* m) {
-    for (int i = 0; i < m->handlers.n; i++) {
+    for (int i = 0; i < m->handlers.count; i++) {
         if (m->handlers.data[i]) {
             m->handlers.data[i]->stat->Commit();
         }
@@ -909,10 +838,10 @@ inline StatsModule::~StatsModule(void) {
     }
     SafeDelete<ILayout>(layout);
     SafeDelete<ILayout>(recLayout);
-    for (int i = 0; i < handlers.n; i++) {
+    for (int i = 0; i < handlers.count; i++) {
         delete handlers.data[i];
     }
-    handlers.n = 0;
+    handlers.Clear();
 }
 
 void FreeStatsModule(void) {
@@ -921,7 +850,7 @@ void FreeStatsModule(void) {
 }
 
 static inline int FindHandlerIndex(StatsModule* m, StatType type) {
-    for (int i = 0; i < m->handlers.n; i++) {
+    for (int i = 0; i < m->handlers.count; i++) {
         if (IsStatHandlerOfType(m->handlers.data[i], type)) {
             return i;
         }
@@ -1299,7 +1228,7 @@ void SetupRecordAnimation(Results* r) {
     r->Reset();
 }
 
-Cmd MakeVec4Cmd(const char* name, Vec4* v) {
+Cmd MakeVec4Cmd(const char* name, ValVec4* v) {
     Cmd command;
     command.op = 5;
     command.name = name;

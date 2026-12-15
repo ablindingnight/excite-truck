@@ -8,6 +8,7 @@
 #include <stdio.h>
 #include "game/mat3_inl.h"
 #include "game/common.h"
+#include "game/mrender.h"
 #include "game/gndtex.h"
 #include "game/res.h"
 #include "game/ovlayout.h"
@@ -51,32 +52,19 @@ f32 GetWorldTime(void);
 int GetWorldNumPlayers(void);
 int GetCurrentViewIndex(void);
 int GetViewCount(void);
-void PushCameraDepthScale(f32 scale);
-void RestoreCameraProjection(void);
 void EnableTextureMatrix(void);
 void DisableTextureMatrix(void);
 void LoadTextureMatrix(int slot, const TexMtx* m);
-void SetDrawAlpha(f32 alpha);
-void ResetTevAlpha(void);
 int SetFogEnabled(int mode);
 s32 CreateRenderTargetTexture(int w, int h, int unused, int flags);
-void SetRenderToTexture(s32 target, int b);
-void GetRenderCamera(RMtx* cam);
-void SetRenderCamera(const RMtx* cam);
-void ClearRenderScreen(int mode);
 void SkyDraw(void);
 void RenderFarTreeBatch(f32 dist);
-void BeginTexturedDrawWithMatrix(s32 tex, const RMtx* light_set);
-void mrDrawIndexedColorTriangles(const WVert* vertices, int vertex_count, const u16* idx, int index_count);
-void EndTexturedDraw(void);
-void GetProjectionParams(f32* a, f32* b, f32* c, f32* d);
 WVert* fn_802DD42C(int size);
 int GetViewportX(void);
 int GetViewportY(void);
 int GetViewportHeight(void);
 int GetViewportWidth(void);
 void TransformWorldToScreen(const PVec* world_point, PVec* out);
-void BeginTexturedDrawWorld(s32 tex);
 void BeginWaterMaterial(s32 target, s32 dtex, f32 a, f32 b, s32 mask, u32 color);
 void DrawWaterGeometry(WVert* v, int nv, const u16* idx, int ni);
 void EndWaterMaterial(void);
@@ -118,7 +106,7 @@ struct Skybox {
     void RenderSides(void);
     s32 faces[6];      // offset 0x0
     s32 sun;           // offset 0x18
-    RMtx frames[6];   // offset 0x1C
+    ValMatrix frames[6];   // offset 0x1C
     WVert quad[4];     // offset 0x13C
     u16 idx[6];        // offset 0x19C
     u8 drawn;          // offset 0x1A8
@@ -128,28 +116,28 @@ struct Skybox {
 class EnvBase {
 public:
     virtual ~EnvBase(void);
-    virtual void Render(void* cam, f32 fov) = 0;
+    virtual void Render(const ValMatrix* cam, f32 fov) = 0;
     virtual s32 Target(void) = 0;
     virtual int IsValid(void) = 0;
     virtual f32 Scale(void) = 0;
-    virtual void Mirror(RMtx* out, const RMtx* in, const PVec& up);
+    virtual void Mirror(ValMatrix* out, const ValMatrix* in, const PVec& up);
 };
 
 class WaterBase {
 public:
     virtual ~WaterBase(void);
-    virtual void Reflect(void* cam, f32 fov) = 0;
+    virtual void Reflect(const ValMatrix* cam, f32 fov) = 0;
     virtual void Draw(void) = 0;
     virtual int IsValid(void) = 0;
 };
 
 class WaterEnvMap : public EnvBase {
 public:
-    void RenderFaces(f32 h, RMtx& m);
+    void RenderFaces(f32 h, const ValMatrix& m);
 public:
     WaterEnvMap(void);
     virtual ~WaterEnvMap(void);
-    virtual void Render(void* cam, f32 fov);
+    virtual void Render(const ValMatrix* cam, f32 fov);
     virtual s32 Target(void);
     virtual f32 Scale(void);
     virtual int IsValid(void);
@@ -164,7 +152,7 @@ public:
 class TexEnv : public EnvBase {
 public:
     virtual ~TexEnv(void);
-    virtual void Render(void* cam, f32 fov);
+    virtual void Render(const ValMatrix* cam, f32 fov);
     virtual s32 Target(void);
     virtual f32 Scale(void);
     virtual int IsValid(void);
@@ -176,7 +164,7 @@ class WaterSystem : public WaterBase {
 public:
     WaterSystem(void);
     virtual ~WaterSystem(void);
-    virtual void Reflect(void* cam, f32 fov);
+    virtual void Reflect(const ValMatrix* cam, f32 fov);
     virtual void Draw(void);
     virtual int IsValid(void);
 
@@ -354,7 +342,7 @@ void DrawWater(void) {
 
 f32 GetWaterHeight(void) { return gWaterHeight; }
 
-void ReflectWaterCamera(void* cam, f32 fov) {
+void ReflectWaterCamera(const ValMatrix* cam, f32 fov) {
     int v = GetCurrentViewIndex();
     if (gWaterSystems[v]) {
         gWaterSystems[v]->Reflect(cam, fov);
@@ -362,7 +350,7 @@ void ReflectWaterCamera(void* cam, f32 fov) {
 }
 }
 
-void EnvBase::Mirror(RMtx* out, const RMtx* in, const PVec& up) {
+void EnvBase::Mirror(ValMatrix* out, const ValMatrix* in, const PVec& up) {
     *out = *in;
     out->rot.x.y *= -1.0f;
     out->rot.y.y *= -1.0f;
@@ -401,7 +389,7 @@ inline Skybox::Skybox(const char* sunTex) {
     }
     for (int i = 0; i < 6; i++) {
         faces[i] = CreateRenderTargetTexture(0x100, 0x100, 0, 0x60);
-        RMtx* f = &frames[i];
+        ValMatrix* f = &frames[i];
         f->rot.Identity();
         frames[i].pos.x = 0.0f;
         frames[i].pos.y = 0.0f;
@@ -515,7 +503,7 @@ extern "C" inline void fn_802C0054(Mat3* out, const Mat3* in) { *out = *in; }
 
 extern "C" inline void fn_802C00A0(f32* fov) {}
 
-extern "C" inline void DrawEnvMapSun(const Skybox* skybox, const RMtx* view, f32 scale) {
+extern "C" inline void DrawEnvMapSun(const Skybox* skybox, const ValMatrix* view, f32 scale) {
     if (skybox->sun == -2) {
         return;
     }
@@ -530,7 +518,7 @@ extern "C" inline void DrawEnvMapSun(const Skybox* skybox, const RMtx* view, f32
         v[i].v = (i & 2) ? 1.0f : 0.0f;
         v[i].color = 0xFFFFFFFF;
     }
-    RMtx m;
+    ValMatrix m;
     m.pos = view->pos;
     m.rot.Identity();
     TurnEuler(&m.rot, RVec3(-DegToRad(30.0f), 0.0f, 0.0f));
@@ -540,14 +528,14 @@ extern "C" inline void DrawEnvMapSun(const Skybox* skybox, const RMtx* view, f32
 }
 
 /* Helper name unproven: renders the six cube faces of the environment map. */
-inline void WaterEnvMap::RenderFaces(f32 h, RMtx& m) {
+inline void WaterEnvMap::RenderFaces(f32 h, const ValMatrix& m) {
     int i;
     f32 hf = h;
     Skybox* k = sky;
     fn_802C00A0(&hf);
     Perspective ps(0.1f, 2.0f, hf);
     for (i = 0; i < 6; i++) {
-        RMtx f;
+        ValMatrix f;
         fn_802C0054(&f.rot, &k->frames[i].rot);
         f.pos = m.pos;
         BeginTexturedDrawWithMatrix(k->faces[i], &f);
@@ -565,7 +553,7 @@ inline void Skybox::RenderSides(void) {
             SetRenderToTexture(faces[i], 0);
             Perspective p(1.0f, 2000.0f, 1.5707964f);
             Viewport vp(0, 0, 0x100, 0x100);
-            RMtx save;
+            ValMatrix save;
             GetRenderCamera(&save);
             SetRenderCamera(&frames[i]);
             ClearRenderScreen(3);
@@ -577,14 +565,14 @@ inline void Skybox::RenderSides(void) {
     }
 }
 
-void WaterEnvMap::Render(void* cam, f32 fov) {
+void WaterEnvMap::Render(const ValMatrix* cam, f32 fov) {
     scale = (GetViewCount() == 2) ? 1.5f : 1.0f;
     sky->RenderSides();
     BeginRenderTarget(target);
     SetRenderToTexture(target, 1);
-    RMtx m;
-    RMtx save;
-    Mirror(&m, (const RMtx*)cam, ValV3(0.0f, 1.0f, 0.0f));
+    ValMatrix m;
+    ValMatrix save;
+    Mirror(&m, cam, ValV3(0.0f, 1.0f, 0.0f));
     f32 h = 2.0f * (f32)atan(scale * (f32)tan(0.5f * fov));
     Perspective p(1.0f, 3000.0f, h);
     Viewport vp(0, 0, 0x100, 0x100);
@@ -678,7 +666,7 @@ WaterSystem::~WaterSystem(void) {
     }
 }
 
-void WaterSystem::Reflect(void* cam, f32 fov) {
+void WaterSystem::Reflect(const ValMatrix* cam, f32 fov) {
     if (env && gWaterReflectEnabled) {
         env->Render(cam, fov);
     }
@@ -704,7 +692,7 @@ static inline void CrossUpR(PVec* out, const PVec* a) {
 static inline f32 WaterDot3(f32 a, f32 b, f32 c, f32 d, f32 e, f32 f) { f32 r = a * b + c * d + e * f; return r; }
 
 void WaterSystem::Draw(void) {
-    RMtx cam;
+    ValMatrix cam;
     GetRenderCamera(&cam);
     f32 h = cam.pos.y - gWaterHeight;
     f32 sx;
@@ -803,7 +791,7 @@ void WaterSystem::Draw(void) {
     EndWaterMaterial();
     EndTexturedDraw();
     EndGroundDraw();
-    RMtx cam2;
+    ValMatrix cam2;
     GetRenderCamera(&cam2);
     f32 nz;
     f32 dummy;
@@ -850,7 +838,7 @@ TexEnv::~TexEnv(void) {
     }
 }
 
-void TexEnv::Render(void* cam, f32 fov) {}
+void TexEnv::Render(const ValMatrix* cam, f32 fov) {}
 
 s32 TexEnv::Target(void) { return tex; }
 

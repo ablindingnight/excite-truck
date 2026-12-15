@@ -44,55 +44,32 @@ static inline ValPoint CopyValPoint(ValPoint point) {
 // The older name of Mat3 (valvec3.h): one class since the matrix merge of 2026-12-08.
 typedef Mat3 MatRows;
 
-// The game's 0x30 pose: the rotation (a Mat3: three rows), then the origin. A whole pose copies as 9 words then 3; a
-// Mat3 alone copies a row at a time. Mat() is the rotation through a same-type cast: five lines that take the
-// address of a local or global pose's rotation need it (gx Invert x2, namedcam, racerslot, soundmgr Ident; retail
-// evidence, spelling unproven). Everywhere else write .basis.
+// The game's 0x30 pose: the rotation (a Mat3: three rows), then the origin. A whole pose copies as 9 words then 3, a
+// pose passed by value as 12 straight words, and a Mat3 alone a row at a time. Mat() is the rotation through a same-type
+// cast: gx (two MulVecT calls) and namedcam need it (retail evidence, spelling unproven). Everywhere else write .rot.
 struct ValMatrix {
     ValMatrix(void) {}
-    MatRows basis;
-    ValVec3 origin;
+    // The x row. Name unproven; aiobst's gap search calls it.
+    ValVec3* Right(void) { return &rot.x; }
+    Mat3 rot;   // offset 0x0
+    RVec3 pos;  // offset 0x24
     // No rotation, at the origin.
     void Identity(void) {
-        basis.x.x = 1.0f;
-        basis.x.y = 0.0f;
-        basis.x.z = 0.0f;
-        basis.y.x = 0.0f;
-        basis.y.y = 1.0f;
-        basis.y.z = 0.0f;
-        basis.z.x = 0.0f;
-        basis.z.y = 0.0f;
-        basis.z.z = 1.0f;
-        origin.x = 0.0f;
-        origin.y = 0.0f;
-        origin.z = 0.0f;
+        rot.x.x = 1.0f;
+        rot.x.y = 0.0f;
+        rot.x.z = 0.0f;
+        rot.y.x = 0.0f;
+        rot.y.y = 1.0f;
+        rot.y.z = 0.0f;
+        rot.z.x = 0.0f;
+        rot.z.y = 0.0f;
+        rot.z.z = 1.0f;
+        pos.x = 0.0f;
+        pos.y = 0.0f;
+        pos.z = 0.0f;
     }
-    Mat3& Mat(void) { return *(Mat3*)&basis; }
-    const Mat3& Mat(void) const { return *(const Mat3*)&basis; }
-};
-
-// The same pose with no constructor, for objects retail never constructs (globals and members of globals that a
-// constructor would put in __sinit, e.g. interlude's camera poses).
-struct PlainValMatrix {
-    MatRows basis;
-    ValVec3 origin;
-    // No rotation, at the origin.
-    void Identity(void) {
-        basis.x.x = 1.0f;
-        basis.x.y = 0.0f;
-        basis.x.z = 0.0f;
-        basis.y.x = 0.0f;
-        basis.y.y = 1.0f;
-        basis.y.z = 0.0f;
-        basis.z.x = 0.0f;
-        basis.z.y = 0.0f;
-        basis.z.z = 1.0f;
-        origin.x = 0.0f;
-        origin.y = 0.0f;
-        origin.z = 0.0f;
-    }
-    Mat3& Mat(void) { return *(Mat3*)&basis; }
-    const Mat3& Mat(void) const { return *(const Mat3*)&basis; }
+    Mat3& Mat(void) { return *(Mat3*)&rot; }
+    const Mat3& Mat(void) const { return *(const Mat3*)&rot; }
 };
 
 // A node inside a .val table (an entry's key/value pairs).

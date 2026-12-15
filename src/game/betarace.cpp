@@ -21,6 +21,7 @@
 #include <math.h>
 #include <stdarg.h>
 #include "game/common.h"
+#include "game/trackobj.h"
 #include "game/trigf.h"
 #include "game/options.h"
 #include "game/replay.h"
@@ -61,7 +62,7 @@
 #include "game/sound.h"
 #include "game/ilayout.h"
 #include "game/v2.h"
-#include "game/arrayref.h"
+#include "game/simplearray.h"
 #include "game/locstring.h"
 #include "game/raceopts.h"
 #include "game/raceprog.h"
@@ -187,24 +188,6 @@ public:
     virtual void a2(void) = 0;
     virtual void a3(void) = 0;
     virtual void a4(void) = 0;
-};
-
-template <typename T, int N>
-struct FixedList {
-    ~FixedList(void) {}
-    FixedList(void) : a(storage, N) {}
-    void Push(T v) {
-        T* p = &a.data[a.count++];
-        *p = v;
-    }
-    T* Add(const T& v) {
-        T* p = &a.data[a.count++];
-        *p = v;
-        return p;
-    }
-    T operator[](int i) const { return a.data[i]; }
-    ArrayRef<T> a;  // offset 0x0
-    T storage[N];   // offset 0xC
 };
 
 struct CoinCar {
@@ -421,7 +404,7 @@ public:
     f32 pos[3];      // offset 0x8
     f32 start;       // offset 0x14
     void Hide(void) {
-        RMtx frame;
+        ValMatrix frame;
         frame.rot.Identity();
         frame.pos.Set(0.0f, 0.0f, 0.0f);
         frame.pos.y = -9999.0f;
@@ -430,7 +413,7 @@ public:
         start = gPhysicsTime + 10.0f;
     }
     void Show(void) {
-        RMtx frame;
+        ValMatrix frame;
         frame.rot.Identity();
         frame.pos.Set(0.0f, 0.0f, 0.0f);
         frame.pos.x = pos[0];
@@ -730,8 +713,8 @@ class StuntList : public StuntFactory {
 public:
     virtual ~StuntList(void) {}
     virtual StuntLine* Alloc(void);
-    const StuntLine* Line(int i) const { return &lines.a.data[i]; }
-    FixedList<StuntLine, 16> lines;  // offset 0x4
+    const StuntLine* Line(int i) const { return &lines.data[i]; }
+    FixedSimpleArray<StuntLine, 16> lines;  // offset 0x4
 };
 
 
@@ -823,7 +806,7 @@ struct Pickup {
     void DrawModel(Color col, bool spin);  // Name unproven
     Palette* GetPalette(void);
     void Update(void);
-    PlainValMatrix* Frame(void) { return (PlainValMatrix*)solid_object; }
+    ValMatrix* Frame(void) { return solid_object; }
 
     f32 pos[3];            // offset 0x0
     void* objs[2];         // offset 0xC
@@ -839,7 +822,7 @@ struct Pickup {
     u8 pad78[0x8C - 0x78];
     u32 glow[10];          // offset 0x8C
     BoxShape* vol;  // offset 0xB4
-    s32 solid_object;               // offset 0xB8
+    ValMatrix* solid_object;               // offset 0xB8
     f32 angle;             // offset 0xBC
     s32 object_handle;               // offset 0xC0
     u8 hit[8];             // offset 0xC4
@@ -859,16 +842,6 @@ struct Puddle {
     V3 pos;  // offset 0x0
     f32 r;   // offset 0xC
     u8 from_file;  // offset 0x10
-};
-
-struct PickupList {
-    Pickup** items;  // offset 0x0
-    s32 count;       // offset 0x4
-};
-
-struct PuddleList {
-    Puddle** items;  // offset 0x0
-    s32 count;       // offset 0x4
 };
 
 struct PickupEvent {
@@ -901,7 +874,7 @@ class BetaCar {
 public:
     void BankStunts(const RaceCarRec* race_car);
 public:
-    void Update(PickupList* stars, PuddleList* puddles);
+    void Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles);
     void DrawHud(ILayout* layout, int view) const;
     int IsMeterFull(void) const;
     void DrawResults(ILayout* layout, int view);
@@ -1077,6 +1050,7 @@ public:
     virtual void OnCarFinish(RaceCarRec* race_car, int i);
     virtual int HandleKey(int p, int key);
     virtual void DrawGround(void);
+    Pickup* Star(int i) const { return stars.data[i]; }
     void DrawBig(Pickup* pickup, int on);
     virtual void DrawEffects(void);
     virtual void DrawOverlay(int p) const;
@@ -1129,10 +1103,10 @@ public:
     }
 
     f32 skipAt;                      // offset 0x10
-    FixedList<Pickup*, 0x80> stars;  // offset 0x14
-    FixedList<Puddle*, 0x40> puddles;  // offset 0x220
-    FixedList<Token*, 0x20> bumps;   // offset 0x32C
-    FixedList<Token*, 0x20> bumps2;  // offset 0x3B8
+    FixedSimpleArray<Pickup*, 0x80> stars;  // offset 0x14
+    FixedSimpleArray<Puddle*, 0x40> puddles;  // offset 0x220
+    FixedSimpleArray<Token*, 0x20> bumps;   // offset 0x32C
+    FixedSimpleArray<Token*, 0x20> bumps2;  // offset 0x3B8
     GameSound* coinSnd;                  // offset 0x444
     GameSound* starSnd;                  // offset 0x448
     GameSound* preraceSnd;               // offset 0x44C
@@ -1475,7 +1449,7 @@ int FinishAnimation::Update(const CarResult* result, const StuntList* stunts, s3
     } else {
         grade2.Set("");
     }
-    for (i = 0; i < stunts->lines.a.count; i++) {
+    for (i = 0; i < stunts->lines.count; i++) {
         stunt_line = stunts->Line(i);
         stuntLabel[i].Set(stunt_line->label);
         stuntValue[i].Set(stunt_line->value);
@@ -1621,7 +1595,7 @@ inline f32 CarHud::Advance(void) {
 /* Helper name unproven: where the car is. */
 static inline const RVec3& CarPos(const RaceCarRec* race_car) { return race_car->mtx.pos; }
 
-void BetaCar::Update(PickupList* stars, PuddleList* puddles) {
+void BetaCar::Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles) {
     // PROVISIONAL actual enabled/result and captured-record workspace; original type/name/ownership unproven.
     struct UpdateWorkspace { s32 gain; CoinCar* record; };
     UpdateWorkspace work;
@@ -1737,7 +1711,7 @@ void BetaCar::Update(PickupList* stars, PuddleList* puddles) {
             maxBoosts = boosts > maxBoosts ? boosts : maxBoosts;
         }
         for (j = 0; j < puddles->count; j++) {
-            Puddle* puddle = puddles->items[j];
+            Puddle* puddle = puddles->data[j];
             const RVec3& pos = CarPos(race_car);
             if (Sq(pos.x - puddle->pos.x) + Sq(pos.z - puddle->pos.z) < Sq(puddle->r) ? race_car->airborne > 0 : 0) {
                 f32 v = race_car->engineHeat - 0.1f;
@@ -1745,7 +1719,7 @@ void BetaCar::Update(PickupList* stars, PuddleList* puddles) {
             }
         }
         for (i = 0; i < stars->count; i++) {
-            Pickup* pickup = stars->items[i];
+            Pickup* pickup = stars->data[i];
             int got;
             if (pickup->kind == kPickupSpin) {
                 // PROVISIONAL saved hit-index ownership; original spelling unproven.
@@ -2084,7 +2058,7 @@ void BetaCar::DrawOutOfTime(void) {
 }
 
 int BetaCar::Results(FinishAnimation* animation) {
-    stunts->lines.a.count = 0;
+    stunts->lines.count = 0;
     meterObj->Fill(stunts);
     Coins* coins = &master->coins;
     return animation->Update(&result, stunts, coins->Count(id));
@@ -2402,17 +2376,17 @@ inline BetaMaster::~BetaMaster(void) {
         delete cars[i].hud;
         cars[i].hud = 0;
     }
-    for (int i = 0; i < stars.a.count; i++) {
-        delete stars.a.data[i];
+    for (int i = 0; i < stars.count; i++) {
+        delete stars.data[i];
     }
-    for (int i = 0; i < puddles.a.count; i++) {
-        delete puddles.a.data[i];
+    for (int i = 0; i < puddles.count; i++) {
+        delete puddles.data[i];
     }
-    for (int i = 0; i < bumps.a.count; i++) {
-        delete bumps.a.data[i];
+    for (int i = 0; i < bumps.count; i++) {
+        delete bumps.data[i];
     }
-    for (int i = 0; i < bumps2.a.count; i++) {
-        delete bumps2.a.data[i];
+    for (int i = 0; i < bumps2.count; i++) {
+        delete bumps2.data[i];
     }
     if (preraceSnd) {
         delete preraceSnd;
@@ -2576,7 +2550,7 @@ inline void BetaMaster::LoadLevel(void) {
             int d = GetDifficultyLevel();
             int node_difficulty = n->Has("difficulty_level") ? GetDifficultyLevelIndex(n->GetValue("difficulty_level")) : d;
             if (node_difficulty == d) {
-                stars.Add(new ("trigger") Pickup(n));
+                stars.Push(new ("trigger") Pickup(n));
             }
         }
         FreeValueTable(triggerFile);
@@ -2590,7 +2564,7 @@ inline void BetaMaster::LoadLevel(void) {
         for (int fallbackIndex = 0; (n = ev->GetChildAt(fallbackIndex)) != 0; fallbackIndex++) {
             if (n->Has("bound0")) {
                 Pickup* pickup = new ("trigger") Pickup(n);
-                stars.Add(pickup);
+                stars.Push(pickup);
             }
         }
     }
@@ -2649,7 +2623,7 @@ inline void BetaMaster::LoadLevel(void) {
                 puddle->r = r;
                 puddle->from_file = 1;
             }
-            Puddle** slot = &puddles.a.data[puddles.a.count++];
+            Puddle** slot = &puddles.data[puddles.count++];
             *slot = puddle;
         }
         FreeValueTable(puddleFile);
@@ -2681,7 +2655,6 @@ int SnapToGround(Pickup* p);
 int SnapToGroundWithHint(s16* h, f32* pos);
 ILPos LocateOnRacingLine(LineFollower* f, V2* p);  // idealline: where on the line p is
 s32 AllocObjectHandles(int a);
-s32 AddSolObj(BoxShape* shape, const RMtx* m, s32 h);
 }
 
 static inline void SatModel(const char* name, const char* tex) {
@@ -2822,7 +2795,7 @@ inline Pickup::Pickup(ValueNode* node) {
     trk = GetUtilCenterline();
     if (kind == kPickupSpin) {
         f32 box[6];
-        RMtx m;
+        ValMatrix m;
         f32 cr[3];
         f32 hx;
         f32 hz;
@@ -2935,7 +2908,7 @@ extern f32 gSpinTriggerWobbleSpeed;  // spin trigger wobble speed
 
 
 static inline void LaunchBump(Token* token) {
-    RMtx frame;
+    ValMatrix frame;
     token->active = 1;
     frame.rot.Identity();
     frame.pos.Set(0.0f, 0.0f, 0.0f);
@@ -2950,7 +2923,7 @@ static inline void LaunchBump(Token* token) {
 // (aids audit 2, 2026-11-17: replaces a list helper whose counter was the caller's local passed by reference).
 static inline void UpdateBump(Token* token) {
     if (token->active) {
-        RMtx frame;
+        ValMatrix frame;
         f32 angle;
         f32 c;
         f32 s;
@@ -2981,24 +2954,24 @@ static inline void UpdateBump(Token* token) {
     }
 }
 
-// The star loop body is an inline method called through stars.a.data[i] and the spin block a helper called with
-// the (PlainValMatrix*)solid_object expression: their parameters are inline objects, which puts the loop counter and its offset
+// The star loop body is an inline method called through stars.data[i] and the spin block a helper called with
+// the solid_object pose: their parameters are inline objects, which puts the loop counter and its offset
 // in r30/r31 and the two body pointers in r23/r26 as in retail (2026-11-16 TC helper pushsim).
 
 inline void Pickup::Update(void) {  /* Helper name unproven */
     if (solid_object) {
         
-          PlainValMatrix* body = Frame();
+          ValMatrix* body = Frame();
           f32 ang;
           f32 w;
           f32 time = gPhysicsTime;
           w = (f32)sin(6.2831855f * (f32)fmod(gSpinTriggerWobbleSpeed * time, 1.0));
           w *= DegToRad(30.0f);
           ang = w + this->angle;
-          body->origin.x = this->pos[0];
-          body->origin.y = this->pos[1];
-          body->origin.z = this->pos[2];
-          Frame()->basis.SetRotY(ang);
+          body->pos.x = this->pos[0];
+          body->pos.y = this->pos[1];
+          body->pos.z = this->pos[2];
+          Frame()->rot.SetRotY(ang);
     }
     if (ActSeqTriggerResets(objs[which]) || ActSeqOutsideActiveLaps(objs[which])) {
         f32 object_frame = respawn - 0.016683351f;
@@ -3023,8 +2996,8 @@ inline void Pickup::Update(void) {  /* Helper name unproven */
 inline void BetaMaster::Update(void) {
     int found;
     f32 lead;
-    for (int i = 0; i < stars.a.count; i++) {
-        stars.a.data[i]->Update();
+    for (int i = 0; i < stars.count; i++) {
+        stars.data[i]->Update();
     }
     found = 0;
     lead = GetTimeToGreenFlag();
@@ -3043,7 +3016,7 @@ inline void BetaMaster::Update(void) {
     }
     for (int i = 0; i < gCarBodyCount; i++) {
         BetaCar* beta_car = &cars[i];
-        beta_car->Update((PickupList*)&stars.a, (PuddleList*)&puddles.a);
+        beta_car->Update(&stars, &puddles);
         if (!IsCarFinished(i)) {
             int over = timer.now > timer.limit;
             if (over) {
@@ -3085,11 +3058,11 @@ inline void BetaMaster::Update(void) {
             }
         }
     }
-    for (int k = 0; k < bumps.a.count; k++) {
-        UpdateBump(bumps.a.data[k]);
+    for (int k = 0; k < bumps.count; k++) {
+        UpdateBump(bumps.data[k]);
     }
-    for (int k = 0; k < bumps2.a.count; k++) {
-        UpdateBump(bumps2.a.data[k]);
+    for (int k = 0; k < bumps2.count; k++) {
+        UpdateBump(bumps2.data[k]);
     }
     if (skipAt > 0.0f && gPhysicsTime > skipAt) {
         timer.running = 1;
@@ -3211,8 +3184,8 @@ inline void BetaMaster::DrawGround(void) {
         int on = beta_car->IsMeterFull();
     }
     u32 col = kRed;
-    for (int i = 0; i < puddles.a.count; i++) {
-        Puddle* puddle = puddles.a.data[i];
+    for (int i = 0; i < puddles.count; i++) {
+        Puddle* puddle = puddles.data[i];
         if (puddle->from_file) {
             V3 endpoints[2] = {puddle->pos, puddle->pos};
             endpoints[0].y -= 0.75f;
@@ -3228,22 +3201,13 @@ inline void BetaMaster::DrawGround(void) {
 // gadget. The small colour/palette helpers are defined after their users, so the users call their weak
 // copies.
 
-struct Xform {
-    void SetRotX(f32 a) { r.SetRotX(a); }
-    void SetRotY(f32 a) { r.SetRotY(a); }
-    Mat3 r;  // offset 0x0
-    V3 t;    // offset 0x24
-};
-
 extern "C" {
-void DrawModelWithTexture(s32 model, const Xform* frame, s32 tex);
-void DrawWholeModel(s32 model, const Xform* frame);
 f32 GetPickupColorPulse(void);
 }
 
 inline Color LerpColor(Color a, Color b, f32 t);
 inline void DrawMorph(const RVec3& pos, int a, int b);
-inline void DrawSpin(const RVec3& pos, const Xform* m);
+inline void DrawSpin(const RVec3& pos, const ValMatrix* m);
 
 
 // Draws a big pickup while the player's meter is full. With Draw's body it is over the inline budget, so its calls stay
@@ -3260,8 +3224,8 @@ inline void BetaMaster::DrawEffects(void) {
         BetaCar* beta_car = &cars[car];
         if (beta_car) {
             int on = beta_car->IsMeterFull();
-            for (int i = 0; i < stars.a.count; i++) {
-                DrawBig(stars[i], on);
+            for (int i = 0; i < stars.count; i++) {
+                DrawBig(Star(i), on);
             }
         }
     }
@@ -3276,7 +3240,7 @@ inline void Pickup::DrawModel(Color col, bool spin) {
     if (spin) {
         Color tmp = col;
         UseColor(tmp);
-        DrawSpin(RVec3(pos[0], pos[1], pos[2]), (const Xform*)solid_object);
+        DrawSpin(RVec3(pos[0], pos[1], pos[2]), solid_object);
     } else {
         DrawMorph(RVec3(pos[0], 1.25f + pos[1], pos[2]), 0, 0);
     }
@@ -3292,14 +3256,14 @@ inline void Pickup::Draw(Color col) {
         old_ambient = SetRenderAmbientColor(col);
         old_light = SetRenderLightColor(0);
         V3 at;
-        Xform m;
+        ValMatrix m;
         p.Set(pos[0], 1.25f + pos[1], pos[2]);
         at = p;
         const f32& angle = 6.2831855f * (f32)fmod(0.5f * GetWorldTime(), 1.0);
         Mat3* rotation = (Mat3*)&m;
-        m.t.y = at.y;
-        m.t.x = at.x;
-        m.t.z = at.z;
+        m.pos.y = at.y;
+        m.pos.x = at.x;
+        m.pos.z = at.z;
         rotation->SetRotY(angle);
         DrawWholeModel(gMorphQstModel, &m);
         SetRenderLightColor(old_light);
@@ -3320,15 +3284,15 @@ inline f32 Dot(f32 a, f32 b, f32 c, f32 d, f32 e, f32 f);
 inline void DrawMorph(const RVec3& pos, int tex, int realClock) {
     V3 p;
     Mat3 sc;
-    Xform b;
-    Xform a;
+    ValMatrix b;
+    ValMatrix a;
     Mat3 q;
     f32 t;
     f32 a1;
     f32 a2;
     f32 s;
     s32* ring;
-    Xform* pa;
+    ValMatrix* pa;
     Mat3* pq;
     p.Set(pos.x, pos.y, pos.z);
     t = realClock ? 0.001f * GetMilliseconds() : GetWorldTime();
@@ -3337,31 +3301,31 @@ inline void DrawMorph(const RVec3& pos, int tex, int realClock) {
     ring = &gSpinTriggerModel;
     s = 0.75f;
     sc.SetScale(s);
-    b.t = p;
-    a.t = p;
-    b.SetRotY(a1);
+    b.pos = p;
+    a.pos = p;
+    b.rot.SetRotY(a1);
     pa = &a;
-    pa->SetRotY(a2);
+    pa->rot.SetRotY(a2);
     if (tex) {
         DrawModelWithTexture(*ring, pa, gPickupZDrawTexture);
     } else {
         DrawWholeModel(*ring, pa);
     }
-    MultiplyMat3(&b.r, &b.r, &sc);
+    MultiplyMat3(&b.rot, &b.rot, &sc);
     if (tex) {
         DrawModelWithTexture(*ring, &b, gPickupZDrawTexture);
     } else {
         DrawWholeModel(*ring, &b);
     }
-    b.SetRotX(a1);
+    b.rot.SetRotX(a1);
     pa = &a;
-    pa->SetRotX(a2);
+    pa->rot.SetRotX(a2);
     s *= 0.75f;
     sc.SetScale(s);
-    MultiplyMat3(&pa->r, &pa->r, &sc);
+    MultiplyMat3(&pa->rot, &pa->rot, &sc);
     s *= 0.75f;
     sc.SetScale(s);
-    MultiplyMat3(&b.r, &b.r, &sc);
+    MultiplyMat3(&b.rot, &b.rot, &sc);
     if (tex) {
         DrawModelWithTexture(*ring, &a, gPickupZDrawTexture);
     } else {
@@ -3374,14 +3338,14 @@ inline void DrawMorph(const RVec3& pos, int tex, int realClock) {
     }
     pq = &q;
     pq->SetRotY(1.5707964f);
-    MultiplyMat3(&b.r, &b.r, pq);
-    MultiplyMat3(&a.r, &a.r, &q);
+    MultiplyMat3(&b.rot, &b.rot, pq);
+    MultiplyMat3(&a.rot, &a.rot, &q);
     s *= 0.75f;
     sc.SetScale(s);
-    MultiplyMat3(&a.r, &a.r, &sc);
+    MultiplyMat3(&a.rot, &a.rot, &sc);
     s *= 0.75f;
     sc.SetScale(s);
-    MultiplyMat3(&b.r, &b.r, &sc);
+    MultiplyMat3(&b.rot, &b.rot, &sc);
     if (tex) {
         DrawModelWithTexture(*ring, &a, gPickupZDrawTexture);
     } else {
@@ -3406,9 +3370,9 @@ static inline void ScaleRot(Mat3* m, f32 s) {
     m->z.z *= s;
 }
 
-inline void DrawSpin(const RVec3& pos, const Xform* src) {
-    Xform a;
-    Xform b;
+inline void DrawSpin(const RVec3& pos, const ValMatrix* src) {
+    ValMatrix a;
+    ValMatrix b;
     f32 box[6];
     GetCameraMatrix();
     a = *src;
@@ -3420,27 +3384,27 @@ inline void DrawSpin(const RVec3& pos, const Xform* src) {
     ValV3 c(box[0] + (box[1] - box[0]) / 2.0f, box[2] + deltay / 2.0f, box[4] + halfz);
     V3 n;
     TScale(&n, &c, -1.0f);
-    MulVecM(&n, &n, &b.r);
+    MulVecM(&n, &n, &b.rot);
     f32 lift = 0.0f;
-    b.t.x += n.x;
-    b.t.y += n.y;
-    b.t.z += n.z;
-    b.t.x += c.x;
-    b.t.y += c.y;
-    b.t.z += c.z;
-    b.t.y += lift;
-    a.t.y += lift;
+    b.pos.x += n.x;
+    b.pos.y += n.y;
+    b.pos.z += n.z;
+    b.pos.x += c.x;
+    b.pos.y += c.y;
+    b.pos.z += c.z;
+    b.pos.y += lift;
+    a.pos.y += lift;
     // PROVISIONAL actual shared rotation-scale value owner; original name/ownership unproven.
     f32 rotationScale = 1.0f;
-    ScaleRot(&b.r, rotationScale);
-    ScaleRot(&a.r, rotationScale);
+    ScaleRot(&b.rot, rotationScale);
+    ScaleRot(&a.rot, rotationScale);
     if (GetWorldRaceOpts()->flags & 2) {
-        a.r.x.x = -a.r.x.x;
-        a.r.x.y = -a.r.x.y;
-        a.r.x.z = -a.r.x.z;
-        b.r.x.x = -b.r.x.x;
-        b.r.x.y = -b.r.x.y;
-        b.r.x.z = -b.r.x.z;
+        a.rot.x.x = -a.rot.x.x;
+        a.rot.x.y = -a.rot.x.y;
+        a.rot.x.z = -a.rot.x.z;
+        b.rot.x.x = -b.rot.x.x;
+        b.rot.x.y = -b.rot.x.y;
+        b.rot.x.z = -b.rot.x.z;
     }
     DrawWholeModel(gPickupQuestionModel, &b);
     DrawWholeModel(gPickupBubbleModel, &a);
@@ -3813,8 +3777,8 @@ inline void BetaMaster::a2(void) {
     for (i = 0; i < nCars; i++) {
         cars[i].Reset();
     }
-    for (i = 0; i < stars.a.count; i++) {
-        Pickup* t = stars.a.data[i];
+    for (i = 0; i < stars.count; i++) {
+        Pickup* t = stars.data[i];
         t->respawn = 0.0f;
         for (int j = 0; j < sizeof(t->hit) / sizeof(t->hit[0]); j++) {
             t->hit[j] = 0;
@@ -3824,14 +3788,14 @@ inline void BetaMaster::a2(void) {
             t->switchLeft = t->switchTime;
         }
     }
-    for (i = 0; i < bumps.a.count; i++) {
-        Token* t = bumps.a.data[i];
+    for (i = 0; i < bumps.count; i++) {
+        Token* t = bumps.data[i];
         t->active = 1;
         t->start = -999.0f;
         t->Show();
     }
-    for (i = 0; i < bumps2.a.count; i++) {
-        Token* t = bumps2.a.data[i];
+    for (i = 0; i < bumps2.count; i++) {
+        Token* t = bumps2.data[i];
         t->active = 1;
         t->start = -999.0f;
         t->Show();
@@ -3955,12 +3919,12 @@ inline void BetaMaster::a1(void) {
     for (; i < nCars; i++) {
         InitCar(i);
     }
-    for (i = 0; i < bumps.a.count; i++) {
-        Token* t = bumps.a.data[i];
+    for (i = 0; i < bumps.count; i++) {
+        Token* t = bumps.data[i];
         GetGroundHeightAt(t->pos[0], t->pos[2], &t->pos[1], 1);
     }
-    for (i = 0; i < bumps2.a.count; i++) {
-        Token* t = bumps2.a.data[i];
+    for (i = 0; i < bumps2.count; i++) {
+        Token* t = bumps2.data[i];
         GetGroundHeightAt(t->pos[0], t->pos[2], &t->pos[1], 1);
     }
     {
@@ -3985,10 +3949,10 @@ inline void BetaMaster::b2Body(StuntEvt* event, int car) {
     BetaCar* beta_car;
     s32 h;
     if (cars[car].IsMeterFull()) {
-        for (i = 0; i < stars.a.count; i++) {
-            h = stars.a.data[i]->object_handle;
+        for (i = 0; i < stars.count; i++) {
+            h = stars.data[i]->object_handle;
             if (h == event->Id()) {
-                pickup = stars.a.data[i];
+                pickup = stars.data[i];
                 if ((f32)__fabs(pickup->respawn) <= __float_epsilon[0] &&
                     FAbs(gCarBodies[car]->damage) <= __float_epsilon[0] && !IsTutorialDone()) {
                     pickup->hit[car] = 1;
@@ -4059,8 +4023,8 @@ inline void BetaMaster::c2(Body* body, int car) {
     int i;
     RaceCarRec* race_car = GetRaceCarRec(car);
     if (race_car && (f32)__fabs(race_car->damage) <= __float_epsilon[0] && IsCarActive(car) && !IsTutorialDone() && race_car->car_type == kCarPlayer) {
-        for (i = 0; i < bumps.a.count; i++) {
-            f32 pts = TakePoints(bumps.a.data[i], body);
+        for (i = 0; i < bumps.count; i++) {
+            f32 pts = TakePoints(bumps.data[i], body);
             if (pts > 0.5f) {
                 if (coinSnd) {
                     RouteSoundToPlayer(coinSnd, car, SOUND_ROUTE_MIX);
@@ -4070,8 +4034,8 @@ inline void BetaMaster::c2(Body* body, int car) {
             }
         }
         int j;
-        for (j = 0; j < bumps2.a.count; j++) {
-            if (TakeInv(bumps2.a.data[j], body, car)) {
+        for (j = 0; j < bumps2.count; j++) {
+            if (TakeInv(bumps2.data[j], body, car)) {
                 if (starSnd) {
                     RouteSoundToPlayer(starSnd, car, IsReplayScreenActive() ? SOUND_ROUTE_MIX : SOUND_ROUTE_PLAYER);
                     starSnd->Play();
@@ -4091,7 +4055,7 @@ inline void BetaMaster::c0(Body* body) {
     }
 }
 
-inline StuntLine* StuntList::Alloc(void) { return &lines.a.data[lines.a.count++]; }
+inline StuntLine* StuntList::Alloc(void) { return &lines.data[lines.count++]; }
 
 inline StuntEvent* CarHud::Alloc(void) {
     StuntEvent* n = free.head;

@@ -49,12 +49,6 @@ void* operator new(size_t size, const char* tag);
 extern const f32 lbl_80560108 = 4.0f;
 extern const f32 lbl_8056010C = 4.0f;
 
-struct RacerState {
-    u8 pad0[0x30];
-    s32 state;  // offset 0x30
-    u8 done;    // offset 0x34
-};
-
 // Saves the viewport and sets a new one; the destructor restores it (mrender.cpp).
 #include "game/viewport.h"
 
@@ -81,7 +75,6 @@ struct RetryFlags {
 extern "C" {
 void QueueColoredRectangle(f32 x, f32 y, f32 w, f32 h, u32 color);
 int GetViewTargetCar(int player);
-RacerState* GetCarInfoByIndex(int index);
 int IsCarRacing(int index);
 int GetViewCar(int player);
 u32 GetArenaOverlayFlags(int player);
@@ -147,7 +140,6 @@ void ResetOverlays(void);
 extern "C" {
 void ClearDashDrawing(void);
 f32 GetWorldTime(void);
-void ResetTransformMatrix(PlainValMatrix* xform);
 void UpdateTutorialCamera(void);
 int DrawPopup(void);
 int DrawTutorial(void);
@@ -448,12 +440,12 @@ int HasArenaOverlay(void) { return gOverlaySet.arena != 0; }
 int IsPlayerFinished(int player) {
     u32 flags = GetWorldRaceOpts()->type;
     int index = GetViewTargetCar(player);
-    RacerState* r = GetCarInfoByIndex(index);
+    CarInfo* r = GetCarInfoByIndex(index);
     if (!IsCarRacing(index)) {
         return 1;
     }
     if (flags & 0x100) {
-        return r->state == 3 || r->done;
+        return r->params.state == 3 || r->params.impaired;
     }
     return 0;
 }
@@ -470,7 +462,7 @@ int AreAllPlayersFinished(void) {
 
 int IsClosureOverlayDone(void) { return gOverlaySet.closure->IsDone(); }
 
-int fn_80005694(void) { return GetCarInfoByIndex(0)->state == 1; }
+int fn_80005694(void) { return GetCarInfoByIndex(0)->params.state == 1; }
 
 void SetPlayerNextOverlay(int player, GameOverlay* overlay) { gOverlaySet.players[player].next = overlay; }
 
@@ -1076,7 +1068,7 @@ void ResetOverlaysForReplay(void) {
 }
 
 void DrawRaceOverlay(void) {
-    PlainValMatrix cam;
+    ValMatrix cam;
     gRaceInfoData.info = GetRaceProgress();
     gRaceInfoData.time = GetWorldTime();
     gRaceInfoData.numViews = GetViewCount();
@@ -1104,7 +1096,7 @@ void DrawRaceOverlay(void) {
 }
 
 void DrawReplayOverlay(int) {
-    PlainValMatrix cam;
+    ValMatrix cam;
     UpdateOverlayFrameTime();
     ResetTransformMatrix(&cam);
     SetRenderCamera(&cam);

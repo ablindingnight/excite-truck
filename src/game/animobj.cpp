@@ -8,17 +8,14 @@
 #include <string.h>
 
 #include "game/common.h"
+#include "game/model.h"
+#include "game/mrender.h"
 #include "game/moduletag.h"
-#include "game/vecmatrix.h"
 #include <revolution/MTX/vec.h>
 #include <revolution/MTX/mtxtypes.h>  // Vec
 
 extern "C" {
 void PhysicsAddMessage(s32* data, s32* pos);  // physics.cpp: adds the block to the init stream, returns its packet offset
-void* mrModelLoad(const char* name, int a, int b);  // load a model
-void mrModelUnload(void* model);
-void DrawWholeModel(void* model, const void* frame);
-void DrawModelMasked(s32 sprite, const void* mtx, s32 tex, s32 size);
 void MarkBoneMgrDirty(void);
 s32 mrCreateBoneVectorWordCommand(int a, void* buf, int size, int b, const void* src, int c);
 }
@@ -26,12 +23,11 @@ s32 mrCreateBoneVectorWordCommand(int a, void* buf, int size, int b, const void*
 extern const s16 lbl_80562E28;  // no flags
 extern u8 gAnimPointColorTexBuffer[];
 
-extern "C" VecMatrix* GetCameraMatrix(void);
 
 #include "game/animslot.h"
 
 struct PointSlot {
-    VecMatrix frame;    // offset 0x0
+    ValMatrix frame;    // offset 0x0
     s16 flags;      // offset 0x30
     s32 sprite;     // offset 0x34
     s32 size;       // offset 0x38
@@ -47,14 +43,12 @@ public:
     virtual void PostDraw(void);  // 0x14
 };
 
-// The object's frame: a VecMatrix that starts as the identity (name unproven).
-struct AnimFrame : VecMatrix {
-    AnimFrame(void) { SetIdentity(); }
-    void SetIdentity(void) {
-        SetIdentityMatrix(basis, origin);
-    }
-    AnimFrame& operator=(const VecMatrix& m) {
-        VecMatrix::operator=(m);
+// An animated object's frame: a pose that starts as the identity. Retail writes the identity twice (rot.x.x is
+// stored before and again after), so the member has a constructor of its own. Name unproven.
+struct AnimFrame : ValMatrix {
+    AnimFrame(void) { Identity(); }
+    AnimFrame& operator=(const ValMatrix& m) {
+        ValMatrix::operator=(m);
         return *this;
     }
 };
@@ -82,7 +76,7 @@ public:
     virtual ~AnimModel(void);
     virtual void Draw(void);
 
-    void* model;  // offset 0x3C
+    s32 model;    // offset 0x3C
 };
 
 class AnimPoint : public AnimObj {
@@ -96,7 +90,7 @@ public:
 };
 
 AnimObj::AnimObj(void) {
-    frame.SetIdentity();
+    frame.Identity();
     flags = lbl_80562E28;
 }
 
@@ -154,12 +148,12 @@ AnimPoint::~AnimPoint(void) {}
 void AnimObj::DrawShadow(void) {}
 
 f32 AnimObj::Depth(void) {
-    VecMatrix* camera = GetCameraMatrix();
+    ValMatrix* camera = GetCameraMatrix();
     Vec d;
-    d.x = frame.origin.x - camera->origin.x;
-    d.y = frame.origin.y - camera->origin.y;
-    d.z = frame.origin.z - camera->origin.z;
-    return PSVECDotProduct(&d, &camera->basis[2]);
+    d.x = frame.pos.x - camera->pos.x;
+    d.y = frame.pos.y - camera->pos.y;
+    d.z = frame.pos.z - camera->pos.z;
+    return PSVECDotProduct(&d, &camera->rot.z);
 }
 
 

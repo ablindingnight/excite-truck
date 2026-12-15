@@ -3,6 +3,7 @@
 // helpers. Names are guesses apart from the strings.
 #include <revolution/MTX/vec.h>
 #include "game/common.h"
+#include "game/bonepose.h"
 #include "game/vecmul.h"
 #include "game/achquery.h"
 #include "game/uiapi.h"
@@ -204,7 +205,7 @@ public:
     bool shown;        // offset 0x4A
     s32 levelNum;      // offset 0x4C
     s32 handle;        // offset 0x50
-    RMtx xform;        // offset 0x54
+    ValMatrix xform;        // offset 0x54
     Mat3 rot;          // offset 0x84
     u8* env;           // offset 0xA8
 };
@@ -684,7 +685,7 @@ extern "C" {
 f32 SquareFloat(f32 x);
 void NormalizeVec3(ValVec3* v);
 void CalculateVectorCrossProduct(ValVec3* out, const ValVec3* a, const ValVec3* b);
-const RMtx* GetCameraMatrix(void);
+const ValMatrix* GetCameraMatrix(void);
 inline void LerpVec3(ValVec3* out, const ValVec3* a, const ValVec3* b, f32 t);
 inline f32 fn_8025AD88(const ValVec3* a, const ValVec3* b);
 inline void smooth_trophy_view_direction(Mat3* rot, ValVec3* out, const ValVec3* a, const ValVec3* b, f32 t);
@@ -779,7 +780,6 @@ inline const Mat3* fn_8025B134(const Mat3* m);
 inline void fn_8025B0E8(Mat3* d, const Mat3* s);
 inline f32 GetRangeMidpoint(f32* r);
 void SetScaleMtx33(Mat3* m, f32 x, f32 y, f32 z);
-void RotateBoneVector(ValVec3* out, const ValVec3* v, const RMtx* m);
 u32 SetRenderAmbientColor(u32 c);
 u32 SetRenderLightColor(u32 c);
 f32 SetRenderLightScale(f32 v);
@@ -788,7 +788,6 @@ void SetRenderLightDirection(const ValVec3* d);
 void SetEnvMapActive(int on);
 void* GetGxTexture(s32 tex);
 void LoadEnvironmentMapTexture(void*);
-void DrawWholeModel(s32 model, const RMtx* frame);
 
 }  // extern "C"
 
@@ -811,13 +810,13 @@ inline void AchievementTrophyModel::Place(void) {
         f32 r = 4.3f * sizes.s[level - 1] / 2.0f;
         f32 d = r / SinF(0.5f * kTrophyViewFov);
         f32 nearD = 0.1f + r;
-        const RMtx* cam = GetCameraMatrix();
-        AddScaledVec3(&xform.pos, &cam->pos, &cam->rot.z, MaxF(d, nearD));
+        const ValMatrix* cam = GetCameraMatrix();
+        AddScaledVec3(&xform.pos, cam->pos, cam->rot.z, MaxF(d, nearD));
         RVec3 c;
         c.Set(GetRangeMidpoint(bounds), GetRangeMidpoint(bounds + 2), GetRangeMidpoint(bounds + 4));
         RotateBoneVector(&c, &c, &xform);
-        SubtractVec3(&xform.pos, &xform.pos, &c);
-        AddVec3(&xform.pos, &xform.pos, &ui->xf.translation);
+        SubtractVec3(&xform.pos, xform.pos, c);
+        AddVec3(&xform.pos, xform.pos, ui->xf.pos);
     }
 }
 

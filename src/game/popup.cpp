@@ -22,7 +22,7 @@
 #include "game/ilayout.h"
 #include "game/textelem.h"
 #include "game/v2.h"
-#include "game/fixedarr.h"
+#include "game/simplearray.h"
 
 class PopupDrawer {
 public:
@@ -75,7 +75,7 @@ void DismissPopup(void);
 
 
 PopupDef gPopupDefs[9];
-FixedArr<PopupDef, 8> gQueuedPopups;  // queued popups
+FixedSimpleArray<PopupDef, 8> gQueuedPopups;  // queued popups
 s32 gPopupsSeen;          // seen bits synchronized through options
 s32 gNextQueuedPopup;          // next queued popup
 ValueTable* gPopupTable;  // popups.val

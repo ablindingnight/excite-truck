@@ -3,6 +3,7 @@
 // background movie (credits.bik), "fire text" and smoke art, extra delays and a quit hotkey.
 // Talks to: widgetwin (runs it as a menu), uistyle, gart, uidraw, musicplr, random.
 #include <string.h>
+#include "game/simplearray.h"
 #include "game/common.h"
 #include "game/credits.h"
 #include "game/uiapi.h"
@@ -63,20 +64,6 @@ void StartCreditsFadeOut(void);
 void CreditsFadeOutTick(int which, f32* out, f32 t);
 int CanSkipCredits(void);
 
-// Physical views, not claims about original class or field names.
-struct CreditListHeader {
-    ~CreditListHeader(void) {items=0;count=0;capacity=0;}
-    MenuState** items;int count,capacity;
-};
-struct CreditStateListFields : public CreditListHeader {
-void Append(MenuState* value){MenuState** data=items;int index=count++;data[index]=value;}
-
-    CreditStateListFields(void) {items=storage;capacity=50;count=0;}
-    ~CreditStateListFields(void) {}
-    MenuState* storage[50];
-};
-extern CreditStateListFields gCreditStates;
-
 extern "C++" void operator delete(void* p);
 void AddCreditsQuitHotkey(CreditItemFields* self);
 }
@@ -86,7 +73,7 @@ void FadeInCredits(void);
 void FadeOutCredits(void);
 
 // The actual startup stores identify a 20-byte sentinel, rather than 24.
-CreditStateListFields gCreditStates;
+FixedSimpleArray<MenuState*, 50> gCreditStates;
 CreditsFade* gCreditsFade;
 void* gCreditBackground;
 CreditsKeyEnabler* gCreditsKeyEnabler;
@@ -108,9 +95,11 @@ struct CreditTextDescFields {
     f32 accelerationX,accelerationY,spinMin,spinMax;int capacity;f32 emissionRate;
     f32 lifetime,fadeTime,size,sizeDelta;
 };
-struct CreditGlyphStorageObservedNew {CreditGlyphStorageObservedNew(int n,const char* tag);~CreditGlyphStorageObservedNew(){items=0;count=0;capacity=0;}void* items;int count,capacity;};
-struct CreditGlyphBatchFields:CreditGlyphStorageObservedNew {CreditGlyphBatchFields(int n,const char* tag="dsa_buf");~CreditGlyphBatchFields(){operator delete[](allocation);}void* allocation;f32 inverseX,inverseY,inverseZ,elapsed;};
-struct CreditFontGroupFields {CreditFontGroupFields(const CreditTextDescFields&);~CreditFontGroupFields();void Spawn(const ValPoint&);CreditTextDescFields desc;gArtSet* resource;CreditGlyphBatchFields glyphs;};
+struct CreditVelocityArrayObservedNew {f32 values[2];};
+struct CreditGlyphFields {
+    ValPoint position;CreditVelocityArrayObservedNew velocity;f32 angle,angularVelocity,remaining;u32 glyph;
+};
+struct CreditFontGroupFields {CreditFontGroupFields(const CreditTextDescFields&);~CreditFontGroupFields();void Spawn(const ValPoint&);CreditTextDescFields desc;gArtSet* resource;DynamicSimpleArray<CreditGlyphFields> glyphs;f32 inverseX,inverseY,inverseZ,elapsed;};
 // The credits' menu states: menu items of type 5 point at one. MWCC emits their vtables in REVERSE declaration
 // order, so they are declared here in the reverse of their .data order (lbl_803464F8 QuitHotkey, KeyEnabler,
 // ExtraDelay, FireText, background, lbl_803466D8 fade), followed by the zero-filled space of this unit's
@@ -197,14 +186,12 @@ extern const CreditTextDescFields gCreditsFire;
 extern CreditTextDescFields gCreditsSmoke;
 
 }
-inline CreditGlyphStorageObservedNew::CreditGlyphStorageObservedNew(int n,const char* tag){void* buffer=operator new[](n*32,tag);items=buffer;capacity=n;count=0;}
-inline CreditGlyphBatchFields::CreditGlyphBatchFields(int n,const char* tag):CreditGlyphStorageObservedNew(n,tag),allocation(items){}
 static inline void CreditGroupInit(CreditFontGroupFields* self,int capacity) {
 
-    self->glyphs.inverseX=(1.0f)/MaxF((0.001f),self->desc.lifetime);
-    self->glyphs.inverseY=(255.0f)/MaxF((0.001f),self->desc.lifetime);
-    self->glyphs.inverseZ=(1.0f)/MaxF((0.001f),self->desc.fadeTime);
-    self->glyphs.count=0;self->glyphs.elapsed=(0.0f);
+    self->inverseX=(1.0f)/MaxF((0.001f),self->desc.lifetime);
+    self->inverseY=(255.0f)/MaxF((0.001f),self->desc.lifetime);
+    self->inverseZ=(1.0f)/MaxF((0.001f),self->desc.fadeTime);
+    self->glyphs.Clear();self->elapsed=(0.0f);
 }
 
 inline CreditFontGroupFields::CreditFontGroupFields(const CreditTextDescFields& d):desc(d),resource(gArtGet(desc.resource)),glyphs(d.capacity){CreditGroupInit(this,d.capacity);}
@@ -218,26 +205,13 @@ int PopMovie(void);
 extern const char* gCreditsMovie;
 
 }
-struct CreditVelocityArrayObservedNew {f32 values[2];};typedef char CreditVelocityArraySizeNew[sizeof(CreditVelocityArrayObservedNew)==8?1:-1];
-struct CreditGlyphFields {
-    ValPoint position;CreditVelocityArrayObservedNew velocity;f32 angle,angularVelocity,remaining;u32 glyph;
-};
-typedef char CreditGlyphSize[sizeof(CreditGlyphFields)==32?1:-1];
-typedef char CreditGlyphStorageSize[sizeof(CreditGlyphStorageObservedNew)==12?1:-1];
-typedef char CreditGlyphBatchSize[sizeof(CreditGlyphBatchFields)==32?1:-1];
-static inline void CreditRemoveGlyph(CreditGlyphBatchFields* batch,int index) {
-    if(index<0 || index>=batch->count)return;
-    if(index!=batch->count-1){CreditGlyphFields* glyphs=(CreditGlyphFields*)batch->items;glyphs[index]=glyphs[batch->count-1];}
-    batch->count--;
-}
 static inline void CreditUpdateGroup(CreditFontGroupFields* self,f32 delta) {
-    int index=0;
-    while(index<self->glyphs.count) {
-        CreditGlyphFields* glyph=&((CreditGlyphFields*)self->glyphs.items)[index];
+    for(int index=0;index<self->glyphs.count;) {
+        CreditGlyphFields* glyph=self->glyphs.At(index);
         glyph->remaining-=delta;
-        if(glyph->remaining<__float_epsilon[0])CreditRemoveGlyph(&self->glyphs,index);
+        if(glyph->remaining<__float_epsilon[0])self->glyphs.RemoveAt(index);
         else {f32& vx=glyph->velocity.values[0];f32& vy=glyph->velocity.values[1];
-            f32 accelerationX=self->desc.accelerationX;vx+=accelerationX*delta;
+            vx+=self->desc.accelerationX*delta;
             vy+=self->desc.accelerationY*delta;
             glyph->position.x+=vx*delta;
             glyph->position.y+=vy*delta;
@@ -246,22 +220,22 @@ static inline void CreditUpdateGroup(CreditFontGroupFields* self,f32 delta) {
         }
     }
 }
-static inline f32 CreditDrawScaleObservedNew(const CreditFontGroupFields* self,const CreditGlyphFields* glyph){return self->desc.size+self->desc.sizeDelta*((1.0f)-glyph->remaining*self->glyphs.inverseX);}
+static inline f32 CreditDrawScaleObservedNew(const CreditFontGroupFields* self,const CreditGlyphFields* glyph){return self->desc.size+self->desc.sizeDelta*((1.0f)-glyph->remaining*self->inverseX);}
 static inline void CreditDrawGroup(CreditFontGroupFields* self,int index=0) {f32 lowerFadeBound;
 
   
   while (index < self->glyphs.count)
   {
-    CreditGlyphFields *glyph = &((CreditGlyphFields *) self->glyphs.items)[index];
+    CreditGlyphFields *glyph = self->glyphs.At(index);
 
-    f32 fade = self->glyphs.inverseZ * (self->desc.lifetime - glyph->remaining);
+    f32 fade = self->inverseZ * (self->desc.lifetime - glyph->remaining);
     f32 upperFadeBound = 1.0f;
     if (upperFadeBound < fade)
     {
       fade = 1.0f;
     }
     lowerFadeBound=0.0f;fade = (fade > lowerFadeBound) ? fade : 0.0f;
-    int opacity = (int) (fade * (glyph->remaining * self->glyphs.inverseY));
+    int opacity = (int) (fade * (glyph->remaining * self->inverseY));
     opacity = (opacity > 0) ? (opacity) : (0);
     opacity = (opacity < 255) ? (opacity) : (255);
     f32 scale = CreditDrawScaleObservedNew(self, glyph);
@@ -279,16 +253,16 @@ static inline void CreditDrawFireGroupObservedNew(CreditFontGroupFields* self) {
   int index = 0;
   while (index < self->glyphs.count)
   {
-    CreditGlyphFields *glyph = &((CreditGlyphFields *) self->glyphs.items)[index];
+    CreditGlyphFields *glyph = self->glyphs.At(index);
 
-    f32 fade = self->glyphs.inverseZ * (self->desc.lifetime - glyph->remaining);
+    f32 fade = self->inverseZ * (self->desc.lifetime - glyph->remaining);
     f32 upperFadeBound = 1.0f;
     if (upperFadeBound < fade)
     {
       fade = 1.0f;
     }
     fade = (fade > 0.0f) ? (fade) : (0.0f);
-    int opacity = (int) (fade * (glyph->remaining * self->glyphs.inverseY));
+    int opacity = (int) (fade * (glyph->remaining * self->inverseY));
     opacity = (opacity > 0) ? (opacity) : (0);
     opacity = (opacity < 255) ? (opacity) : (255);
     f32 scale = CreditDrawScaleObservedNew(self, glyph);
@@ -312,10 +286,10 @@ void CalculateScreenPosition(f32*,f32*,int,int);
 
 }
 inline void CreditFontGroupFields::Spawn(const ValPoint& position) {CreditFontGroupFields* self=this;
-    self->glyphs.elapsed+=self->desc.emissionRate;
-    if(self->glyphs.elapsed>(1.0f) && self->glyphs.count+1<=self->glyphs.capacity) {
-        self->glyphs.elapsed-=(1.0f);
-        CreditGlyphFields* glyph=&((CreditGlyphFields*)self->glyphs.items)[self->glyphs.count++];
+    self->elapsed+=self->desc.emissionRate;
+    if(self->elapsed>(1.0f) && self->glyphs.HasRoom()) {
+        self->elapsed-=(1.0f);
+        CreditGlyphFields* glyph=self->glyphs.Add();
         glyph->position.x=position.x;glyph->position.y=position.y;
         f32 angle=GetRandomFloatInRange(6,self->desc.angleMin,self->desc.angleMax);
         f32 speed=GetRandomFloatInRange(6,self->desc.speedMin,self->desc.speedMax);
@@ -374,17 +348,17 @@ extern "C" void ParseCreditItem(CreditItemFields* self,ValueNode* node) {
     } else if(!strcasecmp(type,"firetext")) {
         CreditsFireText* state=new("TextWoot") CreditsFireText;
         state->Set((void*)node->GetIntValue("style"),node->GetValue("text"),node->GetFloat("timer",(0.0f)));
-        gCreditStates.Append(state);
+        gCreditStates.Push(state);
         self->name=node->GetValue("name");SetCreditItemType(self,5);self->data=state;
     } else if(!strcasecmp(type,"extra_delay")) {
         CreditsExtraDelay* state=new("ExtraDelay") CreditsExtraDelay;
         state->Set(node->GetFloat("timer",(0.0f)));
-        gCreditStates.Append(state);
+        gCreditStates.Push(state);
         self->name=0;SetCreditItemType(self,5);self->data=state;
     } else if(!strcasecmp(type,"allow_keys")) {
         CreditsKeyEnabler* state=new("KeyEnabler") CreditsKeyEnabler;
         state->SetDuration(node->GetFloat("timer",(0.0f)));
-        gCreditStates.Append(state);
+        gCreditStates.Push(state);
         self->name=0;SetCreditItemType(self,5);self->data=state;
     } else GamePanic("ValTable_UIDialogMapping: can't handle item type '%s'",type);
 }
@@ -410,7 +384,7 @@ extern "C" void SetupCreditFadeItem(CreditItemFields* self) {
 
 extern "C" void AddCreditsQuitHotkey(CreditItemFields* self) {
     CreditsQuitHotkey* state=new("QuitHotkey") CreditsQuitHotkey;
-    gCreditStates.Append(state);
+    gCreditStates.Push(state);
     self->name=0;SetCreditItemType(self,5);self->data=state;
 }
 
@@ -575,8 +549,8 @@ int allocated=count+5;CreditItemFields* items=new("credits_page_items") CreditIt
     SetUiAnimFile("a_credits.val");
     int result=UIDoMappedDialog(&desc,-999,-999,1);
     if(items)operator delete[]((char*)items-16);
-    for(int i=0;i<gCreditStates.count;i++)delete gCreditStates.items[i];
-    gCreditStates.count=0;
+    for(int i=0;i<gCreditStates.count;i++)delete gCreditStates.data[i];
+    gCreditStates.Clear();
     return result!=-1;
 }
 

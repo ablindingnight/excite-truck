@@ -6,9 +6,9 @@
 // One wheel in the car's draw state (0x6C bytes): CarDrawState::wheels, also
 // carmodel's per-wheel state and wheelmod's (it reads up to flags at 0x60; its names: v18 = roll, load = speed).
 struct CarDrawWheel {
-    f32 pos[3];     // offset 0x0: interpolated mount point
-    f32 ground[3];  // offset 0xC
-    f32 normal[3];  // offset 0x18
+    ValVec3 pos;     // offset 0x0: interpolated mount point
+    ValVec3 ground;  // offset 0xC
+    ValVec3 normal;  // offset 0x18
     f32 slip;       // offset 0x24
     f32 steer;      // offset 0x28
     f32 v18;        // offset 0x2C

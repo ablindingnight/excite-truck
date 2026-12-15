@@ -30,7 +30,6 @@
 
 extern "C" {
 void PlayNextSound(void);
-void ResetTransformMatrix(PlainValMatrix* xform);
 void DrawDashSolidRect(u32 color, f32 x, f32 y, f32 w, f32 h);
 void DrawLayoutTextF(ILayout* layout, const char* name, const char* fmt, ...);
 void DrawLayoutArtPart(ILayout* layout, GartElem* item, const char* set, int index);
@@ -123,7 +122,7 @@ static int HandleEscapeConfirmKey(int key) {
 static void DrawEscapeConfirm(void) {
     const char** text;
     int i;
-    PlainValMatrix cam;
+    ValMatrix cam;
     char name[32];
     char label[32];
     TextElem item;
@@ -292,7 +291,7 @@ void UpdateMissingController(void) {
 }
 
 void DrawEscapeMenu(void) {
-    PlainValMatrix cam;
+    ValMatrix cam;
     const char** text;
     char name[32];
     int i;

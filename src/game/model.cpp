@@ -6,6 +6,8 @@
 #include <string.h>
 #include "game/common.h"
 #include "game/model.h"
+#include "game/mrender.h"
+#include "game/gx.h"
 #include "game/texture.h"
 #include "game/log.h"
 #include "game/strfunc.h"
@@ -31,11 +33,6 @@ struct MSphere {
 #include "game/strcopy.h"
 #include "game/mathutil.h"
 
-struct MFrame {
-    Mtx33 r;  // offset 0x0
-    ValVec3 t;   // offset 0x24
-};
-
 struct MPrim {
     u8 pad[0x18];
     f32 size;  // offset 0x18
@@ -47,7 +44,7 @@ struct TexNode;
 struct RNode {
     MPrim* prim;   // offset 0x0
     u8 clip;       // offset 0x4
-    void* mtx;     // offset 0x8
+    u32 mtx;       // offset 0x8, light set
     u32 mat;       // offset 0xC
     RNode* next;   // offset 0x10
 };
@@ -133,9 +130,7 @@ void* ResourceGet(const char* name, u32 type, u32* version, u32* size, u8* first
 int ReleaseResourceWithCallback(void* res, void (*cb)(void*, void*), void* user);
 const char* GetResourceName(void* res);
 int ResourceExists(const char* name);
-const MFrame* GetCameraMatrix(void);
 void BeginTexturedDraw(s32 tex);
-void BeginTexturedDrawWithMatrix(s32 tex, const MFrame* light_set);
 void EndTexturedDraw(void);
 int IsOutsideScene(void);
 int TestPointVisibility(const ValVec3* center, u8* visible, f32* depth, f32 radius);
@@ -148,8 +143,6 @@ int HasTextureZHint(s32 id);
 s32 GetTexturePriority(s32 id);
 s32 GetTexturePriority2(s32 id);
 void NoteTextureDrawSize(s32 id, f32 dist, f32 scale);
-void* AddLightSet(const MFrame* m);
-void UseGxLightSet(void* m);
 void DrawSurfWithState(MPrim* p);
 void FixupSurf(MPrim* p, u32 base, const char* name);
 void fn_802D6C44(MPrim* p);
@@ -158,13 +151,12 @@ void SetShadowExtrusion(f32 f);
 void SetDrawMirrored(u8 on);
 struct BoneCmd;
 struct BVec;
-struct RMtx;
 BoneCmd* NewBoneVectorCmdWithWords(int start, const BVec* v, int n, int wstart, const u32* w, int wn);
 BoneCmd* NewBoneVectorCmd(int start, const BVec* v, int n);
-BoneCmd* CreateCameraBoneCommand(int start, const RMtx* v, int n);
+BoneCmd* CreateCameraBoneCommand(int start, const ValMatrix* v, int n);
 BoneCmd* fn_802DA918(f32 a, f32 b, f32 c);
 void ApplyBoneCmd(u32 mat);
-void fn_802DABA4(const f32* p);
+void fn_802DABA4(const ValMatrix* frame);
 void drSetWaterWavePeriod(void);
 void drSetWaterWaveAmplitude(void);
 void SetModelClip(u8 clip);
@@ -213,11 +205,11 @@ static inline int IsQueued(u32 type) {
 
 
 
-static inline void Transform(ValVec3* out, const ValVec3* in, const MFrame* frame) {
-    MulVecM(out, in, &frame->r);
-    out->x = out->x + frame->t.x;
-    out->y = out->y + frame->t.y;
-    out->z = out->z + frame->t.z;
+static inline void Transform(ValVec3* out, const ValVec3* in, const ValMatrix* frame) {
+    MulVecM(out, in, &frame->rot);
+    out->x = out->x + frame->pos.x;
+    out->y = out->y + frame->pos.y;
+    out->z = out->z + frame->pos.z;
 }
 
 extern "C" {
@@ -226,7 +218,7 @@ ModelNode* GetModelNodeSlot(s32 i) { return &gModelNodes.data[i]; }
 
 ModelInfo* GetModelInfoByIndex(s32 i) { return gModelNodes.data[i].info; }
 
-void SetupRenderNode(MElem* elem, TexNode* texture_node, void* mtx, u32 mat, u8 clip) {
+void SetupRenderNode(MElem* elem, TexNode* texture_node, u32 mtx, u32 mat, u8 clip) {
     RNode* n = gSurfaceNodes.Alloc();
     if (n) {
         n->prim = elem->prim;
@@ -328,7 +320,7 @@ void DrawTexPriorityBin(int pri) {
 MPrim* fn_802C57B0(MPrim* prim) { return prim; }
 
 /* Helper name unproven: draws the queued surfaces of one element. */
-static inline void DrawElemSurfs(MElem* elem, int inst, void* mtx, u32 mat, u8 cl, f32 dist) {
+static inline void DrawElemSurfs(MElem* elem, int inst, u32 mtx, u32 mat, u8 cl, f32 dist) {
     MSurfList* sl = elem->list;
     for (int j = 0; j < sl->n; j++) {
         if (IsQueued(sl->surfs[j]->type)) {
@@ -339,7 +331,7 @@ static inline void DrawElemSurfs(MElem* elem, int inst, void* mtx, u32 mat, u8 c
     }
 }
 
-void DrawModelElements(s32 i, void* mtx, u32 mat, u8 clip, f32 dist) {
+void DrawModelElements(s32 i, u32 mtx, u32 mat, u8 clip, f32 dist) {
     ModelNode* slot;
     s32 inst;
     u8 c;
@@ -861,7 +853,7 @@ void mrModelDraw(s32 i) {
     }
 }
 
-void DrawModelMasked(s32 i, const MFrame* mtx, u32 mat, u32 mask) {
+void DrawModelMasked(s32 i, const ValMatrix* mtx, u32 mat, u32 mask) {
     if (i != -1) {
         u32 old = gModelElementMask;
         gModelElementMask = mask;
@@ -894,14 +886,14 @@ void fn_802C729C(s32 i, f32 range) {
                                 (range + sp[e].r) * (range + sp[e].r))) {
                         continue;
                     }
-                    DrawElemSurfs(&info->elems[e], 0, (void*)gModelLightSource.mtx, 0xFFFFFFFF, 0, radius);
+                    DrawElemSurfs(&info->elems[e], 0, gModelLightSource.mtx, 0xFFFFFFFF, 0, radius);
                 }
             }
         }
     }
 }
 
-void DrawWholeModel(s32 i, const MFrame* frame) { DrawModelMasked(i, frame, 0xFFFFFFFF, 0xFFFFFFFF); }
+void DrawWholeModel(s32 i, const ValMatrix* frame) { DrawModelMasked(i, frame, 0xFFFFFFFF, 0xFFFFFFFF); }
 
 void DrawModelWithMask(s32 i, u32 mask) {
     if (i != -1) {
@@ -917,7 +909,7 @@ void DrawModelWithMask(s32 i, u32 mask) {
     }
 }
 
-void DrawModelWithTexture(s32 i, const MFrame* frame, s32 tex) {
+void DrawModelWithTexture(s32 i, const ValMatrix* frame, s32 tex) {
     ModelNode* slot = GetModelNodeSlot(i);
     ModelInfo* info = slot->Info();
     ValVec3 c;
@@ -928,7 +920,7 @@ void DrawModelWithTexture(s32 i, const MFrame* frame, s32 tex) {
     if (TestPointVisibility(&c, &clip, &dist, r)) {
         if (gModelQueueing) {
             TexNode* texture_node = FindTexNodeByTex(tex);
-            void* mtx = AddLightSet(frame);
+            u32 mtx = AddLightSet(frame);
             for (int e = 0; e < info->nElems; e++) {
                 SetupRenderNode(&info->elems[e], texture_node, mtx, 0xFFFFFFFF, clip);
             }
@@ -943,9 +935,9 @@ void DrawModelWithTexture(s32 i, const MFrame* frame, s32 tex) {
     }
 }
 
-void mrSetBillboardBoneVectors(const f32* bone_vectors) { fn_802DABA4(bone_vectors); }
+void mrSetBillboardBoneVectors(const ValMatrix* frame) { fn_802DABA4(frame); }
 
-void UseLightSetForFrame(const MFrame* frame) { UseGxLightSet(AddLightSet(frame)); }
+void UseLightSetForFrame(const ValMatrix* frame) { UseGxLightSet(AddLightSet(frame)); }
 
 void UseDefaultLightSet(void) { UseGxLightSet(0); }
 
@@ -964,12 +956,11 @@ void GetModelBox(s32 i, f32* box) { GetModelBounds(i, box, box + 1, box + 2, box
 f32 GetModelRadius(s32 i) { return GetModelNodeSlot(i)->info->radius; }
 
 
-u32 ParseHexMask(char* name) {
+u32 ParseHexMask(const char* name) {
     u32 v = 0;
     while (*name) {
-        char c = *name;
         v <<= 4;
-        v |= (c >= '0' && c <= '9') ? c - '0' : c - 'A' + 10;
+        v |= (*name >= '0' && *name <= '9') ? *name - '0' : *name - 'A' + 10;
         name++;
     }
     return v;
@@ -992,7 +983,7 @@ const char* GetModelName(s32 i) { return GetResourceName(GetModelInfoByIndex(i))
 
 BoneCmd* mrCreateBoneVectorCommand(int start, const BVec* bone_vectors, int n) { return NewBoneVectorCmd(start, bone_vectors, n); }
 
-BoneCmd* NewBoneFrameCmd(int start, const RMtx* bone_frames, int n) { return CreateCameraBoneCommand(start, bone_frames, n); }
+BoneCmd* NewBoneFrameCmd(int start, const ValMatrix* bone_frames, int n) { return CreateCameraBoneCommand(start, bone_frames, n); }
 
 BoneCmd* fn_802C7A3C(f32 a, f32 b, f32 c) { return fn_802DA918(a, b, c); }
 
@@ -1022,7 +1013,7 @@ void fn_802C7AD4(void) { DrawModelPriority(9); }
 
 void SetModelMirrored(u8 on) { SetDrawMirrored(on); }
 
-void DrawModelShadowVolume(s32 i, const MFrame* frame, u32 mask, f32 t) {
+void DrawModelShadowVolume(s32 i, const ValMatrix* frame, u32 mask, f32 t) {
     ModelNode* slot = GetModelNodeSlot(i);
     u8 clip = 1;
     ValVec3 c;
@@ -1046,7 +1037,7 @@ void DrawModelShadowVolume(s32 i, const MFrame* frame, u32 mask, f32 t) {
 }
 
 
-void mrDrawScrollingModelInRange(s32 i, const MFrame* frame, s32 cull_mode, f32 a, f32 b, f32 range) {
+void mrDrawScrollingModelInRange(s32 i, const ValMatrix* frame, s32 cull_mode, f32 a, f32 b, f32 range) {
     u32 mat = (u32)fn_802C7A3C(a, b, range);
     s32 saved = SwapCullMode(cull_mode);
     u32 old = gModelElementMask;
@@ -1058,7 +1049,7 @@ void mrDrawScrollingModelInRange(s32 i, const MFrame* frame, s32 cull_mode, f32 
     f32 dist;
     f32 r = slot->info->radius;
     if (TestPointVisibility(&c, &clip, &dist, r)) {
-        void* mtx = AddLightSet(frame);
+        u32 mtx = AddLightSet(frame);
         ModelInfo* info = slot->info;
         if (!gModelQueueing) {
             ClearSurfaceNodes();
@@ -1075,7 +1066,7 @@ void mrDrawScrollingModelInRange(s32 i, const MFrame* frame, s32 cull_mode, f32 
                     MSphere* sp = &slot->spheres[e];
                     ValVec3 w;
                     Transform(&w, &sp->c, frame);
-                    const ValVec3* eye = &GetCameraMatrix()->t;
+                    const ValVec3* eye = &GetCameraMatrix()->pos;
                     near = PSVECDistance(&w, eye) - sp->r < range;
                 }
                 if (near) {

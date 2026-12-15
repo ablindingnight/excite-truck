@@ -11,7 +11,7 @@
 #include "game/red.h"
 #include "game/glow.h"
 #include "game/v2.h"
-#include "game/arrayref.h"
+#include "game/simplearray.h"
 #include "game/raceopts.h"
 #include "game/gamedb.h"
 
@@ -57,12 +57,6 @@ public:
     virtual void Draw(void) = 0;
 };
 
-template <class T, int N>
-struct FixedArr : ArrayRef<T> {
-    FixedArr(void) : ArrayRef<T>(storage, N) {}
-    T storage[N];
-};
-
 struct ActZone {
     void Load(ValueNode* node);
     void Check(int car);
@@ -88,7 +82,7 @@ public:
     virtual void a1(void);
     virtual void a2(void);
     virtual void a3(void);
-    FixedArr<ActZone, 64> zones;  // offset 0x8
+    FixedSimpleArray<ActZone, 64> zones;  // offset 0x8
     Glow glow;                    // offset 0xA14
 };
 

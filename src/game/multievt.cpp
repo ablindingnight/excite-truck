@@ -4,6 +4,7 @@
 // The pickers and pages are real classes (names unproven): their vtables, the inline members emitted after
 // ChooseMultiplayerEvent and at the end of the unit, and the two this-adjust thunk pairs (0x8024BDDC..) are the compiler's.
 // Talks to: eve, race, options, eventpath, mroll, gart.
+#include "game/pathevent.h"
 #include "game/common.h"
 #include "game/controls.h"
 #include "game/uiapi.h"
@@ -68,31 +69,7 @@ void operator delete(void* p);
 extern const NameEntry gMultiDifficultyNames[3] = {{0, "Easy"}, {1, "Medium"}, {2, "Hard"}};
 extern char gCareerEventTextureName[0x24];  // defined after sMenuEnd (.bss order)
 
-// Per-car multiplayer unlock flags.
-struct UnlockEntry {
-    s32 id;            // offset 0x0
-    const char* name;  // offset 0x4
-    u8 pad8[0xC];      // offset 0x8
-    u8 unlocked;     // offset 0x14
-    u8 pad15[0x3];   // offset 0x15
-};
-
-struct UnlockList {
-    UnlockEntry* entries;  // offset 0x0
-    s32 count;             // offset 0x4
-};
-
-extern UnlockList* gEventUnlockList;
-
-static inline int FindUnlock(EventInfo* event, const UnlockList* list) {
-    for (int i = 0; i < list->count; i++) {
-        s32 id = list->entries[i].id;
-        if (id == event->id) {
-            return i;
-        }
-    }
-    return -1;
-}
+extern PathEventList* gEventUnlockList;
 
 extern u8 gMultiEventTesting;
 extern char* gMultiEventStatsText;
@@ -100,7 +77,7 @@ extern char* gMultiEventStatsText;
 // Copies at most n characters, always terminating.
 
 char gCareerEventTextureName[0x24];
-UnlockList* gEventUnlockList;
+PathEventList* gEventUnlockList;
 u8 gMultiEventTesting;
 u8 gUseSoloRace;
 char* gMultiEventStatsText;
@@ -115,10 +92,10 @@ extern "C" {
 int CheckTrackUnlock(EventInfo* event, const char* track) {
     u32 ok = event->type == kEventExcite;
     if (ok) {
-        ok = FindUnlock(event, gEventUnlockList) != -1;
+        ok = FindPathEvent(*gEventUnlockList, event->id) != -1;
     }
     if (ok) {
-        ok = gEventUnlockList->entries[FindUnlock(event, gEventUnlockList)].unlocked;
+        ok = gEventUnlockList->data[FindPathEvent(*gEventUnlockList, event->id)].unlocked;
     }
     return ok;
 }
@@ -134,33 +111,17 @@ struct EvPair {
 };
 
 // The event/track pairs the pickers choose from.
-struct EvPairs {
-    EvPairs(const char* tag = "dsa_buf");
-    ~EvPairs() { items = 0; count = 0; cap = 0; }
-    void Trim();
-    /* Helper name unproven: returns the real appended event-pair slot. */
-    EvPair* Next() { return &items[count++]; }
-    EvPair* items;  // offset 0x0
-    s32 count;      // offset 0x4
-    s32 cap;        // offset 0x8
-    EvPair* alloc;  // offset 0xC
-};
+typedef DynamicSimpleArray<EvPair> EvPairs;
 
-void* operator new(size_t size, const char* tag);
 
 /* Class name unproven */
 // Owns the event pairs for one menu run.
 struct EvPairsRef {
     EvPairsRef(EvPairs* q) : p(q) {}
     // The default form allocates the pairs: retail's "ci-list" is a weak string of this inline, emitted last.
-    EvPairsRef(void) : p(new ("ci-list") EvPairs) {}
+    EvPairsRef(void) : p(new ("ci-list") EvPairs(GetNumEvents())) {}
     ~EvPairsRef(void) {
-        EvPairs* q = p;
-        if (q) {
-            delete[] q->alloc;
-            q->~EvPairs();
-            operator delete(q);
-        }
+        delete p;
         p = 0;
     }
     EvPairs* p;
@@ -173,20 +134,7 @@ struct EvPick {
     const char* name;  // offset 0x8
 };
 
-// A fixed-capacity list over inline storage. Its destructor (and its own base's) clears the header.
-#include "game/vecref.h"
 #include "game/keycode.h"
-
-/* Class name unproven */
-template <class T, int N>
-struct FixedVec : VecRef<T> {
-    FixedVec(void) {
-        this->data = buf;
-        this->cap = N;
-        this->count = 0;
-    }
-    T buf[N];  // offset 0xC
-};
 
 // The preview movie of a track environment.
 inline void MoviePath(char* buf, const char* env);
@@ -226,38 +174,6 @@ public:
 };
 
 
-struct EvEntryBuf {
-    s32 id;         // offset 0x0
-    u8 pad4[0x14];  // offset 0x4
-};
-
-// An event list with room for 0x80 entries on the stack.
-struct EvListBuf {
-    EvListBuf(void) {
-        items = buf;
-        cap = 0x80;
-        count = 0;
-    }
-    ~EvListBuf(void) {
-        items = 0;
-        count = 0;
-        cap = 0;
-    }
-    int Find(s32 id) {
-        for (int i = 0; i < count; i++) {
-            EvEntryBuf& e = items[i];
-            if (e.id == id) {
-                return i;
-            }
-        }
-        return -1;
-    }
-    EvEntryBuf* items;      // offset 0x0
-    s32 count;              // offset 0x4
-    s32 cap;                // offset 0x8
-    EvEntryBuf buf[0x80];   // offset 0xC
-};
-
 // Location picker page: one row per track environment.
 struct LocEntry {
     const char* name;  // offset 0x0, friendly name
@@ -281,7 +197,7 @@ public:
         MoviePath(movie, list.data[cur].env);
     }
 
-    FixedVec<LocEntry, 0x20> list;  // offset 0x10
+    FixedSimpleArray<LocEntry, 0x20> list;  // offset 0x10
     s32 cur;                        // offset 0x11C
     EvPairs** pairs;                // offset 0x120
     EvPicker* events;               // offset 0x124
@@ -335,7 +251,7 @@ public:
 // Course texture page: a DynoTex of the event pictures plus the chosen course.
 class CourseTex : public DynoTex, public InitializedMenuState {
 public:
-    CourseTex(const UnlockList* unlocks);
+    CourseTex(const PathEventList* unlocks);
     virtual ~CourseTex(void) {}
     virtual void Enter(void) { Pick(); }
     virtual void Update(void) { Pick(); }
@@ -345,23 +261,6 @@ public:
     EvPicker* picker;  // offset 0x30
     s32 id;            // offset 0x34
     char name[100];    // offset 0x38
-};
-
-struct EvEntry {
-    s32 id;             // offset 0x0
-    const char* name;   // offset 0x4
-    s32 slot;           // offset 0x8
-    const char* group;  // offset 0xC, country/location key
-    const char* name2;  // offset 0x10
-    u8 unlocked;        // offset 0x14
-    u8 flag;            // offset 0x15
-    u8 pad16[0x2];
-};
-
-struct EvList {
-    EvEntry& At(int i) { return items[i]; }  /* Helper name unproven */
-    EvEntry* items;  // offset 0x0
-    s32 count;       // offset 0x4
 };
 
 // One course row on the course list.
@@ -382,7 +281,7 @@ struct GroupEntry {
 // Location (country) screen of the multiplayer course choice ("multi_country.lyt").
 class CountryScreen : public InitializedMenuState {
 public:
-    CountryScreen(EvList* l);
+    CountryScreen(PathEventList* l);
     virtual ~CountryScreen(void) {}
     virtual void Enter(void);
     virtual void Update(void);
@@ -393,8 +292,8 @@ public:
     char* Cup(int i);
     s32* Lock(int i);
 
-    FixedVec<GroupEntry, 10> groups;  // offset 0x18
-    EvList* list;                     // offset 0x74
+    FixedSimpleArray<GroupEntry, 10> groups;  // offset 0x18
+    PathEventList* list;                     // offset 0x74
     CourseSlot slots[5];              // offset 0x78
     s32 sel;                          // offset 0x280
     u8 anyNew;                        // offset 0x284
@@ -404,7 +303,7 @@ public:
 // Course screen of one location ("multi_course.lyt").
 class CourseScreen : public InitializedMenuState {
 public:
-    CourseScreen(const char* group, EvList* l);
+    CourseScreen(const char* group, PathEventList* l);
     virtual ~CourseScreen(void) {}
     virtual void Enter(void);
     virtual void Update(void);
@@ -416,7 +315,7 @@ public:
     DynoTex* Tex(void);
     s32* IdPtr(void);
 
-    FixedVec<EvEntry*, 10> events;  // offset 0x18
+    FixedSimpleArray<PathEvent*, 10> events;  // offset 0x18
     DynoTex tex;                    // offset 0x4C
     char name[50];                  // offset 0x64
     s32 id;                         // offset 0x98
@@ -450,25 +349,22 @@ inline void CourseTex::Pick(void) {
 }
 
 // Out of class, after MoviePath: retail's weak strings (reverse parse order) put this ctor's after "m2v".
-inline CourseTex::CourseTex(const UnlockList* unlocks) : DynoTex(unlocks->count, 0) {
+inline CourseTex::CourseTex(const PathEventList* unlocks) : DynoTex(unlocks->count, 0) {
     for (int i = 0; i < unlocks->count; i++) {
         char buf[0x21];
-        const char* name = ((VN*)GetEvent(unlocks->entries[i].id)->node)->v14("name");
+        const char* name = ((VN*)GetEvent(unlocks->data[i].id)->node)->v14("name");
         const char* const prefix = "career_";
         if (!strncmp(name, prefix, strlen(prefix))) {
             name += strlen(prefix);
         }
         SafeSprintf(buf, 0x21, "/%s.tex", name);
-        Add(unlocks->entries[i].id, buf);
+        Add(unlocks->data[i].id, buf);
     }
 }
 
 extern u8 gUseSoloRace;
-void* operator new(size_t size, const char* tag);
-void* operator new[](size_t size, const char* tag);
 
 extern "C" {
-void BuildPathEventList(EvListBuf* list);
 void SortArray(void* base, int n, int size, int (*cmp)(u8*, u8*));
 int UIDoMappedDialog(MenuDesc* desc, int x, int y, int modal);
 int CompareStrings(const char** a, const char** b);
@@ -483,7 +379,7 @@ inline LocPicker::LocPicker(EvPairs** p, EvPicker* e, s32 lastTrack, s32 lastEve
     list.count = 0;
     EvPairs* current;
     for (int i = 0; i < (current = *pairs)->count; i++) {
-        const char* name = current->items[i].track;
+        const char* name = current->data[i].track;
         const char* env = GetTrackEnviron(name);
         int found = 0;
         for (int j = 0; j < list.count; j++) {
@@ -493,7 +389,7 @@ inline LocPicker::LocPicker(EvPairs** p, EvPicker* e, s32 lastTrack, s32 lastEve
             }
         }
         if (!found) {
-            LocEntry* e = &list.data[list.count++];
+            LocEntry* e = list.Add();
             e->name = GetTrackFriendlyName(name);
             e->env = env;
         }
@@ -541,29 +437,13 @@ void RestoreMultiEventMenuIndex(void) { UISetMenuIndex(gMultiEventMenuIndex); }
 // The multiplayer event menu: location, course, event count and AI strength, with the course picture,
 // preview movie and stats. Starts from the remembered choices and remembers the new ones; returns 0 when
 // backed out. In testing mode only the unlocked multiplayer events are offered.
-inline EvPairs::EvPairs(const char* tag) {
-    int n = GetNumEvents();
-    EvPair* b = new (tag) EvPair[n];
-    items = b;
-    cap = n;
-    count = 0;
-    alloc = b;
-}
-
-inline void EvPairs::Trim() {
-    if (count < cap) {
-        ShrinkStackBlock(alloc, (cap - count) * sizeof(EvPair));
-        cap = count;
-    }
-}
-
 int ChooseMultiplayerEvent(s32* track, s32* eve, s32* diff, int testing) {
     if (testing && !AreFirstTwoControllersConnected()) {
         return 0;
     }
     gMultiEventTesting = testing;
-    gEventUnlockList = (UnlockList*)new ("sa") EvListBuf;
-    BuildPathEventList((EvListBuf*)gEventUnlockList);
+    gEventUnlockList = new ("sa") FixedSimpleArray<PathEvent, 0x80>;
+    BuildPathEventList(gEventUnlockList);
     gUseSoloRace = 0;
     *track = -1;
     *eve = 5;
@@ -577,12 +457,12 @@ int ChooseMultiplayerEvent(s32* track, s32* eve, s32* diff, int testing) {
         ev = GetEvent(i);
         name = GetTrack(ev->track)->name;
         if ((testing ? CheckTrackUnlock : AllowAnyTrack)(ev, name)) {
-            EvPair* d = pairs.p->Next();
+            EvPair* d = pairs.p->Add();
             d->ev = ev;
             d->track = name;
         }
     }
-    pairs.p->Trim();
+    pairs.p->Shrink();
     EvPicker events;
     LocPicker loc(&pairs.p, &events, *track, *eve);
     CourseTex tex(gEventUnlockList);
@@ -629,7 +509,8 @@ int ChooseMultiplayerEvent(s32* track, s32* eve, s32* diff, int testing) {
     SetOptionInt(0, gLastMpEventCountKey, *eve);
     SetOptionInt(0, gLastMpDifficultyKey, *diff);
     gMultiEventStatsText = 0;
-    delete (EvListBuf*)gEventUnlockList;
+    // Deleted through the base class, as in retail: it tests the pointer once, a FixedSimpleArray would test it twice.
+    delete gEventUnlockList;
     gEventUnlockList = 0;
     if (r == -1) {
         return 0;
@@ -662,7 +543,7 @@ static inline int EveIndex(EventInfo* event) {
 }
 
 // Fills the course list with the events at tracks in environment env.
-static inline EvPair& PairAtByte(EvPairs* pairs, int offset) { return *(EvPair*)((u8*)pairs->items + offset); }
+static inline EvPair& PairAtByte(EvPairs* pairs, int offset) { return *(EvPair*)((u8*)pairs->data + offset); }
 
 inline void EvPicker::SetEnv(EvPairs** pairs, const char* env_) {
     int i;
@@ -679,9 +560,9 @@ inline void EvPicker::SetEnv(EvPairs** pairs, const char* env_) {
             ev = PairAtByte(*pairs, offset).ev;
             ents[count].track = ev->track;
             ents[count].eve = EveIndex(ev);
-            j = FindUnlock(ev, gEventUnlockList);
+            j = FindPathEvent(*gEventUnlockList, ev->id);
             if (gMultiEventTesting && j >= 0) {
-                ents[count].name = gEventUnlockList->entries[j].name;
+                ents[count].name = gEventUnlockList->data[j].bracket;
             } else {
                 ents[count].name = EventFriendlyName((u8*)ev);
             }
@@ -702,8 +583,7 @@ int ChooseSingleRaceEvent(s32* track, s32* eve, s32* diff) { return ChooseMultip
 
 
 extern "C" {
-void BuildPathEventList(EvListBuf* list);
-int ChooseMultiplayerCourse(s32* key, const EvList* list);
+int ChooseMultiplayerCourse(s32* key, const PathEventList* list);
 
 // Multiplayer event choice: starts from the remembered track/event, runs the pickers and remembers the
 // result. Returns 0 when backed out.
@@ -713,19 +593,19 @@ int ProcessMultiplayerEventChoice(s32* track, s32* eve, s32* extra) {
     *extra = 0;
     SyncOptionInt(0, gLastMpEveKey, track);
     SyncOptionInt(0, gLastMpEventCountKey, eve);
-    EvListBuf list;
+    FixedSimpleArray<PathEvent, 0x80> list;
     BuildPathEventList(&list);
     s32 key = -1;
     if (*track >= 0 && *track < GetNumTracks()) {
         TrackInfo* t = GetTrack(*track);
         if (*eve >= 0 && *eve < t->events) {
             s32 id = FindTrackEvent(*track, *eve)->id;
-            if (list.Find(id) >= 0) {
+            if (FindPathEvent(list, id) >= 0) {
                 key = id;
             }
         }
     }
-    if (ChooseMultiplayerCourse(&key, (EvList*)&list)) {
+    if (ChooseMultiplayerCourse(&key, &list)) {
         *track = GetEvent(key)->track;
         *eve = -1;
         int k = GetTrack(*track)->events;
@@ -752,7 +632,7 @@ int ExitIfControllerMissing(s32* result) {
 
 
 // Location menu: on a choice stores the location name in *sel and returns 1.
-int SelectLocationMenu(const char** sel, EvList* list) {
+int SelectLocationMenu(const char** sel, PathEventList* list) {
     if (!AreFirstTwoControllersConnected()) {
         return 0;
     }
@@ -804,7 +684,7 @@ int SelectLocationMenu(const char** sel, EvList* list) {
 
 
 // Course menu of location sel; on a choice stores the event in *key and returns 1.
-int DisplayCourseSelectionMenu(s32* key, const char* sel, EvList* list) {
+int DisplayCourseSelectionMenu(s32* key, const char* sel, PathEventList* list) {
     if (!AreFirstTwoControllersConnected()) {
         return 0;
     }
@@ -840,25 +720,15 @@ int DisplayCourseSelectionMenu(s32* key, const char* sel, EvList* list) {
 
 int IsFirstLayout(void);
 
-static inline int FindById(const EvList* list, const s32* key) {
-    for (int i = 0; i < list->count; i++) {
-        const EvEntry& e = list->items[i];
-        if (e.id == *key) {
-            return i;
-        }
-    }
-    return -1;
-}
-
-int ChooseMultiplayerCourse(s32* key, const EvList* list) {
-    int i = FindById(list, key);
-    const char* sel = i >= 0 ? list->items[i].group : 0;
+int ChooseMultiplayerCourse(s32* key, const PathEventList* list) {
+    int i = FindPathEvent(*list, *key);
+    const char* sel = i >= 0 ? list->data[i].track : 0;
     if (IsFirstLayout()) {
         gMultiCourseChosen = 0;
     }
-    while (gMultiCourseChosen || SelectLocationMenu(&sel, (EvList*)list)) {
+    while (gMultiCourseChosen || SelectLocationMenu(&sel, (PathEventList*)list)) {
         gMultiCourseChosen = 0;
-        if (DisplayCourseSelectionMenu(key, sel, (EvList*)list)) {
+        if (DisplayCourseSelectionMenu(key, sel, (PathEventList*)list)) {
             gMultiCourseChosen = 1;
             break;
         }
@@ -890,11 +760,11 @@ int CompareGroupEntries(const GroupEntry* a, const GroupEntry* b) {
 
 }  // extern "C"
 
-static inline EvEntry* EventAt(CountryScreen* screen, int i) { return &screen->list->items[i]; }
+static inline PathEvent* EventAt(CountryScreen* screen, int i) { return &screen->list->data[i]; }
 
 // Fills the five course rows of the selected location.
 void CountryScreen::Refresh(void) {
-    EvEntry* e;
+    PathEvent* e;
     const char* group;
     int i;
     int k;
@@ -906,11 +776,11 @@ void CountryScreen::Refresh(void) {
     }
     for (i = 0; i < list->count; i++) {
         e = EventAt(this, i);
-        if (!strcasecmp(group, e->group)) {
-            CourseSlot* c = &slots[e->slot];
-            SafeStrCopy(c->name, e->name, 50);
+        if (!strcasecmp(group, e->track)) {
+            CourseSlot* c = &slots[e->index];
+            SafeStrCopy(c->name, e->bracket, 50);
             if (e->unlocked) {
-                SafeStrCopy(c->name2, e->name2, 50);
+                SafeStrCopy(c->name2, e->name, 50);
                 c->open = 1;
             } else {
                 const char* locked = GetLocalizedString("UIMulti:LOCKED_COURSE_NAME");
@@ -923,24 +793,24 @@ void CountryScreen::Refresh(void) {
 
 extern "C" int CompareGroupEntries(const GroupEntry* a, const GroupEntry* b);
 
-CountryScreen::CountryScreen(EvList* events) {
+CountryScreen::CountryScreen(PathEventList* events) {
     list = events;
     anyNew = 0;
     for (int i = 0; i < events->count; i++) {
-        EvEntry* e = &events->At(i);
+        PathEvent* e = events->At(i);
         int isNew = 1;
         int j;
-        for (j = 0; j < groups.Size(); j++) {
-            if (!e->unlocked || !strcasecmp(groups.data[j].name, e->group)) {
+        for (j = 0; j < groups.Count(); j++) {
+            if (!e->unlocked || !strcasecmp(groups.data[j].name, e->track)) {
                 isNew = 0;
             }
         }
         if (isNew) {
-            GroupEntry* g = groups.Next();
-            g->name = e->group;
-            g->flag = e->flag;
+            GroupEntry* g = groups.Add();
+            g->name = e->track;
+            g->flag = e->gated;
         }
-        if (e->unlocked && e->flag) {
+        if (e->unlocked && e->gated) {
             anyNew = 1;
         }
     }
@@ -990,22 +860,22 @@ void CountryScreen::Update(void) { Refresh(); }
 
 void CourseScreen::Refresh(void) {
     sel = UIGetMenuIndex();
-    SafeStrCopy(name, events.data[sel]->name2, 50);
+    SafeStrCopy(name, events.data[sel]->name, 50);
     id = events.data[sel]->id;
 }
 
-static inline void AddIfInGroup(const char* group, EvEntry* e, CourseScreen* s) {
-    if (!strcasecmp(group, e->group)) {
+static inline void AddIfInGroup(const char* group, PathEvent* e, CourseScreen* s) {
+    if (!strcasecmp(group, e->track)) {
         s->events.Push(e);
         s->tex.Add(e->id, LoadCareerEventTexture(e->id));
     }
 }
 
-CourseScreen::CourseScreen(const char* group, EvList* l) : tex(10, 0) {
-    EvEntry* e;
+CourseScreen::CourseScreen(const char* group, PathEventList* l) : tex(10, 0) {
+    PathEvent* e;
     int i;
     for (i = 0; i < l->count; i++) {
-        AddIfInGroup(group, &l->items[i], this);
+        AddIfInGroup(group, &l->data[i], this);
     }
     name[0] = 0;
     id = -1;
@@ -1025,7 +895,7 @@ char* CourseScreen::Name(void) { return name; }
 
 const char* CourseScreen::CourseName(int i) {
     if (i < events.count) {
-        return events.data[i]->name;
+        return events.data[i]->bracket;
     }
     return "";
 }

@@ -3,6 +3,8 @@
 // messages.
 // Talks to: model, mrender, world.
 #include "game/common.h"
+#include "game/mrender.h"
+#include "game/model.h"
 #include "game/world.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -17,21 +19,11 @@ int BeginShadowAlphaDraw(u32 color);
 void CopyScreenTexture(void);
 void SetModelMirrored(int flag);
 void DrawModelShadowVolume(s32 inst, const ValMatrix* frame, u32 color, f32 alpha);
-s32 mrModelLoad(void* model, int a, int b);
-void mrModelUnload(s32 inst);
 extern f32 __float_epsilon[];  // FLT_EPSILON
 }
 
 void* operator new[](size_t size, const char* tag);
 
-struct ShadowCam {
-    u8 pad0[0x24];
-    ValVec3 pos;  // offset 0x24
-};
-
-extern "C" {
-ShadowCam* GetCameraMatrix(void);
-}
 
 class ShadowCaster {
 public:
@@ -73,7 +65,7 @@ void UnloadModelInstances(void);
 void UpdateShadowAlpha(void);
 void DrawShadowVolumes(void);
 void AddShadowCaster(ShadowCaster* c);
-void StoreStaticShadow(void* model, const ValMatrix* mtx, u32 color, f32 alpha, f32 radius);
+void StoreStaticShadow(const char* model, const ValMatrix* mtx, u32 color, f32 alpha, f32 radius);
 
 void InitShadowVolumes(void*) {
     ClearShadowVolumes();
@@ -104,7 +96,7 @@ void ResetShadowVolumes(void) {}
 
 void RegisterShadowCaster(ShadowCaster* caster) { AddShadowCaster(caster); }
 
-void AddStaticShadow(void* model, const ValMatrix* mtx, u32 color, f32 alpha, f32 radius) {
+void AddStaticShadow(const char* model, const ValMatrix* mtx, u32 color, f32 alpha, f32 radius) {
     StoreStaticShadow(model, mtx, color, alpha, radius);
 }
 
@@ -151,7 +143,7 @@ void UpdateShadowAlpha(void) {
         StaticShadow* s = &gStaticShadows[i];
         f32 scale = GetViewAspectScale(-1);
         scale *= scale;
-        f32 d2 = PSVECSquareDistance(&camPos, &s->mtx.origin);
+        f32 d2 = PSVECSquareDistance(&camPos, &s->mtx.pos);
         d2 *= scale;
         f32 alpha;
         if (d2 > s->radius * s->radius) {
@@ -169,7 +161,7 @@ void UpdateShadowAlpha(void) {
     }
 }
 
-void StoreStaticShadow(void* model, const ValMatrix* mtx, u32 color, f32 alpha, f32 radius) {
+void StoreStaticShadow(const char* model, const ValMatrix* mtx, u32 color, f32 alpha, f32 radius) {
     if (gStaticShadowCount < 128) {
         StaticShadow* s = &gStaticShadows[gStaticShadowCount];
         s->inst = mrModelLoad(model, 0, 0);

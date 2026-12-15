@@ -52,56 +52,18 @@ void operator delete[](void* p);
 
 extern "C" void FreeU16Array(s16** p);
 
+#include "game/simplearray.h"
+#include "game/haschild.h"
+
+// One block of N indices and the next block of its list.
 template <class T>
-struct IdxBlock {
-    IdxBlock(void) {
-        data = 0;
-        cap = 0;
-        count = 0;
-    }
-    ~IdxBlock(void) {
-        if (this) {
-            data = 0;
-            count = 0;
-            cap = 0;
-        }
-    }
-    T* At(int i);
-    int Count(void);
-    bool Fits(int n) const { return count + n <= cap; }
+struct IdxBlock : SimpleArray<T> {
     T* Take(int n) {
-        T* p = &data[count];
-        count += n;
+        T* p = &this->data[this->count];
+        this->count += n;
         return p;
     }
-    T* data;         // offset 0x0
-    s32 count;       // offset 0x4
-    s32 cap;         // offset 0x8
     IdxBlock* next;  // offset 0xC
-};
-
-template <class T>
-struct DynVec {
-    bool Room(void) const { return count + 1 <= cap; }
-    T* Next(void) { return &data[count++]; }
-    DynVec(int n, const char* tag = "dsa_buf") {
-        data = new (tag) T[n];
-        cap = n;
-        count = 0;
-        buf = data;
-    }
-    ~DynVec(void) {
-        delete[] buf;
-        if (this) {
-            data = 0;
-            count = 0;
-            cap = 0;
-        }
-    }
-    T* data;    // offset 0x0
-    s32 count;  // offset 0x4
-    s32 cap;    // offset 0x8
-    T* buf;     // offset 0xC
 };
 
 template <class T, int N, int M>
@@ -120,31 +82,19 @@ struct BlockAlloc {
     ~BlockAlloc(void) { FreeU16Array(&pool); }
     IdxBlock<T>* Get(void) {
         IdxBlock<T>* b = 0;
-        if (blocks.Room()) {
-            b = blocks.Next();
+        if (blocks.HasRoom()) {
+            b = blocks.Add();
             b->count = 0;
             b->next = 0;
         }
         return b;
     }
     T* pool;                       // offset 0x0
-    DynVec<IdxBlock<T> > blocks;  // offset 0x4
+    DynamicSimpleArray<IdxBlock<T> > blocks;  // offset 0x4
 };
 
 typedef IdxBlock<s16> GBlock;
 typedef BlockAlloc<s16, 0x200, 0x54> GAllocator;
-
-#include "game/vecbase.h"
-#include "game/haschild.h"
-
-template <class T, int N>
-struct InlineVec : VecBase<T> {
-    InlineVec(void) : VecBase<T>(buf, N) {}
-    int Count(void);
-    T* At(int i);
-    T* Next(void) { return &this->data[this->count++]; }
-    T buf[N];  // offset 0xC
-};
 
 namespace {
 
@@ -165,31 +115,10 @@ struct GLayer {
     void Load(ValueNode* ground, const char* mname, ValueNode* tune);
     ~GLayer(void) {}
     u8 pad0[4];
-    InlineVec<GTex, 6> texs;  // offset 0x4
+    FixedSimpleArray<GTex, 6> texs;  // offset 0x4
     const char* name;         // offset 0x70
     s32 surface[2];           // offset 0x74: on road, off road
     s32 detail;               // offset 0x7C
-};
-
-struct GVerts {
-    bool Fits(int n) const { return count + n <= cap; }
-    GVerts(void) {
-        data = 0;
-        cap = 0;
-        count = 0;
-    }
-    ~GVerts(void) {
-        if (this) {
-            data = 0;
-            count = 0;
-            cap = 0;
-        }
-    }
-    ValVec3* At(int i);
-    int Count(void);
-    ValVec3* data;  // offset 0x0
-    s32 count;   // offset 0x4
-    s32 cap;     // offset 0x8
 };
 
 // A see-through strip of the ocean: drawn again with its own alpha.
@@ -207,8 +136,17 @@ struct GListData {
 struct GList : GListData {
     GList(void) { head = 0; }
     void Clear(void) { head = 0; }
-    bool Empty(void);
-    GBlock* Head(void);
+    bool Empty(void) { return head == 0; }
+    GBlock* Head(void) { return head; }
+};
+
+// The frame's vertices; the storage is taken from the frame memory again each time.
+struct GVerts : SimpleArray<ValVec3> {
+    void Alloc(int n) {
+        data = (ValVec3*)AllocFrameData(n * sizeof(ValVec3));
+        cap = n;
+        count = 0;
+    }
 };
 
 struct GBatch {
@@ -225,13 +163,17 @@ struct GMat {
     void LoadMaps(ValueNode* node);
     const char* LayerName(int i);
     ~GMat(void);
+    void DrawBegin(void) {}  // empty in retail; name unproven
+    void LoadTexScales(void);
+    void DrawWorldMapAndOcean(void);
+    void Draw(void);
     u8 crystal;                       // offset 0x0
     u8 merged;                        // offset 0x1
     s32 worldmap;                     // offset 0x4
     s32 oceanmap;                     // offset 0x8
-    InlineVec<GLayer, 6> layers;      // offset 0xC
+    FixedSimpleArray<GLayer, 6> layers;      // offset 0xC
     GVerts verts;                     // offset 0x318
-    InlineVec<GStrip, 0xC0> strips;   // offset 0x324
+    FixedSimpleArray<GStrip, 0xC0> strips;   // offset 0x324
     u32 pad930;
     GList lists[65];                  // offset 0x934
     GList* pending;                   // offset 0xA38
@@ -243,7 +185,7 @@ u32 gGmatTriangleCount;  // gmat triangles
 u32 gWorldMapTriangleCount;  // world map triangles
 GAllocator* gGmatAllocator;
 extern bool gDebugGroundLayerDraw;  // draw debug
-InlineVec<GMat*, 32> gGroundMaterials;
+FixedSimpleArray<GMat*, 32> gGroundMaterials;
 static ValVec3 gOceanCorners[8];  // ocean corners
 const f32 kWorldScale = 2;
 
@@ -319,7 +261,7 @@ inline void GLayer::Load(ValueNode* ground, const char* mname, ValueNode* tune) 
             break;
         }
         const char* file = ground->GetValue(tname);
-        GTex* t = texs.Next();
+        GTex* t = texs.Add();
         t->Set(u[k - 1], vertical_scale[k - 1], k - 1);
         t->tex = fn_802B110C(LoadGroundTexture, file);
         if (t->tex == -2) {
@@ -365,7 +307,7 @@ inline GMat::GMat(ValueNode* node, ValueNode* tune) {
         if (HasChild(node->FindChild(mat), "ground")) {
             ground = node->FindChild(mat)->FindChild("ground");
             const char* mname = node->FindChild(mat)->GetName();
-            layers.Next()->Load(ground, mname, tune);
+            layers.Add()->Load(ground, mname, tune);
         } else {
             GamePanic("gmat: umat table: %s does not contain ground subtable", mat);
         }
@@ -377,11 +319,11 @@ inline GMat::GMat(ValueNode* node, ValueNode* tune) {
 }
 
 void CreateGMaterial(ValueNode* node, ValueNode* tune) {
-    if (!gGroundMaterials.Fits(1)) {
+    if (!gGroundMaterials.HasRoom()) {
         return;
     }
     GMat* g = new ("umat-gmaterial") GMat(node, tune);
-    *gGroundMaterials.Next() = g;
+    gGroundMaterials.Push(g);
 }
 
 // Only their strings survive in the game.
@@ -414,9 +356,7 @@ GMat* FindGMatByName(const char* name) {
 void ResetGMatGeometry(GMat* g) {
     gWorldMapTriangleCount = 0;
     gGmatTriangleCount = 0;
-    g->verts.data = (ValVec3*)AllocFrameData(0x24000);
-    g->verts.cap = 0x3000;
-    g->verts.count = 0;
+    g->verts.Alloc(0x3000);
     ResetXLStrips();
     ResetBlockCount();
     for (int i = 0; i < 65; i++) {
@@ -435,7 +375,7 @@ u16 AddGMatVertex(GMat* g, const ValVec3* v) {
     if (!g) {
         return 0;
     }
-    if (g->verts.Fits(1)) {
+    if (g->verts.HasRoom()) {
         g->verts.data[g->verts.count++] = *v;
     }
     return g->verts.count - 1;
@@ -455,7 +395,7 @@ int BeginGroundBatch(GMat* g, GBatch* out, GBatch* in, int layer) {
     s16* indices = 0;
     GList* list = &g->lists[key];
     GBlock* head = list->head;
-    if (!head || !head->Fits(24)) {
+    if (!head || !head->HasRoom(24)) {
         GBlock* block = allocator->Get();
         if (block) {
             block->next = list->head;
@@ -488,7 +428,7 @@ void EndGroundBatch(GMat* g, void* ctx, GBatch* batch, int layer, f32 alpha) {
     g->pending = 0;
     int fade = layer == 4 && alpha < 1.0f;
     if (fade) {
-        if (g->strips.Fits(1)) {
+        if (g->strips.HasRoom()) {
             f32 a = 1.0f - alpha;
             GStrip* strip = &g->strips.data[g->strips.count++];
             strip->alpha = a;
@@ -496,77 +436,6 @@ void EndGroundBatch(GMat* g, void* ctx, GBatch* batch, int layer, f32 alpha) {
         }
     }
     AddStripToCellItems(ctx, &idx);
-}
-
-void LoadGroundTexScales(GMat* g);
-void DrawWorldMapAndOcean(GMat* g);
-void fn_802B1BEC(void);
-
-void DrawGMatLayers(GMat* g) {
-    int index_count;
-    GBlock* block;
-    bool first;
-    u32 m;
-    int bit;
-    int n;
-    ValVec3* verts;
-    InlineVec<GTex, 6>* texs;
-    int i;
-    int k;
-
-    fn_802B1BEC();
-    if (g->verts.Count() > 0) {
-        LoadGroundTexScales(g);
-        s32 old = SetFogEnabled(0);
-        if (gDebugGroundLayerDraw) {
-            BeginTexturedDrawWorld(g->worldmap);
-        } else {
-            BeginTexturedDrawWorld(GetSwlMapTexture());
-        }
-        BeginGroundMaterial(IsCrystalMode());
-        for (i = 0; i < g->layers.Count(); i++) {
-            texs = &g->layers.At(i)->texs;
-            if (gDebugGroundLayerDraw) {
-                SetGroundLayerTexture(g->layers.At(i)->detail, 1);
-                SetGroundLayerTexture(GetWeightTexture(i), 2);
-            } else {
-                for (k = 0; k < texs->Count(); k++) {
-                    SetGroundLayerTexture(texs->At(k)->tex, k + 1);
-                }
-                SetGroundLayerTexture(GetWeightTexture(i), 3);
-            }
-            verts = g->verts.At(0);
-            n = g->verts.Count();
-            bit = 1 << i;
-            GList* draw_list = &g->lists[bit];
-            for (m = bit; m < 65; draw_list++, m++) {
-                if ((m & bit) && !draw_list->Empty()) {
-                    first = ((bit - 1) & m) == 0;
-                    for (block = draw_list->Head(); block; block = block->next) {
-                        index_count = block->Count();
-                        if (index_count > 0) {
-                            DrawGroundLayer(verts, n, (u16*)block->At(0), index_count, first, i);
-                        }
-                    }
-                }
-            }
-            if (gDebugGroundLayerDraw) {
-                SetGroundLayerTexture(-1, 1);
-                SetGroundLayerTexture(-1, 2);
-            } else {
-                for (k = 0; k < texs->Count(); k++) {
-                    SetGroundLayerTexture(-1, k + 1);
-                }
-                SetGroundLayerTexture(-1, 3);
-            }
-        }
-        EndGroundMaterial();
-        EndTexturedDraw();
-        SetFogEnabled(old);
-        DrawPrio999Decals(g->verts.At(0), g->verts.Count());
-        DrawWorldMapAndOcean(g);
-        DrawTransparentObjects(g->verts.At(0), g->verts.Count());
-    }
 }
 
 static inline void DrawWorldMap(GMat* g) {
@@ -582,13 +451,13 @@ static inline void DrawWorldMap(GMat* g) {
     ApplyBoneCmd(NewBoneVectorCmd(1, &m, 1));
     BeginTexturedDrawWorld(GetSwlMapTexture());
     BeginOceanMaterial(tex);
-    verts = g->verts.data;
-    n = g->verts.count;
-    for (GBlock* block = g->lists[0].head; block; block = block->next) {
-        DrawGroundFansAlpha(verts, n, (u16*)block->data, block->count);
+    verts = g->verts.At(0);
+    n = g->verts.Count();
+    for (GBlock* block = g->lists[0].Head(); block; block = block->next) {
+        DrawGroundFansAlpha(verts, n, (u16*)block->At(0), block->Count());
     }
-    for (i = 0; i < g->strips.count; ++i) {
-        strip = &g->strips.data[i];
+    for (i = 0; i < g->strips.Count(); ++i) {
+        strip = g->strips.At(i);
         m.z = strip->alpha;
         ApplyBoneCmd(NewBoneVectorCmd(1, &m, 1));
         DrawGroundFansAlpha(verts, n, strip->idx, strip->idx[0] + 1);
@@ -643,70 +512,85 @@ static inline void DrawOcean(GMat* g) {
     EndTexturedDraw();
 }
 
-void DrawWorldMapAndOcean(GMat* g) {
-    if (g->lists[0].head && g->worldmap != -2) {
-        DrawWorldMap(g);
+inline void GMat::DrawWorldMapAndOcean(void) {
+    if (lists[0].head && worldmap != -2) {
+        DrawWorldMap(this);
     }
-    if (g->crystal && g->oceanmap != -2) {
-        DrawOcean(g);
+    if (crystal && oceanmap != -2) {
+        DrawOcean(this);
     }
-    g->strips.count = 0;
+    strips.count = 0;
 }
 
-}  // extern "C"
-
-template <class T>
-inline T* IdxBlock<T>::At(int i) {
-    return &data[i];
-}
-
-template <class T>
-inline int IdxBlock<T>::Count(void) {
-    return count;
-}
-
-template <class T, int N>
-inline int InlineVec<T, N>::Count(void) {
-    return this->count;
-}
-
-template <class T, int N>
-inline T* InlineVec<T, N>::At(int i) {
-    return &this->data[i];
-}
-
-// Instantiate these accessors here so MWCC emits them at their retail link positions.
-template int InlineVec<GLayer, 6>::Count(void);
-template s16* IdxBlock<s16>::At(int i);
-template int IdxBlock<s16>::Count(void);
-GBlock* GList::Head(void) { return head; }
-bool GList::Empty(void) { return head == 0; }
-ValVec3* GVerts::At(int i) { return &data[i]; }
-template int InlineVec<GTex, 6>::Count(void);
-template GTex* InlineVec<GTex, 6>::At(int i);
-template GLayer* InlineVec<GLayer, 6>::At(int i);
-
-extern "C" {
-
-void LoadGroundTexScales(GMat* g) {
+inline void GMat::LoadTexScales(void) {
     BVec v[2];
-    InlineVec<GTex, 6>* texs = &g->layers.data->texs;
+    FixedSimpleArray<GTex, 6>* texs = &layers.At(0)->texs;
     BVec* p = v;
-    for (int k = 0; k < texs->count; k++, p++) {
-        p->x = texs->data[k].u;
-        p->y = texs->data[k].v;
+    for (int k = 0; k < texs->Count(); k++, p++) {
+        p->x = texs->At(k)->u;
+        p->y = texs->At(k)->v;
         p->z = 1.0f / 2048.0f;
     }
     ApplyBoneCmd(NewBoneVectorCmd(1, v, 2));
 }
 
-}  // extern "C"
+inline void GMat::Draw(void) {
+    DrawBegin();
+    if (verts.Count() > 0) {
+        LoadTexScales();
+        s32 old = SetFogEnabled(0);
+        if (gDebugGroundLayerDraw) {
+            BeginTexturedDrawWorld(worldmap);
+        } else {
+            BeginTexturedDrawWorld(GetSwlMapTexture());
+        }
+        BeginGroundMaterial(IsCrystalMode());
+        for (int i = 0; i < layers.Count(); i++) {
+            FixedSimpleArray<GTex, 6>* texs = &layers.At(i)->texs;
+            if (gDebugGroundLayerDraw) {
+                SetGroundLayerTexture(layers.At(i)->detail, 1);
+                SetGroundLayerTexture(GetWeightTexture(i), 2);
+            } else {
+                for (int k = 0; k < texs->Count(); k++) {
+                    SetGroundLayerTexture(texs->At(k)->tex, k + 1);
+                }
+                SetGroundLayerTexture(GetWeightTexture(i), 3);
+            }
+            ValVec3* points = verts.At(0);
+            int n = verts.Count();
+            int bit = 1 << i;
+            for (u32 m = bit; m < 65; m++) {
+                GList* draw_list = &lists[m];
+                if ((m & bit) && !draw_list->Empty()) {
+                    bool first = ((bit - 1) & m) == 0;
+                    for (GBlock* block = draw_list->Head(); block; block = block->next) {
+                        int index_count = block->Count();
+                        if (index_count > 0) {
+                            DrawGroundLayer(points, n, (u16*)block->At(0), index_count, first, i);
+                        }
+                    }
+                }
+            }
+            if (gDebugGroundLayerDraw) {
+                SetGroundLayerTexture(-1, 1);
+                SetGroundLayerTexture(-1, 2);
+            } else {
+                for (int k = 0; k < texs->Count(); k++) {
+                    SetGroundLayerTexture(-1, k + 1);
+                }
+                SetGroundLayerTexture(-1, 3);
+            }
+        }
+        EndGroundMaterial();
+        EndTexturedDraw();
+        SetFogEnabled(old);
+        DrawPrio999Decals(verts.At(0), verts.Count());
+        DrawWorldMapAndOcean();
+        DrawTransparentObjects(verts.At(0), verts.Count());
+    }
+}
 
-int GVerts::Count(void) { return count; }
-
-extern "C" {
-
-void fn_802B1BEC(void) {}
+void DrawGMatLayers(GMat* g) { g->Draw(); }
 
 void GetGMatVertex(GMat* g, ValVec3* out, int vertex_index) { *out = g->verts.data[vertex_index]; }
 

@@ -9,6 +9,7 @@ extern "C" {
 
 int IsTakingScreenshot(void);
 void ResetGxState(void);
+s32 AddLightSet(const ValMatrix* view);  // a light set for things drawn at this pose; returns its number
 void UseGxLightSet(u32 set);
 void*AllocDynData(u32 size);
 void SetScanlineEffect(u8 on);

@@ -44,7 +44,7 @@ f32 PSVECDotProduct(const RVec3* a, const RVec3* b);
 void PSVECNormalize(const RVec3* src, RVec3* dst);
 }
 
-extern "C" inline void SetRMtxIdentity(RMtx* m) {
+extern "C" inline void SetRMtxIdentity(ValMatrix* m) {
     m->Identity();
 }
 
@@ -196,7 +196,7 @@ public:
         V2C xz;
         f32 up;
         PickDrop(&xz.x, &h);
-        RMtx frame;
+        ValMatrix frame;
         SetRMtxIdentity(&frame);
         ((Spot*)&frame.pos)->From(xz);
         up = DropHeight();
@@ -211,13 +211,13 @@ public:
     virtual void Status(const char** text, u8* flash);
     virtual void Input(RigidBody* src, u8* pressed);
     virtual bool GetPos(f32* xz, f32* vxz);
-    void Launch(const RMtx* in, const RVec3* v, s16 ground_hint, f32 speed_scale) {
+    void Launch(const ValMatrix* in, const RVec3* v, s16 ground_hint, f32 speed_scale) {
         RVec3 p;
         GetBallPhysicsTime();
         avel.Set(0.0f, 0.0f, 0.0f);
         hint[0] = ground_hint;
         b1E9 = 1;
-        RMtx m = *in;
+        ValMatrix m = *in;
         MulVecM(&p, &launch, &m.rot);
         p += m.pos;
         m.pos = p;
@@ -479,7 +479,7 @@ void Ball::Update(void) {
 
 // The ball's draw state in the frame buffer (Ball::FillDrawState writes it). Name unproven.
 struct BallPose {
-    RMtx mtx;   // offset 0x0
+    ValMatrix mtx;   // offset 0x0
     s16 hint;   // offset 0x30
     u8 active;  // offset 0x32
 };
@@ -547,4 +547,4 @@ void Ball::Input(RigidBody* src, u8* pressed) {
 }
 
 inline const RVec3* RigidBody::Vel(void) { return &vel; }
-inline const RMtx* CollVolume::World(void) { return &world; }
+inline const ValMatrix* CollVolume::World(void) { return &world; }

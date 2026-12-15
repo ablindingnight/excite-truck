@@ -3,6 +3,7 @@
 
 #include "game/common.h"
 #include "game/cardrawwheel.h"
+#include "game/respawn.h"
 #include "game/rigid.h"
 #include "game/carstate.h"
 #include "game/wheelsetup.h"
@@ -75,41 +76,33 @@ struct DentVec : ValVec3 {
 
 typedef Vec EVec;
 
-// A part's transform (rotation + position).
-struct DFrame {
-    DFrame(void) {}
-    Mat3 rot;   // offset 0x0
-    EVec pos;   // offset 0x24
-};
-
 // One body joint / detachable part slot (18 of them at 0x152C, 0x80 bytes; cardmg's damage parts). carbody resets
 // the two frames as six identity rows.
 struct CbJoint {
-    DFrame* on;     // offset 0x0, the part's bone frame (0: no such part)
+    ValMatrix* on;     // offset 0x0, the part's bone frame (0: no such part)
     s32 point;      // offset 0x4
     s32 hub;        // offset 0x8, body point the hinge rides on
     f32 angle;      // offset 0xC
     f32 spin;       // offset 0x10
     f32 limit;      // offset 0x14
-    DFrame cur;     // offset 0x18
-    DFrame prev;    // offset 0x48
+    ValMatrix cur;       // offset 0x18
+    ValMatrix prev;      // offset 0x48
     u8 valid;       // offset 0x78
     s32 state;      // offset 0x7C: 0 attached, 1 hanging, 2/4 flying, 3 gone
 };
 
 // CarDrawWheel: game/cardrawwheel.h.
 
-// A deformable body point in the draw state (0x34 bytes; cardmg's damage points).
-struct CarDrawPoint {
-    u8 pad0[0x24];
-    f32 pos[3];  // offset 0x24
-    u8 pad30[0x34 - 0x30];
+// A loose part in the draw state (0x34 bytes): its frame and its bit in the model's part mask.
+struct CarDrawPart {
+    ValMatrix frame;  // offset 0x0
+    u32 mask;    // offset 0x30
 };
 
 // The car's draw state: what CarBody::FillDrawState writes into the frame buffer at its a8 offset (0xFA8 bytes) for the
 // renderer and damage code. Field names unproven.
 struct CarDrawState {
-    RMtx pose;                // offset 0x0
+    ValMatrix pose;                // offset 0x0
     s16 hint;                 // offset 0x30
     u8 pad32[0x34 - 0x32];
     f32 engine_rpm;                  // offset 0x34
@@ -124,7 +117,7 @@ struct CarDrawState {
     f32 speed;                // offset 0x64
     u8 pad68[0x6E - 0x68];
     u16 flags;                // offset 0x6E
-    f32 vel[3];               // offset 0x70
+    ValVec3 vel;              // offset 0x70
     CarDrawWheel wheels[4];   // offset 0x7C
     f32 blink;                // offset 0x22C
     u8 pad230[0x238 - 0x230];
@@ -134,20 +127,26 @@ struct CarDrawState {
     u8 pad244[0x28C - 0x244];
     f32 damage[3];            // offset 0x28C (racing: the dashboard damage colours)
     s32 damage_state;                 // offset 0x298
-    s32 model_flags;                 // offset 0x29C (flag bits 0x10000000/0x20000000)
-    u8 pad2A0[0x2A8 - 0x2A0];
+    u32 model_flags;                 // offset 0x29C (flag bits 0x10000000/0x20000000)
+    f32 water_temp;           // offset 0x2A0 (the water gauge reads it)
+    u8 pad2A4[0x2A8 - 0x2A4];
     f32 heat;                 // offset 0x2A8
-    u8 pad2AC[0x2C0 - 0x2AC];
+    f32 oil_temp;             // offset 0x2AC
+    f32 oil_pressure;         // offset 0x2B0
+    u8 pad2B4[0x2B8 - 0x2B4];
+    f32 fuel;                 // offset 0x2B8
+    u8 pad2BC[0x2C0 - 0x2BC];
     u32 raceFlags;            // offset 0x2C0: bits 0x10/0x20 read by overlay/racing /* Helper name unproven */
     f32 overheat;             // offset 0x2C4
     f32 lapDist;              // offset 0x2C8: distance along this lap
-    f32 f2CC;                 // offset 0x2CC
+    f32 alpha;                // offset 0x2CC
     f32 scale;                 // offset 0x2D0
     f32 turbo_time_left;                 // offset 0x2D4
     s32 placement_serial;                 // offset 0x2D8
-    u8 pad2DC[0xA78 - 0x2DC];
-    s32 nPoints;              // offset 0xA78
-    CarDrawPoint points[18];  // offset 0xA7C
+    u8 pad2DC[0x2E0 - 0x2DC];
+    DentVec dents[162];       // offset 0x2E0: the body points, eased toward their dented places
+    s32 nParts;               // offset 0xA78
+    CarDrawPart parts[18];    // offset 0xA7C
     RVec3 meshPoints[32];     // offset 0xE24: the flapping parts (carbody FillCarFlappingParts)
     s32 nMeshPoints;          // offset 0xFA4
 };
@@ -164,21 +163,10 @@ struct CbIdent {
     s32 model_flags;           // 0x70
 };
 
-// A block of the car's description (0x18) kept in the body (0x274).
-struct CbDescBlock {
-    s32 w[12];   // 0x00
-    f32 vel[3];  // 0x30: the body velocity at SetState
-    s32 w3C;    // 0x3C
-    s16 hint;    // 0x40
-    s32 w44;    // 0x44
-    s32 w48;    // 0x48
-    s32 w4C;    // 0x4C
-};
-
 // A car's description (the BodyDesc CarBody::Init gets): the rigid-body mass and inertia, then the car's blocks.
 // Names unproven.
 struct CarDesc : RigidDesc {
-    CbDescBlock block;  // offset 0x18 (copied to the body's 0x274)
+    Respawn block;      // offset 0x18 (copied to the body's 0x274)
     s32 car_type;            // offset 0x68
     CbIdent ident;      // offset 0x6C (copied to the body's 0x1F4)
     s32 index;          // offset 0xE0
@@ -186,14 +174,6 @@ struct CarDesc : RigidDesc {
     s32 fE8;            // offset 0xE8
     char part[0x20];    // offset 0xEC: the damage-part set name (empty: none)
     f32 wheel[4];       // offset 0x10C
-};
-
-// The state handed to a body's SetState (vtable 0x54).
-struct BodyState {
-    RMtx mtx;   // offset 0x0
-    RVec3 vel;  // offset 0x30
-    s32 a3C;    // offset 0x3C
-    s16 hint;   // offset 0x40
 };
 
 class CarBody : public RigidBody {
@@ -214,7 +194,7 @@ public:
     virtual s32 FillPacket(RPacket* pk);    // 0x34
     virtual void OnHit(const RVec3* a, const RVec3* b, int c, void* d);  // 0x48
     virtual void OnImpulse(const RVec3* v, const RVec3* at, int kind, void* c, void* by);  // 0x4C
-    virtual void SetState(const BodyState* s);  // 0x54: places the car at a pose
+    virtual void SetState(const CarPlace* s);  // 0x54: places the car at a pose
     virtual void vf58(void);          // 0x58
     virtual void PostStep(void);          // 0x5C
 
@@ -226,7 +206,7 @@ public:
     CollShape* body_shape;             // offset 0x268
     CarLayout* layout;           // offset 0x26C (carlayout.cpp; cardmg walks its deformable points)
     DeityBlob* src;              // offset 0x270
-    CbDescBlock block;           // offset 0x274
+    Respawn block;               // offset 0x274: where the car starts
     u8 pad2C4[0x2C8 - 0x2C4];
     f32 speed_limiter_offset;                    // offset 0x2C8
     f32 f2CC;                    // offset 0x2CC
@@ -389,7 +369,7 @@ public:
 // The accessors are inline, defined in the unit retail keeps their weak copy in (Mtx: aiobst, F2690: betarace,
 // Rings: ringchal; Speed/Air: stunts). Names unproven.
 struct RaceCarRec : CarBody {
-    RMtx* Mtx(void);           // the car's frame (&mtx)
+    ValMatrix* Mtx(void);           // the car's frame (&mtx)
     f32 F2690(void);           // damage, at 0x2690 (non-const in retail)
     f32 Speed(void) const;     // speed
     s32 Air(void) const;       // airborne (0 while airborne)

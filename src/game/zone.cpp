@@ -10,6 +10,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <math.h>
+#include "game/simplearray.h"
 #include "game/common.h"
 #include "game/mrender.h"
 #include "game/replay.h"
@@ -198,37 +199,6 @@ struct Tune {
 // Interval timer on the race clock (0x8001DAE0..): length, start time.
 #include "game/timer.h"
 #include "game/cartypes.h"
-
-template <typename T, int N>
-class FixedArray {
-public:
-    FixedArray(void) {
-        data = storage;
-        max = N;
-        count = 0;
-    }
-    ~FixedArray(void) {
-        data = 0;
-        count = 0;
-        max = 0;
-    }
-    void Add(const T& v) {
-        T* p = &data[count++];
-        *p = v;
-    }
-    // Name from ArrayBase (arraybase.h).
-    T& AppendSlot(void) { return data[count++]; }
-    void DeleteAll(void) {
-        int i;
-        for (i = 0; i < count; i++) {
-            delete data[i];
-        }
-    }
-    T* data;    // offset 0x0
-    s32 count;  // offset 0x4
-    s32 max;    // offset 0x8
-    T storage[N];
-};
 
 extern Tune gZoneTuning;
 extern "C" void* GetModelInfo(int id);
@@ -655,6 +625,16 @@ struct EventRing {
     Entry storage[8];
 };
 
+// The HUD layouts, owned. A class of its own: retail's destructor has one more level than the shared array's (names
+// unproven).
+struct LayoutList : FixedSimpleArray<ILayout*, 16> {
+    void DeleteAll(void) {
+        for (int i = 0; i < count; i++) {
+            delete data[i];
+        }
+    }
+};
+
 template <typename T>
 struct Wrap {
     T a;
@@ -680,7 +660,7 @@ static inline int Boosting(Truck* truck) { return !NearZero(truck->boost); }
 namespace {
 class ZoneMaster : public GameMode {
 public:
-    void MarkHitGates(FixedArray<GateHit, 8>& hits);
+    void MarkHitGates(FixedSimpleArray<GateHit, 8>& hits);
 public:
     ZoneMaster(RaceSetup* race);
     virtual ~ZoneMaster(void);
@@ -795,10 +775,10 @@ public:
         zone_car->hits[zone_car->stats.rating]++;
     }
     void SetTotal(int car) { cars[car].total = cars[car].score; }
-    void DrawHits(const FixedArray<GateHit, 8>* hits);
+    void DrawHits(const FixedSimpleArray<GateHit, 8>* hits);
 
     s32 unk4;                                         // offset 0x4
-    Wrap<Wrap<FixedArray<ILayout*, 16> > > layouts;  // offset 0x8
+    LayoutList layouts;  // offset 0x8
     void SaveLayouts(void);
     void ToggleLayoutEdit(void);
     ILayout* mainLyt;     // offset 0x54
@@ -982,21 +962,21 @@ int CheckGateCrossing(ZoneCar* zone_car, int car) {
 
 
 
-int CheckGateProximity(const Gate* gate, const PlainValMatrix* car_frame, f32* distance_squared) {
+int CheckGateProximity(const Gate* gate, const ValMatrix* car_frame, f32* distance_squared) {
     ZoneVec3 mid = gate->Center();
     ZoneVec3 d;
-    d.x = mid.x - car_frame->origin.x;
-    d.y = mid.y - car_frame->origin.y;
-    d.z = mid.z - car_frame->origin.z;
+    d.x = mid.x - car_frame->pos.x;
+    d.y = mid.y - car_frame->pos.y;
+    d.z = mid.z - car_frame->pos.z;
     f32 dist2 = PSVECDotProduct(&d, &d);
     int r = 0;
     if (dist2 < 525.0f * 525.0f) {
-        r = PSVECDotProduct(&d, &car_frame->basis.z) > -0.1f;
+        r = PSVECDotProduct(&d, &car_frame->rot.z) > -0.1f;
         if (!r) {
-            d.x = gate->b.x - car_frame->origin.x;
-            d.y = gate->b.y - car_frame->origin.y;
-            d.z = gate->b.z - car_frame->origin.z;
-            r = PSVECDotProduct(&d, &car_frame->basis.z) > -0.1f;
+            d.x = gate->b.x - car_frame->pos.x;
+            d.y = gate->b.y - car_frame->pos.y;
+            d.z = gate->b.z - car_frame->pos.z;
+            r = PSVECDotProduct(&d, &car_frame->rot.z) > -0.1f;
         }
         if (r && distance_squared) {
             *distance_squared = dist2;
@@ -1069,11 +1049,11 @@ ZoneMaster::ZoneMaster(RaceSetup* race) : level_timer(0.8f), perfect_level_timer
 
     char buf[0x100];
     mainLyt = LoadOverlayLayout("zlmain.val");
-    layouts.a.a.Add(mainLyt);
+    layouts.Push(mainLyt);
     closureLyt = LoadOverlayLayout("zlclosure.val");
-    layouts.a.a.Add(closureLyt);
+    layouts.Push(closureLyt);
     resultLyt = LoadOverlayLayout("zlresult.val");
-    layouts.a.a.Add(resultLyt);
+    layouts.Push(resultLyt);
     tex[0] = LoadTextureByName("zonetex.tex", 0);
     tex[1] = LoadTextureByName("zonetex2.tex", 0);
     tex[2] = LoadTextureByName("zonelowt.tex", 0);
@@ -1414,7 +1394,7 @@ ZoneMaster::~ZoneMaster(void) {
         delete prerace;
     }
     mrModelUnload(ringModel);
-    layouts.a.a.DeleteAll();
+    layouts.DeleteAll();
     gxForgetTexture(tex[0]);
     gxForgetTexture(tex[1]);
     gxForgetTexture(tex[2]);
@@ -1514,7 +1494,7 @@ void ZoneMaster::DrawNextGate(void) {
 
 
 /* Helper name unproven: handles the gates hit this frame. */
-inline void ZoneMaster::MarkHitGates(FixedArray<GateHit, 8>& hits) {
+inline void ZoneMaster::MarkHitGates(FixedSimpleArray<GateHit, 8>& hits) {
     Gate* hit_gate;
     ZoneVec3* endpoint;
     if (!((f32)__fabs(GetWorldFrameTime()) <= __float_epsilon[0])) {
@@ -1538,13 +1518,13 @@ void ZoneMaster::DrawEffects(void) {
     ZoneCar* zone_car;
     int i;
     f32 d2;
-    PlainValMatrix* w;
+    ValMatrix* w;
     int nRing;
     GateHit* h;
     int nPlain;
     Gate* gate;
 
-    FixedArray<GateHit, 8> hits;
+    FixedSimpleArray<GateHit, 8> hits;
     int ci = GetViewCar(-1);
     zone_car = &cars[ci];
     gate = zone_car->gate;
@@ -1566,12 +1546,12 @@ void ZoneMaster::DrawEffects(void) {
                 ok = 0;
             }
             if (ok && CheckGateProximity(gate, w, &d2)) {
-                if (hits.count + 1 > hits.max) {
+                if (!hits.HasRoom()) {
                     break;
                 }
                 gate->Settle();
                 {
-                    h = &hits.AppendSlot();
+                    h = hits.Add();
                     h->gate = gate;
                     h->dist = sqrt(d2);
                 }
@@ -1803,7 +1783,6 @@ void PrintTextElem(TextElem* item, const char* fmt, ...);
 }  // extern "C"
 extern "C" {
 void DrawBlendedColoredTextElement(TextElem* orig, TextElem* item, const char* fmt, f32 alpha, ...);
-void DrawModelMasked(int model, void* mtx, int a, int b);
 void DrawLightWall(ZoneVec3* pts, int n, int c, s32 lite, s32 glow);
 }
 
@@ -1961,33 +1940,33 @@ void ZoneMaster::DrawHud(int view) const {
 }
 
 void ZoneMaster::DrawRing(const Gate* gate, int c) const {
-    PlainValMatrix m;
+    ValMatrix m;
     f32 s;
-    m.origin = gate->Center();
-    m.basis.x.x = gate->a.x - gate->b.x;
-    m.basis.x.y = gate->a.y - gate->b.y;
-    m.basis.x.z = gate->a.z - gate->b.z;
-    PSVECNormalize(&m.basis.x, &m.basis.x);
-    m.basis.y.Set(0.0f, 1.0f, 0.0f);
-    PSVECCrossProduct(&m.basis.x, &m.basis.y, &m.basis.z);
+    m.pos = gate->Center();
+    m.rot.x.x = gate->a.x - gate->b.x;
+    m.rot.x.y = gate->a.y - gate->b.y;
+    m.rot.x.z = gate->a.z - gate->b.z;
+    PSVECNormalize(&m.rot.x, &m.rot.x);
+    m.rot.y.Set(0.0f, 1.0f, 0.0f);
+    PSVECCrossProduct(&m.rot.x, &m.rot.y, &m.rot.z);
     f32 size = 20.0f;
     s = PSVECDistance(&gate->a, &gate->b) / size;
-    m.basis.x.x *= s;
-    m.basis.x.y *= s;
-    m.basis.x.z *= s;
-    m.basis.y.x *= s;
-    m.basis.y.y *= s;
-    m.basis.y.z *= s;
-    m.basis.z.x *= s;
-    m.basis.z.y *= s;
-    m.basis.z.z *= s;
-    m.origin.y = gate->ringY;
+    m.rot.x.x *= s;
+    m.rot.x.y *= s;
+    m.rot.x.z *= s;
+    m.rot.y.x *= s;
+    m.rot.y.y *= s;
+    m.rot.y.z *= s;
+    m.rot.z.x *= s;
+    m.rot.z.y *= s;
+    m.rot.z.z *= s;
+    m.pos.y = gate->ringY;
     DrawModelMasked(ringModel, &m, -1, c);
 }
 
-void ZoneMaster::DrawHits(const FixedArray<GateHit, 8>* hits) {
+void ZoneMaster::DrawHits(const FixedSimpleArray<GateHit, 8>* hits) {
     DrawNextGate();
-    FixedArray<ZoneVec3, 32> pts;
+    FixedSimpleArray<ZoneVec3, 32> pts;
     int i = hits->count - 1;
     for (; i >= 0; i--) {
         GateHit* data = hits->data;
@@ -1995,17 +1974,17 @@ void ZoneMaster::DrawHits(const FixedArray<GateHit, 8>* hits) {
         if (g->ring) {
             if (pts.count > 0) {
                 glow.Draw(pts.data, pts.count, level_color);
-                pts.count = 0;
+                pts.Clear();
             }
             DrawRing(data[i].gate, 2);
         } else {
-            pts.Add(g->a);
-            pts.Add(data[i].gate->b);
+            pts.Push(g->a);
+            pts.Push(data[i].gate->b);
         }
     }
     if (pts.count > 0) {
         glow.Draw(pts.data, pts.count, level_color);
-        pts.count = 0;
+        pts.Clear();
     }
     for (int j = 0; events.a.Get(j); j++) {
         DrawRing(events.a.Get(j)->gate, 4);
@@ -2382,7 +2361,7 @@ inline int ZoneMaster::GetStartPosition(Respawn* respawn, int idx, int c) {
     it.SetLine((CenterLine*)GetRacingLines()->GetRacingLine(0));
     path = it.line;
     fn_801B8048(respawn, &it, 0.0f, path->len[0] - 25.0f - 35.0f);
-    TScale(&respawn->vel, &respawn->place.basis.z, Mph(10.0f));
+    TScale(&respawn->vel, &respawn->place.rot.z, Mph(10.0f));
     respawn->mode = 1;
     return 1;
 }
@@ -2400,14 +2379,14 @@ inline void ZoneMaster::RespawnCar(int car) {
 inline void ZoneMaster::RespawnCarNearPlace(int car, int b) { RespawnCar(car); }
 
 inline void ZoneMaster::SaveLayouts(void) {
-    for (int i = 0; i < layouts.a.a.count; i++) {
-        layouts.a.a.data[i]->Save();
+    for (int i = 0; i < layouts.count; i++) {
+        layouts.data[i]->Save();
     }
 }
 
 inline void ZoneMaster::ToggleLayoutEdit(void) {
-    for (int i = 0; i < layouts.a.a.count; i++) {
-        layouts.a.a.data[i]->ToggleEdit();
+    for (int i = 0; i < layouts.count; i++) {
+        layouts.data[i]->ToggleEdit();
     }
 }
 

@@ -3,7 +3,7 @@
 
 #include <types.h>
 #include "game/math_types.h"
-#include "game/common.h"  // ValVec3, PlainValMatrix (the camera frame: rotation rows + position)
+#include "game/common.h"  // ValVec3, ValMatrix (the camera frame: rotation rows + position)
 
 // The camera frame and motion recorded for one racer.
 struct CameraRacerSlot {

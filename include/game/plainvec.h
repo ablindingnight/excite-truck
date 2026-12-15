@@ -16,7 +16,7 @@ typedef ValVec3 BVec;
 typedef ValVec3 VecP;
 
 // A ValVec3 built from three floats.
-struct ValV3 : ValVec3 {
+struct ValV3 : RVec3 {
     ValV3(void) {}
     ValV3(f32 x_, f32 y_, f32 z_) {
         x = x_;

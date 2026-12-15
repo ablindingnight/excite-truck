@@ -255,11 +255,11 @@ static inline ValPoint Lerp2(const ValPoint& a, const ValPoint& b, f32 f) {
 }
 
 static inline UIContext* MakeObj(ValPoint position, f32 scale, f32 alpha) {
-    UIXform pose;
-    pose.translation.y = position.y;
-    pose.translation.x = position.x;
-    pose.translation.z = 0.0f;
-    pose.basis.Identity();
+    ValMatrix pose;
+    pose.pos.y = position.y;
+    pose.pos.x = position.x;
+    pose.pos.z = 0.0f;
+    pose.rot.Identity();
     UIContext* context = CreateUIContext(&pose, alpha);
     context->scale = scale;
     return context;

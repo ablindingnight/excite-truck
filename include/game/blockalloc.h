@@ -1,0 +1,84 @@
+#ifndef GAME_BLOCKALLOC_H
+#define GAME_BLOCKALLOC_H
+// Lists that grow by fixed blocks taken from a common pool, refilled every frame or track (xlobj, objplace).
+// Names unproven; "buffer_list[]" is the retail tag of the pool's storage.
+#include "game/simplearray.h"
+#include "game/safedelete.h"
+
+template <class T>
+struct Block : SimpleArray<T> {
+    void Init(T* d, int n) {
+        this->data = d;
+        this->cap = n;
+        this->count = 0;
+    }
+    void Reset(void) {
+        this->count = 0;
+        next = 0;
+    }
+    // The next n elements.
+    T* Take(int n = 1) {
+        T* p = &this->data[this->count];
+        this->count += n;
+        return p;
+    }
+    Block* next;  // offset 0xC
+};
+
+// N elements per block.
+template <class T, int N>
+struct BlockAllocator {
+    BlockAllocator(int n) : blocks(n) {
+        buffer = new ("buffer_list[]") T[blocks.cap * N];
+        for (int i = 0; i < blocks.cap; i++) {
+            blocks.Add()->Init(&buffer[i * N], N);
+        }
+        blocks.count = 0;
+    }
+    ~BlockAllocator(void) { SafeDeleteArray(buffer); }
+    Block<T>* Alloc(void) {
+        Block<T>* block = 0;
+        if (blocks.HasRoom()) {
+            block = blocks.Add();
+            block->Reset();
+        }
+        return block;
+    }
+
+    T* buffer;                            // offset 0x0
+    DynamicSimpleArray<Block<T> > blocks;  // offset 0x4
+};
+
+template <class T, int N>
+struct BlockList {
+    void Clear(void) { head = tail = 0; }
+    void Append(Block<T>* block) {
+        if (!head) {
+            head = block;
+        }
+        if (tail) {
+            tail->next = block;
+        }
+        tail = block;
+        block->next = 0;
+    }
+    // The next free element, or 0 when the pool is used up.
+    T* Add(BlockAllocator<T, N>* pool) {
+        T* slot = 0;
+        if (tail == 0 || !tail->HasRoom()) {
+            Block<T>* block = pool->Alloc();
+            if (block) {
+                Append(block);
+                slot = tail->Take();
+            }
+        } else {
+            slot = tail->Take();
+        }
+        return slot;
+    }
+
+    Block<T>* head;  // offset 0x0
+    Block<T>* tail;  // offset 0x4
+};
+
+#endif

@@ -6,12 +6,11 @@
 // unproven apart from the mangled CarModel/PlayerCarModel/Gauge.
 #include "game/common.h"
 #include "game/animobj.h"
-#include "game/vecmatrix.h"
 
 struct Racer;
 struct CarDef;
 struct Joint;
-struct CarDrawView;
+struct CarDrawState;
 struct CarRes;
 struct AnimSlot;
 
@@ -69,7 +68,7 @@ public:
     virtual void Set(const AnimSlot* s);
     virtual void vf24(void);
 
-    CarDrawView* car;          // offset 0x3C
+    CarDrawState* car;          // offset 0x3C
     s32 index;              // offset 0x40
     s32 lodModels[16];      // offset 0x44
     s32 drawModels[16];     // offset 0x84
@@ -109,7 +108,7 @@ public:
     s32 xrayBones;          // offset 0x494
     u32 suspGroup;          // offset 0x498
     u32 xrayMask;           // offset 0x49C
-    VecMatrix scaled;           // offset 0x4A0
+    ValMatrix scaled;           // offset 0x4A0
     f32 scale;              // offset 0x4D0
     void* wheels[4];        // offset 0x4D4
 };
@@ -125,6 +124,6 @@ public:
 extern CarModel* gCarModels[8];  // the race's cars
 
 // Car i's model, or 0 past the last one. Helper name unproven
-inline CarModel* CarAt(u32 i) { return i < 8 ? gCarModels[i] : 0; }
+inline CarModel* CarAt(int i) { return (u32)i < 8 ? gCarModels[i] : 0; }
 
 #endif

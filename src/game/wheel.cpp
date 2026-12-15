@@ -46,7 +46,7 @@ struct WheelDesc {
 
 // The wheel's render state, written at its offset in the frame buffer.
 struct WheelPose {
-    RMtx mtx;   // offset 0x0
+    ValMatrix mtx;   // offset 0x0
     s16 hint;   // offset 0x30
     s32 car;    // offset 0x34
     s32 index;  // offset 0x38
@@ -60,7 +60,7 @@ s32 gLooseWheelCount;  // wheels in the pool
 s32 gNextLooseWheel;  // next wheel to throw
 Wheel* gLooseWheels[16];
 
-extern "C" void InitLooseWheel(Wheel* wheel, const RMtx* pose, const RVec3* linear_velocity, const RVec3* angular_velocity, const s16* hint);
+extern "C" void InitLooseWheel(Wheel* wheel, const ValMatrix* pose, const RVec3* linear_velocity, const RVec3* angular_velocity, const s16* hint);
 
 extern "C" {
 
@@ -71,7 +71,7 @@ void ResetLooseWheels(void) {
 
 void ClearLooseWheels(void) { gLooseWheelCount = 0; }
 
-void SpawnLooseWheel(int car, int index, const RMtx* pose, const RVec3* linear_velocity, const RVec3* angular_velocity) {
+void SpawnLooseWheel(int car, int index, const ValMatrix* pose, const RVec3* linear_velocity, const RVec3* angular_velocity) {
     if (gLooseWheelCount >= 1) {
         Wheel* w = gLooseWheels[gNextLooseWheel];
         CarBody* c = GetRaceCarRec(car);
@@ -216,7 +216,7 @@ void Wheel::Update(void) {
     }
 }
 
-extern "C" void InitLooseWheel(Wheel* wheel, const RMtx* pose, const RVec3* linear_velocity, const RVec3* angular_velocity, const s16* hint) {
+extern "C" void InitLooseWheel(Wheel* wheel, const ValMatrix* pose, const RVec3* linear_velocity, const RVec3* angular_velocity, const s16* hint) {
     wheel->mtx = *pose;
     wheel->CollVolume::Transform();
     wheel->vel = *linear_velocity;

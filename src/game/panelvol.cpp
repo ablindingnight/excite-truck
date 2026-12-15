@@ -34,7 +34,7 @@ class CollShape;
 
 // The render state, written at the body's offset in the frame buffer.
 struct PanelPose {
-    RMtx mtx;   // offset 0x0
+    ValMatrix mtx;   // offset 0x0
     s16 hint;   // offset 0x30
     s32 model;  // offset 0x34
     s32 part;   // offset 0x38
@@ -67,7 +67,7 @@ public:
     s32 e0b;       // offset 0x224
     s32 e1a;       // offset 0x228
     s32 e1b;       // offset 0x22C
-    RMtx rest;     // offset 0x230: the body relative to the corner frame
+    ValMatrix rest;     // offset 0x230: the body relative to the corner frame
     RVec3 pos;     // offset 0x260
     RVec3 dir;     // offset 0x26C
 };
@@ -87,7 +87,7 @@ struct PanelEdge {
 
 struct PanelLink {
     s32 id;
-    const RMtx* mtx;
+    const ValMatrix* mtx;
     s32 c;
 };
 
@@ -118,7 +118,7 @@ static inline f32 PanelShapeRadius() { return kPanelShapeRadius; }
 
 extern "C" {
 inline f32 SquareFloat(f32 x) { return x * x; }
-void SetRMtxIdentity(RMtx* m);
+void SetRMtxIdentity(ValMatrix* m);
 
 void* CreatePSysObj(int verts, int edges, int links);
 void DeletePSysObj(void* sys);
@@ -195,7 +195,7 @@ inline void UpdateSphereCenter(CollShape* shape, const RVec3* center) {
     }
 }
 
-inline void MoveFrameLocal(RMtx* m, const RVec3* v) {
+inline void MoveFrameLocal(ValMatrix* m, const RVec3* v) {
     RVec3 t;
     MulVec(&t, v, &m->rot.x);
     m->pos.x = m->pos.x + t.x;
@@ -203,7 +203,7 @@ inline void MoveFrameLocal(RMtx* m, const RVec3* v) {
     m->pos.z = m->pos.z + t.z;
 }
 
-inline void SetCollVolumeMatrix(CollVolume* volume, const RMtx* m) {
+inline void SetCollVolumeMatrix(CollVolume* volume, const ValMatrix* m) {
     volume->mtx = *m;
     volume->Transform();
 }
@@ -216,18 +216,18 @@ inline void OrthonormalizeMatrix(Mat3* m) { Orthonormalize(m); }
 
 inline void ResetMat3Scale(Mat3* m) { m->SetScale(1.0f); }
 
-inline void MulRigidMtx(RMtx* out, const RMtx* a, const RMtx* b) {
+inline void MulRigidMtx(ValMatrix* out, const ValMatrix* a, const ValMatrix* b) {
     TransformPointByMtx(&out->pos, a->pos, b);
     Mat3Mul(&out->rot, &a->rot, &b->rot);
 }
 
-inline void CalculatePanelMatrix(PanelVol* panel, RMtx* out, const RVec3* pts) {
-    RMtx m;
+inline void CalculatePanelMatrix(PanelVol* panel, ValMatrix* out, const RVec3* pts) {
+    ValMatrix m;
     m.pos = pts[panel->org];
-    SubtractVec3(&m.rot.x, &pts[panel->e0b], &pts[panel->e0a]);
-    SubtractVec3(&m.rot.y, &pts[panel->e1b], &pts[panel->e1a]);
+    SubtractVec3(&m.rot.x, pts[panel->e0b], pts[panel->e0a]);
+    SubtractVec3(&m.rot.y, pts[panel->e1b], pts[panel->e1a]);
     CalculateVectorCrossProduct(&m.rot.z, &m.rot.x, &m.rot.y);
-    if (GetVec3SquaredLength(&m.rot.z) > SquareFloat(0.01f)) {
+    if (GetVec3SquaredLength(m.rot.z) > SquareFloat(0.01f)) {
         OrthonormalizeMatrix(&m.rot);
     } else {
         ResetMat3Scale(&m.rot);
@@ -236,11 +236,11 @@ inline void CalculatePanelMatrix(PanelVol* panel, RMtx* out, const RVec3* pts) {
 }
 
 // out = a relative to b: a's basis times b's transposed basis, and a's position in b's frame.
-inline void CalculateRelativeTransform(RMtx* out, const RMtx* a, const RMtx* b) {
+inline void CalculateRelativeTransform(ValMatrix* out, const ValMatrix* a, const ValMatrix* b) {
     RMat33 t = b->rot;
     t.Transpose();
     MultiplyMat3(&out->rot, &a->rot, &t);
-    InverseTransformPoint(&out->pos, &a->pos, b);
+    InverseTransformPoint(&out->pos, a->pos, b);
 }
 
 inline const RVec3* GetBodyAngVel(RigidBody* car) { return &car->avel; }
@@ -254,12 +254,12 @@ static inline void SetupPanel(PanelVol* panel, RigidBody* car, s32 part, const R
     panel->car = fn_801C0168(panel->owner);
     SetCollVolumeOffset(panel, off);
     RVec3 neg;
-    ScaleVector(&neg, off, -1.0f);
+    ScaleVector(&neg, *off, -1.0f);
     CollShape* shape = GetCollVolumeShape(panel, 0);
     if (shape && GetCollisionShapeType(shape) == 'SPHR') {
         UpdateSphereCenter(shape, &neg);
     }
-    RMtx m = *car->World();
+    ValMatrix m = *car->World();
     MoveFrameLocal(&m, &neg);
     SetCollVolumeMatrix(panel, &m);
     panel->vel.Set(0.0f, 0.0f, 0.0f);
@@ -271,8 +271,8 @@ static inline void SetupPanel(PanelVol* panel, RigidBody* car, s32 part, const R
     };
     RVec3 a;
     RVec3 b;
-    AddVec3(&a, lo, off);
-    AddVec3(&b, hi, off);
+    AddVec3(&a, *lo, *off);
+    AddVec3(&b, *hi, *off);
     panel->org = 0;
     panel->e0a = 0;
     panel->e0b = 1;
@@ -298,7 +298,7 @@ static inline void SetupPanel(PanelVol* panel, RigidBody* car, s32 part, const R
     for (int k = 0; k < 4; k++) {
         pts[k] = verts[k].p;
     }
-    RMtx frame;
+    ValMatrix frame;
     CalculatePanelMatrix(panel, &frame, pts);
     CalculateRelativeTransform(&panel->rest, &m, &frame);
     PanelLink links[2];
@@ -309,7 +309,7 @@ static inline void SetupPanel(PanelVol* panel, RigidBody* car, s32 part, const R
     }
     InitPSys(panel->strip, 4, verts, 6, edges, n, links);
     av = GetBodyAngVel(car);
-    const RMtx* cm = ((RaceCarRec*)car)->Mtx();
+    const ValMatrix* cm = ((RaceCarRec*)car)->Mtx();
     SetPanelVelocity(panel->strip, car->Vel(), &cm->pos, av);
 }
 
@@ -392,7 +392,7 @@ void PanelVol::Reset(void) {
         model = -1;
     }
     RigidBody::Reset();
-    RMtx m;
+    ValMatrix m;
     m.rot.Identity();
     m.pos.x = 0.0f;
     m.pos.z = 0.0f;
@@ -456,7 +456,7 @@ void PanelVol::Update(void) {
         b.y += 0.2f;
 
     }
-    RMtx w;
+    ValMatrix w;
     CalculatePanelMatrix(this, &w, pts);
     mtx = w;
     Transform();

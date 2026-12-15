@@ -4,6 +4,7 @@
 // texture-environment presets, region screenshots, visibility (z peek) tests and a couple of debug
 // helpers. Names are guesses apart from the strings.
 // Talks to: kernel, drsurf, drtex, tevbink, discerr; called by mrender and vidsetup.
+#include "game/valmatrix_mul.h"
 #include "game/matrixutil.h"
 #include <stdio.h>
 
@@ -39,7 +40,6 @@
 #include <revolution/VI/vi.h>
 #include "game/math_types.h"
 #include "game/plainvec.h"
-#include "game/pvec3a.h"
 #include "macros.h"
 #include "game/mathutil.h"
 #include "game/byteswap.h"
@@ -100,7 +100,6 @@ void ConfigureRenderPipeline(void);
 void ResetTevSwap012AndIndirect(void);
 void ConfigureTextureAndTevStages(void);
 void ResetTevSwapAndIndirect(void);
-void TransformPointByMtx(V3* out, const V3* in, const PlainValMatrix* m);
 void SetupCameraOrientation(void* out, const V3* a, const V3* b);
 
 extern GXRenderModeObj GXNtsc480IntDf;
@@ -179,18 +178,19 @@ struct Fog {
     u8 pad1D[3];
 };
 
-struct LightColors {
-    GXColor color;
-    GXColor amb;
-    u8 alpha;
+// The light as AddLightSet saves it, copied as one. Name unproven.
+struct LightState {
+    GXColor color;  // offset 0x0
+    GXColor amb;    // offset 0x4
+    u8 alpha;       // offset 0x8
+    V3 dir;         // offset 0xC
+    f32 scale;      // offset 0x18
 };
 
 // Unit-local (port ODR: other units define a different Light).
 namespace {
 struct Light {
-    LightColors colors;  // offset 0x0
-    V3 dir;         // offset 0xC
-    f32 scale;      // offset 0x18
+    LightState state;  // offset 0x0
     GXLightObj obj; // offset 0x1C
     u8 dirty;       // offset 0x5C
     u8 pad5D[3];
@@ -199,10 +199,8 @@ struct Light {
 
 struct GXLightSet {
     GXLightSet(void);
-    PlainValMatrix view;      // offset 0x0
-    LightColors colors;  // offset 0x30
-    V3 dir;         // offset 0x3C
-    f32 scale;      // offset 0x48
+    ValMatrix view;      // offset 0x0
+    LightState light;    // offset 0x30
 };
 
 struct ShotBuf {
@@ -246,8 +244,8 @@ extern volatile u8 gGxFrameInProgress;
 extern u32 gBoneWords[4];
 
 f32 gGxPositionMatrix[4][4];      // loaded position matrix
-PlainValMatrix gGxModelMatrix;           // view
-PlainValMatrix gGxCamera;           // camera
+ValMatrix gGxModelMatrix;           // view
+ValMatrix gGxCamera;           // camera
 V3 gGxCameraSide;             // camera side axis
 TexState gGxTexState;
 Capture gGxBlink;
@@ -287,7 +285,7 @@ extern s32 __float_epsilon[];  // FLT_EPSILON
 
 PointLight gGxPointLights[7];
 GXLightObj gGxLightObjs[7];
-PlainValMatrix gGxInverseCamera;
+ValMatrix gGxInverseCamera;
 s64 gDrawSyncTime;   // draw sync time
 u8 gScreenshotRaw;
 u8 gGxResetCurrentMtx;
@@ -713,7 +711,7 @@ void SetGxTevAlpha(f32 a);
 void SetGxLightDirection(const V3* dir, f32 scale);
 void SetGxViewport(s32 x, s32 y, s32 w, s32 h);
 void SetGxProjection(f32 n, f32 f, f32 fovy, f32 zoom);
-void SetGxCamera(const PlainValMatrix* cam);
+void SetGxCamera(const ValMatrix* cam);
 
 void InitializeGraphicsContext(void) {
     EnableGpHangMetrics();
@@ -759,7 +757,7 @@ void InitializeGraphicsContext(void) {
     SetGxLightDirection(&dir, 1.0f);
     SetGxViewport(0, 0, gScreenWidth, gScreenHeight);
     SetGxProjection(0.5f, 1000.0f, 1.5707964f, 1.0f);
-    PlainValMatrix cam;
+    ValMatrix cam;
     cam.Identity();
     SetGxCamera(&cam);
     UseGxLightSet(0);
@@ -939,33 +937,33 @@ void SetGxTevAlpha(f32 a) {
     GXColor c;
     c.r = c.g = c.b = 0xFF;
     c.a = (int)x;
-    gGxLight.colors.alpha = c.a;
+    gGxLight.state.alpha = c.a;
     gGxLight.dirty = 1;
     GXSetTevColor((GXTevRegID)1, (GXColor)c);
     gGxTexState.dirty = 1;
 }
 
 void SetGxAmbientColor(u8 r, u8 g, u8 b) {
-    gGxLight.colors.amb.r = r;
-    gGxLight.colors.amb.g = g;
-    gGxLight.colors.amb.b = b;
-    gGxLight.colors.amb.a = 0xFF;
+    gGxLight.state.amb.r = r;
+    gGxLight.state.amb.g = g;
+    gGxLight.state.amb.b = b;
+    gGxLight.state.amb.a = 0xFF;
     gGxLight.dirty = 1;
 }
 
 void SetGxLightColor(u8 r, u8 g, u8 b) {
-    gGxLight.colors.color.r = r;
-    gGxLight.colors.color.g = g;
-    gGxLight.colors.color.b = b;
-    gGxLight.colors.color.a = 0;
+    gGxLight.state.color.r = r;
+    gGxLight.state.color.g = g;
+    gGxLight.state.color.b = b;
+    gGxLight.state.color.a = 0;
     gGxLight.dirty = 1;
 }
 
 void SetGxLightDirection(const V3* dir, f32 scale) {
-    gGxLight.dir.x = dir->x;
-    gGxLight.dir.y = dir->y;
-    gGxLight.dir.z = dir->z;
-    gGxLight.scale = scale;
+    gGxLight.state.dir.x = dir->x;
+    gGxLight.state.dir.y = dir->y;
+    gGxLight.state.dir.z = dir->z;
+    gGxLight.state.scale = scale;
     gGxLight.dirty = 1;
 }
 
@@ -1006,14 +1004,14 @@ void SetGxProjection(f32 n, f32 f, f32 fovy, f32 zoom) {
     gGxFog.dirty = 1;
 }
 
-void SetGxCamera(const PlainValMatrix* cam) {
+void SetGxCamera(const ValMatrix* cam) {
     ProcessDeformQueues();
     gGxCamera = *cam;
     V3 up;
     up.x = 0.0f;
     up.y = 1.0f;
     up.z = 0.0f;
-    PSVECCrossProduct(&up, &cam->basis.z, &gGxCameraSide);
+    PSVECCrossProduct(&up, &cam->rot.z, &gGxCameraSide);
     f32 mag = PSVECMag(&gGxCameraSide);
     mag = mag > 0.05f ? mag : 0.05f;
     f32 inv = 1.0f / mag;
@@ -1025,7 +1023,7 @@ void SetGxCamera(const PlainValMatrix* cam) {
 
 void SetGxAmbientMap(GXTex* p) { gGxAmbientMap = p; }
 
-s32 AddLightSet(const PlainValMatrix* view) {
+s32 AddLightSet(const ValMatrix* view) {
     s32 n = gGxLightSetCount;
     if (n >= 0x800) {
         return 0;
@@ -1033,9 +1031,7 @@ s32 AddLightSet(const PlainValMatrix* view) {
     GXLightSet* s = &gGxLightSets[n];
     gGxLightSetCount = n + 1;
     s->view = *view;
-    s->colors = gGxLight.colors;
-    *(PVec3A*)&s->dir = *(const PVec3A*)&gGxLight.dir;
-    s->scale = gGxLight.scale;
+    s->light = gGxLight.state;
     return n + 1;
 }
 
@@ -1047,12 +1043,10 @@ void UseGxLightSet(u32 set) {
         GXLightSet* s = &gGxLightSets[set - 1];
         gGxModelMatrix = s->view;
         gGxModelViewDirty = 1;
-        gGxLight.colors = s->colors;
-        *(PVec3A*)&gGxLight.dir = *(const PVec3A*)&s->dir;
-        gGxLight.scale = s->scale;
+        gGxLight.state = s->light;
         gGxLight.dirty = 1;
     } else {
-        PlainValMatrix m;
+        ValMatrix m;
         m.Identity();
         gGxModelMatrix = m;
         gGxModelViewDirty = 1;
@@ -1240,19 +1234,19 @@ void CopyDisplayToFrameBuffer(void) {
     DirtyAllGxState();
 }
 
-void ConvertMatrixToOpenGLFormat(f32 out[3][4], const PlainValMatrix* m) {
-    out[0][0] = m->basis.x.x;
-    out[1][0] = m->basis.x.y;
-    out[2][0] = -m->basis.x.z;
-    out[0][1] = m->basis.y.x;
-    out[1][1] = m->basis.y.y;
-    out[2][1] = -m->basis.y.z;
-    out[0][2] = m->basis.z.x;
-    out[1][2] = m->basis.z.y;
-    out[2][2] = -m->basis.z.z;
-    out[0][3] = m->origin.x;
-    out[1][3] = m->origin.y;
-    out[2][3] = -m->origin.z;
+void ConvertMatrixToOpenGLFormat(f32 out[3][4], const ValMatrix* m) {
+    out[0][0] = m->rot.x.x;
+    out[1][0] = m->rot.x.y;
+    out[2][0] = -m->rot.x.z;
+    out[0][1] = m->rot.y.x;
+    out[1][1] = m->rot.y.y;
+    out[2][1] = -m->rot.y.z;
+    out[0][2] = m->rot.z.x;
+    out[1][2] = m->rot.z.y;
+    out[2][2] = -m->rot.z.z;
+    out[0][3] = m->pos.x;
+    out[1][3] = m->pos.y;
+    out[2][3] = -m->pos.z;
 }
 
 void SetAlphaPassState(int pass) {
@@ -1362,14 +1356,14 @@ void UpdateRenderState(void) {
         GXColor w = CreateGXColor(0xFF, 0xFF, 0xFF, 0xFF);
         GXColor k = CreateGXColor(0, 0, 0, 0xFF);
         V3 p;
-        TScale(&p, &gGxLight.dir, -1048576.0f);
+        TScale(&p, &gGxLight.state.dir, -1048576.0f);
         GXInitLightPos((GXLightObj*)&gGxLight.obj, p.x, p.y, -p.z);
-        GXInitLightColor((GXLightObj*)&gGxLight.obj, (GXColor)(ScaleColor(gGxLight.colors.color, gGxLight.scale)));
+        GXInitLightColor((GXLightObj*)&gGxLight.obj, (GXColor)(ScaleColor(gGxLight.state.color, gGxLight.state.scale)));
         GXInitLightDistAttn((GXLightObj*)&gGxLight.obj, 1.0f, 1.0f, (GXDistAttnFn)0);
         GXLoadLightObjImm((const GXLightObj*)&gGxLight.obj, (GXLightID)1);
         GXSetChanMatColor((GXChannelID)0, (GXColor)w);
-        GXSetChanMatColor((GXChannelID)2, (GXColor)(CreateGXColor(0, 0, 0, gGxLight.colors.alpha)));
-        GXSetChanAmbColor((GXChannelID)0, (GXColor)gGxLight.colors.amb);
+        GXSetChanMatColor((GXChannelID)2, (GXColor)(CreateGXColor(0, 0, 0, gGxLight.state.alpha)));
+        GXSetChanAmbColor((GXChannelID)0, (GXColor)gGxLight.state.amb);
         GXSetChanAmbColor((GXChannelID)2, (GXColor)k);
     }
     if (gGxLightingOn != gGxAppliedLighting || gGxLightingDirty) {
@@ -1453,9 +1447,9 @@ void SetupLightWithDirection(GXLightObj* l, const V3* pos, const V3* cam, GXColo
 
 void SetupGxLights(void) {
     V3 d;
-    d.x = gGxModelMatrix.origin.x - gGxCamera.origin.x;
-    d.y = gGxModelMatrix.origin.y - gGxCamera.origin.y;
-    d.z = gGxModelMatrix.origin.z - gGxCamera.origin.z;
+    d.x = gGxModelMatrix.pos.x - gGxCamera.pos.x;
+    d.y = gGxModelMatrix.pos.y - gGxCamera.pos.y;
+    d.z = gGxModelMatrix.pos.z - gGxCamera.pos.z;
     f32 mag = PSVECMag(&d);
     mag = mag > 0.001f ? mag : 0.001f;
     f32 inv = 1.0f / mag;
@@ -1473,7 +1467,7 @@ void SetupGxLights(void) {
         }
         gGxLightCount = gGxPointLightCount;
     } else {
-        SetupLightWithDirection(gGxLightObjs, &d, &gGxLight.dir, ScaleColor(gGxLight.colors.color, gGxLight.scale), 64.0f);
+        SetupLightWithDirection(gGxLightObjs, &d, &gGxLight.state.dir, ScaleColor(gGxLight.state.color, gGxLight.state.scale), 64.0f);
         gGxLightCount++;
     }
     u32 mask = 0;
@@ -1492,9 +1486,9 @@ void SetupGxLights(void) {
 
 void LoadVerticalTexMatrix(void) {
     f32 m[2][4] = {{0.0f, 0.0f, 0.0f, 0.5f}, {0.0f, 0.0f, 0.0f, 0.5f}};
-    m[0][0] = 0.5f * -gGxModelMatrix.basis.x.y;
-    m[0][1] = 0.5f * -gGxModelMatrix.basis.y.y;
-    m[0][2] = 0.5f * -gGxModelMatrix.basis.z.y;
+    m[0][0] = 0.5f * -gGxModelMatrix.rot.x.y;
+    m[0][1] = 0.5f * -gGxModelMatrix.rot.y.y;
+    m[0][2] = 0.5f * -gGxModelMatrix.rot.z.y;
     GXLoadTexMtxImm((const f32 (*)[4])(m), (u32)0x21, (GXMtxType)1);
 }
 
@@ -1514,21 +1508,13 @@ static inline void MulVecT(V3* out, const V3* in, const Mat3* const& m) {
     }
 }
 
-static inline void Invert(PlainValMatrix* out, const PlainValMatrix* m) {
-    out->basis = m->basis;
-    f32 t = out->basis.x.y;
-    out->basis.x.y = out->basis.y.x;
-    out->basis.y.x = t;
-    t = out->basis.x.z;
-    out->basis.x.z = out->basis.z.x;
-    out->basis.z.x = t;
-    t = out->basis.y.z;
-    out->basis.y.z = out->basis.z.y;
-    out->basis.z.y = t;
-    MulVecT(&out->origin, &m->origin, &m->Mat());
-    out->origin.x *= -1.0f;
-    out->origin.y *= -1.0f;
-    out->origin.z *= -1.0f;
+static inline void Invert(ValMatrix* out, const ValMatrix* m) {
+    out->rot = m->rot;
+    out->rot.Transpose();
+    MulVecT(&out->pos, &m->pos, &m->Mat());
+    out->pos.x *= -1.0f;
+    out->pos.y *= -1.0f;
+    out->pos.z *= -1.0f;
 }
 
 void UpdateModelViewMatrix(void) {
@@ -1536,11 +1522,10 @@ void UpdateModelViewMatrix(void) {
         return;
     }
     gGxModelViewDirty = 0;
-    PlainValMatrix inv;
+    ValMatrix inv;
     Invert(&inv, &gGxCamera);
-    PlainValMatrix w;
-    TransformPointByMtx(&w.origin, &gGxModelMatrix.origin, &inv);
-    Mat3Mul(&w.basis, &gGxModelMatrix.basis, &inv.basis);
+    ValMatrix w;
+    MulPose(&w, &gGxModelMatrix, &inv);
     ConvertMatrixToOpenGLFormat(gGxPositionMatrix, &w);
     GXLoadPosMtxImm((const f32 (*)[4])(gGxPositionMatrix), (u32)0);
     if (gGxResetCurrentMtx) {
@@ -1552,17 +1537,16 @@ void UpdateModelViewMatrix(void) {
     case 3: {
         // Projected texture: express the model frame in the projector's look-at frame.
         f32 b[3][4];
-        PlainValMatrix look;
-        PlainValMatrix li;
-        PlainValMatrix lw;
+        ValMatrix look;
+        ValMatrix li;
+        ValMatrix lw;
         f32 m[3][4];
         f32 t[3][4];
         f32 s[3][4];
         f32 st[3][4];
-        SetupCameraOrientation(&look, &gGxCamera.origin, &gGxModelMatrix.origin);
+        SetupCameraOrientation(&look, &gGxCamera.pos, &gGxModelMatrix.pos);
         Invert(&li, &look);
-        TransformPointByMtx(&lw.origin, &gGxModelMatrix.origin, &li);
-        Mat3Mul(&lw.basis, &gGxModelMatrix.basis, &li.basis);
+        MulPose(&lw, &gGxModelMatrix, &li);
         ConvertMatrixToOpenGLFormat(m, &lw);
         PSMTXInvXpose((const f32 (*)[4])(m), (f32 (*)[4])(b));
         PSMTXScale((f32 (*)[4])(s), 0.5f, -0.5f, 0.0f);
@@ -1574,17 +1558,8 @@ void UpdateModelViewMatrix(void) {
     }
     case 1:
     case 5: {
-        Mat3 rotv = gGxModelMatrix.basis;
-        f32 xy, yz, xz;
-        xy = rotv.x.y;
-        rotv.x.y = rotv.y.x;
-        rotv.y.x = xy;
-        xz = rotv.x.z;
-        rotv.x.z = rotv.z.x;
-        rotv.z.x = xz;
-        yz = rotv.y.z;
-        rotv.y.z = rotv.z.y;
-        rotv.z.y = yz;
+        Mat3 rotv = gGxModelMatrix.rot;
+        rotv.Transpose();
         f32 m[2][4] = {{0.0f, 0.0f, 0.0f, 0.5f}, {0.0f, 0.0f, 0.0f, 0.5f}};
         m[0][0] = 0.5f * rotv.x.x;
         m[0][1] = 0.5f * rotv.x.y;
@@ -1613,8 +1588,8 @@ void DrawGxClearQuad(void) {
         return;
     }
     UpdateViewportSettings();
-    PlainValMatrix id;
-    PlainValMatrix* const identity = &id;
+    ValMatrix id;
+    ValMatrix* const identity = &id;
     identity->Identity();
     f32 pm[3][4];
     ConvertMatrixToOpenGLFormat(pm, identity);
@@ -1712,7 +1687,7 @@ void SetupTextureEffectStages(void) {
             in[0] = 4;
             n = 1;
         }
-        if (gGxLight.colors.alpha < 0xFF) {
+        if (gGxLight.state.alpha < 0xFF) {
             in[n++] = 1;
         }
         if (!gGxLightingOn && n < 2) {
@@ -1820,44 +1795,34 @@ void ApplyGxTexState(void) {
     UpdateModelViewMatrix();
 }
 
-V3* GetGxLightDir(void) { return &gGxLight.dir; }
+V3* GetGxLightDir(void) { return &gGxLight.state.dir; }
 
 GXRenderModeObj* GetGxRenderMode(void) { return gRenderMode; }
 
 void InvertCameraMatrix(void) {
-    const PlainValMatrix* m = &gGxCamera;
-    PlainValMatrix* out = &gGxInverseCamera;
-    out->basis = m->basis;
-    f32 xy, yz, xz;
-    xy = out->basis.x.y;
-    out->basis.x.y = out->basis.y.x;
-    out->basis.y.x = xy;
-    xz = out->basis.x.z;
-    out->basis.x.z = out->basis.z.x;
-    out->basis.z.x = xz;
-    yz = out->basis.y.z;
-    out->basis.y.z = out->basis.z.y;
-    out->basis.z.y = yz;
-    MulVecT(&out->origin, &m->origin, &m->Mat());
-    out->origin.x *= -1.0f;
-    out->origin.y *= -1.0f;
-    out->origin.z *= -1.0f;
+    const ValMatrix* m = &gGxCamera;
+    ValMatrix* out = &gGxInverseCamera;
+    out->rot = m->rot;
+    out->rot.Transpose();
+    MulVecT(&out->pos, &m->pos, &m->Mat());
+    out->pos.x *= -1.0f;
+    out->pos.y *= -1.0f;
+    out->pos.z *= -1.0f;
     GXSetCurrentMtx((u32)0);
 }
 
-void LoadGxPositionMatrix(const PlainValMatrix* m, int slot) {
+void LoadGxPositionMatrix(const ValMatrix* m, int slot) {
     if (slot == 0) {
         gGxModelViewDirty = 1;
         gGxLightSet = -1;
     }
-    PlainValMatrix t;
-    TransformPointByMtx(&t.origin, &m->origin, &gGxInverseCamera);
-    Mat3Mul(&t.basis, &m->basis, &gGxInverseCamera.basis);
+    ValMatrix t;
+    MulPose(&t, m, &gGxInverseCamera);
     ConvertMatrixToOpenGLFormat(gGxPositionMatrix, &t);
     GXLoadPosMtxImm((const f32 (*)[4])(gGxPositionMatrix), (u32)(slot * 3));
 }
 
-void LoadGxPosMtx0(const PlainValMatrix* m) { LoadGxPositionMatrix(m, 0); }
+void LoadGxPosMtx0(const ValMatrix* m) { LoadGxPositionMatrix(m, 0); }
 
 u16* GetFramebuffer(s32* w, s32* h) {
     GXDrawDone();
@@ -1966,8 +1931,8 @@ void ResetGxState(void) {
 }
 
 void DrawFullScreenQuad(void) {
-    PlainValMatrix id;
-    PlainValMatrix* const identity = &id;
+    ValMatrix id;
+    ValMatrix* const identity = &id;
     identity->Identity();
     f32 pm[3][4];
     ConvertMatrixToOpenGLFormat(pm, identity);

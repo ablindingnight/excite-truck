@@ -6,7 +6,7 @@
 
 // Heading of the frame's forward axis in the ground plane.
 inline f32 Heading(const ValMatrix& frame) {
-    return Atan2F(frame.basis.z.x, frame.basis.z.z);
+    return Atan2F(frame.rot.z.x, frame.rot.z.z);
 }
 
 #endif

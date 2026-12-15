@@ -90,7 +90,7 @@ int fn_801B53E4(CollShape* shape) {
 }
 
 void GetBoxEndsOnGround(CollShape* shape, RVec3* a, RVec3* b) {
-    const RMtx* m = shape->frame;
+    const ValMatrix* m = shape->frame;
     f32 h = ((BoxShape*)shape)->half.z;
     a->x = m->pos.x + m->rot.z.x * h;
     a->y = m->pos.y + m->rot.z.y * h;

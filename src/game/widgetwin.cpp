@@ -4,6 +4,7 @@
 // runs it until it reports a result and fades it out again. Names are guesses apart from the strings.
 // RunWindow is the modal loop. Talks to: window, uianime, mrender, uidraw, eventq, keybd.
 #include "game/common.h"
+#include "game/mrender.h"
 #include "game/uiapi.h"
 #include "game/joy.h"
 #include "game/keybd.h"
@@ -51,16 +52,10 @@ class Widget;
 extern "C" {
 
 Window* GetWindowCursor(Window* w);
-void SetupCameraProjection(f32 nearPlane, f32 farPlane, f32 fov);
-void ResetTransformMatrix(UIXform* xform);
-void SetRenderCamera(UIXform* m);
 void DrawImageFrame(Window* w, int a, f32 x, f32 y, f32 z);
 void ProcessWidgetWindowUpdate(void);
 void TickWindowWidgets(Window* w);
 void DrawVisibleWidgets(Window* w);
-void SetRenderClearColor(u32 color);
-void SetRenderViewport(s32 x, s32 y, s32 w, s32 h);
-void ClearRenderScreen(int a);
 void SetUIPulseEnabled(int active);
 void DrawWindowContent(Window* win);
 int PollQueuedEvent(PadPos* p);
@@ -75,12 +70,10 @@ void ProcessWindowInput(Window* win, u16 key);
 void UpdateUIFrameTime(void);
 void UpdateWindowWidgets(Window* win);
 void HandleMemcardAsyncError(void);
-void BeginRenderFrame(void);
 void RenderWidgetWindows(void);
 void DrawWindowCursor(void);
 int UIIsLite(void);
 void fn_80230DA0(void);
-void FinishRenderFrame(void);
 void HideWindowGroup(Window* win, int group, f32 t);
 void ShowWindowGroup(Window* win, int group, f32 t);
 int IsWidgetGroupVisible(Window* win, int group);
@@ -132,18 +125,18 @@ static inline f32 TransformCoordinate(const VecP& in, f32 x, f32 y, f32 z) {
     return in.x * x + in.y * y + in.z * z;
 }
 
-static inline void XformVec(const UIXform* xform, const VecP* in, VecP* out) {
+static inline void XformVec(const ValMatrix* xform, const VecP* in, VecP* out) {
     if (out == in) {
-        f32 x = TransformCoordinate(*in, xform->basis.x.x, xform->basis.y.x, xform->basis.z.x);
-        f32 y = TransformCoordinate(*in, xform->basis.x.y, xform->basis.y.y, xform->basis.z.y);
-        f32 z = TransformCoordinate(*in, xform->basis.x.z, xform->basis.y.z, xform->basis.z.z);
+        f32 x = TransformCoordinate(*in, xform->rot.x.x, xform->rot.y.x, xform->rot.z.x);
+        f32 y = TransformCoordinate(*in, xform->rot.x.y, xform->rot.y.y, xform->rot.z.y);
+        f32 z = TransformCoordinate(*in, xform->rot.x.z, xform->rot.y.z, xform->rot.z.z);
         out->x = x;
         out->y = y;
         out->z = z;
     } else {
-        out->x = TransformCoordinate(*in, xform->basis.x.x, xform->basis.y.x, xform->basis.z.x);
-        out->y = TransformCoordinate(*in, xform->basis.x.y, xform->basis.y.y, xform->basis.z.y);
-        out->z = TransformCoordinate(*in, xform->basis.x.z, xform->basis.y.z, xform->basis.z.z);
+        out->x = TransformCoordinate(*in, xform->rot.x.x, xform->rot.y.x, xform->rot.z.x);
+        out->y = TransformCoordinate(*in, xform->rot.x.y, xform->rot.y.y, xform->rot.z.y);
+        out->z = TransformCoordinate(*in, xform->rot.x.z, xform->rot.y.z, xform->rot.z.z);
     }
 }
 
@@ -157,7 +150,7 @@ extern "C" {
 void DrawWindowCursor(void) {
     Window* w = gActiveWindow ? GetWindowCursor(gActiveWindow) : 0;
     if (w || gDefaultWindowCursor) {
-        UIXform m;
+        ValMatrix m;
         f32 x;
         f32 y;
         SetupCameraProjection(1.0f, 1000.0f, DegToRad(82.5f));
@@ -204,7 +197,7 @@ void RenderWidgetWindows(void) {
     for (int i = 0; i < 16; i++) {
         Window* w = gOpenWindows[i];
         if (w) {
-            UIXform m;
+            ValMatrix m;
             VecP v;
             VecP t;
             SetRenderViewport(0, 0, gScreenWidth, gScreenHeight);
@@ -212,9 +205,9 @@ void RenderWidgetWindows(void) {
             SetupCameraProjection(1.0f, 1000.0f, DegToRad(82.5f));
             v.Set(-(f32)w->x, (f32)w->y, 0.0f);
             XformVec(&m, &v, &t);
-            m.translation.x += t.x;
-            m.translation.y += t.y;
-            m.translation.z += t.z;
+            m.pos.x += t.x;
+            m.pos.y += t.y;
+            m.pos.z += t.z;
             SetRenderCamera(&m);
             SetUIPulseEnabled(w == gActiveWindow);
             DrawWindowContent(w);

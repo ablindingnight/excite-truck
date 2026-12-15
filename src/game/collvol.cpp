@@ -23,7 +23,7 @@ void* operator new(size_t size, const char* tag);
 /* Type shape from the target (one 9-word copy in CollVolume::Update, 2026-11-08); name and the conversion operator are guesses. */
 // The volume description (named as the RigidBody family names it; unproven).
 struct BoxVolDesc : BodyDesc {
-    RMtx mtx;     // offset 0x8
+    ValMatrix mtx;     // offset 0x8
     s32 shape;    // offset 0x38
     RVec3 half;   // offset 0x3C
 };
@@ -106,11 +106,11 @@ static inline f32 Deq(u16 u, f32 lo, f32 hi) { return LerpRange(0.0f, 65535.0f, 
 
 
 
-extern "C" void LerpRMtx(RMtx* out, const RMtx* a, const RMtx* b, f32 t);
+extern "C" void LerpRMtx(ValMatrix* out, const ValMatrix* a, const ValMatrix* b, f32 t);
 
 void CollVolume::ApplyPackets(f32 t, const RPacket* cur, const RPacket* b, s32* cur_size, s32* prev_size) {
-    RMtx cur_frame;
-    RMtx prev_frame;
+    ValMatrix cur_frame;
+    ValMatrix prev_frame;
     RVec3 cur_rotation;
     RVec3 prev_rotation;
     CopyBytes((u8*)&cur_frame.pos, (u8*)&cur->pos, 12);
@@ -230,7 +230,7 @@ void PhobStatic::Init(BodyDesc* d) {
     }
 }
 
-extern "C" void LerpRMtx(RMtx* out, const RMtx* a, const RMtx* b, f32 t) {
+extern "C" void LerpRMtx(ValMatrix* out, const ValMatrix* a, const ValMatrix* b, f32 t) {
     int i;
     f32* o = &out->rot.x.x;
     const f32* p = &a->rot.x.x;

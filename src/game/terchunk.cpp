@@ -24,7 +24,6 @@
 
 extern "C" {
 void DrawModelWithMask(s32 inst, int a);
-void DrawModelMasked(s32 inst, const ValMatrix* mtx, s32 color, int flags);
 s32 fn_802C7A3C(f32 a, f32 b, f32 c);
 void fn_801DCEF0(int a);
 }
@@ -208,17 +207,17 @@ void DrawTerChunks(void) {
         DrawTerrainFarModels();
         return;
     }
-    PlainValMatrix* cam = GetCameraMatrix();
-    int center = FindNearestTerChunk(&cam->origin);
+    ValMatrix* cam = GetCameraMatrix();
+    int center = FindNearestTerChunk(&cam->pos);
     gNearestTerChunks[GetCurrentViewIndex()] = center;
     TerrainChunk* next = &gTerrainChunks[(center + 1) % gTerrainChunkCount];
     ValVec3 v;
-    v.x = next->pos.x - cam->origin.x;
-    v.y = next->pos.y - cam->origin.y;
-    v.z = next->pos.z - cam->origin.z;
-    f32 x = Dot3(v.x, cam->basis.x.x, v.y, cam->basis.x.y, v.z, cam->basis.x.z);
-    f32 y = Dot3(v.x, cam->basis.y.x, v.y, cam->basis.y.y, v.z, cam->basis.y.z);
-    f32 z = Dot3(v.x, cam->basis.z.x, v.y, cam->basis.z.y, v.z, cam->basis.z.z);
+    v.x = next->pos.x - cam->pos.x;
+    v.y = next->pos.y - cam->pos.y;
+    v.z = next->pos.z - cam->pos.z;
+    f32 x = Dot3(v.x, cam->rot.x.x, v.y, cam->rot.x.y, v.z, cam->rot.x.z);
+    f32 y = Dot3(v.x, cam->rot.y.x, v.y, cam->rot.y.y, v.z, cam->rot.y.z);
+    f32 z = Dot3(v.x, cam->rot.z.x, v.y, cam->rot.z.y, v.z, cam->rot.z.z);
     v.x = x;
     v.y = y;
     v.z = z;

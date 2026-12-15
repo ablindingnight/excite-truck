@@ -2,6 +2,7 @@
 #define GAME_PATHCAREER_H
 // Shared by pathcareer.cpp and eventpath.cpp, which emits the classes' inlines after its static initializer.
 #include <string.h>
+#include "game/simplearray.h"
 #include "game/common.h"
 #include "game/eventpath.h"
 #include "game/eve.h"
@@ -52,49 +53,6 @@ public:
     virtual int Count(void) = 0;            // 0xC
     virtual IBracket* Get(int i) = 0;       // 0x10
     virtual int IsCareer(void) = 0;         // 0x14
-};
-
-template <class T> struct FixedVec {
-    FixedVec(T* d, int c) {
-        data = d;
-        cap = c;
-        n = 0;
-    }
-    ~FixedVec(void) {
-        data = 0;
-        n = 0;
-        cap = 0;
-    }
-    FixedVec& operator=(const FixedVec& o) {
-        if (&o != this) {
-            int c = o.n;
-            if (cap < c) {
-                c = cap;
-            }
-            n = c;
-            for (int i = 0; i < n; i++) {
-                data[i] = o.data[i];
-            }
-        }
-        return *this;
-    }
-    int Count() const { return n; }
-    void RemoveAt(int k) {
-        if (k >= 0 && k < Count()) {
-            if (k != Count() - 1) {
-                data[k] = data[Count() - 1];
-            }
-            n--;
-        }
-    }
-    T* data;  // offset 0x0
-    s32 n;    // offset 0x4
-    s32 cap;  // offset 0x8
-};
-
-template <class T, int N> struct InlineVec : FixedVec<T> {
-    InlineVec(void) : FixedVec<T>(buf, N) {}
-    T buf[N];
 };
 
 class Contest : public IContest {
@@ -152,7 +110,7 @@ public:
     const char* Id(void) { return id; }
     const char* Name(void) { return name; }
     int Difficulty(void) { return difficulty; }
-    int Count(void) { return contests.n; }
+    int Count(void) { return contests.count; }
     IContest* Get(int i) { return &contests.data[i]; }
     int Unlocked(void) { return unlocked; }
     int Open(void) { return open; }
@@ -164,7 +122,7 @@ public:
     const char* id;              // offset 0xC
     const char* name;            // offset 0x10
     s32 difficulty;              // offset 0x14
-    InlineVec<Contest, 6> contests;  // offset 0x18
+    FixedSimpleArray<Contest, 6> contests;  // offset 0x18
     char text[100];              // offset 0x18C
     u8 unlocked;                 // offset 0x1F0
     u8 open;                     // offset 0x1F1
@@ -176,11 +134,11 @@ class Path : public IPath {
 public:
     Path(void) : table(0) {}
     ~Path(void);
-    int Count(void) { return brackets.n; }
+    int Count(void) { return brackets.count; }
     IBracket* Get(int i) { return &brackets.data[i]; }
     int IsCareer(void) { return career; }
     ValueTable* table;           // offset 0x4
-    InlineVec<Bracket, 6> brackets;  // offset 0x8
+    FixedSimpleArray<Bracket, 6> brackets;  // offset 0x8
     u8 career;                   // offset 0xBCC
 };
 

@@ -43,7 +43,6 @@ void ApplyJointSpringDamping(Hitch* hitch);
 
 struct RVec3;
 struct RPacket;
-struct BodyState;
 struct BodyDesc;
 
 extern "C" {
@@ -97,19 +96,19 @@ inline void Trailer::Reglue(void) {
     if (low) {
         d.z -= 2.0f;
     }
-    BodyState s;
+    CarPlace s;
     s.hint = -1;
     CarBody* c = car;
-    MulVec(&s.mtx.pos, &d, &c->world.rot.x);
-    s.mtx.pos.x += c->world.pos.x;
-    s.mtx.pos.y += c->world.pos.y;
-    s.mtx.pos.z += c->world.pos.z;
-    s.mtx.rot = car->world.rot;
+    MulVec(&s.place.pos, &d, &c->world.rot.x);
+    s.place.pos.x += c->world.pos.x;
+    s.place.pos.y += c->world.pos.y;
+    s.place.pos.z += c->world.pos.z;
+    s.place.rot = car->world.rot;
     f32 v = PSVECDotProduct(&car->vel, &mtx.rot.z);
-    s.vel.x = s.mtx.rot.z.x * v;
-    s.vel.y = s.mtx.rot.z.y * v;
-    s.vel.z = s.mtx.rot.z.z * v;
-    s.a3C = 0;
+    s.vel.x = s.place.rot.z.x * v;
+    s.vel.y = s.place.rot.z.y * v;
+    s.vel.z = s.place.rot.z.z * v;
+    s.unk3C = 0;
     s.hint = car->hint[0];
     SetState(&s);
     hitch.owner = this;

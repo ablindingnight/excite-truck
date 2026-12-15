@@ -6,6 +6,7 @@
 // guesses apart from the strings.
 // Talks to: texture, res, uidraw, mrender; used across the menus and the HUD.
 #include "game/common.h"
+#include "game/mrender.h"
 #include "game/res.h"
 #include "game/uidraw.h"
 #include "game/texture.h"
@@ -73,13 +74,8 @@ struct TrackNode {
 
 extern "C" {
 
-void BeginTexturedDrawWithMatrix(s32 tex, const void* m);
-void Begin2DDraw(s32 tex);
 UIVertex CreateUIVertex(u32 color, f32 x, f32 y, f32 z, f32 u, f32 v);
 void SetUIVertex(UIVertex* v, u32 color, f32 x, f32 y, f32 z, f32 u, f32 w);
-void mrDrawIndexedColorTriangles(UIVertex* v, int nv, const u16* idx, int ni);
-void EndTexturedDraw(void);
-f32 SwapTexLodBias(f32 a);
 }
 
 static inline void DrawRect(u32 color, f32 x, f32 y, f32 z, f32 w, f32 h, f32 u0, f32 v0, f32 u1, f32 v1) {
@@ -283,7 +279,7 @@ void DrawArtPictureRect(gArtSet* art_set, f32 x, f32 y, f32 z, f32 w, f32 h, int
             u0 = picture->u0;
             s32 tex = art_set->tex;
             const UIContext* cam = GetTopUIContext();
-            BeginTexturedDrawWithMatrix(tex, cam);
+            BeginTexturedDrawWithMatrix(tex, &cam->xf);
             u32 draw_color = ApplyTopUIAlpha(color);
             if (!NearZero(cam->scale - 1.0f)) {
                 sw = w * cam->scale;
@@ -322,7 +318,7 @@ void DrawCroppedPicture(gArtSet* art_set, int idx, f32 x, f32 y, f32 w, f32 h, f
             sh = h;
             sw = w;
             const UIContext* cam = GetTopUIContext();
-            BeginTexturedDrawWithMatrix(tex, cam);
+            BeginTexturedDrawWithMatrix(tex, &cam->xf);
             u32 draw_color = ApplyTopUIAlpha(color);
             if (!NearZero(cam->scale - 1.0f)) {
                 sw = w * cam->scale;
@@ -336,23 +332,23 @@ void DrawCroppedPicture(gArtSet* art_set, int idx, f32 x, f32 y, f32 w, f32 h, f
 }
 
 void DrawRotatedPicture(gArtSet* art_set, int idx, u32 color, f32 x, f32 y, f32 z, f32 w, f32 h, f32 angle) {
-    UIXform m;
-    UIXform* xform = &m;
-    xform->translation.x = x;
-    xform->translation.y = y;
-    xform->translation.z = z;
+    ValMatrix m;
+    ValMatrix* xform = &m;
+    xform->pos.x = x;
+    xform->pos.y = y;
+    xform->pos.z = z;
     f32 c = cos(angle);
     f32 sn = sin(angle);
     f32 zero = 0.0f;
-    xform->basis.x.x = c;
-    xform->basis.x.y = sn;
-    xform->basis.x.z = zero;
-    xform->basis.y.x = -sn;
-    xform->basis.y.y = c;
-    xform->basis.y.z = zero;
-    xform->basis.z.x = zero;
-    xform->basis.z.y = zero;
-    xform->basis.z.z = 1.0f;
+    xform->rot.x.x = c;
+    xform->rot.x.y = sn;
+    xform->rot.x.z = zero;
+    xform->rot.y.x = -sn;
+    xform->rot.y.y = c;
+    xform->rot.y.z = zero;
+    xform->rot.z.x = zero;
+    xform->rot.z.y = zero;
+    xform->rot.z.z = 1.0f;
     Picture* picture = GetPictureAtIndex(art_set, idx);
     f32 hw = w / 2.0f;
     f32 hh = h / 2.0f;
@@ -488,7 +484,7 @@ void DynoTex::Draw(int id, int x, int y, int w, int h) {
         fy = y;
         fx = x;
         const UIContext* cam = GetTopUIContext();
-        BeginTexturedDrawWithMatrix(tex, cam);
+        BeginTexturedDrawWithMatrix(tex, &cam->xf);
         u32 draw_color = ApplyTopUIAlpha(-1);
         if (!NearZero(cam->scale - 1.0f)) {
             fx += 0.5f * (fw * (1.0f - cam->scale));

@@ -3,6 +3,7 @@
 // played back at the file's frame rate and drawn in 640x480 screen space. Names are guesses apart
 // from the strings.
 // Talks to: res, texture, uidraw, mrender.
+#include "game/uicontext.h"
 #include "game/common.h"
 #include "game/kernel.h"
 #include "game/mrender.h"
@@ -17,7 +18,6 @@
 extern "C" {
 void* ResourceGet(const char* name, u32 type, u32* version, u32* size, u8* first, u8* swapped);
 void ReleaseResource(void* res);
-s32 GetTopUIContext(void);
 }
 
 struct SwfVtx {
@@ -98,7 +98,7 @@ void SwfAnim::DrawItem(const Sw2Item* item) {
     int g = ClampByte(cx->mul[1] * (cg << 1) / 255 + cx->add[1] * 2);
     int b = ClampByte(cx->mul[2] * (cb << 1) / 255 + cx->add[2] * 2);
     u32 color = ARGB(a, r, g, b);
-    s32 ctx = GetTopUIContext();
+    UIContext* ctx = GetTopUIContext();
     SetUIVertex(&v[0], color, pts[0].x, pts[0].y, 0.0f, 0.0f, 0.0f);
     SetUIVertex(&v[1], color, pts[1].x, pts[1].y, 0.0f, 1.0f, 0.0f);
     SetUIVertex(&v[2], color, pts[2].x, pts[2].y, 0.0f, 0.0f, 1.0f);
@@ -107,7 +107,7 @@ void SwfAnim::DrawItem(const Sw2Item* item) {
     }
     u16 quad[6] = {0, 1, 3, 0, 3, 2};
     u16 tri[3] = {0, 1, 2};
-    BeginTexturedDrawWithMatrix(data->textures[sh->tex].handle, ctx);
+    BeginTexturedDrawWithMatrix(data->textures[sh->tex].handle, &ctx->xf);
     if (sh->numPts == 4) {
         mrDrawIndexedColorTriangles(v, 4, quad, 6);
     } else {

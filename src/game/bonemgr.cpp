@@ -5,6 +5,7 @@
 // the strings.
 #include <string.h>
 #include "game/common.h"
+#include "game/tscale.h"
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/rvec.h"
@@ -126,7 +127,7 @@ public:
 u8 gBoneWordsChanged;
 BoneMgr* gBoneManager;
 BoneCmd* gLastBoneCmd;
-RMtx gBoneMatrices[22];
+ValMatrix gBoneMatrices[22];
 BVec gBoneVectors[81];
 Mtx33 gBoneIdentityMatrix;
 u32 gBoneWords[4];
@@ -139,7 +140,7 @@ void CopyBoneVectors(int start, const BVec* src, int n) {
     }
 }
 
-void CopyBoneMatrices(int start, const RMtx* src, int n) {
+void CopyBoneMatrices(int start, const ValMatrix* src, int n) {
     for (int i = 0; i < n; i++) {
         gBoneMatrices[start + i] = src[i];
     }
@@ -195,9 +196,9 @@ BoneCmd* NewBoneVectorCmd(int start, const BVec* v, int n) {
     return m->NewCmd(start, v, n, sizeof(BVec), 0, 0);
 }
 
-BoneCmd* CreateCameraBoneCommand(int start, const RMtx* v, int n) {
+BoneCmd* CreateCameraBoneCommand(int start, const ValMatrix* v, int n) {
     BoneMgr* m = gBoneManager;
-    return m->NewCmd(start, v, n, sizeof(RMtx), 1, 0);
+    return m->NewCmd(start, v, n, sizeof(ValMatrix), 1, 0);
 }
 
 BoneCmd* fn_802DA918(f32 a, f32 b, f32 c) {
@@ -238,13 +239,13 @@ void ApplyBoneCmd(BoneCmd* c) {
     m->flag = c->flag;
 }
 
-void fn_802DABA4(const f32* p) {
-    f32 v[12];
-    ScaleTo(&v[0], &p[0], 10.0f);
-    ScaleTo(&v[3], &p[0], -10.0f);
-    ScaleTo(&v[6], &p[3], 10.0f);
-    ScaleTo(&v[9], &p[3], -10.0f);
-    ApplyBoneCmd(NewBoneVectorCmd(0x4C, (const BVec*)v, 4));
+void fn_802DABA4(const ValMatrix* frame) {
+    BVec v[4];
+    TScale(&v[0], &frame->rot.x, 10.0f);
+    TScale(&v[1], &frame->rot.x, -10.0f);
+    TScale(&v[2], &frame->rot.y, 10.0f);
+    TScale(&v[3], &frame->rot.y, -10.0f);
+    ApplyBoneCmd(NewBoneVectorCmd(0x4C, v, 4));
 }
 
 void MarkBoneMgrDirty(void) { gBoneManager->dirty = 1; }

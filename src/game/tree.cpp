@@ -10,12 +10,16 @@
 #include "game/res.h"
 #include <string.h>
 #include "game/common.h"
+#include "game/treehit.h"
+#include "game/trackobj.h"
+#include "game/mrender.h"
 #include "game/gndtex.h"
 #include "game/unk_80127398.h"
 #include "game/tedash.h"
 #include "game/surftype.h"
 #include "game/groundvis.h"
 #include "game/world.h"
+#include "game/swlmap.h"
 
 #include "game/valtable.h"
 #include "game/log.h"
@@ -43,15 +47,10 @@ void InitializeTreeHitSystem(void);
 void CleanUpTreeData(void);
 void InitializeTreeObstacles(void);
 int InitializeTreeClass(ValueNode* cfg);
-u8* RegisterTreeHit(void* tree, int cls);
 void UpdateTreeShakeAnimations(f32 time);
 int AreTreesEnabled(void);
-void* GetSwlMapTexture(void);
-void BeginTexturedDrawWorld(void* tex);
-void EndTexturedDraw(void);
 void BeginGroundModelBatch(s32 model, s32 tex);
 void EndGroundModelBatch(void);
-s32 GetViewCamera(int i);
 }
 
 void* operator new(size_t size, const char* tag);
@@ -79,8 +78,8 @@ ModelInfo* LoadModelInfo(const char* name);
 void ReleaseModelInfo(TModel* model);
 s32 GetModelDataTriCount(s32 model);
 ValueTable* fn_802B561C(ValueTable* (*loader)(const char*), const char* name);
-void DrawGroundModel(s32 model, const RMtx* m, f32 alpha);
-void CalculateBillboardFrame(RMtx* billboard_frame);
+void DrawGroundModel(s32 model, const ValMatrix* m, f32 alpha);
+void CalculateBillboardFrame(ValMatrix* billboard_frame);
 }
 
 // A fan-grid draw cell (0x10): which placed trees it covers.
@@ -96,16 +95,11 @@ struct TCell {
 
 
 class CollShape;
-class TreeVol {
-public:
-    u8 pad0[0x28];
-    f32 y;  // offset 0x28
-};
 
 // A placed tree (0x44).
 struct Tree {
     RVec3 normal;   // offset 0x0
-    RMtx mtx;      // offset 0xC
+    ValMatrix mtx;      // offset 0xC
     f32 scale;     // offset 0x3C (in the file: radius)
     f32 drop;      // offset 0x40
 };
@@ -114,12 +108,12 @@ struct TreeRec {
     u8 pad0[0x4];
     void* hit;      // offset 0x4
     u8 pad8[0x4];
-    RMtx mtx;       // offset 0xC
-    TreeVol* vol;   // offset 0x3C
+    ValMatrix mtx;       // offset 0xC
+    ValMatrix* vol;   // offset 0x3C
     f32 drop;       // offset 0x40
 };
 
-#include "game/tarray.h"
+#include "game/simplearray.h"
 #include "game/safedelete.h"
 
 // The arrays as stored in the file (count, then data offset).
@@ -135,9 +129,9 @@ struct TreeSet {
         SafeDelete(frames);
         SafeDelete(list);
     }
-    TArray<TreeRec>* list;  // offset 0x0
-    TArray<TCell>* frames;  // offset 0x4
-    TArray<TCell>* near;    // offset 0x8
+    SimpleArray<TreeRec>* list;  // offset 0x0
+    SimpleArray<TCell>* frames;  // offset 0x4
+    SimpleArray<TCell>* near;    // offset 0x8
 };
 
 // A trunk cylinder.
@@ -180,7 +174,6 @@ struct TreeType {
 };
 
 
-#include "game/tfixed.h"
 
 struct TListEntry {
     char name[0x20];             // offset 0x0
@@ -210,7 +203,6 @@ struct TPos2 {
 extern "C" void* AddTreeShadow(ValueNode* cfg, const TPos2* p, f32 r);
 extern "C" void SetXLItemOn(void* p, u8 on);
 
-extern "C" TreeVol* AddSolObj(CollShape* shape, const RMtx* placement_frame, u8* event);
 
 #include "game/preload.h"
 #include "game/tscale.h"
@@ -229,9 +221,9 @@ ValueTable* gTreeClassTable;
 TListFile* gTreeListFile;
 TreePreloader* gTreePreloaderPtr;
 
-// Its implicit destructor (TArray's inlined) is emitted at the end of this unit and registered by __sinit; it is
+// Its implicit destructor (SimpleArray's inlined) is emitted at the end of this unit and registered by __sinit; it is
 // the function at 0x802BE30C that the split used to give faninfo as "~FanCell" (aids audit 2, 2026-11-17).
-TFixed<TreeType, 16> gTreeTypes;
+FixedSimpleArray<TreeType, 16> gTreeTypes;
 
 
 extern "C" {
@@ -258,8 +250,8 @@ s16 GetFanCellSize(s16 x) {
     return m + 1;
 }
 
-void LinkTreeCells(TArray<TCell>* a) {
-    for (int i = 0; i < a->n; i++) {
+void LinkTreeCells(SimpleArray<TCell>* a) {
+    for (int i = 0; i < a->count; i++) {
         TCell* c = a->At(i);
         AddTreeCellToFanCell(c->x, c->z, GetFanCellSize(c->x), c);
     }
@@ -281,7 +273,7 @@ f32 ScaledHorizontalLength(const RVec3* v, f32 k) {
 
 }  // extern "C"
 
-static inline void MulVec(ValVec3* out, const RMtx* mtx, const RVec3* v) {
+static inline void MulVec(ValVec3* out, const ValMatrix* mtx, const RVec3* v) {
     const ValVec3* m = &mtx->rot.x;
     if (out == v) {
         f32 x = Dot3(v->x, m[0].x, v->y, m[1].x, v->z, m[2].x);
@@ -301,7 +293,7 @@ extern "C" {
 
 int GetGroundPointAndNormal(ValVec3* pos, ValVec3* normal, int a);
 
-void TransformTreeMatrix(RMtx* src, RMtx* dst, RVec3* normal, const TRot* placement, const TreeType* tree_type) {
+void TransformTreeMatrix(ValMatrix* src, ValMatrix* dst, RVec3* normal, const TRot* placement, const TreeType* tree_type) {
     src->pos.x = placement->x;
     src->pos.y = 0.0f;
     src->pos.z = placement->z;
@@ -355,13 +347,13 @@ CollShape* CreateTreeVolume(const TCyl* cylinder, int id, f32 scale) {
 }
 
 void InitTreeRec(TreeRec* tr, const TRot* placement, const TreeType* tree_type) {
-    RMtx m;
+    ValMatrix m;
     TransformTreeMatrix(&tr->mtx, &m, (RVec3*)tr, placement, tree_type);
-    u8* hit = RegisterTreeHit(&tr->mtx, tree_type->cls);
+    s32 hit = RegisterTreeHit(&tr->mtx, tree_type->cls);
     if (gTreesCollide) {
         f32 s = placement->scale;
         tr->vol = AddSolObj(CreateTreeVolume(&tree_type->cyl, tree_type->surf, s), &m, hit);
-        tr->drop = tr->mtx.pos.y - tr->vol->y;
+        tr->drop = tr->mtx.pos.y - tr->vol->pos.y;
         if (tree_type->run && tree_type->surf != 0x74) {
             TCyl c;
             c = tree_type->cyl;
@@ -401,7 +393,7 @@ void LoadTreeClassData(void) {
         ValueNode* node;
         for (int i = 0; (node = gTreeClassTable->GetChild(i)) != 0; i++) {
             if (IsTreeDyno(node)) {
-                t = &gTreeTypes.data[gTreeTypes.n++];
+                t = &gTreeTypes.data[gTreeTypes.count++];
                 t->name = node->GetValue("name");
                 t->shadow = node->FindChild("tree_shadow");
                 t->far = fn_802B2C34((void* (*)(const char*))LoadModelInfo, node->GetValue("far_model"));
@@ -427,10 +419,10 @@ void LoadTreeClassData(void) {
 }
 
 void FreeTreeTypeList(void) {
-    for (int i = 0; i < gTreeTypes.n; i++) {
+    for (int i = 0; i < gTreeTypes.count; i++) {
         gTreeTypes.data[i].Free();
     }
-    gTreeTypes.n = 0;
+    gTreeTypes.count = 0;
     if (gTreeClassTable) {
         FreeValueTable(gTreeClassTable);
         gTreeClassTable = 0;
@@ -440,7 +432,7 @@ void FreeTreeTypeList(void) {
 s32 CountTreeShadows(TreeType* t) {
     s32 n = 0;
     if (t->shadow && t->set) {
-        n = t->set->list->n;
+        n = t->set->list->count;
     }
     return n;
 }
@@ -448,7 +440,7 @@ s32 CountTreeShadows(TreeType* t) {
 void AddTreeShadowsOfType(TreeType* t) {
     TreeRec* tr;
     if (t->shadow && t->set) {
-        int n = t->set->list->n;
+        int n = t->set->list->count;
         for (int i = 0; i < n; i++) {
             tr = t->set->list->At(i);
             TPos2 p;
@@ -474,8 +466,8 @@ TListEntry* FindListEntryByName(TListFile* list_file, const char* name) {
     return 0;
 }
 
-TArray<TreeRec>* CopyTreeRecArray(const char* tag, TFileArray<TreeRec>* f);
-TArray<TCell>* CopyTreeFileArray(const char* tag, TFileArray<TCell>* f);
+SimpleArray<TreeRec>* CopyTreeRecArray(const char* tag, TFileArray<TreeRec>* f);
+SimpleArray<TCell>* CopyTreeFileArray(const char* tag, TFileArray<TCell>* f);
 void LoadListFile(TListFile* list_file, u8* base);
 void InitTreeRec(TreeRec* tr, const TRot* placement, const TreeType* tree_type);
 
@@ -488,7 +480,7 @@ static inline void LoadTreeSet(TListEntry* entry, TreeType* tree_type) {
             s->list = CopyTreeRecArray("tree:frame_list", &entry->list);
             s->frames = CopyTreeFileArray("tree:near_list", &entry->frames);
             s->near = CopyTreeFileArray("tree:near_list", &entry->near);
-            int n = s->list->n;
+            int n = s->list->count;
             for (int j = 0; j < n; j++) {
                 tr = &s->list->data[j];
                 TRot r;
@@ -523,7 +515,7 @@ void LoadTreeListFile(void) {
             if (swapped) {
                 LoadListFile(gTreeListFile, (u8*)gTreeListFile + 8);
             }
-            for (int i = 0; i < gTreeTypes.n; i++) {
+            for (int i = 0; i < gTreeTypes.count; i++) {
                 TreeType* t = &gTreeTypes.data[i];
                 TListEntry* e = FindListEntryByName(gTreeListFile, t->name);
                 LoadTreeSet(e, t);
@@ -534,15 +526,15 @@ void LoadTreeListFile(void) {
     }
 }
 
-TArray<TreeRec>* CopyTreeRecArray(const char* tag, TFileArray<TreeRec>* f) {
-    TArray<TreeRec>* a = new (tag) TArray<TreeRec>(f->data, f->n);
-    a->n += f->n;
+SimpleArray<TreeRec>* CopyTreeRecArray(const char* tag, TFileArray<TreeRec>* f) {
+    SimpleArray<TreeRec>* a = new (tag) SimpleArray<TreeRec>(f->data, f->n);
+    a->count += f->n;
     return a;
 }
 
-TArray<TCell>* CopyTreeFileArray(const char* tag, TFileArray<TCell>* f) {
-    TArray<TCell>* a = new (tag) TArray<TCell>(f->data, f->n);
-    a->n += f->n;
+SimpleArray<TCell>* CopyTreeFileArray(const char* tag, TFileArray<TCell>* f) {
+    SimpleArray<TCell>* a = new (tag) SimpleArray<TCell>(f->data, f->n);
+    a->count += f->n;
     return a;
 }
 
@@ -611,7 +603,7 @@ static inline bool Live(TCell* cell) { return cell->fade >= 0.0f; }
 
 static inline void Settle(TreeRec* tr) {
     if (tr->vol && tr->mtx.pos.y > -2000.0f) {
-        tr->mtx.pos.y = tr->vol->y + tr->drop;
+        tr->mtx.pos.y = tr->vol->pos.y + tr->drop;
     }
 }
 
@@ -619,15 +611,15 @@ static inline void Settle(TreeRec* tr) {
 static inline void DrawTreeType(int i) {
     // NOTE (form unproven, verdict: legitimate source): one declaration list in this order (the type pointer t in the middle) gives the saved registers;
     // t is a local of the helper, not its parameter.
-    TArray<TreeRec>* list;
-    TArray<TCell>* frames;
+    SimpleArray<TreeRec>* list;
+    SimpleArray<TCell>* frames;
     s32 id;
     int j;
     TCell* c;
     TCell* c2;
     TreeType* t;
-    TArray<TreeRec>* list2;
-    TArray<TCell>* near;
+    SimpleArray<TreeRec>* list2;
+    SimpleArray<TCell>* near;
     int n;
     s32 tris;
     int n2;
@@ -640,7 +632,7 @@ static inline void DrawTreeType(int i) {
         list = t->set->list;
         BeginTexturedDrawWorld(GetSwlMapTexture());
         BeginGroundModelBatch(t->nearId, t->nearTex);
-        for (j = 0; j < frames->n; j++) {
+        for (j = 0; j < frames->count; j++) {
             c = &frames->data[j];
             f32 a = LerpRange(0.375f, 0.475f, 0.0f, 1.0f, c->fade);
             if (Live(c) && a > 0.1f) {
@@ -663,10 +655,10 @@ static inline void DrawTreeType(int i) {
         if (t->farTris <= 10) {
             BeginTexturedDrawWorld(GetSwlMapTexture());
             BeginGroundModelBatch(t->farId, t->farTex);
-            RMtx cam;
-            RMtx m;
+            ValMatrix cam;
+            ValMatrix m;
             CalculateBillboardFrame(&cam);
-            for (j2 = 0; j2 < near->n; j2++) {
+            for (j2 = 0; j2 < near->count; j2++) {
                 c2 = &near->data[j2];
                 if (Live(c2)) {
                     f32 a = LerpRange(0.525f, 0.625f, 1.0f, 0.0f, c2->fade);
@@ -704,7 +696,7 @@ static inline void DrawTreeType(int i) {
 void DrawAllTrees(void) {
     gTreeTriangleCount = 0;
     gTreesDrawn = 0;
-    for (int i = 0; i < gTreeTypes.n; i++) {
+    for (int i = 0; i < gTreeTypes.count; i++) {
         DrawTreeType(i);
     }
 }
@@ -765,12 +757,12 @@ void UpdateAndDrawTrees(void) {
 static inline void DrawFarTrees(int i, f32 range) {
     TCell* c;
     TreeType* t;
-    const RVec3* eye;
+    const ValVec3* eye;
     int j;
     s32 id;
     int n;
-    TArray<TCell>* frames;
-    TArray<TreeRec>* list;
+    SimpleArray<TCell>* frames;
+    SimpleArray<TreeRec>* list;
     f32 r2;
     f32 fade;
     f32 span;
@@ -785,10 +777,10 @@ static inline void DrawFarTrees(int i, f32 range) {
             r2 = range * range;
             f32 in = range - fade;
             span = r2 - in * in;
-            RMtx cam;
+            ValMatrix cam;
             CalculateBillboardFrame(&cam);
-            eye = (const RVec3*)(GetViewCamera(-1) + 0x24);
-            for (j = 0; j < frames->n; j++) {
+            eye = &GetViewCamera(-1)->pos;
+            for (j = 0; j < frames->count; j++) {
                 c = &frames->data[j];
                 if (Live(c)) {
                     id = t->farId;
@@ -798,7 +790,7 @@ static inline void DrawFarTrees(int i, f32 range) {
                         if (d <= r2) {
                             f32 a = (r2 - d) / span;
                             a = (1.0f < a) ? 1.0f : a;
-                            RMtx m;
+                            ValMatrix m;
                             f32 s = tr->mtx.rot.y.y;
                             m.pos = tr->mtx.pos;
                             m.rot.x.x = cam.rot.x.x * s;
@@ -826,7 +818,7 @@ void RenderFarTreeBatch(f32 range) {
     if (AreTreesEnabled()) {
         gTreeTriangleCount = 0;
         gTreesDrawn = 0;
-        for (int i = 0; i < gTreeTypes.n; i++) {
+        for (int i = 0; i < gTreeTypes.count; i++) {
             DrawFarTrees(i, range);
         }
     }
@@ -847,7 +839,7 @@ void SetFanCellTreeFade(FanCell* fan_cell, int lod, f32 blend) {
     }
 }
 
-void SetTreeShadowOn(RMtx* m, u8 on) {
+void SetTreeShadowOn(ValMatrix* m, u8 on) {
     TreeRec* tr = (TreeRec*)((u8*)m - 0xC);
     if (tr->hit) {
         SetXLItemOn(tr->hit, on);
@@ -857,12 +849,11 @@ void SetTreeShadowOn(RMtx* m, u8 on) {
 TreeType* FindTreeForCell(TCell* cell) {
     int in;
     TreeType* t = gTreeTypes.data;
-    for (int i = 0; i < gTreeTypes.n; i++, t++) {
+    for (int i = 0; i < gTreeTypes.count; i++, t++) {
         if (t->set) {
-            const struct { const TArray<TCell>* cells; } range = {t->set->near};
             in = 0;
-            TCell* const start = range.cells->data;
-            if (cell >= start && cell < start + range.cells->n) {
+            TCell* const start = t->set->near->At(0);
+            if (cell >= start && cell < start + t->set->near->Count()) {
                 in = 1;
             }
             if (in) {
@@ -899,14 +890,14 @@ void ForEachNearbyTree(const RVec3* pos, TreeQuery cb) {
 
 s32 TreePreloader::Size(void) {
     s32 n = 0;
-    for (int i = 0; i < gTreeTypes.n; i++) {
+    for (int i = 0; i < gTreeTypes.count; i++) {
         n += CountTreeShadows(&gTreeTypes.data[i]);
     }
     return n;
 }
 
 void TreePreloader::Load(void) {
-    for (int i = 0; i < gTreeTypes.n; i++) {
+    for (int i = 0; i < gTreeTypes.count; i++) {
         AddTreeShadowsOfType(&gTreeTypes.data[i]);
     }
 }

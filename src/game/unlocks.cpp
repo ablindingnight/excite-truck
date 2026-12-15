@@ -8,7 +8,7 @@
 #include "game/log.h"
 #include "game/locale.h"
 #include "game/moduletag.h"
-#include "game/arrayref.h"
+#include "game/simplearray.h"
 #include "game/gamedb.h"
 
 extern "C" {
@@ -19,21 +19,6 @@ int IsCareerDone(int);
 
 s32 AchievementsGet(int);
 s32 AchievementsGetModelStat(int, const char*);
-
-template <class T, int N>
-class FixedArray : public ArrayRef<T> {
-public:
-    FixedArray(void) {
-        this->data = storage;
-        this->cap = N;
-        this->count = 0;
-    }
-    ~FixedArray(void) {}
-    s32 Size(void) const { return this->count; }
-    T* Add(void) { return &this->data[this->count++]; }
-
-    T storage[N];  // offset 0xC
-};
 
 struct UnlockReq {
     s32 races_run;        // offset 0x0
@@ -49,11 +34,11 @@ struct ChassisUnlock {
 u8 gAllUnlocked;
 ValueTable* gUnlockTable;
 // The chassis list lives in a wrapper object (its registered dtor is the wrapper's implicit one);
-// the unlockables list is a plain FixedArray.
+// the unlockables list is a plain FixedSimpleArray.
 struct ChassisTable {
-    FixedArray<ChassisUnlock, 32> list;
+    FixedSimpleArray<ChassisUnlock, 32> list;
 };
-FixedArray<Unlockable, 32> gUnlockables;
+FixedSimpleArray<Unlockable, 32> gUnlockables;
 ChassisTable gChassisUnlocks;
 
 s32 GetExcitePoints(void) {
@@ -120,7 +105,7 @@ static inline void LoadChassisReq(ValueNode* node) {
     base = node->GetValue("base_chassis");
     idx = FindChassisUnlock(base);
     if (idx < 0) {
-        idx = gChassisUnlocks.list.Size();
+        idx = gChassisUnlocks.list.Count();
         gChassisUnlocks.list.Add()->name = base;
     }
     c = &gChassisUnlocks.list.data[idx];

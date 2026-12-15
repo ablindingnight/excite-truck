@@ -199,12 +199,12 @@ static inline void SubV3(void* o_, const void* a_, const void* b_) {
     o[1] = a[1] - b[1];
     o[2] = a[2] - b[2];
 }
-static inline void LerpPos(RMtx* m, const PathKey* a, const PathKey* b, f32 f) {
+static inline void LerpPos(ValMatrix* m, const PathKey* a, const PathKey* b, f32 f) {
     m->pos = RVec3(Lerp(a->pos.x, b->pos.x, f), Lerp(a->pos.y, b->pos.y, f), Lerp(a->pos.z, b->pos.z, f));
 }
 
 
-int EvalPathFollower(PathFollower* follower, RMtx* pose, V3* vel, V3* angvel) {
+int EvalPathFollower(PathFollower* follower, ValMatrix* pose, V3* vel, V3* angvel) {
     PathKey* a = 0;
     PathKey* b = 0;
     f32 f = 0.0f;

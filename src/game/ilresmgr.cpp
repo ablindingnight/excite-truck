@@ -15,7 +15,7 @@
 #include "game/centerline.h"
 #include "game/pathset.h"
 #include "game/v2.h"
-#include "game/arrayref.h"
+#include "game/simplearray.h"
 #include "game/raceopts.h"
 #include "game/gamedb.h"
 #include "game/carbody.h"
@@ -63,20 +63,6 @@ static inline void StrCatN(char* dest, int capacity, const char* src) {
         }
     }
 }
-
-// The lists' helpers (unit-local).
-template <class T>
-static inline int RefFull(const ArrayRef<T>* a) { return a->count + 1 > a->cap; }
-
-template <class T>
-static inline T* RefAdd(ArrayRef<T>* a) { return &a->data[a->count++]; }
-
-template <class T, int N>
-struct FixedList {
-    FixedList(void) : a(storage, N) {}
-    ArrayRef<T> a;
-    T storage[N];
-};
 
 extern "C" {
 
@@ -175,22 +161,22 @@ class LineSet : public LineSource {
 public:
     // Name reconstructed.
     void FreeLines(void) {
-        for (int i = 0; i < lines.a.count; i++) {
-            FreeIdealLineResources(&lines.a.data[i].line);
+        for (int i = 0; i < lines.count; i++) {
+            FreeIdealLineResources(&lines.data[i].line);
         }
-        lines.a.count = 0;
+        lines.count = 0;
     }
     LineSet(ValueNode* set, LineSource* center) { InitSet(this, set, center); }
     virtual ~LineSet(void) {
         FreeLines();
-        for (int i = 0; i < regions.a.count; i++) {
-            MemFreeType1(regions.a.data[i]);
+        for (int i = 0; i < regions.count; i++) {
+            MemFreeType1(regions.data[i]);
         }
-        regions.a.count = 0;
+        regions.count = 0;
     }
     virtual IdealLineRes* GetLine(int i) {
-        if (i < lines.a.count) {
-            return lines.a.data[i].line;
+        if (i < lines.count) {
+            return lines.data[i].line;
         }
         return 0;
     }
@@ -199,9 +185,9 @@ public:
     // retail needs it created inside the InRegion loop values (colwhy window 40.5..41.5; 11 helper-free forms miss).
     // Original helper structure and name unconfirmed.
     IdealLineRes* SelectLine(int k) {
-        IdealLineRes* l = lines.a.data[k].line;
+        IdealLineRes* l = lines.data[k].line;
         if (!l) {
-            l = lines.a.data[(k + 1) % lines.a.count].line;
+            l = lines.data[(k + 1) % lines.count].line;
         }
         return l;
     }
@@ -210,7 +196,7 @@ public:
         f32 now = gPhysicsTime;
         if (now >= c->next) {
             if (InRegion(GetRaceCarRec(car))) {
-                int k = RandomIntInRange(4, 0, lines.a.count);
+                int k = RandomIntInRange(4, 0, lines.count);
                 IdealLineRes* l = SelectLine(k);
                 c->next = now + GetRandomFloatInRange(4, minT, maxT);
                 cars[car].line = l;
@@ -226,17 +212,20 @@ public:
         cars[car].next = now + GetRandomFloatInRange(4, minT, maxT);
         cars[car].line = line;
     }
-    virtual void Switch(int car) {
-    struct { IdealLineRes* l; IdealLineRes* cur; } sp_;  /* Struct unproven: fields of a small local (MWCC numbers struct fields as temps; structpair.py) */
-        f32 now = gPhysicsTime;
-        sp_.cur = cars[car].line;
-        int k = RandomIntInRange(4, 0, lines.a.count);
-        sp_.l = lines.a.data[k].line;
-        if (sp_.l == sp_.cur) {
-            sp_.l = lines.a.data[(k + 1) % lines.a.count].line;
+    // A random line, or the one after it when that is the current one (name unproven).
+    IdealLineRes* OtherLine(IdealLineRes* cur) {
+        int k = RandomIntInRange(4, 0, lines.count);
+        IdealLineRes* l = lines.At(k)->line;
+        if (l == cur) {
+            l = lines.At((k + 1) % lines.count)->line;
         }
+        return l;
+    }
+    virtual void Switch(int car) {
+        f32 now = gPhysicsTime;
+        IdealLineRes* l = OtherLine(cars[car].line);
         cars[car].next = now + GetRandomFloatInRange(4, minT, maxT);
-        cars[car].line = sp_.l;
+        cars[car].line = l;
     }
     virtual void Snap(int car, const f32* pos) {
         V2 p;
@@ -247,8 +236,8 @@ public:
         p.y = pos[2];
         best = 2.5e7f;
         bi = -1;
-        for (i = 0; i < lines.a.count; i++) {
-            V2* q = FindClosestIdealPoint(&p, 0, lines.a.data[i].line);
+        for (i = 0; i < lines.count; i++) {
+            V2* q = FindClosestIdealPoint(&p, 0, lines.data[i].line);
             V2C d(p.x - q->x, p.y - q->y);
             f32 dd = d.x * d.x + d.y * d.y;
             if (dd < best) {
@@ -256,7 +245,7 @@ public:
                 best = dd;
             }
         }
-        StoreSnappedLine(car, lines.a.data[bi].line);
+        StoreSnappedLine(car, lines.data[bi].line);
     }
     virtual void Assign(void) {
         int n;
@@ -267,7 +256,7 @@ public:
         now = gPhysicsTime;
         int i;
         for (i = 0; i < n; i++) {
-            FixedList<IdealLineRes*, 8> cand;
+            FixedSimpleArray<IdealLineRes*, 8> cand;
             LineSide right;
             if (GetDeityCar(i)->State()->grid.lane > 0.0f) {
                 right = kRight;
@@ -275,14 +264,14 @@ public:
                 right = kLeft;
             }
             int j;
-            for (j = 0; j < lines.a.count && !RefFull(&cand.a); j++) {
-                e = &lines.a.data[j];
+            for (j = 0; j < lines.count && cand.HasRoom(); j++) {
+                e = &lines.data[j];
                 if (right == e->side) {
-                    *RefAdd(&cand.a) = e->line;
+                    cand.Push(e->line);
                 }
             }
-            if (cand.a.count > 0) {
-                l = cand.a.data[i % cand.a.count];
+            if (cand.count > 0) {
+                l = cand.data[i % cand.count];
                 cars[i].next = now + GetRandomFloatInRange(4, minT, maxT);
                 cars[i].line = l;
             }
@@ -291,18 +280,18 @@ public:
 
     int InRegion(RaceCarRec* race_car) {
         int i;
-        for (i = 0; i < regions.a.count; i++) {
+        for (i = 0; i < regions.count; i++) {
             f32 x = race_car->mtx.pos.x;
             f32 z = race_car->mtx.pos.z;
-            if (IsPointInBound(regions.a.data[i], x, z)) {
+            if (IsPointInBound(regions.data[i], x, z)) {
                 return 1;
             }
         }
-        return regions.a.count == 0;
+        return regions.count == 0;
     }
 
-    FixedList<LineEntry, 16> lines;  // offset 0x4
-    FixedList<Region*, 16> regions;  // offset 0x90
+    FixedSimpleArray<LineEntry, 16> lines;  // offset 0x4
+    FixedSimpleArray<Region*, 16> regions;  // offset 0x90
     f32 minT;                        // offset 0xDC
     f32 maxT;                        // offset 0xE0
     CarLine cars[8];                 // offset 0xE4
@@ -383,10 +372,10 @@ static inline void InitSet(LineSet* line_set, ValueNode* set, LineSource* center
         const char* side;
         SafeSprintf(key, sizeof(key), "%s%d", prefix, i);
         name = set->GetString(key, 0);
-        if (!name || RefFull(&line_set->lines.a)) {
+        if (!name || !line_set->lines.HasRoom()) {
             break;
         }
-        e = RefAdd(&line_set->lines.a);
+        e = line_set->lines.Add();
         e->line = LoadRacingLine(name, center);
         SafeStrCopy(sideKey, key, sizeof(sideKey));
         StrCatN(sideKey, sizeof(sideKey), "_side");
@@ -407,22 +396,22 @@ static inline void InitSet(LineSet* line_set, ValueNode* set, LineSource* center
             e->side = sd;
         }
     }
-    if (line_set->lines.a.count == 0) {
+    if (line_set->lines.count == 0) {
         GamePanic("ilresmgr: I expected at least \"line1\" in the racing line set");
     }
     {
         ValueNode* regs = set->FindChild("legal_transition_regions");
         if (regs) {
             ValueNode* node;
-            for (i = 0; (node = regs->GetChildAt(i)) != 0 && !RefFull(&line_set->regions.a); i++) {
-                line_set->regions.a.data[line_set->regions.a.count++] = ParseBoundPoints(node);
+            for (i = 0; (node = regs->GetChildAt(i)) != 0 && line_set->regions.HasRoom(); i++) {
+                line_set->regions.Push(ParseBoundPoints(node));
             }
         }
     }
     line_set->minT = set->GetFloat("min_change_t", 15.0f);
     line_set->maxT = set->GetFloat("max_change_t", 60.0f);
-    DebugPrint("ilresmgr: %d line%s, %d region%s, on (%.1f->%.1f) cycle", line_set->lines.a.count,
-                line_set->lines.a.count == 1 ? "" : "s", line_set->regions.a.count, line_set->regions.a.count == 1 ? "" : "s", line_set->minT, line_set->maxT);
+    DebugPrint("ilresmgr: %d line%s, %d region%s, on (%.1f->%.1f) cycle", line_set->lines.count,
+                line_set->lines.count == 1 ? "" : "s", line_set->regions.count, line_set->regions.count == 1 ? "" : "s", line_set->minT, line_set->maxT);
     line_set->Reset();
 }
 
@@ -448,7 +437,7 @@ void LineSet::Reset(void) {
     f32 now = gPhysicsTime;
     LineEntry e;
     for (int i = 0; i < ARRAY_COUNT(cars); i++) {
-        e = lines.a.data[i % lines.a.count];
+        e = lines.data[i % lines.count];
         IdealLineRes* l = e.line;
         cars[i].next = now + GetRandomFloatInRange(4, minT, maxT);
         cars[i].line = l;

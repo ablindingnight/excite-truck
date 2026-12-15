@@ -93,7 +93,7 @@ void ResetSkyAndFog(void) {
 
 void UpdateTrackModels(void) { UpdateModelHandlers(); }
 
-void DrawSkyAndTrack(int unused, int arg) {
+void DrawSkyAndTrack(const ValMatrix* unused, int arg) {
     f32 fov = GetViewFov(-1);
     SetupViewProjectionWithFov(-1, fov);
     PrepareTrackGrafView();

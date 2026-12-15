@@ -11,7 +11,7 @@ struct TObj {
     const void* Data(void) const { return &d2C; }
 
     u8 pad0[4];
-    void* model;    // offset 0x4
+    s32 model;      // offset 0x4 (mrModelLoad handle)
     void** models;  // offset 0x8 (fabric: its model table)
     TObj* next;     // offset 0xC
     u8 pad10[4];

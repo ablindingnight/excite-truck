@@ -21,7 +21,7 @@
 #include "game/halfblack.h"
 #include "game/deity.h"
 #include "game/sound.h"
-#include "game/arrayref.h"
+#include "game/simplearray.h"
 #include "game/raceopts.h"
 #include "game/gamedb.h"
 #include <revolution/MTX/vec.h>
@@ -43,38 +43,6 @@ extern "C" DeityCar* GetDeityCarByIndex(int car);
 // Unit-local vector with constructors (port ODR: the SDK and other units define a different Vec).
 // A ValVec3 with constructors: the dir2 default copies dir1 as its base vector (aids cleanup 2026-11-30).
 extern "C" Sound3D* Create3DSound(const char* name, int cls, ValV3* vel, ValV3* pos);
-
-template <typename T, int N>
-struct FixedArr : ArrayRef<T> {
-    FixedArr(void) : ArrayRef<T>(storage, N) {}
-    ~FixedArr(void) {}
-    void Push(T v) {
-        T* p = &this->data[this->count++];
-        *p = v;
-    }
-    void Remove(T v) {
-        int i = this->Find(v);
-        if (i == -1) {
-            return;
-        }
-        if (i >= 0 && i < this->count) {
-            int last = this->count - 1;
-            if (i != last) {
-                this->data[i] = this->data[last];
-            }
-            this->count--;
-        }
-    }
-    void RemoveAt(int i) {
-        if (i >= 0 && i < this->count) {
-            if (i != this->count - 1) {
-                this->data[i] = this->data[this->count - 1];
-            }
-            this->count--;
-        }
-    }
-    T storage[N];
-};
 
 // Copies at most n - 1 characters and always terminates.
 
@@ -139,7 +107,7 @@ public:
     s32 firstLap;         // offset 0x24
     s32 lastLap;          // offset 0x28
     u8 forward;           // offset 0x2C
-    FixedArr<ActionSequenceEvent*, 64> events;  // offset 0x30
+    FixedSimpleArray<ActionSequenceEvent*, 64> events;  // offset 0x30
 };
 
 // Unit-local (port ODR: other units define a different Rumble).
@@ -167,7 +135,7 @@ extern f32 gPhysicsTime;  // race time
 
 Rumble gRumbleSound;
 ASText gActionText;
-FixedArr<ActionSequence*, 64> gActionSequences;
+FixedSimpleArray<ActionSequence*, 64> gActionSequences;
 u8 gActionSequencesStarted;  // started
 
 extern "C" {
@@ -655,7 +623,7 @@ public:
 
     s32 state;                             // offset 0x8
     s32 groupId;                           // offset 0xC
-    FixedArr<ObstacleEffect, 4> effects;   // offset 0x10
+    FixedSimpleArray<ObstacleEffect, 4> effects;   // offset 0x10
     ValV3 dir1;                              // offset 0x3C
     ValV3 dir2;                              // offset 0x48
     ValV3 throwPt;                           // offset 0x54
@@ -663,7 +631,7 @@ public:
     f32 speed2;                            // offset 0x64
     s32 resetTimeout;                      // offset 0x68
     s32 startFrame;                        // offset 0x6C
-    FixedArr<Body*, 64> bodies;            // offset 0x70
+    FixedSimpleArray<Body*, 64> bodies;            // offset 0x70
 };
 
 inline void Obstacle_ASE::Removed(Body* body) { bodies.Remove(body); }
@@ -1127,7 +1095,7 @@ struct SurfEntry {
 };
 
 // PROVISIONAL: actual insertion context and saved-state address input ownership/API are inferred.
-static inline void AppendSurfaceEntry(FixedArr<SurfEntry, 32>& entries, SurfBody* body, const SurfEntry* const& state) {
+static inline void AppendSurfaceEntry(FixedSimpleArray<SurfEntry, 32>& entries, SurfBody* body, const SurfEntry* const& state) {
     SurfEntry* p = &entries.data[entries.count++];
     p->obj = body;
     p->surf = state->surf;
@@ -1199,7 +1167,7 @@ public:
     s32 state;                        // offset 0x18
     s32 surftype;                     // offset 0x1C
     s32 phase;                        // offset 0x20
-    FixedArr<SurfEntry, 32> entries;  // offset 0x24
+    FixedSimpleArray<SurfEntry, 32> entries;  // offset 0x24
 };
 
 inline void SurfaceChange_ASE::Removed(SurfBody* body) {

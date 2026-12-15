@@ -54,7 +54,7 @@ public:
 };
 
 // A list with an inline buffer; the base destructor clears the header.
-#include "game/fixedarray.h"
+#include "game/simplearray.h"
 #include "game/eventtype.h"
 #include "game/keycode.h"
 
@@ -87,19 +87,22 @@ u8 gAchievementDemo;
 UIObjects* gEventPathObjects;
 bool gEvPathScreenShown;
 u8 gCareerUnlockSoundPlayed;
-PtrInt gSelectedCupBar;
-PtrInt gLastUngatedCupBar;
-PtrInt gLastGatedCupBar;
-PtrInt gNextCupBar;
-u32 gSelectedEventBar;
+namespace {
+class EvCupBar;
+class EvEventBar;
+}  // namespace
+EvCupBar* gSelectedCupBar;
+EvCupBar* gLastUngatedCupBar;
+EvCupBar* gLastGatedCupBar;
+EvCupBar* gNextCupBar;
+EvEventBar* gSelectedEventBar;
 s32 gScoreAccumulator;
 u8 gAdvanceToNextCup;  // first showing of the cup screen: advance to the next cup
 static EventUnlockFx gEventUnlockFx;            // unlock flash widget
-static FixedArray<u32, 5> gCupBars;       // events of the current path
+static FixedSimpleArray<EvCupBar*, 5> gCupBars;      // events of the current path
 // Index of a cup bar in the current path's list (the bar is held as an s32 handle).
-static inline int BarIndex(const PtrInt& bar) { return gCupBars.Find((u8*)bar); }
 static char gEvPathCupHelp[100];                // the selected cup's help text
-static FixedArray<u8*, 5> gEventBars;       // the event browser's events
+static FixedSimpleArray<EvEventBar*, 5> gEventBars;  // the event browser's events
 static char sBrowseTitle[32];                 // gEventBars + 0x20
 static char sBrowseDesc[32];                  // gEventBars + 0x40
 static char sBrowseBest[20];                  // gEventBars + 0x60
@@ -123,12 +126,12 @@ public:
         still = 0;
         style = 0;
         progress[0] = 0;
-        gCupBars.AppendSlot() = (u32)this;
+        gCupBars.Push(this);
         title[0] = 0;
         frame = 0;
     }
     virtual ~EvCupBar(void) {
-        if ((UPtrInt)gSelectedCupBar == (UPtrInt)this) {
+        if (gSelectedCupBar == this) {
             gSelectedCupBar = 0;
         }
         gCupBars.Remove(this);
@@ -136,6 +139,9 @@ public:
     virtual void Enter(void);
     virtual void Update(void);
     virtual void Draw(void);
+
+    // Menu slot: the bonus slot (5) or the place in the registry.
+    int Slot(void) const { return still ? 5 : gCupBars.Find((EvCupBar*)this); }
 
     // Shows bracket c; `still` skips the ease-in.
     void SetCup(IBracket* c, u8 s) {
@@ -192,15 +198,12 @@ public:
 }  // namespace
 
 // (The cup screen reads a bracket's slot 0x2C, Gated, as its done state; Text 0x30 is the help text.)
-// Menu slot of an event: the bonus slot (5) or its place in the registry.
-static inline int CupSlot(EvCupBar* b) { return b->still ? 5 : gCupBars.Find(b); }
-
 // Makes event i current (none when out of range) and copies its caption.
 static inline void SelectEvent(int i) {
     gEvPathCupHelp[0] = 0;
     if (i >= 0 && i < gCupBars.count) {
-        EvCupBar* cup_bar = (EvCupBar*)gCupBars.data[i];
-        gSelectedCupBar = (PtrInt)cup_bar;
+        EvCupBar* cup_bar = gCupBars[i];
+        gSelectedCupBar = cup_bar;
         if (cup_bar && cup_bar->Cup()) {
             SafeStrCopy(gEvPathCupHelp, cup_bar->cup->Text(), 100);
         }
@@ -388,9 +391,9 @@ void add_anim_to_wait_for(const char* name) {
     if (!l) {
         return;
     }
-    ArrayBase<AnimName>* anims = (ArrayBase<AnimName>*)(l + 0x40);  // ScoreAccumulator::anims (class defined below)
-    if (anims->Count() + 1 <= anims->cap) {
-        SafeStrCopy(anims->data[anims->count++].name, name, 30);
+    SimpleArray<AnimName>* anims = (SimpleArray<AnimName>*)(l + 0x40);  // ScoreAccumulator::anims (class defined below)
+    if (anims->HasRoom()) {
+        SafeStrCopy(anims->Add()->name, name, 30);
         return;
     }
     DebugPrint("add_anim_to_wait_for: can't add, there are %d already!", anims->Count());
@@ -512,14 +515,14 @@ int ShowCupSelectionScreen(s32* sel, EvPath* path) {
         SelectEvent(*sel);
         if (*sel < path->Count() - 1) {
             (*sel)++;
-            gNextCupBar = (PtrInt)&bars[*sel];
+            gNextCupBar = &bars[*sel];
         }
     } else {
         SelectEvent(*sel);
     }
     int picked = UIDoMappedDialog(&desc, -999, -999, 1) == -2;
     if (picked) {
-        *sel = gCupBars.IndexOf(gSelectedCupBar);
+        *sel = gCupBars.Find(gSelectedCupBar);
     }
     gSelectedCupBar = 0;
     gCupBars.count = 0;
@@ -547,16 +550,16 @@ void PlayUISound(int s);
 
 // Moves the cursor to the current event's slot; returns whether it is selectable.
 int ConfirmCup(int) {
-    int i = gCupBars.Find((u8*)gSelectedCupBar);
+    int i = gCupBars.Find(gSelectedCupBar);
     if (i >= 0) {
         int ok;
-        EvCupBar* cup_bar = (EvCupBar*)gCupBars.data[i];
+        EvCupBar* cup_bar = gCupBars[i];
         ok = 0;
         if (cup_bar->Cup() && (IsUnlockAll() || cup_bar->cup->Open())) {
             ok = 1;
         }
         if (ok) {
-            int idx = CupSlot((EvCupBar*)gSelectedCupBar);
+            int idx = gSelectedCupBar->Slot();
             char buf[0x1E];
             SafeSprintf(buf, 0x1E, "select_%d", idx + 1);
             StartSpecialUiAnime(buf);
@@ -578,24 +581,24 @@ extern "C" {
 
 // From a gated cup (one that needs a minimum difficulty), goes back to the ungated cup selected last, or the first.
 int SelectUngatedCup(int) {
-    EvCupBar* cur = (EvCupBar*)gSelectedCupBar;
+    EvCupBar* cur = gSelectedCupBar;
     if (cur && cur->Cup() && cur->cup->Gated()) {
         gLastGatedCupBar = gSelectedCupBar;
         if (!gLastUngatedCupBar) {
             for (int i = 0; i < gCupBars.count; i++) {
-                EvCupBar* cup_bar = (EvCupBar*)gCupBars.data[i];
+                EvCupBar* cup_bar = gCupBars[i];
                 if (cup_bar->cup && !cup_bar->cup->Gated()) {
-                    gLastUngatedCupBar = (PtrInt)cup_bar;
+                    gLastUngatedCupBar = cup_bar;
                     break;
                 }
             }
         }
         if (gLastUngatedCupBar) {
-            int i = BarIndex(gLastUngatedCupBar);
+            int i = gCupBars.Find(gLastUngatedCupBar);
             gEvPathCupHelp[0] = 0;
             if (i >= 0 && i < gCupBars.count) {
-                EvCupBar* cup_bar = (EvCupBar*)gCupBars.data[i];
-                gSelectedCupBar = (PtrInt)cup_bar;
+                EvCupBar* cup_bar = gCupBars[i];
+                gSelectedCupBar = cup_bar;
                 if (cup_bar && cup_bar->Cup()) {
                     SafeStrCopy(gEvPathCupHelp, cup_bar->cup->Text(), 100);
                 }
@@ -614,20 +617,20 @@ extern "C" {
 
 // From an ungated cup, goes to the gated cup selected last, or the first.
 int SelectGatedCup(int) {
-    EvCupBar* cur = (EvCupBar*)gSelectedCupBar;
+    EvCupBar* cur = gSelectedCupBar;
     if (cur && cur->Cup() && !cur->cup->Gated()) {
         gLastUngatedCupBar = gSelectedCupBar;
         if (!gLastGatedCupBar) {
             for (int i = 0; i < gCupBars.count; i++) {
-                EvCupBar* cup_bar = (EvCupBar*)gCupBars.data[i];
+                EvCupBar* cup_bar = gCupBars[i];
                 if (cup_bar->cup && cup_bar->cup->Gated()) {
-                    gLastGatedCupBar = (PtrInt)cup_bar;
+                    gLastGatedCupBar = cup_bar;
                     break;
                 }
             }
         }
         if (gLastGatedCupBar) {
-            SelectEvent(BarIndex(gLastGatedCupBar));
+            SelectEvent(gCupBars.Find(gLastGatedCupBar));
         }
     }
     return 0;
@@ -636,13 +639,13 @@ int SelectGatedCup(int) {
 // Next cup in the same state (gated or not) as the current one.
 int SelectNextCupOfSameState(int) {
     if (gSelectedCupBar) {
-        int i = BarIndex(gSelectedCupBar);
-        EvCupBar* cur = (EvCupBar*)gCupBars.data[i];
+        int i = gCupBars.Find(gSelectedCupBar);
+        EvCupBar* cur = gCupBars[i];
         if (cur->Cup()) {
             u32 done = cur->cup->Gated();
             int k;
             for (k = i + 1; k < gCupBars.count; k++) {
-                EvCupBar* cup_bar = (EvCupBar*)gCupBars.data[k];
+                EvCupBar* cup_bar = gCupBars[k];
                 IBracket* c = cup_bar->Cup();
                 if (c && c->Gated() == done) {
                     break;
@@ -661,13 +664,13 @@ int SelectNextCupOfSameState(int) {
 // Previous event in the same state as the current one.
 int SelectPrevCupOfSameState(int) {
     if (gSelectedCupBar) {
-        int i = BarIndex(gSelectedCupBar);
-        EvCupBar* cur = (EvCupBar*)gCupBars.data[i];
+        int i = gCupBars.Find(gSelectedCupBar);
+        EvCupBar* cur = gCupBars[i];
         if (cur->Cup()) {
             u32 done = cur->cup->Gated();
             int k;
             for (k = i - 1; k >= 0; k--) {
-                EvCupBar* cup_bar = (EvCupBar*)gCupBars.data[k];
+                EvCupBar* cup_bar = gCupBars[k];
                 IBracket* c = cup_bar->Cup();
                 if (c && c->Gated() == done) {
                     break;
@@ -688,16 +691,16 @@ int IsUiAnimeForward(void);
 
 // Plays the "back to slot" animation, then the unlock animation for the newly opened event.
 void PlaySlotUnlockAnimation(void) {
-    if (gCupBars.Find((u8*)gSelectedCupBar) >= 0 && IsUiAnimeForward()) {
+    if (gCupBars.Find(gSelectedCupBar) >= 0 && IsUiAnimeForward()) {
         char buf[0x1E];
-        SafeSprintf(buf, 0x1E, "back_select_%d", CupSlot((EvCupBar*)gSelectedCupBar) + 1);
+        SafeSprintf(buf, 0x1E, "back_select_%d", gSelectedCupBar->Slot() + 1);
         StartSpecialUiAnime(buf);
     }
-    EvCupBar* next = (EvCupBar*)gNextCupBar;
+    EvCupBar* next = gNextCupBar;
     if (next) {
         gSelectedCupBar = 0;
         char buf[0x1E];
-        SafeSprintf(buf, 0x1E, "unlock_%d", CupSlot(next) + 1);
+        SafeSprintf(buf, 0x1E, "unlock_%d", next->Slot() + 1);
         StartSpecialUiAnime(buf);
     }
 }
@@ -717,35 +720,18 @@ struct EvResult {
 
 
 
-// Shows the details of event bar i. When select is true, it also makes that bar current.
-// description and best time.
-static inline void SelectBar(int i, bool select = true) {
-    if (select) {
-        if (i >= 0 && i < gEventBars.Count() && ((EvEventBar*)gEventBars.data[i])->contest) {
-            gSelectedEventBar = (u32)gEventBars.data[i];
+// Fills in the track title, description and best time of an event bar, or clears them for 0 (name unproven).
+static inline void ShowBar(EvEventBar* bar) {
+    if (bar) {
+        SafeStrCopy(sBrowseTitle, bar->contest->TrackName(), 32);
+        SafeStrCopy(sBrowseDesc, bar->contest->FriendlyName(), 32);
+        RealStatistic best(IdentGetCurrentSlot(), 0x20507, bar->contest->EventId(), bar->contest->Difficulty());
+        if (best.HasValue()) {
+            FormatTime(sBrowseBest, 20, 3, best.GetValue());
         } else {
-            gSelectedEventBar = 0;
+            SafeStrCopy(sBrowseBest, GetLocalizedString("EventPath:NO_BEST_TIME"), 20);
         }
-    }
-    EvEventBar* event_bar;
-    if (i >= 0 && i < gEventBars.Count() && (event_bar = (EvEventBar*)gEventBars.data[i])->contest) {
-        if (event_bar) {
-            SafeStrCopy(sBrowseTitle, event_bar->contest->TrackName(), 32);
-            SafeStrCopy(sBrowseDesc, event_bar->contest->FriendlyName(), 32);
-            int difficulty = event_bar->contest->Difficulty();
-            s32 event = event_bar->contest->EventId();
-            RealStatistic best(IdentGetCurrentSlot(), 0x20507, event, difficulty);
-            if (best.HasValue()) {
-                FormatTime(sBrowseBest, 20, 3, best.GetValue());
-            } else {
-                SafeStrCopy(sBrowseBest, GetLocalizedString("EventPath:NO_BEST_TIME"), 20);
-            }
-            gEvPathTrackMapEvent = event_bar->contest->EventId();
-        } else {
-            sBrowseDesc[0] = 0;
-            sBrowseTitle[0] = 0;
-            gEvPathTrackMapEvent = -1;
-        }
+        gEvPathTrackMapEvent = bar->contest->EventId();
     } else {
         sBrowseDesc[0] = 0;
         sBrowseTitle[0] = 0;
@@ -753,40 +739,19 @@ static inline void SelectBar(int i, bool select = true) {
     }
 }
 
-// SelectBar written a second time with its locals declared first (name unproven): the results screen restores the
-// previous selection with it. Retail evidence: its inlined copy in ScoreAccumulator::Update numbers the bar pointer
-// above the difficulty/event results, which SelectBar's other three exact callers do not allow.
-static inline void ReselectBar(int i) {
-    if (i >= 0 && i < gEventBars.Count() && ((EvEventBar*)gEventBars.data[i])->contest) {
-        gSelectedEventBar = (u32)gEventBars.data[i];
-    } else {
-        gSelectedEventBar = 0;
-    }
-    int difficulty;
-    s32 event;
-    EvEventBar* event_bar;
-    if (i >= 0 && i < gEventBars.Count() && (event_bar = (EvEventBar*)gEventBars.data[i])->contest) {
-        if (event_bar) {
-            SafeStrCopy(sBrowseTitle, event_bar->contest->TrackName(), 32);
-            SafeStrCopy(sBrowseDesc, event_bar->contest->FriendlyName(), 32);
-            difficulty = event_bar->contest->Difficulty();
-            event = event_bar->contest->EventId();
-            RealStatistic best(IdentGetCurrentSlot(), 0x20507, event, difficulty);
-            if (best.HasValue()) {
-                FormatTime(sBrowseBest, 20, 3, best.GetValue());
-            } else {
-                SafeStrCopy(sBrowseBest, GetLocalizedString("EventPath:NO_BEST_TIME"), 20);
-            }
-            gEvPathTrackMapEvent = event_bar->contest->EventId();
+// Shows the details of event bar i; when select is true it also becomes the current bar.
+static inline void SelectBar(int i, bool select = true) {
+    if (select) {
+        if (i >= 0 && i < gEventBars.Count() && gEventBars[i]->contest) {
+            gSelectedEventBar = gEventBars[i];
         } else {
-            sBrowseDesc[0] = 0;
-            sBrowseTitle[0] = 0;
-            gEvPathTrackMapEvent = -1;
+            gSelectedEventBar = 0;
         }
+    }
+    if (i >= 0 && i < gEventBars.Count() && gEventBars[i]->contest) {
+        ShowBar(gEventBars[i]);
     } else {
-        sBrowseDesc[0] = 0;
-        sBrowseTitle[0] = 0;
-        gEvPathTrackMapEvent = -1;
+        ShowBar(0);
     }
 }
 
@@ -883,9 +848,10 @@ public:
     u8 showUnlock;             // offset 0x34: then the difficulty-unlocked box
     s32 unlockLevel;           // offset 0x38
     u8 quit;                   // offset 0x3C: then leave the screen
-    FixedArray<AnimName, 10> anims;  // offset 0x40
+    FixedSimpleArray<AnimName, 10> anims;  // offset 0x40
     f32 wait;                  // offset 0x178
     s32 next;                  // offset 0x17C: event to select afterwards
+    int AnimsBusy(void);       // name unproven
 };
 
 // The bar's caption without animations: "best/pass", whether it is passed, its best grade.
@@ -905,7 +871,7 @@ inline void EvEventBar::Reset(void) {
         if (grade_index >= 0 && grade_index < 5) {
             SafeStrCopy(grade, GetGradeDisplayName(grade_index), 10);
         }
-        current = (u8*)this == (u8*)gSelectedEventBar;
+        current = this == gSelectedEventBar;
     } else {
         text[0] = 0;
         grade[0] = 0;
@@ -917,12 +883,12 @@ inline void EvEventBar::Reset(void) {
 
 inline EvEventBar::EvEventBar(void) : LogoMover(0.2f, 1) {
     contest = 0;
-    gEventBars.AppendSlot() = (u8*)this;
+    gEventBars.Push(this);
     Reset();
 }
 
 inline EvEventBar::~EvEventBar(void) {
-    if ((u32)gSelectedEventBar == (u32)this) {
+    if (gSelectedEventBar == this) {
         gSelectedEventBar = 0;
     }
     gEventBars.Remove(this);
@@ -1126,7 +1092,7 @@ int ShowCupEventScreen(s32* event, IBracket* br, const EvResult* res, EvPath* pa
         SelectBar(cur);
     }
     int picked = UIDoMappedDialog(&desc, -999, -999, 1) == -2;
-    *event = gEventBars.IndexOf(gSelectedEventBar);
+    *event = gEventBars.Find(gSelectedEventBar);
     gSelectedEventBar = 0;
     gEventBars.count = 0;
     sBrowseTitle[0] = 0;
@@ -1138,8 +1104,8 @@ int ShowCupEventScreen(s32* event, IBracket* br, const EvResult* res, EvPath* pa
 
 int ShowSelectedEventRecords(int) {
     if (gEvPathScreenShown && gSelectedEventBar) {
-        s32 difficulty = ((EvEventBar*)gSelectedEventBar)->contest->Difficulty();
-        ShowEventRecordsMenu(((EvEventBar*)gSelectedEventBar)->contest->EventId(), difficulty);
+        s32 difficulty = gSelectedEventBar->contest->Difficulty();
+        ShowEventRecordsMenu(gSelectedEventBar->contest->EventId(), difficulty);
     } else {
         SuppressKeySound();
     }
@@ -1147,7 +1113,7 @@ int ShowSelectedEventRecords(int) {
 }
 
 int CanLeaveEventScreen(int) {
-    if (gEventBars.Find((u8*)gSelectedEventBar) >= 0) {
+    if (gEventBars.Find(gSelectedEventBar) >= 0) {
         return 1;
     }
     SuppressKeySound();
@@ -1155,8 +1121,8 @@ int CanLeaveEventScreen(int) {
 }
 
 int CheckContestEvent(int) {
-    int i = gEventBars.Find((u8*)gSelectedEventBar);
-    if (i >= 0 && ((EvEventBar*)gEventBars.data[i])->contest) {
+    int i = gEventBars.Find(gSelectedEventBar);
+    if (i >= 0 && gEventBars[i]->contest) {
         return 1;
     }
     SuppressKeySound();
@@ -1170,14 +1136,14 @@ extern "C" {
 
 // Selects the next bar that holds an event and shows its title, description and best time.
 int SelectNextEventBar(int) {
-    int cur = gEventBars.Find((u8*)gSelectedEventBar);
+    int cur = gEventBars.Find(gSelectedEventBar);
     if (cur >= 0) {
         s32 i = cur;
         do {
             if (++i >= gEventBars.Count()) {
                 i = 0;
             }
-        } while (!((EvEventBar*)gEventBars.At(i))->contest && i != cur);
+        } while (!gEventBars[i]->contest && i != cur);
         SelectBar(i);
     } else {
         SuppressKeySound();
@@ -1187,14 +1153,14 @@ int SelectNextEventBar(int) {
 
 // Selects the previous bar that holds an event and shows its title, description and best time.
 int SelectPreviousEventBar(int) {
-    int cur = gEventBars.Find((u8*)gSelectedEventBar);
+    int cur = gEventBars.Find(gSelectedEventBar);
     if (cur >= 0) {
         s32 i = cur;
         do {
             if (--i < 0) {
                 i += gEventBars.Count();
             }
-        } while (!((EvEventBar*)gEventBars.At(i))->contest && i != cur);
+        } while (!gEventBars[i]->contest && i != cur);
         SelectBar(i);
     } else {
         SuppressKeySound();
@@ -1369,7 +1335,7 @@ inline void EvCupBar::Enter(void) {
                 add_anim_to_wait_for("cup_perfected");
             }
             int show = 0;
-            style = (u8*)this == (u8*)gSelectedCupBar ? 6 : 7;
+            style = this == gSelectedCupBar ? 6 : 7;
             if (cup->Open()) {
                 if (!cup->AllDone() || GetSpecialUiAnimeState("cup_perfected")) {
                     show = 1;
@@ -1418,7 +1384,7 @@ static inline void RefreshCup(EvCupBar* cup_bar) {
             StartSpecialUiAnime("cup_perfected");
             add_anim_to_wait_for("cup_perfected");
         }
-        cup_bar->style = (u8*)cup_bar == (u8*)gSelectedCupBar ? 6 : 7;
+        cup_bar->style = cup_bar == gSelectedCupBar ? 6 : 7;
         int show = cup_bar->cup->Open() && (!cup_bar->cup->AllDone() || GetSpecialUiAnimeState("cup_perfected"));
         cup_bar->showStars = show;
         if (show) {
@@ -1452,14 +1418,14 @@ inline void EvCupBar::Update(void) {
     if (cup) {
         RefreshCup(this);
         if (cup->Open()) {
-            UIShowGroup(CupSlot(this) + 11);
+            UIShowGroup(Slot() + 11);
         } else {
-            UIHideGroup(CupSlot(this) + 11);
+            UIHideGroup(Slot() + 11);
         }
         if (perfect) {
-            UIShowGroup(CupSlot(this) + 21);
+            UIShowGroup(Slot() + 21);
         } else {
-            UIHideGroup(CupSlot(this) + 21);
+            UIHideGroup(Slot() + 21);
         }
         perfect = cup->AllDone();
         f32 step = GetUIFrameTime() / 0.5f;
@@ -1468,16 +1434,16 @@ inline void EvCupBar::Update(void) {
             *f = Clamp01(*f + (cup->Get(i)->Unlocked() ? step : -step));
         }
         f32 fade = GetUIFrameTime() / 0.1f;
-        if ((u8*)this == (u8*)gSelectedCupBar) {
+        if (this == gSelectedCupBar) {
             f32 t = timer + fade;
             timer = 1.0f < t ? 1.0f : t;
         } else {
             f32 t = timer - fade;
             timer = 0.0f > t ? 0.0f : t;
         }
-        if ((u8*)this == (u8*)gNextCupBar) {
+        if (this == gNextCupBar) {
             char buf[30];
-            SafeSprintf(buf, 30, "unlock_%d", CupSlot(this) + 1);
+            SafeSprintf(buf, 30, "unlock_%d", Slot() + 1);
             if (GetSpecialUiAnimeState(buf) == 2) {
                 StopSpecialUiAnime(buf);
                 gNextCupBar = 0;
@@ -1485,12 +1451,12 @@ inline void EvCupBar::Update(void) {
             }
         }
     } else {
-        UIHideGroup(CupSlot(this) + 11);
-        UIHideGroup(CupSlot(this) + 21);
-        UIHideGroup(CupSlot(this) + 1);
+        UIHideGroup(Slot() + 11);
+        UIHideGroup(Slot() + 21);
+        UIHideGroup(Slot() + 1);
     }
-    if (CupSlot(this) == 0) {
-        EvCupBar* cur = (EvCupBar*)gSelectedCupBar;
+    if (Slot() == 0) {
+        EvCupBar* cur = gSelectedCupBar;
         if (cur && Selectable(cur)) {
             UIShowGroup(0x1F);
         } else {
@@ -1584,7 +1550,7 @@ static inline void RefreshEvent(EvEventBar* event_bar) {
             }
             SafeStrCopy(event_bar->grade, name, 10);
         }
-        event_bar->current = (u8*)event_bar == (u8*)gSelectedEventBar;
+        event_bar->current = event_bar == gSelectedEventBar;
     } else {
         event_bar->text[0] = 0;
         event_bar->grade[0] = 0;
@@ -1629,7 +1595,7 @@ inline void EvEventBar::Update(void) {
         RefreshEvent(this);
         int was = (int)(-27.0f * slide);
         f32 d = GetUIFrameTime() / 0.1f;
-        slide = Clamp01(slide + ((u8*)this == (u8*)gSelectedEventBar ? d : -d));
+        slide = Clamp01(slide + (this == gSelectedEventBar ? d : -d));
         int dx = (int)(-27.0f * slide);
         s32 y = this->y;
         s32 baseX = this->baseX;
@@ -1682,21 +1648,19 @@ inline int ScoreAccumulator::Key(int key) {
     return 0;
 }
 
-extern "C" {
-
-
-// While any of the queued animations still plays (or for a moment after), waits.
-static inline int AnimsBusy(ScoreAccumulator* accumulator) {
-    for (int i = 0; i < accumulator->anims.count; i++) {
-        if (GetSpecialUiAnimeState(accumulator->anims.data[i].name)) {
-            accumulator->wait = 1.0f;
+// Whether a queued animation still plays, or played a moment ago.
+inline int ScoreAccumulator::AnimsBusy(void) {
+    for (int i = 0; i < anims.Count(); i++) {
+        if (GetSpecialUiAnimeState(anims[i].name)) {
+            wait = 1.0f;
             return 1;
         }
     }
-    f32 t = accumulator->wait - GetUIFrameTime();
-    accumulator->wait = 0.0f > t ? 0.0f : t;
-    return accumulator->wait > __float_epsilon[0];
+    f32 t = wait - GetUIFrameTime();
+    wait = 0.0f > t ? 0.0f : t;
+    return wait > __float_epsilon[0];
 }
+extern "C" {
 
 void ShowEventUnlockedMessage(const char* title, const char* msg);
 
@@ -1727,28 +1691,6 @@ static inline void ShowPassedUnlocks(ScoreTally* t, s32 lo) {
     }
 }
 
-// Once the animations are done, selects the event and shows what the result opened (name unproven).
-static inline void ShowResultsWhenIdle(ScoreAccumulator* accumulator) {
-    if (!accumulator->shown && !AnimsBusy(accumulator)) {
-        UIShowGroup(0x1F);
-        if (accumulator->next >= 0) {
-            SelectBar(accumulator->next);
-        } else {
-            ReselectBar(accumulator->sel);
-        }
-        accumulator->shown = 1;
-        if (accumulator->showCup) {
-            ShowCupCompletionScreen(accumulator->cup, accumulator->nextCup);
-        }
-        if (accumulator->showUnlock) {
-            ShowCareerDifficultyUnlockMessage(accumulator->unlockLevel);
-        }
-        if (accumulator->quit) {
-            SetWidgetWindowResult(-1);
-        }
-    }
-}
-
 inline void ScoreAccumulator::Update(void) {
     ScoreTally* t = tally;
     if (!t) {
@@ -1761,7 +1703,24 @@ inline void ScoreAccumulator::Update(void) {
             GetUIObjects()->StopSound("scoreup_tally");
         }
     } else {
-        ShowResultsWhenIdle(this);
+        if (!shown && !AnimsBusy()) {
+            UIShowGroup(0x1F);
+            if (next >= 0) {
+                SelectBar(next);
+            } else {
+                SelectBar(sel);
+            }
+            shown = 1;
+            if (showCup) {
+                ShowCupCompletionScreen(cup, nextCup);
+            }
+            if (showUnlock) {
+                ShowCareerDifficultyUnlockMessage(unlockLevel);
+            }
+            if (quit) {
+                SetWidgetWindowResult(-1);
+            }
+        }
     }
     if (gEvPathScreenShown) {
         f32 dt = GetUIFrameTime();

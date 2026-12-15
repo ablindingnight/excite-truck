@@ -28,7 +28,7 @@ public:
     ObjDesc* sibling;   // offset 0x24: next part of a composite
     f32 drop;           // offset 0x28
     u8 forbidden;       // offset 0x2C
-    PlainValMatrix frame;       // offset 0x30
+    ValMatrix frame;       // offset 0x30
     u8 hasFrame;        // offset 0x60
     char model[0x10];   // offset 0x61
     void* handle;       // offset 0x74
@@ -39,7 +39,7 @@ public:
     virtual ~ObjDesc(void) {}
     virtual void Read(PlacedObj* placed_obj, ValueNode* node);
     virtual void Create(const PlacedObj* o) = 0;
-    virtual void Draw(const PlainValMatrix* f) const;
+    virtual void Draw(const ValMatrix* f) const;
     virtual void Props(void* p, PlacedObj* o);
     virtual f32 vf1C(void);
     virtual void vf20(void);

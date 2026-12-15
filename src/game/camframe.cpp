@@ -21,7 +21,7 @@
 
 static inline void MtxToQuat(const ValMatrix* f, Quat* q) {
     const f32(*m)[3] = (const f32(*)[3])f;
-    f32 tr = f->basis.x.x + f->basis.y.y + f->basis.z.z;
+    f32 tr = f->rot.x.x + f->rot.y.y + f->rot.z.z;
     if (tr > 0.0f) {
         f32 s = sqrt(tr + 1.0f);
         q->w = 0.5f * s;
@@ -45,26 +45,26 @@ void InterpolateCameraMatrix(ValMatrix* out, const ValMatrix* a, const ValMatrix
     MtxToQuat(a, &qa);
     MtxToQuat(b, &qb);
     QuatSlerp(&q, &qa, &qb, t);
-    WriteQuaternionMatrix(out->basis, &q);
-    pos.Set(Lerp(a->origin.x, b->origin.x, t), Lerp(a->origin.y, b->origin.y, t), Lerp(a->origin.z, b->origin.z, t));
-    out->origin = pos;
+    WriteQuaternionMatrix(out->rot, &q);
+    pos.Set(Lerp(a->pos.x, b->pos.x, t), Lerp(a->pos.y, b->pos.y, t), Lerp(a->pos.z, b->pos.z, t));
+    out->pos = pos;
 }
 
 void CalculateCameraMatrix(ValMatrix* out, const ValVec3& eye, const ValVec3& target, const ValVec3& up) {
     RVec3 d;
-    out->origin = eye;
+    out->pos = eye;
     d.x = target.x - eye.x;
     d.y = target.y - eye.y;
     d.z = target.z - eye.z;
-    out->basis.Identity();
+    out->rot.Identity();
     if (PSVECDotProduct(&d, &d) < 1.0f) {
         return;
     }
     if (FAbs(d.x) < 0.01f && FAbs(d.z) < 0.01f) {
         return;
     }
-    out->basis.z = d;
-    OrthonormalizeBasis(out->basis, up);
+    out->rot.z = d;
+    OrthonormalizeBasis(out->rot, up);
 }
 
 void AimCamera(const ValVec3& eye, const ValVec3& target, CamRec* cam, const ValVec3& up) {

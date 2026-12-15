@@ -123,7 +123,7 @@ public:
     ~ManualFabricMan(void);
     void Update(void);
     void Draw(void);
-    void Add(ValueNode* node, RMtx* frame);
+    void Add(ValueNode* node, ValMatrix* frame);
 
     Fabric fabrics[4];  // offset 0x0
     s32 count;          // offset 0x120
@@ -217,7 +217,7 @@ void UpdateManualFabric(void) { gManualFabricManager->Update(); }
 
 void DrawManualFabric(void) { gManualFabricManager->Draw(); }
 
-void AddManualFabric(const char* table, RMtx* frame) {
+void AddManualFabric(const char* table, ValMatrix* frame) {
     ValueNode* node = FindTrackEffectNode(table);
     if (!node) {
         GamePanic("mesh: could not find table %s", table);
@@ -255,7 +255,7 @@ u32 ParseFabricFlags(ValueNode* node) {
 
 /* Helper name unproven: NodePoint (by-value wrapper, CalculateFabricCorner) */
 static inline ValPoint NodePoint(ValueNode* node, const char* k) { return node->GetPoint(k); }
-void CalculateFabricCorner(FabricCorner* out, ValueNode* node, const RMtx* frame) {
+void CalculateFabricCorner(FabricCorner* out, ValueNode* node, const ValMatrix* frame) {
     PVec offset = node->GetVec3("offset");
     ValPoint uv = NodePoint(node, "uv");
     ValVec3 c = node->GetVec3Or("color", ValV3(1.0f, 1.0f, 1.0f));
@@ -276,7 +276,7 @@ int GetBase64Value(ValueNode* node, const char* key, f32* out, int size) {
     return r;
 }
 
-void ValidateAndSetupQuadCorners(Quad* quad, ValueNode* node, const RMtx* frame) {
+void ValidateAndSetupQuadCorners(Quad* quad, ValueNode* node, const ValMatrix* frame) {
     if (!node->FindChild("ul") || !node->FindChild("ur") || !node->FindChild("ll") || !node->FindChild("lr")) {
         GamePanic("mesh: table %s is missing corner geometry");
     }
@@ -825,7 +825,7 @@ void ManualFabricMan::Draw(void) {
     }
 }
 
-void ManualFabricMan::Add(ValueNode* node, RMtx* frame) {
+void ManualFabricMan::Add(ValueNode* node, ValMatrix* frame) {
     u32 flags;
     Fabric* f;
     const char* tex;

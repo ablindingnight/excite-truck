@@ -5,6 +5,7 @@
 // crushmaster, boostman, deity and orbit).
 #include <stdio.h>
 #include <string.h>
+#include "game/simplearray.h"
 #include "game/common.h"
 #include "game/race.h"
 #include "game/mem.h"
@@ -20,34 +21,10 @@ const char* GetTrackResourceFileName(void);
 
 void* operator new(size_t size, const char* tag);
 
-template <typename T, int N>
-class FixedArray {
-public:
-    FixedArray(void) {
-        data = storage;
-        max = N;
-        count = 0;
-    }
-    ~FixedArray(void) {
-        data = 0;
-        count = 0;
-        max = 0;
-    }
-    T* data;     // offset 0x0
-    s32 count;   // offset 0x4
-    s32 max;     // offset 0x8
-    T storage[N];
-};
-
 #include "game/bound.h"
 
 
 extern "C" Bound* ParseBoundPoints(ValueNode* node);
-
-template <typename T, int N>
-struct ArrayWrap {
-    FixedArray<T, N> a;
-};
 
 struct BoundSet {
     BoundSet(ValueTable* t) {
@@ -55,22 +32,22 @@ struct BoundSet {
         ValueNode* node;
         table = t;
         for (i = 0; (node = t->GetChild(i)) != 0; i++) {
-            bounds.a.data[bounds.a.count++] = ParseBoundPoints(node);
+            bounds.Push(ParseBoundPoints(node));
         }
     }
     ~BoundSet(void) {
         int i;
-        for (i = 0; i < bounds.a.count; i++) {
-            MemFreeType1(bounds.a.data[i]);
+        for (i = 0; i < bounds.count; i++) {
+            MemFreeType1(bounds.data[i]);
         }
-        bounds.a.count = 0;
+        bounds.Clear();
         if (table) {
             FreeValueTable(table);
         }
         table = 0;
     }
     ValueTable* table;                // offset 0x0
-    ArrayWrap<Bound*, 32> bounds;     // offset 0x4
+    FixedSimpleArray<Bound*, 32> bounds;  // offset 0x4
 };
 
 #include "game/tableref.h"
@@ -209,8 +186,8 @@ void DeleteBoundSet(BoundSet* s) { delete s; }
 
 static inline int AnyBoundHit(BoundSet* s, f32 x, f32 y) {
     int i;
-    for (i = 0; i < s->bounds.a.count; i++) {
-        if (IsPointInBound(s->bounds.a.data[i], x, y)) {
+    for (i = 0; i < s->bounds.count; i++) {
+        if (IsPointInBound(s->bounds.data[i], x, y)) {
             return 1;
         }
     }

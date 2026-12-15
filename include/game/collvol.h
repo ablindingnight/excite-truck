@@ -45,7 +45,7 @@ public:
     void Xform(RVec3* out, const RVec3* in);
     // World is inline, defined in ball.cpp (retail's kept copy sits there, 0x8017EB04).
     const s16* Hint(void) { return hint; }
-    const RMtx* World(void);
+    const ValMatrix* World(void);
     void SetActive(int on) { nAdded = on ? nSub : 0; }
     // The first shape, or 0 when none is active.
     CollShape* Shape(void) { return (nAdded > 0) ? sub[0] : 0; }
@@ -65,10 +65,10 @@ public:
     s32 nSub;           // offset 0x28
     f32 radius;         // offset 0x2C
     RVec3 offset;       // offset 0x30
-    RMtx mtx;           // offset 0x3C
+    ValMatrix mtx;           // offset 0x3C
     s16 hint[2];        // offset 0x6C
-    RMtx world;         // offset 0x70
-    RMtx prev;          // offset 0xA0
+    ValMatrix world;         // offset 0x70
+    ValMatrix prev;          // offset 0xA0
 };
 
 // Is the volume a car of any kind (generic, player, AI or network)? Name unproven.

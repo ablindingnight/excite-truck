@@ -6,16 +6,11 @@
 #include "game/red.h"
 #include "game/gamemode.h"
 #include "game/v2.h"
-#include "game/arrayref.h"
+#include "game/simplearray.h"
 #include <math.h>
 
 
-struct PtrList : ArrayRef<void*> {
-    PtrList(void) : ArrayRef<void*>(storage, 20) {}
-    void* storage[20];
-};
-
-PtrList lbl_8042FD84;
+FixedSimpleArray<void*, 20> lbl_8042FD84;
 
 static inline f32 Len(f32 x, f32 y) { return sqrt(x * x + y * y); }
 

@@ -5,6 +5,7 @@
 // Talks to: mrender, texture and drtex, heightfld, tree, gx.
 #include "game/v2.h"
 #include "game/common.h"
+#include "game/mrender.h"
 #include "game/res.h"
 #include "game/heightfld.h"
 #include "game/texture.h"
@@ -16,15 +17,6 @@
 #include <revolution/MTX/vec.h>
 #include "game/mathutil.h"
 #include <math.h>
-
-struct EFrame {
-    struct {
-        ValVec3 x;    // offset 0x0
-        ValVec3 y;    // offset 0xC
-    };
-    ValVec3 z;    // offset 0x18
-    ValVec3 pos;  // offset 0x24
-};
 
 struct EVtx {
     f32 x, y, z;  // offset 0x0
@@ -38,26 +30,11 @@ struct EnvTex {
     s32 idx;  // offset 0x4
 };
 
-#include "game/tarray.h"
+#include "game/simplearray.h"
 
-#include "game/tfixed.h"
 
 extern "C" {
 void ForEachNearbyTree(const ValVec3* pos, void (*cb)(s32, ValVec3*, u32, int, f32, f32));
-void SetRenderCamera(const EFrame* cam);
-void SetRenderClearColor(u32 color);
-void SetRenderViewport(int x, int y, int w, int h);
-void ClearRenderScreen(int a);
-void BeginTexturedDrawWithMatrix(s32 tex, const EFrame* m);
-void BeginTexturedDrawWorld(s32 tex);
-void Begin2DDraw(s32 tex);
-void EndTexturedDraw(void);
-void mrDrawIndexedColorTriangles(EVtx* v, int nv, const u16* idx, int ni);
-int BeginStripDraw(int n);
-void AddStripDrawVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int a);
-void EndStripDraw(void);
-void SetRenderToTexture(s32 rt, int a);
-void SetupCameraProjection(f32 a, f32 b, f32 c);
 ValVec3* GetLightDirection(void);
 void SetTextureName(s32 tex, const char* name);
 void SetTexturePriorities(s32 tex, int a, int b);
@@ -82,8 +59,8 @@ s32 gEnvMapMode;
 u8 gEnvMapsLoaded;
 s32 gEnvMapObjectTexture;  // current object texture
 
-TFixed<EnvTex, 64> gEnvTextures;
-EFrame gEnvMapFrame;
+FixedSimpleArray<EnvTex, 64> gEnvTextures;
+ValMatrix gEnvMapFrame;
 
 
 // Horizontal part of v, scaled.
@@ -149,7 +126,7 @@ void SelectSkyTextureByElevation(ValVec3 dir) {
     f32 elev = 180.0f * (f32)asin(0.0f > y ? 0.0f : y) / 3.1415927f;
     GXTex* result = 0;
     EnvTex* texture_entry = gEnvTextures.data + 1;
-    for (int i = 1; i < gEnvTextures.n; texture_entry++, i++) {
+    for (int i = 1; i < gEnvTextures.count; texture_entry++, i++) {
         if (texture_entry->idx > elev) {
             EnvTex* to_texture = &gEnvTextures.data[i];
             EnvTex* from_texture = &gEnvTextures.data[i - 1];
@@ -162,7 +139,7 @@ void SelectSkyTextureByElevation(ValVec3 dir) {
         }
     }
     if (!result) {
-        int last = gEnvTextures.n - 1;
+        int last = gEnvTextures.count - 1;
         result = GetGxTexture(gEnvTextures.data[last].tex);
     }
     SetBoundEnvMapTex(result);
@@ -170,44 +147,44 @@ void SelectSkyTextureByElevation(ValVec3 dir) {
 
 /* Helper name unproven */
 
-void DrawEnvMapSky(const ValVec3* v, const EFrame* f, EFrame* out) {
-    if ((f32)__fabs(f->z.y) < 0.999f) {
+void DrawEnvMapSky(const ValVec3* v, const ValMatrix* f, ValMatrix* out) {
+    if ((f32)__fabs(f->rot.z.y) < 0.999f) {
         ValVec3 d;
-        EFrame m;
+        ValMatrix m;
         d.x = v->x - f->pos.x;
         d.y = v->y - f->pos.y;
         d.z = v->z - f->pos.z;
         m.pos.x = 0.0f;
         m.pos.y = 0.0f;
         m.pos.z = 0.0f;
-        Flatten(&m.z, &d, -1.0f);
-        f32 len = PSVECMag(&m.z);
+        Flatten(&m.rot.z, &d, -1.0f);
+        f32 len = PSVECMag(&m.rot.z);
         len = 0.001f > len ? 0.001f : len;
-        m.z.x *= (1.0f / len);
-        m.z.y *= (1.0f / len);
-        m.z.z *= (1.0f / len);
-        m.y.x = 0.0f;
-        m.y.y = 1.0f;
-        m.y.z = 0.0f;
+        m.rot.z.x *= (1.0f / len);
+        m.rot.z.y *= (1.0f / len);
+        m.rot.z.z *= (1.0f / len);
+        m.rot.y.x = 0.0f;
+        m.rot.y.y = 1.0f;
+        m.rot.y.z = 0.0f;
         SelectSkyTextureByElevation(d);
-        PSVECCrossProduct(&m.y, &m.z, &m.x);
+        PSVECCrossProduct(&m.rot.y, &m.rot.z, &m.rot.x);
         BeginTexturedDrawWithMatrix(gCarEnvMapTexture, &m);
         *out = m;
-        out->x.x *= -1.0f;
-        out->x.y *= -1.0f;
-        out->x.z *= -1.0f;
+        out->rot.x.x *= -1.0f;
+        out->rot.x.y *= -1.0f;
+        out->rot.x.z *= -1.0f;
     } else {
         SelectSkyTextureByElevation(ValV3(0.0f, 0.0f, 1.0f));
         BeginTexturedDrawWorld(gCarEnvMapTexture);
-        out->x.x = 1.0f;
-        out->x.y = 0.0f;
-        out->x.z = 0.0f;
-        out->y.x = 0.0f;
-        out->y.y = 1.0f;
-        out->y.z = 0.0f;
-        out->z.x = 0.0f;
-        out->z.y = 0.0f;
-        out->z.z = 1.0f;
+        out->rot.x.x = 1.0f;
+        out->rot.x.y = 0.0f;
+        out->rot.x.z = 0.0f;
+        out->rot.y.x = 0.0f;
+        out->rot.y.y = 1.0f;
+        out->rot.y.z = 0.0f;
+        out->rot.z.x = 0.0f;
+        out->rot.z.y = 0.0f;
+        out->rot.z.z = 1.0f;
         out->pos.x = 0.0f;
         out->pos.y = 0.0f;
         out->pos.z = 0.0f;
@@ -243,14 +220,14 @@ void DrawEnvMapSky(const ValVec3* v, const EFrame* f, EFrame* out) {
 }
 
 /* Helper name unproven */
-static inline void EnvProject(const EFrame* m, const ValVec3& w, ValVec3& d, f32& sx, f32& sy) {
+static inline void EnvProject(const ValMatrix* m, const ValVec3& w, ValVec3& d, f32& sx, f32& sy) {
     d.x = w.x - m->pos.x;
     d.y = w.y - m->pos.y;
     d.z = w.z - m->pos.z;
     {
-        f32 x = Dot3(d.x, m->x.x, d.y, m->x.y, d.z, m->x.z);
-        f32 y = Dot3(d.x, m->y.x, d.y, m->y.y, d.z, m->y.z);
-        f32 z = Dot3(d.x, m->z.x, d.y, m->z.y, d.z, m->z.z);
+        f32 x = Dot3(d.x, m->rot.x.x, d.y, m->rot.x.y, d.z, m->rot.x.z);
+        f32 y = Dot3(d.x, m->rot.y.x, d.y, m->rot.y.y, d.z, m->rot.y.z);
+        f32 z = Dot3(d.x, m->rot.z.x, d.y, m->rot.z.y, d.z, m->rot.z.z);
         d.x = x;
         d.y = y;
         d.z = z;
@@ -271,7 +248,7 @@ static inline void EnvProject(const EFrame* m, const ValVec3& w, ValVec3& d, f32
 
 // Terrain silhouette rings around the camera.
 
-void DrawEnvironmentRings(EFrame* m) {
+void DrawEnvironmentRings(ValMatrix* m) {
     u32 r;
     int i;
     f32 a;
@@ -320,7 +297,7 @@ void DrawEnvMapTreeBatch(s32 tex, ValVec3* pts, u32 stride, int n, f32 w, f32 h)
         SetGxBlendMode(kBlendNone);
     }
     if (BeginStripDraw(n * 8)) {
-        const EFrame* m = &gEnvMapFrame;
+        const ValMatrix* m = &gEnvMapFrame;
         int k;
         int hi;
         int lo;
@@ -328,9 +305,9 @@ void DrawEnvMapTreeBatch(s32 tex, ValVec3* pts, u32 stride, int n, f32 w, f32 h)
             ValVec3* tree_pos = (ValVec3*)((u8*)pts + i * stride);
             ValVec3 corner;
             ValVec3 d;
-            d.x = tree_pos->x - (&gEnvMapFrame)->pos.x;
-            d.y = tree_pos->y - (&gEnvMapFrame)->pos.y;
-            d.z = tree_pos->z - (&gEnvMapFrame)->pos.z;
+            d.x = tree_pos->x - gEnvMapFrame.pos.x;
+            d.y = tree_pos->y - gEnvMapFrame.pos.y;
+            d.z = tree_pos->z - gEnvMapFrame.pos.z;
             V2 side;
             side.x = d.z;
             side.y = -d.x;
@@ -366,7 +343,7 @@ void DrawEnvMapTreeBatch(s32 tex, ValVec3* pts, u32 stride, int n, f32 w, f32 h)
     }
 }
 
-void DrawEnvMapTrees(const EFrame* cam, const EFrame* m) {
+void DrawEnvMapTrees(const ValMatrix* cam, const ValMatrix* m) {
     gEnvMapObjectTexture = -1;
     BeginTexturedDrawWorld(-1);
     gEnvMapFrame = *m;
@@ -374,7 +351,7 @@ void DrawEnvMapTrees(const EFrame* cam, const EFrame* m) {
     EndTexturedDraw();
 }
 
-void DrawEnvironmentRingsAtPosition(const ValVec3* position, const EFrame* cam, EFrame* m) {
+void DrawEnvironmentRingsAtPosition(const ValVec3* position, const ValMatrix* cam, ValMatrix* m) {
     if (fn_80202BE4() == 0) {
         SetGxAlphaUpdate(1);
         SetDestinationAlpha(90);
@@ -386,29 +363,29 @@ void DrawEnvironmentRingsAtPosition(const ValVec3* position, const EFrame* cam, 
     }
 }
 
-void RenderEnvMap(const EFrame* cam, const ValVec3* position, int objects) {
+void RenderEnvMap(const ValMatrix* cam, const ValVec3* position, int objects) {
     BeginRenderTarget(gEnvMapRenderTarget);
     if (gDrawEnvMapThisFrame) {
         SetRenderToTexture(gEnvMapRenderTarget, 0);
-        EFrame view;
+        ValMatrix view;
         view.pos.x = 0.0f;
         view.pos.y = 128.0f;
         view.pos.z = 0.0f;
-        view.x.x = 1.0f;
-        view.x.y = 0.0f;
-        view.x.z = 0.0f;
-        view.y.x = 0.0f;
-        view.y.y = 0.0f;
-        view.y.z = 1.0f;
-        view.z.x = 0.0f;
-        view.z.y = -1.0f;
-        view.z.z = 0.0f;
+        view.rot.x.x = 1.0f;
+        view.rot.x.y = 0.0f;
+        view.rot.x.z = 0.0f;
+        view.rot.y.x = 0.0f;
+        view.rot.y.y = 0.0f;
+        view.rot.y.z = 1.0f;
+        view.rot.z.x = 0.0f;
+        view.rot.z.y = -1.0f;
+        view.rot.z.z = 0.0f;
         SetRenderCamera(&view);
         SetRenderViewport(0, 0, 0x100, 0x100);
         SetupCameraProjection(1.0f, 512.0f, 1.5707964f);
         SetRenderClearColor(0xFF00FF00);
         ClearRenderScreen(-1);
-        EFrame out;
+        ValMatrix out;
         DrawEnvMapSky(position, cam, &out);
         if (fn_80202BE4() == 0 && objects) {
             DrawEnvironmentRingsAtPosition(position, cam, &out);
@@ -460,13 +437,13 @@ void FreeEnvMaps(void) {
     ForgetEnvMapTexture(&gImapTexture);
     SetGxAmbientMap(0);
     SetBoundEnvMapTex(0);
-    for (int i = 0; i < gEnvTextures.n; i++) {
+    for (int i = 0; i < gEnvTextures.count; i++) {
         ForgetEnvMapTexture(&gEnvTextures.data[i].tex);
     }
-    gEnvTextures.n = 0;
+    gEnvTextures.count = 0;
 }
 
-void UpdateEnvMaps(const EFrame* cam, const ValVec3* position, int objects) {
+void UpdateEnvMaps(const ValMatrix* cam, const ValVec3* position, int objects) {
     RenderEnvMap(cam, position, objects);
     LoadEnvironmentMapTexture(GetGxTexture(gEnvMapRenderTarget));
     SetGxAmbientMap(GetGxTexture(gAmbientMapTexture));

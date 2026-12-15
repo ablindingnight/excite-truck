@@ -8,6 +8,7 @@
 #include "game/vecmul.h"
 #include <string.h>
 #include "game/common.h"
+#include "game/mrender.h"
 
 struct PartSys;
 #include "game/efxman.h"
@@ -40,7 +41,7 @@ typedef RVec3 WPt;
 
 // A track object carrying droplet sources.
 struct DropObj {
-    PlainValMatrix frame;  // offset 0x0
+    ValMatrix frame;  // offset 0x0
     u8 pad30[4];
     ValVec3 vel;   // offset 0x34
 };
@@ -72,7 +73,7 @@ public:
     void Wobble(void);
     void Frustum(void);
     void Drift(void);
-    void Move(f32 turn, const PlainValMatrix* cam, const PVec* d);
+    void Move(f32 turn, const ValMatrix* cam, const PVec* d);
     void Add(const PVec* p);
     void Fill(void);
     void Spawn(void);
@@ -149,16 +150,11 @@ extern "C" {
 WeatherCfg* GetWeatherDef(void);
 void RegisterEfxCallback(void (*cb)(const DropHit* hits, int n));
 void DestroyParticleSystem(PartSys* sys);
-u32 SetFogColor(u32 color);
 void ClearGxFogRange(void);
 
 void BeginWeatherDraw(s32 tex);
 void DrawTexturedScreenRect(int x0, int y0, int x1, int y1, f32 u0, f32 v0, f32 u1, f32 v1, u32 color);
 void EndWeatherDraw(void);
-const PlainValMatrix* GetCameraMatrix(void);
-void SetDrawAlpha(f32 alpha);
-void DrawWholeModel(s32 model, const PlainValMatrix* frame);
-void ResetTevAlpha(void);
 void fn_8028E61C(PartParams* d);
 PartSys* CreateParticleSystem(const PartParams* params, const void* owner, const char* tex);
 ValueNode* GetEffectInfo(int i);
@@ -166,20 +162,14 @@ int CheckEffectKeyExists(ValueNode* model, const char* key);
 ValueNode* FindEffectNode(ValueNode* model, const char* key);
 void EmitParticles(PartSys* sys, const PVec* pos, const ValVec3* dir);
 ValueTable* GetTrackEffectTable(int i);
-const PlainValMatrix* GetViewCamera(int view);
 int DidViewCut(int view);
-f32 SwapTexLodBias(f32 size);
-f32 GetWidescreenScale(void);
-void BeginTexturedDrawWithMatrix(s32 tex, const PlainValMatrix* light_set);
 int BeginPrecipStrip(int n, const ValVec3* vel, f32 a, u8 alpha);
 void AddTriStripQuad(f32 x, f32 y, f32 z);
 void EndTriStripSprites(void);
-void EndTexturedDraw(void);
 f32 GetViewNearPlane(int view);
 f32 GetViewFarPlane(int view);
 void GetWindVelocity(PVec* wind);
 int SnapToGround(ValVec3* p);
-void BeginTexturedDrawWorld(s32 tex);
 int BeginBillboards(int n);
 void DrawBillboardQuad(u32 color, int i, f32 size, f32 x, f32 y, f32 z);
 void EndBillboards(void);
@@ -350,9 +340,9 @@ void DrawLightning(void) {
         EndWeatherDraw();
     }
     if (!((f32)__fabs(s->lightning) <= __float_epsilon[0]) && gPrecipModel != -1) {
-        PlainValMatrix m;
-        m.origin = GetCameraMatrix()->origin;
-        m.basis.SetRotY(s->ang);
+        ValMatrix m;
+        m.pos = GetCameraMatrix()->pos;
+        m.rot.SetRotY(s->ang);
         SetDrawAlpha(MinF(1.0f, 2.0f * s->lightning));
         DrawWholeModel(gPrecipModel, &m);
         ResetTevAlpha();
@@ -465,7 +455,7 @@ void SplashRainOnCars(const DropHit* hits, int n) {
         int j = 0;
         if (s->count > 0) for (d = s->drops; j < s->count; d++, j++) {
             ValVec3 nrm;
-            MulVecM(&nrm, &d->n, &o->frame.basis);
+            MulVecM(&nrm, &d->n, &o->frame.rot);
             f32 dot = PSVECDotProduct(&dir, &nrm);
             ValVec3 vel;
             PVec c;
@@ -485,10 +475,10 @@ void SplashRainOnCars(const DropHit* hits, int n) {
                     ValVec3 p;
                     TAddS(&p, &d->origin, &d->sv, a);
                     TAddSTo(&p, &d->tv, b);
-                    MulVecM(&p, &p, &o->frame.basis);
-                    p.x = p.x + o->frame.origin.x;
-                    p.y = p.y + o->frame.origin.y;
-                    p.z = p.z + o->frame.origin.z;
+                    MulVecM(&p, &p, &o->frame.rot);
+                    p.x = p.x + o->frame.pos.x;
+                    p.y = p.y + o->frame.pos.y;
+                    p.z = p.z + o->frame.pos.z;
                     EmitParticles(gRainDropletParticles, &p, &vel);
                 }
             }
@@ -580,7 +570,7 @@ void SnowSystem::Reset(void) {
 }
 
 void SnowSystem::Update(void) {
-    PlainValMatrix cam;
+    ValMatrix cam;
     cam = *GetViewCamera(view);
     Frustum();
     ValVec3 d;
@@ -589,23 +579,23 @@ void SnowSystem::Update(void) {
     g.x = 0.0f;
     g.y = -1.0f;
     g.z = 0.0f;
-    MulVecT(&grav, &g, &cam.basis);
+    MulVecT(&grav, &g, &cam.rot);
     TScale(&vel, &grav, 0.05f);
     if (!DidViewCut(view)) {
-        d.x = lastPos.x - cam.origin.x;
-        d.y = lastPos.y - cam.origin.y;
-        d.z = lastPos.z - cam.origin.z;
-        MulTSelf(&cam.basis, &d);
+        d.x = lastPos.x - cam.pos.x;
+        d.y = lastPos.y - cam.pos.y;
+        d.z = lastPos.z - cam.pos.z;
+        MulTSelf(&cam.rot, &d);
         TAddSTo(&vel, &d, 0.2f);
-        PSVECCrossProduct(&cam.basis.z, &lastDir, &c);
-        Move(PSVECDotProduct(&cam.basis.y, &c), &cam, &d);
+        PSVECCrossProduct(&cam.rot.z, &lastDir, &c);
+        Move(PSVECDotProduct(&cam.rot.y, &c), &cam, &d);
         Spawn();
         Drift();
     } else {
         Fill();
     }
-    lastPos = cam.origin;
-    lastDir = cam.basis.z;
+    lastPos = cam.pos;
+    lastDir = cam.rot.z;
 }
 
 static inline int GridYLimit(s32 height, int edge) {
@@ -670,7 +660,7 @@ void SnowSystem::Drift(void) {
     driftY = EfxRandomFloat(-1.5f, 1.5f);
 }
 
-void SnowSystem::Move(f32 turn, const PlainValMatrix* cam, const PVec* d) {
+void SnowSystem::Move(f32 turn, const ValMatrix* cam, const PVec* d) {
     f32 tx = tanHalf / GetWidescreenScale();
     f32 ty = tanHalf;
     f32 dt = GetPrecipDeltaTime();
@@ -680,7 +670,7 @@ void SnowSystem::Move(f32 turn, const PlainValMatrix* cam, const PVec* d) {
     wind.y = wind.y * (0.1f * dt);
     wind.z = wind.z * (0.1f * dt);
     wind.y -= 1.2f * dt;
-    MulVecT(&wind, &wind, &cam->basis);
+    MulVecT(&wind, &wind, &cam->rot);
     wind.x = wind.x + d->x / 4.0f;
     wind.y = wind.y + d->y / 4.0f;
     wind.z = wind.z + d->z / 4.0f;
@@ -779,19 +769,19 @@ void RainSystem::Reset(void) {
 // Helper name unproven.
 
 void RainSystem::Update(void) {
-    const PlainValMatrix* cam = GetViewCamera(view);
+    const ValMatrix* cam = GetViewCamera(view);
     Frustum();
     ValVec3 d;
     ValVec3 g;
     g.x = 0.0f;
     g.y = 1.0f;
     g.z = 0.0f;
-    MulVecT(&dir, &g, &cam->basis);
+    MulVecT(&dir, &g, &cam->rot);
     if (!DidViewCut(view)) {
-        d.x = lastPos.x - cam->origin.x;
-        d.y = lastPos.y - cam->origin.y;
-        d.z = lastPos.z - cam->origin.z;
-        MulTSelf(&cam->basis, &d);
+        d.x = lastPos.x - cam->pos.x;
+        d.y = lastPos.y - cam->pos.y;
+        d.z = lastPos.z - cam->pos.z;
+        MulTSelf(&cam->rot, &d);
         TAddS(&vel, &dir, &d, -1.5f);
         f32 inv = 1.0f / (f32)sqrt(PSVECDotProduct(&vel, &vel));
         vel.x = vel.x * (0.25f * inv);
@@ -805,7 +795,7 @@ void RainSystem::Update(void) {
         vel.z = dir.z / 4.0f;
         Fill();
     }
-    lastPos = cam->origin;
+    lastPos = cam->pos;
 }
 
 void RainSystem::Draw(void) {
@@ -952,7 +942,7 @@ void Mist::Reset(void) {
 }
 
 void Mist::Update(void) {
-    f32 d2 = PSVECSquareDistance(&GetViewCamera(0)->origin, &center);
+    f32 d2 = PSVECSquareDistance(&GetViewCamera(0)->pos, &center);
     f32 a;
     if (d2 > rad * rad) {
         f32 dt = GetPrecipDeltaTime();
@@ -995,7 +985,7 @@ void Mist::Update(void) {
 }
 
 void Mist::Draw(void) {
-    int a = Alpha(0.01f * (255.0f * (PSVECDistance(&GetCameraMatrix()->origin, &center) - 0.5f * rad)));
+    int a = Alpha(0.01f * (255.0f * (PSVECDistance(&GetCameraMatrix()->pos, &center) - 0.5f * rad)));
     if (a > 0) {
         f32 old = SwapTexLodBias(pointScale);
         BeginTexturedDrawWorld(tex);

@@ -6,6 +6,7 @@
 // Talks to: driver, carclass, eve, random.
 #include <string.h>
 #include <stdlib.h>
+#include "game/simplearray.h"
 #include "game/common.h"
 #include "game/driver.h"
 #include "game/carclass.h"
@@ -29,48 +30,8 @@ int GetNumDrivers(void);
 int GetNumVehicles(void);
 void SetListDriverColor(s32 id, u32 color);
 
-template <class T, int N>
-class FixedArray {
-public:
-    FixedArray(void) {
-        data = storage;
-        max = N;
-        count = 0;
-    }
-    ~FixedArray(void) {
-        data = NULL;
-        count = 0;
-        max = 0;
-    }
-    void Add(T x) { *Alloc() = x; }
-    T* Alloc(void) { return &data[count++]; }
-    int Find(T x) const {
-        int i;
-
-        for (i = 0; i < count; i++) {
-            if (x == data[i]) {
-                return i;
-            }
-        }
-        return -1;
-    }
-    void RemoveAt(int i) {
-        if (i >= 0 && i < count) {
-            if (i != count - 1) {
-                data[i] = data[count - 1];
-            }
-            count--;
-        }
-    }
-
-    T* data;           // offset 0x0
-    s32 count;         // offset 0x4
-    s32 max;           // offset 0x8
-    T storage[N];      // offset 0xC
-};
-
-typedef FixedArray<s32, MAX_LIST> IdList;
-typedef FixedArray<u32, MAX_LIST> ColorList;
+typedef FixedSimpleArray<s32, MAX_LIST> IdList;
+typedef FixedSimpleArray<u32, MAX_LIST> ColorList;
 
 void ShuffleIds(IdList* list);
 void ShuffleColors(ColorList* list);
@@ -140,7 +101,7 @@ void CollectDrivers(IdList* list, DAVMap* map) {
     for (int i = 0; i < GetNumDrivers(); i++) {
         s32 id = GetDriver(i)->id;
         if (!MapHasDriver(id, map)) {
-            list->Add(id);
+            list->Push(id);
         }
     }
     ShuffleIds(list);
@@ -164,7 +125,7 @@ void CollectVehicles(IdList* list, DAVMap* map) {
         BOOL skip = extreme || magical || no_ai;
 
         if (!skip && !MapHasVehicle(id, map) && !MapHasVehicle(base, map)) {
-            list->Add(id);
+            list->Push(id);
         }
     }
     ShuffleIds(list);
@@ -174,7 +135,7 @@ void CollectColors(ColorList* list, DAVMap* map) {
     VehicleInfo* vehicle = GetVehicle(0);
 
     for (int i = 0; i < vehicle->num_colors; i++) {
-        *list->Alloc() = vehicle->colors[i];
+        *list->Add() = vehicle->colors[i];
     }
     for (int i = 0; i < map->num_drivers; i++) {
         u32 c = FindDriver(map->drivers[i])->color;

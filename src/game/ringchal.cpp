@@ -41,7 +41,7 @@
 #include "game/gamemode.h"
 #include "game/ilayout.h"
 
-#include "game/arrayref.h"
+#include "game/simplearray.h"
 #include "game/locstring.h"
 #include "game/raceprog.h"
 #include "game/respawn.h"
@@ -102,7 +102,6 @@ void PrintLayoutText(ILayout* layout, const char* name, const char* fmt, ...);
 
 // Respawn, CarPlace: game/respawn.h.
 extern "C" {
-void DrawWholeModel(s32 model, const ValMatrix* frame);
 void UpdateRingSet(void);
 int HasGreenFlagStarted(void);
 }  // extern "C"
@@ -156,25 +155,6 @@ extern "C" GameSound* CreateSoundDash(const char* name, int cls, int player, int
 extern "C" GameSound* CreateSound2D(const char* name, int a);
 
 
-template <class T>
-struct RArray : ArrayRef<T> {
-    RArray(int n, const char* tag) : ArrayRef<T>(new (tag) T[n], n) { buf = this->data; }
-    ~RArray(void) { delete[] buf; }
-    T* Add(void) { return &this->data[this->count++]; }
-    void Push(const T& v) { this->data[this->count++] = v; }
-    int Count(void) { return this->count; }
-    T* At(int i) { return &this->data[i]; }
-    T* buf;     // offset 0xC
-};
-
-template <class T>
-struct IArray : ArrayRef<T> {
-    IArray(int n, const char* tag) : ArrayRef<T>(new (tag) T[n], n) { buf = this->data; }
-    ~IArray(void) { delete[] buf; }
-    T* Add(void) { return &this->data[this->count++]; }
-    T* buf;     // offset 0xC
-};
-
 struct ObjInfo {
     ObjInfo(void) {
         loaded = 0;
@@ -225,6 +205,7 @@ struct ObjSet {
         }
     }
     u8 Load(ValueNode* set, ValueTable** dynos);
+    void CreateShadows(void);
     void CheckTeleport(struct Phob* car);
     // The current teleport. Name unproven.
     ObjTeleport* Current(void) const { return &teles->data[teleport_index]; }
@@ -235,8 +216,8 @@ struct ObjSet {
         }
         return &teles->data[i];
     }
-    IArray<ObjInfo>* infos;      // offset 0x0
-    IArray<ObjTeleport>* teles;  // offset 0x4
+    DynamicSimpleArray<ObjInfo>* infos;      // offset 0x0
+    DynamicSimpleArray<ObjTeleport>* teles;  // offset 0x4
     void Reset(void);
     void DisableObjects(void) {
         for (int j = 0; j < infos->count; j++) {
@@ -307,8 +288,8 @@ public:
     ArenaTimer timer;              // offset 0x8
     s32 f10;                       // offset 0x10
     OwnedTable dynos;                // offset 0x14
-    RArray<ObjSet>* sets;          // offset 0x18
-    RArray<SetStat>* stats;        // offset 0x1C
+    DynamicSimpleArray<ObjSet>* sets;          // offset 0x18
+    DynamicSimpleArray<SetStat>* stats;        // offset 0x1C
     gArtSet* art;                     // offset 0x20
     s32 map_marker;                       // offset 0x24
     f32 star_pulse_time;                       // offset 0x28
@@ -357,13 +338,6 @@ struct PlayerData {
     f32 stuck_time;     // offset 0xC
 };
 
-struct PlayerList : ArrayRef<PlayerData*> {
-    PlayerList(void);
-    void Clear(void);
-    PlayerData** Push(PlayerData* const& player);
-    PlayerData* storage[8];   // offset 0xC
-};
-
 class RingResults : public ChallengeResults {
 public:
     void Open(void);
@@ -409,7 +383,7 @@ public:
     virtual int CheckCarStuck(int car, u8* out);
     void PadStuck(int car, RaceCarRec* race_car);
     void DrawRings(void) const;
-    PlayerList players;       // offset 0x4
+    FixedSimpleArray<PlayerData*, 8> players;  // offset 0x4
     Arena arena;              // offset 0x30
     ILayout* layout;          // offset 0x98
     u8 active;                   // offset 0x9C
@@ -458,25 +432,82 @@ void RingResults::Update(int score, int rings, int bonus) {
 
 RingChalMaster* gRingChalMaster;
 
-inline RingChalMaster::RingChalMaster(Race* race) {
-    int i;
-    gRingChalMaster = this;
-    players.Clear();
-    for (i = 0; i < race->nCars; i++) {
-        PlayerData* p = new ("playerdata") PlayerData(i);
-        players.Push(p);
+inline Arena::Arena(void) {
+    dynos.t = LoadValueTable("race.res/obstacle.val");
+    art = gArtGet("mapgems.art");
+    sRingHit = CreateSoundDash("ringhit.sfx", 1, 0, 0);
+    sCheerHit = CreateSoundDash("cheerhit.sfx", 1, 0, 0);
+    sTally = CreateSoundDash("rctally.sfx", 1, 0, 0);
+    sLongCheer = CreateSoundDash("longcheer.sfx", 1, 0, 0);
+    sMissFlag = CreateSoundDash("missflag.sfx", 1, 0, 0);
+    sLevelUp = CreateSoundDash("levelup.sfx", 1, 0, 0);
+    sFail = CreateSoundDash("rcfail.sfx", 1, 0, 0);
+    map_marker = -1;
+    complete = 0;
+    done = 0;
+    b4A = 1;
+    star_pulse_time = 0.0f;
+    nSets = 0;
+    nFiles = 0;
+    if (sRingHit) {
+        sRingHit->SetVolume(1.0f);
     }
-    InitRings();
-    arena.Init();
-    layout = 0;
-    active = 1;
-    finish_time = -100.0f;
-    sPreRace = CreateSound2D("chal_prerace.sfx", 1);
-    prerace_sound_started = 0;
+    if (sCheerHit) {
+        sCheerHit->SetVolume(1.0f);
+    }
+    if (sTally) {
+        sTally->SetVolume(1.0f);
+    }
+    if (sLongCheer) {
+        sLongCheer->SetVolume(1.0f);
+    }
+    if (sMissFlag) {
+        sMissFlag->SetVolume(1.0f);
+    }
+    if (sLevelUp) {
+        sLevelUp->SetVolume(1.0f);
+    }
+    if (sFail) {
+        sFail->SetVolume(1.0f);
+    }
+    initial_difficulty = GetDifficultyLevel();
 }
 
-extern "C" RingChalMaster* CreateRingChalMaster(Race* race) { return new ("ringchalmaster") RingChalMaster(race); }
+inline RingResults::RingResults(void) {
+    layout = 0;
+    sBonus = 0;
+    sNoBonus = 0;
+    result_sound = 0;
+    transition_sound = 0;
+    levelup_sound = 0;
+    timeout_sound = 0;
+    memset(countText, '0', 3);
+    countText[3] = 0;
+    memset(timeLeft, '0', 3);
+    timeLeft[3] = 0;
+    memset(bonusTitle, '0', 3);
+    bonusTitle[3] = 0;
+    memset(finalScore, '0', 3);
+    finalScore[3] = 0;
+    memset(grade, '0', 3);
+    grade[3] = 0;
+    memset(noBonusScore, '0', 3);
+    noBonusScore[3] = 0;
+    memset(timeBonus, '0', 3);
+    timeBonus[3] = 0;
+    memset(challenge_complete_1, '0', 3);
+    challenge_complete_1[3] = 0;
+    memset(challenge_complete_2, '0', 3);
+    challenge_complete_2[3] = 0;
+    memset(complete, '0', 3);
+    complete[3] = 0;
+}
 
+inline PlayerData::PlayerData(int i) {
+    index = i;
+    IdentGetCurrentSlot();
+    stuck_time = 0.0f;
+}
 
 inline Arena::~Arena(void) {
     gArtForget(art);
@@ -531,8 +562,8 @@ static inline int CountTeles(ValueNode* set) {
 
 inline u8 ObjSet::Load(ValueNode* set, ValueTable** dynos) {
     ValueNode* node;
-    infos = new ("ObjectInfo") IArray<ObjInfo>(CountInfos(set), "rc_object_info");
-    teles = new ("ObjectTeleport") IArray<ObjTeleport>(CountTeles(set), "rc_object_teleport");
+    infos = new ("ObjectInfo") DynamicSimpleArray<ObjInfo>(CountInfos(set), "rc_object_info");
+    teles = new ("ObjectTeleport") DynamicSimpleArray<ObjTeleport>(CountTeles(set), "rc_object_teleport");
     u8 ok = 1;
     {
         for (int i = 0; (node = set->GetChildAt(i)) != 0; i++) {
@@ -635,7 +666,7 @@ inline void Arena::Setup(void) {
         timer.Set(120.0f);
     }
     SafeSprintf(name, 0x1E, "object_file_0");
-    sets = new ("rc_object_sets") RArray<ObjSet>(CountFiles(cfg), "rc_object_files");
+    sets = new ("rc_object_sets") DynamicSimpleArray<ObjSet>(CountFiles(cfg), "rc_object_files");
     while (cfg->Has(name)) {
         ValueTable* table = TryLoadValueTable(cfg->GetValue(name));
         if (table) {
@@ -652,7 +683,7 @@ inline void Arena::Setup(void) {
     }
     nFiles = sets->Count();
     nSets = CountRingSets();
-    stats = new ("rc_ringsetstats") RArray<SetStat>(nSets, "rc_ringsetstats");
+    stats = new ("rc_ringsetstats") DynamicSimpleArray<SetStat>(nSets, "rc_ringsetstats");
     for (int i = 0; i < nSets; i++) {
         SetStat st;
         st.done = 0;
@@ -663,95 +694,27 @@ inline void Arena::Setup(void) {
     }
 }
 
-void Arena::Init(void) { Setup(); }
+inline void Arena::Init(void) { Setup(); }
 
-
-PlayerData** PlayerList::Push(PlayerData* const& player) {
-    PlayerData** slot = &data[count++];
-    *slot = player;
-    return slot;
-}
-
-PlayerData::PlayerData(int i) {
-    index = i;
-    IdentGetCurrentSlot();
-    stuck_time = 0.0f;
-}
-
-void PlayerList::Clear(void) { count = 0; }
-
-RingResults::RingResults(void) {
+inline RingChalMaster::RingChalMaster(Race* race) {
+    int i;
+    gRingChalMaster = this;
+    players.Clear();
+    for (i = 0; i < race->nCars; i++) {
+        PlayerData* p = new ("playerdata") PlayerData(i);
+        players.Push(p);
+    }
+    InitRings();
+    arena.Init();
     layout = 0;
-    sBonus = 0;
-    sNoBonus = 0;
-    result_sound = 0;
-    transition_sound = 0;
-    levelup_sound = 0;
-    timeout_sound = 0;
-    memset(countText, '0', 3);
-    countText[3] = 0;
-    memset(timeLeft, '0', 3);
-    timeLeft[3] = 0;
-    memset(bonusTitle, '0', 3);
-    bonusTitle[3] = 0;
-    memset(finalScore, '0', 3);
-    finalScore[3] = 0;
-    memset(grade, '0', 3);
-    grade[3] = 0;
-    memset(noBonusScore, '0', 3);
-    noBonusScore[3] = 0;
-    memset(timeBonus, '0', 3);
-    timeBonus[3] = 0;
-    memset(challenge_complete_1, '0', 3);
-    challenge_complete_1[3] = 0;
-    memset(challenge_complete_2, '0', 3);
-    challenge_complete_2[3] = 0;
-    memset(complete, '0', 3);
-    complete[3] = 0;
+    active = 1;
+    finish_time = -100.0f;
+    sPreRace = CreateSound2D("chal_prerace.sfx", 1);
+    prerace_sound_started = 0;
 }
 
-Arena::Arena(void) {
-    dynos.t = LoadValueTable("race.res/obstacle.val");
-    art = gArtGet("mapgems.art");
-    sRingHit = CreateSoundDash("ringhit.sfx", 1, 0, 0);
-    sCheerHit = CreateSoundDash("cheerhit.sfx", 1, 0, 0);
-    sTally = CreateSoundDash("rctally.sfx", 1, 0, 0);
-    sLongCheer = CreateSoundDash("longcheer.sfx", 1, 0, 0);
-    sMissFlag = CreateSoundDash("missflag.sfx", 1, 0, 0);
-    sLevelUp = CreateSoundDash("levelup.sfx", 1, 0, 0);
-    sFail = CreateSoundDash("rcfail.sfx", 1, 0, 0);
-    map_marker = -1;
-    complete = 0;
-    done = 0;
-    b4A = 1;
-    star_pulse_time = 0.0f;
-    nSets = 0;
-    nFiles = 0;
-    if (sRingHit) {
-        sRingHit->SetVolume(1.0f);
-    }
-    if (sCheerHit) {
-        sCheerHit->SetVolume(1.0f);
-    }
-    if (sTally) {
-        sTally->SetVolume(1.0f);
-    }
-    if (sLongCheer) {
-        sLongCheer->SetVolume(1.0f);
-    }
-    if (sMissFlag) {
-        sMissFlag->SetVolume(1.0f);
-    }
-    if (sLevelUp) {
-        sLevelUp->SetVolume(1.0f);
-    }
-    if (sFail) {
-        sFail->SetVolume(1.0f);
-    }
-    initial_difficulty = GetDifficultyLevel();
-}
+extern "C" RingChalMaster* CreateRingChalMaster(Race* race) { return new ("ringchalmaster") RingChalMaster(race); }
 
-PlayerList::PlayerList(void) : ArrayRef<PlayerData*>(storage, 8) {}
 
 /* Helper name unproven */
 static inline int CountDynos(const ObjSet& set) {
@@ -773,18 +736,19 @@ inline s32 Arena::Size(void) {
 }
 
 
-inline void Arena::Load(void) {
-    struct { ObjInfo* o; int j; } sp_;  /* Struct unproven: fields of a small local (MWCC numbers struct fields as temps; structpair.py) */
-    ObjSet* d;
-    int i;
-    for (i = 0; i < sets->count; i++) {
-        d = sets->data;
-        for (sp_.j = 0; sp_.j < d[i].infos->count; sp_.j++) {
-            sp_.o = &d[i].infos->data[sp_.j];
-            if (sp_.o->type == 0) {
-                sp_.o->obj = CreateShadowEntry(sp_.o->xlo, &sp_.o->mtx);
-            }
+// Name unproven.
+inline void ObjSet::CreateShadows(void) {
+    for (int j = 0; j < infos->count; j++) {
+        ObjInfo* o = infos->At(j);
+        if (o->type == 0) {
+            o->obj = CreateShadowEntry(o->xlo, &o->mtx);
         }
+    }
+}
+
+inline void Arena::Load(void) {
+    for (int i = 0; i < sets->count; i++) {
+        sets->At(i)->CreateShadows();
     }
 }
 
@@ -1434,8 +1398,8 @@ inline int RingChalMaster::GetRespawn(int car, Respawn* respawn, int c) {
         if (s->teles && s->teles->count > 0 && s->teles->data[s->teleport_index].b30) {
             ObjTeleport* t = s->Next();
             PlaceCarAtTeleport(respawn, t);
-            TScale(&respawn->vel, &t->mtx.basis.z, Mph(60.0f));
-            respawn->place.origin.y += Ft(25.0f);
+            TScale(&respawn->vel, &t->mtx.rot.z, Mph(60.0f));
+            respawn->place.pos.y += Ft(25.0f);
             return 1;
         }
         return 0;
@@ -1464,8 +1428,8 @@ static inline int TeleCheck(Arena& arena, PlayerData* player, u8* out) {
             V2 b;
             f32 dz;
             f32 dx;
-            a.x = t->mtx.origin.x;
-            a.y = t->mtx.origin.z;
+            a.x = t->mtx.pos.x;
+            a.y = t->mtx.pos.z;
             b.x = race_car->mtx.pos.x;
             b.y = race_car->mtx.pos.z;
             dx = a.x - b.x;
@@ -1476,7 +1440,7 @@ static inline int TeleCheck(Arena& arena, PlayerData* player, u8* out) {
             f32 radius = t->radius;
             f32 distance = (f32)wide;
             bool outside = distance > radius;
-            int behind = PSVECDotProduct(&t->mtx.basis.z, &race_car->mtx.rot.z) < 0.0f;
+            int behind = PSVECDotProduct(&t->mtx.rot.z, &race_car->mtx.rot.z) < 0.0f;
             if (s->teleport_index == s->teles->count - 1 && outside) {
                 s->teles->data[s->teleport_index].b30 = 0;
             } else {
@@ -1585,7 +1549,7 @@ inline int RingChalMaster::GetStartPosition(Respawn* out, int idx, int c) {
             PlaceCarOnGround(out, &mid, &dir);
             {
                 f32 s = (4.0f / 9.0f) * node->GetFloat("speed", 0.0f);
-                TScale(&out->vel, &out->place.basis.z, s);
+                TScale(&out->vel, &out->place.rot.z, s);
             }
             return 1;
         }
@@ -1903,10 +1867,10 @@ inline void ObjSet::CheckTeleport(Phob* car) {
         V2 d;
         f32 dx;
         f32 dz;
-        a.x = t->mtx.origin.x;
-        a.y = t->mtx.origin.z;
-        b.x = car->mtx.origin.x;
-        b.y = car->mtx.origin.z;
+        a.x = t->mtx.pos.x;
+        a.y = t->mtx.pos.z;
+        b.x = car->mtx.pos.x;
+        b.y = car->mtx.pos.z;
         dx = a.x - b.x;
         dz = a.y - b.y;
         d.x = dx;

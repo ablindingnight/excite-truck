@@ -17,7 +17,7 @@
 #include "game/mathutil.h"
 
 struct PathFile;
-struct RMtx;
+struct ValMatrix;
 struct RVec3;
 
 extern "C" {
@@ -30,7 +30,7 @@ RecPath* GetFollowerPath(PathFollower* follower, int i);
 int SelectPathByName(PathFollower* follower, const char* name);
 void StepPathFollower(PathFollower* follower, f32 dt);
 void SetPathFollowerTime(PathFollower* follower, f32 t);
-int EvalPathFollower(PathFollower* follower, RMtx* pose, V3* vel, V3* angvel);
+int EvalPathFollower(PathFollower* follower, ValMatrix* pose, V3* vel, V3* angvel);
 int IsPathFollowerAtEnd(PathFollower* follower);
 int IsPathFollowerAtStart(PathFollower* follower);
 f32 GetPathFollowerLength(PathFollower* follower);
@@ -271,7 +271,7 @@ inline void PathMan::Update(void) {
             if (c->active) {
                 StepPathFollower(c->follower, 0.016683352f * c->speed);
             }
-            RMtx mtx;
+            ValMatrix mtx;
             RVec3 vel;
             RVec3 spin;
             if (EvalPathFollower(c->follower, &mtx, &vel, &spin)) {

@@ -79,7 +79,6 @@ struct RVec3;
 
 struct RVec3;
 struct RPacket;
-struct BodyState;
 struct BodyDesc;
 
 extern "C" {
@@ -346,7 +345,7 @@ void SpringCar::vf58(void) {
     ctl->vf40();
 }
 
-void SpringCar::SetState(const BodyState* body_state) {
+void SpringCar::SetState(const CarPlace* body_state) {
     int i;
     CarBody::SetState(body_state);
     dead = 1;

@@ -4,6 +4,7 @@
 // Replays re-run the physics (RestartPhysics) on the recorded input (playcar's Recorder).
 // Talks to: gameloop (caller), physics, playcar, world, cscript, blimpcam.
 #include <stdio.h>
+#include "game/simplearray.h"
 #include "game/common.h"
 #include "game/replay.h"
 #include "game/league.h"
@@ -30,39 +31,6 @@
 #include "game/joy.h"
 #include "macros.h"
 
-template <class T, int N>
-class FixedArray {
-public:
-    FixedArray(void) {
-        data = storage;
-        max = N;
-        count = 0;
-    }
-    ~FixedArray(void) {
-        data = NULL;
-        count = 0;
-        max = 0;
-    }
-    void Clear(void) { count = 0; }
-    void Add(T x) { *Alloc() = x; }
-    T* Alloc(void) { return &data[count++]; }
-    int Has(T x) {
-        int i;
-
-        for (i = 0; i < count; i++) {
-            if (x == data[i]) {
-                return 1;
-            }
-        }
-        return 0;
-    }
-
-    T* data;     // offset 0x0
-    s32 count;   // offset 0x4
-    s32 max;     // offset 0x8
-    T storage[N];  // offset 0xC
-};
-
 #include "game/layoutoffset.h"
 #include "game/clamp01.h"
 #include "game/joydir.h"
@@ -81,7 +49,6 @@ void ClearSoundPrimaryOnly(void);
 void SetPrimaryOnlyFlag(void);
 void UpdateWorld(void);
 void DrawWorld(int a, int b);
-void ResetTransformMatrix(PlainValMatrix* xform);
 int GetScriptMovieRange(f32* a, f32* b);
 int IsScriptMovieRunning(void);
 void FormatAndPrintText(f32 scale, u32 color, int flags, f32 x, f32 y, const char* fmt, ...);
@@ -137,11 +104,7 @@ struct ReplayClock {
     s32 time;  // offset 0x4
 };
 
-// The action list lives in a wrapper object; its implicit dtor is the one registered.
-struct ActionList {
-    FixedArray<s32, 28> list;
-};
-ActionList gReplayActionList;
+FixedSimpleArray<s32, 28> gReplayActionList;
 PromptTimes gReplayPromptTimes;
 
 u8 lbl_8055D36C;
@@ -168,32 +131,39 @@ void BuildReplayActions(void) {
         {0xE, 7, 8, 9, 0xA, 0xB, 0xC, 0xD, 0x16, 0x17, 0x18, 0x19, 0x1A, 0x1B},
     };
 
-    gReplayActionList.list.Clear();
+    gReplayActionList.Clear();
     if (GetNumPlayers() > 1) {
         for (s32 i = 0; i < sizeof(multi) / sizeof(multi[0]); i++) {
-            gReplayActionList.list.Add(multi[i]);
+            gReplayActionList.Push(multi[i]);
         }
     }
     if (!gReplayAdvancedActions) {
         for (s32 i = 0; i < sizeof(basic) / sizeof(basic[0]); i++) {
-            gReplayActionList.list.Add(basic[i]);
+            gReplayActionList.Push(basic[i]);
         }
     } else {
         for (s32 i = 0; i < sizeof(advanced) / sizeof(advanced[0]); i++) {
-            gReplayActionList.list.Add(advanced[i]);
+            gReplayActionList.Push(advanced[i]);
         }
     }
-    for (int j = 0; j < gReplayActionList.list.count; j++) {
-        if (gReplayActionList.list.data[j] == 1) {
+    for (int j = 0; j < gReplayActionList.count; j++) {
+        if (gReplayActionList.data[j] == 1) {
             for (s32 i = 0; i < sizeof(navigation.dir) / sizeof(navigation.dir[0]); i++) {
-                gReplayActionList.list.Add(navigation.dir[i]);
+                gReplayActionList.Push(navigation.dir[i]);
             }
             break;
         }
     }
 }
 
-int IsReplayActionAllowed(s32 action) { return gReplayActionList.list.Has(action); }
+int IsReplayActionAllowed(s32 action) {
+    for (int i = 0; i < gReplayActionList.count; i++) {
+        if (action == gReplayActionList.data[i]) {
+            return 1;
+        }
+    }
+    return 0;
+}
 
 void ToggleBlimpCamFlag(u32 bit) {
     u32 flags = GetBlimpCamFlags();
@@ -266,8 +236,8 @@ void DrawReplayPrompts(int camera) {
             n = 0;
             for (i = 0, it.prompt = gReplayPrompts; i < 7; i++, it.prompt++) {
                 it.action = it.prompt->action;
-                for (int j = 0; j < gReplayActionList.list.count; j++) {
-                    if (it.action == gReplayActionList.list.data[j]) {
+                for (int j = 0; j < gReplayActionList.count; j++) {
+                    if (it.action == gReplayActionList.data[j]) {
                         SafeSprintf(name, sizeof(name), "prompt%d", n);
                         SafeSprintf(label, sizeof(label), "label%d", n);
                         if (gReplayLayout) {
@@ -424,7 +394,7 @@ static void WarnDiverged(void) { DebugPrint("Replay has diverged!"); }
 
 void RunDebugReplay(void) {
     char name[80];
-    PlainValMatrix cam;
+    ValMatrix cam;
 
     DebugPrint("debug replay!");
     SetPhysicsSpeedMode(1);
@@ -618,7 +588,7 @@ void RunReplay(void) {
     int locked;
     int selection;
     int camera;
-    PlainValMatrix cam;
+    ValMatrix cam;
 
     gReplayRequests[0] = 0;
     gReplayRequests[1] = 0;

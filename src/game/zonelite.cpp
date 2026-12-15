@@ -22,9 +22,6 @@
 #include <revolution/MTX/vec.h>
 #include "game/eventtype.h"
 
-extern "C" {
-void DrawWholeModel(s32 model, const void* frame);
-}
 
 struct LapModel {
     LapModel(const char* n) : name(n), model(-1) {}
@@ -61,7 +58,7 @@ static LapModel gLapModels[4] = {
     LapModel("lap3.mod"),
     LapModel("finish.mod"),
 };
-static PlainValMatrix gZoneLineMatrix;
+static ValMatrix gZoneLineMatrix;
 static LapState gLapDisplays[2];
 
 extern "C" {
@@ -101,30 +98,30 @@ void SetZoneLine(const V2* pos, const V2* dir) {
     b.x = pos->x + n.x * half;
     b.y = pos->y + n.y * half;
     gZoneLineStart = GetBannerGroundPoint(a);
-    gZoneLineMatrix.origin = gZoneLineEnd = GetBannerGroundPoint(b);
+    gZoneLineMatrix.pos = gZoneLineEnd = GetBannerGroundPoint(b);
     f32 yBase = gZoneLineStart.y;
-    gZoneLineMatrix.origin.x = gZoneLineStart.x + gZoneLineMatrix.origin.x;
-    gZoneLineMatrix.origin.y = yBase + gZoneLineMatrix.origin.y;
-    gZoneLineMatrix.origin.z = gZoneLineStart.z + gZoneLineMatrix.origin.z;
-    gZoneLineMatrix.origin.x *= 0.5f;
-    gZoneLineMatrix.origin.y *= 0.5f;
-    gZoneLineMatrix.origin.z *= 0.5f;
-    gZoneLineMatrix.origin.y = StyleMaximum(gZoneLineStart.y, gZoneLineEnd.y);
-    gZoneLineMatrix.basis.x.x = gZoneLineEnd.x - gZoneLineStart.x;
-    gZoneLineMatrix.basis.x.y = gZoneLineEnd.y - gZoneLineStart.y;
-    gZoneLineMatrix.basis.x.z = gZoneLineEnd.z - gZoneLineStart.z;
-    gZoneLineMatrix.basis.x.y = 0.0f;
-    gZoneLineMatrix.basis.y.x = 0.0f;
-    gZoneLineMatrix.basis.y.y = 1.0f;
-    gZoneLineMatrix.basis.y.z = 0.0f;
-    PSVECCrossProduct(&gZoneLineMatrix.basis.x, &gZoneLineMatrix.basis.y, &gZoneLineMatrix.basis.z);
-    PSVECNormalize(&gZoneLineMatrix.basis.x, &gZoneLineMatrix.basis.x);
-    PSVECNormalize(&gZoneLineMatrix.basis.z, &gZoneLineMatrix.basis.z);
-    PSVECCrossProduct(&gZoneLineMatrix.basis.z, &gZoneLineMatrix.basis.x, &gZoneLineMatrix.basis.y);
+    gZoneLineMatrix.pos.x = gZoneLineStart.x + gZoneLineMatrix.pos.x;
+    gZoneLineMatrix.pos.y = yBase + gZoneLineMatrix.pos.y;
+    gZoneLineMatrix.pos.z = gZoneLineStart.z + gZoneLineMatrix.pos.z;
+    gZoneLineMatrix.pos.x *= 0.5f;
+    gZoneLineMatrix.pos.y *= 0.5f;
+    gZoneLineMatrix.pos.z *= 0.5f;
+    gZoneLineMatrix.pos.y = StyleMaximum(gZoneLineStart.y, gZoneLineEnd.y);
+    gZoneLineMatrix.rot.x.x = gZoneLineEnd.x - gZoneLineStart.x;
+    gZoneLineMatrix.rot.x.y = gZoneLineEnd.y - gZoneLineStart.y;
+    gZoneLineMatrix.rot.x.z = gZoneLineEnd.z - gZoneLineStart.z;
+    gZoneLineMatrix.rot.x.y = 0.0f;
+    gZoneLineMatrix.rot.y.x = 0.0f;
+    gZoneLineMatrix.rot.y.y = 1.0f;
+    gZoneLineMatrix.rot.y.z = 0.0f;
+    PSVECCrossProduct(&gZoneLineMatrix.rot.x, &gZoneLineMatrix.rot.y, &gZoneLineMatrix.rot.z);
+    PSVECNormalize(&gZoneLineMatrix.rot.x, &gZoneLineMatrix.rot.x);
+    PSVECNormalize(&gZoneLineMatrix.rot.z, &gZoneLineMatrix.rot.z);
+    PSVECCrossProduct(&gZoneLineMatrix.rot.z, &gZoneLineMatrix.rot.x, &gZoneLineMatrix.rot.y);
     if (GetWorldRaceOpts()->flags & 2) {
-        gZoneLineMatrix.basis.x.x *= -1.0f;
-        gZoneLineMatrix.basis.x.y *= -1.0f;
-        gZoneLineMatrix.basis.x.z *= -1.0f;
+        gZoneLineMatrix.rot.x.x *= -1.0f;
+        gZoneLineMatrix.rot.x.y *= -1.0f;
+        gZoneLineMatrix.rot.x.z *= -1.0f;
     }
 }
 

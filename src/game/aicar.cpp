@@ -178,6 +178,8 @@ extern s32 gPhysicsFrame;
 extern f32 gPhysicsTime;
 extern f32 __float_epsilon[];
 
+// Inline container, not a four-float vector: data/capacity/count/state at 0/4/8/C, then 0x600 bytes.
+// SimpleArray/FixedSimpleArray have a different header. Element type and state meaning unproven.
 struct AIVecBase {
     ~AIVecBase(void) { data = 0; }
     u8* data;  // offset 0x0
@@ -547,7 +549,7 @@ f32 fn_801931EC(f32 t, f32 len) {
     return x > lo ? x : lo;
 }
 
-void TransformPoint2DToWorld(V2* out, const V2* in, const RMtx* frame) {
+void TransformPoint2DToWorld(V2* out, const V2* in, const ValMatrix* frame) {
     V2 org;
     V2 side;
     V2 dir;
@@ -575,7 +577,7 @@ void TransformPoint2DToWorld(V2* out, const V2* in, const RMtx* frame) {
     out->y = r.y;
 }
 
-void TransformPointToLocalXZ(V2* out, const V2* in, const RMtx* frame) {
+void TransformPointToLocalXZ(V2* out, const V2* in, const ValMatrix* frame) {
     V2 org;
     V2 side;
     V2 dir;
@@ -889,7 +891,7 @@ void AIDriver::Reset(void) {
     pass.hold = 0;
     lineSpeed = defaultSpeed;
     startBlend = 6.0f;
-    u8* x = (u8*)car->block.w4C;
+    u8* x = (u8*)car->block.unk4C;
     if (x) {
         SetAISpeedFactor(index, VI(x)->v28("speed_factor"));
     }

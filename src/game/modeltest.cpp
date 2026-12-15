@@ -4,6 +4,7 @@
 // Talks to: mrender, texture, keybd, joy, vidsetup.
 #include "game/matrixutil.h"
 #include "game/common.h"
+#include "game/mrender.h"
 
 #include "game/joy.h"
 #include "game/keybd.h"
@@ -15,14 +16,6 @@
 #include "game/keycode.h"
 
 extern "C" {
-void BeginRenderFrame(void);
-void SetRenderViewport(int x, int y, int w, int h);
-void SetRenderClearColor(u32 color);
-void ClearRenderScreen(int mode);
-void SetupCameraProjection(f32 near, f32 far, f32 fov);
-void BeginTexturedDrawWorld(s32 tex);
-void EndTexturedDraw(void);
-void FinishRenderFrame(void);
 extern s32 gScreenWidth;
 extern s32 gScreenHeight;
 }
@@ -34,33 +27,6 @@ struct MTVtx {
     f32 u, v;    // offset 0x10
 };
 
-struct MTMtx {
-    void SetView(f32 dist) {
-        SetIdentityMatrix(basis, origin);
-        origin.z -= dist;
-    }
-    ValV3 basis[3];
-    ValV3 origin;
-};
-
-extern "C" {
-void SetRenderCamera(MTMtx* m);
-void mrDrawIndexedColorTriangles(MTVtx* vertices, int vertex_count, const u16* idx, int index_count);
-}
-
-// Builds the view matrix in m and hands it back (0 for no matrix).
-/* Helper name unproven: the guard is what retail shows. Its result has two definitions (0 or m), so the pointer
-   stays a variable set at the top of the loop body and its address is hoisted behind the index table address;
-   &view assigned to a local is propagated away or scheduled a slot early (FACTS 2026-11-17 14:00). */
-static inline MTMtx* ViewAt(MTMtx* matrix, f32 dist) {
-    if (!matrix) {
-        return 0;
-    }
-    matrix->SetView(dist);
-    return matrix;
-}
-
-
 extern "C" {
 
 // The model/texture test viewer: draws leather.tex on a unit quad until ESC is pressed.
@@ -70,14 +36,16 @@ void RunModelTextureViewer(void) {
     DebugPrint("ModelTest!");
     s32 tex = LoadTextureByName("leather.tex", 0);
     for (u32 frame = 0;; frame++) {
-        MTMtx view;
-        MTMtx* vp = ViewAt(&view, 10.0f);
+        ValMatrix view;
+        view.rot.Identity();
+        view.pos.Set(0.0f, 0.0f, 0.0f);
+        view.pos.z -= 10.0f;
         BeginRenderFrame();
         SetRenderViewport(0, 0, gScreenWidth, gScreenHeight);
         SetRenderClearColor(0xFF7F7F7F);
         ClearRenderScreen(3);
         SetupCameraProjection(0.2f, 1000.0f, 1.5707964f);
-        SetRenderCamera(vp);
+        SetRenderCamera(&view);
         MTVtx v[4];
         v[0].u = 0.0f;
         v[0].v = 0.0f;

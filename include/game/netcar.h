@@ -38,7 +38,7 @@ public:
     f32 dt;           // offset 0x273C
     u8 waiting;       // offset 0x2740
     u8 first;         // offset 0x2741
-    RMtx home;        // offset 0x2744
+    ValMatrix home;        // offset 0x2744
     Link* linkObj;    // offset 0x2774
     s32 lastLink;     // offset 0x2778
     s32 time;         // offset 0x277C

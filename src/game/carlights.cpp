@@ -4,6 +4,8 @@
 // Light nodes are named like "left headlight"; textures lights.tex and glowz.tex.
 // Talks to: efxman, mrender, texture, weather (night and rain).
 #include "game/common.h"
+#include "game/efxcar.h"
+#include "game/mrender.h"
 #include "game/efxman.h"
 #include "game/world.h"
 #include "game/texture.h"
@@ -11,7 +13,6 @@
 #include "game/moduletag.h"
 #include "game/plainvec.h"
 #include "game/rvec.h"
-#include "game/vecmatrix.h"
 #include "game/carlights.h"
 #include "game/weather.h"
 #include "macros.h"
@@ -20,14 +21,6 @@
 #include "game/vecmul.h"
 
 struct EfxInfo;
-
-struct LightCar {
-    Vec axes[3];  // offset 0x0
-    Vec pos;      // offset 0x24
-    u8 pad30[0x68 - 0x30];
-    u32 flags;  // offset 0x68
-};
-
 
 struct LightVtx {
     Vec pos;    // offset 0x0
@@ -42,26 +35,21 @@ struct QuadIdx {
 
 extern "C" {
 // WeatherDef: game/weather.h.
-LightCar* GetEfxCar(s32 i);
 int CheckEffectKeyExists(EfxInfo* model, const char* name);
 ValueNode* FindEffectNode(EfxInfo* model, const char* name);
-int FindEfxCarJoint(EfxInfo* model, const char* name, const VecMatrix** frame);
+int FindEfxCarJoint(EfxInfo* model, const char* name, const ValMatrix** frame);
 EfxInfo* GetEffectInfo(s32 i);
-const VecMatrix* GetCameraMatrix(void);
 f32 GetSquaredDistanceToCamera(const Vec* p);
-void BeginTexturedDrawWorld(s32 tex);
-void EndTexturedDraw(void);
-void mrDrawIndexedColorTriangles(void* v, int nv, u16* idx, int ni);
 }
 
 
 
 
 // PROVISIONAL helper name/matrix-input API and local declaration grouping; actual geometry unchanged.
-static inline void Rotate(Vec* out, const Vec* axes, f32 x, f32 y, f32 z) {
+static inline void Rotate(Vec* out, const Mat3* axes, f32 x, f32 y, f32 z) {
     Vec v;
     SetVec(&v, x, y, z);
-    MulVec(out, &v, axes);
+    MulVecM(out, &v, axes);
 }
 
 
@@ -263,36 +251,36 @@ void DrawCarLightQuad(const Vec* center, const Vec* right, const Vec* up, f32 w,
 
 void DrawCarLights(void) {
     f32 maxDist = 40000.0f;
-    const VecMatrix* cam = GetCameraMatrix();
-    Vec right = cam->basis[0];
-    Vec up = cam->basis[1];
+    const ValMatrix* cam = GetCameraMatrix();
+    Vec right = cam->rot.x;
+    Vec up = cam->rot.y;
     LightSet* light_set;
-    LightCar* car;
+    EfxCar* car;
     int i;
     BeginTexturedDrawWorld(gCarLightsTexture);
     for (i = 0; i < GetEfxCarCount(); i++) {
         light_set = &gCarLightSets[i];
         car = GetEfxCar(i);
-        if (GetSquaredDistanceToCamera(&car->pos) * GetViewAspectScale(-1) > maxDist || (car->flags & 8)) {
+        if (GetSquaredDistanceToCamera(&car->m.pos) * GetViewAspectScale(-1) > maxDist || (car->flags & 8)) {
             continue;
         }
-        const Vec* axes = car->axes;
+        const Mat3* axes = &car->m.rot;
         for (int j = 0; j < light_set->count; j++) {
             CarLight* light = &light_set->lights[j];
             Vec position;
-            MulVec(&position, &light->frame->origin, axes);
-            position.x = position.x + car->pos.x;
-            position.y = position.y + car->pos.y;
-            position.z = position.z + car->pos.z;
+            MulVecM(&position, &light->frame->pos, axes);
+            position.x = position.x + car->m.pos.x;
+            position.y = position.y + car->m.pos.y;
+            position.z = position.z + car->m.pos.z;
             Vec d;
-            const Vec& eye = cam->origin;
+            const Vec& eye = cam->pos;
             d.x = position.x - eye.x;
             d.y = position.y - eye.y;
             d.z = position.z - eye.z;
             if (PSVECDotProduct(&d, &d) > 0.1f) {
                 PSVECNormalize(&d, &d);
                 Vec dir;
-                MulVec(&dir, &light->off, axes);
+                MulVecM(&dir, &light->off, axes);
                 f32 t = PSVECDotProduct(&d, &dir);
                 t = MIN(1.0f, t);
                 t = MAX(t, 0.0f);
@@ -320,27 +308,27 @@ void DrawCarLights(void) {
     BeginTexturedDrawWorld(gCarGlowTexture);
     for (i = 0; i < GetEfxCarCount(); i++) {
         light_set = &gCarLightSets[i];
-        LightCar* car = GetEfxCar(i);
-        if (GetSquaredDistanceToCamera(&car->pos) * GetViewAspectScale(-1) > maxDist || (car->flags & 8)) {
+        EfxCar* car = GetEfxCar(i);
+        if (GetSquaredDistanceToCamera(&car->m.pos) * GetViewAspectScale(-1) > maxDist || (car->flags & 8)) {
             continue;
         }
-        const Vec* axes = car->axes;
+        const Mat3* axes = &car->m.rot;
         for (int j = 0; j < light_set->count; j++) {
             CarLight* light = &light_set->lights[j];
             Vec position;
-            MulVec(&position, &light->frame->origin, axes);
-            position.x = position.x + car->pos.x;
-            position.y = position.y + car->pos.y;
-            position.z = position.z + car->pos.z;
+            MulVecM(&position, &light->frame->pos, axes);
+            position.x = position.x + car->m.pos.x;
+            position.y = position.y + car->m.pos.y;
+            position.z = position.z + car->m.pos.z;
             Vec d;
-            const Vec& eye = cam->origin;
+            const Vec& eye = cam->pos;
             d.x = position.x - eye.x;
             d.y = position.y - eye.y;
             d.z = position.z - eye.z;
             if (PSVECDotProduct(&d, &d) > 0.1f) {
                 PSVECNormalize(&d, &d);
                 Vec dir;
-                MulVec(&dir, &light->off, axes);
+                MulVecM(&dir, &light->off, axes);
                 f32 t = PSVECDotProduct(&d, &dir);
                 t = MIN(1.0f, t);
                 t = MAX(t, 0.0f);
@@ -353,7 +341,7 @@ void DrawCarLights(void) {
     EndTexturedDraw();
 }
 
-void AddCarLight(LightSet* s, const VecMatrix* frame, const Vec* off, f32 w, f32 h, u32 color, s32 type) {
+void AddCarLight(LightSet* s, const ValMatrix* frame, const Vec* off, f32 w, f32 h, u32 color, s32 type) {
     CarLight* light = &s->lights[s->count];
     light->frame = frame;
     light->off = *off;
@@ -367,7 +355,7 @@ void AddCarLight(LightSet* s, const VecMatrix* frame, const Vec* off, f32 w, f32
 }
 
 void AddCarEfxLight(LightSet* s, EfxInfo* model, const char* name, ValVec3 color, int unused, Vec off, f32 rad) {
-    const VecMatrix* frame;
+    const ValMatrix* frame;
     const RVec3 def(color);
     // Start with the real width default; the property path updates it below.
     f32 w = rad;

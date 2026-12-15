@@ -4,7 +4,7 @@
 // 2026-11-16 (samesize.py). Names unproven.
 #include "game/common.h"
 
-// Camera: common.h's PlainValMatrix.
+// Camera: common.h's ValMatrix.
 class GameOverlay {
 public:
     virtual ~GameOverlay(void) {}

@@ -32,10 +32,6 @@ struct PVec {
     f32 v[3];
 };
 
-struct PQuat {
-    PQuat(void) {}
-    f32 v[4];
-};
 
 // One position packet (0x4D, packed).
 struct Packet {
@@ -51,7 +47,7 @@ struct Packet {
     struct Pose {
         u8 b1D;       // offset 0x1D
         PVec pos;     // offset 0x1E
-        PQuat rot;    // offset 0x2A
+        Quat rot;    // offset 0x2A
     } pose;
     u8 pad3A[0x47 - 0x3A];
     u8 unk47;     // offset 0x47
@@ -84,7 +80,6 @@ public:
 
 struct RVec3;
 struct RPacket;
-struct BodyState;
 struct BodyDesc;
 
 
@@ -96,7 +91,7 @@ void SetCarClutchEngagement(CarBody* car, f32 engagement);
 void SetCarHandbrake(CarBody* car, f32 handbrake);
 void RequestCarGear(CarBody* car, s32 gear);
 Link* GetDeityCarByIndex(int car);
-void SetMassListMotion(int car, RMtx* m, RVec3* vel, RVec3* avel);
+void SetMassListMotion(int car, ValMatrix* m, RVec3* vel, RVec3* avel);
 void NetCarInit(CarBody* b, s32 i);
 void NetCarDestroy(CarBody* b);
 void Transform__10CollVolumeFv(CarBody* b);
@@ -264,13 +259,12 @@ void NetCar::Extrapolate(Blend* blend) {
 
 
 
-// Puts the car at the newest packet's pose, at rest. Like the other callers of SetState (crushmaster, interlude) it
-// fills a CarPlace and hands it over as the body's state; the two types have the same layout.
+// Puts the car at the newest packet's pose, at rest.
 void NetCar::Snap(void) {
     CarPlace s;
     s.hint = -1;
-    RMtx* m = (RMtx*)&s.place;
-    ToMatrix(m, *(const Quat*)&ptab[0].pose.rot);
+    ValMatrix* m = (ValMatrix*)&s.place;
+    ToMatrix(m, ptab[0].pose.rot);
     const PVec* p = &ptab[0].pose.pos;
     m->pos.x = p->v[0];
     m->pos.y = p->v[1];
@@ -280,7 +274,7 @@ void NetCar::Snap(void) {
     s.vel.z = 0.0f;
     s.unk3C = 0;
     ResetGroundHint(&s.hint);
-    SetState((const BodyState*)&s);
+    SetState(&s);
     ptab[1] = ptab[2] = ptab[0];
     {
         RVec3 z(0.0f, 0.0f, 0.0f);
@@ -301,7 +295,7 @@ void NetCar::Snap(void) {
 extern "C" f32 InterpolatePacketRotation(Quat* out, const Packet* from_packet, const Packet* to_packet, s32 frame) {
     f32 d = fn_801A63C4(to_packet->frame, from_packet->frame);
     f32 k = fn_801A63C4(frame, from_packet->frame) / d;
-    QuatSlerp(out, (const Quat*)&from_packet->pose.rot, (const Quat*)&to_packet->pose.rot, k);
+    QuatSlerp(out, &from_packet->pose.rot, &to_packet->pose.rot, k);
     return k;
 }
 

@@ -4,6 +4,7 @@
 // parent bags around it, taking points quadrant by quadrant and rescaling them. Each point then looks up six
 // ids for the caller. Names are guesses apart from the strings.
 #include <string.h>
+#include "game/simplearray.h"
 #include "game/common.h"
 #include "game/random.h"
 #include "game/valtable.h"
@@ -37,34 +38,6 @@ struct SkagPoint {
     void Unplace(f32* out, f32 size) const;
 };
 
-template <class T>
-struct SkagVec {
-    SkagVec(int n, const char* name = "dsa_buf") {
-        data = new (name) T[n];
-        cap = n;
-        count = 0;
-        buf = data;
-    }
-    ~SkagVec(void) {
-        delete[] buf;
-        if (this) {
-            data = 0;
-            count = 0;
-            cap = 0;
-        }
-    }
-    void Push(T v) { data[count++] = v; }
-    // NOTE (verdict: legitimate source, user-approved via TC 2026-12-02; name unproven): an ordinary address-returning
-    // accessor, as TP/TWW m_Do_ext.h `return &mOldFrameTransInfo[i]`; its inline return is a real force-load boundary
-    // (CInline_ReturnCheck).
-    T* At(int i) { return &data[i]; }
-    int Size(void) const { return count; }
-    T* data;    // offset 0x0
-    s32 count;  // offset 0x4
-    s32 cap;    // offset 0x8
-    T* buf;     // offset 0xC
-};
-
 // Side of the root square. A whole number, so MWCC keeps the load.
 const f32 kSkagRootSpan = 2;
 
@@ -90,7 +63,7 @@ static inline int RootCount(ValueNode* node) {
     return RandomIntInRange(0, lo, hi + 1);
 }
 
-struct SkagBag : SkagVec<SkagPoint> {
+struct SkagBag : DynamicSimpleArray<SkagPoint> {
     // One random point, kept apart from the others (name unproven).
     void Scatter(SkagPoint* point, int j) {
         int tries = 0;
@@ -114,7 +87,7 @@ struct SkagBag : SkagVec<SkagPoint> {
     }
     // A root bag: random points in a 2x2 square, kept apart.
     SkagBag(ValueNode* node)
-        : SkagVec<SkagPoint>(RootCount(node)) {
+        : DynamicSimpleArray<SkagPoint>(RootCount(node)) {
         int j = 0;
         if (j < cap)
         for (; j < cap; j++) {
@@ -134,12 +107,12 @@ struct SkagCell {
 };
 
 }  // namespace (C functions defined below must not be declared inside it)
-extern "C" SkagBag* GetRandomSkagBag(const SkagVec<SkagBag*>* v);
+extern "C" SkagBag* GetRandomSkagBag(const DynamicSimpleArray<SkagBag*>* v);
 namespace {
 
 struct SkagGrid {
     // The root grid: a random root bag in every cell.
-    SkagGrid(SkagVec<SkagBag*>* bags) {
+    SkagGrid(DynamicSimpleArray<SkagBag*>* bags) {
         for (int x = 0; x < 32; x++) {
             for (int y = 0; y < 32; y++) {
                 cells[y & 31][x & 31].bag = GetRandomSkagBag(bags);
@@ -166,7 +139,7 @@ struct SkagGrid {
 
 s32 gSkagOwnerFilter;                 // only grids built for this owner (-1: any)
 u16 gNextSkagPointId;                 // next point id
-SkagVec<SkagBag*>* gSkagBagTable;  // root bags
+DynamicSimpleArray<SkagBag*>* gSkagBagTable;  // root bags
 SkagGrid* gSkagGrids[128];      // by radius
 
 // Moves a point of a size x size square into the frame of its quadrant.
@@ -282,12 +255,11 @@ void LoadSkagBags(void) {
     ValueNode* root = table->FindChild("skagbag_matrix");
     if (root) {
         int n = root->GetIntValue("root_skagbags");
-        gSkagBagTable = new ("skagbag-table") SkagVec<SkagBag*>(n);
+        gSkagBagTable = new ("skagbag-table") DynamicSimpleArray<SkagBag*>(n);
         ValueNode* first = FindSkagbagWithRadOne(root);
         for (int i = 0; i < gSkagBagTable->cap; i++) {
             SkagBag* bag = new ("root-SkagBag") SkagBag(first);
-            SkagBag** slot = &gSkagBagTable->data[gSkagBagTable->count++];
-            *slot = bag;
+            gSkagBagTable->Push(bag);
         }
         gSkagGrids[1] = new ("Root-SBDM") SkagGrid(gSkagBagTable);
         ValueNode* node;
@@ -304,7 +276,7 @@ void LoadSkagBags(void) {
     gSkagOwnerFilter = -1;
 }
 
-SkagBag* GetRandomSkagBag(const SkagVec<SkagBag*>* v) { return v->data[RandomIntInRange(0, 0, v->count)]; }
+SkagBag* GetRandomSkagBag(const DynamicSimpleArray<SkagBag*>* v) { return v->data[RandomIntInRange(0, 0, v->count)]; }
 
 }  // extern "C"
 
@@ -315,7 +287,7 @@ static inline int ChildCount(ValueNode* node, int rad) {
 }
 
 SkagBag::SkagBag(SkagBag** src, ValueNode* node, int rad, s32** used)
-    : SkagVec<SkagPoint>(ChildCount(node, rad)) {
+    : DynamicSimpleArray<SkagPoint>(ChildCount(node, rad)) {
     f32 half = rad / 2 * kSkagRootSpan;
     f32 size = rad * kSkagRootSpan;
     s32 taken[4] = {0, 0, 0, 0};
@@ -328,7 +300,7 @@ SkagBag::SkagBag(SkagBag** src, ValueNode* node, int rad, s32** used)
             q = (q + 1) & 3;
         } while (Retry(t, 100) && taken[q] >= src[q]->count);
         SkagPoint* s = src[q]->At(taken[q]);
-        SkagPoint* p = At(count++);
+        SkagPoint* p = Add();
         p->id = s->id;
         memcpy(p->slots, s->slots, sizeof(p->slots));
         f32 at[2];
@@ -356,7 +328,7 @@ void FreeSkagBags(void) {
     for (u32 i = 0; i < 128; i++) {
         SafeDelete(gSkagGrids[i]);
     }
-    for (int i = 0; i < gSkagBagTable->Size(); i++) {
+    for (int i = 0; i < gSkagBagTable->Count(); i++) {
         delete gSkagBagTable->data[i];
     }
     SafeDelete(gSkagBagTable);

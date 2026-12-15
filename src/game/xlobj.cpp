@@ -123,27 +123,7 @@ struct XSeg {
 
 #include "game/scopetimer.h"
 
-#include "game/vecbase.h"
-#include "game/safedelete.h"
-
-template <class T, int N>
-struct InlineVec : VecBase<T> {
-    InlineVec(void) : VecBase<T>(buf, N) {}
-    T buf[N];  // offset 0xC
-};
-
-template <class T>
-struct Arr : VecBase<T> {
-    Arr(int n, const char* tag = "dsa_buf") : VecBase<T>(new (tag) T[n], n) { alloc = this->data; }
-    ~Arr(void) { delete[] alloc; }
-    void Shrink(void) {
-        if (this->count < this->cap) {
-            ShrinkStackBlock(alloc, (this->cap - this->count) * sizeof(T));
-            this->cap = this->count;
-        }
-    }
-    T* alloc;  // offset 0xC
-};
+#include "game/blockalloc.h"
 
 // The road texture matrix: world x/z (2048 units) to texture u/v around the centre.
 static inline void LoadRoadTexMtx(void) {
@@ -151,86 +131,9 @@ static inline void LoadRoadTexMtx(void) {
     LoadTextureMatrix(2, m);
 }
 
-namespace {
-
-
-template <class T>
-struct Chunk : VecBase<T> {
-    Chunk(void) {}
-    ~Chunk(void) {}
-    void Init(T* d, int n) {
-        this->data = d;
-        this->cap = n;
-        this->count = 0;
-    }
-    void Reset(void) {
-        this->count = 0;
-        next = 0;
-    }
-    Chunk* next;  // offset 0xC
-};
-
-}  // namespace
-
-// Not in the unnamed namespace: its "buffer_list[]" string has its own symbol in the original.
-template <class T>
-struct BufPool {
-    BufPool(int n) : arr(n) {
-        buf = new ("buffer_list[]") T[arr.cap * 4];
-        for (int i = 0; i < arr.cap; i++) {
-            arr.data[arr.count++].Init(buf + i * 4, 4);
-        }
-        arr.count = 0;
-    }
-    ~BufPool(void) { SafeDeleteArray(buf); }
-    Chunk<T>* Alloc(void) {
-        Chunk<T>* c = 0;
-        if (arr.CanAdd()) {
-            c = &arr.Next();
-            c->Reset();
-        }
-        return c;
-    }
-    T* buf;                // offset 0x0
-    Arr<Chunk<T> > arr;    // offset 0x4
-};
-
-namespace {
-
-template <class T>
-struct Cell {
-    Cell(void) { head = tail = 0; }
-    void Clear(void) { head = tail = 0; }
-    T* Alloc(BufPool<T>* pool) {
-        T* slot = 0;
-        if (tail == 0 || !tail->CanAdd()) {
-            Chunk<T>* c = pool->Alloc();
-            if (c) {
-                if (!head) {
-                    head = c;
-                }
-                if (tail) {
-                    tail->next = c;
-                }
-                tail = c;
-                c->next = 0;
-                slot = &tail->data[tail->count];
-                tail->count++;
-            }
-        } else {
-            slot = &tail->data[tail->count];
-            tail->count++;
-        }
-        return slot;
-    }
-    Chunk<T>* head;  // offset 0x0
-    Chunk<T>* tail;  // offset 0x4
-};
-
-}  // namespace
-
-struct Item : Cell<u16*> {
+struct Item : BlockList<u16*, 4> {
     Item(void) {
+        Clear();
         type = 3;
         on = 1;
     }
@@ -343,11 +246,11 @@ inline void FillA(Shadow* shadow, ValueNode* node, const ValMatrix* object_frame
     V2C org;
     V2C along;
     V2C side;
-    along.SetXZ(object_frame->basis.z);
+    along.SetXZ(object_frame->rot.z);
     NormalizeVector(&along);
-    side.SetXZ(object_frame->basis.x);
+    side.SetXZ(object_frame->rot.x);
     NormalizeVector(&side);
-    org.SetXZ(object_frame->origin);
+    org.SetXZ(object_frame->pos);
     V2C size = (const V2C&)(const V2&)node->GetPoint("size");
     ScaleVector2f(&along, &along, size.y);
     ScaleVector2f(&side, &side, size.y);
@@ -389,12 +292,17 @@ inline void FillB(Shadow* shadow, ValueNode* node, const V2* pos, f32 scale) {
 }
 }  // extern "C"
 
+// The items that touch one square.
+struct Cell : BlockList<Item*, 4> {
+    Cell(void) { Clear(); }
+};
+
 struct Grid {
     Grid(s16 cell_size, int cnt) {
         size = cell_size;
         n = cnt;
-        cells = new ("tmp") Cell<Item*>[cnt];
-        pool = new ("tmpalloc") BufPool<Item*>(cnt * 6 / 4);
+        cells = new ("tmp") Cell[cnt];
+        pool = new ("tmpalloc") BlockAllocator<Item*, 4>(cnt * 6 / 4);
     }
     ~Grid(void) {
         delete pool;
@@ -403,23 +311,23 @@ struct Grid {
     int Size(void) const { return size; }
     int Step(void) const { return Size() * 2; }
     int Index(int v, int d) const { return (v - Size() + 0x200) / d; }
-    Cell<Item*>* CellAt(int x, int y) {
+    Cell* CellAt(int x, int y) {
         int d = Step();
         int cx = Index(x, d);
         int cy = Index(y, d);
         return &cells[cy * (0x400 / d) + cx];
     }
     void Add(Item* it, int x, int y) {
-        Cell<Item*>* c = CellAt(x, y);
-        Item** slot = c->Alloc(pool);
+        Cell* c = CellAt(x, y);
+        Item** slot = c->Add(pool);
         if (slot) {
             *slot = it;
         }
     }
     s16 size;               // offset 0x0
-    Cell<Item*>* cells;     // offset 0x4
+    Cell* cells;            // offset 0x4
     s32 n;                  // offset 0x8
-    BufPool<Item*>* pool;      // offset 0xC
+    BlockAllocator<Item*, 4>* pool;  // offset 0xC
 };
 
 // Defined after Grid, constructor above SetName: with this order the two pooled warning strings land where retail
@@ -451,17 +359,17 @@ struct TexEntry {
 
 u32 gXlObjTriangleCount;  // triangles drawn
 u32 gXlObjFanCount;  // fans queued
-BufPool<u16*>* gXlObjFanAllocator;
-Arr<Obj>* gRoadObjects;
-Arr<Shadow>* gTreeShadowList;
-Arr<Item*>* gFanCellItems;
+BlockAllocator<u16*, 4>* gXlObjFanAllocator;
+DynamicSimpleArray<Obj>* gRoadObjects;
+DynamicSimpleArray<Shadow>* gTreeShadowList;
+DynamicSimpleArray<Item*>* gFanCellItems;
 s32 gXLObjectCount;
-InlineVec<TexEntry*, 16> gXLTexEntries;
-InlineVec<XScale, 4> gRoadScales;
+FixedSimpleArray<TexEntry*, 16> gXLTexEntries;
+FixedSimpleArray<XScale, 4> gRoadScales;
 TexEntry* gRacingLineTexEntries[4];
 
 static inline TexEntry* FindTex(const char* name, int prio) {
-    for (int i = 0; i < gXLTexEntries.Size(); i++) {
+    for (int i = 0; i < gXLTexEntries.Count(); i++) {
         TexEntry* e = gXLTexEntries.data[i];
         if (strcasecmp(e->name, name) == 0) {
             return e;
@@ -489,7 +397,7 @@ TexEntry* GetRacingLineTexEntry(int slot, const XScale* tex_scale) {
         const char* name = "";
         TexEntry* entry = new ("xlte") TexEntry(name, tex_scale->prio);
         gRacingLineTexEntries[slot] = entry;
-        gXLTexEntries.Next() = entry;
+        gXLTexEntries.Push(entry);
     }
     return gRacingLineTexEntries[slot];
 }
@@ -574,14 +482,14 @@ static inline void FillCoarseGrid(Grid& grid) {
         for (int x = cell_size - 0x200; x < 0x200; x += cell_size * 2) {
             int y = cell_size;
             for (y -= 0x200; y < 0x200; y += cell_size * 2) {
-                InlineVec<Item*, 64> near;
+                FixedSimpleArray<Item*, 64> near;
                 for (int k = 0; k < 4; k++) {
                     for (Item** pp = GetFanChildCell(x, y, cell_size, k)->items; *pp; pp++) {
                         u32 t = (*pp)->Kind();
                         if (t <= 1) {
-                            if (near.Find(*pp) == -1 && near.CanAdd()) {
+                            if (near.Find(*pp) == -1 && near.HasRoom()) {
                                 if (t != 1 || grid.size <= 4) {
-                                    near.Next() = *pp;
+                                    near.Push(*pp);
                                 }
                             }
                         }
@@ -607,15 +515,15 @@ void FillFanCellItems(s16 size) {
     for (int x = size - 0x200; x < 0x200; x += d) {
         for (int y = size - 0x200; y < 0x200; y += d) {
             FanCell* cell = GetFanCell(x, y, size);
-            int start = gFanCellItems->Size();
-            for (Chunk<Item*>* c = g.CellAt(x, y)->head; c; c = c->next) {
+            int start = gFanCellItems->Count();
+            for (Block<Item*>* c = g.CellAt(x, y)->head; c; c = c->next) {
                 int cnt = c->count;
                 for (int j = 0; j < cnt; j++) {
                     Item* it = c->data[j];
                     if (it->type == 2 && fn_802B9100(cell)) {
                         continue;
                     }
-                    gFanCellItems->Next() = it;
+                    gFanCellItems->Push(it);
                     int inhibit = 0;
                     if (it->type == 2 && it->InhibitsSkags()) {
                         inhibit = 1;
@@ -628,7 +536,7 @@ void FillFanCellItems(s16 size) {
                     }
                 }
             }
-            gFanCellItems->Next() = 0;
+            gFanCellItems->Push(0);
             cell->items = &gFanCellItems->data[start];
         }
     }
@@ -641,7 +549,7 @@ void InitXLObjects(void) {
     AddTedashStat("xlobj-tris", &gXlObjTriangleCount);
     AddTedashStat("xlobj-fans", &gXlObjFanCount);
     memset(gRacingLineTexEntries, 0, sizeof(gRacingLineTexEntries));
-    gXlObjFanAllocator = new ("XLOFanAlloc") BufPool<u16*>(0x500);
+    gXlObjFanAllocator = new ("XLOFanAlloc") BlockAllocator<u16*, 4>(0x500);
     gTreeShadowList = 0;
     gRoadObjects = 0;
 }
@@ -715,7 +623,7 @@ void AddRacingLine(void* line, int idx) {
 
 void XLAddRacingLines(void) {
     ScopeTimer timer("XLAddRacingLines");
-    InlineVec<void*, 4> lines;
+    FixedSimpleArray<void*, 4> lines;
     void* first = GetRacingLines()->Get(0);
     void* l = first;
     int i = 0;
@@ -741,7 +649,7 @@ void XLAddRacingLines(void) {
             } while (s);
         }
     }
-    gRoadObjects = new ("roadobject[]") Arr<Obj>(total, "roadobject[]");
+    gRoadObjects = new ("roadobject[]") DynamicSimpleArray<Obj>(total, "roadobject[]");
     for (int j = 0; j < lines.count; j++) {
         AddRacingLine(lines.data[j], j);
     }
@@ -779,7 +687,7 @@ Shadow* CreateShadowEntry(ValueNode* node, const ValMatrix* object_frame) {
 #include "game/trigf.h"
 
 
-void AllocTreeShadowList(int n) { gTreeShadowList = new ("treeshdwlst") Arr<Shadow>(n, "treeshdwlst"); }
+void AllocTreeShadowList(int n) { gTreeShadowList = new ("treeshdwlst") DynamicSimpleArray<Shadow>(n, "treeshdwlst"); }
 
 void XLEndAddObjects(void) {
     ScopeTimer timer("XLEndAddObjects");
@@ -788,7 +696,7 @@ void XLEndAddObjects(void) {
         int k = 0x400 / (sz * 2);
         total += k * k * 5;
     }
-    gFanCellItems = new ("gpobject") Arr<Item*>(total);
+    gFanCellItems = new ("gpobject") DynamicSimpleArray<Item*>(total);
     for (s16 sz = 4; sz <= 0x40; sz *= 2) {
         FillFanCellItems(sz);
     }
@@ -805,12 +713,12 @@ void ResetXLStrips(void) {
         for (Item* it = gXLTexEntries.data[i]->head; it; it = it->next) {
         }
     }
-    gXlObjFanAllocator->arr.count = 0;
+    gXlObjFanAllocator->blocks.count = 0;
 }
 
 void AddStripToCellItems(FanCell* cell, u16** strip) {
     for (Item** pp = cell->items; *pp; pp++) {
-        u16** slot = (*pp)->Alloc(gXlObjFanAllocator);
+        u16** slot = (*pp)->Add(gXlObjFanAllocator);
         if (slot) {
             *slot = *strip;
             gXlObjFanCount++;
@@ -834,7 +742,7 @@ static inline void DrawEntryStrips(Item* it, void* verts, int nverts) {
             continue;
         }
         LoadTextureMatrix(0, ((Obj*)it)->mtx);
-        Chunk<u16*>* c = it->head;
+        Block<u16*>* c = it->head;
         do {
             for (j = 0; j < c->count; j++) {
                 u16** d = c->data;
@@ -850,7 +758,7 @@ static inline void DrawEntryStrips(Item* it, void* verts, int nverts) {
 
 void DrawPrio999Decals(void* verts, int nverts) {
     u16 **d;
-    Chunk<u16*> *c;
+    Block<u16*> *c;
     Item* head;
     int i;
     TexEntry* te;
@@ -919,7 +827,7 @@ void DrawPrio999Decals(void* verts, int nverts) {
 
 void DrawTransparentObjects(void* verts, int nverts) {
     Item* head;
-    Chunk<u16*> *c;
+    Block<u16*> *c;
     u16* st;
     int i;
     int j;

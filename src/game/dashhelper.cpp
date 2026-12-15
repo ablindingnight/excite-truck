@@ -6,6 +6,7 @@
 #include <string.h>
 #include <stdarg.h>
 #include <math.h>
+#include "game/uicontext.h"
 #include "game/common.h"
 #include "game/league.h"
 #include "game/driver.h"
@@ -106,7 +107,6 @@ void SetOutlineColor(u32 color);
 void SetDefaultOutlineColor(void);
 void DrawBlendedColoredTextElement(TextElem* orig, TextElem* item, const char* fmt, f32 t, ...);
 void SetUIVertex(Vertex* v, u32 color, f32 x, f32 y, f32 z, f32 u, f32 w);
-int GetTopUIContext(void);
 void RenderTextWithOutline(void);
 void ClearIngameText(void);
 void CalculateScreenMargins(int* top, int* bottom, int* left, int* right);
@@ -1241,7 +1241,7 @@ void DrawArcSegment(u32 color, int segs, s32 tex, f32 x, f32 y, f32 w, f32 h, f3
     if (segs <= 0) {
         return;
     }
-    BeginTexturedDrawWithMatrix(tex, GetTopUIContext());
+    BeginTexturedDrawWithMatrix(tex, &GetTopUIContext()->xf);
     BeginTriStrip(segs * 4);
     f32 sn = sin(start);
     d.x = cos(start);

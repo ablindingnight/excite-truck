@@ -3,11 +3,15 @@
 // CLEANUP: automated-decompiler source with raw offsets and placeholder types; rewrite with real types
 // before the PC port. Tricks are tagged MATCHING-AID.
 // Compiled as C++ (2026-10-31): the original copies the pad struct member by member, which MWCC does only in C++.
+#include "game/valmatrix_mul.h"
 #include "game/matrixutil.h"
 #include "types.h"
 
 #include "game/tscale.h"
 #include "game/common.h"
+#include "game/camframe.h"
+#include "game/camrec.h"
+#include "game/carbody.h"
 #include "game/vecmul.h"
 #include "game/league.h"
 #include "game/cammgr.h"
@@ -44,44 +48,8 @@ f32 ApplyFlyPadDeadzone(f32 f) {
     return MinF(0.0f, (0.2f + f) / 1.2f);
 }
 
-// Camera frames (camframe.cpp's CamFrame: three axes and a position).
-typedef struct CamVec {
-    union {
-        f32 v[3];
-        struct {
-            f32 x, y, z;
-        };
-    };
-} CamVec;
-typedef struct CamRot {
-    CamVec axes[3];
-} CamRot;
-typedef struct CamFrame {
-    CamRot rot;  // offset 0x0
-    CamVec pos;  // offset 0x24
-} CamFrame;
-typedef struct CamView {
-    u8 pad0[0x58];
-    CamFrame frame;       // offset 0x58
-    u8 pad88[0xBC - 0x88];
-    f32 fov;              // offset 0xBC
-    u8 padC0[0x120 - 0xC0];
-    f32 shake[3];         // offset 0x120
-    u8 pad12C[0x138 - 0x12C];
-    u8 track;             // offset 0x138
-    u8 pad139[0x194 - 0x139];
-    f32 trackFov;         // offset 0x194
-} CamView;
-typedef struct CamCar {
-    u8 pad0[0x3C];
-    CamFrame frame;  // offset 0x3C
-} CamCar;
-
-extern CamFrame gFreeCamPose;  // the frame saved while tracking
-extern f32 gCameraFov;       // its field of view
 extern s32 gBlimpCamCar;       // the car the replay camera follows (-1: none)
-CamCar* GetRaceCarRec(s32 car);
-void TransformPointByMtx(CamVec* out, const CamVec* v, const CamFrame* m);
+CarBody* GetRaceCarRec(s32 car);
 
 typedef int (*CamGate)(s32 x, s32 y);
 
@@ -91,25 +59,25 @@ extern f32 gFreeCamPitch;        // its pitch
 extern s32 gScreenWidth;        // screen width
 extern s32 gScreenHeight;        // screen height
 
-static __inline void CamMulVec(CamVec* out, const CamVec* in, const CamRot* m) {
-    if (out == in) {
-        f32 x = Dot3(in->x, m->axes[0].x, in->y, m->axes[1].x, in->z, m->axes[2].x);
-        f32 y = Dot3(in->x, m->axes[0].y, in->y, m->axes[1].y, in->z, m->axes[2].y);
-        f32 z = Dot3(in->x, m->axes[0].z, in->y, m->axes[1].z, in->z, m->axes[2].z);
-        out->x = x;
-        out->y = y;
-        out->z = z;
-    } else {
-        out->x = Dot3(in->x, m->axes[0].x, in->y, m->axes[1].x, in->z, m->axes[2].x);
-        out->y = Dot3(in->x, m->axes[0].y, in->y, m->axes[1].y, in->z, m->axes[2].y);
-        out->z = Dot3(in->x, m->axes[0].z, in->y, m->axes[1].z, in->z, m->axes[2].z);
-    }
+// Moves a frame by a vector in its own axes.
+static __inline void CamMove(ValMatrix* f, const ValVec3* local) {
+    ValVec3 world_move;
+    const Mat3* rot = &f->rot;
+    MulVecM(&world_move, local, rot);
+    f->pos.x = f->pos.x + world_move.x;
+    f->pos.y = f->pos.y + world_move.y;
+    f->pos.z = f->pos.z + world_move.z;
+}
+
+static inline void RotReset(ValMatrix* fr) {  // name unproven
+    ValVec3* b = (ValVec3*)fr;
+    SetIdentityBasis(b);
 }
 
 // The free (debug) camera: stick yaw/pitch and movement, trigger boost, keys up/down, the pointer at a screen
 // edge pans (faster the higher the camera is), and the camera keeps its height above the ground.
 /* Helper name unproven: stick look and move of the free camera; the boundary is needed (in place -1.58) */
-static inline void ReadFlyPad(JoyStatus& pad, f32 dt, f32 turn, f32 speed, CamVec& local_move, CamVec& move) {
+static inline void ReadFlyPad(JoyStatus& pad, f32 dt, f32 turn, f32 speed, ValVec3& local_move) {
     f32 x;
     f32 z;
     gFreeCamYaw += turn * (dt * ApplyFlyPadDeadzone(pad.x));
@@ -124,11 +92,6 @@ static inline void ReadFlyPad(JoyStatus& pad, f32 dt, f32 turn, f32 speed, CamVe
     local_move.x = x;
     local_move.y = 0.0f;
     local_move.z = z;
-    const CamRot* rot = &gFreeCamPose.rot;
-    CamMulVec(&move, &local_move, rot);
-    gFreeCamPose.pos.x += move.x;
-    gFreeCamPose.pos.y += move.y;
-    gFreeCamPose.pos.z += move.z;
 }
 
 // The constants this unit reads are its own literals (its .sdata2 is created in retail order by the forms below).
@@ -137,14 +100,6 @@ void UpdateFlyCam(void) {
     JoyStatus pad;
     Mat3 yawM;
     Mat3 pitchM;
-    CamVec right;
-    CamVec fwd;
-    CamVec local_move;
-    CamVec in2;
-    Vec3 yawE;
-    Vec3 pitchE;
-    CamVec move;
-    CamVec move2;
     s32 mouse_x;
     s32 mouse_y;
     s32 buttons;
@@ -163,9 +118,9 @@ void UpdateFlyCam(void) {
     }
     dt = MinF((f32)(s32)(GetMilliseconds() - gFreeCamLastTime) / 1000.0f, 1.0f / 30.0f);
     gFreeCamLastTime = GetMilliseconds();
-    right = gFreeCamPose.rot.axes[0];
+    ValVec3 right = gFreeCamPose.rot.x;
     right.y = 0.0f;
-    fwd = gFreeCamPose.rot.axes[2];
+    ValVec3 fwd = gFreeCamPose.rot.z;
     fwd.y = 0.0f;
     if (ReadJoyStatus(&pad, 0)) {
         turn = 3.1415927f;
@@ -174,7 +129,9 @@ void UpdateFlyCam(void) {
         t = Lerp(1.0f, 6.0f, t);
         f32 boost = 1.0f;
         speed = boost * (100.0f * t);
-        ReadFlyPad(pad, dt, turn, speed, local_move, move);
+        ValVec3 local_move;
+        ReadFlyPad(pad, dt, turn, speed, local_move);
+        CamMove(&gFreeCamPose, &local_move);
     }
     {
         f32 rate = 100.0f;
@@ -185,14 +142,11 @@ void UpdateFlyCam(void) {
         } else if (IsKeyDown(0x2C)) {
             vert = -1.0f;
         }
+        ValVec3 in2;
         in2.x = dt * (side * rate);
         in2.y = 0.0f;
         in2.z = dt * (vert * rate);
-        const CamRot* rot2 = &gFreeCamPose.rot;
-        CamMulVec(&move2, &in2, rot2);
-        gFreeCamPose.pos.x += move2.x;
-        gFreeCamPose.pos.y += move2.y;
-        gFreeCamPose.pos.z += move2.z;
+        CamMove(&gFreeCamPose, &in2);
     }
     h = gFreeCamPose.pos.y - GetGroundHeightNoHint(gFreeCamPose.pos.x, gFreeCamPose.pos.z);
     if (free) {
@@ -218,19 +172,15 @@ void UpdateFlyCam(void) {
         gFreeCamPose.pos.z += fwd.z * (dt * (-py * pan));
     }
     gFreeCamPose.pos.y += h - (gFreeCamPose.pos.y - GetGroundHeightNoHint(gFreeCamPose.pos.x, gFreeCamPose.pos.z));
-    // The rotation is reset and rebuilt through a Mat3 view. The cast is retail evidence (aids audit 2, 2026-11-16,
-    // on the EXACT form): the identity stores keep one resolved base only when they go through a pointer variable
-    // obtained by a cast (this view, rot->m[r][c] stores, or a cast pointer inside a helper: all exact); every
-    // cast-free form (rot.axes[i] in place, .v[i], CamRot*/CamFrame*/CamVec* locals, CamRot& helper) and the unnamed
-    // cast ((Mat3*)&...)->SetScale miss by 6 rows. Same mechanism as the SoundManager ctor. SetScale(1.0f) = identity.
-    Mat3* rot = (Mat3*)&gFreeCamPose.rot;
-    rot->SetScale(1.0f);
+    RotReset(&gFreeCamPose);
+    Vec3 yawE;
     yawE.Set(0.0f, gFreeCamYaw, 0.0f);
     Mat3FromEuler(&yawM, yawE);
-    Mat3Mul(rot, &yawM, rot);
+    Mat3Mul(&gFreeCamPose.rot, &yawM, &gFreeCamPose.rot);
+    Vec3 pitchE;
     pitchE.Set(-gFreeCamPitch, 0.0f, 0.0f);
     Mat3FromEuler(&pitchM, pitchE);
-    Mat3Mul(rot, &pitchM, rot);
+    Mat3Mul(&gFreeCamPose.rot, &pitchM, &gFreeCamPose.rot);
 }
 
 BOOL IsIndependentBlimpCameraMode(s32 x) {
@@ -239,14 +189,11 @@ BOOL IsIndependentBlimpCameraMode(s32 x) {
 
 
 // The blimp camera: a fixed offset behind and above the car it follows. Its axes and offset are laid out as a
-// CamFrame (the stick modes fly it like one).
+// pose (the stick modes fly it like one).
 typedef struct BlimpCam {
-    CamVec side;     // offset 0x0
-    CamVec up;       // offset 0xC
-    CamVec dir;      // offset 0x18
-    CamVec offset;   // offset 0x24
+    ValMatrix pose;  // offset 0x0
     Quat rot;        // offset 0x30
-    CamVec pos;      // offset 0x40
+    ValVec3 pos;      // offset 0x40
     s16 hint;        // offset 0x4C
     s32 car;         // offset 0x50
     u8 pad54[4];
@@ -255,9 +202,9 @@ typedef struct BlimpCam {
 BlimpCam gBlimpCamState;
 // The applied frame and the keyboard camera's motion: three separate objects (with the blimp camera the unit's
 // functions reference three or more, so they share one base register as in the original).
-CamFrame gBlimpCamFrame;
-CamVec gFreeCamVelocity;  // velocity
-CamVec gFreeCamSpin;  // spin
+ValMatrix gBlimpCamFrame;
+ValVec3 gFreeCamVelocity;  // velocity
+ValVec3 gFreeCamSpin;  // spin
 
 
 extern s32 gDebugCamControlMode;        // the debug camera's control mode (0 keyboard, 1 pad, 2 free camera)
@@ -293,9 +240,9 @@ static __inline void MtxToQuatAxis(f32 (*m)[3], Quat* q) {
     v[k] = s * (m[i][k] + m[k][i]);
 }
 
-static __inline void MtxToQuat(const CamFrame* f, Quat* q) {
-    const f32(*m)[3] = (const f32(*)[3])f;
-    f32 tr = f->rot.axes[2].z + (f->rot.axes[0].x + f->rot.axes[1].y);
+static __inline void MtxToQuat(const ValMatrix* f, Quat* q) {
+    f32(*m)[3] = (f32(*)[3])f;
+    f32 tr = f->rot.z.z + (f->rot.x.x + f->rot.y.y);
     if (tr > 0.0f) {
         f32 s = sqrt(1.0f + tr);
         q->w = 0.5f * s;
@@ -304,73 +251,18 @@ static __inline void MtxToQuat(const CamFrame* f, Quat* q) {
         q->y = s * (m[2][0] - m[0][2]);
         q->z = s * (m[0][1] - m[1][0]);
     } else {
-        MtxToQuatAxis((f32(*)[3])m, q);
+        MtxToQuatAxis(m, q);
     }
 }
 
-static __inline void QuatToMtx(const Quat* q, CamRot* r) {
-    f32 x2 = q->x + q->x;
-    f32 y2 = q->y + q->y;
-    f32 z2 = q->z + q->z;
-    f32 xx = q->x * x2;
-    f32 yy = q->y * y2;
-    f32 zz = q->z * z2;
-    f32 wx = q->w * x2;
-    f32 yz = q->y * z2;
-    f32 wy = q->w * y2;
-    f32 xz = q->x * z2;
-    f32 wz = q->w * z2;
-    f32 xy = q->x * y2;
-    r->axes[0].x = 1.0f - (yy + zz);
-    r->axes[1].x = xy - wz;
-    r->axes[2].x = xz + wy;
-    r->axes[0].y = xy + wz;
-    r->axes[1].y = 1.0f - (xx + zz);
-    r->axes[2].y = yz - wx;
-    r->axes[0].z = xz - wy;
-    r->axes[1].z = yz + wx;
-    r->axes[2].z = 1.0f - (xx + yy);
-}
 
-/* Helper name unproven */
-static __inline void QuatCopy(Quat* d, const Quat* s) {
-    d->x = s->x;
-    d->y = s->y;
-    d->z = s->z;
-    d->w = s->w;
-}
-static __inline void CamSet(CamVec* v, f32 x, f32 y, f32 z) {
-    v->x = x;
-    v->y = y;
-    v->z = z;
-}
-static __inline void CamScl(CamVec* v, f32 k) {
+static __inline void CamScl(ValVec3* v, f32 k) {
     v->x *= k;
     v->y *= k;
     v->z *= k;
 }
-static __inline int CamIsZero(const CamVec* v) {
+static __inline int CamIsZero(const ValVec3* v) {
     return 0.0f == v->x && 0.0f == v->y && 0.0f == v->z;
-}
-static __inline void CamIdentity(CamRot* r) {
-    r->axes[0].x = 1.0f;
-    r->axes[0].y = 0.0f;
-    r->axes[0].z = 0.0f;
-    r->axes[1].x = 0.0f;
-    r->axes[1].y = 1.0f;
-    r->axes[1].z = 0.0f;
-    r->axes[2].x = 0.0f;
-    r->axes[2].y = 0.0f;
-    r->axes[2].z = 1.0f;
-}
-// Moves a frame by a vector in its own axes.
-static __inline void CamMove(CamFrame* f, const CamVec* local) {
-    CamVec world_move;
-    const CamRot* rot = &f->rot;
-    CamMulVec(&world_move, local, rot);
-    f->pos.x = f->pos.x + world_move.x;
-    f->pos.y = f->pos.y + world_move.y;
-    f->pos.z = f->pos.z + world_move.z;
 }
 
 
@@ -393,30 +285,7 @@ static inline f32 OrbitKeys(JoyStatus& pad, f32 v, f32 speed, f32& z) {  // name
     }
     return v;
 }
-/* Helper name unproven */
-static __inline void CamOrthonormal(CamRot& d) {
-    CamVec a0;
-    CamVec a1;
-    CamVec a2;
-    CamSet(&a0, d.axes[0].x, d.axes[0].y, d.axes[0].z);
-    CamSet(&a2, d.axes[2].x, d.axes[2].y, d.axes[2].z);
-    PSVECCrossProduct((const Vec*)&a2, (const Vec*)&a0, (Vec*)&a1);
-    PSVECNormalize((const Vec*)&a0, (Vec*)&a0);
-    PSVECNormalize((const Vec*)&a1, (Vec*)&a1);
-    PSVECCrossProduct((const Vec*)&a0, (const Vec*)&a1, (Vec*)&a2);
-    CopyVec(&d.axes[0], &a0);
-    CopyVec(&d.axes[1], &a1);
-    CopyVec(&d.axes[2], &a2);
-}
 
-/* Helper name unproven */
-static __inline void CamAddRotated(CamVec& pos, const CamVec& v, const CamRot* rot) {
-    CamVec w;
-    CamMulVec(&w, &v, rot);
-    pos.x = pos.x + w.x;
-    pos.y = pos.y + w.y;
-    pos.z = pos.z + w.z;
-}
 
 /* Helper name unproven: a row of four rates */
 struct Rate4 {
@@ -426,20 +295,16 @@ struct Rate4 {
 static const Rate4 mr0 = {{1.0f, 0.1f, 10.0f, 0.01f}};
 static const Rate4 tr0 = {{0.05f, 0.0125f, 0.15f, 0.0025f}};
 
-static inline void RotReset(CamFrame* fr) {  // name unproven
-    CamVec* b = (CamVec*)fr;
-    SetIdentityBasis(b);
-}
 static inline f32 ZeroN(void) { f32 r = 0.0f; return r; }  // name unproven
 void UpdateDebugCamera(int player) {
     JoyStatus pad;
     JoyStatus keys;
-    CamFrame tgt;
-    CamVec move;
-    CamVec spin;
+    ValMatrix tgt;
+    ValVec3 move;
+    ValVec3 spin;
     Rate4 moveRate;
     Rate4 turnRate;
-    CamVec up;
+    ValVec3 up;
     Quat q;
     Quat smoothed_rot;
     if (IsTakingScreenshot()) {
@@ -466,7 +331,7 @@ void UpdateDebugCamera(int player) {
         return;
     }
     if (gDebugCamControlMode == 0) {
-        CamRot m;
+        Mat3 m;
         f32 dt;
         int shift;
         int ctrl;
@@ -479,11 +344,11 @@ void UpdateDebugCamera(int player) {
         spin.y = 0.0f;
         spin.z = 0.0f;
         if (!gKeyCamVelocityCleared) {
-            CamSet(&gFreeCamVelocity, 0.0f, 0.0f, 0.0f);
+            gFreeCamVelocity.Set(0.0f, 0.0f, 0.0f);
             gKeyCamVelocityCleared = 1;
         }
         if (!gKeyCamSpinCleared) {
-            CamSet(&gFreeCamSpin, 0.0f, 0.0f, 0.0f);
+            gFreeCamSpin.Set(0.0f, 0.0f, 0.0f);
             gKeyCamSpinCleared = 1;
         }
         dt = MinF((f32)(s32)(GetMilliseconds() - gKeyCamLastTime) / 1000.0f, 1.0f / 30.0f);
@@ -549,23 +414,22 @@ void UpdateDebugCamera(int player) {
             gCameraFov = MaxF(MinF(hi, gCameraFov), lo);
         }
         if (!CamIsZero(&spin)) {
-            CopyVec(&gFreeCamSpin, &spin);
+            gFreeCamSpin = spin;
         }
         if (!CamIsZero(&move)) {
-            CopyVec(&gFreeCamVelocity, &move);
+            gFreeCamVelocity = move;
         }
-        const CamRot* rot = &gFreeCamPose.rot;
-        CamAddRotated(gFreeCamPose.pos, gFreeCamVelocity, rot);
-        Mat3FromEuler((Mat3*)&m, *(const Vec3*)&gFreeCamSpin);
-        Mat3Mul((Mat3*)&gFreeCamPose.rot, (const Mat3*)&m, (const Mat3*)&gFreeCamPose.rot);
+        CamMove(&gFreeCamPose, &gFreeCamVelocity);
+        Mat3FromEuler(&m, gFreeCamSpin);
+        Mat3Mul(&gFreeCamPose.rot, &m, &gFreeCamPose.rot);
     } else if (pad.info.b & 0x10) {
         // Orbit: the left stick turns about the vertical and tilts, the d-pad moves.
         const f32 yawUnit = 30.0f * 0.017453292f;
-        CamRot yawM;
-        CamRot pitchM;
-        CamVec yawE;
-        CamVec pitchE;
-        CamVec v;
+        Mat3 yawM;
+        Mat3 pitchM;
+        ValVec3 yawE;
+        ValVec3 pitchE;
+        ValVec3 v;
         u32 now = GetMilliseconds();
         u32 last = gOrbitCamLastTime;
         f32 dt;
@@ -613,14 +477,14 @@ void UpdateDebugCamera(int player) {
         target = pad.y * DegToRad(60.0f);
         gOrbitCamPitch = target + 0.95f * (gOrbitCamPitch - target);
         RotReset(&gFreeCamPose);
-        CamSet(&yawE, 0.0f, yaw, 0.0f);
-        Mat3FromEuler((Mat3*)&yawM, *(const Vec3*)&yawE);
-        Mat3Mul((Mat3*)&gFreeCamPose.rot, (const Mat3*)&yawM, (const Mat3*)&gFreeCamPose.rot);
-        CamSet(&pitchE, -gOrbitCamPitch, 0.0f, 0.0f);
-        Mat3FromEuler((Mat3*)&pitchM, *(const Vec3*)&pitchE);
-        Mat3Mul((Mat3*)&gFreeCamPose.rot, (const Mat3*)&pitchM, (const Mat3*)&gFreeCamPose.rot);
+        yawE.Set(0.0f, yaw, 0.0f);
+        Mat3FromEuler(&yawM, yawE);
+        Mat3Mul(&gFreeCamPose.rot, &yawM, &gFreeCamPose.rot);
+        pitchE.Set(-gOrbitCamPitch, 0.0f, 0.0f);
+        Mat3FromEuler(&pitchM, pitchE);
+        Mat3Mul(&gFreeCamPose.rot, &pitchM, &gFreeCamPose.rot);
         x = OrbitKeys(pad, 0.0f, speed, z);
-        CamSet(&v, x, ZeroN(), z);
+        v.Set(x, ZeroN(), z);
         CamMove(&gFreeCamPose, &v);
         gOrbitCamYaw = yaw;
     } else {
@@ -672,50 +536,50 @@ void UpdateDebugCamera(int player) {
             case 0:
             case 4:
                 {
-                    CamRot m;
-                    CamVec e;
-                    CamVec v;
-                    CamSet(&e, turn * -ApplyFlyPadDeadzone(pad.y), turn * ApplyFlyPadDeadzone(pad.x), roll * turn);
-                    Mat3FromEuler((Mat3*)&m, *(const Vec3*)&e);
-                    Mat3Mul((Mat3*)&(&gFreeCamPose)->rot, (const Mat3*)&m, (const Mat3*)&(&gFreeCamPose)->rot);
-                    CamSet(&v, pad.ax3 * speed, 0.1f * (lift * speed), -pad.ax2 * speed);
+                    Mat3 m;
+                    ValVec3 e;
+                    ValVec3 v;
+                    e.Set(turn * -ApplyFlyPadDeadzone(pad.y), turn * ApplyFlyPadDeadzone(pad.x), roll * turn);
+                    Mat3FromEuler(&m, e);
+                    Mat3Mul(&(&gFreeCamPose)->rot, &m, &(&gFreeCamPose)->rot);
+                    v.Set(pad.ax3 * speed, 0.1f * (lift * speed), -pad.ax2 * speed);
                     CamMove((&gFreeCamPose), &v);
                 }
                 break;
             case 1: {
-                CamVec v;
-                CamVec v2;
-                CamSet(&v, 0.0f, speed * -ApplyFlyPadDeadzone(pad.y), 0.0f);
+                ValVec3 v;
+                ValVec3 v2;
+                v.Set(0.0f, speed * -ApplyFlyPadDeadzone(pad.y), 0.0f);
                 CamMove(&gFreeCamPose, &v);
-                CamSet(&v2, pad.ax3 * speed, 0.1f * (lift * speed), -pad.ax2 * speed);
+                v2.Set(pad.ax3 * speed, 0.1f * (lift * speed), -pad.ax2 * speed);
                 CamMove(&gFreeCamPose, &v2);
                 break;
             }
             case 3: {
-                CamFrame* f = &gBlimpCamFrame;
+                ValMatrix* f = &gBlimpCamFrame;
                 f32 s = speed * ApplyFlyPadDeadzone(pad.ax3);
-                gFreeCamPose.pos.x += f->rot.axes[0].x * s;
-                gFreeCamPose.pos.y += f->rot.axes[0].y * s;
-                gFreeCamPose.pos.z += f->rot.axes[0].z * s;
-                gFreeCamPose.pos.x += f->rot.axes[1].x * (0.1f * (lift * speed));
-                gFreeCamPose.pos.y += f->rot.axes[1].y * (0.1f * (lift * speed));
-                gFreeCamPose.pos.z += f->rot.axes[1].z * (0.1f * (lift * speed));
+                gFreeCamPose.pos.x += f->rot.x.x * s;
+                gFreeCamPose.pos.y += f->rot.x.y * s;
+                gFreeCamPose.pos.z += f->rot.x.z * s;
+                gFreeCamPose.pos.x += f->rot.y.x * (0.1f * (lift * speed));
+                gFreeCamPose.pos.y += f->rot.y.y * (0.1f * (lift * speed));
+                gFreeCamPose.pos.z += f->rot.y.z * (0.1f * (lift * speed));
                 s = speed * -ApplyFlyPadDeadzone(pad.ax2);
-                gFreeCamPose.pos.x += f->rot.axes[2].x * s;
-                gFreeCamPose.pos.y += f->rot.axes[2].y * s;
-                gFreeCamPose.pos.z += f->rot.axes[2].z * s;
+                gFreeCamPose.pos.x += f->rot.z.x * s;
+                gFreeCamPose.pos.y += f->rot.z.y * s;
+                gFreeCamPose.pos.z += f->rot.z.z * s;
                 break;
             }
             case 2:
                 {
-                    CamRot m;
-                    CamVec e;
-                    CamVec v;
-                    CamSet(&e, turn * -ApplyFlyPadDeadzone(pad.y), turn * ApplyFlyPadDeadzone(pad.x), roll * turn);
-                    Mat3FromEuler((Mat3*)&m, *(const Vec3*)&e);
-                    Mat3Mul((Mat3*)&((CamFrame*)&gBlimpCamState)->rot, (const Mat3*)&m, (const Mat3*)&((CamFrame*)&gBlimpCamState)->rot);
-                    CamSet(&v, pad.ax3 * speed, 0.1f * (lift * speed), -pad.ax2 * speed);
-                    CamMove(((CamFrame*)&gBlimpCamState), &v);
+                    Mat3 m;
+                    ValVec3 e;
+                    ValVec3 v;
+                    e.Set(turn * -ApplyFlyPadDeadzone(pad.y), turn * ApplyFlyPadDeadzone(pad.x), roll * turn);
+                    Mat3FromEuler(&m, e);
+                    Mat3Mul(&gBlimpCamState.pose.rot, &m, &gBlimpCamState.pose.rot);
+                    v.Set(pad.ax3 * speed, 0.1f * (lift * speed), -pad.ax2 * speed);
+                    CamMove(&gBlimpCamState.pose, &v);
                 }
                 break;
             default:
@@ -725,56 +589,49 @@ void UpdateDebugCamera(int player) {
         }
     }
     if ((s32)gBlimpCamMode == 1 && player) {
-        CamCar* car = GetRaceCarRec(GetCameraTarget(0));
+        CarBody* car = GetRaceCarRec(GetCameraTarget(0));
         if (!car) {
             return;
         }
-        gFreeCamPose.rot.axes[2].x = car->frame.pos.x - gFreeCamPose.pos.x;
-        gFreeCamPose.rot.axes[2].y = car->frame.pos.y - gFreeCamPose.pos.y;
-        gFreeCamPose.rot.axes[2].z = car->frame.pos.z - gFreeCamPose.pos.z;
-        CamSet(&up, 0.0f, 1.0f, 0.0f);
-        if (Sq(gFreeCamPose.rot.axes[2].x) + Sq(gFreeCamPose.rot.axes[2].z) > 0.01f) {
-            CamFrame* const frame = &gFreeCamPose;
-            PSVECCrossProduct((const Vec*)&up, (const Vec*)&frame->rot.axes[2], (Vec*)&frame->rot.axes[0]);
-            PSVECCrossProduct((const Vec*)&frame->rot.axes[2], (const Vec*)&frame->rot.axes[0], (Vec*)&frame->rot.axes[1]);
-            CamOrthonormal(frame->rot);
+        gFreeCamPose.rot.z.x = car->mtx.pos.x - gFreeCamPose.pos.x;
+        gFreeCamPose.rot.z.y = car->mtx.pos.y - gFreeCamPose.pos.y;
+        gFreeCamPose.rot.z.z = car->mtx.pos.z - gFreeCamPose.pos.z;
+        up.Set(0.0f, 1.0f, 0.0f);
+        if (Sq(gFreeCamPose.rot.z.x) + Sq(gFreeCamPose.rot.z.z) > 0.01f) {
+            ValMatrix* const frame = &gFreeCamPose;
+            PSVECCrossProduct(&up, &frame->rot.z, &frame->rot.x);
+            PSVECCrossProduct(&frame->rot.z, &frame->rot.x, &frame->rot.y);
+            Orthonormalize(frame);
         }
     } else if ((s32)gBlimpCamMode == 2 && player) {
-        const CamFrame* f;
+        const ValMatrix* f;
         s32 id = GetCameraTarget(0);
-        CamCar* car = GetRaceCarRec(id);
+        CarBody* car = GetRaceCarRec(id);
         if (car && ((s32)gBlimpCamFlags & 4)) {
-            tgt = car->frame;
+            tgt = car->mtx;
         } else if (car) {
-            f = &car->frame;
+            f = &car->mtx;
             MtxToQuat(f, &q);
             if (id == gBlimpCamState.car) {
-                CamVec p;
+                ValVec3 p;
 
                 QuatSlerp(&smoothed_rot, &gBlimpCamState.rot, &q, 0.05f);
                 if (!((s32)gBlimpCamFlags & 2)) {
-                    QuatToMtx(&smoothed_rot, &tgt.rot);
+                    WriteQuaternionMatrix(tgt.rot, &smoothed_rot);
                 } else {
-                    CamIdentity(&tgt.rot);
+                    SetIdentityBasis(&tgt.rot.x);
                 }
-                CamSet(&p, Lerp(gBlimpCamState.pos.x, car->frame.pos.x, 0.5f), Lerp(gBlimpCamState.pos.y, car->frame.pos.y, 0.5f), Lerp(gBlimpCamState.pos.z, car->frame.pos.z, 0.5f));
-                tgt.pos.x = p.x;
-                tgt.pos.y = p.y;
-                tgt.pos.z = p.z;
-                QuatCopy(&gBlimpCamState.rot, &smoothed_rot);
-                CopyVec(&gBlimpCamState.pos, &p);
+                p.Set(Lerp(gBlimpCamState.pos.x, car->mtx.pos.x, 0.5f), Lerp(gBlimpCamState.pos.y, car->mtx.pos.y, 0.5f), Lerp(gBlimpCamState.pos.z, car->mtx.pos.z, 0.5f));
+                tgt.pos = p;
+                gBlimpCamState.rot = smoothed_rot;
+                gBlimpCamState.pos = p;
             } else {
-                tgt = car->frame;
+                tgt = car->mtx;
                 gBlimpCamState.rot = q;
-                gBlimpCamState.pos.x = car->frame.pos.x;
-                gBlimpCamState.pos.y = car->frame.pos.y;
-                gBlimpCamState.pos.z = car->frame.pos.z;
+                gBlimpCamState.pos = car->mtx.pos;
             }
         } else {
-            CamIdentity(&tgt.rot);
-            tgt.pos.x = 0.0f;
-            tgt.pos.y = 0.0f;
-            tgt.pos.z = 0.0f;
+            tgt.Identity();
             gBlimpCamState.rot.x = 0.0f;
             gBlimpCamState.rot.y = 0.0f;
             gBlimpCamState.rot.z = 0.0f;
@@ -783,8 +640,8 @@ void UpdateDebugCamera(int player) {
             gBlimpCamState.pos.y = 0.0f;
             gBlimpCamState.pos.z = 0.0f;
         }
-        TransformPointByMtx(&gFreeCamPose.pos, &gBlimpCamState.offset, &tgt);
-        Mat3Mul((Mat3*)&gFreeCamPose.rot, (const Mat3*)(CamRot*)&gBlimpCamState, (const Mat3*)&tgt.rot);
+        TransformPointByMtx(&gFreeCamPose.pos, gBlimpCamState.pose.pos, &tgt);
+        Mat3Mul(&gFreeCamPose.rot, &gBlimpCamState.pose.rot, &tgt.rot);
         if ((s32)gBlimpCamFlags & 1) {
             f32 floor = 1.0f + GetGroundHeightWithHint(&gBlimpCamState.hint, gFreeCamPose.pos.x, gFreeCamPose.pos.z);
             gFreeCamPose.pos.y = MaxF(gFreeCamPose.pos.y, floor);
@@ -795,61 +652,44 @@ void UpdateDebugCamera(int player) {
     }
 }
 
-static __inline void CopyFrame(CamFrame* d, const CamFrame* s) {
-    d->rot = s->rot;
-    d->pos = s->pos;
-}
-
-void UpdateBlimpCamera(CamView* c) {
-    if (c->track && !IsIndependentBlimpCameraMode((s32)gBlimpCamMode)) {
-        CopyFrame(&gFreeCamPose, &c->frame);
-        gCameraFov = c->trackFov;
+void UpdateBlimpCamera(CamRec* c) {
+    if (c->reset && !IsIndependentBlimpCameraMode((s32)gBlimpCamMode)) {
+        gFreeCamPose = c->pose;
+        gCameraFov = c->lastFov;
     }
     switch ((s32)gBlimpCamMode) {
     case 3:
         if (gBlimpCamCar >= 0) {
             s32 idx;
-            CamCar* source_car;
-            CamCar* target_car;
-            CamFrame f;
+            CarBody* source_car;
+            CarBody* target_car;
+            ValMatrix f;
             idx = GetCameraTarget(0);
             source_car = GetRaceCarRec(gBlimpCamCar);
             target_car = GetRaceCarRec(idx);
-            CopyFrame(&f, &source_car->frame);
+            f = source_car->mtx;
             f.pos.x += gFreeCamPose.pos.x;
             f.pos.y += gFreeCamPose.pos.y;
             f.pos.z += gFreeCamPose.pos.z;
-            CalculateCameraMatrix((ValMatrix*)&c->frame, *(const ValVec3*)&f.pos, *(const ValVec3*)&target_car->frame.pos, RVec3(0.0f, 1.0f, 0.0f));
+            CalculateCameraMatrix(&c->pose, f.pos, target_car->mtx.pos, RVec3(0.0f, 1.0f, 0.0f));
         } else {
-            c->frame.rot.axes[0].x = 1.0f;
-            c->frame.rot.axes[0].y = 0.0f;
-            c->frame.rot.axes[0].z = 0.0f;
-            c->frame.rot.axes[1].x = 0.0f;
-            c->frame.rot.axes[1].y = 1.0f;
-            c->frame.rot.axes[1].z = 0.0f;
-            c->frame.rot.axes[2].x = 0.0f;
-            c->frame.rot.axes[2].y = 0.0f;
-            c->frame.rot.axes[2].z = 1.0f;
-            c->frame.pos.x = 0.0f;
-            c->frame.pos.y = 0.0f;
-            c->frame.pos.z = 0.0f;
+            c->pose.Identity();
         }
         break;
     case 4: {
-        CamFrame* car = &GetRaceCarRec(GetCameraTarget(0))->frame;
-        TransformPointByMtx(&c->frame.pos, &gFreeCamPose.pos, car);
-        Mat3Mul((Mat3*)&c->frame.rot, (const Mat3*)&gFreeCamPose.rot, (const Mat3*)&car->rot);
+        ValMatrix* car = &GetRaceCarRec(GetCameraTarget(0))->mtx;
+        MulPose(&c->pose, &gFreeCamPose, car);
         break;
     }
     default:
-        CopyFrame(&c->frame, &gFreeCamPose);
+        c->pose = gFreeCamPose;
         break;
     }
     c->fov = gCameraFov;
-    c->shake[0] = 0.0f;
-    c->shake[1] = 0.0f;
-    c->shake[2] = 0.0f;
-    CopyFrame(&gBlimpCamFrame, &c->frame);
+    c->vel.x = 0.0f;
+    c->vel.y = 0.0f;
+    c->vel.z = 0.0f;
+    gBlimpCamFrame = c->pose;
 }
 
 void* GetBlimpCamMode(void) {
@@ -873,24 +713,22 @@ void SetDebugCameraMode(s32 mode) {
         return;
     }
     if (mode == 2) {
-        CamCar* car;
-        gBlimpCamState.offset.x = 0.0f;
-        gBlimpCamState.offset.y = 5.0f;
-        gBlimpCamState.offset.z = -10.0f;
-        gBlimpCamState.side.x = 1.0f;
-        gBlimpCamState.side.y = 0.0f;
-        gBlimpCamState.side.z = 0.0f;
-        TScale(&gBlimpCamState.dir, &gBlimpCamState.offset, -1.0f);
-        PSVECNormalize((const Vec*)&gBlimpCamState.dir, (Vec*)&gBlimpCamState.dir);
-        PSVECCrossProduct((const Vec*)&gBlimpCamState.dir, (const Vec*)&gBlimpCamState.side, (Vec*)&gBlimpCamState.up);
+        CarBody* car;
+        gBlimpCamState.pose.pos.x = 0.0f;
+        gBlimpCamState.pose.pos.y = 5.0f;
+        gBlimpCamState.pose.pos.z = -10.0f;
+        gBlimpCamState.pose.rot.x.x = 1.0f;
+        gBlimpCamState.pose.rot.x.y = 0.0f;
+        gBlimpCamState.pose.rot.x.z = 0.0f;
+        TScale(&gBlimpCamState.pose.rot.z, &gBlimpCamState.pose.pos, -1.0f);
+        PSVECNormalize(&gBlimpCamState.pose.rot.z, &gBlimpCamState.pose.rot.z);
+        PSVECCrossProduct(&gBlimpCamState.pose.rot.z, &gBlimpCamState.pose.rot.x, &gBlimpCamState.pose.rot.y);
         gBlimpCamState.car = GetCameraTarget(0);
         car = GetRaceCarRec(gBlimpCamState.car);
         if (car) {
-            const CamFrame* f = &car->frame;
+            const ValMatrix* f = &car->mtx;
             MtxToQuat(f, &gBlimpCamState.rot);
-            gBlimpCamState.pos.x = car->frame.pos.x;
-            gBlimpCamState.pos.y = car->frame.pos.y;
-            gBlimpCamState.pos.z = car->frame.pos.z;
+            gBlimpCamState.pos = car->mtx.pos;
         } else {
             gBlimpCamState.rot.x = 0.0f;
             gBlimpCamState.rot.y = 0.0f;
@@ -901,12 +739,12 @@ void SetDebugCameraMode(s32 mode) {
             gBlimpCamState.pos.z = 0.0f;
         }
     } else if (IsIndependentBlimpCameraMode(mode) && !IsIndependentBlimpCameraMode((s32)gBlimpCamMode)) {
-        CamVec* b = (CamVec*)&gFreeCamPose;
+        ValVec3* b = (ValVec3*)&gFreeCamPose;
         SetIdentityMatrix(b, b[3]);
     } else if (!IsIndependentBlimpCameraMode(mode) && IsIndependentBlimpCameraMode((s32)gBlimpCamMode)) {
-        CamCar* car = GetRaceCarRec(GetCameraTarget(0));
+        CarBody* car = GetRaceCarRec(GetCameraTarget(0));
         if (car) {
-            CopyFrame(&gFreeCamPose, &car->frame);
+            gFreeCamPose = car->mtx;
         }
     }
     gBlimpCamMode = (void*)mode;

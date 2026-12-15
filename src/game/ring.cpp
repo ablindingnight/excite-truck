@@ -17,15 +17,12 @@
 #include "game/red.h"
 #include "game/event.h"
 #include "game/v2.h"
-#include "game/arrayref.h"
+#include "game/simplearray.h"
 #include <revolution/MTX/vec.h>
 #include "game/carbody.h"
 #include "game/plainvec.h"
 #include "game/mathutil.h"
 
-extern "C" {
-void DrawModelMasked(s32 model, const ValMatrix* mtx, int a, int b);
-}
 
 void* operator new[](size_t size, const char* tag);
 
@@ -37,8 +34,8 @@ RaceCarRec* GetRaceCarRec(int id);
 extern f32 gPhysicsTime;  // race time
 
 template <class T>
-struct MechaSimpleArray : ArrayRef<T> {
-    MechaSimpleArray(void) : ArrayRef<T>(0, 0) {
+struct MechaSimpleArray : SimpleArray<T> {
+    MechaSimpleArray(void) : SimpleArray<T>(0, 0) {
         bufCount = 0;
         buf = 0;
     }
@@ -60,18 +57,6 @@ struct MechaSimpleArray : ArrayRef<T> {
         this->data = buf;
         this->cap = bufCount;
         this->count = 0;
-    }
-    T* Add(void) { return &this->data[this->count++]; }
-    void Remove(int k) {
-        if (k >= 0) {
-            if (k < this->count) {
-                int last = this->count - 1;
-                if (k != last) {
-                    this->data[k] = this->data[last];
-                }
-                this->count--;
-            }
-        }
     }
     s32 pad;       // offset 0xC
     T* buf;        // offset 0x10
@@ -221,7 +206,7 @@ inline void RingSet::Load(ValueNode* node) {
                 if (r->valid) {
                     count++;
                 } else {
-                    gRings.Remove(gRings.Count() - 1);
+                    gRings.RemoveLast();
                 }
             }
         }
@@ -239,16 +224,16 @@ inline void RingMaster::CheckOrder(RingSet* set) {
         int k;
         Ring* a = &gRings.data[set->first];
         Ring* b = &gRings.data[set->first + 1];
-        d0.x = b->frame.origin.x - a->frame.origin.x;
-        d0.y = b->frame.origin.y - a->frame.origin.y;
-        d0.z = b->frame.origin.z - a->frame.origin.z;
+        d0.x = b->frame.pos.x - a->frame.pos.x;
+        d0.y = b->frame.pos.y - a->frame.pos.y;
+        d0.z = b->frame.pos.z - a->frame.pos.z;
         for (k = set->first + 2; k < set->first + set->count; k++) {
             V3 d;
             Ring* p = &gRings.data[k - 1];
             Ring* q = &gRings.data[k];
-            d.x = q->frame.origin.x - p->frame.origin.x;
-            d.y = q->frame.origin.y - p->frame.origin.y;
-            d.z = q->frame.origin.z - p->frame.origin.z;
+            d.x = q->frame.pos.x - p->frame.pos.x;
+            d.y = q->frame.pos.y - p->frame.pos.y;
+            d.z = q->frame.pos.z - p->frame.pos.z;
             if (PSVECDotProduct(&d, &d0) < 0.0f) {
                 DebugPrint("----------------------------------------------------");
                 DebugPrint("rings(%s): THESE RINGS ARE OUT OF ORDER", set->name);
@@ -282,7 +267,7 @@ inline int Ring::Check(RaceCarRec* rec) {
         if (radiusScoreMode) {
             rad += 1.0f;
         }
-        if (PSVECSquareDistance(&rec->mtx.pos, &frame.origin) < rad * rad) {
+        if (PSVECSquareDistance(&rec->mtx.pos, &frame.pos) < rad * rad) {
             passed = 1;
             hit = 1;
             passTime = gPhysicsTime;
@@ -370,15 +355,15 @@ static inline void UpdateRings(int set) {
                 ValMatrix m;
                 SetDrawAlpha(a);
                 m = r->frame;
-                m.basis.x.x *= a;
-                m.basis.x.y *= a;
-                m.basis.x.z *= a;
-                m.basis.y.x *= a;
-                m.basis.y.y *= a;
-                m.basis.y.z *= a;
-                m.basis.z.x *= a;
-                m.basis.z.y *= a;
-                m.basis.z.z *= a;
+                m.rot.x.x *= a;
+                m.rot.x.y *= a;
+                m.rot.x.z *= a;
+                m.rot.y.x *= a;
+                m.rot.y.y *= a;
+                m.rot.y.z *= a;
+                m.rot.z.x *= a;
+                m.rot.z.y *= a;
+                m.rot.z.z *= a;
                 if (r->passed) {
                     DrawModelMasked(r->type->model, &m, -1, 4);
                     if (now - r->passTime > 0.5f && r->active) {
@@ -410,7 +395,7 @@ V2 FindRingPosition(const char* name, int radius) {
     int i;
     for (i = 0; i < gRingSets.count; i++) {
         if (strcasecmp(gRingSets.data[i].name, name) == 0 && radius == gRings.data[i].radius) {
-            return V2C(gRings.data[i].frame.origin.x, gRings.data[i].frame.origin.z);
+            return V2C(gRings.data[i].frame.pos.x, gRings.data[i].frame.pos.z);
         }
     }
     return V2C(0.0f, 0.0f);
@@ -425,10 +410,10 @@ int CountRingsPassedByPlayer(const char* name, int player) {
             if (strcasecmp(gRingSets.data[i].name, name) == 0) {
                 Ring* r = &gRings.data[i];
                 V3 d;
-                d.x = r->frame.origin.x - rec->mtx.pos.x;
-                d.y = r->frame.origin.y - rec->mtx.pos.y;
-                d.z = r->frame.origin.z - rec->mtx.pos.z;
-                if (PSVECDotProduct(&d, &r->frame.basis.z) < 0.0f) {
+                d.x = r->frame.pos.x - rec->mtx.pos.x;
+                d.y = r->frame.pos.y - rec->mtx.pos.y;
+                d.z = r->frame.pos.z - rec->mtx.pos.z;
+                if (PSVECDotProduct(&d, &r->frame.rot.z) < 0.0f) {
                     n++;
                 }
             }
@@ -460,7 +445,7 @@ void InitializeRadiusScoreRings(void) {
         }
         t->Make(i);
         if (!t->loaded) {
-            gRingTypes.Remove(gRingTypes.Count() - 1);
+            gRingTypes.RemoveLast();
         }
     }
 }
@@ -483,7 +468,7 @@ void LoadRingSetsFromTable(void) {
                     s->valid = 0;
                     s->Load(node);
                     if (!s->valid) {
-                        gRingSets.Remove(gRingSets.Count() - 1);
+                        gRingSets.RemoveLast();
                     }
                 }
             }

@@ -195,10 +195,10 @@ void DrawFlareSprite(const Sprite* sprite, int sun) {
 }
 
 void DrawLensFlares(FlareSet* flare_set) {
-    PlainValMatrix* c = GetCameraMatrix();
+    ValMatrix* c = GetCameraMatrix();
     RVec3 pivot;
     RVec3 dir;
-    TAddS(&pivot, &c->origin, &c->basis.z, flare_set->pivotDepth);
+    TAddS(&pivot, &c->pos, &c->rot.z, flare_set->pivotDepth);
     dir.x = pivot.x - flare_set->sunPos.x;
     dir.y = pivot.y - flare_set->sunPos.y;
     dir.z = pivot.z - flare_set->sunPos.z;
@@ -297,11 +297,11 @@ void DrawSunAndFlares(void) {
 void SetSunFlareDirection(const RVec3* dir) {
     if (gSunFlareEnabled) {
         f32 dist = GetSkyParallaxScale();
-        PlainValMatrix* c = GetCameraMatrix();
+        ValMatrix* c = GetCameraMatrix();
         RVec3 p;
-        p.x = c->origin.x + dir->x * dist;
-        p.y = c->origin.y + dir->y * dist;
-        p.z = c->origin.z + dir->z * dist;
+        p.x = c->pos.x + dir->x * dist;
+        p.y = c->pos.y + dir->y * dist;
+        p.z = c->pos.z + dir->z * dist;
         f32 depth = GetSunFlareDepth();
         UpdateSunVisibility(&p, depth);
         UpdateSunFlareVisibility(&gSunFlareSet, &p, depth);

@@ -3,7 +3,7 @@
 #include "game/common.h"
 #include "game/moduletag.h"
 #include "game/carbody.h"
-#include "game/arrayref.h"
+#include "game/simplearray.h"
 
 class CarListener {
 public:
@@ -20,34 +20,12 @@ public:
     virtual void OnD(int a, int b);  // 0x14
 };
 
-struct CarListenerList : ArrayRef<CarListener*> {
-    CarListenerList(void) : ArrayRef<CarListener*>(storage, 16) {}
-    void Remove(CarListener* v) {
-        int i = Find(v);
-        if (i != -1) {
-            RemoveAt(i);
-        }
-    }
-    CarListener* storage[16];
-};
-
-struct RaceListenerList : ArrayRef<RaceListener*> {
-    RaceListenerList(void) : ArrayRef<RaceListener*>(storage, 16) {}
-    void Remove(RaceListener* v) {
-        int i = Find(v);
-        if (i != -1) {
-            RemoveAt(i);
-        }
-    }
-    RaceListener* storage[16];
-};
-
-CarListenerList gCarListeners;
-RaceListenerList gRaceListeners;
+FixedSimpleArray<CarListener*, 16> gCarListeners;
+FixedSimpleArray<RaceListener*, 16> gRaceListeners;
 
 extern "C" {
 
-void AddCarListener(CarListener* l) { *gCarListeners.Next() = l; }
+void AddCarListener(CarListener* l) { gCarListeners.Push(l); }
 
 void RemoveCarListener(CarListener* l) { gCarListeners.Remove(l); }
 
@@ -72,7 +50,7 @@ void ProcessCarEvent(int a, int unused, CarBody* car, int b) {
     }
 }
 
-void AddRaceListener(RaceListener* l) { *gRaceListeners.Next() = l; }
+void AddRaceListener(RaceListener* l) { gRaceListeners.Push(l); }
 
 void RemoveRaceListener(RaceListener* l) { gRaceListeners.Remove(l); }
 

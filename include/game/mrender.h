@@ -9,15 +9,15 @@ extern "C" {
 
 void EndTexturedDraw(void);
 void BeginTexturedDrawWorld(int tex);
-PlainValMatrix*GetCameraMatrix(void);
-void SetRenderCamera(const PlainValMatrix* cam);
-void mrDrawIndexedColorTriangles(void* vertices, int vertex_count, u16* idx, int index_count);
+ValMatrix* GetCameraMatrix(void);
+void SetRenderCamera(const ValMatrix* cam);
+void mrDrawIndexedColorTriangles(const void* vertices, int vertex_count, const u16* idx, int index_count);
 void SetupCameraProjection(f32 near, f32 far, f32 fov);
 void ResetTevAlpha(void);
 int BeginStripDraw(int prim);
 void AddStripDrawVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int strip);
 void EndStripDraw(void);
-void BeginTexturedDrawWithMatrix(int tex, int light_set);
+void BeginTexturedDrawWithMatrix(int tex, const ValMatrix* frame);
 void ClearRenderScreen(int a);
 u32 SetRenderLightColor(u32 color);
 u32 SetRenderAmbientColor(u32 color);
@@ -38,7 +38,7 @@ s32 SwapCullMode(s32 mode);
 void PushCameraDepthScale(f32 scale);
 void RestoreCameraProjection(void);
 f32 SetRenderLightScale(f32 scale);
-void GetRenderCamera(PlainValMatrix* out);
+void GetRenderCamera(ValMatrix* out);
 void Begin2DUntexturedDraw(void);
 void DrawLetterboxBars(int bars);
 void End2DDraw(void);
@@ -49,6 +49,6 @@ f32 GetWidescreenScale(void);
 #endif
 
 // Current camera origin, shared by gate and vehicle-marker rendering.
-static inline ValVec3* WatcherPos(void) { return &GetCameraMatrix()->origin; }
+static inline ValVec3* WatcherPos(void) { return &GetCameraMatrix()->pos; }
 
 #endif

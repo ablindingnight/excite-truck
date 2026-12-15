@@ -124,10 +124,10 @@ public:
                 SwapWord(&w[i]);
             }
         } else {
-            m.basis.x = GetVec3("basis_x");
-            m.basis.y = GetVec3("basis_y");
-            m.basis.z = GetVec3("basis_z");
-            m.origin = GetVec3("origin");
+            m.rot.x = GetVec3("basis_x");
+            m.rot.y = GetVec3("basis_y");
+            m.rot.z = GetVec3("basis_z");
+            m.pos = GetVec3("origin");
         }
         return m;
     }

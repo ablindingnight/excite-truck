@@ -73,15 +73,15 @@ static inline void FlipCornerAdd(ValVec3* o, const ValVec3* a, const ValVec3* b)
 void DrawFlipbookQuad(const V3* center, u32 color, s32 tex, f32 size, f32 u1, f32 u2, f32 v1, f32 v2) {
     V3 d;
     f32 uv[8];
-    const PlainValMatrix* m = GetCameraMatrix();
+    const ValMatrix* m = GetCameraMatrix();
     FlipVert vertices[4];
-    d.x = m->basis.x.x * -size;
-    d.y = m->basis.x.y * -size;
-    d.z = m->basis.x.z * -size;
-    TAddSTo(&d, &m->basis.y, size);
+    d.x = m->rot.x.x * -size;
+    d.y = m->rot.x.y * -size;
+    d.z = m->rot.x.z * -size;
+    TAddSTo(&d, &m->rot.y, size);
     FlipCornerAdd(&vertices[0].pos, center, &d);
     TAddS(&vertices[2].pos, center, &d, -1.0f);
-    TAddSTo(&d, &m->basis.x, 2.0f * size);
+    TAddSTo(&d, &m->rot.x, 2.0f * size);
     FlipCornerAdd(&vertices[1].pos, center, &d);
     TAddS(&vertices[3].pos, center, &d, -1.0f);
     uv[0] = u1;

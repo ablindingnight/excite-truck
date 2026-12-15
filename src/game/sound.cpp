@@ -322,10 +322,10 @@ void Sound3D::PreUpdate(const Listener* listeners, int n) {
         for (int i = 0; i < n; listener++, i++) {
             ValMatrix* m = listener->mtx;
             ValVec3 d;
-            Sub(&d, *pos, m->origin);
-            f32 nx = Dot3(d.x, m->basis.x.x, d.y, m->basis.x.y, d.z, m->basis.x.z);
-            f32 ny = Dot3(d.x, m->basis.y.x, d.y, m->basis.y.y, d.z, m->basis.y.z);
-            f32 nz = Dot3(d.x, m->basis.z.x, d.y, m->basis.z.y, d.z, m->basis.z.z);
+            Sub(&d, *pos, m->pos);
+            f32 nx = Dot3(d.x, m->rot.x.x, d.y, m->rot.x.y, d.z, m->rot.x.z);
+            f32 ny = Dot3(d.x, m->rot.y.x, d.y, m->rot.y.y, d.z, m->rot.y.z);
+            f32 nz = Dot3(d.x, m->rot.z.x, d.y, m->rot.z.y, d.z, m->rot.z.z);
             d.x = nx;
             d.y = ny;
             d.z = nz;
@@ -360,14 +360,14 @@ void Sound3D::Update(Listener* listeners, int n) {
                 f32 depth = 0.0f;
                 f32 doppler = 0.0f;
                 for (i = 0; i < n; listeners++, i++) {
-                    ValVec3 listener_position = listeners->mtx->origin;
+                    ValVec3 listener_position = listeners->mtx->pos;
                     ValVec3 listener_velocity = *listeners->vel;
                     ValVec3 d;
                     Sub(&d, *pos, listener_position);
                     f32 dist = PSVECMag(&d);
                     if (dist > 0.1f) {
                         f32 w = 1.0f / dist;
-                        const ValVec3* right = &listeners->mtx->basis.x;
+                        const ValVec3* right = &listeners->mtx->rot.x;
                         d.x *= w;
                         d.y *= w;
                         d.z *= w;
@@ -377,7 +377,7 @@ void Sound3D::Update(Listener* listeners, int n) {
                             p *= dist / 1.5f;
                         }
                         pan += p * w;
-                        f32 q = PSVECDotProduct(&d, &listeners->mtx->basis.z);
+                        f32 q = PSVECDotProduct(&d, &listeners->mtx->rot.z);
                         if (dist < 1.5f) {
                             q = 1.0f + (dist / 1.5f) * (q - 1.0f);
                         }

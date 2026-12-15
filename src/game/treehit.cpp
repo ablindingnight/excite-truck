@@ -7,6 +7,7 @@
 // Talks to: tree, trackobj, phystask, actseq, random.
 #include <string.h>
 #include "game/common.h"
+#include "game/treehit.h"
 #include "game/phystask.h"
 #include "game/random.h"
 #include "game/log.h"
@@ -25,14 +26,9 @@ s32 AllocObjectHandles(int count);
 void* operator new[](size_t size, const char* tag);
 void operator delete[](void* p);
 
-// A plain copy of a tree matrix (copied as words).
-struct TMtxRaw {
-    s32 w[12];
-};
-
 extern "C" {
 void ApplyEulerAngles(RMat33* out, const RVec3* axis);  // rotation from axis * angle
-void SetTreeShadowOn(RMtx* tree, int a);
+void SetTreeShadowOn(ValMatrix* tree, int a);
 }
 
 extern "C" CarBody* GetRaceCarRec(int car);
@@ -47,10 +43,10 @@ public:
     virtual void vf1C(void);
     virtual s32 Type(void);    // 0x20
     virtual u8* Handle(void);  // 0x24
-    virtual void Throw(const RMtx* m, const RVec3* vel, const RVec3* spin);  // 0x28
+    virtual void Throw(const ValMatrix* m, const RVec3* vel, const RVec3* spin);  // 0x28
 };
 
-extern "C" void PlaceObjectWithLift(const char* model, const RMtx* placement_frame, ValueNode* node);
+extern "C" void PlaceObjectWithLift(const char* model, const ValMatrix* placement_frame, ValueNode* node);
 
 // A tree class (0x60).
 struct TreeClass {
@@ -70,8 +66,8 @@ struct TreeClass {
 struct Shake {
     Shake(void) {}
     s32 index;   // offset 0x0
-    RMtx* tree;  // offset 0x4
-    RMtx mtx;    // offset 0x8
+    ValMatrix* tree;  // offset 0x4
+    ValMatrix mtx;    // offset 0x8
     RVec3 axis;   // offset 0x38
     f32 start;   // offset 0x44
 };
@@ -91,7 +87,7 @@ struct TreeEvent {
 
 s32 gTreeClassCount;      // classes
 s32 gTreeCount;      // trees
-RMtx** gTreesById;   // trees by id
+ValMatrix** gTreesById;   // trees by id
 s32 gNextTreeShake;      // next shake slot
 f32 gTreeShakeTime;      // time
 s32 gTreeHandleBase = -10000;  // handle base
@@ -137,8 +133,8 @@ public:
         int id = tree->Handle() - (u8*)gTreeHandleBase;
         if (id >= 0 && id < gTreeCount) {
             TreeClass* c = FindTreeClassById(id);
-            RMtx** slot = &gTreesById[id];
-            RMtx* t = *slot;
+            ValMatrix** slot = &gTreesById[id];
+            ValMatrix* t = *slot;
             if (t) {
                 if (tree->Type() == 1003) {
                     if (t->pos.y < -2000.0f) {
@@ -161,7 +157,7 @@ public:
                         if (c->nDrops > 0) {
                             for (int i = 0; i < c->nDrops; i++) {
                                 TreeObj* d = c->drops[i];
-                                RMtx m;
+                                ValMatrix m;
                                 RVec3& pos = m.pos;
                                 pos = t->pos;
                                 pos.x += GetRandomFloatInRange(4, -2.0f, 2.0f);
@@ -240,7 +236,7 @@ void InitializeTreeHitSystem(void) {
     gTreeClassCount = 0;
     gTreeHandleBase = AllocObjectHandles(8000);
     gTreeShakeTime = 0.0f;
-    gTreesById = new ("treehittree") RMtx*[8000];
+    gTreesById = new ("treehittree") ValMatrix*[8000];
     AddCarListener(&gTreeHitListener);
     AddRaceListener(&gTreeHitListener);
     for (int i = 0; i < 16; i++) {
@@ -289,7 +285,7 @@ int InitializeTreeClass(ValueNode* cfg) {
     return n;
 }
 
-u8* RegisterTreeHit(RMtx* t, int cls) {
+s32 RegisterTreeHit(ValMatrix* t, int cls) {
     TreeClass* c = &gTreeClasses[cls];
     int id = gTreeCount++;
     gTreesById[id] = t;
@@ -299,7 +295,7 @@ u8* RegisterTreeHit(RMtx* t, int cls) {
     } else {
         c->last = id;
     }
-    return (u8*)gTreeHandleBase + id;
+    return gTreeHandleBase + id;
 }
 
 void InitializeTreeObstacles(void) {
@@ -324,7 +320,7 @@ void InitializeTreeObstacles(void) {
             const char* name = c->cfg->GetValue("name");
             SafeStrCopy(c->name, name, sizeof(c->name));
             for (int j = 0; j < n; j++) {
-                RMtx m;
+                ValMatrix m;
                 m.rot.Identity();
                 RVec3& pos = m.pos;
                 pos.x = 0.0f;
@@ -343,7 +339,7 @@ void UpdateTreeShakeAnimations(f32 time) {
         if (s->tree) {
             f32 t = gTreeShakeTime - s->start;
             if (t >= -0.01f && t < 2.0f) {
-                RMtx m = s->mtx;
+                ValMatrix m = s->mtx;
                 RMat33 r;
                 RVec3 a;
                 f32 w = (f32)sin(9.0f * MAX(t, 0.0f));
@@ -393,7 +389,7 @@ void DestroyTree(TreeObj* tree, int car) {
     int id = ObjId(tree);
     if (id >= 0 && id < gTreeCount) {
         TreeClass* c = FindTreeClassById(id);
-        RMtx** tbl = gTreesById;
+        ValMatrix** tbl = gTreesById;
         if (tbl[id]->pos.y > -2000.0f) {
             CarBody* r = GetRaceCarRec(car);
             TreeEvent ev;

@@ -25,7 +25,7 @@ extern "C" {
 extern s32 gScreenWidth;  // screen width
 extern s32 gScreenHeight;  // screen height
 void Begin2DDrawUnscaled(int tex);
-void GetScreenCameraFrame(PlainValMatrix* m);
+void GetScreenCameraFrame(ValMatrix* m);
 void FormatAndPrintText(f32 scale, u32 color, int flags, f32 x, f32 y, const char* fmt, ...);
 int IsCarRacing(int car);   // car is racing
 }
@@ -145,13 +145,13 @@ void DrawSplitScreenDivider(void) {
 }
 
 void DrawSplitScreenMessages(void) {
-    PlainValMatrix saved;
+    ValMatrix saved;
     saved = *GetCameraMatrix();
-    PlainValMatrix m;
+    ValMatrix m;
     GetScreenCameraFrame(&m);
-    m.basis.y.x *= -1.0f;
-    m.basis.y.y *= -1.0f;
-    m.basis.y.z *= -1.0f;
+    m.rot.y.x *= -1.0f;
+    m.rot.y.y *= -1.0f;
+    m.rot.y.z *= -1.0f;
     SetRenderCamera(&m);
     static LocString finish("SplitScreen:FINISH");
     static LocString start("SplitScreen:START");

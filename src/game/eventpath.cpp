@@ -6,6 +6,7 @@
 // strings.
 // Talks to: eve, ident, stats, grades, driver; pathcareer adds the concrete classes.
 #include <string.h>
+#include "game/pathevent.h"
 #include "game/common.h"
 #include "game/eventpath.h"
 #include "game/eve.h"
@@ -50,35 +51,10 @@ struct BracketRef {
 struct Oracle {
     Oracle(s32 d);
     ~Oracle(void);
-    InlineVec<ContestRef, 0x8C0> contests;  // offset 0x0
-    InlineVec<BracketRef, 0x14> brackets;   // offset 0xAF0C
-    InlineVec<ValueTable*, 2> tables;       // offset 0xB008
+    FixedSimpleArray<ContestRef, 0x8C0> contests;  // offset 0x0
+    FixedSimpleArray<BracketRef, 0x14> brackets;   // offset 0xAF0C
+    FixedSimpleArray<ValueTable*, 2> tables;       // offset 0xB008
     s32 difficulty;                         // offset 0xB01C
-};
-
-// One distinct event of the career, as the event list shows it.
-struct PathEvent {
-    s32 event;     // offset 0x0
-    s32 bracket;   // offset 0x4
-    s32 index;     // offset 0x8
-    s32 track_name;       // offset 0xC
-    s32 friendly_name;       // offset 0x10
-    u8 unlocked;   // offset 0x14
-    u8 gated;        // offset 0x15
-};
-
-struct PathEventList {
-    int Find(int event) {
-        for (int i = 0; i < n; i++) {
-            PathEvent* e = &data[i];
-            if (e->event == event) {
-                return i;
-            }
-        }
-        return -1;
-    }
-    PathEvent* data;  // offset 0x0
-    s32 n;            // offset 0x4
 };
 
 SlotPaths gSlotPaths[4];
@@ -87,7 +63,7 @@ Oracle* gEventPathOracle;
 s32 gEventPathOracleRefs;
 
 static inline int FindContestIdx(Oracle* o, const char* name) {
-    for (int i = 0; i < o->contests.n; i++) {
+    for (int i = 0; i < o->contests.count; i++) {
         if (SameName(name, o->contests.data[i].name)) {
             return i;
         }
@@ -203,15 +179,15 @@ int ValidateAndInitializeBracket(Bracket* b, ValueNode* n) {
             b->difficulty = GetOracleDifficulty();
             ValueNode* c;
             for (int i = 0; (c = n->GetChildAt(i)) != 0; i++) {
-                if (!LoadContestEvent(&b->contests.data[b->contests.n++], c)) {
-                    b->contests.RemoveAt(b->contests.n - 1);
+                if (!LoadContestEvent(b->contests.Add(), c)) {
+                    b->contests.RemoveLast();
                 }
             }
-            if (b->contests.n > 0) {
+            if (b->contests.count > 0) {
                 b->unlocked = IsBracketPassed(b->name);
                 b->open = IsBracketUnlocked(b->name);
                 b->allDone = 1;
-                for (int j = 0; j < b->contests.n; j++) {
+                for (int j = 0; j < b->contests.count; j++) {
                     b->allDone &= b->contests.data[j].Done();
                 }
                 GetBracketPathText(b->name, b->text, 100);
@@ -229,10 +205,10 @@ int ValidateAndInitializeBracket(Bracket* b, ValueNode* n) {
 int Contest::Done(void) { return done; }
 
 void ClearBracket(Bracket* b) {
-    for (int i = 0; i < b->contests.n; i++) {
+    for (int i = 0; i < b->contests.count; i++) {
         InvalidateContest(&b->contests.data[i]);
     }
-    b->contests.n = 0;
+    b->contests.count = 0;
     b->name = 0;
 }
 
@@ -243,12 +219,12 @@ void LoadPathBrackets(Path* p, const char* file, u8 career) {
         ValueNode* c;
         for (int i = 0; (c = p->table->GetChild(i)) != 0; i++) {
             if (!strcmp(c->GetName(), "bracket")) {
-                if (!ValidateAndInitializeBracket(&p->brackets.data[p->brackets.n++], c)) {
-                    p->brackets.RemoveAt(p->brackets.n - 1);
+                if (!ValidateAndInitializeBracket(p->brackets.Add(), c)) {
+                    p->brackets.RemoveLast();
                 }
             }
         }
-        if (p->brackets.n <= 0) {
+        if (p->brackets.count <= 0) {
             FreeValueTable(p->table);
             p->table = 0;
         }
@@ -257,10 +233,10 @@ void LoadPathBrackets(Path* p, const char* file, u8 career) {
 
 void UnloadPath(Path* p) {
     if (p->table) {
-        for (int i = 0; i < p->brackets.n; i++) {
+        for (int i = 0; i < p->brackets.count; i++) {
             ClearBracket(&p->brackets.data[i]);
         }
-        p->brackets.n = 0;
+        p->brackets.count = 0;
         FreeValueTable(p->table);
         p->table = 0;
     }
@@ -387,14 +363,14 @@ void BuildPathEventList(PathEventList* list) {
             IBracket* b = p->Get(i);
             for (int j = 0; j < b->Count(); j++) {
                 IContest* c = b->Get(j);
-                int idx = list->Find(c->EventId());
+                int idx = FindPathEvent(*list, c->EventId());
                 if (idx == -1) {
-                    PathEvent* e = &list->data[list->n++];
-                    e->event = c->EventId();
-                    e->bracket = (s32)b->Name();
+                    PathEvent* e = list->Add();
+                    e->id = c->EventId();
+                    e->bracket = b->Name();
                     e->index = i;
-                    e->track_name = (s32)c->TrackName();
-                    e->friendly_name = (s32)c->FriendlyName();
+                    e->track = c->TrackName();
+                    e->name = c->FriendlyName();
                     int u = 0;
                     if (b->Open() && c->Open()) {
                         u = 1;
@@ -402,7 +378,7 @@ void BuildPathEventList(PathEventList* list) {
                     e->unlocked = u;
                     e->gated = b->Gated();
                 } else {
-                    PathEvent* e = &list->data[idx];
+                    PathEvent* e = list->At(idx);
                     int u = 0;
                     if (b->Open() && c->Open()) {
                         u = 1;
@@ -454,7 +430,7 @@ ContestRef* GetContestByString(Oracle* o, const char* name) {
 }
 
 static inline int FindBracketIdx(Oracle* o, const char* name) {
-    for (int i = 0; i < o->brackets.n; i++) {
+    for (int i = 0; i < o->brackets.count; i++) {
         if (SameName(name, o->brackets.data[i].name)) {
             return i;
         }
@@ -480,16 +456,16 @@ void LoadBracketEventGoals(Oracle* o, s32 type, const char* file) {
     ValueNode* b;
     ValueTable* t = LoadValueTable(file);
     if (t) {
-        ValueTable** slot = &o->tables.data[o->tables.n++];
+        ValueTable** slot = o->tables.Add();
         *slot = t;
         for (int i = 0; (b = t->GetChild(i)) != 0; i++) {
             if (!strcasecmp(b->GetName(), "bracket")) {
-                br = &o->brackets.data[o->brackets.n++];
+                br = o->brackets.Add();
                 InitBracketRef(br, type, b);
                 ValueNode* c;
                 for (int j = 0; (c = b->GetChildAt(j)) != 0; j++) {
                     if (!strcasecmp(c->GetName(), "event_goal")) {
-                        MatchContestNameToEventId(&o->contests.data[o->contests.n++], type, br->name, c);
+                        MatchContestNameToEventId(o->contests.Add(), type, br->name, c);
                     }
                 }
             }
@@ -506,12 +482,12 @@ Oracle::Oracle(s32 d) {
 }
 
 Oracle::~Oracle(void) {
-    contests.n = 0;
-    brackets.n = 0;
-    for (int i = 0; i < tables.n; i++) {
+    contests.count = 0;
+    brackets.count = 0;
+    for (int i = 0; i < tables.count; i++) {
         FreeValueTable(tables.data[i]);
     }
-    tables.n = 0;
+    tables.count = 0;
 }
 
 extern "C" {

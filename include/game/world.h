@@ -10,6 +10,7 @@ extern "C" {
 f32 GetWorldTime(void);
 f32 GetWorldFrameTime(void);
 int GetViewCar(int view);
+ValMatrix* GetViewCamera(int view);
 s32 GetViewCount(void);
 s32 GetCurrentViewIndex(void);
 f32 GetViewAspectScale(int view);

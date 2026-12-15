@@ -17,7 +17,7 @@ public:
     virtual void vf1C(void);
     virtual void SetActive(int on);                                        // 0x20
     virtual void Throw(const f32* vel, const f32* at);                     // 0x24
-    virtual void SetState(const RMtx* m, const RVec3& vel, const RVec3& spin);  // 0x28
+    virtual void SetState(const ValMatrix* m, const RVec3& vel, const RVec3& spin);  // 0x28
     virtual void Respawn(void);                                            // 0x2C
 };
 

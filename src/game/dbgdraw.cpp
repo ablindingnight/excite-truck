@@ -3,6 +3,7 @@
 // "white_zr.tex" texture. Names are guesses apart from the strings.
 // Talks to: mrender, model, texture.
 #include "game/common.h"
+#include "game/mrender.h"
 #include "game/dbgdraw.h"
 #include "game/model.h"
 #include "game/texture.h"
@@ -13,35 +14,12 @@
 #include "game/mathutil.h"
 #include "game/tscale.h"
 
-typedef Mat3 DBasis;
-
-// Three axes and a position.
-struct DbgFrame : DBasis {
-    ValVec3 pos;  // offset 0x24
-};
-
 struct DVtx {
     ValVec3 pos;    // offset 0x0
     u32 color;    // offset 0xC
     f32 u, v;     // offset 0x10
 };
 
-struct DCam {
-    ValVec3 right;  // offset 0x0
-    ValVec3 up;     // offset 0xC
-};
-
-extern "C" {
-void DrawWholeModel(s32 model, const DbgFrame* frame);
-void BeginTexturedDrawWorld(s32 tex);
-int BeginStripDraw(int prim);
-void AddStripDrawVertex(f32 x, f32 y, f32 z, f32 u, f32 v, u32 color, int a);
-void EndStripDraw(void);
-void EndTexturedDraw(void);
-void mrDrawIndexedColorTriangles(DVtx* v, int nv, const u16* idx, int ni);
-void ResetTevAlpha(void);
-DCam* GetCameraMatrix(void);
-}
 
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
@@ -73,7 +51,7 @@ extern "C" {
 
 
 
-void BuildBasisFromDirection(const ValVec3* dir, DBasis* out) {
+void BuildBasisFromDirection(const ValVec3* dir, Mat3* out) {
     ValVec3 up;
     out->z.x = dir->x;
     out->z.y = dir->y;
@@ -96,7 +74,7 @@ u32 HalveColor(u32 color) { return ((color >> 1) & 0x7F7F7F) | (color & 0xFF0000
 // Wire box of the unit cube [-1,1]^3 placed by the frame: c0 for the -z face, c1 for the edges along z
 // and the +z face.
 
-void DrawDebugFrameAxes(const DbgFrame* m, u32 c0, u32 c1) {
+void DrawDebugFrameAxes(const ValMatrix* m, u32 c0, u32 c1) {
     BeginTexturedDrawWorld(gDebugWhiteTexture);
     if (BeginStripDraw(0x11)) {
         ValVec3 pos;
@@ -108,29 +86,29 @@ void DrawDebugFrameAxes(const DbgFrame* m, u32 c0, u32 c1) {
             dir.x = (i + (i >> 1)) & 1 ? 1.0f : -1.0f;
             dir.y = i & 2 ? 1.0f : -1.0f;
             dir.z = -1.0f;
-            MulVecM(&pos, &dir, m);
+            MulVecM(&pos, &dir, &m->rot);
             pos.x += m->pos.x;
             pos.y += m->pos.y;
             pos.z += m->pos.z;
             AddStripDrawVertex(pos.x, pos.y, pos.z, 0.0f, 0.0f, c0, 1);
-            TAddSTo(&pos, &m->z, 2.0f);
+            TAddSTo(&pos, &m->rot.z, 2.0f);
             AddStripDrawVertex(pos.x, pos.y, pos.z, 0.0f, 0.0f, c1, 1);
         }
-        TAddSTo(&pos, &m->x, 2.0f);
+        TAddSTo(&pos, &m->rot.x, 2.0f);
         AddStripDrawVertex(pos.x, pos.y, pos.z, 0.0f, 0.0f, c1, 0);
-        TAddSTo(&pos, &m->y, 2.0f);
-        TAddSTo(&pos, &m->x, -2.0f);
+        TAddSTo(&pos, &m->rot.y, 2.0f);
+        TAddSTo(&pos, &m->rot.x, -2.0f);
         AddStripDrawVertex(pos.x, pos.y, pos.z, 0.0f, 0.0f, c1, 1);
-        TAddSTo(&pos, &m->x, 2.0f);
+        TAddSTo(&pos, &m->rot.x, 2.0f);
         AddStripDrawVertex(pos.x, pos.y, pos.z, 0.0f, 0.0f, c1, 1);
-        TAddSTo(&pos, &m->z, -2.0f);
+        TAddSTo(&pos, &m->rot.z, -2.0f);
         AddStripDrawVertex(pos.x, pos.y, pos.z, 0.0f, 0.0f, c0, 0);
-        TAddSTo(&pos, &m->x, -2.0f);
+        TAddSTo(&pos, &m->rot.x, -2.0f);
         AddStripDrawVertex(pos.x, pos.y, pos.z, 0.0f, 0.0f, c0, 0);
-        TAddSTo(&pos, &m->y, -2.0f);
-        TAddSTo(&pos, &m->x, 2.0f);
+        TAddSTo(&pos, &m->rot.y, -2.0f);
+        TAddSTo(&pos, &m->rot.x, 2.0f);
         AddStripDrawVertex(pos.x, pos.y, pos.z, 0.0f, 0.0f, c0, 1);
-        TAddSTo(&pos, &m->x, -2.0f);
+        TAddSTo(&pos, &m->rot.x, -2.0f);
         AddStripDrawVertex(pos.x, pos.y, pos.z, 0.0f, 0.0f, c0, 1);
         EndStripDraw();
     }
@@ -158,7 +136,7 @@ static inline void AddV(DVtx* o, const DVtx* a, const ValVec3* b) {
 }
 
 void DrawDebugArrow(const ValVec3* pos, const ValVec3* dir, f32 size, u32 color) {
-    DBasis basis;
+    Mat3 basis;
     DVtx vertices[5];
     BuildBasisFromDirection(dir, &basis);
     f32 w = 0.66f * size;
@@ -187,15 +165,15 @@ void DrawDebugArrow(const ValVec3* pos, const ValVec3* dir, f32 size, u32 color)
     ResetTevAlpha();
 }
 
-static inline void ScaleFrame(DbgFrame* m, f32 s) {
-    m->SetScale(s);
+static inline void ScaleFrame(ValMatrix* m, f32 s) {
+    m->rot.SetScale(s);
     m->pos.x = 0.0f;
     m->pos.y = 0.0f;
     m->pos.z = 0.0f;
 }
 
 void DrawDebugSphere(const ValVec3* pos, f32 radius, u32) {
-    DbgFrame frame;
+    ValMatrix frame;
     ScaleFrame(&frame, radius / gDebugSphereRadius);
     frame.pos.x = pos->x;
     frame.pos.y = pos->y;
@@ -206,19 +184,19 @@ void DrawDebugSphere(const ValVec3* pos, f32 radius, u32) {
 // Box of the given width from a to b.
 void DrawDebugBox(const ValVec3* a, const ValVec3* b, f32 width, u32 c0, u32 c1) {
     ValVec3 d;
-    DbgFrame f;
+    ValMatrix f;
     d.x = b->x - a->x;
     d.y = b->y - a->y;
     d.z = b->z - a->z;
-    BuildBasisFromDirection(&d, &f);
-    f.z.x = d.x / 2;
-    f.z.y = d.y / 2;
-    f.z.z = d.z / 2;
-    SetLength(&f.x, width / 2);
-    SetLength(&f.y, width / 2);
-    f.pos.x = a->x + f.z.x;
-    f.pos.y = a->y + f.z.y;
-    f.pos.z = a->z + f.z.z;
+    BuildBasisFromDirection(&d, &f.rot);
+    f.rot.z.x = d.x / 2;
+    f.rot.z.y = d.y / 2;
+    f.rot.z.z = d.z / 2;
+    SetLength(&f.rot.x, width / 2);
+    SetLength(&f.rot.y, width / 2);
+    f.pos.x = a->x + f.rot.z.x;
+    f.pos.y = a->y + f.rot.z.y;
+    f.pos.z = a->z + f.rot.z.z;
     DrawDebugFrameAxes(&f, c0, c1);
 }
 
@@ -235,22 +213,22 @@ void DrawCameraFacingTriangle(const ValVec3* pos, f32 size, u32 color) {
     vertices[1] = t;
     vertices[2] = t;
     u16 idx[3] = {0, 1, 2};
-    DCam* cam = GetCameraMatrix();
-    vertices[0].pos.x = pos->x + cam->up.x * size;
-    vertices[0].pos.y = pos->y + cam->up.y * size;
-    vertices[0].pos.z = pos->z + cam->up.z * size;
-    vertices[1].pos.x = pos->x + cam->up.x * (0.5f * -size);
-    vertices[1].pos.y = pos->y + cam->up.y * (0.5f * -size);
-    vertices[1].pos.z = pos->z + cam->up.z * (0.5f * -size);
-    vertices[1].pos.x += cam->right.x * (0.866f * size);
-    vertices[1].pos.y += cam->right.y * (0.866f * size);
-    vertices[1].pos.z += cam->right.z * (0.866f * size);
-    vertices[2].pos.x = pos->x + cam->up.x * (0.5f * -size);
-    vertices[2].pos.y = pos->y + cam->up.y * (0.5f * -size);
-    vertices[2].pos.z = pos->z + cam->up.z * (0.5f * -size);
-    vertices[2].pos.x += cam->right.x * (0.866f * -size);
-    vertices[2].pos.y += cam->right.y * (0.866f * -size);
-    vertices[2].pos.z += cam->right.z * (0.866f * -size);
+    ValMatrix* cam = GetCameraMatrix();
+    vertices[0].pos.x = pos->x + cam->rot.y.x * size;
+    vertices[0].pos.y = pos->y + cam->rot.y.y * size;
+    vertices[0].pos.z = pos->z + cam->rot.y.z * size;
+    vertices[1].pos.x = pos->x + cam->rot.y.x * (0.5f * -size);
+    vertices[1].pos.y = pos->y + cam->rot.y.y * (0.5f * -size);
+    vertices[1].pos.z = pos->z + cam->rot.y.z * (0.5f * -size);
+    vertices[1].pos.x += cam->rot.x.x * (0.866f * size);
+    vertices[1].pos.y += cam->rot.x.y * (0.866f * size);
+    vertices[1].pos.z += cam->rot.x.z * (0.866f * size);
+    vertices[2].pos.x = pos->x + cam->rot.y.x * (0.5f * -size);
+    vertices[2].pos.y = pos->y + cam->rot.y.y * (0.5f * -size);
+    vertices[2].pos.z = pos->z + cam->rot.y.z * (0.5f * -size);
+    vertices[2].pos.x += cam->rot.x.x * (0.866f * -size);
+    vertices[2].pos.y += cam->rot.x.y * (0.866f * -size);
+    vertices[2].pos.z += cam->rot.x.z * (0.866f * -size);
     BeginTexturedDrawWorld(gDebugWhiteTexture);
     mrDrawIndexedColorTriangles(vertices, 3, idx, 3);
     EndTexturedDraw();
@@ -258,34 +236,34 @@ void DrawCameraFacingTriangle(const ValVec3* pos, f32 size, u32 color) {
 }
 
 // Red/green/blue axis bars of the frame.
-void DrawAxisIndicator(const DbgFrame* m, f32 len, f32 width) {
+void DrawAxisIndicator(const ValMatrix* m, f32 len, f32 width) {
     ValVec3 p;
-    p.x = m->pos.x + m->x.x * len;
-    p.y = m->pos.y + m->x.y * len;
-    p.z = m->pos.z + m->x.z * len;
+    p.x = m->pos.x + m->rot.x.x * len;
+    p.y = m->pos.y + m->rot.x.y * len;
+    p.z = m->pos.z + m->rot.x.z * len;
     DrawLineSegment(&m->pos, &p, 0xFFFF0000, width);
-    p.x = m->pos.x + m->y.x * len;
-    p.y = m->pos.y + m->y.y * len;
-    p.z = m->pos.z + m->y.z * len;
+    p.x = m->pos.x + m->rot.y.x * len;
+    p.y = m->pos.y + m->rot.y.y * len;
+    p.z = m->pos.z + m->rot.y.z * len;
     DrawLineSegment(&m->pos, &p, 0xFF00FF00, width);
-    p.x = m->pos.x + m->z.x * len;
-    p.y = m->pos.y + m->z.y * len;
-    p.z = m->pos.z + m->z.z * len;
+    p.x = m->pos.x + m->rot.z.x * len;
+    p.y = m->pos.y + m->rot.z.y * len;
+    p.z = m->pos.z + m->rot.z.z * len;
     DrawLineSegment(&m->pos, &p, 0xFF0000FF, width);
 }
 
-void ScaleAndDrawDebugFrame(const DbgFrame* m, f32 sx, f32 sy, f32 sz, u32 color) {
-    DbgFrame f;
+void ScaleAndDrawDebugFrame(const ValMatrix* m, f32 sx, f32 sy, f32 sz, u32 color) {
+    ValMatrix f;
     f.pos = m->pos;
-    f.x.x = m->x.x * sx;
-    f.x.y = m->x.y * sx;
-    f.x.z = m->x.z * sx;
-    f.y.x = m->y.x * sy;
-    f.y.y = m->y.y * sy;
-    f.y.z = m->y.z * sy;
-    f.z.x = m->z.x * sz;
-    f.z.y = m->z.y * sz;
-    f.z.z = m->z.z * sz;
+    f.rot.x.x = m->rot.x.x * sx;
+    f.rot.x.y = m->rot.x.y * sx;
+    f.rot.x.z = m->rot.x.z * sx;
+    f.rot.y.x = m->rot.y.x * sy;
+    f.rot.y.y = m->rot.y.y * sy;
+    f.rot.y.z = m->rot.y.z * sy;
+    f.rot.z.x = m->rot.z.x * sz;
+    f.rot.z.y = m->rot.z.y * sz;
+    f.rot.z.z = m->rot.z.z * sz;
     DrawDebugFrameAxes(&f, color, color);
 }
 

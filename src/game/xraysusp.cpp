@@ -5,6 +5,7 @@
 // ends. Names are guesses apart from the strings.
 // Talks to: joint, model, carmodel.
 #include "game/common.h"
+#include "game/carbody.h"
 #include "game/vecmul.h"
 #include "game/model.h"
 #include "game/rotvec.h"
@@ -23,8 +24,6 @@ void* operator new(size_t size, const char* tag);
 struct Joint;
 
 extern "C" {
-void DrawWholeModel(int model, const ValMatrix* frame);
-void DrawModelMasked(int model, const ValMatrix* mtx, int a, int b);
 int mrCreateBoneVectorCommand(int start, const ValVec3* bone_vectors, int n);
 Joint* CreateJoint(int model, const char* name, int flags);
 Joint* CreateChildJoint(Joint* parent, const char* name, int flags);
@@ -58,13 +57,6 @@ struct XrayContext {
     XraySide sides[2];  // offset 0x4
 };
 
-struct XrayCar {
-    ValMatrix mtx;  // offset 0x0
-    u8 pad30[0xE8 - 0x30];
-    f32 track;      // offset 0xE8: half the track width
-    u8 padEC[0xF0 - 0xEC];
-    f32 wheelbase;  // offset 0xF0
-};
 
 
 extern "C" {
@@ -148,39 +140,39 @@ void DrawXraySuspensionSide(XraySide* suspension_side, const ValMatrix* root, co
     Mat3* pr;
     w = *wheel;
     f32 k = In(8.5f) * -suspension_side->side;
-    w.origin.x += root->basis.x.x * k;
-    w.origin.y += root->basis.x.y * k;
-    w.origin.z += root->basis.x.z * k;
+    w.pos.x += root->rot.x.x * k;
+    w.pos.y += root->rot.x.y * k;
+    w.pos.z += root->rot.x.z * k;
     hub = w;
     if (suspension_side->side > 0.0f) {
-        TurnEuler(&hub.basis, RVec3(0.0f, 3.1415927f, 0.0f));
+        TurnEuler(&hub.rot, RVec3(0.0f, 3.1415927f, 0.0f));
     }
     DrawWholeModel(suspension_side->hub, &hub);
     f32 quarter = DegToRad(45.0f);
-    TAddS(&p, &w.origin, &w.basis.y, 0.3f);
+    TAddS(&p, &w.pos, &w.rot.y, 0.3f);
     GetJointWorldPosition(&q, suspension_side->mountU, root);
     SubVec(&d, &p, &q);
     PSVECNormalize(&d, &d);
-    f32 a = Atan2F(PSVECDotProduct(&d, &root->basis.y), suspension_side->side * PSVECDotProduct(&d, &root->basis.x));
+    f32 a = Atan2F(PSVECDotProduct(&d, &root->rot.y), suspension_side->side * PSVECDotProduct(&d, &root->rot.x));
     SetJointRotationZ(suspension_side->mountU, suspension_side->side * a - suspension_side->side * quarter);
-    TAddS(&p, &w.origin, &w.basis.y, -0.2f);
+    TAddS(&p, &w.pos, &w.rot.y, -0.2f);
     GetJointWorldPosition(&q, suspension_side->mountL, root);
     SubVec(&d, &p, &q);
     PSVECNormalize(&d, &d);
-    a = (f32)atan2(PSVECDotProduct(&d, &root->basis.y), suspension_side->side * PSVECDotProduct(&d, &root->basis.x));
+    a = (f32)atan2(PSVECDotProduct(&d, &root->rot.y), suspension_side->side * PSVECDotProduct(&d, &root->rot.x));
     f32 lower = suspension_side->side * a;
     SetJointRotationZ(suspension_side->mountL, lower);
     GetJointWorldPosition(&q, suspension_side->shaft, root);
     GetJointWorldPosition(&p, suspension_side->shock, root);
     SubVec(&d, &p, &q);
     PSVECNormalize(&d, &d);
-    f32 shock = -suspension_side->side * (f32)atan2(suspension_side->side * PSVECDotProduct(&d, &root->basis.x), PSVECDotProduct(&d, &root->basis.y));
+    f32 shock = -suspension_side->side * (f32)atan2(suspension_side->side * PSVECDotProduct(&d, &root->rot.x), PSVECDotProduct(&d, &root->rot.y));
     SetJointRotationZ(suspension_side->shaft, shock - lower);
     SetJointRotationZ(suspension_side->shock, shock);
     GetJointWorldPosition(&q, suspension_side->spring, root);
     GetJointWorldPosition(&p, suspension_side->springEnd, root);
     SubVec(&d, &p, &q);
-    f32 stretch = PSVECDotProduct(&d, &root->basis.y) / suspension_side->springLen;
+    f32 stretch = PSVECDotProduct(&d, &root->rot.y) / suspension_side->springLen;
     pr = &rot;
     rot.SetRotZ(-lower);
     scale.x.x = 1.0f;
@@ -210,19 +202,18 @@ struct XrayWheel {
     ValMatrix mtx;  // offset 0x18
 };
 
-extern "C" void DrawXraySusp(XraySusp* x, const ValMatrix* carMtx, void* const* wheels) {
+extern "C" void DrawXraySusp(XraySusp* x, const CarDrawState* car, void* const* wheels) {
     XrayContext*& ctx = x->ctx;
-    const XrayCar* car = (const XrayCar*)carMtx;
-    f32 back = car->wheelbase - In(55.0f);
-    ValMatrix m = car->mtx;
+    f32 back = car->wheels[1].pos.z - In(55.0f);
+    ValMatrix m = car->pose;
     f32 up = GetTireRadius(wheels[1]) - In(14.0f);
-    f32 half = car->track - In(30.25f);
-    TAddS(&m.origin, &m.origin, &m.basis.z, back);
-    TAddS(&m.origin, &m.origin, &m.basis.y, up);
+    f32 half = car->wheels[1].pos.x - In(30.25f);
+    TAddS(&m.pos, &m.pos, &m.rot.z, back);
+    TAddS(&m.pos, &m.pos, &m.rot.y, up);
     ValMatrix left = m;
-    TAddS(&left.origin, &m.origin, &m.basis.x, -half);
+    TAddS(&left.pos, &m.pos, &m.rot.x, -half);
     ValMatrix right = m;
-    TAddS(&right.origin, &m.origin, &m.basis.x, half);
+    TAddS(&right.pos, &m.pos, &m.rot.x, half);
     ValVec3 ends[2];
     ends[0].x = half;
     ends[0].y = 0.0f;

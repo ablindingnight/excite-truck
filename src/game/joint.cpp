@@ -16,9 +16,6 @@
 #include "game/valmatrix_mul.h"
 #include <math.h>
 
-extern "C" {
-void DrawWholeModel(s32 inst, const ValMatrix* frame);
-}
 
 void* operator new(size_t size, const char* tag);
 
@@ -188,9 +185,9 @@ void GetJointMatrix(ValMatrix* out, const Joint* j) {
 void GetJointWorldPosition(ValVec3* out, const Joint* j, const ValMatrix* root) {
     ValMatrix w;
     ComputeJointWorldMatrix(&w, j, root);
-    out->x = w.origin.x;
-    out->y = w.origin.y;
-    out->z = w.origin.z;
+    out->x = w.pos.x;
+    out->y = w.pos.y;
+    out->z = w.pos.z;
 }
 
 void GetJointPosition(ValVec3* out, const Joint* j) {
@@ -218,12 +215,12 @@ void SetJointRotationZ(Joint* j, f32 angle) {
 }
 
 void SetJointRotation(Joint* joint, const Mat3* rotation) {
-    joint->local.origin.x = 0.0f;
-    joint->local.origin.y = 0.0f;
-    joint->local.origin.z = 0.0f;
-    joint->local.basis = *rotation;
+    joint->local.pos.x = 0.0f;
+    joint->local.pos.y = 0.0f;
+    joint->local.pos.z = 0.0f;
+    joint->local.rot = *rotation;
 }
 
-ValVec3* GetJointBaseOrigin(Joint* j) { return &j->base.origin; }
+ValVec3* GetJointBaseOrigin(Joint* j) { return &j->base.pos; }
 
 }  // extern "C"

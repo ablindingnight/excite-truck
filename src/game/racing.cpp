@@ -682,25 +682,22 @@ void RacingOverlay::DrawScore(void) {
 
 
 void RacingOverlay::DrawNeedle(f32 x, f32 y, f32 len, f32 width, f32 angle) {
-    struct NeedleFrame {
-        Mat3 rotation;
-        Vec3 translation;
-    } frame;
+    ValMatrix frame;
     Vec3 pts[4];
     int i;
 
-    Mat3FromEuler(&frame.rotation, RVec3(0.0f, 0.0f, angle));
-    frame.translation.x = x;
-    frame.translation.y = y;
-    frame.translation.z = 0.0f;
+    Mat3FromEuler(&frame.rot, RVec3(0.0f, 0.0f, angle));
+    frame.pos.x = x;
+    frame.pos.y = y;
+    frame.pos.z = 0.0f;
     for (i = 0; i < 4; i++) {
         pts[i].y = (i % 2) ? width / 2 : -width / 2;
         pts[i].x = i < 2 ? len - 14.0f : -14.0f;
         pts[i].z = 0.0f;
-        MulVecM(&pts[i], &pts[i], &frame.rotation);
-        pts[i].x += frame.translation.x;
-        pts[i].y += frame.translation.y;
-        pts[i].z += frame.translation.z;
+        MulVecM(&pts[i], &pts[i], &frame.rot);
+        pts[i].x += frame.pos.x;
+        pts[i].y += frame.pos.y;
+        pts[i].z += frame.pos.z;
     }
     BeginTexturedDrawWorld(zoneTex);
     BeginTriStrip(4);

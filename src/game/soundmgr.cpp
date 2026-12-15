@@ -51,21 +51,6 @@ const VoiceBudget gVoiceBudgets[3] = {
 ValMatrix gDefaultListenerMtx;
 ValVec3 gDefaultListenerVel;
 
-// Identity pose (retail-proven cast, user 2026-11-16: genuine, spelling unproven). Retail keeps one resolved base register for
-// all twelve stores; a plain m->basis.x.x store takes a split @ha/@l address for offset 0. Aids audit 2026-11-16:
-// the base must come through a pointer CAST: eleven cast-free spellings (direct members, m->basis decay,
-// &m->basis.x, row setter inline, accessor returning basis, reference parameter, Mat3::SetScale through Mat())
-// all score 96.24, every cast spelling ((ValVec3*)m rows, (f32*)m, a same-type (ValMatrix*)m, Mat() bound to a
-// reference) is exact. So retail's source had a cast here; which one is unknown. This spelling reuses the
-// documented ValMatrix::Mat() view instead of a cast of its own.
-static inline void Ident(ValMatrix* m) {
-    Mat3& r = m->Mat();
-    r.Identity();
-    m->origin.x = 0.0f;
-    m->origin.y = 0.0f;
-    m->origin.z = 0.0f;
-}
-
 
 extern "C" {
 
@@ -93,7 +78,8 @@ SoundManager::SoundManager(Mixer* mixer) {
     this->mixer = mixer;
     memset(listeners, 0, sizeof(listeners));
     primaryOnly = 0;
-    Ident(&gDefaultListenerMtx);
+    gDefaultListenerMtx.rot.Identity();
+    gDefaultListenerMtx.pos.Set(0.0f, 0.0f, 0.0f);
     gDefaultListenerVel.x = 0.0f;
     gDefaultListenerVel.y = 0.0f;
     gDefaultListenerVel.z = 0.0f;
@@ -312,14 +298,14 @@ void SoundManager::SortClasses(void) {
 void SoundManager::Check(void) {}
 
 void SoundManager::Add(GameSound* s) {
-    const struct { int index; } cls = { s->cls };
-    memmove(classes[cls.index].first + 1, classes[cls.index].first,
-            (all.count - (classes[cls.index].first - all.first)) * sizeof(GameSound*));
-    for (int c = cls.index + 1; c < kSndClassCount; c++) {
+    const int cls = s->GetClass();
+    memmove(classes[cls].first + 1, classes[cls].first,
+            (all.count - (classes[cls].first - all.first)) * sizeof(GameSound*));
+    for (int c = cls + 1; c < kSndClassCount; c++) {
         classes[c].first++;
     }
-    *classes[cls.index].first = s;
-    classes[cls.index].count++;
+    *classes[cls].first = s;
+    classes[cls].count++;
     all.count++;
     Check();
 }
@@ -341,19 +327,19 @@ int SoundManager::IsPositional(int cls) {
 }
 
 void SoundManager::Remove(GameSound* sound) {
-    const struct { int index; } cls = { sound->cls };
+    const int cls = sound->GetClass();
     GameSound** p = NULL;
-    for (int i = 0; i < classes[cls.index].count; i++) {
-        if (classes[cls.index].first[i] == sound) {
-            p = &classes[cls.index].first[i];
+    for (int i = 0; i < classes[cls].count; i++) {
+        if (classes[cls].first[i] == sound) {
+            p = &classes[cls].first[i];
             break;
         }
     }
     if (p) {
         all.count--;
-        classes[cls.index].count--;
+        classes[cls].count--;
         memmove(p, p + 1, (all.count - (p - all.first)) * sizeof(GameSound*));
-        for (int c = cls.index + 1; c < kSndClassCount; c++) {
+        for (int c = cls + 1; c < kSndClassCount; c++) {
             classes[c].first--;
         }
     } else {

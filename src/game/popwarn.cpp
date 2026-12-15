@@ -4,6 +4,7 @@
 // Also MenuDoDemo, the real main-menu loop; boot logos and the Wii strap screen; the kiosk attract loop
 // (HandleKioskAttractLoop).
 // Talks to: mmain (caller), eve, unlocks, ident, profile, tutorial, gart, gtext.
+#include "game/simplearray.h"
 #include "game/common.h"
 #include "game/credits.h"
 #include "game/controls.h"
@@ -832,20 +833,6 @@ int ShowChallengeDifficultyMenu(void) {
 
 }  // extern "C"
 
-// A list header over inline storage; its destructor (and its base's) clears the header.
-#include "game/vecref.h"
-
-/* Class name unproven */
-template <class T, int N>
-struct FixedVec : VecRef<T> {
-    FixedVec(void) {
-        this->count = 0;
-        this->data = buf;
-        this->cap = N;
-    }
-    T buf[N];
-};
-
 /* Class name unproven */
 // The demo menu's mode buttons list: up to 10 {id, locked} entries.
 class ModeList : public MenuState {
@@ -857,11 +844,11 @@ public:
     virtual ~ModeList(void) {}
     virtual void Enter(void);
     void Add(s32 id, u8 on) {
-        Entry& e = list.data[list.count++];
-        e.id = id;
-        e.on = on;
+        Entry* e = list.Add();
+        e->id = id;
+        e->on = on;
     }
-    FixedVec<Entry, 10> list;  // offset 0x18
+    FixedSimpleArray<Entry, 10> list;  // offset 0x18
 };
 
 int IsUnlockAll(void);

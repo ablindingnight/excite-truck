@@ -24,10 +24,9 @@
 #include "game/textelem.h"
 #include "game/artelemcopy.h"
 #include "game/v2.h"
-#include "game/arrayref.h"
+#include "game/simplearray.h"
 #include "game/dashhelper.h"
 #include "game/lerpv2.h"
-#include "game/dynarray.h"
 
 extern "C" {
 int IsLetterbox(void);
@@ -516,26 +515,8 @@ struct EditRect {
     void Set(int handle_index) { SetRectPosition(&r, handle_index); }
 };
 
-template <typename T, int N>
-struct FixedList {
-    FixedList(void) {
-        a.data = storage;
-        a.cap = N;
-        a.count = 0;
-    }
-    ~FixedList(void) {}
-    int CanAdd(void) const { return a.count + 1 <= a.cap; }
-    void Push(T v) {
-        T* p = &a.data[a.count++];
-        *p = v;
-    }
-    s32 Count(void) const { return a.count; }
-    ArrayRef<T> a;  // offset 0x0
-    T storage[N];   // offset 0xC
-};
-
 struct EditContext {
-    EditContext(DynArray<EditRect>* r) {
+    EditContext(DynamicSimpleArray<EditRect>* r) {
         hover = 0;
         active = 0;
         rects = r;
@@ -545,8 +526,8 @@ struct EditContext {
         int i;
         none.pos.x = 0.0f;
         none.pos.y = 0.0f;
-        FixedList<EditRect*, 10> hits;
-        for (i = 0; i < rects->a.count; i++) {
+        FixedSimpleArray<EditRect*, 10> hits;
+        for (i = 0; i < rects->count; i++) {
             EditRect* edit_rect = rects->At(i);
             if (edit_rect->handler) {
                 const ElemBase* target_elem = edit_rect->target ? (const ElemBase*)edit_rect->target : &none;
@@ -556,31 +537,31 @@ struct EditContext {
                 }
             }
         }
-        if (hits.a.count >= 1) {
-            return hits.a.data[0];
+        if (hits.count >= 1) {
+            return hits.data[0];
         }
         return 0;
     }
     EditRect* active;           // offset 0x0
     EditRect* hover;            // offset 0x4
     u8 moved;                   // offset 0x8
-    DynArray<EditRect>* rects;  // offset 0xC
+    DynamicSimpleArray<EditRect>* rects;  // offset 0xC
     f32 lastX;                  // offset 0x10
     f32 lastY;                  // offset 0x14
 };
 
 extern "C" void copy_overlay_layout_name(char* dest, const char* src, int capacity, int pad);
 
-extern FixedList<Layout*, 40> gEditorLayouts;
+extern FixedSimpleArray<Layout*, 40> gEditorLayouts;
 
 extern "C" void AddEditorLayout(Layout* layout);
 extern "C" void RemoveLayoutFromContainer(Layout* layout);
 extern "C" Layout* CheckOverlayLayout(Layout* layout);
 
 template <typename T>
-DynArray<T>* LoadElems(ValueTable* table, const char* name) {
+DynamicSimpleArray<T>* LoadElems(ValueTable* table, const char* name) {
     int n = CountNamedChildren(table, name);
-    DynArray<T>* a = new ("overlay_dsa") DynArray<T>(n);
+    DynamicSimpleArray<T>* a = new ("overlay_dsa") DynamicSimpleArray<T>(n);
     int i;
     ValueNode* node;
     for (i = 0;; i++) {
@@ -599,11 +580,11 @@ namespace { class Layout; }
 static inline void LoadLayout(Layout* layout);
 
 template <typename T>
-T* FindIn(const char* name, DynArray<T>* a) {
+T* FindIn(const char* name, DynamicSimpleArray<T>* a) {
     int i;
-    for (i = 0; i < a->a.count; i++) {
-        if (!strcasecmp(a->a.data[i].name, name)) {
-            return &a->a.data[i];
+    for (i = 0; i < a->count; i++) {
+        if (!strcasecmp(a->data[i].name, name)) {
+            return &a->data[i];
         }
     }
     return 0;
@@ -682,8 +663,8 @@ public:
         int i;
         GartElem* elem;
         int other;
-        for (i = 0; i < garts->a.count; i++) {
-            elem = &garts->a.data[i];
+        for (i = 0; i < garts->count; i++) {
+            elem = &garts->data[i];
             edit_context = ctx;
             other = !edit_context->hover || elem != edit_context->hover->target;
             if (other) {
@@ -704,8 +685,8 @@ public:
         int artIndex;
         u32 col;
         int other;
-        for (artIndex = 0; artIndex < arts->a.count; artIndex++) {
-            elem = &arts->a.data[artIndex];
+        for (artIndex = 0; artIndex < arts->count; artIndex++) {
+            elem = &arts->data[artIndex];
             edit_context = ctx;
             other = !edit_context->hover || elem != edit_context->hover->target;
             col = other ? 0x70FFFFFF : 0xC0FFFFFF;
@@ -723,8 +704,8 @@ public:
         EditContext* edit_context;
         u32 col;
         edit_context = ctx;
-        for (i = 0; i < edit_context->rects->a.count; i++) {
-            selected = &edit_context->rects->a.data[i];
+        for (i = 0; i < edit_context->rects->count; i++) {
+            selected = &edit_context->rects->data[i];
             if (selected->target && edit_context->active && selected->target == edit_context->active->target) {
                 continue;
             }
@@ -800,13 +781,13 @@ public:
     bool editing;                  // offset 0x4
     char name[0x23];               // offset 0x5
     ValueTable* table;             // offset 0x28
-    DynArray<ArtElem>* arts;       // offset 0x2C
-    DynArray<TextElem>* texts;     // offset 0x30
-    DynArray<GartElem>* garts;     // offset 0x34
+    DynamicSimpleArray<ArtElem>* arts;       // offset 0x2C
+    DynamicSimpleArray<TextElem>* texts;     // offset 0x30
+    DynamicSimpleArray<GartElem>* garts;     // offset 0x34
     u8 pad38[0x4];
-    DynArray<GartSet>* sets;       // offset 0x3C
+    DynamicSimpleArray<GartSet>* sets;       // offset 0x3C
     LayoutCmd cmd;                 // offset 0x40
-    DynArray<EditRect>* rects;     // offset 0x48
+    DynamicSimpleArray<EditRect>* rects;     // offset 0x48
     EditContext* ctx;              // offset 0x4C
 };
 }  // namespace
@@ -827,7 +808,7 @@ static inline void LoadLayout(Layout* layout) {
 extern "C" {
 
 void AddEditorLayout(Layout* layout) {
-    if (gEditorLayouts.CanAdd()) {
+    if (gEditorLayouts.HasRoom()) {
         gEditorLayouts.Push(layout);
     } else {
         DebugPrint("OVEdit: too many layouts!");
@@ -835,9 +816,9 @@ void AddEditorLayout(Layout* layout) {
 }
 
 void RemoveLayoutFromContainer(Layout* layout) {
-    int i = gEditorLayouts.a.Find(layout);
+    int i = gEditorLayouts.Find(layout);
     if (i >= 0) {
-        gEditorLayouts.a.RemoveAt(i);
+        gEditorLayouts.RemoveAt(i);
     }
 }
 
@@ -878,51 +859,51 @@ ResizeHandler gResizeHandler;
 ScaleHandler gScaleHandler;
 ChannelHandler<TextElem> gTextChannelHandler;
 ChannelHandler<GartElem> gGartChannelHandler;
-FixedList<Layout*, 40> gEditorLayouts;
+FixedSimpleArray<Layout*, 40> gEditorLayouts;
 
 void Layout::BuildEditRects(void) {
     EditRect* edit_rect;
-    int art_rect_count = arts->a.count * 2;
-    int text_rect_count = texts->a.count * 3;
-    int gart_rect_count = garts->a.count * 3;
-    rects = new ("edit_oprects") DynArray<EditRect>(art_rect_count + text_rect_count + gart_rect_count + 1);
+    int art_rect_count = arts->count * 2;
+    int text_rect_count = texts->count * 3;
+    int gart_rect_count = garts->count * 3;
+    rects = new ("edit_oprects") DynamicSimpleArray<EditRect>(art_rect_count + text_rect_count + gart_rect_count + 1);
     ctx = new ("EditingContext") EditContext(rects);
-    for (int i = 0; i < arts->a.count; i++) {
+    for (int i = 0; i < arts->count; i++) {
         edit_rect = ctx->rects->Add();
         edit_rect->Set(0);
-        edit_rect->target = &arts->a.data[i];
+        edit_rect->target = &arts->data[i];
         edit_rect->handler = &gMoveHandler;
         edit_rect = ctx->rects->Add();
         edit_rect->Set(1);
-        edit_rect->target = &arts->a.data[i];
+        edit_rect->target = &arts->data[i];
         edit_rect->handler = &gResizeHandler;
     }
-    for (int i = 0; i < texts->a.count; i++) {
+    for (int i = 0; i < texts->count; i++) {
         edit_rect = ctx->rects->Add();
         edit_rect->Set(0);
-        edit_rect->target = &texts->a.data[i];
+        edit_rect->target = &texts->data[i];
         edit_rect->handler = &gMoveHandler;
         edit_rect = ctx->rects->Add();
         edit_rect->Set(1);
-        edit_rect->target = &texts->a.data[i];
+        edit_rect->target = &texts->data[i];
         edit_rect->handler = &gScaleHandler;
         edit_rect = ctx->rects->Add();
         edit_rect->Set(2);
-        edit_rect->target = &texts->a.data[i];
+        edit_rect->target = &texts->data[i];
         edit_rect->handler = &gTextChannelHandler;
     }
-    for (int i = 0; i < garts->a.count; i++) {
+    for (int i = 0; i < garts->count; i++) {
         edit_rect = ctx->rects->Add();
         edit_rect->Set(0);
-        edit_rect->target = &garts->a.data[i];
+        edit_rect->target = &garts->data[i];
         edit_rect->handler = &gMoveHandler;
         edit_rect = ctx->rects->Add();
         edit_rect->Set(1);
-        edit_rect->target = &garts->a.data[i];
+        edit_rect->target = &garts->data[i];
         edit_rect->handler = &gResizeHandler;
         edit_rect = ctx->rects->Add();
         edit_rect->Set(2);
-        edit_rect->target = &garts->a.data[i];
+        edit_rect->target = &garts->data[i];
         edit_rect->handler = &gGartChannelHandler;
     }
     edit_rect = ctx->rects->Add();
@@ -978,9 +959,9 @@ public:
 
     u8 ownsLayout;              // offset 0x4
     ILayout* layout;            // offset 0x8
-    DynArray<TextCmd>* texts;   // offset 0xC
-    DynArray<GartCmd>* garts;   // offset 0x10
-    DynArray<BoxCmd>* boxes;    // offset 0x14
+    DynamicSimpleArray<TextCmd>* texts;   // offset 0xC
+    DynamicSimpleArray<GartCmd>* garts;   // offset 0x10
+    DynamicSimpleArray<BoxCmd>* boxes;    // offset 0x14
 };
 
 static inline int CountChildAt(ValueNode* node, const char* name) {
@@ -1019,11 +1000,11 @@ static inline void ReadCmd(BoxCmd* command, ValueNode* node) {
 
 // The list of a node's children called `name`, one record per child.
 template <class T>
-static inline DynArray<T>* ReadCommandArray(ValueNode* node, const char* name) {
+static inline DynamicSimpleArray<T>* ReadCommandArray(ValueNode* node, const char* name) {
     int i;
     ValueNode* child;
     int command_count = CountChildAt(node, name);
-    DynArray<T>* items = new ("overlaycmd_dsa") DynArray<T>(command_count);
+    DynamicSimpleArray<T>* items = new ("overlaycmd_dsa") DynamicSimpleArray<T>(command_count);
     for (i = 0;; i++) {
         child = node->GetChildAt(i);
         if (!child) {
@@ -1331,7 +1312,7 @@ extern "C" void OvEditModeEnter(void) {}
 extern "C" void OvEditModeLeave(void) {}
 
 inline BoxCmd* OverlayCmd::BoxAt(int i) {
-    return &boxes->a.data[i];
+    return &boxes->data[i];
 }
 
 inline void OverlayCmd::Draw(void) {
@@ -1340,7 +1321,7 @@ inline void OverlayCmd::Draw(void) {
     if (!layout) {
         return;
     }
-    for (i = 0; i < boxes->a.count; i++) {
+    for (i = 0; i < boxes->count; i++) {
         c = BoxAt(i);
         gArtSet* art = layout->FindSet(c->art);
         GartElem* b = layout->FindBox(c->elem);
@@ -1348,12 +1329,12 @@ inline void OverlayCmd::Draw(void) {
             DrawOverlayBox(b, c->color, art);
         }
     }
-    for (i = 0; i < garts->a.count; i++) {
-        GartCmd* c = &garts->a.data[i];
+    for (i = 0; i < garts->count; i++) {
+        GartCmd* c = &garts->data[i];
         DrawLayoutArtByName(layout, c->elem, c->art, c->idx);
     }
-    for (i = 0; i < texts->a.count; i++) {
-        TextCmd* c = &texts->a.data[i];
+    for (i = 0; i < texts->count; i++) {
+        TextCmd* c = &texts->data[i];
         DrawLayoutTextF(layout, c->elem, LayoutTextFormat(), c->text);
     }
 }

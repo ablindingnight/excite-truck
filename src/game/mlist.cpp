@@ -5,8 +5,10 @@
 // Talks to: mrender, texture, gx, drsurf; graf (owner).
 #include <string.h>
 #include "game/common.h"
+#include "game/rvec4.h"
 #include "game/mrender.h"
 #include "game/texture.h"
+#include "game/gx.h"
 #include "game/log.h"
 #include "game/vecmul.h"
 #include "game/moduletag.h"
@@ -19,24 +21,11 @@ extern "C" {
 void qsort(void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));
 }
 
-struct MVec4 {
-    f32 x, y, z, w;
-};
-
-struct MMtx {
-    f32 m[12];
-};
 
 #include "game/mtx33.h"
 #include "game/mathutil.h"
 #include "game/swap.h"
 
-
-struct F4 {
-    F4() {}
-    F4(f32 x_, f32 y_, f32 z_) : x(x_), y(y_), z(z_) {}
-    f32 x, y, z, w;
-};
 
 class MList;
 
@@ -154,8 +143,6 @@ int TestPointVisibility(const ValVec3* center, u8* visible, f32* depth, f32 radi
 s32 GetTexturePriority(s32 id);
 s32 GetTexturePriority2(s32 id);
 void NoteTextureDrawSize(s32 id, f32 dist, f32 scale);
-s32 AddLightSet(const void* m);
-void UseGxLightSet(u32 set);
 void DrawSurfWithState(MLPrim* p);
 void fn_802DB2A0(void);
 u8* AllocMListDL(s32 n);
@@ -166,7 +153,7 @@ extern RenderCtx* gScratchBuffer;
 
 u8 gMListScratch[0x4000];
 f32 gMListCullDistances[100];     // on-screen size per visibility slot
-PlainValMatrix gMListCamera;         // camera of the last calc
+ValMatrix gMListCamera;         // camera of the last calc
 u8 lbl_804C5640[0x10];
 
 f32 gMListTanHalfFov = tan(DegToRad(37.5f));  // tan(fov / 2)
@@ -213,9 +200,9 @@ static inline u8 Cull(const MLSphere* sphere) {
 
 extern "C" {
 
-void DebugDrawMListBox(const Mtx33* r, F4 a, F4 b, F4 c) {}
+void DebugDrawMListBox(const Mtx33* r, RVec4 a, RVec4 b, RVec4 c) {}
 
-u8 CheckBoxFrustumCull(const MLBox* box, MVec4 eye, f32 a, f32 b) {
+u8 CheckBoxFrustumCull(const MLBox* box, ValVec4 eye, f32 a, f32 b) {
     MLBoxExt w;
     ValVec3 d;
     MLBoxExt v = box->ext;
@@ -361,30 +348,30 @@ void SetMListPieceVisible(MList* list, int piece_index, int on) {
 // opt_lifetimes off comes from the unit-wide flag in configure.py (per-file flag rule, FACTS 2026-11-16)
 // gx.cpp's Invert, except that each swap has its own temporary (one shared t serialises the swaps), declared xz, yz, xy
 // (numbering, 2026-11-24).
-static inline void Invert(PlainValMatrix* out, const PlainValMatrix* m) {
-    out->basis = m->basis;
+static inline void Invert(ValMatrix* out, const ValMatrix* m) {
+    out->rot = m->rot;
     f32 xz, yz, xy;
-    xy = out->basis.x.y;
-    out->basis.x.y = out->basis.y.x;
-    out->basis.y.x = xy;
-    xz = out->basis.x.z;
-    out->basis.x.z = out->basis.z.x;
-    out->basis.z.x = xz;
-    yz = out->basis.y.z;
-    out->basis.y.z = out->basis.z.y;
-    out->basis.z.y = yz;
-    MulVecT(&out->origin, &m->origin, &m->basis);
-    out->origin.x *= -1.0f;
-    out->origin.y *= -1.0f;
-    out->origin.z *= -1.0f;
+    xy = out->rot.x.y;
+    out->rot.x.y = out->rot.y.x;
+    out->rot.y.x = xy;
+    xz = out->rot.x.z;
+    out->rot.x.z = out->rot.z.x;
+    out->rot.z.x = xz;
+    yz = out->rot.y.z;
+    out->rot.y.z = out->rot.z.y;
+    out->rot.z.y = yz;
+    MulVecT(&out->pos, &m->pos, &m->rot);
+    out->pos.x *= -1.0f;
+    out->pos.y *= -1.0f;
+    out->pos.z *= -1.0f;
 }
 
-static inline u8 CullBox(const MLBox* box, const u8* vis, const MVec4& eye, f32 a, f32 b) {  // name unproven
+static inline u8 CullBox(const MLBox* box, const u8* vis, const ValVec4& eye, f32 a, f32 b) {  // name unproven
     return vis[box->ext.sphere] ? CheckBoxFrustumCull(box, eye, a, b) : 0;
 }
-void CalcMList(MList* list, int unused, const MMtx* mats, int n, f32 a, f32 b) {
+void CalcMList(MList* list, int unused, const ValMatrix* mats, int n, f32 a, f32 b) {
     SetScratchOwner("mlist: calc");
-    PlainValMatrix ident;
+    ValMatrix ident;
     gDrawnMList = list;
     ident.Identity();
     RenderCtx* ctx = gScratchBuffer;
@@ -398,15 +385,15 @@ void CalcMList(MList* list, int unused, const MMtx* mats, int n, f32 a, f32 b) {
         ctx->mtx[j] = id;
     }
     MLArray<MLSphere> sa = list->a;
-    PlainValMatrix cam = gMListCamera = *GetCameraMatrix();
-    PlainValMatrix inv;
+    ValMatrix cam = gMListCamera = *GetCameraMatrix();
+    ValMatrix inv;
     Invert(&inv, &cam);
     f32 aspect;
     GetProjectionParams(&gMListTanHalfFov, &gMListNearZ, &gMListFarZ, &aspect);
     f32 zn = gMListNearZ;
     f32 zf = gMListFarZ;
     f32 s = zf + zn;
-    F4 p1;
+    RVec4 p1;
     f32 t = gMListTanHalfFov;
     p1.x = t;
     f32 ar = aspect;
@@ -414,19 +401,19 @@ void CalcMList(MList* list, int unused, const MMtx* mats, int n, f32 a, f32 b) {
     p1.x = 1.0f / p1.x;
     p1.y = p1.x;
     p1.z = c;
-    F4 p2(0.0f, 0.0f, zf * (1.0f - c));
-    F4 p3(0.0f, 0.0f, 1.0f / ar);
-    MVec4 eye;
-    DebugDrawMListBox(&inv.basis, p1, p2, p3);
+    RVec4 p2(0.0f, 0.0f, zf * (1.0f - c));
+    RVec4 p3(0.0f, 0.0f, 1.0f / ar);
+    ValVec4 eye;
+    DebugDrawMListBox(&inv.rot, p1, p2, p3);
     u8* vis = ctx->vis;
     int k = 0;
     vis[k++] = 0x81;
     for (int i = 0; i < sa.n; i++, k++) {
         vis[k] = Cull(&sa.p[i]);
     }
-    eye.x = cam.origin.x;
-    eye.y = cam.origin.y;
-    eye.z = cam.origin.z;
+    eye.x = cam.pos.x;
+    eye.y = cam.pos.y;
+    eye.z = cam.pos.z;
     eye.w = 0.0f;
     MLArray<MLBox> ba = list->b;
     for (int i = 0; i < ba.n; i++, k++) {
@@ -453,7 +440,7 @@ void CalcMList(MList* list, int unused, const MMtx* mats, int n, f32 a, f32 b) {
 
 void ClearDrawnMList(void) { gDrawnMList = 0; }
 
-void UpdateMatrixSlot(MList* m, int i, const MMtx* mtx) {
+void UpdateMatrixSlot(MList* m, int i, const ValMatrix* mtx) {
     RenderCtx* ctx = gScratchBuffer;
     ctx->mtx[i] = AddLightSet(mtx);
 }
@@ -491,7 +478,7 @@ void FlushRenderQueue(int pri) {
     MLArray<MLStrip> da = m->d;
     MLRange r = m->ranges[pri];
     MLArray<MLBatch> ea = m->e;
-    PlainValMatrix ident;
+    ValMatrix ident;
     ident.Identity();
     ctx = gScratchBuffer;
     id = AddLightSet(&ident);

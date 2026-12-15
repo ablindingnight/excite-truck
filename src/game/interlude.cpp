@@ -4,6 +4,7 @@
 // re-timed and reordered, and export to "intrlude.txt"). Every function is written; the player state at
 // gInterludePlayer is still addressed by offsets in places. Names are guesses apart from the strings.
 // Talks to: phystask (car placement), cammgr (camera takeover), world, dashhelper, file.
+#include "game/valmatrix_mul.h"
 #include "game/matrixutil.h"
 #include "game/heading.h"
 #include <stdlib.h>
@@ -162,7 +163,7 @@ struct CamEvent {
     f32 time;
     s32 order;
     s32 type;
-    ValVec3 origin;  // offset 0xC
+    ValVec3 pos;  // offset 0xC
     MatRows rot;     // offset 0x18
     ValVec3 v;       // offset 0x3C: per second, in the start frame
     ValVec3 av;      // offset 0x48: per second (axis * angle)
@@ -179,7 +180,7 @@ struct CamEvent {
 struct CamPlay {
     f32 start;       // offset 0x0
     f32 end;         // offset 0x4
-    ValVec3 origin;    // offset 0x8
+    ValVec3 pos;    // offset 0x8
     MatRows rot;       // offset 0x14
     ValVec3 v;         // offset 0x38
     ValVec3 av;        // offset 0x44
@@ -225,10 +226,8 @@ void operator delete[](void* p);
 
 extern "C" {
 void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
-void* GetViewCamera(int view);
 void SetRenderCamera(void* cam);
 void SetupViewProjection(int cam);
-void InverseTransformPoint(ValVec3* out, const ValVec3* p, const f32* m);
 void DrawCenteredTextWithBackground(const char* s);
 void DrawCenteredText(const char* s);
 int ValueFileLoadHumanReadable(const char* txt, const char* val, const char* qrs);
@@ -244,8 +243,6 @@ int FileCreate(const char* name);
 
 extern f32 gPhysicsTime;    // time
 extern f32 __float_epsilon[];  // FLT_EPSILON
-extern f32 gCameraFov;
-extern PlainValMatrix gFreeCamPose;   // current camera
 
 extern bool gInterludeEditorHidden;     // hidden
 extern u8 gInterludePausePending;
@@ -311,18 +308,22 @@ struct AIOrder {
 // The interlude editor's state (this file's .bss, in address order).
 struct PlayerState {
     CamPlay play;  // offset 0x0
-    PlainValMatrix prev;  // offset 0x68: the pose blended from
+    ValMatrix prev;  // offset 0x68: the pose blended from
     f32 prevFov;   // offset 0x98
 };
 PlayerState gInterludePlayer;
 Message gInterludeMessage;
 AIOrder gInterludeCarOrders[8];       // each car's standing order
-PlainValMatrix gInterludeLastCamPoses[4];       // each view's last camera pose
+// Constructor-free storage for the four views' last camera poses; ownership unproven.
+struct InterludePoses {
+    ValMatrix pose[4];
+};
+InterludePoses gInterludeLastCamPoses;       // each view's last camera pose
 ValVec3 gInterludeCarHeadings[4];         // each view's car heading
 char gInterludeStatusLine[0x130];      // status line
 char gInterludeInputLine[0x100];      // input line
-PlainValMatrix gInterludeCameraStart;
-PlainValMatrix gInterludeCameraEnd;
+ValMatrix gInterludeCameraStart;
+ValMatrix gInterludeCameraEnd;
 ValVec3 gInterludeSavedCursor;
 ValVec3 gInterludeLastTeleportPoint;
 ValVec3 gInterludeCursor;            // cursor
@@ -429,7 +430,7 @@ static inline void RotToQuat(const Mat3* r, Quat* q) {
     }
 }
 
-static inline void FrameToQuat(const PlainValMatrix* f, Quat* q) { RotToQuat(&f->basis, q); }
+static inline void FrameToQuat(const ValMatrix* f, Quat* q) { RotToQuat(&f->rot, q); }
 
 extern "C" {
 
@@ -437,7 +438,6 @@ int CompareInterludeEvents(const void* a, const void* b);
 f32 TruncateToHundredths(f32 t);
 u32 ParseWhoName(const char* who);
 void LoadInterlude(const char* name);
-void TransposeMat3(Mat3* m);
 void BuildInterludeEditorMenus(void);
 void SetInterludeTextInput(int on);
 void WriteInterludeEvent(const InterludeEvent* event, int fd);
@@ -456,7 +456,7 @@ f32 PowInt(int n, f32 x) {
 // Blends two camera frames: orientation through quaternion slerp, position linearly.
 
 
-void BlendInterludeCameras(PlainValMatrix* out, const PlainValMatrix* a, const PlainValMatrix* b, f32 t) {
+void BlendInterludeCameras(ValMatrix* out, const ValMatrix* a, const ValMatrix* b, f32 t) {
     Quat qa;
     Quat qb;
     Quat q;
@@ -464,9 +464,9 @@ void BlendInterludeCameras(PlainValMatrix* out, const PlainValMatrix* a, const P
     FrameToQuat(a, &qa);
     FrameToQuat(b, &qb);
     QuatSlerp(&q, &qa, &qb, t);
-    WriteQuaternionMatrix(out->basis, &q);
-    pos.Set(Lerp(a->origin.x, b->origin.x, t), Lerp(a->origin.y, b->origin.y, t), Lerp(a->origin.z, b->origin.z, t));
-    out->origin = pos;
+    WriteQuaternionMatrix(out->rot, &q);
+    pos.Set(Lerp(a->pos.x, b->pos.x, t), Lerp(a->pos.y, b->pos.y, t), Lerp(a->pos.z, b->pos.z, t));
+    out->pos = pos;
 }
 
 // Rounds to hundredths.
@@ -571,7 +571,7 @@ void PlaceInterludeCar(CarPlace* placement, f32 line_offset, f32 yaw) {
     PlaceCarOnLine(placement, centerline, 0.0f, y + line_offset);
     Mat3 r;
     Mat3FromEuler(&r, RVec3(0.0f, yaw, 0.0f));
-    Mat3Mul(&placement->place.basis, &r, &placement->place.basis);
+    Mat3Mul(&placement->place.rot, &r, &placement->place.rot);
 }
 
 void PlaceCarWithYaw(void* a, void* b, f32 ang) {
@@ -706,9 +706,9 @@ void LoadInterlude(const char* name) {
             f32 fov = node->GetFloat("fov", 90.0f);
             camera_event->fov = 0.017453292f * fov;
             const ValVec3& o = node->GetVec3("origin");
-            camera_event->origin.x = o.x;
-            camera_event->origin.y = o.y;
-            camera_event->origin.z = o.z;
+            camera_event->pos.x = o.x;
+            camera_event->pos.y = o.y;
+            camera_event->pos.z = o.z;
             // Bound here, not in a helper: retail keeps this result right below o's on the stack.
             const ValVec3& dir = node->GetVec3("dir");
             SetRotVec(&camera_event->rot, dir);
@@ -889,7 +889,7 @@ struct ICar {
     ValVec3 pos;   // offset 0x60
     s16 id;       // offset 0x6C
     u8 pad6E[2];
-    ValMatrix frame;  // offset 0x70
+    ValMatrix frame;       // offset 0x70
     u8 padA0[0x118 - 0xA0];
     ValVec3 heading;  // offset 0x118
     u8 pad124[0x128 - 0x124];
@@ -1005,9 +1005,9 @@ void debug_event(void) {
                         ICar* car = (ICar*)GetRaceCarRec(i);
                         if (car) {
                             ValVec3 d;
-                            d.x = car->frame.origin.x - wait_event->pt.x;
-                            d.y = car->frame.origin.y - wait_event->pt.y;
-                            d.z = car->frame.origin.z - wait_event->pt.z;
+                            d.x = car->frame.pos.x - wait_event->pt.x;
+                            d.y = car->frame.pos.y - wait_event->pt.y;
+                            d.z = car->frame.pos.z - wait_event->pt.z;
                             if (PSVECDotProduct(&d, &car->heading) > 0.1f) {
                                 blocked = 0;
                             }
@@ -1032,9 +1032,9 @@ void debug_event(void) {
             CamPlay* camera_play = &gInterludePlayer.play;
             camera_play->start = camera_event->time;
             camera_play->end = camera_event->end;
-            camera_play->origin.x = camera_event->origin.x;
-            camera_play->origin.y = camera_event->origin.y;
-            camera_play->origin.z = camera_event->origin.z;
+            camera_play->pos.x = camera_event->pos.x;
+            camera_play->pos.y = camera_event->pos.y;
+            camera_play->pos.z = camera_event->pos.z;
             camera_play->rot = camera_event->rot;
             camera_play->v.x = camera_event->v.x;
             camera_play->v.y = camera_event->v.y;
@@ -1125,17 +1125,17 @@ void debug_event(void) {
                         f = car->pose.place;
                         Mat3 r;
                         Mat3FromEuler(&r, RVec3(0.0f, tp->yaw, 0.0f));
-                        Mat3Mul(&f.basis, &r, &f.basis);
+                        Mat3Mul(&f.rot, &r, &f.rot);
                         f32 ox = off.x;
                         f32 oy = off.y;
-                        f.origin.x += f.basis.x.x * ox;
-                        f.origin.y += f.basis.x.y * ox;
-                        f.origin.z += f.basis.x.z * ox;
-                        f.origin.x += f.basis.z.x * oy;
-                        f.origin.y += f.basis.z.y * oy;
-                        f.origin.z += f.basis.z.z * oy;
+                        f.pos.x += f.rot.x.x * ox;
+                        f.pos.y += f.rot.x.y * ox;
+                        f.pos.z += f.rot.x.z * ox;
+                        f.pos.x += f.rot.z.x * oy;
+                        f.pos.y += f.rot.z.y * oy;
+                        f.pos.z += f.rot.z.z * oy;
                         f32 yaw = Heading(f);
-                        IV2 pt = XZ(f.origin);
+                        IV2 pt = XZ(f.pos);
                         PlaceCarWithYaw(pl, &pt, yaw);
                     }
                     break;
@@ -1145,10 +1145,10 @@ void debug_event(void) {
                     break;
                 }
                 f32 spd = tp->speed;
-                place.vel.x = place.place.basis.z.x * spd;
-                place.vel.y = place.place.basis.z.y * spd;
-                place.vel.z = place.place.basis.z.z * spd;
-                ((CarBody*)car)->SetState((const BodyState*)&place);
+                place.vel.x = place.place.rot.z.x * spd;
+                place.vel.y = place.place.rot.z.y * spd;
+                place.vel.z = place.place.rot.z.z * spd;
+                ((CarBody*)car)->SetState(&place);
                 if (CarTypeIsReal(car->car_type, 0) && (GetPhysicsRaceOpts()->type & 0x1400)) {
                     ResetTrailer(i);
                 }
@@ -1305,12 +1305,11 @@ int IsInterludePlaying(void) { return gInterludeActive; }
    `stwx` / `stfsx base,idx` followed by `add` for the remaining members). */
 struct CamListen {
     s32 car;
-    const PlainValMatrix* pose;
+    const ValMatrix* pose;
     const ValVec3* heading;
 };
 
 extern "C" {
-void TransformPointByMtx(ValVec3* out, const ValVec3* p, const ValMatrix* m);
 void SetSoundListener(CamListen* listener, int i);
 }
 
@@ -1349,10 +1348,10 @@ int ApplyInterludeCamera(CamView* view, int idx) {
         gInterludeResetFrames++;
     }
     if (IsInterludePlaying() && !gInterludeCameraOff) {
-        gFreeCamPose.origin.x = gInterludePlayer.play.origin.x;
-        gFreeCamPose.origin.y = gInterludePlayer.play.origin.y;
-        gFreeCamPose.origin.z = gInterludePlayer.play.origin.z;
-        gFreeCamPose.basis = gInterludePlayer.play.rot;
+        gFreeCamPose.pos.x = gInterludePlayer.play.pos.x;
+        gFreeCamPose.pos.y = gInterludePlayer.play.pos.y;
+        gFreeCamPose.pos.z = gInterludePlayer.play.pos.z;
+        gFreeCamPose.rot = gInterludePlayer.play.rot;
         gCameraFov = gInterludePlayer.play.fov;
     }
     if (!IsInterludePlaying() || gInterludeCameraOff) {
@@ -1385,24 +1384,24 @@ int ApplyInterludeCamera(CamView* view, int idx) {
             dt = e * len;
         }
     }
-    view->pose.origin.x = gInterludePlayer.play.origin.x;
-    view->pose.origin.y = gInterludePlayer.play.origin.y;
-    view->pose.origin.z = gInterludePlayer.play.origin.z;
-    view->pose.basis = gInterludePlayer.play.rot;
+    view->pose.pos.x = gInterludePlayer.play.pos.x;
+    view->pose.pos.y = gInterludePlayer.play.pos.y;
+    view->pose.pos.z = gInterludePlayer.play.pos.z;
+    view->pose.rot = gInterludePlayer.play.rot;
     ValVec3 move;
     move.x = gInterludePlayer.play.v.x * dt;
     move.y = gInterludePlayer.play.v.y * dt;
     move.z = gInterludePlayer.play.v.z * dt;
-    AddRotated(&view->pose.origin, &move, &view->pose.basis);
+    AddRotated(&view->pose.pos, &move, &view->pose.rot);
     ValVec3 turn;
     turn.x = gInterludePlayer.play.av.x * dt;
     turn.y = gInterludePlayer.play.av.y * dt;
     turn.z = gInterludePlayer.play.av.z * dt;
     Mat3 r;
     SetRotVec(&r, turn);
-    MultiplyMat3(&view->pose.basis, &r, &view->pose.basis);
+    MultiplyMat3(&view->pose.rot, &r, &view->pose.rot);
     if (gInterludePlayer.play.target >= 0) {
-        PlainValMatrix rel;
+        ValMatrix rel;
         rel = view->pose;
         ValMatrix f;
         switch (gInterludePlayer.play.camType) {
@@ -1420,12 +1419,11 @@ int ApplyInterludeCamera(CamView* view, int idx) {
             break;
         }
         if (gInterludePlayer.play.camType != kIlCamStart) {
-            TransformPointByMtx(&view->pose.origin, &rel.origin, &f);
-            Mat3Mul(&view->pose.basis, &rel.basis, &f.basis);
+            MulPose(&view->pose, &rel, &f);
         } else {
-            view->pose.origin = f.origin;
-            MultiplyMat3(&view->pose.basis, &rel.basis, &f.basis);
-            AddRotated(&view->pose.origin, &rel.origin, &view->pose.basis);
+            view->pose.pos = f.pos;
+            MultiplyMat3(&view->pose.rot, &rel.rot, &f.rot);
+            AddRotated(&view->pose.pos, &rel.pos, &view->pose.rot);
         }
     }
     if (!(FAbs(gInterludePlayer.play.interpTime) <= __float_epsilon[0]) && dt < gInterludePlayer.play.interpTime) {
@@ -1441,7 +1439,7 @@ int ApplyInterludeCamera(CamView* view, int idx) {
         gInterludePlayer.prevFov = fovv;
     }
     view->fov = gInterludePlayer.play.fov;
-    gInterludeLastCamPoses[idx] = view->pose;
+    gInterludeLastCamPoses.pose[idx] = view->pose;
     gInterludeCarHeadings[idx] = camera_car->heading;
     view->car = car;
     view->modeA = 0xB;
@@ -1449,7 +1447,7 @@ int ApplyInterludeCamera(CamView* view, int idx) {
     view->carId = camera_car->id;
     CamListen listener;
     listener.car = car;
-    listener.pose = &gInterludeLastCamPoses[idx];
+    listener.pose = &gInterludeLastCamPoses.pose[idx];
     listener.heading = &gInterludeCarHeadings[idx];
     SetSoundListener(&listener, 0);
     return 1;
@@ -1535,30 +1533,30 @@ static inline void RotToAxisAngle(const Mat3* m, ValVec3* out) {
     }
 }
 
-static inline void InitCameraEvent(CamEvent* camera_event, PlainValMatrix* cur) {
+static inline void InitCameraEvent(CamEvent* camera_event, ValMatrix* cur) {
     camera_event->fov = gInterludeCameraFov;
-    camera_event->origin.x = cur->origin.x;
-    camera_event->origin.y = cur->origin.y;
-    camera_event->origin.z = cur->origin.z;
-    camera_event->rot = cur->basis;
+    camera_event->pos.x = cur->pos.x;
+    camera_event->pos.y = cur->pos.y;
+    camera_event->pos.z = cur->pos.z;
+    camera_event->rot = cur->rot;
     camera_event->end = camera_event->time + gInterludeCamTransitionTime;
     camera_event->accel = 1;
     if (gInterludeCamTransitionTime > 0.01f) {
         Mat3 inv;
-        PlainValMatrix rel;  // the destination pose in the current camera's frame (one 0x30 object in retail)
-        inv = cur->basis;
+        ValMatrix rel;  // the destination pose in the current camera's frame (one 0x30 object in retail)
+        inv = cur->rot;
         TransposeMat3(&inv);
-        Mat3Mul(&rel.basis, &gInterludeCameraEnd.basis, &inv);
-        InverseTransformPoint(&rel.origin, &gInterludeCameraEnd.origin, (const f32*)cur);
-        RotToAxisAngle(&rel.basis, &camera_event->av);
+        Mat3Mul(&rel.rot, &gInterludeCameraEnd.rot, &inv);
+        InverseTransformPoint(&rel.pos, gInterludeCameraEnd.pos, cur);
+        RotToAxisAngle(&rel.rot, &camera_event->av);
         f32 inv1 = 1.0f / gInterludeCamTransitionTime;
         camera_event->av.x *= inv1;
         camera_event->av.y *= inv1;
         camera_event->av.z *= inv1;
         f32 inv2 = 1.0f / gInterludeCamTransitionTime;
-        camera_event->v.x = rel.origin.x * inv2;
-        camera_event->v.y = rel.origin.y * inv2;
-        camera_event->v.z = rel.origin.z * inv2;
+        camera_event->v.x = rel.pos.x * inv2;
+        camera_event->v.y = rel.pos.y * inv2;
+        camera_event->v.z = rel.pos.z * inv2;
     } else {
         camera_event->av.x = 0.0f;
         camera_event->av.y = 0.0f;
@@ -2467,7 +2465,7 @@ void WriteInterludeEvent(const InterludeEvent* event, int fd) {
         const CamEvent* camera_event = (const CamEvent*)event;
         FilePrintf(fd, "\t\ttype\tcamera\r\n");
         FilePrintf(fd, "\t\tfov\t%.2f\r\n", RadiansToDegrees(camera_event->fov));
-        FilePrintf(fd, "\t\torigin\t%.2f, %.2f, %.2f\r\n", camera_event->origin.x, camera_event->origin.y, camera_event->origin.z);
+        FilePrintf(fd, "\t\torigin\t%.2f, %.2f, %.2f\r\n", camera_event->pos.x, camera_event->pos.y, camera_event->pos.z);
         ValVec3 dir;
         RotToAxisAngle(&camera_event->rot, &dir);
         FilePrintf(fd, "\t\tdir\t%.2f, %.2f, %.2f\r\n", dir.x, dir.y, dir.z);
@@ -2683,15 +2681,12 @@ void DrawInterludeEventInfo(void) {
 // Editor overlay draw: the status box (time, events, camera position/rotation/fov, a time line of the
 // events), the current menu, the input line or the key help, the event list, and markers in the world for
 // the selected event.
-// PROVISIONAL: helper name/signature and the by-value row/step boundary are inferred
-// from matching output; the original source ownership remains unproven.
-static inline void DrawNextMarker(int y,int step) {y += step;DrawInterludeText(10,y-10,"  v",-1);}
 void DrawInterludeEditor(void) {
     int h = GetUITextHeight();
     int bottom = (434 / h) * h;
     int lineH = h + 6;
     ValVec3 rot;
-    RotToAxisAngle(&gFreeCamPose.basis, &rot);
+    RotToAxisAngle(&gFreeCamPose.rot, &rot);
     BeginUIText();
     if (gInterludeEditorHidden) {
         DrawUIRect(5, 5, 135, h + 15, kHalfBlack);
@@ -2709,7 +2704,7 @@ void DrawInterludeEditor(void) {
     DrawUIText(10, 25, buf, -1);
     sprintf(buf, "E: %d/%d", gInterludeEventIndex, gInterludeEventCount);
     DrawUIText(110, 25, buf, -1);
-    sprintf(buf, "C: %5.1f, %5.1f, %5.1f", gFreeCamPose.origin.x, gFreeCamPose.origin.y, gFreeCamPose.origin.z);
+    sprintf(buf, "C: %5.1f, %5.1f, %5.1f", gFreeCamPose.pos.x, gFreeCamPose.pos.y, gFreeCamPose.pos.z);
     DrawUIText(10, 50, buf, -1);
     sprintf(buf, "R: %5.2f, %5.2f, %5.2f", rot.x, rot.y, rot.z);
     DrawUIText(10, 65, buf, 0xFFC0C0C0);
@@ -2813,7 +2808,8 @@ void DrawInterludeEditor(void) {
         }
         if (first < gInterludeEventCount - 10) {
             DrawInterludeText(10, yy, "  v", -1);
-            DrawNextMarker(yy,h);
+            yy += h - 10;
+            DrawInterludeText(10, yy, "  v", -1);
         }
         DrawInterludeEventInfo();
     }

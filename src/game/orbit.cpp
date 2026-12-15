@@ -19,12 +19,11 @@
 #include "game/carbody.h"
 #include "game/pathset.h"
 #include "game/idealline.h"
-#include "game/fixedarr.h"
+#include "game/simplearray.h"
 #include "game/raceopts.h"
 #include "game/gamedb.h"
 #include "game/mathutil.h"
 #include "game/ease.h"
-#include "game/dynarray.h"
 #include <math.h>
 #include "game/eventtype.h"
 #include "game/cartypes.h"
@@ -156,10 +155,10 @@ u8 gOrbitDebugPrints;   // debug prints
 bool gOrbitDebugPrintDue;
 u8 gOrbitEnabled;   // enabled
 u8 gOrbitTurtle;   // turtle
-DynArray<OrbitCarState>* gOrbitCarStates;
+DynamicSimpleArray<OrbitCarState>* gOrbitCarStates;
 
 OrbitConfig gOrbitConfigParams;
-FixedArr<Role, 8> gOrbitRoles;
+FixedSimpleArray<Role, 8> gOrbitRoles;
 
 struct OrbitCarState {
     OrbitCarState(void);
@@ -400,8 +399,8 @@ void InitializeOrbitParameters(int n, const CarDef* cars, const RaceExtra* race)
     gOrbitConfigParams.maxSf = GetEvent(GetPhysicsRaceOpts()->event)->node->GetFloat("orbit_max_sf", gOrbitConfigParams.maxSf);
     DebugPrint("orbit: %.2f->%.2f on %.2f->%.2f", gOrbitConfigParams.minSf, gOrbitConfigParams.maxSf, gOrbitConfigParams.maxLon,
                 gOrbitConfigParams.minLon);
-    gOrbitCarStates = new ("orbit-ci") DynArray<OrbitCarState>(n);
-    gOrbitCarStates->a.count = 0;
+    gOrbitCarStates = new ("orbit-ci") DynamicSimpleArray<OrbitCarState>(n);
+    gOrbitCarStates->count = 0;
     for (int i = 0; i < n; i++) {
         gOrbitCarStates->Add()->Set(i, cars[i].type == kCarPlayer);
     }
@@ -578,7 +577,7 @@ void UpdateOrbitPositions(void) {
 
 int GetOrbitSuicide(int i) {
     if (IsOrbitActive()) {
-        return gOrbitCarStates->a.data[i].suicide;
+        return gOrbitCarStates->data[i].suicide;
     }
     return 0;
 }
@@ -600,7 +599,7 @@ f32 GetOrbitSpeedFactor(int i) {
             } else {
                 boost = LerpRange(0.0f, 0.002f, 0.6f, 0.0f, GetDeityCarByIndex(i)->Physics()->engine->throttle);
             }
-            gOrbitCarStates->a.data[i].boost = boost;
+            gOrbitCarStates->data[i].boost = boost;
             f += boost;
         } else {
             s->boost = 0.0f;
@@ -622,28 +621,28 @@ f32 GetOrbitSideOffset(int i, f32* wander) {
 
 int GetOrbitPark(int i) {
     if (IsOrbitActive()) {
-        return gOrbitCarStates->a.data[i].park;
+        return gOrbitCarStates->data[i].park;
     }
     return 0;
 }
 
 int HasOrbitInfTurbo(int i) {
     if (IsOrbitActive()) {
-        return gOrbitCarStates->a.data[i].infTurbo;
+        return gOrbitCarStates->data[i].infTurbo;
     }
     return 0;
 }
 
 int HasOrbitTree(int i) {
     if (IsOrbitActive()) {
-        return gOrbitCarStates->a.data[i].tree;
+        return gOrbitCarStates->data[i].tree;
     }
     return 0;
 }
 
 int GetOrbitLowGravity(int i) {
     if (IsOrbitActive()) {
-        return gOrbitCarStates->a.data[i].lowGrav;
+        return gOrbitCarStates->data[i].lowGrav;
     }
     return 0;
 }
@@ -659,7 +658,7 @@ void CheckTurtleEnabled(f32 left) {
     }
 }
 
-int fn_80167728(int i) { return gOrbitCarStates->a.data[i].dist < gOrbitConfigParams.rjLon; }
+int fn_80167728(int i) { return gOrbitCarStates->data[i].dist < gOrbitConfigParams.rjLon; }
 
 int GetOrbitTurboTap(void) { return gOrbitConfigParams.turboTap; }
 

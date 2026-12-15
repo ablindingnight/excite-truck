@@ -58,29 +58,21 @@ struct CarIconTable;
 extern s32 gCarIconsRefCount;
 extern s32 gCarIconsRefCount;
 
-#include "game/arraybase.h"
+#include "game/simplearray.h"
 #include "game/evemode.h"
 #include "game/keycode.h"
-
-template <class T>
-class SimpleArray : public ArrayBase<T> {};
 
 // The HUD groups the stunt-records screen hides, a menu state built and torn down on the screen's stack
 // (gFriendlyNames points at it).
 class FriendlyNames : public MenuState {
 public:
     FriendlyNames(void) {
-        names.data = storage;
-        names.cap = 30;
-        names.count = 0;
         gFriendlyNames = (s32)this;
     }
     virtual ~FriendlyNames(void) { gFriendlyNames = 0; }
     virtual void Enter(void);
-    u32& Next(void) { return names.data[names.count++]; }
 
-    SimpleArray<u32> names;  // offset 0x18
-    u32 storage[30];         // offset 0x24
+    FixedSimpleArray<int, 30> names;  // offset 0x18
 };
 
 extern "C" void FindBestRecordLine(RecordLine* r, u32 type);
@@ -90,7 +82,7 @@ static inline void HideOtherDifficulties(int line, RecordLine* l) {
     for (int d = 0; d < 3; d++) {
         if (d != l->difficulty) {
             FriendlyNames* names = (FriendlyNames*)gFriendlyNames;
-            names->Next() = line + 1 + d * 10;
+            names->names.Push(line + 1 + d * 10);
         }
     }
 }

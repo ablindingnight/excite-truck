@@ -3,6 +3,7 @@
 // distance. Names are guesses apart from the art names.
 // Used by the crush mode. Talks to: mrender, ovlayout, phystask, world, crushmaster.
 #include "game/common.h"
+#include "game/world.h"
 #include "game/ovlayout.h"
 #include "game/mrender.h"
 #include "game/moduletag.h"
@@ -32,7 +33,6 @@ extern s32 gCarBodyCount;    // car count
 
 extern "C" void DrawArtElem(const ArtElem* art, u32 color, s32 tex);
 
-extern "C" PlainValMatrix* GetViewCamera(int);
 
 
 
@@ -85,18 +85,18 @@ int GetCarPlayerIndex(RaceCarRec* car) {
 
 }  // extern "C"
 
-static inline void MulVec(const PlainValMatrix& m, const V3& src, V3* dst) {
+static inline void MulVec(const ValMatrix& m, const V3& src, V3* dst) {
     if (dst == &src) {
-        f32 x = Dot3(src.x, m.basis.x.x, src.y, m.basis.x.y, src.z, m.basis.x.z);
-        f32 y = Dot3(src.x, m.basis.y.x, src.y, m.basis.y.y, src.z, m.basis.y.z);
-        f32 z = Dot3(src.x, m.basis.z.x, src.y, m.basis.z.y, src.z, m.basis.z.z);
+        f32 x = Dot3(src.x, m.rot.x.x, src.y, m.rot.x.y, src.z, m.rot.x.z);
+        f32 y = Dot3(src.x, m.rot.y.x, src.y, m.rot.y.y, src.z, m.rot.y.z);
+        f32 z = Dot3(src.x, m.rot.z.x, src.y, m.rot.z.y, src.z, m.rot.z.z);
         dst->x = x;
         dst->y = y;
         dst->z = z;
     } else {
-        dst->x = Dot3(src.x, m.basis.x.x, src.y, m.basis.x.y, src.z, m.basis.x.z);
-        dst->y = Dot3(src.x, m.basis.y.x, src.y, m.basis.y.y, src.z, m.basis.y.z);
-        dst->z = Dot3(src.x, m.basis.z.x, src.y, m.basis.z.y, src.z, m.basis.z.z);
+        dst->x = Dot3(src.x, m.rot.x.x, src.y, m.rot.x.y, src.z, m.rot.x.z);
+        dst->y = Dot3(src.x, m.rot.y.x, src.y, m.rot.y.y, src.z, m.rot.y.z);
+        dst->z = Dot3(src.x, m.rot.z.x, src.y, m.rot.z.y, src.z, m.rot.z.z);
     }
 }
 
@@ -104,11 +104,11 @@ extern "C" {
 
 
 void DrawRadar(ILayout* layout, s32 tex, int self, f32 range) {
-    PlainValMatrix m;
+    ValMatrix m;
     V3 v;
     V3 p;
     ArtElem* bg;
-    PlainValMatrix* cam;
+    ValMatrix* cam;
     int i;
     CarBody* car;
     f32 len;
@@ -126,29 +126,29 @@ void DrawRadar(ILayout* layout, s32 tex, int self, f32 range) {
     corner.x = origin.x + size.x;
     corner.y = origin.y + size.y;
     cam = GetViewCamera(GetCarPlayerIndex(GetRaceCarRec(self)));
-    if (FAbs(cam->basis.z.x) <= __float_epsilon[0] && FAbs(cam->basis.z.z) <= __float_epsilon[0]) {
+    if (FAbs(cam->rot.z.x) <= __float_epsilon[0] && FAbs(cam->rot.z.z) <= __float_epsilon[0]) {
         return;
     }
-    h.x = cam->basis.z.x;
-    h.y = cam->basis.z.z;
+    h.x = cam->rot.z.x;
+    h.y = cam->rot.z.z;
     len = 1.0f / (f32)sqrt(h.x * h.x + h.y * h.y);
     h.x *= len;
     h.y *= len;
-    m.basis.z.y = 0.0f;
-    m.basis.x.y = 0.0f;
-    m.basis.z.x = h.x;
-    m.basis.z.z = h.y;
+    m.rot.z.y = 0.0f;
+    m.rot.x.y = 0.0f;
+    m.rot.z.x = h.x;
+    m.rot.z.z = h.y;
     {
         f32 t = h.x;
         h.x = h.y;
         h.y = -t;
     }
-    m.basis.x.x = h.x;
-    m.basis.x.z = h.y;
-    m.basis.y.x = 0.0f;
-    m.basis.y.y = 1.0f;
-    m.basis.y.z = 0.0f;
-    m.origin = cam->origin;
+    m.rot.x.x = h.x;
+    m.rot.x.z = h.y;
+    m.rot.y.x = 0.0f;
+    m.rot.y.y = 1.0f;
+    m.rot.y.z = 0.0f;
+    m.pos = cam->pos;
     BeginTexturedDrawWorld(tex);
     if (BeginStripDraw(0x20)) {
         for (i = gCarBodyCount - 1; i >= 0; i--) {
@@ -167,9 +167,9 @@ void DrawRadar(ILayout* layout, s32 tex, int self, f32 range) {
             len = 1.0f / len;
             d.x *= len;
             d.y *= len;
-            p.x = car->mtx.pos.x - m.origin.x;
-            p.y = car->mtx.pos.y - m.origin.y;
-            p.z = car->mtx.pos.z - m.origin.z;
+            p.x = car->mtx.pos.x - m.pos.x;
+            p.y = car->mtx.pos.y - m.pos.y;
+            p.z = car->mtx.pos.z - m.pos.z;
             MulVec(m, p, &p);
             dist = PSVECMag(&p);
             scale = LerpRange(0.7f * range, 2.0f * range, 1.0f, 0.6f, dist);

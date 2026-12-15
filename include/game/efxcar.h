@@ -2,26 +2,25 @@
 #define GAME_EFXCAR_H
 
 // Existing effects-manager snapshot shared with its real effect consumers.
-// Field names remain reconstructed; unknown wheel flags retain their old names.
+// Field names unproven: they come from the effect files that read them.
 #include "game/common.h"
 
 struct EfxWheel {
-    Vec pos;    // offset 0x0
-    Vec v0C;    // offset 0xC
-    Vec v18;    // offset 0x18
-    f32 f24;    // offset 0x24
-    f32 f28;    // offset 0x28
-    s32 i2C;    // offset 0x2C
-    u8 b30;     // offset 0x30
-    f32 tire_radius;    // offset 0x34
-    s32 i38;    // offset 0x38
+    ValVec3 pos;      // offset 0x0, on the car
+    ValVec3 world;    // offset 0xC, where it touches the ground
+    ValVec3 normal;   // offset 0x18, of the ground there
+    f32 speed;        // offset 0x24
+    f32 slip;         // offset 0x28
+    u32 flags;        // offset 0x2C (8: in water)
+    u8 contact;       // offset 0x30: on the ground
+    f32 tire_radius;  // offset 0x34
+    s32 surface;      // offset 0x38
 };
 
-// Pose uses the existing constructor-less canonical matrix.
 // Per-frame snapshot of a car for the effects.
 struct EfxCar {
     EfxCar(void);
-    PlainValMatrix m; // offset 0x0
+    ValMatrix m; // offset 0x0
     s16 hint;        // offset 0x30
     ValVec3 vel;     // offset 0x34
     ValVec3 dir;     // offset 0x40
@@ -37,6 +36,18 @@ struct EfxCar {
     EfxWheel wheels[4];  // offset 0x70
 };
 
-extern "C" EfxCar* GetEfxCar(s32 i);
+// One car in the list the effect callbacks get, nearest first.
+struct EfxEntry {
+    EfxCar* car;  // offset 0x0
+    s32 index;    // offset 0x4
+    f32 dist;     // offset 0x8, to the nearest camera, squared
+    u8 active;    // offset 0xC
+};
+typedef void (*EfxCallback)(const EfxEntry* e, int n);
+
+extern "C" {
+EfxCar* GetEfxCar(s32 i);
+void RegisterEfxCallback(EfxCallback cb);
+}
 
 #endif

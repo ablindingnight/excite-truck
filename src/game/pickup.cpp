@@ -20,7 +20,7 @@
 #include "game/sqrtf.h"
 #include "game/shapes.h"
 #include "game/v2.h"
-#include "game/fixedarr.h"
+#include "game/simplearray.h"
 #include "game/raceopts.h"
 #include "game/gamedb.h"
 #include "game/carbody.h"
@@ -44,7 +44,6 @@ RaceCarRec* GetRaceCarRec(int id);
 }
 
 
-extern "C" void DrawWholeModel(s32 model, const RMtx* frame);
 
 struct PickupType {
     s32 type;           // offset 0x0
@@ -128,14 +127,15 @@ struct PickupObjMan {
         }
     }
     int GroupSize(int i) const { return groups.data[i].count; }  /* Helper name unproven */
+    void UpdateGroups(void);
     void Add(int type, const V2& pos, f32 hover);
-    FixedArr<Pickup, 5000> objs;       // offset 0x0
-    FixedArr<PickupGroup, 100> groups;  // offset 0x1D4CC
+    FixedSimpleArray<Pickup, 5000> objs;       // offset 0x0
+    FixedSimpleArray<PickupGroup, 100> groups;  // offset 0x1D4CC
     u8 grouping;                        // offset 0x1E158
 };
 
 inline void PickupObjMan::BeginGroup(Bound* bound, int id) {
-    PickupGroup* g = groups.Next();
+    PickupGroup* g = groups.Add();
     if (bound) {
         int i;
         g->hasBound = 1;
@@ -229,7 +229,7 @@ public:
 
 PickupObjMan* gPickupObjManager;
 
-RMtx gPickupSpinFrames[16];
+ValMatrix gPickupSpinFrames[16];
 PickupTrack gPickupTracks[8];
 
 extern s32 gPhysicsFrame;  // frame
@@ -425,7 +425,7 @@ inline int CoinStripPickupMaker::Make(ValueNode* node, PickupObjMan* manager, co
 extern "C" {
 
 void UpdatePickupSpinFrames(void) {
-    RMtx* m = gPickupSpinFrames;
+    ValMatrix* m = gPickupSpinFrames;
     int i;
     f32 sub = gPhysicsTickAlpha;
     f32 t = 0.016683351f * ((f32)gPhysicsFrame + sub);
@@ -530,7 +530,7 @@ static inline void DrawPickup(int k) {
         int o1 = SetRenderLightColor(col);
         u32 o2 = SetRenderAmbientColor(((col >> 24) >> 1) << 24 | (((col >> 16) & 0xFF) >> 1) << 16 |
                              (((col >> 8) & 0xFF) >> 1) << 8 | ((col & 0xFF) >> 1));
-        RMtx* x;
+        ValMatrix* x;
         SetDrawAlpha((f32)(col >> 24) / 255.0f);
         x = &gPickupSpinFrames[((s32)pickup->type / 12) & 15];
         x->pos.x = pickup->pos[0];
@@ -544,13 +544,13 @@ static inline void DrawPickup(int k) {
 }
 
 void DrawPickups(void) {
-    PlainValMatrix* cam = GetCameraMatrix();
+    ValMatrix* cam = GetCameraMatrix();
     V2 c;
     PickupGroup* g;
     int i;
     int j;
-    c.x = cam->origin.x;
-    c.y = cam->origin.z;
+    c.x = cam->pos.x;
+    c.y = cam->pos.z;
     for (i = 0; i < gPickupObjManager->groups.count; i++) {
         g = &gPickupObjManager->groups.data[i];
         if (g->enabled) {
@@ -569,35 +569,24 @@ void DrawPickups(void) {
     }
 }
 
-// Inline boundary supported by MWCC register allocation: a single-value move
-// of the loop index reproduces all 18 wanted colours, with defining-instruction
-// relative order preserved; five distinct natural helper-free bodies miss.
-// Original helper structure and name unconfirmed.
-static inline void RefreshPickupGroup(PickupObjMan* manager, PickupGroup* group) {
-    int j;
-    group->done = 1;
-    for (j = 0; j < group->count; j++) {
-        if (manager->objs.data[group->first + j].Live()) {
-            group->done = 0;
-            break;
+// Marks the groups whose pickups are all gone (name unproven).
+inline void PickupObjMan::UpdateGroups(void) {
+    UpdatePickupSpinFrames();
+    for (int i = 0; i < groups.count; i++) {
+        PickupGroup* group = &groups[i];
+        if (!group->done) {
+            group->done = 1;
+            for (int j = 0; j < group->count; j++) {
+                if (objs.data[group->first + j].Live()) {
+                    group->done = 0;
+                    break;
+                }
+            }
         }
     }
 }
 
-void UpdatePickups(void) {
-    PickupObjMan* m = gPickupObjManager;
-    struct {
-        int i;
-        PickupGroup* group;
-    } scan;
-    UpdatePickupSpinFrames();
-    for (scan.i = 0; scan.i < m->groups.count; scan.i++) {
-        scan.group = &m->groups.data[scan.i];
-        if (!scan.group->done) {
-            RefreshPickupGroup(m, scan.group);
-        }
-    }
-}
+void UpdatePickups(void) { gPickupObjManager->UpdateGroups(); }
 
 
 static inline void RotVec(f32* out, const f32* m, const f32* in) {

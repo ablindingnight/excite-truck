@@ -11,11 +11,16 @@ void mrModelUnload(s32 i);
 s32 mrModelLoad(const char* name, s32 inst, const char* prefix);
 void GetModelBox(s32 i, f32* box);
 void mrModelDraw(s32 i);
+void DrawModelMasked(s32 i, const ValMatrix* frame, u32 mat, u32 mask);
+void DrawWholeModel(s32 i, const ValMatrix* frame);
+void DrawModelWithTexture(s32 i, const ValMatrix* frame, s32 tex);
+// Draws a model with its textures scrolled by (a, b), only what is within range of the camera.
+void mrDrawScrollingModelInRange(s32 i, const ValMatrix* frame, s32 cull_mode, f32 a, f32 b, f32 range);
 void BeginModelQueue(void);
 void DrawAllTexPriorities(void);
-void mrSetBillboardBoneVectors(const f32* bone_vectors);
+void mrSetBillboardBoneVectors(const ValMatrix* frame);
 void GetModelBounds(s32 i, f32* a, f32* b, f32* c, f32* d, f32* e, f32* g);
-u32 ParseHexMask(char* name);
+u32 ParseHexMask(const char* name);
 void fn_802C7AD4(void);
 
 #ifdef __cplusplus

@@ -11,6 +11,8 @@
 
 #include <string.h>
 #include "game/common.h"
+#include "game/trackobj.h"
+#include "game/mrender.h"
 #include "game/res.h"
 #include "game/cammgr.h"
 #include "game/driver.h"
@@ -49,20 +51,13 @@
 void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
 
-struct WMtx {
-    ValVec3 x;    // offset 0x0
-    ValVec3 y;    // offset 0xC
-    ValVec3 z;    // offset 0x18
-    ValVec3 pos;  // offset 0x24
-};
-
 #include "game/worldstate.h"
 #include "game/cartypes.h"
 
 // The part of a view kept between frames (0x38).
 struct ViewState {
     ViewState(void) {}
-    WCam cam;    // offset 0x0
+    ValMatrix cam;  // offset 0x0
     u32 flags;   // offset 0x30
     u32 prev;    // offset 0x34
 };
@@ -230,9 +225,8 @@ void fn_80134994(void);
 void fn_8000D7FC(void);
 void ApplyWeatherFog(void);
 void RenderSwlMap(void);
-void UpdateEnvMaps(ViewState* v, u8* position, BOOL single);
+void UpdateEnvMaps(const ValMatrix* cam, u8* position, BOOL single);
 void fn_8001A1F0(void);
-void SetRenderViewport(s32 x, s32 y, s32 w, s32 h);
 void SetTextureCacheEnabled(BOOL a);
 void DrawSplitScreenOverlay(void);
 void DrawSunAndFlares(void);
@@ -241,9 +235,8 @@ void fn_802DB2A4(void);
 void DrawGlare(void);
 void DisableFog(void);
 void EfxUpdateParticles(void);
-void SetRenderCamera(ViewState* s);
 void VidSetGlarePower(int view, f32 a);
-void DrawSkyAndTrack(ViewState* s, int a);
+void DrawSkyAndTrack(const ValMatrix* cam, int a);
 void fn_80203EC0(void);
 void DrawOneSidedAnimObjects(void);
 void DrawWater(void);
@@ -259,8 +252,6 @@ void ResetAllEfx(void);
 void ResetTrackObjects(void);
 void fn_802C1A08(void);
 f32 GetRaceWallTextureHeight(void);
-void mrDrawScrollingModelInRange(s32 i, f32 (*frame)[3], int cull_mode, f32 a, f32 b, f32 range);
-void AddSolObj(BoxShape* shape, WMtx* placement_frame, int event);
 }
 
 extern s32 gScreenWidth;
@@ -540,9 +531,9 @@ void UpdateWorld(void) {
     for (i = 0; i < gViewCount; i++) {
         WView& v = gWorld->views[i];
         if (GetWorldRaceOpts()->flags & 2) {
-            v.cam.rot.right.x *= -1.0f;
-            v.cam.rot.right.y *= -1.0f;
-            v.cam.rot.right.z *= -1.0f;
+            v.cam.rot.x.x *= -1.0f;
+            v.cam.rot.x.y *= -1.0f;
+            v.cam.rot.x.z *= -1.0f;
         }
         gViewCameras[i].cam = v.cam;
         gViewCameras[i].prev = gViewCameras[i].flags;
@@ -571,7 +562,7 @@ void UpdateWorld(void) {
         gWorldObjects[i]->Update();
     }
     if (gViewCount == 1) {
-        RequestTerChunkPrefetch((u8*)&CarAt(GetViewCar(0))->frame.origin);
+        RequestTerChunkPrefetch((u8*)&CarAt(GetViewCar(0))->frame.pos);
     }
     UpdateTerrainChunkStreaming();
     fn_80134994();
@@ -594,7 +585,7 @@ void DrawWorld(int unused, void (*cb)(void)) {
     gWorldFrameNumber++;
     ApplyWeatherFog();
     RenderSwlMap();
-    UpdateEnvMaps(gViewCameras, (u8*)&CarAt(GetViewCar(0))->frame.origin, gViewCount == 1);
+    UpdateEnvMaps(&gViewCameras[0].cam, (u8*)&CarAt(GetViewCar(0))->frame.pos, gViewCount == 1);
     fn_8001A1F0();
     SetWorldClearColor();
     SetRenderViewport(0, 0, gScreenWidth, gScreenHeight);
@@ -657,9 +648,9 @@ void DrawWorldView(void) {
             GetViewRect(&x, &y, &w, &h, gDrawnViewIndex);
         }
         SetRenderViewport(x, y, w, h);
-        SetRenderCamera(s);
+        SetRenderCamera(&s->cam);
         VidSetGlarePower(gDrawnViewIndex, GetViewGlarePower(-1));
-        DrawSkyAndTrack(s, 0);
+        DrawSkyAndTrack(&s->cam, 0);
         fn_80203EC0();
         BeginModelQueue();
         DrawWorldObjects();
@@ -760,11 +751,11 @@ s32 GetViewTargetCar(int view) {
     return gWorld->cams[view];
 }
 
-ViewState* GetViewCamera(int view) {
+ValMatrix* GetViewCamera(int view) {
     if (view < 0) {
         view = gDrawnViewIndex;
     }
-    return &gViewCameras[view];
+    return &gViewCameras[view].cam;
 }
 
 f32 GetViewFov(int view) {
@@ -1063,21 +1054,21 @@ void CreateRaceObjects(RaceSetup* setup) {
 
 void DrawRaceWall(void) {
     if (gRaceWallModel != -1) {
-        f32 m[4][3];
+        ValMatrix m;
         f32 a;
         f32 b;
-        SetIdentityMatrix(m);
+        m.Identity();
         a = 1.0f - (f32)fmod(GetWorldTime(), 1.0);
         b = 0.0f;
-        m[3][1] = CarAt(GetViewCar(gDrawnViewIndex))->frame.origin.y;
-        b -= m[3][1] / GetRaceWallTextureHeight();
+        m.pos.y = CarAt(GetViewCar(gDrawnViewIndex))->frame.pos.y;
+        b -= m.pos.y / GetRaceWallTextureHeight();
         {
             u32 f = GetWorldRaceOpts()->flags;
             int mode = 2;
             if (f & 2) {
                 mode = 1;
             }
-            mrDrawScrollingModelInRange(gRaceWallModel, m, mode, a, b, 50.0f);
+            mrDrawScrollingModelInRange(gRaceWallModel, &m, mode, a, b, 50.0f);
         }
     }
 }
@@ -1127,7 +1118,7 @@ void LoadRaceWalls(RaceSetup* setup) {
                     }
                     if (ok) {
                         ValVec3 cur;
-                        WMtx mtx;
+                        ValMatrix mtx;
                         ValVec3 c;
                         f32 len;
                         BoxShape* box;
@@ -1142,23 +1133,23 @@ void LoadRaceWalls(RaceSetup* setup) {
                         // Complete the real midpoint-to-origin operation before tangent installation,
                         // as the freshly exact Path position producer/consumer operation does.
                         mtx.pos = c;
-                        mtx.z.x = cur.x - prev.x;
-                        mtx.z.y = 0.0f;
-                        mtx.z.z = cur.z - prev.z;
-                        len = PSVECMag(&mtx.z) / 2.0f;
-                        PSVECNormalize(&mtx.z, &mtx.z);
-                        mtx.y.x = 0.0f;
-                        mtx.y.y = 1.0f;
-                        mtx.y.z = 0.0f;
-                        PSVECCrossProduct(&mtx.y, &mtx.z, &mtx.x);
+                        mtx.rot.z.x = cur.x - prev.x;
+                        mtx.rot.z.y = 0.0f;
+                        mtx.rot.z.z = cur.z - prev.z;
+                        len = PSVECMag(&mtx.rot.z) / 2.0f;
+                        PSVECNormalize(&mtx.rot.z, &mtx.rot.z);
+                        mtx.rot.y.x = 0.0f;
+                        mtx.rot.y.y = 1.0f;
+                        mtx.rot.y.z = 0.0f;
+                        PSVECCrossProduct(&mtx.rot.y, &mtx.rot.z, &mtx.rot.x);
                         mtx.pos.y += 125.0f;
                         if (right) {
-                            mtx.x.x *= -1.0f;
-                            mtx.x.y *= -1.0f;
-                            mtx.x.z *= -1.0f;
-                            mtx.z.x *= -1.0f;
-                            mtx.z.y *= -1.0f;
-                            mtx.z.z *= -1.0f;
+                            mtx.rot.x.x *= -1.0f;
+                            mtx.rot.x.y *= -1.0f;
+                            mtx.rot.x.z *= -1.0f;
+                            mtx.rot.z.x *= -1.0f;
+                            mtx.rot.z.y *= -1.0f;
+                            mtx.rot.z.z *= -1.0f;
                         }
                         box = new ("wallvol") BoxShape(BOX_WALL, 0.2f, 375.0f, len);
                         box->SetSurface(0x3EA);

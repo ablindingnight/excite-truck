@@ -98,13 +98,13 @@ DECL_WEAK void Mat3::SetEuler(f32 y, f32 x, f32 z) {
     MultiplyMat3(this, rz, this);
 }
 
-// RVec3's and RMtx's own members. The compiler writes most of them itself, and the rest are inline in the class, so
+// RVec3's and ValMatrix's own members. The compiler writes most of them itself, and the rest are inline in the class, so
 // they can only be given a body here under their link names.
 extern "C" {
 
 DECL_WEAK void __ct__5RVec3Ffff(RVec3* out, f32 x, f32 y, f32 z) { out->Set(x, y, z); }
 
-DECL_WEAK void __ct__4RMtxFRC4RMtx(RMtx* out, const RMtx* m) { *out = *m; }
+DECL_WEAK void __ct__9ValMatrixFRC9ValMatrix(ValMatrix* out, const ValMatrix* m) { *out = *m; }
 
 }  // extern "C"
 
@@ -141,10 +141,10 @@ int RoundToNearestInt(f32 x) { return x < 0.0f ? x - 0.5f : x + 0.5f; }
 f32 SquareFloat(f32 x) { return x * x; }
 
 // out = p in m's frame: subtract the origin, then dot with each axis. out may be p.
-void InverseTransformPoint(ValVec3* out, const ValVec3* p, const RMtx* m) {
-    out->x = p->x - m->pos.x;
-    out->y = p->y - m->pos.y;
-    out->z = p->z - m->pos.z;
+void InverseTransformPoint(ValVec3* out, const ValVec3& p, const ValMatrix* m) {
+    out->x = p.x - m->pos.x;
+    out->y = p.y - m->pos.y;
+    out->z = p.z - m->pos.z;
     f32 x = Dot3(out->x, m->rot.x.x, out->y, m->rot.x.y, out->z, m->rot.x.z);
     f32 y = Dot3(out->x, m->rot.y.x, out->y, m->rot.y.y, out->z, m->rot.y.z);
     f32 z = Dot3(out->x, m->rot.z.x, out->y, m->rot.z.y, out->z, m->rot.z.z);
@@ -169,7 +169,7 @@ void SetScaleMtx33(Mtx33* m, f32 x, f32 y, f32 z) {
 
 DECL_WEAK void __as__5RVec3FRC5RVec3(RVec3* out, const RVec3* v) { *out = *v; }
 
-DECL_WEAK void __ct__4RMtxFv(RMtx*) {}
+DECL_WEAK void __ct__9ValMatrixFv(ValMatrix*) {}
 
 int GameMode::DrawIntro(int p) { return 0; }
 

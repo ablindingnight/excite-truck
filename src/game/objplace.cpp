@@ -9,6 +9,8 @@
 #include <string.h>
 #include "game/common.h"
 #include "game/random.h"
+#include "game/rvec.h"
+#include "game/vec3_inl.h"
 
 #include "game/tedash.h"
 #include "game/world.h"
@@ -18,9 +20,8 @@
 #include "game/log.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
-#include "game/arrayref.h"
 #include "game/mathutil.h"
-#include "game/safedelete.h"
+#include "game/blockalloc.h"
 #include <math.h>
 
 extern "C" {
@@ -28,9 +29,9 @@ void* LoadModelInfo(const char* name);  // load a model
 void ReleaseModelInfo(void* model);
 const char* GetImageRefName(void* image_ref);  // texture name
 s32 fn_802B110C(s32 (*load)(const char*), const char* name);
-void CalculateBillboardFrame(PlainValMatrix* billboard_frame);                  // camera facing matrix
+void CalculateBillboardFrame(ValMatrix* billboard_frame);                  // camera facing matrix
 void BeginGroundModelBatch(void* info, s32 tex);
-void DrawGroundModel(void* info, const void* xf, f32 scale);
+void DrawGroundModel(void* info, const ValMatrix* xf, f32 scale);
 void EndGroundModelBatch(void);
 }
 
@@ -43,81 +44,38 @@ namespace {
 
 // One queued instance.
 struct ObjLoc {
-    ObjLoc(void);
     u16 kind;   // offset 0x0: rotation index
-    ValVec3 pos;   // offset 0x4
+    RVec3 pos;  // offset 0x4
     f32 scale;  // offset 0x10
 };
 
-struct ObjBlock {
-    ObjBlock(void);
-    ~ObjBlock(void);
-    void Init(ObjLoc* storage, int n) {
-        data = storage;
-        cap = n;
-        count = 0;
-    }
-    bool CanAdd(void) const { return count + 1 <= cap; }
-    ObjLoc* Alloc(void) {
-        ObjLoc* p = &data[count];
-        count++;
-        return p;
-    }
-    ObjLoc* data;    // offset 0x0
-    s32 count;       // offset 0x4
-    s32 cap;         // offset 0x8
-    ObjBlock* next;  // offset 0xC
-};
-
-// A heap-backed ArrayRef. The base's destructor matters to the constructor too: it puts `this` into the constructor's
-// destroy-base cleanup action, so the inlined constructor works on its own copy of the pointer (form unproven).
-template <class T>
-struct DynVec : ArrayRef<T> {
-    DynVec(int n, const char* tag = "dsa_buf") : ArrayRef<T>(new (tag) T[n], n) { buf = this->data; }
-    ~DynVec(void) { delete[] buf; }
-    bool CanAdd(void) const { return this->count + 1 <= this->cap; }
-    T* buf;  // offset 0xC
-};
-
+// The placer lists: a FixedSimpleArray whose Push(), Count() and At() are kept out of line. Retail calls them inside the
+// MatPlacer constructor and DrawSetPlacer, as if both were over the inline limit; with the shared class ours come out
+// about 47 short of it (REPORT_R5P2.md, objplace).
 template <class T, int N>
-struct InlineVec {
-    InlineVec(void) {
-        data = buf;
-        cap = N;
-        count = 0;
-    }
-    ~InlineVec(void) {
-        if (this) {
-            data = 0;
-            count = 0;
-            cap = 0;
-        }
-    }
+struct InlineVec : SimpleArray<T> {
+    InlineVec(void) : SimpleArray<T>(buf, N) {}
     T* Push(const T& v);
-    T& Next(void) { return data[count++]; }
     int Count(void);
     T* At(int i);
-    T* data;    // offset 0x0
-    s32 count;  // offset 0x4
-    s32 cap;    // offset 0x8
-    T buf[N];   // offset 0xC
+    T buf[N];  // offset 0xC
 };
 
 template <class T, int N>
 T* InlineVec<T, N>::Push(const T& v) {
-    T* p = &data[count++];
+    T* p = this->Add();
     *p = v;
     return p;
 }
 
 template <class T, int N>
 int InlineVec<T, N>::Count(void) {
-    return count;
+    return this->count;
 }
 
 template <class T, int N>
 T* InlineVec<T, N>::At(int i) {
-    return &data[i];
+    return &this->data[i];
 }
 
 static inline void Iota(s32* a, u32 n) {
@@ -145,27 +103,10 @@ void Shuffle(T* a, int n) {
 
 }  // namespace
 
-template <class T, int N>
-struct ObjBlockAlloc {
-    ObjBlockAlloc(void) : blocks(0x60) {
-        pool = new ("buffer_list[]") T[blocks.cap << 6];
-        for (int i = 0; i < blocks.cap; i++) {
-            T* p = &pool[i * N];
-            ObjBlock* b = &blocks.data[blocks.count++];
-            b->data = p;
-            b->cap = N;
-            b->count = 0;
-        }
-        blocks.count = 0;
-    }
-    ~ObjBlockAlloc(void) { SafeDeleteArray(pool); }
-    T* pool;                  // offset 0x0
-    DynVec<ObjBlock> blocks;  // offset 0x4
-};
-
 namespace {
 
-typedef ObjBlockAlloc<ObjLoc, 0x40> ObjAllocator;
+typedef BlockAllocator<ObjLoc, 64> ObjAllocator;
+typedef BlockList<ObjLoc, 64> ObjList;
 
 struct ObjModel {
     ObjModel(void) { tex = -2; }
@@ -184,6 +125,8 @@ struct ObjModel {
     s32 tex;      // offset 0x8
 };
 
+// A placed object's scaled rotation. Nine plain floats, not a Mat3: with Mat3 rows the scaled fill (InstallScaledPlacerRotation)
+// comes out different in both its users (52 and 38 rows; 10 forms, 2026-12-15).
 struct ObjRot {
     f32 m[9];   // offset 0x0
     f32 scale;  // offset 0x24
@@ -192,18 +135,13 @@ struct ObjRot {
 // The rotation part of an ObjRot as three rows (copied row by row).
 typedef Mat3 ObjRows;
 
-struct ObjList {
-    ObjBlock* head;  // offset 0x0
-    ObjBlock* tail;  // offset 0x4
-};
-
 struct ObjectPlacer {
     ObjectPlacer(ValueNode* node);
     ~ObjectPlacer(void) { SafeDelete(model); }
 
     void InitializeFromConfig(ValueNode* node);
     void Spin(void);
-    void Draw(PlainValMatrix* x);
+    void Draw(ValMatrix* x);
     s32 weight;        // offset 0x0
     u8 facing;         // offset 0x4
     f32 sway;          // offset 0x8
@@ -218,7 +156,7 @@ struct ObjectPlacer {
 
 struct ObjTweak;
 struct MatPlacer {
-    void GetTweakers(InlineVec<ObjTweak, 1>* out, u8** clumpyOut);
+    void GetTweakers(FixedSimpleArray<ObjTweak, 1>* out, u8** clumpyOut);
     MatPlacer(ValueNode* node, int index);
     ~MatPlacer(void) {
         for (int k = 0; k < placers.count; k++) {
@@ -281,7 +219,7 @@ u32 gGroundObjectTriangleCount;  // triangles drawn
 u32 gGroundObjectsDrawn;  // objects drawn
 s32 gObjectsDropped;  // instances dropped
 ObjAllocator* gObjLocAllocator;
-InlineVec<SetPlacer*, 16> gSetPlacers;
+FixedSimpleArray<SetPlacer*, 16> gSetPlacers;
 
 extern "C" {
 
@@ -306,25 +244,10 @@ bool IsObjectValueNode(ValueNode* node) { return strcasecmp("object", node->GetN
 void InitGroundObjects(void) {
     AddTedashStat("gobjects", &gGroundObjectsDrawn);
     AddTedashStat("gobject-tris", &gGroundObjectTriangleCount);
-    gObjLocAllocator = new ("objloc-allocator") ObjAllocator;
+    gObjLocAllocator = new ("objloc-allocator") ObjAllocator(0x60);
 }
 
 }  // extern "C"
-
-ObjLoc::ObjLoc(void) {}
-
-ObjBlock::~ObjBlock(void) {
-    if (this) {
-        data = 0;
-        count = 0;
-        cap = 0;
-    }
-}
-ObjBlock::ObjBlock(void) {
-    data = 0;
-    cap = 0;
-    count = 0;
-}
 
 extern "C" {
 
@@ -350,11 +273,11 @@ inline NodeSetPlacer::NodeSetPlacer(ValueNode* node) {
 }
 
 void AddSetPlacer(ValueNode* node) {
-    if (gSetPlacers.count + 1 > gSetPlacers.cap) {
+    if (!gSetPlacers.HasRoom()) {
         return;
     }
     SetPlacer* set = new ("umat-DLO-SetPlacer") NodeSetPlacer(node);
-    gSetPlacers.Next() = set;
+    *gSetPlacers.Add() = set;
 }
 
 }  // extern "C"
@@ -493,8 +416,7 @@ inline ObjModel::ObjModel(ValueNode* source) {
 }
 
 inline void ObjectPlacer::InitializeFromConfig(ValueNode* node) {
-    list.tail = 0;
-    list.head = 0;
+    list.Clear();
     weight = node->GetInt("weight", 1);
     name = node->GetValue("model");
     sway = node->GetFloat("sway_radius", 0.0f);
@@ -565,8 +487,8 @@ void DrawSetPlacer(SetPlacer* set) {
 
 }  // extern "C"
 
-inline void ObjectPlacer::Draw(PlainValMatrix* x) {
-    ObjBlock* b;
+inline void ObjectPlacer::Draw(ValMatrix* x) {
+    Block<ObjLoc>* b;
     b = this->list.head;
     if (!b) {
         return;
@@ -576,12 +498,12 @@ inline void ObjectPlacer::Draw(PlainValMatrix* x) {
         this->respin = 0;
     }
     if (this->facing) {
-        PlainValMatrix face;
+        ValMatrix face;
         CalculateBillboardFrame(&face);
         ObjRot* r = this->rots;
         for (int k = 0; k < 16; k++, r++) {
             f32* d = r->m;
-            const f32* f = (const f32*)&face.basis;
+            const f32* f = &face.rot.x.x;
             for (int j = 0; j < 3; j++, d += 3, f += 3) {
                 f32 s = r->scale;
                 d[0] = f[0] * s;
@@ -593,8 +515,8 @@ inline void ObjectPlacer::Draw(PlainValMatrix* x) {
         f32 t = GetWorldTime();
         ObjRot* r = this->rots;
         for (int k = 0; k < sizeof(this->rots) / sizeof(this->rots[0]); k++, r++) {
-            r->m[3] = this->sway * (f32)sin((f32)fmod(3.1415927f * k / 5.0f + t, 6.2831855f));
-            r->m[5] = this->sway * (f32)cos((f32)fmod(3.1415927f * k / 5.0f + (2.0f * t), 6.2831855f));
+            r->m[3] = this->sway * sinf(fmodf(3.1415927f * k / 5.0f + t, 6.2831855f));
+            r->m[5] = this->sway * cosf(fmodf(3.1415927f * k / 5.0f + (2.0f * t), 6.2831855f));
         }
     }
     BeginTexturedDrawWorld(GetSwlMapTexture());
@@ -603,10 +525,10 @@ inline void ObjectPlacer::Draw(PlainValMatrix* x) {
         int n = b->count;
         for (int k = 0; k < n; k++) {
             ObjLoc* l = &b->data[k];
-            x->origin.x = l->pos.x;
-            x->origin.y = l->pos.y;
-            x->origin.z = l->pos.z;
-            x->basis = *(const ObjRows*)this->rots[l->kind & 15].m;
+            x->pos.x = l->pos.x;
+            x->pos.y = l->pos.y;
+            x->pos.z = l->pos.z;
+            x->rot = *(const ObjRows*)this->rots[l->kind & 15].m;
             DrawGroundModel(this->model->info, x, l->scale);
         }
         b = b->next;
@@ -619,14 +541,14 @@ template int InlineVec<MatPlacer*, 6>::Count(void);
 
 void MatPlacer::Draw(void) {
     for (int i = 0; i < placers.count; i++) {
-        PlainValMatrix x;
+        ValMatrix x;
         placers.data[i]->Draw(&x);
     }
 }
 
 template MatPlacer** InlineVec<MatPlacer*, 6>::At(int);
 
-inline void MatPlacer::GetTweakers(InlineVec<ObjTweak, 1>* out, u8** clumpyOut) {
+inline void MatPlacer::GetTweakers(FixedSimpleArray<ObjTweak, 1>* out, u8** clumpyOut) {
     if (out) {
         for (int k = 0; k < placers.count && out->count + 1 <= out->cap; k++) {
             ObjectPlacer* p = placers.data[k];
@@ -642,7 +564,7 @@ inline void MatPlacer::GetTweakers(InlineVec<ObjTweak, 1>* out, u8** clumpyOut) 
 }
 
 extern "C" {
-void ExtractTweakersFromLayer(InlineVec<ObjTweak, 1>* out, u8** clumpy, InlineVec<MatPlacer*, 6>* set, int layer) {
+void ExtractTweakersFromLayer(FixedSimpleArray<ObjTweak, 1>* out, u8** clumpy, InlineVec<MatPlacer*, 6>* set, int layer) {
     if (layer >= 0 && layer < set->count) {
         set->data[layer]->GetTweakers(out, clumpy);
     } else {
@@ -659,53 +581,14 @@ void UpdateSetPlacer(SetPlacer* placer) {
 
 }  // extern "C"
 
-// A scratch list on the stack.
-template <class T, int N>
-struct LocalVec {
-    LocalVec(void) {
-        data = buf;
-        cap = N;
-        count = 0;
-    }
-    ~LocalVec(void) {
-        data = 0;
-        count = 0;
-        cap = 0;
-    }
-    void Push(const T& v) {
-        T* p = &data[count++];
-        *p = v;
-    }
-    int Find(const T& v) const {
-        for (int i = 0; i < count; i++) {
-            if (data[i] == v) {
-                return i;
-            }
-        }
-        return -1;
-    }
-    void RemoveAt(int i) {
-        if (i >= 0 && i < count) {
-            if (i != count - 1) {
-                data[i] = data[count - 1];
-            }
-            count--;
-        }
-    }
-    T* data;    // offset 0x0
-    s32 count;  // offset 0x4
-    s32 cap;    // offset 0x8
-    T buf[N];   // offset 0xC
-};
-
 // Rebuilds the slots; if clumping did not change, objects that stay keep their old slots.
 void MatPlacer::Update(void) {
     if (wasClumpy != clumpy) {
         Rebuild();
     } else {
         ObjectPlacer* old[128];
-        LocalVec<ObjectPlacer*, 128> removed;
-        LocalVec<ObjectPlacer*, 128> added;
+        FixedSimpleArray<ObjectPlacer*, 128> removed;
+        FixedSimpleArray<ObjectPlacer*, 128> added;
         memcpy(old, slots, sizeof(slots));
         Rebuild();
         for (int k = 0; k < 128; k++) {
@@ -755,30 +638,7 @@ ObjList* GetPlacedObjectList(InlineVec<MatPlacer*, 6>* set, u16 id, int layer) {
 }
 
 void QueueObjLoc(ObjList* list, const ValVec3* pos, u16 kind, f32 scale) {
-    ObjAllocator* a = gObjLocAllocator;
-    ObjLoc* l = 0;
-    ObjBlock* tail = list->tail;
-    if (!tail || !tail->CanAdd()) {
-        ObjBlock* b = 0;
-        if (a->blocks.CanAdd()) {
-            b = &a->blocks.data[a->blocks.count++];
-            b->count = 0;
-            b->next = 0;
-        }
-        if (b) {
-            if (!list->head) {
-                list->head = b;
-            }
-            if (list->tail) {
-                list->tail->next = b;
-            }
-            list->tail = b;
-            b->next = 0;
-            l = list->tail->Alloc();
-        }
-    } else {
-        l = tail->Alloc();
-    }
+    ObjLoc* l = list->Add(gObjLocAllocator);
     if (l) {
         l->pos = *pos;
         l->kind = kind;
@@ -791,4 +651,4 @@ void QueueObjLoc(ObjList* list, const ValVec3* pos, u16 kind, f32 scale) {
 }  // extern "C"
 
 
-extern "C" int GetGroundObjectLayerCount(InlineVec<SetPlacer*, 16>* v) { return v->count; }
+extern "C" int GetGroundObjectLayerCount(FixedSimpleArray<SetPlacer*, 16>* v) { return v->count; }

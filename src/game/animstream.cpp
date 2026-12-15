@@ -5,6 +5,8 @@
 // Talks to: res (resources), boneset and model (applying the pose).
 #include <string.h>
 #include "game/common.h"
+#include "game/bonepose.h"
+#include "game/rvec4.h"
 #include "game/res.h"
 #include "game/model.h"
 #include "game/log.h"
@@ -18,15 +20,11 @@
 
 void* operator new(size_t size, const char* tag);
 
-struct AQuat {
-    AQuat(void) {}
-    f32 x, y, z, w;
-};
 
 // One bone's interpolation state (0x28).
 struct BoneKey {
-    AQuat q0;  // offset 0x0
-    AQuat q1;  // offset 0x10
+    RVec4 q0;  // offset 0x0
+    RVec4 q1;  // offset 0x10
     f32 t0;    // offset 0x20
     f32 t1;    // offset 0x24
 };
@@ -35,7 +33,7 @@ struct BoneKey {
 struct AnimKey {
     s32 bone;  // offset 0x0
     f32 t;     // offset 0x4
-    AQuat q;   // offset 0x8
+    RVec4 q;   // offset 0x8
 };
 
 struct PackedKey {
@@ -55,7 +53,7 @@ struct AnimRes {
 
 struct AnimInst {
     s32 model;            // offset 0x0
-    void* skel;           // offset 0x4
+    BoneSet* skel;         // offset 0x4
     s32 numBones;         // offset 0x8
     u8 loop;              // offset 0xC
     u8 streaming;         // offset 0xD
@@ -66,7 +64,7 @@ struct AnimInst {
     AnimKey cur;          // offset 0x20
     f32 time;             // offset 0x38
     BoneKey bones[32];    // offset 0x3C
-    AQuat pose[32];       // offset 0x53C
+    RVec4 pose[32];       // offset 0x53C
 };
 
 extern "C" {
@@ -76,11 +74,9 @@ int OpenStreamBuf(void* b, const char* name, u32 type, u32* version);
 s32 GetStreamBufPosition(void* b);
 void UpdateStreamBuf(void* b);
 int ReadStreamBuf(void* b, void* dst, u32 n);
-void* GetModelBoneSet(s32 model);
+BoneSet* GetModelBoneSet(s32 model);
 void fn_801E598C(void* skel);
 s32 GetBoneCount(void* skel);
-s32 ComputeBoneTransforms(void* skel, const AQuat* pose, s32 n, ValMatrix* out);
-void DrawModelMasked(s32 model, const ValMatrix* mtx, s32 a, int b);
 }
 
 #define AMIN(a, b) ((a) < (b) ? (a) : (b))
@@ -126,7 +122,7 @@ void FreeAnimStreamBuffers(void) {
 
 AnimInst* CreateAnimationInstance(const char* name, int streaming, int flags) {
     s32 model = mrModelLoad(name, flags, 0);
-    void* skel = GetModelBoneSet(model);
+    BoneSet* skel = GetModelBoneSet(model);
     if (!skel) {
         GamePanic("anim: %s has no bone set", name);
     }
@@ -157,7 +153,7 @@ AnimInst* CreateAnimationInstance(const char* name, int streaming, int flags) {
         bone_key->q1.w = 1.0f;
         bone_key->t1 = 0.0f;
         bone_key->t0 = 0.0f;
-        AQuat* p = &a->pose[i];
+        RVec4* p = &a->pose[i];
         p->x = 0.0f;
         p->y = 0.0f;
         p->z = 0.0f;

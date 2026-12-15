@@ -5,6 +5,8 @@
 #include <string.h>
 #include <stddef.h>
 #include "game/common.h"
+#include "game/model.h"
+#include "game/mrender.h"
 #include "game/uiapi.h"
 #include "game/keybd.h"
 #include "game/gtime.h"
@@ -15,6 +17,7 @@
 #include "game/halfblack.h"
 #include "game/strcopy.h"
 #include "game/mathutil.h"
+#include "game/vecmul.h"
 #include "game/rvec.h"
 #include "game/menucustomview.h"
 #include "game/window.h"
@@ -31,11 +34,9 @@
 #include <math.h>
 #include "game/clamp01.h"
 #include "game/round.h"
-typedef Vec3 RotationVec;typedef Mat3 RotationMatrix;
 void* GetBlinkerArt(long i);  // uiapi.cpp
 // Saves the viewport and sets a new one; the destructor restores it (mrender.cpp).
 #include "game/viewport.h"
-static inline void SetMat3Row(Mat3* m,int row,float x,float y,float z){(&m->x)[row].Set(x,y,z);}
 
 struct RotatingChoiceDescriptorNew;
 static inline float MapScopeNew(float screen,float value,float span){float fraction=InvLerp(0.0f,span,value);fraction=MinF(1.0f,fraction);fraction=MaxF(fraction,0.0f);return Lerp(0.0f,screen,fraction);}
@@ -273,13 +274,10 @@ extern "C" {
 void InitializeArtWidget(UIWidget*,int,const char*,int,int,int,bool);
 }
 
-typedef UIXform ChoicePoseNew;
 struct RotatingChoiceDescriptorNew {u32 first;int flags,x,y,width,height,kind;float scale;char name[0x64];u32 option84,gap88,gap8c,option90,option94,gap98,gap9c,gapa0;float rx,ry,rz;};
-static inline float ChoiceDotContractNew(float x,float y,float z,float a,float b,float c){return z*c+(x*a+y*b);}
-static inline void ChoiceTransformVectorNew(const RotationMatrix* matrix,const Vec* input,RotationVec* out){const float (*m)[3]=(const float (*)[3])matrix;if(out==input){float first,second,third;first=ChoiceDotContractNew(input->x,input->y,input->z,m[0][0],m[1][0],m[2][0]);second=ChoiceDotContractNew(input->x,input->y,input->z,m[0][1],m[1][1],m[2][1]);third=ChoiceDotContractNew(input->x,input->y,input->z,m[0][2],m[1][2],m[2][2]);out->x=first;out->y=second;out->z=third;}else{out->x=ChoiceDotContractNew(input->x,input->y,input->z,m[0][0],m[1][0],m[2][0]);out->y=ChoiceDotContractNew(input->x,input->y,input->z,m[0][1],m[1][1],m[2][1]);out->z=ChoiceDotContractNew(input->x,input->y,input->z,m[0][2],m[1][2],m[2][2]);}}
 
 extern "C" {
-static inline void ChoiceApplyOffsetNew(ChoicePoseNew* pose,const Vec* input){RotationVec translated;ChoiceTransformVectorNew(&pose->basis,input,&translated);pose->translation.x+=translated.x;pose->translation.y+=translated.y;pose->translation.z+=translated.z;}
+static inline void ChoiceApplyOffsetNew(ValMatrix* pose,const Vec* input){Vec3 translated;MulVecM(&translated,input,pose->rot);pose->pos.x+=translated.x;pose->pos.y+=translated.y;pose->pos.z+=translated.z;}
 }
 
 extern "C" {
@@ -325,14 +323,10 @@ static inline float PaletteFractionObservedNew(float current,float low,float hig
 static inline void PaletteFillCenters391(float* out,float origin,float height){out[0]=origin+(4.0f)*height;out[1]=origin+(3.0f)*height;out[2]=origin+(2.0f)*height;out[3]=origin+height;out[4]=origin;out[5]=origin-height;out[6]=origin-(2.0f)*height;out[7]=origin-(3.0f)*height;out[8]=origin-(4.0f)*height;}
 
 
-typedef struct TimedImageFields {char base[0x244];float x,y,width,height;int textureHandle;float blendDuration,lastUpdateTime;UIContext* pose;unsigned char blendIncreasing;char unknown265[3];float blend,rotationAngle;unsigned char rotateBackward;} TimedImageFields;
-static inline void TransformTimedImageVector(const UIContext* pose,const RotationVec* transformInput,RotationVec* out){ChoiceTransformVectorNew(&pose->xf.basis,transformInput,out);}
-struct TimedImageInputVector:RotationVec{inline TimedImageInputVector(int screenWidth,int screenHeight){z=(0.0f);x=(float)-screenWidth/2.0f;y=(float)-screenHeight/2.0f;} inline void SetZYX(float zValue,float yValue,float xValue){z=zValue;x=xValue;y=yValue;}};typedef char TimedImageInputVectorSize12[sizeof(TimedImageInputVector)==12?1:-1];
 
 void DrawTabFrame(gArtSet*,float,float,float,float);
 void UpdateViewportDimensions(UIWidget*,float);
 }
-struct ModelFitMatrixNew {RotationMatrix basis;RotationVec translation;};
 struct ModelAxisRangeNew {
  float minimum, maximum;
  inline float Span() const { return maximum - minimum; }
@@ -342,20 +336,7 @@ struct ModelFitBoundsNew {
  ModelAxisRangeNew x, y, z;
  inline float RadiusNew() const;
 };
-extern "C" {ModelFitMatrixNew* GetCameraMatrix();void GetModelBox(int,ModelFitBoundsNew*);void GetProjectionParams(float*,float*,float*,float*);
-}
-static inline void ModelFitTransformNew(RotationVec* out,const ModelFitMatrixNew* mm,const RotationVec* v){
- const float (*mrow)[3]=(const float (*)[3])&mm->basis;
- if(out==v){
-  float x=Dot3(v->x,mrow[0][0],v->y,mrow[1][0],v->z,mrow[2][0]);
-  float y=Dot3(v->x,mrow[0][1],v->y,mrow[1][1],v->z,mrow[2][1]);
-  float z=Dot3(v->x,mrow[0][2],v->y,mrow[1][2],v->z,mrow[2][2]);
-  out->x=x;out->y=y;out->z=z;
- }else{
-  out->x=Dot3(v->x,mrow[0][0],v->y,mrow[1][0],v->z,mrow[2][0]);
-  out->y=Dot3(v->x,mrow[0][1],v->y,mrow[1][1],v->z,mrow[2][1]);
-  out->z=Dot3(v->x,mrow[0][2],v->y,mrow[1][2],v->z,mrow[2][2]);
- }
+extern "C" {void GetProjectionParams(float*,float*,float*,float*);
 }
 inline float ModelFitBoundsNew::RadiusNew() const {
  float dy = y.Span();
@@ -384,14 +365,10 @@ int FindNearestCharacterIndex(int,const char*,int,int);extern const u32 gColorYe
 }
 
 
-extern "C" {
-void DrawWholeModel(int,void*);
-}
 
 
 extern "C" {
 void UpdateViewportDimensions(UIWidget*,float);
-void ClearRenderScreen(int);
 }
 
 
@@ -437,7 +414,7 @@ struct MenuRowPrefix {void* handle;char rest[32];};
 struct MenuSelectionPrefix {char base[0x244];MenuRowPrefix* rows;unsigned char active;char pad249[3];int row,column;};
 extern "C" {
 
-void gxForgetTexture(int);void mrModelUnload(int);int ResourceExists(const char*);int mrModelLoad(const char*,int,int);MenuRecord* GetTableEntry(void*,int);
+void gxForgetTexture(int);int ResourceExists(const char*);MenuRecord* GetTableEntry(void*,int);
 }
 
 struct KeyDetect {char label[24];Binding* binding;};
@@ -536,10 +513,7 @@ public:
         resource=-1;angle=(0.0f);speed=(0.0f);
         if(ResourceExists(desc->name))resource=mrModelLoad(desc->name,0,0);
         if(desc->field9c)speed=(6.2831855f)/(float)(u32)desc->field9c;
-        float* m=(float*)&matrix;
-        m[0]=(1.0f);m[1]=(0.0f);m[2]=(0.0f);m[3]=(0.0f);
-        m[4]=(1.0f);m[5]=(0.0f);m[6]=(0.0f);m[7]=(0.0f);
-        m[8]=(1.0f);m[9]=(0.0f);m[10]=(0.0f);m[11]=(0.0f);
+        matrix.Identity();
     }
     virtual ~ModelView(void) {if(resource!=-1){mrModelUnload(resource);resource=-1;}}
     virtual void Load(const char* name) {if(resource!=-1){mrModelUnload(resource);resource=-1;}if(ResourceExists(name))resource=mrModelLoad(name,0,0);}
@@ -549,12 +523,12 @@ public:
   {
     angle += speed * delta;
     matrix = *GetCameraMatrix();
-    RotationVec center;
-    RotationMatrix tmp;
+    Vec3 center;
+    Mat3 tmp;
     Mat3FromEuler(&tmp, RVec3(0.0f, angle, 0.0f));
-    Mat3Mul(&matrix.basis, &tmp, &matrix.basis);
+    Mat3Mul(&matrix.rot, &tmp, &matrix.rot);
     ModelFitBoundsNew bounds;
-    GetModelBox(resource, &bounds);
+    GetModelBox(resource, &bounds.x.minimum);
     float radius = bounds.RadiusNew();
     float nearPlane;
     float unused;
@@ -567,20 +541,20 @@ public:
     float distance = radius / sine;
     distance = (distance > candidate) ? (distance) : (candidate);
     minimum = (minimum > distance) ? (minimum) : (distance);
-    matrix.translation.z += minimum;
+    matrix.pos.z += minimum;
     center.z = bounds.z.Lerp(0.5f);
     center.y = bounds.y.Lerp(0.5f);
     center.x = bounds.x.Lerp(0.5f);
-    ModelFitTransformNew(&center, &matrix, &center);
-    matrix.translation.x -= center.x;
-    matrix.translation.y -= center.y;
-    matrix.translation.z -= center.z;
+    MulVecM(&center, &center, &matrix.rot);
+    matrix.pos.x -= center.x;
+    matrix.pos.y -= center.y;
+    matrix.pos.z -= center.z;
   }
 }
     virtual void Draw(void) {if(resource!=-1)DrawWholeModel(resource,&matrix);}
 
     int resource;               // 0x4
-    ModelFitMatrixNew matrix;   // 0x8
+    ValMatrix matrix;   // 0x8
     float angle, speed;         // 0x38
 };
 
@@ -1044,10 +1018,10 @@ CustomText::CustomText(int x, int y, const char* label, int* value, int width) :
 CustomText::CustomText(RotatingChoiceDescriptorNew* desc,const char* label,int* value) : StaticText(desc->x,desc->y,label,8,value,desc->width) {mode=(u32)desc->flags>>31;
 UIStyleInputFields spec={};spec.fontName=desc->name;spec.height=desc->scale;spec.alignment_flags=desc->flags;spec.words0C[0]=desc->option90;spec.words0C[1]=desc->option90;spec.words0C[4]=desc->option84;spec.words0C[7]=desc->option94;spec.words0C[8]=desc->option94;spec.on_text_effect=desc->option84;
 int resource=AllocUIStyle(&spec);this->resource=resource;textStyle=resource;UpdateWidgetBounds(this);
-ChoicePoseNew pose;pose.basis.x.x=(1.0f);pose.basis.x.y=(0.0f);pose.basis.x.z=(0.0f);pose.basis.y.x=(0.0f);pose.basis.y.y=(1.0f);pose.basis.y.z=(0.0f);pose.basis.z.x=(0.0f);pose.basis.z.y=(0.0f);pose.basis.z.z=(1.0f);pose.translation.x=(0.0f);pose.translation.y=(0.0f);pose.translation.z=(0.0f);
+ValMatrix pose;pose.Identity();
 Vec input={(float)desc->x-(320.0f),(240.0f)-(float)desc->y,0.0f};ChoiceApplyOffsetNew(&pose,&input);
 float x,y,z;memcpy(&x,&desc->rx,4);memcpy(&y,&desc->ry,4);memcpy(&z,&desc->rz,4);
-if((0.0f)==x&&(0.0f)==y&&(0.0f)==z)this->pose=0;else{Vec rotation={(0.017453292f)*x,(0.017453292f)*y,(0.017453292f)*z};RotationMatrix matrix;Mat3FromEuler(&matrix,*(const RotationVec*)&rotation);Mat3Mul(&pose.basis,&matrix,&pose.basis);input.x=-input.x;input.y=-input.y;ChoiceApplyOffsetNew(&pose,&input);this->pose=CreateUIContext(&pose,(1.0f));}}
+if((0.0f)==x&&(0.0f)==y&&(0.0f)==z)this->pose=0;else{Vec3 rotation;rotation.x=(0.017453292f)*x;rotation.y=(0.017453292f)*y;rotation.z=(0.017453292f)*z;Mat3 matrix;Mat3FromEuler(&matrix,rotation);Mat3Mul(&pose.rot,&matrix,&pose.rot);input.x=-input.x;input.y=-input.y;ChoiceApplyOffsetNew(&pose,&input);this->pose=CreateUIContext(&pose,(1.0f));}}
 CustomText::~CustomText(void) {if(pose){DeleteUIContext(pose);pose=0;}ReleaseUIStyleRecord(resource);}
 void CustomText::Slot28(void) {FullDrawStatePrefix scope;/* The context stack retains this record through drawing and pop. */if(pose){const UIContext* context=GetTopUIContext();CombineUIContexts(&scope,pose,context);AppendNodeToUIList(&scope);}UILabel::Slot28();if(pose)PopUIContext();}
 Column::Column(FormattedChoiceDescriptor* desc, UITable* provider, int column) : UIWidget((WidgetDesc*)desc) {InitColumnWidget(this,desc->width,desc->height,provider,column,desc->name,desc->font,desc->option90,desc->optiona4,desc->option94,desc->option98,(int)desc->lineHeight,desc->option84);}
@@ -1977,7 +1951,7 @@ void CircleList::Slot28(void) {
     float spacing;
     float scale;
     float pos;
-    RotationMatrix m;
+    Mat3 m;
     float x;
     float y;
     char one[4];
@@ -2001,9 +1975,9 @@ void CircleList::Slot28(void) {
                 dst->xf = src->xf;
                 Vec input = {x, y, 0.0f};
                 ChoiceApplyOffsetNew(&dst->xf, &input);
-                float angleProduct = scale * pos; Vec rotation = {0.0f, 0.0f, angleProduct + base};
-                Mat3FromEuler(&m, *(const RotationVec*)&rotation);
-                Mat3Mul(&dst->xf.basis, &m, &dst->xf.basis);
+                float angleProduct = scale * pos; Vec rotation={0.0f, 0.0f, angleProduct + base};
+                Mat3FromEuler(&m, *(const Vec3*)&rotation);
+                Mat3Mul(&dst->xf.rot, &m, &dst->xf.rot);
                 AppendNodeToUIList(dst);
                 DrawColoredText(one, font, (0.0f), radius, color, 9, (1.0f), (0.0f), (1.0f));
                 PopUIContext();
@@ -2125,7 +2099,7 @@ int FadeButton::Slot6C(int key) {
  int* focus=(int*)this->focus;if(focus&&(int)token!=*focus)return 0;return key==kKeyEnter||(unsigned int)key==kKeyUp||(unsigned int)key==kKeyDown;}
 TextBox::TextBox(int context, WidgetDesc* desc) : UIWidget(desc) {strcpy(text,"");localized=0;switch(desc->fielda0){case 0:localized=1;strcpy(text,"");break;case 1:{int second=RandomIntInRange(1,1,8);int first=RandomIntInRange(1,0x42,0x45);sprintf(text,"Continued on %c%d",first,second);break;}}if(context)this->context=context;else this->context=(int)GetLocalizedString(desc->style);font=gTextGetFont(desc->name);style=desc->style90;flags=desc->flags;scale=desc->scale/(float)GetGTextFontHeight(font);owned=0;asset=0;float x,y,z;memcpy(&x,(const char*)desc+0xa4,4);memcpy(&y,(const char*)desc+0xa8,4);memcpy(&z,(const char*)desc+0xac,4);if(!(FAbs(x)<=__float_epsilon[0]&&FAbs(y)<=__float_epsilon[0]&&FAbs(z)<=__float_epsilon[0]))InitTextBoxRotation(this,x,y,z);}
 TextBox::~TextBox(void) {if(owned)DeleteUIContext(asset);ReleaseGTextFont(font);font=0;context=0;strcpy(text,"");}
-void InitTextBoxRotation(TextBox* self,float x,float y,float z){self->owned=1;self->asset=CreateIdentityUIContext();Vec rotation={DegToRad(x),DegToRad(y),DegToRad(z)};RotationMatrix matrix;RotationMatrix* target=&self->asset->xf.basis;Mat3FromEuler(&matrix,*(const RotationVec*)&rotation);Mat3Mul(target,&matrix,target);}
+void InitTextBoxRotation(TextBox* self,float x,float y,float z){self->owned=1;self->asset=CreateIdentityUIContext();Vec3 rotation;rotation.x=DegToRad(x);rotation.y=DegToRad(y);rotation.z=DegToRad(z);Mat3 matrix;Mat3* target=&self->asset->xf.rot;Mat3FromEuler(&matrix,rotation);Mat3Mul(target,&matrix,target);}
 extern "C" void DrawTextJustified(const char*,GTextFont*,unsigned int,int,float,float,float,float,float,float);
 static inline const char* NextResourceTextGlyphNew(const char* text){const unsigned char* utf8=(const unsigned char*)text;if((*utf8&0xf0)==0xe0)return text+3;if((*utf8&0xe0)==0xc0)return text+2;return text+1;}
 /* Helper name unproven */
@@ -2296,10 +2270,27 @@ void MenuBtn::Slot40(int, int) {if(hovered){if(!callback||callback(context))SetW
 int MenuBtn::Slot64(int key) {if(!focus)return 0;if(token!=*focus)return 0;switch(key){case kKeyEnter:if(!callback||callback(context))SetWidgetWindowResult(reinterpret_cast<int>(context));return 1;case kKeyUp:UpdateWindowMenuSelection(window);UpdateUIPulse(0);return 1;case kKeyDown:UpdateMenuSelection(window);UpdateUIPulse(0);return 1;}return 0;}
 int MenuBtn::Slot6C(int key) {if(focus&&token!=*focus)return 0;return key==kKeyEnter||(unsigned int)key==kKeyUp||(unsigned int)key==kKeyDown;}
 int MenuBtn::Slot88(void) {if(!focus)return 0;int selected=token==*focus;unsigned int state;if(hovered)state=(selected!=0)+2;else state=selected!=0;if(child->Frames()==3&&state==3)state=1;if(!enabled)state=4;return state;}
-RotImage::RotImage(WidgetDesc* desc) : UIWidget(desc) {image=gxGetImage(desc->name);if(!image)DebugPrint("RotImage: couldn't find image %s!",desc->name);asset=CreateIdentityUIContext();CalculateScreenPosition(&x,&y,left,top);height=(float)(bottom-top);width=(float)Slot78();asset->xf.translation.x=x+width/2.0f;asset->xf.translation.y=y-height/2.0f;value=desc->field9c;}
+RotImage::RotImage(WidgetDesc* desc) : UIWidget(desc) {image=gxGetImage(desc->name);if(!image)DebugPrint("RotImage: couldn't find image %s!",desc->name);asset=CreateIdentityUIContext();CalculateScreenPosition(&x,&y,left,top);height=(float)(bottom-top);width=(float)Slot78();asset->xf.pos.x=x+width/2.0f;asset->xf.pos.y=y-height/2.0f;value=desc->field9c;}
 RotImage::~RotImage(void) {if(asset)DeleteUIContext(asset);asset=0;if(image)ReleaseImage(image);image=0;}
 void RotImage::Slot28(void) {
- FullDrawStatePrefix scope;float time=GetElapsedSeconds();UIContext* m=asset;float zero=(0.0f),one=(1.0f);SetMat3Row(&m->xf.basis,0,one,zero,zero);SetMat3Row(&m->xf.basis,1,zero,one,zero);SetMat3Row(&m->xf.basis,2,zero,zero,one);m->xf.translation.Set(zero,zero,zero);RotationVec rotation;rotation.Set(zero, zero, time/(30.0f)*value);RotationMatrix matrix;RotationMatrix* target=&asset->xf.basis;Mat3FromEuler(&matrix,rotation);Mat3Mul(target,&matrix,target);asset->xf.translation.x=x+width/2.0f;asset->xf.translation.y=y-height/2.0f;if(image){CombineUIContexts(&scope,asset,GetTopUIContext());AppendNodeToUIList(&scope);DrawImageWithParams(image,0,-width/2.0f,height/2.0f,(0.0f),width,height);PopUIContext();}}
+    FullDrawStatePrefix scope;
+    float time = GetElapsedSeconds();
+    asset->xf.Identity();
+    Vec3 rotation;
+    rotation.Set(0.0f, 0.0f, time / 30.0f * value);
+    Mat3 matrix;
+    Mat3* target = &asset->xf.rot;
+    Mat3FromEuler(&matrix, rotation);
+    Mat3Mul(target, &matrix, target);
+    asset->xf.pos.x = x + width / 2.0f;
+    asset->xf.pos.y = y - height / 2.0f;
+    if (image) {
+        CombineUIContexts(&scope, asset, GetTopUIContext());
+        AppendNodeToUIList(&scope);
+        DrawImageWithParams(image, 0, -width / 2.0f, height / 2.0f, 0.0f, width, height);
+        PopUIContext();
+    }
+}
 ControlButton::ControlButton(WidgetDesc* desc) : UIWidget(desc) {
  height=(float)(bottom-top);width=(float)Slot78();
  mode=desc->field9c;if(!(mode>=0&&mode<=15))DebugPrint("Invalid type for ControlButtonImg! %d",mode);
@@ -2315,7 +2306,7 @@ ControlButton::ControlButton(WidgetDesc* desc) : UIWidget(desc) {
 ControlButton::~ControlButton(void) {if(owned)DeleteUIContext(matrix);if(image)gArtForget(image);image=0;}
 void ControlButton::Slot28(void) {
  FullDrawStatePrefix scope;/* The context stack retains this record through drawing and pop. */if(owned){const UIContext* context=GetTopUIContext();CombineUIContexts(&scope,matrix,context);AppendNodeToUIList(&scope);}CalculateScreenPosition(&x,&y,left,top);if(image&&mode>=0&&mode<15)DrawArtPictureRect(image, x, y, (0.0f), width, height, mode, 0xffffffffu);if(owned)PopUIContext();}
-void SetAssetRotation(ControlButton* self,float x,float y,float z){self->owned=1;self->matrix=CreateIdentityUIContext();Vec rotation={DegToRad(x),DegToRad(y),DegToRad(z)};RotationMatrix matrix;RotationMatrix* target=&self->matrix->xf.basis;Mat3FromEuler(&matrix,*(const RotationVec*)&rotation);Mat3Mul(target,&matrix,target);}
+void SetAssetRotation(ControlButton* self,float x,float y,float z){self->owned=1;self->matrix=CreateIdentityUIContext();Vec3 rotation;rotation.x=DegToRad(x);rotation.y=DegToRad(y);rotation.z=DegToRad(z);Mat3 matrix;Mat3* target=&self->matrix->xf.rot;Mat3FromEuler(&matrix,rotation);Mat3Mul(target,&matrix,target);}
 ColorBackground::ColorBackground(WidgetDesc* desc) : UIWidget(desc) {
  CalculateScreenPosition(&x,&y,left,top);height=(float)(bottom-top);width=(float)Slot78();
  const char* name=desc->name;texture=-1;if(name)texture=LoadTextureByName(name,0);
@@ -2324,85 +2315,54 @@ ColorBackground::ColorBackground(WidgetDesc* desc) : UIWidget(desc) {
  if(*(int*)((char*)desc+0xb0))reverse=1;else reverse=0;}
 ColorBackground::~ColorBackground(void) {DeleteUIContext(asset);if(texture!=-2&&texture!=-1)gxForgetTexture(texture);texture=-1;}
 void ColorBackground::Slot28(void) {
-    UIWidget* source = this;
-    TimedImageFields* image = (TimedImageFields*)source;
-    RotationMatrix rotationMatrix;
-    UIContext *resetPose;
-    UIContext *firstPose;
-    UIContext *rotationPose;
-    UIContext *secondPose;
-    int textureHandle;
-
-    float blendStep;
-    float increasedBlend;
-    float decreasedBlend;
-    float now;
-
-    now = GetElapsedSeconds();
-    textureHandle = image->textureHandle;
-    if ((textureHandle != -2) && (textureHandle != -1)) {
-        blendStep = (now - image->lastUpdateTime) / image->blendDuration;
-        if ((int) image->blendIncreasing != 0) {
-            increasedBlend = image->blend + blendStep;
-            image->blend = increasedBlend;
-            if (increasedBlend > (1.0f)) {
-                image->blend = (1.0f);
-                image->blendIncreasing = 0;
+    float now = GetElapsedSeconds();
+    if (texture != -2 && texture != -1) {
+        float step = (now - stamp) / rate;
+        if (increasing) {
+            blend += step;
+            if (blend > 1.0f) {
+                blend = 1.0f;
+                increasing = 0;
             }
         } else {
-            decreasedBlend = image->blend - blendStep;
-            image->blend = decreasedBlend;
-            if (decreasedBlend < (0.0f)) {
-                image->blend = (0.0f);
-                image->blendIncreasing = 1;
+            blend -= step;
+            if (blend < 0.0f) {
+                blend = 0.0f;
+                increasing = 1;
             }
         }
-        resetPose = image->pose;
-        resetPose->xf.basis.x.x = (1.0f);
-        resetPose->xf.basis.x.y = (0.0f);
-        resetPose->xf.basis.x.z = (0.0f);
-        resetPose->xf.basis.y.x = (0.0f);
-        resetPose->xf.basis.y.y = (1.0f);
-        resetPose->xf.basis.y.z = (0.0f);
-        resetPose->xf.basis.z.x = (0.0f);
-        resetPose->xf.basis.z.y = (0.0f);
-        resetPose->xf.basis.z.z = (1.0f);
-        resetPose->xf.translation.x = (0.0f);
-        resetPose->xf.translation.y = (0.0f);
-        resetPose->xf.translation.z = (0.0f);
-        TimedImageInputVector transformInput(gLayoutWidth,gLayoutHeight);
-        RotationVec translatedBeforeRotation,translatedAfterRotation;
-        firstPose = image->pose;
-        TransformTimedImageVector(firstPose,&transformInput,&translatedBeforeRotation);
-        firstPose->xf.translation.x += translatedBeforeRotation.x;
-        firstPose->xf.translation.y += translatedBeforeRotation.y;
-        firstPose->xf.translation.z += translatedBeforeRotation.z;
-        if ((int) image->rotateBackward != 0) {
-            image->rotationAngle -= (now - image->lastUpdateTime) / (30.0f);
+        // Turn the picture about the middle of the screen.
+        asset->xf.Identity();
+        Vec3 v;
+        v.x = -gLayoutWidth / 2.0f;
+        v.y = -gLayoutHeight / 2.0f;
+        v.z = 0.0f;
+        ChoiceApplyOffsetNew(&asset->xf, &v);
+        if (reverse) {
+            angle -= (now - stamp) / 30.0f;
         } else {
-            image->rotationAngle += (now - image->lastUpdateTime) / (25.0f);
+            angle += (now - stamp) / 25.0f;
         }
-        transformInput.x = (0.0f);
-        transformInput.y = (0.0f);
-        transformInput.z = image->rotationAngle;
-        rotationPose = image->pose;
-        Mat3FromEuler(&rotationMatrix, transformInput);
-        Mat3Mul(&rotationPose->xf.basis, &rotationMatrix, &rotationPose->xf.basis);
-        transformInput.SetZYX((0.0f),(float)gLayoutHeight/2.0f,(float)gLayoutWidth/2.0f);
-        secondPose = image->pose;
-        TransformTimedImageVector(secondPose,&transformInput,&translatedAfterRotation);
-        secondPose->xf.translation.x += translatedAfterRotation.x;
-        secondPose->xf.translation.y += translatedAfterRotation.y;
-        secondPose->xf.translation.z += translatedAfterRotation.z;
-        image->pose->alpha = (0.3f) + ((0.7f) * image->blend);
-        AppendNodeToUIList(image->pose);
-        DrawTexturedQuad(image->x, image->y, image->width, image->height, image->textureHandle, (0.0f), (0.0f), (1.0f), (1.0f), -1U);
-        DrawTexturedQuad(image->x - (float) gLayoutWidth, image->y, image->width, image->height, image->textureHandle, (0.0f), (0.0f), (1.0f), (1.0f), -1U);
-        DrawTexturedQuad(image->x, image->y - ((30.0f) + (float) gLayoutHeight), image->width, image->height, image->textureHandle, (0.0f), (0.0f), (1.0f), (1.0f), -1U);
-        DrawTexturedQuad(image->x - (float) gLayoutWidth, image->y - ((30.0f) + (float) gLayoutHeight), image->width, image->height, image->textureHandle, (0.0f), (0.0f), (1.0f), (1.0f), -1U);
+        v.x = 0.0f;
+        v.y = 0.0f;
+        v.z = angle;
+        Mat3 rotation;
+        Mat3* m = &asset->xf.rot;
+        Mat3FromEuler(&rotation, v);
+        Mat3Mul(m, &rotation, m);
+        v.x = gLayoutWidth / 2.0f;
+        v.y = gLayoutHeight / 2.0f;
+        v.z = 0.0f;
+        ChoiceApplyOffsetNew(&asset->xf, &v);
+        asset->alpha = 0.3f + 0.7f * blend;
+        AppendNodeToUIList(asset);
+        DrawTexturedQuad(x, y, width, height, texture, 0.0f, 0.0f, 1.0f, 1.0f, -1U);
+        DrawTexturedQuad(x - gLayoutWidth, y, width, height, texture, 0.0f, 0.0f, 1.0f, 1.0f, -1U);
+        DrawTexturedQuad(x, y - (30.0f + gLayoutHeight), width, height, texture, 0.0f, 0.0f, 1.0f, 1.0f, -1U);
+        DrawTexturedQuad(x - gLayoutWidth, y - (30.0f + gLayoutHeight), width, height, texture, 0.0f, 0.0f, 1.0f, 1.0f, -1U);
         PopUIContext();
     }
-    image->lastUpdateTime = now;
+    stamp = now;
 }
 void DrawTabBoxBackground(float x,float y,float width,float height){DrawColoredQuad(0x40ffffffu,x,y,x+width,y-height,(0.0f));DrawColoredQuad(0x99000000u,x,y,x+width,y-height,(0.0f));}
 void DrawTabFrame(gArtSet* image,float x,float y,float width,float height){if(image){

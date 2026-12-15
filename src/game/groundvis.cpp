@@ -4,6 +4,8 @@
 // Talks to: gmat, xlobj, objplace, tree, faninfo, mrender.
 #include <revolution/MTX/vec.h>
 #include <string.h>
+#include "game/valmatrix_mul.h"
+#include "game/plainvec.h"
 #include "game/common.h"
 #include "game/gndtex.h"
 #include "game/kernel.h"
@@ -88,7 +90,7 @@ struct GroundBuf {
 
 extern "C" {
 f32 GetHeightfieldHeight(int a, f32 x, f32 z);
-PlainValMatrix* GetViewCamera(s32 a);
+ValMatrix* GetViewCamera(s32 a);
 void DrawStaticObList(void);
 void DrawOneSidedStaticObjects(void);
 void DrawTerChunks(void);
@@ -181,7 +183,7 @@ struct ViewCone {
 
 // The camera as the quadtree walk sees it.
 struct GroundView {
-    PlainValMatrix cam;  // offset 0x0
+    ValMatrix cam;  // offset 0x0
     ViewCone coneV;   // offset 0x30
     ViewCone coneH;   // offset 0x38
     f32 znear;        // offset 0x40
@@ -200,7 +202,7 @@ void FreeU16Array(u16** p);
 // early functions created their literals. Prototypes for what the helpers call follow.
 void AllocGroundWeightTable(int n);
 void FreeU16Array(u16** p);
-void SetGroundCameraQuadrant(const PlainValMatrix* cam);
+void SetGroundCameraQuadrant(const ValMatrix* cam);
 f32 GetHorizontalDistance(const Vec* a, const Vec* b);
 void DrawGroundObjects(void);
 void LoadXLObjects(void);
@@ -235,8 +237,6 @@ void GetGMatVertex(GMat* t, ValVec3* out, int vertex_index);
 void SetFanCellTreeFade(FanCell* cell, s16 lod, f32 blend);
 GroundList* GetSkagBag(s32* used, s16 x, s16 y, s16 size, int lod);
 void LerpVec3(ValVec3* out, const ValVec3* a, const ValVec3* b, f32 t);
-void SubtractVec3(ValVec3* out, const ValVec3* a, const ValVec3* b);
-void AddScaledVec3(ValVec3* out, const ValVec3* a, const ValVec3* b, f32 t);
 void QueueObjLoc(void* list, const ValVec3* pos, u16 kind, f32 scale);
 }
 
@@ -247,19 +247,19 @@ static inline int NodeVisible(const Vec* center, f32 radius, f32 k, f32* dist) {
     f32 padH = 40.0f;
     f32 padV = 18.0f;
     Vec d;
-    d.x = center->x - gGroundView.cam.origin.x;
-    d.y = center->y - gGroundView.cam.origin.y;
-    d.z = center->z - gGroundView.cam.origin.z;
-    f32 depth = PSVECDotProduct(&d, &gGroundView.cam.basis.z);
+    d.x = center->x - gGroundView.cam.pos.x;
+    d.y = center->y - gGroundView.cam.pos.y;
+    d.z = center->z - gGroundView.cam.pos.z;
+    f32 depth = PSVECDotProduct(&d, &gGroundView.cam.rot.z);
     f32 r = radius * k;
     if (depth + r < gGroundView.znear || depth - r > gGroundView.zfar) {
         return 0;
     }
-    f32 ax = AbsD(PSVECDotProduct(&d, &gGroundView.cam.basis.x));
+    f32 ax = AbsD(PSVECDotProduct(&d, &gGroundView.cam.rot.x));
     if (gGroundView.coneV.Holds(ax, depth, padV, radius, k)) {
-        f32 ay = AbsD(PSVECDotProduct(&d, &gGroundView.cam.basis.y));
+        f32 ay = AbsD(PSVECDotProduct(&d, &gGroundView.cam.rot.y));
         if (gGroundView.coneH.Holds(ay, depth, padH, radius, k)) {
-            *dist = GetHorizontalDistance(center, &gGroundView.cam.origin);
+            *dist = GetHorizontalDistance(center, &gGroundView.cam.pos);
             return 1;
         }
     }
@@ -271,8 +271,6 @@ inline s16 GetGroundNodeHalfSize(const GroundNode* n) { return n->size / 2; }
 inline u32 fn_802B0124(const FanCell* c) { return (c->bits >> 23) & 1; }
 
 inline u32 GetFanCellMaterialIndex(const FanCell* c) { return (c->bits >> 6) & 7; }
-
-inline void fn_802B0114(ValVec3* v) {}
 
 inline void GroundCellToWorld(ValVec3* out, int a, s16 x, s16 y) {
     out->x = x * gGroundCellSize;
@@ -354,13 +352,8 @@ static inline void DrawNode(GroundNode* n, FanCell* cell) {
                 bag = GetSkagBag(&used, bx, by, step * 2, GetFanCellMaterialIndex(cell));
     }
     f32 alpha = LerpRange(0.0f, 0.6f, 0.0f, 1.0f, n->scale);
-    ValVec3 corner[5];
-    fn_802B0114(&corner[0]);
-    fn_802B0114(&corner[1]);
-    fn_802B0114(&corner[2]);
-    fn_802B0114(&corner[3]);
-    fn_802B0114(&corner[4]);
-    RVec3* centerp = bag ? (RVec3*)&corner[4] : 0;
+    ValV3 corner[5];
+    RVec3* centerp = bag ? &corner[4] : 0;
 
     RVec3 here;
     GroundCellToWorld(&here, 0, n->x, n->y);
@@ -410,7 +403,7 @@ static inline void DrawNode(GroundNode* n, FanCell* cell) {
                 GetGMatVertex(gGroundMaterial, &corner[i], *first);
                 corner[i].x = gGroundCellSize * (f32)(n->x + (s16)step * startX[i]);
                 corner[i].z = gGroundCellSize * (f32)(n->y + (s16)step * startY[i]);
-                SubtractVec3(&corner[i], &corner[i], &corner[4]);
+                SubtractVec3(&corner[i], corner[i], corner[4]);
             }
         }
         if (*edge_mid == 0xFFFF) {
@@ -486,8 +479,8 @@ static inline void DrawNode(GroundNode* n, FanCell* cell) {
             GroundItem* ground_item = (GroundItem*)GetGroundListItem(bag, j);
             if (ground_item->lists[material_index]) {
                 RVec3 pos;
-                AddScaledVec3(&pos, &corner[4], &corner[ground_item->corner], ground_item->t0);
-                AddScaledVec3(&pos, &pos, &corner[(ground_item->corner + 1) & 3], ground_item->t1);
+                AddScaledVec3(&pos, corner[4], corner[ground_item->corner], ground_item->t0);
+                AddScaledVec3(&pos, pos, corner[(ground_item->corner + 1) & 3], ground_item->t1);
                 if (j < used) {
                     QueueObjLoc(ground_item->lists[material_index], &pos, ground_item->kind, 1.0f);
                 } else {
@@ -518,9 +511,9 @@ void FreeU16Array(u16** p) {
     }
 }
 
-void SetGroundCameraQuadrant(const PlainValMatrix* cam) {
-    f32 x = cam->basis.z.x;
-    if (x * cam->basis.z.z > 0.0f) {
+void SetGroundCameraQuadrant(const ValMatrix* cam) {
+    f32 x = cam->rot.z.x;
+    if (x * cam->rot.z.z > 0.0f) {
         gGroundViewQuadrant = x > 0.0f ? 3 : 0;
         return;
     }
@@ -724,14 +717,14 @@ static inline f32 GroundNodeCenterScale(GroundNode* n, FanCell* cell, int half, 
     return k;
 }
 
-void BuildVisibleGround(const PlainValMatrix* cam) {
+void BuildVisibleGround(const ValMatrix* cam) {
     ApplyActiveGroundSet();
     ResetGMatGeometry(gGroundMaterial);
     ResetSetPlacer(gGroundSetPlacer);
     gGroundView.cam = *cam;
     SetGroundCameraQuadrant(&gGroundView.cam);
 
-    f32 above = -10.0f + gGroundView.cam.origin.y - GetGroundHeightNoHint(gGroundView.cam.origin.x, gGroundView.cam.origin.z);
+    f32 above = -10.0f + gGroundView.cam.pos.y - GetGroundHeightNoHint(gGroundView.cam.pos.x, gGroundView.cam.pos.z);
     gGroundDistanceBias = fn_80203FF0() + (MaxF(0.0f, above));
 
     f32 aspect = GetViewportAspect();

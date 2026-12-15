@@ -3,6 +3,7 @@
 // The model is "sky.mod". Talks to: model, joint, res, mrender, sunflare, precip.
 #include "game/matrixutil.h"
 #include "game/common.h"
+#include "game/mrender.h"
 
 #include "game/res.h"
 #include "game/model.h"
@@ -17,39 +18,18 @@
 extern "C" {
 void* LoadModelInfo(const char* name);
 s32 GetOrCreateModelInstance(const char* name, void* model, int a, int b);
-void DrawWholeModel(s32 inst, const ValMatrix* frame);
 void DrawLightning(void);
 }
-
-struct SkyObj {
-    u8 pad0[0x24];
-    ValVec3 pos;  // offset 0x24
-};
-
-struct SkyCam {
-    u8 pad0[0x24];
-    ValVec3 pos;  // offset 0x24
-};
 
 typedef void* (*ModelLoader)(const char* name);
 
 extern "C" {
-int FindJointMatrixByName(s32 inst, const char* name, SkyObj** out);
+int FindJointMatrixByName(s32 inst, const char* name, ValMatrix** out);
 void SetRenderLightDirection(ValVec3* dir);
 void SetSunFlareDirection(ValVec3* dir);
 void* fn_802B2C34(ModelLoader f, const char* name);
-SkyCam* GetCameraMatrix(void);
 }
 
-
-struct SkyMtx {
-    SkyMtx(void) {
-        ValVec3* b = (ValVec3*)this;
-        SetIdentityBasis(b);
-    }
-    ValVec3 basis[3];
-    ValVec3 origin;
-};
 
 s32 gCurrentSkyModel;                    // current sky instance
 s32 gLoadedSkyModel;                    // loaded sky instance
@@ -72,7 +52,7 @@ void ClampSunElevation(ValVec3* d) {
 
 void SetCurrentSky(s32 inst) {
     if (gCurrentSkyModel != inst) {
-        SkyObj* sun;
+        ValMatrix* sun;
         ValVec3 dir;
         gCurrentSkyModel = inst;
         sun = 0;
@@ -109,12 +89,13 @@ void UnloadSky(void) { UnloadModelInstance(&gLoadedSkyModel); }
 // Every function matches (2026-11-14 audit); not linked yet - run flipcheck.py before flipping it to Matching.
 void DrawSky(void) {
     if (gCurrentSkyModel != -1) {
-        SkyMtx m;
-        SkyCam* cam = GetCameraMatrix();
-        m.origin.x = cam->pos.x;
-        m.origin.y = cam->pos.y;
-        m.origin.z = cam->pos.z;
-        DrawWholeModel(gCurrentSkyModel, (ValMatrix*)&m);
+        ValMatrix m;
+        m.rot.Identity();
+        ValMatrix* cam = GetCameraMatrix();
+        m.pos.x = cam->pos.x;
+        m.pos.y = cam->pos.y;
+        m.pos.z = cam->pos.z;
+        DrawWholeModel(gCurrentSkyModel, &m);
     }
     DrawLightning();
     SetSunFlareDirection(&gSkySunPosition);

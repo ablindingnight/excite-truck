@@ -17,14 +17,13 @@
 #include "game/idealline.h"
 #include "game/spot.h"
 #include "game/v2.h"
-#include "game/arrayref.h"
+#include "game/simplearray.h"
 #include "game/rvec.h"
 #include "game/carbody.h"
 #include "game/shapes.h"
 #include "game/floatops.h"
 #include "game/math_types.h"
 #include "game/safedelete.h"
-#include "game/dynarray.h"
 #include <math.h>
 
 extern "C" {
@@ -50,13 +49,6 @@ struct Delta {
 };
 
 
-struct Frame {
-    Vec3* Right(void) { return &basis[0]; }
-    Vec3 basis[3];  // offset 0x0
-    Vec3 origin;    // offset 0x24
-};
-
-
 class TrackPosOwner {
 public:
     virtual void vf08(void);
@@ -67,12 +59,12 @@ public:
 };
 
 // The racer's frame accessor (carbody.h's RaceCarRec; retail keeps its weak copy here).
-inline RMtx* RaceCarRec::Mtx(void) { return &mtx; }
+inline ValMatrix* RaceCarRec::Mtx(void) { return &mtx; }
 
 extern "C" {
 ILPos LocateOnRacingLine(IdealFollower* trk, const V2C* xz);  // idealline: returns the ILPos by value
 RaceCarRec* GetRaceCarRec(int id);
-void TransformPoint2DToWorld(V2C* out, const V2C* local, Frame* frame);
+void TransformPoint2DToWorld(V2C* out, const V2C* local, ValMatrix* frame);
 }
 
 struct Obst {
@@ -82,8 +74,8 @@ struct Obst {
     f32 rad;   // offset 0xC
 };
 
-DynArray<Obst>* gAiObstacles;   // all obstacles, by segment
-DynArray<Obst*>* gAiObstacleIndex;  // per segment: the first obstacle at or after it
+DynamicSimpleArray<Obst>* gAiObstacles;   // all obstacles, by segment
+DynamicSimpleArray<Obst*>* gAiObstacleIndex;  // per segment: the first obstacle at or after it
 
 
 
@@ -165,7 +157,7 @@ void EraseCoveredObstacles(ValueNode* list) {
                     Obst* obstacle = gAiObstacles->At(j);
                     V2C d(point.center.x - obstacle->pos.x, point.center.y - obstacle->pos.y);
                     if (d.x * d.x + d.y * d.y < radius_sq) {
-                        gAiObstacles->Remove(j);
+                        gAiObstacles->RemoveAt(j);
                     } else {
                         j++;
                     }
@@ -239,18 +231,18 @@ int CompareObstaclesBySegment(const void* a, const void* b) { return ((const Obs
 
 void BuildObstacleSegmentIndex(IdealFollower* trk) {
     if (gAiObstacles->Count() > 0) {
-        SortArray(gAiObstacles->a.data, gAiObstacles->a.count, sizeof(Obst), CompareObstaclesBySegment);
+        SortArray(gAiObstacles->data, gAiObstacles->count, sizeof(Obst), CompareObstaclesBySegment);
         int nseg = trk->line->Count();
-        gAiObstacleIndex = new ("ai-obsindex") DynArray<Obst*>(nseg);
+        gAiObstacleIndex = new ("ai-obsindex") DynamicSimpleArray<Obst*>(nseg);
         int j = 0;
         for (int s = 0; s < nseg; s++) {
-            while (j < gAiObstacles->Count() - 1 && gAiObstacles->a.data[j].seg < s) {
+            while (j < gAiObstacles->Count() - 1 && gAiObstacles->data[j].seg < s) {
                 j++;
             }
-            if (j == gAiObstacles->Count() - 1 && gAiObstacles->a.data[j].seg < s) {
-                gAiObstacleIndex->Push(gAiObstacles->a.data);
+            if (j == gAiObstacles->Count() - 1 && gAiObstacles->data[j].seg < s) {
+                gAiObstacleIndex->Push(gAiObstacles->At(0));
             } else {
-                gAiObstacleIndex->Push(&gAiObstacles->a.data[j]);
+                gAiObstacleIndex->Push(gAiObstacles->At(j));
             }
         }
     }
@@ -274,7 +266,7 @@ void InitAiObstacles(SolGroup** groups, int n) {
     int total = CountTubeObstacles(groups, n);
     total += CountCircleNodes(objs);
     if (total > 0) {
-        gAiObstacles = new ("ai-obstable") DynArray<Obst>(total);
+        gAiObstacles = new ("ai-obstable") DynamicSimpleArray<Obst>(total);
         AddTubeObstacles(groups, n, trk);
         EraseCoveredObstacles(objs);
         SpawnObstaclesFromList(objs, trk);
@@ -390,16 +382,17 @@ int FindOpenBinLeft(ObstBin* bins, int start_bin, f32 range) {
 }
 
 // The car's frame pushed 3.1 forward.
-void CopyFrameAhead(Frame* f, const Frame* m) {
-    *f = *m;
-    TAddS(&f->origin, &f->origin, &f->basis[2], 3.1f);
+ValMatrix CopyFrameAhead(const ValMatrix& m) {
+    ValMatrix f = m;
+    TAddS(&f.pos, &f.pos, &f.rot.z, 3.1f);
+    return f;
 }
 
 }  // extern "C"
 
 // The driver's view: forward and right in the ground plane, and where it is.
 struct View {
-    View(const Frame& f);
+    View(const ValMatrix& f);
     f32 Ahead(const V2C* p, const Pt& o) const;  // distance of p ahead of o
     f32 Side(const V2C* p, const Pt& o) const;   // distance of p beside o
     Pt fwd;    // offset 0x0
@@ -483,7 +476,7 @@ inline IdealFollower* GetTrack(RaceCarRec* rc) { return ((TrackPosOwner*)rc->src
 
 
 // Inline boundary supported by MWCC inline size budget: FindGap=513 (>512), expanded at pass 7.
-// Helper-free bodies inline Bins::Add x2, DynArray::At x2/Count, Mtx, Right, V2C constructors x4,
+// Helper-free bodies inline Bins::Add x2, DynamicSimpleArray::At x2/Count, Mtx, Right, V2C constructors x4,
 // SetXZ, V2C assignment, Set x8, Abs x6, MinI and Spot::From: 29 retail call sites lost.
 // Eight distinct bodies miss by 921/944/927/930/944/953/936/953 rows (raw words plus call sites).
 // Original helper structure and name unconfirmed.
@@ -491,16 +484,15 @@ inline IdealFollower* GetTrack(RaceCarRec* rc) { return ((TrackPosOwner*)rc->src
 // are caller-owned workspaces lent by reference; their original ownership remains PROVISIONAL.
 // Width / 2 keeps retail's actual width-then-half reference roles.
 static inline void FindGap(RaceCarRec* race_car, void* steer, u8 side, int flatten, int seg, int& found, const Vec3*& vel) {
-    Frame f;
+    ValMatrix f = CopyFrameAhead(race_car->mtx);
     Opts opts;
     Bins bins;
     int i;
-    CopyFrameAhead(&f, (Frame*)&race_car->mtx);
     f32 curSpeed = race_car->speed;
     const f32 scaledSpeed = 0.6f * curSpeed;
     f32 range = MAX(20.0f, scaledSpeed);
     opts.side = side;
-    Obst* obstacle = gAiObstacleIndex->a.data[seg];
+    Obst* obstacle = gAiObstacleIndex->data[seg];
     vel = &race_car->vel;
     opts.Init();
     found = 0;
@@ -621,17 +613,17 @@ inline f32 View::Side(const V2C* p, const Pt& o) const {
     return sx * d.x + sz * d.z;
 }
 
-inline View::View(const Frame& f) {
+inline View::View(const ValMatrix& f) {
     f32 len;
     f32 inv;
-    fwd.x = f.basis[2].x;
-    fwd.y = f.basis[2].z;
+    fwd.x = f.rot.z.x;
+    fwd.y = f.rot.z.z;
     len = sqrt(fwd.x * fwd.x + fwd.y * fwd.y);
     inv = kFullFraction / MAX(0.01f, len);
     fwd.x *= inv;
     fwd.y *= inv;
-    at.x = f.origin.x;
-    at.y = f.origin.z;
+    at.x = f.pos.x;
+    at.y = f.pos.z;
     right.x = fwd.y;
     right.y = -fwd.x;
 }

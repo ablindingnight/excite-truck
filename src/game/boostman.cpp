@@ -19,7 +19,7 @@
 #include "game/v2.h"
 #include "game/v2ops.h"
 #include "game/lerpv2.h"
-#include "game/arrayref.h"
+#include "game/simplearray.h"
 #include "game/raceopts.h"
 #include "game/gamedb.h"
 #include "game/math_types.h"
@@ -68,20 +68,14 @@ struct BoostArea {
     Spot center;      // offset 0x10
 };
 
-template <typename T, int N>
-struct FixedArr : ArrayRef<T> {
-    FixedArr(void) : ArrayRef<T>(storage, N) {}
-    int Count(void);  // explicit specialisations below place the weak copies
-    T* At(int i);
-    int Size(void) const { return this->count; }  /* Helper name unproven */
-    T storage[N];
+// All boost areas. Count() and At() are defined further down: retail has them out of line around RenderBoostArea, as if
+// the drawing of all areas had been over the inline limit (ours estimates 422 of 513). Name unproven.
+struct BoostAreaArray : SimpleArray<BoostArea> {
+    BoostAreaArray(void) : SimpleArray<BoostArea>(storage, 100) {}
+    int Count(void) const;
+    BoostArea* At(int i);
+    BoostArea storage[100];  // offset 0xC
 };
-
-// Explicit specialisations, defined further down (MWCC emits their bodies at the definition point).
-template <>
-inline int FixedArr<BoostArea, 100>::Count(void);
-template <>
-inline BoostArea* FixedArr<BoostArea, 100>::At(int i);
 
 struct PlayerBoost {
     void Reset(void) {
@@ -186,7 +180,7 @@ public:
     s32 arrows;                         // offset 0x8: texture
     PlayerBoost players[4];             // offset 0xC
     s32 cars[4];                        // offset 0x6C
-    FixedArr<BoostArea, 100> areas;  // offset 0x7C
+    BoostAreaArray areas;  // offset 0x7C
 };
 /* Helper name unproven */
 inline int BoostMan::AddArea(ValueNode* node) {
@@ -271,7 +265,7 @@ inline void BoostMan::LoadAreas(void) {
     if (table) {
         for (i = 0; (node = table->GetChild(i)) != 0; i++) {
             if (!AddArea(node)) {
-                areas.RemoveAt(areas.Size() - 1);
+                areas.RemoveLast();
             }
         }
         FreeValueTable(table);
@@ -366,8 +360,7 @@ void DrawBoostAreas(void) {
 
 }  // extern "C"
 
-template <>
-inline int FixedArr<BoostArea, 100>::Count(void) {
+inline int BoostAreaArray::Count(void) const {
     return this->count;
 }
 
@@ -399,8 +392,7 @@ void RenderBoostArea(BoostArea* area, u32 color) {
 
 }  // extern "C"
 
-template <>
-inline BoostArea* FixedArr<BoostArea, 100>::At(int i) {
+inline BoostArea* BoostAreaArray::At(int i) {
     return &this->data[i];
 }
 

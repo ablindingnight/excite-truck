@@ -33,19 +33,19 @@ void SetGxFogColor(int r, int g, int b);
 void SetGxAmbientColor(int r, int g, int b);
 void SetGxLightColor(int r, int g, int b);
 void UseDefaultLightSet(void);
-void UseLightSetForFrame(int frame);
+void UseLightSetForFrame(const ValMatrix* frame);
 void ResetTextureCacheStats(void);
 void BeginGxFrame(void);
 void FinishGxFrame(void);
 void UpdateTextureCache(void);
-void SetGxCamera(void* mtx);
+void SetGxCamera(const ValMatrix* cam);
 void SetGxViewport(int x, int y, int w, int h);
 void SetTextureSizeScale(int w, f32 f);
 void ClearGxScreen(u32 color, int a);
 void BindTexture(s32);
 void ClearBoundTexture(void);
 struct ColVtx;
-void DrawColVtxTriangles(ColVtx* verts, int unused, u16* idx, int n);
+void DrawColVtxTriangles(const ColVtx* verts, int unused, const u16* idx, int n);
 void SetRenderTexture(int a);
 void SetGxProjection(f32 a, f32 b, f32 fov, f32 aspect);
 void SetGxTevAlpha(f32 a);
@@ -124,8 +124,8 @@ f32 gRenderLightScale = 1.0f;        // light
 f32 gWidescreenScale = 1.0f;        // horizontal squeeze
 f32 gLetterboxScale = 1.0f;        // vertical squeeze
 s32 gRenderOptionCallback = -1;          // prefs callback
-PlainValMatrix gSavedRenderCamera;  // saved camera
-PlainValMatrix gRenderCamera;  // camera
+ValMatrix gSavedRenderCamera;  // saved camera
+ValMatrix gRenderCamera;  // camera
 RVec3 gRenderLightDir(0.0f, -1.0f, 0.0f);  // light direction
 // The saved near/far planes and the current field of view.
 struct FovState {
@@ -180,8 +180,8 @@ s32 GetDisplayType(void) { return gDisplayType; }
 
 void InitializeRenderer(void) {
     int n = 10;
-    VecP* b = (VecP*)&gRenderCamera;
-    SetIdentityMatrix(b, b[3]);
+    gRenderCamera.rot.Identity();
+    gRenderCamera.pos.Set(0.0f, 0.0f, 0.0f);
     gViewportX = 0;
     gViewportY = 0;
     gViewportWidth = n;
@@ -221,27 +221,27 @@ void FinishRenderFrame(void) {
     gRenderDrawState = 0;
 }
 
-void SetupCameraOrientation(PlainValMatrix* cam, const VecP* eye, const VecP* target) {
+void SetupCameraOrientation(ValMatrix* cam, const VecP* eye, const VecP* target) {
     VecP up;
     up.x = 0.0f;
     up.y = 1.0f;
     up.z = 0.0f;
-    cam->origin = *eye;
-    cam->basis.z.x = target->x - eye->x;
-    cam->basis.z.y = target->y - eye->y;
-    cam->basis.z.z = target->z - eye->z;
-    PSVECNormalize(&cam->basis.z, &cam->basis.z);
-    PSVECCrossProduct(&up, &cam->basis.z, &cam->basis.x);
-    PSVECNormalize(&cam->basis.x, &cam->basis.x);
-    PSVECCrossProduct(&cam->basis.z, &cam->basis.x, &cam->basis.y);
+    cam->pos = *eye;
+    cam->rot.z.x = target->x - eye->x;
+    cam->rot.z.y = target->y - eye->y;
+    cam->rot.z.z = target->z - eye->z;
+    PSVECNormalize(&cam->rot.z, &cam->rot.z);
+    PSVECCrossProduct(&up, &cam->rot.z, &cam->rot.x);
+    PSVECNormalize(&cam->rot.x, &cam->rot.x);
+    PSVECCrossProduct(&cam->rot.z, &cam->rot.x, &cam->rot.y);
 }
 
-void SetRenderCamera(const PlainValMatrix* cam) {
+void SetRenderCamera(const ValMatrix* cam) {
     gRenderCamera = *cam;
     SetGxCamera(&gRenderCamera);
 }
 
-PlainValMatrix* GetCameraMatrix(void) { return &gRenderCamera; }
+ValMatrix* GetCameraMatrix(void) { return &gRenderCamera; }
 
 void SetRenderClearColor(u32 color) { gRenderClearColor = color; }
 
@@ -279,56 +279,56 @@ void ClearRenderScreen(int a) { ClearGxScreen(gRenderClearColor, a & 1); }
 
 void mrClearColorAndDepth(u32 color) { ClearGxScreen(color, 1); }
 
-f32 GetDistanceToCamera(const VecP* point) { return PSVECDistance(&gRenderCamera.origin, point); }
+f32 GetDistanceToCamera(const VecP* point) { return PSVECDistance(&gRenderCamera.pos, point); }
 
-f32 GetSquaredDistanceToCamera(const VecP* point) { return PSVECSquareDistance(&gRenderCamera.origin, point); }
+f32 GetSquaredDistanceToCamera(const VecP* point) { return PSVECSquareDistance(&gRenderCamera.pos, point); }
 
 }  // extern "C"
 
 extern "C" {
 
-void GetScreenCameraFrame(PlainValMatrix* m) {
+void GetScreenCameraFrame(ValMatrix* m) {
     f32 d = 0.5f * gViewportWidth / gCameraTanHalfFov;
     d *= 1.0f / gWidescreenScale;
-    m->basis.x.x = 1.0f;
-    m->basis.x.y = 0.0f;
-    m->basis.x.z = 0.0f;
-    m->basis.y.x = 0.0f;
-    m->basis.y.y = -1.0f;
-    m->basis.y.z = 0.0f;
-    m->basis.z.x = 0.0f;
-    m->basis.z.y = 0.0f;
-    m->basis.z.z = 1.0f;
-    m->origin.Set(gViewportX + 0.5f * gViewportWidth, gViewportY + 0.5f * gViewportHeight, -d);
+    m->rot.x.x = 1.0f;
+    m->rot.x.y = 0.0f;
+    m->rot.x.z = 0.0f;
+    m->rot.y.x = 0.0f;
+    m->rot.y.y = -1.0f;
+    m->rot.y.z = 0.0f;
+    m->rot.z.x = 0.0f;
+    m->rot.z.y = 0.0f;
+    m->rot.z.z = 1.0f;
+    m->pos.Set(gViewportX + 0.5f * gViewportWidth, gViewportY + 0.5f * gViewportHeight, -d);
 }
 
-void Get2DViewMatrix(PlainValMatrix* m) {
+void Get2DViewMatrix(ValMatrix* m) {
     f32 d = 0.5f * gViewportWidth / gCameraTanHalfFov;
     if (!gIgnoreScreenScale) {
         d *= 1.0f / gWidescreenScale;
     }
     f32 sq = gIgnoreScreenScale ? 1.0f : 1.0f / gWidescreenScale;
-    m->basis.x.x = sq;
-    m->basis.x.y = 0.0f;
-    m->basis.x.z = 0.0f;
-    m->basis.y.x = 0.0f;
-    m->basis.y.y = -1.0f;
-    m->basis.y.z = 0.0f;
-    m->basis.z.x = 0.0f;
-    m->basis.z.y = 0.0f;
-    m->basis.z.z = 1.0f;
-    m->origin.Set(gViewportX + 0.5f * gViewportWidth, gViewportY + 0.5f * gViewportHeight, -d);
+    m->rot.x.x = sq;
+    m->rot.x.y = 0.0f;
+    m->rot.x.z = 0.0f;
+    m->rot.y.x = 0.0f;
+    m->rot.y.y = -1.0f;
+    m->rot.y.z = 0.0f;
+    m->rot.z.x = 0.0f;
+    m->rot.z.y = 0.0f;
+    m->rot.z.z = 1.0f;
+    m->pos.Set(gViewportX + 0.5f * gViewportWidth, gViewportY + 0.5f * gViewportHeight, -d);
 }
 
-void GetRenderCamera(PlainValMatrix* out) { *out = gRenderCamera; }
+void GetRenderCamera(ValMatrix* out) { *out = gRenderCamera; }
 
 void BeginTexturedDraw(int tex) {
     BindTexture(tex);
     gRenderDrawState = 2;
 }
 
-void BeginTexturedDrawWithMatrix(int tex, int light_set) {
-    UseLightSetForFrame(light_set);
+void BeginTexturedDrawWithMatrix(int tex, const ValMatrix* frame) {
+    UseLightSetForFrame(frame);
     BeginTexturedDraw(tex);
 }
 
@@ -338,7 +338,7 @@ void BeginTexturedDrawWorld(int tex) {
 }
 
 void Begin2DDraw(int tex) {
-    PlainValMatrix m;
+    ValMatrix m;
     gSavedRenderCamera = gRenderCamera;
     gRenderCameraSaved = 1;
     Get2DViewMatrix(&m);
@@ -347,7 +347,7 @@ void Begin2DDraw(int tex) {
 }
 
 void Begin2DDrawUnscaled(int tex) {
-    PlainValMatrix m;
+    ValMatrix m;
     gSavedRenderCamera = gRenderCamera;
     gRenderCameraSaved = 1;
     GetScreenCameraFrame(&m);
@@ -363,7 +363,7 @@ void EndTexturedDraw(void) {
     gRenderCameraSaved = 0;
 }
 
-void mrDrawIndexedColorTriangles(void* vertices, int vertex_count, u16* idx, int index_count) { DrawColVtxTriangles((ColVtx*)vertices, vertex_count, idx, index_count); }
+void mrDrawIndexedColorTriangles(const void* vertices, int vertex_count, const u16* idx, int index_count) { DrawColVtxTriangles((const ColVtx*)vertices, vertex_count, idx, index_count); }
 
 int BeginStripDraw(int prim) {
     if (BeginTriStrip(prim)) {
@@ -500,25 +500,25 @@ int TestPointVisibility(const VecP* center, u8* visible, f32* depth, f32 radius)
     if (visible) {
         *visible = 1;
     }
-    PlainValMatrix* c = &gRenderCamera;
+    ValMatrix* c = &gRenderCamera;
     VecP d;
-    d.x = center->x - c->origin.x;
-    d.y = center->y - c->origin.y;
-    d.z = center->z - c->origin.z;
-    f32 z = PSVECDotProduct(&d, &c->basis.z);
+    d.x = center->x - c->pos.x;
+    d.y = center->y - c->pos.y;
+    d.z = center->z - c->pos.z;
+    f32 z = PSVECDotProduct(&d, &c->rot.z);
     if (z < gCameraNear - radius || z > gCameraFar + radius) {
         return 0;
     }
     if (z - radius > gCameraFar - 0.15f * gCameraFar) {
         return 0;
     }
-    f32 x = FAbs(PSVECDotProduct(&d, &c->basis.x));
+    f32 x = FAbs(PSVECDotProduct(&d, &c->rot.x));
     f32 lim = z * gCameraTanHalfFov;
     f32 m = MaxF(0.0f, lim);
     if (x > m + radius * gCameraSecHalfFov) {
         return 0;
     }
-    f32 y = FAbs(PSVECDotProduct(&d, &gRenderCamera.basis.y));
+    f32 y = FAbs(PSVECDotProduct(&d, &gRenderCamera.rot.y));
     lim = z * gCameraTanHalfFovY;
     m = MaxF(0.0f, lim);
     if (y > m + radius * gCameraSecHalfFovY) {

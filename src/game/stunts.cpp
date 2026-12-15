@@ -20,7 +20,7 @@
 #include "game/mathutil.h"
 #include "game/units.h"
 #include "game/sound.h"
-#include "game/arrayref.h"
+#include "game/simplearray.h"
 #include "game/raceopts.h"
 #include "game/round.h"
 #include <revolution/MTX/vec.h>
@@ -66,20 +66,6 @@ extern f32 __float_epsilon[];  // FLT_EPSILON (MSL)
 // SpinTracker::Rate tests its angle through the float abs inline FAbs (mathutil.h; the call copy gives fabs its own register);
 // the other trackers use the macro above. Exact original spelling unknown.
 
-template <typename T, int N>
-struct FixedList {
-    FixedList(void) : a(storage, N) {}
-    s32 Count(void) const { return a.count; }
-    T* At(int i) { return &a.data[i]; }
-    T* Push(const T& v) {
-        T* p = &a.data[a.count++];
-        *p = v;
-        return p;
-    }
-    ArrayRef<T> a;
-    T storage[N];
-};
-
 
 const char* gStuntNames[15] = {
     "air", "nice_landing", "offroad", "drift", "close_call", "turbo_close_call", "high_speed", "360",
@@ -112,7 +98,7 @@ const char* gStuntFinalStatsLabels[15] = {
 };
 
 f32 gStuntScoreScale[8];  // per-car score scale
-static FixedList<StuntWatcher*, 8> gStuntWatchers;
+static FixedSimpleArray<StuntWatcher*, 8> gStuntWatchers;
 
 
 // One car's stunt meter (betarace's Meter): the tracker array below and every tracker implement it.
@@ -156,28 +142,28 @@ void NotifyAllRacers(s32 type, int car, int rank);
 // Excitebots keeps these rank operations in one class with its own vtable (Score, the two sums and Dump among them).
 // Method names unproven.
 namespace {
-struct RankTable : FixedList<struct Rank, 10> {
+struct RankTable : FixedSimpleArray<struct Rank, 10> {
     void Score(int rank_index, f32 points) {
-        a.data[rank_index].count++;
+        data[rank_index].count++;
         if (!NearZero(points)) {
-            a.data[rank_index].scored++;
-            if (NearZero(points - a.data[rank_index].pts)) {
-                a.data[rank_index].natural++;
+            data[rank_index].scored++;
+            if (NearZero(points - data[rank_index].pts)) {
+                data[rank_index].natural++;
             }
         }
-        a.data[rank_index].total += points;
+        data[rank_index].total += points;
     }
     int NumScored(void) const {
         int n = 0;
-        for (int i = 0; i < a.count; i++) {
-            n += a.data[i].scored;
+        for (int i = 0; i < count; i++) {
+            n += data[i].scored;
         }
         return n;
     }
     f32 TotalPoints(void) const {
         f32 total = 0.0f;
-        for (int i = 0; i < a.count; i++) {
-            total += a.data[i].total;
+        for (int i = 0; i < count; i++) {
+            total += data[i].total;
         }
         return total;
     }
@@ -187,7 +173,7 @@ struct RankTable : FixedList<struct Rank, 10> {
         f32 total = 0.0f;
         int count = 0;
         int scored = 0;
-        for (int i = 0; i < a.count; i++) {
+        for (int i = 0; i < Count(); i++) {
             struct Rank* r = At(i);
             DebugPrint("%d: %-12.12s %3d     %4d       %3d       %10.0f", i, r->adj, r->count, r->count - r->scored,
                         r->natural, r->total);
@@ -199,27 +185,27 @@ struct RankTable : FixedList<struct Rank, 10> {
     }
     void Clear(void) {
         int i;
-        for (i = 0; i < a.count; i++) {
-            a.data[i].count = 0;
-            a.data[i].scored = 0;
-            a.data[i].natural = 0;
-            a.data[i].total = 0.0f;
+        for (i = 0; i < count; i++) {
+            data[i].count = 0;
+            data[i].scored = 0;
+            data[i].natural = 0;
+            data[i].total = 0.0f;
         }
     }
     s32 First(void) const {
         int i;
-        for (i = 0; i < a.count; i++) {
-            if (a.data[i].thresh >= 0) {
-                return a.data[i].thresh;
+        for (i = 0; i < count; i++) {
+            if (data[i].thresh >= 0) {
+                return data[i].thresh;
             }
         }
         return 0;
     }
     s32 Last(void) const {
-        int i = a.count;
+        int i = count;
         while (i-- > 0) {
-            if (a.data[i].thresh >= 0) {
-                return a.data[i].thresh;
+            if (data[i].thresh >= 0) {
+                return data[i].thresh;
             }
         }
         return 0;
@@ -234,7 +220,7 @@ namespace {
 class Tracker : public Meter {
 public:
     Tracker(StuntFactory* factory, int car_index) {
-        ranks.a.count = 0;
+        ranks.count = 0;
         car = car_index;
         hud = factory;
         evt = 0;
@@ -242,18 +228,18 @@ public:
     virtual ~Tracker(void) {}
     virtual void Init(void) { ranks.Clear(); }
 
-    int NumRanks(void) const { return ranks.a.count; }
+    int NumRanks(void) const { return ranks.count; }
     virtual int FirstRank(void) const { return 1; }  // 0x4C
     virtual f32 Points(int rank) const {             // 0x50
         if (rank >= FirstRank()) {
-            return ranks.a.data[rank].pts;
+            return ranks.data[rank].pts;
         }
         return 0.0f;
     }
     virtual int FindRank(s32 score) const { return Find(score); }  // 0x54
     int Find(s32 score) const {
-        for (int i = 0; i < ranks.a.count; i++) {
-            s32 t = ranks.a.data[i].thresh;
+        for (int i = 0; i < ranks.count; i++) {
+            s32 t = ranks.data[i].thresh;
             if (score < t || t < 0) {
                 return i;
             }
@@ -265,11 +251,11 @@ public:
     virtual f32 Progress(void) const {                          // 0x60
         int r = Rank();
         f32 f = 0.0f;
-        if (r < ranks.a.count - 1) {
-            s32 lo = r > 0 ? ranks.a.data[r - 1].thresh : 0;
+        if (r < ranks.count - 1) {
+            s32 lo = r > 0 ? ranks.data[r - 1].thresh : 0;
             s32 v = Value();
             f32 cur = (f32)(v - lo);
-            f32 span = (f32)(ranks.a.data[r].thresh - lo);
+            f32 span = (f32)(ranks.data[r].thresh - lo);
             if (span > 0.0f) {
                 f = cur / span;
             }
@@ -467,7 +453,7 @@ public:
             since += 0.016683351f;
             StopEffect();
         }
-        int n = ranks.a.count;
+        int n = ranks.count;
         int k = Rank();
         if (k == n - 1) {
             r = End();
@@ -611,8 +597,8 @@ inline void TimedTracker::StopTimed(const RaceCarRec* race_car, int achievement)
         Finish(p);
     }
     {
-        int last = ranks.a.count - 1;
-        n = ranks.a.data[last].scored;
+        int last = ranks.count - 1;
+        n = ranks.data[last].scored;
     }
     if (n > 0 && GetPhysPlayerCount() == 1 && race_car->car_type == kCarPlayer && !IsReplayPlaying()) {
         AchievementsAdd(achievement, n);
@@ -756,7 +742,7 @@ public:
         r = 0.0f;
         full = 0;
         if (Capped()) {
-            n = ranks.a.count;
+            n = ranks.count;
             int k = Rank();
             if (k == n - 1) {
                 full = 1;
@@ -970,7 +956,7 @@ inline f32 CloseCallTracker::Rate(const RaceCarRec* race_car) {
         flags |= 1;
     }
     r = CountTracker::RateCount(race_car);
-    n = ranks.a.count;
+    n = ranks.count;
     int rankValue = Rank();
     if (rankValue == n - 1) {
         flags = 0;
@@ -980,8 +966,8 @@ inline f32 CloseCallTracker::Rate(const RaceCarRec* race_car) {
 
 inline void CloseCallTracker::Stop(const RaceCarRec* race_car) {
     CountTracker::Stop(race_car);
-    int last = ranks.a.count - 1;
-    s32 n = ranks.a.data[last].scored;
+    int last = ranks.count - 1;
+    s32 n = ranks.data[last].scored;
     if (n > 0 && GetPhysPlayerCount() == 1 && race_car->car_type == kCarPlayer && !IsReplayPlaying()) {
         AchievementsAdd(4, n);
     }
@@ -1193,8 +1179,8 @@ public:
             Hide();
         }
         {
-            int last = ranks.a.count - 1;
-            n = ranks.a.data[last].scored;
+            int last = ranks.count - 1;
+            n = ranks.data[last].scored;
         }
         if (n > 0 && GetPhysPlayerCount() == 1 && race_car->car_type == kCarPlayer && !IsReplayPlaying()) {
             AchievementsAdd(7, n);
@@ -1437,7 +1423,7 @@ inline f32 JumpComboTracker::Rate(const RaceCarRec* race_car) {
             }
         }
     }
-    n = ranks.a.count;
+    n = ranks.count;
     int rank = Rank();
     if (rank == n - 1) {
         jumps = 1;
@@ -1625,8 +1611,8 @@ inline f32 RingTracker::Rate(const RaceCarRec* race_car) {
 
 inline void RingTracker::Stop(const RaceCarRec* race_car) {
     CountTracker::Stop(race_car);
-    int last = ranks.a.count - 1;
-    s32 n = ranks.a.data[last].scored;
+    int last = ranks.count - 1;
+    s32 n = ranks.data[last].scored;
     if (n > 0 && GetPhysPlayerCount() == 1 && race_car->car_type == kCarPlayer && !IsReplayPlaying()) {
         AchievementsAdd(6, n);
     }
@@ -1775,8 +1761,8 @@ static inline void LoadStuntRankData(Tracker* t) {
             if (pts < 0.0f) {
                 pts = def->FindChild("default")->GetChildAt(i)->GetFloat("pts");
             }
-            t->ranks.a.count++;
-            e = &t->ranks.a.data[rank];
+            t->ranks.count++;
+            e = &t->ranks.data[rank];
             e->count = 0;
             e->scored = 0;
             e->natural = 0;
@@ -1817,8 +1803,8 @@ public:
     }
     virtual ~TrackerArray(void) {
         int i;
-        for (i = 0; i < list.a.count; i++) {
-            delete list.a.data[i];
+        for (i = 0; i < list.count; i++) {
+            delete list.data[i];
         }
         delete cnt;
     }
@@ -1826,23 +1812,23 @@ public:
         int i;
         active = 1;
         gStuntScoreScale[car] = 1.0f;
-        for (i = 0; i < list.a.count; i++) {
-            list.a.data[i]->Init();
+        for (i = 0; i < list.count; i++) {
+            list.data[i]->Init();
         }
     }
     virtual void Reset(void) {
         int i;
-        for (i = 0; i < list.a.count; i++) {
-            list.a.data[i]->Reset();
+        for (i = 0; i < list.count; i++) {
+            list.data[i]->Reset();
         }
     }
     virtual f32 Rate(const RaceCarRec* race_car) {
         f32 sum = 0.0f;
         if (active && !IsCarFinished(race_car->index) && IsCarRacing(race_car->index) && !IsTutorialDone() && TutorialAllowsStunts()) {
             int i;
-            for (i = 0; i < list.a.count; i++) {
-                if (NearZero(race_car->damage) || list.a.data[i]->InAir()) {
-                    sum += list.a.data[i]->Rate(race_car);
+            for (i = 0; i < list.count; i++) {
+                if (NearZero(race_car->damage) || list.data[i]->InAir()) {
+                    sum += list.data[i]->Rate(race_car);
                 }
             }
         }
@@ -1853,50 +1839,50 @@ public:
     virtual void Hit(f32 mag, int other) {
         if (active) {
             int i;
-            for (i = 0; i < list.a.count; i++) {
-                list.a.data[i]->Hit(mag, other);
+            for (i = 0; i < list.count; i++) {
+                list.data[i]->Hit(mag, other);
             }
         }
     }
     virtual void Bump(const RaceCarRec* race_car, int kind, void* other) {
         if (active) {
             int i;
-            for (i = 0; i < list.a.count; i++) {
-                list.a.data[i]->Bump(race_car, kind, other);
+            for (i = 0; i < list.count; i++) {
+                list.data[i]->Bump(race_car, kind, other);
             }
         }
     }
     virtual void Crash(const RaceCarRec* race_car) {
         int i;
-        for (i = 0; i < list.a.count; i++) {
-            list.a.data[i]->Crash(race_car);
+        for (i = 0; i < list.count; i++) {
+            list.data[i]->Crash(race_car);
         }
     }
     virtual void Stop(const RaceCarRec* race_car) {
         int i;
-        for (i = 0; i < list.a.count; i++) {
-            list.a.data[i]->Stop(race_car);
+        for (i = 0; i < list.count; i++) {
+            list.data[i]->Stop(race_car);
         }
         cnt->Update();
     }
     virtual void Award(f32 v, RaceCarRec* race_car, int kind) {
         if (active) {
             int i;
-            for (i = 0; i < list.a.count; i++) {
-                list.a.data[i]->Award(v, race_car, kind);
+            for (i = 0; i < list.count; i++) {
+                list.data[i]->Award(v, race_car, kind);
             }
         }
     }
     virtual void Start(const RaceCarRec* race_car) {
         int i;
-        for (i = 0; i < list.a.count; i++) {
-            list.a.data[i]->Start(race_car);
+        for (i = 0; i < list.count; i++) {
+            list.data[i]->Start(race_car);
         }
     }
     virtual int Count(void) const {
         int i;
-        for (i = 0; i < list.a.count; i++) {
-            if (list.a.data[i]->Count()) {
+        for (i = 0; i < list.count; i++) {
+            if (list.data[i]->Count()) {
                 return 1;
             }
         }
@@ -1904,8 +1890,8 @@ public:
     }
     virtual int Pending(f32* out) const {
         int i;
-        for (i = 0; i < list.a.count; i++) {
-            if (list.a.data[i]->Pending(out)) {
+        for (i = 0; i < list.count; i++) {
+            if (list.data[i]->Pending(out)) {
                 return 1;
             }
         }
@@ -1913,20 +1899,20 @@ public:
     }
     virtual void Fill(StuntFactory* factory) const {
         int i;
-        for (i = 0; i < list.a.count; i++) {
-            list.a.data[i]->Fill(factory);
+        for (i = 0; i < list.count; i++) {
+            list.data[i]->Fill(factory);
         }
     }
     virtual void Land(const RaceCarRec* race_car) {
         int i;
-        for (i = 0; i < list.a.count; i++) {
-            list.a.data[i]->Land(race_car);
+        for (i = 0; i < list.count; i++) {
+            list.data[i]->Land(race_car);
         }
     }
     virtual s32 Total(void) const {
         int i;
-        for (i = 0; i < list.a.count; i++) {
-            if (list.a.data[i]->Total()) {
+        for (i = 0; i < list.count; i++) {
+            if (list.data[i]->Total()) {
                 return 1;
             }
         }
@@ -1934,12 +1920,12 @@ public:
     }
     virtual void Dump(void) {
         int i;
-        for (i = 0; i < list.a.count; i++) {
-            list.a.data[i]->Dump();
+        for (i = 0; i < list.count; i++) {
+            list.data[i]->Dump();
         }
     }
 
-    FixedList<Tracker*, 16> list;  // offset 0x4
+    FixedSimpleArray<Tracker*, 16> list;  // offset 0x4
     CountSound* cnt;               // offset 0x50
     u8 active;                     // offset 0x54
     s32 car;                       // offset 0x58
@@ -1968,23 +1954,23 @@ extern "C" {
 
 void NotifyAllRacers(s32 type, int car, int rank) {
     int i;
-    for (i = 0; i < gStuntWatchers.a.count; i++) {
-        gStuntWatchers.a.data[i]->Notify(type, car, rank);
+    for (i = 0; i < gStuntWatchers.count; i++) {
+        gStuntWatchers.data[i]->Notify(type, car, rank);
     }
 }
 
 void AddStuntWatcher(StuntWatcher* w) {
-    StuntWatcher** d = gStuntWatchers.a.data;
-    int n = gStuntWatchers.a.count++;
+    StuntWatcher** d = gStuntWatchers.data;
+    int n = gStuntWatchers.count++;
     d[n] = w;
 }
 
 void RemoveStuntWatcher(StuntWatcher* w) {
-    int k = gStuntWatchers.a.Find(w);
+    int k = gStuntWatchers.Find(w);
     if (k == -1) {
         return;
     }
-    gStuntWatchers.a.RemoveAt(k);
+    gStuntWatchers.RemoveAt(k);
 }
 
 int FindStuntTypeByName(const char* name) {

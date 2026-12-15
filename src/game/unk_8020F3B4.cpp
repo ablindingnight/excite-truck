@@ -1,5 +1,7 @@
 #include <string.h>
 #include "game/common.h"
+#include "game/mrender.h"
+#include "game/uidraw.h"
 #include "game/res.h"
 #include "game/physics.h"
 #include "game/ident.h"
@@ -696,8 +698,6 @@ void SetTrackMusicCallbacks(void *key_callback, void *draw_callback) {
 
 
 }  // extern "C"
-extern "C" void ResetTransformMatrix(void *);
-extern "C" void SetRenderCamera(void *);
 extern "C" void SetupCameraProjection(float, float, float);
 extern "C" void DrawDashSolidRect(unsigned long, float, float, float, float);
 extern "C" void FlushDashDrawing(void);
@@ -713,13 +713,13 @@ extern "C" void DrawLayoutArtByName(PanelWidget *, const char *, const char *, i
 // the page counter and the page arrows.
 /* Helper name unproven */
 extern "C" void DrawTrackMusicMenu(void) {
-    char camera[0x30];
+    ValMatrix camera;
 
     if (gTrackMusicDrawCallback != 0) {
         ((void (*)(void))gTrackMusicDrawCallback)();
     }
-    ResetTransformMatrix(camera);
-    SetRenderCamera(camera);
+    ResetTransformMatrix(&camera);
+    SetRenderCamera(&camera);
     SetupCameraProjection(1.0f, 1000.0f, DegToRad(82.5f));
     DrawDashSolidRect(0x7F000000, (-428.0f), 241.0f, 855.0f, 482.0f);
     FlushDashDrawing();

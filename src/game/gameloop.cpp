@@ -8,6 +8,7 @@
 // Talks to: world, physics, overlay, escape, awards, cammgr, voldash, tedash and the other debug dashes.
 #include <string.h>
 #include "game/common.h"
+#include "game/uidraw.h"
 #include "game/res.h"
 #include "game/league.h"
 #include "game/cammgr.h"
@@ -129,7 +130,6 @@ int IsRaceAbortRequested(void);  // defined char in unk_80127398.cpp; MWCC calle
 char IsRaceAbortRequested(void);  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
 #endif
 void SubmitAwards(void);
-void ResetTransformMatrix(PlainValMatrix* xform);
 void DrawColoredTextWithShadow(u32 color, int flags, const char* fmt, f32 scale, f32 x, f32 y, ...);
 void FlushDashDrawing(void);
 
@@ -930,7 +930,7 @@ void RunSoloRace(RaceSetup* setup) {
 }
 
 void DrawDemoText(void) {
-    PlainValMatrix cam;
+    ValMatrix cam;
     ResetTransformMatrix(&cam);
     SetRenderCamera(&cam);
     SetupCameraProjection(DemoNear, DemoFar, DemoFov[0]);

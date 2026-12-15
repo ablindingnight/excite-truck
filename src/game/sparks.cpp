@@ -4,6 +4,7 @@
 // file names and value keys.
 // Registers world event handlers for impact events. Talks to: efxman, event, partman, mrender, world.
 #include "game/common.h"
+#include "game/efxcar.h"
 #include "game/efxman.h"
 #include "game/world.h"
 #include "game/mrender.h"
@@ -13,41 +14,12 @@
 #include "game/moduletag.h"
 #include "game/partparams.h"
 #include "game/plainvec.h"
-#include "game/vecmatrix.h"
 #include "game/math_types.h"
 #include "macros.h"
 #include <revolution/MTX.h>
 #include "game/mathutil.h"
 #include "game/rotvec.h"
 #include <math.h>
-
-struct SparkWheel {
-    Vec pos;     // offset 0x0
-    Vec v0C;     // offset 0xC
-    Vec v18;     // offset 0x18
-    f32 speed;   // offset 0x24
-    f32 slip;    // offset 0x28
-    u32 flags;   // offset 0x2C
-    u8 ground;   // offset 0x30
-    f32 size;    // offset 0x34
-    s32 terrain; // offset 0x38
-};
-
-struct SparkCar {
-    Vec axes[3];  // offset 0x0
-    Vec pos;      // offset 0x24
-    s16 hint;     // offset 0x30
-    Vec vel;      // offset 0x34
-    u8 pad40[0x70 - 0x40];
-    SparkWheel wheels[4];  // offset 0x70
-};
-
-struct SparkEntry {
-    SparkCar* car;  // offset 0x0
-    s32 index;      // offset 0x4
-    f32 dist;       // offset 0x8
-    u8 active;      // offset 0xC
-};
 
 class Chunks {
 public:
@@ -91,12 +63,9 @@ public:
 
 f32 Dot(float, float, float, float, float, float);
 extern "C" {
-const VecMatrix* GetViewCamera(int view);
 int DidViewCut(int view);
 void RegisterEventHandler(int (*h)(const void* ev), u8 type);
 void EventUnInstallHandler(int (*h)(const void* ev));
-const SparkCar* GetEfxCar(s32 i);
-void RegisterEfxCallback(void (*cb)(const SparkEntry* e, int n));
 int EfxRandomInt(int lo, int hi);
 void fn_80288A70(const void* ev, const Vec* v, f32 x);
 void* CreateParticleSystem(PartParams* params, const char* owner, const char* tex);
@@ -156,7 +125,7 @@ public:
     void Draw(void);
     void Emit(int n, const Vec* pos, const Vec* vel, f32 spread);
     void Step(void);
-    void DrawAll(const VecMatrix* cam, const VecMatrix* prev);
+    void DrawAll(const ValMatrix* cam, const ValMatrix* prev);
 
     Spark* pts;          // offset 0x0
     s32 count;           // offset 0x4
@@ -165,7 +134,7 @@ public:
     f32 invLife;         // offset 0x10
     s32 tex;             // offset 0x14
     f32 lod;             // offset 0x18
-    VecMatrix views[4];   // offset 0x1C
+    ValMatrix views[4];   // offset 0x1C
 };
 
 struct Shard {
@@ -321,7 +290,7 @@ void UpdateExplosions(void) {
     }
 }
 
-void EmitTerrainChunks(const SparkEntry* car_entry, int n);
+void EmitTerrainChunks(const EfxEntry* car_entry, int n);
 
 void LoadTerrainChunkData(void) {
     int n = 0;
@@ -360,41 +329,41 @@ void FreeTerChunkSystems(void) {
     }
 }
 
-void EmitTerrainChunks(const SparkEntry* car_entry, int n) {
-    const SparkWheel* w;
+void EmitTerrainChunks(const EfxEntry* car_entry, int n) {
+    const EfxWheel* w;
     if ((f32)__fabs(GetWorldFrameTime()) <= __float_epsilon[0]) {
         return;
     }
     f32 maxDist = 2500.0f;
     for (int i = 0; i < n; car_entry++, i++) {
-        const SparkCar* car = car_entry->car;
+        const EfxCar* car = car_entry->car;
         if (!car_entry->active || car_entry->dist > maxDist) {
             continue;
         }
         w = car->wheels;
         for (int j = 0; j < 4; j++, w++) {
-            if (!w->ground || w->terrain < 0 || w->terrain >= 8) {
+            if (!w->contact || w->surface < 0 || w->surface >= 8) {
                 continue;
             }
-            TerChunk* tc = &gTerChunkSystems[w->terrain];
+            TerChunk* tc = &gTerChunkSystems[w->surface];
             if (!tc->sys || (w->flags & 8)) {
                 continue;
             }
             int r = EfxRandomMod(100);
             if (w->slip > tc->thresh && r < tc->skid) {
-                Vec p = w->v0C;
+                Vec p = w->world;
                 Vec d;
                 Vec v;
-                TScale(&d, &car->axes[1], EfxRandomFloat(0.2f, 1.0f));
-                TAddS(&d, &d, &car->axes[2], EfxRandomFloat(-0.2f, -1.0f));
+                TScale(&d, &car->m.rot.y, EfxRandomFloat(0.2f, 1.0f));
+                TAddS(&d, &d, &car->m.rot.z, EfxRandomFloat(-0.2f, -1.0f));
                 PSVECNormalize(&d, &d);
-                TScale(&d, &d, w->size);
+                TScale(&d, &d, w->tire_radius);
                 p.x = p.x + d.x;
                 p.y = p.y + d.y;
                 p.z = p.z + d.z;
                 TScale(&v, &car->vel, 0.87f);
                 v.y += 3.0f;
-                TAddS(&v, &v, &car->axes[0], w->pos.x > 0.0f ? 1.0f : -1.0f);
+                TAddS(&v, &v, &car->m.rot.x, w->pos.x > 0.0f ? 1.0f : -1.0f);
                 f32 s = (1.0f / 30.0f) * w->speed;
                 v.x = v.x + EfxRandomFloat(-s, s);
                 v.z = v.z + EfxRandomFloat(-s, s);
@@ -405,15 +374,15 @@ void EmitTerrainChunks(const SparkEntry* car_entry, int n) {
                 p.x = w->pos.x;
                 p.y = w->pos.y;
                 p.z = w->pos.z - 0.2f;
-                MulVec(&p, &p, car->axes);
-                p.x = p.x + car->pos.x;
-                p.y = p.y + car->pos.y;
-                p.z = p.z + car->pos.z;
-                TScale(&v, &car->axes[2], -1.0f);
-                TAddS(&v, &v, &car->axes[1], EfxRandomFloat(0.5f, 1.0f));
+                MulVecM(&p, &p, &car->m.rot);
+                p.x = p.x + car->m.pos.x;
+                p.y = p.y + car->m.pos.y;
+                p.z = p.z + car->m.pos.z;
+                TScale(&v, &car->m.rot.z, -1.0f);
+                TAddS(&v, &v, &car->m.rot.y, EfxRandomFloat(0.5f, 1.0f));
                 TScale(&v, &v, w->speed * EfxRandomFloat(0.1f, 0.175f));
                 TAddS(&v, &v, &car->vel, 0.65f);
-                TAddS(&v, &v, &car->axes[0], w->pos.x > 0.0f ? 1.0f : -1.0f);
+                TAddS(&v, &v, &car->m.rot.x, w->pos.x > 0.0f ? 1.0f : -1.0f);
                 f32 s = (1.0f / 30.0f) * w->speed;
                 v.x = v.x + EfxRandomFloat(-s, s);
                 v.z = v.z + EfxRandomFloat(-s, s);
@@ -584,25 +553,25 @@ SparkSys::~SparkSys(void) {
 void SparkSys::Reset(void) {
     count = 0;
     for (int i = 0; i < 4; i++) {
-        views[i].basis[0].x = 1.0f;
-        views[i].basis[0].y = 0.0f;
-        views[i].basis[0].z = 0.0f;
-        views[i].basis[1].x = 0.0f;
-        views[i].basis[1].y = 1.0f;
-        views[i].basis[1].z = 0.0f;
-        views[i].basis[2].x = 0.0f;
-        views[i].basis[2].y = 0.0f;
-        views[i].basis[2].z = 1.0f;
-        views[i].origin.x = 0.0f;
-        views[i].origin.y = 0.0f;
-        views[i].origin.z = 0.0f;
+        views[i].rot.x.x = 1.0f;
+        views[i].rot.x.y = 0.0f;
+        views[i].rot.x.z = 0.0f;
+        views[i].rot.y.x = 0.0f;
+        views[i].rot.y.y = 1.0f;
+        views[i].rot.y.z = 0.0f;
+        views[i].rot.z.x = 0.0f;
+        views[i].rot.z.y = 0.0f;
+        views[i].rot.z.z = 1.0f;
+        views[i].pos.x = 0.0f;
+        views[i].pos.y = 0.0f;
+        views[i].pos.z = 0.0f;
     }
 }
 
 void SparkSys::Update(void) { Step(); }
 
 void SparkSys::Draw(void) {
-    VecMatrix cam;
+    ValMatrix cam;
     int view = GetCurrentViewIndex();
     cam = *GetViewCamera(view);
     if (count > 0) {
@@ -662,16 +631,16 @@ void SparkSys::Step(void) {
     count = out - pts;
 }
 
-void SparkSys::DrawAll(const VecMatrix* cam, const VecMatrix* prev) {
+void SparkSys::DrawAll(const ValMatrix* cam, const ValMatrix* prev) {
     if (!BeginStripDraw(count * 4)) {
         return;
     }
     f32 now = GetWorldTime();
     f32 dt = GetWorldFrameTime();
-    Mat3 m = *(const Mat3*)prev;
+    Mat3 m = prev->rot;
     m.Transpose();
     Mat3* pm = &m;
-    Mat3Mul(pm, (const Mat3*)cam, pm);
+    Mat3Mul(pm, &cam->rot, pm);
     for (int i = 0; i < count; i++) {
         Spark* s = &pts[i];
         Vec p;
@@ -680,31 +649,31 @@ void SparkSys::DrawAll(const VecMatrix* cam, const VecMatrix* prev) {
         // opaque white with the given alpha; the shared ARGB inline is the boundary (in place: DrawAll 100 -> 99.58)
         u32 color = ARGB((int)(255.0f * (1.0f - a * a)), 0xFF, 0xFF, 0xFF);
         TAddS(&p, &s->pos, &s->vel, 5.0f * -dt);
-        p.x -= prev->origin.x;
-        p.y -= prev->origin.y;
-        p.z -= prev->origin.z;
+        p.x -= prev->pos.x;
+        p.y -= prev->pos.y;
+        p.z -= prev->pos.z;
         MulVecM(&p, &p, &m);
-        const Vec& eye = cam->origin;
+        const Vec& eye = cam->pos;
         p.x = p.x + eye.x;
         p.y = p.y + eye.y;
         p.z = p.z + eye.z;
         d.x = p.x - s->pos.x;
         d.y = p.y - s->pos.y;
         d.z = p.z - s->pos.z;
-        f32 sign = PSVECDotProduct(&cam->basis[1], &d) > 0.0f ? 1.0f : -1.0f;
+        f32 sign = PSVECDotProduct(&cam->rot.y, &d) > 0.0f ? 1.0f : -1.0f;
         Vec q[4];
         Vec u;
-        u.x = cam->basis[1].x * sign;
-        u.y = cam->basis[1].y * sign;
-        u.z = cam->basis[1].z * sign;
+        u.x = cam->rot.y.x * sign;
+        u.y = cam->rot.y.y * sign;
+        u.z = cam->rot.y.z * sign;
         TAddS(&q[0], &s->pos, &u, -0.0375f);
-        TAddS(&q[0], &q[0], &cam->basis[0], -0.0375f);
-        TAddS(&q[1], &q[0], &cam->basis[0], 0.075f);
+        TAddS(&q[0], &q[0], &cam->rot.x, -0.0375f);
+        TAddS(&q[1], &q[0], &cam->rot.x, 0.075f);
         q[2].x = q[0].x + d.x;
         q[2].y = q[0].y + d.y;
         q[2].z = q[0].z + d.z;
         TAddS(&q[2], &q[2], &u, 0.075f);
-        TAddS(&q[3], &q[2], &cam->basis[0], 0.075f);
+        TAddS(&q[3], &q[2], &cam->rot.x, 0.075f);
         AddStripDrawVertex(q[0].x, q[0].y, q[0].z, 0.0f, 1.0f, color, 0);
         AddStripDrawVertex(q[1].x, q[1].y, q[1].z, 1.0f, 1.0f, color, 0);
         AddStripDrawVertex(q[2].x, q[2].y, q[2].z, 0.0f, 0.0f, color, 1);

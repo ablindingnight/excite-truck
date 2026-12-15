@@ -9,6 +9,8 @@
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
+#include "game/model.h"
+#include "game/mrender.h"
 #include "game/joint.h"
 #include "game/res.h"
 #include "game/world.h"
@@ -25,7 +27,6 @@
 #include "game/carmodel.h"
 #include "game/racer.h"
 #include "game/animobj.h"
-#include "game/vecmatrix.h"
 #include "game/racesetup.h"
 #include "game/gamedb.h"
 #include "game/units.h"
@@ -37,55 +38,9 @@
 void* operator new(size_t size, const char* tag);
 
 #include "game/animslot.h"
+#include "game/carbody.h"
 #include "game/mathutil.h"
 
-struct BoneFrame {
-    VecMatrix frame;  // offset 0x0
-    u32 mask;     // offset 0x30
-};
-
-// The racer's physics/animation state the model is bound to: the same 0xFA8 buffer as carbody.h's CarDrawState
-// (CarBody::FillDrawState fills it). Distinct name for now; merge the two layouts later.
-struct CarDrawState;
-struct CarDrawView {
-    VecMatrix frame;              // offset 0x0
-    u8 pad30[4];
-    f32 rpm;                  // offset 0x34
-    f32 x38;                  // offset 0x38
-    f32 wheelTurn;            // offset 0x3C
-    f32 x40;                  // offset 0x40
-    f32 x44;                  // offset 0x44
-    u8 pad48[4];
-    f32 speed;                // offset 0x4C
-    u8 pad50[0x1E];
-    u16 flags6E;              // offset 0x6E
-    u8 pad70[0xC];
-    CarDrawWheel wheels[4];     // offset 0x7C
-    f32 x22C;                 // offset 0x22C
-    u8 pad230[0x5C];
-    f32 x28C;                 // offset 0x28C
-    u8 pad290[0xC];
-    u32 groupMask;            // offset 0x29C
-    f32 waterTemp;            // offset 0x2A0
-    u8 pad2A4[8];
-    f32 oilTemp;              // offset 0x2AC
-    f32 oilPressure;          // offset 0x2B0
-    u8 pad2B4[4];
-    f32 fuel;                 // offset 0x2B8
-    u8 pad2BC[4];
-    u32 flags2C0;             // offset 0x2C0
-    u8 pad2C4[8];
-    f32 alpha;                // offset 0x2CC
-    f32 scale;                // offset 0x2D0
-    f32 x2D4;                 // offset 0x2D4
-    u8 pad2D8[8];
-    Vec bones[162];           // offset 0x2E0
-    s32 numBoneFrames;        // offset 0xA78
-    BoneFrame boneFrames[18]; // offset 0xA7C
-    Vec effect[32];           // offset 0xE24
-    u8 padFA4[4];
-    s32 carIndex;             // offset 0xFA8
-};
 
 
 // The racer description the model is built for.
@@ -111,7 +66,7 @@ struct BoneArg {
 extern "C" {
 Joint* CreateJoint(s32 model, const char* name, s32 a);
 void FreeJoint(Joint* bone);
-void DrawJointModel(Joint* bone, const VecMatrix* f);
+void DrawJointModel(Joint* bone, const ValMatrix* f);
 void SetJointRotationZ(Joint* bone, f32 angle);
 s32 fn_801E7E2C(void);
 int ViewShowsCarBody(s32 a);
@@ -121,17 +76,16 @@ int ViewShowsDashboard(s32 a);
 int GetGroundAt(void* a, Vec* p, Vec* n, s32* c);
 void InitializeCarInfo(s32 index, int a, CarDef* d);
 void SetCarDrawState(int idx, CarDrawState* draw);  // carinfo.cpp
-void DrawXraySusp(XraySusp* p, CarDrawView* c, void** wheels);
 void* CreateWheelMod(const char* cls, s32 index, int i);
 void DeleteWheelMod(void* w);
-void PoseWheelFromState(void* w, CarDrawWheel* s, const VecMatrix* f, f32 scale);
+void PoseWheelFromState(void* w, CarDrawWheel* s, const ValMatrix* f, f32 scale);
 void DrawSpinningWheel(void* w, f32 spin, int mine);
 void UpdateWheelSpin(void* w, f32 spin);
 void DrawWheelShadowLod(void* w, f32 a, f32 b);
 f32 GetTireRadius(void* w);
 void* CreateDriverModel(const char* name, s32 model, s32 inst);
 void FreeDriverModel(void* p);
-void DrawDriverModel(void* p, CarDrawView* c, int a);
+void DrawDriverModel(void* p, CarDrawState* c, int a);
 void* GetCarLayout(const char* name);
 void DecrementLayoutReference(void* p);
 void RegisterShadowCaster(CarModel* m);
@@ -140,24 +94,11 @@ void RestoreStuntFog(void);
 int SyncOptionBool(int a, const char* name, u8* flag);
 void* GetPhysMessagePhobs(void);
 ModelInfo* GetModelInfo(s32 model);
-void mrModelUnload(s32 model);
-s32 mrModelLoad(const char* name, s32 inst, const char* prefix);
-void DrawModelMasked(s32 model, const VecMatrix* mtx, s32 mat, u32 mask);
-void DrawModelShadowVolume(s32 model, const VecMatrix* frame, u32 mask, f32 t);
-u32 ParseHexMask(const char* name);
+void DrawModelShadowVolume(s32 model, const ValMatrix* frame, u32 mask, f32 t);
 s32 mrCreateBoneVectorCommand(int a, void* p, s32 n);
 s32 mrCreateBoneVectorWordCommand(int a, void* p, s32 n, int b, BoneArg* c, int d);
-const VecMatrix* GetCameraMatrix(void);
-void ClearRenderScreen(int a);
 f32 GetDistanceToCamera(const Vec* p);
 f32 GetSquaredDistanceToCamera(const Vec* p);
-void BeginTexturedDrawWithMatrix(s32 tex, const VecMatrix* f);
-void EndTexturedDraw(void);
-void mrDrawIndexedColorTriangles(void* v, int nv, u16* idx, int ni);
-void SetupCameraProjection(f32 a, f32 b, f32 c);
-u32 SetRenderAmbientColor(u32 c);
-u32 SetRenderLightColor(u32 c);
-f32 SetRenderLightScale(f32 a);
 const Vec* GetLightDirection(void);
 void MarkBoneMgrDirty(void);
 }
@@ -178,20 +119,6 @@ u8 gAnimateCockpit = 1;      // draw the cockpit
 
 
 
-static inline void MulVecT(Vec* out, const Vec* in, const Vec* m) {
-    if (out == in) {
-        f32 x = Dot3(in->x, m[0].x, in->y, m[0].y, in->z, m[0].z);
-        f32 y = Dot3(in->x, m[1].x, in->y, m[1].y, in->z, m[1].z);
-        f32 z = Dot3(in->x, m[2].x, in->y, m[2].y, in->z, m[2].z);
-        out->x = x;
-        out->y = y;
-        out->z = z;
-    } else {
-        out->x = Dot3(in->x, m[0].x, in->y, m[0].y, in->z, m[0].z);
-        out->y = Dot3(in->x, m[1].x, in->y, m[1].y, in->z, m[1].z);
-        out->z = Dot3(in->x, m[2].x, in->y, m[2].y, in->z, m[2].z);
-    }
-}
 
 
 
@@ -255,7 +182,7 @@ Gauge::~Gauge(void) {
 
 extern "C" {
 
-void DrawGauge(Gauge* g, const VecMatrix* f) {
+void DrawGauge(Gauge* g, const ValMatrix* f) {
     if (g->bone) {
         f32 lo = g->min;
         f32 hi = g->max;
@@ -381,10 +308,10 @@ CarModel::~CarModel(void) {
 
 extern "C" {
 
-int fn_801ECB60(CarModel* m) { return m->car->x2D4 > __float_epsilon[0]; }
+int fn_801ECB60(CarModel* m) { return m->car->turbo_time_left > __float_epsilon[0]; }
 
 void UpdateCarLodBasedOnDistance(CarModel* m) {
-    f32 distance = GetDistanceToCamera(&m->frame.origin);
+    f32 distance = GetDistanceToCamera(&m->frame.pos);
     distance *= GetViewAspectScale(-1);
     m->curLod = *m->lodCount - 1;
     for (int i = 0; i < *m->lodCount; i++) {
@@ -501,7 +428,7 @@ void DrawCarModels(CarModel* m, u32 pass) {
 void DrawCarRider(CarModel* m) {
     if (m->rider) {
         int hide = 0;
-        if (m->lods[m->curLod].rider && !(m->car->flags2C0 & 0x100)) {
+        if (m->lods[m->curLod].rider && !(m->car->raceFlags & 0x100)) {
             hide = 1;
         }
         ApplyCarLightScale(m);
@@ -510,8 +437,8 @@ void DrawCarRider(CarModel* m) {
 }
 
 void DrawCarBoneSurfs(CarModel* m) {
-    VecMatrix f;
-    if (m->car->x22C < 0.01f) {
+    ValMatrix f;
+    if (m->car->blink < 0.01f) {
         return;
     }
     ApplyCarLightScale(m);
@@ -519,22 +446,22 @@ void DrawCarBoneSurfs(CarModel* m) {
     int mirror = (GetWorldRaceOpts()->flags >> 1) & 1;
     for (int i = 0; i < m->numBoneSurfs; i++) {
         bone_surface = &m->boneSurfs[i];
-        u32 mask = m->car->groupMask & bone_surface->mask;
+        u32 mask = m->car->model_flags & bone_surface->mask;
         BoneArg arg;
         arg.a = m->color;
         arg.b = lbl_8055EBC0;
-        if (FAbs(m->car->x28C) <= __float_epsilon[0]) {
+        if (FAbs(m->car->damage[0]) <= __float_epsilon[0]) {
             MarkBoneMgrDirty();
         }
-        s32 h = mrCreateBoneVectorWordCommand(1, &m->car->bones[bone_surface->first + 1], bone_surface->last - bone_surface->first, 1, &arg, 2);
-        for (int j = 0; j < m->car->numBoneFrames; j++) {
-            BoneFrame* bone_frame = &m->car->boneFrames[j];
+        s32 h = mrCreateBoneVectorWordCommand(1, &m->car->dents[bone_surface->first + 1], bone_surface->last - bone_surface->first, 1, &arg, 2);
+        for (int j = 0; j < m->car->nParts; j++) {
+            CarDrawPart* bone_frame = &m->car->parts[j];
             if (bone_frame->mask & mask) {
                 if (mirror) {
                     f = bone_frame->frame;
-                    f.basis[0].x *= -1.0f;
-                    f.basis[0].y *= -1.0f;
-                    f.basis[0].z *= -1.0f;
+                    f.rot.x.x *= -1.0f;
+                    f.rot.x.y *= -1.0f;
+                    f.rot.x.z *= -1.0f;
                     DrawModelMasked(m->models[m->curLod], &f, h, bone_frame->mask);
                 } else {
                     DrawModelMasked(m->models[m->curLod], &bone_frame->frame, h, bone_frame->mask);
@@ -544,11 +471,11 @@ void DrawCarBoneSurfs(CarModel* m) {
         }
         if (!gSkipLeftoverMaskedDraw) {
             if (mirror) {
-                VecMatrix f;
+                ValMatrix f;
                 f = m->scaled;
-                f.basis[0].x *= -1.0f;
-                f.basis[0].y *= -1.0f;
-                f.basis[0].z *= -1.0f;
+                f.rot.x.x *= -1.0f;
+                f.rot.x.y *= -1.0f;
+                f.rot.x.z *= -1.0f;
                 DrawModelMasked(m->models[m->curLod], &f, h, mask);
             } else {
                 DrawModelMasked(m->models[m->curLod], &m->scaled, h, mask);
@@ -588,20 +515,20 @@ void DrawViewCarDetails(CarModel* m) {
 
 void DrawCarXrayMesh(CarModel* m) {
     if (m->xray != -1 && m->curLod <= 2) {
-        CarDrawView* c = m->car;
+        CarDrawState* c = m->car;
         Vec v;
-        MulVecT(&v, &GetCameraMatrix()->basis[0], c->frame.basis);
-        Vec* facing_vector = &m->car->effect[m->facingPos];
+        MulVecT(&v, &GetCameraMatrix()->rot.x, &c->pose.rot);
+        Vec* facing_vector = &m->car->meshPoints[m->facingPos];
         facing_vector->x = v.x;
         facing_vector->y = v.y;
         facing_vector->z = v.z;
-        facing_vector = &m->car->effect[m->facingNeg];
+        facing_vector = &m->car->meshPoints[m->facingNeg];
         f32 neg = -1.0f;
         facing_vector->x = v.x * neg;
         facing_vector->y = v.y * neg;
         facing_vector->z = v.z * neg;
-        s32 h = mrCreateBoneVectorCommand(1, &m->car->effect[1], m->xrayBones);
-        if (m->curLod <= 1 && !(m->car->flags6E & 0x20)) {
+        s32 h = mrCreateBoneVectorCommand(1, &m->car->meshPoints[1], m->xrayBones);
+        if (m->curLod <= 1 && !(m->car->flags & 0x20)) {
             DrawModelMasked(m->xray, &m->scaled, h, m->suspGroup);
         } else {
             DrawModelMasked(m->xray, &m->frame, h, m->xrayMask);
@@ -662,16 +589,16 @@ static inline void SetVtx(P2* v, f32 x, f32 y, f32 s, f32 t) {
 
 extern "C" {
 
-static inline void OffsetDashboardFrame(VecMatrix& f) {
+static inline void OffsetDashboardFrame(ValMatrix& f) {
     Vec w;
     Vec off;
     off.x = -0.3f;
     off.y = 1.1f;
     off.z = 0.12f;
-    MulVec(&w, &off, f.basis);
-    f.origin.x = f.origin.x + w.x;
-    f.origin.y = f.origin.y + w.y;
-    f.origin.z = f.origin.z + w.z;
+    MulVecM(&w, &off, &f.rot);
+    f.pos.x = f.pos.x + w.x;
+    f.pos.y = f.pos.y + w.y;
+    f.pos.z = f.pos.z + w.z;
 }
 
 void DrawDashboardOverlay(CarModel* m) {
@@ -679,7 +606,7 @@ void DrawDashboardOverlay(CarModel* m) {
     ClearRenderScreen(2);
     s32 tex = fn_801E7E2C();
     if (tex != -1) {
-        VecMatrix f;
+        ValMatrix f;
         P2 vertices[12] = {0};
         SetVtx(&vertices[0], -0.09f, -0.0225f, 0.0f, 0.25f);
         SetVtx(&vertices[3], 0.09f, -0.0225f, 1.0f, 0.25f);
@@ -706,15 +633,15 @@ void DrawDashboardOverlay(CarModel* m) {
         k.x = 0.0f;
         k.y = 0.0254f;
         k.z = 0.127f;
-        f32 s = m->car->x38;
+        f32 s = m->car->drive_throttle;
         bone_vectors[1].x = k.x * s;
         bone_vectors[1].y = k.y * s;
         bone_vectors[1].z = k.z * s;
-        s = m->car->x40;
+        s = m->car->brake_input;
         bone_vectors[2].x = k.x * s;
         bone_vectors[2].y = k.y * s;
         bone_vectors[2].z = k.z * s;
-        s = 1.0f - m->car->x44;
+        s = 1.0f - m->car->drive_brake;
         bone_vectors[3].x = k.x * s;
         bone_vectors[3].y = k.y * s;
         bone_vectors[3].z = k.z * s;
@@ -723,7 +650,7 @@ void DrawDashboardOverlay(CarModel* m) {
         bone_vectors[22] = bone_vectors[22];
         CalculateSliderPosition(&m->speedoSlider, &bone_vectors[4].x, &bone_vectors[5].x);
         DrawModelMasked(m->chassis, &m->frame, mrCreateBoneVectorCommand(1, &bone_vectors[1], 22), 0xFFFFFFFF);
-        DrawModelMasked(m->models[1], &m->frame, 0, m->car->groupMask & 0xFFFDFF9F);
+        DrawModelMasked(m->models[1], &m->frame, 0, m->car->model_flags & 0xFFFDFF9F);
     }
     DrawGauge(&m->speedometer, &m->frame);
     DrawGauge(&m->tachometer, &m->frame);
@@ -732,11 +659,11 @@ void DrawDashboardOverlay(CarModel* m) {
     DrawGauge(&m->waterTemp, &m->frame);
     DrawGauge(&m->fuel, &m->frame);
     DrawGauge(&m->volts, &m->frame);
-    if (m->car->flags6E & 2) {
+    if (m->car->flags & 2) {
         DrawJointModel(m->shiftLight, &m->frame);
     }
     if (m->drawWheel) {
-        SetJointRotationZ(m->wheelBone, -gWheelTurnScale * m->car->wheelTurn);
+        SetJointRotationZ(m->wheelBone, -gWheelTurnScale * m->car->steer_amount);
         DrawJointModel(m->wheelBone, &m->frame);
     }
 }
@@ -750,22 +677,22 @@ void CarModel::Set(const AnimSlot* s) {
     int i;
 
     AnimObj::Set((const AnimSlot*)car);
-    k = ((const CarDrawView*)s)->scale;
+    k = ((const CarDrawState*)s)->scale;
     scale = k;
     if (FAbs(k - 1.0f) <= __float_epsilon[0]) {
         scaled = frame;
     } else {
 
-        scaled.origin = frame.origin;
-        scaled.basis[0].x = frame.basis[0].x * k;
-        scaled.basis[0].y = frame.basis[0].y * k;
-        scaled.basis[0].z = frame.basis[0].z * k;
-        scaled.basis[1].x = frame.basis[1].x * k;
-        scaled.basis[1].y = frame.basis[1].y * k;
-        scaled.basis[1].z = frame.basis[1].z * k;
-        scaled.basis[2].x = frame.basis[2].x * k;
-        scaled.basis[2].y = frame.basis[2].y * k;
-        scaled.basis[2].z = frame.basis[2].z * k;
+        scaled.pos = frame.pos;
+        scaled.rot.x.x = frame.rot.x.x * k;
+        scaled.rot.x.y = frame.rot.x.y * k;
+        scaled.rot.x.z = frame.rot.x.z * k;
+        scaled.rot.y.x = frame.rot.y.x * k;
+        scaled.rot.y.y = frame.rot.y.y * k;
+        scaled.rot.y.z = frame.rot.y.z * k;
+        scaled.rot.z.x = frame.rot.z.x * k;
+        scaled.rot.z.y = frame.rot.z.y * k;
+        scaled.rot.z.z = frame.rot.z.z * k;
     }
     for (i = 0; i < 4; i++) {
         PoseWheelFromState(wheels[i], &car->wheels[i], &frame, scale);
@@ -780,7 +707,7 @@ struct ShadowQuery {
 void CarModel::DrawShadow(void) {
     f32 r = GetViewAspectScale(-1);
     f32 s = r * r;
-    f32 scale = GetSquaredDistanceToCamera(&frame.origin);
+    f32 scale = GetSquaredDistanceToCamera(&frame.pos);
     s = scale * s;
     int i = numShadows - 1;
     while (i >= 0 && s < shadows[i].dist * shadows[i].dist) {
@@ -789,7 +716,7 @@ void CarModel::DrawShadow(void) {
     if (i < 0 || (index == GetViewCar(-1) && !ViewShowsTargetCarShadow(-1))) {
         return;
     }
-    Vec p = frame.origin;
+    Vec p = frame.pos;
     ShadowQuery q;
     q.flags = Flags();
     Vec up;
@@ -801,7 +728,7 @@ void CarModel::DrawShadow(void) {
     f32 h;
     if (GetGroundAt(&q, &p, &up, &q.hit)) {
         f32 d = -PSVECDotProduct(&up, GetLightDirection());
-        h = frame.origin.y - p.y;
+        h = frame.pos.y - p.y;
         k = 1.0f / (0.1f > d ? 0.1f : d);
     } else {
         h = 0.0f;
@@ -1000,16 +927,16 @@ void UnloadXrayModel(CarModel* m) {
 f32 gVoltGaugeValue = 12.3f;  // battery volts
 
 void InitializeDashboardGauges(CarModel* m, u8* data) {
-    m->car = (CarDrawView*)(data + m->offset);
-    SetCarDrawState(m->index, (CarDrawState*)m->car);  // CarDrawView = carbody.h CarDrawState
+    m->car = (CarDrawState*)(data + m->offset);
+    SetCarDrawState(m->index, m->car);
     ValueNode* node = m->res->values->FindChild("Chassis");
     ParseGaugeDefinition(&m->volts, node, m->chassis, "volt_gauge", 1.0f, 0.0f, &gVoltGaugeValue);
-    ParseGaugeDefinition(&m->speedometer, node, m->chassis, "speedometer", Mph(1.0f), Mph(0.0f), &m->car->speed);
-    SetupNeedleSliderFromNodes(&m->speedoSlider, node, "speedo_slider", &m->car->speed, Mph(1.0f), Mph(0.0f));
-    ParseGaugeDefinition(&m->tachometer, node, m->chassis, "tachometer", 1.0f, 0.0f, &m->car->rpm);
-    ParseGaugeDefinition(&m->oilPressure, node, m->chassis, "oil_pressure_gauge", 1.0f, 0.0f, &m->car->oilPressure);
-    ParseGaugeDefinition(&m->oilTemp, node, m->chassis, "oil_temp_gauge", FToK(1.0f), FToK(0.0f), &m->car->oilTemp);
-    ParseGaugeDefinition(&m->waterTemp, node, m->chassis, "water_temp_gauge", FToK(1.0f), FToK(0.0f), &m->car->waterTemp);
+    ParseGaugeDefinition(&m->speedometer, node, m->chassis, "speedometer", Mph(1.0f), Mph(0.0f), &m->car->speedXZ);
+    SetupNeedleSliderFromNodes(&m->speedoSlider, node, "speedo_slider", &m->car->speedXZ, Mph(1.0f), Mph(0.0f));
+    ParseGaugeDefinition(&m->tachometer, node, m->chassis, "tachometer", 1.0f, 0.0f, &m->car->engine_rpm);
+    ParseGaugeDefinition(&m->oilPressure, node, m->chassis, "oil_pressure_gauge", 1.0f, 0.0f, &m->car->oil_pressure);
+    ParseGaugeDefinition(&m->oilTemp, node, m->chassis, "oil_temp_gauge", FToK(1.0f), FToK(0.0f), &m->car->oil_temp);
+    ParseGaugeDefinition(&m->waterTemp, node, m->chassis, "water_temp_gauge", FToK(1.0f), FToK(0.0f), &m->car->water_temp);
     ParseGaugeDefinition(&m->fuel, node, m->chassis, "fuel_gauge", 1.0f, 0.0f, &m->car->fuel);
 }
 
@@ -1022,19 +949,24 @@ static void CarTexName(char* buf, const char* name, int i) {
 void InitAllDashboardGauges(void) {
     u8* data = (u8*)GetPhysMessagePhobs();
     CarModel* m;
-    for (u32 i = 0; (m = CarAt(i)) != 0; i++) {
+    for (int i = 0; (m = CarAt(i)) != 0; i++) {
         InitializeDashboardGauges(m, data);
     }
 }
 
 }  // extern "C"
 
+// The player car's draw state ends with the car it looks like. Name unproven.
+struct PlayerCarDrawState : CarDrawState {
+    s32 carIndex;  // offset 0xFA8
+};
+
 PlayerCarModel::PlayerCarModel(Racer* r, CarDef* d) : CarModel(r, d) {}
 
 PlayerCarModel::~PlayerCarModel(void) {}
 
 void PlayerCarModel::Set(const AnimSlot* s) {
-    CarModel* src = gCarModels[((const CarDrawView*)s)->carIndex];
+    CarModel* src = gCarModels[((const PlayerCarDrawState*)s)->carIndex];
     models = src->lodModels;
     lods = src->lodTable;
     lodCount = &src->numLods;

@@ -8,6 +8,7 @@
 // Talks to: gameloop, mixer, ovlayout, dashhelper, uidraw, physics.
 
 #include "game/common.h"
+#include "game/mrender.h"
 #include "game/physics.h"
 #include "game/options.h"
 #include "game/musicplr.h"
@@ -153,8 +154,6 @@ typedef struct VolumeDashLabels {
 } VolumeDashLabels;
 
 const VolumeDashLabels gVolumeDashLabels = {{"Volume:MUSIC", "Volume:EFFECTS", "Volume:SD_CARD"}};
-extern void ResetTransformMatrix(void *);
-extern void SetRenderCamera(void *);
 extern void SetupCameraProjection(float, float, float);
 extern void DrawDashSolidRect(unsigned long, float, float, float, float);
 extern void DrawLayoutTextF(int, const char *, const char *, ...);
@@ -212,13 +211,13 @@ static inline float Ramp(float now, float start, float delay, float len) {
     return t > 0.0f ? t : 0.0f;
 }
 void DrawVolumeDash(void) {
-    float camera[12];
+    ValMatrix camera;
 
     if (gVolumeDashDrawCallback != 0) {
         ((void (*)(void))gVolumeDashDrawCallback)();
     }
-    ResetTransformMatrix(camera);
-    SetRenderCamera(camera);
+    ResetTransformMatrix(&camera);
+    SetRenderCamera(&camera);
     SetupCameraProjection(1.0f, 1000.0f, DegToRad(82.5f));
     float now = 0.001f * (float)GetMilliseconds();
     DrawDashSolidRect(0x7F000000, (-428.0f), 241.0f, 855.0f, 482.0f);

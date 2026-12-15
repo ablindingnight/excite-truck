@@ -8,7 +8,7 @@ struct RPacket;
 struct PhobCar;
 
 // A physics object (phystask.cpp): pose matrices plus the virtual interface the physics loop drives. ringchal's
-// teleport check takes one (retail CheckTeleport__...ObjSetFP4Phob) and reads its position, mtx.origin. Slot and
+// teleport check takes one (retail CheckTeleport__...ObjSetFP4Phob) and reads its position, mtx.pos. Slot and
 // field names are unproven unless noted.
 class Phob {
 public:
@@ -31,10 +31,10 @@ public:
     s32 a4;               // offset 0x4
     s32 a8;               // offset 0x8
     u8 padC[0x3C - 0xC];
-    PlainValMatrix mtx;   // offset 0x3C
+    ValMatrix mtx;   // offset 0x3C
     s16 hint[2];          // offset 0x6C
-    PlainValMatrix world; // offset 0x70
-    PlainValMatrix prev;  // offset 0xA0
+    ValMatrix world; // offset 0x70
+    ValMatrix prev;  // offset 0xA0
 };
 
 #endif

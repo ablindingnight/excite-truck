@@ -58,7 +58,7 @@ enum {
 
 // The render state, written at the body's offset in the frame buffer.
 struct MutPose {
-    RMtx mtx;    // offset 0x0
+    ValMatrix mtx;    // offset 0x0
     s16 hint;    // offset 0x30
     s32 model;   // offset 0x34
     s32 mask;    // offset 0x38
@@ -79,7 +79,7 @@ public:
     virtual void OnHit(const RVec3* f, const RVec3* at, int hit_kind, void* c);
     s32 model;        // offset 0x1EC
     s32 mask;         // offset 0x1F0
-    RMtx home;        // offset 0x1F4
+    ValMatrix home;        // offset 0x1F4
     f32 time;         // offset 0x224
     void* src;        // offset 0x228: the scripted object
     CollVolume* car;  // offset 0x22C: the car that hit a hinged chunk
@@ -98,7 +98,7 @@ MutPhob* gMutPhobs[64];
 extern "C" {
 
 MutPhob* GetFreeOrOldestMutPhob(void);
-void PlaceChunkWithSettings(MutPhob* chunk, int model, int mask, const RMtx* xf, const RVec3* offset, const PhobConfig* config, void* src);
+void PlaceChunkWithSettings(MutPhob* chunk, int model, int mask, const ValMatrix* xf, const RVec3* offset, const PhobConfig* config, void* src);
 void ParkMutPhob(MutPhob* chunk);
 void InitializePhobShape(MutPhob* chunk, const PhobConfig* config);
 void SwingMutPhobUpright(MutPhob* chunk, f32 now);
@@ -108,7 +108,7 @@ void ClearMutPhobs(void) { gMutPhobCount = 0; }
 
 void MutPhobEnd(void) {}
 
-MutPhob* SpawnMutPhob(int model, int mask, const RMtx* xf, const RVec3* offset, const PhobConfig* config, void* src) {
+MutPhob* SpawnMutPhob(int model, int mask, const ValMatrix* xf, const RVec3* offset, const PhobConfig* config, void* src) {
     MutPhob* chunk = GetFreeOrOldestMutPhob();
     PlaceChunkWithSettings(chunk, model, mask, xf, offset, config, src);
     return chunk;
@@ -269,7 +269,7 @@ void MutPhob::Update(void) {
 }
 
 
-static inline void LerpMtx(RMtx* out, const RMtx* a, const RMtx* b, f32 t) {
+static inline void LerpMtx(ValMatrix* out, const ValMatrix* a, const ValMatrix* b, f32 t) {
     f32* d = (f32*)out;
     const f32* x = (const f32*)a;
     const f32* y = (const f32*)b;
@@ -283,7 +283,7 @@ void MutPhob::FillDrawState(u8* buf) {
     if ((f32)__fabs(gPhysicsTickAlpha - 1.0f) <= __float_epsilon[0]) {
         p->mtx = world;
     } else {
-        RMtx m;
+        ValMatrix m;
         LerpMtx(&m, &prev, &world, gPhysicsTickAlpha);
         p->mtx = m;
     }
@@ -313,7 +313,7 @@ void MutPhob::OnHit(const RVec3* f, const RVec3* at, int hit_kind, void* c) {
 extern "C" {
 
 // Places chunk 'p' at 'xf' with the settings in 'c'.
-void PlaceChunkWithSettings(MutPhob* chunk, int model, int mask, const RMtx* xf, const RVec3* offset, const PhobConfig* config, void* src) {
+void PlaceChunkWithSettings(MutPhob* chunk, int model, int mask, const ValMatrix* xf, const RVec3* offset, const PhobConfig* config, void* src) {
     chunk->model = model;
     chunk->mask = mask;
     chunk->home = *xf;

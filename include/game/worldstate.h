@@ -4,18 +4,6 @@
 #include "game/raceprog.h"
 #include "game/valvec3.h"
 // Shared renderer/weather state. Names and original ownership boundaries remain unproven.
-// The camera part of a view (0x30).
-struct WRot {
-    ValVec3 right;  // offset 0x0
-    ValVec3 up;     // offset 0xC
-    ValVec3 dir;    // offset 0x18
-};
-
-struct WCam {
-    WRot rot;    // offset 0x0
-    ValVec3 pos;    // offset 0x24
-};
-
 // One view of the world as the renderer sees it (0xE0).
 // Four hit/damage notifications displayed for one view (racing HUD).
 struct WorldHitInfo {
@@ -27,7 +15,7 @@ struct WorldHitInfo {
 };
 
 struct WView {
-    WCam cam;      // offset 0x0
+    ValMatrix cam;  // offset 0x0
     f32 fov;       // offset 0x30
     f32 aspect;    // offset 0x34
     s32 vx;        // offset 0x38

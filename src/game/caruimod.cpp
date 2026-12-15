@@ -6,6 +6,8 @@
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
+#include "game/model.h"
+#include "game/mrender.h"
 #include "game/joint.h"
 #include "game/gtime.h"
 #include "game/vidsetup.h"
@@ -42,19 +44,11 @@
    stays). A one-field const struct read in Draw gives the same pool. */
 static f32 FarClip(void) { return 2250.0f; }
 
-// The car viewer's frame: a Mat3 + position, with an empty constructor (its constructor shapes the copies, so
-// it stays apart from vecmatrix.h's VecMatrix). Were "Basis"/"Frame", names other units use differently (port ODR).
-// /* Helper names unproven */
-struct CarUIFrame {
-    CarUIFrame(void) {}
-    Mat3 b;  // offset 0x0
-    Vec pos;  // offset 0x24
-};
-
 // Mtx33: mtx33.h.
 
 #include "game/carsetup.h"
 #include "game/mathutil.h"
+#include "game/minworld.h"
 #include "game/vecmul.h"
 #include "game/ease.h"
 #include "game/mat3_inl.h"
@@ -66,18 +60,13 @@ void ReleaseCarMesh(void* p);
 void UnloadWheelMod(void* w);
 u32 GetWheelModSize(void);
 void* CreateWheelModIn(const char* cls, void* buf);
-void DrawWheelModel(void* w, const CarUIFrame* f);
-void DrawWheelShadow(void* w, const CarUIFrame* f, f32 a);
+void DrawWheelModel(void* w, const ValMatrix* f);
+void DrawWheelShadow(void* w, const ValMatrix* f, f32 a);
 f32 GetTireRadius(void* w);
 void LoadCarPhysicsValues(CarSetup* s, const char* name);
-s32 mrModelLoad(const char* name, s32 inst, const char* prefix);
-void mrModelUnload(s32 model);
-void DrawModelMasked(s32 model, const CarUIFrame* mtx, s32 mat, u32 mask);
 s32 mrCreateBoneVectorCommand(int a, Vec* p, s32 n);
 s32 mrCreateBoneVectorWordCommand(int a, Vec* p, s32 n, int b, s32* c, int d);
-void DrawModelShadowVolume(s32 model, const CarUIFrame* frame, s32 mat, f32 t);
-u32 ParseHexMask(const char* name);
-const CarUIFrame* GetCameraMatrix(void);
+void DrawModelShadowVolume(s32 model, const ValMatrix* frame, s32 mat, f32 t);
 void SetRenderLightDirection(const Vec* dir);
 }
 
@@ -88,21 +77,6 @@ static inline void Lift(Vec* v, f32 y) {
     v->x = 0.0f;
     v->y = y;
     v->z = 0.0f;
-}
-
-static inline void Identity(CarUIFrame* f) {
-    f->b.x.x = 1.0f;
-    f->b.x.y = 0.0f;
-    f->b.x.z = 0.0f;
-    f->b.y.x = 0.0f;
-    f->b.y.y = 1.0f;
-    f->b.y.z = 0.0f;
-    f->b.z.x = 0.0f;
-    f->b.z.y = 0.0f;
-    f->b.z.z = 1.0f;
-    f->pos.x = 0.0f;
-    f->pos.y = 0.0f;
-    f->pos.z = 0.0f;
 }
 
 // Copies at most n - 1 characters and always terminates.
@@ -128,7 +102,7 @@ public:
     void Unload(void);
     void LoadEfx(const char* path);
     void UnloadEfx(void);
-    void SetPose(const CarUIFrame* f, const f32* wheel_y, const f32* steer);
+    void SetPose(const ValMatrix* f, const f32* wheel_y, const f32* steer);
     void Draw(void);
     void DrawShadow(void);
     void DrawEfx(void);
@@ -155,9 +129,9 @@ public:
     Vec wheelPos[4];   // offset 0x42C
     CarSetup setup;    // offset 0x45C
     f32 rideHeight;    // offset 0x594
-    CarUIFrame frame;       // offset 0x598
+    ValMatrix frame;       // offset 0x598
     f32 wheelY[4];     // offset 0x5C8
-    CarUIFrame wheels[4];   // offset 0x5D8
+    ValMatrix wheels[4];   // offset 0x5D8
 };
 
 extern "C" {
@@ -182,9 +156,9 @@ void CarUIModel::Reset(void) {
     name[0] = 0;
     memset(&efx, 0, 0x3D8);
     efx = -1;
-    Identity(&frame);
+    frame.Identity();
     for (int i = 0; i < sizeof(wheels) / sizeof(wheels[0]); i++) {
-        Identity(&wheels[i]);
+        wheels[i].Identity();
     }
     offset.x = 0.0f;
     offset.y = 0.0f;
@@ -324,14 +298,14 @@ void CarUIModel::UnloadEfx(void) {
     }
 }
 
-void CarUIModel::SetPose(const CarUIFrame* f, const f32* wheel_y, const f32* steer) {
-    CarUIFrame w;
+void CarUIModel::SetPose(const ValMatrix* f, const f32* wheel_y, const f32* steer) {
+    ValMatrix w;
     ValVec3 flip_rotation;
     ValVec3 steer_rotation;
     Vec world_offset;
     Vec t;
     frame = *f;
-    MulVecM(&world_offset, &offset, &frame.b);
+    MulVecM(&world_offset, &offset, &frame.rot);
     frame.pos.x = frame.pos.x + world_offset.x;
     frame.pos.y = frame.pos.y + world_offset.y;
     frame.pos.z = frame.pos.z + world_offset.z;
@@ -339,24 +313,24 @@ void CarUIModel::SetPose(const CarUIFrame* f, const f32* wheel_y, const f32* ste
         wheelY[i] = wheel_y[i];
         int left = IsLeft(i);
         w = *f;
-        MulVecM(&t, &wheelPos[i], &w.b);
+        MulVecM(&t, &wheelPos[i], &w.rot);
         w.pos.x = w.pos.x + t.x;
         w.pos.y = w.pos.y + t.y;
         w.pos.z = w.pos.z + t.z;
         f32 h = wheel_y[i];
-        w.pos.x = w.pos.x + w.b.y.x * h;
-        w.pos.y = w.pos.y + w.b.y.y * h;
-        w.pos.z = w.pos.z + w.b.y.z * h;
+        w.pos.x = w.pos.x + w.rot.y.x * h;
+        w.pos.y = w.pos.y + w.rot.y.y * h;
+        w.pos.z = w.pos.z + w.rot.y.z * h;
         if (!left) {
             flip_rotation.x = 0.0f;
             flip_rotation.y = 3.1415927f;
             flip_rotation.z = 0.0f;
-            TurnEuler(&w.b, flip_rotation);
+            TurnEuler(&w.rot, flip_rotation);
         }
         steer_rotation.x = steer[i] * (left ? 1.0f : -1.0f);
         steer_rotation.y = 0.0f;
         steer_rotation.z = 0.0f;
-        TurnEuler(&w.b, steer_rotation);
+        TurnEuler(&w.rot, steer_rotation);
         wheels[i] = w;
     }
 }
@@ -393,10 +367,10 @@ void CarUIModel::DrawShadow(void) {
 }
 
 void CarUIModel::DrawEfx(void) {
-    const CarUIFrame* f = &frame;
+    const ValMatrix* f = &frame;
     if (efx != -1) {
-        const CarUIFrame* cam = GetCameraMatrix();
-        Vec p = cam->b.x;
+        const ValMatrix* cam = GetCameraMatrix();
+        Vec p = cam->rot.x;
         Vec* positive_facing = &bones[facingPos];
         *positive_facing = p;
         Vec* negative_facing = &bones[facingNeg];
@@ -410,19 +384,6 @@ void CarUIModel::DrawEfx(void) {
         DrawModelMasked(efx, f, mrCreateBoneVectorCommand(1, &bones[1], numBones), groupMask);
     }
 }
-
-// The pose a car is shown in: its frame, wheel heights and steering.
-// A view of minworld.cpp's MWSlot (GetMinWorldSlot copies one out), under its own name: its field types differ
-// from minworld's (CarUIFrame vs MWMtx, f32[4] vs MWV4); merging them is open.
-struct CarUISlotView {
-    CarUIFrame frame;     // offset 0x0
-    u8 valid;        // offset 0x30
-    u8 pad31[0xF];
-    f32 wheelY[4];   // offset 0x40
-    f32 steer[4];    // offset 0x50
-    Vec shadow;      // offset 0x60 (Update: the shine offset, -13.33 along the pose's forward axis)
-    u8 pad6C[0xC];
-};
 
 class AsyncResourceSet {
 public:
@@ -439,50 +400,31 @@ void DeleteAsyncResourceSet(AsyncResourceSet* s);
 
 void InitWheelMods(void);
 void FreeWheelMods(void);
-void CalculateBillboardFrame(void* p);
+void CalculateBillboardFrame(ValMatrix* billboard_frame);
 void LoadEnvironmentMaps(int a);
 void FreeEnvMaps(void);
-void UpdateEnvMaps(const CarUIFrame* f, const Vec* position, int a);
+void UpdateEnvMaps(const ValMatrix* f, const Vec* position, int a);
 void ShutdownMinWorld(void);
 void CreateMinWorldCar(void);
 void ReleaseMinWorld(void);
 void UpdateMinWorld(f32 dt);
-void GetMinWorldSlot(s32 index, struct CarUISlotView* p);
 void SetupMinWorldCar(s32 index, CarSetup* s);
 void SetMenuParticleTimeStep(f32 t);
 void UpdateMenuParticles(void);
 void InitUIStuntEmitters(void);
 void FreeUIStuntEmitters(void);
-void EmitUIStuntSpin(const CarUIFrame* f, const Vec* off, f32 a, f32 b, f32 c);
+void EmitUIStuntSpin(const ValMatrix* f, const Vec* off, f32 a, f32 b, f32 c);
 void DrawMenuParticles(void);
 void UpdateMenuStuntFloorEffect(f32* p, f32* a, u32* b, f32 dt);
 void SetStuntFog(f32 b, u32 a);
 void RestoreUIStuntFog(void);
 void ShutdownGroundVis(void);
-void BuildVisibleGround(const CarUIFrame* f);
+void BuildVisibleGround(const ValMatrix* f);
 void DrawUIGround(void);
 void GetFogRange(f32* a, f32* b, f32* c);
-void DrawWholeModel(s32 model, const CarUIFrame* frame);
-void mrSetBillboardBoneVectors(void* p);
-void GetModelBox(s32 model, Vec* box);
 f32 GetModelRadius(s32 model);
 void ClearTextureRemaps(void);
-void SetRenderCamera(const CarUIFrame* f);
-void SetRenderClearColor(int a);
-void SetRenderViewport(int a, int b, s32 w, s32 h);
-void ClearRenderScreen(int a);
-void BeginTexturedDrawWorld(s32 tex);
-void EndTexturedDraw(void);
-void mrDrawIndexedColorTriangles(void* v, int nv, u16* idx, int ni);
-void FillScreen(u32 a);
 f32 GetCameraFovAngle(void);
-void SetupCameraProjection(f32 a, f32 b, f32 c);
-void GetProjectionParams(f32* a, f32* b, f32* c, f32* d);
-u32 SetFogColor(u32 c);
-u32 SetRenderAmbientColor(u32 c);
-u32 SetRenderLightColor(u32 c);
-f32 SetRenderLightScale(f32 a);
-f32 GetWidescreenScale(void);
 int BeginShadowAlphaDraw(u32 a);
 void CopyScreenTexture(void);
 }
@@ -566,7 +508,7 @@ public:
     f32 pitch;            // offset 0x9C
     f32 yaw;              // offset 0xA0
     f32 unkA4;            // offset 0xA4
-    CarUIFrame cam;            // offset 0xA8
+    ValMatrix cam;            // offset 0xA8
     s32 unkD8;            // offset 0xD8
     u8 tint;              // offset 0xDC
     u8 nextTint;          // offset 0xDD
@@ -599,7 +541,7 @@ u8 gCarUIBackgroundWarned;
 u8 gCarUIEnvMapWarned;
 u8 gCarUIBackbufferWarned;
 ResourceLoader* gResourceLoaders[4];
-Vec gCarUICameraTarget;  // camera target
+ValVec3 gCarUICameraTarget;  // camera target
 CarUIScreen* gCarUIScreens[4];
 
 static inline void CreateLoader(void) {
@@ -684,7 +626,7 @@ extern "C" {
 Vec GetFramePosition(s32 model, const char* name) {
     ValMatrix* joint_frame = 0;
     FindJointMatrixByName(model, name, &joint_frame);
-    return joint_frame->origin;
+    return joint_frame->pos;
 }
 
 }
@@ -699,8 +641,8 @@ inline const Vec& CarUIModel::WheelPosition(int index) const {
 
 extern "C" {
 
-void InitializeCarSlotView(CarUISlotView* slot_view, s32 model, CarUIModel* ui_model) {
-    memset(slot_view, 0, sizeof(CarUISlotView));
+void InitializeCarSlotView(MinWorldSlot* slot_view, s32 model, CarUIModel* ui_model) {
+    memset(slot_view, 0, sizeof(MinWorldSlot));
     slot_view->valid = 1;
     if (ui_model->loaded) {
         for (int i = 0; i < 4; i++) {
@@ -716,38 +658,38 @@ void InitializeCarSlotView(CarUISlotView* slot_view, s32 model, CarUIModel* ui_m
         const Vec& rear_center = GetFramePosition(model, "rear_c");
         // PROVISIONAL: the original midpoint vector type and construction are unproven.
         ValV3 mid(Lerp(front_left.x, front_right.x, 0.5f), Lerp(front_left.y, front_right.y, 0.5f), Lerp(front_left.z, front_right.z, 0.5f));
-        slot_view->frame.b.z.x = mid.x - rear_center.x;
-        slot_view->frame.b.z.y = mid.y - rear_center.y;
-        slot_view->frame.b.z.z = mid.z - rear_center.z;
-        slot_view->frame.b.x.x = front_right.x - front_left.x;
-        slot_view->frame.b.x.y = front_right.y - front_left.y;
-        slot_view->frame.b.x.z = front_right.z - front_left.z;
-        PSVECCrossProduct(&slot_view->frame.b.z, &slot_view->frame.b.x, &slot_view->frame.b.y);
-        PSVECCrossProduct(&slot_view->frame.b.y, &slot_view->frame.b.z, &slot_view->frame.b.x);
-        PSVECNormalize(&slot_view->frame.b.x, &slot_view->frame.b.x);
-        PSVECNormalize(&slot_view->frame.b.y, &slot_view->frame.b.y);
-        PSVECNormalize(&slot_view->frame.b.z, &slot_view->frame.b.z);
-        TAddS(&gCarUICameraTarget, &mid, &slot_view->frame.b.z, -1.5566f);
-        TAddS(&gCarUICameraTarget, &gCarUICameraTarget, &slot_view->frame.b.y, 1.2283f);
+        slot_view->frame.rot.z.x = mid.x - rear_center.x;
+        slot_view->frame.rot.z.y = mid.y - rear_center.y;
+        slot_view->frame.rot.z.z = mid.z - rear_center.z;
+        slot_view->frame.rot.x.x = front_right.x - front_left.x;
+        slot_view->frame.rot.x.y = front_right.y - front_left.y;
+        slot_view->frame.rot.x.z = front_right.z - front_left.z;
+        PSVECCrossProduct(&slot_view->frame.rot.z, &slot_view->frame.rot.x, &slot_view->frame.rot.y);
+        PSVECCrossProduct(&slot_view->frame.rot.y, &slot_view->frame.rot.z, &slot_view->frame.rot.x);
+        PSVECNormalize(&slot_view->frame.rot.x, &slot_view->frame.rot.x);
+        PSVECNormalize(&slot_view->frame.rot.y, &slot_view->frame.rot.y);
+        PSVECNormalize(&slot_view->frame.rot.z, &slot_view->frame.rot.z);
+        TAddS(&gCarUICameraTarget, &mid, &slot_view->frame.rot.z, -1.5566f);
+        TAddS(&gCarUICameraTarget, &gCarUICameraTarget, &slot_view->frame.rot.y, 1.2283f);
         if (ui_model->loaded) {
             f32 rad = GetTireRadius(ui_model->fwheels);
             f32 back;
             const Vec& wheel = ui_model->WheelPosition(1);
             f32 h = -slot_view->wheelY[1];
             back = -(In(6.0f) + wheel.z);
-            slot_view->frame.pos.x = mid.x + slot_view->frame.b.z.x * back;
-            slot_view->frame.pos.y = mid.y + slot_view->frame.b.z.y * back;
-            slot_view->frame.pos.z = mid.z + slot_view->frame.b.z.z * back;
+            slot_view->frame.pos.x = mid.x + slot_view->frame.rot.z.x * back;
+            slot_view->frame.pos.y = mid.y + slot_view->frame.rot.z.y * back;
+            slot_view->frame.pos.z = mid.z + slot_view->frame.rot.z.z * back;
             f32 zero = 0.0f;
             f32 lift = zero + (h + (-wheel.y + rad));
-            slot_view->frame.pos.x = slot_view->frame.pos.x + slot_view->frame.b.y.x * lift;
-            slot_view->frame.pos.y = slot_view->frame.pos.y + slot_view->frame.b.y.y * lift;
-            slot_view->frame.pos.z = slot_view->frame.pos.z + slot_view->frame.b.y.z * lift;
+            slot_view->frame.pos.x = slot_view->frame.pos.x + slot_view->frame.rot.y.x * lift;
+            slot_view->frame.pos.y = slot_view->frame.pos.y + slot_view->frame.rot.y.y * lift;
+            slot_view->frame.pos.z = slot_view->frame.pos.z + slot_view->frame.rot.y.z * lift;
         } else {
             slot_view->frame.pos = gCarUICameraTarget;
         }
     } else {
-        Identity(&slot_view->frame);
+        slot_view->frame.Identity();
     }
 }
 
@@ -815,47 +757,26 @@ void CarUIScreen::Camera(int x, int y, int w, int h, f32 yaw, f32 pitch) {
             offX = mx * (proj * d) / hw;
             offY = my * (-aspect * d) / hh;
         }
-        CarUISlotView pose;
+        MinWorldSlot pose;
         if (gCarUITrackScene) {
             GetMinWorldSlot(index, &pose);
         } else {
             InitializeCarSlotView(&pose, bg, model);
         }
         // PROVISIONAL: original pitch-workspace lifetime and borrowed multiply input.
-        Mtx33 rx;
-        Mtx33* rotation = &rx;
-        Mtx33* m = (Mtx33*)&cam;
+        Mat3 rx;
+        Mat3* rotation = &rx;
+        Mat3* m = &cam.rot;
         for (int i = 0; i < 400; i++) {
-            f32 c = cos(pitch);
-            f32 s = sin(pitch);
-
-            rx.x.x = 1.0f;
-            rx.x.y = 0.0f;
-            rx.x.z = 0.0f;
-            rx.y.x = 0.0f;
-            rx.y.y = c;
-            rx.y.z = s;
-            rx.z.x = 0.0f;
-            rx.z.y = -s;
-            rx.z.z = c;
-            f32 c2 = cos(yaw);
-            f32 s2 = sin(yaw);
-            cam.b.x.x = c2;
-            cam.b.x.y = 0.0f;
-            cam.b.y.x = 0.0f;
-            cam.b.x.z = -s2;
-            cam.b.y.y = 1.0f;
-            cam.b.y.z = 0.0f;
-            cam.b.z.x = s2;
-            cam.b.z.y = 0.0f;
-            cam.b.z.z = c2;
+            rx.SetRotX(pitch);
+            cam.rot.SetRotY(yaw);
             Mat3Mul(m, rotation, m);
-            TAddS(&cam.pos, &gCarUICameraTarget, &cam.b.z, -d);
+            TAddS(&cam.pos, &gCarUICameraTarget, &cam.rot.z, -d);
             // PROVISIONAL: original camera-axis translation grouping is unproven.
-            TAddS(&cam.pos, &cam.pos, &cam.b.x, -offX);
+            TAddS(&cam.pos, &cam.pos, &cam.rot.x, -offX);
             f32 clearance;
             f32 ny = -offY;
-            TAddS(&cam.pos, &cam.pos, &cam.b.y, ny);
+            TAddS(&cam.pos, &cam.pos, &cam.rot.y, ny);
             clearance = 2.0f * aspect;
             if (!gCarUITrackScene) {
                 break;
@@ -867,16 +788,16 @@ void CarUIScreen::Camera(int x, int y, int w, int h, f32 yaw, f32 pitch) {
             pitch += 1.5707964f / 800.0f;
         }
     } else {
-        Identity(&cam);
-        TurnEuler(&cam.b, RVec3(0.0f, yaw, 0.0f));
-        TurnEuler(&cam.b, RVec3(pitch, 0.0f, 0.0f));
+        cam.Identity();
+        TurnEuler(&cam.rot, RVec3(0.0f, yaw, 0.0f));
+        TurnEuler(&cam.rot, RVec3(pitch, 0.0f, 0.0f));
         f32 rideHeightv = model->rideHeight;
         cam.pos.y -= rideHeightv;
         cam.pos.z -= dist;
         cam.pos.y += camOffset.y;
         cam.pos.x += camOffset.x;
         cam.pos.z += camOffset.z;
-        MulVecM(&cam.pos, &cam.pos, &cam.b);
+        MulVecM(&cam.pos, &cam.pos, &cam.rot);
     }
 }
 
@@ -887,7 +808,7 @@ void CarUIScreen::Init(const char* view) {
     tint = 0;
     pending = 0;
     time = 1.5f;
-    Identity(&cam);
+    cam.Identity();
     unkD8 = -1;
     dist = 6.0f;
     camOffset.x = 0.0f;
@@ -1117,7 +1038,7 @@ void CarUIScreen::Update(int x, int y, int w, int h, f32 dt) {
         Camera(x, y, w, h, yaw, pitch);
     } else {
         f32 box[6];
-        GetModelBox(model->model, (Vec*)box);
+        GetModelBox(model->model, box);
         GetModelRadius(model->model);
         // The box diagonal: retail computes it and drops the result (its user was stripped).
         sqrt(Sq(box[1] - box[0]) + Sq(box[3] - box[2]) + Sq(box[5] - box[4]));
@@ -1131,14 +1052,14 @@ void CarUIScreen::Update(int x, int y, int w, int h, f32 dt) {
                     off.y = 0.0f;
                     off.z = 0.0f;
                     if (mode == 0) {
-                        CarUISlotView p;
+                        MinWorldSlot p;
                         if (gCarUITrackScene) {
                             GetMinWorldSlot(i, &p);
                         } else {
                             InitializeCarSlotView(&p, bg, model);
-                            TScale(&p.shadow, &p.frame.b.z, -Mph(30.0f));
+                            TScale(&p.vel, &p.frame.rot.z, -Mph(30.0f));
                         }
-                        off = p.shadow;
+                        off = p.vel;
                     }
                     EmitUIStuntSpin(&gCarUIScreens[i]->model->frame, &off, 1.0f, 2.5f, 1.0f);
                 }
@@ -1164,7 +1085,7 @@ void CarUIScreen::SetupCamera(void) {
     t.y = 0.0f;
     t.z = 0.0f;
     if (mode == 0) {
-        CarUISlotView p;
+        MinWorldSlot p;
         if (gCarUITrackScene) {
             GetMinWorldSlot(index, &p);
         } else {
@@ -1201,7 +1122,7 @@ struct LightDirs {
 
 void CarUIScreen::DrawLights(void) {
     LightDirs dirs = {{{0.7f, -0.7f, 0.0f}, {0.0f, -0.7f, 0.7f}, {-0.7f, -0.7f, 0.0f}}};
-    CarUIFrame f;
+    ValMatrix f;
     Vec l;
     Vec up;
     ValVec3 z;
@@ -1209,18 +1130,18 @@ void CarUIScreen::DrawLights(void) {
     ValVec3 x;
     for (int i = 0; i < sizeof(dirs) / sizeof(dirs.d[0]) + 1; i++) {
         f = *GetCameraMatrix();
-        f.b.y.y = 1.0f;
-        f.b.x.y = 0.0f;
-        f.b.z.y = 0.0f;
-        SetVec(&x, f.b.x.x, 0.0f, f.b.x.z);
-        SetVec(&z, f.b.z.x, 0.0f, f.b.z.z);
+        f.rot.y.y = 1.0f;
+        f.rot.x.y = 0.0f;
+        f.rot.z.y = 0.0f;
+        SetVec(&x, f.rot.x.x, 0.0f, f.rot.x.z);
+        SetVec(&z, f.rot.z.x, 0.0f, f.rot.z.z);
         PSVECCrossProduct(&z, &x, &y);
         PSVECNormalize(&x, &x);
         PSVECNormalize(&y, &y);
         PSVECCrossProduct(&x, &y, &z);
-        f.b.x = x;
-        f.b.y = y;
-        f.b.z = z;
+        f.rot.x = x;
+        f.rot.y = y;
+        f.rot.z = z;
         const Vec* d;
         if (i > 0) {
             d = &dirs.d[i - 1];
@@ -1230,7 +1151,7 @@ void CarUIScreen::DrawLights(void) {
             up.z = 0.0f;
             d = &up;
         }
-        MulVecM(&l, d, &f.b);
+        MulVecM(&l, d, &f.rot);
         SetRenderLightDirection(&l);
         if (BeginShadowAlphaDraw(0x14000000)) {
             if (model->loaded) {
@@ -1260,8 +1181,10 @@ static inline void SetFloorVertex(FloorVtx* dst, f32 x, f32 y, f32 z, u32 color)
 void CarUIScreen::DrawFloor(f32 a, u32 color) {
     f32 z0;
     FillScreen(-1);
-    CarUIFrame saved = *GetCameraMatrix();
-    CarUIFrame f = saved;
+    ValMatrix saved;
+    saved = *GetCameraMatrix();
+    ValMatrix f;
+    f = saved;
     f.pos.y *= -1.0f;
     CarUIModel* m = model;
     if (m->loaded) {
@@ -1269,9 +1192,9 @@ void CarUIScreen::DrawFloor(f32 a, u32 color) {
         f32 rad = GetTireRadius(m->fwheels);
         f.pos.y = f.pos.y + (m->wheels[0].pos.y + (m->frame.pos.y - ride) - rad - 0.03f);
     }
-    f.b.x.y *= -1.0f;
-    f.b.y.y *= -1.0f;
-    f.b.z.y *= -1.0f;
+    f.rot.x.y *= -1.0f;
+    f.rot.y.y *= -1.0f;
+    f.rot.z.y *= -1.0f;
     SetRenderCamera(&f);
     if (model->loaded) {
         if (shine) {
@@ -1342,8 +1265,9 @@ struct ColorState {
 };
 
 void CarUIScreen::Draw(void) {
-    CarUIFrame saved = *GetCameraMatrix();
-    CarUISlotView p;
+    ValMatrix saved;
+    saved = *GetCameraMatrix();
+    MinWorldSlot p;
     if (gCarUITrackScene) {
         GetMinWorldSlot(index, &p);
         for (int i = 0; i < 4; i++) {
@@ -1362,22 +1286,22 @@ void CarUIScreen::Draw(void) {
         SetRenderAmbientColor(0x555766);
     }
     SetRenderLightColor(0xFFF5D9);
-    u8 env[0x30];
-    CalculateBillboardFrame(env);
-    mrSetBillboardBoneVectors(env);
+    ValMatrix billboard;
+    CalculateBillboardFrame(&billboard);
+    mrSetBillboardBoneVectors(&billboard);
     f32 refl;
     u32 reflColor;
     UpdateMenuStuntFloorEffect(&unk11C, &refl, &reflColor, gCarUIFrameTime);
     if (model->loaded) {
-        model->SetPose(&p.frame, p.wheelY, p.steer);
+        model->SetPose(&p.frame, p.wheelY, &p.spin.x);
     }
     if (mode == 1) {
         DrawFloor(refl, reflColor);
     }
     if (bg != -1) {
-        CarUIFrame id;
-        Identity(&id);
-        CarUIFrame* f = &id;
+        ValMatrix id;
+        id.Identity();
+        ValMatrix* f = &id;
         if (gCarUITrackScene) {
             id.pos.x = cam.pos.x;
             id.pos.y = cam.pos.y;
@@ -1424,8 +1348,8 @@ void CarUIScreen::Draw(void) {
         SetFogEnabled(st.alpha);
     }
     if (bg != -1) {
-        CarUIFrame id;
-        Identity(&id);
+        ValMatrix id;
+        id.Identity();
         DrawModelMasked(bg, &id, 0, 2);
     }
     if (shine) {

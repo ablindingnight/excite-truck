@@ -28,7 +28,6 @@ void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
 
 extern "C" {
-void DrawModelMasked(int model, const ValMatrix* mtx, int a, u32 mask);
 void DrawModelShadowVolume(int model, const ValMatrix* frame, int a, f32 height);  // shadow
 f32 GetSquaredDistanceToCamera(const ValVec3* point);  // squared distance to the camera
 int SnapToGroundKeepHint(s16* hint, ValVec3* p);  // ground below
@@ -421,37 +420,37 @@ void PoseWheelFromState(WheelMod* wheel, const CarDrawWheel* state, const ValMat
     if (state->load > 30.0f) {
         wheel->state |= 0x10;
     }
-    ValVec3 pos = *(const ValVec3*)state->pos;
+    ValVec3 pos = state->pos;
     pos.y += GetTireRadius(wheel);
     wheel->spin = state->spin;
     int left = wheel->index == 0 || wheel->index == 2;
-    MulVec(&wheel->mtx.origin, &pos, &car_frame->basis.x);
-    wheel->mtx.origin.x += car_frame->origin.x;
-    wheel->mtx.origin.y += car_frame->origin.y;
-    wheel->mtx.origin.z += car_frame->origin.z;
-    wheel->mtx.basis = car_frame->basis;
+    MulVec(&wheel->mtx.pos, &pos, &car_frame->rot.x);
+    wheel->mtx.pos.x += car_frame->pos.x;
+    wheel->mtx.pos.y += car_frame->pos.y;
+    wheel->mtx.pos.z += car_frame->pos.z;
+    wheel->mtx.rot = car_frame->rot;
     Mat3 r;
     Mat3FromEuler(&r, RVec3(0.0f, 0.0f, state->v18));
-    Mat3Mul(&wheel->mtx.basis, &r, &wheel->mtx.basis);
+    Mat3Mul(&wheel->mtx.rot, &r, &wheel->mtx.rot);
     Mat3 r2;
     Mat3FromEuler(&r2, RVec3(0.0f, state->steer + (left ? 0.0f : 3.1415927f), 0.0f));
-    Mat3Mul(&wheel->mtx.basis, &r2, &wheel->mtx.basis);
+    Mat3Mul(&wheel->mtx.rot, &r2, &wheel->mtx.rot);
     if (!((f32)__fabs(scale - 1.0f) <= __float_epsilon[0])) {
-        wheel->mtx.basis.x.x *= scale;
-        wheel->mtx.basis.x.y *= scale;
-        wheel->mtx.basis.x.z *= scale;
-        wheel->mtx.basis.y.x *= scale;
-        wheel->mtx.basis.y.y *= scale;
-        wheel->mtx.basis.y.z *= scale;
-        wheel->mtx.basis.z.x *= scale;
-        wheel->mtx.basis.z.y *= scale;
-        wheel->mtx.basis.z.z *= scale;
+        wheel->mtx.rot.x.x *= scale;
+        wheel->mtx.rot.x.y *= scale;
+        wheel->mtx.rot.x.z *= scale;
+        wheel->mtx.rot.y.x *= scale;
+        wheel->mtx.rot.y.y *= scale;
+        wheel->mtx.rot.y.z *= scale;
+        wheel->mtx.rot.z.x *= scale;
+        wheel->mtx.rot.z.y *= scale;
+        wheel->mtx.rot.z.z *= scale;
     }
 }
 
 void DrawSpinningWheel(WheelMod* w, f32 unused, int lod0) {
     if (w->state != 3) {
-        RotateWheelForSpin(w, lod0 ? 0 : GetWheelLODFromDistance(w, &w->mtx.origin), w->spin);
+        RotateWheelForSpin(w, lod0 ? 0 : GetWheelLODFromDistance(w, &w->mtx.pos), w->spin);
     }
 }
 
@@ -490,15 +489,15 @@ void DrawWheelGroundShadow(WheelMod* wheel, const ValMatrix* wheel_frame, s16 hi
     WheelShadow* s = &wheel->cls->shadow;
     f32 zoom = GetViewAspectScale(-1);
     zoom = zoom * zoom;
-    f32 d2 = GetSquaredDistanceToCamera(&wheel->mtx.origin);
+    f32 d2 = GetSquaredDistanceToCamera(&wheel->mtx.pos);
     d2 *= zoom;
     int i;
     for (i = s->count - 1; i >= 0 && d2 < s->lods[i].dist; i--) {
     }
     if (d2 < s->offDist2 && i >= 0) {
-        ValVec3 p = wheel_frame->origin;
-        if (SnapToGroundKeepHint(&hint, &p) && wheel_frame->origin.y > p.y) {
-            DrawModelShadowVolume(s->lods[i].model, wheel_frame, -1, s->baseLen + wheel_frame->origin.y - p.y);
+        ValVec3 p = wheel_frame->pos;
+        if (SnapToGroundKeepHint(&hint, &p) && wheel_frame->pos.y > p.y) {
+            DrawModelShadowVolume(s->lods[i].model, wheel_frame, -1, s->baseLen + wheel_frame->pos.y - p.y);
         }
     }
 }
@@ -526,12 +525,12 @@ void RotateWheelForSpin(WheelMod* w, int lod, f32 spin) {
     if (l->spin) {
         Mat3 r;
         Mat3FromEuler(&r, RVec3(spin * (left ? 1.0f : -1.0f), 0.0f, 0.0f));
-        Mat3Mul(&m.basis, &r, &m.basis);
+        Mat3Mul(&m.rot, &r, &m.rot);
     }
     f32 k = w->cls->scale;
-    m.basis.x.x *= k;
-    m.basis.x.y *= k;
-    m.basis.x.z *= k;
+    m.rot.x.x *= k;
+    m.rot.x.y *= k;
+    m.rot.x.z *= k;
     int model;
     if (fast) {
         model = l->fast[w->side];

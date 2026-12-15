@@ -5,6 +5,7 @@
 // Talks to: efxman, partman, event, trkefx, mrender, texture.
 #include <string.h>
 #include "game/common.h"
+#include "game/efxcar.h"
 
 struct PartSys;
 #include "game/efxman.h"
@@ -31,36 +32,6 @@ void* operator new[](size_t size, const char* tag);
 
 #include "game/mtx33.h"
 #include "game/tscale.h"
-
-struct TWheel {
-    RVec3 local;  // offset 0x0
-    ValVec3 world;  // offset 0xC
-    u8 pad18[0x24 - 0x18];
-    f32 speed;  // offset 0x24
-    f32 slip;   // offset 0x28
-    u8 pad2C[0x30 - 0x2C];
-    u8 contact;  // offset 0x30
-    u8 pad31[0x38 - 0x31];
-    s32 surface;  // offset 0x38
-};
-
-struct TBody {
-    Mtx33 m;  // offset 0x0
-    RVec3 pos;  // offset 0x24
-    u8 pad30[0x34 - 0x30];
-    RVec3 vel;  // offset 0x34
-    u8 pad40[0x50 - 0x40];
-    f32 speed;  // offset 0x50
-    u8 pad54[0x70 - 0x54];
-    TWheel wheels[4];  // offset 0x70
-};
-
-struct TRacer {
-    TBody* body;  // offset 0x0
-    s32 index;    // offset 0x4
-    f32 camDist;  // offset 0x8
-    u8 active;    // offset 0xC
-};
 
 struct TrailEvent {
     ValVec3 pos;     // offset 0x0
@@ -118,7 +89,7 @@ struct Paint {
     Paint(const PaintDesc* d, const char* tex);
     ~Paint(void);
     void Reset(void);
-    void Add(const RVec3* pos, const RVec3* vel, f32 alpha);
+    void Add(const RVec3* pos, const ValVec3* vel, f32 alpha);
     void Update(void);
     void Draw(void);
 
@@ -141,14 +112,11 @@ struct Paint {
 };
 
 typedef int (*EventHandler)(const TrailEvent* e);
-typedef void (*RacerHook)(const TRacer* r, int n);
 
 f32 Dot(float, float, float, float, float, float);
 extern "C" {
 void RegisterEventHandler(EventHandler h, u8 type);
 void EventUnInstallHandler(EventHandler h);
-TBody* GetEfxCar(int i);
-void RegisterEfxCallback(RacerHook h);
 PartSys* CreateParticleSystem(const PartParams* params, const void* owner, const char* tex);
 void DestroyParticleSystem(PartSys* sys);
 void EmitParticles(PartSys* sys, const ValVec3* pos, const ValVec3* dir);
@@ -189,7 +157,7 @@ public:
     virtual void Reset(void);                            // 0x10
     virtual void Update(void);                           // 0x14
     virtual void Draw(void);                             // 0x18
-    virtual void Emit(const TRacer* r, int wheel) = 0;         // 0x1C
+    virtual void Emit(const EfxEntry* r, int wheel) = 0;         // 0x1C
     virtual void Impact(const TrailEvent* e);            // 0x20
     virtual void Touch(const TrailEvent* e);             // 0x24
 };
@@ -202,7 +170,7 @@ public:
     virtual void Reset(void) { real->Reset(); }
     virtual void Update(void) { real->Update(); }
     virtual void Draw(void) { real->Draw(); }
-    virtual void Emit(const TRacer* racer, int wheel) { real->Emit(racer, wheel); }
+    virtual void Emit(const EfxEntry* racer, int wheel) { real->Emit(racer, wheel); }
     virtual void Impact(const TrailEvent* trail_event) { real->Impact(trail_event); }
     virtual void Touch(const TrailEvent* trail_event) { real->Touch(trail_event); }
 
@@ -223,7 +191,7 @@ public:
     virtual void Reset(void);
     virtual void Update(void);
     virtual void Draw(void);
-    virtual void Emit(const TRacer* racer, int wheel);
+    virtual void Emit(const EfxEntry* racer, int wheel);
     virtual void Impact(const TrailEvent* trail_event);
     virtual void Touch(const TrailEvent* trail_event);
     void InitSmall(const char* tex);
@@ -243,7 +211,7 @@ public:
     AsphaltTrail(ValueNode* cfg);
     virtual ~AsphaltTrail(void);
     virtual u32 GetType(void) { return 2; }
-    virtual void Emit(const TRacer* racer, int wheel);
+    virtual void Emit(const EfxEntry* racer, int wheel);
     void InitSmall(const char* tex);
     void InitLarge(const char* tex);
 
@@ -256,7 +224,7 @@ public:
     GrassTrail(ValueNode* cfg);
     virtual ~GrassTrail(void);
     virtual u32 GetType(void) { return 3; }
-    virtual void Emit(const TRacer* racer, int wheel);
+    virtual void Emit(const EfxEntry* racer, int wheel);
     void Init(const char* tex);
 
     PartSys* sys;  // offset 0x4
@@ -267,7 +235,7 @@ public:
     SandTrail(ValueNode* cfg);
     virtual ~SandTrail(void);
     virtual u32 GetType(void) { return 4; }
-    virtual void Emit(const TRacer* racer, int wheel);
+    virtual void Emit(const EfxEntry* racer, int wheel);
     void Init(const char* tex);
 
     PartSys* sys;  // offset 0x4
@@ -278,7 +246,7 @@ public:
     WaterTrail(ValueNode* cfg);
     virtual ~WaterTrail(void);
     virtual u32 GetType(void) { return 5; }
-    virtual void Emit(const TRacer* racer, int wheel);
+    virtual void Emit(const EfxEntry* racer, int wheel);
     void Init(const char* tex);
 
     PartSys* sys;  // offset 0x4
@@ -290,7 +258,7 @@ public:
     virtual ~MudTrail(void);
     virtual u32 GetType(void) { return 6; }
     virtual void Reset(void);
-    virtual void Emit(const TRacer* racer, int wheel);
+    virtual void Emit(const EfxEntry* racer, int wheel);
     virtual void Touch(const TrailEvent* trail_event);
     void Init(const char* tex);
 
@@ -306,17 +274,17 @@ struct TrailType {
 PartSys* gPaintTrailParticles;           // paint trail particles
 TrailSys* gTerrainTrails[8];  // per terrain
 
-static inline void Xform(RVec3* p, const TBody* body) {
-    MulVecM(p, p, &body->m);
-    p->x = p->x + body->pos.x;
-    p->y = p->y + body->pos.y;
-    p->z = p->z + body->pos.z;
+static inline void Xform(RVec3* p, const EfxCar* body) {
+    MulVecM(p, p, &body->m.rot);
+    p->x = p->x + body->m.pos.x;
+    p->y = p->y + body->m.pos.y;
+    p->z = p->z + body->m.pos.z;
 }
 
 extern "C" {
 
 TrailSys* CreateTrailSystem(ValueNode* cfg);
-void EmitWheelTrails(const TRacer* racers, int n);
+void EmitWheelTrails(const EfxEntry* racers, int n);
 int HandleTrailSurfaceInteraction(const TrailEvent* trail_event);
 void CreatePaintTrailEffects(void);
 void FreeTrailParticles(void);
@@ -432,7 +400,7 @@ TrailSys* CreateTrailSystem(ValueNode* cfg) {
     }
 }
 
-void EmitWheelTrails(const TRacer* racers, int n) {
+void EmitWheelTrails(const EfxEntry* racers, int n) {
     int i;
     if (NearZero(GetWorldFrameTime())) {
         return;
@@ -441,7 +409,7 @@ void EmitWheelTrails(const TRacer* racers, int n) {
         if (racers->active) {
             int w;
             for (w = 0; w < 4; w++) {
-                TWheel* wh = &racers->body->wheels[w];
+                EfxWheel* wh = &racers->car->wheels[w];
                 if (wh->contact && wh->surface >= 0 && wh->surface < 8 && gTerrainTrails[wh->surface]) {
                     if (!HasWater() || wh->world.y > GetWaterHeight()) {
                         gTerrainTrails[wh->surface]->Emit(racers, w);
@@ -538,11 +506,11 @@ void DustTrail::Reset(void) {
 }
 
 void DustTrail::Update(void) {
-    TWheel* wh;
+    EfxWheel* wh;
     f32 rate = 0.075f * GetWorldFrameTime();
     int i;
     for (i = 0; i < GetEfxCarCount(); i++) {
-        TBody* b = GetEfxCar(i);
+        EfxCar* b = GetEfxCar(i);
         f32 slip;
         f32 r;
         if (HasWater()) {
@@ -574,11 +542,11 @@ void DustTrail::Update(void) {
 
 void DustTrail::Draw(void) { paint->Draw(); }
 
-void DustTrail::Emit(const TRacer* racer, int wheel) {
-    TWheel* wh = &racer->body->wheels[wheel];
+void DustTrail::Emit(const EfxEntry* racer, int wheel) {
+    EfxWheel* wh = &racer->car->wheels[wheel];
     int rear;
     f32 a;
-    if (racer->camDist > 48400.0f || wh->speed * wh->speed < 100.0f) {
+    if (racer->dist > 48400.0f || wh->speed * wh->speed < 100.0f) {
         return;
     }
     rear = 1;
@@ -586,20 +554,20 @@ void DustTrail::Emit(const TRacer* racer, int wheel) {
         rear = 0;
     }
     {
-        f32 side = wh->local.x > 0.0f ? 1.0f : -1.0f;
+        f32 side = wh->pos.x > 0.0f ? 1.0f : -1.0f;
         f32 back = wh->speed > 0.0f ? 1.0f : -1.0f;
-        RVec3 p(wh->local.x, 0.2f + wh->local.y, wh->local.z - 0.4f * back);
-        Xform(&p, racer->body);
-        a = LerpRange(0.0f, 2.7f, 0.25f, 1.0f, MaxF(racer->body->wheels[2].slip, racer->body->wheels[3].slip));
-        if (racer->camDist < 2500.0f) {
-            EmitDustTrail(small, &p, &racer->body->vel, a);
+        RVec3 p(wh->pos.x, 0.2f + wh->pos.y, wh->pos.z - 0.4f * back);
+        Xform(&p, racer->car);
+        a = LerpRange(0.0f, 2.7f, 0.25f, 1.0f, MaxF(racer->car->wheels[2].slip, racer->car->wheels[3].slip));
+        if (racer->dist < 2500.0f) {
+            EmitDustTrail(small, &p, &racer->car->vel, a);
             if (rear) {
-                EmitDustTrail(medium, &p, &racer->body->vel, a);
+                EmitDustTrail(medium, &p, &racer->car->vel, a);
             }
         }
         if (rear && wh->speed * wh->speed > 900.0f) {
             if (Full(st[racer->index].phase[wheel - 2])) {
-                paint->Add(&p, &racer->body->vel, a);
+                paint->Add(&p, &racer->car->vel, a);
             }
         }
     }
@@ -796,15 +764,15 @@ AsphaltTrail::~AsphaltTrail(void) {
     DestroyParticleSystem(small);
 }
 
-void AsphaltTrail::Emit(const TRacer* racer, int wheel) {
-    TBody* body = racer->body;
-    TWheel* wh = &body->wheels[wheel];
-    if (racer->camDist > 2500.0f || wh->slip < 5.0f) {
+void AsphaltTrail::Emit(const EfxEntry* racer, int wheel) {
+    EfxCar* body = racer->car;
+    EfxWheel* wh = &body->wheels[wheel];
+    if (racer->dist > 2500.0f || wh->slip < 5.0f) {
         return;
     }
     {
-        bool left = wh->local.x < 0.0f;
-        RVec3* vel = &body->vel;
+        bool left = wh->pos.x < 0.0f;
+        ValVec3* vel = &body->vel;
         ValVec3 p = wh->world;
         f32 s;
         p.y += 0.25f;
@@ -879,17 +847,17 @@ GrassTrail::GrassTrail(ValueNode* cfg) { Init(cfg->GetValue("texture")); }
 
 GrassTrail::~GrassTrail(void) { DestroyParticleSystem(sys); }
 
-void GrassTrail::Emit(const TRacer* racer, int wheel) {
-    TBody* body = racer->body;
-    TWheel* wh = &body->wheels[wheel];
-    if (racer->camDist > 2500.0f || wh->slip < 5.0f) {
+void GrassTrail::Emit(const EfxEntry* racer, int wheel) {
+    EfxCar* body = racer->car;
+    EfxWheel* wh = &body->wheels[wheel];
+    if (racer->dist > 2500.0f || wh->slip < 5.0f) {
         return;
     }
     {
         ValVec3 p = wh->world;
         RVec3 v;
         f32 k;
-        ScaleVec(&v, &body->m.y.x, 5.5f);
+        ScaleVec(&v, &body->m.rot.y.x, 5.5f);
         TAddSTo(&v, &body->vel, 0.8f);
         k = 0.1f * body->speed;
         v.x = v.x + GetRandomFloatInRange(0, -k, k);
@@ -928,20 +896,20 @@ SandTrail::SandTrail(ValueNode* cfg) { Init(cfg->GetValue("texture")); }
 
 SandTrail::~SandTrail(void) { DestroyParticleSystem(sys); }
 
-void SandTrail::Emit(const TRacer* racer, int wheel) {
-    TWheel* wh = &racer->body->wheels[wheel];
-    if (racer->camDist > 2500.0f || wh->slip < 5.0f && wh->speed < 10.0f) {
+void SandTrail::Emit(const EfxEntry* racer, int wheel) {
+    EfxWheel* wh = &racer->car->wheels[wheel];
+    if (racer->dist > 2500.0f || wh->slip < 5.0f && wh->speed < 10.0f) {
         return;
     }
     {
-        f32 side = wh->local.x > 0.0f ? 1.0f : -1.0f;
+        f32 side = wh->pos.x > 0.0f ? 1.0f : -1.0f;
         RVec3 v;
         f32 k;
-        ScaleVec(&v, &racer->body->vel.x, 0.8f);
-        k = 0.05f * (side * racer->body->speed);
-        v.x = v.x + racer->body->m.x.x * k;
-        v.y = v.y + racer->body->m.x.y * k;
-        v.z = v.z + racer->body->m.x.z * k;
+        ScaleVec(&v, &racer->car->vel.x, 0.8f);
+        k = 0.05f * (side * racer->car->speed);
+        v.x = v.x + racer->car->m.rot.x.x * k;
+        v.y = v.y + racer->car->m.rot.x.y * k;
+        v.z = v.z + racer->car->m.rot.x.z * k;
         EmitParticleTrail(sys, &wh->world, &v, 5.0f);
     }
 }
@@ -976,30 +944,30 @@ WaterTrail::WaterTrail(ValueNode* cfg) { Init(cfg->GetValue("texture")); }
 
 WaterTrail::~WaterTrail(void) { DestroyParticleSystem(sys); }
 
-void WaterTrail::Emit(const TRacer* racer, int wheel) {
-    TWheel* wh = &racer->body->wheels[wheel];
-    if (racer->camDist > 2500.0f || wh->speed * wh->speed < 100.0f) {
+void WaterTrail::Emit(const EfxEntry* racer, int wheel) {
+    EfxWheel* wh = &racer->car->wheels[wheel];
+    if (racer->dist > 2500.0f || wh->speed * wh->speed < 100.0f) {
         return;
     }
     {
-        f32 side = wh->local.x > 0.0f ? 1.0f : -1.0f;
+        f32 side = wh->pos.x > 0.0f ? 1.0f : -1.0f;
         f32 back = wh->speed > 0.0f ? 1.0f : -1.0f;
-        RVec3 p(wh->local.x, 0.25f + wh->local.y, wh->local.z - 0.4f * back);
+        RVec3 p(wh->pos.x, 0.25f + wh->pos.y, wh->pos.z - 0.4f * back);
         RVec3 v;
-        TBody* body;
+        EfxCar* body;
         f32 k;
         f32 up;
-        Xform(&p, racer->body);
-        body = racer->body;
+        Xform(&p, racer->car);
+        body = racer->car;
         k = 0.2f + 0.05f * (side * body->speed);
-        v.x = body->vel.x + body->m.x.x * k;
-        v.y = body->vel.y + body->m.x.y * k;
-        v.z = body->vel.z + body->m.x.z * k;
+        v.x = body->vel.x + body->m.rot.x.x * k;
+        v.y = body->vel.y + body->m.rot.x.y * k;
+        v.z = body->vel.z + body->m.rot.x.z * k;
         up = 0.2f + 0.09f * body->speed;
         up = 2.5f < up ? 2.5f : up;
-        v.x = v.x + body->m.y.x * up;
-        v.y = v.y + body->m.y.y * up;
-        v.z = v.z + body->m.y.z * up;
+        v.x = v.x + body->m.rot.y.x * up;
+        v.y = v.y + body->m.rot.y.y * up;
+        v.z = v.z + body->m.rot.y.z * up;
         EmitParticleTrail(sys, &p, &v, -side * EfxRandomFloat(0.0f, 3.1415927f));
     }
 }
@@ -1038,30 +1006,30 @@ void MudTrail::Reset(void) {
     }
 }
 
-void MudTrail::Emit(const TRacer* racer, int wheel) {
-    TWheel* wh = &racer->body->wheels[wheel];
-    if (racer->camDist > 2500.0f || wh->speed * wh->speed < 100.0f) {
+void MudTrail::Emit(const EfxEntry* racer, int wheel) {
+    EfxWheel* wh = &racer->car->wheels[wheel];
+    if (racer->dist > 2500.0f || wh->speed * wh->speed < 100.0f) {
         return;
     }
     {
-        f32 side = wh->local.x > 0.0f ? 1.0f : -1.0f;
+        f32 side = wh->pos.x > 0.0f ? 1.0f : -1.0f;
         f32 back = wh->speed > 0.0f ? 1.0f : -1.0f;
-        RVec3 p(wh->local.x, 0.25f + wh->local.y, wh->local.z - 0.4f * back);
+        RVec3 p(wh->pos.x, 0.25f + wh->pos.y, wh->pos.z - 0.4f * back);
         RVec3 v;
-        TBody* body;
+        EfxCar* body;
         f32 k;
         f32 up;
-        Xform(&p, racer->body);
-        body = racer->body;
+        Xform(&p, racer->car);
+        body = racer->car;
         k = 0.2f + 0.05f * (side * body->speed);
-        v.x = body->vel.x + body->m.x.x * k;
-        v.y = body->vel.y + body->m.x.y * k;
-        v.z = body->vel.z + body->m.x.z * k;
+        v.x = body->vel.x + body->m.rot.x.x * k;
+        v.y = body->vel.y + body->m.rot.x.y * k;
+        v.z = body->vel.z + body->m.rot.x.z * k;
         up = 0.2f + 0.09f * body->speed;
         up = 2.5f < up ? 2.5f : up;
-        v.x = v.x + body->m.y.x * up;
-        v.y = v.y + body->m.y.y * up;
-        v.z = v.z + body->m.y.z * up;
+        v.x = v.x + body->m.rot.y.x * up;
+        v.y = v.y + body->m.rot.y.y * up;
+        v.z = v.z + body->m.rot.y.z * up;
         EmitParticleTrail(sys, &p, &v, -side * EfxRandomFloat(0.0f, 3.1415927f));
     }
 }
@@ -1130,7 +1098,7 @@ void Paint::Reset(void) {
     accum = 0.0f;
 }
 
-void Paint::Add(const RVec3* pos, const RVec3* vel, f32 alpha) {
+void Paint::Add(const RVec3* pos, const ValVec3* vel, f32 alpha) {
     if (n < cap && Full(accum)) {
         Mark* m = &marks[n];
         m->pos = *pos;

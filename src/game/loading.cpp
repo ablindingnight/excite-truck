@@ -7,6 +7,7 @@
 #include <string.h>
 
 #include "game/common.h"
+#include "game/uidraw.h"
 #include "game/res.h"
 #include "game/stats.h"
 #include "game/eve.h"
@@ -46,8 +47,8 @@
 
 // One leg of the tips camera sequence.
 struct TipCam {
-    RMtx start;  // offset 0x0
-    RMtx end;    // offset 0x30
+    ValMatrix start;  // offset 0x0
+    ValMatrix end;    // offset 0x30
     f32 start_fov;   // offset 0x60
     f32 end_fov;     // offset 0x64
     f32 duration;    // offset 0x68
@@ -66,10 +67,6 @@ struct RecordEntry {
     s32 grade;  // offset 0x8
 };
 
-struct DrawContext {
-    u8 unk0[0x38];
-};
-
 #include "game/grades.h"
 
 class LocString;
@@ -84,9 +81,9 @@ f32 CalculateTextWidth(void* font, const char* text, f32 scale);
 void DrawWrappedText(const char* text, void* font, u32 color, int align, int unk, f32 x, f32 y, f32 width,
                  f32 scale, f32 a, f32 b);
 void DrawTexturedQuad(f32 x, f32 y, f32 w, f32 h, s32 tex, f32 u0, f32 v0, f32 u1, f32 v1, u32 color);
-int GetNamedCameraPose(const char* name, RMtx* frame, f32* fov);
+int GetNamedCameraPose(const char* name, ValMatrix* frame, f32* fov);
 void GetStartLine(f32* center, f32* dir);
-void SetSavedCameraPose(RMtx* pose, int view_index, f32 fov);
+void SetSavedCameraPose(ValMatrix* pose, int view_index, f32 fov);
 }  // extern "C"
 void EnterVolumeDash(unsigned char);
 extern "C" {
@@ -95,9 +92,6 @@ int IsVolumeDashOpen(void);  // defined char in voldash.cpp; MWCC callees extend
 #else
 char IsVolumeDashOpen(void);  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
 #endif
-void ResetTransformMatrix(DrawContext* xform);
-void DrawLoadingScreenElements(DrawContext* camera_frame);
-void FinishUIFrame(void);
 int GetCareerPassingGrade(void);
 f32 CalculateTimeLimit(s32 event, s32 difficulty);
 }
@@ -234,7 +228,7 @@ void GetTipKey(int idx, s32 type, char* buf, u32 size) {
     }
 }
 
-void OrthonormalizeFrame(RMtx* f) {
+void OrthonormalizeFrame(ValMatrix* f) {
     RVec3 up(0.0f, 1.0f, 0.0f);
     OrthonormalizeBasis(f->rot, up);
 }
@@ -300,8 +294,8 @@ void LoadingStop2(void) {
 #include "game/ease.h"
 
 
-void GetTipsCamera(RMtx* out, f32* out_fov) {
-    RMtx cam;
+void GetTipsCamera(ValMatrix* out, f32* out_fov) {
+    ValMatrix cam;
     f32 center[2];
     f32 dir[2];
     f32 k;
@@ -350,7 +344,7 @@ void GetTipsCamera(RMtx* out, f32* out_fov) {
         if (tc->hermite) {
             s = Ease(s);
         }
-        InterpolateCameraMatrix((ValMatrix*)&cam, (const ValMatrix*)&tc->start, (const ValMatrix*)&tc->end, s);
+        InterpolateCameraMatrix(&cam, &tc->start, &tc->end, s);
         OrthonormalizeFrame(&cam);
         fov = tc->start_fov + s * (tc->end_fov - tc->start_fov);
     }
@@ -369,7 +363,7 @@ void LoadingUpdate(void) {
         }
     }
     if (gLoadingActive) {
-        RMtx cam;
+        ValMatrix cam;
         f32 fov;
 
         GetTipsCamera(&cam, &fov);
@@ -680,7 +674,7 @@ BOOL IsLoadingFading(void) {
 
 BOOL LoadingFrame(void) {
     if (gLoadingState != kLoadingIdle) {
-        DrawContext ctx;
+        ValMatrix ctx;
 
         ResetTransformMatrix(&ctx);
         DrawLoadingScreenElements(&ctx);

@@ -1,6 +1,7 @@
 // Loading screen state (0x802445FC-0x8024497C): the menu state shown while a race loads; it fades
 // the music and the screen over its duration. Names are guesses apart from the layout name.
 #include "game/common.h"
+#include "game/uidraw.h"
 #include "game/res.h"
 #include "game/musicplr.h"
 #include "game/kernel.h"
@@ -19,15 +20,6 @@ void LoadingNop(void);
 void DrawLoadingFull(void);
 void DrawLoadingTextOnly(void);
 
-struct LoadView {
-    u8 pad0[0x38];
-};
-
-extern "C" {
-void ResetTransformMatrix(LoadView* xform);
-void DrawLoadingScreenElements(LoadView* camera_frame);
-void FinishUIFrame(void);
-}
 
 // A menu state; most slots are empty defaults.
 #include "game/menustate.h"
@@ -71,7 +63,7 @@ extern "C" void ShowKioskLoadScreen(int track, int eve, int difficulty) {
 
 extern "C" void FinishLoadingScreen(void) {
     LoadingFinish();
-    LoadView view;
+    ValMatrix view;
     ResetTransformMatrix(&view);
     DrawLoadingScreenElements(&view);
     FillScreen(0xFF000000);

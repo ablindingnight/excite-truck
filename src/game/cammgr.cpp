@@ -6,6 +6,7 @@
 // cameras, dispatches on the camera modes, adds shake and rumble, writes pose and FOV into the state
 // packet and sets the sound listener.
 // Talks to: phystask (packet), camstate, camfov, physcam, namedcam, cscript, mixer.
+#include "game/valmatrix_mul.h"
 #include "game/matrixutil.h"
 #include "game/common.h"
 #include "game/cammgr.h"
@@ -34,8 +35,8 @@
 
 
 #include "game/sound.h"
+#include "game/listener.h"
 
-#include "game/words12.h"
 #include "game/mathutil.h"
 #include "game/vecmul.h"
 #include "game/rotvec.h"
@@ -50,16 +51,15 @@ class CenterLine;
 extern "C" {
 f32 GetGridStartLongitude(f32 dist);  // Start longitude on the ideal line; a negative argument selects the default lead time.
 ILPos convert_meters_to_ilpos(LineFollower* f, f32 m);  // idealline: returns the ILPos by value
-void BuildFixedCameraFrame(CamPose* rec, const IdealPoint* seg, f32 t, f32 k);
+void BuildFixedCameraFrame(ValMatrix* rec, const IdealPoint* seg, f32 t, f32 k);
 }
 
-extern CamPose gTracksideCamFrame;  // trackside camera frames
-extern CamPose gFixedCameraFrame;
+extern ValMatrix gTracksideCamFrame;  // trackside camera frames
+extern ValMatrix gFixedCameraFrame;
 
 
 extern "C" {
 void EventUnInstallHandler(void* cb);
-void TransformPointByMtx(u8* a, f32* b, u8* c);
 void FreeCameraScript(void);
 void fn_802733F0(void);
 void FreeVolumeHandle(void* p);
@@ -83,12 +83,7 @@ struct ShakeEntry {
 };
 
 extern f32 gMaxFunkyFov;
-extern f32 gCameraFov;
 
-// A scratch 3x4 matrix.
-#include "game/mtx34.h"
-
-extern Mtx34 gFreeCamPose;
 extern f32 gPhysicsTime;
 extern f32 gCamShakeMaxX;
 extern f32 gCamShakeMaxY;
@@ -299,13 +294,13 @@ extern f32 gCamShakeRotScale;  // rotation shake
 
 // Trackside camera rumble: find the car about to pass the camera (just ahead of it along the track and
 // nearest in space) and shake the camera's position and orientation by its speed and closeness.
-void UpdateCameraRumble(u8* self, int paused, CamPose* pose, const f32* eye, CarBody* car) {
+void UpdateCameraRumble(u8* self, int paused, ValMatrix* pose, const f32* eye, CarBody* car) {
     if (paused) {
         return;
     }
     const f32* car_pos;
     IdealFollower* trk = ((DeityCar*)car->src)->Ideal();  // CarBody::src (0x270): the car's DeityCar
-    CamXZ xz(pose->origin.x, pose->origin.z);
+    CamXZ xz(pose->pos.x, pose->pos.z);
     CamTrackPos at;
     LocateOnRacingLine(&at, trk, &xz);
     f32 camDist = gCamTrackLookahead + (at.seg->dist + at.seg->len * at.t);
@@ -340,15 +335,15 @@ void UpdateCameraRumble(u8* self, int paused, CamPose* pose, const f32* eye, Car
         f32 turn = gCamShakeRotScale * k;
         if (gShakeCamPosition) {
             RVec3 j(GetRandomFloatInRange(6, -move, move), GetRandomFloatInRange(6, -move, move), GetRandomFloatInRange(6, -move, move));
-            pose->origin.x += j.x;
-            pose->origin.y += j.y;
-            pose->origin.z += j.z;
+            pose->pos.x += j.x;
+            pose->pos.y += j.y;
+            pose->pos.z += j.z;
         }
         if (gShakeCamRotation) {
             RVec3 w(GetRandomFloatInRange(6, -turn, turn), GetRandomFloatInRange(6, -turn, turn), GetRandomFloatInRange(6, -turn, turn));
             Mat3 rot;
             SetRotVec(&rot, w);
-            MultiplyMat3(&pose->basis, &pose->basis, &rot);
+            MultiplyMat3(&pose->rot, &pose->rot, &rot);
         }
     }
 }
@@ -363,7 +358,7 @@ void UpdateTracksideCamera(CamRec* c, const f32* w, const f32* eye, f32 fov) {
     }
     const f32* car_pos;
     IdealFollower* trk = ((DeityCar*)c->car->src)->Ideal();
-    CamXZ xz(c->pose.origin.x, c->pose.origin.z);
+    CamXZ xz(c->pose.pos.x, c->pose.pos.z);
     CamTrackPos at;
     LocateOnRacingLine(&at, trk, &xz);
     f32 camDist = gCamTrackLookahead + (at.seg->dist + at.seg->len * at.t);
@@ -398,15 +393,15 @@ void UpdateTracksideCamera(CamRec* c, const f32* w, const f32* eye, f32 fov) {
         f32 turn = gCamShakeRotScale * k;
         if (gShakeCamPosition) {
             RVec3 j(GetRandomFloatInRange(6, -move, move), GetRandomFloatInRange(6, -move, move), GetRandomFloatInRange(6, -move, move));
-            c->pose.origin.x += j.x;
-            c->pose.origin.y += j.y;
-            c->pose.origin.z += j.z;
+            c->pose.pos.x += j.x;
+            c->pose.pos.y += j.y;
+            c->pose.pos.z += j.z;
         }
         if (gShakeCamRotation) {
             RVec3 w(GetRandomFloatInRange(6, -turn, turn), GetRandomFloatInRange(6, -turn, turn), GetRandomFloatInRange(6, -turn, turn));
             Mat3 rot;
             SetRotVec(&rot, w);
-            MultiplyMat3(&c->pose.basis, &c->pose.basis, &rot);
+            MultiplyMat3(&c->pose.rot, &c->pose.rot, &rot);
         }
     }
 }
@@ -452,15 +447,15 @@ void AdjustCameraNearPlane(CamView* p) {
         near_corner.x = cx;
         near_corner.y = cy;
         near_corner.z = nearZ;
-        MulVecM(&world_corner, &near_corner, &p->pose.basis);
-        world_corner.x += p->pose.origin.x;
-        world_corner.y += p->pose.origin.y;
-        world_corner.z += p->pose.origin.z;
+        MulVecM(&world_corner, &near_corner, &p->pose.rot);
+        world_corner.x += p->pose.pos.x;
+        world_corner.y += p->pose.pos.y;
+        world_corner.z += p->pose.pos.z;
         f32 d = GetGroundHeightNoHint(world_corner.x, world_corner.z) - world_corner.y;
         lift = lift > d ? lift : d;
     }
     if (p->modeB != 0x11 && p->modeB != 0x15) {
-        p->pose.origin.y = p->pose.origin.y + lift;
+        p->pose.pos.y = p->pose.pos.y + lift;
     }
 }
 
@@ -530,7 +525,7 @@ void InitializeCameraManager(int /* nViews */) {
 }
 
 void ResetTvCamera(void);
-void GetCurrentNamedCamPose(CamPose* pose, f32* fov);
+void GetCurrentNamedCamPose(ValMatrix* pose, f32* fov);
 void SetVolumeClamped(u32 handle, f32 vol);
 void ResetCameraHeightTracking(void);
 void ResetCameraMountSelection(s32 mount_index);
@@ -565,14 +560,14 @@ void ResetCameraManager(void) {
         c->region_index = -1;
         c->last_region_index = -1;
         if (!IsPhysicsFrozen()) {
-            CamPose id;
-            id.basis.Identity();
-            id.origin.Set(0.0f, 0.0f, 0.0f);
+            ValMatrix id;
+            id.rot.Identity();
+            id.pos.Set(0.0f, 0.0f, 0.0f);
             GetCurrentNamedCamPose(&c->saved, &c->saved_fov);
         }
         ResetGroundHint((u8*)&c->camGroundHint);
-        c->prev.pose.basis.Identity();
-        c->prev.pose.origin.Set(0.0f, 0.0f, 0.0f);
+        c->prev.pose.rot.Identity();
+        c->prev.pose.pos.Set(0.0f, 0.0f, 0.0f);
         c->prev.fov = 1.5707964f;
         c->prev.start = -1000.0f;
         c++;
@@ -600,18 +595,11 @@ void CleanupCameraManager(void) {
     FreeVolumeHandle(&gCrashVolumeHandle);
 }
 
-CamPose* GetCameraPose(int i) { return &GetCameraRecord(i)->pose; }
+ValMatrix* GetCameraPose(int i) { return &GetCameraRecord(i)->pose; }
 
 CamRec* GetCameraRec(int i) { return GetCameraRecord(i); }
 
-// What the sound listener follows: the target car and this camera's pose.
-struct ListenerRef {
-    s32 id;     // offset 0x0
-    void* mtx;  // offset 0x4
-    void* vel;  // offset 0x8
-};
-
-void SetSoundListener(const ListenerRef& l, int i);
+void SetSoundListener(const Listener& l, int i);
 int ApplyInterludeCamera(CamView* view, int idx);
 int SelectJumpCam(int target, int idx);
 int GetJumpCamBlend(int target, f32* out);
@@ -624,7 +612,7 @@ extern f32 gPhysicsTickAlpha;  // tick alpha
 extern u8 gTvCamInCar;
 
 // Blends two camera poses float by float, like the LerpMtx helpers other files have. Name unproven.
-static inline void LerpPose(CamPose* out, const CamPose* a, const CamPose* b, f32 t) {
+static inline void LerpPose(ValMatrix* out, const ValMatrix* a, const ValMatrix* b, f32 t) {
     f32* d = (f32*)out;
     const f32* x = (const f32*)a;
     const f32* y = (const f32*)b;
@@ -646,7 +634,7 @@ static inline f32 CameraRumble(CamRec* c) {
         bool chase = (m >= 0 && m < 10) || m == 0xE;
         if (chase) {
             rumble = GetCarRumbleLevel(c->target);
-            return rumble * LerpRange(0.97f, 0.87f, 1.0f, 0.5f, (f32)__fabs(PSVECDotProduct(&c->pose.basis.z, &c->carFrame.basis.z)));
+            return rumble * LerpRange(0.97f, 0.87f, 1.0f, 0.5f, (f32)__fabs(PSVECDotProduct(&c->pose.rot.z, &c->carFrame.rot.z)));
         }
     }
     return 0.0f;
@@ -677,9 +665,9 @@ void UpdateCameraTracking(CamView* view, int idx) {
     c->fov = DegToRad(97.5f);
     c->car = GetRaceCarRec(c->target);
     f32 pos[3];
-    pos[0] = c->pose.origin.x;
-    pos[1] = c->pose.origin.y;
-    pos[2] = c->pose.origin.z;
+    pos[0] = c->pose.pos.x;
+    pos[1] = c->pose.pos.y;
+    pos[2] = c->pose.pos.z;
     u8 own = 0;
     int flags;
     if (c->car) {
@@ -692,14 +680,14 @@ void UpdateCameraTracking(CamView* view, int idx) {
         flags = GetCamModeFlags(c->mode);
     }
     UpdateChaseCameraShake(c, idx);
-    ListenerRef listener = {c->target, &c->pose, &c->vel};
+    Listener listener = {c->target, &c->pose, &c->vel};
     SetSoundListener(listener, idx);
     if (c->mode != 0x11) {
-        CamPose blend;
+        ValMatrix blend;
         LerpPose(&blend, &c->lastPose, &c->pose, gPhysicsTickAlpha);
-        view->pose = *(PlainValMatrix*)&blend;
+        view->pose = blend;
     } else {
-        view->pose = *(PlainValMatrix*)&c->pose;
+        view->pose = c->pose;
     }
     view->fov = c->fov;
     view->tanHalf = tan(0.5f * c->fov);
@@ -746,7 +734,7 @@ CamRec* GetCameraRecord(int i) { return &gCameraRecords[i]; }
 
 }  // extern "C"
 extern "C" {
-void ApplyEulerAngles(Mat3* out, const f32* euler);
+void ApplyEulerAngles(Mat3* out, const ValVec3* euler);
 extern f32 gCrashCameraStartTime;
 
 // Crash camera: for three seconds after a crash, fade the crash volume out and back in (the cheer the
@@ -777,43 +765,43 @@ void HandleCrashCameraEffect(CamRec* c) {
     gCameraCheerSound->SetVolume(1.0f - vol);
     f32 ease = Ease(u);
     ang = DegToRad(Lerp(0.0f, 360.0f, ease));
-    CamPose cam;
-    CamPose car;
+    ValMatrix cam;
+    ValMatrix car;
     cam = c->pose;
     car = c->carFrame;
-    f32 dist = PSVECDistance(&car.origin, &cam.origin);
-    CamPose f;
+    f32 dist = PSVECDistance(&car.pos, &cam.pos);
+    ValMatrix f;
     f = cam;
-    f.origin.x += f.basis.z.x * dist;
-    f.origin.y += f.basis.z.y * dist;
-    f.origin.z += f.basis.z.z * dist;
-    f32 euler[3];
-    euler[0] = 0.0f;
-    euler[1] = ang;
-    euler[2] = 0.0f;
+    f.pos.x += f.rot.z.x * dist;
+    f.pos.y += f.rot.z.y * dist;
+    f.pos.z += f.rot.z.z * dist;
+    ValVec3 euler;
+    euler.x = 0.0f;
+    euler.y = ang;
+    euler.z = 0.0f;
     Mat3 rot;
-    ApplyEulerAngles(&rot, euler);
-    Mat3Mul(&f.basis, &f.basis, &rot);
+    ApplyEulerAngles(&rot, &euler);
+    Mat3Mul(&f.rot, &f.rot, &rot);
     f32 back = -dist;
-    f.origin.x += f.basis.z.x * back;
-    f.origin.y += f.basis.z.y * back;
-    f.origin.z += f.basis.z.z * back;
+    f.pos.x += f.rot.z.x * back;
+    f.pos.y += f.rot.z.y * back;
+    f.pos.z += f.rot.z.z * back;
     c->pose = f;
 }
 
 void ApplyFreeCamPose(CamRec* c) {
     if (c->reset) {
-        // An int counter against the unsigned array size: IRO leaves the loop, the backend unrolls it and keeps the
-        // stores in source order (FACTS BACKEND-UNROLL-KEEPS-WHOLE-OBJECT-ALIAS), as retail.
-        for (int i = 0; i < sizeof(gFreeCamPose.m) / sizeof(gFreeCamPose.m[0]); i++) {
-            gFreeCamPose.m[i][0] = 1.0f;
-            gFreeCamPose.m[i][1] = 0.0f;
-            gFreeCamPose.m[i][2] = 0.0f;
-            gFreeCamPose.m[i][3] = 0.0f;
+        // Identity, written through a four-wide view: the compiler leaves this loop for its backend to unroll, which keeps
+        // the stores in source order as retail has them. Identity() itself gives another address form (19 rows off).
+        f32 (*m)[4] = (f32 (*)[4])&gFreeCamPose;
+        for (int i = 0; i < 3; i++) {
+            m[i][0] = 1.0f;
+            m[i][1] = 0.0f;
+            m[i][2] = 0.0f;
+            m[i][3] = 0.0f;
         }
     }
-    TransformPointByMtx((u8*)&c->pose.origin, &gFreeCamPose.m[2][1], (u8*)&c->carFrame);
-    Mat3Mul(&c->pose.basis, (Mat3*)&gFreeCamPose, &c->carFrame.basis);
+    MulPose(&c->pose, &gFreeCamPose, &c->carFrame);
     c->fov = gCameraFov;
 }
 
@@ -839,10 +827,10 @@ f32 gCrashCameraStartTime;
 GameSound* gCameraCheerSound;
 u32 gCrashVolumeHandle;
 u8 gShakeCamPosition;
-Mtx34 gFreeCamPose;
+ValMatrix gFreeCamPose;
 CamRec gCameraRecords[4];
-CamPose gFixedCameraFrame;
-CamPose gTracksideCamFrame;
+ValMatrix gFixedCameraFrame;
+ValMatrix gTracksideCamFrame;
 f32 gCamZoomTimers[8];
 ShakeEntry gCamShakeTable[100];
 s32 gPendingCameraOffsets[4];
@@ -888,10 +876,10 @@ void UpdateIdealLineCamera(CamRec* c) {
         o->up.x = zero;
         o->up.y = zero;
         o->up.z = zero;
-        PlainValMatrix fr[2];
+        ValMatrix fr[2];
         for (j = 0; j < 2; j++) {
             s32 hit;
-            PlainValMatrix* r;
+            ValMatrix* r;
             IdealFollower f(0, 0);
             V2 xz;
             f.il.Pos(&xz);
@@ -903,21 +891,21 @@ void UpdateIdealLineCamera(CamRec* c) {
             hit = 0;
             GetGroundAt(&gCamGroundHint, &v, &n, &hit);
             r = &fr[j];
-            r->basis.z.Set(f.dir.x, 0.0f, f.dir.y);
-            PSVECNormalize(&r->basis.z, &r->basis.z);
-            PSVECCrossProduct(&n, &r->basis.z, &r->basis.x);
-            PSVECNormalize(&r->basis.x, &r->basis.x);
-            PSVECCrossProduct(&r->basis.z, &r->basis.x, &r->basis.y);
-            PSVECNormalize(&r->basis.y, &r->basis.y);
-            r->origin = v;
+            r->rot.z.Set(f.dir.x, 0.0f, f.dir.y);
+            PSVECNormalize(&r->rot.z, &r->rot.z);
+            PSVECCrossProduct(&n, &r->rot.z, &r->rot.x);
+            PSVECNormalize(&r->rot.x, &r->rot.x);
+            PSVECCrossProduct(&r->rot.z, &r->rot.x, &r->rot.y);
+            PSVECNormalize(&r->rot.y, &r->rot.y);
+            r->pos = v;
         }
         RVec3 in = m[i][0];
         for (int k = 0; k < 2; k++) {
             ValVec3 res;
-            MulVecM(&res, &in, &fr[k].basis);
-            res.x += fr[k].origin.x;
-            res.y += fr[k].origin.y;
-            res.z += fr[k].origin.z;
+            MulVecM(&res, &in, &fr[k].rot);
+            res.x += fr[k].pos.x;
+            res.y += fr[k].pos.y;
+            res.z += fr[k].pos.z;
             o->a.x += res.x * half;
             o->a.y += res.y * half;
             o->a.z += res.z * half;
@@ -925,17 +913,17 @@ void UpdateIdealLineCamera(CamRec* c) {
         RVec3 in2 = m[i][1];
         for (k = 0; k < 2; k++) {
             ValVec3 res2;
-            MulVecM(&res2, &in2, &fr[k].basis);
-            res2.x += fr[k].origin.x;
-            res2.y += fr[k].origin.y;
-            res2.z += fr[k].origin.z;
+            MulVecM(&res2, &in2, &fr[k].rot);
+            res2.x += fr[k].pos.x;
+            res2.y += fr[k].pos.y;
+            res2.z += fr[k].pos.z;
             o->b.x += res2.x * half;
             o->b.y += res2.y * half;
             o->b.z += res2.z * half;
         }
         for (k = 0; k < 2; k++) {
             f32* d = &o->up.x;
-            const f32* v = &fr[k].basis.y.x;
+            const f32* v = &fr[k].rot.y.x;
             for (int n = 0; n < 3; n++) {
                 *d++ += *v++ * half;
             }
@@ -979,7 +967,7 @@ int SnapToGround(f32* pos);  // drop onto the ground
 
 // Builds a fixed camera frame (rows right/up/forward + position) beside the track at path position
 // (seg, t): offset sideways by the segment width, set on the ground, looking `angle` off the track.
-void BuildFixedCameraFrame(CamPose* rec, const IdealPoint* seg, f32 t, f32 angle) {
+void BuildFixedCameraFrame(ValMatrix* rec, const IdealPoint* seg, f32 t, f32 angle) {
     f32 inv;
     const IdealPoint* next;
     next = seg->next;
@@ -1001,23 +989,23 @@ void BuildFixedCameraFrame(CamPose* rec, const IdealPoint* seg, f32 t, f32 angle
     off = 0.3f * seg->width - 0.305f;
     pt.x = pos.x + d.x * off;
     pt.y = pos.y + d.y * off;
-    rec->origin.y = 0.0f;
-    rec->origin.x = pt.x;
-    rec->origin.z = pt.y;
-    SnapToGround(&rec->origin.x);
+    rec->pos.y = 0.0f;
+    rec->pos.x = pt.x;
+    rec->pos.z = pt.y;
+    SnapToGround(&rec->pos.x);
     px = d.x;
-    rec->origin.y += 2.0f;
+    rec->pos.y += 2.0f;
     c = (f32)cos(angle);
     sn = (f32)sin(angle);
     d.x = d.x * c - d.y * sn;
     d.y = px * sn + d.y * c;
-    rec->basis.y.x = 0.0f;
-    rec->basis.y.y = 1.0f;
-    rec->basis.y.z = 0.0f;
-    rec->basis.z.x = d.x;
-    rec->basis.z.y = 0.0f;
-    rec->basis.z.z = d.y;
-    PSVECCrossProduct(&rec->basis.y, &rec->basis.z, &rec->basis.x);
+    rec->rot.y.x = 0.0f;
+    rec->rot.y.y = 1.0f;
+    rec->rot.y.z = 0.0f;
+    rec->rot.z.x = d.x;
+    rec->rot.z.y = 0.0f;
+    rec->rot.z.z = d.y;
+    PSVECCrossProduct(&rec->rot.y, &rec->rot.z, &rec->rot.x);
 }
 
 void InitFixedCameraFrame(void) {
@@ -1070,7 +1058,7 @@ void UpdateChaseCameraShake(CamRec* c, int idx) {
                                ShakeAxisOwned(sample, amp, 1.2f * (6.2831855f * t), twoPi));
                     Mat3 rot;
                     SetRotVec(&rot, w);
-                    MultiplyMat3(&c->pose.basis, &c->pose.basis, &rot);
+                    MultiplyMat3(&c->pose.rot, &c->pose.rot, &rot);
                 }
             }
         }
@@ -1113,7 +1101,7 @@ static inline f32 RumbleForSpeed(f32 speed) {
 void UpdateCameraMode(CamRec* c, u8* own, int idx) {
     CarBody* car = c->car;
     const ValVec3* off = &car->offset;
-    c->carFrame = *(CamPose*)&car->mtx;
+    c->carFrame = car->mtx;
     c->carVel.x = car->vel.x;
     c->carVel.y = car->vel.y;
     c->carVel.z = car->vel.z;
@@ -1121,10 +1109,10 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
     c->vel.y = c->carVel.y;
     c->vel.z = c->carVel.z;
     ValVec3 d;
-    MulVecM(&d, off, &c->carFrame.basis);
-    c->carFrame.origin.x += d.x;
-    c->carFrame.origin.y += d.y;
-    c->carFrame.origin.z += d.z;
+    MulVecM(&d, off, &c->carFrame.rot);
+    c->carFrame.pos.x += d.x;
+    c->carFrame.pos.y += d.y;
+    c->carFrame.pos.z += d.z;
     if (c->mode != c->prevMode && !(c->mode == 4 && c->prevMode == 0x19) && !(c->prevMode == 4 && c->mode == 0x19)) {
         c->reset = 1;
     }
@@ -1137,9 +1125,9 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
     if (c->reset) {
         ResetGroundHint(&c->camGroundHint);
     }
-    c->eye.x = c->carFrame.origin.x;
-    c->eye.y = c->carFrame.origin.y;
-    c->eye.z = c->carFrame.origin.z;
+    c->eye.x = c->carFrame.pos.x;
+    c->eye.y = c->carFrame.pos.y;
+    c->eye.z = c->carFrame.pos.z;
     if (!IsPhysicsPaused()) {
         f32 r = RumbleForSpeed(c->car->speed);
         if (!c->reset && !c->carReset) {
@@ -1299,7 +1287,7 @@ void UpdateChaseCameraUsingPreviousMode(int type, CamRec* c);
 
 // Where camera type `type` would put player idx's camera right now: runs it on a copy of the record and
 // returns the pose and fov, leaving the live camera alone.
-void CalculateCameraPose(int idx, int type, CamPose* pose, f32* fov) {
+void CalculateCameraPose(int idx, int type, ValMatrix* pose, f32* fov) {
     CamRec c = gCameraRecords[idx];
     c.prevMode = 0x15;
     c.mode = type;
@@ -1346,7 +1334,7 @@ void QueueNextCameraTarget(int i) { gPendingCameraOffsets[i] = 1; }
 
 int GetCamPlayerCount(void) { return GetHumanPlayerCount(); }
 
-void SetSavedCameraPose(const CamPose* pose, int view_index, f32 fov) {
+void SetSavedCameraPose(const ValMatrix* pose, int view_index, f32 fov) {
     CamRec* record = &gCameraRecords[view_index];
     record->saved = *pose;
     record->saved_fov = fov;
@@ -1377,9 +1365,9 @@ void StartCameraTransition(CarBody* car) {
     }
 }
 
-void GetCamPose(int idx, int type, CamPose* pose, f32* fov) { CalculateCameraPose(idx, type, pose, fov); }
+void GetCamPose(int idx, int type, ValMatrix* pose, f32* fov) { CalculateCameraPose(idx, type, pose, fov); }
 
-void GetCameraPoseAndFov(int view_index, CamPose* out, f32* fov) {
+void GetCameraPoseAndFov(int view_index, ValMatrix* out, f32* fov) {
     CamRec* record = &gCameraRecords[view_index];
     *out = record->pose;
     *fov = record->fov;

@@ -10,7 +10,7 @@
 #include "game/halfblack.h"
 #include "game/gart.h"
 #include "game/sound.h"
-#include "game/arrayref.h"
+#include "game/simplearray.h"
 #include "game/strcopy.h"
 #include "game/strfunc.h"
 
@@ -24,13 +24,6 @@ int GetGTextFontHeight(GTextFont* font);  // font height
 }
 
 extern "C" Sound2D* CreateSound2D(const char* name, int flags);
-
-template <typename T, int N>
-struct FixedArr : ArrayRef<T> {
-    FixedArr(void) : ArrayRef<T>(storage, N) {}
-    ~FixedArr(void) {}
-    T storage[N];
-};
 
 struct TextStyle {
     TextStyle(const char* file) {
@@ -117,9 +110,9 @@ public:
         return -1;
     }
 
-    FixedArr<UIImageDef, 32> images;  // offset 0x4
-    FixedArr<UIFont, 32> fonts;    // offset 0x910
-    FixedArr<UISound, 32> sounds;  // offset 0xD9C
+    FixedSimpleArray<UIImageDef, 32> images;  // offset 0x4
+    FixedSimpleArray<UIFont, 32> fonts;    // offset 0x910
+    FixedSimpleArray<UISound, 32> sounds;  // offset 0xD9C
 };
 
 

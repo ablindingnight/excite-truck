@@ -8,13 +8,10 @@
 #include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/mtx33.h"
-#include "game/arrayref.h"
+#include "game/simplearray.h"
 #include "game/math_types.h"
 #include <math.h>
 
-extern "C" {
-void DrawWholeModel(s32 model, const ValMatrix* frame);
-}
 
 // Mtx33: mtx33.h.
 struct Boat {
@@ -24,14 +21,9 @@ struct Boat {
     f32 phase;    // offset 0x10
 };
 
-struct BoatList : ArrayRef<Boat> {
-    BoatList(void) : ArrayRef<Boat>(storage, 32) {}
-    Boat storage[32];
-};
-
 extern f32 gPhysicsTime;  // race clock
 
-BoatList gBoats;
+FixedSimpleArray<Boat, 32> gBoats;
 
 extern "C" {
 
@@ -47,7 +39,7 @@ void LoadBoatData(void) {
         SafeSprintf(name, sizeof(name), "boat%d", i++);
         node = boats->FindChild(name);
         while (node) {
-            Boat* boat = gBoats.Next();
+            Boat* boat = gBoats.Add();
             boat->model = mrModelLoad(node->GetValue("model"), 0, 0);
             boat->pos = node->GetVec3("pt");
             boat->phase = GetRandomFloatInRange(0, 0.0f, 10.0f);
@@ -84,8 +76,8 @@ void DrawBoats(void) {
         ang.y = 0.0f;
         ang.z = roll;
         Mat3FromEuler(&rot, ang);
-        Mat3Mul(&frame.basis, &rot, &frame.basis);
-        ValVec3& pos = frame.origin;
+        Mat3Mul(&frame.rot, &rot, &frame.rot);
+        ValVec3& pos = frame.pos;
         pos.x += boat.pos.x;
         pos.y += boat.pos.y;
         pos.z += boat.pos.z;

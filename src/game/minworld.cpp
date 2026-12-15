@@ -4,6 +4,7 @@
 #include "game/v2.h"
 #include <string.h>
 #include "game/common.h"
+#include "game/rvec4.h"
 #include "game/random.h"
 #include "game/heightfld.h"
 #include "game/log.h"
@@ -12,7 +13,7 @@
 #include "game/floatval.h"
 #include "game/sqrtf.h"
 #include "game/rvec.h"
-#include "game/gvec4.h"
+#include "game/minworld.h"
 
 #include <revolution/MTX/vec.h>
 #include "game/mathutil.h"
@@ -22,38 +23,16 @@
 // Ring radius (name unproven). A whole number, so MWCC keeps the load.
 const f32 kMWRingRadius = 325;
 
-struct MWVec4 {
-    MWVec4(void) {}
-    // PROVISIONAL real XYZ-vector conversion; W remains unspecified as before.
-    MWVec4(const ValVec3& value) {
-        x = value.x;
-        y = value.y;
-        z = value.z;
-    }
-    MWVec4(f32 ax, f32 ay, f32 az) {
-        x = ax;
-        y = ay;
-        z = az;
-    }
-    f32 x, y, z, w;
-};
-
-struct MWMtx {
-    ValVec3 x;    // offset 0x0
-    ValVec3 y;    // offset 0xC
-    ValVec3 z;    // offset 0x18
-    ValVec3 pos;  // offset 0x24
-};
 
 // A simulated body (0xB0).
 struct MWBody {
-    MWVec4 pos;    // offset 0x0
-    MWVec4 x;      // offset 0x10
-    MWVec4 y;      // offset 0x20
-    MWVec4 z;      // offset 0x30
-    MWVec4 f40;    // offset 0x40
-    MWVec4 vel;    // offset 0x50
-    MWVec4 accel;  // offset 0x60
+    RVec4 pos;    // offset 0x0
+    RVec4 x;      // offset 0x10
+    RVec4 y;      // offset 0x20
+    RVec4 z;      // offset 0x30
+    RVec4 f40;    // offset 0x40
+    RVec4 vel;    // offset 0x50
+    RVec4 accel;  // offset 0x60
     u8 pad70[0xB0 - 0x70];
 };
 
@@ -74,18 +53,6 @@ struct MWContacts {
     u8 pad40[0x190 - 0x40];
 };
 
-// What the caller sees of each body (0x78).
-struct MWSlot {
-    MWSlot(void) {}
-    MWMtx mtx;     // offset 0x0
-    u8 valid;      // offset 0x30
-    ValVec3 f34;    // offset 0x34
-    f32 h[4];      // offset 0x40
-    GVec4 spin;     // offset 0x50
-    ValVec3 vel;    // offset 0x60
-    ValVec3 avel;   // offset 0x6C
-};
-
 struct MWCar {
     u8 pad0[0x12C];
     ValVec3 f12C;  // offset 0x12C
@@ -102,7 +69,7 @@ void FreeMassList(void);
 void AddMassListCar(void);
 void InitCarPhysicsParams(MWCar* c);
 void ApplyCarSetupToPhysics(int car, const MWCar* setup);
-void ResetMassListCar(int car, MWMtx* mtx, f32 forward_speed);
+void ResetMassListCar(int car, ValMatrix* mtx, f32 forward_speed);
 void GetMassListArrays(MWBody** bodies, MWWheels** wheels, MWContacts** contacts, void* d, int* n);
 void PostUpdateAllCars(void);
 void fn_801BF1B4(void);
@@ -117,7 +84,7 @@ MWSpeed gMinWorldTargetSpeed;  // target speed
 u8 gMinWorldReleased;
 f32 gMinWorldStepTime;  // step accumulator
 u8 gMinWorldTimeoutWarned;
-MWSlot gMinWorldSlots[2];
+MinWorldSlot gMinWorldSlots[2];
 
 
 static inline void Perp(V2* v) {
@@ -135,7 +102,7 @@ static inline void Scale3(ValVec3* o, f32 k) {
 
 extern "C" {
 
-void GetRandomRingFrame(MWMtx* ring_frame) {
+void GetRandomRingFrame(ValMatrix* ring_frame) {
     f32 a = GetRandomFloatInRange(0, 0.0f, 6.2831855f);
     V2 d;
     d.x = 1.0f;
@@ -144,15 +111,15 @@ void GetRandomRingFrame(MWMtx* ring_frame) {
     FromGround(&ring_frame->pos, &d);
     Scale3(&ring_frame->pos, kMWRingRadius);
     ring_frame->pos.y = 4.0f + GetHeightfieldHeight(0, ring_frame->pos.x, ring_frame->pos.z);
-    FromGround(&ring_frame->x, &d);
+    FromGround(&ring_frame->rot.x, &d);
     Perp(&d);
-    FromGround(&ring_frame->z, &d);
-    PSVECCrossProduct(&ring_frame->z, &ring_frame->x, &ring_frame->y);
+    FromGround(&ring_frame->rot.z, &d);
+    PSVECCrossProduct(&ring_frame->rot.z, &ring_frame->rot.x, &ring_frame->rot.y);
 }
 
 
 void KeepBodyOnRing(MWBody* body, f32 speed) {
-    MWVec4 p(body->pos.x, body->pos.y, body->pos.z);
+    RVec4 p(body->pos.x, body->pos.y, body->pos.z);
     ValVec3 velocity;
     RVec3 a;
     // PROVISIONAL working-set declaration order and snapshot boundary.
@@ -177,7 +144,7 @@ void KeepBodyOnRing(MWBody* body, f32 speed) {
     }
     p.x = d.x;
     p.z = d.y;
-    body->pos = MWVec4(p.x, p.y, p.z);
+    body->pos = RVec4(p.x, p.y, p.z);
     e = d;
     {
         f32 k = 1.0f / SqrtF(e.x * e.x + e.y * e.y);
@@ -198,7 +165,7 @@ void KeepBodyOnRing(MWBody* body, f32 speed) {
         velocity.y = body->vel.y;
         velocity.x = t.x;
         velocity.z = t.y;
-        body->vel = MWVec4(velocity);
+        body->vel = RVec4(velocity);
         a.Set(body->accel.x, body->accel.y, body->accel.z);
         f32 h;
         f32 depth;
@@ -226,12 +193,12 @@ void KeepBodyOnRing(MWBody* body, f32 speed) {
             a.z = a.z + axisZ.z * v3;
             TScale(&a, &a, 0.98f);
         }
-        body->accel = MWVec4(a.x, a.y, a.z);
+        body->accel = RVec4(a.x, a.y, a.z);
     }
 }
 
 void ResetMinWorldCar(int i) {
-    MWMtx m;
+    ValMatrix m;
     GetRandomRingFrame(&m);
     ResetMassListCar(i, &m, 30.0f);
 }
@@ -249,7 +216,7 @@ void CreateMinWorldCar(void) {
         InitCarPhysicsParams(&c);
         ApplyCarSetupToPhysics(i, &c);
     }
-    memset(&gMinWorldSlots[i], 0, sizeof(MWSlot));
+    memset(&gMinWorldSlots[i], 0, sizeof(MinWorldSlot));
     ResetMinWorldCar(i);
     gMinWorldSlots[i].valid = 1;
 }
@@ -269,7 +236,7 @@ void UpdateMinWorldSlots(void) {
     MWContacts* contacts;
     s32 d;
     MWBody* b;
-    MWSlot* s;
+    MinWorldSlot* s;
     int n;
     GetMassListArrays(&bodies, &wheels, &contacts, &d, &n);
     for (i = 0; i < n; i++) {
@@ -282,10 +249,10 @@ void UpdateMinWorldSlots(void) {
         w = &wheels[i];
         c = contacts[i].w;
         int j;
-        s->mtx.pos.Set(b->pos.x, b->pos.y, b->pos.z);
-        s->mtx.x.Set(b->x.x, b->x.y, b->x.z);
-        s->mtx.y.Set(b->y.x, b->y.y, b->y.z);
-        s->mtx.z.Set(b->z.x, b->z.y, b->z.z);
+        s->frame.pos.Set(b->pos.x, b->pos.y, b->pos.z);
+        s->frame.rot.x.Set(b->x.x, b->x.y, b->x.z);
+        s->frame.rot.y.Set(b->y.x, b->y.y, b->y.z);
+        s->frame.rot.z.Set(b->z.x, b->z.y, b->z.z);
         s->vel.Set(b->vel.x, b->vel.y, b->vel.z);
         s->avel.Set(b->accel.x, b->accel.y, b->accel.z);
         GVec4 drop(w->drop);
@@ -293,7 +260,7 @@ void UpdateMinWorldSlots(void) {
         for (j = 0; j < 4; j++) {
             s->spin[j] = fmod(6.2831855f + s->spin[j], 6.2831855f);
             RVec3 p(c[j].pos.x, c[j].pos.y, c[j].pos.z);
-            s->h[j] = drop[j] + p.y;
+            s->wheelY[j] = drop[j] + p.y;
         }
         w->spin = s->spin.Sol();
         s->valid = 1;
@@ -318,7 +285,7 @@ void UpdateMinWorld(f32 dt) {
     }
 }
 
-void GetMinWorldSlot(int i, MWSlot* out) { *out = gMinWorldSlots[i]; }
+void GetMinWorldSlot(int i, MinWorldSlot* out) { *out = gMinWorldSlots[i]; }
 
 void SetupMinWorldCar(int i, const MWCar* car) {
     gMinWorldSlots[i].f34 = car->f12C;
@@ -326,7 +293,7 @@ void SetupMinWorldCar(int i, const MWCar* car) {
     if (!gMinWorldSlots[i].valid) {
         ResetMinWorldCar(i);
     } else {
-        MWMtx m = gMinWorldSlots[i].mtx;
+        ValMatrix m = gMinWorldSlots[i].frame;
         m.pos.y = 3.0f + GetHeightfieldHeight(0, m.pos.x, m.pos.z);
         ResetMassListCar(i, &m, 30.0f);
     }

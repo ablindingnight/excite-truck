@@ -4,6 +4,7 @@
 // lightning flash overlay. Names are guesses apart from the strings.
 // Talks to: model, mlist, mrender, groundvis, res, efxman, world.
 #include "game/common.h"
+#include "game/model.h"
 #include "game/res.h"
 #include "game/world.h"
 #include "game/mrender.h"
@@ -109,10 +110,7 @@ s32 GetOrCreateModelInstance(const char* tag, void* model, int a, int b);
 void BuildModelDisplayLists(void* model);
 void FreeModelPrims(void* model);
 void ReleaseModel(s32 h);
-s32 mrModelLoad(const char* name, int a, int b);
-void mrModelUnload(s32 model);
 int FindJointMatrixByName(s32 model, const char* name, f32** out);
-void DrawWholeModel(s32 model, const PlainValMatrix* frame);
 void mrFullscreenAdd(u32 color);
 void SwapAndRelocateMList(void* l, void* base);
 void SortAndInitializeRenderBatches(void* l);
@@ -120,21 +118,17 @@ void ReleaseMList(void* l);
 void CalcMList(void* l, int a, int b, int c, f32 x, f32 y);
 void FlushRenderQueue(int pass);
 void ClearDrawnMList(void);
-void BeginModelQueue(void);
-void DrawAllTexPriorities(void);
 void DrawModelPriority(int a);
 void fn_802C7AD4(void);
-void mrSetBillboardBoneVectors(PlainValMatrix* f);
 void DrawTerChunks(void);
-void CalculateBillboardFrame(PlainValMatrix* f);
+void CalculateBillboardFrame(ValMatrix* f);
 int IsFixedNearFar(void);
 void DrawStaticObList(void);
 void DrawShadowVolumePass(int a);
 void DrawManualFabric(void);
 void DrawRaceGroundMarkings(int a);
 void DrawTrackObjectEffects(int a);
-void* GetViewCamera(int i);
-void ReflectWaterCamera(void* cam, f32 a);
+void ReflectWaterCamera(const ValMatrix* cam, f32 fov);
 
 void InitGroundVis(void);
 void ShutdownGroundVis(void);
@@ -550,7 +544,7 @@ void PrepareGroundForView(void) {
 
 void DrawTrackGraf(void) {
     if (gGrafResource) {
-        PlainValMatrix f;
+        ValMatrix f;
         BeginModelQueue();
         DrawTerChunks();
         CalculateBillboardFrame(&f);
@@ -593,13 +587,13 @@ void DrawSkyAndLightning(void) {
     if (gGrafResource) {
         gModelHandlers[3]->Draw(0);
         if (gSkyModel != -1) {
-            PlainValMatrix cam;
+            ValMatrix cam;
             GetRenderCamera(&cam);
             f32 s = 1.0f - gParallaxScale;
-            cam.origin.x *= s;
-            cam.origin.y *= s;
-            cam.origin.z *= s;
-            cam.basis.Identity();
+            cam.pos.x *= s;
+            cam.pos.y *= s;
+            cam.pos.z *= s;
+            cam.rot.Identity();
             DrawWholeModel(gSkyModel, &cam);
         }
         gModelHandlers[6]->Draw(0);
@@ -607,12 +601,12 @@ void DrawSkyAndLightning(void) {
         if (!(FAbs(view->lightning) <= __float_epsilon[0])) {
             int brightness = ClampByte(255.0f * view->lightning);
             mrFullscreenAdd(ARGB(0xFF, brightness, brightness, brightness));
-            PlainValMatrix* camera_frame = GetCameraMatrix();
-            PlainValMatrix m;
-            m.origin.x = camera_frame->origin.x;
-            m.origin.y = camera_frame->origin.y;
-            m.origin.z = camera_frame->origin.z;
-            m.basis.SetRotY(view->ang);
+            ValMatrix* camera_frame = GetCameraMatrix();
+            ValMatrix m;
+            m.pos.x = camera_frame->pos.x;
+            m.pos.y = camera_frame->pos.y;
+            m.pos.z = camera_frame->pos.z;
+            m.rot.SetRotY(view->ang);
             f32 k = 2.0f * view->lightning;
             SetDrawAlpha(1.0f < k ? 1.0f : k);
             DrawWholeModel(gLightningModel, &m);

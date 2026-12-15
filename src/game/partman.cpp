@@ -631,15 +631,15 @@ static inline f32 Wave(f32 a) {
     return -(1.0f - t * t);
 }
 
-extern "C" void RotateParticleAxes(V3* right_axis, V3* up_axis, f32 angle, const PlainValMatrix* camera_frame) {
+extern "C" void RotateParticleAxes(V3* right_axis, V3* up_axis, f32 angle, const ValMatrix* camera_frame) {
     f32 s = Wave(angle);
     f32 c = Wave(1.5707964f + angle);
-    right_axis->x = c * camera_frame->basis.x.x + s * camera_frame->basis.y.x;
-    right_axis->y = c * camera_frame->basis.x.y + s * camera_frame->basis.y.y;
-    right_axis->z = c * camera_frame->basis.x.z + s * camera_frame->basis.y.z;
-    up_axis->x = c * camera_frame->basis.y.x - s * camera_frame->basis.x.x;
-    up_axis->y = c * camera_frame->basis.y.y - s * camera_frame->basis.x.y;
-    up_axis->z = c * camera_frame->basis.y.z - s * camera_frame->basis.x.z;
+    right_axis->x = c * camera_frame->rot.x.x + s * camera_frame->rot.y.x;
+    right_axis->y = c * camera_frame->rot.x.y + s * camera_frame->rot.y.y;
+    right_axis->z = c * camera_frame->rot.x.z + s * camera_frame->rot.y.z;
+    up_axis->x = c * camera_frame->rot.y.x - s * camera_frame->rot.x.x;
+    up_axis->y = c * camera_frame->rot.y.y - s * camera_frame->rot.x.y;
+    up_axis->z = c * camera_frame->rot.y.z - s * camera_frame->rot.x.z;
 }
 
 PartSys::PartSys(const PartParams* params, const char* tex) {
@@ -847,21 +847,21 @@ static inline void SetSpriteCorner(V3& out, f32 scale, const V3& corner_offset, 
 
 void PartSys::DrawSprites(Particle* particle, int n) {
     f32 t0;
-    PlainValMatrix* cam;
+    ValMatrix* cam;
     f32 age;
-    PlainValMatrix m;
+    ValMatrix m;
     f32 size;
     cam = GetCameraMatrix();
     int i;
     t0 = gParticleTime;
     V3 d1;
     V3 d2;
-    d1.x = cam->basis.y.x - cam->basis.x.x;
-    d1.y = cam->basis.y.y - cam->basis.x.y;
-    d1.z = cam->basis.y.z - cam->basis.x.z;
-    d2.x = cam->basis.y.x + cam->basis.x.x;
-    d2.y = cam->basis.y.y + cam->basis.x.y;
-    d2.z = cam->basis.y.z + cam->basis.x.z;
+    d1.x = cam->rot.y.x - cam->rot.x.x;
+    d1.y = cam->rot.y.y - cam->rot.x.y;
+    d1.z = cam->rot.y.z - cam->rot.x.z;
+    d2.x = cam->rot.y.x + cam->rot.x.x;
+    d2.y = cam->rot.y.y + cam->rot.x.y;
+    d2.z = cam->rot.y.z + cam->rot.x.z;
     QuadBatch batch;
     for (i = 0; i < n; particle++, i++) {
         f32 t;
@@ -877,9 +877,9 @@ void PartSys::DrawSprites(Particle* particle, int n) {
         m = *GetCameraMatrix();
         V3 d;
         u32 color;
-        d.x = m.origin.x - pos.x;
-        d.y = m.origin.y - pos.y;
-        d.z = m.origin.z - pos.z;
+        d.x = m.pos.x - pos.x;
+        d.y = m.pos.y - pos.y;
+        d.z = m.pos.z - pos.z;
         f32 ratio = PSVECDotProduct(&d, &d) / (1.0f + farDist * farDist);
         fade = Clamp01(nearAlpha + ratio * (1.0f - nearAlpha));
         b = Byte(255.0f * (blueConst + blueRamp * t));
@@ -905,16 +905,16 @@ void PartSys::DrawSprites(Particle* particle, int n) {
 }
 
 void PartSys::DrawAnimated(Particle* particle, int n) {
-    PlainValMatrix* cam = GetCameraMatrix();
+    ValMatrix* cam = GetCameraMatrix();
     f32 t0 = gParticleTime;
     V3 d1;
     V3 d2;
-    d1.x = cam->basis.y.x - cam->basis.x.x;
-    d1.y = cam->basis.y.y - cam->basis.x.y;
-    d1.z = cam->basis.y.z - cam->basis.x.z;
-    d2.x = cam->basis.y.x + cam->basis.x.x;
-    d2.y = cam->basis.y.y + cam->basis.x.y;
-    d2.z = cam->basis.y.z + cam->basis.x.z;
+    d1.x = cam->rot.y.x - cam->rot.x.x;
+    d1.y = cam->rot.y.y - cam->rot.x.y;
+    d1.z = cam->rot.y.z - cam->rot.x.z;
+    d2.x = cam->rot.y.x + cam->rot.x.x;
+    d2.y = cam->rot.y.y + cam->rot.x.y;
+    d2.z = cam->rot.y.z + cam->rot.x.z;
     QuadBatch batch;
     for (int i = 0; i < n; particle++, i++) {
         f32 age = t0 - particle->birth;
@@ -923,11 +923,11 @@ void PartSys::DrawAnimated(Particle* particle, int n) {
         int frame = (particle->frame + (int)(t * ((f32)frames * animRamp))) % frames;
         V3 pos;
         Integrate(&pos, particle, age);
-        PlainValMatrix m = *GetCameraMatrix();
+        ValMatrix m = *GetCameraMatrix();
         V3 d;
-        d.x = m.origin.x - pos.x;
-        d.y = m.origin.y - pos.y;
-        d.z = m.origin.z - pos.z;
+        d.x = m.pos.x - pos.x;
+        d.y = m.pos.y - pos.y;
+        d.z = m.pos.z - pos.z;
         f32 ratio = PSVECDotProduct(&d, &d) / (1.0f + farDist * farDist);
         f32 fade = Clamp01(nearAlpha + ratio * (1.0f - nearAlpha));
         u8 b = Byte(255.0f * (blueConst + blueRamp * t));
@@ -966,7 +966,7 @@ static inline f32 ParticleLightFraction(const V3& v, const V3& origin, f32 inv, 
 
 void PartSys::DrawRotating(Particle* particle, int n) {
     f32 size;
-    PlainValMatrix* cam = GetCameraMatrix();
+    ValMatrix* cam = GetCameraMatrix();
     f32 now = gParticleTime;
     f32 shade = 0.5f * shading;
     QuadBatch batch;
@@ -985,11 +985,11 @@ void PartSys::DrawRotating(Particle* particle, int n) {
         V3 a;
         V3 b;
         RotateParticleAxes(&a, &b, ang, cam);
-        PlainValMatrix m = *GetCameraMatrix();
+        ValMatrix m = *GetCameraMatrix();
         V3 d;
-        d.x = m.origin.x - pos.x;
-        d.y = m.origin.y - pos.y;
-        d.z = m.origin.z - pos.z;
+        d.x = m.pos.x - pos.x;
+        d.y = m.pos.y - pos.y;
+        d.z = m.pos.z - pos.z;
         f32 ratio = PSVECDotProduct(&d, &d) / (1.0f + farDist * farDist);
         f32 fade = Clamp01(nearAlpha + ratio * (1.0f - nearAlpha));
         PVtx q[4];

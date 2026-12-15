@@ -3,11 +3,10 @@
 // The car light sets (carlights.cpp; the constructor sits in stub12.cpp). Names are guesses
 // (no retail symbols).
 #include "game/common.h"
-#include "game/vecmatrix.h"
 
 // One light glow of a car: its frame, offset, size, colour and type.
 struct CarLight {
-    const VecMatrix* frame;  // offset 0x0
+    const ValMatrix* frame;  // offset 0x0
     Vec off;                  // offset 0x4
     f32 h;                    // offset 0x10
     f32 w;                    // offset 0x14

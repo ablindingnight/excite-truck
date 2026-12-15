@@ -143,12 +143,12 @@ struct DeformQueue {
 
 
 extern Mat3 gGxPositionMatrix[1];
-extern PlainValMatrix gGxModelMatrix;
-extern PlainValMatrix gGxCamera;
+extern ValMatrix gGxModelMatrix;
+extern ValMatrix gGxCamera;
 extern V3 gGxCameraSide;
 extern TexState gGxTexState;
 extern BVec gBoneVectors[81];
-extern PlainValMatrix gBoneMatrices[22];
+extern ValMatrix gBoneMatrices[22];
 extern u8 gGxResetCurrentMtx;
 extern u32 gGxRenderFlags;
 extern u32 gGxDirtyBits;
@@ -377,7 +377,7 @@ void DrawMorphSurf(Surf* s) {
 
 void DrawYMorphSurf(Surf* s) {
     YMorphVtx* v = (YMorphVtx*)s->verts;
-    PSVECDistance(&gGxCamera.origin, (const Vec*)v);
+    PSVECDistance(&gGxCamera.pos, (const Vec*)v);
     int n = s->nverts;
     gYMorphVertexCount += n;
     V3* out = (V3*)AllocDynData(n * 0xC);
@@ -541,7 +541,7 @@ void DrawMatrixSkinnedSurf(Surf* s) {
     int n;
     const SkinVtx* position;  // Position address used by the transform overlap check.
     V3* out;
-    const PlainValMatrix* ma;
+    const ValMatrix* ma;
     V3* o;
     const SkinVtx* v = (const SkinVtx*)s->verts;
     n = s->nverts;
@@ -554,19 +554,19 @@ void DrawMatrixSkinnedSurf(Surf* s) {
             f32 w1;
             f32 w0;
             V3 b, a;
-            const PlainValMatrix* mb;
+            const ValMatrix* mb;
             ma = &gBoneMatrices[v->bone_vector_index_a >> 2];
             mb = &gBoneMatrices[v->bone_vector_index_b >> 2];
             w0 = v->bone_weight_a * (1.0f / 255);
             w1 = v->bone_weight_b * (1.0f / 255);
-            MulVec(&a, v, &ma->basis, position);
-            a.x += ma->origin.x;
-            a.y = a.y + ma->origin.y;
-            a.z = a.z + ma->origin.z;
-            MulVec(&b, v, &mb->basis, position);
-            b.x = b.x + mb->origin.x;
-            b.y = b.y + mb->origin.y;
-            b.z += mb->origin.z;
+            MulVec(&a, v, &ma->rot, position);
+            a.x += ma->pos.x;
+            a.y = a.y + ma->pos.y;
+            a.z = a.z + ma->pos.z;
+            MulVec(&b, v, &mb->rot, position);
+            b.x = b.x + mb->pos.x;
+            b.y = b.y + mb->pos.y;
+            b.z += mb->pos.z;
             o->x = a.x * w0;
             o->y = a.y * w0;
             o->z = a.z * w0;
@@ -614,7 +614,7 @@ void DrawShadowVolumeSurf(Surf* s) {
     if (out) {
         V3 l;
         const V3* dir = GetGxLightDir();
-        const Mat3* rot = &gGxModelMatrix.basis;
+        const Mat3* rot = &gGxModelMatrix.rot;
         MulVecT(&l, dir, rot);
         o = out;
         for (int i = 0; i < n; i++) {

@@ -4,7 +4,10 @@
 // left off. Names are guesses apart from the strings.
 // Talks to: texture, res, uidraw, mrender.
 #include <string.h>
+#include "game/valmatrix_mul.h"
 #include "game/common.h"
+#include "game/mrender.h"
+#include "game/uicontext.h"
 #include "game/uiapi.h"
 #include "game/random.h"
 #include "game/res.h"
@@ -21,16 +24,9 @@
 void* operator new(size_t size, const char* tag);
 
 
-extern "C" {
-const Mat3* GetTopUIContext(void);              // camera
-void TransformPointByMtx(ValVec3* out, const ValVec3* v, const Mat3* m);
-void BeginTexturedDrawWithMatrix(int tex, const PlainValMatrix* m);
-void mrDrawIndexedColorTriangles(const void* verts, int nv, const u16* idx, int ni);
-void EndTexturedDraw(void);
-}
 
 struct Background {
-    PlainValMatrix mtx;         // offset 0x0
+    ValMatrix mtx;         // offset 0x0
     s32 tex;          // offset 0x30
     u32 color;        // offset 0x34
     s32 tint;         // offset 0x38
@@ -228,10 +224,8 @@ void FreeBackground(Background* bg) {
 }
 
 // m in camera space.
-void TransformCameraSpaceMatrix(PlainValMatrix* out, const PlainValMatrix* m) {
-    const Mat3* cam = GetTopUIContext();
-    TransformPointByMtx(&out->origin, &m->origin, cam);
-    Mat3Mul(&out->basis, &m->basis, cam);
+void TransformCameraSpaceMatrix(ValMatrix* out, ValMatrix m) {
+    MulPose(out, &m, &GetTopUIContext()->xf);
 }
 
 
@@ -247,11 +241,8 @@ void DrawBackgroundLayer(Background* bg) {
     verts[2] = CreateUIVertex(color, -w, -h, dist, 0.0f, scale);
     verts[3] = CreateUIVertex(color, w, -h, dist, scale, scale);
     u16 idx[6] = {0, 1, 3, 0, 3, 2};
-    PlainValMatrix camera_matrix;
-    PlainValMatrix m = bg->mtx;
-    const PlainValMatrix* in = &m;
-    PlainValMatrix* out = &camera_matrix;
-    TransformCameraSpaceMatrix(out, in);
+    ValMatrix camera_matrix;
+    TransformCameraSpaceMatrix(&camera_matrix, bg->mtx);
     BeginTexturedDrawWithMatrix(bg->tex, &camera_matrix);
     mrDrawIndexedColorTriangles(verts, 4, idx, 6);
     EndTexturedDraw();
@@ -273,14 +264,14 @@ void UpdateBackgroundMotion(Background* bg) {
         }
     }
     if (bg->drifts) {
-        if (bg->mtx.origin.x > bg->driftLimit) {
+        if (bg->mtx.pos.x > bg->driftLimit) {
             bg->vx -= bg->driftJitter;
-        } else if (bg->mtx.origin.x < -bg->driftLimit) {
+        } else if (bg->mtx.pos.x < -bg->driftLimit) {
             bg->vx += bg->driftJitter;
         }
-        if (bg->mtx.origin.y > bg->driftLimit) {
+        if (bg->mtx.pos.y > bg->driftLimit) {
             bg->vy -= bg->driftJitter;
-        } else if (bg->mtx.origin.y < -bg->driftLimit) {
+        } else if (bg->mtx.pos.y < -bg->driftLimit) {
             bg->vy += bg->driftJitter;
         }
         bg->vx += Jitter(bg->driftJitter);
@@ -324,18 +315,18 @@ void UpdateBackgroundMatrix(Background* bg, f32 dt) {
     if (bg->spins) {
         Mat3 r;
         ApplyEulerAngles(&r, &turn);
-        Mat3Mul(&bg->mtx.basis, &bg->mtx.basis, &r);
+        Mat3Mul(&bg->mtx.rot, &bg->mtx.rot, &r);
     }
     ValVec3 drift;
     drift.x = bg->vx * dt;
     drift.y = bg->vy * dt;
     drift.z = 0.0f;
     if (bg->drifts) {
-        bg->mtx.origin.x += drift.x;
-        bg->mtx.origin.y += drift.y;
-        bg->mtx.origin.z += drift.z;
+        bg->mtx.pos.x += drift.x;
+        bg->mtx.pos.y += drift.y;
+        bg->mtx.pos.z += drift.z;
     }
-    Orthonormalize(&bg->mtx.basis);
+    Orthonormalize(&bg->mtx.rot);
 }
 
 void ApplyEulerAngles(Mat3* out, const ValVec3* a) {

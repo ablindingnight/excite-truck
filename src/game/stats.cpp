@@ -4,6 +4,7 @@
 // "RealStatistic" and "IntStatistic" messages give the names; the rest are guesses.
 // Talks to: ident, mcsys, driver, locale; read by the records screens, awards and loading.
 #include <string.h>
+#include "game/simplearray.h"
 #include "game/common.h"
 #include "game/stats.h"
 #include "game/ident.h"
@@ -107,26 +108,11 @@ struct StatsChunk {
     char strings[STRING_POOL_SIZE];            // offset 0x3D7D0
 };
 
-class StatList {
+// The stats of one identity, kept in its memory card block. A class of its own: retail's delete has one more level than the
+// shared array's (class name unproven).
+class StatList : public SimpleArray<StatEntry> {
 public:
-    StatList(StatEntry* storage, int n) {
-        entries = storage;
-        max = n;
-        count = 0;
-    }
-    ~StatList(void) {
-        entries = NULL;
-        count = 0;
-        max = 0;
-    }
-
-    s32 Size(void) const { return count; }
-    StatEntry* Add(void) { return &entries[count++]; }
-    StatEntry* At(s32 i) { return &entries[i]; }
-
-    StatEntry* entries;  // offset 0x0
-    s32 count;           // offset 0x4
-    s32 max;             // offset 0x8
+    StatList(StatEntry* storage, int n) : SimpleArray<StatEntry>(storage, n) {}
 };
 
 class StringPool {
@@ -444,7 +430,7 @@ BOOL StatEntry::Matches(u32 type, const char* name) const {
 StatEntry* FindStat(int identity, u32 type, const char* name) {
     int i;
 
-    for (i = 0; i < gStatLists[identity]->Size(); i++) {
+    for (i = 0; i < gStatLists[identity]->Count(); i++) {
         StatEntry* e = gStatLists[identity]->At(i);
         if (e->Matches(type, name)) {
             return e;
@@ -456,7 +442,7 @@ StatEntry* FindStat(int identity, u32 type, const char* name) {
 StatEntry* CreateStat(int identity, u32 type, const char* name) {
     StatEntry* e;
 
-    if (gStatLists[identity]->count + 1 > gStatLists[identity]->max) {
+    if (!gStatLists[identity]->HasRoom()) {
         GamePanic("Stats: create_stat couldn't add a stat to identity %d; try increasing MAX_STATS_PER_IDENTITY "
                     "from %d",
                     identity, MAX_STATS_PER_IDENTITY);
@@ -630,11 +616,7 @@ void StatsShutdownImpl(void) {
     FreeValueTable(gStatsTable);
     delete gStatsStrings;
     for (i = 0; i < NUM_IDENTITIES; i++) {
-        StatList* list = gStatLists[i];
-        if (list != NULL) {
-            list->~StatList();
-            operator delete(list);
-        }
+        delete gStatLists[i];
     }
     delete gStatsMemoryCard;
     gStatsMemoryCard = NULL;

@@ -68,35 +68,24 @@ union WGPipe {
 
 #define WGPIPE (*(volatile WGPipe*)0xCC008000)
 
-struct GXf {
-    f32 m[12];
-};
-
 extern BVec gBoneVectors[81];
 extern u8 gGxAlphaRef;
 extern u32 gGxFrame;
 extern "C" GXTex* GetBoundBaseTexture(void);
 
-#include "game/vecbase.h"
+#include "game/simplearray.h"
 #include "game/round.h"
-
-template <class T, int N>
-struct InlineVec : VecBase<T> {
-    InlineVec(void) : VecBase<T>(buf, N) {}
-    ~InlineVec(void) {}
-    T buf[N];  // offset 0xC
-};
 
 namespace {
 
 struct Inst {
-    GXf xf;     // offset 0x0
+    ValMatrix xf;     // offset 0x0
     f32 alpha;  // offset 0x30
 };
 
 struct Batch {
     ~Batch(void) {}
-    InlineVec<Inst, 10> list;  // offset 0x0
+    FixedSimpleArray<Inst, 10> list;  // offset 0x0
     Surf* model;             // offset 0x214
     u8 pending;                // offset 0x218
 };
@@ -590,8 +579,8 @@ static inline void FlushBatch(void) {
             Inst* e = &gGroundModelBatch.list.data[i];
             u8 a = 255.0f * e->alpha;
             colors[i] = 0xFFFFFF00 | (u8)ClampByte(a);
-            uvs[i].u = 0.5f + e->xf.m[9] / 2048.0f;
-            uvs[i].v = 0.5f + e->xf.m[11] / 2048.0f;
+            uvs[i].u = 0.5f + e->xf.pos.x / 2048.0f;
+            uvs[i].v = 0.5f + e->xf.pos.z / 2048.0f;
             LoadGxPositionMatrix(e, i);
         }
         if (i < 10) {
@@ -622,7 +611,7 @@ void EndGroundModelBatch(void) {
     ClearGroundVertexArray();
 }
 
-void DrawGroundModel(Surf* model, const GXf* xf, f32 alpha) {
+void DrawGroundModel(Surf* model, const ValMatrix* xf, f32 alpha) {
     if (gGroundModelBatching) {
         gGroundModelBatch.model = model;
         Inst* e = &gGroundModelBatch.list.data[gGroundModelBatch.list.count++];
@@ -635,7 +624,7 @@ void DrawGroundModel(Surf* model, const GXf* xf, f32 alpha) {
     }
     if (gGroundCpuLighting) {
         int a = ClampByte(Round(255.0f * alpha));
-        u32 c = ReadGroundTexel((int)xf->m[9] / 4 + 0x100, (int)xf->m[11] / 4 + 0x100);
+        u32 c = ReadGroundTexel((int)xf->pos.x / 4 + 0x100, (int)xf->pos.z / 4 + 0x100);
         GXColor k;
         k.r = c >> 16;
         k.g = c >> 8;
@@ -647,11 +636,11 @@ void DrawGroundModel(Surf* model, const GXf* xf, f32 alpha) {
         m[0][0] = 0.0f;
         m[0][1] = 0.0f;
         m[0][2] = 0.0f;
-        m[0][3] = 0.5f + xf->m[9] / 2048.0f;
+        m[0][3] = 0.5f + xf->pos.x / 2048.0f;
         m[1][0] = 0.0f;
         m[1][1] = 0.0f;
         m[1][2] = 0.0f;
-        m[1][3] = 0.5f + xf->m[11] / 2048.0f;
+        m[1][3] = 0.5f + xf->pos.z / 2048.0f;
         LoadTextureMatrix(0, m);
         u8 a = ClampByte(Round(255.0f * alpha));
         if (a != gLastGroundTevAlpha) {

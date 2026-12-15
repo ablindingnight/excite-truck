@@ -5,6 +5,7 @@
 // Talks to: model, animstream (poses), drivmod (rider skeleton).
 
 #include "game/common.h"
+#include "game/bonepose.h"
 
 #include "game/vecmul.h"
 #include "game/moduletag.h"
@@ -42,9 +43,6 @@ struct ModelChunks {
 extern "C" {
 ModelChunks* GetModelInfo(s32 model);
 s32 NewBoneFrameCmd(int a, const ValMatrix* m, s32 n);
-void TransposeMat3(Mtx33* m);
-void AddVec3(BVec* out, const BVec* a, const BVec* b);
-void SubtractVec3(BVec* out, const BVec* a, const BVec* b);
 }
 
 
@@ -111,14 +109,14 @@ void CopyBoneSet(const BoneSet* set, Bone* out, s32* n) {
 
 // PROVISIONAL: scratch storage/address ownership and names. The loop and all
 // emitted bytes match retail; original author declarations remain unknown.
-s32 ComputeBoneTransforms(const BoneSet* set, const Quat* pose, int n, ValMatrix* root) {
+s32 ComputeBoneTransforms(const BoneSet* set, const RVec4* pose, int n, ValMatrix* root) {
     ValMatrix world[32];
     ValMatrix skin[32];
     Mtx33* rotation;
     Mtx33* inverse;
     Mtx33* product;
     const Bone* bone;
-    const Quat* q;
+    const RVec4* q;
     ValMatrix* world_pose;
     ValMatrix local;
     ValMatrix parent;
@@ -131,33 +129,29 @@ s32 ComputeBoneTransforms(const BoneSet* set, const Quat* pose, int n, ValMatrix
         q = pose;
         rotation = &rot;
         inverse = &m;
-        product = &t.basis;
+        product = &t.rot;
         for (bone = set->bones, world_pose = world; i < n; bone++, q++, world_pose++, i++) {
-            const Bone* b = bone;
-            local = b->rest;
-            if (b->parent < 1) {
-                parent.basis.Identity();
-                parent.origin.x = 0.0f;
-                parent.origin.y = 0.0f;
-                parent.origin.z = 0.0f;
+            local = bone->rest;
+            if (bone->parent < 1) {
+                parent.Identity();
             } else {
-                parent = world[b->parent];
+                parent = world[bone->parent];
             }
             WriteQuaternionMatrix(*rotation, q + 1);
-            *inverse = local.basis;
+            *inverse = local.rot;
             inverse->Transpose();
             MtxMul(*product, *inverse, *rotation);
-            MulVecM(&t.origin, &local.origin, product);
-            t.origin.x *= -1.0f;
-            t.origin.y *= -1.0f;
-            t.origin.z *= -1.0f;
+            MulVecM(&t.pos, &local.pos, product);
+            t.pos.x *= -1.0f;
+            t.pos.y *= -1.0f;
+            t.pos.z *= -1.0f;
             MulPose(&a, &t, &local);
             MulPose(world_pose, &a, &parent);
         }
     }
-    world[0].origin.x = pose[0].x;
-    world[0].origin.y = pose[0].y;
-    world[0].origin.z = pose[0].z;
+    world[0].pos.x = pose[0].x;
+    world[0].pos.y = pose[0].y;
+    world[0].pos.z = pose[0].z;
     if (root) {
         *root = world[0];
     }
@@ -171,20 +165,20 @@ s32 ComputeBoneTransforms(const BoneSet* set, const Quat* pose, int n, ValMatrix
     return NewBoneFrameCmd(0, skin, nd);
 }
 
-inline void RotateBoneVector(BVec* out, const BVec* in, const ValMatrix* m) {
-    MulVecM(out, in, &m->basis);
+inline void RotateBoneVector(RVec3* out, const RVec3* in, const ValMatrix* m) {
+    MulVecM(out, in, &m->rot);
 }
 
 // Carries a model vertex from its rest pose to the bone's world pose: out = inverse(rest) * world. Name unproven.
 static inline void MakeSkinPose(ValMatrix* out, ValMatrix world, const ValMatrix& rest) {
-    Mtx33 l = rest.basis;
+    Mtx33 l = rest.rot;
     TransposeMat3(&l);
-    Mat3Mul(&out->basis, &world.basis, &l);
+    Mat3Mul(&out->rot, &world.rot, &l);
     RVec3 tmp;
-    RotateBoneVector(&tmp, &rest.origin, out);
-    SubtractVec3(&out->origin, &rest.origin, &tmp);
-    AddVec3(&out->origin, &out->origin, &world.origin);
-    SubtractVec3(&out->origin, &out->origin, &rest.origin);
+    RotateBoneVector(&tmp, &rest.pos, out);
+    SubtractVec3(&out->pos, rest.pos, tmp);
+    AddVec3(&out->pos, out->pos, world.pos);
+    SubtractVec3(&out->pos, out->pos, rest.pos);
 }
 
 s32 UpdateBoneTransforms(const BoneSet* set, const ValMatrix* world, int n, ValMatrix* root) {

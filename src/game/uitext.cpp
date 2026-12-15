@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
+#include "game/uidraw.h"
 #include "game/res.h"
 #include "game/uitext.h"
 #include "game/mrender.h"
@@ -21,7 +22,6 @@ void DrawColoredText(const char* text, int font, f32 x, f32 y, u32 color, int fl
 s32 gTextGetFont(const char* name);  // load font
 void ReleaseGTextFont(s32 font);
 int GetGTextFontHeight(int font);
-void ResetTransformMatrix(PlainValMatrix* xform);
 }
 
 extern s32 gScreenWidth;  // screen width
@@ -62,10 +62,10 @@ void FreeUIText(void) {
 }
 
 void BeginUIText(void) {
-    PlainValMatrix cam;
+    ValMatrix cam;
     SetupCameraProjection(1.0f, 1000.0f, DegToRad(82.5f));
     ResetTransformMatrix(&cam);
-    cam.origin.z = -(gScreenWidth / 2) / gProjectionScale;
+    cam.pos.z = -(gScreenWidth / 2) / gProjectionScale;
     SetRenderCamera(&cam);
     gUITextDrawing = 1;
     SetGTextDrawing(1);

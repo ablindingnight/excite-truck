@@ -19,6 +19,10 @@ void DrawTextScrollingY(const char*,GTextFont*,float,float,float,float,unsigned 
 extern "C" {
 #endif
 
+// The menus' fixed camera: 365 in front of the screen plane, looking at it. Name unproven.
+void ResetTransformMatrix(ValMatrix* xform);
+void DrawLoadingScreenElements(const ValMatrix* camera_frame);
+void FinishUIFrame(void);
 void UpdateUIPulse(int real);
 void GetUIPulseGlow(u8* alpha, f32* grow, u32* color, int real);
 u32 ApplyTopUIAlpha(u32 color);

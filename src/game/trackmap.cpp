@@ -36,7 +36,6 @@ void* operator new(size_t size, const char* tag);
 
 // Vec2: the SDK's (revolution/MTX/mtxtypes.h, same x/y layout).
 
-#include "game/mtx34.h"
 
 #include "game/vertex.h"
 
@@ -50,7 +49,6 @@ struct CenterLine;
 extern "C" {
 void GetStartLine(Vec2* pos, Vec2* dir);
 int CreateRenderTargetTexture(int w, int h, int unused, int flags);
-Mtx34* GetViewCamera(int player);
 RaceCarRec* GetRaceCarRec(int index);
 CamRec* GetCameraRec(int player);
 ILPos convert_meters_to_ilpos(LineFollower* follower, f32 distance);  // idealline: returns the ILPos by value
@@ -319,8 +317,8 @@ static inline void PrepareTruckIcons(TruckDraw* draw, int me, int view) {
         }
     }
     {
-        Mtx34 m = *GetViewCamera(me);
-        f32 rot = -Atan2F(m.m[1][2], m.m[2][0]);
+        ValMatrix m = *GetViewCamera(me);
+        f32 rot = -Atan2F(m.rot.z.x, m.rot.z.z);
         for (int heading = 0; heading < draw->count; heading++) {
             draw->icons[heading].angle -= rot;
         }
@@ -329,7 +327,7 @@ static inline void PrepareTruckIcons(TruckDraw* draw, int me, int view) {
 }
 
 // Name unproven: render the actual placed-marker operation.
-static inline void DrawPlacedMarker(const MapMarker& marker, PlainValMatrix* basis, f32 x, f32 y, f32 w, f32 h, f32 radius) {
+static inline void DrawPlacedMarker(const MapMarker& marker, ValMatrix* basis, f32 x, f32 y, f32 w, f32 h, f32 radius) {
     Vec2 c;
     c.x = x + w / 2.0f;
     c.y = y - h / 2.0f;
@@ -338,11 +336,11 @@ static inline void DrawPlacedMarker(const MapMarker& marker, PlainValMatrix* bas
         f32 size;
         f32 my = marker.pos.y;
         f32 mx = marker.pos.x;
-        rel.y = my - basis->origin.y;
-        rel.x = mx - basis->origin.x;
+        rel.y = my - basis->pos.y;
+        rel.x = mx - basis->pos.x;
         rel.z = 0.0f;
-        rel.z -= basis->origin.z;
-        MulVecT(&rel, &rel, &basis->basis);
+        rel.z -= basis->pos.z;
+        MulVecT(&rel, &rel, &basis->rot);
         {
             f32 s = w / 2.0f / radius;
             rel.x *= s;
@@ -362,20 +360,20 @@ static inline void DrawPlacedMarker(const MapMarker& marker, PlainValMatrix* bas
 }
 
 // Name unproven: project and draw the actual final start/finish marker.
-static inline void DrawFinalMarker(SFMarker* marker, PlainValMatrix* basis, const Vec2& tp, f32 centerX, f32 centerY, f32 w, f32 radius, f32& mx) {
+static inline void DrawFinalMarker(SFMarker* marker, ValMatrix* basis, const Vec2& tp, f32 centerX, f32 centerY, f32 w, f32 radius, f32& mx) {
     Vec2 delta;
     Vec2 c;
     Vec3 rel;
     c.x = centerX;
     c.y = centerY;
     f32 rx;
-    f32 ry = marker->pos.y - basis->origin.y;
+    f32 ry = marker->pos.y - basis->pos.y;
     mx = marker->pos.x;
-    rx = mx - basis->origin.x;
+    rx = mx - basis->pos.x;
     f32 z = 0.0f;
     SetVec(&rel, rx, ry, z);
-    rel.z -= basis->origin.z;
-    MulVecT(&rel, &rel, &basis->basis);
+    rel.z -= basis->pos.z;
+    MulVecT(&rel, &rel, &basis->rot);
     {
         f32 s = w / 2.0f / radius;
         rel.x *= s;
@@ -409,7 +407,7 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
     SFMarker* m;
     Vertex verts[41] __attribute__((aligned(16)));
     u16 idx[180];
-    PlainValMatrix basis;
+    ValMatrix basis;
     Vec2 dir;
     Vec2 tpos;
     SFMarker* sf;
@@ -426,9 +424,9 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
     int cameraPlayer = map->player;
     sf = gStartFinishMarker;
     {
-        Mtx34 m = *GetViewCamera(cameraPlayer);
-        f32 y = m.m[1][2];
-        f32 x = m.m[2][0];
+        ValMatrix m = *GetViewCamera(cameraPlayer);
+        f32 y = m.rot.z.x;
+        f32 x = m.rot.z.z;
         sf->unk10 = Atan2F(y, x);
     }
     sf->lap = GetCarInfo(view)->params.lap;
@@ -441,35 +439,35 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
     {
         RaceCarRec* tr = GetRaceCarRec(view);
         CamRec* cam = GetCameraRec(map->player);
-        dir.x = cam->pose.basis.z.x;
-        dir.y = cam->pose.basis.z.z;
+        dir.x = cam->pose.rot.z.x;
+        dir.y = cam->pose.rot.z.z;
         if (cam->car->look_back) {
             dir.x *= -1.0f;
             dir.y *= -1.0f;
         }
         tpos.x = tr->mtx.pos.x;
         tpos.y = tr->mtx.pos.z;
-        SetMapRightRow(&basis.basis.x.x, 1.0f, 0.0f, 0.0f);
-        basis.basis.z.x = 0.0f;
-        basis.basis.z.y = 0.0f;
-        basis.basis.z.z = 1.0f;
-        basis.origin.x = tpos.x;
-        basis.origin.y = tpos.y;
-        basis.origin.z = 0.0f;
+        SetMapRightRow(&basis.rot.x.x, 1.0f, 0.0f, 0.0f);
+        basis.rot.z.x = 0.0f;
+        basis.rot.z.y = 0.0f;
+        basis.rot.z.z = 1.0f;
+        basis.pos.x = tpos.x;
+        basis.pos.y = tpos.y;
+        basis.pos.z = 0.0f;
         f32 dx;
         f32 dy = dir.y;
         dx = dir.x;
-        SetVec(&basis.basis.y, dx, dy, 0.0f);
+        SetVec(&basis.rot.y, dx, dy, 0.0f);
     }
-    PSVECNormalize(&basis.basis.y, &basis.basis.y);
-    basis.basis.z.x = 0.0f;
-    basis.basis.z.y = 0.0f;
-    basis.basis.z.z = 1.0f;
-    PSVECCrossProduct(&basis.basis.y, &basis.basis.z, &basis.basis.x);
+    PSVECNormalize(&basis.rot.y, &basis.rot.y);
+    basis.rot.z.x = 0.0f;
+    basis.rot.z.y = 0.0f;
+    basis.rot.z.z = 1.0f;
+    PSVECCrossProduct(&basis.rot.y, &basis.rot.z, &basis.rot.x);
     if (GetWorldRaceOpts()->flags & 2) {
-        basis.basis.x.x *= -1.0f;
-        basis.basis.x.y *= -1.0f;
-        basis.basis.x.z *= -1.0f;
+        basis.rot.x.x *= -1.0f;
+        basis.rot.x.y *= -1.0f;
+        basis.rot.x.z *= -1.0f;
     }
     color = ApplyTopUIAlpha(-1);
     f32 zero = 0.0f;
@@ -479,10 +477,10 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
         v.x = c.x * (0.5f * radius);
         v.y = c.y * (0.5f * radius);
         v.z = c.z * (0.5f * radius);
-        MulVecM(&v, &v, &basis.basis);
-        v.x += basis.origin.x;
-        v.y += basis.origin.y;
-        v.z += basis.origin.z;
+        MulVecM(&v, &v, &basis.rot);
+        v.x += basis.pos.x;
+        v.y += basis.pos.y;
+        v.z += basis.pos.z;
         f32 pu = 0.5f + 0.5f * scale * v.x;
         f32 tu = pu + map->origin.x / map->texSize;
         SetUIVertex(&verts[i], color, x + w * (1.0f + 0.5f * c.x) / 2.0f, y + h * (0.5f * c.y - 1.0f) / 2.0f, zero, tu, MapTextureV(1.0f, 0.5f, v.y, 0.5f * scale, map, map->texSize));
@@ -490,10 +488,10 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
             v.x = c.x * radius;
             v.y = c.y * radius;
             v.z = c.z * radius;
-            MulVecM(&v, &v, &basis.basis);
-            v.x += basis.origin.x;
-            v.y += basis.origin.y;
-            v.z += basis.origin.z;
+            MulVecM(&v, &v, &basis.rot);
+            v.x += basis.pos.x;
+            v.y += basis.pos.y;
+            v.z += basis.pos.z;
             f32 du = map->origin.x / map->texSize;
             f32 pu = 0.5f + 0.5f * scale * v.x;
             f32 tu = pu + du;
@@ -533,13 +531,13 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
         }
         GetCarInfo(truck);
         Vec3 rel = GetRaceCarRec(truck)->mtx.pos;
-        rel.x = rel.x - basis.origin.x;
+        rel.x = rel.x - basis.pos.x;
         f32 rz = rel.z;
-        rel.y = rz - basis.origin.y;
+        rel.y = rz - basis.pos.y;
         rel.z = 0.0f;
-        rel.z -= basis.origin.z;
+        rel.z -= basis.pos.z;
         pr = &rel;
-        MulVecT(pr, pr, &basis.basis);
+        MulVecT(pr, pr, &basis.rot);
         {
             f32 s = w / 2.0f / radius;
             rel.x *= s;
@@ -693,7 +691,7 @@ void DrawRacingLinesOnMap(f32 width) {
 void SetTrackMapPass(int pass) { SetGxAlphaUpdate(pass); }
 
 void RenderTrackMapTexture(TrackMap* map) {
-    PlainValMatrix cam;
+    ValMatrix cam;
     f32 fov;
     f32 dist;
     int old;
@@ -707,10 +705,10 @@ void RenderTrackMapTexture(TrackMap* map) {
     Viewport vp(0, 0, map->texSize, map->texSize);
     mrClearColorAndDepth(0xFFFFFF);
     old = SetFogEnabled(0);
-    cam.origin.x = 0.0f;
-    cam.origin.y = dist;
-    cam.origin.z = 0.0f;
-    SetOverheadBasis(cam.basis);
+    cam.pos.x = 0.0f;
+    cam.pos.y = dist;
+    cam.pos.z = 0.0f;
+    SetOverheadBasis(cam.rot);
     SetRenderCamera(&cam);
     BeginTexturedDrawWorld(map->lineTex);
     DrawRacingLinesOnMap(map->lineWidth);

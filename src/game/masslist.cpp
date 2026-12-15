@@ -30,7 +30,8 @@ static f32 MassListOne(void) { return 1.0f; }
 static inline const f32& MassListMinusOne(void) { return kMassListMinusOne; }
 const f32 kMassListMinusOne = -1.0f;
 
-// The solver-record 4-vector family (carbody CbVec4, minworld MWV4). Names unproven.
+// Game-side view of an MVec4 solver record. Unlike GVec4, Set takes the weight as FloatVal;
+// substituting GVec4 changes ResetMassListCar. Name unproven.
 struct MLVec4 {
     MLVec4(MVec4 s) {
         Set(RVec3(s.x, s.y, s.z), s.W());
@@ -279,7 +280,7 @@ void ApplyCarSetupToPhysics(int car, const CarSetup* setup) {
 // Matrix -> quaternion (Shoemake); the same inline helpers as interlude's RotToQuat (a shared header originally).
 static inline void MtxToQuat(const ValMatrix* r, MVec4* q) {
     const f32(*m)[3] = (const f32(*)[3])r;
-    f32 tr = r->basis.x.x + r->basis.y.y + r->basis.z.z;
+    f32 tr = r->rot.x.x + r->rot.y.y + r->rot.z.z;
     if (tr > 0.0f) {
         f32 s = sqrt(1.0f + tr);
         q->w = 0.5f * s;
@@ -295,7 +296,7 @@ static inline void MtxToQuat(const ValMatrix* r, MVec4* q) {
 void SetMassListMotion(int car, const ValMatrix* mtx, const ValVec3* vel, const ValVec3* avel) {
     MassSet* s = &gMassLists[car];
     MVec4 q;
-    s->pos = MassVec(mtx->origin.x, mtx->origin.y, mtx->origin.z);
+    s->pos = MassVec(mtx->pos.x, mtx->pos.y, mtx->pos.z);
     MtxToQuat(mtx, &q);
     s->quat = MVec4(-q.x, -q.y, -q.z, q.w);
     s->vel = MassVec(vel->x, vel->y, vel->z);
@@ -310,18 +311,18 @@ void ResetMassListCar(int car, const ValMatrix* mtx, f32 forward_speed) {
     CxEntry* e = &gCxLists[car];
     CrossSet* x = &gCrossContactLists[car];
     MVec4 q;
-    s->pos = MassVec(mtx->origin.x, mtx->origin.y, mtx->origin.z);
+    s->pos = MassVec(mtx->pos.x, mtx->pos.y, mtx->pos.z);
     MtxToQuat(mtx, &q);
     s->quat = MVec4(-q.x, -q.y, -q.z, q.w);
-    s->rot[0] = mtx->basis.x;
-    s->rot[1] = mtx->basis.y;
-    s->rot[2] = mtx->basis.z;
+    s->rot[0] = mtx->rot.x;
+    s->rot[1] = mtx->rot.y;
+    s->rot[2] = mtx->rot.z;
     s->vA0 = MassVec(0.0f, 0.0f, 0.0f);
     s->v90 = MassVec(0.0f, 0.0f, 0.0f);
     ValVec3 v;
-    v.x = mtx->basis.z.x * forward_speed;
-    v.y = mtx->basis.z.y * forward_speed;
-    v.z = mtx->basis.z.z * forward_speed;
+    v.x = mtx->rot.z.x * forward_speed;
+    v.y = mtx->rot.z.y * forward_speed;
+    v.z = mtx->rot.z.z * forward_speed;
     s->vel = v;
     s->v60 = MassVec(0.0f, 0.0f, 0.0f);
     MLVec4 k(x->row[7]);
@@ -348,10 +349,10 @@ void ResetMassListCar(int car, const ValMatrix* mtx, f32 forward_speed) {
         ValVec3 in;
         in.Set(x->row[i].x, x->row[i].y, x->row[i].z);
         ValVec3 out;
-        MulVecM(&out, &in, &mtx->basis);
-        out.x += mtx->origin.x;
-        out.y += mtx->origin.y;
-        out.z += mtx->origin.z;
+        MulVecM(&out, &in, &mtx->rot);
+        out.x += mtx->pos.x;
+        out.y += mtx->pos.y;
+        out.z += mtx->pos.z;
         c->wheel[i] = out;
     }
     memset(e, 0, sizeof(CxEntry));

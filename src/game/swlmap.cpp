@@ -1,6 +1,7 @@
 // The "swlmap" top-down map texture (0x802C26F0-0x802C2914): loads swlmap.tex, or makes a
 // 512x512 render target to draw it into. Names are guesses.
 #include "game/common.h"
+#include "game/mrender.h"
 #include "game/res.h"
 #include "game/swlmap.h"
 #include "game/texture.h"
@@ -13,7 +14,6 @@ extern "C" {
 
 int CreateRenderTargetTexture(int w, int h, int unused, int flags);
 void SetRenderToTexture(int tex, int b);
-void SetRenderCamera(ValMatrix* cam);
 void SetRenderViewport(int x, int y, int w, int h);
 void SetupCameraProjection(f32 a, f32 b, f32 c);
 void SetRenderClearColor(u32 color);
@@ -49,21 +49,21 @@ void RenderSwlMap(void) {
     if (gSwlMapTexture == -2) {
         BeginRenderTarget(gSwlMapTarget);
         SetRenderToTexture(gSwlMapTarget, 0);
-        cam.origin.x = 0.0f;
-        cam.origin.y = 512.0f * (kMapWorldSize * MapTexelSize[0]) / 2;
-        cam.origin.z = 0.0f;
-        cam.basis.x.x = 1.0f;
-        cam.basis.x.y = 0.0f;
-        cam.basis.x.z = 0.0f;
-        cam.basis.y.x = 0.0f;
-        cam.basis.y.y = 0.0f;
-        cam.basis.y.z = -1.0f;
-        cam.basis.z.x = 0.0f;
-        cam.basis.z.y = -1.0f;
-        cam.basis.z.z = 0.0f;
+        cam.pos.x = 0.0f;
+        cam.pos.y = 512.0f * (kMapWorldSize * MapTexelSize[0]) / 2;
+        cam.pos.z = 0.0f;
+        cam.rot.x.x = 1.0f;
+        cam.rot.x.y = 0.0f;
+        cam.rot.x.z = 0.0f;
+        cam.rot.y.x = 0.0f;
+        cam.rot.y.y = 0.0f;
+        cam.rot.y.z = -1.0f;
+        cam.rot.z.x = 0.0f;
+        cam.rot.z.y = -1.0f;
+        cam.rot.z.z = 0.0f;
         SetRenderCamera(&cam);
         SetRenderViewport(0, 0, 0x200, 0x200);
-        SetupCameraProjection(1.0f, 100.0f + cam.origin.y, DegToRad(90.0f));
+        SetupCameraProjection(1.0f, 100.0f + cam.pos.y, DegToRad(90.0f));
         SetRenderClearColor(0xFF00FF00);
         ClearRenderScreen(-1);
         int old = SetFogEnabled(0);

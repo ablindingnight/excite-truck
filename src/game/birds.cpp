@@ -4,11 +4,13 @@
 // from the strings.
 // Part of the effects systems (InitBirdFlocks, UpdateFlocks, DrawBirds).
 // Talks to: efxman (driven from there), ground, model, valtable.
+#include "game/simplearray.h"
 #include "game/vecmul.h"
 #include <string.h>
 
 #include "game/rmtx.h"
 #include "game/common.h"
+#include "game/model.h"
 #include "game/efxman.h"
 #include "game/ground.h"
 #include "game/valtable.h"
@@ -24,9 +26,6 @@
 
 extern "C" {
 int SnapToGroundWithHint(s16* h, void* pos);
-void* mrModelLoad(const char* name, int a, int b);  // load a model
-void mrModelUnload(void* model);
-void DrawWholeModel(void* model, const void* frame);
 }
 
 void* operator new(size_t size, const char* name);
@@ -50,32 +49,6 @@ struct Boid {
 };
 
 
-struct ModelVec {
-    ~ModelVec(void) {
-        if (this) {
-            data = 0;
-            n = 0;
-            cap = 0;
-        }
-    }
-    void** data;  // offset 0x0
-    s32 n;        // offset 0x4
-    s32 cap;      // offset 0x8
-};
-
-struct BoidVec {
-    ~BoidVec(void) {
-        if (this) {
-            data = 0;
-            n = 0;
-            cap = 0;
-        }
-    }
-    Boid* data;  // offset 0x0
-    s32 n;       // offset 0x4
-    s32 cap;     // offset 0x8
-};
-
 namespace {
 struct Flock {
     Flock(ValueNode* n);
@@ -90,8 +63,7 @@ struct Flock {
         pt.z = p.y;
     }
     Boid lead;           // offset 0x0
-    ModelVec models;     // offset 0x28
-    void* modelBuf[4];   // offset 0x34
+    FixedSimpleArray<s32, 4> models;  // offset 0x28
     f32 flockRad;        // offset 0x44
     f32 birdRad;         // offset 0x48
     f32 flockSpeed;      // offset 0x4C
@@ -100,31 +72,11 @@ struct Flock {
     f32 flockTurn;       // offset 0x58
     f32 birdTurn;        // offset 0x5C
     RVec3 pt;             // offset 0x60
-    BoidVec birds;       // offset 0x6C
-    Boid birdBuf[32];    // offset 0x78
+    FixedSimpleArray<Boid, 32> birds;  // offset 0x6C
 };
 }
 
-struct FlockList {
-    FlockList(void) {
-        data = buf;
-        cap = 10;
-        n = 0;
-    }
-    ~FlockList(void) {
-        if (this) {
-            data = 0;
-            n = 0;
-            cap = 0;
-        }
-    }
-    Flock** data;   // offset 0x0
-    s32 n;          // offset 0x4
-    s32 cap;        // offset 0x8
-    Flock* buf[10]; // offset 0xC
-};
-
-FlockList gBirdFlocks;
+FixedSimpleArray<Flock*, 10> gBirdFlocks;
 f32 gBirdFrameTime;  // frame time
 f32 gBirdLastTime;  // last time
 
@@ -150,23 +102,18 @@ extern "C" {
 
 inline Flock::Flock(ValueNode* node) {
     int i;
-    models.data = modelBuf;
-    models.cap = 4;
-    birds.data = birdBuf;
-    birds.cap = 32;
-    birds.n = 0;
-    models.n = 0;
+    models.Clear();
     for (i = 0; i < models.cap; i++) {
         char key[64];
         SafeSprintf(key, 64, "model%d", i);
         if (node->Has(key)) {
-            models.data[models.n++] = mrModelLoad(node->GetValue(key), 0, 0);
+            models.Push(mrModelLoad(node->GetValue(key), 0, 0));
         }
     }
-    birds.n = 0;
+    birds.Clear();
     int bird_count = node->GetIntValue("birds");
     for (i = 0; i < bird_count; i++) {
-        birds.n++;
+        birds.Add();
     }
     SetXZ(node->GetPoint("pt"));
     f32 hit = node->GetFloat("hit");
@@ -185,7 +132,7 @@ inline Flock::Flock(ValueNode* node) {
 
 void LoadBirdFlocks(void) {
     int i;
-    gBirdFlocks.n = 0;
+    gBirdFlocks.Clear();
     ValueTable* table = TryLoadValueTable("birds.val");
     if (table) {
         int next = 0;
@@ -193,8 +140,7 @@ void LoadBirdFlocks(void) {
         int count = 0;
         while (node) {
             if (!strcasecmp(node->GetName(), "flock")) {
-                Flock** slot = &gBirdFlocks.data[gBirdFlocks.n++];
-                *slot = new ("flock") Flock(node);
+                *gBirdFlocks.Add() = new ("flock") Flock(node);
                 count++;
             }
             node = table->GetChild(next);
@@ -206,18 +152,18 @@ void LoadBirdFlocks(void) {
 }
 
 inline Flock::~Flock(void) {
-    for (int j = 0; j < models.n; j++) {
+    for (int j = 0; j < models.count; j++) {
         mrModelUnload(models.data[j]);
     }
-    models.n = 0;
-    birds.n = 0;
+    models.Clear();
+    birds.Clear();
 }
 
 void FreeFlocks(void) {
-    for (int i = 0; i < gBirdFlocks.n; i++) {
+    for (int i = 0; i < gBirdFlocks.count; i++) {
         delete gBirdFlocks.data[i];
     }
-    gBirdFlocks.n = 0;
+    gBirdFlocks.Clear();
 }
 
 }
@@ -253,7 +199,7 @@ inline void Flock::Init(void) {
     desc.speedMax = birdSpeedMax;
     desc.speedMin = birdSpeedMin;
     f32 r = birdRad / 4.0f;
-    for (int j = 0; j < birds.n; j++) {
+    for (int j = 0; j < birds.count; j++) {
         bird = &birds.data[j];
         RVec3 off(EfxRandomFloat(-r, r), EfxRandomFloat(-r, r), EfxRandomFloat(-r, r));
         AddPosition(&pos, lead.pos, off);
@@ -264,14 +210,10 @@ inline void Flock::Init(void) {
 extern "C" {
 
 void InitBirdFlocks(void) {
-    for (int i = 0; i < gBirdFlocks.n; i++) {
+    for (int i = 0; i < gBirdFlocks.count; i++) {
         gBirdFlocks.data[i]->Init();
     }
 }
-
-inline s32 GetFlockBirdCount(BoidVec* v) { return v->n; }
-
-inline Boid* GetBoidAt(BoidVec* v, int i) { return &v->data[i]; }
 
 inline void UpdateBoid(Boid* bird, const RVec3* target) {
     f32 dir[2];
@@ -333,8 +275,8 @@ inline void UpdateBoid(Boid* bird, const RVec3* target) {
 
 inline void Flock::Update(void) {
     UpdateBoid(&lead, &pt);
-    for (int j = 0; j < GetFlockBirdCount(&birds); j++) {
-        UpdateBoid(GetBoidAt(&birds, j), &lead.pos);
+    for (int j = 0; j < birds.Count(); j++) {
+        UpdateBoid(birds.At(j), &lead.pos);
     }
 }
 
@@ -347,7 +289,7 @@ void UpdateFlocks(void) {
         gBirdFrameTime = 1.0f / 59.94f;
     }
     gBirdLastTime = now;
-    for (int i = 0; i < gBirdFlocks.n; i++) {
+    for (int i = 0; i < gBirdFlocks.count; i++) {
         gBirdFlocks.data[i]->Update();
     }
 }
@@ -355,9 +297,9 @@ void UpdateFlocks(void) {
 }
 inline void Flock::Draw(void) {
     Boid* bird;
-    for (int j = 0; j < birds.n; j++) {
+    for (int j = 0; j < birds.count; j++) {
         bird = &birds.data[j];
-        RMtx frame;
+        ValMatrix frame;
         frame.pos.x = bird->pos.x;
         frame.pos.y = bird->pos.y;
         frame.pos.z = bird->pos.z;
@@ -374,13 +316,13 @@ inline void Flock::Draw(void) {
         frame.rot.y.y = 1.0f;
         frame.rot.y.z = 0.0f;
         PSVECCrossProduct(&frame.rot.y, &frame.rot.z, &frame.rot.x);
-        DrawWholeModel(models.data[j % models.n], &frame);
+        DrawWholeModel(models.data[j % models.count], &frame);
     }
 }
 
 extern "C" {
 void DrawBirds(void) {
-    for (int i = 0; i < gBirdFlocks.n; i++) {
+    for (int i = 0; i < gBirdFlocks.count; i++) {
         gBirdFlocks.data[i]->Draw();
     }
 }

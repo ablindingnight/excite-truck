@@ -6,6 +6,7 @@
 // the port (aids audit 3, 2026-11-17: each unit converted only where code-identical).
 #include <revolution/MTX/vectype.h>
 #include "game/mathutil.h"
+#include "game/valvec3.h"
 
 /* Helper name unproven */
 template <class O, class I, class M> static inline void MulVec(O* out, const I* in, const M* m) {
@@ -40,6 +41,23 @@ template <class O, class I, class M> static inline void MulVecM(O* out, const I*
         out->z = Dot3(in->x, m->x.z, in->y, m->y.z, in->z, m->z.z);
     }
 }
+// The same product with the matrix by reference, used for text and background placement in widgets.cpp.
+/* Helper name unproven */
+template <class O, class I> static inline void MulVecM(O* out, const I* in, const Mat3& m) {
+    if (out == in) {
+        f32 x = Dot3(in->x, m.x.x, in->y, m.y.x, in->z, m.z.x);
+        f32 y = Dot3(in->x, m.x.y, in->y, m.y.y, in->z, m.z.y);
+        f32 z = Dot3(in->x, m.x.z, in->y, m.y.z, in->z, m.z.z);
+        out->x = x;
+        out->y = y;
+        out->z = z;
+    } else {
+        out->x = Dot3(in->x, m.x.x, in->y, m.y.x, in->z, m.z.x);
+        out->y = Dot3(in->x, m.x.y, in->y, m.y.y, in->z, m.z.y);
+        out->z = Dot3(in->x, m.x.z, in->y, m.y.z, in->z, m.z.z);
+    }
+}
+
 // The product with the transposed matrix (out = m * in), same matrix form. drsurf, gx, mlist and sphcoll carried
 // identical copies (MulVecR, MulVecT).
 /* Helper name unproven */

@@ -17,8 +17,8 @@ void EndBillboards(void) { EndTriStrip(); }
 
 void DrawBillboardQuad(u32 color, u32 flags, f32 size, f32 x, f32 y, f32 z) {
     ValVec3 pos;
-    PlainValMatrix* right;
-    PlainValMatrix* up;
+    ValMatrix* right;
+    ValMatrix* up;
     int i;
     right = GetCameraMatrix();
     up = GetCameraMatrix();
@@ -31,9 +31,9 @@ void DrawBillboardQuad(u32 color, u32 flags, f32 size, f32 x, f32 y, f32 z) {
         f32 v = (i & 2) ? 1.0f : 0.0f;
         f32 horizontal_offset = size * ((2.0f * u - 1.0f) * sign[flags & 1]);
         ValVec3 corner;
-        TAddS(&corner, &pos, &right->basis.x, horizontal_offset);
+        TAddS(&corner, &pos, &right->rot.x, horizontal_offset);
         f32 vertical_offset = size * ((1.0f + -2.0f * v) * sign[flags & 2]);
-        TAddSTo(&corner, &up->basis.y, vertical_offset);
+        TAddSTo(&corner, &up->rot.y, vertical_offset);
         if (AddStripVertex(corner.x, corner.y, corner.z, u, v, color, i >= 2)) {
             break;
         }

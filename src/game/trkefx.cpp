@@ -5,24 +5,19 @@
 #include "game/trkefx.h"
 #include "game/valtable.h"
 #include "game/moduletag.h"
-#include "game/arrayref.h"
+#include "game/simplearray.h"
 
-
-struct TableList : ArrayRef<ValueTable*> {
-    TableList(void) : ArrayRef<ValueTable*>(storage, 4) {}
-    ValueTable* storage[4];
-};
 
 u8 gTrackEffectsLoaded;  // tables loaded
 u8 gTrackEffectsInitialized;
-TableList gTrackEffectTables;
+FixedSimpleArray<ValueTable*, 4> gTrackEffectTables;
 
 extern "C" {
 
 void RegisterValueTable(const char* name) {
     ValueTable* table = TryLoadValueTable(name);
     if (table) {
-        *gTrackEffectTables.Next() = table;
+        gTrackEffectTables.Push(table);
     }
 }
 

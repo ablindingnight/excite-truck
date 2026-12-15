@@ -7,9 +7,11 @@ class CarBody;
 
 // The per-player camera record kept by cammgr (four of them) and copied by namedcam.
 
-// A camera pose: the game's 0x30 pose. Name unproven.
-typedef ValMatrix CamPose;
 typedef ValVec3 CamVec3;
+
+// The free camera (cammgr.cpp): its pose and field of view, also the pose saved while tracking.
+extern ValMatrix gFreeCamPose;
+extern f32 gCameraFov;
 
 // Mount camera timing (plain data; copied word by word).
 struct CamMountTime {
@@ -29,7 +31,7 @@ struct CamLink {
 struct CamPrev {
     f32 start;     // offset 0x0, when the switch happened
     f32 fov;       // offset 0x4
-    CamPose pose;  // offset 0x8
+    ValMatrix pose;  // offset 0x8
 };
 
 // Two small state blocks inside the record (camera shake at 0x160, the pulsing field of view at 0x178). Each is a
@@ -66,12 +68,12 @@ struct CamRec {
     CamVec3 smoothed_bounce;        // offset 0x34
     CamVec3 eye;        // offset 0x40
     CamVec3 look_at;        // offset 0x4C
-    CamPose pose;       // offset 0x58
-    CamPose lastPose;   // offset 0x88
+    ValMatrix pose;       // offset 0x58
+    ValMatrix lastPose;   // offset 0x88
     s32 lastFrame;      // offset 0xB8
     f32 fov;            // offset 0xBC
-    CamPose carFrame;   // offset 0xC0
-    CamPose trailPose;  // offset 0xF0, trails the car (chase cameras)
+    ValMatrix carFrame;   // offset 0xC0
+    ValMatrix trailPose;  // offset 0xF0, trails the car (chase cameras)
     CamVec3 vel;        // offset 0x120
     CamVec3 carVel;     // offset 0x12C
     u8 reset;           // offset 0x138, the camera jumps this frame: no easing
@@ -94,7 +96,7 @@ struct CamRec {
     f32 headingEase;    // offset 0x198, eased weight for turning the trailing frame
     f32 f19C;           // offset 0x19C
     f32 focus_distance;           // offset 0x1A0
-    CamPose saved;      // offset 0x1A4, the saved pose (GetCurrentNamedCamPose)
+    ValMatrix saved;      // offset 0x1A4, the saved pose (GetCurrentNamedCamPose)
     f32 saved_fov;           // offset 0x1D4
     CamMountTime mount; // offset 0x1D8
     s16 camGroundHint;           // offset 0x1EC

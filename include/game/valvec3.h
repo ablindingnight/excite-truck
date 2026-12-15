@@ -2,6 +2,7 @@
 #define GAME_VALVEC3_H
 
 #include <revolution/MTX/vectype.h>
+#include "types.h"
 
 // The game's canonical plain 3-vector, built on the SDK's Vec (no constructor: copies as a plain struct). common.h, math_types.h (Vec3) and
 // plainvec.h (V3, PVec, PVec3, CVec3, BVec, VecP) all use it (vector unification, 2026-11-16). Name unproven.
@@ -17,6 +18,31 @@ struct ValVec3 : Vec {
         z = v.z;
     }
 };
+
+typedef ValVec3 PlainRVec3;
+
+struct RVec3 : PlainRVec3 {
+    RVec3(void) {}
+    RVec3(const PlainRVec3& v) : PlainRVec3(v) {}
+    RVec3& operator=(const PlainRVec3& v) {
+        x = v.x;
+        y = v.y;
+        z = v.z;
+        return *this;
+    }
+    RVec3(f32 a, f32 b, f32 c) {
+        x = a;
+        y = b;
+        z = c;
+    }
+    RVec3& operator+=(const PlainRVec3& v) {
+        x += v.x;
+        y += v.y;
+        z += v.z;
+        return *this;
+    }
+};
+
 
 extern "C" {
 double cos(double x);

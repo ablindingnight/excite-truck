@@ -85,6 +85,7 @@ public:
         }
     }
     int Playing(void) { return playing; }
+    int GetClass(void) const { return cls; }  // Name unproven.
     // Sets device parameter 0 (sent through Sound::vf44 by Apply); name unproven.
     void SetParam0(f32 v) {
         paramDirty[0] = 1;

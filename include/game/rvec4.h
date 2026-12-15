@@ -1,0 +1,37 @@
+#ifndef GAME_RVEC4_H
+#define GAME_RVEC4_H
+
+#include "game/valvec4.h"
+#include "game/gvec4.h"
+
+// A constructed four-component value (animation keys and world/body solver records). Name unproven.
+// The default and three-component constructors leave w unspecified.
+struct RVec4 : ValVec4 {
+    RVec4(void) {}
+    RVec4(f32 a, f32 b, f32 c) {
+        x = a;
+        y = b;
+        z = c;
+    }
+    RVec4(f32 a, f32 b, f32 c, f32 d) {
+        x = a;
+        y = b;
+        z = c;
+        w = d;
+    }
+    // Copy the game-side lanes back to a solver record.
+    RVec4& operator=(GVec4 v) {
+        x = v.x;
+        y = v.y;
+        z = v.z;
+        w = v.w;
+        return *this;
+    }
+    RVec4(const ValVec3& v) {
+        x = v.x;
+        y = v.y;
+        z = v.z;
+    }
+};
+
+#endif

@@ -10,7 +10,7 @@
 #include "game/log.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
-#include "game/arrayref.h"
+#include "game/simplearray.h"
 #include "game/mathutil.h"
 
 namespace {
@@ -53,22 +53,7 @@ struct MorphRegion {
 
 struct OmlList;
 
-struct OmlListRefs : ArrayRef<OmlList*> {
-    OmlListRefs(void) : ArrayRef<OmlList*>(storage, 8) {}
-    OmlList* storage[8];
-};
-
 struct MorphGroup;
-
-struct GroupRefs : ArrayRef<MorphGroup*> {
-    GroupRefs(void) : ArrayRef<MorphGroup*>(storage, 2) {}
-    MorphGroup* storage[2];
-};
-
-struct ModelRefs : ArrayRef<s32> {
-    ModelRefs(void) : ArrayRef<s32>(storage, 4) {}
-    s32 storage[4];
-};
 
 extern "C" void AddMorphRegions(MorphRegion** head, ValueNode* node, const char* key, ValueTable* regions);
 extern "C" void ClearMorphRegions(MorphRegion** head);
@@ -94,7 +79,7 @@ struct MorphGroup {
     char name[0x20];       // offset 0x0
     f32 t;                 // offset 0x20
     MorphRegion* regions;  // offset 0x24
-    OmlListRefs lists;     // offset 0x28
+    FixedSimpleArray<OmlList*, 8> lists; // offset 0x28
     MorphGroup* next;      // offset 0x54
 };
 
@@ -113,13 +98,13 @@ struct OmlList {
                 break;
             }
             MorphGroup* gp = GetMorphGroup(g);
-            *groups.Next() = gp;
+            groups.Push(gp);
         }
         int n = MinI(1 << groups.count, models.cap);
         for (int k = 0; k < n; k++) {
             SafeSprintf(modelKey, sizeof(modelKey), kModelNameFmt, k);
             s32 m = mrModelLoad(node->GetValue(modelKey), 0, 0);
-            *models.Next() = m;
+            models.Push(m);
         }
         dirty = 0;
     }
@@ -128,8 +113,8 @@ struct OmlList {
             mrModelUnload(models.data[i]);
         }
     }
-    GroupRefs groups;  // offset 0x0
-    ModelRefs models;  // offset 0x14
+    FixedSimpleArray<MorphGroup*, 2> groups;  // offset 0x0
+    FixedSimpleArray<s32, 4> models;  // offset 0x14
     u8 dirty;          // offset 0x30
     OmlList* next;     // offset 0x34
 };
@@ -172,7 +157,7 @@ void LinkGroupsToLists(void) {
     for (MorphGroup* g = gMorphGroups; g; g = g->next) {
         for (OmlList* l = gOverlayModelLists; l; l = l->next) {
             if (l->groups.Find(g) != -1) {
-                *g->lists.Next() = l;
+                g->lists.Push(l);
             }
         }
     }

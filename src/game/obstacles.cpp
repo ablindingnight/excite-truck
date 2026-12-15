@@ -88,7 +88,7 @@ public:
     virtual u8 IsAsleep(void) = 0;                                                      // 0x1C
     virtual void SetAwake(int on) = 0;                                                  // 0x20
     virtual void Push(f32* v, f32* off) = 0;                                            // 0x24
-    virtual void SetState(const RMtx* pose, const RVec3& v, const RVec3& w) = 0;  // 0x28
+    virtual void SetState(const ValMatrix* pose, const RVec3& v, const RVec3& w) = 0;  // 0x28
     virtual void Rest(void) = 0;                                                        // 0x2C
     u32 owner;  // offset 0x4
 };
@@ -125,7 +125,7 @@ public:
     virtual void PostUpdate(void);
     virtual int IsActive(void) { return asleep; }
     virtual void OnHit(const RVec3* v, const RVec3* at, int force, void* extra);
-    RMtx restPose;      // offset 0x1EC
+    ValMatrix restPose;      // offset 0x1EC
     f32 sleepTime;      // offset 0x21C
     u8 asleep;          // offset 0x220
     u8 u221;            // offset 0x221
@@ -197,7 +197,7 @@ struct ObDesc {
     u8 pad0[0x8];
     f32 mass;          // offset 0x8
     u8 padC[0xC];
-    RMtx mtx;          // offset 0x18
+    ValMatrix mtx;          // offset 0x18
     s32 kind;          // offset 0x48, surface kind of the collision shape
     f32 skin;          // offset 0x4C
     s32 type;          // offset 0x50
@@ -282,11 +282,11 @@ void RegisterPathClient(Obstacle* ob, const char* id, const char* path);
 static inline f32 ObAbsDiff(f32 a, f32 b) { return (f32)__fabs(a - b); }
 
 // The frame (pose matrix) a body's collision shapes hang off.
-static inline const RMtx* ObFrameOf(const CollVolume* volume) { return &volume->mtx; }
+static inline const ValMatrix* ObFrameOf(const CollVolume* volume) { return &volume->mtx; }
 
 
 // out = v carried into the world by m.
-static inline void ToWorld(ValVec3* out, const RMtx* m, const ValVec3* v) {
+static inline void ToWorld(ValVec3* out, const ValMatrix* m, const ValVec3* v) {
     RotateVector(out, (const f32*)m, v);
     out->x += m->pos.x;
     out->y += m->pos.y;
@@ -540,7 +540,7 @@ void Obstacle::Init(BodyDesc* d) {
             chunk = m->chunks[i];
             if (chunk->tag == 'MRJT') {
                 for (j = 0; j < chunk->count; j++) {
-                    AddBodyCorner(this, chunk->entries[j].mtx.origin, spring);
+                    AddBodyCorner(this, chunk->entries[j].mtx.pos, spring);
                 }
             }
         }
@@ -794,7 +794,7 @@ public:
         at.z = mtx.pos.z + local_offset[2];
         OnHit(&push, &at, 100, 0);
     }
-    virtual void SetState(const RMtx* pose, const RVec3& linear_velocity, const RVec3& angular_velocity) {
+    virtual void SetState(const ValMatrix* pose, const RVec3& linear_velocity, const RVec3& angular_velocity) {
         mtx = *pose;
         CollVolume::Transform();
         vel = linear_velocity;
@@ -917,7 +917,7 @@ struct FenceEdge {
 
 struct FencePin {
     s32 idx;       // offset 0x0
-    RMtx* mtx;     // offset 0x4
+    ValMatrix* mtx;     // offset 0x4
     ValVec3* at;    // offset 0x8
 };
 
@@ -1016,7 +1016,7 @@ extern f32 __float_epsilon[];  // FLT_EPSILON
 
 // A fence pole's draw state in the frame buffer (FencePole::FillDrawState writes it). Name unproven.
 struct FencePose {
-    RMtx pose;  // offset 0x0
+    ValMatrix pose;  // offset 0x0
     s16 hint;     // offset 0x30
 };
 
@@ -1027,7 +1027,7 @@ static inline void WriteFencePose(u8* buf, FencePole* pole) {
     if ((f32)__fabs(f - 1.0f) <= __float_epsilon[0]) {
         out->pose = pole->world;
     } else {
-        RMtx t;
+        ValMatrix t;
         LerpMtx(&t, &pole->CollVolume::prev, &pole->world, f);
         out->pose = t;
     }

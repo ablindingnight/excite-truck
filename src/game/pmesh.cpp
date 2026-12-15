@@ -3,6 +3,7 @@
 // the endian swap/relocation on load and a back-face-culled wireframe debug draw. Names are guesses.
 // Talks to: res, sphcoll.
 #include "game/common.h"
+#include "game/mrender.h"
 #include "game/dbgdraw.h"
 #include "game/vecmul.h"
 #include "game/moduletag.h"
@@ -11,13 +12,6 @@
 #include "game/plainvec.h"
 #include "game/byteswap.h"
 #include "game/mathutil.h"
-
-struct PFrame {
-    PVec3 x;    // offset 0x0
-    PVec3 y;    // offset 0xC
-    PVec3 z;    // offset 0x18
-    PVec3 pos;  // offset 0x24
-};
 
 struct PCell {
     PVec3 center;  // offset 0x0
@@ -47,7 +41,6 @@ struct PMesh {
 extern "C" {
 void* ResourceGet(const char* name, u32 type, u32* version, u32* size, u8* first, u8* swapped);
 void ReleaseResource(void* res);
-void GetRenderCamera(PFrame* cam);
 }
 
 extern f32 __float_epsilon[];  // FLT_EPSILON
@@ -59,15 +52,15 @@ extern "C" {
 
 // Contact points of a sphere (pos, radius) with the mesh placed at xf (or untransformed). Writes up to
 // *count points to out and returns the number written in *count.
-void FindSphereMeshContacts(PMesh* mesh, const PVec3* pos, PVec3* out, int* count, const PFrame* mesh_frame, f32 radius) {
+void FindSphereMeshContacts(PMesh* mesh, const PVec3* pos, PVec3* out, int* count, const ValMatrix* mesh_frame, f32 radius) {
     PVec3 lp;
     if (mesh_frame) {
         lp.x = pos->x - mesh_frame->pos.x;
         lp.y = pos->y - mesh_frame->pos.y;
         lp.z = pos->z - mesh_frame->pos.z;
-        f32 x = Dot3(lp.x, mesh_frame->x.x, lp.y, mesh_frame->x.y, lp.z, mesh_frame->x.z);
-        f32 y = Dot3(lp.x, mesh_frame->y.x, lp.y, mesh_frame->y.y, lp.z, mesh_frame->y.z);
-        f32 z = Dot3(lp.x, mesh_frame->z.x, lp.y, mesh_frame->z.y, lp.z, mesh_frame->z.z);
+        f32 x = Dot3(lp.x, mesh_frame->rot.x.x, lp.y, mesh_frame->rot.x.y, lp.z, mesh_frame->rot.x.z);
+        f32 y = Dot3(lp.x, mesh_frame->rot.y.x, lp.y, mesh_frame->rot.y.y, lp.z, mesh_frame->rot.y.z);
+        f32 z = Dot3(lp.x, mesh_frame->rot.z.x, lp.y, mesh_frame->rot.z.y, lp.z, mesh_frame->rot.z.z);
         lp.x = x;
         lp.y = y;
         lp.z = z;
@@ -169,7 +162,7 @@ void FindSphereMeshContacts(PMesh* mesh, const PVec3* pos, PVec3* out, int* coun
                 if (PSVECSquareDistance(&cp, &lp) < radius * radius && n < max) {
                     PVec3 w;
                     if (mesh_frame) {
-                        MulVecM(&w, &cp, mesh_frame);
+                        MulVecM(&w, &cp, &mesh_frame->rot);
                         w.x += mesh_frame->pos.x;
                         w.y += mesh_frame->pos.y;
                         w.z += mesh_frame->pos.z;
@@ -304,31 +297,20 @@ PMesh* LoadPMesh(const char* name) {
 void ReleasePMesh(PMesh* mesh) { ReleaseResource(mesh); }
 
 // Wireframe of the mesh's front faces.
-void DrawPMeshWireframe(PMesh* mesh, const PFrame* xf) {
-    PFrame f;
+void DrawPMeshWireframe(PMesh* mesh, const ValMatrix* xf) {
+    ValMatrix f;
     if (xf) {
         f = *xf;
     } else {
-        f.x.x = 1.0f;
-        f.x.y = 0.0f;
-        f.x.z = 0.0f;
-        f.y.x = 0.0f;
-        f.y.y = 1.0f;
-        f.y.z = 0.0f;
-        f.z.x = 0.0f;
-        f.z.y = 0.0f;
-        f.z.z = 1.0f;
-        f.pos.x = 0.0f;
-        f.pos.y = 0.0f;
-        f.pos.z = 0.0f;
+        f.Identity();
     }
-    PFrame cam;
+    ValMatrix cam;
     GetRenderCamera(&cam);
     for (int i = 0; i < mesh->numTris; i++) {
         PTri* t = &mesh->tris[i];
         PVec3 v[3];
         for (int k = 0; k < 3; k++) {
-            MulVecM(&v[k], &mesh->verts[t->v[k]], &f);
+            MulVecM(&v[k], &mesh->verts[t->v[k]], &f.rot);
             v[k].x += f.pos.x;
             v[k].y += f.pos.y;
             v[k].z += f.pos.z;

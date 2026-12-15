@@ -4,6 +4,7 @@
 // guesses apart from the strings.
 // Also saves the chosen colour; UnlockScreen shows the unlocks.
 // Talks to: caruimod (3D truck), driver, carstats, carclass, unlocks, gart, uiobjs.
+#include "game/simplearray.h"
 #include "game/common.h"
 #include "game/uiapi.h"
 #include "game/carclass.h"
@@ -61,19 +62,6 @@ public:
     u8 shine;         // offset 0x118
     f32 unk11C;       // offset 0x11C
     s32 mode;         // offset 0x120
-};
-
-// The header of a list over separately held storage; its destructor clears it.
-template <class T>
-struct VecHead {
-    ~VecHead(void) {
-        data = 0;
-        count = 0;
-        cap = 0;
-    }
-    T* data;    // offset 0x0
-    s32 count;  // offset 0x4
-    s32 cap;    // offset 0x8
 };
 
 #include "game/vdel.h"
@@ -830,21 +818,6 @@ struct ChassisEntry {
     s32 value;            // offset 0x44
 };
 
-/* Class name unproven */
-// An array that owns its heap storage.
-template <class T>
-struct OwnedVec : VecHead<T> {
-    OwnedVec(int n) {
-        T* b = (T*)operator new[](n * sizeof(T), "dsa_buf");
-        this->data = b;
-        this->cap = n;
-        this->count = 0;
-        alloc = b;
-    }
-    ~OwnedVec(void) { delete[] alloc; }
-    T* alloc;  // offset 0xC
-};
-
 }  // namespace
 
 /* Class name unproven */
@@ -874,7 +847,7 @@ public:
     virtual int IsExtreme(int i) { return list.data[i].isExtreme; }
     virtual const char* Title(int i) { return (const char*)list.data[i].value; }
 
-    OwnedVec<ChassisEntry> list;  // offset 0x4
+    DynamicSimpleArray<ChassisEntry> list;  // offset 0x4
     LocString title;              // offset 0x14
 };
 
@@ -1074,21 +1047,22 @@ void ColorPick::DrawSlot(int i, s32 shown, f32 x, f32 y, f32 w, f32 h, f32 alpha
 
 extern "C" {
 
-// Colour list input: left/right pick the previous/next colour; bumping an end plays the error cue.
+// Name unproven.
+static inline void SetVehicleColor(VehicleInfo* vehicle, int i, int color) { GetVehicleColor(vehicle, 0)[i] = color; }
+
 static inline void ShowChangedColor(ColorPick* cp) {
     VehicleInfo* vehicle = FindVehicleNamed(cp->chassis, 0);
     if (gGarageSelections.alt) {
-        const struct { s32 selected; } paint = {cp->sel};
-        GetVehicleColor(vehicle, 0)[0] = paint.selected;
+        SetVehicleColor(vehicle, 0, cp->sel);
     } else {
-        const struct { s32 selected; } paint = {cp->sel};
-        GetVehicleColor(vehicle, 0)[1] = paint.selected;
+        SetVehicleColor(vehicle, 1, cp->sel);
     }
     DisplaySelectedColor(cp, vehicle);
 }
 
 }  // extern "C"
 
+// Colour list input: left/right pick the previous/next colour; bumping an end plays the error cue.
 int ColorPick::Key(int key) {
     switch (key) {
     case kKeyLeft:

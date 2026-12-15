@@ -432,15 +432,15 @@ void NormalizeNextPhob(void) {
         PVec3 z;
         PVec3 y;
         PVec3 x;
-        x.Set(p->mtx.basis.x.x, p->mtx.basis.x.y, p->mtx.basis.x.z);
-        z.Set(p->mtx.basis.z.x, p->mtx.basis.z.y, p->mtx.basis.z.z);
+        x.Set(p->mtx.rot.x.x, p->mtx.rot.x.y, p->mtx.rot.x.z);
+        z.Set(p->mtx.rot.z.x, p->mtx.rot.z.y, p->mtx.rot.z.z);
         PSVECCrossProduct(&z, &x, &y);
         PSVECNormalize(&x, &x);
         PSVECNormalize(&y, &y);
         PSVECCrossProduct(&x, &y, &z);
-        p->mtx.basis.x = x;
-        p->mtx.basis.y = y;
-        p->mtx.basis.z = z;
+        p->mtx.rot.x = x;
+        p->mtx.rot.y = y;
+        p->mtx.rot.z = z;
     }
     gNextPhob++;
 }
@@ -1259,17 +1259,16 @@ StatePacket* PackPhysicsState(void) {
 
 // A volume's draw state in the frame buffer (CollVolume::FillDrawState writes it). Name unproven.
 struct PhobPose {
-    PlainValMatrix mtx;  // offset 0x0
+    ValMatrix mtx;  // offset 0x0
     s16 hint;            // offset 0x30
 };
 
 // CollVolume::FillDrawState, by its linker name (the class is named Phob here; port: CollVolume::FillDrawState). The blend is the
 // same 12-float LerpMtx loop as Ball::FillDrawState (exact sibling); with it the old const-pointer crutch is gone.
 void FillDrawState__10CollVolumeFPUc(Phob* phob, u8* buf) {  // writes the draw state
-    u8* draw_state = buf + phob->a8;
-    PlainValMatrix* out = (PlainValMatrix*)draw_state;
-    InterpolateDrawPose(*out, phob->prev, phob->world, gPhysicsTickAlpha);
-    ((PhobPose*)draw_state)->hint = phob->hint[0];
+    PhobPose* draw_state = (PhobPose*)(buf + phob->a8);
+    InterpolateDrawPose(draw_state->mtx, phob->prev, phob->world, gPhysicsTickAlpha);
+    draw_state->hint = phob->hint[0];
 }
 
 u8* GetPhysMessagePhobs(void) { return gPhysMessage->phobs; }

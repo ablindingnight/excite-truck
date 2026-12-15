@@ -30,7 +30,7 @@ struct PStick {
 // A particle pinned to a point in a moving frame.
 struct PAnchor {
     s32 idx;          // offset 0x0
-    const RMtx* mtx;  // offset 0x4
+    const ValMatrix* mtx;  // offset 0x4
     RVec3 local;      // offset 0x8
     u8 on;            // offset 0x14
 };
@@ -40,7 +40,7 @@ struct PLink {
     s32 b;      // offset 0x4
     f32 c;      // offset 0x8
     RVec3 d;    // offset 0xC
-    const void* g;    // offset 0x18
+    const ValMatrix* g;    // offset 0x18
 };
 
 // Setup records.
@@ -59,7 +59,7 @@ struct PEdgeDesc {
 
 struct PPinDesc {
     s32 idx;           // offset 0x0
-    const RMtx* mtx;   // offset 0x4
+    const ValMatrix* mtx;   // offset 0x4
     const RVec3* at;   // offset 0x8: world point, or 0 = the particle's position
 };
 
@@ -202,7 +202,7 @@ static inline void AddStick(PSys* sys, s32 part_a, s32 part_b, f32 extra, f32 st
     stick->stiff = AbsFloat(stiff);
     stick->slack = stiff < -0.001f;
 }
-static inline void AddAnchor(PSys* sys, s32 part_index, const RMtx* anchor_frame, const RVec3* local_point) {
+static inline void AddAnchor(PSys* sys, s32 part_index, const ValMatrix* anchor_frame, const RVec3* local_point) {
     PAnchor* anchor = &sys->anchors[sys->nAnchor++];
     anchor->on = 1;
     anchor->idx = part_index;
@@ -212,7 +212,7 @@ static inline void AddAnchor(PSys* sys, s32 part_index, const RMtx* anchor_frame
 }
 
 // Reconstructed from the target: the name and the split into a helper are unproven.
-static inline void AddLink(PSys* sys, s32 part_a, s32 part_b, f32 c, const RVec3* axis, const void* g) {
+static inline void AddLink(PSys* sys, s32 part_a, s32 part_b, f32 c, const RVec3* axis, const ValMatrix* g) {
     PLink* link = &sys->links[sys->nLink++];
     link->a = part_a;
     link->b = part_b;
@@ -225,7 +225,7 @@ static inline void AddLink(PSys* sys, s32 part_a, s32 part_b, f32 c, const RVec3
 
 // Reconstructed from the target: the name and the split into a helper are unproven.
 // Anchors particle idx to frame m where it now is (at, in world space).
-static inline void AddAnchorAt(PSys* sys, s32 part_index, const RMtx* anchor_frame, const RVec3* world_point) {
+static inline void AddAnchorAt(PSys* sys, s32 part_index, const ValMatrix* anchor_frame, const RVec3* world_point) {
     RVec3 d;
     SubVec(&d, world_point, &anchor_frame->pos);
     // d = transpose of m's rotation applied to d.
@@ -273,7 +273,7 @@ void ResetPSysAccel(PSys* sys) {
 
 
 // dst = rotation of m applied to src, with the aliasing guard of the inline.
-static inline void MulRot(RVec3* dst, const RVec3& src, const RMtx* m) {
+static inline void MulRot(RVec3* dst, const RVec3& src, const ValMatrix* m) {
     if (dst == &src) {
         f32 x = Dot3(src.x, m->rot.x.x, src.y, m->rot.y.x, src.z, m->rot.z.x);
         f32 y = Dot3(src.x, m->rot.x.y, src.y, m->rot.y.y, src.z, m->rot.z.y);
@@ -289,7 +289,7 @@ static inline void MulRot(RVec3* dst, const RVec3& src, const RMtx* m) {
 }
 
 // dst = m applied to src (rotation, then the frame's position).
-static inline void Transform(RVec3* dst, const RVec3& src, const RMtx* m) {
+static inline void Transform(RVec3* dst, const RVec3& src, const ValMatrix* m) {
     MulRot(dst, src, m);
     AddTo(dst, &m->pos);
 }
@@ -326,7 +326,7 @@ void RelaxPhysicsConstraints(PSys* sys) {
             if (!sys->free[link->b]) {
                 wa = 0.01f;
             }
-            MulRot(&axis, link->d, (const RMtx*)link->g);
+            MulRot(&axis, link->d, link->g);
             SubVec(&d, pb, pa);
             f32 dot = PSVECDotProduct(&axis, &d);
             TScale(&proj, &axis, dot);
@@ -416,11 +416,11 @@ void InitPSys(PSys* sys, int vertex_count, const PVertDesc* vertices, int edge_c
     }
     for (i = 0; i < pin_count; i++, pins++) {
         if (pins->at) {
-            const RMtx* matrix = pins->mtx;
+            const ValMatrix* matrix = pins->mtx;
             AddAnchorAt(sys, pins->idx, matrix, pins->at);
         } else {
             const s32 index = pins->idx;
-            const RMtx* matrix = pins->mtx;
+            const ValMatrix* matrix = pins->mtx;
             const RVec3* point = &sys->pos[index];
             AddAnchorAt(sys, index, matrix, point);
         }
@@ -435,7 +435,7 @@ void InitPSysFromDesc(PSys* sys, const PSysDesc* desc, const void* owner) {
     sys->nLink = 0;
     for (i = 0; i < desc->nVerts; i++) {
         const PVertDesc* vertex = &desc->verts[i];
-        const RMtx* m = (const RMtx*)owner;
+        const ValMatrix* m = (const ValMatrix*)owner;
         RVec3 p;
         Transform(&p, vertex->pos, m);
         AddPart(sys, &p, vertex->mass, vertex->collision_radius);
@@ -445,11 +445,11 @@ void InitPSysFromDesc(PSys* sys, const PSysDesc* desc, const void* owner) {
         AddStick(sys, edge->a, edge->b, edge->extra, edge->stiff);
     }
     for (i = 0; i < desc->nPins; i++) {
-        AddAnchor(sys, desc->pins[i].idx, (const RMtx*)owner, desc->pins[i].at);
+        AddAnchor(sys, desc->pins[i].idx, (const ValMatrix*)owner, desc->pins[i].at);
     }
     for (i = 0; i < desc->nLinks; i++) {
         const PLink* link = &desc->links[i];
-        AddLink(sys, link->a, link->b, link->c, &link->d, owner);
+        AddLink(sys, link->a, link->b, link->c, &link->d, (const ValMatrix*)owner);
     }
 }
 
@@ -507,7 +507,7 @@ void StepPSysWithForce(PSys* sys, const RVec3& org, const RVec3& up, const RVec3
 // particles (center) and their accumulated push (push).
 // The body of PushPSysFromBox (inline, name unproven): its vectors are declared where they are constructed; as an
 // inline body their stack slots ascend in construction order (sum, force, was, p, q, prev, v, d), as in retail.
-static inline void BoxPush(PSys* sys, const RMtx* box_frame, const RVec3& half, const RVec3& vel, int first, int last,
+static inline void BoxPush(PSys* sys, const ValMatrix* box_frame, const RVec3& half, const RVec3& vel, int first, int last,
                  RVec3* center, RVec3* push) {
     if (last < 0) {
         last = sys->nPart;
@@ -525,12 +525,12 @@ static inline void BoxPush(PSys* sys, const RMtx* box_frame, const RVec3& half, 
         f32 ez = In(10.0f) + (half.z + w);
         RVec3 was = sys->pos[i];
         RVec3 p;
-        InverseTransformPoint(&p, &was, box_frame);
+        InverseTransformPoint(&p, was, box_frame);
         RVec3 q;
         RVec3 prev;
         RVec3 v = vel;
-        AddScaledVec3(&prev, &sys->old[i], &v, 1.0f / 60.0f);
-        InverseTransformPoint(&q, &prev, box_frame);
+        AddScaledVec3(&prev, sys->old[i], v, 1.0f / 60.0f);
+        InverseTransformPoint(&q, prev, box_frame);
         if (AbsFloat(p.x) < ex && AbsFloat(p.y) < ey && AbsFloat(p.z) < ez) {
             if (AbsFloat(q.x) > -0.05f + ex) {
                 p.x = p.x >= 0.0f ? ex : -ex;
@@ -551,22 +551,22 @@ static inline void BoxPush(PSys* sys, const RMtx* box_frame, const RVec3& half, 
             }
             TransformPointByMtx(&sys->pos[i], p, box_frame);
             RVec3 d;
-            SubtractVec3(&d, &was, &sys->pos[i]);
-            f32 k = MaxF(GetVec3SquaredLength(&d), 0.00001f);
-            AddScaledVec3(&force, &force, &d, 1000.0f * sys->w34[i]);
-            AddScaledVec3(&sum, &sum, &sys->pos[i], k);
+            SubtractVec3(&d, was, sys->pos[i]);
+            f32 k = MaxF(GetVec3SquaredLength(d), 0.00001f);
+            AddScaledVec3(&force, force, d, 1000.0f * sys->w34[i]);
+            AddScaledVec3(&sum, sum, sys->pos[i], k);
             total += k;
         }
     }
     if (center) {
-        ScaleVector(center, &sum, 1.0f / MaxF(total, 0.000001f));
+        ScaleVector(center, sum, 1.0f / MaxF(total, 0.000001f));
     }
     if (push) {
         *push = force;
     }
 }
 
-void PushPSysFromBox(PSys* sys, const RMtx* box_frame, const RVec3& half, const RVec3& vel, const RVec3& spin, int first, int last,
+void PushPSysFromBox(PSys* sys, const ValMatrix* box_frame, const RVec3& half, const RVec3& vel, const RVec3& spin, int first, int last,
                  RVec3* center, RVec3* push) {
     BoxPush(sys, box_frame, half, vel, first, last, center, push);
 }
@@ -578,7 +578,7 @@ void GetPSysParticles(PSys* sys, s32* part_count, RVec3** pos, RVec3** old) {
 }
 
 // Debug draw: each stick as a line between its two particles, carried into the frame m.
-void DrawPSysSticks(PSys* sys, const RMtx* draw_frame) {
+void DrawPSysSticks(PSys* sys, const ValMatrix* draw_frame) {
     u32 col;
     int n = sys->nStick;
     int i = 0;

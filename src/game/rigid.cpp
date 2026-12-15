@@ -347,7 +347,7 @@ void RigidBody::Update(void) {
         avel.z *= 10.0f;
     }
     {
-        RMtx r;
+        ValMatrix r;
 
         TScale(&dr, &avel, 0.0166833512f);
         SetRotVec(r.rot, dr);
@@ -448,7 +448,7 @@ void RigidBody::Flush(RVec3* out_force, RVec3* out_torque) {
     UpdateCell();
 }
 
-void RigidBody::SetState(const RMtx* pose, const RVec3& linear_velocity, const RVec3& angular_velocity) {
+void RigidBody::SetState(const ValMatrix* pose, const RVec3& linear_velocity, const RVec3& angular_velocity) {
     mtx = *pose;
     Transform();
     vel = linear_velocity;

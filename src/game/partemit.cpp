@@ -104,16 +104,14 @@ struct SpawnParams {
     ValPoint v;     // offset 0x24
 };
 
-#include "game/tarray.h"
+#include "game/simplearray.h"
 
-#include "game/tfixed.h"
 
 typedef int (*EventHandler)(const void* e);
 
 extern "C" {
 void qsort(void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));
 void* search_sorted_array(const void* key, const void* base, u32 count, u32 size, int (*compare)(const void*, const void*));  // bsearch
-PlainValMatrix* GetViewCamera(int i);
 void RegisterEventHandler(EventHandler h, u8 type);
 void EventUnInstallHandler(EventHandler h);
 void DrawVisibleTerChunks(void);
@@ -147,7 +145,7 @@ s32 gParticleAddWarningCount;
 EmitterDef gEmitterDefs[64];
 EmitterName gTrackEmitterNames[64];
 EmitterName gEmitterNames[256];
-TFixed<EmitterInst, 256> gEmitterInsts;
+FixedSimpleArray<EmitterInst, 256> gEmitterInsts;
 
 extern "C" {
 
@@ -200,7 +198,7 @@ void UpdateParticleEmitters(void) {
         }
         gParticleAddWarningCount = (gParticleAddWarningCount + 1) % 5;
     }
-    for (int i = 0; i < gEmitterInsts.n; i++) {
+    for (int i = 0; i < gEmitterInsts.count; i++) {
         // Move each emitter instance with its object and derive its velocity.
         EmitterInst* in = &gEmitterInsts[i];
         EmitterObj* o = in->obj;
@@ -240,7 +238,7 @@ void DrawScreenTints(void) {
 }
 
 s32 FindParticleIdByName(const char* name) {
-    for (int i = 0; i < gEmitterInsts.n; i++) {
+    for (int i = 0; i < gEmitterInsts.count; i++) {
         if (strcasecmp(gEmitterNames[i].name, name) == 0) {
             return gEmitterNames[i].id;
         }
@@ -256,7 +254,7 @@ void AttachEffectEmitter(const char* name, EmitterObj* obj) {
     }
     SafeStrCopy(buf, name, 32);
     s32 fx = FindParticleIdByName(buf);
-    for (int i = 0; i < gEmitterInsts.n; i++) {
+    for (int i = 0; i < gEmitterInsts.count; i++) {
         EmitterInst& e = gEmitterInsts[i];
         if (e.fx == fx) {
             e.obj = obj;
@@ -363,7 +361,7 @@ void ReadEmitterInstance(ValueNode* node) {
 }
 
 void LoadParticleEmitters(void) {
-    gEmitterInsts.n = 0;
+    gEmitterInsts.count = 0;
     ValueTable* table = TryLoadValueTable("partemit.val");
     if (table) {
         int i = 0;
@@ -378,7 +376,7 @@ void LoadParticleEmitters(void) {
     }
 }
 
-void ClearEmitterInsts(void) { gEmitterInsts.n = 0; }
+void ClearEmitterInsts(void) { gEmitterInsts.count = 0; }
 
 int CompareIntegers(const void* a, const void* b) { return *(const s32*)a - *(const s32*)b; }
 
@@ -480,15 +478,15 @@ void SpawnParticleChunks(const EmitterDef* emitter, const Spawn* spawn) {
 void ApplyEmitterFog(const EmitterDef* emitter, const Spawn* spawn) {
     f32 a;
     for (int i = 0; i < GetViewCount(); i++) {
-        PlainValMatrix v = *GetViewCamera(i);
+        ValMatrix v = *GetViewCamera(i);
         RVec3 p;
         RVec3 diff;
         p.x = spawn->pos.x + emitter->offset.x;
         p.y = spawn->pos.y + emitter->offset.y;
         p.z = spawn->pos.z + emitter->offset.z;
-        diff.x = p.x - v.origin.x;
-        diff.y = p.y - v.origin.y;
-        diff.z = p.z - v.origin.z;
+        diff.x = p.x - v.pos.x;
+        diff.y = p.y - v.pos.y;
+        diff.z = p.z - v.pos.z;
         f32 r2 = Sq(emitter->radius);
         f32 d2 = PSVECDotProduct(&diff, &diff);
         if (d2 < r2) {
@@ -528,7 +526,7 @@ int HandleEmitterSpawnEvent(const void* ev) {
 
 int HandleEmitterFxEvent(const void* ev) {
     const s32* effect_id = (const s32*)ev;
-    for (int i = 0; i < gEmitterInsts.n; i++) {
+    for (int i = 0; i < gEmitterInsts.count; i++) {
         EmitterInst* instance = &gEmitterInsts.data[i];
         if (instance->fx == *effect_id) {
             FireEmitterInst(instance);

@@ -3,6 +3,7 @@
 // timer, TV safe-area margins and number formatting with thousands separators. Names are guesses.
 // Talks to: uictx, gtext, gart, gback, mrender; used by all menu screens.
 #include "game/common.h"
+#include "game/mrender.h"
 #include "game/gtime.h"
 #include "game/vidsetup.h"
 #include "game/kernel.h"
@@ -27,7 +28,7 @@ void UIContextEnd(void);
 
 extern "C" {
 void ResetRandomGenerator(int a);
-UIContext* CreateUIContext(const UIXform* xform, f32 alpha = 1.0f);
+UIContext* CreateUIContext(const ValMatrix* xform, f32 alpha = 1.0f);
 
 
 
@@ -42,18 +43,8 @@ void ResetUiAnime(void);
 
 
 
-void BeginTexturedDrawWithMatrix(s32 tex, const void* light_set);
-void mrDrawIndexedColorTriangles(UIVertex* vertices, int vertex_count, const u16* idx, int index_count);
-void EndTexturedDraw(void);
-void SetRenderViewport(int x, int y, int w, int h);
-void ClearRenderScreen(int a);
-void BeginRenderFrame(void);
-void SetRenderCamera(const void* m);
-void SetupCameraProjection(f32 a, f32 b, f32 c);
-void FinishRenderFrame(void);
 int UseNarrowScreenMargins(void);
 int IsLetterbox(void);
-int IsWidescreen(void);
 extern s32 gScreenWidth;  // screen width
 extern s32 gScreenHeight;  // screen height
 extern s32 gLayoutWidth;  // layout width
@@ -75,11 +66,11 @@ void SetUIVertex(UIVertex* vertex, u32 color, f32 x, f32 y, f32 z, f32 u, f32 w)
 void InitializeUIDrawingContext(void) {
     ResetRandomGenerator(2);
     UIContextBegin();
-    UIXform xf;
-    xf.basis.Identity();
-    xf.translation.x = 0.0f;
-    xf.translation.y = 0.0f;
-    xf.translation.z = 0.0f;
+    ValMatrix xf;
+    xf.rot.Identity();
+    xf.pos.x = 0.0f;
+    xf.pos.y = 0.0f;
+    xf.pos.z = 0.0f;
     gRootUIContext = CreateUIContext(&xf);
     AppendNodeToUIList(gRootUIContext);
     InitializeFontSystem();
@@ -119,7 +110,7 @@ void DrawScrollingRect(f32 x, u32 color, int flags, f32 y, f32 z, f32 w, f32 h, 
     f32 r = 320.0f;
     f32 b = -240.0f;
     f32 tp = 240.0f;
-    BeginTexturedDrawWithMatrix(-1, GetTopUIContext());
+    BeginTexturedDrawWithMatrix(-1, &GetTopUIContext()->xf);
     color = ApplyTopUIAlpha(color);
     if (flags & 8) {
         l -= margin;
@@ -258,7 +249,7 @@ void DrawTextScrollingY(const char* text, GTextFont* font, f32 x, f32 y, f32 a, 
 }
 
 void DrawColoredQuad(u32 color, f32 x0, f32 y0, f32 x1, f32 y1, f32 z) {
-    BeginTexturedDrawWithMatrix(-1, GetTopUIContext());
+    BeginTexturedDrawWithMatrix(-1, &GetTopUIContext()->xf);
     u32 draw_color = ApplyTopUIAlpha(color);
     UIVertex vertices[4] __attribute__((aligned(16)));
     SetUIVertex(&vertices[0], draw_color, x0, y0, z, 0.0f, 0.0f);
@@ -288,7 +279,7 @@ void ExtractColorComponents(u32 c, u8* a, u8* r, u8* g, u8* b) {
     *b = c;
 }
 
-void DrawLoadingScreenElements(const void* camera_frame) {
+void DrawLoadingScreenElements(const ValMatrix* camera_frame) {
     SetRenderViewport(0, 0, gScreenWidth, gScreenHeight);
     ClearRenderScreen(3);
     BeginRenderFrame();
@@ -304,19 +295,19 @@ void FinishUIFrame(void) {
 // Stripped from ET; only its constant remains.
 f32 UIDrawStrippedPeriod(void) { return 2.0f; }
 
-void ResetTransformMatrix(UIXform* xform) {
-    xform->basis.x.x = 1.0f;
-    xform->basis.y.x = 0.0f;
-    xform->basis.x.z = 0.0f;
-    xform->basis.x.y = 0.0f;
-    xform->basis.y.y = 1.0f;
-    xform->basis.z.y = 0.0f;
-    xform->basis.z.x = 0.0f;
-    xform->basis.y.z = 0.0f;
-    xform->basis.z.z = 1.0f;
-    xform->translation.x = 0.0f;
-    xform->translation.y = 0.0f;
-    xform->translation.z = -365.0f;
+void ResetTransformMatrix(ValMatrix* xform) {
+    xform->rot.x.x = 1.0f;
+    xform->rot.y.x = 0.0f;
+    xform->rot.x.z = 0.0f;
+    xform->rot.x.y = 0.0f;
+    xform->rot.y.y = 1.0f;
+    xform->rot.z.y = 0.0f;
+    xform->rot.z.x = 0.0f;
+    xform->rot.y.z = 0.0f;
+    xform->rot.z.z = 1.0f;
+    xform->pos.x = 0.0f;
+    xform->pos.y = 0.0f;
+    xform->pos.z = -365.0f;
 }
 
 
@@ -441,7 +432,7 @@ void CalculateScreenMargins(int* top, int* bottom, int* left, int* right) {
 }
 
 void DrawTexturedQuad(f32 x, f32 y, f32 w, f32 h, s32 tex, f32 u0, f32 v0, f32 u1, f32 v1, u32 color) {
-    BeginTexturedDrawWithMatrix(tex, GetTopUIContext());
+    BeginTexturedDrawWithMatrix(tex, &GetTopUIContext()->xf);
     u32 draw_color = ApplyTopUIAlpha(color);
     f32 z = 0.0f;
     UIVertex vertices[4] __attribute__((aligned(16)));

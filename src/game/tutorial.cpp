@@ -42,7 +42,7 @@
 #include "game/ilayout.h"
 #include "game/textelem.h"
 #include "game/idealline.h"
-#include "game/arrayref.h"
+#include "game/simplearray.h"
 #include "game/raceopts.h"
 #include "game/gamedb.h"
 #include "game/gart.h"
@@ -125,21 +125,6 @@ public:
     virtual const char* Title(void) = 0;                  // 0x5C
 };
 
-template <typename T, int N>
-struct FixedArr : ArrayRef<T> {
-    FixedArr(void) : ArrayRef<T>(storage, N) {}
-    T storage[N];
-};
-
-struct TaskList : ArrayRef<Task*> {
-    TaskList(void) : ArrayRef<Task*>(storage, 16) {}
-    void Push(Task* t) {
-        Task** p = &data[count++];
-        *p = t;
-    }
-    Task* storage[16];
-};
-
 const char* gTutorialLevelKey = "tutorial_level";
 s32 gTutorialLevelReached = 1;  // tutorial level reached
 s32 gTutorialLevel = 1;  // tutorial level saved
@@ -158,7 +143,7 @@ s32 gTutorialTimerTexture;  // tut_timer.tex
 gArtSet* gTutorialBoxArt;  // tut_box.art
 Task* gCurrentTutorialTask;  // current task
 s32 gTutorialChallengeIndex;    // current challenge index
-TaskList gTutorialChallenges;
+FixedSimpleArray<Task*, 16> gTutorialChallenges;
 
 typedef V2 TVec2; // Shared actual ParseBoundPoints point storage.
 
@@ -171,7 +156,7 @@ struct TCar {
     ValVec3 fwd;  // offset 0x18
     u8 pad24[0x30 - 0x24];
     ValVec3 vel;  // offset 0x30
-    RMtx frame;  // offset 0x3C (origin = position, 0x60)
+    ValMatrix frame;  // offset 0x3C (origin = position, 0x60)
     u8 pad6C[0x118 - 0x6C];
     ValVec3 v118;  // offset 0x118
 };
@@ -217,8 +202,8 @@ void DrawLightWall(void* pts, int n, u32 color, s32 tex, int a);
 ILayout* CreateOverlayLayoutCmd(ILayout* layout, ValueNode* desc);
 }
 
-void GetTipsCamera(RMtx* cam, f32* fov);
-extern "C" void SetSavedCameraPose(RMtx* pose, int view_index, f32 fov);
+void GetTipsCamera(ValMatrix* cam, f32* fov);
+extern "C" void SetSavedCameraPose(ValMatrix* pose, int view_index, f32 fov);
 
 // A help page: its text and its optional overlay layout.
 struct HelpPage {
@@ -229,6 +214,21 @@ struct HelpPage {
 // A token to collect: a point (coin) or a line to cross.
 struct TutorialToken {
     TutorialToken(void) {}
+    // Puts the token on the ground and arms it (name unproven).
+    void Place(void) {
+        SnapToGround(this);
+        pos.y += bob;
+        if (path) {
+            for (int j = 0; j < sizeof(ends) / sizeof(ends[0]); j++) {
+                SnapToGround(&ends[j]);
+            }
+        }
+        active = 1;
+        if (path) {
+            SetLapBannerLine(&mid, &dir);
+            SetZoneLiteFreeLaps(1);
+        }
+    }
     ValVec3 pos;      // offset 0x0
     RVec3 ends[2];  // offset 0xC
     TVec2 mid;      // offset 0x24
@@ -287,18 +287,18 @@ public:
             SafeSprintf(buf, sizeof(buf), "desc%d", n);
         } while (node->Has(buf));
         for (int i = 0; i < n - 1; i++) {
-            const struct { HelpPage* page; } entry = {&pages.data[pages.count++]};
+            HelpPage* page = pages.Add();
             int k = i + 1;
             SafeSprintf(buf, sizeof(buf), "desc%d", k);
-            entry.page->desc = node->GetValue(buf);
+            page->desc = node->GetValue(buf);
             SafeSprintf(buf, sizeof(buf), "lyt%d", k);
-            entry.page->lyt = 0;
+            page->lyt = 0;
             if (node->Has(buf)) {
                 const char* name = node->GetValue(buf);
                 if (cmds) {
                     ValueNode* d = cmds->FindChild(name);
                     if (d) {
-                        entry.page->lyt = CreateOverlayLayoutCmd(gTutorialOverlayLayout, d);
+                        page->lyt = CreateOverlayLayoutCmd(gTutorialOverlayLayout, d);
                     }
                 }
             }
@@ -357,7 +357,7 @@ public:
     f32 resultTime;            // offset 0xC
     u8 resultSet;              // offset 0x10
     f32 speed[8];              // offset 0x14
-    FixedArr<HelpPage, 8> pages;  // offset 0x34
+    FixedSimpleArray<HelpPage, 8> pages;  // offset 0x34
 };
 
 // A timed challenge: collect the tokens (and, in the subclasses, do the stunts) before the time runs out.
@@ -367,18 +367,10 @@ public:
     virtual ~Challenge(void) {}
     virtual void Init(void);
     virtual void Shutdown(void);
-    // The end-of-challenge car loop's counter belongs to the virtual and is lent to Collect (as Start lends its
-    // counter to StartTokens): here it is Update's own local and is coloured last (r23); in the Stunt/Freestyle
-    // Updates, which expand this function, it is an inline's object and is coloured early. That is retail's
-    // "walker above the counter only in Challenge::Update" (FACTS 2026-11-17 fable-rules2).
-    virtual void Update(void) {
-        int i;
-        ChallengeBase::Update();
-        Collect(i);
-    }
-    void StartTokens(int& i) {
-        TutorialToken* t;
-        int j;
+    virtual void Update(void);
+
+    virtual void Start(void) {
+        ChallengeBase::Start();
         got = 0;
         time = 0.0f;
         passed = 0;
@@ -386,35 +378,11 @@ public:
         cont = 0;
         crashed = 0;
         ready = 1;
-        for (i = 0; i < tokens.count; i++) {
-            t = &tokens.data[i];
-            SnapToGround(t);
-            t->pos.y += t->bob;
-            if (t->path) {
-                for (j = 0; j < sizeof(t->ends) / sizeof(t->ends[0]); j++) {
-                    SnapToGround(&t->ends[j]);
-                }
-            }
-            t->active = 1;
-            if (t->path) {
-                SetLapBannerLine(&t->mid, &t->dir);
-                SetZoneLiteFreeLaps(1);
-            }
+        for (int i = 0; i < tokens.count; i++) {
+            tokens[i].Place();
         }
     }
 
-    virtual void Start(void) {
-        int i;
-        ChallengeBase::Start();
-        StartTokens(i);
-    }
-
-    // The derived starts use separate page and token counters.
-    void StartDerivedChallenge(void) {
-        ChallengeBase::Start();
-        int tokenIndex;
-        StartTokens(tokenIndex);
-    }
     virtual int IsDone(void) const { return result != 0; }
     virtual int IsPassed(void) const { return result == 1; }
     virtual int State(void) {
@@ -474,7 +442,7 @@ public:
     }
     virtual int TimedOut(void) { return time > limit; }
 
-    void Collect(int& i);
+    void Collect(void);
 
     s32 needed;      // offset 0x80
     f32 limit;       // offset 0x84
@@ -492,7 +460,7 @@ public:
     u32 color;       // offset 0xD4
     u8 pillars;      // offset 0xD8
     GameSound* snd;      // offset 0xDC
-    FixedArr<TutorialToken, 16> tokens;  // offset 0xE0
+    FixedSimpleArray<TutorialToken, 16> tokens;  // offset 0xE0
 };
 
 // A stunt challenge: also do the listed stunts (only stunts: the stunts alone pass it).
@@ -502,7 +470,7 @@ public:
     virtual ~StuntChallenge(void) { RemoveStuntWatcher(this); }
     virtual void Start(void) {
         int i;
-        StartDerivedChallenge();
+        Challenge::Start();
         for (i = 0; i < stunts.count; i++) {
             stunts.data[i].done = 0;
         }
@@ -578,7 +546,7 @@ public:
         return 1;
     }
 
-    FixedArr<StuntReq, 4> stunts;  // offset 0x570
+    FixedSimpleArray<StuntReq, 4> stunts;  // offset 0x570
     s32 done;                   // offset 0x5AC
     u8 onlyStunts;              // offset 0x5B0
     f32 stuntTime;              // offset 0x5B4
@@ -591,7 +559,7 @@ public:
     FreestyleChallenge(ValueNode* n) : Challenge(n) { SetupFreestyle(this, n); }
     virtual ~FreestyleChallenge(void) {}
     virtual void Start(void) {
-        StartDerivedChallenge();
+        Challenge::Start();
         passedScore = 0;
         ended = 0;
         f574 = 0.0f;
@@ -633,6 +601,7 @@ public:
 
 // The challenge list screen.
 class ChalList : public Task {
+    void DrawEntries(TextElem* e1, TextElem* e2, GartElem* but, GartElem* star);
 public:
     ChalList(void) {}
     virtual ~ChalList(void) {}
@@ -658,7 +627,7 @@ public:
     virtual int Draw(int a);
     virtual int DrawResults(int a) { return 1; }
     virtual void Camera(void) {
-        RMtx cam;
+        ValMatrix cam;
         f32 fov;
         GetTipsCamera(&cam, &fov);
         SetSavedCameraPose(&cam, 0, fov);
@@ -1123,52 +1092,58 @@ struct Delta2 {
     f32 z;
 };
 
-inline void Challenge::Collect(int& i) {
-    if (!IsDone()) {
-        int n;
-        TCar* car;
-        TutorialToken* t;
-        int j;
-        for (n = 0; n < GetRacerCount(); n++) {
-            // The test reads the table and the car pointer is taken inside. MWCC merges the two loads into one
-            // late temporary, so the car is coloured after both loop walkers (retail r23).
-            if (gCarBodies[n]->model == 'PCAR') {
-                car = gCarBodies[n];
-                for (j = 0; j < tokens.count; j++) {
-                    t = &tokens.data[j];
-                    if (t->active) {
-                        if (t->path) {
-                            if (IsCarInBound(car, t->path)) {
-                                if (!t->crossed[n]) {
-                                    Delta2 v;
-                                    v.x = car->v118.x;
-                                    v.z = car->v118.z;
-                                    if (v.x * v.x + v.z * v.z > 0.001f) {
-                                        f32 inv = 1.0f / (f32)sqrt(v.x * v.x + v.z * v.z);
-                                        v.x *= inv;
-                                        v.z *= inv;
-                                        if (Dot2D(v.x, v.z, t->dir.x, t->dir.y) > 0.1f) {
-                                            got++;
-                                            t->active = 0;
-                                            snd->Play();
-                                        }
+// Takes the tokens the player's car touches (name unproven).
+inline void Challenge::Collect(void) {
+    int n;
+    TCar* car;
+    TutorialToken* t;
+    int j;
+    for (n = 0; n < GetRacerCount(); n++) {
+        // The test reads the table and the car pointer is taken inside. MWCC merges the two loads into one
+        // late temporary, so the car is coloured after both loop walkers (retail r23).
+        if (gCarBodies[n]->model == 'PCAR') {
+            car = gCarBodies[n];
+            for (j = 0; j < tokens.count; j++) {
+                t = &tokens.data[j];
+                if (t->active) {
+                    if (t->path) {
+                        if (IsCarInBound(car, t->path)) {
+                            if (!t->crossed[n]) {
+                                Delta2 v;
+                                v.x = car->v118.x;
+                                v.z = car->v118.z;
+                                if (v.x * v.x + v.z * v.z > 0.001f) {
+                                    f32 inv = 1.0f / (f32)sqrt(v.x * v.x + v.z * v.z);
+                                    v.x *= inv;
+                                    v.z *= inv;
+                                    if (Dot2D(v.x, v.z, t->dir.x, t->dir.y) > 0.1f) {
+                                        got++;
+                                        t->active = 0;
+                                        snd->Play();
                                     }
                                 }
-                                t->crossed[n] = 1;
-                                break;
-                            } else if (t->active) {
-                                t->crossed[n] = 0;
                             }
-                        } else if (PSVECSquareDistance((const Vec*)t, &car->frame.pos) < radius * radius) {
-                            got++;
-                            t->active = 0;
-                            snd->Play();
+                            t->crossed[n] = 1;
                             break;
+                        } else if (t->active) {
+                            t->crossed[n] = 0;
                         }
+                    } else if (PSVECSquareDistance((const Vec*)t, &car->frame.pos) < radius * radius) {
+                        got++;
+                        t->active = 0;
+                        snd->Play();
+                        break;
                     }
                 }
             }
         }
+    }
+}
+
+inline void Challenge::Update(void) {
+    ChallengeBase::Update();
+    if (!IsDone()) {
+        Collect();
         time += 0.016683351f;
         if (time >= limit) {
             SetResult(3);
@@ -1180,7 +1155,7 @@ inline void Challenge::Collect(int& i) {
     } else {
         if ((f32)__fabs(endTime) <= __float_epsilon[0]) {
             StartReturnToCarCam(0);
-            for (i = 0; i < GetRacerCount(); i++) {
+            for (int i = 0; i < GetRacerCount(); i++) {
                 GetGameMode()->OnCarFinish((RaceCarRec*)gCarBodies[i], i);
             }
         }
@@ -1352,7 +1327,7 @@ inline void Challenge::Shutdown(void) {
 inline void Challenge::Camera(void) {
     if (IsDone()) {
         if (gPhysicsTime - resultTime > 4.0f) {
-            RMtx cam;
+            ValMatrix cam;
             f32 fov;
             GetTipsCamera(&cam, &fov);
             SetSavedCameraPose(&cam, 0, fov);
@@ -1539,7 +1514,7 @@ inline void ChalList::Update(void) {
     }
     for (i = 0; i < gCarBodyCount; i++) {
         TCar* car = gCarBodies[i];
-        RMtx m;
+        ValMatrix m;
         SetCarBrake(car, 1.0f);
         SetCarThrottle(car, 0.0f);
         SetCarSteering(car, 0.0f);
@@ -1567,13 +1542,13 @@ inline void ChalList::Update(void) {
 u8 gChallengeElemsWarned;
 namespace {
 
-static inline void DrawEntry(ChalList* list, TextElem* el, int i, TextElem* e1, TextElem* e2, GartElem* but, GartElem* star, int& off) {
+static inline void DrawEntry(ChalList* list, TextElem* el, int i, TextElem* e1, TextElem* e2, GartElem* but, GartElem* star) {
     TextElem te = *el;
     GartElem b;
     f32 dx = te.pos.x - e1->pos.x;
     f32 dy = te.pos.y - e1->pos.y;
     b = *but;
-    off = i != list->sel;
+    int off = i != list->sel;
     u8 alpha;
     f32 pulse;
     if (i > GetTutorialLevelInEvent() && i != gTutorialChallenges.count) {
@@ -1622,6 +1597,23 @@ static inline void DrawEntry(ChalList* list, TextElem* el, int i, TextElem* e1, 
     }
 }
 
+inline void ChalList::DrawEntries(TextElem* e1, TextElem* e2, GartElem* but, GartElem* star) {
+    if (e1 && e2) {
+        for (int i = 1; i <= gTutorialChallenges.count; i++) {
+            char name[0xA];
+            TextElem* el;
+            SafeSprintf(name, sizeof(name), "elem%d", i);
+            el = gChallengeListLayout->Find(name);
+            if (el) {
+                DrawEntry(this, el, i, e1, e2, but, star);
+            } else if (!gChallengeElemsWarned) {
+                gChallengeElemsWarned = 1;
+                DebugPrint("%s", "Challenge: ran out of elems, have someone check challist.txt");
+            }
+        }
+    }
+}
+
 inline int ChalList::Draw(int a) {
     if (exit) {
         DrawTutorialPopup(GetLocalizedString("Tutorial:EXIT_HEAD"), GetLocalizedString("Tutorial:EXIT_BODY"));
@@ -1643,24 +1635,7 @@ inline int ChalList::Draw(int a) {
         e2 = gChallengeListLayout->Find("elem2");
         but = gChallengeListLayout->FindBox("sel_but");
         star = gChallengeListLayout->FindBox("pass_star");
-        if (e1 && e2) {
-            struct {
-                int i;
-                int off;
-            } entry;
-            for (entry.i = 1; entry.i <= gTutorialChallenges.count; entry.i++) {
-                char name[0xA];
-                TextElem* el;
-                SafeSprintf(name, sizeof(name), "elem%d", entry.i);
-                el = gChallengeListLayout->Find(name);
-                if (el) {
-                    DrawEntry(this, el, entry.i, e1, e2, but, star, entry.off);
-                } else if (!gChallengeElemsWarned) {
-                    gChallengeElemsWarned = 1;
-                    DebugPrint("%s", "Challenge: ran out of elems, have someone check challist.txt");
-                }
-            }
-        }
+        DrawEntries(e1, e2, but, star);
     }
     return 1;
 }

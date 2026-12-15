@@ -53,9 +53,6 @@ struct LytFile {
     LytElem* elems;  // offset 0x64
 };
 
-static inline LytElem* NextElem(LytFile* f, int& n) { return &f->elems[n++]; }
-
-
 extern "C" {
 
 LytFile* LoadLayoutFile(const char* name) {
@@ -120,7 +117,7 @@ LytFile* BuildMenuLayout(const MenuDesc* desc) {
     f->elems = new ("autoitem") LytElem[0x100];
     memset(f->elems, 0, sizeof(LytElem) * 0x100);
     int n = 0;
-    LytElem* elem = NextElem(f, n);
+    LytElem* elem = &f->elems[n++];
     elem->type = 0x21;
     elem->flags = 6;
     elem->x = 0;
@@ -128,7 +125,7 @@ LytFile* BuildMenuLayout(const MenuDesc* desc) {
     elem->w = 640;
     elem->h = 480;
     strcpy(elem->text, "savebkg1.img");
-    elem = NextElem(f, n);
+    elem = &f->elems[n++];
     elem->type = 0x1C;
     strcpy(elem->text, desc->layout);
     elem->x = 320;
@@ -151,7 +148,7 @@ LytFile* BuildMenuLayout(const MenuDesc* desc) {
             continue;
         }
         if (t == 9) {
-            elem = NextElem(f, n);
+            elem = &f->elems[n++];
             elem->type = 0x32;
             elem->x = 270;
             elem->y = y;
@@ -159,7 +156,7 @@ LytFile* BuildMenuLayout(const MenuDesc* desc) {
             elem->h = 14;
             strcpy(elem->res, item->name);
         } else if (t == 3) {
-            elem = NextElem(f, n);
+            elem = &f->elems[n++];
             elem->type = 0x1C;
             sprintf(elem->text, "#%s", item->name);
             elem->x = 300;
@@ -174,7 +171,7 @@ LytFile* BuildMenuLayout(const MenuDesc* desc) {
             elem->unkB0 = 26;
             elem->unk84 = 2;
         } else if (t == 16 || t == 7) {
-            elem = NextElem(f, n);
+            elem = &f->elems[n++];
             elem->type = (t == 16) ? 0x31 : 10;
             elem->x = 300;
             elem->y = y;
@@ -184,7 +181,7 @@ LytFile* BuildMenuLayout(const MenuDesc* desc) {
             strcpy(elem->text, "Multi");
         } else if (t == 0) {
             label = 0;
-            elem = NextElem(f, n);
+            elem = &f->elems[n++];
             elem->type = 2;
             elem->flags = 25;
             elem->x = 200;
@@ -197,7 +194,7 @@ LytFile* BuildMenuLayout(const MenuDesc* desc) {
             if (item != desc->items && item[-1].type == 9 && strcmp(item->name, item[-1].name) == 0) {
                 continue;
             }
-            elem = NextElem(f, n);
+            elem = &f->elems[n++];
             elem->type = 7;
             elem->x = 200;
             elem->y = y;
@@ -206,7 +203,7 @@ LytFile* BuildMenuLayout(const MenuDesc* desc) {
             strcpy(elem->res, item->name);
             strcpy(elem->text, "%d");
         } else if (t == 12) {
-            elem = NextElem(f, n);
+            elem = &f->elems[n++];
             elem->type = 9;
             elem->x = 200;
             elem->y = y;
@@ -215,7 +212,7 @@ LytFile* BuildMenuLayout(const MenuDesc* desc) {
             strcpy(elem->res, item->name);
             strcpy(elem->text, "text");
         } else if (t == 10) {
-            elem = NextElem(f, n);
+            elem = &f->elems[n++];
             elem->type = 0x17;
             elem->x = 200;
             elem->y = y;
@@ -225,7 +222,7 @@ LytFile* BuildMenuLayout(const MenuDesc* desc) {
             row_step = elem->h + 5;
         } else if (t == 5) {
             if (item->name) {
-                elem = NextElem(f, n);
+                elem = &f->elems[n++];
                 elem->type = 26;
                 elem->x = 200;
                 elem->y = y;
@@ -236,7 +233,7 @@ LytFile* BuildMenuLayout(const MenuDesc* desc) {
             }
         }
         if (label && item->name) {
-            elem = NextElem(f, n);
+            elem = &f->elems[n++];
             elem->type = 0x1C;
             strcpy(elem->text, item->name);
             elem->x = 100;

@@ -6,6 +6,8 @@
 #include <stdio.h>
 #include "game/strcat.h"
 #include "game/common.h"
+#include "game/mrender.h"
+#include "game/uidraw.h"
 #include "game/simpletga.h"
 #include "game/file.h"
 #include "game/kernel.h"
@@ -33,16 +35,9 @@
 #include "game/strcopy.h"
 #include "game/safedelete.h"
 
-#include "game/vecbase.h"
+#include "game/simplearray.h"
 #include "game/round.h"
 #include "game/keycode.h"
-
-template <class T, int N>
-struct InlineVec : VecBase<T> {
-    InlineVec(void) : VecBase<T>(buf, N) {}
-    ~InlineVec(void) {}
-    T buf[N];  // offset 0xC
-};
 
 struct ObjScale {
     f32 min;   // offset 0x0
@@ -125,7 +120,7 @@ struct Cmd2 {
 
 extern "C" {
 World* GetUMat(s32 i);
-void ExtractTweakersFromLayer(InlineVec<ObjItem, 16>* list, u8** clump, void* objs, s32 layer);
+void ExtractTweakersFromLayer(FixedSimpleArray<ObjItem, 16>* list, u8** clump, void* objs, s32 layer);
 s32 GetGroundObjectLayerCount(void* objs);
 void UpdateSetPlacer(void* objs);
 void ResolveSkagGrids(void* objs);
@@ -153,12 +148,9 @@ void fn_80204048(V2* a, V2* b);
 void fn_8020404C(void);
 void fn_80204044(s32 v, f32 x, f32 z);
 int PickTerrainAtScreen(V3* out, int a, int b, void* cam, s32 x, s32 y);
-void* GetCameraMatrix(void);
 void ComputeFanCellMaterial(s16 x, s16 z, s16 size);
 int PaintLayerWeight(s32 x, s32 z, s32 layer, s32 a, f32 t);
 s32 SetFlyCamGate(void* fn);
-void ResetTransformMatrix(void* xform);
-void SetRenderCamera(void* m);
 void SetupCameraProjection(f32 a, f32 b, f32 c);
 void DrawPlayerDashRows(int a);
 void FlushDashDrawing(void);
@@ -201,8 +193,8 @@ s16 gTedashDirtyRect[4];  // dirty rect
 u8 gTedashPainting;
 bool gDebugGroundLayerDraw;
 
-InlineVec<Brush, 16> gTedashBrushes;
-InlineVec<Stat, 32> gTedashStats;
+FixedSimpleArray<Brush, 16> gTedashBrushes;
+FixedSimpleArray<Stat, 32> gTedashStats;
 Cursor gTedashCursor;
 
 extern "C" {
@@ -218,7 +210,7 @@ const char* GetTedashModeName(int mode) {
 World* GetTedashMaterial(void) { return GetUMat(gTedashMaterialIndex); }
 
 int GetTedashSelectedObject(ObjItem* out) {
-    InlineVec<ObjItem, 16> list;
+    FixedSimpleArray<ObjItem, 16> list;
     ExtractTweakersFromLayer(&list, 0, GetTedashMaterial()->objs, gTedashObjectLayer);
     int ok = gTedashSelection >= 0 && gTedashSelection < list.count;
     if (ok) {
@@ -486,7 +478,7 @@ void DrawTedashStats(void) {
     TextElem* name = gTedashLayout->Find("stats_colname");
     f32 row = (gTedashLayout->FindBox("stats_col"))->h;
     for (int i = 0; i < gTedashStats.count; i++) {
-        stat = &gTedashStats.At(i);
+        stat = gTedashStats.At(i);
         if (stat->peak < *stat->value) {
             stat->peak = *stat->value;
         }
@@ -895,7 +887,7 @@ void UpdateObjectStatistics(void) {
         return;
     }
     World* world = GetTedashMaterial();
-    InlineVec<ObjItem, 16> list;
+    FixedSimpleArray<ObjItem, 16> list;
     u8* clump = 0;
     ExtractTweakersFromLayer(&list, &clump, world->objs, gTedashObjectLayer);
     const char* clump_name = "Dispersed";
@@ -935,7 +927,7 @@ int AdjustItemDensity(int drag_delta, const char* name) {
     int changed = 0;
     int idx = ParseObjectIndex(name);
     World* world = GetTedashMaterial();
-    InlineVec<ObjItem, 16> list;
+    FixedSimpleArray<ObjItem, 16> list;
     ExtractTweakersFromLayer(&list, 0, world->objs, gTedashObjectLayer);
     int v;
     s32* density = list.data[idx].density;
@@ -1134,7 +1126,7 @@ void UpdateTedash(void) {
 
 
 void DrawTedash(void) {
-    u8 m[0x30];
+    ValMatrix m;
     if (!gTedashLayout) {
         return;
     }
@@ -1144,8 +1136,8 @@ void DrawTedash(void) {
     if (gTedashShowWorldMap && gTedashWorldMapModel != -1) {
         mrModelDraw(gTedashWorldMapModel);
     }
-    ResetTransformMatrix(m);
-    SetRenderCamera(m);
+    ResetTransformMatrix(&m);
+    SetRenderCamera(&m);
     SetupCameraProjection(1.0f, 1000.0f, 1.4396f);
     ClearTedashHover();
     UpdateTedashMaterialText();

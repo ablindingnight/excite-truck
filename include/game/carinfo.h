@@ -52,7 +52,8 @@ struct CarInfo {
 extern "C" {
 #endif
 
-CarInfo*GetCarInfo(int i);
+CarInfo* GetCarInfo(int i);
+CarInfo* GetCarInfoByIndex(int i);  // the same record without the range check
 s32 GetHumanPlayerCount(void);
 
 #ifdef __cplusplus

@@ -7,6 +7,7 @@
 // Talks to: gtext, gart, uidraw, image, res, kernel.
 #include <string.h>
 #include "game/common.h"
+#include "game/uidraw.h"
 #include "game/uiapi.h"
 #include "game/joy.h"
 #include "game/vidsetup.h"
@@ -174,9 +175,6 @@ public:
 
 }  // namespace
 
-extern "C" {
-void ResetTransformMatrix(PlainValMatrix* xform);
-}
 
 void operator delete(void* p);
 
@@ -258,7 +256,7 @@ static inline int RunChoices(MemCardDialogBg* bg, const McDialogCfg* cfg, int& c
         f32 y;
         int r;
         const char* brk;
-        PlainValMatrix cam;
+        ValMatrix cam;
         char text[0x200];
         BeginRenderFrame();
         SetRenderViewport(0, 0, gScreenWidth, gScreenHeight);
@@ -393,7 +391,7 @@ inline int MemCardDialogBg::Setup(const McDialogCfg* cfg) {
 static inline void DrawDialog(MemCardDialogBg* bg, const McMsg* message, char*& p, int& n, f32& y, f32& frac) {
     f32 w;
     char dots[0x40];
-    PlainValMatrix cam;
+    ValMatrix cam;
     char text[0x200];
     BeginRenderFrame();
     SetRenderViewport(0, 0, gScreenWidth, gScreenHeight);
@@ -638,7 +636,6 @@ inline int McChoiceState::Key(int key) {
 }
 
 extern "C" {
-void CalculateScreenPosition(f32* x, f32* y, s32 lx, s32 ly);
 void DrawColoredQuad(u32 color, f32 x0, f32 y0, f32 x1, f32 y1, f32 z);
 }
 

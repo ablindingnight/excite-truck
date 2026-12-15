@@ -45,8 +45,7 @@ enum ChunkState { CHUNK_RESTING = 1, CHUNK_BOUNCING = 2, CHUNK_FALLING = 3 };
 
 // A car or terrain chunk (0x4C).
 struct Chunk {
-    RMat33 rot;     // offset 0x0
-    PVec pos;     // offset 0x24
+    ValMatrix frame;   // offset 0x0
     PVec vel;     // offset 0x30
     f32 age;      // offset 0x3C
     s16 slot;     // offset 0x40
@@ -58,8 +57,7 @@ struct Chunk {
 
 // A wood chunk (0x44).
 struct WoodChunk {
-    RMat33 rot;   // offset 0x0
-    PVec pos;   // offset 0x24
+    ValMatrix frame;  // offset 0x0
     PVec vel;   // offset 0x30
     f32 age;    // offset 0x3C
     u8 model;   // offset 0x40
@@ -180,7 +178,6 @@ ModelInfo* LoadModelInfo(const char* model);
 void ReleaseModelInfo(ModelInfo* model);
 const char* GetImageRefName(const u8* tex);
 void AddModelRemaps(TexRemap* r, int count);
-void DrawWholeModel(s32 model, const Chunk* frame);
 void BeginProfileZone(const char* a, const char* b);
 void EndProfileZone(void);
 int GetGroundAt(s16* slot, PVec* hit, PVec* n, s32* id);
@@ -404,7 +401,7 @@ void CarChunks::Draw(void) {
     for (int i = 0; i < count; chunk++, i++) {
         SetRenderAmbientColor(colors[chunk->color].dim);
         SetRenderLightColor(colors[chunk->color].full);
-        DrawWholeModel(models[chunk->model], chunk);
+        DrawWholeModel(models[chunk->model], &chunk->frame);
     }
     SetRenderLightColor(old_light);
     SetRenderAmbientColor(old_ambient);
@@ -416,8 +413,8 @@ void CarChunks::Spawn(const PVec* pos, const PVec* vel, int slot, int color) {
     }
     Chunk* chunk = &chunks[count];
     int spin_index = RandomInt(0, 6);
-    chunk->pos = *pos;
-    chunk->rot = gChunkSpins[spin_index].rot;
+    chunk->frame.pos = *pos;
+    chunk->frame.rot = gChunkSpins[spin_index].rot;
     chunk->vel = *vel;
     chunk->age = 0.0f;
     chunk->slot = slot;
@@ -456,7 +453,7 @@ static inline int Dim(u32 c) {
 
 
 void CarChunks::InitColors(void) {
-    u32 i;
+    int i;
     for (i = 0; CarAt(i) != 0; i++) {
         const struct { u32 value; } full = {(u32)CarAt(i)->color};
         colors[i].dim = ARGB(0xFF, Dim(full.value >> 16), Dim(full.value >> 8), Dim(full.value));
@@ -484,7 +481,7 @@ void CarChunks::Step(void) {
         velocity.y = src_chunk->vel.y * drag;
         velocity.z = src_chunk->vel.z * drag;
         velocity.y = velocity.y - 9.81f * dt * grav;
-        PVec position = src_chunk->pos;
+        PVec position = src_chunk->frame.pos;
         s16 slot = src_chunk->slot;
         if (state == 2) {
             position.x = position.x + velocity.x * dt;
@@ -522,10 +519,10 @@ void CarChunks::Step(void) {
             velocity.y = 0.0f;
             velocity.z = 0.0f;
         }
-        out->pos = position;
+        out->frame.pos = position;
         int fly = state == 2 || state == 3;
-        const RMat33* rot = fly ? &gChunkSpins[spin].rot : &src_chunk->rot;
-        out->rot = *rot;
+        const RMat33* rot = fly ? &gChunkSpins[spin].rot : &src_chunk->frame.rot;
+        out->frame.rot = *rot;
         out->vel = velocity;
         out->age = nage;
         out->slot = slot;
@@ -565,7 +562,7 @@ void TerrainChunks::Update(void) {
 void TerrainChunks::Draw(void) {
     Chunk* chunk = chunks;
     for (int i = 0; i < count; chunk++, i++) {
-        DrawWholeModel(models[chunk->model], chunk);
+        DrawWholeModel(models[chunk->model], &chunk->frame);
     }
 }
 
@@ -575,8 +572,8 @@ void TerrainChunks::Spawn(const PVec* pos, const PVec* vel, int slot, int a) {
     }
     Chunk* chunk = &chunks[count];
     int spin_index = RandomInt(0, 6);
-    chunk->pos = *pos;
-    chunk->rot = gChunkSpins[spin_index].rot;
+    chunk->frame.pos = *pos;
+    chunk->frame.rot = gChunkSpins[spin_index].rot;
     chunk->vel = *vel;
     chunk->age = 0.0f;
     chunk->slot = slot;
@@ -630,7 +627,7 @@ void TerrainChunks::Step(void) {
         velocity.y = src_chunk->vel.y * drag;
         velocity.z = src_chunk->vel.z * drag;
         velocity.y = velocity.y - 9.81f * dt * grav;
-        PVec position = src_chunk->pos;
+        PVec position = src_chunk->frame.pos;
         s16 slot = src_chunk->slot;
         if (state == 2) {
             position.x = position.x + velocity.x * dt;
@@ -668,10 +665,10 @@ void TerrainChunks::Step(void) {
             velocity.y = 0.0f;
             velocity.z = 0.0f;
         }
-        out->pos = position;
+        out->frame.pos = position;
         int fly = state == 2 || state == 3;
-        const RMat33* rot = fly ? &gChunkSpins[spin].rot : &src_chunk->rot;
-        out->rot = *rot;
+        const RMat33* rot = fly ? &gChunkSpins[spin].rot : &src_chunk->frame.rot;
+        out->frame.rot = *rot;
         out->vel = velocity;
         out->age = nage;
         out->slot = slot;
@@ -708,7 +705,7 @@ void WoodChunks::Update(void) {
 void WoodChunks::Draw(void) {
     WoodChunk* chunk = chunks;
     for (int i = 0; i < count; chunk++, i++) {
-        DrawWholeModel(models[chunk->model], (const Chunk*)chunk);
+        DrawWholeModel(models[chunk->model], &chunk->frame);
     }
 }
 
@@ -718,8 +715,8 @@ void WoodChunks::Spawn(const PVec* pos, const PVec* vel, int slot, int a) {
     }
     WoodChunk* chunk = &chunks[count];
     int spin_index = RandomInt(0, 6);
-    chunk->pos = *pos;
-    chunk->rot = gChunkSpins[spin_index].rot;
+    chunk->frame.pos = *pos;
+    chunk->frame.rot = gChunkSpins[spin_index].rot;
     chunk->vel = *vel;
     chunk->age = 0.0f;
     chunk->model = EfxRandomMod(numModels);
@@ -765,10 +762,10 @@ void WoodChunks::Step(void) {
         velocity.y = src_chunk->vel.y * drag;
         velocity.z = src_chunk->vel.z * drag;
         velocity.y -= 9.81f * dt * grav;
-        out->pos.x = src_chunk->pos.x + velocity.x * dt;
-        out->pos.y = src_chunk->pos.y + velocity.y * dt;
-        out->pos.z = src_chunk->pos.z + velocity.z * dt;
-        out->rot = gChunkSpins[src_chunk->spin].rot;
+        out->frame.pos.x = src_chunk->frame.pos.x + velocity.x * dt;
+        out->frame.pos.y = src_chunk->frame.pos.y + velocity.y * dt;
+        out->frame.pos.z = src_chunk->frame.pos.z + velocity.z * dt;
+        out->frame.rot = gChunkSpins[src_chunk->spin].rot;
         out->vel = velocity;
         out->age = src_chunk->age + dt;
         out->model = src_chunk->model;

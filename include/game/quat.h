@@ -28,7 +28,7 @@ static inline void QuatScale(Quat* d, const Quat* s, f32 k) {
 }
 
 // Quaternion rotation shared by recorded paths and network-car poses.
-static inline void ToMatrix(RMtx* m, const Quat& q) {
+static inline void ToMatrix(ValMatrix* m, const Quat& q) {
     f32 x2 = q.x + q.x;
     f32 y2 = q.y + q.y;
     f32 z2 = q.z + q.z;
@@ -81,7 +81,8 @@ static inline void WriteQuaternionMatrix(f32* dst, const Quat* q) {
 }
 
 // Rotation in a frame basis or bone matrix.
-static inline void WriteQuaternionMatrix(Mat3& m, const Quat* q) {
+template <class Q>
+static inline void WriteQuaternionMatrix(Mat3& m, const Q* q) {
     f32 x2 = q->x + q->x;
     f32 y2 = q->y + q->y;
     f32 z2 = q->z + q->z;

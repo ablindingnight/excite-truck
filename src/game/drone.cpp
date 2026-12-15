@@ -7,6 +7,7 @@
 // Talks to: trkefx (track model handlers), model, mrender, random.
 #include <string.h>
 #include "game/common.h"
+#include "game/model.h"
 #include "game/random.h"
 #include "game/trkefx.h"
 #include "game/world.h"
@@ -113,8 +114,8 @@ struct LinearDrone {
 
     const char* name;       // offset 0x0
     const LinearPathData* path;   // offset 0x4
-    void* model;            // offset 0x8
-    PlainValMatrix frame;           // offset 0xC
+    s32 model;              // offset 0x8
+    ValMatrix frame;           // offset 0xC
     s32 seg;                // offset 0x3C
 };
 
@@ -140,8 +141,8 @@ public:
 
     const char* name;     // offset 0x0
     const HermiteEntry* entry;  // offset 0x4
-    void* model;          // offset 0x8
-    PlainValMatrix frame;         // offset 0xC
+    s32 model;            // offset 0x8
+    ValMatrix frame;         // offset 0xC
     s32 seg;              // offset 0x3C
     f32 t;                // offset 0x40
     Quat q0;              // offset 0x44
@@ -263,7 +264,6 @@ typedef DroneTMH<HermiteDroneMan, HermitePathData> HermiteDroneTMH;
 
 
 extern "C" {
-void DrawWholeModel(void* model, const PlainValMatrix* frame);
 void AddMListObject(void* scene, TrackInst* inst);
 }
 
@@ -341,7 +341,7 @@ void LinearDrone::Start(LinearPathData* path_data) {
     path = path_data;
     seg = 0;
     frame.Identity();
-    frame.origin = path_data->keys[0].pos;
+    frame.pos = path_data->keys[0].pos;
 }
 
 
@@ -358,12 +358,12 @@ void LinearDrone::Advance(f32 dt) {
     d.y = p1->y - p0->y;
     d.z = p1->z - p0->z;
     f32 inv = 1.0f / PSVECMag(&d);
-    f32 s = inv * PSVECDistance(&frame.origin, p0);
+    f32 s = inv * PSVECDistance(&frame.pos, p0);
     f32 step = inv * (dt * (k->speed0 + s * (k->speed1 - k->speed0)));
     PVec next_pos;
-    next_pos.x = frame.origin.x + d.x * step;
-    next_pos.y = frame.origin.y + d.y * step;
-    next_pos.z = frame.origin.z + d.z * step;
+    next_pos.x = frame.pos.x + d.x * step;
+    next_pos.y = frame.pos.y + d.y * step;
+    next_pos.z = frame.pos.z + d.z * step;
     PVec rem;
     rem.x = p1->x - next_pos.x;
     rem.y = p1->y - next_pos.y;
@@ -383,11 +383,11 @@ void LinearDrone::Advance(f32 dt) {
         d.z = p1->z - p0->z;
         inv = 1.0f / PSVECMag(&d);
         f32 over = inv * PSVECMag(&rem);
-        frame.origin.x = p0->x + d.x * over;
-        frame.origin.y = p0->y + d.y * over;
-        frame.origin.z = p0->z + d.z * over;
+        frame.pos.x = p0->x + d.x * over;
+        frame.pos.y = p0->y + d.y * over;
+        frame.pos.z = p0->z + d.z * over;
     } else {
-        frame.origin = next_pos;
+        frame.pos = next_pos;
     }
     if (seg + 2 < path->count) {
         const PVec* p2 = &path->keys[seg + 2].pos;
@@ -395,21 +395,21 @@ void LinearDrone::Advance(f32 dt) {
         d2.x = p2->x - p1->x;
         d2.y = p2->y - p1->y;
         d2.z = p2->z - p1->z;
-        f32 u = inv * PSVECDistance(&frame.origin, p0);
+        f32 u = inv * PSVECDistance(&frame.pos, p0);
         PVec up;
         up.Set(Lerp(((const LinearKey*)p0)->up.x, ((const LinearKey*)p1)->up.x, u), Lerp(((const LinearKey*)p0)->up.y, ((const LinearKey*)p1)->up.y, u), Lerp(((const LinearKey*)p0)->up.z, ((const LinearKey*)p1)->up.z, u));
-        frame.basis.x = up;
+        frame.rot.x = up;
         PVec dir;
         dir.Set(Lerp(d.x, d2.x, u), Lerp(d.y, d2.y, u), Lerp(d.z, d2.z, u));
-        frame.basis.z = dir;
-        PSVECNormalize(&frame.basis.z, &frame.basis.z);
+        frame.rot.z = dir;
+        PSVECNormalize(&frame.rot.z, &frame.rot.z);
     } else {
-        frame.basis.x = ((const LinearKey*)p0)->up;
-        frame.basis.z.x = d.x * inv;
-        frame.basis.z.y = d.y * inv;
-        frame.basis.z.z = d.z * inv;
+        frame.rot.x = ((const LinearKey*)p0)->up;
+        frame.rot.z.x = d.x * inv;
+        frame.rot.z.y = d.y * inv;
+        frame.rot.z.z = d.z * inv;
     }
-    PSVECCrossProduct(&frame.basis.z, &frame.basis.x, &frame.basis.y);
+    PSVECCrossProduct(&frame.rot.z, &frame.rot.x, &frame.rot.y);
 }
 
 HermiteDrone::~HermiteDrone(void) {}
@@ -474,8 +474,8 @@ void HermiteDrone::Start(const HermiteEntry* path_entry) {
     v0 = path_data->keys[0].v;
     v1 = path_data->keys[1].v;
     v = v0;
-    frame.origin = path_data->keys[0].pos;
-    WriteQuaternionMatrix(frame.basis, &path_data->keys[0].rot);
+    frame.pos = path_data->keys[0].pos;
+    WriteQuaternionMatrix(frame.rot, &path_data->keys[0].rot);
 }
 
 // PROVISIONAL: complete actual Hermite-position operation; original name/API unproven.
@@ -524,13 +524,13 @@ void HermiteDrone::Curve(const HermiteKey* k0, const HermiteKey* k1, const Hermi
         m1.y = k2->pos.y - k1->pos.y;
         m1.z = k2->pos.z - k1->pos.z;
     }
-    HermitePosition(&frame.origin, &k1->pos, &k2->pos, &m0, &m1, u);
+    HermitePosition(&frame.pos, &k1->pos, &k2->pos, &m0, &m1, u);
 }
 
 void HermiteDrone::Turn(f32 u) {
     Quat q;
     QuatSlerp(&q, &q0, &q1, u);
-    WriteQuaternionMatrix(frame.basis, &q);
+    WriteQuaternionMatrix(frame.rot, &q);
 }
 
 // Path resource shared by looping and reversing traversal.

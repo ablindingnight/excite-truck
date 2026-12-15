@@ -14,7 +14,7 @@
 #include "game/log.h"
 #include "game/strfunc.h"
 #include "game/moduletag.h"
-#include "game/arrayref.h"
+#include "game/simplearray.h"
 #include "game/gmat.h"
 
 extern "C" {
@@ -57,19 +57,9 @@ struct UMat {
     s32 sky;           // offset 0x2C
 };
 
-struct UMatTableList : ArrayRef<ValueTable*> {
-    UMatTableList(void) : ArrayRef<ValueTable*>(storage, 16) {}
-    ValueTable* storage[16];
-};
-
-struct UMatList : ArrayRef<UMat> {
-    UMatList(void) : ArrayRef<UMat>(storage, 16) {}
-    UMat storage[16];
-};
-
 ValueNode* gUMatGlobalParams;  // global_parameters
-UMatTableList gUMatTables;
-UMatList gUMats;
+FixedSimpleArray<ValueTable*, 16> gUMatTables;
+FixedSimpleArray<UMat, 16> gUMats;
 
 extern "C" {
 
@@ -90,7 +80,7 @@ void LoadMaterialTable(const char* name) {
     ValueTable* table = fn_802B561C(TryLoadValueTable, name);
     if (table) {
         ValueNode* node;
-        *gUMatTables.Next() = table;
+        gUMatTables.Push(table);
         for (int i = 0; (node = table->GetChild(i)) != 0; i++) {
             if (IsIncludeDirective(node)) {
                 LoadMaterialTable(node->GetValue("name"));
@@ -139,12 +129,8 @@ void LoadUmat(void) {
 void FreeUMats(void) {
     {
         int i;
-        struct {
-            UMat* material;
-        } item;
         for (i = 0; i < gUMats.count; i++) {
-            item.material = &gUMats.data[i];
-            UMat& material = *item.material;
+            UMat& material = gUMats[i];
             for (int k = 0; k < 4; k++) {
                 ForgetRoadTexture(&material.road[k].tex);
             }
@@ -167,7 +153,7 @@ void LoadUMats(void) {
         ValueNode* node;
         for (int j = 0; (node = table->GetChild(j)) != 0; j++) {
             if (IsUnifiedMaterialSet(node)) {
-                InitUMatFromNode(gUMats.Next(), node);
+                InitUMatFromNode(gUMats.Add(), node);
             }
         }
     }

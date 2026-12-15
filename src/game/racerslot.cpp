@@ -100,7 +100,7 @@ static inline void Push(ValMatrix& f, f32 x, f32 y, f32 z) {
     back.x = x;
     back.y = y;
     back.z = z;
-    AddRotated(&f.origin, f.Mat(), back);
+    AddRotated(&f.pos, f.rot, back);
 }
 
 struct MatRef { Mat3* m; };  // name unproven
@@ -154,7 +154,7 @@ int UpdateCrashOrbitCamera(u8* camera, int i) {
     if (!s->active) {
         f32 room[2] = {1000.0f, 1000.0f};
         for (int k = 0; k < 2; k++) {
-            ValVec3 from = cam->carFrame.origin;
+            ValVec3 from = cam->carFrame.pos;
             ValVec3 side;
             side.x = k ? -1.0f : 1.0f;
             side.y = 0.0f;
@@ -165,7 +165,7 @@ int UpdateCrashOrbitCamera(u8* camera, int i) {
             ValVec3 hit;
             u32 a;
             u32 b;
-            MulVec(cam->carFrame.basis, side, &dir);
+            MulVec(cam->carFrame.rot, side, &dir);
             TAddSTo(&from, &dir, -0.5f);
             TAddS(&to, &from, &dir, 5.0f);
             if (CheckRayActivePhobs(&from, &to, &hit, &nrm, &a, &b, 0)) {
@@ -176,9 +176,9 @@ int UpdateCrashOrbitCamera(u8* camera, int i) {
         s->active = 1;
         s->frame = cam->lastPose;
         s->fov = cam->lastFov;
-        s->yaw = atan2f(s->frame.basis.z.x, s->frame.basis.z.z);
+        s->yaw = atan2f(s->frame.rot.z.x, s->frame.rot.z.z);
         f32 turn = DegToRad(135.0f);
-        turn = PSVECDotProduct(&cam->car->vel, &cam->carFrame.basis.x) > 0.0f ? turn : -turn;
+        turn = PSVECDotProduct(&cam->car->vel, &cam->carFrame.rot.x) > 0.0f ? turn : -turn;
         s->spin = turn;
         if (MinF(room[0], room[1]) < 10.0f) {
             if (room[0] > room[1]) {
@@ -194,9 +194,9 @@ int UpdateCrashOrbitCamera(u8* camera, int i) {
             s->yaw -= swing;
         }
         s->spin *= -0.1f;
-        s->target.x = cam->carFrame.origin.x;
-        s->target.y = cam->carFrame.origin.y;
-        s->target.z = cam->carFrame.origin.z;
+        s->target.x = cam->carFrame.pos.x;
+        s->target.y = cam->carFrame.pos.y;
+        s->target.z = cam->carFrame.pos.z;
         s->pos = s->target;
         s->vel.x = 0.0f;
         s->vel.y = 0.0f;
@@ -207,8 +207,8 @@ int UpdateCrashOrbitCamera(u8* camera, int i) {
     }
     s->t += 0.016683351f * (f32)(gPhysicsFrame - s->frameNo);
     if (gPhysicsFrame != s->frameNo) {
-        ValVec3 at = cam->carFrame.origin;
-        TAddSTo(&at, &cam->carFrame.basis.y, 0.7f);
+        ValVec3 at = cam->carFrame.pos;
+        TAddSTo(&at, &cam->carFrame.rot.y, 0.7f);
         ValVec3 d;
         d.x = at.x - s->pos.x;
         d.y = at.y - s->pos.y;
@@ -217,18 +217,18 @@ int UpdateCrashOrbitCamera(u8* camera, int i) {
         FollowStep(s, d);
     }
     ValMatrix f;
-    f.origin = s->pos;
-    f.basis.Identity();
-    MatRef fr = {&f.Mat()};
+    f.pos = s->pos;
+    f.rot.Identity();
+    MatRef fr = {&f.rot};
     Turn(fr.m, 0.0f, s->yaw + s->t * s->spin, 0.0f);
     Turn(fr.m, DegToRad(15.0f), 0.0f, 0.0f);
     Push(f, 0.0f, 0.0f, -6.0f);
-    ValVec3 g = f.origin;
+    ValVec3 g = f.pos;
     if (SnapToGroundKeepHint(cam->car->hint, &g)) {
         g.y += 1.0f;
-        f32 up = MaxF(0.0f, g.y - f.origin.y);
-        f.origin.y += up;
-        Turn(&f.Mat(), (f32)atan(up / 6.0f), 0.0f, 0.0f);
+        f32 up = MaxF(0.0f, g.y - f.pos.y);
+        f.pos.y += up;
+        Turn(&f.rot, (f32)atan(up / 6.0f), 0.0f, 0.0f);
     }
     SetSlowMotionScale(lbl_80563D08);
     SetPhysicsSpeedMode(2);

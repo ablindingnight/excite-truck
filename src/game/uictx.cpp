@@ -159,7 +159,7 @@ UIContext* GetTopUIContext(void) {
     return NULL;
 }
 
-UIContext* CreateUIContext(const UIXform* xform, f32 alpha) {
+UIContext* CreateUIContext(const ValMatrix* xform, f32 alpha) {
     UIContext* c = new ("UIContext") UIContext;
     c->xf = *xform;
     c->alpha = alpha;
@@ -171,11 +171,11 @@ UIContext* CreateUIContext(const UIXform* xform, f32 alpha) {
 void DeleteUIContext(UIContext* context) { delete context; }
 
 UIContext* CreateIdentityUIContext(void) {
-    UIXform xf;
-    xf.basis.Identity();
-    xf.translation.x = 0.0f;
-    xf.translation.y = 0.0f;
-    xf.translation.z = 0.0f;
+    ValMatrix xf;
+    xf.rot.Identity();
+    xf.pos.x = 0.0f;
+    xf.pos.y = 0.0f;
+    xf.pos.z = 0.0f;
     return CreateUIContext(&xf, 1.0f);
 }
 
@@ -184,38 +184,38 @@ void CombineUIContexts(UIContext* out, const UIContext* l, const UIContext* r) {
     out->unk34 = l->unk34 * r->unk34;
     out->scale = l->scale * r->scale;
     if (out == l || out == r) {
-        f32 m00 = Dot(r->xf.basis.x.x, l->xf.basis.x.x, r->xf.basis.y.x, l->xf.basis.x.y, r->xf.basis.z.x, l->xf.basis.x.z);
-        f32 m10 = Dot(r->xf.basis.x.x, l->xf.basis.y.x, r->xf.basis.y.x, l->xf.basis.y.y, r->xf.basis.z.x, l->xf.basis.y.z);
-        f32 m20 = Dot(r->xf.basis.x.x, l->xf.basis.z.x, r->xf.basis.y.x, l->xf.basis.z.y, r->xf.basis.z.x, l->xf.basis.z.z);
-        f32 m01 = Dot(r->xf.basis.x.y, l->xf.basis.x.x, r->xf.basis.y.y, l->xf.basis.x.y, r->xf.basis.z.y, l->xf.basis.x.z);
-        f32 m11 = Dot(r->xf.basis.x.y, l->xf.basis.y.x, r->xf.basis.y.y, l->xf.basis.y.y, r->xf.basis.z.y, l->xf.basis.y.z);
-        f32 m21 = Dot(r->xf.basis.x.y, l->xf.basis.z.x, r->xf.basis.y.y, l->xf.basis.z.y, r->xf.basis.z.y, l->xf.basis.z.z);
-        f32 m02 = Dot(r->xf.basis.x.z, l->xf.basis.x.x, r->xf.basis.y.z, l->xf.basis.x.y, r->xf.basis.z.z, l->xf.basis.x.z);
-        f32 m12 = Dot(r->xf.basis.x.z, l->xf.basis.y.x, r->xf.basis.y.z, l->xf.basis.y.y, r->xf.basis.z.z, l->xf.basis.y.z);
-        f32 m22 = Dot(r->xf.basis.x.z, l->xf.basis.z.x, r->xf.basis.y.z, l->xf.basis.z.y, r->xf.basis.z.z, l->xf.basis.z.z);
-        out->xf.basis.x.x = m00;
-        out->xf.basis.y.x = m10;
-        out->xf.basis.z.x = m20;
-        out->xf.basis.x.y = m01;
-        out->xf.basis.y.y = m11;
-        out->xf.basis.z.y = m21;
-        out->xf.basis.x.z = m02;
-        out->xf.basis.y.z = m12;
-        out->xf.basis.z.z = m22;
+        f32 m00 = Dot(r->xf.rot.x.x, l->xf.rot.x.x, r->xf.rot.y.x, l->xf.rot.x.y, r->xf.rot.z.x, l->xf.rot.x.z);
+        f32 m10 = Dot(r->xf.rot.x.x, l->xf.rot.y.x, r->xf.rot.y.x, l->xf.rot.y.y, r->xf.rot.z.x, l->xf.rot.y.z);
+        f32 m20 = Dot(r->xf.rot.x.x, l->xf.rot.z.x, r->xf.rot.y.x, l->xf.rot.z.y, r->xf.rot.z.x, l->xf.rot.z.z);
+        f32 m01 = Dot(r->xf.rot.x.y, l->xf.rot.x.x, r->xf.rot.y.y, l->xf.rot.x.y, r->xf.rot.z.y, l->xf.rot.x.z);
+        f32 m11 = Dot(r->xf.rot.x.y, l->xf.rot.y.x, r->xf.rot.y.y, l->xf.rot.y.y, r->xf.rot.z.y, l->xf.rot.y.z);
+        f32 m21 = Dot(r->xf.rot.x.y, l->xf.rot.z.x, r->xf.rot.y.y, l->xf.rot.z.y, r->xf.rot.z.y, l->xf.rot.z.z);
+        f32 m02 = Dot(r->xf.rot.x.z, l->xf.rot.x.x, r->xf.rot.y.z, l->xf.rot.x.y, r->xf.rot.z.z, l->xf.rot.x.z);
+        f32 m12 = Dot(r->xf.rot.x.z, l->xf.rot.y.x, r->xf.rot.y.z, l->xf.rot.y.y, r->xf.rot.z.z, l->xf.rot.y.z);
+        f32 m22 = Dot(r->xf.rot.x.z, l->xf.rot.z.x, r->xf.rot.y.z, l->xf.rot.z.y, r->xf.rot.z.z, l->xf.rot.z.z);
+        out->xf.rot.x.x = m00;
+        out->xf.rot.y.x = m10;
+        out->xf.rot.z.x = m20;
+        out->xf.rot.x.y = m01;
+        out->xf.rot.y.y = m11;
+        out->xf.rot.z.y = m21;
+        out->xf.rot.x.z = m02;
+        out->xf.rot.y.z = m12;
+        out->xf.rot.z.z = m22;
     } else {
-        out->xf.basis.x.x = Dot(r->xf.basis.x.x, l->xf.basis.x.x, r->xf.basis.y.x, l->xf.basis.x.y, r->xf.basis.z.x, l->xf.basis.x.z);
-        out->xf.basis.y.x = Dot(r->xf.basis.x.x, l->xf.basis.y.x, r->xf.basis.y.x, l->xf.basis.y.y, r->xf.basis.z.x, l->xf.basis.y.z);
-        out->xf.basis.z.x = Dot(r->xf.basis.x.x, l->xf.basis.z.x, r->xf.basis.y.x, l->xf.basis.z.y, r->xf.basis.z.x, l->xf.basis.z.z);
-        out->xf.basis.x.y = Dot(r->xf.basis.x.y, l->xf.basis.x.x, r->xf.basis.y.y, l->xf.basis.x.y, r->xf.basis.z.y, l->xf.basis.x.z);
-        out->xf.basis.y.y = Dot(r->xf.basis.x.y, l->xf.basis.y.x, r->xf.basis.y.y, l->xf.basis.y.y, r->xf.basis.z.y, l->xf.basis.y.z);
-        out->xf.basis.z.y = Dot(r->xf.basis.x.y, l->xf.basis.z.x, r->xf.basis.y.y, l->xf.basis.z.y, r->xf.basis.z.y, l->xf.basis.z.z);
-        out->xf.basis.x.z = Dot(r->xf.basis.x.z, l->xf.basis.x.x, r->xf.basis.y.z, l->xf.basis.x.y, r->xf.basis.z.z, l->xf.basis.x.z);
-        out->xf.basis.y.z = Dot(r->xf.basis.x.z, l->xf.basis.y.x, r->xf.basis.y.z, l->xf.basis.y.y, r->xf.basis.z.z, l->xf.basis.y.z);
-        out->xf.basis.z.z = Dot(r->xf.basis.x.z, l->xf.basis.z.x, r->xf.basis.y.z, l->xf.basis.z.y, r->xf.basis.z.z, l->xf.basis.z.z);
+        out->xf.rot.x.x = Dot(r->xf.rot.x.x, l->xf.rot.x.x, r->xf.rot.y.x, l->xf.rot.x.y, r->xf.rot.z.x, l->xf.rot.x.z);
+        out->xf.rot.y.x = Dot(r->xf.rot.x.x, l->xf.rot.y.x, r->xf.rot.y.x, l->xf.rot.y.y, r->xf.rot.z.x, l->xf.rot.y.z);
+        out->xf.rot.z.x = Dot(r->xf.rot.x.x, l->xf.rot.z.x, r->xf.rot.y.x, l->xf.rot.z.y, r->xf.rot.z.x, l->xf.rot.z.z);
+        out->xf.rot.x.y = Dot(r->xf.rot.x.y, l->xf.rot.x.x, r->xf.rot.y.y, l->xf.rot.x.y, r->xf.rot.z.y, l->xf.rot.x.z);
+        out->xf.rot.y.y = Dot(r->xf.rot.x.y, l->xf.rot.y.x, r->xf.rot.y.y, l->xf.rot.y.y, r->xf.rot.z.y, l->xf.rot.y.z);
+        out->xf.rot.z.y = Dot(r->xf.rot.x.y, l->xf.rot.z.x, r->xf.rot.y.y, l->xf.rot.z.y, r->xf.rot.z.y, l->xf.rot.z.z);
+        out->xf.rot.x.z = Dot(r->xf.rot.x.z, l->xf.rot.x.x, r->xf.rot.y.z, l->xf.rot.x.y, r->xf.rot.z.z, l->xf.rot.x.z);
+        out->xf.rot.y.z = Dot(r->xf.rot.x.z, l->xf.rot.y.x, r->xf.rot.y.z, l->xf.rot.y.y, r->xf.rot.z.z, l->xf.rot.y.z);
+        out->xf.rot.z.z = Dot(r->xf.rot.x.z, l->xf.rot.z.x, r->xf.rot.y.z, l->xf.rot.z.y, r->xf.rot.z.z, l->xf.rot.z.z);
     }
-    out->xf.translation.x = l->xf.translation.x + r->xf.translation.x;
-    out->xf.translation.y = l->xf.translation.y + r->xf.translation.y;
-    out->xf.translation.z = l->xf.translation.z + r->xf.translation.z;
+    out->xf.pos.x = l->xf.pos.x + r->xf.pos.x;
+    out->xf.pos.y = l->xf.pos.y + r->xf.pos.y;
+    out->xf.pos.z = l->xf.pos.z + r->xf.pos.z;
 }
 
 }  // extern "C"

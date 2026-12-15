@@ -1,4 +1,4 @@
-#include "game/arrayref.h"
+#include "game/simplearray.h"
 // Challenge event path screen (0x8025FE8C-0x80262FCC): the challenge map
 // ("EventPath:CHALLENGE_DIFFICULTY_%d_UNLOCKED", "EventPath:CONGRATULATIONS"), its title/message
 // popup, the "%s/%s" progress counters and the list descriptors behind it. Names are guesses apart
@@ -248,23 +248,6 @@ public:
     virtual ChalLevel* GetLevel(int i);  // 0x10
 };
 
-// Node lists with inline storage for 6 events / 3 difficulties.
-struct NodeVec6 : ArrayRef<EventNode*> {
-    inline NodeVec6(void);  // weak, emitted after use
-    ~NodeVec6(void) {}
-    void Push(EventNode* p) { *ArrayRef<EventNode*>::Next() = p; }
-    EventNode*& operator[](int i) { return data[i]; }
-    EventNode* buf[6]; // offset 0xC
-};
-
-struct NodeVec3 : ArrayRef<LevelNode*> {
-    inline NodeVec3(void);  // weak, emitted after use
-    ~NodeVec3(void) {}
-    void Push(LevelNode* p) { *ArrayRef<LevelNode*>::Next() = p; }
-    LevelNode*& operator[](int i) { return data[i]; }
-    LevelNode* buf[3]; // offset 0xC
-};
-
 // What RunEventStart races: the track, the event's index on it, and where the result goes.
 struct CareerRun {
     s32 track;  // offset 0x0
@@ -383,15 +366,15 @@ struct PathScreenBuf {
     // Name unproven: one event node of RedrawNodes.
     static void RedrawEventNode(int i) {
         if (!gChallengePickingEvent) {
-            gChallengeScreen->events[i]->Dim();
-            gChallengeScreen->events[i]->Refresh();
+            (*gChallengeScreen->events.At(i))->Dim();
+            (*gChallengeScreen->events.At(i))->Refresh();
         } else if (i == gChallengeScreen->event) {
-            gChallengeScreen->events[i]->Select();
+            (*gChallengeScreen->events.At(i))->Select();
         } else if (i == gChallengeScreen->level * 2 || i == gChallengeScreen->level * 2 + 1) {
-            gChallengeScreen->events[i]->Open();
-            gChallengeScreen->events[i]->Refresh();
+            (*gChallengeScreen->events.At(i))->Open();
+            (*gChallengeScreen->events.At(i))->Refresh();
         } else {
-            gChallengeScreen->events[i]->Refresh();
+            (*gChallengeScreen->events.At(i))->Refresh();
         }
     }
 
@@ -399,17 +382,17 @@ struct PathScreenBuf {
     static void RedrawLevelNode(int i) {
         if (!gChallengePickingEvent) {
             if (i == gChallengeScreen->level) {
-                gChallengeScreen->levels[i]->Select();
+                (*gChallengeScreen->levels.At(i))->Select();
             } else {
-                gChallengeScreen->levels[i]->Open();
-                gChallengeScreen->levels[i]->Refresh();
+                (*gChallengeScreen->levels.At(i))->Open();
+                (*gChallengeScreen->levels.At(i))->Refresh();
             }
         } else if (i == gChallengeScreen->level) {
-            gChallengeScreen->levels[i]->Select();
-            gChallengeScreen->levels[gChallengeScreen->level]->Focus();
+            (*gChallengeScreen->levels.At(i))->Select();
+            (*gChallengeScreen->levels.At(gChallengeScreen->level))->Focus();
         } else {
-            gChallengeScreen->levels[i]->Dim();
-            gChallengeScreen->levels[i]->Refresh();
+            (*gChallengeScreen->levels.At(i))->Dim();
+            (*gChallengeScreen->levels.At(i))->Refresh();
         }
     }
 
@@ -518,7 +501,7 @@ struct PathScreenBuf {
         if (gChallengePickingEvent) {
             gChallengePickingEvent = 0;
             for (int i = 0; i < gChallengeScreen->numLevels; i++) {
-                gChallengeScreen->levels[i]->Refresh();
+                (*gChallengeScreen->levels.At(i))->Refresh();
             }
             RedrawNodes();
         } else {
@@ -557,15 +540,15 @@ struct PathScreenBuf {
         MenuItem items[] = {
             MenuItem(HideLevels),
             MenuItem(Fade),
-            MenuItem("path_custom_0", levels[0]),
-            MenuItem("path_custom_1", levels[1]),
-            MenuItem("path_custom_2", levels[2]),
-            MenuItem("button_custom_0", events[0]),
-            MenuItem("button_custom_1", events[1]),
-            MenuItem("button_custom_2", events[2]),
-            MenuItem("button_custom_3", events[3]),
-            MenuItem("button_custom_4", events[4]),
-            MenuItem("button_custom_5", events[5]),
+            MenuItem("path_custom_0", *levels.At(0)),
+            MenuItem("path_custom_1", *levels.At(1)),
+            MenuItem("path_custom_2", *levels.At(2)),
+            MenuItem("button_custom_0", *events.At(0)),
+            MenuItem("button_custom_1", *events.At(1)),
+            MenuItem("button_custom_2", *events.At(2)),
+            MenuItem("button_custom_3", *events.At(3)),
+            MenuItem("button_custom_4", *events.At(4)),
+            MenuItem("button_custom_5", *events.At(5)),
             MenuItem("#bar4_top_color", bars.TopArt(), 0),
             MenuItem("#bar4_bot_color", bars.BottomArt(), 0),
             MenuItem(kKeyUp, 0, Prev),
@@ -592,8 +575,8 @@ struct PathScreenBuf {
     s32 numLevels;       // offset 0xC
     s32 arg;             // offset 0x10
     GameSound* sound;        // offset 0x14: "a_levelup.sfx"
-    NodeVec6 events;     // offset 0x18
-    NodeVec3 levels;     // offset 0x3C
+    FixedSimpleArray<EventNode*, 6> events;  // offset 0x18
+    FixedSimpleArray<LevelNode*, 3> levels;  // offset 0x3C
     ChalLevel* lvObjs[3];  // offset 0x54
     void* evObjs[6];       // offset 0x60
 };
@@ -740,18 +723,6 @@ void MenuDoChallengeMode(int arg) {
 }
 
 }  // extern "C"
-
-inline NodeVec3::NodeVec3(void) {
-    data = buf;
-    cap = 3;
-    count = 0;
-}
-
-inline NodeVec6::NodeVec6(void) {
-    data = buf;
-    cap = 6;
-    count = 0;
-}
 
 void EventNode::Enter(void) {}
 

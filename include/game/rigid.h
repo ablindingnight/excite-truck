@@ -54,7 +54,7 @@ public:
     void VelAt(RVec3* out, const RVec3* point);
     void AccelAt(RVec3* out, const RVec3* point);
     void Flush(RVec3* out_force, RVec3* out_torque);
-    void SetState(const RMtx* pose, const RVec3& linear_velocity, const RVec3& angular_velocity);
+    void SetState(const ValMatrix* pose, const RVec3& linear_velocity, const RVec3& angular_velocity);
     void UpdateCell(void);
     const RVec3* Vel(void);  // inline, defined in ball.cpp after its first use (weak copy 0x8017EAFC)
     f32 Mass(void) const { return mass; }

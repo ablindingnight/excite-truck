@@ -6,7 +6,7 @@
 // The view the camera manager fills for one player each frame (0xE0 bytes): pose, projection, viewport rect and
 // what the camera follows.
 struct CamView {
-    PlainValMatrix pose;  // offset 0x0
+    ValMatrix pose;  // offset 0x0
     f32 fov;         // offset 0x30
     f32 tanHalf;     // offset 0x34, tan of half the view angle
     s32 x;           // offset 0x38, viewport rect (split screen)

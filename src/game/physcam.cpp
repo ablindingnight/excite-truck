@@ -2,6 +2,7 @@
 // cam/radius/group/event/fov/shakey/rumble fields, camera region lookup ("find_best_region"),
 // pit-mode checks and the angle/range helpers. Names are guesses apart from the strings.
 // Also the TV camera views. Talks to: cammgr, camstate, namedcam, idealline, ground, res.
+#include "game/valmatrix_mul.h"
 #include "game/matrixutil.h"
 #include <stdio.h>
 
@@ -473,13 +474,10 @@ f32 GetTvCameraFov(TvCamera* tv) {
 
 }  // extern "C"
 
-#include "game/words12.h"
 #include "game/ease.h"
 extern "C" {
 void UpdateChaseCameraUsingPreviousMode(int to, CamRec* cam);
-void TransformPointByMtx(u8* out, const f32* v, const u8* frame);
 extern u8 gTvCamInCar;
-extern f32 gFreeCamPose[12];    // last camera frame
 int SnapToGroundWithHint(s16* h, f32* pos);
 void UpdateCamShake(u8* shake, u32 t, int a);
 void ApplyCamShake(u8* shake, f32* a, f32* b, f32* c);
@@ -615,9 +613,9 @@ void UpdateTvCamera(int mode, CamRec* r) {
                     tv->fov = tv->fovFrom;
                 }
             }
-            r->pose.origin.x = tv->pos.x;
-            r->pose.origin.y = tv->pos.y;
-            r->pose.origin.z = tv->pos.z;
+            r->pose.pos.x = tv->pos.x;
+            r->pose.pos.y = tv->pos.y;
+            r->pose.pos.z = tv->pos.z;
             r->vel.x = 0.0f;
             r->vel.y = 0.0f;
             r->vel.z = 0.0f;
@@ -626,11 +624,11 @@ void UpdateTvCamera(int mode, CamRec* r) {
             }
             if (tv->flags & kTvCamShakey) {
                 UpdateCamShake((u8*)&r->shakeState, GetMilliseconds(), IsPhysicsPaused());
-                ApplyCamShake((u8*)&r->shakeState, (f32*)&r->look_at, (f32*)&r->carFrame.origin, (f32*)&r->carVel);
+                ApplyCamShake((u8*)&r->shakeState, (f32*)&r->look_at, (f32*)&r->carFrame.pos, (f32*)&r->carVel);
             } else {
-                r->look_at.x = r->carFrame.origin.x;
-                r->look_at.y = r->carFrame.origin.y;
-                r->look_at.z = r->carFrame.origin.z;
+                r->look_at.x = r->carFrame.pos.x;
+                r->look_at.y = r->carFrame.pos.y;
+                r->look_at.z = r->carFrame.pos.z;
             }
             if (tv->flags & kTvCamFunkyFov) {
                 UpdateFunkyFov((u8*)&r->funkyFov, GetMilliseconds(), IsPhysicsPaused(), fresh, r->fov);
@@ -693,40 +691,39 @@ void UpdateTvCamera(int mode, CamRec* r) {
             }
             gLastTvCameraType = tv->type;
             if (tv->flags & kTvCamFunkyFov) {
-                CalculateEasedPosition((u8*)&r->funkyFov, (f32*)&r->pose.origin, (f32*)&r->pose.origin, (f32*)&r->pose.basis.z.x, (f32*)&r->look_at);
+                CalculateEasedPosition((u8*)&r->funkyFov, (f32*)&r->pose.pos, (f32*)&r->pose.pos, (f32*)&r->pose.rot.z.x, (f32*)&r->look_at);
             }
             if (tv->flags & kTvCamRumble) {
                 UpdateCameraRumble((u8*)&r->link, IsPhysicsPaused(), (f32*)&r->pose, (u8*)tv, r->car);
             }
             if (tv->flags & kTvCamFocusBlur) {
                 f32 d[3];
-                d[0] = r->carFrame.origin.x - r->pose.origin.x;
-                d[1] = r->carFrame.origin.y - r->pose.origin.y;
-                d[2] = r->carFrame.origin.z - r->pose.origin.z;
-                f32 focus = PSVECDotProduct((const Vec*)d, &r->pose.basis.z);
+                d[0] = r->carFrame.pos.x - r->pose.pos.x;
+                d[1] = r->carFrame.pos.y - r->pose.pos.y;
+                d[2] = r->carFrame.pos.z - r->pose.pos.z;
+                f32 focus = PSVECDotProduct((const Vec*)d, &r->pose.rot.z);
                 focus = gCamFocusDistance < 0.0f ? focus : gCamFocusDistance;
                 r->focus_distance = focus > 5.0f ? focus : 5.0f;
             }
         } else if (idx != -10) {
-            CamPose top;  // looking straight down from 1000 above the car (one 0x30 object in retail)
-            top.origin.x = 0.0f;
-            top.origin.y = 1000.0f;
-            top.origin.z = 0.0f;
-            SetOverheadBasis(top.basis);
-            TransformPointByMtx((u8*)&r->pose.origin, (f32*)&top.origin, (u8*)&r->carFrame);
-            Mat3Mul(&r->pose.basis, &top.basis, &r->carFrame.basis);
-            *(CamPose*)gFreeCamPose = r->pose;
+            ValMatrix top;  // looking straight down from 1000 above the car (one 0x30 object in retail)
+            top.pos.x = 0.0f;
+            top.pos.y = 1000.0f;
+            top.pos.z = 0.0f;
+            SetOverheadBasis(top.rot);
+            MulPose(&r->pose, &top, &r->carFrame);
+            gFreeCamPose = r->pose;
         }
     } else {
-        r->pose.origin.x = 100.041f * ((f32)(int)(0.5f + (50.0f + r->carFrame.origin.x / 100.041f)) - 50.0f);
-        r->pose.origin.z = 100.041f * ((f32)(int)(0.5f + (50.0f + r->carFrame.origin.z / 100.041f)) - 50.0f);
+        r->pose.pos.x = 100.041f * ((f32)(int)(0.5f + (50.0f + r->carFrame.pos.x / 100.041f)) - 50.0f);
+        r->pose.pos.z = 100.041f * ((f32)(int)(0.5f + (50.0f + r->carFrame.pos.z / 100.041f)) - 50.0f);
         ResetGroundHint(&r->camGroundHint);
-        if (!SnapToGroundWithHint(&r->camGroundHint, (f32*)&r->pose.origin)) {
-            r->pose.origin.y = GetGroundHeightWithHint(&r->camGroundHint, r->carFrame.origin.x, r->carFrame.origin.z);
+        if (!SnapToGroundWithHint(&r->camGroundHint, (f32*)&r->pose.pos)) {
+            r->pose.pos.y = GetGroundHeightWithHint(&r->camGroundHint, r->carFrame.pos.x, r->carFrame.pos.z);
         }
-        r->pose.origin.y += 1.5f;
+        r->pose.pos.y += 1.5f;
         UpdateTvZoomCamera(r);
-        *(CamPose*)gFreeCamPose = r->pose;
+        gFreeCamPose = r->pose;
     }
 }
 
@@ -1315,7 +1312,6 @@ void SetPrimaryCameraCycleRequest(int view, u8 requested) {
     }
 }
 
-void TransformPointByMtx(u8* out, const f32* v, const u8* frame);
 void CalculateCameraPoseFromCar(CamRec* p);
 void UpdateCameraFrame(CamRec* p);
 void UpdateChaseCameraForMode(int to, int from, CamRec* cam);
@@ -1329,13 +1325,12 @@ void camera_car(CamRec* camera, int ci) {
     switch (v->type) {
     case 34: {
         camera->pose = camera->carFrame;
-        PlainValMatrix f;
-        f.origin.x = v->off[0];
-        f.origin.y = v->off[1];
-        f.origin.z = v->off[2];
-        SetRotVec(&f.basis, RVec3(DegToRad(v->rot[0]), DegToRad(v->rot[1]), DegToRad(v->rot[2])));
-        TransformPointByMtx((u8*)&camera->pose.origin, (f32*)&f.origin, (u8*)&camera->carFrame);
-        Mat3Mul(&camera->pose.basis, &f.basis, &camera->carFrame.basis);
+        ValMatrix f;
+        f.pos.x = v->off[0];
+        f.pos.y = v->off[1];
+        f.pos.z = v->off[2];
+        SetRotVec(&f.rot, RVec3(DegToRad(v->rot[0]), DegToRad(v->rot[1]), DegToRad(v->rot[2])));
+        MulPose(&camera->pose, &f, &camera->carFrame);
         camera->fov = DegToRad(v->fov);
         break;
     }

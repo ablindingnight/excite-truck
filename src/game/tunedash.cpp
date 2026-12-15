@@ -3,6 +3,7 @@
 // are guesses apart from the file names, element names and messages.
 // Talks to: ovlayout, dashhelper, uidraw, joy.
 #include "game/common.h"
+#include "game/uidraw.h"
 #include "game/kernel.h"
 #include "game/tunedash.h"
 #include "game/mrender.h"
@@ -23,7 +24,6 @@ ILayout* LoadOverlayLayout(const char* name);
 void DrawTextElemDefault(TextElem* item);
 void DrawTextElementf(TextElem* item, const char* fmt, ...);
 void DrawLayoutTextF(ILayout* layout, const char* name, const char* fmt, ...);
-void ResetTransformMatrix(PlainValMatrix* xform);
 void FlushDashDrawing(void);
 }
 
@@ -83,7 +83,7 @@ int DrawTuneDash(void) {
     u32 normal;
     TextElem* n2;
     BoxElem* list;
-    PlainValMatrix cam;
+    ValMatrix cam;
     ResetTransformMatrix(&cam);
     SetRenderCamera(&cam);
     SetupCameraProjection(1.0f, 1000.0f, 1.4396f);
