@@ -761,9 +761,8 @@ void* Mp3ThreadMain(void* arg) {
                                 }
                                 // Partial-sum names unproven.
                                 int shiftedLow;
-                                int shiftedMiddle;
                                 int lowThreeBytes;
-                                shiftedMiddle = gMp3Buffer[p + 5] << 14;
+                                const int shiftedMiddle = gMp3Buffer[p + 5] << 14;
                                 shiftedLow = gMp3Buffer[p + 6] << 7;
                                 const int lowBytes = shiftedMiddle + gMp3Buffer[p + 7];
                                 const int shiftedHigh = gMp3Buffer[p + 4] << 21;
@@ -850,10 +849,10 @@ void* Mp3ThreadMain(void* arg) {
                     }
                 }
                 if (gMp3Decoder) {
-                    s32 channels = info.channels;
+                    const s32 channels = info.channels;
                     gMp3SampleRate = info.sampleRate;
                     gMp3Channels = channels;
-                    s32 pcm = info.pcmBytes;
+                    const s32 pcm = info.pcmBytes;
                     if (gMp3SampleRate != gMp3PlayRate || gMp3Channels != gMp3RingChannels || gMp3FadingOut) {
                         DebugPrint("mp3: waiting for channel to starve");
                         goto starveWaitTest;
@@ -875,7 +874,7 @@ rateWaitTest:
                         OSSleepTicks((s64)(OSMillisecondsToTicks(50)));
                         gMp3FadingOut = 0;
                     }
-                    s32 rp = gMp3ReadPositions[0];
+                    const s32 rp = gMp3ReadPositions[0];
                     int skip;
                     int i;
                     PumpMp3Frames(n, pcm, info, off, pos, errs, done, decoded, rp, skip, i);
