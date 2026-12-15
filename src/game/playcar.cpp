@@ -113,12 +113,12 @@ s32 gHybridDriverCount;
 f32 lbl_8055E51C;
 u8 gDriverWarningShown;
 u8 lbl_8055E521;
-u8 lbl_8055E522;
+u8 gPlayerStuckDetectionEnabled;
 u8 gShowDriverWarnings;
 s32 gRecordedFrameCount;
 u8 gForceAiDriver;
-u8 lbl_8055E529;
-u8 lbl_8055E52A;
+u8 gForcePlayerDriver;
+u8 gDisableLowSpeedSteeringAssist;
 u8 gAirliftEnabled;
 u8 gAirliftHeld;
 
@@ -325,9 +325,9 @@ SpringCar* BuildLocalPlayerCar(void) {
     u8* hyb;
     RaceOpts* prof = GetPhysicsRaceOpts();
     u32 ctl = GetGameMode()->PlayerController();
-    lbl_8055E522 = (prof->type >> 8) & 1;
+    gPlayerStuckDetectionEnabled = (prof->type >> 8) & 1;
     if (prof->type == kEventCrush) {
-        lbl_8055E522 = 0;
+        gPlayerStuckDetectionEnabled = 0;
     }
     if (!ctl) {
         if (prof->type & kEventRaceFlag) {
@@ -603,7 +603,7 @@ static inline void SetV44(Recorder* r, int v) { CurPkt(r)->v44 = v; }
 static inline void SetV48(Recorder* r, int v) { CurPkt(r)->v48 = v; }
 
 extern f32 gPhysicsTime;  // race time
-extern u8 lbl_8055E529;
+extern u8 gForcePlayerDriver;
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
 extern "C" {
@@ -655,7 +655,7 @@ void HybridDriver::v48(void) {
     if (body->airborne) {
         this->rec->PushTiltHistory();
     }
-    if (!lbl_8055E529) {
+    if (!gForcePlayerDriver) {
         bool late = gPhysicsTime - body->f26D8 < 0.4f;
         if (info->mode == 3 || gForceAiDriver || OptPaTest() || late) {
             SwitchActiveDriver(this, ai);
@@ -717,7 +717,7 @@ void HybridDriver::v48(void) {
             f30 = Mph(40.0f) + (dist - kSix * Mph(40.0f));
         }
     }
-    if (IsChalListOpen() || !lbl_8055E522) {
+    if (IsChalListOpen() || !gPlayerStuckDetectionEnabled) {
         f2C = now;
         f34 = 1;
     }
@@ -1099,7 +1099,7 @@ struct RumbleMsg {
 };
 
 extern Proxer* gProxerPtr;
-extern u8 lbl_8055E52A;
+extern u8 gDisableLowSpeedSteeringAssist;
 extern u8 gAirliftEnabled;
 extern u8 gAirliftHeld;
 extern f32 gPhysicsTime;  // race time
@@ -1231,7 +1231,7 @@ void PlayerDriver::vf48(void) {
         air = 0.5f;
     }
     if (gPhysicsFrame - f0C > 10 && (car = body)->f25F4 > 0.9f && fwd < Mph(10.0f) &&
-        car->airborne >= 3 && !lbl_8055E52A) {
+        car->airborne >= 3 && !gDisableLowSpeedSteeringAssist) {
         f32 roll;
         f32 boost;
         f32 m;

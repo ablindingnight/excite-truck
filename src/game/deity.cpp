@@ -148,7 +148,7 @@ s32 gTotalLaps;    // laps
 DeityCar* gDeityProxyList;
 s32 gCenterLineLength;    // centre-line points
 DAI* gDeityAI;
-u8 lbl_8055E690;
+u8 gDeityRaceEvent;
 u8 gAutoStartGreenFlag;
 u8 gUnlimitedLaps;
 s32 gLeaderLap;    // leader lap
@@ -471,7 +471,7 @@ int fn_801B1130(int i) {
     }
     if (!busy) {
         int r = 0;
-        if (!gDeityAI && lbl_8055E690) {
+        if (!gDeityAI && gDeityRaceEvent) {
             r = 1;
         }
         if (!r) {
@@ -570,7 +570,7 @@ void UpdateStuckTimer(DeityCar* c) {
 void DeityCar::Impair(int who) {
     state.impaired = 1;
     state.impairedTime = gPhysicsTime;
-    if (lbl_8055E690) {
+    if (gDeityRaceEvent) {
         fn_801CB6B4(index, who, 2);
     }
 }
@@ -816,7 +816,7 @@ void InitDeity(EventDesc* r) {
     gBridgeTeleportBounds = LoadBoundSet("bridge_teleport.val");
     AddTuneSwitch("Unlimited Laps", &gUnlimitedLaps);
     u32 f = r->type;
-    lbl_8055E690 = (f >> 8) & 1;
+    gDeityRaceEvent = (f >> 8) & 1;
     gAutoStartGreenFlag = (f >> 9) & 1;
     s32 n = *GetPhysicsSeed();
     gDeityCarCount = n;

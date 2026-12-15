@@ -480,7 +480,7 @@ extern const char gBinkErrorStrings[];
 extern s32 gBinkFrameRateNum;     // frame rate override (-1 = none)
 extern s32 gBinkFrameRateDen;
 extern s32 gBinkReadBufferSize;     // read buffer size override (-1 = none)
-extern s32 lbl_80559940;     // reader start argument override (-1 = none)
+extern s32 gBinkReaderStartArgOverride;     // reader start argument override (-1 = none)
 extern s32 gBinkSoundTrackCount;     // number of requested sound tracks
 extern s32 gBinkSoundTrackIds[];   // requested sound track ids
 extern s32 (*gBinkOpenReader)(void *reader, void *name, u32 flags);  // one-shot reader override

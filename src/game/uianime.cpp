@@ -245,7 +245,7 @@ AnimState* gCurrentUiAnimeState;    // current state
 u8 gUiAnimeStarted;            // started
 u8 gPendingUiAnimeReverse;
 u8 gPendingUiAnimeNoParentMatch;
-u8 lbl_8055F0C7;
+u8 gPendingUiAnimeSkipOpen;
 
 
 // The 2D point class (retail weak __ct__4Vec2Fff): a plain ValPoint with an (x, y) constructor. Its arguments are
@@ -328,7 +328,7 @@ void PushUiAnimeState(void) {
         gCurrentUiAnimeState->next = CreateAnimSetState();
         gCurrentUiAnimeState = gCurrentUiAnimeState->next;
     }
-    gCurrentUiAnimeState->flags[0x1F] = lbl_8055F0C7;
+    gCurrentUiAnimeState->flags[0x1F] = gPendingUiAnimeSkipOpen;
     gCurrentUiAnimeState->flags[0x20] = 0;
     gCurrentUiAnimeState->reverse = gPendingUiAnimeReverse || !gPendingUiAnimeNoParentMatch;
     gCurrentUiAnimeState->present = gPendingPresentAnims;
@@ -336,7 +336,7 @@ void PushUiAnimeState(void) {
     gCurrentUiAnimeState->special = gPendingSpecialAnims;
     gPendingUiAnimeReverse = 0;
     gPendingUiAnimeNoParentMatch = 0;
-    lbl_8055F0C7 = 0;
+    gPendingUiAnimeSkipOpen = 0;
     gPendingPresentAnims = 0;
     gPendingUnpresentAnims = 0;
     gPendingSpecialAnims = 0;

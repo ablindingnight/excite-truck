@@ -210,7 +210,7 @@ f32 gAiCarWidth = 100000.0f;
 f32 gAiCarLength = -100000.0f;
 
 s32 gAiDisabledMode;  // what a disabled car does: 0 sleep (crush event), 1 pit. Its only write gives 0 or 1, so the switch's case 2 (restore damage) is unreachable here
-f32 lbl_8055E544;
+f32 gAiMoveoutFactor;
 f32 gAiPassHysteresisMin;
 f32 gAiPassHysteresisMax;
 s32 gLiveAiDriverCount;  // live AI drivers
@@ -808,7 +808,7 @@ void AIDriver::Init(void* carp, void* q) {
         gAiPushoutFactor = GetAiTunable("pushout_factor", 1.0f);
         gAiMinTemperance = GetAiTunable("min_temperance", 0.5f);
         GetAiTunable("moveout_factor", 1.0f);
-        lbl_8055E544 = 1.0f;
+        gAiMoveoutFactor = 1.0f;
         gAiPassHysteresisMin = GetAiTunable("pass_hys_min", 5.0f);
         gAiPassHysteresisMax = GetAiTunable("pass_hys_max", 13.0f);
         gAiMinHangout = GetAiTunable("min_hangout", 0.993f);
@@ -1156,7 +1156,7 @@ f32 GetAiSideOffset(AIDriver* d, f32 t, int steer) {
     d->wander.cur = LerpClamped(d->wander.start, d->wander.tgt, (d->now.time - d->wander.t0) / d->wander.dur);
     f32 k = GetOrbitSideOffset(d->index, &wander);
     d->wander.cur = d->wander.cur + k * (wander - d->wander.cur);
-    f32 slow = lbl_8055E544 * (5.0f * gAiCarWidth * d->tuning.cur.moveout);
+    f32 slow = gAiMoveoutFactor * (5.0f * gAiCarWidth * d->tuning.cur.moveout);
     f32 fast = 1.5f * gAiCarWidth * gAiYellowMoveoutFactor;
     f32 resp = fn_801931EC(t, d->f2CC);
     int calm = d->mode == 0 || d->mode == 3;

@@ -115,7 +115,7 @@ s32 gShadowAlphaColor;
 f32 gProjectionScale;
 u8 gWidescreenDisplay;  // widescreen
 u8 gLetterbox;  // letterbox
-u8 lbl_8055FC8E;
+u8 gUseNarrowScreenMargins;
 u8 gStripDrawOpen;
 s32 gDisplayType;  // display type
 u8 gFullscreenAddWarned;
@@ -653,7 +653,7 @@ int IsWidescreen(void) { return gWidescreenDisplay; }
 
 int IsLetterbox(void) { return gLetterbox; }
 
-int fn_802C9A68(void) { return lbl_8055FC8E; }
+int fn_802C9A68(void) { return gUseNarrowScreenMargins; }
 
 void DrawLetterboxBars(int bars) {
     gIgnoreScreenScale = 1;

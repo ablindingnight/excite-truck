@@ -582,8 +582,8 @@ StreamPlayer *BinkOpen(void *name, u32 flags) {
     } else {
         p->readBufSize = p->maxFrameSize;
     }
-    if ((flags & 0x00400000) && (startArg = lbl_80559940) != -1) {
-        lbl_80559940 = -1;
+    if ((flags & 0x00400000) && (startArg = gBinkReaderStartArgOverride) != -1) {
+        gBinkReaderStartArgOverride = -1;
     } else {
         startArg = 0;
     }
@@ -1094,7 +1094,7 @@ s32 BinkSetSoundOnOff(StreamPlayer *p, s32 arg1) {
 /* .sdata owned by this unit (0x80559938-0x80559948), in address order. */
 s32 gBinkFrameRateNum = -1;
 s32 gBinkReadBufferSize = -1;
-s32 lbl_80559940 = -1;
+s32 gBinkReaderStartArgOverride = -1;
 s32 gBinkSoundTrackCount = 1;
 
 /* .rodata owned by this unit (0x802F6528-0x802F65C0): BinkOpen's error strings. */

@@ -57,7 +57,7 @@ struct LightPart {
     s32 point;         // offset 0xC
 };
 
-LightPart lbl_80332D08[13] = {
+LightPart gDamagePointHelpers[13] = {
     {"left headlight", 2, In(1.0f), 15},
     {"right headlight", 3, In(1.0f), 16},
     {"left taillight", 0, In(1.0f), 17},
@@ -176,7 +176,7 @@ void InitializeCarDamage(CarBody* p, CarDesc* desc) {
     for (int i = 0; i < 16; i++) {
         p->pad1E2C[i] = 0xFF;
     }
-    LightPart* l = lbl_80332D08;
+    LightPart* l = gDamagePointHelpers;
     for (int i = 0; i < 13; i++, l++) {
         u8* const& point = &p->pad1E2C[l->index];
         DFrame* bone = 0;
@@ -862,7 +862,7 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
             sl++;
             t++;
         }
-        l = lbl_80332D08;
+        l = gDamagePointHelpers;
         for (int i = 0; i < 13; i++) {
             int idx = l->index;
             u32 bit = 1 << idx;

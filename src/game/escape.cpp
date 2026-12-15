@@ -52,7 +52,7 @@ void SetPrimaryOnlyFlag(void);
 void ClearSoundPrimaryOnly(void);
 }
 
-static const char* lbl_802FC098[] = {
+static const char* gEscapeMenuTextKeys[] = {
     "Pause:RESUME",
     "Pause:RESTART",
     "Pause:OPTIONS",
@@ -135,7 +135,7 @@ static void DrawEscapeConfirm(void) {
     DrawDashSolidRect(0x7F000000, -428.0f, 241.0f, 855.0f, 482.0f);
     if (gEscapeLayout) {
         const char* choices[2] = {"Generic:YES", "Generic:NO"};
-        DrawLayoutTextF(gEscapeLayout, "confirm_title", "%s", GetLocalizedString(lbl_802FC098[gEscapeMenuItem]));
+        DrawLayoutTextF(gEscapeLayout, "confirm_title", "%s", GetLocalizedString(gEscapeMenuTextKeys[gEscapeMenuItem]));
         DrawLayoutTextF(gEscapeLayout, "confirm_msg", "%s", GetLocalizedString("Pause:CONFIRM"));
         for (i = 0, text = choices; i < 2; i++, text++) {
             SafeSprintf(name, sizeof(name), "item%d_button", i + 1);
@@ -317,7 +317,7 @@ void DrawEscapeMenu(void) {
     }
     if (gEscapeLayout) {
         DrawLayoutTextF(gEscapeLayout, "title", "%s", GetLocalizedString("Pause:TITLE"));
-        for (i = 0, text = lbl_802FC098; i < 4; i++, text++) {
+        for (i = 0, text = gEscapeMenuTextKeys; i < 4; i++, text++) {
             if (IsEscapeMenuItemShown(i)) {
                 SafeSprintf(name, sizeof(name), "item%d_button", i);
                 SafeSprintf(label, sizeof(label), "item%d", i);

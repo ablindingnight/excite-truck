@@ -328,7 +328,7 @@ u8 gScreenshotRunning;    // screenshot running
 u8 gGxAppliedAlphaRef;
 s32 gDynDataUsed;   // dynamic data used
 s32 gDynDataMaxUsed;   // max dynamic data
-s32 lbl_8055FD9C;
+s32 gDynDataUsageAdjustment;
 u8* gDynData;   // dynamic data
 s32 gDynDataFlushStart;
 s32 gDynDataFlushEnd;
@@ -818,7 +818,7 @@ void BeginGxFrame(void) {
     ResetVertexFormatState();
     gGxFrameInProgress = 1;
     gDynDataFlushStart = gDynDataUsed;
-    lbl_8055FD9C = 0;
+    gDynDataUsageAdjustment = 0;
     gGxTexState.dirty = 1;
     gGxLightSet = -1;
     ResetBoneMgr();
@@ -850,7 +850,7 @@ void SetupGraphicsFifo(void) {
 
 void FinishGxFrame(void) {
     DrawHomeMenu();
-    s32 used = gDynDataUsed + lbl_8055FD9C;
+    s32 used = gDynDataUsed + gDynDataUsageAdjustment;
     gDynDataMaxUsed = used > gDynDataMaxUsed ? used : gDynDataMaxUsed;
     ProcessDeformQueues();
     GXFlush();

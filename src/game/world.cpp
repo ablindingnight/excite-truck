@@ -283,7 +283,7 @@ WorldState* gWorld;  // the world being run
 u8 lbl_8055EB08;
 s32 lbl_8055EB0C;
 u8 gWorldRunning;
-u8 lbl_8055EB11;
+u8 gSkipWorldLifecycleHooks;
 u8 gWorldActive;
 f32 gWorldFrameTime;  // frame time
 f32 gLastWorldTime;  // last world time
@@ -393,7 +393,7 @@ void WorldBeginCommon(RaceSetup* s) {
     BeginRaceResults(s);
     KeepSystemAlive();
     BeginPhysicsInit(&s->opts.event, s, &o);
-    if (!lbl_8055EB11) {
+    if (!gSkipWorldLifecycleHooks) {
         OnWorldSetup(s);
     }
     BeginHeightDeforms();
@@ -445,7 +445,7 @@ void WorldBeginCommon(RaceSetup* s) {
 }
 
 void BeginWorld(RaceSetup* s) {
-    lbl_8055EB11 = 0;
+    gSkipWorldLifecycleHooks = 0;
     WorldBeginCommon(s);
 }
 
@@ -493,7 +493,7 @@ void WorldEndCommon(RaceSetup* s) {
     ClearTextureRemaps();
     UnloadTrackGrafForRace();
     ShutdownEfxSystems();
-    if (!lbl_8055EB11) {
+    if (!gSkipWorldLifecycleHooks) {
         OnWorldTeardown(s);
     }
     EndRacingLines();
