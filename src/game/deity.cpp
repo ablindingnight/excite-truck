@@ -183,7 +183,7 @@ void OnDeityCarUpdate(int car, f32 t);
 void RecordFinishPlace(int car, int place);
 void DisableAwardsForCar(int car);
 void EnableAwardsForCar(int car);
-void fn_801CB6B4(int car, int a, int b);
+void AwardsCarCollision(int car, int a, int b);
 void SetRaceState(int a);
 }  // extern "C"
 extern "C" {
@@ -571,7 +571,7 @@ void DeityCar::Impair(int who) {
     state.impaired = 1;
     state.impairedTime = gPhysicsTime;
     if (gDeityRaceEvent) {
-        fn_801CB6B4(index, who, 2);
+        AwardsCarCollision(index, who, 2);
     }
 }
 
@@ -724,7 +724,7 @@ f32 CalculateRankDifference(int a, int b);
 // runs the finish check and, with several players, scales the catch-up boost by how far the leader is ahead.
 void DeityCar::Update(void) {
     f32 now = gPhysicsTime;
-    state.f18 = now - finishTime;
+    state.lap_time = now - finishTime;
     DCar* k = car;
     f32 q[3];
     f32 a = k->ahead;
@@ -1086,7 +1086,7 @@ void DeityCar::Reset(void) {
 
 extern "C" {
 
-void fn_801B2C6C(void) {}
+void DeityEnterPostRace(void) {}
 
 struct DeitySnapCar {
     s32 a0;
@@ -1226,7 +1226,7 @@ f32 GetTimeToGreenFlag(void) {  // until the "green flag!" message, not gGreenFl
 
 s32 GetLeaderLap(void) { return gLeaderLap; }
 
-void fn_801B3084(DCar* a, DCar* b, int c, int d) {
+void NotifyDeityCarContact(DCar* a, DCar* b, int c, int d) {
     if (gDeityAI) {
         gDeityAI->v18(a->car_index, b->car_index, c, d);
     }

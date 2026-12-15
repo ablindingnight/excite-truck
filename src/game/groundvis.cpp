@@ -226,7 +226,7 @@ static inline int MaskLevel(int n) {
 }
 
 
-f32 fn_80203FF0(void);
+f32 GetTerrainPickDistanceBias(void);
 f32 GetViewportAspect(void);
 f32 GetEffectiveFov(void);
 void ResetGMatGeometry(GMat* t);
@@ -268,7 +268,7 @@ static inline int NodeVisible(const Vec* center, f32 radius, f32 k, f32* dist) {
 
 inline s16 GetGroundNodeHalfSize(const GroundNode* n) { return n->size / 2; }
 
-inline u32 fn_802B0124(const FanCell* c) { return (c->bits >> 23) & 1; }
+inline u32 FanCellSkipsGroundObjects(const FanCell* c) { return (c->bits >> 23) & 1; }
 
 inline u32 GetFanCellMaterialIndex(const FanCell* c) { return (c->bits >> 6) & 7; }
 
@@ -346,7 +346,7 @@ static inline void DrawNode(GroundNode* n, FanCell* cell) {
     s32 used = 0;
     GroundList* bag = 0;
     int i;
-    if (!fn_802B0124(cell)) {
+    if (!FanCellSkipsGroundObjects(cell)) {
         s16 bx = n->x - step;
                 s16 by = n->y - step;
                 bag = GetSkagBag(&used, bx, by, step * 2, GetFanCellMaterialIndex(cell));
@@ -725,7 +725,7 @@ void BuildVisibleGround(const ValMatrix* cam) {
     SetGroundCameraQuadrant(&gGroundView.cam);
 
     f32 above = -10.0f + gGroundView.cam.pos.y - GetGroundHeightNoHint(gGroundView.cam.pos.x, gGroundView.cam.pos.z);
-    gGroundDistanceBias = fn_80203FF0() + (MaxF(0.0f, above));
+    gGroundDistanceBias = GetTerrainPickDistanceBias() + (MaxF(0.0f, above));
 
     f32 aspect = GetViewportAspect();
     f32 fov = GetEffectiveFov();
@@ -878,7 +878,7 @@ static inline FanCell* CellAt(const ValVec3* p) {
     return GetFanCell((s16)(x & ~7) + 4, (s16)(z & ~7) + 4, 4);
 }
 
-int fn_802B02C8(const ValVec3* p) {
+int IsPositionOffRoad(const ValVec3* p) {
     if (HasGroundWeightTable()) {
         if (InWorld(p)) {
             return !(CellAt(p)->bits & 0x1000000);

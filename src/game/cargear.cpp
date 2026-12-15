@@ -19,7 +19,7 @@ void* operator new[](size_t size, const char* tag);
 
 struct GearSrc {
     u8 pad0[0x2C];
-    f32 f2C;        // offset 0x2C
+    f32 torque_balance;        // offset 0x2C
     f32 wheel;      // offset 0x30
     s32 count;      // offset 0x34
     f32 ratio[7];   // offset 0x38
@@ -57,10 +57,10 @@ void CarGear::Update(int car) { Fetch(car); }
 void CarGear::Fetch(int car) {
     RaceCarRec* race_car = gCarBodies[car];
     CarElem* e = &gCarElems[car];
-    f28 = ((GearSrc*)&race_car->setupA)->wheel;
-    f24 = (6.2831855f / 60.0f) * Lerp(race_car->wheels[0].radius, race_car->wheels[3].radius, ((GearSrc*)&race_car->setupA)->f2C) / f28;
+    final_drive = ((GearSrc*)&race_car->setupA)->wheel;
+    rpm_to_speed = (6.2831855f / 60.0f) * Lerp(race_car->wheels[0].radius, race_car->wheels[3].radius, ((GearSrc*)&race_car->setupA)->torque_balance) / final_drive;
     GearSrc* src = (GearSrc*)&race_car->setupA;  // the tuned setup (CbSetup)
-    f32 max = e->f30;
+    f32 max = e->redline;
     memset(gears, 0, sizeof(gears));
     count = src->count;
     int i;
@@ -101,8 +101,8 @@ void CarGear::Fetch(int car) {
 }
 
 void CarGear::Clear(int car) {
-    f0 = 0.0f;
-    f4 = 0.0f;
+    drive_ratio = 0.0f;
+    shift_throttle_adjustment = 0.0f;
     sinceShift = 0.0f;
     shiftTime = 0.0f;
     prev = 0;
@@ -114,7 +114,7 @@ void CarGear::Clear(int car) {
 void CarGear::Compute(int car) {
     RaceCarRec* race_car = gCarBodies[car];
     f32 load = race_car->drive_throttle;
-    f4 = 0.0f;
+    shift_throttle_adjustment = 0.0f;
     if (request == -10) {
         if (gear < 1) {
             gear = 1;
@@ -135,8 +135,8 @@ void CarGear::Compute(int car) {
         Gear* cur = &gears[selected_gear - 1];
         f32 hi = race_car->forwardSpeed;
         f32 top = 1.12f * hi;
-        f32 lo = race_car->f25CC;
-        f32 speed = (lo + 0.15f * (top - lo)) / f24;
+        f32 lo = race_car->driven_wheel_speed;
+        f32 speed = (lo + 0.15f * (top - lo)) / rpm_to_speed;
         f32 down = Lerp(cur->down1, cur->down0, load);
         if (selected_gear > 0) {
             if (speed > cur->up) {
@@ -171,16 +171,16 @@ void CarGear::Compute(int car) {
             shiftTime = 0.0f;
             sinceShift = 0.0f;
         } else if (selected_gear > 1 && gear > selected_gear) {
-            f4 = 0.8f;
+            shift_throttle_adjustment = 0.8f;
         } else if (gear < selected_gear && gear != 0) {
-            f4 = -1.0f;
+            shift_throttle_adjustment = -1.0f;
         }
     } else {
         shiftTime = 0.0f;
     }
-    f0 = selected_gear ? f28 * gears[abs(selected_gear) - 1].ratio : 0.0f;
+    drive_ratio = selected_gear ? final_drive * gears[abs(selected_gear) - 1].ratio : 0.0f;
     if (selected_gear < 0) {
-        f0 *= -0.67f;
+        drive_ratio *= -0.67f;
     }
 }
 

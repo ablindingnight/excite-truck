@@ -33,7 +33,7 @@
 // GXVtxDescList: the SDK's.
 
 extern "C" {
-int fn_802DAC64(void);
+int BoneMgrUsesUnskinnedSurfaces(void);
 void SetAlphaPassState(int pass);
 void UpdateGxDrawState(void);
 void ApplyGxTexState(void);
@@ -642,7 +642,7 @@ void DrawShadowVolumeSurf(Surf* s) {
     }
 }
 
-void fn_802D5ACC(Surf* s) {
+void DrawOffsetMatrixSurf(Surf* s) {
     f32 m[3][4];
     GXSetArray((GXAttr)9, (const void*)s->verts, (u8)0xC);
     GXSetArray((GXAttr)0xB, (const void*)s->attr, (u8)2);
@@ -808,7 +808,7 @@ void DrawSurfByFormat(Surf* s) {
         DrawSurfNrmTex(s);
         break;
     case 0xE:
-        if (fn_802DAC64()) {
+        if (BoneMgrUsesUnskinnedSurfaces()) {
             DrawUnskinnedSurfNrmTex(s);
         } else {
             DrawSkinnedSurfNrmTex(s);
@@ -840,7 +840,7 @@ void DrawSurfByFormat(Surf* s) {
         break;
     case 0x10:
     case 0x12:
-        if (fn_802DAC64()) {
+        if (BoneMgrUsesUnskinnedSurfaces()) {
             DrawUnskinnedSurfNrm(s);
         } else {
             DrawSkinnedSurfNrm(s);
@@ -850,7 +850,7 @@ void DrawSurfByFormat(Surf* s) {
         DrawShadowVolumeSurf(s);
         break;
     case 0x14:
-        fn_802D5ACC(s);
+        DrawOffsetMatrixSurf(s);
         break;
     case 0x15:
         DrawMorphSurf(s);
@@ -1205,9 +1205,9 @@ void FixupSurf(Surf* s, u32 base, const char* name) {
     }
 }
 
-void fn_802D6C44(void*) {}
+void drFreeSurface(void*) {}
 
-void fn_802D6C48(void*) {}
+void drBuildSurfaceDisplayList(void*) {}
 
 void SetShadowExtrusion(f32 x) { gShadowExtrusion = x; }
 

@@ -10,7 +10,7 @@ public:
  static void operator delete(void*);
  ValMatrix xf;
  float alpha;
- float unk34;
+ float height_scale;
  float scale;
 };
 typedef char UIContextSize60[sizeof(UIContext)==60?1:-1];

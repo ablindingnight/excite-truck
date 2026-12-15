@@ -49,9 +49,9 @@ public:
         }
         return t;
     }
-    f32 f0;             // offset 0x0
+    f32 engine_torque;             // offset 0x0
     EngineCurve curve;  // offset 0x4
-    f32 f30;            // offset 0x30
+    f32 redline;            // offset 0x30
 };
 
 #endif

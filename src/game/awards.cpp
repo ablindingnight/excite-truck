@@ -145,10 +145,10 @@ struct LayoutObj {
     u8 pad0[0x8];
     f32 speed;   // offset 0x8
     u8 padC[0x49 - 0xC];
-    u8 b49;      // offset 0x49
-    u8 b4A;      // offset 0x4A
-    u8 b4B;      // offset 0x4B
-    u8 b4C;      // offset 0x4C
+    u8 start_requested;      // offset 0x49
+    u8 stop_requested;      // offset 0x4A
+    u8 loop_requested;      // offset 0x4B
+    u8 restart_requested;      // offset 0x4C
     u8 dirty;    // offset 0x4D
 };
 
@@ -202,8 +202,8 @@ struct Results {
 
 static inline void StopSfx(LayoutObj* o) {
     if (o) {
-        o->b4A = 1;
-        o->b4C = 0;
+        o->stop_requested = 1;
+        o->restart_requested = 0;
     }
 }
 
@@ -404,7 +404,7 @@ void RecordAwardRaceTime(int car, int valid, f32 t) {
     PushCarRaceTime(car, valid, t);
 }
 
-void fn_801CB6B4(int, int, int) {
+void AwardsCarCollision(int, int, int) {
     if (Disabled()) {
         return;
     }
@@ -660,30 +660,30 @@ void UpdateRecordAnimation(Results* r, StatsModule* m) {
         if (r->n) {
             LayoutObj* move_sound = r->moveSfx;
             if (move_sound) {
-                move_sound->b4A = 0;
-                move_sound->b4B = 1;
-                move_sound->b49 = 1;
+                move_sound->stop_requested = 0;
+                move_sound->loop_requested = 1;
+                move_sound->start_requested = 1;
             }
             if (gStatsModule->rank < 0 || r->n - 1 <= gStatsModule->rank) {
                 r->anim->PauseAnim(r->animId);
                 move_sound = r->moveSfx;
                 if (move_sound) {
-                    move_sound->b4A = 1;
-                    move_sound->b4C = 0;
+                    move_sound->stop_requested = 1;
+                    move_sound->restart_requested = 0;
                 }
                 if (ranked) {
                     LayoutObj* land = r->landSfx;
                     if (land) {
-                        land->b49 = 1;
-                        land->b4B = 0;
-                        land->b4A = 0;
+                        land->start_requested = 1;
+                        land->loop_requested = 0;
+                        land->stop_requested = 0;
                     }
                 } else {
                     LayoutObj* fail = r->failSfx;
                     if (fail) {
-                        fail->b49 = 1;
-                        fail->b4B = 0;
-                        fail->b4A = 0;
+                        fail->start_requested = 1;
+                        fail->loop_requested = 0;
+                        fail->stop_requested = 0;
                     }
                 }
                 r->state = 2;
@@ -905,9 +905,9 @@ static inline void ShowPopup(StatsModule* m, StatHandler* handler) {
         free->h = handler;
         LayoutObj* fx = m->sfx;
         if (fx) {
-            fx->b49 = 1;
-            fx->b4B = 0;
-            fx->b4A = 0;
+            fx->start_requested = 1;
+            fx->loop_requested = 0;
+            fx->stop_requested = 0;
         }
         *m->q.tail = free;
         m->q.tail = &free->next;

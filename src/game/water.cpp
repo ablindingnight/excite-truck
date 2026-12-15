@@ -59,7 +59,7 @@ int SetFogEnabled(int mode);
 s32 CreateRenderTargetTexture(int w, int h, int unused, int flags);
 void SkyDraw(void);
 void RenderFarTreeBatch(f32 dist);
-WVert* fn_802DD42C(int size);
+WVert* GroundAllocDrawData(int size);
 int GetViewportX(void);
 int GetViewportY(void);
 int GetViewportHeight(void);
@@ -499,7 +499,7 @@ WaterEnvMap::~WaterEnvMap(void) {
 }
 
 
-extern "C" inline void fn_802C0054(Mat3* out, const Mat3* in) { *out = *in; }
+extern "C" inline void CopySkyboxRotation(Mat3* out, const Mat3* in) { *out = *in; }
 
 extern "C" inline void fn_802C00A0(f32* fov) {}
 
@@ -536,7 +536,7 @@ inline void WaterEnvMap::RenderFaces(f32 h, const ValMatrix& m) {
     Perspective ps(0.1f, 2.0f, hf);
     for (i = 0; i < 6; i++) {
         ValMatrix f;
-        fn_802C0054(&f.rot, &k->frames[i].rot);
+        CopySkyboxRotation(&f.rot, &k->frames[i].rot);
         f.pos = m.pos;
         BeginTexturedDrawWithMatrix(k->faces[i], &f);
         mrDrawIndexedColorTriangles(k->quad, 4, k->idx, 6);
@@ -704,7 +704,7 @@ void WaterSystem::Draw(void) {
     f32 tilt = h * cam.rot.z.y;
     f32 far = 0.95f * farZ;
     sx = sx * (f32)sqrt(1.5625);
-    WVert* verts = fn_802DD42C(0x6000);
+    WVert* verts = GroundAllocDrawData(0x6000);
     f32 k;
     f32 vx = WaterCoordinate(GetViewportX());
     f32 vy = WaterCoordinate(GetViewportY());

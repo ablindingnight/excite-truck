@@ -98,7 +98,7 @@ void UpdateBackgroundTasks(u32 time) {
     gBgLastRunTime = time;
 }
 
-void fn_80127C8C(void) {}
+void BgBegin(void) {}
 
 void RegisterBackgroundTask(BgFunc fn, const char* name) {
     bool ok = gBackgroundTasks.count < 10;

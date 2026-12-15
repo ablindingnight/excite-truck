@@ -610,7 +610,7 @@ void ResolveShapeContact(CollShape* shape, CollShape* other_shape, const RVec3* 
         f32 w = 1.0f;
         if (pb && IsCarObj((u8*)pb) && (u32)(other_surface - 0x73) <= 1) {
             int fast = 1;
-            if (!((CarBody*)pb)->f25C8) {
+            if (!((CarBody*)pb)->destroys_trees) {
                 bool big = ((CarBody*)pb)->turboTimeLeft > __float_epsilon[0];
                 if (!big) {
                     fast = 0;
@@ -1201,8 +1201,8 @@ int CollideSphereWithBox(SphereShape* sphere, BoxShape* box, const RVec3* off, c
         n.y = d.y * k;
         n.z = d.z * k;
         if (qb && pb) {
-            u32 qf = box->x1C;
-            u32 pf = sphere->x1C;
+            u32 qf = box->car_friction_flags;
+            u32 pf = sphere->car_friction_flags;
             u32 mask = ((~(qf ^ pf) >> 2 & 1) ? 2 : 0) | 1;
             bool qa = (qf & mask) != 0;
             bool pa = (pf & mask) != 0;
@@ -1937,7 +1937,7 @@ CollShape::CollShape(u32 a, u32 swap) {
         SwapWord(&this->stiff);
         SwapWord(&this->skin);
         SwapWord(&this->surface);
-        SwapWord(&this->x1C);
+        SwapWord(&this->car_friction_flags);
     }
     this->data = (u8*)a;
     this->owner = 0;
@@ -1960,9 +1960,9 @@ SphereShape::SphereShape(u32 a, u32 swap) : CollShape(a, swap) {
     this->world_center.x = 0.0f;
     this->world_center.y = 0.0f;
     this->world_center.z = 0.0f;
-    this->f40.x = 0.0f;
-    this->f40.y = 0.0f;
-    this->f40.z = 0.0f;
+    this->ground_slip.x = 0.0f;
+    this->ground_slip.y = 0.0f;
+    this->ground_slip.z = 0.0f;
     this->water_height = 0.0f;
 }
 
@@ -1983,9 +1983,9 @@ void SphereShape::UpdatePosition(void) {
 
 void SphereShape::Reset(void) {
     this->in_water = 0;
-    this->f40.x = 0.0f;
-    this->f40.y = 0.0f;
-    this->f40.z = 0.0f;
+    this->ground_slip.x = 0.0f;
+    this->ground_slip.y = 0.0f;
+    this->ground_slip.z = 0.0f;
     this->world_center.x = 0.0f;
     this->world_center.y = 0.0f;
     this->world_center.z = 0.0f;
@@ -2028,7 +2028,7 @@ void SphereShape::Collide(u8* other) {
 }
 
 void SphereShape::CollideGround(void) {
-    ResolveSphereGroundCollision(this, &this->world_center.x, &this->f40.x, this->radius); }
+    ResolveSphereGroundCollision(this, &this->world_center.x, &this->ground_slip.x, this->radius); }
 
 int SphereShape::IntersectRay(const RVec3* from, const RVec3* dir, f32* t, RVec3* normal) {
     return IntersectRaySphere((const f32*)from, (const f32*)dir, t, (f32*)normal, &this->world_center.x, this->radius);
@@ -2107,7 +2107,7 @@ void AttachedSphereShape::UpdatePosition(void) {
     t.v[2] -= ownerOffset.z;
     // Apply the attachment lift and the sphere's actual lateral offset.
     t.v[1] += 0.06f + radius + attachmentHeight;
-    t.v[0] += this->f58;
+    t.v[0] += this->attachment_offset_x;
     this->center.Set(t.v[0], t.v[1], t.v[2]);
     if (this->owner) {
         AddCollVolumeOffset((u8*)this->owner, &this->center);
@@ -2171,7 +2171,7 @@ void BoxSphereShape::Reset(void) {
 }
 
 extern f32 gPhysicsTime;  // race time
-extern "C" void fn_801B3B24(u8* p, const RVec3* at, const RVec3* v);
+extern "C" void CollisionSoundWaterEntry(u8* p, const RVec3* at, const RVec3* v);
 
 // A box volume's per-corner slip accumulators.
 struct BoxSlip {
@@ -2198,7 +2198,7 @@ void BoxSphereShape::CollideGround(void) {
         if (surf == 7) {
             if (!this->in_water) {
                 rb->VelAt(&v, &pos);
-                fn_801B3B24(p, &pos, &v);
+                CollisionSoundWaterEntry(p, &pos, &v);
                 this->in_water = 1;
             }
             this->water_height = pos.y;
@@ -2693,7 +2693,7 @@ void SphereGroup::Reset(void) {
 }
 
 void SphereGroup::vf44(u32 v) {
-    this->x1C = v;
+    this->car_friction_flags = v;
     ((CollShape*)this->child)->vf44(v);
     for (int i = 0; i < this->count; i++) {
         this->vols[i]->vf44(v);
@@ -2701,7 +2701,7 @@ void SphereGroup::vf44(u32 v) {
 }
 
 void CollShape::vf44(u32 v) {
-    this->x1C = v; }
+    this->car_friction_flags = v; }
 
 void SphereGroup::SetSurface(int v) {
     this->surface = v;
@@ -2990,14 +2990,14 @@ void OrientedBoxShape::UpdatePosition(void) {
 }
 
 RagdollShape::RagdollShape(const ValMatrix* frame, void* strip, CollVolume* owner, f32 r) : CollShape(frame, owner, 'RAGD', 1.0f, 1.0f) {
-    ((void*&)this->f30) = strip;
+    ((void*&)this->particle_system) = strip;
     SetRagdollShapeParams(this, r, 0, -1);
 }
 
 void SetRagdollShapeParams(RagdollShape* ragdoll, f32 r, u32 a, u32 b) {
     ragdoll->radius = r;
-    ragdoll->f28 = a;
-    ragdoll->f2C = b;
+    ragdoll->first_particle = a;
+    ragdoll->particle_end = b;
 }
 
 void RagdollShape::GetBounds(RVec3* lo, RVec3* hi) const {
@@ -3073,7 +3073,7 @@ void RagdollShape::Collide(u8* other) {
             Shift(&x, &c);
             RVec3 at;
             RVec3 push;
-            PushPSysFromBox((PSys*)this->f30, &x, HalfExtents((BoxShape*)box), vel, spin, this->f28, this->f2C, &at, &push);
+            PushPSysFromBox((PSys*)this->particle_system, &x, HalfExtents((BoxShape*)box), vel, spin, this->first_particle, this->particle_end, &at, &push);
             if (PSVECDotProduct(&push, &push) > 10.0f) {
                 ProcessCollisionResponse(other, 0, at, push, RVec3(0.0f, 1.0f, 0.0f), this->surface);
             }
@@ -3095,13 +3095,13 @@ void RagdollShape::Collide(u8* other) {
                 vel = body->vel;
                 spin = body->avel;
             }
-            PushPSysFromBox((PSys*)this->f30, ((BoxShape*)other)->vf50(), HalfExtents((BoxShape*)other), vel, spin, 0, -1, 0, 0);
+            PushPSysFromBox((PSys*)this->particle_system, ((BoxShape*)other)->vf50(), HalfExtents((BoxShape*)other), vel, spin, 0, -1, 0, 0);
         }
     } else if (((CollShape*)other)->type == 'POLY') {
         s32 n = 0;
         RVec3* pts;
         s32 stride;
-        GetPSysParticles(this->f30, &n, &pts, &stride);
+        GetPSysParticles(this->particle_system, &n, &pts, &stride);
         for (int i = 0; i < n; i++) {
             RVec3 hit;
             f32 depth;
@@ -3489,7 +3489,7 @@ u8* LoadSolFile(const char* name) {
             SwapWord(&((SolGroup*)resource)->items[i]);
             fn_801A47B0((s32*)&((SolGroup*)resource)->items[i], (s32)resource);
         }
-        for (i = 0; i < (s32)((SolGroup*)resource)->unk8; i++) {
+        for (i = 0; i < (s32)((SolGroup*)resource)->index_count; i++) {
             SwapHalf(&((SolGroup*)resource)->index[i]);
         }
         SwapQuadtreeNodeBytes((u8*)((SolGroup*)resource)->nodes, 0);

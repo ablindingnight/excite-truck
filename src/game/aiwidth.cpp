@@ -12,7 +12,7 @@
 
 extern "C" {
 
-void fn_80139044(int*) {}
+void AiWidthBeginRace(int*) {}
 
 f32 GetAiCarHalfLength(void) { return 0.305f + GetLeague(-1)->carLen * 0.5f; }
 

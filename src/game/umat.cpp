@@ -31,8 +31,8 @@ typedef ValueTable* (*TableLoader)(const char* name);
 
 extern "C" {
 void ForgetRoadTexture(s32* tex);
-s32 fn_802B110C(TexLoader f, const char* name);
-void* fn_802B2C34(ModelLoader f, const char* name);
+s32 LoadTextureWithLoader(TexLoader f, const char* name);
+void* LoadModelWithLoader(ModelLoader f, const char* name);
 }
 
 struct UMatTex {
@@ -74,10 +74,10 @@ int IsGlobalParametersNode(ValueNode* node) { return !strcasecmp("global_paramet
 
 int IsUnifiedMaterialSet(ValueNode* node) { return !strcasecmp("unified_material_set", node->GetName()); }
 
-ValueTable* fn_802B561C(TableLoader loader, const char* name);
+ValueTable* LoadTableWithLoader(TableLoader loader, const char* name);
 
 void LoadMaterialTable(const char* name) {
-    ValueTable* table = fn_802B561C(TryLoadValueTable, name);
+    ValueTable* table = LoadTableWithLoader(TryLoadValueTable, name);
     if (table) {
         ValueNode* node;
         gUMatTables.Push(table);
@@ -93,7 +93,7 @@ void LoadMaterialTable(const char* name) {
     }
 }
 
-ValueTable* fn_802B561C(TableLoader loader, const char* name) { return loader(name); }
+ValueTable* LoadTableWithLoader(TableLoader loader, const char* name) { return loader(name); }
 
 void InitUMatFromNode(UMat* material, ValueNode* node) {
     material->name = node->GetValue("name");
@@ -106,10 +106,10 @@ void InitUMatFromNode(UMat* material, ValueNode* node) {
         char key[32];
         SafeSprintf(key, sizeof(key), "road_tex%d", k + 1);
         material->road[k].name = node->GetString(key, def);
-        material->road[k].tex = fn_802B110C(LoadUMatRoadTexture, material->road[k].name);
+        material->road[k].tex = LoadTextureWithLoader(LoadUMatRoadTexture, material->road[k].name);
     }
     const char* sky = node->GetString("sky_model", 0);
-    void* model = sky ? fn_802B2C34(LoadModelInfo, sky) : 0;
+    void* model = sky ? LoadModelWithLoader(LoadModelInfo, sky) : 0;
     if (model) {
         material->sky = GetOrCreateModelInstance(sky, model, 0, 0);
     } else {

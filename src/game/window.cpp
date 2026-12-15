@@ -60,7 +60,7 @@ public:
 
     s32 x;          // offset 0x4
     s32 y;          // offset 0x8
-    s32 fC;         // offset 0xC
+    s32 right;         // offset 0xC
     s32 bottom;     // offset 0x10
     u8 pad14[0x1A - 0x14];
     u8 shown;       // offset 0x1A
@@ -88,7 +88,7 @@ void DeleteUIContext(const Style*);  // UIContext* (uictx.cpp); deletes what Cre
 void FreeStamp(void* p);
 void ReleaseCanvas(void* p);
 void ReleaseImage(void* p);
-void fn_802368B4(s32 style);
+void UiAnimeMarkWidgetStyle(s32 style);
 int FindWidgetAtPosition(Window* win, s32 x, s32 y);
 void UpdateWindowFocus(Window* win, Widget* widget);
 void PlayWindowKeySound(Window* w, int key);
@@ -213,7 +213,7 @@ void OpenWindowWidgets(Window* win) {
     for (int i = 0; i < win->count; i++) {
         win->widgets[i]->Open();
         if (win->fade) {
-            fn_802368B4(StyleOf(win->widgets[i]));
+            UiAnimeMarkWidgetStyle(StyleOf(win->widgets[i]));
         }
     }
     if (win->open) {
@@ -329,7 +329,7 @@ void UpdateWindowPointer(Window* win, s32 x, s32 y) {
     }
 }
 
-void fn_80217834(Window* win, s32 x, s32 y) {
+void ScrollWindowHoverUp(Window* win, s32 x, s32 y) {
     if (win->hover) {
         win->hover->Unk50(x, y);
     }

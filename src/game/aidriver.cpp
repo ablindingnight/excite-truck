@@ -25,13 +25,13 @@
 extern "C" {
 void SetDroneSpeedSettings(void* grid, void* race);
 void CreateProxer(s32 count);
-void fn_80139044(int* p);
+void AiWidthBeginRace(int* p);
 void CalculateCatchupValues(s32 count);
 void InitializeOrbitParameters(s32 count, void* cars, void* extra);
 void OnAiGridSetup(int n);
-void fn_8015F554(void);
+void AiObstaclesBeginRace(void);
 void LoadGradeSchedule(void);
-void fn_80160AE4(void);
+void EndGradeSchedule(void);
 void FreeAiObstacles(void);
 void OnAiRaceDataFreed(void);
 void ClearAiSkillActive(void);
@@ -42,7 +42,7 @@ void ResetOrbit(void);
 void BuildProxer(void);
 void OnAiRaceReset(void);
 void OnAiCarActivated(s32 idx);
-void fn_8013A204(s32 idx);
+void OnAiCarDeactivated(s32 idx);
 void TickCatchup(void);
 void UpdateOrbitPositions(void);
 u8* GetRaceCarRec(int i);
@@ -119,7 +119,7 @@ public:
 };
 
 extern const f32 lbl_80560108;
-extern const f32 lbl_8056010C;
+extern const f32 kGridRowStartDelay;
 extern Proxer* gProxer;  // AI system
 extern u32 gPhysicsFrame;
 
@@ -175,7 +175,7 @@ void InitRaceAi(AIRace* race) {
     DebugPrint("ai: pit_speed = %1.1f mph", gAiPitSpeed / 0.44444445f);
     gAiRttGreenFlagLon = GetAiTunable("rtt_greenflag_lon", GetCenterLineLength() / 2);
     CreateProxer(gRacingCarCount);
-    fn_80139044((int*)GetWorldRaceOpts());
+    AiWidthBeginRace((int*)GetWorldRaceOpts());
     CalculateCatchupValues(gRacingCarCount);
     InitializeOrbitParameters(gRacingCarCount, grid, race->extra);
     for (i = 0; i < grid->count; i++) {
@@ -184,13 +184,13 @@ void InitRaceAi(AIRace* race) {
         }
     }
     OnAiGridSetup(grid->count);
-    fn_8015F554();
+    AiObstaclesBeginRace();
     LoadGradeSchedule();
 }
 
 void FreeAIRaceData(void) {
     int i;
-    fn_80160AE4();
+    EndGradeSchedule();
     FreeAiObstacles();
     OnAiRaceDataFreed();
     ClearAiSkillActive();
@@ -256,7 +256,7 @@ void UpdateAICarStates(void) {
                 gProxer->Update(car_info->idx);
             }
             car_info->active = 0;
-            fn_8013A204(car_info->idx);
+            OnAiCarDeactivated(car_info->idx);
         }
     }
     if (EvaluateBuildQueryCase(-1)) {
@@ -332,7 +332,7 @@ u32 fn_80134D54(void) {
 f32 GetGridStartLeadTime(void) {
     u32 x = fn_80134D54();
     int n = (gRacingCarCount + 1) / 2;
-    return 4.0f + lbl_80560108 * x + n * lbl_8056010C;
+    return 4.0f + lbl_80560108 * x + n * kGridRowStartDelay;
 }
 
 f32 GetDefaultStartLeadTime(void) { return 4.0f; }

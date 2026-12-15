@@ -60,7 +60,7 @@ void ResetMemCardChunks(void) {
     lbl_8055FFC5 = 0;
 }
 
-void fn_802E6B94(void) {}
+void MemCardSystemEndOperation(void) {}
 
 const char* MemCardCookieToString(u32 cookie) {
     gCookieText[4] = 0;

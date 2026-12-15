@@ -128,7 +128,7 @@ public:
     ValMatrix restPose;      // offset 0x1EC
     f32 sleepTime;      // offset 0x21C
     u8 asleep;          // offset 0x220
-    u8 u221;            // offset 0x221
+    u8 hold_rest_pose;            // offset 0x221
     u8 path_driven;            // offset 0x222
     u8 chainArmed;      // offset 0x223
     Obstacle* chain;    // offset 0x224
@@ -308,7 +308,7 @@ void Obstacle::Init(BodyDesc* d) {
     f32 skin;
     ObDesc* const q = (ObDesc*)d;
     RigidBody::Init(d);
-    this->u221 = 0;
+    this->hold_rest_pose = 0;
     this->asleep = 1;
     this->path_driven = 0;
     this->sleepTime = 0.0f;
@@ -358,7 +358,7 @@ void Obstacle::Init(BodyDesc* d) {
     }
     case 7:
         shape = new ("obstacle-post:tube") TubeShape(this, ObFrameOf(this), 437992.1f, 0.8f, q->a, q->b);
-        this->u221 = 1;
+        this->hold_rest_pose = 1;
         corners = 0;
         break;
     case 12: {
@@ -481,13 +481,13 @@ void Obstacle::Init(BodyDesc* d) {
         }
         FreeValueTable(table);
         shape = (CollShape*)new ("polyvol") PolyShape(&mtx, (const PolyPlane*)pl, n, &lo, &hi, k, skin);
-        this->u221 = 1;
+        this->hold_rest_pose = 1;
         corners = 0;
         break;
     }
     case 20: {
         shape = (CollShape*)new ("pmshvol") MeshShape(&mtx, (const char*)&q->a, this);
-        this->u221 = 1;
+        this->hold_rest_pose = 1;
         corners = 0;
         break;
     }
@@ -565,7 +565,7 @@ void Obstacle::Init(BodyDesc* d) {
     if (shape) {
         shape->SetSurface(kind);
         AddShape(shape);
-        this->b1E8 = corners;
+        this->uses_ground_collision = corners;
     }
     for (Corner* c = contacts; c; c = c->next) {
         c->friction = 2.0f;
@@ -639,7 +639,7 @@ void Obstacle::Update(void) {
     if (path_driven) {
         RVec3 lin;
         RVec3 ang;
-        b1E9 = 0;
+        ground_collision_enabled = 0;
         Flush(&lin, &ang);
         return;
     }
@@ -658,7 +658,7 @@ void Obstacle::Update(void) {
             vel.x = 0.0f;
             vel.y = 0.0f;
             vel.z = 0.0f;
-        } else if (!u221) {
+        } else if (!hold_rest_pose) {
             RigidBody::Update();
             vel.x *= 1.0f - 0.01f * 0.016683351f;
             vel.y *= 1.0f - 0.01f * 0.016683351f;
@@ -1023,7 +1023,7 @@ struct FencePose {
 // Copies or blends the frame pose before writing its associated part ID.
 static inline void WriteFencePose(u8* buf, FencePole* pole) {
     f32 f = gPhysicsTickAlpha;
-    FencePose* out = (FencePose*)(buf + pole->a8);
+    FencePose* out = (FencePose*)(buf + pole->draw_state_offset);
     if ((f32)__fabs(f - 1.0f) <= __float_epsilon[0]) {
         out->pose = pole->world;
     } else {
@@ -1163,7 +1163,7 @@ void ApplyJointSpringDamping(Hitch* hitch) {
     d.y = wb.y - wa.y;
     d.z = wb.z - wa.z;
     f32 len = PSVECMag(&d);
-    hitch->f30 = (f32)sqrt(Sq(d.x) + Sq(d.z));
+    hitch->horizontal_length = (f32)sqrt(Sq(d.x) + Sq(d.z));
     f32 stretch = len - hitch->stretch;
     hitch->load = stretch;
     if (len > MinJointLength.value && len < hitch->stretch + hitch->limit) {

@@ -28,7 +28,7 @@ extern "C" {
 void* LoadModelInfo(const char* name);  // load a model
 void ReleaseModelInfo(void* model);
 const char* GetImageRefName(void* image_ref);  // texture name
-s32 fn_802B110C(s32 (*load)(const char*), const char* name);
+s32 LoadTextureWithLoader(s32 (*load)(const char*), const char* name);
 void CalculateBillboardFrame(ValMatrix* billboard_frame);                  // camera facing matrix
 void BeginGroundModelBatch(void* info, s32 tex);
 void DrawGroundModel(void* info, const ValMatrix* xf, f32 scale);
@@ -212,7 +212,7 @@ struct ObjTweak {
 
 extern "C" {
 bool HasChildNode(ValueNode* node, const char* name);
-void* fn_802B2C34(void* (*f)(const char*), const char* a);
+void* LoadModelWithLoader(void* (*f)(const char*), const char* a);
 }
 
 u32 gGroundObjectTriangleCount;  // triangles drawn
@@ -392,14 +392,14 @@ inline ObjModel::ObjModel(ValueNode* source) {
     if (strcasecmp(file, "nul") == 0) {
         model = 0;
     } else {
-        model = fn_802B2C34(LoadModelInfo, file);
+        model = LoadModelWithLoader(LoadModelInfo, file);
         if (model) {
             void* info = ((void**)model)[1];
             const char* tex = GetImageRefName(info);
             void* surf = QueryGroundSurface(info);
             bool ok = false;
             if (surf) {
-                this->tex = fn_802B110C(LoadObjPlaceTexture, tex);
+                this->tex = LoadTextureWithLoader(LoadObjPlaceTexture, tex);
                 if (this->tex == -2) {
                     GamePanic("gobject: Can't find texture %s", tex);
                 }
@@ -436,7 +436,7 @@ ObjectPlacer::ObjectPlacer(ValueNode* node) {
 
 extern "C" {
 
-void* fn_802B2C34(void* (*f)(const char*), const char* a) { return f(a); }
+void* LoadModelWithLoader(void* (*f)(const char*), const char* a) { return f(a); }
 
 bool HasChildNode(ValueNode* node, const char* name) { return node->FindChild(name) != 0; }
 

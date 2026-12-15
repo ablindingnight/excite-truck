@@ -77,7 +77,7 @@ static CamShot gNamedCamTransitions[4];
 static NamedCam gLiveNamedCam;
 static NamedCam gNamedCams[48];
 static CamRec gReturnCamRecords[4];
-static ValMatrix lbl_804A1500[4];
+static ValMatrix gReturnToCarCamFrames[4];
 
 extern f32 gPhysicsTime;
 extern f32 __float_epsilon[];  // FLT_EPSILON
@@ -330,11 +330,11 @@ struct CamOffset {
     f32 fov;
 };
 
-extern const CamOffset lbl_802FA818;
+extern const CamOffset kReturnToCarCamOffset;
 
 
 // Takes over player `slot`'s camera and starts a transition from it to the fixed camera beside the car
-// (lbl_802FA818), keeping the car-relative frame in lbl_804A1500.
+// (kReturnToCarCamOffset), keeping the car-relative frame in gReturnToCarCamFrames.
 void StartReturnToCarCam(int slot) {
     ValMatrix look;
     ValMatrix car;
@@ -382,14 +382,14 @@ void StartReturnToCarCam(int slot) {
     ResetGroundHint(&rec->camGroundHint);
     // The offset is copied whole at its declaration (retail moves all seven words, the fov float included; an
     // assignment to an earlier declaration moves the fov with lfs/stfs). The axis is stored after the position.
-    CamOffset o = lbl_802FA818;
+    CamOffset o = kReturnToCarCamOffset;
     rel.pos.Set(o.pos.x, o.pos.y, o.pos.z);
     f32 scale = src->car->scale;
     rel.pos.x *= scale;
     rel.pos.y *= scale;
     rel.pos.z *= scale;
     SetRotVec(&rel.rot, RVec3(DegToRad(o.rot.x), DegToRad(o.rot.y), DegToRad(o.rot.z)));
-    ValMatrix* frame = &lbl_804A1500[slot];
+    ValMatrix* frame = &gReturnToCarCamFrames[slot];
     CamVec3* framePos = &frame->pos;
     MulPose(frame, &rel, &car);
     inv = look.rot;
@@ -605,4 +605,4 @@ void LoadCameraPose(NamedCam* camera, CamReader* reader, int n) {
 }  // extern "C"
 
 // Named camera offset (.rodata), defined after its user.
-extern const CamOffset lbl_802FA818 = {{-3.2f, 3.5f, 9.1f}, {13.4f, 158.2f, -22.8f}, 42.3f};
+extern const CamOffset kReturnToCarCamOffset = {{-3.2f, 3.5f, 9.1f}, {13.4f, 158.2f, -22.8f}, 42.3f};

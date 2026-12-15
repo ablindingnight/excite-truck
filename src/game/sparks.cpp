@@ -350,7 +350,7 @@ void EmitTerrainChunks(const EfxEntry* car_entry, int n) {
                 continue;
             }
             int r = EfxRandomMod(100);
-            if (w->slip > tc->thresh && r < tc->skid) {
+            if (w->compression > tc->thresh && r < tc->skid) {
                 Vec p = w->world;
                 Vec d;
                 Vec v;
@@ -364,11 +364,11 @@ void EmitTerrainChunks(const EfxEntry* car_entry, int n) {
                 TScale(&v, &car->vel, 0.87f);
                 v.y += 3.0f;
                 TAddS(&v, &v, &car->m.rot.x, w->pos.x > 0.0f ? 1.0f : -1.0f);
-                f32 s = (1.0f / 30.0f) * w->speed;
+                f32 s = (1.0f / 30.0f) * w->angular_speed;
                 v.x = v.x + EfxRandomFloat(-s, s);
                 v.z = v.z + EfxRandomFloat(-s, s);
                 tc->sys->Spawn(&p, &v, car->hint, i);
-            } else if (w->speed > 25.0f && r < tc->rnd) {
+            } else if (w->angular_speed > 25.0f && r < tc->rnd) {
                 Vec p;
                 Vec v;
                 p.x = w->pos.x;
@@ -380,10 +380,10 @@ void EmitTerrainChunks(const EfxEntry* car_entry, int n) {
                 p.z = p.z + car->m.pos.z;
                 TScale(&v, &car->m.rot.z, -1.0f);
                 TAddS(&v, &v, &car->m.rot.y, EfxRandomFloat(0.5f, 1.0f));
-                TScale(&v, &v, w->speed * EfxRandomFloat(0.1f, 0.175f));
+                TScale(&v, &v, w->angular_speed * EfxRandomFloat(0.1f, 0.175f));
                 TAddS(&v, &v, &car->vel, 0.65f);
                 TAddS(&v, &v, &car->m.rot.x, w->pos.x > 0.0f ? 1.0f : -1.0f);
-                f32 s = (1.0f / 30.0f) * w->speed;
+                f32 s = (1.0f / 30.0f) * w->angular_speed;
                 v.x = v.x + EfxRandomFloat(-s, s);
                 v.z = v.z + EfxRandomFloat(-s, s);
                 tc->sys->Spawn(&p, &v, car->hint, i);

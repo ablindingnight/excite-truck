@@ -248,7 +248,7 @@ void BuildObstacleSegmentIndex(IdealFollower* trk) {
     }
 }
 
-void fn_8015F554(void) {}
+void AiObstaclesBeginRace(void) {}
 
 }  // extern "C"
 
@@ -330,7 +330,7 @@ int FillNarrowObstacleGaps(ObstBin* bins, f32 range) {
     return last >= 0;
 }
 
-f32 fn_8015F92C(ObstBin* bins, f32 x) {
+f32 SpreadObstacleDistances(ObstBin* bins, f32 x) {
     const int n = gObstBinsPerCar / 2 + 1;
     f32 m = x;
     for (int i = 0; i < n; i++) {
@@ -519,7 +519,7 @@ static inline void FindGap(RaceCarRec* race_car, void* steer, u8 side, int flatt
         }
     }
     int any = FillNarrowObstacleGaps(bins.bins, range);
-    f32 nearest = fn_8015F92C(bins.bins, range);
+    f32 nearest = SpreadObstacleDistances(bins.bins, range);
     if (any) {
         int center_bin;
         int mid;

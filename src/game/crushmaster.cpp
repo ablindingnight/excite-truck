@@ -879,7 +879,7 @@ inline void CrushMaster::RespawnCarNearPlace(int car, int b) {
         RestoreCarDamage(rec);
         placement.hint = -1;
         ResetGroundHint(&placement.hint);
-        placement.unk3C = 0;
+        placement.line_start_point = 0;
         pos = &rec->mtx.pos;
         placement.place = rec->mtx;
         placement.vel.x = 0.0f;
@@ -971,7 +971,7 @@ inline int CrushMaster::GetStartPosition(Respawn* out, int idx, int c) {
         PlaceCarOnGround(out, p, &d);
         out->mode = 2;
         out->unk48 = 0;
-        out->unk4C = 0;
+        out->ai_settings = 0;
         return 1;
     }
     return 0;

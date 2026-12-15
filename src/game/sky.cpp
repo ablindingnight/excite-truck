@@ -27,7 +27,7 @@ extern "C" {
 int FindJointMatrixByName(s32 inst, const char* name, ValMatrix** out);
 void SetRenderLightDirection(ValVec3* dir);
 void SetSunFlareDirection(ValVec3* dir);
-void* fn_802B2C34(ModelLoader f, const char* name);
+void* LoadModelWithLoader(ModelLoader f, const char* name);
 }
 
 
@@ -76,7 +76,7 @@ void LoadSkyModel(void) {
     gLoadedSkyModel = -1;
     if (ResourceExists("sky.mod")) {
         const char* name = "sky.mod";
-        void* model = fn_802B2C34(LoadModelInfo, name);
+        void* model = LoadModelWithLoader(LoadModelInfo, name);
         gLoadedSkyModel = model ? GetOrCreateModelInstance(name, model, 0, 0) : -1;
     }
     SetCurrentSky(gLoadedSkyModel);

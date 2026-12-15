@@ -63,7 +63,7 @@ struct ViewState {
 };
 
 struct StartOpts {
-    s32 f0;
+    s32 car_count;
 };
 
 struct CarTypeMap {
@@ -94,14 +94,14 @@ namespace {
 struct WheelSlot {
     s32 tag;   // offset 0x0
     s32 size;  // offset 0x4
-    f32 f8;
-    f32 fC;
-    f32 f10;
-    f32 f14;
-    f32 f18;
-    f32 f1C;
-    f32 f20;
-    f32 f24;
+    f32 body_mass;
+    f32 ix;
+    f32 iy;
+    f32 iz;
+    f32 radius;
+    f32 stiffness;
+    f32 stiffness_scale;
+    f32 skin;
 };
 }  // namespace
 
@@ -113,10 +113,10 @@ struct WobHeader {
 struct MutSlot {
     s32 tag;   // offset 0x0
     s32 size;  // offset 0x4
-    f32 f8;
-    f32 fC;
-    f32 f10;
-    f32 f14;
+    f32 body_mass;
+    f32 ix;
+    f32 iy;
+    f32 iz;
 };
 
 // The track walls are shapes.h's BoxShape (wall form).
@@ -153,7 +153,7 @@ void InitEfxSystems(RaceSetup* s);
 void InitFabricManagers(void);
 void InitRaceCameraProjection(s32* ev);
 void SetWorldClearColor(void);
-void fn_801FFB6C(void);
+void DriverModelBegin(void);
 }  // extern "C"
 void WaitForTrackResources(void);
 extern "C" {
@@ -162,10 +162,10 @@ void BeginRacingLines(void);
 void InitRaceAi(RaceSetup* s);
 void InitTrackObjects(RaceSetup* race);
 void OnWorldBegin(RaceSetup* s);
-void fn_801DCE0C(int a);
+void HeightfieldBegin(int a);
 int LoadTrackGrafForRace(RaceSetup* s);
 void LoadEventTable(EventInfo* ev);
-void fn_801FA298(RaceSetup* s);
+void EnsureTrackObjectsLoaded(RaceSetup* s);
 void LoadTrackTrees(void);
 void LoadAllEffects(RaceSetup* s);
 void FinishPhysicsInit(void);
@@ -178,8 +178,8 @@ void InitTerrainChunks(void);
 void fn_8000D878(void);
 void VidInitGlare(int a);
 void fn_802C8218(int a);
-void fn_80203FEC(void);
-void fn_80203FE8(void);
+void TerrainPickBegin(void);
+void TerrainPickEnd(void);
 void FreeTerChunks(void);
 void VidClearGlare(void);
 void ReleaseTrackGrafLists(void);
@@ -190,11 +190,11 @@ void OnWorldEnd(void);
 void FreeFabricManagers(void);
 void ShutdownTrackObjects(void);
 void ShutdownArenaMaster(void);
-void fn_801DCE10(void);
+void HeightfieldEnd(void);
 void EndRaceResults(void);
 void FreeCarInfo(void);
 void ResetSkyAndFog(void);
-void fn_801FFB70(void);
+void DriverModelEnd(void);
 void FreeWheelMods(void);
 void FreeEnvMaps(void);
 void ClearTextureRemaps(void);
@@ -204,8 +204,8 @@ void OnWorldTeardown(RaceSetup* s);
 void EndRacingLines(void);
 void ShutdownPhysics(void);
 void FreeDifficulty(void);
-void fn_801EF184(void);
-void fn_801EA318(void);
+void EventEndWorld(void);
+void CamProjectionEnd(void);
 void EndHeightDeforms(void);
 void FreeArenaBounds(void);
 void FreeTuneDash(void);
@@ -371,7 +371,7 @@ void WorldBeginCommon(RaceSetup* setup) {
     LoadTimerMark("bar", 200.0f);
     ClearEventHandlers();
     memset(&o, 0, sizeof(o));
-    o.f0 = setup->cars.count;
+    o.car_count = setup->cars.count;
     KeepSystemAlive();
     InitializeDifficulty();
     LoadEnvironmentMaps(2);
@@ -388,7 +388,7 @@ void WorldBeginCommon(RaceSetup* setup) {
     InitFabricManagers();
     InitRaceCameraProjection(&setup->opts.event);
     SetWorldClearColor();
-    fn_801FFB6C();
+    DriverModelBegin();
     WaitForTrackResources();
     InitializeArenaMaster(setup);
     BeginRacingLines();
@@ -396,11 +396,11 @@ void WorldBeginCommon(RaceSetup* setup) {
     InitTrackObjects(setup);
     OnWorldBegin(setup);
     LoadTimerMark("load track", 500.0f);
-    fn_801DCE0C(0);
+    HeightfieldBegin(0);
     LoadTrackGrafForRace(setup);
     LoadEventTable(GetEvent(setup->opts.event));
     KeepSystemAlive();
-    fn_801FA298(setup);
+    EnsureTrackObjectsLoaded(setup);
     LoadRaceWalls(setup);
     LoadTrackTrees();
     CreateRaceObjects(setup);
@@ -424,7 +424,7 @@ void WorldBeginCommon(RaceSetup* setup) {
     fn_8000D878();
     VidInitGlare(1);
     fn_802C8218(0);
-    fn_80203FEC();
+    TerrainPickBegin();
     KeepSystemAlive();
     DebugPrint("WorldBeginCommon: %d msec", GetMilliseconds() - t0);
     SetUIActive(1);
@@ -440,7 +440,7 @@ void WorldEndCommon(RaceSetup* setup) {
     int i;
     SetUIActive(0);
     ClearWorldSoundPlayers();
-    fn_80203FE8();
+    TerrainPickEnd();
     FreeTerChunks();
     VidClearGlare();
     LoadTimerBegin("WorldEndCommon", 1, 1, 8500.0f);
@@ -463,7 +463,7 @@ void WorldEndCommon(RaceSetup* setup) {
     LoadTimerMark("del wobject", 100.0f);
     delete[] gWorldAnimObjects;
     gWorldAnimObjects = 0;
-    fn_801DCE10();
+    HeightfieldEnd();
     gAnimObjectCount = 0;
     gWorldObjectCount = 0;
     gWorldUpdated = 0;
@@ -474,7 +474,7 @@ void WorldEndCommon(RaceSetup* setup) {
     EndRaceResults();
     FreeCarInfo();
     ResetSkyAndFog();
-    fn_801FFB70();
+    DriverModelEnd();
     FreeWheelMods();
     FreeEnvMaps();
     ClearTextureRemaps();
@@ -488,8 +488,8 @@ void WorldEndCommon(RaceSetup* setup) {
     ShutdownPhysics();
     FreeDifficulty();
     LoadTimerMark("PhysicsEnd", 500.0f);
-    fn_801EF184();
-    fn_801EA318();
+    EventEndWorld();
+    CamProjectionEnd();
     EndHeightDeforms();
     gWorldRunning = 0;
     FreeArenaBounds();
@@ -508,7 +508,7 @@ f32 GetWorldTime(void) { return gWorld->time; }
 
 f32 GetWorldFrameTime(void) { return gWorldFrameTime; }
 
-s32 fn_801E7E2C(void) { return -1; }
+s32 GetDashboardOverlayTexture(void) { return -1; }
 
 WorldState* GetWorld(void) { return gWorld; }
 
@@ -655,7 +655,7 @@ void DrawWorldView(void) {
         BeginModelQueue();
         DrawWorldObjects();
         DrawAllTexPriorities();
-        fn_802C7AD4();
+        mrDrawFinalPriority();
         DrawOneSidedAnimObjects();
         {
             CarModel** pp = gCarModels;
@@ -934,14 +934,14 @@ void CreateWheelAnim(void) {
     WheelSlot w;
     w.tag = 'WHLP';
     w.size = sizeof(WheelSlot);
-    w.f8 = 60.0f;
-    w.fC = 90.0f;
-    w.f10 = 15.0f;
-    w.f14 = 15.0f;
-    w.f18 = 18.0f;
-    w.f1C = 500.0f;
-    w.f20 = 0.6f;
-    w.f24 = 0.8f;
+    w.body_mass = 60.0f;
+    w.ix = 90.0f;
+    w.iy = 15.0f;
+    w.iz = 15.0f;
+    w.radius = 18.0f;
+    w.stiffness = 500.0f;
+    w.stiffness_scale = 0.6f;
+    w.skin = 0.8f;
     RegisterAnimObj(new ("wheel") WheelAnim((const char*)&w));
 }
 
@@ -964,8 +964,8 @@ void CreateMutableWob(void) {
     MutSlot m;
     m.tag = 'MUTP';
     m.size = sizeof(MutSlot);
-    m.f8 = 100.0f;
-    m.fC = m.f10 = m.f14 = 1000.0f;
+    m.body_mass = 100.0f;
+    m.ix = m.iy = m.iz = 1000.0f;
     RegisterAnimObj(new ("MutableWob") AnimPoint((const char*)&m));
 }
 

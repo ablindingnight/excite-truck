@@ -16,7 +16,7 @@ void AddHeightDeform(f32* out, int fixed, f32 x, f32 z);
 void ApplyHeightDeforms(void);
 }
 
-extern const s16 lbl_80562E28 = -2;  // shared "no hint" value
+extern const s16 kAnimObjectInitialFlags = -2;  // shared "no hint" value
 
 
 extern "C" {
@@ -49,7 +49,7 @@ int ProjectToGroundPlane(const V3* from, const V3* at, V3* outPos, V3* outNormal
 void ResetGroundHint(s16* hint) { *hint = -1; }
 
 
-f32 fn_801E9DD0(s16* hint, f32 x, f32 z) { return GetGroundHeightWithHint(hint, x, z); }
+f32 GroundUpdateHeightHint(s16* hint, f32 x, f32 z) { return GetGroundHeightWithHint(hint, x, z); }
 
 void BeginProfileZone(const char*, const char*) {}
 

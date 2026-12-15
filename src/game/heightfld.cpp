@@ -525,9 +525,9 @@ void FreeTrackHeightfield(void) {
     ResetSurfaceTypes();
 }
 
-void fn_801DCE0C(int fake) { load_ground(fake); }
+void HeightfieldBegin(int fake) { load_ground(fake); }
 
-void fn_801DCE10(void) {}
+void HeightfieldEnd(void) {}
 
 int ProjectToGround(u16* flags, const ValVec3* in, ValVec3* out, ValVec3* normal, s32* mat) {
     if (flags) {

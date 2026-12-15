@@ -38,7 +38,7 @@ struct CarSetup {
     f32 grip;             // offset 0x110
     f32 slip;             // offset 0x114
     f32 loadFactor;       // offset 0x118
-    f32 unk11C;           // offset 0x11C
+    f32 front_brake_bias;           // offset 0x11C
     f32 brake;            // offset 0x120
     f32 speedSteering;    // offset 0x124
     f32 wheelLock;        // offset 0x128

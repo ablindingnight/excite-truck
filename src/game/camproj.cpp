@@ -61,7 +61,7 @@ void ResetCameraProjection(void) {
     SetupCameraProjection(1.0f, 1000.0f, DegToRad(67.5f));
 }
 
-void fn_801EA318(void) {}
+void CamProjectionEnd(void) {}
 
 void InitRaceCameraProjection(s32* event) {
     gRaceCameraProjection.farPlane = 2250.0f;

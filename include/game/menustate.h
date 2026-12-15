@@ -42,10 +42,10 @@ inline IMenuState::~IMenuState(void) {}
 // and of the default slots it inherits. The linker keeps the first copy in link order, which is uiapi's (the table
 // at 0x8033D618 and the functions at 0x802153A0 / 0x80215CA0..); the later units' copies of the TABLE keep their
 // space and stay zero-filled in the DOL (the 0x60 zero block in each of those units' .data).
-// The constructor clears unk14, which is why every derived ctor stores unk14 before its vptr.
+// The constructor clears the widget before each derived constructor stores its vptr.
 class MenuState : public IMenuState {
 public:
-    MenuState(void) { unk14 = 0; }
+    MenuState(void) { widget = 0; }
 protected:
     MenuState(int) {}  // no widget-link clear: InitializedMenuState and StatsPage clear it themselves (overload unproven)
 public:
@@ -78,13 +78,13 @@ public:
     s32 y;      // offset 0x8
     s32 w;      // offset 0xC
     s32 h;      // offset 0x10
-    int unk14;  // offset 0x14
+    int widget;  // offset 0x14
 };
 
 // Initializes the inherited widget link before derived members; class name unproven.
 class __declspec(novtable) InitializedMenuState : public MenuState {
 public:
-    InitializedMenuState(void) : MenuState(0) { unk14 = 0; }
+    InitializedMenuState(void) : MenuState(0) { widget = 0; }
 };
 
 #endif

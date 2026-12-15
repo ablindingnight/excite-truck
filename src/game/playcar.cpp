@@ -89,14 +89,14 @@ void ResetPlayerTires(s32 pad);
 IDriver* GetHybridPlayerDriver(HybridDriver* driver);
 void fn_801B6660(void);
 void SpotterReset(void);
-int fn_801B6668(void);
+int IsSpotterStarted(void);
 void SpotterEnd(void);
 void SpotterBegin(void);
 s32 fn_801293A4(void);
 u8* GetPhysStats(void);
 s32 GetDeityCarLap(s32 car);
-f32 fn_8018AE3C(CarBody* car);
-f32 fn_8018AE4C(CarBody* car);
+f32 GetCarBounceX(CarBody* car);
+f32 GetCarBounceZ(CarBody* car);
 }
 
 void operator delete(void* p);
@@ -307,7 +307,7 @@ public:
     CarBody* body;     // offset 0x34
     RecorderIface* input;    // offset 0x38
     s32 index;         // offset 0x3C
-    f32 f40;           // offset 0x40
+    f32 roughness_rumble;           // offset 0x40
 };
 
 
@@ -386,7 +386,7 @@ HybridDriver::HybridDriver(u32 ai_driver, u32 player_driver) {
     active = 0;
     rec = 0;
     pad = 0x10000;
-    if (!fn_801B6668()) {
+    if (!IsSpotterStarted()) {
         SpotterBegin();
     }
     f32 t = 0.001f * (f32)fn_801293A4();
@@ -466,7 +466,7 @@ struct Recorder : public RecorderIface {
 
 
 HybridDriver::~HybridDriver(void) {
-    if (fn_801B6668()) {
+    if (IsSpotterStarted()) {
         SpotterEnd();
     }
     delete rec;
@@ -486,7 +486,7 @@ Recorder::~Recorder(void) {}
 extern "C" {
 
 void HybridDriver::Init(void* car_, void* q_) {
-    pad = ((CarBody*)car_)->ident.b6C & 3;
+    pad = ((CarBody*)car_)->ident.player_slot_flags & 3;
     Recorder* recorder = new ("repl_di") Recorder(pad);
     rec = recorder;
     player->input = recorder;
@@ -613,7 +613,7 @@ int QuantizeTo4Bits(f32 x, f32 lo, f32 hi);
 void SetPhysicsFrame(s32 frame);
 int IsPlayerDrivingCar(s32 car);
 int IsPlayerActive(s32 car);
-int fn_802B02C8(RVec3* p);
+int IsPositionOffRoad(RVec3* p);
 int IsChalListOpen(void);
 void RespawnArenaCar(s32 car);
 
@@ -655,7 +655,7 @@ void HybridDriver::v48(void) {
         this->rec->PushTiltHistory();
     }
     if (!lbl_8055E529) {
-        bool late = gPhysicsTime - body->f26D8 < 0.4f;
+        bool late = gPhysicsTime - body->placement_time < 0.4f;
         if (info->mode == 3 || gForceAiDriver || OptPaTest() || late) {
             SwitchActiveDriver(this, ai);
         } else if (f25) {
@@ -702,11 +702,11 @@ void HybridDriver::v48(void) {
         car = body;
         stopped = NearZero(car->damage);
         if (stopped) {
-            stopped = now - car->f26D8 >= 5.0f;
+            stopped = now - car->placement_time >= 5.0f;
         }
         if (lap && stopped) {
             can_progress = 0;
-        } else if (moved > kSix * Mph(40.0f) || moved < -500.0f || !stopped || !fn_802B02C8(&car->mtx.pos)) {
+        } else if (moved > kSix * Mph(40.0f) || moved < -500.0f || !stopped || !IsPositionOffRoad(&car->mtx.pos)) {
             progress_distance = dist;
             progress_time = MaxF(progress_time, now);
             can_progress = 1;
@@ -988,7 +988,7 @@ void PlayerDriver::Reset(void) {
         auto_reverse_state = 4;
     }
     last_hit_frame = -1;
-    f40 = 0.0f;
+    roughness_rumble = 0.0f;
 }
 
 // Per-player tires (gPlayerTires).
@@ -1113,7 +1113,7 @@ void SetCarBrake(CarBody* car, f32 brake);
 void SetCarClutchEngagement(CarBody* car, f32 engagement);
 void SetCarHandbrake(CarBody* car, f32 handbrake);
 void RequestCarGear(CarBody* car, int gear);
-void fn_8018ADEC(CarBody* car);
+void RequestCarAutoShift(CarBody* car);
 void SetCarPitchInput(CarBody* car, f32 pitch);
 void SetCarRollInput(CarBody* car, f32 roll);
 f32 fn_8018AE54(CarBody* car);
@@ -1305,9 +1305,9 @@ void PlayerDriver::vf48(void) {
             }
         }
     } else if (autoShift) {
-        if (body->f25CC > 0.0f || GetCarGear(body) > 0 ||
+        if (body->driven_wheel_speed > 0.0f || GetCarGear(body) > 0 ||
             input->Throttle() > 0.5f) {
-            fn_8018ADEC(body);
+            RequestCarAutoShift(body);
         }
     } else {
         RequestCarGear(body, input->Gear());
@@ -1384,8 +1384,8 @@ void PlayerDriver::vf48(void) {
     lim = body->stallTime;
     lim = MinF(1.0f, 10.0f * lim);
     ga = 0.033000004f * rough + lim;
-    f40 = 0.8f * f40 + 0.0039600004f * rough;
-    gb = f40 + 0.2f * MaxF(MinF(1.0f, grip), 0.0f);
+    roughness_rumble = 0.8f * roughness_rumble + 0.0039600004f * rough;
+    gb = roughness_rumble + 0.2f * MaxF(MinF(1.0f, grip), 0.0f);
     fn_8018AE54(body);
     odd = (gPhysicsFrame >> 1) & 1;
     if (!IsPhysicsFrozen() && IsReplayRecording() && !IsChalListOpen() &&
@@ -1397,7 +1397,7 @@ void PlayerDriver::vf48(void) {
         c5 = body;
         fmod(gPhysicsTime, 1.0);
         buzz = (0.25f * ga + 0.25f * gb) * (odd ? kNegOne : 1.0f);
-        input->SetRumbleA(0.0f, fn_8018AE4C(c5) * 0.25f, wob + buzz);
+        input->SetRumbleA(0.0f, GetCarBounceZ(c5) * 0.25f, wob + buzz);
         f32 turn;
         c5 = body;
         str = 1.0f;
@@ -1534,11 +1534,11 @@ void PlayerDriver::Update(void) {
     U32(GetPhysStats(), 0x0) = 0;
     s32 v = GetDeityCarLap(index);
     S32(GetPhysStats(), 0x4) = v;
-    f32 a = body->f25CC;
+    f32 a = body->driven_wheel_speed;
     F32(GetPhysStats(), 0x8) = a;
-    f32 b = fn_8018AE3C(body);
+    f32 b = GetCarBounceX(body);
     F32(GetPhysStats(), 0xC) = b;
-    f32 c = fn_8018AE4C(body);
+    f32 c = GetCarBounceZ(body);
     F32(GetPhysStats(), 0x10) = c;
 }
 
@@ -1549,7 +1549,7 @@ void PlayerDriver::OnImpulse(const RVec3* impulse, RVec3* imp_, int a_, u8* othe
 }
 
 void PlayerDriver::OnPlaced(void) {
-    f40 = 0.0f; }
+    roughness_rumble = 0.0f; }
 
 void PlayerDriver::vf50(void) {}
 

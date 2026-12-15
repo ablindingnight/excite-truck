@@ -227,7 +227,7 @@ public:
     virtual void Slot58(void);                   // inline fn_80229750
     virtual void Slot5C(void);                   // inline fn_80229790
     virtual void Slot7C(void);                   // inline fn_802297D0
-    unsigned char active, unknown255, flag256, flag257;  // 0x254
+    unsigned char active, unknown255, flag256, activate_while_held;  // 0x254
     int (*callback)(void*);      // 0x258
     void* context;               // 0x25C
 };

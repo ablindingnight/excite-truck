@@ -81,7 +81,7 @@ SolFlatten gSolFlatten;
 
 extern "C" {
 
-int fn_801B53E4(CollShape* shape) {
+int IsLinkableStaticBox(CollShape* shape) {
     int r = 0;
     if (shape->type == 'BOX ' && shape->surface == 0x6E) {
         r = 1;
@@ -107,13 +107,13 @@ CollShape* GetStaticCollShape(StaticCollObject* obj) { return obj->shape; }
 
 void LinkTouchingBoxEnds(StaticCollObject* list) {
     for (StaticCollObject* obj = list; obj; obj = obj->next) {
-        if (fn_801B53E4(obj->shape)) {
+        if (IsLinkableStaticBox(obj->shape)) {
             CollShape* shape = GetStaticCollShape(obj);
             RVec3 a0;
             RVec3 b0;
             GetBoxEndsOnGround(obj->shape, &a0, &b0);
             for (StaticCollObject* q = list; q; q = q->next) {
-                if (fn_801B53E4(q->shape)) {
+                if (IsLinkableStaticBox(q->shape)) {
                     CollShape* t = GetStaticCollShape(q);
                     RVec3 a1;
                     RVec3 b1;

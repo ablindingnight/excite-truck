@@ -38,7 +38,7 @@ public:
 
     s32 player;  // offset 0x4
     u8 unk8;     // offset 0x8
-    f32 unkC;    // offset 0xC
+    f32 engine_rpm;    // offset 0xC
     f32 speed;   // offset 0x10
     s32 unk14;   // offset 0x14
     s32 view;    // offset 0x18

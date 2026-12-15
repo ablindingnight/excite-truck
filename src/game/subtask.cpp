@@ -39,7 +39,7 @@ CSubTaskMgr* CreateSubTaskManager(int type) {
 #endif
 }
 
-void fn_8013CA3C(int, int) {}
+void SetCarRival(int, int) {}
 
 }  // extern "C"
 

@@ -18,7 +18,7 @@ struct QuadNode {
 struct SolGroup {
     s32 count;                     // offset 0x0
     StaticCollObject** items;      // offset 0x4
-    u32 unk8;                      // offset 0x8
+    u32 index_count;                      // offset 0x8
     u16* index;                    // offset 0xC
     QuadNode* nodes;               // offset 0x10
     void (*release)(SolGroup* g);  // offset 0x14

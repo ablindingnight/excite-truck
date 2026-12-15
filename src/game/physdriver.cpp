@@ -39,7 +39,7 @@ void InitializeJoyStatus(int a);
 int IsBindingPressed(void* binding);  // button down
 int ControlExists(void* binding);  // button bound
 f32 GetJoystickAxisValue(void* binding);  // button analog value
-int fn_802E85B0(s32 ch);
+int GetControllerInputKind(s32 ch);
 int GetFramesSincePause(void);
 }
 
@@ -115,25 +115,25 @@ inline void PhysDriver::Update(f32 dt) {
     }
     dthr = digThrottle;
     dbrk = digBraking;
-    b342 = 0;
-    b343 = 0;
+    steering_gain_boost = 0;
+    linear_steering = 0;
     {
         s32 c = throttleButton.ch;
         JoyStatus info;
-        if (fn_802E85B0(c) == 4) {
-            b343 = 1;
+        if (GetControllerInputKind(c) == 4) {
+            linear_steering = 1;
             dthr = 0;
             dbrk = 0;
         }
         if (ReadJoyStatus(&info, c)) {
             if (info.info.b & 2) {
-                b343 = 1;
+                linear_steering = 1;
                 dthr = 0;
                 dbrk = 0;
             }
             if (info.info.b & 8) {
-                b342 = 1;
-                b343 = 1;
+                steering_gain_boost = 1;
+                linear_steering = 1;
             }
         }
     }
@@ -168,13 +168,13 @@ inline void PhysDriver::Update(f32 dt) {
         f32 v = -l + r;
         if (b344) {
             steer = ApplyDeadzoneAndOvershoot(v, steerDead, steerOver);
-        } else if (!b343) {
+        } else if (!linear_steering) {
             steer = ApplyDeadzoneAndOvershoot(v, steerDead, steerOver);
             steer = steer * (1.0f + nonlin * AbsFloat(steer) - nonlin);
             steer = steer * (1.0f + nonlin2 * AbsFloat(steer) - nonlin2);
         } else {
             steer = v;
-            if (b342) {
+            if (steering_gain_boost) {
                 steer *= 1.5f;
             }
         }
@@ -608,9 +608,9 @@ inline PhysDriver::PhysDriver(int i) {
     ch = GetPlayerController(i);
     rumble = 0;
     if (AreRivalsEnabled()) {
-        f348 = 0x10;
+        driving_option_section = 0x10;
     } else {
-        f348 = i + 0xC;
+        driving_option_section = i + 0xC;
     }
     option_section = ch + 8;
     f33C = 0.0f;
@@ -654,8 +654,8 @@ inline PhysDriver::PhysDriver(int i) {
     lookBackHeld = 0;
     forced = 0;
     freeShift = 0;
-    b342 = 0;
-    b343 = 0;
+    steering_gain_boost = 0;
+    linear_steering = 0;
     b344 = 0;
     Init();
 }
@@ -682,7 +682,7 @@ void DriverInterface::PushTiltHistory(void) {}
 
 s32 PhysDriver::vf70(void) { return option_section; }
 
-s32 PhysDriver::vf6C(void) { return f348; }
+s32 PhysDriver::vf6C(void) { return driving_option_section; }
 
 void PhysDriver::SetRumbleA(f32 a, f32 b, f32 c) {
     rumA[0] = a;

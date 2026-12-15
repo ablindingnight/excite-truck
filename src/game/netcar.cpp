@@ -107,7 +107,7 @@ f32 CalculatePositionWithAcceleration(f32 p, f32 v, f32 a, f32 t) { return p + v
 
 f32 FramesToSeconds(s32 a, s32 b) { return 0.016683351f * (f32)(a - b); }
 
-f32 fn_801A63C4(s32 a, s32 b) { return 0.0192f * FramesToSeconds(a, b) / 0.016683351f; }
+f32 PacketFrameTime(s32 a, s32 b) { return 0.0192f * FramesToSeconds(a, b) / 0.016683351f; }
 
 RVec3 InterpolatePosition(const RVec3& a, const RVec3& b, const RVec3& t) {
     return RVec3(Lerp(a.x, b.x, t.x), Lerp(a.y, b.y, t.y), Lerp(a.z, b.z, t.z));
@@ -184,7 +184,7 @@ void NetCar::Start(void) {
 
 void NetCar::Update(void) {
     s32 l = link;
-    b1E9 = 0;
+    ground_collision_enabled = 0;
     if (l != lastLink) {
         time = GetMilliseconds();
     }
@@ -238,16 +238,16 @@ static inline double PositionSlope(double t, double t2, f32 p2, double t1, f32 p
 
 void NetCar::Extrapolate(Blend* blend) {
     s32 now = gPhysicsFrame;
-    f32 s = fn_801A63C4(now, ptab[0].frame);
+    f32 s = PacketFrameTime(now, ptab[0].frame);
     RVec3 p;
     RVec3 d;
     p.x = CalculatePositionWithAcceleration(ptab[0].pose.pos.v[0], v[0].x, acc.x, s);
     p.y = CalculatePositionWithAcceleration(ptab[0].pose.pos.v[1], v[0].y, acc.y, s);
     p.z = CalculatePositionWithAcceleration(ptab[0].pose.pos.v[2], v[0].z, acc.z, s);
     {
-        f32 t1 = fn_801A63C4(ptab[1].frame, ptab[2].frame);
-        f32 t0 = fn_801A63C4(ptab[0].frame, ptab[2].frame);
-        f32 tn = fn_801A63C4(now, ptab[2].frame);
+        f32 t1 = PacketFrameTime(ptab[1].frame, ptab[2].frame);
+        f32 t0 = PacketFrameTime(ptab[0].frame, ptab[2].frame);
+        f32 tn = PacketFrameTime(now, ptab[2].frame);
         d.x = PositionSlope(tn, 0.0, ptab[2].pose.pos.v[0], t1, ptab[1].pose.pos.v[0], t0, ptab[0].pose.pos.v[0]);
         d.y = PositionSlope(tn, 0.0, ptab[2].pose.pos.v[1], t1, ptab[1].pose.pos.v[1], t0, ptab[0].pose.pos.v[1]);
         d.z = PositionSlope(tn, 0.0, ptab[2].pose.pos.v[2], t1, ptab[1].pose.pos.v[2], t0, ptab[0].pose.pos.v[2]);
@@ -272,7 +272,7 @@ void NetCar::Snap(void) {
     s.vel.x = 0.0f;
     s.vel.y = 0.0f;
     s.vel.z = 0.0f;
-    s.unk3C = 0;
+    s.line_start_point = 0;
     ResetGroundHint(&s.hint);
     SetState(&s);
     ptab[1] = ptab[2] = ptab[0];
@@ -293,8 +293,8 @@ void NetCar::Snap(void) {
 }
 
 extern "C" f32 InterpolatePacketRotation(Quat* out, const Packet* from_packet, const Packet* to_packet, s32 frame) {
-    f32 d = fn_801A63C4(to_packet->frame, from_packet->frame);
-    f32 k = fn_801A63C4(frame, from_packet->frame) / d;
+    f32 d = PacketFrameTime(to_packet->frame, from_packet->frame);
+    f32 k = PacketFrameTime(frame, from_packet->frame) / d;
     QuatSlerp(out, &from_packet->pose.rot, &to_packet->pose.rot, k);
     return k;
 }

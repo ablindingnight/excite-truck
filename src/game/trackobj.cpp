@@ -378,10 +378,10 @@ void ReleaseModelInfo(void* model);
 void DrawModelMasked(void* model, const ValMatrix* mtx, int a, int mode);
 void DrawModelShadowVolume(void* model, const ValMatrix* frame, int a, f32 alpha);
 void OnObjectPlaced(ObjDesc* d, PlacedObj* o);
-void fn_80204014(void* p, ValueNode* node, ValueNode* props);
+void TerrainPickObjectProps(void* p, ValueNode* node, ValueNode* props);
 extern "C++" Settings* GetRaceEventInfo(void);
-void fn_8020401C(RaceDesc* r);
-void fn_80204020(void);
+void TerrainPickBeginObjects(RaceDesc* r);
+void TerrainPickEndObjects(void);
 int IsTrackObjectsLoaded(void);
 void fn_80204050(void);
 void fn_80203FF8(void);
@@ -397,7 +397,7 @@ int GetMaxStreamedAnims(void);
 void RegisterAnimObj(AnimObj* anim_obj);
 void BeginModelQueue(void);
 void DrawAllTexPriorities(void);
-void fn_802C7AD4(void);
+void mrDrawFinalPriority(void);
 PVec* GetLightDirection(void);
 f32 GetSquaredDistanceToCamera(const PVec* point);
 void* BuildStaticCollisionTable(SolBuilder* b);
@@ -1118,7 +1118,7 @@ void InitTrackObjects(RaceDesc* race) {
     gStreamedAnimCount = 0;
     gAnimObjectProperties = FindObjectPropertiesNode("anim");
     gObstacleSoundProps = FindObjectPropertiesNode(ObstacleSoundKey());
-    fn_8020401C(race);
+    TerrainPickBeginObjects(race);
     RegisterEventHandler(UpdateStaticObjectVisibility, 0xC);
 }
 
@@ -1129,7 +1129,7 @@ void ClearSoundList(EWSound** list);
 
 void ShutdownTrackObjects(void) {
     EventUnInstallHandler(UpdateStaticObjectVisibility);
-    fn_80204020();
+    TerrainPickEndObjects();
     gObstacleSoundProps = 0;
     delete gTrackSolBuilder;
     gTrackSolBuilder = 0;
@@ -1201,7 +1201,7 @@ void ResetTrackObjects(void) {
     }
 }
 
-void fn_801FA298(void*) {
+void EnsureTrackObjectsLoaded(void*) {
     if (!IsTrackObjectsLoaded()) {
         LoadTrackObjects();
     }
@@ -1291,7 +1291,7 @@ void DrawOneSidedAnimObjects(void) {
         }
     }
     DrawAllTexPriorities();
-    fn_802C7AD4();
+    mrDrawFinalPriority();
     SwapCullMode(old);
 }
 
@@ -1319,7 +1319,7 @@ void DrawOneSidedStaticObjects(void) {
         }
     }
     DrawAllTexPriorities();
-    fn_802C7AD4();
+    mrDrawFinalPriority();
     SwapCullMode(old);
 }
 
@@ -1503,7 +1503,7 @@ void ObstacleObjDesc::Draw(const ValMatrix* object_frame) const {
     DrawModelMasked(handle, object_frame, -1, mode);
 }
 
-void ObstacleObjDesc::Props(void* p, PlacedObj* o) { fn_80204014(p, o->node, props); }
+void ObstacleObjDesc::Props(void* p, PlacedObj* o) { TerrainPickObjectProps(p, o->node, props); }
 
 static int FacingNone(const ValMatrix* f);
 static int FacingZ(const ValMatrix* object_frame);
@@ -1800,7 +1800,7 @@ inline void SoundDesc::Create(const PlacedObj* placed_obj) {
 }
 
 
-inline void SoundDesc::Props(void* p, PlacedObj* o) { fn_80204014(p, o->node, gObstacleSoundProps); }
+inline void SoundDesc::Props(void* p, PlacedObj* o) { TerrainPickObjectProps(p, o->node, gObstacleSoundProps); }
 
 inline f32 ObjDesc::vf1C(void) { return 0.0f; }
 

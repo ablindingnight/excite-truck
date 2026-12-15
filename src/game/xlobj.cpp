@@ -36,7 +36,7 @@
 
 
 extern "C" {
-s32 fn_802B110C(s32 (*load)(const char*), const char* name);
+s32 LoadTextureWithLoader(s32 (*load)(const char*), const char* name);
 RVec3* GetLightDirection(void);
 void SortArray(void* base, int num, int size, int (*cmp)(const void*, const void*));  // qsort
 struct XSeg* FindNextIdealLineExtType2(void* line, struct XSeg* prev);
@@ -200,7 +200,7 @@ struct Obj : Item {
 
 extern "C" s32 LoadXLObjTexture(const char* name);
 
-static inline s32 LoadTex(const char* name) { return *name ? fn_802B110C(LoadXLObjTexture, name) : -2; }
+static inline s32 LoadTex(const char* name) { return *name ? LoadTextureWithLoader(LoadXLObjTexture, name) : -2; }
 
 // FillA/FillB are (non-static) inlines defined before Grid: retail's weak strings come out in reverse creation
 // order, FillA ("size", "rot"), FillB ("size"), then Grid's ctor ("tmp"), each function its own "size" (G9).

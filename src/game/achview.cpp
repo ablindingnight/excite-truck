@@ -687,7 +687,7 @@ void NormalizeVec3(ValVec3* v);
 void CalculateVectorCrossProduct(ValVec3* out, const ValVec3* a, const ValVec3* b);
 const ValMatrix* GetCameraMatrix(void);
 inline void LerpVec3(ValVec3* out, const ValVec3* a, const ValVec3* b, f32 t);
-inline f32 fn_8025AD88(const ValVec3* a, const ValVec3* b);
+inline f32 TrophyDotProduct(const ValVec3* a, const ValVec3* b);
 inline void smooth_trophy_view_direction(Mat3* rot, ValVec3* out, const ValVec3* a, const ValVec3* b, f32 t);
 
 }  // extern "C"
@@ -724,8 +724,8 @@ inline void AchievementTrophyModel::Turn(f32 dt) {
     }
     RVec3 side(1.0f, 0.0f, 0.0f);
     RVec3 fwd(0.0f, 0.0f, 1.0f);
-    f32 tilt = AbsFloat(fn_8025AD88(&side, &rot.y));
-    AbsFloat(fn_8025AD88(&rot.y, &fwd));
+    f32 tilt = AbsFloat(TrophyDotProduct(&side, &rot.y));
+    AbsFloat(TrophyDotProduct(&rot.y, &fwd));
     if (tilt > 0.707f) {
         RVec3 a;
         RVec3 b;
@@ -754,7 +754,7 @@ inline void LerpVec3(ValVec3* out, const ValVec3* a, const ValVec3* b, f32 t) {
     SetVec(&out->x, Lerp(a->x, b->x, t), Lerp(a->y, b->y, t), Lerp(a->z, b->z, t));
 }
 
-inline f32 fn_8025AD88(const ValVec3* a, const ValVec3* b) { return PSVECDotProduct(a, b); }
+inline f32 TrophyDotProduct(const ValVec3* a, const ValVec3* b) { return PSVECDotProduct(a, b); }
 
 inline void smooth_trophy_view_direction(Mat3* rot, ValVec3* out, const ValVec3* a, const ValVec3* b, f32 t) {
     f32 s = 4.1f * t;
@@ -777,7 +777,7 @@ ValVec3 gTrophyViewDir;
 
 extern "C" {
 inline const Mat3* fn_8025B134(const Mat3* m);
-inline void fn_8025B0E8(Mat3* d, const Mat3* s);
+inline void CopyTrophyRotation(Mat3* d, const Mat3* s);
 inline f32 GetRangeMidpoint(f32* r);
 void SetScaleMtx33(Mat3* m, f32 x, f32 y, f32 z);
 u32 SetRenderAmbientColor(u32 c);
@@ -797,7 +797,7 @@ void LoadEnvironmentMapTexture(void*);
 inline void AchievementTrophyModel::Place(void) {
     Mat3 scale;
     f32 bounds[6];
-    fn_8025B0E8(&xform.rot, fn_8025B134(&rot));
+    CopyTrophyRotation(&xform.rot, fn_8025B134(&rot));
     const UIContext* ui = GetTopUIContext();
     SetScaleMtx33(&scale, ui->scale, ui->scale, ui->scale);
     Mat3Mul(&xform.rot, &xform.rot, &scale);
@@ -851,7 +851,7 @@ inline f32 GetRangeMidpoint(f32* r) {
     return out;
 }
 
-inline void fn_8025B0E8(Mat3* d, const Mat3* s) { *d = *s; }
+inline void CopyTrophyRotation(Mat3* d, const Mat3* s) { *d = *s; }
 
 inline const Mat3* fn_8025B134(const Mat3* m) { return m; }
 

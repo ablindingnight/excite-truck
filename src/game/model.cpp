@@ -145,8 +145,8 @@ s32 GetTexturePriority2(s32 id);
 void NoteTextureDrawSize(s32 id, f32 dist, f32 scale);
 void DrawSurfWithState(MPrim* p);
 void FixupSurf(MPrim* p, u32 base, const char* name);
-void fn_802D6C44(MPrim* p);
-void fn_802D6C48(MPrim* p);
+void drFreeSurface(MPrim* p);
+void drBuildSurfaceDisplayList(MPrim* p);
 void SetShadowExtrusion(f32 f);
 void SetDrawMirrored(u8 on);
 struct BoneCmd;
@@ -154,9 +154,9 @@ struct BVec;
 BoneCmd* NewBoneVectorCmdWithWords(int start, const BVec* v, int n, int wstart, const u32* w, int wn);
 BoneCmd* NewBoneVectorCmd(int start, const BVec* v, int n);
 BoneCmd* CreateCameraBoneCommand(int start, const ValMatrix* v, int n);
-BoneCmd* fn_802DA918(f32 a, f32 b, f32 c);
+BoneCmd* NewTextureScrollCmd(f32 a, f32 b, f32 c);
 void ApplyBoneCmd(u32 mat);
-void fn_802DABA4(const ValMatrix* frame);
+void SetBillboardBoneVectors(const ValMatrix* frame);
 void drSetWaterWavePeriod(void);
 void drSetWaterWaveAmplitude(void);
 void SetModelClip(u8 clip);
@@ -451,7 +451,7 @@ void ForEachModelPrim(ModelInfo* info, void (*fn)(MPrim*)) {
     }
 }
 
-void fn_802C5E6C(void* res, void* info) { ForEachModelPrim((ModelInfo*)info, fn_802D6C44); }
+void ReleaseModelSurfaces(void* res, void* info) { ForEachModelPrim((ModelInfo*)info, drFreeSurface); }
 
 MExtra* FindExtraByTag(ModelInfo* info, u32 tag);
 
@@ -711,7 +711,7 @@ ModelInfo* LoadModelInfo(const char* name) {
             mrModelFixup(m, name);
         }
         if (first) {
-            ForEachModelPrim(m, fn_802D6C48);
+            ForEachModelPrim(m, drBuildSurfaceDisplayList);
         }
         return m;
     }
@@ -728,7 +728,7 @@ static void ReportModelToggle(const char* name, s32 i, int on) {
     }
 }
 
-void ReleaseModelInfo(ModelInfo* model) { ReleaseResourceWithCallback(model, fn_802C5E6C, model); }
+void ReleaseModelInfo(ModelInfo* model) { ReleaseResourceWithCallback(model, ReleaseModelSurfaces, model); }
 
 void fn_802C6C30(void) {}
 
@@ -819,9 +819,9 @@ s32 GetOrCreateModelInstance(const char* name, ModelInfo* model, s32 inst, const
     return found - gModelNodes.data;
 }
 
-void BuildModelDisplayLists(ModelInfo* model) { ForEachModelPrim(model, fn_802D6C48); }
+void BuildModelDisplayLists(ModelInfo* model) { ForEachModelPrim(model, drBuildSurfaceDisplayList); }
 
-void FreeModelPrims(ModelInfo* model) { ForEachModelPrim(model, fn_802D6C44); }
+void FreeModelPrims(ModelInfo* model) { ForEachModelPrim(model, drFreeSurface); }
 
 s32 mrModelLoad(const char* name, s32 inst, const char* prefix) {
     if (!IsOutsideScene()) {
@@ -870,7 +870,7 @@ void DrawModelMasked(s32 i, const ValMatrix* mtx, u32 mat, u32 mask) {
     }
 }
 
-void fn_802C729C(s32 i, f32 range) {
+void mrDrawModelLightRange(s32 i, f32 range) {
     ModelInfo* info;
     MSphere* sp;
     int e;
@@ -935,7 +935,7 @@ void DrawModelWithTexture(s32 i, const ValMatrix* frame, s32 tex) {
     }
 }
 
-void mrSetBillboardBoneVectors(const ValMatrix* frame) { fn_802DABA4(frame); }
+void mrSetBillboardBoneVectors(const ValMatrix* frame) { SetBillboardBoneVectors(frame); }
 
 void UseLightSetForFrame(const ValMatrix* frame) { UseGxLightSet(AddLightSet(frame)); }
 
@@ -985,7 +985,7 @@ BoneCmd* mrCreateBoneVectorCommand(int start, const BVec* bone_vectors, int n) {
 
 BoneCmd* NewBoneFrameCmd(int start, const ValMatrix* bone_frames, int n) { return CreateCameraBoneCommand(start, bone_frames, n); }
 
-BoneCmd* fn_802C7A3C(f32 a, f32 b, f32 c) { return fn_802DA918(a, b, c); }
+BoneCmd* mrCreateTextureScrollCommand(f32 a, f32 b, f32 c) { return NewTextureScrollCmd(a, b, c); }
 
 BoneCmd* mrCreateBoneVectorWordCommand(int start, const BVec* bone_vectors, int n, int wstart, const u32* words, int word_count) { return NewBoneVectorCmdWithWords(start, bone_vectors, n, wstart, words, word_count); }
 
@@ -1009,7 +1009,7 @@ void DrawModelPriority(int pri) {
     }
 }
 
-void fn_802C7AD4(void) { DrawModelPriority(9); }
+void mrDrawFinalPriority(void) { DrawModelPriority(9); }
 
 void SetModelMirrored(u8 on) { SetDrawMirrored(on); }
 
@@ -1038,7 +1038,7 @@ void DrawModelShadowVolume(s32 i, const ValMatrix* frame, u32 mask, f32 t) {
 
 
 void mrDrawScrollingModelInRange(s32 i, const ValMatrix* frame, s32 cull_mode, f32 a, f32 b, f32 range) {
-    u32 mat = (u32)fn_802C7A3C(a, b, range);
+    u32 mat = (u32)mrCreateTextureScrollCommand(a, b, range);
     s32 saved = SwapCullMode(cull_mode);
     u32 old = gModelElementMask;
     gModelElementMask = 8;

@@ -376,7 +376,7 @@ void PanelVol::Init(BodyDesc* d) {
     RVec3 c(0.0f, 0.0f, 0.0f);
     CollShape* shape = new (PanelAllocTag<PanelVol>::text) RagdollShape(&mtx, strip, this, PanelShapeRadius());
     AddShape(shape);
-    b1E8 = 0;
+    uses_ground_collision = 0;
 }
 
 namespace {
@@ -465,10 +465,10 @@ void PanelVol::Update(void) {
 
 
 void PanelVol::FillDrawState(u8* buf) {
-    PanelPose* out = (PanelPose*)(buf + a8);
+    PanelPose* out = (PanelPose*)(buf + draw_state_offset);
     InterpolateDrawPose(out->mtx, prev, world, gPhysicsTickAlpha);
     out->hint = hint[0];
-    PanelPose* q = (PanelPose*)(buf + a8);
+    PanelPose* q = (PanelPose*)(buf + draw_state_offset);
     q->model = model;
     q->part = part;
     q->car = car;

@@ -24,7 +24,7 @@ struct Hitch {
     f32 limit;          // offset 0x24
     f32 stretch;        // offset 0x28: rest length
     f32 load;           // offset 0x2C
-    f32 f30;            // offset 0x30
+    f32 horizontal_length;            // offset 0x30
     CollVolume* owner;  // offset 0x34
 };
 

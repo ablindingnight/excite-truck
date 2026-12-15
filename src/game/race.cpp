@@ -19,7 +19,7 @@
 extern "C" {
 void qsort(void* base, size_t num, size_t size, int (*cmp)(const void*, const void*));
 void ResetTiresAndTweaks(void);
-void fn_80279488(void);
+void CarTypeEnd(void);
 }
 
 struct EventType {
@@ -45,7 +45,7 @@ struct TrackList {
 
 struct Unk_8000822C {
     s32 id;     // offset 0x0
-    s32 unk4;   // offset 0x4
+    s32 event_type;   // offset 0x4
     s32 unk8;   // offset 0x8
     s32 unkC;   // offset 0xC
     u32 flags;  // offset 0x10
@@ -100,7 +100,7 @@ void RaceInit(void) {
 
 void RaceShutdown(void) {
     UnloadEves();
-    fn_80279488();
+    CarTypeEnd();
     FreeTracks();
 }
 
@@ -188,7 +188,7 @@ extern "C" s32 GetEventLaps(Unk_8000822C* obj) {
 
 extern "C" void ClearEventRef(Unk_8000822C* obj) {
     obj->id = -1;
-    obj->unk4 = 0;
+    obj->event_type = 0;
     obj->flags = 0;
     obj->unkC = 0;
     obj->unk8 = 0;
@@ -198,7 +198,7 @@ extern "C" void SetEventRefFromId(Unk_8000822C* obj, s32 id) {
     ClearEventRef(obj);
     EventInfo* src = GetEvent(id);
     obj->id = src->id;
-    obj->unk4 = src->type;
+    obj->event_type = src->type;
 }
 
 // Twelve separate statics, not an array: MWCC then pools their .bss addresses off one base

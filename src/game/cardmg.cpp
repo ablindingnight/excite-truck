@@ -104,9 +104,9 @@ void ComposeFrameTransform(ValMatrix* resultFrame, const ValMatrix* parentFrame,
     resultFrame->pos.z = resultFrame->pos.z - tempVector[2];
 }
 
-void fn_8018C50C(void) {}
+void CarDamageBegin(void) {}
 
-void fn_8018C510(void) {}
+void CarDamageEnd(void) {}
 
 
 // Index of the damage point nearest to pos (entry 0 is skipped).
@@ -130,7 +130,7 @@ int FindNearestDamagePoint(CarBody* car, const f32* pos) {
 extern "C" {
 int FindJointMatrixByName(s32 model, const char* name, ValMatrix** bone);
 void CopyCarStateBlock(const CarStateBlock* block, CarState* out);
-void fn_80279CD8(CarState* s);
+void CarStateReset(CarState* s);
 }
 
 extern "C" {
@@ -158,10 +158,10 @@ void InitializeCarDamage(CarBody* car, CarDesc* desc) {
     }
     car->nPoints = car->layout->numBones;
     car->damage_factor = Lb(4000.0f) / Lb(desc->mass);
-    if (car->f314 >= -0.0001f) {
-        car->damage_factor = car->damage_factor * car->f314;
+    if (car->damage_tweak >= -0.0001f) {
+        car->damage_factor = car->damage_factor * car->damage_tweak;
     } else {
-        car->damage_factor = (f32)__fabs(car->f314);
+        car->damage_factor = (f32)__fabs(car->damage_tweak);
     }
     if (car->car_type == kCarPlayer) {
         ValueNode* node = GetEvent(GetPhysicsRaceOpts()->event)->node;
@@ -171,7 +171,7 @@ void InitializeCarDamage(CarBody* car, CarDesc* desc) {
     if (car->state_block) {
         CopyCarStateBlock(car->state_block, &car->state);
     } else {
-        fn_80279CD8(&car->state);
+        CarStateReset(&car->state);
     }
     car->saved = car->state;
     for (int i = 0; i < 16; i++) {
@@ -403,7 +403,7 @@ void UpdateCarDamageModel(CarBody* car, CarDrawState* draw_state) {
             draw_state->dents[i] = v;
         }
     }
-    draw_state->model_flags |= car->f1E40;
+    draw_state->model_flags |= car->damage_model_flags;
     ListDamageParts(car, draw_state);
 }
 
@@ -547,11 +547,11 @@ void CrashCar(CarBody* car) {
     car->engineHeat = 0.0f;
     car->driveBoostActive = 0;
     car->usingBoost = 0;
-    car->f2638 = 0;
-    car->f2644 = 0;
-    car->f2630 = 0.0f;
-    car->f262C = 0.0f;
-    car->f2628 = 0.0f;
+    car->air_spin_direction = 0;
+    car->air_spin_count = 0;
+    car->spin_buttons_release_time = 0.0f;
+    car->spin_right_input_time = 0.0f;
+    car->spin_left_input_time = 0.0f;
 }
 
 // A vector as the collision code passes it around (copied word by word).
@@ -582,13 +582,13 @@ int ShedPanel(RigidBody* car, u32 mask, ValVec3* center, ValVec3* lo, ValVec3* h
 f32 gImpactDamageMultiplier = 4.0f;  // kind 0x73 hits only
 int CanCarBeDamaged(u8* car);
 u8* GetRaceCarRec(s32 car);
-void fn_8018A174(u8* car);
+void StartCarSpinout(u8* car);
 void NotifyCarsCollided(s32 car, s32 by);
 void DetachWheelFromCar(CarBody* car, int wheel_index);
 
 static inline int Boosting(const u8* car) { return ((const CarBody*)car)->turboTimeLeft > __float_epsilon[0]; }
 // The delay is a variable: its constant is created on its own (FACTS 17:10), before the time read.
-static inline int HitTooSoon(const u8* car) { f32 k = 3.0f; return gPhysicsTime < k + ((const CarBody*)car)->f26D8; }
+static inline int HitTooSoon(const u8* car) { f32 k = 3.0f; return gPhysicsTime < k + ((const CarBody*)car)->placement_time; }
 
 /* Helper name unproven: a car's speed field read through one accessor for both cars. */
 static inline f32 CarSpeed(const u8* c) { return ((CarBody*)c)->speed; }
@@ -688,7 +688,7 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
         }
     }
     if (kind == 0x73) {
-        int fast = ((CarBody*)p)->f25C8 || Boosting(p);
+        int fast = ((CarBody*)p)->destroys_trees || Boosting(p);
         if (fast) {
             return;
         }
@@ -729,7 +729,7 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
             if (((CarBody*)p)->car_type != kCarPlayer && !Boosting(p)) {
                 if (Boosting(GetRaceCarRec(other)) || hm > 15000.0f) {
                     if (CarSpeed(GetRaceCarRec(other)) > CarSpeed(p)) {
-                        fn_8018A174(p);
+                        StartCarSpinout(p);
                     }
                 }
             }
@@ -842,7 +842,7 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
                 if (PSVECDotProduct(g, g) > point_helper->radius * point_helper->radius) {
                     ((u32&)((CarBody*)p)->broken_parts) |= bit;
                     if (point_helper->point > 0) {
-                        ((u32&)((CarBody*)p)->f1E40) |= 1 << point_helper->point;
+                        ((u32&)((CarBody*)p)->damage_model_flags) |= 1 << point_helper->point;
                     }
                     if (idx >= 2 && idx <= 7) {
                         DentPoint* q = (DentPoint*)((u8*&)((CarBody*)p)->layout) + p[0x1E2C + idx];
@@ -1098,24 +1098,24 @@ void BreakOffDetachedParts(CarBody* car) {
 // The base registers the real tag; the same initializer fills computed angles.
 // Addressable damage angles occur here in the retail constant pool; original names unproven.
 // PROVISIONAL: the initializer type and local pointer ownership are reconstructed.
-extern const f32 lbl_80562058 = -40.0f * 0.017453292f;
-extern const f32 lbl_8056205C = 40.0f * 0.017453292f;
-extern const f32 lbl_80562060 = 70.0f * 0.017453292f;
-extern const f32 lbl_80562064 = -70.0f * 0.017453292f;
+extern const f32 kHoodHingeDamageAngle = -40.0f * 0.017453292f;
+extern const f32 kDecklidHingeDamageAngle = 40.0f * 0.017453292f;
+extern const f32 kLeftMirrorDamageAngle = 70.0f * 0.017453292f;
+extern const f32 kRightMirrorDamageAngle = -70.0f * 0.017453292f;
 class CarDamageModuleTag : public ModuleTag {
 public:
     CarDamageModuleTag() {
-        const f32* leftHinge = &lbl_80562058;
-        const f32* rightHinge = &lbl_8056205C;
-        const f32* leftDoor = &lbl_80562060;
-        const f32* rightDoor = &lbl_80562064;
+        const f32* leftHinge = &kHoodHingeDamageAngle;
+        const f32* rightHinge = &kDecklidHingeDamageAngle;
+        const f32* leftDoor = &kLeftMirrorDamageAngle;
+        const f32* rightDoor = &kRightMirrorDamageAngle;
         gDamageParts[0].axis.x = *leftHinge;
         gDamageParts[1].axis.x = *rightHinge;
         gDamageParts[8].axis.y = *leftDoor;
         gDamageParts[9].axis.y = *rightDoor;
     }
 };
-CarDamageModuleTag lbl_8055E500;
+CarDamageModuleTag gCarDamageModuleTag;
 
 // The race-start lead time (seconds). Defined here, read by racing (RacingOverlay::ChooseCamera): retail keeps it as the
 // last entry of this unit's .sdata2 and racing loads it from here. Name unproven (ours).

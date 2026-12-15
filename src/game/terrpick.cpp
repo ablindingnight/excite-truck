@@ -25,19 +25,19 @@ extern f32 gProjectionScale;  // projection scale
 extern "C" {
 
 f32 GetRaceWallTextureHeight(void) { return 16.0f; }
-void fn_80203FE8(void) {}
-void fn_80203FEC(void) {}
-f32 fn_80203FF0(void) { return 0.0f; }
+void TerrainPickEnd(void) {}
+void TerrainPickBegin(void) {}
+f32 GetTerrainPickDistanceBias(void) { return 0.0f; }
 void fn_80203FF8(void) {}
 void TerrEditModeEnter(void) {}
 void TerrEditModeLeave(void) {}
 void TerrEditModeUpdate(void) {}
 void TerrEditModeDraw(void) {}
 int TerrEditModeKey(int) { return 0; }
-void fn_80204014(void*, void*, void*) {}
+void TerrainPickObjectProps(void*, void*, void*) {}
 void OnObjectPlaced(void*, void*) {}
-void fn_8020401C(void*) {}
-void fn_80204020(void) {}
+void TerrainPickBeginObjects(void*) {}
+void TerrainPickEndObjects(void) {}
 int IsTerrainEditMode(void) { return 0; }
 int IsTrackObjectsLoaded(void) { return 0; }
 }  // extern "C"
@@ -47,9 +47,9 @@ void ObjDesc::Draw(const ValMatrix* f) const {}
 
 extern "C" {
 int AreTreesEnabled(void) { return 1; }
-void fn_80204044(s32, f32, f32) {}
-void fn_80204048(void*, void*) {}
-void fn_8020404C(void) {}
+void TerrainExcavateCell(s32, f32, f32) {}
+void TerrainExcavateBegin(void*, void*) {}
+void TerrainExcavateEnd(void) {}
 void fn_80204050(void) {}
 
 // Finds the terrain under screen point (sx, sy); returns 0 when there is none.

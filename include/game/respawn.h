@@ -8,7 +8,7 @@
 struct CarPlace {  /* Helper name unproven */
     ValMatrix place;       // offset 0x0
     ValVec3 vel;      // offset 0x30
-    s32 unk3C;        // offset 0x3C
+    s32 line_start_point;        // offset 0x3C
     s16 hint;         // offset 0x40
 };
 
@@ -16,7 +16,7 @@ struct CarPlace {  /* Helper name unproven */
 struct Respawn : CarPlace {
     s32 mode;   // offset 0x44
     s32 unk48;  // offset 0x48
-    s32 unk4C;  // offset 0x4C
+    s32 ai_settings;  // offset 0x4C
 };
 
 #endif

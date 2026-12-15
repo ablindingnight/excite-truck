@@ -89,8 +89,8 @@ void drReloadEnvMap(void);
 void SetupTevSwapModes(void);
 void ConfigureTextureStage0(void);
 void ResetTevSwap0(void);
-void fn_802E09EC(void);
-void fn_802E0B68(void);
+void SetupTevEnvMapModulation(void);
+void ResetTevEnvMapModulation(void);
 void SetupTevEnvA(void);
 void ResetTevSwap01(void);
 void SetupTextureAndTevStages(void);
@@ -358,7 +358,7 @@ void ResetGxIndirectStages(void);
 void ResetVisTests(void);
 void AssertNoActiveVisibilityTests(void);
 void WriteScreenshotTile(s32 fd, int x, int y, int w, int h);
-void fn_802D09E4(void);
+void gxEndScreenshot(void);
 void ResetGraphicsState(void);
 void SetGxRenderFlags(u32 flags);
 void SetBlendMode(u16 blend);
@@ -1143,7 +1143,7 @@ void WriteTgaHeader(s32 fd, int w, int h) {
     WriteFileData(fd, hdr, 0x12);
 }
 
-void fn_802D09E4(void) {}
+void gxEndScreenshot(void) {}
 
 int gScreenshotFile = -1;  // screenshot file
 
@@ -1153,7 +1153,7 @@ void TakeGxScreenshot(void) {
     }
     if (gScreenshotTile < 0) {
         gScreenshotRunning = 0;
-        fn_802D09E4();
+        gxEndScreenshot();
         return;
     }
     if (++gScreenshotFrameWait <= 2) {
@@ -1752,8 +1752,8 @@ void ApplyGxTexState(void) {
             break;
         case 5:
             gGxModelViewDirty = 1;
-            fn_802E09EC();
-            gTevCleanup = fn_802E0B68;
+            SetupTevEnvMapModulation();
+            gTevCleanup = ResetTevEnvMapModulation;
             break;
         case 2:
             gGxModelViewDirty = 1;
@@ -1861,22 +1861,22 @@ void* GetAmbientMapTexObj(void) { return &gGxAmbientMap->obj; }
 
 void* GetEnvMapTexObj(void) { return &gBoundEnvMap->obj; }
 
-void* fn_802D30FC(void) { return GetEnvMapTexObj(); }
+void* gxGetThreeStageEnvMap(void) { return GetEnvMapTexObj(); }
 
-void* fn_802D3100(void) { return GetEnvMapTexObj(); }
+void* gxGetTwoStageEnvMap(void) { return GetEnvMapTexObj(); }
 
 void* PrepareIndirectEnvMapTexture(void) {
     SetHalfIndTexMtx();
     return &gBoundEnvMapTex->obj;
 }
 
-void* fn_802D312C(void) { return PrepareIndirectEnvMapTexture(); }
+void* gxPrepareAmbientIndirectMap(void) { return PrepareIndirectEnvMapTexture(); }
 
-void* fn_802D3130(void) { return PrepareIndirectEnvMapTexture(); }
+void* gxPrepareTwoStageIndirectMap(void) { return PrepareIndirectEnvMapTexture(); }
 
-void* fn_802D3134(void) { return PrepareIndirectEnvMapTexture(); }
+void* gxPrepareThreeStageIndirectMap(void) { return PrepareIndirectEnvMapTexture(); }
 
-void* fn_802D3138(void) { return &lbl_8055FD58->obj; }
+void* gxGetEnvATexture(void) { return &lbl_8055FD58->obj; }
 
 void ApplyGxBlendMode(void) {
     ApplyBlend();

@@ -28,8 +28,8 @@ public:
     virtual PhobCar* GetRigidBody(void);         // 0x3C
     virtual int IsRigidBody(void);              // 0x40
     virtual int IsActive(void);              // 0x44
-    s32 a4;               // offset 0x4
-    s32 a8;               // offset 0x8
+    s32 packet_flags;               // offset 0x4
+    s32 draw_state_offset;               // offset 0x8
     u8 padC[0x3C - 0xC];
     ValMatrix mtx;   // offset 0x3C
     s16 hint[2];          // offset 0x6C

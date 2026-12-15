@@ -735,6 +735,6 @@ void DrawWaterGeometry(WVert* verts, int n, const u16* idx, int count) {
     }
 }
 
-void* fn_802DD42C(u32 size) { return AllocDynData(size); }
+void* GroundAllocDrawData(u32 size) { return AllocDynData(size); }
 
 }  // extern "C"

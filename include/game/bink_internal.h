@@ -148,7 +148,7 @@ typedef struct StreamTrack {
     s32 dirty;       // 0x5C  set when the voices ran dry (silence was written)
     s32 unk60;       // 0x60
     s32 playing;     // 0x64
-    s32 unk68;       // 0x68
+    s32 latency_ms;       // 0x68
     s32 gain;        // 0x6C  0x10000 = unity
     u32 rate;        // 0x70  Hz
     s32 bits;        // 0x74
@@ -211,7 +211,7 @@ typedef struct StreamPlayer {
     u32 numIndex;                       // 0xCC  frame index entries - 1
     int numAudio;                       // 0xD0  audio tracks in the file
     u32 maxFrameSize;                   // 0xD4
-    u32 unkD8;                          // 0xD8
+    u32 peak_rate_frame;                          // 0xD8
     s32 paused;                         // 0xDC
     u8 padE0[0xE4 - 0xE0];
     s32 setData;                        // 0xE4  start of the current set's data
@@ -226,14 +226,14 @@ typedef struct StreamPlayer {
     void (*readerClose)(void *reader);  // 0x104
     u8 pad108[0x10C - 0x108];
     struct StreamPlayer *self;          // 0x10C
-    s32 unk110;                         // 0x110
-    s32 unk114;                         // 0x114
+    s32 reader_error;                         // 0x110
+    s32 reader_doing_read;                         // 0x114
     u8 pad118[0x11C - 0x118];
     volatile s32 busy;                  // 0x11C  also read by the decode callbacks
     u8 pad120[0x124 - 0x120];
     s32 readTime;                       // 0x124
-    s32 unk128;                         // 0x128
-    s32 unk12C;                         // 0x12C
+    s32 reader_idle_time;                         // 0x128
+    s32 reader_thread_time;                         // 0x12C
     u8 pad130[0x138 - 0x130];
     volatile u32 readerCapacity;        // 0x138  the reader's current buffer size (volatile in RAD's BINKIO)
     volatile u32 readerFilled;          // 0x13C  bytes buffered
@@ -248,21 +248,21 @@ typedef struct StreamPlayer {
     struct BinkAudioFlags8011 *audioFlags;  // 0x24C
     s32 *audioIds;                      // 0x250
     u8 pad254[0x258 - 0x254];
-    s32 unk258;                         // 0x258  frames decoded
-    s32 unk25C;                         // 0x25C
+    s32 decoded_frame_count;                         // 0x258  frames decoded
+    s32 first_decode_time;                         // 0x25C
     s32 frameStart;                     // 0x260
     s32 frameEnd;                       // 0x264
     s32 startTime;                      // 0x268
     u8 pad26C[0x270 - 0x26C];
-    s32 unk270;                         // 0x270
-    s32 unk274;                         // 0x274
+    s32 two_frame_duration_ms;                         // 0x270
+    s32 frame_profile_start;                         // 0x274
     u8 pad278[0x288 - 0x278];
     s32 running;                        // 0x288
-    s32 unk28C;                         // 0x28C
+    s32 decode_video;                         // 0x28C
     u32 memUsed;                        // 0x290
     s32 decodeTime;                     // 0x294
     s32 idleTime;                       // 0x298
-    s32 unk29C;                         // 0x29C
+    s32 between_frame_time;                         // 0x29C
     s32 openTime;                       // 0x2A0
     u32 rateNum;                        // 0x2A4
     u32 rateDen;                        // 0x2A8
@@ -271,12 +271,12 @@ typedef struct StreamPlayer {
     s32 *histFrameStart;                // 0x2B4
     s32 *histIdle;                      // 0x2B8
     s32 *histDecode;                    // 0x2BC
-    s32 *hist29C;                       // 0x2C0
+    s32 *between_frame_time_history;                       // 0x2C0
     s32 *histRead;                      // 0x2C4
-    s32 *hist128;                       // 0x2C8
-    s32 *hist12C;                       // 0x2CC
+    s32 *reader_idle_time_history;                       // 0x2C8
+    s32 *reader_thread_time_history;                       // 0x2CC
     u8 pad2D0[0x2D4 - 0x2D0];
-    u32 unk2D4;                         // 0x2D4
+    u32 last_decoded_frame;                         // 0x2D4
     s32 firstTime;                      // 0x2D8  time the first set last started
     s32 stalled;                        // 0x2DC
     u32 videoResult;                    // 0x2E0
@@ -284,7 +284,7 @@ typedef struct StreamPlayer {
     int numTracks;                      // 0x2E8
     s32 resyncs;                        // 0x2EC
     StreamTrack *tracks;                // 0x2F0
-    s32 unk2F4;                         // 0x2F4
+    s32 preserve_frame_buffer;                         // 0x2F4
     s32 unk2F8;                         // 0x2F8
     u8 pad2FC[0x300 - 0x2FC];
     u32 planeSizes[9];                  // 0x300  video plane buffer sizes
@@ -295,7 +295,7 @@ typedef struct StreamPlayer {
     u8 pad334[0x33C - 0x334];
     s32 tick;                           // 0x33C
     u8 queue[0x380 - 0x340];            // 0x340  request queue entry
-    s32 unk380;                         // 0x380
+    s32 all_keyframes;                         // 0x380
     void *extra;                        // 0x384
 } StreamPlayer;
 
@@ -467,7 +467,7 @@ typedef struct BinkFrameBuffers8011 {
     u32 height;     // 0x08
     u32 cWidth;     // 0x0C chroma width/height
     u32 cHeight;    // 0x10
-    u32 unk14;
+    u32 current_frame;
     struct {
         BinkPlane8011 y;
         BinkPlane8011 cr;
@@ -542,7 +542,7 @@ typedef struct BinkIO8011 {
     void (*setInfo)(struct BinkIO8011 *io, void *buf, u32 size, u32 filesize, u32 simulate);   // 0x0C
     u32 (*idle)(struct BinkIO8011 *io);                                                         // 0x10
     void (*close)(struct BinkIO8011 *io);                                                       // 0x14
-    void *unk18;                                                                                // 0x18
+    void *bg_control;                                                                                // 0x18
     void *bink;                                                                                 // 0x1C
     volatile u32 readError;       // 0x20
     volatile u32 doingRead;       // 0x24
@@ -556,7 +556,7 @@ typedef struct BinkIO8011 {
     volatile u32 bufHighUsed;     // 0x44
     volatile u32 curBufSize;      // 0x48
     volatile u32 curBufUsed;      // 0x4C
-    volatile u32 unk50;           // 0x50
+    volatile u32 background_suspended;           // 0x50
     u8 iodata[160];               // 0x54: the file state (BinkFile8011)
     void (*suspend)(struct BinkIO8011 *io);       // 0xF4
     s32 (*trySuspend)(struct BinkIO8011 *io);     // 0xF8

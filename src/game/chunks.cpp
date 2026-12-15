@@ -188,7 +188,7 @@ extern f32 __float_epsilon[];
 // Passed with the system name to BeginProfileZone, an empty stub in this build (ground.cpp), so
 // "owner" is read from the string itself (a developer's name), not from any use.
 const char* gChunkOwnerName = "Andrew";
-const char* lbl_8055C964 = "chunk";
+const char* gChunkProfileCategory = "chunk";
 
 
 Spin gChunkSpins[6];
@@ -464,7 +464,7 @@ void CarChunks::InitColors(void) {
 void CarChunks::Step(void) {
     f32 dt = GetWorldFrameTime();
     f32 drag = 1.0f - 0.2f * dt;
-    BeginProfileZone(gChunkOwnerName, lbl_8055C964);
+    BeginProfileZone(gChunkOwnerName, gChunkProfileCategory);
     Chunk* src_chunk = chunks;
     Chunk* out = chunks;
     int n = 0;
@@ -610,7 +610,7 @@ void TerrainChunks::FreeModels(void) {
 void TerrainChunks::Step(void) {
     f32 dt = GetWorldFrameTime();
     f32 drag = 1.0f - 0.2f * dt;
-    BeginProfileZone(gChunkOwnerName, lbl_8055C964);
+    BeginProfileZone(gChunkOwnerName, gChunkProfileCategory);
     Chunk* src_chunk = chunks;
     Chunk* out = chunks;
     int n = 0;

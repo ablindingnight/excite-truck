@@ -16,7 +16,7 @@ static inline f32 Len(f32 x, f32 y) { return sqrt(x * x + y * y); }
 
 extern "C" {
 
-void fn_80160B14(void* p) { MemFreeType1(p); }
+void FreeArenaBound(void* p) { MemFreeType1(p); }
 
 }  // extern "C"
 

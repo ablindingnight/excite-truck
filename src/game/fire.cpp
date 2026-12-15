@@ -81,7 +81,7 @@ extern f32 __float_epsilon[];    // FLT_EPSILON
 
 // Ground fire patches: a parallelogram of flames snapped to the ground.
 struct FireRing {
-    Vec p0;     // offset 0x0
+    Vec patch_center;     // offset 0x0
     Vec e1;     // offset 0xC
     Vec e2;     // offset 0x18
     f32 life;   // offset 0x24
@@ -312,7 +312,7 @@ void* gTorchFireParticles;  // torch emitter
 // Passed with the system name to BeginProfileZone, an empty stub in this build (ground.cpp), so
 // "owner" is read from the string itself (a developer's name), not from any use.
 const char* gFireOwnerName = "Andrew";
-const char* lbl_8055CA7C = "fire";
+const char* gFireProfileCategory = "fire";
 const char* gFireTextureName = "firefull.tex";
 const char* gBigFireFaceTexture = "bfface.tex";
 const char* gBigFireEdgeTexture = "bfedge.tex";
@@ -520,7 +520,7 @@ int RingFireMan::Add(const Vec* p, const Vec* e1, const Vec* e2, s16 hint, f32 l
     ring->life = life;
     ring->active = 1;
     idx = ring - rings;
-    gRingSlots->Add(idx, &ring->p0, &ring->e1, &ring->e2, hint);
+    gRingSlots->Add(idx, &ring->patch_center, &ring->e1, &ring->e2, hint);
     return idx;
 }
 
@@ -533,7 +533,7 @@ void RingFireMan::Move(int ring_index, const Vec* pos, const Vec* e1, const Vec*
     FireRing* ring = &rings[ring_index];
     if (Snap(ring, pos, e1, e2, &hint)) {
         gRingSlots->Remove(ring_index);
-        gRingSlots->Add(ring_index, &ring->p0, &ring->e1, &ring->e2, hint);
+        gRingSlots->Add(ring_index, &ring->patch_center, &ring->e1, &ring->e2, hint);
     }
 }
 
@@ -549,7 +549,7 @@ int RingFireMan::Snap(FireRing* ring, const Vec* pos, const Vec* d1, const Vec* 
     second_end.x = p.x + d2->x;
     second_end.y = p.y + d2->y;
     second_end.z = p.z + d2->z;
-    BeginProfileZone(gFireOwnerName, lbl_8055CA7C);
+    BeginProfileZone(gFireOwnerName, gFireProfileCategory);
     if (!SnapToGroundWithHint(hint, &p) || !SnapToGroundWithHint(hint, &first_end) || !SnapToGroundWithHint(hint, &second_end)) {
         EndProfileZone();
         return 0;
@@ -565,9 +565,9 @@ int RingFireMan::Snap(FireRing* ring, const Vec* pos, const Vec* d1, const Vec* 
         (f32)__fabs(PSVECDotProduct(&e2, &e2)) <= __float_epsilon[0]) {
         return 0;
     }
-    ring->p0.x = p.x;
-    ring->p0.y = p.y;
-    ring->p0.z = p.z;
+    ring->patch_center.x = p.x;
+    ring->patch_center.y = p.y;
+    ring->patch_center.z = p.z;
     f32 l2 = PSVECDotProduct(&e2, &e2);
     if (PSVECDotProduct(&e1, &e1) > l2) {
         ring->e1 = e1;
@@ -590,7 +590,7 @@ void RingFireMan::Tick(FireRing* ring, f32 dt) {
     f32 b = GetRandomFloatInRange(0, -s, s);
     RVec3 velocity(0.0f, 0.0f, 0.0f);
     Vec emit_pos;
-    TAddS(&emit_pos, &ring->p0, &ring->e1, a);
+    TAddS(&emit_pos, &ring->patch_center, &ring->e1, a);
     TAddS(&emit_pos, &emit_pos, &ring->e2, b);
     emit_pos.y += 0.125f;
     EmitParticles(emitter, &emit_pos, &velocity);
@@ -761,7 +761,7 @@ void RingSlots::Add(int id, const Vec* p, const Vec* e1, const Vec* e2, s16 hint
         TAddS(&corners[1], &corners[0], e1, -2.0f);
         TAddS(&corners[2], &corners[0], e2, -2.0f);
         TAddS(&corners[3], &corners[2], e1, -2.0f);
-        BeginProfileZone(gFireOwnerName, lbl_8055CA7C);
+        BeginProfileZone(gFireOwnerName, gFireProfileCategory);
         for (int i = 0; i < 4; i++) {
             SnapToGroundWithHint(&hint, &corners[i]);
             corners[i].y += 0.03f;

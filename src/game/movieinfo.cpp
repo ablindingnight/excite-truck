@@ -101,7 +101,7 @@ MovieInfo* OpenMoviePlayInfo(const char* name, int flag) {
     return m;
 }
 
-int fn_802ECF90(const char* want, const char* name) {
+int MovieInfoMatchesName(const char* want, const char* name) {
     char buf[0x40];
     if (gMovieStack) {
         return 1;

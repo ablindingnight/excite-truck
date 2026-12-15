@@ -519,7 +519,7 @@ public:
     Vec camOffset;        // offset 0xF0
     CarUIState state;     // offset 0xFC
     u8 shine;             // offset 0x118
-    f32 unk11C;           // offset 0x11C
+    f32 floor_effect_phase;           // offset 0x11C
     s32 mode;             // offset 0x120
 };
 
@@ -803,7 +803,7 @@ void CarUIScreen::Camera(int x, int y, int w, int h, f32 yaw, f32 pitch) {
 
 void CarUIScreen::Init(const char* view) {
     shine = 0;
-    unk11C = 0.0f;
+    floor_effect_phase = 0.0f;
     nextTint = 0;
     tint = 0;
     pending = 0;
@@ -1291,7 +1291,7 @@ void CarUIScreen::Draw(void) {
     mrSetBillboardBoneVectors(&billboard);
     f32 refl;
     u32 reflColor;
-    UpdateMenuStuntFloorEffect(&unk11C, &refl, &reflColor, gCarUIFrameTime);
+    UpdateMenuStuntFloorEffect(&floor_effect_phase, &refl, &reflColor, gCarUIFrameTime);
     if (model->loaded) {
         model->SetPose(&p.frame, p.wheelY, &p.spin.x);
     }

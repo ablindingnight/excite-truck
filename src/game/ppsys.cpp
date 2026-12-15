@@ -93,7 +93,7 @@ public:
     RVec3* old;         // offset 0x28
     RVec3* acc;         // offset 0x2C
     f32* collision_radii;           // offset 0x30
-    f32* w34;           // offset 0x34
+    f32* particle_masses;           // offset 0x34
     s32* free;          // offset 0x38
     RVec3 gravity;      // offset 0x3C
     PStick* sticks;     // offset 0x48
@@ -143,7 +143,7 @@ PSys::PSys(int nPart, int nStick, int nAnchor, int nLink) {
     cursor += nPart * sizeof(RVec3);
     collision_radii = (f32*)cursor;
     cursor += nPart * sizeof(f32);
-    w34 = (f32*)cursor;
+    particle_masses = (f32*)cursor;
     cursor += nPart * sizeof(f32);
     free = (s32*)cursor;
     cursor += nPart * sizeof(s32);
@@ -189,7 +189,7 @@ static inline void AddPart(PSys* sys, const RVec3* position, f32 b, f32 collisio
     acceleration->y = 0.0f;
     acceleration->z = 0.0f;
     sys->collision_radii[i] = collision_radius;
-    sys->w34[i] = b;
+    sys->particle_masses[i] = b;
     sys->free[i] = 1;
 }
 
@@ -318,8 +318,8 @@ void RelaxPhysicsConstraints(PSys* sys) {
             PLink* link = &sys->links[i];
             RVec3* pa = &sys->pos[link->a];
             RVec3* pb = &sys->pos[link->b];
-            f32 wb = sys->w34[link->b];
-            f32 wa = sys->w34[link->a];
+            f32 wb = sys->particle_masses[link->b];
+            f32 wa = sys->particle_masses[link->a];
             if (!sys->free[link->a]) {
                 wb = 0.01f;
             }
@@ -341,8 +341,8 @@ void RelaxPhysicsConstraints(PSys* sys) {
             PStick* st = &sys->sticks[i];
             RVec3* pa = &sys->pos[st->a];
             RVec3* pb = &sys->pos[st->b];
-            f32 wb = sys->w34[st->b];
-            f32 wa = sys->w34[st->a];
+            f32 wb = sys->particle_masses[st->b];
+            f32 wa = sys->particle_masses[st->a];
             if (!sys->free[st->a]) {
                 wb = 0.01f;
             }
@@ -553,7 +553,7 @@ static inline void BoxPush(PSys* sys, const ValMatrix* box_frame, const RVec3& h
             RVec3 d;
             SubtractVec3(&d, was, sys->pos[i]);
             f32 k = MaxF(GetVec3SquaredLength(d), 0.00001f);
-            AddScaledVec3(&force, force, d, 1000.0f * sys->w34[i]);
+            AddScaledVec3(&force, force, d, 1000.0f * sys->particle_masses[i]);
             AddScaledVec3(&sum, sum, sys->pos[i], k);
             total += k;
         }

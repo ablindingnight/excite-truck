@@ -114,7 +114,7 @@ class BoostMan;
 extern "C" {
 void AddPhysicsListener(IRaceListener* l);  // add race listener
 void RemovePhysicsListener(IRaceListener* l);  // remove race listener
-void fn_80160B14(void* p);
+void FreeArenaBound(void* p);
 Bound* ParseBoundPoints(ValueNode* node);
 int IsPointInBound(const Bound* b, f32 x, f32 y);
 V2C CalculateBoundCenter(const Bound* b);
@@ -252,7 +252,7 @@ inline int BoostMan::AddArea(ValueNode* node) {
     } else {
         DebugPrint("BoostArea: table %s is not an ArenaBound with three points!", node->GetName());
     }
-    fn_80160B14(b);
+    FreeArenaBound(b);
     return ok;
 }
 

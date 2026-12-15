@@ -60,7 +60,7 @@ public:
     u8 padDE[0x1E];
     u8 state[0x1C];   // offset 0xFC, the view's menu widget
     u8 shine;         // offset 0x118
-    f32 unk11C;       // offset 0x11C
+    f32 floor_effect_phase;       // offset 0x11C
     s32 mode;         // offset 0x120
 };
 
@@ -212,7 +212,7 @@ void ShowSelectionColor(u8* p);
 s32 GetCarSlotCount(u8* p);
 u8* GetCarSlotEntry(u8* p, int entry_index);
 void SetCarSlotSelection(u8* p, s32 selection, int set);
-u32 fn_8024EBE4(u8* p);
+u32 GetGarageSelectedColor(u8* p);
 int ConfirmGarageCar(int);
 int PickRandomGarageCar(int);
 u8* CreateChassisList(int n);
@@ -345,7 +345,7 @@ inline ColorPick::ColorPick(GarageList* list, s32* color, s32* car, StatPanel* p
     ui2 = ui;
     colors = (VDel*)list;
     this->out = out;
-    SetCarSlotSelection((u8*)this, fn_8024EBE4((u8*)this), 1);
+    SetCarSlotSelection((u8*)this, GetGarageSelectedColor((u8*)this), 1);
     SlotIter it = {(u8*)this};
     CarEntry* e = (CarEntry*)it.At(0);
     for (int i = 0; i < it.Count(); i++) {
@@ -508,7 +508,7 @@ void SetCarSlotSelection(u8* p, s32 selection, int set) {
     }
 }
 
-u32 fn_8024EBE4(u8* p) { return GetSelColor(p); }
+u32 GetGarageSelectedColor(u8* p) { return GetSelColor(p); }
 
 int ConfirmGarageCar(int) {
     int ok = 0;
@@ -545,7 +545,7 @@ static inline void ShowCar(CarSlotList* car_list, s32 sel) {
     }
     car_list->icon = car_list->list->IsExtreme(sel) ? 5 : -1;
     *car_list->car = vehicle->id;
-    *car_list->color = vehicle->unk9C;
+    *car_list->color = vehicle->car_class;
     SetPanelCar(car_list->panel, vehicle->chassis);
     car_list->ui->nextTint = car_list->list->Unlocked(sel) == 0;
     s32 races = -1;

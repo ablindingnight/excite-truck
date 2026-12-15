@@ -417,7 +417,7 @@ void PoseWheelFromState(WheelMod* wheel, const CarDrawWheel* state, const ValMat
     } else {
         wheel->state = 0;
     }
-    if (state->load > 30.0f) {
+    if (state->angular_speed > 30.0f) {
         wheel->state |= 0x10;
     }
     ValVec3 pos = state->pos;
@@ -430,7 +430,7 @@ void PoseWheelFromState(WheelMod* wheel, const CarDrawWheel* state, const ValMat
     wheel->mtx.pos.z += car_frame->pos.z;
     wheel->mtx.rot = car_frame->rot;
     Mat3 r;
-    Mat3FromEuler(&r, RVec3(0.0f, 0.0f, state->v18));
+    Mat3FromEuler(&r, RVec3(0.0f, 0.0f, state->camber_angle));
     Mat3Mul(&wheel->mtx.rot, &r, &wheel->mtx.rot);
     Mat3 r2;
     Mat3FromEuler(&r2, RVec3(0.0f, state->steer + (left ? 0.0f : 3.1415927f), 0.0f));

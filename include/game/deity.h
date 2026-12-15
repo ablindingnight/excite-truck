@@ -25,7 +25,7 @@ struct DState {
     s32 wC;      // offset 0x8
     f32 f10;     // offset 0xC
     s32 lap;     // offset 0x10
-    f32 f18;     // offset 0x14
+    f32 lap_time;     // offset 0x14
     f32 best;    // offset 0x18
     f32 last;    // offset 0x1C
     f32 qual;    // offset 0x20

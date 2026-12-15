@@ -115,7 +115,7 @@ void CalculateCarPositionAndDirection(CarPlace* placement, const ILPos* line_pos
     dir.y = nx * sn + dir.y * c;
     dir.x = x;
     PlaceCarOnGround(placement, &pos, &dir);
-    placement->unk3C = 0;
+    placement->line_start_point = 0;
 }
 
 void PlaceCarAlongLine(CarPlace* placement, LineFollower* follower, int byIlpos, f32 side, f32 dist, f32 angle) {
@@ -256,7 +256,7 @@ void PlaceCarOnGround(CarPlace* placement, const V2* pos, const V2* dir) {
     BuildOrthonormalBasis(&m, &up, dir);
     TAddS(&m.pos, &m.pos, &m.rot.y, 0.6286f);
     placement->place = m;
-    placement->unk3C = 0;
+    placement->line_start_point = 0;
     placement->vel.x = 0.0f;
     placement->vel.y = 0.0f;
     placement->vel.z = 0.0f;
@@ -275,7 +275,7 @@ void PlaceCarInStartSlot(Respawn* respawn, int slot, int mode) {
 
 void PlaceCarAtLinePos(CarPlace* placement, const ILPos* line_pos, f32 side) { CalculateCarPositionAndDirection(placement, line_pos, side, 0.0f); }
 
-void fn_801B8048(CarPlace* placement, LineFollower* follower, f32 side, f32 dist) { PlaceCarAlongLine(placement, follower, 0, side, dist, 0.0f); }
+void PlaceCarAtLineOffset(CarPlace* placement, LineFollower* follower, f32 side, f32 dist) { PlaceCarAlongLine(placement, follower, 0, side, dist, 0.0f); }
 
 void PlaceCarOnLine(CarPlace* placement, LineFollower* follower, f32 side, f32 dist) { PlaceCarAlongLine(placement, follower, 1, side, dist, 0.0f); }
 

@@ -26,7 +26,7 @@ struct PGfxEvent {
         } b;
         char text[0x24];  // offset 0x10
     };
-    f32 f34;  // offset 0x34
+    f32 axis_length;  // offset 0x34
 };
 
 
@@ -64,7 +64,7 @@ int pgfx_handler(const PGfxEvent* ev) {
         DrawCameraFacingTriangle(&ev->pos, ev->b.size, ev->b.color);
         return 0x18;
     case 5:
-        DrawAxisIndicator(&ev->pos, ev->f34, 0.1f);
+        DrawAxisIndicator(&ev->pos, ev->axis_length, 0.1f);
         return 0x38;
     default:
         GamePanic("pgfx_handler: Unrecognized event type %d", ev->type);

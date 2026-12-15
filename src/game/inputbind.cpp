@@ -19,9 +19,9 @@
 struct Mouse {
     f32 x;  // offset 0x0
     f32 y;  // offset 0x4
-    u8 b0;  // offset 0x8
-    u8 b1;  // offset 0x9
-    u8 b2;  // offset 0xA
+    u8 button0_down;  // offset 0x8
+    u8 button1_down;  // offset 0x9
+    u8 button2_down;  // offset 0xA
 };
 
 struct BindEntry {
@@ -215,9 +215,9 @@ void InitializeJoyStatus(int reset) {
     s32 w = gScreenWidth / 2;
     gMouse.x = (f32)(x - w) / (f32)w;
     gMouse.y = (f32)(y - (gScreenHeight / 2)) / (f32)(gScreenHeight / 2);
-    gMouse.b0 = buttons & 1;
-    gMouse.b1 = (buttons >> 1) & 1;
-    gMouse.b2 = (buttons >> 2) & 1;
+    gMouse.button0_down = buttons & 1;
+    gMouse.button1_down = (buttons >> 1) & 1;
+    gMouse.button2_down = (buttons >> 2) & 1;
 }
 
 void SaveInputBinding(Binding* binding, const char* key, int section) {
@@ -236,9 +236,9 @@ void SaveBinding(Binding* binding, const char* key, int section) {
 void ResetInputBindState(void) {
     gMouse.x = 0.0f;
     gMouse.y = 0.0f;
-    gMouse.b2 = 0;
-    gMouse.b1 = 0;
-    gMouse.b0 = 0;
+    gMouse.button2_down = 0;
+    gMouse.button1_down = 0;
+    gMouse.button0_down = 0;
     InitializeJoyStatus(1);
     InitializeJoyStatus(1);
     for (int i = 0; i < 4; i++) {
@@ -403,11 +403,11 @@ f32 GetJoystickAxisValue(const Binding* binding) {
     case 6:
         switch (binding->code) {
         case 0:
-            return gMouse.b0 ? 1.0f : 0.0f;
+            return gMouse.button0_down ? 1.0f : 0.0f;
         case 2:
-            return gMouse.b1 ? 1.0f : 0.0f;
+            return gMouse.button1_down ? 1.0f : 0.0f;
         case 1:
-            return gMouse.b2 ? 1.0f : 0.0f;
+            return gMouse.button2_down ? 1.0f : 0.0f;
         }
         break;
     case 1:

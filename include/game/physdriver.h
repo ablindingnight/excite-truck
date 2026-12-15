@@ -166,13 +166,13 @@ public:
     f32 f33C;       // offset 0x33C
     bool forced;      // offset 0x340
     bool freeShift;   // offset 0x341
-    u8 b342;        // offset 0x342
-    u8 b343;        // offset 0x343
+    u8 steering_gain_boost;        // offset 0x342
+    u8 linear_steering;        // offset 0x343
     u8 b344;        // offset 0x344
     bool digThrottle;  // offset 0x345
     bool digBraking;  // offset 0x346
     u8 pad347;
-    s32 f348;       // offset 0x348
+    s32 driving_option_section;       // offset 0x348
     s32 option_section;       // offset 0x34C
     u8 rumble;      // offset 0x350
 };

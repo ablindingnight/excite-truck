@@ -73,7 +73,7 @@ public:
         dir.x = dir.y;
         dir.y = -t;
         lap = 0;
-        unk10 = 0.0f;
+        camera_angle_offset = 0.0f;
         angle = Atan2F(dir.y, dir.x);
     }
     ~SFMarker(void) { gArtForget(art); }
@@ -81,7 +81,7 @@ public:
     gArtSet* art;     // offset 0x0
     s32 lap;     // offset 0x4
     Vec2 pos;    // offset 0x8
-    f32 unk10;   // offset 0x10
+    f32 camera_angle_offset;   // offset 0x10
     f32 angle;   // offset 0x14
 };
 
@@ -390,7 +390,7 @@ static inline void DrawFinalMarker(SFMarker* marker, ValMatrix* basis, const Vec
         fade = Ease(1.0f - PSVECDotProduct(&rel, &rel) / ((w / 2.0f) * (w / 2.0f)));
         a = 255.0f * fade;
         DrawRotatedPicture(marker->art, 0, ARGB((int)(a < 0.0f ? a - 0.5f : 0.5f + a), 0xFF, 0xFF, 0xFF),
-                    c.x + rel.x, c.y + rel.y, 0.0f, size, size, marker->angle + marker->unk10);
+                    c.x + rel.x, c.y + rel.y, 0.0f, size, size, marker->angle + marker->camera_angle_offset);
     }
 }
 
@@ -427,7 +427,7 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
         ValMatrix m = *GetViewCamera(cameraPlayer);
         f32 y = m.rot.z.x;
         f32 x = m.rot.z.z;
-        sf->unk10 = Atan2F(y, x);
+        sf->camera_angle_offset = Atan2F(y, x);
     }
     sf->lap = GetCarInfo(view)->params.lap;
     draw = map->trucks;

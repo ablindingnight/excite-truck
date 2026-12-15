@@ -199,7 +199,7 @@ extern int LoadSpuSampleToCache(char *name);
 extern int gSpuActiveVoiceCount;
 extern void ReleaseResource(void *res);
 void ReleaseSpuSample(void *sample);
-extern void fn_8012BF24(void *);
+extern void ResourceSetForget(void *);
 extern void DCFlushRange(void *, unsigned int);
 extern void DCInvalidateRange(void *, unsigned int);
 extern "C++" void operator delete[](void* p);
@@ -621,7 +621,7 @@ void ReleaseSpuSamplesAndPackages(void) {
     }
     gSpuCacheCount = 0;
     for (int i = 0; i < gSpuPackageCount; i++) {
-        fn_8012BF24(gSpuPackageNames[i]);
+        ResourceSetForget(gSpuPackageNames[i]);
     }
     gSpuPackageCount = 0;
 }
@@ -1148,7 +1148,7 @@ void InitDtk(void) {
 void DtkEnd(void) {
 }
 
-void fn_802E6B38(int arg0, char* arg1) {
+void SpuFormatVoiceStatus(int arg0, char* arg1) {
     *arg1 = 0;
 }
 

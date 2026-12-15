@@ -31,12 +31,12 @@
 extern "C" {
 GXTexObj* GetAmbientMapTexObj(void);
 GXTexObj* GetEnvMapTexObj(void);
-GXTexObj* fn_802D30FC(void);
-GXTexObj* fn_802D3100(void);
-GXTexObj* fn_802D312C(void);
-GXTexObj* fn_802D3130(void);
-GXTexObj* fn_802D3134(void);
-GXTexObj* fn_802D3138(void);
+GXTexObj* gxGetThreeStageEnvMap(void);
+GXTexObj* gxGetTwoStageEnvMap(void);
+GXTexObj* gxPrepareAmbientIndirectMap(void);
+GXTexObj* gxPrepareTwoStageIndirectMap(void);
+GXTexObj* gxPrepareThreeStageIndirectMap(void);
+GXTexObj* gxGetEnvATexture(void);
 void ApplyGxBlendMode(void);
 void SetGxTevAlpha(f32 a);
 void* BinkOpen(const char* name, u32 flags);  // BinkOpen
@@ -150,7 +150,7 @@ void SetupTextureAndTevStages(void) {
     GXSetTevIndirect((GXTevStageID)1, (GXIndTexStageID)0, (GXIndTexFormat)0, (GXIndTexBiasSel)0, (GXIndTexMtxID)1, (GXIndTexWrap)6, (GXIndTexWrap)6, (GXBool)0, (GXBool)0, (GXIndTexAlphaSel)0);
     GXSetNumTevStages(2);
     GXSetBlendMode((GXBlendMode)1, (GXBlendFactor)4, (GXBlendFactor)0, (GXLogicOp)0);
-    GXLoadTexObj(fn_802D312C(), (GXTexMapID)5);
+    GXLoadTexObj(gxPrepareAmbientIndirectMap(), (GXTexMapID)5);
     GXLoadTexObj(GetAmbientMapTexObj(), (GXTexMapID)7);
     GXLoadTexObj(GetEnvMapTexObj(), (GXTexMapID)6);
 }
@@ -196,7 +196,7 @@ void SetupTevEnvA(void) {
     GXSetTevAlphaIn((GXTevStageID)1, (GXTevAlphaArg)7, (GXTevAlphaArg)7, (GXTevAlphaArg)7, (GXTevAlphaArg)0);
     GXSetTevAlphaOp((GXTevStageID)1, (GXTevOp)0, (GXTevBias)0, (GXTevScale)0, (GXBool)1, (GXTevRegID)0);
     GXSetNumTevStages(2);
-    GXLoadTexObj(fn_802D3138(), (GXTexMapID)7);
+    GXLoadTexObj(gxGetEnvATexture(), (GXTexMapID)7);
 }
 
 void ResetTevSwap01(void) {
@@ -224,8 +224,8 @@ void ConfigureTextureAndTevStages(void) {
     GXSetTevAlphaOp((GXTevStageID)1, (GXTevOp)0, (GXTevBias)0, (GXTevScale)0, (GXBool)1, (GXTevRegID)0);
     GXSetTevIndirect((GXTevStageID)1, (GXIndTexStageID)0, (GXIndTexFormat)0, (GXIndTexBiasSel)0, (GXIndTexMtxID)1, (GXIndTexWrap)6, (GXIndTexWrap)6, (GXBool)0, (GXBool)0, (GXIndTexAlphaSel)0);
     GXSetNumTevStages(2);
-    GXLoadTexObj(fn_802D3130(), (GXTexMapID)5);
-    GXLoadTexObj(fn_802D3100(), (GXTexMapID)6);
+    GXLoadTexObj(gxPrepareTwoStageIndirectMap(), (GXTexMapID)5);
+    GXLoadTexObj(gxGetTwoStageEnvMap(), (GXTexMapID)6);
 }
 
 void ResetTevSwapAndIndirect(void) {
@@ -261,8 +261,8 @@ void ConfigureRenderPipeline(void) {
     GXSetTevAlphaIn((GXTevStageID)2, (GXTevAlphaArg)4, (GXTevAlphaArg)7, (GXTevAlphaArg)7, (GXTevAlphaArg)7);
     GXSetTevAlphaOp((GXTevStageID)2, (GXTevOp)0, (GXTevBias)0, (GXTevScale)0, (GXBool)1, (GXTevRegID)0);
     GXSetNumTevStages(3);
-    GXLoadTexObj(fn_802D3134(), (GXTexMapID)5);
-    GXLoadTexObj(fn_802D30FC(), (GXTexMapID)6);
+    GXLoadTexObj(gxPrepareThreeStageIndirectMap(), (GXTexMapID)5);
+    GXLoadTexObj(gxGetThreeStageEnvMap(), (GXTexMapID)6);
 }
 
 void ResetTevSwap012AndIndirect(void) {
@@ -486,7 +486,7 @@ void SetupGroundLayersTev(void) {
     GXSetBlendMode((GXBlendMode)1, (GXBlendFactor)4, (GXBlendFactor)5, (GXLogicOp)0);
 }
 
-void fn_802E09EC(void) {
+void SetupTevEnvMapModulation(void) {
     GXSetTexCoordGen2((GXTexCoordID)0, (GXTexGenType)1, (GXTexGenSrc)4, 60, (GXBool)0, 125);
     GXSetTexCoordGen2((GXTexCoordID)1, (GXTexGenType)1, (GXTexGenSrc)1, 42, (GXBool)0, 125);
     GXSetNumTexGens(2);
@@ -505,7 +505,7 @@ void fn_802E09EC(void) {
     GXSetNumTevStages(2);
 }
 
-void fn_802E0B68(void) {
+void ResetTevEnvMapModulation(void) {
     GXSetTevSwapMode((GXTevStageID)0, (GXTevSwapSel)0, (GXTevSwapSel)0);
     GXSetTevSwapMode((GXTevStageID)1, (GXTevSwapSel)0, (GXTevSwapSel)0);
 }

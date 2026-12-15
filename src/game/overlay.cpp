@@ -47,7 +47,7 @@ void* operator new(size_t size, const char* tag);
 
 // Two AI tuning constants defined here (first in this unit's .sdata2) and read by aidriver.
 extern const f32 lbl_80560108 = 4.0f;
-extern const f32 lbl_8056010C = 4.0f;
+extern const f32 kGridRowStartDelay = 4.0f;
 
 // Saves the viewport and sets a new one; the destructor restores it (mrender.cpp).
 #include "game/viewport.h"
@@ -329,7 +329,7 @@ class ArenaPreRaceOverlay : public WaitOverlay {
 public:
     ArenaPreRaceOverlay(void) {
         done = 0;
-        unk5 = 0;
+        intro_draw_finished = 0;
         StartPhysicsMode(0x1000, 0);
     }
     virtual void Reset(void);
@@ -340,7 +340,7 @@ public:
     virtual const char* GetName(void);
 
     bool done;  // offset 0x4
-    bool unk5;  // offset 0x5
+    bool intro_draw_finished;  // offset 0x5
 };
 
 class ArenaPostRaceOverlay : public GameOverlay {
@@ -462,7 +462,7 @@ int AreAllPlayersFinished(void) {
 
 int IsClosureOverlayDone(void) { return gOverlaySet.closure->IsDone(); }
 
-int fn_80005694(void) { return GetCarInfoByIndex(0)->params.state == 1; }
+int IsRaceIntroPending(void) { return GetCarInfoByIndex(0)->params.state == 1; }
 
 void SetPlayerNextOverlay(int player, GameOverlay* overlay) { gOverlaySet.players[player].next = overlay; }
 
@@ -501,7 +501,7 @@ void ChooseOverlays(void) {
         SetNextOverlay(gOverlaySet.interlude);
     } else if (gOverlaySet.preRace && !gOverlaySet.preRace->IsDone()) {
         SetNextOverlay(gOverlaySet.preRace);
-    } else if (fn_80005694()) {
+    } else if (IsRaceIntroPending()) {
         SetNextOverlay(gOverlaySet.intro);
     } else if (IsClosureOverlayDone()) {
         if (gOverlaySet.postRace && !gOverlaySet.postRace->IsDone()) {
@@ -1133,7 +1133,7 @@ void DrawReplayResultsMenu(int selection) {
     FlushDashDrawing();
 }
 
-void fn_80007498(void) { ClearDashDrawing(); }
+void DrawClearDashMode(void) { ClearDashDrawing(); }
 
 int IsReplayChosen(void) { return gResultsChoice.active && gResultsChoice.restart; }
 
@@ -1246,7 +1246,7 @@ inline const char* InterludeOverlay::GetName(void) { return "InterludeOverlay"; 
 
 inline void ArenaPreRaceOverlay::Reset(void) {
     done = !IsLongIntroMode();
-    unk5 = 0;
+    intro_draw_finished = 0;
 }
 
 inline void ArenaPreRaceOverlay::ChooseCamera(void) { SetRacingCamera(0xB, -1); }
@@ -1255,7 +1255,7 @@ inline int ArenaPreRaceOverlay::IsDone(void) { return done; }
 
 inline void ArenaPreRaceOverlay::Draw(void) {
     if (!DrawArenaPreRace()) {
-        unk5 = 1;
+        intro_draw_finished = 1;
     }
 }
 

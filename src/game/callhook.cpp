@@ -14,8 +14,8 @@ int CallFunctionPointer(void (*fn)(void)) {
     return 0;
 }
 
-void fn_802E77A8(void) {}
+void CallHooksBegin(void) {}
 
-void fn_802E77AC(void) {}
+void CallHooksEnd(void) {}
 
 }  // extern "C"

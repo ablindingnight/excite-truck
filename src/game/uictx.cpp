@@ -163,7 +163,7 @@ UIContext* CreateUIContext(const ValMatrix* xform, f32 alpha) {
     UIContext* c = new ("UIContext") UIContext;
     c->xf = *xform;
     c->alpha = alpha;
-    c->unk34 = 1.0f;
+    c->height_scale = 1.0f;
     c->scale = 1.0f;
     return c;
 }
@@ -181,7 +181,7 @@ UIContext* CreateIdentityUIContext(void) {
 
 void CombineUIContexts(UIContext* out, const UIContext* l, const UIContext* r) {
     out->alpha = l->alpha * r->alpha;
-    out->unk34 = l->unk34 * r->unk34;
+    out->height_scale = l->height_scale * r->height_scale;
     out->scale = l->scale * r->scale;
     if (out == l || out == r) {
         f32 m00 = Dot(r->xf.rot.x.x, l->xf.rot.x.x, r->xf.rot.y.x, l->xf.rot.x.y, r->xf.rot.z.x, l->xf.rot.x.z);

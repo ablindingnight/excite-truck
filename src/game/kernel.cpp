@@ -516,14 +516,14 @@ void fn_802E2A54(void) {}
 
 void fn_802E2A58(void) {}
 
-void fn_802E77A8(void);
+void CallHooksBegin(void);
 void FileInit(void);
 void InitScratchBuffer(void);
 int InitializeMemorySystem(u32 size);
 void InitializeSystemConfig(void);
 void InitStreamFile(void);
 void KeyboardInit(void);
-void fn_80127C8C(void);
+void BgBegin(void);
 void InitializeMemoryCard(void);
 int InitializeProfileData(void);
 void JoyInit(void);
@@ -548,13 +548,13 @@ void SystemConfigEnd(void);
 void ShutdownMemorySystems(void);
 void ScratchEnd(void);
 void FileShutdown(void);
-void fn_802E77AC(void);
+void CallHooksEnd(void);
 
 int KernelInit(void) {
     OSInit();
     VIInit();
     LCEnable();
-    fn_802E77A8();
+    CallHooksBegin();
     FileInit();
     InitScratchBuffer();
     LogBuildInfo();
@@ -563,7 +563,7 @@ int KernelInit(void) {
     InitializeSystemConfig();
     InitStreamFile();
     KeyboardInit();
-    fn_80127C8C();
+    BgBegin();
     InitializeMemoryCard();
     InitializeProfileData();
     JoyInit();
@@ -601,7 +601,7 @@ void ShutdownSystems(void) {
     CloseLogFile();
     ScratchEnd();
     FileShutdown();
-    fn_802E77AC();
+    CallHooksEnd();
 }
 
 int main(void) {

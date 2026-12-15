@@ -108,7 +108,7 @@ inline void Trailer::Reglue(void) {
     s.vel.x = s.place.rot.z.x * v;
     s.vel.y = s.place.rot.z.y * v;
     s.vel.z = s.place.rot.z.z * v;
-    s.unk3C = 0;
+    s.line_start_point = 0;
     s.hint = car->hint[0];
     SetState(&s);
     hitch.owner = this;
@@ -158,10 +158,10 @@ void ResetTrailer(int slot) {
 struct TrailerDamageOut {
     s32 id;
     f32 age;
-    f32 x8;
-    f32 xC;
+    f32 damage;
+    f32 display_damage;
     f32 amount;
-    s32 x14;
+    s32 damage_state;
 };
 
 // PROVISIONAL: accessor name/ownership for the real attachment input.
@@ -212,10 +212,10 @@ void FillTrailerDamageEntries(TrailerEntries* damage_entries) {
                 }
                 e->damage[0].id = id;
                 e->damage[0].age = 0.5f;
-                e->damage[0].x8 = t->damage;
-                e->damage[0].xC = TrailerAttachmentValue(*t);
-                e->damage[0].amount = e->damage[0].x8 - e->damage[0].xC;
-                e->damage[0].x14 = t->damage_state;
+                e->damage[0].damage = t->damage;
+                e->damage[0].display_damage = TrailerAttachmentValue(*t);
+                e->damage[0].amount = e->damage[0].damage - e->damage[0].display_damage;
+                e->damage[0].damage_state = t->damage_state;
             }
         }
     }

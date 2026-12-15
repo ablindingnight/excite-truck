@@ -35,9 +35,9 @@ public:
         world_center.x = 0.0f;
         world_center.y = 0.0f;
         world_center.z = 0.0f;
-        f40.x = 0.0f;
-        f40.y = 0.0f;
-        f40.z = 0.0f;
+        ground_slip.x = 0.0f;
+        ground_slip.y = 0.0f;
+        ground_slip.z = 0.0f;
         in_water = 0;
         water_height = 0.0f;
         center.x = c.x;
@@ -59,7 +59,7 @@ public:
     f32 radius;    // offset 0x24
     RVec3 center;  // offset 0x28
     RVec3 world_center;     // offset 0x34: world centre
-    RVec3 f40;     // offset 0x40
+    RVec3 ground_slip;     // offset 0x40
     u8 in_water;        // offset 0x4C
     f32 water_height;       // offset 0x50
 };
@@ -91,7 +91,7 @@ public:
     virtual void OnImpulse(const RVec3* impulse, const RVec3* contact_point, int kind, void* ctx, void* by);
     virtual ~AttachedSphereShape(void);
     u8* attach;  // offset 0x54: the attachment
-    f32 f58;     // offset 0x58
+    f32 attachment_offset_x;     // offset 0x58
 };
 
 // A sphere bounding a box, with the box half sizes and a 24-float cache (vtable 0x80333A58; constructor at 0x8019F564,
@@ -223,7 +223,7 @@ public:
         stiff = 0.0f;
         skin = 0.0f;
         type = 'BOX ';
-        x1C = 0;
+        car_friction_flags = 0;
         surface = 100;
         half.x = x;
         half.y = y;
@@ -279,9 +279,9 @@ public:
     virtual void DrawDebug(void);
     virtual ~RagdollShape(void);
     f32 radius;  // offset 0x24
-    s32 f28;     // offset 0x28
-    s32 f2C;     // offset 0x2C
-    s32 f30;     // offset 0x30
+    s32 first_particle;     // offset 0x28
+    s32 particle_end;     // offset 0x2C
+    s32 particle_system;     // offset 0x30
 };
 
 // A ring ('RING'; vtable __vt__7RingVol): inner radius 0x24, ring width 0x28.

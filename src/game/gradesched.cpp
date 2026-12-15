@@ -123,6 +123,6 @@ int GetNeededGrade(void) {
     return career_grade != -1 ? career_grade : GetPassingGrade();
 }
 
-void fn_80160AE4(void) { ShutdownGradeSchedule(); }
+void EndGradeSchedule(void) { ShutdownGradeSchedule(); }
 
 }  // extern "C"

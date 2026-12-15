@@ -10,7 +10,7 @@ extern "C" {
 int ResourceExists(const char* name);
 void*ResourceGet(const char* name, u32 type, u32* info, s32* size, bool* first, bool* got);
 int ReleaseResource(void* res);
-void fn_8012BF24(const char* name);
+void ResourceSetForget(const char* name);
 void LoadResourceSetNow(const char* name);
 
 #ifdef __cplusplus

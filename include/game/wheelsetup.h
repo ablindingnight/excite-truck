@@ -13,8 +13,8 @@ struct WheelSetup {
     f32 bumpstopHeight;  // offset 0x10
     f32 bumpstopRate;    // offset 0x14
     f32 radius;          // offset 0x18
-    f32 unk1C;           // offset 0x1C
-    f32 unk20;           // offset 0x20
+    f32 contact_stiffness;           // offset 0x1C
+    f32 contact_damping;           // offset 0x20
 };
 
 #endif

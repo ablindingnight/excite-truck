@@ -25,8 +25,8 @@ static inline void WheelDefaults(WheelSetup* w, int front) {
     w->rebound = reb;
     w->bumpstopHeight = In(11.0f);
     w->bumpstopRate = Lbf(600.0f) / 0.0254f;
-    w->unk1C = Lbf(2000.0f) / 0.0254f;
-    w->unk20 = 8754.098f;
+    w->contact_stiffness = Lbf(2000.0f) / 0.0254f;
+    w->contact_damping = 8754.098f;
     w->radius = In(14.0f);
 }
 
@@ -66,7 +66,7 @@ void ClearCarTweaks(void) {
     }
 }
 
-void fn_80279D3C(void) {}
+void CarSetupEnd(void) {}
 
 void InitializeVehiclePhysicsParams(CarSetup* s) {
     memset(s, 0, sizeof(CarSetup));
@@ -107,7 +107,7 @@ void InitializeVehiclePhysicsParams(CarSetup* s) {
     s->grip = 1.0f;
     s->slip = 1.0f;
     s->loadFactor = 1.0f;
-    s->unk11C = 0.7f;
+    s->front_brake_bias = 0.7f;
     s->brake = Ft(Lbf(2000.0f));
     s->speedSteering = 1.0f;
     s->wheelLock = DegToRad(30.0f);

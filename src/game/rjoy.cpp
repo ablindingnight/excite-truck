@@ -433,7 +433,7 @@ void fn_802E85A8(int, f32, f32, f32) {}
 
 void fn_802E85AC(int, f32, f32) {}
 
-int fn_802E85B0(s32) { return 3; }
+int GetControllerInputKind(s32) { return 3; }
 
 const char* GetControllerSocketName(s32 chan) {
     const char* names[4] = {"Controller Socket 1", "Controller Socket 2", "Controller Socket 3", "Controller Socket 4"};

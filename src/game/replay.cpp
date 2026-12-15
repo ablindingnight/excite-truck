@@ -866,7 +866,7 @@ void RunReplay(void) {
     gReplayRequests[1] = selection == 2;
 }
 
-void fn_80009C80(void) { RunReplay(); }
+void ReplayRun(void) { RunReplay(); }
 
 int IsReplayScreenActive(void) { return gReplayScreenActive; }
 

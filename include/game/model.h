@@ -21,7 +21,7 @@ void DrawAllTexPriorities(void);
 void mrSetBillboardBoneVectors(const ValMatrix* frame);
 void GetModelBounds(s32 i, f32* a, f32* b, f32* c, f32* d, f32* e, f32* g);
 u32 ParseHexMask(const char* name);
-void fn_802C7AD4(void);
+void mrDrawFinalPriority(void);
 
 #ifdef __cplusplus
 }

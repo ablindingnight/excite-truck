@@ -68,7 +68,7 @@ extern "C" {
 extern f32 gDMADrawTime;  // last DMA draw time
 int DrawTuneDash(void);
 int HandleTuneInput(u32);
-void fn_80129374(int i, int x);
+void SpuSetBankPauseVolume(int i, int x);
 int IsTerrainEditMode(void);
 void BeginWorld(RaceSetup* rs);
 void SetWorldCallback(void (*fn)(void), const char* name);
@@ -84,7 +84,7 @@ void fn_80265D74(void);
 void ClearSoundPrimaryOnly(void);
 void SetPrimaryOnlyFlag(void);
 void ResetProf(void);
-u32 fn_80127954(void);
+u32 ProfGetMilliseconds(void);
 void fn_80265D78(void);
 void FreeTedash(void);
 void FreeTrackMusicDash(void);
@@ -106,8 +106,8 @@ void fn_802D08C4(int unk);
 void SetVolumeDashCallbacks(int (*fn)(int, int), void (*draw)(void));
 int HandleTutorialMenuChoice(int);
 int IsNetworkHost(void);
-void fn_80265D54(int unk);
-void fn_80265D50(void);
+void NetworkRequestRaceRestart(int unk);
+void NetworkRequestRaceExit(void);
 void DisableHumanAwards(void);
 void SetTrackMusicCallbacks(int (*fn)(int), int unk);
 int HandlePopupInput(int key);
@@ -148,7 +148,7 @@ void ShowMissingControllerMenu(int (*callback)(int), void (*draw)(void), int ite
 int CheckForMissingController(void);
 int IsRetryChosen(void);
 int IsReplayChosen(void);
-void fn_80009C80(void);
+void ReplayRun(void);
 int TakeRestartRequest(void);
 int TakeReplayRequest(void);
 }
@@ -163,8 +163,8 @@ void DeityModeDraw(void);
 int DeityModeKey(int key);
 void ProfModeDraw(void);
 int ProfModeKey(int key);
-void fn_8018BF5C(void);
-int fn_8018BF54(int key);
+void CarBodyModeDraw(void);
+int CarBodyModeKey(int key);
 void DrawSoundDashMenu(void);
 int HandleSoundControlInput(int key);
 void fn_80296070(void);
@@ -213,7 +213,7 @@ void CloseTrackMusicMenu(void);
 
 void DrawRaceOverlay(void);
 int HandleRaceOverlayKey(int key);
-void fn_80007498(void);
+void DrawClearDashMode(void);
 void EnterEscapeMenu(void);
 void LeaveEscapeMenu(void);
 void UpdateMissingController(void);
@@ -268,11 +268,11 @@ GameModeEntry gGameModeTable[25] = {
     {AiStubModeDraw, AiStubModeKey, NULL, NULL, NULL},
     {Stub6ModeDraw, Stub6ModeKey, NULL, NULL, NULL},
     {DrawLodDebugInfo, HandleDebugInput, NULL, NULL, NULL},
-    {fn_80007498, NULL, NULL, NULL, NULL},
+    {DrawClearDashMode, NULL, NULL, NULL, NULL},
     {fn_8000AD20, fn_8000AD24, NULL, NULL, NULL},
     {DeityModeDraw, DeityModeKey, NULL, NULL, NULL},
     {ProfModeDraw, ProfModeKey, NULL, NULL, NULL},
-    {fn_8018BF5C, fn_8018BF54, NULL, NULL, NULL},
+    {CarBodyModeDraw, CarBodyModeKey, NULL, NULL, NULL},
     {DrawSoundDashMenu, HandleSoundControlInput, NULL, NULL, NULL},
     {fn_80296070, fn_80296068, NULL, NULL, NULL},
     {DrawDemoText, NULL, NULL, NULL, NULL},
@@ -376,7 +376,7 @@ void SetGameMode(int mode) {
 
 void SetBankVolumesForPause(int x) {
     for (int i = 0; i < 2; i++) {
-        fn_80129374(i, x);
+        SpuSetBankPauseVolume(i, x);
     }
 }
 
@@ -447,7 +447,7 @@ void gameloop_begin(RaceSetup* setup) {
 
 void gameloop_end(RaceSetup* setup) {
     int i;
-    fn_80127954();
+    ProfGetMilliseconds();
     MemAllowWhenDisabled();
     fn_80265D78();
     for (i = 0; i < 4; i++) {
@@ -551,7 +551,7 @@ int HandleEscapeMenuChoice(int choice) {
             if (!IsNetworkSessionActive()) {
                 RestartPhysics();
             } else if (IsNetworkHost()) {
-                fn_80265D54(2);
+                NetworkRequestRaceRestart(2);
             } else {
                 DebugPrint("gameloop: ignoring mp client 'restart' request");
             }
@@ -565,7 +565,7 @@ int HandleEscapeMenuChoice(int choice) {
             } else if (IsNetworkHost()) {
                 gRaceRunning = 0;
             } else {
-                fn_80265D50();
+                NetworkRequestRaceExit();
             }
             break;
         case 2:
@@ -903,7 +903,7 @@ void RunRace(RaceSetup* setup, GameListener* listener) {
         if (IsReplayChosen()) {
             MemAllowWhenDisabled();
             do {
-                fn_80009C80();
+                ReplayRun();
             } while (TakeReplayRequest());
             MemForbidWhenDisabled();
         }

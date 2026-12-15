@@ -254,7 +254,7 @@ struct PlaceInfo {
 
 struct PlaceDist {
     u8 pad0[0x48];
-    f32 f48;  // offset 0x48
+    f32 lap_distance;  // offset 0x48
 };
 
 class PlaceSource {
@@ -939,10 +939,10 @@ public:
     BetaMaster* master;  // offset 0x68
     CarResult result;    // offset 0x6C
     void* star;          // offset 0xA4
-    u8 bA8;              // offset 0xA8
-    u8 bA9;              // offset 0xA9
-    u8 bAA;              // offset 0xAA
-    u8 bAB;              // offset 0xAB
+    u8 crash_affects_meter;              // offset 0xA8
+    u8 crash_penalty_enabled;              // offset 0xA9
+    u8 meter_fill_disabled;              // offset 0xAA
+    u8 turbo_crash_seen;              // offset 0xAB
     GameSound* starSnd;      // offset 0xAC
     GameSound* fullSnd;      // offset 0xB0
     s32 tex[3];          // offset 0xB4
@@ -1114,7 +1114,7 @@ public:
     FinishAnimation anims[2];        // offset 0x454
     RaceTimer timer;                 // offset 0x8D4
     Coins coins;                     // offset 0x8F4
-    u8 b9E0;                         // offset 0x9E0
+    u8 show_times_page;                         // offset 0x9E0
     BetaCar cars[8];                 // offset 0x9E4
     s32 nCars;                       // offset 0xFE4
 };
@@ -1681,8 +1681,8 @@ void BetaCar::Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles)
         meterObj->Reset();
         boosting = 1;
     }
-    meterObj->SetActive(!bAA && !boosting);
-    if (!boosting && !bAA) {
+    meterObj->SetActive(!meter_fill_disabled && !boosting);
+    if (!boosting && !meter_fill_disabled) {
         f32 k = (u32)race_car->type == 'ACAR' ? gAiMeterFillScale : 1.0f;
         f32 rate = meterObj->Rate(race_car);
         rate *= k;
@@ -1795,21 +1795,21 @@ void BetaCar::Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles)
         if (gBetaTurboMode < 0 || gBetaTurboMode >= 4) {
             gBetaTurboMode = 0;
         }
-        bA8 = 0;
-        bA9 = 1;
+        crash_affects_meter = 0;
+        crash_penalty_enabled = 1;
         if (turbo) {
-            if (gBetaTurboMode == 3 && !bAB) {
-                bA8 = 1;
-                bA9 = 0;
+            if (gBetaTurboMode == 3 && !turbo_crash_seen) {
+                crash_affects_meter = 1;
+                crash_penalty_enabled = 0;
             } else if ((u32)(gBetaTurboMode - 1) <= 1) {
-                bA8 = 1;
-                bA9 = 0;
+                crash_affects_meter = 1;
+                crash_penalty_enabled = 0;
             } else if (gBetaTurboMode == 0) {
-                bA9 = 0;
+                crash_penalty_enabled = 0;
             }
         } else {
-            bAA = 0;
-            bAB = 0;
+            meter_fill_disabled = 0;
+            turbo_crash_seen = 0;
         }
     }
 }
@@ -1936,7 +1936,7 @@ void BetaCar::DrawHud(ILayout* layout, int view) const {
     }
     {
         f32 lapLen = GetCenterLineLength();
-        f32 base = dist->f48;
+        f32 base = dist->lap_distance;
         f32 d = (info->lap - 1) * lapLen;
         d += base;
         f32 y = d > 0.0f ? d : 0.0f;
@@ -2223,7 +2223,7 @@ static inline void InitBeta(BetaMaster* master) {
     gBetaMultiLayout = LoadOverlayLayout(IsWidescreen() ? "beta_multi_fs_ws.val" : "beta_multi_fs.val");
     gBetaResultsLayout = LoadOverlayLayout("betares.val");
     gBetaResultsLayout2Player = LoadOverlayLayout("betares_2.val");
-    master->b9E0 = 0;
+    master->show_times_page = 0;
     master->nCars = 0;
     AddPhysicsListener(master);
     AddCarListener(master);
@@ -3430,7 +3430,7 @@ void DrawAwardPopup(int a);
 }  // extern "C"
 
 inline void BetaMaster::DrawOverlay(int view) const {
-    if (b9E0) {
+    if (show_times_page) {
         DrawTimesPage();
         return;
     }
@@ -3761,9 +3761,9 @@ inline void BetaCar::Reset(void) {
             RouteSoundToPlayer(car_hud->bigSnd, car_hud->racer, pan);
         }
     }
-    bA8 = 0;
-    bA9 = 1;
-    bAA = 0;
+    crash_affects_meter = 0;
+    crash_penalty_enabled = 1;
+    meter_fill_disabled = 0;
     {
         SoundRoute pan = IsReplayScreenActive() ? SOUND_ROUTE_MIX : SOUND_ROUTE_PLAYER;
         if (starSnd) {
@@ -3962,7 +3962,7 @@ inline void BetaMaster::b2Body(StuntEvt* event, int car) {
     }
     if (event->Type() == 's') {
         beta_car = &cars[car];
-        f = &beta_car->bA8;
+        f = &beta_car->crash_affects_meter;
         turbo = gCarBodies[car]->turboTimeLeft > __float_epsilon[0];
         if (f[0]) {
             beta_car->meterObj->Crash(gCarBodies[beta_car->id]);

@@ -22,7 +22,7 @@ void fn_RegTableUser(RegTable* t) { delete[] t; }  /* Helper name unproven */
 extern "C" {
 RegUser* FindCarRegEntry(s32 id);
 s32 GetRegUserRating(RegUser* u, s32 key);
-void fn_8013CA3C(int a, int b);  // empty in the shipped game
+void SetCarRival(int a, int b);  // empty in the shipped game
 }
 
 // One car of the race setup (8 of them from 0x20): world.cpp's CarDef (0x78); was named RaceCar here, the
@@ -63,7 +63,7 @@ void AssignRivalCars(void) {
                 }
             }
             if (best != -1 && GetRegUserRating(reg_user, best) > gRivalRatingThreshold) {
-                fn_8013CA3C(bestIdx, i);
+                SetCarRival(bestIdx, i);
             }
         }
     }

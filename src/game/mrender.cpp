@@ -50,7 +50,7 @@ void SetRenderTexture(int a);
 void SetGxProjection(f32 a, f32 b, f32 fov, f32 aspect);
 void SetGxTevAlpha(f32 a);
 void SetGxLightDirection(void* v, f32 a);
-f32 fn_802D93E0(void);
+f32 drGetTextureLodBias(void);
 int BeginShadowAlphaPass(int a);
 void DrawShadowAlphaBuffer(int a);
 void SetupRenderState(void);
@@ -643,7 +643,7 @@ void SetRenderLightDirection(const RVec3* dir) {
 
 RVec3* GetLightDirection(void) { return &gRenderLightDir; }
 
-f32 SwapTexLodBias(f32) { return fn_802D93E0(); }
+f32 SwapTexLodBias(f32) { return drGetTextureLodBias(); }
 
 f32 GetWidescreenScale(void) { return gWidescreenScale; }
 

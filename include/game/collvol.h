@@ -56,8 +56,8 @@ public:
         }
         return 0;
     }
-    s32 a4;             // offset 0x4
-    s32 a8;             // offset 0x8 (draw-state offset)
+    s32 packet_flags;             // offset 0x4
+    s32 draw_state_offset;             // offset 0x8 (draw-state offset)
     BodyDesc* desc;     // offset 0xC
     s32 type;           // offset 0x10
     CollShape* sub[4];  // offset 0x14

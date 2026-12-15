@@ -56,7 +56,7 @@ ImpRec* gExternalImpulses;
 
 RigidBody::RigidBody(void) {
     cell = 0;
-    b1E8 = 0;
+    uses_ground_collision = 0;
 }
 
 void RigidBody::Init(BodyDesc* d) {
@@ -100,7 +100,7 @@ void RigidBody::ResetState(void) {
     impT.y = 0.0f;
     impT.z = 0.0f;
     impW = 0.0f;
-    b1E9 = 1;
+    ground_collision_enabled = 1;
     memset(imps, 0, sizeof(imps));
     worldInvI = invI;
     if (cell) {
@@ -286,7 +286,7 @@ void RigidBody::Update(void) {
     for (c = contacts; c; c = c->next) {
         c->Hit(this);
     }
-    if ((nAdded > 0 ? sub[0] : 0) && b1E9 && b1E8) {
+    if ((nAdded > 0 ? sub[0] : 0) && ground_collision_enabled && uses_ground_collision) {
         (nAdded > 0 ? sub[0] : 0)->CollideGround();
     }
     if (!(FAbs(impW) <= __float_epsilon[0])) {
@@ -394,7 +394,7 @@ void RigidBody::Flush(RVec3* out_force, RVec3* out_torque) {
     RMat33* ii;
     RMat33* wi;
     RMat33* rr;
-    if ((nAdded > 0 ? sub[0] : 0) && b1E9 && b1E8) {
+    if ((nAdded > 0 ? sub[0] : 0) && ground_collision_enabled && uses_ground_collision) {
         (nAdded > 0 ? sub[0] : 0)->CollideGround();
     }
     if (!(FAbs(impW) <= __float_epsilon[0])) {

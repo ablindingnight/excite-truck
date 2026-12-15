@@ -77,8 +77,8 @@ public:
     f32 impW;           // offset 0x1A0
     ImpRec* imps[16];   // offset 0x1A4
     s32 nImp;           // offset 0x1E4
-    u8 b1E8;            // offset 0x1E8
-    u8 b1E9;            // offset 0x1E9
+    u8 uses_ground_collision;            // offset 0x1E8
+    u8 ground_collision_enabled;            // offset 0x1E9
 };
 
 #include "game/corner.h"

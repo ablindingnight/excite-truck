@@ -29,7 +29,7 @@ public:
     virtual void Reset(void);
 };
 
-extern "C" PacketHeap* fn_802E4CA4(s32 size);
+extern "C" PacketHeap* VirtualMemoryCreate(s32 size);
 
 class ReplayObj {
 public:
@@ -89,7 +89,7 @@ struct Replay {
 // The header packet of a frame (0xC) and its unpacked form.
 struct HeaderPacket {
     s32 unk0;  // offset 0x0
-    u8 unk4;   // offset 0x4
+    u8 lap;   // offset 0x4
     u16 x;     // offset 0x6
     u16 y;     // offset 0x8
     u16 z;     // offset 0xA
@@ -97,7 +97,7 @@ struct HeaderPacket {
 
 struct Header {
     s32 unk0;  // offset 0x0
-    s32 unk4;  // offset 0x4
+    s32 lap;  // offset 0x4
     f32 x;     // offset 0x8
     f32 y;     // offset 0xC
     f32 z;     // offset 0x10
@@ -178,7 +178,7 @@ void InitializeFramePool(FramePool* pool, u32 frame_count, s32 size) {
     pool->count = frame_count;
     pool->frames = new ("FramePool::mFrames") ReplayFrame[frame_count];
     pool->size = size;
-    pool->heap = fn_802E4CA4(size);
+    pool->heap = VirtualMemoryCreate(size);
     ResetFramePool(pool);
 }
 
@@ -313,7 +313,7 @@ const f32 kReplayXSpan = 600.0f;
 
 void InterpolateHeaderPacket(Header* header, const HeaderPacket* from, const HeaderPacket* to, f32 t) {
     header->unk0 = from->unk0;
-    header->unk4 = from->unk4;
+    header->lap = from->lap;
     header->x = LerpScaleFirst(UnpackX(from->x), UnpackX(to->x), t);
     header->y = LerpScaleFirst(Unpack(from->y, -4.0f, 4.0f), Unpack(to->y, -4.0f, 4.0f), t);
     header->z = LerpScaleFirst(Unpack(from->z, -4.0f, 4.0f), Unpack(to->z, -4.0f, 4.0f), t);
@@ -383,7 +383,7 @@ void CreateReplay(void) {
     gPhysicsReplay = new ("ReplayPacketQueue::recording") Replay;
 }
 
-void fn_801B5318(void* p) {}
+void PhysReplayAddBody(void* p) {}
 
 void FreePhysReplay(void) {
     if (gPhysicsReplay) {
@@ -394,9 +394,9 @@ void FreePhysReplay(void) {
 
 void EnablePhysicsReplay(void) { EnableReplay(gPhysicsReplay); }
 
-void fn_801B535C(void* list, int n) {}
+void PhysReplayRecordBodies(void* list, int n) {}
 
-void fn_801B5360(int, const void*, int) {}
+void PhysReplayRecordMessage(int, const void*, int) {}
 
 void SetEventHandler(int type, EventHandler handler) { gReplayEvents.handlers[type] = handler; }
 

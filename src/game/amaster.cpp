@@ -29,8 +29,8 @@ int GetTutorialTaskState(void);
 int IsTutorialDone(int car);
 int QueryTutorialTask(int a, int b, int c);
 int IsTutorialTaskActive(void);
-void fn_8027DED8(int car, struct Damage* d);
-int fn_801CB6B4(int a, int b, int c);
+void CareerAdjustDamage(int car, struct Damage* d);
+int AwardsCarCollision(int a, int b, int c);
 void TeleportCarToTrack(int car_index);
 void TeleportCarNearPlace(int car_index, int b);
 int InitializeDeitySnapshot(void* snapshot);
@@ -201,7 +201,7 @@ void RespawnArenaCar(int car) { gCurrentArenaMaster->RespawnCar(car); }
 void ApplyDamageFactor(int car, Damage* d) {
     gCurrentArenaMaster->AdjustDamage(car, d);
     d->amount *= damageFactor;
-    fn_8027DED8(car, d);
+    CareerAdjustDamage(car, d);
 }
 
 int FillArenaResults(int results) {
@@ -274,7 +274,7 @@ int IsArenaOver(void) { return gTimeSinceArenaDone > 4.0f; }
 
 }  // extern "C"
 
-int GameMode::Collide(int a, int b) { return fn_801CB6B4(a, b, 2); }
+int GameMode::Collide(int a, int b) { return AwardsCarCollision(a, b, 2); }
 
 int GameMode::IsPlayerDriving(int car) {
     if (gGreenFlagStarted) {

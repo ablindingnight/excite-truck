@@ -324,7 +324,7 @@ void UpdateChaseCameraMode(int mode, int prev, CamRec* c) {
     f32 carDistance = c->car->chase_camera_dist;
     f32 dist = carDistance + off;
     f32 lift = c->car->chase_camera_height;
-    int air = c->car->f2688 > 0.0f;
+    int air = c->car->terrain_launch_time > 0.0f;
     if (c->reset || air) {
         c->blendTime = 0.0f;
         if (!IsCameraModeValid(prev) && mode != 23) {

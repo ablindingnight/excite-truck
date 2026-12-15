@@ -9,7 +9,7 @@ struct MinWorldSlot {
     MinWorldSlot(void) {}
     ValMatrix frame;  // offset 0x0
     u8 valid;              // offset 0x30
-    ValVec3 f34;           // offset 0x34
+    ValVec3 model_offset;           // offset 0x34
     f32 wheelY[4];         // offset 0x40
     GVec4 spin;            // offset 0x50
     ValVec3 vel;           // offset 0x60

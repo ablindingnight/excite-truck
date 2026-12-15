@@ -47,10 +47,10 @@ struct DmgCar {
 struct DmgOut {
     s32 id;      // offset 0x0
     f32 age;     // offset 0x4
-    f32 x8;      // offset 0x8
-    f32 xC;      // offset 0xC
+    f32 damage;      // offset 0x8
+    f32 display_damage;      // offset 0xC
     f32 amount;  // offset 0x10
-    s32 x14;     // offset 0x14
+    s32 damage_state;     // offset 0x14
 };
 
 struct DmgPlayer {
@@ -134,12 +134,12 @@ void FillDamageInfo(DmgRace* race) {
             out_slot->amount = slot->amount;
             if (out_slot->id >= 0) {
                 RaceCarRec* race_car = GetRaceCarRec(out_slot->id);
-                out_slot->x8 = race_car->damage;
-                out_slot->xC = race_car->display_damage;
-                out_slot->x14 = race_car->damage_state;
+                out_slot->damage = race_car->damage;
+                out_slot->display_damage = race_car->display_damage;
+                out_slot->damage_state = race_car->damage_state;
             } else {
-                out_slot->x8 = 0.0f;
-                out_slot->x14 = 0;
+                out_slot->damage = 0.0f;
+                out_slot->damage_state = 0;
             }
         }
     }

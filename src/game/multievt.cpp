@@ -237,7 +237,7 @@ class StatsPage : public StatsTable, public MenuState {
 public:
     EvPicker* picker;  // offset 0x4C
     // This page owns its inherited widget-link reset after display construction.
-    StatsPage(EvPicker* p) : MenuState(0) { unk14 = 0; picker = p; }
+    StatsPage(EvPicker* p) : MenuState(0) { widget = 0; picker = p; }
     virtual ~StatsPage(void) {}
     virtual void Update(void) {
         s32 a;

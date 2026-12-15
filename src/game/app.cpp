@@ -73,7 +73,7 @@ void LoadDebugGeometry(void);
 void ZoneInit(void);
 void RegisterCareerCallbacks(void);
 void RegisterTrackMusicSaveData(void);
-void fn_801AED54(void);
+void RecordManagerBegin(void);
 void fn_802789A8(void);
 void RoadSoundInit(void);
 void UIBegin(void);
@@ -206,7 +206,7 @@ void AppInit(void) {
     ZoneInit();
     RegisterCareerCallbacks();
     RegisterTrackMusicSaveData();
-    fn_801AED54();
+    RecordManagerBegin();
     RepInit();
     UnlocksInit();
     fn_802789A8();

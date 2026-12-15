@@ -30,7 +30,7 @@ struct MWBody {
     RVec4 x;      // offset 0x10
     RVec4 y;      // offset 0x20
     RVec4 z;      // offset 0x30
-    RVec4 f40;    // offset 0x40
+    RVec4 orientation_quaternion;    // offset 0x40
     RVec4 vel;    // offset 0x50
     RVec4 accel;  // offset 0x60
     u8 pad70[0xB0 - 0x70];
@@ -55,7 +55,7 @@ struct MWContacts {
 
 struct MWCar {
     u8 pad0[0x12C];
-    ValVec3 f12C;  // offset 0x12C
+    ValVec3 model_offset;  // offset 0x12C
     
 };
 
@@ -288,7 +288,7 @@ void UpdateMinWorld(f32 dt) {
 void GetMinWorldSlot(int i, MinWorldSlot* out) { *out = gMinWorldSlots[i]; }
 
 void SetupMinWorldCar(int i, const MWCar* car) {
-    gMinWorldSlots[i].f34 = car->f12C;
+    gMinWorldSlots[i].model_offset = car->model_offset;
     ApplyCarSetupToPhysics(i, car);
     if (!gMinWorldSlots[i].valid) {
         ResetMinWorldCar(i);

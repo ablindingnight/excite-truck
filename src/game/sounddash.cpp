@@ -16,7 +16,7 @@
 extern "C" {
 s32 GetSoundSampleCount(void);
 SoundSample* GetSoundSample(int i);
-void fn_802E6B38(int i, char* buf);
+void SpuFormatVoiceStatus(int i, char* buf);
 }
 
 
@@ -106,7 +106,7 @@ void DrawSoundDashMenu(void) {
             char buf[0x110];
             int y;
             int x;
-            fn_802E6B38(i, buf);
+            SpuFormatVoiceStatus(i, buf);
             {
                 int col = i / 16;
                 int row = i % 16;

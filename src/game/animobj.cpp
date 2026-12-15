@@ -20,7 +20,7 @@ void MarkBoneMgrDirty(void);
 s32 mrCreateBoneVectorWordCommand(int a, void* buf, int size, int b, const void* src, int c);
 }
 
-extern const s16 lbl_80562E28;  // no flags
+extern const s16 kAnimObjectInitialFlags;  // no flags
 extern u8 gAnimPointColorTexBuffer[];
 
 
@@ -91,7 +91,7 @@ public:
 
 AnimObj::AnimObj(void) {
     frame.Identity();
-    flags = lbl_80562E28;
+    flags = kAnimObjectInitialFlags;
 }
 
 // msg is a message block, not a name; retail's symbol (Bind__7AnimObjFPCc) shows it travels as const char*.

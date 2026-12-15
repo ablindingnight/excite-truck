@@ -35,7 +35,7 @@ void fn_802E4C18(int) {}
 
 VirtualMemory* AllocateVirtualMemory(int n) { return new ("vmem") VirtualMemory(n); }
 
-VirtualMemory* fn_802E4CA4(int n) { return AllocateVirtualMemory(n); }
+VirtualMemory* VirtualMemoryCreate(int n) { return AllocateVirtualMemory(n); }
 
 void CopyStringWithLimit(char* dst, const char* src, int n) {
     SafeStrCopy(dst, src, n);

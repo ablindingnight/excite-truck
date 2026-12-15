@@ -9,7 +9,7 @@
 #include "game/cartypes.h"
 
 extern "C" {
-int fn_80265D7C(int car);
+int IsRemoteCarConnected(int car);
 int CarTypeIsReal(u32 type, void* car);
 }
 
@@ -25,7 +25,7 @@ struct CarMgr {
 
 static inline int IsRemote(int car, s32 type) {
     int r = 0;
-    if (type == kCarRemote && fn_80265D7C(car)) {
+    if (type == kCarRemote && IsRemoteCarConnected(car)) {
         r = 1;
     }
     return r;

@@ -371,7 +371,7 @@ f32 GetPlayerSpeedRatio(void) {
     CarPhysics* ph = GetDeityCarByIndex(GetPlayerCarIndex(-1))->Physics();
     CarBody* rec = GetRaceCarRec(GetPlayerCarIndex(-1));
     f32 top = ph->engine->topSpeed;
-    f32 speed = rec->f25CC;
+    f32 speed = rec->driven_wheel_speed;
     f32 m = 1.0f;
     m = MAX(m, top);
     f32 r = speed / m;
@@ -447,7 +447,7 @@ void ResetOrbit(void) {
     }
 }
 
-inline f32 fn_80166DD4(Ramp* ramp) { return RampValue(ramp); }
+inline f32 GetOrbitRampValue(Ramp* ramp) { return RampValue(ramp); }
 
 inline void DelayRoleStart(Role* role) { role->start += 0.016683351f; }
 
@@ -530,7 +530,7 @@ static inline void UpdateCar(OrbitCarState* car_state, OrbitCar* car) {
         } else {
             UpdateRampTarget(&car_state->lane, 0.0f);
         }
-        car_state->factor = fn_80166DD4(&car_state->sf);
+        car_state->factor = GetOrbitRampValue(&car_state->sf);
         car_state->park = diff > gOrbitConfigParams.parkLon;
         car_state->suicide = diff > gOrbitConfigParams.suicideLon;
         car_state->infTurbo = diff < gOrbitConfigParams.infTurboLon;
@@ -658,7 +658,7 @@ void CheckTurtleEnabled(f32 left) {
     }
 }
 
-int fn_80167728(int i) { return gOrbitCarStates->data[i].dist < gOrbitConfigParams.rjLon; }
+int IsWithinOrbitRjDistance(int i) { return gOrbitCarStates->data[i].dist < gOrbitConfigParams.rjLon; }
 
 int GetOrbitTurboTap(void) { return gOrbitConfigParams.turboTap; }
 

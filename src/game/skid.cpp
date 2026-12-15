@@ -303,7 +303,7 @@ static inline void FillPoint(SkidPt* point, const EfxCar* car, const EfxWheel* w
         TScale(&point->d2, &side, 0.025f);
     }
     f32 th = skid_type->thresh;
-    f32 slip = wheel->slip;
+    f32 slip = wheel->compression;
     int a = (int)(65535.0f * (skid_type->bias + skid_type->slope * (slip - MAX(0.0f, th))));
     a = MAX(a, 0);
     point->alpha = MIN(a, 0xFFFF);
@@ -361,7 +361,7 @@ void UpdateWheelSkid(const EfxEntry* car_entry, int wi, f32 now) {
     if (w->surface < 8 && (type = gTerrainSkidTypes[w->surface]) >= 0) {
         t = &gSkidTypes[type];
         int skid = 0;
-        if (w->contact && w->slip > t->thresh) {
+        if (w->contact && w->compression > t->thresh) {
             skid = 1;
         }
         if (skid) {
@@ -391,7 +391,7 @@ void UpdateSkidMarks(const EfxEntry* car_entry, int n) {
     f32 maxd = 40000.0f;
     f32 now = GetWorldTime();
     for (int i = 0; i < n; i++, car_entry++) {
-        if (car_entry->dist < maxd && car_entry->car->i64 == gCarLastSurfaces[car_entry->index] && car_entry->active) {
+        if (car_entry->dist < maxd && car_entry->car->placement_serial == gCarLastSurfaces[car_entry->index] && car_entry->active) {
             for (int w = 0; w < 4; w++) {
                 UpdateWheelSkid(car_entry, w, now);
             }
@@ -401,7 +401,7 @@ void UpdateSkidMarks(const EfxEntry* car_entry, int n) {
             gSkidWheelSlots[car_entry->index * 4 + 2].type = -1;
             gSkidWheelSlots[car_entry->index * 4 + 3].type = -1;
         }
-        gCarLastSurfaces[car_entry->index] = car_entry->car->i64;
+        gCarLastSurfaces[car_entry->index] = car_entry->car->placement_serial;
     }
 }
 

@@ -289,7 +289,7 @@ int OffsetIdealLine(IdealLineRes* line, f32 at, f32 amount, f32 radius) {
     return !fail;
 }
 
-int fn_801388F4(IdealPoint* point) {
+int IdealPointTurnsCounterclockwise(IdealPoint* point) {
     V2 d = point->dir;
     Perpendicular(&d);
     return Dot2D(d.x, d.y, point->next->dir.x, point->next->dir.y) < 0.0f ? TRUE_ : FALSE_;

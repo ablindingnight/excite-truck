@@ -613,7 +613,7 @@ void FlushTextureData(GXTex* t) {
     GXInvalidateTexAll();
 }
 
-f32 fn_802D93E0(void) { return 0.0f; }
+f32 drGetTextureLodBias(void) { return 0.0f; }
 
 void SetRenderTargetTexture(GXTex* t) {
     UpdateGxDrawState();

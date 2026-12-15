@@ -75,7 +75,7 @@ s32 GetStreamBufPosition(void* b);
 void UpdateStreamBuf(void* b);
 int ReadStreamBuf(void* b, void* dst, u32 n);
 BoneSet* GetModelBoneSet(s32 model);
-void fn_801E598C(void* skel);
+void ReleaseBoneSet(void* skel);
 s32 GetBoneCount(void* skel);
 }
 
@@ -166,7 +166,7 @@ void FreeAnimationInstance(AnimInst* a) {
     if (a->buf) {
         release_buffer(a->buf);
     }
-    fn_801E598C(a->skel);
+    ReleaseBoneSet(a->skel);
     mrModelUnload(a->model);
     delete a;
 }

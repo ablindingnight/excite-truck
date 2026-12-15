@@ -88,12 +88,12 @@ LineInfo* CreateLineInfo(ValueNode* node, const char* name) {
     return li;
 }
 
-void fn_8013BF3C(LineParams* params) { InitializeLineParams(params); }
+void LineParamsReset(LineParams* params) { InitializeLineParams(params); }
 
 LineInfo* CreateLineInfoStruct(const char* name) {
     LineInfo* li = new ("LineInfo") LineInfo;
     SafeStrCopy(li->name, name, 64);
-    fn_8013BF3C(&li->params);
+    LineParamsReset(&li->params);
     li->extra = 0;
     return li;
 }

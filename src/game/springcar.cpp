@@ -375,7 +375,7 @@ s32 SpringCar::FillPacket(RPacket* packet) {
 
 void SpringCar::FillDrawState(u8* buf) {
     CarBody::FillDrawState(buf);
-    SaveRec* r = (SaveRec*)(buf + a8);
+    SaveRec* r = (SaveRec*)(buf + draw_state_offset);
     r->ctl = ctl->Flags();
 }
 

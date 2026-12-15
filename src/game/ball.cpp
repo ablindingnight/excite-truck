@@ -216,7 +216,7 @@ public:
         GetBallPhysicsTime();
         avel.Set(0.0f, 0.0f, 0.0f);
         hint[0] = ground_hint;
-        b1E9 = 1;
+        ground_collision_enabled = 1;
         ValMatrix m = *in;
         MulVecM(&p, &launch, &m.rot);
         p += m.pos;
@@ -384,8 +384,8 @@ void Ball::Init(BodyDesc* desc) {
     SphereShape* sphere = new (BallStrings::VolumeName()) SphereShape(this, &mtx, stiff, skin, radius, c);
     sphere->SetSurface(1001);
     AddShape(sphere);
-    b1E8 = 1;
-    b1E9 = 0;
+    uses_ground_collision = 1;
+    ground_collision_enabled = 0;
     resetPending = 1;
     active = 0;
     AddAssocEntry((IBallListener*)this, car, 0);
@@ -413,7 +413,7 @@ void Ball::Reset(void) {
     RigidBody::Reset();
     mtx.pos = Home(car);
     CollVolume::Transform();
-    b1E9 = 0;
+    ground_collision_enabled = 0;
     if (DbgFlag(8)) {
         state = 0;
         timer = GetBallPhysicsTime() + 1.5f;
@@ -452,7 +452,7 @@ void Ball::Update(void) {
     if (resetPending) {
         RigidBody::Reset();
         Rehome();
-        b1E9 = 0;
+        ground_collision_enabled = 0;
         resetPending = 0;
     }
     if (state == 0 && timer < GetBallPhysicsTime()) {
@@ -485,10 +485,10 @@ struct BallPose {
 };
 
 void Ball::FillDrawState(u8* buf) {
-    BallPose* draw_state = (BallPose*)(buf + a8);
+    BallPose* draw_state = (BallPose*)(buf + draw_state_offset);
     InterpolateDrawPose(draw_state->mtx, prev, world, gPhysicsTickAlpha);
     draw_state->hint = hint[0];
-    ((BallPose*)(buf + a8))->active = active;
+    ((BallPose*)(buf + draw_state_offset))->active = active;
 }
 
 bool Ball::GetPos(f32* xz, f32* vxz) {

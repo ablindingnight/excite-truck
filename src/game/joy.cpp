@@ -224,6 +224,6 @@ void ProcessPlayerInput(void) {
     }
 }
 
-int fn_80129BC4(void) { return 1; }
+int JoyUsesMenuFocus(void) { return 1; }
 
 }  // extern "C"

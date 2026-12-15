@@ -21,7 +21,7 @@
 #include "game/tscale.h"
 // Passed to SetSlowMotionScale (name unproven): retail's first .sdata2 entry. A whole number, so MWCC keeps it apart from the
 // pooled 3.0f.
-const f32 lbl_80563D08 = 3;
+const f32 kRacerSlotSlowMotionScale = 3;
 
 
 extern s32 gPhysicsFrame;  // frame counter
@@ -230,7 +230,7 @@ int UpdateCrashOrbitCamera(u8* camera, int i) {
         f.pos.y += up;
         Turn(&f.rot, (f32)atan(up / 6.0f), 0.0f, 0.0f);
     }
-    SetSlowMotionScale(lbl_80563D08);
+    SetSlowMotionScale(kRacerSlotSlowMotionScale);
     SetPhysicsSpeedMode(2);
     f32 k = MinF(1.0f, 3000.0f * (3.0f * s->t));
     f32 e;

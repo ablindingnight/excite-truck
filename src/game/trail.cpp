@@ -526,7 +526,7 @@ void DustTrail::Update(void) {
                 continue;
             }
         }
-        slip = 0.0005f * MaxF(b->wheels[2].slip, b->wheels[3].slip);
+        slip = 0.0005f * MaxF(b->wheels[2].compression, b->wheels[3].compression);
         r = b->speed * rate;
         r = r > slip ? r : slip;
         if (0.1f < r) {
@@ -546,7 +546,7 @@ void DustTrail::Emit(const EfxEntry* racer, int wheel) {
     EfxWheel* wh = &racer->car->wheels[wheel];
     int rear;
     f32 a;
-    if (racer->dist > 48400.0f || wh->speed * wh->speed < 100.0f) {
+    if (racer->dist > 48400.0f || wh->angular_speed * wh->angular_speed < 100.0f) {
         return;
     }
     rear = 1;
@@ -555,17 +555,17 @@ void DustTrail::Emit(const EfxEntry* racer, int wheel) {
     }
     {
         f32 side = wh->pos.x > 0.0f ? 1.0f : -1.0f;
-        f32 back = wh->speed > 0.0f ? 1.0f : -1.0f;
+        f32 back = wh->angular_speed > 0.0f ? 1.0f : -1.0f;
         RVec3 p(wh->pos.x, 0.2f + wh->pos.y, wh->pos.z - 0.4f * back);
         Xform(&p, racer->car);
-        a = LerpRange(0.0f, 2.7f, 0.25f, 1.0f, MaxF(racer->car->wheels[2].slip, racer->car->wheels[3].slip));
+        a = LerpRange(0.0f, 2.7f, 0.25f, 1.0f, MaxF(racer->car->wheels[2].compression, racer->car->wheels[3].compression));
         if (racer->dist < 2500.0f) {
             EmitDustTrail(small, &p, &racer->car->vel, a);
             if (rear) {
                 EmitDustTrail(medium, &p, &racer->car->vel, a);
             }
         }
-        if (rear && wh->speed * wh->speed > 900.0f) {
+        if (rear && wh->angular_speed * wh->angular_speed > 900.0f) {
             if (Full(st[racer->index].phase[wheel - 2])) {
                 paint->Add(&p, &racer->car->vel, a);
             }
@@ -767,7 +767,7 @@ AsphaltTrail::~AsphaltTrail(void) {
 void AsphaltTrail::Emit(const EfxEntry* racer, int wheel) {
     EfxCar* body = racer->car;
     EfxWheel* wh = &body->wheels[wheel];
-    if (racer->dist > 2500.0f || wh->slip < 5.0f) {
+    if (racer->dist > 2500.0f || wh->compression < 5.0f) {
         return;
     }
     {
@@ -776,8 +776,8 @@ void AsphaltTrail::Emit(const EfxEntry* racer, int wheel) {
         ValVec3 p = wh->world;
         f32 s;
         p.y += 0.25f;
-        s = 0.02f * wh->speed * (left ? 1 : -1);
-        if (wh->slip > 37.5f) {
+        s = 0.02f * wh->angular_speed * (left ? 1 : -1);
+        if (wh->compression > 37.5f) {
             EmitParticleTrail(large, &p, vel, s);
         } else {
             EmitParticleTrail(small, &p, vel, s);
@@ -850,7 +850,7 @@ GrassTrail::~GrassTrail(void) { DestroyParticleSystem(sys); }
 void GrassTrail::Emit(const EfxEntry* racer, int wheel) {
     EfxCar* body = racer->car;
     EfxWheel* wh = &body->wheels[wheel];
-    if (racer->dist > 2500.0f || wh->slip < 5.0f) {
+    if (racer->dist > 2500.0f || wh->compression < 5.0f) {
         return;
     }
     {
@@ -898,7 +898,7 @@ SandTrail::~SandTrail(void) { DestroyParticleSystem(sys); }
 
 void SandTrail::Emit(const EfxEntry* racer, int wheel) {
     EfxWheel* wh = &racer->car->wheels[wheel];
-    if (racer->dist > 2500.0f || wh->slip < 5.0f && wh->speed < 10.0f) {
+    if (racer->dist > 2500.0f || wh->compression < 5.0f && wh->angular_speed < 10.0f) {
         return;
     }
     {
@@ -946,12 +946,12 @@ WaterTrail::~WaterTrail(void) { DestroyParticleSystem(sys); }
 
 void WaterTrail::Emit(const EfxEntry* racer, int wheel) {
     EfxWheel* wh = &racer->car->wheels[wheel];
-    if (racer->dist > 2500.0f || wh->speed * wh->speed < 100.0f) {
+    if (racer->dist > 2500.0f || wh->angular_speed * wh->angular_speed < 100.0f) {
         return;
     }
     {
         f32 side = wh->pos.x > 0.0f ? 1.0f : -1.0f;
-        f32 back = wh->speed > 0.0f ? 1.0f : -1.0f;
+        f32 back = wh->angular_speed > 0.0f ? 1.0f : -1.0f;
         RVec3 p(wh->pos.x, 0.25f + wh->pos.y, wh->pos.z - 0.4f * back);
         RVec3 v;
         EfxCar* body;
@@ -1008,12 +1008,12 @@ void MudTrail::Reset(void) {
 
 void MudTrail::Emit(const EfxEntry* racer, int wheel) {
     EfxWheel* wh = &racer->car->wheels[wheel];
-    if (racer->dist > 2500.0f || wh->speed * wh->speed < 100.0f) {
+    if (racer->dist > 2500.0f || wh->angular_speed * wh->angular_speed < 100.0f) {
         return;
     }
     {
         f32 side = wh->pos.x > 0.0f ? 1.0f : -1.0f;
-        f32 back = wh->speed > 0.0f ? 1.0f : -1.0f;
+        f32 back = wh->angular_speed > 0.0f ? 1.0f : -1.0f;
         RVec3 p(wh->pos.x, 0.25f + wh->pos.y, wh->pos.z - 0.4f * back);
         RVec3 v;
         EfxCar* body;

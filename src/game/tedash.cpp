@@ -144,9 +144,9 @@ void DrawGartElemBox(GartElem* elem, u32 color);
 void DrawTextElemDefault(TextElem* item);
 void DrawLayoutTextF(ILayout* layout, const char* name, const char* fmt, ...);
 ILayout* LoadOverlayLayout(const char* name);
-void fn_80204048(V2* a, V2* b);
-void fn_8020404C(void);
-void fn_80204044(s32 v, f32 x, f32 z);
+void TerrainExcavateBegin(V2* a, V2* b);
+void TerrainExcavateEnd(void);
+void TerrainExcavateCell(s32 v, f32 x, f32 z);
 int PickTerrainAtScreen(V3* out, int a, int b, void* cam, s32 x, s32 y);
 void ComputeFanCellMaterial(s16 x, s16 z, s16 size);
 int PaintLayerWeight(s32 x, s32 z, s32 layer, s32 a, f32 t);
@@ -651,7 +651,7 @@ void ApplyTerrainBrush(V3* pos, Brush* b, void (*cb)(s16, s16, int)) {
             if (mode == 5) {
                 V2C a(2.0f * (f32)GetBrushGridX(cx, 0, nw), 2.0f * (f32)GetBrushGridZ(cz, 0, nh));
                 V2C c(2.0f * (f32)GetBrushGridX(cx, nw - 1, nw), 2.0f * (f32)GetBrushGridZ(cz, nh - 1, nh));
-                fn_80204048(&a, &c);
+                TerrainExcavateBegin(&a, &c);
             }
             for (u32 i = 0; i < nw; i++) {
                 for (u32 j = 0; j < nh; j++) {
@@ -688,7 +688,7 @@ void ApplyTerrainBrush(V3* pos, Brush* b, void (*cb)(s16, s16, int)) {
                 }
             }
             if (gTedashMode == 5) {
-                fn_8020404C();
+                TerrainExcavateEnd();
             }
         }
     }
@@ -753,7 +753,7 @@ void PaintBrushCell(s16 x, s16 z, int brush_weight) {
     case 5: {
         f32 fx = GridToWorld(x, 2.0f);
         f32 fz = GridToWorld(z, 2.0f);
-        fn_80204044(brush_weight, fx, fz);
+        TerrainExcavateCell(brush_weight, fx, fz);
         break;
     }
     }

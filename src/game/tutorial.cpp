@@ -158,7 +158,7 @@ struct TCar {
     ValVec3 vel;  // offset 0x30
     ValMatrix frame;  // offset 0x3C (origin = position, 0x60)
     u8 pad6C[0x118 - 0x6C];
-    ValVec3 v118;  // offset 0x118
+    ValVec3 linear_velocity;  // offset 0x118
 };
 
 
@@ -1110,8 +1110,8 @@ inline void Challenge::Collect(void) {
                         if (IsCarInBound(car, t->path)) {
                             if (!t->crossed[n]) {
                                 Delta2 v;
-                                v.x = car->v118.x;
-                                v.z = car->v118.z;
+                                v.x = car->linear_velocity.x;
+                                v.z = car->linear_velocity.z;
                                 if (v.x * v.x + v.z * v.z > 0.001f) {
                                     f32 inv = 1.0f / (f32)sqrt(v.x * v.x + v.z * v.z);
                                     v.x *= inv;

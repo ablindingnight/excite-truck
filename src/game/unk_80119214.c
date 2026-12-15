@@ -379,7 +379,7 @@ static s32 Open(StreamTrack *track, u32 freq, s32 bits, s32 chans, u32 flags, Bi
     track->chunk = (bps * 50 / 1000 + 0xFF) & ~0xFF;
     track->threshold = track->bufSize * 90 / 100;
     track->interval = 0x21C;
-    track->unk68 = 0;
+    track->latency_ms = 0;
     if (bink->frameRate != 0 && bink->frameRateDiv != 0) {
         u64 len = (u64)bps * bink->frameRateDiv;
         total = len * bink->frames / bink->frameRate;
@@ -626,7 +626,7 @@ void DVDReadCallback(s32 result, DVDFileInfo *fi) {
         io->idleTime += BINKFILE(io)->readStart;
 
     io->doingRead = 0;
-    if (io->unk50 == 0)
+    if (io->background_suspended == 0)
         ReadKickoff(io);
 }
 
@@ -676,7 +676,7 @@ s32 BinkFileIdle(DVDFileInfo *info) {
     BinkIO8011 *io = (BinkIO8011 *)info;
     s32 status;
     if (io->readError != 0) return 0;
-    if (io->unk50 != 0) return 0;
+    if (io->background_suspended != 0) return 0;
     status = DVDGetDriveStatus();
     switch (status) {
     case 0:  /* END */
@@ -700,20 +700,20 @@ s32 BinkFileIdle(DVDFileInfo *info) {
 s32 BinkFileBGControl(void *arg0, s32 arg1) {
     BinkIO8011 *io = (BinkIO8011 *)arg0;
     if (arg1 & 1) {
-        if (io->unk50 == 0)
-            io->unk50 = 1;
+        if (io->background_suspended == 0)
+            io->background_suspended = 1;
         if (arg1 & 0x80000000) {
             // busy-wait until the flag is cleared elsewhere (volatile: re-read every pass)
             while (io->doingRead != 0) {
             }
         }
     } else if (arg1 & 2) {
-        if (io->unk50 == 1)
-            io->unk50 = 0;
+        if (io->background_suspended == 1)
+            io->background_suspended = 0;
         if (arg1 & 0x80000000)
             BinkFileIdle(arg0);
     }
-    return io->unk50;
+    return io->background_suspended;
 }
 
 // BinkFileReadFrame: reads `size` bytes of frame data at `offset` (-1 = the current position) into dest.
@@ -866,7 +866,7 @@ s32 BinkFileOpen(BinkIO8011 *io, const char *name, u32 flags) {
     io->setInfo = (void *)BinkFileSetInfo;
     io->idle = (void *)BinkFileIdle;
     io->close = (void *)BinkFileClose;
-    io->unk18 = (void *)BinkFileBGControl;
+    io->bg_control = (void *)BinkFileBGControl;
     return 1;
 }
 

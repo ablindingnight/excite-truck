@@ -61,7 +61,7 @@ extern ValMatrix gFixedCameraFrame;
 extern "C" {
 void EventUnInstallHandler(void* cb);
 void FreeCameraScript(void);
-void fn_802733F0(void);
+void PhysCameraEnd(void);
 void FreeVolumeHandle(void* p);
 void ResetGroundHint(void* p);
 void SetPrimaryCameraCycleRequest(int i, u8 b);
@@ -327,7 +327,7 @@ void UpdateCameraRumble(u8* self, int paused, ValMatrix* pose, const f32* eye, C
         }
     }
     if (near) {
-        f32 a = InvLerp(gCamShakeMinSpeed, gCamShakeFullSpeed, near->f25CC);
+        f32 a = InvLerp(gCamShakeMinSpeed, gCamShakeFullSpeed, near->driven_wheel_speed);
         f32 ka = Lerp(0.0f, 1.0f, Clamp01(a));
         f32 b = InvLerp(gPassByRangeSq, 0.0f, best);
         f32 k = ka * Lerp(0.0f, 1.0f, Clamp01(b));
@@ -385,7 +385,7 @@ void UpdateTracksideCamera(CamRec* c, const f32* w, const f32* eye, f32 fov) {
         }
     }
     if (near) {
-        f32 a = InvLerp(gCamShakeMinSpeed, gCamShakeFullSpeed, near->f25CC);
+        f32 a = InvLerp(gCamShakeMinSpeed, gCamShakeFullSpeed, near->driven_wheel_speed);
         f32 ka = Lerp(0.0f, 1.0f, Clamp01(a));
         f32 b = InvLerp(gPassByRangeSq, 0.0f, best);
         f32 k = ka * Lerp(0.0f, 1.0f, Clamp01(b));
@@ -587,7 +587,7 @@ void ResetCameraManager(void) {
 void CleanupCameraManager(void) {
     EventUnInstallHandler((void*)HandleCameraZoomEvent);
     FreeCameraScript();
-    fn_802733F0();
+    PhysCameraEnd();
     if (gCameraCheerSound) {
         delete gCameraCheerSound;
         gCameraCheerSound = 0;
@@ -1067,7 +1067,7 @@ void UpdateChaseCameraShake(CamRec* c, int idx) {
 
 void AdvanceCameraCycle(CamRec* c);
 void CalculateCameraPoseFromCar(CamRec* c);
-void fn_8027445C(CamRec* c);
+void UpdateCarMountedCamera(CamRec* c);
 void UpdateCameraFrame(CamRec* c);
 void UpdateChaseCameraUsingPreviousMode(int type, CamRec* c);
 int UpdateCrashOrbitCamera(CamRec* c, int idx);
@@ -1087,7 +1087,7 @@ void PushScriptCamNode(CamRec* c);
 int IsPushShakeCamMode(int mode);
 void ApplyFreeCamPose(CamRec* c);
 void UpdateIdealLineCamera(CamRec* c);
-extern f32 lbl_8055C4B0;
+extern f32 gCameraPushShakeGain;
 
 // Camera rumble target for a car speed: rumble per speed, capped at 1.
 static inline f32 RumbleForSpeed(f32 speed) {
@@ -1142,7 +1142,7 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
             CalculateCameraPoseFromCar(c);
             break;
         case 1:
-            fn_8027445C(c);
+            UpdateCarMountedCamera(c);
             break;
         case 2:
             UpdateCameraFrame(c);
@@ -1200,7 +1200,7 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
             if ((GetPhysicsFlags() >> 8) & 1) {
                 UpdateIdealLineCamera(c);
             } else {
-                fn_8027445C(c);
+                UpdateCarMountedCamera(c);
             }
             break;
         case 0xB:
@@ -1260,7 +1260,7 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
     if (IsPushShakeCamMode(c->mode) && !c->reset && !c->carReset) {
         f32 w;
         f32 now = gPhysicsTime;
-        f32 scale = 0.0014f * lbl_8055C4B0;
+        f32 scale = 0.0014f * gCameraPushShakeGain;
         w = LerpRange(now, now - 0.25f, 0.0f, 1.0f, c->prev.start);
         f32 s = PSVECMag(&c->car->push);
         s *= scale;
@@ -1281,7 +1281,7 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
 }
 
 void CalculateCameraPoseFromCar(CamRec* c);
-void fn_8027445C(CamRec* c);
+void UpdateCarMountedCamera(CamRec* c);
 void UpdateCameraFrame(CamRec* c);
 void UpdateChaseCameraUsingPreviousMode(int type, CamRec* c);
 
@@ -1294,7 +1294,7 @@ void CalculateCameraPose(int idx, int type, ValMatrix* pose, f32* fov) {
     c.reset = 1;
     switch (type) {
     case 1:
-        fn_8027445C(&c);
+        UpdateCarMountedCamera(&c);
         break;
     case 0:
         CalculateCameraPoseFromCar(&c);
@@ -1402,7 +1402,7 @@ int HandleCameraZoomEvent(s32* car_index) {
 // .sdata2 constants the start-up code reads (0x80563CF4-0x80563D08).
 
 // .sdata constants owned by this unit (0x8055C4B0-0x8055C4F8), in address order.
-f32 lbl_8055C4B0 = 0.65f;
+f32 gCameraPushShakeGain = 0.65f;
 s32 gFunkyFovEaseStart = 1000;
 s32 gFunkyFovEaseEnd = 2500;
 f32 gFunkyFovScale = 3.0f;

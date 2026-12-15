@@ -68,7 +68,7 @@ Joint* CreateJoint(s32 model, const char* name, s32 a);
 void FreeJoint(Joint* bone);
 void DrawJointModel(Joint* bone, const ValMatrix* f);
 void SetJointRotationZ(Joint* bone, f32 angle);
-s32 fn_801E7E2C(void);
+s32 GetDashboardOverlayTexture(void);
 int ViewShowsCarBody(s32 a);
 int ViewShowsCarSuspension(s32 a);
 int ViewShowsTargetCarShadow(s32 a);
@@ -604,7 +604,7 @@ static inline void OffsetDashboardFrame(ValMatrix& f) {
 void DrawDashboardOverlay(CarModel* m) {
     SetupCameraProjection(0.1f, 20.0f, GetViewFov(-1));
     ClearRenderScreen(2);
-    s32 tex = fn_801E7E2C();
+    s32 tex = GetDashboardOverlayTexture();
     if (tex != -1) {
         ValMatrix f;
         P2 vertices[12] = {0};

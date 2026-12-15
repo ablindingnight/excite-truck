@@ -24,7 +24,7 @@
 
 extern "C" {
 void DrawModelWithMask(s32 inst, int a);
-s32 fn_802C7A3C(f32 a, f32 b, f32 c);
+s32 mrCreateTextureScrollCommand(f32 a, f32 b, f32 c);
 void fn_801DCEF0(int a);
 }
 
@@ -265,7 +265,7 @@ void UpdateTerrainChunkStreaming(void) {
 
 void DrawVisibleTerChunks(void) {
     f32 frac = (f32)fmod(GetWorldTime(), 1.0);
-    s32 color = fn_802C7A3C(1.0f - frac, 0.0f, 50.0f);
+    s32 color = mrCreateTextureScrollCommand(1.0f - frac, 0.0f, 50.0f);
     ValMatrix m;
     m.Identity();
     for (int i = 0; i < (int)gVisibleTerChunks.count; i++) {

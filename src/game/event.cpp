@@ -74,6 +74,6 @@ void DispatchEventQueue(EventQueue* q) {
     }
 }
 
-void fn_801EF184(void) {}
+void EventEndWorld(void) {}
 
 }  // extern "C"

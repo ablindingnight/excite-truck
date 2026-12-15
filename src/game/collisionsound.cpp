@@ -17,7 +17,7 @@ class RigidBody {public:void VelAt(RVec3* out,const RVec3* at);};
 void* operator new(size_t, const char*);
 struct OwnedSound { virtual ~OwnedSound(); };
 struct Channel {virtual ~Channel();virtual void Slot0c();virtual void Slot10();virtual int Start(const char*);virtual void Slot18();virtual void Slot1c();virtual void Stop();virtual int Status();};
-struct SoundHandle: OwnedSound {u32 unknown4;float gain;Channel* channel;char pad[0x39];u8 playing,paused,stopped,unknown4c,dirty;};
+struct SoundHandle: OwnedSound {u32 pitch;float gain;Channel* channel;char pad[0x39];u8 playing,paused,stopped,restart_requested,dirty;};
 struct Body { char pad[0x10]; u32 tag; char pad14[0x6c-0x14]; short material; char pad6e[0x1ec-0x6e]; int id; };
 struct Contact { void* vtable; Body* body; char pad[0x18]; int kind; };
 struct Message { u32 words[14]; };
@@ -114,9 +114,9 @@ typedef char CollisionMessageSize[(sizeof(CollisionMessage)==0x38)?1:-1];
 typedef char SurfaceMessageSize[(sizeof(SurfaceMessage)==0x20)?1:-1];
 typedef char EffectMessageSize[(sizeof(EffectMessage)==0x30)?1:-1];
 typedef char SoundMessageSize[(sizeof(SoundMessage)==0x14)?1:-1];
-void fn_801B5360(int,const void*,int);
+void PhysReplayRecordMessage(int,const void*,int);
 void HandleCarContact(Body*,Body*,const RVec3*,const RVec3*);
-void fn_801B3084(Body*,Body*,const RVec3*,const RVec3*);
+void NotifyDeityCarContact(Body*,Body*,const RVec3*,const RVec3*);
 int IsCollisionSoundRecent(CollisionSoundManager*,u32,u32);
 void PlayCollisionSound(CollisionSoundManager*,const RVec3*,Contact*,Contact*,int,float);
 int CompareNodeKeys(const Node*,const Node*);
@@ -187,8 +187,8 @@ void ProcessCollisionResponse(Contact* first,Contact* second,const RVec3& positi
   message.velocity.z = sumz;
   message.vectorA=vectorA;message.position=position;message.vectorB=vectorB;message.kind=kind;message.car=firstCar->id;
   AppendPhysMsg(1,&message,0x38);
-  CollisionMessage queued=message;fn_801B5360(15,&queued,0x38);
-  if(secondCar){ScaleVInto(message.velocity,-1.0f,message.velocity);message.car=secondCar->id;AppendPhysMsg(1,&message,0x38);CollisionMessage queuedOther=message;fn_801B5360(15,&queuedOther,0x38);}
+  CollisionMessage queued=message;PhysReplayRecordMessage(15,&queued,0x38);
+  if(secondCar){ScaleVInto(message.velocity,-1.0f,message.velocity);message.car=secondCar->id;AppendPhysMsg(1,&message,0x38);CollisionMessage queuedOther=message;PhysReplayRecordMessage(15,&queuedOther,0x38);}
  }
  if(PSVECDotProduct(&firstVelocity,&firstVelocity)>25.0f&&IsCarAgainstWorld(first,kind)){
   SurfaceMessage surface;surface.position=position;surface.velocity=firstVelocity;surface.material=first->body->material;surface.car=firstCar?firstCar->id:-1;AppendPhysMsg(0,&surface,0x20);
@@ -196,17 +196,17 @@ void ProcessCollisionResponse(Contact* first,Contact* second,const RVec3& positi
  if(firstCar&&kind<8&&gCollisionEffectFrames[firstCar->id]<gPhysicsFrame){
   EffectMessage effect;effect.position=position;effect.velocity=firstVelocity;effect.vector=vectorB;effect.impact=impact;effect.car=firstCar->id;effect.kind=kind;AppendPhysMsg(5,&effect,0x30);gCollisionEffectFrames[firstCar->id]=gPhysicsFrame;
  }
- if(firstCar&&kind==109){Body* other=GetCarBodyFromContact(second);HandleCarContact(firstCar,other,&position,&vectorA);fn_801B3084(firstCar,other,&position,&vectorA);}
+ if(firstCar&&kind==109){Body* other=GetCarBodyFromContact(second);HandleCarContact(firstCar,other,&position,&vectorA);NotifyDeityCarContact(firstCar,other,&position,&vectorA);}
  RVec3 magnitudeVector;if(kind==110)ScaleVInto(vectorA,0.65f,magnitudeVector);else magnitudeVector=vectorA;
  if(!IsCollisionSoundRecent(gCollisionSoundManagerPtr,(u32)first,(u32)second)&&CollisionAbove(PSVECDotProduct(&magnitudeVector,&magnitudeVector),250000.0f)){
   float magnitude=PSVECMag(&magnitudeVector);float capped=MinF(35000.0f,magnitude);
   float amplitude=0.3f+0.7f*(capped/35000.0f);
-  SoundMessage message(1234,position,amplitude);fn_801B5360(1,&message,0x14);
+  SoundMessage message(1234,position,amplitude);PhysReplayRecordMessage(1,&message,0x14);
   PlayCollisionSound(gCollisionSoundManagerPtr,&position,first,second,kind,amplitude);
  }
 }
 
-void fn_801B3B24(u8*, void*, void*){}
+void CollisionSoundWaterEntry(u8*, void*, void*){}
 
 void UninstallCollisionSoundHandlers(){PhysReplayUninstallEventHandler((void*)SkipCollisionSoundEvent);PhysReplayUninstallEventHandler((void*)SendCollisionMessage);delete gCollisionSoundManagerPtr;gCollisionSoundManagerPtr=0;}
 

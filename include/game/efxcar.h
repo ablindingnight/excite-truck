@@ -9,8 +9,8 @@ struct EfxWheel {
     ValVec3 pos;      // offset 0x0, on the car
     ValVec3 world;    // offset 0xC, where it touches the ground
     ValVec3 normal;   // offset 0x18, of the ground there
-    f32 speed;        // offset 0x24
-    f32 slip;         // offset 0x28
+    f32 angular_speed;        // offset 0x24
+    f32 compression;         // offset 0x28
     u32 flags;        // offset 0x2C (8: in water)
     u8 contact;       // offset 0x30: on the ground
     f32 tire_radius;  // offset 0x34
@@ -26,11 +26,11 @@ struct EfxCar {
     ValVec3 dir;     // offset 0x40
     f32 height;      // offset 0x4C
     f32 speed;       // offset 0x50
-    f32 f54;         // offset 0x54
+    f32 drive_throttle;         // offset 0x54
     f32 boost;       // offset 0x58
     s32 state;       // offset 0x5C
-    s32 i60;         // offset 0x60
-    s32 i64;         // offset 0x64
+    s32 model_flags;         // offset 0x60
+    s32 placement_serial;         // offset 0x64
     u32 flags;       // offset 0x68
     s32 i6C;         // offset 0x6C
     EfxWheel wheels[4];  // offset 0x70

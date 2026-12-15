@@ -114,7 +114,7 @@ void Wheel::Init(BodyDesc* bd) {
     CollVolume::Transform();
     sphere = new ("wheel-volume") SphereShape(this, &mtx, stiff, skin, r, c);
     AddShape(sphere);
-    b1E8 = 1;
+    uses_ground_collision = 1;
     time = 0.0f;
     gLooseWheels[gLooseWheelCount++] = this;
 }
@@ -135,10 +135,10 @@ static inline RVec3 LerpV(const RVec3& a, const RVec3& b, f32 t) {
 
 
 void Wheel::FillDrawState(u8* buf) {
-    WheelPose* p = (WheelPose*)(buf + a8);
+    WheelPose* p = (WheelPose*)(buf + draw_state_offset);
     InterpolateDrawPose(p->mtx, prev, world, gPhysicsTickAlpha);
     p->hint = hint[0];
-    p = (WheelPose*)(buf + a8);
+    p = (WheelPose*)(buf + draw_state_offset);
     p->car = car;
     p->index = index;
     p->spin = PSVECDotProduct(&avel, &mtx.rot.x);

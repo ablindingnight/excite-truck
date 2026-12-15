@@ -45,11 +45,11 @@ void CarElem::Update(int car) { Fetch(car); }
 void CarElem::Fetch(int car) {
     RaceCarRec* race_car = gCarBodies[car];
     CbSetup* src = &race_car->setupA;
-    BuildTorqueCurveFromConfig(&curve, src, 1.25f * race_car->engine_power_factor, race_car->f2E4, race_car->f2E8);
-    f30 = src->redline;
+    BuildTorqueCurveFromConfig(&curve, src, 1.25f * race_car->engine_power_factor, race_car->torque_rpm_factor, race_car->power_rpm_factor);
+    redline = src->redline;
 }
 
-void CarElem::Clear(int car) { f0 = 0.0f; }
+void CarElem::Clear(int car) { engine_torque = 0.0f; }
 
 // Evaluates the element curve at x (two quadratic pieces) scaled by k.
 // Inline boundary supported by MWCC register allocation: pasted plainly, x/k are numbered first (40 rows off);
@@ -67,7 +67,7 @@ inline void CarElem::ApplyCurve(f32 x, f32 k) {
         f32 sq = Sq(x);
         t = curve.loC + (curve.loB * x + curve.loA * sq);
     }
-    f0 = k * t - x * curve.drag;
+    engine_torque = k * t - x * curve.drag;
 }
 
 void CarElem::Compute(int car) {

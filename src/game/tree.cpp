@@ -71,13 +71,13 @@ struct TModelData {
 
 extern "C" {
 const char* GetImageRefName(TModelData* image_ref);
-s32 fn_802B110C(s32 (*load)(const char*), const char* name);
-TModel* fn_802B2C34(void* (*load)(const char*), const char* name);
+s32 LoadTextureWithLoader(s32 (*load)(const char*), const char* name);
+TModel* LoadModelWithLoader(void* (*load)(const char*), const char* name);
 struct ModelInfo;
 ModelInfo* LoadModelInfo(const char* name);
 void ReleaseModelInfo(TModel* model);
 s32 GetModelDataTriCount(s32 model);
-ValueTable* fn_802B561C(ValueTable* (*loader)(const char*), const char* name);
+ValueTable* LoadTableWithLoader(ValueTable* (*loader)(const char*), const char* name);
 void DrawGroundModel(s32 model, const ValMatrix* m, f32 alpha);
 void CalculateBillboardFrame(ValMatrix* billboard_frame);
 }
@@ -264,7 +264,7 @@ s32 GetTreeTexture(const TModel* model) {
     if (!ResourceExists(name)) {
         GamePanic("tree: Missing texture %s", name);
     }
-    return fn_802B110C(CheckResourceExists, name);
+    return LoadTextureWithLoader(CheckResourceExists, name);
 }
 
 f32 ScaledHorizontalLength(const RVec3* v, f32 k) {
@@ -388,7 +388,7 @@ static inline void ReadCyl(TreeType* tree_type, ValueNode* node, RVec3& center) 
 
 void LoadTreeClassData(void) {
     TreeType* t;
-    gTreeClassTable = fn_802B561C(TryLoadValueTable, "treeclass.val");
+    gTreeClassTable = LoadTableWithLoader(TryLoadValueTable, "treeclass.val");
     if (gTreeClassTable) {
         ValueNode* node;
         for (int i = 0; (node = gTreeClassTable->GetChild(i)) != 0; i++) {
@@ -396,11 +396,11 @@ void LoadTreeClassData(void) {
                 t = &gTreeTypes.data[gTreeTypes.count++];
                 t->name = node->GetValue("name");
                 t->shadow = node->FindChild("tree_shadow");
-                t->far = fn_802B2C34((void* (*)(const char*))LoadModelInfo, node->GetValue("far_model"));
+                t->far = LoadModelWithLoader((void* (*)(const char*))LoadModelInfo, node->GetValue("far_model"));
                 t->farId = GetModelId(t->far);
                 t->farTex = GetTreeTexture(t->far);
                 t->farTris = GetModelDataTriCount(t->farId);
-                t->near = fn_802B2C34((void* (*)(const char*))LoadModelInfo, node->GetValue("near_model"));
+                t->near = LoadModelWithLoader((void* (*)(const char*))LoadModelInfo, node->GetValue("near_model"));
                 t->nearId = GetModelId(t->near);
                 t->nearTex = GetTreeTexture(t->near);
                 t->nearTris = GetModelDataTriCount(t->nearId);

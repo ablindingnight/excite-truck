@@ -267,14 +267,14 @@ NameList::NameList(const char** src, int n, int a) {
         strcpy(names[i], src[i]);
     }
     count = n;
-    unk44 = a;
+    selected_index = a;
 }
 
 NameList::~NameList(void) { count = 0; }
 
 int NameList::Count(void) { return count; }
 
-int NameList::Unk44(void) { return unk44; }
+int NameList::Unk44(void) { return selected_index; }
 
 char* NameList::Name(int i) { return names[i]; }
 

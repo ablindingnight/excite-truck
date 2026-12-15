@@ -221,7 +221,7 @@ void MutPhob::Init(BodyDesc* d) {
     shape = (CollShape*)shapeBuf;
     new (shape) SphereShape(this, &mtx, 1.0f, 1.0f, 1.0f, RVec3(0.0f, 0.0f, 0.0f));
     AddShape(shape);
-    b1E8 = 1;
+    uses_ground_collision = 1;
     gMutPhobs[gMutPhobCount] = this;
     gMutPhobCount++;
 }
@@ -279,7 +279,7 @@ static inline void LerpMtx(ValMatrix* out, const ValMatrix* a, const ValMatrix* 
 }
 
 void MutPhob::FillDrawState(u8* buf) {
-    MutPose* p = (MutPose*)(buf + a8);
+    MutPose* p = (MutPose*)(buf + draw_state_offset);
     if ((f32)__fabs(gPhysicsTickAlpha - 1.0f) <= __float_epsilon[0]) {
         p->mtx = world;
     } else {
@@ -386,7 +386,7 @@ void InitializePhobShape(MutPhob* chunk, const PhobConfig* config) {
         break;
     }
     chunk->shape->SetSurface(config->surf);
-    chunk->b1E9 = config->groundTest;
+    chunk->ground_collision_enabled = config->groundTest;
     chunk->SetActive(1);
 }
 

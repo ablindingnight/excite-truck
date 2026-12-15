@@ -66,7 +66,7 @@ void AddDashboardTextRow(const char* text, int a, int b, int c, int flags, f32 s
 void AddDashboardRow(const char* text, int a, int b, int flags, f32 scale);
 
 int IsScoreShown(void);
-int fn_80144F34(int view, int team, u8* out);
+int RecordsGetScore(int view, int team, u8* out);
 void DrawActionText(void);
 f32 GetScreenBottom(void);
 void QueueColoredRectangle(f32 x, f32 y, f32 w, f32 h, u32 color);
@@ -360,7 +360,7 @@ void RacingOverlay::Enter(void) { speed = gRaceInfo->truck->speedXZ; }
 
 void RacingOverlay::UpdateSpeed(void) {
     f32 k;
-    unkC = gRaceInfo->truck->engine_rpm;
+    engine_rpm = gRaceInfo->truck->engine_rpm;
     k = 0.44444445f * ((f32)fabs(speed - gRaceInfo->truck->speedXZ) / 10.0f);
     k = MinF(1.0f, k);
     k = MaxF(k, 0.05f);
@@ -670,8 +670,8 @@ void RacingOverlay::DrawStandings(void) {
 void RacingOverlay::DrawScore(void) {
     u8 a;
     u8 b;
-    int score0 = fn_80144F34(gRaceInfo->view, 0, &a);
-    int score1 = fn_80144F34(gRaceInfo->view, 1, &b);
+    int score0 = RecordsGetScore(gRaceInfo->view, 0, &a);
+    int score1 = RecordsGetScore(gRaceInfo->view, 1, &b);
     f32 x = GetPlayerViewRight(gRaceInfo->player) - 60.0f;
     f32 y = GetPlayerViewTop(gRaceInfo->player) - 314.0f;
     DrawArtPictureRect(uiArt, x, y, 0.0f, 60.0f, 45.0f, 3, -1);

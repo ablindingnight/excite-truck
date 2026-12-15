@@ -40,7 +40,7 @@ struct LogoMotion {
         moveOn = 0;
         lastVis = n;
         vis = 0;
-        f44 = 0;
+        hide_when_done = 0;
     }
 
     u8 active;     // offset 0x18
@@ -54,7 +54,7 @@ struct LogoMotion {
     f32 rate;      // offset 0x38
     f32 t;         // offset 0x3C
     s32 ease;      // offset 0x40: 1 = quadratic, 2 = smooth, else linear
-    u8 f44;        // offset 0x44: show when the move ends
+    u8 hide_when_done;        // offset 0x44
     s32 jumpX;     // offset 0x48
     s32 jumpY;     // offset 0x4C
     u8 jumpOn;     // offset 0x50
@@ -75,7 +75,7 @@ public:
         m.moveOn = 0;
         m.lastVis = 1;
         m.vis = 0;
-        m.f44 = 0;
+        m.hide_when_done = 0;
     }
     // Enter/Exit/Update are defined in logomover_inl.h (out of line in popwarn.cpp, as in retail).
     virtual void Enter(void);

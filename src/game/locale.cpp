@@ -206,7 +206,7 @@ void FixLanguageFileEntries(LangFile* language_file) {
 
 void UnloadCurrentLanguage(void) {
     if (s_lang.cur >= 0 && s_lang.cur < sizeof(gLanguages) / sizeof(gLanguages[0])) {
-        fn_8012BF24(gLanguages[s_lang.cur].res);
+        ResourceSetForget(gLanguages[s_lang.cur].res);
     }
     s_lang.cur = -1;
 }

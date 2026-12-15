@@ -134,7 +134,7 @@ int HandleResetControls(int);
 int SelectPrevControl(int);
 int SelectNextControl(int);
 
-// The controller-type option cycler on the controls menu (vtable lbl_80341C50: the MenuWidget base virtuals plus
+// The controller-type option cycler on the controls menu (vtable __vt__20ControlsChoiceFields: the MenuWidget base virtuals plus
 // these): steps through the control types GetControlCount counts, -1 = none.
 class ControlsChoiceFields : public MenuWidget {
 public:

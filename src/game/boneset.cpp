@@ -95,7 +95,7 @@ BoneSet* GetModelBoneSet(s32 model) {
     return 0;
 }
 
-void fn_801E598C(BoneSet* set) {}
+void ReleaseBoneSet(BoneSet* set) {}
 
 s32 GetBoneCount(BoneSet* set) { return set->numBones; }
 

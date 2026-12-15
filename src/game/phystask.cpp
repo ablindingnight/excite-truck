@@ -53,7 +53,7 @@ int IsPlaybackFinished(void);
 void SampleFenceRopes(void);
 void StepCarBodies(void);
 void UpdateUpdatables(void);
-void fn_801B535C(void* list, int n);
+void PhysReplayRecordBodies(void* list, int n);
 void ProcessReplayData(void* list, int n);
 void ApplyCarSetup(void* car);
 void PhysicsUpdateFade(void);
@@ -84,7 +84,7 @@ void SetPhysicsFrame(s32 frame);
 s32 ProfAdvancePhysicsTick(void);
 void SetPhobStatePacketOffset(void* p, s32 offset);
 int PhysCollideCheckRay(const f32* a, const f32* b, f32* hit, f32* n, s32* tri, s32* x, void* list, int count, int (*g)(s32));
-void fn_801B5318(void* p);
+void PhysReplayAddBody(void* p);
 void MemStreamReadU32(s32 stream, s32* out);
 s32 GetStreamPosition(s32 stream);
 void MemStreamMap(s32 stream, void* out, s32 bytes);
@@ -142,7 +142,7 @@ void InitializeWeatherSounds(void);
 void ActSeqResetAll(void);
 void SetEventHandler(int type, s32 (*handler)(void*));
 void ResetRacePhysics(void);
-void fn_801B2C6C(void);
+void DeityEnterPostRace(void);
 void EnablePhysicsReplay(void);
 void StopAllRumble(void);
 void PhysReplayUninstallEventHandler(s32 (*handler)(void*));
@@ -454,7 +454,7 @@ void UpdatePhobs(void) {
         for (i = 0; i < gActivePhobCount; i++) {
             gActivePhobs[i]->Update();
         }
-        fn_801B535C(gPhobArray, gPhobCount);
+        PhysReplayRecordBodies(gPhobArray, gPhobCount);
     } else {
         ProcessReplayData(gPhobArray, gPhobCount);
     }
@@ -679,7 +679,7 @@ int GetGroundHeightAndNormal(const f32* pos, f32* outY, f32* outN, s32* outTri, 
 void AddPhob(Phob* p) {
     gPhobArray[gPhobCount++] = p;
     if (p->IsRigidBody()) {
-        fn_801B5318(p);
+        PhysReplayAddBody(p);
     }
 }
 
@@ -1008,7 +1008,7 @@ void InitializeRacePhysics(s32 stream) {
 }
 
 void EnterPostRacePhysics(void) {
-    fn_801B2C6C();
+    DeityEnterPostRace();
     EnablePhysicsReplay();
     gPhysMessageSerial++;
 }
@@ -1161,7 +1161,7 @@ void EndReplayAndResumeAwards(void) {
 void RegisterRaceCar(RaceCarRec* race_car, int i) {
     gRaceCarRecs[i] = race_car;
     if (race_car->car_type == kCarPlayer) {
-        gPlayerCarIndices[race_car->ident.b6C & 3] = i;
+        gPlayerCarIndices[race_car->ident.player_slot_flags & 3] = i;
     }
 }
 
@@ -1266,7 +1266,7 @@ struct PhobPose {
 // CollVolume::FillDrawState, by its linker name (the class is named Phob here; port: CollVolume::FillDrawState). The blend is the
 // same 12-float LerpMtx loop as Ball::FillDrawState (exact sibling); with it the old const-pointer crutch is gone.
 void FillDrawState__10CollVolumeFPUc(Phob* phob, u8* buf) {  // writes the draw state
-    PhobPose* draw_state = (PhobPose*)(buf + phob->a8);
+    PhobPose* draw_state = (PhobPose*)(buf + phob->draw_state_offset);
     InterpolateDrawPose(draw_state->mtx, phob->prev, phob->world, gPhysicsTickAlpha);
     draw_state->hint = phob->hint[0];
 }

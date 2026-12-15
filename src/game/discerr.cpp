@@ -32,7 +32,7 @@ extern u8 gSpuRefilling;
 }
 
 // Screen text for each disc state.
-static const char* lbl_8034C80C[] = {
+static const char* sDiscStateMessages[] = {
     "No error",
     "Reset",
     "An error has occured.  Turn the power off\nand refer to the Wii Operations Manual\nfor further "
@@ -45,7 +45,7 @@ static const char* lbl_8034C80C[] = {
 
 u8 gResetRequested;   // reset pending
 volatile u8 gGxFrameInProgress;
-// gDiscState: the disc error shown (lbl_8034C80C[state] is its message), mapped from
+// gDiscState: the disc error shown (sDiscStateMessages[state] is its message), mapped from
 // DVDGetDriveStatus plus the reset button.
 enum DiscState {
     kDiscOk = 0,
@@ -156,7 +156,7 @@ void drIdle(void) {
             InitVideo(2);
         }
         SetScanlineEffect(0);
-        DisplayMessageCentered(lbl_8034C80C[state]);
+        DisplayMessageCentered(sDiscStateMessages[state]);
         OSEnableInterrupts();
     }
     OSDisableInterrupts();

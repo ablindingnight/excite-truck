@@ -42,7 +42,7 @@ void ApplyBoneCmd(BoneCmd* c);
 void BeginOceanMaterial(s32 tex);
 void DrawGroundFansAlpha(void* verts, int nverts, const u16* idx, int n);
 void EndOceanMaterial(void);
-s32 fn_802B110C(s32 (*load)(const char*), const char* name);
+s32 LoadTextureWithLoader(s32 (*load)(const char*), const char* name);
 }
 
 void* operator new(size_t size, const char* name);
@@ -263,7 +263,7 @@ inline void GLayer::Load(ValueNode* ground, const char* mname, ValueNode* tune) 
         const char* file = ground->GetValue(tname);
         GTex* t = texs.Add();
         t->Set(u[k - 1], vertical_scale[k - 1], k - 1);
-        t->tex = fn_802B110C(LoadGroundTexture, file);
+        t->tex = LoadTextureWithLoader(LoadGroundTexture, file);
         if (t->tex == -2) {
             GamePanic("gmat: Texture %s does not exist.", file);
         }
@@ -333,7 +333,7 @@ void GMatDebug2(void) {
     GamePanic("GMatTGASet");
 }
 
-s32 fn_802B110C(s32 (*load)(const char*), const char* name) { return load(name); }
+s32 LoadTextureWithLoader(s32 (*load)(const char*), const char* name) { return load(name); }
 
 }  // extern "C"
 

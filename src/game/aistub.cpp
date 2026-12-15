@@ -21,7 +21,7 @@ int AiStubModeKey(int) { return 0; }
 
 void OnAiCarActivated(s32 idx) {}
 
-void fn_8013A204(s32 idx) {}
+void OnAiCarDeactivated(s32 idx) {}
 
 void OnAiPhysicsResumed(void) {}
 

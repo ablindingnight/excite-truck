@@ -540,11 +540,11 @@ void UpdateEfxCarData(void) {
         }
         effect_car->height = draw->turbo_time_left;
         effect_car->speed = draw->speed;
-        effect_car->f54 = draw->drive_throttle;
+        effect_car->drive_throttle = draw->drive_throttle;
         effect_car->boost = draw->damage[0];
         effect_car->state = draw->damage_state;
-        effect_car->i60 = draw->model_flags;
-        effect_car->i64 = draw->placement_serial;
+        effect_car->model_flags = draw->model_flags;
+        effect_car->placement_serial = draw->placement_serial;
         effect_car->i6C = model->color;
         u32 flags = info->active != 0;
         int all = 1;
@@ -558,8 +558,8 @@ void UpdateEfxCarData(void) {
             effect_car->wheels[j].normal.x = draw->wheels[j].normal.x;
             effect_car->wheels[j].normal.y = draw->wheels[j].normal.y;
             effect_car->wheels[j].normal.z = draw->wheels[j].normal.z;
-            effect_car->wheels[j].speed = draw->wheels[j].load;
-            effect_car->wheels[j].slip = draw->wheels[j].comp;
+            effect_car->wheels[j].angular_speed = draw->wheels[j].angular_speed;
+            effect_car->wheels[j].compression = draw->wheels[j].comp;
             effect_car->wheels[j].flags = draw->wheels[j].flags;
             effect_car->wheels[j].contact = draw->wheels[j].grounded;
             effect_car->wheels[j].surface = draw->wheels[j].groundH;

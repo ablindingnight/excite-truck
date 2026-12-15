@@ -56,7 +56,7 @@ void FillCarDefs(RaceSetup* setup) {
         DriverInfo* d = FindDriver(s->driver);
         VehicleInfo* v = FindVehicle(s->vehicle);
         s->flags = 0;
-        s->unk74 = v->groups;
+        s->vehicle_groups = v->groups;
         s->unk64.v = 0.0f;
         SafeStrCopy(s->vehicleName, v->chassis, sizeof(s->vehicleName));
         s->type = kCarComputer;
@@ -80,7 +80,7 @@ void FillCarDefs(RaceSetup* setup) {
         tmp.driver = -31;
         tmp.vehicle = -31;
         tmp.flags = 0;
-        tmp.unk74 = 0;
+        tmp.vehicle_groups = 0;
         for (int i = 0; i < n; i++) {
             CarDef* trailer = &list->defs[list->count++];
             s32 vehicle = FindVehicleByFlags(1, i)->id;

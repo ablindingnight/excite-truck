@@ -99,7 +99,7 @@ struct TrackPos {
 struct Truck {
     u8 pad0[0x54];
     ZoneVec3 vel;  // offset 0x54
-    ZoneVec3 p60;  // offset 0x60
+    ZoneVec3 position;  // offset 0x60
     u8 pad6C[0x94 - 0x6C];
     ZoneVec3 pos;  // offset 0x94
     u8 padA0[0x118 - 0xA0];
@@ -241,7 +241,7 @@ struct ZoneCar {
     }
     void EndStreak(void) {
         if (streak > 0) {
-            tD0.Start();
+            streak_end_timer.Start();
         }
         streak = 0;
     }
@@ -279,8 +279,8 @@ struct ZoneCar {
         }
         miss_timer.start = -999.0f;
         time_missed_timer.start = -999.0f;
-        tB0.start = -999.0f;
-        tB8.start = -999.0f;
+        gate_hit_timer.start = -999.0f;
+        combo_milestone_timer.start = -999.0f;
         bonus_timer.start = -999.0f;
         gate_time_scale_timer.start = -999.0f;
         score_star_timer.start = -999.0f;
@@ -320,7 +320,7 @@ struct ZoneCar {
             AddTime(kGateTimeBonus);
         }
         if (combo % gZoneTuning.awesomeComboX == 0) {
-            tB8.Start();
+            combo_milestone_timer.Start();
         }
     }
     void Miss(void) {
@@ -355,11 +355,11 @@ struct ZoneCar {
     Timer bonus_timer;  // offset 0x98
     Timer miss_timer;  // offset 0xA0
     Timer time_missed_timer;  // offset 0xA8
-    Timer tB0;  // offset 0xB0
-    Timer tB8;  // offset 0xB8
+    Timer gate_hit_timer;  // offset 0xB0
+    Timer combo_milestone_timer;  // offset 0xB8
     Timer tC0;  // offset 0xC0
     Timer gate_time_scale_timer;  // offset 0xC8
-    Timer tD0;  // offset 0xD0
+    Timer streak_end_timer;  // offset 0xD0
     Timer score_star_timer;  // offset 0xD8
     s32 maxCombo;   // offset 0xE0
     s32 combo;      // offset 0xE4
@@ -653,7 +653,7 @@ extern "C" u32 GetZoneLevelColor(u32 i);
 
 // Ideal-path walker from the track map unit (0x801352B8..).
 struct CenterLine;
-extern "C" void fn_801B8048(Respawn* placement, LineFollower* follower, f32 side, f32 dist);  // placecar.cpp
+extern "C" void PlaceCarAtLineOffset(Respawn* placement, LineFollower* follower, f32 side, f32 dist);  // placecar.cpp
 
 static inline int Boosting(Truck* truck) { return !NearZero(truck->boost); }
 
@@ -743,7 +743,7 @@ public:
         int bonus_points;
         int max_bonus;
         int bonus;
-        zone_car->tB0.Start();
+        zone_car->gate_hit_timer.Start();
         bonus_points = TimeBonusPoints(zone_car);
         max_bonus = MaxBonus(level);
         if (bonus_points == max_bonus) {
@@ -1386,7 +1386,7 @@ void LoadZoneTuneParams(Tune* tuning, ValueNode* node) {
 }  // extern "C"
 
 ZoneCar::ZoneCar(void)
-    : bonus_timer(1.0f), miss_timer(1.25f), time_missed_timer(1.25f), tB0(1.25f), tB8(1.65f), tC0(1.0f), gate_time_scale_timer(0.5f), tD0(0.5f), score_star_timer(0.5f) {}
+    : bonus_timer(1.0f), miss_timer(1.25f), time_missed_timer(1.25f), gate_hit_timer(1.25f), combo_milestone_timer(1.65f), tC0(1.0f), gate_time_scale_timer(0.5f), streak_end_timer(0.5f), score_star_timer(0.5f) {}
 
 ZoneMaster::~ZoneMaster(void) {
     int i;
@@ -1419,7 +1419,7 @@ ZoneMaster::~ZoneMaster(void) {
     gZoneMaster = 0;
 }
 
-extern "C" void fn_8013EB0C(ZoneMaster* master, int car) {
+extern "C" void ZoneSetHumanRating(ZoneMaster* master, int car) {
     ZoneCar* zone_car = &master->cars[car];
     if (zone_car->human) {
         zone_car->rating = 1;
@@ -2193,7 +2193,7 @@ inline void ZoneMaster::UpdateCars(void) {
                             zone_car->streak++;
                         } else {
                             if (zone_car->streak > 0) {
-                                zone_car->tD0.Start();
+                                zone_car->streak_end_timer.Start();
                             }
                             zone_car->streak = 0;
                         }
@@ -2266,7 +2266,7 @@ inline void ZoneMaster::UpdateCars(void) {
                 }
             }
         }
-        fn_8013EB0C(this, i);
+        ZoneSetHumanRating(this, i);
     }
 }
 
@@ -2360,7 +2360,7 @@ inline int ZoneMaster::GetStartPosition(Respawn* respawn, int idx, int c) {
     CenterLine* path;
     it.SetLine((CenterLine*)GetRacingLines()->GetRacingLine(0));
     path = it.line;
-    fn_801B8048(respawn, &it, 0.0f, path->len[0] - 25.0f - 35.0f);
+    PlaceCarAtLineOffset(respawn, &it, 0.0f, path->len[0] - 25.0f - 35.0f);
     TScale(&respawn->vel, &respawn->place.rot.z, Mph(10.0f));
     respawn->mode = 1;
     return 1;
@@ -2408,8 +2408,8 @@ inline int ZoneMaster::HandleKey(int p, int key) {
         f32 len;
         DebugPrint(";;;ring loc @ %d", gPhysicsFrame);
         DebugPrint("table Zone");
-        DebugPrint("\tring_y %.2f", truck->p60.y);
-        DebugPrint("\tcenter %.2f,%.2f", truck->p60.x, truck->p60.z);
+        DebugPrint("\tring_y %.2f", truck->position.y);
+        DebugPrint("\tcenter %.2f,%.2f", truck->position.x, truck->position.z);
         tan.x = truck->dirX;
         tan.y = truck->dirZ;
         half = PSVECDistance(&levels->levels->gates->a, &levels->levels->gates->b) * 0.5f;

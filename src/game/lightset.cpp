@@ -30,7 +30,7 @@ void ResetAllPlayerTires(void) {
     }
 }
 
-void fn_802793AC(void) {}
+void LightSetEnd(void) {}
 
 void ResetPlayerTires(int i) {
     PlayerTires* s = &gPlayerTires[i];

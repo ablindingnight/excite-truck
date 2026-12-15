@@ -64,7 +64,7 @@ void HandleWindowRelease(Window* win, s32 x, s32 y);
 void HandleWindowPress(Window* win, s32 x, s32 y);
 void WindowPressB(Window* win, s32 x, s32 y);
 void UpdateWindowPointer(Window* win, s32 x, s32 y);
-void fn_80217834(Window* w, s32 x, s32 y);
+void ScrollWindowHoverUp(Window* w, s32 x, s32 y);
 void ForwardPointerToHover(Window* w, s32 x, s32 y);
 void ProcessWindowInput(Window* win, u16 key);
 void UpdateUIFrameTime(void);
@@ -239,7 +239,7 @@ void PollWindowInput(void) {
                 UpdateWindowPointer(gActiveWindow, gPointerX, gPointerY);
                 break;
             case 6:
-                fn_80217834(gActiveWindow, gPointerX, gPointerY);
+                ScrollWindowHoverUp(gActiveWindow, gPointerX, gPointerY);
                 break;
             case 7:
                 ForwardPointerToHover(gActiveWindow, gPointerX, gPointerY);

@@ -50,7 +50,7 @@ struct VehicleInfo {
     u32 colors[12];         // offset 0x64
     s32 default_color;      // offset 0x94
     s32 num_colors;         // offset 0x98
-    s32 unk9C;              // offset 0x9C
+    s32 car_class;              // offset 0x9C
     u32 flags;              // offset 0xA0: 2 extreme, 4 shiny
     u32 groups;             // offset 0xA4
 };

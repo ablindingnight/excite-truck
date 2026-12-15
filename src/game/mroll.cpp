@@ -329,7 +329,7 @@ public:
             const char* c = list->v18(i);
             VehicleInfo* v = FindVehicleNamed(c, 0);
             *idOut = v->id;
-            *unk9COut = v->unk9C;
+            *unk9COut = v->car_class;
             SafeStrCopy(chassis, c, 0x20);
             SafeStrCopy(name, v->display_name, 0x20);
             item = list->v1C(index);

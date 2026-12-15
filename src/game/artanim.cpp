@@ -232,7 +232,7 @@ f32 GetArtNodeTime(ArtNode* n, ArtNode* named, const f32* base) {
     return base_time;
 }
 
-f32 fn_802AC454(ArtNode* n, ArtNode* named, const f32* base) { return GetArtNodeTime(n, named, base); }
+f32 ArtGetKeyTime(ArtNode* n, ArtNode* named, const f32* base) { return GetArtNodeTime(n, named, base); }
 
 void ResetArtTiming(void) {
     gArtAnimCount = 0;
@@ -405,7 +405,7 @@ ArtAnim* LoadArtAnim(const char* name, ArtMap* map) {
             ArtKey* key = &path->keys[k];
             ArtKey* prev = k > 0 ? &path->keys[k - 1] : 0;
             n = frames[k];
-            key->t = t0 + fn_802AC454((ArtNode*)n, (ArtNode*)named, &prev->t);
+            key->t = t0 + ArtGetKeyTime((ArtNode*)n, (ArtNode*)named, &prev->t);
             if (n->Has("spin")) {
                 AxisQuat(&key->q, ValV3(0.0f, 0.0f, -(0.017453292f * n->GetFloat("spin", 0.0f))));
             } else {

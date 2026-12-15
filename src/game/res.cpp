@@ -137,7 +137,7 @@ inline ResToc* GetToc(const char* name);
 class TocLib {
 public:
     TocLib(void) { LoadResourceSetNow("tocres.res"); }
-    ~TocLib(void) { fn_8012BF24("tocres.res"); }
+    ~TocLib(void) { ResourceSetForget("tocres.res"); }
     // Reads one table of contents again if its file has changed.
     void ReloadFile(const char* name) {
         int fd;
@@ -750,10 +750,10 @@ void ValidateResourceSetReferences(ResourceSet* set) {
     }
 }
 
-int fn_8012BB18(ResourceSet* set) { return 1; }
+int CanUnloadResourceSet(ResourceSet* set) { return 1; }
 
 void UnloadResourceSet(ResourceSet** list, ResourceSet* set) {
-    if (fn_8012BB18(set)) {
+    if (CanUnloadResourceSet(set)) {
         ValidateResourceSetReferences(set);
         RemoveResourceSetFromList(list, set);
         if (set) {
@@ -857,7 +857,7 @@ void LoadResourceSetNow(const char* name) {
     WaitForResourceSet(name);
 }
 
-void fn_8012BF24(const char* name) { ReleaseResourceSet(name); }
+void ResourceSetForget(const char* name) { ReleaseResourceSet(name); }
 
 
 void ReloadTocLibrary(void) {

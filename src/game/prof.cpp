@@ -174,7 +174,7 @@ void ResetProf(void) {
     ActivateProfTraces();
 }
 
-u32 fn_80127954(void) { return GetMilliseconds(); }
+u32 ProfGetMilliseconds(void) { return GetMilliseconds(); }
 
 void ProfModeDraw(void) {}
 
@@ -190,7 +190,7 @@ void ProfUpdate(void) {
 
 void ProfAdvanceRenderFrame(void) {
     if (++gProfFrameCount == 0) {
-        fn_80127954();
+        ProfGetMilliseconds();
     }
 }
 

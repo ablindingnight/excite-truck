@@ -73,7 +73,7 @@ static inline void Flatten(ValVec3* o, const ValVec3* v, f32 k) {
 
 extern "C" {
 
-int fn_80202BE4(void) { return gEnvMapMode != 2; }
+int EnvMapSkipsObjectCapture(void) { return gEnvMapMode != 2; }
 
 void DrawEnvMapPreview(s32 rt) {
     s32 tex[2] = {-1, rt};
@@ -352,7 +352,7 @@ void DrawEnvMapTrees(const ValMatrix* cam, const ValMatrix* m) {
 }
 
 void DrawEnvironmentRingsAtPosition(const ValVec3* position, const ValMatrix* cam, ValMatrix* m) {
-    if (fn_80202BE4() == 0) {
+    if (EnvMapSkipsObjectCapture() == 0) {
         SetGxAlphaUpdate(1);
         SetDestinationAlpha(90);
         m->pos = *position;
@@ -387,7 +387,7 @@ void RenderEnvMap(const ValMatrix* cam, const ValVec3* position, int objects) {
         ClearRenderScreen(-1);
         ValMatrix out;
         DrawEnvMapSky(position, cam, &out);
-        if (fn_80202BE4() == 0 && objects) {
+        if (EnvMapSkipsObjectCapture() == 0 && objects) {
             DrawEnvironmentRingsAtPosition(position, cam, &out);
         }
         SetRenderToTexture(-1, 0);
@@ -420,7 +420,7 @@ void LoadEnvironmentMaps(int mode) {
     SetTextureName(gEnvMapRenderTarget, name);
     SetTextureName(gCarEnvMapTexture, "bad*name.tex");
     SetTexturePriorities(gEnvMapRenderTarget, 6, 0x50);
-    fn_80202BE4();
+    EnvMapSkipsObjectCapture();
     gDrawEnvMapThisFrame = 1;
 }
 
@@ -452,7 +452,7 @@ void UpdateEnvMaps(const ValMatrix* cam, const ValVec3* position, int objects) {
 void fn_80203EC0(void) {}
 
 void EndEnvironmentMapCapture(void) {
-    if (fn_80202BE4() == 0) {
+    if (EnvMapSkipsObjectCapture() == 0) {
         EndRenderTarget(gEnvMapRenderTarget);
     }
 }

@@ -84,7 +84,7 @@ long gTrackMusicIndex = -1;
 long gTrackMusicPrevIndex = -1;
 unsigned char gTrackMusicMuted = 1;
 
-long fn_8020F3B4(long slot) { return -1; }
+long GetTrackMusicPresetIndex(long slot) { return -1; }
  
 // Builds a song's stream file name ("<name>.mp3") in buf.
 long FormatMp3FileName(long stem, long dest, long capacity) {
@@ -242,7 +242,7 @@ long FindSongIndex(const char *name) {
             return i;
         }
     }
-    return fn_8020F3B4(0);
+    return GetTrackMusicPresetIndex(0);
 }
 
 long GetContestSongName(const char *name) {
@@ -262,11 +262,11 @@ long GetContestSongName(const char *name) {
 long GetContestSongIndex(const char *name) {
     const char *found;
     if (gTrackMusicSongs.m_count == 0) {
-        return fn_8020F3B4(0);
+        return GetTrackMusicPresetIndex(0);
     } else if ((found = (const char *)GetContestSongName(name)) != 0) {
         return FindSongIndex(found);
     } else {
-        return fn_8020F3B4(0);
+        return GetTrackMusicPresetIndex(0);
     }
 }
 
@@ -294,11 +294,11 @@ extern "C" void SelectEventTrackMusic(void) {
     if (idx >= 0 && idx < gTrackMusicSongs.m_count) {
         DebugPrint("TrackMusic: Found song %d (%s) for event %s", idx, ((char **)gTrackMusicSongs.m_entries)[idx], name);
     }
-    if (idx == fn_8020F3B4(0) && gTrackMusicIndex == fn_8020F3B4(1)) {
-        idx = fn_8020F3B4(1);
+    if (idx == GetTrackMusicPresetIndex(0) && gTrackMusicIndex == GetTrackMusicPresetIndex(1)) {
+        idx = GetTrackMusicPresetIndex(1);
     }
-    if (idx == fn_8020F3B4(0) && gTrackMusicIndex == fn_8020F3B4(2)) {
-        idx = fn_8020F3B4(2);
+    if (idx == GetTrackMusicPresetIndex(0) && gTrackMusicIndex == GetTrackMusicPresetIndex(2)) {
+        idx = GetTrackMusicPresetIndex(2);
     }
     if (gTrackMusicIndex != -1 && gTrackMusicIndex != idx) {
         RequestMp3Abort();
@@ -319,7 +319,7 @@ void ApplyTrackMusicSelection(void) {
     ClearMp3TrackRequest();
     RequestMp3Abort();
     if (gTrackMusicSelection == -2) {
-        gTrackMusicIndex = fn_8020F3B4(0);
+        gTrackMusicIndex = GetTrackMusicPresetIndex(0);
     } else if (gTrackMusicSelection == -1) {
         gTrackMusicIndex = NextRandomSong();
     } else {
@@ -524,8 +524,8 @@ void ResetTrackMusic(void) {
     gTrackMusicRequestSuppressionEnabled = 0;
     gTrackMusicRequestWindowStartTime = 0;
     if (IsReplayScreenActive__Fv() == 0 && IsArenaDone() == 0 &&
-        gTrackMusicIndex == fn_8020F3B4(1)) {
-        gTrackMusicIndex = fn_8020F3B4(0);
+        gTrackMusicIndex == GetTrackMusicPresetIndex(1)) {
+        gTrackMusicIndex = GetTrackMusicPresetIndex(0);
         ClearMp3TrackRequest();
         RequestMp3Abort();
     }
@@ -630,16 +630,16 @@ extern "C" void UpdateTrackMusic(unsigned char muted) {
     if (gTrackMusicIndex == -1) {
         return;
     }
-    if (gTrackMusicIndex == fn_8020F3B4(0) && loading) {
-        gTrackMusicIndex = fn_8020F3B4(2);
+    if (gTrackMusicIndex == GetTrackMusicPresetIndex(0) && loading) {
+        gTrackMusicIndex = GetTrackMusicPresetIndex(2);
         ClearMp3TrackRequest();
         RequestMp3Abort();
-    } else if (gTrackMusicIndex == fn_8020F3B4(2) && !loading) {
-        gTrackMusicIndex = fn_8020F3B4(0);
+    } else if (gTrackMusicIndex == GetTrackMusicPresetIndex(2) && !loading) {
+        gTrackMusicIndex = GetTrackMusicPresetIndex(0);
         ClearMp3TrackRequest();
         RequestMp3Abort();
-    } else if (gTrackMusicIndex == fn_8020F3B4(0) && busy) {
-        gTrackMusicIndex = fn_8020F3B4(1);
+    } else if (gTrackMusicIndex == GetTrackMusicPresetIndex(0) && busy) {
+        gTrackMusicIndex = GetTrackMusicPresetIndex(1);
         ClearMp3TrackRequest();
         RequestMp3Abort();
     }

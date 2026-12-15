@@ -140,6 +140,6 @@ void fn_801B6660(void) {}
 
 void fn_801B6664(u8*) {}
 
-int fn_801B6668(void) { return 0; }
+int IsSpotterStarted(void) { return 0; }
 
 }  // extern "C"

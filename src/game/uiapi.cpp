@@ -159,7 +159,7 @@ extern "C" void UIStyleEnd(void);
 extern "C" void ReleaseMusicPlayer(void);
 extern "C" void ReleaseImage(void*);
 extern "C" void FreeUIText(void);
-extern "C" void fn_8012BF24(const char*);
+extern "C" void ResourceSetForget(const char*);
 extern "C" void FreeBinkMemory(void);
 extern "C" void InitializeBinkAudioMemory(void);
 extern "C" void LoadResourceSetNow(const char*);
@@ -360,7 +360,7 @@ extern "C" void UIEndMode(int mode) {
             }
         }
         FreeUIText();
-        fn_8012BF24("uiaction.res");
+        ResourceSetForget("uiaction.res");
     } else {
         ReleaseImage(gUIArrowImages[2][0]);
         gUIArrowImages[2][0] = 0;
@@ -576,7 +576,7 @@ const char* gUIDefaultChoices = "MIN\0LOW\0MEDIUM\0HIGH\0MAX\0";
 
 void* operator new(unsigned long size, const char* tag);
 extern "C" void* GetUIArrowImage(int, int);
-extern "C" int fn_80129BC4(void);
+extern "C" int JoyUsesMenuFocus(void);
 extern "C" unsigned int CountNullTerminatedStrings(const char*);
 extern "C" void WidgetWindowAddWidget(void*, UIWidget*, int);
 extern "C" void GetSpinCtlLayout(s32 *, s32 *, s32 *, s32 *, s32, s32, s32);
@@ -599,7 +599,7 @@ public:
     u32 value;  // offset 0x10
 };
 
-// Handler state a "Custom" widget reports its rectangle to: x, y, w, h, with the widget in unk14.
+// Handler state a "Custom" widget reports its rectangle to: x, y, w, h, with the associated widget.
 // Its Unk24 fills that rectangle on the canvas in the custom-widget colour.
 extern "C" const u32 gColorGray;
 extern "C" void FillCanvasRect(s32 x0, s32 y0, s32 x1, s32 y1, s32 a);
@@ -642,7 +642,7 @@ public:
     MenuState* handler;  // 0x244
     UICustom(int x, int y, int dx, int dy, int kind, UICustomHandler* h) : UIWidget(x, y, x + dx, y + dy, kind) {
         handler = h;
-        h->unk14 = (int)this;
+        h->widget = (int)this;
         h->x = x;
         h->y = y;
         h->w = dx;
@@ -763,7 +763,7 @@ extern "C" void CreateWidgetFromDesc(void* window, UIDesc* desc, void* styles) {
         const char* label = text ? (const char*)text->value : desc->name;
         void* handler = button ? button->value : (void*)default_button_action;
         UIImage* ref = new ("StyleImage") UIImageRef(label, desc->flags);
-        if (desc->field9c == 1 || !fn_80129BC4()) {
+        if (desc->field9c == 1 || !JoyUsesMenuFocus()) {
             p = new ("IButton") IButton(image, desc->x, desc->y, desc->dx, desc->dy, ref, (int (*)(void*))handler, 0, desc->field9c != 0);
             widgets[count++] = p;
             break;

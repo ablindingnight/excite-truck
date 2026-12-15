@@ -45,9 +45,9 @@ void fn_80273B4C(CamRec* cr) {
 int GetGroundAtXZ(const s16* hint, f32* pos, f32* normal, int* flags, f32 x, f32 z);
 
 
-f32 fn_8018AE3C(CarBody* car);
-f32 fn_8018AE44(CarBody* car);
-f32 fn_8018AE4C(CarBody* car);
+f32 GetCarBounceX(CarBody* car);
+f32 GetCarBounceY(CarBody* car);
+f32 GetCarBounceZ(CarBody* car);
 
 // Chase camera: follows the car's camera mount (the second one when the car is flipped), levels the
 // up vector like AdjustCameraForGround, and adds the car's bounce unless snapping.
@@ -104,13 +104,13 @@ void CalculateCameraPoseFromCar(CamRec* c) {
     Orthonormalize(&c->pose);
     if (!c->reset) {
         TScale(&c->smoothed_bounce, &c->smoothed_bounce, 0.96f);
-        bounce.Set(fn_8018AE3C(c->car), fn_8018AE44(c->car), fn_8018AE4C(c->car));
+        bounce.Set(GetCarBounceX(c->car), GetCarBounceY(c->car), GetCarBounceZ(c->car));
         TAddSTo(&c->smoothed_bounce, &bounce, 1.0f - 0.96f);
-        f32 f = 5.0f * (-0.005f * fn_8018AE4C(c->car));
+        f32 f = 5.0f * (-0.005f * GetCarBounceZ(c->car));
         c->pose.pos.x = c->pose.pos.x + c->carFrame.rot.z.x * f;
         c->pose.pos.y = c->pose.pos.y + c->carFrame.rot.z.y * f;
         c->pose.pos.z = c->pose.pos.z + c->carFrame.rot.z.z * f;
-        f32 g = 2.0f * (5.0f * (-0.005f * (fn_8018AE44(c->car) - 0.9f * c->smoothed_bounce.y)));
+        f32 g = 2.0f * (5.0f * (-0.005f * (GetCarBounceY(c->car) - 0.9f * c->smoothed_bounce.y)));
         c->pose.pos.x = c->pose.pos.x + c->carFrame.rot.y.x * g;
         c->pose.pos.y = c->pose.pos.y + c->carFrame.rot.y.y * g;
         c->pose.pos.z = c->pose.pos.z + c->carFrame.rot.y.z * g;
@@ -153,7 +153,7 @@ void UpdateCameraFrame(CamRec* cr) {
     fn_80273B4C(cr);
 }
 
-void fn_8027445C(CamRec* p) { UpdateCameraFrame(p); }
+void UpdateCarMountedCamera(CamRec* p) { UpdateCameraFrame(p); }
 
 
 // Camera frame (0x58) = the car-relative frame (0xC0) turned about y by pi and lifted.

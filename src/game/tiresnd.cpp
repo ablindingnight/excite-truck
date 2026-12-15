@@ -21,24 +21,24 @@ public:
         }
     }
     void Play(void) {
-        unk4A = 0;
-        unk4B = 1;
-        unk49 = 1;
+        stop_requested = 0;
+        loop_requested = 1;
+        start_requested = 1;
     }
     void Stop(void) {
-        unk4A = 1;
-        unk4C = 0;
+        stop_requested = 1;
+        restart_requested = 0;
     }
 
     f32 pitch;   // offset 0x4
     f32 volume;  // offset 0x8
     u8 padC[0x4];
-    s32 unk10;   // offset 0x10
+    s32 player;   // offset 0x10
     u8 pad14[0x35];
-    u8 unk49;          // offset 0x49
-    u8 unk4A;          // offset 0x4A
-    u8 unk4B;          // offset 0x4B
-    u8 unk4C;          // offset 0x4C
+    u8 start_requested;          // offset 0x49
+    u8 stop_requested;          // offset 0x4A
+    u8 loop_requested;          // offset 0x4B
+    u8 restart_requested;          // offset 0x4C
     u8 volumeChanged;  // offset 0x4D
     u8 pitchChanged;   // offset 0x4E
 };
@@ -58,7 +58,7 @@ public:
         this->car = car;
         squeal = Create3DSound("squeal.sfx", 4, car + 0x118, car + 0x60);
         if (squeal) {
-            squeal->unk10 = ((CarBody*)this->car)->index;
+            squeal->player = ((CarBody*)this->car)->index;
         }
         road = CreateRoadSound(car);
     }

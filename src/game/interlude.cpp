@@ -277,7 +277,7 @@ extern u8 gInterludeEventListOpen;     // listing
 extern u8 gInterludePicking;
 extern u8 gInterludeAwaitingFacePoint;
 extern u8 gInterludeShowValidEntries;
-extern u8 lbl_8055E83D;
+extern u8 gInterludeHasTeleportFacePoint;
 extern bool gInterludeSoundOverlap;
 extern bool gInterludeSoundImmediate;
 extern bool gInterludeSoundMusic;
@@ -925,7 +925,7 @@ void SetCarThrottle(ICar* car, f32 throttle);  // gas
 void SetCarBrake(ICar* car, f32 brake);  // brake
 void SetCarClutchEngagement(ICar* car, f32 engagement);
 void SetCarHandbrake(ICar* car, f32 handbrake);
-void fn_8018ADEC(ICar* car);
+void RequestCarAutoShift(ICar* car);
 void SampleIdealLineAhead(LineFollower* follower, f32 distance, V2* outPos, V2* outDir, f32* outSpeed, void* outIl);
 f32 CalculateCatchupAcceleration(IMotion* m);
 }
@@ -946,7 +946,7 @@ void PlayInterludeSong(u32 sample);
 int CarTypeIsReal(int type, RaceOpts* car);
 void InitCarStart(Respawn* respawn, int car, s32 mode);
 RaceLen* GetLeague(int i);
-void fn_801B8048(CarPlace* placement, LineFollower* follower, f32 side, f32 dist);
+void PlaceCarAtLineOffset(CarPlace* placement, LineFollower* follower, f32 side, f32 dist);
 void ResetTrailer(int car);
 }
 
@@ -1119,7 +1119,7 @@ void debug_event(void) {
                         place = pose;
                     } else if (GetPhysicsRaceOpts()->type & 0x100) {
                         f32 spacing = 0.61f + (GetLeague(-1)->len + GetAiCarHalfLength());
-                        fn_801B8048(pl, GetDeityCar(i)->Follower(), 0.0f, off.y + -spacing * (f32)k);
+                        PlaceCarAtLineOffset(pl, GetDeityCar(i)->Follower(), 0.0f, off.y + -spacing * (f32)k);
                     } else {
                         ValMatrix f;
                         f = car->pose.place;
@@ -1202,7 +1202,7 @@ void UpdateInterludeAiOrders(void) {
             f32 speed = order->speed;
             SetCarHandbrake(car, 0.0f);
             SetCarClutchEngagement(car, 1.0f);
-            fn_8018ADEC(car);
+            RequestCarAutoShift(car);
             SetCarSteerInput(car, 0.0f);
             LineFollower* line = GetDeityCar(i)->Follower();
             IV2 pos;
@@ -1290,7 +1290,7 @@ void UpdateInterludeAiOrders(void) {
             }
             SetCarHandbrake(car, 0.0f);
             SetCarClutchEngagement(car, 1.0f);
-            fn_8018ADEC(car);
+            RequestCarAutoShift(car);
         }
     }
 }
@@ -1769,14 +1769,14 @@ void SetInterludeTeleportFacePoint(void) {
     gInterludeTeleportFacePoint = gInterludeCursor;
     gInterludeAwaitingFacePoint = 0;
     gInterludePickCallback = interlude_no_action;
-    lbl_8055E83D = 1;
+    gInterludeHasTeleportFacePoint = 1;
 }
 
 void StartInterludeSecondCarPick(void) {
     gInterludeTeleportOffset = gInterludeCursor;
     gInterludePicking = 0;
     gInterludePickCallback = interlude_no_action;
-    lbl_8055E83D = 0;
+    gInterludeHasTeleportFacePoint = 0;
     StartInterludeCarPick();
 }
 
@@ -1804,7 +1804,7 @@ void SetInterludeWaitExcept(void) {
 }
 
 void ResetInterludeEntry(void) {
-    lbl_8055E83D = 0;
+    gInterludeHasTeleportFacePoint = 0;
     gInterludeShowValidEntries = 0;
     gInterludeAwaitingFacePoint = 0;
     gInterludePicking = 0;
@@ -2022,7 +2022,7 @@ void ReloadInterlude(void) {
         MemAllowWhenDisabled();
         LoadResourceSetNow(qrs);
         LoadInterlude(path);
-        fn_8012BF24(qrs);
+        ResourceSetForget(qrs);
         MemForbidWhenDisabled();
         sprintf(gInterludeStatusLine, "Interlude Reloaded!!");
     } else {
@@ -2950,7 +2950,7 @@ u8 gInterludeEventListOpen;     // listing
 u8 gInterludePicking;
 u8 gInterludeAwaitingFacePoint;
 u8 gInterludeShowValidEntries;
-u8 lbl_8055E83D;
+u8 gInterludeHasTeleportFacePoint;
 bool gInterludeSoundOverlap;
 bool gInterludeSoundImmediate;
 bool gInterludeSoundMusic;

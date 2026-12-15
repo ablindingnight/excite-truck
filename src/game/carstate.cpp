@@ -117,6 +117,6 @@ void StoreCarState(CarStateBlock* state, const CarState* in) {
     state->state.flags = in->flags;
 }
 
-void fn_80279CD8(CarState* s) { ResetCarStateStruct(s); }
+void CarStateReset(CarState* s) { ResetCarStateStruct(s); }
 
 }  // extern "C"

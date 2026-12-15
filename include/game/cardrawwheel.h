@@ -4,15 +4,15 @@
 #include "game/common.h"
 
 // One wheel in the car's draw state (0x6C bytes): CarDrawState::wheels, also
-// carmodel's per-wheel state and wheelmod's (it reads up to flags at 0x60; its names: v18 = roll, load = speed).
+// carmodel's per-wheel state and wheelmod's (it reads up to flags at 0x60).
 struct CarDrawWheel {
     ValVec3 pos;     // offset 0x0: interpolated mount point
     ValVec3 ground;  // offset 0xC
     ValVec3 normal;  // offset 0x18
     f32 slip;       // offset 0x24
     f32 steer;      // offset 0x28
-    f32 v18;        // offset 0x2C
-    f32 load;       // offset 0x30
+    f32 camber_angle;        // offset 0x2C
+    f32 angular_speed;       // offset 0x30
     f32 spin;       // offset 0x34
     f32 comp;       // offset 0x38
     f32 nRight;     // offset 0x3C

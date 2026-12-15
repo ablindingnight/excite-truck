@@ -419,7 +419,7 @@ void RenderTextWithFormatting(const char* text, GTextFont* font, f32 x, f32 y, f
     }
 }
 
-void fn_80232024(const char** text, u32* color) {
+void SkipTextControlPrefix(const char** text, u32* color) {
     const char* text_start = *text;
     if ((u8)*text_start == 1) {
         *text = text_start + 1;
@@ -439,7 +439,7 @@ void DrawOutlinedText(const char* text, GTextFont* font, u32 color, int align, c
     py = y;
     text_color = color;
     gDrawingBlackText = color == 0xFF000000;
-    fn_80232024(&str, &text_color);
+    SkipTextControlPrefix(&str, &text_color);
     passes = 1;
     if (font->outline) {
         passes = 2;
@@ -704,7 +704,7 @@ void DrawTextWithOutline(const char* text, GTextFont* font, u32 color, int align
     if (*text) {
         f32 line_height;
         int passes;
-        line_height = font->height * scale * GetTopUIContext()->unk34;
+        line_height = font->height * scale * GetTopUIContext()->height_scale;
         CalculateTextAlignmentOffset(text, font, &px, &py, align, scale, xs);
         f32 x0 = px;
         strlen(text);
@@ -1026,7 +1026,7 @@ void QueueText(const char* text, u32 color, int align, int wide, f32 x, f32 y, f
     u32 text_color;
     const char* str = text;
     text_color = color;
-    fn_80232024(&str, &text_color);
+    SkipTextControlPrefix(&str, &text_color);
     if (gIngameText.count >= 0x60) {
         RenderTextWithOutline();
     }

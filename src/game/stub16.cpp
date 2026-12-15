@@ -7,7 +7,7 @@
 
 // The StackAlloc overflow message (bonemgr's inline StackAlloc::Alloc prints it). Retail places it in this unit's
 // .data, between credits and cammgr; ownership by this stripped unit is inferred from that position (unproven).
-extern char lbl_80346798[] = "StackAlloc(%s:%d)::insufficient memory (max %dK)";
+extern char gStackAllocOutOfMemoryFormat[] = "StackAlloc(%s:%d)::insufficient memory (max %dK)";
 
 extern "C" {
 
@@ -23,9 +23,9 @@ void fn_80265D48(void) {}
 
 void fn_80265D4C(void) {}
 
-void fn_80265D50(void) {}
+void NetworkRequestRaceExit(void) {}
 
-void fn_80265D54(int) {}
+void NetworkRequestRaceRestart(int) {}
 
 int fn_80265D58(void) { return 0; }
 
@@ -39,7 +39,7 @@ void fn_80265D74(void) {}
 
 void fn_80265D78(void) {}
 
-int fn_80265D7C(int) { return 0; }
+int IsRemoteCarConnected(int) { return 0; }
 
 void fn_80265D84(void) {}
 

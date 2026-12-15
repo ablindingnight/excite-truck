@@ -37,6 +37,6 @@ s32 CheckIfScoreIsBest(int i, int level, u8* best) {
 
 int IsScoreShown(void) { return gShowScore; }
 
-s32 fn_80144F34(int i, int level, u8* best) { return CheckIfScoreIsBest(i, level, best); }
+s32 RecordsGetScore(int i, int level, u8* best) { return CheckIfScoreIsBest(i, level, best); }
 
 }  // extern "C"

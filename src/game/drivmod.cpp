@@ -26,7 +26,7 @@ extern "C" {
 int FindJointMatrixByName(u8* skel, const char* name, ValMatrix** bone);
 void FreeJoint(u8* p);
 void DeletePSysObj(u8* p);
-void fn_801E598C(u8* p);
+void ReleaseBoneSet(u8* p);
 }
 
 void operator delete(void* p);
@@ -56,9 +56,9 @@ f32* GetDriverHelperPos(u8* skel, const char* name) {
     return &bone->pos.x;
 }
 
-void fn_801FFB6C(void) {}
+void DriverModelBegin(void) {}
 
-void fn_801FFB70(void) {}
+void DriverModelEnd(void) {}
 
 }  // extern "C"
 
@@ -71,10 +71,10 @@ struct DBone {
 // Particle-system descriptors (ppsys.cpp).
 struct DVertDesc {
     DVertDesc(void) {}
-    DVertDesc(const ValVec3& p, f32 a, f32 b) : pos(p), w34(a), w30(b) {}
+    DVertDesc(const ValVec3& p, f32 a, f32 b) : pos(p), mass(a), collision_radius(b) {}
     ValVec3 pos;  // offset 0x0
-    f32 w34;    // offset 0xC
-    f32 w30;    // offset 0x10
+    f32 mass;    // offset 0xC
+    f32 collision_radius;    // offset 0x10
 };
 
 struct DEdgeDesc {
@@ -107,8 +107,8 @@ struct DriverModel {
     ValMatrix wheelMtx;   // offset 0x64
     ValMatrix rest;       // offset 0x94
     f32 fC4;         // offset 0xC4
-    f32 fC8;         // offset 0xC8
-    f32 fCC;         // offset 0xCC
+    f32 gear_gate_x;         // offset 0xC8
+    f32 gear_gate_y;         // offset 0xCC
 };
 
 extern "C" {
@@ -248,8 +248,8 @@ DriverModel* CreateFullBodyDriverModel(const char* name, u8* skel, u8* opt) {
     InitPSys(sys, 7, verts, 6, edges, 5, pins);
     driver_model->sys = sys;
     driver_model->fC4 = 0.0f;
-    driver_model->fCC = 0.0f;
-    driver_model->fC8 = 0.0f;
+    driver_model->gear_gate_y = 0.0f;
+    driver_model->gear_gate_x = 0.0f;
     return driver_model;
 }
 
@@ -321,8 +321,8 @@ DriverModel* CreateDriverModel(const char* name, u8* skel, u8* opt) {
     InitPSys(sys, 7, verts, 6, edges, 5, pins);
     driver_model->sys = sys;
     driver_model->fC4 = 0.0f;
-    driver_model->fCC = 0.0f;
-    driver_model->fC8 = 0.0f;
+    driver_model->gear_gate_y = 0.0f;
+    driver_model->gear_gate_x = 0.0f;
     return driver_model;
 }
 
@@ -333,7 +333,7 @@ void FreeDriverModel(DriverModel* p) {
         FreeJoint(p->rhand);
         FreeJoint(p->hand);
         DeletePSysObj(p->sys);
-        fn_801E598C(p->skel);
+        ReleaseBoneSet(p->skel);
         mrModelUnload(p->model);
         operator delete(p);
     }
@@ -493,52 +493,52 @@ void DrawDriverModel(DriverModel* d, const CarDrawState* car, int show) {
         return;
     }
     m = car->pose;
-    f32 oldx = d->fC8;
-    f32 oldy = d->fCC;
-    d->fC8 = 0.0f;
-    d->fCC = 0.0f;
+    f32 oldx = d->gear_gate_x;
+    f32 oldy = d->gear_gate_y;
+    d->gear_gate_x = 0.0f;
+    d->gear_gate_y = 0.0f;
     switch ((s32)car->gear) {
     case -1:
-        d->fC8 = 1.0f;
-        d->fCC = -1.0f;
+        d->gear_gate_x = 1.0f;
+        d->gear_gate_y = -1.0f;
         break;
     case 0:
-        d->fC8 = oldx;
-        d->fCC = 0.0f;
+        d->gear_gate_x = oldx;
+        d->gear_gate_y = 0.0f;
         break;
     case 1:
-        d->fC8 = -1.0f;
-        d->fCC = 1.0f;
+        d->gear_gate_x = -1.0f;
+        d->gear_gate_y = 1.0f;
         break;
     case 2:
-        d->fC8 = -1.0f;
-        d->fCC = -1.0f;
+        d->gear_gate_x = -1.0f;
+        d->gear_gate_y = -1.0f;
         break;
     case 3:
-        d->fC8 = 0.0f;
-        d->fCC = 1.0f;
+        d->gear_gate_x = 0.0f;
+        d->gear_gate_y = 1.0f;
         break;
     case 4:
-        d->fC8 = 0.0f;
-        d->fCC = -1.0f;
+        d->gear_gate_x = 0.0f;
+        d->gear_gate_y = -1.0f;
         break;
     case 5:
-        d->fC8 = 1.0f;
-        d->fCC = 1.0f;
+        d->gear_gate_x = 1.0f;
+        d->gear_gate_y = 1.0f;
         break;
     case 6:
-        d->fC8 = 1.0f;
-        d->fCC = -1.0f;
+        d->gear_gate_x = 1.0f;
+        d->gear_gate_y = -1.0f;
         break;
     }
-    f32 ny = d->fCC;
-    d->fCC = 0.5f * ny + 0.5f * oldy;
-    if ((f32)AbsD(d->fCC) < 0.1f || ny * oldy > 0.0f) {
+    f32 ny = d->gear_gate_y;
+    d->gear_gate_y = 0.5f * ny + 0.5f * oldy;
+    if ((f32)AbsD(d->gear_gate_y) < 0.1f || ny * oldy > 0.0f) {
         if (car->gear == 0) {
-            d->fC8 = 0.9f * oldx;
+            d->gear_gate_x = 0.9f * oldx;
         }
     } else {
-        d->fC8 = oldx;
+        d->gear_gate_x = oldx;
     }
     f32 lock = DegToRad(60.0f);  // pi/3; a local, so the negation stays at run time (retail pools +pi/3 only)
     SetJointRotationZ(d->wheel, -lock * car->steer_amount);

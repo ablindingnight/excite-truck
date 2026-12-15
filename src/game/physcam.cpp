@@ -1232,7 +1232,7 @@ void ResetTvCamera(void) {
     gLastTvCameraType = 0x12;
 }
 
-void fn_802733F0(void) {}
+void PhysCameraEnd(void) {}
 
 void AdvanceCameraCycle(CamRec* camera) {
     if (!camera->reset && gCameraCycleRequested) {

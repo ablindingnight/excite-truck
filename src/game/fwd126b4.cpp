@@ -10,13 +10,13 @@ void FreeCarStateBlocks(void);
 
 struct Unk_800126B4 {
     u8 unk0[0x24];
-    s32 unk24;  // offset 0x24
-    u8 unk28[4];  // offset 0x28
+    s32 vehicle_count;  // offset 0x24
+    u8 vehicle_ids[4];  // offset 0x28
 };
 
 
 extern "C" void BeginRaceCarStates(void*, Unk_800126B4* obj, int, int) {
-    InitCarStateBlocks(obj->unk28, obj->unk24);
+    InitCarStateBlocks(obj->vehicle_ids, obj->vehicle_count);
 }
 
 extern "C" void EndRaceCarStates(void*, void*) {

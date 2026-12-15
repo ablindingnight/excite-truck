@@ -8,9 +8,9 @@
 
 extern "C" {
 void ResetAllPlayerTires(void);
-void fn_802793AC(void);
+void LightSetEnd(void);
 void ClearCarTweaks(void);
-void fn_80279D3C(void);
+void CarSetupEnd(void);
 }
 
 
@@ -22,9 +22,9 @@ void ResetTiresAndTweaks(void) {
     ClearCarTweaks();
 }
 
-void fn_80279488(void) {
-    fn_80279D3C();
-    fn_802793AC();
+void CarTypeEnd(void) {
+    CarSetupEnd();
+    LightSetEnd();
 }
 
 int CarTypeIsReal(int type, RaceOpts* car) {

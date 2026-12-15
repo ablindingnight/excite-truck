@@ -361,7 +361,7 @@ ValueNode* FindTrackEffectNode(void* data);
 void UpdateMatrixSlot(void* ctx, s32 id, ValMatrix* m);
 int IsMListPieceVisible(void* list, s32 piece_index);
 void HideMListPiece(void* list, s32 piece_index);
-void* fn_802C7A3C(f32 u, f32 v, f32 w);
+void* mrCreateTextureScrollCommand(f32 u, f32 v, f32 w);
 extern u16 lbl_802F9B20[6];
 }
 
@@ -1032,7 +1032,7 @@ inline void ScrollList::Draw2(void* ctx) {
             uv[1] = v * t;
             uv[0] = u * t;
             f32 fv = fmod(uv[1], 1.0);
-            DrawModelMasked(scrolls[i].model, &m, (s32)fn_802C7A3C(fmod(uv[0], 1.0), fv, 100000.0f), -1);
+            DrawModelMasked(scrolls[i].model, &m, (s32)mrCreateTextureScrollCommand(fmod(uv[0], 1.0), fv, 100000.0f), -1);
         }
     }
 }

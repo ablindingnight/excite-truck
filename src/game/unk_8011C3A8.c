@@ -1647,12 +1647,12 @@ u32 ExpandBink(void *video, s32 blockMap, s32 blocksWide, s32 *data, s32 keyfram
     s32 cur;
     BinkFrameBuffers8011 *v = video;
     u32 result;
-    s32 old = v->unk14;
+    s32 old = v->current_frame;
     u32 *end;
     if (v->frames[old ^ 1].y.buffer != 0) {
-        v->unk14 = old ^ 1;
+        v->current_frame = old ^ 1;
     }
-    cur = v->unk14;
+    cur = v->current_frame;
     result = 0;
     if (videoFlags & 0x100000) {
         if (flags & 0x100000) {

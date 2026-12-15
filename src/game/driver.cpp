@@ -37,27 +37,27 @@ void IdentRegisterField(s32 a, s32 b, void** ptr, u32 size, IdentFieldClear clea
 
 struct PlayerLook {
     u8 unk0;  // offset 0x0
-    f32 f04;  // offset 0x4
-    f32 f08;  // offset 0x8
-    f32 f0C;  // offset 0xC
-    f32 f10;  // offset 0x10
-    f32 f14;  // offset 0x14
-    f32 f18;  // offset 0x18
+    f32 speed_limiter_offset;  // offset 0x4
+    f32 boost_duration_factor;  // offset 0x8
+    f32 boost_top_speed;  // offset 0xC
+    f32 boost_heat_factor;  // offset 0x10
+    f32 boost_strength_factor;  // offset 0x14
+    f32 engine_power_factor;  // offset 0x18
     f32 f1C;  // offset 0x1C
-    f32 f20;  // offset 0x20
-    f32 f24;  // offset 0x24
-    f32 f28;  // offset 0x28
+    f32 torque_rpm_factor;  // offset 0x20
+    f32 power_rpm_factor;  // offset 0x24
+    f32 mass_factor;  // offset 0x28
     f32 f2C;  // offset 0x2C
     f32 f30;  // offset 0x30
     f32 f34;  // offset 0x34
-    f32 f38;  // offset 0x38
+    f32 tire_slip_factor;  // offset 0x38
     f32 f3C;  // offset 0x3C
     f32 f40;  // offset 0x40
     f32 f44;  // offset 0x44
     f32 f48;  // offset 0x48
     f32 f4C;  // offset 0x4C
-    f32 f50;  // offset 0x50
-    f32 f54;  // offset 0x54
+    f32 damage_tweak;  // offset 0x50
+    f32 environment_damage_factor;  // offset 0x54
     f32 f58;  // offset 0x58
     f32 f5C;  // offset 0x5C
     f32 f60;  // offset 0x60
@@ -514,7 +514,7 @@ void LoadVehicle(ValueNode* node) {
         }
     }
     vehicle->default_color = node->GetInt("default_body_color_idx", 0) - 1;
-    vehicle->unk9C = FindCarClassByChassis(vehicle->chassis);
+    vehicle->car_class = FindCarClassByChassis(vehicle->chassis);
     vehicle->flags = 0;
     if (node->GetBool("is_trailer", 0)) {
         vehicle->flags |= VEHICLE_TRAILER;

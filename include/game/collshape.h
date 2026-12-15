@@ -76,7 +76,7 @@ public:
         stiff = k;
         skin = s;
         surface = 100;
-        x1C = 0;
+        car_friction_flags = 0;
     }
     virtual ~CollShape(void) {}
     virtual void UpdatePosition(void) {}
@@ -102,7 +102,7 @@ public:
     f32 stiff;          // 0x10
     f32 skin;           // 0x14
     s32 type;           // 0x18
-    u32 x1C;            // 0x1C
+    u32 car_friction_flags;            // 0x1C
     s32 surface;        // 0x20
 };
 

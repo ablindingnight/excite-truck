@@ -41,7 +41,7 @@ void RegisterResetCallback(int (*cb)(int, int), const char* name);
 void RegisterBackgroundTask(void (*cb)(void), const char* name);
 void RemoveBackgroundFunction(void (*cb)(void));
 void ResetMemCardChunks(void);
-void fn_802E6B94(void);
+void MemCardSystemEndOperation(void);
 void ReleaseResource(void* res);
 void WaitForResourceSet(const char* name);
 void* ResourceGet(const char* name, u32 type, void* a, s32* size, int b, int c);
@@ -349,7 +349,7 @@ void InitializeMemoryCard(void) {
 void EndMemoryCardOperation(void) {
     BlockOnSaveTask("MemCardEnd", MemCardEndCallback);
     RemoveBackgroundFunction(ProcessSaveTask);
-    fn_802E6B94();
+    MemCardSystemEndOperation();
     delete[] gMemcardAsyncBuffer;
     gMemcardAsyncBuffer = 0;
 }

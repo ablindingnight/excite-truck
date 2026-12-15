@@ -17,7 +17,7 @@ void* operator new[](size_t size, const char* tag);
 void operator delete(void* p);
 void operator delete[](void* p);
 
-extern char lbl_80346798[];  // defined in stub16.cpp (.data, not const in retail)
+extern char gStackAllocOutOfMemoryFormat[];  // defined in stub16.cpp (.data, not const in retail)
 
 // NOTE (natural form, user-approved 2026-12-01): this unit emits a dead weak table the retail linker strips, as retail did; main.dol is byte-identical, only this object's .data score in objdiff drops.
 class AllocBuf {
@@ -46,7 +46,7 @@ public:
     void* Alloc(s32 n) {
         s32 a = (n + 3) & ~3;
         if (a + used + 8 > size) {
-            GamePanic(lbl_80346798, name, n, Size() / 1024);
+            GamePanic(gStackAllocOutOfMemoryFormat, name, n, Size() / 1024);
             return 0;
         }
         s32* h = (s32*)(buf + Used());
@@ -201,7 +201,7 @@ BoneCmd* CreateCameraBoneCommand(int start, const ValMatrix* v, int n) {
     return m->NewCmd(start, v, n, sizeof(ValMatrix), 1, 0);
 }
 
-BoneCmd* fn_802DA918(f32 a, f32 b, f32 c) {
+BoneCmd* NewTextureScrollCmd(f32 a, f32 b, f32 c) {
     f32 v[3];
     v[0] = a;
     v[1] = b;
@@ -239,7 +239,7 @@ void ApplyBoneCmd(BoneCmd* c) {
     m->flag = c->flag;
 }
 
-void fn_802DABA4(const ValMatrix* frame) {
+void SetBillboardBoneVectors(const ValMatrix* frame) {
     BVec v[4];
     TScale(&v[0], &frame->rot.x, 10.0f);
     TScale(&v[1], &frame->rot.x, -10.0f);
@@ -250,6 +250,6 @@ void fn_802DABA4(const ValMatrix* frame) {
 
 void MarkBoneMgrDirty(void) { gBoneManager->dirty = 1; }
 
-int fn_802DAC64(void) { return gBoneManager->flag; }
+int BoneMgrUsesUnskinnedSurfaces(void) { return gBoneManager->flag; }
 
 }  // extern "C"

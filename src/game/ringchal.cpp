@@ -1146,7 +1146,7 @@ inline void ObjSet::Reset(void) {
     time = -100.0f;
     teleport_index = 0;
     for (i = 0; i < teles->count; i++) {
-        teles->data[i].b30 = 0;
+        teles->data[i].triggered = 0;
     }
 }
 
@@ -1395,7 +1395,7 @@ inline int RingChalMaster::GetRespawn(int car, Respawn* respawn, int c) {
     p->ClearStuck();
     if (arena.curSet < arena.nFiles) {
         ObjSet* s = CurrentSet(&arena);
-        if (s->teles && s->teles->count > 0 && s->teles->data[s->teleport_index].b30) {
+        if (s->teles && s->teles->count > 0 && s->teles->data[s->teleport_index].triggered) {
             ObjTeleport* t = s->Next();
             PlaceCarAtTeleport(respawn, t);
             TScale(&respawn->vel, &t->mtx.rot.z, Mph(60.0f));
@@ -1420,7 +1420,7 @@ static inline int TeleCheck(Arena& arena, PlayerData* player, u8* out) {
     ObjSet* s;
     if (arena.curSet < arena.nFiles) {
         s = CurrentSet(&arena);
-        if (s->teles && s->teles->count > 0 && s->teles->data[s->teleport_index].b30) {
+        if (s->teles && s->teles->count > 0 && s->teles->data[s->teleport_index].triggered) {
             RaceCarRec* race_car = GetRaceCarRec(player->index);
             ObjTeleport* t = s->Current();
             V2 d;
@@ -1442,7 +1442,7 @@ static inline int TeleCheck(Arena& arena, PlayerData* player, u8* out) {
             bool outside = distance > radius;
             int behind = PSVECDotProduct(&t->mtx.rot.z, &race_car->mtx.rot.z) < 0.0f;
             if (s->teleport_index == s->teles->count - 1 && outside) {
-                s->teles->data[s->teleport_index].b30 = 0;
+                s->teles->data[s->teleport_index].triggered = 0;
             } else {
                 if (outside || behind) {
                     if (!player->Stuck()) {
@@ -1878,9 +1878,9 @@ inline void ObjSet::CheckTeleport(Phob* car) {
         f32 distance = sqrt(d.x * d.x + d.y * d.y);
         f32 radius = t->radius;
         if (distance < radius) {
-            data[cur].b30 = 0;
+            data[cur].triggered = 0;
             teleport_index = next;
-            Current()->b30 = 1;
+            Current()->triggered = 1;
         }
     }
 }

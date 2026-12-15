@@ -134,7 +134,7 @@ struct RaceDriver {
     s32 x64;         // offset 0x64
     s32 x68;         // offset 0x68
     s32 x6C;         // offset 0x6C
-    u8 x70;          // offset 0x70
+    u8 player_slot_flags;          // offset 0x70
     s32 x74;         // offset 0x74
 };
 
@@ -239,7 +239,7 @@ void CalculateRaceBonuses(void* p) {
     }
 }
 
-int GetEntryPlayerIndex(RaceEntry* entry) { return entry->driver.x70 & 3; }
+int GetEntryPlayerIndex(RaceEntry* entry) { return entry->driver.player_slot_flags & 3; }
 
 RaceResult* GetFinishedRaceResult(int i);
 
@@ -374,7 +374,7 @@ void DistributeLeftoverPoints(void) {
     }
 }
 
-void fn_801AED54(void) {}
+void RecordManagerBegin(void) {}
 
 void HandleAppShutdown(void) {}
 
@@ -442,7 +442,7 @@ void EndRaceResults(void) {
     gRaceResults = 0;
 }
 
-void fn_801AF65C(void) {
+void MarkFinishedActiveResults(void) {
     for (int i = 0; i < gRaceEntries.n; i++) {
         RaceResult* r = &gRaceResults->r[i];
         if (IsRaceResultFinished(r) && *GetCarInfo(i)) {
@@ -458,7 +458,7 @@ void FinalizeRaceResults(void) {
     if (!notRace) {
         FinishRemainingPlayers();
     }
-    fn_801AF65C();
+    MarkFinishedActiveResults();
     for (i = 0; i < gCarLapTable->n; i++) {
         LapResultTable* t = gCarLapTable->t[i];
         if (t) {
@@ -512,10 +512,10 @@ struct StandingRow {
 
 struct Standings {
     s32 n;     // offset 0x0
-    s32 x4;    // offset 0x4
+    s32 player_count;    // offset 0x4
     u8 pad8[0x4];
     u8 xC;     // offset 0xC
-    u8 xD;     // offset 0xD
+    u8 leader_done;     // offset 0xD
     u8 padE[0x2];
     StandingRow rows[8];  // offset 0x10
 };
@@ -524,9 +524,9 @@ void FillRaceStandings(Standings* standings) {
     if (FillArenaResults(standings) == 0 && InitializeDeitySnapshot(standings) == 0) {
         int n = gRaceEntries.n;
         standings->n = n;
-        standings->x4 = 0;
+        standings->player_count = 0;
         standings->xC = 0;
-        standings->xD = 1;
+        standings->leader_done = 1;
         for (int i = 0; i < n; i++) {
             StandingRow* row = &standings->rows[i];
             RaceResult* r = GetFinishedRaceResult(i);

@@ -16,7 +16,7 @@ struct CarSetup {
     char paint[0x20];  // offset 0x44
     u32 x64;         // offset 0x64
     u32 driver;      // offset 0x68
-    u32 x6C;         // offset 0x6C
+    u32 vehicle_id;         // offset 0x6C
     u8 slot;         // offset 0x70
     u32 flags;       // offset 0x74 (efxman passes it to LoadEffectFile)
 };

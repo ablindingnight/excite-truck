@@ -141,7 +141,7 @@ class EventNode : public PathNode {
 public:
     EventNode(void* e) {
         ev = e;
-        f1E = 0;
+        pulse_pending = 0;
         sel = 0;
         open = 1;
         art = gArtGet("bar7.art");
@@ -161,7 +161,7 @@ public:
     virtual void Open(void) { open = 0; }
     virtual void Select(void) {
         if (!sel) {
-            f1E = 1;
+            pulse_pending = 1;
             sel = 1;
         }
     }
@@ -171,7 +171,7 @@ public:
     void* ev;   // offset 0x18
     u8 sel;     // offset 0x1C
     u8 open;    // offset 0x1D
-    u8 f1E;     // offset 0x1E
+    u8 pulse_pending;     // offset 0x1E
     gArtSet* art;    // offset 0x20
     u8* font;   // offset 0x24
 };
@@ -185,8 +185,8 @@ public:
         lv = l;
         sel = 0;
         open = 1;
-        f1E = 0;
-        f1F = 0;
+        focus_shown = 0;
+        pulse_pending = 0;
         art = gArtGet("bar7.art");
         font = gTextGetFont("uifnt_o.gtx");
     }
@@ -202,24 +202,24 @@ public:
     virtual void Draw(void);
     virtual int Key(int key);
     virtual void Dim(void) { open = 1; }
-    virtual void Focus(void) { f1E = 1; }  // 0x70
+    virtual void Focus(void) { focus_shown = 1; }  // 0x70
     virtual void Refresh(void) {
-        f1E = 0;
+        focus_shown = 0;
         sel = 0;
     }
     virtual void Open(void) { open = 0; }
     virtual void Select(void) {
         if (!sel) {
             sel = 1;
-            f1F = 1;
+            pulse_pending = 1;
         }
     }
 
     ChalLevel* lv;  // offset 0x18
     u8 sel;         // offset 0x1C
     u8 open;        // offset 0x1D
-    u8 f1E;         // offset 0x1E
-    u8 f1F;         // offset 0x1F
+    u8 focus_shown;         // offset 0x1E
+    u8 pulse_pending;         // offset 0x1F
     s32 index;      // offset 0x20
     gArtSet* art;        // offset 0x24
     u8* font;       // offset 0x28
@@ -731,9 +731,9 @@ void EventNode::Exit(void) {}
 int EventNode::Key(int key) { return 0; }
 
 void EventNode::Update(void) {
-    if (f1E && gChallengeScreenShown && !gShowingChallengeRecords) {
+    if (pulse_pending && gChallengeScreenShown && !gShowingChallengeRecords) {
         UpdateUIPulse(0);
-        f1E = 0;
+        pulse_pending = 0;
     }
     if (gChallengePickingEvent && !gShowingChallengeRecords) {
         UIShowGroup(0x1E);
@@ -812,9 +812,9 @@ void LevelNode::Exit(void) {}
 int LevelNode::Key(int key) { return 0; }
 
 void LevelNode::Update(void) {
-    if (f1F && gChallengeScreenShown) {
+    if (pulse_pending && gChallengeScreenShown) {
         UpdateUIPulse(0);
-        f1F = 0;
+        pulse_pending = 0;
     }
 }
 
@@ -853,7 +853,7 @@ void LevelNode::Draw(void) {
     static f32 sSmallH = kSmall * (f32)h;
     static f32 sBigW = kBig * (f32)w;
     static f32 sBigH = kBig * (f32)h;
-    if (f1E && gChallengeScreenShown) {
+    if (focus_shown && gChallengeScreenShown) {
         UIShowGroup(index + 10);
     } else {
         UIHideGroup(index + 10);
@@ -863,7 +863,7 @@ void LevelNode::Draw(void) {
         f32 fy = y + sBigH / 2.0f;
         f32 fw = sBigW + (f32)w;
         f32 fh = sBigH + (f32)h;
-        if (!f1E) {
+        if (!focus_shown) {
             f32 now = GetElapsedSeconds();
             if (now - sStart > sPeriod) {
                 sStart = now;

@@ -61,8 +61,8 @@ LOGOMOVER_INLINE void LogoMover::Update(void) {
     int nx = (int)Lerp((f32)m.fromX, (f32)m.toX, k);
     int ny = (int)Lerp((f32)m.fromY, (f32)m.toY, k);
     UIMoveGroup(m.idx, nx - x, ny - y);
-    if (m.f44 && m.Done()) {
-        m.f44 = 0;
+    if (m.hide_when_done && m.Done()) {
+        m.hide_when_done = 0;
         m.vis = 1;
     }
 }

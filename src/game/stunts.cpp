@@ -358,7 +358,7 @@ public:
         effect = fx;
         minT = min;
         mult = 1.0f;
-        f254 = 305.0f;
+        sound_volume = 305.0f;
         evt = 0;
         blip = 0;
     }
@@ -464,7 +464,7 @@ public:
 
     f32 minT;    // offset 0x24C
     f32 mult;    // offset 0x250
-    f32 f254;    // offset 0x254
+    f32 sound_volume;    // offset 0x254
     f32 since;   // offset 0x258
     f32 dur;     // offset 0x25C
     f32 unreported_distance;    // offset 0x260
@@ -488,8 +488,8 @@ public:
     virtual f32 Points(int rank) const {
         f32 p = Tracker::Points(rank);
         if (GetPhysicsRaceOpts()->type & 0x200000) {
-            if (b271) {
-                return p * (b270 ? 2.0f : 1.0f);
+            if (landed_in_boost_area) {
+                return p * (landing_bonus ? 2.0f : 1.0f);
             }
             return 0.0f;
         }
@@ -503,8 +503,8 @@ public:
     }
     virtual void Init(void) {
         pending = 0;
-        b270 = 0;
-        b271 = 0;
+        landing_bonus = 0;
+        landed_in_boost_area = 0;
         ended = 0;
         TimedTracker::Init();
     }
@@ -513,9 +513,9 @@ public:
     virtual void Stop(const RaceCarRec* race_car);
     virtual void Award(f32 v, RaceCarRec* rc, int kind) {
         if (kind == 1) {
-            b270 = 1;
+            landing_bonus = 1;
         } else if (kind == 0) {
-            b271 = 1;
+            landed_in_boost_area = 1;
         }
     }
     virtual int Count(void) const { return Rank() > 0; }
@@ -533,8 +533,8 @@ public:
         return 0;
     }
 
-    u8 b270;   // offset 0x270
-    u8 b271;   // offset 0x271
+    u8 landing_bonus;   // offset 0x270
+    u8 landed_in_boost_area;   // offset 0x271
     u8 ended;   // offset 0x272
     u8 pending;   // offset 0x273
     f32 last;  // offset 0x274
@@ -581,9 +581,9 @@ inline f32 AirTracker::RateBody(const RaceCarRec* race_car) {
     if (Rank() == NumRanks() - 1) {
         r = Finish(race_car);
     }
-    pending = ended && b271;
-    b270 = 0;
-    b271 = 0;
+    pending = ended && landed_in_boost_area;
+    landing_bonus = 0;
+    landed_in_boost_area = 0;
     return r;
 }
 inline f32 AirTracker::Rate(const RaceCarRec* race_car) { return RateBody(race_car); }
@@ -1288,7 +1288,7 @@ public:
         spins = 0;
         rolls = 0;
         angle = 0.0f;
-        f27C = 0.0f;
+        grounded_time = 0.0f;
     }
     virtual void Reset(void) {
         CountTracker::Reset();
@@ -1298,7 +1298,7 @@ public:
         }
         rolls = 0;
         angle = 0.0f;
-        f27C = 0.0f;
+        grounded_time = 0.0f;
     }
     virtual f32 Rate(const RaceCarRec* race_car);
     virtual void Award(f32 rotation, RaceCarRec* race_car, int kind) {
@@ -1326,7 +1326,7 @@ public:
     s32 car2;   // offset 0x270
     s32 rolls;  // offset 0x274
     f32 angle;  // offset 0x278
-    f32 f27C;   // offset 0x27C
+    f32 grounded_time;   // offset 0x27C
 };
 }  // namespace
 
@@ -1558,8 +1558,8 @@ inline f32 SpinTracker::Rate(const RaceCarRec* race_car) {
         Crash(race_car);
     }
     if (rolls > 0 || race_car->airborne > 0) {
-        f27C += GetWorldFrameTime();
-        if (rolls > 0 || f27C > 0.75f) {
+        grounded_time += GetWorldFrameTime();
+        if (rolls > 0 || grounded_time > 0.75f) {
             if (spins > 0) {
                 AddAwardIntStat(0x48203, car, spins);
                 spins = 0;
@@ -1567,7 +1567,7 @@ inline f32 SpinTracker::Rate(const RaceCarRec* race_car) {
             angle = 0.0f;
         }
     } else if (race_car->airborne == 0) {
-        f27C = 0.0f;
+        grounded_time = 0.0f;
     }
     rolls = 0;
     return r;
@@ -1695,7 +1695,7 @@ inline ThrowTracker::ThrowTracker(StuntFactory* h, int c) : CountTracker(h, c, 0
 
 inline SpinTracker::SpinTracker(StuntFactory* h, int c) : CountTracker(h, c, 999.0f, 0) {
     car2 = c;
-    f27C = 0.0f;
+    grounded_time = 0.0f;
 }
 
 inline CloseCallTracker::CloseCallTracker(StuntFactory* h, int c, CountSound* cs) : CountTracker(h, c, 2.5f, 0x41206) {
@@ -1706,7 +1706,7 @@ inline CloseCallTracker::CloseCallTracker(StuntFactory* h, int c, CountSound* cs
 inline DriftTracker::DriftTracker(StuntFactory* h, int c, CountSound* cs) : TimedTracker(h, c, 15.0f, 0x40902) {
     snd = 0;
     if (snd) {
-        snd->SetVolume(f254);
+        snd->SetVolume(sound_volume);
     }
     blip = 0;
 }

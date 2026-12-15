@@ -119,7 +119,7 @@ void CalcMList(void* l, int a, int b, int c, f32 x, f32 y);
 void FlushRenderQueue(int pass);
 void ClearDrawnMList(void);
 void DrawModelPriority(int a);
-void fn_802C7AD4(void);
+void mrDrawFinalPriority(void);
 void DrawTerChunks(void);
 void CalculateBillboardFrame(ValMatrix* f);
 int IsFixedNearFar(void);
@@ -573,7 +573,7 @@ void DrawTrackGraf(void) {
             DrawManualFabric();
             FlushRenderQueue(4);
         }
-        fn_802C7AD4();
+        mrDrawFinalPriority();
         ClearDrawnMList();
     } else {
         DrawGround();

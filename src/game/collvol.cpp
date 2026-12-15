@@ -49,7 +49,7 @@ CollVolume::CollVolume(void) {
     ResetGroundHint(hint);
 }
 
-extern "C" void SetPhobStatePacketOffset(CollVolume* v, s32 offset) { v->a8 = offset; }
+extern "C" void SetPhobStatePacketOffset(CollVolume* v, s32 offset) { v->draw_state_offset = offset; }
 
 void CollVolume::Init(BodyDesc* d) {
     desc = d;
@@ -60,14 +60,14 @@ void CollVolume::Init(BodyDesc* d) {
     nSub = 0;
     radius = 0.0f;
     type = d->kind;
-    a4 = 0;
+    packet_flags = 0;
     mtx.Identity();
     ResetGroundHint(hint);
 }
 
 void CollVolume::Reset(void) {
     int i;
-    a4 = 0;
+    packet_flags = 0;
     for (i = 0; i < nSub; i++) {
         sub[i]->Reset();
     }
