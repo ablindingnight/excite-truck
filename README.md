@@ -7,12 +7,12 @@ you need your own legally obtained copy of the game to build it.
 
 ### Status
 
-As of 2026-12-08 (objdiff `report.json`, exact matches only):
+As of 2026-12-15 (objdiff `report.json`, exact matches only):
 
 | | Code | Functions | Data |
 | :--- | :--- | :--- | :--- |
-| **Whole game** | **100%** (3,050,236 / 3,050,236 bytes) | 13,780 / 13,780 | **100%** |
-| Excite Truck's own code | 100% (2,045,232 bytes) | 10,145 / 10,145 | |
+| **Whole game** | **100%** (3,050,236 / 3,050,236 bytes) | 13,779 / 13,779 | **100%** |
+| Excite Truck's own code | 100% (2,045,232 bytes) | 10,144 / 10,144 | |
 | Nintendo SDK libraries | 100% (1,005,004 bytes) | 3,635 / 3,635 | |
 
 Every function and every data object matches, and every unit (754 files) is built from source and linked; the
@@ -27,19 +27,18 @@ steers code generation, statements in an unnatural order, or an optimisation `#p
 function. Ordinary code that the original could have had (an unused function, a real helper, a project-wide
 compiler setting) is not a trick.
 
-**867** such sites have been found so far: 740 in the first audits and 127 more since, 45 of them from an outside
-review on 2026-12-09. As of 2026-12-14, **679 are fixed and 188 are open**, and none wait on a decision. Of the open ones, 128 are tricks and 60 are
+**939** such sites have been found so far: 736 in the first audits and 203 more since, 45 of them from an outside
+review on 2026-12-09. As of 2026-12-15, **726 are fixed and 213 are open**, and none wait on a decision. The open number went up from 188 because more than 70 newly found sites were added to the list, not because the code got worse. Of the open ones, 155 are tricks and 58 are
 suspected: mostly helpers used only once, with no proof either way. On 2026-12-09 an outside re-read of every site we had marked fixed
 reopened 18, and our own re-read of every site we had cleared as real code moved 147 back: 30 whose own comments admit they shape the
-compiler output, and 117 one-use helpers we had cleared without proof (2 of those have since been proven real from Excitebots). One helper we had counted as a trick, in drone.cpp, turned out to be a real function: Excitebike: World Rally, built on the same engine, has it as a function of its own. Casts between our own look-alike vector and matrix types, counted separately by tools/scan/castcount.py, went from 983 to 278 the same day. Seven more are approved for
+compiler output, and 117 one-use helpers we had cleared without proof (2 of those have since been proven real from Excitebots). One helper we had counted as a trick, in drone.cpp, turned out to be a real function: Excitebike: World Rally, built on the same engine, has it as a function of its own. Casts between our own look-alike vector and matrix types, counted separately by a project script that is not published, went from 983 to 278 the same day. Seven more are approved for
 now but still artificial. There are likely a few more not yet listed. These numbers were
 corrected after an outside audit: our first count said 179 open, because the tool took a trick as fixed when its
 line changed, even if the trick was still there. The audit list is not published yet.
 Fixing these, without changing a single byte of the built game, is the remaining work.
 
 PC port: [Nice Crash](https://github.com/ablindingnight/nice-crash) builds this source as a native Windows game
-(you supply your own disc). Its [v0.3 preview](https://github.com/ablindingnight/nice-crash/releases/tag/v0.3-preview)
-is the latest release.
+(you supply your own disc). Its latest release is [v0.4.8](https://github.com/ablindingnight/nice-crash/releases/tag/v0.4.8).
 
 Names: about 1,460 functions that only had address names (`fn_XXXXXXXX`) were given descriptive names, proposed by
 a local model from each function's code and callers and then reviewed. Most names in the game code are our guesses,

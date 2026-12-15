@@ -6,7 +6,7 @@
 - Runtime.PPCEABI.H matches on GC/3.0a3 through 3.0a5.2.
 
 ## Game code (kernel.cpp and friends)
-Tested by hand-decompiling a few game functions (see `scratch/` while iterating):
+Tested by hand-decompiling a few game functions (scratch files made while iterating are not kept in the repository):
 
 | Function | Address | Result |
 |---|---|---|
