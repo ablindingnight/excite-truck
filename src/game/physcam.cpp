@@ -335,7 +335,7 @@ void TileCamRegionLongitudes(LineFollower* line, u32 id) {
     }
 }
 
-ILPos fn_80136414(const LineFollower* f, u32 x);  // idealline: returns the ILPos by value
+ILPos DecodePackedLinePosition(const LineFollower* f, u32 x);  // idealline: returns the ILPos by value
 u32 GetAbsoluteIlpos(LineFollower* f, const ILPos* p);
 
 // find_best_region: the camera record (index into gCamRegionSpheres) whose region suits `car` best for
@@ -353,10 +353,10 @@ int find_best_region(CarBody* car, int type) {
         IdealFollower* track = ((DeityCar*)car->src)->Ideal();
         f32* heading = &gCamRegionLongitude;
         if (IsPhysicsPacketPlayback()) {
-            ILPos pos = fn_80136414(track, car->ilpos);
+            ILPos pos = DecodePackedLinePosition(track, car->ilpos);
             *heading = pos.seg->dist + pos.seg->len * pos.t;
         } else {
-            ILPos pos = fn_80136414(track, GetAbsoluteIlpos(track, &track->il));
+            ILPos pos = DecodePackedLinePosition(track, GetAbsoluteIlpos(track, &track->il));
             *heading = pos.seg->dist + pos.seg->len * pos.t;
         }
     }

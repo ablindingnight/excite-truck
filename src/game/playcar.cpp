@@ -1047,7 +1047,7 @@ void PlayerDriver::vf4C(FieldSaver* s) {
     s->Save(f);
 }
 
-void fn_80191928(PlayerDriver* p) {
+void UpdatePlayerAutoReverse(PlayerDriver* p) {
     if (p->auto_reverse_state == 0) {
         return;
     }
@@ -1192,7 +1192,7 @@ void PlayerDriver::vf48(void) {
     RVec3 u;
     int hold;
     f32 yaw;
-    fn_80191928(this);
+    UpdatePlayerAutoReverse(this);
     f32 fwd;
     f32 ia[2];
     lbl_8055E51C = PSVECMag((const Vec*)fn_8018AE5C(body));

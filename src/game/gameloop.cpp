@@ -137,7 +137,7 @@ void FlushDashDrawing(void);
 extern "C++" {
 void CheckRaceWeather(RaceSetup* rs);
 void ResetRaceOverlays(void);
-int fn_800075A0(int player);
+int PlayerOverlayAllowsEscapeMenu(int player);
 int SendOverlayKey(int player, u32 type, int key);
 void InitRaceOverlays(void);
 void ShutdownRaceOverlays(void);
@@ -351,7 +351,7 @@ int ShouldSaveTextStateForDraw(void) {
     return 1;
 }
 
-int fn_8000AD84(void) {
+int GameModeRestrictsInputToOwner(void) {
     switch (gCurrentGameMode - gGameModeTable) {
     case kModeEscapeMenu:
     case kModeVolumeDash:
@@ -615,7 +615,7 @@ void HandleGameKey(int key, int pad) {
     if (HandlePopupInput(key)) {
         return;
     }
-    if (fn_8000AD84() && pad != gModeOwnerPad) {
+    if (GameModeRestrictsInputToOwner() && pad != gModeOwnerPad) {
         return;
     }
     if (gCurrentGameMode->handleKey && gCurrentGameMode->handleKey(key)) {
@@ -629,7 +629,7 @@ void HandleGameKey(int key, int pad) {
     case kKeyPageDown:
         break;
     case kKeyEscape:
-        if (!IsEscapeMenuActive() && !GetWorldFadeAlpha() && fn_800075A0(player)) {
+        if (!IsEscapeMenuActive() && !GetWorldFadeAlpha() && PlayerOverlayAllowsEscapeMenu(player)) {
             OpenEscapeMenu(HandleEscapeMenuChoice, DrawGameMode, 0);
             SetGameMode(kModeEscapeMenu);
         }
@@ -662,7 +662,7 @@ void HandleGameKey(int key, int pad) {
     }
 }
 
-void fn_8000B838(void) {
+void DispatchWorldPlayerButtonEvents(void) {
     ViewCam* c;
     int i;
     s32 type;
@@ -720,7 +720,7 @@ void UpdateGameInput(void) {
     SetInputChannel(-1);
     ProcessPlayerInput();
     if (!(GetPhysicsFlags() & 0x4000)) {
-        fn_8000B838();
+        DispatchWorldPlayerButtonEvents();
     }
     if (IsKeyWaiting()) {
         u32 key = ReadKey();

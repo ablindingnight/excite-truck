@@ -463,7 +463,7 @@ void TeleportCarNearPlace(int i, s32 place) {
     }
 }
 
-int fn_801B1130(int i) {
+int CanCountCarLapCrossings(int i) {
     int ok = 1;
     int busy = 0;
     if (gDeityAI && gDeityAI->v14(i, gDeityProxyList[i].ai)) {
@@ -737,7 +737,7 @@ void DeityCar::Update(void) {
     PathSet* ps = GetRacingLines();
     follower->Attach((CenterLine*)ps->CenterFor(index), &p, 0);
     line->Attach((CenterLine*)ps->LineFor(index), &p, 0);
-    int free = fn_801B1130(index) && !gUnlimitedLaps;
+    int free = CanCountCarLapCrossings(index) && !gUnlimitedLaps;
     f32 back = 0.0f;
     int r = follower->Track(&p, &back);
     if (!free || gUnlimitedLaps) {

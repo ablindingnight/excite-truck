@@ -474,7 +474,7 @@ void UpdateEnvMaps(const EFrame* cam, const ValVec3* v, int objects) {
 
 void fn_80203EC0(void) {}
 
-void fn_80203EC4(void) {
+void EndEnvironmentMapCapture(void) {
     if (fn_80202BE4() == 0) {
         EndRenderTarget(gEnvMapRenderTarget);
     }

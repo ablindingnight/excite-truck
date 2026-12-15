@@ -420,7 +420,7 @@ void SetRemoteRumble(s32 chan, f32 strength, f32 b);
 
 void StopRumble(s32 chan) { SetRemoteRumble(chan, 0.0f, 0.0f); }
 
-void fn_802E8524(int, int) {}
+void SetControllerForceFeedbackEnabled(int, int) {}
 
 void SetRemoteRumble(s32 chan, f32 strength, f32 b) {
     f32 v = 65535.0f * (strength - 0.01f);

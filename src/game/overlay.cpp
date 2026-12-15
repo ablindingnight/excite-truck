@@ -1176,7 +1176,7 @@ int SendOverlayKey(int player, u32 type, int key) {
     return 0;
 }
 
-int fn_800075A0(int player) {
+int PlayerOverlayAllowsEscapeMenu(int player) {
     GameOverlay* overlay = gOverlaySet.players[player].next;
     return overlay != gOverlaySet.closure && overlay != gOverlaySet.postRace && overlay != gOverlaySet.results;
 }

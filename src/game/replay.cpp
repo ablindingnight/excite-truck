@@ -405,7 +405,7 @@ int ReplayKeyToAction(int key) {
     return 0;
 }
 
-int fn_80008F68(int action) {
+int ReplayActionBypassesPrompts(int action) {
     switch (action) {
     case 2:
     case 3:
@@ -728,7 +728,7 @@ void RunReplay(void) {
                     key = 0;
                 }
                 int cmd = ReplayKeyToAction((u16)key);
-                if (cmd && !fn_80008F68(cmd)) {
+                if (cmd && !ReplayActionBypassesPrompts(cmd)) {
                     TouchPrompts();
                     if (!PromptsVisible()) {
                         cmd = 0;

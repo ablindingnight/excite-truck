@@ -22,7 +22,7 @@ struct DButton;
 void* operator new(size_t size, const char* tag);
 
 extern "C" {
-void fn_802E8524(int a, int ch);
+void SetControllerForceFeedbackEnabled(int a, int ch);
 void SetRemoteRumble(int ch, f32 a, f32 b);
 void fn_802E85A8(int ch, f32 a, f32 b, f32 c);
 void fn_802E85AC(int ch, f32 a, f32 b);
@@ -87,7 +87,7 @@ int ResetPhysicsFlagsAndState(void) {
 
 void FreePhysDrivers(void) {
     for (int i = 0; i < 4; i++) {
-        fn_802E8524(0, i);
+        SetControllerForceFeedbackEnabled(0, i);
         if (gPhysDrivers[i]) {
             delete gPhysDrivers[i];
             gPhysDrivers[i] = 0;
@@ -414,7 +414,7 @@ inline void PhysDriver::Init(void) {
     if (vf5C()) {
         nonlin = 0.0f;
     }
-    fn_802E8524(force_feedback_enabled, ch);
+    SetControllerForceFeedbackEnabled(force_feedback_enabled, ch);
     {
         const char* sel[4] = {"sel_up", "sel_down", "sel_left", "sel_right"};
         const char* pov[4] = {"POV Front", "POV Back", "POV Left", "POV Right"};

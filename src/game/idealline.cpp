@@ -497,7 +497,7 @@ u32 GetAbsoluteIlpos(LineFollower* f, const ILPos* p) {
     return a + (u32)(p->t * (s32)(b - a));
 }
 
-ILPos fn_80136414(const LineFollower* f, u32 x) {
+ILPos DecodePackedLinePosition(const LineFollower* f, u32 x) {
     IdealPoint* s = &f->line->points[x >> 16];
     f32 t = (x & 0xFFFF) / 65535.0f;
     return ILPos(s, t, 0);

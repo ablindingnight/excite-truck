@@ -39,7 +39,7 @@ void DrawTextElementf(TextElem* item, const char* fmt, ...);
 void DrawTextElemDefault(TextElem* item);
 void FlushDashDrawing(void);
 }  // extern "C"
-int fn_800075A0(int);
+int PlayerOverlayAllowsEscapeMenu(int);
 extern "C" {
 void DrawOverlayBox(GartElem* item, u32 color, gArtSet* set);
 void DrawFormattedText(f32 scale, u32 color, u32 flags, f32 x, f32 y, f32 w, const char* fmt, ...);
@@ -73,10 +73,10 @@ Sound2D* gPauseOnSound;
 Sound2D* gPauseOffSound;
 s32 gMissingController;  // missing controller index
 
-static int fn_8000C7CC(void) { return OptE3Demo() == 0; }
+static int AreEscapeOptionsAllowed(void) { return OptE3Demo() == 0; }
 
 static int IsEscapeMenuItemShown(int item) {
-    if (fn_8000C7CC()) {
+    if (AreEscapeOptionsAllowed()) {
         return 1;
     }
     return item != 2;
@@ -177,7 +177,7 @@ static void DrawEscapeConfirm(void) {
 
 static int FindMissingController(void) {
     for (int i = 0; i < LeagueGetPlayerCount(); i++) {
-        if (fn_800075A0(i) && !GetControllerConnectionStatus(GetPlayerController(i))) {
+        if (PlayerOverlayAllowsEscapeMenu(i) && !GetControllerConnectionStatus(GetPlayerController(i))) {
             return i;
         }
     }

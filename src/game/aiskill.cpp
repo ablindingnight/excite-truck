@@ -252,7 +252,7 @@ void InitializeSkillOverrides(V2* ovr, const s32* cars) {
     }
 }
 
-void fn_8013B490(const char* fmt, ...) {}
+void PrintConsoleMessage(const char* fmt, ...) {}
 
 // Stripped by the linker (the "skill" debug command); keeps its messages in place.
 void fn_8013B490_cmd(const char* arg) {

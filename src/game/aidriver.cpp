@@ -149,7 +149,7 @@ void FindEventAINode(void) {
     gEventAiNode = info->node->FindChild("ai");
 }
 
-void fn_80134770(void) { gEventAiNode = 0; }
+void ClearEventAiNode(void) { gEventAiNode = 0; }
 
 // Stripped by the linker; its literal and constants come first in the pools.
 f32 fn_80134770_flag_offset(void) { return Ft(GetAiTunable("flag_offset", 350.0f)); }
@@ -201,7 +201,7 @@ void FreeAIRaceData(void) {
             gAiCarInfos[i] = 0;
         }
     }
-    fn_80134770();
+    ClearEventAiNode();
     DestroyProxer();
 }
 

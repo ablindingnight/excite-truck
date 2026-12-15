@@ -653,7 +653,7 @@ int IsWidescreen(void) { return gWidescreenDisplay; }
 
 int IsLetterbox(void) { return gLetterbox; }
 
-int fn_802C9A68(void) { return gUseNarrowScreenMargins; }
+int UseNarrowScreenMargins(void) { return gUseNarrowScreenMargins; }
 
 void DrawLetterboxBars(int bars) {
     gIgnoreScreenScale = 1;

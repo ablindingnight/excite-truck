@@ -51,7 +51,7 @@ void BeginRenderFrame(void);
 void SetRenderCamera(const void* m);
 void SetupCameraProjection(f32 a, f32 b, f32 c);
 void FinishRenderFrame(void);
-int fn_802C9A68(void);
+int UseNarrowScreenMargins(void);
 int IsLetterbox(void);
 int IsWidescreen(void);
 extern s32 gScreenWidth;  // screen width
@@ -422,7 +422,7 @@ void SetUIPulseEnabled(u8 on) { gUIPulseEnabled = on; }
 
 
 void CalculateScreenMargins(int* top, int* bottom, int* left, int* right) {
-    f32 k = fn_802C9A68() ? 0.9f : 0.85f;
+    f32 k = UseNarrowScreenMargins() ? 0.9f : 0.85f;
     f32 inv = 1.0f - k;
     int mx = (int)(0.5f + 0.5f * (640.0f * inv));
     int my = (int)(0.5f + 0.5f * (480.0f * inv));

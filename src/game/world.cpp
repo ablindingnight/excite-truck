@@ -252,7 +252,7 @@ void DrawBoats(void);
 void DrawWorldTrees(void);
 void DrawGroundPlacers(void);
 void DrawEnvMapDebug(void);
-void fn_80203EC4(void);
+void EndEnvironmentMapCapture(void);
 void DrawAllEfx(int a);
 void ResetShadowVolumes(void);
 void ResetSmoke(void);
@@ -281,7 +281,7 @@ static inline CarModel* GetPlayer(u32 i) { return i < 8 ? gCarModels[i] : 0; }
 
 WorldState* gWorld;  // the world being run
 u8 lbl_8055EB08;
-s32 lbl_8055EB0C;
+s32 gLastWorldSerial;
 u8 gWorldRunning;
 u8 gSkipWorldLifecycleHooks;
 u8 gWorldActive;
@@ -364,7 +364,7 @@ void WorldBeginCommon(RaceSetup* s) {
     LoadTimerMark("foo", 500.0f);
     InitTuneDash();
     KeepSystemAlive();
-    lbl_8055EB0C = -1;
+    gLastWorldSerial = -1;
     gWorld = 0;
     gWorldFrameNumber = 0;
     gWorldUpdated = 0;
@@ -552,8 +552,8 @@ void UpdateWorld(void) {
         gViewCameras[i].prev = gViewCameras[i].flags;
         gViewCameras[i].flags = v.flags;
     }
-    if (lbl_8055EB0C != gWorld->serial) {
-        lbl_8055EB0C = gWorld->serial;
+    if (gLastWorldSerial != gWorld->serial) {
+        gLastWorldSerial = gWorld->serial;
         ResetWorldState();
     }
     for (i = 0; i < gAnimObjectCount; i++) {
@@ -685,7 +685,7 @@ void DrawWorldView(void) {
         DrawWorldTrees();
         DrawGroundPlacers();
         DrawEnvMapDebug();
-        fn_80203EC4();
+        EndEnvironmentMapCapture();
         DrawAllEfx(0);
         DrawRaceWall();
         for (int i = 0; i < gWorldObjectCount; i++) {

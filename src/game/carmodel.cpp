@@ -419,7 +419,7 @@ int GetCarModelDrawPass(CarModel* m) {
 void DrawCarRider(CarModel* m);
 void DrawCarBoneSurfs(CarModel* m);
 void DrawCarWheels(CarModel* m);
-void fn_801ED354(CarModel* m);
+void DrawViewCarDetails(CarModel* m);
 void DrawCarXrayMesh(CarModel* m);
 
 void DrawCarModels(CarModel* m, u32 pass) {
@@ -490,7 +490,7 @@ void DrawCarModels(CarModel* m, u32 pass) {
         if (t) {
             ApplyStuntFog(mine->index);
         }
-        fn_801ED354(mine);
+        DrawViewCarDetails(mine);
         if (t) {
             RestoreStuntFog();
         }
@@ -570,7 +570,7 @@ void DrawCarWheels(CarModel* m) {
 
 void DrawCarXraySusp(CarModel* m);
 
-void fn_801ED354(CarModel* m) {
+void DrawViewCarDetails(CarModel* m) {
     if (ViewShowsCarBody(-1)) {
         DrawCarRider(m);
         DrawCarBoneSurfs(m);

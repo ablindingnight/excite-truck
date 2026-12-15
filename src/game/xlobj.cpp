@@ -47,16 +47,16 @@ extern "C" {
 void SortArray(void* base, int num, int size, int (*cmp)(const void*, const void*));  // qsort
 struct XSeg* FindNextIdealLineExtType2(void* line, struct XSeg* prev);
 #ifdef __MWERKS__
-void fn_80136414(struct XSample* out, void* it, int idx);
+void DecodePackedLinePosition(struct XSample* out, void* it, int idx);
 #else
-// PORT: idealline's fn_80136414 returns its 12-byte ILPos by value (the PPC passes the result slot first, as above;
+// PORT: idealline's DecodePackedLinePosition returns its 12-byte ILPos by value (the PPC passes the result slot first, as above;
 // the i386 host ABI uses a hidden result pointer). Call the by-value function under its C name and copy.
 struct PortILPos12 {
     u32 w[3];
 };
-PortILPos12 port_ro_fn_80136414(void* it, int idx) __asm__("_fn_80136414");
-static inline void fn_80136414(struct XSample* out, void* it, int idx) {
-    PortILPos12 r = port_ro_fn_80136414(it, idx);
+PortILPos12 port_ro_DecodePackedLinePosition(void* it, int idx) __asm__("_DecodePackedLinePosition");
+static inline void DecodePackedLinePosition(struct XSample* out, void* it, int idx) {
+    PortILPos12 r = port_ro_DecodePackedLinePosition(it, idx);
     __builtin_memcpy(out, &r, sizeof(r));
 }
 #endif
@@ -717,7 +717,7 @@ void AddRacingLine(void* line, int idx) {
             if (te) {
                 pt = s->pts;
                 for (int k = 0; k < s->count; k++, pt++) {
-                    fn_80136414(&smp, &it, pt->idx);
+                    DecodePackedLinePosition(&smp, &it, pt->idx);
                     o = &gRoadObjects->data[gRoadObjects->count++];
                     o->Init(pt->x, pt->y, sc);
                     smp.Pos(&o->pos);

@@ -22,7 +22,7 @@ struct RMtx;
 struct RVec3;
 
 extern "C" {
-void fn_8013B490(const char* fmt, ...);  // console print
+void PrintConsoleMessage(const char* fmt, ...);  // console print
 PathFile* LoadPathFile(const char* name);
 void ReleasePathFile(PathFile* f);
 void InitializePathFollower(PathFollower* p, PathFile* f);
@@ -326,15 +326,15 @@ inline int PathMan::Run(const char* args) {
     char path[0x40];
     if (sscanf(args, "%s %s", object, path) == 2) {
         if (Trigger(this, object, path)) {
-            fn_8013B490("pathman: triggered %s, %s", object, path);
+            PrintConsoleMessage("pathman: triggered %s, %s", object, path);
         } else {
-            fn_8013B490("pathman: %s, %s not found", object, path);
+            PrintConsoleMessage("pathman: %s, %s not found", object, path);
         }
     } else if (sscanf(args, "%s", path) == 1) {
         if (Trigger(this, "*", path)) {
-            fn_8013B490("pathman: triggered %s", path);
+            PrintConsoleMessage("pathman: triggered %s", path);
         } else {
-            fn_8013B490("pathman: %s not found", path);
+            PrintConsoleMessage("pathman: %s not found", path);
         }
     }
     return 1;
