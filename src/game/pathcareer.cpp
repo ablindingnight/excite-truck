@@ -1,4 +1,5 @@
 #include "game/common.h"
+#include "game/gamelistener.h"
 #include "game/moduletag.h"
 // Career path classes and the career runner (0x8027D96C-0x8027E908): the concrete Path / Bracket / Contest
 // classes behind the abstract event-path interfaces (their constructors, destructors and accessors; the
@@ -196,7 +197,7 @@ int LoadTrackVehicleMap(s32* vehicle, s32* x, int track, int which) {
     return r;
 }
 
-void RunCareerEvent(void* out, int event, int which) {
+void RunCareerEvent(RaceStandings* out, int event, int which) {
     CareerRun run;
     run.track = GetEvent(event)->track;
     run.index = -1;
@@ -205,7 +206,7 @@ void RunCareerEvent(void* out, int event, int which) {
             run.index = i;
         }
     }
-    run.which = which;
+    run.difficulty = which;
     run.out = out;
     RunEventStart(&run);
 }
@@ -265,15 +266,15 @@ void RunCareerPath(Path* (*getPath)(int), int which) {
         } else {
             gCareerPassingGrade = path->Get(bi)->Get(ci)->Passing();
         }
-        u8 out[0xB0];
-        memset(out, 0, sizeof(out));
-        RunCareerEvent(out, sel, which);
+        RaceStandings out;
+        memset(&out, 0, sizeof(out));
+        RunCareerEvent(&out, sel, which);
         gCareerPassingGrade = -1;
         ClearPlayer(0);
         AchSetScoreLimiter(0);
         path = getPath(which);
         LoadEvPathAssets();
-        if (*(s32*)(out + 8) > 0) {
+        if (out.races > 0) {
             CalculateCareerPoints();
             int newBest = path->Get(bi)->Get(ci)->Best();
             int hasSpecial = 0;

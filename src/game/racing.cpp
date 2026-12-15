@@ -539,10 +539,10 @@ void RacingOverlay::Draw(void) {
         int j;
         for (j = 0; j < 4; j++, hit++) {
             if (hit->id >= 0) {
-                if (hit->type > 9 && hit->type < 13) {
-                    AddDashboardRow("KILLED", 100.0f * (1.0f - hit->a), 100.0f * (1.0f - hit->b), 8, 1.0f);
+                if (hit->damage_state > 9 && hit->damage_state < 13) {
+                    AddDashboardRow("KILLED", 100.0f * (1.0f - hit->damage), 100.0f * (1.0f - hit->display_damage), 8, 1.0f);
                 } else {
-                    AddDashboardRow("DAMAGE", 100.0f * (1.0f - hit->a), 100.0f * (1.0f - hit->b), 8, 1.0f);
+                    AddDashboardRow("DAMAGE", 100.0f * (1.0f - hit->damage), 100.0f * (1.0f - hit->display_damage), 8, 1.0f);
                 }
             }
         }

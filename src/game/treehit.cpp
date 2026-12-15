@@ -8,6 +8,7 @@
 #include <string.h>
 #include "game/common.h"
 #include "game/treehit.h"
+#include "game/partemit.h"
 #include "game/phystask.h"
 #include "game/random.h"
 #include "game/log.h"
@@ -75,13 +76,6 @@ struct Shake {
 struct LastHit {
     s32 id;    // offset 0x0
     f32 time;  // offset 0x4
-};
-
-struct TreeEvent {
-    RVec3 pos;  // offset 0x0
-    RVec3 vel;  // offset 0xC
-    s16 hint;  // offset 0x18
-    s32 id;    // offset 0x1C
 };
 
 
@@ -392,9 +386,9 @@ void DestroyTree(TreeObj* tree, int car) {
         ValMatrix** tbl = gTreesById;
         if (tbl[id]->pos.y > -2000.0f) {
             CarBody* r = GetRaceCarRec(car);
-            TreeEvent ev;
+            Spawn ev;
             ev.vel = r->vel;
-            ev.hint = r->hint[0];
+            ev.slot = r->hint[0];
             for (u32 j = 0; j < 8; j++) {
                 if (c->events[j] >= 0) {
                     ev.pos = tbl[id]->pos;

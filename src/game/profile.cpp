@@ -127,8 +127,8 @@ extern char gProfileSelectInfo[4][100];
 // build's producer and consumer are four-byte stubs, so no pointee type is inferred.
 
 
-extern const char lbl_80344120[40];
-extern const char lbl_80344148[40];
+extern const char lbl_80344120[];
+extern const char lbl_80344148[];
 // The callee's va_list starts after two GPR and two FP fixed arguments.
 // Its first two FP values are drawing coordinates, not format substitutions.
 void DrawTextFormatted(const void*, const char*, f32, f32, ...);

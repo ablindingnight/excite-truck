@@ -389,8 +389,11 @@ class StuntList;
 // A row of the 3x4 body matrix (three rotation rows, then the position).
 typedef ValVec3 MtxRow;
 
+namespace {
 class Token {
 public:
+    f32 TakePoints(Body* collider);
+    int TakeInv(Body* collider, int car);
     Token(Body* b) {
         const f32* p;
         body = b;
@@ -435,7 +438,6 @@ public:
     virtual int Ready(void) { return 1; }
 };
 
-namespace {
 // The results-screen animation of one player: place, bonus count-up, grade and stunt list.
 class FinishAnimation {
 public:
@@ -851,7 +853,6 @@ struct PickupEvent {
     s32 sfx;      // offset 0x1C
 };
 
-class Token;
 class Body;
 
 extern "C" {
@@ -3985,23 +3986,24 @@ inline void BetaMaster::b2Body(StuntEvt* event, int car) {
 
 inline void BetaMaster::b2(StuntEvt* event, int car) { b2Body(event, car); }
 
-/* Helper name unproven */
-static inline f32 TakePoints(Token* token, Body* body) {
-    if (body == token->body && token->active) {
-        token->active = 0;
-        token->Hide();
-        return token->body->Desc()->GetFloat("points", 10.0f);
+namespace {
+/* Name unproven */
+inline f32 Token::TakePoints(Body* collider) {
+    if (collider == body && active) {
+        active = 0;
+        Hide();
+        return body->Desc()->GetFloat("points", 10.0f);
     }
     return 0.0f;
 }
 
-/* Helper name unproven */
-static inline int TakeInv(Token* token, Body* body, int car) {
-    if (body == token->body && token->active) {
+/* Name unproven */
+inline int Token::TakeInv(Body* collider, int car) {
+    if (collider == body && active) {
         RaceCarRec* race_car = GetRaceCarRec(car);
         if (race_car) {
             PickupEvent ev;
-            const f32* position = body->Pos();
+            const f32* position = collider->Pos();
             ev.pos[0] = position[0];
             ev.pos[1] = position[1];
             ev.pos[2] = position[2];
@@ -4012,19 +4014,21 @@ static inline int TakeInv(Token* token, Body* body, int car) {
             ev.sfx = 0x96;
             AppendPhysEvent(10, &ev, sizeof(ev));
         }
-        token->active = 0;
-        token->Hide();
+        active = 0;
+        Hide();
         return 1;
     }
     return 0;
 }
+
+}  // namespace
 
 inline void BetaMaster::c2(Body* body, int car) {
     int i;
     RaceCarRec* race_car = GetRaceCarRec(car);
     if (race_car && (f32)__fabs(race_car->damage) <= __float_epsilon[0] && IsCarActive(car) && !IsTutorialDone() && race_car->car_type == kCarPlayer) {
         for (i = 0; i < bumps.count; i++) {
-            f32 pts = TakePoints(bumps.data[i], body);
+            f32 pts = bumps.data[i]->TakePoints(body);
             if (pts > 0.5f) {
                 if (coinSnd) {
                     RouteSoundToPlayer(coinSnd, car, SOUND_ROUTE_MIX);
@@ -4035,7 +4039,7 @@ inline void BetaMaster::c2(Body* body, int car) {
         }
         int j;
         for (j = 0; j < bumps2.count; j++) {
-            if (TakeInv(bumps2.data[j], body, car)) {
+            if (bumps2.data[j]->TakeInv(body, car)) {
                 if (starSnd) {
                     RouteSoundToPlayer(starSnd, car, IsReplayScreenActive() ? SOUND_ROUTE_MIX : SOUND_ROUTE_PLAYER);
                     starSnd->Play();

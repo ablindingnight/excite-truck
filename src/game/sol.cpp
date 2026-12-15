@@ -90,12 +90,13 @@ int IsLinkableStaticBox(CollShape* shape) {
 }
 
 void GetBoxEndsOnGround(CollShape* shape, RVec3* a, RVec3* b) {
+    const BoxShape* box = (const BoxShape*)shape;
     const ValMatrix* m = shape->frame;
-    f32 h = ((BoxShape*)shape)->half.z;
+    f32 h = box->half.z;
     a->x = m->pos.x + m->rot.z.x * h;
     a->y = m->pos.y + m->rot.z.y * h;
     a->z = m->pos.z + m->rot.z.z * h;
-    h = -((BoxShape*)shape)->half.z;
+    h = -box->half.z;
     b->x = m->pos.x + m->rot.z.x * h;
     b->y = m->pos.y + m->rot.z.y * h;
     b->z = m->pos.z + m->rot.z.z * h;
@@ -108,31 +109,31 @@ CollShape* GetStaticCollShape(StaticCollObject* obj) { return obj->shape; }
 void LinkTouchingBoxEnds(StaticCollObject* list) {
     for (StaticCollObject* obj = list; obj; obj = obj->next) {
         if (IsLinkableStaticBox(obj->shape)) {
-            CollShape* shape = GetStaticCollShape(obj);
+            BoxShape* shape = (BoxShape*)GetStaticCollShape(obj);
             RVec3 a0;
             RVec3 b0;
             GetBoxEndsOnGround(obj->shape, &a0, &b0);
             for (StaticCollObject* q = list; q; q = q->next) {
                 if (IsLinkableStaticBox(q->shape)) {
-                    CollShape* t = GetStaticCollShape(q);
+                    BoxShape* t = (BoxShape*)GetStaticCollShape(q);
                     RVec3 a1;
                     RVec3 b1;
                     GetBoxEndsOnGround(q->shape, &a1, &b1);
                     if (PSVECSquareDistance(&a0, &a1) < 0.1f * 0.1f) {
-                        ((BoxShape*)shape)->linked_ends |= 1;
-                        ((BoxShape*)t)->linked_ends |= 1;
+                        shape->linked_ends |= 1;
+                        t->linked_ends |= 1;
                     }
                     if (PSVECSquareDistance(&a0, &b1) < 0.1f * 0.1f) {
-                        ((BoxShape*)shape)->linked_ends |= 1;
-                        ((BoxShape*)t)->linked_ends |= 2;
+                        shape->linked_ends |= 1;
+                        t->linked_ends |= 2;
                     }
                     if (PSVECSquareDistance(&b0, &a1) < 0.1f * 0.1f) {
-                        ((BoxShape*)shape)->linked_ends |= 2;
-                        ((BoxShape*)t)->linked_ends |= 1;
+                        shape->linked_ends |= 2;
+                        t->linked_ends |= 1;
                     }
                     if (PSVECSquareDistance(&b0, &b1) < 0.1f * 0.1f) {
-                        ((BoxShape*)shape)->linked_ends |= 2;
-                        ((BoxShape*)t)->linked_ends |= 2;
+                        shape->linked_ends |= 2;
+                        t->linked_ends |= 2;
                     }
                 }
             }

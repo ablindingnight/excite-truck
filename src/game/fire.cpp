@@ -1099,7 +1099,7 @@ void BoostFireMan::Reset(void) {
 
 void BoostFireMan::Update(int car_index, const EfxCar* car, f32 dt, f32 dist) {
     BoostEntry* boost_entry = Entry(car_index);
-    if (!((f32)__fabs(car->boost) <= __float_epsilon[0])) {
+    if (!((f32)__fabs(car->damage) <= __float_epsilon[0])) {
         boost_entry->active = 0;
         boost_entry->t = 0.0f;
     }

@@ -19,8 +19,8 @@
 #include "game/units.h"
 
 extern "C" {
-u8* GetRaceCarRec(int i);
-void* GetModelInfo(int id);
+RaceCarRec* GetRaceCarRec(int i);
+ModelInfo* GetModelInfo(int id);
 }
 
 void* operator new(size_t size, const char* tag);
@@ -237,10 +237,10 @@ bool WillBeAhead(const ProxBody* a, const ProxBody* b, f32 ta, f32 tb) {
 }
 
 int DoCarsOverlap(int i, int j) {
-    CarBody* car = (CarBody*)GetRaceCarRec(i);
-    CarBody* cb = (CarBody*)GetRaceCarRec(j);
-    const ModelInfo* info = (const ModelInfo*)GetModelInfo(car->model);
-    const ModelInfo* mb = (const ModelInfo*)GetModelInfo(cb->model);
+    CarBody* car = GetRaceCarRec(i);
+    CarBody* cb = GetRaceCarRec(j);
+    const ModelInfo* info = GetModelInfo(car->model);
+    const ModelInfo* mb = GetModelInfo(cb->model);
     int r = 0;
     if (WillBeAhead((ProxBody*)&car->mtx, (ProxBody*)&cb->mtx, info->box[5], mb->box[4]) &&
         WillBeAhead((ProxBody*)&cb->mtx, (ProxBody*)&car->mtx, mb->box[5], info->box[4])) {

@@ -62,7 +62,8 @@ RigidBody::RigidBody(void) {
 void RigidBody::Init(BodyDesc* d) {
     CollVolume::Init(d);
     contacts = 0;
-    SetMass(((RigidDesc*)d)->mass, ((RigidDesc*)d)->ix, ((RigidDesc*)d)->iy, ((RigidDesc*)d)->iz);
+    const RigidDesc* desc = (const RigidDesc*)d;
+    SetMass(desc->mass, desc->ix, desc->iy, desc->iz);
     cell = 0;
     ResetState();
 }

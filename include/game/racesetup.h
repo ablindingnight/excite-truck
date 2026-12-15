@@ -22,7 +22,7 @@ struct CarDef {
     s32 driver;               // offset 0x68
     s32 vehicle;              // offset 0x6C
     u8 flags;                 // offset 0x70 (low two bits: player)
-    s32 vehicle_groups;                // offset 0x74
+    u32 vehicle_groups;                // offset 0x74
 };
 
 struct RaceCars {

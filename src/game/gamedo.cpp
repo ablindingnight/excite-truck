@@ -276,14 +276,7 @@ void RunEventByIndex(int index, RaceStandings* out) {
     RunEventAtDefaultDifficulty(track, eve, out);
 }
 
-struct EventStart {
-    int track;
-    int eve;
-    int difficulty;
-    RaceStandings* out;
-};
-
-void RunEventStart(EventStart* s) { RunSinglePlayerEvent(s->track, s->eve, s->out, s->difficulty, 0); }
+void RunEventStart(CareerRun* s) { RunSinglePlayerEvent(s->track, s->index, s->out, s->difficulty, 0); }
 
 void ValidatePlayerCount(const char* arg) {
     int n = atoi(arg);

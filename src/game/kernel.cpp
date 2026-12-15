@@ -94,16 +94,6 @@ struct Video {
     s32 busy[2];        // offset 0x1D0
 };
 
-struct KDate {
-    u16 year;   // offset 0x0
-    u16 month;  // offset 0x2
-    u16 day;    // offset 0x4
-    u16 hour;   // offset 0x6
-    u16 min;    // offset 0x8
-    u16 sec;    // offset 0xA
-    s32 msec;   // offset 0xC
-    s32 wday;   // offset 0x10
-};
 
 struct KCalendar {
     s32 sec, min, hour, mday, mon, year, wday, yday, msec, usec;
@@ -532,7 +522,6 @@ void InitStreamBanks(void);
 void InitializeMp3Audio(void);
 void InitializeGraphicsSystem(void);
 void InitializeHomeButtonMenu(void);
-void GetCurrentDate(KDate* date);
 void CleanupHomeButtonResources(void);
 void CleanupGraphicsAndDisplay(void);
 void Mp3Shutdown(void);

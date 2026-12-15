@@ -54,6 +54,37 @@ public:
     virtual const char* Text(void) = 0;          // 0x30
 };
 
+class IPath {
+public:
+    virtual ~IPath(void) {}
+    virtual int Count(void) = 0;            // 0xC
+    virtual IBracket* Get(int i) = 0;       // 0x10
+    virtual int IsCareer(void) = 0;         // 0x14
+};
+
+// What a finished event changed.
+struct CareerResult {
+    u8 improved;    // offset 0x0
+    s32 delta;      // offset 0x4
+    s32 event;      // offset 0x8
+    u8 newly[7];    // offset 0xC: [4] tier, [5] path done, [6] career done
+};
+
+struct RaceStandings;
+
+// The event to run and where to put its results.
+struct CareerRun {
+    s32 track;           // offset 0x0
+    s32 index;           // offset 0x4
+    s32 difficulty;      // offset 0x8
+    RaceStandings* out;  // offset 0xC
+};
+
+extern "C" {
+void RunEventStart(CareerRun* r);
+int BrowseCareerEvent(s32* sel, IPath* path, const CareerResult* res);
+}
+
 // Both career screens wait for the unlock flash before accepting input again.
 struct UnlockFlash {
     UnlockFlash(void) { start = 0.0f; }

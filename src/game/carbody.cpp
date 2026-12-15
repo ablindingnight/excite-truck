@@ -9,6 +9,7 @@
 #include "game/rigid.h"
 #include "game/common.h"
 #include "game/rvec4.h"
+#include "game/carsetup.h"
 #include "game/csreplay.h"
 #include "game/interlude.h"
 #include "game/tutorial.h"
@@ -499,8 +500,7 @@ void FreeValueTable(CbValueTable* table);
 CarLayout* GetCarLayout(const char* car);  // carlayout.cpp
 CarStateBlock* FindVehicleBlockById(s32);
 void LoadCarChassisParams(CbSetup* setup, CbValueTable* table);
-void* FindOrAddTweakMultiplier(const char* model);
-void ApplyTweakMultipliers(CbSetup* setup, void* tune);
+void ApplyTweakMultipliers(CbSetup* setup, const TweakMul* tune);
 void ApplyDamageFactor(s32 car, void* look);
 u8* InitDeityCarSlot(s32 car_index, CarBody* body);
 void RegisterRaceCar(CarBody* race_car, s32 car);
@@ -2816,7 +2816,7 @@ static inline CbShape* ShapeAt(CarBody* car, int shape_index) {
 
 f32 GroundUpdateHeightHint(s16* surface, f32 x, f32 z);
 void ResetMassListCar(s32 car, ValMatrix* frame, f32 a);
-void ResetCarLineFollowers(s32 car, s32 reset, void* start);
+void ResetCarLineFollowers(s32 car, s32 reset, IdealPoint* start);
 void StartCameraTransition(CarBody* car);
 void BuildSpringSystem(CarBody* car);
 
@@ -2872,7 +2872,7 @@ void CarBody::SetState(const CarPlace* state) {
     gCarGears[index].Clear(index);
     f32 speed = driven_wheel_speed;
     ResetMassListCar(index, &frame, speed);
-    ResetCarLineFollowers(index, 0, (void*)state->line_start_point);
+    ResetCarLineFollowers(index, 0, state->line_start_point);
     for (int i = 0; i < nAdded; i++) {
         ShapeAt(this, i)->Reset();
     }
@@ -3035,13 +3035,6 @@ struct SprVert {
     f32 collision_radius;     // offset 0x10
 };
 
-struct SprEdge {
-    s32 a;      // offset 0x0
-    s32 b;      // offset 0x4
-    f32 extra;  // offset 0x8
-    f32 stiff;  // offset 0xC
-};
-
 struct SprPin {
     s32 idx;          // offset 0x0
     const u8* mtx;    // offset 0x4
@@ -3049,7 +3042,7 @@ struct SprPin {
 };
 
 extern "C" {
-void InitPSys(u8* sys, int nv, const SprVert* v, int ne, const SprEdge* e, int np, const SprPin* pins);
+void InitPSys(u8* sys, int nv, const SprVert* v, int ne, const PEdgeDesc* e, int np, const SprPin* pins);
 void InitPSysFromDesc(u8* sys, const CarMesh* desc, void* owner);
 }
 
@@ -3063,7 +3056,7 @@ void BuildSpringSystem(CarBody* car) {
     }
     if (car->aerialSys) {
         SprVert verts[8];
-        SprEdge edges[4];
+        PEdgeDesc edges[4];
         SprPin pins[4];
         int n = car->mesh->nAerials;
         int pin_count = car->mesh->nAerials;  // edge count read on its own (retail keeps it in r8 across the loop)

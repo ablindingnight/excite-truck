@@ -7,6 +7,14 @@
 // system under its own handle type.
 class PSys;
 
+// A distance constraint between two particles in an InitPSys mesh.
+struct PEdgeDesc {
+    s32 a;      // offset 0x0
+    s32 b;      // offset 0x4
+    f32 extra;  // offset 0x8
+    f32 stiff;  // offset 0xC: negative = slack
+};
+
 extern "C" {
 // One step under gravity and a push; the last vector is unused. The first one also copies the points out.
 void StepPSysAndGetPoints(PSys* sys, RVec3* out, s32* point_count, const RVec3& org, const RVec3& up, const RVec3& push, const RVec3& unused);

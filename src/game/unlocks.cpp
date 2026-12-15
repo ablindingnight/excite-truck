@@ -50,10 +50,12 @@ s32 GetCarPoints(void) {
 }
 
 int CompareUnlockables(const void* a, const void* b) {
-    int d = ((const Unlockable*)a)->points - ((const Unlockable*)b)->points;
+    const Unlockable* left = (const Unlockable*)a;
+    const Unlockable* right = (const Unlockable*)b;
+    int d = left->points - right->points;
 
     if (d == 0) {
-        return ((const Unlockable*)a)->order - ((const Unlockable*)b)->order;
+        return left->order - right->order;
     }
     return d;
 }

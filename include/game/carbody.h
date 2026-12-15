@@ -58,7 +58,7 @@ struct CbSetup {
     f32 mass;                                                           // 0x00
     f32 mx, my, mz, ftrack, rtrack, wheelbase, balance, collideCmHeight, cmHeight, airDrag, torqueBalance, finalDrive;    // 0x04
     s32 numGears;                                                            // 0x34
-    s32 gear_ratios[6];                                                         // 0x38
+    f32 gear_ratios[6];                                                         // 0x38
     f32 torqueMax, powerMax, torqueRpm, powerRpm, drag, redline, idleSpeed, ebHeat, ebStrength, jbTime, fsway, rsway;    // 0x50
     WheelSetup wheels[4];                                             // 0x80
     f32 grip, slip, loadFactor, front_brake_bias, brake, speedSteering, wheelLock;                       // 0x110
@@ -258,7 +258,7 @@ public:
     CbJoint joints[18];          // offset 0x152C
     u8 pad1E2C[0x1E3C - 0x1E2C];
     s32 broken_parts;                   // offset 0x1E3C
-    s32 damage_model_flags;                   // offset 0x1E40
+    u32 damage_model_flags;                   // offset 0x1E40
     CarState state;              // offset 0x1E44: live damage snapshot
     CarState saved;              // offset 0x20F8: saved copy (cardmg)
     CbWheel wheels[4];           // offset 0x23AC
@@ -277,7 +277,7 @@ public:
     RVec3 ground_normal;                 // offset 0x25A4
     u8 pad25B0[0x25BC - 0x25B0];
     f32 turboTimeLeft;                   // offset 0x25BC
-    u8 unlimited_turbo;                    // offset 0x25C0
+    bool unlimited_turbo;                    // offset 0x25C0
     u8 pad25C1[0x25C4 - 0x25C1];
     f32 timeInWater;                   // offset 0x25C4
     u8 destroys_trees;                    // offset 0x25C8
@@ -307,8 +307,8 @@ public:
     f32 airTime;                   // offset 0x2618
     f32 air_speed;                   // offset 0x261C
     s32 airborne;                // offset 0x2620
-    u8 jump_boost_pending;                    // offset 0x2624
-    u8 jump_boost_active;                    // offset 0x2625
+    bool jump_boost_pending;                    // offset 0x2624
+    bool jump_boost_active;                    // offset 0x2625
     u8 pad2626[0x2628 - 0x2626];
     f32 spin_left_input_time;                   // offset 0x2628
     f32 spin_right_input_time;                   // offset 0x262C
@@ -316,7 +316,7 @@ public:
     f32 spin_end_time;                   // offset 0x2634
     s32 air_spin_direction;                   // offset 0x2638
     s32 air_spin_chain_direction;                   // offset 0x263C
-    u8 spin_passed_half_turn;                    // offset 0x2640
+    bool spin_passed_half_turn;                    // offset 0x2640
     u8 pad2641[0x2644 - 0x2641];
     s32 air_spin_count;                   // offset 0x2644
     s32 landing_settle_frame;                   // offset 0x2648

@@ -674,21 +674,22 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
     LightPart* point_helper;
     CbJoint* joint_state;
     DamagePart* t;
-    f32 mass = ((CarBody*)p)->mass;
+    CarBody* car = (CarBody*)p;
+    f32 mass = car->mass;
     f32 inv = -0.1f / mass;
-    ((CarBody*)p)->squish_velocity.x += imp->v[0] * inv;
-    ((CarBody*)p)->squish_velocity.y += imp->v[1] * inv;
-    ((CarBody*)p)->squish_velocity.z += imp->v[2] * inv;
+    car->squish_velocity.x += imp->v[0] * inv;
+    car->squish_velocity.y += imp->v[1] * inv;
+    car->squish_velocity.z += imp->v[2] * inv;
     if (!CanCarBeDamaged(p)) {
         return;
     }
-    if (NearZero(((CarBody*)p)->damage)) {
-        if ((((CarBody*)p)->mtx.rot.y.y < 0.0f && kind != 0x6D) || kind == 0x3E7) {
-            CrashCar((CarBody*)p);
+    if (NearZero(car->damage)) {
+        if ((car->mtx.rot.y.y < 0.0f && kind != 0x6D) || kind == 0x3E7) {
+            CrashCar(car);
         }
     }
     if (kind == 0x73) {
-        int fast = ((CarBody*)p)->destroys_trees || Boosting(p);
+        int fast = car->destroys_trees || Boosting(p);
         if (fast) {
             return;
         }
@@ -710,7 +711,7 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
     }
     da = *at;
     f32 mag = PSVECMag((const Vec*)di.v);
-    if (!(GetPhysicsRaceOpts()->type & 0x4000) && ((CarBody*)p)->damage < 0.001f) {
+    if (!(GetPhysicsRaceOpts()->type & 0x4000) && car->damage < 0.001f) {
         if (mag < 1500.0f) {
             return;
         }
@@ -726,7 +727,7 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
         f32 boost = gImpactDamageMultiplier;
         if (other >= 0) {
             hm *= 0.3f;
-            if (((CarBody*)p)->car_type != kCarPlayer && !Boosting(p)) {
+            if (car->car_type != kCarPlayer && !Boosting(p)) {
                 if (Boosting(GetRaceCarRec(other)) || hm > 15000.0f) {
                     if (CarSpeed(GetRaceCarRec(other)) > CarSpeed(p)) {
                         StartCarSpinout(p);
@@ -740,14 +741,14 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
             if (hm < 30000.0f) {
                 return;
             }
-            if (other < 0 && ((CarBody*)p)->speed < Mph(30.0f) && hm < 300000.0f) {
+            if (other < 0 && car->speed < Mph(30.0f) && hm < 300000.0f) {
                 return;
             }
         }
-        if (GetPhysicsRaceOpts()->type == kEventCrush && ((CarBody*)p)->car_type == kCarPlayer && other >= 0) {
+        if (GetPhysicsRaceOpts()->type == kEventCrush && car->car_type == kCarPlayer && other >= 0) {
             return;
         }
-        CrashCar((CarBody*)p);
+        CrashCar(car);
     }
     /* dead local kept like retail's stores; name/form unproven */
     bp.x = 0.0f;
@@ -755,10 +756,10 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
     bp.z = 0.0f;
     DentNode* best = 0;
     f32 bestD = 100000.0f;
-    for (int i = 1; i < ((CarBody*)p)->nPoints; i++) {
-        DentNode* d = (DentNode*)(((u8*&)((CarBody*)p)->layout) + 4) + i;
+    for (int i = 1; i < car->nPoints; i++) {
+        DentNode* d = (DentNode*)(((u8*&)car->layout) + 4) + i;
         if (!d->fixed) {
-            TAddS(&cand, &d->pos, &((CarBody*)p)->goal[i], 1.8f);
+            TAddS(&cand, &d->pos, &car->goal[i], 1.8f);
             f32 dd = PSVECSquareDistance(&cand, (const Vec*)da.v);
             if (dd < 2.25f && dd < bestD) {
                 best = d;
@@ -770,27 +771,27 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
         }
     }
     if (best) {
-        g0 = *(AVec*)(((CarBody*)p)->goal + best->goal);
-        DentBodyPoint((CarBody*)p, best->goal, (DentVec*)&di, -1, 0);
+        g0 = *(AVec*)(car->goal + best->goal);
+        DentBodyPoint(car, best->goal, (DentVec*)&di, -1, 0);
         ScaleTo(&nd.x, di.v, -1.0f);
         PSVECNormalize(&nd, &nd);
-        DentVec* gb = (DentVec*)(p + 0x5FC) + best->goal;
+        DentVec* gb = car->goal + best->goal;
         dg.x = g0.v[0] - gb->x;
         dg.y = g0.v[1] - gb->y;
         dg.z = g0.v[2] - gb->z;
         f32 moved = AbsFloat(PSVECDotProduct(&nd, &dg));
-        gb = (DentVec*)(p + 0x5FC) + best->goal;
+        gb = car->goal + best->goal;
         c0.x = best->pos.x + gb->x;
         c0.y = best->pos.y + gb->y;
         c0.z = best->pos.z + gb->z;
-        for (int i = 1; i < ((CarBody*)p)->nPoints; i++) {
-            PushGoal(p, &((DentPoint*)((CarBody*)p)->layout)[i], nd, c0, moved);
+        for (int i = 1; i < car->nPoints; i++) {
+            PushGoal(p, &((DentPoint*)car->layout)[i], nd, c0, moved);
         }
-        joint_state = ((CarBody*)p)->joints;
+        joint_state = car->joints;
         t = gDamageParts;
         for (int i = 0; i < 17; i++) {
             if ((joint_state->on && joint_state->point > 0 && !joint_state->state) || joint_state->state == 2) {
-                DentVec* g = (DentVec*)(p + 0x5FC) + joint_state->point;
+                DentVec* g = car->goal + joint_state->point;
                 if (PSVECDotProduct(g, g) > t->size * t->size) {
                     if (!((f32)__fabs(PSVECDotProduct(&t->axis, &t->axis)) <= __float_epsilon[0])) {
                         if ((u32)t->kind <= 1) {
@@ -825,7 +826,7 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
                         joint_state->valid = 0;
                     }
                     if (joint_state->state == 3) {
-                        BreakAtBox((CarBody*)p, t);
+                        BreakAtBox(car, t);
                     }
                 }
             }
@@ -837,30 +838,30 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
             int idx = point_helper->index;
             u32 bit = 1 << idx;
             u8 pt = *(u8*)(p + 0x1E2C + idx);
-            if (pt != 0xFF && !(((u32&)((CarBody*)p)->broken_parts) & bit)) {
-                DentVec* g = (DentVec*)(p + 0x5FC) + pt;
+            if (pt != 0xFF && !(((u32&)car->broken_parts) & bit)) {
+                DentVec* g = car->goal + pt;
                 if (PSVECDotProduct(g, g) > point_helper->radius * point_helper->radius) {
-                    ((u32&)((CarBody*)p)->broken_parts) |= bit;
+                    ((u32&)car->broken_parts) |= bit;
                     if (point_helper->point > 0) {
-                        ((u32&)((CarBody*)p)->damage_model_flags) |= 1 << point_helper->point;
+                        car->damage_model_flags |= 1 << point_helper->point;
                     }
                     if (idx >= 2 && idx <= 7) {
-                        DentPoint* q = (DentPoint*)((u8*&)((CarBody*)p)->layout) + p[0x1E2C + idx];
-                        ToWorld(&msg.pos, (EVec*)&q->pos, &((CarBody*)p)->mtx);
-                        ((CarBody*)p)->VelAt((RVec3*)&msg.vel, (RVec3*)&msg.pos);
-                        msg.car = *(s16*)&((CarBody*)p)->hint;
+                        DentPoint* q = (DentPoint*)((u8*&)car->layout) + p[0x1E2C + idx];
+                        ToWorld(&msg.pos, (EVec*)&q->pos, &car->mtx);
+                        car->VelAt((RVec3*)&msg.vel, (RVec3*)&msg.pos);
+                        msg.car = *(s16*)&car->hint;
                         AppendPhysMsg(7, &msg, sizeof(GlassMsg));
                     }
                     if (idx >= 8 && idx <= 11 && RandomInt(4, 10) < 5) {
-                        DetachWheelFromCar((CarBody*)p, idx - 8);
+                        DetachWheelFromCar(car, idx - 8);
                     }
                     if (idx == 12) {
                         if (RandomInt(4, 10) < 5) {
-                            ((CarBody*)p)->damage_state = 6;
+                            car->damage_state = 6;
                         } else {
-                            ((CarBody*)p)->damage_state = 3;
+                            car->damage_state = 3;
                         }
-                        CbJoint* hood = (CbJoint*)(p + 0x152C);
+                        CbJoint* hood = car->joints;
                         if (hood->state != 3) {
                             hood->state = 2;
                             hood->valid = 0;
@@ -873,27 +874,27 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
             point_helper++;
         }
     }
-    f32 was = ((CarBody*)p)->damage;
+    f32 was = car->damage;
     if (GetPhysicsRaceOpts()->type & 0x4000) {
         int hit = 0;
-        s32 st = ((CarBody*)p)->damage_state;
+        s32 st = car->damage_state;
         if (st == 0) {
             if (mag > 300.0f) {
                 f32 cap = kind != 0x70 ? 0.1f : 0.35f;
                 f32 add = (1.0f / 150000.0f) * mag;
                 add = add < cap ? add : cap;
-                f32 v = ((CarBody*)p)->damage += add;
+                f32 v = car->damage += add;
                 if (v > 0.6f || (v > 0.5f && add > 0.03f)) {
                     switch (RandomInt(4, 2)) {
                     case 0:
-                        ((CarBody*)p)->damage_state = 2;
+                        car->damage_state = 2;
                         break;
                     default:
-                        ((CarBody*)p)->damage_state = 3;
+                        car->damage_state = 3;
                         break;
                     }
-                    if (((CarBody*)p)->damaged_wheel < 0 && RandomInt(4, 6) == 0) {
-                        ((CarBody*)p)->damaged_wheel = HitCorner(&da);
+                    if (car->damaged_wheel < 0 && RandomInt(4, 6) == 0) {
+                        car->damaged_wheel = HitCorner(&da);
                     }
                 }
             }
@@ -902,45 +903,45 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
                 f32 cap = kind != 0x70 ? 0.1f : 0.35f;
                 f32 add = (1.0f / 150000.0f) * mag;
                 add = add < cap ? add : cap;
-                f32 v = ((CarBody*)p)->damage += add;
-                if (kind == 0x70 && other == ((CarBody*)p)->index && v > 0.9f) {
-                    ((CarBody*)p)->damage = was > 0.9f ? was : 0.9f;
+                f32 v = car->damage += add;
+                if (kind == 0x70 && other == car->index && v > 0.9f) {
+                    car->damage = was > 0.9f ? was : 0.9f;
                 }
-                if (((CarBody*)p)->damage > 1.0f) {
-                    ((CarBody*)p)->damage = 1.0f;
+                if (car->damage > 1.0f) {
+                    car->damage = 1.0f;
                     switch (RandomInt(4, 3)) {
                     case 0:
-                        ((CarBody*)p)->damage_state = 10;
+                        car->damage_state = 10;
                         break;
                     case 1:
-                        ((CarBody*)p)->damage_state = 11;
+                        car->damage_state = 11;
                         break;
                     default:
-                        ((CarBody*)p)->damage_state = 12;
+                        car->damage_state = 12;
                         break;
                     }
                     if (RandomInt(4, 4) == 0) {
                         int corner = HitCorner(&da);
-                        if (!(((CarBody*)p)->wheels[corner].flags & 8)) {
-                            DetachWheelFromCar((CarBody*)p, corner);
+                        if (!(car->wheels[corner].flags & 8)) {
+                            DetachWheelFromCar(car, corner);
                         }
                     }
-                    DebugPrint("car %d: impaired", ((CarBody*)p)->index);
+                    DebugPrint("car %d: impaired", car->index);
                     hit = 1;
-                    NotifyCarsCollided(((CarBody*)p)->index, other);
+                    NotifyCarsCollided(car->index, other);
                 }
             }
         } else if (st >= 9) {
-            if (!((CarBody*)p)->src->IsImpaired()) {
-                DebugPrint("car %d: re-impairing?", ((CarBody*)p)->index);
+            if (!car->src->IsImpaired()) {
+                DebugPrint("car %d: re-impairing?", car->index);
                 hit = 1;
             }
         }
         if (hit) {
-            ((CarBody*)p)->src->Impair(other);
+            car->src->Impair(other);
         }
     }
-    ((CarBody*)p)->damage_display_delay = 0.0f;
+    car->damage_display_delay = 0.0f;
 }
 
 
@@ -1105,14 +1106,14 @@ extern const f32 kRightMirrorDamageAngle = -70.0f * 0.017453292f;
 class CarDamageModuleTag : public ModuleTag {
 public:
     CarDamageModuleTag() {
-        const f32* leftHinge = &kHoodHingeDamageAngle;
-        const f32* rightHinge = &kDecklidHingeDamageAngle;
-        const f32* leftDoor = &kLeftMirrorDamageAngle;
-        const f32* rightDoor = &kRightMirrorDamageAngle;
-        gDamageParts[0].axis.x = *leftHinge;
-        gDamageParts[1].axis.x = *rightHinge;
-        gDamageParts[8].axis.y = *leftDoor;
-        gDamageParts[9].axis.y = *rightDoor;
+        const f32* hoodHinge = &kHoodHingeDamageAngle;
+        const f32* decklidHinge = &kDecklidHingeDamageAngle;
+        const f32* leftMirror = &kLeftMirrorDamageAngle;
+        const f32* rightMirror = &kRightMirrorDamageAngle;
+        gDamageParts[0].axis.x = *hoodHinge;
+        gDamageParts[1].axis.x = *decklidHinge;
+        gDamageParts[8].axis.y = *leftMirror;
+        gDamageParts[9].axis.y = *rightMirror;
     }
 };
 CarDamageModuleTag gCarDamageModuleTag;

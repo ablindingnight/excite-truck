@@ -107,14 +107,6 @@ static char sBrowseTitle[32];                 // gEventBars + 0x20
 static char sBrowseDesc[32];                  // gEventBars + 0x40
 static char sBrowseBest[20];                  // gEventBars + 0x60
 
-// Career path interfaces: game/eventpath.h.
-class EvPath {
-public:
-    virtual ~EvPath(void);
-    virtual int Count(void);           // 0xC
-    virtual IBracket* Get(int i);     // 0x10
-};
-
 namespace {
 
 // A cup on the event path screen (vtable __vt__EvCupBar, 0xD0 bytes): eases into place, shows the
@@ -348,10 +340,6 @@ void ShowCareerDifficultyUnlocked(int level) {
 }  // extern "C"
 
 
-class EvPath;
-class IBracket;
-struct EvResult;
-
 extern "C" {
 
 // "Career difficulty N unlocked" message box.
@@ -465,7 +453,7 @@ void PlaySlotUnlockAnimation(void);
    >100-pcode statement cut (CodeGen.c newstatement) before bars[1].title like retail (FACTS STATEMENT-BLOCK-CUT-100). */
 static inline int PathDifficultyValueOf(const int& v) { return v; }
 
-int ShowCupSelectionScreen(s32* sel, EvPath* path) {
+int ShowCupSelectionScreen(s32* sel, IPath* path) {
     int diff = PathDifficultyValueOf(path->Get(0)->Difficulty());
     EvCupBar bars[5];
     int count = path->Count();
@@ -706,14 +694,6 @@ void PlaySlotUnlockAnimation(void) {
 }
 
 }  // extern "C"
-
-// What a finished event changed.
-struct EvResult {
-    u8 improved;    // offset 0x0
-    s32 delta;      // offset 0x4
-    s32 event;      // offset 0x8
-    u8 newly[7];    // offset 0xC: [4] tier, [5] path done, [6] career done
-};
 
 #include "game/statistic.h"
 
@@ -965,7 +945,7 @@ static inline void StartTally(ScoreAccumulator& acc, IContest* contest, int delt
         t->acc = 0.0f;
     }
 }
-int ShowCupEventScreen(s32* event, IBracket* br, const EvResult* res, EvPath* path) {
+int ShowCupEventScreen(s32* event, IBracket* br, const CareerResult* res, IPath* path) {
     int diff = br->Difficulty();
     ScoreAccumulator acc;
     if (res->newly[2]) {
@@ -1199,16 +1179,16 @@ const char* GetCareerCompletedReason(void);
 extern "C" {
 VehicleList* CreateChassisList(int n);
 void ShowCredits(int lastTier, int finalTier, int a);
-int ShowCupSelectionScreen(s32* bracket, EvPath* path);
-int ShowCupEventScreen(s32* event, IBracket* br, const EvResult* res, EvPath* path);
+int ShowCupSelectionScreen(s32* bracket, IPath* path);
+int ShowCupEventScreen(s32* event, IBracket* br, const CareerResult* res, IPath* path);
 void ShowUnlockedCarsBetweenPoints(int lo, int hi, ExtraVehicles* extra, u32 arg);
 
 // The career event browser: starts on the selected event (or the first one not yet unlocked), then lets the
 // player pick brackets and events; plays the tier/path/career rewards the last result earned. Returns 1 with the
 // chosen event in *sel, 0 when backed out.
-int BrowseCareerEvent(s32* sel, EvPath* path, const EvResult* res) {
+int BrowseCareerEvent(s32* sel, IPath* path, const CareerResult* res) {
     gAchievementDemo = 0;
-    EvResult result = *res;
+    CareerResult result = *res;
     int fresh = *sel == -1;
     s32 b = -1;
     s32 e = -1;

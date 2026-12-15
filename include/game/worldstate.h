@@ -1,19 +1,11 @@
 #ifndef GAME_WORLDSTATE_H
 #define GAME_WORLDSTATE_H
 #include "game/common.h"
+#include "game/statepacket.h"
 #include "game/raceprog.h"
 #include "game/valvec3.h"
 // Shared renderer/weather state. Names and original ownership boundaries remain unproven.
 // One view of the world as the renderer sees it (0xE0).
-// Four hit/damage notifications displayed for one view (racing HUD).
-struct WorldHitInfo {
-    s32 id;
-    u8 pad4[4];
-    f32 a, b;
-    u8 pad10[4];
-    s32 type;
-};
-
 struct WView {
     ValMatrix cam;  // offset 0x0
     f32 fov;       // offset 0x30

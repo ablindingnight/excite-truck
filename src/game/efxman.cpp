@@ -538,10 +538,10 @@ void UpdateEfxCarData(void) {
             effect_car->dir.y = 0.0f;
             effect_car->dir.z = 0.0f;
         }
-        effect_car->height = draw->turbo_time_left;
+        effect_car->turbo_time_left = draw->turbo_time_left;
         effect_car->speed = draw->speed;
         effect_car->drive_throttle = draw->drive_throttle;
-        effect_car->boost = draw->damage[0];
+        effect_car->damage = draw->damage[0];
         effect_car->state = draw->damage_state;
         effect_car->model_flags = draw->model_flags;
         effect_car->placement_serial = draw->placement_serial;

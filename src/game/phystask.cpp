@@ -208,7 +208,6 @@ void ResumeAwards(void);
 s32 GetCameraMode(int a);
 void UpdateCameraTracking(void* car, int i);
 void FillDeityStatus(void* status);
-void FillDamageInfo(void* race);
 void FillArenaStatus(void* p);
 void SetPlayerLightning(void* race);
 void* CopySizedBuffer(void* dst, const void* src);
@@ -860,8 +859,8 @@ void SwapCarControllers(int a, int b) {
     int i;
     Controller* xb;
     s32* slot;
-    RaceCarRec* race_car;
-    RaceCarRec* rb;
+    SpringCar* race_car;
+    SpringCar* rb;
     s32 ka;
     s32 kb;
     slot = gPlayerCarIndices;
@@ -874,18 +873,18 @@ void SwapCarControllers(int a, int b) {
             SetCameraNextTarget(a, i);
         }
     }
-    race_car = GetRaceCarRec(a);
-    rb = GetRaceCarRec(b);
+    race_car = (SpringCar*)GetRaceCarRec(a);
+    rb = (SpringCar*)GetRaceCarRec(b);
     ka = race_car->car_type;
     kb = rb->car_type;
     ma = race_car->type;
     mb = rb->type;
-    xb = ((SpringCar*)rb)->ctl;
-    xa = ((SpringCar*)race_car)->ctl;
-    ((SpringCar*)race_car)->SetController(0);
-    ((SpringCar*)rb)->SetController(0);
-    ((SpringCar*)race_car)->SetController(xb);
-    ((SpringCar*)rb)->SetController(xa);
+    xb = rb->ctl;
+    xa = race_car->ctl;
+    race_car->SetController(0);
+    rb->SetController(0);
+    race_car->SetController(xb);
+    rb->SetController(xa);
     race_car->car_type = kb;
     rb->car_type = ka;
     race_car->type = mb;

@@ -47,14 +47,6 @@ void AchSetScoreLimiter(unsigned char on);
 void AchievementsQuery(AchQuery* q);
 void AchievementsCommitSession(void);
 
-class IPath {
-public:
-    virtual ~IPath(void) {}
-    virtual int Count(void) = 0;            // 0xC
-    virtual IBracket* Get(int i) = 0;       // 0x10
-    virtual int IsCareer(void) = 0;         // 0x14
-};
-
 class Contest : public IContest {
 public:
     Contest(void) {
@@ -164,20 +156,6 @@ struct CareerSave {
     s32 percent;  // offset 0x4
 };
 
-struct CareerResult {
-    u8 improved;    // offset 0x0
-    s32 delta;      // offset 0x4
-    s32 event;      // offset 0x8
-    u8 newly[7];    // offset 0xC
-};
-
-struct CareerRun {
-    s32 track;    // offset 0x0
-    s32 index;    // offset 0x4
-    s32 which;    // offset 0x8
-    void* out;    // offset 0xC
-};
-
 extern "C" {
 void InvalidateContest(Contest* c);
 void ClearBracket(Bracket* b);
@@ -190,8 +168,6 @@ void CalculateCappedDifficultyScores(int difficulty, s32* total, s32* max);
 void AddSneakerHighScores(void);
 VehicleList* CreateChassisList(int n);
 int SelectVehicleAndColor(s32* vehicle, s32* x, int a, VehicleList* list, int b);
-void RunEventStart(CareerRun* r);
-int BrowseCareerEvent(s32* sel, IPath* path, CareerResult* res);
 }
 
 #endif

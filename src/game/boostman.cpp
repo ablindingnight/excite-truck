@@ -119,7 +119,7 @@ Bound* ParseBoundPoints(ValueNode* node);
 int IsPointInBound(const Bound* b, f32 x, f32 y);
 V2C CalculateBoundCenter(const Bound* b);
 f32 GetUndeformedGroundHeight(f32 x, f32 z);  // ground height
-u8* GetRaceCarRec(int car);
+RaceCarRec* GetRaceCarRec(int car);
 void RenderBoostArea(BoostArea* area, u32 color);
 }
 
@@ -319,7 +319,7 @@ int IsCarInBoostArea(int car) {
     m = gBoostManager;
     r = m != 0;
     if (r) {
-        r = InArea(m, (CarBody*)GetRaceCarRec(car));
+        r = InArea(m, GetRaceCarRec(car));
     }
     return r;
 }
@@ -450,9 +450,9 @@ void BoostMan::a3(void) {
             players[i].car = car;
         }
         if (players[i].car != -1) {
-            u8* rec = GetRaceCarRec(players[i].car);
-            int boosting = Boosting((CarBody*)rec);
-            f32 speed = ((CarBody*)rec)->boostTime;
+            RaceCarRec* rec = GetRaceCarRec(players[i].car);
+            int boosting = Boosting(rec);
+            f32 speed = rec->boostTime;
             if (boosting && speed > players[i].last) {
                 players[i].timer = 1.0f;
             } else {

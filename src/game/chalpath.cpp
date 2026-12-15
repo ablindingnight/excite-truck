@@ -6,6 +6,7 @@
 // Main function: MenuDoChallengeMode (map, unlock messages, vehicle choice, launching the event).
 // Talks to: eve, driver, ident, recscreen, gtext, gart, uidraw.
 #include "game/common.h"
+#include "game/gamelistener.h"
 #include "game/eventpath.h"
 #include "game/uiapi.h"
 #include "game/achieve.h"
@@ -248,21 +249,12 @@ public:
     virtual ChalLevel* GetLevel(int i);  // 0x10
 };
 
-// What RunEventStart races: the track, the event's index on it, and where the result goes.
-struct CareerRun {
-    s32 track;  // offset 0x0
-    s32 index;  // offset 0x4
-    s32 which;  // offset 0x8
-    void* out;  // offset 0xC
-};
-
 int IsSpecialChassisUnlocked(const char* name);
 
 void* operator new(size_t size, const char* tag);
 
 extern "C" {
 ChalPath* GetChallengePath(int a);
-void RunEventStart(CareerRun* r);
 extern u8 gChallengeUnlockPending;
 extern ChalPath* gChallengePath;
 }
@@ -680,8 +672,8 @@ void RunChallengeEvent(void) {
         SetPlayer(0, driver, vehicle, color);
         SetPlayerName(IdentGetSlotName(IdentGetCurrentSlot()), 0);
         SetPlayerController(GetLastKeyChannel(), 0);
-        u8 out[0xB0];
-        memset(out, 0, sizeof(out));
+        RaceStandings out;
+        memset(&out, 0, sizeof(out));
         CareerRun run;
         run.track = track;
         run.index = -1;
@@ -690,8 +682,8 @@ void RunChallengeEvent(void) {
                 run.index = i;
             }
         }
-        run.which = arg;
-        run.out = out;
+        run.difficulty = arg;
+        run.out = &out;
         RunEventStart(&run);
         ClearPlayer(0);
         AchievementsClearSession();

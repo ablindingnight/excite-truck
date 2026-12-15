@@ -17,7 +17,7 @@ class RigidBody {public:void VelAt(RVec3* out,const RVec3* at);};
 void* operator new(size_t, const char*);
 struct OwnedSound { virtual ~OwnedSound(); };
 struct Channel {virtual ~Channel();virtual void Slot0c();virtual void Slot10();virtual int Start(const char*);virtual void Slot18();virtual void Slot1c();virtual void Stop();virtual int Status();};
-struct SoundHandle: OwnedSound {u32 pitch;float gain;Channel* channel;char pad[0x39];u8 playing,paused,stopped,restart_requested,dirty;};
+struct SoundHandle: OwnedSound {f32 pitch;float gain;Channel* channel;char pad[0x39];u8 start_requested,stop_requested,loop_requested,restart_requested,dirty;};
 struct Body { char pad[0x10]; u32 tag; char pad14[0x6c-0x14]; short material; char pad6e[0x1ec-0x6e]; int id; };
 struct Contact { void* vtable; Body* body; char pad[0x18]; int kind; };
 struct Message { u32 words[14]; };
@@ -259,9 +259,9 @@ void PlayCollisionSound(CollisionSoundManager* self,const RVec3* position,Contac
     sound->gain = gain;
    }
    SoundHandle* active = (SoundHandle*)entry->sound;
-   active->playing = 1;
-   active->stopped = 0;
-   active->paused = 0;
+   active->start_requested = 1;
+   active->loop_requested = 0;
+   active->stop_requested = 0;
   }
   self->next=(self->next+1)%16;
  }

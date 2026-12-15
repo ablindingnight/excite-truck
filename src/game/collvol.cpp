@@ -216,11 +216,12 @@ PhobStatic::PhobStatic(void) {}
 
 void PhobStatic::Init(BodyDesc* d) {
     CollVolume::Init(d);
-    mtx = ((BoxVolDesc*)d)->mtx;
+    const BoxVolDesc* desc = (const BoxVolDesc*)d;
+    mtx = desc->mtx;
     Transform();
-    switch (((BoxVolDesc*)d)->shape) {
+    switch (desc->shape) {
     case 0: {
-        BoxShape* box = new ("box-volume") BoxShape(&mtx, ((BoxVolDesc*)d)->half.x, ((BoxVolDesc*)d)->half.y, ((BoxVolDesc*)d)->half.z);
+        BoxShape* box = new ("box-volume") BoxShape(&mtx, desc->half.x, desc->half.y, desc->half.z);
         AddShape(box);
         break;
     }

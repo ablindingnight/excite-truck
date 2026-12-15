@@ -12,6 +12,7 @@
 // inline here. Field names unproven unless noted.
 
 class CollVolume;
+class PSys;
 
 extern "C" {
 void AddCollVolumeOffset(u8* owner, RVec3* position);  // adds the owner's offset (CollVolume 0x30) to a centre (sphcoll)
@@ -281,7 +282,7 @@ public:
     f32 radius;  // offset 0x24
     s32 first_particle;     // offset 0x28
     s32 particle_end;     // offset 0x2C
-    s32 particle_system;     // offset 0x30
+    PSys* particle_system;     // offset 0x30
 };
 
 // A ring ('RING'; vtable __vt__7RingVol): inner radius 0x24, ring width 0x28.

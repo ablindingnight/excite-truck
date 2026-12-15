@@ -1624,6 +1624,7 @@ void ScrollBar::Slot4C(int x, int y) {
 void ScrollBar::Slot40(int, int) {
  dragging=0;}
 void ScrollBar::Slot24(void* context) {
+  WidgetFragment* bounds = (WidgetFragment*)this;
   int imageExtent;
 
   int trackWidth;
@@ -1632,16 +1633,16 @@ void ScrollBar::Slot24(void* context) {
 
   if (this->vertical == 0)
   {
-    DrawClippedImageV((ObservedClipPrefix *) context, this->track, ((WidgetFragment*)this)->left, ((WidgetFragment*)this)->top, ((WidgetFragment*)this)->bottom - ((WidgetFragment*)this)->top, 0);
+    DrawClippedImageV((ObservedClipPrefix *) context, this->track, bounds->left, bounds->top, bounds->bottom - bounds->top, 0);
 
   }
   else
   {
-    int y=((WidgetFragment*)this)->Top();
+    int y=bounds->Top();
 
-    int x=((WidgetFragment*)this)->Left();
+    int x=bounds->Left();
 
-    int width = ((WidgetDispatch*)((WidgetFragment*)this))->Slot78();
+    int width = this->Slot78();
 
     DrawClippedImageH((ObservedClipPrefix *) context, this->track, x, y, width, 0);
 
@@ -1654,14 +1655,14 @@ void ScrollBar::Slot24(void* context) {
  int right;
  int top;
  int bottom;
- int x=((WidgetFragment*)this)->Left();
+ int x=bounds->Left();
  left = x + 1;
- float ratio = ((float) (((WidgetFragment*)this)->bottom - ((WidgetFragment*)this)->top)) / ((float) total);
- trackWidth = ((WidgetDispatch*)((WidgetFragment*)this))->Slot78();
+ float ratio = ((float) (bounds->bottom - bounds->top)) / ((float) total);
+ trackWidth = this->Slot78();
  int rightEdge = x + trackWidth;
  right = rightEdge - 1;
- top=(((WidgetFragment*)this)->top + ((int) (ratio * ((float) this->view->start))))+5;
-bottom=(((WidgetFragment*)this)->top + ((int) (ratio * ((float) (this->view->start + this->view->page)))))-5;
+ top=(bounds->top + ((int) (ratio * ((float) this->view->start))))+5;
+bottom=(bounds->top + ((int) (ratio * ((float) (this->view->start + this->view->page)))))-5;
  if (((bottom - 1) > (top + 1)) && ((right - 1) > (left + 1))) { if (this->marker) { void *image = this->marker;
  imageExtent = GetImageWidth(this->track);
  int tw = GetImageWidth(image);
@@ -1679,15 +1680,15 @@ else { int left;
  int right;
  int top;
  int bottom;
- int width = ((WidgetDispatch*)((WidgetFragment*)this))->Slot78();
+ int width = this->Slot78();
  float ratio = ((float) width) / ((float) total);
  int start = this->view->start;
- int edge = ((WidgetFragment*)this)->bottom;
- int y=((WidgetFragment*)this)->Top();
+ int edge = bounds->bottom;
+ int y=bounds->Top();
  top = y + 1;
  bottom = edge - 1;
- int low = ((WidgetFragment*)this)->left + ((int) (ratio * ((float) start)));
- int high=((WidgetFragment*)this)->ProjectX(ratio,start+this->view->page);
+ int low = bounds->left + ((int) (ratio * ((float) start)));
+ int high=bounds->ProjectX(ratio,start+this->view->page);
  left = low + 5;
  right = high - 5;
  if (((right - 1) > (left + 1)) && ((bottom - 1) > (top + 1))) { if (this->marker) { void *image = this->marker;
@@ -1706,14 +1707,15 @@ else { FillCanvasRect(left, top, right, bottom, gColorGray);
   }
 }
 void ScrollBar::Slot28(void) {
+  WidgetFragment* bounds = (WidgetFragment*)this;
   int imageExtent;
   int trackWidth;
 
-  float x=(float)(((WidgetFragment*)this)->left-(gLayoutWidth/2));
-  float y=(float)((gLayoutHeight/2)-((WidgetFragment*)this)->top);
-  float initialWidth=(float)((WidgetDispatch*)((WidgetFragment*)this))->Slot78();
+  float x=(float)(bounds->left-(gLayoutWidth/2));
+  float y=(float)((gLayoutHeight/2)-bounds->top);
+  float initialWidth=(float)this->Slot78();
   // Width is measured before these height reads, as in the original call sequence.
-  DrawImageWithParams(this->track,0,x,y,(0.0f),initialWidth,(float)(((WidgetFragment*)this)->bottom-((WidgetFragment*)this)->top));
+  DrawImageWithParams(this->track,0,x,y,(0.0f),initialWidth,(float)(bounds->bottom-bounds->top));
   int total=this->view->Total();
   if (this->view->page < total) {
     if (this->vertical == 0) {
@@ -1721,14 +1723,14 @@ void ScrollBar::Slot28(void) {
       int right;
       int top;
       int bottom;
-      int originX=((WidgetFragment*)this)->Left();
+      int originX=bounds->Left();
       left = originX + 1;
-      float ratio = ((float) (((WidgetFragment*)this)->bottom - ((WidgetFragment*)this)->top)) / ((float) total);
-      trackWidth = ((WidgetDispatch*)((WidgetFragment*)this))->Slot78();
+      float ratio = ((float) (bounds->bottom - bounds->top)) / ((float) total);
+      trackWidth = this->Slot78();
       int rightEdge = originX + trackWidth;
       right = rightEdge - 1;
-      top=(((WidgetFragment*)this)->top + ((int) (ratio * ((float) this->view->start))))+5;
-      bottom=(((WidgetFragment*)this)->top + ((int) (ratio * ((float) (this->view->start + this->view->page)))))-5;
+      top=(bounds->top + ((int) (ratio * ((float) this->view->start))))+5;
+      bottom=(bounds->top + ((int) (ratio * ((float) (this->view->start + this->view->page)))))-5;
       if (((bottom - 1) > (top + 1)) && ((right - 1) > (left + 1))) {
         if (this->marker) {
           void *image = this->marker;
@@ -1756,15 +1758,15 @@ void ScrollBar::Slot28(void) {
       int left;
       int bottom;
       int right;
-      int width = ((WidgetDispatch*)((WidgetFragment*)this))->Slot78();
+      int width = this->Slot78();
       float ratio = ((float) width) / ((float) total);
       int start = this->view->start;
-      int edge = ((WidgetFragment*)this)->bottom;
-      int originY=((WidgetFragment*)this)->Top();
+      int edge = bounds->bottom;
+      int originY=bounds->Top();
       top = originY + 1;
       bottom = edge - 1;
-      int low = ((WidgetFragment*)this)->left + ((int) (ratio * ((float) start)));
-      int high=((WidgetFragment*)this)->ProjectX(ratio,start+this->view->page);
+      int low = bounds->left + ((int) (ratio * ((float) start)));
+      int high=bounds->ProjectX(ratio,start+this->view->page);
       left = low + 5;
       right = high - 5;
       if (((right - 1) > (left + 1)) && ((bottom - 1) > (top + 1))) {

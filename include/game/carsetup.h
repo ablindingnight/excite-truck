@@ -45,4 +45,19 @@ struct CarSetup {
     ValVec3 modelOffset;  // offset 0x12C
 };
 
+// Handling multipliers edited by the garage tuning menu.
+struct TweakMul {
+    f32 mass;     // offset 0x0
+    f32 inertia;  // offset 0x4
+    f32 engine;   // offset 0x8
+    f32 drive;    // offset 0xC
+    f32 bump;     // offset 0x10
+    f32 rebound;  // offset 0x14
+    f32 spring;   // offset 0x18
+    f32 grip;     // offset 0x1C
+    f32 slip;     // offset 0x20
+};
+
+extern "C" TweakMul* FindOrAddTweakMultiplier(const char* name);
+
 #endif

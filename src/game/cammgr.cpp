@@ -67,8 +67,6 @@ void ResetGroundHint(void* p);
 void SetPrimaryCameraCycleRequest(int i, u8 b);
 int GetCameraModeFlags(int mode);
 int GetCamModeFlags(int mode);
-struct CamShake;
-struct FunkyFov;
 void ResetCamShake(CamShake* s);
 void ResetFunkyFov(FunkyFov* f);
 CamRec* GetCameraRecord(int i);
@@ -103,28 +101,10 @@ extern f32 gCamZoomTimers[];
 extern u8 gCrashCameraActive;
 extern f32 gCameraFarPlane;
 
-// Camera shake: walks the random shake table (gCamShakeTable), easing between consecutive entries.
-struct CamShake {
-    s32 idx;   // offset 0x0, current table entry
-    s32 acc;   // offset 0x4, time into it
-    s32 last;  // offset 0x8, last clock
-    f32 t;     // offset 0xC, eased fraction
-    f32 x;     // offset 0x10
-    f32 y;     // offset 0x14
-};
-
-// "funky_fov": on a camera cut, aim the view angle at a scaled (capped) fov, then ease toward it.
-struct FunkyFov {
-    s32 last;    // offset 0x0
-    s32 acc;     // offset 0x4
-    f32 target;  // offset 0x8
-    f32 t;       // offset 0xC
-};
-
 extern "C" {
 
-u8* InitCamShake(u8* p) {
-    ResetCamShake((CamShake*)p);
+CamShake* InitCamShake(CamShake* p) {
+    ResetCamShake(p);
     return p;
 }
 
@@ -183,8 +163,8 @@ void ApplyCamShake(CamShake* s, f32* out, const f32* from, const f32* dir) {
     out[2] = z;
 }
 
-u8* InitFunkyFov(u8* p) {
-    ResetFunkyFov((FunkyFov*)p);
+FunkyFov* InitFunkyFov(FunkyFov* p) {
+    ResetFunkyFov(p);
     return p;
 }
 
@@ -348,11 +328,9 @@ void UpdateCameraRumble(u8* self, int paused, ValMatrix* pose, const f32* eye, C
     }
 }
 
-void UpdateCameraPose(u8* p, const f32* rotation, f32 fov);
-
 // Trackside camera aimed by a rotation vector, with the same pass-by rumble as UpdateCameraRumble.
 void UpdateTracksideCamera(CamRec* c, const f32* w, const f32* eye, f32 fov) {
-    UpdateCameraPose((u8*)c, w, fov);
+    UpdateCameraPose(c, w, fov);
     if (IsPhysicsPaused()) {
         return;
     }
@@ -551,8 +529,8 @@ void ResetCameraManager(void) {
         c->smoothed_up.z = 0.0f;
         c->tvCameraIndex = 0;
         c->lastFov = DegToRad(67.5f);
-        ResetCamShake((CamShake*)&c->shakeState);
-        ResetFunkyFov((FunkyFov*)&c->funkyFov);
+        ResetCamShake(&c->shakeState);
+        ResetFunkyFov(&c->funkyFov);
         c->shakeStartTime = -100.0f;
         c->orbitAngle = i;
         c->headingEase = 0.0f;

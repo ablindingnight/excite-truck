@@ -866,7 +866,7 @@ s32 BinkFileOpen(BinkIO8011 *io, const char *name, u32 flags) {
     io->setInfo = (void *)BinkFileSetInfo;
     io->idle = (void *)BinkFileIdle;
     io->close = (void *)BinkFileClose;
-    io->bg_control = (void *)BinkFileBGControl;
+    io->bg_control = BinkFileBGControl;
     return 1;
 }
 

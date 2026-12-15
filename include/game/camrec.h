@@ -39,16 +39,24 @@ struct CamPrev {
 // with lfs/stfs, while assigning a record (namedcam) moves each block as one run of words. The copy-shape harness
 // (FACTS 2026-11-17) shows only a constructor class member does both; plain u32 arrays copied as words in both.
 // Their users take the address and pass it on. Names unproven.
-struct CamShakeState {
-    CamShakeState(void) {}
-    u32 a, b, c;  // offset 0x0
-    f32 x, y, z;  // offset 0xC
+// Camera shake: walks the random shake table (gCamShakeTable), easing between consecutive entries.
+struct CamShake {
+    CamShake(void) {}
+    s32 idx;   // offset 0x0, current table entry
+    s32 acc;   // offset 0x4, time into it
+    s32 last;  // offset 0x8, last clock
+    f32 t;     // offset 0xC, eased fraction
+    f32 x;     // offset 0x10
+    f32 y;     // offset 0x14
 };
 
-struct CamFovPulse {
-    CamFovPulse(void) {}
-    u32 a, b;  // offset 0x0
-    f32 x, y;  // offset 0x8
+// "funky_fov": on a camera cut, aim the view angle at a scaled (capped) fov, then ease toward it.
+struct FunkyFov {
+    FunkyFov(void) {}
+    s32 last;    // offset 0x0
+    s32 acc;     // offset 0x4
+    f32 target;  // offset 0x8
+    f32 t;       // offset 0xC
 };
 
 // One player's camera record.
@@ -87,8 +95,8 @@ struct CamRec {
     f32 shake_strength;           // offset 0x154
     f32 shakeStartTime;           // offset 0x158
     f32 orbitAngle;           // offset 0x15C
-    CamShakeState shakeState; // offset 0x160
-    CamFovPulse funkyFov;   // offset 0x178
+    CamShake shakeState; // offset 0x160
+    FunkyFov funkyFov;   // offset 0x178
     CamLink link;       // offset 0x188
     f32 eyeLift;        // offset 0x18C, extra eye height while there's no ground under the eye
     f32 f190;           // offset 0x190
@@ -103,13 +111,21 @@ struct CamRec {
     CamPrev prev;       // offset 0x1F0
 };
 
+extern "C" {
+CamShake* InitCamShake(CamShake* p);
+FunkyFov* InitFunkyFov(FunkyFov* p);
+void UpdateCamShake(CamShake* s, s32 now, int paused);
+void ApplyCamShake(CamShake* s, f32* out, const f32* from, const f32* dir);
+void UpdateFunkyFov(FunkyFov* f, s32 now, int paused, int fresh, f32 fov);
+void CalculateEasedPosition(FunkyFov* f, f32* out, const f32* from, const f32* dir, const f32* to);
+void UpdateCameraPose(CamRec* p, const f32* rotation, f32 fov);
+}
+
 // PROVISIONAL: original shared constructor definition ownership.
 // Inline emission puts the retained constructor after the generated unit initializer.
-extern "C" u8* InitCamShake(u8* p);
-extern "C" u8* InitFunkyFov(u8* p);
 inline CamRec::CamRec(void) {
-    InitCamShake(reinterpret_cast<u8*>(&shakeState));
-    InitFunkyFov(reinterpret_cast<u8*>(&funkyFov));
+    InitCamShake(&shakeState);
+    InitFunkyFov(&funkyFov);
 }
 
 #endif

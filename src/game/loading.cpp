@@ -8,6 +8,7 @@
 
 #include "game/common.h"
 #include "game/uidraw.h"
+#include "game/highscore.h"
 #include "game/res.h"
 #include "game/stats.h"
 #include "game/eve.h"
@@ -61,12 +62,6 @@ struct RaceGoals {
     s32 laps;        // offset 0x8
 };
 
-struct RecordEntry {
-    s32 unk0;
-    s32 score;  // offset 0x4
-    s32 grade;  // offset 0x8
-};
-
 #include "game/grades.h"
 
 class LocString;
@@ -98,7 +93,7 @@ f32 CalculateTimeLimit(s32 event, s32 difficulty);
 
 u32 StatsGetValue(int identity, u32 type, s32 event, int slot, u32 def);
 char* StatsFormatValue(u32 type, u32 value, char* buf, int size);
-RecordEntry* StatsGetHighScore(int identity, s32 event, s32 key, int index);
+HighScore* StatsGetHighScore(int identity, s32 event, s32 key, int index);
 const char* GetGradeDisplayName(int grade);
 BOOL OptCarImage(void);
 BOOL OptCarIcon(void);
@@ -504,7 +499,7 @@ void DrawLoadingScreen(int alpha, f32 t) {
                 }
                 break;
             case 6: {
-                RecordEntry* rec = StatsGetHighScore(IdentGetCurrentSlot(), gLoadingEvent, gLoadingDifficulty, 0);
+                HighScore* rec = StatsGetHighScore(IdentGetCurrentSlot(), gLoadingEvent, gLoadingDifficulty, 0);
                 if (rec != NULL && rec->grade >= 0) {
                     COPY_STRING(value, GetGradeDisplayName(rec->grade), sizeof(value));
                 } else {
@@ -514,7 +509,7 @@ void DrawLoadingScreen(int alpha, f32 t) {
                 break;
             }
             case 7: {
-                RecordEntry* rec = StatsGetHighScore(IdentGetCurrentSlot(), gLoadingEvent, gLoadingDifficulty, 0);
+                HighScore* rec = StatsGetHighScore(IdentGetCurrentSlot(), gLoadingEvent, gLoadingDifficulty, 0);
                 if (rec != NULL && rec->score >= 0) {
                     FormatIntWithPrefix(value, sizeof(value), rec->score);
                 } else {

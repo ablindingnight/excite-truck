@@ -12,6 +12,7 @@
 #include <math.h>
 #include "game/simplearray.h"
 #include "game/common.h"
+#include "game/modelinfo.h"
 #include "game/mrender.h"
 #include "game/replay.h"
 #include "game/tutorial.h"
@@ -201,13 +202,7 @@ struct Tune {
 #include "game/cartypes.h"
 
 extern Tune gZoneTuning;
-extern "C" void* GetModelInfo(int id);
-struct Shape {
-    u8 pad0[0x2C];
-    f32 left;   // offset 0x2C
-    f32 right;  // offset 0x30
-};
-
+extern "C" ModelInfo* GetModelInfo(int id);
 struct Stats {
     s32 mult;     // offset 0x0
     s32 one;      // offset 0x4
@@ -332,8 +327,8 @@ struct ZoneCar {
         }
     }
     void SetWidth(Truck* truck) {
-        Shape* model_shape = (Shape*)GetModelInfo(truck->model);
-        gateWidth = model_shape->right - model_shape->left;
+        const ModelInfo* model = GetModelInfo(truck->model);
+        gateWidth = model->box[1] - model->box[0];
     }
 
     s32 rating;  // offset 0x0
@@ -2095,7 +2090,6 @@ extern "C" {
 f32 GetTimeToGreenFlag(void);
 }  // extern "C"
 extern "C" {
-void* GetModelInfo(int id);
 void fn_801352B8(void* it);
 int fn_80135D60(void* it, int index);
 void fn_8013530C(void* it, int unk);

@@ -252,17 +252,19 @@ struct AngleRef {
 };
 
 int CompareAngleRefs(const void* a, const void* b) {
+    const AngleRef* left = (const AngleRef*)a;
+    const AngleRef* right = (const AngleRef*)b;
     f32* pb;
     f32* pa;
-    if (((const AngleRef*)b)->alt) {
-        pb = &((const AngleRef*)b)->track->longitudes[2];
+    if (right->alt) {
+        pb = &right->track->longitudes[2];
     } else {
-        pb = &((const AngleRef*)b)->track->longitudes[0];
+        pb = &right->track->longitudes[0];
     }
-    if (((const AngleRef*)a)->alt) {
-        pa = &((const AngleRef*)a)->track->longitudes[2];
+    if (left->alt) {
+        pa = &left->track->longitudes[2];
     } else {
-        pa = &((const AngleRef*)a)->track->longitudes[0];
+        pa = &left->track->longitudes[0];
     }
     return (s32)(*pa - *pb);
 }
@@ -479,17 +481,12 @@ extern "C" {
 void UpdateChaseCameraUsingPreviousMode(int to, CamRec* cam);
 extern u8 gTvCamInCar;
 int SnapToGroundWithHint(s16* h, f32* pos);
-void UpdateCamShake(u8* shake, u32 t, int a);
-void ApplyCamShake(u8* shake, f32* a, f32* b, f32* c);
-void UpdateFunkyFov(u8* funky, u32 t, int a, int fresh, f32 fov);
-void CalculateEasedPosition(u8* funky, f32* a, f32* b, f32* c, f32* d);
 void UpdateCameraRumble(u8* rumble, int a, f32* frame, u8* tv, CarBody* car);
 void UpdateTracksideCamera(CamRec* p, const f32* w, const f32* eye, f32 fov);
 void UpdateCameraOrientation(CamRec* p, f32 fov, f32 dist, f32 zoom, f32 stiff);
 void AdjustCameraForGround(CamRec* p, f32* move);
 void UpdateTvZoomCamera(CamRec* p);
 void UpdateTvCloseupCamera(CamRec* p);
-void UpdateCameraPose(CamRec* p, const f32* rotation, f32 t);
 void AdjustCameraPosition(CamRec* p, f32 k, f32 dist);
 void SetupFixedCameraPose(CamRec* p);
 void SetupWheelCameraPose(CamRec* p);
@@ -623,16 +620,16 @@ void UpdateTvCamera(int mode, CamRec* r) {
                 ResetGroundHint(&r->camGroundHint);
             }
             if (tv->flags & kTvCamShakey) {
-                UpdateCamShake((u8*)&r->shakeState, GetMilliseconds(), IsPhysicsPaused());
-                ApplyCamShake((u8*)&r->shakeState, (f32*)&r->look_at, (f32*)&r->carFrame.pos, (f32*)&r->carVel);
+                UpdateCamShake(&r->shakeState, GetMilliseconds(), IsPhysicsPaused());
+                ApplyCamShake(&r->shakeState, &r->look_at.x, &r->carFrame.pos.x, &r->carVel.x);
             } else {
                 r->look_at.x = r->carFrame.pos.x;
                 r->look_at.y = r->carFrame.pos.y;
                 r->look_at.z = r->carFrame.pos.z;
             }
             if (tv->flags & kTvCamFunkyFov) {
-                UpdateFunkyFov((u8*)&r->funkyFov, GetMilliseconds(), IsPhysicsPaused(), fresh, r->fov);
-                r->fov = r->lastFov = Lerp(r->funkyFov.x, r->fov, r->funkyFov.y);
+                UpdateFunkyFov(&r->funkyFov, GetMilliseconds(), IsPhysicsPaused(), fresh, r->fov);
+                r->fov = r->lastFov = Lerp(r->funkyFov.target, r->fov, r->funkyFov.t);
             }
             switch (tv->type) {
             case kTvCamPan:
@@ -691,7 +688,7 @@ void UpdateTvCamera(int mode, CamRec* r) {
             }
             gLastTvCameraType = tv->type;
             if (tv->flags & kTvCamFunkyFov) {
-                CalculateEasedPosition((u8*)&r->funkyFov, (f32*)&r->pose.pos, (f32*)&r->pose.pos, (f32*)&r->pose.rot.z.x, (f32*)&r->look_at);
+                CalculateEasedPosition(&r->funkyFov, &r->pose.pos.x, &r->pose.pos.x, &r->pose.rot.z.x, &r->look_at.x);
             }
             if (tv->flags & kTvCamRumble) {
                 UpdateCameraRumble((u8*)&r->link, IsPhysicsPaused(), (f32*)&r->pose, (u8*)tv, r->car);

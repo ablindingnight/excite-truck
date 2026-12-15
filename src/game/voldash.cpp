@@ -22,7 +22,7 @@
 #include "game/halfblack.h"
 #include "game/strcopy.h"
 #include "game/mathutil.h"
-#include "game/ilayout.h"
+#include "game/textelem.h"
 #include <math.h>
 #include "game/keycode.h"
 
@@ -33,7 +33,8 @@ void PrevEditMode(void);
 
 extern "C" {
 
-extern int gVolumeDashHandle, gVolumeDashSelection, gVolumeDashLayout;
+extern int gVolumeDashHandle, gVolumeDashSelection;
+extern ILayout *gVolumeDashLayout;
 extern void *gVolumeDashKeyCallback, *gVolumeDashDrawCallback;
 extern char gVolumeDashOpen;
 extern float gVolumeDashStartMusicVolume, gVolumeDashStartEffectsVolume,
@@ -45,7 +46,7 @@ extern void SetVolumeClamped(int, float);
 extern void ClearSoundPrimaryOnly(void);
 extern void SetPrimaryOnlyFlag(void);
 extern void *AllocateVolumeHandle(const char *);
-extern void *LoadOverlayLayout(const char *);
+extern ILayout *LoadOverlayLayout(const char *);
 extern void FreeVolumeHandle(void *);
 extern int HasMp3Tracks(void);
 
@@ -115,13 +116,12 @@ void InitVolumeDash(void) {
     SetVolumeClamped(gVolumeDashHandle, 1.0f);
     gVolumeDashKeyCallback = 0;
     gVolumeDashDrawCallback = 0;
-    gVolumeDashLayout = (int)LoadOverlayLayout("vollyt.val");
+    gVolumeDashLayout = LoadOverlayLayout("vollyt.val");
 }
 
 void FreeVolumeDash(void) {
-    ILayout *obj = (ILayout *)gVolumeDashLayout;
-    if (obj != 0) {
-        delete obj;
+    if (gVolumeDashLayout != 0) {
+        delete gVolumeDashLayout;
         gVolumeDashLayout = 0;
     }
     FreeVolumeHandle(&gVolumeDashHandle);
@@ -156,46 +156,13 @@ typedef struct VolumeDashLabels {
 const VolumeDashLabels gVolumeDashLabels = {{"Volume:MUSIC", "Volume:EFFECTS", "Volume:SD_CARD"}};
 extern void SetupCameraProjection(float, float, float);
 extern void DrawDashSolidRect(unsigned long, float, float, float, float);
-extern void DrawLayoutTextF(int, const char *, const char *, ...);
+extern void DrawLayoutTextF(ILayout *, const char *, const char *, ...);
 extern void SafeSprintf(char *, int, const char *, ...);
-extern void DrawLayoutArtPart(int, void *, const char *, int);
-extern void DrawTextElementf(void *, const char *, ...);
-extern void DrawTextElemDefault(void *);
+extern void DrawLayoutArtPart(ILayout *, GartElem *, const char *, int);
+extern void DrawTextElementf(TextElem *, const char *, ...);
+extern void DrawTextElemDefault(TextElem *);
 extern void FlushDashDrawing(void);
 extern void ResetTevAlpha(void);
-
-// A layout position (x, y, z).
-typedef struct LayoutVec {
-    float v[3];
-} LayoutVec;
-
-// A text box from the layout (0x20 bytes); color at 0x18.
-typedef struct LayoutText {
-    long unk00;
-    LayoutVec pos;
-    float unk10;
-    long unk14;
-    unsigned long color;
-    long unk1C;
-} LayoutText;
-
-// A picture pane from the layout (0x1C bytes); color at 0x18.
-typedef struct LayoutPane {
-    long unk00;
-    LayoutVec pos;
-    float w;
-    float h;
-    unsigned long color;
-} LayoutPane;
-
-// The sound menu layout: slot 0x0C finds a text box, slot 0x14 a picture pane.
-class VolumeDashLayout {
-public:
-    virtual ~VolumeDashLayout(void);  // 0x08 (a Layout: slot 0 is __dt__6Layout)
-    virtual LayoutText *FindText(const char *name);
-    virtual void vf10(void);
-    virtual LayoutPane *FindPane(const char *name);
-};
 
 /* Helper name unproven */
 static inline unsigned long HalveAlpha(unsigned long color) {
@@ -231,8 +198,8 @@ void DrawVolumeDash(void) {
             char paneName[0x20];
             char textName[0x20];
             const char *text = GetLocalizedString(labels.names[i]);
-            LayoutText box;
-            LayoutPane *pane;
+            TextElem box;
+            GartElem *pane;
 
             switch (i) {
             case 0:
@@ -251,25 +218,25 @@ void DrawVolumeDash(void) {
             SafeSprintf(paneName, sizeof(paneName), "item%d_button", i);
             SafeSprintf(textName, sizeof(textName), "item%d", i);
             bool selected = i == gVolumeDashSelection;
-            box = *((VolumeDashLayout *)gVolumeDashLayout)->FindText(textName);
+            box = *gVolumeDashLayout->Find(textName);
             unsigned char alpha = 0xFF;
             float scale = 0.0f;
             if (selected) {
                 GetUIPulseGlow(&alpha, &scale, &box.color, 1);
             }
-            pane = ((VolumeDashLayout *)gVolumeDashLayout)->FindPane(paneName);
+            pane = gVolumeDashLayout->FindBox(paneName);
             if (pane != 0) {
-                LayoutPane back;
+                GartElem back;
                 back = *pane;
                 if (i == 2 && CanSelectSdMusicVolume() == 0) {
                     back.color = HalveAlpha(back.color);
                 }
                 DrawLayoutArtPart(gVolumeDashLayout, &back, "menu_artset", selected ? 1 : 2);
                 if (selected) {
-                    LayoutPane glow;
+                    GartElem glow;
                     glow = *pane;
-                    glow.pos.v[0] = glow.pos.v[0] - 0.5f * glow.w * scale;
-                    glow.pos.v[1] = glow.pos.v[1] - 0.5f * glow.h * scale;
+                    glow.pos.x = glow.pos.x - 0.5f * glow.w * scale;
+                    glow.pos.y = glow.pos.y - 0.5f * glow.h * scale;
                     glow.w = glow.w * (1.0f + scale);
                     glow.h = glow.h * (1.0f + scale);
                     glow.color = ARGB(alpha, (glow.color >> 16) & 0xFF, (glow.color >> 8) & 0xFF, glow.color & 0xFF);
@@ -280,7 +247,7 @@ void DrawVolumeDash(void) {
                 int canDec = 1;
                 int canInc = 1;
                 char arrowName[0x20];
-                LayoutPane *arrow;
+                GartElem *arrow;
                 float t;
 
                 switch (i) {
@@ -308,23 +275,23 @@ void DrawVolumeDash(void) {
                     rightColor = ((unsigned long)(int)Lerp(255.0f, 0.0f, t) << 24) | 0x00FFFFFF;
                 }
                 SafeSprintf(arrowName, sizeof(arrowName), "%s_left_arrow", textName);
-                arrow = ((VolumeDashLayout *)gVolumeDashLayout)->FindPane(arrowName);
+                arrow = gVolumeDashLayout->FindBox(arrowName);
                 if (arrow != 0) {
-                    LayoutPane a;
+                    GartElem a;
                     a = *arrow;
                     t = Ramp(now, gVolumeDashLeftTime, 0.4f, -0.4f);
                     a.color = leftColor;
-                    a.pos.v[0] = a.pos.v[0] - Lerp(0.0f, 10.0f, t);
+                    a.pos.x = a.pos.x - Lerp(0.0f, 10.0f, t);
                     DrawLayoutArtPart(gVolumeDashLayout, &a, "left_arrow_art", 1);
                 }
                 SafeSprintf(arrowName, sizeof(arrowName), "%s_right_arrow", textName);
-                arrow = ((VolumeDashLayout *)gVolumeDashLayout)->FindPane(arrowName);
+                arrow = gVolumeDashLayout->FindBox(arrowName);
                 if (arrow != 0) {
-                    LayoutPane a;
+                    GartElem a;
                     a = *arrow;
                     t = Ramp(now, gVolumeDashRightTime, 0.4f, -0.4f);
                     a.color = rightColor;
-                    a.pos.v[0] += Lerp(0.0f, 10.0f, t);
+                    a.pos.x += Lerp(0.0f, 10.0f, t);
                     DrawLayoutArtPart(gVolumeDashLayout, &a, "right_arrow_art", 1);
                 }
             }
@@ -333,9 +300,9 @@ void DrawVolumeDash(void) {
             }
             DrawTextElementf(&box, "%s", value);
         }
-        DrawTextElemDefault(((VolumeDashLayout *)gVolumeDashLayout)->FindText("cancel_prompt"));
+        DrawTextElemDefault(gVolumeDashLayout->Find("cancel_prompt"));
         if (gVolumeDashSelection == 2) {
-            DrawTextElemDefault(((VolumeDashLayout *)gVolumeDashLayout)->FindText("ok_prompt"));
+            DrawTextElemDefault(gVolumeDashLayout->Find("ok_prompt"));
         }
     }
     FlushDashDrawing();
@@ -462,4 +429,4 @@ float gVolumeDashEffectsVolume;
 char gVolumeDashOpen;
 float gVolumeDashLeftTime;
 float gVolumeDashRightTime;
-int gVolumeDashLayout;
+ILayout *gVolumeDashLayout;

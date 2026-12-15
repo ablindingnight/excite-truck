@@ -50,13 +50,6 @@ struct PVertDesc {
     f32 collision_radius;    // offset 0x10
 };
 
-struct PEdgeDesc {
-    s32 a;      // offset 0x0
-    s32 b;      // offset 0x4
-    f32 extra;  // offset 0x8
-    f32 stiff;  // offset 0xC: negative = slack
-};
-
 struct PPinDesc {
     s32 idx;           // offset 0x0
     const ValMatrix* mtx;   // offset 0x4

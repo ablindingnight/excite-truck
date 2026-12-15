@@ -26,15 +26,20 @@ struct PGfxEvent {
         } b;
         char text[0x24];  // offset 0x10
     };
-    f32 axis_length;  // offset 0x34
 };
 
+
+// Type 5 carries a complete frame followed by the axis length.
+struct PGfxAxisEvent {
+    u8 type;
+    ValMatrix frame;  // offset 0x4
+    f32 axis_length;  // offset 0x34
+};
 
 extern "C" {
 void DrawDebugArrow(const ValVec3* p, const ValVec3* q, f32 size, s32 color);
 void DrawDebugBox(const ValVec3* p, const ValVec3* q, f32 size, s32 color, s32 extra);
 void DrawCameraFacingTriangle(const ValVec3* p, f32 size, s32 color);
-void DrawAxisIndicator(const ValVec3* p, f32 a, f32 b);
 void TransformWorldToScreen(const ValVec3* world_point, ValVec3* out);
 int IsScreenPointVisible(ValVec3* screen_point, f32 margin);
 void DrawTextWithBackground(int x, int y, const char* text);
@@ -63,9 +68,11 @@ int pgfx_handler(const PGfxEvent* ev) {
     case 4:
         DrawCameraFacingTriangle(&ev->pos, ev->b.size, ev->b.color);
         return 0x18;
-    case 5:
-        DrawAxisIndicator(&ev->pos, ev->axis_length, 0.1f);
+    case 5: {
+        const PGfxAxisEvent* axis = (const PGfxAxisEvent*)ev;
+        DrawAxisIndicator(&axis->frame, axis->axis_length, 0.1f);
         return 0x38;
+    }
     default:
         GamePanic("pgfx_handler: Unrecognized event type %d", ev->type);
         return 0;

@@ -24,10 +24,10 @@ struct EfxCar {
     s16 hint;        // offset 0x30
     ValVec3 vel;     // offset 0x34
     ValVec3 dir;     // offset 0x40
-    f32 height;      // offset 0x4C
+    f32 turbo_time_left;      // offset 0x4C
     f32 speed;       // offset 0x50
     f32 drive_throttle;         // offset 0x54
-    f32 boost;       // offset 0x58
+    f32 damage;       // offset 0x58
     s32 state;       // offset 0x5C
     s32 model_flags;         // offset 0x60
     s32 placement_serial;         // offset 0x64

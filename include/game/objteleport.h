@@ -14,7 +14,7 @@ struct ObjTeleport {
     }
     ~ObjTeleport(void) {}
     ValMatrix mtx;  // offset 0x0
-    u8 triggered;         // offset 0x30
+    bool triggered;         // offset 0x30
     u8 valid;       // offset 0x31
     u8 pad32[2];
     f32 radius;     // offset 0x34

@@ -108,7 +108,9 @@ void* operator new[](unsigned long n, const char* tag);
 extern s32 gCarIconsRefCount;
 static GarageFlags gGarageSelections;
 static char gGarageUnlockPointsText[0x70];  // "#unlock_pts" text; its own object (third in .bss, so the menu shares one base)
-extern u8* gGarageCarPick;
+namespace {
+class CarPick;
+}
 
 
 extern "C" u8* LoadTextureByName(const char* name, int flags);
@@ -118,7 +120,7 @@ extern "C" u8* LoadTextureByName(const char* name, int flags);
 struct CarIconTable;
 CarIconTable* gCarIcons;
 s32 gCarIconsRefCount;
-u8* gGarageCarPick;
+CarPick* gGarageCarPick;
 
 static inline void FreeIconPool(CarIconTable* pool) {
     if (pool) {
@@ -289,7 +291,7 @@ class CarPick : public CarSlotList {
 public:
     CarPick(GarageList* list, s32* color, s32* car, StatPanel* panel, CarUIScreen* ui)
         : CarSlotList(list, color, car, panel, ui) {
-        gGarageCarPick = (u8*)this;
+        gGarageCarPick = this;
     }
     virtual ~CarPick(void) { gGarageCarPick = 0; }
     virtual int Key(int key);
@@ -515,7 +517,7 @@ int ConfirmGarageCar(int) {
     if (GetButtonState(GetLastKeyChannel(), 5) && GetButtonState(GetLastKeyChannel(), 6)) {
         ok = 1;
     }
-    if (ok || ((CarSlotList*)gGarageCarPick)->list->Unlocked(((CarSlotList*)gGarageCarPick)->sel)) {
+    if (ok || gGarageCarPick->list->Unlocked(gGarageCarPick->sel)) {
         return 1;
     }
     SuppressKeySound();
@@ -566,8 +568,8 @@ static inline void ShowCar(CarSlotList* car_list, s32 sel) {
 
 // Picks a random car for the garage and shows it.
 int PickRandomGarageCar(int) {
-    s32 sel = RandomInt(1, ((CarSlotList*)gGarageCarPick)->count - 1);
-    CarSlotList* car_list = (CarSlotList*)gGarageCarPick;
+    s32 sel = RandomInt(1, gGarageCarPick->count - 1);
+    CarSlotList* car_list = gGarageCarPick;
     car_list->sel = sel;
     ShowCar(car_list, SelectedCar(car_list));
     return 0;

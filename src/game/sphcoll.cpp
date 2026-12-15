@@ -418,7 +418,7 @@ public:
 
 extern "C" {
 HitRules* GetGameMode(void);
-f32 GetTreeHitImpulseScale(u8* car);
+f32 GetTreeHitImpulseScale(CarBody* car);
 void DestroyTree(PlayerCtx* tree, int car);
 }
 
@@ -618,13 +618,14 @@ void ResolveShapeContact(CollShape* shape, CollShape* other_shape, const RVec3* 
             }
             if ((fast || other_surface == 0x74) && PSVECDotProduct(&J, &J) >= 10000.0f &&
                 ((CarBody*)pb)->speed > Mph(15.0f) && other_shape->GetData()) {
-                f32 sc = GetTreeHitImpulseScale((u8*)pb);
+                CarBody* car = (CarBody*)pb;
+                f32 sc = GetTreeHitImpulseScale(car);
                 J.x *= sc;
                 J.y *= sc;
                 J.z *= sc;
                 PlayerCtx* ctx = (PlayerCtx*)other_shape->GetData();
                 int was = ctx->Get();
-                DestroyTree(ctx, ((CarBody*)pb)->index);
+                DestroyTree(ctx, car->index);
                 int now = ctx->Get();
                 if (was && !now) {
                     ctx->Set(was);
@@ -2990,7 +2991,7 @@ void OrientedBoxShape::UpdatePosition(void) {
 }
 
 RagdollShape::RagdollShape(const ValMatrix* frame, void* strip, CollVolume* owner, f32 r) : CollShape(frame, owner, 'RAGD', 1.0f, 1.0f) {
-    ((void*&)this->particle_system) = strip;
+    this->particle_system = (PSys*)strip;
     SetRagdollShapeParams(this, r, 0, -1);
 }
 
@@ -3011,7 +3012,7 @@ void RagdollShape::GetBounds(RVec3* lo, RVec3* hi) const {
     MulAdd(&hi->x, &o->pos.x, &e.x, r);
 }
 
-void GetPSysParticles(s32 sys, s32* part_count, RVec3** points, s32* stride);
+void GetPSysParticles(PSys* sys, s32* part_count, RVec3** points, RVec3** old);
 
 static inline f32 DistSq(const RVec3* a, const RVec3* b) {
     RVec3 d;
@@ -3073,7 +3074,7 @@ void RagdollShape::Collide(u8* other) {
             Shift(&x, &c);
             RVec3 at;
             RVec3 push;
-            PushPSysFromBox((PSys*)this->particle_system, &x, HalfExtents((BoxShape*)box), vel, spin, this->first_particle, this->particle_end, &at, &push);
+            PushPSysFromBox(this->particle_system, &x, HalfExtents((BoxShape*)box), vel, spin, this->first_particle, this->particle_end, &at, &push);
             if (PSVECDotProduct(&push, &push) > 10.0f) {
                 ProcessCollisionResponse(other, 0, at, push, RVec3(0.0f, 1.0f, 0.0f), this->surface);
             }
@@ -3095,13 +3096,13 @@ void RagdollShape::Collide(u8* other) {
                 vel = body->vel;
                 spin = body->avel;
             }
-            PushPSysFromBox((PSys*)this->particle_system, ((BoxShape*)other)->vf50(), HalfExtents((BoxShape*)other), vel, spin, 0, -1, 0, 0);
+            PushPSysFromBox(this->particle_system, ((BoxShape*)other)->vf50(), HalfExtents((BoxShape*)other), vel, spin, 0, -1, 0, 0);
         }
     } else if (((CollShape*)other)->type == 'POLY') {
         s32 n = 0;
         RVec3* pts;
-        s32 stride;
-        GetPSysParticles(this->particle_system, &n, &pts, &stride);
+        RVec3* old;
+        GetPSysParticles(this->particle_system, &n, &pts, &old);
         for (int i = 0; i < n; i++) {
             RVec3 hit;
             f32 depth;

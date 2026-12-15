@@ -1,6 +1,7 @@
 // Recent-damage records per car (0x801CEC80-0x801CEFAC): four slots per car that age out, copied
 // into the race's per-player display data. Names are guesses.
 #include "game/common.h"
+#include "game/statepacket.h"
 #include "game/moduletag.h"
 #include "game/carbody.h"
 
@@ -44,33 +45,8 @@ struct DmgCar {
     DmgInfoSlot slots[4];
 };
 
-struct DmgOut {
-    s32 id;      // offset 0x0
-    f32 age;     // offset 0x4
-    f32 damage;      // offset 0x8
-    f32 display_damage;      // offset 0xC
-    f32 amount;  // offset 0x10
-    s32 damage_state;     // offset 0x14
-};
-
-struct DmgPlayer {
-    u8 pad0[0x60];
-    s32 car;  // offset 0x60
-    u8 pad64[0x74 - 0x64];
-    DmgOut out[4];  // offset 0x74
-    u8 padD4[0xE0 - 0xD4];
-};
-
-struct DmgRace {
-    u8 pad0[4];
-    DmgPlayer players[4];  // offset 0x4
-    u8 pad384[0x394 - 0x384];
-    s32 numPlayers;  // offset 0x394
-};
-
 extern "C" {
 RaceCarRec* GetRaceCarRec(int id);
-void FillTrailerDamageEntries(DmgRace* r);
 }
 
 DmgCar* gDamageCarInfo;
@@ -121,13 +97,13 @@ void UpdateDamageSlots(void) {
     }
 }
 
-void FillDamageInfo(DmgRace* race) {
+void FillDamageInfo(StatePacket* race) {
     DmgInfoSlot* slot;
-    DmgOut* out_slot;
-    for (int i = 0; i < race->numPlayers; i++) {
-        DmgPlayer* player = &race->players[i];
-        out_slot = player->out;
-        slot = gDamageCarInfo[player->car].slots;
+    WorldHitInfo* out_slot;
+    for (int i = 0; i < race->nViews; i++) {
+        CarStateOut* player = &race->cars[i];
+        out_slot = player->hits;
+        slot = gDamageCarInfo[player->player].slots;
         for (int j = 0; j < 4; j++, slot++, out_slot++) {
             out_slot->id = slot->id;
             out_slot->age = slot->age;

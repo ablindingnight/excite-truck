@@ -5,12 +5,14 @@
 // the strings.
 // Talks to: carbody (base), joint, rigid, phystask, obstacles.
 #include "game/common.h"
+#include "game/fence.h"
 #include "game/joint.h"
 #include "game/phystask.h"
 #include "game/model.h"
 #include "game/log.h"
 #include "game/vecmul.h"
 #include "game/moduletag.h"
+#include "game/statepacket.h"
 #include "game/red.h"
 #include "game/raceopts.h"
 #include <revolution/MTX/vec.h>
@@ -153,69 +155,40 @@ void ResetTrailer(int slot) {
     MarkCarPlacementTime(t);
 }
 
-// Same packed 0x18-byte damage-output layout used by the exact caller in dmginfo.cpp.
-// Names/ownership are provisional; the first record is replaced by the trailer's state.
-struct TrailerDamageOut {
-    s32 id;
-    f32 age;
-    f32 damage;
-    f32 display_damage;
-    f32 amount;
-    s32 damage_state;
-};
-
 // PROVISIONAL: accessor name/ownership for the real attachment input.
 static inline f32 TrailerAttachmentValue(const CarBody& body) {
     return body.display_damage;
 }
 
-// Per-player packet row (0xE0), matching the exact dmginfo caller's DmgPlayer layout.
-struct TrailerEntry {
-    u8 pad0[0x60];
-    s32 trailer;        // offset 0x60: player car index used to select its trailer (name provisional)
-    u8 pad64[0x74 - 0x64];
-    TrailerDamageOut damage[4];  // offset 0x74; exact caller writes all four records
-    u8 padD4[0xE0 - 0xD4];
-
-};
-
-struct TrailerEntries {
-    u8 pad0[0x4];
-    TrailerEntry entries[4];  // offset 0x4
-    u8 pad384[0x394 - 0x384];
-    s32 count;             // offset 0x394
-};
-
-// The packet's four damage records are one array, as in the exact dmginfo caller.
-void FillTrailerDamageEntries(TrailerEntries* damage_entries) {
+void FillTrailerDamageEntries(StatePacket* damage_entries) {
     Trailer* t;
     s32 id;
-    TrailerEntry* e;
-    TrailerDamageOut* out;
+    CarStateOut* e;
+    WorldHitInfo* out;
     int i;
     int j;
     if (GetPhysicsRaceOpts()->type & 0x400) {
-        e = damage_entries->entries;
-        for (i = 0; i < damage_entries->count; e++, i++) {
-            if (e->trailer >= 0 && e->trailer < gTrailerCount) {
-                t = gTrailers[e->trailer];
+        e = damage_entries->cars;
+        for (i = 0; i < damage_entries->nViews; e++, i++) {
+            if (e->player >= 0 && e->player < gTrailerCount) {
+                t = gTrailers[e->player];
             } else {
                 t = 0;
             }
             if (t) {
                 id = t->index;
-                out = e->damage;
+                out = e->hits;
                 for (j = 0; j < 4; ++j, ++out) {
                     if (out->id == id) {
                         out->id = -1;
                     }
                 }
-                e->damage[0].id = id;
-                e->damage[0].age = 0.5f;
-                e->damage[0].damage = t->damage;
-                e->damage[0].display_damage = TrailerAttachmentValue(*t);
-                e->damage[0].amount = e->damage[0].damage - e->damage[0].display_damage;
-                e->damage[0].damage_state = t->damage_state;
+                e->hits[0].id = id;
+                e->hits[0].age = 0.5f;
+                e->hits[0].damage = t->damage;
+                e->hits[0].display_damage = TrailerAttachmentValue(*t);
+                e->hits[0].amount = e->hits[0].damage - e->hits[0].display_damage;
+                e->hits[0].damage_state = t->damage_state;
             }
         }
     }
@@ -250,16 +223,6 @@ void Trailer::Reset(void) {
     CarBody::Reset();
     Reglue();
 }
-
-// Line message: the two hitch points.
-struct HitchMsg {
-    s32 a0;     // offset 0x0
-    s32 car;    // offset 0x4
-    s32 a8;     // offset 0x8
-    RVec3 from;  // offset 0xC
-    RVec3 to;    // offset 0x18
-    u8 pad24[0x54 - 0x24];
-};
 
 // inline: only the vtable refers to it, so it is generated after the table (retail's "regluing" string follows
 // __vt__7Trailer; FACTS 2026-11-16 deferred functions).
@@ -317,13 +280,13 @@ inline void Trailer::Update(void) {
         b.x += c->world.pos.x;
         b.y += c->world.pos.y;
         b.z += c->world.pos.z;
-        HitchMsg m;
-        m.a0 = 1;
-        m.car = car->index;
-        m.a8 = 2;
-        m.from = a;
-        m.to = b;
-        AppendPhysMsg(6, &m, 0x54);
+        Fence m;
+        m.type = 1;
+        m.id = car->index;
+        m.count = 2;
+        m.posts[0] = a;
+        m.posts[1] = b;
+        AppendPhysMsg(6, &m, sizeof(m));
         ClearCarStuck(this);
         ClearCarStuck(car);
     }

@@ -542,7 +542,7 @@ typedef struct BinkIO8011 {
     void (*setInfo)(struct BinkIO8011 *io, void *buf, u32 size, u32 filesize, u32 simulate);   // 0x0C
     u32 (*idle)(struct BinkIO8011 *io);                                                         // 0x10
     void (*close)(struct BinkIO8011 *io);                                                       // 0x14
-    void *bg_control;                                                                                // 0x18
+    s32 (*bg_control)(void*, s32);                                                                                // 0x18
     void *bink;                                                                                 // 0x1C
     volatile u32 readError;       // 0x20
     volatile u32 doingRead;       // 0x24

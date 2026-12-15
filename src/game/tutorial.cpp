@@ -155,7 +155,7 @@ struct TCar {
     u8 pad14[0x18 - 0x14];
     ValVec3 fwd;  // offset 0x18
     u8 pad24[0x30 - 0x24];
-    ValVec3 vel;  // offset 0x30
+    ValVec3 placement_velocity;  // offset 0x30 (CarPlace velocity)
     ValMatrix frame;  // offset 0x3C (origin = position, 0x60)
     u8 pad6C[0x118 - 0x6C];
     ValVec3 linear_velocity;  // offset 0x118
@@ -1720,9 +1720,9 @@ inline int ChallengeBase::Query(void* carp, int idx, int c) {
             PlaceCarOnGround((TCar*)carp, &pos, &dir);
             spd = Mph(place->GetFloat("speed", 0.0f));
             TCar* car = (TCar*)carp;
-            car->vel.x = car->fwd.x * spd;
-            car->vel.y = car->fwd.y * spd;
-            car->vel.z = car->fwd.z * spd;
+            car->placement_velocity.x = car->fwd.x * spd;
+            car->placement_velocity.y = car->fwd.y * spd;
+            car->placement_velocity.z = car->fwd.z * spd;
             speed[idx] = spd;
             return 1;
         }

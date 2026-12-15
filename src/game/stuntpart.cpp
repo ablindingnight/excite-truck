@@ -193,7 +193,7 @@ struct StuntSparkEv {
 
 StuntEmitters* gStuntEmittersPtr;
 StuntPart* gStuntParts;
-bool gStuntForceFogHeight;
+bool gStuntForceTurboFog;
 u8 gSavedStuntFogEnabled;
 SavedFog gSavedStuntFog;
 
@@ -398,7 +398,7 @@ void UpdateStuntReentry(StuntPart* stunt_part, const EfxCar* car, f32 dt) {
         RVec3 pos = CarEllipsePoint(car, ang, hx, hz);
         TAddS(&pos, &pos, &car->m.rot.y, EfxRandomFloat(0.0f, 2.0f * hy));
         ValVec3 vel = car->vel;
-        if (car->height >= 1.5f - __float_epsilon[0]) {
+        if (car->turbo_time_left >= 1.5f - __float_epsilon[0]) {
             EmitCopySpin(gStuntEmittersPtr->e0, pos, vel, 1.0f);
         }
     }
@@ -493,7 +493,7 @@ void InitializeStuntEffects(void) {
     RegisterEventHandler(HandleStuntPowerEvent, 15);
     RegisterEventHandler(StuntReentryHandler, 16);
     RegisterEventHandler(HandleStuntSparkEvent, 17);
-    gStuntForceFogHeight = GetWorldRaceOpts()->type == kEventCrush;
+    gStuntForceTurboFog = GetWorldRaceOpts()->type == kEventCrush;
 }
 
 }  // extern "C"
@@ -503,7 +503,7 @@ StuntPart::StuntPart(void) {}
 extern "C" {
 
 void FreeStuntParts(void) {
-    gStuntForceFogHeight = 0;
+    gStuntForceTurboFog = 0;
     EventUnInstallHandler(HandleStuntPowerEvent);
     EventUnInstallHandler(StuntReentryHandler);
     EventUnInstallHandler(HandleStuntSparkEvent);
@@ -564,7 +564,7 @@ void ApplyStuntFog(int idx) {
     u8 g;
     f32 z;
     u8 r;
-    f32 h;
+    f32 turbo_left;
     f32 dt;
     int on;
     StuntPart* p;
@@ -581,9 +581,9 @@ void ApplyStuntFog(int idx) {
         b = RandomIntInRange(0, 240, 255);
         p->fogColor = ARGB(0xFF, b, g, r);
     }
-    h = car->height;
-    if (gStuntForceFogHeight) {
-        h = 10.0f;
+    turbo_left = car->turbo_time_left;
+    if (gStuntForceTurboFog) {
+        turbo_left = 10.0f;
     }
     if (p->fogT > 0.5f) {
         p->fogT = EfxRandomFloat(0.2f, 0.3f);
@@ -594,10 +594,10 @@ void ApplyStuntFog(int idx) {
     if (!NearZero(dt)) {
         jump = 500.0f * (int)EfxRandomFloat(0.0f, 1.0f);
     }
-    low = h < 3.0f;
+    low = turbo_left < 3.0f;
     on = 1;
     if (low) {
-        up = (f32)fmod(h, 0.5) > 0.25f;
+        up = (f32)fmod(turbo_left, 0.5) > 0.25f;
         if (!up) {
             on = 0;
         }
@@ -658,7 +658,7 @@ void DrawMenuParticles(void) { DrawParticleSystems(0); }
 void UpdateMenuStuntFloorEffect(f32* t, f32* out, u32* color, f32 dt) {
     *color = (ARGB(0xFF, RandomIntInRange(0, 240, 255), RandomIntInRange(0, 250, 255), RandomIntInRange(0, 140, 255)));
     f32 h = 10.0f;
-    if (gStuntForceFogHeight) {
+    if (gStuntForceTurboFog) {
         h = 10.0f;
     }
     if (*t > 0.5f) {

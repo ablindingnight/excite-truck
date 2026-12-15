@@ -17,19 +17,12 @@ struct PartSys;
 #include "game/moduletag.h"
 #include "game/plainvec.h"
 #include "game/rvec.h"
+#include "game/partemit.h"
 #include <revolution/MTX/vec.h>
 #include "game/strcopy.h"
 #include "game/mathutil.h"
 
 void* operator new[](size_t size, const char* tag);
-
-// What an emitter fires from: position, velocity, a sound/slot handle and the emitter id.
-struct Spawn {
-    RVec3 pos;   // offset 0x0
-    RVec3 vel;   // offset 0xC
-    s16 slot;   // offset 0x18
-    s32 id;     // offset 0x1C
-};
 
 class Chunks {
 public:

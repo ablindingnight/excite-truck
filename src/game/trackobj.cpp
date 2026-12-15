@@ -373,8 +373,8 @@ struct EWState {
 
 extern "C" {
 int DecodeBase64String(void* out, int size, const char* text);
-void* LoadModelInfo(const char* model);
-void ReleaseModelInfo(void* model);
+ModelInfo* LoadModelInfo(const char* model);
+void ReleaseModelInfo(ModelInfo* model);
 void DrawModelMasked(void* model, const ValMatrix* mtx, int a, int mode);
 void DrawModelShadowVolume(void* model, const ValMatrix* frame, int a, f32 alpha);
 void OnObjectPlaced(ObjDesc* d, PlacedObj* o);
@@ -533,7 +533,7 @@ extern "C" {
 
 void CalculateDropHeight(ValueNode* node, ObjDesc* object_desc) {
     if (object_desc->model[0]) {
-        ModelInfo* info = (ModelInfo*)LoadModelInfo(object_desc->model);
+        ModelInfo* info = LoadModelInfo(object_desc->model);
         object_desc->drop = 0.0254f + -info->box[2];
         ReleaseModelInfo(info);
     } else {
@@ -768,8 +768,9 @@ static inline void ReadShape(ObstacleDesc* obstacle_desc, ValueNode* node) {
         }
         break;
     case kObstBarrier: {
-        u8* m = (u8*)LoadModelInfo(node->GetValue("model"));
-        memcpy(&obstacle_desc->shape, m + 0x2C, 0x1C);
+        ModelInfo* m = LoadModelInfo(node->GetValue("model"));
+        // Copy the box and the following word, then replace that word with the barrier adjustment.
+        memcpy(&obstacle_desc->shape, m->box, 0x1C);
         obstacle_desc->shape.f[6] = node->GetFloat("front_top_z_adjust", 0.0f);
         ReleaseModelInfo(m);
         break;
@@ -1443,8 +1444,9 @@ void ParseObstacleShapeData(ObstacleDesc* obstacle_desc, ValueNode* node) {
         }
         break;
     case kObstBarrier: {
-        u8* m = (u8*)LoadModelInfo(node->GetValue("model"));
-        memcpy(&obstacle_desc->shape, m + 0x2C, 0x1C);
+        ModelInfo* m = LoadModelInfo(node->GetValue("model"));
+        // Copy the box and the following word, then replace that word with the barrier adjustment.
+        memcpy(&obstacle_desc->shape, m->box, 0x1C);
         obstacle_desc->shape.f[6] = node->GetFloat("front_top_z_adjust", 0.0f);
         ReleaseModelInfo(m);
         break;

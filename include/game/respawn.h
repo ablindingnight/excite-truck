@@ -3,12 +3,14 @@
 
 #include "game/rmtx.h"
 
+struct IdealPoint;
+
 // Where a car is put (placecar.cpp): its frame, velocity and line-hint node (-1 = find one). The place-only
 // functions (PlaceCarOnGround, CalculateCarPositionAndDirection, PlaceCarAtTeleport, ...) fill just this part.
 struct CarPlace {  /* Helper name unproven */
     ValMatrix place;       // offset 0x0
     ValVec3 vel;      // offset 0x30
-    s32 line_start_point;        // offset 0x3C
+    IdealPoint* line_start_point;        // offset 0x3C
     s16 hint;         // offset 0x40
 };
 

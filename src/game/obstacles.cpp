@@ -5,6 +5,7 @@
 #include "game/rigid.h"
 #include "game/vecmul.h"
 #include "game/common.h"
+#include "game/fence.h"
 
 #include "game/phystask.h"
 #include "game/valtable.h"
@@ -908,13 +909,6 @@ struct FenceVert {
     f32 collision_radius;     // offset 0x10
 };
 
-struct FenceEdge {
-    s32 a;      // offset 0x0
-    s32 b;      // offset 0x4
-    f32 extra;  // offset 0x8
-    f32 stiff;  // offset 0xC: negative = slack
-};
-
 struct FencePin {
     s32 idx;       // offset 0x0
     ValMatrix* mtx;     // offset 0x4
@@ -923,7 +917,7 @@ struct FencePin {
 
 extern "C" {
 void SetRagdollShapeParams(u8* ragdoll, f32 r, u32 a, u32 b);
-void InitPSys(s32 sys, int vertex_count, FenceVert* vertices, int edge_count, FenceEdge* edges, int pin_count, FencePin* pins);
+void InitPSys(s32 sys, int vertex_count, FenceVert* vertices, int edge_count, PEdgeDesc* edges, int pin_count, FencePin* pins);
 
 // Once the last fence pole of the course has registered, builds the rope cloth that joins them: one particle
 // pinned at each pole top, four free particles strung between neighbouring bound poles (slack sticks), and the
@@ -934,7 +928,7 @@ void FencePole::Reset(void) {
     Obstacle::Reset();
     if (index == gFencePoleCount - 1 && gFenceRopeSystem) {
         FenceVert verts[320];
-        FenceEdge edges[320];
+        PEdgeDesc edges[320];
         FencePin pins[64];
         int nv = 0;
         int ne = 0;
@@ -963,7 +957,7 @@ void FencePole::Reset(void) {
                         v->mass = 1.0f;
                         v->collision_radius = 1.0f;
                     }
-                    FenceEdge* e = &edges[ne++];
+                    PEdgeDesc* e = &edges[ne++];
                     e->a = nv;
                     e->b = nv - 1;
                     e->extra = 0.0f;
@@ -1048,20 +1042,11 @@ void FencePole::FillDrawState(u8* buf) {
 
 extern "C" {
 
-// Fence span update sent to the renderer: the posts between two linked fence posts.
-struct FenceMsg {
-    s32 kind;         // offset 0x0
-    s32 post;         // offset 0x4
-    s32 count;        // offset 0x8
-    RVec3 pts[6];     // offset 0xC
-};
-
-
 // Samples the fence rope and sends each linked post pair its span of points.
 void SampleFenceRopePoints(void) {
     if (gFenceRopeSystem) {
         RVec3 out[0x13C];
-        FenceMsg m;
+        Fence m;
         s32 n = 0x13C;
         StepPSysAndGetPoints((PSys*)gFenceRopeSystem, out, &n, RVec3(0.0f, -10000.0f, 0.0f), RVec3(0.0f, 1.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));
         for (int i = 0; i < gFencePoleCount; i++) {
@@ -1072,13 +1057,13 @@ void SampleFenceRopePoints(void) {
             if (next) {
                 int first = next->ropeIndex;
                 int last = post->ropeIndex;
-                m.kind = 0;
-                m.post = i;
+                m.type = 0;
+                m.id = i;
                 m.count = last - first + 1;
                 for (int k = 0; k < m.count; k++) {
-                    m.pts[k] = out[first + k];
+                    m.posts[k] = out[first + k];
                 }
-                AppendPhysMsg(6, &m, 0x54);
+                AppendPhysMsg(6, &m, sizeof(m));
             }
         }
     }

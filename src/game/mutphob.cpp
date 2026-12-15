@@ -7,6 +7,7 @@
 // The oldest chunk is reused when the pool is full. Talks to: rigid, collvol, sphcoll, surftype, eve.
 #include <string.h>
 #include "game/common.h"
+#include "game/partemit.h"
 #include "game/phystask.h"
 #include "game/surftype.h"
 #include "game/valtable.h"
@@ -41,13 +42,6 @@ struct RPacket;
 struct BodyDesc;
 class CollVolume;
 
-
-struct HitMsg {
-    RVec3 pos;   // offset 0x0
-    RVec3 vel;   // offset 0xC
-    s16 surf;    // offset 0x18
-    s32 effect;  // offset 0x1C
-};
 
 enum {
     MP_SPHERE,
@@ -297,12 +291,12 @@ void MutPhob::OnHit(const RVec3* f, const RVec3* at, int hit_kind, void* c) {
     RigidBody::OnHit(f, at, hit_kind, c);
     RigidBody* o = (RigidBody*)c;
     if (effect > 0 && o) {
-        HitMsg m;
+        Spawn m;
         m.pos = *at;
         m.vel = o->vel;
-        m.surf = o->hint[0];
-        m.effect = effect;
-        AppendPhysMsg(10, &m, 0x20);
+        m.slot = o->hint[0];
+        m.id = effect;
+        AppendPhysMsg(10, &m, sizeof(m));
     }
     if (kind == MP_HINGED && car != o && o && IsCar(o)) {
         car = o;

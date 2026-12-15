@@ -9,6 +9,7 @@ extern "C" {
 
 void DrawLineSegment(const ValVec3* a, const ValVec3* b, u32 color, f32 width);
 void DrawDebugSphere(const ValVec3* pos, f32 radius, u32);
+void DrawAxisIndicator(const ValMatrix* frame, f32 length, f32 width);
 
 #ifdef __cplusplus
 }

@@ -77,13 +77,6 @@ struct DVertDesc {
     f32 collision_radius;    // offset 0x10
 };
 
-struct DEdgeDesc {
-    s32 a;      // offset 0x0
-    s32 b;      // offset 0x4
-    f32 extra;  // offset 0x8
-    f32 stiff;  // offset 0xC: negative = slack
-};
-
 struct DPinDesc {
     s32 idx;           // offset 0x0
     const ValMatrix* mtx;   // offset 0x4
@@ -120,7 +113,7 @@ void CopyBoneSet(u8* skel, DBone* out, int* n);
 void GetJointPosition(ValVec3* out, u8* helper);
 void GetJointMatrix(ValMatrix* out, u8* helper);
 u8* CreatePSysObj(int nPart, int nStick, int nAnchor);
-void InitPSys(u8* sys, int nv, const DVertDesc* v, int ne, const DEdgeDesc* e, int np, const DPinDesc* p);
+void InitPSys(u8* sys, int nv, const DVertDesc* v, int ne, const PEdgeDesc* e, int np, const DPinDesc* p);
 }
 void* operator new(size_t size, const char* name);
 
@@ -237,7 +230,7 @@ DriverModel* CreateFullBodyDriverModel(const char* name, u8* skel, u8* opt) {
         DVertDesc(rfoot, 1.0f, 1.0f),
         DVertDesc(pelvis, 1.0f, 1.0f),
     };
-    DEdgeDesc edges[6] = {
+    PEdgeDesc edges[6] = {
         {0, 1, 0.0f, 0.0f}, {1, 2, 0.0f, 0.0f}, {3, 4, 0.0f, 0.0f},
         {4, 5, 0.0f, 0.0f}, {1, 6, -0.5f, 0.1f}, {4, 6, -0.5f, 0.1f},
     };
@@ -310,7 +303,7 @@ DriverModel* CreateDriverModel(const char* name, u8* skel, u8* opt) {
         DVertDesc(right_hand, 1.0f, 1.0f),
         DVertDesc(chest, 1.0f, 1.0f),
     };
-    DEdgeDesc edges[6] = {
+    PEdgeDesc edges[6] = {
         {0, 1, 0.0f, 0.0f}, {1, 2, 0.0f, 0.0f}, {3, 4, 0.0f, 0.0f},
         {4, 5, 0.0f, 0.0f}, {1, 6, -0.5f, 0.1f}, {4, 6, -0.5f, 0.1f},
     };

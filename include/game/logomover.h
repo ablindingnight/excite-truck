@@ -54,7 +54,7 @@ struct LogoMotion {
     f32 rate;      // offset 0x38
     f32 t;         // offset 0x3C
     s32 ease;      // offset 0x40: 1 = quadratic, 2 = smooth, else linear
-    u8 hide_when_done;        // offset 0x44
+    bool hide_when_done;        // offset 0x44
     s32 jumpX;     // offset 0x48
     s32 jumpY;     // offset 0x4C
     u8 jumpOn;     // offset 0x50

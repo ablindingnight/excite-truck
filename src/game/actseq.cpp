@@ -8,6 +8,7 @@
 // Talks to: phystask (runs inside the physics tick), mgroup (morphs), crushmaster, sound, valtable.
 #include <string.h>
 #include "game/common.h"
+#include "game/partemit.h"
 #include "game/phystask.h"
 #include "game/random.h"
 #include "game/mem.h"
@@ -574,14 +575,6 @@ extern "C" {
 void AddRaceListener(IPickupListener* l);
 void RemoveRaceListener(IPickupListener* l);
 }
-
-// A collision message: where, how fast, the surface and the effect to play.
-struct HitMsg {
-    ValV3 pos;     // offset 0x0
-    ValV3 vel;     // offset 0xC
-    s16 surf;    // offset 0x18
-    s32 effect;  // offset 0x1C
-};
 
 struct ObstacleEffect {
     s32 id;     // offset 0x0
@@ -1448,18 +1441,18 @@ void Obstacle_ASE::Update(void) {
 
 void Obstacle_ASE::Hit(Body* body, const ValV3* pos) {
     if (effects.count > 0 && Matches(body)) {
-        HitMsg message;
+        Spawn message;
         message.pos = *pos;
         message.vel = *(ValV3*)body->Vel();
-        message.surf = body->Surface();
+        message.slot = body->Surface();
         f32 speed_sq = PSVECDotProduct(&message.vel, &message.vel);
         for (int i = 0; i < effects.count; i++) {
             ObstacleEffect* e = &effects.data[i];
             if (speed_sq < e->minV2) {
                 return;
             }
-            message.effect = e->id;
-            AppendPhysMsg(10, &message, 0x20);
+            message.id = e->id;
+            AppendPhysMsg(10, &message, sizeof(message));
         }
     }
 }
@@ -1575,12 +1568,12 @@ int TrackEffect_ASE::Begin(int reverse) {
 void TrackEffect_ASE::Update(void) {
     int elapsed = gPhysicsFrame - (startFrame + delay);
     if (state == 2 && elapsed > 0) {
-        HitMsg message;
+        Spawn message;
         message.pos = loc;
         message.vel = v;
-        ResetGroundHint(&message.surf);
-        message.effect = effectId;
-        AppendPhysMsg(10, &message, 0x20);
+        ResetGroundHint(&message.slot);
+        message.id = effectId;
+        AppendPhysMsg(10, &message, sizeof(message));
         if (elapsed >= length) {
             state = 3;
         }

@@ -57,7 +57,6 @@ void LoadTimerInit(void);
 extern "C" {
 
 
-void GetCurrentDate(void* time);
 void SeedRandomGenerator(int id, u32 seed_hi, u32 seed_lo);
 int PlayMovieFile(const char* movie);
 
@@ -120,14 +119,6 @@ void GameDoEve(int eve, int track);
 extern u32 gGameFlags;
 extern u8 gInterludeOption;
 
-struct GameTime {
-    u32 unk0;
-    u16 a;  // offset 0x4
-    u16 b;  // offset 0x6
-    u16 c;  // offset 0x8
-    u16 d;  // offset 0xA
-    u8 unkC[0xC];
-};
 
 int gInitialVideoMode = 2;
 const char* gLanguageResPlaceholder = "winky";
@@ -139,10 +130,10 @@ void PlayAttractMovie(void) {
         "backsiz.pss", "boatsiz.pss", "bussiz.pss",   "campsiz.pss", "chainsiz.pss",
         "compsiz.pss", "derbbasz.pss", "derbstsz.pss", "flagsiz.pss", "soccsiz.pss",
     };
-    GameTime t;
+    KDate t;
 
     GetCurrentDate(&t);
-    SeedRandomGenerator(6, (t.c << 8) & (t.d ^ t.b * 3600), (t.d << 8) & (t.c * 60 ^ t.a * 43200));
+    SeedRandomGenerator(6, (t.min << 8) & (t.sec ^ t.hour * 3600), (t.sec << 8) & (t.min * 60 ^ t.day * 43200));
     int idx = RandomInt(6, 10);
     if (PlayMovieFile("logos.pss")) {
         PlayMovieFile(movies[idx]);
