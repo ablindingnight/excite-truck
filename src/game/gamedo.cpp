@@ -84,7 +84,7 @@ int SelectVehicleAndColor(s32* vehicle, u32* color, int a, SessionScreen* screen
 void LeagueClearPlayer(int slot);
 void AssignPlayerDriver(s32 id, int slot);
 void fn_8023B5E0(void);
-void SetEventRefFromId(s32* event, s32 index);
+void SetEventRefFromId(RaceOpts* opts, s32 index);
 extern u8 gUseSoloRace;
 }
 
@@ -315,7 +315,7 @@ void SetRaceTrackFromEvent(RaceSetup* setup, int track, int eve) {
     } else {
         SafeStrCopy(setup->track, track_info->name, sizeof(setup->track));
     }
-    SetEventRefFromId(&setup->opts.event, event_info->id);
+    SetEventRefFromId(&setup->opts, event_info->id);
 }
 
 }  // extern "C"

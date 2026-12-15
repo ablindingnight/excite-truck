@@ -403,7 +403,7 @@ void FreeWheelMods(void);
 void CalculateBillboardFrame(ValMatrix* billboard_frame);
 void LoadEnvironmentMaps(int a);
 void FreeEnvMaps(void);
-void UpdateEnvMaps(const ValMatrix* f, const Vec* position, int a);
+void UpdateEnvMaps(const ValMatrix* cam, const ValVec3* position, int objects);
 void ShutdownMinWorld(void);
 void CreateMinWorldCar(void);
 void ReleaseMinWorld(void);
@@ -1080,7 +1080,7 @@ void CarUIScreen::Update(int x, int y, int w, int h, f32 dt) {
 }
 
 void CarUIScreen::SetupCamera(void) {
-    Vec t;
+    ValVec3 t;
     t.x = 0.0f;
     t.y = 0.0f;
     t.z = 0.0f;

@@ -619,19 +619,6 @@ public:
     s16 flags;        // offset 0x38
 };
 
-// The animation slot of a wheel: the frame plus the car and wheel it belongs to.
-// Unit-local (port ODR: other units define a different WheelSlot).
-namespace {
-struct WheelSlot {
-    ValMatrix frame;  // offset 0x0
-    s16 flags;        // offset 0x30
-    s32 car;          // offset 0x34
-    s32 index;        // offset 0x38
-    f32 f3C;          // offset 0x3C
-    u8 attached;      // offset 0x40
-};
-}  // namespace
-
 class WheelAnim : public AnimObj {
 public:
     WheelAnim(const char* name);
@@ -639,13 +626,13 @@ public:
     virtual void Draw(void);
     virtual void DrawShadow(void);
     virtual void Set(const AnimSlot* anim_slot);
-    WheelSlot slot;  // offset 0x3C
+    WheelPose slot;  // offset 0x3C
     WheelMod* wheel;    // offset 0x80
 };
 
 WheelAnim::WheelAnim(const char* name) {
     Bind(name);
-    memset(&slot, 0, sizeof(WheelSlot));
+    memset(&slot, 0, sizeof(WheelPose));
     wheel = 0;
     RegisterShadowCaster(this);
 }
@@ -666,8 +653,8 @@ void WheelAnim::DrawShadow(void) {
 
 void WheelAnim::Set(const AnimSlot* anim_slot) {
     AnimObj::Set(anim_slot);
-    slot = *(const WheelSlot*)anim_slot;
-    if (slot.attached) {
+    slot = *(const WheelPose*)anim_slot;
+    if (slot.live) {
         wheel = GetWheelMod(slot.car, slot.index);
     } else {
         wheel = 0;

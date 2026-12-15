@@ -29,7 +29,7 @@
 #include "game/cartypes.h"
 
 extern "C" {
-s32 GetEventLaps(const void* race);                // laps
+s32 GetEventLaps(const RaceOpts* race);                // laps
 }  // extern "C"
 extern "C" {
 int IsCarRacing(int id);
@@ -73,11 +73,6 @@ public:
     virtual void vf14(void);
     virtual IdealFollower* TrackPos(void);  // 0x18 (DeityCar::Ideal)
     virtual CarPhysics* Physics(void);    // 0x1C
-};
-
-struct RaceExtra {
-    u8 pad0[0x4];
-    s32 type;  // offset 0x4
 };
 
 extern "C" {
@@ -238,7 +233,7 @@ static inline f32 OscValue(const Osc* oscillator) {
 
 extern "C" {
 
-f32 GetOrbitRaceLength(const void* race) {
+f32 GetOrbitRaceLength(const RaceOpts* race) {
     f32 len = GetCenterLineLength();
     return len * GetEventLaps(race);
 }
@@ -393,7 +388,7 @@ void LogSpeedFactorDebugInfo(void) {
 
 void* gOrbitBoostBounds;  // boost bounds
 
-void InitializeOrbitParameters(int n, const CarDef* cars, const RaceExtra* race) {
+void InitializeOrbitParameters(int n, const CarDef* cars, const RaceOpts* race) {
     gOrbitRaceLength = GetOrbitRaceLength(race);
     LoadOrbitTable();
     gOrbitConfigParams.maxSf = GetEvent(GetPhysicsRaceOpts()->event)->node->GetFloat("orbit_max_sf", gOrbitConfigParams.maxSf);

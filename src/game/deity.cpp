@@ -171,7 +171,7 @@ void MarkCarPlacementTime(DCar* car);
 void RestoreCarDamage(DCar* car);
 void SetCarLink(DCar* car, int mode);
 s32* GetPhysicsSeed(void);  // physics.cpp: the race seed
-int GetEventLaps(EventDesc* r);
+s32 GetEventLaps(const RaceOpts* race);
 DMaster* GetGameMode(void);
 DAI* CreateSubTaskManager(int a);
 void AddTuneSwitch(const char* key, u8* out);

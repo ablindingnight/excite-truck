@@ -272,10 +272,10 @@ void fn_8013B490_cmd(const char* arg) {
 
 #include "game/aigrid.h"
 
-void SetDroneSpeedSettings(AIGrid* grid, void*) {
+void SetDroneSpeedSettings(const RaceCars* grid, const RaceSetup*) {
     s32 cars[8];
     for (int i = 0; i < grid->count; i++) {
-        cars[i] = grid->cars[i].driver;
+        cars[i] = grid->defs[i].driver;
     }
     InitializeSkillOverrides(0, cars);
     gDroneSpeed = 1.0f;

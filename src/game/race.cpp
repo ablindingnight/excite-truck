@@ -8,6 +8,7 @@
 #include "game/common.h"
 #include "game/eve.h"
 #include "game/race.h"
+#include "game/raceopts.h"
 #include "game/valtable.h"
 #include "game/log.h"
 #include "game/moduletag.h"
@@ -42,14 +43,6 @@ struct TrackList {
     ValueTable* table;       // offset 0x1E4
 };
 }  // namespace
-
-struct Unk_8000822C {
-    s32 id;     // offset 0x0
-    s32 event_type;   // offset 0x4
-    s32 unk8;   // offset 0x8
-    s32 unkC;   // offset 0xC
-    u32 flags;  // offset 0x10
-};
 
 TrackList gTrackListData;
 
@@ -178,27 +171,27 @@ const char* GetTrackEnviron(const char* name) {
     return gTrackListData.entries[FindTrack(name)].environment;
 }
 
-extern "C" s32 GetEventLaps(Unk_8000822C* obj) {
+extern "C" s32 GetEventLaps(const RaceOpts* obj) {
     if ((obj->flags & 1) == 0) {
-        return GetEvent(obj->id)->laps;
+        return GetEvent(obj->event)->laps;
     } else {
         return 200;
     }
 }
 
-extern "C" void ClearEventRef(Unk_8000822C* obj) {
-    obj->id = -1;
-    obj->event_type = 0;
+extern "C" void ClearEventRef(RaceOpts* obj) {
+    obj->event = -1;
+    obj->type = 0;
     obj->flags = 0;
-    obj->unkC = 0;
-    obj->unk8 = 0;
+    obj->level = 0;
+    obj->difficulty = 0;
 }
 
-extern "C" void SetEventRefFromId(Unk_8000822C* obj, s32 id) {
+extern "C" void SetEventRefFromId(RaceOpts* obj, s32 id) {
     ClearEventRef(obj);
     EventInfo* src = GetEvent(id);
-    obj->id = src->id;
-    obj->event_type = src->type;
+    obj->event = src->id;
+    obj->type = src->type;
 }
 
 // Twelve separate statics, not an array: MWCC then pools their .bss addresses off one base

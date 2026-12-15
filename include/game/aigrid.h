@@ -4,11 +4,7 @@
 #include "game/common.h"
 #include "game/racesetup.h"
 
-// The starting grid the AI races from: up to eight car definitions and the count (aidriver's race record holds one;
-// aiskill reads each car's driver). Names are guesses.
-struct AIGrid {
-    CarDef cars[8];  // offset 0x0
-    s32 count;       // offset 0x3C0
-};
+// The starting grid is the car list in the race setup.
+extern "C" void SetDroneSpeedSettings(const RaceCars* grid, const RaceSetup* race);
 
 #endif

@@ -92,9 +92,6 @@ void* operator new(size_t size, const char* tag);
 #include "game/strcopy.h"
 #include "game/mathutil.h"
 
-ConfigRoot* GetRaceEventInfo(void);
-
-
 extern "C" GameSound* CreateSound2D(const char* name, int a);
 
 
@@ -600,7 +597,7 @@ inline CrushMaster::~CrushMaster(void) {
 // Helper name unproven: a table of the config file by (hashed) name.
 static inline ValueNode* FindTable(const char* name) {
     const char* key = (const char*)GetDifficultyTuningString(name);
-    return GetRaceEventInfo()->vals->FindChild(key);
+    return GetRaceEventInfo()->node->FindChild(key);
 }
 
 // Inline boundary supported by MWCC inline size budget: Init returns 513 against 512 and expands on pass 7.
@@ -642,7 +639,7 @@ inline void CrushMaster::LoadOverlays(void) {
     gCrushTuningValues.killSpeed = node->GetFloat("killfactor_speed", 0.2f);
     spawns.count = 0;
     {
-        ValueNode* spawn_node = GetRaceEventInfo()->vals->FindChild("spawns");
+        ValueNode* spawn_node = GetRaceEventInfo()->node->FindChild("spawns");
         if (spawn_node) {
             int k;
             for (k = 0;; k++) {

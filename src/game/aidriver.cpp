@@ -15,7 +15,7 @@
 #include "game/moduletag.h"
 #include "game/units.h"
 #include "game/buildquery.h"
-#include "game/racesetup.h"
+#include "game/aigrid.h"
 #include "game/proxer.h"
 #include "game/gamemode.h"
 #include "game/raceopts.h"
@@ -23,11 +23,10 @@
 #include "game/springcar.h"
 
 extern "C" {
-void SetDroneSpeedSettings(void* grid, void* race);
 void CreateProxer(s32 count);
 void AiWidthBeginRace(int* p);
 void CalculateCatchupValues(s32 count);
-void InitializeOrbitParameters(s32 count, void* cars, void* extra);
+void InitializeOrbitParameters(int count, const CarDef* cars, const RaceOpts* race);
 void OnAiGridSetup(int n);
 void AiObstaclesBeginRace(void);
 void LoadGradeSchedule(void);
@@ -56,14 +55,6 @@ void SetCarSteering(void* car, f32 steer);
 class IDriver;
 extern "C" GameMode* GetGameMode(void);
 void* operator new(size_t size, const char* tag);
-
-#include "game/aigrid.h"
-
-struct AIRace {
-    u8 pad0[0x20];
-    AIGrid grid;   // offset 0x20
-    u8 extra[4];   // offset 0x3E4
-};
 
 struct AICarInfo {
     AICarInfo(s32 i);
@@ -159,11 +150,11 @@ static inline f32 DefaultGreenFlag(void) {
     return GetCenterLineLength() - offset;
 }
 
-void InitRaceAi(AIRace* race) {
-    AIGrid* grid = &race->grid;
+void InitRaceAi(RaceSetup* race) {
+    const RaceCars* grid = &race->cars;
     int i;
     FindEventAINode();
-    for (gRacingCarCount = grid->count; gRacingCarCount > 0 && grid->cars[gRacingCarCount - 1].type == kCarExtra; gRacingCarCount--) {
+    for (gRacingCarCount = grid->count; gRacingCarCount > 0 && grid->defs[gRacingCarCount - 1].type == kCarExtra; gRacingCarCount--) {
     }
     SetDroneSpeedSettings(grid, race);
     f32 g = GetAiTunable("greenflag_lon", -1.0f);
@@ -177,9 +168,9 @@ void InitRaceAi(AIRace* race) {
     CreateProxer(gRacingCarCount);
     AiWidthBeginRace((int*)GetWorldRaceOpts());
     CalculateCatchupValues(gRacingCarCount);
-    InitializeOrbitParameters(gRacingCarCount, grid, race->extra);
+    InitializeOrbitParameters(gRacingCarCount, grid->defs, &race->opts);
     for (i = 0; i < grid->count; i++) {
-        if (grid->cars[i].type != kCarExtra) {
+        if (grid->defs[i].type != kCarExtra) {
             gAiCarInfos[i] = new ("AI::AICarInfo") AICarInfo(i);
         }
     }

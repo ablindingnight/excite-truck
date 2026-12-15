@@ -147,8 +147,6 @@ void* operator new[](size_t size, const char* tag);
 
 #include "game/configroot.h"
 
-ConfigRoot* GetRaceEventInfo(void);
-
 extern f32 gPhysicsTime;  // time
 
 extern "C" GameSound* CreateSoundDash(const char* name, int cls, int player, int on);
@@ -627,7 +625,7 @@ inline int Arena::CountFiles(ValueNode* cfg) {
 }
 
 inline int Arena::CountRingSets(void) {
-    ValueNode* cfg = GetRaceEventInfo()->vals;
+    ValueNode* cfg = GetRaceEventInfo()->node;
     const char* key = (const char*)GetDifficultyTuningString("ring_file_key");
     int found;
     int n = 0;
@@ -659,7 +657,7 @@ inline void ArenaTimer::Set(f32 t) { limit = t; }
 // Reads the time limit, loads every object file, counts the ring sets and builds the per-set stats. Name unproven.
 inline void Arena::Setup(void) {
     char name[0x1E];
-    ValueNode* cfg = GetRaceEventInfo()->vals;
+    ValueNode* cfg = GetRaceEventInfo()->node;
     if (cfg->Has("time_limit")) {
         timer.Set(cfg->GetFloat("time_limit"));
     } else {
@@ -1510,7 +1508,7 @@ inline int RingChalMaster::GetStartPosition(Respawn* out, int idx, int c) {
     int i;
     int k;
     V2* w;
-    ValueNode* cfg = GetRaceEventInfo()->vals;
+    ValueNode* cfg = GetRaceEventInfo()->node;
     if (cfg) {
         char name[0x10];
         ValueNode* node;

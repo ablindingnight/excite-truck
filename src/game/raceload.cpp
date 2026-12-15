@@ -18,7 +18,7 @@
 #include "game/halfblack.h"
 #include "game/davmap.h"
 #include "game/racesetup.h"
-#include "game/gamedb.h"
+#include "game/configroot.h"
 #include "game/strcopy.h"
 #include "game/cartypes.h"
 

@@ -3,6 +3,7 @@
 // guesses apart from the config key and texture.
 // Texture sfsquare.tex, switch "show_ground_sfline". Talks to: idealline, ground, mrender, texture.
 #include "game/common.h"
+#include "game/configroot.h"
 #include "game/tutorial.h"
 #include "game/sfline.h"
 #include "game/ground.h"
@@ -31,16 +32,9 @@ public:
 // Ideal-line walker (idealline.cpp).
 struct V2;
 struct CenterLine;
-struct SFConfig {
-    u8 pad0[0x8];
-    u32 mode;  // offset 0x8
-    u8 padC[0x20 - 0xC];
-    ValueNode* vals;  // offset 0x20
-};
 
 struct DrawList;
 
-SFConfig* GetRaceEventInfo(void);
 extern "C" {
 SFPathSet* GetRacingLines(void);
 int SnapToGroundWithHint(s16* h, ValVec3* pos);
@@ -102,9 +96,9 @@ f32 ProjectVectorOntoDirection(const V2* dir, const V2* a, const V2* b) {
 }
 
 int ShouldShowGroundSFLine(void) {
-    SFConfig* c = GetRaceEventInfo();
-    int show = c->vals->GetBool("show_ground_sfline", 1);
-    u32 mode = c->mode;
+    EventInfo* event = GetRaceEventInfo();
+    int show = event->node->GetBool("show_ground_sfline", 1);
+    u32 mode = event->type;
     return show && mode != kEventCrush && (mode & kEventRaceFlag) && !IsTutorialTaskActive();
 }
 

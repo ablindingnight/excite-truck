@@ -15,7 +15,7 @@
 #include "game/strfunc.h"
 #include "game/moduletag.h"
 #include "game/red.h"
-#include "game/event.h"
+#include "game/configroot.h"
 #include "game/v2.h"
 #include "game/simplearray.h"
 #include <revolution/MTX/vec.h>
@@ -26,7 +26,6 @@
 
 void* operator new[](size_t size, const char* tag);
 
-Event* GetRaceEventInfo(void);
 extern "C" {
 RaceCarRec* GetRaceCarRec(int id);
 }

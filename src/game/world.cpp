@@ -219,13 +219,13 @@ void UpdateTrackModels(void);
 void DispatchEventQueue(u8* buf);
 void UpdateTrackAnimsAndSounds(void);
 void UpdateManualFabric(void);
-void RequestTerChunkPrefetch(u8* p);
+void RequestTerChunkPrefetch(const ValVec3* pos);
 void UpdateTerrainChunkStreaming(void);
 void fn_80134994(void);
 void fn_8000D7FC(void);
 void ApplyWeatherFog(void);
 void RenderSwlMap(void);
-void UpdateEnvMaps(const ValMatrix* cam, u8* position, BOOL single);
+void UpdateEnvMaps(const ValMatrix* cam, const ValVec3* position, int objects);
 void fn_8001A1F0(void);
 void SetTextureCacheEnabled(BOOL a);
 void DrawSplitScreenOverlay(void);
@@ -562,7 +562,7 @@ void UpdateWorld(void) {
         gWorldObjects[i]->Update();
     }
     if (gViewCount == 1) {
-        RequestTerChunkPrefetch((u8*)&CarAt(GetViewCar(0))->frame.pos);
+        RequestTerChunkPrefetch(&CarAt(GetViewCar(0))->frame.pos);
     }
     UpdateTerrainChunkStreaming();
     fn_80134994();
@@ -585,7 +585,7 @@ void DrawWorld(int unused, void (*cb)(void)) {
     gWorldFrameNumber++;
     ApplyWeatherFog();
     RenderSwlMap();
-    UpdateEnvMaps(&gViewCameras[0].cam, (u8*)&CarAt(GetViewCar(0))->frame.pos, gViewCount == 1);
+    UpdateEnvMaps(&gViewCameras[0].cam, &CarAt(GetViewCar(0))->frame.pos, gViewCount == 1);
     fn_8001A1F0();
     SetWorldClearColor();
     SetRenderViewport(0, 0, gScreenWidth, gScreenHeight);
