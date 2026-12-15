@@ -144,7 +144,7 @@ void FadeOut(f32* alpha) {
     }
 }
 
-f32 Ease(f32 t) {
+f32 FadeCurve(f32 t) {
     f32 r;
     if (0.0f == t || 1.0f == t) {
         return t;
@@ -214,7 +214,7 @@ void RacingOverlay::DrawTimerBox(f32 fade, const char* title, int showLaps, cons
         box.elemJust = 1;
         box.color = -1;
     }
-    fade = Ease(fade);
+    fade = FadeCurve(fade);
     box.pos.x = Lerp(box.pos.x, 50.0f + (box.pos.x + box.w) + GetPlayerViewBoxRight(gRaceInfo->player), fade);
     row = 0;
     if (gRaceInfo->active) {

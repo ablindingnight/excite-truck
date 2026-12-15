@@ -266,7 +266,7 @@ int DrawBoostGauge(int view) {
             } else {
                 DrawArt(m->layout, "button_up", m->tapTex);
             }
-            k = SmoothStepSigned(k);
+            k = Ease(k);
             art_elem = m->layout->FindArt("arrow_up");
             down_arrow = m->layout->FindArt("arrow_dn");
             if (art_elem && down_arrow) {
@@ -280,7 +280,7 @@ int DrawBoostGauge(int view) {
     }
     if (!NearZero(left) && crash_state->boosted) {
         f32 d = gCrashRecoveryWindow / GetSlowMotionScale();
-        f32 k = SmoothStepSigned(Remap(d - fade, d - d / 2.0f, 0.0f, 1.0f, left));
+        f32 k = Ease(Remap(d - fade, d - d / 2.0f, 0.0f, 1.0f, left));
         text = m->layout->Find("boost_text");
         out = m->layout->Find("boost_out");
         if (text && out) {

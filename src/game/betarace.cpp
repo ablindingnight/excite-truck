@@ -25,6 +25,7 @@
 #include "game/options.h"
 #include "game/replay.h"
 #include "game/modeinl.h"
+#include "game/ease.h"
 #include "game/tutorial.h"
 #include "game/awards.h"
 #include "game/grades.h"
@@ -91,7 +92,6 @@ extern f32 gPhysicsTime;  // race clock
 static inline s32 NoModel(void) { return -1; }
 
 struct TextElem;
-extern "C" const f32 kBetaNegativeOne;
 
 extern "C" void PrintTextElem(TextElem* item, const char* fmt, ...);
 
@@ -456,7 +456,7 @@ public:
     void Reset(void) {
         if (anim) {
             state = 0;
-            bonusStart = kBetaNegativeOne;
+            bonusStart = -1.0f;
             for (int i = 0; i < sizeof(signal) / sizeof(signal[0]); i++) {
                 signal[i] = 0;
             }
@@ -1929,12 +1929,12 @@ inline void DrawBonanza(Coins* coins, CoinCar* car) {
                 break;
             case 1:
                 star_elem = *start_star;
-                star_elem.pos.x = LerpFloat(start_star->pos.x, mid_star->pos.x, 2.0f * SmoothStepSigned(0.5f + 0.5f * t) - 1.0f);
+                star_elem.pos.x = LerpFloat(start_star->pos.x, mid_star->pos.x, 2.0f * Ease(0.5f + 0.5f * t) - 1.0f);
                 star_elem.pos.y = LerpFloat(start_star->pos.y, mid_star->pos.y, t);
                 break;
             case 2:
                 star_elem = *end_star;
-                star_elem.pos.x = LerpFloat(mid_star->pos.x, end_star->pos.x, 2.0f * SmoothStepSigned(0.5f * t));
+                star_elem.pos.x = LerpFloat(mid_star->pos.x, end_star->pos.x, 2.0f * Ease(0.5f * t));
                 star_elem.pos.y = LerpFloat(mid_star->pos.y, end_star->pos.y, t);
                 w = LerpFloat(w, 0.0f, t);
                 break;
@@ -2105,9 +2105,6 @@ int BetaCar::Results(FinishAnimation* animation) {
     Coins* coins = &master->coins;
     return animation->Update(&result, stunts, coins->Count(id));
 }
-
-const f32 kBetaNegativeOne = -1;
-const f32 kBetaNegativeTwo = -2;
 
 void BetaCar::SetResultsView(FinishAnimation* animation) {
     GetWorldTime();
@@ -3129,7 +3126,7 @@ inline void BetaMaster::Update(void) {
     if (skipAt > 0.0f && gPhysicsTime > skipAt) {
         timer.running = 1;
         timer.now = timer.limit - 30.0f;
-        skipAt = kBetaNegativeOne;
+        skipAt = -1.0f;
     }
     if (!found) {
         timer.running = 0;
@@ -3454,7 +3451,7 @@ inline void DrawSpin(const VPos& pos, const Xform* src) {
     const f32 deltay = box[3] - box[2];
     ValV3 c(box[0] + (box[1] - box[0]) / 2.0f, box[2] + deltay / 2.0f, box[4] + halfz);
     V3 n;
-    TScale(&n, &c, kBetaNegativeOne);
+    TScale(&n, &c, -1.0f);
     MulVecM(&n, &n, &b.r);
     f32 lift = 0.0f;
     b.t.x += n.x;
@@ -3603,20 +3600,6 @@ static inline void Blend(const TextElem* text_elem, const TextElem* other_text_e
     DrawBlendedTextElement(text_elem, other_text_elem, text, t);
 }
 static inline f32 Width(TextElem* text_elem, const char* text, ILayout* l) { return GetTextElemWidth(text_elem, text); }
-
-static inline f32 Ease(f32 t) {
-    if (t < kBetaNegativeOne) {
-        return kBetaNegativeOne;
-    } else if (t > 1.0f) {
-        return 1.0f;
-    } else if (t > 0.0f) {
-        const f32 cubic = kBetaNegativeTwo * t;
-        return t * (cubic * t) + 3.0f * t * t;
-    } else {
-        const f32 cubic = kBetaNegativeTwo * t;
-        return t * (cubic * t) - 3.0f * t * t;
-    }
-}
 
 // The pre-race intro: "stars needed", the time limit and the lap count slide in one after the other.
 inline int BetaMaster::DrawIntro(int view) {
@@ -3783,7 +3766,7 @@ HighScore* StatsGetHighScore(int slot, long event, long track, int a);
 extern f32 gAcarStartMeter;  // starting meter of the ACAR
 
 inline void BetaCar::Reset(void) {
-    overtime = kBetaNegativeOne;
+    overtime = -1.0f;
     result.score = 0;
     result.place = 0;
     result.table.index = -2;
@@ -3792,7 +3775,7 @@ inline void BetaCar::Reset(void) {
     result.total = 0;
     result.grade = -1;
     result.dnf = 0;
-    result.finishTime = kBetaNegativeOne;
+    result.finishTime = -1.0f;
     star = 0;
     shown = 0.0f;
     score = 0.0f;
@@ -3891,7 +3874,7 @@ inline void BetaMaster::a2(void) {
     StopSound(timer.timeout);
     timer.timeout_played = 0;
     timer.limit = timer.limit0;
-    skipAt = GetEvent(GetPhysicsRaceOpts()->event)->node->GetFloat("early_finish_t", kBetaNegativeOne);
+    skipAt = GetEvent(GetPhysicsRaceOpts()->event)->node->GetFloat("early_finish_t", -1.0f);
     for (i = 0; i < ARRAY_COUNT(anims); i++) {
         anims[i].Reset();
     }

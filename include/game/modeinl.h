@@ -9,10 +9,11 @@ extern "C" {
 
 u32 PackRgba(u8 r, u8 g, u8 b, u8 a);
 f32 LerpFloat(f32 a, f32 b, f32 t);
-f32 SmoothStepSigned(f32 x);
 
 #ifdef __cplusplus
 }
+// The inline in ease.h; modeinl.cpp holds the copy the linker kept.
+f32 Ease(f32 x);
 #endif
 
 #endif

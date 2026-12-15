@@ -115,7 +115,9 @@ VPos::VPos(f32 x, f32 y, f32 z) {
 
 void CopyMatrix34(Mtx34* dest, const Mtx34* src) { *dest = *src; }
 
-f32 SmoothStepSigned(f32 x) {
+}  // extern "C"
+
+DECL_WEAK f32 Ease(f32 x) {
     if (x < -1.0f) {
         return -1.0f;
     }
@@ -127,6 +129,8 @@ f32 SmoothStepSigned(f32 x) {
     }
     return x * (x * -2.0f * x) - x * 3.0f * x;
 }
+
+extern "C" {
 
 void StopGameSound(GameSound* sound) {
     sound->stop = 1;

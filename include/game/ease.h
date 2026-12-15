@@ -5,8 +5,8 @@
 // converted only where code-identical).
 #include "types.h"
 
-/* Helper name unproven */
-static inline f32 Ease(f32 x) {
+// modeinl.cpp holds the copy the linker kept. Helper name unproven
+inline f32 Ease(f32 x) {
     if (x < -1.0f) {
         return -1.0f;
     } else if (x > 1.0f) {

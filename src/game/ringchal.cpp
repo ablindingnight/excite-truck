@@ -1705,8 +1705,8 @@ inline void RingChalMaster::DrawRings(void) const {
                         star = *starScore;
                         if (dt < a) {
                             f32 k = Remap(0.05f * j, 0.2f + 0.05f * j, 0.0f, 1.0f, dt);
-                            star.pos.x = LerpFloat(sx, x0 + j * star.w, SmoothStepSigned(k));
-                            star.pos.y = LerpFloat(sy, y0, SmoothStepSigned(k));
+                            star.pos.x = LerpFloat(sx, x0 + j * star.w, Ease(k));
+                            star.pos.y = LerpFloat(sy, y0, Ease(k));
                             ALPHA(star.color, k);
                         } else if (dt > 0.3f + a + 0.05f * j && dt - (0.3f + a) < b) {
                             f32 u = dt - a - 0.3f;
@@ -1793,7 +1793,7 @@ inline void RingChalMaster::DrawRings(void) const {
         arrow = *arrowIcon;
         if (arena.curSet > 0) {
             f32 k = Remap(0.0f, 0.1f, 0.0f, 1.0f, Time() - arena.stats->At(arena.curSet - 1)->time);
-            arrow.pos.y = LerpFloat(arrowIcon->pos.y + (arena.curSet - 1) * 40, arrowIcon->pos.y + arena.curSet * 40, SmoothStepSigned(k));
+            arrow.pos.y = LerpFloat(arrowIcon->pos.y + (arena.curSet - 1) * 40, arrowIcon->pos.y + arena.curSet * 40, Ease(k));
         }
         DrawLayoutArtPart(l, &arrow, "arrow_art", 0);
     }
@@ -1837,8 +1837,8 @@ inline void RingChalMaster::DrawRings(void) const {
                 }
                 if (d > 1.35f) {
                     f32 k = Remap(1.35f, 1.7f + 0.2f, 0.0f, 1.0f, d);
-                    nx.pos.x = LerpFloat(next->pos.x, target->pos.x, SmoothStepSigned(k));
-                    nx.pos.y = LerpFloat(next->pos.y, target->pos.y, SmoothStepSigned(k));
+                    nx.pos.x = LerpFloat(next->pos.x, target->pos.x, Ease(k));
+                    nx.pos.y = LerpFloat(next->pos.y, target->pos.y, Ease(k));
                     ALPHA(tr.color, 1.0f - Remap(1.5f, 1.65f, 0.0f, 1.0f, d));
                 }
                 switch (arena.stats->At(arena.curSet)->best) {
