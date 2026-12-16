@@ -368,7 +368,7 @@ inline void GradeOverlay::Draw(int player, int score) {
                 if (text_elem) {
                     item = *text_elem;
                     name = GetGradeDisplayName(grade);
-                    if (popTimer.Running()) {
+                    if (popTimer.Active()) {
                         name = GetGradeDisplayName(grade);
                         if (popTimer.Progress() > 0.5f) {
                             item.scale *= LerpRange(1.0f, 0.5f, 1.0f, 1.7f, popTimer.Progress());

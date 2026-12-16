@@ -744,7 +744,7 @@ inline void CrushMaster::Update(void) {
         }
     }
     if (!IsDone()) {
-        if (AliveAI() == 0 && !win_message_timer.Running()) {
+        if (AliveAI() == 0 && !win_message_timer.Active()) {
             if (complete) {
                 Finish(now);
             } else {
@@ -766,7 +766,7 @@ inline void CrushMaster::Update(void) {
                 Finish(now);
             }
         }
-    } else if (!kill_message_timer.Running()) {
+    } else if (!kill_message_timer.Active()) {
         CrushCar* player_car = &cars[GetPlayerCarIndex(0)];
         int kills = player_car->kill_count + player_car->awesome_kills;
         results.Update(player_car->Score(), gCrushTuningValues.pointsPerKill * kills, player_car->bonus);
@@ -1015,16 +1015,16 @@ inline void CrushMaster::DrawOverlay(int view) const {
                 DrawLayoutArtByName(layout.p, "stop_watch_art", "stop_watch_artset", 0);
             }
         }
-        if (lame_kill_message_timer.Running()) {
+        if (lame_kill_message_timer.Active()) {
             UpdateTextElementFormat(layout.p, "lame_kill_msg_0", "lame_kill_msg", Ease(lame_kill_message_timer.Progress()), 0);
         }
-        if (kill_message_timer.Running()) {
+        if (kill_message_timer.Active()) {
             UpdateTextElementFormat(layout.p, "kill_msg_0", "kill_msg", Ease(kill_message_timer.Progress()), 0);
         }
-        if (awesome_kill_message_timer.Running()) {
+        if (awesome_kill_message_timer.Active()) {
             UpdateTextElementFormat(layout.p, "awesome_kill_msg_0", "awesome_kill_msg", Ease(awesome_kill_message_timer.Progress()), 0);
         }
-        if (win_message_timer.Running()) {
+        if (win_message_timer.Active()) {
             UpdateTextElementFormat(layout.p, "player_wins_msg_0", "player_wins_msg", Ease(win_message_timer.Progress()), 0);
         }
     }
@@ -1063,7 +1063,7 @@ inline int CrushMaster::HasClosure(void) { return 1; }
 
 inline int CrushMaster::DrawClosure(int view) const {
     GetViewCar(view);
-    if (kill_message_timer.Running()) {
+    if (kill_message_timer.Active()) {
         DrawOverlay(view);
     } else {
         if (results.accept_skip) {
@@ -1377,7 +1377,7 @@ inline void CrushSubTaskMgr::vf18(int a, int b) {
                     m->awesome_kill_message_timer.Start();
                     Punt(a, victim);
                 }
-            } else if (!m->lame_kill_message_timer.Running()) {
+            } else if (!m->lame_kill_message_timer.Active()) {
                 m->lame_kill_message_timer.Start();
             }
         }

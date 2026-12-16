@@ -11,12 +11,7 @@ public:
     Timer(f32 len);
     f32 Now(void) const;
     f32 Progress(void) const;
-    int Running(void) const {
-        f32 t = Now() - start;
-        return t >= 0.0f && t < len;
-    }
     void Start(void) { start = Now(); }
-    // zone's name for Running (retail zone emits it out of line as Active__5TimerCFv).
     int Active(void) const {
         f32 t = Now() - start;
         return t >= 0.0f && t < len;
