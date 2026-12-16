@@ -6,6 +6,7 @@
 // mass lists and the rigid-body integrator, then applies drag, boost and air control; the player's truck
 // (type tag PCAR) gets its own steering response and speed limiting.
 // Talks to: rigid, masslist, unk_801BD620 (integrator), aicar, cardmg, sphcoll, carsnd, playcar.
+#include "game/carstate.h"
 #include "game/mem.h"
 #include "game/physics.h"
 #include "game/rigid.h"
@@ -155,8 +156,6 @@ f32 GetDriveBoostScale(void);
 void DrawPSysSticks(PSys* sys, const ValMatrix* frame);
 void UpdateFlappingParts(CarBody* car);
 void CreateCarElemMgr(void);
-f32 GetCarStateTime(CarStateBlock* state);
-void FadeCarStateColors(CarStateBlock* state, f32 v);
 int GetPostRaceMode(void);
 void AllocMassLists(int n);
 void ResetLooseWheels(void);
@@ -164,8 +163,6 @@ void RegisterCarBodyTunables(void);
 void AddTuneSwitch(const char* name, u8* flag);
 void CarDamageBegin(void);
 void SaveDamageState(CarBody* car, CarState* q);
-void StoreCarState(CarStateBlock* state, const CarState* q);
-void CopyCarStateBlock(const CarStateBlock* block, CarState* q);
 void CreateCarGearMgr(void);
 }
 
@@ -404,7 +401,6 @@ CarBody::CarBody(void) {
 extern "C" {
 
 CarLayout* GetCarLayout(const char* car);  // carlayout.cpp
-CarStateBlock* FindVehicleBlockById(s32);
 void ApplyDamageFactor(int car, PlayerLook* look);
 u8* InitDeityCarSlot(s32 car_index, CarBody* body);
 void RegisterRaceCar(CarBody* race_car, s32 car);

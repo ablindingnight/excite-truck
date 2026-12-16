@@ -3,6 +3,7 @@
 // typed; a few raw offsets remain. Names are guesses apart from the strings.
 // Also dents and crashes a car.
 // Talks to: carbody, rigid and joint (physics of loose parts), carstate, random.
+#include "game/carstate.h"
 #include "game/physics.h"
 #include <string.h>
 #include "game/common.h"
@@ -131,8 +132,6 @@ int FindNearestDamagePoint(CarBody* car, const f32* pos) {
 // The car's paint/flag state block (carstate.cpp).
 
 extern "C" {
-void CopyCarStateBlock(const CarStateBlock* block, CarState* out);
-void CarStateReset(CarState* s);
 }
 
 extern "C" {

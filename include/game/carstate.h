@@ -24,4 +24,23 @@ struct CarState {
 
 typedef char CarStateSize[sizeof(CarState) == 0x2B4 ? 1 : -1];
 
+struct CarStateBlock;
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+void CopyCarStateBlock(const CarStateBlock* block, CarState* out);
+void CarStateReset(CarState* s);
+void FadeCarStateColors(CarStateBlock* state, f32 dt);
+CarStateBlock* FindVehicleBlockById(s32 id);
+void FreeCarStates(void);
+f32 GetCarStateTime(CarStateBlock* state);
+void InitializeCarStateBlocks(const s32* ids, int n);
+void StoreCarState(CarStateBlock* state, const CarState* in);
+
+#ifdef __cplusplus
+}
+#endif
+
 #endif
