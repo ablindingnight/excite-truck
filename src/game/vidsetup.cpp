@@ -5,6 +5,7 @@
 #include "game/joint.h"
 #include "game/common.h"
 #include "game/vidsetup.h"
+#include "game/gxcanvas.h"
 #include "game/mrender.h"
 #include "game/moduletag.h"
 #include "game/blendpair.h"
@@ -50,7 +51,6 @@ void ClearGlareStreaks(void);
 
 s32 gScreenWidth = 640;  // screen width
 s32 gScreenHeight = 480;  // screen height
-extern u8 gCanvasDefaultFormat;
 
 u32 gScreenStride;
 s32 gLayoutWidth;
@@ -67,7 +67,7 @@ void SetVideoMode(s32 mode) {
     VidModeInfo* info = VidGetVideoModeInfo(mode);
     gScreenWidth = info->width;
     gScreenHeight = info->height;
-    gCanvasDefaultFormat = info->canvas_format;
+    gCanvasDefaultFormat.fmt = info->canvas_format;
     u32 stride = (info->bpp >> 3) * info->width;
     gLayoutWidth = 640;
     gLayoutHeight = 480;

@@ -59,11 +59,6 @@ extern const u32 gColorYellow = gxColor(0xFF, 0xFF, 0);
 extern const u32 gColorWhite = gxColor(0xFF, 0xFF, 0xFF);
 gxCanvas* gCurrentCanvas;
 
-// Default canvas format (vidsetup writes it). 8-aligned type: retail .sdata keeps the "canvas" literal at +8,
-// after 7 zero bytes (user-approved layout 2026-12-01; the struct form itself is unproven).
-struct CanvasDefault {
-    s8 fmt;
-} __attribute__((aligned(8)));
 CanvasDefault gCanvasDefaultFormat = {3};
 
 extern "C" {

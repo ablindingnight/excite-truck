@@ -27,6 +27,13 @@ s32 GetStampFrameCount(gxStamp* st);
 void GetStampOffset(gxStamp* st, s32* ox, s32* oy);
 }
 
+// The canvas format that SetCanvasSize uses; SetVideoMode writes it. 8-aligned type: retail .sdata keeps the "canvas"
+// literal at +8, after 7 zero bytes (user-approved layout 2026-12-01; the struct form itself is unproven).
+struct CanvasDefault {
+    s8 fmt;     // offset 0x0
+} __attribute__((aligned(8)));
+extern CanvasDefault gCanvasDefaultFormat;
+
 // Software canvas colors (defined in gxcanvas.cpp).
 extern "C" {
 extern const u32 gColorBlack;  // debug text shadow color (fonttext)
