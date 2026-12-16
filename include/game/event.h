@@ -9,6 +9,8 @@ typedef int (*EventHandler)(const void* event_data);
 // The event registry in eve.cpp. The enabled flag follows the settings pointer.
 // The full entry is 0x28 bytes, including tail padding.
 struct EventInfo {
+    int IndexInTrack(void);
+
     s32 id;           // offset 0x0
     s32 track;        // offset 0x4
     u32 type;         // offset 0x8

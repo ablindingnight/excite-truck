@@ -520,10 +520,10 @@ inline void EvPicker::Select(s32 track, s32 eve) {
 
 
 // The event's index within its track, or -1.
-static inline int EveIndex(EventInfo* event) {
-    int n = GetTrack(event->track)->events;
+inline int EventInfo::IndexInTrack(void) {
+    int n = GetTrack(track)->events;
     for (int k = 0; k < n; k++) {
-        if (event == FindTrackEvent(event->track, k)) {
+        if (this == FindTrackEvent(track, k)) {
             return k;
         }
     }
@@ -547,7 +547,7 @@ inline void EvPicker::SetEnv(EvPairs** pairs, const char* env_) {
         if (!strcasecmp(GetTrackEnviron(PairAtByte(*pairs, offset).track), env)) {
             ev = PairAtByte(*pairs, offset).ev;
             ents[count].track = ev->track;
-            ents[count].eve = EveIndex(ev);
+            ents[count].eve = ev->IndexInTrack();
             j = gEventUnlockList->Find(ev->id);
             if (gMultiEventTesting && j >= 0) {
                 ents[count].name = gEventUnlockList->data[j].bracket;
