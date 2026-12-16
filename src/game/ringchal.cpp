@@ -77,22 +77,10 @@ void SetXLItemOn(void* obj, u8 on);
 void StopGameSound(GameSound* sound);
 }
 
-struct Box {
-    const char* name;  // offset 0x0
-    V2 pos;            // offset 0x4
-    s32 c;             // offset 0xC
-    f32 w;             // offset 0x10
-    f32 h;             // offset 0x14
-    u32 color;         // offset 0x18
-};
-
-
-
 extern "C" {
 void UpdateDashHelper(void);
 }  // extern "C"
 extern "C" {
-void DrawLayoutArtPart(ILayout* layout, Box* item, const char* set, int part);
 }
 
 // Respawn, CarPlace: game/respawn.h.
@@ -126,13 +114,8 @@ s32 CountRingsNamed(const char* name);
 
 static inline f32 Time(void);
 
-struct GemRef {
-    s32 a;
-    s32 b;
-};
-
-extern "C" GemRef FindRingPosition(const char* name, int n);
-extern "C" s32 AddTrackMapIcon(GemRef* g, void* art, int a);
+extern "C" V2 FindRingPosition(const char* name, int n);
+extern "C" int AddTrackMapIcon(const V2* pos, gArtSet* art, int part);
 extern "C" void PlaceCarAtTeleport(CarPlace* placement, struct ObjTeleport* teleport);
 
 void* operator new(size_t size, const char* tag);
@@ -336,6 +319,7 @@ public:
 #include "game/tscale.h"
 #include "game/readbound.h"
 #include "game/racesetup.h"
+#include "game/artelem.h"
 
 namespace {
 class RingChalMaster : public GameMode {
@@ -774,17 +758,17 @@ static inline void LoadGemArt(Arena* arena) {
         SET_NAME(arena, name, 0x1E);
         switch (arena->difficulty) {
         case 0: {
-            GemRef g = FindRingPosition(name, 12);
+            V2 g = FindRingPosition(name, 12);
             arena->map_marker = AddTrackMapIcon(&g, arena->art, 2);
             break;
         }
         case 1: {
-            GemRef g = FindRingPosition(name, 9);
+            V2 g = FindRingPosition(name, 9);
             arena->map_marker = AddTrackMapIcon(&g, arena->art, 2);
             break;
         }
         case 2: {
-            GemRef g = FindRingPosition(name, 6);
+            V2 g = FindRingPosition(name, 6);
             arena->map_marker = AddTrackMapIcon(&g, arena->art, 2);
             break;
         }
@@ -1075,17 +1059,17 @@ inline void Arena::ShowSetGems(void) {
     SET_NAME(this, name, 0x1E);
     switch (difficulty) {
     case 0: {
-        GemRef g = FindRingPosition(name, 12);
+        V2 g = FindRingPosition(name, 12);
         map_marker = AddTrackMapIcon(&g, art, 2);
         break;
     }
     case 1: {
-        GemRef g = FindRingPosition(name, 9);
+        V2 g = FindRingPosition(name, 9);
         map_marker = AddTrackMapIcon(&g, art, 2);
         break;
     }
     case 2: {
-        GemRef g = FindRingPosition(name, 6);
+        V2 g = FindRingPosition(name, 6);
         map_marker = AddTrackMapIcon(&g, art, 2);
         break;
     }
@@ -1539,11 +1523,11 @@ inline int RingChalMaster::GetStartPosition(Respawn* out, int idx, int c) {
 // The set list and the ring graphics. Everything but the score overlay; the stack puts its locals in rising order.
 inline void RingChalMaster::DrawRings(void) const {
     TextElem* setScore;
-    Box* setIcon;
-    Box* arrowIcon;
-    Box* starScore;
-    Box* target;
-    Box* next;
+    GartElem* setIcon;
+    GartElem* arrowIcon;
+    GartElem* starScore;
+    GartElem* target;
+    GartElem* next;
     int s;
     int i;
     int n;
@@ -1552,12 +1536,11 @@ inline void RingChalMaster::DrawRings(void) const {
     ILayout* l = layout;
     arena.timer.Draw(l);
     setScore = l->Find("ring_set_score");
-    setIcon = (Box*)l->FindBox("ring_set_icon");
-    arrowIcon = (Box*)l->FindBox("arrow_icon");
-    starScore = (Box*)l->FindBox("star_score");
+    setIcon = l->FindBox("ring_set_icon");
+    arrowIcon = l->FindBox("arrow_icon");
+    starScore = l->FindBox("star_score");
     for (i = 0; i < arena.nSets; i++) {
-        Box icon;
-        icon = *setIcon;
+        GartElem icon = *setIcon;
         TextElem txt = *setScore;
         f32 dt;
         dt = Time() - arena.stats->At(i)->time;
@@ -1586,8 +1569,7 @@ inline void RingChalMaster::DrawRings(void) const {
                     f32 cx = l->Find("score_counter")->pos.x;
                     f32 cy = l->Find("score_counter")->pos.y;
                     for (j = 0; j < arena.stats->At(i)->best; j++) {
-                        Box star;
-                        star = *starScore;
+                        GartElem star = *starScore;
                         if (dt < a) {
                             f32 k = LerpRange(0.05f * j, 0.2f + 0.05f * j, 0.0f, 1.0f, dt);
                             star.pos.x = Lerp(sx, x0 + j * star.w, Ease(k));
@@ -1618,9 +1600,8 @@ inline void RingChalMaster::DrawRings(void) const {
             }
             DrawTextElementf(&txt, "%i", n);
         } else if (i == arena.curSet && !arena.done) {
-            Box hl;
             f32 k;
-            hl = icon;
+            GartElem hl = icon;
             k = LerpRange(0.0f, 0.75f, 0.0f, 1.0f, arena.star_pulse_time);
             hl.w = Lerp(icon.w, 2.5f * icon.w, k);
             hl.h = Lerp(icon.h, 2.5f * icon.h, k);
@@ -1674,8 +1655,7 @@ inline void RingChalMaster::DrawRings(void) const {
         }
     }
     if (!arena.done) {
-        Box arrow;
-        arrow = *arrowIcon;
+        GartElem arrow = *arrowIcon;
         if (arena.curSet > 0) {
             f32 k = LerpRange(0.0f, 0.1f, 0.0f, 1.0f, Time() - arena.stats->At(arena.curSet - 1)->time);
             arrow.pos.y = Lerp(arrowIcon->pos.y + (arena.curSet - 1) * 40, arrowIcon->pos.y + arena.curSet * 40, Ease(k));
@@ -1683,14 +1663,13 @@ inline void RingChalMaster::DrawRings(void) const {
         DrawLayoutArtPart(l, &arrow, "arrow_art", 0);
     }
     {
-        Box tr;
         if (IsWidescreen()) {
-            target = (Box*)l->FindBox("target_ring_ws");
+            target = l->FindBox("target_ring_ws");
         } else {
-            target = (Box*)l->FindBox("target_ring");
+            target = l->FindBox("target_ring");
         }
-        next = (Box*)l->FindBox("next_ring");
-        tr = *target;
+        next = l->FindBox("next_ring");
+        GartElem tr = *target;
         s = arena.curSet;
         if (arena.curSet > 0 && !arena.done) {
             f32 k = 1.7f + 0.2f;
@@ -1700,8 +1679,7 @@ inline void RingChalMaster::DrawRings(void) const {
                 s = arena.curSet - 1;
             }
             if (d >= 0.0f) {
-                Box nx;
-                nx = *next;
+                GartElem nx = *next;
                 if (d <= 0.15f) {
                     f32 k;
                     if (arena.stats->At(arena.curSet - 1)->done) {
