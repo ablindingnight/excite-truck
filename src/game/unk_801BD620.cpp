@@ -163,6 +163,8 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
     SolverContactPlaneRow* contactPlaneRows = (SolverContactPlaneRow*)solverData;
     int bodyRowBase = bodyRowStart, contactRowBase = contactRowStart, wheelParamRowBase = wheelParamRowStart;
 
+    int forceRowIndex = bodyRowBase + kBodyForceRow,
+        torqueRowIndex = bodyRowBase + kBodyTorqueRow;
     // Limits for body motion, the driveline and tyre contact.
     f32 maxLinearSpeed, minLinearSpeed, maxAngularSpeed, minAngularSpeed, maxInGearFactor, minClutchSlip, maxContactDistance, minContactDistance, maxNormalForce, minNormalForce, minSlipDecay, minFrictionCoefficient, minFrictionLimit, minNormalizedSlip, sqrtTwo;
     SolverVector zeroAndOne;
@@ -173,7 +175,6 @@ void IntegrateCarDynamics(void* solverData, s16 bodyRowStart, s16 contactRowStar
 
     f32 firstBumpStopExcess;
     s16 wheelAnchorRowIndex;
-    int forceRowIndex = bodyRowBase + kBodyForceRow, torqueRowIndex = bodyRowBase + kBodyTorqueRow;  // declared last: lowest int spill slots (retail 8072/8068)
     s16 substepsRemaining;
     s16 contactNormalRowIndex;
     s16 contactReferenceRowIndex;
