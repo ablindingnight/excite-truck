@@ -216,27 +216,6 @@ class BetaMaster;
 class CarHud;
 }
 
-struct PlaceInfo {
-    u32 flags;  // offset 0x0
-    s32 place;  // offset 0x4
-    u8 pad8[0x10 - 0x8];
-    s32 lap;    // offset 0x10
-};
-
-struct PlaceDist {
-    u8 pad0[0x48];
-    f32 lap_distance;  // offset 0x48
-};
-
-class PlaceSource {
-public:
-    virtual void vf08(void);
-    virtual void vf0C(void);
-    virtual PlaceInfo* Get(void);
-    virtual void vf14(void);
-    virtual PlaceDist* Dist(void);
-};
-
 // The racer's F2690 accessor (carbody.h's RaceCarRec; retail keeps its weak copy here).
 inline f32 RaceCarRec::F2690(void) { return damage; }
 
@@ -1454,7 +1433,7 @@ int FinishAnimation::Update(const CarResult* result, const StuntList* stunts, s3
 void CarResult::Finish(const BetaCar* beta_car) {
     s32 finish_place;
     clock = beta_car->master->timer.now;
-    finish_place = ((PlaceSource*)GetRaceCarRec(beta_car->id)->src)->Get()->place;
+    finish_place = GetRaceCarRec(beta_car->id)->src->State()->place;
     place = finish_place;
     table.index = finish_place - 1;
     Compute(beta_car);
@@ -1858,8 +1837,8 @@ inline void DrawBonanza(Coins* coins, CoinCar* car) {
 
 void BetaCar::DrawHud(ILayout* layout, int view) const {
     RaceCarRec* race_car = GetRaceCarRec(id);
-    PlaceInfo* info = ((PlaceSource*)race_car->src)->Get();
-    PlaceDist* dist = ((PlaceSource*)race_car->src)->Dist();
+    DState* info = race_car->src->State();
+    IdealFollower* ideal = race_car->src->Ideal();
     int out = (info->flags >> 2) & 1;
     s32 pts = Round(shown);
     int grade = FindGradeForScore(pts);
@@ -1878,7 +1857,7 @@ void BetaCar::DrawHud(ILayout* layout, int view) const {
     }
     {
         f32 lapLen = GetCenterLineLength();
-        f32 base = dist->lap_distance;
+        f32 base = ideal->travel;
         f32 d = (info->lap - 1) * lapLen;
         d += base;
         f32 y = d > 0.0f ? d : 0.0f;

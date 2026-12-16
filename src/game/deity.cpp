@@ -18,6 +18,7 @@
 #include "game/halfblack.h"
 #include "game/idealline.h"
 #include "game/deity.h"
+#include "game/gamemode.h"
 #include "game/centerline.h"
 #include "game/pathset.h"
 #include "game/v2.h"
@@ -53,67 +54,6 @@ public:
     virtual void v20(void);
     virtual int v24(void);
     virtual int v28(void* a, int b, int c, int d);
-};
-
-class DMaster {
-public:
-    virtual ~DMaster(void) {}  // slot 0x08 is the game mode's destructor (two slots on the PC Itanium ABI)
-    virtual void m0C(void);
-    virtual void m10(void);
-    virtual void m14(void);
-    virtual void m18(void);
-    virtual void m1C(void);
-    virtual void m20(void);
-    virtual void m24(void);
-    virtual void m28(void);
-    virtual void m2C(void);
-    virtual void m30(void);
-    virtual void m34(void);
-    virtual void m38(void);
-    virtual void m3C(void);
-    virtual void m40(void);
-    virtual void m44(void);
-    virtual void m48(void);
-    virtual void m4C(void);
-    virtual void m50(void);
-    virtual void m54(void);
-    virtual void m58(void);
-    virtual void m5C(void);
-    virtual void m60(void);
-    virtual void m64(void);
-    virtual void m68(void);
-    virtual void m6C(void);
-    virtual void m70(void);
-    virtual void m74(void);
-    virtual void m78(void);
-    virtual void m7C(void);
-    virtual void m80(void);
-    virtual void m84(void);
-    virtual void m88(void);
-    virtual void m8C(void);
-    virtual void m90(void);
-    virtual void Finished(DCar* car, s32 place);  // 0x94
-    virtual void m98(void);
-    virtual void m9C(void);
-    virtual void mA0(void);
-    virtual void mA4(void);
-    virtual void mA8(void);
-    virtual void mAC(void);
-    virtual void mB0(void);
-    virtual void mB4(void);
-    virtual void mB8(void);
-    virtual void mBC(void);
-    virtual void mC0(void);
-    virtual void mC4(void);
-    virtual void mC8(void);
-    virtual void mCC(void);
-    virtual void mD0(void);
-    virtual void mD4(void);
-    virtual void mD8(void);
-    virtual int mDC(void);
-    virtual void mE0(void);
-    virtual void mE4(void);
-    virtual DAI* GetAI(void);  // 0xE8
 };
 
 
@@ -169,7 +109,6 @@ void RestoreCarDamage(DCar* car);
 void SetCarLink(DCar* car, int mode);
 s32* GetPhysicsSeed(void);  // physics.cpp: the race seed
 s32 GetEventLaps(const RaceOpts* race);
-DMaster* GetGameMode(void);
 DAI* CreateSubTaskManager(int a);
 void AddTuneSwitch(const char* key, u8* out);
 
@@ -606,7 +545,7 @@ void RecordLapCrossing(DeityCar* c, f32 t) {
                 c->finished = 1;
                 c->state.mode = 3;
                 SetCarLink(c->car, 3);
-                GetGameMode()->Finished(c->car, c->state.place);
+                GetGameMode()->OnCarFinish((RaceCarRec*)c->car, c->state.place);
                 RecordFinishPlace(c->index, c->state.place);
                 DisableAwardsForCar(c->index);
                 if (c->car->type == 'PCAR') {
@@ -773,7 +712,7 @@ void DeityCar::Update(void) {
         s32 l = state.lap - 1;
         state.lap = l > 0 ? l : 0;
     }
-    if (GetGameMode()->mDC()) {
+    if (GetGameMode()->UsesStuckTimer()) {
         UpdateStuckTimer(this);
     }
     if (gDeityPlayerCount > 1 && Car()->type == 'PCAR') {
@@ -820,7 +759,7 @@ void InitDeity(EventDesc* race_desc) {
     gDeityPlayerCount = 0;
     gDeityProxyList = new ("proxy_list") DeityCar[n];
     gTotalLaps = GetEventLaps(GetPhysicsRaceOpts());
-    gDeityAI = GetGameMode()->GetAI();
+    gDeityAI = (DAI*)GetGameMode()->CreateDeityTaskMgr();
     if (!gDeityAI) {
         gDeityAI = CreateSubTaskManager(0);
     }

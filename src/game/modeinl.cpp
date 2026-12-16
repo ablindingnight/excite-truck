@@ -32,6 +32,7 @@ public:
 };
 
 #include "game/physlistener.h"
+#include "game/gamemode.h"
 
 // MWCC only: dead constructors whose vptr stores make this unit emit the two interface tables (retail strips them).
 // LongImpl/ShortImpl are placeholders with no defined virtuals, so a PC build would need their vtables; it gets the
@@ -64,15 +65,6 @@ ShortImpl::ShortImpl(void) {}
 extern "C" int fn_modeinl_Consts(f32 x) {
     return (x == -1.0f) + (x == -2.0f) + (x == 3.0f) + (x == 0.5f) + (x == 0.0f) + (x == 1.0f);
 }
-
-class GameMode {
-public:
-    int DrawIntro(int p);
-    void DrawReplayOverlay(int p);
-    void* CreateDeityTaskMgr(void);
-    GameMode(void);
-    virtual ~GameMode(void);
-};
 
 DECL_WEAK GameMode::GameMode(void) {}
 

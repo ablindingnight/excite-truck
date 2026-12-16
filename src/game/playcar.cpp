@@ -28,6 +28,7 @@
 #include "game/deity.h"
 #include "game/idealline.h"
 #include "game/statepacket.h"
+#include "game/gamemode.h"
 #include <string.h>
 #include <revolution/MTX/vec.h>
 #include "game/mathutil.h"
@@ -119,69 +120,6 @@ u8 gDisableLowSpeedSteeringAssist;
 u8 gAirliftEnabled;
 u8 gAirliftHeld;
 
-
-class PcGameMode {
-public:
-    virtual ~PcGameMode(void);  // 0x08 (the arena master GameMode: slot 0 is its destructor)
-    virtual void v0C(void);
-    virtual void v10(void);
-    virtual void v14(void);
-    virtual void v18(void);
-    virtual void v1C(void);
-    virtual void v20(void);
-    virtual void v24(void);
-    virtual void v28(void);
-    virtual void v2C(void);
-    virtual void v30(void);
-    virtual void v34(void);
-    virtual void v38(void);
-    virtual void v3C(void);
-    virtual void v40(void);
-    virtual void v44(void);
-    virtual void v48(void);
-    virtual void v4C(void);
-    virtual void v50(void);
-    virtual void v54(void);
-    virtual void v58(void);
-    virtual void v5C(void);
-    virtual void v60(void);
-    virtual void v64(void);
-    virtual void v68(void);
-    virtual void v6C(void);
-    virtual void v70(void);
-    virtual void v74(void);
-    virtual void v78(void);
-    virtual void v7C(void);
-    virtual void v80(void);
-    virtual void v84(void);
-    virtual void v88(void);
-    virtual void v8C(void);
-    virtual void v90(void);
-    virtual void v94(void);
-    virtual void v98(void);
-    virtual void v9C(void);
-    virtual void vA0(void);
-    virtual void vA4(void);
-    virtual void vA8(void);
-    virtual void vAC(void);
-    virtual void vB0(void);
-    virtual void vB4(void);
-    virtual void vB8(void);
-    virtual void vBC(void);
-    virtual void vC0(void);
-    virtual void vC4(void);
-    virtual void vC8(void);
-    virtual void vCC(void);
-    virtual void vD0(void);
-    virtual void vD4(void);
-    virtual void vD8(void);
-    virtual void vDC(void);
-    virtual int vE0(s32 car, bool* out);
-    virtual void vE4(void);
-    virtual void vE8(void);
-    virtual u32 PlayerController(void);  // 0xEC
-};
-
 #include "game/springcar.h"
 #include "game/eventtype.h"
 
@@ -237,7 +175,7 @@ class FieldSaver;
 // The local player's controller (retail lbl_80333018): forwards to the drivers at +0x8 / +0xC (active one at +0x10).
 class HybridDriver : public IDriver {
 public:
-    HybridDriver(u32 a, u32 b);
+    HybridDriver(IDriver* ai_driver, PlayerDriver* player_driver);
     virtual ~HybridDriver(void);
     virtual void Init(void* car_, void* q_);
     virtual void SetCar(void* car_);
@@ -311,17 +249,16 @@ public:
 
 
 extern "C" {
-PcGameMode* GetGameMode(void);
-u32 CreateAIDriver(void);
-u32 GetArenaDriverByType(u32);
-u32 CreateParkDriver(void);
+IDriver* CreateAIDriver(void);
+IDriver* GetArenaDriverByType(u32 type);
+IDriver* CreateParkDriver(void);
 
 // Builds the local player's car: driver, hybrid controller and the car itself.
 SpringCar* BuildLocalPlayerCar(void) {
-    u8* drv;
-    u8* hyb;
+    PlayerDriver* drv;
+    HybridDriver* hyb;
     RaceOpts* prof = GetPhysicsRaceOpts();
-    u32 ctl = GetGameMode()->PlayerController();
+    IDriver* ctl = GetGameMode()->CreateDriver();
     lbl_8055E522 = (prof->type >> 8) & 1;
     if (prof->type == kEventCrush) {
         lbl_8055E522 = 0;
@@ -335,8 +272,8 @@ SpringCar* BuildLocalPlayerCar(void) {
             ctl = CreateParkDriver();
         }
     }
-    drv = (u8*)new ("PlayerDriver") PlayerDriver;
-    hyb = (u8*)new ("Hybrid") HybridDriver(ctl, (u32)drv);
+    drv = new ("PlayerDriver") PlayerDriver;
+    hyb = new ("Hybrid") HybridDriver(ctl, drv);
     return new ("LocalCar (player)") SpringCar((Controller*)hyb);
 }
 
@@ -371,7 +308,7 @@ static f32 TickCountAsFloat(s32 ticks) { return (f32)ticks; }
 
 }  // extern "C"
 
-HybridDriver::HybridDriver(u32 ai_driver, u32 player_driver) {
+HybridDriver::HybridDriver(IDriver* ai_driver, PlayerDriver* player_driver) {
     if (gHybridDriverCount == 0) {
         AllocateReplayBuffers();
     }
@@ -379,8 +316,8 @@ HybridDriver::HybridDriver(u32 ai_driver, u32 player_driver) {
     reset_tires_on_connect = 1;
     gDriverWarningShown = 0;
     gShowDriverWarnings = 0;
-    ai = (IDriver*)ai_driver;
-    player = (PlayerDriver*)player_driver;
+    ai = ai_driver;
+    player = player_driver;
     active = 0;
     rec = 0;
     pad = 0x10000;
@@ -683,8 +620,8 @@ void HybridDriver::v48(void) {
     } else {
         help_held = 0;
     }
-    bool off = false;
-    if (GetGameMode()->vE0(index, &off)) {
+    u8 off = 0;
+    if (GetGameMode()->CheckCarStuck(index, &off)) {
         if ((can_progress = !off)) {
             progress_time = MaxF(progress_time, now);
         }

@@ -15,6 +15,7 @@
 #include "game/units.h"
 #include "game/solgroup.h"
 #include "game/idealline.h"
+#include "game/deity.h"
 #include "game/spot.h"
 #include "game/v2.h"
 #include "game/simplearray.h"
@@ -46,16 +47,6 @@ struct Pt {
 struct Delta {
     f32 x;
     f32 z;
-};
-
-
-class TrackPosOwner {
-public:
-    virtual void vf08(void);
-    virtual void vf0C(void);
-    virtual void vf10(void);
-    virtual void vf14(void);
-    virtual IdealFollower* GetTrack(void);  // 0x18
 };
 
 // The racer's frame accessor (carbody.h's RaceCarRec; retail keeps its weak copy here).
@@ -463,8 +454,7 @@ inline void Spot::From(const V2C& v) {
 
 inline int Abs(int x) { return x < 0 ? -x : x; }
 inline int MinI(int a, int b) { return b < a ? b : a; }
-inline IdealFollower* GetTrack(RaceCarRec* rc) { return ((TrackPosOwner*)rc->src)->GetTrack(); }
-
+inline IdealFollower* GetTrack(RaceCarRec* rc) { return rc->src->Ideal(); }
 
 // Inline boundary supported by MWCC inline size budget: FindGap=513 (>512), expanded at pass 7.
 // Helper-free bodies inline Bins::Add x2, DynamicSimpleArray::At x2/Count, Mtx, Right, V2C constructors x4,
