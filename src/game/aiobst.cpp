@@ -463,7 +463,7 @@ inline IdealFollower* GetTrack(RaceCarRec* rc) { return rc->src->Ideal(); }
 // Locals take stack slots in declaration order (target below dir). found and the actual velocity-input pointer
 // are caller-owned workspaces lent by reference; their original ownership remains PROVISIONAL.
 // Width / 2 keeps retail's actual width-then-half reference roles.
-static inline void FindGap(RaceCarRec* race_car, void* steer, u8 side, int flatten, int seg, int& found, const Vec3*& vel) {
+static inline void FindGap(RaceCarRec* race_car, V2* steer, u8 side, int flatten, int seg, int& found, const Vec3*& vel) {
     ValMatrix f = CopyFrameAhead(race_car->mtx);
     Opts opts;
     Bins bins;
@@ -550,7 +550,7 @@ static inline void FindGap(RaceCarRec* race_car, void* steer, u8 side, int flatt
                 V2C w;
                 TransformPoint2DToWorld(&w, &target, &f);
                 if (steer) {
-                    SetV2(*(V2*)steer, (const V2&)w);
+                    SetV2(*steer, (const V2&)w);
                 }
                 RVec3 spot;
                 ((Spot*)&spot)->From(w);
@@ -562,7 +562,7 @@ static inline void FindGap(RaceCarRec* race_car, void* steer, u8 side, int flatt
 extern "C" {
 
 // Picks a gap for the car to steer into; returns whether it had to.
-int FindAIObstacleGap(RaceCarRec* race_car, void* steer, u8 side, int flatten) {
+int FindAIObstacleGap(RaceCarRec* race_car, V2* steer, u8 side, int flatten) {
     int found = 0;
     const Vec3* vel;
     if (gAiObstacleIndex) {
