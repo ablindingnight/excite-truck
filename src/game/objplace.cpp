@@ -33,7 +33,6 @@ s32 LoadTextureWithLoader(s32 (*load)(const char*), const char* name);
 void CalculateBillboardFrame(ValMatrix* billboard_frame);                  // camera facing matrix
 }
 
-
 namespace {
 
 // One queued instance.
@@ -48,41 +47,6 @@ struct ObjLoc {
 struct ObjList : BlockList<ObjLoc, 64> {};
 
 namespace {
-
-// The placer lists: a FixedSimpleArray whose Push(), Count() and At() are kept out of line. Retail calls them inside the
-// MatPlacer constructor and DrawSetPlacer, as if both were over the inline limit; with the shared class ours come out
-// about 47 short of it (REPORT_R5P2.md, objplace).
-template <class T, int N>
-struct InlineVec : SimpleArray<T> {
-    InlineVec(void) : SimpleArray<T>(buf, N) {}
-    T* Push(const T& v);
-    int Count(void);
-    T* At(int i);
-    T buf[N];  // offset 0xC
-};
-
-template <class T, int N>
-T* InlineVec<T, N>::Push(const T& v) {
-    T* p = this->Add();
-    *p = v;
-    return p;
-}
-
-template <class T, int N>
-int InlineVec<T, N>::Count(void) {
-    return this->count;
-}
-
-template <class T, int N>
-T* InlineVec<T, N>::At(int i) {
-    return &this->data[i];
-}
-
-static inline void Iota(s32* a, u32 n) {
-    for (int i = 0; i < n; i++) {
-        a[i] = i;
-    }
-}
 
 // Helper name unproven (invented): swaps two elements by unsigned index. The unsigned index keeps IRO from turning
 // a[i] into a pointer walker (FACTS IRO-SR-POINTER-VS-OFFSET), which gives retail's offset loop in Shuffle.
@@ -124,26 +88,29 @@ struct ObjModel {
     s32 tex;      // offset 0x8
 };
 
-// A placed object's scaled rotation. Nine plain floats, not a Mat3: with Mat3 rows the scaled fill (InstallScaledPlacerRotation)
-// comes out different in both its users (52 and 38 rows; 10 forms, 2026-12-15).
 struct ObjRot {
-    void SetRotY(f32 angle);
-
-    f32 m[9];   // offset 0x0
+    // The rows of m, scaled.
+    void Set(const Mat3& m) {
+        ScaleVector(&rot.x, m.x, scale);
+        ScaleVector(&rot.y, m.y, scale);
+        ScaleVector(&rot.z, m.z, scale);
+    }
+    void SetRotY(f32 angle) {
+        rot.SetRotY(angle);
+        Set(rot);
+    }
+    Mat3 rot;   // offset 0x0
     f32 scale;  // offset 0x24
 };
-
-// The rotation part of an ObjRot as three rows (copied row by row).
-typedef Mat3 ObjRows;
 
 struct ObjectPlacer {
     ObjectPlacer(ValueNode* node);
     ~ObjectPlacer(void) { SafeDelete(model); }
 
     void InitializeFromConfig(ValueNode* node);
+    void InitRotations(void);
     void Spin(void);
     void Draw(ValMatrix* x);
-    void InitRotations(ObjRot* out);
     s32 weight;        // offset 0x0
     u8 facing;         // offset 0x4
     f32 sway;          // offset 0x8
@@ -167,6 +134,7 @@ struct MatPlacer {
         placers.count = 0;
     }
 
+    void InitializeFromConfig(ValueNode* node, int index);
     void Rebuild(void);
     int NumPlacers(void) const { return placers.count; }
     int TotalWeight(void) {
@@ -183,10 +151,30 @@ struct MatPlacer {
     u8 wasClumpy;                             // offset 0x5
     s32 order[128];                           // offset 0x8
     ObjectPlacer* slots[128];                 // offset 0x208
-    InlineVec<ObjectPlacer*, 16> placers;     // offset 0x408
+    FixedSimpleArray<ObjectPlacer*, 16> placers;     // offset 0x408
 };
 
 }  // namespace
+
+// The placers of a set. A FixedSimpleArray, but DrawSetPlacer and UpdateSetPlacer call its Count() and At(), so they are
+// kept out of line here.
+template <class T, int N>
+struct InlineVec : SimpleArray<T> {
+    InlineVec(void) : SimpleArray<T>(buf, N) {}
+    int Count(void);
+    T* At(int i);
+    T buf[N];  // offset 0xC
+};
+
+template <class T, int N>
+int InlineVec<T, N>::Count(void) {
+    return this->count;
+}
+
+template <class T, int N>
+T* InlineVec<T, N>::At(int i) {
+    return &this->data[i];
+}
 
 struct SetPlacer : InlineVec<MatPlacer*, 6> {
     SetPlacer(void);
@@ -253,129 +241,15 @@ void InitGroundObjects(void) {
 
 }  // extern "C"
 
-extern "C" {
-
-void FreeObjectPlacerSets(void) {
-    SafeDelete(gObjLocAllocator);
-    for (int i = 0; i < gSetPlacers.count; i++) {
-        delete gSetPlacers.data[i];
-    }
-    gSetPlacers.count = 0;
-}
-
-inline NodeSetPlacer::NodeSetPlacer(ValueNode* node) {
-    for (int i = 1;; i++) {
-        char name[16];
-        SafeSprintf(name, 16, "mat%d", i);
-        if (!HasChildNode(node, name)) {
-            break;
-        }
-        MatPlacer* m = new ("ObjectSetPlacer") MatPlacer(node->FindChild(name), i - 1);
-        Push(m);
-    }
-    this->name = node->GetValue("name");
-}
-
-void AddSetPlacer(ValueNode* node) {
-    if (!gSetPlacers.HasRoom()) {
-        return;
-    }
-    SetPlacer* set = new ("umat-DLO-SetPlacer") NodeSetPlacer(node);
-    *gSetPlacers.Add() = set;
-}
-
-}  // extern "C"
-
-// PROVISIONAL explicit instances are only the actual already-used methods.
-template MatPlacer** InlineVec<MatPlacer*, 6>::Push(MatPlacer* const&);
-
-MatPlacer::MatPlacer(ValueNode* node, int i) {
-    clumpy = 0;
-    wasClumpy = 0;
-    Iota(order, ARRAY_SIZE(order));
-    Shuffle(order, 128);
-    clumpy = wasClumpy = node->GetBool("clumpy", 1);
-    int k;
-    ValueNode* c;
-    for (k = 0; (c = node->GetChildAt(k)) != 0; k++) {
-        if (IsObjectValueNode(c)) {
-            ObjectPlacer* p = new ("ObjectPlacer") ObjectPlacer(c);
-            placers.Push(p);
-        }
-    }
-    Rebuild();
-    index = i;
-}
-
-// Spreads the weighted objects over the 128 slots, with gaps when the weights leave room.
-inline void MatPlacer::Rebuild(void) {
-    int total = 0;
-    for (int i = 0; i < placers.count; i++) {
-        total += placers.data[i]->weight;
-    }
-    if (total > 128) {
-        int k = RandomIntInRange(0, 0, NumPlacers());
-        do {
-            int w;
-            ObjectPlacer* p = placers.data[k];
-            w = p->weight;
-            if (w > 0) {
-                p->weight = w - 1;
-                total--;
-            }
-            k = (k + 1) % placers.count;
-        } while (total > 128);
-    }
-    memset(slots, 0, sizeof(slots));
-    int left = 128 - total;
-    int free = left;
-    int at = 0;
-    for (int i = 0; i < placers.count; i++) {
-        int share = left * 2 / placers.count;
-        ObjectPlacer* p = placers.data[i];
-        int lim = MinI(share, free);
-        if (lim > 0) {
-            int gap = order[i & 127] % lim;
-            for (int k = 0; k < gap; k++) {
-                slots[at++] = 0;
-            }
-            free -= gap;
-        }
-        for (int k = 0; k < p->weight; k++) {
-            slots[at++] = p;
-        }
-    }
-    if (!clumpy) {
-        Shuffle(slots, 128);
+inline void ObjectPlacer::InitRotations(void) {
+    u32 k;
+    ObjRot* r = rots;
+    for (k = 0; k < 16; k++, r++) {
+        r->scale = GetRandomFloatInRange(0, minScale, maxScale);
+        r->SetRotY(GetRandomFloatInRange(0, 0.0f, 6.2831855f));
     }
 }
 
-// PROVISIONAL complete row installation returns the actual destination row.
-static inline ValVec3& InstallPlacerRotationRow(ValVec3* row, f32 x, f32 y, f32 z) {
-    row->Set(x, y, z);
-    return *row;
-}
-static inline void ScaleInstalledPlacerRow(ValVec3& row, f32 scale) {
-    row.x *= scale;
-    row.y *= scale;
-    row.z *= scale;
-}
-
-// PROVISIONAL complete scaled Y-rotation operation from its consumed angle.
-inline void ObjRot::SetRotY(f32 angle) {
-    f32 c = cos(angle);
-    f32 s = sin(angle);
-    ScaleInstalledPlacerRow(InstallPlacerRotationRow((ValVec3*)&m[0], c, 0.0f, -s), scale);
-    ScaleInstalledPlacerRow(InstallPlacerRotationRow((ValVec3*)&m[3], 0.0f, 1.0f, 0.0f), scale);
-    ScaleInstalledPlacerRow(InstallPlacerRotationRow((ValVec3*)&m[6], s, 0.0f, c), scale);
-}
-// PROVISIONAL complete output-bank initialization with its live range owner.
-inline void ObjectPlacer::InitRotations(ObjRot* out) {
-    for (u32 k = 0; k < 16; k++, out++) {
-        out->scale = GetRandomFloatInRange(0, minScale, maxScale);
-        out->SetRotY(GetRandomFloatInRange(0, 0.0f, 6.2831855f));
-    }
-}
 inline void ObjectPlacer::Spin(void) {
     ObjRot* r = rots;
     for (u32 k = 0; k < 16; k++, r++) {
@@ -422,16 +296,128 @@ inline void ObjectPlacer::InitializeFromConfig(ValueNode* node) {
     minScale = node->GetFloat("min_scale", 1.0f);
     maxScale = node->GetFloat("max_scale", 1.0f);
     facing = node->GetBool("axis_facing", 0);
-    InitRotations(rots);
+    InitRotations();
     respin = 0;
 }
 
-template ObjectPlacer** InlineVec<ObjectPlacer*, 16>::Push(ObjectPlacer* const&);
-
-ObjectPlacer::ObjectPlacer(ValueNode* node) {
+inline ObjectPlacer::ObjectPlacer(ValueNode* node) {
     model = new ("GroundObject") ObjModel(node);
     InitializeFromConfig(node);
 }
+
+inline void MatPlacer::InitializeFromConfig(ValueNode* node, int index) {
+    clumpy = 0;
+    wasClumpy = 0;
+    for (int i = 0; i < ARRAY_SIZE(order); i++) {
+        order[i] = i;
+    }
+    Shuffle(order, 128);
+    clumpy = wasClumpy = node->GetBool("clumpy", 1);
+    ValueNode* c;
+    for (int k = 0; (c = node->GetChildAt(k)) != 0; k++) {
+        if (IsObjectValueNode(c)) {
+            ObjectPlacer* p = new ("ObjectPlacer") ObjectPlacer(c);
+            placers.Push(p);
+        }
+    }
+    Rebuild();
+    this->index = index;
+}
+
+inline MatPlacer::MatPlacer(ValueNode* node, int i) {
+    InitializeFromConfig(node, i);
+}
+
+// Spreads the weighted objects over the 128 slots, with gaps when the weights leave room.
+inline void MatPlacer::Rebuild(void) {
+    int total = 0;
+    for (int i = 0; i < placers.count; i++) {
+        total += placers.data[i]->weight;
+    }
+    if (total > 128) {
+        int k = RandomIntInRange(0, 0, NumPlacers());
+        do {
+            int w;
+            ObjectPlacer* p = placers.data[k];
+            w = p->weight;
+            if (w > 0) {
+                p->weight = w - 1;
+                total--;
+            }
+            k = (k + 1) % placers.count;
+        } while (total > 128);
+    }
+    memset(slots, 0, sizeof(slots));
+    int left = 128 - total;
+    int free = left;
+    int at = 0;
+    for (int i = 0; i < placers.count; i++) {
+        int share = left * 2 / placers.count;
+        ObjectPlacer* p = placers.data[i];
+        int lim = MinI(share, free);
+        if (lim > 0) {
+            int gap = order[i & 127] % lim;
+            for (int k = 0; k < gap; k++) {
+                slots[at++] = 0;
+            }
+            free -= gap;
+        }
+        for (int k = 0; k < p->weight; k++) {
+            slots[at++] = p;
+        }
+    }
+    if (!clumpy) {
+        Shuffle(slots, 128);
+    }
+}
+
+inline void MatPlacer::GetTweakers(FixedSimpleArray<ObjTweak, 1>* out, u8** clumpyOut) {
+    if (out) {
+        for (int k = 0; k < placers.count && out->count + 1 <= out->cap; k++) {
+            ObjectPlacer* p = placers.data[k];
+            ObjTweak* t = &out->data[out->count++];
+            t->name = p->name;
+            t->placer = p;
+            t->scales = &p->minScale;
+        }
+    }
+    if (clumpyOut) {
+        *clumpyOut = &clumpy;
+    }
+}
+
+extern "C" {
+
+void FreeObjectPlacerSets(void) {
+    SafeDelete(gObjLocAllocator);
+    for (int i = 0; i < gSetPlacers.count; i++) {
+        delete gSetPlacers.data[i];
+    }
+    gSetPlacers.count = 0;
+}
+
+inline NodeSetPlacer::NodeSetPlacer(ValueNode* node) {
+    for (int i = 1;; i++) {
+        char name[16];
+        SafeSprintf(name, 16, "mat%d", i);
+        if (!HasChildNode(node, name)) {
+            break;
+        }
+        MatPlacer* m = new ("ObjectSetPlacer") MatPlacer(node->FindChild(name), i - 1);
+        Push(m);
+    }
+    this->name = node->GetValue("name");
+}
+
+void AddSetPlacer(ValueNode* node) {
+    if (!gSetPlacers.HasRoom()) {
+        return;
+    }
+    SetPlacer* set = new ("umat-DLO-SetPlacer") NodeSetPlacer(node);
+    *gSetPlacers.Add() = set;
+}
+
+}  // extern "C"
 
 extern "C" {
 
@@ -475,16 +461,18 @@ void ResetSetPlacer(SetPlacer* set) {
     gObjectsDropped = 0;
 }
 
-void DrawSetPlacer(SetPlacer* set) {
-    SetPlacer* s = set;
+void DrawSetPlacer(SetPlacer* placer) {
+    SetPlacer* set = placer;
     gGroundObjectsDrawn = 0;
     gGroundObjectTriangleCount = 0;
-    for (int i = 0; i < s->Count(); i++) {
-        (*s->At(i))->Draw();
+    for (int i = 0; i < set->Count(); i++) {
+        (*set->At(i))->Draw();
     }
 }
 
 }  // extern "C"
+
+template int InlineVec<MatPlacer*, 6>::Count(void);
 
 inline void ObjectPlacer::Draw(ValMatrix* x) {
     Block<ObjLoc>* b;
@@ -501,21 +489,14 @@ inline void ObjectPlacer::Draw(ValMatrix* x) {
         CalculateBillboardFrame(&face);
         ObjRot* r = this->rots;
         for (int k = 0; k < 16; k++, r++) {
-            f32* d = r->m;
-            const f32* f = &face.rot.x.x;
-            for (int j = 0; j < 3; j++, d += 3, f += 3) {
-                f32 s = r->scale;
-                d[0] = f[0] * s;
-                d[1] = f[1] * s;
-                d[2] = f[2] * s;
-            }
+            r->Set(face.rot);
         }
     } else if (this->sway > 0.0f) {
         f32 t = GetWorldTime();
         ObjRot* r = this->rots;
         for (int k = 0; k < sizeof(this->rots) / sizeof(this->rots[0]); k++, r++) {
-            r->m[3] = this->sway * sinf(fmodf(3.1415927f * k / 5.0f + t, 6.2831855f));
-            r->m[5] = this->sway * cosf(fmodf(3.1415927f * k / 5.0f + (2.0f * t), 6.2831855f));
+            r->rot.y.x = this->sway * sinf(fmodf(3.1415927f * k / 5.0f + t, 6.2831855f));
+            r->rot.y.z = this->sway * cosf(fmodf(3.1415927f * k / 5.0f + (2.0f * t), 6.2831855f));
         }
     }
     BeginTexturedDrawWorld(GetSwlMapTexture());
@@ -524,10 +505,8 @@ inline void ObjectPlacer::Draw(ValMatrix* x) {
         int n = b->count;
         for (int k = 0; k < n; k++) {
             ObjLoc* l = &b->data[k];
-            x->pos.x = l->pos.x;
-            x->pos.y = l->pos.y;
-            x->pos.z = l->pos.z;
-            x->rot = *(const ObjRows*)this->rots[l->kind & 15].m;
+            x->pos = l->pos;
+            x->rot = this->rots[l->kind & 15].rot;
             DrawGroundModel(this->model->surf, x, l->scale);
         }
         b = b->next;
@@ -536,9 +515,7 @@ inline void ObjectPlacer::Draw(ValMatrix* x) {
     EndTexturedDraw();
 }
 
-template int InlineVec<MatPlacer*, 6>::Count(void);
-
-void MatPlacer::Draw(void) {
+inline void MatPlacer::Draw(void) {
     for (int i = 0; i < placers.count; i++) {
         ValMatrix x;
         placers.data[i]->Draw(&x);
@@ -546,21 +523,6 @@ void MatPlacer::Draw(void) {
 }
 
 template MatPlacer** InlineVec<MatPlacer*, 6>::At(int);
-
-inline void MatPlacer::GetTweakers(FixedSimpleArray<ObjTweak, 1>* out, u8** clumpyOut) {
-    if (out) {
-        for (int k = 0; k < placers.count && out->count + 1 <= out->cap; k++) {
-            ObjectPlacer* p = placers.data[k];
-            ObjTweak* t = &out->data[out->count++];
-            t->name = p->name;
-            t->placer = p;
-            t->scales = &p->minScale;
-        }
-    }
-    if (clumpyOut) {
-        *clumpyOut = &clumpy;
-    }
-}
 
 extern "C" {
 void ExtractTweakersFromLayer(FixedSimpleArray<ObjTweak, 1>* out, u8** clumpy, SetPlacer* set, int layer) {
@@ -581,7 +543,7 @@ void UpdateSetPlacer(SetPlacer* placer) {
 }  // extern "C"
 
 // Rebuilds the slots; if clumping did not change, objects that stay keep their old slots.
-void MatPlacer::Update(void) {
+inline void MatPlacer::Update(void) {
     if (wasClumpy != clumpy) {
         Rebuild();
     } else {
