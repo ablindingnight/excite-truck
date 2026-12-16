@@ -577,7 +577,7 @@ static void DrawReplayPrompt(char* buf, const char* button) { sprintf(buf, "Pres
 void UpdateOverlayFrameTime(void) {
     int now = GetMilliseconds();
     f32 dt = (now - gOverlayLastTime) / 1000.0f;
-    gOverlayFrameTime = MAX(0.0f, dt);
+    gOverlayFrameTime = MaxF(0.0f, dt);
     gOverlayLastTime = now;
 }
 
@@ -796,8 +796,8 @@ int ResultsOverlay::HandleMenuKey(int player, u32 type, int key) {
 }
 
 static inline f32 Clamp01(f32 x) {
-    f32 v = MIN(kOverlayFullScale, x);
-    return MAX(v, 0.0f);
+    f32 v = MinF(kOverlayFullScale, x);
+    return MaxF(v, 0.0f);
 }
 
 static inline f32 SlideIn(f32 t, f32 delay) {

@@ -64,11 +64,11 @@ extern float gVolumeDashMusicVolume, gVolumeDashEffectsVolume,
 void IncreaseVolumeDashValue(int arg0) {
     switch (arg0) {
     case 0:
-        gVolumeDashMusicVolume = MIN(0.1f + gVolumeDashMusicVolume, 1.0f);
+        gVolumeDashMusicVolume = MinF(0.1f + gVolumeDashMusicVolume, 1.0f);
         SetMenuMusicVolume(gVolumeDashMusicVolume);
         break;
     case 1:
-        gVolumeDashEffectsVolume = MIN(0.1f + gVolumeDashEffectsVolume, 1.0f);
+        gVolumeDashEffectsVolume = MinF(0.1f + gVolumeDashEffectsVolume, 1.0f);
         break;
     case 4:
         NextEditMode();
@@ -79,11 +79,11 @@ void IncreaseVolumeDashValue(int arg0) {
 void DecreaseVolumeDashValue(int arg0) {
     switch (arg0) {
     case 0:
-        gVolumeDashMusicVolume = MAX(gVolumeDashMusicVolume - 0.1f, 0.0f);
+        gVolumeDashMusicVolume = MaxF(gVolumeDashMusicVolume - 0.1f, 0.0f);
         SetMenuMusicVolume(gVolumeDashMusicVolume);
         break;
     case 1:
-        gVolumeDashEffectsVolume = MAX(gVolumeDashEffectsVolume - 0.1f, 0.0f);
+        gVolumeDashEffectsVolume = MaxF(gVolumeDashEffectsVolume - 0.1f, 0.0f);
         break;
     case 4:
         PrevEditMode();

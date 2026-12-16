@@ -546,7 +546,7 @@ void SortEfxCars(void) {
             s *= s;
             f32 d = PSVECSquareDistance(pos, &cams[v].pos);
             d *= s;
-            best = MIN(best, d);
+            best = MinF(best, d);
             vis = 0;
             if (i != carOf[v] || ViewShowsCarBody(v)) {
                 vis = 1;

@@ -272,12 +272,12 @@ void UpdateStuntTrail(StuntPart* stunt_part, const EfxCar* car, f32 dt) {
     stunt_part->phase = fmod(stunt_part->phase + 8.0f * dt, 1.0);
     if (stunt_part->power >= 0.35f && !stunt_part->hold && stunt_part->trig) {
         stunt_part->trig = 0;
-        f32 growth = MIN(stunt_part->grow + 2.0f * dt, 1.0f);
+        f32 growth = MinF(stunt_part->grow + 2.0f * dt, 1.0f);
         stunt_part->grow = growth;
         stunt_part->alpha = LerpRange(0.35f, 1.0f, 0.0f, stunt_part->grow, stunt_part->power);
     } else {
-        stunt_part->grow = MAX(stunt_part->grow - 5.0f * dt, 0.0f);
-        stunt_part->alpha = MAX(stunt_part->alpha - 5.0f * dt, 0.0f);
+        stunt_part->grow = MaxF(stunt_part->grow - 5.0f * dt, 0.0f);
+        stunt_part->alpha = MaxF(stunt_part->alpha - 5.0f * dt, 0.0f);
     }
     if (car->wheels[2].contact) {
         stunt_part->alpha = 0.0f;
@@ -299,7 +299,7 @@ void UpdateStuntTrail(StuntPart* stunt_part, const EfxCar* car, f32 dt) {
         if (PSVECDotProduct(&n, &n) > 0.1f * 0.1f) {
             PSVECNormalize(&n, &n);
             f32 facing = PSVECDotProduct(&n, &car->m.rot.z);
-            stunt_part->facing = MAX(0.0f, facing);
+            stunt_part->facing = MaxF(0.0f, facing);
             f32 best = -9999.9f;
             PSVECCrossProduct(&n, &car->m.rot.y, &c);
             for (u32 j = 0; j < 2; j++) {
@@ -365,9 +365,9 @@ void UpdateStuntReentry(StuntPart* stunt_part, const EfxCar* car, f32 dt) {
     f32 hy = 0.5f * stunt_part->sizeY;
     if (stunt_part->reentry) {
         stunt_part->reentry = 0;
-        stunt_part->reentryAmt = MIN(stunt_part->reentryAmt + 8.0f * dt, 1.0f);
+        stunt_part->reentryAmt = MinF(stunt_part->reentryAmt + 8.0f * dt, 1.0f);
     } else {
-        stunt_part->reentryAmt = MAX(stunt_part->reentryAmt - 8.0f * dt, 0.0f);
+        stunt_part->reentryAmt = MaxF(stunt_part->reentryAmt - 8.0f * dt, 0.0f);
     }
     if ((f32)__fabs(dt) <= __float_epsilon[0]) {
         return;
@@ -387,11 +387,11 @@ void UpdateSparkAmount(StuntPart* stunt_part, const EfxCar* car, f32 dt) {
     GetViewTargetCar(0);
     if (stunt_part->spark) {
         stunt_part->spark = 0;
-        stunt_part->sparkAmt = MIN(stunt_part->sparkAmt + 2.0f * dt, 1.0f);
+        stunt_part->sparkAmt = MinF(stunt_part->sparkAmt + 2.0f * dt, 1.0f);
     } else if (car->wheels[2].contact) {
         stunt_part->sparkAmt = 0.0f;
     } else {
-        stunt_part->sparkAmt = MAX(stunt_part->sparkAmt - 2.0f * dt, 0.0f);
+        stunt_part->sparkAmt = MaxF(stunt_part->sparkAmt - 2.0f * dt, 0.0f);
     }
     if (car->flags & 8) {
         stunt_part->sparkAmt = 0.0f;

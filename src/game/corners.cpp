@@ -132,7 +132,7 @@ void Corner::Hit(RigidBody* body) {
         fr.z = fr.z + vel.z * c2;
         f32 fm = PSVECMag(&fr);
         f32 lim = k * friction;
-        lim = MAX(lim, 4.45f);
+        lim = MaxF(lim, 4.45f);
         if (fm > lim) {
             f32 s = lim / fm;
             fr.x = fr.x * s;

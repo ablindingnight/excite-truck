@@ -16,6 +16,7 @@
 #include "game/camrec.h"
 #include "macros.h"
 #include "game/strcopy.h"
+#include "game/floatops.h"
 
 extern "C" {
 
@@ -123,8 +124,8 @@ void InterpolateCameraAnimation(CamRec* cam) {
         ScriptNode* to_node = &gScriptCamNodes[i + 1];
         f32 span = MAX((f32)(to_node->tick - from_node->tick), 0.001f);
         f32 t = (f32)(gPhysicsFrame - from_node->tick) / span;
-        t = MIN(1.0f, t);
-        t = MAX(t, 0.0f);
+        t = MinF(1.0f, t);
+        t = MaxF(t, 0.0f);
         InterpolateCameraMatrix(&cam->pose, &from_node->frame, &to_node->frame, t);
         cam->fov = from_node->fov + t * (to_node->fov - from_node->fov);
         if (gScriptMovieArmed && !gCameraMovieRunning && gPhysicsFrame >= gScriptMovieStartFrame && gPhysicsFrame < gScriptMovieStartFrame + 10) {

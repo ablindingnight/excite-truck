@@ -468,8 +468,8 @@ void ReloadCameraStats(void) {
 RVec3 GetTvCameraAngles(TvCamera* tv) { return RVec3(DegToRad(tv->ex.x), DegToRad(tv->ex.y), DegToRad(tv->ex.z)); }
 
 f32 GetTvCameraFov(TvCamera* tv) {
-    f32 x = MIN(gTvCameraMaxFov, DegToRad(tv->fov));
-    return MAX(x, gTvCameraMinFov);
+    f32 x = MinF(gTvCameraMaxFov, DegToRad(tv->fov));
+    return MaxF(x, gTvCameraMinFov);
 }
 
 }  // extern "C"

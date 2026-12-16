@@ -17,6 +17,7 @@
 #include <revolution/MTX.h>
 #include "game/tscale.h"
 #include "game/trkefx.h"
+#include "game/maxf.h"
 
 struct SkidPt {
     SkidPt(void);
@@ -282,7 +283,7 @@ static inline void FillPoint(SkidPt* point, const EfxCar* car, const EfxWheel* w
     }
     f32 th = skid_type->thresh;
     f32 slip = wheel->compression;
-    int a = (int)(65535.0f * (skid_type->bias + skid_type->slope * (slip - MAX(0.0f, th))));
+    int a = (int)(65535.0f * (skid_type->bias + skid_type->slope * (slip - MaxF(0.0f, th))));
     a = MAX(a, 0);
     point->alpha = MIN(a, 0xFFFF);
 }

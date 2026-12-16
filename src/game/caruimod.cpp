@@ -636,7 +636,7 @@ void CarUIScreen::Camera(int x, int y, int w, int h, f32 yaw, f32 pitch) {
             } else {
                 ay = (f32)AbsD(b2 - b1);
             }
-            ax = MIN(ax, ay);
+            ax = MinF(ax, ay);
             f32 s = sin(0.5f * ax);
             s = 0.01f > s ? 0.01f : s;
             d = 3.190296f / s;

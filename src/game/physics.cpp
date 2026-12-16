@@ -374,8 +374,8 @@ void fn_80176BA8(void) {
 void UpdatePhysicsDeltaTime(void) {
     f32 t = gPhysicsTime;
     f32 dt = t - gLastDriverUpdateTime;
-    dt = MIN(0.25f, dt);
-    dt = MAX(0.01f, dt);
+    dt = MinF(0.25f, dt);
+    dt = MaxF(0.01f, dt);
     PhysDriverUpdate(dt);
     gLastDriverUpdateTime = t;
 }
@@ -535,7 +535,7 @@ static inline void FadeStep(void) {
             int d;
             int a;
             s32 now;
-            speed = MAX(speed, 0.001f);
+            speed = MaxF(speed, 0.001f);
             frames = (int)(45.0f / speed);
             now = gPhysicsFrame;
             d = MIN(2, now - gPhysFader.frame);

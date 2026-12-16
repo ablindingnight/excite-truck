@@ -408,9 +408,9 @@ int ProcessImpactEffects(const void* evp) {
     s16 hint = GetEfxCar(ev->car)->hint;
     if (n > 0) {
         f32 k = 0.0003f * mag;
-        f32 lift = MIN(7.0f, k);
-        lift = MAX(lift, 3.0f);
-        f32 spread = MIN(k, 5.0f);
+        f32 lift = MinF(7.0f, k);
+        lift = MaxF(lift, 3.0f);
+        f32 spread = MinF(k, 5.0f);
         f32 cap = 0.0f;
         if (ev->terrain == 0x6E || ev->terrain < 8) {
             cap = 100.0f;
@@ -423,13 +423,13 @@ int ProcessImpactEffects(const void* evp) {
             d.z = d.z + EfxRandomFloat(-spread, spread);
             f32 dot = PSVECDotProduct(&ev->normal, &d);
             f32 s = -dot + EfxRandomFloat(-1.5f, 3.0f);
-            s = MIN(cap, s);
-            s = MAX(s, 0.0f);
+            s = MinF(cap, s);
+            s = MaxF(s, 0.0f);
             TAddS(&d, &d, &ev->normal, s);
             gDebrisChunks->Spawn(&ev->pos, &d, hint, ev->car);
         }
         int m = 1.5f * n;
-        k = MIN(k, 8.0f);
+        k = MinF(k, 8.0f);
         Vec v;
         v.x = ev->vel.x / 4.0f;
         v.y = ev->vel.y / 4.0f;
@@ -442,7 +442,7 @@ int ProcessImpactEffects(const void* evp) {
     Chunks* sys;
     if (ev->terrain >= 0 && ev->terrain < 8 && (sys = gTerChunkSystems[ev->terrain].sys) != 0) {
         chunkCount = n / 3;
-        f32 spread = MIN(0.0003f * mag, 6.0f);
+        f32 spread = MinF(0.0003f * mag, 6.0f);
         for (int i = 0; i < chunkCount; i++) {
             Vec d;
             TScale(&d, &ev->vel, EfxRandomFloat(-0.25f, 1.0f));

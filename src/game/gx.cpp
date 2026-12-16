@@ -894,8 +894,8 @@ void SetFogRange(f32 start, f32 end, f32 depth) {
 }
 
 void SetGxTevAlpha(f32 a) {
-    f32 x = MIN(255.0f, (f32)(int)(255.5f * a));
-    x = MAX(x, 0.0f);
+    f32 x = MinF(255.0f, (f32)(int)(255.5f * a));
+    x = MaxF(x, 0.0f);
     GXColor c;
     c.r = c.g = c.b = 0xFF;
     c.a = (int)x;

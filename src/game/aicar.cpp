@@ -1644,8 +1644,8 @@ void UpdateAiStuckRecovery(AIDriver* driver) {
         ay = driver->drive.dir.y;
         ax = driver->drive.dir.x;
         f32 s = -(v.y * ax + -v.x * ay);
-        s = MIN(1.0f, s);
-        s = MAX(s, -1.0f);
+        s = MinF(1.0f, s);
+        s = MaxF(s, -1.0f);
         SetCarSteerInput(driver->body, s);
         RequestCarGear(driver->body, -1);
         SetCarBrake(driver->body, 0.0f);
@@ -2379,15 +2379,15 @@ void UpdateAiCarControls(AIDriver* d) {
             f32 t = Clamp01(InvLerp(0.0f, 0.05f, (f32)__fabs(stopped)));
             throttle = Lerp(1.0f, 0.0f, t);
             steer = (lat + 0.9f * d->body->avel.y) / d->wheel_lock;
-            steer = MIN(1.0f, steer);
-            steer = MAX(steer, -1.0f);
+            steer = MinF(1.0f, steer);
+            steer = MaxF(steer, -1.0f);
         } else {
             steer = lat / d->wheel_lock;
         }
     } else {
         steer = d->drive.target.x;
-        steer = MIN(1.0f, steer);
-        steer = MAX(steer, -1.0f);
+        steer = MinF(1.0f, steer);
+        steer = MaxF(steer, -1.0f);
         d->times.f1D4 = d->now.time;
         if (d->now.lateral > 0.0f) {
             d->times.f1E0 = -1000.0f;
@@ -2396,7 +2396,7 @@ void UpdateAiCarControls(AIDriver* d) {
     }
     ApplyAiRaceSpeedPolicy(d);
     if (d->pass.speed != 0.0f) {
-        d->drive.target.speed = MIN(d->drive.target.speed, d->pass.speed);
+        d->drive.target.speed = MinF(d->drive.target.speed, d->pass.speed);
     }
     s32 sign = 1;
     CarBody* car = d->body;
@@ -2439,7 +2439,7 @@ void UpdateAiCarControls(AIDriver* d) {
         break;
     case 1:
         if (d->now.speed > Mph(20.0f)) {
-            throttle = MIN(throttle, 0.2f);
+            throttle = MinF(throttle, 0.2f);
         }
         break;
     }
@@ -2532,8 +2532,8 @@ void UpdateAiCarControls(AIDriver* d) {
     }
     f32 v = d->now.speed;
     if (v > Mph(100.0f)) {
-        f32 over = MIN(Mph(120.0f) * 0.016683351f, d->drive.target.speed - v);
-        over = MAX(over, 0.0f);
+        f32 over = MinF(Mph(120.0f) * 0.016683351f, d->drive.target.speed - v);
+        over = MaxF(over, 0.0f);
         if (over > 0.0f && (f32)__fabs(steer) < 0.05f && IsWithinOrbitRjDistance(d->index)) {
             CarBody*& downhillCar = car;
             downhillCar = d->body;
@@ -2546,7 +2546,7 @@ void UpdateAiCarControls(AIDriver* d) {
             PSVECCrossProduct(&n, &dir, &side);
             PSVECCrossProduct(&side, &n, &dir);
             f32 m = PSVECMag(&dir);
-            m = MAX(0.01f, m);
+            m = MaxF(0.01f, m);
             f32 inv = 1.0f / m;
             dir.x *= inv;
             dir.y *= inv;

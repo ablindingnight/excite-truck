@@ -83,8 +83,8 @@ void FadeCarStateColors(CarStateBlock* state, f32 dt) {
     int i;
     s = &state->state;
     f32 time = state->state.time;
-    f32 left = MAX(state->state.duration, time - dt);
-    f32 total = MAX(time, 0.001f);
+    f32 left = MaxF(state->state.duration, time - dt);
+    f32 total = MaxF(time, 0.001f);
     f32 t = 1.0f - left / total;
     s->time = left;
     s->damage_state = 0;

@@ -303,7 +303,7 @@ f32 GetOrbitPlayerTotalLon(void) {
     int lap = p->State()->lap - 1;
     f32 len = GetCenterLineLength();
     f32 v = lap * len + p->Ideal()->travel;
-    return MAX(0.0f, v);
+    return MaxF(0.0f, v);
 }
 
 int AreOrbitDistancesFrozen(void) { return gOrbitPlayerTotalLon > gOrbitConfigParams.freezeLon; }
@@ -333,9 +333,9 @@ f32 GetPlayerSpeedRatio(void) {
     f32 top = line->il.seg->speed;
     f32 speed = rec->driven_wheel_speed;
     f32 m = 1.0f;
-    m = MAX(m, top);
+    m = MaxF(m, top);
     f32 r = speed / m;
-    return MAX(0.7f, r);
+    return MaxF(0.7f, r);
 }
 
 void LogSpeedFactorDebugInfo(void) {

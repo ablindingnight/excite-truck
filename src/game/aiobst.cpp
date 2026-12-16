@@ -286,8 +286,8 @@ f32 SpreadObstacleDistances(ObstBin* bins, f32 x) {
     const int n = gObstBinsPerCar / 2 + 1;
     f32 m = x;
     for (int i = 0; i < n; i++) {
-        m = MIN(m, bins[32 + i].dist);
-        m = MIN(m, bins[32 - i].dist);
+        m = MinF(m, bins[32 + i].dist);
+        m = MinF(m, bins[32 - i].dist);
     }
     for (int i = 0; i < 64; i++) {
         bins[i].dist = bins[i].dist + 1.5f * (bins[i].dist - m);
@@ -556,7 +556,7 @@ inline View::View(const ValMatrix& f) {
     fwd.x = f.rot.z.x;
     fwd.y = f.rot.z.z;
     len = sqrt(fwd.x * fwd.x + fwd.y * fwd.y);
-    inv = 1.0f / MAX(0.01f, len);
+    inv = 1.0f / MaxF(0.01f, len);
     fwd.x *= inv;
     fwd.y *= inv;
     at.x = f.pos.x;

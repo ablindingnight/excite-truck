@@ -56,8 +56,8 @@ extern "C" {
 
 f32 ApplyDeadzoneAndOvershoot(f32 x, f32 dead, f32 over) {
     f32 t = (1.0f + dead + over) * AbsFloat(x) - dead;
-    t = MIN(1.0f, t);
-    t = MAX(t, 0.0f);
+    t = MinF(1.0f, t);
+    t = MaxF(t, 0.0f);
     if (x >= 0.0f) {
         return t;
     }
@@ -699,24 +699,24 @@ void PhysDriver::SetMaxGear(int gear_limit) {
 }
 
 f32 PhysDriver::Steer(void) {
-    f32 hi = MAX(steer, 1.0f);
-    f32 lo = MIN(steer, -1.0f);
-    hi = MIN(hi, steer + steerAdd);
-    hi = MAX(hi, lo);
+    f32 hi = MaxF(steer, 1.0f);
+    f32 lo = MinF(steer, -1.0f);
+    hi = MinF(hi, steer + steerAdd);
+    hi = MaxF(hi, lo);
     if (vf5C()) {
         hi = steer;
     }
     return hi;
 }
 
-f32 PhysDriver::Throttle(void) { return MIN(throttle + throttleAdd, 1.0f); }
+f32 PhysDriver::Throttle(void) { return MinF(throttle + throttleAdd, 1.0f); }
 
-f32 PhysDriver::Brake(void) { return MIN(brake + brakeAdd, 1.0f); }
+f32 PhysDriver::Brake(void) { return MinF(brake + brakeAdd, 1.0f); }
 
 f32 PhysDriver::ClutchEngagement(void) {
     f32 t = 1.1f - 1.2f * clutchInput;
-    t = MAX(0.0f, t);
-    return MIN(1.0f, t);
+    t = MaxF(0.0f, t);
+    return MinF(1.0f, t);
 }
 
 f32 PhysDriver::EBrake(void) { return eBrakeInput; }
@@ -726,8 +726,8 @@ s32 PhysDriver::Gear(void) { return gear; }
 void PhysDriver::SetGear(s32 requested_gear) { gear = requested_gear; }
 
 void PhysDriver::SetThrottle(f32 throttle_input) {
-    throttle_input = MIN(1.0f, throttle_input);
-    throttle_input = MAX(throttle_input, 0.0f);
+    throttle_input = MinF(1.0f, throttle_input);
+    throttle_input = MaxF(throttle_input, 0.0f);
     throttle = throttle_input;
 }
 

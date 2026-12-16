@@ -1193,11 +1193,11 @@ inline void CrushTarget::PickTarget(int car, f32 base, f32 max_angle, f32 min_an
         min_angle -= 10.0f;
         max_angle += 10.0f;
         dur = 0.7f * dur;
-        dur = MAX(dur, 2.0f);
+        dur = MaxF(dur, 2.0f);
         speed = 0.7f * speed;
-        speed = MAX(speed, Mph(40.0f));
+        speed = MaxF(speed, Mph(40.0f));
         dist = 0.9f * dist;
-        dist = MAX(dist, 40.0f);
+        dist = MaxF(dist, 40.0f);
     } while (tries-- > 0);
     x = tgt.x;
     y = tgt.y;

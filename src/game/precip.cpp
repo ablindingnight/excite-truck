@@ -205,7 +205,7 @@ f32 CalculateDeltaTime(void) {
         s32 now = GetMilliseconds();
         s32 d = now - gPrecipLastTime;
         gPrecipLastTime = now;
-        return MIN((f32)d / 1000.0f, 0.05f);
+        return MinF((f32)d / 1000.0f, 0.05f);
     }
     return GetWorldFrameTime();
 }

@@ -144,7 +144,7 @@ inline void PickupObjMan::BeginGroup(Bound* bound, int id) {
         g->radius = 0.0f;
         for (i = 0; i < bound->n; i++) {
             f32 dd = DistanceSquared2D(g->c, bound->pts[i]);
-            g->radius = MAX(g->radius, dd);
+            g->radius = MaxF(g->radius, dd);
         }
         g->radius = 1.1f * (f32)sqrt(g->radius);
     } else {
@@ -631,10 +631,10 @@ PickupCounts CollectPickups(int player) {
             RotVec(l, &rec->mtx.rot.x.x, l);
             dims = (BoxShape*)car->child;
             f32 x = l[0];
-            lo.x = MIN(x, 0.0f) - 1.1f * dims->HalfX();
-            lo.y = MIN(l[2], 0.0f) - 1.1f * dims->HalfZ();
-            hi.x = MAX(l[0], 0.0f) + 1.1f * dims->HalfX();
-            hi.y = MAX(l[2], 0.0f) + 1.1f * dims->HalfZ();
+            lo.x = MinF(x, 0.0f) - 1.1f * dims->HalfX();
+            lo.y = MinF(l[2], 0.0f) - 1.1f * dims->HalfZ();
+            hi.x = MaxF(l[0], 0.0f) + 1.1f * dims->HalfX();
+            hi.y = MaxF(l[2], 0.0f) + 1.1f * dims->HalfZ();
             const f32 len = dims->half.z;
             const f32 wid = dims->half.x;
             const f32 lengthSquared = len * len;

@@ -25,6 +25,7 @@ void CreateVoiceSoundMixer(void);
 class LocString;
 
 #include "game/sound.h"
+#include "game/floatops.h"
 
 // A sound that only keeps its state.
 class NullSound : public Sound {
@@ -256,8 +257,8 @@ const char* MixerQualityName(int quality) {
 f32 GetEffectsVolume(void) { return gEffectiveEffectsVolume; }
 
 void SetEffectsVolume(f32 volume) {
-    f32 t = MIN(1.0f, volume);
-    gMixerEffectsVolume = MAX(t, 0.0f);
+    f32 t = MinF(1.0f, volume);
+    gMixerEffectsVolume = MaxF(t, 0.0f);
     SetOptionFloatValue(4, "effects_volume", gMixerEffectsVolume);
     UpdateEffectsVolume();
 }
@@ -305,8 +306,8 @@ void FreeVolumeHandle(VolumeHandle** ph) {
 
 void SetVolumeClamped(VolumeHandle* volume_handle, f32 volume) {
     if (volume_handle) {
-        f32 t = MIN(1.0f, volume);
-        volume_handle->volume = MAX(t, 0.0f);
+        f32 t = MinF(1.0f, volume);
+        volume_handle->volume = MaxF(t, 0.0f);
         UpdateEffectsVolume();
     }
 }

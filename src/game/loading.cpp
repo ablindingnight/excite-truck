@@ -689,11 +689,11 @@ void LoadingFadeOut(void) {
         s32 dt = GetMilliseconds() - gLoadingStartTime;
 
         if (dt < 1500) {
-            f32 s = MIN(1.0f, (dt - 500.0f) / 1000.0f);
+            f32 s = MinF(1.0f, (dt - 500.0f) / 1000.0f);
             f32 a;
             int alpha;
 
-            s = MAX(s, 0.0f);
+            s = MaxF(s, 0.0f);
             a = Lerp(255.0f, 0.0f, s);
             alpha = a < 0.0f ? a - 0.5f : 0.5f + a;
 

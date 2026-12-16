@@ -162,9 +162,9 @@ int HandleTuneInput(u32 key) {
                 switch (it->type) {
                 case 1:
                     if (key == kKeyRight) {
-                        *(f32*)it->value = MIN(it->max, *(f32*)it->value + it->step);
+                        *(f32*)it->value = MinF(it->max, *(f32*)it->value + it->step);
                     } else {
-                        *(f32*)it->value = MAX(it->min, *(f32*)it->value - it->step);
+                        *(f32*)it->value = MaxF(it->min, *(f32*)it->value - it->step);
                     }
                     break;
                 case 0:
