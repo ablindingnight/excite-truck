@@ -1,6 +1,7 @@
 #ifndef GAME_PATHCAREER_H
 #define GAME_PATHCAREER_H
 // Shared by pathcareer.cpp and eventpath.cpp, which emits the classes' inlines after its static initializer.
+#include "game/achieve.h"
 #include <string.h>
 #include "game/simplearray.h"
 #include "game/common.h"
@@ -42,7 +43,6 @@ const char* GetSpecialChassis(const char* name);
 const char* GetUnlockReason(const char* name);
 const char* GetExtremeUnlockReason(void);
 void AchSetScoreLimiter(unsigned char on);
-void AchievementsQuery(AchQuery* q);
 void AchievementsCommitSession(void);
 
 class Contest : public IContest {

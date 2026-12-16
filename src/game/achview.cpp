@@ -44,7 +44,6 @@
 
 
 
-const char* AchievementsGetLevelModel(int cat, int level);
 
 
 #include "game/strcopy.h"
@@ -95,7 +94,6 @@ extern const MenuDesc gTrophyPopupMenu = {"ep_trophy.lyt", 0, 0, 0, 0};
 
 #include "game/menucustomview.h"
 
-void AchievementsQuery(AchQuery* q);
 extern "C" void StopSpecialUiAnime(const char* name);
 extern u8 gAchievementDemo;     // demo: show every category one step ahead
 extern f32 gTrophyAngle;     // trophy spin angle
@@ -313,7 +311,6 @@ public:
 
 }  // namespace
 
-const char* AchievementsGetCategoryName(int cat);
 
 
 extern "C" {

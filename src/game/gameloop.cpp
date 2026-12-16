@@ -6,6 +6,7 @@
 // draws it. The 25-entry screen-mode table (gGameModeTable, SetGameMode) is unrelated to the GameMode
 // race-rules class.
 // Talks to: world, physics, overlay, escape, awards, cammgr, voldash, tedash and the other debug dashes.
+#include "game/achieve.h"
 #include "game/carbody.h"
 #include "game/uitext.h"
 #include "game/tunedash.h"
@@ -202,8 +203,6 @@ void CloseTrackMusicMenu(void);
 void DrawRaceOverlay(void);
 int HandleRaceOverlayKey(int key);
 void DrawClearDashMode(void);
-void AchievementsClearRace(void);
-void AchievementsCommitRace(void);
 
 void fn_8000AC98(void);
 int fn_8000AC9C(int key);

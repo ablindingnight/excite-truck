@@ -49,7 +49,6 @@ extern f32 __float_max[];  // FLT_MAX (MSL)
 }
 
 u32 StatsGetTypeFromIndex(u32 i);
-void AchievementsAddModelStat(int category, const char* model, long value);
 s32 StatsGetHighScoreRank(int slot, long event, long difficulty, long score, f32 time);
 void StatsAddHighScore(int slot, long event, long difficulty, const char* name, long score, long grade, f32 time);
 

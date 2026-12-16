@@ -5,6 +5,7 @@
 // AppMain picks the run mode from command-line switches (GX test, model viewer, "PA" playlist, direct
 // to track, or the normal RunFrontEnd menus).
 // Talks to nearly every subsystem; notably cmdline, mmain, gamedo, eve, driver, achieve, mcdialog.
+#include "game/achieve.h"
 #include "game/driver.h"
 #include "game/loading.h"
 #include "game/mcdialog.h"
@@ -43,8 +44,6 @@ void RepInit(void);
 void RepShutdown(void);
 void StatsInit(void);
 void StatsShutdown(void);
-void AchievementsShutdown(void);
-void AchievementsInit(void);
 void UnlocksShutdown(void);
 void UnlocksInit(void);
 void LoadTimerShutdown(void);

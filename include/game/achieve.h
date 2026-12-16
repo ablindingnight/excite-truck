@@ -13,4 +13,15 @@ s32 AchievementsGetLevelCount(int category);
 s32 AchievementsGetLevelThreshold(int category, int level);
 s32 AchievementsGet(int category);
 
+struct AchQuery;
+
+void AchievementsAddModelStat(int category, const char* model, s32 value);
+void AchievementsClearRace(void);
+void AchievementsCommitRace(void);
+const char* AchievementsGetCategoryName(int category);
+const char* AchievementsGetLevelModel(int category, int level);
+void AchievementsInit(void);
+void AchievementsQuery(AchQuery* q);
+void AchievementsShutdown(void);
+
 #endif
