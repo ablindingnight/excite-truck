@@ -48,7 +48,7 @@ struct RPacket;
 namespace {
 class Obstacle;
 }
-extern "C" void InitializeObstacleData(Obstacle* ob);
+extern "C" void WakeObstacle(Obstacle* ob);
 
 namespace {
 
@@ -75,11 +75,11 @@ public:
     virtual void Reset(void);
     virtual void Update(void);
     virtual void PostUpdate(void);
-    virtual int IsActive(void) { return asleep; }
+    virtual int IsActive(void) { return awake; }
     virtual void OnHit(const RVec3* v, const RVec3* at, int force, void* extra);
     ValMatrix restPose;      // offset 0x1EC
-    f32 sleepTime;      // offset 0x21C
-    u8 asleep;          // offset 0x220
+    f32 wakeTime;       // offset 0x21C: when it was last woken
+    u8 awake;           // offset 0x220: it moves; off again after a second at rest
     u8 hold_rest_pose;            // offset 0x221
     u8 path_driven;            // offset 0x222
     u8 chainArmed;      // offset 0x223
@@ -117,7 +117,7 @@ public:
 // Wakes each obstacle of a chain.
 class WakeVisit : public VVisit {
 public:
-    virtual void Visit(Obstacle* obstacle) { InitializeObstacleData(obstacle); }
+    virtual void Visit(Obstacle* obstacle) { WakeObstacle(obstacle); }
 };
 
 }  // namespace
@@ -125,7 +125,7 @@ public:
 extern "C" {
 void NotifyAllListeners(Body* p);
 void NotifyObstacleImpulse(Body* p, int a);
-void InitializeObstacleData(Obstacle* ob);
+void WakeObstacle(Obstacle* ob);
 void VisitObstacleChain(Obstacle* ob, VVisit* visitor);
 void SampleFenceRopePoints(void);
 void NotifyObstacleHitByCar(Body* p, s32 id);
@@ -260,9 +260,9 @@ void Obstacle::Init(BodyDesc* d) {
     ObDesc* const q = (ObDesc*)d;
     RigidBody::Init(d);
     this->hold_rest_pose = 0;
-    this->asleep = 1;
+    this->awake = 1;
     this->path_driven = 0;
-    this->sleepTime = 0.0f;
+    this->wakeTime = 0.0f;
     this->chainArmed = 1;
     this->chain = 0;
     this->hitOffset.x = 0.0f;
@@ -271,7 +271,7 @@ void Obstacle::Init(BodyDesc* d) {
     this->report_hit_point = 0;
     this->upright = 0;
     this->spin_friction_limit = 0.0f;
-    InitializeObstacleData(this);
+    WakeObstacle(this);
     mtx = q->mtx;
     CollVolume::Transform();
     offset = RVec3(0.0f, 0.0f, 0.0f);
@@ -582,7 +582,7 @@ struct ObHitMsg {
 };
 
 extern "C" {
-void WakeObstacle(Obstacle* ob);
+void SleepObstacle(Obstacle* ob);
 }  // extern "C"
 
 // One frame of a sleeping/settled obstacle (rest pose at 0x1EC, rest timer at 0x21C).
@@ -597,12 +597,12 @@ void Obstacle::Update(void) {
     if (PSVECDotProduct(&vel, &vel) > 0.1f * 0.1f ||
         PSVECDotProduct(&avel, &avel) > 0.1f * 0.1f) {
         if (mtx.pos.y > -500.0f) {
-            InitializeObstacleData(this);
+            WakeObstacle(this);
         }
     }
-    if (asleep) {
-        if (gPhysicsFrame == 1 || gPhysicsTime > 1.0f + sleepTime) {
-            WakeObstacle(this);
+    if (awake) {
+        if (gPhysicsFrame == 1 || gPhysicsTime > 1.0f + wakeTime) {
+            SleepObstacle(this);
             avel.x = 0.0f;
             avel.y = 0.0f;
             avel.z = 0.0f;
@@ -664,7 +664,7 @@ void VisitObstacleChain(Obstacle* ob, VVisit* visitor) {
         }
         ob->chainArmed = 0;
     }
-    InitializeObstacleData(ob);
+    WakeObstacle(ob);
 }
 
 }  // extern "C"
@@ -721,7 +721,7 @@ public:
     // Declared in this order (the table's appended entries follow it); the slot order is Body's.
     virtual ValueNode* Desc(void) { return node; }
     virtual const char* DynoName(void) { return node->GetString("dyno", "unknown"); }
-    virtual u8 IsAwake(void) { return asleep; }
+    virtual u8 IsAwake(void) { return awake; }
     virtual RVec3* Position(void) { return &mtx.pos; }
     virtual RVec3* Velocity(void) { return &vel; }
     virtual s32 GroundHint(void) { return hint[0]; }
@@ -730,7 +730,7 @@ public:
             WakeVisit wake;
             VisitObstacleChain(this, &wake);
         } else {
-            asleep = 0;
+            awake = 0;
         }
     }
     virtual void Push(RVec3* velocity_delta, RVec3* local_offset) {
@@ -750,11 +750,11 @@ public:
         CollVolume::Transform();
         vel = linear_velocity;
         avel = angular_velocity;
-        InitializeObstacleData(this);
+        WakeObstacle(this);
     }
     virtual void Respawn(void) {
         Reset();
-        WakeObstacle(this);
+        SleepObstacle(this);
     }
     ValueNode* node;  // offset 0x240: its parameters
 };
@@ -763,7 +763,7 @@ public:
 
 
 void Obstacle::OnHit(const RVec3* v_, const RVec3* at_, int force, void* extra_) {
-    if (force >= 100 && !asleep) {
+    if (force >= 100 && !awake) {
         f32 m = mass;
         if (PSVECDotProduct(v_, v_) > Sq(Mph(4.0f) * m)) {
             HitVisit h(v_, at_, force, extra_);
@@ -774,7 +774,7 @@ void Obstacle::OnHit(const RVec3* v_, const RVec3* at_, int force, void* extra_)
 }
 
 void Obstacle::Reset(void) {
-    InitializeObstacleData(this);
+    WakeObstacle(this);
     mtx = restPose;
     CollVolume::Transform();
     RigidBody::Reset();
@@ -784,14 +784,14 @@ void Obstacle::Reset(void) {
 
 extern "C" {
 
-void InitializeObstacleData(Obstacle* ob) {
-    ob->asleep = 1;
-    ob->sleepTime = gPhysicsTime;
+void WakeObstacle(Obstacle* ob) {
+    ob->awake = 1;
+    ob->wakeTime = gPhysicsTime;
 }
 
-void WakeObstacle(Obstacle* ob) {
-    if (ob->asleep) {
-        ob->asleep = 0;
+void SleepObstacle(Obstacle* ob) {
+    if (ob->awake) {
+        ob->awake = 0;
     }
 }
 
@@ -926,7 +926,7 @@ void FencePole::Reset(void) {
 
 void FencePole::Update(void) {
     Obstacle::Update();
-    if (asleep) {
+    if (awake) {
         vel.x = 0.0f;
         vel.y = 0.0f;
         vel.z = 0.0f;

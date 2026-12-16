@@ -14,7 +14,7 @@ public:
     virtual RVec3* Position(void) = 0;         // 0x10
     virtual RVec3* Velocity(void) = 0;         // 0x14
     virtual s32 GroundHint(void) = 0;          // 0x18
-    virtual u8 IsAwake(void) = 0;              // 0x1C: simulating; off after a second without movement
+    virtual u8 IsAwake(void) = 0;              // 0x1C: it moves; off again after a second at rest
     virtual void SetAwake(int on) = 0;         // 0x20
     virtual void Push(RVec3* velocity, RVec3* at) = 0;                                   // 0x24
     virtual void SetState(const ValMatrix* m, const RVec3& vel, const RVec3& spin) = 0;  // 0x28
