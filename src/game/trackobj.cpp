@@ -188,15 +188,6 @@ struct AnimSlot;
 
 #include "game/animobj.h"
 
-
-class AnimModel : public AnimObj {
-public:
-    AnimModel(const char* msg, const char* model);  // msg: the physics message block (animobj.cpp)
-    virtual ~AnimModel(void);
-    virtual void Draw(void);
-    s32 model;  // offset 0x3C
-};
-
 struct ShadowRef {
     ShadowRef(void) {
         h = -1;

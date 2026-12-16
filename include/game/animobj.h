@@ -42,4 +42,13 @@ public:
     s16 flags;        // offset 0x38
 };
 
+class AnimModel : public AnimObj {
+public:
+    AnimModel(const char* msg, const char* model);  // msg: the physics message block
+    virtual ~AnimModel(void);
+    virtual void Draw(void);
+
+    s32 model;        // offset 0x3C: model instance
+};
+
 #endif

@@ -30,17 +30,6 @@ extern u8 gAnimPointColorTexBuffer[];
 // The world object base (world.cpp); its empty Update/PostDraw live there.
 #include "game/animobj.h"
 
-
-
-class AnimModel : public AnimObj {
-public:
-    AnimModel(const char* msg, const char* model);
-    virtual ~AnimModel(void);
-    virtual void Draw(void);
-
-    s32 model;    // offset 0x3C
-};
-
 #include "game/animpoint.h"
 
 AnimObj::AnimObj(void) {
