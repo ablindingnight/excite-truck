@@ -27,4 +27,24 @@ public:
 };
 
 extern "C" void SetNandDialogHost(IMcDialog* dialog);
+class CardTask;
+struct CardTask;
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+void InitializeSaveMenu(CardTask* task);
+int ShowFormatMemCardDialog(void);
+void ShowMemCardStatus(int status);
+int ShowMemoryCardNotFoundDialog(void);
+int ShowOutOfRoomDialog(void);
+int ShowOverwriteSaveDialog(void);
+int ShowSaveToCardPrompt(void);
+void ShowSettingsCorruptDialog(void);
+
+#ifdef __cplusplus
+}
+#endif
+
 #endif

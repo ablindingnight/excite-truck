@@ -5,6 +5,7 @@
 // AppMain picks the run mode from command-line switches (GX test, model viewer, "PA" playlist, direct
 // to track, or the normal RunFrontEnd menus).
 // Talks to nearly every subsystem; notably cmdline, mmain, gamedo, eve, driver, achieve, mcdialog.
+#include "game/mcdialog.h"
 #include "game/race.h"
 #include "game/vidsetup.h"
 #include "game/ident.h"
@@ -75,14 +76,6 @@ void RecordManagerBegin(void);
 void fn_802789A8(void);
 void RoadSoundInit(void);
 void UIBegin(void);
-void ShowMemCardStatus(int status);
-void InitializeSaveMenu(CardTask* task);
-int ShowFormatMemCardDialog(void);
-int ShowSaveToCardPrompt(void);
-int ShowOverwriteSaveDialog(void);
-int ShowOutOfRoomDialog(void);
-int ShowMemoryCardNotFoundDialog(void);
-void ShowSettingsCorruptDialog(void);
 void fn_802789AC(void);
 
 void UIEnd(void);

@@ -3,6 +3,7 @@
 // apart from the strings.
 // Prompts cover out of room, corrupt, not found and the like.
 // Talks to: kernel, uitable, opsound.
+#include "game/mcdialog.h"
 #include "game/mem.h"
 #include "game/common.h"
 #include "game/uiapi.h"
