@@ -32,14 +32,6 @@
 // GXColorS10: the SDK's.
 
 extern "C" {
-GXTexObj* GetAmbientMapTexObj(void);
-GXTexObj* GetEnvMapTexObj(void);
-GXTexObj* gxGetThreeStageEnvMap(void);
-GXTexObj* gxGetTwoStageEnvMap(void);
-GXTexObj* gxPrepareAmbientIndirectMap(void);
-GXTexObj* gxPrepareTwoStageIndirectMap(void);
-GXTexObj* gxPrepareThreeStageIndirectMap(void);
-GXTexObj* gxGetEnvATexture(void);
 void* BinkOpen(const char* name, u32 flags);  // BinkOpen
 void BinkGetFrameBuffersInfo(void* player, void* frame_buffers);
 void BinkRegisterFrameBuffers(void* player, void* frame_buffers);

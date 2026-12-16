@@ -6,6 +6,8 @@ struct VisTest;
 #include "game/drsurf.h"
 #include "game/common.h"
 
+typedef struct _GXTexObj GXTexObj;
+
 #ifdef __cplusplus
 typedef struct _GXRenderModeObj GXRenderModeObj;
 #endif
@@ -73,6 +75,14 @@ void DrawVisTestQuad(VisTest* t, f32 r, const ValVec3* c, const ValVec3* a, cons
 ValVec3* GetGxLightDir(void);
 int UpdateVisTest(VisTest* t, const ValVec3* p);
 void DrawShadowAlphaBuffer(u32 color);
+GXTexObj* GetAmbientMapTexObj(void);
+GXTexObj* GetEnvMapTexObj(void);
+GXTexObj* gxGetEnvATexture(void);
+GXTexObj* gxGetThreeStageEnvMap(void);
+GXTexObj* gxGetTwoStageEnvMap(void);
+GXTexObj* gxPrepareAmbientIndirectMap(void);
+GXTexObj* gxPrepareThreeStageIndirectMap(void);
+GXTexObj* gxPrepareTwoStageIndirectMap(void);
 #ifdef __cplusplus
 }
 #endif

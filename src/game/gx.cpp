@@ -1783,26 +1783,26 @@ void SetHalfIndTexMtx(void) {
 
 void SetBoundEnvMapTex(GXTex* p) { gBoundEnvMapTex = p; }
 
-void* GetAmbientMapTexObj(void) { return &gGxAmbientMap->obj; }
+GXTexObj* GetAmbientMapTexObj(void) { return &gGxAmbientMap->obj; }
 
-void* GetEnvMapTexObj(void) { return &gBoundEnvMap->obj; }
+GXTexObj* GetEnvMapTexObj(void) { return &gBoundEnvMap->obj; }
 
-void* gxGetThreeStageEnvMap(void) { return GetEnvMapTexObj(); }
+GXTexObj* gxGetThreeStageEnvMap(void) { return GetEnvMapTexObj(); }
 
-void* gxGetTwoStageEnvMap(void) { return GetEnvMapTexObj(); }
+GXTexObj* gxGetTwoStageEnvMap(void) { return GetEnvMapTexObj(); }
 
-void* PrepareIndirectEnvMapTexture(void) {
+GXTexObj* PrepareIndirectEnvMapTexture(void) {
     SetHalfIndTexMtx();
     return &gBoundEnvMapTex->obj;
 }
 
-void* gxPrepareAmbientIndirectMap(void) { return PrepareIndirectEnvMapTexture(); }
+GXTexObj* gxPrepareAmbientIndirectMap(void) { return PrepareIndirectEnvMapTexture(); }
 
-void* gxPrepareTwoStageIndirectMap(void) { return PrepareIndirectEnvMapTexture(); }
+GXTexObj* gxPrepareTwoStageIndirectMap(void) { return PrepareIndirectEnvMapTexture(); }
 
-void* gxPrepareThreeStageIndirectMap(void) { return PrepareIndirectEnvMapTexture(); }
+GXTexObj* gxPrepareThreeStageIndirectMap(void) { return PrepareIndirectEnvMapTexture(); }
 
-void* gxGetEnvATexture(void) { return &lbl_8055FD58->obj; }
+GXTexObj* gxGetEnvATexture(void) { return &lbl_8055FD58->obj; }
 
 void ApplyGxBlendMode(void) {
     ApplyBlend();
