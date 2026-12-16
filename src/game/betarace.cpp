@@ -14,6 +14,7 @@
 #include "game/race.h"
 #include "game/mem.h"
 #include "game/matrixutil.h"
+#include "game/mat3_inl.h"
 #include <stdio.h>
 #include <string.h>
 #include "game/strcopy.h"
@@ -3140,8 +3141,6 @@ inline void DrawMorph(const RVec3& pos, int tex, int realClock) {
     f32 a2;
     f32 s;
     s32* ring;
-    ValMatrix* pa;
-    Mat3* pq;
     p.Set(pos.x, pos.y, pos.z);
     t = realClock ? 0.001f * GetMilliseconds() : GetWorldTime();
     a1 = 6.2831855f * (f32)fmod(1.5f * t, 1.0);
@@ -3152,28 +3151,26 @@ inline void DrawMorph(const RVec3& pos, int tex, int realClock) {
     b.pos = p;
     a.pos = p;
     b.rot.SetRotY(a1);
-    pa = &a;
-    pa->rot.SetRotY(a2);
+    a.rot.SetRotY(a2);
     if (tex) {
-        DrawModelWithTexture(*ring, pa, gPickupZDrawTexture);
+        DrawModelWithTexture(*ring, &a, gPickupZDrawTexture);
     } else {
-        DrawWholeModel(*ring, pa);
+        DrawWholeModel(*ring, &a);
     }
-    MultiplyMat3(&b.rot, &b.rot, &sc);
+    Mat3Mul(&b.rot, &b.rot, &sc);
     if (tex) {
         DrawModelWithTexture(*ring, &b, gPickupZDrawTexture);
     } else {
         DrawWholeModel(*ring, &b);
     }
     b.rot.SetRotX(a1);
-    pa = &a;
-    pa->rot.SetRotX(a2);
+    a.rot.SetRotX(a2);
     s *= 0.75f;
     sc.SetScale(s);
-    MultiplyMat3(&pa->rot, &pa->rot, &sc);
+    Mat3Mul(&a.rot, &a.rot, &sc);
     s *= 0.75f;
     sc.SetScale(s);
-    MultiplyMat3(&b.rot, &b.rot, &sc);
+    Mat3Mul(&b.rot, &b.rot, &sc);
     if (tex) {
         DrawModelWithTexture(*ring, &a, gPickupZDrawTexture);
     } else {
@@ -3184,16 +3181,15 @@ inline void DrawMorph(const RVec3& pos, int tex, int realClock) {
     } else {
         DrawWholeModel(*ring, &b);
     }
-    pq = &q;
-    pq->SetRotY(1.5707964f);
-    MultiplyMat3(&b.rot, &b.rot, pq);
-    MultiplyMat3(&a.rot, &a.rot, &q);
+    q.SetRotY(1.5707964f);
+    Mat3Mul(&b.rot, &b.rot, &q);
+    Mat3Mul(&a.rot, &a.rot, &q);
     s *= 0.75f;
     sc.SetScale(s);
-    MultiplyMat3(&a.rot, &a.rot, &sc);
+    Mat3Mul(&a.rot, &a.rot, &sc);
     s *= 0.75f;
     sc.SetScale(s);
-    MultiplyMat3(&b.rot, &b.rot, &sc);
+    Mat3Mul(&b.rot, &b.rot, &sc);
     if (tex) {
         DrawModelWithTexture(*ring, &a, gPickupZDrawTexture);
     } else {
