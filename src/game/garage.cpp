@@ -231,6 +231,7 @@ public:
     virtual void Update(void);
     virtual void Draw(void);
     virtual void DrawSlot(int i, s32 shown, f32 x, f32 y, f32 w, f32 h, f32 alpha) = 0;  // 0x60
+    void UpdateAnims(void);
 
     SlotAnim* slots;  // offset 0x18
     s32 count;        // offset 0x1C
@@ -821,14 +822,14 @@ public:
 
 SessionScreen* CreateChassisList(int n) { return new ("ChassisList") ChassisList(n); }
 
-static inline void UpdateSlotAnims(SlotStrip* cp) {
+inline void SlotStrip::UpdateAnims(void) {
     int i;
     SlotAnim* slot_anim;
     f32 dt;
     dt = GetUIFrameTime();
-    cp->pos = cp->pos + 0.2f * ((f32)cp->sel - cp->pos);
-    for (i = 0; i < cp->count; i++) {
-        slot_anim = &cp->slots[i];
+    pos = pos + 0.2f * ((f32)sel - pos);
+    for (i = 0; i < count; i++) {
+        slot_anim = &slots[i];
         slot_anim->Step(dt);
     }
 }
@@ -1052,7 +1053,7 @@ void CarSlotList::Update(void) {
             slot_anim->t = (f32)__fabs(slot_anim->t);
         }
     }
-    UpdateSlotAnims(this);
+    UpdateAnims();
     if (list->Unlocked(sel) == 0) {
         UIHideGroup(2);
     } else {
