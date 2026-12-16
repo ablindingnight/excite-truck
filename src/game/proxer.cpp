@@ -13,6 +13,7 @@
 #include "game/carbody.h"
 #include "game/modelinfo.h"
 #include "game/proxer.h"
+#include "game/aicar.h"
 #include "game/v2.h"
 #include <revolution/MTX/vec.h>
 #include "game/plainvec.h"
@@ -408,19 +409,9 @@ void GetProxerPairVelocity(Pair* pair, int car, V2* out) {
     }
 }
 
-struct ProxQuery {
-    struct {
-        u8 pad0[4];
-        f32 t;
-    }* when;
-    u8 pad4[0x14];
-    s32 car;  // offset 0x18
-};
-
-
-f32 GetPredictedLineX(ProxQuery* query) {
-    CarRec* car_record = gProxerPtr->Rec(query->car);
-    f32 t = query->when->t;
+f32 GetPredictedLineX(const NearCar* nearby_car) {
+    CarRec* car_record = gProxerPtr->Rec(nearby_car->other);
+    f32 t = nearby_car->pair->time;
     return car_record->pos.x + car_record->vel.x * t;
 }
 
