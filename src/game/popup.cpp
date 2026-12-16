@@ -88,10 +88,6 @@ s64 gPopupStartTime = -1;     // when the current popup came up
 
 static inline int Prefs(void) { return IdentGetCurrentSlot() + 0xC; }
 
-static inline void DrawRing(f32 y, f32 x, f32 r) {
-    DrawOverlayArc(x, y, r, 0.0f, 0xFFC8C800, 1000, 1.5707964f, -6.2831855f / 1000.0f, -1, 0.0f, 0.0f, 1.0f,
-                1.0f);
-}
 
 extern "C" {
 
@@ -120,7 +116,11 @@ void DrawBuiltinPopup(int id) {
             ArtElem* art_elem = popup->layout->FindArt("stuntbar_bg_circle");
             if (art_elem) {
                 DrawArtElem(art_elem, -1, popup->tex);
-                DrawRing(art_elem->pos.y + art_elem->h / 2.0f, art_elem->pos.x + art_elem->w / 2.0f, 0.78f * (art_elem->w / 2.0f));
+                f32 radius = 0.78f * (art_elem->w / 2.0f);
+                f32 cx = art_elem->pos.x + art_elem->w / 2.0f;
+                f32 cy = art_elem->pos.y + art_elem->h / 2.0f;
+                DrawOverlayArc(cx, cy, radius, 0.0f, 0xFFC8C800, 1000, 1.5707964f, -6.2831855f / 1000.0f, -1, 0.0f, 0.0f, 1.0f,
+                               1.0f);
             }
         }
         break;

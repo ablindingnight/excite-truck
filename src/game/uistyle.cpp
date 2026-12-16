@@ -23,6 +23,7 @@
 #include "game/mathutil.h"
 #include <math.h>
 struct UIStyleRecordFields {
+    GTextFont* TextFont(void) const { return text_font; } // Name of the getter unproven.
     u8 active; // Three bytes of natural alignment, not semantic fields.
     BitmapFont* bitmap_font; GTextFont* text_font; u32 foreground_colors[5]; u32 background_colors[5]; // +8 is the font resource used by these helpers.
     f32 height;      // +0x34
@@ -206,9 +207,9 @@ int GetUIStyleFlags(int i) {return GetUIStyle(i)->alignment_flags;}
 
 f32 GetStyledTextWidth(int i,const char* text) {
     UIStyleRecordFields* s=GetUIStyle(i);
-    if(s->text_font) {
+    if(s->TextFont()) {
         f32 scale=GetStyleTextScale(s);
-        f32 width=CalculateTextWidth(s->text_font,text,1.0f);
+        f32 width=CalculateTextWidth(s->TextFont(),text,1.0f);
         width*=scale;
         return width;
     }
@@ -256,8 +257,8 @@ static inline void StyleMultilineWidth(UIStyleRecordFields* style,const char* te
         const char* end=strchr(text,10);
         int n=end?(int)(end-text):(int)strlen(text);
         if(style->bitmap_font) width=StyleMaximum(width,(f32)CalculateFontStringWidth(style->bitmap_font,text,n));
-        if(style->text_font) {
-            if(style->height<1.0f) width=StyleMaximum(width,CalculateMultilineTextWidth(style->text_font,text,n));
+        if(style->TextFont()) {
+            if(style->height<1.0f) width=StyleMaximum(width,CalculateMultilineTextWidth(style->TextFont(),text,n));
             else {
                 width=StyleMaximum(width,(style->height*CalculateMultilineTextWidth(style->text_font,text,n))/(f32)GetGTextFontHeight(style->text_font));
             }
@@ -266,17 +267,6 @@ static inline void StyleMultilineWidth(UIStyleRecordFields* style,const char* te
     }
 }
 
-static inline void StyleMultilineFontHeight(UIStyleRecordFields* style,int lines,f32& height) {
-    f32 outerBase;
-    GTextFont* font=style->text_font;
-    if(font) {
-        if(style->height<1.0f) height=(f32)lines*(f32)GetGTextFontHeight(font);
-        else {
-            outerBase=(f32)GetGTextFontHeight(font);
-            height=(style->height*(f32)(lines*GetGTextFontHeight(font)))/outerBase;
-        }
-    }
-}
 
 void CalculateTextBounds(int style,const char* text,f32 x,f32 y,f32* outLeft,f32* outTop,f32* outRight,f32* outBottom) {
     f32 width;
@@ -300,7 +290,11 @@ void CalculateTextBounds(int style,const char* text,f32 x,f32 y,f32* outLeft,f32
         height=0.0f;
         int lines=CountCharacterOccurrences((const signed char*)text,10)+1;
         if(s->bitmap_font) height=(f32)lines*(f32)GetFontTotalHeight(s->bitmap_font);
-        StyleMultilineFontHeight(s,lines,height);
+        GTextFont* font=s->TextFont();
+        if(font) {
+            if(s->height<1.0f) height=(f32)lines*(f32)GetGTextFontHeight(font);
+            else height=(s->height*(f32)(lines*GetGTextFontHeight(font)))/(f32)GetGTextFontHeight(font);
+        }
         StyleMultilineWidth(s,text,lines,width);
         dx=0.0f;dy=0.0f;
         if(s->alignment_flags&2) dx=-width;
@@ -352,10 +346,10 @@ void CalculateTextCursorPosition(int style,const char* text,int n,int* outX,int*
     for(int i=0;*text && i<n;i++,text++) {
         if((signed char)*text!=10) {
             ch[0]=*text;
-            if(s->text_font) x+=(int)CalculateTextWidth(s->text_font,ch,1.0f);
+            if(s->TextFont()) x+=(int)CalculateTextWidth(s->TextFont(),ch,1.0f);
             else if(s->bitmap_font) x+=GetFontTextWidth(s->bitmap_font,ch);
         } else {
-            if(s->text_font) y+=GetGTextFontHeight(s->text_font);
+            if(s->TextFont()) y+=GetGTextFontHeight(s->TextFont());
             else if(s->bitmap_font) y+=GetFontTotalHeight(s->bitmap_font);
             x=(int)s->off_offset_x;
         }
@@ -382,7 +376,7 @@ int CalculateStyleTextWidth(int style,const char* text) {
             f32 scale;
             if(s->height<1.0f) scale=1.0f;
             else scale=s->height/(f32)GetGTextFontHeight(s->text_font);
-            width=(int)(scale*CalculateTextWidth(s->text_font,text,1.0f));
+            width=(int)(scale*CalculateTextWidth(s->TextFont(),text,1.0f));
         }
         flags=s->alignment_flags;
         if(flags&2) left=-width;
@@ -430,9 +424,9 @@ int CalculateStyleTextHeight(int style,const char* text) {
             f32 scale;
             if(s->height<1.0f) scale=1.0f;
             else scale=s->height/(f32)GetGTextFontHeight(s->text_font);
-            if(s->alignment_flags&16) bottom=(int)(scale*(f32)GetGTextFontHeight(s->text_font) / 2.0f);
-            else if(s->alignment_flags&32) bottom=(int)(scale*(f32)GetGTextFontAscent(s->text_font));
-            else if(s->alignment_flags&64) bottom=(int)(scale*(f32)GetGTextFontHeight(s->text_font));
+            if(s->alignment_flags&16) bottom=(int)(scale*(f32)GetGTextFontHeight(s->TextFont()) / 2.0f);
+            else if(s->alignment_flags&32) bottom=(int)(scale*(f32)GetGTextFontAscent(s->TextFont()));
+            else if(s->alignment_flags&64) bottom=(int)(scale*(f32)GetGTextFontHeight(s->TextFont()));
             else bottom=0;
         }
         int extent=top+(bottom+MaxI(s->off_offset_y,s->on_offset_y));
@@ -448,7 +442,7 @@ void DrawStyledTextWithEffects(int style,int x,int y,const char* text,u32 frame)
         u32 remainder=frame%GetStampFrameCount(s->stamp);
         DrawStampFrame(s->stamp,x,y,remainder,0);
     } else if(s->image) GetImagePictureCount(s->image);
-    if(text && !s->text_font) {
+    if(text && !s->TextFont()) {
         GamePanic("uiStyle: gxFonts no longer exist! use gFonts and Draw3D");
         int height=GetFontTotalHeight(s->bitmap_font);
         int lines=CountCharacterOccurrences((const signed char*)text,10)+1;
@@ -514,9 +508,9 @@ void DrawStyledLabel(int style,f32 x,f32 y,f32 depth,f32 width,f32 height,f32 un
         if(s->alignment_flags&16)py+=GetArtHeight(s->art,current) / 2.0f;
         else if(s->alignment_flags&64)py+=GetArtHeight(s->art,current);
         if(s->alignment_flags&4)px-=(gCurrentUnits.sys.ui.conv+GetPictureWidth(s->art,current)) / 2.0f;
-        else if((s->alignment_flags&2)&&text&&s->text_font) {
+        else if((s->alignment_flags&2)&&text&&s->TextFont()) {
             f32 scale=GetStyleTextScale(s);
-            f32 width=CalculateTextWidth(s->text_font,text,1.0f);
+            f32 width=CalculateTextWidth(s->TextFont(),text,1.0f);
             width*=scale;
             px-=width;
         }
@@ -585,19 +579,19 @@ void DrawStyledLabel(int style,f32 x,f32 y,f32 depth,f32 width,f32 height,f32 un
             case 2:shadow=1;
             default: {
                 f32 scale=GetStyleTextScale(s);
-                if(shadow)DrawColoredText(line, s->text_font, px+2.0f, py-2.0f, 0xFF000000, flags, scale, textZ, 1.0f);
-                DrawColoredText(line, s->text_font, px, py, color, flags, scale, textZ, 1.0f);
+                if(shadow)DrawColoredText(line, s->TextFont(), px+2.0f, py-2.0f, 0xFF000000, flags, scale, textZ, 1.0f);
+                DrawColoredText(line, s->TextFont(), px, py, color, flags, scale, textZ, 1.0f);
                 break;
             }
             case 1:case 4: {
                 f32 scale=GetStyleTextScale(s);
-                DrawColoredText(line, s->text_font, px, py, glowColor, flags, scale, textZ, 1.0f);
+                DrawColoredText(line, s->TextFont(), px, py, glowColor, flags, scale, textZ, 1.0f);
                 break;
             }
             case 5:case 6: {
                 if(effect==5)SetOutlineColor(-1);
                 f32 scale=GetStyleTextScale(s);
-                DrawColoredText(line, s->text_font, px, py, cycleColor, flags, scale, textZ, 1.0f);
+                DrawColoredText(line, s->TextFont(), px, py, cycleColor, flags, scale, textZ, 1.0f);
                 if(effect==5)SetDefaultOutlineColor();
                 break;
             }
@@ -671,7 +665,7 @@ UIStyleRecordFields* GetUIStyle(int i) {return &gUIStyles[i];}
 
 f32 GetStyleTextScale(UIStyleRecordFields* style) {
     if(style->height<1.0f) return 1.0f;
-    return style->height/(f32)GetGTextFontHeight(style->text_font);
+    return style->height/(f32)GetGTextFontHeight(style->TextFont());
 }
 
 void InitUIStyle(UIStyleRecordFields* style,const UIStyleInputFields* input) {

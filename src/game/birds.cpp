@@ -24,6 +24,7 @@
 #include "game/mathutil.h"
 #include "game/clamp01.h"
 #include <math.h>
+#include "game/v2.h"
 
 extern "C" {
 int SnapToGroundWithHint(s16* h, void* pos);
@@ -55,12 +56,6 @@ struct Flock {
     void Draw(void);
     void Update(void);
     void Init(void);
-    void SetXZ(const ValPoint& r) {
-        ValPoint p = r;
-        pt.x = p.x;
-        pt.y = 0.0f;
-        pt.z = p.y;
-    }
     Boid lead;           // offset 0x0
     FixedSimpleArray<s32, 4> models;  // offset 0x28
     f32 flockRad;        // offset 0x44
@@ -114,7 +109,8 @@ inline Flock::Flock(ValueNode* node) {
     for (i = 0; i < bird_count; i++) {
         birds.Add();
     }
-    SetXZ(node->GetPoint("pt"));
+    V2C p = node->GetPoint("pt");
+    FromGround(&pt, &p);
     f32 hit = node->GetFloat("hit");
     s16 h[2];
     ResetGroundHint(h);

@@ -2493,11 +2493,6 @@ int GetOrbitTurboTap(void);
 int IsAboveOrbitThrottle(f32 throttle);
 
 
-static inline f32 ControlsLateral(const V2& v, AIDriver* driver) {
-    f32 ay = driver->drive.dir.y;
-    f32 ax = driver->drive.dir.x;
-    return v.y * ax + -v.x * ay;
-}
 
 // The AI driver's per-frame controls: steering toward the line (or the recovery steer when it is far off), the
 // throttle/brake/gear from CalculateThrottleBrakeSplit with speed caps, launch and pit overrides, the reverse-out push, the
@@ -2514,7 +2509,7 @@ void UpdateAiCarControls(AIDriver* d) {
         V2 v;
         v.x = 0.0f;
         v.y = 1.0f;
-        f32 lat = ControlsLateral(v, d);
+        f32 lat = SumProd(v.y, d->drive.dir.x, -v.x, d->drive.dir.y);
         if (rev) {
             f32 t = Clamp01(InvLerp(0.0f, 0.05f, (f32)__fabs(stopped)));
             throttle = Lerp(1.0f, 0.0f, t);

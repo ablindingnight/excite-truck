@@ -167,7 +167,9 @@ struct Obj : Item {
         this->y = y;
         scale = tex_scale;
     }
-    void SetMtx(V2 position, V2 direction) {
+    void SetMtx(void) {
+        V2 direction = dir;
+        V2 position = pos;
         f32 su = scale->u;
         f32 sv = scale->v;
         mtx[0][0] = direction.y * su;
@@ -600,7 +602,7 @@ void AddRacingLine(void* line, int idx) {
                     o->dir.x *= inv;
                     o->dir.y *= inv;
                     o->v = fmod(sc->v * (smp.node->dist + smp.node->len * smp.t), 1.0);
-                    o->SetMtx(o->pos, o->dir);
+                    o->SetMtx();
                     o->next = te->head;
                     te->head = o;
                     gXLObjectCount++;
