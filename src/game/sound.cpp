@@ -30,8 +30,6 @@ class GameSound;
 
 extern "C" {
 void InitializeAudioMixer(int create);
-Mixer* GetMixerByIndex(int i);
-s32 GetCurrentMixerIndex(void);
 void ShutdownMixer(int destroy);
 }
 

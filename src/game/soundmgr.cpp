@@ -20,8 +20,8 @@
 #include "macros.h"
 
 extern "C" {
-s32 GetSoundQuality(void);                   // sound quality
-        // sound class name
+                                   
+                           
 }
 
 

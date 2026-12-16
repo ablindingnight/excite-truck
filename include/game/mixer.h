@@ -54,4 +54,20 @@ void SetEffectsVolume(f32 volume);
 }
 #endif
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+s32 GetCurrentMixerIndex(void);
+Mixer* GetMixerByIndex(int i);
+void MixerSetSoundMode(int unused);
+void SetSoundQuality(s32 quality);
+void AddSoundMixer(Mixer* m, int dontCare);
+f32 GetMasterVolumeModifier(void);
+s32 GetMixerCount(void);
+s32 GetSoundQuality(void);
+#ifdef __cplusplus
+}
+#endif
+
 #endif

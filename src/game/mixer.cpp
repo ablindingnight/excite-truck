@@ -109,7 +109,6 @@ LocString gNoSoundName("Sound:NoSound");
 
 extern "C" {
 
-void SetSoundQuality(s32 quality);
 
 f32 ApplyVolumeModifiers(f32 volume) {
     VolumeHandle* volume_handle = gMixerVolumeHandles.h;

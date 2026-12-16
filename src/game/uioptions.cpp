@@ -54,7 +54,6 @@ void ShowUnlockMenu(void);
 void ShowUnitsMenu(void);
 void fn_8024C370(void);
 void ShowStatsMenu(void);
-void MixerSetSoundMode(s32 mode);
 u8 IsCareerPathFullyUnlocked(int a);
 void MenuDoControlUnified(void);
 int ConfirmEraseBody(int unused);

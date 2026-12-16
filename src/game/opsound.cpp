@@ -32,11 +32,8 @@ inline MenuItem::MenuItem(const char* label, f32* volume, const MenuRange& range
 extern "C" {
 
 void OptionsDefault(int section);
-s32 GetMixerCount(void);  // mixer count
-Mixer* GetMixerByIndex(int i);
+                
 void SetCurrentMixerIndex(s32 i);
-s32 GetCurrentMixerIndex(void);
-void SetSoundQuality(s32 quality);
 void MenuStateWatchValue(MenuState* m, int item, void* value, int kind);
 }
 

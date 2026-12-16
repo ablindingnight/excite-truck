@@ -20,7 +20,6 @@
 #include "game/strcopy.h"
 
 extern "C" {
-f32 GetMasterVolumeModifier(void);
 void SetSpuOutputMode(int mode);
 void UpdateSpuVoices(void);
 void InitDtk(void);
@@ -313,7 +312,6 @@ SoundSample* FindSoundSample(const char* name) {
     return &gDefaultSoundSample;
 }
 
-void AddSoundMixer(Mixer* m, int dontCare);
 
 void CreateVoiceSoundMixer(void) {
     AddSoundMixer(new ("Voicemixer") VoiceSoundMixer, 0);
