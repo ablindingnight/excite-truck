@@ -1,5 +1,6 @@
 // Camera states (0x80273B4C-0x80276068): the physics camera's per-mode state objects and their
 // update routines. Names are guesses.
+#include "game/camstate.h"
 #include "game/ground.h"
 #include "game/physics.h"
 #include "game/valmatrix_mul.h"
@@ -25,7 +26,7 @@
 
 extern "C" {
 void GetCurrentNamedCamPose(ValMatrix* out, f32* fov);
-void UpdateChaseCameraUsingPreviousMode(int a, u8* p);
+void UpdateChaseCameraUsingPreviousMode(int a, CamRec* p);
 }
 
 
@@ -130,7 +131,6 @@ void CalculateCameraPoseFromCar(CamRec* c) {
 }
 
 
-void UpdateCameraFrameFromCar(CamRec* p);
 
 // Camera frame (0x58) = the car-relative frame (0xC0), moved by a lift that follows the car's 0x2458 value;
 // flag 0x260C on the car takes UpdateCameraFrameFromCar instead.
@@ -176,7 +176,7 @@ void UpdateCameraFrameFromCar(CamRec* cr) {
     cr->pose.pos.z = cr->pose.pos.z + world_offset.z;
 }
 
-void UpdateOverheadCamera(u8* unused, CamRec* cr) {
+void UpdateOverheadCamera(int unused, CamRec* cr) {
     cr->pose.Identity();
     Mat3 rot;
     Mat3FromEuler(&rot, RVec3(1.5707964f, 0.0f, 0.0f));
@@ -461,6 +461,6 @@ void RestoreSavedCameraPose(CamRec* cr) {
 
 void UpdateNamedCameraView(CamRec* p) { GetCurrentNamedCamPose(&p->pose, &p->fov); }
 
-void UpdateChaseCameraFromPreviousMode(u8* p) { UpdateChaseCameraUsingPreviousMode(4, p); }
+void UpdateChaseCameraFromPreviousMode(CamRec* p) { UpdateChaseCameraUsingPreviousMode(4, p); }
 
 }  // extern "C"

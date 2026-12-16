@@ -6,6 +6,7 @@
 // cameras, dispatches on the camera modes, adds shake and rumble, writes pose and FOV into the state
 // packet and sets the sound listener.
 // Talks to: phystask (packet), camstate, camfov, physcam, namedcam, cscript, mixer.
+#include "game/camstate.h"
 #include "game/amaster.h"
 #include "game/event.h"
 #include "game/aidriver.h"
@@ -956,22 +957,13 @@ void UpdateChaseCameraShake(CamRec* c, int idx) {
 }
 
 void AdvanceCameraCycle(CamRec* c);
-void CalculateCameraPoseFromCar(CamRec* c);
-void UpdateCarMountedCamera(CamRec* c);
-void UpdateCameraFrame(CamRec* c);
 void UpdateChaseCameraUsingPreviousMode(int type, CamRec* c);
 int UpdateCrashOrbitCamera(CamRec* c, int idx);
-void UpdateCameraFrameFromCar(CamRec* c);
 void InterpolateCameraAnimation(CamRec* c);
 void UpdateChaseCameraView(CamRec* c);
-void UpdateOverheadCamera(int type, CamRec* c);
 void UpdateBlimpCamera(CamRec* c);
-void RestoreSavedCameraPose(CamRec* c);
-void UpdateNamedCameraView(CamRec* c);
-void UpdateChaseCameraFromPreviousMode(CamRec* c);
 void UpdateTvCameraMode(int type, CamRec* c);
 void camera_car(CamRec* c, int which);
-void OrbitCameraAroundCar(CamRec* rec, f32 a, f32 b, f32 c);
 void CalculateNamedCameraBlend(CamRec* c, int idx);
 void PushScriptCamNode(CamRec* c);
 int IsPushShakeCamMode(int mode);
@@ -1170,9 +1162,6 @@ void UpdateCameraMode(CamRec* c, u8* own, int idx) {
     }
 }
 
-void CalculateCameraPoseFromCar(CamRec* c);
-void UpdateCarMountedCamera(CamRec* c);
-void UpdateCameraFrame(CamRec* c);
 void UpdateChaseCameraUsingPreviousMode(int type, CamRec* c);
 
 // Where camera type `type` would put player idx's camera right now: runs it on a copy of the record and

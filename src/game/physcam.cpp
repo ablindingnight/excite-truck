@@ -2,6 +2,7 @@
 // cam/radius/group/event/fov/shakey/rumble fields, camera region lookup ("find_best_region"),
 // pit-mode checks and the angle/range helpers. Names are guesses apart from the strings.
 // Also the TV camera views. Talks to: cammgr, camstate, namedcam, idealline, ground, res.
+#include "game/camstate.h"
 #include "game/race.h"
 #include "game/mem.h"
 #include "game/cammgr.h"
@@ -480,17 +481,6 @@ void UpdateChaseCameraUsingPreviousMode(int to, CamRec* cam);
 
 void UpdateCameraRumble(u8* rumble, int a, f32* frame, u8* tv, CarBody* car);
 void UpdateTracksideCamera(CamRec* p, const f32* w, const f32* eye, f32 fov);
-void UpdateCameraOrientation(CamRec* p, f32 fov, f32 dist, f32 zoom, f32 stiff);
-void AdjustCameraForGround(CamRec* p, f32* move);
-void UpdateTvZoomCamera(CamRec* p);
-void UpdateTvCloseupCamera(CamRec* p);
-void AdjustCameraPosition(CamRec* p, f32 k, f32 dist);
-void SetupFixedCameraPose(CamRec* p);
-void SetupWheelCameraPose(CamRec* p);
-void SetupReverseWheelCameraPose(CamRec* p);
-void SetupButtCameraPose(CamRec* p);
-void OrbitCameraAroundCar(CamRec* p, f32 radius, f32 height, f32 speed);
-void CalculateCameraPoseFromCarFrame(CamRec* p);
 
 // The track's pit/route mode (3 = none).
 static inline int PitMode(LineFollower* track) {
@@ -633,12 +623,12 @@ void UpdateTvCamera(int mode, CamRec* r) {
                 UpdateCameraOrientation(r, DegToRad(tv->fov), -1.0f, -1.0f, 0.0f);
                 break;
             case kTvCamInCar: {
-                f32 move[3];
+                ValVec3 move;
                 gTvCamInCar = 1;
-                move[0] = 0.4f;
-                move[1] = 1.0f;
-                move[2] = 0.0f;
-                AdjustCameraForGround(r, move);
+                move.x = 0.4f;
+                move.y = 1.0f;
+                move.z = 0.0f;
+                AdjustCameraForGround(r, &move);
                 break;
             }
             case kTvCamChase:
@@ -1294,8 +1284,6 @@ void SetPrimaryCameraCycleRequest(int view, u8 requested) {
     }
 }
 
-void CalculateCameraPoseFromCar(CamRec* p);
-void UpdateCameraFrame(CamRec* p);
 void UpdateChaseCameraForMode(int to, int from, CamRec* cam);
 void UpdateChaseCameraUsingPreviousMode(int to, CamRec* cam);
 
