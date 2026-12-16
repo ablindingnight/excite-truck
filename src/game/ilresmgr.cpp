@@ -186,8 +186,7 @@ public:
         if (now >= c->next) {
             if (InRegion(GetRaceCarRec(car))) {
                 IdealLineRes* l = PickLine(0);
-                c->next = now + GetRandomFloatInRange(4, minT, maxT);
-                cars[car].line = l;
+                StoreLine(car, l, now);
             } else {
                 c->next += 1.0f;
             }
@@ -195,16 +194,14 @@ public:
         return GetTimeToGreenFlag() > 0.0f ? cars[0].line : cars[car].line;
     }
     virtual void Reset(void);
-    inline void StoreSnappedLine(int car, IdealLineRes* line) {
-        f32 now = gPhysicsTime;
+    inline void StoreLine(int car, IdealLineRes* line, f32 now) {
         cars[car].next = now + GetRandomFloatInRange(4, minT, maxT);
         cars[car].line = line;
     }
     virtual void Switch(int car) {
         f32 now = gPhysicsTime;
         IdealLineRes* l = PickLine(cars[car].line);
-        cars[car].next = now + GetRandomFloatInRange(4, minT, maxT);
-        cars[car].line = l;
+        StoreLine(car, l, now);
     }
     virtual void Snap(int car, const f32* pos) {
         V2 p;
@@ -224,7 +221,7 @@ public:
                 best = dd;
             }
         }
-        StoreSnappedLine(car, lines.data[bi].line);
+        StoreLine(car, lines.data[bi].line, gPhysicsTime);
     }
     virtual void Assign(void) {
         int n;
@@ -251,8 +248,7 @@ public:
             }
             if (cand.count > 0) {
                 l = cand.data[i % cand.count];
-                cars[i].next = now + GetRandomFloatInRange(4, minT, maxT);
-                cars[i].line = l;
+                StoreLine(i, l, now);
             }
         }
     }
