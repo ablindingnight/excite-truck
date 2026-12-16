@@ -2,6 +2,7 @@
 // keeps the active ground set, and walks the terrain quadtree to build per-frame visibility masks.
 // Names are guesses apart from the value keys and messages.
 // Talks to: gmat, xlobj, objplace, tree, faninfo, mrender.
+#include "game/terrpick.h"
 #include "game/preload.h"
 #include "game/swlmap.h"
 #include "game/water.h"
@@ -182,7 +183,6 @@ static inline int MaskLevel(int n) {
     return 0;
 }
 
-f32 GetTerrainPickDistanceBias(void);
 void ResetGMatGeometry(GMat* t);
 void ResetSetPlacer(SetPlacer* o);
 

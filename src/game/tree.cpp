@@ -6,6 +6,7 @@
 // out between 0.525 and 0.625) and the shadow pass, plus the preload job. Names are guesses apart from
 // the strings.
 // Talks to: treehit, gndtex, faninfo, surftype, mrender, texture, res.
+#include "game/terrpick.h"
 #include "game/ground.h"
 #include "game/mem.h"
 #include "game/texture.h"
@@ -47,7 +48,6 @@ void CleanUpTreeData(void);
 void InitializeTreeObstacles(void);
 int InitializeTreeClass(ValueNode* cfg);
 void UpdateTreeShakeAnimations(f32 time);
-int AreTreesEnabled(void);
 }
 
 extern "C" {

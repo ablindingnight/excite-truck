@@ -6,6 +6,7 @@
 // effects, cars, physics init); UpdateWorld pulls the state packet each frame (cameras, poses, events);
 // DrawWorld / DrawWorldView draw each view.
 // Talks to: physics, carmodel, efxman, event, terchunk, camproj, cenvmap, trackobj, wheelmod.
+#include "game/terrpick.h"
 #include "game/drsurf.h"
 #include "game/amaster.h"
 #include "game/texture.h"
@@ -163,8 +164,6 @@ void InitWorldRenderBatches(void);
 void InitTerrainChunks(void);
 void fn_8000D878(void);
 void fn_802C8218(int a);
-void TerrainPickBegin(void);
-void TerrainPickEnd(void);
 void FreeTerChunks(void);
 void ReleaseTrackGrafLists(void);
 void FreeAllEfx(void);
@@ -222,7 +221,6 @@ void ResetSmoke(void);
 void ResetAllEfx(void);
 void ResetTrackObjects(void);
 void fn_802C1A08(void);
-f32 GetRaceWallTextureHeight(void);
 }
 
 struct Float4 {

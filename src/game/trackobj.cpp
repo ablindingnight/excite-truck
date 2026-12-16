@@ -4,6 +4,7 @@
 // object lists with their collision volumes, animated and sound objects, and drawing. Names are
 // guesses apart from the strings.
 // Talks to: world, animobj, animstream, model, sphcoll, event, carmodel, base64.
+#include "game/terrpick.h"
 #include "game/event.h"
 #include "game/mem.h"
 #include <stdio.h>
@@ -350,12 +351,7 @@ struct EWState {
 
 extern "C" {
 int DecodeBase64String(void* out, int size, const char* text);
-void OnObjectPlaced(ObjDesc* d, PlacedObj* o);
-void TerrainPickObjectProps(void* p, ValueNode* node, ValueNode* props);
 extern "C++" Settings* GetRaceEventInfo(void);
-void TerrainPickBeginObjects(RaceDesc* r);
-void TerrainPickEndObjects(void);
-int IsTrackObjectsLoaded(void);
 void fn_80204050(void);
 void fn_80203FF8(void);
 void RegisterEventHandler(EventHandler handler, u8 type);

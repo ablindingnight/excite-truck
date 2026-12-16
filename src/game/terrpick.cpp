@@ -1,5 +1,6 @@
 // Terrain picking (0x80203FE0-0x80204330): a set of stub hooks, plus the screen-to-terrain pick that
 // walks a ray from the camera until it lands on the ground. Names are guesses apart from the message.
+#include "game/terrpick.h"
 #include "game/vidsetup.h"
 #include "game/mrender.h"
 #include "game/common.h"
@@ -33,9 +34,9 @@ void TerrEditModeLeave(void) {}
 void TerrEditModeUpdate(void) {}
 void TerrEditModeDraw(void) {}
 int TerrEditModeKey(int) { return 0; }
-void TerrainPickObjectProps(void*, void*, void*) {}
-void OnObjectPlaced(void*, void*) {}
-void TerrainPickBeginObjects(void*) {}
+void TerrainPickObjectProps(void* editor_context, ValueNode* object_node, ValueNode* properties) {}
+void OnObjectPlaced(ObjDesc* descriptor, PlacedObj* object) {}
+void TerrainPickBeginObjects(RaceDesc* race) {}
 void TerrainPickEndObjects(void) {}
 int IsTerrainEditMode(void) { return 0; }
 int IsTrackObjectsLoaded(void) { return 0; }
@@ -47,18 +48,18 @@ void ObjDesc::Draw(const ValMatrix* f) const {}
 extern "C" {
 int AreTreesEnabled(void) { return 1; }
 void TerrainExcavateCell(s32, f32, f32) {}
-void TerrainExcavateBegin(void*, void*) {}
+void TerrainExcavateBegin(V2* min_corner, V2* max_corner) {}
 void TerrainExcavateEnd(void) {}
 void fn_80204050(void) {}
 
 // Finds the terrain under screen point (sx, sy); returns 0 when there is none.
-int PickTerrainAtScreen(ValVec3* out, ValVec3* outNormal, s16* hint, const ValMatrix* cam, int sx, int sy) {
+int PickTerrainAtScreen(ValVec3* out, ValVec3* outNormal, s16* surface_flags, const ValMatrix* cam, int sx, int sy) {
     ValVec3 dir;
     ValVec3 hit;
     ValVec3 normal;
     ValVec3 p;
     s32 info;
-    s16 localHint[2];
+    s16 local_surface_flags[2];
     int halfW = gScreenWidth / 2;
     f32 depth = halfW / gProjectionScale;
     dir.x = cam->rot.z.x * depth;
@@ -73,8 +74,8 @@ int PickTerrainAtScreen(ValVec3* out, ValVec3* outNormal, s16* hint, const ValMa
     dir.y += cam->rot.y.y * dy;
     dir.z += cam->rot.y.z * dy;
     PSVECNormalize(&dir, &dir);
-    if (hint == NULL) {
-        hint = localHint;
+    if (surface_flags == NULL) {
+        surface_flags = local_surface_flags;
     }
     f32 step = 10.0f;
     f32 dist = step;
@@ -86,8 +87,8 @@ int PickTerrainAtScreen(ValVec3* out, ValVec3* outNormal, s16* hint, const ValMa
         p.z = cam->pos.z + dir.z * dist;
         hit = p;
         int back = 0;
-        ResetGroundHint(hint);
-        fail = !GetGroundAt(hint, &hit, &normal, &info);
+        ResetGroundHint(surface_flags);
+        fail = !GetGroundAt(surface_flags, &hit, &normal, &info);
         if (!fail) {
             if (hit.y > p.y) {
                 back = 1;

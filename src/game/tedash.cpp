@@ -1,3 +1,4 @@
+#include "game/terrpick.h"
 #include "game/faninfo.h"
 #include "game/cammgr.h"
 // Terrain editor dashboard (0x802B5B18-0x802B8E50): the debug overlay ("tedash.val") for painting the
@@ -125,10 +126,6 @@ void SaveRoadOpacityTga(void);
 void SetRoadOpacityPixel(s32 x, s32 z, s32 opacity);
 f32 CalculateDashTextWidth(const char* text, f32 scale);
 f32 GetDashTextHeight(f32 scale);
-void TerrainExcavateBegin(V2* a, V2* b);
-void TerrainExcavateEnd(void);
-void TerrainExcavateCell(s32 v, f32 x, f32 z);
-int PickTerrainAtScreen(V3* out, int a, int b, void* cam, s32 x, s32 y);
 
 void DrawPlayerDashRows(int a);
 void FlushDashDrawing(void);

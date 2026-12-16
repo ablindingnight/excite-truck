@@ -3,6 +3,7 @@
 // SetupGameDo, RunSinglePlayerEvent and ReturnFromRace: the loading screen, RaceSetup, the driver and
 // vehicle map, PreloadRace, RunRace and unload. Also mirror mode ("Enabling Mirror Mode!!").
 // Talks to: raceload, gameloop, davmap, eve, driver, ident, eventpath.
+#include "game/terrpick.h"
 #include "game/difficulty.h"
 #include "game/gameloop.h"
 #include "game/multievt.h"
@@ -71,7 +72,6 @@ void FinishLoadingScreen(void);
 void UIBegin(void);
 int HasPushedMovie(void);
 void ReplaceWithSingleMovie(void);
-int IsTerrainEditMode(void);
 void ReloadTocLibrary(void);
 int GetRollCallPlayerCount(void);
 void ResetRollCall(void);

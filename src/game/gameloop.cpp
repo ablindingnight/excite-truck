@@ -6,6 +6,7 @@
 // draws it. The 25-entry screen-mode table (gGameModeTable, SetGameMode) is unrelated to the GameMode
 // race-rules class.
 // Talks to: world, physics, overlay, escape, awards, cammgr, voldash, tedash and the other debug dashes.
+#include "game/terrpick.h"
 #include "game/amaster.h"
 #include "game/achieve.h"
 
@@ -76,7 +77,6 @@ struct ViewCam {
 extern "C" {
 extern f32 gDMADrawTime;  // last DMA draw time
 void SpuSetBankPauseVolume(int i, int x);
-int IsTerrainEditMode(void);
 void BeginWorld(RaceSetup* rs);
 
 void StartAwardRecordAnimation(void);
@@ -164,11 +164,6 @@ void DrawSoundDashMenu(void);
 int HandleSoundControlInput(int key);
 void fn_80296070(void);
 int fn_80296068(int key);
-void TerrEditModeDraw(void);
-int TerrEditModeKey(int key);
-void TerrEditModeUpdate(void);
-void TerrEditModeEnter(void);
-void TerrEditModeLeave(void);
 void DrawArtAnimViewer(void);
 int HandleArtTimingKey(int key);
 void Stub16ModeDraw(void);
