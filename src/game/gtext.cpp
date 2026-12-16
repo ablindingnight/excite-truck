@@ -1,4 +1,6 @@
 #include "game/mem.h"
+
+struct TTHeader;
 #include <stdio.h>
 #include "game/vecmul.h"
 #include "game/gart.h"
@@ -93,7 +95,6 @@ typedef void (*XformFn)(f32 x, f32 y, f32* ox, f32* oy);
 typedef void (*DrawFn)(const char* s, GTextFont* f, f32 x, f32 y, f32 z, f32 h, f32 scale, f32 xs, f32 spacing);
 
 extern "C" {
-s32 LoadTextureResourceHeader(const char* name, const char* data);
 
   // width
   // height
@@ -547,7 +548,7 @@ GTextFont* gTextGetFont(const char* name) {
         SwapWord(&f->glyphs);
         SwapWord(&f->texName);
         f->glyphs = (Glyph*)((u8*)f->glyphs + (u32)f);
-        f->texName = (char*)((u8*)f->texName + (u32)f);
+        f->texName = (TTHeader*)((u8*)f->texName + (u32)f);
         for (int i = 0; i < f->count; i++) {
             SwapUV(&f->glyphs[i]);
             SwapWord(&f->glyphs[i].pre);

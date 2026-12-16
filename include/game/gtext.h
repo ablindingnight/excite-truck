@@ -1,5 +1,7 @@
 #ifndef GAME_GTEXT_H
 #define GAME_GTEXT_H
+
+struct TTHeader;
 // Shared raw font record and APIs from the native gtext producer. Glyph remains private.
 struct Glyph;
 struct GTextFont {
@@ -9,7 +11,7 @@ struct GTextFont {
     unsigned short count;
     Glyph* glyphs;
     unsigned long unk14;
-    char* texName;
+    TTHeader* texName;
 };
 typedef char FontSize28[sizeof(GTextFont)==0x1C?1:-1];
 extern "C" {

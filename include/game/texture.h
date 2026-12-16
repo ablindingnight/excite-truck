@@ -1,5 +1,7 @@
 #ifndef GAME_TEXTURE_H
 #define GAME_TEXTURE_H
+
+struct TTHeader;
 // texture.cpp: textures by id in the texture list. Names are guesses.
 #include <types.h>
 
@@ -51,6 +53,7 @@ void BindTexture(s32 id);
 void ClearBoundTexture(void);
 void EndRenderTarget(s32 id);
 const char* GetTextureName(s32 id);
+s32 LoadTextureResourceHeader(const char* name, TTHeader* res);
 #ifdef __cplusplus
 }
 #endif
