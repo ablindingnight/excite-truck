@@ -34,7 +34,6 @@ void RoadSoundRaceLoad(void);
 void LoadTrackMusic(RaceSetup* rs);
 void MarkRaceMusicReady(RaceSetup* rs);
 }
-VehicleInfo* FindVehicleByFlags(u32 flags, int n);
 
 
 static char gTrackFileName[64];  // track

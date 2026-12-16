@@ -4,6 +4,7 @@
 // guesses apart from the strings.
 // Also saves the chosen colour; UnlockScreen shows the unlocks.
 // Talks to: caruimod (3D truck), driver, carstats, carclass, unlocks, gart, uiobjs.
+#include "game/driver.h"
 #include "game/vidsetup.h"
 #include "game/uiobjs.h"
 #include "game/mrender.h"
@@ -43,7 +44,6 @@
 #include <string.h>
 
 
-VehicleColor* GetVehicleColor(VehicleInfo* vehicle, int slot);
 const char* GetSpecialChassis(const char* name);
 
 // The 3D car view (caruimod.cpp).

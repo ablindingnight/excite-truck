@@ -19,4 +19,16 @@ void SetDriverColor(s32 id, u32 color);
 void SetListDriverColor(s32 id, u32 color);
 void SetPlayerDriver(s32 id, int slot);
 
+struct VehicleInfo;
+struct DriverInfo;
+struct VehicleColor;
+struct PlayerLook;
+
+VehicleInfo* FindVehicleByFlags(u32 mask, int n);
+VehicleInfo* GetDriverVehicle(s32 id);
+DriverInfo* GetPlayerDriver(int slot);
+void GetPlayerLook(PlayerLook* out, s32 vehicle);
+VehicleInfo* GetPlayerVehicle(int slot);
+VehicleColor* GetVehicleColor(VehicleInfo* vehicle, int slot);
+
 #endif

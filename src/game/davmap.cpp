@@ -24,7 +24,6 @@
 #define MAX_LIST 50
 
 
-DriverInfo* GetPlayerDriver(int slot);
 
 typedef FixedSimpleArray<s32, MAX_LIST> IdList;
 typedef FixedSimpleArray<u32, MAX_LIST> ColorList;

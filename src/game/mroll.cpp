@@ -3,6 +3,7 @@
 // and the list selection state. Names are guesses apart from the strings.
 // Roll call: MenuDoRollCall, CarPicker, ColorPick.
 // Talks to: carstats, driver, carclass, gart, gtext, interlude.
+#include "game/driver.h"
 #include "game/mem.h"
 #include "game/mrender.h"
 #include "game/common.h"
@@ -132,7 +133,6 @@ const char* GetControllerSocketName(s32 slot);
 
 #include "game/caruimod.h"
 
-VehicleColor* GetVehicleColor(VehicleInfo* vehicle, int slot);
 
 
 static inline s32 Min(s32 a, s32 b) { return b < a ? b : a; }

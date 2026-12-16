@@ -6,6 +6,7 @@
 // mass lists and the rigid-body integrator, then applies drag, boost and air control; the player's truck
 // (type tag PCAR) gets its own steering response and speed limiting.
 // Talks to: rigid, masslist, unk_801BD620 (integrator), aicar, cardmg, sphcoll, carsnd, playcar.
+#include "game/driver.h"
 #include "game/cammgr.h"
 #include "game/joint.h"
 #include "game/wheel.h"
@@ -413,7 +414,6 @@ void NotifyCarInit(s32 car);
 void BuildCarBodyCollision(CarBody* car, CarDesc* desc);
 }  // extern "C"
 struct BodyDesc;
-void GetPlayerLook(PlayerLook* look, s32 vehicle);
 extern "C" {
 
 // CarBody::Init: copies the descriptor's identity and setup blocks, reads the chassis tuning from

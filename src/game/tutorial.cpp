@@ -71,7 +71,6 @@ void DrawFormattedText(f32 scale, u32 color, u32 flags, f32 x, f32 y, f32 w, con
 }
 
 
-VehicleInfo* GetDriverVehicle(long driver);
 
 // Something told about every awarded stunt. These interfaces come before Task because the
 // compiler emits vtables in reverse declaration order (target .data: Task, ISubTaskMgr, StuntWatcher).
