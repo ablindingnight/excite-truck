@@ -347,19 +347,9 @@ static inline f32 ClampExt(f32 v, f32 e) {
 extern f32 __float_epsilon[];  // FLT_EPSILON
 void ProcessCollisionResponse(CollShape* a, CollShape* b, const PlainRVec3& at, const PlainRVec3& f, const PlainRVec3& n, int surface);  // collision sound
 
-// The current-player context a volume's owner exposes (v30): read, switched to a car, restored.
-class PlayerCtx {
-public:
-    virtual void vf08(void);
-    virtual void vf0C(void);
-    virtual void vf10(void);
-    virtual int Get(void);       // 0x14
-    virtual void Set(int ctx);  // 0x18
-};
-
 extern "C" {
 f32 GetTreeHitImpulseScale(CarBody* car);
-void DestroyTree(PlayerCtx* tree, int car);
+void DestroyTree(SurfBody* tree, int car);
 }
 
 // Resolves one contact between volumes p and q at point x along normal n (pointing into p) with compression s:
@@ -557,14 +547,14 @@ void ResolveShapeContact(CollShape* shape, CollShape* other_shape, const RVec3* 
                 J.x *= sc;
                 J.y *= sc;
                 J.z *= sc;
-                PlayerCtx* ctx = (PlayerCtx*)other_shape->GetData();
-                int was = ctx->Get();
-                DestroyTree(ctx, car->index);
-                int now = ctx->Get();
+                SurfBody* tree = (SurfBody*)other_shape->GetData();
+                int was = tree->IsEnabled();
+                DestroyTree(tree, car->index);
+                int now = tree->IsEnabled();
                 if (was && !now) {
-                    ctx->Set(was);
+                    tree->SetEnabled(was);
                     OnCarHitStaticObject(other_shape->data, contact_point, pb, &J);
-                    ctx->Set(now);
+                    tree->SetEnabled(now);
                 }
             }
         }
@@ -3586,7 +3576,7 @@ ValueNode* StaticCollObject::Desc(void) { return node; }
 
 RVec3* StaticCollObject::Position(void) { return (RVec3*)&pose.pos; }
 
-u8 StaticCollObject::IsEnabled(void) { return enabled; }
+int StaticCollObject::IsEnabled(void) { return enabled; }
 
 void StaticCollObject::SetEnabled(u32 on) { SetStaticCollEnabled(this, on); }
 

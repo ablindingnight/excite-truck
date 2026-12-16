@@ -17,6 +17,7 @@
 #include "game/carbody.h"
 #include "game/rmtx.h"
 #include "game/math_types.h"
+#include "game/body.h"
 #include "game/strcopy.h"
 #include <math.h>
 
@@ -33,19 +34,6 @@ void SetTreeShadowOn(ValMatrix* tree, int a);
 }
 
 
-class TreeObj {
-public:
-    virtual ValueNode* Config(void);  // 0x8
-    virtual void vf0C(void);
-    virtual void vf10(void);
-    virtual void vf14(void);
-    virtual void Hide(int a);  // 0x18
-    virtual void vf1C(void);
-    virtual s32 Type(void);    // 0x20
-    virtual u8* Handle(void);  // 0x24
-    virtual void Throw(const ValMatrix* m, const RVec3* vel, const RVec3* spin);  // 0x28
-};
-
 extern "C" void PlaceObjectWithLift(const char* model, const ValMatrix* placement_frame, ValueNode* node);
 
 // A tree class (0x60).
@@ -56,7 +44,7 @@ struct TreeClass {
     bool wobble;         // offset 0x28
     f32 dropHit;         // offset 0x2C
     ValueNode* cfg;      // offset 0x30
-    TreeObj** drops;     // offset 0x34
+    Body** drops;        // offset 0x34
     s32 maxDrops;        // offset 0x38
     s32 nDrops;          // offset 0x3C
     s32 events[8];       // offset 0x40
@@ -92,14 +80,14 @@ class IHitListener {
 public:
     virtual void Added(void) = 0;
     virtual void Removed(void) = 0;
-    virtual void Hit(TreeObj* o, int car) = 0;
+    virtual void Hit(SurfBody* o, int car) = 0;
 };
 
 // Same class as betarace's/actseq's IPickupListener (AddRaceListener registers it): retail's vptr store points at
 // betarace's weak copy of the table, so the name must match for the linker to fold ours into it.
 class IPickupListener {
 public:
-    virtual void Added(TreeObj* o) = 0;
+    virtual void Added(Body* o) = 0;
     virtual void Gone(void) = 0;
     virtual void Changed(void) = 0;
     virtual void Hit(void) = 0;
@@ -122,16 +110,16 @@ class TreeHit : public IHitListener, public IPickupListener {
 public:
     virtual void Added(void) {}
     virtual void Removed(void) {}
-    virtual void Hit(TreeObj* tree, int car) {
-        int id = tree->Handle() - (u8*)gTreeHandleBase;
+    virtual void Hit(SurfBody* tree, int car) {
+        int id = tree->GetEventId() - gTreeHandleBase;
         if (id >= 0 && id < gTreeCount) {
             TreeClass* c = FindTreeClassById(id);
             ValMatrix** slot = &gTreesById[id];
             ValMatrix* t = *slot;
             if (t) {
-                if (tree->Type() == 1003) {
+                if (tree->GetSurface() == 1003) {
                     if (t->pos.y < -2000.0f) {
-                        tree->Hide(0);
+                        tree->SetEnabled(0);
                     }
                     return;
                 }
@@ -149,7 +137,7 @@ public:
                         }
                         if (c->nDrops > 0) {
                             for (int i = 0; i < c->nDrops; i++) {
-                                TreeObj* d = c->drops[i];
+                                Body* d = c->drops[i];
                                 ValMatrix m;
                                 RVec3& pos = m.pos;
                                 pos = t->pos;
@@ -161,7 +149,7 @@ public:
                                          GetRandomFloatInRange(4, -2.0f, 2.0f));
                                 RVec3 spin(GetRandomFloatInRange(4, -7.0f, 7.0f), GetRandomFloatInRange(4, -7.0f, 7.0f),
                                           GetRandomFloatInRange(4, -7.0f, 7.0f));
-                                d->Throw(&m, &vel, &spin);
+                                d->SetState(&m, vel, spin);
                             }
                         }
                     }
@@ -171,8 +159,8 @@ public:
             }
         }
     }
-    virtual void Added(TreeObj* o) {
-        ValueNode* n = o->Config();
+    virtual void Added(Body* o) {
+        ValueNode* n = o->Desc();
         if (n) {
             TreeClass* c;
             const char* name = n->GetString("name", "");
@@ -308,8 +296,8 @@ void InitializeTreeObstacles(void) {
             n = node->GetIntValue("count");
             c->maxDrops = n;
             c->nDrops = 0;
-            c->drops = new ("tc_obst") TreeObj*[c->maxDrops];
-            memset(c->drops, 0, c->maxDrops * sizeof(TreeObj*));
+            c->drops = new ("tc_obst") Body*[c->maxDrops];
+            memset(c->drops, 0, c->maxDrops * sizeof(Body*));
             const char* name = c->cfg->GetValue("name");
             SafeStrCopy(c->name, name, sizeof(c->name));
             for (int j = 0; j < n; j++) {
@@ -367,11 +355,11 @@ void ResetTreeHits(void) {
 
 void fn_802C1A08(void) {}
 
-static inline int ObjId(TreeObj* tree) {
-    return tree->Handle() - (u8*)gTreeHandleBase;
+static inline int ObjId(SurfBody* tree) {
+    return tree->GetEventId() - gTreeHandleBase;
 }
 
-void DestroyTree(TreeObj* tree, int car) {
+void DestroyTree(SurfBody* tree, int car) {
     Shake* s = gTreeShakes;
     for (int i = 0; i < 8; i++, s++) {
         int id = ObjId(tree);
@@ -397,7 +385,7 @@ void DestroyTree(TreeObj* tree, int car) {
                 }
             }
             tbl[id]->pos.y += -9000.0f;
-            tree->Hide(0);
+            tree->SetEnabled(0);
             SetTreeShadowOn(tbl[id], 0);
         }
     }

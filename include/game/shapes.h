@@ -392,7 +392,7 @@ public:
     virtual ValueNode* Desc(void);
     virtual const char* DynoName(void);
     virtual RVec3* Position(void);
-    virtual u8 IsEnabled(void);
+    virtual int IsEnabled(void);
     virtual void SetEnabled(u32 on);
     virtual void SetSurface(int surface);
     virtual s32 GetSurface(void);
