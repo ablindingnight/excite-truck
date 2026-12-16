@@ -44,7 +44,7 @@ void gxPoint(int x, int y, u32 color);
 void StartGxBlink(int x, int y, int w, int h);
 }
 
-void* gRomFontData;  // font data
+OSFontHeader* gRomFontData;  // font data
 void* gRomFontSheet;  // font sheet
 GXTex* gRomFontTexture;  // font texture
 
@@ -91,8 +91,8 @@ extern "C" {
 
 void InitializeRomFont(void) {
     SetMemAlignment(32);
-    gRomFontData = MemAlloc("OSFontData", OSGetFontEncode() == 0 ? 0x20120 : 0x120F00);
-    int ok = OSInitFont((OSFontHeader*)gRomFontData);
+    gRomFontData = (OSFontHeader*)MemAlloc("OSFontData", OSGetFontEncode() == 0 ? 0x20120 : 0x120F00);
+    int ok = OSInitFont(gRomFontData);
     if (OSGetFontEncode() == 0x120F00) {
         DebugPrint("bootscrn: using SJIS font encoding");
     }
