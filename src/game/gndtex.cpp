@@ -381,7 +381,7 @@ void EndGroundDraw(void) {
     gGroundDrawing = 0;
 }
 
-void BeginGroundMaterial(u8 prepass) {
+void BeginGroundMaterial(int prepass) {
     BeginGroundTextureState();
     gGroundDepthPrepass = prepass;
 }

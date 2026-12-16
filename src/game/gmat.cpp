@@ -4,6 +4,7 @@
 // triangle batches into 65 lists keyed by layer mask; drawing walks the layers and their lists, then draws
 // the world map tint and the ocean quad. Names are guesses apart from the strings.
 // Talks to: gndtex (drawing), groundvis, xlobj, texture, res.
+#include "game/gndtex.h"
 #include "game/mem.h"
 #include "game/texture.h"
 #include "game/res.h"
@@ -32,7 +33,7 @@ int IsCrystalMode(void);
 void* AllocFrameData(u32 size);  // frame allocation
 void ResetXLStrips(void);
 void AddStripToCellItems(FanCell* cell, u16** strip);
-void BeginGroundMaterial(int);  // u8 prepass in gndtex.cpp: retail passes IsCrystalMode's int without truncating
+  // u8 prepass in gndtex.cpp: retail passes IsCrystalMode's int without truncating
 void EndGroundMaterial(void);
 s32 GetWeightTexture(int layer);
 void DrawGroundLayer(void* verts, int nverts, const u16* idx, int n, int first, int layer);

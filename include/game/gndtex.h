@@ -20,3 +20,5 @@ void DrawGroundModel(Surf* model, const ValMatrix* xf, f32 alpha);
 #endif
 
 #endif
+extern "C" void BeginGroundMaterial(int prepass);
+
