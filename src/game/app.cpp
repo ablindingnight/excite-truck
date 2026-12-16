@@ -39,6 +39,7 @@
 #include "game/strcopy.h"
 #include "game/gamedb.h"
 #include "game/sound.h"
+#include "game/gtext.h"
 
 void FlagsInit(void);
 void FlagsShutdown(void);
@@ -79,7 +80,6 @@ void HandleAppShutdown(void);
 void ZoneShutdown(void);
 void FreeDebugGeometry(void);
 void FreeLeagues(void);
-void FreeEscSequences(void);
 void RemoveMemCardDialogs(void);
 void CleanupUIResources(void);
 void ShutdownSound(void);

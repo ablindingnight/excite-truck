@@ -70,8 +70,6 @@ struct RaceGoals {
 class LocString;
 
 extern "C" {
-void DrawWrappedText(const char* text, GTextFont* font, u32 color, int align, int unk, f32 x, f32 y, f32 width,
-                 f32 scale, f32 a, f32 b);
 int GetNamedCameraPose(const char* name, ValMatrix* frame, f32* fov);
 void GetStartLine(f32* center, f32* dir);
 }  // extern "C"

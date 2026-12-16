@@ -95,14 +95,9 @@ struct ViewLayout {
 extern "C" {
 GTextFont* LoadTextFont(const char* font);  // gtext.cpp: returns the loaded font (GTextFont*)
 void FreeTextBuffer(void);
-void QueueText(const char* text, u32 color, int flags, int unk, f32 x, f32 y, f32 scale);
-void DrawWrappedText(const char* text, GTextFont* font, u32 color, int flags, int wrap, f32 x, f32 y, f32 w, f32 scale, f32 z, f32 alpha);
 
 void SetOutlineColor(u32 color);
-void SetDefaultOutlineColor(void);
 void SetUIVertex(Vertex* v, u32 color, f32 x, f32 y, f32 z, f32 u, f32 w);
-void RenderTextWithOutline(void);
-void ClearIngameText(void);
 void CalculateScreenMargins(int* top, int* bottom, int* left, int* right);
 
 f32 GetPlayerViewTopEdge(int player);

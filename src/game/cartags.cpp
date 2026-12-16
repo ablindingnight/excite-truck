@@ -34,7 +34,6 @@ extern "C" {
 void TransformWorldToScreen(const ValVec3* p, ValVec3* out);
 int IsScreenPointVisible(ValVec3* p, f32 margin);
 const char* FormatIntegerWithSuffix(int place, char* buf);
-void DrawOutlinedTextF(GTextFont* font, u32 color, int flags, f32 x, f32 y, f32 z, f32 scale, f32 alpha, const char* fmt, ...);
 TagReg* FindCarRegEntry(s32 id);
 int IsRegUserActive(TagReg* r);
 s32 GetRegUserSlot(TagReg* r);

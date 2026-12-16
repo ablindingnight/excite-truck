@@ -63,4 +63,19 @@ void DrawTextFormatted(GTextStyle* style, f32 x, f32 y, const char* fmt, ...);
 
 extern "C" void SetGTextDrawing(u8 drawing);
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+void QueueText(const char* text, u32 color, int align, int wide, f32 x, f32 y, f32 scale);
+void RenderTextWithOutline(void);
+void DrawWrappedText(const char* text, GTextFont* font, u32 color, int align, int ingame, f32 x, f32 y, f32 maxw, f32 scale, f32 z, f32 xs);
+void ClearIngameText(void);
+void DrawOutlinedTextF(GTextFont* font, u32 color, int align, f32 x, f32 y, f32 z, f32 scale, f32 xs, const char* fmt, ...);
+void DrawTextJustified(const char* text, GTextFont* font, u32 color, int align, f32 x, f32 y, f32 scale, f32 width, f32 z, f32 xs);
+void FreeEscSequences(void);
+#ifdef __cplusplus
+}
+#endif
+
 #endif
