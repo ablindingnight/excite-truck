@@ -107,7 +107,7 @@ public:
     virtual ~BoxSphereShape(void);
     f32 friction;     // offset 0x54: scales the corner friction limit
     RVec3 half;       // offset 0x58: the box half sizes
-    f32 slip[24];     // offset 0x64: the eight corners' slip, x y z each
+    RVec3 slip[8];    // offset 0x64: the slip of each corner
 };
 
 // A sphere whose local centre is reset from +0x54 (vtable 0x80333A08). Nothing constructs it in retail.

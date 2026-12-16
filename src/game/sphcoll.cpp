@@ -69,11 +69,6 @@ void HandleCarHitSObj(StaticCollObject* obj, const RVec3* pos, CarBody* car);
 void ProcessCarEvent(u8* p, const RVec3* c, void* f, const RVec3* b);
 }
 
-// The per-volume cached values cleared on reset.
-struct SphCache {
-    u8 pad0[0x64];  // offset 0x0
-    f32 v[24];      // offset 0x64
-};
 
 extern s32 gPhysicsFrame;
 extern "C" void SetRagdollShapeParams(RagdollShape* ragdoll, f32 r, u32 a, u32 b);
@@ -2025,47 +2020,24 @@ BoxSphereShape::BoxSphereShape(const ValMatrix* m, const RVec3* c, CollVolume* o
     half.x = 0.5f * hx;
     half.y = 0.5f * hy;
     half.z = 0.5f * hz;
-    slip[0] = 0.0f;
-    slip[1] = 0.0f;
-    slip[2] = 0.0f;
-    slip[3] = 0.0f;
-    slip[4] = 0.0f;
-    slip[5] = 0.0f;
-    slip[6] = 0.0f;
-    slip[7] = 0.0f;
-    slip[8] = 0.0f;
-    slip[9] = 0.0f;
-    slip[10] = 0.0f;
-    slip[11] = 0.0f;
-    slip[12] = 0.0f;
-    slip[13] = 0.0f;
-    slip[14] = 0.0f;
-    slip[15] = 0.0f;
-    slip[16] = 0.0f;
-    slip[17] = 0.0f;
-    slip[18] = 0.0f;
-    slip[19] = 0.0f;
-    slip[20] = 0.0f;
-    slip[21] = 0.0f;
-    slip[22] = 0.0f;
-    slip[23] = 0.0f;
+    for (int i = 0; i < 8; i++) {
+        slip[i].x = 0.0f;
+        slip[i].y = 0.0f;
+        slip[i].z = 0.0f;
+    }
 }
 
 void BoxSphereShape::Reset(void) {
     SphereShape::Reset();
-    for (int i = 0; i < 24; i++) {
-        slip[i] = 0.0f;
+    for (int i = 0; i < 8; i++) {
+        slip[i].x = 0.0f;
+        slip[i].y = 0.0f;
+        slip[i].z = 0.0f;
     }
 }
 
 extern f32 gPhysicsTime;  // race time
 extern "C" void CollisionSoundWaterEntry(u8* p, const RVec3* at, const RVec3* v);
-
-// A box volume's per-corner slip accumulators.
-struct BoxSlip {
-    u8 pad0[0x64];  // offset 0x0
-    RVec3 slip[8];  // offset 0x64
-};
 
 // Box (half extents at 0x58) on the ground: each of the eight corners below the track height gets a spring
 // impulse, clamped friction (with its own slip accumulator at 0x64) and the bounce event. In water (surface 7)
@@ -2078,7 +2050,6 @@ void BoxSphereShape::CollideGround(void) {
     RVec3 nrm;
     RVec3 v;
     int surf;
-    u8* p = (u8*)this;
     at.x = this->world_center.x;
     at.y = this->world_center.y;
     at.z = this->world_center.z;
@@ -2086,7 +2057,7 @@ void BoxSphereShape::CollideGround(void) {
         if (surf == 7) {
             if (!this->in_water) {
                 rb->VelAt(&v, &pos);
-                CollisionSoundWaterEntry(p, &pos, &v);
+                CollisionSoundWaterEntry((u8*)this, &pos, &v);
                 this->in_water = 1;
             }
             this->water_height = pos.y;
@@ -2119,7 +2090,7 @@ void BoxSphereShape::CollideGround(void) {
                 d.y = pos.y - w.y;
                 d.z = pos.z - w.z;
                 f32 depth = PSVECDotProduct(&d, &nrm);
-                RVec3* acc = &((BoxSlip*)p)->slip[i];
+                RVec3* acc = &slip[i];
                 if (depth > 0.0f) {
                     rb->VelAt(&vel, &w);
                     f32 vn = PSVECDotProduct(&vel, &nrm);
@@ -2167,15 +2138,17 @@ void BoxSphereShape::CollideGround(void) {
                         Push(0, fr, w, surf, 0, 0, ww);
                     }
                 } else {
-                    ((BoxSlip*)p)->slip[i].x = 0.0f;
-                    ((BoxSlip*)p)->slip[i].y = 0.0f;
-                    ((BoxSlip*)p)->slip[i].z = 0.0f;
+                    slip[i].x = 0.0f;
+                    slip[i].y = 0.0f;
+                    slip[i].z = 0.0f;
                 }
             }
         }
     } else {
-        for (i = 0; i < 24; i++) {
-            ((SphCache*)p)->v[i] = 0.0f;
+        for (i = 0; i < 8; i++) {
+            slip[i].x = 0.0f;
+            slip[i].y = 0.0f;
+            slip[i].z = 0.0f;
         }
     }
     if (this->in_water) {
