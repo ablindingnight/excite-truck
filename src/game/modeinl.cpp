@@ -73,6 +73,44 @@ DECL_WEAK GameMode::GameMode(void) {}
 
 DECL_WEAK f32 Dot(f32 a, f32 b, f32 c, f32 d, f32 e, f32 f) { return e * f + (a * b + c * d); }
 
+// Mat3Mul's body once more (mat3_inl.h). With that header the weak Dot copy lands behind SetEuler; retail has it before,
+// as if a stripped function of this unit had called SetEuler.
+static inline void MultiplyMat3(Mat3* pd, const Mat3* pa, const Mat3* pb) {
+    Mat3& d = *pd;
+    const Mat3& a = *pa;
+    const Mat3& b = *pb;
+    if (pd == pa || pd == pb) {
+        f32 t00 = Dot(b.x.x, a.x.x, b.y.x, a.x.y, b.z.x, a.x.z);
+        f32 t10 = Dot(b.x.x, a.y.x, b.y.x, a.y.y, b.z.x, a.y.z);
+        f32 t20 = Dot(b.x.x, a.z.x, b.y.x, a.z.y, b.z.x, a.z.z);
+        f32 t01 = Dot(b.x.y, a.x.x, b.y.y, a.x.y, b.z.y, a.x.z);
+        f32 t11 = Dot(b.x.y, a.y.x, b.y.y, a.y.y, b.z.y, a.y.z);
+        f32 t21 = Dot(b.x.y, a.z.x, b.y.y, a.z.y, b.z.y, a.z.z);
+        f32 t02 = Dot(b.x.z, a.x.x, b.y.z, a.x.y, b.z.z, a.x.z);
+        f32 t12 = Dot(b.x.z, a.y.x, b.y.z, a.y.y, b.z.z, a.y.z);
+        f32 t22 = Dot(b.x.z, a.z.x, b.y.z, a.z.y, b.z.z, a.z.z);
+        d.x.x = t00;
+        d.y.x = t10;
+        d.z.x = t20;
+        d.x.y = t01;
+        d.y.y = t11;
+        d.z.y = t21;
+        d.x.z = t02;
+        d.y.z = t12;
+        d.z.z = t22;
+    } else {
+        d.x.x = Dot(b.x.x, a.x.x, b.y.x, a.x.y, b.z.x, a.x.z);
+        d.y.x = Dot(b.x.x, a.y.x, b.y.x, a.y.y, b.z.x, a.y.z);
+        d.z.x = Dot(b.x.x, a.z.x, b.y.x, a.z.y, b.z.x, a.z.z);
+        d.x.y = Dot(b.x.y, a.x.x, b.y.y, a.x.y, b.z.y, a.x.z);
+        d.y.y = Dot(b.x.y, a.y.x, b.y.y, a.y.y, b.z.y, a.y.z);
+        d.z.y = Dot(b.x.y, a.z.x, b.y.y, a.z.y, b.z.y, a.z.z);
+        d.x.z = Dot(b.x.z, a.x.x, b.y.z, a.x.y, b.z.z, a.x.z);
+        d.y.z = Dot(b.x.z, a.y.x, b.y.z, a.y.y, b.z.z, a.y.z);
+        d.z.z = Dot(b.x.z, a.z.x, b.y.z, a.z.y, b.z.z, a.z.z);
+    }
+}
+
 DECL_WEAK void Mat3::SetEuler(f32 y, f32 x, f32 z) {
     Mat3 r;
     SetRotY(y);
