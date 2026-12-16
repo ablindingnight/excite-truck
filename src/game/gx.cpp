@@ -1381,36 +1381,28 @@ void UpdateRenderState(void) {
     }
 }
 
-
-/* Helper name unproven: the projection for the current zoom (and the screenshot tile); the inline boundary is
-   needed (body in place: UpdateGxProjection 38 rows) */
-static inline void SetZoomProjection(f32 k) {
-    f32 aspect = gGxViewSetup.aspect * (k / gGxViewSetup.zoom);
-    f32 half = 0.5f * gGxViewSetup.fovy;
-    f32 fovy = 2.0f * (f32)atan((f32)tan(half) / aspect);
-    f32 m[4][4];
-    C_MTXPerspective((f32 (*)[4])(m), fovy / 0.017453292f, aspect, gGxViewSetup.nearZ, gGxViewSetup.farZ);
-    if (gRenderTargetTex == 0 && gScreenshotTile >= 0 && gScreenshotTile < gScreenshotTilesX * gScreenshotTilesY) {
-        int ty = gScreenshotTile / gScreenshotTilesX;
-        int tx = gScreenshotTile - ty * gScreenshotTilesX;
-        f32 sy, sx;
-        sx = 1.0f / gScreenshotTilesX;
-        sy = 1.0f / gScreenshotTilesY;
-        m[0][0] = m[0][0] / sx;
-        m[1][1] = m[1][1] / sy;
-        m[0][2] = m[0][2] + (f32)(tx * 2 - gScreenshotTilesX + 1);
-        m[1][2] = m[1][2] - (f32)(ty * 2 - gScreenshotTilesY + 1);
-    }
-    GXSetProjection((const f32 (*)[4])(m), (GXProjectionType)0);
-}
-
 void UpdateGxProjection(void) {
     if (!gGxViewSetup.dirty) {
         return;
     }
     gGxViewSetup.dirty = 0;
     f32 k = gRenderTargetTex ? 1.0f : 448.0f / 480.0f;
-    SetZoomProjection(k);
+    f32 aspect = gGxViewSetup.aspect * (k / gGxViewSetup.zoom);
+    f32 half = 0.5f * gGxViewSetup.fovy;
+    f32 fovy = 2.0f * (f32)atan((f32)tan(half) / aspect);
+    f32 m[4][4];
+    C_MTXPerspective((f32 (*)[4])(m), fovy / 0.017453292f, aspect, gGxViewSetup.nearZ, gGxViewSetup.farZ);
+    if (gRenderTargetTex == 0 && gScreenshotTile >= 0 && gScreenshotTile < gScreenshotTilesX * gScreenshotTilesY) {
+        int tx = gScreenshotTile % gScreenshotTilesX;
+        int ty = gScreenshotTile / gScreenshotTilesX;
+        f32 sx = 1.0f / gScreenshotTilesX;
+        f32 sy = 1.0f / gScreenshotTilesY;
+        m[0][0] = m[0][0] / sx;
+        m[1][1] = m[1][1] / sy;
+        m[0][2] = m[0][2] + (f32)(tx * 2 - gScreenshotTilesX + 1);
+        m[1][2] = m[1][2] - (f32)(ty * 2 - gScreenshotTilesY + 1);
+    }
+    GXSetProjection((const f32 (*)[4])(m), (GXProjectionType)0);
 }
 
 void UpdateViewportSettings(void) {
