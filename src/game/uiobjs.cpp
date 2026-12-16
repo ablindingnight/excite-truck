@@ -18,10 +18,6 @@
 
 void* operator new(size_t size, const char* tag);
 
-
-extern "C" Sound2D* CreateSound2D(const char* name, int flags);
-
-
 // A named image resource (not uiwidget.h's UIImage widget). Name unproven.
 
 

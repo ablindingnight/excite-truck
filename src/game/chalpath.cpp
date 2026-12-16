@@ -259,10 +259,6 @@ extern u8 gChallengeUnlockPending;
 extern ChalPath* gChallengePath;
 }
 
-extern "C" {
-GameSound* CreateSound2D(const char* name, int flags);
-}
-
 void* operator new(size_t size, const char* tag);
 
 /* Class name unproven */

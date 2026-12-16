@@ -37,10 +37,6 @@ void FlushDashDrawing(void);
 int PlayerOverlayAllowsEscapeMenu(int);
 extern "C" {
 void DrawFormattedText(f32 scale, u32 color, u32 flags, f32 x, f32 y, f32 w, const char* fmt, ...);
-void* AllocateVolumeHandle(const char* name);
-void SetVolumeClamped(void* p, f32 value);
-Sound2D* CreateSound2D(const char* name, int flags);
-void FreeVolumeHandle(void** p);
 void SetPrimaryOnlyFlag(void);
 void ClearSoundPrimaryOnly(void);
 }
@@ -60,7 +56,7 @@ bool gEscapeConfirmYes;                 // confirm "yes" selected
 bool gMissingControllerShown;                 // missing controller popup up
 int (*gEscapeMenuCallback)(int item);     // item callback
 void (*gEscapeMenuDrawCallback)(void);        // background draw callback
-void* gEscapeVolumeHandle;
+VolumeHandle* gEscapeVolumeHandle;
 ILayout* gEscapeLayout;
 Sound2D* gPauseOnSound;
 Sound2D* gPauseOffSound;

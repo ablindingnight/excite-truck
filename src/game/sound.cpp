@@ -38,15 +38,6 @@ void ShutdownMixer(int destroy);
 class GameSound;
 extern "C" void RouteSoundToPlayer(GameSound* sound, s32 player, int on);
 
-class SoundDash : public Sound2D {
-public:
-    SoundDash(const char* name, int cls, s32 player, int on);
-    virtual void Update(Listener* listeners, int n);
-    virtual void PreUpdate(const Listener* l, int n);
-
-    bool heard;  // offset 0x6E
-};
-
 SoundManager* gSoundManagerPtr;  // sound manager
 u8 gNoSoundDevices;
 s32 gSoundPlayerCount;            // players
@@ -177,8 +168,7 @@ extern "C" void RouteSoundToPlayer(GameSound* sound, s32 player, int on) {
         sound->maskDirty = 1;
         sound->mask = 1 << idx;
     } else {
-        sound->mask = 0;
-        sound->maskDirty = 1;
+        sound->SetMask(0);
     }
 }
 

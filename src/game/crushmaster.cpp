@@ -91,11 +91,6 @@ void* operator new(size_t size, const char* tag);
 #include "game/strcopy.h"
 #include "game/mathutil.h"
 
-extern "C" GameSound* CreateSound2D(const char* name, int a);
-
-
-
-
 // Respawn, CarPlace: game/respawn.h.
 #include "game/zoneresults.h"
 

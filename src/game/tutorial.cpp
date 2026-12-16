@@ -184,7 +184,6 @@ void StartReturnToCarCam(int a);
 void SnapToGround(void* p);
 void SetLapBannerLine(const void* a, const void* b);
 void SetZoneLiteFreeLaps(int a);
-GameSound* CreateSound2D(const char* name, int flags);
 TPath* ParseBoundPoints(ValueNode* node);
 }  // extern "C"
 extern "C" {

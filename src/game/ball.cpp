@@ -85,9 +85,6 @@ static inline void PlaceBall(const ILPos& pos, f32* xz, f32 off) {
     xz[1] += dir.z * off;
 }
 
-
-extern "C" Sound3D* Create3DSound(const char* name, int cls, ValVec3* vel, ValVec3* pos);
-
 struct RPacket;
 
 struct BallDesc : public RigidDesc {

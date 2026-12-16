@@ -8,6 +8,7 @@
 #include "game/phystask.h"
 #include <string.h>
 #include "game/common.h"
+#include "game/mixer.h"
 #include "game/csreplay.h"
 #include "game/recordmgr.h"
 #include "game/physics.h"
@@ -43,9 +44,6 @@ void InstallPgfxHandler(void);
 void UninstallPgfxHandler(void);
 void ResetAssocEntries(void);
 void ShutdownAssocTable(void);
-s32 AllocateVolumeHandle(const char* name);
-void FreeVolumeHandle(s32* h);
-void SetVolumeClamped(s32 volume_handle, f32 volume);
 s32 GetMessageSizeOfType(s32 a);
 void OnAiPhysicsResumed(void);
 f32 GetPhysicsTimeDeviation(void);
@@ -108,7 +106,7 @@ s32 gPhysicsInitStream;
 u8 gPhysicsInitialized;
 s32 gPostRaceMode;
 u8 gPostRacePending;
-s32 gPhysicsVolumeHandle;
+VolumeHandle* gPhysicsVolumeHandle;
 volatile s32 gPhysicsState;  // state
 s32 gPhysicsSeed;
 f32 gLastDriverUpdateTime;

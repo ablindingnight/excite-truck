@@ -36,11 +36,16 @@ public:
     virtual void vf44(void);
 };
 
+struct VolumeHandle;
+
 // mixer.cpp's functions, as it defines them.
 #ifdef __cplusplus
 extern "C" {
 #endif
 
+VolumeHandle* AllocateVolumeHandle(const char* owner);
+void FreeVolumeHandle(VolumeHandle** ph);
+void SetVolumeClamped(VolumeHandle* volume_handle, f32 volume);
 f32 GetEffectsVolume(void);
 s32 GetSoundMode(void);
 void SetEffectsVolume(f32 volume);

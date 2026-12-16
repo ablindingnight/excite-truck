@@ -13,6 +13,7 @@
 #include <string.h>
 #include <math.h>
 #include "game/common.h"
+#include "game/mixer.h"
 #include "game/ovlayout.h"
 #include "game/layoutart.h"
 #include "game/replay.h"
@@ -123,16 +124,13 @@ void EnableKeyboardBindings(void);
 void LoadDashFonts(const char* name);
 void LoadDashboardAssets(void);
 void CreateDashSoundPlayer(void);
-void* AllocateVolumeHandle(const char* name);
 }  // extern "C"
 void InitOverlays(void);
 void ShutdownOverlays(void);
 extern "C" {
-void FreeVolumeHandle(void** p);
 void FreeDashHelper(void);
 void DeleteDashSoundPlayer(void);
 void FreeDashText(void);
-void SetVolumeClamped(void* volume_handle, f32 volume);
 }  // extern "C"
 void ResetOverlays(void);
 extern "C" {
@@ -390,7 +388,7 @@ RaceInfo gRaceInfoData;
 Overlays gOverlaySet;
 static inline RaceInfo* GetRaceInfo(void) { return &gRaceInfoData; }
 RaceInfo* gRaceInfo = GetRaceInfo();
-void* gDashboardVolumeHandle;
+VolumeHandle* gDashboardVolumeHandle;
 
 static void DrawStickDebug(void) {
     JoyStatus v;

@@ -1,5 +1,7 @@
 #include <string.h>
 #include "game/common.h"
+#include "game/mixer.h"
+#include "game/sound.h"
 #include "game/artelem.h"
 #include "game/ovlayout.h"
 #include "game/hudtextelem.h"
@@ -73,7 +75,7 @@ extern char gTrackMusicSaveData[0x6400];
 extern long SetAllTrackMusic(long, long);
 extern Unk_804902C4 gTrackMusicShuffle;
 extern long gTrackMusicShuffleIndex;
-extern long gTrackMusicGoalLineSound;
+extern GameSound *gTrackMusicGoalLineSound;
 extern ILayout *gTrackMusicLayout;
 extern long GetPhysicsRaceOpts();
 extern void SetMp3Volume(float vol);
@@ -448,10 +450,8 @@ void RegisterTrackMusicSaveData(void) {
     IdentRegisterCallback(&track_music_identity_changed);
 }
  
-extern long CreateSound2D(const char *, long);
 extern long RequestMp3Abort(void);
 extern long ClearMp3TrackRequest(void);
-extern long gTrackMusicGoalLineSound;
 void InitTrackMusic(void) {
     gTrackMusicGoalLineSound = CreateSound2D("goalline.sfx", 1);
     RequestMp3Abort();
@@ -474,7 +474,7 @@ extern "C" void ShutdownTrackMusic(void) {
     gTrackMusicLayout = 0;
     gTrackMusicIndex = -1;
     ClearRaceMusicLoaded();
-    delete (ILayout *)gTrackMusicGoalLineSound;
+    delete gTrackMusicGoalLineSound;
     gTrackMusicGoalLineSound = 0;
 }
 extern "C" {
@@ -548,9 +548,7 @@ long GetTrackMusicMode(void) {
     return 0;
 }
  
-extern long AllocateVolumeHandle(const char *);
-extern long FreeVolumeHandle(void *);
-extern long gTrackMusicVolumeHandle;
+extern VolumeHandle* gTrackMusicVolumeHandle;
 extern long IsLoadingActive__Fv(void);
 extern long GetRequestedMp3Track(void);
 extern void RequestMp3Track(long);
@@ -866,7 +864,6 @@ long HandleTrackMusicKey(long key) {
 }
 
 extern void SetPrimaryOnlyFlag(void);
-extern void SetVolumeClamped(long, float);
 extern long GetPhysicsRaceOpts(void);
 extern void *GetEvent__Fi(long);
 extern unsigned char gTrackMusicDefaultAll;
@@ -970,7 +967,7 @@ unsigned char gTrackMusicSongCountChanged;
 long gTrackMusicShuffleIndex;
 unsigned char gTrackMusicRequestSuppressionEnabled;
 long gTrackMusicRequestWindowStartTime;
-long gTrackMusicGoalLineSound;
+GameSound *gTrackMusicGoalLineSound;
 ILayout *gTrackMusicLayout;
 void * gTrackMusicKeyCallback;
 void * gTrackMusicDrawCallback;
@@ -979,7 +976,7 @@ long gTrackMusicPage;
 long gTrackMusicPageCount;
 unsigned char gTrackMusicDefaultAll;
 unsigned char gTrackMusicRandomAll;
-long gTrackMusicVolumeHandle;
+VolumeHandle* gTrackMusicVolumeHandle;
 unsigned char gRaceMusicLoaded;
 unsigned char gPostRaceMusicLoaded;
 unsigned char gPreRaceMusicLoaded;

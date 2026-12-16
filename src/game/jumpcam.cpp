@@ -34,10 +34,6 @@ void fn_802C2C68(int a, int b);
 int GetRacerCount(void);
 }
 
-extern "C" GameSound* CreateSound2D(const char* name, int a);
-
-
-
 struct JumpPt {
     JumpPt(void) {}
     f32 x;    // offset 0x0

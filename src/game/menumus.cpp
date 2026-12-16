@@ -32,8 +32,6 @@ int IsArenaDone(void);   // race over
 void LoadSoundPackage(const char* package);
 }
 
-extern "C" Sound2D* CreateSound2D(const char* name, int flags);
-
 // Unit-local (port ODR: other units define a different MusicTrack).
 namespace {
 struct MusicTrack {

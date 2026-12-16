@@ -84,6 +84,10 @@ public:
             pitch = v;
         }
     }
+    void SetMask(u32 m) {
+        mask = m;
+        maskDirty = 1;
+    }
     int Playing(void) { return playing; }
     int GetClass(void) const { return cls; }  // Name unproven.
     // Sets device parameter 0 (sent through Sound::vf44 by Apply); name unproven.
@@ -159,6 +163,22 @@ public:
     u8 panDirty;    // offset 0x6C
     u8 depthDirty;  // offset 0x6D
 };
+
+class SoundDash : public Sound2D {
+public:
+    SoundDash(const char* name, int cls, s32 player, int on);
+    virtual void Update(Listener* listeners, int n);
+    virtual void PreUpdate(const Listener* l, int n);
+
+    bool heard;  // offset 0x6E
+};
+
+extern "C" {
+Sound2D* CreateSound2D(const char* name, int cls);
+Sound2D* CreateSound2DInPlace(const char* name, int cls, void* mem, int size);
+Sound3D* Create3DSound(const char* name, int cls, ValVec3* vel, ValVec3* pos);
+SoundDash* CreateSoundDash(const char* name, int cls, s32 player, int on);
+}
 
 // GameSound::cls, named by GetSoundClassName (sound.cpp). kSndClassCount is the number of classes.
 enum SoundClass {

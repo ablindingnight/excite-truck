@@ -77,8 +77,6 @@ void* operator new[](size_t size, const char* tag);
 extern "C" f32 GetZonePhysicsTime(void);
 extern u8 gZoneSuddenDeath;
 
-extern "C" GameSound* CreateSound2D(const char* name, int flags);
-
 class TruckPath {
 public:
     virtual void vf08(void);

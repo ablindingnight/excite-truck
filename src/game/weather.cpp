@@ -13,9 +13,6 @@
 #include "game/weather.h"
 #include "game/mathutil.h"
 
-
-extern "C" GameSound* CreateSound2D(const char* name, int a);
-
 // Restarts a playing sound, else plays it.
 
 struct WeatherState {

@@ -5,6 +5,7 @@
 // The fade runs as the "engsnd" background task. Talks to: sound, bg, loading.
 #include <string.h>
 #include "game/common.h"
+#include "game/valvec3.h"
 #include "game/league.h"
 #include "game/cammgr.h"
 #include "game/phystask.h"
@@ -24,19 +25,15 @@ int IsArenaOver(void);   // race over
 
 void* operator new(size_t size, const char* tag);
 
-extern "C" {
-GameSound* Create3DSound(const char* name, int cls, void* vel, void* pos);
-Sound2D* CreateSound2D(const char* name, int cls);
-}
-
-
 #include "game/carres.h"
 #include "game/cartypes.h"
 
 struct Car {
     u8 pad0[0x60];
-    u8 pos[0xB8];       // offset 0x60
-    u8 vel[0xD4];       // offset 0x118
+    ValVec3 pos;        // offset 0x60
+    u8 pad6C[0xAC];
+    ValVec3 vel;        // offset 0x118
+    u8 pad124[0xC8];
     s32 player;         // offset 0x1EC
     s32 kind;           // offset 0x1F0
     u8 pad1F4[0x6C];
@@ -110,7 +107,7 @@ public:
                 memset(sample, 0, sizeof(EngineSample));
                 const char* name = child->GetValue("sound");
                 if (this->car->kind != kCarPlayer) {
-                    sample->snd = Create3DSound(name, 3, this->car->vel, car->pos);
+                    sample->snd = Create3DSound(name, 3, &this->car->vel, &car->pos);
                 } else {
                     Sound2D* sound = CreateSound2D(name, 2);
                     if (sound) {

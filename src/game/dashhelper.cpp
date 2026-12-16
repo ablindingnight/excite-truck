@@ -98,7 +98,6 @@ void FreeTextBuffer(void);
 void QueueText(const char* text, u32 color, int flags, int unk, f32 x, f32 y, f32 scale);
 void DrawWrappedText(const char* text, GTextFont* font, u32 color, int flags, int wrap, f32 x, f32 y, f32 w, f32 scale, f32 z, f32 alpha);
 
-GameSound* CreateSound2D(const char* name, int flags);
 void SetOutlineColor(u32 color);
 void SetDefaultOutlineColor(void);
 void SetUIVertex(Vertex* v, u32 color, f32 x, f32 y, f32 z, f32 u, f32 w);

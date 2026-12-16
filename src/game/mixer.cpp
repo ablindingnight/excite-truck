@@ -109,8 +109,8 @@ public:
 };
 
 struct VolumeHandle {
-    f32 volume;   // offset 0x0
-    void* owner;  // offset 0x4
+    f32 volume;         // offset 0x0
+    const char* owner;  // offset 0x4
 };
 
 struct VolumeHandles {
@@ -308,7 +308,7 @@ const char* MixerSoundModeName(void) { return "Surround"; }
 
 s32 GetSoundMode(void) { return gSoundMode; }
 
-VolumeHandle* AllocateVolumeHandle(void* owner) {
+VolumeHandle* AllocateVolumeHandle(const char* owner) {
     VolumeHandle* h = NULL;
     if ((u32)gMixerVolumeHandles.count < 8) {
         h = &gMixerVolumeHandles.h[gMixerVolumeHandles.count++];

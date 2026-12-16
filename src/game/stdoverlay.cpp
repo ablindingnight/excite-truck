@@ -34,7 +34,6 @@
 void* operator new(size_t size, const char* tag);
 
 extern "C" {
-GameSound* CreateSound2D(const char* name, int flags);
 
 int GetCurrentGradeThreshold(void);
 void SetOutlineColor(u32 color);

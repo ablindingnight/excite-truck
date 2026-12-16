@@ -140,11 +140,6 @@ void* operator new[](size_t size, const char* tag);
 
 #include "game/configroot.h"
 
-
-extern "C" GameSound* CreateSoundDash(const char* name, int cls, int player, int on);
-extern "C" GameSound* CreateSound2D(const char* name, int a);
-
-
 struct ObjInfo {
     ObjInfo(void) {
         loaded = 0;

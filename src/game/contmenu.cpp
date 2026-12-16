@@ -4,6 +4,7 @@
 // Main function: MenuDoControlUnified.
 // Talks to: options, locale, gtext, uidraw, sound, rjoy.
 #include "game/common.h"
+#include "game/sound.h"
 #include "game/gtext.h"
 #include "game/options.h"
 #include "game/rmemcard.h"
@@ -30,44 +31,10 @@ static inline void DrawText(const MenuState& menu, int style, int dx, int dy, co
     DrawStyledText(style, x + dx, y + dy, 0, w, h, GetLocalizedString(key), color, 0, 1.0f);
 }
 
-class Sound {
-public:
-    virtual ~Sound(void);
-    void Play(void) {
-        play = 1;
-        loop_requested = 0;
-        stop_requested = 0;
-    }
-    void SetMask(u32 m) {
-        mask = m;
-        mask_dirty = 1;
-    }
-    void SetVolume(f32 v) {
-        if (v != vol) {
-            volDirty = 1;
-            vol = v;
-        }
-    }
-
-    f32 pitch;  // offset 0x4
-    f32 vol;    // offset 0x8
-    u8 padC[0x14 - 0xC];
-    u32 mask;   // offset 0x14
-    u8 pad18[0x49 - 0x18];
-    u8 play;      // offset 0x49
-    u8 stop_requested;       // offset 0x4A
-    u8 loop_requested;       // offset 0x4B
-    u8 restart_requested;       // offset 0x4C
-    u8 volDirty;  // offset 0x4D
-    u8 pitch_dirty;       // offset 0x4E
-    u8 mask_dirty;       // offset 0x4F
-};
-
 // MenuItem: game/menu.h.
 // MenuDesc: game/menu.h.
 extern "C" {
 int UIDoMappedDialog(MenuDesc* desc, int x, int y, int a);
-Sound* CreateSound2D(const char* name, int flags);
 void SetRemoteRumble(int ch, f32 a, f32 b);
 int CountActiveControllers(void);
 }
@@ -268,7 +235,7 @@ public:
 
     bool changed;  // offset 0x2A
     u32 mask;      // offset 0x2C
-    Sound* sound;  // offset 0x30
+    GameSound* sound;  // offset 0x30
 };
 
 extern "C" {

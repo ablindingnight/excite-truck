@@ -10,6 +10,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
+#include "game/sound.h"
 #include "game/image.h"
 #include "game/res.h"
 #include "game/strfunc.h"
@@ -125,17 +126,13 @@ extern "C" int gUILastFrameTime;
 extern "C" float gUIFrameTime;
 extern "C" int gUIMode;
 
-// One button-sound slot: the sound bank plus four playing voices.
-class UIVoice {
-public:
-    virtual ~UIVoice(void);
-};
 #include "game/uitable.h"
 
+// One button-sound slot with four voices for overlapping plays.
 struct UISoundSlot {
     const char* bank;
     float volume;
-    UIVoice* voices[4];
+    GameSound* voices[4];
 };
 // uitable.cpp defines Set(int, int, const char*, char) but this caller passes the flag unconverted (no extsb):
 // call retail's symbol directly with an int flag (PC: the member).
@@ -164,7 +161,6 @@ extern "C" void LoadUiFont(void);
 extern "C" void InitUIStyles(void);
 extern "C" void InitWidgetWindows(void);
 
-extern "C" UIVoice* CreateSound2D(const char*, int);
 extern "C" int gUIBegun;
 extern "C" int lbl_8055EF3C;
 extern "C" StringList* gGenericList;
@@ -1450,7 +1446,7 @@ extern "C" f32 GetUIFrameTime(void) {
 
 extern "C" void PlayUISound(s32 sound_index) {
     s32 index;
-    void *obj;
+    GameSound *obj;
     float value;
     if (IsSoundActive() == 0) return;
     index = gUISoundVoiceIndex + 1;
@@ -1459,13 +1455,8 @@ extern "C" void PlayUISound(s32 sound_index) {
     obj = gUISounds[sound_index].voices[index];
     if (obj != 0) {
         value = gUISounds[sound_index].volume * GetEffectsVolume();
-        if (value != *(float *)((char *)obj + 8)) {
-            *((u8 *)obj + 0x4D) = 1;
-            *(float *)((char *)obj + 8) = value;
-        }
-        *((u8 *)obj + 0x49) = 1;
-        *((u8 *)obj + 0x4B) = 0;
-        *((u8 *)obj + 0x4A) = 0;
+        obj->SetVolume(value);
+        obj->Play();
     }
 }
 

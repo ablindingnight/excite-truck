@@ -39,7 +39,6 @@
 #include <math.h>
 
 extern "C" {
-Sound2D* CreateSound2D(const char* name, int flags);
 void AwardBetaCar(int id, int kind, f32 v);
 int IsCarRacing(int car);
 void RegisterUpdatable(class Updatable* u);  // register

@@ -9,6 +9,7 @@
 #include <string.h>
 #include "game/simplearray.h"
 #include "game/common.h"
+#include "game/sound.h"
 #include "game/ovlayout.h"
 #include "game/layoutart.h"
 #include "game/valvec4.h"
@@ -42,7 +43,6 @@
 
 extern "C" {
 int GetNeededGrade(void);
-void* CreateSound2D(const char* name, int a);
 extern f32 __float_max[];  // FLT_MAX (MSL)
 }
 
@@ -145,22 +145,6 @@ struct Popup {
     Popup* next;      // offset 0x10
 };
 
-struct LayoutObj {
-    u8 pad0[0x8];
-    f32 speed;   // offset 0x8
-    u8 padC[0x49 - 0xC];
-    u8 start_requested;      // offset 0x49
-    u8 stop_requested;      // offset 0x4A
-    u8 loop_requested;      // offset 0x4B
-    u8 restart_requested;      // offset 0x4C
-    u8 dirty;    // offset 0x4D
-};
-
-class VObj {
-public:
-    virtual ~VObj(void);
-};
-
 #include "game/fixedstr.h"
 #include "game/cartypes.h"
 
@@ -182,9 +166,9 @@ struct Results {
     s32 state;                  // offset 0x0
     f32 t;                      // offset 0x4
     ArtAnimManager* anim;            // offset 0x8
-    LayoutObj* moveSfx;         // offset 0xC
-    LayoutObj* landSfx;         // offset 0x10
-    LayoutObj* failSfx;         // offset 0x14
+    GameSound* moveSfx;         // offset 0xC
+    GameSound* landSfx;         // offset 0x10
+    GameSound* failSfx;         // offset 0x14
     s32 n;                      // offset 0x18
     s32 animId;                 // offset 0x1C
     RecordRow rows[5];          // offset 0x20
@@ -200,10 +184,9 @@ struct Results {
     ValVec4 nameScale;             // offset 0x348
 };
 
-static inline void StopSfx(LayoutObj* o) {
+static inline void StopSfx(GameSound* o) {
     if (o) {
-        o->stop_requested = 1;
-        o->restart_requested = 0;
+        o->Stop();
     }
 }
 
@@ -247,7 +230,7 @@ struct StatsModule {
     ~StatsModule(void);
     s32 event;                // offset 0x0
     s32 difficulty;           // offset 0x4
-    LayoutObj* sfx;           // offset 0x8
+    GameSound* sfx;           // offset 0x8
     gArtSet* art;                // offset 0xC
     u8 paused;                // offset 0x10
     u8 off[4];                // offset 0x11
@@ -639,32 +622,25 @@ void UpdateRecordAnimation(Results* r, StatsModule* m) {
         break;
     case 1:
         if (r->n) {
-            LayoutObj* move_sound = r->moveSfx;
+            GameSound* move_sound = r->moveSfx;
             if (move_sound) {
-                move_sound->stop_requested = 0;
-                move_sound->loop_requested = 1;
-                move_sound->start_requested = 1;
+                move_sound->PlayLoop();
             }
             if (gStatsModule->rank < 0 || r->n - 1 <= gStatsModule->rank) {
                 r->anim->PauseAnim(r->animId);
                 move_sound = r->moveSfx;
                 if (move_sound) {
-                    move_sound->stop_requested = 1;
-                    move_sound->restart_requested = 0;
+                    move_sound->Stop();
                 }
                 if (ranked) {
-                    LayoutObj* land = r->landSfx;
+                    GameSound* land = r->landSfx;
                     if (land) {
-                        land->start_requested = 1;
-                        land->loop_requested = 0;
-                        land->stop_requested = 0;
+                        land->Play();
                     }
                 } else {
-                    LayoutObj* fail = r->failSfx;
+                    GameSound* fail = r->failSfx;
                     if (fail) {
-                        fail->start_requested = 1;
-                        fail->loop_requested = 0;
-                        fail->stop_requested = 0;
+                        fail->Play();
                     }
                 }
                 r->state = 2;
@@ -707,10 +683,10 @@ void UpdateRecordAnimation(Results* r, StatsModule* m) {
 }
 
 
-inline void SetGameSoundVolume(LayoutObj* l, f32 speed) {
-    if (speed != l->speed) {
-        l->speed = speed;
-        l->dirty = 1;
+inline void SetGameSoundVolume(GameSound* sound, f32 volume) {
+    if (volume != sound->volume) {
+        sound->volume = volume;
+        sound->volumeDirty = 1;
     }
 }
 
@@ -750,7 +726,7 @@ inline StatsModule::StatsModule(void) {
         StatHandler* handler = StatHandler_Create(StatsGetTypeFromIndex(i), d);
         *handlers.Add() = handler;
     }
-    sfx = (LayoutObj*)CreateSound2D("levelup.sfx", 1);
+    sfx = CreateSound2D("levelup.sfx", 1);
     if (sfx) {
         SetGameSoundVolume(sfx, 0.5f);
     }
@@ -815,7 +791,7 @@ inline StatsModule::~StatsModule(void) {
     }
     art = 0;
     if (sfx) {
-        delete (VObj*)sfx;
+        delete sfx;
     }
     SafeDelete<ILayout>(layout);
     SafeDelete<ILayout>(recLayout);
@@ -884,11 +860,9 @@ static inline void ShowPopup(StatsModule* m, StatHandler* handler) {
         free->shown = 0;
         free->time = 3.0f;
         free->h = handler;
-        LayoutObj* fx = m->sfx;
+        GameSound* fx = m->sfx;
         if (fx) {
-            fx->start_requested = 1;
-            fx->loop_requested = 0;
-            fx->stop_requested = 0;
+            fx->Play();
         }
         *m->q.tail = free;
         m->q.tail = &free->next;
@@ -1203,9 +1177,9 @@ void SetupRecordAnimation(Results* r) {
     r->anim = new ("records_anim") ArtAnimManager(16);
     int diff = GetDifficultyLevel();
     r->animId = BindRecords(r, diff);
-    r->moveSfx = (LayoutObj*)CreateSound2D("pr_recordmove.sfx", 1);
-    r->landSfx = (LayoutObj*)CreateSound2D("pr_recordland.sfx", 1);
-    r->failSfx = (LayoutObj*)CreateSound2D("pr_fail.sfx", 1);
+    r->moveSfx = CreateSound2D("pr_recordmove.sfx", 1);
+    r->landSfx = CreateSound2D("pr_recordland.sfx", 1);
+    r->failSfx = CreateSound2D("pr_fail.sfx", 1);
     r->Reset();
 }
 
@@ -1272,15 +1246,15 @@ void ClearAwardDisplayObjects(void) {
         m->results.anim = 0;
     }
     if (m->results.moveSfx) {
-        delete (VObj*)m->results.moveSfx;
+        delete m->results.moveSfx;
         m->results.moveSfx = 0;
     }
     if (m->results.landSfx) {
-        delete (VObj*)m->results.landSfx;
+        delete m->results.landSfx;
         m->results.landSfx = 0;
     }
     if (m->results.failSfx) {
-        delete (VObj*)m->results.failSfx;
+        delete m->results.failSfx;
         m->results.failSfx = 0;
     }
 }

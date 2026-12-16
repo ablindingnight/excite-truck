@@ -396,7 +396,6 @@ void AddStaticShadow(const char* model, const ValMatrix* f, u32 mask, f32 extend
 void RegisterShadowCaster(StaticObject* caster);
 void SpawnBigRing(const PlacedObj* o, f32 a);
 void AddManualFabric(const char* table, const PlacedObj* frame);
-Sound3D* Create3DSound(const char* name, int cls, const RVec3* vel, const PVec* pos);
 }
 
 // A new solid object, tagged for the allocator.

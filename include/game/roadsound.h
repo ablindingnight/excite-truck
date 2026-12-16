@@ -31,4 +31,6 @@ public:
     RoadSoundEntry entries[8];    // offset 0xC
 };
 
+extern "C" RoadSound* CreateRoadSound(char* car);
+
 #endif

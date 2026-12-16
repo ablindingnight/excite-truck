@@ -45,7 +45,6 @@ int GetRacerCount(void);  // racer count
 
 // Unit-local vector with constructors (port ODR: the SDK and other units define a different Vec).
 // A ValVec3 with constructors: the dir2 default copies dir1 as its base vector (aids cleanup 2026-11-30).
-extern "C" Sound3D* Create3DSound(const char* name, int cls, ValV3* vel, ValV3* pos);
 
 // Copies at most n - 1 characters and always terminates.
 
@@ -641,8 +640,6 @@ int ActivateRingSetByName(const char* name);  // switch a ring set on
 void FindAndDisableRingSet(const char* name);  // switch a ring set off
 }
 
-extern "C" Sound3D* CreateSound2D(const char* name, int flags);  // 2D sound
-
 extern "C" {
 void* FindMorphGroupByName(const char* name);     // find morph group
 void SetMorphGroupPosition(void* group, f32 t);    // set morph group position
@@ -1024,7 +1021,7 @@ public:
     u8 forceMaxVol;   // offset 0x16
     ValV3 loc;          // offset 0x18
     ValV3 v;            // offset 0x24
-    Sound3D* snd;     // offset 0x30
+    GameSound* snd;   // offset 0x30
 };
 
 }  // namespace
@@ -1204,7 +1201,7 @@ public:
     f32 start;        // offset 0x2C
     f32 length;       // offset 0x30
     u8 active;        // offset 0x34
-    Sound3D* snd;     // offset 0x38
+    GameSound* snd;     // offset 0x38
 };
 
 }  // namespace

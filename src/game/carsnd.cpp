@@ -27,8 +27,6 @@ extern "C" {
 
 
 extern "C++" void *operator new(unsigned long size, const char *tag);
-extern "C" GameSound *Create3DSound(const char *name, int cls, void *vel, void *pos);
-extern "C" GameSound *CreateSoundDash(const char *name, int cls, s32 player, int on);
 
 namespace {  // private to this file: CarBody reaches it only through CreateCarSound and CarSoundBase
 class CarSound : public CarSoundBase {  /* Helper name unproven */
@@ -79,11 +77,11 @@ public:
 // Builds the sound parts for a vehicle; the extra ones exist only for the 'PCAR' type.
 inline CarSound::CarSound(CarBody *vehicle) {
     s32 player;
-    void *vel;
+    ValVec3 *vel;
     bool isCar;
     char buf[0x20];
     unsigned long i;
-    void *pos;
+    ValVec3 *pos;
 
     this->vehicle = vehicle;
     vel = &vehicle->vel;

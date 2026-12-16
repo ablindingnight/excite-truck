@@ -20,7 +20,6 @@ struct SurfaceInfo {
 void* operator new(size_t size, const char* tag);
 
 extern "C" {
-Sound3D* Create3DSound(const char* name, int cls, ValVec3* vel, ValVec3* pos);
 SurfaceInfo* GetSurfType(int surface);
 }
 

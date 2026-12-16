@@ -36,7 +36,8 @@ void PrevEditMode(void);
 
 extern "C" {
 
-extern int gVolumeDashHandle, gVolumeDashSelection;
+extern VolumeHandle* gVolumeDashHandle;
+extern int gVolumeDashSelection;
 extern ILayout *gVolumeDashLayout;
 extern void *gVolumeDashKeyCallback, *gVolumeDashDrawCallback;
 extern char gVolumeDashOpen;
@@ -45,11 +46,8 @@ extern float gVolumeDashStartMusicVolume, gVolumeDashStartEffectsVolume,
 
 extern void PlayNextSound(void);
 extern void IncreaseVolumeDashValue(int);
-extern void SetVolumeClamped(int, float);
 extern void ClearSoundPrimaryOnly(void);
 extern void SetPrimaryOnlyFlag(void);
-extern void *AllocateVolumeHandle(const char *);
-extern void FreeVolumeHandle(void *);
 extern int HasMp3Tracks(void);
 
 int CanSelectSdMusicVolume(void) {
@@ -114,7 +112,7 @@ void MoveVolumeDashSelection(int step) {
 }
 
 void InitVolumeDash(void) {
-    gVolumeDashHandle = (int)AllocateVolumeHandle("volume-dash");
+    gVolumeDashHandle = AllocateVolumeHandle("volume-dash");
     SetVolumeClamped(gVolumeDashHandle, 1.0f);
     gVolumeDashKeyCallback = 0;
     gVolumeDashDrawCallback = 0;
@@ -414,7 +412,7 @@ char IsVolumeDashOpen(void) {
 // The module's statics, the same trio as achview and others: tag, list terminator, marker.
 }  // extern "C"
 
-int gVolumeDashHandle;
+VolumeHandle* gVolumeDashHandle;
 int gVolumeDashSelection;
 void *gVolumeDashKeyCallback;
 void *gVolumeDashDrawCallback;

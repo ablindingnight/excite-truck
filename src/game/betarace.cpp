@@ -906,9 +906,6 @@ public:
 #include "game/mathutil.h"
 #include "game/tscale.h"
 
-extern "C" {
-GameSound* CreateSound2D(const char* name, int flags);
-}  // extern "C"
 Settings* GetRaceEventInfo(void);
 extern "C" {
 void InitPickups(void);
@@ -3712,7 +3709,6 @@ inline void BetaMaster::Restart(void) {
 }
 
 extern "C" {
-GameSound* CreateSoundDash(const char* name, int flags, int car, int pan);  // 3D sound
 Meter* CreateTrackerArray(StuntFactory* hud, int car, f32* hispeed);
 }
 

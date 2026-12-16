@@ -11,6 +11,7 @@
 #include "game/valmatrix_mul.h"
 #include "game/matrixutil.h"
 #include "game/common.h"
+#include "game/mixer.h"
 #include "game/ground.h"
 #include "game/cammgr.h"
 #include "game/racerslot.h"
@@ -65,7 +66,6 @@ extern "C" {
 void EventUnInstallHandler(void* cb);
 void FreeCameraScript(void);
 void PhysCameraEnd(void);
-void FreeVolumeHandle(void* p);
 void SetPrimaryCameraCycleRequest(int i, u8 b);
 int GetCameraModeFlags(int mode);
 int GetCamModeFlags(int mode);
@@ -93,7 +93,7 @@ extern s32 gCamShakeMaxTime;
 
 extern ShakeEntry gCamShakeTable[];
 extern GameSound* gCameraCheerSound;
-extern u32 gCrashVolumeHandle;
+extern VolumeHandle* gCrashVolumeHandle;
 extern s32 gCamMountFrom;
 extern s32 gCamMountTo;
 extern s16 gCamGroundHint[4];
@@ -431,8 +431,6 @@ void InitializeScriptNodeVariables(void);
 void ResetCameraManager(void);
 void InitCamCycles(void);
 void ResetCameraHeightParameters(void);
-u32 AllocateVolumeHandle(const char* name);  // mixer volume handle
-GameSound* CreateSound2D(const char* file, int flags);  // load a sound
 void RegisterEventHandler(void* handler, int type);
 int HandleCameraZoomEvent(s32* car_index);
 
@@ -490,7 +488,6 @@ void InitializeCameraManager(int /* nViews */) {
 
 void ResetTvCamera(void);
 void GetCurrentNamedCamPose(ValMatrix* pose, f32* fov);
-void SetVolumeClamped(u32 handle, f32 vol);
 void ResetCameraHeightTracking(void);
 void ResetCameraMountSelection(s32 mount_index);
 extern f32 gCrashCameraStartTime;
@@ -786,7 +783,7 @@ f32 gCameraFarPlane;
 u8 gCrashCameraActive;
 f32 gCrashCameraStartTime;
 GameSound* gCameraCheerSound;
-u32 gCrashVolumeHandle;
+VolumeHandle* gCrashVolumeHandle;
 u8 gShakeCamPosition;
 ValMatrix gFreeCamPose;
 CamRec gCameraRecords[4];

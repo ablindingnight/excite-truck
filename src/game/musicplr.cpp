@@ -24,7 +24,6 @@ int RegisterOptionCallback(const char* name, void (*cb)(void));
 void RemoveOptionCallback(int handle, void (*cb)(void));
 void RegisterBackgroundTask(void (*fn)(void), const char* name);
 void RemoveBackgroundFunction(void (*fn)(void));
-Sound2D* CreateSound2DInPlace(const char* name, int cls, void* mem, int size);
 void DestroyGameSound(GameSound* sound);
 }
 

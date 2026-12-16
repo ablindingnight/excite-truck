@@ -7,6 +7,7 @@
 #include "game/vidsetup.h"
 #include <string.h>
 #include "game/common.h"
+#include "game/mixer.h"
 #include "game/layoutart.h"
 #include "game/physics.h"
 #include "game/ident.h"
@@ -57,10 +58,6 @@ struct PopupDef {
 
 extern "C" {
 void DrawBetaPopupStub(int x, int y, int size);
-Sound2D* CreateSound2D(const char* name, int flags);
-s32 AllocateVolumeHandle(const char* name);
-void FreeVolumeHandle(s32* h);
-void SetVolumeClamped(s32 volume_handle, f32 volume);
 void DrawNiceBox(u32 color, f32 x, f32 y, f32 w, f32 h);
 void DrawFormattedText(f32 scale, u32 color, u32 flags, f32 x, f32 y, f32 w, const char* fmt, ...);
 void DrawFormattedString(u32 color, int flags, const char* fmt, f32 scale, f32 x, f32 y, ...);
@@ -78,7 +75,7 @@ s32 gPopupsSeen;          // seen bits synchronized through options
 s32 gNextQueuedPopup;          // next queued popup
 ValueTable* gPopupTable;  // popups.val
 s32 gCurrentPopup;          // current popup
-s32 gPopupVolumeHandle;          // music volume handle
+VolumeHandle* gPopupVolumeHandle;          // music volume handle
 Sound2D* gLevelUpSound;     // levelup.sfx
 s32 gNextInstructionSound;
 Sound2D* gTutorialInstructionSounds[4];  // tut_instr.sfx
