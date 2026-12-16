@@ -708,13 +708,6 @@ void LevelNode::Update(void) {
     }
 }
 
-// The node's label source (slot 0xC returns the text).
-class NodeText {
-public:
-    virtual ~NodeText(void);  // 0x08 (the level's Bracket (IBracket): slot 0 is __dt__7Bracket)
-    virtual const char* GetText(void);  // 0xC
-};
-
 extern "C" {
 void GetUIHighlightColor(u32* color);
 
@@ -779,7 +772,7 @@ void LevelNode::Draw(void) {
         DrawArtPictureRect(art, fx, fy, 0.0f, fw, fh, 0x12, tile);
     }
     DrawArtPictureRect(art, x, y, 0.0f, (f32)w, (f32)h, part, tile);
-    DrawColoredText(((NodeText*)lv)->GetText(), font, 22.0f + x, -16.0f + y, color, 0x11, 0.6f, 0.0f,
+    DrawColoredText(lv->Name(), font, 22.0f + x, -16.0f + y, color, 0x11, 0.6f, 0.0f,
                 1.0f);
 }
 
