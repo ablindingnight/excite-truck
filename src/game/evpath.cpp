@@ -573,7 +573,7 @@ int ShowCupSelectionScreen(s32* sel, IPath* path) {
         MenuItem(EvPathTick),
         sMenuEnd,
     };
-    MenuDesc desc = {"ep_chcup.lyt", 0, (int (*)(int*))PollFrontEndSelectionMenu, 0, 0};
+    MenuDesc desc = {"ep_chcup.lyt", 0, PollFrontEndSelectionMenu, 0, 0};
     desc.items = items;
     if (gAdvanceToNextCup) {
         gAdvanceToNextCup = 0;
@@ -1043,7 +1043,7 @@ int ShowCupEventScreen(s32* event, IBracket* br, const CareerResult* res, IPath*
         sMenuEnd,
     };
     const char* layout = "ep_chevent.lyt";
-    MenuDesc desc = {layout, items, (int (*)(int*))PollFrontEndSelectionMenu, 0, 0};
+    MenuDesc desc = {layout, items, PollFrontEndSelectionMenu, 0, 0};
     if (res->improved) {
         SelectBar(*event, false);
     } else {

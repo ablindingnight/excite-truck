@@ -79,7 +79,7 @@ struct GarageFlags {
 };
 
 extern "C" {
-void PollFrontEndSelectionMenu(u8* p);
+
 extern "C" int GetButtonState(int chan, int button);
 f32 GetWidgetWindowFade(void);  // menu fade-in (0..1)
 }
@@ -190,9 +190,9 @@ static inline u32 GetSelColor(u8* p) {
 
 extern "C" {
 
-void CarChooseMenuCallback(u8* p) { PollFrontEndSelectionMenu(p); }
+int CarChooseMenuCallback(int* item) { return PollFrontEndSelectionMenu(item); }
 
-void CarChoose2bMenuCallback(u8* p) { PollFrontEndSelectionMenu(p); }
+int CarChoose2bMenuCallback(int* item) { return PollFrontEndSelectionMenu(item); }
 
 }  // extern "C"
 
@@ -392,7 +392,7 @@ int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, SessionScreen* scr
                     sMenuEnd,
                 };
                 const char* lyt = gWidescreenDisplay ? "carchoose2a_w.lyt" : "carchoose2a.lyt";
-                MenuDesc desc = {lyt, items, (int (*)(int*))CarChooseMenuCallback, 0, 0};
+                MenuDesc desc = {lyt, items, CarChooseMenuCallback, 0, 0};
                 HeapMark mark("choosevehicle1");
                 dialog_result = UIDoMappedDialog(&desc, -999, -999, 1);
             }
@@ -416,7 +416,7 @@ int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, SessionScreen* scr
                     MenuItem(kKeyEnter, -2),
                     sMenuEnd,
                 };
-                MenuDesc desc = {"carchoose2b.lyt", items, (int (*)(int*))CarChoose2bMenuCallback, 0, 0};
+                MenuDesc desc = {"carchoose2b.lyt", items, CarChoose2bMenuCallback, 0, 0};
                 int color_result = UIDoMappedDialog(&desc, -999, -999, 1);
                 if (color_result == -2 && gGarageSelections.alt) {
                     dialog_result = color_result;

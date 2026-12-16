@@ -55,6 +55,9 @@ struct UIMapping {
 };
 
 extern "C" {
+// popwarn.cpp: front-end dialog poller; a nonzero result closes the dialog.
+int PollFrontEndSelectionMenu(int* item);
+
 UILayout* LoadLayoutFile(const char* name);
 UILayout* BuildMenuLayout(const UIMapping* map);
 void ReleaseLytFile(UILayout* layout);
