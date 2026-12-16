@@ -185,21 +185,21 @@ static inline void RecordCrossing(s32 car, f32 crossing_time) {
     }
 }
 
-static inline void CountCrossing(DeityCar* c, IdealPoint* from, IdealPoint* to) {  /* Helper name unproven */
+inline void DeityCar::CountCrossing(IdealPoint* from, IdealPoint* to) {  /* Name unproven */
     u32 forward_length;
     s32 idx;
     u32 back_length;
-    idx = c->index;
-    back_length = c->Ideal()->line->total;
-    forward_length = c->Ideal()->line->total;
+    idx = index;
+    back_length = Ideal()->line->total;
+    forward_length = Ideal()->line->total;
     u32 back = GetForwardTrackDistance(to->ilpos, from->ilpos, back_length);
     u32 fwd = GetForwardTrackDistance(from->ilpos, to->ilpos, forward_length);
     int backward = back < fwd;
     if (backward != 0) {
         for (IdealPoint* p = to->next, *e = from->next; p != e; p = p->next) {
             if (p->ilpos == 0) {
-                s32 l = c->state.lap - 1;
-                c->state.lap = l > 0 ? l : 0;
+                s32 l = state.lap - 1;
+                state.lap = l > 0 ? l : 0;
                 break;
             }
         }
@@ -220,7 +220,7 @@ void TeleportDeityCar(DeityCar* c, TeleportInfo* t) {
     c->Car()->Teleport(t);
     MarkCarPlacementTime(c->Car());
     IdealPoint* to = c->Ideal()->il.seg;
-    CountCrossing(c, from, to);
+    c->CountCrossing(from, to);
     if (!(GetPhysicsRaceOpts()->type & 0x4000)) {
         RestoreCarDamage(c->Car());
         c->ClearImpaired();
@@ -887,16 +887,16 @@ int CompareCarQualities(const s32* pa, const s32* pb);
 
 // Race start: the intro timer (short in test mode), cleared race counters, every car on its line, and the
 // starting order from the qualifying times.
-static inline void SetQual(DeityCar* c) { /* Helper name unproven */
+inline void DeityCar::SetQual(void) { /* Name unproven */
     f32 v = -1.0f;
-    if (c->car->car_type == kCarComputer) {
-        v = GetAiQualifyValue(c->index);
+    if (car->car_type == kCarComputer) {
+        v = GetAiQualifyValue(index);
     }
-    f32 q = c->car->qualTime;
+    f32 q = car->qualTime;
     if (!(FAbs(q) <= __float_epsilon[0])) {
         v = q;
     }
-    c->state.qual = v;
+    state.qual = v;
 }
 void ResetDeity(void) {
     DeityCar* c;
@@ -925,7 +925,7 @@ void ResetDeity(void) {
         UpdateCarPathData(&gDeityProxyList[i]);
     }
     for (int i = 0; i < gDeityCarCount; i++) {
-        SetQual(&gDeityProxyList[i]);
+        gDeityProxyList[i].SetQual();
     }
     for (int i = 0; i < gDeityCarCount; i++) {
         order[i] = i;

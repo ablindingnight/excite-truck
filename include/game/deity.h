@@ -121,6 +121,8 @@ public:
             rank = r;
         }
     }
+    void CountCrossing(IdealPoint* from, IdealPoint* to);
+    void SetQual(void);
     DState state;          // offset 0x4
     LineFollower* line;    // offset 0x3C
     ILPos ideal;           // offset 0x40
