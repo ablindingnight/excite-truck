@@ -114,7 +114,7 @@ public:
 // Class name unproven.
 class OffsetSphereShape : public SphereShape {
 public:
-    virtual void vf1C(const RVec3* force, const RVec3* contact_point, int kind, void* c);
+    virtual void vf1C(const RVec3& force, const RVec3& contact_point, int kind, void* c);
     virtual void Reset(void);
     virtual ~OffsetSphereShape(void);
     PlainRVec3 localOffset;  // offset 0x54: the local centre is reset from here
@@ -256,7 +256,7 @@ public:
     virtual f32 Radius(void);
     virtual void DrawDebug(void);
     virtual ~BoxShape(void) {}
-    virtual ValMatrix* vf50(void);  // the frame it collides in
+    virtual ValMatrix* vf50(void) const;  // the frame it collides in
     f32 HalfX(void) const { return half.x; }  // Names of the getters unproven
     f32 HalfY(void) const { return half.y; }
     f32 HalfZ(void) const { return half.z; }
