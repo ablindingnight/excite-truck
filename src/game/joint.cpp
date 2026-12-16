@@ -7,6 +7,7 @@
 #include "game/common.h"
 #include "game/joint.h"
 #include "game/jointdata.h"
+#include "game/modelinfo.h"
 #include "game/res.h"
 #include "game/model.h"
 #include "game/log.h"
@@ -26,7 +27,7 @@ public:
 };
 
 
-extern "C" ModelData* GetModelInfo(int model);
+extern "C" ModelInfo* GetModelInfo(int model);
 
 struct Joint {
     s32 inst;          // offset 0x0
@@ -55,9 +56,9 @@ static inline void RotZ(Mat3* m, f32 angle) {
 extern "C" {
 
 int FindJointEntry(int model, int index, JointEntry** entry, ValMatrix** mtx) {
-    ModelData* md = GetModelInfo(model);
-    for (int i = 0; i < md->numChunks; i++) {
-        JointChunk* c = md->chunks[i];
+    ModelInfo* info = GetModelInfo(model);
+    for (int i = 0; i < info->nExtras; i++) {
+        JointChunk* c = (JointChunk*)info->extras[i];
         if (c->tag == 'MRJT' && index >= 0 && index < c->count) {
             *entry = &c->entries[index];
             *mtx = &c->entries[index].mtx;
@@ -92,9 +93,9 @@ int FindJointMatrixByName(int model, const char* name, ValMatrix** out) {
 
 JointEntry* FindJointByName(int model, const char* name, char* modelName) {
     JointEntry* e;
-    ModelData* md = GetModelInfo(model);
-    for (int i = 0; i < md->numChunks; i++) {
-        JointChunk* c = md->chunks[i];
+    ModelInfo* info = GetModelInfo(model);
+    for (int i = 0; i < info->nExtras; i++) {
+        JointChunk* c = (JointChunk*)info->extras[i];
         if (c->tag == 'MRJT') {
             e = c->entries;
             for (int k = 0; k < c->count; e++, k++) {

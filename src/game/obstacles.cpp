@@ -31,6 +31,7 @@
 #include <math.h>
 #include "game/lerpmtx.h"
 #include "game/jointdata.h"
+#include "game/modelinfo.h"
 #include "game/obstshape.h"
 
 // A visitor called for each obstacle in a linked chain.
@@ -224,8 +225,8 @@ struct ObPlane {
 // The other sphcoll shapes built here, likewise declared as far as their construction needs.
 struct PolyPlane;
 extern "C" {
-ModelData* LoadModelInfo(const char* name);
-void ReleaseModelInfo(ModelData* model);
+ModelInfo* LoadModelInfo(const char* name);
+void ReleaseModelInfo(ModelInfo* model);
 void RegisterPathClient(Obstacle* ob, const char* id, const char* path);
 }
 
@@ -482,13 +483,13 @@ void Obstacle::Init(BodyDesc* d) {
     }
     case 21: {
         JointChunk* chunk;
-        ModelData* m;
+        ModelInfo* m;
         int i;
         int j;
         corners = 0;
         m = LoadModelInfo((const char*)&q->f);
-        for (i = 0; i < m->numChunks; i++) {
-            chunk = m->chunks[i];
+        for (i = 0; i < m->nExtras; i++) {
+            chunk = (JointChunk*)m->extras[i];
             if (chunk->tag == 'MRJT') {
                 for (j = 0; j < chunk->count; j++) {
                     AddBodyCorner(this, chunk->entries[j].mtx.pos, spring);
