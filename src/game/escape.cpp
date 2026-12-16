@@ -34,7 +34,6 @@
 extern "C" {
 }  // extern "C"
 extern "C" {
-void DrawFormattedText(f32 scale, u32 color, u32 flags, f32 x, f32 y, f32 w, const char* fmt, ...);
 }
 
 static const char* gEscapeMenuTextKeys[] = {

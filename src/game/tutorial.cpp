@@ -76,7 +76,6 @@ extern "C" int GetLastKeyChannel(void);
 extern "C" void SetPlayerController(int player, int driver);
 void LeagueClearPlayer(int a);
 void RunEventByIndex(int event, void* out);
-void DrawFormattedText(f32 scale, u32 color, u32 flags, f32 x, f32 y, f32 w, const char* fmt, ...);
 }
 
 
