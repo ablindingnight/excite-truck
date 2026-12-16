@@ -23,6 +23,11 @@ struct ValVec3 : Vec {
         z -= v.z;
         return *this;
     }
+    void AddScaled(const ValVec3& v, f32 s) {
+        x += v.x * s;
+        y += v.y * s;
+        z += v.z * s;
+    }
 };
 
 typedef ValVec3 PlainRVec3;

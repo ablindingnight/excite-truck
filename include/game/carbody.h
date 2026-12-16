@@ -55,15 +55,6 @@ struct CbWheel {
 // Plain 3-vector without constructors: copies move words.
 typedef ValVec3 HVec;
 
-// A body point (the spring goals and their eased copies; cardmg).
-struct DentVec : ValVec3 {
-    void AddScaled(const DentVec& v, f32 s) {
-        x += v.x * s;
-        y += v.y * s;
-        z += v.z * s;
-    }
-};
-
 typedef Vec EVec;
 
 // One body joint / detachable part slot (18 of them at 0x152C, 0x80 bytes; cardmg's damage parts). carbody resets
@@ -134,7 +125,7 @@ struct CarDrawState {
     f32 turbo_time_left;                 // offset 0x2D4
     s32 placement_serial;                 // offset 0x2D8
     u8 pad2DC[0x2E0 - 0x2DC];
-    DentVec dents[162];       // offset 0x2E0: the body points, eased toward their dented places
+    ValVec3 dents[162];       // offset 0x2E0: the body points, eased toward their dented places
     s32 nParts;               // offset 0xA78
     CarDrawPart parts[18];    // offset 0xA7C
     RVec3 meshPoints[32];     // offset 0xE24: the flapping parts (carbody FillCarFlappingParts)
@@ -227,8 +218,8 @@ public:
     f32 air_gravity_blend;                    // offset 0x5F0
     f32 damage_factor;                    // offset 0x5F4
     s32 nPoints;                    // offset 0x5F8
-    DentVec goal[162];           // offset 0x5FC: spring goals (cardmg)
-    DentVec ease[162];           // offset 0xD94: eased points (names unproven)
+    ValVec3 goal[162];           // offset 0x5FC: spring goals (cardmg)
+    ValVec3 ease[162];           // offset 0xD94: eased points (names unproven)
     CbJoint joints[18];          // offset 0x152C
     u8 pad1E2C[0x1E3C - 0x1E2C];
     s32 broken_parts;                   // offset 0x1E3C
