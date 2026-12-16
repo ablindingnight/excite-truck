@@ -656,12 +656,10 @@ void CarUIScreen::Camera(int x, int y, int w, int h, f32 yaw, f32 pitch) {
         }
         // PROVISIONAL: original pitch-workspace lifetime and borrowed multiply input.
         Mat3 rx;
-        Mat3* rotation = &rx;
-        Mat3* m = &cam.rot;
         for (int i = 0; i < 400; i++) {
             rx.SetRotX(pitch);
             cam.rot.SetRotY(yaw);
-            Mat3Mul(m, rotation, m);
+            Mat3Mul(&cam.rot, &rx, &cam.rot);
             TAddS(&cam.pos, &gCarUICameraTarget, &cam.rot.z, -d);
             // PROVISIONAL: original camera-axis translation grouping is unproven.
             TAddS(&cam.pos, &cam.pos, &cam.rot.x, -offX);
