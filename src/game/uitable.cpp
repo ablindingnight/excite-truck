@@ -36,7 +36,7 @@ class IntValue : public OptionValue {
 public:
     virtual ~IntValue(void);
     virtual void GetPtr(void** target, int* size);
-    virtual void Format(char* buf);
+    virtual void Format(char* buf, int size);
     virtual void Inc(void);
     virtual void Dec(void);
     virtual int CanInc(void);
@@ -205,7 +205,7 @@ FloatValue::FloatValue(f32* target, f32 low, f32 high, f32 step_size, f32 minimu
     step = step_size / (high - low);
 }
 
-void FloatValue::Format(char* buf) { sprintf(buf, "%1.*f", decimals, 0.0004f + (lo + *value * (hi - lo))); }
+void FloatValue::Format(char* buf, int size) { sprintf(buf, "%1.*f", decimals, 0.0004f + (lo + *value * (hi - lo))); }
 
 f32 FloatValue::GetFrac(void) { return (*value - min) / (max - min); }
 
@@ -214,7 +214,7 @@ void FloatValue::SetFrac(f32 fraction) {
     *value = s * (f32)(int)(0.5f + (min + fraction * (max - min)) / s);
 }
 
-void IntValue::Format(char* buf) { sprintf(buf, fmt, *value); }
+void IntValue::Format(char* buf, int size) { sprintf(buf, fmt, *value); }
 
 CycleList::CycleList(const char** n, const s32* v, int c, int (*f)(void*)) {
     names = n;

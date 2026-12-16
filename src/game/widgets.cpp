@@ -178,12 +178,6 @@ void SetBoundsFromRect(ObservedClipPrefix* self,const ObservedClipRect* in);
 void ClampBoundsToRegion(ObservedClipPrefix* self,int left,int top,int right,int bottom);
 }
 
-
-struct ObservedValueProvider {virtual ~ObservedValueProvider();virtual void Read(void**,int*);virtual void Slot10();virtual void Slot14();virtual void Slot18();virtual void Slot1c();virtual void Slot20();virtual float Value();virtual void SetValue(float);};
-
-
-
-
 extern "C" {
 
 int sprintf(char*,const char*,...);void ReplacePeriodsWithSeparator(char*);
@@ -381,8 +375,6 @@ int GetSelectionCount(BottomBar* self);
 int GetSelectionGroup(BottomBar* self,int index);
 }
 
-
-struct FormatTarget {virtual ~FormatTarget();virtual void Slot0c();virtual void Format(char*,int);virtual int Increase();virtual int Decrease();};
 extern "C" {
 
 int sprintf(char*,const char*,...);void ResetMenuCursor(void*);
@@ -448,7 +440,6 @@ void DrawTabBoxBackground(float x,float y,float width,float height);
 
 typedef UIContext FullDrawStatePrefix;
 typedef char DrawContextSize60_Normal392[sizeof(FullDrawStatePrefix)==60?1:-1];
-struct FullFormatDispatch {virtual ~FullFormatDispatch();virtual void Bind(void**,int*);virtual void Format(char*,int);virtual int Increase();virtual int Decrease();virtual int CanNext();virtual int CanPrevious();virtual float Value();};
 
 extern "C" {
 int CalculateStyleTextWidth(int,const char*);
@@ -1023,25 +1014,25 @@ void RichCaption::DrawCanvas(void* context) {SetCurrentCanvas(reinterpret_cast<g
 Numeric::Numeric(int x,int y,float* value,float scale,const char* format,float bias,int style_id) : UILabel(x,y,0,style_id,0,0), value(value) {this->scale=scale;this->bias=bias;this->format=format;text[0]=0;AddWidgetNotify(this,0,value,4);UpdateFloatWidgetText(this);}
 void UpdateFloatWidgetText(Numeric* self){sprintf(self->text,self->format,*self->value*self->scale+self->bias);ReplacePeriodsWithSeparator(self->text);UpdateWidgetBounds(self);WidgetMarkDirty(self);}
 void Numeric::PropertyChanged(int, void*) {UpdateFloatWidgetText(this);}
-SpinCtl::SpinCtl(int x,int y,FullFormatDispatch* target,int style_id,int left,int right,int lineY) : UILabel(x,y,0,style_id,0,0), target(target) {this->left=left;this->right=right;this->lineY=lineY;void* buffer;int size;target->Bind(&buffer,&size);if(size>0)AddWidgetNotify(this,0,buffer,size);RefreshSpinCtlText(this);focus=0;token=MakeWidgetToken(x,y);}
+SpinCtl::SpinCtl(int x,int y,OptionValue* target,int style_id,int left,int right,int lineY) : UILabel(x,y,0,style_id,0,0), target(target) {this->left=left;this->right=right;this->lineY=lineY;void* buffer;int size;target->GetPtr(&buffer,&size);if(size>0)AddWidgetNotify(this,0,buffer,size);RefreshSpinCtlText(this);focus=0;token=MakeWidgetToken(x,y);}
 void SpinCtl::OnAddedToWindow(void) {if(JoyUsesMenuFocus()){focus=UpdateMenuEntries(window,token,this);AddWidgetNotify(this,1,focus,4);}}
-void SpinCtl::Draw(void) {UILabel::Draw();if(this->left!=this->right){int selected=0;if(focus&&token==*focus)selected=1;void* left=UIGetArrowImage(0,2);void* right=UIGetArrowImage(1,2);float zero=(0.0f);float x=zero,y=zero;CalculateScreenPosition(&x,&y,this->left,lineY);if(target->CanPrevious())DrawImageFrame(left,selected,x,y,zero);CalculateScreenPosition(&x,&y,this->right,lineY);if(target->CanNext())DrawImageFrame(right,selected,x,y,zero);}}
+void SpinCtl::Draw(void) {UILabel::Draw();if(this->left!=this->right){int selected=0;if(focus&&token==*focus)selected=1;void* left=UIGetArrowImage(0,2);void* right=UIGetArrowImage(1,2);float zero=(0.0f);float x=zero,y=zero;CalculateScreenPosition(&x,&y,this->left,lineY);if(target->CanDec())DrawImageFrame(left,selected,x,y,zero);CalculateScreenPosition(&x,&y,this->right,lineY);if(target->CanInc())DrawImageFrame(right,selected,x,y,zero);}}
 void SpinCtl::PropertyChanged(int, void*) {RefreshSpinCtlText(this);}
 void RefreshSpinCtlText(SpinCtl* self){self->target->Format(self->text,80);UpdateWidgetBounds(self);WidgetMarkDirty(self);}
-int SpinCtl::HandleKey(int key) {if(!focus)return 0;if(token!=*focus)return 0;float old=target->Value();switch(key){case kKeyRight:target->Increase();if(FAbs(old-target->Value())<=__float_epsilon[0])SuppressKeySound();return 1;case kKeyLeft:target->Decrease();if(FAbs(old-target->Value())<=__float_epsilon[0])SuppressKeySound();return 1;case kKeyUp:if(window->menuCount>1){UpdateWindowMenuSelection(window);return 1;}break;case kKeyDown:if(window->menuCount>1){UpdateMenuSelection(window);return 1;}break;}return 0;}
+int SpinCtl::HandleKey(int key) {if(!focus)return 0;if(token!=*focus)return 0;float old=target->GetFrac();switch(key){case kKeyRight:target->Inc();if(FAbs(old-target->GetFrac())<=__float_epsilon[0])SuppressKeySound();return 1;case kKeyLeft:target->Dec();if(FAbs(old-target->GetFrac())<=__float_epsilon[0])SuppressKeySound();return 1;case kKeyUp:if(window->menuCount>1){UpdateWindowMenuSelection(window);return 1;}break;case kKeyDown:if(window->menuCount>1){UpdateMenuSelection(window);return 1;}break;}return 0;}
 int SpinCtl::Slot84(void) {return !focus?0:*focus==token;}
-SpinText::SpinText(int x,int y,FullFormatDispatch* target,int style_id,int left,int right,int lineY,const char* label,int alignment) : UILabel(x,y,0,style_id,0,0), target(target) {this->left=left;this->right=right;this->lineY=lineY;this->label=label;if(alignment==1)side=0;else side=1;labelLeft=left;label_style_id=8;int labelEnd=right+GetImageWidth(UIGetArrowImage(1,2));labelRight=labelEnd-CalculateStyleTextWidth(label_style_id,label);showArrows=0;void* buffer;int size;target->Bind(&buffer,&size);if(size>0)AddWidgetNotify(this,0,buffer,size);UpdateFormatWidgetText(this);focus=0;token=MakeWidgetToken(x,y);}
+SpinText::SpinText(int x,int y,OptionValue* target,int style_id,int left,int right,int lineY,const char* label,int alignment) : UILabel(x,y,0,style_id,0,0), target(target) {this->left=left;this->right=right;this->lineY=lineY;this->label=label;if(alignment==1)side=0;else side=1;labelLeft=left;label_style_id=8;int labelEnd=right+GetImageWidth(UIGetArrowImage(1,2));labelRight=labelEnd-CalculateStyleTextWidth(label_style_id,label);showArrows=0;void* buffer;int size;target->GetPtr(&buffer,&size);if(size>0)AddWidgetNotify(this,0,buffer,size);UpdateFormatWidgetText(this);focus=0;token=MakeWidgetToken(x,y);}
 void SpinText::OnAddedToWindow(void) {if(JoyUsesMenuFocus()){focus=UpdateMenuEntries(window,token,this);AddWidgetNotify(this,1,focus,4);}}
-void SpinText::Draw(void) {UILabel::Draw();int selected=0;if(focus&&*focus==token)selected=1;unsigned int flags=selected!=0;if(side==0&&label)DrawStyledText(label_style_id,labelLeft,lineY-3,0,0,0,label,flags,1,(0.0f));else if(side==1&&label)DrawStyledText(label_style_id,labelRight,lineY-3,0,0,0,label,flags,1,(0.0f));if(this->left!=this->right&&showArrows){selected=0;if(focus&&token==*focus)selected=1;void* left=UIGetArrowImage(0,2);void* right=UIGetArrowImage(1,2);float x=(0.0f),y=(0.0f);CalculateScreenPosition(&x,&y,this->left,lineY);if(target->CanPrevious())DrawImageFrame(left,selected,x,y,(0.0f));CalculateScreenPosition(&x,&y,this->right,lineY);if(target->CanNext())DrawImageFrame(right,selected,x,y,(0.0f));}}
+void SpinText::Draw(void) {UILabel::Draw();int selected=0;if(focus&&*focus==token)selected=1;unsigned int flags=selected!=0;if(side==0&&label)DrawStyledText(label_style_id,labelLeft,lineY-3,0,0,0,label,flags,1,(0.0f));else if(side==1&&label)DrawStyledText(label_style_id,labelRight,lineY-3,0,0,0,label,flags,1,(0.0f));if(this->left!=this->right&&showArrows){selected=0;if(focus&&token==*focus)selected=1;void* left=UIGetArrowImage(0,2);void* right=UIGetArrowImage(1,2);float x=(0.0f),y=(0.0f);CalculateScreenPosition(&x,&y,this->left,lineY);if(target->CanDec())DrawImageFrame(left,selected,x,y,(0.0f));CalculateScreenPosition(&x,&y,this->right,lineY);if(target->CanInc())DrawImageFrame(right,selected,x,y,(0.0f));}}
 void SpinText::PropertyChanged(int, void*) {UpdateFormatWidgetText(this);}
 void UpdateFormatWidgetText(SpinText* self){self->target->Format(self->text,80);UpdateWidgetBounds(self);WidgetMarkDirty(self);}
-int SpinText::HandleKey(int key) {if(!focus)return 0;if(token!=*focus)return 0;float old=target->Value();switch(key){case kKeyRight:if(showArrows){target->Increase();if(FAbs(old-target->Value())<=__float_epsilon[0])SuppressKeySound();return 1;}else if(window->menuCount>1){MoveMenuHorizontalBack(window);return 1;}break;case kKeyLeft:if(showArrows){target->Decrease();if(FAbs(old-target->Value())<=__float_epsilon[0])SuppressKeySound();return 1;}else if(window->menuCount>1){MoveMenuHorizontal(window);return 1;}break;case kKeyUp:if(!showArrows&&window->menuCount>1){MoveMenuVertical(window);return 1;}break;case kKeyDown:if(!showArrows&&window->menuCount>1){MoveMenuVerticalBack(window);return 1;}break;case kKeyEnter:showArrows=!showArrows;return 1;case kKeyEscape:if(showArrows){showArrows=0;return 1;}return 0;}return 0;}
+int SpinText::HandleKey(int key) {if(!focus)return 0;if(token!=*focus)return 0;float old=target->GetFrac();switch(key){case kKeyRight:if(showArrows){target->Inc();if(FAbs(old-target->GetFrac())<=__float_epsilon[0])SuppressKeySound();return 1;}else if(window->menuCount>1){MoveMenuHorizontalBack(window);return 1;}break;case kKeyLeft:if(showArrows){target->Dec();if(FAbs(old-target->GetFrac())<=__float_epsilon[0])SuppressKeySound();return 1;}else if(window->menuCount>1){MoveMenuHorizontal(window);return 1;}break;case kKeyUp:if(!showArrows&&window->menuCount>1){MoveMenuVertical(window);return 1;}break;case kKeyDown:if(!showArrows&&window->menuCount>1){MoveMenuVerticalBack(window);return 1;}break;case kKeyEnter:showArrows=!showArrows;return 1;case kKeyEscape:if(showArrows){showArrows=0;return 1;}return 0;}return 0;}
 int SpinText::Slot84(void) {return 0;}
-SpinArrow::SpinArrow(int x,int y,void* handle,int direction,FormatTarget* target) : UIArrowButton(x,y,handle), direction(direction) {this->target=target;}
-void SpinArrow::Slot84(void) {if(direction>0)target->Increase();else target->Decrease();}
-SpinSldr::SpinSldr(int x, int y, int dx, int dy, ObservedValueProvider* provider) : UIWidget(x,y,x+dx,y+dy,0) {
+SpinArrow::SpinArrow(int x,int y,void* handle,int direction,OptionValue* target) : UIArrowButton(x,y,handle), direction(direction) {this->target=target;}
+void SpinArrow::Slot84(void) {if(direction>0)target->Inc();else target->Dec();}
+SpinSldr::SpinSldr(int x, int y, int dx, int dy, OptionValue* provider) : UIWidget(x,y,x+dx,y+dy,0) {
  this->provider=provider;active=0;
- void* value;int bytes;provider->Read(&value,&bytes);if(bytes>0)AddWidgetNotify(this,0,value,bytes);
+ void* value;int bytes;provider->GetPtr(&value,&bytes);if(bytes>0)AddWidgetNotify(this,0,value,bytes);
  background=gxGetImage("HGSlider.img");marker=gxGetImage("HGTab.img");
  markerWidth=GetImageWidth(marker);elapsed=(-1.0f);}
 SpinSldr::~SpinSldr(void) {
@@ -1049,17 +1040,17 @@ SpinSldr::~SpinSldr(void) {
 // Reconstructed unused int-to-float conversion work observed in the original.
 // MWCC retains integer conversion setup/stores; the original spelling and purpose are unknown.
 void SpinSldr::DrawCanvas(void* context) {
- SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));provider->Value();float span=(float)(Width()-markerWidth);}
+ SetCurrentCanvas(reinterpret_cast<gxCanvas*>(context));provider->GetFrac();float span=(float)(Width()-markerWidth);}
 void SpinSldr::Draw(void) {
- float x=(float)(left-gLayoutWidth/2);float y=(float)(gLayoutHeight/2-top);DrawImageFrame(background,0,x,y-(8.0f),(0.0f));float value=provider->Value();int width=Width();int pixel=(int)(value*(float)(width-markerWidth));pixel+=left;CalculateScreenPosition(&x,&y,pixel,top+3);DrawImageFrame(marker,0,x,y,(0.0f));}
+ float x=(float)(left-gLayoutWidth/2);float y=(float)(gLayoutHeight/2-top);DrawImageFrame(background,0,x,y-(8.0f),(0.0f));float value=provider->GetFrac();int width=Width();int pixel=(int)(value*(float)(width-markerWidth));pixel+=left;CalculateScreenPosition(&x,&y,pixel,top+3);DrawImageFrame(marker,0,x,y,(0.0f));}
 void SpinSldr::PressPrimary(int x, int y) {
- if(!active){active=1;elapsed=provider->Value();}
+ if(!active){active=1;elapsed=provider->GetFrac();}
  int left=this->left;
- if(x<left-32||y<top-32||x>left+Width()+32||y>bottom+32){provider->SetValue(elapsed);}
+ if(x<left-32||y<top-32||x>left+Width()+32||y>bottom+32){provider->SetFrac(elapsed);}
  else{
   int left=this->left,knob=markerWidth;int width=Width();
   float denominator=(float)(width-knob);float ratio=(float)(x-left-knob/2)/denominator;
-  provider->SetValue(MaxF(MinF(1.0f,ratio),0.0f));
+  provider->SetFrac(MaxF(MinF(1.0f,ratio),0.0f));
  }
 }
 void SpinSldr::PointerMove(int x, int y) {

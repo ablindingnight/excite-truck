@@ -8,7 +8,7 @@ class OptionValue {
 public:
     virtual ~OptionValue(void) {}
     virtual void GetPtr(void** p, int* size) = 0;
-    virtual void Format(char* buf) = 0;
+    virtual void Format(char* buf, int size) = 0;
     virtual void Inc(void) = 0;
     virtual void Dec(void) = 0;
     virtual int CanInc(void) = 0;

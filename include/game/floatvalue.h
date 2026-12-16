@@ -10,7 +10,7 @@ public:
     FloatValue(f32* v, f32 lo, f32 hi, f32 step, f32 min, f32 max);
     virtual ~FloatValue(void) {}
     virtual void GetPtr(void** target, int* size);
-    virtual void Format(char* buf);
+    virtual void Format(char* buf, int size);
     virtual void Inc(void);
     virtual void Dec(void);
     virtual int CanInc(void);

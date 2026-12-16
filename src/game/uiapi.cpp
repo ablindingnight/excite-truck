@@ -860,25 +860,25 @@ extern "C" void CreateWidgetFromDesc(void* window, UIDesc* desc, void* styles) {
         case 0:
         default:
             GetSpinCtlLayout(&left, &x, &right, &line, desc->x, desc->y, desc->dx);
-            p = new ("SpinCtl") SpinCtl(x, desc->y, (FullFormatDispatch*)target, 15, left, right, line);
+            p = new ("SpinCtl") SpinCtl(x, desc->y, (OptionValue*)target, 15, left, right, line);
             widgets[count++] = p;
             break;
         case 1:
             GetSpinCtlLayout(&left, &x, &right, &line, desc->x, desc->y, desc->dx);
-            p = new ("SpinCtl") SpinCtl(x, desc->y, (FullFormatDispatch*)target, 20, left, right, line);
+            p = new ("SpinCtl") SpinCtl(x, desc->y, (OptionValue*)target, 20, left, right, line);
             widgets[count++] = p;
             break;
         case 4:
-            p = new ("SpinSldr") SpinSldr(desc->x + 15, desc->y, desc->dx - 30, desc->dy, (ObservedValueProvider*)target);
+            p = new ("SpinSldr") SpinSldr(desc->x + 15, desc->y, desc->dx - 30, desc->dy, (OptionValue*)target);
             widgets[count++] = p;
-            p = new ("SpinArrow") SpinArrow(desc->x + 1, desc->y + 2, GetUIArrowImage(0, 2), -1, (FormatTarget*)target);
+            p = new ("SpinArrow") SpinArrow(desc->x + 1, desc->y + 2, GetUIArrowImage(0, 2), -1, (OptionValue*)target);
             widgets[count++] = p;
-            p = new ("SpinArrow") SpinArrow(desc->x + desc->dx - 15, desc->y + 2, GetUIArrowImage(1, 2), 1, (FormatTarget*)target);
+            p = new ("SpinArrow") SpinArrow(desc->x + desc->dx - 15, desc->y + 2, GetUIArrowImage(1, 2), 1, (OptionValue*)target);
             widgets[count++] = p;
             break;
         case 5:
             GetSpinCtlLayout(&left, &x, &right, &line, desc->x, desc->y, desc->dx);
-            p = new ("SpinText") SpinText(x, desc->y, (FullFormatDispatch*)target, 15, left, right, line, desc->name, desc->field9c);
+            p = new ("SpinText") SpinText(x, desc->y, (OptionValue*)target, 15, left, right, line, desc->name, desc->field9c);
             widgets[count++] = p;
             break;
         }

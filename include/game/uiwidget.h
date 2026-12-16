@@ -2,6 +2,7 @@
 #define GAME_UIWIDGET_H
 
 #include "game/image.h"
+#include "game/optionvalue.h"
 
 // Retail's mangled names use unsigned int (Ui). The u32 in types.h is unsigned long (Ul).
 
@@ -261,7 +262,6 @@ public:
 };
 
 struct FormattedChoiceDescriptor;
-struct ObservedValueProvider;
 class UITable;
 
 // Animated arrow/step button (vtable lbl_8033F6E0; abstract: Slot84 is the press action). Class name unproven.
@@ -467,10 +467,9 @@ public:
     char text[0x50];             // 0x264
 };
 
-struct FullFormatDispatch;
 class SpinCtl : public UILabel {  /* Class name unproven (allocation tag "SpinCtl"); vtable lbl_8033EEDC */
 public:
-    SpinCtl(int x, int y, FullFormatDispatch* target, int style_id, int left, int right, int lineY);  // fn_8021BEC0 (implicit dtor fn_80229220)
+    SpinCtl(int x, int y, OptionValue* target, int style_id, int left, int right, int lineY);  // fn_8021BEC0 (implicit dtor fn_80229220)
     virtual void OnAddedToWindow(void);                             // fn_8021BF90
     virtual void Draw(void);                             // fn_8021BFEC
     virtual int HandleKey(int key);                           // fn_8021C18C
@@ -478,14 +477,14 @@ public:
     virtual int Slot84(void);                              // fn_8021C318
     virtual const char* Slot88(void) { return text; }      // inline: fn_80229CA4
     char text[80];               // 0x254
-    FullFormatDispatch* target;  // 0x2A4
+    OptionValue* target;  // 0x2A4
     int* focus;                  // 0x2A8
     int token, left, right, lineY;  // 0x2AC
 };
 
 class SpinText : public UILabel {  /* Class name unproven (allocation tag "SpinText"); vtable lbl_8033EE50 */
 public:
-    SpinText(int x, int y, FullFormatDispatch* target, int style_id, int left, int right, int lineY, const char* label, int alignment);  // fn_8021C344 (implicit dtor fn_802291C4)
+    SpinText(int x, int y, OptionValue* target, int style_id, int left, int right, int lineY, const char* label, int alignment);  // fn_8021C344 (implicit dtor fn_802291C4)
     virtual void OnAddedToWindow(void);                             // fn_8021C478
     virtual void Draw(void);                             // fn_8021C4D4
     virtual int HandleKey(int key);                           // fn_8021C730
@@ -493,7 +492,7 @@ public:
     virtual int Slot84(void);                              // fn_8021C974
     virtual const char* Slot88(void) { return text; }      // inline: fn_80229CAC
     char text[80];               // 0x254
-    FullFormatDispatch* target;  // 0x2A4
+    OptionValue* target;  // 0x2A4
     int* focus;                  // 0x2A8
     int token, left, right, lineY;  // 0x2AC
     int labelLeft, labelRight, label_style_id;  // 0x2BC
@@ -502,18 +501,17 @@ public:
     bool showArrows;             // 0x2D0
 };
 
-struct FormatTarget;
 class SpinArrow : public UIArrowButton {  /* Class name unproven (allocation tag "SpinArrow"); vtable lbl_8033EDC8 */
 public:
-    SpinArrow(int x, int y, void* handle, int direction, FormatTarget* target);  // fn_8021C97C (implicit dtor fn_80229168)
+    SpinArrow(int x, int y, void* handle, int direction, OptionValue* target);  // fn_8021C97C (implicit dtor fn_80229168)
     virtual void Slot84(void);                   // fn_8021C9D8
-    FormatTarget* target;        // 0x254
+    OptionValue* target;        // 0x254
     int direction;               // 0x258
 };
 
 class SpinSldr : public UIWidget {  /* Class name unproven (allocation tag "SpinSldr"); vtable lbl_8033ED44 */
 public:
-    SpinSldr(int x, int y, int dx, int dy, ObservedValueProvider* provider);  // fn_8021CA0C
+    SpinSldr(int x, int y, int dx, int dy, OptionValue* provider);  // fn_8021CA0C
     virtual ~SpinSldr(void);  // fn_8021CAD4
     virtual void DrawCanvas(void* context);  // fn_8021CB4C
     virtual void Draw(void);  // fn_8021CBBC
@@ -521,7 +519,7 @@ public:
     virtual void ReleasePrimary(int a, int b);  // fn_8021CEAC
     virtual void PointerMove(int x, int y);  // fn_8021CE8C
     unsigned char active;        // 0x244
-    ObservedValueProvider* provider;  // 0x248
+    OptionValue* provider;  // 0x248
     void* background;            // 0x24C
     void* marker;                // 0x250
     int markerWidth;             // 0x254
