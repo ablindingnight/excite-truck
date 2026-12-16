@@ -53,6 +53,8 @@ struct SideHit {
     int Car() const { return valid ? hit.other : -1; }
 };
 
+struct SkillEntry;
+
 class AIDriver : public IDriver {
 public:
     AIDriver(void);
@@ -223,7 +225,7 @@ public:
     s32 index;             // offset 0x290
     CarBody* body;         // offset 0x294
     CbWheel* wheels;       // offset 0x298
-    s32 skill;             // offset 0x29C
+    SkillEntry* skill;     // offset 0x29C
     f32 stuck;             // offset 0x2A0
     u8 connected;          // offset 0x2A4
     u8 asleep;             // offset 0x2A5

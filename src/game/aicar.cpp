@@ -48,7 +48,8 @@
 extern "C" {
 char* GetCarNumberString(int car, char* out);
 void SetAISpeedFactor(s32 car, f32 speed_factor);
-s32 GetSkillEntry(s32 car);
+struct SkillEntry;
+SkillEntry* GetSkillEntry(int i);
 int IsOrbitActive(void);
 void AttachCarToLines(s32 car);
 int IsCarRacing(s32 car);
