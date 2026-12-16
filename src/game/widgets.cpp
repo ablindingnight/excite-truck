@@ -1691,8 +1691,8 @@ void ScrollBar::Draw(void) {
     }
   }
 }
-void MarkParentWidgetDirty(MenuState* self){UIWidget* parent=(UIWidget*)self->widget;if(parent)WidgetMarkDirty(parent);}
-void MenuStateWatchValue(MenuState* self,int key,void* value,int size){AddWidgetNotify((UIWidget*)self->widget,key,value,size);}
+void MarkParentWidgetDirty(MenuState* self){UIWidget* parent=self->widget;if(parent)WidgetMarkDirty(parent);}
+void MenuStateWatchValue(MenuState* self,int key,void* value,int size){AddWidgetNotify(self->widget,key,value,size);}
 int GetControlGroup(GroupSearchProxyNew* self){GroupSearchWordNew group=self->context->group;for(int index=0;index<32;index++){if(group==(1u<<index))return index;}GamePanic("UICustomControl::GetGroup can't find group for %x!",group);return 0;}
 }  // extern "C"
 

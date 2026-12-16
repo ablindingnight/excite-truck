@@ -7,6 +7,7 @@ struct gxCanvas;
 struct gArtSet;
 
 class MenuState;
+class UIWidget;
 extern "C" void MarkParentWidgetDirty(MenuState*);
 
 // A menu widget's handler state. Menu items of type 5 point at one; derived handlers override the slots they need.
@@ -47,7 +48,7 @@ public:
     s32 y;      // offset 0x8
     s32 w;      // offset 0xC
     s32 h;      // offset 0x10
-    int widget;  // offset 0x14, a UIWidget* (as a pointer, chalpath inlines its nodes differently)
+    UIWidget* widget;  // offset 0x14
 };
 
 #endif

@@ -562,7 +562,7 @@ public:
     MenuState* handler;  // 0x244
     UICustom(int x, int y, int dx, int dy, int kind, UICustomHandler* h) : UIWidget(x, y, x + dx, y + dy, kind) {
         handler = h;
-        h->widget = (int)this;
+        h->widget = this;
         h->x = x;
         h->y = y;
         h->w = dx;
