@@ -6,6 +6,9 @@
 // fixed order.
 // Talks to: partman, sparks, skid, fire, partemit, birds, stuntpart, world.
 #include "game/stuntpart.h"
+
+// Address-only name kept private until the function has a proven role.
+extern "C" void fn_802AB6D0(void);
 #include "game/strfunc.h"
 #include "game/fence.h"
 #include "game/carlights.h"
@@ -136,8 +139,6 @@ void InitBirdFlocks(void);
 void UpdateFlocks(void);
 void DrawBirds(void);
 void ResetLapStates(void);
-void UpdateStuntParts(f32 dt);
-void fn_802AB6D0(void);
 void ResetArtTiming(void);
 void ClearArtAnims(void);
 void InitTrackEffectTables(void);

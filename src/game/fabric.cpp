@@ -880,7 +880,7 @@ void ReadFabricQuad(Quad* quad, const void* data, ValueNode* node) {
 
 void AddFabricMesh(TObj* track_obj, const void* data, void* scene, s32 id) {
     ValueNode* node = FindTrackEffectNode((const char*)data);
-    void* tex;
+    char* tex;
     Quad quad;
     if (!node) {
         GamePanic("mesh: could not find table %s", data);

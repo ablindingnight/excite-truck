@@ -5,6 +5,7 @@
 #include <revolution/MTX/vec.h>
 
 // The existing six-scalar dot product (modeinl owns the kept weak copy).
+// Forward declaration for the weak Dot body; its inline header would define that body twice.
 f32 Dot(f32 a, f32 b, f32 c, f32 d, f32 e, f32 f);
 
 // Alias-safe 3x3 product used by camera shake, morph effects and Euler rotations.

@@ -47,8 +47,11 @@ void OnAiCarDeactivated(s32 idx);
 void TickCatchup(void);
 void UpdateOrbitPositions(void);
 u8* GetCurrentPhobMsg(void);
+// Kept private until tutorial's TCar view shares CarBody's type.
 void SetCarBrake(CarBody* car, f32 brake);
+// Kept private until tutorial's TCar view shares CarBody's type.
 void SetCarThrottle(CarBody* car, f32 throttle);
+// Kept private until tutorial's TCar view shares CarBody's type.
 void SetCarSteering(CarBody* car, f32 steer);
 }
 

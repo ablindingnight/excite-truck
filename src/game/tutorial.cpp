@@ -166,8 +166,11 @@ void StartRingChalSet(int a, int b, int c);
 
 void SetChalListOpenRequest(int requested);
 void SetNamedCamera(const char* name, int a);
+// Kept private until tutorial's TCar view shares CarBody's type.
 void SetCarBrake(TCar* car, f32 brake);
+// Kept private until tutorial's TCar view shares CarBody's type.
 void SetCarThrottle(TCar* car, f32 throttle);
+// Kept private until tutorial's TCar view shares CarBody's type.
 void SetCarSteering(TCar* car, f32 steer);
 void PlaceCarOnGround(TCar* placement, TVec2* pos, TVec2* dir);
 }

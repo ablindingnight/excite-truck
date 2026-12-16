@@ -840,7 +840,9 @@ struct IMotion {
 
 
 extern "C" {
+// Kept private until tutorial's TCar view shares CarBody's type.
 void SetCarThrottle(CarBody* car, f32 throttle);  // gas
+// Kept private until tutorial's TCar view shares CarBody's type.
 void SetCarBrake(CarBody* car, f32 brake);  // brake
 void SampleIdealLineAhead(LineFollower* follower, f32 distance, V2* outPos, V2* outDir, f32* outSpeed, void* outIl);
 f32 CalculateCatchupAcceleration(IMotion* m);

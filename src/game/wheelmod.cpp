@@ -32,7 +32,6 @@
 class AnimObj;
 
 extern "C" {
-  // squared distance to the camera
 int SnapToGroundKeepHint(s16* hint, ValVec3* p);  // ground below
 void RegisterShadowCaster(AnimObj* caster);
 }

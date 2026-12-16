@@ -29,6 +29,14 @@ void InitUIStuntEmitters(void);
 void InitializeStuntEffects(void);
 void ResetStuntParts(void);
 
+void RestoreStuntFog(void);
+void RestoreUIStuntFog(void);
+void SetMenuParticleTimeStep(f32 t);
+void SetStuntFog(f32 z, u32 color);
+void UpdateMenuParticles(void);
+void UpdateMenuStuntFloorEffect(f32* t, f32* out, u32* color, f32 dt);
+void UpdateStuntParts(f32 dt);
+
 #ifdef __cplusplus
 }
 #endif

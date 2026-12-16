@@ -54,7 +54,9 @@ void AttachCarToLines(s32 car);
 int IsCarRacing(s32 car);
 f32 GetTimeToGreenFlag(void);
 void ResetLineFollowerPosition(s32 car_index);
+// Kept private until tutorial's TCar view shares CarBody's type.
 void SetCarThrottle(CarBody* car, f32 throttle);
+// Kept private until tutorial's TCar view shares CarBody's type.
 void SetCarBrake(CarBody* car, f32 brake);
 f32 GetAiRaceSkill(s32 car);
 f32 GetOrbitSpeedFactor(s32 car);

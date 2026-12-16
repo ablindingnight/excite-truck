@@ -11,6 +11,7 @@
 
 
 
+// Kept here because including dot.h changes CombineUIContexts on Wii.
 f32 Dot(f32 a0, f32 b0, f32 a1, f32 b1, f32 a2, f32 b2);  // a0*b0 + a1*b1 + a2*b2 (modeinl.cpp)
 
 #include "game/uicontext.h"
