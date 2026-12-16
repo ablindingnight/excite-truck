@@ -5,6 +5,8 @@
 // Talks to: amaster (race rules), stunts, physics, ovlayout, dashhelper, eve, ident.
 #include "game/arenabnd.h"
 
+struct EventInfo;
+
 class IOverlayCmd;
 #include "game/loading.h"
 #include "game/race.h"
@@ -739,7 +741,6 @@ void DrawTutorialPopup(const char* title, const char* msg) {
     }
 }
 
-EventInfo* FindTutorialEvent(int n);
 int CountEventChallenges(int event);
 
 int CountChallengesBeforeSet(int n) {

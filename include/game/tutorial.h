@@ -1,5 +1,7 @@
 #ifndef GAME_TUTORIAL_H
 #define GAME_TUTORIAL_H
+
+struct EventInfo;
 // tutorial.cpp's functions that other files call, as it defines them. Names are guesses.
 #include "game/common.h"
 
@@ -11,6 +13,7 @@ int IsTutorialTaskActive(void);
 int IsTutorialDone(void);
 void TutorialEvent(int a, int b, int c);
 
+EventInfo* FindTutorialEvent(int n);
 #ifdef __cplusplus
 }
 #endif
