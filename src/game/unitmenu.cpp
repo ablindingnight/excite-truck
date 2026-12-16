@@ -50,7 +50,8 @@ extern "C" {
 int UIDoMappedDialog(MenuDesc* desc, int x, int y, int a);
 }
 
-
+#pragma push
+#pragma opt_propagation off  /* Was a flag for the whole file; only this function needs it. Exact with it, original spelling unproven. */
 extern "C" void ShowUnitsMenu(void) {
     bool kph = false;
     SyncOptionBool(5, "units", &kph);
@@ -69,3 +70,4 @@ extern "C" void ShowUnitsMenu(void) {
     kph = units == 1;
     SetOptionBooleanValue(5, "units", kph);
 }
+#pragma pop

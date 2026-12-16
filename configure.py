@@ -1200,7 +1200,7 @@ config.libs.append(
             Object(Matching, "game/popwarn.cpp"),
             Object(Matching, "game/multievt.cpp"),
             Object(Matching, "game/modeltest.cpp"),
-            Object(Matching, "game/unitmenu.cpp", extra_cflags=["-opt nopropagation"]),
+            Object(Matching, "game/unitmenu.cpp"),
             Object(Matching, "game/profile.cpp"),
             Object(Matching, "game/garage.cpp"),
             Object(Matching, "game/minworld.cpp"),
