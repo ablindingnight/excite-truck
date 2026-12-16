@@ -216,25 +216,6 @@ static inline f32 GroundAvg(const s16* hint, f32 x, f32 y, f32 z) {
     return 0.25f * (h0 + (h1 + (h2 + h3)));
 }
 
-/* Helper name unproven */
-static inline void EaseGroundHeight(f32 t, bool onGround, f32 h, CamRect* r) {
-    f32 lo;
-    f32 hi;
-    f32 up;
-    f32 down;
-    up = 0.016683351f * Lerp(400.0f, 20.0f, t);
-    down = onGround ? 400.0f * 0.016683351f : 20.0f * 0.016683351f;
-    if (h < r->v[1]) {
-        lo = r->v[1] - down;
-        h = h > lo ? h : lo;
-        r->v[1] = h;
-    } else {
-        hi = r->v[1] + up;
-        h = h < hi ? h : hi;
-        r->v[1] = h;
-    }
-}
-
 // Tracks the ground height and event zoom for each player, eases those values,
 // then adjusts the eye and target before applying the event zoom.
 void UpdateCameraHeightTracking(CamRec* cr, f32* pos, f32* target) {
@@ -251,6 +232,10 @@ void UpdateCameraHeightTracking(CamRec* cr, f32* pos, f32* target) {
     f32 top;
     f32 rv;
     CamRect* r;
+    f32 up;
+    f32 down;
+    f32 lo;
+    f32 hi;
     car = cr->car;
     r = &gCamRects[cr->view_index];
     if (!IsPhysicsPaused()) {
@@ -267,7 +252,22 @@ void UpdateCameraHeightTracking(CamRec* cr, f32* pos, f32* target) {
         h = r->v[0] + (c.y - avg);
         rv = r->v[2];
         t = Ramp(rv, 0.0f, 1.0f);
-        EaseGroundHeight(t, onGround, h, r);
+        // Ease the tracked height towards h: slowly up at first, and faster down on the ground than in the air.
+        up = 0.016683351f * Lerp(400.0f, 20.0f, t);
+        if (onGround) {
+            down = 400.0f * 0.016683351f;
+        } else {
+            down = 20.0f * 0.016683351f;
+        }
+        if (h < r->v[1]) {
+            lo = r->v[1] - down;
+            h = h > lo ? h : lo;
+            r->v[1] = h;
+        } else {
+            hi = r->v[1] + up;
+            h = h < hi ? h : hi;
+            r->v[1] = h;
+        }
         zoom = GetCamZoomTimer(car->index) > 0.0f;
         if (zoom) {
             v = 2.5f * 0.016683351f + r->v[3];
