@@ -50,7 +50,7 @@ extern "C" {
 }
 
 #pragma push
-#pragma opt_propagation off  /* Was a flag for the whole file; only this function needs it. Exact with it, original spelling unproven. */
+#pragma global_optimizer off  /* Exact with the optimizer off for this function, the setting filecd.cpp and sdmp3.cpp also have; original spelling unproven. */
 extern "C" void ShowUnitsMenu(void) {
     bool kph = false;
     SyncOptionBool(5, "units", &kph);
