@@ -91,6 +91,7 @@ public:
         self = -1;
     }
     ~TruckDraw(void) { gArtForget(art); }
+    void DrawSelfIcon(int view, f32 x, f32 y, f32 w, f32 h);
 
     gArtSet* art;  // offset 0x0
     struct {
@@ -383,12 +384,12 @@ static inline void DrawFinalMarker(SFMarker* marker, ValMatrix* basis, const Vec
 }
 
 // Name unproven: draw the viewing truck's own icon at the map centre.
-static inline void DrawSelfIcon(TruckDraw* truck_draw, int view, f32 x, f32 y, f32 w, f32 h) {
-    int part = view == truck_draw->self ? 1 : 3;
-    f32 size = GetPictureWidth(truck_draw->art, part);
+inline void TruckDraw::DrawSelfIcon(int view, f32 x, f32 y, f32 w, f32 h) {
+    int part = view == self ? 1 : 3;
+    f32 size = GetPictureWidth(art, part);
     f32 one = 1.0f;
     size = one * size;  // retail keeps the 1.0f multiply (fmuls after the call)
-    DrawRotatedPicture(truck_draw->art, part, -1, x + w / 2.0f, y - h / 2.0f, 0.0f, size, size, truck_draw->icons[view].angle);
+    DrawRotatedPicture(art, part, -1, x + w / 2.0f, y - h / 2.0f, 0.0f, size, size, icons[view].angle);
 }
 
 void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
@@ -549,7 +550,7 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
     for (int j = 0; j < sizeof(gTrackMapMarkers) / sizeof(gTrackMapMarkers[0]); j++) {
         DrawPlacedMarker(gTrackMapMarkers[j], &basis, x, y, w, h, radius);
     }
-    DrawSelfIcon(map->trucks, view, x, y, w, h);
+    map->trucks->DrawSelfIcon(view, x, y, w, h);
     {
         RaceCarRec* tr = GetRaceCarRec(GetViewCar(map->player));
         m = gStartFinishMarker;
