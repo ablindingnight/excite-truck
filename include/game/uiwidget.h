@@ -79,7 +79,7 @@ public:
 
     int left, top, right, bottom, kind;           // 0x04
     unsigned char hovered, focused, shown, enabled;           // 0x18
-    float fadeIn, fadeOut, speedIn, speedOut;       // 0x1C
+    float fade_out_remaining, fade_in_remaining, fade_out_rate, fade_in_rate;       // 0x1C
     Window* window;                               // 0x2C
     UIWidgetProperty properties[32];              // 0x30
     int propertyCount;                            // 0x230
@@ -104,13 +104,13 @@ public:
 // Slot84()'s frame. Class and slot names unproven. The widgets still written as C call it by its linker names.
 class UILabel : public UIWidget {  /* Class name unproven */
 public:
-    UILabel(int x, int y, int width, int height, int dx, int dy);  // fn_80219568
+    UILabel(int x, int y, int width, int style_id, int dx, int dy);  // fn_80219568
     virtual ~UILabel(void) {}                 // inline: out-of-line copy fn_80219900
     virtual void DrawCanvas(void* context);       // fn_802195DC
     virtual void Draw(void);                // fn_80219660
     virtual int Slot84(void);                 // fn_80219658: frame
     virtual const char* Slot88(void) = 0;     // text
-    int textX, textY, textWidth, textStyle;   // 0x244 (widgets.cpp views: x, y, width, height)
+    int textX, textY, background_depth, textStyle;   // 0x244 (widgets.cpp views: x, y, width, height)
 };
 
 // uiapi's key binding widget (lbl_8033D590): calls its mapped action when the key is pressed. Declared before UIImage
@@ -249,7 +249,7 @@ public:
 // The first UILabel subclass; declared after the image prefixes so its vtable comes out before theirs.
 class CheckBox : public UILabel {  /* Class name unproven (allocation tag "CheckBox"); vtable lbl_8033F768 */
 public:
-    CheckBox(int x, int y, const char* text, unsigned char* flag, int height);  // fn_80219870 (no dtor: implicit fn_802294F4)
+    CheckBox(int x, int y, const char* text, unsigned char* flag, int style_id);  // fn_80219870 (no dtor: implicit fn_802294F4)
     virtual void PressPrimary(int a, int b) { *(bool*)flag = !*(bool*)flag; }   // inline: fn_8022984C
     virtual void Hover(void) { if (shown) dirty = 1; hovered = 1; }      // inline: fn_80229864
     virtual void Unhover(void) { if (shown) dirty = 1; hovered = 0; }      // inline: fn_80229884
@@ -398,7 +398,7 @@ public:
 
 class StaticText : public UILabel {  /* Class name unproven (allocation tag "StaticText"); vtable lbl_8033F20C */
 public:
-    StaticText(int x, int y, const char* label, int height, int* value, int width);  // fn_8021B2B0
+    StaticText(int x, int y, const char* label, int style_id, int* value, int width);  // fn_8021B2B0
     virtual ~StaticText(void) {}                          // inline: out-of-line copy fn_8021B404
     virtual void Update(void);                              // fn_8021B32C
     virtual int Slot84(void);                               // fn_8021B3A0
@@ -430,7 +430,7 @@ public:
     Column(FormattedChoiceDescriptor* desc, UITable* provider, int column);  // fn_8021B9AC
     virtual ~Column(void);  // fn_8021BBA0
     virtual void Draw(void);  // fn_8021BC20
-    int font;                    // 0x244
+    int style_id;                    // 0x244
     unsigned char gap248[8];     // 0x248
     int rowHeight;               // 0x250
     UITable* list;               // 0x254
@@ -458,7 +458,7 @@ public:
 
 class Numeric : public UILabel {  /* Class name unproven (allocation tag "Numeric"); vtable lbl_8033EF68 */
 public:
-    Numeric(int x, int y, float* value, float scale, const char* format, float bias, int height);  // fn_8021BD98 (implicit dtor fn_8022927C)
+    Numeric(int x, int y, float* value, float scale, const char* format, float bias, int style_id);  // fn_8021BD98 (implicit dtor fn_8022927C)
     virtual void PropertyChanged(int key, void* data);              // fn_8021BEBC
     virtual const char* Slot88(void) { return text; }      // inline: fn_80229C9C
     float scale, bias;           // 0x254
@@ -470,7 +470,7 @@ public:
 struct FullFormatDispatch;
 class SpinCtl : public UILabel {  /* Class name unproven (allocation tag "SpinCtl"); vtable lbl_8033EEDC */
 public:
-    SpinCtl(int x, int y, FullFormatDispatch* target, int height, int left, int right, int lineY);  // fn_8021BEC0 (implicit dtor fn_80229220)
+    SpinCtl(int x, int y, FullFormatDispatch* target, int style_id, int left, int right, int lineY);  // fn_8021BEC0 (implicit dtor fn_80229220)
     virtual void OnAddedToWindow(void);                             // fn_8021BF90
     virtual void Draw(void);                             // fn_8021BFEC
     virtual int HandleKey(int key);                           // fn_8021C18C
@@ -485,7 +485,7 @@ public:
 
 class SpinText : public UILabel {  /* Class name unproven (allocation tag "SpinText"); vtable lbl_8033EE50 */
 public:
-    SpinText(int x, int y, FullFormatDispatch* target, int height, int left, int right, int lineY, const char* label, int alignment);  // fn_8021C344 (implicit dtor fn_802291C4)
+    SpinText(int x, int y, FullFormatDispatch* target, int style_id, int left, int right, int lineY, const char* label, int alignment);  // fn_8021C344 (implicit dtor fn_802291C4)
     virtual void OnAddedToWindow(void);                             // fn_8021C478
     virtual void Draw(void);                             // fn_8021C4D4
     virtual int HandleKey(int key);                           // fn_8021C730
@@ -496,7 +496,7 @@ public:
     FullFormatDispatch* target;  // 0x2A4
     int* focus;                  // 0x2A8
     int token, left, right, lineY;  // 0x2AC
-    int labelLeft, labelRight, font;  // 0x2BC
+    int labelLeft, labelRight, label_style_id;  // 0x2BC
     const char* label;           // 0x2C8
     int side;                    // 0x2CC
     bool showArrows;             // 0x2D0
@@ -530,7 +530,7 @@ public:
 
 class IntNumeric : public UILabel {  /* Class name unproven (allocation tag "IntNumeric"); vtable lbl_8033ECB8 */
 public:
-    IntNumeric(int x, int y, int* value, float scale, const char* format, float bias, int height);  // fn_8021CEEC (implicit dtor fn_8022910C)
+    IntNumeric(int x, int y, int* value, float scale, const char* format, float bias, int style_id);  // fn_8021CEEC (implicit dtor fn_8022910C)
     virtual void PropertyChanged(int key, void* data);              // fn_8021D040
     virtual const char* Slot88(void) { return text; }      // inline: fn_80229D5C
     float scale, bias;           // 0x254
@@ -542,7 +542,7 @@ public:
 struct ChoiceProviderDispatch;
 class MutableMulti : public UILabel {  /* Class name unproven (allocation tag "MutableMulti"); vtable lbl_8033EC2C */
 public:
-    MutableMulti(int x, int y, int dx, int dy, int height, ChoiceProviderDispatch* provider);  // fn_8021D7C8
+    MutableMulti(int x, int y, int dx, int dy, int text_style_id, ChoiceProviderDispatch* provider);  // fn_8021D7C8
     virtual ~MutableMulti(void) {}                         // inline: TU-end copy fn_80229D64
     virtual void OnAddedToWindow(void);                             // fn_8021D878
     virtual void Draw(void);                             // fn_8021DB58
@@ -553,12 +553,12 @@ public:
     int* focus;                  // 0x258
     int token;                   // 0x25C
     float previousTime, nextTime;  // 0x260
-    int fontResource;            // 0x268
+    int style_id;            // 0x268
 };
 
 class Multi : public UILabel {  /* Class name unproven (allocation tag "Multi"); vtable lbl_8033EBA0 */
 public:
-    Multi(int x, int y, int* value, const char* list, int height, int first, int second, int style);  // fn_8021D044
+    Multi(int x, int y, int* value, const char* list, int style_id, int first, int second, int arrow_y);  // fn_8021D044
     virtual ~Multi(void);                                   // fn_8021D300
     virtual void OnAddedToWindow(void);                              // fn_8021D154
     virtual void DrawCanvas(void* context);                     // fn_8021D568
@@ -570,7 +570,7 @@ public:
     virtual const char* Slot88(void) { return text; }       // inline: fn_80229DC0
     int* value;                  // 0x254
     int count;                   // 0x258
-    int first, second, style;    // 0x25C
+    int first, second, arrow_y;    // 0x25C
     char text[0x50];             // 0x268
     const char** choices;        // 0x2B8
     int* focus;                  // 0x2BC
@@ -642,7 +642,7 @@ public:
 struct Binding;
 class CDetect : public UILabel {  /* Class name unproven (allocation tag "CDetect"); vtable lbl_8033E8FC */
 public:
-    CDetect(int x, int y, int parameter, Binding* value, int height);  // fn_8021F394 (implicit dtor fn_80229054)
+    CDetect(int x, int y, int parameter, Binding* value, int style_id);  // fn_8021F394 (implicit dtor fn_80229054)
     virtual void ReleasePrimary(int x, int y);           // fn_8021F4F0
     virtual void Hover(void);                   // inline fn_80229F1C
     virtual void Unhover(void);                   // inline fn_80229F38
@@ -698,7 +698,7 @@ public:
 
 class ScrollBar : public UIWidget {  /* Class name unproven (allocation tags "VScrollBar"/"HScrollBar"); vtable lbl_8033E770 */
 public:
-    ScrollBar(int x, int y, int width, int height, void* view, int vertical);  // fn_80220E48
+    ScrollBar(int x, int y, int width, int height, void* view, int horizontal);  // fn_80220E48
     virtual ~ScrollBar(void) { ReleaseImage(track); ReleaseImage(marker); }  // inline: TU-end copy fn_8022A054
     virtual void DrawCanvas(void* context);  // fn_80221544
     virtual void Draw(void);           // fn_80221970
@@ -709,7 +709,7 @@ public:
     void* track;                 // 0x248
     void* marker;                // 0x24C
     bool dragging;               // 0x250
-    int vertical;                // 0x254
+    int horizontal;                // 0x254
     int grabX, grabY;            // 0x258
 };
 

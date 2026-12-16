@@ -460,8 +460,8 @@ void DrawStyledTextWithEffects(int style,int x,int y,const char* text,u32 frame)
     }
 }
 
-void DrawStyledText(int style,int x,int y,int w,int h,int z,const char* text,u32 q,u8 flag,f32 scale) {
-    DrawStyledLabel(style,(f32)x,(f32)y,(f32)w,(f32)h,(f32)z,scale,text,q,flag);
+void DrawStyledText(int style,int x,int y,int depth,int width,int height,const char* text,u32 q,u8 flag,f32 scale) {
+    DrawStyledLabel(style,(f32)x,(f32)y,(f32)depth,(f32)width,(f32)height,scale,text,q,flag);
 }
 
 void CalculateScreenPositionF(f32* px,f32* py,f32 x,f32 y) {

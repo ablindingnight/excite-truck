@@ -67,8 +67,8 @@ public:
     u8 pad14[0x1A - 0x14];
     u8 shown;       // offset 0x1A
     u8 enabled;     // offset 0x1B
-    f32 fadeIn;     // offset 0x1C
-    f32 fadeOut;    // offset 0x20
+    f32 fade_out_remaining;     // offset 0x1C
+    f32 fade_in_remaining;    // offset 0x20
     u8 pad24[0x2C - 0x24];
     Window* window; // offset 0x2C
     u8 pad30[0x234 - 0x30];
@@ -108,7 +108,7 @@ u8 gKeySoundSuppressed;  // keys muted
 
 static inline BOOL Visible(const Widget* widget) {
     BOOL r = FALSE;
-    if (widget->shown || widget->fadeOut >= 0.0f) {
+    if (widget->shown || widget->fade_in_remaining >= 0.0f) {
         r = TRUE;
     }
     return r;
@@ -117,11 +117,11 @@ static inline BOOL Visible(const Widget* widget) {
 static inline s32 StyleOf(const Widget* widget) { return widget->stylePtr ? *widget->stylePtr : widget->style; }
 
 static inline f32 Alpha(const Widget* widget) {
-    if (widget->fadeOut >= 0.0f) {
-        return 1.0f - widget->fadeOut;
+    if (widget->fade_in_remaining >= 0.0f) {
+        return 1.0f - widget->fade_in_remaining;
     }
-    if (widget->fadeIn >= 0.0f) {
-        return widget->fadeIn;
+    if (widget->fade_out_remaining >= 0.0f) {
+        return widget->fade_out_remaining;
     }
     if (widget->shown) {
         return 1.0f;
