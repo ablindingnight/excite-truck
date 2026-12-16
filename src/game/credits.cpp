@@ -2,6 +2,7 @@
 // What it holds: the credits screen (ShowCredits) - pages and items from credits.val with fades, a
 // background movie (credits.bik), "fire text" and smoke art, extra delays and a quit hotkey.
 // Talks to: widgetwin (runs it as a menu), uistyle, gart, uidraw, musicplr, random.
+#include "game/musicplr.h"
 #include "game/mem.h"
 #include <string.h>
 #include "game/simplearray.h"
@@ -194,8 +195,6 @@ inline CreditFontGroupFields::CreditFontGroupFields(const CreditTextDescFields& 
 extern "C" {
 
 // Imported calls only; no reconstruction in the held AX/SPU range.
-int GetCurrentSong(void);
-void UpdateMusicTrackIndex(int);
 int PushMovie(const char*);
 int PopMovie(void);
 extern const char* gCreditsMovie;

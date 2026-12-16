@@ -12,6 +12,14 @@ f32 GetMenuMusicVolume(void);
 void StopMusicTrack(void);
 void PlayMusicTrack(void);
 
+int IsMusicTrackPlaying(void);
+int GetCurrentSong(void);
+void InitializeMusicBuffer(void);
+void InitializeMusicPlayer(void);
+void ReleaseMusicPlayer(void);
+void ShutdownMusicPlayer(void);
+void UpdateMusicTrackIndex(int song);
+
 #ifdef __cplusplus
 }
 #endif

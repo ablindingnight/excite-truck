@@ -80,7 +80,6 @@ int HasNunchuk(s32 chan);
 f32 GetUIFrameTime(void);
 void PlayUISound(int sound_index);
 void UIMoveGroup(int i, int dx, int dy);
-int IsMusicTrackPlaying(void);
 void ReplaceWithSingleMovie(void);
 void DisplayThankYouScreen(void);
 gArtSet* gArtGet(const char* art);
@@ -999,7 +998,6 @@ int CheckKioskKeys(void) {
 
 
 extern "C" {
-int IsMusicTrackPlaying(void);
 
 int ShowKioskMenuScreen(void) {
     if (!IsMusicTrackPlaying()) {

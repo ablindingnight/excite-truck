@@ -5,6 +5,7 @@
 // (github.com/orangedude27/excite-truck, CC0), where its functions match exactly.
 // CLEANUP: raw offsets and placeholder classes from an automated decompiler; replace with real types
 // (Window, Widget, MenuState) before the PC port. Tricks are tagged MATCHING-AID.
+#include "game/musicplr.h"
 #include "game/vidsetup.h"
 #include <stdlib.h>
 #include <stdio.h>
@@ -115,12 +116,10 @@ extern "C" NameList* gGenericTabList;
 extern "C" int gUIStartMemory;
 extern "C" void WidgetWindowsEnd(void);
 extern "C" void UIStyleEnd(void);
-extern "C" void ReleaseMusicPlayer(void);
 extern "C" void FreeUIText(void);
 extern "C" void FreeBinkMemory(void);
 extern "C" void InitializeBinkAudioMemory(void);
 extern "C" void LoadResourceSetNow(const char*);
-extern "C" void InitializeMusicPlayer(void);
 extern "C" void LoadUiFont(void);
 extern "C" void InitUIStyles(void);
 extern "C" void InitWidgetWindows(void);
