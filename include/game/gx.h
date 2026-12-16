@@ -84,6 +84,7 @@ GXTexObj* gxPrepareAmbientIndirectMap(void);
 GXTexObj* gxPrepareThreeStageIndirectMap(void);
 GXTexObj* gxPrepareTwoStageIndirectMap(void);
 void LoadGxPosMtx0(const ValMatrix* m);
+void LoadTextureMatrix(int i, const f32 m[2][4]);
 #ifdef __cplusplus
 }
 #endif

@@ -36,7 +36,6 @@
 extern "C" {
 void InvertCameraMatrix(void);
 void LoadGxPositionMatrix(const void* xf, int i);
-void LoadTextureMatrix(int i, f32 m[2][4]);
 void ClearIndirectTexture(void);
 
 // GXTexObj: the SDK's.

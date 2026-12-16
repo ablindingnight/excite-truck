@@ -54,7 +54,7 @@ int GetCurrentViewIndex(void);
 int GetViewCount(void);
 void EnableTextureMatrix(void);
 void DisableTextureMatrix(void);
-void LoadTextureMatrix(int slot, const TexMtx* m);
+extern "C" void LoadTextureMatrix(int i, const f32 m[2][4]);
 
 void SkyDraw(void);
 void RenderFarTreeBatch(f32 dist);
@@ -270,7 +270,7 @@ void DrawSurfWaves(void) {
         m.m[1][1] = (1.0f + inv * (1.0f - top)) - off;
         m.m[1][3] = off;
         SetDrawAlpha(get_surface_wave_alpha(a));
-        LoadTextureMatrix(0, &m);
+        LoadTextureMatrix(0, m.m);
         mrModelDraw(gSurfWaveModel);
     }
     ResetTevAlpha();
@@ -754,7 +754,7 @@ void WaterSystem::Draw(void) {
     BeginGroundDraw();
     TexMtx m = {{{0.04f, 0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.04f, 0.0f}}};
     m.m[0][3] = fmod(0.39999998f * GetWorldTime(), 1.0);
-    LoadTextureMatrix(2, &m);
+    LoadTextureMatrix(2, m.m);
     f32 sh = cam.pos.y;
     sh = MaxF(0.25f * sh, 1.0f);
     u32 deepCol = LerpPackedColor(0, deepWaterSubColor, 1.0f / sh);
