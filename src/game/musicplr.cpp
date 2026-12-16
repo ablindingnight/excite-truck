@@ -80,7 +80,7 @@ void UpdateMusicFadeAndLoad(void) {
             if (dt >= 400 || dt < 0 || gCurrentSong == -1) {
                 gCurrentSong = gRequestedSong;
             } else {
-                fade = Lerp(1.0f, 0.0f, Ramp(dt / 400.0f, 0.0f, 0.7f));
+                fade = LerpRange(0.0f, 0.7f, 1.0f, 0.0f, dt / 400.0f);
             }
         }
         for (int i = 0; i < 2; i++) {

@@ -1847,7 +1847,7 @@ void BetaCar::DrawHud(ILayout* layout, int view) const {
             if (t) {
                 TextElem e = *t;
                 f32 left = 0.0f > master->timer.limit - master->timer.now ? 0.0f : master->timer.limit - master->timer.now;
-                f32 k = Lerp(0.0f, 1.0f, Clamp01(((f32)fmod(left, 1.0) - 1.0f) / (0.8f - 1.0f)));  // flash over the last 0.2 of each second
+                f32 k = LerpRange(1.0f, 0.8f, 0.0f, 1.0f, (f32)fmod(left, 1.0));  // flash over the last 0.2 of each second
                 char buf[8];
                 e.scale *= 1.0f + 0.4f * k;
                 e.color = LerpPackedColor(0xFFFFFFFF, 0xFFFF0000, k);
@@ -2021,7 +2021,7 @@ void BetaCar::DrawBonusStar(ILayout* layout, int n) {
             f32 phase = fmod(t, 1.0);
             if (phase < 0.5f) {
                 star_elem = *from_star;
-                star_elem.color = LerpPackedColor(star_elem.color & 0xFFFFFF, star_elem.color, Lerp(0.0f, 1.0f, Ramp(phase, 0.0f, 0.25f)));
+                star_elem.color = LerpPackedColor(star_elem.color & 0xFFFFFF, star_elem.color, LerpRange(0.0f, 0.25f, 0.0f, 1.0f, phase));
             } else {
                 f32 f = 2.0f * phase - 1.0f;
                 f32 q = f * f;

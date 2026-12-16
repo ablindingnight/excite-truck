@@ -79,14 +79,14 @@ void DrawCarPositionIndicators(void) {
             }
             f32 p = (dist + (f32)(lap - 1) * lapLen) / total;
             p = MinF(1.0f, p);
-            int a = (int)Lerp(0.0f, 255.0f, Ramp(p, 0.0f, 0.02f));
+            int a = (int)LerpRange(0.0f, 0.02f, 0.0f, 255.0f, p);
             u32 color = (a << 24) | ((i == 0 ? 0xFFFF0000 : 0xFF0000FF) & 0xFFFFFF);
             u32 dark = color & 0xFF7F7F7F;
             f32 side = (i == 0) ? -1.0f : 1.0f;
             f32 iconScale = 3.0f;
             f32 iconX = side * iconScale;
             f32 margin = 2.0f * (0.01f * iconScale);
-            f32 y = Lerp(margin, 1.0f, Ramp(p, 0.0f, 1.0f));
+            f32 y = LerpRange(0.0f, 1.0f, margin, 1.0f, p);
             if ((u8)a) {
                 Begin2DDrawUnscaled(-1);
                 BeginStripDraw(6);
@@ -95,7 +95,7 @@ void DrawCarPositionIndicators(void) {
                 f32 y2 = MaxF(0.0f, y - 0.05f);
                 DrawBarVertex(color, 1, side, y2, 0.0f, 0.0f);
                 DrawBarVertex(dark, 1, 0.0f, y2, 0.0f, 0.0f);
-                y2 = MaxF(0.0f, y2 - Lerp(0.07f, 0.25f, Ramp(y2, 0.1f, 0.5f)));
+                y2 = MaxF(0.0f, y2 - LerpRange(0.1f, 0.5f, 0.07f, 0.25f, y2));
                 DrawBarVertex(color & 0xFFFFFF, 1, side, y2, 0.0f, 0.0f);
                 DrawBarVertex(dark & 0xFFFFFF, 1, 0.0f, y2, 0.0f, 0.0f);
                 EndStripDraw();

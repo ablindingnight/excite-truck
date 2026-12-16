@@ -2088,14 +2088,14 @@ void ButtonList::Draw(void) {
 
 
     float normal[9]={0.0f,0.0f,0.0f,0.0f,1.0f,0.0f,0.0f,0.0f,0.0f};
-    normal[0]=Lerp(0.0f,0.15f,Ramp((float)this->count,3.0f,4.0f));
-    normal[1]=Lerp(0.0f,0.15f,Ramp((float)this->count,2.0f,3.0f));
-    normal[2]=Lerp(0.0f,0.35f,Ramp((float)this->count,1.0f,3.0f));
-    normal[3]=Lerp(0.0f,0.75f,Ramp((float)this->count,0.0f,3.0f));
-    normal[5]=Lerp(0.0f,0.75f,Ramp((float)this->count,0.0f,3.0f));
-    normal[6]=Lerp(0.0f,0.35f,Ramp((float)this->count,1.0f,3.0f));
-    normal[7]=Lerp(0.0f,0.15f,Ramp((float)this->count,2.0f,3.0f));
-    normal[8]=Lerp(0.0f,0.15f,Ramp((float)this->count,3.0f,4.0f));
+    normal[0]=LerpRange(3.0f, 4.0f, 0.0f, 0.15f, (float)this->count);
+    normal[1]=LerpRange(2.0f, 3.0f, 0.0f, 0.15f, (float)this->count);
+    normal[2]=LerpRange(1.0f, 3.0f, 0.0f, 0.35f, (float)this->count);
+    normal[3]=LerpRange(0.0f, 3.0f, 0.0f, 0.75f, (float)this->count);
+    normal[5]=LerpRange(0.0f, 3.0f, 0.0f, 0.75f, (float)this->count);
+    normal[6]=LerpRange(1.0f, 3.0f, 0.0f, 0.35f, (float)this->count);
+    normal[7]=LerpRange(2.0f, 3.0f, 0.0f, 0.15f, (float)this->count);
+    normal[8]=LerpRange(3.0f, 4.0f, 0.0f, 0.15f, (float)this->count);
     var_r23=0;
     unsigned char colorsA[9]={255,255,255,255,255,255,255,255,255};
 

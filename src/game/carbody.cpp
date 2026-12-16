@@ -972,9 +972,9 @@ void PreStepCarBody(CarBody* car) {
         }
         f32 roll;
         if (car->airborne > 2 && (roll = PSVECDotProduct(&car->avel, &car->mtx.rot.y), (f32)__fabs(roll) < 2.0f)) {
-            f32 a = Lerp(0.0f, 1.0f, Ramp(car->spinout_time_left, 0.0f, 1.0f));
+            f32 a = LerpRange(0.0f, 1.0f, 0.0f, 1.0f, car->spinout_time_left);
             f32 m = car->Mass();
-            f32 gain = Lerp(0.0f, 1.0f, Clamp01(InvLerp(Mph(10.0f), Mph(30.0f), car->speed)));
+            f32 gain = LerpRange(Mph(10.0f), Mph(30.0f), 0.0f, 1.0f, car->speed);
             f32 k = gain * (m * 100.0f * 9.81f * 0.305f * a);
             RVec3 t;
             t.x = car->mtx.rot.y.x * (roll > 0.0f ? k : -k);
@@ -1298,7 +1298,7 @@ void PreStepCarBody(CarBody* car) {
         f32 dive = -car->pitchInput;
         if (gEnableStalling && car->type == 'PCAR' && dive > 0.0f && dive > 0.9f) {
             car->stallTime = MinF(0.016683351f + stalled, 1.0f);
-            dive = Lerp(0.9f, -0.5f, Ramp(car->stallTime, 0.5f, 1.0f));
+            dive = LerpRange(0.5f, 1.0f, 0.9f, -0.5f, car->stallTime);
             nosedive = 1;
         }
         f32 lean = Clamp(6.0f * dive, -1.0f, 1.0f);
@@ -1432,7 +1432,7 @@ void PreStepCarBody(CarBody* car) {
         f.z = car->vel.z * k;
         car->AddForceAt(f, car->mtx.pos);
         f32 surf = 0.35f + GetWaterHeight();
-        f32 grow = Lerp(1.0f, 0.2f, Ramp(car->timeInWater, 0.7f, 1.5f));
+        f32 grow = LerpRange(0.7f, 1.5f, 1.0f, 0.2f, car->timeInWater);
         RVec3 front;
         TAddS(&front, &car->mtx.pos, &car->mtx.rot.z, 2.0f);
         f32 df = Ramp(front.y, surf, surf - 0.4f);
@@ -1623,10 +1623,10 @@ void PreStepCarBody(CarBody* car) {
             }
         }
         f32 spin = PSVECDotProduct(&car->avel, &car->mtx.rot.y);
-        f32 sk = Lerp(1.0f, 0.1f, Ramp(car->speed, Mph(15.0f), Mph(70.0f)));
+        f32 sk = LerpRange(Mph(15.0f), Mph(70.0f), 1.0f, 0.1f, car->speed);
         f32 e = car->scale;
         f32 m2 = 30000.0f * Sq(e);
-        f32 lt = Lerp(1.0f, 0.2f, Ramp(car->airTime, 0.1f, 0.3f));
+        f32 lt = LerpRange(0.1f, 0.3f, 1.0f, 0.2f, car->airTime);
         f32 k = m2 * lt * (yaw * sk - spin);
         t.x = car->mtx.rot.y.x * k;
         t.y = car->mtx.rot.y.y * k;
@@ -1831,7 +1831,7 @@ void StepCarBodies(void) {
         st = GetSurfType(surf);
         f32 bk;
         if (!NearZero(car->spinout_time_left)) {
-            wet = Lerp(0.1f, 1.0f, Ramp(4.0f - car->spinout_time_left, 0.25f, 0.5f));
+            wet = LerpRange(0.25f, 0.5f, 0.1f, 1.0f, 4.0f - car->spinout_time_left);
         } else {
             wet = 1.0f;
         }
@@ -3029,7 +3029,7 @@ void CarBody::ApplyPackets(const RPacket* cur_, const RPacket* prev_, f32 t, s32
 
 // Quantises x from [lo, hi] to 0..range (rounded).
 static inline int Pack(f32 x, f32 lo, f32 hi, f32 range) {
-    return (int)(0.5f + Lerp(0.0f, range, Clamp((x - lo) / (hi - lo), 0.0f, 1.0f)));
+    return (int)(0.5f + LerpRange(lo, hi, 0.0f, range, x));
 }
 
 extern "C" {
