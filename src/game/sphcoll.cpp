@@ -3291,13 +3291,12 @@ void ReleaseSolGroup(void* resource) { ReleaseResourceWithCallback(resource, Not
 
 // The header: byte order first, then file offsets to pointers. Name unproven.
 static inline void SwapStaticObjectHeader(SolGroup* g) {
-    StaticCollObject**& items = g->items;
-    SwapWord(&g->count);
-    SwapWord(&g->index_count);
-    SwapWord(&items);
-    SwapWord(&g->index);
-    SwapWord(&g->nodes);
-    Relocate(items, (u32)g);
+    SwapWordLocal(&g->count);
+    SwapWordLocal(&g->index_count);
+    SwapWordLocal(&g->items);
+    SwapWordLocal(&g->index);
+    SwapWordLocal(&g->nodes);
+    Relocate(g->items, (u32)g);
     Relocate(g->nodes, (u32)g);
     Relocate(g->index, (u32)g);
 }

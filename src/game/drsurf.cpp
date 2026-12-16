@@ -944,17 +944,16 @@ void GetSurfVertexDescList(const Surf* s, void** dl, u32* size) {
     *size = e->size;
 }
 
-// The header: byte order first, then file offsets to pointers. Retail keeps the address of verts in a register. Name unproven.
+// The header: byte order first, then file offsets to pointers. Name unproven.
 static inline void SwapHeader(Surf* s, u32 base) {
-    void*& verts = s->verts;
-    SwapWord(&s->nverts);
-    SwapWord(&verts);
-    SwapWord(&s->attr);
-    SwapWord(&s->uv);
-    SwapWord(&s->size);
-    SwapWord(&s->vfmt);
-    SwapWord(&s->fmtDL);
-    Relocate(verts, base);
+    SwapWordLocal(&s->nverts);
+    SwapWordLocal(&s->verts);
+    SwapWordLocal(&s->attr);
+    SwapWordLocal(&s->uv);
+    SwapWordLocal(&s->size);
+    SwapWordLocal(&s->vfmt);
+    SwapWordLocal(&s->fmtDL);
+    Relocate(s->verts, base);
     Relocate(s->attr, base);
     Relocate(s->uv, base);
 }

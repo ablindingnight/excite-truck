@@ -34,15 +34,10 @@ static inline void SwapHalfB(unsigned char* p) {
 
 static inline void SwapHalf(void* p) { SwapHalfB((unsigned char*)p); }
 
-// Four bytes, through a byte pointer local.
+// The same, with the byte pointer in a local: the field's address is then computed once, before the bytes.
 static inline void SwapWordLocal(void* p) {
     unsigned char* b = (unsigned char*)p;
-    unsigned char t = b[0];
-    b[0] = b[3];
-    b[3] = t;
-    t = b[1];
-    b[1] = b[2];
-    b[2] = t;
+    SwapWordB(b);
 }
 
 // N bytes.
