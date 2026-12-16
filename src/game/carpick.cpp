@@ -66,6 +66,9 @@ public:
 };
 
 struct CarPickScreen {
+    CarPickScreen(void);
+    ~CarPickScreen(void);
+
     IPath* all;       // offset 0x0
     IPath* lists[3];  // offset 0x4
     s32 cur;                  // offset 0x10
@@ -140,17 +143,23 @@ extern "C" void FillTimeRecordRows(CarPickScreen* s);
 extern "C" {
 
 // The records screen ("times.lyt"): the best time of each event, one cup at a time, browsed with left/right.
-/* Helper name unproven */
-static inline void FillLists(CarPickScreen* s) {
+// The screen registers itself, then gets the career lists and the icon table; its destructor gives them back.
+inline CarPickScreen::CarPickScreen(void) {
+    gCarPickScreen = this;
     for (int i = 0; i < 3; i++) {
-        s->lists[i] = GetCareerPath(i);
+        lists[i] = GetCareerPath(i);
     }
+    set = LoadCarIconTable();
 }
 
-/* Helper name unproven */
-static inline void FreeIcons(CarPickScreen* s) {
+inline CarPickScreen::~CarPickScreen(void) {
+    gCarPickScreen = 0;
     for (int k = 0; k < 6; k++) {
-        delete s->icons[k];
+        delete icons[k];
+    }
+    if (--gCarIconsRefCount == 0) {
+        delete gCarIcons;
+        gCarIcons = 0;
     }
 }
 
@@ -161,9 +170,6 @@ void RunTimeRecordsScreen(void) {
         LoadModeEves(kEveCareer);
     }
     CarPickScreen screen;
-    gCarPickScreen = &screen;
-    FillLists(&screen);
-    screen.set = LoadCarIconTable();
     for (int k = 0; k < 6; k++) {
         CarIconWidget* w = new ("car_icon") CarIconWidget;
         screen.icons[k] = w;
@@ -219,12 +225,6 @@ void RunTimeRecordsScreen(void) {
     if (mode != kEveCareer) {
         UnloadEves();
         LoadModeEves(mode);
-    }
-    gCarPickScreen = 0;
-    FreeIcons(&screen);
-    if (--gCarIconsRefCount == 0) {
-        delete gCarIcons;
-        gCarIcons = 0;
     }
 }
 
