@@ -11,16 +11,12 @@
 #include "game/mathutil.h"
 #include "game/units.h"
 #include "game/clamp01.h"
-
-struct SurfaceInfo {
-    u8 pad0[0x10];
-    s32 type;  // offset 0x10
-};
+#include "game/surftype.h"
 
 void* operator new(size_t size, const char* tag);
 
 extern "C" {
-SurfaceInfo* GetSurfType(int surface);
+SurfType* GetSurfType(int surface);
 }
 
 
@@ -106,7 +102,7 @@ void RoadSound::Update(void) {
     hi = 1.0f;
     lo = 0.0f;
     for (int i = 0; i < count; i++) {
-        int type = GetSurfType(surface)->type;
+        int type = GetSurfType(surface)->soundType;
         if (type == entries[i].surface) {
             GameSound* v = entries[i].voice;
             if (v) {
