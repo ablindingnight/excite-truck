@@ -91,7 +91,7 @@ public:
         self = -1;
     }
     ~TruckDraw(void) { gArtForget(art); }
-    void DrawSelfIcon(int view, f32 x, f32 y, f32 w, f32 h);
+    void DrawIcon(int i, f32 x, f32 y, f32 scale);
 
     gArtSet* art;  // offset 0x0
     struct {
@@ -158,6 +158,8 @@ public:
     f32 lineWidth;        // offset 0x3C
     f32 iconScale;        // offset 0x40
     s32 player;           // offset 0x44
+
+    TruckDraw* Trucks(void) { return trucks; }  // Name unproven
 };
 
 RVec3 gTrackMapCircle[21];
@@ -383,13 +385,11 @@ static inline void DrawFinalMarker(SFMarker* marker, ValMatrix* basis, const Vec
     }
 }
 
-// Name unproven: draw the viewing truck's own icon at the map centre.
-inline void TruckDraw::DrawSelfIcon(int view, f32 x, f32 y, f32 w, f32 h) {
-    int part = view == self ? 1 : 3;
-    f32 size = GetPictureWidth(art, part);
-    f32 one = 1.0f;
-    size = one * size;  // retail keeps the 1.0f multiply (fmuls after the call)
-    DrawRotatedPicture(art, part, -1, x + w / 2.0f, y - h / 2.0f, 0.0f, size, size, icons[view].angle);
+// Draws truck i with its heading; the viewing truck has its own picture. Name unproven.
+inline void TruckDraw::DrawIcon(int i, f32 x, f32 y, f32 scale) {
+    int part = i == self ? 1 : 3;
+    f32 size = scale * GetPictureWidth(art, part);
+    DrawRotatedPicture(art, part, -1, x, y, 0.0f, size, size, icons[i].angle);
 }
 
 void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
@@ -510,9 +510,6 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
     EndTexturedDraw();
     GetCarInfo(view);
     for (int truck = 0; truck < GetHumanPlayerCount(); truck++) {
-        f32 fade;
-        TruckDraw* d;
-        int part;
         bool self = truck == GetViewCar(map->player);
         if (self) {
             continue;
@@ -531,26 +528,14 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
         if (!(PSVECDotProduct(&rel, &rel) < (w / 2.0f) * (w / 2.0f))) {
             continue;
         }
-        fade = Ease(1.0f - PSVECDotProduct(&rel, &rel) / ((w / 2.0f) * (w / 2.0f)));
-        d = map->trucks;
-        {
-            f32 px;
-            f32 py = rel.y + (y - h / 2.0f);
-            px = rel.x + (x + w / 2.0f);
-            if (truck == d->self) {
-                part = 1;
-            } else {
-                part = 3;
-            }
-            f32 size = fade * GetPictureWidth(d->art, part);
-            DrawRotatedPicture(d->art, part, -1, px, py, 0.0f, size, size, d->icons[truck].angle);
-        }
+        f32 fade = Ease(1.0f - PSVECDotProduct(&rel, &rel) / ((w / 2.0f) * (w / 2.0f)));
+        map->Trucks()->DrawIcon(truck, rel.x + (x + w / 2.0f), rel.y + (y - h / 2.0f), fade);
     }
     Vec2 tp;  // Actual final truck-position workspace; writes remain at their original points.
     for (int j = 0; j < sizeof(gTrackMapMarkers) / sizeof(gTrackMapMarkers[0]); j++) {
         DrawPlacedMarker(gTrackMapMarkers[j], &basis, x, y, w, h, radius);
     }
-    map->trucks->DrawSelfIcon(view, x, y, w, h);
+    map->Trucks()->DrawIcon(view, x + w / 2.0f, y - h / 2.0f, 1.0f);
     {
         RaceCarRec* tr = GetRaceCarRec(GetViewCar(map->player));
         m = gStartFinishMarker;
