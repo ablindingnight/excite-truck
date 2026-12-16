@@ -296,7 +296,7 @@ struct ModelFitBoundsNew {
  ModelAxisRangeNew x, y, z;
  inline float RadiusNew() const;
 };
-extern "C" {void GetProjectionParams(float*,float*,float*,float*);
+extern "C" {
 }
 inline float ModelFitBoundsNew::RadiusNew() const {
  float dy = y.Span();

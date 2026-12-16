@@ -186,8 +186,6 @@ static inline int MaskLevel(int n) {
 }
 
 f32 GetTerrainPickDistanceBias(void);
-f32 GetViewportAspect(void);
-f32 GetEffectiveFov(void);
 void ResetGMatGeometry(GMat* t);
 void ResetSetPlacer(SetPlacer* o);
 int BeginGroundBatch(GMat* t, GBatch* out, FanCell* cell, s16 half);

@@ -66,6 +66,13 @@ void BeginWeatherDraw(int tex);
 void DrawTexturedScreenRect(int x0, int y0, int x1, int y1, f32 u0, f32 v0, f32 u1, f32 v1, u32 color);
 void EndWeatherDraw(void);
 
+f32 GetCameraFovAngle(void);
+f32 GetEffectiveFov(void);
+void GetScreenCameraFrame(ValMatrix* m);
+f32 GetViewportAspect(void);
+s32 GetViewportX(void);
+s32 GetViewportY(void);
+
 #ifdef __cplusplus
 }
 #endif

@@ -419,7 +419,6 @@ void BuildVisibleGround(const ValMatrix* f);
 void DrawUIGround(void);
 f32 GetModelRadius(s32 model);
 void ClearTextureRemaps(void);
-f32 GetCameraFovAngle(void);
 }
 
 
