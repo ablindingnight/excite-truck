@@ -1,8 +1,8 @@
 #ifndef GAME_TIMEDKEY_H
 #define GAME_TIMEDKEY_H
 // What the animation keys have in common: the time they stand at (uianime's UiAnimKey, artanim's ArtKey).
-// uianime needs the constructor: its array new passes a real UiAnimKey constructor, which the compiler only makes
-// when a base or member has one. artanim's key fits the same base. Name unproven.
+// This base constructor makes UiAnimKey's implicit constructor nontrivial; array new passes its address.
+// artanim's key fits the same base. Original name and ownership unproven.
 #include "types.h"
 
 struct TimedKey {

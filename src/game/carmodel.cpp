@@ -39,13 +39,9 @@
 #include "game/strcopy.h"
 #include <math.h>
 
-
-
 #include "game/animslot.h"
 #include "game/carbody.h"
 #include "game/mathutil.h"
-
-
 
 // The racer description the model is built for.
 #include "game/carres.h"
@@ -99,11 +95,6 @@ u8 gCarModelUpdateForced;
 CarModel* gPlayerCarModel;  // the player's own car
 
 u8 gAnimateCockpit = 1;      // draw the cockpit
-
-
-
-
-
 
 extern "C" {
 
@@ -540,7 +531,7 @@ void CarModel::PostDraw(void) {
 }
 
 struct P2 {
-    // The target copies these with lfd/stfd, so the class holds a double.
+    // Two floats copied together. The double view is unproven.
     union {
         f64 d;
         struct {
@@ -923,7 +914,7 @@ void InitializeDashboardGauges(CarModel* m, u8* data) {
     ParseGaugeDefinition(&m->fuel, node, m->chassis, "fuel_gauge", 1.0f, 0.0f, &m->car->fuel);
 }
 
-/* Helper name unproven: unused, so MWCC drops it but keeps its strings in .data */
+/* Helper name unproven: unused, so the linker strips its code, while the object keeps its strings in .data */
 static void CarTexName(char* buf, const char* name, int i) {
     SafeSprintf(buf, 64, "white.tex");
     SafeSprintf(buf, 64, "%s%2.2d.tga", name, i);

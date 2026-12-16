@@ -31,7 +31,6 @@ ValVec3 gSkySunPosition;                // sun position
 
 extern "C" {
 
-
 void ClampSunElevation(ValVec3* d) {
     f32 h = sqrt(Sq(d->x) + Sq(d->z));
     f32 up = -d->y;
@@ -80,7 +79,6 @@ void UnloadModelInstance(s32* inst) { UnloadModelHandle(inst); }
 
 void UnloadSky(void) { UnloadModelInstance(&gLoadedSkyModel); }
 
-// Every function matches (2026-11-14 audit); not linked yet - run flipcheck.py before flipping it to Matching.
 void DrawSky(void) {
     if (gCurrentSkyModel != -1) {
         ValMatrix m;

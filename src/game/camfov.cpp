@@ -26,14 +26,11 @@
 #include <math.h>
 #include "game/clamp01.h"
 
-
-
 extern f32 gCamLiftParams[];
 
 extern CamRect gCamRects[4];
 
 extern "C" {
-
 
 // Places the camera at `pos` looking at `target` with `up` as the up hint; nothing changes the frame
 // when the target is too close or straight above/below.
@@ -152,7 +149,6 @@ f32 CalculateCameraFieldOfView(const CamRec* cr) {
     return r;
 }
 
-
 // Returns the view angle; scales *scale so that wider views keep the reference framing.
 f32 CalculateViewAngleScale(const CamRec* p, f32* scale) {
     f32 ref;
@@ -164,14 +160,13 @@ f32 CalculateViewAngleScale(const CamRec* p, f32* scale) {
     return fov;
 }
 
-
 // Shared easing for the camera height and zoom terms.
 #include "game/ease.h"
 
 // Applies the player's event zoom: lowers the eye according to the tracked height,
 // then increases its distance from the target as the zoom eases in.
 
-// Unit01: v mapped from lo..hi and clamped to 0..1 (retail keeps the subtraction of a zero lo).
+// Ramp clamps the tracked height over the first 20 units.
 void ApplyCameraZoomOffsets(s32* cam, f32 lift, f32* pos, f32* target) {
     CamRect* height_tracking = &gCamRects[*cam];
     f32 e = Ease(height_tracking->v[3]);
@@ -285,9 +280,6 @@ void UpdateCameraHeightTracking(CamRec* cr, f32* pos, f32* target) {
 }
 
 int IsCamGroundType(s32 n) { return n <= 8; }
-
-
-
 
 // Extra eye distance by mode (wider on a wide screen).
 static inline f32 BackOffset(int mode, int wide) {
@@ -458,7 +450,6 @@ void UpdateChaseCameraMode(int mode, int prev, CamRec* c) {
 f32 EaseQuadratic(f32 t, f32 a) {
     return (1.0f - a) * t + a * Sq(t);
 }
-
 
 // Updates the chase camera, including its pose and field of view. Mode 4 has a separate
 // trailing-frame path when the view count exceeds four or the TV flag is set.
@@ -690,7 +681,6 @@ void UpdateChaseCameraView(CamRec* c) {
 }
 
 }  // extern "C"
-
 
 // The four view angles are set by the static initialiser in retail (not constant data): 75, 95, 125 and 110 degrees.
 f32 gLowSpeedFov = DegToRad(75.0f);

@@ -33,7 +33,6 @@ struct Glyph {
     f32 v1;     // offset 0x18
 };
 
-
 struct FontEntry {
     GTextFont* font;  // offset 0x0
     char* name;  // offset 0x4
@@ -125,7 +124,6 @@ static inline u16 DecodeUTF8WithLength(const char* text, int& len) {
     return codepoint;
 }
 
-
 static inline void SwapUV(Glyph* glyph) {
 #if !defined(__MWERKS__) && !defined(GAME_FILE_DATA_NEEDS_SWAP)
     return;  // PC: the little-endian file data is already native (see byteswap.h)
@@ -158,7 +156,6 @@ static inline void SwapUV(Glyph* glyph) {
     uv_bytes[14] = t;
 }
 
-
 u32 gDefaultOutlineColor = ARGB(0xFF, 0, 0, 0);
 u32 gTextColor;          // the current text colour
 IngameText gIngameText;   // the in-game text font and count
@@ -175,7 +172,6 @@ extern "C" {
 
 void DrawFormattedTextWithEscapes(const char* text, GTextFont* font, f32 x, f32 y, f32 z, f32 h, f32 scale, f32 xs, f32 spacing);
 void RenderTextWithFormatting(const char* text, GTextFont* font, f32 x, f32 y, f32 z, f32 h, f32 scale, f32 xs, f32 spacing);
-
 
 void DrawGlyphCharacter(GTextFont* font, u16 codepoint, f32 x0, f32 y0, f32 x1, f32 y1, f32 z);
 void CalculateTextAlignmentOffset(const char* text, GTextFont* font, f32* x, f32* y, int align, f32 scale, f32 xs);
@@ -246,9 +242,7 @@ GTextFont* LoadOutlineFont(const char* name) {
     return NULL;
 }
 
-
 }
-
 
 extern "C" {
 
@@ -835,8 +829,6 @@ void DrawTextWithOutlineAndAlignment(const char* text, GTextFont* font, u32 colo
 }
 #pragma pop
 
-
-
 void gTextDraw(const char* text, GTextFont* font, f32 x, f32 y) { DrawTextScaled1(text, font, -1, 9, x, y, 0.0f); }
 
 void DrawTextScaled1(const char* text, GTextFont* font, u32 color, int align, f32 x, f32 y, f32 z) {
@@ -1132,7 +1124,7 @@ void DrawTextFormatted(GTextStyle* style, f32 x, f32 y, const char* fmt, ...) {
     DrawColoredText(buf, style->font, x, y, style->color, style->align, style->scale, 1.0f, style->width_scale);
 }
 
-// Unused (the canvas path was removed): MWCC drops the function and keeps its string.
+// Unused (the canvas path was removed): the linker strips the function, while the object keeps its string.
 static void gTextPrintfIntoCanvas(void) {
     GamePanic("gTextPrintfIntoCanvas: WTF is wrong with you? gxCanvas is so 1997.");
 }

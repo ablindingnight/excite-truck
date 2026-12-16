@@ -15,7 +15,6 @@ extern "C" {
 
 }
 
-
 #include "game/stringlist.h"
 
 #include "game/uitable.h"
@@ -53,8 +52,6 @@ public:
 #include "game/uilists.h"
 #include "game/mathutil.h"
 
-
-
 static inline f32 Snap(f32 v, f32 s) { return s * (f32)(int)(0.5f + v / s); }
 static inline int NearEq(f32 a, f32 b) {
     f32 d = __fabs(a - b);
@@ -63,7 +60,6 @@ static inline int NearEq(f32 a, f32 b) {
     }
     return 0;
 }
-
 
 StringList::StringList(int capacity, int item_length) {
     count = capacity;
@@ -105,7 +101,6 @@ char* StringList::Get(int i, int* flag) const {
     }
     return 0;
 }
-
 
 // Not in the shipped game (stripped by the linker); kept for its string.
 extern "C" void StringListCheck(StringList* list, int i) {
@@ -356,5 +351,5 @@ void IntValue::SetFrac(f32 fraction) { *value = min + (int)(fraction * (f32)(max
 
 IntValue::~IntValue(void) {}
 
-/* Helper name unproven: unused, so MWCC drops it but keeps its string */
+/* Helper name unproven: unused, so the linker strips its code, while the object keeps its string */
 static const char* SubmenuItemName(void) { return "submenu_item"; }

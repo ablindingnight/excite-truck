@@ -61,7 +61,6 @@ extern "C" void fn_80176BA8(void);
 #include <revolution/MTX/vec.h>
 #include "game/mathutil.h"
 
-
 #include "game/worldstate.h"
 #include "game/cartypes.h"
 
@@ -914,7 +913,7 @@ void CreateWheelAnim(void) {
     RegisterAnimObj(new ("wheel") WheelAnim((const char*)&w));
 }
 
-/* Helper names unproven: unused, so MWCC drops them but keeps their strings in .data */
+/* Helper names unproven: unused, so the linker strips their code, while the object keeps their strings in .data */
 static void EwobPlacementFailed(f32 x, f32 z) {
     DebugPrint("world: terrain failure at ewob placement (%0.2f, %0.2f)", x, z);
 }

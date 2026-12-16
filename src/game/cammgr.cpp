@@ -41,7 +41,6 @@
 #include "game/math_types.h"
 #include "game/clamp01.h"
 
-
 #include "game/sound.h"
 #include "game/listener.h"
 
@@ -51,7 +50,6 @@
 #include <math.h>
 
 class CenterLine;
-
 
 // A position on the ideal line: the segment and how far along it.
 #include "game/ilpos.h"
@@ -63,7 +61,6 @@ void BuildFixedCameraFrame(ValMatrix* rec, const IdealPoint* seg, f32 t, f32 k);
 
 extern ValMatrix gTracksideCamFrame;  // trackside camera frames
 extern ValMatrix gFixedCameraFrame;
-
 
 extern "C" {
 void EventUnInstallHandler(EventHandler handler);
@@ -87,12 +84,10 @@ struct ShakeEntry {
 
 extern f32 gMaxFunkyFov;
 
-
 extern f32 gCamShakeMaxX;
 extern f32 gCamShakeMaxY;
 extern s32 gCamShakeMinTime;
 extern s32 gCamShakeMaxTime;
-
 
 extern ShakeEntry gCamShakeTable[];
 extern GameSound* gCameraCheerSound;
@@ -130,7 +125,6 @@ void InitializeShakeEntries(void) {
     }
 }
 
-
 #include "game/ease.h"
 
 void UpdateCamShake(CamShake* s, s32 now, int paused) {
@@ -150,7 +144,6 @@ void UpdateCamShake(CamShake* s, s32 now, int paused) {
     s->x = current_sample->x + s->t * (next_sample->x - current_sample->x);
     s->y = current_sample->y + s->t * (next_sample->y - current_sample->y);
 }
-
 
 // out = from + dir * scale (0x10), lifted by |dir| * rise (0x14).
 void ApplyCamShake(CamShake* s, f32* out, const f32* from, const f32* dir) {
@@ -183,7 +176,6 @@ void ResetFunkyFov(FunkyFov* f) {
 extern f32 gFunkyFovScale;  // funky fov scale
 extern s32 gFunkyFovEaseStart;  // funky fov ease start time
 extern s32 gFunkyFovEaseEnd;  // funky fov ease end time
-
 
 void UpdateFunkyFov(FunkyFov* f, s32 now, int paused, int fresh, f32 fov) {
     if (fresh) {
@@ -224,7 +216,6 @@ void CalculateEasedPosition(FunkyFov* f, f32* out, const f32* from, const f32* d
 }
 
 }  // extern "C"
-
 
 extern "C" {
 
@@ -345,7 +336,6 @@ void UpdateTracksideCamera(CamRec* c, const f32* w, const f32* eye, f32 fov) {
     }
 }
 
-
 void SetSplitScreenView(CamView* p, int idx) {
     int n = GetPhysViewCount();
     int cols = (n > 1) + 1;
@@ -366,7 +356,6 @@ void SetViewClipPlanes(CamView* p) {
     p->nearZ = 3.0f + c * k;
     p->farZ = gCameraFarPlane * (GetPhysViewCount() == 1 ? 1.0f : 0.8f);
 }
-
 
   // ground height
 
@@ -538,7 +527,6 @@ int GetJumpCamBlend(int target, f32* out);
 f32 GetCarRumbleLevel(int car);
 void UpdateCameraMode(CamRec* c, u8* own, int idx);
 void UpdateChaseCameraShake(CamRec* c, int idx);
-
 
 // Blends two camera poses float by float, like the LerpMtx helpers other files have. Name unproven.
 static inline void LerpPose(ValMatrix* out, const ValMatrix* a, const ValMatrix* b, f32 t) {
@@ -720,8 +708,7 @@ void HandleCrashCameraEffect(CamRec* c) {
 
 void ApplyFreeCamPose(CamRec* c) {
     if (c->reset) {
-        // Identity, written through a four-wide view: the compiler leaves this loop for its backend to unroll, which keeps
-        // the stores in source order as retail has them. Identity() itself gives another address form (19 rows off).
+        // Initialize each free-camera row to (1, 0, 0, 0).
         f32 (*m)[4] = (f32 (*)[4])&gFreeCamPose;
         for (int i = 0; i < 3; i++) {
             m[i][0] = 1.0f;
@@ -733,7 +720,6 @@ void ApplyFreeCamPose(CamRec* c) {
     MulPose(&c->pose, &gFreeCamPose, &c->carFrame);
     c->fov = gCameraFov;
 }
-
 
 extern f32 gCamMountBlendTime;  // mount blend time (aim, up, fov)
 extern f32 gCamMountPosBlendTime;  // mount blend time (position)
@@ -783,7 +769,6 @@ struct MountView {
 
 // Fixed mount camera on the ideal line: for the current and the next mount, place both mount points in
 // the line's frame (an average of two samples), then blend from one mount to the other over time.
-
 
 void UpdateIdealLineCamera(CamRec* c) {
     RVec3 m[2][2] = {RVec3(gCamMounts[gCamMountFrom].off[0], gCamMounts[gCamMountFrom].off[1], gCamMounts[gCamMountFrom].off[2]), RVec3(gCamMounts[gCamMountFrom].look[0], gCamMounts[gCamMountFrom].look[1], gCamMounts[gCamMountFrom].look[2]), RVec3(gCamMounts[gCamMountTo].off[0], gCamMounts[gCamMountTo].off[1], gCamMounts[gCamMountTo].off[2]), RVec3(gCamMounts[gCamMountTo].look[0], gCamMounts[gCamMountTo].look[1], gCamMounts[gCamMountTo].look[2])};
@@ -893,7 +878,6 @@ int IsPushShakeCamMode(int mode) {
 
   // drop onto the ground
 
-
 // Builds a fixed camera frame (rows right/up/forward + position) beside the track at path position
 // (seg, t): offset sideways by the segment width, set on the ground, looking `angle` off the track.
 void BuildFixedCameraFrame(ValMatrix* rec, const IdealPoint* seg, f32 t, f32 angle) {
@@ -950,7 +934,6 @@ void UpdateIdealFollower(void) {
     }
     BuildFixedCameraFrame(&gTracksideCamFrame, pos.seg, pos.t, 4.176f);
 }
-
 
 // Hit shake for chase cameras: for half a second after a bump the camera wobbles about all three axes
 // (a sine wave per axis plus jitter), easing out with the time since the hit.
@@ -1262,7 +1245,6 @@ s32 GetCameraMode(int i) { return GetCameraRecord(i)->mode; }
 
 int IsCrashCameraActive(void) { return gCrashCameraActive; }
 
-
 // Starts a camera transition for the camera following `car`.
 void StartCameraTransition(CarBody* car) {
     for (int i = 0; i < 4; i++) {
@@ -1313,7 +1295,6 @@ int HandleCameraZoomEvent(const void* event_data) {
 
 // Folded degree/radian constants (the initialisers are dynamic in the original, so they load these).
 
-
 #include "game/dot.h"
 
 // .sdata2 constants the start-up code reads (0x80563CF4-0x80563D08).
@@ -1337,5 +1318,3 @@ s32 gCamShakeMinTime = 500;
 s32 gCamShakeMaxTime = 1500;
 f32 gCamMountBlendTime = 4.0f;
 f32 gCamMountPosBlendTime = 4.0f;
-
-

@@ -25,13 +25,11 @@ extern "C" {
 int GetWaterLayer(void);
 }
 
-
 u8 gLayerWeightsFixed;        // weights fixed (one layer everywhere)
 s32 gLayerWeightTextureHandles[6];    // weight texture handles
 GXTex* gGroundWeightTextures[6];  // weight textures
 
 extern "C" {
-
 
 s32 LoadWeightTexture(const char* name) { return LoadOptionalTexture(name); }
 
@@ -191,9 +189,7 @@ void NormalizeLayerWeights(u8* w, int layer, int keep) {
     }
 }
 
-// Read all six layer weights at this grid position.
-// This helper form is retained only for the match.
-// Original helper structure and name unconfirmed.
+// Read all six layer weights at this grid position. Name unproven.
 static inline void ReadLayers(u8* cur, short x, short z) {
     for (int i = 0; i < 6; i++) {
         cur[i] = GetLayerWeight(x, z, i);
@@ -201,7 +197,7 @@ static inline void ReadLayers(u8* cur, short x, short z) {
 }
 
 // Stripped helper (name unproven): retail pools 0.0f BEFORE 0.5f, while the ?: rounding below creates 0.5f first.
-// A never-called static function is dropped by the compiler but keeps its constants in creation order (FACTS:
+// A never-called static function is emitted in the object and stripped by the linker; the object keeps its constants in creation order (FACTS:
 // constants/strings of linker-stripped functions; romfont, crashmode PumpWindow).
 static f32 Clamp0(f32 f) { return (f < 0.0f) ? 0.0f : f; }
 

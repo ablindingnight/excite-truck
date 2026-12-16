@@ -77,7 +77,6 @@
 #include "game/cartypes.h"
 #include "game/gamemode.h"
 
-
 template <class O, class P, class V> static inline void CbProbe(O* a, O* b, const P* pos, const V* vel, f32 ka, f32 kb) { a->x = pos->x + vel->x * ka; a->y = pos->y + vel->y * ka; a->z = pos->z + vel->z * ka; b->x = pos->x + vel->x * kb; b->y = pos->y + vel->y * kb; b->z = pos->z + vel->z * kb; }
 
 // Two tuning values set together.
@@ -88,7 +87,6 @@ struct F32Pair {
 
 struct CollShape;
 
-
 struct BodyDesc;
 
 struct RPacket;
@@ -98,7 +96,6 @@ void ResetCarBody(CarBody* car);
 void ScaleSphereGroup(CollShape* group, f32 s);
 CarMesh* LoadCarMesh(const char* name);
 }
-
 
 // The car body's tuning: the live bodies, then the landing, drive and heat (boost) tunables.
 struct LandingTune {
@@ -151,7 +148,6 @@ struct HeatTune {
     }
 };
 
-
 extern "C" {
 void CarDamageEnd(void);
 void SetMassListFlag(s32 car, u8 a);
@@ -183,8 +179,6 @@ u8 gEnableStalling = 1;      // enable stalling
 f32 gCarGlideLiftGain = 1.5f;
 u8 gEnableAirSpin = 1;
 
-
-
 s32 gCarBodyCount;
 s32 lbl_8055E4D4;
 f32 gAirGravityScale;
@@ -195,7 +189,6 @@ u8 gHeatMode;
 u8 gBlinkNonCollidingCars;
 u8 gCarHardLandingEnabled;  // only ever cleared at init: never set on retail, so the hard-landing branch is dead
 u8 gZoneLimiterShown;  // the zone-mode limiter message was shown
-
 
 extern "C" {
 
@@ -221,7 +214,7 @@ void BuildEngineTorqueCurve(EngineCurve* curve, const f32* v) {
     f32 peak = 1.3515152f * v[2];
     f32 hp = 1.3515152f * tq;
     curve->floor = 0.0f;
-    f32 d = curve->falloffStart;  /* values built up in place (form unproven): each half is its own object */
+    f32 d = curve->falloffStart;  /* Span from r0 to the falloff start. */
     d = d - r0;
     f32 a = (hp - peak) / MaxF(Sq(d), 0.00001f);
     // MATCHING-AID (unproven form): unused -2a establishes the TU float-pool order.
@@ -419,10 +412,6 @@ extern "C" {
 // CarBody::Init: copies the descriptor's identity and setup blocks, reads the chassis tuning from
 // "<model>.car/physics.val" (camera, head positions in inches, suspension, speed limiter, gravity boosts),
 // sets up the rigid body, wheels, collision shapes and sub-systems, then resets the body.
-/* Real member body (2026-11-23): the descriptor parameter is used directly, `this` until the chassis node is found, the
-   byte view p after it (numfit: p is numbered after table/chassis), and the name string as (char*)this + 0x234 at each use.
-   The CarDesc view cd of the descriptor is passed to the four (p, desc) calls: those argument moves keep cd's copy alive into
-   scheduling pass 1 as a user of d's entry copy, so d's copy (mr r28,r4) is scheduled before this's (mr r27,r3). */
 /* Helper name unproven (interlude has the same one for ValueNode) */
 static inline s32 GetEnumOr(ValueNode* node, const char* key, const char* names, s32 def) {
     return node->Has(key) ? node->GetEnum(key, names) : def;
@@ -562,7 +551,6 @@ Corner* AllocateCornerFromPool(void);
 }  // extern "C"
 extern "C" {
 
-
 // A point in body space, made relative to the centre of mass.
 static inline RVec3 BodyPoint(const CarBody* car, f32 x, f32 y, f32 z) {
     RVec3 at(x, y, z);
@@ -657,7 +645,6 @@ void fn_801836DC(CarBody* p, CarDesc* desc) {}
 
 }  // extern "C"
 
-
 // A sub-object owned by the body, destroyed through its virtual destructor.
 class CbPart {
 public:
@@ -696,7 +683,6 @@ void CarBody::Reset(void) {
     RigidBody::Reset();
     ResetCarBody(this);
 }
-
 
 extern "C" {
 void SetCarBodyScale(CarBody* car, f32 scale);
@@ -911,8 +897,6 @@ struct CbEvent {
     s32 c;
 };
 
-
-
 static inline void ObRotateRows(RVec3* out, const f32* m, const f32* v) {
     if ((const f32*)out == v) {
         f32 x = Dot3(v[0], m[0], v[1], m[3], v[2], m[6]);
@@ -927,7 +911,6 @@ static inline void ObRotateRows(RVec3* out, const f32* m, const f32* v) {
         out->z = Dot3(v[0], m[2], v[1], m[5], v[2], m[8]);
     }
 }
-
 
 extern "C" {
 void GetCarContactSet(s32 id, ContactSet** c);
@@ -956,9 +939,7 @@ static inline void KickUp(CarBody* car, f32 k) {
 static inline void LiftUp(CarBody* car, f32 k) {
     car->AddForceAt(RVec3(0.0f, k, 0.0f), car->mtx.pos);
 }
-/* Helper name unproven: the roll torque gain (speed ramp times the mass torque) */
-// PROVISIONAL: named roll-blend factor ownership is unproven.
-// Helper name unproven.
+// Current simulation time; helper name unproven.
 static inline f32 PhysicsTime() { return gPhysicsTime; }
 
 // Inline boundary supported by MWCC register allocation: single-value wantP window 435.5..437.5;
@@ -1734,12 +1715,10 @@ void PreStepCarBody(CarBody* car) {
     }
 }
 
-
 }  // extern "C"
 
 void CarBody::PostStep(void) {
     UpdateFlappingParts(this); }
-
 
 extern "C" {
 
@@ -2202,7 +2181,6 @@ void StepCarBodies(void) {
     fn_801BF1B4();
 }
 
-
 // v times the body rotation (rows at 0x3C).
 static inline void SwayRotate(RVec3* out, const RVec3* v, const f32* m) {
     if (out == v) {
@@ -2267,7 +2245,6 @@ void CarBody::PostUpdate(void) {
 }
 
 extern "C" {
-
 
 void UpdateCarDamageModel(CarBody* body, CarDrawState* draw_state);
 void FillCarFlappingParts(CarBody* car, CarDrawState* draw_state);
@@ -2528,7 +2505,6 @@ int CanCarBeDamaged(CarBody* car) {
     return GetGameMode()->CanCarBeDamaged(car->index);
 }
 
-
 void ClearCarStuck(CarBody* car) {
     if (car->stuck) {
         car->stuck = 0;
@@ -2538,8 +2514,6 @@ void ClearCarStuck(CarBody* car) {
 }
 
 // A 3x4 frame: rotation rows, then the position.
-
-
 
 void ResetCarLineFollowers(s32 car, s32 reset, IdealPoint* start);
 void BuildSpringSystem(CarBody* car);
@@ -2665,7 +2639,6 @@ void ApplyCarSetup(CarBody* car) {
     gCarElems[car->index].Fetch(car->index);
     gCarGears[car->index].Fetch(car->index);
 }
-
 
 // Registers the body's tunables (mass, moments, power, geometry, springs, damping, tires) with a tuning menu.
 void AddCarTuningEntries(CarBody* car, TweakVisitor* tune_sink) {
@@ -2899,13 +2872,12 @@ f32 GetTreeHitImpulseScale(CarBody* car) {
 void CarBody::vf58(void) {
     }
 
-
 extern "C" {
 void StartCarWipers(CarBody* car);
 
 // Puts the car back in one piece: restores the saved damage state (the alternate copy when IsReplayPlaying says so),
 // clears the wheels' detached flags and resets the matching cross-link state.
-// Clears a wheel's detached flag and returns its saved load. /* Helper name unproven */
+// Clears a wheel's detached flag and returns its saved radius. /* Helper name unproven */
 static inline f32 CbReattach(CbWheel* w) {
     w->flags &= ~8;
     return w->radius;
@@ -2982,7 +2954,6 @@ static inline void PkCopy(void* dst, const void* src, int n) {
 void SetCarThrottle(CarBody* car, f32 throttle);
 // Kept private until tutorial's TCar view shares CarBody's type.
 void SetCarBrake(CarBody* car, f32 brake);
-
 
 }  // extern "C"
 
@@ -3122,7 +3093,6 @@ s32 CarBody::FillPacket(RPacket* pk_) {
     return 0x44;
 }
 
-
 void CarBody::Notify(const RVec3* v, const RVec3* at, int kind, void* c, void* by) {
     ValMatrix m;
     const ValMatrix* mtx = &m;
@@ -3178,6 +3148,5 @@ void CarBodyModeDraw(void) {}
 
 void CarBody::Update(void) {
     }
-
 
 s32 CarBody::GetPacketSize(const RPacket* pk) { return 0x44; }

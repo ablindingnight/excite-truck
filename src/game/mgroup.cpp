@@ -31,8 +31,6 @@ extern "C" {
 void SetWorldMorphWeight(int region, f32 weight);
 }
 
-
-
 // One terrain region moved by a morph group.
 struct MorphRegion {
     MorphRegion(ValueNode* node, ValueTable* regions) {
@@ -84,7 +82,6 @@ struct MorphGroup {
 };
 
 extern "C" MorphGroup* GetMorphGroup(int i);
-
 
 // Models blended by the states of up to two morph groups.
 struct OmlList {
@@ -227,7 +224,6 @@ void LoadOmlLists(OmlList** head, ValueNode* node, const char* key, int unused) 
     }
 }
 
-
 }  // extern "C"
 
 namespace {
@@ -343,5 +339,3 @@ void DrawMorphGroups(void) {
 }
 
 }  // extern "C"
-
-// Every function matches (2026-11-14 audit); not linked yet - run flipcheck.py before flipping it to Matching.

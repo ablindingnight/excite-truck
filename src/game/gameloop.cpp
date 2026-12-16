@@ -466,7 +466,7 @@ void gameloop_postrace(RaceStandings* res) {
     }
 }
 
-/* Helper name unproven: unused, so MWCC drops the function but keeps its string in .data */
+/* Helper name unproven: unused, so the linker strips the function, while the object keeps its string in .data */
 static const char* InterludeKey(void) { return "interlude_disabled"; }
 
 void DrawActiveGameMode(void) {

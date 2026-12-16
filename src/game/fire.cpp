@@ -52,12 +52,6 @@ void SpawnLargeFireSmoke(const ValVec3* p, const ValVec3* v);
 void SpawnSmallFireSmoke(const ValVec3* p, const ValVec3* v);
 }
 
-
-
-
-
-
-
 #include "game/mat3_inl.h"
 #include "game/eventtype.h"
 #include "game/raceopts.h"
@@ -959,7 +953,6 @@ void GroundFire::Toggle(int car_index, int on) {
     }
 }
 
-
 // The car turned more than 15 degrees from axis a.
 static inline int Turned(const ValVec3* a, const ValVec3* b) { return PSVECDotProduct(a, b) < 0.9659f; }
 
@@ -1071,7 +1064,6 @@ void BoostFireMan::Reset(void) {
         entries[i].active = 0;
     }
 }
-
 
 void BoostFireMan::Update(int car_index, const EfxCar* car, f32 dt, f32 dist) {
     BoostEntry* boost_entry = Entry(car_index);
@@ -1251,7 +1243,6 @@ void ExhaustTorchMan::DrawFace(const TorchEntry* torch_entry, int frame, f32 len
     Vertex(0xC0FFFFFF, 1, corners[3], u1, v1);
 }
 
-/* Helper name unproven: o = a + v * k; the boundary is needed (in place: DrawEdges 100 -> 96.58, DrawFaces -> 99.57) */
 void ExhaustTorchMan::DrawEdges(void) {
     const ValVec3* right = &GetCameraMatrix()->rot.x;
     const ValVec3* up = &GetCameraMatrix()->rot.y;

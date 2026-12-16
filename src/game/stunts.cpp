@@ -53,20 +53,17 @@ extern "C" {
 char* FormatNumberWithCommas(char* buf, int size, u32 value);  // format a score
 void AddAwardIntStat(u32 type, int car, long v);  // stop a rumble effect (awards.cpp)
 void RecordAwardStat(u32 type, int car, f32 v);  // awards.cpp
-// The weak out-of-line copy of NearZero, which retail calls in some trackers while others expand it (the macro
-// below), as (NearZero)(x) so the macro does not expand: an inline NearZero function expands at every call
-// (asmcmp: 11 functions change).
+// Some trackers call the out-of-line NearZero; others use the macro below.
+// Parenthesize (NearZero)(x) to call the function without expanding the macro.
 extern "C++" int NearZero(f32 x);
 int IsCarFinished(int id);
 int IsCarRacing(int id);
 int TutorialAllowsStunts(void);
 }
 
-
 #define NearZero(x) ((f32)__fabs(x) <= __float_epsilon[0])
 // SpinTracker::Rate tests its angle through the float abs inline FAbs (mathutil.h; the call copy gives fabs its own register);
 // the other trackers use the macro above. Exact original spelling unknown.
-
 
 const char* gStuntNames[15] = {
     "air", "nice_landing", "offroad", "drift", "close_call", "turbo_close_call", "high_speed", "360",
@@ -100,7 +97,6 @@ const char* gStuntFinalStatsLabels[15] = {
 
 f32 gStuntScoreScale[8];  // per-car score scale
 static FixedSimpleArray<StuntWatcher*, 8> gStuntWatchers;
-
 
 // One car's stunt meter (game/stuntdisp.h): the tracker array below and every tracker implement it.
 
@@ -320,7 +316,6 @@ public:
 };
 }  // namespace
 
-
 struct Blip {
     void Clear(void) { x8 = 0; }
     u8 pad0[0x8];
@@ -454,7 +449,6 @@ public:
 };
 }  // namespace
 
-
 // A stunt that is counted: close calls, car hits, rings... Each one extends a short window; the count is
 // scored when the window runs out.
 
@@ -523,7 +517,6 @@ public:
 }  // namespace
 
 void Unused2(f32** p);
-
 
 // The out-of-class tracker methods are inline: retail emits them with the in-class ones after FindStuntTypeByName, class by
 // class in member declaration order, and that order is also the order their constants enter .sdata2. The members
@@ -1080,7 +1073,6 @@ public:
 };
 }  // namespace
 
-
 struct CarHit {
     CarHit(void) { timer = 0.0f; }
     bool Active(void) const { return timer > __float_epsilon[0]; }
@@ -1626,8 +1618,6 @@ struct CountSound {
     s32 wasOn;  // offset 0xC
 };
 
-
-
 // All of a car's trackers behind one Meter.
 // The tracker constructors, the CountSound one, Unused2 and the per-tracker setup are inlines. The TrackerArray
 // constructor, which uses them all, is over the 512-unit nested-inline budget (FACTS 2026-11-17 11:16), so inside
@@ -1908,24 +1898,18 @@ public:
 };
 }  // namespace
 
-
-
 extern "C" {
 
 int IsAiCar(int car) { return (u32)gCarBodies[car]->type == 'ACAR'; }
-
 
 Meter* CreateTrackerArray(StuntFactory* hud, int car, f32* hispeed) {
     gStuntScoreScale[car] = 1.0f;
     return new ("arraytracker") TrackerArray(hud, car, hispeed);
 }
 
-
 }  // extern "C"
 
-
 extern "C" {
-
 
 void NotifyAllRacers(s32 type, int car, int rank) {
     int i;
@@ -1959,7 +1943,6 @@ int FindStuntTypeByName(const char* name) {
 }
 
 }  // extern "C"
-
 
 // Pragma unproven: this unit-local nested-inline limit preserves retail's helper calls
 // and reverse first-use emission. All 169 bodies and the source-selected retail DOL match

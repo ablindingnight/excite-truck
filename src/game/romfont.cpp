@@ -11,7 +11,6 @@
 #include <revolution/OS/OSFont.h>
 #include "game/gxcanvas.h"
 
-
 #include "game/unkstatics16.h"
 
 extern "C" {
@@ -178,7 +177,7 @@ void DisplayMessageCentered(const char* msg) {
 }
 
 // The boot screen (date/time stamp, version check and the progressive/interlaced dialog): never called in this
-// build, so the compiler drops it but keeps its strings. Body reconstructed from the strings only.
+// build, so the linker strips its code, while the object keeps its strings. Body reconstructed from the strings only.
 static void BootScreenUnused(const char* name, int a, int b, int t[6], int dtv, int pro) {  /* Helper name unproven */
     DebugPrint("%s %d %d", name, a, b);
     DebugPrint("%d:%d:%d", t[3], t[4], t[5]);

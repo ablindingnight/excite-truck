@@ -2,11 +2,9 @@
 #define GAME_STRCOPY_H
 
 // The game's bounded string copy: copies src into dst up to and including the terminator, but writes at most n
-// bytes; when the limit is hit the last byte written becomes the terminator. Retail has one out-of-line copy (vmem's
-// CopyStringWithLimit(char* dst, const char* src, int n), called from res) and expands it inline in about 40 units; those
-// units used to carry ~40 private copies under invented names (StrCopyN, CopyName, StrNCopy, ...).
-// Helper name unproven. The local copies of dst and n are retail evidence (aids audit 2, 2026-11-16): with them the
-// shared inline is code-identical in 43 of the 47 former call sites; without them in none.
+// bytes; when the limit is hit the last byte written becomes the terminator. Retail has an out-of-line copy in
+// vmem (CopyStringWithLimit, called from res); the shared inline replaces the former private copies.
+// d and left are the working cursor and remaining count. Helper name unproven.
 inline void SafeStrCopy(char* dst, const char* src, int n) {
     char* d = dst;
     int left = n;

@@ -36,7 +36,6 @@
 #include "game/mapcell.h"
 #include "game/floor.h"
 
-
 extern "C" {
 s32 LoadTextureWithLoader(s32 (*load)(const char*), const char* name);
 RVec3* GetLightDirection(void);
@@ -52,7 +51,6 @@ void EndVertexStrips(void);
 void DrawXLObjectFans(void* verts, int nverts, const u16* idx, int n);
 void DrawVertexStrip(void* verts, int nverts, const u16* idx, int n);
 }
-
 
 struct XPoint {
     s16 x;    // offset 0x0
@@ -306,7 +304,6 @@ struct TexEntry {
     Item* head;        // offset 0xC
 };
 
-
 u32 gXlObjTriangleCount;  // triangles drawn
 u32 gXlObjFanCount;  // fans queued
 BlockAllocator<u16*, 4>* gXlObjFanAllocator;
@@ -329,9 +326,7 @@ static inline TexEntry* FindTex(const char* name, int prio) {
     return *d = new ("xlte") TexEntry(name, prio);
 }
 
-
 extern "C" {
-
 
 s32 LoadXLObjTexture(const char* name) { return LoadOptionalTexture(name); }
 
@@ -492,7 +487,6 @@ void FillFanCellItems(s16 size) {
     }
 }
 
-
 int CompareTexEntryPrio(const void* a, const void* b) { return (*(TexEntry**)a)->prio - (*(TexEntry**)b)->prio; }
 
 void InitXLObjects(void) {
@@ -529,7 +523,6 @@ void ShutdownXLObjects(void) {
 }
 
 void ClearXLObjects(void) { gXLObjectCount = 0; }
-
 
 void AddRacingLine(void* line, int idx) {
     Obj* o;
@@ -606,7 +599,6 @@ void XLAddRacingLines(void) {
 
 void RotateV2By90(V2* v);
 
-
 Shadow* AddTreeShadow(ValueNode* node, const V2* pos, f32 scale) {
     Shadow* s = &gTreeShadowList->data[gTreeShadowList->count++];
     FillB(s, node, pos, scale);
@@ -619,8 +611,7 @@ Shadow* AddTreeShadow(ValueNode* node, const V2* pos, f32 scale) {
 }
 
 // Allocate and fill a shadow, then link it into its texture list.
-// This helper form is retained only for the match.
-// Original helper structure and name unconfirmed.
+// This out-of-line operation is also called by ringchal.cpp. Original name unconfirmed.
 Shadow* CreateShadowEntry(ValueNode* node, const ValMatrix* object_frame) {
     Shadow* shadow = &gTreeShadowList->data[gTreeShadowList->count++];
     FillA(shadow, node, object_frame);
@@ -633,7 +624,6 @@ Shadow* CreateShadowEntry(ValueNode* node, const ValMatrix* object_frame) {
 }
 
 #include "game/trigf.h"
-
 
 void AllocTreeShadowList(int n) { gTreeShadowList = new ("treeshdwlst") DynamicSimpleArray<Shadow>(n, "treeshdwlst"); }
 
@@ -855,8 +845,6 @@ void SetDecalTextureName(const char* name, int slot) {
 
 }  // extern "C"
 
-
 namespace {
-
 
 }  // namespace

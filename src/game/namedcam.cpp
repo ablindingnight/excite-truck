@@ -30,7 +30,6 @@
 #include <math.h>
 #include "game/nearzero.h"
 
-
 // A named camera setup ("namedcam" entries in the camera file).
 struct NamedCam {
     NamedCam(void) {}
@@ -63,13 +62,11 @@ struct CamShot {
     s32 kind;        // offset 0x4C
 };
 
-
 static CamShot gNamedCamTransitions[4];
 static NamedCam gLiveNamedCam;
 static NamedCam gNamedCams[48];
 static CamRec gReturnCamRecords[4];
 static ValMatrix gReturnToCarCamFrames[4];
-
 
 NamedCam* gDefaultCam;
 NamedCam* gHouseNamedCam;
@@ -82,7 +79,6 @@ int IsCameraModeAllowed(int mode) {
 }
 
 extern "C" f32 GetCamTransitionProgress(int i);
-
 
 // Starts transition `slot` from pose a to pose b over `dur` (nothing to do when they already match).
 void StartNamedCamTransition(const ValMatrix* from, const ValMatrix* to, int slot, int kind, f32 fovA, f32 fovB, f32 dur) {
@@ -116,8 +112,6 @@ void StartNamedCamTransition(const ValMatrix* from, const ValMatrix* to, int slo
     gNamedCamTransitions[slot].kind = kind;
     gNamedCamTransitions[slot].active = 1;
 }
-
-
 
 // The current pose and field of view of transition `slot`; follows a moving target unless the transition
 // is to a fixed camera (kind 0x22), and ends the transition once it is complete.
@@ -244,9 +238,7 @@ f32 GetCameraPitchOffset(int mode, f32 t);
 
 f32 gNamedCamPitch[4];  // smoothed pitch per slot
 
-
 // Where x lies between a and b (0 at a, 1 at b).
-
 
 // A camera placed relative to the car: position, rotation (axis times angle, in degrees) and field of
 // view (degrees).
@@ -257,7 +249,6 @@ struct CamOffset {
 };
 
 extern const CamOffset kReturnToCarCamOffset;
-
 
 // Takes over player `slot`'s camera and starts a transition from it to the fixed camera beside the car
 // (kReturnToCarCamOffset), keeping the car-relative frame in gReturnToCarCamFrames.
@@ -325,7 +316,6 @@ void StartReturnToCarCam(int slot) {
     StartNamedCamTransition(&src->pose, &rel, slot, 0x22, src->fov, DegToRad(o.fov), 2.0f);
 }
 
-
 f32 GetCamTransitionProgress(int i) {
     if (gNamedCamTransitions[i].active) {
         return (gPhysicsTime - gNamedCamTransitions[i].start) / gNamedCamTransitions[i].dur;
@@ -352,7 +342,6 @@ int ReadNamedCameraBlock(ValueNode* reader) {
     }
     return 1;
 }
-
 
 // Identity pose at the origin with the default fov.
 static inline void ResetCam(NamedCam* camera) {
@@ -490,8 +479,7 @@ void CalculateNamedCameraBlend(CamRec* camera, int slot) {
     camera->fov = fov;
 }
 
-
-/* Helper name unproven: the camera-table writer is unused, so MWCC drops it but keeps its strings. */
+/* Helper name unproven: the camera-table writer is unused, so the linker strips its code, while the object keeps its strings. */
 static void NamedCamWrite(const NamedCam* camera) {
     DebugPrint("table namedcam\r\n");
     DebugPrint("\tname\t%s\r\n", camera->name);

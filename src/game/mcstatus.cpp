@@ -141,7 +141,6 @@ public:
 
 }  // namespace
 
-
 extern "C" {
 }
 
@@ -342,7 +341,7 @@ static inline int RunChoices(MemCardDialogBg* bg, const McDialogCfg* cfg, int& c
 }
 
 #pragma push
-#pragma opt_lifetimes off  /* Pragma unproven: helps but not exact (PRAGMA_AUDIT_2026-11-15) */
+#pragma opt_lifetimes off  /* Unproven. */
 inline int MemCardDialogBg::Run(const McDialogCfg* cfg) {
     int choiceIndex;
     return RunChoices(this, cfg, choiceIndex);

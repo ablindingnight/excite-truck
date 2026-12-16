@@ -42,8 +42,6 @@ extern "C" {
 void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
 }
 
-
-
 // The AI sub-task manager (CreateSubTaskManager, CSubTaskMgr family: destructor at 0x08).
 class DAI {
 public:
@@ -392,7 +390,7 @@ int SortByLapTimeAndRank(const void* pa, const void* pb) {
     ar = a->rank;
     s32 br = b->rank;
     if (aFin && bFin) {
-        // NOTE (form unproven, verdict: legitimate source): named ta/tb set the load order (plain a->finishTime - b->finishTime: 4 rows).
+        // Read both finish times before comparing them.
         f32 ta = a->finishTime;
         f32 tb = b->finishTime;
         if ((f32)__fabs(ta - tb) <= __float_epsilon[0]) {
@@ -613,7 +611,6 @@ void UpdateCarPathData(DeityCar* c) {
 
 }  // extern "C"
 
-
 extern "C" {
 u32 GetAbsoluteIlpos(LineFollower* f, const ILPos* p);
 f32 CalculateRankDifference(int a, int b);
@@ -753,7 +750,6 @@ DeityCar::DeityCar(void) {
     line = 0;
 }
 
-
 extern "C" {
 
 void FreeDeity(void) {
@@ -790,7 +786,6 @@ static inline void ReleaseCar(DeityCar* c) {
     SetCarLink(c->car, 2);
     EnableAwardsForCar(c->index);
 }
-
 
 void ProcessGreenFlagActivation(void) {
     ApplyPendingCameraOffsets();
@@ -868,12 +863,10 @@ int CompareCarQualities(const s32* pa, const s32* pb) {
 
 }  // extern "C"
 
-
 extern "C" {
 f32 GetArenaIntroTime(void);
 f32 GetAiQualifyValue(s32 car);  // AI qualifying time
 int CompareCarQualities(const s32* pa, const s32* pb);
-
 
 // Race start: the intro timer (short in test mode), cleared race counters, every car on its line, and the
 // starting order from the qualifying times.
@@ -1054,7 +1047,6 @@ int IsCarFinished(int i) { return gDeityProxyList[i].finished; }
 int GetCarIdByPlace(int place) { return gCarsByPlace[place]; }
 
 u32 GetDeityCarLap(int i) { return gDeityProxyList[i].State()->lap; }
-
 
 /* Helper name unproven */
 #pragma push

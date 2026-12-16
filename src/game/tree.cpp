@@ -50,7 +50,6 @@ void UpdateTreeShakeAnimations(f32 time);
 int AreTreesEnabled(void);
 }
 
-
 extern "C" {
 s32 LoadTextureWithLoader(s32 (*load)(const char*), const char* name);
 ValueTable* LoadTableWithLoader(ValueTable* (*loader)(const char*), const char* name);
@@ -254,8 +253,6 @@ static inline void MulVec(ValVec3* out, const ValMatrix* mtx, const RVec3* v) {
 }
 
 extern "C" {
-
-
 
 void TransformTreeMatrix(ValMatrix* src, ValMatrix* dst, RVec3* normal, const TRot* placement, const TreeType* tree_type) {
     src->pos.x = placement->x;
@@ -572,7 +569,7 @@ static inline void Settle(TreeRec* tr) {
 
 /* Helper name unproven */
 static inline void DrawTreeType(int i) {
-    // NOTE (form unproven, verdict: legitimate source): one declaration list in this order (the type pointer t in the middle) gives the saved registers;
+    // NOTE (form unproven, verdict: legitimate source): this declaration sequence (the type pointer t in the middle) gives the saved registers;
     // t is a local of the helper, not its parameter.
     SimpleArray<TreeRec>* list;
     SimpleArray<TCell>* frames;

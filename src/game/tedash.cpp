@@ -130,7 +130,6 @@ void TerrainExcavateEnd(void);
 void TerrainExcavateCell(s32 v, f32 x, f32 z);
 int PickTerrainAtScreen(V3* out, int a, int b, void* cam, s32 x, s32 y);
 
-
 void DrawPlayerDashRows(int a);
 void FlushDashDrawing(void);
 void __register_global_object(void* obj, void* dtor, void* chain);
@@ -988,7 +987,7 @@ void ScaleCursorTo640x480(CursorState* cursor) {
 }
 
 #pragma push
-#pragma opt_strength_reduction off  /* Pragma unproven: helps but not exact (PRAGMA_AUDIT_2026-11-15) */
+#pragma opt_strength_reduction off  /* Unproven. */
 // PROVISIONAL: worker/input shape, next-column return, destination byte view, first-use immutable pointer, and local ownership/order are inferred.
 struct BrushNextColumn { u32 value; };
 static inline BrushNextColumn NextBrushColumn(u32 x) { BrushNextColumn v = { x + 1 }; return v; }

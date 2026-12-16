@@ -14,8 +14,6 @@
 #include "game/sound.h"
 #include "game/menustate.h"
 
-
-
 #include "game/slideritem.h"
 
 // The slider range lives in the item's two int argument words: the float bits are copied as ints (the target
@@ -272,5 +270,5 @@ void SoundOptions::Changed(int item, void* value) {
     }
 }
 
-/* Helper name unproven: unused, so MWCC drops it but keeps its string */
+/* Helper name unproven: unused, so the linker strips its code, while the object keeps its string */
 static const char* OpSoundLayout(void) { return "opsound.lyt"; }

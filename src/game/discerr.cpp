@@ -177,7 +177,7 @@ void SetupSystemCallbacks(void) {
     OSSetPowerCallback((OSStateCallback)ReportPowerButtonPress);
 }
 
-// The disc-error reset request: never called in this build (the compiler drops it but keeps its string).
+// The disc-error reset request: never called in this build (the linker strips its code, while the object keeps its string).
 static void QueueReset(void) {  /* Helper name unproven */
     OSReport((const char*)("drQueueReset!"));
 }

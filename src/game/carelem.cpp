@@ -7,7 +7,6 @@
 #include "game/carbody.h"
 #include "game/mathutil.h"
 
-
 extern "C" {
 }
 
@@ -49,8 +48,7 @@ void CarElem::Fetch(int car) {
 void CarElem::Clear(int car) { engine_torque = 0.0f; }
 
 // Evaluates the element curve at x (two quadratic pieces) scaled by k.
-// This helper form is retained only for the match.
-// Original helper structure and name unconfirmed.
+// Name unproven.
 inline void CarElem::ApplyCurve(f32 x, f32 k) {
     f32 t;
     if (x > curve.peak) {
