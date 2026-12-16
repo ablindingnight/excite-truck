@@ -170,7 +170,7 @@ inline void UpdateSphereCenter(CollShape* shape, const RVec3* center) {
     sphere->center.y = center->y;
     sphere->center.z = center->z;
     if (sphere->owner) {
-        AddCollVolumeOffset((u8*)sphere->owner, &sphere->center);
+        AddCollVolumeOffset(sphere->owner, &sphere->center);
     }
 }
 

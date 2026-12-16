@@ -15,7 +15,7 @@ class CollVolume;
 class PSys;
 
 extern "C" {
-void AddCollVolumeOffset(u8* owner, RVec3* position);  // adds the owner's offset (CollVolume 0x30) to a centre (sphcoll)
+void AddCollVolumeOffset(CollVolume* owner, RVec3* position);  // adds the owner's offset (CollVolume 0x30) to a centre (sphcoll)
 double sqrt(double x);
 }
 
@@ -45,7 +45,7 @@ public:
         center.y = c.y;
         center.z = c.z;
         if (owner) {
-            AddCollVolumeOffset((u8*)owner, &center);
+            AddCollVolumeOffset(owner, &center);
         }
     }
     virtual void UpdatePosition(void);

@@ -1914,10 +1914,10 @@ SphereShape::SphereShape(u32 a, u32 swap) : CollShape(a, swap) {
     this->water_height = 0.0f;
 }
 
-void AddCollVolumeOffset(u8* owner, RVec3* position) {
-    position->x += ((CollVolume*)owner)->offset.x;
-    position->y += ((CollVolume*)owner)->offset.y;
-    position->z += ((CollVolume*)owner)->offset.z;
+void AddCollVolumeOffset(CollVolume* owner, RVec3* position) {
+    position->x += owner->offset.x;
+    position->y += owner->offset.y;
+    position->z += owner->offset.z;
 }
 
 // World centre = frame * local centre.
@@ -2058,7 +2058,7 @@ void AttachedSphereShape::UpdatePosition(void) {
     t.x += this->attachment_offset_x;
     this->center.Set(t.x, t.y, t.z);
     if (this->owner) {
-        AddCollVolumeOffset((u8*)this->owner, &this->center);
+        AddCollVolumeOffset(this->owner, &this->center);
     }
     SphereShape::UpdatePosition();
 }
