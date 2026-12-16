@@ -201,9 +201,9 @@ extern "C" {
 
 // CarElem::ApplyCurve/Torque consumes this actual threshold/rate pair
 // as rate * max(0, rpm - threshold). Original name/API boundary unproven.
-static inline void SetEngineFalloffRamp(EngineCurve* curve, f32 start, f32 gradient) {
-    curve->falloffStart = start;
-    curve->falloffRate = gradient;
+inline void EngineCurve::SetFalloff(f32 start, f32 gradient) {
+    falloffStart = start;
+    falloffRate = gradient;
 }
 
 // Builds the engine torque curve from v = {hp, hp rpm, peak torque, torque rpm, redline rpm, idle torque}: a
@@ -229,7 +229,7 @@ void BuildEngineTorqueCurve(EngineCurve* curve, const f32* v) {
     // the -2.0f pool entry remains before 8000 and 0.3. Natural source origin stays OPEN.
     f32 slope = -2.0f * a;
     // Preserve the ramp threshold while setting its normalized falloff rate.
-    SetEngineFalloffRamp(curve, curve->falloffStart, hp / 8000.0f);
+    curve->SetFalloff(curve->falloffStart, hp / 8000.0f);
     f32 con = a * Sq(r0);
     f32 low = 0.3f * v[2];
     f32 peak2 = 1.3515152f * v[2];
