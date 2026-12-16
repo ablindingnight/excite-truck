@@ -51,6 +51,8 @@ void SaveRoadOpacityTga(void) {
     }
 }
 
+#pragma push
+#pragma opt_propagation off  /* Was a flag for the whole file; only this function needs it. Exact with it, original spelling unproven. */
 void SetRoadOpacityPixel(int x, int z, u32 opacity) {
     if (gRoadOpacityImage) {
         u32 c = ARGB(opacity, opacity, opacity, opacity);
@@ -62,5 +64,6 @@ void SetRoadOpacityPixel(int x, int z, u32 opacity) {
         SetTexturePixelI4(GetGxTexture(gRoadOpacityTexture), px, pz, c);
     }
 }
+#pragma pop
 
 }  // extern "C"

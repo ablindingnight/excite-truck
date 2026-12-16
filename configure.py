@@ -1250,7 +1250,7 @@ config.libs.append(
             Object(Matching, "game/carlights.cpp"),
             Object(Matching, "game/stub12.cpp"),
             Object(Matching, "game/flipbook.cpp"),
-            Object(Matching, "game/roadopac.cpp", extra_cflags=["-opt nopropagation"]),
+            Object(Matching, "game/roadopac.cpp"),
             Object(Matching, "game/treehit.cpp"),
             Object(Matching, "game/tree.cpp"),
             Object(Matching, "game/fxseq.cpp"),
