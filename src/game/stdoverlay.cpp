@@ -65,7 +65,7 @@ public:
 struct HeatState {
     f32 start;  // offset 0x0
     f32 level;  // offset 0x4
-    f32 rate;   // offset 0x8
+    f32 engine_heat;   // offset 0x8
 };
 
 class OverheatOverlay : public Overlay {
@@ -291,7 +291,7 @@ inline void OverheatOverlay::Draw(int player, int unused) {
     } else {
         s->level = s->level - 2.0f * 0.016683351f;
     }
-    s->rate = truck->engineHeat;  // heat rate
+    s->engine_heat = truck->engineHeat;  // heat rate
     layout = GetLayout();
     if (layout) {
         if (s->level > 0.01f) {
@@ -310,7 +310,7 @@ inline void OverheatOverlay::Draw(int player, int unused) {
                 DrawTextElementf(&item, "%s", GetLocalizedString("RaceOverlay:OVERHEAT"));
                 SetDefaultOutlineColor();
             }
-        } else if (s->rate > 0.66f) {
+        } else if (s->engine_heat > 0.66f) {
             text_elem = layout->Find("overheat_warn");
             if (text_elem) {
                 warn = *text_elem;
@@ -325,7 +325,7 @@ inline void OverheatOverlay::Reset(void) {
     for (int i = 0; i < sizeof(state) / sizeof(state[0]); i++) {
         state[i].start = -999.0f;
         state[i].level = 0.0f;
-        state[i].rate = 0.0f;
+        state[i].engine_heat = 0.0f;
     }
 }
 

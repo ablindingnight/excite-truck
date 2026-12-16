@@ -312,14 +312,14 @@ void CarSound::Update() {
     }
 
     if (airSound != 0) {
-        float speed;
+        float air_time;
         float ground;
         float mag;
         float inv;
-        speed = vehicle->airTime;
-        if (speed > 0.25f) {
+        air_time = vehicle->airTime;
+        if (air_time > 0.25f) {
             float a = LerpRange(Mph(40.0f), Mph(100.0f), 0.0f, 1.0f, vehicle->speed);
-            float b = LerpRange(0.25f, 3.0f, 0.0f, 1.0f, speed);
+            float b = LerpRange(0.25f, 3.0f, 0.0f, 1.0f, air_time);
             airSound->SetVolume(b * a);
             airSound->PlayLoop();
         } else {
@@ -335,13 +335,13 @@ void CarSound::Update() {
         dir.z *= inv;
         single = GetPhysViewCount() == 1;
         boosting = 0;
-        if (!IsChalListOpen() && single && vehicle->mtx.pos.y - ground > 75.0f && speed > 1.35f &&
+        if (!IsChalListOpen() && single && vehicle->mtx.pos.y - ground > 75.0f && air_time > 1.35f &&
             dir.y > -0.3f && (!HasTrackMusic() || HasNoTrackMusic())) {
             boosting = 1;
         }
         if (boosting) {
-            SetRaceMusicFadeTarget(LerpRange(2.2f, 3.0f, 1.0f, 0.2f, speed));
-        } else if (speed < 0.25f) {
+            SetRaceMusicFadeTarget(LerpRange(2.2f, 3.0f, 1.0f, 0.2f, air_time));
+        } else if (air_time < 0.25f) {
             SetRaceMusicFadeTarget(1.0f);
         }
     }

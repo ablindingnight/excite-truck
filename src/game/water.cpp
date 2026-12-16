@@ -706,9 +706,9 @@ void WaterSystem::Draw(void) {
     WVert* verts = GroundAllocDrawData(0x6000);
     f32 vx = (f32)GetViewportX();
     f32 vy = (f32)GetViewportY();
-    f32 vw = WaterCoordinate(GetViewportHeight());
-    f32 vh = GetViewportWidth();
-    f32 k = 640.0f / (vh * env->Scale());
+    f32 viewport_height = WaterCoordinate(GetViewportHeight());
+    f32 viewport_width = GetViewportWidth();
+    f32 k = 640.0f / (viewport_width * env->Scale());
     PVec fwd;
     if (FAbs(cam.rot.z.y) < 0.99f) {
         fwd = cam.rot.z;
@@ -767,9 +767,9 @@ void WaterSystem::Draw(void) {
             // The viewport centring offsets are written inline here (the compiler hoists them; their constants are
             // created in the loop, which the target's colouring order needs).
             f32 su = s.x - vx;
-            v->u = (su + 0.5f * (640.0f - vh)) / 640.0f;
+            v->u = (su + 0.5f * (640.0f - viewport_width)) / 640.0f;
             f32 sv = s.y - vy;
-            v->v = (sv + 0.5f * (480.0f - vw)) / 480.0f;
+            v->v = (sv + 0.5f * (480.0f - viewport_height)) / 480.0f;
             v->u = 0.5f + (v->u - 0.5f) * k;
             v->v = 0.5f + 0.75f * ((v->v - 0.5f) * k);
         }

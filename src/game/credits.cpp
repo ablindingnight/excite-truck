@@ -100,7 +100,7 @@ struct CreditVelocityArrayObservedNew {f32 values[2];};
 struct CreditGlyphFields {
     ValPoint position;CreditVelocityArrayObservedNew velocity;f32 angle,angularVelocity,remaining;u32 glyph;
 };
-struct CreditFontGroupFields {CreditFontGroupFields(const CreditTextDescFields&);~CreditFontGroupFields();void Spawn(const ValPoint&);CreditTextDescFields desc;gArtSet* resource;DynamicSimpleArray<CreditGlyphFields> glyphs;f32 inverseX,inverseY,inverseZ,elapsed;};
+struct CreditFontGroupFields {CreditFontGroupFields(const CreditTextDescFields&);~CreditFontGroupFields();void Spawn(const ValPoint&);CreditTextDescFields desc;gArtSet* resource;DynamicSimpleArray<CreditGlyphFields> glyphs;f32 inverse_lifetime,lifetime_alpha_scale,inverse_fade_time,elapsed;};
 // The credits' menu states: menu items of type 5 point at one. MWCC emits their vtables in REVERSE declaration
 // order, so they are declared here in the reverse of their .data order (lbl_803464F8 QuitHotkey, KeyEnabler,
 // ExtraDelay, FireText, background, lbl_803466D8 fade), followed by the zero-filled space of this unit's
@@ -139,7 +139,7 @@ public:
     virtual void Draw(void);
     void Set(void* f, const char* src_text, f32 delay);
 
-    void* font;      // offset 0x18
+    void* style_id;      // offset 0x18
     char text[150];  // offset 0x1C
     int length;      // offset 0xB4
     f32 offset;      // offset 0xB8: seconds before typing starts
@@ -188,9 +188,9 @@ extern CreditTextDescFields gCreditsSmoke;
 
 }
 inline CreditFontGroupFields::CreditFontGroupFields(const CreditTextDescFields& d):desc(d),resource(gArtGet(desc.resource)),glyphs(d.capacity){
-    inverseX=(1.0f)/MaxF((0.001f),desc.lifetime);
-    inverseY=(255.0f)/MaxF((0.001f),desc.lifetime);
-    inverseZ=(1.0f)/MaxF((0.001f),desc.fadeTime);
+    inverse_lifetime=(1.0f)/MaxF((0.001f),desc.lifetime);
+    lifetime_alpha_scale=(255.0f)/MaxF((0.001f),desc.lifetime);
+    inverse_fade_time=(1.0f)/MaxF((0.001f),desc.fadeTime);
     glyphs.Clear();elapsed=(0.0f);
 }
 extern "C" {
@@ -218,7 +218,7 @@ static inline void CreditUpdateGroup(CreditFontGroupFields* self,f32 delta) {
         }
     }
 }
-static inline f32 CreditDrawScaleObservedNew(const CreditFontGroupFields* self,const CreditGlyphFields* glyph){return self->desc.size+self->desc.sizeDelta*((1.0f)-glyph->remaining*self->inverseX);}
+static inline f32 CreditDrawScaleObservedNew(const CreditFontGroupFields* self,const CreditGlyphFields* glyph){return self->desc.size+self->desc.sizeDelta*((1.0f)-glyph->remaining*self->inverse_lifetime);}
 static inline void CreditDrawGroup(CreditFontGroupFields* self) {f32 lowerFadeBound;int index=0;
 
   
@@ -226,14 +226,14 @@ static inline void CreditDrawGroup(CreditFontGroupFields* self) {f32 lowerFadeBo
   {
     CreditGlyphFields *glyph = self->glyphs.At(index);
 
-    f32 fade = self->inverseZ * (self->desc.lifetime - glyph->remaining);
+    f32 fade = self->inverse_fade_time * (self->desc.lifetime - glyph->remaining);
     f32 upperFadeBound = 1.0f;
     if (upperFadeBound < fade)
     {
       fade = 1.0f;
     }
     lowerFadeBound=0.0f;fade = (fade > lowerFadeBound) ? fade : 0.0f;
-    int opacity = (int) (fade * (glyph->remaining * self->inverseY));
+    int opacity = (int) (fade * (glyph->remaining * self->lifetime_alpha_scale));
     opacity = (opacity > 0) ? (opacity) : (0);
     opacity = (opacity < 255) ? (opacity) : (255);
     f32 scale = CreditDrawScaleObservedNew(self, glyph);
@@ -253,14 +253,14 @@ static inline void CreditDrawFireGroupObservedNew(CreditFontGroupFields* self) {
   {
     CreditGlyphFields *glyph = self->glyphs.At(index);
 
-    f32 fade = self->inverseZ * (self->desc.lifetime - glyph->remaining);
+    f32 fade = self->inverse_fade_time * (self->desc.lifetime - glyph->remaining);
     f32 upperFadeBound = 1.0f;
     if (upperFadeBound < fade)
     {
       fade = 1.0f;
     }
     fade = (fade > 0.0f) ? (fade) : (0.0f);
-    int opacity = (int) (fade * (glyph->remaining * self->inverseY));
+    int opacity = (int) (fade * (glyph->remaining * self->lifetime_alpha_scale));
     opacity = (opacity > 0) ? (opacity) : (0);
     opacity = (opacity < 255) ? (opacity) : (255);
     f32 scale = CreditDrawScaleObservedNew(self, glyph);
@@ -448,12 +448,12 @@ void CreditBackgroundFields::Draw(void) {
 }
 
 CreditsFireText::CreditsFireText(void) {
-    font=0;
+    style_id=0;
     text[0]=0;length=0;offset=(0.0f);
 }
 
 void CreditsFireText::Set(void* f,const char* src_text,f32 delay) {
-    font=f;int n=150;char* dst=text;
+    style_id=f;int n=150;char* dst=text;
     while((*dst++=*src_text++)!=0) {if(--n<=0){dst[-1]=0;break;}}
     length=strlen(text);offset=delay;
 }
@@ -464,20 +464,20 @@ void CreditsFireText::Draw(void) {
     if(elapsed<offset)return; {
         f32 progress=30.0f*(elapsed-offset);
         CreditTextBoundsNew full;
-        CalculateTextBounds(font,text,(f32)x,(f32)y,&full.left,&full.top,&full.right,&full.bottom);
+        CalculateTextBounds(style_id,text,(f32)x,(f32)y,&full.left,&full.top,&full.right,&full.bottom);
         int cutoff=(int)progress;
         bool complete=cutoff>length;
         if(complete)cutoff=length;
         else ResetCreditsPageHoldTime();
         char savedByte=text[cutoff];text[cutoff]=0;int saved=savedByte;
         CreditTextBoundsNew partial;
-        CalculateTextBounds(font,text,(f32)x,(f32)y,&partial.left,&partial.top,&partial.right,&partial.bottom);
+        CalculateTextBounds(style_id,text,(f32)x,(f32)y,&partial.left,&partial.top,&partial.right,&partial.bottom);
         f32 delta=(full.right-full.left)-(partial.right-partial.left);
         f32 drawX=(f32)x;
-        u32 flags=GetUIStyleFlags(font);
+        u32 flags=GetUIStyleFlags(style_id);
         if(flags&2)drawX-=delta;
         else if(flags&4)drawX-=(0.5f)*delta;
-        DrawStyledLabel(font,drawX,(f32)y,(0.0f),full.right-full.left,full.bottom-full.top,(1.0f),text,0,0);
+        DrawStyledLabel(style_id,drawX,(f32)y,(0.0f),full.right-full.left,full.bottom-full.top,(1.0f),text,0,0);
         text[cutoff]=saved;
         if(!complete) {
             f32 fraction=progress-(f32)cutoff;

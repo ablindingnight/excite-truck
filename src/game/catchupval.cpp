@@ -25,14 +25,14 @@ f32 CalculateRankDifference(int a, int b);
 struct Catchup {
     f32 begin;    // offset 0x0
     f32 effect;   // offset 0x4
-    f32 speed;    // offset 0x8
+    f32 speed_factor;    // offset 0x8
     f32 compare;  // offset 0xC
 };
 
 struct CatchupState {
     f32 dist;   // offset 0x0
     u8 active;  // offset 0x4
-    f32 speed;  // offset 0x8
+    f32 speed_factor;  // offset 0x8
     s32 car;    // offset 0xC
 };
 
@@ -58,7 +58,7 @@ void LoadCatchupValues(Catchup* tbl, s32 n) {
                 if (!strcasecmp(names[j], name)) {
                     out->begin = node->GetFloat("begin_t");
                     out->effect = node->GetFloat("effect_t");
-                    out->speed = node->GetFloat("speed_factor");
+                    out->speed_factor = node->GetFloat("speed_factor");
                     out->compare = n * node->GetFloat("compare_car_pct");
                 }
             }
@@ -74,8 +74,8 @@ int GetCatchupDistance(f32* dist);
 void UpdateCatchupValue(void) {
     f32 dist;
     gCatchupState.active = 0;
-    int leader = GetPlayerCarIndex(0);
-    if (leader >= 0) {
+    int player_car_index = GetPlayerCarIndex(0);
+    if (player_car_index >= 0) {
         DState* found;
         int k;
         int i;
@@ -89,8 +89,8 @@ void UpdateCatchupValue(void) {
                 break;
             }
         }
-        if (found && GetDeityCar(leader)->State()->place > found->place) {
-            f32 d = CalculateRankDifference(leader, id);
+        if (found && GetDeityCar(player_car_index)->State()->place > found->place) {
+            f32 d = CalculateRankDifference(player_car_index, id);
             gCatchupState.dist = d;
             gCatchupState.car = id;
             gCatchupState.active = gCatchupState.dist < 1000.0f;
@@ -98,9 +98,9 @@ void UpdateCatchupValue(void) {
     }
     if (GetCatchupDistance(&dist)) {
         f32 t = (dist - gCatchupSettings.begin) / ((gCatchupSettings.begin + gCatchupSettings.effect) - gCatchupSettings.begin);
-        gCatchupState.speed = LerpClamped(1.0f, gCatchupSettings.speed, t);
+        gCatchupState.speed_factor = LerpClamped(1.0f, gCatchupSettings.speed_factor, t);
     } else {
-        gCatchupState.speed = 1.0f;
+        gCatchupState.speed_factor = 1.0f;
     }
 }
 
@@ -124,11 +124,11 @@ void CalculateCatchupValues(s32 n) {
     int cnt = Round(gCatchupSettings.compare);
     cnt = cnt > 1 ? cnt : 1;
     gCatchupPlaceFromLast = cnt < n - 1 ? cnt : n - 1;
-    gCatchupSettings.speed = gCatchupSettings.speed < 1.0f ? gCatchupSettings.speed : 1.0f;
+    gCatchupSettings.speed_factor = gCatchupSettings.speed_factor < 1.0f ? gCatchupSettings.speed_factor : 1.0f;
 }
 
 void ResetCatchupState(void) {
-    gCatchupState.speed = 1.0f;
+    gCatchupState.speed_factor = 1.0f;
     gCatchupFrameCounter = 0;
     gCatchupState.active = 0;
 }
