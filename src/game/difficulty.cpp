@@ -146,9 +146,12 @@ void InitializeDifficulty(void) {
 
 int GetDifficultyLevel(void) { return gCurrentDifficulty->level; }
 
+#pragma push
+#pragma opt_common_subs off  /* Was a flag for the whole file; only these two getters need it. Exact with it, original spelling unproven. */
 f32 GetDifficultyFloat(const char* key) { return atof(gCurrentDifficulty->Get(key)); }
 
 const char* GetDifficultyTuningString(const char* key) { return gCurrentDifficulty->Get(key); }
+#pragma pop
 
 int GetDifficultyTuningBool(const char* key) {
     const char* text = gCurrentDifficulty->Get(key);

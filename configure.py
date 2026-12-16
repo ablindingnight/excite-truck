@@ -1145,7 +1145,7 @@ config.libs.append(
             Object(Matching, "game/cenvmap.cpp"),
             Object(Matching, "game/terrpick.cpp"),
             Object(Matching, "game/tunedash.cpp"),
-            Object(Matching, "game/difficulty.cpp", extra_cflags=["-opt nocse"]),
+            Object(Matching, "game/difficulty.cpp"),
             Object(Matching, "game/splitscr.cpp"),
             Object(Matching, "game/sound.cpp"),
             Object(Matching, "game/soundmgr.cpp"),
