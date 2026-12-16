@@ -11,6 +11,7 @@
 #include "game/moduletag.h"
 #include "game/sound.h"
 #include "game/weather.h"
+#include "game/statepacket.h"
 #include "game/mathutil.h"
 
 // Restarts a playing sound, else plays it.
@@ -24,21 +25,6 @@ struct WeatherState {
     GameSound* rain;    // offset 0x14
     GameSound* thunder; // offset 0x18
 };
-
-struct WeatherPlayer {
-    u8 pad0[0xD4];
-    f32 flashA;  // offset 0xD4
-    f32 flashB;  // offset 0xD8
-    f32 angle;   // offset 0xDC
-};
-
-struct WeatherRace {
-    u8 pad0[4];
-    WeatherPlayer players[4];  // offset 0x4 (stride 0xE0)
-    u8 pad384[0x394 - 0x384];
-    s32 numPlayers;  // offset 0x394
-};
-
 
 #define NearZero(x) (FAbs(x) <= __float_epsilon[0])
 
@@ -85,7 +71,6 @@ void InitializeWeatherSettings(void) {
     gWeatherLoaded = 1;
 }
 
-
 void UpdateWeatherLightning(void) {
     WeatherState* w = &gWeatherStateData;
     f32 now = gPhysicsTime;
@@ -128,7 +113,6 @@ void ClearWeatherLoaded(void) { gWeatherLoaded = 0; }
 
 void InvalidateWeatherSettings(void) { gWeatherLoaded = 0; }
 
-
 void InitializeWeatherSounds(void) {
     if (GetWeatherDef()->precip == 1) {
         gWeatherStateData.rain = CreateSound2D("rain.sfx", 2);
@@ -163,9 +147,9 @@ void UpdateWeatherEffects(void) {
     }
 }
 
-void SetPlayerLightning(WeatherRace* race) {
-    for (int i = 0; i < race->numPlayers; i++) {
-        WeatherPlayer* player = &race->players[i];
+void SetPlayerLightning(StatePacket* race) {
+    for (int i = 0; i < race->nViews; i++) {
+        CarStateOut* player = &race->cars[i];
         switch (gWeatherStateData.lightning) {
         case 2:
             player->flashA = 0.25f * gWeatherStateData.flash;
