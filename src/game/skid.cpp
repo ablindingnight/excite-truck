@@ -34,6 +34,10 @@ struct SkidStrip {
 };
 
 struct SkidType {
+    void Append(int idx, EfxCar* car, EfxWheel* w);
+    void Update(int idx, EfxCar* car, EfxWheel* w);
+    void Start(int idx, EfxCar* car, EfxWheel* w);
+
     s32 tex;            // offset 0x0
     f32 bias;           // offset 0x4
     f32 slope;          // offset 0x8
@@ -285,34 +289,34 @@ static inline void FillPoint(SkidPt* point, const EfxCar* car, const EfxWheel* w
 
 // Inline boundary supported by MWCC register allocation: pasted plainly, s is numbered first (38 rows off);
 // retail needs it created where &t->strips[idx] is computed (colwhy window scan). Original helper structure and name unconfirmed.
-static inline void Append_hm(SkidType* t, int idx, EfxCar* car, EfxWheel* w) {
+inline void SkidType::Append(int idx, EfxCar* car, EfxWheel* w) {
     SkidStrip* s;
     SkidPt* p;
-    s = &t->strips[idx];
+    s = &strips[idx];
     p = &s->pts[s->n];
-    FillPoint(p, car, w, t);
+    FillPoint(p, car, w, this);
     p->on = 1;
     s->n++;
-    t->total++;
+    total++;
 }
 
 // Inline boundary supported by MWCC stack allocation: pasted plainly, only the two FillPoint side vectors swap
 // stack slots (14 words, sp+20/sp+32); retail's order needs this call one inline level deep (Codex D stack replay).
 // Original helper structure and name unconfirmed.
-static inline void Update_hm(SkidType* t, int idx, EfxCar* car, EfxWheel* w) {
+inline void SkidType::Update(int idx, EfxCar* car, EfxWheel* w) {
     SkidStrip* s;
     SkidPt* p;
-    s = &t->strips[idx];
+    s = &strips[idx];
     p = &s->pts[s->n - 1];
-    FillPoint(p, car, w, t);
+    FillPoint(p, car, w, this);
 }
 
-/* Helper name unproven */
-static inline void Start_hm(SkidType* t, int idx, EfxCar* car, EfxWheel* w) {
-    SkidStrip* s = &t->strips[idx];
+/* Name unproven */
+inline void SkidType::Start(int idx, EfxCar* car, EfxWheel* w) {
+    SkidStrip* s = &strips[idx];
     SkidPt* p = &s->pts[s->n];
     SkidPt* q = &s->pts[s->n + 1];
-    FillPoint(p, car, w, t);
+    FillPoint(p, car, w, this);
     p->on = 0;
     q->pos = p->pos;
     q->d2 = p->d2;
@@ -320,7 +324,7 @@ static inline void Start_hm(SkidType* t, int idx, EfxCar* car, EfxWheel* w) {
     q->alpha = p->alpha;
     q->on = 1;
     s->n += 2;
-    t->total += 2;
+    total += 2;
 }
 
 void UpdateWheelSkid(const EfxEntry* car_entry, int wi, f32 now) {
@@ -341,13 +345,13 @@ void UpdateWheelSkid(const EfxEntry* car_entry, int wi, f32 now) {
         if (skid) {
             if (slot->type == type) {
                 if (now > 0.2f + slot->time) {
-                    Append_hm(t, idx, car, w);
+                    t->Append(idx, car, w);
                     slot->time = now;
                 } else {
-                    Update_hm(t, idx, car, w);
+                    t->Update(idx, car, w);
                 }
             } else {
-                Start_hm(t, idx, car, w);
+                t->Start(idx, car, w);
             }
             slot->type = type;
         } else {
