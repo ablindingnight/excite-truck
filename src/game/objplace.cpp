@@ -127,6 +127,8 @@ struct ObjModel {
 // A placed object's scaled rotation. Nine plain floats, not a Mat3: with Mat3 rows the scaled fill (InstallScaledPlacerRotation)
 // comes out different in both its users (52 and 38 rows; 10 forms, 2026-12-15).
 struct ObjRot {
+    void SetRotY(f32 angle);
+
     f32 m[9];   // offset 0x0
     f32 scale;  // offset 0x24
 };
@@ -141,6 +143,7 @@ struct ObjectPlacer {
     void InitializeFromConfig(ValueNode* node);
     void Spin(void);
     void Draw(ValMatrix* x);
+    void InitRotations(ObjRot* out);
     s32 weight;        // offset 0x0
     u8 facing;         // offset 0x4
     f32 sway;          // offset 0x8
@@ -359,25 +362,25 @@ static inline void ScaleInstalledPlacerRow(ValVec3& row, f32 scale) {
 }
 
 // PROVISIONAL complete scaled Y-rotation operation from its consumed angle.
-static inline void InstallScaledPlacerRotation(ObjRot* placement, f32 angle) {
+inline void ObjRot::SetRotY(f32 angle) {
     f32 c = cos(angle);
     f32 s = sin(angle);
-    ScaleInstalledPlacerRow(InstallPlacerRotationRow((ValVec3*)&placement->m[0], c, 0.0f, -s), placement->scale);
-    ScaleInstalledPlacerRow(InstallPlacerRotationRow((ValVec3*)&placement->m[3], 0.0f, 1.0f, 0.0f), placement->scale);
-    ScaleInstalledPlacerRow(InstallPlacerRotationRow((ValVec3*)&placement->m[6], s, 0.0f, c), placement->scale);
+    ScaleInstalledPlacerRow(InstallPlacerRotationRow((ValVec3*)&m[0], c, 0.0f, -s), scale);
+    ScaleInstalledPlacerRow(InstallPlacerRotationRow((ValVec3*)&m[3], 0.0f, 1.0f, 0.0f), scale);
+    ScaleInstalledPlacerRow(InstallPlacerRotationRow((ValVec3*)&m[6], s, 0.0f, c), scale);
 }
 // PROVISIONAL complete output-bank initialization with its live range owner.
-static inline void InitializePlacerRotationBank(ObjRot* out, ObjectPlacer* owner) {
+inline void ObjectPlacer::InitRotations(ObjRot* out) {
     for (u32 k = 0; k < 16; k++, out++) {
-        out->scale = GetRandomFloatInRange(0, owner->minScale, owner->maxScale);
-        InstallScaledPlacerRotation(out, GetRandomFloatInRange(0, 0.0f, 6.2831855f));
+        out->scale = GetRandomFloatInRange(0, minScale, maxScale);
+        out->SetRotY(GetRandomFloatInRange(0, 0.0f, 6.2831855f));
     }
 }
 inline void ObjectPlacer::Spin(void) {
     ObjRot* r = rots;
     for (u32 k = 0; k < 16; k++, r++) {
         r->scale = GetRandomFloatInRange(0, minScale, maxScale);
-        InstallScaledPlacerRotation(r, GetRandomFloatInRange(0, 0.0f, 6.2831855f));
+        r->SetRotY(GetRandomFloatInRange(0, 0.0f, 6.2831855f));
     }
 }
 
@@ -419,7 +422,7 @@ inline void ObjectPlacer::InitializeFromConfig(ValueNode* node) {
     minScale = node->GetFloat("min_scale", 1.0f);
     maxScale = node->GetFloat("max_scale", 1.0f);
     facing = node->GetBool("axis_facing", 0);
-    InitializePlacerRotationBank(rots, this);
+    InitRotations(rots);
     respin = 0;
 }
 
