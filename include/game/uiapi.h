@@ -30,6 +30,8 @@ struct UIStyle {
     void* value;        // 0x08
     void* arg1;         // 0x0C
     void* arg2;         // 0x10
+    // A float item (sliders, arrows, numeric fields) keeps its float here; the other kinds keep ints, strings or code.
+    float* FloatValue(void) const { return (float*)value; }
 };
 
 // Layout + mapping a window is built from (UIDoMappedDialog and friends).

@@ -795,20 +795,20 @@ extern "C" void CreateWidgetFromDesc(void* window, UIDesc* desc, void* styles) {
         }
         if (desc->dx - 37 > 10) {
             p = new ("Slider") Slider(desc->x + 21, desc->y, desc->dx - 37, desc->dy,
-                                   range ? (float*)range->value : &gUIDefaultFloatValue, low, desc->field9c, high);
+                                   range ? range->FloatValue() : &gUIDefaultFloatValue, low, desc->field9c, high);
             widgets[count++] = p;
         }
-        p = new ("ArrowBtn") ArrowBtn(desc->x, desc->y + 1, range ? (float*)range->value : &gUIDefaultFloatValue,
+        p = new ("ArrowBtn") ArrowBtn(desc->x, desc->y + 1, range ? range->FloatValue() : &gUIDefaultFloatValue,
                                                        abs((int)desc->field9c), -1, GetUIArrowImage(0, 1), low, high);
         widgets[count++] = p;
-        p = new ("ArrowBtn") ArrowBtn(desc->x + desc->dx - 14, desc->y + 1, range ? (float*)range->value : &gUIDefaultFloatValue,
+        p = new ("ArrowBtn") ArrowBtn(desc->x + desc->dx - 14, desc->y + 1, range ? range->FloatValue() : &gUIDefaultFloatValue,
                                                        abs((int)desc->field9c), 1, GetUIArrowImage(1, 1), low, high);
         widgets[count++] = p;
         break;
     }
     case 6: {
         value = FindStyle(styles, desc->style, 9);
-        p = new ("Numeric") Numeric(desc->x, desc->y, value ? (float*)value->value : &gUIDefaultFloatValue, 100.0f, desc->name, 0.0f, desc->flags);
+        p = new ("Numeric") Numeric(desc->x, desc->y, value ? value->FloatValue() : &gUIDefaultFloatValue, 100.0f, desc->name, 0.0f, desc->flags);
         widgets[count++] = p;
         break;
     }
