@@ -18,8 +18,6 @@ u8 gGameTimePaused;   // paused
 
 extern "C" {
 
-void ResetGTime(void);
-void UpdateGlobalTime(void);
 
 void CheckTimePrecisionReset(void) {
     if (gTimeNow - gTimeBase > 10000000) {

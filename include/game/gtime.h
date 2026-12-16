@@ -9,6 +9,11 @@ extern "C" {
 
 f32 GetElapsedSeconds(void);
 
+void PauseGameTime(void);
+void ResetGTime(void);
+void ResumeGameTime(void);
+void UpdateGlobalTime(void);
+
 #ifdef __cplusplus
 }
 #endif

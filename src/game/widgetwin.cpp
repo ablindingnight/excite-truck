@@ -3,6 +3,7 @@
 // drawing every window with the pointer on top, and the modal run loop that fades a window in,
 // runs it until it reports a result and fades it out again. Names are guesses apart from the strings.
 // RunWindow is the modal loop. Talks to: window, uianime, mrender, uidraw, eventq, keybd.
+#include "game/gtime.h"
 #include "game/mem.h"
 #include "game/common.h"
 #include "game/image.h"
@@ -77,19 +78,16 @@ int IsRaceAbortRequested(void);  // defined char in unk_80127398.cpp; MWCC calle
 #else
 char IsRaceAbortRequested(void);  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
 #endif
-void ResumeGameTime(void);
 void PushUiAnimeState(void);
 void OpenWindowWidgets(Window* w);
 void CallWindowFade(Window* w, int phase, WinFade* fade, f32 t);
 void fn_801282E8(void);
-void UpdateGlobalTime(void);
 void RunWidgetWindowFrame(void);
 void SetUiAnimeReverse(void);
 void PresentWindowCloseFrames(void);
 void CloseWindowWidgets(Window* w);
 void fn_80217478(Window* w);
 void PopAnimState(void);
-void PauseGameTime(void);
 
 
 extern u8 lbl_8055F024;

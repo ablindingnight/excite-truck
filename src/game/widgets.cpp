@@ -194,7 +194,7 @@ void FillCanvasRect(int,int,int,int,int);
 
 // Console layout witness: pointer fields are typed; prefix ownership and a 64-bit layout remain open.
 extern "C" {
-float GetElapsedSeconds();void SuppressKeySound();
+void SuppressKeySound();
 void UpdateUIPulse(int);
 }
 

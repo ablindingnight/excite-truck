@@ -36,7 +36,6 @@ void InitializeFontSystem(void);
 void FreeFontTracker(void);
 void InitializeBackgroundSystem(void);
 void DeallocateBackgrounds(void);
-void ResetGTime(void);
 void InitUiAnime(void);
 void ResetUiAnime(void);
 
