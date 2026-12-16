@@ -278,7 +278,7 @@ f32 GetCarBoostStrength(CarBody* car) {
     } else {
         boost_strength = landingTune.v[6];
     }
-    return car->boost_strength_factor * boost_strength;
+    return car->look.boost_strength_factor * boost_strength;
 }
 
 f32 GetCarTopSpeed(CarBody* car) {
@@ -290,7 +290,7 @@ f32 GetCarTopSpeed(CarBody* car) {
     } else {
         speed_offset = landingTune.v[7];
     }
-    return car->boost_top_speed + speed_offset;
+    return car->look.boost_top_speed + speed_offset;
 }
 
 f32 GetLandingAirTimeBoostFactor(void) {
@@ -410,7 +410,7 @@ extern "C" {
 
 CarLayout* GetCarLayout(const char* car);  // carlayout.cpp
 CarStateBlock* FindVehicleBlockById(s32);
-void ApplyDamageFactor(s32 car, void* look);
+void ApplyDamageFactor(int car, PlayerLook* look);
 u8* InitDeityCarSlot(s32 car_index, CarBody* body);
 void RegisterRaceCar(CarBody* race_car, s32 car);
 void GetMassListCx(s32 car, u8** out);
@@ -424,7 +424,6 @@ void NotifyCarInit(s32 car);
 int GetDifficultyTuningBool(const char* name);
 void BuildCarBodyCollision(CarBody* car, CarDesc* desc);
 }  // extern "C"
-struct PlayerLook;
 struct BodyDesc;
 void GetPlayerLook(PlayerLook* look, s32 vehicle);
 extern "C" {
@@ -493,14 +492,14 @@ void CarBody::Init(BodyDesc* d) {
     head_pitch = 0.0174f * chassis->GetFloat("head_pitch");
     const char* treeClasses = "light\0medium\0heavy\0\0";
     treehit_class = GetEnumOr(chassis, "treehit_class", treeClasses, 1);
-    GetPlayerLook((PlayerLook*)(pad2C4), ident.vehicle);
-    ApplyDamageFactor(cd->index, pad2C4);
+    GetPlayerLook(&look, ident.vehicle);
+    ApplyDamageFactor(cd->index, &look);
     unlimited_turbo = (FindVehicle(ident.vehicle)->flags >> 2) & 1;
     LoadCarChassisParams(&setup, table);
     ApplyTweakMultipliers(&setup, FindOrAddTweakMultiplier(ident.model));
-    setup.mass = setup.mass * mass_factor;
-    setup.grip = setup.grip * (0.5f * (f2F4 + f2F8));
-    setup.slip = setup.slip * tire_slip_factor;
+    setup.mass = setup.mass * look.mass_factor;
+    setup.grip = setup.grip * (0.5f * (look.f30 + look.f34));
+    setup.slip = setup.slip * look.tire_slip_factor;
     for (s32 i = 0; i < 4; i++) {
         ValueNode* axle = table->FindChild((i == 0 || i == 1) ? "Front" : "Rear");
         wheels[i].radius = cd->wheel[i];
@@ -518,7 +517,7 @@ void CarBody::Init(BodyDesc* d) {
     wheel_lock = setup.wheelLock;
     speed_limit = Mph(1000.0f);
     if (GetPhysicsRaceOpts()->type != kEventZone) {
-        speed_limit = Mph(speed_limiter_offset + chassis->GetFloat("speed_limiter", speed_limit));
+        speed_limit = Mph(look.speed_limiter_offset + chassis->GetFloat("speed_limiter", speed_limit));
     } else if (!gZoneLimiterShown) {
         gZoneLimiterShown = 1;
         DebugPrint("%s", "CAR: Disabling speed limiter in zone mode.");
@@ -1304,7 +1303,7 @@ void PreStepCarBody(CarBody* car) {
                     car->driveBoostActive = 0;
                     f32 b2;
                     f32 boost = landingTune.v[0];
-                    b2 = car->boost_duration_factor * GetLandingBoostTime() + car->airTime * GetLandingAirTimeBoostFactor();
+                    b2 = car->look.boost_duration_factor * GetLandingBoostTime() + car->airTime * GetLandingAirTimeBoostFactor();
                     boost = MinF(b2, boost);
                     car->boostTime = car->setupA.jbTime * boost;
                     AwardBetaCar(car->index, 1, sink);
@@ -1619,7 +1618,7 @@ void PreStepCarBody(CarBody* car) {
         if (car->boostTime < 0.1f && car->boostHeld && car->airTime < 0.2f &&
             car->engineHeat < 1.001f && car->overheatTime < 0.001f &&
             NearZero(car->damage)) {
-            car->engineHeat = MinF(1.0f, car->engineHeat + 0.016683351f * (car->setupA.ebHeat * (heatTune.v[3] * car->boost_heat_factor)));
+            car->engineHeat = MinF(1.0f, car->engineHeat + 0.016683351f * (car->setupA.ebHeat * (heatTune.v[3] * car->look.boost_heat_factor)));
             car->usingBoost = 1;
         }
         if (car->airborne >= 3) {
@@ -2032,7 +2031,7 @@ void StepCarBodies(void) {
             force[1] = force[1] + dv[1];
             force[2] = force[2] + dv[2];
             if (car->usingBoost && car->speed < top) {
-                f32 boost = heatTune.v[5] * car->boost_strength_factor;
+                f32 boost = heatTune.v[5] * car->look.boost_strength_factor;
                 boost = boost * car->setupA.ebStrength * 9.81f;
                 f32 hi = 0.6f * boost;
                 f32 lo = 2.4f * boost;
@@ -2579,7 +2578,7 @@ void CarBody::OnImpulse(const RVec3* imp, const RVec3* at, int kind, void* other
     if (carHit) {
         k *= scale;
     } else if (kind != 0x70) {
-        k *= 0.4f * environment_damage_factor;
+        k *= 0.4f * look.environment_damage_factor;
     } else {
         k *= 7.0f;
     }
@@ -2736,7 +2735,7 @@ void MarkCarPlacementTime(CarBody* car) { car->placement_time = PhysicsTime(); }
 
 void StartCarDriveBoost(CarBody* car, f32 duration) {
     car->driveBoostActive = 1;
-    f32 m = car->boost_duration_factor * GetDriveBoostScale();
+    f32 m = car->look.boost_duration_factor * GetDriveBoostScale();
     car->boostTime = car->setupA.jbTime * (Lerp(m, driveTune.v[0], duration));
 }
 
@@ -2804,7 +2803,7 @@ void AddCarTuningEntries(CarBody* car, TuneSink* tune_sink) {
     tune_sink->Add("Yaw Moment", &body->my, inertia_units, 100.0f, 50000.0f, 50.0f);
     tune_sink->Add("Pitch Moment", &body->mx, inertia_units, 100.0f, 50000.0f, 50.0f);
     tune_sink->Add("Roll Moment", &body->mz, inertia_units, 100.0f, 50000.0f, 50.0f);
-    tune_sink->Add("Engine Power", &car->engine_power_factor, "", 0.1f, 3.0f, 0.05f);
+    tune_sink->Add("Engine Power", &car->look.engine_power_factor, "", 0.1f, 3.0f, 0.05f);
     tune_sink->Add("Final Drive", &body->finalDrive, "", 0.5f, 6.0f, 0.05f);
     tune_sink->Add("Speed Limiter", &car->speed_limit, " m/s", 10.0f, 200.0f, 1.0f);
     tune_sink->Add("Wheelbase", &body->wheelbase, meters, 0.1f, 5.0f, 0.01f);

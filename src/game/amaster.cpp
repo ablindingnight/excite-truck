@@ -4,6 +4,7 @@
 // InitializeArenaMaster creates it by event type (ZoneMaster, BetaMaster, ring challenge, crush) or a
 // NullArenaMaster; the forwarders include HandleCarRespawn, ApplyDamageFactor and DrawArenaTimesPage.
 // Talks to: zone, betarace, ringchal, crushmaster, tutorial, deity, awards.
+#include "game/playerlook.h"
 #include "game/common.h"
 #include "game/driver.h"
 #include "game/log.h"
@@ -29,7 +30,7 @@ int GetTutorialTaskState(void);
 int IsTutorialDone(int car);
 int QueryTutorialTask(int a, int b, int c);
 int IsTutorialTaskActive(void);
-void CareerAdjustDamage(int car, struct Damage* d);
+void CareerAdjustDamage(int car, PlayerLook* look);
 int AwardsCarCollision(int a, int b, int c);
 void TeleportCarToTrack(int car_index);
 void TeleportCarNearPlace(int car_index, int b);
@@ -39,11 +40,6 @@ CSubTaskMgr* CreateSubTaskManager(int a);
 
 
 void* operator new(size_t size, const char* tag);
-
-struct Damage {
-    u8 pad0[0x50];
-    f32 amount;  // offset 0x50
-};
 
 // The master for events without one of their own.
 class NullArenaMaster : public GameMode {
@@ -198,10 +194,10 @@ int HandleCarRespawn(int a, int b, int c) {
 
 void RespawnArenaCar(int car) { gCurrentArenaMaster->RespawnCar(car); }
 
-void ApplyDamageFactor(int car, Damage* d) {
-    gCurrentArenaMaster->AdjustDamage(car, d);
-    d->amount *= damageFactor;
-    CareerAdjustDamage(car, d);
+void ApplyDamageFactor(int car, PlayerLook* look) {
+    gCurrentArenaMaster->AdjustDamage(car, look);
+    look->damage_tweak *= damageFactor;
+    CareerAdjustDamage(car, look);
 }
 
 int FillArenaResults(int results) {

@@ -5,6 +5,7 @@
 #include "game/psys.h"
 #include "game/cardrawwheel.h"
 #include "game/respawn.h"
+#include "game/playerlook.h"
 #include "game/rigid.h"
 #include "game/carstate.h"
 #include "game/carsetup.h"
@@ -198,25 +199,7 @@ public:
     CarLayout* layout;           // offset 0x26C (carlayout.cpp; cardmg walks its deformable points)
     DeityBlob* src;              // offset 0x270
     Respawn block;               // offset 0x274: where the car starts
-    u8 pad2C4[0x2C8 - 0x2C4];
-    f32 speed_limiter_offset;                    // offset 0x2C8
-    f32 boost_duration_factor;                    // offset 0x2CC
-    f32 boost_top_speed;                    // offset 0x2D0
-    f32 boost_heat_factor;                    // offset 0x2D4
-    f32 boost_strength_factor;                    // offset 0x2D8
-    f32 engine_power_factor;                    // offset 0x2DC
-    u8 pad2E0[0x2E4 - 0x2E0];
-    f32 torque_rpm_factor;                    // offset 0x2E4
-    f32 power_rpm_factor;                    // offset 0x2E8
-    f32 mass_factor;                    // offset 0x2EC
-    u8 pad2F0[0x2F4 - 0x2F0];
-    f32 f2F4;                    // offset 0x2F4
-    f32 f2F8;                    // offset 0x2F8
-    f32 tire_slip_factor;                    // offset 0x2FC
-    u8 pad300[0x314 - 0x300];
-    f32 damage_tweak;                    // offset 0x314
-    f32 environment_damage_factor;                    // offset 0x318
-    u8 pad31C[0x328 - 0x31C];
+    PlayerLook look;             // offset 0x2C4: the player's tuning factors (camdefs sets the defaults)
     CarStateBlock* state_block;                    // offset 0x328
     CarSetup setupA;             // offset 0x32C, the tuned setup
     CarSetup setupB;             // offset 0x464

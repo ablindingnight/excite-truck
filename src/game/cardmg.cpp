@@ -159,10 +159,10 @@ void InitializeCarDamage(CarBody* car, CarDesc* desc) {
     }
     car->nPoints = car->layout->numBones;
     car->damage_factor = Lb(4000.0f) / Lb(desc->mass);
-    if (car->damage_tweak >= -0.0001f) {
-        car->damage_factor = car->damage_factor * car->damage_tweak;
+    if (car->look.damage_tweak >= -0.0001f) {
+        car->damage_factor = car->damage_factor * car->look.damage_tweak;
     } else {
-        car->damage_factor = (f32)__fabs(car->damage_tweak);
+        car->damage_factor = (f32)__fabs(car->look.damage_tweak);
     }
     if (car->car_type == kCarPlayer) {
         ValueNode* node = GetEvent(GetPhysicsRaceOpts()->event)->node;

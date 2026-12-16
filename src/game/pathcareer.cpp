@@ -175,7 +175,7 @@ s32 GetCurrentSlotPoints(void) { return GetCareerSlotPoints(IdentGetCurrentSlot(
 
 s32 GetCareerPassingGrade(void) { return gCareerPassingGrade; }
 
-void CareerAdjustDamage(int, struct Damage*) {}
+void CareerAdjustDamage(int, struct PlayerLook*) {}
 
 int LoadTrackVehicleMap(s32* vehicle, u32* color, int track, int which) {
     SetNumPlayers(1);

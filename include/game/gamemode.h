@@ -11,7 +11,7 @@
 
 struct RaceCarRec;
 class IDriver;
-struct Damage;
+struct PlayerLook;
 struct ZoneResults;
 extern "C" int HasGreenFlagStarted(void);
 
@@ -60,7 +60,7 @@ public:
     virtual void RespawnCarNearPlace(int a, int b);
     virtual void RespawnCar(int car);
     virtual int GetRespawn(int car, Respawn* r, int c);
-    virtual void AdjustDamage(int car, Damage* d);
+    virtual void AdjustDamage(int car, PlayerLook* look);
     virtual void FillResults(ZoneResults* r);
     virtual int vfBC(void);
     virtual void LockResults(void);
@@ -122,7 +122,7 @@ public:
     virtual void RespawnCarNearPlace(int car_index, int place);
     virtual void RespawnCar(int car);
     virtual int GetRespawn(int car, Respawn* r, int c) { return 0; }
-    virtual void AdjustDamage(int car, Damage* d) {}
+    virtual void AdjustDamage(int car, PlayerLook* look) {}
     virtual void FillResults(ZoneResults* r) = 0;
     virtual int vfBC(void) { return 0; }
     virtual void LockResults(void) {}
