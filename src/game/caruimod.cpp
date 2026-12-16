@@ -47,6 +47,7 @@ static f32 FarClip(void) { return 2250.0f; }
 // Mtx33: mtx33.h.
 
 #include "game/carsetup.h"
+#include "game/wheelmod.h"
 #include "game/mathutil.h"
 #include "game/minworld.h"
 #include "game/vecmul.h"
@@ -57,12 +58,12 @@ extern "C" {
 void SetDefaultCarModelMask(u32* flags);
 void* LoadCarMesh(const char* name);
 void ReleaseCarMesh(void* p);
-void UnloadWheelMod(void* w);
-u32 GetWheelModSize(void);
-void* CreateWheelModIn(const char* cls, void* buf);
-void DrawWheelModel(void* w, const ValMatrix* f);
-void DrawWheelShadow(void* w, const ValMatrix* f, f32 a);
-f32 GetTireRadius(void* w);
+void UnloadWheelMod(WheelMod* w);
+int GetWheelModSize(void);
+WheelMod* CreateWheelModIn(const char* cls, WheelMod* buf);
+void DrawWheelModel(WheelMod* w, const ValMatrix* f);
+void DrawWheelShadow(WheelMod* w, const ValMatrix* f, f32 a);
+f32 GetTireRadius(WheelMod* w);
 void LoadCarPhysicsValues(CarSetup* s, const char* name);
 s32 mrCreateBoneVectorCommand(int a, Vec* p, s32 n);
 s32 mrCreateBoneVectorWordCommand(int a, Vec* p, s32 n, int b, s32* c, int d);
@@ -113,10 +114,10 @@ public:
     s32 animSet;       // offset 0xC
     s32 model;         // offset 0x10
     s32 shadow;        // offset 0x14
-    void* fwheels;     // offset 0x18
-    void* rwheels;     // offset 0x1C
-    void* fwheelBuf;   // offset 0x20
-    void* rwheelBuf;   // offset 0x24
+    WheelMod* fwheels;    // offset 0x18
+    WheelMod* rwheels;    // offset 0x1C
+    WheelMod* fwheelBuf;  // offset 0x20
+    WheelMod* rwheelBuf;  // offset 0x24
     s32 efx;           // offset 0x28
     s32 facingPos;     // offset 0x2C
     s32 facingNeg;     // offset 0x30
@@ -172,8 +173,8 @@ CarUIModel::CarUIModel(void) {
     start = GetElapsedSeconds();
     animSet = 0;
     anim = 0;
-    fwheelBuf = MemAlloc("fwheelbuf", GetWheelModSize());
-    rwheelBuf = MemAlloc("rwheelbuf", GetWheelModSize());
+    fwheelBuf = (WheelMod*)MemAlloc("fwheelbuf", GetWheelModSize());
+    rwheelBuf = (WheelMod*)MemAlloc("rwheelbuf", GetWheelModSize());
 }
 
 CarUIModel::~CarUIModel(void) {
