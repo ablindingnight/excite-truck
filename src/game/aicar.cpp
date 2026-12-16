@@ -994,25 +994,25 @@ static inline void QueryLinePositionSpeedAndOffset(LineFollower* follower, f32 a
 }
 
 // PROVISIONAL: two real line samples and their actual conditional speed result.
-static inline void QueryTransitionTargets(AIDriver* driver, f32 ahead, f32 at,
-                                       V2* prev_pos, V2* prev_dir, ILPos* prev_il,
-                                       V2* cur_pos, V2* cur_dir, ILPos* cur_il, f32* speed, V2* pos) {
+inline void AIDriver::QueryTransitionTargets(f32 ahead, f32 at,
+                                             V2* prev_pos, V2* prev_dir, ILPos* prev_il,
+                                             V2* cur_pos, V2* cur_dir, ILPos* cur_il, f32* speed, V2* pos) {
     f32 speedValues[2];
-    SampleIdealLineAhead(&driver->lines.prev, ahead, prev_pos, prev_dir, &speedValues[0], prev_il);
-    SampleIdealLineAhead(&driver->lines.cur, ahead, cur_pos, cur_dir, &speedValues[1], cur_il);
+    SampleIdealLineAhead(&lines.prev, ahead, prev_pos, prev_dir, &speedValues[0], prev_il);
+    SampleIdealLineAhead(&lines.cur, ahead, cur_pos, cur_dir, &speedValues[1], cur_il);
     if (speed) {
         f32 next = speedValues[1];
-        f32 t = AiRamp(at, driver->lines.switchTime, 1.5f);
+        f32 t = AiRamp(at, lines.switchTime, 1.5f);
         *speed = speedValues[0] + t * (next - speedValues[0]);
     }
     if (pos) {
-        *pos = LerpV2(*prev_pos, *cur_pos, AiRamp(at, driver->lines.switchTime, 1.5f));
+        *pos = LerpV2(*prev_pos, *cur_pos, AiRamp(at, lines.switchTime, 1.5f));
     }
 }
 
-static inline void TargetLineAhead(AIDriver* driver, f32 ahead, V2* pos, f32* speed, f32* lateral_offset) {
-    f32 at = driver->now.time;
-    int blend = at - driver->lines.switchTime < 1.5f;
+inline void AIDriver::TargetLineAhead(f32 ahead, V2* pos, f32* speed, f32* lateral_offset) {
+    f32 at = now.time;
+    int blend = at - lines.switchTime < 1.5f;
     if (blend) {
         ILPos prev_il;
         ILPos cur_il;
@@ -1020,11 +1020,11 @@ static inline void TargetLineAhead(AIDriver* driver, f32 ahead, V2* pos, f32* sp
         V2 cur_pos;
         V2 prev_dir;
         V2 cur_dir;
-        QueryTransitionTargets(driver, ahead, at, &prev_pos, &prev_dir, &prev_il, &cur_pos, &cur_dir, &cur_il, speed, pos);
+        QueryTransitionTargets(ahead, at, &prev_pos, &prev_dir, &prev_il, &cur_pos, &cur_dir, &cur_il, speed, pos);
         if (lateral_offset) {
             // Same complete new-sample/old-sample blend as exact ComputeAiDriveTarget.
             // Original helper boundaries and local names remain unproven.
-            f32 k = AiRamp(at, driver->lines.switchTime, 1.5f);
+            f32 k = AiRamp(at, lines.switchTime, 1.5f);
             IdealPoint* newPoint = cur_il.seg;
             IdealPoint* oldPoint = prev_il.seg;
             IdealPoint* newNext = newPoint->next;
@@ -1033,9 +1033,9 @@ static inline void TargetLineAhead(AIDriver* driver, f32 ahead, V2* pos, f32* sp
             *lateral_offset = Lerp(old_offset, new_offset, k);
         }
     } else if (lateral_offset) {
-        QueryLinePositionSpeedAndOffset(&driver->lines.cur, ahead, pos, speed, lateral_offset);
+        QueryLinePositionSpeedAndOffset(&lines.cur, ahead, pos, speed, lateral_offset);
     } else {
-        SampleIdealLineAhead(&driver->lines.cur, ahead, pos, 0, speed, 0);
+        SampleIdealLineAhead(&lines.cur, ahead, pos, 0, speed, 0);
     }
 }
 // PROVISIONAL: complete real relative-position query and used forward value.
@@ -1068,11 +1068,11 @@ static inline void ChaseLineTargets(AIDriver* driver, AITarget* target) {
 
 void ComputeAiTargetLine(AIDriver* driver, AITarget* target, f32 t) {
     f32 ahead = InitialTargetDistance(driver, target);
-    TargetLineAhead(driver, ahead, target, &target->speed, &driver->aim.offset);
+    driver->TargetLineAhead(ahead, target, &target->speed, &driver->aim.offset);
     driver->aim.pos.x = target->x;
     driver->aim.pos.y = target->y;
     driver->aim.valid = 1;
-    TargetLineAhead(driver, 0.65f * ahead, 0, &target->speed, 0);
+    driver->TargetLineAhead(0.65f * ahead, 0, &target->speed, 0);
     target->speed = target->speed * GetAiDriverSkill(driver);
     if (driver->held) {
         f32 k = Clamp01(InvLerp(driver->times.held, driver->times.held + 10.0f, driver->now.time));

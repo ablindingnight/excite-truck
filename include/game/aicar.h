@@ -191,6 +191,10 @@ public:
         s32 follower_count;
         u8 liftTimer;  // set to 20 on the cars alongside; above 10 the AI lifts off near its target speed
     };
+    void QueryTransitionTargets(f32 ahead, f32 at,
+                                V2* prev_pos, V2* prev_dir, ILPos* prev_il,
+                                V2* cur_pos, V2* cur_dir, ILPos* cur_il, f32* speed, V2* pos);
+    void TargetLineAhead(f32 ahead, V2* pos, f32* speed, f32* lateral_offset);
 
     s32 tick;              // offset 0x4
     Aim aim;               // offset 0x8
