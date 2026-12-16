@@ -3,6 +3,7 @@
 // draws it. Names are guesses apart from the file names, value keys and messages.
 // Main types: CarUIModel, CarUIScreen; the resource loaders are asynchronous.
 // Talks to: model, wheelmod, mrender, cenvmap, res (loading); used by garage and other menu screens.
+#include "game/carbody.h"
 #include "game/dot.h"
 #include <stdio.h>
 #include <string.h>
@@ -56,7 +57,6 @@ static f32 FarClip(void) { return 2250.0f; }
 #include "game/mat3_inl.h"
 
 extern "C" {
-void SetDefaultCarModelMask(u32* flags);
 void* LoadCarMesh(const char* name);
 void ReleaseCarMesh(void* p);
 void UnloadWheelMod(WheelMod* w);

@@ -379,4 +379,20 @@ public:
     virtual void Add(const char* name, f32* value, const char* unit, f32 min, f32 max, f32 step) = 0;
 };
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+void InitCarBodyModule(void);
+void ShutdownCarBodyModule(void);
+void CreateCarManagers(void);
+void StepCarBodies(void);
+int CarBodyModeKey(int key);
+void CarBodyModeDraw(void);
+void SetDefaultCarModelMask(u32* flags);
+
+#ifdef __cplusplus
+}
+#endif
+
 #endif

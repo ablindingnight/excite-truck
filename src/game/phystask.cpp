@@ -6,6 +6,7 @@
 // Types include PCAR, ACAR, TRLR, STAT, BALL and OBST. UpdatePhysicsTick is the tick; PackPhysicsState
 // builds the state packet each frame; AppendPhysEvent queues events for the world.
 // Talks to: physics, carbody, deity, physcol, cammgr, physreplay, weather, interlude, amaster.
+#include "game/carbody.h"
 #include "game/updlist.h"
 #include "game/carelem.h"
 #include <string.h>
@@ -53,7 +54,6 @@ void SetHeightMorphWeight(int i, f32 v);
 void SetHeightMorphSpeed(int i, f32 v);
 int IsPlaybackFinished(void);
 void SampleFenceRopes(void);
-void StepCarBodies(void);
 void PhysReplayRecordBodies(Phob** list, int n);
 void ProcessReplayData(Phob** list, int n);
 void PhysicsUpdateFade(void);
@@ -97,7 +97,6 @@ s64 __div2i(s64 a, s64 b);
 void SetCarSetupType(int car, s32 kind);
 void ResetWorldMorphs(void);
 s32* GetPhysicsSeed(void);
-void CreateCarManagers(void);
 void InitializeCrashMode(void);
 void InitializePathManager(void);
 void InitReplayFlags(void);
@@ -110,7 +109,6 @@ void InitializeTireList(void);
 void fn_801B06C8(void);
 void InitializeAlarmEvents(void);
 void InitializeDamageInfo(void);
-void InitCarBodyModule(void);
 void LoadGarageValues(void);
 void InitDeity(EventDesc* race_desc);  // deity.cpp
 void LoadGoalLineSound(void);
@@ -158,7 +156,6 @@ void FreeTireList(void);
 void fn_801B06CC(void);
 void FreeRaceMusic(void);
 void FreeGarageTweak(void);
-void ShutdownCarBodyModule(void);
 void FreeDamageInfo(void);
 void FreeAlarmEvents(void);
 void UnloadTrackMesh(void);
