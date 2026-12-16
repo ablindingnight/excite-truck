@@ -1,3 +1,4 @@
+#include "revolution/WPAD/WPAD.h"
 #include "game/kernel.h"
 #include "game/spu.h"
 #include <stdio.h>
@@ -177,9 +178,9 @@ extern int CallFunctionPointer(void (*arg0)(void));
 int gSpuAppliedOutputMode = -1;  // output mode last applied
 extern void AXQuit(void);
 extern float GetWpadSpeakerVolume(void);
-extern void WPADControlSpeaker(int, int, void (*)());
-extern void SpuRemotePlayCallback(int, int);
-void MarkRemoteSpeakerReady(int chan, int result);
+
+extern void SpuRemotePlayCallback(s32, s32);
+void MarkRemoteSpeakerReady(s32 chan, s32 result);
 extern unsigned char gSpuRemotes[];
 // Per-remote speaker state (4 remotes).
 typedef struct SpuRemote {
@@ -201,9 +202,7 @@ extern void LoadSpuPackageSample(char *name);
 extern int LoadSpuSampleToCache(char *name);
 extern int gSpuActiveVoiceCount;
 void ReleaseSpuSample(void *sample);
-extern void DCFlushRange(void *, unsigned int);
-extern void DCInvalidateRange(void *, unsigned int);
-extern char gSpuAlarm[];  // the Spu alarm
+extern OSAlarm gSpuAlarm;  // the Spu alarm
 extern void *gSpuAramBuffer;
 extern unsigned int gSpuAramBufferSize;  // ARAM buffer size
 extern int OSDisableInterrupts(void);
@@ -364,7 +363,7 @@ unsigned short ConvertVolumeToSpeakerMix(float volume) {
 }
 
 // Wii Remote speaker setup, last step: the speaker is playing, so mark the remote ready and reset its encoder.
-void MarkRemoteSpeakerReady(int chan, int result) {
+void MarkRemoteSpeakerReady(s32 chan, s32 result) {
     if (result == 0) {
         SpuRemote *r = &SPU_REMOTES[chan];
         r->ready = 1;
@@ -375,29 +374,29 @@ void MarkRemoteSpeakerReady(int chan, int result) {
     }
 }
 
-void SpuRemotePlayCallback(int channel, int result) {
-    if (result == 0) WPADControlSpeaker(channel, 4, (void (*)())MarkRemoteSpeakerReady);
+void SpuRemotePlayCallback(s32 channel, s32 result) {
+    if (result == 0) WPADControlSpeaker(channel, 4, MarkRemoteSpeakerReady);
 }
 
 void SpuHandleWpadConnect(int channel, int result) {
     DebugPrint("spu: WPAD connect callback(%d) : %s", channel,
                  result < 0 ? "disconnect" : "connect");
     gSpuRemotes[channel * 0x2C] = 0;
-    if (result >= 0) WPADControlSpeaker(channel, 1, (void (*)())SpuRemotePlayCallback);
+    if (result >= 0) WPADControlSpeaker(channel, 1, SpuRemotePlayCallback);
 }
 
 extern int OSRestoreInterrupts(int);
-extern int WPADCanSendStreamData(int);
+
 extern unsigned char GetRemoteSensitivity(int);
 extern int AXRmtGetSamples(int, short *, int);
 extern void WENCGetEncodeData(void *, int, short *, int, void *);
-extern int WPADSendStreamData(int chan, void *data, int len);
+
 extern void AXRmtAdvancePtr(int);
 extern unsigned char gSpuRemoteSamples[];
 extern volatile int gSpuPlayingRemotes;
 // Wii Remote speaker alarm: for each remote that can take data, pulls 40 samples from AX and, if the remote is ready
 // and any of its voices played recently, encodes them (restarting the encoder after a gap) and sends the packet.
-void SendRemoteSpeakerAudio(void) {
+void SendRemoteSpeakerAudio(OSAlarm*, OSContext*) {
     SpuRemote *r = SPU_REMOTES;
     short *samples = (short *)gSpuRemoteSamples;
     int i;
@@ -443,7 +442,7 @@ void SpuResetRemoteVolumes(void) {
 extern void *gSpuAramAllocation;
 extern void *gSpuAramBase;
 extern int gSpuZeroAram;  // ARAM address of the zero area
-extern void DCInvalidateRange(void *, unsigned int);
+
 extern void AIInit(void *);
 extern void AXInit(void);
 extern void AXSetMode(int);
@@ -451,11 +450,11 @@ extern void AXSetVoiceState(AXVPB *vpb, u16 state);
 extern void AXSetVoiceType(AXVPB *vpb, u16 type);
 extern void AXRegisterCallback(void (*)(void));
 extern void InitDtk(void);
-extern void OSCreateAlarm(void *);
+
 extern long long OSGetTime(void);
-extern void OSSetPeriodicAlarm(void *alarm, long long start, long long period, void (*handler)());
+
 extern void RefillStreamingVoiceBuffers(void);
-extern void SendRemoteSpeakerAudio(void);
+extern void SendRemoteSpeakerAudio(OSAlarm*, OSContext*);
 
 #define OS_BUS_CLOCK (*(unsigned int *)0x800000F8)
 #define OS_TIMER_CLOCK (OS_BUS_CLOCK / 4)
@@ -503,8 +502,8 @@ void SpuBegin(void) {
     operator delete[](zero);
     AXRegisterCallback(RefillStreamingVoiceBuffers);
     InitDtk();
-    OSCreateAlarm(gSpuAlarm);
-    OSSetPeriodicAlarm(gSpuAlarm, OSGetTime(), OSNanosecondsToTicks(6666667), SendRemoteSpeakerAudio);
+    OSCreateAlarm(&gSpuAlarm);
+    OSSetPeriodicAlarm(&gSpuAlarm, OSGetTime(), OSNanosecondsToTicks(6666667), SendRemoteSpeakerAudio);
     vol = gRemoteSpeakerVolumes;
     for (i = 0; i < 4; i++) {
         *vol++ = 1.0f;
@@ -515,7 +514,7 @@ void SpuBegin(void) {
 }
 
 extern unsigned char gSpuRunning;
-extern void OSCancelAlarm(void *);
+
 extern void AXQuit(void);
 extern void AIReset(void);
 extern void DtkEnd(void);
@@ -523,7 +522,7 @@ extern void DtkEnd(void);
 // referenced, frees the tables and quits AX.
 void SpuShutdown(void) {
     int i;
-    OSCancelAlarm(gSpuAlarm);
+    OSCancelAlarm(&gSpuAlarm);
     gSpuRunning = 0;
     DtkEnd();
     for (i = 0; i < 0x20; i++) {
@@ -1161,6 +1160,6 @@ void SpuNotifyRemoteConnection(int channel, int result) {
 char gSpuPackageNames[8][0x20];
 unsigned int gSpuRemotesUsed[10];
 float gRemoteSpeakerVolumes[4];
-char gSpuAlarm[0x30];
+OSAlarm gSpuAlarm;
 unsigned char gSpuRemoteSamples[0x140];
 unsigned char gSpuRemotes[0xB0];

@@ -1314,7 +1314,7 @@ config.libs.append(
             Object(Matching, "game/filecd.cpp"),
             Object(Matching, "game/keybd.cpp"),
             Object(Matching, "game/vmem.cpp"),
-            Object(Matching, "game/spu.cpp"),
+            Object(Matching, "game/spu.cpp", extra_cflags=["-ir include/revolution/BTE", "-DREVOLUTION", "-DVERSION_RSPE01_00"]),  # WPAD uses the same SDK include paths and variant as rjoy.
             Object(Matching, "game/mcsys.cpp"),
             Object(Matching, "game/strmfile.cpp"),
             Object(Matching, "game/strmbank.cpp"),
