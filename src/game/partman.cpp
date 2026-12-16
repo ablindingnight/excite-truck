@@ -886,17 +886,17 @@ void PartSys::DrawSprites(Particle* particle, int n) {
         a = Byte(particle->size * (fade * (255.0f * (alphaConst + alphaRamp * t))));
         color = ARGB(a, r, g, b);
         int rot = particle->rot;
-        const struct { int v, u; } uv = {(rot >> 1) & 1, ((rot + 1) & 2) >> 1};
+        int turn[2] = {(rot >> 1) & 1, ((rot + 1) & 2) >> 1};
         PVtx q[4];
         SetSpriteCorner(q[0].pos, size, d1, pos);
         SetSpriteCorner(q[1].pos, size, d2, pos);
         SetSpriteCorner(q[2].pos, -size, d1, pos);
         SetSpriteCorner(q[3].pos, -size, d2, pos);
         q[0].color = q[1].color = q[2].color = q[3].color = color;
-        q[0].u = q[1].v = uv.u;
-        q[0].v = q[3].u = uv.v;
-        q[1].u = q[2].v = 1 - uv.v;
-        q[2].u = q[3].v = 1 - uv.u;
+        q[0].u = q[1].v = turn[1];
+        q[0].v = q[3].u = turn[0];
+        q[1].u = q[2].v = 1 - turn[0];
+        q[2].u = q[3].v = 1 - turn[1];
         batch.Add(q);
     }
     batch.Flush();
