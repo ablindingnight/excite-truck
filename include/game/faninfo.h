@@ -9,20 +9,18 @@
 struct Item;   // xlobj.cpp: a placed object
 struct TCell;  // tree.cpp: a tree draw cell
 
-struct FanData {
-    ~FanData(void) {
+struct FanCell {
+    ~FanCell(void) {
         items = 0;
         head = 0;
         bits = 0;
     }
 
+    void Clear(void);
+
     Item** items;  // offset 0x0 (the default cell points it at gEmptyFanItems)
     TCell* head;   // offset 0x4
     u32 bits;      // offset 0x8
-};
-
-struct FanCell : FanData {
-    void Clear(void);
 };
 
 // faninfo.cpp's functions, as it defines them.
