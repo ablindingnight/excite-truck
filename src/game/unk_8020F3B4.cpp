@@ -43,7 +43,7 @@ extern unsigned char gRaceMusicLoaded;
 extern unsigned char gPostRaceMusicLoaded;
 extern unsigned char gPreRaceMusicLoaded;
 extern char gTrackMusicSaveData[0x6400];
-extern long SetAllTrackMusic(long, long);
+extern void SetAllTrackMusic(long, long);
 extern FixedSimpleArray<long, 128> gTrackMusicShuffle;
 extern long gTrackMusicShuffleIndex;
 extern GameSound *gTrackMusicGoalLineSound;
@@ -113,7 +113,7 @@ void *GetTrackMusicEntries(long identity) {
     return (void *)((char *)&gTrackMusicSaveData + offset);
 }
 
-long SetAllTrackMusic(long mode, long identity) {
+void SetAllTrackMusic(long mode, long identity) {
     long i;
     char *ptr;
 
@@ -122,10 +122,6 @@ long SetAllTrackMusic(long mode, long identity) {
     for (i = 0; i < 64; i++) {
         *(long *)(ptr + i * 100) = mode;
     }
-#ifndef __MWERKS__
-    /* PORT: retail falls off the end with r3 = memset's result (ptr); no caller uses it. */
-    return (long)ptr;
-#endif
 }
  
 void track_music_identity_changed(int identity, int arg1) {
