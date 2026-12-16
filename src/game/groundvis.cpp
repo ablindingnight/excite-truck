@@ -243,7 +243,7 @@ void QueueObjLoc(void* list, const ValVec3* pos, u16 kind, f32 scale);
 extern "C" {
 
 static inline int NodeVisible(const Vec* center, f32 radius, f32 k, f32* dist) {
-    // Cone margins as locals, horizontal first: retail creates 40.0f before 18.0f although the vertical test comes first.
+    // How far outside each cone a node may still lie and count as seen.
     f32 padH = 40.0f;
     f32 padV = 18.0f;
     Vec d;
