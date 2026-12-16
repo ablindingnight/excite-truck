@@ -105,8 +105,7 @@ static inline void Push(ValMatrix& f, f32 x, f32 y, f32 z) {
 
 struct MatRef { Mat3* m; };  // name unproven
 
-int UpdateCrashOrbitCamera(u8* camera, int i) {
-    CamRec* cam = (CamRec*)camera;
+int UpdateCrashOrbitCamera(CamRec* cam, int i) {
     CarBody* car = cam->car;
     CameraRacerSlot* s = &gCameraRacerSlots[i];
     int ok = 1;
