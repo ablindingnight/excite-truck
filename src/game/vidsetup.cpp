@@ -77,7 +77,7 @@ void SetVideoMode(s32 mode) {
     gScreenStride = stride;
 }
 
-void InitVideo(int) {
+void InitVideo(int unused) {
     SetVideoMode(2);
     fn_802CF5F8(VidGetVideoModeInfo(2)->x10);
     InitializeTextureList();

@@ -417,7 +417,6 @@ void RestoreUIStuntFog(void);
 void ShutdownGroundVis(void);
 void BuildVisibleGround(const ValMatrix* f);
 void DrawUIGround(void);
-void GetFogRange(f32* a, f32* b, f32* c);
 f32 GetModelRadius(s32 model);
 void ClearTextureRemaps(void);
 f32 GetCameraFovAngle(void);

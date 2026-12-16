@@ -18,6 +18,13 @@ int SetFogEnabled(int on);
 void FinishVideoFrame(void);
 void StoreAndSetFogRange(f32 r, f32 g, f32 b);
 
+void GetFogRange(f32* r, f32* g, f32* b);
+void InitVideo(int unused);
+void ShutdownVideo(void);
+void VidClearGlare(void);
+void VidInitGlare(int n);
+void VidSetGlarePower(int i, f32 power);
+
 #ifdef __cplusplus
 }
 #endif

@@ -5,6 +5,7 @@
 // AppMain picks the run mode from command-line switches (GX test, model viewer, "PA" playlist, direct
 // to track, or the normal RunFrontEnd menus).
 // Talks to nearly every subsystem; notably cmdline, mmain, gamedo, eve, driver, achieve, mcdialog.
+#include "game/vidsetup.h"
 #include "game/ident.h"
 #include "game/dbgflag.h"
 #include <types.h>
@@ -62,7 +63,6 @@ int PlayMovieFile(const char* movie);
 
 
 void LoadOptionsFile(void);
-void InitVideo(int);
 int InitializeSoundManager(void);
 void InitializeUIDrawingContext(void);
 void InstallMemCardDialogs(void);
@@ -97,7 +97,6 @@ void FreeEscSequences(void);
 void RemoveMemCardDialogs(void);
 void CleanupUIResources(void);
 void ShutdownSound(void);
-void ShutdownVideo(void);
 void CheckForLeakedCallbacks(void);
 void fn_8000D878(void);
 

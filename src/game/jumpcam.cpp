@@ -2,6 +2,10 @@
 // player launches off one, the camera switches to a jump view with heart/whoosh sounds. Names are
 // guesses apart from the messages and keys.
 // Talks to: cammgr, phystask, ground, sound, options.
+#include "game/vidsetup.h"
+
+// Address-only name kept private until the function has a proven role.
+extern "C" void fn_802C2C68(int a, int b);
 #include <string.h>
 #include "game/common.h"
 #include "game/carbody.h"
@@ -30,7 +34,6 @@ extern "C" {
 void SetPauseState(int on);
 void SetPrimaryOnlyFlag(void);
 void ClearSoundPrimaryOnly(void);
-void fn_802C2C68(int a, int b);
 int GetRacerCount(void);
 }
 

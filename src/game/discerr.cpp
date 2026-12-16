@@ -3,6 +3,7 @@
 // gone. Names are guesses apart from the messages.
 // drIdle is the background task.
 // Talks to: gx, vidsetup, kernel, joy and rjoy, spu, romfont.
+#include "game/vidsetup.h"
 #include "game/spu.h"
 #include "game/common.h"
 #include "game/joy.h"
@@ -26,8 +27,6 @@ void HandleGxFifoOverflow(void);
 void UpdateSpuVoices(void);
 void UpdateRemoteControllerStatus(void);
 int HasCurrentFrameBuffer(void);
-void InitVideo(int mode);
-void ShutdownVideo(void);
 void DisplayMessageCentered(const char* msg);  // shows a message on the ROM-font screen
 
 }

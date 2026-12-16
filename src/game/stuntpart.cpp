@@ -53,7 +53,6 @@ void EmitParticleTrail(void* sys, const ValVec3* pos, const ValVec3* dir, f32 an
 // by-value aggregates); partman takes const pointers.
 static inline void EmitCopy(void* emitter, ValVec3 position, ValVec3 velocity) { EmitParticles(emitter, &position, &velocity); }
 static inline void EmitCopySpin(void* emitter, ValVec3 position, ValVec3 velocity, f32 spin) { EmitParticleTrail(emitter, &position, &velocity, spin); }
-void GetFogRange(f32* a, f32* b, f32* c);
 }
 
 
