@@ -19,6 +19,8 @@
 
 #include "game/dot.h"
 
+extern "C" void TransposeMat3(Mat3* m);  // in place (interlude.cpp)
+
 inline void Mat3RotX(Mat3* m, f32 a) { m->SetRotX(a); }
 
 inline void Mat3RotY(Mat3* m, f32 a) { m->SetRotY(a); }
@@ -59,6 +61,13 @@ inline void Mat3Mul(Mat3* o, const Mat3* ma, const Mat3* mb) {
         out[1].z = Dot(b[0].z, a[1].x, b[1].z, a[1].y, b[2].z, a[1].z);
         out[2].z = Dot(b[0].z, a[2].x, b[1].z, a[2].y, b[2].z, a[2].z);
     }
+}
+
+// out = a times the inverse of the rotation b (its transpose). Name unproven.
+inline void Mat3MulInv(Mat3* out, const Mat3* a, const Mat3* b) {
+    Mat3 t = *b;
+    TransposeMat3(&t);
+    Mat3Mul(out, a, &t);
 }
 
 // Turns m by the Euler angles e (applied first). A direct expansion at DrawXraySuspensionSide changed CodeWarrior

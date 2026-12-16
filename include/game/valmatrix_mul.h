@@ -14,7 +14,6 @@ void SubtractVec3(ValVec3* out, const ValVec3& a, const ValVec3& b);
 void AddScaledVec3(ValVec3* out, const ValVec3& a, const ValVec3& d, f32 k);
 void ScaleVector(ValVec3* out, const ValVec3& v, f32 s);
 f32 GetVec3SquaredLength(const ValVec3& v);
-void TransposeMat3(Mat3* m);  // in place (interlude.cpp)
 void TransformPointByMtx(ValVec3* out, const ValVec3& v, const ValMatrix* m);
 void InverseTransformPoint(ValVec3* out, const ValVec3& p, const ValMatrix* m);
 void ApplyEulerAngles(Mat3* out, const ValVec3* a);  // a rotation from three angles (gback.cpp)

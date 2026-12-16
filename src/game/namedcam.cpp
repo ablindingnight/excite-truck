@@ -25,6 +25,7 @@
 #include "game/mathutil.h"
 #include "game/vecmul.h"
 #include "game/rotvec.h"
+#include "game/mat3_inl.h"
 #include "game/clamp01.h"
 #include "game/ease.h"
 #include <math.h>
@@ -256,7 +257,6 @@ void StartReturnToCarCam(int slot) {
     ValMatrix look;
     ValMatrix car;
     ValMatrix rel;
-    Mat3 inv;
     CamRec* src = GetCameraRec(slot);
     gReturnCamRecords[slot] = *src;
     CamRec* rec = &gReturnCamRecords[slot];
@@ -309,9 +309,7 @@ void StartReturnToCarCam(int slot) {
     ValMatrix* frame = &gReturnToCarCamFrames[slot];
     CamVec3* framePos = &frame->pos;
     MulPose(frame, &rel, &car);
-    inv = look.rot;
-    TransposeMat3(&inv);
-    Mat3Mul(&frame->rot, &frame->rot, &inv);
+    Mat3MulInv(&frame->rot, &frame->rot, &look.rot);
     InverseTransformPoint(framePos, *framePos, &look);
     StartNamedCamTransition(&src->pose, &rel, slot, 0x22, src->fov, DegToRad(o.fov), 2.0f);
 }
@@ -403,40 +401,12 @@ static inline void AimCam(ValMatrix* cam, const CamVec3& eye, const CamVec3& tar
     CalculateCameraMatrix(cam, eye, target, RVec3(0.0f, 1.0f, 0.0f));
 }
 
-// The chase camera: behind and above the car, swung round by the transition `e` and pitched by the car's climb.
-// Helper name unproven.
-static inline void CalculateChaseCam(CamRec* camera, int slot, ValMatrix* frame, f32 e) {
-    Mat3 tiltRot;
-    Mat3 swingRot;
+// Turns a level matrix to face along (x, z). Name unproven.
+static inline void FaceAlong(Mat3* m, f32 x, f32 z) { m->SetRotY((f32)atan2(x, z)); }
+
+// Moves the camera back along its own axis and lowers it for a falling car. Name unproven.
+static inline void DropBehind(CamRec* camera, int slot, ValMatrix* frame) {
     CamVec3 back;
-    Vec3 tilt;
-    Vec3 swing;
-    frame->pos.x = camera->carFrame.pos.x;
-    frame->pos.y = camera->carFrame.pos.y;
-    frame->pos.z = camera->carFrame.pos.z;
-    f32 yaw = Heading(camera->carFrame);
-    Mat3* rot = &frame->Mat();
-    f32 cy = CosF(yaw);
-    f32 sy = SinF(yaw);
-    frame->rot.x.x = cy;
-    frame->rot.x.y = 0.0f;
-    frame->rot.x.z = -sy;
-    frame->rot.y.x = 0.0f;
-    frame->rot.y.y = 1.0f;
-    frame->rot.y.z = 0.0f;
-    frame->rot.z.x = sy;
-    frame->rot.z.y = 0.0f;
-    frame->rot.z.z = cy;
-    swing.x = 0.0f;
-    swing.y = e * DegToRad(150.0f);
-    swing.z = 0.0f;
-    Mat3FromEuler(&swingRot, swing);
-    Mat3Mul(rot, &swingRot, rot);
-    tilt.x = DegToRad(15.0f);
-    tilt.y = 0.0f;
-    tilt.z = 0.0f;
-    Mat3FromEuler(&tiltRot, tilt);
-    Mat3Mul(rot, &tiltRot, rot);
     back.x = 0.0f;
     back.y = 0.0f;
     back.z = -8.0f;
@@ -466,7 +436,11 @@ void CalculateNamedCameraBlend(CamRec* camera, int slot) {
         return;
     }
     f32 e = Ease(Clamp01(GetCamTransitionProgress(slot)));
-    CalculateChaseCam(camera, slot, &frame, e);
+    frame.pos = camera->carFrame.pos;
+    FaceAlong(&frame.rot, camera->carFrame.rot.z.x, camera->carFrame.rot.z.z);
+    TurnEuler(&frame.rot, RVec3(0.0f, e * DegToRad(150.0f), 0.0f));
+    TurnEuler(&frame.rot, RVec3(DegToRad(15.0f), 0.0f, 0.0f));
+    DropBehind(camera, slot, &frame);
     frame.pos.y = MaxF(frame.pos.y, GetGroundHeightNoHint(frame.pos.x, frame.pos.z) + 4.0f);
     AimCam(&frame, frame.pos, camera->carFrame.pos);
     f32 tf = DegToRad(60.0f);

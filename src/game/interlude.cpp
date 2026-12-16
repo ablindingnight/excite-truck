@@ -1434,15 +1434,6 @@ void SetInterludeDestination(void) {
     SetInterludeTextInput(1);
 }
 
-// out = pose a seen from pose b (panelvol's CalculateRelativeTransform, which turns its matrix over in place).
-// Name unproven.
-static inline void RelativePose(ValMatrix* out, const ValMatrix* a, const ValMatrix* b) {
-    Mat3 t = b->rot;
-    TransposeMat3(&t);
-    Mat3Mul(&out->rot, &a->rot, &t);
-    InverseTransformPoint(&out->pos, a->pos, b);
-}
-
 // Add camera: a move from the current editor camera to the destination one over the transition time,
 // stored as linear and angular velocities in the current camera's frame.
 void AddInterludeCameraEvent(void) {
@@ -1458,7 +1449,8 @@ void AddInterludeCameraEvent(void) {
     camera_event->accel = 1;
     if (gInterludeCamTransitionTime > 0.01f) {
         ValMatrix rel;  // the destination pose in the current camera's frame (one 0x30 object in retail)
-        RelativePose(&rel, &gInterludeCameraEnd, &gInterludeCameraStart);
+        Mat3MulInv(&rel.rot, &gInterludeCameraEnd.rot, &gInterludeCameraStart.rot);
+        InverseTransformPoint(&rel.pos, gInterludeCameraEnd.pos, &gInterludeCameraStart);
         MtxToRotVec(rel.rot, &camera_event->av);
         f32 inv1 = 1.0f / gInterludeCamTransitionTime;
         camera_event->av.x *= inv1;
