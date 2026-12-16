@@ -15,4 +15,10 @@ public:
     s32 vehicles[8];   // offset 0x28
 };
 
+void BuildDAVMap(DAVMap* out, s32 track);
+void BuildReversedMap(DAVMap* out, s32 event, const DAVMap* src);
+void SetDefaultColors(const char* arg);
+void SetForceChassis(const char* arg);
+void SetForcedRacers(const char* arg);
+
 #endif

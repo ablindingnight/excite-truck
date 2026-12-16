@@ -59,8 +59,6 @@ public:
 #include "game/heapmark.h"
 #include "game/evemode.h"
 
-void BuildDAVMap(DAVMap* out, s32 track);
-void BuildReversedMap(DAVMap* out, s32 event, const DAVMap* src);
 
 extern "C" {
 int GetDifficultyBool(const char* key, int track, int eve);
