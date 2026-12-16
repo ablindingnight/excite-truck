@@ -2,7 +2,7 @@
 #define GAME_WINDOW_H
 
 // The menu window (window.cpp 0x80216D14-0x80218E98), shared by window.cpp, widgetwin.cpp and uiapi.cpp (each had its own
-// view of the 0xDE8 class). Field names are guesses apart from the strings. Widget is window.cpp's view of the widget base.
+// view of the 0xDE8 class). Field names are guesses apart from the strings.
 #include "game/common.h"
 
 // A text style (0x3C): copied memberwise, so the floats go through lfs/stfs.
@@ -18,12 +18,12 @@ struct Style {
     f32 f38;         // offset 0x38
 };
 
-class Widget;
+class UIWidget;
 class Window;
 
 struct MenuEntry {
     s32 id;     // offset 0x0
-    Widget* w;  // offset 0x4
+    UIWidget* w;  // offset 0x4
 };
 
 class Window {
@@ -35,16 +35,16 @@ public:
     void* canvas;                // offset 0x4
     void* image;             // offset 0x8
     u8 canvas_storage[0x30 - 0xC];       // offset 0xC
-    Widget* widgets[256];    // offset 0x30
+    UIWidget* widgets[256];    // offset 0x30
     s32 count;               // offset 0x430
     void (*update)(Window* w);  // offset 0x434
     void (*open)(void);      // offset 0x438
     void (*close)(void);     // offset 0x43C
     void (*fade)(int phase, void* fade, f32 t);  // offset 0x440
     void (*fadeStyle)(Style* s, u32 mask, s32 x, s32 y, s32 h, s32 dh, int a, f32 t);  // offset 0x444
-    Widget* hover;           // offset 0x448
-    Widget* pressed;         // offset 0x44C
-    Widget* focus;           // offset 0x450
+    UIWidget* hover;           // offset 0x448
+    UIWidget* pressed;         // offset 0x44C
+    UIWidget* focus;           // offset 0x450
     s32 x;                   // offset 0x454
     s32 y;                   // offset 0x458
     s32 w;                   // offset 0x45C

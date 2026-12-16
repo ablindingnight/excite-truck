@@ -21,63 +21,11 @@ extern "C" {
 void qsort(void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));
 }
 
+#include "game/uiwidget.h"
 #include "game/window.h"
 #include "game/keycode.h"
 
 class Window;
-
-class Widget {
-public:
-    virtual ~Widget(void);
-    virtual void Open(void);                // 0x0C
-    virtual void Close(void);               // 0x10
-    virtual void OnAddedToWindow(void);              // 0x14
-    virtual int FocusId(void);                   // 0x18
-    virtual void MoveTo(void);
-    virtual void MoveBy(int a, int b);       // 0x20
-    virtual void DrawCanvas(void);
-    virtual void Draw(void);                // 0x28
-    virtual void DrawText(void);            // 0x2C
-    virtual void Unk30(void);
-    virtual void Focus(void);               // 0x34
-    virtual void Blur(void);                // 0x38
-    virtual void PressPrimary(s32 x, s32 y);      // 0x3C
-    virtual void ReleasePrimary(s32 x, s32 y);    // 0x40
-    virtual void PressSecondary(s32 x, s32 y);      // 0x44
-    virtual void ReleaseSecondary(s32 x, s32 y);    // 0x48
-    virtual void PointerMove(s32 x, s32 y);        // 0x4C
-    virtual void Unk50(s32 x, s32 y);
-    virtual void Unk54(s32 x, s32 y);
-    virtual void Hover(void);               // 0x58
-    virtual void Unhover(void);             // 0x5C
-    virtual int CursorImage(void);               // 0x60
-    virtual int HandleKey(u32 key);               // 0x64
-    virtual int CanFocus(void);            // 0x68
-    virtual void Unk6C(void);
-    virtual int HitTest(s32 x, s32 y);          // 0x70
-    virtual void PropertyChanged(void);
-    virtual s32 Width(void);               // 0x78
-    virtual void Update(void);                // 0x7C
-    virtual void UpdateBackground(void);               // 0x80
-
-    s32 x;          // offset 0x4
-    s32 y;          // offset 0x8
-    s32 right;         // offset 0xC
-    s32 bottom;     // offset 0x10
-    u8 pad14[0x1A - 0x14];
-    u8 shown;       // offset 0x1A
-    u8 enabled;     // offset 0x1B
-    f32 fade_out_remaining;     // offset 0x1C
-    f32 fade_in_remaining;    // offset 0x20
-    u8 pad24[0x2C - 0x24];
-    Window* window; // offset 0x2C
-    u8 pad30[0x234 - 0x30];
-    u8 dirty;       // offset 0x234
-    u32 mask;       // offset 0x238
-    s32 style;      // offset 0x23C
-    s32* stylePtr;  // offset 0x240
-};
-
 
 extern "C" {
 u32 GetWidgetGroupMask(int group);
@@ -90,9 +38,9 @@ void FreeStamp(void* p);
 void ReleaseCanvas(void* p);
 void UiAnimeMarkWidgetStyle(s32 style);
 int FindWidgetAtPosition(Window* win, s32 x, s32 y);
-void UpdateWindowFocus(Window* win, Widget* widget);
+void UpdateWindowFocus(Window* win, UIWidget* widget);
 void PlayWindowKeySound(Window* w, int key);
-int FindWindowWidgetIndex(Window* win, Widget* widget);
+int FindWindowWidgetIndex(Window* win, UIWidget* widget);
 void UpdateMenuSelection(Window* win);
 void UpdateWindowMenuSelection(Window* win);
 void MoveWindowMenuCursor(Window* win, int horizontal, int negative);
@@ -100,13 +48,13 @@ int IsFirstLayout(void);
 void PopUIContext(void);
 void AppendNodeToUIList(const Style* s);
 const Style* GetTopUIContext(void);
-void AnimateWidgetFadeOut(Widget* w, f32 t);
-void FadeInWidget(Widget* w, f32 t);
+void AnimateWidgetFadeOut(UIWidget* w, f32 t);
+void FadeInWidget(UIWidget* w, f32 t);
 }
 
 u8 gKeySoundSuppressed;  // keys muted
 
-static inline BOOL Visible(const Widget* widget) {
+static inline BOOL Visible(const UIWidget* widget) {
     BOOL r = FALSE;
     if (widget->shown || widget->fade_in_remaining >= 0.0f) {
         r = TRUE;
@@ -114,9 +62,9 @@ static inline BOOL Visible(const Widget* widget) {
     return r;
 }
 
-static inline s32 StyleOf(const Widget* widget) { return widget->stylePtr ? *widget->stylePtr : widget->style; }
+static inline s32 StyleOf(const UIWidget* widget) { return widget->stylePtr ? *(int*)widget->stylePtr : widget->style; }
 
-static inline f32 Alpha(const Widget* widget) {
+static inline f32 Alpha(const UIWidget* widget) {
     if (widget->fade_in_remaining >= 0.0f) {
         return 1.0f - widget->fade_in_remaining;
     }
@@ -242,7 +190,7 @@ void HandleWindowPress(Window* win, s32 x, s32 y) {
         s32 lx = x - win->x;
         s32 ly = y - win->y;
         int i = FindWidgetAtPosition(win, lx, ly);
-        Widget* pressed_widget = 0;
+        UIWidget* pressed_widget = 0;
         if (i >= 0) {
             pressed_widget = win->widgets[i];
         }
@@ -261,7 +209,7 @@ void HandleWindowPress(Window* win, s32 x, s32 y) {
 }
 
 void HandleWindowPressRelease(Window* win, s32 x, s32 y) {
-    Widget* pressed_widget = win->pressed;
+    UIWidget* pressed_widget = win->pressed;
     x -= win->x;
     y -= win->y;
     if (pressed_widget) {
@@ -275,7 +223,7 @@ void WindowPressB(Window* win, s32 x, s32 y) {
         s32 lx = x - win->x;
         s32 ly = y - win->y;
         int i = FindWidgetAtPosition(win, lx, ly);
-        Widget* pressed_widget = 0;
+        UIWidget* pressed_widget = 0;
         if (i >= 0) {
             pressed_widget = win->widgets[i];
         }
@@ -290,7 +238,7 @@ void WindowPressB(Window* win, s32 x, s32 y) {
 }
 
 void HandleWindowRelease(Window* win, s32 x, s32 y) {
-    Widget* pressed_widget = win->pressed;
+    UIWidget* pressed_widget = win->pressed;
     x -= win->x;
     y -= win->y;
     if (pressed_widget) {
@@ -303,7 +251,7 @@ void UpdateWindowPointer(Window* win, s32 x, s32 y) {
     s32 lx = x - win->x;
     s32 ly = y - win->y;
     int i = FindWidgetAtPosition(win, lx, ly);
-    Widget* hover_widget = 0;
+    UIWidget* hover_widget = 0;
     if (i >= 0) {
         hover_widget = win->widgets[i];
     }
@@ -329,13 +277,13 @@ void UpdateWindowPointer(Window* win, s32 x, s32 y) {
 
 void ScrollWindowHoverUp(Window* win, s32 x, s32 y) {
     if (win->hover) {
-        win->hover->Unk50(x, y);
+        win->hover->ScrollUp(x, y);
     }
 }
 
 void ForwardPointerToHover(Window* win, s32 x, s32 y) {
     if (win->hover) {
-        win->hover->Unk54(x, y);
+        win->hover->ScrollDown(x, y);
     }
 }
 
@@ -347,7 +295,7 @@ void ProcessWindowInput(Window* win, u32 key) {
             return;
         }
         for (int i = 0; i < win->count; i++) {
-            Widget* widget = win->widgets[i];
+            UIWidget* widget = win->widgets[i];
             if (widget != win->focus && Visible(widget) && widget->enabled && widget->HandleKey(key)) {
                 PlayWindowKeySound(win, key);
                 return;
@@ -361,7 +309,7 @@ void FocusNextWidget(Window* win) {
     if (i >= 0) {
         for (int n = 0; n < win->count - 1; n++) {
             i++;
-            Widget* widget = win->widgets[i % win->count];
+            UIWidget* widget = win->widgets[i % win->count];
             if (Visible(widget) && widget->CanFocus() && widget->enabled) {
                 UpdateWindowFocus(win, widget);
                 return;
@@ -376,7 +324,7 @@ void FocusPrevWidget(Window* win) {
     int i = win->focus ? FindWindowWidgetIndex(win, win->focus) : 0;
     for (int n = 0; n < win->count - 1; n++) {
         i--;
-        Widget* widget = win->widgets[(i + win->count) % win->count];
+        UIWidget* widget = win->widgets[(i + win->count) % win->count];
         if (Visible(widget) && widget->CanFocus() && widget->enabled) {
             UpdateWindowFocus(win, widget);
             return;
@@ -386,7 +334,7 @@ void FocusPrevWidget(Window* win) {
 
 int CompareMenuEntryIds(const void* a, const void* b) { return *(const s32*)a - *(const s32*)b; }
 
-s32* UpdateMenuEntries(Window* win, s32 id, Widget* widget) {
+s32* UpdateMenuEntries(Window* win, s32 id, UIWidget* widget) {
     win->menu[win->menuCount].id = id;
     win->menu[win->menuCount].w = widget;
     win->menuCount++;
@@ -400,7 +348,7 @@ void UpdateMenuSelection(Window* win) {
     int next;
     int i;
     int cur;
-    Widget* widget;
+    UIWidget* widget;
     if (n < 1) {
         return;
     }
@@ -418,7 +366,7 @@ void UpdateMenuSelection(Window* win) {
     next = -1;
     for (i = 1; i < n; i++) {
         int idx = (cur + i) % n;
-        Widget* widget = win->menu[idx].w;
+        UIWidget* widget = win->menu[idx].w;
         if (Visible(widget) && widget->enabled) {
             next = idx;
             break;
@@ -434,7 +382,7 @@ void UpdateMenuSelection(Window* win) {
 }
 
 void UpdateWindowMenuSelection(Window* win) {
-    Widget* widget;
+    UIWidget* widget;
     int n = win->menuCount;
     if (n < 1) {
         return;
@@ -454,7 +402,7 @@ void UpdateWindowMenuSelection(Window* win) {
     int next = -1;
     for (int j = 1; j < n; j++) {
         int idx = (cur + n - j) % n;
-        Widget* widget = win->menu[idx].w;
+        UIWidget* widget = win->menu[idx].w;
         if (Visible(widget) && widget->enabled) {
             next = idx;
             break;
@@ -489,21 +437,21 @@ void MoveWindowMenuCursor(Window* win, int horizontal, int negative) {
             cur = first;
         }
     }
-    Widget* current_widget = win->menu[cur].w;
+    UIWidget* current_widget = win->menu[cur].w;
     best = cur;
-    s32 pos[2] = {current_widget->x, current_widget->y};
+    s32 pos[2] = {current_widget->left, current_widget->top};
     bestScore = 100000;
     for (i = 0; i < n; i++) {
 
         if (i == cur) {
             continue;
         }
-        Widget* widget = win->menu[i].w;
+        UIWidget* widget = win->menu[i].w;
         if (!Visible(widget) || !widget->enabled) {
             continue;
         }
-        dx = pos[0] - widget->x;
-        s32 dy = pos[1] - widget->y;
+        dx = pos[0] - widget->left;
+        s32 dy = pos[1] - widget->top;
         if (horizontal) {
             if (dx * Sign(negative) <= 10) {
                 continue;
@@ -556,7 +504,7 @@ int GetWindowMenuIndex(Window* win) {
 
 void ResetMenuCursor(Window* win) { win->menuCur = -1; }
 
-void UpdateWindowFocus(Window* win, Widget* widget) {
+void UpdateWindowFocus(Window* win, UIWidget* widget) {
     if (widget != win->focus) {
         if (win->focus) {
             win->focus->Blur();
@@ -570,7 +518,7 @@ void UpdateWindowFocus(Window* win, Widget* widget) {
 
 int FindWidgetAtPosition(Window* win, s32 x, s32 y) {
     for (int i = win->count - 1; i >= 0; i--) {
-        Widget* widget = win->widgets[i];
+        UIWidget* widget = win->widgets[i];
         if (widget->enabled && Visible(widget) && widget->HitTest(x, y)) {
             return i;
         }
@@ -578,7 +526,7 @@ int FindWidgetAtPosition(Window* win, s32 x, s32 y) {
     return -1;
 }
 
-int FindWindowWidgetIndex(Window* win, Widget* widget) {
+int FindWindowWidgetIndex(Window* win, UIWidget* widget) {
     for (int i = 0; i < win->count; i++) {
         if (win->widgets[i] == widget) {
             return i;
@@ -587,7 +535,7 @@ int FindWindowWidgetIndex(Window* win, Widget* widget) {
     return -1;
 }
 
-int GetWindowCursor(Window* win) {
+void* GetWindowCursor(Window* win) {
     if (win->pressed) {
         return win->pressed->CursorImage();
     }
@@ -598,7 +546,7 @@ int GetWindowCursor(Window* win) {
 }
 
 void UpdateWindowWidgets(Window* win) {
-    Widget* widget;
+    UIWidget* widget;
     for (int i = 0; i < win->count; i++) {
         win->widgets[i]->Update();
     }
@@ -626,7 +574,7 @@ void TickWindowWidgets(Window* win) {
 void DrawVisibleWidgets(Window* win) {
     for (int i = 0; i < win->count; i++) {
         if (Visible(win->widgets[i])) {
-            win->widgets[i]->DrawText();
+            win->widgets[i]->Slot2C();
         }
     }
 }
@@ -643,7 +591,7 @@ void DrawWindowContent(Window* win) {
     }
     int style = -1;
     for (int i = 0; i < win->count; i++) {
-        Widget* widget = win->widgets[i];
+        UIWidget* widget = win->widgets[i];
         if (!Visible(widget)) {
             continue;
         }
@@ -665,9 +613,9 @@ void DrawWindowContent(Window* win) {
                 s32 x;
                 u32 mask;
                 s32 y;
-                y = widget->y;
-                x = widget->x;
-                mask = widget->mask;
+                y = widget->top;
+                x = widget->left;
+                mask = widget->group;
                 win->fadeStyle(&tmp, mask, x, y, widget->Width(), widget->bottom - y, 0, a);
             }
             AppendNodeToUIList(&tmp);
@@ -689,7 +637,7 @@ void HideWindowGroup(Window* win, int group, f32 t) {
         win->hiddenGroups |= GetWidgetGroupMask(group);
         int n = 0;
         for (int i = 0; i < win->count; i++) {
-            if (win->hiddenGroups & win->widgets[i]->mask) {
+            if (win->hiddenGroups & win->widgets[i]->group) {
                 AnimateWidgetFadeOut(win->widgets[i], t);
                 n++;
             }
@@ -705,7 +653,7 @@ void ShowWindowGroup(Window* win, int group, f32 t) {
         int n = 0;
         win->hiddenGroups &= ~GetWidgetGroupMask(group);
         for (int i = 0; i < win->count; i++) {
-            if (!(win->hiddenGroups & win->widgets[i]->mask)) {
+            if (!(win->hiddenGroups & win->widgets[i]->group)) {
                 FadeInWidget(win->widgets[i], t);
                 n++;
             }
@@ -718,11 +666,11 @@ void ShowWindowGroup(Window* win, int group, f32 t) {
 
 void EnableWidgetGroup(Window* win, int group) {
     if (win->disabledGroups & GetWidgetGroupMask(group)) {
-        Widget* widget;
+        UIWidget* widget;
         win->disabledGroups &= ~GetWidgetGroupMask(group);
         for (int i = 0; i < win->count; i++) {
             widget = win->widgets[i];
-            if (!(win->disabledGroups & widget->mask)) {
+            if (!(win->disabledGroups & widget->group)) {
                 widget->enabled = 1;
                 if (widget->shown) {
                     widget->dirty = 1;
@@ -734,11 +682,11 @@ void EnableWidgetGroup(Window* win, int group) {
 
 void DisableWidgetGroup(Window* win, int group) {
     if (!(win->disabledGroups & GetWidgetGroupMask(group))) {
-        Widget* widget;
+        UIWidget* widget;
         win->disabledGroups |= GetWidgetGroupMask(group);
         for (int i = 0; i < win->count; i++) {
             widget = win->widgets[i];
-            if (win->disabledGroups & widget->mask) {
+            if (win->disabledGroups & widget->group) {
                 widget->enabled = 0;
                 if (widget->shown) {
                     widget->dirty = 1;
@@ -751,7 +699,7 @@ void DisableWidgetGroup(Window* win, int group) {
 void MoveWindowGroup(Window* win, int group, int a, int b) {
     u32 group_mask = GetWidgetGroupMask(group);
     for (int i = 0; i < win->count; i++) {
-        if (group_mask & win->widgets[i]->mask) {
+        if (group_mask & win->widgets[i]->group) {
             win->widgets[i]->MoveBy(a, b);
         }
     }
@@ -759,12 +707,12 @@ void MoveWindowGroup(Window* win, int group, int a, int b) {
 
 void SetWindowStyle(Window* win, int style_index, const Style* style) { win->styles[style_index] = *style; }
 
-void AddWidgetToWindow(Window* win, Widget* widget, int group) {
+void AddWidgetToWindow(Window* win, UIWidget* widget, int group) {
     win->widgets[win->count++] = widget;
     if (widget->CanFocus() && !win->focus && win->noSound) {
         UpdateWindowFocus(win, widget);
     }
-    widget->mask = GetWidgetGroupMask(group);
+    widget->group = GetWidgetGroupMask(group);
     widget->window = win;
     widget->OnAddedToWindow();
 }

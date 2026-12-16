@@ -2579,8 +2579,8 @@ inline void DropdownList::PressPrimary(int x, int y) {
  int height=bottom-top;direction=0;active=1;PointerMove(x,y-height-3);
 }
 inline void DropdownList::PointerMove(int x, int y) {ListBox::PointerMove(x,y-(bottom-top)-3);}
-inline void ListBox::Slot54(void) {SetListViewport(view,view->start+1);}
-inline void ListBox::Slot50(void) {SetListViewport(view,view->start-1);}
+inline void ListBox::ScrollDown(int, int) {SetListViewport(view,view->start+1);}
+inline void ListBox::ScrollUp(int, int) {SetListViewport(view,view->start-1);}
 inline void ListBox::ReleasePrimary(int, int) {active=0;direction=0;}
 inline int ListBox::CanFocus(void) {return 1;}
 inline int Input::CanFocus(void) {return 1;}

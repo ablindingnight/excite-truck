@@ -25,8 +25,8 @@ public:
     virtual void PressPrimary(int x, int y) = 0;
     virtual void ReleasePrimary(int x, int y) = 0;
     virtual void PointerMove(int x, int y) = 0;
-    virtual void Unk3C(void) = 0;
-    virtual void Unk40(void) = 0;
+    virtual void PressSecondary(int x, int y) = 0;
+    virtual void ReleaseSecondary(int x, int y) = 0;
     virtual void OnHover(void) = 0;
     virtual void OnUnhover(void) = 0;
     virtual void OnFocus(void) = 0;
@@ -63,8 +63,8 @@ public:
     virtual void PressPrimary(int x, int y) {}
     virtual void ReleasePrimary(int x, int y) {}
     virtual void PointerMove(int x, int y) {}
-    virtual void Unk3C(void) {}
-    virtual void Unk40(void) {}
+    virtual void PressSecondary(int x, int y) {}
+    virtual void ReleaseSecondary(int x, int y) {}
     virtual void OnHover(void) {}
     virtual void OnUnhover(void) {}
     virtual void OnFocus(void) {}

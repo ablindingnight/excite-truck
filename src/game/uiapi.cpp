@@ -548,8 +548,8 @@ public:
     virtual void UpdateBackground(void);
     virtual void PressPrimary(int a, int b);
     virtual void ReleasePrimary(int a, int b);
-    virtual void PressSecondary(void);
-    virtual void ReleaseSecondary(void);
+    virtual void PressSecondary(int x, int y);
+    virtual void ReleaseSecondary(int x, int y);
     virtual void* CursorImage(void);
     virtual void PropertyChanged(int key, void* value);
     virtual void PointerMove(int x, int y);
@@ -1657,12 +1657,12 @@ inline void UICustom::ReleasePrimary(int x, int y) {
     handler->ReleasePrimary(x, y);
 }
 
-inline void UICustom::PressSecondary(void) {
-    handler->Unk3C();
+inline void UICustom::PressSecondary(int x, int y) {
+    handler->PressSecondary(x, y);
 }
 
-inline void UICustom::ReleaseSecondary(void) {
-    handler->Unk40();
+inline void UICustom::ReleaseSecondary(int x, int y) {
+    handler->ReleaseSecondary(x, y);
 }
 
 inline void* UICustom::CursorImage(void) {

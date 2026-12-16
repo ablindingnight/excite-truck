@@ -52,11 +52,11 @@ public:
     }
     virtual void PressPrimary(int a, int b) {}     // 0x3C
     virtual void ReleasePrimary(int a, int b) {}     // 0x40
-    virtual void PressSecondary(void) {}             // 0x44
-    virtual void ReleaseSecondary(void) {}             // 0x48
+    virtual void PressSecondary(int x, int y) {}     // 0x44
+    virtual void ReleaseSecondary(int x, int y) {}     // 0x48
     virtual void PointerMove(int x, int y) {}     // 0x4C
-    virtual void Slot50(void) {}             // 0x50
-    virtual void Slot54(void) {}             // 0x54
+    virtual void ScrollUp(int x, int y) {}     // 0x50
+    virtual void ScrollDown(int x, int y) {}     // 0x54
     virtual void Hover(void) { hovered = 1; }  // 0x58
     virtual void Unhover(void) { hovered = 0; }  // 0x5C
     virtual void* CursorImage(void) { return 0; }   // 0x60
@@ -591,9 +591,9 @@ public:
     virtual void DrawCanvas(void* context);          // fn_8021E3BC
     virtual void Draw(void);                   // fn_8021E51C
     virtual void PressPrimary(int x, int y);           // inline fn_80229DC8
-    virtual void Slot54(void);                   // inline fn_80229E34
+    virtual void ScrollDown(int x, int y);                   // inline fn_80229E34
     virtual void PointerMove(int x, int y);           // fn_8021E1C8
-    virtual void Slot50(void);                   // inline fn_80229E74
+    virtual void ScrollUp(int x, int y);                   // inline fn_80229E74
     virtual void ReleasePrimary(int x, int y);           // inline fn_80229EB4
     virtual int HandleKey(int key);                 // fn_8021E620
     virtual int CanFocus(void);                    // inline fn_80229EC4

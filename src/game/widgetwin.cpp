@@ -38,13 +38,13 @@ struct WinFade {
 
 
 class Window;
-class Widget;
+class UIWidget;
 
 #include "game/window.h"
 
 extern "C" {
 
-Window* GetWindowCursor(Window* w);
+void* GetWindowCursor(Window* w);
 void ProcessWidgetWindowUpdate(void);
 void TickWindowWidgets(Window* w);
 void DrawVisibleWidgets(Window* w);
@@ -71,7 +71,7 @@ int IsWidgetGroupVisible(Window* win, int group);
 void EnableWidgetGroup(Window* win, int group);
 void DisableWidgetGroup(Window* win, int group);
 void MoveWindowGroup(Window* win, int group, int a, int b);
-void AddWidgetToWindow(Window* win, Widget* widget, int group);
+void AddWidgetToWindow(Window* win, UIWidget* widget, int group);
 #ifdef __MWERKS__
 int IsRaceAbortRequested(void);  // defined char in unk_80127398.cpp; MWCC callees extend r3, retail callers read it whole
 #else
@@ -100,7 +100,7 @@ static Window* gOpenWindows[16];
 u8 gWidgetWindowHasResult;   // the active window reported a result
 s32 gWidgetWindowResult;  // that result
 s32 gWidgetWindowDepth;  // run depth
-Window* gDefaultWindowCursor;
+void* gDefaultWindowCursor;
 s32 gPointerX;  // pointer x
 s32 gPointerY;  // pointer y
 Window* gActiveWindow;  // the active window
@@ -138,8 +138,8 @@ static f32 CursorCoord(int n) { if (n < 0) return 0.0f; return (f32)n; }
 extern "C" {
 
 void DrawWindowCursor(void) {
-    Window* w = gActiveWindow ? GetWindowCursor(gActiveWindow) : 0;
-    if (w || gDefaultWindowCursor) {
+    void* cursor = gActiveWindow ? GetWindowCursor(gActiveWindow) : 0;
+    if (cursor || gDefaultWindowCursor) {
         ValMatrix m;
         f32 x;
         f32 y;
@@ -148,8 +148,8 @@ void DrawWindowCursor(void) {
         SetRenderCamera(&m);
         x = (f32)gPointerX - 320.0f;
         y = 240.0f - (f32)gPointerY;
-        if (w) {
-            DrawImageFrame(w, 0, x, y, 0.0f);
+        if (cursor) {
+            DrawImageFrame(cursor, 0, x, y, 0.0f);
         } else {
             DrawImageFrame(gDefaultWindowCursor, 0, x, y, 0.0f);
         }
@@ -340,7 +340,7 @@ void WidgetWindowMoveGroup(Window* window, int group, int a, int b) { MoveWindow
 
 Window* GetActiveWidgetWindow(void) { return gActiveWindow; }
 
-void WidgetWindowAddWidget(Window* w, Widget* widget, int group) { AddWidgetToWindow(w, widget, group); }
+void WidgetWindowAddWidget(Window* w, UIWidget* widget, int group) { AddWidgetToWindow(w, widget, group); }
 
 s32 RunWindow(Window* w) {
     Window* prev;
