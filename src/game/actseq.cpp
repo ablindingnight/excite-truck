@@ -8,6 +8,9 @@
 // Talks to: phystask (runs inside the physics tick), mgroup (morphs), crushmaster, sound, valtable.
 #include <string.h>
 #include "game/common.h"
+#include "game/cartypes.h"
+#include "game/cammgr.h"
+#include "game/carbody.h"
 #include "game/partemit.h"
 #include "game/phystask.h"
 #include "game/random.h"
@@ -34,12 +37,10 @@
 void* operator new(size_t size, const char* tag);
 
 extern "C" {
-u8* GetRaceCarRec(int car);
 int GetRacerCount(void);  // racer count
 }
 
 
-extern "C" DeityCar* GetDeityCarByIndex(int car);
 
 // Unit-local vector with constructors (port ODR: the SDK and other units define a different Vec).
 // A ValVec3 with constructors: the dir2 default copies dir1 as its base vector (aids cleanup 2026-11-30).
@@ -349,7 +350,7 @@ void ActionSequence::Update(void) {
     } else {
         int lap = -1;
         for (int i = 0; i < GetRacerCount(); i++) {
-            if (*(s32*)(GetRaceCarRec(i) + 0x1F0) == 0x50) {
+            if (GetRaceCarRec(i)->car_type == kCarPlayer) {
                 int car_lap = GetDeityCarByIndex(i)->State()->lap;
                 if (car_lap > lap) {
                     lap = car_lap;
@@ -636,8 +637,7 @@ inline void Obstacle_ASE::Added(Body* body) {
 
 extern "C" {
 void* ParseBoundPoints(ValueNode* node);  // load a bound volume
-int IsCarInBound(u8* car, void* bound);  // car inside bound
-void SetCameraShake(u8* car, f32 amount);  // shake the camera
+int IsCarInBound(CarBody* car, void* bound);  // car inside bound
 }
 
 extern "C" {
@@ -1512,7 +1512,7 @@ int CameraShake_ASE::Begin(int reverse) {
 void CameraShake_ASE::Update(void) {
     if (state == 2) {
         if (gPhysicsFrame - startFrame >= delay) {
-            u8* car;
+            CarBody* car;
             for (int i = 0; (car = GetRaceCarRec(i)) != 0; i++) {
                 if (!bound || IsCarInBound(car, bound)) {
                     SetCameraShake(car, amount);

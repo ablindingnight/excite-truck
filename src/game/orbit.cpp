@@ -9,6 +9,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "game/common.h"
+#include "game/deity.h"
 #include "game/difficulty.h"
 #include "game/phystask.h"
 #include "game/random.h"
@@ -45,41 +46,6 @@ extern f32 __float_epsilon[];  // FLT_EPSILON (MSL)
 extern f32 gPhysicsTime;    // race time
 
 
-struct CarProgress {
-    u8 pad0[0x4];
-    s32 lap;  // offset 0x4
-    u8 pad8[0x10 - 0x8];
-    s32 laps;  // offset 0x10
-    u8 pad14[0x24 - 0x14];
-    s32 done;  // offset 0x24
-};
-
-struct CarEngine {
-    u8 pad0[0x20];
-    f32 topSpeed;  // offset 0x20
-    f32 throttle;  // offset 0x24
-};
-
-struct CarPhysics {
-    u8 pad0[0x4];
-    CarEngine* engine;  // offset 0x4
-};
-
-class OrbitCar {
-public:
-    virtual void vf08(void);
-    virtual void vf0C(void);
-    virtual CarProgress* Progress(void);  // 0x10
-    virtual void vf14(void);
-    virtual IdealFollower* TrackPos(void);  // 0x18 (DeityCar::Ideal)
-    virtual CarPhysics* Physics(void);    // 0x1C
-};
-
-extern "C" {
-OrbitCar* GetDeityCarByIndex(int id);
-
-CarBody* GetRaceCarRec(int id);
-}
 
 // A value moving linearly from -> to over [t0, t1].
 struct Ramp {
@@ -331,24 +297,24 @@ Role* AcquireOrbitRole(s32 id) {
     return r;
 }
 
-OrbitCar* GetOrbitPlayerCar(void) { return GetDeityCarByIndex(GetPlayerCarIndex(-1)); }
+DeityCar* GetOrbitPlayerCar(void) { return GetDeityCarByIndex(GetPlayerCarIndex(-1)); }
 
 f32 GetOrbitPlayerTotalLon(void) {
-    OrbitCar* p = GetOrbitPlayerCar();
-    int lap = p->Progress()->laps - 1;
+    DeityCar* p = GetOrbitPlayerCar();
+    int lap = p->State()->lap - 1;
     f32 len = GetCenterLineLength();
-    f32 v = lap * len + p->TrackPos()->travel;
+    f32 v = lap * len + p->Ideal()->travel;
     return MAX(0.0f, v);
 }
 
 int AreOrbitDistancesFrozen(void) { return gOrbitPlayerTotalLon > gOrbitConfigParams.freezeLon; }
 
-f32 GetOrbitDistanceToPlayer(OrbitCar* car) {
-    OrbitCar* p = GetOrbitPlayerCar();
-    f32 plon = p->TrackPos()->travel;
-    f32 clon = car->TrackPos()->travel;
+f32 GetOrbitDistanceToPlayer(DeityCar* car) {
+    DeityCar* p = GetOrbitPlayerCar();
+    f32 plon = p->Ideal()->travel;
+    f32 clon = car->Ideal()->travel;
     f32 d;
-    if (p->Progress()->lap < car->Progress()->lap) {
+    if (p->State()->place < car->State()->place) {
         if (plon < clon) {
             plon += GetCenterLineLength();
         }
@@ -363,9 +329,9 @@ f32 GetOrbitDistanceToPlayer(OrbitCar* car) {
 }
 
 f32 GetPlayerSpeedRatio(void) {
-    CarPhysics* ph = GetDeityCarByIndex(GetPlayerCarIndex(-1))->Physics();
+    LineFollower* line = GetDeityCarByIndex(GetPlayerCarIndex(-1))->Line();
     CarBody* rec = GetRaceCarRec(GetPlayerCarIndex(-1));
-    f32 top = ph->engine->topSpeed;
+    f32 top = line->il.seg->speed;
     f32 speed = rec->driven_wheel_speed;
     f32 m = 1.0f;
     m = MAX(m, top);
@@ -471,17 +437,17 @@ static inline void SetRole(OrbitCarState* car_state, Role* new_role) {
     car_state->laneTime = gOrbitTime + GetRandomFloatInRange(3, 8.0f, 15.0f);
 }
 
-inline void UpdateOrbitRole(OrbitCarState* car_state, OrbitCar* car) {
+inline void UpdateOrbitRole(OrbitCarState* car_state, DeityCar* car) {
     if (!car_state->human) {
         if (!IsCarRacing(GetPlayerCarIndex(-1))) {
             SetRole(car_state, 0);
-        } else if (!car_state->role && !car->Progress()->done) {
+        } else if (!car_state->role && !car->State()->mode) {
             SetRole(car_state, AcquireOrbitRole(car_state->id));
         }
     }
 }
 
-static inline void UpdateCar(OrbitCarState* car_state, OrbitCar* car) {
+static inline void UpdateCar(OrbitCarState* car_state, DeityCar* car) {
     UpdateOrbitRole(car_state, car);
     if (car_state->role) {
         f32 d = car_state->dist = GetOrbitDistanceToPlayer(car);
@@ -592,7 +558,7 @@ f32 GetOrbitSpeedFactor(int i) {
                     boost = 0.5f;
                 }
             } else {
-                boost = LerpRange(0.0f, 0.002f, 0.6f, 0.0f, GetDeityCarByIndex(i)->Physics()->engine->throttle);
+                boost = LerpRange(0.0f, 0.002f, 0.6f, 0.0f, GetDeityCarByIndex(i)->Line()->il.seg->unk24);
             }
             gOrbitCarStates->data[i].boost = boost;
             f += boost;

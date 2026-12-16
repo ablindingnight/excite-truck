@@ -48,10 +48,7 @@ struct RPacket;
 struct BodyDesc;
 
 extern "C" {
-void ClearCarStuck(CarBody* car);
-void MarkCarPlacementTime(CarBody* car);
 void SetCarSteering(CarBody* car, f32 steer);
-CarBody* GetRaceCarRec(int index);
 }
 
 class Trailer : public CarBody {

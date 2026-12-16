@@ -49,7 +49,6 @@ f32 ApplyFlyPadDeadzone(f32 f) {
 }
 
 extern s32 gBlimpCamCar;       // the car the replay camera follows (-1: none)
-CarBody* GetRaceCarRec(s32 car);
 
 typedef int (*CamGate)(s32 x, s32 y);
 

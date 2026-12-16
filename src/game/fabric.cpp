@@ -7,6 +7,7 @@
 #include <revolution/MTX/vec.h>
 #include <string.h>
 #include "game/common.h"
+#include "game/v2.h"
 #include "game/mrender.h"
 #include "game/texture.h"
 #include "game/efxman.h"
@@ -252,11 +253,9 @@ u32 ParseFabricFlags(ValueNode* node) {
     return flags;
 }
 
-/* Helper name unproven: NodePoint (by-value wrapper, CalculateFabricCorner) */
-static inline ValPoint NodePoint(ValueNode* node, const char* k) { return node->GetPoint(k); }
 void CalculateFabricCorner(FabricCorner* out, ValueNode* node, const ValMatrix* frame) {
     PVec offset = node->GetVec3("offset");
-    ValPoint uv = NodePoint(node, "uv");
+    V2C uv = node->GetPoint("uv");
     ValVec3 c = node->GetVec3Or("color", ValV3(1.0f, 1.0f, 1.0f));
     MulVecM(&out->pos, &offset, &frame->rot);
     out->pos.x += frame->pos.x;

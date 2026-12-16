@@ -45,9 +45,6 @@ void fn_80273B4C(CamRec* cr) {
 int GetGroundAtXZ(const s16* hint, f32* pos, f32* normal, int* flags, f32 x, f32 z);
 
 
-f32 GetCarBounceX(CarBody* car);
-f32 GetCarBounceY(CarBody* car);
-f32 GetCarBounceZ(CarBody* car);
 
 // Chase camera: follows the car's camera mount (the second one when the car is flipped), levels the
 // up vector like AdjustCameraForGround, and adds the car's bounce unless snapping.

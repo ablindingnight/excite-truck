@@ -9,6 +9,7 @@
 // scores rings by size and difficulty. Names are guesses apart from the strings.
 // The Freestyle GameMode. Talks to: amaster, ring, gradesched, ovlayout, artanim, locale, model.
 #include "game/common.h"
+#include "game/carbody.h"
 #include "game/replay.h"
 #include "game/modeinl.h"
 #include "game/tutorial.h"
@@ -108,7 +109,6 @@ extern "C" {
 void TeleportCarToTrack(int car_index);
 }
 
-extern "C" RaceCarRec* GetRaceCarRec(int id);
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
 #define NearZeroF(x) ((f32)__fabs(x) <= __float_epsilon[0])

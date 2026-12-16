@@ -20,6 +20,7 @@
 #include "game/valtable.h"
 #include "game/log.h"
 #include "game/moduletag.h"
+#include "game/v2.h"
 #include "game/halfblack.h"
 #include "game/plainvec.h"
 #include "game/quat.h"
@@ -246,14 +247,6 @@ void ResetArtTiming(void) {
 
 void ClearArtAnims(void) { gArtAnimCount = 0; }
 
-// A point built in place by a constructor (as XP in interlude): the default of a GetPointOr call. Name unproven.
-struct ArtXY : ValPoint {
-    ArtXY(f32 x_, f32 y_) {
-        x = x_;
-        y = y_;
-    }
-};
-
 // Loads an art animation (.val): "elem" entries (models and text) and "path" entries of timed "frame" keys, with
 // optional "named_times" and a "global_transform"; integer/string placeholders are resolved through map.
 // Three floats from a vector. Name unproven.
@@ -334,7 +327,7 @@ ArtAnim* LoadArtAnim(const char* name, ArtMap* map) {
             e->model.off.z = off.z;
             // The point objects are temporaries in statement order (retail stack: the default built in place, its
             // by-value copy, the result); each result is then copied into its named local.
-            ValPoint xy = CopyValPoint(node->GetPointOr("xy", ValPoint(ArtXY(0.0f, 0.0f))));
+            V2C xy = node->GetPointOr("xy", ValPoint(V2C(0.0f, 0.0f)));
             e->model.off.x = e->model.off.x + xy.x;
             e->model.off.y = e->model.off.y - xy.y;
             e->model.group = node->GetInt("group", -1);
@@ -391,7 +384,7 @@ ArtAnim* LoadArtAnim(const char* name, ArtMap* map) {
         ValueNode* path_node = paths[i];
         int k;
         path->elem = path_node->GetIntValue("elem_idx");
-        const ValPoint pxy = CopyValPoint(path_node->GetPointOr("xy", ValPoint(ArtXY(0.0f, 0.0f))));
+        const V2C pxy = path_node->GetPointOr("xy", ValPoint(V2C(0.0f, 0.0f)));
         f32 t0 = GetArtNodeTime((ArtNode*)path_node, (ArtNode*)named, 0);
         nFrames = 0;
         ValueNode* c;
@@ -417,7 +410,7 @@ ArtAnim* LoadArtAnim(const char* name, ArtMap* map) {
                 }
             }
             if (n->Has("xy")) {
-                ValPoint v = CopyValPoint(n->GetPoint("xy"));
+                V2C v = n->GetPoint("xy");
                 v.x = v.x + pxy.x;
                 v.y = v.y + pxy.y;
                 key->pos[0] = v.x - 320.0f;
@@ -454,7 +447,7 @@ ArtAnim* LoadArtAnim(const char* name, ArtMap* map) {
     if (table->HasChild("global_transform")) {
         ValueNode* global_node = table->FindChild("global_transform");
         if (global_node->Has("xy")) {
-            ValPoint v = CopyValPoint(global_node->GetPoint("xy"));
+            V2C v = global_node->GetPoint("xy");
             off[0] = v.x;
             off[1] = -v.y;
             off[2] = 0.0f;

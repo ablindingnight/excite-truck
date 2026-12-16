@@ -7,6 +7,7 @@
 #include <string.h>
 #include "game/common.h"
 #include "game/image.h"
+#include "game/gxcanvas.h"
 #include "game/gtime.h"
 #include "game/uidraw.h"
 #include "game/valtable.h"
@@ -27,7 +28,7 @@ struct UIStyleRecordFields {
     int alignment_flags;
     u32 off_text_effect,on_text_effect,off_offset_x,off_offset_y,on_offset_x,on_offset_y,ext_art,button_picture;
     f32 button_x,button_y;
-    u32 stamp;
+    gxStamp* stamp;
     void* image;
     gArtSet* art;  // art sets (gArt)
     gArtSet* button_art;
@@ -54,8 +55,6 @@ void LoadInputFieldStyles(void);
 
 
 
-void FreeStamp(int);
-int LoadStampWithVersionCheck(const char*);
 
 
 
@@ -95,15 +94,11 @@ void DrawStyledLabel(int,f32,f32,f32,f32,f32,f32,const char*,u32,u8);
 
 
 
-int GetStampWidth(u32);
-u32 GetStampFrameCount(u32);
-void DrawStampFrame(u32,int,int,u32,int);
 
 
 
 
 
-int GetStampHeight(u32);
 
 
 
@@ -116,7 +111,6 @@ int GetStampHeight(u32);
 
 
 
-void GetStampOffset(u32,int*,int*);
 
 }
 
@@ -291,7 +285,7 @@ void CalculateTextBounds(int style,const char* text,f32 x,f32 y,f32* outLeft,f32
     f32 left=x,top=y,right=x,bottom=y;
     f32 height,dx,dy;
     if(s->stamp) {
-        int ox,oy;
+        s32 ox,oy;
         GetStampOffset(s->stamp,&ox,&oy);
         int width=GetStampWidth(s->stamp);
         int height=GetStampHeight(s->stamp);

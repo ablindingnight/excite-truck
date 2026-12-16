@@ -55,7 +55,6 @@ void StepCarBodies(void);
 void UpdateUpdatables(void);
 void PhysReplayRecordBodies(void* list, int n);
 void ProcessReplayData(void* list, int n);
-void ApplyCarSetup(void* car);
 void PhysicsUpdateFade(void);
 void UpdateDebugCamera(int a);
 void fn_80265D84(void);
@@ -462,7 +461,6 @@ void UpdatePhobs(void) {
     }
 }
 
-RaceCarRec* GetRaceCarRec(int i);
 
 void ApplyPendingCarSetups(void) {
     if (gCarSetupsPending) {

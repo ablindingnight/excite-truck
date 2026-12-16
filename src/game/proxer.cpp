@@ -20,7 +20,6 @@
 #include "game/units.h"
 
 extern "C" {
-RaceCarRec* GetRaceCarRec(int i);
 ModelInfo* GetModelInfo(int id);
 }
 
@@ -66,7 +65,6 @@ struct CarPhys {
     f32 vz;  // offset 0x120
 };
 
-extern "C" DeityCar* GetDeityCar(int i);
 
 inline void Pair::SetPos(const CarRec* a, const CarRec* b) {
     dpos.x = b->pos.x - a->pos.x;

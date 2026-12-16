@@ -32,7 +32,6 @@ void ApplyEulerAngles(RMat33* out, const RVec3* axis);  // rotation from axis * 
 void SetTreeShadowOn(ValMatrix* tree, int a);
 }
 
-extern "C" CarBody* GetRaceCarRec(int car);
 
 class TreeObj {
 public:

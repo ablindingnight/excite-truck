@@ -1,12 +1,13 @@
-// Ball (0x8017D378-0x8017EB80): the "Ball" physics object, a rigid sphere (BallStrings::VolumeName()) parked under the
-// track per car. A player drops or throws it (BallStrings::Arming() -> "Press" status), and it explodes on a hard enough
-// hit, pushing every body within range away (BallStrings::ExplodeSound()). Also registered as a status/input listener for
+// Ball (0x8017D378-0x8017EB80): the "Ball" physics object, a rigid sphere ("ball-volume") parked under the
+// track per car. A player drops or throws it ("Arming" -> "Press" status), and it explodes on a hard enough
+// hit, pushing every body within range away ("explode.sfx"). Also registered as a status/input listener for
 // its car. Names are guesses apart from the strings.
 #include "game/lerpmtx.h"
 #include "game/idealline.h"
 
 #include "game/vecmul.h"
 #include "game/common.h"
+#include "game/deity.h"
 #include "game/phystask.h"
 #include "game/random.h"
 #include "game/ground.h"
@@ -57,32 +58,6 @@ extern f32 gPhysicsTime;    // time
 extern f32 gPhysicsTickAlpha;    // tick alpha
 extern f32 __float_epsilon[];  // FLT_EPSILON
 
-struct BRacerInfo {
-    u8 pad0[0x24];
-    s32 f24;  // offset 0x24
-};
-
-class BRacer {
-public:
-    virtual void vf08(void);
-    virtual void vf0C(void);
-    virtual BRacerInfo* vf10(void);
-    virtual void vf14(void);
-    virtual struct BPath* vf18(void);
-};
-
-struct BPathPt {
-    f32 x;   // offset 0x0
-    f32 z;   // offset 0x4
-    f32 dx;  // offset 0x8
-    f32 dz;  // offset 0xC
-    u8 pad10[0x4];
-    BPathPt* next;  // offset 0x14
-    f32 len;        // offset 0x18
-    u8 pad1C[0xC];
-    f32 width;  // offset 0x28
-};
-
 struct BVec2 {
     BVec2(void) {}
     BVec2(f32 a, f32 b) {
@@ -93,51 +68,25 @@ struct BVec2 {
     f32 z;
 };
 
-struct BPathPos {
-    BPathPos(const BPathPos& o) {
-        pt = o.pt;
-        t = o.t;
-        f8 = o.f8;
+static inline void PlaceBall(const ILPos& pos, f32* xz, f32 off) {
+    BVec2 dir;
+    f32 inv;
+    xz[0] = Lerp(pos.seg->pos.x, pos.seg->next->pos.x, pos.t);
+    xz[1] = Lerp(pos.seg->pos.y, pos.seg->next->pos.y, pos.t);
+    dir.x = Lerp(pos.seg->dir.x, pos.seg->next->dir.x, pos.t);
+    dir.z = Lerp(pos.seg->dir.y, pos.seg->next->dir.y, pos.t);
+    inv = 1.0f / (f32)sqrt(dir.x * dir.x + dir.z * dir.z);
+    dir.x *= inv;
+    dir.z *= inv;
+    {
+        f32 t = dir.x;
+        dir.x = dir.z;
+        dir.z = -t;
     }
-    BPathPt* pt;  // offset 0x0
-    f32 t;        // offset 0x4
-    s32 f8;       // offset 0x8
-    void Advance(f32 d) {
-        while (d > pt->len) {
-            d -= pt->len;
-            pt = pt->next;
-        }
-    }
-    f32 Width(void) const { return pt->width + t * (pt->next->width - pt->width); }
-    void Place(f32* xz, f32 off) const {
-        BVec2 dir;
-        f32 inv;
-        xz[0] = Lerp(pt->x, pt->next->x, t);
-        xz[1] = Lerp(pt->z, pt->next->z, t);
-        dir.x = Lerp(pt->dx, pt->next->dx, t);
-        dir.z = Lerp(pt->dz, pt->next->dz, t);
-        inv = 1.0f / (f32)sqrt(dir.x * dir.x + dir.z * dir.z);
-        dir.x *= inv;
-        dir.z *= inv;
-        {
-            f32 t = dir.x;
-            dir.x = dir.z;
-            dir.z = -t;
-        }
-        xz[0] += dir.x * off;
-        xz[1] += dir.z * off;
-    }
-};
-
-struct BPath {
-    u8 pad0[0x4];
-    BPathPos pos;  // offset 0x4
-};
-
-extern "C" {
-RaceCarRec* GetRaceCarRec(int id);
-BRacer* GetDeityCarByIndex(int id);
+    xz[0] += dir.x * off;
+    xz[1] += dir.z * off;
 }
+
 
 extern "C" Sound3D* Create3DSound(const char* name, int cls, ValVec3* vel, ValVec3* pos);
 
@@ -162,17 +111,6 @@ public:
     virtual void Input(RigidBody* src, u8* pressed) = 0;  /* NOTE (natural form, user-approved 2026-12-01): this unit emits a dead weak table the retail linker strips, as retail did; main.dol is byte-identical, only this object's .data score in objdiff drops. */
     virtual void Status(const char** text, u8* flash) = 0;
     virtual bool GetPos(f32* xz, f32* vxz) = 0;
-};
-
-struct BallStrings {
-    static inline const char* ExplodeSound() { return "explode.sfx"; }
-    static inline const char* RollSound() { return "chkroll.sfx"; }
-    static inline const char* StartSound() { return "chkstart.sfx"; }
-    static inline const char* VolumeName() { return "ball-volume"; }
-    static inline const char* Exploded() { return "Exploded"; }
-    static inline const char* Unknown() { return "UNK"; }
-    static inline const char* Pressed() { return "Press  "; }
-    static inline const char* Arming() { return "Arming"; }
 };
 
 class Ball : public RigidBody, public IBallListener {
@@ -208,6 +146,9 @@ public:
     virtual void Update(void);
     virtual void FillDrawState(u8* buf);
     virtual void OnHit(const RVec3* force, const RVec3* at, int kind, void* contact);
+    void CreateShape(f32 stiff, f32 skin, f32 radius, const RVec3& c);
+    void CreateSounds(void);
+    void GetStatus(const char** text, u8* flash);
     virtual void Status(const char** text, u8* flash);
     virtual void Input(RigidBody* src, u8* pressed);
     virtual bool GetPos(f32* xz, f32* vxz);
@@ -265,24 +206,24 @@ public:
             xz[1] = p.z;
             ResetGroundHint(h);
         } else {
-            BPath* path = GetDeityCarByIndex(car)->vf18();
+            IdealFollower* path = GetDeityCarByIndex(car)->Ideal();
             f32 distance = GetRandomFloatInRange(4, 50.0f, 80.0f);
-            BPathPos pp = path->pos;
-            while (distance > pp.pt->len) {
-                distance -= pp.pt->len;
-                pp.pt = pp.pt->next;
+            ILPos pp = path->il;
+            while (distance > pp.seg->len) {
+                distance -= pp.seg->len;
+                pp.seg = pp.seg->next;
             }
             f32 ppT = pp.t;
-            f32 w = pp.pt->width + ppT * (pp.pt->next->width - pp.pt->width);
+            f32 w = pp.seg->width + ppT * (pp.seg->next->width - pp.seg->width);
             f32 off = GetRandomFloatInRange(4, -w / 2.0f, w / 2.0f);
-            pp.Place(xz, off);
+            PlaceBall(pp, xz, off);
             RVec3 p;
             p.x = xz[0];
             p.y = 0.0f;
             p.z = xz[1];
             ResetGroundHint(h);
             if (!SnapToGroundWithHint(h, &p.x)) {
-                pp.Place(xz, 0.0f);
+                PlaceBall(pp, xz, 0.0f);
                 ResetGroundHint(h);
             }
         }
@@ -367,6 +308,45 @@ extern "C" void PushNearbyBodies(f32 radius, f32 force, const RVec3* center, Rig
 
 extern "C" Ball* CreateBall(void) { return new ("Ball") Ball; }
 
+inline void Ball::GetStatus(const char** text, u8* flash) {
+    switch (state) {
+    case 0:
+        *text = "Arming";
+        *flash = 0;
+        return;
+    case 3:
+        *text = "Exploded";
+        *flash = 0;
+        return;
+    case 1:
+        *text = 0;
+        *flash = 0;
+        return;
+    case 2:
+        *text = "Press  ";
+        *flash = 1;
+        return;
+    default:
+        *text = "UNK";
+        *flash = 0;
+        return;
+    }
+}
+
+inline void Ball::CreateShape(f32 stiff, f32 skin, f32 radius, const RVec3& c) {
+    SphereShape* sphere = new ("ball-volume") SphereShape(this, &mtx, stiff, skin, radius, c);
+    sphere->SetSurface(1001);
+    AddShape(sphere);
+}
+
+inline void Ball::CreateSounds(void) {
+    startPos = mtx.pos;
+    explPos = mtx.pos;
+    sndStart = Create3DSound("chkstart.sfx", 5, &vel, &startPos);
+    sndRoll = Create3DSound("chkroll.sfx", 8, &vel, &mtx.pos);
+    sndExpl = Create3DSound("explode.sfx", 5, &vel, &explPos);
+}
+
 void Ball::Init(BodyDesc* desc) {
     BallDesc* ball_desc = static_cast<BallDesc*>(desc);
     RigidBody::Init(desc);
@@ -381,19 +361,13 @@ void Ball::Init(BodyDesc* desc) {
     CollVolume::Transform();
     explodable = ball_desc->explodable;
     launch = ball_desc->launch;
-    SphereShape* sphere = new (BallStrings::VolumeName()) SphereShape(this, &mtx, stiff, skin, radius, c);
-    sphere->SetSurface(1001);
-    AddShape(sphere);
+    CreateShape(stiff, skin, radius, c);
     uses_ground_collision = 1;
     ground_collision_enabled = 0;
     resetPending = 1;
     active = 0;
     AddAssocEntry((IBallListener*)this, car, 0);
-    startPos = mtx.pos;
-    explPos = mtx.pos;
-    sndStart = Create3DSound(BallStrings::StartSound(), 5, &vel, &startPos);
-    sndRoll = Create3DSound(BallStrings::RollSound(), 8, &vel, &mtx.pos);
-    sndExpl = Create3DSound(BallStrings::ExplodeSound(), 5, &vel, &explPos);
+    CreateSounds();
 }
 
 Ball::~Ball(void) {
@@ -469,7 +443,7 @@ void Ball::Update(void) {
         vel.Set(0.0f, 0.0f, 0.0f);
     }
     if (!active && DbgFlag(0x80)) {
-        if (GetDeityCarByIndex(car)->vf10()->f24 == 0) {
+        if (GetDeityCarByIndex(car)->State()->mode == 0) {
             Drop();
         }
     }
@@ -503,28 +477,7 @@ bool Ball::GetPos(f32* xz, f32* vxz) {
 }
 
 void Ball::Status(const char** text, u8* flash) {
-    switch (state) {
-    case 0:
-        *text = BallStrings::Arming();
-        *flash = 0;
-        return;
-    case 3:
-        *text = BallStrings::Exploded();
-        *flash = 0;
-        return;
-    case 1:
-        *text = 0;
-        *flash = 0;
-        return;
-    case 2:
-        *text = BallStrings::Pressed();
-        *flash = 1;
-        return;
-    default:
-        *text = BallStrings::Unknown();
-        *flash = 0;
-        return;
-    }
+    GetStatus(text, flash);
 }
 
 void Ball::Input(RigidBody* src, u8* pressed) {

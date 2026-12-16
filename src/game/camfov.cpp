@@ -2,6 +2,7 @@
 // FOV correction and the camera blend helpers ("physcam: %d != %d (tv = %d)"). Names are guesses
 // apart from the strings.
 #include "game/common.h"
+#include "game/deity.h"
 #include "game/phystask.h"
 #include "game/physics.h"
 #include "game/loading.h"
@@ -115,17 +116,8 @@ f32 ScaleFovForSplitScreen(f32 fov) {
     return fov;
 }
 
-// The AI driver of a car (aicar.cpp); slot 0x10 returns its current behaviour.
-class CamDriver {
-public:
-    virtual void v08(void);
-    virtual void v0C(int a);
-    virtual u8* v10(void);
-};
-
 }  // extern "C"
 extern "C" {
-CamDriver* GetDeityCar(int id);
 extern f32 gLowSpeedFov;  // fov range by speed
 extern f32 gReferenceFov;
 extern f32 gBoostFov;  // boost fov
@@ -152,7 +144,7 @@ f32 CalculateCameraFieldOfView(const CamRec* cr) {
         r = boost ? r : fov;
     } else if (IsPhysicsPaused() || IsLoadingActive() || cr->car->airborne < 1) {
         r = cr->lastFov;
-    } else if (boost && *(s32*)(GetDeityCar(cr->car->index)->v10() + 0x24) != 1) {
+    } else if (boost && GetDeityCar(cr->car->index)->State()->mode != 1) {
         r = cr->lastFov + 0.05f * (r - cr->lastFov);
     } else {
         r = cr->lastFov + 0.02f * (fov - cr->lastFov);
@@ -472,7 +464,6 @@ f32 EaseQuadratic(f32 t, f32 a) {
     return (1.0f - a) * t + a * Sq(t);
 }
 
-s32 GetCarGear(CarBody* body);
 
 // Updates the chase camera, including its pose and field of view. Mode 4 has a separate
 // trailing-frame path when the view count exceeds four or the TV flag is set.

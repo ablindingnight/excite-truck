@@ -4,6 +4,7 @@
 // Main type: TriggerMaster. Talks to: actseq, arenabnd, ground, phystask, eve.
 #include <string.h>
 #include "game/common.h"
+#include "game/carbody.h"
 #include "game/mem.h"
 #include "game/ground.h"
 #include "game/log.h"
@@ -27,12 +28,10 @@ void* operator new(size_t size, const char* tag);
 
 #include "game/bound.h"
 
-struct RaceCarRec;
 
 extern "C" {
 Bound* ParseBoundPoints(ValueNode* node);
 int IsCarInBound(RaceCarRec* car, Bound* b);  // inside bound
-RaceCarRec* GetRaceCarRec(int id);
 }
 
 // NOTE (natural form, user-approved 2026-12-01): this unit emits a dead weak table the retail linker strips, as retail did; main.dol is byte-identical, only this object's .data score in objdiff drops.

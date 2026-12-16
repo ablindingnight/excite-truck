@@ -45,7 +45,6 @@ struct WheelDesc {
     f32 skin;    // offset 0x24
 };
 
-extern "C" CarBody* GetRaceCarRec(int car);
 
 s32 gLooseWheelCount;  // wheels in the pool
 s32 gNextLooseWheel;  // next wheel to throw

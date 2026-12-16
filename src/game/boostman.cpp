@@ -119,7 +119,6 @@ Bound* ParseBoundPoints(ValueNode* node);
 int IsPointInBound(const Bound* b, f32 x, f32 y);
 V2C CalculateBoundCenter(const Bound* b);
 f32 GetUndeformedGroundHeight(f32 x, f32 z);  // ground height
-RaceCarRec* GetRaceCarRec(int car);
 void RenderBoostArea(BoostArea* area, u32 color);
 }
 

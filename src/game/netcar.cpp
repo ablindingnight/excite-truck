@@ -6,6 +6,7 @@
 // Talks to: carbody (base), masslist, kernel (clock).
 #include <string.h>
 #include "game/common.h"
+#include "game/deity.h"
 #include "game/kernel.h"
 #include "game/ground.h"
 #include "game/world.h"
@@ -61,23 +62,6 @@ struct Blend {
     RVec3 at;  // offset 0x4
 };
 
-struct LinkState {
-    u8 pad0[0x24];
-    s32 busy;  // offset 0x24
-};
-
-class Link {
-public:
-    virtual void vf08(void);
-    virtual void vf0C(void);
-    virtual LinkState* State(void);  // 0x10
-    virtual void vf14(void);
-    virtual void vf18(void);
-    virtual void vf1C(void);
-    virtual void vf20(void);
-    virtual void Ready(void);  // 0x24
-};
-
 struct RVec3;
 struct RPacket;
 struct BodyDesc;
@@ -87,10 +71,6 @@ extern "C" {
 void SetCarSteering(CarBody* car, f32 steer);
 void SetCarThrottle(CarBody* car, f32 throttle);
 void SetCarBrake(CarBody* car, f32 brake);
-void SetCarClutchEngagement(CarBody* car, f32 engagement);
-void SetCarHandbrake(CarBody* car, f32 handbrake);
-void RequestCarGear(CarBody* car, s32 gear);
-Link* GetDeityCarByIndex(int car);
 void SetMassListMotion(int car, ValMatrix* m, RVec3* vel, RVec3* avel);
 void NetCarInit(CarBody* b, s32 i);
 void NetCarDestroy(CarBody* b);
@@ -189,7 +169,7 @@ void NetCar::Update(void) {
         time = GetMilliseconds();
     }
     if (!Lost()) {
-        if (waiting && linkObj->State()->busy == 0) {
+        if (waiting && linkObj->State()->mode == 0) {
             waiting = 0;
             first = 1;
         }
@@ -207,7 +187,7 @@ void NetCar::Update(void) {
         SetCarBrake(this, 0.0f);
         SetCarThrottle(this, 0.0f);
         SetCarClutchEngagement(this, 0.0f);
-        linkObj->Ready();
+        linkObj->v24();
         SetMassListMotion(index, &mtx, &vel, &avel);
     }
     if (!waiting && state == 3) {

@@ -138,4 +138,7 @@ public:
     s32 ai;                // offset 0x7C
 };
 
+extern "C" DeityCar* GetDeityCar(int i);
+extern "C" DeityCar* GetDeityCarByIndex(int i);
+
 #endif

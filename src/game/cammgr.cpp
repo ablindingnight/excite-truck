@@ -230,17 +230,6 @@ struct CamTrackPos {
     u8 pad8[0x4];  // offset 0x8
 };
 
-class CamRacerObj {
-public:
-    virtual void vf08(void);
-    virtual void vf0C(void);
-    virtual void vf10(void);
-    virtual void vf14(void);
-    virtual void vf18(void);
-    virtual void vf1C(void);
-    virtual u8* GetCar(void);  // 0x20
-};
-
 struct CamXZ {
     CamXZ(f32 ax, f32 az) : x(ax), z(az) {}
     f32 x, z;
@@ -262,7 +251,6 @@ static inline void LocateOnRacingLine(CamTrackPos* out, LineFollower* trk, const
 }
 #endif
 int GetCamPlayerCount(void);
-CamRacerObj* GetDeityCarByIndex(int i);
 extern f32 gPassByRangeSq;  // pass-by range squared
 extern u8 gShakeCamPosition;   // shake position
 extern u8 gShakeCamRotation;   // shake rotation
@@ -288,7 +276,7 @@ void UpdateCameraRumble(u8* self, int paused, ValMatrix* pose, const f32* eye, C
     f32 best = gPassByRangeSq;
     CarBody* near = 0;
     for (int i = 0; i < n; i++) {
-        CarBody* other_car = (CarBody*)GetDeityCarByIndex(i)->GetCar();
+        CarBody* other_car = (CarBody*)GetDeityCarByIndex(i)->Car();
         car_pos = (const f32*)&other_car->mtx.pos;
         CamXZ rxz(car_pos[0], car_pos[2]);
         CamTrackPos rat;
@@ -344,7 +332,7 @@ void UpdateTracksideCamera(CamRec* c, const f32* w, const f32* eye, f32 fov) {
     f32 best = gPassByRangeSq;
     CarBody* near = 0;
     for (int i = 0; i < n; i++) {
-        CarBody* car = (CarBody*)GetDeityCarByIndex(i)->GetCar();
+        CarBody* car = (CarBody*)GetDeityCarByIndex(i)->Car();
         car_pos = (const f32*)&car->mtx.pos;
         CamXZ rxz(car_pos[0], car_pos[2]);
         CamTrackPos rat;
@@ -581,7 +569,6 @@ void SetSoundListener(const Listener& l, int i);
 int ApplyInterludeCamera(CamView* view, int idx);
 int SelectJumpCam(int target, int idx);
 int GetJumpCamBlend(int target, f32* out);
-CarBody* GetRaceCarRec(int car);
 f32 GetCarRumbleLevel(int car);
 void UpdateCameraMode(CamRec* c, u8* own, int idx);
 void UpdateChaseCameraShake(CamRec* c, int idx);
@@ -694,11 +681,11 @@ void UpdateCameraTracking(CamView* view, int idx) {
     AdjustCameraNearPlane(view);
 }
 
-void SetCameraShake(u32 id, f32 strength) {
+void SetCameraShake(CarBody* car, f32 strength) {
     f32 now = gPhysicsTime;
     for (int i = 0; i < 4; i++) {
         CamRec* c = GetCameraRecord(i);
-        if ((u32)c->car == id && strength > c->shake_strength * (1.0f - (now - c->shakeStartTime) / 0.5f)) {
+        if (c->car == car && strength > c->shake_strength * (1.0f - (now - c->shakeStartTime) / 0.5f)) {
             c->shakeStartTime = now;
             c->shake_strength = strength;
             return;

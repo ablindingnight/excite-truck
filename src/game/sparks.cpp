@@ -638,9 +638,7 @@ void SparkSys::DrawAll(const ValMatrix* cam, const ValMatrix* prev) {
     f32 now = GetWorldTime();
     f32 dt = GetWorldFrameTime();
     Mat3 m = prev->rot;
-    m.Transpose();
-    Mat3* pm = &m;
-    Mat3Mul(pm, &cam->rot, pm);
+    Mat3Mul(&m, &cam->rot, &m.Transpose());
     for (int i = 0; i < count; i++) {
         Spark* s = &pts[i];
         Vec p;

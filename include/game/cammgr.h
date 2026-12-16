@@ -4,7 +4,9 @@
 #include "game/common.h"
 
 #ifdef __cplusplus
+class CarBody;
 extern "C" {
+void SetCameraShake(CarBody* car, f32 strength);
 #endif
 
 u32 GetCameraTarget(int i);

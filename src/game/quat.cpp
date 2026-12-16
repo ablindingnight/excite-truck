@@ -10,18 +10,6 @@ extern f32 __float_epsilon[];  // FLT_EPSILON (MSL)
 #include "game/quat.h"
 #include "game/mathutil.h"
 
-static inline void QuatCopy(Quat* d, const Quat* s) {
-    f32 x = s->x;
-    f32 y = s->y;
-    f32 z = s->z;
-    f32 w = s->w;
-    d->x = x;
-    d->y = y;
-    d->z = z;
-    d->w = w;
-}
-
-
 static inline void QuatAdd(Quat* d, const Quat* a, const Quat* b) {
     d->x = a->x + b->x;
     d->y = a->y + b->y;
@@ -40,7 +28,7 @@ extern "C" void QuatSlerp(Quat* out, const Quat* a, const Quat* b, f32 t) {
     }
     f32 sinom = sqrtf(AbsD(1.0f - cosom * cosom));
     if ((f32)__fabs(sinom) < __float_epsilon[0]) {
-        QuatCopy(out, a);
+        *out = *a;
     } else {
         f32 omega = atan2f(sinom, cosom);
         f32 inv = 1.0f / sinom;

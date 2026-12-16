@@ -63,7 +63,6 @@ inline ValMatrix* RaceCarRec::Mtx(void) { return &mtx; }
 
 extern "C" {
 ILPos LocateOnRacingLine(IdealFollower* trk, const V2C* xz);  // idealline: returns the ILPos by value
-RaceCarRec* GetRaceCarRec(int id);
 void TransformPoint2DToWorld(V2C* out, const V2C* local, ValMatrix* frame);
 }
 
@@ -135,13 +134,6 @@ void SpawnObstaclesFromList(ValueNode* list, IdealFollower* trk) {
     }
 }
 
-/* Helper name unproven */
-struct EraserPoint {
-    ValPoint value;
-    ValPoint center;
-    EraserPoint(ValueNode* n, const char* name) : value(n->GetPoint(name)), center(value) {}
-};
-
 void EraseCoveredObstacles(ValueNode* list) {
     int erased = 0;
     if (list) {
@@ -149,14 +141,13 @@ void EraseCoveredObstacles(ValueNode* list) {
         for (int i = 0; (node = list->GetChildAt(i)) != 0; i++) {
             if (IsEraserNode(node)) {
                 erased++;
-                EraserPoint point(node, "p");
+                V2C center = node->GetPoint("p");
                 f32 radius_sq = node->GetFloat("rad");
                 radius_sq *= radius_sq;
                 s32 j = 0;
                 while (j < gAiObstacles->Count()) {
                     Obst* obstacle = gAiObstacles->At(j);
-                    V2C d(point.center.x - obstacle->pos.x, point.center.y - obstacle->pos.y);
-                    if (d.x * d.x + d.y * d.y < radius_sq) {
+                    if (DistanceSquared2D(center, obstacle->pos) < radius_sq) {
                         gAiObstacles->RemoveAt(j);
                     } else {
                         j++;

@@ -20,22 +20,6 @@
 #include <revolution/NAND/NANDOpenClose.h>
 #include <revolution/NAND/nand.h>
 
-namespace {
-extern char kPackBanner[];
-extern char kBannerResource[];
-extern char kBannerName[];
-extern char kNandFailure[];
-extern char kStartWrite[];
-extern char kCloseComplete[];
-extern char kWrote[];
-extern char kWriteComplete[];
-extern char kCloseStart[];
-extern char kOpenComplete[];
-extern char kWriteStart[];
-extern char kCreateComplete[];
-extern char kOpenStart[];
-extern char kCreateStart[];
-}
 
 extern "C" {
 void RegisterResetCallback(int (*cb)(int, int), const char* name);
@@ -95,6 +79,32 @@ enum SaveTaskState {
     kSaveData = 4     // writing the data
 };
 
+#include "game/strcopy.h"
+
+extern u8 gSavingDisabled;
+extern "C" int ShowNandDialog(int which);
+struct Writer;
+extern "C" void SetWriteResult(s32 result, void* block);
+inline void ReportNandFailure(const char* what, s32 err);
+
+// Starts one NAND call; a refused call ends the write. Retail keeps the call's name twice at each of these five places,
+// so something besides the failure report took it here; what that was is unknown (stripped from the shipped game).
+#define NAND_START(call, name, next, closeOnFail) \
+    {                                             \
+        const char* what = name;                  \
+        done = 0;                                 \
+        result = 0;                               \
+        s32 r = call;                             \
+        if (r != 0) {                             \
+            FailStart(name, r);                   \
+            if (closeOnFail) {                    \
+                NANDClose((NANDFileInfo*)file);   \
+            }                                     \
+        } else {                                  \
+            state = next;                         \
+        }                                         \
+    }
+
 struct Writer {
     s32 state;         // offset 0x0
     u32 len;           // offset 0x4
@@ -106,13 +116,146 @@ struct Writer {
     u8 done;           // offset 0x250
     s32 result;        // offset 0x254
     s32 err;           // offset 0x258
+
+    void Start(const char* name, const void* buf, u32 len) {
+        this->buf = buf;
+        this->len = len;
+        SafeStrCopy(this->name, name, 0x100);
+        user = this;
+        err = 0;
+        done = 0;
+        result = 0;
+        state = kWriterCreate;
+        DebugPrint("rmemcard: Starting to write %db to %s", len, name);
+    }
+    void Update(void) {
+        s32 res;
+        switch (state) {
+        case kWriterCreate:
+            NAND_START(NANDCreateAsync(name, 0x30, 0, SetWriteResult, &user), "NANDCreateAsync", kWriterCreating, 0);
+            break;
+        case kWriterCreating:
+            if (!done) {
+                break;
+            }
+            res = result;
+            if (res == 0 || res == NAND_RESULT_EXISTS) {
+                NAND_START(NANDOpenAsync((const char*)name, (NANDFileInfo*)file, (u8)2, (NANDAsyncCallback)SetWriteResult, (NANDCommandBlock*)&user), "NANDOpenAsync", kWriterOpening, 0);
+            } else {
+                if (res == NAND_RESULT_MAXFILES) {
+                    gSavingDisabled = 1;
+                    ShowNandDialog(5);
+                }
+                res = result;
+                Fail("NANDCreateAsync", res);
+            }
+            break;
+        case kWriterOpening:
+            if (!done) {
+                break;
+            }
+            res = result;
+            if (res == 0) {
+                NAND_START(NANDWriteAsync((NANDFileInfo*)file, (const void*)buf, (u32)len, (NANDAsyncCallback)SetWriteResult, (NANDCommandBlock*)&user), "NANDWriteAsync", kWriterWriting, 1);
+            } else {
+                Fail("NANDOpenAsync", res);
+            }
+            break;
+        case kWriterWriting:
+            if (!done) {
+                break;
+            }
+            res = result;
+            if (res == (s32)len) {
+                NAND_START(NANDCloseAsync((NANDFileInfo*)file, (NANDAsyncCallback)SetWriteResult, (NANDCommandBlock*)&user), "NANDCloseAsync", kWriterClosing, 1);
+            } else {
+                Fail("NANDWriteAsync", res);
+                NANDClose((NANDFileInfo*)file);
+            }
+            break;
+        case kWriterClosing:
+            if (!done) {
+                break;
+            }
+            res = result;
+            if (res == 0) {
+                state = kWriterDone;
+                DebugPrint("rmemcard: Wrote %db to %s", len, name);
+            } else {
+                Fail("NANDCloseAsync", res);
+                NANDClose((NANDFileInfo*)file);
+            }
+            break;
+        }
+    }
+    void Fail(const char* what, s32 error) {
+        ReportNandFailure(what, error);
+        err = error;
+        state = kWriterFailed;
+    }
+    void FailStart(const char* what, s32 error) {
+        ReportNandFailure(what, error);
+        state = kWriterFailed;
+        err = error;
+    }
+    int IsStopped(void) const { return state < kWriterCreate; }
+    int IsFailed(void) const { return state == kWriterFailed; }
 };
+
+inline void ReportNandFailure(const char* what, s32 err) {
+    DebugPrint("rmemcard: %s failed (%d)", what, err);
+}
 
 struct SaveTask {
     SaveTask(void) {  // run by the unit's static initializer for gMemcardSaveTask
         state = kSaveIdle;
         w.state = kWriterDone;
     }
+    void Update(void) {
+        w.Update();
+        switch (state) {
+        case kSaveStart:
+            w.Start("banner.bin", banner, bannerSize);
+            state = kSaveBanner;
+            break;
+        case kSaveBanner:
+            if (w.IsStopped()) {
+                if (!w.IsFailed()) {
+                    w.Start(name, data, size);
+                    state = kSaveData;
+                } else {
+                    Fail();
+                }
+            }
+            break;
+        case kSaveData:
+            if (w.IsStopped()) {
+                if (!w.IsFailed()) {
+                    Finish();
+                } else {
+                    Fail();
+                }
+            }
+            break;
+        }
+    }
+    void Finish(void) {
+        ReleaseResource(banner);
+        banner = 0;
+        bannerSize = 0;
+        data = 0;
+        size = 0;
+        state = kSaveIdle;
+    }
+    void Fail(void) {
+        ReleaseResource(banner);
+        banner = 0;
+        bannerSize = 0;
+        data = 0;
+        size = 0;
+        state = kSaveFailed;
+    }
+
     s32 state;          // offset 0x0
     Writer w;           // offset 0x4
     void* banner;       // offset 0x260
@@ -154,8 +297,6 @@ struct FileNameGuard {
     FileNameGuard(const char* name) { g_filename = name; }
     ~FileNameGuard(void) { g_filename = 0; }
 };
-
-#include "game/strcopy.h"
 
 extern "C" {
 
@@ -425,150 +566,8 @@ int ReadMemoryCardFile(const char* name, void* dst, s32 size) {
     return 1;
 }
 
-void HandleNANDWriteOperation(Writer* w);
-void StartNandWrite(Writer* w, const char* name, const void* buf, u32 len);
-int IsWriterStopped(Writer* w);
-int IsWriterFailed(Writer* w);
-void FinishSaveTask(SaveTask* t);
-void FailSaveTask(SaveTask* t);
 
-inline void ProcessSaveTask(void) {
-    HandleNANDWriteOperation(&gMemcardSaveTask.w);
-    SaveTask* t = &gMemcardSaveTask;
-    switch (gMemcardSaveTask.state) {
-    case kSaveStart:
-        StartNandWrite(&t->w, kBannerName, t->banner, t->bannerSize);
-        gMemcardSaveTask.state = kSaveBanner;
-        break;
-    case kSaveBanner:
-        if (IsWriterStopped(&t->w)) {
-            if (!IsWriterFailed(&t->w)) {
-                StartNandWrite(&t->w, t->name, t->data, t->size);
-                gMemcardSaveTask.state = kSaveData;
-            } else {
-                FailSaveTask(t);
-            }
-        }
-        break;
-    case kSaveData:
-        if (IsWriterStopped(&t->w)) {
-            if (!IsWriterFailed(&t->w)) {
-                FinishSaveTask(t);
-            } else {
-                FailSaveTask(t);
-            }
-        }
-        break;
-    }
-}
-
-inline void FinishSaveTask(SaveTask* t) {
-    ReleaseResource(t->banner);
-    t->banner = 0;
-    t->bannerSize = 0;
-    t->data = 0;
-    t->size = 0;
-    t->state = kSaveIdle;
-}
-
-inline void FailSaveTask(SaveTask* t) {
-    ReleaseResource(t->banner);
-    t->banner = 0;
-    t->bannerSize = 0;
-    t->data = 0;
-    t->size = 0;
-    t->state = kSaveFailed;
-}
-
-inline int IsWriterFailed(Writer* w) { return w->state == kWriterFailed; }
-
-inline int IsWriterStopped(Writer* w) { return w->state < kWriterCreate; }
-
-inline void StartNandWrite(Writer* w, const char* name, const void* buf, u32 len) {
-    w->buf = buf;
-    w->len = len;
-    SafeStrCopy(w->name, name, 0x100);
-    w->user = w;
-    w->err = 0;
-    w->done = 0;
-    w->result = 0;
-    w->state = kWriterCreate;
-    DebugPrint(kStartWrite, len, name);
-}
-
-inline void SetWriteResult(s32 result, void* block);
-
-// Starts one NAND call; a refused call ends the write.
-#define NAND_START(call, name, next, closeOnFail)      {                                                         w->done = 0;                                          w->result = 0;                                        s32 r = call;                                         if (r != 0) {                                             DebugPrint(kNandFailure, name, r);             w->state = kWriterFailed;                                         w->err = r;                                           if (closeOnFail) {                                        NANDClose((NANDFileInfo*)w->file);                               }                                                 } else {                                                  w->state = next;                                  }                                                 }
-
-inline void HandleNANDWriteOperation(Writer* w) {
-    s32 res;
-    switch (w->state) {
-    case kWriterCreate:
-        NAND_START(NANDCreateAsync(w->name, 0x30, 0, SetWriteResult, &w->user), kCreateStart, kWriterCreating, 0);
-        break;
-    case kWriterCreating:
-        if (!w->done) {
-            break;
-        }
-        res = w->result;
-        if (res == 0 || res == NAND_RESULT_EXISTS) {
-            NAND_START(NANDOpenAsync((const char*)w->name, (NANDFileInfo*)w->file, (u8)2, (NANDAsyncCallback)SetWriteResult, (NANDCommandBlock*)&w->user), kOpenStart, kWriterOpening, 0);
-        } else {
-            if (res == NAND_RESULT_MAXFILES) {
-                gSavingDisabled = 1;
-                ShowNandDialog(5);
-            }
-            res = w->result;
-            DebugPrint(kNandFailure, kCreateComplete, res);
-            w->err = res;
-            w->state = kWriterFailed;
-        }
-        break;
-    case kWriterOpening:
-        if (!w->done) {
-            break;
-        }
-        res = w->result;
-        if (res == 0) {
-            NAND_START(NANDWriteAsync((NANDFileInfo*)w->file, (const void*)w->buf, (u32)w->len, (NANDAsyncCallback)SetWriteResult, (NANDCommandBlock*)&w->user), kWriteStart, kWriterWriting, 1);
-        } else {
-            DebugPrint(kNandFailure, kOpenComplete, res);
-            w->err = res;
-            w->state = kWriterFailed;
-        }
-        break;
-    case kWriterWriting:
-        if (!w->done) {
-            break;
-        }
-        res = w->result;
-        if (res == (s32)w->len) {
-            NAND_START(NANDCloseAsync((NANDFileInfo*)w->file, (NANDAsyncCallback)SetWriteResult, (NANDCommandBlock*)&w->user), kCloseStart, kWriterClosing, 1);
-        } else {
-            DebugPrint(kNandFailure, kWriteComplete, res);
-            w->err = res;
-            w->state = kWriterFailed;
-            NANDClose((NANDFileInfo*)w->file);
-        }
-        break;
-    case kWriterClosing:
-        if (!w->done) {
-            break;
-        }
-        res = w->result;
-        if (res == 0) {
-            w->state = kWriterDone;
-            DebugPrint(kWrote, w->len, w->name);
-        } else {
-            DebugPrint(kNandFailure, kCloseComplete, res);
-            w->err = res;
-            w->state = kWriterFailed;
-            NANDClose((NANDFileInfo*)w->file);
-        }
-        break;
-    }
-}
+inline void ProcessSaveTask(void) { gMemcardSaveTask.Update(); }
 
 inline void SetWriteResult(s32 result, void* block) {
     Writer* w = *(Writer**)block;
@@ -591,8 +590,8 @@ int BlockOnSaveTask(const char* what, void (*poll)(void)) {
 
 inline void* LoadBanner(s32* size) {
     u32 version;
-    WaitForResourceSet(kBannerResource);
-    return ResourceGet(kPackBanner, 'RVBN', &version, size, 0, 0);
+    WaitForResourceSet("mcbanner.res");
+    return ResourceGet("out\\banner.bin", 'RVBN', &version, size, 0, 0);
 }
 
 int SaveGameFile(const char* name, const void* data, s32 size) {
@@ -658,24 +657,4 @@ void MemCardSetCorruptSettingsCallback(void (*callback)(void)) {}
 
 }  // extern "C"
 
-namespace {
-// Keep these diagnostic strings in their retail order, including the retained duplicate labels.
-char kPackBanner[16] = "out\\banner.bin";
-char kBannerResource[16] = "mcbanner.res";
-char kBannerName[12] = "banner.bin";
-char kNandFailure[28] = "rmemcard: %s failed (%d)";
-char kStartWrite[40] = "rmemcard: Starting to write %db to %s";
-char kCloseComplete[16] = "NANDCloseAsync";
-char kWrote[28] = "rmemcard: Wrote %db to %s";
-char kWriteComplete[15] = "NANDWriteAsync";
-char kCloseStart[15] = "NANDCloseAsync";
-char kCloseRepeat[15] = "NANDCloseAsync";
-char kOpenComplete[14] = "NANDOpenAsync";
-char kWriteStart[15] = "NANDWriteAsync";
-char kWriteRepeat[20] = "NANDWriteAsync";
-char kCreateComplete[16] = "NANDCreateAsync";
-char kOpenStart[16] = "NANDOpenAsync";
-char kOpenRepeat[16] = "NANDOpenAsync";
-char kCreateStart[16] = "NANDCreateAsync";
-char kCreateRepeat[16] = "NANDCreateAsync";
-}
+

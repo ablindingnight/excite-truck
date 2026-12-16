@@ -17,6 +17,12 @@ struct ValVec3 : Vec {
         y = v.y;
         z = v.z;
     }
+    ValVec3& operator-=(const ValVec3& v) {
+        x -= v.x;
+        y -= v.y;
+        z -= v.z;
+        return *this;
+    }
 };
 
 typedef ValVec3 PlainRVec3;
@@ -129,7 +135,7 @@ struct Mat3 {
         r[2].y = 0.0f;
         r[2].z = 1.0f;
     }
-    void Transpose(void) {
+    Mat3& Transpose(void) {
         float t;
         t = x.y;
         x.y = y.x;
@@ -140,6 +146,7 @@ struct Mat3 {
         t = y.z;
         y.z = z.y;
         z.y = t;
+        return *this;
     }
     ValVec3 x;
     ValVec3 y;

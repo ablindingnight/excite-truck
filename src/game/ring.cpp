@@ -26,9 +26,6 @@
 
 void* operator new[](size_t size, const char* tag);
 
-extern "C" {
-RaceCarRec* GetRaceCarRec(int id);
-}
 
 extern f32 gPhysicsTime;  // race time
 

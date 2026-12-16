@@ -21,7 +21,6 @@ f32 CalculateRankDifference(int a, int b);
 }
 
 
-extern "C" DeityCar* GetDeityCar(int i);
 
 struct Catchup {
     f32 begin;    // offset 0x0

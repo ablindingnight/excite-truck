@@ -199,6 +199,7 @@ struct CoinCar {
 
 extern "C" void FreePickupObjMan(void);
 
+namespace {
 struct Coins {
     Coins(void);
     ~Coins(void) {
@@ -217,6 +218,7 @@ struct Coins {
     ILayout* obj;     // offset 0xE4
     s32 value;        // offset 0xE8
 };
+}  // namespace
 
 
 extern "C" {
@@ -242,6 +244,7 @@ f32 GetPickupColorPulse(void) { return GetSinePulse(64); }
 
 namespace {
 class BetaMaster;
+class CarHud;
 }
 
 struct PlaceInfo {
@@ -270,16 +273,13 @@ inline f32 RaceCarRec::F2690(void) { return damage; }
 
 class BetaCar;
 
-extern "C" RaceCarRec* GetRaceCarRec(int id);
 
 
 void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
 
 // Points for each finishing place, read from place_bonus.val (multiplayer: base + rate per second).
-struct PlaceBonus;
-static inline void LoadPlaceBonus(PlaceBonus* place_bonus);
-
+namespace {
 struct PlaceBonus {
     PlaceBonus(void) {
         table = 0;
@@ -287,7 +287,45 @@ struct PlaceBonus {
         index = -1;
         multiBase = 1;
         multiRate = 1;
-        LoadPlaceBonus(this);
+        ValueTable* file = LoadValueTable("place_bonus.val");
+        if (file) {
+            int ok = 0;
+            ValueNode* node = file->FindChild("place_bonus");
+            if (node) {
+                int i;
+                char buf[100];
+                ok = 1;
+                n = 1;
+                for (;;) {
+                    SafeSprintf(buf, sizeof(buf), "bonus_%d", n);
+                    if (!node->Has(buf)) {
+                        break;
+                    }
+                    n++;
+                }
+                table = new ("bonus_values") s32[n + 1];
+                for (i = 0; i < n - 1; i++) {
+                    SafeSprintf(buf, sizeof(buf), "bonus_%d", i + 1);
+                    table[i] = node->GetIntValue(buf);
+                }
+                {
+                    s32 last = n - 1;
+                    table[last] = 0;
+                }
+                multiBase = node->GetInt("multi_base", multiBase);
+                multiRate = node->GetInt("multi_rate", multiRate);
+            }
+            if (ok) {
+                DebugPrint("betarace: loading place bonus from place_bonus.val");
+            }
+            FreeValueTable(file);
+        }
+        if (!table) {
+            DebugPrint("betarace: place bonus not loaded");
+            table = new ("bonus_values") s32[1];
+            table[0] = 0;
+            n = 1;
+        }
     }
     ~PlaceBonus(void) {
         if (table) {
@@ -309,48 +347,8 @@ struct PlaceBonus {
     s32 multiBase;  // offset 0xC
     s32 multiRate;  // offset 0x10
 };
+}  // namespace
 
-static inline void LoadPlaceBonus(PlaceBonus* place_bonus) {
-    ValueTable* table = LoadValueTable("place_bonus.val");
-    if (table) {
-        int ok = 0;
-        ValueNode* node = table->FindChild("place_bonus");
-        if (node) {
-            int i;
-            char buf[100];
-            ok = 1;
-            place_bonus->n = 1;
-            for (;;) {
-                SafeSprintf(buf, sizeof(buf), "bonus_%d", place_bonus->n);
-                if (!node->Has(buf)) {
-                    break;
-                }
-                place_bonus->n++;
-            }
-            place_bonus->table = new ("bonus_values") s32[place_bonus->n + 1];
-            for (i = 0; i < place_bonus->n - 1; i++) {
-                SafeSprintf(buf, sizeof(buf), "bonus_%d", i + 1);
-                place_bonus->table[i] = node->GetIntValue(buf);
-            }
-            {
-                s32 last = place_bonus->n - 1;
-                place_bonus->table[last] = 0;
-            }
-            place_bonus->multiBase = node->GetInt("multi_base", place_bonus->multiBase);
-            place_bonus->multiRate = node->GetInt("multi_rate", place_bonus->multiRate);
-        }
-        if (ok) {
-            DebugPrint("betarace: loading place bonus from place_bonus.val");
-        }
-        FreeValueTable(table);
-    }
-    if (!place_bonus->table) {
-        DebugPrint("betarace: place bonus not loaded");
-        place_bonus->table = new ("bonus_values") s32[1];
-        place_bonus->table[0] = 0;
-        place_bonus->n = 1;
-    }
-}
 
 // Final placing and score of one car, as shown on the results screen.
 struct CarResult {
@@ -660,6 +658,7 @@ struct StuntIter {
     StuntEvent* prev;  // offset 0xC
 };
 
+namespace {
 class CarHud : public StuntFactory {
 public:
     CarHud(int car, int acar);
@@ -697,6 +696,7 @@ public:
     u8 pad1261[0x1268 - 0x1261];
     s32 racer;             // offset 0x1268
 };
+}  // namespace
 
 class StuntLine : public StuntDisplay {
 public:
@@ -878,8 +878,6 @@ class Body;
 extern "C" {
 CoinFrame CollectPickups(int player);
 int HasGreenFlagStarted(void);
-DeityCar* GetDeityCarByIndex(int id);
-DeityCar* GetDeityCar(int id);
 f32 ActSeqGetResetTime(void* obj);
 void StartActionSequenceWithRumble(void* obj, int forward, int b, V3* pos);
 void AwardBetaCar(int id, int kind, f32 v);
@@ -968,26 +966,35 @@ extern "C" {
 void InitPickups(void);
 }
 
-static inline void InitCoins(Coins* coins) {
+
+inline Coins::Coins(void) {
     ValueNode* node;
-    coins->enabled = 0;
+    enabled = 0;
     node = GetRaceEventInfo()->vals;
     if (node->Has("coin_file")) {
         InitPickups();
-        coins->obj = 0;
-        coins->value = node->GetInt("coin_value", 3);
-        coins->enabled = 1;
+        obj = 0;
+        value = node->GetInt("coin_value", 3);
+        enabled = 1;
     }
 }
 
-inline Coins::Coins(void) { InitCoins(this); }
-
-struct RaceTimer;
-static inline void InitTimer(RaceTimer* race_timer);
-
 // The race clock: time limit from the event, the finish timeout and the warning sounds.
+namespace {
 struct RaceTimer {
-    RaceTimer(void) { InitTimer(this); }
+    RaceTimer(void) {
+        limit = GetEvent(GetPhysicsRaceOpts()->event)->node->GetFloat("time_limit", 300.0f);
+        limit0 = limit;
+        finishTimeout = GetDifficultyFloat("finish_timeout");
+        tick = CreateSound2D("clocktick.sfx", 1);
+        timeout = CreateSound2D("timeout.sfx", 1);
+        now = 0.0f;
+        running = 0;
+            StopSound(tick);
+            StopSound(timeout);
+        timeout_played = 0;
+        limit = limit0;
+    }
     ~RaceTimer(void) {
         if (tick) {
             delete tick;
@@ -1023,20 +1030,8 @@ struct RaceTimer {
         return 0;
     }
 };
+}  // namespace
 
-static inline void InitTimer(RaceTimer* race_timer) {
-    race_timer->limit = GetEvent(GetPhysicsRaceOpts()->event)->node->GetFloat("time_limit", 300.0f);
-    race_timer->limit0 = race_timer->limit;
-    race_timer->finishTimeout = GetDifficultyFloat("finish_timeout");
-    race_timer->tick = CreateSound2D("clocktick.sfx", 1);
-    race_timer->timeout = CreateSound2D("timeout.sfx", 1);
-    race_timer->now = 0.0f;
-    race_timer->running = 0;
-        StopSound(race_timer->tick);
-        StopSound(race_timer->timeout);
-    race_timer->timeout_played = 0;
-    race_timer->limit = race_timer->limit0;
-}
 
 namespace {
 // The stunt race mode.
@@ -2196,28 +2191,26 @@ extern ILayout* gBetaResultsLayout;
 extern ILayout* gBetaResultsLayout2Player;
 extern GTextFont* gBetaDigitFont;
 
-static inline void InitBeta(BetaMaster* master) {
-    gBetaMaster = master;
+inline BetaMaster::BetaMaster(void) {
+    gBetaMaster = this;
     gBetaLayout = LoadOverlayLayout("betalyt.val");
     gBetaLayout2Player = LoadOverlayLayout("betalyt_2.val");
     gBetaMultiLayout = LoadOverlayLayout(IsWidescreen() ? "beta_multi_fs_ws.val" : "beta_multi_fs.val");
     gBetaResultsLayout = LoadOverlayLayout("betares.val");
     gBetaResultsLayout2Player = LoadOverlayLayout("betares_2.val");
-    master->show_times_page = 0;
-    master->nCars = 0;
-    AddPhysicsListener(master);
-    AddCarListener(master);
-    AddRaceListener(master);
-    master->coinSnd = CreateSound2D("pickup_coin.sfx", 1);
-    master->starSnd = CreateSound2D("pickup_star.sfx", 1);
-    master->preraceSnd = CreateSound2D("prerace.sfx", 1);
-    master->prerace_started = 0;
+    show_times_page = 0;
+    nCars = 0;
+    AddPhysicsListener(this);
+    AddCarListener(this);
+    AddRaceListener(this);
+    coinSnd = CreateSound2D("pickup_coin.sfx", 1);
+    starSnd = CreateSound2D("pickup_star.sfx", 1);
+    preraceSnd = CreateSound2D("prerace.sfx", 1);
+    prerace_started = 0;
     gBetaDigitFont = gTextGetFont("digiface.gtx");
     fn_80167834();
     InitRings();
 }
-
-inline BetaMaster::BetaMaster(void) { InitBeta(this); }
 
 
 extern "C" GameMode* CreateBetaMaster(void*) { return new ("betamaster") BetaMaster; }
@@ -3796,37 +3789,6 @@ GameSound* CreateSoundDash(const char* name, int flags, int car, int pan);  // 3
 Meter* CreateTrackerArray(CarHud* hud, int car, f32* hispeed);
 }
 
-static inline void InitCarHud(CarHud* car_hud, int car, int acar) {
-    int i;
-    const char* big;
-    const char* bonus = "fcount.sfx";
-    big = "cheerhit.sfx";
-    for (i = 0; i < 16; i++) {
-        StuntEvent* event = &car_hud->pool[i];
-        event->hud = car_hud;
-        event->car = car;
-        car_hud->free.PushFront(event);
-    }
-    car_hud->current = 0;
-    car_hud->played = 0;
-    car_hud->racer = car;
-    if (acar) {
-        car_hud->bonusSnd = 0;
-    } else {
-        car_hud->bonusSnd = CreateSoundDash(bonus, 1, car, 0);
-    }
-    if (car_hud->bonusSnd) {
-        car_hud->bonusSnd->SetVolume(1.0f);
-    }
-    if (acar) {
-        car_hud->bigSnd = 0;
-    } else {
-        car_hud->bigSnd = CreateSoundDash(big, 1, car, 2);
-    }
-    if (car_hud->bigSnd) {
-        car_hud->bigSnd->SetVolume(1.0f);
-    }
-}
 
 inline CarHud::~CarHud(void) {
     if (bigSnd) {
@@ -3842,7 +3804,35 @@ inline CarHud::CarHud(int car, int acar) {
     free.head = 0;
     pending.tail = 0;
     pending.head = 0;
-    InitCarHud(this, car, acar);
+    int i;
+    const char* big;
+    const char* bonus = "fcount.sfx";
+    big = "cheerhit.sfx";
+    for (i = 0; i < 16; i++) {
+        StuntEvent* event = &pool[i];
+        event->hud = this;
+        event->car = car;
+        free.PushFront(event);
+    }
+    current = 0;
+    played = 0;
+    racer = car;
+    if (acar) {
+        bonusSnd = 0;
+    } else {
+        bonusSnd = CreateSoundDash(bonus, 1, car, 0);
+    }
+    if (bonusSnd) {
+        bonusSnd->SetVolume(1.0f);
+    }
+    if (acar) {
+        bigSnd = 0;
+    } else {
+        bigSnd = CreateSoundDash(big, 1, car, 2);
+    }
+    if (bigSnd) {
+        bigSnd->SetVolume(1.0f);
+    }
 }
 
 // PROVISIONAL: actual track-name input and/or consumed icon text workspace; original ownership/name unproven.

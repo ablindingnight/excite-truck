@@ -25,7 +25,6 @@
 #include "game/cartypes.h"
 
 extern "C" {
-RaceCarRec* GetRaceCarRec(int i);
 int IsCarRacing(int i);
 }
 

@@ -119,7 +119,6 @@ struct Truck {
 };
 extern "C" Truck* GetRaceCarRec(int index);
 
-static inline ValPoint GetPt(ValueNode* node, const char* key) { return node->GetPoint(key); }
 static inline int ClampI(int x, int lo, int hi) {
     if (x > lo) {
         lo = x;
@@ -999,7 +998,6 @@ u32 GetZoneLevelColor(u32 i) {
 }
 
 
-extern "C" DeityCar* GetDeityCarByIndex(int i);
 
 // Ring-hit pitch per ring in the current chain.
 const f32 gRingHitPitches[5] = {0.7932f, 0.8904f, 0.9433f, 0.9994f, 1.0f};
@@ -1290,8 +1288,8 @@ void ProjectGateOntoLine(Gate* gate, Gate* prev, Gate* next) {
 }  // extern "C"
 
 void Gate::Init(ValueNode* node, f32 width) {
-    ValPoint center = GetPt(node, "center");
-    ValPoint tangent = GetPt(node, "tan");
+    V2C center = node->GetPoint("center");
+    V2C tangent = node->GetPoint("tan");
     ValPoint q;
     Perpendicular(&tangent);
     q.x = center.x + tangent.x * width;

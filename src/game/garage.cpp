@@ -338,7 +338,6 @@ static inline GarageList* MakeColorList(CarPick& cars) {  // name unproven
 // name unproven
 struct SlotIter {
     u8* list;
-    int Count(void) { return GetCarSlotCount(list); }
     u8* At(int i) { return GetCarSlotEntry(list, i); }
 };
 
@@ -350,7 +349,7 @@ inline ColorPick::ColorPick(GarageList* list, s32* color, s32* car, StatPanel* p
     SetCarSlotSelection((u8*)this, GetGarageSelectedColor((u8*)this), 1);
     SlotIter it = {(u8*)this};
     CarEntry* e = (CarEntry*)it.At(0);
-    for (int i = 0; i < it.Count(); i++) {
+    for (int i = 0; i < GetCarSlotCount(it.list); i++) {
         e = (CarEntry*)it.At(i);
         e->value = e->vehicle->colors[i];
     }

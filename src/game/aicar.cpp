@@ -143,7 +143,6 @@ public:
 
 
 extern "C" {
-CarBody* GetRaceCarRec(s32 id);
 char* GetCarNumberString(int car, char* out);
 void SetAISpeedFactor(s32 car, f32 speed_factor);
 s32 GetSkillEntry(s32 car);
@@ -153,11 +152,7 @@ int IsCarRacing(s32 car);
 f32 GetTimeToGreenFlag(void);
 void ResetLineFollowerPosition(s32 car_index);
 void SetCarThrottle(void* car, f32 throttle);
-void SetCarSteerInput(void* car, f32 steer);
 void SetCarBrake(void* car, f32 brake);
-void SetCarBoostHeld(void* car, int v);
-void RestoreCarDamage(void* car);
-void StartCarSpinout(void* car);
 void* GetGameMode(void);
 f32 GetAiRaceSkill(s32 car);
 f32 GetOrbitSpeedFactor(s32 car);
@@ -167,7 +162,6 @@ s32 GetCarIdByPlace(s32 i);
 struct NearCar;
 f32 GetPredictedLineX(const NearCar* p);
 struct DeityBlob;
-DeityBlob* GetDeityCar(s32 id);
 s32 GetOrbitSuicide(s32 car);
 int FindAIObstacleGap(void* race_car, V2* out, int a, s32 o);
 int GetOrbitPark(s32 car);
@@ -1213,7 +1207,6 @@ f32 PingPongSmoothStep(f32 a, f32 b, f32 p, f32 x) {
 
 
 extern "C" {
-DeityBlob* GetDeityCarByIndex(int car);
 f32 GetAiPitSpeed(void);
 f32 GetGreenFlagTime(void);
 class LineFollower;
@@ -1294,7 +1287,6 @@ f32 GetAiDriverSkill(AIDriver* driver) { return GetAiRaceSkill(driver->index); }
 f32 CalculateAiLookaheadTime(f32 t, f32 a, f32 b, f32 len);
 f32 GetAiSideOffset(AIDriver* driver, f32 t, int steer);
 f32 GetAiDriverSkill(AIDriver* driver);
-CarBody* GetRaceCarRec(s32 car);
 extern "C" void GetPairRelativePos(Pair* pair, int car, V2* out);
 
 
@@ -1852,8 +1844,6 @@ void ReactToAICarThrown(AIDriver* driver) {
 }
 
 int GetGroundPointAndNormal(RVec3* pos, RVec3* normal, int flags);
-void SetCarPitchInput(CarBody* car, f32 pitch);
-void SetCarRollInput(CarBody* car, f32 roll);
 
 
 // Steers the truck's attitude: in the air level it against up; on the ground pitch from height and speed.
@@ -1982,8 +1972,6 @@ void UpdateAiDriversHook(void) { UpdateAiDrivers(); }
 
 extern const f32 kAiStuckRecoveryPhaseEnds[2];  // phase ends: 0.1 s, 1 s
 const f32 kAiStuckRecoveryPhaseEnds[2] = {0.1f, 1.0f};
-void RequestCarGear(void* car, int gear);
-void SetCarClutchEngagement(void* car, f32 engagement);
 
 // Start-line launch: a first push, then hold the line until the other car is ready.
 void UpdateAiStuckRecovery(AIDriver* driver) {
@@ -2731,8 +2719,6 @@ void CheckAiCrowdedSides(AIDriver* driver) {
     }
 }
 
-void RequestAiCarAutoShift(void* car);
-void SetCarHandbrake(void* car, f32 handbrake);
 int HasOrbitInfTurbo(int i);
 int HasOrbitTree(int i);
 int GetOrbitLowGravity(int i);

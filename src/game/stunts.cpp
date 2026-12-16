@@ -1002,7 +1002,6 @@ inline void CloseCallTracker::Bump(const RaceCarRec* race_car, int kind, void* o
 }
 
 extern "C" {
-RaceCarRec* GetRaceCarRec(int id);
 void OnAiCarThrown(int car);
 int ActSeqIsRunning(s32 handle);
 int ActSeqFindHandle(s32 handle, const int* ids, int n);

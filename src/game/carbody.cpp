@@ -144,7 +144,6 @@ struct RPacket;
 extern "C" {
 void ResetCarBody(CarBody* car);
 void ScaleSphereGroup(CollShape* group, f32 s);
-void ApplyCarSetup(CarBody* car);
 CarMesh* LoadCarMesh(const char* name);
 }
 
@@ -809,9 +808,7 @@ void CarBody::Reset(void) {
 extern "C" {
 void SetCarBodyScale(CarBody* car, f32 scale);
 void SetCarLink(CarBody* car, u32 v);
-DeityCar* GetDeityCar(int id);
 void InitCarStart(Respawn* pose, s32 car, s32 player);
-void ClearCarStuck(CarBody* car);
 void ApplyCarSetupToPhysics(s32 id, u8* mass);
 void RestoreDamageState(CarBody* car, const CarState* q);
 void StartCarWipers(CarBody* car);
@@ -1108,7 +1105,6 @@ SurfType* GetSurfType(int i);
 int GetGroundSurfaceType(const f32* p);
 int IsPositionOffRoad(const RVec3* p);
 void UpdateHingedParts(CarBody* car);
-s32 GetCarGear(CarBody* body);
 extern CarElem* gCarElems;  // carelem.cpp: one per car
 }
 
@@ -2499,7 +2495,6 @@ extern "C" {
 extern f32 gPhysicsTickAlpha;  // render interpolation factor between the last two physics steps
 extern s32 gPhysicsFrame;  // frame counter
 void UpdateCarDamageModel(CarBody* body, CarDrawState* draw_state);
-s32 GetCarGear(CarBody* body);
 void FillCarFlappingParts(CarBody* car, CarDrawState* draw_state);
 
 // Fills this car's render snapshot (0xFA8 bytes at buf + 0x8): the body pose interpolated between the last
@@ -2909,7 +2904,6 @@ extern CarElem* gCarElems;  // carelem.cpp: one per car
 
 extern "C" {
 void RestoreDamageState(CarBody* car, const CarState* q);
-void RestoreCarDamage(CarBody* car);
 void ApplyCarSetupToPhysics(s32 id, u8* mass);
 
 // Re-applies the tuned body setup (mass, inertia, elements, gearing) after a change.
@@ -3140,7 +3134,7 @@ void RequestCarAutoShift(CarBody* car) { gCarGears[car->index].request = -10; }
 
 void RequestAiCarAutoShift(CarBody* car) { gCarGears[car->index].request = -10; }
 
-void SetCarBoostHeld(CarBody* car, u8 v) { car->boostHeld = v; }
+void SetCarBoostHeld(CarBody* car, int v) { car->boostHeld = v; }
 
 void SetCarPitchInput(CarBody* car, f32 pitch) { car->pitchInput = pitch; }
 

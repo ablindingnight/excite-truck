@@ -4,6 +4,7 @@
 // Talks to: cammgr, phystask, ground, sound, options.
 #include <string.h>
 #include "game/common.h"
+#include "game/carbody.h"
 #include "game/cammgr.h"
 #include "game/phystask.h"
 #include "game/physics.h"
@@ -36,19 +37,6 @@ int GetRacerCount(void);
 extern "C" GameSound* CreateSound2D(const char* name, int a);
 
 
-struct JumpCar {
-    u8 pad0[0x60];
-    f32 x;     // offset 0x60
-    f32 y;     // offset 0x64
-    f32 z;     // offset 0x68
-    s16 hint;  // offset 0x6C
-    u8 pad6E[0x1F0 - 0x6E];
-    s32 type;  // offset 0x1F0
-    u8 pad1F4[0x2620 - 0x1F4];
-    s32 airborne;  // offset 0x2620
-};
-
-extern "C" JumpCar* GetRaceCarRec(int id);
 
 struct JumpPt {
     JumpPt(void) {}
@@ -134,8 +122,8 @@ void LoadJumpCameraData(void) {
 
 void HandleJumpCameraActivation(int player) {
     f32 now = gPhysicsTime;
-    JumpCar* c = GetRaceCarRec(player);
-    if (GetPhysViewCount() == 1 && c->type == kCarPlayer) {
+    CarBody* c = GetRaceCarRec(player);
+    if (GetPhysViewCount() == 1 && c->car_type == kCarPlayer) {
         JumpState* s = &gJumpCamStates[player];
         if (s->active) {
             if ((c->airborne >= 2 && now - s->time > 1.0f) || now - gJumpCamStates[player].time > 3.0f) {
@@ -158,8 +146,8 @@ void HandleJumpCameraActivation(int player) {
             int found;
             int i;
             found = 0;
-            p.x = c->x;
-            p.y = c->z;
+            p.x = c->mtx.pos.x;
+            p.y = c->mtx.pos.z;
             for (i = 0; i < gJumpCamPointCount && !found; i++) {
                 JumpPt* j = &gJumpCamPoints[i];
                 V2C d(p.x - j->x, p.y - j->z);
@@ -170,7 +158,7 @@ void HandleJumpCameraActivation(int player) {
                 }
             }
             if (now - gJumpCamStates[player].time < 1.0f && c->airborne == 0) {
-                if (c->y - GetGroundHeightKeepHint(&c->hint, c->x, c->z) > 1.0f) {
+                if (c->mtx.pos.y - GetGroundHeightKeepHint(c->hint, c->mtx.pos.x, c->mtx.pos.z) > 1.0f) {
                     s->active = 1;
                     if (gJumpCamWhooshSound) {
                         gJumpCamWhooshSound->Play();

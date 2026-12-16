@@ -34,10 +34,8 @@ void FreeIdealLineResources(IdealLineRes** line_resource);
 void MapRacingLineToCenterLine(IdealLineRes* a, IdealLineRes* b);
 Region* ParseBoundPoints(ValueNode* node);
 int IsPointInBound(Region* r, f32 x, f32 z);
-RaceCarRec* GetRaceCarRec(int id);
 f32 GetTimeToGreenFlag(void);
 int GetRacerCount(void);
-DeityCar* GetDeityCar(int i);
 V2* FindClosestIdealPoint(V2* position, int d, IdealLineRes* line);  // closest point on a line
 }
 
@@ -109,12 +107,10 @@ public:
 
 extern "C" IdealLineRes* LoadRacingLine(const char* name, LineSource* center);
 
-class CenterSource;
-static inline void InitCenter(CenterSource* source);
-
+namespace {
 class CenterSource : public LineSource {
 public:
-    CenterSource(void) { InitCenter(this); }
+    CenterSource(void);
     virtual ~CenterSource(void) { FreeIdealLineResources(&line); }
     virtual IdealLineRes* Get(int car) { return line; }
     virtual IdealLineRes* GetLine(int i) { return line; }
@@ -123,12 +119,9 @@ public:
     IdealLineRes* line;  // offset 0x4
 };
 
-class SingleLine;
-static inline void InitSingle(SingleLine* source, LineSource* center);
-
 class SingleLine : public LineSource {
 public:
-    SingleLine(LineSource* center) { InitSingle(this, center); }
+    SingleLine(LineSource* center);
     virtual ~SingleLine(void) { FreeIdealLineResources(&line); }
     virtual IdealLineRes* Get(int car) { return line; }
     virtual IdealLineRes* GetLine(int i) {
@@ -154,9 +147,6 @@ struct CarLine {
     IdealLineRes* line;  // offset 0x4
 };
 
-class LineSet;
-static inline void InitSet(LineSet* line_set, ValueNode* set, LineSource* center);
-
 class LineSet : public LineSource {
 public:
     // Name reconstructed.
@@ -166,7 +156,7 @@ public:
         }
         lines.count = 0;
     }
-    LineSet(ValueNode* set, LineSource* center) { InitSet(this, set, center); }
+    LineSet(ValueNode* set, LineSource* center);
     virtual ~LineSet(void) {
         FreeLines();
         for (int i = 0; i < regions.count; i++) {
@@ -296,6 +286,7 @@ public:
     f32 maxT;                        // offset 0xE0
     CarLine cars[8];                 // offset 0xE4
 };
+}  // namespace
 
 // The manager behind GetRacingLines: forwards to the centre line and the racing line source.
 class RacingLines : public PathSet {
@@ -348,20 +339,20 @@ IdealLineRes* LoadRacingLine(const char* name, LineSource* center) {
 
 }  // extern "C"
 
-static inline void InitCenter(CenterSource* source) {
+inline CenterSource::CenterSource(void) {
     char buf[0x40];
-    source->line = LoadIdealLineResource(BuildTrackFilename(buf, sizeof(buf)));
-    if (!source->line) {
+    line = LoadIdealLineResource(BuildTrackFilename(buf, sizeof(buf)));
+    if (!line) {
         GamePanic("ilresmgr: Can't load \"%s\"", buf);
     }
 }
 
-static inline void InitSingle(SingleLine* source, LineSource* center) {
+inline SingleLine::SingleLine(LineSource* center) {
     ValueNode* node = GetLineEventNode();
-    source->line = LoadRacingLine(node->GetString("ghostline_basename", node->GetString("line_basename", "")), center);
+    line = LoadRacingLine(node->GetString("ghostline_basename", node->GetString("line_basename", "")), center);
 }
 
-static inline void InitSet(LineSet* line_set, ValueNode* set, LineSource* center) {
+inline LineSet::LineSet(ValueNode* set, LineSource* center) {
     int i;
     const char* prefix = "line";
     for (i = 1;; i++) {
@@ -372,10 +363,10 @@ static inline void InitSet(LineSet* line_set, ValueNode* set, LineSource* center
         const char* side;
         SafeSprintf(key, sizeof(key), "%s%d", prefix, i);
         name = set->GetString(key, 0);
-        if (!name || !line_set->lines.HasRoom()) {
+        if (!name || !lines.HasRoom()) {
             break;
         }
-        e = line_set->lines.Add();
+        e = lines.Add();
         e->line = LoadRacingLine(name, center);
         SafeStrCopy(sideKey, key, sizeof(sideKey));
         StrCatN(sideKey, sizeof(sideKey), "_side");
@@ -396,23 +387,23 @@ static inline void InitSet(LineSet* line_set, ValueNode* set, LineSource* center
             e->side = sd;
         }
     }
-    if (line_set->lines.count == 0) {
+    if (lines.count == 0) {
         GamePanic("ilresmgr: I expected at least \"line1\" in the racing line set");
     }
     {
         ValueNode* regs = set->FindChild("legal_transition_regions");
         if (regs) {
             ValueNode* node;
-            for (i = 0; (node = regs->GetChildAt(i)) != 0 && line_set->regions.HasRoom(); i++) {
-                line_set->regions.Push(ParseBoundPoints(node));
+            for (i = 0; (node = regs->GetChildAt(i)) != 0 && regions.HasRoom(); i++) {
+                regions.Push(ParseBoundPoints(node));
             }
         }
     }
-    line_set->minT = set->GetFloat("min_change_t", 15.0f);
-    line_set->maxT = set->GetFloat("max_change_t", 60.0f);
-    DebugPrint("ilresmgr: %d line%s, %d region%s, on (%.1f->%.1f) cycle", line_set->lines.count,
-                line_set->lines.count == 1 ? "" : "s", line_set->regions.count, line_set->regions.count == 1 ? "" : "s", line_set->minT, line_set->maxT);
-    line_set->Reset();
+    minT = set->GetFloat("min_change_t", 15.0f);
+    maxT = set->GetFloat("max_change_t", 60.0f);
+    DebugPrint("ilresmgr: %d line%s, %d region%s, on (%.1f->%.1f) cycle", lines.count,
+                lines.count == 1 ? "" : "s", regions.count, regions.count == 1 ? "" : "s", minT, maxT);
+    Reset();
 }
 
 extern "C" {

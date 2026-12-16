@@ -65,7 +65,9 @@ struct PlacedObj {
 #include "game/obstshape.h"
 
 class ObjDesc;
+namespace {
 class ObstacleObjDesc;
+}  // namespace
 
 struct ClassReader {
     int (*match)(const char* type);
@@ -155,6 +157,7 @@ struct TrackAnimObj {
 };
 
 // A placed sound (0x18).
+namespace {
 struct EWSound {
     EWSound(const PlacedObj* o);
     ~EWSound(void) {
@@ -168,6 +171,7 @@ struct EWSound {
     Sound3D* snd;    // offset 0x10
     EWSound* next;   // offset 0x14
 };
+}  // namespace
 
 
 struct SolBuilder {
@@ -294,6 +298,7 @@ struct ObstacleDesc {
     ValueNode* node;  // offset 0x80
 };
 
+namespace {
 class ObstacleObjDesc : public ObjDesc {
 public:
 public:
@@ -309,6 +314,7 @@ public:
     s32 event;           // offset 0x198
     ValueNode* props;    // offset 0x19C
 };
+}  // namespace
 
 namespace {
 class AnimDesc : public ObjDesc {
@@ -642,39 +648,38 @@ ObjDesc* CreateSoundDescriptor(ValueNode* vn) { return new ("SoundDI") SoundDesc
 int IsTypeInSkipList(ValueNode* node);
 int ParseObstacleData(ObstacleDesc* obstacle_desc, ValueNode* node);
 
-static inline void ReadObstacle(ObstacleObjDesc* obstacle_desc, ValueNode* node) {
-    obstacle_desc->flags = 0;
-    obstacle_desc->phys.tag = 0;
-    ParseObstacleData(&obstacle_desc->phys, node);
+
+inline ObstacleObjDesc::ObstacleObjDesc(ValueNode* node) {
+    flags = 0;
+    phys.tag = 0;
+    ParseObstacleData(&phys, node);
     if (!IsTypeInSkipList(node)) {
-        obstacle_desc->flags |= 4;
+        flags |= 4;
     }
     if (node->GetBool("facing_test", 0)) {
-        obstacle_desc->flags |= 1;
+        flags |= 1;
     }
     if (node->GetBool("refloat_on_load", 0)) {
-        obstacle_desc->flags |= 0x100;
+        flags |= 0x100;
     }
     if (node->GetBool("facing_x_test", 0)) {
-        obstacle_desc->flags |= 0x20;
+        flags |= 0x20;
     }
     if (node->GetBool("fabric", 0)) {
-        obstacle_desc->flags |= 0x40;
-        obstacle_desc->effect = node->GetValue("effect");
+        flags |= 0x40;
+        effect = node->GetValue("effect");
     } else {
-        obstacle_desc->effect = "";
+        effect = "";
     }
     if (node->GetBool("draw_last", 0)) {
-        obstacle_desc->flags |= 0x80;
+        flags |= 0x80;
     }
     if (node->GetBool("onesided", 0)) {
-        obstacle_desc->flags |= 0x200;
+        flags |= 0x200;
     }
-    obstacle_desc->event = node->GetInt("sobj_event", -1);
-    obstacle_desc->props = node->FindChild("default_properties");
+    event = node->GetInt("sobj_event", -1);
+    props = node->FindChild("default_properties");
 }
-
-inline ObstacleObjDesc::ObstacleObjDesc(ValueNode* node) { ReadObstacle(this, node); }
 
 ObjDesc* CreateObstacleDescriptor(ValueNode* node) {
     return new ("ObstacleDI") ObstacleObjDesc(node);
@@ -1778,8 +1783,6 @@ inline void AnimDesc::Create(const PlacedObj* placed_obj) {
 
 static inline const char* ObstacleVolumeKey() { return "volume"; }
 
-static inline f32 ParseSoundRadius(ValueNode* node, f32 range, const char* key = "near_distance") { return node->GetFloat(key, range); }
-
 inline EWSound::EWSound(const PlacedObj* o) : pos(o->frame.pos) {
     f32 vol;
     const char* name;
@@ -1789,7 +1792,7 @@ inline EWSound::EWSound(const PlacedObj* o) : pos(o->frame.pos) {
     snd = Create3DSound(name, 8, &gZeroSoundVelocity, &pos);
     if (snd) {
         snd->SetVolume(vol);
-        snd->radius = ParseSoundRadius(node, snd->radius);
+        snd->radius = node->GetFloat("near_distance", snd->radius);
     }
     tag = gTrackObjectViewTags.cur;
 }

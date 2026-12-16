@@ -86,6 +86,7 @@ public:
     virtual int PushReal(f32 v);
 };
 
+namespace {
 class IntStatHandler : public StatHandler {
 public:
     IntStatHandler(u32 type, const struct StatDesc* d);
@@ -108,7 +109,9 @@ public:
     IntStatistic* best;   // offset 0x8
     IntStatistic* best2;  // offset 0xC
 };
+}  // namespace
 
+namespace {
 class RealStatHandler : public StatHandler {
 public:
     RealStatHandler(u32 type, const struct StatDesc* d);
@@ -131,6 +134,7 @@ public:
     RealStatistic* best;   // offset 0x8
     RealStatistic* best2;  // offset 0xC
 };
+}  // namespace
 
 // A queued "live update" pop-up.
 struct Popup {
@@ -470,16 +474,10 @@ int IsStatHandlerOfType(StatHandler* handler, StatType type) {
     return r;
 }
 
-static inline IntStatistic* NewIntStatAt(u32 type, int event, int diff) {
-    return new ("int_stat") IntStatistic(IdentGetCurrentSlot(), type, event, diff);
-}
 
-static inline IntStatistic* NewIntStat(u32 type, const StatDesc* desc) {
-    return new ("int_stat") IntStatistic(IdentGetCurrentSlot(), type, desc->event, desc->difficulty);
-}
 
 inline IntStatHandler::IntStatHandler(u32 type, const StatDesc* d)
-    : StatHandler(NewIntStat(type, d)) {
+    : StatHandler(new ("int_stat") IntStatistic(IdentGetCurrentSlot(), type, d->event, d->difficulty)) {
     int bestEv = -1;
     int bestD = -1;
     int diff;
@@ -506,20 +504,14 @@ inline IntStatHandler::IntStatHandler(u32 type, const StatDesc* d)
         }
     }
     if (bestEv >= 0) {
-        best = NewIntStatAt(type, bestEv, bestD);
+        best = new ("int_stat") IntStatistic(IdentGetCurrentSlot(), type, bestEv, bestD);
     }
 }
 
-static inline RealStatistic* NewRealStatAt(u32 type, int event, int diff) {
-    return new ("real_stat") RealStatistic(IdentGetCurrentSlot(), type, event, diff);
-}
 
-static inline RealStatistic* NewRealStat(u32 type, const StatDesc* desc) {
-    return new ("real_stat") RealStatistic(IdentGetCurrentSlot(), type, desc->event, desc->difficulty);
-}
 
 inline RealStatHandler::RealStatHandler(u32 type, const StatDesc* d)
-    : StatHandler(NewRealStat(type, d)) {
+    : StatHandler(new ("real_stat") RealStatistic(IdentGetCurrentSlot(), type, d->event, d->difficulty)) {
     int bestEv = -1;
     int bestD = -1;
     int diff;
@@ -546,7 +538,7 @@ inline RealStatHandler::RealStatHandler(u32 type, const StatDesc* d)
         }
     }
     if (bestEv >= 0) {
-        best = NewRealStatAt(type, bestEv, bestD);
+        best = new ("real_stat") RealStatistic(IdentGetCurrentSlot(), type, bestEv, bestD);
     }
 }
 

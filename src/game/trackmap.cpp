@@ -50,7 +50,6 @@ struct CenterLine;
 extern "C" {
 void GetStartLine(Vec2* pos, Vec2* dir);
 int CreateRenderTargetTexture(int w, int h, int unused, int flags);
-RaceCarRec* GetRaceCarRec(int index);
 CamRec* GetCameraRec(int player);
 ILPos convert_meters_to_ilpos(LineFollower* follower, f32 distance);  // idealline: returns the ILPos by value
 void SetUIVertex(Vertex* vertex, u32 color, f32 x, f32 y, f32 z, f32 u, f32 w);
@@ -520,7 +519,6 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
     EndTexturedDraw();
     GetCarInfo(view);
     for (int truck = 0; truck < GetHumanPlayerCount(); truck++) {
-        Vec3* pr;  // &rel for MulVecT only (the PSVEC calls recompute &rel like retail)
         f32 fade;
         TruckDraw* d;
         int part;
@@ -530,13 +528,9 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h) {
         }
         GetCarInfo(truck);
         Vec3 rel = GetRaceCarRec(truck)->mtx.pos;
-        rel.x = rel.x - basis.pos.x;
-        f32 rz = rel.z;
-        rel.y = rz - basis.pos.y;
+        rel.y = rel.z;
         rel.z = 0.0f;
-        rel.z -= basis.pos.z;
-        pr = &rel;
-        MulVecT(pr, pr, &basis.rot);
+        MulVecT(&rel, &(rel -= basis.pos), &basis.rot);
         {
             f32 s = w / 2.0f / radius;
             rel.x *= s;

@@ -935,6 +935,7 @@ struct BoxCmd {
 };
 
 // A list of text/gart/box draw commands against a layout, read from a .val node.
+namespace {
 class OverlayCmd : public IOverlayCmd {
 public:
     BoxCmd* BoxAt(int i);
@@ -956,6 +957,7 @@ public:
     DynamicSimpleArray<GartCmd>* garts;   // offset 0x10
     DynamicSimpleArray<BoxCmd>* boxes;    // offset 0x14
 };
+}  // namespace
 
 static inline int CountChildAt(ValueNode* node, const char* name) {
     int child_count = 0;
@@ -1010,11 +1012,6 @@ static inline DynamicSimpleArray<T>* ReadCommandArray(ValueNode* node, const cha
     return items;
 }
 
-static inline void ReadCmds(OverlayCmd* command, ValueNode* node) {
-    command->texts = ReadCommandArray<TextCmd>(node, "text_cmd");
-    command->garts = ReadCommandArray<GartCmd>(node, "gart_cmd");
-    command->boxes = ReadCommandArray<BoxCmd>(node, "box_cmd");
-}
 
 inline OverlayCmd::OverlayCmd(ILayout* source_layout, ValueNode* node) {
     ownsLayout = 0;
@@ -1022,7 +1019,9 @@ inline OverlayCmd::OverlayCmd(ILayout* source_layout, ValueNode* node) {
     texts = 0;
     garts = 0;
     boxes = 0;
-    ReadCmds(this, node);
+    texts = ReadCommandArray<TextCmd>(node, "text_cmd");
+    garts = ReadCommandArray<GartCmd>(node, "gart_cmd");
+    boxes = ReadCommandArray<BoxCmd>(node, "box_cmd");
 }
 
 extern "C" OverlayCmd* CreateOverlayLayoutCmd(ILayout* layout, ValueNode* desc) { return new ("OverlayLayoutCmd") OverlayCmd(layout, desc); }

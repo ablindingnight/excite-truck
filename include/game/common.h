@@ -37,10 +37,6 @@ struct V2 {
 };
 typedef V2 ValPoint;
 
-static inline ValPoint CopyValPoint(ValPoint point) {
-    return point;
-}
-
 // The older name of Mat3 (valvec3.h): one class since the matrix merge of 2026-12-08.
 typedef Mat3 MatRows;
 

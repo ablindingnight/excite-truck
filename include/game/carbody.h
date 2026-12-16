@@ -377,4 +377,30 @@ struct RaceCarRec : CarBody {
     s32 Rings(void);           // player index used by ring counters (ringchal)
 };
 
+extern "C" {
+RaceCarRec* GetRaceCarRec(int i);
+
+void SetCarSteerInput(CarBody* car, f32 steer);
+void SetCarHandbrake(CarBody* car, f32 handbrake);
+void SetCarClutchEngagement(CarBody* car, f32 engagement);
+void SetCarPitchInput(CarBody* car, f32 pitch);
+void SetCarRollInput(CarBody* car, f32 roll);
+void SetCarBoostHeld(CarBody* car, int v);
+
+s32 GetCarGear(CarBody* body);
+void RequestCarGear(CarBody* car, s32 gear);
+void RequestCarAutoShift(CarBody* car);
+void RequestAiCarAutoShift(CarBody* car);
+
+void ApplyCarSetup(CarBody* car);
+void ClearCarStuck(CarBody* car);
+void StartCarSpinout(CarBody* car);
+void RestoreCarDamage(CarBody* car);
+void MarkCarPlacementTime(CarBody* car);
+
+f32 GetCarBounceX(CarBody*);
+f32 GetCarBounceY(CarBody*);
+f32 GetCarBounceZ(CarBody*);
+}
+
 #endif

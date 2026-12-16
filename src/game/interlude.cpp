@@ -13,6 +13,7 @@
 #include <string.h>
 #include "game/common.h"
 #include "game/league.h"
+#include "game/deity.h"
 #include "game/interlude.h"
 #include "game/race.h"
 #include "game/aiwidth.h"
@@ -234,7 +235,6 @@ void DrawCenteredTextWithBackground(const char* s);
 void DrawCenteredText(const char* s);
 int ValueFileLoadHumanReadable(const char* txt, const char* val, const char* qrs);
 void PhysicsUpdate(void);
-u8* GetRaceCarRec(int car);
 void PlaceCarOnGround(void* placement, void* pos, const f32* dir);
 void PlaceCarOnLine(CarPlace* placement, LineFollower* follower, f32 side, f32 dist);
 void StopInterludeSong(void);
@@ -779,7 +779,7 @@ void LoadInterlude(const char* name) {
             t->z = node->GetFloat("lon", 0.0f);
             t->param = node->GetInt("param", 0);
             if (t->kind == kIlHowTarget) {
-                ValPoint p = CopyValPoint(node->GetPoint("pt"));
+                V2C p = node->GetPoint("pt");
                 t->x = p.x;
                 t->z = p.y;
             }
@@ -882,52 +882,16 @@ void ResetInterlude(void) {
 // CarPlace, Respawn: game/respawn.h.
 
 
-// The parts of a car body the AI orders read.
-struct ICar {
-    u8 pad0[0x3C];
-    ValVec3 side;  // offset 0x3C
-    u8 pad48[0xC];
-    ValVec3 fwd;   // offset 0x54
-    ValVec3 pos;   // offset 0x60
-    s16 id;       // offset 0x6C
-    u8 pad6E[2];
-    ValMatrix frame;       // offset 0x70
-    u8 padA0[0x118 - 0xA0];
-    ValVec3 heading;  // offset 0x118
-    u8 pad124[0x128 - 0x124];
-    f32 yawRate;  // offset 0x128
-    u8 pad12C[0x1F0 - 0x12C];
-    s32 car_type;   // offset 0x1F0
-    u8 pad1F4[0x274 - 0x1F4];
-    Respawn pose;  // offset 0x274
-    u8 pad2C4[0x25D4 - 0x2C4];
-    f32 speed;  // offset 0x25D4
-};
-
 // Motion targets for the gas/brake controller (catchup).
 struct IMotion {
     f32 p1, v1, a1;
     f32 p2, v2, a2;
 };
 
-class IRacer {
-public:
-    virtual void v00(void);
-    virtual void v04(void);
-    virtual void v08(void);
-    virtual void v0C(void);
-    virtual LineFollower* Follower(void);  // 0x18
-};
-
 
 extern "C" {
-IRacer* GetDeityCar(int i);
-void SetCarSteerInput(ICar* car, f32 steer);  // steer
-void SetCarThrottle(ICar* car, f32 throttle);  // gas
-void SetCarBrake(ICar* car, f32 brake);  // brake
-void SetCarClutchEngagement(ICar* car, f32 engagement);
-void SetCarHandbrake(ICar* car, f32 handbrake);
-void RequestCarAutoShift(ICar* car);
+void SetCarThrottle(CarBody* car, f32 throttle);  // gas
+void SetCarBrake(CarBody* car, f32 brake);  // brake
 void SampleIdealLineAhead(LineFollower* follower, f32 distance, V2* outPos, V2* outDir, f32* outSpeed, void* outIl);
 f32 CalculateCatchupAcceleration(IMotion* m);
 }
@@ -997,13 +961,13 @@ void debug_event(void) {
                 blocked = 1;
                 for (int i = 0; i < gInterludeCarCount; i++) {
                     if (IsInterludeCarInMask(wait_event->mask, i)) {
-                        ICar* car = (ICar*)GetRaceCarRec(i);
+                        CarBody* car = GetRaceCarRec(i);
                         if (car) {
                             ValVec3 d;
-                            d.x = car->frame.pos.x - wait_event->pt.x;
-                            d.y = car->frame.pos.y - wait_event->pt.y;
-                            d.z = car->frame.pos.z - wait_event->pt.z;
-                            if (PSVECDotProduct(&d, &car->heading) > 0.1f) {
+                            d.x = car->world.pos.x - wait_event->pt.x;
+                            d.y = car->world.pos.y - wait_event->pt.y;
+                            d.z = car->world.pos.z - wait_event->pt.z;
+                            if (PSVECDotProduct(&d, &car->vel) > 0.1f) {
                                 blocked = 0;
                             }
                         }
@@ -1085,10 +1049,10 @@ void debug_event(void) {
             int k = 0;
             int i;
             for (i = 0; i < gInterludeCarCount; i++) {
-                if (!IsInterludeCarInMask(tp->mask, i) || !CarTypeIsReal(((ICar*)GetRaceCarRec(i))->car_type, 0)) {
+                if (!IsInterludeCarInMask(tp->mask, i) || !CarTypeIsReal(GetRaceCarRec(i)->car_type, 0)) {
                     continue;
                 }
-                ICar* car = (ICar*)GetRaceCarRec(i);
+                CarBody* car = GetRaceCarRec(i);
                 if (!car) {
                     break;
                 }
@@ -1109,15 +1073,15 @@ void debug_event(void) {
                     // Retail copies the point as two words: a constructor-less copy (IV2's copy constructor moves floats).
                     ValPoint off = tp->pt;
                     if (GetPhysicsRaceOpts()->type & 0x100) {
-                        Respawn pose = car->pose;
+                        Respawn pose = car->block;
                         InitCarStart(&pose, i, car->car_type);
                         place = pose;
                     } else if (GetPhysicsRaceOpts()->type & 0x100) {
                         f32 spacing = 0.61f + (GetLeague(-1)->carLen + GetAiCarHalfLength());
-                        PlaceCarAtLineOffset(pl, GetDeityCar(i)->Follower(), 0.0f, off.y + -spacing * (f32)k);
+                        PlaceCarAtLineOffset(pl, GetDeityCar(i)->Ideal(), 0.0f, off.y + -spacing * (f32)k);
                     } else {
                         ValMatrix f;
-                        f = car->pose.place;
+                        f = car->block.place;
                         Mat3 r;
                         Mat3FromEuler(&r, RVec3(0.0f, tp->yaw, 0.0f));
                         Mat3Mul(&f.rot, &r, &f.rot);
@@ -1190,7 +1154,7 @@ void UpdateInterludeAiOrders(void) {
     if (gInterludeActive) {
         AIOrder* order = gInterludeCarOrders;
         for (int i = 0; i < 8; i++, order++) {
-            ICar* car = (ICar*)GetRaceCarRec(i);
+            CarBody* car = GetRaceCarRec(i);
             if (!car) {
                 return;
             }
@@ -1199,10 +1163,10 @@ void UpdateInterludeAiOrders(void) {
             SetCarClutchEngagement(car, 1.0f);
             RequestCarAutoShift(car);
             SetCarSteerInput(car, 0.0f);
-            LineFollower* line = GetDeityCar(i)->Follower();
+            LineFollower* line = GetDeityCar(i)->Ideal();
             IV2 pos;
-            pos.x = car->pos.x;
-            pos.y = car->pos.z;
+            pos.x = car->mtx.pos.x;
+            pos.y = car->mtx.pos.z;
             line->Update(&pos);
             if (order->kind != kIlHowDonut && order->kind != kIlHowPark) {
                 int ahead = 1;
@@ -1210,7 +1174,7 @@ void UpdateInterludeAiOrders(void) {
                 if (order->param > 1) {
                     ahead = order->param;
                 }
-                ICar* lead = (ICar*)GetRaceCarRec((i + gInterludeCarCount - ahead) % gInterludeCarCount);
+                CarBody* lead = GetRaceCarRec((i + gInterludeCarCount - ahead) % gInterludeCarCount);
                 if (order->kind == kIlHowTarget) {
                     tgt.x = order->x;
                     tgt.y = order->z;
@@ -1225,9 +1189,9 @@ void UpdateInterludeAiOrders(void) {
                     tgt.x += dir.x * k;
                     tgt.y += dir.y * k;
                 } else {
-                    tgt.x = lead->pos.x;
-                    tgt.y = lead->pos.z;
-                    IV2 side(car->side.x, car->side.z);
+                    tgt.x = lead->mtx.pos.x;
+                    tgt.y = lead->mtx.pos.z;
+                    IV2 side(car->mtx.rot.x.x, car->mtx.rot.x.z);
                     f32 k = order->x;
                     tgt.x += side.x * k;
                     tgt.y += side.y * k;
@@ -1238,14 +1202,14 @@ void UpdateInterludeAiOrders(void) {
                 to.x = tgt.x;
                 to.y = 0.0f;
                 to.z = tgt.y;
-                f32 side = PSVECDotProduct(&to, &car->side);
-                SetCarSteerInput(car, Clamp(0.1f * side + 0.9f * -car->yawRate, -1.0f, 1.0f));
+                f32 side = PSVECDotProduct(&to, &car->mtx.rot.x);
+                SetCarSteerInput(car, Clamp(0.1f * side + 0.9f * -car->avel.y, -1.0f, 1.0f));
                 if (order->kind == kIlHowFollow || order->kind == kIlHowLineFollow) {
                     ValVec3 rel;
-                    rel.x = lead->pos.x - car->pos.x;
-                    rel.y = lead->pos.y - car->pos.y;
-                    rel.z = lead->pos.z - car->pos.z;
-                    f32 gap = PSVECDotProduct(&rel, &car->fwd) - order->z;
+                    rel.x = lead->mtx.pos.x - car->mtx.pos.x;
+                    rel.y = lead->mtx.pos.y - car->mtx.pos.y;
+                    rel.z = lead->mtx.pos.z - car->mtx.pos.z;
+                    f32 gap = PSVECDotProduct(&rel, &car->mtx.rot.z) - order->z;
                     f32 carSpeed = car->speed;
                     f32 a = 0.5f + (order->speed - carSpeed);
                     IMotion m;
@@ -1363,7 +1327,7 @@ int ApplyInterludeCamera(CamView* view, int idx) {
     if (gInterludePlayer.play.target >= 0) {
         car = gInterludePlayer.play.target;
     }
-    ICar* camera_car = (ICar*)GetRaceCarRec(car);
+    CarBody* camera_car = GetRaceCarRec(car);
     view->flags |= 5;
     f32 dt;
     if (GetInterludeTime() > gInterludePlayer.play.end) {
@@ -1404,10 +1368,10 @@ int ApplyInterludeCamera(CamView* view, int idx) {
             f.Identity();
             break;
         case kIlCamStart:
-            f = camera_car->pose.place;
+            f = camera_car->block.place;
             break;
         case kIlCamCar:
-            f = camera_car->frame;
+            f = camera_car->world;
             break;
         default:
             GamePanic("intrlude: unknown camtype %d", gInterludePlayer.play.camType);
@@ -1435,11 +1399,11 @@ int ApplyInterludeCamera(CamView* view, int idx) {
     }
     view->fov = gInterludePlayer.play.fov;
     gInterludeLastCamPoses.pose[idx] = view->pose;
-    gInterludeCarHeadings[idx] = camera_car->heading;
+    gInterludeCarHeadings[idx] = camera_car->vel;
     view->car = car;
     view->modeA = 0xB;
     view->modeB = 0xB;
-    view->carId = camera_car->id;
+    view->carId = camera_car->hint[0];
     CamListen listener;
     listener.car = car;
     listener.pose = &gInterludeLastCamPoses.pose[idx];
@@ -1486,7 +1450,7 @@ void UpdateInterludeMessage(void) {
 int FindCarNearPoint(const ValVec3* point) {
     int found = -1;
     for (int i = 0; i < gInterludeCarCount; i++) {
-        if (PSVECSquareDistance((const Vec*)(GetRaceCarRec(i) + 0x60), point) < 2.25f) {
+        if (PSVECSquareDistance(&GetRaceCarRec(i)->mtx.pos, point) < 2.25f) {
             found = i;
             break;
         }

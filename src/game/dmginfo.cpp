@@ -45,9 +45,6 @@ struct DmgCar {
     DmgInfoSlot slots[4];
 };
 
-extern "C" {
-RaceCarRec* GetRaceCarRec(int id);
-}
 
 DmgCar* gDamageCarInfo;
 

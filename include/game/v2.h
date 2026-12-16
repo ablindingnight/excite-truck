@@ -9,6 +9,7 @@
 
 struct V2C : V2 {
     V2C(void) {}
+    V2C(const V2& v) : V2(v) {}
     V2C(f32 ax, f32 ay) {
         x = ax;
         y = ay;

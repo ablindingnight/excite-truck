@@ -58,7 +58,6 @@ struct StrengthDef {
 
 #include "game/resext.h"
 
-extern "C" DeityCar* GetDeityCar(int i);
 extern "C" ResExt* FindIdealLineExtType0(void* res);
 
 

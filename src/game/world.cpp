@@ -13,6 +13,7 @@
 #include "game/common.h"
 #include "game/carinfo.h"
 #include "game/ground.h"
+#include "game/v2.h"
 #include "game/trackobj.h"
 #include "game/mrender.h"
 #include "game/res.h"
@@ -1092,9 +1093,7 @@ void LoadRaceWalls(RaceSetup* setup) {
                 int idx = 1;
                 int count = 0;
                 ValVec3 prev;
-                // Through common.h's by-value copy: retail has this result slot above the two later GetPoint slots
-                // (statement order) and copies it with one 8-byte move; a returning helper put it at the bottom.
-                ValPoint p0 = CopyValPoint(node->GetPoint("bound0"));
+                V2C p0 = node->GetPoint("bound0");
                 prev.x = p0.x;
                 prev.y = 0.0f;
                 prev.z = p0.y;

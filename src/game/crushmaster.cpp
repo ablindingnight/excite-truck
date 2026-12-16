@@ -101,7 +101,6 @@ extern "C" GameSound* CreateSound2D(const char* name, int a);
 // Respawn, CarPlace: game/respawn.h.
 #include "game/zoneresults.h"
 
-extern "C" RaceCarRec* GetRaceCarRec(int id);
 
 extern "C" {
 void DetachWheelFromCar(RaceCarRec* car, int wheel_index);
@@ -728,7 +727,6 @@ void DrawLayoutArtByName(ILayout* layout, const char* box, const char* set, int 
 }  // extern "C"
 
 extern "C" {
-void RestoreCarDamage(RaceCarRec* car);
 void PlaceCarOnGround(CarPlace* r, const V2* pos, const V2* dir);
 f32 GetTimeToGreenFlag(void);  // race time
 }  // extern "C"
@@ -837,13 +835,12 @@ inline int CrushMaster::IsDone(void) const { return finishTime > 0.0f; }
 
 inline int CrushMaster::GetOverlayFlags(int p) { return 8; }
 
-// Helper name unproven: a free spot near p, dropped onto the ground. The spot is copied out of the call's
-// temporary (the target keeps the returned pair above both locals and block-copies it).
+// Helper name unproven: a free spot near position, dropped onto the ground.
 static inline void SpotDst(ValVec3* dst, const ValVec3* position) {
     V2 c;
     c.x = position->x;
     c.y = position->z;
-    V2 clear_pos = (const V2&)FindClearCrushSpot(&c, 99, 15.0f, 5.0f);
+    V2C clear_pos = FindClearCrushSpot(&c, 99, 15.0f, 5.0f);
     dst->x = clear_pos.x;
     dst->y = 0.0f;
     dst->z = clear_pos.y;
@@ -1192,7 +1189,6 @@ inline int CrushMaster::DrawIntro(int view) {
 
 struct RVec3;
 extern "C" {
-DeityBlob* GetDeityCarByIndex(int car);
 s32 GetCarStartSlot(int car);
 void BreakOffDetachedParts(RaceCarRec* car);
 }
@@ -1396,7 +1392,8 @@ inline void CrushSubTaskMgr::vf18(int a, int b) {
             if (grade >= 1) {
                 f32 now;
                 m->lame_kill_message_timer.Clear();
-                GetDeityCarByIndex(victim)->Impair(a);
+                DeityBlob* victimController = GetDeityCarByIndex(victim);
+                victimController->Impair(a);
                 DetachAllWheels(victim);
                 now = gPhysicsTime;
                 m->cars[victim].active = 0;

@@ -81,7 +81,6 @@ extern "C" {
 int HasArenaFinishDelayElapsed(void);
 void SpotterUpdate(void);
 void fn_801B6664(HybridDriver* p);
-void SetCarBoostHeld(CarBody* car, int v);
 void SwitchActiveDriver(HybridDriver* driver, IDriver* next);
 void InitPlayerTires(HybridDriver* driver);
 int IsPhysicsPacketPlayback(HybridDriver* p);
@@ -96,8 +95,6 @@ void SpotterBegin(void);
 s32 fn_801293A4(void);
 u8* GetPhysStats(void);
 s32 GetDeityCarLap(s32 car);
-f32 GetCarBounceX(CarBody* car);
-f32 GetCarBounceZ(CarBody* car);
 }
 
 void operator delete(void* p);
@@ -401,7 +398,6 @@ extern u8 gForceAiDriver;
 
 extern "C" {
 RecorderIface* GetOrCreatePhysDriver(s32 id);
-DeityBlob* GetDeityCarByIndex(s32 id);
 }
 
 // The car's replay recorder (0x24): writes packets into the car's replay buffer.
@@ -888,7 +884,6 @@ PlayerDriver::PlayerDriver(void) {
     padIndex = -1;
 }
 
-int GetCarGear(CarBody* body);
 
 
 void PlayerDriver::Connect(void) {
@@ -1026,7 +1021,6 @@ public:
 };
 
 extern "C" {
-int GetCarGear(CarBody* body);
 
 void PlayerDriver::vf4C(FieldSaver* saver) {
     SaveField fields[3] = {
@@ -1101,12 +1095,6 @@ int GetCarGearCount(CarBody* car);
 void SetCarSteering(CarBody* car, f32 steer);
 void SetCarThrottle(CarBody* car, f32 throttle);
 void SetCarBrake(CarBody* car, f32 brake);
-void SetCarClutchEngagement(CarBody* car, f32 engagement);
-void SetCarHandbrake(CarBody* car, f32 handbrake);
-void RequestCarGear(CarBody* car, int gear);
-void RequestCarAutoShift(CarBody* car);
-void SetCarPitchInput(CarBody* car, f32 pitch);
-void SetCarRollInput(CarBody* car, f32 roll);
 f32 fn_8018AE54(CarBody* car);
 Rumble* FindAssocEntry(s32 car, int a);
 

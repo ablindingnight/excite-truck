@@ -8,6 +8,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
+#include "game/carbody.h"
 #include "game/aidriver.h"
 #include "game/physics.h"
 #include "game/idealline.h"
@@ -44,7 +45,6 @@ void OnAiCarActivated(s32 idx);
 void OnAiCarDeactivated(s32 idx);
 void TickCatchup(void);
 void UpdateOrbitPositions(void);
-u8* GetRaceCarRec(int i);
 u8* GetCurrentPhobMsg(void);
 void SetCarBrake(void* car, f32 brake);
 void SetCarThrottle(void* car, f32 throttle);
@@ -278,7 +278,7 @@ f32 GetAiPitSpeed(void) { return gAiPitSpeed; }
 
 s32 GetCarNumber(int i) {
     if (i >= 0 && i < 8) {
-        return *(s32*)(GetRaceCarRec(i) + 0x258);
+        return GetRaceCarRec(i)->ident.w64;
     }
     return -1;
 }

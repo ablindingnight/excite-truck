@@ -50,17 +50,15 @@ public:
 
 extern u8 gDiscReadBuffer[0x20000];  // read buffer
 
+namespace {
 class FileCD;
-static inline void ReportDVDStartup(const char* message = "filecd: started DVD services") {
-    OSReport(message);
-}
 
 class FileDisk : public FileSystem {
 public:
     FileDisk(void) {
         DVDInit();
         ok = 1;
-        ReportDVDStartup();
+        OSReport("filecd: started DVD services");
     }
     virtual ~FileDisk(void) {}
     virtual File* Create(const char* name);
@@ -191,6 +189,7 @@ public:
     FileDisk* disk;    // offset 0x8C
 };
 #pragma pop
+}  // namespace
 
 
 
@@ -230,7 +229,7 @@ void FileCD::operator delete(void* p) {
     GamePanic("FileDisk: can't find node 0x%p", p);
 }
 
-extern "C" FileDisk* CreateFileDisk(void) {
+extern "C" FileSystem* CreateFileDisk(void) {
     FileDisk* disk = new ("fds") FileDisk;
     if (disk->ok) {
         return disk;
@@ -250,32 +249,19 @@ inline FileCD* FileDisk::OpenCD(const char* name) {
 
 inline File* FileDisk::Open(const char* name) { return OpenCD(name); }
 
-// Default arguments let MWCC create the report strings when emitting their callers.
-static inline void ReportDVDCloseError(const char* path, const char* format = "filecd: error closing file %s") {
-    DebugPrint(format, path);
-}
-
 inline FileCD::~FileCD(void) {
     if (open && !DVDClose(&info)) {
-        ReportDVDCloseError(name);
+        DebugPrint("filecd: error closing file %s", name);
     }
 }
 
-static inline void ReportUnsupportedCreate(const char* path, const char* format = "filecd: create not supported (%s)") {
-    DebugPrint(format, path);
-}
-
 inline File* FileDisk::Create(const char* name) {
-    ReportUnsupportedCreate(name);
+    DebugPrint("filecd: create not supported (%s)", name);
     return NULL;
 }
 
-static inline void ReportUnsupportedOpenWrite(const char* path, const char* format = "filecd: open writable not supported (%s)") {
-    DebugPrint(format, path);
-}
-
 inline File* FileDisk::OpenWrite(const char* name) {
-    ReportUnsupportedOpenWrite(name);
+    DebugPrint("filecd: open writable not supported (%s)", name);
     return NULL;
 }
 

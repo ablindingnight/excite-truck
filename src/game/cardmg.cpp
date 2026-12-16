@@ -581,17 +581,15 @@ struct GlassMsg {
 int ShedPanel(RigidBody* car, u32 mask, ValVec3* center, ValVec3* lo, ValVec3* hi, s32 kind, const s32* fx);
 f32 gImpactDamageMultiplier = 4.0f;  // kind 0x73 hits only
 int CanCarBeDamaged(u8* car);
-u8* GetRaceCarRec(s32 car);
-void StartCarSpinout(u8* car);
 void NotifyCarsCollided(s32 car, s32 by);
 void DetachWheelFromCar(CarBody* car, int wheel_index);
 
-static inline int Boosting(const u8* car) { return ((const CarBody*)car)->turboTimeLeft > __float_epsilon[0]; }
+static inline int Boosting(const CarBody* car) { return car->turboTimeLeft > __float_epsilon[0]; }
 // The delay is a variable: its constant is created on its own (FACTS 17:10), before the time read.
 static inline int HitTooSoon(const u8* car) { f32 k = 3.0f; return gPhysicsTime < k + ((const CarBody*)car)->placement_time; }
 
 /* Helper name unproven: a car's speed field read through one accessor for both cars. */
-static inline f32 CarSpeed(const u8* c) { return ((CarBody*)c)->speed; }
+static inline f32 CarSpeed(const CarBody* c) { return c->speed; }
 
 // Which corner of the car a body-space point is nearest: 0/1 front left/right, 3/2 rear left/right.
 // Retail bug: the rear branch tests `front` again (false there) instead of `left`, so a rear hit is always
@@ -689,7 +687,7 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
         }
     }
     if (kind == 0x73) {
-        int fast = car->destroys_trees || Boosting(p);
+        int fast = car->destroys_trees || Boosting(car);
         if (fast) {
             return;
         }
@@ -718,7 +716,7 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
         if (HitTooSoon(p)) {
             return;
         }
-        if (other >= 0 && Boosting(p)) {
+        if (other >= 0 && Boosting(car)) {
             return;
         }
         h = di;
@@ -727,10 +725,10 @@ void ApplyCarImpactDamage(u8* p, const AVec* imp, const AVec* at, int flip, s32 
         f32 boost = gImpactDamageMultiplier;
         if (other >= 0) {
             hm *= 0.3f;
-            if (car->car_type != kCarPlayer && !Boosting(p)) {
+            if (car->car_type != kCarPlayer && !Boosting(car)) {
                 if (Boosting(GetRaceCarRec(other)) || hm > 15000.0f) {
-                    if (CarSpeed(GetRaceCarRec(other)) > CarSpeed(p)) {
-                        StartCarSpinout(p);
+                    if (CarSpeed(GetRaceCarRec(other)) > CarSpeed(car)) {
+                        StartCarSpinout(car);
                     }
                 }
             }
