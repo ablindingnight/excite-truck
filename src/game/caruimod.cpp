@@ -622,27 +622,19 @@ void InitializeCarSlotView(MinWorldSlot* slot_view, s32 model, CarUIModel* ui_mo
 
 
 // PROVISIONAL: original viewport helper API/input ownership is unproven.
-static inline void ViewportGeometry(f32 h, const f32& w, const f32& y, const f32& x,
-                                    f32& hw, f32& hh, f32& cx, f32& cy) {
-    // Retail multiplies by the half constant (0.5f first operand), width before height: the constant is
-    // created before the height conversion, so it colours after it (f1).
-    hw = w * 0.5f;
-    hh = h * 0.5f;
-    cy = y + hh;
-    cx = x + hw;
-}
 void CarUIScreen::Camera(int x, int y, int w, int h, f32 yaw, f32 pitch) {
     if (gCarUITrackScene || mode == 0) {
         f32 d = dist;
         f32 offX = 0.0f;
         f32 offY = offX;
         int w2 = (f32)ceil(w / GetWidescreenScale());
-        f32 hw;
-        f32 hh;
-        f32 cx;
-        f32 cy;
         x -= (w2 - w) / 2;
-        ViewportGeometry((f32)h, (f32)w2, (f32)y, (f32)x, hw, hh, cx, cy);
+        f32 fx = x;
+        f32 fy = y;
+        f32 hw = w2 * 0.5f;
+        f32 hh = h * 0.5f;
+        f32 cx = fx + hw;
+        f32 cy = fy + hh;
         f32 proj;
         f32 dummy;
         GetProjectionParams(&proj, &dummy, &dummy, &dummy);
