@@ -74,6 +74,7 @@ void DrawOutlinedTextF(GTextFont* font, u32 color, int align, f32 x, f32 y, f32 
 void DrawTextJustified(const char* text, GTextFont* font, u32 color, int align, f32 x, f32 y, f32 scale, f32 width, f32 z, f32 xs);
 void FreeEscSequences(void);
 void SetOutlineColor(u32 mask);
+void PrintfGTextXform(GTextFont* font, f32 x, f32 y, f32 z, u32 color, int align, const ValMatrix* xform, f32 scale, f32 xs, const char* fmt, ...);
 #ifdef __cplusplus
 }
 #endif

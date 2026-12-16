@@ -6,6 +6,8 @@
 // ArtAnimManager is the per-screen player list.
 // Talks to: valtable, model, gtext/uitext; used by awards, crushmaster and other HUD and menu code.
 #include "game/mem.h"
+
+struct GTextFont;
 #include "game/physics.h"
 #include <stdlib.h>
 #include <stdio.h>
@@ -124,8 +126,6 @@ struct ArtList : DynamicSimpleArray<ArtAnimEntry> {
 
 
 extern "C" {
-void PrintfGTextXform(GTextFont* font, f32 x, f32 y, f32 z, u32 color, u32 justify, const ValMatrix* xform, f32 scale, f32 xs,
-                      const char* fmt, ...);
 }
 
 
