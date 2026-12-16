@@ -610,6 +610,9 @@ WaterBase* CreateWaterSystem(void) {
 #pragma push
 #pragma auto_inline on
 static double WaterScrollOffset(f32 ticks) { return fmod(0.39999998f * ticks, 1.0); }
+// The linker drops both helpers once they are pasted in; only their constants stay in .sdata2. Which of the four
+// viewport conversions in Draw went through WaterCoordinate is not known: the height alone matches, and so do x and y
+// (but only with k declared early and a private dot product for the depth). Without any caller it also matches.
 static f32 WaterCoordinate(int index) { return (f32)index; }
 #pragma pop
 
@@ -687,11 +690,6 @@ static inline void CrossUpR(PVec* out, const PVec* a) {
     PSVECCrossProduct(a, &up, out);
 }
 
-// Dot product for the view-space water depth.
-// Inline boundary supported by MWCC register allocation: the result follows viewport conversions (window 95.5..162.5); three helper-free forms miss 14/20/66 rows.
-// Original helper structure and name unconfirmed.
-static inline f32 WaterDot3(f32 a, f32 b, f32 c, f32 d, f32 e, f32 f) { f32 r = a * b + c * d + e * f; return r; }
-
 void WaterSystem::Draw(void) {
     ValMatrix cam;
     GetRenderCamera(&cam);
@@ -706,12 +704,11 @@ void WaterSystem::Draw(void) {
     f32 far = 0.95f * farZ;
     sx = sx * (f32)sqrt(1.5625);
     WVert* verts = GroundAllocDrawData(0x6000);
-    f32 k;
-    f32 vx = WaterCoordinate(GetViewportX());
-    f32 vy = WaterCoordinate(GetViewportY());
-    f32 vw = GetViewportHeight();
+    f32 vx = (f32)GetViewportX();
+    f32 vy = (f32)GetViewportY();
+    f32 vw = WaterCoordinate(GetViewportHeight());
     f32 vh = GetViewportWidth();
-    k = 640.0f / (vh * env->Scale());
+    f32 k = 640.0f / (vh * env->Scale());
     PVec fwd;
     if (FAbs(cam.rot.z.y) < 0.99f) {
         fwd = cam.rot.z;
@@ -744,7 +741,7 @@ void WaterSystem::Draw(void) {
         lc.z = p.z - cam.pos.z;
         f32 x = Dot3(lc.x, cam.rot.x.x, lc.y, cam.rot.x.y, lc.z, cam.rot.x.z);
         f32 y = Dot3(lc.x, cam.rot.y.x, lc.y, cam.rot.y.y, lc.z, cam.rot.y.z);
-        f32 z = WaterDot3(lc.x, cam.rot.z.x, lc.y, cam.rot.z.y, lc.z, cam.rot.z.z);
+        f32 z = Dot3(lc.x, cam.rot.z.x, lc.y, cam.rot.z.y, lc.z, cam.rot.z.z);
         lc.x = x;
         lc.y = y;
         lc.z = z;
