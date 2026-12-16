@@ -8,18 +8,18 @@
 #include "game/moduletag.h"
 
 extern "C" {
-s32 OpenBinkMovie(const char* name, int flag);  // open movie
-void UnloadBinkMovie(s32 h);                      // close movie
-void UpdateBinkMovie(s32 h);
+  // open movie
+                      // close movie
+
 struct BinkMovie;
-void RenderBinkMovie(BinkMovie* r, f32 x, f32 y, f32 w, f32 h);
-int IsBinkPlaybackFinished(s32 h);
+
+
 }
 
 
 struct MovieInfo {
     char name[0x40];  // offset 0x0
-    s32 handle;       // offset 0x40
+    BinkMovie* handle;       // offset 0x40
 };
 
 struct MovieStackEntry : MovieInfo {
@@ -46,7 +46,7 @@ void CopyMovieBaseName(char* dst, const char* src, int n) {
 int OpenMovieInfo(MovieInfo* movie, const char* name, int flag) {
     memset(movie, 0, sizeof(MovieInfo));
     CopyMovieBaseName(movie->name, name, 0x40);
-    s32 h = OpenBinkMovie(movie->name, flag);
+    BinkMovie* h = OpenBinkMovie(movie->name, flag);
     if (!h) {
         h = OpenBinkMovie("missing", flag);
     }
@@ -119,7 +119,7 @@ void FreeMovieInfo(MovieInfo* movie) {
     }
 }
 
-void RenderMovieInfo(MovieInfo* movie, f32 x, f32 y, f32 w, f32 h) { RenderBinkMovie((BinkMovie*)movie->handle, x, y, w, h); }
+void RenderMovieInfo(MovieInfo* movie, f32 x, f32 y, f32 w, f32 h) { RenderBinkMovie(movie->handle, x, y, w, h); }
 
 int IsMoviePlaybackFinished(MovieInfo* movie) { return IsBinkPlaybackFinished(movie->handle); }
 

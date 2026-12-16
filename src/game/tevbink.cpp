@@ -4,6 +4,7 @@
 // per-frame decode, and drawing the frame as a YUV quad. Names are guesses apart from the strings.
 // The movie player opens any name as "video/<name>.bik"; the TEV setups also cover the glare pass.
 // Talks to: gx, kernel (DrawVideoFrame), file, movieinfo; the Bink library is in the unk_8011*.c units.
+#include "game/movieinfo.h"
 #include <string.h>
 #include "game/common.h"
 #include "game/file.h"
@@ -726,7 +727,7 @@ void FreeBinkMemory(void) {
 
 /* Bounded copy and append (n = buffer size), the same pair as carmodel's. */
 
-BinkMovie* OpenBinkMovie(const char* name, u8 loop) {
+BinkMovie* OpenBinkMovie(const char* name, int loop) {
     BinkMovie* r = CreateBinkMovie();
     BinkMovie* m = fn_802E0BA4(r);
     m->bink = 0;
@@ -825,6 +826,6 @@ void RenderBinkMovie(BinkMovie* r, f32 x, f32 y, f32 w, f32 h) {
     GetMilliseconds();
 }
 
-int IsBinkPlaybackFinished(s32) { return 0; }
+int IsBinkPlaybackFinished(BinkMovie*) { return 0; }
 
 }  // extern "C"
