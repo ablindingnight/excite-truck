@@ -658,17 +658,7 @@ int SelectUngatedCup(int) {
             }
         }
         if (gLastUngatedCupBar) {
-            int i = gCupBars.Find(gLastUngatedCupBar);
-            gEvPathCupHelp[0] = 0;
-            if (i >= 0 && i < gCupBars.count) {
-                EvCupBar* cup_bar = gCupBars[i];
-                gSelectedCupBar = cup_bar;
-                if (cup_bar && cup_bar->Cup()) {
-                    SafeStrCopy(gEvPathCupHelp, cup_bar->cup->Text(), 100);
-                }
-            } else {
-                gSelectedCupBar = 0;
-            }
+            SelectEvent(gCupBars.Find(gLastUngatedCupBar));
         }
     }
     return 0;
