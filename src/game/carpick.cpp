@@ -311,10 +311,11 @@ inline void FillTimeRecordRows(CarPickScreen* s) {
 }
 
 // Highlights each event row's best difficulty.
-static inline void ShowBestRows(CarPickScreen* s) {
+static inline void HighlightBest(void) {
+    CarPickScreen* t = gCarPickScreen;
     for (int k = 0; k < 5; k++) {
         for (int j = 0; j < 3; j++) {
-            if (j == s->rows[k].best) {
+            if (j == t->rows[k].best) {
                 UIShowGroup(k + 1 + j * 10);
             } else {
                 UIHideGroup(k + 1 + j * 10);
@@ -332,22 +333,7 @@ void HideUnavailableCups(void) {
             UIHideGroup(i + 0x1A);
         }
     }
-    CarPickScreen* s = gCarPickScreen;
-    ShowBestRows(s);
-}
-
-// Highlights each event row's best difficulty.
-static inline void HighlightBest(void) {
-    CarPickScreen* t = gCarPickScreen;
-    for (int k = 0; k < 5; k++) {
-        for (int j = 0; j < 3; j++) {
-            if (j == t->rows[k].best) {
-                UIShowGroup(k + 1 + j * 10);
-            } else {
-                UIHideGroup(k + 1 + j * 10);
-            }
-        }
-    }
+    HighlightBest();
 }
 
 // "Previous cup" on the records screen.
