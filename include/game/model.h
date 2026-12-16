@@ -1,5 +1,7 @@
 #ifndef GAME_MODEL_H
 #define GAME_MODEL_H
+
+struct Remap;
 // model.cpp's functions that other files call, as it defines them. Names are guesses.
 #include "game/common.h"
 
@@ -55,6 +57,7 @@ const char* GetModelName(s32 i);
 void DrawModelPriority(int pri);
 f32 GetModelRadius(s32 i);
 void InitializeModelBuffers(void);
+void AddModelRemaps(const Remap* src, int count);
 #ifdef __cplusplus
 }
 #endif

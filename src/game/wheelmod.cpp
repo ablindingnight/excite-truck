@@ -5,6 +5,8 @@
 // guesses apart from the strings.
 // Talks to: carmodel, model, res, world, ground.
 #include "game/ground.h"
+
+struct Remap;
 #include "game/wheelmod.h"
 #include "game/mrender.h"
 #include "game/mem.h"
@@ -38,7 +40,6 @@ void RegisterShadowCaster(AnimObj* caster);
 
 
 extern "C" {
-void AddModelRemaps(Remap* r, int count);
 }
 
 struct WheelLod {

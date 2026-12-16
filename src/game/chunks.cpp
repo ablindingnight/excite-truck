@@ -5,7 +5,10 @@
 // tinted with a dimmed copy of each car's colour. Names are guesses apart from the strings.
 // Main types: CarChunks, TerrainChunks, WoodChunks.
 // Talks to: efxman, trkefx, model, ground, random.
+#include "game/remap.h"
 #include "game/ground.h"
+
+struct Remap;
 #include "game/mem.h"
 #include <string.h>
 #include "game/common.h"
@@ -167,15 +170,8 @@ struct ChunkTypeTable {
 };
 
 // A texture remap request (0x2C).
-struct TexRemap {
-    char name[0x10];     // offset 0x0
-    s32 id;              // offset 0x10
-    char newName[0x10];  // offset 0x14
-    u8 pad24[8];
-};
 
 extern "C" {
-void AddModelRemaps(TexRemap* r, int count);
 void BeginProfileZone(const char* a, const char* b);
 void EndProfileZone(void);
 
@@ -316,12 +312,12 @@ int BounceChunkOffPlane(PVec* pos, PVec* vel, const PVec* hit, const PVec* norma
 
 void RemapModelTexture(const char* model, int id, const char* tex) {
     ModelInfo* info = LoadModelInfo(model);
-    TexRemap remap;
+    Remap remap;
     memset(&remap, 0, sizeof(remap));
-    SafeStrCopy(remap.newName, tex, 16);
-    remap.id = id;
+    SafeStrCopy(remap.to, tex, 16);
+    remap.inst = id;
     for (int i = 0; i < info->nElems; i++) {
-        SafeStrCopy(remap.name, GetImageRefName(&info->elems[i]), 16);
+        SafeStrCopy(remap.from, GetImageRefName(&info->elems[i]), 16);
         AddModelRemaps(&remap, 1);
     }
     ReleaseModelInfo(info);

@@ -11,7 +11,10 @@
 // and its listener bases' vtables, with their literals pooled behind those vtables (the original
 // .data layout). Inline callees defined after their caller are called, not inlined, in the original
 // (LoadOverlays -> Setup, Load -> Pickup ctor, DrawEffects -> Draw); those callers are compiled without inlining.
+#include "game/remap.h"
 #include "game/actseq.h"
+
+struct Remap;
 
 struct HighScore;
 
@@ -2450,15 +2453,8 @@ inline void BetaMaster::LoadLevel(void) {
 
 inline void BetaMaster::Load(void) { LoadLevel(); }
 
-struct TexOverride {
-    char mat[0x10];  // offset 0x0
-    s32 flag;        // offset 0x10
-    char tex[0x10];  // offset 0x14
-    u8 pad24[0x2C - 0x24];
-};
 
 extern "C" {
-void AddModelRemaps(TexOverride* o, int count);
 
 s32 AllocObjectHandles(int a);
 }
@@ -2468,24 +2464,24 @@ static inline void SatModel(const char* name, const char* tex) {
     struct CopyWork { char* dst; const char* src; int left; };
     struct MaterialWork { ModelInfo* model; int index; CopyWork copy; };
     MaterialWork work;
-    TexOverride o;
+    Remap o;
     work.index = 0;
     work.model = LoadModelInfo(name);
     memset(&o, work.index, sizeof(o));
     work.copy.src = tex;
     work.copy.left = 0x10;
-    work.copy.dst = o.tex;
+    work.copy.dst = o.to;
     while ((*work.copy.dst++ = *work.copy.src++) != 0) {
         if (--work.copy.left <= 0) {
             work.copy.dst[-1] = 0;
             break;
         }
     }
-    o.flag = 1;
+    o.inst = 1;
     for (work.index = 0; work.index < work.model->nElems; work.index++) {
         work.copy.src = GetImageRefName(&work.model->elems[work.index]);
         work.copy.left = 0x10;
-        work.copy.dst = o.mat;
+        work.copy.dst = o.from;
         while ((*work.copy.dst++ = *work.copy.src++) != 0) {
             if (--work.copy.left <= 0) {
                 work.copy.dst[-1] = 0;
