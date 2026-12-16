@@ -1,3 +1,4 @@
+#include "game/sdmp3.h"
 #include "game/trackmusic.h"
 #include "game/amaster.h"
 #include "game/musicplr.h"
@@ -46,10 +47,6 @@ extern FixedSimpleArray<long, 128> gTrackMusicShuffle;
 extern long gTrackMusicShuffleIndex;
 extern GameSound *gTrackMusicGoalLineSound;
 extern ILayout *gTrackMusicLayout;
-extern void SetMp3Volume(float vol);
-extern long GetMp3TrackCount(void);
-extern void WaitForMp3TrackAbort();
-extern long ClearMp3TrackRequest();
 /* Initialised .sdata (0x8055B650-0x8055B661): the two menu songs, the current and the saved song (-1 = none)
    and the music-on flag. */
 const char *gPostRaceMusicName = "mus_postrace";
@@ -75,7 +72,6 @@ char* FormatSongFileName(const char* stem, char* dest, long capacity) {
 }
 
 extern char gRaceSongName[0x40];
-extern void LoadMp3Resource(int slot, const char *name);
 
 void LoadTrackMusicFiles(void) {
     char buf[0x40];
@@ -166,7 +162,6 @@ void ShuffleTrackMusic(void) {
     gTrackMusicShuffleIndex = 0;
 }
 
-const char *GetMp3TrackName(int index);
 void LoadTrackMusicSongs(void) {
     long cap = gTrackMusicSongs.cap;
     long n;
@@ -247,7 +242,6 @@ extern long gTrackMusicSongCount;
 extern long gTrackMusicSelection;
 extern long gTrackMusicPage;
 extern long gTrackMusicPageCount;
-extern long RequestMp3Abort(void);
 }  // extern "C"
 extern "C" void SelectEventTrackMusic(void) {
     ValueNode *object = GetEvent(GetPhysicsRaceOpts()->event)->node;
@@ -406,8 +400,6 @@ void RegisterTrackMusicSaveData(void) {
     IdentRegisterCallback(&track_music_identity_changed);
 }
  
-extern long RequestMp3Abort(void);
-extern long ClearMp3TrackRequest(void);
 void InitTrackMusic(void) {
     gTrackMusicGoalLineSound = CreateSound2D("goalline.sfx", 1);
     RequestMp3Abort();
@@ -505,10 +497,6 @@ long GetTrackMusicMode(void) {
  
 extern VolumeHandle* gTrackMusicVolumeHandle;
 extern long IsLoadingActive__Fv(void);
-extern long GetRequestedMp3Track(void);
-extern void RequestMp3Track(long);
-extern void EnableMp3(void);
-extern void DisableMp3(void);
 extern long gTrackMusicRequestWindowStartTime;
 
 }  // extern "C"

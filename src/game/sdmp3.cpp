@@ -4,6 +4,7 @@
 // rate or channel count changes. Built-in tracks can also be played from 'MMP3' resources. Names are
 // guesses apart from the strings.
 // Custom soundtracks; runs as the "mp3" background task. Talks to: spu, kernel, bg, res.
+#include "game/sdmp3.h"
 #include "game/bg.h"
 #include "game/mem.h"
 #include "game/common.h"

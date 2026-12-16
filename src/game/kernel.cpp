@@ -5,6 +5,7 @@
 // KernelInit's bring-up order: OS, memory, files, save storage, pads, SPU, MP3, GX, HOME menu.
 // DrawVideoFrame is the YUV movie frame overlay; "check_stack" is the stack guard.
 // Talks to: app, mem, file, bg, rmemcard, strmfile, gx.
+#include "game/sdmp3.h"
 #include "game/bg.h"
 #include "game/mem.h"
 #include "game/homebtn.h"
@@ -518,10 +519,8 @@ int InitializeProfileData(void);
 void JoyInit(void);
 void SpuBegin(void);
 void InitStreamBanks(void);
-void InitializeMp3Audio(void);
 void InitializeGraphicsSystem(void);
 void CleanupGraphicsAndDisplay(void);
-void Mp3Shutdown(void);
 void FreeStreamBankManager(void);
 void SpuShutdown(void);
 void JoyShutdown(void);
