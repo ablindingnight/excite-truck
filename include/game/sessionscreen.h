@@ -3,13 +3,13 @@
 
 #include "game/common.h"
 
-// A list screen's data source (garage.cpp's chassis/event lists implement it; gamedo deletes one). Slot names are
-// guesses.
+// A list of vehicles to choose from or to show as unlocked. garage.cpp's ChassisList is the only class behind it: the
+// career, the challenge map, the roll call and the race menu fill one or pick from it. Names are guesses.
 class SessionScreen {
 public:
     virtual ~SessionScreen(void) {}
-    virtual void Add(const char* name, u8 unlocked, u8 extreme) = 0;  // 0x0C
-    virtual void SetValue(int i, s32 v) = 0;          // 0x10
+    virtual void Add(const char* name, int unlocked, int extreme) = 0;  // 0x0C
+    virtual void SetTitle(int i, const char* title) = 0;  // 0x10, the unlock screen's heading for it
     virtual int Count(void) = 0;                      // 0x14
     virtual const char* Name(int i) = 0;              // 0x18
     virtual int Unlocked(int i) = 0;                  // 0x1C
@@ -17,5 +17,13 @@ public:
     virtual int IsExtreme(int i) = 0;                 // 0x24
     virtual const char* Title(int i) = 0;             // 0x28
 };
+
+extern "C" {
+SessionScreen* CreateChassisList(int n);
+SessionScreen* FilterAvailableCars(u32 flags);
+int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, SessionScreen* screen, int bar);
+void DisplayCarUnlockScreen(SessionScreen* list, u32* color);
+void ShowUnlockedCarsBetweenPoints(int lo, int hi, SessionScreen* extra, u32* color);
+}
 
 #endif

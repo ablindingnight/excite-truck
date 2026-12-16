@@ -34,16 +34,7 @@ extern "C" const s32 kStatLevelThresholds[3] = {0, 4, 7};  // stat level thresho
 
 
 #include "game/vdel.h"
-
-class VU {
-public:
-    virtual ~VU(void);  // 0x08 (ChassisList's vtable, 0x80344384: slot 0 is ~ChassisList, 0x802522A8)
-    virtual void v0C(void);
-    virtual void v10(void);
-    virtual int v14(void);
-    virtual const char* v18(int i);
-    virtual u8* v1C(int i);
-};
+#include "game/sessionscreen.h"
 
 extern "C" {
 int GetLastKeyChannel(void);
@@ -126,7 +117,6 @@ typedef MenuWidgetBase CarSelItem;
 
 
 extern "C" {
-VU* FilterAvailableCars(int kind);
 const char* GetControllerSocketName(s32 slot);
 }
 
@@ -299,30 +289,30 @@ public:
     virtual const char* Current(void);
     virtual void Prev(void);
     virtual void Next(void);
-    virtual u8* Item(void);  /* Helper name unproven */
+    virtual int Unlocked(void);  /* Helper name unproven */
 
     s32* unk9COut;         // offset 0x10
     s32* idOut;            // offset 0x14
     ColorPick* colors;     // offset 0x18
     StatPanel* stats;      // offset 0x1C
     CarUIScreen* screen;   // offset 0x20
-    VU* list;              // offset 0x24
+    SessionScreen* list;   // offset 0x24
     s32 index;             // offset 0x28
     char chassis[0x20];    // offset 0x2C
     char name[0x20];       // offset 0x4C
-    u8* item;              // offset 0x6C
+    int unlocked;          // offset 0x6C
 
     void Select(void) {
         s32 i = index;
-        if (i >= 0 && i < list->v14()) {
-            const char* c = list->v18(i);
+        if (i >= 0 && i < list->Count()) {
+            const char* c = list->Name(i);
             VehicleInfo* v = FindVehicleNamed(c, 0);
             *idOut = v->id;
             *unk9COut = v->car_class;
             SafeStrCopy(chassis, c, 0x20);
             SafeStrCopy(name, v->display_name, 0x20);
-            item = list->v1C(index);
-            screen->nextTint = item == 0;
+            unlocked = list->Unlocked(index);
+            screen->nextTint = unlocked == 0;
             colors->SetVehicle(v);
             SetPanelCar(stats, chassis);
         }
@@ -563,7 +553,7 @@ int MenuDoRollCall(u8 flag) {
         RollItem(pp.p1.picker.chassis, NoCaption(), "#carmodel_1"),
         RollItem(0x10, NULL, (MenuArg)&pp.p1.picker, 0, "#model_1"),
         RollItem(5, static_cast<MenuState*>(&pp.p1.color), 0, 0, "#color_1"),
-        RollItem(2, &pp.p1.picker.item, 0, 0, "#locker_1"),
+        RollItem(2, &pp.p1.picker.unlocked, 0, 0, "#locker_1"),
         RollItem(pp.p1.sel.name, NoCaption(), "#controller_1"),
         RollItem(5, &pp.p1.screen.state, 0, 0, "#car_position_1"),
         RollItem(pp.p1.stats.text[0], NoCaption(), "#stat_text_1_p1"),
@@ -581,7 +571,7 @@ int MenuDoRollCall(u8 flag) {
         RollItem(pp.p2.picker.chassis, NoCaption(), "#carmodel_2"),
         RollItem(0x10, NULL, (MenuArg)&pp.p2.picker, 0, "#model_2"),
         RollItem(5, static_cast<MenuState*>(&pp.p2.color), 0, 0, "#color_2"),
-        RollItem(2, &pp.p2.picker.item, 0, 0, "#locker_2"),
+        RollItem(2, &pp.p2.picker.unlocked, 0, 0, "#locker_2"),
         RollItem(pp.p2.sel.name, NoCaption(), "#controller_2"),
         RollItem(5, &pp.p2.screen.state, 0, 0, "#car_position_2"),
         RollItem((text2 = pp.p2.stats.text)[0], NoCaption(), "#stat_text_1_p2"),
@@ -676,9 +666,9 @@ CarPicker::CarPicker(s32* unk9COut, s32* idOut, ColorPick* colors, StatPanel* st
     this->list = FilterAvailableCars(6);
     flag8 = 1;
     this->index = 0;
-    int n = this->list->v14();
+    int n = this->list->Count();
     for (int i = 0; i < n; i++) {
-        VehicleInfo* v = FindVehicleNamed(this->list->v18(i), 0);
+        VehicleInfo* v = FindVehicleNamed(this->list->Name(i), 0);
         if (v->id == *idOut) {
             this->index = i;
             break;
@@ -905,7 +895,7 @@ const char* CarPicker::Current(void) { return name; }
 
 void CarPicker::Next(void) {
     this->index++;
-    if (this->index >= this->list->v14()) {
+    if (this->index >= this->list->Count()) {
         this->index = 0;
     }
     this->Select();
@@ -914,16 +904,15 @@ void CarPicker::Next(void) {
 
 void CarPicker::Prev(void) {
     if (--this->index < 0) {
-        this->index = this->list->v14() - 1;
+        this->index = this->list->Count() - 1;
     }
     this->Select();
 }
 
-
-u8* CarPicker::Item(void) {
+int CarPicker::Unlocked(void) {
     s32 i = index;
-    if (i >= 0 && i < list->v14()) {
-        return list->v1C(i);
+    if (i >= 0 && i < list->Count()) {
+        return list->Unlocked(i);
     }
     return 0;
 }

@@ -69,7 +69,7 @@ void RegisterCareerCallbacks(void) {
 
 int IsCareerDone(int i);
 
-VehicleList* FilterAvailableCars(u32 flags) {
+SessionScreen* FilterAvailableCars(u32 flags) {
     int limit;
     int unlocked;
     int showAll;
@@ -103,7 +103,7 @@ VehicleList* FilterAvailableCars(u32 flags) {
     if (IsCareerComplete()) {
         n++;
     }
-    VehicleList* list = CreateChassisList(n);
+    SessionScreen* list = CreateChassisList(n);
     bool checkSpecial = !showAll;
     for (int j = 0; j < GetUnlockableCount(); j++) {
         Unlockable* w = GetUnlockable(j);
@@ -177,22 +177,21 @@ s32 GetCareerPassingGrade(void) { return gCareerPassingGrade; }
 
 void CareerAdjustDamage(int, struct Damage*) {}
 
-
-int LoadTrackVehicleMap(s32* vehicle, s32* x, int track, int which) {
+int LoadTrackVehicleMap(s32* vehicle, u32* color, int track, int which) {
     SetNumPlayers(1);
     TrackInfo* t = GetTrack(track);
     const char* def = 0;
     if (t && t->node && HasChild(t->node, "vehicle_map")) {
         def = t->node->FindChild("vehicle_map")->GetString("default_vehicle", 0);
     }
-    VehicleList* list;
+    SessionScreen* list;
     if (!def) {
         list = FilterAvailableCars(0);
     } else {
         list = CreateChassisList(1);
         list->Add(def, 1, 0);
     }
-    int r = SelectVehicleAndColor(vehicle, x, 0, list, which);
+    int r = SelectVehicleAndColor(vehicle, color, 0, list, which);
     delete list;
     return r;
 }
@@ -215,14 +214,14 @@ void RunCareerPath(Path* (*getPath)(int), int which) {
     s32 sel = -1;
     s32 driver = GetDriver(0)->id;
     s32 vehicle = GetVehicle(GetDriver(0)->vehicle)->id;
-    s32 x = GetDriver(0)->color;
+    u32 color = GetDriver(0)->color;
     IPath* path = getPath(which);
     LoadEvPathAssets();
     CareerResult res;
     memset(&res, 0, sizeof(res));
     while (BrowseCareerEvent(&sel, path, &res)) {
         memset(&res, 0, sizeof(res));
-        if (!LoadTrackVehicleMap(&vehicle, &x, GetEvent(sel)->track, which)) {
+        if (!LoadTrackVehicleMap(&vehicle, &color, GetEvent(sel)->track, which)) {
             continue;
         }
         int bi = -1;
@@ -256,7 +255,7 @@ void RunCareerPath(Path* (*getPath)(int), int which) {
         int hadExtreme = IsExtremeChassisUnlocked();
         int hadCareer = IsCareerComplete();
         FreeEvPathAssets();
-        SetPlayer(0, driver, vehicle, x);
+        SetPlayer(0, driver, vehicle, color);
         SetPlayerName(IdentGetSlotName(IdentGetCurrentSlot()), 0);
         SetPlayerController(GetLastKeyChannel(), 0);
         int lim = IsCareerDone(0) == 0;
@@ -286,18 +285,18 @@ void RunCareerPath(Path* (*getPath)(int), int which) {
             q.profile = 0;
             q.total = 0;
             AchievementsQuery(&q);
-            VehicleList* list = CreateChassisList(2);
+            SessionScreen* list = CreateChassisList(2);
             if (!hadSpecial && hasSpecial) {
                 list->Add(GetSpecialChassis(v->chassis), 1, 0);
                 const char* why = GetUnlockReason(v->chassis);
-                list->SetReason(list->Count() - 1, why);
+                list->SetTitle(list->Count() - 1, why);
             }
             if (!hadExtreme && AllExtremeCarsUnlocked2()) {
                 list->Add(GetAllExtremesChassis(), 1, 0);
                 const char* why = GetExtremeUnlockReason();
-                list->SetReason(list->Count() - 1, why);
+                list->SetTitle(list->Count() - 1, why);
             }
-            ShowUnlockedCarsBetweenPoints(q.profile, q.total, list, &x);
+            ShowUnlockedCarsBetweenPoints(q.profile, q.total, list, &color);
             delete list;
             TallyRunAchievements();
             AchievementsCommitSession();

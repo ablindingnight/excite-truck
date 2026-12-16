@@ -80,8 +80,6 @@ void GetRollCallPlayer(int i, u32* vehicle, u32* color, s32* pad);
 int MenuDoRollCall(int a);
 int ProcessMultiplayerEventChoice(s32* track, s32* eve, s32* difficulty);
 int ChooseSingleRaceEvent(s32* track, s32* eve, s32* difficulty);
-SessionScreen* FilterAvailableCars(int a);
-int SelectVehicleAndColor(s32* vehicle, u32* color, int a, SessionScreen* screen, int b);
 void LeagueClearPlayer(int slot);
 void AssignPlayerDriver(s32 id, int slot);
 void fn_8023B5E0(void);

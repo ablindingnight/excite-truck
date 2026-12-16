@@ -33,10 +33,7 @@
 #include <math.h>
 #include "game/nearzero.h"
 #include "game/round.h"
-// The car list interface the garage is handed (gamedo.cpp calls it SessionScreen). Only its destructor has a
-// body; the list classes implement the rest.
 #include "game/sessionscreen.h"
-typedef SessionScreen GarageList;
 // Weak strings come out in reverse definition order of their inline owners: StatBar, GetColorName, then IconPool.
 #include "game/statbar.h"
 #include "game/roll_strings.h"
@@ -218,8 +215,6 @@ void SetCarSlotSelection(u8* p, s32 selection, int set);
 u32 GetGarageSelectedColor(u8* p);
 int ConfirmGarageCar(int);
 int PickRandomGarageCar(int);
-u8* CreateChassisList(int n);
-int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, GarageList* screen, int bar);
 }
 void CarStatsInit(void);
 void CarStatsShutdown(void);
@@ -257,7 +252,7 @@ public:
 // The car slot list: one animated slot and one entry per car of `list`, starting on the car `car` points at.
 class CarSlotList : public SlotStrip {
 public:
-    CarSlotList(GarageList* list, s32* color, s32* car, StatPanel* panel, CarUIScreen* ui);
+    CarSlotList(SessionScreen* list, s32* color, s32* car, StatPanel* panel, CarUIScreen* ui);
     virtual ~CarSlotList(void) {
         delete[] entries;
         if (--gCarIconsRefCount == 0) {
@@ -282,14 +277,14 @@ public:
     s32 icon;           // offset 0xC4, the star icon of an extreme car (-1 = none)
     CarIconTable* icons;    // offset 0xC8
     CarEntry* entries;  // offset 0xCC
-    GarageList* list;   // offset 0xD0
+    SessionScreen* list;   // offset 0xD0
 };
 
 /* Class name unproven */
 // The car list, the garage's current list while it runs.
 class CarPick : public CarSlotList {
 public:
-    CarPick(GarageList* list, s32* color, s32* car, StatPanel* panel, CarUIScreen* ui)
+    CarPick(SessionScreen* list, s32* color, s32* car, StatPanel* panel, CarUIScreen* ui)
         : CarSlotList(list, color, car, panel, ui) {
         gGarageCarPick = this;
     }
@@ -301,7 +296,7 @@ public:
 // The paint list: one entry per colour of the chosen car.
 class ColorPick : public CarSlotList {
 public:
-    ColorPick(GarageList* list, s32* color, s32* car, StatPanel* panel, CarUIScreen* ui, u32* out);
+    ColorPick(SessionScreen* list, s32* color, s32* car, StatPanel* panel, CarUIScreen* ui, u32* out);
     virtual ~ColorPick(void) { delete colors; }
     virtual int Key(int key);
     virtual void DrawSlot(int i, s32 shown, f32 x, f32 y, f32 w, f32 h, f32 alpha);
@@ -326,9 +321,9 @@ inline const char* BarArt(int bar) {  // name unproven
     return a.art[b];
 }
 
-static inline GarageList* MakeColorList(CarPick& cars) {  // name unproven
+static inline SessionScreen* MakeColorList(CarPick& cars) {  // name unproven
     VehicleInfo* vehicle = FindVehicleNamed(cars.Chassis(), 0);
-    GarageList* colors = (GarageList*)CreateChassisList(vehicle->num_colors);
+    SessionScreen* colors = CreateChassisList(vehicle->num_colors);
     for (int i = 0; i < vehicle->num_colors; i++) {
         colors->Add(cars.Chassis(), 1, 0);
     }
@@ -341,7 +336,7 @@ struct SlotIter {
     u8* At(int i) { return GetCarSlotEntry(list, i); }
 };
 
-inline ColorPick::ColorPick(GarageList* list, s32* color, s32* car, StatPanel* panel, CarUIScreen* ui, u32* out)
+inline ColorPick::ColorPick(SessionScreen* list, s32* color, s32* car, StatPanel* panel, CarUIScreen* ui, u32* out)
     : CarSlotList(list, color, car, panel, ui) {
     ui2 = ui;
     colors = (VDel*)list;
@@ -356,8 +351,7 @@ inline ColorPick::ColorPick(GarageList* list, s32* color, s32* car, StatPanel* p
     ShowSelectionColor((u8*)this);
 }
 
-
-int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, GarageList* screen, int bar) {
+int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, SessionScreen* screen, int bar) {
     int cur = IdentGetCurrentSlot();
     if (gGarageSelections.profile_slot != cur) {
         gGarageSelections.profile_slot = cur;
@@ -411,7 +405,7 @@ int SelectVehicleAndColor(s32* vehicle, u32* color, int slot, GarageList* screen
             }
             if (gGarageSelections.alt || dialog_result == -2) {
                 HeapMark mark("choosevehicle2");
-                GarageList* colors = MakeColorList(cars);
+                SessionScreen* colors = MakeColorList(cars);
                 s32* csel = gGarageSelections.alt ? &gGarageSelections.pairs[slot].d : &gGarageSelections.pairs[slot].b;
                 ColorPick paint(colors, csel, gGarageSelections.alt ? &gGarageSelections.pairs[slot].c : &gGarageSelections.pairs[slot].a, &panel, &ui, color);
                 MenuItem items[] = {
@@ -590,7 +584,7 @@ inline SlotStrip::SlotStrip(int n) {
 
 // Reference-counted car icon manager shared by the car menus.
 
-CarSlotList::CarSlotList(GarageList* list, s32* color, s32* car, StatPanel* panel, CarUIScreen* ui) : SlotStrip(list->Count()) {
+CarSlotList::CarSlotList(SessionScreen* list, s32* color, s32* car, StatPanel* panel, CarUIScreen* ui) : SlotStrip(list->Count()) {
     u8* p = (u8*)this;
     pos = this->sel;
     icons = CarIconTable::Acquire();
@@ -657,7 +651,7 @@ extern "C" UIObjectsImpl* CreateUIObjects(void);
 
 class UnlockScreen : public MenuState {
 public:
-    UnlockScreen(GarageList* list, CarUIScreen* ui, StatPanel* panel, u32* color) {
+    UnlockScreen(SessionScreen* list, CarUIScreen* ui, StatPanel* panel, u32* color) {
         this->list = list;
         this->ui = ui;
         this->panel = panel;
@@ -733,7 +727,7 @@ public:
     }
     virtual int Key(int key);
 
-    GarageList* list;      // offset 0x18
+    SessionScreen* list;      // offset 0x18
     u32* color;            // offset 0x1C
     CarUIScreen* ui;       // offset 0x20
     StatPanel* panel;      // offset 0x24
@@ -752,7 +746,7 @@ public:
 extern "C" {
 
 // The car unlock screen: shows every car of `list` in turn ("carunlock.lyt").
-void DisplayCarUnlockScreen(GarageList* list, u32* color) {
+void DisplayCarUnlockScreen(SessionScreen* list, u32* color) {
     LoadCarClassFile();
     CarStatsInit();
     CarUIScreen ui(1);
@@ -798,18 +792,18 @@ struct ChassisEntry {
     u8 unlocked;          // offset 0x20
     char extreme[0x20];   // offset 0x21
     u8 isExtreme;         // offset 0x41
-    s32 value;            // offset 0x44
+    const char* title;    // offset 0x44
 };
 
 }  // namespace
 
 /* Class name unproven */
 // The garage's list of cars ("ChassisList"), filled by the callers.
-class ChassisList : public GarageList {
+class ChassisList : public SessionScreen {
 public:
     ChassisList(int n) : list(n), title("EventPath:CONGRATULATIONS") {}
     virtual ~ChassisList(void) {}
-    virtual void Add(const char* name, u8 a, u8 is_extreme) {
+    virtual void Add(const char* name, int a, int is_extreme) {
         ChassisEntry* entry = &list.data[list.count++];
         SafeStrCopy(entry->name, name, sizeof(entry->name));
         entry->unlocked = a;
@@ -820,22 +814,21 @@ public:
         } else {
             SafeStrCopy(entry->extreme, "", sizeof(entry->extreme));
         }
-        entry->value = (s32)title.Get();
+        entry->title = title.Get();
     }
-    virtual void SetValue(int i, s32 v) { list.data[i].value = v; }
+    virtual void SetTitle(int i, const char* text) { list.data[i].title = text; }
     virtual int Count(void) { return list.count; }
     virtual const char* Name(int i) { return list.data[i].name; }
     virtual int Unlocked(int i) { return list.data[i].unlocked; }
     virtual const char* ExtremeName(int i) { return list.data[i].extreme; }
     virtual int IsExtreme(int i) { return list.data[i].isExtreme; }
-    virtual const char* Title(int i) { return (const char*)list.data[i].value; }
+    virtual const char* Title(int i) { return list.data[i].title; }
 
     DynamicSimpleArray<ChassisEntry> list;  // offset 0x4
     LocString title;              // offset 0x14
 };
 
-u8* CreateChassisList(int n) { return (u8*)new ("ChassisList") ChassisList(n); }
-
+SessionScreen* CreateChassisList(int n) { return new ("ChassisList") ChassisList(n); }
 
 static inline void UpdateSlotAnims(SlotStrip* cp) {
     int i;

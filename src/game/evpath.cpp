@@ -1139,34 +1139,15 @@ void FreeEvPathAssets(void) { FreeEvPathUIObjects(); }
 
 }  // extern "C"
 
-
-#include "game/vehlist.h"
-
-// Extra vehicles an event offers on top of the unlockables.
-class ExtraVehicles {
-public:
-    virtual ~ExtraVehicles(void);  // 0x08 (ChassisList's vtable, 0x80344384: slot 0 is ~ChassisList, 0x802522A8)
-    virtual void v0C(void);
-    virtual void v10(void);
-    virtual int Count(void);            // 0x14
-    virtual const char* Name(int i);    // 0x18
-    virtual void v1C(void);
-    virtual void v20(void);
-    virtual void v24(void);
-    virtual const char* Reason(int i);  // 0x28
-};
-
-
+#include "game/sessionscreen.h"
 
 const char* GetCareerCompletedChassis(void);
 const char* GetCareerCompletedReason(void);
 
 extern "C" {
-VehicleList* CreateChassisList(int n);
 void ShowCredits(int lastTier, int finalTier, int a);
 int ShowCupSelectionScreen(s32* bracket, IPath* path);
 int ShowCupEventScreen(s32* event, IBracket* br, const CareerResult* res, IPath* path);
-void ShowUnlockedCarsBetweenPoints(int lo, int hi, ExtraVehicles* extra, u32 arg);
 
 // The career event browser: starts on the selected event (or the first one not yet unlocked), then lets the
 // player pick brackets and events; plays the tier/path/career rewards the last result earned. Returns 1 with the
@@ -1221,10 +1202,10 @@ int BrowseCareerEvent(s32* sel, IPath* path, const CareerResult* res) {
             ShowCareerDifficultyUnlocked(cup->Difficulty() + 1);
         }
         if (result.newly[6]) {
-            VehicleList* list = CreateChassisList(1);
+            SessionScreen* list = CreateChassisList(1);
             list->Add(GetCareerCompletedChassis(), 1, 0);
-            list->SetReason(0, GetCareerCompletedReason());
-            ShowUnlockedCarsBetweenPoints(0, 0, (ExtraVehicles*)list, 0);
+            list->SetTitle(0, GetCareerCompletedReason());
+            ShowUnlockedCarsBetweenPoints(0, 0, list, 0);
             delete list;
         }
         if ((result.newly[4] && cup->Difficulty() == 1) || (result.newly[5] && cup->Difficulty() == 2)) {
@@ -1250,16 +1231,14 @@ int BrowseCareerEvent(s32* sel, IPath* path, const CareerResult* res) {
 }  // extern "C"
 
 extern "C" {
-VehicleList* CreateChassisList(int n);
-void DisplayCarUnlockScreen(VehicleList* list, u32 arg);
 
 // Shows the cars unlocked between two point totals (plus the event's extra vehicles).
-void ShowUnlockedCarsBetweenPoints(int lo, int hi, ExtraVehicles* extra, u32 arg) {
-    VehicleList* list = CreateChassisList(GetUnlockableCount() + (extra ? extra->Count() : 0));
+void ShowUnlockedCarsBetweenPoints(int lo, int hi, SessionScreen* extra, u32* color) {
+    SessionScreen* list = CreateChassisList(GetUnlockableCount() + (extra ? extra->Count() : 0));
     if (extra) {
         for (int i = 0; i < extra->Count(); i++) {
             list->Add(extra->Name(i), 1, 0);
-            list->SetReason(list->Count() - 1, extra->Reason(i));
+            list->SetTitle(list->Count() - 1, extra->Title(i));
         }
     }
     for (int i = 0; i < GetUnlockableCount(); i++) {
@@ -1269,7 +1248,7 @@ void ShowUnlockedCarsBetweenPoints(int lo, int hi, ExtraVehicles* extra, u32 arg
         }
     }
     if (list->Count() > 0) {
-        DisplayCarUnlockScreen(list, arg);
+        DisplayCarUnlockScreen(list, color);
     }
     delete list;
 }

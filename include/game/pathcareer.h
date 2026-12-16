@@ -19,13 +19,12 @@ void AddMemCardChunk(u32 tag, u32 version, void* data, s32 size, void (*reset)(i
 void LoadEvPathAssets(void);
 void FreeEvPathAssets(void);
 int GetLastKeyChannel(void);
-void ShowUnlockedCarsBetweenPoints(s32 a, s32 b, void* list, s32* x);
 void TallyRunAchievements(void);
 }
 
 #include "game/grades.h"
 
-#include "game/vehlist.h"
+#include "game/sessionscreen.h"
 
 #include "game/achquery.h"
 
@@ -166,8 +165,6 @@ int IsEventPathDone(IPath* p);
 void CalculateUncappedDifficultyScores(int difficulty, s32* total, s32* max);
 void CalculateCappedDifficultyScores(int difficulty, s32* total, s32* max);
 void AddSneakerHighScores(void);
-VehicleList* CreateChassisList(int n);
-int SelectVehicleAndColor(s32* vehicle, s32* x, int a, VehicleList* list, int b);
 }
 
 #endif

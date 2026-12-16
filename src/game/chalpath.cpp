@@ -36,6 +36,8 @@
 #include "game/mathutil.h"
 #include "game/ease.h"
 #include "game/evemode.h"
+#include "game/haschild.h"
+#include "game/sessionscreen.h"
 #include "game/keycode.h"
 
 
@@ -59,42 +61,6 @@ extern bool gChallengeScreenShown;
 extern u8 gChallengeUnlockSoundPlayed;
 extern u8 gShowingChallengeRecords;
 extern u8 gChallengePickingEvent;
-
-
-class TrackTable {
-public:
-    virtual void v08(void);
-    virtual void v0C(void);
-    virtual void v10(void);
-    virtual void v14(void);
-    virtual u32 GetString(const char* key, int def);  // 0x18
-    virtual void v1C(void);
-    virtual void v20(void);
-    virtual void v24(void);
-    virtual void v28(void);
-    virtual void v2C(void);
-    virtual void v30(void);
-    virtual void v34(void);
-    virtual void v38(void);
-    virtual void v3C(void);
-    virtual void v40(void);
-    virtual void v44(void);
-    virtual void v48(void);
-    virtual void v4C(void);
-    virtual void v50(void);
-    virtual void v54(void);
-    virtual void v58(void);
-    virtual TrackTable* GetTable(const char* key);   // 0x5C
-    bool HasTable(const char* key) { return GetTable(key) != 0; }
-};
-
-// garage.cpp's ChassisList as chalpath sees it (made by CreateChassisList, filled by SelectVehicleAndColor, deleted here); a
-// distinct name until chalpath can include garage's class.
-class GarageChassisList {
-public:
-    virtual ~GarageChassisList(void);                               // 0x08
-    virtual void Add(u32 chassis, int a, int b);              // 0x0C
-};
 
 // A challenge event as the map shows it.
 class ChalEvent {
@@ -617,23 +583,21 @@ static f32 kGrow = 0.5f;
 static f32 kShrink = 0.5f;
 
 extern "C" {
-GarageChassisList* CreateChassisList(int n);
-int SelectVehicleAndColor(u8* a, u8* b, int c, GarageChassisList* list, u32 d);
 
 // Challenge mode: picks the vehicle through the garage, limited to the track's default vehicle.
-int ChooseChallengeVehicle(u8* vehicle, u8* color, int track, u32 bar) {
+int ChooseChallengeVehicle(s32* vehicle, u32* color, int track, int bar) {
     if (gChallengeVehicleOverride >= 0) {
         return 1;
     }
     SetNumPlayers(1);
     TrackInfo* t = GetTrack(track);
-    u32 chassis = 0;
-    if (t && t->node && ((TrackTable*)t->node)->HasTable("vehicle_map")) {
-        chassis = ((TrackTable*)t->node)->GetTable("vehicle_map")->GetString("default_vehicle", 0);
+    const char* chassis = 0;
+    if (t && t->node && HasChild(t->node, "vehicle_map")) {
+        chassis = t->node->FindChild("vehicle_map")->GetString("default_vehicle", 0);
     } else {
         GamePanic("MenuDoChallengeMode::ChooseVehicle - Expecting vehicle_map table and found none!");
     }
-    GarageChassisList* list = 0;
+    SessionScreen* list = 0;
     if (chassis) {
         list = CreateChassisList(1);
         list->Add(chassis, 1, 0);
@@ -658,7 +622,7 @@ void RunChallengeEvent(void) {
     event = ((ChalEvent*)gChallengeScreen->evObjs[gChallengeScreen->event])->Id();
     track = GetEvent(event)->track;
     arg = gChallengeScreen->arg;
-    if (ChooseChallengeVehicle((u8*)&vehicle, (u8*)&color, track, arg)) {
+    if (ChooseChallengeVehicle(&vehicle, &color, track, arg)) {
         VehicleInfo* v = FindVehicle(vehicle);
         int special = !(v->flags & 2);
         int hadSpecial = special && IsSpecialChassisUnlocked(v->chassis);
