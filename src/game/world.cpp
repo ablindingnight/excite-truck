@@ -8,6 +8,8 @@
 // Talks to: physics, carmodel, efxman, event, terchunk, camproj, cenvmap, trackobj, wheelmod.
 #include "game/arenabnd.h"
 
+struct RaceOpts;
+
 struct RaceSetup;
 #include "game/event.h"
 #include "game/terrpick.h"
@@ -140,7 +142,6 @@ void ResetCameraProjection(void);
 void LoadEnvironmentMaps(int a);
 void InitializeCarManager(void);
 extern "C" void BeginRaceResults(const RaceSetup* setup);
-void BeginPhysicsInit(s32* opts, RaceSetup* name, StartOpts* seed);
 void OnWorldSetup(RaceSetup* s);
 void BeginHeightDeforms(void);
 void InitFabricManagers(void);
@@ -331,7 +332,7 @@ void WorldBeginCommon(RaceSetup* setup) {
     InitializeCarManager();
     BeginRaceResults(setup);
     KeepSystemAlive();
-    BeginPhysicsInit(&setup->opts.event, setup, &o);
+    BeginPhysicsInit(&setup->opts, setup->track, &o.car_count);
     if (!gSkipWorldLifecycleHooks) {
         OnWorldSetup(setup);
     }

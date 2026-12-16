@@ -1,5 +1,7 @@
 #ifndef GAME_PHYSICS_H
 #define GAME_PHYSICS_H
+
+struct RaceOpts;
 // physics.cpp's functions that other files call, as it defines them. Names are guesses.
 #include "game/common.h"
 
@@ -42,18 +44,12 @@ void PhysicsUpdateFade(void);
 void ShutdownPhysics(void);
 void StartPostRacePhysics(int arg);
 
-#ifdef __cplusplus
-}
-#endif
-
-#ifdef __cplusplus
-extern "C" {
-#endif
 
 void AddPhysicsListener(IRaceListener* l);
 void RemovePhysicsListener(IRaceListener* listener);
 void PhysicsAddMessage(s32* data, s32* pos);
 void RestartPhysListeners(void);
+void BeginPhysicsInit(const RaceOpts* opts, const char* name, const s32* seed);
 #ifdef __cplusplus
 }
 #endif
