@@ -29,11 +29,6 @@ void* operator new[](size_t size, const char* tag);
 #include "game/mathutil.h"
 
 #pragma pack(push, 1)
-struct PVec {
-    PVec(void) {}
-    f32 v[3];
-};
-
 
 // One position packet (0x4D, packed).
 struct Packet {
@@ -48,7 +43,7 @@ struct Packet {
     // The packet copy groups the state byte, position, and orientation.
     struct Pose {
         u8 b1D;       // offset 0x1D
-        PVec pos;     // offset 0x1E
+        RVec3 pos;     // offset 0x1E
         Quat rot;    // offset 0x2A
     } pose;
     u8 pad3A[0x47 - 0x3A];
@@ -67,7 +62,6 @@ struct RVec3;
 struct RPacket;
 struct BodyDesc;
 
-
 extern "C" {
 void SetCarSteering(CarBody* car, f32 steer);
 void SetCarThrottle(CarBody* car, f32 throttle);
@@ -77,9 +71,6 @@ void NetCarInit(CarBody* b, s32 i);
 void NetCarDestroy(CarBody* b);
 void Transform__10CollVolumeFv(CarBody* b);
 }
-
-
-
 
 extern "C" {
 
@@ -221,23 +212,21 @@ void NetCar::Extrapolate(Blend* blend) {
     f32 s = PacketFrameTime(now, ptab[0].frame);
     RVec3 p;
     RVec3 d;
-    p.x = CalculatePositionWithAcceleration(ptab[0].pose.pos.v[0], v[0].x, acc.x, s);
-    p.y = CalculatePositionWithAcceleration(ptab[0].pose.pos.v[1], v[0].y, acc.y, s);
-    p.z = CalculatePositionWithAcceleration(ptab[0].pose.pos.v[2], v[0].z, acc.z, s);
+    p.x = CalculatePositionWithAcceleration(ptab[0].pose.pos.x, v[0].x, acc.x, s);
+    p.y = CalculatePositionWithAcceleration(ptab[0].pose.pos.y, v[0].y, acc.y, s);
+    p.z = CalculatePositionWithAcceleration(ptab[0].pose.pos.z, v[0].z, acc.z, s);
     {
         f32 t1 = PacketFrameTime(ptab[1].frame, ptab[2].frame);
         f32 t0 = PacketFrameTime(ptab[0].frame, ptab[2].frame);
         f32 tn = PacketFrameTime(now, ptab[2].frame);
-        d.x = PositionSlope(tn, 0.0, ptab[2].pose.pos.v[0], t1, ptab[1].pose.pos.v[0], t0, ptab[0].pose.pos.v[0]);
-        d.y = PositionSlope(tn, 0.0, ptab[2].pose.pos.v[1], t1, ptab[1].pose.pos.v[1], t0, ptab[0].pose.pos.v[1]);
-        d.z = PositionSlope(tn, 0.0, ptab[2].pose.pos.v[2], t1, ptab[1].pose.pos.v[2], t0, ptab[0].pose.pos.v[2]);
+        d.x = PositionSlope(tn, 0.0, ptab[2].pose.pos.x, t1, ptab[1].pose.pos.x, t0, ptab[0].pose.pos.x);
+        d.y = PositionSlope(tn, 0.0, ptab[2].pose.pos.y, t1, ptab[1].pose.pos.y, t0, ptab[0].pose.pos.y);
+        d.z = PositionSlope(tn, 0.0, ptab[2].pose.pos.z, t1, ptab[1].pose.pos.z, t0, ptab[0].pose.pos.z);
     }
     mtx.pos = InterpolatePosition(mtx.pos, p, blend->at);
     Transform__10CollVolumeFv(this);
     vel = InterpolatePosition(vel, d, blend->at);
 }
-
-
 
 // Puts the car at the newest packet's pose, at rest.
 void NetCar::Snap(void) {
@@ -245,10 +234,10 @@ void NetCar::Snap(void) {
     s.hint = -1;
     ValMatrix* m = (ValMatrix*)&s.place;
     ToMatrix(m, ptab[0].pose.rot);
-    const PVec* p = &ptab[0].pose.pos;
-    m->pos.x = p->v[0];
-    m->pos.y = p->v[1];
-    m->pos.z = p->v[2];
+    const RVec3* p = &ptab[0].pose.pos;
+    m->pos.x = p->x;
+    m->pos.y = p->y;
+    m->pos.z = p->z;
     s.vel.x = 0.0f;
     s.vel.y = 0.0f;
     s.vel.z = 0.0f;

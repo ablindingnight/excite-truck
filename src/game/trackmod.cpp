@@ -16,7 +16,6 @@
 #include "game/texture.h"
 #include "game/vecmul.h"
 
-
 #include "game/modeinl.h"
 #include "game/world.h"
 #include "game/log.h"
@@ -58,10 +57,7 @@ struct TNode {
 struct Rot {
     Rot(void);
     s32 id;        // offset 0x0
-    struct Position {
-        Position(void);
-        f32 values[3];
-    } pos;         // offset 0x4
+    RVec3 pos;         // offset 0x4
     const Mat3* rot;    // offset 0x10
     f32 speed;     // offset 0x14
 };
@@ -347,7 +343,6 @@ public:
 
 // One scrolling-texture model (0x10).
 
-
 void Mat3RotY(Mat3* m, f32 a);
 void Mat3Mul(Mat3* out, const Mat3* a, const Mat3* b);
 extern "C" {
@@ -366,7 +361,6 @@ void HideMListPiece(void* list, s32 piece_index);
 void* mrCreateTextureScrollCommand(f32 u, f32 v, f32 w);
 extern u16 lbl_802F9B20[6];
 }
-
 
 extern "C" {
 u8* GetTObjData(TObj* track_obj);
@@ -502,7 +496,6 @@ void PointFacingTMH::Draw(TObj* list) {
 
 MultiFacingTMH::~MultiFacingTMH(void) { gxForgetTexture(tex); }
 
-
 extern "C" {
 inline void CopyTrackVertex(TVtx* dst, const TVtx* src) { *dst = *src; }
 
@@ -626,7 +619,6 @@ void SunTMH::Init(TObj* track_obj) {
     dir[1] = ((f32*)d)[2];
     dir[2] = ((f32*)d)[3];
 }
-
 
 inline void SunTMH::Apply(void) {
     PVec d;
@@ -794,7 +786,6 @@ inline void RotatorTMH::Draw(TObj* list) {
     }
 }
 
-
 inline void RotatorTMH::Add(void* scene, const TObj* o, s32 id) {
     RotList* l;
     f32 speed;
@@ -811,15 +802,14 @@ inline void RotatorTMH::Add(void* scene, const TObj* o, s32 id) {
     l->Check();
     r = &l->rots[l->count];
     r->id = rid;
-    r->pos.values[0] = o->pos.x;
-    r->pos.values[1] = o->pos.y;
-    r->pos.values[2] = o->pos.z;
+    r->pos.x = o->pos.x;
+    r->pos.y = o->pos.y;
+    r->pos.z = o->pos.z;
     r->rot = &o->rot;
     r->speed = speed;
     l->count++;
 }
 
-inline Rot::Position::Position(void) {}
 inline Rot::Rot(void) {}
 
 inline void OptTerrainTMH::Unk30(void) {}
@@ -984,9 +974,9 @@ inline void RotList::Update(void* ctx) {
         m.rot.SetRotY(a);
         Mat3Mul(&m.rot, &m.rot, r->rot);
         f32* pos = &m.pos.x;
-        pos[0] = r->pos.values[0];
-        pos[1] = r->pos.values[1];
-        pos[2] = r->pos.values[2];
+        pos[0] = r->pos.x;
+        pos[1] = r->pos.y;
+        pos[2] = r->pos.z;
         UpdateMatrixSlot(ctx, r->id, &m);
     }
 }
@@ -1044,7 +1034,6 @@ inline void FacingTestInst::Update(void* ctx) {
         HideMListPiece(ctx, id);
     }
 }
-
 
 inline RotList::RotList(void) {
     rots = new ("rotator tab") Rot[16];

@@ -9,7 +9,6 @@
 #include "game/matrixutil.h"
 #include <string.h>
 
-
 #include "game/common.h"
 #include "game/ground.h"
 #include "game/vec3_inl.h"
@@ -27,7 +26,6 @@
 #include "game/carbody.h"
 #include "game/mathutil.h"
 #include "game/tscale.h"
-
 
 #include "game/shapes.h"
 
@@ -74,17 +72,8 @@ public:
     RVec3 dir;     // offset 0x26C
 };
 
-
-
-
-struct Vec3C {
-    Vec3C(void);
-    RVec3 v;
-};
-
 s32 gPanelVolCount;  // bodies in the pool
 PanelVol* gPanelVols[16];
-
 
 // DUMP_DATA kPanelEdges {s32,s32,s32,s32}
 static const PEdgeDesc kPanelEdges[6] = {
@@ -107,7 +96,6 @@ int GetGroundAt(s16* h, RVec3* p, RVec3* n, s32* id);
 
 }
 
-
 static inline void Orthonormalize(Mat3* m) {
     RVec3 a(m->x.x, m->x.y, m->x.z);
     RVec3 b;
@@ -127,7 +115,6 @@ static inline void Orthonormalize(Mat3* m) {
     m->z.z = c.z;
 }
 
-
 inline PanelVol::PanelVol(void) {
     owner = 0;
     model = -1;
@@ -142,7 +129,6 @@ extern "C" {
 int fn_panelvol_Consts(f32 x) { return (x == 0.0f) + (x == 1.0f); }
 
 PanelVol* CreatePanelVolume(void) { return new ("panel") PanelVol; }
-
 
 inline f32 GetPanelTime(void) { return gPhysicsTime; }
 
@@ -396,7 +382,6 @@ void PanelVol::Reset(void) {
 
 int PanelVol::IsActive(void) { return owner != 0; }
 
-
 void PanelVol::Update(void) {
     if (!owner) {
         return;
@@ -440,8 +425,6 @@ void PanelVol::Update(void) {
     mtx = w;
     Transform();
 }
-
-
 
 void PanelVol::FillDrawState(u8* buf) {
     PanelPose* out = (PanelPose*)(buf + draw_state_offset);

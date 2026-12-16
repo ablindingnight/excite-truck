@@ -22,7 +22,6 @@
 #include "game/rotvec.h"
 #include <math.h>
 
-
 extern "C" {
 void FreeJoint(u8* p);
 void ReleaseBoneSet(u8* p);
@@ -31,18 +30,11 @@ void ReleaseBoneSet(u8* p);
 void operator delete(void* p);
 
 // A position that starts at the origin.
-struct ZeroPos : ValVec3 {
-    ZeroPos(void) {
-        x = 0.0f;
-        y = 0.0f;
-        z = 0.0f;
-    }
-};
 
 extern const char* gDriverModelName;
 
 const char* gDriverModelName;
-ZeroPos gMissingHelperPos;
+RVec3 gMissingHelperPos(0.0f, 0.0f, 0.0f);
 
 extern "C" {
 
@@ -68,7 +60,6 @@ struct DBone {
 };
 
 // Particle-system descriptors (ppsys.cpp).
-
 
 // The driver model: its ragdoll, model, skeleton and the bike helpers it hangs from.
 struct DriverModel {
@@ -427,7 +418,6 @@ void ComputeRiderBonePoses(ValMatrix* out, const BVec* pts, const BoneLink* link
 }
 
 }  // extern "C"
-
 
 // The six rider bones aimed by the ragdoll (ComputeRiderBonePoses).
 struct RiderLinks {

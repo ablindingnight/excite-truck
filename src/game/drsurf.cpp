@@ -8,6 +8,7 @@
 #include <string.h>
 
 #include "game/common.h"
+#include "game/valvec4.h"
 #include "game/mem.h"
 #include "game/gx.h"
 #include "game/log.h"
@@ -141,12 +142,10 @@ struct DeformQueue {
     s32 count;              // offset 0x4000
 };
 
-
 extern Mat3 gGxPositionMatrix[1];
 extern ValMatrix gGxModelMatrix;
 extern ValMatrix gGxCamera;
 extern V3 gGxCameraSide;
-
 
 extern ValMatrix gBoneMatrices[22];
 extern u8 gGxResetCurrentMtx;
@@ -172,7 +171,6 @@ u8* gVertexFormatDLCursor;   // format DL cursor
 u8 gGxEnvMapActive;
 s32 gYMorphVertexCount;   // y-morph vertices
 
-
 template <class Position>
 static inline void MulVec(V3* out, const Position* in, const Mat3* m, const void* pos) {
     if (out == pos) {
@@ -192,7 +190,6 @@ static inline void MulVec(V3* out, const Position* in, const Mat3* m, const void
 static inline void MulVec(V3* out, const V3* in, const Mat3* m) {
     MulVec(out, in, m, in);
 }
-
 
 static inline int Queue(DeformQueue* q, int n, void* src, void* dst) {
     if (q->count < 0x400) {
@@ -333,7 +330,6 @@ void DrawDirectionalSurf(Surf* s) {
         GXCallDisplayList((void*)s->dl, (u32)s->dlSize);
     }
 }
-
 
 static inline f32 DecodeMorphDelta(s16 raw) { return (1.0f / 255) * raw; }
 
@@ -654,7 +650,6 @@ void DrawOffsetMatrixSurf(Surf* s) {
     GXCallDisplayList((void*)s->dl, (u32)s->dlSize);
     gGxResetCurrentMtx = 1;
 }
-
 
 // A vertex colour with its low byte (the fog amount) as a field: the target inserts it with rlwimi.
 union FogColor {
@@ -1034,13 +1029,6 @@ void FixupSurfaceHeader(Surf* s, u32 base) {  // one surface: header swap, file 
 
 void RelocatePointer(u32* p, u32 base) { RelocateOffset(p, base); }
 
-// A surface vertex as far as the facing conversion goes: the word at 0xC holds the colour tag bytes (0x4C/0x4D,
-// 0, weight) until it is rewritten as the signed weight. Name unproven.
-struct SurfVert {
-    f32 pos[3];  // offset 0x0
-    f32 w;       // offset 0xC
-};
-
 void SwapSurfaceFacingData(u8* s) {
     u8 a = s[0x34];
     u8* p = s + 0x38;
@@ -1082,11 +1070,12 @@ void FixupVertexSurf(Surf* s, u32 base, const char* name) {
         s->fmt = 0x1A;
         v = (u8*)s->verts;
         for (int i = 0; i < s->nverts; i++) {
+            // The word at 0xC holds the colour tag bytes (0x4C/0x4D, 0, weight) until the signed weight replaces it.
             f32 w = 10.0f * v[0xE] / 255.0f;
             if (v[0xC] == 0x4C) {
-                ((SurfVert*)v)->w = w;
+                ((ValVec4*)v)->w = w;
             } else {
-                ((SurfVert*)v)->w = -w;
+                ((ValVec4*)v)->w = -w;
             }
             v += 0x10;
         }
@@ -1107,9 +1096,9 @@ void FixupVertexSurf(Surf* s, u32 base, const char* name) {
         for (int i = 0; i < s->nverts; i++) {
             f32 w = 10.0f * v[0xE] / 255.0f;
             if (v[0xC] == 0x4C) {
-                ((SurfVert*)v)->w = w;
+                ((ValVec4*)v)->w = w;
             } else {
-                ((SurfVert*)v)->w = -w;
+                ((ValVec4*)v)->w = -w;
             }
             v += 0x18;
         }
@@ -1244,7 +1233,6 @@ static inline void SkinJob(DeformJob* j) {
         o->z = o->z + b->z * w1;
     }
 }
-
 
 // Helper name unproven: copies pc vertices' xyz into 12-byte output slots.
 static inline void CopyXYZ(f32* pout, u8* in, int pc, int stride) {
