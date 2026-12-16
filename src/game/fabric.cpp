@@ -60,7 +60,11 @@ struct DrawVert {
     u32 color;  // offset 0x8
 };
 
+namespace {
+
 struct Fabric {
+    int AnchorCount(int style);
+
     RVec3* verts;      // offset 0x0
     RVec3* cur;        // offset 0x4
     RVec3* prev;       // offset 0x8
@@ -80,6 +84,8 @@ struct Fabric {
     f32 wind;         // offset 0x40
     f32 drag;         // offset 0x44
 };
+
+}  // namespace
 
 struct WindFabric {
     Fabric f;     // offset 0x0
@@ -322,10 +328,10 @@ static inline void SetAnchor(Anchor* anchor, const RVec3* vertices, int vertex_i
     anchor->pos.z = vertices[vertex_index].z;
 }
 
-/* Helper name unproven */
-static inline int AnchorCount(Fabric* f, int style) {
-    int rows = f->rows;
-    int cols = f->cols;
+/* Name unproven */
+inline int Fabric::AnchorCount(int style) {
+    int rows = this->rows;
+    int cols = this->cols;
     int n;
     switch (style) {
     case 1:
@@ -351,7 +357,7 @@ static inline int AnchorCount(Fabric* f, int style) {
 
 // PROVISIONAL: running output counter owns the first two anchors; source ownership remains unproven.
 void InitializeFabricAnchors(Fabric* f, int style) {
-    int n = AnchorCount(f, style);
+    int n = f->AnchorCount(style);
     Anchor* a;
     int k;
     int i;
