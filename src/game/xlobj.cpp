@@ -271,6 +271,7 @@ struct Grid {
             *slot = it;
         }
     }
+    void FillCoarse(void);
     s16 size;               // offset 0x0
     Cell* cells;            // offset 0x4
     s32 n;                  // offset 0x8
@@ -423,8 +424,8 @@ inline void AddTexItems(Grid& grid, TexEntry* te) {
 }
 
 // A coarser grid also gets the items of the four cells one size down around each of its cells. Name unproven.
-static inline void FillCoarseGrid(Grid& grid) {
-    s16 cell_size = grid.size;
+inline void Grid::FillCoarse(void) {
+    s16 cell_size = size;
     if (cell_size > 4 && cell_size <= 8) {
         for (int x = cell_size - 0x200; x < 0x200; x += cell_size * 2) {
             int y = cell_size;
@@ -435,7 +436,7 @@ static inline void FillCoarseGrid(Grid& grid) {
                         u32 t = (*pp)->Type();
                         if (t <= 1) {
                             if (near.Find(*pp) == -1 && near.HasRoom()) {
-                                if (t != 1 || grid.size <= 4) {
+                                if (t != 1 || size <= 4) {
                                     near.Push(*pp);
                                 }
                             }
@@ -443,7 +444,7 @@ static inline void FillCoarseGrid(Grid& grid) {
                     }
                 }
                 for (int j = 0; j < near.count; j++) {
-                    grid.Add(near.data[j], x, y);
+                    Add(near.data[j], x, y);
                 }
             }
         }
@@ -458,7 +459,7 @@ void FillFanCellItems(s16 size) {
     for (int i = 0; i < gXLTexEntries.count; i++) {
         AddTexItems(g, gXLTexEntries.data[i]);
     }
-    FillCoarseGrid(g);
+    g.FillCoarse();
     for (int x = size - 0x200; x < 0x200; x += d) {
         for (int y = size - 0x200; y < 0x200; y += d) {
             FanCell* cell = GetFanCell(x, y, size);
