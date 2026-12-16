@@ -180,7 +180,6 @@ int gControlsController;
 
 extern const ControlActionInfoFields all_controls[29];
 extern const ControlKeyDefaultFields gDefaultControlOptions[8];
-void SetOptionString(ControlValueTableHandle, const char*, const char*);
 ControlActionDescriptorFields* FindDefaultControl(const char*);
 
 // Reading a missing boolean creates it from the supplied byte default. The five

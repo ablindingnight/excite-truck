@@ -117,7 +117,7 @@ int MatchKeySequence(const u16* seq) {
     return 1;
 }
 
-u32 GetLastKeyChannel(void) { return (gLastKeyRead >> 12) & 0xF; }
+int GetLastKeyChannel(void) { return (gLastKeyRead >> 12) & 0xF; }
 
 int IsKeyDown(int key) { return gKeysHeld[key]; }
 

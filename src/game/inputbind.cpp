@@ -45,7 +45,6 @@ struct NamePair {
 extern "C" {
 u8 ScanCodeToKey(int key);
 int ReadBindingJoyStatus(JoyStatus* out, int chan);
-void SetOptionString(int section, const char* name, const char* text);
 }
 
 // This unit's data, in the target's order (names from the symbol map).

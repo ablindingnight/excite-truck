@@ -56,7 +56,6 @@ void HandleIdentityClear(int slot, int cleared);
 int ParseOptionsFile(const char* name, int quiet, int section);
 const char* GetSectionName(int section);
 int FindOrCreateOptionItem(OptItem** out, int section, const char* name);
-void SetOptionString(int section, const char* name, const char* text);
 bool ParseOptionBool(const char* text);
 s32 ParseOptionInt(const char* text);
 f32 ParseOptionFloat(const char* text);

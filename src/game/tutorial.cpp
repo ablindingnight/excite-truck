@@ -65,11 +65,11 @@
 extern "C" {
 int FindStuntTypeByName(const char* name);  // stunt type by name
 void AddStuntWatcher(class StuntWatcher* w);          // add stunt watcher
-void SyncOptionInt(void* section, const char* name, s32* setting);
-void SetOptionInt(void* section, const char* name, s32 setting);
+extern "C" void SyncOptionInt(int section, const char* name, s32* setting);
+extern "C" void SetOptionInt(int section, const char* name, s32 setting);
 void LeagueSetPlayerCount(int a);
-void* GetLastKeyChannel(void);
-void SetPlayerController(void* a, int b);
+extern "C" int GetLastKeyChannel(void);
+extern "C" void SetPlayerController(int player, int driver);
 void LeagueClearPlayer(int a);
 void RunEventByIndex(int event, void* out);
 void DrawFormattedText(f32 scale, u32 color, u32 flags, f32 x, f32 y, f32 w, const char* fmt, ...);
@@ -754,7 +754,7 @@ void CreateTutorialChallenges(void);
 
 void InitTutorial(void) {
     int i;
-    u8* slot = (u8*)IdentGetCurrentSlot();
+    int slot = IdentGetCurrentSlot();
     gTutorialLevel = 1;
     SyncOptionInt(slot + 0xC, gTutorialLevelKey, &gTutorialLevel);
     gTutorialPassedNewLevel = 0;
@@ -775,7 +775,7 @@ void InitTutorial(void) {
 
 void ShutdownTutorialChallenges(void) {
     int i;
-    SetOptionInt((u8*)IdentGetCurrentSlot() + 0xC, gTutorialLevelKey, gTutorialLevel);
+    SetOptionInt(IdentGetCurrentSlot() + 0xC, gTutorialLevelKey, gTutorialLevel);
     for (i = 0; i < gTutorialChallenges.count; i++) {
         gTutorialChallenges.data[i]->Shutdown();
         delete gTutorialChallenges.data[i];
@@ -931,7 +931,7 @@ CSubTaskMgr* CreateChallengeSubTaskMgr(void) {
 
 s32 GetTutorialLevel(void) {
     s32 v;
-    u8* slot = (u8*)IdentGetCurrentSlot();
+    int slot = IdentGetCurrentSlot();
     v = 1;
     SyncOptionInt(slot + 0xC, gTutorialLevelKey, &v);
     return v;
@@ -958,7 +958,7 @@ void CompleteAllTutorials(void) {
     n = CountChallengesBeforeSet(CountTutorialEvents() - 1);
     bonus = CountEventChallenges((int)FindTutorialEvent(CountTutorialEvents() - 1));
     bonus += n;
-    SetOptionInt((u8*)IdentGetCurrentSlot() + 0xC, gTutorialLevelKey, bonus + 1);
+    SetOptionInt(IdentGetCurrentSlot() + 0xC, gTutorialLevelKey, bonus + 1);
 }
 
 EventInfo* FindTutorialEvent(int n) {

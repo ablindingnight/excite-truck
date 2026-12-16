@@ -128,7 +128,7 @@ public:
 };
 
 extern "C" {
-int GetLastKeyChannel(void);
+extern "C" int GetLastKeyChannel(void);
 
 // "Wrong controller type" warning, repeated while the bad controller stays connected.
 int DisplayControllerTypeWarning(int) {

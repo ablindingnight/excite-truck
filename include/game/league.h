@@ -20,10 +20,11 @@ extern "C" {
 
 int LeagueGetPlayerCount(void);
 s32 GetPlayerController(int player);
-void SetPlayerController(int player, int driver);
 int FindDriverIndex(int driver);
 void LeagueSetPlayerCount(int n);
 
+s32 GetLeagueIndex(void);
+void SetPlayerController(int player, int driver);
 #ifdef __cplusplus
 }
 #endif

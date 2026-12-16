@@ -8,7 +8,6 @@
 extern "C" {
 #endif
 
-u32 GetLastKeyChannel(void);
 int ReadKey(void);
 int IsKeyWaiting(void);
 void ClearKeyQueue(void);
@@ -20,5 +19,13 @@ int IsKeyDown(int key);
 #endif
 
 extern "C" void QueueKey(int key);
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+int GetLastKeyChannel(void);
+#ifdef __cplusplus
+}
+#endif
 
 #endif

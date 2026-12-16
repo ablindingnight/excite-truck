@@ -25,7 +25,7 @@ void qsort(void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));
           // racer id
            // total laps
 void UpdateQualifyInfo(int, int, f32);
-void* GetLeagueIndex(void);
+extern "C" s32 GetLeagueIndex(void);
 }
 
 
@@ -158,13 +158,13 @@ extern "C" {
 
 int IsHumanDriverType(s32 type) { return type == kCarPlayer; }
 
-int fn_801AE610(void* p, int place) { return 0; }
+int fn_801AE610(s32 p, int place) { return 0; }
 
 int HasFinishedFlag(u32 flags) { return flags & 1; }
 
 int IsRaceResultFinished(RaceResult* result) { return HasFinishedFlag(result->flags); }
 
-void CalculateRaceBonuses(void* p) {
+void CalculateRaceBonuses(s32 p) {
     Leaders l;
     int i;
     l.best = -1;
