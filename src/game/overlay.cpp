@@ -102,7 +102,6 @@ int IsAwardRecordAnimationDone(void);
 }  // extern "C"
 extern "C" {
 CarInfo* GetCarInfoByOrder(int index);
-const char* FormatIntegerWithSuffix(int place, char* buf);
 void EnableKeyboardBindings(void);
 void LoadDashFonts(const char* name);
 void LoadDashboardAssets(void);

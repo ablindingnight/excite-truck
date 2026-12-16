@@ -22,7 +22,7 @@
 
 extern "C" {
 void AddMemCardChunk(u32 code, int unk, void* buf, u32 size, void (*cb)(int));
-char* FormatIntegerWithSuffix(s32 value, char* buf);
+extern "C" char* FormatIntegerWithSuffix(s32 value, char* out);
 }
 
 

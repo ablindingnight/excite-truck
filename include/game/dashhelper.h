@@ -42,6 +42,7 @@ void ClearDashRows(void);
 void CreateDashSoundPlayer(void);
 void DrawDashSolidRect(u32 color, f32 x, f32 y, f32 w, f32 h);
 void PlayNextSound(void);
+char* FormatIntegerWithSuffix(s32 value, char* out);
 #ifdef __cplusplus
 }
 #endif

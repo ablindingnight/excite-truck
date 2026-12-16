@@ -111,7 +111,6 @@ void QueueVerticalBevelLine(f32 x, f32 y, f32 h);
 int CalculateTextWidthForSize(int size, const char* text);
 int ScaleDashTextSize(int size);
 f32 GetTextScaleForSize(int size);
-char* FormatIntegerWithSuffix(s32 value, char* out);
 void DrawGoText(void);
 void DrawQueuedRectangles(void);
 
