@@ -23,12 +23,6 @@
 #include "game/mathutil.h"
 #include "game/units.h"
 
-
-struct SaveRec {
-    u8 pad0[0x2C0];
-    s32 ctl;  // offset 0x2C0
-};
-
 // The rigid body a car body is (rigid.cpp); CarBody below is still declared flat.
 struct RVec3;
 
@@ -326,8 +320,8 @@ s32 SpringCar::FillPacket(RPacket* packet) {
 
 void SpringCar::FillDrawState(u8* buf) {
     CarBody::FillDrawState(buf);
-    SaveRec* r = (SaveRec*)(buf + draw_state_offset);
-    r->ctl = ctl->Flags();
+    CarDrawState* r = (CarDrawState*)(buf + draw_state_offset);
+    r->raceFlags = ctl->Flags();
 }
 
 void Lift::Apply(SpringCar* car) {
