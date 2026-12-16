@@ -1400,13 +1400,13 @@ int Obstacle_ASE::Begin(int reverse) {
             ValV3 vel(0.0f, 0.0f, 0.0f);
             if (FAbs(PSVECDotProduct(&dir, &dir)) <= __float_epsilon[0] ||
                 FAbs(speed) <= __float_epsilon[0]) {
-                bodies.data[i]->SetActive(1);
+                bodies.data[i]->SetAwake(1);
             } else {
                 PSVECNormalize(&dir, &dir);
                 vel.x = dir.x * speed;
                 vel.y = dir.y * speed;
                 vel.z = dir.z * speed;
-                bodies.data[i]->Throw((const f32*)&vel, (const f32*)&throwPt);
+                bodies.data[i]->Push(&vel, &throwPt);
             }
         }
         if (resetTimeout > 0) {
@@ -1433,8 +1433,8 @@ void Obstacle_ASE::Hit(Body* body, const ValV3* pos) {
     if (effects.count > 0 && Matches(body)) {
         Spawn message;
         message.pos = *pos;
-        message.vel = *(ValV3*)body->Vel();
-        message.slot = body->Surface();
+        message.vel = *body->Velocity();
+        message.slot = body->GroundHint();
         f32 speed_sq = PSVECDotProduct(&message.vel, &message.vel);
         for (int i = 0; i < effects.count; i++) {
             ObstacleEffect* e = &effects.data[i];

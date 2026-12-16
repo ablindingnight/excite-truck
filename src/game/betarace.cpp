@@ -330,12 +330,12 @@ public:
     f32 TakePoints(Body* collider);
     int TakeInv(Body* collider, int car);
     Token(Body* b) {
-        const f32* p;
+        const RVec3* p;
         body = b;
-        p = b->Pos();
-        pos[0] = p[0];
-        pos[1] = p[1];
-        pos[2] = p[2];
+        p = b->Position();
+        pos[0] = p->x;
+        pos[1] = p->y;
+        pos[2] = p->z;
     }
     Body* body;      // offset 0x0
     u8 active;       // offset 0x4
@@ -347,7 +347,7 @@ public:
         frame.pos.Set(0.0f, 0.0f, 0.0f);
         frame.pos.y = -9999.0f;
         body->SetState(&frame, RVec3(0.0f, 0.0f, 0.0f), RVec3(0.0f, 0.0f, 0.0f));
-        body->SetActive(0);
+        body->SetAwake(0);
         start = gPhysicsTime + 10.0f;
     }
     void Show(void) {
@@ -3855,10 +3855,10 @@ inline int Token::TakeInv(Body* collider, int car) {
         RaceCarRec* race_car = GetRaceCarRec(car);
         if (race_car) {
             PickupEvent ev;
-            const f32* position = collider->Pos();
-            ev.pos[0] = position[0];
-            ev.pos[1] = position[1];
-            ev.pos[2] = position[2];
+            const RVec3* position = collider->Position();
+            ev.pos[0] = position->x;
+            ev.pos[1] = position->y;
+            ev.pos[2] = position->z;
             ev.vel[0] = race_car->vel.x;
             ev.vel[1] = race_car->vel.y;
             ev.vel[2] = race_car->vel.z;

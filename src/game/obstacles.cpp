@@ -15,6 +15,7 @@
 #include "game/red.h"
 #include "game/units.h"
 #include <revolution/MTX/vec.h>
+#include "game/body.h"
 #include "game/collshape.h"
 #include "game/rvec.h"
 #include "game/corner.h"
@@ -34,31 +35,6 @@
 #include "game/jointdata.h"
 #include "game/obstshape.h"
 
-
-class VO {
-public:
-    virtual void v08(void);
-    virtual void v0C(void);
-    virtual void v10(void);
-    virtual void v14(void);
-    virtual void v18(const char* a, const char* b);
-    virtual void v1C(void);
-    virtual void v20(void);
-    virtual void v24(void);
-    virtual void v28(void);
-    virtual void v2C(void);
-    virtual void v30(void);
-    virtual void v34(void);
-    virtual void v38(void);
-    virtual void v3C(void);
-    virtual void v40(void);
-    virtual void v44(void);
-    virtual void v48(const f32* push, const f32* at, int force, int flags);
-};
-
-
-
-
 // A visitor called for each obstacle in a linked chain.
 
 namespace {
@@ -77,23 +53,6 @@ class Obstacle;
 extern "C" void InitializeObstacleData(Obstacle* ob);
 
 namespace {
-
-/* Class name unproven */
-// The interface a dynamic (networked, movable) obstacle exposes to its owner, at 0x23C.
-class DynamicLink {
-public:
-    virtual u32 Owner(void) = 0;                                                        // 0x08
-    virtual void Describe(void) = 0;                                                    // 0x0C
-    virtual RVec3* Position(void) = 0;                                                  // 0x10
-    virtual RVec3* Velocity(void) = 0;                                                  // 0x14
-    virtual s32 PartId(void) = 0;                                                       // 0x18
-    virtual u8 IsAsleep(void) = 0;                                                      // 0x1C
-    virtual void SetAwake(int on) = 0;                                                  // 0x20
-    virtual void Push(f32* v, f32* off) = 0;                                            // 0x24
-    virtual void SetState(const ValMatrix* pose, const RVec3& v, const RVec3& w) = 0;  // 0x28
-    virtual void Rest(void) = 0;                                                        // 0x2C
-    u32 owner;  // offset 0x4
-};
 
 // A visitor called for each obstacle in a linked chain.
 class VVisit {
@@ -171,12 +130,12 @@ public:
 }  // namespace
 
 extern "C" {
-void NotifyAllListeners(DynamicLink* p);
-void NotifyObstacleImpulse(DynamicLink* p, int a);
+void NotifyAllListeners(Body* p);
+void NotifyObstacleImpulse(Body* p, int a);
 void InitializeObstacleData(Obstacle* ob);
 void VisitObstacleChain(Obstacle* ob, VVisit* visitor);
 void SampleFenceRopePoints(void);
-void NotifyObstacleHitByCar(DynamicLink* p, s32 id);
+void NotifyObstacleHitByCar(Body* p, s32 id);
 }
 
 void operator delete(void* p);
@@ -736,21 +695,21 @@ struct HitVisit : HitVisitBase {
 
 }  // namespace
 
-extern "C" void NotifyObstacleRemoved(DynamicLink* p);
+extern "C" void NotifyObstacleRemoved(Body* p);
 
 namespace {
 
-// A dynamic obstacle ("DynamicObstacle"): an obstacle whose state is shared through a DynamicLink.
+// A dynamic obstacle ("DynamicObstacle"): an obstacle that the event code can reach as a Body.
 // Every member is defined in the class, so the compiler emits them (and WakeVisit's table) at the end of the unit.
-class DynamicObstacle : public Obstacle, public DynamicLink {
+class DynamicObstacle : public Obstacle, public Body {
 public:
     virtual ~DynamicObstacle(void) {
         NotifyObstacleRemoved(this);
-        owner = 0;
+        node = 0;
     }
     virtual void Init(BodyDesc* d) {
         Obstacle::Init(d);
-        owner = (u32)((ObDesc*)d)->extra;
+        node = ((ObDesc*)d)->extra;
         NotifyAllListeners(this);
     }
     virtual void OnImpulse(const RVec3* v, const RVec3* at, int force, void* extra, void* by) {
@@ -766,13 +725,13 @@ public:
             NotifyObstacleHitByCar(this, id);
         }
     }
-    // Declared in this order (the table's appended entries follow it); the slot order is DynamicLink's.
-    virtual u32 Owner(void) { return owner; }
-    virtual void Describe(void) { ((VO*)owner)->v18("dyno", "unknown"); }
-    virtual u8 IsAsleep(void) { return asleep; }
+    // Declared in this order (the table's appended entries follow it); the slot order is Body's.
+    virtual ValueNode* Desc(void) { return node; }
+    virtual const char* DynoName(void) { return node->GetString("dyno", "unknown"); }
+    virtual u8 IsAwake(void) { return asleep; }
     virtual RVec3* Position(void) { return &mtx.pos; }
     virtual RVec3* Velocity(void) { return &vel; }
-    virtual s32 PartId(void) { return hint[0]; }
+    virtual s32 GroundHint(void) { return hint[0]; }
     virtual void SetAwake(int on) {
         if (on) {
             WakeVisit wake;
@@ -781,16 +740,16 @@ public:
             asleep = 0;
         }
     }
-    virtual void Push(f32* velocity_delta, f32* local_offset) {
+    virtual void Push(RVec3* velocity_delta, RVec3* local_offset) {
         RVec3 push;
         RVec3 at;
         f32 s = mass / (1.0f / 59.94f);
-        push.x = velocity_delta[0] * s;
-        push.y = velocity_delta[1] * s;
-        push.z = velocity_delta[2] * s;
-        at.x = mtx.pos.x + local_offset[0];
-        at.y = mtx.pos.y + local_offset[1];
-        at.z = mtx.pos.z + local_offset[2];
+        push.x = velocity_delta->x * s;
+        push.y = velocity_delta->y * s;
+        push.z = velocity_delta->z * s;
+        at.x = mtx.pos.x + local_offset->x;
+        at.y = mtx.pos.y + local_offset->y;
+        at.z = mtx.pos.z + local_offset->z;
         OnHit(&push, &at, 100, 0);
     }
     virtual void SetState(const ValMatrix* pose, const RVec3& linear_velocity, const RVec3& angular_velocity) {
@@ -800,10 +759,11 @@ public:
         avel = angular_velocity;
         InitializeObstacleData(this);
     }
-    virtual void Rest(void) {
+    virtual void Respawn(void) {
         Reset();
         WakeObstacle(this);
     }
+    ValueNode* node;  // offset 0x240: its parameters
 };
 
 }  // namespace
