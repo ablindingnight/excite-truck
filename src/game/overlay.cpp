@@ -100,7 +100,6 @@ void SetScreenViewports(int numPlayers);
 void DrawAwards(void);
 void PlayNextSound(void);
 int IsAwardRecordAnimationDone(void);
-void DrawDashSolidRect(u32 color, f32 x, f32 y, f32 w, f32 h);
 }  // extern "C"
 extern "C" {
 CarInfo* GetCarInfoByOrder(int index);

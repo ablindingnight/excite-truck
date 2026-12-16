@@ -597,7 +597,6 @@ inline int McChoiceState::Key(int key) {
 }
 
 extern "C" {
-void DrawColoredQuad(u32 color, f32 x0, f32 y0, f32 x1, f32 y1, f32 z);
 }
 
 // Left cap, stretched middle and right cap, the filled part drawn over them; a plain bar without art.

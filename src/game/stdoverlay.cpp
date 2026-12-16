@@ -35,7 +35,6 @@
 
 extern "C" {
 
-void SetOutlineColor(u32 color);
 }
 
 // Interval timer on the race clock; its inline methods are shared with zone and crushmaster.

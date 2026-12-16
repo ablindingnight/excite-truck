@@ -3,7 +3,6 @@
 struct GTextFont;
 // Base text/font/placement/scale/color/alignment, followed by scroll speed/time/margin.
 extern "C" {
-void DrawColoredQuad(unsigned long,float,float,float,float,float);
 void CalculateScreenPosition(float*,float*,int,int);
 // PROVISIONAL: relative source order of color/UV inputs; each PPC register-class argument sequence is unchanged.
 void DrawTexturedQuad(float, float, float, float, long, float, float, float, float, unsigned long);
@@ -32,5 +31,13 @@ u32 ApplyTopUIAlpha(u32 color);
 #endif
 
 extern "C" void SetUIPulseEnabled(int on);
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+void DrawColoredQuad(u32 color, f32 x0, f32 y0, f32 x1, f32 y1, f32 z);
+#ifdef __cplusplus
+}
+#endif
 
 #endif

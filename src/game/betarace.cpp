@@ -1071,7 +1071,6 @@ inline u8 ColB(u32 color) { return color >> 8; }
 inline u8 ColG(u32 color) { return color >> 16; }
 
 extern "C" {
-void SetOutlineColor(u32 color);
 }  // extern "C"
 
 // .sbss in address order: these come before the stunt-text local statics' guard bytes.

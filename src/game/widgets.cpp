@@ -187,7 +187,6 @@ void UpdateChoiceWidgetText(Multi* self);
 extern "C" {
 gArtSet* UIGetArrowImage(int,int);
 
-void FillCanvasRect(int,int,int,int,int);
 }
 
 // Console layout witness: pointer fields are typed; prefix ownership and a 64-bit layout remain open.
@@ -314,7 +313,7 @@ extern "C" {
 extern "C" {
 
 void SetCanvasClip(void*,int,int,int,int);void DrawClippedImageH(ObservedClipPrefix*,gArtSet*,int,int,int,int);
-void DrawCanvasLine(int,int,int,int,int);void ResetCanvasClip(void*);
+void ResetCanvasClip(void*);
 extern const u32 gColorYellow;
 }
 
@@ -427,7 +426,6 @@ void DrawClippedImageH(ObservedClipPrefix* context,gArtSet* image,int x,int y,in
 
 
 extern "C" {
-void DrawCanvasText(int,int,const char*,int);
 void InitColumnWidget(Column*,int,int,UITable*,int,const char*,int,int,int,int,int,int,int);
 static inline int InlineWidgetAbsolute(int value){return value<0?-value:value;}
 }

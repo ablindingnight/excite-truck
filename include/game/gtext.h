@@ -15,7 +15,6 @@ typedef char FontSize28[sizeof(GTextFont)==0x1C?1:-1];
 extern "C" {
 GTextFont* gTextGetFont(const char*);
 void ReleaseGTextFont(GTextFont*);
-void SetOutlineColor(unsigned long);
 float CalculateTextWidth(GTextFont*,const char*,float);
 int GetGTextFontHeight(GTextFont*);
 int GetGTextFontAscent(GTextFont*);
@@ -74,6 +73,7 @@ void ClearIngameText(void);
 void DrawOutlinedTextF(GTextFont* font, u32 color, int align, f32 x, f32 y, f32 z, f32 scale, f32 xs, const char* fmt, ...);
 void DrawTextJustified(const char* text, GTextFont* font, u32 color, int align, f32 x, f32 y, f32 scale, f32 width, f32 z, f32 xs);
 void FreeEscSequences(void);
+void SetOutlineColor(u32 mask);
 #ifdef __cplusplus
 }
 #endif

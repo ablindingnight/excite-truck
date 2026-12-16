@@ -72,6 +72,7 @@ void SetGxLightDirection(const ValVec3* dir, f32 scale);
 void DrawVisTestQuad(VisTest* t, f32 r, const ValVec3* c, const ValVec3* a, const ValVec3* b, u32 color);
 ValVec3* GetGxLightDir(void);
 int UpdateVisTest(VisTest* t, const ValVec3* p);
+void DrawShadowAlphaBuffer(u32 color);
 #ifdef __cplusplus
 }
 #endif

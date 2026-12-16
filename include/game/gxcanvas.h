@@ -42,4 +42,14 @@ extern const u32 gColorGray;
 extern const u32 gColorDarkGray;
 }
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+void DrawCanvasText(int x, int y, const char* str, u32 color);
+void FillCanvasRect(int x0, int y0, int x1, int y1, u32 color);
+void DrawCanvasLine(int x0, int y0, int x1, int y1, u32 color);
+#ifdef __cplusplus
+}
+#endif
+
 #endif

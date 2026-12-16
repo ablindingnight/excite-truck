@@ -16,7 +16,7 @@ int GetDebugTextWidth(const char* s);  // debug text width
 int GetDebugTextHeight(void);           // debug text height
 void GetStampOffset(s32 tex, int* a, int* b);
 int GetStampHeight(s32 tex);
-void DrawCanvasText(int x, int y, const char* s, u32 color);  // debug text
+extern "C" void DrawCanvasText(int x, int y, const char* str, u32 color);  // debug text
 }
 
 

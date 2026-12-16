@@ -68,7 +68,6 @@ extern int gProfileMenuIcons[4];
 extern char* gSelectedSlotName;
 void MemCardSystemLoad(void);
 int ShowYesNoDialogWithPoll(const char* title, const char* message, int (*poll)(int*));
-void DrawColoredQuad(u32, f32, f32, f32, f32, f32);
 
 // Forward declarations for bodies defined below.
 void UpdateSlotLabels(void);

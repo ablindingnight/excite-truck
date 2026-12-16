@@ -519,7 +519,6 @@ public:
 // Handler state a "Custom" widget reports its rectangle to: x, y, w, h, with the associated widget.
 // Its DrawCanvas fills that rectangle on the canvas in the custom-widget colour.
 
-extern "C" void FillCanvasRect(s32 x0, s32 y0, s32 x1, s32 y1, s32 a);
 class UICustomHandler : public MenuState {
 public:
     UICustomHandler(void) {}

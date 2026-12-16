@@ -121,7 +121,6 @@ extern "C" {
 
 
 
-void DrawColoredQuad(u32,f32,f32,f32,f32,f32);
 
 
 

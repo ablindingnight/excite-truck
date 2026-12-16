@@ -22,13 +22,6 @@ void QueueColoredRectangle(f32 x, f32 y, f32 w, f32 h, u32 color);
 void DrawColoredTextWithShadow(f32 scale, u32 color, int flags, f32 x, f32 y, const char* fmt, ...);
 f32 GetScreenBottom(void);
 void PlayDashSounds(void);
-#ifdef __cplusplus
-}
-#endif
-
-#ifdef __cplusplus
-extern "C" {
-#endif
 
 void DrawNiceBox(u32 color, f32 x, f32 y, f32 w, f32 h);
 void DrawPlayerDashRows(int player);
@@ -38,13 +31,6 @@ f32 GetDashScreenTop(void);
 f32 GetPlayerViewCenterX(int player);
 f32 GetPlayerViewRight(int player);
 f32 GetPlayerViewTop(int player);
-#ifdef __cplusplus
-}
-#endif
-
-#ifdef __cplusplus
-extern "C" {
-#endif
 
 f32 GetScreenCenterY(void);
 f32 GetScreenLeft(void);
@@ -54,6 +40,7 @@ void AddDashboardTextRow(const char* text, s32 a, s32 b, s32 c, s32 type, f32 sl
 void ClearDashDrawing(void);
 void ClearDashRows(void);
 void CreateDashSoundPlayer(void);
+void DrawDashSolidRect(u32 color, f32 x, f32 y, f32 w, f32 h);
 #ifdef __cplusplus
 }
 #endif
