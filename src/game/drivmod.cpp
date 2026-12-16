@@ -145,26 +145,18 @@ DriverModel* CreateFullBodyDriverModel(const char* name, int skel, u8* opt) {
     driver_model->butt.z -= bones[0].rest.pos.z;
     // The four joints are copied from their bones first, then each is offset by the seat; the foot positions are
     // copied from their bones and then replaced by the foot-knee midpoints.
-    ValVec3 lhip;
-    ValVec3 lknee;
-    ValVec3 rhip;
-    ValVec3 rknee;
+    RVec3 lhip;
+    RVec3 lknee;
+    RVec3 rhip;
+    RVec3 rknee;
     lhip = bones[7].rest.pos;
     rhip = bones[4].rest.pos;
     lknee = bones[8].rest.pos;
     rknee = bones[5].rest.pos;
-    lhip.x += driver_model->butt.x;
-    lhip.y += driver_model->butt.y;
-    lhip.z += driver_model->butt.z;
-    rhip.x += driver_model->butt.x;
-    rhip.y += driver_model->butt.y;
-    rhip.z += driver_model->butt.z;
-    lknee.x += driver_model->butt.x;
-    lknee.y += driver_model->butt.y;
-    lknee.z += driver_model->butt.z;
-    rknee.x += driver_model->butt.x;
-    rknee.y += driver_model->butt.y;
-    rknee.z += driver_model->butt.z;
+    lhip += driver_model->butt;
+    rhip += driver_model->butt;
+    lknee += driver_model->butt;
+    rknee += driver_model->butt;
     lfoot = bones[9].rest.pos;
     ValVec3 pelvis;
     ValVec3 left_leg_mid;
