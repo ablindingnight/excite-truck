@@ -1372,7 +1372,7 @@ inline void EvCupBar::Update(void) {
         f32 step = GetUIFrameTime() / 0.5f;
         for (int i = 0; i < cup->Count(); i++) {
             f32* f = &fill[i];
-            *f = Clamp01(*f + (cup->Get(i)->Unlocked() ? step : -step));
+            *f = Clamp(*f + (cup->Get(i)->Unlocked() ? step : -step), 0.0f, 1.0f);
         }
         f32 fade = GetUIFrameTime() / 0.1f;
         if (this == gSelectedCupBar) {
@@ -1529,7 +1529,7 @@ inline void EvEventBar::Update(void) {
         RefreshEvent(this);
         int was = (int)(-27.0f * slide);
         f32 d = GetUIFrameTime() / 0.1f;
-        slide = Clamp01(slide + (this == gSelectedEventBar ? d : -d));
+        slide = Clamp(slide + (this == gSelectedEventBar ? d : -d), 0.0f, 1.0f);
         int dx = (int)(-27.0f * slide);
         JumpTo(this->baseX + dx, GetY());
         UIMoveGroup(gEventBars.Find(this) + 11, dx - was, 0);

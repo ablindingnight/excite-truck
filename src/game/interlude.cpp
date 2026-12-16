@@ -1168,8 +1168,8 @@ void UpdateInterludeAiOrders(void) {
                     m.v1 = car->speed;
                     m.a1 = a;
                     f32 r = CalculateCatchupAcceleration(&m);
-                    SetCarThrottle(car, Clamp01(10.0f * r));
-                    SetCarBrake(car, Clamp01(-r));
+                    SetCarThrottle(car, Clamp(10.0f * r, 0.0f, 1.0f));
+                    SetCarBrake(car, Clamp(-r, 0.0f, 1.0f));
                     orderSpeed = order->speed;
                     f32 leadNow = lead->speed;
                     f32 base = leadNow + 0.5f * (orderSpeed - leadNow);
@@ -1187,8 +1187,8 @@ void UpdateInterludeAiOrders(void) {
             } else if (order->kind != kIlHowFollow && order->kind != kIlHowLineFollow) {
                 f32 cur = car->speed;
                 if (!((f32)__fabs(speed) <= __float_epsilon[0])) {
-                    SetCarThrottle(car, Clamp01(0.5f * (speed - cur)));
-                    SetCarBrake(car, Clamp01(0.5f * (cur - speed)));
+                    SetCarThrottle(car, Clamp(0.5f * (speed - cur), 0.0f, 1.0f));
+                    SetCarBrake(car, Clamp(0.5f * (cur - speed), 0.0f, 1.0f));
                 } else {
                     SetCarThrottle(car, 0.0f);
                     SetCarBrake(car, 1.0f);

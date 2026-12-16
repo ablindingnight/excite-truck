@@ -197,7 +197,7 @@ int fn_80193184(AIDriver* d, int car) {
 }
 
 f32 CalculateAiLookaheadTime(f32 t, f32 a, f32 b, f32 len) {
-    f32 k = Clamp01(1.0f - t / len);
+    f32 k = Clamp(1.0f - t / len, 0.0f, 1.0f);
     return a + k * (b - a);
 }
 
@@ -628,7 +628,7 @@ void AIDriver::Reset(void) {
 void fn_8019416C(AIDriver* d, const char* why) {}
 
 void SetAiThrottle(AIDriver* driver, f32 throttle) {
-    driver->ctl.throttle = Clamp01(throttle);
+    driver->ctl.throttle = Clamp(throttle, 0.0f, 1.0f);
     SetCarThrottle(driver->body, driver->ctl.throttle);
 }
 
@@ -639,14 +639,14 @@ void ApplySmoothedAiSteering(AIDriver* driver, f32 steer) {
     if (driver->steerDamp < 2.0f && SignBit(driver->body->SteerAmount()) != SignBit(driver->ctl.steer)) {
         driver->steerDamp += 0.1f;
     }
-    f32 damping = Clamp01(driver->steerDamp);
+    f32 damping = Clamp(driver->steerDamp, 0.0f, 1.0f);
     driver->ctl.steer = driver->ctl.steer * (1.0f - damping);
     driver->ctl.steer = Clamp(driver->ctl.steer, -1.0f, 1.0f);
     SetCarSteerInput(driver->body, driver->ctl.steer);
 }
 
 void SetAiBrakeInput(AIDriver* driver, f32 brake) {
-    driver->ctl.brake = Clamp01(brake);
+    driver->ctl.brake = Clamp(brake, 0.0f, 1.0f);
     SetCarBrake(driver->body, driver->ctl.brake);
 }
 
@@ -891,7 +891,7 @@ void ComputeAiGridTarget(AIDriver* driver, AITarget* target, f32 t) {
     f32 speed = GetAiPitSpeed();
     if (GetPhysicsFlags() & 0x400) {
         f32 now = gPhysicsTime;
-        f32 k = Clamp01(InvLerp(0.0f, 7.0f, now - GetGreenFlagTime()));
+        f32 k = Clamp(InvLerp(0.0f, 7.0f, now - GetGreenFlagTime()), 0.0f, 1.0f);
         speed = Lerp(0.0f, speed, k);
     }
     if (g->grid.ahead == 0) {
@@ -917,7 +917,7 @@ void ComputeAiGridTarget(AIDriver* driver, AITarget* target, f32 t) {
         } else {
             f32 lo = speed - Mph(10.0f);
             lo = MaxF(0.0f, lo);
-            f32 k = Clamp01((dist - (Ft(2.0f) + gAiCarLength)) / (gap - (Ft(2.0f) + gAiCarLength)));
+            f32 k = Clamp((dist - (Ft(2.0f) + gAiCarLength)) / (gap - (Ft(2.0f) + gAiCarLength)), 0.0f, 1.0f);
             target->speed = lo + k * (speed - lo);
         }
     }
@@ -1059,14 +1059,14 @@ void ComputeAiTargetLine(AIDriver* driver, AITarget* target, f32 t) {
     driver->TargetLineAhead(0.65f * ahead, 0, &target->speed, 0);
     target->speed = target->speed * GetAiDriverSkill(driver);
     if (driver->held) {
-        f32 k = Clamp01(InvLerp(driver->times.held, driver->times.held + 10.0f, driver->now.time));
+        f32 k = Clamp(InvLerp(driver->times.held, driver->times.held + 10.0f, driver->now.time), 0.0f, 1.0f);
         target->speed = target->speed * Lerp(1.0f, 0.8f, Lerp(0.0f, 1.0f, k));
     }
     f32 side = GetAiSideOffset(driver, t, 0);
     target->x += driver->drive.lineSide.x * side;
     target->y = target->y + driver->drive.lineSide.y * side;
     if (driver->mode == 3) {
-        f32 k = Clamp01(InvLerp(driver->times.finish_time, driver->times.finish_time + 12.0f, driver->now.time));
+        f32 k = Clamp(InvLerp(driver->times.finish_time, driver->times.finish_time + 12.0f, driver->now.time), 0.0f, 1.0f);
         target->speed = target->speed * Lerp(1.0f, 0.7f, k);
     }
     if (DbgFlag(0x20)) {
@@ -1988,7 +1988,7 @@ void ApplyAiSideClearance(AIDriver* driver, AITarget* target) {
             driver->avoid.line = driver->now.lateral + diff;
             driver->avoid.push = 0.0f;
             f32 t = FAbs(diff) / Ft(2.0f);
-            t = Clamp01(t);
+            t = Clamp(t, 0.0f, 1.0f);
             f32 cur = driver->avoid.weight;
             if (cur < t) {
                 f32 m = 1.0f - 0.01f * k;
@@ -2112,7 +2112,7 @@ static inline int SignDiffers(f32 a, f32 b) { return SignBit(a) != SignBit(b); }
 static inline void FollowingLineValue(AIDriver* driver, f32 gap, f32 dir, f32 cur, f32& result) {
     f32 to = driver->tail.side - gap * dir;
     f32 from = driver->now.lateral;
-    f32 t = Clamp01(InvLerp(0.0f, driver->tail.time, cur));
+    f32 t = Clamp(InvLerp(0.0f, driver->tail.time, cur), 0.0f, 1.0f);
     result = from + t * (to - from);
 }
 
@@ -2166,7 +2166,7 @@ void SteerAroundFollowedCar(AIDriver* driver, AITarget* target) {
                 f32 followingLine;
                 FollowingLineValue(driver, gap, dir, currentOffset, followingLine);
                 driver->tail.line = followingLine;
-                f32 u = Clamp01(InvLerp(4.0f, 0.7f, driver->tail.time));
+                f32 u = Clamp(InvLerp(4.0f, 0.7f, driver->tail.time), 0.0f, 1.0f);
                 driver->tail.weight = Lerp(driver->tail.weight, Lerp(0.0f, 1.0f, u), 0.5f);
                 if (!fn_80193184(driver, driver->tail.car)) {
                     f32 base = driver->now.speed + driver->tail.relSpeed;
@@ -2279,7 +2279,7 @@ static inline f32 PassingEaseLow(void) { return gAiCarLength; }
 
 static inline void EaseAndNudge(AITarget* target, f32 b, AIDriver* driver, f32 lo, f32 hi, f32 x) {
     f32 y = target->k;
-    f32 k = Clamp01((driver->pass.nextDist - lo) / (hi - lo));
+    f32 k = Clamp((driver->pass.nextDist - lo) / (hi - lo), 0.0f, 1.0f);
     target->k = b + (y - b) * k;
     if (driver->avoid.right.valid) {
         driver->pass.hold = 30;
@@ -2327,7 +2327,7 @@ void UpdateAiPass(AIDriver* driver, AITarget* target) {
             if ((f32)AbsD(driver->pass.side) < gAiPushLatSensitivity * gAiCarWidth) {
                 f32 target_speed = target->speed;
                 base_speed = driver->pass.CarSpeed();
-                f32 k = Clamp01((driver->pass.nextDist - lo) / (hi - lo));
+                f32 k = Clamp((driver->pass.nextDist - lo) / (hi - lo), 0.0f, 1.0f);
                 // PROVISIONAL: shared result name/scope unproven; both real stores consume it.
                 f32 easedSpeed = base_speed + (target_speed - base_speed) * k;
                 driver->pass.speed = target->speed = easedSpeed;
@@ -2371,7 +2371,7 @@ void UpdateAiCarControls(AIDriver* d) {
         v.y = 1.0f;
         f32 lat = SumProd(v.y, d->drive.dir.x, -v.x, d->drive.dir.y);
         if (rev) {
-            f32 t = Clamp01(InvLerp(0.0f, 0.05f, (f32)__fabs(stopped)));
+            f32 t = Clamp(InvLerp(0.0f, 0.05f, (f32)__fabs(stopped)), 0.0f, 1.0f);
             throttle = Lerp(1.0f, 0.0f, t);
             steer = (lat + 0.9f * d->body->avel.y) / d->wheel_lock;
             steer = Clamp(steer, -1.0f, 1.0f);
@@ -2401,7 +2401,7 @@ void UpdateAiCarControls(AIDriver* d) {
         f32 speed = PSVECDotProduct(&c->mtx.rot.z, &c->vel);
         f32 hi = Mph(8.0f) + d->drive.target.speed;
         f32 lo = Mph(3.0f) + d->drive.target.speed;
-        f32 t = Clamp01((speed - lo) / (hi - lo));
+        f32 t = Clamp((speed - lo) / (hi - lo), 0.0f, 1.0f);
         grip = Lerp(0.0f, 1.0f, t);
         if (AbsFloat(d->drive.target.speed) <= __float_epsilon[0]) {
             brake = 1.0f;
@@ -2456,7 +2456,7 @@ void UpdateAiCarControls(AIDriver* d) {
     if (sign == -1) {
         CarBody* c = d->body;
         if (c->airborne >= 3 && c->speed < Mph(40.0f)) {
-            f32 k = -Lbf(4000.0f) * Clamp01(throttle);
+            f32 k = -Lbf(4000.0f) * Clamp(throttle, 0.0f, 1.0f);
             RVec3 f;
             f.x = c->mtx.rot.z.x * k;
             f.y = c->mtx.rot.z.y * k;

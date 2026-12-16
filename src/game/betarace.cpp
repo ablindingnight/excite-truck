@@ -1894,7 +1894,7 @@ void BetaCar::DrawHud(ILayout* layout, int view) const {
                 s = sSpin.Get();
             }
             if (s) {
-                e.color |= (int)(255.0f * Clamp01(a / 0.5f)) << 24;
+                e.color |= (int)(255.0f * Clamp(a / 0.5f, 0.0f, 1.0f)) << 24;
                 DrawTextElementf(&e, s);
             }
         }
@@ -1904,7 +1904,7 @@ void BetaCar::DrawHud(ILayout* layout, int view) const {
     }
     {
         f32 lo = 0.6f + master->timer.FinishTimeout();
-        f32 k = Lerp(0.0f, 1.0f, Clamp01((master->timer.Left() - lo) / (master->timer.FinishTimeout() - lo)));
+        f32 k = Lerp(0.0f, 1.0f, Clamp((master->timer.Left() - lo) / (master->timer.FinishTimeout() - lo), 0.0f, 1.0f));
         f32 limit = master->timer.limit;
         f32 elapsed = limit - (0.0f > master->timer.limit - master->timer.now ? 0.0f : master->timer.limit - master->timer.now);
         int art;

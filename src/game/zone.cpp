@@ -229,7 +229,7 @@ struct ZoneCar {
         int r = 1;
         if (gZoneSuddenDeath) {
             f32 old = timeLeft;
-            timeLeft = Clamp01(old + dt / kGateTimeBonus);
+            timeLeft = Clamp(old + dt / kGateTimeBonus, 0.0f, 1.0f);
             if (old < timeLeft) {
                 gainT = timeLeft - old;
             } else if (NearZero(timeLeft) && !(FAbs(old) <= __float_epsilon[0])) {
@@ -1861,7 +1861,7 @@ void ZoneMaster::DrawGateBonus(int p, ZoneCar* zone_car) const {
                 DrawLerpedArtElem(&s1, &s2, -1, 0xFFFFFF, tex[3],
                             LerpRange(zone_car->score_star_timer.len / 2, zone_car->score_star_timer.len, 0.0f, 1.0f, GetZonePhysicsTime() - zone_car->score_star_timer.start));
             } else {
-                DrawLerpedArtElem(&s1, &s2, -1, 0xFFFFFF, tex[3], Clamp01(zone_car->score_star_timer.Progress() * 2.0f));
+                DrawLerpedArtElem(&s1, &s2, -1, 0xFFFFFF, tex[3], Clamp(zone_car->score_star_timer.Progress() * 2.0f, 0.0f, 1.0f));
             }
         }
     }
@@ -1966,7 +1966,7 @@ int ZoneHud::Update(ZoneCar* zone_car) {
     SafeSprintf(score, 0x14, "%d", hits);
     if (time_bonus && start > 0.0f) {
         f32 now = gPhysicsTime;
-        f32 u = Clamp01(InvLerp(0.0f, 1.0f, now - start));
+        f32 u = Clamp(InvLerp(0.0f, 1.0f, now - start), 0.0f, 1.0f);
         shown = Lerp(0.0f, time_bonus + 0.5f, u);
         left = time_bonus - shown;
     }

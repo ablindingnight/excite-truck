@@ -765,9 +765,9 @@ void RingSlots::Update(void) {
     for (int i = 0; i < 4; i++) {
         RingSlot* slot = &slots[i];
         if (slot->state == 1) {
-            slot->alpha = Clamp01(slot->alpha + dt / 4.0f);
+            slot->alpha = Clamp(slot->alpha + dt / 4.0f, 0.0f, 1.0f);
         } else if (slot->state == 2) {
-            slot->alpha = Clamp01(slot->alpha + -dt / 4.0f);
+            slot->alpha = Clamp(slot->alpha + -dt / 4.0f, 0.0f, 1.0f);
             if ((int)(255.0f * slot->alpha) < 1) {
                 slot->state = 0;
             }

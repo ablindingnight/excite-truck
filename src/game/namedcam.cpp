@@ -435,7 +435,7 @@ void CalculateNamedCameraBlend(CamRec* camera, int slot) {
         GetTipsCamera(&camera->pose, &camera->fov);
         return;
     }
-    f32 e = Ease(Clamp01(GetCamTransitionProgress(slot)));
+    f32 e = Ease(Clamp(GetCamTransitionProgress(slot), 0.0f, 1.0f));
     frame.pos = camera->carFrame.pos;
     FaceAlong(&frame.rot, camera->carFrame.rot.z.x, camera->carFrame.rot.z.z);
     TurnEuler(&frame.rot, RVec3(0.0f, e * DegToRad(150.0f), 0.0f));

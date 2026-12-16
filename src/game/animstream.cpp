@@ -314,7 +314,7 @@ void LoadAnimationFrameData(AnimInst* a, f32 dt) {
         t0 = MinF(t0, t1 - 0.001f);
         f32 d = t1 - t0;
         f32 u = (time - t0) / d;
-        u = Clamp01(u);
+        u = Clamp(u, 0.0f, 1.0f);
         if (i > 0) {
             LerpQ(&a->pose[i], &bone_key->q0, &bone_key->q1, u);
             f32 n = 1.0f / (f32)sqrt(a->pose[i].x * a->pose[i].x + (a->pose[i].y * a->pose[i].y + (a->pose[i].w * a->pose[i].w + a->pose[i].z * a->pose[i].z)));

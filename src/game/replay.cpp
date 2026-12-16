@@ -185,7 +185,7 @@ void DrawReplayPrompts(int camera) {
         int dt = now - gReplayPromptTimes.shown;
         if (dt < 600) {
             t = dt / 600.0f;
-            t = Clamp01(t);
+            t = Clamp(t, 0.0f, 1.0f);
         } else {
             t = 1.0f;
         }

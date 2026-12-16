@@ -751,7 +751,7 @@ void PartSys::SetParams(const PartParams* params) {
         cell = 1.0f / (f32)grid;
         break;
     }
-    drag = Clamp01(drag);
+    drag = Clamp(drag, 0.0f, 1.0f);
     Reset();
 }
 
@@ -878,7 +878,7 @@ void PartSys::DrawSprites(Particle* particle, int n) {
         d.y = m.pos.y - pos.y;
         d.z = m.pos.z - pos.z;
         f32 ratio = PSVECDotProduct(&d, &d) / (1.0f + farDist * farDist);
-        fade = Clamp01(nearAlpha + ratio * (1.0f - nearAlpha));
+        fade = Clamp(nearAlpha + ratio * (1.0f - nearAlpha), 0.0f, 1.0f);
         b = Byte(255.0f * (blueConst + blueRamp * t));
         g = Byte(255.0f * (greenConst + greenRamp * t));
         const u32 r = Byte(255.0f * (redConst + redRamp * t));
@@ -926,7 +926,7 @@ void PartSys::DrawAnimated(Particle* particle, int n) {
         d.y = m.pos.y - pos.y;
         d.z = m.pos.z - pos.z;
         f32 ratio = PSVECDotProduct(&d, &d) / (1.0f + farDist * farDist);
-        f32 fade = Clamp01(nearAlpha + ratio * (1.0f - nearAlpha));
+        f32 fade = Clamp(nearAlpha + ratio * (1.0f - nearAlpha), 0.0f, 1.0f);
         u8 b = Byte(255.0f * (blueConst + blueRamp * t));
         u8 g = Byte(255.0f * (greenConst + greenRamp * t));
         u8 r = Byte(255.0f * (redConst + redRamp * t));
@@ -988,7 +988,7 @@ void PartSys::DrawRotating(Particle* particle, int n) {
         d.y = m.pos.y - pos.y;
         d.z = m.pos.z - pos.z;
         f32 ratio = PSVECDotProduct(&d, &d) / (1.0f + farDist * farDist);
-        f32 fade = Clamp01(nearAlpha + ratio * (1.0f - nearAlpha));
+        f32 fade = Clamp(nearAlpha + ratio * (1.0f - nearAlpha), 0.0f, 1.0f);
         PVtx q[4];
         q[0].pos.x = pos.x + a.x * -size;
         q[0].pos.y = pos.y + a.y * -size;

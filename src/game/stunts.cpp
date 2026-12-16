@@ -602,7 +602,7 @@ class DriftTracker : public TimedTracker {
         f32 k = was ? 0.15f : 0.35f;
         f32 fade = 1.0f - 8.0f * ground;
         fade = MaxF(fade, 0.0f);
-        f32 clamped = Clamp01(5.0f * (side / (spd * k) - 1.0f));
+        f32 clamped = Clamp(5.0f * (side / (spd * k) - 1.0f), 0.0f, 1.0f);
         return clamped * fade;
     }
 

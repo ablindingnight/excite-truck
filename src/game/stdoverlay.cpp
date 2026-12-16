@@ -155,7 +155,7 @@ f32 Timer::Now(void) const {
 }
 
 f32 Timer::Progress(void) const {
-    return Clamp01((Now() - start) / len);
+    return Clamp((Now() - start) / len, 0.0f, 1.0f);
 }
 
 void InitOverlays(void) {

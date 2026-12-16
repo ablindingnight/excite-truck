@@ -849,7 +849,7 @@ inline void XFaderTMH::Draw(TObj* list) {
             XFader* f = &faders[i];
             f32 d = GetDistanceToCamera(&f->pos);
             if (d > f->start) {
-                SetDrawAlpha(Clamp01(f->scale * (d - f->start)));
+                SetDrawAlpha(Clamp(f->scale * (d - f->start), 0.0f, 1.0f));
                 mrModelDraw(f->model);
                 ResetTevAlpha();
             }
@@ -983,7 +983,7 @@ inline void XFadeList::DrawFade(XFade** vis, int i) {
     XFade* f = vis[i];
     f32 d = GetDistanceToCamera(&f->pos);
     if (d > f->start) {
-        SetDrawAlpha(Clamp01(f->scale * (d - f->start)));
+        SetDrawAlpha(Clamp(f->scale * (d - f->start), 0.0f, 1.0f));
         mrModelDraw(f->model);
         ResetTevAlpha();
     }

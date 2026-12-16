@@ -53,7 +53,7 @@ int IsTuneDashActive(void) { return GetTuneDashIdleTime() < 3500; }
 
 void FadeTuneDashColor(u32* color) {
     f32 ms = (f32)GetTuneDashIdleTime();
-    f32 t = Clamp01((ms - 2500.0f) / 1000.0f);
+    f32 t = Clamp((ms - 2500.0f) / 1000.0f, 0.0f, 1.0f);
     *color &= 0x00FFFFFF;
     *color |= (int)Lerp(255.0f, 0.0f, t) << 24;
 }

@@ -1046,7 +1046,7 @@ void PreStepCarBody(CarBody* car) {
                 t.y = axis.y * k;
                 t.z = axis.z * k;
                 f32 spin = 5.0f * (PSVECDotProduct(&car->avel, &axis) - 1.5f);
-                f32 damp = 1.0f - Clamp01(spin);
+                f32 damp = 1.0f - Clamp(spin, 0.0f, 1.0f);
                 t.x = t.x * damp;
                 t.y = t.y * damp;
                 t.z = t.z * damp;
@@ -1198,7 +1198,7 @@ void PreStepCarBody(CarBody* car) {
     if (car->airborne && car->airTime > 0.35f) {
         HVec right = car->mtx.rot.x;
         f32 slide = -PSVECDotProduct(&right, &car->vel);
-        f32 t = Clamp01(InvLerp(0.35f, 1.5f, car->airTime));
+        f32 t = Clamp(InvLerp(0.35f, 1.5f, car->airTime), 0.0f, 1.0f);
         f32 lt = Lerp(0.0f, 0.5f, t);
         f32 d;
         if (slide > 0.0f) {
@@ -1447,7 +1447,7 @@ void PreStepCarBody(CarBody* car) {
         TAddS(&back, &car->mtx.pos, &car->mtx.rot.z, -2.0f);
         f32 db = Ramp(back.y, surf, surf - 0.4f);
         f32 lb = Lerp(0.0f, 1.0f, db);
-        f32 tb = Clamp01(InvLerp(0.2f, 0.8f, car->timeInWater));
+        f32 tb = Clamp(InvLerp(0.2f, 0.8f, car->timeInWater), 0.0f, 1.0f);
         f32 liftB = Lerp(0.1f, 1.0f, tb);
         liftB *= 0.3f * grow;
         f32 pushB = lb * liftB;
@@ -1868,7 +1868,7 @@ void StepCarBodies(void) {
             if (car->boostTime > -2.0f || car->brake_input > 0.25f || car->f5EC > 0.01f) {
                 f32 fwd = PSVECDotProduct(RightOf(car), &car->vel);
                 f32 b = MaxF(2.0f + car->boostTime, car->brake_input);
-                f32 k = 0.55181247f * (-fwd * car->Mass()) * Clamp01(b);
+                f32 k = 0.55181247f * (-fwd * car->Mass()) * Clamp(b, 0.0f, 1.0f);
                 TAddS(force, &car->mtx.rot.x, k);
             }
             speed = PSVECMag(&car->vel);
@@ -2015,7 +2015,7 @@ void StepCarBodies(void) {
         gear = &gCarGears[i];
         f32* ground = &gCarElems[i].engine_torque;
         f32 adjustment = gear->shift_throttle_adjustment;
-        throttle = Clamp01(car->throttleInput + adjustment);
+        throttle = Clamp(car->throttleInput + adjustment, 0.0f, 1.0f);
         if (!(GetPhysicsRaceOpts()->type & 0x4000) && !NearZero(car->damage)) {
             throttle = 0.0f;
             car->brake_input = 1.0f;
@@ -2045,7 +2045,7 @@ void StepCarBodies(void) {
                 steerK = steerK * (Lerp(1.0f, 1.2692307f + -0.017307691f * cl, g));
             }
             if (sp > 0.0f) {
-                t = Clamp01((sp / 20.0f) * 0.44444445f);
+                t = Clamp((sp / 20.0f) * 0.44444445f, 0.0f, 1.0f);
                 steerK *= 1.0f - 0.5f * t;
                 steerK *= 1.0f - 0.6f * t;
             }
@@ -2076,7 +2076,7 @@ void StepCarBodies(void) {
             throttle = 0.0f;
         }
         hold = car->handbrake_input;
-        bk = Clamp01((rpmT - 1000.0f - 2000.0f * throttle) / 2000.0f);
+        bk = Clamp((rpmT - 1000.0f - 2000.0f * throttle) / 2000.0f, 0.0f, 1.0f);
         brake = MinF(bk, brake);
         if (car->speed > Mph(10.0f) && car->driven_wheel_speed > Mph(10.0f) + 1.6f * car->speed) {
             throttle = 0.0f;

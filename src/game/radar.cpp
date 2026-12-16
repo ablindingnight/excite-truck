@@ -36,13 +36,13 @@ extern "C" {
 
 
 // Stripped by the linker; its constants come first in the pool.
-f32 RadarClampStub(f32 t) { return Clamp01(t); }
+f32 RadarClampStub(f32 t) { return Clamp(t, 0.0f, 1.0f); }
 
 /* Helper name unproven */
 static inline f32 Remap(f32 x, f32 inLo, f32 inHi, f32 outLo, f32 outHi) {
     f32 hi = outHi;
     f32 lo = outLo;
-    f32 t = Clamp01((x - inLo) / (inHi - inLo));
+    f32 t = Clamp((x - inLo) / (inHi - inLo), 0.0f, 1.0f);
     return lo + t * (hi - lo);
 }
 

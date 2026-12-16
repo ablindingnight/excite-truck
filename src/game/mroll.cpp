@@ -190,7 +190,7 @@ public:
     // Starts sliding the swatch strip towards the new colour.
     void Slide(void) {
         s32 now = GetElapsedSeconds() * 1000.0f;
-        f32 t = Clamp01((f32)(now - time) / 250.0f);
+        f32 t = Clamp((f32)(now - time) / 250.0f, 0.0f, 1.0f);
         f32 e = Ease(t);
         time = now;
         pos = pos + e * (target - pos);
@@ -812,7 +812,7 @@ void ColorPick::Draw(void) {
         h = this->h;
         f32 cell = w / 3.5f;
         s32 now = GetElapsedSeconds() * 1000.0f;
-        f32 t = Clamp01((f32)(now - this->time) / 250.0f);
+        f32 t = Clamp((f32)(now - this->time) / 250.0f, 0.0f, 1.0f);
         f32 e = Ease(t);
         f32 cur = this->pos + e * (this->target - this->pos);
         f32 start = x + w / 2.0f - cell / 2.0f - cell * cur;
