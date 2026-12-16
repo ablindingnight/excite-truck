@@ -8,7 +8,7 @@ extern "C" void AllocTreeShadowList(int size);
 
 #include "game/preload.h"
 
-ListNode* gPreloadList;
+Preloader* gPreloadList;
 u8 gPreloadersLoaded;
 
 Preloader::Preloader(void) {
@@ -17,8 +17,8 @@ Preloader::Preloader(void) {
 }
 
 Preloader::~Preloader(void) {
-    ListNode* p;
-    ListNode** pp = &gPreloadList;
+    Preloader* p;
+    Preloader** pp = &gPreloadList;
     for (; (p = *pp) != 0; pp = &p->next) {
         if (p == this) {
             *pp = p->next;
@@ -31,12 +31,12 @@ extern "C" {
 
 void LoadAllPreloaders(void) {
     int total = 0;
-    for (ListNode* p = gPreloadList; p; p = p->next) {
-        total += ((Preloader*)p)->Size();
+    for (Preloader* p = gPreloadList; p; p = p->next) {
+        total += p->Size();
     }
     AllocTreeShadowList(total);
-    for (ListNode* q = gPreloadList; q; q = q->next) {
-        ((Preloader*)q)->Load();
+    for (Preloader* q = gPreloadList; q; q = q->next) {
+        q->Load();
     }
     gPreloadersLoaded = 1;
 }

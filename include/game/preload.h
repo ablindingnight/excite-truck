@@ -5,12 +5,10 @@
 // tree and ringchal arena tables show (the 4th word after it is alignment). Names unproven.
 #include "game/common.h"
 
-struct ListNode {
-    ListNode* next;  // offset 0x0
-};
-
-class Preloader : public ListNode {
+class Preloader {
 public:
+    Preloader* next;  // offset 0x0
+
     Preloader(void);
     virtual s32 Size(void) = 0;  // 0x08
     virtual void Load(void) = 0;  // 0x0C
