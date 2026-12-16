@@ -335,7 +335,7 @@ public:
 
 class ArtWidget : public UIWidget {  /* Class name unproven (allocation tag "ArtWidget"); vtable lbl_8033F434 */
 public:
-    ArtWidget(struct WidgetDesc* desc, const char* text, int value);  // fn_80219A28
+    ArtWidget(struct WidgetDesc* desc, const char* text, void* value);  // fn_80219A28
     virtual ~ArtWidget(void);                    // fn_80219E44
     virtual void DrawCanvas(void* context) {}        // inline: TU-end copy fn_802298F8
     virtual void Draw(void);                   // fn_80219FE0
@@ -640,7 +640,7 @@ public:
 struct Binding;
 class CDetect : public UILabel {  /* Class name unproven (allocation tag "CDetect"); vtable lbl_8033E8FC */
 public:
-    CDetect(int x, int y, int parameter, Binding* value, int style_id);  // fn_8021F394 (implicit dtor fn_80229054)
+    CDetect(int x, int y, const char* action, Binding* value, int style_id);  // fn_8021F394 (implicit dtor fn_80229054)
     virtual void ReleasePrimary(int x, int y);           // fn_8021F4F0
     virtual void Hover(void);                   // inline fn_80229F1C
     virtual void Unhover(void);                   // inline fn_80229F38
@@ -648,7 +648,7 @@ public:
     virtual const char* Slot88(void);            // inline fn_80229F58
     virtual int Slot84(void);                    // inline fn_80229F60
     char buffer[24];             // 0x254
-    int parameter;               // 0x26C
+    const char* action;          // 0x26C, what the control does
     Binding* value;              // 0x270
 };
 

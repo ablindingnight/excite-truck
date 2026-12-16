@@ -108,10 +108,6 @@ void DrawStyledTextWithEffects(int,int,int,const char*,u32);
 void ConvertTextRect(int,const char*,int,int,int*,int*,int*,int*);
 void UpdateWidgetBounds(UILabel* self);
 
-
-void InitializeArtWidget(UIWidget*,int,const char*,int,int,int,bool);
-
-
 // Window completion takes a signed result; callback contexts remain opaque.
 
 
@@ -254,7 +250,6 @@ int MakeWidgetToken(int x,int y);
 extern "C" {
 
 // Initialize a widget resource from its kind, name and style options.
-void InitializeArtWidget(UIWidget*,int,const char*,int,int,int,bool);
 }
 
 struct RotatingChoiceDescriptorNew {u32 first;int flags,x,y,width,height,kind;float scale;char name[0x64];u32 option84,gap88,gap8c,option90,option94,gap98,gap9c,gapa0;float rx,ry,rz;};
@@ -359,7 +354,7 @@ extern "C" {
 void BlitCanvasToScreen(gxCanvas*,int,int);void UpdateMovie(void*);void RenderMovieInfo(void*,float,float,float,float);
 void UnlockSelectionPrefix(BottomBar*);
 void MarkParentWidgetDirty(MenuState* self);
-void MenuStateWatchValue(WidgetFragment* self,int key,void* value,int size);
+void MenuStateWatchValue(MenuState* self,int key,void* value,int size);
 void LockSelectionPrefix(BottomBar* self);
 void UnlockSelectionPrefix(BottomBar* self);
 int GetSelectionCount(BottomBar* self);
@@ -547,10 +542,9 @@ extern "C" {
 void DrawTabFrame(gArtSet* image,float x,float y,float width,float height);
 }
 
-struct ResourceInit357 {char base[0x244];int kind;union {void* resource;GTextFont* fontResource;};int argument,style,flags;const char* name;char cache[32];float scale;bool flag;};
 extern "C" {
 
-void InitializeArtWidget(UIWidget* self,int kind,const char* name,int style,int argument,int flags,bool flag);
+void InitializeArtWidget(ArtWidget* self,int mode,const char* text,int index,void* value,int color,bool nativeSize);
 }
 
 
@@ -730,21 +724,21 @@ int CheckBox::HandleKey(int key){return UIWidget::HandleKey(key);}
 gText::gText(int x,int y,int width,UIImage* value,void* watched) : UIImageButton(x,y,width,0,0,value) {
  this->watched=(int*)watched;if(watched)AddWidgetNotify(this,0,watched,4);}
 gText::~gText(void) {}
-ArtWidget::ArtWidget(WidgetDesc* desc,const char* text,int value) : UIWidget(desc) {
+ArtWidget::ArtWidget(WidgetDesc* desc,const char* text,void* value) : UIWidget(desc) {
  InitializeArtWidget(this,desc->flags,text,desc->field9c,value,desc->fielda0,desc->fielda4!=0);}
-void InitializeArtWidget(UIWidget* self,int kind,const char* name,int style,int argument,int flags,bool flag){
- ResourceInit357* f=(ResourceInit357*)self;f->argument=argument;f->name=name;f->flags=flags;f->style=style;f->kind=kind;
- SafeStrCopy(f->cache,name,32);
- f->flag=flag;f->fontResource=0;f->scale=(1.0f);
- const char* font=0;if(kind!=6&&kind!=3)font=(const char*)argument;
- float sharedScale,sharedWidth;switch(kind){
+void InitializeArtWidget(ArtWidget* self,int mode,const char* text,int index,void* value,int color,bool nativeSize){
+ self->watched=(int*)value;self->text=text;self->color=color;self->index=index;self->mode=mode;
+ SafeStrCopy(self->cached,text,32);
+ self->nativeSize=nativeSize;self->font=0;self->scale=(1.0f);
+ const char* font=0;if(mode!=6&&mode!=3)font=(const char*)value;
+ float sharedScale,sharedWidth;switch(mode){
  case 0:case 1:case 7:break;
- case 4:if(font){f->fontResource=gTextGetFont(font);int height=GetGTextFontHeight(f->fontResource);height=height<1?1:height;sharedWidth=(float)self->Width()/(float)height;float width=CalculateTextWidth(f->fontResource,name,(1.0f));width=width>(1.0f)?width:(1.0f);float other=(float)(self->bottom-self->top)/width;f->scale=sharedWidth<other?sharedWidth:other;}break;
- case 2:if(font){f->fontResource=gTextGetFont(font);int h=GetGTextFontHeight(f->fontResource);float height=(float)(self->bottom-self->top);h=h<1?1:h;float scale=height/(float)h;float width=CalculateTextWidth(f->fontResource,name,(1.0f));sharedWidth=(1.0f);if(width>sharedWidth)sharedWidth=width;float other=(float)self->Width()/sharedWidth;f->scale=scale<other?scale:other;}break;
- case 9:f->resource=gArtGet(name);break;
- case 3:case 6:case 8:f->resource=gArtGet(name);if(argument)AddWidgetNotify(self,0,(void*)argument,4);break;
- case 5:if(font){f->fontResource=gTextGetFont(font);int h=GetGTextFontHeight(f->fontResource);float height=(float)(self->bottom-self->top);h=h<1?1:h;float scale=height/(float)h;float width=CalculateTextWidth(f->fontResource,name,(1.0f));sharedWidth=(1.0f);if(width>sharedWidth)sharedWidth=width;float other=(float)self->Width()/sharedWidth;f->scale=scale<other?scale:other;}break;
- default:GamePanic("ArtWidget: unknown type %d",kind);break;
+ case 4:if(font){self->font=gTextGetFont(font);int height=GetGTextFontHeight(self->font);height=height<1?1:height;sharedWidth=(float)self->Width()/(float)height;float width=CalculateTextWidth(self->font,text,(1.0f));width=width>(1.0f)?width:(1.0f);float other=(float)(self->bottom-self->top)/width;self->scale=sharedWidth<other?sharedWidth:other;}break;
+ case 2:if(font){self->font=gTextGetFont(font);int h=GetGTextFontHeight(self->font);float height=(float)(self->bottom-self->top);h=h<1?1:h;float scale=height/(float)h;float width=CalculateTextWidth(self->font,text,(1.0f));sharedWidth=(1.0f);if(width>sharedWidth)sharedWidth=width;float other=(float)self->Width()/sharedWidth;self->scale=scale<other?scale:other;}break;
+ case 9:self->image=gArtGet(text);break;
+ case 3:case 6:case 8:self->image=gArtGet(text);if(value)AddWidgetNotify(self,0,value,4);break;
+ case 5:if(font){self->font=gTextGetFont(font);int h=GetGTextFontHeight(self->font);float height=(float)(self->bottom-self->top);h=h<1?1:h;float scale=height/(float)h;float width=CalculateTextWidth(self->font,text,(1.0f));sharedWidth=(1.0f);if(width>sharedWidth)sharedWidth=width;float other=(float)self->Width()/sharedWidth;self->scale=scale<other?scale:other;}break;
+ default:GamePanic("ArtWidget: unknown type %d",mode);break;
  }
 }
 ArtWidget::~ArtWidget(void) {switch(mode){case 3:case 6:case 8:case 9:if(image)gArtForget(image);break;case 2:case 4:case 5:if(font)ReleaseGTextFont(font);break;}image=0;}
@@ -1441,23 +1435,21 @@ int Input::HandleKey(int key) {
  }
  return 1;
 }
-CDetect::CDetect(int x,int y,int parameter,Binding* value,int style_id) : UILabel(x,y,0,style_id,0,0), parameter(parameter) {this->value=value;GetBindingText(buffer,24,value);AddWidgetNotify(this,0,value,16);UpdateWidgetBounds(this);}
+CDetect::CDetect(int x,int y,const char* action,Binding* value,int style_id) : UILabel(x,y,0,style_id,0,0), action(action) {this->value=value;GetBindingText(buffer,24,value);AddWidgetNotify(this,0,value,16);UpdateWidgetBounds(this);}
 void CDetect::PropertyChanged(int, void*) {GetBindingText(buffer,24,value);WidgetMarkDirty(this);}
 int UpdateKeyDetect(int* result){InitializeJoyStatus(1);KeyDetect* file=&gKeyDetect;if(FindValidInputBinding(file->binding)){GetBindingText(file->label,24,file->binding);ClearKeyQueue();*result=-2;return 1;}return 0;}
-struct WidgetKeyboardFields {char prefix[0x254];char text[24];const char* value;Binding* binding;};
-typedef char CaptionContextSize4[sizeof(CaptionContext)==4?1:-1];typedef char WidgetKeyboardFieldsSize274[sizeof(WidgetKeyboardFields)==0x274?1:-1];
+typedef char CaptionContextSize4[sizeof(CaptionContext)==4?1:-1];
 extern "C" {void ResetInputBindState();}
 extern "C" {int UpdateKeyDetect(int*);}
 void CDetect::ReleasePrimary(int, int) {
-  WidgetKeyboardFields *f = (WidgetKeyboardFields *) (this);
   ResetInputBindState();
 
-  strcpy(gKeyDetect.label, f->text);
+  strcpy(gKeyDetect.label, buffer);
   KeyDetect *file = &gKeyDetect;
-  file->binding = f->binding;
+  file->binding = value;
   MenuItem items[] = {
     MenuItem("title","Set Control",CaptionContext(128)),
-    MenuItem("message",3,f->value,128,0),
+    MenuItem("message",3,action,128,0),
     MenuItem("no", 0, 0, -1, 0),
     MenuItem(kKeyEscape, -1),
     sMenuEnd
@@ -1468,7 +1460,7 @@ void CDetect::ReleasePrimary(int, int) {
   desc.items = items;
   if ((-2) == UIDoMappedDialog(&desc, -999, -999, 1))
   {
-    strcpy(f->text, file->label);
+    strcpy(buffer, file->label);
     UpdateWidgetBounds(this);
   }
   ClearWidgetWindowFocus(this);
@@ -1768,7 +1760,7 @@ void ScrollBar::Draw(void) {
 }
 // In these two, self is a MenuState (game/menustate.h), not a widget: its widget field sits at kind.
 void MarkParentWidgetDirty(MenuState* self){UIWidget* parent=(UIWidget*)self->widget;if(parent)WidgetMarkDirty(parent);}
-void MenuStateWatchValue(WidgetFragment* self,int key,void* value,int size){AddWidgetNotify((UIWidget*)self->kind,key,value,size);}
+void MenuStateWatchValue(MenuState* self,int key,void* value,int size){AddWidgetNotify((UIWidget*)self->widget,key,value,size);}
 int GetControlGroup(GroupSearchProxyNew* self){GroupSearchWordNew group=self->context->group;for(int index=0;index<32;index++){if(group==(1u<<index))return index;}GamePanic("UICustomControl::GetGroup can't find group for %x!",group);return 0;}
 }  // extern "C"
 

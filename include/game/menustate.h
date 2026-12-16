@@ -79,7 +79,7 @@ public:
     s32 y;      // offset 0x8
     s32 w;      // offset 0xC
     s32 h;      // offset 0x10
-    int widget;  // offset 0x14
+    int widget;  // offset 0x14, a UIWidget* (as a pointer, chalpath inlines its nodes differently)
 };
 
 // Initializes the inherited widget link before derived members; class name unproven.

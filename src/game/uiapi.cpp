@@ -482,11 +482,6 @@ extern "C" void FreeMappedLayouts(const UIMapping* map) {
 // Widget factory: builds the widget(s) for one parsed UI descriptor and adds them to the window.
 // Constructors live in widgets.cpp (plain functions returning the object); styles are looked up by name and kind
 // in the window's style table (FindMenuItemByName). Cross-checked against the PS2 Test Drive: Eve of Destruction twin.
-struct UIWidgetView {
-    u8 pad[0x240];
-    void* style;        // 0x240
-};
-
 extern "C" StringList* gGenericList;
 extern "C" StringList* gGenericMenuList;
 extern "C" void *gUIWidgetGroup;
@@ -729,7 +724,7 @@ extern "C" void CreateWidgetFromDesc(void* window, UIDesc* desc, void* styles) {
             widgets[count++] = p;
             break;
         }
-        p = new ("ArtWidget") ArtWidget((WidgetDesc*)desc, path, (int)watched);
+        p = new ("ArtWidget") ArtWidget((WidgetDesc*)desc, path, watched);
         widgets[count++] = p;
         break;
     }
@@ -968,7 +963,7 @@ extern "C" void CreateWidgetFromDesc(void* window, UIDesc* desc, void* styles) {
     }
     case 12: {
         UIStyle* control = FindStyle(styles, desc->style, 4);
-        p = new ("CDetect") CDetect(desc->x, desc->y, (int)(control ? (const char*)control->arg1 : "Unmapped control"),
+        p = new ("CDetect") CDetect(desc->x, desc->y, control ? (const char*)control->arg1 : "Unmapped control",
                                (Binding*)(control ? control->value : (void*)&sDefaultControl), 6);
         widgets[count++] = p;
         break;
@@ -1090,7 +1085,7 @@ extern "C" void CreateWidgetFromDesc(void* window, UIDesc* desc, void* styles) {
     }
     for (int i = 0; i < count; i++) {
         if (group) {
-            ((UIWidgetView*)widgets[i])->style = group->value;
+            widgets[i]->stylePtr = group->value;
         }
         WidgetWindowAddWidget(window, widgets[i], desc->window);
     }
