@@ -7,7 +7,7 @@
 extern "C" {
 #endif
 
-void DecrementUpdatableCount(void);
+void DecrementUpdatableCount(class Updatable* updatable);
 
 #ifdef __cplusplus
 }

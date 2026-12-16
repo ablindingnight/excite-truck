@@ -37,7 +37,6 @@ f32 GetPathFollowerLength(PathFollower* follower);
 f32 GetUndeformedGroundHeight(f32 x, f32 z);  // ground height
 void AttachEffectEmitter(const char* name, void* obj);
 void RegisterUpdatable(class Updatable* updatable);  // register
-void DecrementUpdatableCount(class Updatable* u);  // unregister
 }
 
 void* operator new(size_t size, const char* tag);
@@ -45,20 +44,7 @@ void* operator new[](size_t size, const char* tag);
 
 #include "game/pathmover.h"
 
-#ifdef __MWERKS__
-// game/updatable.h's Updatable as retail's pathman saw it: its inline destructor is retail's weak __dt__9UpdatableFv here.
-class Updatable {
-public:
-    Updatable(void) { RegisterUpdatable(this); }
-    virtual ~Updatable(void) { DecrementUpdatableCount(this); }
-    virtual void Init(void) = 0;
-    virtual void Reset(void) = 0;
-    virtual void Update(void) = 0;
-    virtual void End(void) = 0;
-};
-#else
 #include "game/updatable.h"
-#endif
 
 class ConsoleCmd {
 public:

@@ -42,28 +42,12 @@ extern "C" {
 void AwardBetaCar(int id, int kind, f32 v);
 int IsCarRacing(int car);
 void RegisterUpdatable(class Updatable* u);  // register
-void DecrementUpdatableCount(class Updatable* u);  // unregister
 extern RaceCarRec* gCarBodies[8];
 }
 
 void* operator new(size_t size, const char* tag);
 
-#ifdef __MWERKS__
-// game/updatable.h's Updatable as retail's crashmode saw it: the pure destructor gives retail's zero slot in its Updatable table.
-class Updatable {
-public:
-    Updatable(void) { RegisterUpdatable(this); }
-    virtual ~Updatable(void) = 0;  // pure (retail vtable slot is 0) but defined below
-    virtual void Init(void) = 0;
-    virtual void Reset(void) = 0;
-    virtual void Update(void) = 0;
-    virtual void End(void) = 0;
-};
-#else
 #include "game/updatable.h"
-#endif
-
-inline Updatable::~Updatable(void) { DecrementUpdatableCount(this); }
 
 namespace {
 class CrashMode;

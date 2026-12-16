@@ -25,13 +25,11 @@ void DeleteAllUpdatables(void) {
 
 }  // extern "C"
 
-Updatable::~Updatable(void) { DecrementUpdatableCount(); }
-
 extern "C" {
 
 void RegisterUpdatable(Updatable* updatable) { gUpdateList[gUpdateListCount++] = updatable; }
 
-void DecrementUpdatableCount(void) { gUpdateListCount--; }
+void DecrementUpdatableCount(Updatable* updatable) { gUpdateListCount--; }
 
 void InitUpdatables(void) {
     for (int i = 0; i < gUpdateListCount; i++) {

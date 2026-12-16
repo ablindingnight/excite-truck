@@ -11,8 +11,6 @@ void RegisterUpdatable(class Updatable* u);  // register
 
 #include "game/updatable.h"
 
-inline Updatable::~Updatable(void) { DecrementUpdatableCount(); }
-
 class Drawable;
 
 static Drawable* gDrawList[16];
