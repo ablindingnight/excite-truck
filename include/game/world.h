@@ -34,6 +34,10 @@ extern "C" {
 #endif
 void GetWindVelocity(ValVec3* out);
 void GetWind(ValVec3* dir, f32* strength);
+u32 ViewShowsCarBody(int view);
+u32 ViewShowsDashboard(int view);
+u32 ViewShowsCarSuspension(int view);
+u32 ViewShowsTargetCarShadow(int view);
 #ifdef __cplusplus
 }
 #endif

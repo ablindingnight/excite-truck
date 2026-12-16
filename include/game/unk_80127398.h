@@ -8,8 +8,8 @@ extern "C" {
 #endif
 
 void KeepSystemAlive(void);
-char IsRaceAbortRequested(void);
 
+int IsRaceAbortRequested(void);
 #ifdef __cplusplus
 }
 #endif

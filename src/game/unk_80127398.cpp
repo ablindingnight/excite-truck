@@ -14,7 +14,7 @@ extern "C" {
 extern void PlatExitProcess(s32);
 #include "game/callbacklist.h"
 
-extern char gRaceAbortRequested;
+extern u8 gRaceAbortRequested;
 // Callback list `id` (-1..3), or 0.
 static inline CallbackList *GetCallbackList(s32 id) {
     if (id >= -1 && id < 4) {
@@ -33,7 +33,7 @@ void RunCallbackList(s32 list_id) {
     }
 }
 
-char IsRaceAbortRequested(void) {
+int IsRaceAbortRequested(void) {
     return gRaceAbortRequested;
 }
 
@@ -68,5 +68,5 @@ CallbackList gCallbackLists[5];
 }  // extern "C"
 
 /* .sbss owned by this unit (0x8055DF00-0x8055DF09). */
-extern "C" char gRaceAbortRequested;
-char gRaceAbortRequested;
+extern "C" u8 gRaceAbortRequested;
+u8 gRaceAbortRequested;

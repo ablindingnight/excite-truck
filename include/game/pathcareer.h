@@ -33,7 +33,6 @@ int IsUnlockAll(void);
 int GetMaxExcitePoints(void);
 int CountVehiclesNamed(const char* name);
 int IsCarUnlocked(const char* name);
-int IsSpecialChassisUnlocked(const char* name);
 int IsExtremeChassisUnlocked(void);
 int IsCareerComplete(void);
 int AllExtremeCarsUnlocked2(void);
@@ -165,5 +164,9 @@ void CalculateUncappedDifficultyScores(int difficulty, s32* total, s32* max);
 void CalculateCappedDifficultyScores(int difficulty, s32* total, s32* max);
 void AddSneakerHighScores(void);
 }
+
+#ifdef __cplusplus
+extern "C++" BOOL IsSpecialChassisUnlocked(const char* name);
+#endif
 
 #endif

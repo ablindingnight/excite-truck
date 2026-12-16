@@ -3,6 +3,9 @@
 // replay.cpp's functions that other files call, as it defines them. Names are guesses.
 #include "game/common.h"
 
-int IsReplayScreenActive(void);
+
+#ifdef __cplusplus
+extern "C++" int IsReplayScreenActive(void);
+#endif
 
 #endif

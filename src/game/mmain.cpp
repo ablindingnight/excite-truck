@@ -24,9 +24,9 @@ void MemCardSystemLoad(void);
 void MenuDoDemo(void);
 void HandleKioskAttractLoop(void);
 #ifdef __MWERKS__
-int IsRaceAbortRequested(void);  // defined char in unk_80127398.cpp; MWCC callees extend r3, retail callers read it whole
+extern "C" int IsRaceAbortRequested(void);  // defined char in unk_80127398.cpp; MWCC callees extend r3, retail callers read it whole
 #else
-char IsRaceAbortRequested(void);  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
+extern "C" int IsRaceAbortRequested(void);  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
 #endif
 void ClearRaceAbortRequest(void);
 }

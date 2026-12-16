@@ -56,7 +56,6 @@ extern "C" {
 void DrawTutorial3D(void);
 void DrawBoostAreas(void);
 int GetWorldViewMode(int a);
-int ViewShowsCarBody(int view);
 void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
 
 void InitializeSparkEffects(void);

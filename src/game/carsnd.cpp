@@ -422,7 +422,7 @@ void CarSound::Update() {
 }
 
 
-extern "C++" long IsReplayScreenActive(void);  /* replay.cpp (C++ linkage) */
+extern "C++" int IsReplayScreenActive(void);  /* replay.cpp (C++ linkage) */
 extern void RouteSoundToPlayer(void *, void *, long);
 
 // Applies the current mode (0 while IsReplayScreenActive is set, otherwise 2) to the three optional parts.

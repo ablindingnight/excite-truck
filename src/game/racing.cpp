@@ -55,7 +55,6 @@ void DrawTrackMap(TrackMap* map, f32 x, f32 y, f32 w, f32 h);
 }  // extern "C"
 extern "C" {
 int DrawBoostGauge(int player);
-int ViewShowsDashboard(int player);
 }  // extern "C"
 extern "C" {
 

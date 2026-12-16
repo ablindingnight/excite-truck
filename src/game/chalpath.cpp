@@ -158,7 +158,7 @@ public:
 
 }  // namespace
 
-int IsSpecialChassisUnlocked(const char* name);
+extern "C++" BOOL IsSpecialChassisUnlocked(const char* name);
 
 
 extern "C" {
