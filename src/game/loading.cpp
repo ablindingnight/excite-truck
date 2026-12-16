@@ -3,6 +3,7 @@
 // "tips:" messages give the subject; the names are guesses.
 // LoadingUpdate keeps it animating while the race starts.
 // Talks to: gtext, gart, uidraw, stats, grades, gameloop, locale.
+#include "game/cammgr.h"
 #include "game/vidsetup.h"
 #include "game/matrixutil.h"
 #include <string.h>
@@ -73,7 +74,6 @@ void DrawWrappedText(const char* text, GTextFont* font, u32 color, int align, in
                  f32 scale, f32 a, f32 b);
 int GetNamedCameraPose(const char* name, ValMatrix* frame, f32* fov);
 void GetStartLine(f32* center, f32* dir);
-void SetSavedCameraPose(ValMatrix* pose, int view_index, f32 fov);
 }  // extern "C"
 extern "C" {
 #ifdef __MWERKS__

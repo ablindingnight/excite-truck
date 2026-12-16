@@ -226,7 +226,6 @@ void CalculateEasedPosition(FunkyFov* f, f32* out, const f32* from, const f32* d
 
 extern "C" {
 
-int GetCamPlayerCount(void);
 extern f32 gPassByRangeSq;  // pass-by range squared
 extern u8 gShakeCamPosition;   // shake position
 extern u8 gShakeCamRotation;   // shake rotation
@@ -400,7 +399,6 @@ void ClearNamedCamTransitions(void);
 void InitFixedCameraFrame(void);
 void UpdateIdealFollower(void);
 void InitializeScriptNodeVariables(void);
-void ResetCameraManager(void);
 void InitCamCycles(void);
 void ResetCameraHeightParameters(void);
 void RegisterEventHandler(void* handler, int type);
@@ -1258,7 +1256,7 @@ void SetSavedCameraPose(const ValMatrix* pose, int view_index, f32 fov) {
 
 u32 GetCameraTarget(int i) { return GetCameraRecord(i)->target; }
 
-u32 GetCameraMode(int i) { return GetCameraRecord(i)->mode; }
+s32 GetCameraMode(int i) { return GetCameraRecord(i)->mode; }
 
 int IsCrashCameraActive(void) { return gCrashCameraActive; }
 

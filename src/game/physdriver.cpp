@@ -2,6 +2,7 @@
 // input (dead spots, overshoot, smoothing) into steering/throttle/brake for the physics, plus rumble and
 // the button event messages. Names are guesses apart from the strings.
 // Talks to: rjoy, joy, inputbind, options, playcar, phystask.
+#include "game/cammgr.h"
 #include "game/mem.h"
 #include <stdio.h>
 #include "game/common.h"
@@ -28,7 +29,6 @@ void SetControllerRumbleB(int ch, f32 a, f32 b, f32 c);
 void SetControllerRumbleA(int ch, f32 a, f32 b);
 void PushRemoteTiltHistory(int ch);
 void PostPlayerButtonEvent(int car, u32 kind, u32 idx);
-s32 GetCameraMode(int car);
 void InitDriverInput(void);
 void BindInputKey(const char* a, const char* b, int section);
 void InitializeJoyStatus(int a);

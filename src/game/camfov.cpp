@@ -1,6 +1,7 @@
 // Camera field of view (0x8026E870-0x80270AE8): per-mode FOV and distance tables, the widescreen
 // FOV correction and the camera blend helpers ("physcam: %d != %d (tv = %d)"). Names are guesses
 // apart from the strings.
+#include "game/cammgr.h"
 #include "game/common.h"
 #include "game/deity.h"
 #include "game/phystask.h"
@@ -188,7 +189,6 @@ void ApplyCameraZoomOffsets(s32* cam, f32 lift, f32* pos, f32* target) {
 }
 
 int GetGroundHeightAndNormal(const f32* pos, f32* h, f32* outN, s32* outTri, int (*filter)(s32));
-f32 GetCamZoomTimer(int i);
 int IsCamGroundType(s32 n);
 
 // The ground height at (x, z), raised to any obstacle top found there.

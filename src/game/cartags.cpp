@@ -2,6 +2,7 @@
 // nearest last, and a gem for registered rivals. Names are guesses apart from the asset names.
 // Assets: uifnt_o.gtx, mapgems.art.
 // Talks to: gtext, gart, mrender, carreg, dashhelper.
+#include "game/cammgr.h"
 #include "game/common.h"
 #include "game/carbody.h"
 #include "game/carinfo.h"
@@ -32,7 +33,6 @@ struct TagSlot {
 extern "C" {
 void TransformWorldToScreen(const ValVec3* p, ValVec3* out);
 int IsScreenPointVisible(ValVec3* p, f32 margin);
-ValMatrix* GetCameraPose(int view);
 const char* FormatIntegerWithSuffix(int place, char* buf);
 void DrawOutlinedTextF(GTextFont* font, u32 color, int flags, f32 x, f32 y, f32 z, f32 scale, f32 alpha, const char* fmt, ...);
 TagReg* FindCarRegEntry(s32 id);

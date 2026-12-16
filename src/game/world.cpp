@@ -132,7 +132,6 @@ BOOL IsArenaOver(void);
 void ReflectWaterForView(int view);
 void QueuePrevCameraTarget(int view);
 void QueueNextCameraTarget(int view);
-int GetCamPlayerCount(void);
 void ResetCameraProjection(void);
 void ClearEventHandlers(void);
 void LoadEnvironmentMaps(int a);

@@ -2,6 +2,7 @@
 // (trackmap.val settings), then draws it as a speed-zoomed, heading-up disc with the other trucks,
 // placed markers, the player's truck and the start/finish marker on top. Names are guesses.
 // Talks to: idealline, sfline, mrender, texture, gart, world; drawn by racing.
+#include "game/cammgr.h"
 #include "game/mem.h"
 #include "game/matrixutil.h"
 #include "game/rvec.h"
@@ -50,7 +51,6 @@ struct CenterLine;
 extern "C" {
 void GetStartLine(Vec2* pos, Vec2* dir);
 int CreateRenderTargetTexture(int w, int h, int unused, int flags);
-CamRec* GetCameraRec(int player);
 void SetUIVertex(Vertex* vertex, u32 color, f32 x, f32 y, f32 z, f32 u, f32 w);
 void SetGxAlphaUpdate(int pass);
 }

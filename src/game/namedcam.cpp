@@ -3,6 +3,7 @@
 // Written partly against raw field offsets (the camera record layout is in game/camrec.h). Names are
 // guesses apart from the strings.
 // Talks to: cammgr, camframe, phystask, loading, ground.
+#include "game/cammgr.h"
 #include "game/quat.h"
 #include "game/physics.h"
 #include <stdio.h>
@@ -41,7 +42,6 @@ struct NamedCam {
 
 // Camera definition reader (only the slot used here is named).
 extern "C" {
-void GetCameraPoseAndFov(int view_index, ValMatrix* pose, f32* fov);
 }
 
 // A timed camera transition slot (0x50).
@@ -80,7 +80,6 @@ int IsCameraModeAllowed(int mode) {
     return mode == 4 || mode == 5 || mode == 6 || mode == 9 || mode == 23;
 }
 
-extern "C" void GetCamPose(int slot, int type, ValMatrix* pose, f32* fov);
 extern "C" f32 GetCamTransitionProgress(int i);
 
 
@@ -242,7 +241,6 @@ void GetTipsCamera(ValMatrix* out, f32* fov);
 extern "C" {
 void UpdateCamMode(CamRec* c, u8* own, int idx);
 int IsArenaOver(void);
-CamRec* GetCameraRec(int slot);
 f32 GetCameraPitchOffset(int mode, f32 t);
 
 f32 gNamedCamPitch[4];  // smoothed pitch per slot
