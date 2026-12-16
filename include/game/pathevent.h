@@ -4,6 +4,7 @@
 #include "game/simplearray.h"
 
 struct PathEvent {
+    bool operator==(s32 key) const { return id == key; }
     s32 id;               // offset 0x0
     const char* bracket;  // offset 0x4
     s32 index;            // offset 0x8, the bracket's place in its path
@@ -14,17 +15,6 @@ struct PathEvent {
 };
 
 typedef SimpleArray<PathEvent> PathEventList;
-
-// Name unproven.
-inline int FindPathEvent(const PathEventList& list, const s32& id) {
-    for (int i = 0; i < list.count; i++) {
-        const PathEvent& e = list.data[i];
-        if (e.id == id) {
-            return i;
-        }
-    }
-    return -1;
-}
 
 extern "C" void BuildPathEventList(PathEventList* list);
 

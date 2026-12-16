@@ -49,7 +49,8 @@ struct SimpleArray {
         *p = v;
         return p;
     }
-    int Find(const T& v) const {
+    template <class K>
+    int Find(const K& v) const {
         for (int i = 0; i < count; i++) {
             if (data[i] == v) {
                 return i;

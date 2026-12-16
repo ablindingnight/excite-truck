@@ -364,7 +364,7 @@ void BuildPathEventList(PathEventList* list) {
             IBracket* b = p->Get(i);
             for (int j = 0; j < b->Count(); j++) {
                 IContest* c = b->Get(j);
-                int idx = FindPathEvent(*list, c->EventId());
+                int idx = list->Find(c->EventId());
                 if (idx == -1) {
                     PathEvent* e = list->Add();
                     e->id = c->EventId();

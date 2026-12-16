@@ -93,10 +93,10 @@ extern "C" {
 int CheckTrackUnlock(EventInfo* event, const char* track) {
     u32 ok = event->type == kEventExcite;
     if (ok) {
-        ok = FindPathEvent(*gEventUnlockList, event->id) != -1;
+        ok = gEventUnlockList->Find(event->id) != -1;
     }
     if (ok) {
-        ok = gEventUnlockList->data[FindPathEvent(*gEventUnlockList, event->id)].unlocked;
+        ok = gEventUnlockList->data[gEventUnlockList->Find(event->id)].unlocked;
     }
     return ok;
 }
@@ -561,7 +561,7 @@ inline void EvPicker::SetEnv(EvPairs** pairs, const char* env_) {
             ev = PairAtByte(*pairs, offset).ev;
             ents[count].track = ev->track;
             ents[count].eve = EveIndex(ev);
-            j = FindPathEvent(*gEventUnlockList, ev->id);
+            j = gEventUnlockList->Find(ev->id);
             if (gMultiEventTesting && j >= 0) {
                 ents[count].name = gEventUnlockList->data[j].bracket;
             } else {
@@ -601,7 +601,7 @@ int ProcessMultiplayerEventChoice(s32* track, s32* eve, s32* extra) {
         TrackInfo* t = GetTrack(*track);
         if (*eve >= 0 && *eve < t->events) {
             s32 id = FindTrackEvent(*track, *eve)->id;
-            if (FindPathEvent(list, id) >= 0) {
+            if (list.Find(id) >= 0) {
                 key = id;
             }
         }
@@ -722,7 +722,7 @@ int DisplayCourseSelectionMenu(s32* key, const char* sel, PathEventList* list) {
 int IsFirstLayout(void);
 
 int ChooseMultiplayerCourse(s32* key, const PathEventList* list) {
-    int i = FindPathEvent(*list, *key);
+    int i = list->Find(*key);
     const char* sel = i >= 0 ? list->data[i].track : 0;
     if (IsFirstLayout()) {
         gMultiCourseChosen = 0;
