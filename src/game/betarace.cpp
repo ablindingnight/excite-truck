@@ -72,7 +72,6 @@
 #include "game/gart.h"
 #include <revolution/MTX/vec.h>
 #include "game/nearzero.h"
-#define COLLSHAPE_BASE_DECL  // NOTE (legitimate source): betarace owns the root shape table (see game/collshape.h)
 #include "game/shapes.h"
 #include "game/math_types.h"
 #include "game/rvec.h"

@@ -17,10 +17,6 @@
 #include "game/phobconfig.h"
 #include <revolution/MTX/vec.h>
 #include <math.h>
-// MutPhob builds its shape through the inline constructors, so this unit emits the root shape table (weak, 0xC).
-// The linker keeps its bytes without the relocation: the 12 zero bytes behind __vt__7MutPhob (they are not three
-// pure slots; MutPhob is a concrete class with 19 slots). FACTS 2026-11-17 "zero blocks".
-#define COLLSHAPE_BASE_DECL
 #include "game/collshape.h"
 #include "game/rvec.h"
 #include "game/rmtx.h"

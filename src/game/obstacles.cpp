@@ -15,8 +15,6 @@
 #include "game/red.h"
 #include "game/units.h"
 #include <revolution/MTX/vec.h>
-#include "game/body.h"
-#include "game/collshape.h"
 #include "game/rvec.h"
 #include "game/corner.h"
 
@@ -53,13 +51,6 @@ class Obstacle;
 extern "C" void InitializeObstacleData(Obstacle* ob);
 
 namespace {
-
-// A visitor called for each obstacle in a linked chain.
-class VVisit {
-public:
-    virtual void Visit(Obstacle* o) = 0;
-};
-
 
 /* Class name unproven */
 // A rigid body with no network state: the packet slots report nothing.
@@ -116,9 +107,11 @@ public:
     s32 ropeIndex;      // offset 0x254
 };
 
-/* Class name unproven */
-// A visitor that hits the obstacles of a chain (an abstract step between VVisit and HitVisit).
-class HitVisitBase : public VVisit {};
+// A visitor called for each obstacle in a linked chain.
+class VVisit {
+public:
+    virtual void Visit(Obstacle* o) = 0;
+};
 
 /* Class name unproven */
 // Wakes each obstacle of a chain.
@@ -679,7 +672,7 @@ void VisitObstacleChain(Obstacle* ob, VVisit* visitor) {
 // Visitor handed to the linked obstacles when this one is hit hard.
 namespace {
 
-struct HitVisit : HitVisitBase {
+struct HitVisit : VVisit {
     HitVisit(const RVec3* velocity, const RVec3* at_, int force_, void* extra_) {
         v = *velocity;
         at = *at_;

@@ -38,9 +38,6 @@
 #include "game/sunelev.h"
 #include "game/halfblack.h"
 #include <math.h>
-// The track walls are built through the inline shape constructors, so this unit emits the root shape table (weak,
-// 0xC), as tree.cpp and mutphob.cpp do: the linker keeps its 12 zero bytes at the end of this unit's .data.
-#define COLLSHAPE_BASE_DECL
 #include <stddef.h>
 #include "game/carmodel.h"
 #include "game/racer.h"

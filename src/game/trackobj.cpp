@@ -26,8 +26,6 @@
 #include "game/gamedb.h"
 #include <revolution/MTX/vec.h>
 #include <math.h>
-// This unit retains the weak root shape table after StaticObject's table.
-#define COLLSHAPE_BASE_DECL
 #include "game/collshape.h"
 #include "game/rvec.h"
 #include "game/shapes.h"

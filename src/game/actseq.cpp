@@ -1051,20 +1051,6 @@ public:
 
 }  // namespace
 
-// A body whose surface can be changed (a driveable track object).
-class SurfBody {
-public:
-    virtual ValueNode* Desc(void);    // 0x08
-    virtual void vf0C(void);
-    virtual void vf10(void);
-    virtual void vf14(void);
-    virtual void vf18(void);
-    virtual void SetSurface(int s);   // 0x1C
-    virtual int Surface(void);        // 0x20
-    virtual int Mode(void);           // 0x24
-    virtual void SetMode(int m);      // 0x28
-};
-
 extern "C" {
 void AddCarListener(ISurfaceListener* l);
 void RemoveCarListener(ISurfaceListener* l);
@@ -1074,7 +1060,7 @@ void ForceLightning(void);  // lightning flash
 struct SurfEntry {
     SurfBody* obj;  // offset 0x0
     s32 surf;       // offset 0x4
-    s32 mode;       // offset 0x8
+    s32 event_id;   // offset 0x8
 };
 
 // PROVISIONAL: actual insertion context and saved-state address input ownership/API are inferred.
@@ -1082,7 +1068,7 @@ static inline void AppendSurfaceEntry(FixedSimpleArray<SurfEntry, 32>& entries, 
     SurfEntry* p = &entries.data[entries.count++];
     p->obj = body;
     p->surf = state->surf;
-    p->mode = state->mode;
+    p->event_id = state->event_id;
 }
 
 namespace {
@@ -1118,7 +1104,7 @@ public:
                     for (int i = 0; i < entries.count; i++) {
                         SurfEntry* entry = entries.At(i);
                         entry->obj->SetSurface(surftype);
-                        entry->obj->SetMode(entry->mode);
+                        entry->obj->SetEventId(entry->event_id);
                     }
                     phase = 1;
                 }
@@ -1126,7 +1112,7 @@ public:
                 for (int i = 0; i < entries.count; i++) {
                     SurfEntry* entry = entries.At(i);
                     entry->obj->SetSurface(entry->surf);
-                    entry->obj->SetMode(-1);
+                    entry->obj->SetEventId(-1);
                 }
                 state = 1;
             }
@@ -1136,7 +1122,7 @@ public:
     virtual void Stop(void) {
         state = 1;
         for (int i = 0; i < entries.count; i++) {
-            entries.data[i].obj->SetMode(-1);
+            entries.data[i].obj->SetEventId(-1);
         }
     }
     virtual void Added(SurfBody* body);
@@ -1166,12 +1152,12 @@ inline void SurfaceChange_ASE::Added(SurfBody* body) {
     if (!node) { return; }
     s32 group = node->GetInt("group_id", -1);
     if (group == groupId) {
-        // Only surf/mode are saved-state inputs; insertion supplies the body.
+        // Only surf and event_id are saved-state inputs; insertion supplies the body.
         SurfEntry entry;
-        entry.surf = body->Surface();
-        entry.mode = body->Mode();
+        entry.surf = body->GetSurface();
+        entry.event_id = body->GetEventId();
         AppendSurfaceEntry(entries, body, &entry);
-        body->SetMode(-1);
+        body->SetEventId(-1);
     }
 }
 

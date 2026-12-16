@@ -16,9 +16,6 @@
 #include "game/red2.h"
 #include <revolution/MTX/vec.h>
 #include <math.h>
-// NOTE (legitimate source): this unit owns CollShapeIface's table, so it switches the novtable macro off (see game/collshape.h).
-#define COLLSHAPE_IFACE_DECL
-#include "game/collshape.h"
 #include "game/rvec.h"
 #include "game/rigid.h"
 #include "game/shapes.h"
@@ -112,14 +109,13 @@ extern "C" {
 void DrawDebugSphere(u8* c, f32 r, u32 color);
 void ScaleAndDrawDebugFrame(const ValMatrix* m, f32 a, f32 b, f32 c, u32 color);
 int ReleaseResourceWithCallback(void* a, void (*fn)(void*, void*), void* b);
-void NotifyListenersObjectAdded(u8* p);
-void NotifyListenersObjectRemoved(u8* p);
+void NotifyListenersObjectAdded(SurfBody* p);
+void NotifyListenersObjectRemoved(SurfBody* p);
 int CollideSphereWithPoint(CollShape* shape, const RVec3* sphere_center, const RVec3* contact_point, u32 a, u32 b, f32 sphere_radius);
 int CollideSpheresAt(CollShape* shape, const RVec3* sphere_center, CollShape* other_shape, const RVec3* other_center, u32 a, u32 b, f32 sphere_radius, f32 other_radius);
 int CollideSphereCapsule(CollShape* shape, const RVec3* sphere_center, TubeShape* tube, f32 sphere_radius);
 void ResolveSphereGroundCollision(CollShape* shape, const RVec3* sphere_center, RVec3* slip, f32 sphere_radius);
 int IntersectRaySphere(const RVec3* from, const RVec3* dir, f32* t, RVec3* normal, const RVec3* sphere_center, f32 sphere_radius);
-// CollShape and its interface are declared in game/collshape.h.
 
 void NotifyStaticObjectRemoved(StaticCollObject* obj);
 void NotifyStaticObjectAdded(StaticCollObject* obj);
@@ -3446,8 +3442,7 @@ void SetStaticCollEnabled(StaticCollObject* obj, u32 enabled) {
     }
 }
 
-void StaticCollObject::vf0C(void) {
-    VE(this->vol)->v18("dyno", "unknown"); }
+const char* StaticCollObject::DynoName(void) { return node->GetString("dyno", "unknown"); }
 
 // Refreshes the attached volume and drops it (and the anchor) onto the ground.
 void DropAttachedVolumeToGround(StaticCollObject* obj) {
@@ -3472,21 +3467,21 @@ void DropAttachedVolumeToGround(StaticCollObject* obj) {
 }
 
 void NotifyStaticObjectAdded(StaticCollObject* obj) {
-    if (obj->vol) {
-        NotifyListenersObjectAdded((u8*)obj);
+    if (obj->node) {
+        NotifyListenersObjectAdded(obj);
     }
 }
 
 void NotifyStaticObjectRemoved(StaticCollObject* obj) {
-    if (obj->vol) {
-        NotifyListenersObjectRemoved((u8*)obj);
+    if (obj->node) {
+        NotifyListenersObjectRemoved(obj);
     }
 }
 
 void OnCarHitStaticObject(u8* p, const RVec3* contact_point, void* f, const RVec3* impulse) {
     if (((StaticCollObject*)p)->enabled) {
         HandleCarHitSObj((StaticCollObject*)p, contact_point, (CarBody*)f);
-        if (((StaticCollObject*)p)->vol) {
+        if (((StaticCollObject*)p)->node) {
             ProcessCarEvent(p, contact_point, f, impulse);
         }
     }
@@ -3494,7 +3489,7 @@ void OnCarHitStaticObject(u8* p, const RVec3* contact_point, void* f, const RVec
 
 StaticCollObject::StaticCollObject(u32 a, u32 b, CollShape* s, const ValMatrix* f, ValueNode* node) {
     id = a;
-    vol = (u8*)node;
+    this->node = node;
     event_id = b;
     shape = s;
     pose = *f;
@@ -3513,7 +3508,7 @@ StaticCollObject::StaticCollObject(bool swap, u8* vol) {
             SwapWord(&w[i]);
         }
     }
-    this->vol = 0;
+    node = 0;
     s32 tag = ((CollShape*)vol)->type;
     if (swap) {
         SwapWord(&tag);
@@ -3588,17 +3583,13 @@ int CollShape::IntersectRay(const RVec3*, const RVec3*, f32*, RVec3*) { return 0
 // Provisional original ownership: out-of-line destructors in retail function order.
 StaticCollObject::~StaticCollObject(void) {}
 
-u32 StaticCollObject::GetVolume(void) {
-    return (u32)this->vol; }
+ValueNode* StaticCollObject::Desc(void) { return node; }
 
-u8* StaticCollObject::GetPosition(void) {
-    return (u8*)&this->pose.pos; }
+RVec3* StaticCollObject::Position(void) { return (RVec3*)&pose.pos; }
 
-u8 StaticCollObject::IsEnabled(void) {
-    return this->enabled; }
+u8 StaticCollObject::IsEnabled(void) { return enabled; }
 
-void StaticCollObject::SetEnabled(u32 v) {
-    SetStaticCollEnabled(this, v); }
+void StaticCollObject::SetEnabled(u32 on) { SetStaticCollEnabled(this, on); }
 
 void StaticCollObject::SetSurface(int surface) {
     if (shape) {
@@ -3613,11 +3604,9 @@ s32 StaticCollObject::GetSurface(void) {
     return -1;
 }
 
-u32 StaticCollObject::vf24(void) {
-    return this->event_id; }
+u32 StaticCollObject::GetEventId(void) { return event_id; }
 
-void StaticCollObject::vf28(u32 v) {
-    this->event_id = v; }
+void StaticCollObject::SetEventId(u32 id) { event_id = id; }
 
 u8 gSpringCarLiftEnabled = 1;  // read by springcar.cpp; last object of .sdata
 

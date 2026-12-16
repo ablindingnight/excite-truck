@@ -4,6 +4,7 @@
 #include "game/common.h"
 #include "game/rvec.h"
 #include "game/rmtx.h"
+#include "game/body.h"
 #include "game/collshape.h"
 #include "game/maxf.h"
 
@@ -383,20 +384,20 @@ public:
 
 // A static world object with a collision volume (vtable 0x803336F8; built by the constructor at 0x801A4A8C, or from file data):
 // pose 0x04, its collision shape 0x3C (sol bounds and deletes it through it), the next object 0x44. Not a CollShape.
-// Declared last, as in sphcoll. Class and slot names unproven.
-class StaticCollObject {
+// Declared last, as in sphcoll. Class name unproven.
+class StaticCollObject : public SurfBody {
 public:
     StaticCollObject(bool swap, u8* vol);  // from file data; its volume is built in place at vol
     StaticCollObject(u32 a, u32 b, CollShape* s, const ValMatrix* f, ValueNode* c);  // trackobj's solid objects
-    virtual u32 GetVolume(void);
-    virtual void vf0C(void);
-    virtual u8* GetPosition(void);
+    virtual ValueNode* Desc(void);
+    virtual const char* DynoName(void);
+    virtual RVec3* Position(void);
     virtual u8 IsEnabled(void);
-    virtual void SetEnabled(u32 v);
-    virtual void SetSurface(int surface);  // sets the shape's surface (CollShape::SetSurface); actseq's SurfBody 0x1C
+    virtual void SetEnabled(u32 on);
+    virtual void SetSurface(int surface);
     virtual s32 GetSurface(void);
-    virtual u32 vf24(void);
-    virtual void vf28(u32 v);
+    virtual u32 GetEventId(void);
+    virtual void SetEventId(u32 id);
     virtual ~StaticCollObject(void);
     ValMatrix pose;     // offset 0x4
     s32 event_id;            // offset 0x34, the scripted event it starts when hit (soevent)
@@ -405,7 +406,7 @@ public:
     u8 enabled;                  // offset 0x40
     u8 pad41[0x44 - 0x41];
     StaticCollObject* next;  // offset 0x44
-    u8* vol;                 // offset 0x48: its volume, built in place
+    ValueNode* node;         // offset 0x48: its parameters (0: built from file data)
 };
 
 extern "C" {
