@@ -27,8 +27,8 @@ steers code generation, statements in an unnatural order, or an optimisation `#p
 function. Ordinary code that the original could have had (an unused function, a real helper, a project-wide
 compiler setting) is not a trick.
 
-**984** such sites have been found so far. As of 2026-12-16, **754 are fixed, 200 are open** and 30 were cleared after a second look.
-Of the open ones, 157 are tricks and 43 are suspected: mostly helpers used only once, with no proof either way. Seven more are
+**983** such sites have been found so far. As of 2026-12-16, **772 are fixed, 181 are open** and 30 were cleared after a second look.
+Of the open ones, 143 are tricks and 38 are suspected: mostly helpers used only once, with no proof either way. Seven more are
 approved for now but still artificial, and there are likely a few more that are not listed yet.
 
 The 30 cleared sites are not tricks: 23 are real functions (the shipped code, or a failed attempt to write it any ordinary way
@@ -45,7 +45,7 @@ Casts between our own look-alike vector and matrix types are counted separately:
 Fixing the open sites, without changing a single byte of the built game, is the remaining work.
 
 PC port: [Nice Crash](https://github.com/ablindingnight/nice-crash) builds this source as a native Windows game
-(you supply your own disc). Its latest release is [v0.4.8](https://github.com/ablindingnight/nice-crash/releases/tag/v0.4.8).
+(you supply your own disc). Its latest release is [v0.5.0](https://github.com/ablindingnight/nice-crash/releases/tag/v0.5.0).
 
 Names: about 1,460 functions that only had address names (`fn_XXXXXXXX`) were given descriptive names, proposed by
 a local model from each function's code and callers and then reviewed. Most names in the game code are our guesses,
