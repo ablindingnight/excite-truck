@@ -24,4 +24,20 @@ u32 EfxRandomMod(u32 n);
 }
 #endif
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+void DrawRaceGroundMarkings(int unused);
+void DrawTrackObjectEffects(int mode);
+int EfxRandomInt(int lo, int hi);
+void DrawAllEfx(int mode);
+void DrawEfxSystems(int unused);
+void EfxResetParticleTime(void);
+void EfxUpdateParticles(void);
+void FreeAllEfx(void);
+#ifdef __cplusplus
+}
+#endif
+
 #endif

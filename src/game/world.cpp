@@ -14,6 +14,7 @@
 #include "game/texture.h"
 #include "game/aidriver.h"
 #include "game/physics.h"
+#include "game/efxman.h"
 
 // Address-only name kept private until the function has a proven role.
 extern "C" void fn_80176BA8(void);
@@ -131,7 +132,6 @@ void LoadTimerEnd(const char* name);
 extern "C" {
 void SetSoundPlayerCount(int a);
 void SetSoundPlayerId(int i, int a);
-void DrawEfxSystems(int a);
 void DrawTrackObjects(void);
 void ReflectWaterForView(int view);
 void ResetCameraProjection(void);
@@ -165,7 +165,6 @@ void fn_8000D878(void);
 void fn_802C8218(int a);
 void FreeTerChunks(void);
 void ReleaseTrackGrafLists(void);
-void FreeAllEfx(void);
 void OnWorldEnd(void);
 void FreeFabricManagers(void);
 void ShutdownTrackObjects(void);
@@ -183,7 +182,6 @@ void EndRacingLines(void);
 void CamProjectionEnd(void);
 void EndHeightDeforms(void);
 WorldState* PhysicsGetStatePacked(void);
-void EfxResetParticleTime(void);
 void UpdateAllEfx(void);
 void UpdateTrackModels(void);
 void UpdateTrackAnimsAndSounds(void);
@@ -202,7 +200,6 @@ void DrawWeatherEffects(void);
 void fn_802DB2A4(void);
 void DrawGlare(void);
 void DisableFog(void);
-void EfxUpdateParticles(void);
 void DrawSkyAndTrack(const ValMatrix* cam, int a);
 void fn_80203EC0(void);
 void DrawOneSidedAnimObjects(void);
@@ -211,7 +208,6 @@ void DrawWorldTrees(void);
 void DrawGroundPlacers(void);
 void DrawEnvMapDebug(void);
 void EndEnvironmentMapCapture(void);
-void DrawAllEfx(int a);
 void ResetShadowVolumes(void);
 void ResetSmoke(void);
 void ResetAllEfx(void);

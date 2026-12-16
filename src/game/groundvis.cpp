@@ -32,6 +32,7 @@
 #include <revolution/MTX.h>
 #include "game/rvec.h"
 #include <math.h>
+#include "game/efxman.h"
 // Cell size in world units: retail's first .sdata2 entry. A whole number, so MWCC keeps the load.
 const f32 gGroundCellSize = 2;
 
@@ -61,8 +62,6 @@ ValMatrix* GetViewCamera(s32 a);
 void DrawStaticObList(void);
 void DrawOneSidedStaticObjects(void);
 void DrawTerChunks(void);
-void DrawTrackObjectEffects(int a);
-void DrawRaceGroundMarkings(int a);
 void DrawShadowVolumePass(int a);
 void InitGmat(void);
 void FreeGroundMaterials(void);

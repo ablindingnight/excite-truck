@@ -21,6 +21,7 @@
 #include "game/mathutil.h"
 #include <math.h>
 #include "game/groundvis.h"
+#include "game/efxman.h"
 
 class MList;  // mlist.cpp: the batched render lists
 
@@ -85,8 +86,6 @@ int IsFixedNearFar(void);
 void DrawStaticObList(void);
 void DrawShadowVolumePass(int a);
 void DrawManualFabric(void);
-void DrawRaceGroundMarkings(int a);
-void DrawTrackObjectEffects(int a);
 
 void LoadGroundTrees(void);
 void DrawGroundSky(void);
