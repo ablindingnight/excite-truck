@@ -1,3 +1,4 @@
+#include "game/ring.h"
 #include "game/amaster.h"
 #include "game/mem.h"
 #include "game/physics.h"
@@ -70,11 +71,8 @@ struct ArtXform;  // artanim.cpp
 
 extern "C" {
 void* CreateShadowEntry(void* node, const ValMatrix* object_frame);
-void InitRings(void);
-int ActivateRingSetByName(const char* name);  // activate ring set
-void FindAndDisableRingSet(const char* name);  // deactivate ring set
-void ResetRingSystem(void);
-void ShutdownRings(void);
+  // activate ring set
+  // deactivate ring set
 void ResetTrackMapMarker(s32 h);
 void SetXLItemOn(void* obj, u8 on);
 }
@@ -87,7 +85,6 @@ extern "C" {
 
 // Respawn, CarPlace: game/respawn.h.
 extern "C" {
-void UpdateRingSet(void);
 }  // extern "C"
 extern "C" {
 void TeleportCarToTrack(int car_index);
@@ -107,15 +104,11 @@ extern "C" {
 f32 GetTimeToGreenFlag(void);
 }  // extern "C"
 extern "C" {
-int CountPlayerRingEffects(int player);
-int CountRingsPassedByPlayer(const char* name, int player);
-s32 CountRingsNamed(const char* name);
 
 }
 
 static inline f32 Time(void);
 
-extern "C" V2 FindRingPosition(const char* name, int n);
 extern "C" int AddTrackMapIcon(const V2* pos, gArtSet* art, int part);
 extern "C" void PlaceCarAtTeleport(CarPlace* placement, struct ObjTeleport* teleport);
 

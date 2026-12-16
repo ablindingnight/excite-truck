@@ -11,6 +11,7 @@
 // and its listener bases' vtables, with their literals pooled behind those vtables (the original
 // .data layout). Inline callees defined after their caller are called, not inlined, in the original
 // (LoadOverlays -> Setup, Load -> Pickup ctor, DrawEffects -> Draw); those callers are compiled without inlining.
+#include "game/ring.h"
 #include "game/amaster.h"
 #include "game/race.h"
 #include "game/mem.h"
@@ -2066,7 +2067,6 @@ void BetaCar::Finish(const RaceCarRec* race_car) {
 extern "C" {
 void AddPhysicsListener(IRaceListener* l);
 void fn_80167834(void);
-void InitRings(void);
 }
 
 BetaMaster* gBetaMaster;
@@ -2201,7 +2201,6 @@ f32 CalculateTimeLimit(int event, int difficulty) {
 extern "C" {
 void RemovePhysicsListener(IRaceListener* l);
 void fn_80167838(void);
-void ShutdownRings(void);
 }
 
 inline BetaMaster::~BetaMaster(void) {
@@ -2696,7 +2695,6 @@ extern "C" {
 void fn_8016783C(void);
 void DisablePickupGroups(int a);
 void ResetPickups(void);
-void ResetRingSystem(void);
 }
 
 inline void BetaMaster::Reset(void) {
@@ -2727,7 +2725,6 @@ void UpdatePickups(void);
 int IsCarFinished(int id);
 void EnablePickupGroups(int a);
 void fn_80167840(RaceCarRec* rc);
-s32 CountPlayerRingEffects(int id);
 void CheckTurtleEnabled(f32 left);
 }
 
@@ -2923,7 +2920,6 @@ inline void BetaMaster::Update(void) {
 
 extern "C" {
 void fn_80167844(void);
-void UpdateRingSet(void);
 }
 
 inline int BetaMaster::GetOverlayFlags(int p) {

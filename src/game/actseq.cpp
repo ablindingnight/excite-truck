@@ -1,3 +1,4 @@
+#include "game/ring.h"
 #include "game/bound.h"
 // Action sequences (0x801D4734-0x801D8FF8): scripted track events from actseq.val (and the event's own
 // action_sequence_file). A sequence holds up to 64 events (obstacles, camera shakes, track effects,
@@ -623,8 +624,8 @@ int IsCarInBound(CarBody* car, Bound* bound);  // car inside bound
 }
 
 extern "C" {
-int ActivateRingSetByName(const char* name);  // switch a ring set on
-void FindAndDisableRingSet(const char* name);  // switch a ring set off
+  // switch a ring set on
+  // switch a ring set off
 }
 
 extern "C" {
