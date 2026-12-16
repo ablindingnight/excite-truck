@@ -116,13 +116,9 @@ extern "C" {
 s32 GetActiveWidgetWindow(void);
 
 
-// Whether a record row shows its car icon. MWCC: an enum-typed local that holds a constant is not propagated
-// by the front end, so it stays a variable and the back end gives it its own `li` (literals share one register:
-// FACTS 2026-11-17 G5 run 3). Retail loads a fresh zero for the five stores below. Names unproven.
 
 // The event records screen ("ep_records.lyt"): the five best scores of one event and difficulty with
 // their grades, times and cars, the event's best time and its location.
-// PROVISIONAL: helper/type names and original ownership of the score-row bounded-copy terminator are unproven.
 
 void ShowEventRecordsMenu(int event, int difficulty) {
     CarIconTable::Acquire();
