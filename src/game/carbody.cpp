@@ -157,13 +157,11 @@ void ReleaseCarMesh(CarMesh* p);
 f32 GetDriveBoostScale(void);
 void DrawPSysSticks(PSys* sys, const ValMatrix* frame);
 void UpdateFlappingParts(CarBody* car);
-void CreateCarElemMgr(void);
 int GetPostRaceMode(void);
 void AllocMassLists(int n);
 void RegisterCarBodyTunables(void);
 void CarDamageBegin(void);
 void SaveDamageState(CarBody* car, CarState* q);
-void CreateCarGearMgr(void);
 }
 
 CarBody* gCarBodies[8];             // the live car bodies (aicar and betarace read them too)

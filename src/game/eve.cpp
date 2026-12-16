@@ -21,7 +21,6 @@
 
 extern "C" {
 void qsort(void* base, size_t num, size_t size, int (*cmp)(const void*, const void*));
-s32 GetCarClassIdByName(const char* car_class);
 void ClearStringList(char* buf, int size);
 void AppendStringToList(char* buf, int size, const char* s);
 }

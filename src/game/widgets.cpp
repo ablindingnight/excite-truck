@@ -157,7 +157,7 @@ void ClampBoundsToRegion(ObservedClipPrefix* self,int left,int top,int right,int
 
 extern "C" {
 
-int sprintf(char*,const char*,...);void ReplacePeriodsWithSeparator(char*);
+int sprintf(char*,const char*,...);
 void UpdateNumericDisplay(IntNumeric*);
 void UpdateNumericDisplay(IntNumeric* self);
 }
@@ -453,7 +453,7 @@ struct FormattedChoiceDescriptor {int unknown0,font,x,y,kind,width,height;float 
 
 
 extern "C" {
-int RandomIntInRange(int,int,int);const char* GetLocalizedString(const char*);
+int RandomIntInRange(int,int,int);
 }
 
 

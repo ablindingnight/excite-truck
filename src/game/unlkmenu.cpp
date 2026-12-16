@@ -25,7 +25,6 @@
 extern "C" {
 int UIDoMappedDialog(MenuDesc* desc, int x, int y, int a);
 int RepGetRating(void);                   // reputation rating
-const char* GetCarClassNameById(s32 id);
 
 }
 

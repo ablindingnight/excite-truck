@@ -59,4 +59,14 @@ extern s32 gCarElemCount;
 struct CarElem;
 extern CarElem* gCarElems;
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+void CreateCarElemMgr(void);
+
+#ifdef __cplusplus
+}
+#endif
+
 #endif
