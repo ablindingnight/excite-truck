@@ -2,6 +2,7 @@
 // as up to four soft-edged quads (one per screen quadrant or half) at growing scales over five passes
 // to make the bloom/glare streaks. Names are guesses apart from the strings.
 // Talks to: gx, tevbink (texture environment setup).
+#include "game/tev.h"
 #include "game/mem.h"
 #include "game/common.h"
 #include "revolution/MTX.h"
@@ -20,8 +21,6 @@
 
 extern "C" {
 GXRenderModeObj* GetGxRenderMode(void);
-void SetupTextureStage0(void);
-void EndGlareTev(void);
 }
 
 

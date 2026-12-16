@@ -4,6 +4,7 @@
 // (a CPU texel fetch from the 512x512 RGBA8 layer or a per-model texture matrix) and the indirect
 // ripple pass. Names are guesses apart from the strings.
 // Talks to: gx, tevbink, texture, drsurf, gmat.
+#include "game/tev.h"
 #include "game/drtex.h"
 #include "game/common.h"
 #include "game/gndtex.h"
@@ -34,18 +35,7 @@
 extern "C" {
 struct ColVtx;
 void DrawColVtxTriangles(ColVtx* verts, int unused, u16* idx, int n);
-void SetupTextureGeneration(void);
-void SetupGroundLayersTev(void);
-void ResetTevSwapModes(void);
-void SetupOceanTev(void);
-void EndOceanTev(void);
 void InvertCameraMatrix(void);
-void SetupGroundBatchAlphaTev(void);
-void SetupGroundBatchTev(void);
-void SetupGroundCpuLitAlphaTev(void);
-void SetupTextureStage(void);
-void SetupGroundAlphaTev(void);
-void SetupGroundTev(void);
 void LoadGxPositionMatrix(const void* xf, int i);
 void LoadGxPosMtx0(const void* xf);
 void LoadTextureMatrix(int i, f32 m[2][4]);

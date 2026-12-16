@@ -4,6 +4,7 @@
 // texture-environment presets, region screenshots, visibility (z peek) tests and a couple of debug
 // helpers. Names are guesses apart from the strings.
 // Talks to: kernel, drsurf, drtex, tevbink, discerr; called by mrender and vidsetup.
+#include "game/tev.h"
 #include "game/drtex.h"
 #include "game/homebtn.h"
 #include "game/vidsetup.h"
@@ -83,20 +84,6 @@ void FreeRomFont(void);
 void RenderLoadingScreen(void);
 void InitializeBlurTexture(void);
 void ClearBlurTexture(void);
-void SetupTevSwapModes(void);
-void ConfigureTextureStage0(void);
-void ResetTevSwap0(void);
-void SetupTevEnvMapModulation(void);
-void ResetTevEnvMapModulation(void);
-void SetupTevEnvA(void);
-void ResetTevSwap01(void);
-void SetupTextureAndTevStages(void);
-void ResetTevSwapTableAndIndirect(void);
-void SetupTevNormalTexGen(void);
-void ConfigureRenderPipeline(void);
-void ResetTevSwap012AndIndirect(void);
-void ConfigureTextureAndTevStages(void);
-void ResetTevSwapAndIndirect(void);
 void SetupCameraOrientation(void* out, const V3* a, const V3* b);
 
 extern GXRenderModeObj GXNtsc480IntDf;
