@@ -2376,13 +2376,7 @@ inline void FinishAnimation::Setup(void) {
     transitionSnd = CreateSound2D("pr_transition.sfx", 1);
 }
 
-// A tuning table entry lookup (arenabnd.cpp).
-struct TableRef {
-    TableRef(const char* what, const char* name);
-    ~TableRef(void);
-    ValueNode* node;  // offset 0x0
-    u8 pad4[4];       // the stack frame below gives the object 8 bytes (arenabnd.cpp uses only node)
-};
+#include "game/tableref.h"
 
 class Trigger;
 
