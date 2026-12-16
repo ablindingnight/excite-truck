@@ -195,7 +195,6 @@ static inline int AnyBoundHit(BoundSet* s, f32 x, f32 y) {
 }
 
 int IsPointInBoundSet(BoundSet* s, f32 x, f32 y) {
-    int i;
     return AnyBoundHit(s, x, y);
 }
 
