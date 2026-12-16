@@ -6,6 +6,7 @@
 // mass lists and the rigid-body integrator, then applies drag, boost and air control; the player's truck
 // (type tag PCAR) gets its own steering response and speed limiting.
 // Talks to: rigid, masslist, unk_801BD620 (integrator), aicar, cardmg, sphcoll, carsnd, playcar.
+#include "game/sphcoll.h"
 #include "game/amaster.h"
 #include "game/driver.h"
 #include "game/cammgr.h"
@@ -94,7 +95,6 @@ struct RPacket;
 
 extern "C" {
 void ResetCarBody(CarBody* car);
-void ScaleSphereGroup(CollShape* group, f32 s);
 CarMesh* LoadCarMesh(const char* name);
 }
 
@@ -596,7 +596,7 @@ void BuildCarBodyCollision(CarBody* car, CarDesc* desc) {
         maxZ -= In(30.0f);
     }
     car->front_extent_z = maxZ;
-    CollShape* shape = new ("car-volume") SphereGroup(&car->mtx, car);
+    SphereGroup* shape = new ("car-volume") SphereGroup(&car->mtx, car);
     car->body_shape = shape;
     f32 zRear = maxZ - 0.45000002f;
     f32 yMid = 0.45000002f + minY;

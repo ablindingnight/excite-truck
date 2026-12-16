@@ -2,6 +2,7 @@
 // static and dynamic obstacle rigid bodies, the extents/plane/polyvol/pmshvol readers and the
 // fence-pole binding ("fencepole: binding to %p"). Some names are descriptive.
 // Talks to: rigid, corners, sphcoll, carlisten, pathman, model.
+#include "game/sphcoll.h"
 #include "game/carlisten.h"
 #include "game/mem.h"
 #include "game/physics.h"
@@ -105,7 +106,7 @@ public:
     virtual void Update(void);
     virtual void FillDrawState(u8* buf);
     FencePole* prev;    // offset 0x23C
-    u32 ragdoll_shape;           // offset 0x240
+    RagdollShape* ragdoll_shape;           // offset 0x240
     RVec3 anchor;       // offset 0x244
     s32 index;          // offset 0x250
     s32 ropeIndex;      // offset 0x254
@@ -854,7 +855,6 @@ void CreateObstacleParticles(void) {
 
 
 extern "C" {
-void SetRagdollShapeParams(u8* ragdoll, f32 r, u32 a, u32 b);
 
 // Once the last fence pole of the course has registered, builds the rope cloth that joins them: one particle
 // pinned at each pole top, four free particles strung between neighbouring bound poles (slack sticks), and the
@@ -877,7 +877,7 @@ void FencePole::Reset(void) {
             if (o->prev) {
                 f32 r = 0.5f + 1.1f * PSVECDistance(&o->restPose.pos, &o->prev->restPose.pos);
                 if (o->ragdoll_shape) {
-                    SetRagdollShapeParams((u8*)o->ragdoll_shape, r, nv, nv + 5);
+                    SetRagdollShapeParams(o->ragdoll_shape, r, nv, nv + 5);
                 }
                 ValVec3 b;
                 ToWorld(&b, &o->prev->restPose, &o->prev->anchor);

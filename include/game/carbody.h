@@ -17,6 +17,7 @@
 
 struct DeityBlob;  // deity.h: the car's AI/race controller interface (CarBody::src; DeityCar implements it)
 struct CarStateBlock;  // carstate.cpp: saved per-vehicle damage state
+class SphereGroup;
 struct CarLayout;
 struct CarMesh;  // carmesh.h
 
@@ -186,7 +187,7 @@ public:
     s32 index;                   // offset 0x1EC
     s32 car_type;                    // offset 0x1F0
     CbIdent ident;               // offset 0x1F4
-    CollShape* body_shape;             // offset 0x268
+    SphereGroup* body_shape;             // offset 0x268
     CarLayout* layout;           // offset 0x26C (carlayout.cpp; cardmg walks its deformable points)
     DeityBlob* src;              // offset 0x270
     Respawn block;               // offset 0x274: where the car starts

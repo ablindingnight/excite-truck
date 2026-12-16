@@ -6,6 +6,7 @@
 // Types include PCAR, ACAR, TRLR, STAT, BALL and OBST. UpdatePhysicsTick is the tick; PackPhysicsState
 // builds the state packet each frame; AppendPhysEvent queues events for the world.
 // Talks to: physics, carbody, deity, physcol, cammgr, physreplay, weather, interlude, amaster.
+#include "game/sphcoll.h"
 #include "game/cscript.h"
 #include "game/amaster.h"
 #include "game/aidriver.h"
@@ -100,7 +101,6 @@ void SeedRandomGenerator(int a, s32 b, s32 c);
 void ResetPhysReplay(void);
 void InitPhobList(void);
 void InitializeCollisionSoundManager(void);
-void LoadTrackMesh(void);
 void InitializeTireList(void);
 void fn_801B06C8(void);
 void InitializeAlarmEvents(void);
@@ -152,7 +152,6 @@ void FreeRaceMusic(void);
 void FreeGarageTweak(void);
 void FreeDamageInfo(void);
 void FreeAlarmEvents(void);
-void UnloadTrackMesh(void);
 void UninstallCollisionSoundHandlers(void);
 void FreePhobList(void);
 void FreePhysReplay(void);

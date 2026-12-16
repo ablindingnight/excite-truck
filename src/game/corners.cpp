@@ -2,6 +2,7 @@
 // the ground with spring/friction impulses, allocated from a pooled free store. Names are
 // guesses apart from the messages.
 // Allocation tag "corner-alloc". Talks to: rigid, ground, sphcoll.
+#include "game/sphcoll.h"
 #include "game/ground.h"
 #include "game/mem.h"
 #include "game/physics.h"
@@ -22,7 +23,7 @@
 
 extern "C" {
   // ground contact under a point
-f32 CalculateContactImpulse(const RVec3* pos, const RVec3* vel, const RMat33* invI, const RVec3* at, const RVec3* n, f32 mass, f32 e);  // contact impulse
+  // contact impulse
 }
 
 

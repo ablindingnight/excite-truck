@@ -4,6 +4,7 @@
 // are guesses apart from the strings.
 // Also boxes and meshes; the collide dispatch produces contacts and friction impulses.
 // Talks to: pmesh, rigid, collvol, carlisten, masslist, ground, dbgdraw.
+#include "game/sphcoll.h"
 #include "game/carlisten.h"
 #include "game/mem.h"
 #include "game/common.h"
@@ -70,7 +71,7 @@ void HandleCarHitSObj(StaticCollObject* obj, const RVec3* pos, CarBody* car);
 
 
 extern s32 gPhysicsFrame;
-extern "C" void SetRagdollShapeParams(RagdollShape* ragdoll, f32 r, u32 a, u32 b);
+
 
 extern "C" {
 void DrawDebugSphere(u8* c, f32 r, u32 color);
@@ -82,10 +83,10 @@ int CollideSphereCapsule(CollShape* shape, const RVec3* sphere_center, TubeShape
 void ResolveSphereGroundCollision(CollShape* shape, const RVec3* sphere_center, RVec3* slip, f32 sphere_radius);
 int IntersectRaySphere(const RVec3* from, const RVec3* dir, f32* t, RVec3* normal, const RVec3* sphere_center, f32 sphere_radius);
 
-void NotifyStaticObjectRemoved(StaticCollObject* obj);
+
 void NotifyStaticObjectAdded(StaticCollObject* obj);
 void NotifySolGroupRemoved(void* resource, void* user);
-void SetStaticCollEnabled(StaticCollObject* obj, u32 enabled);
+
 }
 
 
@@ -553,7 +554,7 @@ void DispatchSphereContact(CollShape* shape, CollShape* other_shape, const RVec3
     }
 }
 
-f32 CalculateContactImpulse(const RVec3* com, const RVec3* contact_velocity, const Mat3* iinv, const RVec3* contact_point, const RVec3* normal, f32 mass, f32 restitution);
+
 void ProcessCollisionResponse(CollShape* a, CollShape* b, const PlainRVec3& at, const PlainRVec3& f, const PlainRVec3& n, int surface);  // collision sound
 
 // Sphere (c, r) of p against the point at: a spring push along the normal, then friction from the body.

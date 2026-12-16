@@ -4,6 +4,7 @@
 // mutable physics objects ("chunk%d", see mutphob) thrown off the object. Names are guesses apart
 // from the strings.
 // Talks to: mutphob, sphcoll, model, random, eve.
+#include "game/sphcoll.h"
 #include "game/physics.h"
 #include <string.h>
 #include "game/common.h"
@@ -31,7 +32,6 @@ int GetRacerCount(void);  // racer count
 }
 
 extern "C" {
-void SetStaticCollEnabled(StaticCollObject* obj, u32 enabled);
 void LoadPhobConfig(PhobConfig* config, ValueNode* node);
 void LoadPhobConfigByName(PhobConfig* config, const char* name);
 MutPhob* SpawnMutPhob(int model, int mask, const ValMatrix* xf, const RVec3* offset, const PhobConfig* config, StaticCollObject* src);

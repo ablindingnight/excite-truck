@@ -4,6 +4,7 @@
 // back to a slow test of every object for near-horizontal rays. Names are guesses apart from the
 // message and the file name.
 // CollidePhobs runs from phystask's tick. Talks to: phoblist, sphcoll, phystask, aiobst.
+#include "game/sphcoll.h"
 #include "game/physics.h"
 #include "game/common.h"
 #include "game/log.h"
@@ -32,11 +33,8 @@ struct RayQuery {
 
 extern "C" {
 void FindCellNeighbors(PhobCell** out, int* n, const RVec3* pos);
-SolGroup* LoadSolFile(const char* name);
-void NotifySolGroupAdded(SolGroup* group);
-void EnableAllStaticColl(SolGroup* group);
 void InitAiObstacles(SolGroup** groups, int n);
-int RaycastTrackMesh(const RVec3* from, const RVec3* dir, f32* t, RVec3* normal, s32* surf);  // terrain
+  // terrain
 }
 
 u8 gTrackCollisionActive;      // collision active

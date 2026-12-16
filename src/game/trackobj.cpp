@@ -4,6 +4,8 @@
 // object lists with their collision volumes, animated and sound objects, and drawing. Names are
 // guesses apart from the strings.
 // Talks to: world, animobj, animstream, model, sphcoll, event, carmodel, base64.
+#include "game/sphcoll.h"
+#include "game/solgroup.h"
 #include "game/terrpick.h"
 #include "game/event.h"
 #include "game/mem.h"
@@ -178,12 +180,7 @@ struct SolBuilder {
     StaticCollObject* head;  // offset 0x0
 };
 
-struct SolFile {
-    s32 count;          // offset 0x0
-    StaticCollObject** ents;    // offset 0x4
-    u8 pad8[0x14 - 0x8];
-    void (*done)(void*);  // offset 0x14
-};
+;
 
 struct AnimSlot;
 
@@ -368,7 +365,6 @@ void mrDrawFinalPriority(void);
 PVec* GetLightDirection(void);
 void* BuildStaticCollisionTable(SolBuilder* b);
 void PhysTaskSetSolGroup(void*);
-SolFile* LoadSolFile(const char* name);
 void AddStaticShadow(const char* model, const ValMatrix* f, u32 mask, f32 extend, f32 cutoff);
 void RegisterShadowCaster(AnimObj* caster);
 void SpawnBigRing(const PlacedObj* o, f32 a);
@@ -1316,20 +1312,20 @@ void FinishTrackObjects(void) {
 }
 
 void LoadTrackObjectVolumes(void) {
-    SolFile* sol_file = LoadSolFile("track.sol");
+    SolGroup* sol_file = LoadSolFile("track.sol");
     StaticOb* object;
     if (sol_file) {
         for (int i = 0; i < gStaticObjectCount; i++) {
             StaticOb* static_object = gSortedStaticObjects[i];
             for (int j = 0; j < sol_file->count; j++) {
-                StaticCollObject* obj = sol_file->ents[j];
+                StaticCollObject* obj = sol_file->items[j];
                 if ((s32)obj->id == static_object->id) {
                     static_object->vol = &obj->pose;
                     break;
                 }
             }
         }
-        sol_file->done(sol_file);
+        sol_file->release(sol_file);
     }
     fn_80204050();
     for (object = gStaticObList; object; object = object->next) {

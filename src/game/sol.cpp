@@ -4,6 +4,7 @@
 // - that the collision code walks. Touching box ends are flagged first so joined boxes collide smoothly.
 // Names are guesses apart from the strings.
 // Talks to: sphcoll; used by obstacles.
+#include "game/sphcoll.h"
 #include <string.h>
 #include "game/common.h"
 #include "game/mem.h"
@@ -14,7 +15,6 @@
 
 
 
-extern "C" void NotifyStaticObjectRemoved(StaticCollObject* obj);
 
 // An object in a quadtree cell (0xC).
 struct SolEntry {
