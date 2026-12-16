@@ -4,6 +4,7 @@
 // resources. Little-endian headers are byte-swapped on load. Names are guesses.
 // QueueResourceSet loads in the background (AsyncSetQueue task), WaitForResourceSet blocks,
 // ReleaseResourceSet frees. Talks to: file, strmfile, crc, bg, kernel; used by every loader.
+#include "game/bg.h"
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
@@ -39,8 +40,6 @@ void ExitWithCallbacks(int exit_code);
 
 
 extern "C" {
-void RegisterBgTaskObject(BgObject* obj, const char* name);
-void RemoveBgObject(BgObject* obj);
 }
 
 struct ResEntry;

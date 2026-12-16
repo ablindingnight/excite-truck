@@ -3,6 +3,7 @@
 // car, and all faded out while loading or after the race. Names are guesses apart from the keys and
 // messages.
 // The fade runs as the "engsnd" background task. Talks to: sound, bg, loading.
+#include "game/bg.h"
 #include "game/amaster.h"
 #include "game/mem.h"
 #include <string.h>
@@ -20,9 +21,6 @@
 #include "game/mathutil.h"
 
 extern "C" {
-void RegisterBackgroundTask(void (*fn)(void), const char* name);
-void RemoveBackgroundFunction(void (*fn)(void));
-   // race over
 }
 
 

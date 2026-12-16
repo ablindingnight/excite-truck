@@ -4,6 +4,7 @@
 // blocking with a timeout where the caller needs a result. Names are guesses apart from the strings.
 // The state machine is polled by the "memcard" background task.
 // Talks to: mcsys (format), kernel, bg, locale, res.
+#include "game/bg.h"
 #include <string.h>
 #include "game/common.h"
 #include "game/mcdialog.h"
@@ -23,8 +24,6 @@
 
 extern "C" {
 
-void RegisterBackgroundTask(void (*cb)(void), const char* name);
-void RemoveBackgroundFunction(void (*cb)(void));
 void ResetMemCardChunks(void);
 void MemCardSystemEndOperation(void);
 void WaitForResourceSet(const char* name);

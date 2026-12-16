@@ -2,6 +2,7 @@
 // turns button presses and stick directions into key events through two key maps, with key repeat.
 // Names are guesses.
 // Talks to: rjoy (Wii Remote), keybd (key queue), bg.
+#include "game/bg.h"
 #include "game/keybd.h"
 #include <string.h>
 #include "game/common.h"
@@ -35,8 +36,6 @@ void GetRemoteStatus(JoyStatus* status, int chan);
 void InitializeWiiControllers(void);
 void ShutdownWpadControllers(void);
 void InitJoyButtonMap(s32* button_map);
-void RegisterBackgroundTask(void (*fn)(void), const char* name);
-void RemoveBackgroundFunction(void (*fn)(void));
 }
 
 JoyPad gJoyPads[4];

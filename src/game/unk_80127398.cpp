@@ -2,6 +2,7 @@
 // initializer of their queue. Compiled with the game flags (-proc generic); split from unk_80116BD4, whose
 // Bink code is built for gekko scheduling. fn_801274C0 imported verbatim from the upstream project
 // (github.com/orangedude27/excite-truck, CC0; file src/auto/text_801274C0_.c). Unit name is provisional.
+#include "game/bg.h"
 #include "game/homebtn.h"
 #include "game/common.h"
 #include "game/unk_80127398.h"
@@ -10,8 +11,6 @@
 
 extern "C" {
 
-extern void UpdateBackgroundTasksNow(void);
-extern void UpdateBackgroundTasksIfDue(void);
 extern void PlatExitProcess(s32);
 #include "game/callbacklist.h"
 

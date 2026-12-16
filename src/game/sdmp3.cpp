@@ -4,6 +4,7 @@
 // rate or channel count changes. Built-in tracks can also be played from 'MMP3' resources. Names are
 // guesses apart from the strings.
 // Custom soundtracks; runs as the "mp3" background task. Talks to: spu, kernel, bg, res.
+#include "game/bg.h"
 #include "game/mem.h"
 #include "game/common.h"
 #include "game/kernel.h"
@@ -47,8 +48,6 @@ void SetSpuVoicePan(void* voice, f32 pan);
 void SetSpuVoiceDepth(void* voice, f32 depth);
 void SetSpuVoicePitch(void* voice, f32 pitch);
 
-void RegisterBackgroundTask(void (*fn)(void), const char* name);
-void RemoveBackgroundFunction(void (*fn)(void));
 void* ResourceGet(const char* name, u32 type, u32* version, u32* size, int flags, u8* swapped);
 }
 

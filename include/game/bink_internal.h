@@ -6,6 +6,7 @@
 // CC0; file src/auto/text_801166C8_.c), where its functions match exactly. Unit name is provisional.
 // CLEANUP: automated-decompiler source with raw offsets and placeholder types; rewrite with real types
 // before the PC port. Tricks are tagged MATCHING-AID.
+#include "game/bg.h"
 #include "game/homebtn.h"
 #include <string.h>
 #include <types.h>
@@ -387,8 +388,6 @@ extern void *gRadUserMalloc;
 extern void *gRadUserFree;
 extern void ***gPushedSlots;
 extern u32 *gPushedSizes;
-extern void UpdateBackgroundTasksNow(void);
-extern void UpdateBackgroundTasksIfDue(void);
 extern s32 BinkFileIdle(DVDFileInfo *);
 extern s32 OSDisableInterrupts(void);
 extern s32 OSEnableInterrupts(void);

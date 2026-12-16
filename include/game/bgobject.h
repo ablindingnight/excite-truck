@@ -1,5 +1,6 @@
 #ifndef GAME_BGOBJECT_H
 #define GAME_BGOBJECT_H
+#include "game/bg.h"
 
 #include "game/common.h"
 
@@ -13,8 +14,8 @@ public:
 };
 
 extern "C" {
-void RegisterBgTaskObject(BgObject* obj, const char* name);  // add
-void RemoveBgObject(BgObject* obj);                    // remove
+  // add
+                    // remove
 }
 
 #endif

@@ -2,6 +2,7 @@
 // build; what remains resets the per-frame counters, keeps the running time total and dumps the trace
 // list on shutdown. Names are guesses.
 // ProfUpdate is a background task. Talks to: kernel, bg.
+#include "game/bg.h"
 #include <string.h>
 #include "game/common.h"
 #include "game/kernel.h"
@@ -54,8 +55,6 @@ struct ProfTrace {
 };
 
 extern "C" {
-void RegisterBackgroundTask(void (*fn)(void), const char* name);
-void RemoveBackgroundFunction(void (*fn)(void));
 }
 
 ProfSlot gProfSlots[16];
