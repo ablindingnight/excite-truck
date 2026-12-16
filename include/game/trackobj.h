@@ -1,6 +1,8 @@
 #ifndef GAME_TRACKOBJ_H
 #define GAME_TRACKOBJ_H
 
+struct RaceSetup;
+
 #include "game/common.h"
 
 class CollShape;
@@ -24,5 +26,14 @@ extern "C" void SetAnimationLoopMode(AnimInst* a, int loop);
 extern "C" void LoadAnimationFrameData(AnimInst* a, f32 dt);
 
 extern "C" int IsAnimInstFinished(AnimInst* a);
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+void EnsureTrackObjectsLoaded(RaceSetup*);
+void InitTrackObjects(RaceSetup* race);
+#ifdef __cplusplus
+}
+#endif
 
 #endif

@@ -1,6 +1,8 @@
 // Terrain picking (0x80203FE0-0x80204330): a set of stub hooks, plus the screen-to-terrain pick that
 // walks a ray from the camera until it lands on the ground. Names are guesses apart from the message.
 #include "game/terrpick.h"
+
+struct RaceSetup;
 #include "game/vidsetup.h"
 #include "game/mrender.h"
 #include "game/common.h"
@@ -36,7 +38,7 @@ void TerrEditModeDraw(void) {}
 int TerrEditModeKey(int) { return 0; }
 void TerrainPickObjectProps(void* editor_context, ValueNode* object_node, ValueNode* properties) {}
 void OnObjectPlaced(ObjDesc* descriptor, PlacedObj* object) {}
-void TerrainPickBeginObjects(RaceDesc* race) {}
+void TerrainPickBeginObjects(RaceSetup* race) {}
 void TerrainPickEndObjects(void) {}
 int IsTerrainEditMode(void) { return 0; }
 int IsTrackObjectsLoaded(void) { return 0; }

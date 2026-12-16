@@ -1,5 +1,7 @@
 #ifndef GAME_WORLD_H
 #define GAME_WORLD_H
+
+struct RaceSetup;
 // world.cpp's functions that other files call, as it defines them. Names are guesses.
 #include "game/common.h"
 
@@ -38,6 +40,7 @@ u32 ViewShowsCarBody(int view);
 u32 ViewShowsDashboard(int view);
 u32 ViewShowsCarSuspension(int view);
 u32 ViewShowsTargetCarShadow(int view);
+RaceSetup* GetWorldRaceSetup(void);
 #ifdef __cplusplus
 }
 #endif

@@ -3,6 +3,8 @@
 // messages.
 // Talks to: model, mrender, world.
 #include "game/mem.h"
+
+struct RaceSetup;
 #include "game/common.h"
 #include "game/mrender.h"
 #include "game/model.h"
@@ -53,7 +55,7 @@ void DrawShadowVolumes(void);
 void AddShadowCaster(AnimObj* c);
 void StoreStaticShadow(const char* model, const ValMatrix* mtx, u32 color, f32 alpha, f32 radius);
 
-void InitShadowVolumes(void*) {
+void InitShadowVolumes(RaceSetup*) {
     ClearShadowVolumes();
     InitializeStaticShadows();
     gShadowColor = 0x50000000;

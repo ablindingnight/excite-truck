@@ -6,7 +6,7 @@
 
 class ObjDesc;
 struct PlacedObj;
-struct RaceDesc;
+struct RaceSetup;
 
 extern "C" {
 f32 GetRaceWallTextureHeight(void);
@@ -20,7 +20,7 @@ void TerrEditModeDraw(void);
 int TerrEditModeKey(int unused);
 void TerrainPickObjectProps(void* editor_context, ValueNode* object_node, ValueNode* properties);
 void OnObjectPlaced(ObjDesc* descriptor, PlacedObj* object);
-void TerrainPickBeginObjects(RaceDesc* race);
+void TerrainPickBeginObjects(RaceSetup* race);
 void TerrainPickEndObjects(void);
 int IsTerrainEditMode(void);
 int IsTrackObjectsLoaded(void);

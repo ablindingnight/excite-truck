@@ -1,6 +1,8 @@
 // A stripped unit (0x80265D38-0x80265DCC): 21 empty virtual stubs and its statics. Names are guesses.
 #include "game/common.h"
 
+struct RaceSetup;
+
 class CarBody;
 #include "game/stub16.h"
 #include "game/moduletag.h"
@@ -47,7 +49,7 @@ void fn_80265D84(void) {}
 
 void fn_80265D88(void) {}
 
-void OnWorldBegin(void*) {}
+void OnWorldBegin(RaceSetup*) {}
 
 void OnWorldEnd(void) {}
 

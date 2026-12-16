@@ -4,7 +4,10 @@
 // object lists with their collision volumes, animated and sound objects, and drawing. Names are
 // guesses apart from the strings.
 // Talks to: world, animobj, animstream, model, sphcoll, event, carmodel, base64.
+#include "game/racesetup.h"
 #include "game/sphcoll.h"
+
+struct RaceSetup;
 #include "game/solgroup.h"
 #include "game/terrpick.h"
 #include "game/event.h"
@@ -311,23 +314,11 @@ public:
 
 
 
-struct RaceSlot {
-    s32 type;       // offset 0x0
-    u8 pad4[0x6C - 0x4];
-    s32 vehicle;    // offset 0x6C
-    u8 pad70[0x78 - 0x70];
-};
+typedef CarDef RaceSlot;
 
 // The race's object slots and how many are used.
-struct RaceSlotList {
-    RaceSlot slots[8];    // offset 0x0
-    s32 count;            // offset 0x3C0
-};
+typedef RaceCars RaceSlotList;
 
-struct RaceDesc {
-    char track[0x20];     // offset 0x0
-    RaceSlotList list;    // offset 0x20
-};
 
 
 #include "game/settings.h"
@@ -1042,11 +1033,11 @@ int UpdateStaticObjectVisibility(const void* event_data) {
     return 8;
 }
 
-int AllPlayerVehiclesFlagged(RaceDesc* race) {
+int AllPlayerVehiclesFlagged(RaceSetup* race) {
     RaceSlot* slot;
     int found = 0;
-    RaceSlotList* list = &race->list;
-    slot = list->slots;
+    RaceSlotList* list = &race->cars;
+    slot = list->defs;
     for (int i = 0; i < list->count; slot++, i++) {
         if (slot->type == kCarPlayer) {
             found = 1;
@@ -1058,10 +1049,10 @@ int AllPlayerVehiclesFlagged(RaceDesc* race) {
     return found;
 }
 
-void InitTrackObjects(RaceDesc* race) {
+void InitTrackObjects(RaceSetup* race) {
     gObjDescs = 0;
     LoadClassFile("race.res/obstacle.val");
-    LoadClassFile("%s.trk/obstacle.val", race);
+    LoadClassFile("%s.trk/obstacle.val", race->track);
     LoadClassFile("trackwob.val");
     LoadClassFile("treeclass.val");
     gStaticObList = 0;
@@ -1159,7 +1150,7 @@ void ResetTrackObjects(void) {
     }
 }
 
-void EnsureTrackObjectsLoaded(void*) {
+void EnsureTrackObjectsLoaded(RaceSetup*) {
     if (!IsTrackObjectsLoaded()) {
         LoadTrackObjects();
     }

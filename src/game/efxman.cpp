@@ -6,6 +6,8 @@
 // fixed order.
 // Talks to: partman, sparks, skid, fire, partemit, birds, stuntpart, world.
 #include "game/partman.h"
+
+struct RaceSetup;
 #include "game/amaster.h"
 #include "game/stuntpart.h"
 
@@ -86,7 +88,7 @@ void DrawAllChunkSystems(void);
 void fn_8029605C(void);
 void fn_80296060(void);
 void fn_80296064(void);
-void InitShadowVolumes(void* a);
+void InitShadowVolumes(RaceSetup* a);
 void FreeShadowVolumes(void);
 void UpdateShadowVolumes(void);
 void fn_80297ED4(void);
@@ -148,9 +150,9 @@ EfxCallback gEfxCallbacks[16];
 
 extern "C" {
 
-void fn_8028777C(void* a) {}
+void fn_8028777C(RaceSetup* a) {}
 
-void InitEfxSystems(void* a) {
+void InitEfxSystems(RaceSetup* a) {
     gEfxCallbackCount = 0;
     InitTrackEffectTables();
     ResetParticleGlobals();
@@ -169,11 +171,11 @@ void ShutdownEfxSystems(void) {
     FreeTrackEffectTables();
 }
 
-void InitializeEfxCars(void* a);
+void InitializeEfxCars(RaceSetup* a);
 void LoadPlayerCarEffects(void);
 void SetRandomSeed(u32 seed);
 
-void LoadAllEffects(void* a) {
+void LoadAllEffects(RaceSetup* a) {
     fn_8028777C(a);
     InitializeEfxCars(a);
     LoadPlayerCarEffects();
@@ -433,7 +435,7 @@ void FreeEfxCarTable(void) {
 
 EfxInfo* GetEffectInfo(s32 i) { return &gEfxCarTable[i]; }
 
-void InitializeEfxCars(void* a) {
+void InitializeEfxCars(RaceSetup* a) {
     gEfxCars.cars = new ("EfxCarInfo tab") EfxCar[GetHumanPlayerCount()];
     gEfxCars.count = GetHumanPlayerCount();
     gEfxCars.flag = 0;

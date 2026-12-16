@@ -4,6 +4,8 @@
 // the value keys and messages.
 // Talks to: difficulty and eve (event values), driver, aidriver, random, valtable.
 #include "game/driver.h"
+
+struct RaceSetup;
 #include <stdio.h>
 #include <string.h>
 #include "game/common.h"
@@ -22,7 +24,7 @@
 
 extern "C" {
 void qsort(void* base, size_t n, size_t size, int (*cmp)(const void*, const void*));
-void GetWorldRaceSetup(void);
+extern "C" RaceSetup* GetWorldRaceSetup(void);
 }
 
 

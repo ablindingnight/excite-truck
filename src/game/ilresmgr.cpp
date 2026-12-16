@@ -2,7 +2,10 @@
 // and either a single ghost line or a "racingline_set" of lines with per-car switching between them, inside
 // "legal_transition_regions", every min_change_t..max_change_t seconds. Names are guesses apart from the strings.
 // Talks to: idealres, idealline, arenabnd, random.
+#include "game/racesetup.h"
 #include "game/arenabnd.h"
+
+struct RaceSetup;
 #include "game/bound.h"
 #include "game/physics.h"
 #include <string.h>
@@ -31,7 +34,7 @@ struct IdealLineRes;
 struct Bound;
 
 extern "C" {
-const char* GetWorldRaceSetup(void);  // track name
+extern "C" RaceSetup* GetWorldRaceSetup(void);  // track name
 IdealLineRes* LoadIdealLineResource(const char* name);
 void FreeIdealLineResources(IdealLineRes** line_resource);
 void MapRacingLineToCenterLine(IdealLineRes* a, IdealLineRes* b);
@@ -78,7 +81,7 @@ char* BuildTrackFilename(char* buf, int size) {
 
 char* BuildGhostCarResourcePath(char* buf, int size, const char* name, int ghost) {
     char track[0x20];
-    SafeStrCopy(track, GetWorldRaceSetup(), sizeof(track));
+    SafeStrCopy(track, GetWorldRaceSetup()->track, sizeof(track));
     RemoveFileExtension(track);
     if (ghost) {
         SafeSprintf(buf, size, "*ghostcar.res/%s%s%s.il0", name, *name ? "_" : "", track);

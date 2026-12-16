@@ -7,6 +7,8 @@
 // DrawWorld / DrawWorldView draw each view.
 // Talks to: physics, carmodel, efxman, event, terchunk, camproj, cenvmap, trackobj, wheelmod.
 #include "game/arenabnd.h"
+
+struct RaceSetup;
 #include "game/event.h"
 #include "game/terrpick.h"
 #include "game/drsurf.h"
@@ -137,11 +139,10 @@ void ReflectWaterForView(int view);
 void ResetCameraProjection(void);
 void LoadEnvironmentMaps(int a);
 void InitializeCarManager(void);
-void BeginRaceResults(RaceSetup* setup);
+extern "C" void BeginRaceResults(const RaceSetup* setup);
 void BeginPhysicsInit(s32* opts, RaceSetup* name, StartOpts* seed);
 void OnWorldSetup(RaceSetup* s);
 void BeginHeightDeforms(void);
-void InitEfxSystems(RaceSetup* s);
 void InitFabricManagers(void);
 void InitRaceCameraProjection(s32* ev);
 void SetWorldClearColor(void);
@@ -150,13 +151,10 @@ void DriverModelBegin(void);
 void WaitForTrackResources(void);
 extern "C" {
 void BeginRacingLines(void);
-void InitTrackObjects(RaceSetup* race);
-void OnWorldBegin(RaceSetup* s);
+extern "C" void OnWorldBegin(RaceSetup*);
 void HeightfieldBegin(int a);
 int LoadTrackGrafForRace(RaceSetup* s);
-void EnsureTrackObjectsLoaded(RaceSetup* s);
 void LoadTrackTrees(void);
-void LoadAllEffects(RaceSetup* s);
 void LoadTrackObjectVolumes(void);
 void fn_802C6C30(void);
 void InitWorldRenderBatches(void);

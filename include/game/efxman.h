@@ -1,5 +1,7 @@
 #ifndef GAME_EFXMAN_H
 #define GAME_EFXMAN_H
+
+struct RaceSetup;
 // efxman.cpp's functions that other files call, as it defines them. Names are guesses.
 #include "game/common.h"
 
@@ -34,6 +36,8 @@ ValueNode* FindEffectNode(EfxInfo* model, const char* key);
 EfxInfo* GetEffectInfo(s32 i);
 ValMatrix* GetCarExhaustFrame(EfxInfo* model, int exhaust_index);
 ValVec3 GetEffectNodeVector(const EfxInfo* model, const char* node, const char* key);
+void InitEfxSystems(RaceSetup* a);
+void LoadAllEffects(RaceSetup* a);
 #ifdef __cplusplus
 }
 #endif
