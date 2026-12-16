@@ -32,7 +32,6 @@ VidModeInfo* VidGetVideoModeInfo(int mode);
 void fn_802CF5F8(u32 x);
 void InitializeTextureList(void);
 void CreateJointPool(void);
-void InitializeRenderer(void);
 void AllocAnimStreamBuffers(void);
 void FreeAnimStreamBuffers(void);
 void ShutdownRenderState(void);

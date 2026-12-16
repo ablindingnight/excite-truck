@@ -264,7 +264,6 @@ void RefreshNavSelection(UIWidget*);
 
 
 
-int IsWidescreen();
 struct RollingRow;
 #include "game/uilists.h"
 #include "game/math_types.h"

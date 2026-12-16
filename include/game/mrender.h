@@ -73,6 +73,8 @@ f32 GetViewportAspect(void);
 s32 GetViewportX(void);
 s32 GetViewportY(void);
 
+void InitializeRenderer(void);
+
 #ifdef __cplusplus
 }
 #endif
