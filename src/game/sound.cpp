@@ -274,7 +274,7 @@ void Sound::SetRemotes(u32 mask) {}
 
 void* Sound3D::operator new(size_t size, const char* tag) {
     if (gSound3DPoolUsers == 0) {
-        gSound3DPool = new ("Sound3D::pool") Pool("Sound3D::pool", 0xC0, 0x78);
+        gSound3DPool = new ("Sound3D::pool") Pool("Sound3D::pool", 0xC0, sizeof(Sound3D));
     }
     void* p = gSound3DPool->Alloc();
     if (p) {
