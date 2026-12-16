@@ -176,10 +176,6 @@ struct StatPanel {
 
 };
 
-extern char lbl_8055C0C0[];  // "%d/%d"
-
-
-
 // Garage car-select screen (partial).
 struct GarageSel {
     u8 pad0[0x2C];

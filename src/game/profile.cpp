@@ -113,10 +113,6 @@ extern char gProfileSelectSlotNames[4][18];
 extern char gProfileSelectInfo[4][100];
 // Achievement result is retained as an opaque register-sized word: both this
 // build's producer and consumer are four-byte stubs, so no pointee type is inferred.
-
-
-extern const char lbl_80344120[];
-extern const char lbl_80344148[];
 }
 
 extern "C" {

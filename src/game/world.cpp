@@ -242,12 +242,6 @@ void fn_802C1A08(void);
 f32 GetRaceWallTextureHeight(void);
 }
 
-
-
-extern char lbl_80339BA0[];
-extern char lbl_80339CB4[];
-extern char lbl_80339CFC[];
-
 struct Float4 {
     f32 v[4];
 };
