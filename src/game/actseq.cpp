@@ -1,3 +1,4 @@
+#include "game/arenabnd.h"
 #include "game/ring.h"
 #include "game/bound.h"
 // Action sequences (0x801D4734-0x801D8FF8): scripted track events from actseq.val (and the event's own
@@ -619,8 +620,8 @@ inline void Obstacle_ASE::Added(Body* body) {
 }  // namespace
 
 extern "C" {
-Bound* ParseBoundPoints(ValueNode* node);  // load a bound volume
-int IsCarInBound(CarBody* car, Bound* bound);  // car inside bound
+  // load a bound volume
+  // car inside bound
 }
 
 extern "C" {

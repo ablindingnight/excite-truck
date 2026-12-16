@@ -2,6 +2,8 @@
 // and either a single ghost line or a "racingline_set" of lines with per-car switching between them, inside
 // "legal_transition_regions", every min_change_t..max_change_t seconds. Names are guesses apart from the strings.
 // Talks to: idealres, idealline, arenabnd, random.
+#include "game/arenabnd.h"
+#include "game/bound.h"
 #include "game/physics.h"
 #include <string.h>
 #include "game/common.h"
@@ -26,15 +28,13 @@
 
 
 struct IdealLineRes;
-struct Region;
+struct Bound;
 
 extern "C" {
 const char* GetWorldRaceSetup(void);  // track name
 IdealLineRes* LoadIdealLineResource(const char* name);
 void FreeIdealLineResources(IdealLineRes** line_resource);
 void MapRacingLineToCenterLine(IdealLineRes* a, IdealLineRes* b);
-Region* ParseBoundPoints(ValueNode* node);
-int IsPointInBound(Region* r, f32 x, f32 z);
 f32 GetTimeToGreenFlag(void);
 int GetRacerCount(void);
 V2* FindClosestIdealPoint(V2* position, int d, IdealLineRes* line);  // closest point on a line
@@ -269,7 +269,7 @@ public:
     }
 
     FixedSimpleArray<LineEntry, 16> lines;  // offset 0x4
-    FixedSimpleArray<Region*, 16> regions;  // offset 0x90
+    FixedSimpleArray<Bound*, 16> regions;  // offset 0x90
     f32 minT;                        // offset 0xDC
     f32 maxT;                        // offset 0xE0
     CarLine cars[8];                 // offset 0xE4

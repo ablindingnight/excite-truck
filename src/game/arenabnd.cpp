@@ -3,6 +3,7 @@
 // table lookup. Names are guesses apart from the message prefixes.
 // Race modes and boost pads use it to tell whether a truck is inside an area (users include
 // crushmaster, boostman, deity and orbit).
+#include "game/arenabnd.h"
 #include <stdio.h>
 #include <string.h>
 #include "game/simplearray.h"
@@ -23,7 +24,6 @@ const char* GetTrackResourceFileName(void);
 #include "game/bound.h"
 
 
-extern "C" Bound* ParseBoundPoints(ValueNode* node);
 
 struct BoundSet {
     BoundSet(ValueTable* t) {
@@ -118,7 +118,6 @@ Bound* ParseBoundPoints(ValueNode* node) {
     return bound;
 }
 
-int IsPointInBound(const Bound* b, f32 x, f32 y);
 
 int IsCarInBound(CarBody* car, Bound* b) { return IsPointInBound(b, car->mtx.pos.x, car->mtx.pos.z); }
 

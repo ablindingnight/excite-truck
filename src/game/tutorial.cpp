@@ -3,6 +3,7 @@
 // pop-ups and results screen, and the save-slot progress through the tutorial events. Names are guesses
 // apart from the strings.
 // Talks to: amaster (race rules), stunts, physics, ovlayout, dashhelper, eve, ident.
+#include "game/arenabnd.h"
 #include "game/loading.h"
 #include "game/race.h"
 #include "game/phystask.h"
@@ -168,12 +169,10 @@ extern CarBody* gCarBodies[8];  // race cars
 extern "C" {
 void QueuePopup(const char* title, const char* msg, void (*cb)(const char*, const char*), IOverlayCmd* drawer);
 int GetRacerCount(void);
-int IsCarInBound(CarBody* car, TPath* path);
 void StartReturnToCarCam(int a);
 
 void SetLapBannerLine(const void* a, const void* b);
 
-TPath* ParseBoundPoints(ValueNode* node);
 }  // extern "C"
 extern "C" {
 void DrawLightWall(void* pts, int n, u32 color, s32 tex, int a);

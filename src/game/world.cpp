@@ -6,6 +6,7 @@
 // effects, cars, physics init); UpdateWorld pulls the state packet each frame (cameras, poses, events);
 // DrawWorld / DrawWorldView draw each view.
 // Talks to: physics, carmodel, efxman, event, terchunk, camproj, cenvmap, trackobj, wheelmod.
+#include "game/arenabnd.h"
 #include "game/event.h"
 #include "game/terrpick.h"
 #include "game/drsurf.h"
@@ -153,7 +154,6 @@ void InitTrackObjects(RaceSetup* race);
 void OnWorldBegin(RaceSetup* s);
 void HeightfieldBegin(int a);
 int LoadTrackGrafForRace(RaceSetup* s);
-void LoadEventTable(EventInfo* ev);
 void EnsureTrackObjectsLoaded(RaceSetup* s);
 void LoadTrackTrees(void);
 void LoadAllEffects(RaceSetup* s);
@@ -183,7 +183,6 @@ void OnWorldTeardown(RaceSetup* s);
 void EndRacingLines(void);
 void CamProjectionEnd(void);
 void EndHeightDeforms(void);
-void FreeArenaBounds(void);
 WorldState* PhysicsGetStatePacked(void);
 void EfxResetParticleTime(void);
 void UpdateAllEfx(void);

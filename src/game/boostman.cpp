@@ -5,6 +5,7 @@
 // the strings.
 // IsCarInBoostArea is the wheel test.
 // Talks to: arenabnd (area shapes), ground, mrender and texture (drawing), the race rules (betarace).
+#include "game/arenabnd.h"
 #include "game/race.h"
 #include "game/common.h"
 #include "game/vecmul.h"
@@ -106,9 +107,6 @@ extern "C" {
 void AddPhysicsListener(IRaceListener* l);  // add race listener
 void RemovePhysicsListener(IRaceListener* l);  // remove race listener
 void FreeArenaBound(void* p);
-Bound* ParseBoundPoints(ValueNode* node);
-int IsPointInBound(const Bound* b, f32 x, f32 y);
-V2C CalculateBoundCenter(const Bound* b);
 f32 GetUndeformedGroundHeight(f32 x, f32 z);  // ground height
 void RenderBoostArea(BoostArea* area, u32 color);
 }

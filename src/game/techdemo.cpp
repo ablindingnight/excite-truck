@@ -2,6 +2,7 @@
 // on at least the given lap drives into them, fire their "act_seq" sequence at the midpoint of the bound's
 // longest edge. Registered as a race listener. Names are guesses apart from the strings.
 // Main type: TriggerMaster. Talks to: actseq, arenabnd, ground, phystask, eve.
+#include "game/arenabnd.h"
 #include <string.h>
 #include "game/common.h"
 #include "game/carbody.h"
@@ -29,8 +30,7 @@ int GetDeityCarLap(int car);               // lap
 
 
 extern "C" {
-Bound* ParseBoundPoints(ValueNode* node);
-int IsCarInBound(RaceCarRec* car, Bound* b);  // inside bound
+  // inside bound
 }
 
 // NOTE (natural form, user-approved 2026-12-01): this unit emits a dead weak table the retail linker strips, as retail did; main.dol is byte-identical, only this object's .data score in objdiff drops.

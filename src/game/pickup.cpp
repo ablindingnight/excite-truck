@@ -4,6 +4,7 @@
 // coins. Pickups are kept in groups (one per table, with a bounding circle) and drawn spinning; a car
 // collects a pickup when it falls in the car's footprint. Names are guesses apart from the strings.
 // Talks to: betarace (scoring), arenabnd, ground, model, mrender.
+#include "game/arenabnd.h"
 #include "game/phystask.h"
 #include "game/physics.h"
 #include <stdio.h>
@@ -39,8 +40,6 @@ extern "C" {
 #include "game/bound.h"
 
 extern "C" {
-Bound* ParseBoundPoints(ValueNode* node);
-V2C CalculateBoundCenter(const Bound* b);
 }
 
 
