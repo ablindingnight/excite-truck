@@ -702,21 +702,22 @@ inline void Arena::Load(void) {
     }
 }
 
-#define SET_NAME(a, buf, n)                                               \
-    switch ((a)->difficulty) {                                            \
-    case 0:                                                               \
-        SafeSprintf(buf, n, "set_%i_5", (a)->curSet);                     \
-        break;                                                            \
-    case 1:                                                               \
-        SafeSprintf(buf, n, "set_%i_10", (a)->curSet);                    \
-        break;                                                            \
-    case 2:                                                               \
-        SafeSprintf(buf, n, "set_%i_15", (a)->curSet);                    \
-        break;                                                            \
-    default:                                                              \
-        GamePanic("Unknown difficulty specification in Ring Challenge mode"); \
-        break;                                                            \
+inline void Arena::SetName(char* buf, int n) {
+    switch (difficulty) {
+    case 0:
+        SafeSprintf(buf, n, "set_%i_5", curSet);
+        break;
+    case 1:
+        SafeSprintf(buf, n, "set_%i_10", curSet);
+        break;
+    case 2:
+        SafeSprintf(buf, n, "set_%i_15", curSet);
+        break;
+    default:
+        GamePanic("Unknown difficulty specification in Ring Challenge mode");
+        break;
     }
+}
 
 
 /* Helper name unproven: shows every object of a set. */
@@ -729,41 +730,59 @@ static inline void ShowSetObjs(ObjSet* object_set) {
     }
 }
 
-// Current arena set, shared by activation, respawn and teleport checks.
+// The current arena set.
 static inline ObjSet* CurrentSet(Arena* arena) {
     return &arena->sets->data[arena->curSet];
 }
 
-static inline void LoadGemArt(Arena* arena) {
-    {
-        char name[0x1E];
-        if (arena->map_marker != -1) {
-            if (arena->map_marker != -1) {
-                ResetTrackMapMarker(arena->map_marker);
-                arena->map_marker = -1;
-            }
-        }
-        SET_NAME(arena, name, 0x1E);
-        switch (arena->difficulty) {
-        case 0: {
-            V2 g = FindRingPosition(name, 12);
-            arena->map_marker = AddTrackMapIcon(&g, arena->art, 2);
-            break;
-        }
-        case 1: {
-            V2 g = FindRingPosition(name, 9);
-            arena->map_marker = AddTrackMapIcon(&g, arena->art, 2);
-            break;
-        }
-        case 2: {
-            V2 g = FindRingPosition(name, 6);
-            arena->map_marker = AddTrackMapIcon(&g, arena->art, 2);
-            break;
-        }
-        default:
-            GamePanic("Unknown difficulty specification in Ring Challenge mode");
-            break;
-        }
+inline void Arena::ClearGems(void) {
+    if (map_marker != -1) {
+        ResetTrackMapMarker(map_marker);
+        map_marker = -1;
+    }
+}
+
+inline void Arena::ActivateObjSet(void) {
+    if (curSet < nFiles) {
+        ObjSet* s = sets->At(curSet);
+        s->active = 1;
+        s->time = gPhysicsTime;
+        s->teleport_index = 0;
+        ShowSetObjs(s);
+    }
+}
+
+inline void Arena::ActivateRingSet(void) {
+    char name[0x1E];
+    SetName(name, 0x1E);
+    ActivateRingSetByName(name);
+}
+
+inline void Arena::ShowSetGems(void) {
+    char name[0x1E];
+    if (map_marker != -1) {
+        ClearGems();
+    }
+    SetName(name, 0x1E);
+    switch (difficulty) {
+    case 0: {
+        V2 g = FindRingPosition(name, 12);
+        map_marker = AddTrackMapIcon(&g, art, 2);
+        break;
+    }
+    case 1: {
+        V2 g = FindRingPosition(name, 9);
+        map_marker = AddTrackMapIcon(&g, art, 2);
+        break;
+    }
+    case 2: {
+        V2 g = FindRingPosition(name, 6);
+        map_marker = AddTrackMapIcon(&g, art, 2);
+        break;
+    }
+    default:
+        GamePanic("Unknown difficulty specification in Ring Challenge mode");
+        break;
     }
 }
 
@@ -772,21 +791,10 @@ extern "C" void StartRingChalSet(int a, int b, int set) {
     if (!m || b != 0) {
         return;
     }
-    Arena* ar = &m->arena;
-    ar->curSet = set;
-    if (ar->curSet < ar->nFiles) {
-        ObjSet* os = CurrentSet(ar);
-        os->active = 1;
-        os->time = gPhysicsTime;
-        os->teleport_index = 0;
-        ShowSetObjs(os);
-    }
-    {
-        char name[0x1E];
-        SET_NAME(ar, name, 0x1E);
-        ActivateRingSetByName(name);
-    }
-    LoadGemArt(ar);
+    m->arena.curSet = set;
+    m->arena.ActivateObjSet();
+    m->arena.ActivateRingSet();
+    m->arena.ShowSetGems();
 }
 
 inline RingChalMaster::~RingChalMaster(void) {
@@ -1039,57 +1047,6 @@ inline int Arena::PointValue(void) {
 }
 
 
-inline void Arena::ShowSetGems(void) {
-    char name[0x1E];
-    if (map_marker != -1) {
-        ClearGems();
-    }
-    SET_NAME(this, name, 0x1E);
-    switch (difficulty) {
-    case 0: {
-        V2 g = FindRingPosition(name, 12);
-        map_marker = AddTrackMapIcon(&g, art, 2);
-        break;
-    }
-    case 1: {
-        V2 g = FindRingPosition(name, 9);
-        map_marker = AddTrackMapIcon(&g, art, 2);
-        break;
-    }
-    case 2: {
-        V2 g = FindRingPosition(name, 6);
-        map_marker = AddTrackMapIcon(&g, art, 2);
-        break;
-    }
-    default:
-        GamePanic("Unknown difficulty specification in Ring Challenge mode");
-        break;
-    }
-}
-
-inline void Arena::ActivateRingSet(void) {
-    char name[0x1E];
-    SET_NAME(this, name, 0x1E);
-    ActivateRingSetByName(name);
-}
-
-inline void Arena::ActivateObjSet(void) {
-    if (curSet < nFiles) {
-        ObjSet* s = sets->At(curSet);
-        s->active = 1;
-        s->time = gPhysicsTime;
-        s->teleport_index = 0;
-        ShowSetObjs(s);
-    }
-}
-
-inline void Arena::ClearGems(void) {
-    if (map_marker != -1) {
-        ResetTrackMapMarker(map_marker);
-        map_marker = -1;
-    }
-}
-
 inline void ObjSet::Reset(void) {
     int i;
     active = 0;
@@ -1102,7 +1059,7 @@ inline void ObjSet::Reset(void) {
 
 inline void Arena::Deactivate(int i) {
     char name[0x1E];
-    SET_NAME(this, name, 0x1E);
+    SetName(name, 0x1E);
     FindAndDisableRingSet(name);
     if (i < nFiles) {
         ObjSet* s = sets->At(i);
@@ -1836,7 +1793,6 @@ inline RaceCarRec* PlayerData::Car(void) { return GetRaceCarRec(index); }
 
 inline int PlayerData::Stuck(void) { return stuck; }
 
-inline void Arena::SetName(char* buf, int n) { SET_NAME(this, buf, n); }
 
 
 static inline f32 Time(void) { return gPhysicsTime; }
