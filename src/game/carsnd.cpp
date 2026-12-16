@@ -200,7 +200,6 @@ typedef ValVec3 HudVec;
 
 
 
-extern "C" int IsChalListOpen(void);
 extern "C" void SetRaceMusicFadeTarget(float);
 
 static inline void HudXform(HudVec *out, const HudVec *in, const float *m) {

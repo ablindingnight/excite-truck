@@ -538,7 +538,6 @@ int ConvertRangeToByte(f32 x, f32 lo, f32 hi);
 int QuantizeTo4Bits(f32 x, f32 lo, f32 hi);
 int IsPlayerActive(s32 car);
 int IsPositionOffRoad(RVec3* p);
-int IsChalListOpen(void);
 
 
 void HybridDriver::v48(void) {

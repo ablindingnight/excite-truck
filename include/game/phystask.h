@@ -23,4 +23,20 @@ int IsPhysicsFrozen(void);
 
 extern "C" void SetChalListOpenRequest(u8 requested);
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+void SetWorldMorphWeight(int i, f32 weight);
+int GetGroundHeightAndNormal(const f32* pos, f32* outY, f32* outN, s32* outTri, int(*x)(s32));
+int IsChalListOpen(void);
+void PhobPrint(const char* fmt, ...);
+void ResetRacePhysics(void);
+void BumpPhysMessageSerial(void);
+void CleanupRaceSession(void);
+void EndReplayAndResumeAwards(void);
+#ifdef __cplusplus
+}
+#endif
+
 #endif

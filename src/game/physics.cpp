@@ -50,16 +50,13 @@ void OnAiPhysicsResumed(void);
 f32 GetPhysicsTimeDeviation(void);
 struct StatePacket* PackPhysicsState(void);
 void PhysDriverUpdate(f32 dt);
-void ResetRacePhysics(void);
 void fn_802E4C14(int a);
 void SwapCarControllers(s32 a, s32 b);
 void InitializeRacePhysics(s32 s);
 void RunPhysicsTicks(void);
 void EnterPostRacePhysics(void);
-void CleanupRaceSession(void);
 void FinishRaceState(void);
 void PostRacePhobs(void);
-void BumpPhysMessageSerial(void);
 f32 __cvt_sll_flt(s64 v);
 }
 

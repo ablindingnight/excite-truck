@@ -183,7 +183,6 @@ void ApplyCameraZoomOffsets(s32* cam, f32 lift, f32* pos, f32* target) {
     pos[2] = target[2] + look_dir.z * s;
 }
 
-int GetGroundHeightAndNormal(const f32* pos, f32* h, f32* outN, s32* outTri, int (*filter)(s32));
 int IsCamGroundType(s32 n);
 
 // The ground height at (x, z), raised to any obstacle top found there.

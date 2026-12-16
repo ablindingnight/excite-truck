@@ -91,7 +91,6 @@ s32 gCarsByPlace[8];  // cars by place
 
 extern "C" {
 void PlaceCarAtLinePos(CarPlace* placement, const ILPos* line_pos, f32 side);
-int GetGroundHeightAndNormal(const f32* pos, f32* h, f32* outN, s32* outTri, int (*filter)(s32));
 void MarkCarPlacementTime(DCar* car);
 void RestoreCarDamage(DCar* car);
 void SetCarLink(DCar* car, int mode);

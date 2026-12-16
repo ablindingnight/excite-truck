@@ -13,6 +13,7 @@
 #include "game/moduletag.h"
 #include "game/simplearray.h"
 #include "game/mathutil.h"
+#include "game/phystask.h"
 
 namespace {
 extern char kOverlay[];
@@ -28,7 +29,6 @@ extern char kMorphRegion[];
 }
 
 extern "C" {
-void SetWorldMorphWeight(int region, f32 weight);
 }
 
 // One terrain region moved by a morph group.

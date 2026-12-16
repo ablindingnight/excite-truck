@@ -41,6 +41,7 @@
 #include "game/keycode.h"
 #include "game/dashhelper.h"
 #include "game/sound.h"
+#include "game/phystask.h"
 
 extern "C" {
 
@@ -54,7 +55,6 @@ void SetDebugCameraMode(int cam);
 
 void SetViewTargetCar(int index, int unk);
 void StartReplayAndPauseAwards(void);
-void EndReplayAndResumeAwards(void);
 int HasEarnedGrade(void);
 void SetWorldViewMode(int a, int b);
 int IsPlaybackFinished(void);

@@ -634,7 +634,7 @@ extern "C" {
 void* FindMorphGroupByName(const char* name);     // find morph group
 void SetMorphGroupPosition(void* group, f32 t);    // set morph group position
 int CheckRegionExists(void* group, int index);  // morph group contains index
-void SetWorldMorphWeight(int index, f32 t);      // set world morph position
+                                 
 }
 
 namespace {

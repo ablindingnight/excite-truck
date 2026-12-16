@@ -70,7 +70,6 @@ void ReplayHeldEffects(void);
 void UpdateMusicState(void);
 void UpdatePopupPause(void);
 void UpdateHeightDeforms(void);
-void SetWorldMorphWeight(int i, f32 weight);
 void ProcessAlarmEvents(void);
 void UpdateAICarStates(void);
 void UpdateProxer(void);
@@ -125,7 +124,6 @@ void InitObstacleParticles(void);
 void StoreCenterLineLength(void);
 void InitializeWeatherSounds(void);
 void SetEventHandler(int type, s32 (*handler)(void*));
-void ResetRacePhysics(void);
 void DeityEnterPostRace(void);
 void EnablePhysicsReplay(void);
 void StopAllRumble(void);
@@ -778,7 +776,6 @@ s64 GetPhysClockDeviation(PhysClock* clock) {
 
 s32 GetPhysicsTickDeviation(PhysClock* clock) { return GetPhysClockDeviation(clock) / 16683; }
 
-void PhobPrint(const char* fmt, ...);
 
 s32 HandlePhobPrintEvent(u16* message) {
     PhobPrint((const char*)(message + 2));
