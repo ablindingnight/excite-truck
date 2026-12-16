@@ -169,20 +169,24 @@ public:
     virtual void vf58(void) {}
     virtual void Event(s32* ev) {}
 
+    void CloseHandles(void) {
+        if (handle1 != 0) {
+            FreeSpuVoice(handle1);
+            handle1 = 0;
+        }
+        if (handle0 != 0) {
+            FreeSpuVoice(handle0);
+            handle0 = 0;
+        }
+    }
+
     // Stops both handles and closes them.
     /* Helper name unproven */
     void Release(void) {
         if (handle0 != 0) {
             SpuStopVoice(handle0);
             if (handle1 != 0) SpuStopVoice(handle1);
-            if (handle1 != 0) {
-                FreeSpuVoice(handle1);
-                handle1 = 0;
-            }
-            if (handle0 != 0) {
-                FreeSpuVoice(handle0);
-                handle0 = 0;
-            }
+            CloseHandles();
         }
     }
 
@@ -556,14 +560,7 @@ Sound* VoiceSoundMixer::CreateSound(const char* name, int mode, int unscaled) {
 VoiceSound::~VoiceSound(void) {
     if (handle0 != 0) SpuStopVoice(handle0);
     if (handle1 != 0) SpuStopVoice(handle1);
-    if (handle1 != 0) {
-        FreeSpuVoice(handle1);
-        handle1 = 0;
-    }
-    if (handle0 != 0) {
-        FreeSpuVoice(handle0);
-        handle0 = 0;
-    }
+    CloseHandles();
     if (stream1 != 0) ReleaseSpuSample(stream1);
     if (stream0 != 0) {
         ReleaseSpuSample(stream0);
