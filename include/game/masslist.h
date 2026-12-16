@@ -1,7 +1,11 @@
 #ifndef GAME_MASSLIST_H
 #define GAME_MASSLIST_H
+// The car physics solver's per-car records (masslist.cpp owns them, GetMassListArrays hands them out) and its functions.
+// carbody.cpp still has its own view of them (CbSolMass...): its vector type is not code-identical. Names are guesses.
+#include "game/common.h"
 #include "game/mvec4.h"
 
+// A 3-vector in a 4-float slot (w unset). Retail has its copy function besides an identical one for MVec4. Name unproven.
 struct MassVec : MVec4 {
     MassVec(void) {}
     MassVec(f32 x_, f32 y_, f32 z_) {
@@ -55,4 +59,13 @@ struct CxEntry {
     s16 hint[2];
     s32 surface[4];  // offset 0x4, per wheel
 };
+
+extern "C" {
+void FreeMassList(void);
+void AddMassListCar(void);
+void ResetMassListCar(int car, const ValMatrix* mtx, f32 forward_speed);
+void PostUpdateAllCars(void);
+void GetMassListArrays(MassSet** m, ContactSet** cs, CrossSet** cc, CxEntry** cx, s32* n);
+}
+
 #endif

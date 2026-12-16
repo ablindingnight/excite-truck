@@ -15,12 +15,11 @@
 #include "game/rvec.h"
 #include "game/minworld.h"
 #include "game/carsetup.h"
+#include "game/masslist.h"
 
 #include <revolution/MTX/vec.h>
 #include "game/mathutil.h"
 #include "game/mvec4.h"
-#include "game/masslist.h"
-#include "game/carsetup.h"
 #include <math.h>
 
 // Ring radius (name unproven). A whole number, so MWCC keeps the load.
@@ -32,11 +31,6 @@ struct MWSpeed {
 };
 
 extern "C" {
-void FreeMassList(void);
-void AddMassListCar(void);
-void ResetMassListCar(int car, ValMatrix* mtx, f32 forward_speed);
-void GetMassListArrays(MassSet** bodies, ContactSet** wheels, CrossSet** contacts, CxEntry** d, int* n);
-void PostUpdateAllCars(void);
 void fn_801BF1B4(void);
 }
 
@@ -79,7 +73,7 @@ void GetRandomRingFrame(ValMatrix* ring_frame) {
 }
 
 void KeepBodyOnRing(MassSet* body, f32 speed) {
-    RVec4 p(body->pos.x, body->pos.y, body->pos.z);
+    RVec3 p(body->pos.x, body->pos.y, body->pos.z);
     ValVec3 velocity;
     RVec3 a;
     // PROVISIONAL working-set declaration order and snapshot boundary.
@@ -104,7 +98,7 @@ void KeepBodyOnRing(MassSet* body, f32 speed) {
     }
     p.x = d.x;
     p.z = d.y;
-    body->pos = MassVec(p.x, p.y, p.z);
+    body->pos = p;
     e = d;
     {
         f32 k = 1.0f / SqrtF(e.x * e.x + e.y * e.y);
@@ -125,7 +119,7 @@ void KeepBodyOnRing(MassSet* body, f32 speed) {
         velocity.y = body->vel.y;
         velocity.x = t.x;
         velocity.z = t.y;
-        body->vel = MassVec(velocity.x, velocity.y, velocity.z);
+        body->vel = velocity;
         a.Set(body->angular_velocity.x, body->angular_velocity.y, body->angular_velocity.z);
         f32 h;
         f32 depth;
@@ -153,7 +147,7 @@ void KeepBodyOnRing(MassSet* body, f32 speed) {
             a.z = a.z + axisZ.z * v3;
             TScale(&a, &a, 0.98f);
         }
-        body->angular_velocity = MassVec(a.x, a.y, a.z);
+        body->angular_velocity = a;
     }
 }
 
@@ -190,14 +184,14 @@ void UpdateMinWorldSlots(void) {
     ContactSet* w;
     MassSet* bodies;
     ContactSet* wheels;
-    MVec4* c;
+    const MVec4* c;
     int i;
-    CrossSet* contacts;
-    CxEntry* d;
+    CrossSet* cross;
+    CxEntry* cx;
     MassSet* b;
     MinWorldSlot* s;
-    int n;
-    GetMassListArrays(&bodies, &wheels, &contacts, &d, &n);
+    s32 n;
+    GetMassListArrays(&bodies, &wheels, &cross, &cx, &n);
     for (i = 0; i < n; i++) {
         KeepBodyOnRing(&bodies[i], gMinWorldTargetSpeed.speed);
     }
@@ -206,7 +200,7 @@ void UpdateMinWorldSlots(void) {
         s = &gMinWorldSlots[i];
         b = &bodies[i];
         w = &wheels[i];
-        c = contacts[i].row;
+        c = cross[i].row;
         int j;
         s->frame.pos.Set(b->pos.x, b->pos.y, b->pos.z);
         s->frame.rot.x.Set(b->rot[0].x, b->rot[0].y, b->rot[0].z);
