@@ -773,14 +773,18 @@ void DestroyTextureCache(void) {
 // Cancel the pending load for this texture and detach its discard references.
 // This helper form is retained only for the match.
 // Original helper structure and name unconfirmed.
+static inline void ForgetMipLoadInDiscards(TexCache* cache, MipLoad* load) {
+    for (MipDiscard* discard = cache->discards; discard; discard = discard->next) {
+        if (discard->load == load) {
+            discard->load = 0;
+        }
+    }
+}
+
 static inline void CancelMipLoads(TexCache* cache, s32 id) {
     for (MipLoad* load = cache->loads; load; load = load->next) {
         if (load->tex == id) {
-            for (MipDiscard* discard = cache->discards; discard; discard = discard->next) {
-                if (discard->load == load) {
-                    discard->load = 0;
-                }
-            }
+            ForgetMipLoadInDiscards(cache, load);
             if (load->wait == -1) {
                 load->res->Cancel();
             }
@@ -834,14 +838,6 @@ void ProcessTextureDiscards(TexCache* cache, s32 frame) {
             discard = cache->discards;
         } else {
             discard = discard->next;
-        }
-    }
-}
-
-static inline void ForgetMipLoadInDiscards(TexCache* cache, MipLoad* load) {
-    for (MipDiscard* discard = cache->discards; discard; discard = discard->next) {
-        if (discard->load == load) {
-            discard->load = 0;
         }
     }
 }
