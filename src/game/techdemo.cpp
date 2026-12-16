@@ -17,10 +17,11 @@
 #include "game/simplearray.h"
 #include "game/raceopts.h"
 #include "game/gamedb.h"
+#include "game/deity.h"
 
 extern "C" {
       // sequence by name
-int GetRacerCount(void);                  // car count
+                  // car count
 int GetDeityCarLap(int car);               // lap
 
 }

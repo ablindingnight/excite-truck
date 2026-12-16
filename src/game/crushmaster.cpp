@@ -701,7 +701,7 @@ void DrawRadar(ILayout* layout, s32 tex, int car, f32 size);  // radar
 
 extern "C" {
 void PlaceCarOnGround(CarPlace* r, const V2* pos, const V2* dir);
-f32 GetTimeToGreenFlag(void);  // race time
+  // race time
 }  // extern "C"
 
 inline s32 CrushCar::Score(void) { return bonus + gCrushTuningValues.pointsPerKill * (awesome_kills + kill_count); }
@@ -1155,7 +1155,6 @@ inline int CrushMaster::DrawIntro(int view) {
 
 struct RVec3;
 extern "C" {
-s32 GetCarStartSlot(int car);
 }
 
 

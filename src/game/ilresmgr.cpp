@@ -35,8 +35,6 @@ const char* GetWorldRaceSetup(void);  // track name
 IdealLineRes* LoadIdealLineResource(const char* name);
 void FreeIdealLineResources(IdealLineRes** line_resource);
 void MapRacingLineToCenterLine(IdealLineRes* a, IdealLineRes* b);
-f32 GetTimeToGreenFlag(void);
-int GetRacerCount(void);
 V2* FindClosestIdealPoint(V2* position, int d, IdealLineRes* line);  // closest point on a line
 }
 

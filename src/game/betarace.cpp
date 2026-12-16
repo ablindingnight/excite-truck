@@ -1714,7 +1714,6 @@ void BetaCar::Update(SimpleArray<Pickup*>* stars, SimpleArray<Puddle*>* puddles)
 
 
 extern "C" {
-int GetTotalLaps(void);
 int DrawBoostGauge(int view);
 }  // extern "C"
 extern ILayout* gBetaLayout;
@@ -2711,11 +2710,9 @@ inline void BetaMaster::Reset(void) {
 
 
 extern "C" {
-f32 GetTimeToGreenFlag(void);
 }  // extern "C"
 extern "C" {
 void UpdatePickups(void);
-int IsCarFinished(int id);
 void EnablePickupGroups(int a);
 void fn_80167840(RaceCarRec* rc);
 }
@@ -3428,7 +3425,6 @@ inline void BetaMaster::FillResults(RaceStandings* results) {
 extern RaceCarRec* gCarBodies[];  // race cars
 
 extern "C" {
-int GetRacerCount(void);
 void TeleportCarNearPlace(int car_index, int b);
 void DrawPickups(void);
 }

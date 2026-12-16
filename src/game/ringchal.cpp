@@ -62,6 +62,7 @@
 #include "game/stopsound.h"
 #include "game/strcopy.h"
 #include "game/dashhelper.h"
+#include "game/deity.h"
 
 // Art animation player (artanim.cpp).
 struct ArtXform;  // artanim.cpp
@@ -98,7 +99,6 @@ void PlaceCarOnGround(CarPlace* placement, V2* pos, V2* dir);
 }
 
 extern "C" {
-f32 GetTimeToGreenFlag(void);
 }  // extern "C"
 extern "C" {
 

@@ -4,6 +4,7 @@
 // Talks to: cammgr, phystask, ground, sound, options.
 #include "game/musicplr.h"
 #include "game/vidsetup.h"
+#include "game/deity.h"
 
 // Address-only name kept private until the function has a proven role.
 extern "C" void fn_802C2C68(int a, int b);
@@ -35,7 +36,6 @@ extern "C" {
 
 void SetPrimaryOnlyFlag(void);
 void ClearSoundPrimaryOnly(void);
-int GetRacerCount(void);
 }
 
 struct JumpPt {

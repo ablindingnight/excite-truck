@@ -32,6 +32,7 @@
 #include <revolution/MTX/vec.h>
 #include "game/carbody.h"
 #include "game/stopsound.h"
+#include "game/deity.h"
 
 inline f32 RaceCarRec::Speed(void) const { return speed; }
 
@@ -58,7 +59,6 @@ void RecordAwardStat(u32 type, int car, f32 v);  // awards.cpp
 // Some trackers call the out-of-line NearZero; others use the macro below.
 // Parenthesize (NearZero)(x) to call the function without expanding the macro.
 extern "C++" int NearZero(f32 x);
-int IsCarFinished(int id);
 int TutorialAllowsStunts(void);
 }
 

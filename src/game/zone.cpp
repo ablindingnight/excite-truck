@@ -2042,7 +2042,6 @@ int ZoneHud::Update(ZoneCar* zone_car) {
 }
 
 extern "C" {
-f32 GetTimeToGreenFlag(void);
 }  // extern "C"
 extern "C" {
 void fn_801352B8(void* it);

@@ -17,12 +17,13 @@
 #include "game/moduletag.h"
 #include "game/cartypes.h"
 #include "game/raceopts.h"
+#include "game/deity.h"
 
 extern "C" {
 void qsort(void* base, u32 n, u32 size, int (*cmp)(const void*, const void*));
-int GetRacerCount(void);           // racer count
-s32 GetCarStartSlot(int i);          // racer id
-int GetTotalLaps(void);           // total laps
+           // racer count
+          // racer id
+           // total laps
 void UpdateQualifyInfo(int, int, f32);
 void* GetLeagueIndex(void);
 int InitializeDeitySnapshot(RaceStandings* snapshot);

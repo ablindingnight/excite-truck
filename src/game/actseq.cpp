@@ -42,7 +42,7 @@
 
 
 extern "C" {
-int GetRacerCount(void);  // racer count
+  // racer count
 }
 
 

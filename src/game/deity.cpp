@@ -109,9 +109,7 @@ void SetRaceState(int a);
 extern "C" {
 f32 CalculateTimeDifference(const IdealFollower* a, const IdealFollower* b);
 
-int GetCarIdByPlace(int place);
 int IsDeityCarPlayer(int car);
-void AttachCarToLines(int car);
 void ResetLineFollowerPosition(int car_index);
 
 int IsTeleportSpotBlocked(const V2* pos, const V2* dir) {
@@ -613,7 +611,6 @@ void UpdateCarPathData(DeityCar* c) {
 
 extern "C" {
 u32 GetAbsoluteIlpos(LineFollower* f, const ILPos* p);
-f32 CalculateRankDifference(int a, int b);
 }
 
 // Per-car update: tracks the car along the centre and racing lines from a point just ahead of it, keeps the last
@@ -997,7 +994,6 @@ int InitializeDeitySnapshot(RaceStandings* snapshot) {
 }
 
 s32 GetLeaderLap(void);
-f32 GetTimeToGreenFlag(void);
 
 void FillDeityStatus(StatePacket* status) {
     memset(&status->leaderLap, 0, 0x1C);

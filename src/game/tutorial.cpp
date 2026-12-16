@@ -60,6 +60,7 @@
 #include <math.h>
 #include "game/haschild.h"
 #include "game/dashhelper.h"
+#include "game/deity.h"
 
 extern "C" {
 int FindStuntTypeByName(const char* name);  // stunt type by name
@@ -168,7 +169,6 @@ extern CarBody* gCarBodies[8];  // race cars
 
 extern "C" {
 void QueuePopup(const char* title, const char* msg, void (*cb)(const char*, const char*), IOverlayCmd* drawer);
-int GetRacerCount(void);
 void StartReturnToCarCam(int a);
 
 void SetLapBannerLine(const void* a, const void* b);

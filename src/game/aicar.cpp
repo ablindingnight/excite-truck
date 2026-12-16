@@ -52,16 +52,12 @@ extern "C" {
 void SetAISpeedFactor(s32 car, f32 speed_factor);
 struct SkillEntry;
 SkillEntry* GetSkillEntry(int i);
-void AttachCarToLines(s32 car);
-f32 GetTimeToGreenFlag(void);
 void ResetLineFollowerPosition(s32 car_index);
 // Kept private until tutorial's TCar view shares CarBody's type.
 void SetCarThrottle(CarBody* car, f32 throttle);
 // Kept private until tutorial's TCar view shares CarBody's type.
 void SetCarBrake(CarBody* car, f32 brake);
 f32 GetAiRaceSkill(s32 car);
-s32 GetRacerCount(void);
-s32 GetCarIdByPlace(s32 i);
 struct NearCar;
 f32 GetPredictedLineX(const NearCar* p);
 struct DeityBlob;

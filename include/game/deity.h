@@ -143,4 +143,20 @@ public:
 extern "C" DeityCar* GetDeityCar(int i);
 extern "C" DeityCar* GetDeityCarByIndex(int i);
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+s32 GetRacerCount(void);
+f32 GetTimeToGreenFlag(void);
+int GetCarIdByPlace(int place);
+s32 GetCarStartSlot(int i);
+int IsCarFinished(int i);
+void AttachCarToLines(int i);
+f32 CalculateRankDifference(int a, int b);
+s32 GetTotalLaps(void);
+#ifdef __cplusplus
+}
+#endif
+
 #endif

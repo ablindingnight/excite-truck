@@ -15,9 +15,6 @@
 
 extern "C" {
 void ParseAIStrength(s32* lvl, f32* frac, s32 strength);
-int GetRacerCount(void);
-int GetCarIdByPlace(int i);
-f32 CalculateRankDifference(int a, int b);
 }
 
 

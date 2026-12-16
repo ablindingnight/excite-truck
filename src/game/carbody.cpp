@@ -152,7 +152,6 @@ struct HeatTune {
 
 extern "C" {
 void SetMassListFlag(s32 car, u8 a);
-int IsCarFinished(s32 car);
 void ReleaseCarMesh(CarMesh* p);
 f32 GetDriveBoostScale(void);
 void DrawPSysSticks(PSys* sys, const ValMatrix* frame);

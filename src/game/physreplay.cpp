@@ -13,9 +13,10 @@
 #include "game/log.h"
 #include "game/moduletag.h"
 #include "game/mathutil.h"
+#include "game/deity.h"
 
 extern "C" {
-int GetRacerCount(void);                   // racer count
+                   // racer count
 }
 
 
