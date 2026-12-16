@@ -55,34 +55,23 @@ RVec3 Home(int car);
 
 void* operator new(size_t size, const char* tag);
 
-
-struct BVec2 {
-    BVec2(void) {}
-    BVec2(f32 a, f32 b) {
-        x = a;
-        z = b;
-    }
-    f32 x;
-    f32 z;
-};
-
 static inline void PlaceBall(const ILPos& pos, f32* xz, f32 off) {
-    BVec2 dir;
+    V2C dir;
     f32 inv;
     xz[0] = Lerp(pos.seg->pos.x, pos.seg->next->pos.x, pos.t);
     xz[1] = Lerp(pos.seg->pos.y, pos.seg->next->pos.y, pos.t);
     dir.x = Lerp(pos.seg->dir.x, pos.seg->next->dir.x, pos.t);
-    dir.z = Lerp(pos.seg->dir.y, pos.seg->next->dir.y, pos.t);
-    inv = 1.0f / (f32)sqrt(dir.x * dir.x + dir.z * dir.z);
+    dir.y = Lerp(pos.seg->dir.y, pos.seg->next->dir.y, pos.t);
+    inv = 1.0f / (f32)sqrt(dir.x * dir.x + dir.y * dir.y);
     dir.x *= inv;
-    dir.z *= inv;
+    dir.y *= inv;
     {
         f32 t = dir.x;
-        dir.x = dir.z;
-        dir.z = -t;
+        dir.x = dir.y;
+        dir.y = -t;
     }
     xz[0] += dir.x * off;
-    xz[1] += dir.z * off;
+    xz[1] += dir.y * off;
 }
 
 struct RPacket;

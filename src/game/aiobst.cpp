@@ -38,17 +38,6 @@ void* operator new[](size_t size, const char* tag);
 #define CLAMP01(x) ((x) = MIN(kFullFraction, (x)), (x) = MAX((x), 0.0f))
 #define LERP(a, b, t) ((a) + (t) * ((b) - (a)))
 
-struct Pt {
-    f32 x;
-    f32 y;
-};
-
-// A difference of two points (kept in memory, like the original's temporaries).
-struct Delta {
-    f32 x;
-    f32 z;
-};
-
 // The racer's frame accessor (carbody.h's RaceCarRec; retail keeps its weak copy here).
 inline ValMatrix* RaceCarRec::Mtx(void) { return &mtx; }
 
@@ -66,16 +55,12 @@ struct Obst {
 DynamicSimpleArray<Obst>* gAiObstacles;   // all obstacles, by segment
 DynamicSimpleArray<Obst*>* gAiObstacleIndex;  // per segment: the first obstacle at or after it
 
-
-
 extern "C" {
 
 void AssignObstacleSegment(Obst* obstacle, IdealFollower* trk) {
     const ILPos& ts = LocateOnRacingLine(trk, &obstacle->pos);
     obstacle->seg = ts.seg - trk->line->points;
 }
-
-
 
 int IsVerticalTube(CollShape* shape) {
     return (shape->surface < 1000 && shape->type == 'TUBE') && FAbs(shape->frame->rot.z.y) > 0.9f;
@@ -166,15 +151,14 @@ int CountTubeObstacles(SolGroup** groups, int n) {
     return count;
 }
 
-
 void InitObstacleFromTube(Obst* obstacle, const TubeShape* tube) {
 
     f32 radius = tube->rad;
-    Delta axis;
+    V2 axis;
     Vec3 center;
     axis.x = tube->frame->rot.z.x;
-    axis.z = tube->frame->rot.z.z;
-    f32 projectedSpan = Ft(10.0f) * (f32)sqrt(axis.x * axis.x + axis.z * axis.z);
+    axis.y = tube->frame->rot.z.z;
+    f32 projectedSpan = Ft(10.0f) * (f32)sqrt(axis.x * axis.x + axis.y * axis.y);
     obstacle->rad = radius + 0.5f * projectedSpan;
     if (tube->frame->rot.z.y < 0.0f) {
         f32 k = tube->half - Ft(5.0f);
@@ -272,7 +256,6 @@ int GetLateralVelocityBin(int n, const Vec3* vel, const Vec3* right) {
 
 }  // extern "C"
 
-
 const f32 kWidth = 18;  // the lane width the bins cover; a whole number, so MWCC computes the next two at startup
 extern const f32 kBin;
 const f32 gObstBinWidth = kWidth * kBin;
@@ -280,14 +263,12 @@ const f32 kGap = 3.2889998f;  // the gap a car fits through
 s32 gObstBinsPerCar = (s32)(64.0f * (kGap / kWidth)) + 1;  // bins a car needs
 extern const f32 kBin = 0.015625f;
 
-
 struct ObstBin {
     f32 dist;  // offset 0x0
     s32 type;  // offset 0x4
 };
 
 extern "C" {
-
 
 int FillNarrowObstacleGaps(ObstBin* bins, f32 range) {
     int i;
@@ -374,11 +355,11 @@ ValMatrix CopyFrameAhead(const ValMatrix& m) {
 // The driver's view: forward and right in the ground plane, and where it is.
 struct View {
     View(const ValMatrix& f);
-    f32 Ahead(const V2C* p, const Pt& o) const;  // distance of p ahead of o
-    f32 Side(const V2C* p, const Pt& o) const;   // distance of p beside o
-    Pt fwd;    // offset 0x0
-    Pt right;  // offset 0x8
-    Pt at;     // offset 0x10
+    f32 Ahead(const V2C* p, const V2& o) const;  // distance of p ahead of o
+    f32 Side(const V2C* p, const V2& o) const;   // distance of p beside o
+    V2 fwd;    // offset 0x0
+    V2 right;  // offset 0x8
+    V2 at;     // offset 0x10
 };
 
 struct Opts {
@@ -575,22 +556,22 @@ int FindAIObstacleGap(RaceCarRec* race_car, V2* steer, u8 side, int flatten) {
 
 }  // extern "C"
 
-inline f32 View::Ahead(const V2C* p, const Pt& o) const {
-    Delta d;
+inline f32 View::Ahead(const V2C* p, const V2& o) const {
+    V2 d;
     d.x = p->x - o.x;
-    d.z = p->y - o.y;
+    d.y = p->y - o.y;
     f32 fx = fwd.x;
     f32 fy = fwd.y;
-    return fx * d.x + fy * d.z;
+    return fx * d.x + fy * d.y;
 }
 
-inline f32 View::Side(const V2C* p, const Pt& o) const {
-    Delta d;
+inline f32 View::Side(const V2C* p, const V2& o) const {
+    V2 d;
     d.x = p->x - o.x;
-    d.z = p->y - o.y;
+    d.y = p->y - o.y;
     f32 sx = fwd.y;
     f32 sz = -fwd.x;
-    return sx * d.x + sz * d.z;
+    return sx * d.x + sz * d.y;
 }
 
 inline View::View(const ValMatrix& f) {

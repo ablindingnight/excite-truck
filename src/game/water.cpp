@@ -35,9 +35,7 @@
 #include "game/rmtx.h"
 #include "game/viewport.h"
 
-
 void* operator new(size_t size, const char* tag);
-
 
 // A coloured, textured vertex (0x18).
 #include "game/wvert.h"
@@ -72,9 +70,7 @@ void EndWaterMaterial(void);
 }
 
 struct PtTable {
-    struct {
-        f32 x, y;
-    } p[7];
+    V2 p[7];
 };
 
 struct RingTable {
@@ -83,15 +79,9 @@ struct RingTable {
     } r[3];
 };
 
-
-
-
 struct IdxTable {
     u16 i[6];
 };
-
-
-
 
 // The shared reflection cube (0x1B8).
 struct Skybox {
@@ -184,7 +174,6 @@ u8 gWaterDrawEnabled = 1;
 u8 gWaterReflectEnabled = 1;
 f32 gWaterRippleScale = 4.0f;
 
-
 s32 gWaterSystemCount;
 f32 waterHeight;
 u32 farWaterColor;  // far water color (the log line labels it N)
@@ -197,7 +186,6 @@ s32 gWaterSkyboxUsers;
 Skybox* gWaterSkybox;
 f32 lbl_8055FB04;
 WaterBase* gWaterSystems[4];
-
 
 extern "C" {
 
@@ -264,7 +252,6 @@ f32 get_surface_wave_alpha(f32 x) {
     }
     return t.p[6].y;
 }
-
 
 void DrawSurfWaves(void) {
     if (gSurfWaveModel == -1) {
@@ -378,9 +365,6 @@ static inline void LoadModel(s32* out, const char* name) {
         *out = -1;
     }
 }
-
-
-
 
 inline Skybox::Skybox(const char* sunTex) {
     if (ResourceExists(sunTex)) {
@@ -498,7 +482,6 @@ WaterEnvMap::~WaterEnvMap(void) {
         sky = 0;
     }
 }
-
 
 extern "C" inline void CopySkyboxRotation(Mat3* out, const Mat3* in) { *out = *in; }
 

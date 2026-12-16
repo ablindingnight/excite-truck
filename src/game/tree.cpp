@@ -93,7 +93,6 @@ struct TCell {
     void Swap();
 };
 
-
 class CollShape;
 
 // A placed tree (0x44).
@@ -173,8 +172,6 @@ struct TreeType {
     }
 };
 
-
-
 struct TListEntry {
     char name[0x20];             // offset 0x0
     TFileArray<TreeRec> list;    // offset 0x20
@@ -195,14 +192,8 @@ struct TRot {
     f32 scale;  // offset 0x10
 };
 
-struct TPos2 {
-    f32 x;
-    f32 z;
-};
-
-extern "C" void* AddTreeShadow(ValueNode* cfg, const TPos2* p, f32 r);
+extern "C" void* AddTreeShadow(ValueNode* cfg, const V2* p, f32 r);
 extern "C" void SetXLItemOn(void* p, u8 on);
-
 
 #include "game/preload.h"
 #include "game/tscale.h"
@@ -225,9 +216,7 @@ TreePreloader* gTreePreloaderPtr;
 // the function at 0x802BE30C that the split used to give faninfo as "~FanCell" (aids audit 2, 2026-11-17).
 FixedSimpleArray<TreeType, 16> gTreeTypes;
 
-
 extern "C" {
-
 
 s32 CheckResourceExists(const char* name) { return LoadOptionalTexture(name); }
 
@@ -443,9 +432,9 @@ void AddTreeShadowsOfType(TreeType* t) {
         int n = t->set->list->count;
         for (int i = 0; i < n; i++) {
             tr = t->set->list->At(i);
-            TPos2 p;
+            V2 p;
             p.x = tr->mtx.pos.x;
-            p.z = tr->mtx.pos.z;
+            p.y = tr->mtx.pos.z;
             f32 s = tr->mtx.rot.y.y;
             tr->hit = AddTreeShadow(t->shadow, &p, s);
         }
@@ -565,7 +554,6 @@ inline void TCell::Swap() {
     SwapHalf(&first);
     fade = -1.0f;
 }
-
 
 TListEntry* RebaseTreeListEntry(TListEntry* off, u8* base) { return (TListEntry*)((u8*)off + (u32)base); }
 

@@ -9,6 +9,7 @@
 #include "game/vecmul.h"
 #include <string.h>
 #include "game/common.h"
+#include "game/v2.h"
 #include "game/weather.h"
 #include "game/mrender.h"
 
@@ -36,7 +37,6 @@ struct PartSys;
 
 void* operator new(size_t size, const char* tag);
 void* operator new[](size_t size, const char* tag);
-
 
 // A point in a particle array (constructed by new[]).
 typedef RVec3 WPt;
@@ -166,10 +166,6 @@ void DrawBillboardQuad(u32 color, int i, f32 size, f32 x, f32 y, f32 z);
 void EndBillboards(void);
 }
 
-
-
-
-
 const char* gSnowQuadTexName = "snowquad.tex";
 const char* gSnowTexName = "snow.tex";
 const char* gRainTexName = "rain.tex";
@@ -186,10 +182,7 @@ f32 gPrecipDeltaTime;
 s32 gPrecipLastTime;
 Mist* gMists[4];
 
-
 DropSource gDropSources[8];
-
-
 
 // In place, with no alias test.
 static inline void MulTSelf(const void* basis, ValVec3* v) {
@@ -320,7 +313,6 @@ void DrawWeatherEffects(void) {
         EndWeatherDraw();
     }
 }
-
 
 void DrawLightning(void) {
     WView* s = &GetWorld()->views[GetCurrentViewIndex()];
@@ -704,13 +696,6 @@ void SnowSystem::Fill(void) {
     }
 }
 
-struct PVec2 {
-    f32 x, y;
-    void Set(f32 x_, f32 y_) {
-        x = x_;
-        y = y_;
-    }
-};
 void SnowSystem::Spawn(void) {
     f32 asp = GetWidescreenScale();
     f32 ty = tanHalf;
@@ -718,7 +703,7 @@ void SnowSystem::Spawn(void) {
     while (count < max) {
         f32 r = EfxRandomFloat(0.0f, 1.0f);
         f32 k = 0.5f - 0.5f * r;
-        PVec2 g;
+        V2C g;
         g.Set(grav.x * k, grav.y * k);
         f32 ax = 1.0f - AbsFloat(g.x);
         f32 ay = 1.0f - AbsFloat(g.y);
@@ -871,7 +856,7 @@ void RainSystem::Spawn(void) {
         while (count < max) {
             f32 r = EfxRandomFloat(0.0f, 1.0f);
             f32 k = 0.5f - 0.5f * r;
-            PVec2 g;
+            V2C g;
             g.Set(dir.x * k, dir.y * k);
             f32 ax = 1.0f - AbsFloat(g.x);
             f32 ay = 1.0f - AbsFloat(g.y);
@@ -894,7 +879,6 @@ void RainSystem::Spawn(void) {
         }
     }
 }
-
 
 // Inline boundary supported by MWCC stack allocation: returned-vector controls
 // reproduce center/velocity/color slots 32/20/8 versus caller-bound 20/8/32;
@@ -999,4 +983,3 @@ void Mist::Draw(void) {
     }
     ClearGxFogRange();
 }
-

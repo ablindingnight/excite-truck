@@ -70,7 +70,6 @@ void DrawFormattedText(f32 scale, u32 color, u32 flags, f32 x, f32 y, f32 w, con
 
 void* operator new(size_t size, const char* tag);
 
-
 VehicleInfo* GetDriverVehicle(long driver);
 
 // Something told about every awarded stunt. These interfaces come before Task because the
@@ -157,7 +156,6 @@ struct TCar {
     u8 pad6C[0x118 - 0x6C];
     ValVec3 linear_velocity;  // offset 0x118
 };
-
 
 extern "C" {
 void DrawTutorialPopup(const char* title, const char* msg);
@@ -672,7 +670,6 @@ public:
     s32 sel;  // offset 0x8
 };
 
-
 class ChalSubTaskMgr : public CSubTaskMgr {
 public:
     virtual int GetDriveTarget(int a, int b, int c, int d, u32* flags) {
@@ -721,7 +718,6 @@ void CreateTutorialChallenges(void) {
         }
     }
 }
-
 
 int handle_tutorial_restart_key(int key) {
     if (IsTutorialTaskActive()) {
@@ -1062,11 +1058,6 @@ int HandleTutorialMenuChoice(int key) { return handle_tutorial_restart_key(key);
 
 namespace {
 
-struct Delta2 {
-    f32 x;
-    f32 z;
-};
-
 // Takes the tokens the player's car touches (name unproven).
 inline void Challenge::Collect(void) {
     int n;
@@ -1084,14 +1075,14 @@ inline void Challenge::Collect(void) {
                     if (t->path) {
                         if (IsCarInBound(car, t->path)) {
                             if (!t->crossed[n]) {
-                                Delta2 v;
+                                V2 v;
                                 v.x = car->linear_velocity.x;
-                                v.z = car->linear_velocity.z;
-                                if (v.x * v.x + v.z * v.z > 0.001f) {
-                                    f32 inv = 1.0f / (f32)sqrt(v.x * v.x + v.z * v.z);
+                                v.y = car->linear_velocity.z;
+                                if (v.x * v.x + v.y * v.y > 0.001f) {
+                                    f32 inv = 1.0f / (f32)sqrt(v.x * v.x + v.y * v.y);
                                     v.x *= inv;
-                                    v.z *= inv;
-                                    if (Dot2D(v.x, v.z, t->dir.x, t->dir.y) > 0.1f) {
+                                    v.y *= inv;
+                                    if (Dot2D(v.x, v.y, t->dir.x, t->dir.y) > 0.1f) {
                                         got++;
                                         t->active = 0;
                                         snd->Play();
@@ -1151,21 +1142,20 @@ inline void Challenge::Update(void) {
     }
 }
 
-
 // Name unproven: wrapped boundary index (index modulo the point count).
 static inline int InitWrappedBoundaryIndex(const TPath* boundary, int index) {
     return index % boundary->n;
 }
 
 // Name unproven: squared length of the boundary edge ending at point index (wrapped).
-// The Delta2 is a memory object here, so the count is re-read every iteration like retail.
+// The V2 is a memory object here, so the count is re-read every iteration like retail.
 static inline f32 InitBoundaryEdgeSquaredLength(const TVec2* pts, const TPath* boundary, int index) {
     const TVec2* c = &pts[InitWrappedBoundaryIndex(boundary, index)];
     const TVec2* b = &pts[InitWrappedBoundaryIndex(boundary, index - 1)];
-    Delta2 d;
-    d.z = b->y - c->y;
+    V2 d;
+    d.y = b->y - c->y;
     d.x = b->x - c->x;
-    return d.x * d.x + d.z * d.z;
+    return d.x * d.x + d.y * d.y;
 }
 
 }  // namespace
@@ -1200,20 +1190,20 @@ inline void TutorialToken::SetLine(TPath* p, const TVec2* points) {
     mid.x *= 0.5f;
     mid.y *= 0.5f;
     TVec2* c = &path->pts[(best + 1) % path->n];
-    Delta2 d1;
+    V2 d1;
     d1.x = c->x - b.x;
-    d1.z = c->y - b.y;
-    Delta2 d2;
+    d1.y = c->y - b.y;
+    V2 d2;
     d2.x = a.x - b.x;
-    d2.z = a.y - b.y;
+    d2.y = a.y - b.y;
     ValVec3 e1;
     e1.x = d1.x;
     e1.y = 0.0f;
-    e1.z = d1.z;
+    e1.z = d1.y;
     ValVec3 e2;
     e2.x = d2.x;
     e2.y = 0.0f;
-    e2.z = d2.z;
+    e2.z = d2.y;
     PSVECNormalize(&e1, &e1);
     PSVECNormalize(&e2, &e2);
     ValVec3 n3;
@@ -1501,7 +1491,6 @@ inline void ChalList::Update(void) {
         }
     }
 }
-
 
 }  // namespace
 u8 gChallengeElemsWarned;
