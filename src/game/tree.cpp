@@ -52,8 +52,8 @@ void UpdateTreeShakeAnimations(f32 time);
 }
 
 extern "C" {
-s32 LoadTextureWithLoader(s32 (*load)(const char*), const char* name);
-ValueTable* LoadTableWithLoader(ValueTable* (*loader)(const char*), const char* name);
+extern "C" s32 LoadTextureWithLoader(s32 (*load)(const char*), const char* name);
+extern "C" ValueTable* LoadTableWithLoader(ValueTable* (*loader)(const char*), const char* name);
 void CalculateBillboardFrame(ValMatrix* billboard_frame);
 }
 

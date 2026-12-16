@@ -26,4 +26,12 @@ extern "C" int BeginGroundBatch(GMat* g, GBatch* out, FanCell* in, s16 layer);
 
 extern "C" void EndGroundBatch(GMat* g, FanCell* ctx, GBatch* batch, s16 layer, f32 alpha);
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+s32 LoadTextureWithLoader(s32 (*load)(const char*), const char* name);
+#ifdef __cplusplus
+}
+#endif
+
 #endif

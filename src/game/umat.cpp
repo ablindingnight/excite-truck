@@ -29,7 +29,6 @@ typedef ValueTable* (*TableLoader)(const char* name);
 
 extern "C" {
 void ForgetRoadTexture(s32* tex);
-s32 LoadTextureWithLoader(TexLoader f, const char* name);
 }
 
 inline void UMat::Free(void) {
@@ -58,7 +57,6 @@ int IsGlobalParametersNode(ValueNode* node) { return !strcasecmp("global_paramet
 
 int IsUnifiedMaterialSet(ValueNode* node) { return !strcasecmp("unified_material_set", node->GetName()); }
 
-ValueTable* LoadTableWithLoader(TableLoader loader, const char* name);
 
 void LoadMaterialTable(const char* name) {
     ValueTable* table = LoadTableWithLoader(TryLoadValueTable, name);

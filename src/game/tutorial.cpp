@@ -4,6 +4,8 @@
 // apart from the strings.
 // Talks to: amaster (race rules), stunts, physics, ovlayout, dashhelper, eve, ident.
 #include "game/arenabnd.h"
+
+class IOverlayCmd;
 #include "game/loading.h"
 #include "game/race.h"
 #include "game/phystask.h"
@@ -165,7 +167,6 @@ void PlaceCarOnGround(CarPlace* placement, const V2* pos, const V2* dir);
 extern CarBody* gCarBodies[8];  // race cars
 
 extern "C" {
-void QueuePopup(const char* title, const char* msg, void (*cb)(const char*, const char*), IOverlayCmd* drawer);
 void StartReturnToCarCam(int a);
 
 void SetLapBannerLine(const void* a, const void* b);

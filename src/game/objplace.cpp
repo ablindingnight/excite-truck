@@ -29,7 +29,7 @@
 #include <math.h>
 
 extern "C" {
-s32 LoadTextureWithLoader(s32 (*load)(const char*), const char* name);
+extern "C" s32 LoadTextureWithLoader(s32 (*load)(const char*), const char* name);
 void CalculateBillboardFrame(ValMatrix* billboard_frame);                  // camera facing matrix
 }
 

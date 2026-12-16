@@ -26,6 +26,7 @@ extern "C" {
 
 ValueNode*GetUMatGlobalParams(void);
 
+ValueTable* LoadTableWithLoader(ValueTable* (*loader)(const char*), const char* name);
 #ifdef __cplusplus
 }
 #endif
