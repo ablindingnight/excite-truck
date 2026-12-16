@@ -263,42 +263,34 @@ void DrawArtPictureAtPosition(gArtSet* art_set, int idx, f32 x, f32 y, f32 z) {
     }
 }
 
+// Draws one part of the sheet (corners u0, v0 to u1, v1) at the top context's scale. Name unproven.
+inline void DrawPicturePart(gArtSet* art_set, int color, f32 x, f32 y, f32 z, f32 w, f32 h, f32 u0, f32 v0, f32 u1,
+                            f32 v1) {
+    s32 tex = art_set->tex;
+    const UIContext* cam = GetTopUIContext();
+    BeginTexturedDrawWithMatrix(tex, &cam->xf);
+    u32 draw_color = ApplyTopUIAlpha(color);
+    if (!NearZero(cam->scale - 1.0f)) {
+        x += 0.5f * (w * (1.0f - cam->scale));
+        y -= 0.5f * (h * (1.0f - cam->scale));
+        w *= cam->scale;
+        h *= cam->scale;
+    }
+    DrawRect(draw_color, x, y, z, w, h, u0, v0, u1, v1);
+}
+
 void DrawArtPictureRect(gArtSet* art_set, f32 x, f32 y, f32 z, f32 w, f32 h, int idx, int color) {
     if (idx >= 0) {
         Picture* picture = GetPictureAtIndex(art_set, idx);
         if (picture == NULL) {
             DebugPrint("gArt: Picture #%d not found in gArtSet %s", idx, art_set->name);
         } else {
-            f32 sw, sh, u0, v0, u1, v1;
-            sh = h;
-            v1 = picture->v1;
-            sw = w;
-            u1 = picture->u1;
-            v0 = picture->v0;
-            u0 = picture->u0;
-            s32 tex = art_set->tex;
-            const UIContext* cam = GetTopUIContext();
-            BeginTexturedDrawWithMatrix(tex, &cam->xf);
-            u32 draw_color = ApplyTopUIAlpha(color);
-            if (!NearZero(cam->scale - 1.0f)) {
-                sw = w * cam->scale;
-                sh = h * cam->scale;
-                x += 0.5f * (w * (1.0f - cam->scale));
-                y -= 0.5f * (h * (1.0f - cam->scale));
-            }
-            DrawRect(draw_color, x, y, z, sw, sh, u0, v0, u1, v1);
+            DrawPicturePart(art_set, color, x, y, z, w, h, picture->u0, picture->v0, picture->u1,
+                            picture->v1);
         }
     }
 }
 
-
-static inline void SetCroppedUV(f32& ul, f32& vt, f32& ur, f32& vb,
-                               f32 leftU, f32 topV, f32 rightU, f32 bottomV) {
-    ul = leftU;
-    vt = topV;
-    ur = rightU;
-    vb = bottomV;
-}
 
 void DrawCroppedPicture(gArtSet* art_set, int idx, f32 x, f32 y, f32 w, f32 h, f32 left, f32 top, f32 right, f32 bottom,
                  int color) {
@@ -307,25 +299,9 @@ void DrawCroppedPicture(gArtSet* art_set, int idx, f32 x, f32 y, f32 w, f32 h, f
         if (picture == NULL) {
             DebugPrint("gArt: Picture #%d not found in gArtSet %s", idx, art_set->name);
         } else {
-            f32 sw, sh, vb, ur, vt, ul;
-            SetCroppedUV(ul, vt, ur, vb,
-                         LerpClamped(picture->u0, picture->u1, left),
-                         LerpClamped(picture->v0, picture->v1, top),
-                         LerpClamped(picture->u0, picture->u1, right),
-                         LerpClamped(picture->v0, picture->v1, bottom));
-            s32 tex = art_set->tex;
-            sh = h;
-            sw = w;
-            const UIContext* cam = GetTopUIContext();
-            BeginTexturedDrawWithMatrix(tex, &cam->xf);
-            u32 draw_color = ApplyTopUIAlpha(color);
-            if (!NearZero(cam->scale - 1.0f)) {
-                sw = w * cam->scale;
-                sh = h * cam->scale;
-                x += 0.5f * (w * (1.0f - cam->scale));
-                y -= 0.5f * (h * (1.0f - cam->scale));
-            }
-            DrawRect(draw_color, x, y, 0.0f, sw, sh, ul, vt, ur, vb);
+            DrawPicturePart(art_set, color, x, y, 0.0f, w, h, LerpClamped(picture->u0, picture->u1, left),
+                            LerpClamped(picture->v0, picture->v1, top), LerpClamped(picture->u0, picture->u1, right),
+                            LerpClamped(picture->v0, picture->v1, bottom));
         }
     }
 }
