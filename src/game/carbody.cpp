@@ -65,6 +65,7 @@
 #include "game/lerpmtx.h"
 #include "game/eventtype.h"
 #include "game/cartypes.h"
+#include "game/gamemode.h"
 
 
 template <class O, class P, class V> static inline void CbProbe(O* a, O* b, const P* pos, const V* vel, f32 ka, f32 kb) { a->x = pos->x + vel->x * ka; a->y = pos->y + vel->y * ka; a->z = pos->z + vel->z * ka; b->x = pos->x + vel->x * kb; b->y = pos->y + vel->y * kb; b->z = pos->z + vel->z * kb; }
@@ -73,60 +74,6 @@ static inline f32 CbSub(const f32& a, const f32& b) { f32 r = a - b; return r; }
 #define F32(p, o) (*(f32*)((u8*)(p) + (o)))
 #define U32(p, o) (*(u32*)((u8*)(p) + (o)))
 
-// The game mode (GetGameMode, GameMode family: destructor at 0x08), reached through slot 0xCC.
-class VBig {
-public:
-    virtual ~VBig(void);
-    virtual void s0C(void);
-    virtual void s10(void);
-    virtual void s14(void);
-    virtual void s18(void);
-    virtual void s1C(void);
-    virtual void s20(void);
-    virtual void s24(void);
-    virtual void s28(void);
-    virtual void s2C(void);
-    virtual void s30(void);
-    virtual void s34(void);
-    virtual void s38(void);
-    virtual void s3C(void);
-    virtual void s40(void);
-    virtual void s44(void);
-    virtual void s48(void);
-    virtual void s4C(void);
-    virtual void s50(void);
-    virtual void s54(void);
-    virtual void s58(void);
-    virtual void s5C(void);
-    virtual void s60(void);
-    virtual void s64(void);
-    virtual void s68(void);
-    virtual void s6C(void);
-    virtual void s70(void);
-    virtual void s74(void);
-    virtual void s78(void);
-    virtual void s7C(void);
-    virtual void s80(void);
-    virtual void s84(void);
-    virtual void s88(void);
-    virtual void s8C(void);
-    virtual void s90(void);
-    virtual void s94(void);
-    virtual void s98(void);
-    virtual void s9C(void);
-    virtual void sA0(void);
-    virtual void sA4(void);
-    virtual void sA8(void);
-    virtual void sAC(void);
-    virtual void sB0(void);
-    virtual void sB4(void);
-    virtual void sB8(void);
-    virtual void sBC(void);
-    virtual void sC0(void);
-    virtual void sC4(void);
-    virtual void sC8(void);
-    virtual int sCC(s32 id);
-};
 
 // Two tuning values set together.
 struct F32Pair {
@@ -222,7 +169,6 @@ void CarDamageBegin(void);
 void SaveDamageState(CarBody* car, CarState* q);
 void StoreCarState(CarStateBlock* state, const CarState* q);
 void CopyCarStateBlock(const CarStateBlock* block, CarState* q);
-VBig* GetGameMode(void);
 void CreateCarGearMgr(void);
 void AddMassListCar(void);
 }
@@ -2000,7 +1946,7 @@ void StepCarBodies(void) {
         UpdateAiDriversHook();
     }
     UpdateInterludeAiOrders();
-    GetGameMode()->sC8();
+    GetGameMode()->vfC8();
     n = 0;
     GetMassListArrays(&mass, &contact, &cross, &cx, &n);
     for (i = 0; i < n; i++) {
@@ -2740,7 +2686,7 @@ int CanCarBeDamaged(CarBody* car) {
             return 0;
         }
     }
-    return GetGameMode()->sCC(car->index);
+    return GetGameMode()->CanCarBeDamaged(car->index);
 }
 
 

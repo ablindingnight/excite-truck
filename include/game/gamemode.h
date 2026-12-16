@@ -66,7 +66,7 @@ public:
     virtual void LockResults(void);
     virtual void UnlockResults(void);
     virtual void vfC8(void);
-    virtual int CanCarBeDamaged(void);
+    virtual int CanCarBeDamaged(int car);
     virtual int vfD0(void);
     virtual int vfD4(int car);
     virtual int vfD8(void);
@@ -128,7 +128,7 @@ public:
     virtual void LockResults(void) {}
     virtual void UnlockResults(void) {}
     virtual void vfC8(void) {}
-    virtual int CanCarBeDamaged(void) { return 1; }
+    virtual int CanCarBeDamaged(int car) { return 1; }
     virtual int vfD0(void) { return 0; }
     virtual int vfD4(int car) {
         int r = 0;
