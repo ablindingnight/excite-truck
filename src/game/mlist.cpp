@@ -57,6 +57,8 @@ struct MLPiece {
     u8 pad[0xC];
 };
 
+// What DrawSurfWithState draws: to drsurf and model.cpp it is a Surf, with its draw size at 0x18. Retail reads the size
+// here at 0x8, where a Surf has its format bytes. Why is unknown, so this view stays apart from Surf.
 struct MLPrim {
     u8 pad[8];
     f32 size;     // offset 0x8

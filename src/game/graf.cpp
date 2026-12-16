@@ -140,6 +140,8 @@ TrackMod* CreateScrollingTrackModifier(void);
 TrackMod* CreateSanityTMH(void);
 }
 
+// By TObj::type. Only the first 24 are ever made (gModelHandlers); "Sanity" is in the table but out of reach.
+// "Animation" and "Unknown" share a factory whose handler draws nothing; a type out of range becomes "Unknown" (8).
 const GrafFactory gTrackModifierFactories[25] = {
     {"Simple Model", CreateGenericTrackModifier},     {"Point-Facing", CreatePointFacingHandler}, {"Axis-Facing", CreateAxisFacingTrackModifier},
     {"Sky", CreateSkyTrackModifier},              {"Multi-Facing", CreateMultiFacingTrackModifier}, {"Rotator", CreateRotatorTrackModifier},
