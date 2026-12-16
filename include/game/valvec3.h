@@ -119,21 +119,17 @@ struct Mat3 {
         return m;
     }
     void SetEuler(float y, float x, float z);
-    // Through row pointers, as bonemgr's code stores them (field stores schedule differently).
     void Identity(void) {
-        struct Row {
-            float x, y, z;
-        };
-        Row* r = (Row*)this;
-        r[0].x = 1.0f;
-        r[0].y = 0.0f;
-        r[0].z = 0.0f;
-        r[1].x = 0.0f;
-        r[1].y = 1.0f;
-        r[1].z = 0.0f;
-        r[2].x = 0.0f;
-        r[2].y = 0.0f;
-        r[2].z = 1.0f;
+        float (*m)[3] = (float(*)[3])this;
+        m[0][0] = 1.0f;
+        m[0][1] = 0.0f;
+        m[0][2] = 0.0f;
+        m[1][0] = 0.0f;
+        m[1][1] = 1.0f;
+        m[1][2] = 0.0f;
+        m[2][0] = 0.0f;
+        m[2][1] = 0.0f;
+        m[2][2] = 1.0f;
     }
     Mat3& Transpose(void) {
         float t;
