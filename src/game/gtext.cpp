@@ -1124,20 +1124,12 @@ void RenderTextWithOutline(void) {
 
 void ClearIngameText(void) { gIngameText.count = 0; }
 
-struct GTextStyle {
-    GTextFont* font;  // offset 0x0
-    u32 color;   // offset 0x4
-    int align;   // offset 0x8
-    f32 scale;   // offset 0xC
-    f32 xs;      // offset 0x10
-};
-
-void DrawTextFormatted(GTextStyle* style, const char* fmt, f32 x, f32 y, ...) {
+void DrawTextFormatted(GTextStyle* style, f32 x, f32 y, const char* fmt, ...) {
     char buf[128];
     va_list ap;
-    va_start(ap, y);
+    va_start(ap, fmt);
     vsprintf(buf, fmt, ap);
-    DrawColoredText(buf, style->font, x, y, style->color, style->align, style->scale, 1.0f, style->xs);
+    DrawColoredText(buf, style->font, x, y, style->color, style->align, style->scale, 1.0f, style->width_scale);
 }
 
 // Unused (the canvas path was removed): MWCC drops the function and keeps its string.

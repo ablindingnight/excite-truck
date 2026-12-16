@@ -7,6 +7,7 @@
 #include "game/dbgflag.h"
 #include "game/simplearray.h"
 #include "game/common.h"
+#include "game/gart.h"
 #include "game/gtext.h"
 #include "game/image.h"
 #include "game/uidraw.h"
@@ -294,39 +295,7 @@ void ShowWiiStrap(void) {
 
 void* operator new(size_t size, const char* tag);
 
-// Track-name text style (0x14, tagged "font").
-struct CupText {
-    CupText(const char* name) {
-        font = 0;
-        color = -1;
-        flags = 9;
-        scale = 1.0f;
-        f10 = 1.0f;
-        font = gTextGetFont(name);
-    }
-    ~CupText(void) {
-        ReleaseGTextFont(font);
-        font = 0;
-    }
-    GTextFont* font;    // offset 0x0
-    s32 color;   // offset 0x4
-    u32 flags;   // offset 0x8
-    f32 scale;   // offset 0xC
-    f32 f10;     // offset 0x10
-};
-
 extern "C" {
-
-f32 GetPictureWidth(gArtSet* art_set, int part);
-void DrawArtPictureAtPosition(gArtSet* art_set, int part, f32 x, f32 y, f32 z);
-void DrawArtPictureRect(void* art_set, f32 x, f32 y, f32 z, f32 w, f32 h, int idx, u32 color);
-#ifdef __MWERKS__
-void DrawTextFormatted(CupText* style, f32 x, f32 y, const char* fmt, ...);
-#else
-// PORT: gtext's definition takes (st, fmt, x, y, ...): reorder for the x86 stack (PPC floats ride in FPRs).
-void DrawTextFormatted(CupText* style, const char* fmt, f32 x, f32 y, ...);
-#define DrawTextFormatted(st, x, y, fmt, ...) (DrawTextFormatted)(st, fmt, x, y, ##__VA_ARGS__)
-#endif
 
 }  // extern "C"
 
@@ -337,10 +306,10 @@ public:
         tileSel = gArtGet("tile_cup_s.art");
         tile = gArtGet("tile_cup.art");
         tracks = gxGetImage("e3_trks.img");
-        text = new ("font") CupText("uifnt_o.gtx");
+        text = new ("font") GTextStyle("uifnt_o.gtx");
         text->scale = 0.7f;
-        text->flags = (text->flags & ~7) | 4;
-        text->flags = (text->flags & ~0x58) | 0x10;
+        text->align = (text->align & ~7) | 4;
+        text->align = (text->align & ~0x58) | 0x10;
         count = 2;
         sel = selection;
         pos = (f32)sel;
@@ -359,7 +328,7 @@ public:
             gArtSet* art = cur ? tileSel : tile;
             DrawArtPictureAtPosition(art, 0, 200.0f + off - GetPictureWidth(art, 0), 100.0f, 0.0f);
             DrawArtPictureRect(tracks, 30.0f + off, 70.0f, 0.0f, 140.0f, 140.0f, i, cur ? 0xFFFFFF00 : 0xC0202020);
-            CupText* tx = text;
+            GTextStyle* tx = text;
             tx->color = cur ? 0xFFFFFF00 : 0xC0202020;
             DrawTextFormatted(text, 100.0f + off - 20.0f, -86.0f, i == 0 ? "FIJI" : "MEXICO");
         }
@@ -373,7 +342,7 @@ public:
     s32 count;       // offset 0x24
     s32 sel;         // offset 0x28
     f32 pos;         // offset 0x2C: eases toward sel
-    CupText* text;   // offset 0x30
+    GTextStyle* text;   // offset 0x30
 };
 
 extern "C" {

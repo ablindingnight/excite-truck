@@ -23,14 +23,6 @@
 // Retail's first .sdata2 entry (name unproven). A whole number, so MWCC keeps the load.
 const f32 lbl_80563930 = 1;
 
-
-// Physical font payload and release sequence are observed at +0x34/+0x78.
-// No held base-method implementation is reconstructed by these declarations.
-class ProfileFontState {
-public:
-    ~ProfileFontState(void) { ReleaseGTextFont(font); font=0; }
-    GTextFont* font; u32 color; int alignment; f32 scale,widthScale;
-};
 // Both states are file-local (unnamed namespace): retail's Key reaches its keyboard rows from the .data section base
 // (ordinary pooled literals, not weak @STRING@ objects), and those rows sit after the vtables, i.e. Key is compiled in
 // the deferred phase (an inline method reached only through the vtable). Names unproven.
@@ -43,7 +35,7 @@ public:
     virtual int Key(int key);
     char displayed[20]; // Physical span; original field semantics remain unknown.
     char* text; int cursor;
-    ProfileFontState font;
+    GTextStyle font;
     bool active;
 };
 class ProfileKeyboardState : public MenuState {
@@ -55,10 +47,10 @@ public:
     ProfileTextState textItem;
     int column,row;
     bool upper; char shiftLabel[10];
-    ProfileFontState font;
+    GTextStyle font;
 };
 }
-typedef char CheckProfileFontSize[sizeof(ProfileFontState)==0x14?1:-1];
+typedef char CheckProfileFontSize[sizeof(GTextStyle)==0x14?1:-1];
 typedef char CheckProfileTextSize[sizeof(ProfileTextState)==0x4C?1:-1];
 typedef char CheckProfileKeyboardSize[sizeof(ProfileKeyboardState)==0x8C?1:-1];
 
@@ -125,9 +117,6 @@ extern char gProfileSelectInfo[4][100];
 
 extern const char lbl_80344120[];
 extern const char lbl_80344148[];
-// The callee's va_list starts after two GPR and two FP fixed arguments.
-// Its first two FP values are drawing coordinates, not format substitutions.
-void DrawTextFormatted(const void*, const char*, f32, f32, ...);
 }
 
 extern "C" {
@@ -412,16 +401,16 @@ void ProfileTextState::Draw(void) {
     else {
         font.color = 0xFF000000;
         int height = h;
-        f32 width = CalculateTextWidth(font.font, text, font.widthScale);
+        f32 width = CalculateTextWidth(font.font, text, font.width_scale);
         width=font.scale*width;DrawColoredQuad(0xFFFFFFFF, x, y, x+width, y - (f32)height, 0.0f);
     }
     f32 callY=y;f32 callX=x;
-    DrawColoredText(displayed, font.font, callX, callY, font.color, font.alignment, font.scale, lbl_80563930, font.widthScale);
+    DrawColoredText(displayed, font.font, callX, callY, font.color, font.align, font.scale, lbl_80563930, font.width_scale);
     // Original prefix starts at sp+0x10; capacity 18 is inferred from slot names,
     // not independently recoverable from the non-bounds-checked sprintf call.
     char prefix[18];
     sprintf(prefix, "%*.*s", cursor, cursor, text);
-    f32 width = CalculateTextWidth(font.font, prefix, font.widthScale) * font.scale;
+    f32 width = CalculateTextWidth(font.font, prefix, font.width_scale) * font.scale;
     f32 cursorX = x + width;
     DrawColoredQuad(0xFFFFD03F, cursorX - lbl_80563930, y, lbl_80563930 + cursorX,
                y - (f32)h, 0.0f);
@@ -429,7 +418,7 @@ void ProfileTextState::Draw(void) {
 
 void ProfileKeyboardState::Enter(void) {
     f32 cellWidth;f32 width=(f32)w;f32 cellHeight=(f32)h/4.0f;cellWidth=width/10.0f;
-    f32 textWidth = CalculateTextWidth(font.font, "BS", font.widthScale);
+    f32 textWidth = CalculateTextWidth(font.font, "BS", font.width_scale);
     textWidth=font.scale*textWidth;f32 fitWidth=(cellWidth-5.5f)/textWidth;
     int fontHeight=GetGTextFontHeight(font.font);f32 heightGap=cellHeight-5.5f;f32 fitHeight=heightGap/(f32)fontHeight;
     font.scale = fitHeight < fitWidth ? fitHeight : fitWidth;
@@ -518,11 +507,11 @@ inline void ProfileKeyboardState::Draw(void) {
     for (int row = 0; row < 4; row++) {
         x = startX;
         for (int column = 0; column < 10; column++) {
-            if (row == 3 && column == 9) DrawTextFormatted(&font, "%cOK", x, y, 1);
-            else if (row == 3 && column == 8) DrawTextFormatted(&font, "%cBS", x, y, 1);
+            if (row == 3 && column == 9) DrawTextFormatted(&font, x, y, "%cOK", 1);
+            else if (row == 3 && column == 8) DrawTextFormatted(&font, x, y, "%cBS", 1);
             else {
                 const char* keys = upper ? "!@#$%^&*()ABCDEFGHIJKLMNOPQRSTUVWXYZ. " : "1234567890abcdefghijklmnopqrstuvwxyz. ";
-                DrawTextFormatted(&font, "%c%c", x, y, 1, keys[row * 10 + column]);
+                DrawTextFormatted(&font, x, y, "%c%c", 1, keys[row * 10 + column]);
             }
             x = x + cellWidth;
         }

@@ -26,12 +26,36 @@ void PrintfGText(GTextFont*,unsigned long,int,const char*,float,float,float,...)
 }
 // gtext.cpp's functions, as it defines them.
 #include "game/common.h"
+
+// How DrawTextFormatted draws its text. Names unproven.
+struct GTextStyle {
+    GTextStyle(void) {}
+    GTextStyle(const char* name) {
+        font = 0;
+        color = -1;
+        align = 9;
+        scale = 1.0f;
+        width_scale = 1.0f;
+        font = gTextGetFont(name);
+    }
+    ~GTextStyle(void) {
+        ReleaseGTextFont(font);
+        font = 0;
+    }
+    GTextFont* font;  // offset 0x0
+    u32 color;        // offset 0x4
+    int align;        // offset 0x8
+    f32 scale;        // offset 0xC
+    f32 width_scale;  // offset 0x10
+};
+
 #ifdef __cplusplus
 extern "C" {
 #endif
 
 void SetDefaultOutlineColor(void);
 void PrintFormattedText(GTextFont* font, u32 color, int align, const char* fmt, f32 x, f32 y, f32 z, f32 scale, f32 xs, ...);
+void DrawTextFormatted(GTextStyle* style, f32 x, f32 y, const char* fmt, ...);
 
 #ifdef __cplusplus
 }
