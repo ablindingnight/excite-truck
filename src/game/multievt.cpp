@@ -315,10 +315,8 @@ public:
 };
 
 // Definition ownership/order unproven: preserve actual per-use literal addresses.
-// The name an event is listed under. The u8* parameter is retail's (the string label is
-// @STRING@EventFriendlyName__FPUc).
-inline const char* EventFriendlyName(u8* info) {
-    EventInfo* event = (EventInfo*)info;
+// The name an event is listed under.
+inline const char* EventFriendlyName(EventInfo* event) {
     return event->node->GetString("friendly_name", GetEventDisplayName(event->id));
 }
 
@@ -556,7 +554,7 @@ inline void EvPicker::SetEnv(EvPairs** pairs, const char* env_) {
             if (gMultiEventTesting && j >= 0) {
                 ents[count].name = gEventUnlockList->data[j].bracket;
             } else {
-                ents[count].name = EventFriendlyName((u8*)ev);
+                ents[count].name = EventFriendlyName(ev);
             }
             count++;
         }
