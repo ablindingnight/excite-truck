@@ -117,8 +117,8 @@ f32 GetCenterX(void);
 f32 GetScreenCenterY(void);
 f32 GetScreenBottom(void);
 f32 GetMaxDigitWidth(void);
-void DrawColoredTextWithShadow(u32 color, int flags, const char* fmt, f32 scale, f32 x, f32 y, ...);
-void DrawFormattedString(u32 color, int flags, const char* fmt, f32 scale, f32 x, f32 y, ...);
+void DrawColoredTextWithShadow(f32 scale, u32 color, int flags, f32 x, f32 y, const char* fmt, ...);
+void DrawFormattedString(f32 scale, u32 color, int flags, f32 x, f32 y, const char* fmt, ...);
 f32 CalculateDashTextWidth(const char* text, f32 scale);
 void DrawDashSolidRect(u32 color, f32 x, f32 y, f32 w, f32 h);
 void DrawGradientRectangle(f32 x, f32 y, f32 w, f32 h, u32 color0, u32 color1);
@@ -290,7 +290,7 @@ void DrawDashRow(const DashRow* row, u32 color, f32 x, f32 y) {
     }
     DrawDashSolidRect(-1, x, y + kBarHeight / 2.0f, row->b * kBarWidth / 100.0f, kBarHeight);
     DrawDashSolidRect(color, x, y + kBarHeight / 2.0f, row->a * kBarWidth / 100.0f, kBarHeight);
-    DrawColoredTextWithShadow(-1, 0x14, "%s", 1.0f, x + kBarWidth / 2.0f, y, row);
+    DrawColoredTextWithShadow(1.0f, -1, 0x14, x + kBarWidth / 2.0f, y, "%s", row);
 }
 
 void DrawSpeedGaugeBar(const DashRow* row, u32 color, f32 x, f32 y) {
@@ -299,7 +299,7 @@ void DrawSpeedGaugeBar(const DashRow* row, u32 color, f32 x, f32 y) {
     }
     DrawDashSolidRect(-1, x, y + kBarHeight / 2.0f, row->b * kBarWidth / 100.0f, kBarHeight);
     DrawDashSolidRect(color, x, y + kBarHeight / 2.0f, row->a * kBarWidth / 100.0f, kBarHeight);
-    DrawColoredTextWithShadow(-1, 0x11, "%s", 1.0f, 4.0f + x, y, row);
+    DrawColoredTextWithShadow(1.0f, -1, 0x11, 4.0f + x, y, "%s", row);
 }
 
 u32 GetDashTextColor(int kind) {
@@ -368,13 +368,13 @@ void DrawDashRows(int player) {
         f32 ty = 1.0f + (y - h / 2.0f);
         switch (row->type) {
         case 1:
-            DrawColoredTextWithShadow(GetDashTextColor(row->a), 0x11, "%s", 1.0f, x10, ty, row);
+            DrawColoredTextWithShadow(1.0f, GetDashTextColor(row->a), 0x11, x10, ty, "%s", row);
             break;
         case 2:
         {
             f32 x = x10 + CalculateDashTextWidth("000", 1.0f);
-            DrawColoredTextWithShadow(-1, 0x12, "%d", 1.0f, x, ty, row->a);
-            DrawColoredTextWithShadow(-1, 0x11, "%s", 1.0f, x10 + CalculateDashTextWidth("000 ", 1.0f), ty, row);
+            DrawColoredTextWithShadow(1.0f, -1, 0x12, x, ty, "%d", row->a);
+            DrawColoredTextWithShadow(1.0f, -1, 0x11, x10 + CalculateDashTextWidth("000 ", 1.0f), ty, "%s", row);
             break;
         }
         case 3:
@@ -387,17 +387,17 @@ void DrawDashRows(int player) {
                 sprintf(buf, "$%d", row->a);
                 break;
             }
-            DrawColoredTextWithShadow(GetDashTextColor(row->b), 0x11, "%s", 1.0f, x10, ty, row);
-            DrawColoredTextWithShadow(GetDashTextColor(row->b), 0x12, "%s", 1.0f, xr - 4.0f, ty, buf);
+            DrawColoredTextWithShadow(1.0f, GetDashTextColor(row->b), 0x11, x10, ty, "%s", row);
+            DrawColoredTextWithShadow(1.0f, GetDashTextColor(row->b), 0x12, xr - 4.0f, ty, "%s", buf);
             break;
         case 4:
-            DrawColoredTextWithShadow(-1, 0x11, "%s", 1.0f, x10, ty, row);
-            DrawColoredTextWithShadow(-1, 0x12, "%d/%d", 1.0f, xr - 4.0f, ty, row->a, row->b);
+            DrawColoredTextWithShadow(1.0f, -1, 0x11, x10, ty, "%s", row);
+            DrawColoredTextWithShadow(1.0f, -1, 0x12, xr - 4.0f, ty, "%d/%d", row->a, row->b);
             break;
         case 5:
-            DrawColoredTextWithShadow(0xFFFFD03F, 0x11, "%s", 1.0f, x10, ty, row);
+            DrawColoredTextWithShadow(1.0f, 0xFFFFD03F, 0x11, x10, ty, "%s", row);
             if ((f32)fmod(GetWorldTime(), 0.5) > 0.1f) {
-                DrawColoredTextWithShadow(0xFFFFD03F, 0x12, "%d/%d", 1.0f, xr - 4.0f, ty, row->a, row->b);
+                DrawColoredTextWithShadow(1.0f, 0xFFFFD03F, 0x12, xr - 4.0f, ty, "%d/%d", row->a, row->b);
             }
             break;
         case 6:
@@ -472,10 +472,10 @@ void DrawDashBarRows(int player) {
         ty = 1.0f + (y - h / 2.0f);
         switch (row->type) {
         case 1:
-            DrawFormattedString(GetDashTextColor(row->a), 0x12, "%s", 1.1f, x9, ty, row);
+            DrawFormattedString(1.1f, GetDashTextColor(row->a), 0x12, x9, ty, "%s", row);
             break;
         case 2:
-            DrawFormattedString(-1, 0x12, "%d %s", 1.4f, x9, ty, row->a, row);
+            DrawFormattedString(1.4f, -1, 0x12, x9, ty, "%d %s", row->a, row);
             break;
         case 3:
             sprintf(buf, "%d", row->a);
@@ -487,17 +487,17 @@ void DrawDashBarRows(int player) {
                 sprintf(buf, "$%d", row->a);
                 break;
             }
-            DrawFormattedString(GetDashTextColor(row->b), 0x11, "%s", 1.0f, x9, ty, row);
-            DrawFormattedString(GetDashTextColor(row->b), 0x12, "%s", 1.0f, xr - 4.0f, ty, buf);
+            DrawFormattedString(1.0f, GetDashTextColor(row->b), 0x11, x9, ty, "%s", row);
+            DrawFormattedString(1.0f, GetDashTextColor(row->b), 0x12, xr - 4.0f, ty, "%s", buf);
             break;
         case 4:
-            DrawFormattedString(-1, 0x11, "%s", 1.0f, x9, ty, row);
-            DrawFormattedString(-1, 0x12, "%d/%d", 1.0f, xr - 4.0f, ty, row->a, row->b);
+            DrawFormattedString(1.0f, -1, 0x11, x9, ty, "%s", row);
+            DrawFormattedString(1.0f, -1, 0x12, xr - 4.0f, ty, "%d/%d", row->a, row->b);
             break;
         case 5:
-            DrawFormattedString(0xFFFFD03F, 0x11, "%s", 1.0f, x9, ty, row);
+            DrawFormattedString(1.0f, 0xFFFFD03F, 0x11, x9, ty, "%s", row);
             if ((f32)fmod(GetWorldTime(), 0.5) > 0.1f) {
-                DrawFormattedString(0xFFFFD03F, 0x12, "%d/%d", 1.0f, xr - 4.0f, ty, row->a, row->b);
+                DrawFormattedString(1.0f, 0xFFFFD03F, 0x12, xr - 4.0f, ty, "%d/%d", row->a, row->b);
             }
             break;
         case 6:
@@ -521,7 +521,7 @@ void DrawDashBarRows(int player) {
         case 10:
             size = 20.0f;
             f32 cy = ty + 0.5f * size;
-            DrawFormattedString(GetDashTextColor(row->a), 0x12, "%s", 1.0f, x9, ty, row);
+            DrawFormattedString(1.0f, GetDashTextColor(row->a), 0x12, x9, ty, "%s", row);
             if (row->b >= 0) {
                 DrawSpriteWithSize(gReplayButtonArt, row->b, x9, cy, size, size);
             }
@@ -617,7 +617,7 @@ void DrawCenterTextRows(int player) {
         f32 scale = GetCenterItemScale(row->type);
         f32 lineH = scale * gDashTextHeight;
         f32 ty = y - 0.5f * lineH;
-        DrawColoredTextWithShadow(GetCenterItemColor(row->type), 0x14, row->text, scale, x, ty);
+        DrawColoredTextWithShadow(scale, GetCenterItemColor(row->type), 0x14, x, ty, row->text);
         y -= lineH;
     }
 }
@@ -880,19 +880,19 @@ void DrawCenteredText(const char* text) {
     PrintFormattedText(gDashFont2, -1, 0x14, x, ty, 0.0f, scale, 1.0f, "%s", text);
 }
 
-void DrawFormattedString(u32 color, int flags, const char* fmt, f32 scale, f32 x, f32 y, ...) {
+void DrawFormattedString(f32 scale, u32 color, int flags, f32 x, f32 y, const char* fmt, ...) {
     va_list args;
     char buf[0x200];
-    va_start(args, y);
+    va_start(args, fmt);
     vsprintf(buf, fmt, args);
     va_end(args);
     QueueText(buf, color, flags, 0, x, y, 0.73333335f * scale);
 }
 
-void DrawColoredTextWithShadow(u32 color, int flags, const char* fmt, f32 scale, f32 x, f32 y, ...) {
+void DrawColoredTextWithShadow(f32 scale, u32 color, int flags, f32 x, f32 y, const char* fmt, ...) {
     va_list args;
     char buf[0x200];
-    va_start(args, y);
+    va_start(args, fmt);
     vsprintf(buf, fmt, args);
     va_end(args);
     QueueText(buf, color & 0xFF000000, flags, 0, 2.0f + x, y - 2.0f, 0.73333335f * scale);
@@ -908,11 +908,11 @@ void FormatAndPrintText(f32 scale, u32 color, int flags, f32 x, f32 y, const cha
     DrawColoredText(buf, gDashTextFont, x, y, color, flags, 0.73333335f * scale, 0.0f, 1.0f);
 }
 
-void DrawFormattedTextElement(u32 color, int flags, const char* fmt, f32 scale, f32 x, f32 y, ...) {
+void DrawFormattedTextElement(f32 scale, u32 color, int flags, f32 x, f32 y, const char* fmt, ...) {
     va_list args;
     char buf[0x200];
     if (gDashDigitFont) {
-        va_start(args, y);
+        va_start(args, fmt);
         vsprintf(buf, fmt, args);
         va_end(args);
         if (strlen(buf) >= 0x200) {
@@ -931,10 +931,10 @@ void DrawFormattedText(f32 scale, u32 color, int flags, f32 x, f32 y, f32 w, con
     DrawWrappedText(buf, gDashTextFont, color, flags, 1, x, y, w, 0.73333335f * scale, 0.0f, 1.0f);
 }
 
-void DrawFormattedColoredText(u32 color, int flags, const char* fmt, f32 scale, f32 x, f32 y, ...) {
+void DrawFormattedColoredText(f32 scale, u32 color, int flags, f32 x, f32 y, const char* fmt, ...) {
     va_list args;
     char buf[0x200];
-    va_start(args, y);
+    va_start(args, fmt);
     vsprintf(buf, fmt, args);
     va_end(args);
     DrawColoredText(buf, gDashBigTextFont, x, y, color, flags, scale, 0.0f, 1.0f);
@@ -953,7 +953,7 @@ void DrawPlayerNameBox(const char* text, int player) {
     QueueVerticalBevelLine(x + w, y, h);
     QueueDashHorizontalLine(x, y - h, 1.0f + w);
     QueueVerticalBevelLine(x, y, h);
-    DrawFormattedString(-1, 0xC, text, scale, cx, y);
+    DrawFormattedString(scale, -1, 0xC, cx, y, text);
 }
 
 void ShowMessageText(const char* text, int) { WrapAndAddTextRows(text, 13); }
@@ -964,7 +964,7 @@ void DrawTextWithBackground(int x, int y, const char* text) {
     f32 bx = (x - 320.0f) - w / 2;
     f32 by = (240.0f - y) + h / 2;
     QueueColoredRectangle(bx, by, w, h, 0x80000000);
-    DrawFormattedString(-1, 0x14, "%s", GetTextScaleForSize(gDashTextHeight), bx, by, text);
+    DrawFormattedString(GetTextScaleForSize(gDashTextHeight), -1, 0x14, bx, by, "%s", text);
 }
 
 int CalculateTextWidthForSize(int size, const char* text) {

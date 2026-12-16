@@ -130,7 +130,7 @@ int IsRaceAbortRequested(void);  // defined char in unk_80127398.cpp; MWCC calle
 char IsRaceAbortRequested(void);  /* PORT: the definition's width (x86 leaves the upper bits undefined) */
 #endif
 void SubmitAwards(void);
-void DrawColoredTextWithShadow(u32 color, int flags, const char* fmt, f32 scale, f32 x, f32 y, ...);
+void DrawColoredTextWithShadow(f32 scale, u32 color, int flags, f32 x, f32 y, const char* fmt, ...);
 void FlushDashDrawing(void);
 
 // overlay.cpp / escape.cpp / replay.cpp / raceload.cpp (C++ linkage; this part of the file sits in an extern "C" block)
@@ -932,7 +932,7 @@ void DrawDemoText(void) {
     ResetTransformMatrix(&cam);
     SetRenderCamera(&cam);
     SetupCameraProjection(DemoNear, DemoFar, DemoFov[0]);
-    DrawColoredTextWithShadow(0xFFFFFF00, 9, "DEMO", DemoNear, -270.0f, -180.0f);
+    DrawColoredTextWithShadow(DemoNear, 0xFFFFFF00, 9, -270.0f, -180.0f, "DEMO");
     FlushDashDrawing();
     ResetTevAlpha();
 }

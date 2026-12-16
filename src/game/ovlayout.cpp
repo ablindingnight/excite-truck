@@ -33,20 +33,9 @@ extern "C" {
 int IsLetterbox(void);
 s32 GetViewportHeight(void);  // screen height
 s32 GetViewportWidth(void);  // screen width
-#ifdef __MWERKS__
-void DrawFormattedString(f32 scale, f32 x, f32 y, u32 color, int flags, const char* fmt, ...);
-void DrawFormattedColoredText(f32 scale, f32 x, f32 y, u32 color, int flags, const char* fmt, ...);
-void DrawFormattedTextElement(f32 scale, f32 x, f32 y, u32 color, int flags, const char* fmt, ...);
-#else
-// PORT: dashhelper's definitions take (color, flags, fmt, scale, x, y, ...); on the PPC the floats travel in FPRs
-// whatever their position, on x86 every argument is a stack slot. Same calls, reordered for the definition.
-void DrawFormattedString(u32 color, int flags, const char* fmt, f32 scale, f32 x, f32 y, ...);
-void DrawFormattedColoredText(u32 color, int flags, const char* fmt, f32 scale, f32 x, f32 y, ...);
-void DrawFormattedTextElement(u32 color, int flags, const char* fmt, f32 scale, f32 x, f32 y, ...);
-#define DrawFormattedString(s, x, y, c, f, fmt, ...) (DrawFormattedString)(c, f, fmt, s, x, y, ##__VA_ARGS__)
-#define DrawFormattedColoredText(s, x, y, c, f, fmt, ...) (DrawFormattedColoredText)(c, f, fmt, s, x, y, ##__VA_ARGS__)
-#define DrawFormattedTextElement(s, x, y, c, f, fmt, ...) (DrawFormattedTextElement)(c, f, fmt, s, x, y, ##__VA_ARGS__)
-#endif
+void DrawFormattedString(f32 scale, u32 color, int flags, f32 x, f32 y, const char* fmt, ...);
+void DrawFormattedColoredText(f32 scale, u32 color, int flags, f32 x, f32 y, const char* fmt, ...);
+void DrawFormattedTextElement(f32 scale, u32 color, int flags, f32 x, f32 y, const char* fmt, ...);
 }
 
 
@@ -363,12 +352,14 @@ void SetRectPosition(Rect* r, int handle_index) {
 
 void DrawTextElement(const TextElem* text_elem, const char* text) {
     f32 y = OverlayToScreenY(text_elem->pos.y);
-    DrawFormattedString(text_elem->scale, OverlayToScreenX(text_elem->pos.x, text_elem->elemJust), y, text_elem->color, text_elem->just, text);
+    DrawFormattedString(text_elem->scale, text_elem->color, text_elem->just, OverlayToScreenX(text_elem->pos.x,
+                        text_elem->elemJust), y, text);
 }
 
 void DrawColoredTextElem(const TextElem* text_elem, const char* text) {
     f32 y = OverlayToScreenY(text_elem->pos.y);
-    DrawFormattedColoredText(text_elem->scale, OverlayToScreenX(text_elem->pos.x, text_elem->elemJust), y, text_elem->color, text_elem->just, text);
+    DrawFormattedColoredText(text_elem->scale, text_elem->color, text_elem->just, OverlayToScreenX(text_elem->pos.x,
+                             text_elem->elemJust), y, text);
 }
 
 
@@ -376,7 +367,8 @@ static inline const char* LayoutTextFormat() { return "%s"; }
 
 void DrawTextElemString(const TextElem* text_elem, const char* text) {
     f32 y = OverlayToScreenY(text_elem->pos.y);
-    DrawFormattedTextElement(text_elem->scale, OverlayToScreenX(text_elem->pos.x, text_elem->elemJust), y, text_elem->color, text_elem->just, LayoutTextFormat(), text);
+    DrawFormattedTextElement(text_elem->scale, text_elem->color, text_elem->just, OverlayToScreenX(text_elem->pos.x,
+                             text_elem->elemJust), y, LayoutTextFormat(), text);
 }
 
 void DrawGartElemPart(const GartElem* elem, gArtSet* art, int part) {
@@ -641,8 +633,8 @@ public:
     }
     static void DrawInfo(const BoxElem* elem) {
         QueueColoredRectangle(OverlayToScreenX(elem->pos.x, 4), OverlayToScreenY(elem->pos.y - 15.0f), 100.0f, 15.0f, 0x40000000);
-        DrawFormattedString(0.6f, OverlayToScreenX(elem->pos.x, 4), OverlayToScreenY(elem->pos.y - 15.0f), -1, 9, "%.0f, %.0f (%.0f, %.0f)",
-                    elem->pos.x, elem->pos.y, elem->w, elem->h);
+        DrawFormattedString(0.6f, -1, 9, OverlayToScreenX(elem->pos.x, 4), OverlayToScreenY(elem->pos.y - 15.0f),
+                            "%.0f, %.0f (%.0f, %.0f)", elem->pos.x, elem->pos.y, elem->w, elem->h);
     }
     virtual void ToggleEdit(void) { editing = !editing; }
     virtual int IsEditing(void) { return editing; }
@@ -713,14 +705,16 @@ public:
             label = selected->handler->Label();
             if (label) {
                 if (!selected->target) {
-                    DrawFormattedString(0.6f, OverlayToScreenX(selected->r.x, 4), OverlayToScreenY(selected->r.y), -1, 9, LayoutTextFormat(), label);
+                    DrawFormattedString(0.6f, -1, 9, OverlayToScreenX(selected->r.x, 4),
+                                        OverlayToScreenY(selected->r.y), LayoutTextFormat(), label);
                 } else if (selected == edit_context->hover) {
-                    DrawFormattedString(0.6f, OverlayToScreenX(selected->r.x + ((ElemBase*)selected->target)->pos.x, 4),
-                                OverlayToScreenY(selected->r.y + ((ElemBase*)selected->target)->pos.y - 10.0f), -1, 12,
-                                LayoutTextFormat(), label);
+                    DrawFormattedString(0.6f, -1, 12,
+                                        OverlayToScreenX(selected->r.x + ((ElemBase*)selected->target)->pos.x, 4),
+                                        OverlayToScreenY(selected->r.y + ((ElemBase*)selected->target)->pos.y - 10.0f),
+                                        LayoutTextFormat(), label);
                     QueueColoredRectangle(OverlayToScreenX(20.0f, 4), OverlayToScreenY(60.0f), 150.0f, 15.0f, 0x40000000);
-                    DrawFormattedString(0.6f, OverlayToScreenX(20.0f, 4), OverlayToScreenY(60.0f), -1, 9, LayoutTextFormat(),
-                                ((ElemBase*)selected->target)->name);
+                    DrawFormattedString(0.6f, -1, 9, OverlayToScreenX(20.0f, 4), OverlayToScreenY(60.0f),
+                                        LayoutTextFormat(), ((ElemBase*)selected->target)->name);
                 }
             }
         }

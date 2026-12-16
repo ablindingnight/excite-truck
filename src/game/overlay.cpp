@@ -117,9 +117,9 @@ extern "C" {
 f32 GetScreenLeft(void);
 f32 GetDashScreenTop(void);
 CarInfo* GetCarInfoByOrder(int index);
-void DrawFormattedString(u32 color, int flags, const char* fmt, f32 scale, f32 x, f32 y, ...);
+void DrawFormattedString(f32 scale, u32 color, int flags, f32 x, f32 y, const char* fmt, ...);
 const char* FormatIntegerWithSuffix(int place, char* buf);
-void DrawColoredTextWithShadow(u32 color, int flags, const char* fmt, f32 scale, f32 x, f32 y, ...);
+void DrawColoredTextWithShadow(f32 scale, u32 color, int flags, f32 x, f32 y, const char* fmt, ...);
 void EnableKeyboardBindings(void);
 void LoadDashFonts(const char* name);
 void LoadDashboardAssets(void);
@@ -620,7 +620,7 @@ inline void ClosureOverlay::DrawContinue(void) {
         x = GetDashScreenRight() - 132.0f;
         y = 95.0f + GetScreenBottom();
         DrawContinueBackground(x - 35.0f, y, kOverlayFullScale);
-        DrawFormattedString(0xFFFFFFFF, 0x11, "Continue", 0.6f, x, y);
+        DrawFormattedString(0.6f, 0xFFFFFFFF, 0x11, x, y, "Continue");
     }
 }
 
@@ -943,7 +943,7 @@ void ResultsOverlay::DrawTimes(void) {
         x = x0;
         x += 54.0f;
         if (r->params.flags & 1) {
-            DrawFormattedString(0xFFFFFF00, 0x41, "%d", 1.5f, x, y - 21.6f - 27.0f, r->params.score);
+            DrawFormattedString(1.5f, 0xFFFFFF00, 0x41, x, y - 21.6f - 27.0f, "%d", r->params.score);
             x += 85.0f;
         } else if (r->params.flags & 2) {
             t = r->params.time;
@@ -953,13 +953,14 @@ void ResultsOverlay::DrawTimes(void) {
                 int sec = t;
                 SafeSprintf(buf, sizeof(buf), "%d:%02d", sec, (int)(100.0f * t) - sec * 100);
             }
-            DrawFormattedString(0xFFFFFF00, 0x41, "%s", 1.5f, x, y - 21.6f - 27.0f, buf);
+            DrawFormattedString(1.5f, 0xFFFFFF00, 0x41, x, y - 21.6f - 27.0f, "%s", buf);
             x += 135.0f;
         } else {
-            DrawFormattedString(0xFFFFFF00, 0x41, "%s", 1.5f, x, y - 21.6f - 27.0f, FormatIntegerWithSuffix(i + 1, place));
+            DrawFormattedString(1.5f, 0xFFFFFF00, 0x41, x, y - 21.6f - 27.0f, "%s", FormatIntegerWithSuffix(i + 1,
+                                place));
             x += 85.0f;
         }
-        DrawFormattedString(0xFFFFFF00, 0x21, "%s", kOverlayFullScale, x, y - 21.6f - 27.0f, r->setup.driverName);
+        DrawFormattedString(kOverlayFullScale, 0xFFFFFF00, 0x21, x, y - 21.6f - 27.0f, "%s", r->setup.driverName);
     }
 }
 
@@ -967,7 +968,7 @@ void KioskDeadDriverOverlay::Draw(void) {
     char buf[0x48];
     if (gRaceInfo->truck->raceFlags & 0x10) {
         sprintf(buf, "Press %s to RESET", gResetButtonName);
-        DrawColoredTextWithShadow(0xFFFFFFFF, 0x14, "%s", kOverlayKioskLabelScale.value, 0.0f, 125.0f, buf);
+        DrawColoredTextWithShadow(kOverlayKioskLabelScale.value, 0xFFFFFFFF, 0x14, 0.0f, 125.0f, "%s", buf);
     }
 }
 

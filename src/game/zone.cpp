@@ -1404,7 +1404,7 @@ void SnapToGroundWithHint(s16* h, ZoneVec3* p);
 void SpawnFireAt(ZoneVec3* pos);
 }  // extern "C"
 extern "C" {
-void DrawFormattedString(u32 color, int size, const char* text, f32 scale, f32 x, f32 y, ...);
+void DrawFormattedString(f32 scale, u32 color, int size, f32 x, f32 y, const char* text, ...);
 }
 
 /* Helper name unproven: puts both posts on the ground, half a unit up. */
@@ -1690,7 +1690,7 @@ void ZoneMaster::DrawMissed(int p, ZoneCar* zone_car) const {
         f32 s;
         GetZoneGateEnds(t, &a, &b);
         s = LerpRange(0.4f, 0.9f, 1.8f, 1.0f, t);
-        DrawFormattedString(col, 12, "TIME MISSED", s, 0.0f, ScreenToCenteredY(a.y));
+        DrawFormattedString(s, col, 12, 0.0f, ScreenToCenteredY(a.y), "TIME MISSED");
     }
     if (zone_car->timeLeft < gZoneTuning.lowTimeWarnT) {
         f32 f = 1.0f - zone_car->timeLeft / gZoneTuning.lowTimeWarnT;

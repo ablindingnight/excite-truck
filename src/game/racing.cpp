@@ -67,7 +67,7 @@ void DrawActionText(void);
 f32 GetScreenBottom(void);
 void QueueColoredRectangle(f32 x, f32 y, f32 w, f32 h, u32 color);
 CarInfo* GetCarInfoByOrder(int index);
-void DrawFormattedString(u32 color, int flags, const char* fmt, f32 scale, f32 x, f32 y, ...);
+void DrawFormattedString(f32 scale, u32 color, int flags, f32 x, f32 y, const char* fmt, ...);
 f32 GetPlayerViewRight(int player);
 f32 GetPlayerViewTop(int player);
 f32 GetPlayerViewCenterX(int unk);
@@ -649,15 +649,15 @@ void RacingOverlay::DrawStandings(void) {
     after = after < 0 ? 0 : after;
     y = 85.0f;
     for (i = i < 1 ? 1 : i; i < gRaceInfo->stats->place; i++) {
-        DrawFormattedString(-1, 9, "%d. %s", 1.0f, -280.0f, y, i, GetCarInfoByOrder(i - 1)->setup.driverName);
+        DrawFormattedString(1.0f, -1, 9, -280.0f, y, "%d. %s", i, GetCarInfoByOrder(i - 1)->setup.driverName);
         y -= 20.0f;
     }
-    DrawFormattedString(-0x100, 9, "%d. %s", 1.0f, -280.0f, y, gRaceInfo->stats->place,
-                gRaceInfo->racer->setup.driverName);
+    DrawFormattedString(1.0f, -0x100, 9, -280.0f, y, "%d. %s", gRaceInfo->stats->place,
+                        gRaceInfo->racer->setup.driverName);
     y -= 20.0f;
     for (i = gRaceInfo->stats->place + 1; i <= gRaceInfo->stats->place + after && i <= GetHumanPlayerCount();
          i++) {
-        DrawFormattedString(-1, 9, "%d. %s", 1.0f, -280.0f, y, i, GetCarInfoByOrder(i - 1)->setup.driverName);
+        DrawFormattedString(1.0f, -1, 9, -280.0f, y, "%d. %s", i, GetCarInfoByOrder(i - 1)->setup.driverName);
         y -= 20.0f;
     }
 }
@@ -670,8 +670,8 @@ void RacingOverlay::DrawScore(void) {
     f32 x = GetPlayerViewRight(gRaceInfo->player) - 60.0f;
     f32 y = GetPlayerViewTop(gRaceInfo->player) - 314.0f;
     DrawArtPictureRect(uiArt, x, y, 0.0f, 60.0f, 45.0f, 3, -1);
-    DrawFormattedString(-0x100, 10, "%d", 0.94f, x - 10.0f, y, score0);
-    DrawFormattedString(-0x100, 10, "%d", 0.94f, x - 10.0f, y - 22.5f, score1);
+    DrawFormattedString(0.94f, -0x100, 10, x - 10.0f, y, "%d", score0);
+    DrawFormattedString(0.94f, -0x100, 10, x - 10.0f, y - 22.5f, "%d", score1);
 }
 
 

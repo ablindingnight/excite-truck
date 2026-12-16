@@ -199,7 +199,7 @@ void StartActionSequenceWithRumble(ActionSequence* s, int forward, int rumble, c
 }  // extern "C"
 
 extern "C" {
-void DrawFormattedString(u32 color, int flags, const char* fmt, f32 scale, f32 x, f32 y, ...);
+void DrawFormattedString(f32 scale, u32 color, int flags, f32 x, f32 y, const char* fmt, ...);
 f32 GetActionSequenceResetTime(ActionSequence* s);
 u8 GetActSeqTriggerResets(ActionSequence* s);
 int IsActionSequenceRunning(ActionSequence* s);
@@ -238,7 +238,7 @@ inline void ASText::Draw(void) {
             }
         }
         u32 color = AlphaRGB(alpha, 0xFFFFFF) & ~0xFF;
-        DrawFormattedString(color, 12, "%s", 1.2f, 0.0f, 130.0f, title);
+        DrawFormattedString(1.2f, color, 12, 0.0f, 130.0f, "%s", title);
         char buf[0x40];
         SafeStrCopy(buf, text, 0x40);
         f32 y = 100.0f;
@@ -248,7 +248,7 @@ inline void ASText::Draw(void) {
             if (line_end) {
                 *line_end = 0;
             }
-            DrawFormattedString(color, 12, "%s", 1.0f, 0.0f, y, line);
+            DrawFormattedString(1.0f, color, 12, 0.0f, y, "%s", line);
             line = line_end ? line_end + 1 : NULL;
             y -= 15.0f;
         }
