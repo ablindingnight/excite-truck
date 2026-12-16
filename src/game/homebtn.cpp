@@ -32,11 +32,9 @@ void UpdateWpadSettings(void);
 void UpdateRumbleAllowed(void);
 void SpuResetRemoteVolumes(void);
 void WPADControlMotor(s32 chan, u32 cmd);
-GXRenderModeObj* GetGxRenderMode(void);  // render mode
-void BeginGxFrame(void);
+  // render mode
 
-void FinishGxFrame(void);
-void ResetGraphicsState(void);
+struct TVtx;
 
 void HBMCreate(void* info);
 void HBMDelete(void);

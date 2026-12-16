@@ -43,6 +43,7 @@
 
 // Saves the viewport and sets a new one; the destructor restores it (mrender.cpp).
 #include "game/viewport.h"
+#include "game/gx.h"
 
 // Saves the projection and sets a new one; the destructor restores it (mrender.cpp).
 
@@ -52,7 +53,6 @@ extern "C" {
 void GetStartLine(Vec2* pos, Vec2* dir);
 
 void SetUIVertex(Vertex* vertex, u32 color, f32 x, f32 y, f32 z, f32 u, f32 w);
-void SetGxAlphaUpdate(int pass);
 }
 
 

@@ -20,7 +20,6 @@
 #include <revolution/GX/GXTransform.h>
 
 extern "C" {
-GXRenderModeObj* GetGxRenderMode(void);
 }
 
 

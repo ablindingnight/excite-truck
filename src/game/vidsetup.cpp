@@ -11,6 +11,7 @@
 #include "game/blendpair.h"
 
 #include "game/unkstatics16.h"
+#include "game/gx.h"
 
 struct VidModeInfo {
     u32 width;
@@ -37,7 +38,6 @@ void AllocAnimStreamBuffers(void);
 void FreeAnimStreamBuffers(void);
 void ReleaseTextureCache(void);
 void fn_802CF5FC(void);
-void ResetGraphicsState(void);
 void UpdateSystemNow(void);
 void ProfAdvanceRenderFrame(void);
 void fn_802E4C18(int x);

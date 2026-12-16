@@ -38,7 +38,6 @@ void InvertCameraMatrix(void);
 void LoadGxPositionMatrix(const void* xf, int i);
 void LoadGxPosMtx0(const void* xf);
 void LoadTextureMatrix(int i, f32 m[2][4]);
-void SetAlphaPassState(int pass);
 void ClearIndirectTexture(void);
 
 // GXTexObj: the SDK's.
