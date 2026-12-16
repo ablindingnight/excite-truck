@@ -308,18 +308,6 @@ void ForgetFlipBook(FlipBook* b) { ReleaseFlipBook(b); }
 
 
 
-static inline const ValVec3* FrameOffset(u32 flags, FlipFrame** fr, f32 k) {
-    const ValVec3*o;
-    if (flags & 8) {
-        ValV3 off(Lerp(fr[0]->offset.x, fr[1]->offset.x, k), Lerp(fr[0]->offset.y, fr[1]->offset.y, k),
-                 Lerp(fr[0]->offset.z, fr[1]->offset.z, k));
-        o = &off;
-    } else {
-        o = &fr[0]->offset;
-    }
-    return o;
-}
-
 int InterpolateFlipbookFrame(FlipBook* b, f32 t, const ValVec3* pos) {
     FlipFrame* fr[2] = {0, 0};
     f32 start = 0.0f;
@@ -344,8 +332,11 @@ int InterpolateFlipbookFrame(FlipBook* b, f32 t, const ValVec3* pos) {
     f32 v2 = (flags & 1) ? Lerp(from_frame->v2, n->v2, k) : from_frame->v2;
     u32 color = (flags & 2) ? LerpColorBytes(from_frame->color, n->color, k) : from_frame->color;
     f32 size = (flags & 8) ? Lerp(fr[0]->size, fr[1]->size, k) : fr[0]->size;
-    const ValVec3* frame_offset = FrameOffset(flags, fr, k);
-    ValVec3 d = *frame_offset;
+    const ValV3& frame_offset = (flags & 8) ? ValV3(Lerp(fr[0]->offset.x, fr[1]->offset.x, k),
+                                                   Lerp(fr[0]->offset.y, fr[1]->offset.y, k),
+                                                   Lerp(fr[0]->offset.z, fr[1]->offset.z, k))
+                                           : fr[0]->offset;
+    ValVec3 d = frame_offset;
     V3 p;
     FlipCornerAdd(&p, &d, pos);
     if (flags & 4) {
