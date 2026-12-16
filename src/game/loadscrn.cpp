@@ -14,10 +14,6 @@
 #include "game/gamedb.h"
 
 
-void LoadingBegin(const EventInfo* info, long difficulty);
-void LoadingStop3(void);
-void LoadingFinish(void);
-void LoadingNop(void);
 
 
 // A menu state; most slots are empty defaults.

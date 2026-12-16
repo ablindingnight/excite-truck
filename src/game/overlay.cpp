@@ -150,8 +150,6 @@ int DrawArenaPreRace(void);
 int DrawArenaPostRace(void);
 int HasEarnedGrade(void);
 }
-void LoadingStop2(void);
-int LoadingHandleKey(int key);
 
 
 extern RetryFlags gResultsChoice;

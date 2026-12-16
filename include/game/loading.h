@@ -15,4 +15,17 @@ void LoadTipsSequence(void);
 int LoadingDraw(void);
 void LoadingFadeOut(void);
 
+struct EventInfo;
+
+void LoadingBegin(const EventInfo* info, s32 difficulty);
+void LoadingFinish(void);
+BOOL LoadingFrame(void);
+int LoadingHandleKey(int key);
+void LoadingInitHook(void);
+void LoadingNop(void);
+void LoadingShutdownHook(void);
+void LoadingStop2(void);
+void LoadingStop3(void);
+void LoadingUpdate(void);
+
 #endif

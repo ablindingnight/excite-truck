@@ -2,6 +2,7 @@
 // menu on request (stopping rumble), runs and draws it each frame, acts on its result (return to menu or
 // reset) and blocks the game loop while it is up. Names are guesses apart from the strings.
 // Loads "homeBtn.arc". Talks to: kernel, gx, file, rjoy, spu, sysconfig.
+#include "game/loading.h"
 #include <string.h>
 #include "game/common.h"
 #include "game/unk_80127398.h"
@@ -52,7 +53,6 @@ void HBMUpdateSound(void);
 
 void HBMCreateSound(const char* file, void* buf, u32 size);
 void HBMSetAdjustFlag(bool on);
-int LoadingFrame(void);
 
 
 struct HBMDataInfo {
