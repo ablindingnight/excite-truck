@@ -859,9 +859,6 @@ f32 GetOrbitSideOffset(int i, f32* wander);
 
 // Target lateral offset: the lane blend (plus the wander), scaled by the throttle response, pushed back when
 // the car is over the lane edge and finally clamped to the track width.
-// Same body as mathutil's AbsFloat; with AbsFloat at its one use, GetAiSideOffset differs in 9 of 162 rows (gain's register).
-static inline f32 AbsF(f32 v) { double a = __fabs(v); return a; }
-
 f32 GetAiSideOffset(AIDriver* driver, f32 t, int steer) {
     f32 wander;
     f32 out = 0.0f;
@@ -872,11 +869,16 @@ f32 GetAiSideOffset(AIDriver* driver, f32 t, int steer) {
     f32 fast = 1.5f * gAiCarWidth * gAiYellowMoveoutFactor;
     f32 resp = GetAITemperance(t, driver->line_length);
     int calm = driver->mode == 0 || driver->mode == 3;
-    f32 gain = calm ? resp * slow : resp * fast;
+    f32 gain;
+    if (calm) {
+        gain = resp * slow;
+    } else {
+        gain = resp * fast;
+    }
     f32 push = 0.0f;
     if (steer && driver->aim.valid) {
         f32 x = driver->aim.offset;
-        f32 over = gain / 2.0f + AbsF(x) - driver->now.laneHalf;
+        f32 over = gain / 2.0f + AbsFloat(x) - driver->now.laneHalf;
         over = over > 0.0f ? over : 0.0f;
         f32 sign = x > 0.0f ? 1.0f : -1.0f;
         push = -sign * over;
