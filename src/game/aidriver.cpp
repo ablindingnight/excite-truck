@@ -46,9 +46,9 @@ void OnAiCarDeactivated(s32 idx);
 void TickCatchup(void);
 void UpdateOrbitPositions(void);
 u8* GetCurrentPhobMsg(void);
-void SetCarBrake(void* car, f32 brake);
-void SetCarThrottle(void* car, f32 throttle);
-void SetCarSteering(void* car, f32 steer);
+void SetCarBrake(CarBody* car, f32 brake);
+void SetCarThrottle(CarBody* car, f32 throttle);
+void SetCarSteering(CarBody* car, f32 steer);
 }
 
 
@@ -72,7 +72,7 @@ struct AICarInfo {
 class NullDriver : public IDriver {
 public:
     virtual ~NullDriver(void);
-    virtual void Init(void* car, void* q) {}
+    virtual void Init(CarBody* car, BodyDesc* desc) {}
     virtual void Connect(void) {}
     virtual void Stop(void) {}
 };
@@ -81,8 +81,8 @@ class ParkDriver : public IDriver {
 public:
     ParkDriver(bool f) { flag = f; }
     virtual ~ParkDriver(void);
-    virtual void Init(void* car, void* q) { SetCar(car); }
-    virtual void SetCar(void* c) { car = c; }
+    virtual void Init(CarBody* car, BodyDesc* desc) { SetCar(car); }
+    virtual void SetCar(CarBody* c) { car = c; }
     virtual void Connect(void) {
         SetCarBrake(car, 1.0f);
         SetCarThrottle(car, 0.0f);
@@ -92,7 +92,7 @@ public:
     virtual u32 Flags(void) { return flag ? 0x100 : 0; }
 
     bool flag;  // offset 0x4
-    void* car;  // offset 0x8
+    CarBody* car;  // offset 0x8
 };
 
 extern const f32 lbl_80560108;

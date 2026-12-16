@@ -36,12 +36,6 @@
 #include "game/vecmul.h"
 #include <math.h>
 
-
-
-#define F32(p, o) (*(f32*)((u8*)(p) + (o)))
-#define S32(p, o) (*(s32*)((u8*)(p) + (o)))
-#define U32(p, o) (*(u32*)((u8*)(p) + (o)))
-
 struct PFlags {
     u8 lvl : 3;
     u8 reverse : 1;
@@ -177,8 +171,8 @@ class HybridDriver : public IDriver {
 public:
     HybridDriver(IDriver* ai_driver, PlayerDriver* player_driver);
     virtual ~HybridDriver(void);
-    virtual void Init(void* car_, void* q_);
-    virtual void SetCar(void* car_);
+    virtual void Init(CarBody* car, BodyDesc* desc);
+    virtual void SetCar(CarBody* car);
     virtual u32 Flags(void);
     virtual int GetPacketSize(const u8* packet);
     virtual void ApplyPackets(const u8* a, const u8* b, f32 t, int* size_a, int* size_b);
@@ -220,8 +214,8 @@ public:
     PlayerDriver(void);
     virtual ~PlayerDriver(void);
     virtual u32 Flags(void);
-    virtual void Init(void* car_, void* q);
-    virtual void SetCar(void* car_);
+    virtual void Init(CarBody* car, BodyDesc* desc);
+    virtual void SetCar(CarBody* car);
     virtual void Connect(void);
     virtual void Stop(void);
     virtual void Update(void);
@@ -419,26 +413,25 @@ Recorder::~Recorder(void) {}
 
 extern "C" {
 
-void HybridDriver::Init(void* car_, void* q_) {
-    pad = ((CarBody*)car_)->ident.player_slot_flags & 3;
+void HybridDriver::Init(CarBody* car, BodyDesc* desc) {
+    pad = car->ident.player_slot_flags & 3;
     Recorder* recorder = new ("repl_di") Recorder(pad);
     rec = recorder;
     player->input = recorder;
-    f25 = S32(q_, 0x5C) == 0;
-    f26 = S32(q_, 0x5C) != 0;
-    body = (CarBody*)car_;
-    index = ((CarBody*)car_)->index;
+    f25 = ((CarDesc*)desc)->block.mode == 0;
+    f26 = ((CarDesc*)desc)->block.mode != 0;
+    body = car;
+    index = car->index;
     deity = GetDeityCarByIndex(index);
     ideal = deity->Ideal();
-    ai->Init(car_, q_);
-    player->Init(car_, q_);
+    ai->Init(car, desc);
+    player->Init(car, desc);
     if (OptProfile()) {
         gForceAiDriver = 1;
     }
 }
 
-void HybridDriver::SetCar(void* car_) {
-    CarBody* car = (CarBody*)car_;
+void HybridDriver::SetCar(CarBody* car) {
     body = car;
     index = car->index;
     ai->SetCar(car);
@@ -887,8 +880,7 @@ void PlayerDriver::Stop(void) {
     padIndex = -1;
 }
 
-void PlayerDriver::Init(void* car_, void* q) {
-    CarBody* car = (CarBody*)car_;
+void PlayerDriver::Init(CarBody* car, BodyDesc* desc) {
     body = car;
     index = car->index;
     Connect();
@@ -903,8 +895,7 @@ void PlayerDriver::Init(void* car_, void* q) {
 int Recorder::vf70(void) {
     return src->vf70(); }
 
-void PlayerDriver::SetCar(void* car_) {
-    CarBody* car = (CarBody*)car_;
+void PlayerDriver::SetCar(CarBody* car) {
     body = car;
     index = car->index;
 }

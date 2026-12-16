@@ -105,8 +105,8 @@ void AttachCarToLines(s32 car);
 int IsCarRacing(s32 car);
 f32 GetTimeToGreenFlag(void);
 void ResetLineFollowerPosition(s32 car_index);
-void SetCarThrottle(void* car, f32 throttle);
-void SetCarBrake(void* car, f32 brake);
+void SetCarThrottle(CarBody* car, f32 throttle);
+void SetCarBrake(CarBody* car, f32 brake);
 f32 GetAiRaceSkill(s32 car);
 f32 GetOrbitSpeedFactor(s32 car);
 int IsArenaOver(void);
@@ -506,8 +506,7 @@ AIDriver::~AIDriver(void) {
     gLiveAiDriverCount--;
 }
 
-void AIDriver::Init(void* carp, void* q) {
-    CarBody* car = (CarBody*)carp;
+void AIDriver::Init(CarBody* car, BodyDesc* desc) {
     body = car;
     nextStep = 2;
     connected = 0;
