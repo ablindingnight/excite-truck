@@ -62,6 +62,8 @@ struct GroundHeader {
     GItem* items;    // offset 0x28
     u32 unk2C;       // offset 0x2C
     u8* runs;        // offset 0x30
+    f32 GetHeight(ValVec3* normal, f32 x, f32 z);  // Name unproven
+    GTile* TileAt(int tx, int tz);
 };
 
 struct FakeField {
@@ -100,7 +102,7 @@ s32 gGroundTileOriginZ;              // tile origin z
 u8 gHeightFieldLoaded;               // loaded
 s32 gHeightDeformCount[2];           // deform count
 
-static inline GTile* TileAt(GroundHeader* ground, int tx, int tz) {
+inline GTile* GroundHeader::TileAt(int tx, int tz) {
     int ix = tx - gGroundTileOriginX;
     int iz = tz - gGroundTileOriginZ;
     if (ix < 0 || iz < 0) {
@@ -113,7 +115,7 @@ static inline GTile* TileAt(GroundHeader* ground, int tx, int tz) {
     if (i == 0xFFFF) {
         return 0;
     }
-    return &ground->tiles[i];
+    return &tiles[i];
 }
 
 extern "C" int SampleFakeHeightfield(int x, int z, f32* out, s32* mat, s16* unused);
@@ -133,7 +135,7 @@ static inline int Sample(int x, int z, f32* out, s32* mat, s16* unused) {
     int tz = z / 32;
     int local_x = x - tx * 32;
     int local_z = z - tz * 32;
-    GTile* t = TileAt(g, tx, tz);
+    GTile* t = g->TileAt(tx, tz);
     if (!t) {
         return 0;
     }
@@ -496,9 +498,8 @@ f32 GetTerrainHeightOrDefault(f32 x, f32 z) {
     return h;
 }
 
-static inline f32 GroundHeightAt(ValVec3* normal, f32 x, f32 z) {  // name unproven
-    GroundHeader* g = gTrackGround;
-    if (!g->tiled) {
+inline f32 GroundHeader::GetHeight(ValVec3* normal, f32 x, f32 z) {
+    if (!tiled) {
         f32 h = 0.0f;
         if (!QueryGroundAtWorldPos(&h, 0, 0, normal, x, z)) {
             h = 0.0f;
@@ -510,8 +511,8 @@ static inline f32 GroundHeightAt(ValVec3* normal, f32 x, f32 z) {  // name unpro
         }
         return h;
     }
-    f32 fx = g->scaleX * (x + g->offX);
-    f32 fz = g->scaleZ * (z + g->offZ);
+    f32 fx = scaleX * (x + offX);
+    f32 fz = scaleZ * (z + offZ);
     int ix = Round(fx);
     int iz = Round(fz);
     int tx = ix / 32;
@@ -519,7 +520,7 @@ static inline f32 GroundHeightAt(ValVec3* normal, f32 x, f32 z) {  // name unpro
     int lx = ix - tx * 32;
     int lz = iz - tz * 32;
     f32 h;
-    GTile* t = TileAt(g, tx, tz);
+    GTile* t = TileAt(tx, tz);
     if (!t) {
         if (normal) {
             normal->x = 0.0f;
@@ -546,8 +547,8 @@ static inline f32 GroundHeightAt(ValVec3* normal, f32 x, f32 z) {  // name unpro
         }
         hx -= h;
         hz -= h;
-        f32 sx = (lx & 1 ? -1.0f : 1.0f) / g->scaleX;
-        f32 sz = (lz & 1 ? -1.0f : 1.0f) / g->scaleZ;
+        f32 sx = (lx & 1 ? -1.0f : 1.0f) / scaleX;
+        f32 sz = (lz & 1 ? -1.0f : 1.0f) / scaleZ;
         normal->Set(-hx * sx, AbsD(sx * sz), -hz * sz);
         PSVECNormalize(normal, normal);
         return h;
@@ -564,7 +565,7 @@ static inline f32 GroundHeightAt(ValVec3* normal, f32 x, f32 z) {  // name unpro
 }
 
 f32 GetHeightfieldHeight(ValVec3* normal, f32 x, f32 z) {
-    return GroundHeightAt(normal, x, z);
+    return gTrackGround->GetHeight(normal, x, z);
 }
 
 
@@ -668,7 +669,7 @@ int FindGroundLayersAt(void* q, f32 x, f32 z, int* out, f32 min_height, int capa
     int tz = iz / 32;
     int lx = ix - tx * 32;
     int lz = iz - tz * 32;
-    GTile* t = TileAt(g, tx, tz);
+    GTile* t = g->TileAt(tx, tz);
     if (!t) {
         return 0;
     }
@@ -705,7 +706,7 @@ f32 GetTerrainMorphSpeedAt(void* q, f32 x, f32 z) {  // q: the caller passes bod
     int tz = iz / 32;
     int lx = ix - tx * 32;
     int lz = iz - tz * 32;
-    GTile* t = TileAt(g, tx, tz);
+    GTile* t = g->TileAt(tx, tz);
     if (!t) {
         return 0.0f;
     }
