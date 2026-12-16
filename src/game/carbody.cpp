@@ -901,7 +901,6 @@ void CarBody::PostRace(void) {
 extern "C" {
 void UpdatePlayerCarControls(void);
 void UpdateAiDriversHook(void);  // updates every AI driver
-void UpdateInterludeAiOrders(void);
 void fn_801BF1B4(void);
 SurfType* GetSurfType(int i);
 int GetGroundSurfaceType(const f32* p);

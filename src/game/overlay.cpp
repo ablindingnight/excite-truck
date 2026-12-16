@@ -8,6 +8,7 @@
 // CodeWarrior emits an inline function right after the first function that references it (in
 // reverse order of first reference), and defers the rest to the end of the unit; the order of the
 // definitions below follows from that.
+#include "game/interlude.h"
 #include "game/mem.h"
 #include "game/vidsetup.h"
 #include <stdio.h>
@@ -100,7 +101,6 @@ int HasArenaPostRace(void);
 void ShowMessageText(const char* text, int player);
 int DrawArenaIntro(int player);
 void UpdateDashHelper(void);
-void UpdateInterludeMessage(void);
 void SetScreenViewports(int numPlayers);
 void DrawArenaOverlay(int player);
 int HandleMasterKey(int player, u16 key);

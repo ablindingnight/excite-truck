@@ -18,6 +18,12 @@ void DrawInterludeEditor(void);
 void FreeInterludeActionList(void);
 int HandleInterludeKey(int key);
 
+void InitInterlude(void);
+void ResetInterlude(void);
+void UpdateInterludeAiOrders(void);
+void UpdateInterludeMessage(void);
+void debug_event(void);
+
 #ifdef __cplusplus
 }
 #endif
