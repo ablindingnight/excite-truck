@@ -110,4 +110,12 @@ public:
     s32 bufSize;      // offset 0xCC
 };
 
+extern "C" {
+AsyncResourceSet* CreateAsyncResourceSet(s32 size, const char* name);
+int RestartAsyncResourceSet(AsyncResourceSet* resource_set, const char* name);
+void FinishAsyncResourceSet(AsyncResourceSet* resource_set);
+int GetAsyncResourceSetStatus(AsyncResourceSet* resource_set);
+void DeleteAsyncResourceSet(AsyncResourceSet* resource_set);
+}
+
 #endif

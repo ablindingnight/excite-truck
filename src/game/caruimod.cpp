@@ -384,12 +384,6 @@ void CarUIModel::DrawEfx(void) {
 
 
 extern "C" {
-AsyncResourceSet* CreateAsyncResourceSet(s32 size, const char* name);
-int RestartAsyncResourceSet(AsyncResourceSet* s, const char* name);
-void FinishAsyncResourceSet(AsyncResourceSet* s);
-int GetAsyncResourceSetStatus(AsyncResourceSet* s);
-void DeleteAsyncResourceSet(AsyncResourceSet* s);
-
 void CalculateBillboardFrame(ValMatrix* billboard_frame);
 void LoadEnvironmentMaps(int a);
 void FreeEnvMaps(void);
