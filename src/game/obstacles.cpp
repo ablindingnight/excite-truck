@@ -2,6 +2,7 @@
 // static and dynamic obstacle rigid bodies, the extents/plane/polyvol/pmshvol readers and the
 // fence-pole binding ("fencepole: binding to %p"). Some names are descriptive.
 // Talks to: rigid, corners, sphcoll, carlisten, pathman, model.
+#include "game/carlisten.h"
 #include "game/mem.h"
 #include "game/physics.h"
 #include "game/rigid.h"
@@ -126,12 +127,9 @@ public:
 }  // namespace
 
 extern "C" {
-void NotifyAllListeners(Body* p);
-void NotifyObstacleImpulse(Body* p, int a);
 void WakeObstacle(Obstacle* ob);
 void VisitObstacleChain(Obstacle* ob, VVisit* visitor);
 void SampleFenceRopePoints(void);
-void NotifyObstacleHitByCar(Body* p, s32 id);
 }
 
 
@@ -688,7 +686,6 @@ struct HitVisit : VVisit {
 
 }  // namespace
 
-extern "C" void NotifyObstacleRemoved(Body* p);
 
 namespace {
 
@@ -707,7 +704,7 @@ public:
     }
     virtual void OnImpulse(const RVec3* v, const RVec3* at, int force, void* extra, void* by) {
         if (force < 8) {
-            NotifyObstacleImpulse(this, (int)at);
+            NotifyObstacleImpulse(this, at);
         }
     }
     virtual void OnHit(const RVec3* v, const RVec3* at, int force, void* extra) {

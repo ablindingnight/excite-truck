@@ -76,28 +76,13 @@ TreeClass gTreeClasses[16];
 Shake gTreeShakes[8];
 LastHit gLastTreeHits[8];
 
-class IHitListener {
-public:
-    virtual void Added(void) = 0;
-    virtual void Removed(void) = 0;
-    virtual void Hit(SurfBody* o, int car) = 0;
-};
+#include "game/carlisten.h"
 
 // Same class as betarace's/actseq's IPickupListener (AddRaceListener registers it): retail's vptr store points at
 // betarace's weak copy of the table, so the name must match for the linker to fold ours into it.
-class IPickupListener {
-public:
-    virtual void Added(Body* o) = 0;
-    virtual void Gone(void) = 0;
-    virtual void Changed(void) = 0;
-    virtual void Hit(void) = 0;
-};
+
 
 extern "C" {
-void AddCarListener(IHitListener* l);
-void RemoveCarListener(IHitListener* l);
-void AddRaceListener(IPickupListener* l);
-void RemoveRaceListener(IPickupListener* l);
 TreeClass* FindTreeClassById(int id);
 void EndTreeShake(Shake* shake);
 Shake* GetNextTreeShake(void);
@@ -108,9 +93,9 @@ namespace {
 
 class TreeHit : public IHitListener, public IPickupListener {
 public:
-    virtual void Added(void) {}
-    virtual void Removed(void) {}
-    virtual void Hit(SurfBody* tree, int car) {
+    virtual void Added(SurfBody* unused_body) {}
+    virtual void Removed(SurfBody* unused_body) {}
+    virtual void Hit(SurfBody* tree, int car, const RVec3* unused_impulse) {
         int id = tree->GetEventId() - gTreeHandleBase;
         if (id >= 0 && id < gTreeCount) {
             TreeClass* c = FindTreeClassById(id);
@@ -172,9 +157,9 @@ public:
             }
         }
     }
-    virtual void Gone(void) {}
-    virtual void Changed(void) {}
-    virtual void Hit(void) {}
+    virtual void Removed(Body* unused_body) {}
+    virtual void Hit(Body* unused_body, int unused_car) {}
+    virtual void Impulse(Body* unused_body, const RVec3* unused_point) {}
 };
 
 }  // namespace

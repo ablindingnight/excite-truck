@@ -123,32 +123,11 @@ static inline void SafeDelete(T*& p) {
 // Race event listeners BetaMaster registers itself with.
 
 // A stunt reported by the stunt system.
-class StuntEvt {
-public:
-    virtual void vf08(void);
-    virtual void vf0C(void);
-    virtual void vf10(void);
-    virtual void vf14(void);
-    virtual void vf18(void);
-    virtual void vf1C(void);
-    virtual int Type(void);  // 0x20
-    virtual s32 Id(void);    // 0x24
-};
 
-class IStuntListener {
-public:
-    virtual void b0(void) = 0;
-    virtual void b1(void) = 0;
-    virtual void b2(StuntEvt* e, int car) = 0;
-};
 
-class IPickupListener {
-public:
-    virtual void c0(class Body* b) = 0;
-    virtual void c1(void) = 0;
-    virtual void c2(class Body* b, int car) = 0;
-    virtual void c3(void) = 0;
-};
+#include "game/carlisten.h"
+
+
 
 #include "game/physlistener.h"
 
@@ -951,7 +930,7 @@ struct RaceTimer {
 
 namespace {
 // The stunt race mode.
-class BetaMaster : public GameMode, public IRaceListener, public IStuntListener, public IPickupListener {
+class BetaMaster : public GameMode, public IRaceListener, public IHitListener, public IPickupListener {
 public:
     BetaMaster(void);
     virtual ~BetaMaster(void);
@@ -992,15 +971,15 @@ public:
     virtual void Start(void);
     virtual void Restart(void);
     virtual void Pause(void);
-    virtual void b0(void);
-    virtual void b1(void);
-    virtual void b2(StuntEvt* event, int car);
-    void b2Body(StuntEvt* event, int car);
+    virtual void Added(SurfBody* unused_body);
+    virtual void Removed(SurfBody* unused_body);
+    virtual void Hit(SurfBody* event, int car, const RVec3* unused_impulse);
+    void b2Body(SurfBody* event, int car);
     void InitCar(int i);  // name unproven: one car's HUD/stunt/texture setup (inline, its locals number after a1's)
-    virtual void c0(Body* body);
-    virtual void c1(void);
-    virtual void c2(Body* body, int car);
-    virtual void c3(void);
+    virtual void Added(Body* body);
+    virtual void Removed(Body* unused_body);
+    virtual void Hit(Body* body, int car);
+    virtual void Impulse(Body* unused_body, const RVec3* unused_point);
     BetaCar* CarFor(RaceCarRec* race_car) { return &cars[race_car->index]; }
     int AllDone(int n) const {
         int i;
@@ -2086,8 +2065,6 @@ void BetaCar::Finish(const RaceCarRec* race_car) {
 
 extern "C" {
 void AddPhysicsListener(IRaceListener* l);
-void AddCarListener(IStuntListener* l);
-void AddRaceListener(IPickupListener* l);
 void fn_80167834(void);
 void InitRings(void);
 }
@@ -2222,8 +2199,6 @@ f32 CalculateTimeLimit(int event, int difficulty) {
 }  // extern "C"
 
 extern "C" {
-void RemoveRaceListener(IPickupListener* l);
-void RemoveCarListener(IStuntListener* l);
 void RemovePhysicsListener(IRaceListener* l);
 void fn_80167838(void);
 void ShutdownRings(void);
@@ -3511,13 +3486,13 @@ inline void BetaMaster::End(void) {}
 
 inline void BetaMaster::Init(void) {}
 
-inline void BetaMaster::b0(void) {}
+inline void BetaMaster::Added(SurfBody* unused_body) {}
 
-inline void BetaMaster::b1(void) {}
+inline void BetaMaster::Removed(SurfBody* unused_body) {}
 
-inline void BetaMaster::c1(void) {}
+inline void BetaMaster::Removed(Body* unused_body) {}
 
-inline void BetaMaster::c3(void) {}
+inline void BetaMaster::Impulse(Body* unused_body, const RVec3* unused_point) {}
 
 inline void BetaMaster::Pause(void) {}
 
@@ -3775,7 +3750,7 @@ inline void BetaMaster::Start(void) {
     }
 }
 
-inline void BetaMaster::b2Body(StuntEvt* event, int car) {
+inline void BetaMaster::b2Body(SurfBody* event, int car) {
     bool turbo;
     int i;
     u8* f;
@@ -3785,7 +3760,8 @@ inline void BetaMaster::b2Body(StuntEvt* event, int car) {
     if (cars[car].IsMeterFull()) {
         for (i = 0; i < stars.count; i++) {
             h = stars.data[i]->object_handle;
-            if (h == event->Id()) {
+            s32 event_id = event->GetEventId();
+            if (h == event_id) {
                 pickup = stars.data[i];
                 // __fabs returns double; convert its magnitude to f32 before the float tolerance test.
                 if ((f32)__fabs(pickup->respawn) <= __float_epsilon[0] &&
@@ -3795,7 +3771,7 @@ inline void BetaMaster::b2Body(StuntEvt* event, int car) {
             }
         }
     }
-    if (event->Type() == 's') {
+    if (event->GetSurface() == 's') {
         beta_car = &cars[car];
         f = &beta_car->crash_affects_meter;
         turbo = gCarBodies[car]->IsTurboOn();
@@ -3818,7 +3794,7 @@ inline void BetaMaster::b2Body(StuntEvt* event, int car) {
     }
 }
 
-inline void BetaMaster::b2(StuntEvt* event, int car) { b2Body(event, car); }
+inline void BetaMaster::Hit(SurfBody* event, int car, const RVec3* unused_impulse) { b2Body(event, car); }
 
 namespace {
 /* Name unproven */
@@ -3857,7 +3833,7 @@ inline int Token::TakeInv(Body* collider, int car) {
 
 }  // namespace
 
-inline void BetaMaster::c2(Body* body, int car) {
+inline void BetaMaster::Hit(Body* body, int car) {
     int i;
     RaceCarRec* race_car = GetRaceCarRec(car);
     if (race_car && (f32)__fabs(race_car->damage) <= __float_epsilon[0] && IsCarActive(car) && !IsTutorialDone() && race_car->car_type == kCarPlayer) {
@@ -3885,7 +3861,7 @@ inline void BetaMaster::c2(Body* body, int car) {
     }
 }
 
-inline void BetaMaster::c0(Body* body) {
+inline void BetaMaster::Added(Body* body) {
     if (body->Desc()->Has("points")) {
         bumps.Push(new ("pointtoken") PointToken(body));
     } else if (body->Desc()->Has("invincibility")) {

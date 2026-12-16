@@ -4,6 +4,7 @@
 // are guesses apart from the strings.
 // Also boxes and meshes; the collide dispatch produces contacts and friction impulses.
 // Talks to: pmesh, rigid, collvol, carlisten, masslist, ground, dbgdraw.
+#include "game/carlisten.h"
 #include "game/mem.h"
 #include "game/common.h"
 #include "game/gamemode.h"
@@ -65,7 +66,6 @@ void DropAttachedVolumeToGround(StaticCollObject* obj);
 
 extern "C" {
 void HandleCarHitSObj(StaticCollObject* obj, const RVec3* pos, CarBody* car);
-void ProcessCarEvent(u8* p, const RVec3* c, void* f, const RVec3* b);
 }
 
 
@@ -76,8 +76,6 @@ extern "C" {
 void DrawDebugSphere(u8* c, f32 r, u32 color);
 void ScaleAndDrawDebugFrame(const ValMatrix* m, f32 a, f32 b, f32 c, u32 color);
 int ReleaseResourceWithCallback(void* a, void (*fn)(void*, void*), void* b);
-void NotifyListenersObjectAdded(SurfBody* p);
-void NotifyListenersObjectRemoved(SurfBody* p);
 int CollideSphereWithPoint(CollShape* shape, const RVec3* sphere_center, const RVec3* contact_point, int surface, CollShape* other_shape, f32 sphere_radius);
 int CollideSpheresAt(CollShape* shape, const RVec3* sphere_center, CollShape* other_shape, const RVec3* other_center, u32 a, u32 b, f32 sphere_radius, f32 other_radius);
 int CollideSphereCapsule(CollShape* shape, const RVec3* sphere_center, TubeShape* tube, f32 sphere_radius);
@@ -3400,7 +3398,7 @@ void OnCarHitStaticObject(u8* p, const RVec3* contact_point, void* f, const RVec
     if (((StaticCollObject*)p)->enabled) {
         HandleCarHitSObj((StaticCollObject*)p, contact_point, (CarBody*)f);
         if (((StaticCollObject*)p)->node) {
-            ProcessCarEvent(p, contact_point, f, impulse);
+            ProcessCarEvent((StaticCollObject*)p, contact_point, (CollVolume*)f, impulse);
         }
     }
 }

@@ -5,76 +5,66 @@
 #include "game/carbody.h"
 #include "game/simplearray.h"
 
-class CarListener {
-public:
-    virtual void OnA(int a);                  // 0x8
-    virtual void OnB(int a);                  // 0xC
-    virtual void OnCar(int a, s32 id, int b);  // 0x10
-};
+#include "game/carlisten.h"
 
-class RaceListener {
-public:
-    virtual void OnA(int a);         // 0x8
-    virtual void OnB(int a);         // 0xC
-    virtual void OnC(int a, int b);  // 0x10
-    virtual void OnD(int a, int b);  // 0x14
-};
 
-FixedSimpleArray<CarListener*, 16> gCarListeners;
-FixedSimpleArray<RaceListener*, 16> gRaceListeners;
+
+FixedSimpleArray<IHitListener*, 16> gCarListeners;
+FixedSimpleArray<IPickupListener*, 16> gRaceListeners;
 
 extern "C" {
 
-void AddCarListener(CarListener* l) { gCarListeners.Push(l); }
+void AddCarListener(IHitListener* l) { gCarListeners.Push(l); }
 
-void RemoveCarListener(CarListener* l) { gCarListeners.Remove(l); }
+void RemoveCarListener(IHitListener* l) { gCarListeners.Remove(l); }
 
-void NotifyListenersObjectAdded(int a) {
+void NotifyListenersObjectAdded(SurfBody* a) {
     for (int i = 0; i < gCarListeners.count; i++) {
-        gCarListeners.data[i]->OnA(a);
+        gCarListeners.data[i]->Added(a);
     }
 }
 
-void NotifyListenersObjectRemoved(int a) {
+void NotifyListenersObjectRemoved(SurfBody* a) {
     for (int i = 0; i < gCarListeners.count; i++) {
-        gCarListeners.data[i]->OnB(a);
+        gCarListeners.data[i]->Removed(a);
     }
 }
 
-void ProcessCarEvent(int a, int unused, CarBody* car, int b) {
-    if (IsCar(car)) {
+void ProcessCarEvent(SurfBody* a, const RVec3* unused, CollVolume* body, const RVec3* b) {
+    if (IsCar(body)) {
+        CarBody* car = (CarBody*)body;
         s32 id = car->index;
         for (int i = 0; i < gCarListeners.count; i++) {
-            gCarListeners.data[i]->OnCar(a, id, b);
+            gCarListeners.data[i]->Hit(a, id, b);
         }
     }
 }
 
-void AddRaceListener(RaceListener* l) { gRaceListeners.Push(l); }
+void AddRaceListener(IPickupListener* l) { gRaceListeners.Push(l); }
 
-void RemoveRaceListener(RaceListener* l) { gRaceListeners.Remove(l); }
+void RemoveRaceListener(IPickupListener* l) { gRaceListeners.Remove(l); }
 
-void NotifyAllListeners(int a) {
+void NotifyAllListeners(Body* a) {
     for (int i = 0; i < gRaceListeners.count; i++) {
-        gRaceListeners.data[i]->OnA(a);
+        gRaceListeners.data[i]->Added(a);
     }
 }
 
-void NotifyObstacleRemoved(int a) {
+void NotifyObstacleRemoved(Body* a) {
     for (int i = 0; i < gRaceListeners.count; i++) {
-        gRaceListeners.data[i]->OnB(a);
+        gRaceListeners.data[i]->Removed(a);
     }
 }
 
-void NotifyObstacleHitByCar(int a, int b) {
+void NotifyObstacleHitByCar(Body* a, int b) {
     for (int i = 0; i < gRaceListeners.count; i++) {
-        gRaceListeners.data[i]->OnC(a, b);
+        gRaceListeners.data[i]->Hit(a, b);
     }
 }
 
-void NotifyObstacleImpulse(int a, int b) {
+void NotifyObstacleImpulse(Body* a, const RVec3* b) {
     for (int i = 0; i < gRaceListeners.count; i++) {
-        gRaceListeners.data[i]->OnD(a, b);
+        gRaceListeners.data[i]->Impulse(a, b);
     }
 }
 

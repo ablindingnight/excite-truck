@@ -52,21 +52,10 @@ class Body;
 class SurfBody;
 
 // Told when surface-changing bodies appear or disappear.
-class ISurfaceListener {
-public:
-    virtual void Added(SurfBody* b) = 0;
-    virtual void Removed(SurfBody* b) = 0;
-    virtual void Changed(void) = 0;
-};
+#include "game/carlisten.h"
 
 // Told when pickup bodies appear, disappear or are hit.
-class IPickupListener {
-public:
-    virtual void Added(Body* b) = 0;
-    virtual void Removed(Body* b) = 0;
-    virtual void Changed(void) = 0;
-    virtual void Hit(Body* b, const ValV3* pos) = 0;
-};
+
 
 class ActionSequenceEvent {
 public:
@@ -565,8 +554,6 @@ int HasActionSequenceRumble(ActionSequence* s) {
 #include "game/clamp01.h"
 
 extern "C" {
-void AddRaceListener(IPickupListener* l);
-void RemoveRaceListener(IPickupListener* l);
 }
 
 struct ObstacleEffect {
@@ -591,10 +578,10 @@ public:
     virtual void Rearm(void) { Stop(); }
     virtual void Added(Body* body);
     virtual void Removed(Body* body);
-    virtual void Changed(void) {}
+    virtual void Hit(Body* unused_body, int unused_car) {}
     virtual int Begin(int reverse);
     virtual void Update(void);
-    virtual void Hit(Body* body, const ValV3* pos);
+    virtual void Impulse(Body* body, const RVec3* pos);
 
     int Matches(Body* body) {
         ValueNode* node = body->Desc();
@@ -1051,8 +1038,6 @@ public:
 }  // namespace
 
 extern "C" {
-void AddCarListener(ISurfaceListener* l);
-void RemoveCarListener(ISurfaceListener* l);
 void ForceLightning(void);  // lightning flash
 }
 
@@ -1073,7 +1058,7 @@ static inline void AppendSurfaceEntry(FixedSimpleArray<SurfEntry, 32>& entries, 
 namespace {
 
 // Changes the surface of every body in a group after "delay" seconds, and back after "length".
-class SurfaceChange_ASE : public ActionSequenceEvent, public ISurfaceListener {
+class SurfaceChange_ASE : public ActionSequenceEvent, public IHitListener {
 public:
     virtual int Load(ValueNode* node) {
         delay = node->GetFloat("delay", 0.0f);
@@ -1126,7 +1111,7 @@ public:
     }
     virtual void Added(SurfBody* body);
     virtual void Removed(SurfBody* body);
-    virtual void Changed(void) {}
+    virtual void Hit(SurfBody* unused_body, int unused_car, const RVec3* unused_impulse) {}
 
     s32 groupId;                      // offset 0x8
     f32 delay;                        // offset 0xC
@@ -1414,7 +1399,7 @@ void Obstacle_ASE::Update(void) {
     }
 }
 
-void Obstacle_ASE::Hit(Body* body, const ValV3* pos) {
+void Obstacle_ASE::Impulse(Body* body, const RVec3* pos) {
     if (effects.count > 0 && Matches(body)) {
         Spawn message;
         message.pos = *pos;

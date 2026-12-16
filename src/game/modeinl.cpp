@@ -25,12 +25,7 @@ f32 Dot(f32 a, f32 b, f32 c, f32 d, f32 e, f32 f);
 
 // The race and tree-hit listener interfaces: this is the first unit that emits their weak all-pure (zeroed)
 // vtables, so boostman/treehit and the rest link to these copies. The constructors below are stripped by the linker.
-class IHitListener {
-public:
-    virtual void vf08(void) = 0;
-    virtual void vf0C(void) = 0;
-    virtual void vf10(void) = 0;
-};
+#include "game/carlisten.h"
 
 #include "game/physlistener.h"
 #include "game/gamemode.h"
