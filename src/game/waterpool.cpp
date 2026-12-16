@@ -512,12 +512,10 @@ extern "C" void SplashCarInWater(EfxCar* car) {
 }
 
 
-static inline f32 Mag2(f32 x, f32 y) { return (f32)sqrt(x * x + y * y); }
-
 WaterPool::WaterPool(const PoolDesc* pool_desc, const PoolGeom* geometry, const char* texName) {
     memset(&desc, 0, sizeof(desc));
-    nx = 1.333f * Mag2(geometry->right.x, geometry->right.y);
-    ny = 1.333f * Mag2(geometry->up.x, geometry->up.y);
+    nx = 1.333f * sqrtf(Len2(geometry->right.x, geometry->right.y));
+    ny = 1.333f * sqrtf(Len2(geometry->up.x, geometry->up.y));
     if (nx < 3 || ny < 3 || nx * ny > 0x200) {
         GamePanic("water: too small or too big (%dx%d)", nx, ny);
     }
@@ -783,7 +781,7 @@ void SplashBodyInPool(WaterPool* pool, const Vec* position, const Vec* vel, f32 
     }
     f32 dy = position->y - pool->origin.y;
     f32 depth = sqrt(body_radius * body_radius - dy * dy);
-    f32 speed = Mag2(v.x, v.y);
+    f32 speed = sqrtf(Len2(v.x, v.y));
     f32 inv = 1.0f / speed;
     MadPt(&q, d, v, depth * inv);
     int gx = Round(Dot2D(q.x, q.y, pool->dxx, pool->dxz));
